@@ -161,6 +161,14 @@ export function review(pr: Project, wireLen?: (w: Wire) => number): Review {
     for (const { d, p } of devs) { const s = supplyTerms[p.model]; if (!s) continue; if (d.id !== dr.id && s.some(t => C.same(`${d.id}:${t}`, dr.t)) && !has(C, dr.t, [...psuPos, ...psuNeg])) { i += nominalAmps(p, q(d, p)); on.push(d.id); } }
     if (i > dr.imax) add('DO-LOAD', 'error', `${dr.t} is asked for ${i.toFixed(2)} A`, `${on.join(', ')} on ${dr.what}, rated ${dr.imax} A per point.`, 'Drive an interface relay or DC solid state relay instead.', [dr.id, ...on]);
   }
+  // Outputs that can be damaged by a short the supply is too weak to turn into a trip.
+  for (const { d, p } of devs) {
+    const risky = points.filter(x => x.d.id === d.id && x.s.t === 'dosrc' && x.s.burn).map(x => x.s as Extract<PointSpec, { t: 'dosrc' }>); if (!risky.length) continue;
+    const feed = C.of('psu').find(x => CL.same(`${x.d.id}:+`, `${d.id}:${risky[0].s}`)); if (!feed) continue;
+    const pp = q(feed.d, feed.p), isc = pp.iout * (pp.limit ?? 1.1) + (pp.droop ?? 0) * pp.vout, small = C.of('ocpd').filter(x => q(x.d, x.p).fuse && q(x.d, x.p).amps <= 1).flatMap(x => [`${x.d.id}:1`, `${x.d.id}:2`]);
+    const bare = risky.filter(s => C.wired(`${d.id}:${s.a}`) && ![s.a, s.s].some(t => small.some(f => C.same(f, `${d.id}:${t}`))));
+    if (isc < risky[0].trip && bare.length) add('DO-SHORT', 'info', `A shorted ${d.id} output will not trip cleanly`, `${feed.d.id} can only push about ${isc.toFixed(0)} A into a short. ${p.mpn} is only sure to shut off above ${risky[0].trip} A and may be damaged from ${risky[0].burn} A up. The sagging 24 V can also restart everything on ${feed.d.id}. Unfused outputs: ${bare.map(s => s.a).join(', ')}.`, 'Give each output that leaves the panel its own fuse of 1 A or less.', [d.id, feed.d.id], 'NI 9472 datasheet, table 1');
+  }
   for (const x of points) if (x.s.t === 'ttl') for (const y of [...C.of('ssrac'), ...C.of('ssrdc')]) if (C.same(`${x.d.id}:${x.s.a}`, `${y.d.id}:A1`) && q(y.d, y.p).iin > x.s.imax) add('TTL-DRIVE', 'error', `${x.d.id}:${x.s.a} is too weak for ${y.d.id}`, `${y.p.mpn} draws ${(q(y.d, y.p).iin * 1000).toFixed(0)} mA; ${x.p.mpn} sources ${x.s.imax * 1000} mA.`, 'Use a 24 V output module or a buffer transistor.', [x.d.id, y.d.id]);
   for (const { d, p } of C.of('tc')) for (const x of points) if (x.s.t === 'tc') {
     if (C.same(`${d.id}:+`, `${x.d.id}:${x.s.c}`) || C.same(`${d.id}:-`, `${x.d.id}:${x.s.a}`)) add('TC-POL', 'error', `${d.id} is wired backwards`, 'The reading will fall as the process heats up, and a heating loop will run away.', 'Swap the two leads. In the ANSI colour code the red lead is negative.', [d.id, x.d.id]);

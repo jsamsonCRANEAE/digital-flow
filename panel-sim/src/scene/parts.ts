@@ -65,10 +65,10 @@ const LOOKS: Record<string, Look> = {
     tag(k, d.id, fx, -h / 2 + 7, dp + 0.6, 4.6);
   },
   cmod(k, p, d, P) {
-    const [w, h, dp] = p.size, two = p.terms.some(t => t.x > 0); k.box(w, h, dp - 2, MAT.niface, 0, 0, 0, 1.4); k.box(w - 1, h - 2, 2, MAT.ni, 0, 0, dp - 2, 0.8);
-    k.box(two ? 13 : 12, 60, 9, P.io === 'ttl' ? MAT.black : MAT.green, 0, 2, dp, 0.8);
+    const [w, h, dp] = p.size; k.box(w, h, dp - 2, MAT.niface, 0, 0, 0, 1.4); k.box(w - 1, h - 2, 2, MAT.ni, 0, 0, dp - 2, 0.8);
+    k.box(12, 60, 9, P.io === 'ttl' ? MAT.black : MAT.green, 0, 2, dp, 0.8);
     k.face(w - 2, 10, 0, h / 2 - 7, dp + 0.2, '#c9cccd', c => { text(c, p.mpn, (w - 2) / 2, 3.2, 3.7, '#0c0d0e', 700, 'center', w - 3); text(c, d.id, (w - 2) / 2, 7.4, 3, '#1b4f9c', 700, 'center'); });
-    for (const side of two ? [-1, 1] : [-1]) k.face(4.4, 58, side * (w / 2 - 2.6), 2, dp + 0.25, '#e4e6e7', c => p.terms.filter(t => side < 0 ? t.x <= 0 : t.x > 0).forEach(t => text(c, t.id, 2.2, 31 - t.y, 1.7, '#111', 600, 'center', 4.2)));
+    k.face(4.4, 58, -w / 2 + 2.6, 2, dp + 0.25, '#e4e6e7', c => p.terms.forEach(t => text(c, t.id, 2.2, 31 - t.y, 1.7, '#111', 600, 'center', 4.2)));
     for (const s of P.points as any[]) if (!['aov', 'aoi', 'rtd'].includes(s.t)) k.led(s.tag, P.io === 'ai' ? '#4aa8ff' : '#35e06f', w / 2 - 2.6, p.terms.find(t => t.id === s.a)!.y, dp + 0.3, 0.9, P.io === 'ai' ? 0 : 3);
     for (const y of [h / 2 - 1.5, -h / 2 + 1.5]) k.box(w * 0.7, 3, 3, MAT.black, 0, y, dp - 1, 0.5);
   },

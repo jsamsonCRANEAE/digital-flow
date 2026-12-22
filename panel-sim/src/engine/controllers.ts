@@ -9,8 +9,8 @@ import { DiagramRuntime } from '../logic/diagram';
 /** Catalog description of one I/O channel. */
 export type PointSpec = { tag: string } & (
   | { t: 'di'; a: string; c: string; r: number; von: number; voff: number; vmax: number; bi?: boolean; ms: number }
-  | { t: 'dosrc'; a: string; s: string; c: string; ron: number; imax: number; trip: number; vclamp: number; eas: number; ms: number }
-  | { t: 'dosink'; a: string; c: string; ron: number; imax: number; trip: number; burn?: number; vclamp: number; eas: number; ms: number }
+  | { t: 'dosrc'; a: string; s: string; c: string; ron: number; imax: number; trip: number; burn?: number; burnMs?: number; vclamp: number; eas: number; ms: number }
+  | { t: 'dosink'; a: string; c: string; ron: number; imax: number; trip: number; burn?: number; burnMs?: number; vclamp: number; eas: number; ms: number }
   | { t: 'rly'; a: string; c: string; amps: number; dcBreak?: number; ms: number }
   | { t: 'aiv'; a: string; c: string; range: number; r: number; vmax: number; bits: number }
   | { t: 'aii'; a: string; c: string; r: number; imax: number; bits: number }
@@ -36,7 +36,7 @@ export class Point {
       case 'aiv': this.b = br(s.a, s.c).ohm(s.r); break;
       case 'aii': this.b = br(s.a, s.c).ohm(s.r); break;
       case 'tc': this.b = br(s.a, s.c).ohm(20e6); this.b.j = -5e-8; break; // small burnout current pulls an open input off scale
-      case 'rtd': this.ex = br(s.ex, s.c); this.ex.g = this.ex.yr = 1e-7; this.b = br(s.a, s.b).ohm(10e6); break;
+      case 'rtd': this.ex = br(s.ex, s.c).open(1e-8); this.ex3 = br(s.a, s.c).open(1e-8); this.b = br(s.a, s.b).ohm(10e6); this.vs = br(s.b, s.c).open(1e-8); break;
       case 'aov': this.b = br(s.a, s.c); break;
       case 'aoi': this.b = br(s.s, s.a); this.b.open(1e-8); this.vs = br(s.s, s.c).open(1e-8); break;
       case 'ttl': this.b = br(s.a, s.c); break;
@@ -49,7 +49,13 @@ export class Point {
     else if (s.t === 'aov') { const e = Math.max(s.lo, Math.min(s.hi, v)), r = s.rout ?? 0.5; this.b.g = this.b.yr = 1 / r; this.b.j = -e / r; }
     else if (s.t === 'aoi') this.setAoi(v);
     else if (s.t === 'ttl') { if (s.dir === 'out') { const r = 90; this.b.g = this.b.yr = 1 / r; this.b.j = -(v ? 4.8 : 0) / r; } else this.b.ohm(1e6); }
-    else if (s.t === 'rtd') this.ex!.j = off ? 0 : -s.ma / 1000;
+    else if (s.t === 'rtd') { this.lit = !off; this.setEx(); }
+  }
+  /** RTD excitation: 1 mA from EX, or from RTD+ when EX carries nothing (a three-wire probe). Limited to 5 V when open. */
+  private ex3?: Branch; private lit = false; private exOpen = false; private ex3Open = false; private wire3 = false;
+  private setEx() {
+    const i = (this.s as Extract<PointSpec, { t: 'rtd' }>).ma / 1000, set = (b: Branch, on: boolean, open: boolean) => { b.g = b.yr = !on ? 1e-8 : open ? 0.1 : 1e-8; b.j = !on ? 0 : open ? -0.5 : -i; };
+    set(this.ex!, this.lit, this.exOpen); set(this.ex3!, this.lit && this.wire3, this.ex3Open);
   }
   /** Current source while there is headroom, a steep knee as it runs out, off below that so a dead supply is never back-fed. */
   private reg: 'cc' | 'knee' | 'off' = 'cc';
@@ -62,6 +68,10 @@ export class Point {
     if (this.sw) return this.sw.iter();
     if (this.ct) return this.ct.sw.iter();
     if (this.s.t === 'aoi') { const h = this.headroom, reg = this.b.v >= h ? 'cc' : this.b.v > h - 0.7 ? 'knee' : this.reg === 'cc' ? 'knee' : 'off'; if (reg !== this.reg) { this.reg = reg; this.setAoi(this.m.powered ? this.val : 0); return true; } }
+    if (this.s.t === 'rtd' && this.lit) {
+      const i = this.s.ma / 1000, flip = (b: Branch, open: boolean) => (open ? -b.i > i : b.v > 5), a = flip(this.ex!, this.exOpen), c = this.wire3 && flip(this.ex3!, this.ex3Open);
+      if (a) this.exOpen = !this.exOpen; if (c) this.ex3Open = !this.ex3Open; if (a || c) { this.setEx(); return true; }
+    }
     return false;
   }
   post(dt: number) {
@@ -77,9 +87,9 @@ export class Point {
       const i = b.i, sw = this.sw!;
       if (sw.isOn && i > s.trip && !this.tripped) { this.tripped = true; m.log('error', `${nm} shut down on overcurrent (${i.toFixed(2)} A)`, 'trip' + s.a); }
       if (this.tripped && !this.val) this.tripped = false;
-      const burn = s.t === 'dosink' ? s.burn : undefined;
-      this.tHot = burn && sw.isOn && i > burn ? this.tHot + dt : 0;
-      if (this.tHot > 0.02) m.kill('output destroyed', `${nm} carried ${i.toFixed(1)} A; it is rated ${s.imax} A and has no built-in protection`);
+      // Worst case: where the maker says an output may be damaged before it trips, it is.
+      this.tHot = s.burn && sw.isOn && i > s.burn ? this.tHot + dt * 1000 : 0;
+      if (this.tHot > (s.burnMs ?? 20)) m.kill('output destroyed', `${nm} carried ${i.toFixed(1)} A; it is rated ${s.imax} A and ${s.trip < 1e3 ? `is only sure to shut itself off above ${s.trip} A` : 'has no built-in protection'}`);
       if (sw.isOn && i > s.imax * 1.02 && i <= s.trip) m.log('warn', `${nm} carries ${i.toFixed(2)} A; the channel is rated ${s.imax} A`, 'oc' + s.a);
       if (b.vac > 20) m.kill('output destroyed', `${nm}: ${b.vac.toFixed(0)} VAC applied to a DC transistor output`);
       if (sw.track(dt)) {
@@ -102,7 +112,11 @@ export class Point {
       const ty = (m.dev.props.tc?.[s.tag] ?? m.p.tc0 ?? 'K') as TcType, mv = b.v * 1000;
       this.val = Math.abs(mv) > 85 ? NaN : tcTemp(ty, mv + tcEmf(ty, m.sim.tEnc));
       if (Math.abs(b.v) > 30) m.kill('input destroyed', `${nm} saw ${b.v.toFixed(0)} V on a thermocouple input`);
-    } else if (s.t === 'rtd') { const r = b.v / (s.ma / 1000); this.val = r > 500 || r < 10 ? NaN : pt100Temp(r); }
+    } else if (s.t === 'rtd') {
+      this.wire3 = this.lit && this.exOpen; const bad = !this.lit || (this.wire3 && this.ex3Open);
+      const r = bad ? NaN : (b.v - (this.wire3 ? this.vs!.v : 0)) / (s.ma / 1000); this.val = !(r > 10 && r < 500) ? NaN : pt100Temp(r);
+      if (Math.max(Math.abs(b.v), Math.abs(this.vs!.v)) > 30) m.kill('input destroyed', `${nm} saw more than 30 V on an RTD input`);
+    }
     else if (s.t === 'aov') { if (m.powered && Math.abs(b.i) > s.imax * 1.05) m.log('warn', `${nm} is driving ${(b.i * -1000).toFixed(1)} mA; the output is rated ${s.imax * 1000} mA`, 'aoc' + s.a); }
     else if (s.t === 'aoi') { if (m.powered && this.val > 1 && b.i * 1000 < this.val * 0.95) m.log('warn', `${nm} only reaches ${(b.i * 1000).toFixed(1)} of ${this.val.toFixed(1)} mA: the loop resistance is too high${s.vcomp ? ` for its ${s.vcomp} V compliance` : ''}, or its supply is missing`, 'aoi' + s.a); }
     else if (s.t === 'ttl') {

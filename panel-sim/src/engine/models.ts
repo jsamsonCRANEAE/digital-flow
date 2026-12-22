@@ -104,7 +104,7 @@ export class Psu extends Model {
     const o = this.out, E = this.p.vset ?? this.p.vout, R = 0.008;
     o.yr = 1e-3; o.yi = 0.05;
     if (this.mode === 'cv') { o.g = 1 / R; o.j = -E / R; }
-    else if (this.mode === 'cc') { o.g = 1e-4; o.j = -this.ilim; }
+    else if (this.mode === 'cc') { o.g = this.p.droop ?? 1e-4; o.j = -(this.ilim + o.g * E); }
     else { o.g = 1e-6; o.j = 0; }
   }
   get ilim() { return this.p.iout * (this.p.limit ?? 1.1); }
@@ -175,16 +175,17 @@ export class GroundBar extends Model {
   }
 }
 
+/** Flyback diode. A junction cooked by overcurrent fuses into a short first, so whatever protects the supply has to clear it. */
 export class DiodePart extends Model {
-  private d: DiodeEl;
+  private d: DiodeEl; private tHot = 0;
   constructor(...a: ConstructorParameters<typeof Model>) { super(...a); this.d = new DiodeEl(this.br('A', 'K'), 0.8, 0.03); }
-  override iter() { return this.fault === 'open' ? false : this.d.iter(); }
-  override pre() { if (this.fault === 'open') this.d.br.open(); }
+  override iter() { return this.dead || this.fault === 'open' ? false : this.d.iter(); }
+  override pre() { if (this.dead) this.d.br.ohm(0.03); else if (this.fault === 'open') this.d.br.open(); }
   override post(dt: number) {
     this.watts = Math.abs(this.d.br.watts); this.heat(dt);
-    if (this.d.br.i > this.p.imax * 10) this.kill('blown', `Diode carried ${this.d.br.i.toFixed(0)} A forward: it is fitted backwards across the supply`);
+    this.tHot = this.d.br.i > this.p.imax * 10 ? this.tHot + dt : 0;
+    if (this.tHot > 0.02) this.kill('blown', `Diode carried ${this.d.br.i.toFixed(0)} A forward and shorted: it is fitted backwards across the supply`);
   }
-  protected override onDead() { this.fault = 'open'; this.d.br.open(); }
   override get faults(): FaultMode[] { return [{ id: 'open', label: 'Diode open' }]; }
 }
 

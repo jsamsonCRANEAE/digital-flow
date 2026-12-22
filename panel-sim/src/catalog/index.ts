@@ -22,3 +22,6 @@ export function devPos(pr: Project, d: Dev): { x: number; y: number; z: number; 
   for (const s of pr.devs.filter(q => q.parent === d.parent && q.slot! < d.slot!)) x += getPart(s.part).size[0];
   return { x: x + getPart(d.part).size[0] / 2, y: base.y, z: 0, zone: base.zone };
 }
+
+/** Manufacturer and part number without saying the maker twice, as in "NI 9217". */
+export const fullName = (p: PartDef) => (p.mpn.startsWith(p.mfr) ? p.mpn : `${p.mfr} ${p.mpn}`);

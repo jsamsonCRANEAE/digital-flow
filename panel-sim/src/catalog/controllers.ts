@@ -1,60 +1,60 @@
 import type { PartDef, TermDef } from '../types';
 import { col, opt, part, relabel, row, seq } from './build';
 
-const NI = 'https://www.ni.com/docs/en-US/bundle/';
+const NI = 'https://download.ni.com/support/manuals/';
 const CLICK = 'https://cdn.automationdirect.com/static/manuals/c0userm/ch2.pdf';
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /* ---------------- NI CompactRIO ---------------- */
-const crio = (mpn: string, slots: number, w: number, name: string): PartDef => part({
+const crio = (mpn: string, slots: number, w: number, doc: string, name: string): PartDef => part({
   id: mpn.toLowerCase(), mfr: 'NI', mpn, name, cat: 'Controllers', vendor: 'NI', model: 'ctrl', mount: 'din', look: 'crio',
   size: [w, 89.6, 109],
-  terms: relabel({ 'V+': 'V', 'V-': 'C' }, col(['V+', 'V-'], 6, -w / 2 + 9, 1, 'down', { awg: [24, 14], maxWires: 1 }, -14)),
+  terms: relabel({ 'V+': 'V', 'V-': 'C' }, col(['V+', 'V-'], 6, -w / 2 + 9, 1, 'down', { awg: [20, 14], maxWires: 1 }, -14)),
   p: { kind: 'crio', slots, pitch: 22.9, slot0: w / 2 - slots * 22.9 + 7, vMin: 9, vMax: 30, wattsIn: 30, bootS: 1.5, points: [], idleW: 0 },
-  tMax: 55, prov: 'search', src: `${NI}${mpn.toLowerCase()}-specs/page/specs.html`,
-  note: '30 W is NI\'s maximum for a fully loaded system, used here as the worst case for sizing the supply and the enclosure; standby is 3.4 W. The start-up time is shortened: a real controller takes far longer to boot. The depth shown includes modules and is approximate.',
+  tMax: 55, prov: 'datasheet', src: `${NI}${doc}.pdf`,
+  note: '9 to 30 VDC. 30 W is NI\'s maximum for a fully loaded system, used here as the worst case; standby is 3.4 W and NI recommends a 60 W supply. The sheet prints one side as 189.6 mm but also 3.53 in, which is 89.6 mm, so 89.6 is used. The start-up time is shortened, and the depth with modules fitted is approximate.',
 });
 
-const cmod = (mpn: string, name: string, terms: TermDef[], p: Record<string, any>, note: string, src?: string): PartDef => part({
+const cmod = (mpn: string, name: string, doc: string, terms: TermDef[], p: Record<string, any>, note: string): PartDef => part({
   id: mpn.toLowerCase().replace(' ', '-'), mfr: 'NI', mpn, name, cat: 'C Series modules', vendor: 'NI', model: 'io', mount: 'slot', look: 'cmod',
-  size: [22.5, 88, 71], terms, p: { idleW: 0.5, ...p }, tMax: 70, prov: 'search', src: src ?? `${NI}${mpn.toLowerCase().replace(' ', '-')}-specs/page/specs.html`, note,
+  size: [22.5, 88, 71], terms, p: { idleW: 0.5, ...p }, tMax: 70, prov: 'datasheet', src: doc.startsWith('http') ? doc : `${NI}${doc}.pdf`, note,
 });
-/** Ten-position front connector. Every listed pin may stay empty unless it is in `need`. */
-const pins = (ids: string[], need: string[] = []) => opt(ids.filter(x => !need.includes(x)), col(ids, 5.6, 0, 9, 'down', { awg: [24, 14], maxWires: 1 }, 2));
+/** Front connector, pin 0 at the top. Every pin may stay empty unless it is in `need`. */
+const pins = (ids: string[], need: string[] = [], awg: [number, number] = [26, 14]) => opt(ids.filter(x => !need.includes(x)), col(ids, 56 / ids.length, 0, 9, 'down', { awg, maxWires: 1 }, 2));
 
 export const NI_PARTS: PartDef[] = [
-  crio('cRIO-9056', 8, 328.7, 'CompactRIO controller, 8 slots'),
-  crio('cRIO-9053', 4, 221.4, 'CompactRIO controller, 4 slots'),
-  cmod('NI 9421', '8-ch 24 V sinking digital input, 100 µs', pins([...seq('DI', 8), 'NC', 'COM'], ['COM']), {
+  crio('cRIO-9056', 8, 328.7, '377523b_02', 'CompactRIO controller, 8 slots'),
+  crio('cRIO-9053', 4, 221.4, '377520b_02', 'CompactRIO controller, 4 slots'),
+  cmod('NI 9421', '8-ch 24 V sinking digital input, 100 µs', '373504a_02', pins([...seq('DI', 8), 'NC', 'COM'], ['COM']), {
     io: 'di', sink: true, points: seq('DI', 8).map(a => ({ tag: a, t: 'di', a, c: 'COM', r: 3600, von: 11, voff: 5, vmax: 40, ms: 0.1 })),
-  }, 'On at 11 V and 3 mA or more, off at 5 V and 0.3 mA or less, 40 V limit. The real input limits itself to about 7 mA; it is modelled as a fixed 3.6 kΩ.'),
-  cmod('NI 9472', '8-ch 24 V sourcing digital output, 0.75 A, 100 µs', pins([...seq('DO', 8), 'Vsup', 'COM'], ['Vsup', 'COM']), {
-    io: 'do', points: seq('DO', 8).map(a => ({ tag: a, t: 'dosrc', a, s: 'Vsup', c: 'COM', ron: 0.13, imax: 0.75, trip: 4.4, vclamp: 54, eas: 100, ms: 0.1 })),
-  }, '6 to 30 V supply, 0.75 A per channel, 0.13 Ω maximum. NI says a channel may trip anywhere from 4.4 A and always trips above 14 A, so between 0.75 A and 4.4 A nothing protects it. Clamp voltage and turn-off energy are typical values.'),
-  cmod('NI 9482', '4-ch SPST relay output', pins(['CH0a', 'CH0b', 'CH1a', 'CH1b', 'CH2a', 'CH2b', 'CH3a', 'CH3b', 'NC1', 'NC2']), {
-    io: 'do', points: [0, 1, 2, 3].map(i => ({ tag: `CH${i}`, t: 'rly', a: `CH${i}a`, c: `CH${i}b`, amps: 1.5, dcBreak: 1, ms: 1000 })),
-  }, '1.5 A at 250 VAC, 1 A at 60 VDC, one operation per second. NI does not recommend inductive loads on it. Pin order is typical.', 'https://www.ni.com/en-us/shop/model/ni-9482.html'),
-  cmod('NI 9201', '8-ch ±10 V analog input, 12-bit', pins([...seq('AI', 8), 'NC', 'COM'], ['COM']), {
+  }, 'On at 11 V and 3 mA or more, off at 5 V and 0.3 mA or less, 40 V limit. The real input limits itself to 7 mA; it is modelled as a fixed 3.6 kΩ.'),
+  cmod('NI 9472', '8-ch 24 V sourcing digital output, 0.75 A, 100 µs', '373509b_02', pins([...seq('DO', 8), 'Vsup', 'COM'], ['Vsup', 'COM']), {
+    io: 'do', points: seq('DO', 8).map(a => ({ tag: a, t: 'dosrc', a, s: 'Vsup', c: 'COM', ron: 0.13, imax: 0.75, trip: 14, burn: 1.5, burnMs: 100, vclamp: 54, eas: 100, ms: 0.1 })),
+  }, '0.75 A per channel, or 1.5 A for 100 ms. NI only promises a trip above 14 A and says the module may be damaged between 1.5 and 14 A, so that is treated as damage here. Clamp voltage and turn-off energy are typical values.'),
+  cmod('NI 9482', '4-ch SPST relay output', 'https://docs-be.ni.com/bundle/ni-9482-sbrio-9482-specs/raw/resource/enus/ni-9482-sbrio-9482-specs.pdf', pins(['CH0a', 'CH0b', 'CH1a', 'CH1b', 'CH2a', 'CH2b', 'CH3a', 'CH3b', 'NC1', 'NC2'], [], [24, 12]), {
+    io: 'do', points: [0, 1, 2, 3].map(i => ({ tag: `CH${i}`, t: 'rly', a: `CH${i}a`, c: `CH${i}b`, amps: 1.5, dcBreak: 1.5, ms: 15 })),
+  }, 'Resistive load: 1.5 A per channel with all four on, up to 2.5 A with one on, and 1 A at 60 VDC. One operation per second, 100,000 operations. The lower four-channel rating is used.'),
+  cmod('NI 9201', '8-ch ±10 V analog input, 12-bit', '373783a_02', pins([...seq('AI', 8), 'NC', 'COM'], ['COM']), {
     io: 'ai', points: seq('AI', 8).map(a => ({ tag: a, t: 'aiv', a, c: 'COM', range: 10, r: 1e6, vmax: 100, bits: 12 })),
   }, '1 MΩ input, ±100 V overvoltage protection, 12 bits.'),
-  cmod('NI 9203', '8-ch ±20 mA analog input, 16-bit', pins([...seq('AI', 8), 'Vsup', 'COM'], ['COM']), {
+  cmod('NI 9203', '8-ch ±20 mA analog input, 16-bit', '374070a_02', pins([...seq('AI', 8), 'NC', 'COM'], ['COM']), {
     io: 'ai', points: seq('AI', 8).map(a => ({ tag: a, t: 'aii', a, c: 'COM', r: 138, imax: 217, bits: 16 })),
   }, '138 Ω input. Survives ±30 V on one channel at a time, which is where the 217 mA limit comes from.'),
-  cmod('NI 9211', '4-ch thermocouple input, 24-bit, ±80 mV', pins(['TC0+', 'TC0-', 'TC1+', 'TC1-', 'TC2+', 'TC2-', 'TC3+', 'TC3-', 'NC', 'COM']), {
+  cmod('NI 9211', '4-ch thermocouple input, 24-bit, ±80 mV', '373466a_02', pins(['TC0+', 'TC0-', 'TC1+', 'TC1-', 'TC2+', 'TC2-', 'TC3+', 'TC3-', 'NC', 'COM'], [], [24, 12]), {
     io: 'ai', tc0: 'K', points: [0, 1, 2, 3].map(i => ({ tag: `TC${i}`, t: 'tc', a: `TC${i}+`, c: `TC${i}-` })),
-  }, '±80 mV, ±30 V overvoltage, 0.6 °C typical cold-junction error (1.3 °C maximum from 0 to 70 °C). The simulated cold junction is exact.'),
-  cmod('NI 9217', '4-ch Pt100 RTD input, 24-bit', opt([0, 1, 2, 3].flatMap(i => [`EX${i}`, `RTD${i}+`, `RTD${i}-`, `COM${i}`]), [0, 1].flatMap(k => col([2 * k, 2 * k + 1].flatMap(i => [`EX${i}`, `RTD${i}+`, `RTD${i}-`, `COM${i}`]), 7, k ? 4 : -4, 9, 'down', { awg: [24, 16], maxWires: 1 }, 2))), {
-    io: 'ai', points: [0, 1, 2, 3].map(i => ({ tag: `RTD${i}`, t: 'rtd', ex: `EX${i}`, a: `RTD${i}+`, b: `RTD${i}-`, c: `COM${i}`, ma: 1 })),
-  }, 'Four channels of EX, RTD+, RTD- and COM with 1 mA excitation. NI does not support two-wire connections. The position of each pin on the connector is typical.'),
-  cmod('NI 9263', '4-ch ±10 V analog output, 16-bit', pins(['AO0', 'COM0', 'AO1', 'COM1', 'AO2', 'COM2', 'AO3', 'COM3', 'NC1', 'NC2']), {
-    io: 'ao', ties: [['COM0', 'COM1'], ['COM1', 'COM2'], ['COM2', 'COM3']], points: [0, 1, 2, 3].map(i => ({ tag: `AO${i}`, t: 'aov', a: `AO${i}`, c: `COM${i}`, lo: -10, hi: 10, imax: 0.001, rout: 2 })),
-  }, '±1 mA per channel and 2 Ω output impedance, so it needs a load of 10 kΩ or more to reach 10 V. Short-circuit proof.'),
-  cmod('NI 9265', '4-ch 0-20 mA analog output, 16-bit', pins(['AO0', 'COM0', 'AO1', 'COM1', 'AO2', 'COM2', 'AO3', 'COM3', 'Vsup', 'COM'], ['Vsup', 'COM']), {
+  }, '±80 mV, 20 MΩ, ±30 V overvoltage. Cold-junction error is 0.6 °C typical and 1.3 °C maximum from 0 to 70 °C; the simulated cold junction is exact.'),
+  cmod('NI 9217', '4-ch Pt100 RTD input, 24-bit, 3 or 4 wire', '374187f', pins([0, 1, 2, 3].flatMap(i => [`EX${i}`, `RTD${i}+`, `RTD${i}-`, `COM${i}`])), {
+    io: 'ai', ties: [['COM0', 'COM1'], ['COM1', 'COM2'], ['COM2', 'COM3']], points: [0, 1, 2, 3].map(i => ({ tag: `RTD${i}`, t: 'rtd', ex: `EX${i}`, a: `RTD${i}+`, b: `RTD${i}-`, c: `COM${i}`, ma: 1 })),
+  }, '1 mA excitation. Leave EX empty for a three-wire RTD and the module detects it and compensates for lead resistance. NI marks all four commons simply COM. The 5 V open-circuit excitation voltage is typical.'),
+  cmod('NI 9263', '4-ch ±10 V analog output, 16-bit', '373781b_02', pins(['AO0', 'COM0', 'AO1', 'COM1', 'AO2', 'COM2', 'AO3', 'COM3', 'NC', 'COM']), {
+    io: 'ao', ties: [['COM0', 'COM'], ['COM1', 'COM'], ['COM2', 'COM'], ['COM3', 'COM']], points: [0, 1, 2, 3].map(i => ({ tag: `AO${i}`, t: 'aov', a: `AO${i}`, c: `COM${i}`, lo: -10, hi: 10, imax: 0.001, rout: 2 })),
+  }, '±1 mA per channel and 2 Ω output impedance, so it needs a load of 10 kΩ or more to reach 10 V. Withstands a short circuit indefinitely.'),
+  cmod('NI 9265', '4-ch 0-20 mA analog output, 16-bit', '374067a_02', pins(['AO0', 'COM0', 'AO1', 'COM1', 'AO2', 'COM2', 'AO3', 'COM3', 'Vsup', 'COM'], ['Vsup', 'COM']), {
     io: 'ao', ties: [['COM0', 'COM'], ['COM1', 'COM'], ['COM2', 'COM'], ['COM3', 'COM']], points: [0, 1, 2, 3].map(i => ({ tag: `AO${i}`, t: 'aoi', a: `AO${i}`, s: 'Vsup', c: 'COM', vcomp: 12 })),
   }, 'Needs 9 to 36 V on Vsup. Compliance is 12 V whatever the supply, so 20 mA only reaches loads up to 600 Ω.'),
-  cmod('NI 9401', '8-ch 5 V TTL digital I/O', pins([...seq('DIO', 8), 'NC', 'COM']), {
+  cmod('NI 9401', '8-ch 5 V TTL digital I/O', '374068a_02', pins([...seq('DIO', 8), 'NC', 'COM']), {
     io: 'ttl', points: seq('DIO', 8).map((a, i) => ({ tag: a, t: 'ttl', a, c: 'COM', dir: i < 4 ? 'in' : 'out', imax: 0.002 })),
-  }, 'High above 2 V, low below 0.8 V, 2 mA drive, ±30 V on one channel at a time. Channels change direction in groups of four. The real module has a D-sub connector; it is drawn here as a ten-pin terminal block.'),
+  }, 'High above 2 V, low below 0.8 V, 4.3 V at 2 mA, ±30 V on one channel at a time. Channels change direction in groups of four. The real module has a 25-pin D-sub connector; it is drawn here as a ten-pin terminal block.'),
 ];
 
 /* ---------------- AutomationDirect CLICK ---------------- */

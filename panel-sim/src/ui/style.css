@@ -21,7 +21,7 @@ a{color:var(--hot)}hr{border:0;border-top:1px solid var(--line);margin:6px 0}
 .app{display:grid;height:100vh;height:100dvh;grid-template:52px minmax(0,1fr) var(--dock)/264px minmax(0,1fr) 312px;grid-template-areas:"top top top" "left view right" "left dock right"}
 .top{grid-area:top;display:flex;align-items:center;gap:14px;padding:0 14px;background:light-dark(#101214,#0d0f11);color:#fff;color-scheme:dark;z-index:5}
 .top h1{font-size:21px}.top button,.top select,.top .menu>summary{background:transparent;border-color:#4a525a;color:#fff}.top button[aria-pressed=true]{background:transparent}.top button:hover{border-color:#9aa4ad}.top select option{color:#fff;background:#1f2327}
-.top .danger{background:#e8251a;border-color:#e8251a}
+.top claude-share{--claude-color:#fff;--claude-background:#1f2327;--claude-height:36px}.top .danger{background:#e8251a;border-color:#e8251a}
 .run{display:flex;align-items:center;gap:6px;margin-left:auto}.clock{min-width:66px;text-align:right;font-variant-numeric:tabular-nums}
 .mains i{width:10px;height:10px;border-radius:50%;background:#5a636b}.mains.live i{background:#ff3b2f;box-shadow:0 0 0 3px #ff3b2f44}
 .menu{position:relative;min-width:0}.menu>summary{list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:4px;padding:6px 11px;max-width:300px;display:flex}.menu>summary::-webkit-details-marker{display:none}

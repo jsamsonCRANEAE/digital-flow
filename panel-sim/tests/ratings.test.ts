@@ -35,6 +35,29 @@ describe('ratings that bite in the field', () => {
   it('warns when a 9203 input sits straight across 24 V', () => {
     const s = rack('ni-9203', [], [w('PS1:+', 'M1:AI0', 20), w('M1:COM', 'PS1:-', 20)]); s.run(3); expect(logs(s).join('\n')).toMatch(/far beyond its 20 mA range/); expect(s.models.get('M1')!.dead).toBeFalsy();
   });
+  /** Outputs on their own PS-15, so the short cannot also starve the controller. */
+  const short = (fused: boolean) => {
+    const s = rack('ni-9472', [dev('PS2', 'ps-15'), dev('F9', 'fuse-glass-1')], [w('CB1:2', 'PS2:L'), w('PWR:N', 'PS2:N'), w('PS2:+', 'M1:Vsup'), w('PS2:-', 'M1:COM'), ...(fused ? [w('M1:DO0', 'F9:1'), w('F9:2', 'PS2:-')] : [w('M1:DO0', 'PS2:-')])]);
+    s.run(3); s.apply({ op: 'force', dev: 'NI1', tag: 'Mod1/DO0', v: 1 }); s.run(0.5); return s;
+  };
+  it('a PS-15 cannot push a shorted 9472 output into its trip, so only a small fuse saves the module', () => {
+    const bare = short(false), fused = short(true);
+    expect(bare.models.get('M1')!.dead).toMatch(/output/); expect(logs(bare).join('\n')).toMatch(/only sure to shut itself off above 14 A/);
+    expect(fused.models.get('M1')!.dead).toBeFalsy(); expect(fused.models.get('F9')!.state.tripped).toBe(true);
+  });
+  it('a PS-15 sags along its published curve instead of collapsing', () => {
+    const at = (r: number) => { const s = mk([dev('PWR', 'mains'), dev('PS1', 'ps-15'), ohms('R1', r)], [w('PWR:L1', 'PS1:L'), w('PWR:N', 'PS1:N'), w('PS1:+', 'R1:+', 10, 0.1), w('PS1:-', 'R1:-', 10, 0.1)]); s.run(2); return s.models.get('PS1')!.state; };
+    expect(at(4.8).volts).toBeCloseTo(24, 0); const o = at(1.6); expect(o.volts as number).toBeGreaterThan(12); expect(o.volts as number).toBeLessThan(17); expect(at(0.2).amps as number).toBeGreaterThan(10); expect(at(0.2).amps as number).toBeLessThan(14);
+  });
+  it('a 9217 reads three- and four-wire RTDs through 40 m leads, and jumpered two-wire reads high', () => {
+    const go = (ws: [string, string, number][]) => { const s = rack('ni-9217', [dev('RT', 'rtd-100', {})], ws.map(([a, b, l]) => w(a, b, 24, l))); s.run(3); return s.controllers[0].tags.get('Mod1/RTD0')!; };
+    const w3: [string, string, number][] = [['RT:A', 'M1:RTD0+', 40], ['RT:B', 'M1:RTD0-', 40], ['RT:B2', 'M1:COM0', 40]];
+    expect(go(w3)).toBeCloseTo(25, 0); expect(go([['RT:A2', 'M1:EX0', 40], ...w3])).toBeCloseTo(25, 1);
+    expect(go([['RT:A', 'M1:RTD0+', 40], ['RT:B', 'M1:RTD0-', 40], ['M1:RTD0-', 'M1:COM0', 0.1]])).toBeGreaterThan(35); expect(go([])).toBeNaN();
+  });
+  it('a short on a shared supply browns out the controller', () => {
+    const s = rack('ni-9472', [], [w('PS1:+', 'M1:Vsup'), w('PS1:-', 'M1:COM'), w('M1:DO0', 'PS1:-')]); s.run(3); s.apply({ op: 'force', dev: 'NI1', tag: 'Mod1/DO0', v: 1 }); s.run(0.05); expect(s.controllers[0].alive).toBe(false);
+  });
   const click = (wires: any[], more: any[] = []) => { const d = dc24(); return mk([...d.devs, dev('PLC1', 'c0-11dd1e-d'), ...more], [...d.wires, w('PS1:+', 'PLC1:V+', 16), w('PS1:-', 'PLC1:V-', 16), w('PLC1:C3', 'PS1:-', 16), ...wires]); };
   it('CLICK outputs stay dead until +V is wired, and the log says why', () => {
     const go = (v: boolean) => { const s = click([w('PS1:+', 'K1:A1'), w('K1:A2', 'PLC1:Y1', 16), ...(v ? [w('PS1:+', 'PLC1:V', 16)] : [])], [dev('K1', 'relay-ice')]); s.run(2.5); s.apply({ op: 'force', dev: 'PLC1', tag: 'Y001', v: 1 }); s.run(0.3); return s; };
@@ -49,6 +72,7 @@ describe('ratings that bite in the field', () => {
     s.apply({ op: 'act', dev: 'ES1', v: true }); s.run(0.03); expect(on()).toBe(true); s.run(0.04); expect(on()).toBe(false);
     s.apply({ op: 'act', dev: 'ES1', v: false }); s.run(0.5); expect(on()).toBe(false);
   });
+  it('notes that a shorted 9472 output on a PS-15 may not trip', () => { const p = get('heater'); expect(review(p, lengthFn(p)).findings.find(f => f.code === 'DO-SHORT')?.detail).toMatch(/DO0, DO1, DO2/); });
   it('flags an overload dial that cannot reach the nameplate current', () => {
     const p = get('motor'); p.devs.find(d => d.id === 'OL1')!.props.fla = 6; expect(review(p, lengthFn(p)).findings.map(f => f.code)).toContain('OL-RANGE'); void getPart;
   });
