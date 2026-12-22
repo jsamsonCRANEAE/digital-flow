@@ -6,21 +6,22 @@ import { AWG, COLORS } from '../engine/wiredata';
 import { EXAMPLES } from '../projects';
 import { Icon, offer, Seg, TextDialog } from './bits';
 import { slug } from './exports';
+import { SpaceSwitch, setSpace } from './space';
+import { darkNow, Menu } from './shell';
+import { isLab, labs, tidy } from '../lab/store';
 import { Bom, DryRun, Faults, Inspector, Library, Log, Operate, ReviewTab, Wiring } from './panels';
 import { Logic } from './logic';
 import { Scope } from './scope';
 
 const TABS: [Tab, string, () => ReactNode][] = [['logic', 'Logic', () => <Logic />], ['operate', 'Operate', () => <Operate />], ['scope', 'Scope', () => <Scope />], ['review', 'Design check', () => <ReviewTab />], ['dryrun', 'Dry-run tests', () => <DryRun />], ['faults', 'Faults', () => <Faults />], ['wiring', 'Wiring', () => <Wiring />], ['bom', 'Parts list', () => <Bom />], ['log', 'Events', () => <Log />]];
-const darkNow = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
 
-function Menu({ label, children }: { label: ReactNode; children: ReactNode }) { const r = useRef<HTMLDetailsElement>(null); useEffect(() => { const h = (e: PointerEvent) => { if (!r.current?.contains(e.target as Node)) r.current?.removeAttribute('open'); }; addEventListener('pointerdown', h, true); return () => removeEventListener('pointerdown', h, true); }, []); return <details className="menu" ref={r} onKeyDown={e => e.key === 'Escape' && r.current?.removeAttribute('open')}><summary>{label}</summary><div onClick={() => r.current?.removeAttribute('open')}>{children}</div></details>; }
 
 /** The hosting page fills this in with its Share button; elsewhere it stays empty. */
 declare module 'react' { namespace JSX { interface IntrinsicElements { 'claude-share': { children?: never } } } }
 function Top() {
   const a = useApp(), file = useRef<HTMLInputElement>(null);
-  const load = async (f?: File) => { if (!f) return; try { const p = JSON.parse(await f.text()); if (p.v !== 1 || !Array.isArray(p.devs) || !Array.isArray(p.wires)) throw new Error('not a DryRun project'); p.devs.forEach((d: { part: string }) => getPart(d.part)); getPart(p.enclosure.part); a.open({ procs: [], ladder: {}, diagrams: {}, tests: [], ...p }); a.say(`Opened ${p.name}`); } catch (e) { a.say(`Could not open that file: ${(e as Error).message}`); } };
-  return <header className="top"><h1>DryRun</h1><Menu label={<span className="ell">{a.pr.name}</span>}><p>Open an example</p>{EXAMPLES.map(x => <button key={x.id} type="button" onClick={() => a.open(x.make(), true)}><b>{x.make().name}</b><small>{x.blurb}</small></button>)}<hr /><button type="button" onClick={() => file.current?.click()}>Open a project file</button><button type="button" onClick={() => offer(`${slug(a.pr.name)}.dryrun.json`, JSON.stringify(a.pr, null, 1), 'application/json')}>Save project file</button><button type="button" onClick={() => { const u = a.scene?.snapshot(); if (u) offer(`${slug(a.pr.name)}.png`, new Blob([Uint8Array.from(atob(u.split(',')[1]), c => c.charCodeAt(0))], { type: 'image/png' })); }}>Save picture</button></Menu><input ref={file} id="open-file" type="file" accept=".json,application/json" hidden onChange={e => { load(e.target.files?.[0]); e.target.value = ''; }} />
+  const load = async (f?: File) => { if (!f) return; try { const p = JSON.parse(await f.text()); if (isLab(p)) { labs.open(tidy(p)); setSpace('lab'); return; } if (p.v !== 1 || !Array.isArray(p.devs) || !Array.isArray(p.wires)) throw new Error('not a DryRun project'); p.devs.forEach((d: { part: string }) => getPart(d.part)); getPart(p.enclosure.part); a.open({ procs: [], ladder: {}, diagrams: {}, tests: [], ...p }); a.say(`Opened ${p.name}`); } catch (e) { a.say(`Could not open that file: ${(e as Error).message}`); } };
+  return <header className="top"><h1>DryRun</h1><SpaceSwitch /><Menu label={<span className="ell">{a.pr.name}</span>}><p>Open an example</p>{EXAMPLES.map(x => <button key={x.id} type="button" onClick={() => a.open(x.make(), true)}><b>{x.make().name}</b><small>{x.blurb}</small></button>)}<hr /><button type="button" onClick={() => file.current?.click()}>Open a project file</button><button type="button" onClick={() => offer(`${slug(a.pr.name)}.dryrun.json`, JSON.stringify(a.pr, null, 1), 'application/json')}>Save project file</button><button type="button" onClick={() => { const u = a.scene?.snapshot(); if (u) offer(`${slug(a.pr.name)}.png`, new Blob([Uint8Array.from(atob(u.split(',')[1]), c => c.charCodeAt(0))], { type: 'image/png' })); }}>Save picture</button></Menu><input ref={file} id="open-file" type="file" accept=".json,application/json" hidden onChange={e => { load(e.target.files?.[0]); e.target.value = ''; }} />
     <div className="row"><button type="button" className="ic" aria-label="Undo" disabled={!a.undoS.length} onClick={() => a.undo()}><Icon n="undo" /></button><button type="button" className="ic" aria-label="Redo" disabled={!a.redoS.length} onClick={() => a.redo()}><Icon n="redo" /></button></div><Run /><claude-share /></header>;
 }
 function Run() {

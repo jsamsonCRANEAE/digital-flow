@@ -1,0 +1,142 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import type { LabDev, LabProject } from './types';
+import { eq } from './catalog';
+import { Calendar, nextStep, type Result, type Seg, type Trace, type Walk, type Mark } from './flow';
+import { distances, doorPos, foot, front, keep, over, turn, type Floor, type Rect } from './floor';
+import { buildLook, person, textTex, type Lamp } from './looks';
+
+export type LabView = 'real' | 'use' | 'paths' | 'space';
+export interface LabEvents { onSelect(id: string | null): void; onMove(id: string, x: number, y: number): void; onHover(h: { id: string; x: number; y: number } | null): void }
+interface View { g: THREE.Group; d: LabDev; lamp?: Lamp; tag: THREE.Sprite; pad?: THREE.Mesh; segs: Seg[]; k: number }
+const ramp = (x: number) => new THREE.Color('#cfe2f7').lerp(new THREE.Color('#0d3f7d'), Math.max(0, Math.min(1, x)));
+
+/** The lab floor. One scene unit is one metre; x runs along the back wall and z comes toward the viewer. */
+export class LabScene {
+  readonly r: THREE.WebGLRenderer; readonly cam: THREE.PerspectiveCamera; readonly ctl: OrbitControls; view: LabView = 'real';
+  private scene = new THREE.Scene(); private room = new THREE.Group(); private eqG = new THREE.Group(); private over = new THREE.Group(); private live = new THREE.Group();
+  private lab!: LabProject; private views = new Map<string, View>(); private walls: { o: THREE.Object3D; nx: number; nz: number; x: number; z: number }[] = [];
+  private sel: string | null = null; private hi = new Set<string>(); private box = new THREE.BoxHelper(new THREE.Object3D(), '#ff4a1c'); private key: THREE.DirectionalLight; private fill: THREE.DirectionalLight; private night = 0;
+  private ray = new THREE.Raycaster(); private ptr = new THREE.Vector2(9, 9); private px = { x: 0, y: 0 }; private ro: ResizeObserver; private hover: string | null = null;
+  private drag: { d: LabDev; off: THREE.Vector3; moved: boolean; from: [number, number]; sx: number; sy: number } | null = null; private down: { x: number; y: number } | null = null;
+  private fly: { p: THREE.Vector3; t: THREE.Vector3; p0: THREE.Vector3; t0: THREE.Vector3; k: number } | null = null;
+  private trace?: Trace; private cal = new Calendar(8, 5); private folk: { g: THREE.Group; cart: THREE.Group; w: Walk[]; paths: Map<string, [number, number][]> }[] = []; private marks: { p: number; m: Mark[] }[] = []; private crates: THREE.InstancedMesh; private floor?: Floor; private at = new Map<string, [number, number]>(); private use = new Map<string, number>(); private dark = false;
+  constructor(readonly el: HTMLElement, private ev: LabEvents) {
+    this.r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap; this.r.toneMapping = THREE.NeutralToneMapping; this.r.toneMappingExposure = 0.92; this.r.setPixelRatio(Math.min(2, devicePixelRatio)); el.appendChild(this.r.domElement); this.r.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:none';
+    this.cam = new THREE.PerspectiveCamera(36, 1, 0.1, 200); this.ctl = new OrbitControls(this.cam, this.r.domElement); Object.assign(this.ctl, { enableDamping: true, dampingFactor: 0.12, minDistance: 1.5, maxDistance: 60, maxPolarAngle: 1.5, zoomToCursor: true });
+    const pm = new THREE.PMREMGenerator(this.r); this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.03).texture; this.scene.environmentIntensity = 0.55;
+    this.key = new THREE.DirectionalLight('#fff7ec', 1.9); this.key.castShadow = true; this.key.shadow.mapSize.set(2048, 2048); this.key.shadow.bias = -0.0005; this.key.shadow.normalBias = 0.03; this.fill = new THREE.DirectionalLight('#dfe9ff', 0.5); this.scene.add(this.key, this.key.target, this.fill, this.room, this.eqG, this.over, this.live);
+    this.crates = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 0.65 }), 700); this.crates.count = 0; this.crates.castShadow = true; this.crates.frustumCulled = false; this.crates.setColorAt(0, new THREE.Color('#fff')); this.live.add(this.crates);
+    this.box.visible = false; this.scene.add(this.box); this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(el); this.bind(); this.setTheme(false);
+  }
+  setTheme(dark: boolean) { this.dark = dark; this.scene.background = new THREE.Color(dark ? '#1a1e22' : '#cdd3d8'); if (this.lab) this.setLab(this.lab); }
+  private resize() { const w = this.el.clientWidth || 1, h = this.el.clientHeight || 1; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w / h < 0.9 ? 48 : 36; this.cam.updateProjectionMatrix(); }
+  dispose() { this.ro.disconnect(); this.ctl.dispose(); this.r.dispose(); this.r.domElement.remove(); }
+  private X = (x: number) => x - this.lab.room.w / 2; private Z = (y: number) => y - this.lab.room.d / 2;
+
+  /* ------------------------------------------------------------------ build */
+  setLab(lab: LabProject, fresh = false) {
+    this.lab = lab; this.buildRoom(); this.eqG.clear(); this.views.clear(); this.floor = undefined;
+    for (const d of lab.devs) { const p = eq(d), { g, lamp } = buildLook(p); g.position.set(this.X(d.x), 0, this.Z(d.y)); g.rotation.y = (-d.rot * Math.PI) / 180; g.traverse(o => { o.userData.dev = d.id; }); const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTex(d.id, 2.2, '#ffffff', '#15191d'), depthTest: false, toneMapped: false, transparent: true, opacity: 0.92 })); tag.position.set(0, p.size[2] + (lamp ? 0.62 : 0.28), 0); tag.renderOrder = 4; tag.userData.dev = d.id; g.add(tag); this.eqG.add(g); this.views.set(d.id, { g, d, lamp, tag, segs: [], k: 0 }); }
+    if (fresh) this.preset('iso', true); this.drawOver(); this.select(this.sel);
+  }
+  private buildRoom() {
+    const { w, d, h, doors } = this.lab.room, g = this.room; g.clear(); this.walls = []; const L = this.dark;
+    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d')!; x.fillStyle = L ? '#3a4046' : '#c9cdcf'; x.fillRect(0, 0, 256, 256); x.strokeStyle = L ? '#30353a' : '#bcc1c4'; x.lineWidth = 2; for (let i = 0; i <= 256; i += 128) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 256); x.moveTo(0, i); x.lineTo(256, i); x.stroke(); } x.strokeStyle = L ? '#4b5259' : '#aab0b4'; x.lineWidth = 3; x.strokeRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w, d); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: t, roughness: 0.55 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; g.add(fl); const slab = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.2, d + 0.3), new THREE.MeshStandardMaterial({ color: L ? '#2a2f34' : '#9aa1a6', roughness: 0.9 })); slab.position.y = -0.105; g.add(slab);
+    const wm = new THREE.MeshStandardMaterial({ color: L ? '#5b636a' : '#e6e8e7', roughness: 0.9 }), base = new THREE.MeshStandardMaterial({ color: '#6d757c', roughness: 0.8 }), T = 0.12;
+    for (const s of ['n', 's', 'e', 'w'] as const) {
+      const len = s === 'n' || s === 's' ? w : d, W = new THREE.Group(), low = new THREE.Group(), ds = doors.filter(o => o.wall === s).sort((a, b) => a.at - b.at), cuts: [number, number][] = []; let p = 0; for (const o of ds) { cuts.push([p, o.at - o.w / 2]); p = o.at + o.w / 2; } cuts.push([p, len]);
+      const put = (m: THREE.Mesh, a: number, y: number, to: THREE.Group) => { m.position.set(a - len / 2, y, 0); m.receiveShadow = true; to.add(m); };
+      for (const [a, b] of cuts) if (b - a > 0.02) { put(new THREE.Mesh(new THREE.BoxGeometry(b - a, h, T), wm), (a + b) / 2, h / 2, W); put(new THREE.Mesh(new THREE.BoxGeometry(b - a, 0.1, T + 0.02), base), (a + b) / 2, 0.05, low); }
+      for (const o of ds) { put(new THREE.Mesh(new THREE.BoxGeometry(o.w, Math.max(0.05, h - o.h), T), wm), o.at, h - (h - o.h) / 2, W); const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.2), new THREE.MeshBasicMaterial({ map: textTex(o.exit ? 'EXIT' : 'DOOR', 2.5, '#ffffff', o.exit ? '#0a7a2f' : '#56606a'), toneMapped: false, side: THREE.DoubleSide })); sign.position.set(o.at - len / 2, o.h + 0.2, T / 2 + 0.01); W.add(sign); const n = o.w > 1.3 ? 2 : 1, lw = o.w / n; for (let i = 0; i < n; i++) { const hinge = new THREE.Group(), side = i ? 1 : -1, leaf = new THREE.Mesh(new THREE.BoxGeometry(lw, o.h, 0.045), new THREE.MeshStandardMaterial({ color: '#6b7f8c', roughness: 0.6 })); leaf.position.set((-side * lw) / 2, o.h / 2, 0); hinge.position.set(o.at - len / 2 + (side * o.w) / 2, 0, 0); hinge.rotation.y = -side * 1.35 * (n === 1 ? 1 : 1); hinge.add(leaf); leaf.castShadow = true; low.add(hinge); } const mat = new THREE.Mesh(new THREE.PlaneGeometry(o.w, 0.9), new THREE.MeshBasicMaterial({ color: o.exit ? '#1fa34a' : '#8b949c', transparent: true, opacity: 0.35 })); mat.rotation.x = -Math.PI / 2; mat.position.set(o.at - len / 2, 0.012, 0.5); low.add(mat); }
+      // Local +z points into the room for every wall.
+      const [px, pz, ry] = s === 'n' ? [0, -d / 2 - T / 2, 0] : s === 's' ? [0, d / 2 + T / 2, Math.PI] : s === 'w' ? [-w / 2 - T / 2, 0, Math.PI / 2] : [w / 2 + T / 2, 0, -Math.PI / 2]; const flip = s === 's' || s === 'w'; for (const q of [W, low]) { q.position.set(px, 0, pz); q.rotation.y = ry; if (flip) q.children.forEach(o => { o.position.x *= -1; if ((o as THREE.Group).isGroup) { o.rotation.y *= -1; (o as THREE.Group).children.forEach(l => { l.position.x *= -1; }); } }); g.add(q); } this.walls.push({ o: W, nx: s === 'e' ? 1 : s === 'w' ? -1 : 0, nz: s === 's' ? 1 : s === 'n' ? -1 : 0, x: w / 2, z: d / 2 });
+    }
+    const R = Math.max(w, d); this.key.position.set(-R * 0.35, R * 0.9 + 4, R * 0.55); this.fill.position.set(R, R * 0.5, -R * 0.3); Object.assign(this.key.shadow.camera, { left: -R * 0.75, right: R * 0.75, top: R * 0.75, bottom: -R * 0.75, near: 0.5, far: R * 3 + 12 }); this.key.shadow.camera.updateProjectionMatrix();
+  }
+  /** Floor markings: clearances, walking routes or how busy each station is. */
+  drawOver() {
+    this.over.clear(); if (!this.lab) return; for (const v of this.views.values()) this.write(v, v.d.id);
+    const flat = (r: Rect, color: THREE.ColorRepresentation, o: number, y = 0.008) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(0.01, r.x1 - r.x0), Math.max(0.01, r.y1 - r.y0)), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: o, depthWrite: false, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.set(this.X((r.x0 + r.x1) / 2), y, this.Z((r.y0 + r.y1) / 2)); this.over.add(m); return m; }, ds = this.lab.devs;
+    const zone = (d: LabDev) => { const k = keep(d), bad = ds.some(b => b !== d && over(k, foot(b), 0.03)) || k.x0 < -0.03 || k.y0 < -0.03 || k.x1 > this.lab.room.w + 0.03 || k.y1 > this.lab.room.d + 0.03; flat(k, bad ? '#e0301e' : '#1c7ed6', bad ? 0.4 : 0.2, bad ? 0.012 : 0.009); };
+    if (this.view === 'space') ds.forEach(zone); else { const s = ds.find(d => d.id === this.sel); if (s) zone(s); }
+    if (this.view === 'use') for (const v of this.views.values()) { const u = this.use.get(v.d.id); if (u === undefined) continue; const f = foot(v.d); flat({ x0: f.x0 - 0.16, y0: f.y0 - 0.16, x1: f.x1 + 0.16, y1: f.y1 + 0.16 }, ramp(u), 0.95, 0.014); this.write(v, `${v.d.id} ${(u * 100).toFixed(0)} %`); }
+    if (this.view === 'paths') this.drawPaths();
+  }
+  private write(v: View, text: string) { const a = Math.max(1.6, text.length * 0.62), s = text.length > 5 ? 0.3 : 0.24; v.tag.material.map = textTex(text, a, '#ffffff', '#15191d'); v.tag.scale.set(s * a, s, 1); }
+  private drawPaths() {
+    const D = distances(this.lab), eqs = (g: string) => this.lab.devs.filter(d => !d.ghost && eq(d).group === g), legs = new Map<string, { a: string; b: string; n: number; c: string }>();
+    for (const p of this.lab.products) { let i = nextStep(p, -1), prev = eqs('Receiving'); while (i >= 0) { const s = p.route[i], here = eqs(s.group); for (const a of prev) for (const b of here) if (a !== b) { const k = `${a.id}|${b.id}|${p.id}`, n = (p.demand / Math.min(p.carry, Math.max(1, s.load))) / prev.length / here.length; legs.set(k, { a: a.id, b: b.id, n: (legs.get(k)?.n ?? 0) + n, c: p.color }); } if (here.length) prev = here; i = nextStep(p, i); } }
+    const max = Math.max(1e-6, ...[...legs.values()].map(l => l.n)); let y = 0.02; const y0 = this.lab.products.length;
+    for (const l of legs.values()) { const p = D.f.path(D.at.get(l.a)!, D.at.get(l.b)!); if (!p) continue; y += 0.0006; const w = 0.035 + 0.13 * (l.n / max), pi = this.lab.products.findIndex(q => q.color === l.c), off = (pi - (y0 - 1) / 2) * 0.07; const m = new THREE.Mesh(ribbon(p.map(([a, b]) => [this.X(a) + off, this.Z(b) + off]), w), new THREE.MeshBasicMaterial({ color: l.c, transparent: true, opacity: 0.8, side: THREE.DoubleSide, toneMapped: false })); m.position.y = y; this.over.add(m); }
+  }
+  setResult(r: Result | null, use: Map<string, number>) {
+    this.use = use; this.trace = r?.trace; this.cal = new Calendar(this.lab.shift.hours, this.lab.shift.days); for (const f of this.folk) f.g.removeFromParent(); this.folk = []; this.marks = [];
+    for (const v of this.views.values()) { v.segs = (this.trace?.segs ?? []).filter(s => s.dev === v.d.id).sort((a, b) => a.t0 - b.t0); v.k = 0; }
+    if (this.trace) { const { f, at } = distances(this.lab); this.floor = f; this.at = at; this.trace.ops.forEach((role, k) => { const p = person(['#f4f6f7', '#7fa7c9', '#c9b27f'][Math.max(0, this.lab.staff.findIndex(s => s.role === role)) % 3]); this.live.add(p.g); this.folk.push({ ...p, w: this.trace!.walks.filter(w => w.op === k), paths: new Map() }); }); const by = new Map<number, Mark[]>(); for (const m of this.trace.marks) (by.get(m.u) ?? by.set(m.u, []).get(m.u)!).push(m); this.marks = [...by.values()].map(m => ({ p: m[0].p, m })); }
+    this.drawOver();
+  }
+  select(id: string | null) { this.sel = id; const v = id ? this.views.get(id) : undefined; if (v) { v.tag.visible = false; v.g.updateMatrixWorld(true); this.box.setFromObject(v.g); v.tag.visible = true; } this.box.visible = !!v; this.drawOver(); this.paint(); }
+  highlight(ids: string[]) { this.hi = new Set(ids); this.paint(); }
+  private paint() { for (const [id, v] of this.views) v.tag.material.color.set(this.hi.has(id) ? '#ff8a5c' : '#ffffff'); }
+  /* ----------------------------------------------------------------- camera */
+  /** Backs the camera off until every corner of the room is in view and clear of the controls on top of the picture. */
+  preset(k: 'iso' | 'plan', snap = false) {
+    const { w, d, h } = this.lab.room, H = this.r.domElement.clientHeight || 500, W = this.r.domElement.clientWidth || 800, top = 1 - (2 * (W < 760 ? 150 : 46)) / H, low = -1 + (2 * 66) / H, dir = (k === 'plan' ? new THREE.Vector3(0, 1, 0.006) : new THREE.Vector3(-0.2, 1.02, 1.12)).normalize(), c = this.cam.clone(), p = new THREE.Vector3(), t = new THREE.Vector3(), q = new THREE.Vector3();
+    for (let R = 3; R < 160; R *= 1.03) {
+      for (let z = -0.35; z <= 0.35; z += 0.05) { t.set(0, 0, z * d); p.copy(t).addScaledVector(dir, R); c.position.copy(p); c.lookAt(t); c.updateMatrixWorld(); if ([-1, 1].every(a => [-1, 1].every(b => [0, b < 0 && k === 'iso' ? h : 0].every(y => { q.set((a * w) / 2, y, (b * d) / 2).project(c); return Math.abs(q.x) < 0.95 && q.y < top && q.y > low; })))) return this.to(p.clone(), t.clone(), snap); }
+    }
+    this.to(p.clone(), t.clone(), snap);
+  }
+  focus(id: string) { const v = this.views.get(id); if (!v) return; const [x, z] = turn(v.d.rot, 0.35, 1), s = Math.max(...eq(v.d).size) * 1.7 + 1.4; this.to(new THREE.Vector3(v.g.position.x + x * s, s * 0.85, v.g.position.z + z * s), new THREE.Vector3(v.g.position.x, 0.8, v.g.position.z)); }
+  private to(p: THREE.Vector3, t: THREE.Vector3, snap = false) { if (snap || matchMedia('(prefers-reduced-motion: reduce)').matches) { this.cam.position.copy(p); this.ctl.target.copy(t); this.ctl.update(); this.fly = null; } else this.fly = { p, t, p0: this.cam.position.clone(), t0: this.ctl.target.clone(), k: 0 }; }
+  snapshot() { this.r.render(this.scene, this.cam); return this.r.domElement.toDataURL('image/png'); }
+  /* ------------------------------------------------------------------ mouse */
+  private bind() {
+    const c = this.r.domElement, plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), q = new THREE.Vector3(), set = (e: PointerEvent) => { const b = c.getBoundingClientRect(); this.px = { x: e.clientX - b.left, y: e.clientY - b.top }; this.ptr.set((this.px.x / b.width) * 2 - 1, -(this.px.y / b.height) * 2 + 1); }, hit = () => { this.ray.setFromCamera(this.ptr, this.cam); for (const h of this.ray.intersectObjects(this.eqG.children, true)) if (h.object.userData.dev) return h.object.userData.dev as string; return null; };
+    c.addEventListener('pointermove', e => {
+      set(e); const g = this.drag; if (g) {
+        this.ray.setFromCamera(this.ptr, this.cam); if (!this.ray.ray.intersectPlane(plane, q)) return; if (!g.moved && Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 5) return; g.moved = true; const s = e.shiftKey ? 0.01 : 0.05, R = this.lab.room; g.d.x = Math.round((q.x + g.off.x + R.w / 2) / s) * s; g.d.y = Math.round((q.z + g.off.z + R.d / 2) / s) * s;
+        const f = foot(g.d); if (f.x0 < 0) g.d.x -= f.x0; if (f.x1 > R.w) g.d.x -= f.x1 - R.w; if (f.y0 < 0) g.d.y -= f.y0; if (f.y1 > R.d) g.d.y -= f.y1 - R.d; this.views.get(g.d.id)!.g.position.set(this.X(g.d.x), 0, this.Z(g.d.y)); this.select(g.d.id); return;
+      }
+      if (!this.down) { const h = hit(); c.style.cursor = h ? 'move' : 'grab'; this.hover = h; this.ev.onHover(h ? { id: h, ...this.px } : null); }
+    });
+    c.addEventListener('pointerleave', () => { if (this.hover) { this.hover = null; this.ev.onHover(null); } });
+    c.addEventListener('pointerdown', e => { if (e.button) return; set(e); this.fly = null; this.down = { x: e.clientX, y: e.clientY }; const h = hit(), d = this.lab.devs.find(x => x.id === h); if (!d) return; this.ctl.enabled = false; c.setPointerCapture(e.pointerId); this.ray.ray.intersectPlane(plane, q); this.drag = { d, off: new THREE.Vector3(this.X(d.x) - q.x, 0, this.Z(d.y) - q.z), moved: false, from: [d.x, d.y], sx: e.clientX, sy: e.clientY }; });
+    const up = (e: PointerEvent) => { const g = this.drag, d = this.down; this.drag = null; this.down = null; this.ctl.enabled = true; if (g?.moved) { const { x, y } = g.d; [g.d.x, g.d.y] = g.from; this.ev.onMove(g.d.id, x, y); return; } if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5) this.ev.onSelect(g?.d.id ?? null); };
+    c.addEventListener('pointerup', up); c.addEventListener('pointercancel', () => { if (this.drag) [this.drag.d.x, this.drag.d.y] = this.drag.from; this.drag = this.down = null; this.ctl.enabled = true; });
+  }
+  /* --------------------------------------------------------------- playback */
+  /** Draws the lab as it is at simulated minute t. */
+  frame(t: number, dt: number) {
+    if (this.fly) { const f = this.fly; f.k = Math.min(1, f.k + dt / 0.7); const e = 1 - (1 - f.k) ** 3; this.cam.position.lerpVectors(f.p0, f.p, e); this.ctl.target.lerpVectors(f.t0, f.t, e); if (f.k >= 1) this.fly = null; } this.ctl.update();
+    for (const w of this.walls) { const c = this.cam.position; w.o.visible = !(w.nx ? c.x * w.nx > w.x - 0.4 : c.z * w.nz > w.z - 0.4); }
+    if (this.trace && this.lab) this.play(t); const shut = this.trace && !this.cal.open(t) ? 1 : 0; this.night += (shut - this.night) * Math.min(1, dt * 5); this.key.intensity = 1.9 - 1.45 * this.night; this.scene.environmentIntensity = 0.55 - 0.3 * this.night; this.r.render(this.scene, this.cam);
+  }
+  private play(t: number) {
+    const busy = new Map<string, Seg>(); for (const [id, v] of this.views) { if (v.k >= v.segs.length || (v.segs[v.k] && v.segs[v.k].t0 > t)) v.k = 0; while (v.k < v.segs.length && v.segs[v.k].t1 <= t) v.k++; const s = v.segs[v.k], on = s && s.t0 <= t ? s.s : null; if (on) busy.set(id, s); if (v.lamp) for (const k of Object.keys(v.lamp) as (keyof Lamp)[]) v.lamp[k].emissiveIntensity = on === k ? 2.6 : 0; }
+    const spots = new Map<string, number>(); this.folk.forEach((o, i) => {
+      let w: Walk | undefined; for (const x of o.w) { if (x.t0 > t) break; w = x; } const here = w ? w.to : ''; let pos: [number, number], dir = 0, moving = false, load = false; const home = this.at.get(here) ?? [this.lab.room.w / 2 + i * 0.5, this.lab.room.d - 0.8] as [number, number];
+      if (w && t < w.t1) { let p = o.paths.get(String(w.t0)); const A = this.at.get(w.from), B = this.at.get(w.via), C = this.at.get(w.to); if (!p) { const a = A && B && w.from !== w.via ? this.floor!.path(A, B) ?? [] : [], b = B && C && w.via !== w.to ? this.floor!.path(B, C) ?? [] : []; p = [...a, ...b]; (p as any).cut = a.length; o.paths.set(String(w.t0), p); } const tot = this.cal.work(w.t0, w.t1) || 1, k = this.cal.work(w.t0, t) / tot; if (p.length > 1) { let L = 0; const seg = p.slice(1).map((q, n) => { const l = Math.hypot(q[0] - p![n][0], q[1] - p![n][1]); L += l; return l; }); let s = k * L, n = 0; while (n < seg.length - 1 && s > seg[n]) s -= seg[n++]; const a = p[n], b = p[n + 1], u = seg[n] ? s / seg[n] : 0; pos = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; dir = Math.atan2(b[0] - a[0], b[1] - a[1]); moving = true; load = w.n > 0 && n >= ((p as any).cut ?? 0) - 1; } else pos = home; }
+      else pos = home; if (!moving) { const v = this.views.get(here), c = spots.get(here) ?? 0; spots.set(here, c + 1); if (v) { const [sx, sz] = turn(v.d.rot, c * 0.5, 0), [fx, fz] = turn(v.d.rot, 0, -1); pos = [pos[0] + sx, pos[1] + sz]; dir = Math.atan2(fx, fz); } }
+      o.g.visible = this.cal.open(t) || moving; o.g.position.set(this.X(pos[0]), moving ? Math.abs(Math.sin(t * 9)) * 0.015 : 0, this.Z(pos[1])); o.g.rotation.y = dir; o.cart.visible = moving && load;
+    });
+    let n = 0; const slot = new Map<string, number>(), o = new THREE.Object3D(), col = new THREE.Color(), src = this.lab.devs.find(d => eq(d).group === 'Receiving')?.id ?? '';
+    for (const u of this.marks) {
+      let m: Mark | undefined; for (const x of u.m) { if (x.t > t) break; m = x; } if (!m || m.s === 'gone' || n >= 700) continue; const P = this.lab.products[u.p]; if (!P) continue; const [w, d, h] = P.size.map(v => Math.max(0.09, v)) as [number, number, number];
+      if (m.s === 'in') continue; const id = m.at || src, v = this.views.get(id), k = slot.get(id) ?? 0; slot.set(id, k + 1); let lx: number, ly: number, lz: number, base: [number, number, 0 | 90 | 180 | 270];
+      if (!v) { base = [1, this.lab.room.d - 1, 0]; lx = (k % 6) * (w + 0.05); lz = 0; ly = Math.floor(k / 6) * (h + 0.01); }
+      else { const p = eq(v.d); base = [v.d.x, v.d.y, v.d.rot]; if (p.look === 'shelf') { const nx = Math.max(1, Math.floor(p.size[0] / (w + 0.04))), per = nx * Math.max(1, Math.floor(0.45 / (h + 0.01))); const lev = Math.floor(k / per), r = k % per; lx = -p.size[0] / 2 + w / 2 + 0.03 + (r % nx) * (w + 0.04); ly = 0.145 + (lev % 4) * 0.55 + Math.floor(r / nx) * (h + 0.01); lz = 0.05; } else { const nx = 2, ny = Math.max(1, Math.floor(1.1 / (h + 0.01))), c = Math.floor(k / (nx * ny)); lx = p.size[0] / 2 - w / 2 - (k % nx) * (w + 0.03); ly = 0.02 + (Math.floor(k / nx) % ny) * (h + 0.012); lz = p.size[1] / 2 + 0.32 + d / 2 + c * (d + 0.03); } }
+      const [wx, wz] = turn(base[2], lx, lz); o.position.set(this.X(base[0] + wx), ly + h / 2, this.Z(base[1] + wz)); o.rotation.set(0, (-base[2] * Math.PI) / 180, 0); o.scale.set(w, h, d); o.updateMatrix(); this.crates.setMatrixAt(n, o.matrix); this.crates.setColorAt(n, col.set(P.color)); n++;
+    }
+    this.crates.count = n; this.crates.instanceMatrix.needsUpdate = true; if (this.crates.instanceColor) this.crates.instanceColor.needsUpdate = true; void busy; void front; void doorPos;
+  }
+}
+/** A flat strip along a path, with an arrowhead at the end. */
+function ribbon(p: [number, number][], w: number) {
+  const v: number[] = [], quad = (a: number[], b: number[], c: number[], d: number[]) => v.push(...a, ...b, ...c, ...a, ...c, ...d), L = p.length - 1, end = p[L], pre = p[L - 1] ?? end, el = Math.hypot(end[0] - pre[0], end[1] - pre[1]) || 1, ux = (end[0] - pre[0]) / el, uz = (end[1] - pre[1]) / el, hd = Math.min(el * 0.8, w * 1.6 + 0.12), stop: [number, number] = [end[0] - ux * hd, end[1] - uz * hd], q = [...p.slice(0, L), stop];
+  for (let i = 0; i < q.length - 1; i++) { const [a, b] = [q[i], q[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = ((b[1] - a[1]) / l) * w * 0.5, nz = (-(b[0] - a[0]) / l) * w * 0.5; quad([a[0] + nx, 0, a[1] + nz], [b[0] + nx, 0, b[1] + nz], [b[0] - nx, 0, b[1] - nz], [a[0] - nx, 0, a[1] - nz]); if (i) for (let k = 0; k < 8; k++) { const t0 = (k * Math.PI) / 4, t1 = ((k + 1) * Math.PI) / 4; v.push(a[0], 0, a[1], a[0] + Math.cos(t0) * w * 0.5, 0, a[1] + Math.sin(t0) * w * 0.5, a[0] + Math.cos(t1) * w * 0.5, 0, a[1] + Math.sin(t1) * w * 0.5); } }
+  const hw = w * 0.9 + 0.05; v.push(stop[0] - uz * hw, 0, stop[1] + ux * hw, end[0], 0, end[1], stop[0] + uz * hw, 0, stop[1] - ux * hw); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); return g;
+}

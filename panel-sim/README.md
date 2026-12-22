@@ -1,6 +1,9 @@
-# DryRun: 3D control-panel simulator
+# DryRun: 3D simulator for control panels and test labs
 
-Lay out an industrial control panel, wire it terminal to terminal, write the logic, then power it up and try to break it, before anyone picks up a screwdriver.
+Two workspaces in one page, switched at the top left:
+
+- **Panel**: lay out an industrial control panel, wire it terminal to terminal, write the logic, then power it up and try to break it, before anyone picks up a screwdriver.
+- **Lab**: arrange chambers, shakers, test racks and benches on a 3D floor, describe how your products move through them, and find out what limits output before you buy, hire or move anything.
 
 It is for control engineers, panel builders, test engineers and people learning the trade. It covers NI CompactRIO with C Series modules, AutomationDirect CLICK PLCs, solid state relays, contactors, safety relays, breakers, fuses, power supplies, terminal blocks, operators, sensors and loads.
 
@@ -15,7 +18,7 @@ npm run build     # dist/index.html, one self-contained file that opens without 
 npm test
 ```
 
-## What you can do
+## What you can do in Panel
 
 | Job | Where |
 |---|---|
@@ -33,6 +36,42 @@ npm test
 | Export parts list, wire list, I/O list and an HTML test report | Wiring, Parts list, Dry-run tests |
 
 Five starting projects: a cRIO heater zone with an SSR, a three-phase conveyor starter with a CLICK PLC, a pressure test stand, a deliberately broken panel, and an almost empty one.
+
+## What you can do in Lab
+
+| Job | Where |
+|---|---|
+| Add TestEquity, Sigma Systems and Unholtz-Dickie equipment, racks and benches, or a custom box | Library on the left |
+| Drag to move, R to turn, arrow keys to nudge, Ctrl+D to copy | 3D view |
+| Watch two weeks of work play out: people, units, signal lamps | Real, How busy, Routes, Clearances |
+| Describe each test step: load, hook-up, run time, who stays, pass rate. Paste measured times | Process |
+| Output, time in the lab, where the time goes, who and what is busy | Results |
+| Try about 30 changes against the same weeks of luck, or stack the best ones into a plan | Improve |
+| Find the most the lab can finish, and how long units take on the way there | Limit |
+| Air and unit temperature, ramp the chamber really manages, shaker force and stroke | Test physics |
+| Clearances, exits, doors, power, cooling, floor load, nitrogen and oxygen; shorter walks | Layout check |
+| Save versions and compare them side by side | Compare |
+
+Start with **Check against your lab** on the right: type in what the lab really finishes a week. If the model disagrees, fix the model before you trust its advice.
+
+The sample labs use real equipment with **made-up times, yields and staffing**. Their conclusions are not about your lab.
+
+### How the lab simulation works
+
+- **Flow.** Every arrival, hook-up, run, failure, repair and walk is an event with an exact time; nothing is averaged. People and machines are both needed for attended work. Nights and weekends count: a chamber runs on alone, a half-loaded one waits for morning.
+- **Answers with a range.** Each figure is the average of 10 independent 12-week runs after a 4-week warm-up, with a 95 % range. Changes are compared on the same arrivals, times and failures. A change whose effect is no bigger than chance is reported as "no clear effect".
+- **Chambers.** Air and product are two lumped heat masses, with the compressor's published live-load curve or a nitrogen supply behind them. So a heavier load ramps slower, and soak time follows the unit rather than the air.
+- **Shakers.** Force is moving weight times g rms. Stroke and speed come from integrating the spectrum.
+- **Oxygen.** Room air is treated as well mixed, for steady use and for a whole dewar spilling.
+- **Checked against** textbook queueing results (M/M/1, M/D/1, M/M/3), Little's law and machine availability. The 1027C's heat capacity and net heating are fitted to TestEquity's published empty-chamber times; loaded times are the model's own prediction.
+
+### What the lab does not model
+
+- Breaks, holidays, skills within a role, urgent jobs jumping the queue, and people sharing one task
+- Temperature differences inside a load, fixture and slip-table resonance, and rate limits a chamber controller adds
+- Building and fire code, permits, noise, slab vibration, rigging. The oxygen figures are a warning, not a formal assessment
+
+Unholtz-Dickie body sizes, weights, amplifier power and all breakdown rates are typical values, marked as such on each item. Replace them with the figures for your machines.
 
 ## Connect real control code
 
@@ -53,7 +92,7 @@ Then open **Operate > External code > Connect**. The bridge serves Modbus TCP on
 
 `GET http://localhost:8503/map` lists every address. In LabVIEW, use any Modbus client library or HTTP VIs. Without a bridge connection the page needs no network at all. The bridge listens only on your own computer; `npm run bridge -- --host 0.0.0.0` opens it to the network, and Modbus has no password, so do that only on a network you trust. Expect tens of milliseconds of delay: good for sequence and interlock testing, not for tuning fast loops.
 
-## How the simulation works
+## How the panel simulation works
 
 - **Circuit.** Nodal analysis of every terminal, wire and part each millisecond, solved separately for DC and for the mains frequency (as RMS phasors), with switch states iterated until they settle. Wire resistance comes from gauge and the length of the 3D route.
 - **Parts.** SSRs have leakage, on-state drop, zero-cross turn-on, heat, and fail shorted when they overheat. Coils have inductance and kick back. Contacts arc, wear and weld. Breakers and fuses trip on time and current. Supplies limit. Motors draw starting current and lose phases. Inputs have thresholds and destruction limits.
@@ -79,7 +118,7 @@ Every part shows its status in the inspector and the parts list:
 - **Read through web search**: ratings were quoted by a search of the maker's or a seller's page, but the page itself was not opened. Confirm them at the link.
 - **Typical values**: numbers are typical for that class of part. Check them before you rely on a margin.
 
-Part data lives in `src/catalog/`. To add a part, copy a similar entry, change its numbers, and set `prov` and `src` honestly.
+Part data lives in `src/catalog/`, lab equipment in `src/lab/catalog.ts`. To add a part, copy a similar entry, change its numbers, and set `prov` and `src` honestly.
 
 ## Layout
 
@@ -89,7 +128,8 @@ src/logic/     ladder, dataflow and expression runtimes
 src/catalog/   parts
 src/projects/  example panels and their tests
 src/scene/     3D geometry, wire routing, rendering
-src/ui/        application
+src/lab/       lab floor, flow simulation, chamber and shaker physics, checks, improvement studies
+src/ui/        panel application and shared pieces
 bridge/        Modbus TCP and HTTP bridge
-tests/         closed-form circuit checks, example projects, fault sweep, bridge
+tests/         closed-form circuit and queueing checks, example projects, fault sweep, bridge
 ```
