@@ -25,7 +25,7 @@ npm test
 | Edit ladder logic or LabVIEW-style dataflow while it runs | Logic |
 | Press buttons, trip breakers, force I/O | Operate, or click them in 3D |
 | Record any signal, export CSV | Scope |
-| Check about 35 wiring and rating rules | Design check |
+| Check 47 wiring, rating and layout rules | Design check |
 | Run scripted pass/fail tests, or record one by operating the panel | Dry-run tests |
 | Break every part in turn and see if the E-stop still works | Faults |
 | Practise troubleshooting on a hidden fault | Faults |
