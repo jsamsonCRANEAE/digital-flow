@@ -60,10 +60,10 @@ The sample labs use real equipment with **made-up times, yields and staffing**. 
 
 - **Flow.** Every arrival, hook-up, run, failure, repair and walk is an event with an exact time; nothing is averaged. People and machines are both needed for attended work. Nights and weekends count: a chamber runs on alone, a half-loaded one waits for morning.
 - **Answers with a range.** Each figure is the average of 10 independent 12-week runs after a 4-week warm-up, with a 95 % range. Changes are compared on the same arrivals, times and failures. A change whose effect is no bigger than chance is reported as "no clear effect".
-- **Chambers.** Air and product are two lumped heat masses, with the compressor's published live-load curve or a nitrogen supply behind them. So a heavier load ramps slower, and soak time follows the unit rather than the air.
+- **Chambers.** Air, chamber walls and product are lumped heat masses, with the compressor's published live-load curve or a nitrogen supply behind them. So a heavier load ramps slower, and soak time follows the unit rather than the air.
 - **Shakers.** Force is moving weight times g rms. Stroke and speed come from integrating the spectrum.
 - **Oxygen.** Room air is treated as well mixed, for steady use and for a whole dewar spilling.
-- **Checked against** textbook queueing results (M/M/1, M/D/1, M/M/3), Little's law and machine availability. The 1027C's heat capacity and net heating are fitted to TestEquity's published empty-chamber times; loaded times are the model's own prediction.
+- **Checked against** textbook queueing results (M/M/1, M/D/1, M/M/3), Little's law and machine availability. The TestEquity chambers are fitted to the transition times in TestEquity's manuals. Starting from 85 °C the 1027C repeats the published pull-down with an 80 lb load within 12 %, and an empty one within 17 %. Pull-down of an empty chamber from room temperature is the weakest match, up to 30 % off.
 
 ### What the lab does not model
 
@@ -71,7 +71,7 @@ The sample labs use real equipment with **made-up times, yields and staffing**. 
 - Temperature differences inside a load, fixture and slip-table resonance, and rate limits a chamber controller adds
 - Building and fire code, permits, noise, slab vibration, rigging. The oxygen figures are a warning, not a formal assessment
 
-Unholtz-Dickie body sizes, weights, amplifier power and all breakdown rates are typical values, marked as such on each item. Replace them with the figures for your machines.
+TestEquity figures and Unholtz-Dickie force, armature, stroke and load support were read from the makers' own documents. Sigma M10 and M170 figures were read through web search. Shaker footprints, body weights, amplifier details and all breakdown rates are typical values: Unholtz-Dickie publishes them only in password-protected bulletins. Each item says what is what. Replace them with the figures for your machines.
 
 ## Connect real control code
 

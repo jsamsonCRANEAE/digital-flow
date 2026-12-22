@@ -38,15 +38,15 @@ const memo = new Map<string, ProfileRun>();
 export function runProfile(c: ChamberSpec, p: ThermalProfile, u: Thermal, n: number, start = 23): ProfileRun {
   const key = JSON.stringify([c, p, u.kg, u.size, u.cp, u.h, u.watts, n, start]), old = memo.get(key); if (old) return old;
   const g = n * u.h * area(u.size), cp = Math.max(1e-6, n * u.kg * u.cp), q = n * u.watts, rise = g ? q / g : 0;
-  const dt = Math.max(0.1, Math.min(2, (0.15 * c.ca) / Math.max(g, 1e-6), g ? (0.15 * cp) / g : 2));
-  let ta = start, tp = start, set = start, t = 0, ln2 = 0, ec = 0, stuck = false; const trace: ProfileRun['trace'] = [], rate = { up: 0, down: 0 }; let nextLog = 0;
+  const wg = c.wall?.g ?? 0, wc = c.wall?.c ?? 1, dt = Math.max(0.1, Math.min(2, (0.15 * c.ca) / Math.max(g + wg, 1e-6), g ? (0.15 * cp) / g : 2));
+  let ta = start, tp = start, tw = start, set = start, t = 0, ln2 = 0, ec = 0, stuck = false; const trace: ProfileRun['trace'] = [], rate = { up: 0, down: 0 }; let nextLog = 0;
   const legs: { to: number; move: number; hold: number }[] = [];
   const leg = (to: number) => {
     const t0 = t, a0 = ta, dir = Math.sign(to - ta) || 1; let held = 0, moved = 0, m0 = NaN, m1 = NaN;
     while (held < p.dwell * 60) {
       if (p.ramp > 0) set = dir > 0 ? Math.min(to, set + (p.ramp / 60) * dt) : Math.max(to, set - (p.ramp / 60) * dt); else set = to;
-      const x = g * (ta - tp), want = (c.ca * (set - ta)) / Math.max(dt, 8) + x, w = Math.max(-coolAt(c, ta), Math.min(c.heat, want));
-      ta += ((w - x) * dt) / c.ca; tp += ((x + q) * dt) / cp; t += dt;
+      const x = g * (ta - tp), y = wg * (ta - tw), want = (c.ca * (set - ta)) / Math.max(dt, 8) + x + y, w = Math.max(-coolAt(c, ta) * (held ? 1 : c.pull ?? 1), Math.min(c.heat, want));
+      ta += ((w - x - y) * dt) / c.ca; tw += (y * dt) / wc; tp += ((x + q) * dt) / cp; t += dt;
       if (w < 0) { ec -= w * dt; if (c.ln2) ln2 += ((-w * dt) / (LN2.hfg + LN2.cp * (ta - LN2.tb))) * (1 + LN2_LOSS); }
       const f = (ta - a0) / (to - a0 || 1); if (f > 0.2 && m0 !== m0) m0 = t; if (f > 0.8 && m1 !== m1) m1 = t;
       const there = Math.abs(ta - to) <= Math.max(1, p.tol) && (p.ref === 'air' || Math.abs(tp - to - rise) <= p.tol);
@@ -62,7 +62,7 @@ export function runProfile(c: ChamberSpec, p: ThermalProfile, u: Thermal, n: num
   const cyc = marks[marks.length - 1] - marks[marks.length - 2], extra = Math.max(0, p.cycles - real), last = legs.slice(-2), ln2C = ln2, ecC = ec;
   // Back to room temperature so the door can be opened without frost or burns.
   if (!stuck) { const keep = p.dwell, r = p.ref; p = { ...p, dwell: 1 / 60, ref: 'air' }; leg(start); legs.pop(); p = { ...p, dwell: keep, ref: r }; }
-  const out: ProfileRun = { min: (t + extra * cyc) / 60, cycle: cyc / 60, toTemp: last.reduce((s, l) => s + l.move, 0) / 60, dwell: last.reduce((s, l) => s + l.hold, 0) / 60, ...rate, reaches: !stuck && p.lo >= c.lo && p.hi <= c.hi, rise, ln2Kg: ln2C + extra * (ln2C - l0), coolKwh: (ecC + extra * (ecC - e0)) / 3.6e6, trace };
+  const out: ProfileRun = { min: (t + extra * cyc) / 60, cycle: cyc / 60, toTemp: last.reduce((s, l) => s + l.move, 0) / 60, dwell: last.reduce((s, l) => s + l.hold, 0) / 60, ...rate, reaches: !stuck && p.lo >= c.lo && p.hi <= c.hi && q <= coolAt(c, p.lo), rise, ln2Kg: ln2C + extra * (ln2C - l0), coolKwh: (ecC + extra * (ecC - e0)) / 3.6e6, trace };
   if (memo.size > 600) memo.clear(); memo.set(key, out); return out;
 }
 

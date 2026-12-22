@@ -6,17 +6,23 @@ const inch = (w: number, d: number, h: number): [number, number, number] => [w *
 const clr = (f: number, b = 0, l = 0, r = l) => ({ f, b, l, r });
 const P = (p: Omit<LabPart, 'prov' | 'clear' | 'heatW'> & Partial<Pick<LabPart, 'prov' | 'clear' | 'heatW'>>): LabPart => ({ prov: 'typical', clear: clr(0.9), heatW: 0, ...p });
 
-const TE = 'https://www.testequity.com/1027C-specs', SIG = 'https://www.intestthermal.com/sigmasystems/thermal-chambers/', UD = 'https://www.udco.com/products/electrodynamic-shaker-systems/';
-/** Net cooling and heating that make the model repeat the published empty-chamber times. */
+const TE = 'https://www.testequity.com/UserFiles/documents/pdfs/1027C-EZ.pdf', TE16 = 'https://www.testequity.com/UserFiles/documents/pdfs/1016c-1027c-manual.pdf', UDC = 'https://www.udco.com/Customer-Content/www/CMS/files/General_Product_Catalog.pdf', SIG = 'https://www.intestthermal.com/sigmasystems/thermal-chambers/', UD = 'https://www.udco.com/products/electrodynamic-shaker-systems/';
+/** Live-load table from TestEquity's manuals, the same for the 1016C and the 1027C. */
 const TE_COOL: [number, number][] = [[-73, 0], [-65, 1050], [-55, 1450], [-40, 1750], [-20, 2300], [0, 2600], [23, 2900]];
 
 export const LAB_PARTS: LabPart[] = [
   /* chambers */
   P({
-    id: 'te-1027c', mfr: 'TestEquity', mpn: '1027C', name: 'Temperature chamber, 27 cu ft, -73 to 175 °C', cat: 'Thermal chambers', group: 'Thermal chamber', look: 'chamber', size: inch(49, 63, 73.25), kg: 1560 * LB,
-    clear: clr(0.9, 24 * IN, 18 * IN), elec: { v: 208, ph: 3, a: 35 }, heatW: 27500 * 0.29307, mtbf: 1500, mttr: 24,
-    ch: { lo: -73, hi: 175, vol: inch(40, 36.5, 32), heat: 3160, cool: TE_COOL, ca: 25800 },
-    prov: 'search', src: TE, note: 'Sizes, weight, clearances, 35 A, 27,500 BTU/h and the live-load table are quoted from TestEquity\'s spec sheet. Heat capacity and net heating are fitted to its empty-chamber times. Breakdown rate is typical.',
+    id: 'te-1027c', mfr: 'TestEquity', mpn: '1027C', name: 'Temperature chamber, 27 cu ft, -73 to 175 °C', cat: 'Thermal chambers', group: 'Thermal chamber', look: 'chamber', size: inch(49, 63, 79.25), kg: 1600 * LB,
+    clear: clr(0.9, 24 * IN, 12 * IN), elec: { v: 208, ph: 3, a: 35 }, heatW: 27500 * 0.29307, mtbf: 1500, mttr: 24,
+    ch: { lo: -73, hi: 175, vol: inch(40, 36.5, 32), heat: 4000, cool: TE_COOL, ca: 9200, wall: { c: 30000, g: 117 }, pull: 1.24 },
+    prov: 'datasheet', src: TE, note: 'Read from TestEquity\'s operation and service manual: sizes, 1,600 lb, clearances of 12 in at the sides and 24 in behind, 35 A, live loads, transition times. Height includes the 6 in circulator motor housing; the door latch adds 3 in to the width. An older manual gives 1,410 lb, and TestEquity\'s web page is quoted with 18 in at the sides. Heat capacities are fitted to its transition times, empty and with an 80 lb load. Breakdown rate and space in front are typical.',
+  }),
+  P({
+    id: 'te-1016c', mfr: 'TestEquity', mpn: '1016C', name: 'Temperature chamber, 16 cu ft, -73 to 175 °C', cat: 'Thermal chambers', group: 'Thermal chamber', look: 'chamber', size: inch(38, 56, 78.5), kg: 1130 * LB,
+    clear: clr(0.9, 24 * IN, 12 * IN), elec: { v: 208, ph: 3, a: 35 }, heatW: 27500 * 0.29307, mtbf: 1500, mttr: 24,
+    ch: { lo: -73, hi: 175, vol: inch(30, 30, 30), heat: 4000, cool: TE_COOL, ca: 15100, wall: { c: 23400, g: 49 }, pull: 1.26 },
+    prov: 'datasheet', src: TE16, note: 'Read from TestEquity\'s operation and service manual: sizes, weight, clearances, 35 A, live loads, transition times. The door latch adds 3 in to the width. Heat capacities are fitted to its empty-chamber times; no loaded times are published. Breakdown rate, heater power and space in front are typical.',
   }),
   P({
     id: 'sig-m170', mfr: 'Sigma Systems', mpn: 'M170', name: 'Thermal chamber, LN2 cooled, 5.8 cu ft, -100 to 200 °C', cat: 'Thermal chambers', group: 'Thermal chamber', look: 'sigma', size: inch(24.5, 33.8, 57.6), kg: 180,
@@ -33,17 +39,21 @@ export const LAB_PARTS: LabPart[] = [
   /* vibration */
   P({
     id: 'ud-s202', mfr: 'Unholtz-Dickie', mpn: 'S202', name: 'Shaker, 2,200 lbf, 2 in stroke', cat: 'Vibration', group: 'Shaker', look: 'shaker', size: [0.95, 0.85, 0.95], kg: 2000 * LB, clear: clr(0.9, 0.6, 0.6), heatW: 1500, mtbf: 800, mttr: 40,
-    sh: { sine: 2200 * LBF, random: 2200 * LBF, armKg: 22 * LB, strokeMm: 50.8 }, prov: 'search', src: 'https://frankbacon.com/product/2-2kip-unholtz-dickie-vibration-system-s202-vertical', note: 'Force, stroke, armature and total weight come from used-equipment listings, not the maker. One listing gives 26.6 lb for the armature. Footprint, heat and breakdown rate are typical.',
+    sh: { sine: 2200 * LBF, random: 1760 * LBF, armKg: 22 * LB, strokeMm: 50.8, maxKg: 272 }, prov: 'datasheet', src: UD + 's-series/shaker-s202/', note: 'Read from Unholtz-Dickie: 1,000 to 2,200 lbf depending on the amplifier (2,200 used here), 22 lb armature, 2 in stroke, 600 lb load support. The page gives no separate random rating; 80 % of sine is assumed, as on the S402. Body weight is from a used listing. Footprint, heat and breakdown rate are typical.',
+  }),
+  P({
+    id: 'ud-s452', mfr: 'Unholtz-Dickie', mpn: 'S452-16', name: 'Shaker, 6,000 lbf, 17.5 in armature, 2 in stroke', cat: 'Vibration', group: 'Shaker', look: 'shaker', size: [1.2, 1.0, 1.05], kg: 1700, clear: clr(0.9, 0.6, 0.6), heatW: 3000, mtbf: 800, mttr: 40,
+    sh: { sine: 6000 * LBF, random: 4800 * LBF, armKg: 60 * LB, strokeMm: 51, maxKg: 364 }, prov: 'datasheet', src: UD + 's-series/shaker-s452/', note: 'Read from Unholtz-Dickie: 4,500 to 6,000 lbf depending on the amplifier (6,000 used here), 60 lb armature, 2 in stroke, 800 lb load support. The page gives no separate random rating; 80 % of sine is assumed, as on the S402. Footprint, body weight, heat and breakdown rate are typical.',
   }),
   P({
     id: 'ud-s402', mfr: 'Unholtz-Dickie', mpn: 'S402', name: 'Shaker, 5,000 lbf sine, 4,000 lbf random, 2 in stroke', cat: 'Vibration', group: 'Shaker', look: 'shaker', size: [1.15, 0.95, 1.0], kg: 1500, clear: clr(0.9, 0.6, 0.6), heatW: 2500, mtbf: 800, mttr: 40,
-    sh: { sine: 5000 * LBF, random: 4000 * LBF, armKg: 50 * LB, strokeMm: 51, maxKg: 364 }, prov: 'search', src: UD + 's-series/shaker-s402/', note: 'Force, 50 lb armature, stroke and 800 lb load support are quoted from Unholtz-Dickie. Footprint, body weight, heat and breakdown rate are typical.',
+    sh: { sine: 5000 * LBF, random: 4000 * LBF, armKg: 50 * LB, strokeMm: 51, maxKg: 364 }, prov: 'datasheet', src: UD + 's-series/shaker-s402/', note: 'Read from Unholtz-Dickie: force, 50 lb armature, stroke, 800 lb load support. Footprint, body weight, heat and breakdown rate are typical.',
   }),
   P({
     id: 'ud-k180', mfr: 'Unholtz-Dickie', mpn: 'K180', name: 'Shaker, 18,000 lbf, 3 in stroke', cat: 'Vibration', group: 'Shaker', look: 'shaker', size: [1.7, 1.3, 1.35], kg: 5200, clear: clr(1.0, 0.75, 0.75), heatW: 7000, mtbf: 800, mttr: 40,
-    sh: { sine: 18000 * LBF, random: 18000 * LBF, armKg: 60, strokeMm: 76 }, prov: 'search', src: UD + 'k-series/', note: 'Force and stroke are quoted from Unholtz-Dickie. Armature mass, footprint, body weight, heat and breakdown rate are typical: get them from your quotation before you check a floor or a force.',
+    sh: { sine: 18000 * LBF, random: 18000 * LBF, armKg: 60, strokeMm: 76, maxKg: 1136 }, prov: 'datasheet', src: UD + 'k-series/', note: 'Read from Unholtz-Dickie: force, stroke, 2,500 lb load support, 95 kVA amplifier. Armature mass, footprint, body weight, heat and breakdown rate are typical: get them from your quotation before you check a floor or a force.',
   }),
-  P({ id: 'slip', mfr: 'Generic', mpn: 'Slip table', name: 'Horizontal slip table, 24 x 24 in plate', cat: 'Vibration', group: '', look: 'slip', size: [1.0, 1.0, 0.95], kg: 1400, clear: clr(0.75, 0, 0.6) }),
+  P({ id: 'slip', mfr: 'Unholtz-Dickie', mpn: 'ST slip table', name: 'Horizontal slip table, 24 x 24 in plate', cat: 'Vibration', group: '', look: 'slip', size: [1.0, 1.0, 0.95], kg: 1400, clear: clr(0.75, 0, 0.6), src: UDC, note: 'The catalog gives plates from 20 to 48 in square and 10 minutes to change between vertical and horizontal. It gives no footprint or weight: those are typical.' }),
   P({ id: 'amp', mfr: 'Generic', mpn: 'Shaker amplifier', name: 'Switching power amplifier and controller rack', cat: 'Vibration', group: '', look: 'rack', size: [0.61, 0.9, 1.9], kg: 450, clear: clr(0.914, 0.6), elec: { v: 480, ph: 3, a: 60 }, heatW: 4000 }),
   P({ id: 'blower', mfr: 'Generic', mpn: 'Cooling blower', name: 'Shaker cooling blower', cat: 'Vibration', group: '', look: 'blower', size: [0.9, 0.9, 1.2], kg: 160, clear: clr(0.6, 0.3), elec: { v: 480, ph: 3, a: 14 }, heatW: 1200, note: 'Usually ducted outside. Air it draws from the room has to be replaced.' }),
   /* test */

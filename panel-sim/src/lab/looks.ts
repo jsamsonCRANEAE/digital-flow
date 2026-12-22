@@ -38,10 +38,10 @@ const instrument = (k: Kit, w: number, h: number, d: number, x: number, y: numbe
 
 const LOOK: Record<string, (k: Kit, p: LabPart) => [number, number, number] | void> = {
   chamber(k, p) {
-    const [w, d, h] = p.size, low = h * 0.4, f = d / 2; k.box(w, h - 0.1, d - 0.06, M.white, 0, 0.1, -0.03, 0.02).casters(w, d).box(w * 0.55, 0.15, d * 0.4, M.grey, 0, h, -0.05, 0.02);
+    const [w, d] = p.size, h = p.size[2] - 0.15, low = h * 0.4, f = d / 2; k.box(w, h - 0.1, d - 0.06, M.white, 0, 0.1, -0.03, 0.02).casters(w, d).box(w * 0.55, 0.15, d * 0.4, M.grey, 0, h, -0.05, 0.02);
     k.box(w * 0.8, h - low - 0.06, 0.09, M.cream, -w * 0.075, low, f - 0.02, 0.02).box(0.5, 0.42, 0.02, M.dark, -w * 0.075, low + (h - low) * 0.32, f + 0.028, 0.01).box(0.42, 0.34, 0.012, M.warm, -w * 0.075, low + (h - low) * 0.32 + 0.04, f + 0.036);
     k.box(0.035, 0.24, 0.06, M.steel, w * 0.355, low + 0.36, f + 0.05, 0.01).box(w * 0.13, 0.42, 0.02, M.dark, w * 0.42, h - 0.5, f + 0.005).box(w * 0.1, 0.09, 0.006, M.screen, w * 0.42, h - 0.2, f + 0.018).cyl(0.022, 0.02, M.red, w * 0.42, h - 0.4, f + 0.02, 'z');
-    for (let i = 0; i < 9; i++) k.box(w * 0.72, 0.012, 0.012, M.rough, 0, 0.2 + i * 0.05, f - 0.055); k.cyl(0.06, 0.03, M.black, w / 2, low + 0.4, -0.1, 'x'); k.label('TestEquity 1027C', 0.42, 0.055, -w * 0.3, h - 0.1, f + 0.027); return [w / 2 - 0.08, h, f - 0.15];
+    for (let i = 0; i < 9; i++) k.box(w * 0.72, 0.012, 0.012, M.rough, 0, 0.2 + i * 0.05, f - 0.055); k.cyl(0.06, 0.03, M.black, w / 2, low + 0.4, -0.1, 'x'); k.label('TestEquity ' + p.mpn, 0.42, 0.055, -w * 0.3, h - 0.1, f + 0.027); return [w / 2 - 0.08, h, f - 0.15];
   },
   sigma(k, p) {
     const [w, d, h] = p.size, f = d / 2, low = h * 0.36; k.box(w, h - 0.08, d - 0.05, M.white, 0, 0.08, -0.025, 0.015).casters(w, d).box(w - 0.05, h * 0.46, 0.06, M.blue, 0, low, f - 0.01, 0.012).box(0.26, 0.24, 0.016, M.dark, 0, low + h * 0.13, f + 0.024, 0.01).box(0.21, 0.19, 0.01, M.warm, 0, low + h * 0.147, f + 0.031).box(0.025, 0.16, 0.05, M.steel, w / 2 - 0.06, low + h * 0.15, f + 0.04);

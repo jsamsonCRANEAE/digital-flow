@@ -36,10 +36,10 @@ function rf(): LabProject {
   });
 }
 function crowded(): LabProject {
-  const l = screening(); l.name = 'Crowded lab with layout mistakes'; l.desc = 'The same work squeezed into a smaller room with planted mistakes: blocked aisles, a chamber against the wall, a blocked electrical panel and a shaker that is too small.';
+  const l = screening(); l.name = 'Crowded lab with layout mistakes'; l.desc = 'The same work squeezed into a smaller room with planted mistakes: blocked aisles, a chamber against the wall, a blocked electrical panel and a shaker with no force to spare.';
   l.room = { w: 9.5, d: 7.5, h: 2.7, doors: [{ wall: 's', at: 4.8, w: 0.91, h: 2.03, exit: true }], kva: 75, coolKw: 12, fresh: 400, floorKpa: 6 };
   l.devs = [d('TC1', 'te-1027c', 0.75, 0.95), d('TC2', 'te-1027c', 2.15, 0.95), d('DP1', 'epanel', 3.6, 0.1), d('FS1', 'shelf', 3.8, 0.75), d('SH1', 'ud-s202', 6.2, 0.8), d('BL1', 'blower', 5.2, 0.6), d('AM1', 'amp', 7.5, 0.6), d('AT1', 'ate', 1.2, 6.5, 180), d('AT2', 'ate', 2.2, 6.5, 180), d('BE1', 'bench', 0.4, 3.6, 270), d('IN1', 'inspect', 9.1, 3.2, 90), d('LN1', 'dewar', 8.8, 0.4), d('DK1', 'desk', 5.2, 5.2), d('RX1', 'rack-in', 7, 7.18, 180), d('SX1', 'rack-out', 8.6, 7.18, 180)];
-  const v = l.products[0].route.find(s => s.vibe)!; v.vibe!.fixtureKg = 60; v.vibe!.psd = SCREEN.map(([f, a]) => [f, a * 4]); l.products[0].demand = 40; return l;
+  const v = l.products[0].route.find(s => s.vibe)!; v.vibe!.fixtureKg = 60; v.vibe!.psd = SCREEN.map(([f, a]) => [f, a * 2.4]); l.products[0].demand = 40; return l;
 }
 const empty = () => base('Empty lab', 'A room with one door. Set its size, add equipment from the left, then describe the work in Process.', { products: [newProduct('u1', 'My unit', '#257de0', { route: [] })] });
 export const LAB_EXAMPLES: { id: string; blurb: string; make: () => LabProject }[] = [

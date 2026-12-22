@@ -8,10 +8,14 @@ export interface ChamberSpec {
   vol: [number, number, number];
   /** Net heating available to the load and air, W. */
   heat: number;
-  /** Net cooling available at each air temperature, W: [degC, W], coldest first. */
+  /** Live load the cooling holds at each air temperature, W: [degC, W], coldest first. */
   cool: [number, number][];
-  /** Heat capacity of air, liner and shelves that has to follow the profile, J/K. */
+  /** Heat capacity of what follows the air at once (air, coil, thin liner), J/K. */
   ca: number;
+  /** Walls and shelves that lag behind the air: heat capacity J/K, and conductance to the air W/K. */
+  wall?: { c: number; g: number };
+  /** How much more heat the compressor moves during a pull-down than the live load it can hold steadily. */
+  pull?: number;
   /** Cooled by evaporating liquid nitrogen into the workspace instead of a compressor. */
   ln2?: boolean;
 }

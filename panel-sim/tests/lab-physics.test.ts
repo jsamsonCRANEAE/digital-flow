@@ -8,7 +8,17 @@ import { lab } from './lab-helpers';
 const te = labPart('te-1027c').ch!, prof = (m: Partial<ThermalProfile> = {}): ThermalProfile => ({ lo: -40, hi: 85, dwell: 10, ramp: 0, cycles: 1, ref: 'air', tol: 2, ...m }), light = { kg: 0.001, size: [0.01, 0.01, 0.01] as [number, number, number], cp: 900, h: 30, watts: 0 }, box = { kg: 4, size: [0.3, 0.25, 0.12] as [number, number, number], cp: 900, h: 30, watts: 0 };
 
 describe('chamber', () => {
-  it('repeats the 1027C empty-chamber times', () => { const down = runProfile(te, prof({ lo: -65, dwell: 3 }), light, 1); expect(down.trace.find(q => q[2] <= -64)![0]).toBeGreaterThan(16); expect(down.trace.find(q => q[2] <= -64)![0]).toBeLessThan(20); const up = runProfile(te, prof({ dwell: 3 }), light, 1, -40); const t = up.trace.find(q => q[2] >= 84)![0] - 3; expect(t).toBeGreaterThan(15); expect(t).toBeLessThan(19); });
+  // Minutes from TestEquity's 1027C-EZ manual, page 7-1, and 1016C manual, page 7-1, after a soak at the start temperature.
+  const soak = (id: string, from: number, down: boolean, u: Parameters<typeof runProfile>[2]) => { const r = runProfile(labPart(id).ch!, prof({ lo: down ? -72 : from, hi: 130, dwell: 1 }), u, 1, from), i = down ? 0 : r.trace.findIndex(q => q[0] > 1.01); return (to: number) => r.trace.slice(i).find(q => (down ? q[2] <= to : q[2] >= to))![0] - (down ? 0 : 1); };
+  const lb80 = { kg: 36.29, size: [0.4, 0.4, 0.2] as [number, number, number], cp: 900, h: 59 / 0.64, watts: 0 };
+  it.each([
+    ['1027C with 80 lb of aluminium, 85 °C down', 'te-1027c', 85, lb80, { 23: 15, 0: 26, [-20]: 35, [-40]: 48, [-55]: 59, [-65]: 68 }, 0.12],
+    ['1027C empty, 85 °C down', 'te-1027c', 85, light, { 23: 9, 0: 15, [-20]: 21, [-40]: 28, [-55]: 35, [-65]: 40 }, 0.17],
+    ['1027C empty, 23 °C down', 'te-1027c', 23, light, { [-40]: 11, [-55]: 14, [-65]: 18 }, 0.3],
+    ['1027C empty, -40 °C up', 'te-1027c', -40, light, { 50: 11, 85: 17, 125: 24 }, 0.07],
+    ['1016C empty, 85 °C down', 'te-1016c', 85, light, { 0: 12, [-20]: 17, [-40]: 23, [-55]: 29, [-65]: 35 }, 0.12],
+  ] as const)('repeats the published times: %s', (_, id, from, u, pub, tol) => { const at = soak(id, from, from > 0, u as any); for (const [to, min] of Object.entries(pub)) expect(Math.abs(at(+to) - min) / min, `${from} to ${to}: ${at(+to).toFixed(1)} against ${min} min`).toBeLessThan(tol); });
+
   it('follows a slow programmed ramp exactly', () => { const r = runProfile(te, prof({ ramp: 2, dwell: 30, cycles: 4 }), light, 1); expect(r.up).toBeCloseTo(2, 1); expect(r.down).toBeCloseTo(2, 1); expect(r.cycle).toBeCloseTo(2 * (125 / 2 + 30), -1); });
   it('slows down as it is loaded', () => { const a = runProfile(te, prof({ ramp: 5, ref: 'product' }), box, 2), b = runProfile(te, prof({ ramp: 5, ref: 'product' }), box, 24); expect(b.cycle).toBeGreaterThan(a.cycle * 1.3); expect(b.up).toBeLessThan(a.up); });
   it('makes the product lag by its own time constant', () => { const r = runProfile(te, prof({ ref: 'product', dwell: 1 }), box, 1), tau = (box.kg * box.cp) / (box.h * area(box.size)) / 60; const swing = r.toTemp / 2; expect(swing).toBeGreaterThan(tau * 1.5); expect(swing).toBeLessThan(tau * 8); });
