@@ -338,29 +338,32 @@ export class Overload extends Model {
 /** Dual-channel safety relay with monitored reset. */
 export class SafetyRelay extends Model {
   private sup: Branch; private s12: Branch; private s22: Branch; private s34: Branch; private outs: Contact[];
-  on = false; ch1 = false; ch2 = false; private mustCycle = false; private rst = false; private tDis = 0; private src: Branch[];
+  on = false; ch1 = false; ch2 = false; private armed = false; private tMove = 0; private mustCycle = false; private rst = false; private tDis = 0; private src: Branch[];
   constructor(...a: ConstructorParameters<typeof Model>) {
     super(...a);
     this.sup = this.br('A1', 'A2').ohm(24 ** 2 / this.p.coilW);
     this.src = [this.br('A1', 'S11').ohm(60), this.br('A1', 'S33').ohm(60)];
     this.br('S21', 'A2').ohm(60);
-    this.s12 = this.br('S12', 'A2').ohm(2200); this.s22 = this.br('A1', 'S22').ohm(2200); this.s34 = this.br('S34', 'A2').ohm(4700);
-    this.outs = (this.p.contacts as any[]).map(c => new Contact(this, this.br(c.a, c.b), c.t, { amps: this.p.amps }));
+    this.s12 = this.br('S12', 'A2').ohm(750); this.s22 = this.br('A1', 'S22').ohm(750); this.s34 = this.br('S34', 'A2').ohm(4700);
+    this.outs = (this.p.contacts as any[]).map(c => new Contact(this, this.br(c.a, c.b), c.t, { amps: this.p.amps, dcBreak: this.p.dcBreak }));
   }
   override pre() { for (const c of this.outs) c.drive(this.on); }
   override iter() { let ch = false; for (const c of this.outs) ch = c.sw.iter() || ch; return ch; }
   override post(dt: number) {
     for (const c of this.outs) c.post(dt);
-    const pw = this.sup.v > 0.85 * 24;
-    this.ch1 = pw && this.s12.v > 15; this.ch2 = pw && this.s22.v > 15;
+    // 24 V nominal, 0.9 to run; each channel needs about 20 V at the relay, so a long or corroded E-stop loop really does drop it out.
+    const pw = this.sup.v > 0.9 * 24;
+    this.ch1 = pw && this.s12.v > 19.5; this.ch2 = pw && this.s22.v > 19.5;
     const r = pw && this.s34.v > 11, edge = this.p.reset === 'auto' ? r : this.rst && !r;
     this.rst = r;
     if (!this.ch1 && !this.ch2) this.mustCycle = false;
     if (this.ch1 !== this.ch2 && pw) { this.tDis += dt; if (this.tDis > 0.5 && !this.mustCycle) { this.mustCycle = true; this.log('error', 'Safety channels disagree: locked out until both channels open', 'disc'); } } else this.tDis = 0;
-    if (!(this.ch1 && this.ch2)) this.on = false;
-    else if (!this.on && edge && !this.mustCycle) {
-      if (this.fault === 'weld') this.log('error', 'Reset refused: internal monitoring found a welded contact. Replace the safety relay', 'monitor'); else this.on = true;
+    if (!(this.ch1 && this.ch2)) this.armed = false;
+    else if (!this.armed && !this.on && edge && !this.mustCycle) {
+      if (this.fault === 'weld') this.log('error', 'Reset refused: internal monitoring found a welded contact. Replace the safety relay', 'monitor'); else this.armed = true;
     }
+    this.tMove = this.armed === this.on ? 0 : this.tMove + dt * 1000;
+    if (this.tMove >= (this.armed ? this.p.tOn : this.p.tOff)) { this.on = this.armed; this.tMove = 0; }
     this.watts = this.sup.watts; this.heat(dt);
   }
   // Each output is two force-guided contacts in series, so one weld cannot hold it closed. It is caught at the next reset instead.

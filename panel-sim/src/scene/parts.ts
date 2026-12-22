@@ -65,29 +65,33 @@ const LOOKS: Record<string, Look> = {
     tag(k, d.id, fx, -h / 2 + 7, dp + 0.6, 4.6);
   },
   cmod(k, p, d, P) {
-    const [w, h, dp] = p.size; k.box(w, h, dp - 2, MAT.niface, 0, 0, 0, 1.4); k.box(w - 1, h - 2, 2, MAT.ni, 0, 0, dp - 2, 0.8);
-    k.box(12, 60, 9, P.io === 'ttl' ? MAT.black : MAT.green, 0, 2, dp, 0.8);
+    const [w, h, dp] = p.size, two = p.terms.some(t => t.x > 0); k.box(w, h, dp - 2, MAT.niface, 0, 0, 0, 1.4); k.box(w - 1, h - 2, 2, MAT.ni, 0, 0, dp - 2, 0.8);
+    k.box(two ? 13 : 12, 60, 9, P.io === 'ttl' ? MAT.black : MAT.green, 0, 2, dp, 0.8);
     k.face(w - 2, 10, 0, h / 2 - 7, dp + 0.2, '#c9cccd', c => { text(c, p.mpn, (w - 2) / 2, 3.2, 3.7, '#0c0d0e', 700, 'center', w - 3); text(c, d.id, (w - 2) / 2, 7.4, 3, '#1b4f9c', 700, 'center'); });
-    const n = p.terms.length; k.face(4.4, 58, -w / 2 + 2.6, 2, dp + 0.25, '#e4e6e7', c => p.terms.forEach((t, i) => text(c, t.id, 2.2, 29 - ((n - 1) / 2 - i) * 5.6, 1.7, '#111', 600, 'center', 4.2)));
-    (P.points as any[]).forEach((s, i) => { if (s.t !== 'aov' && s.t !== 'aoi') k.led(s.tag, P.io === 'ai' ? '#4aa8ff' : '#35e06f', w / 2 - 2.6, 2 + ((n - 1) / 2 - p.terms.findIndex(t => t.id === s.a)) * 5.6, dp + 0.3, 0.9, P.io === 'ai' ? 0 : 3); void i; });
+    for (const side of two ? [-1, 1] : [-1]) k.face(4.4, 58, side * (w / 2 - 2.6), 2, dp + 0.25, '#e4e6e7', c => p.terms.filter(t => side < 0 ? t.x <= 0 : t.x > 0).forEach(t => text(c, t.id, 2.2, 31 - t.y, 1.7, '#111', 600, 'center', 4.2)));
+    for (const s of P.points as any[]) if (!['aov', 'aoi', 'rtd'].includes(s.t)) k.led(s.tag, P.io === 'ai' ? '#4aa8ff' : '#35e06f', w / 2 - 2.6, p.terms.find(t => t.id === s.a)!.y, dp + 0.3, 0.9, P.io === 'ai' ? 0 : 3);
     for (const y of [h / 2 - 1.5, -h / 2 + 1.5]) k.box(w * 0.7, 3, 3, MAT.black, 0, y, dp - 1, 0.5);
   },
   plc(k, p, d, P) {
-    const [w, h, dp] = p.size; k.box(w, h, dp - 14, MAT.light, 0, 0, 0, 1.5); k.box(w - 4, h - 34, 14, MAT.light, 0, 1, dp - 14, 1.5);
-    k.box(w - 14, 13, 9, MAT.dark, 5, 30, dp - 14, 0.8); k.box(w - 20, 13, 9, MAT.dark, 9, -26, dp - 14, 0.8); k.box(16, 10, 9, MAT.green, -26, -36, dp - 14, 0.8);
-    k.face(w - 6, h - 38, 0, 1, dp + 0.2, '#e3e5e6', c => {
-      text(c, 'CLICK', 3, 5, 5.2, '#c0201c', 800); text(c, p.mpn, 3, 10, 2.8, '#333'); ['PWR', 'RUN', 'ERR'].forEach((s, i) => text(c, s, w - 14, 4 + i * 4, 2, '#222'));
-      for (let i = 0; i < 8; i++) text(c, `X${i + 1}`, 6 + i * 6.6, 16, 2, '#222', 600, 'center'); for (let i = 0; i < 6; i++) text(c, `Y${i + 1}`, 6 + i * 6.6, 27, 2, '#222', 600, 'center');
-      c.fillStyle = '#17191b'; c.fillRect(3, 34, 13, 11); c.fillRect(20, 34, 13, 11); text(c, 'ETHERNET', 9.5, 32.4, 1.8, '#222', 600, 'center');
+    const [w, h, dp] = p.size, lx = -w / 2; k.box(w, h, dp, MAT.light, 0, 0, 0, 1.5); k.box(9, 73, 8.4, MAT.dark, 20, 0, dp, 0.8); k.box(14, 9, dp - 60, MAT.green, -14, -40, 48, 0.8);
+    // Everything on the label is placed in millimetres from the part centre so the lamps line up with their numbers.
+    k.face(39, h - 14, lx + 20.5, 4, dp + 0.2, '#e3e5e6', c => {
+      text(c, 'CLICK', 2.5, 5, 5, '#c0201c', 800); text(c, p.mpn, 2.5, 10, 2.6, '#333');
+      ['PWR', 'RUN', 'ERR'].forEach((s, i) => text(c, s, 6 + i * 10, 16, 2, '#222'));
+      for (let i = 0; i < 8; i++) text(c, `X${i + 1}`, 5 + (i % 4) * 8.6, 23 + Math.floor(i / 4) * 7, 2, '#222', 600, 'center'); for (let i = 0; i < 6; i++) text(c, `Y${i + 1}`, 5 + (i % 4) * 8.6, 38 + Math.floor(i / 4) * 7, 2, '#222', 600, 'center');
+      c.fillStyle = '#17191b'; c.fillRect(3, 55, 13, 11); c.fillRect(21, 55, 13, 11); text(c, 'ETHERNET', 9.5, 53, 1.8, '#222', 600, 'center'); text(c, 'RS-232', 27.5, 53, 1.8, '#222', 600, 'center');
     });
-    const fx = (w - 6) / 2, fy = (h - 38) / 2; k.led('on', '#27e06b', fx - w + 0 + 62 - 8, fy + 1 - 4, dp + 0.5, 0.9); k.led('run', '#27e06b', w / 2 - 19, fy + 1 - 8, dp + 0.5, 0.9); k.led('dead', '#ff3a2a', w / 2 - 19, fy + 1 - 12, dp + 0.5, 0.9);
-    for (let i = 0; i < 8; i++) k.led(`X00${i + 1}`, '#35e06f', -fx + 6 + i * 6.6, fy + 1 - 19.6, dp + 0.5, 0.9); for (let i = 0; i < 6; i++) k.led(`Y00${i + 1}`, '#ffb02e', -fx + 6 + i * 6.6, fy + 1 - 30.6, dp + 0.5, 0.9);
-    tag(k, d.id, 18, -13, dp + 0.5, 4.4); void P;
+    k.face(4, 72, 13.4, 0, dp + 0.25, '#f4f5f5', c => p.terms.filter(t => t.x > 0).forEach(t => text(c, t.label ?? t.id, 2, 36 - t.y, 1.7, '#111', 700, 'center', 3.8)));
+    const X = (x: number) => lx + 1 + x, Y = (y: number) => 4 + (h - 14) / 2 - y;
+    ([['on', '#27e06b'], ['run', '#27e06b'], ['dead', '#ff3a2a']] as const).forEach(([q, c], i) => k.led(q, c, X(4 + i * 10), Y(16), dp + 0.5, 0.9));
+    for (let i = 0; i < 8; i++) k.led(`X00${i + 1}`, '#35e06f', X(5 + (i % 4) * 8.6), Y(26 + Math.floor(i / 4) * 7), dp + 0.5, 0.9); for (let i = 0; i < 6; i++) k.led(`Y00${i + 1}`, '#ffb02e', X(5 + (i % 4) * 8.6), Y(41 + Math.floor(i / 4) * 7), dp + 0.5, 0.9);
+    tag(k, d.id, 3, -28, dp + 0.5, 4); void P;
   },
   plcx(k, p, d, P) {
-    const [w, h, dp] = p.size; k.box(w - 0.4, h, dp - 14, MAT.light, 0, 0, 0, 1.2); k.box(w - 1, h - 34, 14, MAT.light, 0, 1, dp - 14, 1.2); k.box(w - 3, 13, 9, MAT.dark, 0, 26, dp - 14, 0.8); k.box(w - 3, 13, 9, MAT.dark, 0, -26, dp - 14, 0.8);
-    k.face(w - 3, h - 48, 0, 1, dp + 0.2, '#e3e5e6', c => { text(c, p.mpn, (w - 3) / 2, 4, 3.2, '#c0201c', 700, 'center', w - 5); text(c, d.id, (w - 3) / 2, 9, 3.6, '#111', 700, 'center'); (P.points as any[]).forEach((s, i) => text(c, s.a, 3.5 + (i % 4) * 5.6, 15 + Math.floor(i / 4) * 8, 2, '#222', 600, 'center')); });
-    (P.points as any[]).forEach((s, i) => k.led(s.tag, P.io === 'do' ? '#ffb02e' : '#35e06f', -(w - 3) / 2 + 3.5 + (i % 4) * 5.6, (h - 48) / 2 + 1 - 18 - Math.floor(i / 4) * 8, dp + 0.5, 0.8, P.io === 'ai' ? 0 : 3));
+    const [w, h, dp] = p.size; k.box(w - 0.4, h, dp, MAT.light, 0, 0, 0, 1.2); k.box(9, 60, 8.4, MAT.dark, 6.5, -5, dp, 0.8);
+    k.face(w - 3, 14, 0, h / 2 - 9, dp + 0.2, '#e3e5e6', c => { text(c, p.mpn, (w - 3) / 2, 4, 3.4, '#c0201c', 700, 'center', w - 5); text(c, d.id, (w - 3) / 2, 10, 3.6, '#111', 700, 'center'); });
+    k.face(13, 60, -6.2, -5, dp + 0.2, '#e3e5e6', c => p.terms.forEach(t => text(c, t.id.replace(/^COM\d$/, 'COM'), 9.6, 25 - t.y, 2, '#111', 600, 'center', 6)));
+    for (const s of P.points as any[]) k.led(s.tag, P.io === 'do' ? '#ffb02e' : '#35e06f', -10.4, p.terms.find(t => t.id === s.a)!.y, dp + 0.5, 0.8, P.io === 'ai' ? 0 : 3);
   },
   psu(k, p, d, P) {
     const [w, h, dp] = p.size, dark = p.mfr === 'NI' || p.mfr === 'RHINO', m = dark ? MAT.ni : MAT.alu;
@@ -100,17 +104,29 @@ const LOOKS: Record<string, Look> = {
     const [w, h, dp] = p.size; k.box(w - 0.5, h, 44, MAT.light, 0, 0, 0, 1.2); k.box(w - 0.5, h * 0.62, dp - 60, MAT.light, 0, 0, 44, 1); k.box(w - 0.5, 45, 16, MAT.light, 0, 0, dp - 17, 1);
     const piv = new THREE.Group(); piv.position.set(0, 2, dp - 3); k.g.add(piv);
     const lever = k.box(P.poles * 17.7 - 8, 9, 13, MAT.black, 0, 0, 0, 1.6, piv); lever.userData.act = 'toggle';
-    for (let i = 0; i < P.poles; i++) k.face(14, 14, (i - (P.poles - 1) / 2) * 17.7, -13.5, dp - 0.7, '#eceeef', c => { text(c, `${p.mpn.split('/')[0].replace('FAZ-', '')}`, 7, 3.6, 4, '#111', 800, 'center'); text(c, '10 kA  UL 489', 7, 8, 1.7, '#333', 500, 'center'); text(c, p.mfr, 7, 11.6, 2, '#0a4a9e', 700, 'center'); });
+    for (let i = 0; i < P.poles; i++) k.face(14, 14, (i - (P.poles - 1) / 2) * 17.7, -13.5, dp - 0.7, '#eceeef', c => { text(c, `${p.mpn.split('-')[1]}`, 7, 3.6, 4, '#111', 800, 'center'); text(c, '10 kA  UL 489', 7, 8, 1.7, '#333', 500, 'center'); text(c, p.mfr, 7, 11.6, 2, '#0a4a9e', 700, 'center'); });
     tag(k, d.id, 0, 16.5, dp - 0.6, 4.2); let a = 0.5; k.move = (s, dt) => { const t = s.tripped ? 0 : s.on ? 0.55 : -0.55; a += (t - a) * Math.min(1, dt * 18); piv.rotation.x = -a; };
   },
   fusecc(k, p, d, P) { const [w, h, dp] = p.size; k.box(w - 0.5, h, dp - 14, MAT.black, 0, 0, 0, 1.4); const l = k.box(w - 3, 48, 14, MAT.black, 0, 0, dp - 14, 1.4); l.userData.act = 'toggle'; k.face(12, 18, 0, 5, dp + 0.2, '#202326', c => { text(c, `${P.amps} A`, 6, 5, 4.4, '#fff', 800, 'center'); text(c, 'CLASS CC', 6, 10, 1.9, '#ddd', 600, 'center'); text(c, '600 V', 6, 14, 1.9, '#ddd', 600, 'center'); }); k.led('tripped', '#ff3a2a', 0, -10, dp + 0.4, 1.4); tag(k, d.id, 0, -17, dp + 0.5, 4); },
   fusetb(k, p, d, P) { const [w, h, dp] = p.size; k.box(w - 0.4, h, dp - 18, p.model === 'diode' ? MAT.orange : MAT.grey, 0, 0, 0, 0.8); const l = k.box(w - 1.4, h * 0.52, 18, MAT.black, 0, 0, dp - 18, 1); if (p.model === 'ocpd') { l.userData.act = 'toggle'; k.led('tripped', '#ff3a2a', 0, 12, dp + 0.3, 1.2); } k.face(w - 2, 24, 0, -4, dp + 0.2, '#f7f7f4', c => { c.translate((w - 2) / 2, 12); c.rotate(-Math.PI / 2); text(c, d.id, 0, -1.2, 3.6, '#111', 700, 'center'); text(c, P.fuse ? `${P.amps} A` : '1N4007', 0, 1.9, 2.3, '#444', 600, 'center'); }); },
   xfmr(k, p, d) { for (let i = 0; i < 16; i++) k.box(70, 60, 2, MAT.steel, 0, 0, 10 + i * 2.6, 0); k.cyl(24, 74, MAT.copper, 0, 0, 32, 'y'); k.box(88, 16, 14, MAT.black, 0, 32, 76, 1); k.box(88, 16, 14, MAT.black, 0, -32, 76, 1); k.box(95, 80, 4, MAT.steel, 0, 0, 0, 0.5); k.face(40, 22, 0, 0, 56, '#e9e9e4', c => { text(c, 'CONTROL TRANSFORMER', 20, 5, 2.8, '#111', 700, 'center'); text(c, '240 : 120 V  150 VA', 20, 10, 2.8, '#111', 500, 'center'); text(c, d.id, 20, 16.5, 5, '#111', 800, 'center'); }); void p; },
-  relay(k, p, d) { const [w, h, dp] = p.size; k.box(w, h, 22, MAT.black, 0, 0, 0, 1.2); k.box(w - 1, 38, dp - 24, MAT.clear, 0, 0, 22, 1.4).castShadow = false; k.box(9, 24, 16, MAT.copper, -3, 0, 24, 0.5); const arm = k.box(3, 26, 12, MAT.brass, 5, 0, 26, 0.3); const btn = k.box(6, 6, 3, MAT.orange, 0, 12, dp - 2, 0.8); k.face(14, 10, 0, -8, dp + 0.2, '#f4f4f0', c => { text(c, p.mfr, 7, 3, 3, '#0f4aa0', 800, 'center'); text(c, '24 VDC  10 A', 7, 7, 2, '#222', 600, 'center'); }); k.led('on', '#27e06b', 7, 13, dp - 0.6, 1); tag(k, d.id, 0, -22, 22.4, 4.2); k.move = s => { arm.position.x = 5 - 2.4 * (s.x ?? 0); btn.position.z = dp - 0.5 - (s.x ?? 0); }; },
+  relay(k, p, d) { const [w, h, dp] = p.size; k.box(w, h, 22, MAT.black, 0, 0, 0, 1.2); k.box(w - 1, 38, dp - 24, MAT.clear, 0, 0, 22, 1.4).castShadow = false; k.box(9, 24, 16, MAT.copper, -3, 0, 24, 0.5); const arm = k.box(3, 26, 12, MAT.brass, 5, 0, 26, 0.3); const btn = k.box(6, 6, 3, MAT.orange, 0, 12, dp - 2, 0.8); k.face(14, 10, 0, -8, dp + 0.2, '#f4f4f0', c => { text(c, p.mfr, 7, 3, 3, '#0f4aa0', 800, 'center'); text(c, '24 VDC  15 A', 7, 7, 2, '#222', 600, 'center'); }); k.led('on', '#27e06b', 7, 13, dp - 0.6, 1); tag(k, d.id, 0, -22, 22.4, 4.2); k.move = s => { arm.position.x = 5 - 2.4 * (s.x ?? 0); btn.position.z = dp - 0.5 - (s.x ?? 0); }; },
   slim(k, p, d) { const [w, h, dp] = p.size; k.box(w - 0.3, h, dp - 26, MAT.grey, 0, 0, 0, 0.6); k.box(w - 0.6, 40, 26, p.model === 'ssrdc' ? MAT.dark : MAT.light, 0, 0, dp - 26, 0.8); k.face(w - 1.2, 34, 0, -1, dp + 0.15, p.model === 'ssrdc' ? '#26292d' : '#e9ebec', c => { const f = p.model === 'ssrdc' ? '#fff' : '#111'; c.translate((w - 1.2) / 2, 17); c.rotate(-Math.PI / 2); text(c, d.id, 0, -0.8, 3, f, 700, 'center'); text(c, p.model === 'ssrdc' ? 'SSR 24 VDC 3 A' : '24 VDC 6 A', 0, 1.6, 1.6, f, 500, 'center'); }); k.led(p.model === 'ssrdc' ? 'led' : 'on', '#ffb02e', 0, 18, dp + 0.3, 1); },
-  contactor(k, p, d, P) { const [w, h, dp] = p.size; k.box(w, h, dp - 30, MAT.dark, 0, 0, 0, 1.6); k.box(w - 1, 50, 30, MAT.dark, 0, 0, dp - 30, 1.6); const plunger = k.box(12, 16, 5, MAT.white, 0, 0, dp - 2, 0.8); for (let i = 0; i < 3; i++) k.box(9, 3, 4, MAT.grey, -13 + i * 13, 17, dp - 3, 0.3); k.face(w - 4, 13, 0, -16, dp + 0.2, '#e7e9ea', c => { text(c, p.mfr, 2, 4, 3.2, '#b01a16', 800); text(c, p.mpn, 2, 9, 2.8, '#111', 600, 'left', w - 8); }); tag(k, d.id, 13, 6, dp + 0.4, 4.6); k.move = s => { plunger.position.z = dp + 0.5 - 4 * (s.x ?? 0); }; void P; },
-  overload(k, p, d, P) { const [w, h, dp] = p.size; k.box(w, h, dp - 18, MAT.dark, 0, 0, 0, 1.4); k.box(w - 2, 38, 18, MAT.dark, 0, 4, dp - 18, 1.4); const dial = k.cyl(6, 4, MAT.white, -10, 6, dp + 1.5); k.face(4, 1.2, -10, 9, dp + 3.7, '#c21a17', () => {}); const r = k.cyl(3.5, 4, MAT.blue, 8, 6, dp + 1.5); r.userData.act = 'press'; k.face(w - 4, 10, 0, -9, dp + 0.2, '#e7e9ea', c => { text(c, `FLA ${P.fla} A   CLASS 10`, 2, 3, 2.8, '#111', 700); text(c, 'RESET', w - 10, 7, 2.4, '#1f4f9e', 700, 'center'); }); k.led('tripped', '#ff9a2a', 17, 16, dp + 0.4, 1.4); tag(k, d.id, -4, 17, dp + 0.4, 4.4); void dial; },
-  safety(k, p, d) { const [w, h, dp] = p.size; k.box(w - 0.3, h, dp - 20, MAT.yellow, 0, 0, 0, 1.2); k.box(w - 0.5, 60, 20, MAT.yellow, 0, 0, dp - 20, 1.2); k.face(w - 3, 52, 0, 0, dp + 0.2, '#f6cf2c', c => { text(c, 'SAFETY', (w - 3) / 2, 5, 4, '#111', 800, 'center'); text(c, 'RELAY', (w - 3) / 2, 9.5, 4, '#111', 800, 'center');['PWR', 'CH1', 'CH2', 'OUT'].forEach((s, i) => text(c, s, 8, 17 + i * 5, 2.6, '#111', 600)); }); ['pwr', 'ch1', 'ch2', 'on'].forEach((q, i) => k.led(q, i === 3 ? '#19e36a' : '#ffffff', -w / 2 + 5, 26 - 17 - i * 5, dp + 0.4, 1.1, 2)); tag(k, d.id, 0, -20, dp + 0.4, 4.6); void p; },
+  contactor(k, p, d, P) {
+    // Coil and main terminals sit on steps of the body; the auxiliary block clips on the front.
+    const [w, h, dp] = p.size, step = dp + p.terms.find(t => t.id === '1')!.z - 1, body = dp - 28;
+    k.box(w, h, step, MAT.dark, 0, 0, 0, 1.6); if (body > step) k.box(w - 1, 34, body - step + 1, MAT.dark, 0, -4, step - 1, 1.2);
+    k.box(w - 3, 34, dp - 7 - body, MAT.dark, 0, 0, body, 1.2); k.box(w - 5, 17, 7, MAT.dark, 0, 0, dp - 7, 1);
+    const plunger = k.box(9, 6, 4, MAT.white, 12, 0, dp - 1.5, 0.6);
+    k.face(24, 13, -7, 0, dp + 0.2, '#e7e9ea', c => { text(c, p.mfr, 1.5, 4, 2.8, '#b01a16', 800); text(c, p.mpn.split(' ')[0], 1.5, 9, 2.4, '#111', 600, 'left', 21); }); tag(k, d.id, 0, -34.5, step + 0.3, 4.4);
+    k.move = s => { plunger.position.z = dp + 1.2 - 3.5 * (s.x ?? 0); }; void P;
+  },
+  overload(k, p, d, P) { const [w, h, dp] = p.size; k.box(w, h, dp - 18, MAT.dark, 0, 0, 0, 1.4); k.box(w - 2, 38, 18, MAT.dark, 0, 4, dp - 18, 1.4); const dial = k.cyl(6, 4, MAT.white, -10, 6, dp + 1.5); k.face(4, 1.2, -10, 9, dp + 3.7, '#c21a17', () => {}); const r = k.cyl(3.5, 4, MAT.blue, 8, 6, dp + 1.5); r.userData.act = 'press'; k.face(w - 4, 10, 0, -9, dp + 0.2, '#e7e9ea', c => { text(c, `FLA ${P.fla} A   CLASS 10A`, 2, 3, 2.8, '#111', 700); text(c, 'RESET', w - 10, 7, 2.4, '#1f4f9e', 700, 'center'); }); k.led('tripped', '#ff9a2a', 17, 16, dp + 0.4, 1.4); tag(k, d.id, -4, 17, dp + 0.4, 4.4); void dial; },
+  safety(k, p, d) {
+    const [w, h, dp] = p.size; k.box(w - 0.3, h, dp - 7, MAT.yellow, 0, 0, 0, 1.2); k.box(w - 0.5, 72, 6, MAT.yellow, 0, 0, dp - 7, 1); k.box(w - 0.5, 56, 1.5, MAT.yellow, 0, 0, dp - 1.5, 0.4);
+    k.face(w - 3, 52, 0, 0, dp + 0.2, '#f6cf2c', c => { text(c, 'SAFETY', (w - 3) / 2, 5, 4, '#111', 800, 'center'); text(c, 'RELAY', (w - 3) / 2, 9.5, 4, '#111', 800, 'center');['PWR', 'CH1', 'CH2', 'OUT'].forEach((s, i) => text(c, s, 8, 17 + i * 5, 2.6, '#111', 600)); });
+    ['pwr', 'ch1', 'ch2', 'on'].forEach((q, i) => k.led(q, i === 3 ? '#19e36a' : '#ffffff', -w / 2 + 5, 26 - 17 - i * 5, dp + 0.4, 1.1, 2)); tag(k, d.id, 0, -20, dp + 0.4, 4.6);
+  },
   puck(k, p, d, P) {
     const [w, h, dp] = p.size; k.box(w, h, dp - 3, MAT.black, 0, 0, 3, 2); k.box(w, h, 3, MAT.alu, 0, 0, 0, 0.6);
     k.face(w - 6, h - 26, 0, 0, dp + 0.2, '#101214', c => { text(c, p.mfr.replace('Sensata / ', ''), (w - 6) / 2, 5, 4.8, '#fff', 800, 'center'); text(c, p.mpn.split(' ')[0], (w - 6) / 2, 11, 4.4, '#fff', 700, 'center', w - 9); text(c, `${P.amps} A  ${P.out === 'ac' ? `${P.vmin}-${P.vmax} VAC` : `${P.vmin}-${P.vmax} VDC`}`, (w - 6) / 2, 16.6, 2.8, '#ddd', 500, 'center'); text(c, `IN ${P.vinMin}-${P.vinMax} VDC`, (w - 6) / 2, 21, 2.6, '#ddd', 500, 'center'); });

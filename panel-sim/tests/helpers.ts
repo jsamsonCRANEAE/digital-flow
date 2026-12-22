@@ -13,7 +13,7 @@ export const mk = (devs: Dev[], wires: Wire[], more: Partial<Project> = {}) => n
 export const proc = (id: string, kind: ProcDef['kind'], p: Record<string, number>): ProcDef => ({ id, name: id, kind, p });
 /** Mains + breaker + 24 V supply. */
 export const dc24 = () => ({
-  devs: [dev('PWR', 'mains'), dev('CB1', 'mcb-c5-1p'), dev('PS1', 'psb24-120s')],
+  devs: [dev('PWR', 'mains'), dev('CB1', 'mcb-c5-1p'), dev('PS1', 'psv24-120s')],
   wires: [w('PWR:L1', 'CB1:1'), w('CB1:2', 'PS1:L'), w('PWR:N', 'PS1:N'), w('PWR:G', 'PS1:PE'), w('PWR:G', 'ENC:PE'), w('PS1:-', 'ENC:PE')],
 });
 export const logs = (s: Sim) => s.events.map(e => `${e.t.toFixed(3)} ${e.sev} ${e.dev ?? ''} ${e.msg}`);

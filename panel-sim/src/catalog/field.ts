@@ -1,24 +1,26 @@
 import type { PartDef } from '../types';
 import { col, opt, part, row } from './build';
 
+const CUT = (n: string) => `https://cdn.automationdirect.com/static/specs/cutsheet/${n}_cutsheet.pdf`;
 const T = { awg: [22, 12] as [number, number], maxWires: 2 };
-const door = (id: string, mfr: string, mpn: string, name: string, look: string, contacts: [string, string, 'no' | 'nc'][], p: Record<string, any> = {}): PartDef => part({
+const door = (id: string, mfr: string, mpn: string, name: string, look: string, contacts: [string, string, 'no' | 'nc'][], p: Record<string, any> = {}, extra = ''): PartDef => part({
   id, mfr, mpn, name, cat: 'Operators and lights', vendor: 'AutomationDirect', model: 'operator', mount: 'door', look, size: look === 'estop' ? [60, 60, 70] : [30, 30, 60],
   terms: contacts.flatMap(([a, b], i) => [{ id: a, x: -6 + (i % 2) * 12, y: 12, z: -45, dir: 'up' as const, ...T, opt: i > 0 }, { id: b, x: -6 + (i % 2) * 12, y: -12, z: -45, dir: 'down' as const, ...T, opt: i > 0 }]),
-  p: { amps: 10, dcBreak: 2.5, contacts: contacts.map(([a, b, t]) => ({ a, b, t })), ...p }, tMax: 70, prov: 'typical',
+  p: { amps: 10, dcBreak: 1.5, contacts: contacts.map(([a, b, t]) => ({ a, b, t })), ...p }, tMax: 70, prov: 'datasheet', src: CUT(mpn.split(' ')[0]),
+  note: `Contacts switch 10 A at 24 VAC, 6.5 A at 130 VAC, but only 1.5 A at 24 VDC.${extra} Temperature limit is typical.`,
 });
-const pilot = (c: string, hex: string): PartDef => part({
-  id: `pilot-${c}`, mfr: 'AutomationDirect', mpn: `GCX series ${c} LED, 24 V`, name: `22 mm ${c} LED pilot light, 24 VAC/DC`, cat: 'Operators and lights', vendor: 'AutomationDirect', model: 'lamp', mount: 'door', look: 'pilot', size: [30, 30, 50],
-  terms: [{ id: 'X1', x: -6, y: 0, z: -35, dir: 'down', ...T }, { id: 'X2', x: 6, y: 0, z: -35, dir: 'down', ...T }], p: { volts: 24, wattsIn: 0.5, hex }, tMax: 60, prov: 'typical',
+const pilot = (id: string, mpn: string, c: string, hex: string): PartDef => part({
+  id: `pilot-${id}`, mfr: 'AutomationDirect', mpn, name: `22 mm ${c} LED pilot light, 24 VAC/DC`, cat: 'Operators and lights', vendor: 'AutomationDirect', model: 'lamp', mount: 'door', look: 'pilot', size: [30, 30, 50],
+  terms: [{ id: 'X1', x: -6, y: 0, z: -35, dir: 'down', ...T }, { id: 'X2', x: 6, y: 0, z: -35, dir: 'down', ...T }], p: { volts: 24, wattsIn: 0.62, hex }, tMax: 60, prov: 'datasheet', src: CUT(mpn), note: 'LED lamp, 26 mA. Temperature limit is typical.',
 });
 
 export const FIELD_PARTS: PartDef[] = [
-  door('pb-green', 'AutomationDirect', 'GCX1101', '22 mm green momentary pushbutton, 1 NO', 'pb', [['3', '4', 'no']], { momentary: true, hex: '#1f9a48' }),
-  door('pb-red', 'AutomationDirect', 'GCX1131', '22 mm red momentary pushbutton, 1 NC', 'pb', [['1', '2', 'nc']], { momentary: true, hex: '#c9201c' }),
-  door('pb-blue', 'AutomationDirect', 'GCX1112', '22 mm blue reset pushbutton, 1 NO', 'pb', [['3', '4', 'no']], { momentary: true, hex: '#1c56c9' }),
-  door('sel-2', 'AutomationDirect', 'GCX1200', '22 mm 2-position selector, 1 NO', 'sel', [['3', '4', 'no']]),
-  door('estop', 'AutomationDirect', 'GCX1141', '40 mm twist-release E-stop, 2 NC', 'estop', [['1', '2', 'nc'], ['3', '4', 'nc']]),
-  pilot('green', '#19e36a'), pilot('red', '#ff3b30'), pilot('amber', '#ffb020'),
+  door('pb-green', 'AutomationDirect', 'GCX1102', '22 mm green momentary pushbutton, 1 NO', 'pb', [['3', '4', 'no']], { momentary: true, hex: '#1f9a48' }),
+  door('pb-red', 'AutomationDirect', 'GCX1101', '22 mm red momentary pushbutton, 1 NC', 'pb', [['1', '2', 'nc']], { momentary: true, hex: '#c9201c' }),
+  door('pb-blue', 'AutomationDirect', 'GCX1104', '22 mm blue reset pushbutton, 1 NO', 'pb', [['3', '4', 'no']], { momentary: true, hex: '#1c56c9' }),
+  door('sel-2', 'AutomationDirect', 'GCX1300', '22 mm 2-position selector, 1 NO', 'sel', [['3', '4', 'no']]),
+  door('estop', 'AutomationDirect', 'GCX1131 + ECX1030-2', '40 mm twist-release E-stop, 2 NC', 'estop', [['1', '2', 'nc'], ['3', '4', 'nc']], {}, ' The button comes with one NC contact; the second comes from an added ECX1030 block, which dual-channel wiring needs.'),
+  pilot('green', 'GCX1232-24L', 'green', '#19e36a'), pilot('red', 'GCX1231-24L', 'red', '#ff3b30'), pilot('amber', 'GCX1233-24L', 'yellow', '#ffc21a'),
   part({
     id: 'stack-3', mfr: 'Generic', mpn: 'Stack light, 3-tier 24 VDC', name: 'Stack light, red/amber/green, 24 VDC', cat: 'Operators and lights', vendor: 'AutomationDirect', model: 'lamp', mount: 'field', look: 'stack', size: [60, 220, 60],
     terms: opt(['R', 'Y', 'G'], row(['C', 'R', 'Y', 'G'], 12, -100, 24, 'down', T)), p: { volts: 24, wattsIn: 1.5, segs: [['R', 'C', 'red'], ['Y', 'C', 'amber'], ['G', 'C', 'green']] }, tMax: 50, prov: 'typical',

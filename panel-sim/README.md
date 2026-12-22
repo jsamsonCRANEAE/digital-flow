@@ -76,7 +76,7 @@ The fault sweep breaks one thing at a time. It does not calculate a performance 
 Every part shows its status in the inspector and the parts list:
 
 - **Datasheet**: ratings were read from the maker's document linked on the part. Anything the document does not give is named in the part's note.
-- **Distributor page**: ratings were read from a seller's page.
+- **Read through web search**: ratings were quoted by a search of the maker's or a seller's page, but the page itself was not opened. Confirm them at the link.
 - **Typical values**: numbers are typical for that class of part. Check them before you rely on a margin.
 
 Part data lives in `src/catalog/`. To add a part, copy a similar entry, change its numbers, and set `prov` and `src` honestly.

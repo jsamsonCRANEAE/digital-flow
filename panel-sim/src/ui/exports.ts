@@ -2,6 +2,7 @@ import type { Project } from '../types';
 import { getPart } from '../catalog';
 import { AWG, COLORS } from '../engine/wiredata';
 import { newSim, describeStep, type FmeaRow, type TestResult } from '../engine/runner';
+import { PROV } from '../catalog/editable';
 import { NOT_COVERED, type Review } from '../engine/review';
 import { wireLength } from '../scene/geometry';
 
@@ -36,5 +37,5 @@ export function reportHtml(pr: Project, rv: Review | null, tests: TestResult[], 
 <h2>Single-fault analysis</h2>${fmea?.length ? `<table><tr><th>Part</th><th>Fault</th><th>Outcome</th><th>Detail</th></tr>${fmea.map(r => `<tr><td>${h(r.target)}</td><td>${h(r.label)}</td><td class="${r.verdict === 'dangerous' ? 'b' : ''}">${verdict[r.verdict]}</td><td>${h(r.effect)}</td></tr>`).join('')}</table>` : '<p>Not run.</p>'}
 <h2>I/O list</h2><table><tr><th>Channel</th><th>Terminal</th><th>Direction</th><th>Wired to</th><th>Description</th></tr>${ioRows(pr).map(r => `<tr><td>${h(r.ctrl)} ${h(r.tag)}</td><td>${h(r.term)}</td><td>${r.dir}</td><td>${h(r.to)}</td><td>${h(r.desc)}</td></tr>`).join('')}</table>
 <h2>Wire list</h2><table><tr><th>Wire</th><th>From</th><th>To</th><th>Size and colour</th><th>Length</th></tr>${pr.wires.map(w => `<tr><td>${h(w.id)}</td><td>${h(w.a)}</td><td>${h(w.b)}</td><td>${w.awg} AWG ${h(COLORS[w.color]?.name)}</td><td>${(w.len ?? wireLength(pr, w)).toFixed(2)} m</td></tr>`).join('')}</table>
-<h2>Parts</h2><table><tr><th>Qty</th><th>Part</th><th>References</th><th>Data</th></tr>${bom(pr).map(r => `<tr><td>${r.qty}</td><td>${h(r.p.mfr)} ${h(r.p.mpn)}<br><small>${h(r.p.name)}</small></td><td>${h(r.refs.join(' '))}</td><td>${r.p.prov}</td></tr>`).join('')}</table></body></html>`;
+<h2>Parts</h2><table><tr><th>Qty</th><th>Part</th><th>References</th><th>Data</th></tr>${bom(pr).map(r => `<tr><td>${r.qty}</td><td>${h(r.p.mfr)} ${h(r.p.mpn)}<br><small>${h(r.p.name)}</small></td><td>${h(r.refs.join(' '))}</td><td>${PROV[r.p.prov]}</td></tr>`).join('')}</table></body></html>`;
 }

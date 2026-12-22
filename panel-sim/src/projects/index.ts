@@ -24,7 +24,7 @@ function heater(): Project {
     .d('F1', 'fuse-glass-4', -120, 165, 'Controller and I/O').d('F2', 'fuse-glass-2', -110, 165, 'Safety circuit')
     .d('SR1', 'safety', -80, 165, 'E-stop safety relay').d('K1', 'contactor-24', -35, 165, 'Heater safety contactor').d('D1', 'diode-tb', 0, 165, 'K1 flyback diode')
     .d('SSR1', 'ssr-d2425', 75, 165, 'Heater SSR', { heatsink: 2.1 })
-    .d('NI1', 'crio-9056', -100, 0, 'Controller')
+    .d('NI1', 'crio-9056', -52, 0, 'Controller')
     .s('M1', 'ni-9211', 'NI1', 1, 'Thermocouples').s('M2', 'ni-9421', 'NI1', 2, 'Status inputs').s('M3', 'ni-9472', 'NI1', 3, 'Outputs')
     .d('TB1', 'tb-10', -190, -160, '+24 V distribution', { jumpers: [[1, 2, 3, 4], [5, 6, 7, 8]] }).d('TB2', 'tb-10', -115, -160, '0 V distribution', { jumpers: [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]] })
     .d('TB3', 'tb-10', -40, -160, 'Field terminals').d('GB1', 'gnd-bar', 90, -165, 'Ground bar')
@@ -68,7 +68,7 @@ function heater(): Project {
 function motor(): Project {
   const b = new B();
   b.d('PWR', 'mains', 0, 0, 'Incoming 208 V 3-phase')
-    .d('CB1', 'mcb-d10-3p', -200, 165, 'Motor branch').d('CB2', 'mcb-c5-1p', -160, 165, 'Control power').d('PS1', 'psb24-120s', -115, 165, '24 VDC supply').d('F1', 'fuse-glass-2', -76, 165, 'PLC and inputs').d('F2', 'fuse-glass-2', -66, 165, 'Outputs')
+    .d('CB1', 'mcb-d10-3p', -200, 165, 'Motor branch').d('CB2', 'mcb-c5-1p', -160, 165, 'Control power').d('PS1', 'psv24-120s', -115, 165, '24 VDC supply').d('F1', 'fuse-glass-2', -76, 165, 'PLC and inputs').d('F2', 'fuse-glass-2', -66, 165, 'Outputs')
     .d('K1', 'contactor-24', -15, 165, 'Motor contactor').d('OL1', 'overload', 45, 165, 'Motor overload', { fla: 3.6 }).d('CR1', 'relay-slim', 90, 165, 'Interposing relay').d('D1', 'diode-tb', 104, 165, 'K1 flyback diode')
     .d('PLC1', 'c0-11dd1e-d', -120, 0, 'Controller')
     .d('TB1', 'tb-10', -190, -160, '+24 V distribution', { jumpers: [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]] }).d('TB2', 'tb-10', -115, -160, '0 V distribution', { jumpers: [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]] }).d('TB3', 'tb-10', -40, -160, 'Field terminals', { jumpers: [[8, 9, 10]] }).d('GB1', 'gnd-bar', 90, -165, 'Ground bar')
@@ -112,7 +112,7 @@ function pressure(): Project {
   b.d('PWR', 'mains', 0, 0, 'Incoming 120 V')
     .d('CB1', 'mcb-c5-1p', -225, 165, 'Control power').d('PS1', 'ndr-240-24', -175, 165, '24 VDC supply').d('F1', 'fuse-glass-4', -132, 165, 'Controller and I/O').d('F2', 'fuse-glass-4', -122, 165, 'Valve power')
     .d('SR1', 'safety', -92, 165, 'E-stop safety relay').d('SSR1', 'ssr-slim', -60, 165, 'Fill valve driver').d('SSR2', 'ssr-slim', -50, 165, 'Vent valve driver').d('D1', 'diode-tb', -38, 165, 'Fill flyback').d('D2', 'diode-tb', -28, 165, 'Vent flyback')
-    .d('NI1', 'crio-9053', -130, 0, 'Controller').s('M1', 'ni-9203', 'NI1', 1, 'Pressure').s('M2', 'ni-9421', 'NI1', 2, 'Status').s('M3', 'ni-9472', 'NI1', 3, 'Outputs')
+    .d('NI1', 'crio-9053', -112, 0, 'Controller').s('M1', 'ni-9203', 'NI1', 1, 'Pressure').s('M2', 'ni-9421', 'NI1', 2, 'Status').s('M3', 'ni-9472', 'NI1', 3, 'Outputs')
     .d('TB1', 'tb-10', -190, -160, '+24 V distribution', { jumpers: [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]] }).d('TB2', 'tb-16', -90, -160, '0 V distribution', { jumpers: [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]] }).d('TB3', 'tb-10', 10, -160, 'Field terminals').d('GB1', 'gnd-bar', 110, -165, 'Ground bar')
     .d('ES1', 'estop', 110, 150, 'Emergency stop').d('PB1', 'pb-blue', 0, 150, 'Safety reset').d('PL1', 'pilot-green', 0, 60, 'Safe to approach').d('PL2', 'pilot-red', 110, 60, 'Pressurised')
     .d('SV1', 'valve-nc', -180, 0, 'Fill, fails shut', { proc: 'P1', role: 'fill' }).d('SV2', 'valve-no', -60, 0, 'Vent, fails open', { proc: 'P1', role: 'vent' }).d('PT1', 'xmtr-p', 60, 0, 'Vessel pressure', { proc: 'P1' });
@@ -160,7 +160,7 @@ function broken(): Project {
 /* ------------------------------------------------------------------ 5. Blank */
 function blank(): Project {
   const b = new B();
-  b.d('PWR', 'mains', 0, 0, 'Incoming supply').d('CB1', 'mcb-c5-1p', -225, 165, 'Control power').d('PS1', 'psb24-120s', -180, 165, '24 VDC supply').d('GB1', 'gnd-bar', 90, -165, 'Ground bar')
+  b.d('PWR', 'mains', 0, 0, 'Incoming supply').d('CB1', 'mcb-c5-1p', -225, 165, 'Control power').d('PS1', 'psv24-120s', -180, 165, '24 VDC supply').d('GB1', 'gnd-bar', 90, -165, 'Ground bar')
     .w('14 BK', 'PWR:L1 > CB1:1', 'CB1:2 > PS1:L').w('14 WH', 'PWR:N > PS1:N').w('14 GN/YE', 'PWR:G > GB1:1', 'GB1:2 > PS1:PE');
   return { v: 1, name: 'New panel', desc: 'An empty enclosure with a breaker and a 24 V supply.', enclosure: { part: 'enc-24x24', rails: [165, 0, -160] }, supply: { vll: 208, hz: 60, isc: 5000, phases: 3 }, ambient: 25, devs: b.devs, wires: b.wires, procs: [], ladder: {}, diagrams: {}, tests: [] };
 }

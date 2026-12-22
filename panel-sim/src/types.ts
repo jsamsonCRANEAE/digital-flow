@@ -18,7 +18,7 @@ export interface TermDef {
 }
 
 /** How a part's numbers were obtained. Shown in the UI for every part. */
-export type Provenance = 'datasheet' | 'distributor' | 'typical';
+export type Provenance = 'datasheet' | 'search' | 'typical';
 
 export interface PartDef {
   id: string;

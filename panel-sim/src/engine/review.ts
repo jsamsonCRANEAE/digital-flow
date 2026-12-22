@@ -62,7 +62,7 @@ export function review(pr: Project, wireLen?: (w: Wire) => number): Review {
   };
   while (!runner.done && sim.t < 120) { tick(); runner.tick(); }
   for (let k = 0; k < 2500; k++) tick();
-  if (pr.safety && !runner.pass) add('RUN-UP', 'error', 'The machine does not reach its running state', runner.results.filter(r => r.ok === false).map(r => r.msg).join('; '), 'Run the start-up test in the Dry run tab and follow the first failing step.', []);
+  if (pr.safety && !runner.pass) add('RUN-UP', 'error', 'The machine does not reach its running state', runner.results.filter(r => r.ok === false).map(r => r.msg).join('; '), 'Run the start-up test in the Dry-run tests tab and follow the first failing step.', []);
   const seen = new Set<string>();
   for (const e of sim.events) if (e.sev === 'error' && !seen.has(e.dev + e.msg)) { seen.add(e.dev + e.msg); add('SIM', 'error', `${e.dev ?? 'Wiring'} fails when energised`, e.msg, 'Fix the wiring or rating before power-up, then re-run the review.', e.dev ? [e.dev] : [], 'Simulation at the operating point'); }
 
@@ -213,7 +213,7 @@ export function review(pr: Project, wireLen?: (w: Wire) => number): Review {
   for (const { d, p } of C.of('motor')) {
     const fla = q(d, p).fla, ol = C.of('overload').find(x => ['2', '4', '6'].some(t => C.same(`${x.d.id}:${t}`, `${d.id}:T1`)));
     if (!ol) add('OL-NONE', 'error', `${d.id} has no overload protection`, 'A breaker sized for starting current will not protect a stalled or single-phased motor.', 'Add an overload relay between the contactor and the motor.', [d.id], 'NEC 430.32');
-    else { const set = q(ol.d, ol.p).fla; if (set > fla * 1.15) add('OL-SET', 'error', `${ol.d.id} is set too high for ${d.id}`, `Set to ${set} A; nameplate is ${fla} A.`, `Set the dial to ${fla} A.`, [ol.d.id, d.id], 'NEC 430.32'); else if (set < fla * 0.95) add('OL-SET', 'warn', `${ol.d.id} is set low`, `Set to ${set} A; nameplate is ${fla} A. Expect nuisance trips.`, `Set the dial to ${fla} A.`, [ol.d.id, d.id]); }
+    else { const { fla: set, flaMin, flaMax } = q(ol.d, ol.p); if (set < flaMin || set > flaMax) add('OL-RANGE', 'error', `${ol.d.id} cannot be set to ${set} A`, `The dial on ${ol.p.mpn} only covers ${flaMin} to ${flaMax} A.`, 'Order the overload relay whose range contains the nameplate current.', [ol.d.id, d.id]); if (set > fla * 1.15) add('OL-SET', 'error', `${ol.d.id} is set too high for ${d.id}`, `Set to ${set} A; nameplate is ${fla} A.`, `Set the dial to ${fla} A.`, [ol.d.id, d.id], 'NEC 430.32'); else if (set < fla * 0.95) add('OL-SET', 'warn', `${ol.d.id} is set low`, `Set to ${set} A; nameplate is ${fla} A. Expect nuisance trips.`, `Set the dial to ${fla} A.`, [ol.d.id, d.id]); }
   }
 
   /* ---- layout ---- */
