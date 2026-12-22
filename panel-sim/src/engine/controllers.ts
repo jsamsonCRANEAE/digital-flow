@@ -1,0 +1,207 @@
+import type { Branch } from './network';
+import { SwitchEl } from './elements';
+import { Model, type FaultMode } from './model';
+import { Contact } from './models';
+import { pt100Temp, tcEmf, tcTemp, type TcType } from './sensors';
+import { LadderRuntime } from '../logic/ladder';
+import { DiagramRuntime } from '../logic/diagram';
+
+/** Catalog description of one I/O channel. */
+export type PointSpec = { tag: string } & (
+  | { t: 'di'; a: string; c: string; r: number; von: number; voff: number; vmax: number; bi?: boolean; ms: number }
+  | { t: 'dosrc'; a: string; s: string; c: string; ron: number; imax: number; trip: number; vclamp: number; eas: number; ms: number }
+  | { t: 'dosink'; a: string; c: string; ron: number; imax: number; trip: number; vclamp: number; eas: number; ms: number }
+  | { t: 'rly'; a: string; c: string; amps: number; ms: number }
+  | { t: 'aiv'; a: string; c: string; range: number; r: number; vmax: number; bits: number }
+  | { t: 'aii'; a: string; c: string; r: number; imax: number; bits: number }
+  | { t: 'tc'; a: string; c: string }
+  | { t: 'rtd'; ex: string; a: string; b: string; c: string; ma: number }
+  | { t: 'aov'; a: string; c: string; lo: number; hi: number; imax: number }
+  | { t: 'aoi'; a: string; s: string; c: string }
+  | { t: 'ttl'; a: string; c: string; dir: 'in' | 'out'; imax: number }
+);
+const OUT = new Set(['dosrc', 'dosink', 'rly', 'aov', 'aoi']);
+
+export class Point {
+  val = 0; b!: Branch; private sw?: SwitchEl; private ct?: Contact; private flt = 0; private ex?: Branch; tripped = false;
+  readonly isOut: boolean;
+  constructor(readonly m: IoModule, readonly s: PointSpec) {
+    this.isOut = OUT.has(s.t) || (s.t === 'ttl' && s.dir === 'out');
+    const br = (x: string, y: string) => m.pbr(x, y);
+    switch (s.t) {
+      case 'di': this.b = br(s.a, s.c).ohm(s.r); break;
+      case 'dosrc': this.b = br(s.s, s.a); this.sw = new SwitchEl(this.b, s.ron, { vClamp: s.vclamp, bodyDiode: true, leakG: 1e-7 }); break;
+      case 'dosink': this.b = br(s.a, s.c); this.sw = new SwitchEl(this.b, s.ron, { vClamp: s.vclamp, bodyDiode: true, leakG: 1e-7 }); break;
+      case 'rly': this.b = br(s.a, s.c); this.ct = new Contact(m, this.b, 'no', { amps: s.amps }); break;
+      case 'aiv': this.b = br(s.a, s.c).ohm(s.r); break;
+      case 'aii': this.b = br(s.a, s.c).ohm(s.r); break;
+      case 'tc': this.b = br(s.a, s.c).ohm(20e6); this.b.j = -5e-8; break; // small burnout current pulls an open input off scale
+      case 'rtd': this.ex = br(s.ex, s.c); this.ex.g = this.ex.yr = 1e-7; this.b = br(s.a, s.b).ohm(10e6); break;
+      case 'aov': this.b = br(s.a, s.c); break;
+      case 'aoi': this.b = br(s.s, s.a); this.b.open(1e-8); break;
+      case 'ttl': this.b = br(s.a, s.c); break;
+    }
+  }
+  pre() {
+    const s = this.s, off = !this.m.powered, v = off || this.tripped ? 0 : this.val;
+    if (this.sw) { this.sw.closed = !!v; this.sw.apply(); }
+    else if (this.ct) this.ct.drive(!!v);
+    else if (s.t === 'aov') { const e = Math.max(s.lo, Math.min(s.hi, v)), r = 0.5; this.b.g = this.b.yr = 1 / r; this.b.j = -e / r; }
+    else if (s.t === 'aoi') this.setAoi(v);
+    else if (s.t === 'ttl') { if (s.dir === 'out') { const r = 90; this.b.g = this.b.yr = 1 / r; this.b.j = -(v ? 4.8 : 0) / r; } else this.b.ohm(1e6); }
+    else if (s.t === 'rtd') this.ex!.j = off ? 0 : -s.ma / 1000;
+  }
+  private lin = false;
+  private setAoi(mA: number) {
+    const i = Math.max(0, Math.min(20, mA)) / 1000;
+    if (this.lin) { this.b.g = Math.max(1e-8, i / 2.5); this.b.j = 0; } else { this.b.g = 1e-8; this.b.j = i; }
+  }
+  iter() {
+    if (this.sw) return this.sw.iter();
+    if (this.ct) return this.ct.sw.iter();
+    if (this.s.t === 'aoi') { const lin = this.b.v < 2.5; if (lin !== this.lin) { this.lin = lin; this.setAoi(this.m.powered ? this.val : 0); return true; } }
+    return false;
+  }
+  post(dt: number) {
+    const s = this.s, b = this.b, m = this.m, nm = `${m.dev.id}:${(s as any).a}`;
+    if (s.t === 'di') {
+      const v = s.bi ? Math.abs(b.v) : b.v, want = v >= s.von ? 1 : v <= s.voff ? 0 : this.val;
+      this.flt = want !== this.val ? this.flt + dt * 1000 : 0;
+      if (this.flt >= s.ms) { this.val = want; this.flt = 0; }
+      if (b.vrms > s.vmax * 1.2) m.kill('input destroyed', `${nm} saw ${b.vrms.toFixed(0)} V; the input is rated ${s.vmax} V`);
+      else if (!s.bi && b.v < -5) m.log('warn', `${nm} is wired backwards for a sinking input (${b.v.toFixed(1)} V): it will never read on`, 'direv' + s.a);
+      else if (v > s.voff && v < s.von && this.flt === 0) m.log('warn', `${nm} sits at ${v.toFixed(1)} V, between off (${s.voff} V) and on (${s.von} V)`, 'digrey' + s.a);
+    } else if (s.t === 'dosrc' || s.t === 'dosink') {
+      const i = b.i, sw = this.sw!;
+      if (sw.isOn && i > s.trip && !this.tripped) { this.tripped = true; m.log('error', `${nm} shut down on overcurrent (${i.toFixed(2)} A)`, 'trip' + s.a); }
+      if (this.tripped && !this.val) this.tripped = false;
+      if (sw.isOn && i > s.imax * 1.02 && i <= s.trip) m.log('warn', `${nm} carries ${i.toFixed(2)} A; the channel is rated ${s.imax} A`, 'oc' + s.a);
+      if (b.vac > 20) m.kill('output destroyed', `${nm}: ${b.vac.toFixed(0)} VAC applied to a DC transistor output`);
+      if (sw.track(dt)) {
+        const mj = sw.lastJ * 1000;
+        if (mj > 0.5) m.log('warn', `${nm} absorbed a ${sw.lastV.toFixed(0)} V, ${mj.toFixed(0)} mJ turn-off kick. Fit a flyback diode at the load`, 'kick' + s.a);
+        if (mj > s.eas) m.kill('output destroyed', `${nm}: turn-off energy ${mj.toFixed(0)} mJ exceeded ${s.eas} mJ`);
+      }
+    } else if (s.t === 'rly') this.ct!.post(dt);
+    else if (s.t === 'aiv') {
+      const q = (2 * s.range) / 2 ** s.bits;
+      this.val = Math.round(Math.max(-s.range * 1.05, Math.min(s.range * 1.05, b.v)) / q) * q;
+      if (b.vrms > s.vmax) m.kill('input destroyed', `${nm} saw ${b.vrms.toFixed(0)} V; damage limit ${s.vmax} V`);
+      else if (Math.abs(b.v) > s.range * 1.05) m.log('warn', `${nm} is over range at ${b.v.toFixed(1)} V (±${s.range} V input)`, 'ovr' + s.a);
+    } else if (s.t === 'aii') {
+      const q = 40 / 2 ** s.bits; this.val = Math.round(Math.max(-22, Math.min(22, b.i * 1000)) / q) * q;
+      if (Math.abs(b.i) * 1000 > s.imax) m.kill('input destroyed', `${nm} carried ${(b.i * 1000).toFixed(0)} mA: a current input was connected straight across the supply`);
+    } else if (s.t === 'tc') {
+      const ty = (m.dev.props.tc?.[s.tag] ?? m.p.tc0 ?? 'K') as TcType, mv = b.v * 1000;
+      this.val = Math.abs(mv) > 85 ? NaN : tcTemp(ty, mv + tcEmf(ty, m.sim.tEnc));
+      if (Math.abs(b.v) > 30) m.kill('input destroyed', `${nm} saw ${b.v.toFixed(0)} V on a thermocouple input`);
+    } else if (s.t === 'rtd') { const r = b.v / (s.ma / 1000); this.val = r > 500 || r < 10 ? NaN : pt100Temp(r); }
+    else if (s.t === 'aov') { if (m.powered && Math.abs(b.i) > s.imax * 1.05) m.log('warn', `${nm} is driving ${(b.i * -1000).toFixed(1)} mA; the output is rated ${s.imax * 1000} mA`, 'aoc' + s.a); }
+    else if (s.t === 'aoi') { if (m.powered && this.val > 1 && b.i * 1000 < this.val * 0.95) m.log('warn', `${nm} cannot reach ${this.val.toFixed(1)} mA: loop resistance or supply is wrong`, 'aoi' + s.a); }
+    else if (s.t === 'ttl') {
+      if (s.dir === 'in') this.val = b.v > 2 ? 1 : b.v < 0.8 ? 0 : this.val;
+      else if (this.val && b.v < 2.4 && m.powered) m.log('warn', `${nm} sags to ${b.v.toFixed(1)} V: the load needs more than the ${s.imax * 1000} mA this TTL output can source`, 'ttl' + s.a);
+      if (Math.abs(b.v) > 30) m.kill('channel destroyed', `${nm} saw ${b.v.toFixed(0)} V on a 5 V TTL line`);
+    }
+  }
+}
+
+/** Any module with I/O points. Used directly for C Series and PLC expansion modules. */
+export class IoModule extends Model {
+  points: Point[];
+  constructor(...a: ConstructorParameters<typeof Model>) {
+    super(...a);
+    const dirs = this.dev.props.dirs ?? {};
+    this.points = (this.p.points as PointSpec[]).map(s => new Point(this, (s.t === 'ttl' ? { ...s, dir: dirs[s.tag] ?? s.dir } : s) as PointSpec));
+    for (const [x, y] of (this.p.ties ?? []) as [string, string][]) this.br(x, y).ohm(2e-3);
+  }
+  pbr(x: string, y: string) { return this.br(x, y); }
+  get host(): Controller | undefined { const h = this.dev.parent ? this.sim.models.get(this.dev.parent) : undefined; return h instanceof Controller ? h : undefined; }
+  get powered() { return !this.dead && !!this.host?.alive; }
+  tagOf(s: PointSpec) {
+    const h = this.host;
+    if (!h) return s.tag;
+    return h.kind === 'crio' ? `Mod${this.dev.slot}/${s.tag}` : s.tag.replace(/^([A-Z]+)0/, `$1${this.dev.slot}`);
+  }
+  override pre(_dt: number) { for (const p of this.points) p.pre(); }
+  override iter() { let c = false; for (const p of this.points) c = p.iter() || c; return c; }
+  override post(dt: number) { for (const p of this.points) p.post(dt); this.watts = (this.powered ? this.p.idleW ?? 0.5 : 0) + this.points.reduce((s, p) => s + (p.s.t === 'di' ? p.b.watts : 0), 0); this.heat(dt); }
+  protected override onDead() { for (const p of this.points) { p.b.open(1e-9); p.val = 0; } }
+  override get state() { const o: Record<string, any> = {}; for (const p of this.points) o[p.s.tag] = p.val; return o; }
+}
+
+/** PLC CPU or cRIO chassis: takes 24 V, boots, executes logic, owns the tag table. */
+export class Controller extends IoModule {
+  readonly kind: 'plc' | 'crio';
+  tags = new Map<string, number>(); force = new Map<string, number>();
+  alive = false; run = true; private tBoot = 0; private acc = 0; private sup: Branch;
+  ladder?: LadderRuntime; loops: DiagramRuntime[] = [];
+  private io: { tag: string; p: Point }[] | null = null;
+  constructor(...a: ConstructorParameters<typeof Model>) {
+    super(...a);
+    this.kind = this.p.kind;
+    this.sup = this.br('V+', 'V-').open(1e-7);
+  }
+  override get powered() { return this.alive && !this.dead; }
+  get channels() {
+    if (!this.io) {
+      const mods: IoModule[] = [this, ...[...this.sim.models.values()].filter((m): m is IoModule => m instanceof IoModule && m !== this && m.dev.parent === this.dev.id)];
+      this.io = mods.flatMap(m => m.points.map(p => ({ tag: m.tagOf(p.s), p })));
+    }
+    return this.io;
+  }
+  /** Load or replace the program without resetting the rest of the panel. */
+  load() {
+    const pr = this.sim.project;
+    this.loops = (pr.diagrams[this.dev.id] ?? []).map(d => new DiagramRuntime(d));
+    this.ladder = this.kind === 'plc' ? new LadderRuntime(pr.ladder[this.dev.id] ?? [], this.tags) : undefined;
+    for (const { d } of this.loops) for (const n of d.nodes)
+      if ((n.t === 'ctl' || n.t === 'btn') && !this.tags.has(n.p.name)) this.tags.set(n.p.name, +n.p.def);
+    for (const c of this.channels) if (!this.tags.has(c.tag)) this.tags.set(c.tag, 0);
+  }
+  override pre(dt: number) {
+    const v = this.sup.v;
+    if (v < -3) this.kill('reversed', `Supply polarity reversed (${v.toFixed(1)} V)`);
+    if (this.sup.vrms > this.p.vMax * 1.3) this.kill('overvoltage', `Supply terminals saw ${this.sup.vrms.toFixed(0)} V; rated ${this.p.vMin}-${this.p.vMax} VDC`);
+    const ok = !this.dead && this.fault !== 'hang' && v >= this.p.vMin;
+    if (ok || (this.fault === 'hang' && this.alive)) this.tBoot += dt; else {
+      if (this.alive && this.sim.t > 1) this.log('error', `Controller lost power (${v.toFixed(1)} V)`, 'brown');
+      this.tBoot = 0;
+    }
+    const alive = this.tBoot >= this.p.bootS;
+    if (alive && !this.alive) { this.tags.clear(); this.load(); for (const [k, x] of this.keep) this.tags.set(k, x); }
+    this.alive = alive;
+    const w = this.p.wattsIn, y = this.dead || v < this.p.vMin * 0.8 ? 1e-5 : w / Math.max(v * v, 20);
+    if (Math.abs(y - this.sup.g) > 0.03 * this.sup.g) this.sup.g = y;
+    if (alive && this.fault !== 'hang') this.execute(dt);
+    if (!alive || !this.run) for (const c of this.channels) if (c.p.isOut) c.p.val = this.force.get(c.tag) && alive ? this.force.get(c.tag)! : 0;
+    super.pre(dt);
+  }
+  /** Operator-set values survive a reboot, as they would on a real HMI. */
+  keep = new Map<string, number>();
+  write(tag: string, v: number) { this.tags.set(tag, v); if (this.loops.some(l => l.d.nodes.some(n => (n.t === 'ctl' || n.t === 'btn') && n.p.name === tag))) this.keep.set(tag, v); }
+  private readIo() { for (const c of this.channels) if (!c.p.isOut) this.tags.set(c.tag, this.force.get(c.tag) ?? c.p.val); }
+  private writeIo() { for (const c of this.channels) if (c.p.isOut) { const v = this.force.get(c.tag) ?? this.tags.get(c.tag) ?? 0; c.p.val = Number.isNaN(v) ? 0 : v; } }
+  private execute(dt: number) {
+    if (this.kind === 'plc') {
+      this.acc += dt; const T = this.p.scanMs / 1000;
+      if (this.acc + 1e-9 < T) return;
+      this.readIo(); if (this.run) { this.ladder!.scan(this.acc); this.writeIo(); } this.acc = 0;
+      return;
+    }
+    let ran = false;
+    for (const l of this.loops) {
+      l.acc += dt;
+      if (l.acc + 1e-9 < l.d.ms / 1000) continue;
+      l.acc = Math.max(0, l.acc - l.d.ms / 1000); if (l.acc > 0.1) l.acc = 0;
+      if (!ran) { this.readIo(); ran = true; }
+      if (this.run) l.tick({ t: this.sim.t, get: k => this.tags.get(k) ?? 0, set: (k, v) => void this.tags.set(k, v) });
+    }
+    if (!ran && this.loops.length === 0) { this.readIo(); }
+    if (this.run) this.writeIo();
+  }
+  override post(dt: number) { super.post(dt); this.watts = this.alive ? this.sup.watts : 0; }
+  override act(v: any) { this.run = v === 'toggle' ? !this.run : !!v; }
+  override get state() { return { on: this.alive, run: this.alive && this.run && this.fault !== 'hang', ...super.state }; }
+  override get faults(): FaultMode[] { return [{ id: 'hang', label: 'Program hangs, outputs frozen' }]; }
+}

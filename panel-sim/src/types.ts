@@ -1,0 +1,135 @@
+/** Shared data model. Everything in a Project is plain JSON so it can be saved, diffed and reviewed. */
+
+export type Zone = 'panel' | 'door' | 'field';
+export type Dir = 'up' | 'down' | 'left' | 'right';
+
+export interface TermDef {
+  id: string;
+  /** Position in mm from the part's centre, on its front face. */
+  x: number; y: number; z: number;
+  dir: Dir;
+  /** Accepted conductor range, [largest AWG number i.e. thinnest, thickest]. */
+  awg?: [number, number];
+  maxWires?: number;
+  /** Safe to leave unwired. */
+  opt?: boolean;
+  /** Marked on the 3D part; falls back to id. */
+  label?: string;
+}
+
+/** How a part's numbers were obtained. Shown in the UI for every part. */
+export type Provenance = 'datasheet' | 'distributor' | 'typical';
+
+export interface PartDef {
+  id: string;
+  mfr: string;
+  mpn: string;
+  name: string;
+  cat: string;
+  /** Where it is normally bought. */
+  vendor: string;
+  model: string;
+  mount: 'din' | 'panel' | 'door' | 'field' | 'slot';
+  size: [number, number, number];
+  terms: TermDef[];
+  p: Record<string, any>;
+  look: string;
+  /** Upper operating ambient, degC. */
+  tMax?: number;
+  prov: Provenance;
+  src?: string;
+  /** Which numbers are class-typical rather than read from the source. */
+  note?: string;
+}
+
+export interface Dev {
+  id: string;
+  part: string;
+  zone: Zone;
+  x: number;
+  y: number;
+  parent?: string;
+  slot?: number;
+  desc?: string;
+  props: Record<string, any>;
+}
+
+export interface Wire {
+  id: string;
+  a: string;
+  b: string;
+  awg: number;
+  color: string;
+  /** Run length in metres. Omitted: measured from the 3D route. */
+  len?: number;
+}
+
+export interface ProcDef {
+  id: string;
+  name: string;
+  kind: 'thermal' | 'pressure' | 'level';
+  p: Record<string, number>;
+}
+
+/* ---- PLC ladder ---- */
+export type LNode =
+  | { k: 'ser' | 'par'; c: LNode[] }
+  | { k: 'no' | 'nc' | 're' | 'fe'; t: string }
+  | { k: 'cmp'; e: string };
+export type LOut =
+  | { k: 'out' | 'set' | 'rst'; t: string }
+  | { k: 'ton' | 'tof'; t: string; ms: number }
+  | { k: 'ctu'; t: string; n: number; rst?: string }
+  | { k: 'math'; t: string; e: string }
+  | { k: 'pid'; t: string; pv: string; sp: string; kp: number; ki: number; kd: number };
+export interface Rung { note?: string; in: LNode; out: LOut[] }
+
+/* ---- cRIO dataflow ---- */
+export interface GNode { id: string; t: string; x: number; y: number; p: Record<string, any> }
+export interface GWire { from: [string, number]; to: [string, number] }
+export interface Diagram { name: string; target: 'RT' | 'FPGA'; ms: number; nodes: GNode[]; wires: GWire[] }
+
+/* ---- Dry-run tests ---- */
+export type Step =
+  | { op: 'act'; dev: string; v: string | number | boolean }
+  | { op: 'tag'; dev: string; tag: string; v: number | boolean }
+  | { op: 'force'; dev: string; tag: string; v: number | boolean | null }
+  | { op: 'fault'; target: string; mode: string }
+  | { op: 'clear'; target: string }
+  | { op: 'proc'; proc: string; v: number }
+  | { op: 'mains'; on: boolean; scale?: number }
+  | { op: 'wait'; s: number }
+  | { op: 'until'; e: string; s: number; note?: string }
+  | { op: 'check'; e: string; note?: string }
+  | { op: 'hold'; e: string; s: number; note?: string };
+export interface TestDef { id: string; name: string; why?: string; steps: Step[] }
+
+export interface Safety {
+  /** Bring the machine to its running state. */
+  setup: Step[];
+  /** The demand on the safety function, e.g. press the E-stop. */
+  demand: Step[];
+  /** Must be true within `within` seconds of the demand. */
+  safe: string;
+  within: number;
+}
+
+export interface Project {
+  v: 1;
+  name: string;
+  desc: string;
+  enclosure: { part: string; rails: number[] };
+  supply: { vll: number; hz: number; isc: number; phases: 1 | 3 };
+  ambient: number;
+  devs: Dev[];
+  wires: Wire[];
+  procs: ProcDef[];
+  ladder: Record<string, Rung[]>;
+  diagrams: Record<string, Diagram[]>;
+  tests: TestDef[];
+  safety?: Safety;
+}
+
+export type Severity = 'error' | 'warn' | 'info';
+export interface SimEvent { t: number; sev: Severity; dev?: string; msg: string }
+export interface Finding { code: string; sev: Severity; title: string; detail: string; fix: string; refs: string[]; basis?: string }
