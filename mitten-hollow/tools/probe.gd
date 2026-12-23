@@ -80,9 +80,11 @@ func s_fmisc() -> void: var p := _side(); await sim(0.3); p.mug = 6.0; p._sip = 
 func s_fduck() -> void:
 	var p := _side(); await sim(0.3); p.crouch = true; await film("duck", 0.5, 3); var go := func() -> void: p.wish = Vector3.FORWARD
 	await film("sneak", 0.5, 4, go)
-func s_fdog() -> void:
-	var p := _side(); G.dog.position = p.position + Vector3(0, 0, 1.0); var go := func() -> void: p.wish = Vector3.FORWARD
-	p.run = true; await sim(1.0, go); await film("dog", 0.5, 7, go)
+func s_fdog() -> void: # the camera follows Biscuit
+	var p := _side(0.0, 40.0); G.dog.position = G.world.at(0.0, 45.0); G.dog.happy = 0.0; p.run = true; var go := func() -> void: p.wish = Vector3.FORWARD; G.dog.happy = 0.0
+	await sim(0.9, go); G.main.state = "x"; var look := func() -> void:
+		var q := G.dog.position; go.call(); G.cam.global_transform = Transform3D(Basis(), q + Vector3(-2.3, 0.75, -0.5)).looking_at(q + Vector3(0, 0.3, 0)); G.cam.fov = 45; G.cam.reset_physics_interpolation()
+	await film("dog", 0.5, 6, look)
 func s_aurora() -> void: G.world.set_time(0.62); G.cfg.time = 3; play(); at(-14.0, 3.5, -0.9, 0.16); await wait(1.2)
 func s_pond() -> void: play(); at(-22.5, 5.0, 1.35, -0.2); await wait(1.5)
 func s_hill() -> void: play(); at(4.0, -51.0, PI, -0.18); await wait(1.2)
@@ -279,6 +281,48 @@ func t_motion() -> void: # push a child through every state in random order: not
 		if p.mode == "roll" and randf() < 0.6: G.builds.set_down(p)
 		if p.mode == "angel": await sim(0.5, watch); p.get_up()
 	print("    fastest change in one step: %.2f rad (%s), %d footfalls" % [worst[0], worst[1], steps[0]]); ok(worst[0] < 1.0, "no pose snaps between any two states"); ok(steps[0] > 10, "boots alternate left and right")
+var _toes := {}
+func _sole(legs: Array) -> float: # the lowest point of any boot or paw, from its real shape
+	var low := INF
+	for l: Node3D in legs:
+		var m := l.get_child(0) as MeshInstance3D
+		if not _toes.has(m):
+			var seen := {}; for v: Vector3 in m.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]: if v.y < -0.20: seen[v] = 1
+			_toes[m] = seen.keys()
+		var x := m.global_transform; for v: Vector3 in _toes[m]: low = minf(low, x.origin.y + x.basis.x.y * v.x + x.basis.y.y * v.y + x.basis.z.y * v.z)
+	return low
+func t_feet() -> void: # somebody who walks must be standing on something, whatever else they are doing
+	play(); var p := G.player; var worst := 0.0; var where := ""
+	for c: Array in [["walk", 1.4], ["run", 1.2], ["sneak", 1.6], ["sneak from standing", 0.8], ["wave and walk", 1.2], ["wind up and walk", 1.2], ["laugh and walk", 1.2], ["stop", 0.6], ["pack", 0.6]]:
+		var n: String = c[0]; at(0, 32, 0); p.vel = Vector3.ZERO; p.crouch = false; p.run = n == "run"; p.charge = -1.0; p.wave = 0.0; p.giggle = 0.0; var go := func() -> void: p.wish = Vector3.FORWARD if n != "pack" else Vector3.ZERO
+		await sim(0.5); if n != "pack" and n != "sneak from standing": await sim(0.6, go)
+		if n.begins_with("sneak"): p.crouch = true; if n == "sneak": await sim(0.5, go)
+		if n == "pack": p.pack_t = 0.0
+		var hi := [0.0, 0.0, 0]; await sim(c[1], func() -> void:
+			if n != "stop": go.call()
+			if n.begins_with("wave"): p.wave = 1.0
+			if n.begins_with("laugh"): p.giggle = 1.0
+			if n.begins_with("wind"): p.charge = 0.6
+			var h := _sole([p.leg_l, p.leg_r]) - G.world.ground(p.position.x, p.position.z) - p.lift; hi[2] += 1; hi[0] = maxf(hi[0], h); hi[1] += maxf(0.0, h))
+		print("    %-20s soles at most %3.0f mm up, %3.0f on average" % [n, hi[0] * 1000.0, hi[1] / hi[2] * 1000.0])
+		if n != "run" and hi[0] > worst: worst = hi[0]; where = n
+	p.crouch = false; p.charge = -1.0; ok(worst < 0.045, "boots stay on the snow while walking (%d mm, %s)" % [worst * 1000.0, where])
+	var d := G.dog
+	for c: Array in [["trots", false, 1.5], ["gallops", true, 3.6]]:
+		var hi := [0.0, 0.0, 0]; at(0, 32, 0); p.run = c[1]; d.position = G.world.at(0.0, 35.0); d.vel = Vector3.ZERO; d.mode = "follow"; d.happy = 0.0
+		await sim(1.2, func() -> void: p.wish = Vector3.FORWARD); var from := d.position
+		await sim(1.2, func() -> void: p.wish = Vector3.FORWARD; d.happy = 0.0; hi[2] += 1; var h := _sole(d.legs) - G.world.ground(d.position.x, d.position.z) - d._y; hi[0] = maxf(hi[0], h); hi[1] += maxf(0.0, h))
+		var v := G.flat(d.position - from).length() / 1.2; print("    Biscuit %s: %.1f m/s, paws at most %.0f mm up, %.0f on average" % [c[0], v, hi[0] * 1000.0, hi[1] / hi[2] * 1000.0])
+		ok(v > c[2] and hi[1] / hi[2] < 0.045, "Biscuit really %s, and on the snow" % c[0])
+func t_dog() -> void: # Biscuit's whole job
+	play(); var p := G.player; var d := G.dog; at(0, 32, 0); d.position = G.world.at(0.0, 38.0); var from := d.position
+	await sim(3.0, func() -> void: p.wish = Vector3.FORWARD); var gap := G.flat(p.position - d.position).length(); ok(gap < 5.0 and G.flat(d.position - from).length() > 6.0, "Biscuit follows you (%.1f m behind after 3 s)" % gap)
+	p.wish = Vector3.ZERO; await sim(3.0); ok(d.vel.length() < 0.3 and G.flat(p.position - d.position).length() < 3.6, "and sits down when you stop")
+	var q := p.position + Vector3(6, 0, -6); d.ball_landed(q); var near := [99.0, false]; await sim(5.0, func() -> void: near[0] = minf(near[0], G.flat(d.position - q).length()); near[1] = near[1] or d.mode == "dig"); ok(near[0] < 0.7 and near[1], "chases a snowball and digs for it (%.1f m)" % near[0]); ok(d.mode == "follow", "then gives up and comes back")
+	d.do_pet(); await sim(1.0); ok(d.pet > 0.0 and d.vel.length() < 0.3, "stays put to be petted"); await sim(2.5)
+	at(4.9, -52.4, PI); d.position = p.position + Vector3(0.5, 0, 0.5); await sim(0.05); var o: Array = G.main.options(); ok(o.size() > 1 and o[1] == "Climb on the sled", "and never takes the E key from the sled")
+	at(0, 32, 0); d.position = p.position + Vector3(0.6, 0, 0.6); await sim(0.05); o = G.main.options(); ok(o.size() > 1 and o[1] == "Pet Biscuit", "but can be petted anywhere else")
+	G.fight.begin(); await sim(12.0); var w := G.flat(d.position - Vector3(World.ARENA.x - 18.5, 0, 2.5)).length(); ok(w < 2.0, "watches snowball fights from the bell (%.1f m)" % w); G.fight.leave()
 func t_stride() -> void: # the print lands where and when the boot does
 	play(); var p := G.player
 	for run: bool in [false, true]:

@@ -43,7 +43,9 @@ func _process(dt: float) -> void:
 	var pl := G.player
 	var want := Vector3.ZERO; var sp := 0.0; var sit := false
 	var dp := G.flat(pl.position - position); var far := dp.length()
-	if pet > 0.0: sit = true; yaw = G.damp_ang(yaw, G.yaw_of(dp), 8.0, dt); if randf() < dt * 3.0: G.fx.hearts(position + Vector3.UP * 0.65, 1)
+	if pet > 0.0: # on its own lines: a one-line "if" at the end would take the elif below for itself
+		sit = true; yaw = G.damp_ang(yaw, G.yaw_of(dp), 8.0, dt)
+		if randf() < dt * 3.0: G.fx.hearts(position + Vector3.UP * 0.65, 1)
 	elif mode == "chase":
 		var d := G.flat(goal - position)
 		if d.length() < 0.5: mode = "dig"; _dig = 1.5; vel = Vector3.ZERO

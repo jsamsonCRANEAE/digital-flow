@@ -35,13 +35,14 @@ var cheer := 0.0
 var in_fight := false
 var skating := false
 # rig
+const SOLE: Array[Vector3] = [Vector3(0, -0.335, 0.07), Vector3(0, -0.340, -0.06), Vector3(0, -0.325, -0.12), Vector3(0, -0.29, -0.15)]     # heel to toe
 var body: Node3D; var head: Node3D; var arm_l: Node3D; var arm_r: Node3D; var leg_l: Node3D; var leg_r: Node3D
 var eyes: MeshInstance3D; var cap: MeshInstance3D; var ball_mi: MeshInstance3D; var mug_mi: MeshInstance3D; var tail1: Node3D; var tail2: Node3D
 var ring: MeshInstance3D; var mat: ShaderMaterial; var scarf_mat: ShaderMaterial
 var W := {}; var _pose := Moves.Pose.new(Moves.KID); var _shot: Moves.Clip; var _shot_t := 0.0; var _shot_k := 0.0; var _shot_cut := false; var _fidget := randf_range(3.0, 9.0)
 var _phase := 0.0; var _glide := 0.0; var _foot := 1; var _throw := 9.0; var _wob := 0.0; var _wobv := 0.0; var _blink := 2.0; var _breath := 1.0; var _stride := 0.0
 var lift := 0.0; var _t := randf() * 10.0; var _clock := randf() * 10.0; var _squash := 0.0; var _sqv := 0.0; var _tail := Vector2.ZERO; var _capv := 0.0; var _sip := 0.0; var _air := 0.0
-var _blow := 0.0; var _from := PackedFloat32Array(); var _seam := 0.0; var _job := -1; var _todo := []; var _made := []; var _worn: Node3D; var _want := {}      # an outfit being made
+var _blow := 0.0; var _from := PackedFloat32Array(); var _done := _pose.v.duplicate(); var _seam := 0.0; var _job := -1; var _todo := []; var _made := []; var _worn: Node3D; var _want := {}      # an outfit being made
 var tip := 0.0                   # leaning into a turn on the sled
 var giggle := 0.0
 var _gait := 0.0; var _fast := 0.0; var _pack_u := 0.0; var _wind_u := 0.0; var _jump_u := 0.0; var _jump_at := 0.0; var _was_low := false; var _look := Vector2.ZERO; var _sway := Vector2.ZERO; var _swayv := Vector2.ZERO; var _was_v := Vector3.ZERO; var _was_yaw := 0.0; var _was_at := Vector3.INF
@@ -309,7 +310,7 @@ func _w(n: String, on: bool, secs: float, dt: float, out := -1.0) -> float:
 ## Play a one-off move over whatever else is going on.
 func act_out(n: String, only_when_free := false) -> void:
 	if only_when_free and _shot != null: return
-	if _shot != null: _from = _pose.v.duplicate(); _seam = 1.0; _shot_k = 0.0      # cut from one to the next through the pose we are in
+	if _shot != null: _from = _done.duplicate(); _seam = 1.0; _shot_k = 0.0      # cut from one to the next through the pose we are in
 	_shot = Moves.kid[n]; _shot_t = 0.0; _shot_cut = false
 
 func _animate(dt: float) -> void:
@@ -384,6 +385,14 @@ func _animate(dt: float) -> void:
 	arm_l.rotation = Vector3(v[Moves.AL], v[Moves.ALY], v[Moves.ALZ]); arm_r.rotation = Vector3(v[Moves.AR], v[Moves.ARY], v[Moves.ARZ]); arm_l.scale.y = 1.0 + v[Moves.ALS]; arm_r.scale.y = 1.0 + v[Moves.ARS]
 	leg_l.rotation = Vector3(v[Moves.LL], 0, v[Moves.LLZ]); leg_r.rotation = Vector3(v[Moves.LR], 0, v[Moves.LRZ]); leg_l.position.y = 0.34 + v[Moves.LLY]; leg_r.position.y = 0.34 + v[Moves.LRY]
 	head.rotation = Vector3(v[Moves.HX] + _look.x - _sway.x * 0.6, clampf(v[Moves.HY] + _look.y, -1.2, 1.2), v[Moves.HZ] - _wob * 0.25 - _sway.y * 0.6); head.position.y = 0.99 + v[Moves.HYO]
+	_done = v.duplicate()      # the last whole pose: act_out may be called halfway through mixing the next one
+	# whatever else is going on, somebody who walks stands on the snow (a run may leave it)
+	var plant := go * (1.0 - fast) * (1.0 - pl) * stand * (1.0 - ju)
+	if plant > 0.0 and grounded:
+		var low_y := INF
+		for l: Node3D in [leg_l, leg_r]:
+			var x := body.transform * l.transform; for s: Vector3 in SOLE: low_y = minf(low_y, (x * s).y)
+		body.position.y -= maxf(0.0, low_y - lift) * plant
 	# scarf tail lags behind
 	var lag := Vector2(clampf(sp * 0.22 + maxf(0.0, -vy) * 0.1, 0.0, 1.35), sin(_t * 5.0 + sp) * 0.05 * (1.0 + sp))
 	_tail = _tail.lerp(lag, 1.0 - exp(-7.0 * dt))

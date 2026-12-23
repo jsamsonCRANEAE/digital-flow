@@ -200,7 +200,6 @@ func options() -> Array:
 		var q := G.builds.pile_near(p.roll.node.position) if big >= 0.24 else null
 		return ["roll", "Stack it on top" if q else ("Set it down" if big >= 0.24 else "Keep rolling..."), Callable()]
 	if p.mode != "free" or p.in_fight: return []
-	if G.dog.position.distance_to(pos) < 1.35 and G.dog.pet <= 0.0 and G.dog.mode == "follow": return ["interact", "Pet Biscuit", func() -> void: G.dog.do_pet(); p.pack_t = -1.0]
 	if sled.rider == null and sled.position.distance_to(pos) < 1.8: return ["interact", "Climb on the sled", func() -> void: sled.mount(p)]
 	var hut := Vector3(World.COCOA.x, 0, World.COCOA.y) + Basis(Vector3.UP, 0.93) * Vector3(0, 0, 1.7)
 	if G.flat(pos - hut).length() < 1.7 and p.mug <= 0.0: return ["interact", "Take a mug of cocoa", func() -> void: p.mug = 90.0; p.warm = 90.0; G.sfx.ui("pickup", -8.0, 0.8); G.ui.toast("Warm mittens! You pack and wind up faster for a while", 3.5)]
@@ -208,6 +207,8 @@ func options() -> Array:
 	for i in G.world.seats.size():
 		var s := G.world.seats[i]
 		if s.distance_to(pos) < 1.0 and not npcs.any(func(n: Npc) -> bool: return n.act == "fire" and n.seat == i): return ["interact", "Sit by the fire", func() -> void: p.sit_at(s, -s)]
+	# last, because Biscuit is always close by and must not take the key from anything else
+	if G.dog.position.distance_to(pos) < 1.35 and G.dog.pet <= 0.0 and G.dog.mode == "follow": return ["interact", "Pet Biscuit", func() -> void: G.dog.do_pet(); p.pack_t = -1.0]
 	return []
 
 func _interact() -> void:
