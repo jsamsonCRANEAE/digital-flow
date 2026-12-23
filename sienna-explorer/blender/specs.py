@@ -76,8 +76,9 @@ def loops(v, f, o, d):
         yield np.array([pt[q] for q in ring])
 
 
-def circles(m, pid, o, d, lo, hi, mat=None, tol=.012):
-    """(center, radius) of every round outline of radius lo..hi where the plane cuts the part."""
+def circles(m, pid, o, d, lo, hi, mat=None, tol=.012, hole=False):
+    """(center, radius) of every round outline of radius lo..hi where the plane cuts the part. Rounds are drawn with flat facets:
+    a shaft is measured across its corners, a hole by its open area, which averages corners and flats."""
     d = np.asarray(d, float) / np.linalg.norm(d)
     u = np.cross(d, [0, 0, 1.0] if abs(d[2]) < .9 else [1.0, 0, 0])
     u /= np.linalg.norm(u)
@@ -90,7 +91,8 @@ def circles(m, pid, o, d, lo, hi, mat=None, tol=.012):
             a, b, c = np.linalg.lstsq(np.column_stack([2 * x, 2 * y, np.ones(len(x))]), x * x + y * y, rcond=None)[0]
             r = np.hypot(x - a, y - b)
             if lo < r.max() < hi and np.ptp(r) < tol * r.max():
-                yield np.asarray(o) + a * u + b * w, float(r.max())
+                g = math.sqrt(abs(np.dot(x, np.roll(y, 1)) - np.dot(y, np.roll(x, 1))) / 2 / math.pi)
+                yield np.asarray(o) + a * u + b * w, float(g if hole else r.max())
 
 
 def bank(m, b):
@@ -113,25 +115,25 @@ def scan(m, pid, lo, hi, off, n=140):
 
 
 def bores(m):
-    out = []
+    """The innermost round outline of each cylinder: the liner's wall, not the casting around it."""
+    hole = {}
     for b in (1, -1):
         A, _ = bank(m, b)
-        out += [r for _, r in circles(m, 'block', m.crank + A * .17, A, .040, .047)]
-    return out
+        for c, r in circles(m, 'block', m.crank + A * .17, A, .040, .047, hole=True):
+            k = (b, round(c[1] * 50))
+            hole[k] = min(r, hole.get(k, 9))
+    return list(hole.values())
 
 
 def piston(m):
+    """Toyota's way: square to the pin, 23.2 mm below the crown."""
     out = []
     for n in range(1, 7):
-        A, _ = bank(m, 1 if n % 2 else -1)
-        v = m.meshes(f'piston_{n}')[0][0]
-        c = (v.max(0) + v.min(0)) / 2
-        c = m.p[f'piston_{n}']['tag'].get('w', None) or c
-        s = (v - v.mean(0)) @ A
-        u = np.array([A[2], 0, -A[0]])
-        for h in np.linspace(s.min() + .002, s.max() - .002, 12):
-            out += [r for _, r in circles(m, f'piston_{n}', v.mean(0) + A * h, A, .041, .0455, m.p[f'piston_{n}']['meshes'][0][3])]
-    return max(out) if out else None
+        A, O = bank(m, 1 if n % 2 else -1)
+        v, f = m.meshes(f'piston_{n}')[0]
+        q = np.vstack(list(loops(v, f, A * ((v @ A).max() - .0232), A)))
+        out.append(np.ptp(q @ O) / 2)
+    return mid(out)
 
 
 def cams(m):
@@ -166,26 +168,25 @@ def valves(m, which):
     return {'in_l': mm(L[big].mean()), 'ex_l': mm(L[~big].mean()), 'in_d': 2 * mm(R[big].mean()), 'ex_d': 2 * mm(R[~big].mean()), 'n': len(L)}[which]
 
 
-def belt_len(m):
+def belt(m, which):
+    """Timing belt teeth and pitch length, from its two outlines: the smooth back and the toothed side."""
     y = m.verts('timing_belt')[:, 1]
-    best = 0
-    for v, f in m.meshes('timing_belt'):
-        for q in loops(v, f, np.array([0, (y.min() + y.max()) / 2, 0]), (0, 1, 0)):
-            best = max(best, np.linalg.norm(q - np.roll(q, 1, 0), axis=1).sum() if len(q) > 40 else 0)
-    return best
-
-
-def smooth_side(m):
-    """Belt pitch length from its smooth back: the back runs 4.2 mm outside the pitch line, and a closed belt turns once."""
-    y = m.verts('timing_belt')[:, 1]
-    P = []
-    for v, f in m.meshes('timing_belt'):
-        P += [q for q in loops(v, f, np.array([0, (y.min() + y.max()) / 2, 0]), (0, 1, 0)) if len(q) > 40]
-    if not P:
+    P = [q for v, f in m.meshes('timing_belt') for q in loops(v, f, np.array([0, (y.min() + y.max()) / 2, 0]), (0, 1, 0)) if len(q) > 40]
+    if len(P) < 2:
         return None
+    side = lambda q: sum(np.linalg.norm(q - np.roll(q, 1, 0), axis=1))
+    back, tooth = sorted(P, key=side)[:2]                     # the toothed outline is the longer one
+    a, d = back, np.roll(back, -1, 0) - back
+    far = []
+    for q in tooth:                                           # how thick the belt is at each point of the toothed outline
+        t = np.clip(((q - a) * d).sum(1) / np.maximum((d * d).sum(1), 1e-18), 0, 1)
+        far.append(np.linalg.norm(a + d * t[:, None] - q, axis=1).min())
+    far = np.array(far)
+    deep = far > (far.min() + far.max()) / 2
+    if which == 'n':
+        return int((deep & ~np.roll(deep, 1)).sum())
     area = lambda q: abs(np.dot(q[:, 0], np.roll(q[:, 2], 1)) - np.dot(q[:, 2], np.roll(q[:, 0], 1))) / 2
-    q = max(P, key=area)
-    return mm(np.linalg.norm(q - np.roll(q, 1, 0), axis=1).sum()) - 2 * math.pi * 4.2
+    return mm(side(back)) - (1 if area(back) > area(tooth) else -1) * 2 * math.pi * (mm(far.min()) - .7)           # the cords run about .7 mm behind the tooth roots
 
 
 def table(m):
@@ -214,7 +215,8 @@ def table(m):
         ('valves_r valves_f', 'Intake valve length', 95.45, 95.45, 'eng', valves(m, 'in_l'), .1, 2),
         ('valves_r valves_f', 'Exhaust valve length', 95.40, 95.40, 'eng', valves(m, 'ex_l'), .1, 2),
         ('valves_r valves_f', 'Number of valves', 24, 24, 'eng', valves(m, 'n'), 0, 0),
-        ('timing_belt', 'Timing belt length', 1688, 1688, 'belt', smooth_side(m), 17, 0),
+        ('timing_belt', 'Timing belt teeth', 211, 211, 'belt', belt(m, 'n'), 0, 0),
+        ('timing_belt', 'Timing belt length', 1688, 1688, 'belt', belt(m, 'len'), 4, 0),
         ('timing_belt', 'Timing belt width', 32, 32, 'belt', mm(np.ptp(y)), .1, 1),
         ('cam_pulley_r', 'Rear camshaft pulley, behind and above the crankshaft', (208, 276), (208, 276), 'dia', (mm(pul[0][0]), mm(pul[0][2])), 3, 0),
         ('cam_pulley_f', 'Front camshaft pulley, ahead of and above the crankshaft', (208, 276), (208, 276), 'dia', (-mm(pul[1][0]), mm(pul[1][2])), 3, 0),
@@ -246,7 +248,7 @@ def judge(row):
     ok = val is not None and all(a - tol <= v <= b + tol for a, b, v in zip(los, his, vs))
     show = lambda t: ' and '.join(f'{x:.{dec}f}' for x in t)
     want = show(los) if los == his else f'{lo:.3f} to {hi:.3f}'
-    return dict(ids=ids.split(), what=what, unit='' if ids and (what.startswith('Number') or 'bolt' in what.lower()) else 'mm', want=want, got=None if val is None else show(vs), ok=bool(ok), src=src)
+    return dict(ids=ids.split(), what=what, unit='' if ids and (what.startswith('Number') or 'teeth' in what or 'bolt' in what.lower()) else 'mm', want=want, got=None if val is None else show(vs), ok=bool(ok), src=src)
 
 
 if __name__ == '__main__':

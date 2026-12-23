@@ -8,7 +8,7 @@
 
 Units are metres. Each shape is a signed distance field, so fillets are free: join() for bosses and ribs, cut() for pockets and cores.
 Use cast() for the rough shape, then ordinary geo.py solids for machined faces, bores and threads, which should stay sharp."""
-import hashlib, os
+import hashlib, os, types
 import numpy as np
 from skimage.measure import marching_cubes
 from geo import V, catmull, frame, solid
@@ -235,6 +235,30 @@ def flip(s):
     return SD(lambda p: s(p * m), np.array([s.lo[0], -s.hi[1], s.lo[2]]), np.array([s.hi[0], -s.lo[1], s.hi[2]]))
 
 
+def _sig(x, seen):
+    """What a field is made of (code, numbers, inner shapes), so that any edit, however small, gets a fresh mesh instead of an old cached one."""
+    if isinstance(x, (float, np.floating)):
+        return round(float(x), 9)
+    if isinstance(x, np.ndarray):
+        return hashlib.sha1(repr(x.shape).encode() + (np.round(x, 9) + 0.).tobytes()).hexdigest() if x.dtype != object else [_sig(q, seen) for q in x.ravel()]
+    if isinstance(x, (list, tuple)):
+        return [_sig(q, seen) for q in x]
+    if not isinstance(x, (SD, types.FunctionType, types.CodeType)):
+        return x if isinstance(x, (int, str, bool, bytes, type(None))) else type(x).__name__
+    if id(x) in seen:
+        return seen[id(x)]
+    seen[id(x)] = len(seen)
+    if isinstance(x, SD):
+        r = ['SD', _sig(x.f, seen), _sig(x.lo, seen), _sig(x.hi, seen)]
+    elif isinstance(x, types.CodeType):
+        r = [x.co_code.hex(), x.co_names, [_sig(c, seen) for c in x.co_consts]]
+    else:
+        g = [_sig(x.__globals__[n], seen) for n in x.__code__.co_names if n in x.__globals__]
+        r = [_sig(x.__code__, seen), _sig(x.__defaults__ or (), seen), [_sig(c.cell_contents, seen) for c in x.__closure__ or ()], g]
+    seen[id(x)] = hashlib.sha1(repr(r).encode()).hexdigest()[:20]
+    return seen[id(x)]
+
+
 def cast(s, h=.002, tol=None):
     """Mesh a field at grid size h. Result is cached on disk, so rebuilding an unchanged shape is quick. tol: how far simplifying may move the surface (default a fifth of h)."""
     tol = h * .2 if tol is None else tol
@@ -245,7 +269,7 @@ def cast(s, h=.002, tol=None):
     ax = [lo[i] + (np.arange(n[i]) * B + (B - 1) / 2) * h for i in range(3)]
     G = np.stack(np.meshgrid(*ax, indexing='ij'), -1).reshape(-1, 3)
     co = s(G)
-    key = hashlib.sha1(np.round(co, 7).astype('f4').tobytes() + np.round([h, tol, *lo], 7).tobytes()).hexdigest()[:16]
+    key = hashlib.sha1(repr((_sig(s, {}), round(h, 7), round(tol, 7))).encode()).hexdigest()[:16]
     path = os.path.join(_DIR, key + '.npz')
     if os.path.exists(path):
         m = np.load(path)
