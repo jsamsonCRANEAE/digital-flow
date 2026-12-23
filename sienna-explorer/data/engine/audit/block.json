@@ -115,6 +115,15 @@
      "src": "Fit only: between modeled parts; it does not show that a size is right. Measured by looking outward from the axis of the hole at every 2 mm of depth"
     },
     {
+     "what": "Inner bolts of caps 2 and 3: missing part of the wall round the hole, 24 to 36 mm deep",
+     "book": 0,
+     "measured": "180-320",
+     "unit": "deg",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: between modeled parts; it does not show that a size is right"
+    },
+    {
      "what": "Oil pan bolt holes that are open at the side",
      "book": 0,
      "measured": 3,
@@ -166,7 +175,7 @@
     "Thread sizes of the bracket holes",
     "Everything inside: water space, oil passages"
    ],
-   "fix": "Four points. 1) The passages are dead ends, so neither oil nor water can go anywhere. Best: drill the oil way as EG-58 draws it (pump, back along the left side to the filter, main oil hole on the center line above the crank where plug No. 3 sits, down to the four bearings), let the drains run through, and open a water space round the cylinders. If that is too much, say plainly on the page that only the ends of the holes are modeled. 2) Take about 1 mm off each side of bearing walls 1 and 3; Toyota’s view from below shows them about 21.5 and 22.5 mm wide. 3) The hole for the front head bolt on the V side of the right bank breaks open into the front pocket beside it: from 28 to 47 mm below the top face up to 200 degrees of its wall are missing, and most of its thread has nothing to hold on to. Make that pocket at most 5 mm deep there. 4) Three oil pan bolt holes are cut open toward the crankcase along their whole depth (at 108 mm to either side of the crank center line and 149 mm along the engine, and on the left side also at 250 mm): let the edge of the opening bend round them, as Toyota draws it.",
+   "fix": "Five points. 1) The passages are dead ends, so neither oil nor water can go anywhere. Best: drill the oil way as EG-58 draws it (pump, back along the left side to the filter, main oil hole on the center line above the crank where plug No. 3 sits, down to the four bearings), let the drains run through, and open a water space round the cylinders. If that is too much, say plainly on the page that only the ends of the holes are modeled. 2) Take about 1 mm off each side of bearing walls 1 and 3; Toyota’s view from below shows them about 21.5 and 22.5 mm wide. 3) The hole for the front head bolt on the V side of the right bank breaks open into the front pocket beside it: from 28 to 47 mm below the top face up to 200 degrees of its wall are missing, and most of its thread has nothing to hold on to. Make that pocket at most 5 mm deep there. 4) Three oil pan bolt holes are cut open toward the crankcase along their whole depth (at 108 mm to either side of the crank center line and 149 mm along the engine, and on the left side also at 250 mm): let the edge of the opening bend round them, as Toyota draws it. 5) The free space cut under the cylinders reaches down to 40 mm from the crank center and eats into bearing walls 2 and 3. The four inner bolts of caps 2 and 3 stand in the open from 20 mm depth on, their tips are at 36 mm. The pistons only come down to 87 mm, so let that cut start at about 80 mm where the walls are.",
    "sign": "112462704/139535914/-184020/19992/-70007/185429/399010/227401"
   },
   {
