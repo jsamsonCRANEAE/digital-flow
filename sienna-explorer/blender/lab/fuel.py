@@ -78,6 +78,9 @@ prism = lambda b, cs_, h0, h1: put(cs_.extrude(h1 - h0).translate([0, 0, h0]), J
 low -= U([cyl(TOPC(n) + V(0, 0, FZ - .0065), TOPC(n) + V(0, 0, FZ + .02), TOPR, n=56) for n in N], [turn([(0, -.0008), (TOPR, -.0008), (TOPR + .0009, .0001), (0, .0001)], TOPC(n) + V(0, 0, FZ), n=56) for n in N], [prism(bank(n), J.port(bank(n), n), -.004, .0080) for n in N], [prism(b, J.window(b, 'clutch'), -.004, .0070) for b in (1, -1)],
          [cyl((x, y, z), (x, y, z + .025), .0107, n=36) for x, y, z in LONG + SHORT + STUDS], [put(cyl((0, 0, 0), (0, 0, .012), .0100, n=32), PT(y, b, PL)) for y, b in POST], cyl((*CLIP, CLZ), (*CLIP, CLZ + .0170), .0106, n=32),
          cyl(NIP, V(*NIP) - V(0, .02, 0), .02, n=24), turn([(0, -.03), (.0060, -.03), (.0060, -.0105), (.0072, -.0100), (.0072, -.0004), (.0076, 0), (.0076, .01), (0, .01)], NIP, (0, -1, 0), 32))
+for b in (1, -1):                                                                   # keep the injector bosses off the edge of the cover rail, which overhangs the joint
+    lip = (off(J.side(b, 'manifold'), .030) - off(J.side(b, 'manifold'), .0033)) ^ CS.square([.2, .6]).translate([.0120, -.30])
+    low -= prism(b, lip, .0010, .06) - U([cyl((x, y, .70), (x, y, .84), .0130, n=36) for x, y, z in LONG + SHORT + STUDS])
 HB_ = [cyl((x, y, .70), (x, y, .84), .0043, n=28) for x, y, z in LONG + SHORT + STUDS] + [turn([(0, z - .0005), (.0043, z - .0005), (.0050, z + .0002), (0, z + .0002)], (x, y, 0), n=28) for x, y, z in LONG + SHORT + STUDS]
 bored = [turn([(0, -.0058), (.0070, -.0058), (.0070, -.0004), (.0080, .0010), (.0080, .0050), (.0088, .0060), (.0088, .03), (0, .03)], ip(bank(n), CY[n]), IU(bank(n)), 40) + turn([(0, -.030), (.0048, -.030), (.0048, -.0062), (.0052, -.0057), (0, -.0057)], ip(bank(n), CY[n]), IU(bank(n)), 28) for n in N]
 TAP = [put(taphole(.010, .0170, n=14), xf((*p, FZ))) for p in PLB] + [put(taphole(.006, .0150, n=12), PT(y, b, PL)) for y, b in POST] + [put(taphole(.008, .0120, n=12), xf((*CLIP, CLZ)))]
@@ -103,7 +106,7 @@ for b, tag, nm in ((1, 'r', 'rear'), (-1, 'f', 'front')):
     bead = (CS.batch_boolean([grow(o, .0032) - grow(o, .0014) for o in open_], m3.OpType.Add) ^ J.edge(b)) - CS.batch_boolean(holes, m3.OpType.Add)
     g = sheet.extrude(GT * .60).translate([0, 0, GT * .20])
     TG = J.frame_(b)
-    L(f'intake_gasket_{tag}', f'Intake manifold gasket, {nm} bank', 'fuel', [((g - bead.extrude(GT)).simplify(5e-5), 'steel'), (bead.extrude(GT).simplify(5e-5), 'rubber')], [TG], out=V(0, 0, .040), fn='Seals the three ports and the coolant windows between manifold and head. Its timing end also seals the water outlet.', src='der',
+    L(f'intake_gasket_{tag}', f'Intake manifold gasket, {nm} bank', 'fuel', [(m.scale([1, 1, .96]).translate([0, 0, .00002]), t) for m, t in (((g - bead.extrude(GT)).simplify(5e-5), 'steel'), (bead.extrude(GT).simplify(5e-5), 'rubber'))], [TG], out=V(0, 0, .040), fn='Seals the three ports and the coolant windows between manifold and head. Its timing end also seals the water outlet.', src='der',
       note='Edge, ports, windows and holes are scaled from Toyota’s side view of the heads (RM917E 14-43) on the 105.5 mm between cylinders. Steel with rubber along the edges: NCF209E EG-64. Thickness by eye.')
 
 L('intake_bolt_long', 'Intake manifold bolt, long', 'fuel', [(screwbolt(.008, .0640, threaded=.0200, n=14), 'dark_steel')], [xf(p) for p in LONG], out=M_ + V(0, 0, .066), thread=(.008, .00125, .018), fn='Clamps the manifold to the heads. The long ones stand along the inner edge.', note='Published: nine bolts in all, 15 N·m (RM915E 14-203). Places scaled from that page. M8 matches the studs (RM917E 14-43). Lengths by eye.')
@@ -141,12 +144,12 @@ for b, tag, nm, more in ((1, 'r', 'rear', 'This one takes the fuel in, so the pu
     m1, m0 = split(m, U(end))
     cap = turn([(0, 0), (.0068, 0), (.0078, .0008), (.0078, .0070), (.0086, .0074), (.0086, .0092), (.0078, .0098), (.0040, .0098), (.0036, .0086), (0, .0086)], YA(y1 - .0078), (0, 1, 0), 36)
     TR = xf(YA(CY[ROW[b][1]]), z=IU(b), x=(IU(b)[2], 0, -IU(b)[0]))
-    L(f'rail_{tag}', f'Fuel rail, {nm} bank', 'fuel', own([(m0.simplify(4e-5), 'alu'), (m1.simplify(5e-5), 'machined'), (cap, 'steel')], TR), [TR], out=M_ + IU(b) * .300, via=[IU(b) * .06], fits='injector_oring injector_core pulsation_damper union_bolt',
+    L(f'rail_{tag}', f'Fuel rail, {nm} bank', 'fuel', own([(m0.simplify(4e-5), 'alu'), (m1.simplify(5e-5), 'machined'), (cap, 'steel')], TR), [TR], out=M_ + V(-b * .034, 0, IU(b)[2] * .300), via=[IU(b) * .06], fits='injector_oring injector_core pulsation_damper union_bolt',
       fn='A tube full of fuel at about 3 bar, with a cup over each injector. ' + more, note=('Toyota calls it the fuel delivery pipe. Round cups and two feet' if b > 0 else 'Toyota calls it fuel delivery pipe No. 2. Square cups and two feet') + ' follow its drawing (RM915E 11-57). Length, place along the engine and the spots of its bolts are scaled from RM915E 14-203; other sizes by eye. Fuel pressure of 304 to 343 kPa is published.')
 HS = FL - PL
 sp = turn([(.0033, 0), (.0058, 0), (.0066, .0008), (.0066, HS - .0008), (.0058, HS), (.0048, HS), (.0048, HS + .0018), (.0045, HS + .0021), (.0033, HS + .0021)], n=32)
 L('rail_spacer', 'Rail spacer', 'fuel', [(sp, 'plastic')], [PT(y, b, PL) for y, b in POST], out=[M_ + IU(b) * .022 for y, b in POST], fits='rail_r rail_f', fn='Stands between manifold and rail and keeps engine heat out of the fuel.', note='A stout round sleeve with a narrower end, as on RM915E 11-50 and 11-57. Sizes by eye.')
-L('rail_bolt', 'Fuel rail bolt', 'fuel', [(screwbolt(.006, .0330, threaded=.0150, n=18), 'dark_steel')], [PT(y, b, FL + FTH) for y, b in POST], out=[M_ + IU(b) * .345 for y, b in POST], via=[.050], thread=(.006, .001, .0105), fn='Two bolts hold each rail down on the injectors.', note='Two per rail and the torque are Toyota’s; that they lean like the injectors is from RM915E 11-50. Size by eye.')
+L('rail_bolt', 'Fuel rail bolt', 'fuel', [(screwbolt(.006, .0330, threaded=.0150, n=18), 'dark_steel')], [PT(y, b, FL + FTH) for y, b in POST], out=[M_ + V(-b * .034, 0, IU(b)[2] * .358) for y, b in POST], via=[.050], thread=(.006, .001, .0105), fn='Two bolts hold each rail down on the injectors.', note='Two per rail and the torque are Toyota’s; that they lean like the injectors is from RM915E 11-50. Size by eye.')
 
 # ---- pipe between the rails, damper, union bolt --------------------------------------------------------------------
 GK = .0012                                                                          # sealing washer

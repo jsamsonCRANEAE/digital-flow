@@ -127,7 +127,7 @@ def fit(args):
 
 
 def check(args):
-    bad = 0
+    bad, tried = 0, []
     for a in names(args):
         t0 = time.time()
         P = [p for p in kit.PIECE.values() if p['asm'] == a]
@@ -197,6 +197,12 @@ def check(args):
                 for (i, j), (v, d) in hit.items():
                     print(f"  IN THE WAY step {n_ + 1} \"{s['do'][:50]}\": {i} runs into {j}, {v:.1f} mm3 after moving {d} mm")
                     bad += 1
+        mod = next((sys.modules[m] for m in needed('check', [a]) if m in sys.modules), None)
+        if hasattr(mod, 'moves') and mod not in tried:      # a module may turn its own mechanism: moves() returns what is wrong
+            tried.append(mod)
+            for w in mod.moves():
+                print('  DOES NOT WORK', w)
+                bad += 1
         print(f'  {time.time() - t0:.0f} s')
     print(f'\n{bad} things to fix' if bad else '\nall clear')
 

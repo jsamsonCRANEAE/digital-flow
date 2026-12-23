@@ -171,12 +171,12 @@ sA, sB, sC, sD_, sE, sF = EXSTUD                                                
 hull = CS.batch_hull
 lobe = lambda p, x, y, r=.0112, q=.0230: hull([_c(*p, r, 24), _c(x, y, q)])
 go = CS.batch_boolean([_c(x, 0, EXR + .0078, 48) for x in EXPORT] + [lobe(sA, EXPORT[1], .004), lobe(sB, EXPORT[1], -.004), lobe(sC, EXPORT[2], -.004), lobe(sF, EXPORT[2], .006, .0098, .0220), lobe(sD_, EXPORT[0], .004), lobe(sE, EXPORT[0], -.006, .0098, .0220),
-                       hull([_c(sA[0], .0340, .0085, 24), _c(sD_[0], .0340, .0085, 24)]), hull([_c(sB[0], -.0340, .0085, 24), _c(sC[0], -.0340, .0085, 24)])], m3.OpType.Add).offset(-.0070, JR, 2., 24).offset(.0140, JR, 2., 24).offset(-.0070, JR, 2., 24).simplify(3e-5)
+                       hull([_c(sA[0], .0340, .0085, 24), _c(sD_[0], .0340, .0085, 24)]), hull([_c(sB[0], -.0340, .0085, 24), _c(sC[0], -.0340, .0085, 24)])], m3.OpType.Add).offset(-.0070, JR, 2., 24).offset(.0140, JR, 2., 24).offset(-.0070, JR, 2., 24).simplify(9e-5)
 gh = CS.batch_boolean([_c(x, 0, EXR, 48) for x in EXPORT] + [_c(x, y, .0056, 24) for x, y in EXSTUD], m3.OpType.Add)
-ply, mid = go - gh, go.offset(-.0004, JR, 2., 16) - gh.offset(.0004, JR, 2., 16)
+ply, mid = go - gh, (go.offset(-.0004, JR, 2., 16) - gh.offset(.0004, JR, 2., 16)).simplify(5e-5)
 gk = U(ply.extrude(.00026).translate([0, 0, .00008]), mid.extrude(.00036).translate([0, 0, .00032]), ply.extrude(.00026).translate([0, 0, .00066]))
 gk += U([turn([(EXR + .0024, .0002), (EXR + .0032, .00002), (EXR + .0044, .00002), (EXR + .0052, .0002), (EXR + .0052, .0008), (EXR + .0044, GX - .00002), (EXR + .0032, GX - .00002), (EXR + .0024, .0008)], (x, 0, 0), n=48) for x in EXPORT])      # pressed bead round each port
-xt = (sA[0] + EXPORT[1]) / 2 - .001
+xt = (sA[0] + EXPORT[1]) / 2 + .0040
 clip = U([rbox((xt + q, .0405, .00050), (.0032, .0110, .00080), .0002, 6) for q in (-.0052, 0, .0052)], rbox((xt, .0350, .00050), (.0170, .0040, .00080), .0002, 6))
 GT_ = xf((.1055, 0, 0))
 for b, i, nm, g in ((1, 'gasket_rh', 'Rear', gk), (-1, 'gasket_lh', 'Front', gk + clip)):
@@ -185,7 +185,7 @@ for b, i, nm, g in ((1, 'gasket_rh', 'Rear', gk), (-1, 'gasket_lh', 'Front', gk 
       note='Outline and holes scaled from RM915E 14-155 and NCF209E EG-64: the outer ports are 211 mm apart and the middle one stands 7.8 mm off center. Thickness by eye.' + (' The small folded tongues at its upper edge are in the drawing.' if b < 0 else ''))
 
 NUTG = hexnut(.010, af=.0140, h=.0100, n=14, flange=False) + (turn([(0, 0), (.0104, 0), (.0104, .0014), (.0086, .0028), (0, .0028)], n=32) - cyl((0, 0, -.01), (0, 0, .02), .0053, n=20))
-L('manifold_nut', 'Exhaust manifold nut', 'exhaust', [(NUTG, 'dark_steel')], [EXFR[b] @ xf((x, y, NS)) for b in (1, -1) for x, y in EXSTUD], out=[OZ[b] * .2300 for b in (1, -1) for _ in EXSTUD], thread=(.010, .00125, .0100), fn='Six to a manifold, on studs in the head.',
+L('manifold_nut', 'Exhaust manifold nut', 'exhaust', [(NUTG, 'dark_steel')], [EXFR[b] @ xf((x, y, NS)) for b in (1, -1) for x, y in EXSTUD], out=[OZ[b] * d + V(0, 0, .030) for b, d in ((1, .1750), (-1, .1850)) for _ in EXSTUD], via=[[OZ[b] * d for b, d in ((1, .1750), (-1, .1850)) for _ in EXSTUD]], thread=(.010, .00125, .0100), fn='Six to a manifold, on studs in the head.',
   note='Published: six each, 49 N·m, 14 mm socket (RM915E 14-164, 14-166). The thread, M10 with 1.25 mm pitch, is worked out from that; the rest is by eye.')
 
 # ---- shield on the front manifold -----------------------------------------------------------------------------------------
@@ -214,30 +214,33 @@ for x, y in ((.0720, -.0190), (.0720, -.0285), (.1560, -.0165)):                
     sh -= M.batch_hull([cyl((x + s * .0140, y, z - .02), (x + s * .0140, y, z + .02), .0021, n=14) for s in (-1, 1)])
     sh += M.batch_hull([ball((x + s * .0140, y + .0032, z + (logz(x + s * .014) - logz(x))), .0016, 10) for s in (-1, 1)])
 TS = EXFR[-1] @ xf((.1100, 0, .090))
-L('shield_lh', 'Front manifold heat shield', 'exhaust', back([(sh, 'shield')], -1, TS), [TS], out=OZ[-1] * .1500 + V(0, 0, .035), fn='Keeps the heat of the log off the radiator side of the engine bay.',
+SHO = OZ[-1] * .2300 + V(0, 0, .035)                                               # exploded view: in front of the manifold, which stands off the head by then
+L('shield_lh', 'Front manifold heat shield', 'exhaust', back([(sh, 'shield')], -1, TS), [TS], out=SHO, fn='Keeps the heat of the log off the radiator side of the engine bay.',
   note='Domed sheet with three pressed slots, after RM915E 14-155; size and curve by eye. On the engine bay photo we traced, no cover is seen in front of this manifold, so it may be missing on some vans.')
-L('shield_bolt', 'Heat shield bolt', 'exhaust', [(screwbolt(.006, .0120, threaded=.0110, h=.0052, n=14), 'dark_steel')], [EXFR[-1] @ T @ xf((0, 0, ST)) for T in (S1, S2)], out=[D(-1, (0, .060, 0)), OZ[-1] * .0700], thread=(.006, .001, .0090), fn='Holds the shield on the tabs of the manifold.',
+L('shield_bolt', 'Heat shield bolt', 'exhaust', [(screwbolt(.006, .0120, threaded=.0110, h=.0052, n=14), 'dark_steel')], [EXFR[-1] @ T @ xf((0, 0, ST)) for T in (S1, S2)], out=[SHO + D(-1, (0, .040, 0)), SHO + OZ[-1] * .0400], via=[[D(-1, (0, .030, 0)), OZ[-1] * .0400]], thread=(.006, .001, .0090), fn='Holds the shield on the tabs of the manifold.',
   note='Published torque 8.5 N·m (RM915E 14-166). Two bolts as in the 3MZ-FE text; the drawing of this engine’s shield shows a third hole at its lower right corner. Size by eye.')
 
 # ---- stay -------------------------------------------------------------------------------------------------------------------
 B0 = V(*J.STAYB['p'])                                                               # tapped boss on the block, facing the front of the van
 SW = EXFR[-1] @ SB_
-sp, sn = SW[:3, 3], SW[:3, 2]                                                       # seat on the arm, and along the stud
+sp, sn = SW[:3, 3] + SW[:3, 2] * .00003, SW[:3, 2]                                                       # seat on the arm, and along the stud
 t_ = .0030
 e_ = unit(*np.cross(sn, V(0, 1, 0)))
 e_ = e_ if e_[2] > 0 else -e_                                                       # along the plate, up and back toward the block
-dot = lambda p, w: [ball(V(*p) + V(0, s * (w / 2 - t_ / 2), 0), t_ / 2, 10) for s in (-1, 1)]
-low_, bend = sp + sn * t_ / 2 + e_ * .0220, V(B0[0] - t_ / 2, (B0[1] + sp[1]) / 2, B0[2] - .0200)
-st = M.batch_hull([cyl(sp, sp + sn * t_, .0145, n=32), *dot(low_, .0290)]) + M.batch_hull(dot(low_, .0290) + dot(bend, .0290)) + M.batch_hull(dot(bend, .0290) + [cyl(B0 - V(t_, 0, 0), B0, .0140, n=32)])
+across = unit(*np.cross(e_, sn)) * (1 if np.cross(e_, sn)[1] > 0 else -1)                # across the plate, level with the seat
+dot = lambda p, w, d=V(0, 1, 0): [ball(V(*p) + d * s * (w / 2 - t_ / 2), t_ / 2, 10) for s in (-1, 1)]
+low_, bend = sp + sn * (t_ / 2 + .0002) + e_ * .0220, V(B0[0] - t_ / 2, (B0[1] + sp[1]) / 2, B0[2] - .0200)
+st = M.batch_hull([cyl(sp, sp + sn * t_, .0145, n=32), *dot(low_, .0290, across)]) + M.batch_hull(dot(low_, .0290, across) + dot(bend, .0290)) + M.batch_hull(dot(bend, .0290) + [cyl(B0 - V(t_, 0, 0), B0, .0140, n=32)])
 for s in (-1, 1):                                                                   # sides folded up into a shallow box
-    q = [low_ + V(0, s * .0130, 0), bend + V(0, s * .0130, 0)]
+    q = [low_ + across * s * .0130, bend + V(0, s * .0130, 0)]
     st += M.batch_hull([ball(p, t_ / 2, 10) for p in q] + [ball(p + V(-.0090, 0, .0040), .0013, 10) for p in q])
 st -= U(cyl(sp - sn * .02, sp + sn * .02, .0054, n=24), cyl(sp + sn * t_, sp + sn * .03, .0118, n=28), cyl(B0 + V(.02, 0, 0), B0 - V(.02, 0, 0), .0054, n=24), cyl(B0 - V(t_, 0, 0), B0 - V(.03, 0, 0), .0124, n=28))
 TW = xf((B0 + sp) / 2)
-L('stay_lh', 'Front manifold stay', 'exhaust', [(put(st, inv(TW)), 'dark_steel')], [TW], out=sn * .0420 + V(-.030, 0, .012), via=[sn * .0280], fn='Props the lower end of the front converter on the engine, so its weight does not hang on the studs.',
+STO = sn * .0280 + V(-.045, 0, 0)
+L('stay_lh', 'Front manifold stay', 'exhaust', [(put(st, inv(TW)), 'dark_steel')], [TW], out=STO, via=[sn * .0280], fn='Props the lower end of the front converter on the engine, so its weight does not hang on the studs.',
   note='Simplified: Toyota’s stay is a pressed box with the same two holes (RM915E 14-155). The boss on the block is in Toyota’s left view of the block (RM917E 14-62); that the stay goes to this one, and its size, are by eye.')
-L('stay_bolt_ex', 'Stay bolt', 'exhaust', [(screwbolt(.010, .0220, threaded=.0190, n=14), 'dark_steel')], [xf(B0 - V(t_, 0, 0), z=(-1, 0, 0), x=(0, 0, 1))], out=V(-.075, 0, 0), thread=(.010, .00125, .0180), book='exhaust/stay_bolt', fn='Holds the stay on the block.', note='Published torque 34 N·m (RM915E 14-166). Size by eye.')
-L('stay_nut', 'Stay nut', 'exhaust', same='manifold_nut', at=[xf(sp + sn * t_, z=sn)], out=.0600, thread=(.010, .00125, .0100), fn='Holds the stay on the stud of the converter.', note='Published torque 34 N·m (RM915E 14-166). Size by eye.')
+L('stay_bolt_ex', 'Stay bolt', 'exhaust', [(screwbolt(.010, .0220, threaded=.0190, n=14), 'dark_steel')], [xf(B0 - V(t_, 0, 0), z=(-1, 0, 0), x=(0, 0, 1))], out=STO + V(-.040, 0, 0), via=[V(-.040, 0, 0)], thread=(.010, .00125, .0180), book='exhaust/stay_bolt', fn='Holds the stay on the block.', note='Published torque 34 N·m (RM915E 14-166). Size by eye.')
+L('stay_nut', 'Stay nut', 'exhaust', same='manifold_nut', at=[xf(sp + sn * t_, z=sn)], out=STO + sn * .0300, via=[sn * .0400], thread=(.010, .00125, .0100), fn='Holds the stay on the stud of the converter.', note='Published torque 34 N·m (RM915E 14-166). Size by eye.')
 
 # ---- air-fuel sensor: drawn once, +z along its axis with the seat of its gasket at zero ------------------------------------------
 SEN = [EXFR[1] @ xf(SR, z=SRD, x=(1, 0, 0)), EXFR[-1] @ xf(SL, z=SLD, x=(0, 0, 1))]

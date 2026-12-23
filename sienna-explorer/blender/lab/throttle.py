@@ -94,7 +94,7 @@ shaft -= U([box((s * .0065, 0, (Zx(.0010) + Zx(-.0060)) / 2), (.0070, .02, Zx(-.
 shaft -= U([box((s * .0045, 0, Zx(SE) + .0008), (.0070, .02, .0056)) for s in (-1, 1)])                                                    # tongue that turns the sensor
 SCR = [Zx(BX + e) for e in (-.0125, .0125)]
 shaft -= U([place(put(taphole(.004, .0080, n=16), xf((0, 0, z), z=(1, 0, 0))), (0, 0, 0), R9) for z in SCR])
-L('throttle_shaft', 'Throttle shaft', 'throttle', [(shaft.simplify(5e-6), 'steel')], [TS], out=V(-.150, 0, 0), fits='throttle_plate throttle_plate_screw throttle_seal throttle_bushing', fn='Turns the plate. It is milled flat where the plate sits, and shaped at the ends for the drum and the sensor.', note='By eye.')
+L('throttle_shaft', 'Throttle shaft', 'throttle', [(shaft.simplify(5e-6), 'steel')], [TS], out=V(-.172, 0, 0), fits='throttle_plate throttle_plate_screw throttle_seal throttle_bushing', fn='Turns the plate. It is milled flat where the plate sits, and shaped at the ends for the drum and the sensor.', note='By eye.')
 T9 = xf(c_(0, SY, 0), z=nrm, x=(1, 0, 0))
 disc_ = put(cyl(c_(0, 0, 0), c_(0, -.2, 0), BR - .00005, n=80), inv(T9)) ^ box((0, 0, .00075), (.1, .1, .0015))
 disc_ -= U([cyl((e, 0, -.01), (e, 0, .01), .0021, n=20) for e in (-.0125, .0125)] + [cyl((0, .0225, -.01), (0, .0225, .01), .0009, n=14)])
@@ -118,8 +118,8 @@ drum += CS.batch_hull([CS.circle(.0060, 24), CS.circle(.0026, 32).translate([ARM
 drum += turn([(0, Z0 - .0000), (.0085, Z0), (.0085, Z0 + .0050), (.0078, Z0 + .0056), (0, Z0 + .0056)], n=36)
 drum -= U(M.batch_boolean([cyl((0, 0, -.05), (0, 0, .05), sr + .0001, n=32), box((0, 0, 0), (.0062, .02, .2))], m3.OpType.Intersect), [cyl((*pol(DR - .0020, 254), z - .0030), (*pol(DR - .0020, 254), z + .0030), .0025, n=20) for z in (Z0 + .0029, Z0 + .0097)], cyl((*pol(.0105, 20), -.05), (*pol(.0105, 20), .05), .0008, n=12), box((*pol(DR + .001, 250), Z0 + .0063), (.0030, .0070, .0090)))
 drum += cyl((*pol(DP_, 150), Z0 - .0052), (*pol(DP_, 150), Z0 + .0020), .0016, n=32)                                                                    # peg the springs push against
-L('throttle_drum', 'Cable drum', 'throttle', [(drum.simplify(5e-6), 'steel')], [TS], out=V(-.055, 0, 0), fits='throttle_shaft', fn='The accelerator cable wraps round it and turns the shaft evenly. The second groove is for the transmission cable. The short arm rests on the stop screw when the pedal is up.', note='By eye, from the bay photo.')
-L('throttle_drum_nut', 'Drum nut', 'throttle', [(hexnut(.006, af=.010, h=.0042, flange=True, n=18), 'steel')], [TS @ xf((0, 0, Z0 + .0056))], out=V(-.085, 0, 0), thread=(.006, .001, .0042), fits='throttle_shaft', fn='Clamps the drum on the shaft.', note='By eye.')
+L('throttle_drum', 'Cable drum', 'throttle', [(drum.simplify(5e-6), 'steel')], [TS], out=V(-.222, 0, 0), fits='throttle_shaft', fn='The accelerator cable wraps round it and turns the shaft evenly. The second groove is for the transmission cable. The short arm rests on the stop screw when the pedal is up.', note='By eye, from the bay photo.')
+L('throttle_drum_nut', 'Drum nut', 'throttle', [(hexnut(.006, af=.010, h=.0042, flange=True, n=18), 'steel')], [TS @ xf((0, 0, Z0 + .0056))], out=V(-.250, 0, 0), thread=(.006, .001, .0042), fits='throttle_shaft', fn='Clamps the drum on the shaft.', note='By eye.')
 
 
 def torsion(R, wire, z0, z1, k, legs=(.0197, .0172), turned=0., n=7, seg=20):
@@ -136,8 +136,8 @@ def torsion(R, wire, z0, z1, k, legs=(.0197, .0172), turned=0., n=7, seg=20):
 
 
 SPR = dict(return_spring_outer=(.0112, .00060, .0046, Z0 - .0040, 3), return_spring_inner=(.0076, .00055, .0027, Z0 - .0023, 4))
-L('return_spring_outer', 'Outer return spring', 'throttle', [(torsion(*SPR['return_spring_outer']), 'steel')], [TS], out=V(-.030, 0, 0), flex='throttle_shaft throttle_body', fits='throttle_body throttle_drum', fn='Turns the plate shut when you lift your foot. One leg rests on a peg of the body, the other pushes a peg of the drum.', note='By eye. That there are two springs is a guess: the US safety rule for throttles (FMVSS 124) asks for two separate sources of return force, but no page at hand shows this throttle.')
-L('return_spring_inner', 'Inner return spring', 'throttle', [(torsion(*SPR['return_spring_inner']), 'steel')], [TS], out=V(-.030, 0, 0), flex='throttle_shaft throttle_body', fits='throttle_body throttle_drum', fn='A second spring on the same two pegs, so the throttle still closes if one breaks.', note='By eye, and a guess: see the outer spring.')
+L('return_spring_outer', 'Outer return spring', 'throttle', [(torsion(*SPR['return_spring_outer']), 'steel')], [TS], out=V(-.203, 0, 0), flex='throttle_shaft throttle_body', fits='throttle_body throttle_drum', fn='Turns the plate shut when you lift your foot. One leg rests on a peg of the body, the other pushes a peg of the drum.', note='By eye. That there are two springs is a guess: the US safety rule for throttles (FMVSS 124) asks for two separate sources of return force, but no page at hand shows this throttle.')
+L('return_spring_inner', 'Inner return spring', 'throttle', [(torsion(*SPR['return_spring_inner']), 'steel')], [TS], out=V(-.203, 0, 0), flex='throttle_shaft throttle_body', fits='throttle_body throttle_drum', fn='A second spring on the same two pegs, so the throttle still closes if one breaks.', note='By eye, and a guess: see the outer spring.')
 
 # ---- throttle position sensor -------------------------------------------------------------------------------------------
 TX = xf((XR, SY, BZ), RX)                                                           # z = 0 on the body's face
@@ -153,9 +153,9 @@ case += turn([(.0102, -.0014), (.0125, -.0014), (.0130, -.0010), (.0130, .0010),
 bushes = U([M.batch_hull([cyl((q * .0016, s * .0195, .0002), (q * .0016, s * .0195, .0044), .0030, n=20) for q in (-1, 1)]) - M.batch_hull([cyl((q * .0016, s * .0195, -.01), (q * .0016, s * .0195, .02), .00225, n=20) for q in (-1, 1)]) for s in (-1, 1)])
 rotor = turn([(0, .0030), (.0056, .0030), (.0058, .0032), (.0058, .0052), (.0110, .0052), (.0110, .0064), (.0058, .0064), (.0058, .0069), (.0039, .0070), (.0039, .0088), (0, .0088)], n=48) - box((0, 0, .0050), (.0021, .0084, .0048))      # the end of the shaft reaches into its slot
 wip = U([place(M.batch_hull([box((.0075 + e, 0, .0050), (.0010, .0070, .0003)), box((.0075 + e, .0050, .0044), (.0010, .0010, .0003))]), (0, 0, 0), rot('z', a)) for a in (40,) for e in (0, .0018)])
-L('throttle_sensor', 'Throttle position sensor', 'throttle', [(case - bushes, 'black'), (rotor, 'white'), (U(bushes, put(pn, CT)), 'steel'), (wip, 'copper')], [TX], out=V(.050, 0, 0), fits='throttle_shaft', fn='A turning contact slides over a resistor track. The engine computer reads from it how far the plate is open.',
+L('throttle_sensor', 'Throttle position sensor', 'throttle', [(case - bushes, 'black'), (rotor, 'white'), (U(bushes, put(pn, CT)), 'steel'), (wip, 'copper')], [TX], out=V(.082, 0, 0), fits='throttle_shaft', fn='A turning contact slides over a resistor track. The engine computer reads from it how far the plate is open.',
   note='Round housing with two slotted ears and a four-pin socket at the side follows Toyota’s drawing (RM915E 10-17). Published: 1.2 to 3.2 kilo-ohms between its end terminals (RM915E 10-15). Sizes by eye.')
-L('sensor_screw', 'Sensor screw', 'throttle', [(screwbolt(.004, .0130, threaded=.0110, head='flange', af=.007, h=.0032, n=16), 'steel')], [TX @ xf((0, s * .0195, .0044)) for s in (-1, 1)], out=V(.080, 0, 0), thread=(.004, .0007, .0085), fits='throttle_sensor', fn='The slotted ears let the sensor be turned a little to set it.', note='Published: two bolts, 2.0 N·m (RM915E 10-17). Size by eye.')
+L('sensor_screw', 'Sensor screw', 'throttle', [(screwbolt(.004, .0130, threaded=.0110, head='flange', af=.007, h=.0032, n=16), 'steel')], [TX @ xf((0, s * .0195, .0044)) for s in (-1, 1)], out=V(.110, 0, 0), thread=(.004, .0007, .0085), fits='throttle_sensor', fn='The slotted ears let the sensor be turned a little to set it.', note='Published: two bolts, 2.0 N·m (RM915E 10-17). Size by eye.')
 
 # ---- idle air control valve ----------------------------------------------------------------------------------------------
 GI = .0008
@@ -188,8 +188,8 @@ step('throttle', ['throttle_bolt', 'throttle_nut'], 'Take the air hose, cables, 
 step('throttle', ['throttle_gasket', 'throttle_stud'], 'Pull the body off the plenum and peel off the old gasket. The two studs stay in the plenum.', back='Fit a new gasket with its tab at the top.', src='RM915E 10-17')
 step('throttle', ['cable_bracket_bolt'], 'Unscrew the two bolts of the cable bracket.', back='Bolt the cable bracket on.', tool='8 mm socket')
 step('throttle', ['cable_bracket'], 'Take the cable bracket off.', back='Hold the bracket on its two feet.')
-step('throttle', ['sensor_screw'], 'Mark how the position sensor stands, then unscrew its two bolts.', back='Line up the marks and tighten the two bolts.', tool='7 mm socket', torque=(2.0, ''), src='RM915E 10-17')
-step('throttle', ['throttle_sensor'], 'Pull the sensor straight off the end of the shaft.', back='Slide the sensor on so its slot takes the tongue of the shaft.', src='RM915E 10-17')
+step('throttle', ['sensor_screw'], 'Unscrew the two bolts of the position sensor.', back='Turn the sensor in its slots until the scan tool shows the right value, then tighten the two bolts.', tool='7 mm socket', torque=(2.0, ''), src='RM915E 10-17, 10-19')
+step('throttle', ['throttle_sensor'], 'Pull the sensor straight off the end of the shaft.', back='Slide the sensor on turned by 20 to 30 degrees, then turn it back until it touches the shaft.', src='RM915E 10-17, 10-19')
 step('throttle', ['idle_screw'], 'Unscrew the three screws of the idle valve.', back='Fit the three screws.', tool='Cross-head screwdriver')
 step('throttle', ['idle_valve', 'idle_rotor'], 'Lift the idle valve off. The rotor comes out of its cap.', back='Lower the valve into its tower with the rotor turning freely.', care='Clean the rotor with a brush only; solvent must not reach the coils.')
 step('throttle', ['idle_gasket'], 'Lift off the gasket.', back='Lay a new gasket on the tower.')
