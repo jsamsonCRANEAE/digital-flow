@@ -76,31 +76,41 @@ def inside(px, py, poly):
     return r
 
 
-# Brace layouts. Each brace: name, start, end, width, height, profile ("tapered" or "scalloped").
+INSET = 3.0            # brace ends stop here, inside the outline, and sit in notches cut in the lining
+END_H = 2.5            # brace height at those notches
+# Bridge plate under the top: ends cut parallel to the X legs so it fits between them
+BRIDGE_PLATE = [(-44, SADDLE_Y + 14), (44, SADDLE_Y + 14), (88, SADDLE_Y - 24), (-88, SADDLE_Y - 24)]
+
+
+# Brace layouts. Each brace: name, start, end, width, height, profile.
+# Profiles: tapered; scalloped at both ends; lower = scalloped only past the X crossing, so the arms beside the hole stay full; flat.
 def braces(pattern):
     hy, sy = HOLE_Y, SADDLE_Y
     if pattern == 'none':
         return []
     if pattern == 'ladder':
-        ys = [('upper', -46, 16), ('above hole', hy + 66, 15), ('below hole', hy - 66, 15), ('above bridge', sy + 52, 13), ('below bridge', sy - 78, 13)]
-        return [(n, (-half_width(y) + 9, y), (half_width(y) - 9, y), 8.0, h, 'tapered') for n, y, h in ys]
+        # A vintage layout for extra-light strings. Three braces share the bridge load.
+        ys = [('upper', -46, 16), ('above hole', hy + 66, 15), ('below hole', hy - 66, 15), ('above bridge', sy + 26, 13), ('under bridge', sy - 34, 15), ('below bridge', sy - 100, 13)]
+        return [(n, (-half_width(y) + INSET, y), (half_width(y) - INSET, y), 8.0, h, 'tapered') for n, y, h in ys]
     if pattern == 'x':
         cy = hy - 82                       # the crossing sits between the hole and the bridge
         t = np.radians(49)                 # half of a 98 degree X, measured from the centreline
         def arm(sx, sgn):
             d = np.array([np.sin(t) * sx, np.cos(t) * sgn])
             L = 1.0
-            while L < 400 and abs((d * L)[0]) < half_width(cy + (d * L)[1]) - 8 and -LENGTH + 8 < cy + (d * L)[1] < -8:
-                L += 1
+            while L < 400 and abs((d * L)[0]) < half_width(cy + (d * L)[1]) - INSET and -LENGTH + INSET < cy + (d * L)[1] < -INSET:
+                L += .5
             return tuple(np.array([0, cy]) + d * L)
         a, b, c, d = arm(-1, 1), arm(1, -1), arm(1, 1), arm(-1, -1)
-        return [('X bass to treble', a, b, 7.9, 15.5, 'scalloped'), ('X treble to bass', c, d, 7.9, 15.5, 'scalloped'),
-                ('upper transverse', (-half_width(-52) + 9, -52), (half_width(-52) - 9, -52), 9.5, 16, 'tapered'),
-                ('tone bar 1', (-22, sy - 22), (118, sy - 118), 6.4, 12, 'scalloped'), ('tone bar 2', (-72, sy - 72), (62, sy - 164), 6.4, 11, 'scalloped'),
-                ('finger 1', (74, cy - 32), (128, cy - 12), 6.0, 9, 'tapered'), ('finger 2', (-74, cy - 32), (-128, cy - 12), 6.0, 9, 'tapered')]
-    if pattern == 'fan':
-        out = [('upper transverse', (-half_width(hy + 64) + 9, hy + 64), (half_width(hy + 64) - 9, hy + 64), 8, 15, 'tapered'),
-               ('lower transverse', (-half_width(hy - 64) + 9, hy - 64), (half_width(hy - 64) - 9, hy - 64), 8, 15, 'tapered')]
+        w = half_width(-52) - INSET
+        return [('X bass to treble', a, b, 7.9, 15.5, 'lower'), ('X treble to bass', c, d, 7.9, 15.5, 'lower'),
+                ('upper transverse', (-w, -52), (w, -52), 9.5, 16, 'tapered'),
+                ('tone bar 1', (100, sy - 35), (-120, sy - 138), 6.4, 12, 'scalloped'), ('tone bar 2', (150, sy - 79), (-60, sy - 175), 6.4, 11, 'scalloped'),
+                ('finger 1', (48, cy - 36), (120, cy - 15), 6.0, 9, 'tapered'), ('finger 2', (-48, cy - 36), (-120, cy - 15), 6.0, 9, 'tapered'),
+                ('hole strip 1', (65, -60), (65, -158), 20, 2, 'flat'), ('hole strip 2', (-65, -60), (-65, -158), 20, 2, 'flat')]
+    if pattern == 'fan':                   # nylon-string layout; experimental under steel strings, and drawn without a bridge plate
+        out = [('upper transverse', (-half_width(hy + 64) + INSET, hy + 64), (half_width(hy + 64) - INSET, hy + 64), 8, 15, 'tapered'),
+               ('lower transverse', (-half_width(hy - 64) + INSET, hy - 64), (half_width(hy - 64) - INSET, hy - 64), 8, 15, 'tapered')]
         for i in range(-3, 4):
             out.append((f'fan {i + 4}', (i * 19, hy - 76), (i * 40, -LENGTH + 34 + 3.6 * i * i), 6, 6.5, 'tapered'))
         return out
@@ -110,8 +120,11 @@ def braces(pattern):
 def brace_height(h, profile, t, carve=1.0):
     """Height along a brace, t in 0..1. carve 0 is the square-cut blank, 1 the finished profile."""
     t = np.asarray(t, float)
+    if profile == 'flat':
+        return np.full(t.shape, float(h))
     end = np.minimum(t, 1 - t)
-    taper = np.clip(end / 0.16, 0, 1) ** 0.8 * (1 - 0.14) + 0.14
-    if profile == 'scalloped':
-        taper = taper * (1 - 0.45 * np.exp(-((end - 0.24) / 0.085) ** 2))
-    return h * (1 - carve + carve * taper)
+    taper = np.clip(end / 0.16, 0, 1) ** 0.8
+    if profile in ('scalloped', 'lower'):
+        scoop = 0.45 * np.exp(-((end - 0.24) / 0.085) ** 2)
+        taper = taper * (1 - (scoop if profile == 'scalloped' else np.where(t > .42, scoop, 0)))
+    return h * (1 - carve) + carve * np.maximum(h * taper, min(END_H, h))

@@ -1,0 +1,1040 @@
+[
+ {
+  "quantity": "tensile_failure_strain_parallel",
+  "value": [
+   0.75,
+   1.0
+  ],
+  "units": "%",
+  "conditions": "Unmodified (cold, dry) wood, tension face in bending",
+  "source_url": "https://www.mdpi.com/1999-4907/10/6/470",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Peer-reviewed (2019), stated as a general limit, not per species. Exact moisture not stated."
+ },
+ {
+  "quantity": "tensile_failure_strain_parallel",
+  "value": [
+   1.5,
+   2.0
+  ],
+  "units": "%",
+  "conditions": "Plasticised (heated and moist) wood",
+  "source_url": "https://www.mdpi.com/1999-4907/10/6/470",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Same paper. Heat and moisture only about double the tension limit; they do not remove it."
+ },
+ {
+  "quantity": "tensile_failure_strain_parallel",
+  "value": [
+   1,
+   2
+  ],
+  "units": "%",
+  "conditions": "Steamed, microwaved or boiled wood",
+  "source_url": "https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr282/chapter_19_fpl_gtr282.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. USDA Wood Handbook ch. 19. Independent support for the 1.5-2% figure."
+ },
+ {
+  "quantity": "tensile_failure_strain_parallel",
+  "value": 0.6,
+  "units": "%",
+  "conditions": "Norway spruce, small clear specimens, room conditions",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12299450/",
+  "confidence": "low",
+  "note": "Derived by me, not printed in a source. Search extract only, page not opened. Mean tensile strength 70.3 MPa / stiffness 11.79 GPa, assuming a straight line to brittle failure. The strain itself was not in the extract."
+ },
+ {
+  "quantity": "elastic_strain_at_bending_strength",
+  "value": [
+   0.61,
+   1.19
+  ],
+  "units": "%",
+  "conditions": "MOR / E for the 19 species, about 12% MC, room temperature",
+  "source_url": null,
+  "confidence": "low",
+  "note": "Derived by me, not printed in a source. MOR from strength.json divided by E_L_GPa from woods.json. Spruces and cedar 0.61-0.73%; mahogany, sapele, maple, koa, walnut 0.79-0.87%; rosewoods and ebony 0.94-0.95%; African blackwood 1.19%. A lower bound on real outer-face strain at failure, because compression yielding is ignored."
+ },
+ {
+  "quantity": "max_compression_strain_parallel",
+  "value": [
+   25,
+   30
+  ],
+  "units": "%",
+  "conditions": "Steamed, microwaved or boiled wood, end pressure applied",
+  "source_url": "https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr282/chapter_19_fpl_gtr282.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Bendable hardwoods. Not evidence for softwoods or dense tropical woods."
+ },
+ {
+  "quantity": "max_compression_strain_parallel",
+  "value": 30,
+  "units": "%",
+  "conditions": "Beech, steamed, laterally supported (pleating)",
+  "source_url": "https://doi.org/10.3390/f14040763",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Review paper."
+ },
+ {
+  "quantity": "max_compression_strain_parallel",
+  "value": [
+   27,
+   28
+  ],
+  "units": "%",
+  "conditions": "Oak sapwood, steamed, laterally supported (pleating)",
+  "source_url": "https://doi.org/10.3390/f14040763",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Oak heartwood is lower, 20-21%."
+ },
+ {
+  "quantity": "min_core_temperature_for_plastic_compression",
+  "value": 80,
+  "units": "degC",
+  "conditions": "Whole cross-section, during pleating of hardwoods",
+  "source_url": "https://doi.org/10.3390/f14040763",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Useful threshold for the plastic state in the model."
+ },
+ {
+  "quantity": "min_moisture_for_plastic_compression",
+  "value": 16,
+  "units": "% MC",
+  "conditions": "Before steaming; rises to about 25% after",
+  "source_url": "https://doi.org/10.3390/f14040763",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Another study puts the best range at 15-25% MC."
+ },
+ {
+  "quantity": "tensile_strength_change_after_compression",
+  "value": -36,
+  "units": "%",
+  "conditions": "Beech after 15% longitudinal compression",
+  "source_url": "https://doi.org/10.3390/f14040763",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Tensile modulus halves and elongation at fracture rises 96%."
+ },
+ {
+  "quantity": "E_L_change_with_temperature",
+  "value": 17,
+  "units": "% relative to 20 degC",
+  "conditions": "-50 degC, 12% MC, tested hot or cold",
+  "source_url": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. USDA Wood Handbook table 5-15, \"approximate middle-trend\" values. The handbook treats the trend as linear below about 150 degC at constant moisture and reversible below 100 degC."
+ },
+ {
+  "quantity": "E_L_change_with_temperature",
+  "value": -7,
+  "units": "% relative to 20 degC",
+  "conditions": "50 degC, 12% MC, tested hot or cold",
+  "source_url": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. USDA Wood Handbook table 5-15, \"approximate middle-trend\" values. The handbook treats the trend as linear below about 150 degC at constant moisture and reversible below 100 degC."
+ },
+ {
+  "quantity": "E_L_change_with_temperature",
+  "value": 11,
+  "units": "% relative to 20 degC",
+  "conditions": "-50 degC, 0% MC, tested hot or cold",
+  "source_url": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. USDA Wood Handbook table 5-15, \"approximate middle-trend\" values. The handbook treats the trend as linear below about 150 degC at constant moisture and reversible below 100 degC."
+ },
+ {
+  "quantity": "E_L_change_with_temperature",
+  "value": -6,
+  "units": "% relative to 20 degC",
+  "conditions": "50 degC, 0% MC, tested hot or cold",
+  "source_url": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. USDA Wood Handbook table 5-15, \"approximate middle-trend\" values. The handbook treats the trend as linear below about 150 degC at constant moisture and reversible below 100 degC."
+ },
+ {
+  "quantity": "E_perp_change_with_temperature",
+  "value": -20,
+  "units": "% relative to 20 degC",
+  "conditions": "50 degC, 6% MC",
+  "source_url": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. USDA Wood Handbook table 5-15. Across the grain wood softens about five times faster than along it."
+ },
+ {
+  "quantity": "E_perp_change_with_temperature",
+  "value": -35,
+  "units": "% relative to 20 degC",
+  "conditions": "50 degC, 12% MC",
+  "source_url": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. USDA Wood Handbook table 5-15. Across the grain wood softens about five times faster than along it."
+ },
+ {
+  "quantity": "E_perp_change_with_temperature",
+  "value": -38,
+  "units": "% relative to 20 degC",
+  "conditions": "50 degC, 20% MC or more",
+  "source_url": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. USDA Wood Handbook table 5-15. Across the grain wood softens about five times faster than along it."
+ },
+ {
+  "quantity": "crushing_strength_parallel_change_with_temperature",
+  "value": -10,
+  "units": "% relative to 20 degC",
+  "conditions": "50 degC, 0% MC",
+  "source_url": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. USDA Wood Handbook table 5-15. The 12% MC row was not visible in any extract."
+ },
+ {
+  "quantity": "shear_strength_parallel_change_with_temperature",
+  "value": -25,
+  "units": "% relative to 20 degC",
+  "conditions": "50 degC, above fibre saturation",
+  "source_url": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. USDA Wood Handbook table 5-15."
+ },
+ {
+  "quantity": "crushing_strength_parallel_change_with_temperature",
+  "value": -59,
+  "units": "% relative to room temperature",
+  "conditions": "100 degC, water-saturated parica (a light tropical hardwood)",
+  "source_url": "http://www.scielo.br/j/ac/a/GWGSz79zvxzRzSkCGH9XTzk/?lang=en",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Closest measured figure to a hot, wet side. Tested 20-100 degC in 10 degree steps; the authors put the loss down to fibre plasticisation. Not a lutherie species."
+ },
+ {
+  "quantity": "crushing_strength_parallel_hot_wet_vs_cold_dry",
+  "value": 0.21,
+  "units": "ratio",
+  "conditions": "100 degC saturated / room-temperature dry, parica",
+  "source_url": "http://www.scielo.br/j/ac/a/GWGSz79zvxzRzSkCGH9XTzk/?lang=en",
+  "confidence": "low",
+  "note": "Derived by me, not printed in a source. Search extract only, page not opened. Saturated wood averaged 16 MPa cold; less 59% is 6.6 MPa; dry wood averaged 32 MPa cold."
+ },
+ {
+  "quantity": "crushing_strength_parallel_retained",
+  "value": 89,
+  "units": "% of 20 degC value",
+  "conditions": "60 degC, paulownia, starting near 11% MC and free to dry",
+  "source_url": "https://mdpi.com/2076-3417/12/23/12118/html",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Peer-reviewed (2022). Strength recovers between 100 and 140 degC as the wood dries: a side that dries out on the iron stiffens again."
+ },
+ {
+  "quantity": "tensile_strength_parallel_retained",
+  "value": 77,
+  "units": "% of 20 degC value",
+  "conditions": "60 degC, paulownia, starting near 11% MC and free to dry",
+  "source_url": "https://mdpi.com/2076-3417/12/23/12118/html",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Peer-reviewed (2022). Failure in tension stayed brittle; compression was ductile."
+ },
+ {
+  "quantity": "crushing_strength_parallel_retained",
+  "value": 88,
+  "units": "% of 20 degC value",
+  "conditions": "100 degC, paulownia, starting near 11% MC and free to dry",
+  "source_url": "https://mdpi.com/2076-3417/12/23/12118/html",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Peer-reviewed (2022). Strength recovers between 100 and 140 degC as the wood dries: a side that dries out on the iron stiffens again."
+ },
+ {
+  "quantity": "tensile_strength_parallel_retained",
+  "value": 68,
+  "units": "% of 20 degC value",
+  "conditions": "100 degC, paulownia, starting near 11% MC and free to dry",
+  "source_url": "https://mdpi.com/2076-3417/12/23/12118/html",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Peer-reviewed (2022). Failure in tension stayed brittle; compression was ductile."
+ },
+ {
+  "quantity": "crushing_strength_parallel_retained",
+  "value": 88,
+  "units": "% of 20 degC value",
+  "conditions": "120 degC, paulownia, starting near 11% MC and free to dry",
+  "source_url": "https://mdpi.com/2076-3417/12/23/12118/html",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Peer-reviewed (2022). Strength recovers between 100 and 140 degC as the wood dries: a side that dries out on the iron stiffens again."
+ },
+ {
+  "quantity": "tensile_strength_parallel_retained",
+  "value": 75,
+  "units": "% of 20 degC value",
+  "conditions": "120 degC, paulownia, starting near 11% MC and free to dry",
+  "source_url": "https://mdpi.com/2076-3417/12/23/12118/html",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Peer-reviewed (2022). Failure in tension stayed brittle; compression was ductile."
+ },
+ {
+  "quantity": "crushing_strength_parallel_retained",
+  "value": 97,
+  "units": "% of 20 degC value",
+  "conditions": "140 degC, paulownia, starting near 11% MC and free to dry",
+  "source_url": "https://mdpi.com/2076-3417/12/23/12118/html",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Peer-reviewed (2022). Strength recovers between 100 and 140 degC as the wood dries: a side that dries out on the iron stiffens again."
+ },
+ {
+  "quantity": "tensile_strength_parallel_retained",
+  "value": 76,
+  "units": "% of 20 degC value",
+  "conditions": "140 degC, paulownia, starting near 11% MC and free to dry",
+  "source_url": "https://mdpi.com/2076-3417/12/23/12118/html",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Peer-reviewed (2022). Failure in tension stayed brittle; compression was ductile."
+ },
+ {
+  "quantity": "crushing_strength_parallel_retained",
+  "value": 38,
+  "units": "% of 20 degC value",
+  "conditions": "220 degC, paulownia, starting near 11% MC and free to dry",
+  "source_url": "https://mdpi.com/2076-3417/12/23/12118/html",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Peer-reviewed (2022). Strength recovers between 100 and 140 degC as the wood dries: a side that dries out on the iron stiffens again."
+ },
+ {
+  "quantity": "tensile_strength_parallel_retained",
+  "value": 42,
+  "units": "% of 20 degC value",
+  "conditions": "220 degC, paulownia, starting near 11% MC and free to dry",
+  "source_url": "https://mdpi.com/2076-3417/12/23/12118/html",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Peer-reviewed (2022). Failure in tension stayed brittle; compression was ductile."
+ },
+ {
+  "quantity": "crushing_strength_parallel_change_with_temperature",
+  "value": -67,
+  "units": "% relative to 23 degC",
+  "conditions": "220 degC, Mongolian oak",
+  "source_url": "https://bioresources.cnr.ncsu.edu/resources/compression-strength-and-modulus-of-elasticity-parallel-to-the-grain-of-oak-wood-at-ultra-low-and-high-temperatures/",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Also falls, rises, then falls again between 23 and 220 degC. Modulus was not measured above 23 degC."
+ },
+ {
+  "quantity": "tensile_strength_parallel_change_with_temperature",
+  "value": -15,
+  "units": "% relative to room temperature",
+  "conditions": "150 degC, 0% MC (Schaffer 1973, quoted by Gerhards 1982)",
+  "source_url": "https://www.fpl.fs.usda.gov/documnts/pdf1982/gerha82a.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Tension along the grain is the property least sensitive to heat."
+ },
+ {
+  "quantity": "E_L_trend_with_temperature",
+  "value": null,
+  "units": "qualitative",
+  "conditions": "Dry wood: linear fall to about 200 degC. At 12% MC: small linear fall to about 180 degC, then rapid",
+  "source_url": "https://research.fs.usda.gov/download/treesearch/5897.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Percentages are only in a graph, which I could not read."
+ },
+ {
+  "quantity": "E_L_retained",
+  "value": 53,
+  "units": "% of room value",
+  "conditions": "250 degC, spruce in tension (Ostman 1985)",
+  "source_url": "https://link.springer.com/article/10.1007/BF00353071",
+  "confidence": "low",
+  "note": "Search extract only, page not opened. Quoted second-hand in the paulownia paper; tensile strength about 35% at the same temperature."
+ },
+ {
+  "quantity": "crushing_strength_parallel_retained",
+  "value": 25,
+  "units": "% of 20 degC value",
+  "conditions": "100 degC, softwood, Eurocode 5 fire design curve",
+  "source_url": "https://www.researchgate.net/publication/229575098_Structural_fire_design_according_to_Eurocode_5-design_rules_and_their_background",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. A conservative design curve that includes creep and moisture movement, not a material test. Do not use as a mean value."
+ },
+ {
+  "quantity": "tensile_strength_parallel_retained",
+  "value": 65,
+  "units": "% of 20 degC value",
+  "conditions": "100 degC, softwood, Eurocode 5 fire design curve",
+  "source_url": "https://www.researchgate.net/publication/229575098_Structural_fire_design_according_to_Eurocode_5-design_rules_and_their_background",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Same caveat. Agrees with the 68% measured on paulownia."
+ },
+ {
+  "quantity": "E_L_retained_hot_and_wet",
+  "value": null,
+  "units": "% of 20 degC, 12% MC value",
+  "conditions": "80-100 degC at 20% MC or wetter, along the grain",
+  "source_url": null,
+  "confidence": "none",
+  "note": "No source found after searching. This is the main missing input for the bending force. A Japanese study gives 0.18 for wet wood at 80 degC (doi 10.1007/s10086-003-0563-5), but that is bending ACROSS the grain: do not use it for E_L."
+ },
+ {
+  "quantity": "E_L_green_over_dry",
+  "value": 0.78,
+  "units": "ratio",
+  "conditions": "Sitka spruce, green / 12% MC, room temperature",
+  "source_url": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+  "confidence": "medium",
+  "note": "Derived by me, not printed in a source. Search extract only, page not opened. Ratio of two USDA Wood Handbook values, 1.23 and 1.57 (million psi)."
+ },
+ {
+  "quantity": "MOR_green_over_dry",
+  "value": 0.56,
+  "units": "ratio",
+  "conditions": "Sitka spruce, green / 12% MC, room temperature",
+  "source_url": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+  "confidence": "medium",
+  "note": "Derived by me, not printed in a source. Search extract only, page not opened. Ratio of two USDA Wood Handbook values, 5,700 and 10,200 (psi)."
+ },
+ {
+  "quantity": "crushing_strength_green_over_dry",
+  "value": 0.48,
+  "units": "ratio",
+  "conditions": "Sitka spruce, green / 12% MC, room temperature",
+  "source_url": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+  "confidence": "medium",
+  "note": "Derived by me, not printed in a source. Search extract only, page not opened. Ratio of two USDA Wood Handbook values, 2,670 and 5,610 (psi)."
+ },
+ {
+  "quantity": "E_L_green_over_dry",
+  "value": 0.85,
+  "units": "ratio",
+  "conditions": "black walnut, green / 12% MC, room temperature",
+  "source_url": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+  "confidence": "medium",
+  "note": "Derived by me, not printed in a source. Search extract only, page not opened. Ratio of two USDA Wood Handbook values, 1.42 and 1.68 (million psi)."
+ },
+ {
+  "quantity": "MOR_green_over_dry",
+  "value": 0.65,
+  "units": "ratio",
+  "conditions": "black walnut, green / 12% MC, room temperature",
+  "source_url": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+  "confidence": "medium",
+  "note": "Derived by me, not printed in a source. Search extract only, page not opened. Ratio of two USDA Wood Handbook values, 9,500 and 14,600 (psi)."
+ },
+ {
+  "quantity": "crushing_strength_green_over_dry",
+  "value": 0.57,
+  "units": "ratio",
+  "conditions": "black walnut, green / 12% MC, room temperature",
+  "source_url": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+  "confidence": "medium",
+  "note": "Derived by me, not printed in a source. Search extract only, page not opened. Ratio of two USDA Wood Handbook values, 4,300 and 7,580 (psi)."
+ },
+ {
+  "quantity": "E_L_green_over_dry",
+  "value": 0.85,
+  "units": "ratio",
+  "conditions": "sugar (hard) maple, green / 12% MC, room temperature",
+  "source_url": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+  "confidence": "medium",
+  "note": "Derived by me, not printed in a source. Search extract only, page not opened. Ratio of two USDA Wood Handbook values, 1.55 and 1.83 (million psi)."
+ },
+ {
+  "quantity": "MOR_green_over_dry",
+  "value": 0.59,
+  "units": "ratio",
+  "conditions": "sugar (hard) maple, green / 12% MC, room temperature",
+  "source_url": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+  "confidence": "medium",
+  "note": "Derived by me, not printed in a source. Search extract only, page not opened. Ratio of two USDA Wood Handbook values, 9,400 and 15,800 (psi)."
+ },
+ {
+  "quantity": "crushing_strength_green_over_dry",
+  "value": 0.51,
+  "units": "ratio",
+  "conditions": "sugar (hard) maple, green / 12% MC, room temperature",
+  "source_url": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+  "confidence": "medium",
+  "note": "Derived by me, not printed in a source. Search extract only, page not opened. Ratio of two USDA Wood Handbook values, 4,020 and 7,830 (psi)."
+ },
+ {
+  "quantity": "MOR_green_over_dry",
+  "value": 0.54,
+  "units": "ratio",
+  "conditions": "Indian rosewood, green / 12% MC, room temperature",
+  "source_url": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+  "confidence": "medium",
+  "note": "Derived by me, not printed in a source. Search extract only, page not opened. Ratio of two USDA Wood Handbook values, 9,200 and 16,900 psi."
+ },
+ {
+  "quantity": "crushing_strength_green_over_dry",
+  "value": 0.49,
+  "units": "ratio",
+  "conditions": "Indian rosewood, green / 12% MC, room temperature",
+  "source_url": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+  "confidence": "medium",
+  "note": "Derived by me, not printed in a source. Search extract only, page not opened. Ratio of two USDA Wood Handbook values, 4,530 and 9,220 psi."
+ },
+ {
+  "quantity": "MOR_loss_per_1pct_MC",
+  "value": 3.0,
+  "units": "% per 1% MC",
+  "conditions": "Oak, below fibre saturation, room temperature",
+  "source_url": "https://bioresources.cnr.ncsu.edu/resources/effects-of-moisture-content-on-mechanical-properties-of-micro-size-oak-wood/",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Micro-size specimens, close to the thickness of a guitar side."
+ },
+ {
+  "quantity": "E_L_loss_per_1pct_MC",
+  "value": 2.5,
+  "units": "% per 1% MC",
+  "conditions": "Oak, below fibre saturation, room temperature",
+  "source_url": "https://bioresources.cnr.ncsu.edu/resources/effects-of-moisture-content-on-mechanical-properties-of-micro-size-oak-wood/",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Micro-size specimens, close to the thickness of a guitar side."
+ },
+ {
+  "quantity": "tensile_strength_parallel_loss_per_1pct_MC",
+  "value": 2.0,
+  "units": "% per 1% MC",
+  "conditions": "Oak, below fibre saturation, room temperature",
+  "source_url": "https://bioresources.cnr.ncsu.edu/resources/effects-of-moisture-content-on-mechanical-properties-of-micro-size-oak-wood/",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Micro-size specimens, close to the thickness of a guitar side."
+ },
+ {
+  "quantity": "crushing_strength_parallel_loss_per_1pct_MC",
+  "value": 3.1,
+  "units": "% per 1% MC",
+  "conditions": "Oak, below fibre saturation, room temperature",
+  "source_url": "https://bioresources.cnr.ncsu.edu/resources/effects-of-moisture-content-on-mechanical-properties-of-micro-size-oak-wood/",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Micro-size specimens, close to the thickness of a guitar side."
+ },
+ {
+  "quantity": "Tg_lignin",
+  "value": 205,
+  "units": "degC",
+  "conditions": "Dry",
+  "source_url": "http://publicatio.uni-sopron.hu/2008/1/Borcsok-Pasztory2020_Article_TheRoleOfLigninInWoodWorkingPr.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Review citing Goring 1963 and Back & Salmen 1982. Other work gives 138-190 degC for dry lignin."
+ },
+ {
+  "quantity": "Tg_hemicellulose",
+  "value": [
+   150,
+   220
+  ],
+  "units": "degC",
+  "conditions": "Dry",
+  "source_url": "http://publicatio.uni-sopron.hu/2008/1/Borcsok-Pasztory2020_Article_TheRoleOfLigninInWoodWorkingPr.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Same review. Amorphous cellulose 200-250 degC."
+ },
+ {
+  "quantity": "Tg_lignin",
+  "value": [
+   73,
+   95
+  ],
+  "units": "degC",
+  "conditions": "Water-saturated wood, tested near 1 Hz",
+  "source_url": "https://www.mdpi.com/1999-4907/10/12/1084",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. The best-supported number in this group: a review says all reported values fall here. Irvine (1984) gives 60-90 degC. It is a softening range, not a sharp point."
+ },
+ {
+  "quantity": "Tg_lignin",
+  "value": 150,
+  "units": "degC",
+  "conditions": "0% MC",
+  "source_url": "https://www.researchgate.net/publication/250168121_The_Effects_of_Lignin_and_Hemicellulose_on_Thermal-Softening_Properties_of_Water-Swollen_Wood",
+  "confidence": "low",
+  "note": "Search extract only, page not opened. One source for the whole moisture curve. Little further change above 20% MC."
+ },
+ {
+  "quantity": "Tg_lignin",
+  "value": 80,
+  "units": "degC",
+  "conditions": "20% MC",
+  "source_url": "https://www.researchgate.net/publication/250168121_The_Effects_of_Lignin_and_Hemicellulose_on_Thermal-Softening_Properties_of_Water-Swollen_Wood",
+  "confidence": "low",
+  "note": "Search extract only, page not opened. One source for the whole moisture curve. Little further change above 20% MC."
+ },
+ {
+  "quantity": "Tg_hemicellulose",
+  "value": 200,
+  "units": "degC",
+  "conditions": "0% MC",
+  "source_url": "https://www.researchgate.net/publication/250168121_The_Effects_of_Lignin_and_Hemicellulose_on_Thermal-Softening_Properties_of_Water-Swollen_Wood",
+  "confidence": "low",
+  "note": "Search extract only, page not opened. Conflicts with a review citing Kelley (1987), which puts it near 22 degC at only 12% MC. Treat the hemicellulose curve as unsettled."
+ },
+ {
+  "quantity": "Tg_hemicellulose",
+  "value": 100,
+  "units": "degC",
+  "conditions": "20% MC",
+  "source_url": "https://www.researchgate.net/publication/250168121_The_Effects_of_Lignin_and_Hemicellulose_on_Thermal-Softening_Properties_of_Water-Swollen_Wood",
+  "confidence": "low",
+  "note": "Search extract only, page not opened. Conflicts with a review citing Kelley (1987), which puts it near 22 degC at only 12% MC. Treat the hemicellulose curve as unsettled."
+ },
+ {
+  "quantity": "Tg_hemicellulose",
+  "value": 20,
+  "units": "degC",
+  "conditions": "60% MC",
+  "source_url": "https://www.researchgate.net/publication/250168121_The_Effects_of_Lignin_and_Hemicellulose_on_Thermal-Softening_Properties_of_Water-Swollen_Wood",
+  "confidence": "low",
+  "note": "Search extract only, page not opened. Conflicts with a review citing Kelley (1987), which puts it near 22 degC at only 12% MC. Treat the hemicellulose curve as unsettled."
+ },
+ {
+  "quantity": "Tg_vs_moisture_equation",
+  "value": null,
+  "units": "Kwei equation parameters",
+  "conditions": "Lignin and hemicellulose in wood, 5-30% MC",
+  "source_url": "https://link.springer.com/article/10.1007/BF01160778",
+  "confidence": "low",
+  "note": "Search extract only, page not opened. Kelley, Rials & Glasser (1987) fitted Tg to moisture with the Kwei equation. The fitted constants were not in any extract."
+ },
+ {
+  "quantity": "springback_thin_side_hot_iron",
+  "value": null,
+  "units": "% of curvature",
+  "conditions": "2 mm side on a hot iron, against temperature, moisture and dwell time",
+  "source_url": null,
+  "confidence": "none",
+  "note": "No source found after searching. No measurement for any species. Any springback curve in the simulator would be an assumption and should be labelled as one, or measured in the shop."
+ },
+ {
+  "quantity": "springback_steam_bent",
+  "value": [
+   5,
+   20
+  ],
+  "units": "% of radius",
+  "conditions": "Steam-bent furniture stock, hobby guidance",
+  "source_url": "https://sawyerdesign.io/blog/technique-2026-04-14/",
+  "confidence": "low",
+  "note": "Search extract only, page not opened. Blog, no data shown. Only a rough range for thick stock."
+ },
+ {
+  "quantity": "springback_steam_bent",
+  "value": 0.5,
+  "units": "inch on diameter",
+  "conditions": "Southern pine, 1 inch stock, just after release",
+  "source_url": "https://www.srs.fs.usda.gov/pubs/ja/ja_lemoine003.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. USDA study (1971). It then closed by 0.2 inch over four weeks in dry air, and kept opening in saturated air."
+ },
+ {
+  "quantity": "fixation_condition",
+  "value": null,
+  "units": "qualitative",
+  "conditions": "Steam-bent solid wood",
+  "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-A-PURL-gpo19467/pdf/GOVPUB-A-PURL-gpo19467.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. USDA Handbook 125: hold the bend until it is cool AND dry; drying matters more than cooling. A piece released hot straightens. Overbend to allow for the rest."
+ },
+ {
+  "quantity": "fixation_drying_temperature",
+  "value": [
+   60,
+   88
+  ],
+  "units": "degC",
+  "conditions": "Bent parts held on the form",
+  "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-A-PURL-gpo19467/pdf/GOVPUB-A-PURL-gpo19467.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. USDA Handbook 125, printed as 140-190 degF."
+ },
+ {
+  "quantity": "time_to_fix_deformation",
+  "value": 20,
+  "units": "h",
+  "conditions": "180 degC, dry heat, for almost no recovery",
+  "source_url": "https://wfs.swst.org/index.php/wfs/article/download/288/288/0",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Wood compressed ACROSS the grain, then soaked; not bending. Shows dry heat alone fixes very slowly. 5 h at 200 degC."
+ },
+ {
+  "quantity": "time_to_fix_deformation",
+  "value": 8,
+  "units": "min",
+  "conditions": "180 degC, pressurised steam, for almost no recovery",
+  "source_url": "https://wfs.swst.org/index.php/wfs/article/download/288/288/0",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Same caveat. Moisture speeds fixing by more than 100 times."
+ },
+ {
+  "quantity": "springback_timing",
+  "value": 3,
+  "units": "min",
+  "conditions": "Longitudinally compressed hardwood after unloading",
+  "source_url": "https://www.researchgate.net/publication/343049169_Spring-back_of_Wood_after_Longitudinal_Compression",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Nearly all springback is immediate, the rest within about 3 minutes. Holding for 1 minute was recommended."
+ },
+ {
+  "quantity": "hold_time_in_practice",
+  "value": [
+   5,
+   15
+  ],
+  "units": "min",
+  "conditions": "Guitar sides, about 127-150 degC (260-300 degF), then cooled in the mould",
+  "source_url": "https://www.13thfret.com/articles/sidebending.html",
+  "confidence": "low",
+  "note": "Search extract only, page not opened. Luthier practice, not measurement. Some makers reheat for 10-15 min next day."
+ },
+ {
+  "quantity": "bending_iron_temperature",
+  "value": [
+   177,
+   204
+  ],
+  "units": "degC",
+  "conditions": "Guitar bending iron, maker instructions",
+  "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-building-instruments-and-kits/bending-sides-with-a-bending-iron/",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. 350-400 degF. Matches the 175-200 degC in process.json. This is iron temperature, not wood temperature."
+ },
+ {
+  "quantity": "bending_machine_temperature_limit",
+  "value": 149,
+  "units": "degC",
+  "conditions": "Heating-blanket side bender",
+  "source_url": "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/building-instruments/stewmac-acoustic-guitar-side-bending-system-instructions/stewmac-acoustic-side-bending-system-instructions.pdf",
+  "confidence": "low",
+  "note": "Search extract only, page not opened. 300 degF from the maker's manual, which warns of scorching above it. Another supplier targets 320 degF (160 degC)."
+ },
+ {
+  "quantity": "violin_rib_iron_temperature",
+  "value": [
+   200,
+   250
+  ],
+  "units": "degC",
+  "conditions": "Violin ribs",
+  "source_url": "http://www.makingtheviolin.com/Bending%20the%20C%20ribs",
+  "confidence": "low",
+  "note": "Search extract only, page not opened. The manual warns that overheating drives off the water and scorches the rib."
+ },
+ {
+  "quantity": "hemicellulose_degradation_onset",
+  "value": 193,
+  "units": "degC",
+  "conditions": "Slow heating in nitrogen",
+  "source_url": "https://www.fpl.fs.usda.gov/documnts/pdf2001/white01a.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Other studies say 200-260 degC. Page attribution uncertain between two USDA fire papers."
+ },
+ {
+  "quantity": "char_layer_temperature",
+  "value": 300,
+  "units": "degC",
+  "conditions": "Wood exposed to fire",
+  "source_url": "https://www.fpl.fs.usda.gov/documnts/pdf2001/white01a.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Significant pyrolysis runs from 200 to 300 degC. Below 200 degC charring needs prolonged exposure."
+ },
+ {
+  "quantity": "darkening_onset_temperature",
+  "value": 65,
+  "units": "degC",
+  "conditions": "Very long exposure, damp wood",
+  "source_url": "https://www.fpl.fs.usda.gov/documnts/pdf2001/white01a.pdf",
+  "confidence": "low",
+  "note": "Search extract only, page not opened. USDA: heat darkening can begin below 65 degC given enough time. Not relevant to a few minutes on an iron."
+ },
+ {
+  "quantity": "scorch_time_on_iron",
+  "value": null,
+  "units": "s",
+  "conditions": "2 mm side in contact with a 175-250 degC iron",
+  "source_url": null,
+  "confidence": "none",
+  "note": "No source found after searching. No time-to-scorch data for contact heating."
+ },
+ {
+  "quantity": "min_radius_over_thickness_cold",
+  "value": 29,
+  "units": "R/t",
+  "conditions": "Walnut (Juglans regia, not black walnut), 3.2 mm strip, 12% MC, bent cold",
+  "source_url": "https://www.furniturelinkca.com/bentwood.htm",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Canadian Dept of Forestry table (1962), quoted by a trade site. Implies about 1.7% outer strain by t/(2R) (derived). No row was seen for any of the 19 species."
+ },
+ {
+  "quantity": "min_radius_over_thickness_cold",
+  "value": 34,
+  "units": "R/t",
+  "conditions": "White elm, 3.2 mm strip, 12% MC, bent cold",
+  "source_url": "https://www.furniturelinkca.com/bentwood.htm",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Canadian Dept of Forestry table (1962), quoted by a trade site. Implies about 1.5% outer strain by t/(2R) (derived). No row was seen for any of the 19 species."
+ },
+ {
+  "quantity": "min_radius_over_thickness_cold",
+  "value": 38,
+  "units": "R/t",
+  "conditions": "Ash, 3.2 mm strip, 12% MC, bent cold",
+  "source_url": "https://www.furniturelinkca.com/bentwood.htm",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Canadian Dept of Forestry table (1962), quoted by a trade site. Implies about 1.3% outer strain by t/(2R) (derived). No row was seen for any of the 19 species."
+ },
+ {
+  "quantity": "min_radius_over_thickness_cold",
+  "value": 43,
+  "units": "R/t",
+  "conditions": "White oak, 3.2 mm strip, 12% MC, bent cold",
+  "source_url": "https://www.furniturelinkca.com/bentwood.htm",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Canadian Dept of Forestry table (1962), quoted by a trade site. Implies about 1.2% outer strain by t/(2R) (derived). No row was seen for any of the 19 species."
+ },
+ {
+  "quantity": "min_radius_over_thickness_cold",
+  "value": 70,
+  "units": "R/t",
+  "conditions": "Western hemlock, 3.2 mm strip, 12% MC, bent cold",
+  "source_url": "https://www.furniturelinkca.com/bentwood.htm",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Canadian Dept of Forestry table (1962), quoted by a trade site. Implies about 0.7% outer strain by t/(2R) (derived). No row was seen for any of the 19 species."
+ },
+ {
+  "quantity": "min_radius_over_thickness_cold",
+  "value": [
+   35,
+   45
+  ],
+  "units": "R/t",
+  "conditions": "Most woods",
+  "source_url": "https://www.mdpi.com/1999-4907/10/6/470",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Same paper as the 0.75-1% strain limit."
+ },
+ {
+  "quantity": "min_radius_over_thickness_steamed",
+  "value": 3,
+  "units": "R/t",
+  "conditions": "Walnut, 1 inch stock at 25% MC, steamed at 100 degC",
+  "source_url": "https://assets.contentstack.io/v3/assets/blt050573defaf102e3/bltbaa22a50613c72bd/669bd86bb74b30a772ff821c/https_assets.leevalley.com_Original_10105_31161-steam-bending-instruction-booklet-c-01-e.pdf?branch=production",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Lee Valley steam-bending booklet, printed as walnut 3 inch, maple 8 inch. Thick steamed stock; do not assume a strip on a bare iron reaches this."
+ },
+ {
+  "quantity": "min_radius_over_thickness_steamed",
+  "value": 8,
+  "units": "R/t",
+  "conditions": "Maple, 1 inch stock at 25% MC, steamed at 100 degC",
+  "source_url": "https://assets.contentstack.io/v3/assets/blt050573defaf102e3/bltbaa22a50613c72bd/669bd86bb74b30a772ff821c/https_assets.leevalley.com_Original_10105_31161-steam-bending-instruction-booklet-c-01-e.pdf?branch=production",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Lee Valley steam-bending booklet, printed as walnut 3 inch, maple 8 inch. Thick steamed stock; do not assume a strip on a bare iron reaches this."
+ },
+ {
+  "quantity": "min_radius_over_thickness_steamed",
+  "value": 30,
+  "units": "R/t",
+  "conditions": "European spruce, 1 inch stock, steamed, with strap",
+  "source_url": "https://www.srs.fs.usda.gov/pubs/ja/ja_lemoine003.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Quoted in a USDA paper (1971). Nearest evidence for the spruces and the reason softwoods are a poor choice for sides."
+ },
+ {
+  "quantity": "min_radius_over_thickness_steamed",
+  "value": 1,
+  "units": "R/t",
+  "conditions": "White oak, 1 inch stock, steamed, with strap",
+  "source_url": "https://www.srs.fs.usda.gov/pubs/ja/ja_lemoine003.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Quoted in a USDA paper (1971)."
+ },
+ {
+  "quantity": "min_radius_over_thickness_steamed",
+  "value": 3,
+  "units": "R/t",
+  "conditions": "Yellow birch, 1 inch stock, steamed, with strap",
+  "source_url": "https://www.srs.fs.usda.gov/pubs/ja/ja_lemoine003.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Quoted in a USDA paper (1971)."
+ },
+ {
+  "quantity": "min_radius_over_thickness_steamed",
+  "value": 4,
+  "units": "R/t",
+  "conditions": "European beech, 1 inch stock, steamed, with strap",
+  "source_url": "https://www.srs.fs.usda.gov/pubs/ja/ja_lemoine003.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Quoted in a USDA paper (1971)."
+ },
+ {
+  "quantity": "min_radius_over_thickness_steamed",
+  "value": 4.5,
+  "units": "R/t",
+  "conditions": "American ash, 1 inch stock, steamed, with strap",
+  "source_url": "https://www.srs.fs.usda.gov/pubs/ja/ja_lemoine003.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Quoted in a USDA paper (1971)."
+ },
+ {
+  "quantity": "min_radius_steamed_with_and_without_strap",
+  "value": [
+   25,
+   280
+  ],
+  "units": "mm",
+  "conditions": "Walnut: with strap, without strap; stock thickness not stated",
+  "source_url": "https://www.furniturelinkca.com/bentwood.htm",
+  "confidence": "low",
+  "note": "Search extract only, page not opened. Stevens & Turner, quoted by a trade site. The gap between the two shows what the backing strap is worth."
+ },
+ {
+  "quantity": "min_radius_steamed_with_and_without_strap",
+  "value": [
+   13,
+   330
+  ],
+  "units": "mm",
+  "conditions": "White oak: with strap, without strap; stock thickness not stated",
+  "source_url": "https://www.furniturelinkca.com/bentwood.htm",
+  "confidence": "low",
+  "note": "Search extract only, page not opened. Stevens & Turner, quoted by a trade site. The gap between the two shows what the backing strap is worth."
+ },
+ {
+  "quantity": "min_radius_steamed_with_and_without_strap",
+  "value": [
+   76,
+   430
+  ],
+  "units": "mm",
+  "conditions": "Yellow birch: with strap, without strap; stock thickness not stated",
+  "source_url": "https://www.furniturelinkca.com/bentwood.htm",
+  "confidence": "low",
+  "note": "Search extract only, page not opened. Stevens & Turner, quoted by a trade site. The gap between the two shows what the backing strap is worth."
+ },
+ {
+  "quantity": "steam_bending_pieces_unbroken",
+  "value": 57,
+  "units": "%",
+  "conditions": "Hard maple, USDA machining tests",
+  "source_url": "https://www.wood-database.com/machinability-of-domestic-hardwoods/",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Relative ranking only; the test bend radius was not in the extract."
+ },
+ {
+  "quantity": "steam_bending_pieces_unbroken",
+  "value": 78,
+  "units": "%",
+  "conditions": "Black walnut, USDA machining tests",
+  "source_url": "https://www.wood-database.com/machinability-of-domestic-hardwoods/",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Relative ranking only; the test bend radius was not in the extract."
+ },
+ {
+  "quantity": "steam_bending_pieces_unbroken",
+  "value": 72,
+  "units": "%",
+  "conditions": "Bigleaf maple, USDA machining tests",
+  "source_url": "https://www.wood-database.com/machinability-of-domestic-hardwoods/",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Relative ranking only; the test bend radius was not in the extract."
+ },
+ {
+  "quantity": "bendability_rating",
+  "value": null,
+  "units": "qualitative",
+  "conditions": "Sitka spruce and softwoods in general",
+  "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-A-PURL-gpo19467/pdf/GOVPUB-A-PURL-gpo19467.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. USDA Handbook 125 calls Sitka spruce unsuited for bending."
+ },
+ {
+  "quantity": "bendability_rating",
+  "value": null,
+  "units": "qualitative",
+  "conditions": "Mahogany",
+  "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-A-PURL-gpo19467/pdf/GOVPUB-A-PURL-gpo19467.pdf",
+  "confidence": "medium",
+  "note": "Search extract only, page not opened. Near the bottom of the USDA ranking without end pressure; \"moderately good\" with it."
+ },
+ {
+  "quantity": "bendability_rating",
+  "value": null,
+  "units": "qualitative",
+  "conditions": "Sapele",
+  "source_url": "https://vriksai.com/tools/manufacturing/bending-radius-calculator",
+  "confidence": "low",
+  "note": "Search extract only, page not opened. A calculator site gives R/t 24-28 without a source; makers report that some boards refuse to bend. Treat as risky."
+ },
+ {
+  "quantity": "bendability_rating",
+  "value": null,
+  "units": "qualitative",
+  "conditions": "Gaboon ebony",
+  "source_url": "https://www.wood-database.com/gaboon-ebony/",
+  "confidence": "low",
+  "note": "Search extract only, page not opened. Sources conflict: wood-database says it responds well to steam bending, hobby guides say avoid it."
+ },
+ {
+  "quantity": "bendability_rating",
+  "value": null,
+  "units": "qualitative",
+  "conditions": "Spanish cedar (Cedrela)",
+  "source_url": "https://www.ajol.info/index.php/gjf/article/view/73166",
+  "confidence": "low",
+  "note": "Search extract only, page not opened. Rated good at a 660 mm radius in a Ghana study; stock thickness not seen."
+ },
+ {
+  "quantity": "bendability_rating",
+  "value": null,
+  "units": "qualitative",
+  "conditions": "Figured koa and flamed maple",
+  "source_url": "https://www.stewmac.com/video-and-ideas/tips-du-jour/mailbag-episode32-side-bending/",
+  "confidence": "low",
+  "note": "Search extract only, page not opened. StewMac lists figured koa among the hardest woods to bend; flamed maple is described the same way on maker forums. Opinion, not tests."
+ },
+ {
+  "quantity": "bendability_rating",
+  "value": null,
+  "units": "qualitative",
+  "conditions": "Indian rosewood, Brazilian rosewood, African blackwood",
+  "source_url": null,
+  "confidence": "low",
+  "note": "One forum post only: blackwood bends about like Brazilian rosewood, and both more easily than Indian rosewood."
+ },
+ {
+  "quantity": "min_radius_over_thickness",
+  "value": null,
+  "units": "R/t",
+  "conditions": "Indian rosewood, Brazilian rosewood, koa, African blackwood, ebony, keyaki, hinoki, paulownia, red/Engelmann/Ezo spruce, western red cedar, Spanish cedar, mahogany",
+  "source_url": null,
+  "confidence": "none",
+  "note": "No source found after searching. Only maker opinion was found for these."
+ },
+ {
+  "quantity": "outer_strain_formula",
+  "value": null,
+  "units": "strain = t / (2R)",
+  "conditions": "R to mid-thickness, neutral axis centred",
+  "source_url": null,
+  "confidence": "high",
+  "note": "Derived by me, not printed in a source. Beam geometry. For a 2 mm side: R 100 mm is 1%, R 50 mm is 2%. When the inner face yields in compression the neutral axis moves outward and the tension strain falls below this."
+ },
+ {
+  "quantity": "cold_radius_limit_2mm_side",
+  "value": [
+   100,
+   133
+  ],
+  "units": "mm",
+  "conditions": "2 mm side, cold and dry, tensile limit 0.75-1%",
+  "source_url": null,
+  "confidence": "low",
+  "note": "Derived by me, not printed in a source. R = t/(2 x strain). The measured cold ratios above (R/t 29-43) are less strict: 58-86 mm at 2 mm."
+ },
+ {
+  "quantity": "hot_radius_limit_2mm_side_no_strap",
+  "value": [
+   50,
+   67
+  ],
+  "units": "mm",
+  "conditions": "2 mm side, hot and moist, tensile limit 1.5-2%, neutral axis centred",
+  "source_url": null,
+  "confidence": "low",
+  "note": "Derived by me, not printed in a source. R = t/(2 x strain). Tighter bends rely on compression yielding or a backing strap."
+ }
+]

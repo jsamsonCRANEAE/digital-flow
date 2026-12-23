@@ -1,12 +1,91 @@
 [
  {
+  "kanji": "稽古",
+  "romaji": "keiko",
+  "name": "Practise on scrap",
+  "goal": "Every risky cut is made once on wood that does not matter.",
+  "ops": [
+   {
+    "do": "Sharpen the plane iron and chisels on 1000 then 6000 grit stones.",
+    "tools": [
+     "whetstone",
+     "kanna",
+     "nomi_24"
+    ],
+    "minutes": [
+     60,
+     180
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "The iron takes a full-width, see-through shaving from spruce",
+    "hazard": "Clamp the work. Keep both hands behind the cutting edge.",
+    "why": "Most first-build tear-out is a dull edge.",
+    "fail": "It skates or tears: back to the 1000 stone until you feel a burr along the whole edge."
+   },
+   {
+    "do": "Plane a joint on two scraps, glue it, and break it the next day.",
+    "tools": [
+     "kanna",
+     "shooting_board",
+     "glue_brush"
+    ],
+    "minutes": [
+     45,
+     90
+    ],
+    "basis": "E",
+    "wait_h": 24,
+    "check": "It breaks in the wood, not in the glue line",
+    "hazard": "",
+    "why": "",
+    "fail": "It breaks in the glue line: the joint was not flat or was clamped too late."
+   },
+   {
+    "do": "Bend two scrap strips of the same wood as your sides on the iron.",
+    "tools": [
+     "bending_iron",
+     "bucket",
+     "thermometer"
+    ],
+    "minutes": [
+     45,
+     90
+    ],
+    "basis": "E",
+    "wait_h": 24,
+    "check": "One strip bent to the waist curve with no crack and no scorch",
+    "hazard": "Burn hazard. Mains iron and wet wood: use a GFCI socket and dry hands.",
+    "why": "It gives when it is ready. Learn that feeling here.",
+    "fail": "Cracks: hotter, damper, slower. Scorches: keep it moving. Still failing: buy bent sides."
+   },
+   {
+    "do": "Slot a scrap of fretboard and fit three frets.",
+    "tools": [
+     "fret_saw",
+     "fret_hammer"
+    ],
+    "minutes": [
+     30,
+     60
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Frets sit flat with no gap, and the scrap has not bowed",
+    "hazard": "Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator. Fret ends fly: wear eye protection.",
+    "why": "",
+    "fail": "It bows: the slot is too tight. It lifts: too loose."
+   }
+  ]
+ },
+ {
   "kanji": "選木",
   "romaji": "senboku",
   "name": "Choose the wood",
-  "goal": "A dry, quartersawn, matched top set and a back-and-sides set, settled to the shop.",
+  "goal": "A dry, quartersawn, matched set, settled to the shop.",
   "ops": [
    {
-    "do": "Check the shop air. Hold 45% relative humidity, within 40-50%, for the whole build.",
+    "do": "Hold the shop at 45% relative humidity, within 40-50%, for the whole build.",
     "tools": [
      "hygrometer"
     ],
@@ -18,12 +97,30 @@
     "wait_h": 0,
     "check": "40-50% RH on a checked hygrometer",
     "hazard": "",
-    "why": "Wood glued up damp shrinks later and cracks."
+    "why": "Wood glued up damp shrinks later and cracks.",
+    "fail": "Outside the range: stop gluing, run a humidifier or dehumidifier, wait a week."
    },
    {
-    "do": "Read the end grain: rings near vertical (quartersawn), lines straight along the full length, no runout.",
+    "do": "Stack the boards on sticks in the shop until their weight stops changing. Include the neck, fretboard, bridge and brace stock.",
     "tools": [
-     "loupe"
+     "scale"
+    ],
+    "minutes": [
+     10,
+     20
+    ],
+    "basis": "E",
+    "wait_h": 168,
+    "check": "Weight change under 0.5% over 3 days. That is about 8.5% moisture at 45% RH",
+    "hazard": "",
+    "why": "",
+    "fail": ""
+   },
+   {
+    "do": "Read the ring angle on the end grain with a bevel gauge. Read runout on a split offcut: the split should stay within 3 mm of the sawn face over 300 mm.",
+    "tools": [
+     "loupe",
+     "bevel_gauge"
     ],
     "minutes": [
      15,
@@ -31,12 +128,13 @@
     ],
     "basis": "E",
     "wait_h": 0,
-    "check": "Rings within about 10 degrees of vertical",
+    "check": "Rings within about 10 degrees of vertical; runout under 3 mm in 300 mm",
     "hazard": "",
-    "why": "Cross-grain stiffness collapses when the rings lean."
+    "why": "Cross-grain stiffness collapses when the rings lean.",
+    "fail": "Too much runout: use it for practice."
    },
    {
-    "do": "Weigh and measure the blank for density, then flex and tap it. Hold at a node, tap at an antinode.",
+    "do": "Weigh and measure the dry blank for density, then tap it. Hold at a node, tap at an antinode.",
     "tools": [
      "digital_caliper",
      "scale",
@@ -48,24 +146,10 @@
     ],
     "basis": "E",
     "wait_h": 0,
-    "check": "Density and tap tone recorded",
+    "check": "Density and tap tone written in the log",
     "hazard": "",
-    "why": "You are choosing stiffness for weight, not a species name."
-   },
-   {
-    "do": "Sticker the boards in the shop until their weight stops changing.",
-    "tools": [
-     "scale"
-    ],
-    "minutes": [
-     5,
-     10
-    ],
-    "basis": "E",
-    "wait_h": 168,
-    "check": "Same weight on two checks a few days apart, about 8.5% moisture at 45% RH",
-    "hazard": "",
-    "why": ""
+    "why": "You are choosing stiffness for weight, not a species name.",
+    "fail": ""
    }
   ]
  },
@@ -76,9 +160,9 @@
   "goal": "Two mirrored leaves become one plate with an invisible seam.",
   "ops": [
    {
-    "do": "Open the leaves like a book and put the tighter grain at the centre.",
+    "do": "Open the top leaves like a book and put the tighter grain at the centre.",
     "tools": [
-     "kiridashi"
+     "pencil"
     ],
     "minutes": [
      5,
@@ -88,7 +172,8 @@
     "wait_h": 0,
     "check": "Grain mirrors across the seam",
     "hazard": "",
-    "why": ""
+    "why": "",
+    "fail": ""
    },
    {
     "do": "Plane both edges together on the shooting board, pulling the kanna.",
@@ -97,19 +182,20 @@
      "shooting_board"
     ],
     "minutes": [
-     2,
-     15
+     15,
+     45
     ],
     "basis": "S",
     "wait_h": 0,
     "check": "No light through the closed joint held to a window",
-    "hazard": "",
-    "why": ""
+    "hazard": "Clamp the work. Keep both hands behind the cutting edge.",
+    "why": "",
+    "fail": ""
    },
    {
-    "do": "Glue the seam and wedge it flat.",
+    "do": "Glue the seam and wedge it flat. Dry-clamp everything first, with every clamp set out. Then spread the glue.",
     "tools": [
-     "glue_pot",
+     "glue_brush",
      "wedges"
     ],
     "minutes": [
@@ -120,32 +206,35 @@
     "wait_h": 24,
     "check": "Even squeeze-out; 30-60 min clamped, 24 h before planing",
     "hazard": "",
-    "why": "Titebond gives 4-6 min open time; hot hide glue about 1-2 min."
+    "why": "Titebond Original, cold, from a brush. Have everything clamped within 10 minutes.",
+    "fail": "A gap or a step: saw down the seam and plane it again."
    },
    {
-    "do": "Join the back the same way, with a centre strip.",
+    "do": "Join the back the same way.",
     "tools": [
      "kanna",
-     "glue_pot",
+     "shooting_board",
+     "glue_brush",
      "wedges"
     ],
     "minutes": [
-     120,
+     60,
      120
     ],
     "basis": "S",
     "wait_h": 24,
     "check": "No light through the joint",
-    "hazard": "",
-    "why": ""
+    "hazard": "Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.",
+    "why": "",
+    "fail": ""
    }
   ]
  },
  {
   "kanji": "鉋",
   "romaji": "kanna",
-  "name": "Plane to thickness",
-  "goal": "The top reaches the thickness its own stiffness asks for.",
+  "name": "Rosette, then thickness",
+  "goal": "The rosette is flush and the top is as thin as its own stiffness allows.",
   "ops": [
    {
     "do": "Flatten the show face with a finely set kanna, working with the grain.",
@@ -160,11 +249,47 @@
     "basis": "E",
     "wait_h": 0,
     "check": "Straightedge shows no light",
-    "hazard": "",
-    "why": ""
+    "hazard": "Clamp the work. Keep both hands behind the cutting edge.",
+    "why": "",
+    "fail": ""
    },
    {
-    "do": "Turn it over and plane the inside face down in stages. Measure every few passes.",
+    "do": "On the inside face, in pencil, mark: the centreline; the body edge (fret 14); the soundhole centre 147.2 mm from it; the saddle scale line 287.4 mm from it.",
+    "tools": [
+     "pencil",
+     "sashigane"
+    ],
+    "minutes": [
+     20,
+     40
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "287.4 = 645.2 / 2^(14/12)",
+    "hazard": "",
+    "why": "These lines place braces only. The bridge is located later, from the finished neck.",
+    "fail": ""
+   },
+   {
+    "do": "Cut the rosette channel 1.5 mm deep around a 6 mm centre pin. Inlay the rosette and level it.",
+    "tools": [
+     "circle_cutter",
+     "nomi_6",
+     "scraper"
+    ],
+    "minutes": [
+     60,
+     180
+    ],
+    "basis": "S",
+    "wait_h": 24,
+    "check": "Flush to the touch",
+    "hazard": "Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.",
+    "why": "Doing this before final thickness keeps the levelling from thinning the top.",
+    "fail": ""
+   },
+   {
+    "do": "Plane the inside face down in stages. Stop at 3.2 mm. First guitar: finish between 2.9 and 3.1 mm.",
     "tools": [
      "kanna",
      "thickness_caliper"
@@ -175,24 +300,45 @@
     ],
     "basis": "E",
     "wait_h": 0,
-    "check": "Steel-string top 2.4-3.3 mm; thinner only if the plate is stiff",
+    "check": "Even within 0.1 mm. Do not go under 2.8 mm",
     "hazard": "",
-    "why": "Bending stiffness goes with the cube of thickness: 10% thinner is 27% less stiff."
+    "why": "Bending stiffness goes with the cube of thickness: 10% thinner is 27% less stiff.",
+    "fail": "Under 2.8 mm: keep it for a nylon-string guitar and start another top."
    },
    {
-    "do": "Test stiffness: load the plate and read the dip.",
+    "do": "Test stiffness: rest the top on two rods 400 mm apart, grain running rod to rod. Put 1 kg at mid-span and read the dip in mm. E in GPa = 157,000 / (width x thickness^3 x dip).",
     "tools": [
-     "deflection_jig"
+     "deflection_jig",
+     "dial_gauge"
     ],
     "minutes": [
-     10,
-     20
+     15,
+     30
     ],
     "basis": "E",
     "wait_h": 0,
-    "check": "Compare with your own record of past tops",
+    "check": "A 400 mm wide, 2.9 mm Sitka plate dips about 1.5 mm. Over 2.0 mm: stop planing",
     "hazard": "",
-    "why": "Published load and dip targets are only weakly sourced. Your own log is the reference."
+    "why": "This is your first real number for this piece of wood. Log it.",
+    "fail": ""
+   },
+   {
+    "do": "Score the soundhole from both faces around the centre pin, cut half way from each side, and smooth it on a drum. Saw the outline 3-5 mm outside the line.",
+    "tools": [
+     "circle_cutter",
+     "mawashibiki",
+     "sandpaper"
+    ],
+    "minutes": [
+     45,
+     100
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Hole 100-102 mm across, clear of the rosette; line visible all round",
+    "hazard": "",
+    "why": "",
+    "fail": ""
    },
    {
     "do": "Plane the back to about 2.6 mm and the sides to 2.0-2.2 mm.",
@@ -206,80 +352,10 @@
     ],
     "basis": "E",
     "wait_h": 0,
-    "check": "Back even within 0.1 mm; sides 2.0-2.2 mm",
-    "hazard": "Rosewood, ebony and cedar dust are sensitisers. Extract the dust and wear a respirator.",
-    "why": ""
-   }
-  ]
- },
- {
-  "kanji": "挽き",
-  "romaji": "hiki",
-  "name": "Inlay the rosette, saw the outline",
-  "goal": "Rosette in, soundhole open, plate sawn just outside the line.",
-  "ops": [
-   {
-    "do": "Mark the centreline, outline, soundhole centre and bridge line.",
-    "tools": [
-     "sashigane",
-     "sumitsubo",
-     "kiridashi"
-    ],
-    "minutes": [
-     20,
-     40
-    ],
-    "basis": "E",
-    "wait_h": 0,
-    "check": "Saddle line one scale length plus compensation from the nut",
-    "hazard": "",
-    "why": ""
-   },
-   {
-    "do": "Cut the rosette channel, inlay the rosette, glue it and level it.",
-    "tools": [
-     "nomi_6",
-     "scraper"
-    ],
-    "minutes": [
-     120,
-     120
-    ],
-    "basis": "S",
-    "wait_h": 24,
-    "check": "Flush to the touch",
-    "hazard": "",
-    "why": ""
-   },
-   {
-    "do": "Cut the soundhole.",
-    "tools": [
-     "mawashibiki"
-    ],
-    "minutes": [
-     120,
-     120
-    ],
-    "basis": "S",
-    "wait_h": 0,
-    "check": "100-102 mm across, clear of the rosette",
-    "hazard": "",
-    "why": ""
-   },
-   {
-    "do": "Saw the outline 3-5 mm outside the line, on the pull stroke.",
-    "tools": [
-     "mawashibiki"
-    ],
-    "minutes": [
-     30,
-     60
-    ],
-    "basis": "E",
-    "wait_h": 0,
-    "check": "Line still visible all round",
-    "hazard": "",
-    "why": ""
+    "check": "Even within 0.1 mm",
+    "hazard": "Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.",
+    "why": "",
+    "fail": ""
    }
   ]
  },
@@ -287,7 +363,7 @@
   "kanji": "力木",
   "romaji": "chikaragi",
   "name": "Brace the top and back",
-  "goal": "Quartersawn spruce braces, radiused and glued.",
+  "goal": "Quartersawn spruce braces, curved to the dome and glued.",
   "ops": [
    {
     "do": "Split and saw the brace stock so the rings run vertically.",
@@ -297,17 +373,18 @@
      "kanna"
     ],
     "minutes": [
-     120,
+     60,
      120
     ],
     "basis": "S",
     "wait_h": 0,
     "check": "No runout; rings vertical",
-    "hazard": "",
-    "why": ""
+    "hazard": "Clamp the work. Keep both hands behind the cutting edge.",
+    "why": "",
+    "fail": ""
    },
    {
-    "do": "Shape the undersides to the dome: about 7.6 m radius for the top, 4.6 m for the back.",
+    "do": "Shape the undersides to the dome: 7.6 m radius for the top, 4.6 m for the back.",
     "tools": [
      "kanna",
      "radius_dish"
@@ -320,7 +397,8 @@
     "wait_h": 0,
     "check": "Brace meets the dish with no light",
     "hazard": "",
-    "why": ""
+    "why": "",
+    "fail": ""
    },
    {
     "do": "Half-lap the X so both legs interlock tightly.",
@@ -336,13 +414,15 @@
     "basis": "E",
     "wait_h": 0,
     "check": "Hand-tight, flush at the crossing",
-    "hazard": "",
-    "why": "A loose lap is a hinge under the bridge."
+    "hazard": "Clamp the work. Keep both hands behind the cutting edge.",
+    "why": "The crossing sits between the soundhole and the bridge, where the top is pushed down hardest. A loose lap is a hinge there.",
+    "fail": "Loose: make another leg. Glue does not fill a lap."
    },
    {
-    "do": "Check the air is 40-50% RH, or slightly drier, and glue the X.",
+    "do": "Check the air is 40-50% RH. Lay the top show face down in the 7.6 m dish and glue the X. Dry-clamp everything first, with every clamp set out. Then spread the glue.",
     "tools": [
-     "glue_pot",
+     "glue_brush",
+     "radius_dish",
      "go_bar_deck",
      "go_bar",
      "hygrometer"
@@ -353,43 +433,49 @@
     ],
     "basis": "S",
     "wait_h": 1,
-    "check": "30-60 min clamped, continuous thin squeeze-out",
-    "hazard": "",
-    "why": "Braces glued in damp air flatten the dome later."
+    "check": "Go-bars every 50-75 mm; continuous thin squeeze-out",
+    "hazard": "Go-bars are springs. Wear eye protection and keep your face out of line.",
+    "why": "Titebond Original, cold, from a brush. Have everything clamped within 10 minutes. Braces glued in damp air flatten the dome later.",
+    "fail": "Over 50% RH: do not glue today."
    },
    {
-    "do": "Glue the bridge plate, transverse brace, tone bars and finger braces.",
+    "do": "Glue the bridge plate between the X legs, then the transverse brace, tone bars, finger braces and the flat strips beside the soundhole, all in the dish.",
     "tools": [
-     "glue_pot",
+     "glue_brush",
+     "radius_dish",
      "go_bar_deck",
      "go_bar"
     ],
     "minutes": [
-     60,
-     60
-    ],
-    "basis": "S",
-    "wait_h": 24,
-    "check": "24 h before carving",
-    "hazard": "",
-    "why": ""
-   },
-   {
-    "do": "Brace the back.",
-    "tools": [
-     "glue_pot",
-     "go_bar_deck",
-     "go_bar"
-    ],
-    "minutes": [
-     120,
+     90,
      120
     ],
     "basis": "S",
     "wait_h": 24,
+    "check": "24 h before carving",
+    "hazard": "Go-bars are springs. Wear eye protection.",
+    "why": "The plate is cut to fit the braces. Never cut a brace to fit the plate.",
+    "fail": ""
+   },
+   {
+    "do": "Glue a cross-grain spruce strip, 18 x 2.5 mm, over the back seam. Next day cut it away where each brace crosses, and glue the four back braces in the 4.6 m dish.",
+    "tools": [
+     "glue_brush",
+     "radius_dish",
+     "go_bar_deck",
+     "go_bar",
+     "nomi_12"
+    ],
+    "minutes": [
+     120,
+     180
+    ],
+    "basis": "S",
+    "wait_h": 48,
     "check": "Back holds its arch",
-    "hazard": "",
-    "why": ""
+    "hazard": "Go-bars are springs. Wear eye protection.",
+    "why": "",
+    "fail": ""
    }
   ]
  },
@@ -397,10 +483,10 @@
   "kanji": "響",
   "romaji": "hibiki",
   "name": "Voice the top",
-  "goal": "Take away only the wood that is holding the sound back.",
+  "goal": "Take away only the wood that is holding the sound back, and stop in time.",
   "ops": [
    {
-    "do": "Carve the braces to rough profile. Taper the ends to about 2.5 mm.",
+    "do": "Carve the top braces to the drawn profile. Taper the ends to 2.5 mm. Scallop only the lower X legs and the tone bars.",
     "tools": [
      "nomi_24",
      "small_kanna"
@@ -411,28 +497,13 @@
     ],
     "basis": "S",
     "wait_h": 0,
-    "check": "Ends about 2.5 mm where they meet the lining",
-    "hazard": "",
-    "why": ""
+    "check": "Ends 2.5 mm; X still 15.5 mm high within 40 mm of the crossing",
+    "hazard": "Clamp the work. Keep both hands behind the cutting edge.",
+    "why": "",
+    "fail": ""
    },
    {
-    "do": "Support the plate at its nodes, drive it and watch the sand settle.",
-    "tools": [
-     "tone_generator",
-     "sand"
-    ],
-    "minutes": [
-     30,
-     60
-    ],
-    "basis": "E",
-    "wait_h": 0,
-    "check": "Ring mode closes in the lower bout",
-    "hazard": "",
-    "why": ""
-   },
-   {
-    "do": "Shave, tap, listen, write it down. Repeat.",
+    "do": "Shave, tap, listen, write it down. First guitar: stop at the drawn profile.",
     "tools": [
      "small_kanna",
      "microphone"
@@ -443,9 +514,44 @@
     ],
     "basis": "E",
     "wait_h": 0,
-    "check": "Peaks recorded for this top; stop when each pass changes little",
+    "check": "Stop at the first of these: the ring mode closes; the X legs reach 8 mm at the scallop; the tone bars reach 6 mm",
     "hazard": "",
-    "why": "A brace planed from 6.0 to 4.5 mm keeps only 42% of its stiffness. You cannot put it back."
+    "why": "Stiffness goes with the cube of height, so each equal shaving does more than the last. A stiff top still makes a guitar. An over-carved one caves in.",
+    "fail": "Past a limit: glue on a new brace now. It cannot be done later."
+   },
+   {
+    "do": "Optional: support the top at its nodes, drive it near 250 Hz and watch the sand settle.",
+    "tools": [
+     "tone_generator",
+     "sand"
+    ],
+    "minutes": [
+     30,
+     60
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Sand draws a closed ring in the lower bout",
+    "hazard": "",
+    "why": "",
+    "fail": ""
+   },
+   {
+    "do": "Carve the back braces: round the tops and taper the last 40 mm to 2.5 mm.",
+    "tools": [
+     "nomi_24",
+     "small_kanna"
+    ],
+    "minutes": [
+     60,
+     60
+    ],
+    "basis": "S",
+    "wait_h": 0,
+    "check": "Ends 2.5 mm",
+    "hazard": "Clamp the work. Keep both hands behind the cutting edge.",
+    "why": "",
+    "fail": ""
    }
   ]
  },
@@ -456,51 +562,41 @@
   "goal": "Two flat strips take the shape of the mould.",
   "ops": [
    {
-    "do": "Mark the waist and bouts on each strip. Soak plain wood; only mist figured wood.",
+    "do": "Lay the sides as a book. Mark outside, top edge and neck end on both, and check they mirror each other. Saw the back edge to taper from 84 mm at the neck to 104 mm at the tail. Mark the waist and bouts from the mould.",
     "tools": [
-     "bucket",
-     "kiridashi"
+     "pencil",
+     "ryoba"
     ],
     "minutes": [
-     15,
-     40
+     30,
+     60
     ],
     "basis": "E",
     "wait_h": 0,
-    "check": "Waist lines match the mould",
+    "check": "Two mirror images, each at least 800 mm long",
     "hazard": "",
-    "why": ""
+    "why": "Two left sides is a classic first-build mistake.",
+    "fail": ""
    },
    {
-    "do": "Heat the iron to 175-200 C. Bend the waist first, then the lower and upper bouts.",
+    "do": "Mist or briefly soak the wood. Heat the iron to 175-200 C. Bend the waist first, then the lower and upper bouts. Clamp each side into the mould while it is still warm.",
     "tools": [
-     "bending_iron"
-    ],
-    "minutes": [
-     300,
-     720
-    ],
-    "basis": "S",
-    "wait_h": 48,
-    "check": "Sits in the mould without force",
-    "hazard": "Burn hazard. Keep the wood moving or it scorches.",
-    "why": "Moist lignin softens near 80-100 C and sets again as it cools."
-   },
-   {
-    "do": "Clamp the sides in the mould to dry.",
-    "tools": [
+     "bending_iron",
+     "bucket",
+     "thermometer",
      "mould",
      "cam_clamp"
     ],
     "minutes": [
      60,
-     60
+     150
     ],
-    "basis": "S",
-    "wait_h": 24,
-    "check": "No springback when released",
-    "hazard": "",
-    "why": ""
+    "basis": "E",
+    "wait_h": 48,
+    "check": "After 48 h it goes back into the mould with light finger pressure, gap under 2 mm",
+    "hazard": "Burn hazard. Mains iron and wet wood: use a GFCI socket and dry hands.",
+    "why": "Damp lignin softens near 80-100 C and sets again as the wood cools and dries.",
+    "fail": "A gap: touch it up on the iron. A crack: bend a new side. Do not hide it."
    }
   ]
  },
@@ -511,23 +607,25 @@
   "goal": "Blocks, linings, top and back become one body.",
   "ops": [
    {
-    "do": "Glue in the neck block and tail block.",
+    "do": "Shape the neck block and tail block to the curve of the sides and glue them in. Cut the slot for the truss rod in the neck block.",
     "tools": [
-     "glue_pot",
-     "cam_clamp"
+     "glue_brush",
+     "cam_clamp",
+     "nomi_12"
     ],
     "minutes": [
-     300,
-     300
+     120,
+     240
     ],
     "basis": "S",
     "wait_h": 12,
     "check": "Square to the centreline",
     "hazard": "",
-    "why": ""
+    "why": "",
+    "fail": ""
    },
    {
-    "do": "Trim the sides to the dome: 86 mm deep at the neck, 105 mm at the tail.",
+    "do": "Trim the sides to 80.5 mm deep at the neck and 99.5 mm at the tail.",
     "tools": [
      "small_kanna",
      "radius_dish"
@@ -538,64 +636,105 @@
     ],
     "basis": "S",
     "wait_h": 0,
-    "check": "Rim touches the dish all round",
-    "hazard": "",
-    "why": ""
+    "check": "86 and 105 mm once the top and back are on",
+    "hazard": "Clamp the work. Keep both hands behind the cutting edge.",
+    "why": "",
+    "fail": ""
    },
    {
-    "do": "Glue in the kerfed linings and side supports.",
+    "do": "Glue in the kerfed linings and side supports, a little proud.",
     "tools": [
      "spool_clamp",
-     "glue_pot"
+     "glue_brush"
     ],
     "minutes": [
-     240,
+     120,
      240
     ],
     "basis": "S",
     "wait_h": 12,
-    "check": "No gaps",
+    "check": "No gaps against the sides",
     "hazard": "",
-    "why": ""
+    "why": "",
+    "fail": ""
    },
    {
-    "do": "Glue on the top.",
+    "do": "Chalk the linings. Sand rim and linings together in the 7.6 m dish on the top edge and the 4.6 m dish on the back edge.",
     "tools": [
-     "spool_clamp",
-     "glue_pot"
+     "radius_dish",
+     "sandpaper"
     ],
     "minutes": [
-     120,
-     180
+     60,
+     60
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Chalk gone all round",
+    "hazard": "Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.",
+    "why": "",
+    "fail": ""
+   },
+   {
+    "do": "Dry-fit the top. Mark the X and transverse brace ends on the linings and cut pockets 2.5 mm deep, stopping 0.8 mm short of the side. Do the same for the back braces.",
+    "tools": [
+     "nomi_6",
+     "pencil"
+    ],
+    "minutes": [
+     60,
+     90
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Plate touches the lining all round with no force",
+    "hazard": "Clamp the work. Keep both hands behind the cutting edge.",
+    "why": "",
+    "fail": ""
+   },
+   {
+    "do": "Line the top up on the block centrelines with two locating pins and glue it on. Dry-clamp everything first, with every clamp set out. Then spread the glue.",
+    "tools": [
+     "spool_clamp",
+     "glue_brush"
+    ],
+    "minutes": [
+     90,
+     150
     ],
     "basis": "S",
     "wait_h": 24,
-    "check": "Even clamp pressure, brace ends seated",
+    "check": "Centreline within 0.5 mm at both blocks",
     "hazard": "",
-    "why": ""
+    "why": "A top glued off-line sends the strings off the edge of the neck.",
+    "fail": ""
    },
    {
-    "do": "Sign the inside. Glue on the back.",
+    "do": "Last chance inside: tap every brace for a loose rattle, check that the truss rod key reaches through the soundhole, clean off glue, sign it. Then glue on the back.",
     "tools": [
      "spool_clamp",
-     "glue_pot"
+     "glue_brush",
+     "allen_key"
     ],
     "minutes": [
-     120,
-     180
+     90,
+     150
     ],
     "basis": "S",
     "wait_h": 24,
     "check": "Even squeeze-out all round",
     "hazard": "",
-    "why": ""
+    "why": "",
+    "fail": ""
    },
    {
-    "do": "Rout the edges and fit purfling and binding.",
+    "do": "Trim the top and back flush, cutting downhill to the grain. Let in the end graft. Cut the binding ledge 6.0 x 2.0 mm and the purfling step 1.2 x 3.1 mm. Bend the binding on the iron and glue it with tape.",
     "tools": [
+     "purfling_cutter",
      "nomi_6",
      "scraper",
-     "rope"
+     "bending_iron",
+     "tape"
     ],
     "minutes": [
      300,
@@ -604,8 +743,9 @@
     "basis": "S",
     "wait_h": 24,
     "check": "No gap at the waist",
-    "hazard": "",
-    "why": ""
+    "hazard": "Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.",
+    "why": "",
+    "fail": "First guitar: you may leave the binding out and round the edges."
    }
   ]
  },
@@ -616,43 +756,67 @@
   "goal": "A straight neck at the right angle, with twenty level frets.",
   "ops": [
    {
-    "do": "Rough out the neck, fit the truss rod, and cut the joint.",
+    "do": "Saw the 14 degree head joint, fit the truss rod, and cut the tenon with its two bolts. Cut the matching mortise in the body.",
     "tools": [
      "ryoba",
      "nomi_12",
-     "kanna"
+     "kanna",
+     "drill"
     ],
     "minutes": [
-     900,
+     480,
      900
     ],
     "basis": "S",
     "wait_h": 0,
-    "check": "Rod turns freely",
-    "hazard": "",
-    "why": ""
+    "check": "Rod turns freely; tenon slides home by hand",
+    "hazard": "Clamp the work. Keep both hands behind the cutting edge.",
+    "why": "",
+    "fail": "Buying a shaped bolt-on neck removes this step and most of the risk."
    },
    {
-    "do": "Set the neck angle by trimming the heel.",
+    "do": "Glue the headplate and saw the head outline. Drill six tuner holes from the face with a backing board, sized from your tuners. Test-fit the tuners, then take them off.",
     "tools": [
-     "nomi_24",
-     "straightedge"
+     "mawashibiki",
+     "drill",
+     "nomi_12"
     ],
     "minutes": [
      180,
      180
     ],
     "basis": "S",
-    "wait_h": 0,
-    "check": "Straightedge along the fret plane just meets the top of the bridge",
-    "hazard": "",
-    "why": "This one check decides whether the finished guitar can have low action."
+    "wait_h": 12,
+    "check": "All six tuners drop in square",
+    "hazard": "Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.",
+    "why": "All drilling is done before the finish goes on.",
+    "fail": ""
    },
    {
-    "do": "Slot the fretboard from the formula, radius it, and glue it on.",
+    "do": "Rough-set the neck angle on the bare neck. Lay the straightedge on the neck face so it reaches over the saddle line on the domed top.",
     "tools": [
-     "dozuki",
-     "radius_block"
+     "nomi_24",
+     "straightedge",
+     "feeler_gauges"
+    ],
+    "minutes": [
+     120,
+     180
+    ],
+    "basis": "S",
+    "wait_h": 0,
+    "check": "Gap down to the top at the saddle line: 1.5-2.0 mm",
+    "hazard": "Clamp the work. Keep both hands behind the cutting edge.",
+    "why": "Bridge 9.0 less fretboard 6.4 less fret 1.15 leaves 1.45 mm, plus up to 0.5 mm in reserve.",
+    "fail": "Gap too small: take wood off the heel at the cap end. Too large: take it off at the top edge. Equal strokes on both cheeks."
+   },
+   {
+    "do": "Slot the fretboard from the table in docs/PLAN.md: slots 0.55-0.58 mm wide, 1.8 mm deep below the curved face. Radius it to 406 mm and glue it on.",
+    "tools": [
+     "fret_saw",
+     "radius_block",
+     "steel_rule",
+     "glue_brush"
     ],
     "minutes": [
      240,
@@ -660,41 +824,128 @@
     ],
     "basis": "S",
     "wait_h": 12,
-    "check": "Each slot within 0.1 mm of position, measured from the nut",
-    "hazard": "",
-    "why": ""
+    "check": "Each slot within 0.2 mm, always measured from the nut",
+    "hazard": "Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.",
+    "why": "0.2 mm is 0.6 cents at fret 1 and 1.7 cents at fret 20.",
+    "fail": "A slot in the wrong place: fill it with ebony dust and glue and cut it again, or buy a slotted board."
    },
    {
     "do": "Carve the neck and let it rest.",
     "tools": [
-     "kanna",
+     "nomi_24",
      "scraper"
+    ],
+    "minutes": [
+     60,
+     180
+    ],
+    "basis": "S",
+    "wait_h": 168,
+    "check": "21.0 mm thick at fret 1 and 23.4 mm at fret 10, with the fretboard; straight within 0.1 mm after a week",
+    "hazard": "Clamp the work. Keep both hands behind the cutting edge. The truss rod slot is close underneath: measure often.",
+    "why": "",
+    "fail": ""
+   },
+   {
+    "do": "Set the truss rod neutral and true the board with the radius block. Press or tap in the frets, then level, crown and polish.",
+    "tools": [
+     "radius_block",
+     "fret_hammer",
+     "fret_rocker",
+     "levelling_beam",
+     "crowning_file",
+     "fret_nippers"
+    ],
+    "minutes": [
+     180,
+     300
+    ],
+    "basis": "S",
+    "wait_h": 0,
+    "check": "Fret rocker finds no high fret",
+    "hazard": "Fret ends fly: wear eye protection.",
+    "why": "",
+    "fail": "A fret lifts: pull it, close the slot with a drop of glue, press it again."
+   }
+  ]
+ },
+ {
+  "kanji": "合わせ",
+  "romaji": "awase",
+  "name": "Dry fit",
+  "goal": "The whole guitar goes together once, without glue or finish.",
+  "ops": [
+   {
+    "do": "Make the bridge, or buy one: ebony or rosewood, 152 mm long, 9.0 mm thick, grain across the guitar. Drill six 4.8 mm pin holes. Cut the saddle slot 3.2 mm wide and 5.0 mm deep. Shape the wings to 3.8 mm.",
+    "tools": [
+     "drill",
+     "nomi_12",
+     "scraper",
+     "files"
+    ],
+    "minutes": [
+     45,
+     240
+    ],
+    "basis": "S",
+    "wait_h": 0,
+    "check": "Pin holes spaced 10.8 mm",
+    "hazard": "Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.",
+    "why": "",
+    "fail": ""
+   },
+   {
+    "do": "Bolt the neck up dry. Lay straightedges along both fretboard edges down to the bridge line.",
+    "tools": [
+     "straightedge",
+     "allen_key"
+    ],
+    "minutes": [
+     45,
+     120
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Equal distance from the centreline on both sides, within 0.5 mm",
+    "hazard": "",
+    "why": "",
+    "fail": "Off centre: shave one heel cheek."
+   },
+   {
+    "do": "Check the neck angle: bridge resting unglued on the saddle line, neck straight, straightedge on the frets.",
+    "tools": [
+     "straightedge",
+     "feeler_gauges"
+    ],
+    "minutes": [
+     30,
+     90
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "The straightedge touches the top of the bridge or clears it by up to 0.8 mm. It never hits the front of the bridge",
+    "hazard": "",
+    "why": "This one check decides whether the finished guitar can have low action. Ask an experienced builder to look at it too.",
+    "fail": "Outside the range: back to the heel. Do not go on."
+   },
+   {
+    "do": "Locate the bridge from the nut, not from the body. Slot front edge: 646.4 mm from the nut at the first string and 648.8 mm at the sixth. Fit its underside on sandpaper taped to the domed top. Pin it, trace it, and mask 1 mm inside the line.",
+    "tools": [
+     "steel_rule",
+     "sashigane",
+     "sandpaper",
+     "drill"
     ],
     "minutes": [
      60,
      120
     ],
-    "basis": "S",
-    "wait_h": 480,
-    "check": "Still straight after resting",
-    "hazard": "",
-    "why": ""
-   },
-   {
-    "do": "Press or tap in the frets, then level, crown and polish.",
-    "tools": [
-     "fret_hammer",
-     "fret_rocker"
-    ],
-    "minutes": [
-     120,
-     240
-    ],
-    "basis": "S",
+    "basis": "E",
     "wait_h": 0,
-    "check": "Fret rocker finds no high fret",
+    "check": "Also 287 mm from the body edge to the scale line. If the two disagree by more than 1 mm, something moved",
     "hazard": "",
-    "why": ""
+    "why": "1 mm here moves the twelfth fret about 2.7 cents.",
+    "fail": ""
    }
   ]
  },
@@ -705,9 +956,11 @@
   "goal": "The thinnest film that protects the wood.",
   "ops": [
    {
-    "do": "Mask the bridge and fretboard areas. Scrape, sand and fill the pores.",
+    "do": "Mask the bridge, the fretboard extension and the neck joint. Scrape, sand to 320 grit, and seal with thin shellac. Fill pores on the back, sides and neck only, never the spruce.",
     "tools": [
-     "scraper"
+     "scraper",
+     "sandpaper",
+     "tampo"
     ],
     "minutes": [
      240,
@@ -716,28 +969,28 @@
     "basis": "E",
     "wait_h": 24,
     "check": "No scratches under a raking light",
-    "hazard": "",
-    "why": ""
+    "hazard": "Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.",
+    "why": "",
+    "fail": ""
    },
    {
-    "do": "Wipe on thin coats of urushi, curing each one in the damp cabinet.",
+    "do": "Build shellac in 6-10 thin sessions over 3-5 days, at 40-50% RH.",
     "tools": [
-     "hake",
-     "tampo",
-     "urushi_bowl"
+     "tampo"
     ],
     "minutes": [
      240,
      480
     ],
     "basis": "E",
-    "wait_h": 144,
-    "check": "Each coat dry before the next: 1-2 days at 20-28 C, 65-85% RH",
-    "hazard": "Raw urushi causes severe allergic dermatitis. Beginners should use shellac or a hard-wax oil.",
-    "why": "Urushi hardens by an enzyme that needs damp air."
+    "wait_h": 96,
+    "check": "Even film; each session dry to the touch before the next",
+    "hazard": "Shellac is dissolved in alcohol: no flame, no hot bending iron, open window. If you use oil instead, oily cloths can catch fire by themselves: spread them flat outdoors or sink them in water in a lidded metal can.",
+    "why": "Urushi is the traditional finish and is an advanced option only. The raw lacquer causes severe dermatitis, and its damp curing cabinet moves a finished box.",
+    "fail": ""
    },
    {
-    "do": "Return the guitar to 45% RH and let the finish harden.",
+    "do": "Let the finish harden. Finish a scrap at the same time and test that.",
     "tools": [
      "hygrometer"
     ],
@@ -746,14 +999,16 @@
      5
     ],
     "basis": "E",
-    "wait_h": 672,
-    "check": "A fingernail leaves no mark",
+    "wait_h": 504,
+    "check": "A fingernail leaves no mark on the scrap",
     "hazard": "",
-    "why": "The damp cabinet swells the wood. Bring it down slowly."
+    "why": "",
+    "fail": ""
    },
    {
-    "do": "Level and polish.",
+    "do": "Level lightly with 1000-2000 grit and polish.",
     "tools": [
+     "sandpaper",
      "tampo"
     ],
     "minutes": [
@@ -764,66 +1019,93 @@
     "wait_h": 0,
     "check": "Even reflection",
     "hazard": "",
-    "why": ""
+    "why": "",
+    "fail": "Rubbed through: spot in more shellac and wait again."
    }
   ]
  },
  {
   "kanji": "弦",
   "romaji": "gen",
-  "name": "Bridge and strings",
-  "goal": "The guitar comes up to 714 newtons for the first time.",
+  "name": "Neck, bridge and strings",
+  "goal": "The guitar comes up to about 714 newtons for the first time.",
   "ops": [
    {
-    "do": "Locate the bridge from the scale length, not from the body. Scrape the finish under it to bare wood.",
+    "do": "Bolt the neck on. Check the centreline and the neck angle again, then glue only the fretboard extension to bare wood.",
     "tools": [
-     "sashigane",
-     "scraper"
-    ],
-    "minutes": [
-     45,
-     90
-    ],
-    "basis": "E",
-    "wait_h": 0,
-    "check": "Saddle setback about 1.6 mm treble, 4.0 mm bass, and square to the centreline",
-    "hazard": "",
-    "why": ""
-   },
-   {
-    "do": "Glue and clamp the bridge.",
-    "tools": [
-     "glue_pot",
+     "straightedge",
+     "allen_key",
+     "glue_brush",
      "cam_clamp"
     ],
     "minutes": [
      60,
-     60
+     120
+    ],
+    "basis": "E",
+    "wait_h": 24,
+    "check": "Same two numbers as the dry fit",
+    "hazard": "",
+    "why": "Wood moves during finishing. This is the last cheap moment to correct the angle.",
+    "fail": "The angle has moved: unbolt, shave the heel, try again."
+   },
+   {
+    "do": "Refit the bridge on its pins and measure again. Cut the finish along its edge and scrape the last 1 mm. Glue it with three deep clamps and an inside caul that clears the braces. Dry-clamp everything first, with every clamp set out. Then spread the glue.",
+    "tools": [
+     "cam_clamp",
+     "scraper",
+     "glue_brush",
+     "steel_rule"
+    ],
+    "minutes": [
+     90,
+     150
     ],
     "basis": "S",
     "wait_h": 24,
-    "check": "No gap at the wings; 24 h before stringing",
+    "check": "0.05 mm feeler gauge enters nowhere; 24 h before stringing",
     "hazard": "",
-    "why": ""
+    "why": "",
+    "fail": "A gap: heat it off with a warm palette knife and fit it again. Never string over a gap."
    },
    {
-    "do": "Fit the tuners, nut, saddle and pins.",
+    "do": "Clamp a hardwood block inside against the bridge plate. Drill 4.8 mm through the bridge holes, top and plate. Ream each hole a little at a time to the taper of your pins. Cut the string slots.",
     "tools": [
-     "nut_file",
-     "nomi_6"
+     "drill",
+     "pin_reamer",
+     "nut_file"
     ],
     "minutes": [
-     360,
-     480
+     60,
+     90
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Pin collar stands about 1 mm proud, then presses home",
+    "hazard": "Eye protection.",
+    "why": "",
+    "fail": ""
+   },
+   {
+    "do": "Fit the tuners. Shape the bone nut and saddle.",
+    "tools": [
+     "files",
+     "nut_file",
+     "drill"
+    ],
+    "minutes": [
+     180,
+     300
     ],
     "basis": "S",
     "wait_h": 0,
-    "check": "Pins seat; saddle fits without rocking",
-    "hazard": "",
-    "why": ""
+    "check": "Strings 7.6 mm apart at the nut; saddle stands up without rocking",
+    "hazard": "Bone dust: wear a respirator or sand it wet.",
+    "why": "",
+    "fail": ""
    },
    {
-    "do": "String up in steps and tune to pitch. Let it settle.",
+    "do": "String up with a light set, .012 to .053, tuned E A D G B E. Bring all six up together: slack, then a tone low, then pitch. Let it settle a week.",
     "tools": [
      "string_winder",
      "strobe_tuner",
@@ -835,9 +1117,10 @@
     ],
     "basis": "E",
     "wait_h": 168,
-    "check": "Holds pitch overnight",
+    "check": "Holds pitch overnight; bridge has not lifted; top has not cracked",
     "hazard": "A string under tension can whip. Protect your eyes.",
-    "why": "Bring all six up together so the neck loads evenly."
+    "why": "Heavier strings overload this top.",
+    "fail": "The bridge lifts or the top sinks: slacken the strings the same day and get advice."
    }
   ]
  },
@@ -859,12 +1142,13 @@
     ],
     "basis": "E",
     "wait_h": 0,
-    "check": "All six within 1 cent; room 45-55% RH",
+    "check": "All six within 1 cent; room 40-50% RH",
     "hazard": "",
-    "why": ""
+    "why": "",
+    "fail": ""
    },
    {
-    "do": "Set the neck relief with the truss rod, in quarter turns.",
+    "do": "Set the neck relief. Hold string 6 down at frets 1 and 14 and read the gap at fret 7. Clockwise tightens the rod and flattens the neck. Go a quarter turn at a time and retune.",
     "tools": [
      "notched_straightedge",
      "feeler_gauges",
@@ -876,29 +1160,33 @@
     ],
     "basis": "E",
     "wait_h": 0,
-    "check": "0.10 mm at the middle of the neck (0.08-0.20 mm)",
+    "check": "0.10-0.25 mm at the middle of the neck",
     "hazard": "",
-    "why": ""
+    "why": "",
+    "fail": "More than one full turn from neutral, or it will not move: stop and ask."
    },
    {
-    "do": "Find and level any high fret.",
+    "do": "Look for a high fret. Only if one rocks: take off the strings, straighten the neck, level and crown that fret, restring, and go back to the first step of this stage.",
     "tools": [
-     "fret_rocker"
+     "fret_rocker",
+     "crowning_file"
     ],
     "minutes": [
-     60,
+     20,
      60
     ],
     "basis": "S",
     "wait_h": 0,
     "check": "No rock anywhere",
     "hazard": "",
-    "why": ""
+    "why": "",
+    "fail": ""
    },
    {
-    "do": "Set the action at the 12th fret by taking wood off the bottom of the saddle.",
+    "do": "Set the action at the 12th fret. Slacken the strings, take out the saddle, mark a pencil line and sand its bottom flat on 120 grit.",
     "tools": [
-     "action_gauge"
+     "action_gauge",
+     "sandpaper"
     ],
     "minutes": [
      60,
@@ -906,9 +1194,10 @@
     ],
     "basis": "S",
     "wait_h": 0,
-    "check": "Bass 2.0-2.3 mm, treble 1.4-1.65 mm",
-    "hazard": "",
-    "why": "Remove twice as much at the saddle as you want at the 12th fret."
+    "check": "First build: bass 2.2-2.8 mm, treble 1.5-2.0 mm",
+    "hazard": "Bone dust: wear a respirator or sand it wet.",
+    "why": "Remove twice as much at the saddle as you want at the 12th fret.",
+    "fail": "Less than 2.5 mm of saddle left above the bridge and still too high: stop. That is the neck angle, not the saddle."
    },
    {
     "do": "File the nut slots.",
@@ -922,9 +1211,10 @@
     ],
     "basis": "S",
     "wait_h": 0,
-    "check": "Open string clears fret 1 by about 0.5 mm bass, 0.25 mm treble",
-    "hazard": "",
-    "why": ""
+    "check": "Open strings clear fret 1 by 0.50, 0.45, 0.40, 0.35, 0.30 and 0.25 mm, bass to treble",
+    "hazard": "Bone dust: wear a respirator.",
+    "why": "",
+    "fail": "Too low: fill the slot with bone dust and glue, or make a new nut."
    },
    {
     "do": "Compare the 12th-fret harmonic with the fretted note, and file the saddle crown to match.",
@@ -940,7 +1230,8 @@
     "wait_h": 0,
     "check": "Within 2 cents on every string",
     "hazard": "",
-    "why": "Fretted note sharp: move the contact point away from the nut."
+    "why": "Fretted note sharp: move the contact point away from the nut. The saddle allows about 1.3 mm either way.",
+    "fail": ""
    },
    {
     "do": "Retune and check every number again. Write it in the log.",
@@ -957,7 +1248,8 @@
     "wait_h": 0,
     "check": "All checks pass twice in a row",
     "hazard": "",
-    "why": ""
+    "why": "",
+    "fail": "One fails: go back to the first one that fails, not the last."
    }
   ]
  }

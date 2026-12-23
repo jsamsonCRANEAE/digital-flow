@@ -181,6 +181,6 @@ struct Timeline {
     double fraction() const { double a = 0, b = 0; for (int i = 0; i < (int)ops().size(); ++i) { double m = minutes(ops()[i]); b += m; if (i < op) a += m; } return (a + (finished() ? 0 : doneMin)) / b; }
     double hoursLeft() const { double b = -doneMin; for (int i = op; i < (int)ops().size(); ++i) b += minutes(ops()[i]); return std::max(0., b) / 60; }
     std::string where() const { if (finished()) return "Finished. Play it."; const auto& s = stages()[now().stage]; int first = op, n = 0; while (first > 0 && ops()[first - 1].stage == now().stage) --first; for (auto& o : ops()) n += o.stage == now().stage;
-        std::ostringstream r; r << "Stage " << now().stage + 1 << " of " << stages().size() << ", " << s.name << ": step " << op - first + 1 << " of " << n << ". " << std::lround(fraction() * 100) << "% of the bench work done, about " << std::lround(hoursLeft()) << " hours to go."; return r.str(); }
+        std::ostringstream r; r << "Stage " << now().stage << " of " << stages().size() - 1 << ", " << s.name << ": step " << op - first + 1 << " of " << n << ". " << std::lround(fraction() * 100) << "% of the bench work done, about " << std::lround(hoursLeft()) << " hours to go."; return r.str(); }
 };
 }

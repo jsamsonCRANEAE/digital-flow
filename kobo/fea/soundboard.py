@@ -11,7 +11,7 @@ import gmsh
 from game.core import geometry as G, woods
 
 STRING_LOAD = 714.0      # N, light steel set at pitch (data/craft.json, high confidence)
-SADDLE_H = 12.5          # string height over the top at the saddle
+SADDLE_H = 13.2          # string height over the top at the saddle
 
 
 def make(pattern, t, step, with_bridge, size=8.0):
@@ -36,18 +36,32 @@ def make(pattern, t, step, with_bridge, size=8.0):
         sy = G.SADDLE_Y
         parts.append((3, o.addBox(-76, sy - 17, 0, 152, 34, 9))); names.append('bridge')
         parts.append((3, o.addBox(-37, sy - 1.2, 9, 74, 2.4, SADDLE_H - 9))); names.append('saddle')
-        parts.append((3, o.addBox(-66, sy - 22, -t - 2.4, 132, 40, 2.4))); names.append('plate')
+        if pattern != 'fan':
+            q = [o.addPoint(x, y, -t) for x, y in G.BRIDGE_PLATE]
+            v = o.extrude([(2, o.addPlaneSurface([o.addCurveLoop([o.addLine(q[i], q[(i + 1) % 4]) for i in range(4)])]))], 0, 0, -2.4)
+            parts.append(next(x for x in v if x[0] == 3)); names.append('plate')
     # Laps and overlaps: earlier parts keep the shared volume
+    lap = None
+    if pattern == 'x':                                  # a true half-lap: one brace keeps the half next to the top, the other the half below
+        lap = -t - G.braces('x')[0][4] / 2
+        parts.append((2, o.addRectangle(-14, G.HOLE_Y - 82 - 14, lap, 28, 28))); names.append('cut')
     out, mp = o.fragment(parts, []) if len(parts) > 1 else (parts, [parts])
     owner = {}
+    if lap:
+        o.remove([f for f in mp[names.index('cut')]], recursive=False)
+        for f in set(mp[1]) & set(mp[2]):
+            owner[f[1]] = 'b0' if o.getCenterOfMass(3, f[1])[2] > lap else 'b1'
     for n, frag in zip(names, mp):
         for f in frag:
+            if f[0] != 3:
+                continue
             if n == 'plate' and owner.get(f[1], '').startswith('b'):
                 continue
             owner.setdefault(f[1], n)
     o.synchronize()
     if step:
         gmsh.write(step)
+    names = [n for n in names if n != 'cut']
     for n in names:
         v = [k for k, q in owner.items() if q == n]
         if v:
@@ -92,9 +106,13 @@ def deck(path, X, els, pattern, wood, t, mode, brace_wood='sitka_spruce', bridge
                 d = np.subtract(p1, p0) / np.linalg.norm(np.subtract(p1, p0))
                 f.write(f'*ORIENTATION,NAME=OB{k}\n{d[0]:.6f},{d[1]:.6f},0,{-d[1]:.6f},{d[0]:.6f},0\n*SOLID SECTION,ELSET=B{k},MATERIAL=BRACEW,ORIENTATION=OB{k}\n')
         if 'bridge' in els:
-            f.write('*SOLID SECTION,ELSET=BRIDGE,MATERIAL=BRIDGEW,ORIENTATION=OCROSS\n*SOLID SECTION,ELSET=SADDLE,MATERIAL=BONE\n*SOLID SECTION,ELSET=PLATE,MATERIAL=PLATEW,ORIENTATION=OCROSS\n')
+            f.write('*SOLID SECTION,ELSET=BRIDGE,MATERIAL=BRIDGEW,ORIENTATION=OCROSS\n*SOLID SECTION,ELSET=SADDLE,MATERIAL=BONE\n' + ('*SOLID SECTION,ELSET=PLATE,MATERIAL=PLATEW,ORIENTATION=OCROSS\n' if 'plate' in els else ''))
         if mode == 'modes':
-            f.write('*STEP\n*FREQUENCY,SOLVER=ARPACK\n16\n*NODE FILE\nU\n*END STEP\n')
+            # Twelve very soft springs keep the free board from drifting off, so the solver finds every bending mode. They sit near 4 Hz.
+            o = G.outline(12); tn = np.unique(els['top'][:, 1:]); hold = sorted({int(tn[np.argmin(np.hypot(*(X[tn, :2] - p).T))]) for p in o}); e = 10 ** 7
+            for d in (1, 2, 3):
+                f.write(f'*ELEMENT,TYPE=SPRING1,ELSET=SOFT{d}\n' + ''.join(f'{e + 100 * d + i},{n}\n' for i, n in enumerate(hold)) + f'*SPRING,ELSET=SOFT{d}\n{d}\n0.01\n')
+            f.write('*STEP\n*FREQUENCY,SOLVER=ARPACK\n24\n*NODE FILE\nU\n*END STEP\n')
         else:
             tn = np.unique(els['top'][:, 1:])
             o = G.outline(720)
@@ -152,7 +170,7 @@ def run(mode, pattern, wood, t, work, size=8.0):
     n = sum(map(len, els.values()))
     if mode == 'modes':
         f = read_modes(path)
-        return dict(pattern=pattern, wood=wood, t=t, elements=n, nodes=len(used), freq=[round(x, 1) for x in f if x > 5][:9])
+        return dict(pattern=pattern, wood=wood, t=t, elements=n, nodes=len(used), freq=[round(x, 1) for x in f if x > 12][:9])
     U, S = read_load(path, X)
     ids = np.array(list(U)); u = np.array([U[i] for i in ids]); P = X[ids]
     b = (np.abs(P[:, 2]) < 1e-3) & (np.abs(P[:, 0]) < 60)

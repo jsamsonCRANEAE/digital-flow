@@ -5,13 +5,36 @@ from game.core import geometry as G
 
 T_TOP, T_BACK, T_SIDE = 2.9, 2.6, 2.1
 GAUGE = [.053, .042, .032, .024, .016, .012]      # inches, bass to treble (light set)
-NUT_SPAN, SADDLE_SPAN, ACTION = 38.0, 54.0, 4.9
+NUT_SPAN, SADDLE_SPAN = 38.0, 54.0
+NUT_GAP, ACTION_12 = .45, (2.4, 1.7)               # string over fret top at the nut; at fret 12, bass and treble
+BRIDGE_H, RESERVE = 9.0, .65                       # bridge thickness; fret plane clears the bridge top by this much
+R_TOP, R_BACK = 7620.0, 4570.0                     # dome radii
 FB_T, FRET_H, FB_R = 6.4, 1.15, 406.0
-NUT_W, FB_END_W = 44.5, 57.6
+NUT_W, FB_END_W = 44.5, 58.9
 HEAD_ANGLE = 14.0
 OUT = G.outline(360)
 # The back leans: 86 mm deep at the neck, 105 mm at the tail
 BACK_LOC, BACK_ROT = (0, 0, -G.DEPTH_NECK + T_BACK), (math.degrees(math.atan((G.DEPTH_TAIL - G.DEPTH_NECK) / G.LENGTH)), 0, 0)
+
+
+def _sphere(x, y, r):
+    """Rise of a dome above the plane through the neck joint and tail, apex at the middle of the body."""
+    h = G.LENGTH / 2
+    return np.maximum(0, (h * h - np.asarray(x) ** 2 - (np.asarray(y) + h) ** 2) / (2 * r))
+
+
+# The neck leans back so the plane of the fret tops lands just above the bridge on the domed top
+NECK_TILT = math.atan((float(_sphere(0, G.SADDLE_Y, R_TOP)) + BRIDGE_H + RESERVE - FB_T - FRET_H) / -G.SADDLE_Y)
+
+
+def dome_top(x, y):
+    """The sphere, flattened under the fretboard extension to the neck angle."""
+    s = _sphere(x, y, R_TOP)
+    ss = lambda v: np.clip(v, 0, 1) ** 2 * (3 - 2 * np.clip(v, 0, 1))
+    w = ss((46 - np.abs(x)) / 16) * ss((np.asarray(y) + 112) / 20)
+    return s + w * (np.minimum(s, -np.asarray(y) * math.tan(NECK_TILT)) - s)
+
+
 STOCK = np.array([(-204, 14), (204, 14), (204, -509), (-204, -509)], float)
 
 
@@ -34,9 +57,16 @@ def string_x(i, y):
 
 
 def string_z(i, y):
+    """Underside of string i in the neck's own frame, where the fretboard lies flat."""
     t = (G.NUT_Y - y) / G.SCALE
-    zn = FB_T + FRET_H + .45
-    return zn + (ACTION - .45 + .9 * (1 - i / 5) - .3) * t + float(arc(string_x(i, y)))
+    a = ACTION_12[0] + (ACTION_12[1] - ACTION_12[0]) * i / 5
+    return FB_T + FRET_H + NUT_GAP + 2 * (a - NUT_GAP) * t + float(arc(string_x(i, y)))
+
+
+def tilt(p):
+    """Neck frame to body frame."""
+    x, y, z = p; c, s = math.cos(NECK_TILT), math.sin(NECK_TILT)
+    return (x, y * c + z * s, -y * s + z * c)
 
 
 def plates(top='sitka', back='rosewood'):
@@ -47,11 +77,11 @@ def plates(top='sitka', back='rosewood'):
         x0, x1 = sorted((0, s * 204))
         slab(f'billet_{n}', [(x0, 14), (x1, 14), (x1, -509), (x0, -509)][::1 if s < 0 else -1], -T_TOP, 1.6, f'wood:{top}', bevel=.6, mirror=True)
     slab('board', STOCK, -T_TOP, 0, f'wood:{top}', grid=22, mirror=True)
-    slab('top', OUT, -T_TOP, 0, f'wood:{top}', holes=[hole], grid=11, mirror=True)
+    slab('top', OUT, -T_TOP, 0, f'wood:{top}', holes=[hole, [(-3.2, -2), (3.2, -2), (3.2, -40), (-3.2, -40)]], grid=11, mirror=True)   # second hole: truss rod slot, hidden by the fretboard
     slab('offcut', STOCK, -T_TOP, 0, f'wood:{top}', holes=[OUT], mirror=True)
     slab('hole_plug', hole, -T_TOP, 0, f'wood:{top}', mirror=True)
     slab('back', OUT, -T_BACK, 0, f'wood:{back}', grid=18, mirror=True)
-    slab('back_strip', [(-3, 0), (3, 0), (3, -G.LENGTH), (-3, -G.LENGTH)], -.05, .15, 'wood:maple')
+    slab('back_strip', [(-9, -42), (9, -42), (9, -G.LENGTH + 22), (-9, -G.LENGTH + 22)], 0, 2.5, 'wood:sitka', bevel=.8, uv='x')   # cross-grain cleat over the seam
     r = []
     for a, b, m in ((55, 56.2, 'wood:ebony'), (56.2, 63.8, 'pearl'), (63.8, 65, 'wood:ebony')):
         r.append(slab('r', circle(b, 96, (0, G.HOLE_Y)), -.6, .06, m, holes=[circle(a, 96, (0, G.HOLE_Y))]))
@@ -125,8 +155,8 @@ def sides(wood='rosewood', steps=16):
             P = side_curve(b, n)
             tg = np.gradient(P, axis=0); tg /= np.linalg.norm(tg, axis=1)[:, None]
             N = np.c_[tg[:, 1], -tg[:, 0]]             # inward
-            d = depth(side_curve(1, n)[:, 1])          # height follows where it will sit on the body
-            I = P + N * T_SIDE * -1
+            d = depth(side_curve(1, n)[:, 1]) - T_BACK  # height follows where it will sit on the body
+            I = P + N * T_SIDE
             out = []
             for (x, y), (xi, yi), h in zip(P, I, d):
                 out += [(x * sgn, y, -T_TOP), (x * sgn, y, -h), (xi * sgn, yi, -h), (xi * sgn, yi, -T_TOP)]
@@ -154,7 +184,9 @@ def sides(wood='rosewood', steps=16):
 
 
 def box_parts(back='rosewood'):
-    slab('neck_block', [(-34, -T_SIDE - .5), (34, -T_SIDE - .5), (34, -42), (-34, -42)], -G.DEPTH_NECK + T_BACK, -T_TOP, 'wood:mahogany', bevel=1.5, uv='x')
+    y0, y1, z0 = -T_SIDE - .5, -42, -G.DEPTH_NECK + T_BACK      # neck block, slotted for the truss rod
+    join('neck_block', [box('n', (68, y0 - y1, -10.6 - z0), (0, (y0 + y1) / 2, (z0 - 10.6) / 2), 'wood:mahogany', 1, uv='x'),
+                        *[box('n', (30.8, y0 - y1, 10.6 - T_TOP), (s * 18.6, (y0 + y1) / 2, (-10.6 - T_TOP) / 2), 'wood:mahogany', .4, uv='x') for s in (-1, 1)]])
     slab('tail_block', [(-38, -G.LENGTH + 22), (38, -G.LENGTH + 22), (38, -G.LENGTH + T_SIDE + .6), (-38, -G.LENGTH + T_SIDE + .6)], -G.DEPTH_TAIL + T_BACK, -T_TOP, 'wood:mahogany', bevel=1.5, uv='x')
     inn = offset(OUT, T_SIDE)
     for name, top in (('lining_top', True), ('lining_back', False)):
@@ -174,7 +206,7 @@ def box_parts(back='rosewood'):
             for f in ((0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
                 bm.faces.new([v[x] for x in f])
         finish(name, bm, 'wood:mahogany', None, uv='z')
-    slab('bridge_plate', [(-62, G.SADDLE_Y + 14), (62, G.SADDLE_Y + 14), (78, G.SADDLE_Y - 24), (-78, G.SADDLE_Y - 24)], -T_TOP - 2.4, -T_TOP, 'wood:maple', bevel=.6, uv='x')
+    slab('bridge_plate', G.BRIDGE_PLATE, -T_TOP - 2.4, -T_TOP, 'wood:maple', bevel=.6, uv='x')
     for k, y in enumerate((-62, -170, -300, -410)):
         w = G.half_width(y) - 9
         t = np.linspace(-1, 1, 33)
@@ -234,6 +266,12 @@ def head_pt(x, y, z):
 TUNERS = [(-1, 44), (-1, 86), (-1, 128), (1, 128), (1, 86), (1, 44)]     # string order: each E takes the post nearest the nut
 
 
+def post(i):
+    s, y = TUNERS[i]
+    hw = float(np.interp(y, HEAD[14:, 1][::-1], HEAD[14:, 0][::-1]))
+    return s * (hw - (12 if i in (0, 5) else 14)), y                    # E posts sit further out so the A and B strings clear them
+
+
 def neck(wood='mahogany', fb='ebony'):
     a = np.linspace(0, math.pi, 25)
     secs = []
@@ -260,13 +298,14 @@ def neck(wood='mahogany', fb='ebony'):
         secs.append(np.c_[w / 2 * x * (1 - taper * z), np.full(25, y), z0 - d * z])
     shaft = _loft('shaft', secs, f'wood:{wood}:satin')
     poly = _head_poly()
-    hs = head_xf(slab('head', poly, -14.5, -1.6, f'wood:{wood}:satin', bevel=.8))
-    fp = head_xf(slab('headplate', poly, -1.6, .2, f'wood:{fb}', bevel=.5))
+    holes = [circle(5.0, 24, post(i)) for i in range(6)]
+    hs = head_xf(slab('head', poly, -14.5, -1.6, f'wood:{wood}:satin', holes=holes, bevel=.8))
+    fp = head_xf(slab('headplate', poly, -1.6, .2, f'wood:{fb}', holes=holes, bevel=.5))
     mark = [head_xf(cyl('m', r, .1, (0, 158, .24 + k * .01), m, 0, segs=64)) for k, (r, m) in enumerate(((13, 'pearl'), (12, 'wood:ebony'), (8.6, 'pearl'), (7.6, 'wood:ebony'), (4.4, 'pearl'), (3.4, 'wood:ebony')))]
     cap = slab('heelcap', [(-14.2, .3), (14.2, .3), (13, 7), (8, 13), (0, 15.5), (-8, 13), (-13, 7)], -G.DEPTH_NECK - .6, -G.DEPTH_NECK + 1.2, f'wood:{fb}', bevel=.4)
     ten = box('tenon', (19, 26, 58), (0, -12, -38), f'wood:{wood}', .5, uv='y')
     join('neck', [shaft, hs, fp, *mark, cap, ten])
-    box('truss_rod', (5.6, 420, 9.5), (0, G.NUT_Y - 214, -5.4), 'steel_dark', 1)
+    box('truss_rod', (5.6, 392, 9.5), (0, G.NUT_Y - 200, -5.4), 'steel_dark', 1)     # ends 38 mm inside the body, in the neck block
     # Fretboard, radiused, with real slots at each fret
     n = 17
     y0, y1 = G.NUT_Y, G.NUT_Y - G.fret_y(20) - 7
@@ -300,8 +339,7 @@ def neck(wood='mahogany', fb='ebony'):
     secs = [np.array([(xx, G.NUT_Y, 0.1), (xx, G.NUT_Y, FB_T + 2.0 + float(arc(xx))), (xx, G.NUT_Y + 2.6, FB_T + 1.9 + float(arc(xx))), (xx, G.NUT_Y + 4.6, FB_T + .6), (xx, G.NUT_Y + 4.6, .1)]) for xx in x]
     _loft('nut', secs, 'bone', uv=None)
     for i, (s, y) in enumerate(TUNERS):
-        hw = float(np.interp(y, HEAD[14:, 1][::-1], HEAD[14:, 0][::-1]))
-        px = s * (hw - 14)
+        px = post(i)[0]
         z = -14.5 - 6
         parts = [cyl('p', 3, 24, (px, y, -4), 'nickel', .5), lathe('w', [(0, 0), (6.4, 0), (6.2, 1), (3.6, 2.2), (0, 2.2)], (px, y, .2), 'nickel'),
                  box('h', (17, 14.5, 10), (px, y, z), 'nickel', 3, seg=4), cyl('s', 2, 22, (px + s * 15, y, z), 'nickel', .2, rot=(0, 90, 0))]
@@ -333,30 +371,34 @@ def _head_poly():
 
 
 def compensation(i):
-    return [4.6, 3.9, 3.1, 1.9, 2.6, 1.5][i]               # starting setback in mm; the setup stage computes its own
+    return [4.6, 3.9, 3.1, 2.4, 2.6, 1.5][i]               # starting setback of the crown in mm; filed to its final place at setup
+
+
+def slot_front(i):
+    """Front edge of the 3.2 mm saddle slot behind the scale line: 3.6 mm at the sixth string, 1.2 mm at the first."""
+    return 3.6 - 2.4 * i / 5
 
 
 def bridge(fb='ebony'):
     sy = G.SADDLE_Y
     x = np.linspace(-1, 1, 41)
     front = np.c_[x * 76, np.full(41, sy + 15.)]
-    belly = np.c_[x[::-1] * 76, sy - 15 - 9 * np.exp(-(x[::-1] / .42) ** 2) - 0]
+    belly = np.c_[x[::-1] * 76, sy - 15 - 9 * np.exp(-(x[::-1] / .60) ** 2)]
     poly = np.vstack([front, belly])[::-1]
     def wing(px, py):
         return -5.2 * np.clip((abs(px) - 42) / 26, 0, 1) ** 1.3
-    b = slab('bridge', poly, 0, 9.0, f'wood:{fb}', grid=5, bevel=1.2, ztop=wing, uv='x', holes=[circle(3.1, 14, (string_x(i, sy), sy - 13.5)) for i in range(6)])
+    b = slab('bridge', poly, 0, 9.0, f'wood:{fb}', grid=5, bevel=1.2, ztop=wing, uv='x', holes=[circle(2.55, 14, (string_x(i, sy), sy - 13.5)) for i in range(6)])
     set_origin(b, (0, sy, 0))
     s = []
-    xs = np.linspace(-37, 37, 25)
-    for xx in xs:
-        i = np.clip(xx / (SADDLE_SPAN / 5) + 2.5, 0, 5)
+    for xx in np.linspace(-37, 37, 25):
+        i = float(np.clip(xx / (SADDLE_SPAN / 5) + 2.5, 0, 5))
         c = np.interp(i, range(6), [compensation(k) for k in range(6)])
-        zt = np.interp(i, range(6), [string_z(k, sy) for k in range(6)])
-        zt = zt - .25
-        s.append(np.array([(xx, sy - c + 1.6, 6), (xx, sy - c + 1.6, zt - .8), (xx, sy - c + .1, zt), (xx, sy - c - .6, zt - .2), (xx, sy - c - 1.6, zt - 1.4), (xx, sy - c - 1.6, 6)]))
+        zt = np.interp(i, range(6), [tilt((0, sy, string_z(k, sy)))[2] for k in range(6)]) - float(dome_top(0, sy))
+        f = slot_front(i); cr = np.clip(c, f + .3, f + 2.9)
+        s.append(np.array([(xx, sy - f, 4), (xx, sy - f, zt - .7), (xx, sy - cr + .25, zt - .05), (xx, sy - cr, zt), (xx, sy - cr - .25, zt - .05), (xx, sy - f - 3.2, zt - 1.1), (xx, sy - f - 3.2, 4)]))
     set_origin(_loft('saddle', s, 'bone', uv=None), (0, sy, 9))
     for i in range(6):
-        p = [(0, -16), (1.9, -16), (2.5, 0), (2.9, 1), (4.1, 1.6), (4.2, 2.8), (3, 4.2), (0, 4.8)]
+        p = [(0, -16), (1.7, -16), (2.5, 0), (2.9, 1), (4.1, 1.6), (4.2, 2.8), (3, 4.2), (0, 4.8)]
         o = join(f'pin_{i + 1}', [lathe('p', p, (string_x(i, sy), sy - 13.5, 9), 'bone', segs=24), cyl('d', 1.1, .3, (string_x(i, sy), sy - 13.5, 13.8), 'pearl', 0, segs=16)])
         set_origin(o, (string_x(i, sy), sy - 13.5, 9))
     lathe('end_pin', [(0, 0), (5, 0), (4, 3), (3.4, 9), (6.8, 13), (6.6, 15), (0, 16)], (0, -G.LENGTH, -50), 'wood:ebony', rot=(90, 0, 0))
@@ -366,14 +408,14 @@ def strings():
     for i, g in enumerate(GAUGE):
         r = g * 25.4 / 2
         s, ty = TUNERS[i]
-        hw = float(np.interp(ty, HEAD[14:, 1][::-1], HEAD[14:, 0][::-1]))
-        px = s * (hw - 14)
+        px = post(i)[0]
         sy = G.SADDLE_Y - compensation(i)
         wrap = [head_pt(px + 3.4 * math.cos(a) * -s, ty - 3.4 * math.sin(a), 7.4 - .55 * a / math.pi) for a in np.linspace(math.pi * 3.4, 0, 40)]
         play = [(string_x(i, y), y, string_z(i, y) + r) for y in np.linspace(G.NUT_Y, sy, 60)]
-        play[0] = (string_x(i, G.NUT_Y), G.NUT_Y + .6, FB_T + FRET_H + .45 + r + float(arc(string_x(i, G.NUT_Y))))
-        tail = [(string_x(i, sy), sy - 3.5, play[-1][2] - 2.6), (string_x(i, sy), G.SADDLE_Y - 11.5, 9.6), (string_x(i, sy), G.SADDLE_Y - 12.6, 5), (string_x(i, sy), G.SADDLE_Y - 12.6, -6)]
-        path = np.array(wrap + play + tail)
+        play[0] = (string_x(i, G.NUT_Y), G.NUT_Y + .6, string_z(i, G.NUT_Y) + r)
+        play = [tilt(p) for p in play]; up = float(dome_top(0, sy))
+        tail = [(string_x(i, sy), sy - 3.5, play[-1][2] - 2.0), (string_x(i, sy), G.SADDLE_Y - 11.5, 9.6 + up), (string_x(i, sy), G.SADDLE_Y - 12.6, 5 + up), (string_x(i, sy), G.SADDLE_Y - 12.6, -6 + up)]
+        path = np.array([tilt(p) for p in wrap] + play + tail)
         o = sweep(f'string_{i + 1}', path, r, 'bronze' if i < 4 else 'steel', segs=8)
         o.shape_key_add(name='rest')
         k = o.shape_key_add(name='vib')
@@ -386,13 +428,39 @@ def strings():
         k.data.foreach_set('co', co.ravel())
 
 
+def bend_to_domes(o):
+    """Move a part from the flat drawing to its place on the domed top and back."""
+    M = np.array(o.matrix_world); A, b = M[:3, :3], M[:3, 3]; inv = np.linalg.inv(A)
+    n = len(o.data.vertices)
+    for d in ([k.data for k in o.data.shape_keys.key_blocks] if o.data.shape_keys else [o.data.vertices]):
+        co = np.empty(n * 3); d.foreach_get('co', co); w = (co.reshape(-1, 3) @ A.T + b) / MM
+        x, y, z = w.T
+        if o.name == 'bridge':                          # underside sanded to the dome, top left flat
+            w[:, 2] += np.where(z < .5, dome_top(x, y), dome_top(0, G.SADDLE_Y))
+        else:
+            w[:, 2] += np.where(z > -depth(y) / 2, dome_top(x, y), -_sphere(x, y, R_BACK))
+        d.foreach_set('co', ((w * MM - b) @ inv.T).ravel())
+    o.data.update()
+
+
+BODY = ('top', 'rosette', 'brace_', 'bridge_plate', 'lining', 'side_', 'binding', 'back', 'neck_block', 'tail_block', 'bridge')
+NECK = ('neck', 'truss_rod', 'fretboard', 'fret_', 'nut', 'tuner')
+
+
 def assemble():
-    """Finished positions, used for portraits and checks."""
+    """Finished positions, used for portraits, checks and export."""
     for o in bpy.data.objects:
         if o.name.startswith('side_'): o.data.shape_keys.key_blocks['b16'].value = 1
         if o.name.startswith('brace_'): o.data.shape_keys.key_blocks['carved'].value = 1
         if o.name in ('back', 'back_strip') or o.name.startswith('back_brace'):
             move(o, BACK_LOC, BACK_ROT)
+    bpy.context.view_layer.update()
+    T = Matrix.Rotation(-NECK_TILT, 4, 'X'); up = Vector((0, 0, float(dome_top(0, G.SADDLE_Y)) * MM))
+    for o in bpy.data.objects:
+        if o.name.startswith(NECK) and o.name != 'neck_block': o.matrix_world = T @ o.matrix_world
+        elif o.name.startswith(('saddle', 'pin_')): o.location += up
+        elif o.name.startswith(BODY): bend_to_domes(o)
+    bpy.context.view_layer.update()
 
 
 def build(top='sitka', back='rosewood', neck_wood='mahogany', fb='ebony', patterns=('ladder', 'x', 'fan')):

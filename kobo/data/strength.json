@@ -20,7 +20,11 @@
    "source": "https://www.fpl.fs.usda.gov/documnts/TechSheets/SoftwoodNA/pdf_files/piceasitchmet.pdf",
    "note": "Search extract only, page not opened. USDA TechSheet, dry row (1,150 psi). The 6.8 also in the handbook is the Canadian-grown row."
   },
-  "tension_perp_MPa": null
+  "tension_perp_MPa": {
+   "value": 2.6,
+   "source": "https://charles-oneill.com/aem341/Lesson07a-WoodMaterials.pdf",
+   "note": "Search extract only, page not opened. University lecture table at 12% MC; row 70.0 / 10.8 / 38.7 / 4.0 / 7.9 / 75.8 / 2.6 / 2.4. Column identified by position (it follows tension parallel, 75.8), so check it against Wood Handbook table 5-3. MatWeb prints 1.59, which it marks as an old reference and is probably the green value."
+  }
  },
  "engelmann_spruce": {
   "MOR_MPa": {
@@ -138,7 +142,7 @@
   "MOR_MPa": {
    "value": 69,
    "source": "https://www.hro.or.jp/forest/research/fpri/koho/default/doumoku-index/ezomatu.html",
-   "note": "Search extract only, page not opened. Hokkaido Forest Products Research Institute (hro.or.jp), quoting the handbook Nihon no Mokuzai (1989). The extract did not say which HRO document carries the number; the URL is the institute species page. Moisture content not stated. 700 kgf/cm2. Another Japanese table gives 720."
+   "note": "Search extract only, page not opened. Hokkaido Forest Products Research Institute (hro.or.jp), quoting the handbook Nihon no Mokuzai (1989). The extract did not say which HRO document carries the number; the URL is the institute species page. Moisture content not stated. 700 kgf/cm2. Another Japanese table gives 720. woods.json quotes 76.6 MPa (Tanabe et al. 2014) for the same trees as its 9.44 GPa stiffness; use that if strength and stiffness must be paired."
   },
   "comp_parallel_MPa": {
    "value": 34,
@@ -205,7 +209,7 @@
   "comp_perp_MPa": {
    "value": 8.3,
    "source": "https://www.matweb.com/search/datasheet.aspx?matguid=23fb91fbe6bc481f809e6744efdf972a",
-   "note": "Search extract only, page not opened. MatWeb only, 1,200 psi; moisture and definition not stated. Weak: higher than walnut, no USDA row to confirm it."
+   "note": "Search extract only, page not opened. MatWeb only, 1,200 psi; moisture and definition not stated. A 2023 USDA paper on African mahogany quotes 8.07 MPa for genuine mahogany, which supports it, but that extract was also unclear. Low confidence."
   },
   "shear_parallel_MPa": {
    "value": 8.48,
@@ -408,7 +412,7 @@
   "shear_parallel_MPa": {
    "value": 7.35,
    "source": "https://www.toishi.info/sozai/woods/kyoudo.html",
-   "note": "Search extract only, page not opened. Japanese table, 75 kgf/cm2 at density 0.41. Moisture content not stated."
+   "note": "Search extract only, page not opened. Japanese table, 75 kgf/cm2 at density 0.41. Moisture content not stated. A study of Japanese hinoki lumber measured a mean of 7.68 MPa at about 9.7% MC (mdpi.com/1999-4907/17/5/596)."
   },
   "tension_perp_MPa": null
  }

@@ -1,109 +1,163 @@
 # Build procedure: steel-string acoustic guitar
 
-Hands-on 94-132 hours for a practised hand builder, plus 83 days of waiting if nothing overlaps.
+65 operations. Hands-on 82-148 hours for a careful first or second build, plus 64 days of waiting if nothing overlaps. Lengths and slot positions are in `PLAN.md`.
 
-Times marked (est.) are our estimates. The rest come from `data/craft.json`, gathered from search extracts, not from opened source pages.
+**Read this first.** Two AI audits found that the earlier version could not be followed to a finished guitar. This version fixes what they found. No luthier has built from it yet, so treat it as a draft plan, not a proven one. Times marked (est.) are estimates. The rest come from `data/craft.json`, read as search extracts and not as opened pages.
+
+**Three checks to have an experienced builder make with you:** the top before it is glued on, the neck angle at the dry fit, and the bridge position before it is glued.
+
+**Easier first build:** buy bent sides, a slotted fretboard, a shaped bolt-on neck and a finished bridge. That removes the four steps a beginner is most likely to lose a guitar to.
+
+## Tool names
+
+| Name | Meaning |
+|---|---|
+| kanna | Japanese plane, cuts on the pull |
+| small kanna | small finger plane |
+| nomi 6 | chisel, 6 mm |
+| nomi 12 | chisel, 12 mm |
+| nomi 24 | chisel, 24 mm |
+| ryoba | double-edged pull saw |
+| dozuki | fine back saw |
+| mawashibiki | keyhole saw for curves |
+| sashigane | steel square |
+| sumitsubo | ink line, for rough stock only |
+| kiridashi | marking knife |
+| tampo | polishing pad |
+| loupe | hand magnifier |
+
+## 0. Practise on scrap (稽古, keiko)
+
+Every risky cut is made once on wood that does not matter.
+
+1. Sharpen the plane iron and chisels on 1000 then 6000 grit stones.
+   - Tools: whetstone, kanna, nomi 24
+   - Time: 60-180 min (est.)
+   - Move on when: The iron takes a full-width, see-through shaving from spruce
+   - Why: Most first-build tear-out is a dull edge.
+   - If not: It skates or tears: back to the 1000 stone until you feel a burr along the whole edge.
+   - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
+2. Plane a joint on two scraps, glue it, and break it the next day.
+   - Tools: kanna, shooting board, glue brush
+   - Time: 45-90 min (est.), then wait 24 h
+   - Move on when: It breaks in the wood, not in the glue line
+   - If not: It breaks in the glue line: the joint was not flat or was clamped too late.
+3. Bend two scrap strips of the same wood as your sides on the iron.
+   - Tools: bending iron, bucket, thermometer
+   - Time: 45-90 min (est.), then wait 24 h
+   - Move on when: One strip bent to the waist curve with no crack and no scorch
+   - Why: It gives when it is ready. Learn that feeling here.
+   - If not: Cracks: hotter, damper, slower. Scorches: keep it moving. Still failing: buy bent sides.
+   - **Safety**: Burn hazard. Mains iron and wet wood: use a GFCI socket and dry hands.
+4. Slot a scrap of fretboard and fit three frets.
+   - Tools: fret saw, fret hammer
+   - Time: 30-60 min (est.)
+   - Move on when: Frets sit flat with no gap, and the scrap has not bowed
+   - If not: It bows: the slot is too tight. It lifts: too loose.
+   - **Safety**: Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator. Fret ends fly: wear eye protection.
 
 ## 1. Choose the wood (選木, senboku)
 
-A dry, quartersawn, matched top set and a back-and-sides set, settled to the shop.
+A dry, quartersawn, matched set, settled to the shop.
 
-1. Check the shop air. Hold 45% relative humidity, within 40-50%, for the whole build.
+1. Hold the shop at 45% relative humidity, within 40-50%, for the whole build.
    - Tools: hygrometer
    - Time: 5-10 min (est.)
    - Move on when: 40-50% RH on a checked hygrometer
    - Why: Wood glued up damp shrinks later and cracks.
-2. Read the end grain: rings near vertical (quartersawn), lines straight along the full length, no runout.
-   - Tools: loupe
+   - If not: Outside the range: stop gluing, run a humidifier or dehumidifier, wait a week.
+2. Stack the boards on sticks in the shop until their weight stops changing. Include the neck, fretboard, bridge and brace stock.
+   - Tools: scale
+   - Time: 10-20 min (est.), then wait 168 h
+   - Move on when: Weight change under 0.5% over 3 days. That is about 8.5% moisture at 45% RH
+3. Read the ring angle on the end grain with a bevel gauge. Read runout on a split offcut: the split should stay within 3 mm of the sawn face over 300 mm.
+   - Tools: loupe, bevel gauge
    - Time: 15-30 min (est.)
-   - Move on when: Rings within about 10 degrees of vertical
+   - Move on when: Rings within about 10 degrees of vertical; runout under 3 mm in 300 mm
    - Why: Cross-grain stiffness collapses when the rings lean.
-3. Weigh and measure the blank for density, then flex and tap it. Hold at a node, tap at an antinode.
+   - If not: Too much runout: use it for practice.
+4. Weigh and measure the dry blank for density, then tap it. Hold at a node, tap at an antinode.
    - Tools: digital caliper, scale, tuning fork
    - Time: 15-30 min (est.)
-   - Move on when: Density and tap tone recorded
+   - Move on when: Density and tap tone written in the log
    - Why: You are choosing stiffness for weight, not a species name.
-4. Sticker the boards in the shop until their weight stops changing.
-   - Tools: scale
-   - Time: 5-10 min (est.), then wait 168 h
-   - Move on when: Same weight on two checks a few days apart, about 8.5% moisture at 45% RH
 
 ## 2. Join the bookmatch (矧ぎ, hagi)
 
 Two mirrored leaves become one plate with an invisible seam.
 
-1. Open the leaves like a book and put the tighter grain at the centre.
-   - Tools: kiridashi
+1. Open the top leaves like a book and put the tighter grain at the centre.
+   - Tools: pencil
    - Time: 5-15 min (est.)
    - Move on when: Grain mirrors across the seam
 2. Plane both edges together on the shooting board, pulling the kanna.
    - Tools: kanna, shooting board
-   - Time: 2-15 min
+   - Time: 15-45 min
    - Move on when: No light through the closed joint held to a window
-3. Glue the seam and wedge it flat.
-   - Tools: glue pot, wedges
+   - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
+3. Glue the seam and wedge it flat. Dry-clamp everything first, with every clamp set out. Then spread the glue.
+   - Tools: glue brush, wedges
    - Time: 30-60 min (est.), then wait 24 h
    - Move on when: Even squeeze-out; 30-60 min clamped, 24 h before planing
-   - Why: Titebond gives 4-6 min open time; hot hide glue about 1-2 min.
-4. Join the back the same way, with a centre strip.
-   - Tools: kanna, glue pot, wedges
-   - Time: 120 min, then wait 24 h
+   - Why: Titebond Original, cold, from a brush. Have everything clamped within 10 minutes.
+   - If not: A gap or a step: saw down the seam and plane it again.
+4. Join the back the same way.
+   - Tools: kanna, shooting board, glue brush, wedges
+   - Time: 60-120 min, then wait 24 h
    - Move on when: No light through the joint
+   - **Safety**: Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.
 
-## 3. Plane to thickness (鉋, kanna)
+## 3. Rosette, then thickness (鉋, kanna)
 
-The top reaches the thickness its own stiffness asks for.
+The rosette is flush and the top is as thin as its own stiffness allows.
 
 1. Flatten the show face with a finely set kanna, working with the grain.
    - Tools: kanna, planing stop
    - Time: 30-60 min (est.)
    - Move on when: Straightedge shows no light
-2. Turn it over and plane the inside face down in stages. Measure every few passes.
+   - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
+2. On the inside face, in pencil, mark: the centreline; the body edge (fret 14); the soundhole centre 147.2 mm from it; the saddle scale line 287.4 mm from it.
+   - Tools: pencil, sashigane
+   - Time: 20-40 min (est.)
+   - Move on when: 287.4 = 645.2 / 2^(14/12)
+   - Why: These lines place braces only. The bridge is located later, from the finished neck.
+3. Cut the rosette channel 1.5 mm deep around a 6 mm centre pin. Inlay the rosette and level it.
+   - Tools: circle cutter, nomi 6, scraper
+   - Time: 60-180 min, then wait 24 h
+   - Move on when: Flush to the touch
+   - Why: Doing this before final thickness keeps the levelling from thinning the top.
+   - **Safety**: Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.
+4. Plane the inside face down in stages. Stop at 3.2 mm. First guitar: finish between 2.9 and 3.1 mm.
    - Tools: kanna, thickness caliper
    - Time: 45-120 min (est.)
-   - Move on when: Steel-string top 2.4-3.3 mm; thinner only if the plate is stiff
+   - Move on when: Even within 0.1 mm. Do not go under 2.8 mm
    - Why: Bending stiffness goes with the cube of thickness: 10% thinner is 27% less stiff.
-3. Test stiffness: load the plate and read the dip.
-   - Tools: deflection jig
-   - Time: 10-20 min (est.)
-   - Move on when: Compare with your own record of past tops
-   - Why: Published load and dip targets are only weakly sourced. Your own log is the reference.
-4. Plane the back to about 2.6 mm and the sides to 2.0-2.2 mm.
+   - If not: Under 2.8 mm: keep it for a nylon-string guitar and start another top.
+5. Test stiffness: rest the top on two rods 400 mm apart, grain running rod to rod. Put 1 kg at mid-span and read the dip in mm. E in GPa = 157,000 / (width x thickness^3 x dip).
+   - Tools: deflection jig, dial gauge
+   - Time: 15-30 min (est.)
+   - Move on when: A 400 mm wide, 2.9 mm Sitka plate dips about 1.5 mm. Over 2.0 mm: stop planing
+   - Why: This is your first real number for this piece of wood. Log it.
+6. Score the soundhole from both faces around the centre pin, cut half way from each side, and smooth it on a drum. Saw the outline 3-5 mm outside the line.
+   - Tools: circle cutter, mawashibiki, sandpaper
+   - Time: 45-100 min (est.)
+   - Move on when: Hole 100-102 mm across, clear of the rosette; line visible all round
+7. Plane the back to about 2.6 mm and the sides to 2.0-2.2 mm.
    - Tools: kanna, thickness caliper
    - Time: 60-150 min (est.)
-   - Move on when: Back even within 0.1 mm; sides 2.0-2.2 mm
-   - **Safety:** Rosewood, ebony and cedar dust are sensitisers. Extract the dust and wear a respirator.
+   - Move on when: Even within 0.1 mm
+   - **Safety**: Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.
 
-## 4. Inlay the rosette, saw the outline (挽き, hiki)
+## 4. Brace the top and back (力木, chikaragi)
 
-Rosette in, soundhole open, plate sawn just outside the line.
-
-1. Mark the centreline, outline, soundhole centre and bridge line.
-   - Tools: sashigane, sumitsubo, kiridashi
-   - Time: 20-40 min (est.)
-   - Move on when: Saddle line one scale length plus compensation from the nut
-2. Cut the rosette channel, inlay the rosette, glue it and level it.
-   - Tools: nomi 6, scraper
-   - Time: 120 min, then wait 24 h
-   - Move on when: Flush to the touch
-3. Cut the soundhole.
-   - Tools: mawashibiki
-   - Time: 120 min
-   - Move on when: 100-102 mm across, clear of the rosette
-4. Saw the outline 3-5 mm outside the line, on the pull stroke.
-   - Tools: mawashibiki
-   - Time: 30-60 min (est.)
-   - Move on when: Line still visible all round
-
-## 5. Brace the top and back (力木, chikaragi)
-
-Quartersawn spruce braces, radiused and glued.
+Quartersawn spruce braces, curved to the dome and glued.
 
 1. Split and saw the brace stock so the rings run vertically.
    - Tools: nomi 24, ryoba, kanna
-   - Time: 120 min
+   - Time: 60-120 min
    - Move on when: No runout; rings vertical
-2. Shape the undersides to the dome: about 7.6 m radius for the top, 4.6 m for the back.
+   - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
+2. Shape the undersides to the dome: 7.6 m radius for the top, 4.6 m for the back.
    - Tools: kanna, radius dish
    - Time: 45-90 min (est.)
    - Move on when: Brace meets the dish with no light
@@ -111,159 +165,238 @@ Quartersawn spruce braces, radiused and glued.
    - Tools: dozuki, nomi 6, nomi 12
    - Time: 30-60 min (est.)
    - Move on when: Hand-tight, flush at the crossing
-   - Why: A loose lap is a hinge under the bridge.
-4. Check the air is 40-50% RH, or slightly drier, and glue the X.
-   - Tools: glue pot, go bar deck, go bar, hygrometer
+   - Why: The crossing sits between the soundhole and the bridge, where the top is pushed down hardest. A loose lap is a hinge there.
+   - If not: Loose: make another leg. Glue does not fill a lap.
+   - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
+4. Check the air is 40-50% RH. Lay the top show face down in the 7.6 m dish and glue the X. Dry-clamp everything first, with every clamp set out. Then spread the glue.
+   - Tools: glue brush, radius dish, go bar deck, go bar, hygrometer
    - Time: 60 min, then wait 1 h
-   - Move on when: 30-60 min clamped, continuous thin squeeze-out
-   - Why: Braces glued in damp air flatten the dome later.
-5. Glue the bridge plate, transverse brace, tone bars and finger braces.
-   - Tools: glue pot, go bar deck, go bar
-   - Time: 60 min, then wait 24 h
+   - Move on when: Go-bars every 50-75 mm; continuous thin squeeze-out
+   - Why: Titebond Original, cold, from a brush. Have everything clamped within 10 minutes. Braces glued in damp air flatten the dome later.
+   - If not: Over 50% RH: do not glue today.
+   - **Safety**: Go-bars are springs. Wear eye protection and keep your face out of line.
+5. Glue the bridge plate between the X legs, then the transverse brace, tone bars, finger braces and the flat strips beside the soundhole, all in the dish.
+   - Tools: glue brush, radius dish, go bar deck, go bar
+   - Time: 90-120 min, then wait 24 h
    - Move on when: 24 h before carving
-6. Brace the back.
-   - Tools: glue pot, go bar deck, go bar
-   - Time: 120 min, then wait 24 h
+   - Why: The plate is cut to fit the braces. Never cut a brace to fit the plate.
+   - **Safety**: Go-bars are springs. Wear eye protection.
+6. Glue a cross-grain spruce strip, 18 x 2.5 mm, over the back seam. Next day cut it away where each brace crosses, and glue the four back braces in the 4.6 m dish.
+   - Tools: glue brush, radius dish, go bar deck, go bar, nomi 12
+   - Time: 120-180 min, then wait 48 h
    - Move on when: Back holds its arch
+   - **Safety**: Go-bars are springs. Wear eye protection.
 
-## 6. Voice the top (響, hibiki)
+## 5. Voice the top (響, hibiki)
 
-Take away only the wood that is holding the sound back.
+Take away only the wood that is holding the sound back, and stop in time.
 
-1. Carve the braces to rough profile. Taper the ends to about 2.5 mm.
+1. Carve the top braces to the drawn profile. Taper the ends to 2.5 mm. Scallop only the lower X legs and the tone bars.
    - Tools: nomi 24, small kanna
    - Time: 90-180 min
-   - Move on when: Ends about 2.5 mm where they meet the lining
-2. Support the plate at its nodes, drive it and watch the sand settle.
-   - Tools: tone generator, sand
-   - Time: 30-60 min (est.)
-   - Move on when: Ring mode closes in the lower bout
-3. Shave, tap, listen, write it down. Repeat.
+   - Move on when: Ends 2.5 mm; X still 15.5 mm high within 40 mm of the crossing
+   - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
+2. Shave, tap, listen, write it down. First guitar: stop at the drawn profile.
    - Tools: small kanna, microphone
    - Time: 60-120 min (est.)
-   - Move on when: Peaks recorded for this top; stop when each pass changes little
-   - Why: A brace planed from 6.0 to 4.5 mm keeps only 42% of its stiffness. You cannot put it back.
+   - Move on when: Stop at the first of these: the ring mode closes; the X legs reach 8 mm at the scallop; the tone bars reach 6 mm
+   - Why: Stiffness goes with the cube of height, so each equal shaving does more than the last. A stiff top still makes a guitar. An over-carved one caves in.
+   - If not: Past a limit: glue on a new brace now. It cannot be done later.
+3. Optional: support the top at its nodes, drive it near 250 Hz and watch the sand settle.
+   - Tools: tone generator, sand
+   - Time: 30-60 min (est.)
+   - Move on when: Sand draws a closed ring in the lower bout
+4. Carve the back braces: round the tops and taper the last 40 mm to 2.5 mm.
+   - Tools: nomi 24, small kanna
+   - Time: 60 min
+   - Move on when: Ends 2.5 mm
+   - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
 
-## 7. Bend the sides (曲げ, mage)
+## 6. Bend the sides (曲げ, mage)
 
 Two flat strips take the shape of the mould.
 
-1. Mark the waist and bouts on each strip. Soak plain wood; only mist figured wood.
-   - Tools: bucket, kiridashi
-   - Time: 15-40 min (est.)
-   - Move on when: Waist lines match the mould
-2. Heat the iron to 175-200 C. Bend the waist first, then the lower and upper bouts.
-   - Tools: bending iron
-   - Time: 300-720 min, then wait 48 h
-   - Move on when: Sits in the mould without force
-   - Why: Moist lignin softens near 80-100 C and sets again as it cools.
-   - **Safety:** Burn hazard. Keep the wood moving or it scorches.
-3. Clamp the sides in the mould to dry.
-   - Tools: mould, cam clamp
-   - Time: 60 min, then wait 24 h
-   - Move on when: No springback when released
+1. Lay the sides as a book. Mark outside, top edge and neck end on both, and check they mirror each other. Saw the back edge to taper from 84 mm at the neck to 104 mm at the tail. Mark the waist and bouts from the mould.
+   - Tools: pencil, ryoba
+   - Time: 30-60 min (est.)
+   - Move on when: Two mirror images, each at least 800 mm long
+   - Why: Two left sides is a classic first-build mistake.
+2. Mist or briefly soak the wood. Heat the iron to 175-200 C. Bend the waist first, then the lower and upper bouts. Clamp each side into the mould while it is still warm.
+   - Tools: bending iron, bucket, thermometer, mould, cam clamp
+   - Time: 60-150 min (est.), then wait 48 h
+   - Move on when: After 48 h it goes back into the mould with light finger pressure, gap under 2 mm
+   - Why: Damp lignin softens near 80-100 C and sets again as the wood cools and dries.
+   - If not: A gap: touch it up on the iron. A crack: bend a new side. Do not hide it.
+   - **Safety**: Burn hazard. Mains iron and wet wood: use a GFCI socket and dry hands.
 
-## 8. Close the box (箱, hako)
+## 7. Close the box (箱, hako)
 
 Blocks, linings, top and back become one body.
 
-1. Glue in the neck block and tail block.
-   - Tools: glue pot, cam clamp
-   - Time: 300 min, then wait 12 h
+1. Shape the neck block and tail block to the curve of the sides and glue them in. Cut the slot for the truss rod in the neck block.
+   - Tools: glue brush, cam clamp, nomi 12
+   - Time: 120-240 min, then wait 12 h
    - Move on when: Square to the centreline
-2. Trim the sides to the dome: 86 mm deep at the neck, 105 mm at the tail.
+2. Trim the sides to 80.5 mm deep at the neck and 99.5 mm at the tail.
    - Tools: small kanna, radius dish
    - Time: 60 min
-   - Move on when: Rim touches the dish all round
-3. Glue in the kerfed linings and side supports.
-   - Tools: spool clamp, glue pot
-   - Time: 240 min, then wait 12 h
-   - Move on when: No gaps
-4. Glue on the top.
-   - Tools: spool clamp, glue pot
-   - Time: 120-180 min, then wait 24 h
-   - Move on when: Even clamp pressure, brace ends seated
-5. Sign the inside. Glue on the back.
-   - Tools: spool clamp, glue pot
-   - Time: 120-180 min, then wait 24 h
+   - Move on when: 86 and 105 mm once the top and back are on
+   - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
+3. Glue in the kerfed linings and side supports, a little proud.
+   - Tools: spool clamp, glue brush
+   - Time: 120-240 min, then wait 12 h
+   - Move on when: No gaps against the sides
+4. Chalk the linings. Sand rim and linings together in the 7.6 m dish on the top edge and the 4.6 m dish on the back edge.
+   - Tools: radius dish, sandpaper
+   - Time: 60 min (est.)
+   - Move on when: Chalk gone all round
+   - **Safety**: Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.
+5. Dry-fit the top. Mark the X and transverse brace ends on the linings and cut pockets 2.5 mm deep, stopping 0.8 mm short of the side. Do the same for the back braces.
+   - Tools: nomi 6, pencil
+   - Time: 60-90 min (est.)
+   - Move on when: Plate touches the lining all round with no force
+   - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
+6. Line the top up on the block centrelines with two locating pins and glue it on. Dry-clamp everything first, with every clamp set out. Then spread the glue.
+   - Tools: spool clamp, glue brush
+   - Time: 90-150 min, then wait 24 h
+   - Move on when: Centreline within 0.5 mm at both blocks
+   - Why: A top glued off-line sends the strings off the edge of the neck.
+7. Last chance inside: tap every brace for a loose rattle, check that the truss rod key reaches through the soundhole, clean off glue, sign it. Then glue on the back.
+   - Tools: spool clamp, glue brush, allen key
+   - Time: 90-150 min, then wait 24 h
    - Move on when: Even squeeze-out all round
-6. Rout the edges and fit purfling and binding.
-   - Tools: nomi 6, scraper, rope
+8. Trim the top and back flush, cutting downhill to the grain. Let in the end graft. Cut the binding ledge 6.0 x 2.0 mm and the purfling step 1.2 x 3.1 mm. Bend the binding on the iron and glue it with tape.
+   - Tools: purfling cutter, nomi 6, scraper, bending iron, tape
    - Time: 300-420 min, then wait 24 h
    - Move on when: No gap at the waist
+   - If not: First guitar: you may leave the binding out and round the edges.
+   - **Safety**: Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.
 
-## 9. Neck and frets (棹, sao)
+## 8. Neck and frets (棹, sao)
 
 A straight neck at the right angle, with twenty level frets.
 
-1. Rough out the neck, fit the truss rod, and cut the joint.
-   - Tools: ryoba, nomi 12, kanna
-   - Time: 900 min
-   - Move on when: Rod turns freely
-2. Set the neck angle by trimming the heel.
-   - Tools: nomi 24, straightedge
-   - Time: 180 min
-   - Move on when: Straightedge along the fret plane just meets the top of the bridge
-   - Why: This one check decides whether the finished guitar can have low action.
-3. Slot the fretboard from the formula, radius it, and glue it on.
-   - Tools: dozuki, radius block
+1. Saw the 14 degree head joint, fit the truss rod, and cut the tenon with its two bolts. Cut the matching mortise in the body.
+   - Tools: ryoba, nomi 12, kanna, drill
+   - Time: 480-900 min
+   - Move on when: Rod turns freely; tenon slides home by hand
+   - If not: Buying a shaped bolt-on neck removes this step and most of the risk.
+   - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
+2. Glue the headplate and saw the head outline. Drill six tuner holes from the face with a backing board, sized from your tuners. Test-fit the tuners, then take them off.
+   - Tools: mawashibiki, drill, nomi 12
+   - Time: 180 min, then wait 12 h
+   - Move on when: All six tuners drop in square
+   - Why: All drilling is done before the finish goes on.
+   - **Safety**: Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.
+3. Rough-set the neck angle on the bare neck. Lay the straightedge on the neck face so it reaches over the saddle line on the domed top.
+   - Tools: nomi 24, straightedge, feeler gauges
+   - Time: 120-180 min
+   - Move on when: Gap down to the top at the saddle line: 1.5-2.0 mm
+   - Why: Bridge 9.0 less fretboard 6.4 less fret 1.15 leaves 1.45 mm, plus up to 0.5 mm in reserve.
+   - If not: Gap too small: take wood off the heel at the cap end. Too large: take it off at the top edge. Equal strokes on both cheeks.
+   - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
+4. Slot the fretboard from the table in docs/PLAN.md: slots 0.55-0.58 mm wide, 1.8 mm deep below the curved face. Radius it to 406 mm and glue it on.
+   - Tools: fret saw, radius block, steel rule, glue brush
    - Time: 240 min, then wait 12 h
-   - Move on when: Each slot within 0.1 mm of position, measured from the nut
-4. Carve the neck and let it rest.
-   - Tools: kanna, scraper
-   - Time: 60-120 min, then wait 480 h
-   - Move on when: Still straight after resting
-5. Press or tap in the frets, then level, crown and polish.
-   - Tools: fret hammer, fret rocker
-   - Time: 120-240 min
+   - Move on when: Each slot within 0.2 mm, always measured from the nut
+   - Why: 0.2 mm is 0.6 cents at fret 1 and 1.7 cents at fret 20.
+   - If not: A slot in the wrong place: fill it with ebony dust and glue and cut it again, or buy a slotted board.
+   - **Safety**: Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.
+5. Carve the neck and let it rest.
+   - Tools: nomi 24, scraper
+   - Time: 60-180 min, then wait 168 h
+   - Move on when: 21.0 mm thick at fret 1 and 23.4 mm at fret 10, with the fretboard; straight within 0.1 mm after a week
+   - **Safety**: Clamp the work. Keep both hands behind the cutting edge. The truss rod slot is close underneath: measure often.
+6. Set the truss rod neutral and true the board with the radius block. Press or tap in the frets, then level, crown and polish.
+   - Tools: radius block, fret hammer, fret rocker, levelling beam, crowning file, fret nippers
+   - Time: 180-300 min
    - Move on when: Fret rocker finds no high fret
+   - If not: A fret lifts: pull it, close the slot with a drop of glue, press it again.
+   - **Safety**: Fret ends fly: wear eye protection.
+
+## 9. Dry fit (合わせ, awase)
+
+The whole guitar goes together once, without glue or finish.
+
+1. Make the bridge, or buy one: ebony or rosewood, 152 mm long, 9.0 mm thick, grain across the guitar. Drill six 4.8 mm pin holes. Cut the saddle slot 3.2 mm wide and 5.0 mm deep. Shape the wings to 3.8 mm.
+   - Tools: drill, nomi 12, scraper, files
+   - Time: 45-240 min
+   - Move on when: Pin holes spaced 10.8 mm
+   - **Safety**: Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.
+2. Bolt the neck up dry. Lay straightedges along both fretboard edges down to the bridge line.
+   - Tools: straightedge, allen key
+   - Time: 45-120 min (est.)
+   - Move on when: Equal distance from the centreline on both sides, within 0.5 mm
+   - If not: Off centre: shave one heel cheek.
+3. Check the neck angle: bridge resting unglued on the saddle line, neck straight, straightedge on the frets.
+   - Tools: straightedge, feeler gauges
+   - Time: 30-90 min (est.)
+   - Move on when: The straightedge touches the top of the bridge or clears it by up to 0.8 mm. It never hits the front of the bridge
+   - Why: This one check decides whether the finished guitar can have low action. Ask an experienced builder to look at it too.
+   - If not: Outside the range: back to the heel. Do not go on.
+4. Locate the bridge from the nut, not from the body. Slot front edge: 646.4 mm from the nut at the first string and 648.8 mm at the sixth. Fit its underside on sandpaper taped to the domed top. Pin it, trace it, and mask 1 mm inside the line.
+   - Tools: steel rule, sashigane, sandpaper, drill
+   - Time: 60-120 min (est.)
+   - Move on when: Also 287 mm from the body edge to the scale line. If the two disagree by more than 1 mm, something moved
+   - Why: 1 mm here moves the twelfth fret about 2.7 cents.
 
 ## 10. Finish (塗り, nuri)
 
 The thinnest film that protects the wood.
 
-1. Mask the bridge and fretboard areas. Scrape, sand and fill the pores.
-   - Tools: scraper
+1. Mask the bridge, the fretboard extension and the neck joint. Scrape, sand to 320 grit, and seal with thin shellac. Fill pores on the back, sides and neck only, never the spruce.
+   - Tools: scraper, sandpaper, tampo
    - Time: 240-480 min (est.), then wait 24 h
    - Move on when: No scratches under a raking light
-2. Wipe on thin coats of urushi, curing each one in the damp cabinet.
-   - Tools: hake, tampo, urushi bowl
-   - Time: 240-480 min (est.), then wait 144 h
-   - Move on when: Each coat dry before the next: 1-2 days at 20-28 C, 65-85% RH
-   - Why: Urushi hardens by an enzyme that needs damp air.
-   - **Safety:** Raw urushi causes severe allergic dermatitis. Beginners should use shellac or a hard-wax oil.
-3. Return the guitar to 45% RH and let the finish harden.
-   - Tools: hygrometer
-   - Time: 5 min (est.), then wait 672 h
-   - Move on when: A fingernail leaves no mark
-   - Why: The damp cabinet swells the wood. Bring it down slowly.
-4. Level and polish.
+   - **Safety**: Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.
+2. Build shellac in 6-10 thin sessions over 3-5 days, at 40-50% RH.
    - Tools: tampo
+   - Time: 240-480 min (est.), then wait 96 h
+   - Move on when: Even film; each session dry to the touch before the next
+   - Why: Urushi is the traditional finish and is an advanced option only. The raw lacquer causes severe dermatitis, and its damp curing cabinet moves a finished box.
+   - **Safety**: Shellac is dissolved in alcohol: no flame, no hot bending iron, open window. If you use oil instead, oily cloths can catch fire by themselves: spread them flat outdoors or sink them in water in a lidded metal can.
+3. Let the finish harden. Finish a scrap at the same time and test that.
+   - Tools: hygrometer
+   - Time: 5 min (est.), then wait 504 h
+   - Move on when: A fingernail leaves no mark on the scrap
+4. Level lightly with 1000-2000 grit and polish.
+   - Tools: sandpaper, tampo
    - Time: 120-240 min (est.)
    - Move on when: Even reflection
+   - If not: Rubbed through: spot in more shellac and wait again.
 
-## 11. Bridge and strings (弦, gen)
+## 11. Neck, bridge and strings (弦, gen)
 
-The guitar comes up to 714 newtons for the first time.
+The guitar comes up to about 714 newtons for the first time.
 
-1. Locate the bridge from the scale length, not from the body. Scrape the finish under it to bare wood.
-   - Tools: sashigane, scraper
-   - Time: 45-90 min (est.)
-   - Move on when: Saddle setback about 1.6 mm treble, 4.0 mm bass, and square to the centreline
-2. Glue and clamp the bridge.
-   - Tools: glue pot, cam clamp
-   - Time: 60 min, then wait 24 h
-   - Move on when: No gap at the wings; 24 h before stringing
-3. Fit the tuners, nut, saddle and pins.
-   - Tools: nut file, nomi 6
-   - Time: 360-480 min
-   - Move on when: Pins seat; saddle fits without rocking
-4. String up in steps and tune to pitch. Let it settle.
+1. Bolt the neck on. Check the centreline and the neck angle again, then glue only the fretboard extension to bare wood.
+   - Tools: straightedge, allen key, glue brush, cam clamp
+   - Time: 60-120 min (est.), then wait 24 h
+   - Move on when: Same two numbers as the dry fit
+   - Why: Wood moves during finishing. This is the last cheap moment to correct the angle.
+   - If not: The angle has moved: unbolt, shave the heel, try again.
+2. Refit the bridge on its pins and measure again. Cut the finish along its edge and scrape the last 1 mm. Glue it with three deep clamps and an inside caul that clears the braces. Dry-clamp everything first, with every clamp set out. Then spread the glue.
+   - Tools: cam clamp, scraper, glue brush, steel rule
+   - Time: 90-150 min, then wait 24 h
+   - Move on when: 0.05 mm feeler gauge enters nowhere; 24 h before stringing
+   - If not: A gap: heat it off with a warm palette knife and fit it again. Never string over a gap.
+3. Clamp a hardwood block inside against the bridge plate. Drill 4.8 mm through the bridge holes, top and plate. Ream each hole a little at a time to the taper of your pins. Cut the string slots.
+   - Tools: drill, pin reamer, nut file
+   - Time: 60-90 min (est.)
+   - Move on when: Pin collar stands about 1 mm proud, then presses home
+   - **Safety**: Eye protection.
+4. Fit the tuners. Shape the bone nut and saddle.
+   - Tools: files, nut file, drill
+   - Time: 180-300 min
+   - Move on when: Strings 7.6 mm apart at the nut; saddle stands up without rocking
+   - **Safety**: Bone dust: wear a respirator or sand it wet.
+5. String up with a light set, .012 to .053, tuned E A D G B E. Bring all six up together: slack, then a tone low, then pitch. Let it settle a week.
    - Tools: string winder, strobe tuner, cutters
    - Time: 30-60 min (est.), then wait 168 h
-   - Move on when: Holds pitch overnight
-   - Why: Bring all six up together so the neck loads evenly.
-   - **Safety:** A string under tension can whip. Protect your eyes.
+   - Move on when: Holds pitch overnight; bridge has not lifted; top has not cracked
+   - Why: Heavier strings overload this top.
+   - If not: The bridge lifts or the top sinks: slacken the strings the same day and get advice.
+   - **Safety**: A string under tension can whip. Protect your eyes.
 
 ## 12. Calibrate (調整, chosei)
 
@@ -272,30 +405,36 @@ Measured, in the right order, until it plays in tune everywhere.
 1. Tune to pitch. Every measurement below is meaningless unless the strings are at pitch.
    - Tools: strobe tuner, hygrometer
    - Time: 10-15 min (est.)
-   - Move on when: All six within 1 cent; room 45-55% RH
-2. Set the neck relief with the truss rod, in quarter turns.
+   - Move on when: All six within 1 cent; room 40-50% RH
+2. Set the neck relief. Hold string 6 down at frets 1 and 14 and read the gap at fret 7. Clockwise tightens the rod and flattens the neck. Go a quarter turn at a time and retune.
    - Tools: notched straightedge, feeler gauges, allen key
    - Time: 15-30 min (est.)
-   - Move on when: 0.10 mm at the middle of the neck (0.08-0.20 mm)
-3. Find and level any high fret.
-   - Tools: fret rocker
-   - Time: 60 min
+   - Move on when: 0.10-0.25 mm at the middle of the neck
+   - If not: More than one full turn from neutral, or it will not move: stop and ask.
+3. Look for a high fret. Only if one rocks: take off the strings, straighten the neck, level and crown that fret, restring, and go back to the first step of this stage.
+   - Tools: fret rocker, crowning file
+   - Time: 20-60 min
    - Move on when: No rock anywhere
-4. Set the action at the 12th fret by taking wood off the bottom of the saddle.
-   - Tools: action gauge
+4. Set the action at the 12th fret. Slacken the strings, take out the saddle, mark a pencil line and sand its bottom flat on 120 grit.
+   - Tools: action gauge, sandpaper
    - Time: 60 min
-   - Move on when: Bass 2.0-2.3 mm, treble 1.4-1.65 mm
+   - Move on when: First build: bass 2.2-2.8 mm, treble 1.5-2.0 mm
    - Why: Remove twice as much at the saddle as you want at the 12th fret.
+   - If not: Less than 2.5 mm of saddle left above the bridge and still too high: stop. That is the neck angle, not the saddle.
+   - **Safety**: Bone dust: wear a respirator or sand it wet.
 5. File the nut slots.
    - Tools: nut file, feeler gauges
    - Time: 60 min
-   - Move on when: Open string clears fret 1 by about 0.5 mm bass, 0.25 mm treble
+   - Move on when: Open strings clear fret 1 by 0.50, 0.45, 0.40, 0.35, 0.30 and 0.25 mm, bass to treble
+   - If not: Too low: fill the slot with bone dust and glue, or make a new nut.
+   - **Safety**: Bone dust: wear a respirator.
 6. Compare the 12th-fret harmonic with the fretted note, and file the saddle crown to match.
    - Tools: strobe tuner, nut file
    - Time: 30-60 min (est.)
    - Move on when: Within 2 cents on every string
-   - Why: Fretted note sharp: move the contact point away from the nut.
+   - Why: Fretted note sharp: move the contact point away from the nut. The saddle allows about 1.3 mm either way.
 7. Retune and check every number again. Write it in the log.
    - Tools: strobe tuner, feeler gauges, action gauge
    - Time: 15-30 min (est.)
    - Move on when: All checks pass twice in a row
+   - If not: One fails: go back to the first one that fails, not the last.
