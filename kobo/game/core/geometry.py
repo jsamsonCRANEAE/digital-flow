@@ -1,0 +1,117 @@
+"""One source of truth for the guitar's shape, in millimetres.
+
+The CAD models, the plate physics and the game all read from here.
+Body axes: x across (treble +), y along the strings with 0 at the neck joint (14th fret) and the tail at -LENGTH.
+"""
+import numpy as np
+
+SCALE = 645.2          # 25.4 in
+BODY_FRET, FRETS = 14, 20
+LENGTH = 495.0
+DEPTH_NECK, DEPTH_TAIL = 86.0, 105.0
+HOLE_R = 50.0
+
+# Right half of the plan shape, neck joint to tail. An original small-body outline.
+_HALF = np.array([(0, 0), (34, -.4), (74, -7), (110, -28), (134, -64), (142.5, -106), (136, -147), (124.5, -185), (121, -212), (129, -240),
+                  (151, -273), (174, -311), (188, -350), (191.5, -385), (182, -430), (152, -466), (104, -487), (50, -494), (0, -LENGTH)], float)
+
+
+def fret_y(n, scale=SCALE):
+    """Distance from the nut to fret n in twelve-tone equal temperament."""
+    return scale * (1 - 2 ** (-n / 12))
+
+
+NUT_Y = fret_y(BODY_FRET)
+SADDLE_Y = NUT_Y - SCALE
+HOLE_Y = NUT_Y - fret_y(FRETS) - 13 - HOLE_R
+BRIDGE = (152.0, 34.0)  # width, length
+
+
+def periodic_spline(p, n):
+    """C2 closed cubic spline through p by chord length, resampled to n equally spaced points."""
+    m = len(p)
+    h = np.linalg.norm(np.roll(p, -1, 0) - p, axis=1)
+    A = np.zeros((m, m))
+    b = np.zeros((m, 2))
+    for i in range(m):
+        hp = h[i - 1]
+        A[i, i - 1] += hp
+        A[i, i] += 2 * (hp + h[i])
+        A[i, (i + 1) % m] += h[i]
+        b[i] = 6 * ((p[(i + 1) % m] - p[i]) / h[i] - (p[i] - p[i - 1]) / hp)
+    M = np.linalg.solve(A, b)
+    out = []
+    for i in range(m):
+        j, H = (i + 1) % m, h[i]
+        s = np.linspace(0, H, 64, endpoint=False)[:, None]
+        out.append(((H - s) ** 3 * M[i] + s ** 3 * M[j]) / (6 * H) + (p[i] / H - M[i] * H / 6) * (H - s) + (p[j] / H - M[j] * H / 6) * s)
+    out = np.vstack(out)
+    d = np.r_[0, np.cumsum(np.linalg.norm(np.roll(out, -1, 0) - out, axis=1))]
+    t = np.linspace(0, d[-1], n, endpoint=False)
+    c = np.vstack([out, out[:1]])
+    return np.c_[np.interp(t, d, c[:, 0]), np.interp(t, d, c[:, 1])]
+
+
+def outline(n=480):
+    """Closed body outline, clockwise seen from the front, starting at the neck joint."""
+    left = _HALF[1:-1][::-1] * [-1, 1]
+    return periodic_spline(np.vstack([_HALF, left]), n)
+
+
+def half_width(y):
+    o = outline(720)
+    o = o[:361]
+    i = np.argsort(o[:, 1])
+    return np.interp(y, o[i, 1], np.abs(o[i, 0]))
+
+
+def inside(px, py, poly):
+    """Even-odd test for arrays of points."""
+    r = np.zeros(np.shape(px), bool)
+    x, y = poly[:, 0], poly[:, 1]
+    xj, yj = np.roll(x, 1), np.roll(y, 1)
+    for a, b, c, d in zip(x, y, xj, yj):
+        if b != d:
+            r ^= ((b > py) != (d > py)) & (px < (c - a) * (py - b) / (d - b) + a)
+    return r
+
+
+# Brace layouts. Each brace: name, start, end, width, height, profile ("tapered" or "scalloped").
+def braces(pattern):
+    hy, sy = HOLE_Y, SADDLE_Y
+    if pattern == 'none':
+        return []
+    if pattern == 'ladder':
+        ys = [('upper', -46, 16), ('above hole', hy + 66, 15), ('below hole', hy - 66, 15), ('above bridge', sy + 52, 13), ('below bridge', sy - 78, 13)]
+        return [(n, (-half_width(y) + 9, y), (half_width(y) - 9, y), 8.0, h, 'tapered') for n, y, h in ys]
+    if pattern == 'x':
+        cy = hy - 82                       # the crossing sits between the hole and the bridge
+        t = np.radians(49)                 # half of a 98 degree X, measured from the centreline
+        def arm(sx, sgn):
+            d = np.array([np.sin(t) * sx, np.cos(t) * sgn])
+            L = 1.0
+            while L < 400 and abs((d * L)[0]) < half_width(cy + (d * L)[1]) - 8 and -LENGTH + 8 < cy + (d * L)[1] < -8:
+                L += 1
+            return tuple(np.array([0, cy]) + d * L)
+        a, b, c, d = arm(-1, 1), arm(1, -1), arm(1, 1), arm(-1, -1)
+        return [('X bass to treble', a, b, 7.9, 15.5, 'scalloped'), ('X treble to bass', c, d, 7.9, 15.5, 'scalloped'),
+                ('upper transverse', (-half_width(-52) + 9, -52), (half_width(-52) - 9, -52), 9.5, 16, 'tapered'),
+                ('tone bar 1', (-22, sy - 22), (118, sy - 118), 6.4, 12, 'scalloped'), ('tone bar 2', (-72, sy - 72), (62, sy - 164), 6.4, 11, 'scalloped'),
+                ('finger 1', (74, cy - 32), (128, cy - 12), 6.0, 9, 'tapered'), ('finger 2', (-74, cy - 32), (-128, cy - 12), 6.0, 9, 'tapered')]
+    if pattern == 'fan':
+        out = [('upper transverse', (-half_width(hy + 64) + 9, hy + 64), (half_width(hy + 64) - 9, hy + 64), 8, 15, 'tapered'),
+               ('lower transverse', (-half_width(hy - 64) + 9, hy - 64), (half_width(hy - 64) - 9, hy - 64), 8, 15, 'tapered')]
+        for i in range(-3, 4):
+            out.append((f'fan {i + 4}', (i * 19, hy - 76), (i * 40, -LENGTH + 34 + 3.6 * i * i), 6, 6.5, 'tapered'))
+        return out
+    raise ValueError(pattern)
+
+
+def brace_height(h, profile, t, carve=1.0):
+    """Height along a brace, t in 0..1. carve 0 is the square-cut blank, 1 the finished profile."""
+    t = np.asarray(t, float)
+    end = np.minimum(t, 1 - t)
+    taper = np.clip(end / 0.16, 0, 1) ** 0.8 * (1 - 0.14) + 0.14
+    if profile == 'scalloped':
+        taper = taper * (1 - 0.45 * np.exp(-((end - 0.24) / 0.085) ** 2))
+    return h * (1 - carve + carve * taper)

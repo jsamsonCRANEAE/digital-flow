@@ -1,0 +1,122 @@
+{
+  "description": "Elastic ratios and Poisson ratios at about 12% moisture content, USDA Wood Handbook. Table 5-1 / 5-2 in FPL-GTR-190 and later, Table 4-1 / 4-2 in FPL-GTR-113.",
+  "convention": "L = along the grain, R = radial, T = tangential. nu_ij = strain in j / strain in i under stress along i.",
+  "E_L_correction": "The handbook MOE values come from bending and include shear deflection; it says to add 10% to approximate the true E_L before applying these ratios. E_L_GPa in woods.json is uncorrected bending MOE.",
+  "quartersawn_plate": "A quartersawn soundboard lies in the L-R plane: use E_L, E_R, G_LR and nu_LR.",
+  "consistency_warning": "The handbook says nu_RL and nu_TL are small and less precisely determined. For both spruces the printed values break nu_LR/E_L = nu_RL/E_R (Sitka: 0.372 x 0.078 = 0.029, printed 0.040); mahogany and walnut agree. Derive nu_RL as nu_LR x E_R/E_L in the solver so the stiffness matrix stays symmetric.",
+  "species_without_data": "No row was found for red, Norway or Ezo spruce, the rosewoods, sapele, koa, African blackwood, ebony, Spanish cedar, paulownia, keyaki or hinoki. Borrowing a neighbour's ratios is a modelling assumption and should be labelled as one.",
+  "provenance": "Read from web-search extracts of the PDFs below (direct download was blocked). Column order was cross-checked across several extracts; verify against the printed table.",
+  "species": [
+    {
+      "id": "sitka_spruce",
+      "table_label": "Spruce, Sitka",
+      "E_T_over_E_L": 0.043,
+      "E_R_over_E_L": 0.078,
+      "G_LR_over_E_L": 0.064,
+      "G_LT_over_E_L": 0.061,
+      "G_RT_over_E_L": 0.003,
+      "poisson": {
+        "nu_LR": 0.372,
+        "nu_LT": 0.467,
+        "nu_RT": 0.435,
+        "nu_TR": 0.245,
+        "nu_RL": 0.04,
+        "nu_TL": 0.025
+      }
+    },
+    {
+      "id": "engelmann_spruce",
+      "table_label": "Spruce, Engelmann",
+      "E_T_over_E_L": 0.059,
+      "E_R_over_E_L": 0.128,
+      "G_LR_over_E_L": 0.124,
+      "G_LT_over_E_L": 0.12,
+      "G_RT_over_E_L": 0.01,
+      "poisson": {
+        "nu_LR": 0.422,
+        "nu_LT": 0.462,
+        "nu_RT": 0.53,
+        "nu_TR": 0.255,
+        "nu_RL": 0.083,
+        "nu_TL": 0.058
+      }
+    },
+    {
+      "id": "western_red_cedar",
+      "table_label": "Cedar, western red",
+      "E_T_over_E_L": 0.055,
+      "E_R_over_E_L": 0.081,
+      "G_LR_over_E_L": 0.087,
+      "G_LT_over_E_L": 0.086,
+      "G_RT_over_E_L": 0.005,
+      "poisson": {
+        "nu_LR": 0.378,
+        "nu_LT": 0.296,
+        "nu_RT": 0.484,
+        "nu_TR": 0.403,
+        "nu_RL": null,
+        "nu_TL": null
+      },
+      "note": "The handbook leaves nu_RL and nu_TL blank for this species."
+    },
+    {
+      "id": "honduran_mahogany",
+      "table_label": "Mahogany, Honduras",
+      "E_T_over_E_L": 0.064,
+      "E_R_over_E_L": 0.107,
+      "G_LR_over_E_L": 0.066,
+      "G_LT_over_E_L": 0.086,
+      "G_RT_over_E_L": 0.028,
+      "poisson": {
+        "nu_LR": 0.314,
+        "nu_LT": 0.533,
+        "nu_RT": 0.6,
+        "nu_TR": 0.326,
+        "nu_RL": 0.033,
+        "nu_TL": 0.034
+      }
+    },
+    {
+      "id": "hard_maple",
+      "table_label": "Maple, sugar",
+      "E_T_over_E_L": 0.065,
+      "E_R_over_E_L": 0.132,
+      "G_LR_over_E_L": 0.111,
+      "G_LT_over_E_L": 0.063,
+      "G_RT_over_E_L": null,
+      "poisson": {
+        "nu_LR": 0.424,
+        "nu_LT": 0.476,
+        "nu_RT": 0.774,
+        "nu_TR": 0.349,
+        "nu_RL": 0.065,
+        "nu_TL": 0.037
+      },
+      "note": "Extra to the request. G_RT is blank in the handbook."
+    },
+    {
+      "id": "black_walnut",
+      "table_label": "Walnut, black",
+      "E_T_over_E_L": 0.056,
+      "E_R_over_E_L": 0.106,
+      "G_LR_over_E_L": 0.085,
+      "G_LT_over_E_L": 0.062,
+      "G_RT_over_E_L": 0.021,
+      "poisson": {
+        "nu_LR": 0.495,
+        "nu_LT": 0.632,
+        "nu_RT": 0.718,
+        "nu_TR": 0.367,
+        "nu_RL": 0.052,
+        "nu_TL": 0.036
+      },
+      "note": "Extra to the request. An older edition prints nu_TR 0.378 and nu_TL 0.035."
+    }
+  ],
+  "sources": [
+    "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+    "https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr190/chapter_05.pdf",
+    "https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr113/ch04.pdf",
+    "https://www.woodweb.com/Resources/wood_eng_handbook/Ch04.pdf"
+  ]
+}

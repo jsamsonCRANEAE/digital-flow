@@ -1,0 +1,2381 @@
+{
+ "bracing": [
+  {
+   "fact": "X bracing layout: two main braces cross on the underside of the top just below the soundhole; the lower arms flank the bridge; a hardwood bridge plate sits under the bridge; tone bars run from below it toward the lower edge",
+   "value": "2 X braces + bridge plate + tone bars",
+   "source_url": "https://en.wikipedia.org/wiki/Guitar_bracing",
+   "confidence": "medium",
+   "note": "Secondary source. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "X crossing angle, 1930s forward-shifted Martin dreadnoughts",
+   "value": "about 97.5-98 degrees",
+   "source_url": "https://umgf.com/forward-shifted-x-brace-angle-t62240.html",
+   "confidence": "medium",
+   "note": "Owner/repairer measurements of originals, not a factory drawing. A 1935 D-18 measured 97.5 degrees. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "X crossing angle after Martin moved the X rearward in late 1938",
+   "value": "94 degrees (from 98); X moved from 1 in to about 1 7/8 in (25 mm to about 48 mm) from the soundhole",
+   "source_url": "https://umgf.com/forward-shifted-x-brace-angle-t62240.html",
+   "confidence": "medium",
+   "note": "Forum. Angle reportedly returned to about 98 degrees around 1960. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "X angle on other builders' guitars and plans",
+   "value": "90 degrees (Larrivee) to 100 degrees (Stew-Mac plan, some Gibsons)",
+   "source_url": "https://umgf.com/forward-shifted-x-brace-angle-t62240.html",
+   "confidence": "low",
+   "note": "Forum statements. Usable slider range 90-100 degrees. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "X-brace size, pre-war Martin dreadnought (nominal)",
+   "value": "5/16 in wide x 5/8 in tall (7.9 x 15.9 mm)",
+   "source_url": "https://umgf.com/pre-war-dread-brace-dimensions-beyond-5-16-x-5-8-t1405.html",
+   "confidence": "medium",
+   "note": "Repeated across several forum threads; measured widths vary 0.310-0.330 in. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Tone-bar size, pre-war Martin dreadnought",
+   "value": "5/16 in wide x 9/16 in tall (7.9 x 14.3 mm)",
+   "source_url": "https://umgf.com/pre-war-dread-brace-dimensions-beyond-5-16-x-5-8-t1405.html",
+   "confidence": "low",
+   "note": "Another poster gives max height 0.550-0.600 in (14.0-15.2 mm). OMs used 1/4 in (6.4 mm) tone bars. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Scallop profile example, measured 1935 D-18: lowest point of the X legs vs peaks",
+   "value": "low points 0.320 in bass / 0.300 in treble (8.1 / 7.6 mm); bass peak 0.435 in (11.0 mm); X legs 0.325 in wide",
+   "source_url": "https://umgf.com/pre-war-dread-brace-dimensions-beyond-5-16-x-5-8-t1405.html",
+   "confidence": "low",
+   "note": "One guitar (no. 61033), measured by a forum member; scallops vary. One of several UMGF bracing threads. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Finger braces ('fans'), pre-war dreadnought",
+   "value": "1/4 in wide, about 1/4 in tall at peak (6.4 x 6.4 mm)",
+   "source_url": "https://umgf.com/pre-war-dread-brace-dimensions-beyond-5-16-x-5-8-t1405.html",
+   "confidence": "low",
+   "note": "Forum measurement. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Modern Martin catalogue brace width",
+   "value": "5/16 in (7.9 mm)",
+   "source_url": "https://www.martinguitar.com/1000015SM.html",
+   "confidence": "high",
+   "note": "Manufacturer spec for the 000-15SM; also listed for the D-X2E and 000-X2E. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Brace width on the 1843 De Goni replica (gut-string guitar)",
+   "value": "1/4 in (6.4 mm)",
+   "source_url": "https://www.martinguitar.com/guitars/discontinued-guitars/size-1-de-goni-authentic-1843/",
+   "confidence": "high",
+   "note": "Manufacturer spec. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Brace ends are thinned before they meet the linings",
+   "value": "0.100 in (2.5 mm)",
+   "source_url": "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/building-instruments/dreadnought-guitar-kit-instructions/download-dreadnought-guitar-kit-instructions",
+   "confidence": "high",
+   "note": "StewMac dreadnought kit: X-brace ends and shoulder brace chiselled to 0.100 in; back braces 0.100 in where they notch into the linings. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "X bracing history: first documented Martin X-braced guitar",
+   "value": "1843, for Madame de Goni",
+   "source_url": "https://www.martinguitar.com/guitars/discontinued-guitars/size-1-de-goni-authentic-1843/",
+   "confidence": "medium",
+   "note": "Martin's own account. The early pattern was not yet the mature X. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "X bracing inventor is disputed",
+   "value": "several 1850s makers, all German immigrants who knew each other, used it; historian Philip Gura finds no evidence C.F. Martin invented it",
+   "source_url": "https://en.wikipedia.org/wiki/Guitar_bracing",
+   "confidence": "medium",
+   "note": "DISAGREES with popular 'Martin invented it' story. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "X bracing was built for GUT strings, not steel",
+   "value": "Martin paired X bracing with gut for roughly 80 years",
+   "source_url": "https://vintagemartin.com/fanbraces.html",
+   "confidence": "medium",
+   "note": "Vintage-Martin specialist site; it calls the X an oddly poor fit for gut. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Martin's first steel-string guitars went back to fan bracing",
+   "value": "1916 (Ditson and Southern California Music Co. models)",
+   "source_url": "https://vintagemartin.com/fanbraces.html",
+   "confidence": "medium",
+   "note": "Same site; the Ditson 111 later became X-braced (revived 1923). Guitar.com instead dates Martin's cautious move to steel to 1922 (Style 17). [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Ladder bracing layout: parallel struts glued perpendicular to the soundboard grain",
+   "value": "angle to grain 90 degrees",
+   "source_url": "https://www.thisisclassicalguitar.com/bracing-styles-for-classical-guitars/",
+   "confidence": "high",
+   "note": "Described as the norm about 200 years ago. Also used on most guitar backs (Wikipedia). [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Ladder bracing documented sound",
+   "value": "treble-forward, midrange-focused, strong projection; weaker warm bass",
+   "source_url": "https://www.denverfolklore.com/guitar-bracing-101.htm",
+   "confidence": "medium",
+   "note": "Agreement across DenverFolklore, TFOA and Premier Guitar; descriptive, not measured. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Ladder bracing under steel strings: sources disagree",
+   "value": "one source: did not withstand steel tension well; another: handles it much better than fan bracing",
+   "source_url": "https://www.tfoa.eu/en/blog/blogs-2/bracing-magical-small-pieces-of-wood-that-make-an-acoustic-guitar-sing-69",
+   "confidence": "low",
+   "note": "DISAGREEMENT. Premier Guitar adds that cheap construction, not the pattern alone, hurt these guitars' reputation. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Ladder bracing persisted on cheaper steel-string guitars",
+   "value": "into the 1950s; Gibson's Kalamazoo and Recording King lines of the 1920s-30s",
+   "source_url": "https://www.denverfolklore.com/guitar-bracing-101.htm",
+   "confidence": "medium",
+   "note": "The two facts come from sibling search results (DenverFolklore / Acoustic Centre). [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Fan bracing layout: struts fan out from below the soundhole under the lower bout, running closer to the grain direction",
+   "value": "5 or 7 struts (Torres, depending on size) plus 2 diagonal closing struts",
+   "source_url": "https://classicalguitarmagazine.com/the-history-of-the-modern-classical-guitar-and-its-deep-iberian-roots/",
+   "confidence": "high",
+   "note": "Another article in the same magazine says 5 or 8. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Oldest guitar thought to have fan bracing",
+   "value": "1759, Francesco Sanguino, Seville",
+   "source_url": "https://metmuseum.org/toah/hd/spgu/hd_spgu.htm",
+   "confidence": "high",
+   "note": "Metropolitan Museum of Art essay. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Early fan-braced guitar by Joseph Benedid, Cadiz",
+   "value": "1787, two fan braces, carrying six double courses",
+   "source_url": "https://www.metmuseum.org/art/collection/search/503430",
+   "confidence": "high",
+   "note": "Metropolitan Museum object record. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Torres refined fan bracing rather than inventing it: struts paired with a thinner, domed top",
+   "value": "Antonio de Torres, 1817-1892",
+   "source_url": "https://classicalguitarmagazine.com/the-history-of-the-modern-classical-guitar-and-its-deep-iberian-roots/",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Fan bracing vs ladder: documented tone",
+   "value": "warmer, earthier, much stronger bass",
+   "source_url": "https://www.thisisclassicalguitar.com/bracing-styles-for-classical-guitars/",
+   "confidence": "medium",
+   "note": "Descriptive. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Load today: light steel set, total tension at pitch",
+   "value": "160.5 lb (714 N, 72.8 kg)",
+   "source_url": "https://fiddlershop.com/products/daddario-phosphor-bronze-acoustic-guitar-strings-light",
+   "confidence": "high",
+   "note": "D'Addario EJ16 .012-.053; per-string values listed by the retailer sum to this and a forum user quotes the same box figure. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Load today: normal-tension nylon set",
+   "value": "about 81-86 lb (37-39 kg) for 630-650 mm scale",
+   "source_url": "https://www.thisisclassicalguitar.com/review-classical-guitar-strings/",
+   "confidence": "medium",
+   "note": "D'Addario EJ45. So steel pulls roughly twice as hard as nylon. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Load, 19th-century gut-strung guitar",
+   "value": "about 34 kg total (75 lb)",
+   "source_url": "https://www.earlyromanticguitar.com/erg/strings.htm",
+   "confidence": "low",
+   "note": "DISAGREEMENT: Aquila estimates about 42 kg (7 kg per string), i.e. not lower than modern classical: https://aquilacorde.com/en/category/blog-en/modern-music-blog/ [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Brace stiffness rule",
+   "value": "proportional to width and to the CUBE of height; doubling height gives about 8x, doubling width 2x",
+   "source_url": "https://finelystrung.com/tag/guitar-braces/",
+   "confidence": "high",
+   "note": "Also stated by Ervin Somogyi. Simple beam rule; glued-on braces act with the top, so real effect differs. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Worked example of the cube rule",
+   "value": "6.0 mm brace planed to 4.5 mm keeps less than half its stiffness (0.75^3 = 0.42)",
+   "source_url": "https://finelystrung.com/tag/guitar-braces/",
+   "confidence": "high",
+   "note": "Ideal for a voicing mini-game readout. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Brace grain orientation",
+   "value": "quartersawn or close to it, growth rings running vertically through the brace height",
+   "source_url": "https://esomogyi.com/articles/principles-of-guitar-dynamics-and-design/",
+   "confidence": "high",
+   "note": "Somogyi. But see next entry. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Does vertical grain actually make a stiffer brace?",
+   "value": "reported tests range from about 20% stiffer to no difference",
+   "source_url": "https://www.liutaiomottola.com/myth/quartersawn.htm",
+   "confidence": "medium",
+   "note": "DISAGREEMENT: Blilie about +20%; Hurd found no lengthwise difference. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Brace wood",
+   "value": "spruce (Adirondack or Sitka); often split so fibres run unbroken",
+   "source_url": "https://esomogyi.com/articles/principles-of-guitar-dynamics-and-design/",
+   "confidence": "medium",
+   "note": "Species from Martin and Bourgeois product specs; splitting advice from a separate builder article. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Scalloped to tapered change at Martin",
+   "value": "late 1944 (around serial 89926)",
+   "source_url": "https://www.joesvintageguitarsaz.com/prewar-martin-guitar-guide/",
+   "confidence": "medium",
+   "note": "Vintage dealer; exceptions both sides of the serial number. Straight braces from about 1949. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Why Martin dropped scallops",
+   "value": "players fitting heavier strings",
+   "source_url": "https://www.mandolincafe.com/forum/archive/index.php/t-94948.html",
+   "confidence": "low",
+   "note": "Forum claim only, although widely repeated. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Scalloped forward-shifted X: documented tone",
+   "value": "lower bout vibrates more freely; bass-rich",
+   "source_url": "https://en.wikipedia.org/wiki/Martin_D-28",
+   "confidence": "medium",
+   "note": "Wikipedia on the HD-28; Martin reintroduced scalloping in 1976. No measured comparison found. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Measured acoustic comparison of scalloped vs tapered braces on otherwise equal guitars",
+   "value": null,
+   "source_url": null,
+   "confidence": "low",
+   "note": "NOT FOUND."
+  }
+ ],
+ "top_plate": [
+  {
+   "fact": "Steel-string top thickness, published range",
+   "value": "0.095-0.130 in (2.4-3.3 mm)",
+   "source_url": "https://esomogyi.com/articles/specific-top-thickness-in-the-guitar/",
+   "confidence": "high",
+   "note": "Ervin Somogyi summarising published advice; depends on size, shape and species. He warns that steel-string figures are far less agreed than classical ones. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Steel-string top thickness for a first build",
+   "value": "0.125 in (3.17 mm)",
+   "source_url": "https://esomogyi.com/articles/specific-top-thickness-in-the-guitar/",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Spruce vs cedar thickness (classical tops)",
+   "value": "spruce about 0.100 in (2.5 mm); cedar about 0.110 in (2.8 mm)",
+   "source_url": "https://esomogyi.com/articles/specific-top-thickness-in-the-guitar/",
+   "confidence": "high",
+   "note": "Classical, not steel-string. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Cedar vs spruce on steel-string",
+   "value": "cedar about 0.010-0.015 in (0.25-0.4 mm) thicker than a similar spruce top",
+   "source_url": "https://www.acousticguitarforum.com/forums/showthread.php?t=645931",
+   "confidence": "low",
+   "note": "Builder posts. One worked example: cedar just over 3 mm where spruce is 2.6 mm; cedar still lighter. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Typical top thickness, university source",
+   "value": "about 2.5 mm",
+   "source_url": "https://newt.phys.unsw.edu.au/music/guitaracoustics/construction.html",
+   "confidence": "medium",
+   "note": "UNSW Music Acoustics. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Soundhole diameter, standard Martin dreadnought",
+   "value": "4 in (101-102 mm)",
+   "source_url": "https://www.acousticguitarforum.com/forums/showthread.php?t=369746",
+   "confidence": "medium",
+   "note": "Forum plus a guide; no Martin spec sheet found. Large-soundhole variants 4 1/4 in (108 mm). [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Soundhole effect on air resonance",
+   "value": "bigger hole raises it; smaller hole or bigger body lowers it",
+   "source_url": "https://www.speech.kth.se/music/acviguit4/part6.pdf",
+   "confidence": "high",
+   "note": "Jansson, KTH. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Why quartersawn",
+   "value": "highest cross-grain stiffness and least shrinkage across the grain for a given log",
+   "source_url": "https://www.acousticguitarforum.com/forums/showthread.php?t=645613",
+   "confidence": "medium",
+   "note": "Builder consensus; mechanism (whether rays themselves stiffen) is disputed. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Cross-grain stiffness of spruce compared with along the grain",
+   "value": "perfectly quartered: about 1/10; growth rings tilted 45 degrees: as low as 1/100",
+   "source_url": "https://www.acousticguitarforum.com/forums/showthread.php?p=6987056",
+   "confidence": "medium",
+   "note": "Experienced builder's posts. So a 45-degree skew cut keeps only about a tenth of the quartered cross stiffness. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Top radius (dome)",
+   "value": "25 ft (7.62 m)",
+   "source_url": "https://bobmatthewsguitars.co.uk/workshop",
+   "confidence": "medium",
+   "note": "A working luthier's dish; 25 ft side for the top. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Back radius (dome)",
+   "value": "15 ft (4.57 m)",
+   "source_url": "https://bobmatthewsguitars.co.uk/workshop",
+   "confidence": "medium",
+   "note": "Same luthier, 15 ft side for the back. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "StewMac kit radii differ",
+   "value": "top braces 28 ft (8.53 m), back braces 20 ft (6.10 m)",
+   "source_url": "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/building-instruments/dreadnought-guitar-kit-instructions/download-dreadnought-guitar-kit-instructions",
+   "confidence": "high",
+   "note": "Manufacturer instructions. DISAGREES with 25/15 ft; both are real practice. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Shop humidity when building",
+   "value": "40-50% RH",
+   "source_url": "https://www.woodworkingnetwork.com/magazine/glimpse-acoustic-guitar-building",
+   "confidence": "medium",
+   "note": "Luthier article; the author keeps about 45%. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Drier air for gluing braces",
+   "value": "about 35% RH",
+   "source_url": "https://www.kitguitarsforum.com/board/viewtopic.php?t=6341",
+   "confidence": "low",
+   "note": "One forum builder's practice, to offset the water in the glue. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "What goes wrong if braces are glued on when it is too humid",
+   "value": "dome flattens or inverts later",
+   "source_url": "https://acousticguitarconstructionforum.com/viewtopic.php?t=2480",
+   "confidence": "low",
+   "note": "Builder reports. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Thinning after assembly",
+   "value": "many makers thin the top, especially toward the edge, after the body is glued up",
+   "source_url": "https://www.phys.unsw.edu.au/jw/reprints/WESPACInta.pdf",
+   "confidence": "high",
+   "note": "UNSW paper. KTH also reports edge thickness matters most. [Read as a search-tool extract; page itself not opened.]"
+  }
+ ],
+ "voicing": [
+  {
+   "fact": "What tap tuning does",
+   "value": "tap and listen (or measure) while shaving braces so stiffness is balanced; thinning brace height lowers mode frequencies",
+   "source_url": "https://www.acousticguitarforum.com/forums/showthread.php?t=439726",
+   "confidence": "medium",
+   "note": "Alan Carruth's posts and a UNSW page; UNSW names thinning the edge and the braces as the main adjustments. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Free-plate modes do NOT predict the finished guitar's pitch",
+   "value": "relation is 'very difficult' to establish",
+   "source_url": "https://www.phys.unsw.edu.au/~jw/guitar/guitarchladni_engl.html",
+   "confidence": "high",
+   "note": "UNSW. Carruth agrees, but values the mode SHAPES as quality predictors. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Order of low top modes on a finished guitar, by shape",
+   "value": "monopole (whole lower bout moves), cross dipole (left/right halves opposite), long dipole (front/back halves opposite)",
+   "source_url": "https://mwguitars.com.au/2019/03/31/guitar-resonance-and-soundhole-theory-part-14-guitar-soundboard-vibrational-modes/",
+   "confidence": "medium",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Cross-dipole frequency, guitar tops generally",
+   "value": "about 300 Hz",
+   "source_url": "https://mwguitars.com.au/2019/03/31/guitar-resonance-and-soundhole-theory-part-14-guitar-soundboard-vibrational-modes/",
+   "confidence": "medium",
+   "note": "General figure. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Long-dipole frequency, guitar tops generally",
+   "value": "about 400 Hz",
+   "source_url": "https://mwguitars.com.au/2019/03/31/guitar-resonance-and-soundhole-theory-part-14-guitar-soundboard-vibrational-modes/",
+   "confidence": "medium",
+   "note": "General figure. An archtop paper gives about 250 and 315 Hz instead. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Ring+ ('ring and a half') mode on a braced free top",
+   "value": "about 250 Hz",
+   "source_url": "https://luthiersforum.com/forum/viewtopic.php?t=31529",
+   "confidence": "low",
+   "note": "One builder's typical value. His finished guitars: top 190 Hz, back 200 Hz, air 98-101 Hz. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Drop from free-plate ring+ to the finished guitar's main top mode",
+   "value": "40-70 Hz",
+   "source_url": "https://luthiersforum.com/forum/viewtopic.php?t=31529",
+   "confidence": "low",
+   "note": "One experienced poster, who calls it very consistent; not independently confirmed. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Acceptance picture for voicing: the ring+ node line closes into a complete ring in the lower bout",
+   "value": "closed ring",
+   "source_url": "https://www.tommillerguitars.com/post/chladni-free-plate-tuning",
+   "confidence": "medium",
+   "note": "Tom Miller; Carruth describes the same goal. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Main air resonance A0 / T(1,1)1, typical",
+   "value": "about 100 Hz",
+   "source_url": "https://goreguitars.com.au/wp/wp-content/uploads/2021/existing/POMA_paper.pdf",
+   "confidence": "high",
+   "note": "Trevor Gore, Proceedings of Meetings on Acoustics 12 (2011). Typical, not a design target. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Main top resonance T(1,1)2, typical",
+   "value": "about 190 Hz",
+   "source_url": "https://goreguitars.com.au/wp/wp-content/uploads/2021/existing/POMA_paper.pdf",
+   "confidence": "high",
+   "note": "Same paper. In Gore's numbering T(1,1)1 is the AIR mode; the main TOP is T(1,1)2. The brief's 'main top T(1,1)1' label should be corrected. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Main back resonance T(1,1)3, typical",
+   "value": "about 240 Hz",
+   "source_url": "https://goreguitars.com.au/wp/wp-content/uploads/2021/existing/POMA_paper.pdf",
+   "confidence": "high",
+   "note": "Same paper. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Gore's 'live back' target",
+   "value": "back T(1,1)3 about 4 semitones above top T(1,1)2; back mobility above 7.0e-3 s/kg",
+   "source_url": "https://goreguitars.com.au/wp/wp-content/uploads/2021/existing/POMA_paper.pdf",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Gore's placement rule",
+   "value": "do not let the main body resonances land on scale notes",
+   "source_url": "https://goreguitars.com.au/wp/wp-content/uploads/2021/existing/POMA_paper.pdf",
+   "confidence": "high",
+   "note": "Those notes play clunky and off pitch. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Gore steel-string targets as quoted by builders",
+   "value": "T(1,1)1 about 90 Hz; T(1,1)2 about 170 Hz (others aim for 180 Hz)",
+   "source_url": "https://anzlf.com/viewtopic.php?t=6706",
+   "confidence": "low",
+   "note": "Second-hand from forum; the Gore & Gilet book was not read. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Measured steel-string dreadnought: Taylor 710",
+   "value": "first mode 98.2 Hz; second mode 181.4 Hz",
+   "source_url": "https://www.researchgate.net/publication/290829587_Tuning_discrete_models_using_measured_FRF_data",
+   "confidence": "high",
+   "note": "R.M. French. His other paper gives A0 = 100 Hz on a Taylor dreadnought. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Measured steel-string dreadnought: Martin D-28",
+   "value": "coupled (0,0) resonances 102, 193 and 204 Hz; (1,0) at 377 Hz",
+   "source_url": "https://logosfoundation.org/kursus/The%20Science%20of%20String%20Instruments.pdf",
+   "confidence": "high",
+   "note": "Rossing (ed.), The Science of String Instruments. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Pure Helmholtz air resonance of a Martin D-28 with plates immobilised",
+   "value": "121 Hz",
+   "source_url": "https://logosfoundation.org/kursus/The%20Science%20of%20String%20Instruments.pdf",
+   "confidence": "high",
+   "note": "Also quoted by French. Lower (about 100 Hz) in the real guitar because the plates move. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Lowest whole-body bending mode",
+   "value": "65-85 Hz (85 Hz on a c.1910 Martin parlor)",
+   "source_url": "https://www.researchgate.net/publication/228048996_THE_MECHANICS_OF_GUITARS",
+   "confidence": "high",
+   "note": "French & Hosler; not an air or top mode. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Chladni sand method",
+   "value": "lay the plate flat, sprinkle sand/dust/glitter, drive with a pure sine tone from a loudspeaker; powder collects on the still node lines",
+   "source_url": "https://www.tommillerguitars.com/post/chladni-free-plate-tuning",
+   "confidence": "high",
+   "note": "UNSW and Carruth describe the same method; Carruth supports the plate on foam pads. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Chladni pattern library, OOO steel-string top by Gilet Guitars",
+   "value": "77, 117, 126, 137, 148, 190, 221, 285, 314, 372, 375, 382, 406, 438, 481, 511, 527, 530, 609, 618 Hz",
+   "source_url": "https://www.phys.unsw.edu.au/music/guitar/patterns_engl.html",
+   "confidence": "medium",
+   "note": "The extract did not say whether the plate was free or fixed; check before labelling. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Tapping technique",
+   "value": "hold the plate at a node line, tap at an antinode",
+   "source_url": "https://www.speech.kth.se/music/acviguit4/part5.pdf",
+   "confidence": "high",
+   "note": "Jansson; written for violin plates. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Deflection test: load",
+   "value": "20 lb (9.1 kg) at the bridge position, dial indicator reads the dip; example reading 0.038 in (0.97 mm)",
+   "source_url": "https://www.mimf.com/phpbb/viewtopic.php?t=99",
+   "confidence": "low",
+   "note": "Craig Bumgarner's archtop method on MIMF, not a standard; another builder uses 5 kg. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Deflection test: rough target",
+   "value": "0.15-0.25 in (3.8-6.4 mm)",
+   "source_url": "https://www.acousticguitarforum.com/forums/showthread.php?t=295895",
+   "confidence": "low",
+   "note": "One forum reply; load not stated, so do not use as pass/fail. Another builder: 0.25 in or more under 6.6 lb (3 kg) over an 18 in span. Different jigs are not comparable. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Bernard Richardson's own published frequencies for a steel-string guitar",
+   "value": null,
+   "source_url": null,
+   "confidence": "low",
+   "note": "NOT FOUND. His Institute of Acoustics papers were located but no guitar frequencies were visible in the extracts."
+  },
+  {
+   "fact": "Gore & Gilet's published target table",
+   "value": null,
+   "source_url": null,
+   "confidence": "low",
+   "note": "NOT FOUND. Book not accessible; only forum quotations found."
+  }
+ ],
+ "bending": [
+  {
+   "fact": "Side thickness, working range",
+   "value": "0.080-0.085 in (2.0-2.2 mm)",
+   "source_url": "https://umgf.com/so-whats-normal-thickness-for-the-side-wood-on-a-g-t132305.html",
+   "confidence": "medium",
+   "note": "Builder consensus. Premier Guitar gives 0.060-0.095 in (1.5-2.4 mm). [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Side thickness, StewMac/Bashkin example",
+   "value": "about 0.080 in (2.0 mm)",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-building-instruments-and-kits/making-an-acoustic-guitar-with-michael-bashkin/",
+   "confidence": "high",
+   "note": "Pau ferro sides. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Side thickness on old Martins",
+   "value": "0.060-0.068 in (1.5-1.7 mm)",
+   "source_url": "https://umgf.com/so-whats-normal-thickness-for-the-side-wood-on-a-g-t132305.html",
+   "confidence": "low",
+   "note": "Forum measurements, incl. a 1930 OM-28. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Bending-iron temperature",
+   "value": "350-400 F (177-204 C) for most woods; iron tops out near 500 F (260 C)",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-building-instruments-and-kits/bending-sides-with-a-bending-iron/",
+   "confidence": "high",
+   "note": "Surface temperature of the iron. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Machine/heating-blanket temperature",
+   "value": "300 F (149 C), do not exceed",
+   "source_url": "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/building-instruments/stewmac-acoustic-guitar-side-bending-system-instructions/stewmac-acoustic-side-bending-system-instructions.pdf",
+   "confidence": "high",
+   "note": "StewMac bender manual. LMI recommended 320 F (160 C); a StewMac presenter uses 290 F (143 C). [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Temperature at which bending starts in the machine",
+   "value": "about 240-250 F (116-121 C)",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/bending-sides/robbie-obrien-demonstrates-the-stewmac-side-bender/",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Water",
+   "value": "soak easy-bending woods before heating; only mist figured woods",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-building-instruments-and-kits/bending-sides-with-a-bending-iron/",
+   "confidence": "high",
+   "note": "Premier Guitar advises distilled water to avoid mineral stains. Yamaha: too long in water and the side deforms later, too short and it cracks. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Why heat and water work: softening point of lignin in MOIST wood",
+   "value": "80-100 C",
+   "source_url": "http://publicatio.uni-sopron.hu/2008/1/Borcsok-Pasztory2020_Article_TheRoleOfLigninInWoodWorkingPr.pdf",
+   "confidence": "high",
+   "note": "Peer-reviewed review (Borcsok & Pasztory 2020). [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Softening point of lignin in DRY wood",
+   "value": "about 170 C",
+   "source_url": "https://access.woodenboat.com/article/a-few-more-thoughts-on-bending-wood/",
+   "confidence": "medium",
+   "note": "DISAGREEMENT: a patent gives about 200 C at zero moisture, and 75 C at 10% / 60 C at 15% moisture: https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7004215 [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Why the bend stays",
+   "value": "lignin re-hardens as the wood cools",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-building-instruments-and-kits/making-an-acoustic-guitar-with-michael-bashkin/",
+   "confidence": "high",
+   "note": "Michael Bashkin's explanation; WoodenBoat adds that set occurs only once the wood dries. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Order of bends",
+   "value": "waist first, then lower and upper bouts",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/bending-sides/robbie-obrien-demonstrates-the-stewmac-side-bender/",
+   "confidence": "high",
+   "note": "Most common practice; WoodyBlues (Japan) also starts at the waist. A StewMac demonstrator adds that the bout order matters little. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Order of bends: dissent",
+   "value": "some builders do the bouts first, then the waist",
+   "source_url": "https://www.mimf.com/phpbb/viewtopic.php?t=2562",
+   "confidence": "low",
+   "note": "DISAGREEMENT. Waist-first rationale: it is the tightest bend, so a break costs least time. [Read as a search-tool extract; page itself not opened.]"
+  }
+ ],
+ "joinery_frets": [
+  {
+   "fact": "Dovetail neck joint",
+   "value": "tapered interlocking tenon glued into a matching pocket; angle set by hand fitting",
+   "source_url": "https://www.premierguitar.com/pro-advice/acoustic-soundboard/the-evolution-of-neck-joints",
+   "confidence": "high",
+   "note": "Traditional; Martin moved its own models from mortise-and-tenon to simple dovetail in 2012, per the article. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Mortise-and-tenon / bolt-on neck joint",
+   "value": "straight tenon pulled in by two machine bolts through the neck block",
+   "source_url": "https://www.premierguitar.com/pro-advice/acoustic-soundboard/the-evolution-of-neck-joints",
+   "confidence": "high",
+   "note": "Easier to reset; no heat or steam needed. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Spanish heel",
+   "value": "neck and heel block are one piece; sides slot into it; effectively not resettable",
+   "source_url": "https://www.harmonycentral.com/forums/topic/1170495-neck-joint-styles/",
+   "confidence": "low",
+   "note": "Forum. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Neck angle relative to the fingerboard/heel",
+   "value": "1.5-2 degrees; 1.5 most common",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/routing-and-templates/acoustic-neck-joint-routing-template-instructions/",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Neck-angle check",
+   "value": "straightedge laid on the fretboard should just meet the top of the bridge",
+   "source_url": "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/building-instruments/body-built-acoustic-guitar-kit-instructions/body-built-acoustic-guitar-kit-instructions",
+   "confidence": "high",
+   "note": "If it passes above, trim the heel equally on both sides. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "12-TET fret position",
+   "value": "d(n) = L x (1 - 2^(-n/12)); fret 12 is exactly half the scale",
+   "source_url": "https://superglobalcalculator.com/calculators/music/guitar-fret-spacing/",
+   "confidence": "high",
+   "note": "Standard result, arithmetic checked. Example L = 25.4 in (645.16 mm): fret 1 36.21 mm, fret 5 161.84 mm, fret 7 214.57 mm, fret 12 322.58 mm. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Ratio between adjacent frets",
+   "value": "2^(1/12) = 1.059463; divide the remaining length by 17.817 each time",
+   "source_url": "https://superglobalcalculator.com/calculators/music/guitar-fret-spacing/",
+   "confidence": "high",
+   "note": "1/(1-2^(-1/12)) = 17.8172. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Old 'rule of 18' error at the 12th fret",
+   "value": "about 12.5 cents flat",
+   "source_url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/5750910",
+   "confidence": "high",
+   "note": "Patents describe the rule as imprecise; the cents value is my own arithmetic and matches a calculator site's 'about 12 cents'. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Before levelling",
+   "value": "make the neck as straight as possible with the truss rod; seat loose frets first",
+   "source_url": "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/fretting/fret-level--dress-tool-set-instructions/fret-level--dress-deluxe-tool-set-instructions",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Finding high frets",
+   "value": "short straightedge or fret rocker across three frets; if it rocks, the middle fret is high",
+   "source_url": "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/fretting/fret-level--dress-tool-set-instructions/fret-level--dress-deluxe-tool-set-instructions",
+   "confidence": "high",
+   "note": "From StewMac kit sheets in the same result set. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Levelling",
+   "value": "ink the fret tops, sand with 320 grit on a flat or radiused block until some ink is gone from every fret",
+   "source_url": "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/fretting/fret-level--dress-tool-set-instructions/fret-level--dress-deluxe-tool-set-instructions",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Crowning",
+   "value": "mask the board, re-ink, file each fret round but stop with a thin inked line still on top",
+   "source_url": "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/fretting/fret-level--dress-tool-set-instructions/fret-level--dress-deluxe-tool-set-instructions",
+   "confidence": "high",
+   "note": "Removing the line would undo the levelling. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Polishing frets",
+   "value": "400, 600, up to 1200 grit",
+   "source_url": "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/fretting/fret-level--dress-tool-set-instructions/fret-level--dress-deluxe-tool-set-instructions",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  }
+ ],
+ "finish": [
+  {
+   "fact": "French polish (shellac) film thickness",
+   "value": "2-3 mil (0.05-0.08 mm)",
+   "source_url": "https://www.acousticguitarforum.com/forums/showthread.php?p=4683270",
+   "confidence": "low",
+   "note": "One repair luthier's own averages; Alan Carruth says 0.002 in (0.05 mm) or less; a guide gives 0.03-0.08 mm. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Nitrocellulose film thickness",
+   "value": "5-7 mil (0.13-0.18 mm)",
+   "source_url": "https://www.acousticguitarforum.com/forums/showthread.php?p=4683270",
+   "confidence": "low",
+   "note": "Same luthier's averages. Another guide: 0.10-0.15 mm. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Urushi film thickness on guitars",
+   "value": "about 1/4 of a regular urethane coat",
+   "source_url": "https://www.deviser.co.jp/en/feature/urushi",
+   "confidence": "medium",
+   "note": "Headway (maker) claim. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "What matters for tone",
+   "value": "film thickness more than material",
+   "source_url": "https://www.acousticguitarforum.com/forums/showthread.php?p=4683270",
+   "confidence": "low",
+   "note": "Builder consensus. One post recalls a study: nitro about 1/3 harder and 1/3 lower damping than shellac. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Nitro strengths/weaknesses",
+   "value": "glossy and repairable; tends to crack or check with fast temperature or humidity change",
+   "source_url": "https://www.classicalguitardelcamp.com/viewtopic.php?t=122980",
+   "confidence": "medium",
+   "note": "Martin also warns of finish cracks from sudden cold. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "French polish strengths/weaknesses",
+   "value": "thin and spot-repairable without stripping; soft, marks easily, whitens with heat or damp",
+   "source_url": "https://guitar-repair.main.jp/column/making_g6.html",
+   "confidence": "medium",
+   "note": "Whitening from WoodyBlues; repairability from guitar-finish guides. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Urushi curing is enzymatic, not evaporation",
+   "value": "enzyme laccase takes oxygen using moisture in the air and polymerises the lacquer",
+   "source_url": "https://www.oakv.co.jp/note/column/15827.html",
+   "confidence": "high",
+   "note": "So damp air makes it harden, dry air stops it. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Urushi curing climate, guitar maker",
+   "value": "70-85% RH, 24-28 C",
+   "source_url": "https://www.deviser.co.jp/en/feature/urushi",
+   "confidence": "high",
+   "note": "Headway / Sai Urushi Kobayashi, Nagano. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Urushi curing climate, lacquer specialists",
+   "value": "20-30 C and 65-80% RH",
+   "source_url": "https://ululu-urushi.com/about-urushi/urushi-dry",
+   "confidence": "high",
+   "note": "Others: 25 C and 80% (Oak Village); 23-28 C and 60-70% (Hakata); 25-30 C and 70%+ (Isuke). [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Urushi too cold",
+   "value": "slow below 20 C; will not harden below 14 C",
+   "source_url": "https://hakatashitsugei.jpn.org/%E6%BC%86%E9%A2%A8%E5%91%82%E3%81%AE%E4%BD%9C%E3%82%8A%E6%96%B9/",
+   "confidence": "medium",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Urushi too humid",
+   "value": "surface sets too fast and wrinkles",
+   "source_url": "https://ululu-urushi.com/about-urushi/urushi-dry",
+   "confidence": "medium",
+   "note": "Stated in the same result set; Headway says the same. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Real urushi steel-string guitars exist",
+   "value": "Headway HD-115 Urushi, wiped-lacquer (fuki-urushi) finish",
+   "source_url": "https://www.deviser.co.jp/en/products/hd-115-urushi-sf-s-std",
+   "confidence": "high",
+   "note": "Made once a year in summer: https://www.deviser.co.jp/en/feature/headway-urushi-eagle [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Urushi skin hazard",
+   "value": "raw lacquer contains urushiol: allergic contact dermatitis (Type IV, delayed)",
+   "source_url": "https://www.sciencedirect.com/science/article/pii/S1323893015301921",
+   "confidence": "high",
+   "note": "Severe cases reported: https://www.researchgate.net/publication/327399803_Severe_contact_dermatitis_caused_by_urushiol_in_Japanese_lacquer [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Dose able to cause dermatitis",
+   "value": "as little as 0.001 mg urushiol",
+   "source_url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9896532",
+   "confidence": "low",
+   "note": "Patent background statement, not a clinical source. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Craftsmen may become less reactive with exposure",
+   "value": "8 students patch-tested, 1991",
+   "source_url": "https://www.semanticscholar.org/paper/Hyposensitization-to-urushiol-among-Japanese-of-on-Kawai-Nakagawa/33d249fa1f0a4afb33f6d4fe73347efe6d016303",
+   "confidence": "medium",
+   "note": "Tiny sample; not a reason to skip gloves. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Heating cured lacquerware lowers free urushiol",
+   "value": "authors describe heat-treated ware as hypoallergenic",
+   "source_url": "https://onlinelibrary.wiley.com/doi/10.1111/j.1600-0536.1992.tb03254.x",
+   "confidence": "high",
+   "note": "Kawai 1992. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Measured tonal effect of urushi on a guitar top",
+   "value": null,
+   "source_url": null,
+   "confidence": "low",
+   "note": "NOT FOUND. Only maker marketing claims found."
+  }
+ ],
+ "setup": [
+  {
+   "fact": "Neck relief target, Martin SC series",
+   "value": "0.003-0.005 in (0.08-0.13 mm), max 0.008 in (0.20 mm), at the 5th fret",
+   "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dwafd01159/SC-Service-Kit-2024.pdf",
+   "confidence": "high",
+   "note": "Measured tuned to pitch, playing position, capo at fret 1, high E lightly held at fret 12. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Neck relief, Martin factory stringing station",
+   "value": "about 0.004 in (0.10 mm)",
+   "source_url": "https://www.martinguitar.com/blog-categories/from-the-factory/blog-080724-stringing-and-setup-at-the-martin-factory.html",
+   "confidence": "high",
+   "note": "SC-28E example. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Neck relief, StewMac acoustic guidance",
+   "value": "0.004-0.012 in (0.10-0.30 mm) at the 7th-9th fret",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-string-action-and-setup/basic-set-up-instructions/",
+   "confidence": "high",
+   "note": "Kit sheets allow 0 to 0.012 in. DISAGREES with Martin's tighter window. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Action at 12th fret, Martin SC: treble E",
+   "value": "0.055-0.065 in (1.40-1.65 mm), max 0.065 in",
+   "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dwafd01159/SC-Service-Kit-2024.pdf",
+   "confidence": "high",
+   "note": "Top of fret to bottom of string. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Action at 12th fret, Martin SC: bass E",
+   "value": "0.080-0.090 in (2.03-2.29 mm), max 0.090 in",
+   "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dwafd01159/SC-Service-Kit-2024.pdf",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Action at 12th fret, traditional Martins per owners",
+   "value": "bass 3/32-7/64 in (2.4-2.8 mm); treble 1/16-5/64 in (1.6-2.0 mm)",
+   "source_url": "https://umgf.com/martin-factory-set-up-t128425.html",
+   "confidence": "low",
+   "note": "Forum; higher than Martin's SC spec. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Action at 12th fret, Taylor Builder's Edition 814ce",
+   "value": "bass 5-6/64 in (2.0-2.4 mm); treble 3-4/64 in (1.2-1.6 mm)",
+   "source_url": "https://www.taylorguitars.com/guitars/acoustic/builders-edition-814ce",
+   "confidence": "high",
+   "note": "Taylor staff answer on the product page. Figures for '-N' models are nylon-string; do not use. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Saddle height above bridge, Martin",
+   "value": "0.140-0.200 in (3.6-5.1 mm)",
+   "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/pdf/sc13e-setup-adjustment.pdf",
+   "confidence": "high",
+   "note": "SC-13E sheet. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "First-fret clearance (open string over fret 1), StewMac nut guide",
+   "value": "low E about 0.020 in (0.51 mm); high E 0.010 in (0.25 mm)",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-guitar-nut-and-saddle-setup-and-repair/nut-making-and-setup/",
+   "confidence": "high",
+   "note": "StewMac's acoustic kit sheet starts higher: 0.030 / 0.020 in. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Nut slot depth, acoustic",
+   "value": "string sits about 3/4 of its diameter deep",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-guitar-nut-and-saddle-setup-and-repair/nut-making-and-setup/",
+   "confidence": "medium",
+   "note": "A StewMac kit sheet says about half. DISAGREEMENT within one maker. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Saddle position for a 24.75-25.5 in scale, 3/32 in saddle",
+   "value": "slot front edge set back 0.062 in (1.6 mm) treble, 0.156 in (4.0 mm) bass; slant about 0.094 in (2.4 mm)",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-guitar-bridge-and-tailpiece-installation-and-repair/finding-saddle-location-with-the-saddlematic/",
+   "confidence": "high",
+   "note": "StewMac Saddlematic settings. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Extra string length per string (saddle-only compensation)",
+   "value": "about 2 mm on string 1 to 5 mm on string 6 for a 645 mm scale",
+   "source_url": "http://www.anzlf.com/viewtopic.php?t=9260",
+   "confidence": "low",
+   "note": "Forum; another poster uses 3-3.5 mm overall. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Intonation check",
+   "value": "compare the 12th-fret harmonic with the note fretted at 12",
+   "source_url": "https://www.gibson.com/blogs/gibson-gazette/tuning-harmony-the-road-to-mastering-acoustic-guitar-intonation",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Which way to move the saddle contact point",
+   "value": "fretted note sharp: move it away from the nut (longer string); flat: toward the nut",
+   "source_url": "https://www.acousticguitarforum.com/forums/showthread.php?t=130301",
+   "confidence": "high",
+   "note": "Gibson and several guides agree. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Strings and pitch during measurement",
+   "value": "always tuned to pitch before measuring",
+   "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dwafd01159/SC-Service-Kit-2024.pdf",
+   "confidence": "high",
+   "note": "'Tune guitar to pitch before taking measurements.' [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Order of setup, Martin service sheet",
+   "value": "1 tune; 2 relief; 3 saddle height/action; 4 intonation; 5 retune and recheck on a strobe tuner",
+   "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dwafd01159/SC-Service-Kit-2024.pdf",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Order of setup including the nut",
+   "value": "tune > relief > action at 12th fret > nut slots > intonation",
+   "source_url": "https://k-sound-design.com/guitar-setup-order-suhr-strat-tele-lespaul-es335/",
+   "confidence": "medium",
+   "note": "Fender and Gibson-forum guidance match. StewMac adjusts nut and saddle together because each changes the other. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Order at the Martin factory stringing station",
+   "value": "inspect > saddle flat and nut slots checked/filed > string > tune > check relief",
+   "source_url": "https://www.martinguitar.com/blog-categories/from-the-factory/blog-080724-stringing-and-setup-at-the-martin-factory.html",
+   "confidence": "high",
+   "note": "Factory order differs from repair order because parts are pre-made. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "To lower 12th-fret action by X, remove 2X from the saddle bottom",
+   "value": "2 : 1",
+   "source_url": "https://emmus.jp/acoustic-guitar-action-beginners/",
+   "confidence": "medium",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Storage humidity and temperature, Martin",
+   "value": "45-55% RH, 72-77 F (22-25 C)",
+   "source_url": "https://www.martinguitar.com/faqs.html",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Storage humidity, Taylor",
+   "value": "45-55% RH",
+   "source_url": "https://www.taylorguitars.com/support/maintenance/using-guitar-humidifier",
+   "confidence": "high",
+   "note": "Taylor's factory is held at 47% RH and 74 F (23 C): https://www.taylorguitars.com/sites/default/files/10_SymptomsofaDryGuitar.pdf [Read as a search-tool extract; page itself not opened.]"
+  }
+ ],
+ "instruments": [
+  {
+   "fact": "Straightedge (unnotched): measures fret-top level, neck straightness, neck angle to bridge",
+   "value": "+/-0.00125 in per ft (0.03 mm per 300 mm) flatness",
+   "source_url": "https://musicnomadcare.com/shop/guitar-fret-care/tri-beam-dual-notched-straightedge/",
+   "confidence": "high",
+   "note": "MusicNomad Tri-Beam, 17.6 in long. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Notched straightedge: measures straightness of the fretboard itself, bridging over the frets",
+   "value": "same tool; notches fit 24.625-25 in and 25.34-25.625 in scales",
+   "source_url": "https://musicnomadcare.com/shop/guitar-fret-care/tri-beam-dual-notched-straightedge/",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Feeler gauges: measure relief gap and first-fret clearance",
+   "value": "0.003 and 0.005 in blades (0.08 / 0.13 mm); stacked = 0.008 in",
+   "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dwafd01159/SC-Service-Kit-2024.pdf",
+   "confidence": "high",
+   "note": "Martin's kit. Full blade-size range of a typical set: not found. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Dial neck-relief gauge: measures bow in the neck, feet resting on fret tops",
+   "value": "0.001 in (0.025 mm)",
+   "source_url": "https://www.amazon.com/StewMac-Guitar-Neck-Relief-Gauge/dp/B01NCZAA4Z",
+   "confidence": "high",
+   "note": "StewMac 12 in gauge, retailer listing. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "String action gauge: measures string height above the fret",
+   "value": "marks every 0.010 in (0.25 mm), readable to 0.005 in (0.13 mm)",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/neck-building-and-repair-and-setup/string-action-gauge-instructions/",
+   "confidence": "high",
+   "note": "Metric version: 0.25 mm steps: https://www.stewmac.com/video-and-ideas/online-resources/neck-building-and-repair-and-setup/metric-string-action-gauge/ [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Fret rocker: measures one high fret among three",
+   "value": "pass/fail: rocks or does not",
+   "source_url": "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/fretting/fret-level--dress-tool-set-instructions/fret-level--dress-deluxe-tool-set-instructions",
+   "confidence": "high",
+   "note": "No numeric resolution. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Nut files (gauged): measures they cut, not measure; each file's width matches a string",
+   "value": "widths from 0.012 to 0.120 in (0.30-3.05 mm)",
+   "source_url": "https://www.stewmac.com/luthier-tools-and-supplies/tool-lists-for-lutherie-schools/tool-list-for-whitney-guitar-making-school/",
+   "confidence": "high",
+   "note": "StewMac double-edge files in a school tool list; partial list of sizes. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Understring radius gauges: measures curve of the strings and fretboard/saddle",
+   "value": "set of 9",
+   "source_url": "https://www.stewmac.com/luthier-tools-and-supplies/tool-lists-for-lutherie-schools/tool-list-for-whitney-guitar-making-school/",
+   "confidence": "low",
+   "note": "Product listing only; the radii in the set were not shown. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Digital caliper: measures brace width, fret height, string and plate-edge thickness",
+   "value": "0.01 mm resolution, +/-0.02 mm accuracy",
+   "source_url": "https://www.globaltestsupply.com/product/mitutoyo-500-196-30-calliper-digimatic-encoder-technology-0-6-0-0005-0-150mm-0-01mm",
+   "confidence": "high",
+   "note": "Mitutoyo 0-150 mm. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Hacklinger magnetic gauge: measures top/back/side thickness on a closed box, magnet inside",
+   "value": "1.6-8 mm range; about 0.1 mm up to 6 mm, worse above",
+   "source_url": "https://www.mandolincafe.com/forum/threads/17188-Hacklinger-Gauge/page2",
+   "confidence": "low",
+   "note": "User report. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "MAG-ic Probe: measures plate thickness on a closed box, digital readout",
+   "value": "0-15 mm range; displays 0.01 mm, accurate to 0.1 mm",
+   "source_url": "https://www.dictum.com/en/measuring-inspection-instruments-jbo/mag-ic-probe-thickness-gauge-707144",
+   "confidence": "high",
+   "note": "Best resolution below 10 mm: https://www.manualslib.com/manual/1845699/Mag-Ic-Probe-Ble.html?page=8 [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Strobe tuner: measures pitch error, for tuning and intonation",
+   "value": "0.1 cent",
+   "source_url": "https://www.petersontuners.com/products/stroboClipHD/",
+   "confidence": "high",
+   "note": "Peterson's own spec. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Independent accuracy test of strobe vs needle/clip-on tuners",
+   "value": null,
+   "source_url": null,
+   "confidence": "low",
+   "note": "NOT FOUND."
+  },
+  {
+   "fact": "Hygrometer: measures relative humidity in shop or case",
+   "value": "+/-2 to +/-5% RH for consumer models",
+   "source_url": "https://simplydehumidifiers.com/how-accurate-are-digital-hygrometers/",
+   "confidence": "medium",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Hygrometer check: salt test",
+   "value": "sealed bag with wet table salt should read about 75% RH after 8-24 h",
+   "source_url": "https://www.acousticguitarforum.com/forums/showthread.php?t=170659",
+   "confidence": "medium",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Deflection jig (frame + dial indicator + weight): measures how far a plate or braced top sinks under a known load",
+   "value": "builders work to about +/-0.001 in (0.025 mm)",
+   "source_url": "https://www.mimf.com/phpbb/viewtopic.php?t=99",
+   "confidence": "low",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Accelerometer + instrumented hammer: measures frequency response: acceleration per unit force",
+   "value": "result in g/N; resonances appear as peaks",
+   "source_url": "https://www.savartjournal.org/articles/22/article.pdf",
+   "confidence": "high",
+   "note": "Same method in a Valparaiso University guitar study: https://scholar.valpo.edu/cus/1209/ [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Microphone + FFT software (tap test): measures resonance frequencies from a tap",
+   "value": "about 0.67 Hz per bin (65,536-point FFT at 44.1 kHz)",
+   "source_url": "https://www.dolcesfogato.com/guitar_tap/manual/GuitarTap-User-Manual-1.0.2.html",
+   "confidence": "high",
+   "note": "GuitarTap manual; app classes: Air, Top, Back, Dipole, Ring, Upper. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Tap-tone ratio (Top / Air) for a well-voiced guitar",
+   "value": "1.8-2.4",
+   "source_url": "https://www.dolcesfogato.com/guitar_tap/manual/GuitarTap-User-Manual-1.0.2.html",
+   "confidence": "medium",
+   "note": "GuitarTap's guidance. Taylor 710 from French: 181.4/98.2 = 1.85. [Read as a search-tool extract; page itself not opened.]"
+  }
+ ],
+ "japanese": [
+  {
+   "fact": "Japanese saws and planes cut on the PULL stroke",
+   "value": "pull; Chinese tools push",
+   "source_url": "https://kobecco.hpg.co.jp/79003/",
+   "confidence": "high",
+   "note": "Takenaka Carpentry Tools Museum article. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "The plane arrived as a PUSH tool",
+   "value": "mid-Muromachi period, from the continent; soon changed to pulling",
+   "source_url": "http://www.monotsukuri.net/wbt/wbt_daiku/d0216/d0216.htm",
+   "confidence": "medium",
+   "note": "The Takenaka museum confirms the mid-Muromachi date (https://www.dougukan.jp/tools/kanna/1). Why Japan pulls: no settled theory; seated work is one explanation. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Why pull: thinner blade",
+   "value": "blade stays in tension, so it can be thinner than a Western push saw",
+   "source_url": "https://en.wikipedia.org/wiki/Japanese_saw",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Kanna (plane)",
+   "value": "laminated blade wedged by abutments cut in a wooden body (dai), usually with a sub-blade",
+   "source_url": "https://en.wikipedia.org/wiki/Japanese_carpentry",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Mawashibiki",
+   "value": "'turning cut' saw: thin, narrow keyhole saw for curves",
+   "source_url": "https://en.wikipedia.org/wiki/Japanese_saw",
+   "confidence": "high",
+   "note": "Right tool for the soundhole and outline. One vintage example is 14 in long with a 7 in toothed edge. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Mawashibiki exception",
+   "value": "some versions sold in Japan cut on the push stroke",
+   "source_url": "https://careecon.jp/blog/7008644509",
+   "confidence": "low",
+   "note": "Trade article. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Other nokogiri",
+   "value": "ryoba: rip teeth one edge, crosscut the other; dozuki: stiff back, very thin, for fine joints",
+   "source_url": "https://en.wikipedia.org/wiki/Japanese_saw",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Nomi (chisel)",
+   "value": "striking type has a metal hoop (katsura) on the handle; push type (tsuki-nomi) has none; back is hollowed (ura-suki)",
+   "source_url": "https://www.japanesetools.com.au/blogs/the-jta-blog/japanese-woodworking-tools-explained-a-beginners-field-guide",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Genno (hammer)",
+   "value": "two faces: one flat for striking, one slightly convex (kigoroshi-men); also taps plane blades to adjust them",
+   "source_url": "https://www.japanhousela.com/exhibitions/masters-carpentry-melding-forest-skill-spirit-woodworking-daiku-takenaka-dougukan/tools/",
+   "confidence": "high",
+   "note": "Exhibition by the Takenaka museum. Heads are sold by weight: about 100 monme is common; 150 monme is about 560 g. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Nikawa (animal/hide glue) working temperature",
+   "value": "50-60 C in a water bath (others 60-70 or 60-80 C); never boil",
+   "source_url": "http://angetsu.holy.jp/early-inst/etc-001.html",
+   "confidence": "medium",
+   "note": "Early-instrument maker. Overheating weakens it. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Why luthiers use nikawa",
+   "value": "heat and moisture release it, so parts can be reopened",
+   "source_url": "https://shimokawa-violin.tokyo/2021/09/21/whatisglue/",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Nikawa in a Japanese steel-string factory",
+   "value": "K. Yairi glues tops and backs with nikawa",
+   "source_url": "https://www.yairi.co.jp/about/",
+   "confidence": "high",
+   "note": "Official site; its reporter's visit adds that the neck joint uses synthetic glue. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Sumitsubo (ink pot line)",
+   "value": "silk line drawn through ink-soaked wadding, pinned by the karuko, then snapped; marks lines up to 10 m",
+   "source_url": "https://covingtonandsons.com/2021/08/21/the-japanese-sumitsubo-inkpot-%e5%a2%a8%e5%a3%ba-part-2-the-classic-version-and-the-modern-variant/",
+   "confidence": "high",
+   "note": "Sumisashi = split-bamboo ink pen. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Sumitsubo age",
+   "value": "as early as the 8th century",
+   "source_url": "https://covingtonandsons.com/2021/08/21/the-japanese-sumitsubo-inkpot-%e5%a2%a8%e5%a3%ba-part-2-the-classic-version-and-the-modern-variant/",
+   "confidence": "medium",
+   "note": "[Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Tokusa (horsetail, 'whetstone grass')",
+   "value": "dried stem rich in silica, re-wetted, used for final polishing by joiners, lacquerers and comb makers",
+   "source_url": "http://kippudo.jp/post-220/",
+   "confidence": "high",
+   "note": "Can cut through a finish if overused: https://yamaiki.net/2022/08/12/tokusa/ [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Term for guitar braces: chikaragi",
+   "value": "力木 (ちからぎ), 'strength wood'",
+   "source_url": "https://seilen.co.jp/%E5%B0%82%E9%96%80%E7%94%A8%E8%AA%9E/",
+   "confidence": "high",
+   "note": "Used by a Japanese ukulele maker and for violin bass bars and mandolins. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Yamaha's term for guitar braces",
+   "value": "響棒 (きょうぼう, kyobo), 'sounding bars'; the pattern is called ブレイシング",
+   "source_url": "https://www.yamaha.com/ja/musical_instrument_guide/acoustic_guitar/mechanism/mechanism004.html",
+   "confidence": "high",
+   "note": "Use chikaragi for traditional flavour, kyobo or bracing for modern Japanese. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Term for setup",
+   "value": "弦高調整 (genko chosei, action adjustment) or セットアップ",
+   "source_url": "https://k-sound-design.com/guitar-setup-order-suhr-strat-tele-lespaul-es335/",
+   "confidence": "medium",
+   "note": "No older traditional Japanese term found. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Go-bar clamping in Japan",
+   "value": "Yamaha glues braces with spring rods called tsuzu-bo (つづ棒)",
+   "source_url": "https://jp.yamaha.com/products/contents/guitars_basses/guitar_factory/002/index.html",
+   "confidence": "high",
+   "note": "A real, visually striking detail for the brace stage. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "K. Yairi, Kani, Gifu",
+   "value": "guitars made by hand in Kani since 1935; Kazuo Yairi (1932-2014) took over his father Giichi's business in 1965; about 30 craftspeople",
+   "source_url": "https://www.yairi.eu/k-yairi-acoustic-guitar-kazuo-yairi-japanese-luthier",
+   "confidence": "medium",
+   "note": "Father trained at the Suzuki violin factory. The 1935 date varies by source. Craftspeople count: https://www.yairi.co.jp/about/ [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "K. Yairi plays music to guitars in the seasoning room",
+   "value": "loud classical music during a roughly 3-month build; 'the time when angels dwell'",
+   "source_url": "https://www.yairi.co.jp/about/",
+   "confidence": "high",
+   "note": "Official site. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Masaru Kohno (1926-1998), Tokyo",
+   "value": "studied wood craft; built guitars from 1949; about 6 months with Arcangel Fernandez in Spain, 1960; gold medal, Queen Elisabeth competition, Belgium, 1967",
+   "source_url": "https://ja.wikipedia.org/wiki/%E6%B2%B3%E9%87%8E%E3%82%AE%E3%82%BF%E3%83%BC%E8%A3%BD%E4%BD%9C%E6%89%80",
+   "confidence": "high",
+   "note": "Classical guitars, not steel-string. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Sakazo Nakade (b.1906)",
+   "value": "apprenticed to violin maker Kinpachi Miyamoto in 1919; independent from 1933",
+   "source_url": "https://itsukushimaperry.sakura.ne.jp/articles_Early-Japanese-guitar-makers.html",
+   "confidence": "medium",
+   "note": "Classical lineage; shows Japan's guitar craft grew from violin making. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "Headway, Nagano",
+   "value": "founded 1977 by Megumi Yatsuka and Yasuo Momose",
+   "source_url": "https://mijguitarguide.com/headway-guitars/",
+   "confidence": "medium",
+   "note": "Steel-string acoustics; Momose first trained as a furniture craftsman. [Read as a search-tool extract; page itself not opened.]"
+  },
+  {
+   "fact": "A pre-20th-century Japanese acoustic-guitar building tradition",
+   "value": null,
+   "source_url": null,
+   "confidence": "low",
+   "note": "NOT FOUND. Everything found starts in the 20th century. Present the traditional workshop as an artistic setting, not as history."
+  }
+ ],
+ "process": [
+  {
+   "fact": "TOTAL: one maker's stopwatch log, rosette to stringing",
+   "value": "263 h 21 min",
+   "source_url": "https://www.classicalguitardelcamp.com/viewtopic.php?t=69579",
+   "confidence": "medium",
+   "note": "Classical, hand tools, French polish, V-joint. The only measured log found; a peer called it a little high. [Read as a search-tool extract; page itself not opened.]",
+   "stage": null,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "TOTAL: experienced builder's estimates",
+   "value": "simple build about 40 h; custom 100-200 h",
+   "source_url": "https://www.acousticguitarforum.com/forums/showthread.php?t=567589",
+   "confidence": "low",
+   "note": "Active hours, excluding glue and finish waits. [Read as a search-tool extract; page itself not opened.]",
+   "stage": null,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "TOTAL: another builder's log",
+   "value": "about 105 h (classical) and similar for steel-string",
+   "source_url": "http://www.anzlf.com/viewtopic.php?t=7308",
+   "confidence": "low",
+   "note": "Others in the thread: 80-90 h and 140-180 h. [Read as a search-tool extract; page itself not opened.]",
+   "stage": null,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "TOTAL: Martin-style with home-made jigs",
+   "value": "50-60 h",
+   "source_url": "https://www.acousticguitarforum.com/forums/showthread.php?t=221611",
+   "confidence": "low",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": null,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "TOTAL: WoodyBlues table",
+   "value": "112 h",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "medium",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. The only published per-operation table found. [Read as a search-tool extract; page itself not opened.]",
+   "stage": null,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "TOTAL: Martin factory, second-hand",
+   "value": "about 80 h",
+   "source_url": "https://www.acousticguitarforum.com/forums/showthread.php?t=221611",
+   "confidence": "low",
+   "note": "Visitor's recollection of a tour. [Read as a search-tool extract; page itself not opened.]",
+   "stage": null,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "TOTAL calendar time: K. Yairi",
+   "value": "about 3 months",
+   "source_url": "https://www.yairi.co.jp/about/",
+   "confidence": "high",
+   "note": "Factory of handworkers. [Read as a search-tool extract; page itself not opened.]",
+   "stage": null,
+   "kind": "wait"
+  },
+  {
+   "fact": "TOTAL calendar time: Guitarras Fuentes workshop",
+   "value": "2-3 months",
+   "source_url": "https://www.guitarrasfuentes.com/en/blog/construction-guitar/",
+   "confidence": "medium",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": null,
+   "kind": "wait"
+  },
+  {
+   "fact": "GLUE Titebond Original: open / total assembly time",
+   "value": "4-6 min open; 10-15 min total (70 F, 50% RH)",
+   "source_url": "https://www.titebond.com/product/glues/d4d28015-603f-4dfc-a7d9-f684acc71207",
+   "confidence": "high",
+   "note": "Manufacturer. [Read as a search-tool extract; page itself not opened.]",
+   "stage": null,
+   "kind": "wait"
+  },
+  {
+   "fact": "GLUE Titebond: clamp time, unstressed joint",
+   "value": "30-60 min",
+   "source_url": "https://www.titebond.com/resources/use/glues/faqs",
+   "confidence": "high",
+   "note": "Manufacturer. [Read as a search-tool extract; page itself not opened.]",
+   "stage": null,
+   "kind": "wait"
+  },
+  {
+   "fact": "GLUE Titebond: before stressing, planing or sanding the joint",
+   "value": "24 h",
+   "source_url": "https://www.titebond.com/resources/use/glues/faqs",
+   "confidence": "high",
+   "note": "Manufacturer. Bent laminations: clamp the full 24 h. [Read as a search-tool extract; page itself not opened.]",
+   "stage": null,
+   "kind": "wait"
+  },
+  {
+   "fact": "GLUE Titebond Genuine (liquid) Hide Glue: open / total assembly",
+   "value": "10 min open; 20-30 min total",
+   "source_url": "https://www.titebond.com/print/product/9e9995b4-08eb-4fc6-8254-c47daa20f8ed",
+   "confidence": "high",
+   "note": "Manufacturer's product page. The brochure gives 6-8 / 25-30 min: https://www.titebond.com/downloads/literature/glues/FF1040_Wood_Glues_Brochure.pdf [Read as a search-tool extract; page itself not opened.]",
+   "stage": null,
+   "kind": "wait"
+  },
+  {
+   "fact": "GLUE hot hide glue: working temperature",
+   "value": "140-145 F (60-63 C); above 150 F weakens it",
+   "source_url": "https://www.acousticguitarforum.com/forums/showthread.php?t=116190",
+   "confidence": "medium",
+   "note": "Matches the Japanese 60 C figure. [Read as a search-tool extract; page itself not opened.]",
+   "stage": null,
+   "kind": "step"
+  },
+  {
+   "fact": "GLUE hot hide glue: open time",
+   "value": "about 30 s to 2 min",
+   "source_url": "https://www.acousticguitarforum.com/forums/showthread.php?t=116190",
+   "confidence": "low",
+   "note": "Forum range. Warm the parts and the room to extend it. [Read as a search-tool extract; page itself not opened.]",
+   "stage": null,
+   "kind": "wait"
+  },
+  {
+   "fact": "GLUE hot hide glue: clamp then cure",
+   "value": "clamp at least 2 h; full cure 24 h",
+   "source_url": "https://umgf.com/hide-glue-working-time-and-cure-time-t69964.html",
+   "confidence": "low",
+   "note": "One builder. No manufacturer clamp time found. [Read as a search-tool extract; page itself not opened.]",
+   "stage": null,
+   "kind": "wait"
+  },
+  {
+   "fact": "Dry the wood, store flat and stickered in the build room, then pick quartersawn, straight-grained matched pairs",
+   "value": "ops order: dry > acclimatise > select",
+   "source_url": "https://www.yairi.co.jp/about/process.html",
+   "confidence": "medium",
+   "note": "Drying order from K. Yairi; stickering from a tonewood supplier. Tools: moisture meter, hygrometer, scales. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 1,
+   "kind": "step"
+  },
+  {
+   "fact": "Time to select and tap-test wood",
+   "value": null,
+   "source_url": null,
+   "confidence": "low",
+   "note": "NOT FOUND.",
+   "stage": 1,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Air-drying before the wood is usable",
+   "value": "3-10 years",
+   "source_url": "https://www.yairi.co.jp/about/process.html",
+   "confidence": "high",
+   "note": "K. Yairi: outdoors, then store, then machine drying from 15-20% moisture. Simulate as already done. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 1,
+   "kind": "wait"
+  },
+  {
+   "fact": "Kiln finishing",
+   "value": "7-10 days at 50-60 C, down to about 10-12% moisture",
+   "source_url": "https://guitarsele.com/article/feature/visiting-maker-yairi-guitar/2/",
+   "confidence": "medium",
+   "note": "Reporter's visit to K. Yairi. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 1,
+   "kind": "wait"
+  },
+  {
+   "fact": "Acclimatising a thin top set in the shop",
+   "value": "under 1 week",
+   "source_url": "https://alaskawoods.com/how-to-build-an-acoustic-guitar/",
+   "confidence": "medium",
+   "note": "Supplier, for stock under 1/4 in. Builders often allow 2 weeks. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 1,
+   "kind": "wait"
+  },
+  {
+   "fact": "Moisture has matched the shop",
+   "value": "about 8.5% moisture at 45% RH, 70 F",
+   "source_url": "https://alaskawoods.com/guitar-humidity/",
+   "confidence": "high",
+   "note": "Supplier citing the USDA Wood Handbook table. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 1,
+   "kind": "check"
+  },
+  {
+   "fact": "Open the book, plane both edges together on a shooting board, test against light, glue, clamp with blocks and wedges",
+   "value": "ops order: joint edges > candle test > glue > clamp",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-building-instruments-and-kits/making-an-acoustic-guitar-with-michael-bashkin/",
+   "confidence": "high",
+   "note": "Bashkin uses hot hide glue, blocks and wedges. Japanese tools: long kanna, nikawa. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 2,
+   "kind": "step"
+  },
+  {
+   "fact": "Planing the centre joint, practised builder",
+   "value": "2-15 min",
+   "source_url": "https://www.classicalguitardelcamp.com/viewtopic.php?t=69579",
+   "confidence": "low",
+   "note": "Forum: 'a minute or 2' to 15 min on a bad day; about 60 min as a beginner. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 2,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Joining the top, whole operation",
+   "value": "180 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. Site's own page says about 2 h, and 5 h the first time. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 2,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Joining the back",
+   "value": "120 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 2,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Centre joint in clamps, then before planing",
+   "value": "30-60 min clamped; 24 h before working it",
+   "source_url": "https://www.titebond.com/resources/use/glues/faqs",
+   "confidence": "high",
+   "note": "PVA. Hide glue: see glue entries. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 2,
+   "kind": "wait"
+  },
+  {
+   "fact": "Joint is light-tight when held to a window",
+   "value": "no light visible",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-building-instruments-and-kits/making-an-acoustic-guitar-with-michael-bashkin/",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 2,
+   "kind": "check"
+  },
+  {
+   "fact": "Plane or sand to thickness, checking stiffness as well as thickness",
+   "value": "ops order: flatten show face > plane inside face > measure > flex/deflection test",
+   "source_url": "https://esomogyi.com/articles/specific-top-thickness-in-the-guitar/",
+   "confidence": "medium",
+   "note": "Tools: kanna, caliper or thickness gauge, deflection jig. The order of faces is not sourced. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 3,
+   "kind": "step"
+  },
+  {
+   "fact": "Time to thickness a top by hand plane",
+   "value": null,
+   "source_url": null,
+   "confidence": "low",
+   "note": "NOT FOUND.",
+   "stage": 3,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Thickness in range",
+   "value": "2.4-3.3 mm for a steel-string top",
+   "source_url": "https://esomogyi.com/articles/specific-top-thickness-in-the-guitar/",
+   "confidence": "high",
+   "note": "Stop earlier for stiff wood, later for floppy wood. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 3,
+   "kind": "check"
+  },
+  {
+   "fact": "Stiffness feels right",
+   "value": "barely moves = too thick; flexes easily = needs stiffer bracing",
+   "source_url": "https://www.anzlf.com/viewtopic.php?t=5464",
+   "confidence": "low",
+   "note": "Rule of thumb from one of several deflection-jig threads; exact thread uncertain. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 3,
+   "kind": "check"
+  },
+  {
+   "fact": "Rest time after thicknessing, before bracing",
+   "value": null,
+   "source_url": null,
+   "confidence": "low",
+   "note": "NOT FOUND.",
+   "stage": 3,
+   "kind": "wait"
+  },
+  {
+   "fact": "Mark outline, cut rosette channel and rosette, cut soundhole, saw outline oversize",
+   "value": "tools: mawashibiki, nomi",
+   "source_url": "https://en.wikipedia.org/wiki/Japanese_saw",
+   "confidence": "low",
+   "note": "Only the saw's purpose is sourced. WoodyBlues lists soundhole and rosette AFTER the bracing lines in its table. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 4,
+   "kind": "step"
+  },
+  {
+   "fact": "Cutting the soundhole",
+   "value": "120 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 4,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Fitting the rosette",
+   "value": "120 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 4,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Time to saw the outline",
+   "value": null,
+   "source_url": null,
+   "confidence": "low",
+   "note": "NOT FOUND.",
+   "stage": 4,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Rosette glue",
+   "value": "24 h before levelling",
+   "source_url": "https://www.titebond.com/resources/use/glues/faqs",
+   "confidence": "medium",
+   "note": "Inferred from Titebond's rule not to sand a joint for 24 h. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 4,
+   "kind": "wait"
+  },
+  {
+   "fact": "Soundhole size",
+   "value": "about 4 in (101-102 mm)",
+   "source_url": "https://www.acousticguitarforum.com/forums/showthread.php?t=369746",
+   "confidence": "medium",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 4,
+   "kind": "check"
+  },
+  {
+   "fact": "Notch the X so the two legs interlock, radius the undersides, glue X legs one after the other, then the upper transverse brace, then the rest",
+   "value": "ops order: shape > dry fit > glue X > transverse > small braces",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-building-instruments-and-kits/making-an-acoustic-guitar-with-michael-bashkin/",
+   "confidence": "high",
+   "note": "Clamp in a domed dish with go-bars (Yamaha's tsuzu-bo). [Read as a search-tool extract; page itself not opened.]",
+   "stage": 5,
+   "kind": "step"
+  },
+  {
+   "fact": "Dry the braces just before gluing",
+   "value": "about 1 min in a microwave",
+   "source_url": "https://guitar-repair.main.jp/column/making_c3.html",
+   "confidence": "low",
+   "note": "WoodyBlues tip. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 5,
+   "kind": "step"
+  },
+  {
+   "fact": "Making the top braces",
+   "value": "120 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 5,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Gluing the top braces",
+   "value": "120 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 5,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Making and gluing the back braces",
+   "value": "120 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. 1 h making + 1 h gluing. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 5,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Brace glue",
+   "value": "30-60 min clamped; 24 h before carving",
+   "source_url": "https://www.titebond.com/resources/use/glues/faqs",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 5,
+   "kind": "wait"
+  },
+  {
+   "fact": "Shop air is dry enough before gluing",
+   "value": "40-50% RH",
+   "source_url": "https://www.woodworkingnetwork.com/magazine/glimpse-acoustic-guitar-building",
+   "confidence": "medium",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 5,
+   "kind": "check"
+  },
+  {
+   "fact": "Carve braces a little, tap or run Chladni, repeat",
+   "value": "tools: small kanna, nomi, tone generator, sand, microphone + FFT",
+   "source_url": "https://www.tommillerguitars.com/post/chladni-free-plate-tuning",
+   "confidence": "medium",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 6,
+   "kind": "step"
+  },
+  {
+   "fact": "Carving the top braces",
+   "value": "180 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 6,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Carving the back braces",
+   "value": "60 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 6,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Shaping braces, top and back, experienced builder",
+   "value": "about 120 min",
+   "source_url": "https://www.acousticguitarforum.com/forums/showthread.php?t=304756&page=2",
+   "confidence": "low",
+   "note": "'Maybe two hours for top and back.' Another builder calls bracing the most time-consuming part. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 6,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Time for tap-tuning or Chladni voicing alone",
+   "value": null,
+   "source_url": null,
+   "confidence": "low",
+   "note": "NOT FOUND.",
+   "stage": 6,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Ring+ mode closes into a full ring",
+   "value": "closed ring",
+   "source_url": "https://www.tommillerguitars.com/post/chladni-free-plate-tuning",
+   "confidence": "medium",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 6,
+   "kind": "check"
+  },
+  {
+   "fact": "Ring+ frequency",
+   "value": "about 250 Hz on one builder's braced tops",
+   "source_url": "https://luthiersforum.com/forum/viewtopic.php?t=31529",
+   "confidence": "low",
+   "note": "Use as flavour, not pass/fail. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 6,
+   "kind": "check"
+  },
+  {
+   "fact": "Rest time after voicing, before closing the box",
+   "value": null,
+   "source_url": null,
+   "confidence": "low",
+   "note": "NOT FOUND.",
+   "stage": 6,
+   "kind": "wait"
+  },
+  {
+   "fact": "Thin the sides, wet them, bend the waist, then the bouts, clamp in the mould, then flatten the wavy edges",
+   "value": "ops order: thin > wet > waist > bouts > mould > true up",
+   "source_url": "https://guitar-repair.main.jp/column/making_d1.html",
+   "confidence": "high",
+   "note": "Tools: bending iron, water, mould (about 18 mm plywood). [Read as a search-tool extract; page itself not opened.]",
+   "stage": 7,
+   "kind": "step"
+  },
+  {
+   "fact": "Bending both sides over a hot iron",
+   "value": "300-720 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. Same site: 5 h in the table, about 12 h on the detail page. DISAGREEMENT. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 7,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Fixing the sides in the mould",
+   "value": "60 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 7,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Machine bending: heat cycle per side",
+   "value": "10-15 min",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/bending-sides/robbie-obrien-demonstrates-the-stewmac-side-bender/",
+   "confidence": "high",
+   "note": "After reaching temperature. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 7,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Cooling in a bending machine or mould before removal",
+   "value": "60-90 min",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-building-instruments-and-kits/making-an-acoustic-guitar-with-michael-bashkin/",
+   "confidence": "high",
+   "note": "Michael Bashkin. StewMac's machine manual says only 10-15 min to set and cool: https://www.stewmac.com/globalassets/video-and-ideas/online-resources/building-instruments/stewmac-acoustic-guitar-side-bending-system-instructions/stewmac-acoustic-side-bending-system-instructions.pdf [Read as a search-tool extract; page itself not opened.]",
+   "stage": 7,
+   "kind": "wait"
+  },
+  {
+   "fact": "After hot-iron bending: drying on a rack",
+   "value": "about 2 days",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-building-instruments-and-kits/bending-sides-with-a-bending-iron/",
+   "confidence": "high",
+   "note": "'A couple of days.' [Read as a search-tool extract; page itself not opened.]",
+   "stage": 7,
+   "kind": "wait"
+  },
+  {
+   "fact": "Side sits in the mould without force; edges flat",
+   "value": "visual",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-building-instruments-and-kits/making-an-acoustic-guitar-with-michael-bashkin/",
+   "confidence": "medium",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 7,
+   "kind": "check"
+  },
+  {
+   "fact": "Glue in head and end blocks, trim side height to the dome, glue linings, glue the top, add side supports, glue the back, then purfling and binding",
+   "value": "ops order as listed",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "high",
+   "note": "Order from WoodyBlues. Yamaha glues the top first, then the back. Tools: about 30 spool clamps, nikawa. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 8,
+   "kind": "step"
+  },
+  {
+   "fact": "Neck block, end block and gluing both in",
+   "value": "300 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. 2 + 2 + 1 h. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 8,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Trimming side height",
+   "value": "60 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 8,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Fitting the linings",
+   "value": "120 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 8,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Gluing the top to the sides",
+   "value": "120-180 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. Table 2 h, detail page about 3 h. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 8,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Side supports against cracks",
+   "value": "120 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 8,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Gluing the back to the sides",
+   "value": "120-180 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. Table 2 h, detail page 3 h. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 8,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Purfling",
+   "value": "180 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 8,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Binding",
+   "value": "120-240 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. Detail page 2 h, table 4 h. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 8,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Top or back in clamps",
+   "value": "1 day each",
+   "source_url": "https://guitar-repair.main.jp/column/making_e1.html",
+   "confidence": "medium",
+   "note": "Yamaha's factory frame: 90-120 min: https://www.yamaha.com/ja/musical_instrument_guide/acoustic_guitar/manufacturing/manufacturing003.html [Read as a search-tool extract; page itself not opened.]",
+   "stage": 8,
+   "kind": "wait"
+  },
+  {
+   "fact": "Neck block and linings",
+   "value": "overnight (Triple-O kit: 4 h for linings)",
+   "source_url": "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/building-instruments/om-guitar-kit-instructions/5283.doc.0219.pdf",
+   "confidence": "high",
+   "note": "Neck block from the dreadnought kit sheet; 4 h from https://www.stewmac.com/globalassets/video-and-ideas/online-resources/building-instruments/triple-o-guitar-kit-instructions/download-triple-o-guitar-kit-instructions [Read as a search-tool extract; page itself not opened.]",
+   "stage": 8,
+   "kind": "wait"
+  },
+  {
+   "fact": "Binding tape",
+   "value": "6-8 h with solvent cement; 1 day per WoodyBlues",
+   "source_url": "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/building-instruments/dreadnought-guitar-kit-instructions/download-dreadnought-guitar-kit-instructions",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 8,
+   "kind": "wait"
+  },
+  {
+   "fact": "No gaps; tap the closed box and record air and top resonances",
+   "value": "air about 100 Hz, top about 180-190 Hz once bridged and strung",
+   "source_url": "https://www.researchgate.net/publication/290829587_Tuning_discrete_models_using_measured_FRF_data",
+   "confidence": "medium",
+   "note": "Values are for finished guitars; the unstrung box will differ. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 8,
+   "kind": "check"
+  },
+  {
+   "fact": "Rough the neck, fit truss rod, fit the joint, set the angle by trimming the heel, make and slot the fretboard, glue it on, shape the neck, press frets, level and crown",
+   "value": "ops order as listed",
+   "source_url": "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/building-instruments/body-built-acoustic-guitar-kit-instructions/body-built-acoustic-guitar-kit-instructions",
+   "confidence": "medium",
+   "note": "Orders vary: K. Yairi frets AFTER the finish for board accuracy: https://www.yairi.co.jp/about/process.html [Read as a search-tool extract; page itself not opened.]",
+   "stage": 9,
+   "kind": "step"
+  },
+  {
+   "fact": "Making the neck",
+   "value": "900 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 9,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Fitting the neck to the body",
+   "value": "180 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 9,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Making the fretboard",
+   "value": "120 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 9,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Fretting",
+   "value": "120 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 9,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Gluing the fretboard to the neck",
+   "value": "120 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 9,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Carving the neck profile, professional",
+   "value": "60-120 min",
+   "source_url": "http://www.anzlf.com/viewtopic.php?t=8481",
+   "confidence": "low",
+   "note": "Students 2-8 h. WoodyBlues detail page: 2 h. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 9,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Whole neck and fretboard, one hand-tool maker",
+   "value": "24 h",
+   "source_url": "https://www.classicalguitardelcamp.com/viewtopic.php?t=69579",
+   "confidence": "low",
+   "note": "Classical, V-joint, bound head. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 9,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Cutting fret slots",
+   "value": "60-70 min by hand; about 8 min with a saw jig",
+   "source_url": "http://www.anzlf.com/viewtopic.php?t=7308",
+   "confidence": "low",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 9,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Installing (and levelling) frets, professional",
+   "value": "about 120 min",
+   "source_url": "https://www.thegearpage.net/board/index.php?threads/how-long-should-it-take-a-luthier-to-install-frets-on-a-neck-and-cut-a-nut.1962946/",
+   "confidence": "low",
+   "note": "Forum. Nut about 60 min more. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 9,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Fretboard glue",
+   "value": "overnight",
+   "source_url": "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/building-instruments/dreadnought-guitar-kit-instructions/download-dreadnought-guitar-kit-instructions",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 9,
+   "kind": "wait"
+  },
+  {
+   "fact": "Dovetail neck joint in clamps",
+   "value": "4-6 h",
+   "source_url": "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/building-instruments/jumbo-45-acoustic-guitar-kit-instructions/jumbo-45-acoustic-guitar-kit-instructions.-updated-6.24.pdf",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 9,
+   "kind": "wait"
+  },
+  {
+   "fact": "Letting the carved neck rest",
+   "value": "at least 20 days",
+   "source_url": "https://www.acousticguitarforum.com/forums/showthread.php?t=304756&page=2",
+   "confidence": "low",
+   "note": "One poster reporting Brazilian builders' habit. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 9,
+   "kind": "wait"
+  },
+  {
+   "fact": "Straightedge on the board meets the top of the bridge",
+   "value": "touching, not above or below",
+   "source_url": "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/building-instruments/body-built-acoustic-guitar-kit-instructions/body-built-acoustic-guitar-kit-instructions",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 9,
+   "kind": "check"
+  },
+  {
+   "fact": "Fret rocker does not rock anywhere",
+   "value": "no rock",
+   "source_url": "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/fretting/fret-level--dress-tool-set-instructions/fret-level--dress-deluxe-tool-set-instructions",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 9,
+   "kind": "check"
+  },
+  {
+   "fact": "Sand, seal and fill pores, build coats, level, cure, wet-sand from 800 grit up, buff",
+   "value": "ops order as listed",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-instrument-finishing-and-finish-repair/nitrocellulose-finishing-schedule/",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 10,
+   "kind": "step"
+  },
+  {
+   "fact": "Whole finish",
+   "value": "1200 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. Separate lacquer page says 3 h of spraying work. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 10,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "French polishing, whole guitar",
+   "value": "8-40 h (8; 12-15; 30; 40)",
+   "source_url": "https://www.classicalguitardelcamp.com/viewtopic.php?t=28168",
+   "confidence": "low",
+   "note": "Four different forum makers. DISAGREEMENT. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 10,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Hands-on time for an urushi finish on a guitar",
+   "value": null,
+   "source_url": null,
+   "confidence": "low",
+   "note": "NOT FOUND.",
+   "stage": 10,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Nitro: spraying rhythm",
+   "value": "4-10 coats, 2-3 per day, 1-2 h apart",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-instrument-finishing-and-finish-repair/nitrocellulose-finishing-schedule/",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 10,
+   "kind": "wait"
+  },
+  {
+   "fact": "Nitro: cure before final sanding and buffing",
+   "value": "10-14 days",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-instrument-finishing-and-finish-repair/colortone-aerosol-guitar-lacquers/",
+   "confidence": "high",
+   "note": "Bashkin: 10 days minimum, four weeks better. WoodyBlues: 2 weeks. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 10,
+   "kind": "wait"
+  },
+  {
+   "fact": "French polish: cure before rub-out",
+   "value": "14-28 days, after about 3 days of application",
+   "source_url": "https://www.hillguitar.com/post/tech-notes-french-polish-acoustic-guitar-magazine-article",
+   "confidence": "high",
+   "note": "Hill Guitar. WoodyBlues waits only about 4 days. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 10,
+   "kind": "wait"
+  },
+  {
+   "fact": "Urushi: per wiped coat",
+   "value": "1-2 days in the damp cabinet, 3-5 coats",
+   "source_url": "https://class1.jp/kenzai-digest/detail/urushi-01/",
+   "confidence": "medium",
+   "note": "General fuki-urushi, not guitar-specific; coats and drying from two pages. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 10,
+   "kind": "wait"
+  },
+  {
+   "fact": "Urushi: until it resists marks",
+   "value": "about 4 weeks to resist a fingernail; about 2 months to pencil 1H",
+   "source_url": "https://class1.jp/kenzai-digest/detail/urushi-01/",
+   "confidence": "medium",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 10,
+   "kind": "wait"
+  },
+  {
+   "fact": "Finish does not drag or soften when buffed",
+   "value": "no drag",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-instrument-finishing-and-finish-repair/colortone-aerosol-guitar-lacquers/",
+   "confidence": "high",
+   "note": "Uncured lacquer softens with friction. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 10,
+   "kind": "check"
+  },
+  {
+   "fact": "Locate and glue the bridge, fit tuners, make nut and saddle, fit pins, string, tune",
+   "value": "ops order as listed",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 11,
+   "kind": "step"
+  },
+  {
+   "fact": "Making the bridge",
+   "value": "240 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 11,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Gluing the bridge",
+   "value": "60 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 11,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Tuner holes and tuners",
+   "value": "180 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. 2 + 1 h. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 11,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Making and fitting the nut",
+   "value": "180 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. 2 + 1 h. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 11,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Making and fitting the saddle",
+   "value": "120 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. 1 + 1 h. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 11,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Bridge pins, end pin and pickguard",
+   "value": "180 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. 1 h each. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 11,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Time to put on a set of strings",
+   "value": null,
+   "source_url": null,
+   "confidence": "low",
+   "note": "NOT FOUND.",
+   "stage": 11,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Bridge glue before stringing",
+   "value": "at least 24 h",
+   "source_url": "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/building-instruments/om-guitar-kit-instructions/5283.doc.0219.pdf",
+   "confidence": "high",
+   "note": "Luthier James Lister: 12 h minimum, 24 preferred: https://www.classicalguitardelcamp.com/viewtopic.php?t=75839 [Read as a search-tool extract; page itself not opened.]",
+   "stage": 11,
+   "kind": "wait"
+  },
+  {
+   "fact": "New steel strings settling",
+   "value": "hours; usually stable by next day",
+   "source_url": "https://www.acousticguitarforum.com/forums/showthread.php?t=279036",
+   "confidence": "low",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 11,
+   "kind": "wait"
+  },
+  {
+   "fact": "New guitar settling under tension before final setup",
+   "value": "1 week to 1 month",
+   "source_url": "https://www.acousticguitarforum.com/forums/showthread.php?t=511462",
+   "confidence": "low",
+   "note": "Owners' opinions about bought guitars. Nothing found from luthiers about their own new builds. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 11,
+   "kind": "wait"
+  },
+  {
+   "fact": "Holds pitch",
+   "value": "tuned to pitch before any measuring",
+   "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dwafd01159/SC-Service-Kit-2024.pdf",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 11,
+   "kind": "check"
+  },
+  {
+   "fact": "Tune > relief > level any high frets > action at saddle > nut slots > intonation > retune and recheck",
+   "value": "ops order as listed",
+   "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dwafd01159/SC-Service-Kit-2024.pdf",
+   "confidence": "high",
+   "note": "Martin's order plus fret and nut steps from StewMac and Japanese guides. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 12,
+   "kind": "step"
+  },
+  {
+   "fact": "Fret adjustment",
+   "value": "60 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 12,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "Nut and saddle adjustment",
+   "value": "120 min",
+   "source_url": "https://guitar-repair.main.jp/column/making_a8.html",
+   "confidence": "low",
+   "note": "WoodyBlues, Gifu: a repair shop's estimate table assuming LOW skill but nearly all power tools, waits excluded. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 12,
+   "kind": "hands_on"
+  },
+  {
+   "fact": "After a truss-rod change",
+   "value": "retune and leave for a few days, adjust in small steps",
+   "source_url": "https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q11242224951",
+   "confidence": "low",
+   "note": "Q&A site. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 12,
+   "kind": "wait"
+  },
+  {
+   "fact": "Relief",
+   "value": "0.08-0.13 mm at the 5th fret, max 0.20 mm",
+   "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dwafd01159/SC-Service-Kit-2024.pdf",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 12,
+   "kind": "check"
+  },
+  {
+   "fact": "Action at the 12th fret",
+   "value": "treble 1.40-1.65 mm; bass 2.03-2.29 mm",
+   "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dwafd01159/SC-Service-Kit-2024.pdf",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 12,
+   "kind": "check"
+  },
+  {
+   "fact": "First-fret clearance",
+   "value": "bass about 0.51 mm; treble 0.25 mm",
+   "source_url": "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-guitar-nut-and-saddle-setup-and-repair/nut-making-and-setup/",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 12,
+   "kind": "check"
+  },
+  {
+   "fact": "Intonation",
+   "value": "12th-fret harmonic equals fretted note on a strobe tuner",
+   "source_url": "https://www.gibson.com/blogs/gibson-gazette/tuning-harmony-the-road-to-mastering-acoustic-guitar-intonation",
+   "confidence": "high",
+   "note": "A pass tolerance in cents: not found. [Read as a search-tool extract; page itself not opened.]",
+   "stage": 12,
+   "kind": "check"
+  },
+  {
+   "fact": "Humidity at final setup",
+   "value": "45-55% RH",
+   "source_url": "https://www.martinguitar.com/faqs.html",
+   "confidence": "high",
+   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "stage": 12,
+   "kind": "check"
+  }
+ ]
+}

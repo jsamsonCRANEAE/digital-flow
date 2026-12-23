@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+build/
+*.blend1
+.pytest_cache/

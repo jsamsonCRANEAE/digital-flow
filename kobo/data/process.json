@@ -1,0 +1,964 @@
+[
+ {
+  "kanji": "選木",
+  "romaji": "senboku",
+  "name": "Choose the wood",
+  "goal": "A dry, quartersawn, matched top set and a back-and-sides set, settled to the shop.",
+  "ops": [
+   {
+    "do": "Check the shop air. Hold 45% relative humidity, within 40-50%, for the whole build.",
+    "tools": [
+     "hygrometer"
+    ],
+    "minutes": [
+     5,
+     10
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "40-50% RH on a checked hygrometer",
+    "hazard": "",
+    "why": "Wood glued up damp shrinks later and cracks."
+   },
+   {
+    "do": "Read the end grain: rings near vertical (quartersawn), lines straight along the full length, no runout.",
+    "tools": [
+     "loupe"
+    ],
+    "minutes": [
+     15,
+     30
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Rings within about 10 degrees of vertical",
+    "hazard": "",
+    "why": "Cross-grain stiffness collapses when the rings lean."
+   },
+   {
+    "do": "Weigh and measure the blank for density, then flex and tap it. Hold at a node, tap at an antinode.",
+    "tools": [
+     "digital_caliper",
+     "scale",
+     "tuning_fork"
+    ],
+    "minutes": [
+     15,
+     30
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Density and tap tone recorded",
+    "hazard": "",
+    "why": "You are choosing stiffness for weight, not a species name."
+   },
+   {
+    "do": "Sticker the boards in the shop until their weight stops changing.",
+    "tools": [
+     "scale"
+    ],
+    "minutes": [
+     5,
+     10
+    ],
+    "basis": "E",
+    "wait_h": 168,
+    "check": "Same weight on two checks a few days apart, about 8.5% moisture at 45% RH",
+    "hazard": "",
+    "why": ""
+   }
+  ]
+ },
+ {
+  "kanji": "矧ぎ",
+  "romaji": "hagi",
+  "name": "Join the bookmatch",
+  "goal": "Two mirrored leaves become one plate with an invisible seam.",
+  "ops": [
+   {
+    "do": "Open the leaves like a book and put the tighter grain at the centre.",
+    "tools": [
+     "kiridashi"
+    ],
+    "minutes": [
+     5,
+     15
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Grain mirrors across the seam",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Plane both edges together on the shooting board, pulling the kanna.",
+    "tools": [
+     "kanna",
+     "shooting_board"
+    ],
+    "minutes": [
+     2,
+     15
+    ],
+    "basis": "S",
+    "wait_h": 0,
+    "check": "No light through the closed joint held to a window",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Glue the seam and wedge it flat.",
+    "tools": [
+     "glue_pot",
+     "wedges"
+    ],
+    "minutes": [
+     30,
+     60
+    ],
+    "basis": "E",
+    "wait_h": 24,
+    "check": "Even squeeze-out; 30-60 min clamped, 24 h before planing",
+    "hazard": "",
+    "why": "Titebond gives 4-6 min open time; hot hide glue about 1-2 min."
+   },
+   {
+    "do": "Join the back the same way, with a centre strip.",
+    "tools": [
+     "kanna",
+     "glue_pot",
+     "wedges"
+    ],
+    "minutes": [
+     120,
+     120
+    ],
+    "basis": "S",
+    "wait_h": 24,
+    "check": "No light through the joint",
+    "hazard": "",
+    "why": ""
+   }
+  ]
+ },
+ {
+  "kanji": "鉋",
+  "romaji": "kanna",
+  "name": "Plane to thickness",
+  "goal": "The top reaches the thickness its own stiffness asks for.",
+  "ops": [
+   {
+    "do": "Flatten the show face with a finely set kanna, working with the grain.",
+    "tools": [
+     "kanna",
+     "planing_stop"
+    ],
+    "minutes": [
+     30,
+     60
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Straightedge shows no light",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Turn it over and plane the inside face down in stages. Measure every few passes.",
+    "tools": [
+     "kanna",
+     "thickness_caliper"
+    ],
+    "minutes": [
+     45,
+     120
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Steel-string top 2.4-3.3 mm; thinner only if the plate is stiff",
+    "hazard": "",
+    "why": "Bending stiffness goes with the cube of thickness: 10% thinner is 27% less stiff."
+   },
+   {
+    "do": "Test stiffness: load the plate and read the dip.",
+    "tools": [
+     "deflection_jig"
+    ],
+    "minutes": [
+     10,
+     20
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Compare with your own record of past tops",
+    "hazard": "",
+    "why": "Published load and dip targets are only weakly sourced. Your own log is the reference."
+   },
+   {
+    "do": "Plane the back to about 2.6 mm and the sides to 2.0-2.2 mm.",
+    "tools": [
+     "kanna",
+     "thickness_caliper"
+    ],
+    "minutes": [
+     60,
+     150
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Back even within 0.1 mm; sides 2.0-2.2 mm",
+    "hazard": "Rosewood, ebony and cedar dust are sensitisers. Extract the dust and wear a respirator.",
+    "why": ""
+   }
+  ]
+ },
+ {
+  "kanji": "挽き",
+  "romaji": "hiki",
+  "name": "Inlay the rosette, saw the outline",
+  "goal": "Rosette in, soundhole open, plate sawn just outside the line.",
+  "ops": [
+   {
+    "do": "Mark the centreline, outline, soundhole centre and bridge line.",
+    "tools": [
+     "sashigane",
+     "sumitsubo",
+     "kiridashi"
+    ],
+    "minutes": [
+     20,
+     40
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Saddle line one scale length plus compensation from the nut",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Cut the rosette channel, inlay the rosette, glue it and level it.",
+    "tools": [
+     "nomi_6",
+     "scraper"
+    ],
+    "minutes": [
+     120,
+     120
+    ],
+    "basis": "S",
+    "wait_h": 24,
+    "check": "Flush to the touch",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Cut the soundhole.",
+    "tools": [
+     "mawashibiki"
+    ],
+    "minutes": [
+     120,
+     120
+    ],
+    "basis": "S",
+    "wait_h": 0,
+    "check": "100-102 mm across, clear of the rosette",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Saw the outline 3-5 mm outside the line, on the pull stroke.",
+    "tools": [
+     "mawashibiki"
+    ],
+    "minutes": [
+     30,
+     60
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Line still visible all round",
+    "hazard": "",
+    "why": ""
+   }
+  ]
+ },
+ {
+  "kanji": "力木",
+  "romaji": "chikaragi",
+  "name": "Brace the top and back",
+  "goal": "Quartersawn spruce braces, radiused and glued.",
+  "ops": [
+   {
+    "do": "Split and saw the brace stock so the rings run vertically.",
+    "tools": [
+     "nomi_24",
+     "ryoba",
+     "kanna"
+    ],
+    "minutes": [
+     120,
+     120
+    ],
+    "basis": "S",
+    "wait_h": 0,
+    "check": "No runout; rings vertical",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Shape the undersides to the dome: about 7.6 m radius for the top, 4.6 m for the back.",
+    "tools": [
+     "kanna",
+     "radius_dish"
+    ],
+    "minutes": [
+     45,
+     90
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Brace meets the dish with no light",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Half-lap the X so both legs interlock tightly.",
+    "tools": [
+     "dozuki",
+     "nomi_6",
+     "nomi_12"
+    ],
+    "minutes": [
+     30,
+     60
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Hand-tight, flush at the crossing",
+    "hazard": "",
+    "why": "A loose lap is a hinge under the bridge."
+   },
+   {
+    "do": "Check the air is 40-50% RH, or slightly drier, and glue the X.",
+    "tools": [
+     "glue_pot",
+     "go_bar_deck",
+     "go_bar",
+     "hygrometer"
+    ],
+    "minutes": [
+     60,
+     60
+    ],
+    "basis": "S",
+    "wait_h": 1,
+    "check": "30-60 min clamped, continuous thin squeeze-out",
+    "hazard": "",
+    "why": "Braces glued in damp air flatten the dome later."
+   },
+   {
+    "do": "Glue the bridge plate, transverse brace, tone bars and finger braces.",
+    "tools": [
+     "glue_pot",
+     "go_bar_deck",
+     "go_bar"
+    ],
+    "minutes": [
+     60,
+     60
+    ],
+    "basis": "S",
+    "wait_h": 24,
+    "check": "24 h before carving",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Brace the back.",
+    "tools": [
+     "glue_pot",
+     "go_bar_deck",
+     "go_bar"
+    ],
+    "minutes": [
+     120,
+     120
+    ],
+    "basis": "S",
+    "wait_h": 24,
+    "check": "Back holds its arch",
+    "hazard": "",
+    "why": ""
+   }
+  ]
+ },
+ {
+  "kanji": "響",
+  "romaji": "hibiki",
+  "name": "Voice the top",
+  "goal": "Take away only the wood that is holding the sound back.",
+  "ops": [
+   {
+    "do": "Carve the braces to rough profile. Taper the ends to about 2.5 mm.",
+    "tools": [
+     "nomi_24",
+     "small_kanna"
+    ],
+    "minutes": [
+     90,
+     180
+    ],
+    "basis": "S",
+    "wait_h": 0,
+    "check": "Ends about 2.5 mm where they meet the lining",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Support the plate at its nodes, drive it and watch the sand settle.",
+    "tools": [
+     "tone_generator",
+     "sand"
+    ],
+    "minutes": [
+     30,
+     60
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Ring mode closes in the lower bout",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Shave, tap, listen, write it down. Repeat.",
+    "tools": [
+     "small_kanna",
+     "microphone"
+    ],
+    "minutes": [
+     60,
+     120
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Peaks recorded for this top; stop when each pass changes little",
+    "hazard": "",
+    "why": "A brace planed from 6.0 to 4.5 mm keeps only 42% of its stiffness. You cannot put it back."
+   }
+  ]
+ },
+ {
+  "kanji": "曲げ",
+  "romaji": "mage",
+  "name": "Bend the sides",
+  "goal": "Two flat strips take the shape of the mould.",
+  "ops": [
+   {
+    "do": "Mark the waist and bouts on each strip. Soak plain wood; only mist figured wood.",
+    "tools": [
+     "bucket",
+     "kiridashi"
+    ],
+    "minutes": [
+     15,
+     40
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Waist lines match the mould",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Heat the iron to 175-200 C. Bend the waist first, then the lower and upper bouts.",
+    "tools": [
+     "bending_iron"
+    ],
+    "minutes": [
+     300,
+     720
+    ],
+    "basis": "S",
+    "wait_h": 48,
+    "check": "Sits in the mould without force",
+    "hazard": "Burn hazard. Keep the wood moving or it scorches.",
+    "why": "Moist lignin softens near 80-100 C and sets again as it cools."
+   },
+   {
+    "do": "Clamp the sides in the mould to dry.",
+    "tools": [
+     "mould",
+     "cam_clamp"
+    ],
+    "minutes": [
+     60,
+     60
+    ],
+    "basis": "S",
+    "wait_h": 24,
+    "check": "No springback when released",
+    "hazard": "",
+    "why": ""
+   }
+  ]
+ },
+ {
+  "kanji": "箱",
+  "romaji": "hako",
+  "name": "Close the box",
+  "goal": "Blocks, linings, top and back become one body.",
+  "ops": [
+   {
+    "do": "Glue in the neck block and tail block.",
+    "tools": [
+     "glue_pot",
+     "cam_clamp"
+    ],
+    "minutes": [
+     300,
+     300
+    ],
+    "basis": "S",
+    "wait_h": 12,
+    "check": "Square to the centreline",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Trim the sides to the dome: 86 mm deep at the neck, 105 mm at the tail.",
+    "tools": [
+     "small_kanna",
+     "radius_dish"
+    ],
+    "minutes": [
+     60,
+     60
+    ],
+    "basis": "S",
+    "wait_h": 0,
+    "check": "Rim touches the dish all round",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Glue in the kerfed linings and side supports.",
+    "tools": [
+     "spool_clamp",
+     "glue_pot"
+    ],
+    "minutes": [
+     240,
+     240
+    ],
+    "basis": "S",
+    "wait_h": 12,
+    "check": "No gaps",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Glue on the top.",
+    "tools": [
+     "spool_clamp",
+     "glue_pot"
+    ],
+    "minutes": [
+     120,
+     180
+    ],
+    "basis": "S",
+    "wait_h": 24,
+    "check": "Even clamp pressure, brace ends seated",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Sign the inside. Glue on the back.",
+    "tools": [
+     "spool_clamp",
+     "glue_pot"
+    ],
+    "minutes": [
+     120,
+     180
+    ],
+    "basis": "S",
+    "wait_h": 24,
+    "check": "Even squeeze-out all round",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Rout the edges and fit purfling and binding.",
+    "tools": [
+     "nomi_6",
+     "scraper",
+     "rope"
+    ],
+    "minutes": [
+     300,
+     420
+    ],
+    "basis": "S",
+    "wait_h": 24,
+    "check": "No gap at the waist",
+    "hazard": "",
+    "why": ""
+   }
+  ]
+ },
+ {
+  "kanji": "棹",
+  "romaji": "sao",
+  "name": "Neck and frets",
+  "goal": "A straight neck at the right angle, with twenty level frets.",
+  "ops": [
+   {
+    "do": "Rough out the neck, fit the truss rod, and cut the joint.",
+    "tools": [
+     "ryoba",
+     "nomi_12",
+     "kanna"
+    ],
+    "minutes": [
+     900,
+     900
+    ],
+    "basis": "S",
+    "wait_h": 0,
+    "check": "Rod turns freely",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Set the neck angle by trimming the heel.",
+    "tools": [
+     "nomi_24",
+     "straightedge"
+    ],
+    "minutes": [
+     180,
+     180
+    ],
+    "basis": "S",
+    "wait_h": 0,
+    "check": "Straightedge along the fret plane just meets the top of the bridge",
+    "hazard": "",
+    "why": "This one check decides whether the finished guitar can have low action."
+   },
+   {
+    "do": "Slot the fretboard from the formula, radius it, and glue it on.",
+    "tools": [
+     "dozuki",
+     "radius_block"
+    ],
+    "minutes": [
+     240,
+     240
+    ],
+    "basis": "S",
+    "wait_h": 12,
+    "check": "Each slot within 0.1 mm of position, measured from the nut",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Carve the neck and let it rest.",
+    "tools": [
+     "kanna",
+     "scraper"
+    ],
+    "minutes": [
+     60,
+     120
+    ],
+    "basis": "S",
+    "wait_h": 480,
+    "check": "Still straight after resting",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Press or tap in the frets, then level, crown and polish.",
+    "tools": [
+     "fret_hammer",
+     "fret_rocker"
+    ],
+    "minutes": [
+     120,
+     240
+    ],
+    "basis": "S",
+    "wait_h": 0,
+    "check": "Fret rocker finds no high fret",
+    "hazard": "",
+    "why": ""
+   }
+  ]
+ },
+ {
+  "kanji": "塗り",
+  "romaji": "nuri",
+  "name": "Finish",
+  "goal": "The thinnest film that protects the wood.",
+  "ops": [
+   {
+    "do": "Mask the bridge and fretboard areas. Scrape, sand and fill the pores.",
+    "tools": [
+     "scraper"
+    ],
+    "minutes": [
+     240,
+     480
+    ],
+    "basis": "E",
+    "wait_h": 24,
+    "check": "No scratches under a raking light",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Wipe on thin coats of urushi, curing each one in the damp cabinet.",
+    "tools": [
+     "hake",
+     "tampo",
+     "urushi_bowl"
+    ],
+    "minutes": [
+     240,
+     480
+    ],
+    "basis": "E",
+    "wait_h": 144,
+    "check": "Each coat dry before the next: 1-2 days at 20-28 C, 65-85% RH",
+    "hazard": "Raw urushi causes severe allergic dermatitis. Beginners should use shellac or a hard-wax oil.",
+    "why": "Urushi hardens by an enzyme that needs damp air."
+   },
+   {
+    "do": "Return the guitar to 45% RH and let the finish harden.",
+    "tools": [
+     "hygrometer"
+    ],
+    "minutes": [
+     5,
+     5
+    ],
+    "basis": "E",
+    "wait_h": 672,
+    "check": "A fingernail leaves no mark",
+    "hazard": "",
+    "why": "The damp cabinet swells the wood. Bring it down slowly."
+   },
+   {
+    "do": "Level and polish.",
+    "tools": [
+     "tampo"
+    ],
+    "minutes": [
+     120,
+     240
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Even reflection",
+    "hazard": "",
+    "why": ""
+   }
+  ]
+ },
+ {
+  "kanji": "弦",
+  "romaji": "gen",
+  "name": "Bridge and strings",
+  "goal": "The guitar comes up to 714 newtons for the first time.",
+  "ops": [
+   {
+    "do": "Locate the bridge from the scale length, not from the body. Scrape the finish under it to bare wood.",
+    "tools": [
+     "sashigane",
+     "scraper"
+    ],
+    "minutes": [
+     45,
+     90
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Saddle setback about 1.6 mm treble, 4.0 mm bass, and square to the centreline",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Glue and clamp the bridge.",
+    "tools": [
+     "glue_pot",
+     "cam_clamp"
+    ],
+    "minutes": [
+     60,
+     60
+    ],
+    "basis": "S",
+    "wait_h": 24,
+    "check": "No gap at the wings; 24 h before stringing",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Fit the tuners, nut, saddle and pins.",
+    "tools": [
+     "nut_file",
+     "nomi_6"
+    ],
+    "minutes": [
+     360,
+     480
+    ],
+    "basis": "S",
+    "wait_h": 0,
+    "check": "Pins seat; saddle fits without rocking",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "String up in steps and tune to pitch. Let it settle.",
+    "tools": [
+     "string_winder",
+     "strobe_tuner",
+     "cutters"
+    ],
+    "minutes": [
+     30,
+     60
+    ],
+    "basis": "E",
+    "wait_h": 168,
+    "check": "Holds pitch overnight",
+    "hazard": "A string under tension can whip. Protect your eyes.",
+    "why": "Bring all six up together so the neck loads evenly."
+   }
+  ]
+ },
+ {
+  "kanji": "調整",
+  "romaji": "chosei",
+  "name": "Calibrate",
+  "goal": "Measured, in the right order, until it plays in tune everywhere.",
+  "ops": [
+   {
+    "do": "Tune to pitch. Every measurement below is meaningless unless the strings are at pitch.",
+    "tools": [
+     "strobe_tuner",
+     "hygrometer"
+    ],
+    "minutes": [
+     10,
+     15
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "All six within 1 cent; room 45-55% RH",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Set the neck relief with the truss rod, in quarter turns.",
+    "tools": [
+     "notched_straightedge",
+     "feeler_gauges",
+     "allen_key"
+    ],
+    "minutes": [
+     15,
+     30
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "0.10 mm at the middle of the neck (0.08-0.20 mm)",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Find and level any high fret.",
+    "tools": [
+     "fret_rocker"
+    ],
+    "minutes": [
+     60,
+     60
+    ],
+    "basis": "S",
+    "wait_h": 0,
+    "check": "No rock anywhere",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Set the action at the 12th fret by taking wood off the bottom of the saddle.",
+    "tools": [
+     "action_gauge"
+    ],
+    "minutes": [
+     60,
+     60
+    ],
+    "basis": "S",
+    "wait_h": 0,
+    "check": "Bass 2.0-2.3 mm, treble 1.4-1.65 mm",
+    "hazard": "",
+    "why": "Remove twice as much at the saddle as you want at the 12th fret."
+   },
+   {
+    "do": "File the nut slots.",
+    "tools": [
+     "nut_file",
+     "feeler_gauges"
+    ],
+    "minutes": [
+     60,
+     60
+    ],
+    "basis": "S",
+    "wait_h": 0,
+    "check": "Open string clears fret 1 by about 0.5 mm bass, 0.25 mm treble",
+    "hazard": "",
+    "why": ""
+   },
+   {
+    "do": "Compare the 12th-fret harmonic with the fretted note, and file the saddle crown to match.",
+    "tools": [
+     "strobe_tuner",
+     "nut_file"
+    ],
+    "minutes": [
+     30,
+     60
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Within 2 cents on every string",
+    "hazard": "",
+    "why": "Fretted note sharp: move the contact point away from the nut."
+   },
+   {
+    "do": "Retune and check every number again. Write it in the log.",
+    "tools": [
+     "strobe_tuner",
+     "feeler_gauges",
+     "action_gauge"
+    ],
+    "minutes": [
+     15,
+     30
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "All checks pass twice in a row",
+    "hazard": "",
+    "why": ""
+   }
+  ]
+ }
+]

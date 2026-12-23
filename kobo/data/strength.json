@@ -1,0 +1,415 @@
+{
+ "sitka_spruce": {
+  "MOR_MPa": {
+   "value": 70.3,
+   "source": "https://www.fpl.fs.usda.gov/documnts/TechSheets/SoftwoodNA/pdf_files/piceasitchmet.pdf",
+   "note": "Search extract only, page not opened. USDA TechSheet, dry row (10,200 psi). wood-database 70.0."
+  },
+  "comp_parallel_MPa": {
+   "value": 38.7,
+   "source": "https://www.fpl.fs.usda.gov/documnts/TechSheets/SoftwoodNA/pdf_files/piceasitchmet.pdf",
+   "note": "Search extract only, page not opened. USDA TechSheet, dry row (5,610 psi). wood-database 38.2."
+  },
+  "comp_perp_MPa": {
+   "value": 4.0,
+   "source": "https://www.fpl.fs.usda.gov/documnts/TechSheets/SoftwoodNA/pdf_files/piceasitchmet.pdf",
+   "note": "Search extract only, page not opened. USDA TechSheet, dry row (580 psi). Fibre stress at proportional limit, not a crushing load. Canadian-grown row 4.1."
+  },
+  "shear_parallel_MPa": {
+   "value": 7.93,
+   "source": "https://www.fpl.fs.usda.gov/documnts/TechSheets/SoftwoodNA/pdf_files/piceasitchmet.pdf",
+   "note": "Search extract only, page not opened. USDA TechSheet, dry row (1,150 psi). The 6.8 also in the handbook is the Canadian-grown row."
+  },
+  "tension_perp_MPa": null
+ },
+ "engelmann_spruce": {
+  "MOR_MPa": {
+   "value": 62.2,
+   "source": "https://www.wood-database.com/engelmann-spruce/",
+   "note": "Search extract only, page not opened. 9,010 psi. The USDA US-grown MOR was not seen; the Canadian-grown row is 10,100 psi (69.6 MPa)."
+  },
+  "comp_parallel_MPa": {
+   "value": 30.9,
+   "source": "https://www.woodworkweb.com/woodwork-topics/wood/146-wood-strengths.html",
+   "note": "Search extract only, page not opened. USDA value 4,480 psi at 12% MC. wood-database 31.5; Canadian-grown row 6,150 psi (42.4 MPa). Row read from the WoodworkWeb copy of the Wood Handbook table; its column headers did not come through, but the same columns for Sitka match the USDA TechSheet (38.7 / 4.00 / 7.93 MPa)."
+  },
+  "comp_perp_MPa": {
+   "value": 2.83,
+   "source": "https://www.woodworkweb.com/woodwork-topics/wood/146-wood-strengths.html",
+   "note": "Search extract only, page not opened. USDA value 410 psi at 12% MC. Fibre stress at proportional limit, not a crushing load. Canadian-grown row 540 psi (3.7 MPa). Row read from the WoodworkWeb copy of the Wood Handbook table; its column headers did not come through, but the same columns for Sitka match the USDA TechSheet (38.7 / 4.00 / 7.93 MPa)."
+  },
+  "shear_parallel_MPa": {
+   "value": 8.27,
+   "source": "https://www.woodworkweb.com/woodwork-topics/wood/146-wood-strengths.html",
+   "note": "Search extract only, page not opened. USDA value 1,200 psi at 12% MC. MatWeb repeats it as 8.30 MPa. Row read from the WoodworkWeb copy of the Wood Handbook table; its column headers did not come through, but the same columns for Sitka match the USDA TechSheet (38.7 / 4.00 / 7.93 MPa)."
+  },
+  "tension_perp_MPa": {
+   "value": 2.4,
+   "source": "https://www.matweb.com/search/DataSheet.aspx?MatGUID=972210a797e2437982460bd800c31dc3",
+   "note": "Search extract only, page not opened. MatWeb, 348 psi; moisture not stated. Taken as the dry value because MatWeb marks its older, green-type figures with an asterisk and this one is not marked. Check against Wood Handbook table 5-3."
+  }
+ },
+ "red_spruce": {
+  "MOR_MPa": {
+   "value": 66.0,
+   "source": "https://www.wood-database.com/red-spruce/",
+   "note": "Search extract only, page not opened. 9,580 psi. The Canadian-grown USDA row is 71.0 MPa; the US-grown MOR was not seen."
+  },
+  "comp_parallel_MPa": {
+   "value": 38.2,
+   "source": "https://www.fpl.fs.usda.gov/documnts/TechSheets/SoftwoodNA/pdf_files/picearubmet.pdf",
+   "note": "Search extract only, page not opened. USDA TechSheet, dry row (5,540 psi). wood-database prints 33.6, 12% lower; the Canadian-grown USDA row is 38.5, so 38.2 is preferred."
+  },
+  "comp_perp_MPa": {
+   "value": 3.79,
+   "source": "https://www.fpl.fs.usda.gov/documnts/TechSheets/SoftwoodNA/pdf_files/picearubmet.pdf",
+   "note": "Search extract only, page not opened. USDA TechSheet, dry row (550 psi). Fibre stress at proportional limit, not a crushing load."
+  },
+  "shear_parallel_MPa": {
+   "value": 8.89,
+   "source": "https://www.fpl.fs.usda.gov/documnts/TechSheets/SoftwoodNA/pdf_files/picearubmet.pdf",
+   "note": "Search extract only, page not opened. USDA TechSheet, dry row (1,290 psi). Canadian-grown row 9.2."
+  },
+  "tension_perp_MPa": null
+ },
+ "norway_spruce": {
+  "MOR_MPa": {
+   "value": 63.0,
+   "source": "https://www.wood-database.com/norway-spruce/",
+   "note": "Search extract only, page not opened. 9,130 psi. A Norwegian clear-wood study (density 410) gives 67.7; Czech stands 80-104 MPa."
+  },
+  "comp_parallel_MPa": {
+   "value": 35.5,
+   "source": "https://www.wood-database.com/norway-spruce/",
+   "note": "Search extract only, page not opened. 5,150 psi. The Norwegian study gives 40.6."
+  },
+  "comp_perp_MPa": {
+   "value": 4.7,
+   "source": "https://agris.fao.org/agris-search/search.do?recordID=NO8500678",
+   "note": "Search extract only, page not opened. Norwegian clear-wood study (1985), density 410 kg/m3. \"Conventional ultimate\" stress, not the USDA proportional-limit definition; moisture not stated in the extract."
+  },
+  "shear_parallel_MPa": {
+   "value": 7.1,
+   "source": "https://www.scribd.com/document/257234993/Mechanical-Properties-of-Clear-Wood-From-Norway-Spruce",
+   "note": "Search extract only, page not opened. LR plane, Arcan-type test at about 12% MC (NTNU thesis by Dahl). Not ASTM block shear, so not directly comparable with the USDA spruces. LT plane is only 4.8. Seen in one extract; a repeat search did not reproduce it.",
+   "by_plane": {
+    "LR": 7.1,
+    "LT": 4.8
+   }
+  },
+  "tension_perp_MPa": {
+   "value": 2.8,
+   "source": "https://www.scribd.com/document/257234993/Mechanical-Properties-of-Clear-Wood-From-Norway-Spruce",
+   "note": "Search extract only, page not opened. Tangential direction, the weaker one, at about 12% MC; radial 4.9. Same single-extract caveat.",
+   "by_direction": {
+    "T": 2.8,
+    "R": 4.9
+   }
+  }
+ },
+ "western_red_cedar": {
+  "MOR_MPa": {
+   "value": 51.7,
+   "source": "https://www.fpl.fs.usda.gov/documnts/TechSheets/SoftwoodNA/pdf_files/thujaplicatamet.pdf",
+   "note": "Search extract only, page not opened. USDA TechSheet, dry row (7,500 psi). wood-database identical."
+  },
+  "comp_parallel_MPa": {
+   "value": 31.4,
+   "source": "https://www.fpl.fs.usda.gov/documnts/TechSheets/SoftwoodNA/pdf_files/thujaplicatamet.pdf",
+   "note": "Search extract only, page not opened. USDA TechSheet, dry row (4,560 psi). wood-database identical."
+  },
+  "comp_perp_MPa": {
+   "value": 3.17,
+   "source": "https://www.fpl.fs.usda.gov/documnts/TechSheets/SoftwoodNA/pdf_files/thujaplicatamet.pdf",
+   "note": "Search extract only, page not opened. USDA TechSheet, dry row (460 psi). Fibre stress at proportional limit, not a crushing load."
+  },
+  "shear_parallel_MPa": {
+   "value": 6.83,
+   "source": "https://www.fpl.fs.usda.gov/documnts/TechSheets/SoftwoodNA/pdf_files/thujaplicatamet.pdf",
+   "note": "Search extract only, page not opened. USDA TechSheet, dry row (990 psi)."
+  },
+  "tension_perp_MPa": {
+   "value": 1.52,
+   "source": "https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr190/chapter_05.pdf",
+   "note": "Search extract only, page not opened. USDA value 220 psi at 12% MC. Wood Handbook 12% row: 7,500 / 1.11 / 5.8 / 17 / 4,560 / 460 / 990 / 220 / 350. MatWeb 1.50."
+  }
+ },
+ "ezo_spruce": {
+  "MOR_MPa": {
+   "value": 69,
+   "source": "https://www.hro.or.jp/forest/research/fpri/koho/default/doumoku-index/ezomatu.html",
+   "note": "Search extract only, page not opened. Hokkaido Forest Products Research Institute (hro.or.jp), quoting the handbook Nihon no Mokuzai (1989). The extract did not say which HRO document carries the number; the URL is the institute species page. Moisture content not stated. 700 kgf/cm2. Another Japanese table gives 720."
+  },
+  "comp_parallel_MPa": {
+   "value": 34,
+   "source": "https://www.hro.or.jp/forest/research/fpri/koho/default/doumoku-index/ezomatu.html",
+   "note": "Search extract only, page not opened. Hokkaido Forest Products Research Institute (hro.or.jp), quoting the handbook Nihon no Mokuzai (1989). The extract did not say which HRO document carries the number; the URL is the institute species page. Moisture content not stated. 350 kgf/cm2. Other Japanese tables give 310-360."
+  },
+  "comp_perp_MPa": null,
+  "shear_parallel_MPa": {
+   "value": 6.9,
+   "source": "https://www.hro.or.jp/forest/research/fpri/koho/default/doumoku-index/ezomatu.html",
+   "note": "Search extract only, page not opened. Hokkaido Forest Products Research Institute (hro.or.jp), quoting the handbook Nihon no Mokuzai (1989). The extract did not say which HRO document carries the number; the URL is the institute species page. Moisture content not stated. 70 kgf/cm2. Other Japanese tables give 75-80."
+  },
+  "tension_perp_MPa": null
+ },
+ "east_indian_rosewood": {
+  "MOR_MPa": {
+   "value": 116.5,
+   "source": "https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr190/chapter_05.pdf",
+   "note": "Search extract only, page not opened. Wood Handbook 12% row, 116,500 kPa. wood-database 115.0. Table 5-5 values come from the world literature; USDA does not vouch that they represent the species."
+  },
+  "comp_parallel_MPa": {
+   "value": 63.6,
+   "source": "https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr190/chapter_05.pdf",
+   "note": "Search extract only, page not opened. Wood Handbook 12% row, 63,600 kPa. wood-database 61.3."
+  },
+  "comp_perp_MPa": null,
+  "shear_parallel_MPa": {
+   "value": 14.4,
+   "source": "https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr190/chapter_05.pdf",
+   "note": "Search extract only, page not opened. Wood Handbook 12% row, 14,400 kPa (2,090 psi)."
+  },
+  "tension_perp_MPa": null
+ },
+ "brazilian_rosewood": {
+  "MOR_MPa": {
+   "value": 131.0,
+   "source": "https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr190/chapter_05.pdf",
+   "note": "Search extract only, page not opened. USDA value 19,000 psi at 12% MC. wood-database 135.0; Chudnoff sheet 18,970 psi. Table 5-5 values come from the world literature; USDA does not vouch that they represent the species."
+  },
+  "comp_parallel_MPa": {
+   "value": 66.2,
+   "source": "https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr190/chapter_05.pdf",
+   "note": "Search extract only, page not opened. USDA value 9,600 psi at 12% MC. wood-database 67.2."
+  },
+  "comp_perp_MPa": null,
+  "shear_parallel_MPa": {
+   "value": 14.55,
+   "source": "https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr190/chapter_05.pdf",
+   "note": "Search extract only, page not opened. USDA value 2,110 psi at 12% MC. Column identified by position; it matches the labelled Indian rosewood row."
+  },
+  "tension_perp_MPa": null
+ },
+ "honduran_mahogany": {
+  "MOR_MPa": {
+   "value": 79.3,
+   "source": "https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr190/chapter_05.pdf",
+   "note": "Search extract only, page not opened. USDA value 11,500 psi at 12% MC. CIRAD gives 85, PROTA 72-98. The wood-database MOR did not come through. Table 5-5 values come from the world literature; USDA does not vouch that they represent the species."
+  },
+  "comp_parallel_MPa": {
+   "value": 46.7,
+   "source": "https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr190/chapter_05.pdf",
+   "note": "Search extract only, page not opened. USDA value 6,780 psi at 12% MC. wood-database 46.6; CIRAD 54."
+  },
+  "comp_perp_MPa": {
+   "value": 8.3,
+   "source": "https://www.matweb.com/search/datasheet.aspx?matguid=23fb91fbe6bc481f809e6744efdf972a",
+   "note": "Search extract only, page not opened. MatWeb only, 1,200 psi; moisture and definition not stated. Weak: higher than walnut, no USDA row to confirm it."
+  },
+  "shear_parallel_MPa": {
+   "value": 8.48,
+   "source": "https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr190/chapter_05.pdf",
+   "note": "Search extract only, page not opened. USDA value 1,230 psi at 12% MC. MatWeb repeats 8.50 MPa, parallel to grain, 12% MC."
+  },
+  "tension_perp_MPa": null
+ },
+ "sapele": {
+  "MOR_MPa": {
+   "value": 105.5,
+   "source": "https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr113/ch04.pdf",
+   "note": "Search extract only, page not opened. Wood Handbook 12% row, 105,500 kPa. wood-database 110.9; CIRAD 102. Table 5-5 values come from the world literature; USDA does not vouch that they represent the species."
+  },
+  "comp_parallel_MPa": {
+   "value": 56.3,
+   "source": "https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr113/ch04.pdf",
+   "note": "Search extract only, page not opened. Wood Handbook 12% row, 56,300 kPa (8,160 psi). wood-database 58.9; CIRAD 62."
+  },
+  "comp_perp_MPa": null,
+  "shear_parallel_MPa": {
+   "value": 15.6,
+   "source": "https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr113/ch04.pdf",
+   "note": "Search extract only, page not opened. Wood Handbook 12% row, 15,600 kPa (2,260 psi). One extract mislabelled this column as perpendicular compression; table 5-5 has no such column."
+  },
+  "tension_perp_MPa": null
+ },
+ "hard_maple": {
+  "MOR_MPa": {
+   "value": 108.9,
+   "source": "https://www.fpl.fs.usda.gov/documnts/TechSheets/HardwoodNA/pdf_files/acerspeng.pdf",
+   "note": "Search extract only, page not opened. USDA value 15,800 psi at 12% MC. wood-database 109.0."
+  },
+  "comp_parallel_MPa": {
+   "value": 54.0,
+   "source": "https://www.fpl.fs.usda.gov/documnts/TechSheets/HardwoodNA/pdf_files/acerspeng.pdf",
+   "note": "Search extract only, page not opened. USDA value 7,830 psi at 12% MC. wood-database 54.0."
+  },
+  "comp_perp_MPa": {
+   "value": 10.14,
+   "source": "https://www.fpl.fs.usda.gov/documnts/TechSheets/HardwoodNA/pdf_files/acerspeng.pdf",
+   "note": "Search extract only, page not opened. USDA value 1,470 psi at 12% MC. Fibre stress at proportional limit, not a crushing load. MatWeb also lists 12.5 MPa."
+  },
+  "shear_parallel_MPa": {
+   "value": 16.06,
+   "source": "https://www.fpl.fs.usda.gov/documnts/TechSheets/HardwoodNA/pdf_files/acerspeng.pdf",
+   "note": "Search extract only, page not opened. USDA value 2,330 psi at 12% MC. MatWeb 16.1."
+  },
+  "tension_perp_MPa": null
+ },
+ "koa": {
+  "MOR_MPa": {
+   "value": 87.0,
+   "source": "https://www.wood-database.com/koa/",
+   "note": "Search extract only, page not opened. 12,620 psi. A 2014 review quoting Gerry (1955) gives 91.9, from three trees."
+  },
+  "comp_parallel_MPa": {
+   "value": 48.7,
+   "source": "https://www.wood-database.com/koa/",
+   "note": "Search extract only, page not opened. 7,060 psi. The 2014 review gives 50.5."
+  },
+  "comp_perp_MPa": null,
+  "shear_parallel_MPa": {
+   "value": 9.89,
+   "source": "https://hawaiiforest.org/wp-content/uploads/Review_of_wood_properties_of_Acacia_koa_A._Gray_2014.pdf",
+   "note": "Search extract only, page not opened. Row labelled parallel to grain, 9,893 kPa, from Gerry (1955), three trees. The table is garbled: it also prints 14,658 \"perpendicular\" and 12,276, which is the mean of the two. Low confidence."
+  },
+  "tension_perp_MPa": null
+ },
+ "black_walnut": {
+  "MOR_MPa": {
+   "value": 100.7,
+   "source": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+   "note": "Search extract only, page not opened. USDA value 14,600 psi at 12% MC. wood-database 100.7."
+  },
+  "comp_parallel_MPa": {
+   "value": 52.3,
+   "source": "https://www.woodworkweb.com/woodwork-topics/wood/146-wood-strengths.html",
+   "note": "Search extract only, page not opened. USDA value 7,580 psi at 12% MC. wood-database 52.3."
+  },
+  "comp_perp_MPa": {
+   "value": 6.96,
+   "source": "https://www.woodworkweb.com/woodwork-topics/wood/146-wood-strengths.html",
+   "note": "Search extract only, page not opened. USDA value 1,010 psi at 12% MC. Fibre stress at proportional limit, not a crushing load. MatWeb 7.00."
+  },
+  "shear_parallel_MPa": {
+   "value": 9.45,
+   "source": "https://www.woodworkweb.com/woodwork-topics/wood/146-wood-strengths.html",
+   "note": "Search extract only, page not opened. USDA value 1,370 psi at 12% MC. MatWeb 9.40; Engineering Toolbox 9.4."
+  },
+  "tension_perp_MPa": {
+   "value": 4.8,
+   "source": "https://matweb.com/search/datasheet.aspx?matguid=3e1ea1d6f7a34ef397b79d4dfb7717fd",
+   "note": "Search extract only, page not opened. MatWeb, 696 psi; a handbook-derived row also shows 690 psi at 12% MC."
+  }
+ },
+ "african_blackwood": {
+  "MOR_MPa": {
+   "value": 213.6,
+   "source": "https://www.wood-database.com/african-blackwood/",
+   "note": "Search extract only, page not opened. 30,970 psi. USDA (Chudnoff) 31,000 psi; PROTA range 186-267."
+  },
+  "comp_parallel_MPa": {
+   "value": 74.5,
+   "source": "https://www.fpl.fs.usda.gov/documnts/TechSheets/Chudnoff/African/htmlDocs_africa/Dalbergiamelanoxylon.html",
+   "note": "Search extract only, page not opened. USDA value 10,800 psi at 12% MC. Chudnoff sheet, 2 cm specimens. wood-database 72.9; PROTA 69-75."
+  },
+  "comp_perp_MPa": null,
+  "shear_parallel_MPa": null,
+  "tension_perp_MPa": null
+ },
+ "gaboon_ebony": {
+  "MOR_MPa": {
+   "value": 158.1,
+   "source": "https://www.wood-database.com/gaboon-ebony/",
+   "note": "Search extract only, page not opened. 22,930 psi. PROTA range 130-179."
+  },
+  "comp_parallel_MPa": {
+   "value": 76.3,
+   "source": "https://www.wood-database.com/gaboon-ebony/",
+   "note": "Search extract only, page not opened. 11,060 psi. PROTA range 58-88."
+  },
+  "comp_perp_MPa": null,
+  "shear_parallel_MPa": {
+   "value": 17,
+   "source": "https://plantuse.plantnet.org/en/Diospyros_crassiflora_(PROTA)",
+   "note": "Search extract only, page not opened. PROTA, 12% MC, one figure without a range. No second source."
+  },
+  "tension_perp_MPa": null
+ },
+ "spanish_cedar": {
+  "MOR_MPa": {
+   "value": 79.3,
+   "source": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+   "note": "Search extract only, page not opened. USDA value 11,500 psi at 12% MC. wood-database 70.8, 11% lower. That lower value belongs with the 9.12 GPa stiffness in woods.json; this one with USDA 9.9 GPa. Table 5-5 values come from the world literature; USDA does not vouch that they represent the species."
+  },
+  "comp_parallel_MPa": {
+   "value": 42.8,
+   "source": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+   "note": "Search extract only, page not opened. USDA value 6,210 psi at 12% MC. wood-database 40.4."
+  },
+  "comp_perp_MPa": null,
+  "shear_parallel_MPa": {
+   "value": 7.58,
+   "source": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+   "note": "Search extract only, page not opened. USDA value 1,100 psi at 12% MC. Column identified by position: table 5-5 lists shear after parallel compression. The extract guessed perpendicular compression."
+  },
+  "tension_perp_MPa": null
+ },
+ "paulownia_kiri": {
+  "MOR_MPa": {
+   "value": 37.8,
+   "source": "https://www.wood-database.com/paulownia/",
+   "note": "Search extract only, page not opened. 5,480 psi. Japanese table 395 kgf/cm2 (38.7 MPa)."
+  },
+  "comp_parallel_MPa": {
+   "value": 20.7,
+   "source": "https://www.wood-database.com/paulownia/",
+   "note": "Search extract only, page not opened. 3,010 psi. Japanese table 215 kgf/cm2 (21.1 MPa)."
+  },
+  "comp_perp_MPa": null,
+  "shear_parallel_MPa": {
+   "value": 7.03,
+   "source": "https://www.woodresearch.sk/cms/wp-content/uploads/2021/09/Short-note.-Physical-and-mechanical-properties-of-Paulownia-tomentosa-wood.pdf",
+   "note": "Search extract only, page not opened. Turkish-grown P. tomentosa, 2017. Its authors say it may run 20% above earlier work; the Japanese table gives 55 kgf/cm2 (5.4 MPa)."
+  },
+  "tension_perp_MPa": null
+ },
+ "keyaki": {
+  "MOR_MPa": {
+   "value": 96.7,
+   "source": "https://www.wood-database.com/keyaki/",
+   "note": "Search extract only, page not opened. 14,020 psi. Japanese tables 98-99 MPa."
+  },
+  "comp_parallel_MPa": {
+   "value": 51.1,
+   "source": "https://www.wood-database.com/keyaki/",
+   "note": "Search extract only, page not opened. 7,400 psi. Japanese tables 46.6-49 MPa."
+  },
+  "comp_perp_MPa": null,
+  "shear_parallel_MPa": {
+   "value": 12.75,
+   "source": "https://www.toishi.info/sozai/woods/kyoudo.html",
+   "note": "Search extract only, page not opened. Japanese table, 130 kgf/cm2; a second Japanese table prints 12.7 MPa. Moisture content not stated."
+  },
+  "tension_perp_MPa": null
+ },
+ "hinoki": {
+  "MOR_MPa": {
+   "value": 74,
+   "source": "https://www.j-wood.org/en/tree-species/hinoki/",
+   "note": "Search extract only, page not opened. Japanese reference table, with density 0.44 and MOE 8.8 GPa. Clear-wood studies span 59-86 MPa. Moisture content not stated."
+  },
+  "comp_parallel_MPa": {
+   "value": 39.2,
+   "source": "https://www.toishi.info/sozai/woods/kyoudo.html",
+   "note": "Search extract only, page not opened. Japanese table, 400 kgf/cm2 at density 0.41. Moisture content not stated."
+  },
+  "comp_perp_MPa": null,
+  "shear_parallel_MPa": {
+   "value": 7.35,
+   "source": "https://www.toishi.info/sozai/woods/kyoudo.html",
+   "note": "Search extract only, page not opened. Japanese table, 75 kgf/cm2 at density 0.41. Moisture content not stated."
+  },
+  "tension_perp_MPa": null
+ }
+}
