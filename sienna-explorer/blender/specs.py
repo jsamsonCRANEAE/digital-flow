@@ -237,7 +237,7 @@ def counts(svc):
             ('oil_pan', 'Upper oil pan bolts and nuts', 17), ('oil_pickup', 'Oil strainer bolt and nuts', 3), ('water_pump', 'Water pump bolts and nuts', 6), ('timing_cover_i', 'Inner belt cover bolts', 6),
             ('tensioner', 'Belt tensioner bolts', 2), ('rod_1 rod_2 rod_3 rod_4 rod_5 rod_6', 'Rod cap bolts', 2), ('crankshaft', 'Main bearing cap bolts, from below', 16), ('intake_lower', 'Intake manifold bolts and nuts', 11), ('ac_compressor', 'Compressor bolts', 3)]
     for ids, what, n in want:
-        got = {sum(x['n'] if 'n' in x else len(x.get('at', x.get('p', []))) for x in svc[i]['fx']) for i in ids.split() if i in svc}
+        got = {sum(x['n'] if 'n' in x else len(x.get('at', x.get('p', []))) for x in svc[i]['fx'] if x.get('k') != 'plug') for i in ids.split() if i in svc}
         yield ids, what, n, n, 'eng', got.pop() if len(got) == 1 else None, 0, 0
 
 

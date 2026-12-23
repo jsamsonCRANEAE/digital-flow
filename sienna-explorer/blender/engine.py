@@ -373,7 +373,7 @@ for b in both_b:
     gcs -= CS.batch_boolean(ring + [disc(.0055, *HB[b], HEX[b], n=8), disc(.0046, *OD[b], n=8), SLOT[b]], m3.OpType.Add)
     gsk = bplate(b, gcs, DECK + .0002, DECK + .0014)
     fire = U([turn([(.0446, .0001), (.0470, .0001), (.0470, .0015), (.0446, .0015)], bk(b, DECK, 0, y), a, 28) for y in ys])
-    E(f'gasket_{sd[b]}', f'Head gasket, {nm[b]} bank', [(gsk, 'dark_steel'), (fire, 'steel')], tuple(a * .31), src='pub', fn='Seals combustion pressure, oil and coolant from each other.', note='Holes match the block and head here; the layout follows Toyota’s drawing by eye.')
+    E(f'gasket_{sd[b]}', f'Head gasket, {nm[b]} bank', [(gsk, 'dark_steel'), (fire, 'steel')], tuple(a * .31), src='der', fn='Seals combustion pressure, oil and coolant from each other.', note='Holes match the block and head here; the layout follows Toyota’s drawing by eye.')
 
     # casting: a box on the deck, the cam box on top, port bosses down both sides
     rim = [(t, y) for t, y in RIM[b]]
@@ -878,6 +878,7 @@ tcs = thin(cast(tcs, .0034, .0005), 3300) ^ box((XC, -.196, .40), (.6, .408, .8)
 tcs += U([yc(q[[0, 2]], .0080, -.0150, .0118, n=12) for q in (cr(a, .1745, 0) for a in bang)])
 tcs -= U(rev([(0, -.02), (.1605, -.02), (.1605, .033), (.1325, .056), (.1310, .102), (.1180, .120), (.1080, .128), (.0420, .130), (.032, .145), (0, .145)], (XC, 0, ZC), (0, -1, 0), 64), yc(SA, -.0500, -.2, .0355, n=40), yc(CK, -.142, -.390, .1045, n=48), yc(KS, -.121, -.359, .0600), yc(DF, -.100, -.120, .0370), yc(DF, -.116, -.159, .0843, n=40), yc(DF, -.150, -.215, .0580, .0520), yc(DF, -.210, -.230, .0370), yc(DF, .02, -.300, .0215, n=24), yc(DF, -.2730, -.30, .0290), yc(SA, .02, -.0440, .0240), yc(SA, 0, -.1, .0205),
          rbox((XC - .030, -.260, .2801), (.165, .234, .0862), .010, 8), box((XC - .030, -.260, .2745), (.20, .262, .0200)), [cyl(cr(a, .1745, .01), cr(a, .1745, -.0145), .0040, n=10) for a in bang], [cyl((SA[0] + x, -.03, SA[1] + z), (SA[0] + x, -.06, SA[1] + z), .0038, n=10) for x, z in eyes], [cyl(q, q - [0, 0, .02], .0030, n=8) for q in [V(XC + x, y, ZC + .1225) for x, y in ((-.045, -.372), (.012, -.372), (-.016, -.330))]])
+tcs -= U(ext(off(outline(pad), .0118), -.1300, -.0499, 'xz'), yc((SA[0] + tie[0][0], SA[1] + tie[0][1]), -.0700, -.2000, .0065, n=12))      # way in for the starter's flange and through bolt
 endc = turn([(0, .392), (.1105, .392), (.1105, .3970), (.0960, .3990), (.0920, .4025), (.0300, .4025), (.0270, .4045), (0, .4045)], (XC, 0, ZC), (0, -1, 0), 40) + U([box(cr(a, .0600, -.4030), (.0600, .0030, .0036), rot('y', -a)) for a in range(0, 360, 45)])
 lever = V(XC - .079, -.255, ZC + .103)
 ld = V(-.52, 0, .854)
@@ -1160,8 +1161,8 @@ E('mount_right', 'Engine mount, timing side', [(arm_r, 'alu_rough'), (rev([(0, .
   (U(cradle, strap_r), 'rust')], (.10, .62, .34), src='pho', fn='Holds the timing end of the engine. It has to come off for a timing belt change.', note='The photo shows a silver cylinder in a rusty bracket here. The parts below it are estimated.', seats={0: seat_r})
 
 
-def low_mount(c, s, seats, foot_z, beam):
-    """Lower mount: a cast arm whose eye holds a voided rubber bush, hung on a cross bolt in a pressed bracket on the subframe. s is the side the bracket stands on, beam the x of the crossmember face it is bolted to."""
+def low_mount(c, s, seats, foot_z):
+    """Lower mount: a cast arm whose eye holds a voided rubber bush, hung on a cross bolt in a pressed bracket on the subframe. s is the side the bracket stands on, foot_z the top of the subframe's pad."""
     c = V(*c)
     px, y0, y1 = seats[0][0], min(p[1] for p in seats), max(p[1] for p in seats)
     zt = max(p[2] for p in seats)
@@ -1174,18 +1175,18 @@ def low_mount(c, s, seats, foot_z, beam):
     sleeve = flat(disc(.0098, n=16), -.0190, .0190)
     fz = foot_z - c[2]
     side = CS.batch_hull([disc(.0140, n=16), CS.square((.0640, .0030), True).translate((-s * .006, fz + .0015))])
-    base = flat(side, -.0220, -.0190) + flat(side, .0190, .0220) + box((c[0] - s * .010, c[1], foot_z + .0015), (.0920, .0480, .0030))
-    x0, ym = c[0] + s * .0340, c[1] - .0040
-    base += box(((x0 + beam) / 2, ym, foot_z + .0015), (abs(beam - x0), .0400, .0030)) + box((beam - s * .0015, ym, foot_z + .0120), (.0030, .0400, .0240)) - U([cyl((beam - .01, ym + e, foot_z + .0135), (beam + .01, ym + e, foot_z + .0135), .0048, n=12) for e in (-.0110, .0110)])
-    base += U([ext([(beam - s * .0020, foot_z + .0010), (beam - s * .0020, foot_z + .0230), (beam - s * .0450, foot_z + .0010)][::int(s)], ym + e - .0012, ym + e + .0012, 'xz') for e in (-.0188, .0188)])
+    plate = [(c[0] + s * .0540, c[1] + e, foot_z + .0030) for e in (-.0140, .0140)]             # two bolts hold it to the pad on the subframe
+    base = flat(side, -.0220, -.0190) + flat(side, .0190, .0220) + box((c[0] + s * .0160, c[1], foot_z + .0015), (.1080, .0480, .0030)) - U([cyl(V(*p) - [0, 0, .01], V(*p) + [0, 0, .01], .0052, n=12) for p in plate])
     bolt_ = U(cyl(c - [0, .0230, 0], c + [0, .0230, 0], .0060, n=12), cyl(c + [0, .0215, 0], c + [0, .0255, 0], .0100, .0085, 16), hexhead(c - [0, .0220, 0], (0, -1, 0), .016, stud=.003))
-    return [(arm, 'iron'), (bush, 'rubber'), (sleeve, 'steel'), (base, 'dark_steel'), (bolt_, 'steel')]
+    return [(arm, 'iron'), (bush, 'rubber'), (sleeve, 'steel'), (base, 'dark_steel'), (bolt_, 'steel')], {0: seats, 1: plate}
 
 
 seat_f = [(-.2515, y, z) for y, z in ((-.0430, .3840), (-.0215, .3840), (-.0322, .3675))]
 seat_b = [(.0375, y, z) for y, z in ((-.0230, .3890), (.0090, .3890), (-.0070, .3725))]
-E('mount_front', 'Engine mount, front', low_mount((-.400, -.047, .300), -1, seat_f, .2625, -.5075), (-.36, 0, -.24), fn='Rubber-isolated mount on the front of the subframe.', note='Not visible in the photo. Position is estimated; the shape follows Toyota mounts of this kind.', seats={0: seat_f})
-E('mount_rear', 'Engine mount, rear', low_mount((.105, -.007, .300), 1, seat_b, .2625, .200), (.36, 0, -.24), fn='Controls how far the engine rocks under power.', note='Not visible in the photo. Position is estimated; the shape follows Toyota mounts of this kind.', seats={0: seat_b})
+low_f, at_f = low_mount((-.400, -.047, .3025), -1, seat_f, .2630)
+low_b, at_b = low_mount((.105, -.007, .3015), 1, seat_b, .2620)
+E('mount_front', 'Engine mount, front', low_f, (-.36, 0, -.24), fn='Rubber-isolated mount on the front of the subframe.', note='Not visible in the photo. Position is estimated; the shape follows Toyota mounts of this kind.', seats=at_f)
+E('mount_rear', 'Engine mount, rear', low_b, (.36, 0, -.24), fn='Controls how far the engine rocks under power.', note='Not visible in the photo. Position is estimated; the shape follows Toyota mounts of this kind.', seats=at_b)
 
 # link at the top: a pressed bar with a rubber bush in each eye, on a bent plate bracket
 a_, b_ = V(-.004, .418, .842), V(.030, .520, .826)
