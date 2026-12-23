@@ -265,6 +265,7 @@ T('trans_pan', 'Transmission fluid pan', [(tp, 'dark_steel')], (0, -.34, -.36), 
 # puts the exhaust ports and filler neck here, so the finished group moves as one. Below this line all numbers are van coordinates.
 for p_ in [p for p in PARTS.values() if p['mod'] == __name__]:
     p_['geo'] = [(m.translate([float(c) for c in SHIFT]), t) for m, t in p_['geo']]
+    p_['seats'] = {k: [tuple(np.array(q) + SHIFT) for q in v] for k, v in p_['seats'].items()}
     if isinstance(p_['tag'], dict) and 'c' in p_['tag']:
         p_['tag']['c'] = [float(a + b) for a, b in zip(p_['tag']['c'], SHIFT)]
 XC, ZC, DX, DZ = XC + SHIFT[0], ZC + SHIFT[2], 0.0, .334

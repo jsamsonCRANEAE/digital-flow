@@ -18,10 +18,12 @@ export function h(tag, at = {}, ...kids) {
   e.append(...kids.flat().filter(x => x != null && x !== false));
   return e;
 }
+const TQ = { om: 'the 2003 Sienna owner’s manual', eng: 'Toyota’s repair manual for this engine, RM917E', cam: 'Toyota’s repair manual for this engine in the Camry, RM915E' };
+const torque = ([src, n, deg]) => `Tighten to ${n} N·m (${n < 14 ? Math.round(n * 8.851) + ' in·lbf' : Math.round(n * .7376) + ' ft·lbf'})${deg ? `, then turn another ${deg}°` : ''}. From ${TQ[src]}.`;
 const mm = v => Math.round(v * 1000).toLocaleString('en-US');
 const KEY = 'sienna-measurements';
 const PAINTS = [['Red over tan, as in your photo', [.215, .010, .006], .35, 1], ['Red', [.215, .010, .006], .35, 0], ['White', [.72, .72, .70], 0, 0], ['Silver', [.46, .47, .48], .75, 0], ['Dark blue', [.018, .045, .12], .45, 0], ['Dark green', [.018, .075, .045], .4, 0]];
-const SOURCES = [['Length, width, height, wheelbase', 'https://www.truedelta.com/Toyota-Sienna/specs-275-2003', 'TrueDelta'], ['Track widths, ground clearance', 'https://www.thecarconnection.com/specifications/toyota_sienna_2003', 'The Car Connection'], ['Engine bore, stroke, layout', 'https://en.wikipedia.org/wiki/Toyota_MZ_engine', 'Wikipedia, Toyota MZ engine'], ['Wheel nut torque, center caps, fluids', 'https://assets.sia.toyota.com/publications/en/om-s/OM45410U/pdf/OM45410U.pdf', '2003 Sienna owner’s manual'], ['Wheel bolt circle', 'https://wheel-sizes.com/bolt-pattern/toyota/sienna/2003/', 'Wheel-Sizes'], ['Radiator size', 'https://www.mishimoto.com/2001-2003-toyota-sienna-replacement-radiator.html', 'Mishimoto'], ['Fuse box positions', 'https://www.autogenius.info/toyota-sienna-first-generation-mk1-xl10-2001-2003-fuse-box-diagram/', 'AutoGenius']];
+const SOURCES = [['Length, width, height, wheelbase', 'https://www.truedelta.com/Toyota-Sienna/specs-275-2003', 'TrueDelta'], ['Track widths, ground clearance', 'https://www.thecarconnection.com/specifications/toyota_sienna_2003', 'The Car Connection'], ['Engine bore, stroke, layout', 'https://en.wikipedia.org/wiki/Toyota_MZ_engine', 'Wikipedia, Toyota MZ engine'], ['Wheel nut torque, center caps, fluids', 'https://assets.sia.toyota.com/publications/en/om-s/OM45410U/pdf/OM45410U.pdf', '2003 Sienna owner’s manual'], ['Engine sizes, bolt counts and torques', 'https://gitlab.com/ToyotaManuals/camryjun2004', 'Toyota RM917E and RM915E, copies on GitLab'], ['Wheel bolt circle', 'https://wheel-sizes.com/bolt-pattern/toyota/sienna/2003/', 'Wheel-Sizes'], ['Radiator size', 'https://www.mishimoto.com/2001-2003-toyota-sienna-replacement-radiator.html', 'Mishimoto'], ['Fuse box positions', 'https://www.autogenius.info/toyota-sienna-first-generation-mk1-xl10-2001-2003-fuse-box-diagram/', 'AutoGenius']];
 
 export class UI {
   constructor(app) {
@@ -174,7 +176,7 @@ export class UI {
     const sw = (on, t, sub, fn) => h('button', { type: 'button', class: 'switch', role: 'switch', 'aria-checked': String(on), onclick: () => { fn(!on); shop.look(); this.app.touch(); this.draw(); } }, h('span', {}, t, h('small', {}, sub)));
     out.push(h('div', {}, sw(shop.rules, 'Real shop rules', shop.rules ? 'The tool must fit, and parts come off in order' : 'Off: any tool takes off any part, in any order', v => { shop.rules = v; }),
       sw(sound.on, 'Sound', 'Ratchet, impact gun, clips', v => { sound.on = v; })));
-    out.push(h('p', { class: 'sub' }, 'Socket sizes and bolt counts are typical for a Toyota of this age. They were not checked against the repair manual, so do not order or torque from this page.'));
+    out.push(h('p', { class: 'sub' }, 'Engine bolt counts and torques come from Toyota’s repair manuals for this V6 in the Camry, not from the Sienna’s own manual. Socket sizes and all other bolt counts are typical for a Toyota of this age. Check your van’s manual before you order or tighten anything.'));
     return out;
   }
 
@@ -202,7 +204,7 @@ export class UI {
     return [
       h('div', { class: 'stack' }, h('button', { type: 'button', class: 'btn', style: 'align-self:flex-start', onclick: () => this.app.select(null) }, shop.job ? 'Back to the job' : 'Back'), h('h2', { id: 'parttitle', tabindex: '-1' }, p.name),
         h('p', {}, off ? 'It is off the van.' : p.fn ?? ''), s.warn ? h('p', { class: 'warn' }, s.warn) : null, s.note ? h('p', { class: 'sub' }, s.note) : null),
-      h('div', {}, h('h3', {}, 'What holds it'), h('ul', { class: 'fx' }, rows), s.tq ? h('p', { class: 'sub', style: 'margin-top:8px' }, `Tighten to ${s.tq[0]} N·m (${s.tq[1]} ft·lbf), per the owner’s manual.`) : null,
+      h('div', {}, h('h3', {}, 'What holds it'), h('ul', { class: 'fx' }, rows), s.tq ? h('p', { class: 'sub', style: 'margin-top:8px' }, torque(s.tq)) : null,
         fluid ? h('p', { class: 'sub', style: 'margin-top:8px' }, `${fluid[1]} first. ${fluid[2]}`) : null),
       block.length && shop.rules ? h('div', {}, h('h3', {}, 'In the way'), list(block)) : null,
       wait.length && shop.rules ? h('div', {}, h('h3', {}, 'Goes back on before this'), list(wait)) : null,
@@ -291,6 +293,9 @@ export class UI {
         h('input', { type: 'search', placeholder: 'Find a part', 'aria-label': 'Find a part', value: this.q, oninput: e => { this.q = e.target.value; fill(); } }),
         h('select', { 'aria-label': 'System', onchange: e => { this.sys = e.target.value; fill(); } }, h('option', { value: '' }, 'All systems'), sys.map(s => h('option', { value: s, selected: s === this.sys }, s)))),
       done ? h('div', { class: 'stack' }, h('p', { class: 'sub' }, `You have measured ${done} part${done > 1 ? 's' : ''}. Copy the list to send your numbers back for the next build.`), h('button', { type: 'button', class: 'btn', onclick: () => this.copy() }, 'Copy my measurements')) : null,
+      this.specs && !this.q && !this.sys ? h('details', {}, h('summary', {}, `Checked against published numbers: ${this.specs.rows.filter(r => r.ok).length} of ${this.specs.rows.length} match`),
+        h('p', { class: 'sub' }, 'Measured on the model itself, not copied from the spec sheet. Engine numbers are from Toyota’s repair manual for this V6 in the Camry. Everything not listed here is shaped from drawings, photos or by eye.'),
+        h('ul', { class: 'fx' }, this.specs.rows.map(r => this.spec(r, true)))) : null,
       n, list];
   }
 
@@ -298,6 +303,7 @@ export class UI {
     const { van } = this.app, m = this.meas[p.id], s = van.srcOf(p), size = m ? [m.l, m.w, m.h].map(v => v / 1000) : p.size;
     const act = { hood: 'hood', hatch: 'hatch', door_f: 'doors', door_s: 'slides' }[p.id.replace(/_[lr]$/, '')];
     const inp = ['l', 'w', 'h'].map((k, i) => h('input', { type: 'number', inputmode: 'numeric', min: '1', max: '6000', step: '1', id: 'm-' + k, value: m ? String(m[k]) : '', placeholder: String(Math.round(p.size[i] * 1000)) }));
+    const spec = (this.specs?.rows ?? []).filter(r => r.ids.includes(p.id));
     const names = { door_f: ['front doors'], hood: ['hood'], hatch: ['hatch'], door_s: ['sliding doors'] }[p.id.replace(/_[lr]$/, '')];
     return [
       h('div', { class: 'stack' }, h('button', { type: 'button', class: 'btn', style: 'align-self:flex-start', onclick: () => this.app.select(null) }, 'All parts'), h('h2', { id: 'parttitle', tabindex: '-1' }, p.name), h('p', {}, p.fn ?? ''), p.note ? h('p', { class: 'sub' }, p.note) : null),
@@ -306,12 +312,19 @@ export class UI {
         h('button', { type: 'button', class: 'btn', 'aria-pressed': String(this.app.solo === p.id), onclick: () => this.app.isolate(p.id) }, this.app.solo === p.id ? 'Show the rest' : 'Show only this'),
         act ? h('button', { type: 'button', class: 'btn', 'data-t': act, 'data-n': names[0], onclick: () => this.app.toggle(act) }) : null),
       h('dl', {}, h('dt', {}, 'System'), h('dd', {}, p.system), h('dt', {}, 'Size'), h('dd', {}, `${size.map(mm).join(' × ')} mm`), h('dt', {}, 'Source'), h('dd', {}, h('span', { class: 'tag' }, h('i', { style: 'background:' + SRC_COL[s] }), SRC[s]))),
+      spec.length ? h('div', {}, h('h3', {}, 'Checked against published numbers'), h('ul', { class: 'fx' }, spec.map(r => this.spec(r)))) : null,
       h('form', { class: 'stack', onsubmit: e => { e.preventDefault(); this.save(p, inp.map(i => +i.value)); } },
         h('h3', { style: 'margin:0' }, 'Measured it on your van?'),
         h('div', { class: 'trio' }, ['Length', 'Width', 'Height'].map((t, i) => h('label', {}, t + ' (mm)', inp[i]))),
         h('p', { class: 'sub' }, 'Length runs front to back, width side to side.'),
         h('div', { class: 'row' }, h('button', { class: 'btn' }, 'Save'), m ? h('button', { type: 'button', class: 'btn', onclick: () => this.save(p, null) }, 'Remove') : null))
     ];
+  }
+
+  spec(r, link) {
+    const u = r.unit ? ' ' + r.unit : '';
+    return h('li', { class: 'spec' }, link ? h('button', { type: 'button', onclick: () => this.app.select(r.ids[0], true) }, r.what) : h('b', {}, r.what), h('span', {}, `Spec ${r.want}${u}`), h('span', {}, r.got == null ? 'Not found in the model' : `Model ${r.got}${u}`), h('i', { class: r.ok ? 'yes' : 'no' }, r.ok ? 'Match' : 'Off'),
+      link ? null : h('a', { href: this.specs.sources[r.src][1], target: '_blank', rel: 'noopener' }, this.specs.sources[r.src][0]));
   }
 
   save(p, v) {

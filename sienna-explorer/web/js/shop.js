@@ -327,7 +327,8 @@ export class Shop {
     let last = null;
     for (const f of [...p.fx].reverse()) {
       let t = f.group.t;
-      if (this.svc(id).tq && t === 'impact') t = 'torque';
+      const tq = this.svc(id).tq;
+      if (tq && tq[1] >= 15 && ['impact', 'ratchet', 'breaker'].includes(t)) t = 'torque';
       if (t === 'cutter') { f.u = 0; continue; }
       if (last && last !== t) yield* this.toolHome(last, .2);
       if (t !== 'hand' && this.tools[t].kind !== 'heavy') yield* this.toolTo(f, t, last === t ? .12 * quick + .03 : .35);

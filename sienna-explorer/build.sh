@@ -13,6 +13,7 @@ for p in "${pids[@]}"; do wait "$p"; done
 $PY blender/export_web.py
 [ "${1:-}" = views ] && $PY blender/views.py
 $PY blender/service.py
+$PY blender/specs.py
 [ "${1:-}" = room ] && $PY blender/bake.py 96
 GT=${GLTF_TRANSFORM:-npx --yes @gltf-transform/cli@4}
 for n in van lift tools room; do [ -f blender/cache/$n.raw.glb ] && $GT meshopt blender/cache/$n.raw.glb blender/cache/$n.glb; done

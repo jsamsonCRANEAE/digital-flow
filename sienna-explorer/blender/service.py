@@ -1,8 +1,10 @@
 """How every part comes off: fasteners, tools, order. Writes web/assets/service.json.
 
-Bolt spots are found on each part's own surface (flat, reachable from the side the tool comes from, spread out).
+Bolt spots come from the part's own seats (see registry.P). Parts without seats get spots found on their surface: flat, reachable
+from the side the tool comes from, spread out.
 Removal order is worked out by sliding each solid along its exit path and recording what it hits, plus shop rules listed here.
-Socket sizes and bolt counts are typical for a Toyota of this era. They were not checked against the repair manual.
+Bolt counts of the parts listed in TORQUE follow Toyota's repair manuals for this engine (RM917E, and RM915E for the engine in a Camry). Neither is
+the Sienna's own manual. Other bolt counts, and all socket sizes not named there, are typical for a Toyota of this era.
 The wheel nut torque (104 N·m, 77 ft·lbf) is from the 2003 owner's manual.
 
 SPEC line:  part: 'group; group' | options     group: tool [size] xN direction [region]
@@ -82,43 +84,43 @@ s('washer_nozzles', 'trim x2 +z', d='+z', flex=1)
 s('engine_cover', 'ratchet 10 x3 -x bot', d='+z')
 s('oil_cap', 'hand x1 +z', self=1, d='+z', rides='engine_cover')
 s('block', 'crane x1 +z', d='+z', needs='head_r head_f crankshaft oil_pump water_pump flexplate starter alternator ac_compressor ps_pump mount_right mount_front mount_rear')
-s('crankshaft', 'breaker 17 x8 -z', d='-z', needs='oil_pan oil_pickup oil_pump flexplate ' + ' '.join(f'rod_{i}' for i in range(1, 7)))
+s('crankshaft', 'breaker 12pt x16 -z', d='-z', needs='oil_pan oil_pickup oil_pump flexplate ' + ' '.join(f'rod_{i}' for i in range(1, 7)))
 for i in range(1, 7):
     b, n = ('R', 'r') if i % 2 else ('F', 'f')
     s(f'piston_{i}', f'snapring x1 {b}', d=b, r=.12, needs=f'head_{n} gasket_{n}', skip=f'rod_{i} valves_{n}')
-    s(f'rod_{i}', 'breaker 12 x2 -z', d='-z', needs=f'oil_pan oil_pickup piston_{i}', skip='crankshaft block')
+    s(f'rod_{i}', 'breaker 12pt x2 -z', d='-z', needs=f'oil_pan oil_pickup piston_{i}', skip='crankshaft block')
     s(f'coil_{i}', f'ratchet 10 x1 {b}; hand plug x1 {b}', d=b, needs='plenum' if n == 'r' else 'engine_cover', r=.10, skip='firewall wiper_motor dash cowl')
     s(f'plug_{i}', f'plug 16 x1 {b}', self=1, d=b, r=.10, needs=f'coil_{i}', skip=f'dash cowl firewall wiper_motor head_{n} valve_cover_{n} cams_{n} valves_{n}')
-s('oil_pan', 'ratchet 10 x14 -z', d='-z', prep='oil', needs='front_pipe', skip='mount_rear mount_front inter_shaft trans_case')
+s('oil_pan', 'ratchet 10 x17 -z', d='-z', prep='oil', needs='front_pipe', skip='mount_rear mount_front inter_shaft trans_case')
 s('oil_pickup', 'ratchet 10 x3 -z', d='-z', needs='oil_pan')
-s('oil_pump', 'ratchet 12 x7 +y', d='+y', r=.05, needs='crank_sprocket oil_pan oil_pickup')
+s('oil_pump', 'ratchet 12 x9 +y', d='+y', r=.05, needs='crank_sprocket oil_pan oil_pickup')
 s('oil_filter', 'filter x1 D', self=1, d='D', prep='oil', skip='subframe')
 s('flexplate', 'breaker 17 x8 -y', d='-y', r=.15, needs='trans_case', skip='starter')
 for n, b in (('r', 'R'), ('f', 'F')):
     s(f'gasket_{n}', 'hand x1 ' + b, d=b, needs=f'head_{n}')
-    s(f'head_{n}', f'breaker 12pt x8 {b}', d=b, r=.10, skip='firewall wiper_motor dash cowl', prep='coolant', needs=f'cams_{n} intake_lower exhaust_manifold_{n} timing_cover_i cam_pulley_{n} ' + ' '.join(f'plug_{i}' for i in ((1, 3, 5) if n == 'r' else (2, 4, 6))))
-    s(f'valves_{n}', f'snapring x6 {b}', d=b, rides=f'head_{n}', bench=1)
-    s(f'cams_{n}', f'ratchet 10 x10 {b}', d=b, needs=f'valve_cover_{n} cam_pulley_{n}', r=.08, skip='timing_cover_i firewall wiper_motor dash cowl')
-    s(f'valve_cover_{n}', f'ratchet 10 x8 {b}', d=b, r=.08, skip='firewall wiper_motor dash cowl', needs=' '.join(f'coil_{i}' for i in ((1, 3, 5) if n == 'r' else (2, 4, 6))))
+    s(f'head_{n}', f'hex 8 x1 {b}; breaker 12pt x8 {b}', d=b, r=.10, skip='firewall wiper_motor dash cowl', prep='coolant', needs=f'cams_{n} intake_lower exhaust_manifold_{n} timing_cover_i cam_pulley_{n} ' + ' '.join(f'plug_{i}' for i in ((1, 3, 5) if n == 'r' else (2, 4, 6))))
+    s(f'valves_{n}', f'snapring x12 {b}', d=b, rides=f'head_{n}', bench=1)
+    s(f'cams_{n}', f'ratchet 10 x20 {b}', d=b, needs=f'valve_cover_{n} cam_pulley_{n}', r=.08, skip='timing_cover_i firewall wiper_motor dash cowl')
+    s(f'valve_cover_{n}', f'ratchet 10 x9 {b}', d=b, r=.08, skip='firewall wiper_motor dash cowl', needs=' '.join(f'coil_{i}' for i in ((1, 3, 5) if n == 'r' else (2, 4, 6))))
     s(f'cam_pulley_{n}', 'breaker 17 x1 +y', d='+y', r=.05, needs='timing_belt')
 s('crank_sprocket', 'puller x1 +y', d='+y', r=.05, needs='timing_belt')
 s('timing_belt', 'hand x1 +y', d='+y', r=.05, skip='mount_right', needs='tensioner timing_cover_u timing_cover_l', warn='Line up the timing marks first and take a photo. Keep the crank and cams still while the belt is off.')
 s('idler', 'hex 10 x1 +y', d='+y', r=.05, needs='timing_belt')
 s('tensioner', 'ratchet 12 x2 +y', d='+y', r=.05, needs='timing_cover_l timing_cover_u', skip='timing_belt')
 s('water_pump', 'ratchet 10 x6 +y', d='+y', r=.07, prep='coolant', needs='timing_belt')
-s('timing_cover_i', 'ratchet 10 x5 +y', d='+y', r=.05, needs='cam_pulley_r cam_pulley_f idler')
+s('timing_cover_i', 'ratchet 10 x6 +y', d='+y', r=.05, needs='cam_pulley_r cam_pulley_f idler')
 s('timing_cover_u', 'ratchet 10 x6 +y', d='+y', r=.07, skip='ps_reservoir', needs='mount_right')
 s('timing_cover_l', 'ratchet 10 x5 +y', d='+y', r=.05, skip='knuckle_fr', needs='crank_pulley mount_right')
 s('crank_pulley', 'breaker 22 x1 +y; puller x1 +y', d='+y', r=.06, needs='belt_alt belt_ps wheel_fr liner_f_r', skip='mount_right')
 s('alternator', 'ratchet 14 x1 +y bot; ratchet 12 x1 +y top; hand plug x1 +x', d='+z', needs='belt_alt battery_cables')
-s('ac_compressor', 'ratchet 14 x4 -x; hand plug x1 +z', d='-z', needs='belt_alt ac_lines', prep='refrigerant', skip='subframe manifold_shield_f oil_filter')
+s('ac_compressor', 'ratchet 14 x3 -x; hand plug x1 +z', d='-z', needs='belt_alt ac_lines', prep='refrigerant', skip='subframe manifold_shield_f oil_filter')
 s('ps_pump', 'ratchet 14 x2 +y', d='+y', r=.05, needs='belt_ps ps_hoses wheel_fr', prep='ps', skip='*')
 s('belt_alt', 'wrench 12 x1 +y', at=[(-.445, .400, .700)], d='+y', flex=1)
 s('belt_ps', 'wrench 12 x1 +y', at=[(.128, .450, .690)], d='+y', flex=1, needs='belt_alt')
 s('starter', 'ratchet 14 x2 -y; wrench 12 x1 -x', d='-x', r=.06, needs='battery_cables', skip='mount_front')
-s('plenum', 'hex 8 x6 +z; hand plug x1 +z', d='+z', needs='throttle_cables intake_hose engine_cover')
+s('plenum', 'hex 8 x4 +z; hand plug x1 +z', d='+z', needs='throttle_cables intake_hose engine_cover')
 s('throttle_body', 'ratchet 12 x4 -y; hand plug x1 +z', d='-y +z', needs='intake_hose throttle_cables', rides='plenum')
-s('intake_lower', 'ratchet 12 x8 +z', d='+z', needs='plenum fuel_rail injectors')
+s('intake_lower', 'ratchet 12 x11 +z', d='+z', needs='plenum fuel_rail injectors')
 s('exhaust_manifold_f', 'ratchet 14 x6 -x', d='-x', r=.08, needs='manifold_shield_f front_pipe', skip='condenser')
 s('exhaust_manifold_r', 'ratchet 14 x6 +x', d='+x -z', needs='manifold_shield_r front_pipe')
 s('manifold_shield_f', 'ratchet 10 x2 +z', d='-x +z')
@@ -147,7 +149,7 @@ for c in ('fr', 'fl', 'rr', 'rl'):
     i = '-y' if c[1] == 'r' else '+y'
     q = 1 if c[1] == 'r' else -1
     s('cap_' + c, f'prybar x1 {o}', d=o, at=[(CORNERS[c][0] - .051, q * (abs(CORNERS[c][1]) + .0615), WZ + .051)])
-    s('lugs_' + c, f'impact 21 x5 {o}', own=1, d=o, needs='cap_' + c, tq=[104, 77])
+    s('lugs_' + c, f'impact 21 x5 {o}', own=1, d=o, needs='cap_' + c)
     s('wheel_' + c, f'hand x1 {o}', d=o, needs='lugs_' + c, skip='tire_' + c)
     s('tire_' + c, f'prybar x2 {o}', d=o, rides='wheel_' + c, bench=1)
 for c in ('fr', 'fl'):
@@ -377,7 +379,7 @@ def components(pid, n):
 def fasten(pid):
     g, o, flip = spec(pid)
     out, taken = [], []
-    for grp in filter(None, (x.strip() for x in g.split(';'))):
+    for gi, grp in enumerate(filter(None, (x.strip() for x in g.split(';')))):
         w = grp.split()
         tool = w.pop(0)
         size, n, dr, region, on, kind = '', 1, '+z', None, pid, TYPE[tool]
@@ -397,6 +399,8 @@ def fasten(pid):
         d = np.array(DIR[dr], float)
         if o.get('at'):
             pts = [np.array(a) * [1, -1 if flip else 1, 1] for a in o['at']]
+        elif gi in PARTS[pid]['seats']:
+            pts = [np.array(a) for a in PARTS[pid]['seats'][gi]]
         elif o.get('own'):
             low = min(np.dot(v, d) for v in np.asarray(solid_of(pid).to_mesh().vert_properties)[:, :3])
             pts = [c + d * (low + .0084 - np.dot(c, d)) for c in components(pid, n)]     # the nut's seat: its cone starts 8.4 mm below
@@ -492,14 +496,25 @@ def plan():
         e = dict(o=n, fx=fx[k], d=[round(float(x), 4) for x in DIR[d]], needs=sorted(near, key=order.index))
         if 'r' in o:
             e['r'] = o['r']
-        for a in ('rides', 'prep', 'warn', 'note', 'tq'):
+        for a in ('rides', 'prep', 'warn', 'note'):
             if o.get(a):
                 e[a] = o[a]
         for a in ('self', 'own', 'flex', 'bench'):
             if o.get(a):
                 e[a] = 1
+        if k in TORQUE:
+            e['tq'] = TORQUE[k]
         out[k] = e
     return out, clos
+
+
+# Tightening torque in N·m, then extra degrees where Toyota gives them. 'eng': repair manual for the 1MZ-FE engine, RM917E. 'cam': the same engine in a Camry, RM915E. 'om': the Sienna's owner's manual.
+TORQUE = {k: v for ids, v in {
+    'lugs_fr lugs_fl lugs_rr lugs_rl': ('om', 104), 'head_r head_f': ('eng', 54, 90), 'crankshaft': ('eng', 22, 90), 'rod_1 rod_2 rod_3 rod_4 rod_5 rod_6': ('eng', 25, 90),
+    'cams_r cams_f': ('eng', 16), 'cam_pulley_r cam_pulley_f': ('eng', 125), 'crank_pulley': ('eng', 215), 'idler': ('eng', 34), 'tensioner': ('eng', 27), 'valve_cover_r valve_cover_f': ('eng', 8),
+    'timing_cover_u timing_cover_l timing_cover_i': ('eng', 8.5), 'water_pump': ('eng', 8), 'oil_pickup': ('eng', 8), 'plug_1 plug_2 plug_3 plug_4 plug_5 plug_6': ('eng', 18),
+    'coil_1 coil_2 coil_3 coil_4 coil_5 coil_6': ('cam', 8), 'flexplate': ('cam', 83), 'plenum': ('cam', 43), 'intake_lower': ('cam', 15), 'exhaust_manifold_r exhaust_manifold_f': ('cam', 49),
+    'starter': ('cam', 42), 'ac_compressor': ('cam', 25), 'ps_pump': ('cam', 43)}.items() for k in ids.split()}
 
 
 ENGINE_OUT = 'hood resonator battery_tray airbox radiator hose_lower heater_hoses harness_engine throttle_cables fuel_lines overflow_hose bypass_hose alternator ac_compressor ps_pump axle_r axle_l inter_shaft front_pipe mount_right mount_front mount_rear cruise_actuator'.split()

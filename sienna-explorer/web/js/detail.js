@@ -6,11 +6,13 @@ set(1, 'paint tan');
 set(2, 'alu_rough plenum shield l_steel');                                 // cast aluminum
 set(3, 'black trim plastic panel loom undercoat trim_tan trim_dark white aged tank yellow blue green orange red_plastic l_dark');
 set(4, 'rubber belt l_rubber');
-set(5, 'iron rust dark_steel friction');                                   // things that rust
+set(5, 'iron rust friction');                                              // things that rust
 set(6, 'cloth cloth_dark cloth_light carpet filter');
 set(7, 'steel machined copper brass');
 set(8, 'alu cover_silver');                                                // smooth painted aluminum
 set(9, 'g_floor');
+set(10, 'oiled oiled_dark gasket');                                         // lives in oil inside the engine or gearbox, so it never rusts
+set(11, 'dark_steel');                                                     // black painted steel: rust only where the paint is chipped
 
 export const DETAIL = `
 float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
@@ -39,11 +41,19 @@ void surfaceDetail(float k,vec3 p,float up,float w,inout vec3 col,inout float ro
     rough=mix(rough,.9,q);metal*=1.-q;coat*=1.-q;
     return;
   }
-  if(k>8.5){rough*=.55+1.05*fb(p*vec3(1.1,1.1,1.)+3.);return;}
+  if(k>9.5&&k<10.5){
+    float m=fb(p*29.),v=smoothstep(.42,.72,n1*.45+n2*.55);                    // brown varnish baked on by hot oil
+    col=mix(col,col*vec3(.66,.52,.36),v*.55);rough=clamp(rough+(m-.5)*.24,.1,1.);return;
+  }
+  if(k>8.5&&k<9.5){rough*=.55+1.05*fb(p*vec3(1.1,1.1,1.)+3.);return;}
   float age=.32+.68*w,bay=smoothstep(1.02,.86,p.z)*smoothstep(-.98,-.85,p.x);
   float dust=smoothstep(.25,.95,up)*smoothstep(.30,.75,n1*.6+n2*.4)*age*.42;
   float grime=smoothstep(.50,.72,n1*.55+n2*.45+.10*smoothstep(.75,.25,p.z))*age*bay;
-  if(k<2.5||k>7.5){
+  if(k>10.5){
+    float m=fb(p*41.),r=smoothstep(.56,.68,m*.5+n1*.3+n2*.2+.12*w)*(.25+.75*w);
+    rough=clamp(rough+(n2-.45)*.30,.2,1.);col*=.85+.3*n2;
+    col=mix(col,mix(vec3(.21,.085,.035),vec3(.085,.036,.018),m),r*.85);rough=mix(rough,.92,r);metal*=1.-r*.85;
+  }else if(k<2.5||k>7.5){
     float m=fb(p*31.),v=k>7.5?.35:1.;
     col*=1.+(.36*m-.20)*v;rough=clamp(rough+((m-.45)*.34+.05)*v,.12,1.);
     col=mix(col,vec3(.055,.045,.034),grime*.62);metal*=1.-grime*.7;
@@ -77,6 +87,8 @@ vec3 surfaceSlope(float k,vec3 p,float px){
   else if(k<6.5){f=700.;a=vec2(.30,.20);}
   else if(k<7.5){f=300.;a=vec2(.05,.05);}
   else if(k<8.5){f=900.;a=vec2(.018,.010);}
+  else if(k>10.5){f=420.;a=vec2(.07,.05);}
+  else if(k>9.5){f=300.;a=vec2(.03,.02);}
   else return vg(p*.9)*.004+vg(p*38.)*.006*smoothstep(.02,.004,px);
   a*=vec2(smoothstep(.9,.25,px*f),smoothstep(.9,.25,px*f*2.7));
   vec3 g=vec3(0.);

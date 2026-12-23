@@ -287,6 +287,7 @@ async function boot() {
   ui = app.ui = new UI(app);
   app.resize();
   addEventListener('resize', () => { ui.setSheet(ui.sheet); app.resize(); });
+  fetch('assets/specs.json').then(r => r.ok ? r.json() : null).then(s => { ui.specs = s; if (ui.tab === 'parts') ui.draw(); }).catch(() => {});
   fetch('clips/clips.json').then(r => r.ok ? r.json() : []).then(c => { ui.clips = c; if (ui.tab === 'stories') ui.draw(); }).catch(() => {});
   shop.look();
   {
