@@ -197,3 +197,48 @@ step(a, ['ps_bushing', 'ps_front'], 'What is left is the front housing with its 
 
 slim(a, .72, ps_front=.92, ps_rear=1, ps_pulley=.7)
 linked(a, 'nut=pulley_nut pulley shaft seal=oil_seal front_bolt=bracket_front_bolt front_bracket=bracket_front bushing=housing_front front=housing_front pin=straight_pin rotor vane snap=snap_ring cam=cam_ring side=side_plate oring_large wave=wave_washer oring_small gasket rear=housing_rear housing_bolt housing_bolt_long=housing_bolt rear_bracket=bracket_rear long_bolt=bracket_long_bolt switch=pressure_switch union=pressure_union oring_union=pressure_oring valve=flow_valve spring=flow_spring suction_bolt suction=suction_union oring_suction=suction_oring')
+
+
+def moves(say=print):
+    """Turn the pump, follow the vanes and the fluid. Returns what does not work."""
+    bad = []
+    q_ = shapes(S, [i for i, p in PIECE.items() if p['asm'] == a and i not in ('ps_relief_seat',)])
+    q_['ps_relief_seat'] = [put(geo_of('ps_relief_seat')[0][0], np.linalg.inv(S) @ PIECE['ps_relief_seat']['at'][0])]      # without its screen, whose mesh is finer than the cells below
+    spin = lambda m, d: m.rotate([0, 0, float(d)])
+    blade = geo_of('ps_vane')[0][0]
+    going = [i for i in ('ps_rotor', 'ps_shaft', 'ps_snap', 'ps_pulley', 'ps_nut')]
+    still = [i for i in ('ps_front', 'ps_cam', 'ps_side', 'ps_pin', 'ps_bushing', 'ps_rear', 'ps_front_bracket', 'ps_oring_small', 'ps_long_bolt', 'ps_front_bolt', 'ps_union', 'ps_hose_end', 'ps_suction')]
+    for d in range(0, -360, -24):                                # clockwise from the pulley, as the belt turns it
+        run = [(i, spin(q_[i][0], d)) for i in going] + [('ps_vane', spin(blade.translate([rc(36 * i + d) - VH - .00005, 0, -T / 2]), 36 * i + d)) for i in range(10)]
+        for i, m in run:
+            for j in still:
+                v = sum(shared(m, n) for n in q_[j])
+                if v > .05:
+                    bad.append('%s cuts %s by %.2f mm3 at %.0f degrees' % (i, j, v, d))
+        v = max(shared(m, run[0][1]) for i, m in run if i == 'ps_vane')
+        if v > .01:
+            bad.append('a vane jams in the rotor, %.2f mm3 at %.0f degrees' % (v, d))
+    room = lambda q: sum(rc(b) ** 2 - .0185 ** 2 for b in np.arange(q - 18, q + 18, .5)) * math.radians(.5) / 2 * T * 1e9
+    for ports, sign, word in ((SUCK, 1, 'grow past the suction'), (PRESS, -1, 'shrink past the pressure')):
+        for q in ports:
+            if sign * (room(q - 12) - room(q + 12)) < 50:
+                bad.append('the chambers do not %s port at %.0f degrees' % (word, q))
+    size = [room(q) for q in range(0, 180, 6)]
+    k = lambda q, r, z: (*polar(r, q), z)
+    points = dict(suction_pipe=(.001, .046, .0139), suction_1=k(SUCK[0], .025, .0015), suction_2=k(SUCK[1], .025, .0015), seal=(0, .014, .0516), pressure_1=k(PRESS[0], .0198, .003), pressure_2=k(PRESS[1], .0198, .003), behind_plate=k(60, .026, -.0249), union=(.066, *FV), spring=(-.039, *FV), vane_feet=k(36, .0090, -.007))
+    low = ('suction_pipe', 'suction_1', 'suction_2', 'seal')
+    ax = np.linalg.inv(S)[:3, :3] @ FL[:3, 2]
+    valve = ('ps_valve', 'ps_relief_seat', 'ps_relief_ball', 'ps_relief_guide', 'ps_relief_spring')
+    for word, back, lift, apart in (('at rest', 0, 0, True), ('with the flow valve pushed back', .004, 0, False), ('with the relief ball lifted', 0, .0015, False)):
+        at_ = {i: [m.translate((ax * ((lift if i in ('ps_relief_ball', 'ps_relief_guide') else 0) - (back if i in valve else 0))).tolist()) for m in v] for i, v in q_.items()}
+        if back and max(shared(at_['ps_valve'][0], m) for m in q_['ps_front']) > .05:
+            bad.append('the flow valve jams in its bore')
+        o = spaces([m for v in at_.values() for m in v], (-.050, -.048, -.038), (.072, .050, .062), points, .00025)
+        bad += ['%s: %s is in metal' % (word, i) for i, n in o.items() if not n]
+        for group in (low, [i for i in o if i not in low]):
+            if len({o[i] for i in group}) > 1:
+                bad.append('%s these are not joined: %s' % (word, ', '.join('%s %d' % (i, o[i]) for i in group)))
+        if (o['suction_1'] != o['pressure_1']) != apart:
+            bad.append('%s suction and pressure are %s' % (word, 'joined' if apart else 'still apart'))
+    say('  pump: %.1f cc a turn, vanes slide %.1f mm, suction and pressure meet only through the flow valve or the relief valve' % (20 * (max(size) - min(size)) / 1000, 1000 * (rc(97) - rc(7))))
+    return bad

@@ -195,3 +195,37 @@ def wavy(ri, ro, t, amp, waves, n=120):
     """Wave washer centred on z = 0."""
     m = turn([(ri, -t / 2), ((ri + ro) / 2, -t / 2), (ro, -t / 2), (ro, t / 2), ((ri + ro) / 2, t / 2), (ri, t / 2)], n=n)
     return m.warp_batch(lambda v: np.column_stack([v[:, :2], v[:, 2] + amp * np.cos(waves * np.arctan2(v[:, 1], v[:, 0]))]))
+
+
+# ---- does it work: shared by the moves() of these modules ----
+def shapes(F, ids):
+    """Finished pieces, copy by copy, in frame F: {id: [solid, ...]}."""
+    return {i: [put(U([m for m, _ in geo_of(i)]), np.linalg.inv(F) @ T) for T in PIECE[i]['at']] for i in ids}
+
+
+def shared(a, b):
+    """Metal in the same place, mm3."""
+    p, q = np.array(a.bounding_box()), np.array(b.bounding_box())
+    return 0. if (p[3:] < q[:3]).any() or (q[3:] < p[:3]).any() else (a ^ b).volume() * 1e9
+
+
+def spaces(solids, lo, hi, points, h=.0003):
+    """Where fluid can get to. The box lo..hi is cut into cells of size h; one more cell is closed round all metal, so a running gap counts as shut. points: name -> place; returns name -> number of its space (0 = in metal)."""
+    from PIL import Image, ImageDraw
+    from scipy import ndimage
+    lo, hi = np.asarray(lo, float), np.asarray(hi, float)
+    n = np.ceil((hi - lo) / h).astype(int)
+    o = np.zeros((n[2], n[1], n[0]), bool)
+    area = lambda r: np.sum(r[:, 0] * np.roll(r[:, 1], -1) - np.roll(r[:, 0], -1) * r[:, 1])
+    for s in solids:
+        b = np.array(s.bounding_box())
+        for k in range(max(0, int((b[2] - lo[2]) / h)), min(n[2], int((b[5] - lo[2]) / h) + 2)):
+            c = s.slice(lo[2] + (k + .5) * h)
+            if not c.is_empty():
+                im = Image.new('1', (int(n[0]), int(n[1])))
+                d = ImageDraw.Draw(im)
+                for r in sorted(c.to_polygons(), key=lambda r: -abs(area(r))):
+                    d.polygon([tuple(q) for q in (r - lo[:2]) / h - .5], fill=int(area(r) > 0))
+                o[k] |= np.array(im)
+    lab = ndimage.label(~ndimage.binary_dilation(o))[0]
+    return {i: int(lab[tuple(((np.asarray(p, float) - lo) / h).astype(int)[::-1])]) for i, p in points.items()}
