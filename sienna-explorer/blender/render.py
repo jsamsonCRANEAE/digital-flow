@@ -41,8 +41,9 @@ CLIPS = {'explode': (5, explode_clip)}
 
 # --- beauty stills. Each sets up a film stage, then names the frame to freeze and the camera. The film is scope, these are 16:9.
 def hero(st):
+    """The angle of the owner's own photo of the van, stopped down so the badge on the sliding door stays sharp."""
     film.shot_home(st)
-    return 83, dict(at=(-4.35, -3.05, 1.12), to=(1.02, -.05, .74), focus=(-.35, -.85, .75), lens=39, stop=5.6)
+    return 83, dict(at=(-3.42, -3.98, 1.14), to=(1.12, -.06, .74), focus=(.55, -.92, .72), lens=38, stop=13)
 
 
 def bay(st):

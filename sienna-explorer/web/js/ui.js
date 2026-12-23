@@ -21,7 +21,7 @@ export function h(tag, at = {}, ...kids) {
 const mm = v => Math.round(v * 1000).toLocaleString('en-US');
 const KEY = 'sienna-measurements';
 const PAINTS = [['Red over tan, as in your photo', [.215, .010, .006], .35, 1], ['Red', [.215, .010, .006], .35, 0], ['White', [.72, .72, .70], 0, 0], ['Silver', [.46, .47, .48], .75, 0], ['Dark blue', [.018, .045, .12], .45, 0], ['Dark green', [.018, .075, .045], .4, 0]];
-const SOURCES = [['Length, width, height, wheelbase', 'https://www.truedelta.com/Toyota-Sienna/specs-275-2003', 'TrueDelta'], ['Track widths, ground clearance', 'https://www.thecarconnection.com/specifications/toyota_sienna_2003', 'The Car Connection'], ['Engine bore, stroke, layout', 'https://en.wikipedia.org/wiki/Toyota_MZ_engine', 'Wikipedia, Toyota MZ engine']];
+const SOURCES = [['Length, width, height, wheelbase', 'https://www.truedelta.com/Toyota-Sienna/specs-275-2003', 'TrueDelta'], ['Track widths, ground clearance', 'https://www.thecarconnection.com/specifications/toyota_sienna_2003', 'The Car Connection'], ['Engine bore, stroke, layout', 'https://en.wikipedia.org/wiki/Toyota_MZ_engine', 'Wikipedia, Toyota MZ engine'], ['Wheel nut torque, fluids', 'https://assets.sia.toyota.com/publications/en/om-s/OM45410U/pdf/OM45410U.pdf', '2003 Sienna owner’s manual'], ['Radiator size', 'https://www.mishimoto.com/2001-2003-toyota-sienna-replacement-radiator.html', 'Mishimoto'], ['Fuse box positions', 'https://www.autogenius.info/toyota-sienna-first-generation-mk1-xl10-2001-2003-fuse-box-diagram/', 'AutoGenius']];
 
 export class UI {
   constructor(app) {

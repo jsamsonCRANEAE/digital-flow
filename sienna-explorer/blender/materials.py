@@ -224,14 +224,14 @@ class Tree:
 
 
 # --- recipes: each takes the tree and the flat values
-def _paint(t, c, me, r, x, flake=.10, dust=.030):
+def _paint(t, c, me, r, x, flake=.07, dust=.012, deep=.92):
     lw = t.n('LayerWeight', 'Facing', {0: .5})
     cl = t.noise(2.2, 2)
-    base = t.col(t.ramp(lw, 0, .9), tuple(q * 1.35 for q in c), tuple(q * .60 for q in c))
+    base = t.col(t.ramp(lw, 0, .9), tuple(q * k for q, k in zip(c, (deep, deep * .95, deep * 1.25))), tuple(q * deep * .48 for q in c))
     base = t.col(t.ramp(cl, .35, .7, 0, .04), base, (.30, .24, .20))
     n = t.flake(1500, flake)
-    peel = t.bump(t.noise(150, 2, .5), .00022)
-    t.finish(base, me + .05, r + .02, dust=dust, normal=n, **{'Coat Weight': 1., 'Coat Roughness': t.mix(t.ramp(t.noise(30, 3), .4, .75), .015, .07), 'Coat Normal': peel, 'Coat IOR': 1.5})
+    peel = t.bump(t.noise(150, 2, .5), .000030)
+    t.finish(base, me, r + .10, dust=dust, normal=n, **{'Coat Weight': 1., 'Coat Roughness': t.mix(t.ramp(t.noise(30, 3), .4, .75), .012, .028), 'Coat Normal': peel, 'Coat IOR': 1.5, 'Specular IOR Level': .08})
 
 
 def _enamel(t, c, me, r, x, dust=.45):
@@ -380,13 +380,16 @@ def _shield(t, c, me, r, x):
 
 
 def _glass(t, c, me, r, x, tint=(.90, .96, .93), film=.04):
-    """Thin pane: Fresnel reflection over a tinted, nearly clear body. Both faces of the solid count, so the tint is per face."""
+    """Thin pane: Fresnel reflection over a tinted, nearly clear body. Both faces of the solid count, so the tint is per face. Only the
+    face toward the viewer reflects, for both: rays go straight through without bending, so the far face would see total internal
+    reflection past 42 degrees and turn a raked windshield into a hall of mirrors. Shadow and diffuse rays see tint alone."""
     w = t.noise(6, 4, .65)
     clear = t.n('BsdfTransparent', ins={0: tint})
-    refl = t.n('BsdfGlossy', ins={0: (1, 1, 1), 'Roughness': t.ramp(w, .4, .8, .003, .03)})
-    fr = t.n('Fresnel', ins={0: 1.5})
-    body = t.n('MixShader', ins={0: t.mul(fr, .85), 1: clear, 2: refl})
-    haze = t.mul(t.ramp(t.add(t.mul(w, .7), t.mul(t.noise(90, 2, .7), .3)), .42, .70), film)
+    refl = t.n('BsdfGlossy', ins={0: (1, 1, 1), 'Roughness': 0.})
+    near = t.inv(t.n('NewGeometry', 'Backfacing'))
+    fr = t.op('MULTIPLY', t.n('Fresnel', ins={0: 1.5}), t.mul(near, 1.6), clamp=True)
+    body = t.n('MixShader', ins={0: fr, 1: clear, 2: refl})
+    haze = t.mul(t.mul(t.ramp(t.add(t.mul(w, .7), t.mul(t.noise(90, 2, .7), .3)), .42, .70), film), near)
     lp = t.nt.nodes.new('ShaderNodeLightPath')
     sh = t.op('MAXIMUM', lp.outputs['Is Shadow Ray'], lp.outputs['Is Diffuse Ray'])
     s2 = t.n('MixShader', ins={0: haze, 1: body, 2: t.n('BsdfDiffuse', ins={0: (.42, .40, .36)})})
@@ -518,7 +521,7 @@ def _shop_card(t, c):
 
 
 RECIPE = {  # flat material -> (recipe, options)
-    'paint': (_paint, {}), 'tan': (_paint, dict(flake=.045, dust=.05)), 'paint_in': (_enamel, {}), 'primer': (_enamel, dict(dust=.5)), 'undercoat': (_plastic, dict(grain=6, grime=.3)),
+    'paint': (_paint, {}), 'tan': (_paint, dict(flake=.045, dust=.05, deep=1.05)), 'paint_in': (_enamel, {}), 'primer': (_enamel, dict(dust=.5)), 'undercoat': (_plastic, dict(grain=6, grime=.3)),
     'black': (_plastic, {}), 'trim': (_plastic, {}), 'plastic': (_plastic, {}), 'panel': (_plastic, dict(dust=.6, grain=1.4)), 'loom': (_plastic, dict(dust=.4, grain=2)),
     'rubber': (_rubber, {}), 'belt': (_rubber, {}), 'chrome': (_chrome, {}), 'mirror': (_plain, {}), 'reflector': (_chrome, {}),
     'steel': (_bare, dict(rust=.14)), 'dark_steel': (_ecoat, dict(rust=.8)), 'iron': (_iron, {}), 'rust': (_rust, {}), 'machined': (_machined, {}),
@@ -532,7 +535,7 @@ RECIPE = {  # flat material -> (recipe, options)
 # parts whose metal looks different from the shared material: (part id prefix, flat material, recipe, options)
 SPECIAL = [('tire_', 'rubber', _tire, {}), ('spare', 'rubber', _tire, {}), ('wheel_', 'alu', _alloy, {}), ('wheel_', 'machined', _alloy, dict(bright=1.08)), ('rotor_', 'machined', lambda t, *a: _turned(t), {}),
            ('drum_', 'iron', _rust, dict(dark=.6)), ('hub_', 'machined', _rust, dict(dark=.7)), ('dust_', 'dark_steel', _rust, dict(dark=.6)), ('caliper_', 'alu_rough', _bare, dict(rust=.22)),
-           ('center_pipe', 'steel', _rust, dict(dark=.9)), ('muffler', 'steel', _bare, dict(rust=.3)), ('catalyst', 'steel', _rust, dict(dark=.8)), ('crank_pulley', 'dark_steel', _ecoat, dict(rust=1.)),
+           ('center_pipe', 'steel', _rust, dict(dark=.9)), ('muffler', 'steel', _bare, dict(rust=.3)), ('catalyst', 'steel', _rust, dict(dark=.8)), ('crank_pulley', 'dark_steel', _ecoat, dict(rust=1.)), ('door_s_', 'chrome', lambda t, *q: t.finish((.86, .86, .87), 1., .26), {}),
            ('flexplate', 'steel', _bare, dict(rust=.25))]
 
 
