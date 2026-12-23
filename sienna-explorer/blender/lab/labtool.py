@@ -315,6 +315,18 @@ def whole(args):
     render(out, jobs, (960, 720), cols=2 if len(jobs) > 1 else 1)
 
 
+def needed(cmd, args):
+    """The modules a command needs, so that a look at one assembly does not build the whole engine. Empty means all of them."""
+    mods = {f.stem: f for f in HERE.glob('*.py') if f.stem not in NOT}
+    if cmd == 'each':
+        want = [a.partition('@')[0] for a in args[1:]]
+        hit = {w: [m for m, f in mods.items() if f"'{w}'" in f.read_text()] for w in want}
+    else:
+        want = [args[1].partition('#')[0].partition('=')[0]] if cmd == 'asm' else args
+        hit = {w: [w] if w in mods else [m for m in mods if w.startswith(m + '_')] for w in want}
+    return set() if not want or not all(hit.values()) else {m for v in hit.values() for m in v}
+
+
 if __name__ == '__main__':
-    load()
+    load(needed(sys.argv[1], sys.argv[2:]))
     {'list': show, 'each': each, 'asm': whole, 'check': check, 'fit': fit, 'sign': signs}[sys.argv[1]](sys.argv[2:])
