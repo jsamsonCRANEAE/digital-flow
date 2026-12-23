@@ -350,6 +350,7 @@ export class Shop {
     play('heavy', 3);
     while (o.t < 1) { c.position.copy(at(b.group.position.x)); yield .02; }
     c.position.copy(at(o.spot.x));
+    this.lifting = false;
   }
 
   // ---- what the person asks for ---------------------------------------------------------------------------------------
@@ -357,7 +358,7 @@ export class Shop {
   need(id) { return this.rules && id !== '@engine' ? this.blockers(id)[0] ?? null : null; }
   doOne(id) {
     if (this.task) return;
-    if (id === '@engine') return this.run(this.engineOut());
+    if (id === '@engine') { this.van.selected = 'block'; this.lifting = true; return this.run(this.engineOut()); }
     if (this.isOff(id)) return this.tryBack(id);
     const b = this.need(id);
     if (b) return this.app.ui.toast(`First take off: ${this.van.get(b).name}.`);
@@ -463,7 +464,8 @@ export class Shop {
     const pad = .025;
     for (const z of this.zones()) {
       const nx = Math.max(1, Math.floor((z.x1 - z.x0 - w) / CELL) + 1), ny = Math.max(1, Math.floor((z.y1 - z.y0 - l) / CELL) + 1), over = Math.max(0, w - (z.x1 - z.x0)) + Math.max(0, l - (z.y1 - z.y0));
-      const near = put.filter(p => p[1] > z.x0 && p[0] < z.x1 && p[3] > z.y0 && p[2] < z.y1);
+      const X1 = Math.max(z.x1, z.x0 + w) + pad, Y1 = Math.max(z.y1, z.y0 + l) + pad;               // a big panel can hang over the edge of its zone
+      const near = put.filter(p => p[1] > z.x0 - pad && p[0] < X1 && p[3] > z.y0 - pad && p[2] < Y1);
       for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
         const x = z.x0 + i * CELL, y = z.y0 + j * CELL;
         let top = z.h;

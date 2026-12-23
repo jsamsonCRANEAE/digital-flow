@@ -3,7 +3,7 @@
 A 2003 Toyota Sienna you can walk around, open, lift, repair and take apart, built as 291 separate parts at full scale. The body shape, glass, two-tone paint, lights and wheels were matched to the owner's photo, and the engine bay was laid out from a photo of the same engine in a first-generation Sienna.
 
 - **Viewer** (`web/`): walk or orbit, open the hood and doors, raise the lift and walk underneath, pull the van or engine apart, run the engine, follow five guided stories, and switch between photo, ink and blueprint styles.
-- **Mechanic simulator** (Wrench tab): 24 shop tools and 1,287 fasteners. Every part comes off with a tool, in an order worked out from the geometry, and goes back on. 17 jobs run from an oil filter to pulling the engine or stripping the whole van. Turn **Real shop rules** off and any tool takes off any part.
+- **Mechanic simulator** (Wrench tab): 24 shop tools and 1,344 fasteners. Every part comes off with a tool, in an order worked out from the geometry, and goes back on. 17 jobs run from an oil filter to pulling the engine or stripping the whole van. Turn **Real shop rules** off and any tool takes off any part.
 - **Ray tracing**: hold still and the picture is traced live on your graphics chip, bounce by bounce. Needs a strong graphics chip.
 - **Blender source** (`blender/`): Python that builds every part, the workshop and the rig, and renders in Cycles.
 - **Kling shot kit** (`kling/`): matched start and end frames, prompts and a check for unwanted changes.
@@ -22,10 +22,10 @@ Every part carries a source, which you can see with **Look > Truth colors**.
 
 | Source | Parts | Meaning |
 |---|---|---|
-| Published | 12 | The key size comes from a published specification |
+| Published | 50 | At least one key size comes from a repair manual, owner's manual or parts catalog. The rest of the shape can still be by eye |
 | Placed from a photo | 70 | Outline or position projected from one of the two photos |
-| Worked out | 22 | Calculated from published numbers |
-| Estimated | 187 | Right kind of part in a plausible place, sized by eye |
+| Worked out | 19 | Calculated from published numbers |
+| Estimated | 152 | Right kind of part in a plausible place, sized by eye |
 
 Length (4,930 mm), width (1,865 mm), height (1,710 mm), wheelbase (2,900 mm), track widths, tire size, bore and stroke match published figures. **Most internal parts are not measured**, so do not use this model to order or make parts.
 
@@ -41,7 +41,7 @@ The engine bay photo is of another first-generation Sienna with the same V6. The
 
 ### Checked against published sizes
 
-`blender/specs.py` measures the finished 3D shapes, not the numbers that went into them, and compares each with a published figure. The results are on the **Parts** tab, with a link to every source. They cover the main engine sizes, engine bolt counts, brakes, tires and wheelbase.
+`blender/specs.py` measures the finished 3D shapes, not the numbers that went into them, and compares each with a published figure. The results are on the **Parts** tab, with a link to every source. They cover the main engine sizes, engine bolt counts, brakes, wheelbase and track widths.
 
 - Engine sizes are from Toyota's RM917E. It describes the Camry version of the 1MZ-FE without variable valve timing, so anything specific to the VVT-i heads is drawn by eye.
 - Timing belt, brake and wheel bearing sizes are from parts catalogs, not Toyota.

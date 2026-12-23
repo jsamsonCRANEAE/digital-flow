@@ -155,7 +155,7 @@ export class UI {
     const count = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
     if (shop.task) {
       const a = this.at;
-      return [h('div', { class: 'stack' }, h('p', { class: 'sub', role: 'status' }, a ? `${a.n} of ${a.of}` : 'Working'), h('h2', {}, a ? name(a.id) : van.selected ? name(van.selected) : 'Working'),
+      return [h('div', { class: 'stack' }, h('p', { class: 'sub', role: 'status' }, a ? `${a.n} of ${a.of}` : 'Working'), h('h2', {}, a ? name(a.id) : shop.lifting ? 'Lift the engine out' : van.selected ? name(van.selected) : 'Working'),
         a ? h('div', { class: 'prog solid' }, h('i', { style: `width:${100 * a.n / a.of}%` })) : null,
         h('button', { type: 'button', class: 'btn', onclick: e => { shop.stop(); e.currentTarget.disabled = true; } }, 'Stop after this part'))];
     }

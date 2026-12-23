@@ -1,2 +1,2 @@
 // Written by build.sh, for the loading bar
-export default [['van.json', 6641445], ['parts.json', 86755], ['lift.json', 52937], ['room.json', 330873], ['room.jpg', 484189], ['env.png', 246896], ['tools.json', 422109], ['service.json', 92052]];
+export default [['van.json', 11897773], ['parts.json', 98880], ['lift.json', 52937], ['room.json', 330873], ['room.jpg', 484189], ['env.png', 246896], ['tools.json', 422109], ['service.json', 94277]];
