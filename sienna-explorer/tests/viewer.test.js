@@ -16,11 +16,11 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
   await new Promise(r => srv.on('listening', r));
   const url = `http://localhost:${srv.address().port}/index.html`;
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const open = async opt => {
+  const open = async ({ hash, ...opt }) => {
     const c = await browser.newContext(opt), p = await c.newPage(), errs = [];
     p.on('pageerror', e => errs.push(e.message));
     p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-    await p.goto(url);
+    await p.goto(url + (hash || ''));
     await p.waitForFunction(() => window.sienna, null, { timeout: 60000 });
     // step time by hand so a slow software renderer cannot make the test flaky
     await p.evaluate(() => { const a = sienna; a.renderer.setAnimationLoop(null); let t = performance.now(); a.run = s => { const r = a.look.render; const q = a.factory.draw; a.look.render = a.factory.draw = () => {}; for (let i = 0; i < s * 20; i++) a.frame(t += 50); a.look.render = r; a.factory.draw = q; a.touch(); a.frame(t += 50); }; });
@@ -31,7 +31,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 } });
     ok(await p.evaluate(() => sienna.van.parts.size === 291 && !sienna.van.missing.length), 'all 291 parts load');
     const len = await p.evaluate(() => { const b = sienna.van.box(['bumper_f', 'bumper_r']); return b.max.x - b.min.x; });
-    ok(Math.abs(len - 4.93) < .01, 'overall length is the published 4,930 mm', String(len));
+    ok(Math.abs(len - 4.93) < .01, 'overall length is within 10 mm of the published 4,930 mm', String(len));
     const ht = await p.evaluate(() => sienna.van.box(['roof_rail_l']).max.y);
     ok(Math.abs(ht - 1.71) < .01, 'overall height with rack is the published 1,710 mm', String(ht));
 
@@ -135,6 +135,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
   if (!only || only === 'panels') {
     // clips: open, close
     const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 } });
+    ok(await p.locator('#tab-factory').count() === 0, 'the factory sketch stays hidden unless asked for');
     await p.click('#tab-stories');
     await p.waitForSelector('.clip');
     ok(await p.locator('.clip').count() === JSON.parse(fs.readFileSync(path.join(ROOT, 'clips/clips.json'))).length, 'every clip is listed');
@@ -267,7 +268,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
 
   if (!only || only === 'factory') {
     // the factory: block vans on a line where every position follows from the clock
-    const { p, errs, run } = await open({ viewport: { width: 900, height: 600 } });
+    const { p, errs, run } = await open({ viewport: { width: 900, height: 600 }, hash: '#factory' });
     await p.click('#tab-factory');
     await p.waitForFunction(() => sienna.factory.state === 'ready' && sienna.factory.on, null, { timeout: 60000 }); await run(.5);
     ok(await p.evaluate(() => { const f = sienna.factory; return Object.keys(f.group).length > 20 && f.cars.length === 12; }), 'the hall and twelve block vans load');

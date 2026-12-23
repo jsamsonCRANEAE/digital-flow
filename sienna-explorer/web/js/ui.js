@@ -33,7 +33,7 @@ export class UI {
     this.sys = '';
     try { this.meas = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { this.meas = {}; }
     app.van.measured = this.meas;
-    const tabs = [['van', 'Van'], ['wrench', 'Wrench'], ['engine', 'Engine'], ['factory', 'Factory'], ['stories', 'Stories'], ['look', 'Look'], ['parts', 'Parts']];
+    const tabs = [['van', 'Van'], ['wrench', 'Wrench'], ['engine', 'Engine'], ...(location.hash === '#factory' ? [['factory', 'Factory']] : []), ['stories', 'Stories'], ['look', 'Look'], ['parts', 'Parts']];
     $('#tabs').append(...tabs.map(([k, t]) => h('button', { type: 'button', role: 'tab', id: 'tab-' + k, 'data-k': k, 'aria-controls': 'body', onclick: () => this.open(k) }, t)));
     $('#tabs').addEventListener('keydown', e => {
       const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];

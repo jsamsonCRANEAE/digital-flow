@@ -5,9 +5,10 @@ A 2003 Toyota Sienna you can walk around, open, lift, repair and take apart, bui
 - **Viewer** (`web/`): walk or orbit, open the hood and doors, raise the lift and walk underneath, pull the van or engine apart, run the engine, follow five guided stories, and switch between photo, CAD, ink and blueprint styles. **Look > CAD** shows every part clean, in plain colors with crisp edges, and leaves out dirt, grain and shadows.
 - **Mechanic simulator** (Wrench tab): 24 shop tools and 1,344 fasteners. Every part comes off with a tool, in an order worked out from the geometry, and goes back on. 17 jobs run from an oil filter to pulling the engine or stripping the whole van. Turn **Real shop rules** off and any tool takes off any part.
 - **Engine bench** (Engine tab): the V6 as single pieces. Take each assembly apart and put it back step by step, turn any piece by itself, and read its inspection report. Assemblies are added as they pass inspection.
-- **Factory** (Factory tab): the same van as 6 cm blocks, built on a moving line of eleven stations, in a hall that is modeled in full and lit in Cycles. Glide down the hall, stand at a station or ride with one van.
+- **Factory** (a sketch, hidden for now: run `./build.sh factory`, then add `#factory` to the address; the full one comes in Unreal): the same van as 6 cm blocks, built on a moving line of eleven stations, in a hall that is modeled in full and lit in Cycles. Glide down the hall, stand at a station or ride with one van.
 - **Ray tracing**: hold still and the picture is traced live on your graphics chip, bounce by bounce. Needs a strong graphics chip.
 - **Blender source** (`blender/`): Python that builds every part, the workshop and the rig, and renders in Cycles.
+- **Unreal project** ([`unreal/SiennaTwin`](unreal/SiennaTwin/README.md)): every part as its own solid for Unreal Engine 5.9, with scripts that import it and measure what arrived. Not yet run in Unreal.
 - **Films** (`blender/film.py`): a teardown and an assembly, animated in Blender and rendered in Cycles.
 - **Kling shot kit** (`kling/`): matched start and end frames, prompts and a check for unwanted changes.
 
@@ -30,7 +31,7 @@ Every part carries a source, which you can see with **Look > Truth colors**.
 | Worked out | 19 | Calculated from published numbers |
 | Estimated | 152 | Right kind of part in a plausible place, sized by eye |
 
-Length (4,930 mm), width (1,865 mm), height (1,710 mm), wheelbase (2,900 mm), track widths, tire size, bore and stroke match published figures. **Most internal parts are not measured**, so do not use this model to order or make parts.
+Height (1,710 mm), wheelbase (2,900 mm), track widths, tire size, bore and stroke match published figures. End to end the van is 4,936 mm, 6 mm more than Toyota's 4,930, because both bumpers stand 3 mm out; without mirrors it is 1,859 mm wide, 6 mm less than 1,865. **Most internal parts are not measured**, so do not use this model to order or make parts.
 
 The body photo shows the front and driver side. The passenger side mirrors it, and the rear is estimated. At 500 x 315 pixels, one pixel covers about 9 mm on the van, so traced lines are good to a few centimeters.
 
@@ -54,7 +55,7 @@ The engine bay photo is of another first-generation Sienna with the same V6. The
 
 The engine on the **Engine** tab is a separate, finer model (`blender/lab/`), with every piece as its own part.
 
-- **The book** (`data/engine/`): 438 kinds of pieces in 21 assemblies, with count, size, torque, order and the page each came from. The Sienna's own manual has not been read yet (see below), so it joins the 2002 Camry 1MZ-FE (RM917E, RM915E, NCF209E) with the 3.3-liter 3MZ-FE for variable valve timing (RM1088E, DR012N).
+- **The book** (`data/engine/`): 441 kinds of pieces in 21 assemblies, with count, size, torque, order and the page each came from. The Sienna's own manual has not been read yet (see below), so it joins the 2002 Camry 1MZ-FE (RM917E, RM915E, NCF209E) with the 3.3-liter 3MZ-FE for variable valve timing (RM1088E, DR012N).
 - **The inspection** (`data/engine/audit/`): a second AI agent that did not build the parts measures each finished shape and compares it with the manual pages. **No licensed engineer or Toyota technician has checked this model.**
 - A piece is marked **right** when every published size on it was measured and fits, **to be corrected** when something is off, and **unconfirmed** when its main sizes are published nowhere. Many pieces are unconfirmed: a caliper on the real part is the only cure.
 - Each report carries a mark of the shape that was measured. If the shape changes later, the page says so instead of showing the old numbers.
@@ -107,6 +108,8 @@ python blender/render.py stills             # Cycles frames for the Kling kit
 python blender/render.py blend sienna.blend # rigged scene to open in Blender
 node kling/capture.js blueprint             # motion clips from the viewer
 node tests/viewer.test.js                   # both need Playwright; add desktop, panels, engine, factory or phone to run one group
+python blender/export_unreal.py             # the package for Unreal, from the finished van and bench
+python3 -B tests/test_unreal.py             # checks that package and its editor scripts without Unreal
 ```
 
 In the `.blend`, select the `CONTROLS` empty. Its custom properties (`explode`, `hood`, `hatch`, `doors`, `slides`, `lift`) drive the whole van and can be keyframed.

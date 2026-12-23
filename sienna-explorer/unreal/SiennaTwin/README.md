@@ -41,4 +41,4 @@ Unreal 5.9 has a built-in server for this, [Unreal MCP](https://dev.epicgames.co
 
 - The shapes are fine meshes, not CAD solids. They are right for looking, measuring to the stated accuracy and training. They are not for making parts.
 - Most sizes inside the van are estimates. Each card says which.
-- The van as modeled is 6 mm too long: both bumpers stand 3 mm out.
+- The van as modeled is 4,936 mm long, 6 mm more than Toyota's 4,930 (both bumpers stand 3 mm out), and 1,859 mm wide without mirrors, 6 mm less than 1,865.
