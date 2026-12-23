@@ -45,7 +45,7 @@ T0, CAMT, CAMS, LEAN = .0028, .0406, .3465, math.radians(11.25)  # the spark plu
 
 GLYPH = dict(R=[[(0, 0), (0, 1), (.36, 1), (.55, .9), (.6, .75), (.55, .6), (.36, .5), (0, .5)], [(.3, .5), (.62, 0)]], L=[[(0, 1), (0, 0), (.55, 0)]], T=[[(0, 1), (.7, 1)], [(.35, 1), (.35, 0)]],
              **{'1': [[(.12, .8), (.38, 1), (.38, 0)]], '2': [[(0, .75), (.1, .95), (.3, 1), (.5, .92), (.55, .72), (.4, .45), (0, 0), (.6, 0)]], '3': [[(.05, .92), (.3, 1), (.52, .88), (.52, .65), (.25, .53), (.55, .42), (.58, .18), (.35, 0), (.02, .08)]], '4': [[(.45, 0), (.45, 1), (0, .3), (.62, .3)]],
-                '0': [[(.3 + .28 * math.sin(a), .5 + .5 * math.cos(a)) for a in np.linspace(0, 2 * np.pi, 13)]], '8': [[(.3 + r * math.sin(a), c + r * math.cos(a)) for a in np.linspace(0, 2 * np.pi, 11)] for c, r in ((.75, .23), (.27, .27))]})
+                'E': [[(.55, 1), (0, 1), (0, 0), (.55, 0)], [(0, .5), (.45, .5)]], 'I': [[(.3, 0), (.3, 1)]], '0': [[(.3 + .28 * math.sin(a), .5 + .5 * math.cos(a)) for a in np.linspace(0, 2 * np.pi, 13)]], '8': [[(.3 + r * math.sin(a), c + r * math.cos(a)) for a in np.linspace(0, 2 * np.pi, 11)] for c, r in ((.75, .23), (.27, .27))]})
 
 
 def letters(text, h, deep):
@@ -113,7 +113,7 @@ PDY = .0203                                                   # belt grooves of 
 FACE, FRONT = .3990, .3905                                    # joint between block and oil pump, and the floor of the round recess in it, where the front main bearing ends
 REAR, BACK = .0200, .0295                                     # joint with the transaxle, and the floor of the recess behind the rear main bearing, where the seal retainer sits
 RET6 = [(s * x, z) for x, z in ((.0355, .0615), (.0795, .0157), (.0958, -.0420)) for s in (-1, 1)]        # six bolts and two pins of the rear seal retainer, mean of RM917E 14-13 and 14-62
-RET_PAN = [(-.0540, .0248), (.0470, .0248)]                      # x, y of the two pan bolts that go up into the retainer (RM917E 14-9 and 14-15)
+RET_PAN = [(-.0500, .0248), (.0500, .0248)]                      # x, y of the two pan bolts that go up into the retainer (RM917E 14-9 and 14-15)
 RET_PIN = [(s * .0922, .0046) for s in (-1, 1)]
 FLATS = rot('y', 90) @ V(math.sin(PSI[1]), 0, math.cos(PSI[1]))      # the two flats that drive the oil pump face this way and the opposite way: square to crank pin 1 (EG-53)
 PUMP_10 = [(.0110, .0807), (-.0562, .0646), (-.1044, .0387), (-.1353, 0.), (-.1037, -.0458), (.1025, -.0458)]

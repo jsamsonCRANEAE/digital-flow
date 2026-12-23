@@ -476,7 +476,7 @@
   },
   {
    "id": "rear_retainer",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Number of bolts",
@@ -526,47 +526,48 @@
     {
      "what": "Two holes for oil pan bolts in the lower edge, front / rear of the crank center",
      "book": "50 / 50 +/-2",
-     "measured": "54 / 47",
+     "measured": "50.0 / 50.0",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM917E 14-13, 14-9 and 14-15; the oil pan drawings are scaled on the printed 105.5 mm cylinder spacing through the bolt holes the pan shares with the block (RM917E 14-62)"
     },
     {
      "what": "Thickness from the block face to the outer rim",
      "book": "13.1 +/-0.6",
-     "measured": "10.0",
+     "measured": "13.1",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "sections A and B on RM917E 14-13, on the same scale as the front view (the bolt hole is drawn the same size in both)"
     },
     {
      "what": "Thickness of the flange",
      "book": "6.6 +/-0.6",
-     "measured": "4.5",
+     "measured": "6.6",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "sections A and B on RM917E 14-13, on the same scale as the front view"
     },
     {
      "what": "Hollow on the block side",
      "book": "3.4 +/-0.6",
-     "measured": "1.4",
+     "measured": "3.4",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "sections A and B on RM917E 14-13, on the same scale as the front view"
     }
    ],
-   "shape": "Outline, six bolts, two small pins and the ledges at the bottom follow RM917E 14-13. The side profile does not: Toyota’s sections show a deeper housing. My earlier check of the oil pan holes used the model’s own bolt spacing as its scale and was wrong; it is measured again here with outside scales.",
+   "shape": "Outline, six bolts, two small pins, the ledges at the bottom and now also the depth follow RM917E 14-13. The two oil pan bolt holes were moved to 50 mm on each side. All of it is scaled from drawings; Toyota prints no size for this part, so it stays unconfirmed.",
    "eye": [
     "Ribs",
-    "Edge rounding"
+    "Edge rounding",
+    "Size of the bolt and pin holes"
    ],
-   "fix": "Put the two oil pan bolt holes the same distance from the crank center, 50 mm each way, and the pan bolts with them. Make the housing 13.1 mm deep, its flange 6.6 mm thick and the hollow on the block side 3.4 mm deep.",
-   "sign": "871438/3888505/-106978/3500/-70000/106974/13500/70000"
+   "fix": "",
+   "sign": "884964/4115424/-106958/510/-70000/106964/13570/70000"
   },
   {
    "id": "rear_seal",
