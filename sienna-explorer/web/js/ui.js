@@ -248,6 +248,8 @@ export class UI {
     const d = $('#cinema'), v = d.querySelector('video');
     v.src = 'clips/' + c.file;
     v.poster = 'clips/' + c.poster;
+    for (const t of v.textTracks) { t.mode = 'disabled'; while (t.cues?.length) t.removeCue(t.cues[0]); }
+    if (c.captions) { const t = v.textTracks[0] ?? v.addTextTrack('captions', 'English', 'en'); t.mode = 'showing'; for (const q of c.captions) t.addCue(new VTTCue(...q)); }
     d.setAttribute('aria-label', c.title);
     d.showModal();
     v.play().catch(() => {});

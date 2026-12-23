@@ -1,0 +1,26 @@
+{
+ "about": "The sounds both films share. One request each, reused on many cues. seconds is what is bought; the mixer trims every use. take: 2 asks for another version. sync is the point of the sound that lands on the cue: onset (first loud moment, the default), peak, or start.",
+ "model": "eleven_text_to_sound_v3",
+ "format": "mp3_44100_128",
+ "influence": 0.6,
+ "style": "Close, dry recording in a workshop. Real tool, not a cartoon. One take. No music, no voice.",
+ "effects": {
+  "impact":  {"seconds": 1.0, "prompt": "One short burst of a cordless impact wrench loosening a wheel nut: hard rapid hammering that starts at once."},
+  "crack":   {"sync": "peak", "seconds": 0.6, "prompt": "A tight steel bolt suddenly breaks loose: a short creak that ends in one sharp crack."},
+  "ratchet": {"seconds": 0.5, "prompt": "One quick back stroke of a small steel ratchet handle: four fine, fast metal clicks, starting at once."},
+  "click":   {"seconds": 0.5, "prompt": "A torque wrench reaches its setting: one single solid mechanical click."},
+  "nut":     {"seconds": 1.2, "prompt": "One steel wheel nut falls on a concrete floor, bounces three times and settles."},
+  "wheel":   {"seconds": 1.0, "prompt": "A car wheel with its tire is set down on concrete: one low rubber thud with a small bounce."},
+  "clunk":   {"seconds": 0.8, "prompt": "A heavy machined metal engine part drops the last millimeter into its seat: one deep, short, solid clunk."},
+  "clink":   {"seconds": 0.6, "prompt": "A small machined steel part is set in place on an engine block: one light, short metal clink."},
+  "pop":     {"seconds": 0.5, "prompt": "A stiff plastic car trim clip lets go: one dull, quick pop."},
+  "threads": {"sync": "start", "seconds": 0.8, "prompt": "Several oiled bolts are spun quickly down their threads by a small driver: a light, smooth metal whir."},
+  "pump":    {"sync": "start", "seconds": 1.2, "prompt": "One slow stroke of a hydraulic engine crane: soft oil hiss, steel frame groans, a chain tightens."},
+  "creak":   {"sync": "start", "seconds": 1.0, "prompt": "A heavy engine turns on a steel stand: slow bearing creak and a low metal groan."},
+  "belt":    {"seconds": 0.8, "prompt": "A toothed rubber belt slides over metal pulleys and pulls tight: a short rubber rub, then a soft snap."},
+  "crank":   {"sync": "start", "seconds": 2.0, "prompt": "An oiled engine without spark plugs is turned over by hand: smooth, heavy, steady turning of metal parts."},
+  "whoosh":  {"sync": "start", "seconds": 2.5, "prompt": "Hundreds of metal and plastic parts glide slowly through the air around the listener: a soft, wide rush of air with faint metal shimmer, rising then fading."},
+  "settle":  {"seconds": 1.2, "prompt": "A van drops a few centimeters onto its springs: a low suspension thump, a short creak, then still."},
+  "room":    {"seconds": 15, "loop": true, "influence": 0.4, "prompt": "Quiet empty car workshop, seamless background: soft hum of ceiling lamps, faint air, very distant street. No tools, no voices, no music."}
+ }
+}
