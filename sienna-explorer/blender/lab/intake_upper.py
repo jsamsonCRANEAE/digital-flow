@@ -23,7 +23,7 @@ HW, HH, RC = .0520, .0360, .0240                                                
 Y0, Y1 = -.0150, .2850                                                              # ends of the chambers; the timing end is open and closed by the flap valve
 WT, DV = .0040, .0050                                                               # wall, and the wall between the two chambers
 TX_, TZ_, TY_ = .0620, .8680, -.0405                                                # throttle flange: center and face, from throttle.py
-CO, BR = .0335, .0300
+CO, BR = .0355, .0300
 POST = [(XC - .0405, .2206), (XC - .0405, .0190)]                                   # posts that carry the engine cover's back edge
 PTOP = SEAT + .0030                                                                 # with the joint this high they are little more than bosses on the flange
 CM = (TOPY[1] + TOPY[6]) / 2                                                        # middle of the row of openings
@@ -40,26 +40,26 @@ def way(n, s, grow=0., low=0.):
     up = 1 if bank(n) > 0 else -1
     t, yc, z = TOPC(n), YC(n), CZ + up * .0172
     y = lambda q: yc + (t[1] - yc) * q
-    p = [(.0600 if not grow else .0420, yc + s * .0088, z), (.0240, yc + s * .0088, z), (-.0080, y(.18) + s * .0055, CZ - .0010 + up * .0070), (-.0460, y(.55) + s * .0020, .8730), (t[0] + .0260, y(.94), Z0 + .0235), (t[0] + .0070, t[1], Z0 + .0163), (t[0], t[1], Z0 + .0010), (t[0], t[1], Z0 - max(low, .0040))]      # a close elbow at the end: there is little room under the engine cover
-    return stube(p, [r + grow for r in (.0142, .0142, .0170, .0198, .0208, .0210, TOPR - .0004, TOPR - .0004)], 5)
+    p = [(.0600 if not grow else .0420, yc + s * .0088, z), (.0240, yc + s * .0088, z), (-.0080, y(.18) + s * .0055, CZ + .0015 + up * .0055), (-.0400, y(.50) + s * .0045, .8840 + up * .0020), (t[0] + .0250 - up * .0010, y(.94), Z0 + .0250 + up * .0020), (t[0] + .0070, t[1], Z0 + .0163), (t[0], t[1], Z0 + .0010), (t[0], t[1], Z0 - max(low, .0040))]      # flattened where they pass over the rear fuel rail, and a close elbow at the end: there is little room under the engine cover
+    return stube(p, [r + grow for r in (.0142, .0142, .0170, .0172, .0202, .0210, TOPR - .0004, TOPR - .0004)], 5)
 
 
 SHELL = sbox((CX, (Y0 + Y1) / 2 + .010, CZ), (2 * HW, Y1 - Y0 + .020, 2 * HH), RC)
 c = join(SHELL, [way(n, s, .0036) for n in TOPY for s in (1, -1)], k=.0045)
 c = join(c, stube([(TX_, TY_ + .001, TZ_), (TX_, -.0220, TZ_), (TX_ + .0060, .0050, TZ_ + .0040), (CX - .0060, .0400, CZ)], [.0360, .0365, .0370, .0340], 5), k=.012)
-c = join(c, splate([(TX_ + a * CO, TZ_ + e * CO) for a, e in ((-1, -1), (1, -1), (1, 1), (-1, 1))], TY_, TY_ + .0125, 'xz', .0015, .0088), k=.005)
-c = join(c, [scyl((TX_ + a * CO, TY_, TZ_ + e * CO), (TX_ + a * CO, TY_ + .0190, TZ_ + e * CO), .0088, .0076, e=.0015) for a in (-1, 1) for e in (-1, 1)], k=.004)
+c = join(c, splate([(TX_ + a * CO, TZ_ + e * CO) for a, e in ((-1, -1), (1, -1), (1, 1), (-1, 1))], TY_, TY_ + .0125, 'xz', .0015, .0080), k=.005)
+c = join(c, [scyl((TX_ + a * CO, TY_, TZ_ + e * CO), (TX_ + a * CO, TY_ + .0190, TZ_ + e * CO), .0080, .0072, e=.0015) for a in (-1, 1) for e in (-1, 1)], k=.004)
 STU = [(CX + a * .0478, CZ + e * .0318) for a, e in ((-1, -1), (1, -1), (1, 1), (-1, 1))]                                                             # four studs of the flap valve
 c = join(c, splate(STU, Y1 - .0100, Y1, 'xz', .0012, .0088), [scyl((x, Y1 - .0230, z), (x, Y1, z), .0070, .0084, e=.0015) for x, z in STU], k=.004)
 c = join(c, [srod((CX + x, .1450, CZ + HH - .0003), (CX + x, .2700, CZ + HH - .0003), .0020) for x in (-.026, -.013, 0, .013, .026)], [srod((x, .1400, CZ + d), (x, .2600, CZ + d), .0018) for x, d in ((CX + HW - .0003, .008), (CX + HW - .0003, -.008))], k=.0025)      # ribs on the half toward the timing belt
 c = join(c, splate(EP, Z0 - .0010, SEAT, 'xy', .0014), k=.0050)
 c = join(c, [scyl((*p, SEAT - .003), (*p, SEAT + .0010), .0100, .0092, e=.0008) for p in PLB], [sbox((*p, (Z0 + PTOP) / 2 + .002), (.0125, .0125, PTOP - Z0 - .002), .0020) for p in POST], k=.0035)
-BOO, PCV, SMALL = (CX + HW, .1780, .8900), (.0500, .0060, CZ + .0300), (CX + HW, .1500, .8860)
+BOO, PCV, SMALL = (CX + HW, .1840, .8900), (.0500, .0060, CZ + .0300), (CX + HW, .1040, .8890)
 DP = V(-.62, 0, .785) / math.hypot(.62, .785)
-STAY = V(.1480, -.0140, .8640)                                                       # boss at the rear corner, facing the firewall
-TANK, VSV = (CX + HW, .0725, .8800), (CX + HW, .2150, .8880)
+STAY, HANG = V(.1480, -.0140, .8600), V(.1500, .2380, .8590)                        # bosses for the stay and the lifting hook, both facing the firewall
+TANK, VSV = (CX + HW, .0430, .8800), (CX + HW, .1480, .8880)
 c = join(c, scyl((BOO[0] - .004, *BOO[1:]), (BOO[0] + .0060, *BOO[1:]), .0122, .0115, e=.0010), scyl(V(*PCV) - DP * .010, V(*PCV) + DP * .0045, .0112, .0105, e=.0010), scyl((SMALL[0] - .003, *SMALL[1:]), (SMALL[0] + .0040, *SMALL[1:]), .0060, .0054, e=.0008),
-         scyl(STAY - V(.0300, -.0100, -.0040), STAY, .0125, .0096, e=.0010), [scyl((x - .004, y, z), (x + .0044, y, z), .0085, .0075, e=.0008) for x, y, z in (TANK, VSV)], k=.004)
+         scyl(STAY - V(.0300, -.0100, -.0040), STAY, .0125, .0096, e=.0010), scyl(HANG - V(.0300, 0, -.0060), HANG, .0150, .0118, e=.0010), [scyl((x - .004, y, z), (x + .0044, y, z), .0085, .0075, e=.0008) for x, y, z in (TANK, VSV)], k=.004)
 core = meet(sbox((CX, (Y0 + Y1) / 2 + .020, CZ), (2 * (HW - WT), Y1 - Y0 + .040 - 2 * WT, 2 * (HH - WT)), RC - WT), k=0)
 wall = sbox((CX, .1300, CZ), (.2, .4, DV), .0004)
 core = cut(core, wall, k=.004)
@@ -74,12 +74,12 @@ box_ -= U([cyl(TOPC(n) + V(0, 0, FZ - .02), TOPC(n) + V(0, 0, Z0 + .0060), TOPR,
           [cyl((*p, SEAT), (*p, SEAT + .020), r, n=32) for p, r in zip(PLB, (.0126, .0098, .0098, .0126))], [cyl((*p, PTOP), (*p, PTOP + .02), .0100, n=16) for p in POST], [cyl((*p, FZ - .02), (*p, SEAT + .01), .0054, n=28) for p in PLB], [turn([(0, SEAT - .0005), (.0054, SEAT - .0005), (.0060, SEAT + .0002), (0, SEAT + .0002)], (*p, 0), n=28) for p in PLB],
           box((CX, .2400, CZ), (2 * FW + .0008, .1000, 2 * FD + .0008)), cyl((TX_, TY_ - .01, TZ_), (TX_, TY_ + .010, TZ_), BR, n=72), turn([(0, -.0002), (BR + .0007, -.0002), (BR, .0006), (0, .0006)], (TX_, TY_, TZ_), (0, 1, 0), 72))
 SM = (SMALL[0] + .0036, *SMALL[1:])
-box_ -= U([put(taphole(.008, .0170, n=16), xf((TX_ + a * CO, TY_, TZ_ + e * CO), YN)) for a in (-1, 1) for e in (-1, 1)], [put(taphole(.006, .0150, n=14), xf((x, Y1, z), YP)) for x, z in STU], [put(taphole(.006, .0130, n=14), xf((*p, PTOP))) for p in POST], put(taphole(.008, .0150, n=14), xf(STAY, XP)),
+box_ -= U([put(taphole(.008, .0170, n=16), xf((TX_ + a * CO, TY_, TZ_ + e * CO), YN)) for a in (-1, 1) for e in (-1, 1)], [put(taphole(.006, .0150, n=14), xf((x, Y1, z), YP)) for x, z in STU], [put(taphole(.006, .0130, n=14), xf((*p, PTOP))) for p in POST], put(taphole(.008, .0150, n=14), xf(STAY, XP)), put(taphole(.010, .0190, n=14), xf(HANG, XP)),
           [put(taphole(.006, .0070, n=14), xf((x + .0040, y, z), XP)) for x, y, z in (TANK, VSV)],
           cyl((BOO[0] - .008, *BOO[1:]), (BOO[0] + .02, *BOO[1:]), .0060, n=28), cyl((BOO[0] - .0026, *BOO[1:]), (BOO[0] + .02, *BOO[1:]), .0075, n=28), cyl(V(*PCV) - DP * .014, V(*PCV) + DP * .02, .0055, n=28), cyl(V(*PCV) - DP * .0032, V(*PCV) + DP * .02, .0070, n=28), cyl((SMALL[0] - .008, *SMALL[1:]), (SMALL[0] + .02, *SMALL[1:]), .0018, n=16), cyl((SMALL[0] - .0026, *SMALL[1:]), (SMALL[0] + .02, *SMALL[1:]), .0028, n=18))
-box_ -= U(cyl((BOO[0] + .0055, *BOO[1:]), (BOO[0] + .02, *BOO[1:]), .014, n=24), cyl(V(*PCV) + DP * .0040, V(*PCV) + DP * .02, .013, n=24), cyl(SM, (SMALL[0] + .02, *SMALL[1:]), .008, n=20), cyl(STAY, STAY + V(.01, 0, 0), .0125, n=24), [cyl((x + .0040, y, z), (x + .02, y, z), .0095, n=24) for x, y, z in (TANK, VSV)])
+box_ -= U(cyl((BOO[0] + .0055, *BOO[1:]), (BOO[0] + .02, *BOO[1:]), .014, n=24), cyl(V(*PCV) + DP * .0040, V(*PCV) + DP * .02, .013, n=24), cyl(SM, (SMALL[0] + .02, *SMALL[1:]), .008, n=20), cyl(STAY, STAY + V(.01, 0, 0), .0125, n=24), cyl(HANG, HANG + V(.01, 0, 0), .0145, n=24), [cyl((x + .0040, y, z), (x + .02, y, z), .0095, n=24) for x, y, z in (TANK, VSV)])
 skin = [box((XC, CM, Z0), (.12, .42, .0010)), box((TX_, TY_, TZ_), (.1, .0010, .1)), box((CX, Y1, CZ), (.14, .0010, .1)), box((CX, .2400, CZ), (2 * FW + .0014, .0980, 2 * FD + .0014))]
-skin += [cyl((*p, SEAT - .0004), (*p, SEAT + .001), .0097, n=24) for p in PLB] + [box((*p, PTOP), (.0116, .0116, .0008)) for p in POST] + [cyl(STAY - V(.0004, 0, 0), STAY + V(.001, 0, 0), .0094, n=24)] + [cyl((x + .0036, y, z), (x + .0050, y, z), .0073, n=24) for x, y, z in (TANK, VSV)]
+skin += [cyl((*p, SEAT - .0004), (*p, SEAT + .001), .0097, n=24) for p in PLB] + [box((*p, PTOP), (.0116, .0116, .0008)) for p in POST] + [cyl(STAY - V(.0004, 0, 0), STAY + V(.001, 0, 0), .0094, n=24), cyl(HANG - V(.0004, 0, 0), HANG + V(.001, 0, 0), .0116, n=28)] + [cyl((x + .0036, y, z), (x + .0050, y, z), .0073, n=24) for x, y, z in (TANK, VSV)]
 bright, rough = split(box_, U(skin))
 TP = xf((CX, .1340, CZ))
 UPP = V(0, 0, .110)
@@ -205,9 +205,9 @@ EY = lambda a: V(0, a, 0)
 S1 = V(*SM) + V(.0022, 0, 0)
 NC = at(TC, (0, 0, .0325))
 HR = .0052
-paths = {1: ('plenum to tank', [S1, S1 + V(.012, 0, 0), S1 + V(.0235, -.0060, -.0040), A1 + EY(.024) + V(.004, 0, .004), A1 + EY(.012), A1]),
-         2: ('tank to solenoid valve', [A2, A2 + EY(.013), A2 + EY(.030), (A2 + S2) / 2 + EY(.010) + V(.001, 0, 0), S2 - EY(.016), S2 - EY(.010), S2]),
-         3: ('solenoid valve to actuator', [S3, S3 + EY(.013), S3 + V(.0030, .034, .004), V(.1530, .2960, .8800), V(.1470, .3260, .9040), V(.1150, .3480, .9200), (.0600, .3520, .9210), (.0050, .3480, .9120), (-.0270, .3370, .8960), NC + DV_ * .0280 + V(0, .004, .006), NC + DV_ * .0140, NC])}
+paths = {1: ('plenum to tank', [S1, S1 + V(.010, 0, 0), S1 + V(.0190, -.0030, -.0060), A1 + EY(.012), A1]),
+         2: ('tank to solenoid valve', [A2, A2 + EY(.013), S2 - EY(.013), S2]),
+         3: ('solenoid valve to actuator', [S3, S3 + EY(.013), V(.1500, .2000, .8620), V(.1430, .2240, .8850), V(.1430, .2520, .8890), V(.1530, .2960, .8800), V(.1470, .3260, .9040), V(.1150, .3480, .9200), (.0600, .3520, .9210), (.0050, .3480, .9120), (-.0270, .3370, .8960), NC + DV_ * .0280 + V(0, .004, .006), NC + DV_ * .0140, NC])}
 for k, (nm, p) in paths.items():
     p = np.array([np.asarray(q, float) for q in p])
     TH_ = xf(p[len(p) // 2])
@@ -226,6 +226,26 @@ TY2 = xf(STAY, XP)
 L('stay_1', 'Plenum stay', 'intake_upper', own([(sy.simplify(1e-5), 'steel')], TY2), [TY2], out=V(.045, 0, 0), fn='Props the plenum on the rear cylinder head, so it does not shake.', note='Bent strip with one hole at each end (RM915E 14-154). It runs from the plenum’s transmission end down and toward the timing belt, and both bolts go in from behind (RM915E 14-149). How far it bows out and its size are by eye.')
 L('stay_bolt', 'Stay bolt', 'intake_upper', [(screwbolt(.008, .0140, threaded=.0125, n=18), 'dark_steel')], [xf(p + V(.0030, 0, 0), XP) for p in (STAY, FOOT_)], out=V(.075, 0, 0), thread=(.008, .00125, .0110), fn='One at each end of the stay.', note='Published: two bolts, 20 N·m (RM915E 14-149). Size by eye.')
 
+# ---- lifting hook No. 1: a folded strip between the rear head and the plenum -----------------------------------------------
+LOW = V(FOOT_[0], .2330, FOOT_[2])                                                  # M10 hole in the rear head, beside the one of the stay
+HT, HWD = .0035, .0300                                                              # sheet, width
+HP = np.array([(LOW[0], LOW[2] - .0130), (LOW[0], LOW[2] + .0130), (.1600, .7520), (.1615, .8000), (HANG[0], HANG[2] - .0140), (HANG[0], HANG[2] + .0130), (.1560, .8930), (.1650, .9060), (.1760, .9090), (.1840, .9020)])
+hy_ = lambda z: LOW[1] + (HANG[1] - LOW[1]) * min(max((z - LOW[2]) / (HANG[2] - LOW[2]), 0), 1)
+ln = lambda p, w: cyl((p[0] + HT / 2, hy_(p[1]) - w / 2, p[1]), (p[0] + HT / 2, hy_(p[1]) + w / 2, p[1]), HT / 2, n=12)
+WID = [HWD] * 5 + [.0270, .0230, .0210, .0200, .0190]
+hk = U([M.batch_hull([ln(p, w), ln(q, v)]) for p, q, w, v in zip(HP, HP[1:], WID, WID[1:])])
+fold = lambda p, s, d: [ball((p[0] + HT / 2 + d[0] * k, hy_(p[1]) + s * (HWD / 2 - HT / 2), p[1] + d[1] * k), HT / 2, 10) for k in (0, 1)]
+out_ = [(.0080, -.0010), (.0085, -.0050), (.0085, -.0030), (.0085, .0010), (.0030, .0010)]                 # how far the edges are folded out, away from the engine
+hk += U([M.batch_hull(fold(p, s, d) + fold(q, s, e)) for s in (-1, 1) for p, q, d, e in zip(HP[:4], HP[1:5], out_, out_[1:])])
+for z, x in ((.8480, HANG[0]), (.7620, .1603)):                                     # two small ears for pipes
+    y = hy_(z) - HWD / 2
+    ear = M.batch_hull([cyl((x, y - .0090, z), (x + .0025, y - .0090, z), .0062, n=24), box((x + .00125, y + .0010, z), (.0025, .0020, .0130))])
+    hk += ear - cyl((x - .01, y - .0090, z), (x + .01, y - .0090, z), .0033, n=20)
+hk -= U([cyl(p - V(.01, 0, 0), p + V(.01, 0, 0), .0055, n=28) for p in (LOW, HANG)], [cyl(p + V(HT, 0, 0), p + V(.02, 0, 0), .0113, n=32) for p in (LOW, HANG)])
+TH1 = xf(HANG, XP)
+L('hanger_1', 'Lifting hook No. 1', 'intake_upper', own([(hk.simplify(1e-5), 'dark_steel')], TH1), [TH1], out=V(.060, 0, 0), book='block/hanger_1', fn='The hoist hooks in at its top to lift the engine out. In the van it also props the plenum.', note='A folded strip with a curled top, two small ears and one bolt at each end (RM915E 14-154). Its place at the timing end behind the engine, and both bolts going in from behind, are from RM915E 14-149. How far it bows out and its size are by eye.')
+L('hanger_1_bolt', 'Lifting hook bolt', 'intake_upper', [(screwbolt(.010, .0205, threaded=.0180, n=16), 'dark_steel')], [xf(p + V(HT, 0, 0), XP) for p in (LOW, HANG)], out=V(.100, 0, 0), thread=(.010, .00125, .0165), book='block/hanger_1_bolt', fn='One in the rear head, one in the plenum.', note='Published: two bolts, 39 N·m (RM915E 14-149, 14-154). M10 is worked out from the torque; length by eye.')
+
 # ---- engine cover --------------------------------------------------------------------------------------------------
 TE = xf((-.2300, .0570, .8800))
 skinc = EN.PARTS['engine_cover']['geo']
@@ -236,7 +256,7 @@ topc = xf(EN.CP, EN.CR)
 under = put(box((.13, .06, -.2140), (.5, .6, .4)), topc)                            # everything below the underside of the lid
 lid = lid + (cups ^ under)
 lid -= put(U([box((.0400, y, -.0730), (.0200, .0045, .0450)) for y in (-.1203, .2603)]), topc)      # the two small cheeks that close the ends of the front lip: in the van model they reach 10 mm further back, by eye and out of sight in the photo, and there they cut into the plug of coil 2
-lid -= box((-.0980, .06, .8370), (.0220, .6, .1000))                                # the lip along its back edge reaches 8 mm less far down than in the van model, to clear the runners: also by eye, the photo looks over it
+lid -= box((-.0980, .06, .8370), (.0220, .6, .1000)) + box((-.1120, .2610, .8260), (.0300, .0080, .1000))                                # the lip along its back edge reaches 8 mm less far down than in the van model, to clear the runners: also by eye, the photo looks over it
 L('engine_cover', 'Engine cover', 'intake_upper', own([(lid, 'plastic')] + slim(skinc[1:], .75, 800), TE), [TE], out=(0, 0, .330), src='pho', fits='cover_grommet', fn='Plastic lid over the front bank and the valley. It hides the wiring and quiets the injectors.', note='Outline, ribs, badge and lettering traced from the engine bay photo. The two cups under its back edge are a guess. So is how far down its back lip goes, and how far back the two end pieces of its front lip reach: the photo does not show them.')
 gm = turn([(.0030, .8706), (.0062, .8700), (.0104, .8700), (.0104, .8715), (.0091, .8718), (.0091, .8850), (.0084, .8858), (.0044, .8858), (.0046, .8836), (.0050, .8800), (.0044, .8772), (.0032, .8756)], n=40)
 L('cover_grommet', 'Engine cover grommet', 'intake_upper', [(gm.translate([0, 0, -GZ]), 'rubber')], [xf((*p, GZ)) for p in POST], out=(0, 0, .265), fits='cover_stud', flex='cover_stud engine_cover', fn='Rubber cup that snaps over a ball and holds the back of the cover without rattling.', note='A guess. Toyota’s page for the 2002 Camry speaks of two hidden clips (RM915E 14-157); how the van’s cover is held at the back is not confirmed.')
@@ -253,11 +273,13 @@ L('engine_cover_bolt', 'Engine cover fastener', 'intake_upper', [(screwbolt(.006
 S = lambda *a, **k: step('intake_upper', *a, **k)
 S(['engine_cover_bolt'], 'Undo the three fasteners along the front edge of the engine cover.', back='Fit the three fasteners.', tool='10 mm socket', care='A guess from the photo. The 2002 Camry has two cap nuts instead.')
 S(['engine_cover', 'cover_grommet'], 'Pull the back of the cover straight up off its two balls and lift it away.', back='Press the cover down on its two balls.', src='RM915E 14-157')
+S(['stay_bolt'], 'Unscrew the two bolts of the stay.', back='Bolt the stay on.', tool='12 mm socket', torque=(20, ''), src='RM915E 14-144, 14-149')
+S(['stay_1'], 'Take the stay away.', back='Hold the stay in place.', src='RM915E 14-144')
+S(['hanger_1_bolt'], 'Unscrew the two bolts of lifting hook No. 1.', back='Bolt the lifting hook on.', tool='14 mm socket', torque=(39, ''), src='RM915E 14-144, 14-149')
+S(['hanger_1'], 'Take the lifting hook away.', back='Hold the lifting hook in place.', src='RM915E 14-144')
 S(['acis_vsv_connector', 'vacuum_hose_3', 'vacuum_hose_2', 'vacuum_hose_1'], 'Unplug the solenoid valve and pull off the three vacuum hoses.', back='Push the hoses and the plug back on.', care='Mark each hose, so it goes back to the same nipple.', src='RM915E 14-143, 14-172')
 S([('vacuum_screw', [0]), 'vacuum_tank'], 'Unscrew the vacuum tank.', back='Screw the vacuum tank on.', tool='10 mm socket', src='RM915E 14-144')
 S([('vacuum_screw', [1]), 'acis_vsv'], 'Unscrew the solenoid valve.', back='Screw the solenoid valve on.', tool='10 mm socket', src='RM915E 14-144')
-S(['stay_bolt'], 'Unscrew the two bolts of the stay.', back='Bolt the stay on.', tool='12 mm socket', torque=(20, ''), src='RM915E 14-144, 14-149')
-S(['stay_1'], 'Take the stay away.', back='Hold the stay in place.', src='RM915E 14-144')
 S(['acis_actuator_screw', 'acis_actuator', 'acis_rod', 'acis_diaphragm', 'acis_spring', 'acis_can_cap'], 'Unscrew the actuator and unsnap its rod from the lever. It is crimped shut; here it opens to show the inside.', back='Snap the rod on the lever and screw the actuator on.', care='In the workshop the actuator stays on the flap valve.', src='RM915E 13-4')
 S(['acis_nut'], 'Undo the four nuts of the flap valve. Toyota does this with the plenum on the bench; the way out is the same.', back='Fit the four nuts.', tool='10 mm socket', torque=(15, ''), src='RM915E 13-4')
 S(['acis_frame', 'acis_gasket', 'acis_flap', 'acis_flap_screw', 'acis_shaft', 'acis_seal', 'acis_lever', 'acis_adjuster'], 'Draw the flap valve straight out of the plenum. Its flap, shaft and lever stay together in service; here they come apart.', back='Seal the edges of the frame where Toyota shows it, then slide the valve in with a new gasket.', care='Do not touch the adjusting screw.', src='RM915E 13-4')

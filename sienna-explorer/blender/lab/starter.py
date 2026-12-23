@@ -1,260 +1,310 @@
-"""Starter, opened up. Shapes and order follow RM917E 19-1 to 19-6 (this engine). Lengths and diameters are scaled from the sectioned view of the same type in DR012N EG-31 (3MZ-FE), whose one printed length, mounting face to rear end, is 128.1 mm. Toyota's pages stop at the armature, the end frame and the magnetic switch; the clutch, the gears and the inside of the switch follow that section.
+"""Starter of the 2003 Sienna, opened up: the offset type (Denso 'RA', 1.4 kW), with an idler gear between the motor and the clutch and the magnetic switch in line with the pinion.
 
-Drawn along the shaft: z = 0 is the mounting face, growing toward the end cap."""
+Lengths, diameters and the stepped section follow Toyota's drawing of this type in DR012N EG-31, scaled on the 128.1 mm printed for the planetary type beside it. What the drawing does not show is what is usual for this Denso type, by eye.
+
+Drawn along the pinion shaft: z = 0 is the mounting face, growing toward the end cover; +y points from the pinion shaft to the motor."""
 from acc_tools import *
 
-S = xf((-.2817, -.1433, .480), R=FB)                            # x rearward, y up, z away from the engine. The pinion rests 2.5 mm behind the flex plate's teeth, at the right distance to mesh with them
-at = lambda p=(0, 0, 0), a=0.: S @ xf(p, R=rot('z', a))
+TURN = 124.                                                     # which way the motor sits from the pinion, seen from the end cover. 124 puts the lower mounting ear where the drawing has it
+S = xf((-.2791, -.1433, .480), R=FB @ rot('z', TURN - 90))      # x rearward, y up, z away from the engine, then turned. The pinion rests about 3 mm behind the flex plate's teeth, 172.2 mm from the crank
+at = lambda p=(0, 0, 0), a=0., R=None: S @ xf(p, R=rot('z', a) if R is None else R)
 nose = lambda p, x=None: S @ xf(p, z=(0, 0, -1), x=x)           # for what comes off toward the flex plate
-mv = lambda dz, dx=0., dy=0.: FB @ V(dx, dy, dz)
+mv = lambda dz, dx=0., dy=0.: S[:3, :3] @ V(dx, dy, dz)
 a = 'starter'
-asm(a, 'Starter motor', 'Spins the engine until it fires. The magnetic switch pushes the small gear into the ring gear of the flex plate and turns the motor on at the same moment.', unit=True, note='This is the starter drawn in Toyota’s manual for this engine, as fitted to the Camry. Parts lists give the 2003 Sienna a different one, a 1.4 kW offset type, for which no drawing was found. Sizes are scaled from Toyota’s section of the same type on the 3.3-litre engine.')
+asm(a, 'Starter motor', 'Spins the engine until it fires. The magnetic switch pushes the small gear into the ring gear of the flex plate and turns the motor on at the same moment.', unit=True,
+    note='Sellers list this offset type for the 2003 Sienna; the number on the van’s own starter settles it. Outside and section are scaled from Toyota’s drawing of the type (DR012N EG-31); no page that opens it up was at hand, so the inside of the switch, the coils and the brush gear are by eye.')
 
-DA = 118.6                                                      # which way the switch sits, seen from the end cap
-d_, t_ = polar(1, DA), polar(1, DA - 90)
-dt = lambda d, t: d_ * d + t_ * t                               # a place given along the line to the switch and across it
-so = d_ * .0642                                                 # switch axis, seen from the motor axis
-TIE = [polar(.0395, DA + 99.5), polar(.0395, DA - 80.5)]        # the through bolts run outside the yoke
-EYES = [polar(.058, DA - 70), polar(.056, DA + 122)]            # mounting holes
-SWS = [so + t_ * .0198, so - t_ * .0198]                        # the two screws of the switch
+YM, YI = .0622, .04065                                          # motor shaft and idler gear, measured from the pinion shaft
+EYES = [polar(.058, 48.6 + 90 - TURN), polar(.056, 240.6 + 90 - TURN)]       # mounting holes of the gearbox, seen in this frame
+TIE = [V(s * .0410, .0637) for s in (-1, 1)]                    # through bolts, beside the yoke
+SCR = [polar(.0395, -38), polar(.0395, 152)]                    # screws between the housing and the switch
+LID = [polar(.0250, q) for q in (60, 120, 270)]                 # screws of the switch cover
+ENDS = [V(0, YM - .0189), V(0, YM + .0189)]                     # screws of the end cover
+ZT = .0905                                                      # both main terminals stand here
 z_ = lambda p, a, b, r, n=28: cyl((p[0], p[1], a), (p[0], p[1], b), r, n=n)
 sz = lambda p, a, b, r, r1=None, e=.0008: scyl((p[0], p[1], a), (p[0], p[1], b), r, r1, e)
-dbox = lambda d, t, z, s: place(box((0, 0, 0), s), (*dt(d, t), z), rot('z', DA))                          # box with its x toward the switch
+O, MO, IO = (0, 0), (0, YM), (0, YI)
+mot = lambda m: m.translate([0, YM, 0])
+hull2 = lambda *c: CS.batch_hull([disc(r, p, 56) for r, p in c])
+pts = lambda cs: np.asarray(max(cs.to_polygons(), key=len))
 
-# drive housing
-foot = [EYES[0], polar(.020, DA + 15), EYES[1], polar(.020, DA + 205)]
-h = join(slathe([(.0080, -.0520), (.0206, -.0520), (.0214, -.0512), (.0229, -.0478), (.0247, -.0408), (.0263, -.0309), (.0270, -.0224), (.0272, -.0150), (.0290, -.0134), (.0290, -.0006), (.0368, -.0006), (.0378, .0010), (.0384, .0200), (.0384, .0316), (.0080, .0316)], r=.0008),
-         splate(foot, -.0006, .0128, 'xy', .0015, .0110), sz(so, .0117, .0363, .0125, .0236, .0012), sz(so, .0300, .0450, .0242), sbox((*dt(.0410, 0), .0277), (.030, .036, .0320), .005, rot('z', DA)),
-         [sz(p, .0120, .0316, .0070, .0064) for p in TIE], [splate([p * .4, p * .95 + V(-p[1], p[0]) * .08, p * .95 - V(-p[1], p[0]) * .08], .0090, .0220, 'xy', .001) for p in TIE], [sz(p, .0300, .0450, .0072) for p in SWS], k=.004)
+# ---- gears: module 1.25, teeth 9 : 25 : 40, which gives the drawn shaft distances and every drawn diameter ----
+MOD = .00125
+G9, G25, G40 = cog(9, MOD, 1.26, .99, -.08, k=5), cog(25, MOD, k=4), cog(40, MOD, k=4)
+
+
+def meshing(fixed, gear, n, p):
+    """Turn a gear at p until its teeth fall into the gaps of its neighbour."""
+    return min(np.arange(0, 360 / n, 360 / n / 240), key=lambda q: (fixed ^ gear.rotate(float(q)).translate([float(p[0]), float(p[1])])).area())
+
+
+QI = meshing(G40, G25, 25, IO)
+QM = meshing(G25.rotate(float(QI)).translate([0, YI]), G9, 9, MO)
+
+# ---- drive housing ----
+h = join(slathe([(.0100, -.0445), (.0226, -.0445), (.0239, -.0428), (.0242, -.0160), (.0242, -.0102), (.0256, -.0092), (.0256, .0010), (.0325, .0010), (.0325, .0280), (.0100, .0280)], r=.0006),
+         [splate([EYES[0], polar(.022, 60), polar(.022, -30)], -.0004, .0124, 'xy', .0012, .0108), splate([EYES[1], polar(.022, 160), polar(.022, 250)], -.0004, .0124, 'xy', .0012, .0108)],
+         sz(IO, 0, .0262, .0079), splate(pts(hull2((.0325, O), (.0215, IO), (.0132, MO))), .0078, .0280, 'xy', .0014), sz(MO, .0150, .0280, .0132, .0248, .0006), srod((0, .021, -.0060), (0, .0370, .0060), .0060),
+         [sz(p, .0112, .0280, .0072, e=.0006) for p in SCR], [splate([p, p * .6 + V(-p[1], p[0]) * .2, p * .6 - V(-p[1], p[0]) * .2], .0150, .0280, 'xy', .0008, .0030) for p in SCR], k=.004)
 h = thin(cast(h, .0012, .00005), 9500)
-win = lambda e: ext(soft(outline([q for u in [e / np.linalg.norm(e)] for v in [V(-u[1], u[0])] for q in (u * .0325 - v * .0135, u * .0455 - v * .0030, u * .0455 + v * .0030, u * .0325 + v * .0135)]), .0014, 12), -.002, .0068, 'xy')
-h -= U([win(e) for e in EYES], z_((0, 0), -.06, -.0510, .0150, 48), z_((0, 0), -.0380, -.0182, .0206, 56), z_((0, 0), -.0183, .0070, .0236, 56), z_((0, 0), .0066, .04, .0345, 72), z_(so, .0145, .03, .0064, 28), dbox(.0320, 0, .0225, (.0600, .0176, .0170)), place(rbox((0, 0, 0), (.0150, .0236, .0260), .0015, 8), (*dt(.0405, 0), .0331), rot('z', DA)), dbox(.0500, 0, .0385, (.0100, .0110, .0170)))
-h = faced(h, 'alu_rough', turn([(.0285, -.0128), (.10, -.0128), (.10, 0), (.0285, 0)], n=96), z_((0, 0), -.0512, -.0378, .0185, 56), z_((0, 0), .0308, .07, .0520, 72) - dbox(.0600, 0, .045, (.0470, .0640, .05)), z_((0, 0), .0262, .07, .0362, 96), z_(so, .0440, .07, .0300, 64), z_(so, .0262, .05, .0122, 40), z_(so, .0395, .05, .0152, 48),
-          [z_(e, -.01, .03, .0053, 24) for e in EYES], [z_(e, .0120, .03, .0100) for e in EYES], [z_(p, .0100, .0345, .0070) for p in SWS], [z_(p, .02, .06, .0031, 18) for p in SWS])
-h = [(m - U([place(drilled(.005, .0165, .0040), (*p, .0308), rot('z', 0)) for p in TIE]), t) for m, t in h]
-h = lean(h, .60)
+h = faced(h, 'alu_rough', z_(O, -.06, -.0395, .0162, 64), z_(O, -.0400, -.0380, .0112, 48), z_(O, -.0385, -.0262, .0210, 72), z_(O, -.0263, -.0028, .02115, 72), z_(O, -.0030, .0054, .0214, 64), z_(O, .0053, .04, .0273, 96),
+          z_(IO, .0140, .04, .0178, 72), z_(IO, .0016, .04, .00475, 32), z_(MO, .0100, .04, .0082, 48), box((0, .02, .0362), (.2, .2, .0200)), turn([(.0290, -.0200), (.10, -.0200), (.10, 0), (.0290, 0)], n=96),
+          [z_(e, -.01, .03, .0053, 24) for e in EYES], [z_(e, .0120, .03, .0100) for e in EYES], [z_(p, -.01, .0130, .0068) for p in SCR], [z_(p, 0, .03, .0034, 20) for p in SCR])
+h = lean(h, .52)
 
-# pinion, its shaft and the one-way clutch
-teeth = cog(13, .0028, 1., 1., .06, k=5)
-pinion = ext(teeth, -.0667, -.0537, 'xy') ^ turn([(0, -.0667), (.0178, -.0667), (.0211, -.0642), (.0211, -.0545), (.0203, -.0537), (0, -.0537)], n=78)
-pinion -= ext(grow2(splined(.0075, 12, .0008), .00006), -.07, -.05, 'xy') + z_((0, 0), -.0570, -.05, .0085, 40)
-tube_ = U(ext(splined(.0075, 12, .0008), -.0718, -.0566, 'xy') ^ turn([(0, -.0718), (.0066, -.0718), (.0076, -.0708), (.0076, -.05), (0, -.05)], n=48),
-          turn([(0, -.0568), (.0083, -.0568), (.0083, -.0536), (.0098, -.0530), (.0100, -.0526), (.0100, -.0215), (.0092, -.0205), (.0092, -.0085), (.0097, -.0075), (.0097, -.0022), (.0114, -.0020), (.0118, -.0016), (.0118, .0086), (.0114, .0090), (0, .0090)], n=56))
-tube_ -= U(turn([(0, -.0510), (.0061, -.0480), (.0061, .02), (0, .02)], n=40), z_((0, 0), -.0045, .02, .0079, 40), turn([(.0063, -.0706), (.0090, -.0706), (.0090, -.0698), (.0063, -.0698)], n=48), turn([(0, -.0730), (.0032, -.0730), (.0016, -.0690), (0, -.0690)], n=24))
-RO = [polar(.0144, 72 * i) for i in range(5)]
-drum = turn([(.0050, -.0014), (.0213, -.0014), (.0217, -.0010), (.0217, .0118), (.0213, .0122), (.0104, .0122), (.0104, .0191), (.0097, .0191), (.0097, .0202), (.0104, .0202), (.0104, .0218), (.0100, .0222), (.0050, .0222)], n=72) + turn([(.0050, -.0024), (.0075, -.0024), (.0077, -.0022), (.0077, 0), (.0050, 0)], n=48)
-wedge = merge([fillet(merge(disc(.00285, (*(p + V(-p[1], p[0]) * .02),), 20), disc(.0027, p, 20), outline([polar(.0113, 72 * i - 9), polar(.0161, 72 * i - 3), polar(.0166, 72 * i + 22), polar(.0113, 72 * i + 22)])), .0004, 8) for i, p in enumerate(RO)])
-drum -= ext(merge(wedge, disc(.0120, n=56)) - disc(.0077, n=48), -.0020, .0093, 'xy')
-helix = lambda r, z0, z1, g=0.: grow2(splined(r, 10, .0009), g).extrude(z1 - z0, 8, (z1 - z0) / .0010 * .9, (1, 1)).translate([0, 0, z0])
-drum -= helix(.0070, -.0030, .0230, .00008) + z_((0, 0), -.01, .03, .0062, 40)
-lid_ = plate(disc(.0217, n=64) - disc(.0121, n=48), -.0027, -.0015, .0003)
-collar = turn([(.0106, .0206), (.0114, .0206), (.0119, .0222), (.0174, .0222), (.0176, .0224), (.0176, .0229), (.0174, .0231), (.0112, .0231), (.0106, .0216)], n=56)
+# ---- pinion and one-way clutch ----
+pinion = ext(cog(13, .0028, 1., 1., .06, k=5), -.0663, -.0534, 'xy') ^ turn([(0, -.0663), (.0176, -.0663), (.0202, -.0640), (.0202, -.0546), (.0192, -.0534), (0, -.0534)], n=78)
+pinion += turn([(0, -.0540), (.0160, -.0540), (.0145, -.0523), (.0105, -.0520), (.0105, -.0434), (.0101, -.0430), (0, -.0430)], n=56)
+pinion -= ext(grow2(splined(.0074, 12, .0008), .00006), -.07, -.04, 'xy')
+helix = lambda r, dep, z0, z1, g=0.: grow2(splined(r, 10, dep), g).extrude(z1 - z0, 5, -900 * (z1 - z0), (1, 1)).rotate([0, 0, -900 * z0]).translate([0, 0, z0])      # left-handed: the sleeve turns counterclockwise seen from the pinion and screws the shaft forward
+pshaft = U(ext(splined(.0074, 12, .0008), -.0708, -.0436, 'xy') ^ turn([(0, -.0720), (.0066, -.0708), (.0074, -.0700), (.0074, -.04), (0, -.04)], n=48), turn([(0, -.0720), (.0056, -.0720), (.0064, -.0712), (.0064, -.0700), (0, -.0700)], n=40),
+           turn([(0, -.0437), (.0070, -.0437), (.0074, -.0433), (.0074, -.0262), (.0068, -.0256), (.0068, 0), (0, 0)], n=48), helix(.0095, .0010, -.0005, .0107))
+pshaft -= U(turn([(0, -.0206), (.0030, -.0190), (.00435, -.0176), (.00435, .0080), (.0057, .0103), (.0057, .02), (0, .02)], n=40), turn([(.0062, -.0698), (.0090, -.0698), (.0090, -.0690), (.0062, -.0690)], n=48))
+sleeve = turn([(0, -.0425), (.0096, -.0425), (.0100, -.0421), (.0100, -.0265), (.0114, -.0261), (.0114, .0028), (.0125, .0032), (.0125, .0268), (.0113, .0270), (.0113, .0284), (.0100, .0285), (.0100, .0371), (.0096, .0375), (0, .0375)], n=72)
+sleeve -= U(z_(O, -.05, -.0260, .0075, 48), z_(O, -.0261, .0125, .0086, 48), z_(O, .0120, .05, .0070, 40), helix(.0095, .0010, -.0262, .0120, .00008))
+RO = [polar(.0160, 72 * i) for i in range(5)]
+cam = [(9, .0186), (5, .0192), (0, .01956), (-5, .0199), (-10, .0201), (-15, .0202), (-20, .0202), (-24, .0200)]
+pocket = lambda i: soft(outline([polar(.0110, 72 * i + 9)] + [polar(r, 72 * i + q) for q, r in cam] + [polar(.0110, 72 * i - 24)]), .0011, 12)       # narrow end counterclockwise: the gear, turning clockwise seen from the end cover, drives the roller into it
+cgear = ext(G40, .0118, .0261, 'xy') ^ turn([(0, .0118), (.0250, .0118), (.0264, .0127), (.0264, .0252), (.0250, .0261), (0, .0261)], n=80)
+cgear += turn([(.0100, .0103), (.0236, .0103), (.0239, .0106), (.0239, .0122), (.0100, .0122)], n=80)
+cgear -= ext(fillet(merge(disc(.01262, n=72), *[pocket(i) for i in range(5)]), .0005, 8), .0, .0236, 'xy') + z_(O, .0, .04, .0128, 72)
+ccover = turn([(.0129, .0068), (.0244, .0068), (.0252, .0076), (.0252, .0120), (.0241, .0120), (.0241, .0101), (.0129, .0101)], n=80)
+cwash = turn([(.0127, .0053), (.0155, .0053), (.0155, .0066), (.0127, .0066)], n=56)
 
-shaft = turn([(0, -.0462), (.0046, -.0462), (.0052, -.0456), (.0052, -.0045), (.0061, -.0035), (.0061, .0205), (.0068, .0210), (.0068, .0236), (.0060, .0236), (.0060, .0249), (.0068, .0249), (.0068, .0262), (.0090, .0262), (.0090, .0386), (.0211, .0388), (.0215, .0392), (.0215, .0430), (.0211, .0434), (0, .0434)], n=56) + helix(.0070, -.0030, .0205)
-NS, NP, NR, MOD = 9, 24, 57, .000915
-PC = [polar((NS + NP) * MOD / 2, 120 * i) for i in range(3)]
-PB = [120 * i + 180 + 360 / NP * ((120 * i * NS / 360) % 1 - .5) for i in range(3)]                       # how far each planet is turned so its teeth fall between the sun's
-shaft += U([turn([(0, .0420), (.0040, .0420), (.0040, .0538), (.0036, .0542), (0, .0542)], (*p, 0), n=24) for p in PC])
-shaft -= z_((0, 0), .0275, .06, .0037, 28)
-planet = ext(cog(NP, MOD), 0, .0094, 'xy') ^ turn([(0, 0), (.0112, 0), (.0120, .0006), (.0120, .0088), (.0112, .0094), (0, .0094)], n=72)
-planet -= z_((0, 0), -.01, .02, .0057, 32)
-pbush = turn([(.00406, .0001), (.0057, .0001), (.0057, .0093), (.00406, .0093)], n=32)
-gam = (PB[0] * NP / NR) % (360 / NR)
-ring_ = turn([(.0112, .0374), (.0240, .0374), (.0240, .0426), (.0301, .0426), (.0305, .0430), (.0305, .0541), (.0301, .0545), (.0112, .0545)], n=96) - ext(cog(NR, MOD, 1.25, 1., -.06).rotate(gam), .0436, .06, 'xy') - z_((0, 0), .0384, .06, .0226, 64)
-ring_ += U([place(box((.0317, 0, 0), (.0032, .0080, .0060)), (0, 0, .0500), rot('z', q)) for q in (30, 150, 270)])
-middle = turn([(.0091, .0262), (.0361, .0262), (.0361, .0290), (.0341, .0290), (.0341, .0277), (.0110, .0277), (.0104, .0284), (.0104, .0382), (.0091, .0382)], n=88)
-rub = plate(disc(.0325, n=72) - disc(.0116, n=40), .0282, .0294, .0002)
-dish = turn([(.0290, .0298), (.0290, .0309), (.0124, .0333), (.0124, .0322)], n=64)
-cover = plate(disc(.0333, n=72) - disc(.0062, n=40), .0548, .0558, .0002) + turn([(.0062, .0548), (.0080, .0548), (.0080, .0582), (.0062, .0582)], n=48)
-lip = [(turn([(.0112, -.0510), (.0166, -.0510), (.0167, -.0508), (.0167, -.0480), (.0159, -.0480), (.0159, -.0502), (.0112, -.0502)], n=56), 'steel'), (turn([(.01005, -.0494), (.0112, -.0509), (.0150, -.0501), (.0150, -.0494), (.0120, -.0496), (.0108, -.0483), (.01005, -.0490)], n=56), 'rubber')]
+# ---- idler gear ----
+idler = (ext(G25, .0145, .0260, 'xy') ^ turn([(0, .0145), (.0160, .0145), (.0170, .0152), (.0170, .0253), (.0160, .0260), (0, .0260)], n=75)) - z_(O, 0, .04, .01064, 64)
+idpin = turn([(0, .0018), (.0040, .0018), (.0047, .0026), (.0047, .0340), (.0041, .0348), (0, .0348)], n=40)
+RP = [polar(.00764, 72 * i) for i in range(5)]
+idcage = turn([(.0050, .0145), (.0103, .0145), (.0103, .0166), (.0050, .0166)], n=56) + (ext(sector(.0066, .0088, 0, 360, 48), .0160, .0258, 'xy') - U([z_(p, .0168, .03, .00302, 24) for p in RP]))
 
-# armature: square copper bars in a stack of thin sheets. Their bent ends, laid flat on the rear face, are what the brushes rub on
-NB = 27
-bars = lambda r0, r1, w: merge([outline([(r0, -w / 2), (r1, -w / 2), (r1, w / 2), (r0, w / 2)]).rotate(360 / NB * i) for i in range(NB)])
-A0, A1, FACE = .0665, .0939, .0996
-prof = [(.0090, A0)] + [q for i in range(7) for z in [A0 + (A1 - A0) / 7 * i] for q in ((.0236, z), (.0239, z + .0004), (.0239, z + (A1 - A0) / 7 - .0004))] + [(.02365, A1), (.0090, A1)]
-stack = (ext(disc(.0239, n=81) - bars(.0150, .03, .0031), A0, A1, 'xy') ^ turn(prof, n=81))
-copper = ext(bars(.0152, .0234, .0027), A0 - .0030, FACE - .0012, 'xy') ^ turn([(0, 0), (.0234, 0), (.0234, .2), (0, .2)], n=81)
+# ---- body of the magnetic switch: one casting with the front bracket of the motor ----
+b = join(splate(pts(hull2((.0325, O), (.0215, IO), (.0232, MO))), .0244, .0395, 'xy', .0006), sz(MO, .0244, .0415, .0217, .0391, .0006), slathe([(.0100, .0300), (.0250, .0300), (.0250, .1040), (.0100, .1040)], r=.0006), sbox((0, -.0161, .0665), (.0354, .0322, .0750), .0030),
+         sbox((0, .0300, .0620), (.0280, .0140, .0560), .0030), scyl((-.0180, 0, ZT), (-.0330, 0, ZT), .0123, .0112, .0012), [sz(p, .0880, .1040, .0052) for p in LID], [sz(p, .0262, .0410, .0074, e=.0006) for p in TIE], [sz(p, .0244, .0440, .0072, e=.0006) for p in SCR],
+         [splate([p, V(p[0] * .5, p[1] - .012), V(p[0] * .5, p[1] + .012)], .0270, .0392, 'xy', .0008, .0040) for p in TIE], [splate([p, p * .6 + V(-p[1], p[0]) * .2, p * .6 - V(-p[1], p[0]) * .2], .0244, .0420, 'xy', .0008, .0030) for p in SCR], k=.004)
+b = thin(cast(b, .0012, .00005), 11500)
+rad = lambda q, r, a, b, n=28: cyl(tuple(polar(a, q, ZT)), tuple(polar(b, q, ZT)), r, n=n)                         # along a terminal, out from the switch axis
+body = faced(b, 'alu_rough', z_(O, 0, .0275, .0273, 80), z_(IO, 0, .0272, .0180, 64), z_(IO, 0, .0350, .00475, 32), z_(O, .02, .0378, .01858, 72), z_(O, .03, .06, .0150, 56), z_(O, .0405, .12, .0222, 88), z_(MO, 0, .0300, .0098, 48), z_(MO, .0294, .06, .0160, 72), box((0, .02, .0162), (.2, .2, .0200)), [z_(p, .0395, .06, .0085) for p in TIE],
+             z_(MO, .0395, .12, .0374, 96), z_(MO, .0395, .0425, .0430, 96) ^ box((0, .0840, .0410), (.1200, .1000, .0100)), z_(MO, .0386, .11, .0300, 88), mot(turn([(.0195, .0368), (.0319, .0368), (.0319, .0380), (.0337, .0380), (.0337, .0400), (.0195, .0400)], n=96)), box((0, 0, .1120), (.09, .09, .0200)), rad(180, .0066, .015, .06), rad(270, .0066, .015, .06), cyl((-.0326, 0, ZT), (-.06, 0, ZT), .0200, n=40), box((0, -.0372, ZT), (.06, .0100, .0190)),
+             [z_(p, .02, .0378, .0026, 18) for p in SCR])
+body = [(m - U([place(drilled(.006, .0132, .0066), (*p, .0395)) for p in TIE], [place(drilled(.006, .0140, .0050), (*p, .0262), rot('x', 180)) for p in SCR], [place(drilled(.005, .0056, .0050), (*p, .1020)) for p in LID]), t) for m, t in body]
+body = lean(body, .50)
 
-
-def swirl(z0, z1, r0, r1, gap, lean_, k=6):
-    """Flat ends of the bars: curved strips that lean over as they run toward the shaft."""
-    out = []
-    for i in range(NB):
-        R = np.linspace(r1, r0, k)
-        q = lambda s: [polar(r, 360 / NB * i + lean_ * ((r1 - r) / (r1 - r0)) ** 1.2 + s * (180 / NB - math.degrees(gap / 2 / r))) for r in R]
-        out.append(outline(q(-1) + q(1)[::-1]))
-    return ext(merge(out), z0, z1, 'xy')
-
-
-ends = swirl(FACE - .0030, FACE + .0033, .0078, .0234, .0007, 26, 8) ^ turn([(0, .09), (.0234, .09), (.0234, FACE - .0006), (.0228, FACE), (.0126, FACE), (.0124, FACE + .0002), (.0124, FACE + .0029), (.0120, FACE + .0033), (.0078, FACE + .0033), (0, FACE + .0033)], n=81)     # the bars turn outward again next to the shaft and stand 3.3 mm above the track
-front_ = swirl(A0 - .0068, A0 - .0050, .0100, .0232, .0009, -22) + ext(bars(.0192, .0230, .0025), A0 - .0052, A0 - .0026, 'xy')
-filler = turn([(.0060, A1 + .0002), (.0232, A1 + .0002), (.0232, FACE - .0010), (.0122, FACE - .0004), (.0122, FACE + .0022), (.0060, FACE + .0026)], n=60) + turn([(.0060, A0 - .0064), (.0228, A0 - .0064), (.0228, A0 - .0048), (.0060, A0 - .0044)], n=60) + turn([(.0060, A0 - .0046), (.0140, A0 - .0046), (.0140, A0), (.0060, A0)], n=48)
-band = U([turn([(.0232, z), (.0239, z), (.0239, z + .0011), (.0232, z + .0011)], n=81) for z in (A1 + .0004, A0 - .0018)])
-arm = turn([(0, .0282), (.0030, .0282), (.0034, .0286), (.0034, .0430), (.0028, .0436), (.0028, .0552), (.0044, .0558), (.0050, .0566), (.0062, .0590), (.0062, .1028), (.0051, .1031), (.0051, .1104), (.0040, .1106), (.0040, .1232), (.0036, .1236), (0, .1236)], n=48)
-arm = arm - turn([(.0036, .1189), (.0060, .1189), (.0060, .1198), (.0036, .1198)], n=40) - turn([(0, .1216), (.0008, .1226), (.0018, .1237), (0, .1237)], n=20)
-arm = arm + (ext(cog(NS, MOD, slim=.10), .0437, .0545, 'xy') ^ turn([(0, .0437), (.0044, .0437), (.0051, .0444), (.0051, .0545), (0, .0545)], n=44))
-
-# yoke: steel tube with magnets, narrow booster magnets in clips between them, and a thin steel sleeve that holds them
-yoke = turn([(.0337, .0292), (.0356, .0292), (.0360, .0296), (.0360, .1030), (.0356, .1034), (.0337, .1034)], n=96)
-notch = lambda w, z0, z1: dbox(.0350, 0, (z0 + z1) / 2, (.0120, w, z1 - z0))
-yoke -= notch(.0150, .0985, .11) + notch(.0120, .02, .0322)
-magnet = plate(sector(.0252, .0336, -21, 21, 14), .0612, .0988, .0006)
-boost = plate(sector(.0254, .0312, -5.6, 5.6, 4), .0617, .0983, .0004)
-clip = plate(sector(.0314, .0320, -7.4, 7.4, 4), .0615, .0985, .0002) + U([place(box((.0288, 0, 0), (.0062, .0006, .0360)), (0, 0, .0800), rot('z', s * 6.9)) for s in (-1, 1)]) + U([place(box((.0328, 0, 0), (.0020, .0006, .0360)), (0, 0, .0800), rot('z', s * 4.6)) for s in (-1, 1)])
-sleeve = turn([(.0246, .0602), (.0336, .0602), (.0336, .0608), (.0250, .0608), (.0250, .0990), (.0246, .0993)], n=84)
-
-# brushes and what holds them
-BA = [DA + 45 + 90 * i for i in range(4)]
-hold = plate(soft(disc(.0326, n=80) - disc(.0131, n=48), .0006), .1125, .1152, .0004)
-well = lambda w, l, z0, z1: U([place(box((0, 0, 0), (l, w, z1 - z0)), (*polar(.0185, q), (z0 + z1) / 2), rot('z', q)) for q in BA])
-hold += well(.0098, .0118, .1014, .1154)
-hold -= well(.0073, .0095, .10, .1141) + U([place(box((0, 0, 0), (.0100, .0022, .0100)), (*polar(.0245, q), .1065), rot('z', q)) for q in BA])
-HS = [polar(.0270, q) for q in (DA - 6, DA - 32, DA + 175)]
-hold += U([z_(p, .1125, .1234, .0036, 20) for p in HS])
-hold -= U([place(drilled(.004, .0080, .0040), (*p, .1234)) for p in HS])
-grom = place(rbox((0, 0, 0), (.0070, .0144, .0118), .0010, 6), (*dt(.0335, 0), .1096), rot('z', DA)) + plate(soft(sector(.0362, .0384, DA - 19, DA + 19, 14), .0005, 8), .0990, .1215, .0004)
-bus = plate(sector(.0270, .0310, DA - 52, DA + 52, 20), .1110, .1122, .0002)
-bus2 = plate(sector(.0270, .0310, DA + 128, DA + 232, 20), .1110, .1122, .0002)
-field, main = so - d_ * .0140, so + d_ * .0130
-braid = [(*dt(.0304, 0), .1106), (*dt(.0345, 0), .1100), (*dt(.0388, 0), .1096), (*dt(.0412, 0), .1088), (*dt(.0436, 0), .1083)]
-lead = bundle(catmull([V(*p) for p in braid], 3), .00062, HEX7[1:] + [(3.7 * math.cos(q), 3.7 * math.sin(q)) for q in np.arange(9) * 2 * np.pi / 9], 4, 1.)
-lead += plate(merge(disc(.0066, field, 32), ear(dt(.0402, 0), field, .0022, .0040, 14)) - disc(.0042, field, 28), .1074, .1088, .0002) + U([box((*dt(.0412, s * .0022), .1088), (.0040, .0008, .0032), rot('z', DA)) for s in (-1, 1)])
-brush = plate(outline([(-.0045, -.0033), (.0045, -.0036), (.0045, .0036), (-.0045, .0033)]), FACE, FACE + .0090, .0002)
-tail = lambda s: bundle(catmull([(.0040, 0, FACE + .0064), (.0062, 0, FACE + .0070), (.0074, s * .0014, FACE + .0084), (.0084, s * .0030, FACE + .0100), (.0092, s * .0044, FACE + .0113)], 3), .00030, HEX7, 5, .8)
-bspring = spring(.0028, .00035, .0052, 4.5, 7, 16)
-
-# end frame and its small parts
-e_ = join(slathe([(.0060, .1281), (.0336, .1281), (.0360, .1258), (.0360, .1026), (.0330, .1026), (.0330, .1236), (.0060, .1236)], r=.0010), [splate([p, p * .74 + V(-p[1], p[0]) * .22, p * .74 - V(-p[1], p[0]) * .22], .1110, .1250, 'xy', .0010, .0046) for p in TIE], sz((0, 0), .1095, .1270, .0126), k=.002)
-e_ = thin(cast(e_, .0010, .00004), 5600) - U(place(rbox((0, 0, 0), (.0120, .0148, .0190), .0010, 6), (*dt(.0345, 0), .1062), rot('z', DA)))
-endf = faced(e_, 'alu_rough', box((0, 0, .0936), (.2, .2, .0200)), z_((0, 0), .10, .1236, .0332, 80) - z_((0, 0), .1080, .13, .0127, 56), z_((0, 0), .1080, .1097, .0140, 48), z_((0, 0), .10, .1180, .0110, 56), z_((0, 0), .11, .14, .0100, 48), z_((0, 0), .1236, .14, .0106, 48), [z_(p, .1250, .14, .0056) for p in TIE], [z_(p, .10, .14, .0028, 18) for p in TIE], [z_(p, .11, .14, .0023, 16) for p in HS], [z_(p, .1262, .14, .0046, 20) for p in HS])
-endf = lean(endf, .66)
-capp = turn([(0, .1302), (.0110, .1302), (.0118, .1294), (.0118, .1285), (.0114, .1283)] + [q for i in range(3) for z in [.1280 - i * .0015] for q in ((.0105, z), (.0100, z - .0005), (.0105, z - .0010))] + [(.0088, .1238), (.0088, .1287), (0, .1287)], n=60)
-
-# magnetic switch
-case = turn([(.0120, .0440), (.0238, .0440), (.0242, .0444), (.0242, .0861), (.0236, .0879), (.0224, .0881), (.0221, .0869), (.0228, .0857), (.0228, .0480), (.0120, .0480)], n=88) + turn([(.0120, .0399), (.0147, .0399), (.0150, .0402), (.0150, .0442), (.0120, .0442)], n=56)
-case -= U([place(drilled(.006, .0041, .0041), (*(p - so), .0440), rot('x', 180)) for p in SWS])
-bobbin = turn([(.0118, .0482), (.0224, .0482), (.0224, .0492), (.0128, .0492), (.0128, .0678), (.0224, .0678), (.0224, .0688), (.0118, .0688)], n=64)
+# ---- inside the switch ----
+score = turn([(.0058, .0387), (.0117, .0387), (.0119, .0390), (.0119, .0407), (.0219, .0407), (.0219, .0445), (.0117, .0445), (.0117, .0590), (.0108, .0600), (.0058, .0600)], n=72)
+bobbin = turn([(.0118, .0446), (.0218, .0446), (.0218, .0460), (.0127, .0460), (.0127, .0748), (.0218, .0748), (.0218, .0762), (.0118, .0762)], n=72)
 
 
 def wound(r0, r1, z0, z1, n, d):
-    return turn([(r0, z0)] + [q for i in range(n) for z in [z0 + (z1 - z0) / n * i] for q in ((r1 - d, z), (r1, z + (z1 - z0) / n * .33), (r1, z + (z1 - z0) / n * .67))] + [(r1 - d, z1), (r0, z1)], n=40)
+    """A layer of wire seen from outside: a tube with one ridge per turn."""
+    return turn([(r0, z0)] + [q for i in range(n) for z in [z0 + (z1 - z0) / n * i] for q in ((r1 - d, z), (r1, z + (z1 - z0) / n * .33), (r1, z + (z1 - z0) / n * .67))] + [(r1 - d, z1), (r0, z1)], n=32)
 
 
-pull, holdw = wound(.0128, .0172, .0493, .0677, 6, .0005), wound(.0173, .0219, .0493, .0677, 11, .0004)
-core_ = turn([(.0024, .0672), (.0105, .0672), (.0114, .0681), (.0114, .0690), (.0226, .0690), (.0226, .0729), (.0060, .0729), (.0060, .0717), (.0024, .0717)], n=64)
-pl = turn([(0, .0273), (.0111, .0273), (.0114, .0276), (.0114, .0530), (.0094, .0552), (.0046, .0552), (.0046, .0345), (0, .0345)], n=48)
-pl = pl + turn([(0, .0156), (.0040, .0156), (.0046, .0162), (.0046, .0280), (0, .0280)], n=36) - place(box((-.0080, 0, .0222), (.0200, .0140, .0050)), (0, 0, 0), rot('z', DA))
-prs = spring(.0040, .00045, .0322, 12, 6, 12)
-rod = turn([(0, .0622), (.0018, .0622), (.0021, .0627), (.0021, .0801), (.0032, .0801), (.0032, .0811), (0, .0811)], n=24)
-rod_in = turn([(.0022, .0739), (.0065, .0739), (.0065, .0757), (.0040, .0757), (.0040, .0781), (.0022, .0781)], n=32) + turn([(.0022, .0782), (.0055, .0782), (.0055, .0797), (.0022, .0797)], n=32)
-mover = plate(disc(.0140, n=48) - disc(.0041, n=24) - merge([outline([(-.02, s * .0080), (.02, s * .0080), (.02, s * .03), (-.02, s * .03)]).rotate(DA) for s in (-1, 1)]), .0759, .0777, .0003)
-csp = spring(.0036, .0004, .0052, 3, 7, 14)
-tcap = turn([(0, .0843), (.0219, .0843), (.0222, .0847), (.0222, .0857), (.0218, .0869), (.0218, .1040), (.0208, .1050), (0, .1050)], n=72)
-half = CS.square([.05, .05]).translate([.0030, -.025]).rotate(DA)
-tcap += plate(soft(disc(.0206, n=64) ^ half, .0012, 12), .1040, .1130, .0006)
-CN = -t_ * .0138 - d_ * .0060                                   # small plug, from the switch axis
-tub = lambda w, t, r: soft(outline([(-w, -t), (w, -t), (w, t), (-w, t)]), r, 12)
-tcap += plate(tub(.0075, .0062, .0016).rotate(DA + 90).translate(list(CN)), .1040, .1210, .0005)
-tcap -= ext(tub(.0062, .0049, .0010).rotate(DA + 90).translate(list(CN)), .1090, .13, 'xy') + U([z_(p - so, .08, .15, .0041, 24) for p in (main, field)]) + U([z_(p - so, .08, .0873, .0070, 32) for p in (main, field)]) + z_((0, 0), .08, .0896, .0036, 20)
-blade = place(box((0, 0, .1135), (.0063, .0008, .0130)), (*CN, 0), rot('z', DA + 90))
-gask = turn([(.0215, .0828), (.0227, .0828), (.0227, .0842), (.0215, .0842)], n=64)
-term = lambda tip: turn([(0, .0823), (.0066, .0823), (.0068, .0827), (.0068, .0863), (.0050, .0872), (.0039, .0874), (.0039, tip - .0170), (0, tip - .0170)], n=40) + thread(.008, .00125, tip - .0172, tip, 15)
-tnut = hexnut(.008, h=.0022, flange=False, n=18)
-lnut = hexnut(.008, n=18)
+pull, holdw = wound(.0127, .0166, .0461, .0747, 13, .0006), wound(.0167, .0206, .0461, .0747, 19, .0004)
+spole = turn([(.0112, .0763), (.0219, .0763), (.0219, .0780), (.0112, .0780)], n=72)
+sdisc = plate(disc(.0219, n=72) - disc(.0112, n=56), .0781, .0791, .0002)
+plunger = turn([(0, .0750), (.0100, .0750), (.0108, .0760), (.0108, .0888), (.0100, .0896), (.0046, .0896), (.0046, .0990), (.0040, .0996), (0, .0996)], n=56) + turn([(0, -.0096), (.0018, -.0096), (.0022, -.0090), (.0022, .0760), (0, .0760)], n=28)
+plunger -= turn([(.0040, .0972), (.0060, .0972), (.0060, .0980), (.0040, .0980)], n=36)
+moving = plate(disc(.0150, n=56) - disc(.0072, n=36), .0935, .0951, .0003)
+minsul = turn([(.0048, .0921), (.0098, .0921), (.0098, .0934), (.0071, .0934), (.0071, .0956), (.0048, .0956)], n=44)
+mspring = spring(.0062, .0004, .0024, 2.5, 6, 14, .5)
+rspring = spring(.0045, .00055, .0374, 13, 7, 14)
 
-# lever: a forked foot, two leaf springs and a pin to swing on
-fork = merge(ear((.0110, .0132), (.0170, .0100), .0030, .0042, 16), ear((.0110, -.0132), (.0170, -.0100), .0030, .0042, 16), outline([(.0160, -.0120), (.0220, -.0070), (.0300, -.0055), (.0300, .0055), (.0220, .0070), (.0160, .0120)])) - disc(.0110, n=48)
-fork = plate(soft(fillet(fork, .0012, 12), .0006, 10), .0145, .0202, .0007) + U([place(rbox((0, 0, 0), (.0056, .0032, .0074), .0008, 6), (.0095, s * .0133, .0176)) for s in (-1, 1)]) - z_((0, 0), 0, .03, .0110, 48)
-strip = lambda P: ext(strap(catmull([V(d, z, 0) for d, z in P], 5), .0005), -.0042, .0042, 'xz')
-leaf = strip([(.0250, .0160), (.0360, .0168), (.0450, .0162), (.0540, .0176), (.0600, .0200)]) + strip([(.0250, .0192), (.0375, .0205), (.0510, .0211), (.0616, .0222)]) + cyl((.0638, -.0044, .0222), (.0638, .0044, .0222), .0022, n=24) + cyl((.0398, -.0098, .0230), (.0398, .0098, .0230), .0025, n=24)
-piv = rbox((.0405, 0, .0305), (.0142, .0230, .0190), .0014, 12) - U(box((.0405, 0, .0230), (.03, .0136, .0240)), cyl((.0398, -.0100, .0230), (.0398, .0100, .0230), .0027, n=24), box((.0398, 0, .0210), (.0054, .0200, .0060)), z_((0, 0), .0259, .06, .0364, 72))
+# contacts: a pad across the end of the coil, a leg along the wall and a stud through it. Drawn with the stud along +z, the pad toward +x
+CZ = .0791                                                      # the pads lie on the insulating disc
+cpad = plate(soft(sector(.0113, .0196, -24, 24, 9), .0012, 8), CZ, CZ + .0024, .0003) + box((.0186, 0, CZ + .0095), (.0024, .0110, .0190))
+stud_ = lambda tip: place(turn([(0, 0), (.0062, 0), (.0062, .0012), (.0040, .0020), (.0040, tip - .0122), (0, tip - .0122)], n=32) + thread(.008, .00125, tip - .0124, tip, 18), (.0186, 0, ZT), frame((1, 0, 0)))
+contact = lambda tip: cpad + stud_(tip)
+bush = turn([(.0041, -.0008), (.0088, -.0008), (.0088, .0003), (.0065, .0003), (.0065, .0110), (.0041, .0110)], n=44)
+lnut, tnut = hexnut(.008, flange=False, n=20), hexnut(.008, h=.0050, flange=False, n=20)
+scover = turn([(0, .1175), (.0085, .1175), (.0105, .1158), (.0105, .1072), (.0214, .1052), (.0214, .1036), (.0226, .1036), (.0226, .1020), (.0266, .1020), (.0270, .1024), (.0270, .1068), (.0264, .1074), (.0170, .1088), (.0144, .1106), (.0124, .1152), (.0122, .1187), (.0113, .1195), (0, .1195)], n=88)
+scover += U([plate(disc(.0056, p, 28), .1020, .1074, .0004) for p in LID]) + plate(disc(.0205, n=64) ^ CS.square([.05, .0292]).translate([-.025, -.0088]), .1060, .1101, .0006)
+scover -= U([z_(p, .10, .12, .0027, 18) for p in LID]) + U([z_(p, .1074, .12, .0056, 28) for p in LID]) + z_(MO, .09, .13, .0374, 96) + z_(O, .1000, .1158, .0104, 56)
+lidseal = oring(.0214, .0010, .8, 72, 10)
 
-# ---- placing ---------------------------------------------------------------------------------------------------------
-SC = 'Scaled from Toyota’s section of the same type: '
-OFF = d_ * .070
-swy = lambda dz: dict(out=mv(dz, *OFF), via=[mv(.070), mv(.070, *OFF)], flex='sta_brush_holder')       # the switch's own row, set off to the side
-sw = S @ xf((*so, 0))
-low = lambda dz: dict(out=mv(dz, 0, -.112), via=[mv(.108), mv(.108, 0, -.112)])                              # gears and clutch: a row below the motor
-L('sta_cap', 'End cap', a, (capp, 'rubber'), S, out=mv(.268), fits='sta_end_frame', src='der', fn='Keeps dirt out of the rear bearing.', note=SC + '23.6 mm across. The ribs follow the overhaul page by eye.')
-L('sta_snap', 'Snap ring', a, (snapring(.0037, .0013, .0007, 58, .0011), 'steel'), S @ xf((0, 0, .1190)), out=mv(.256), flex='sta_armature', fn='Holds the armature shaft in the end frame.', note='Only one size is Toyota’s: once fitted, the ends may stand 5.0 mm apart at the most. The rest is by eye.')
-L('sta_washer', 'Plate washer', a, (washer(.0041, .0085, .0009, n=36), 'steel'), S @ xf((0, 0, .1180)), out=mv(.246), fn='Takes the rub between the snap ring and the bearing.', note='Toyota names it. Size by eye.')
-L('sta_through_bolt', 'Through bolt', a, (screwbolt(.005, .1080, threaded=.0190, head='flange', n=14), 'steel'), [S @ xf((*p, .1250)) for p in TIE], out=[mv(.200, *(p * .55)) for p in TIE], via=[mv(.112)], thread=(.005, .0008, .0143), fits='sta_housing', src='der', fn='Two long bolts clamp the end frame and the yoke to the drive housing.', note='Torque from Toyota. ' + SC + 'the free part between housing and head, about 95 mm. The thread is by eye.')
-L('sta_holder_screw', 'Brush holder screw', a, (screwbolt(.004, .0090, head='pan', n=14), 'steel'), [S @ xf((*p, .1262)) for p in HS], out=mv(.236), thread=(.004, .0007, .0062), fits='sta_brush_holder', fn='Three screws hold the brush holder to the end frame.', note='Number and place follow Toyota’s drawings. Size by eye.')
-L('sta_end_frame', 'Commutator end frame', a, endf, S, out=mv(.218), src='der', fn='Closes the rear of the motor and carries the end of the armature shaft.', note=SC + '72 mm across, and its rear face stands 128.1 mm from the mounting face, which is the one printed length. Lugs and screw heads follow the overhaul pages.')
-L('sta_bearing_rear', 'Rear bearing', a, lean(bearing(.0040, .0110, .0070, shield=True), .5), S @ xf((0, 0, .1143)), out=mv(.196), fits='sta_end_frame', src='der', fn='The end of the armature shaft turns in it.', note=SC + '8 mm bore, 22 mm outside, 7 mm wide, a standard ball bearing size.')
-L('sta_brush_holder', 'Brush holder and lead', a, [(hold, 'black'), (U(bus, bus2), 'copper'), (grom, 'rubber'), (lead, 'copper')], S, out=mv(.178), fits='sta_brush', fn='Guides the four brushes. Its braided lead brings the current from the magnetic switch.', note='The lead, its rubber and the four guides follow Toyota’s sketches. Sizes by eye.')
-L('sta_brush_spring', 'Brush spring', a, (bspring, 'steel'), [S @ xf((*polar(.0185, q), FACE + .0090)) for q in BA], out=mv(.160), fits='sta_brush_holder sta_brush', fn='Presses a brush onto the commutator.', note='By eye.')
-L('sta_brush', 'Brush', a, [(brush, 'friction'), (tail(1), 'copper')], [S @ xf((*polar(.0185, q), 0), R=rot('z', q)) for q in BA], out=mv(.152), src='der', fits='sta_brush_holder', fn='Carbon and copper block that feeds the spinning armature.', note='The 9.0 mm length when new is Toyota’s, and so is the 4.0 mm limit. Width and thickness are by eye.')
-L('sta_yoke', 'Yoke', a, [(yoke, 'dark_steel'), (sleeve, 'steel')], S, out=mv(.135), src='der', fn='Steel tube that holds the magnets and closes their field.', note=SC + '72 mm across, 74 mm long, wall 2.3 mm. The notches follow the overhaul page by eye.')
-L('sta_magnet', 'Main magnet', a, (magnet, 'iron'), [at((0, 0, 0), DA + 30 + 60 * i) for i in range(6)], out=[mv(.135, *(polar(.026, DA + 30 + 60 * i))) for i in range(6)], via=[mv(.135)], fits='sta_yoke', fn='Six of these push the armature round.', note='Layout from Toyota’s drawing of this type, which shows them 60 degrees apart. Sizes by eye.')
-L('sta_boost_magnet', 'Interpolar magnet', a, (boost, 'iron'), [at((0, 0, 0), DA + 60 * i) for i in range(6)], out=[mv(.135, *(polar(.026, DA + 60 * i))) for i in range(6)], via=[mv(.135)], fits='sta_magnet_clip', src='der', fn='Narrow magnets between the main ones add to their field.', note=SC + 'about 37 mm long and 5 mm thick. Width by eye.')
-L('sta_magnet_clip', 'Magnet clip', a, (clip, 'steel'), [at((0, 0, 0), DA + 60 * i) for i in range(6)], out=[mv(.135, *(polar(.040, DA + 60 * i))) for i in range(6)], via=[mv(.135)], fits='sta_yoke', fn='Holds an interpolar magnet between two main ones.', note='Shape from Toyota’s drawing of this type. Size by eye.')
-L('sta_armature', 'Armature', a, [(stack, 'dark_steel'), (U(copper, ends, front_), 'copper'), (filler, 'black'), (band, 'aged'), (arm, 'steel')], S, out=mv(.030), fits='sta_bearing_rear', src='der', fn='The spinning part of the motor. Square copper bars sit in a stack of thin steel sheets, and their flat ends are the commutator.', note='The ring next to the shaft stands 3.3 mm above the brush track, Toyota’s figure for a new one. ' + SC + 'stack 48 mm across and 27.4 mm long. The number of bars is by eye. The engine book reads the stack as 44 mm; in the section that is the line between the two layers of bars.')
-# gears, clutch and lever
-L('sta_gear_cover', 'Gear cover plate', a, (cover, 'steel'), S, **low(.307), fn='Keeps brush dust out of the gears.', note='Its flat face shows in Toyota’s drawing of the housing. Size by eye.')
-L('sta_planet', 'Planet gear', a, [(planet, 'machined'), (pbush, 'brass')], [S @ xf((*p, .0443), R=rot('z', q)) for p, q in zip(PC, PB)], **low(.302), fits='sta_shaft', src='der', fn='Three of these roll around inside the ring gear and slow the motor down, which makes it stronger.', note=SC + '9 mm wide, 24 mm across, on a circle of 15 mm radius. Teeth chosen to fit that: 24 here, 9 on the motor, 57 on the ring, so the motor turns 7.3 times for one turn of the pinion.')
-L('sta_ring_gear', 'Ring gear', a, (ring_, 'machined'), S, **low(.286), src='der', fn='Stands still while the planet gears roll around in it.', note=SC + 'width and diameter. Tooth count and lugs by eye.')
-L('sta_cushion', 'Cushion spring', a, (dish, 'steel'), [S, S @ xf((0, 0, .0035))], out=[low(.274)['out'], low(.281)['out']], via=low(0)['via'], src='der', fn='Dished washers that let the ring gear slip a little when the pinion hits hard.', note='Two dished washers show in Toyota’s section. Size scaled from it, shape by eye.')
-L('sta_cushion_plate', 'Friction plate', a, (rub, 'steel'), S, **low(.272), fn='The dished washers press on it.', note='By eye.')
-L('sta_middle', 'Center bracket', a, (middle, 'steel'), S, **low(.258), src='der', fn='Pressed plate between the housing and the yoke. Its sleeve carries the output shaft.', note=SC + '1.5 mm thick, 72 mm across.')
-L('sta_shaft', 'Output shaft and planet carrier', a, (shaft, 'steel'), S, **low(.224), fits='sta_clutch_drum', flex='sta_clutch_drum', src='der', fn='Turned by the planet gears. Its slanted splines screw the clutch forward as it starts to turn.', note=SC + '100 mm long, 18 mm in the bracket, 10.4 mm in the pinion shaft. Splines by eye.')
-L('sta_shaft_ring', 'Shaft snap ring', a, (snapring(.0061, .0028, .0010, 60, .0010), 'steel'), S @ xf((0, 0, .0237)), **low(.148), flex='sta_shaft', fits='sta_shaft', fn='Keeps the output shaft in the center bracket.', note='By eye.')
-L('sta_pivot', 'Lever pivot block', a, (piv, 'rubber'), S @ xf(R=rot('z', DA)), **low(.126), fits='sta_lever', fn='Holds the lever’s pin and seals the housing.', note='By eye.')
-L('sta_lever', 'Drive lever', a, [(fork, 'black'), (leaf, 'steel')], S @ xf(R=rot('z', DA)), **low(.115), fits='sta_pivot sta_clutch_drum', src='der', fn='Swings on its pin: the switch pulls one end and the other pushes the clutch and the small gear toward the flex plate.', note=SC + 'its pin sits 40 mm above the shaft and its hook 64 mm. The two leaf springs show there too. Widths by eye.')
-L('sta_collar', 'Clutch collar', a, [(collar, 'steel'), (oring(.0103, .0005, n=36, k=8).translate([0, 0, .01915]), 'steel')], S, **low(.100), fits='sta_clutch_drum', flex='sta_clutch_drum', fn='The lever pushes and pulls the clutch by it. A wire ring keeps it on.', note='Shows in Toyota’s section. Size by eye.')
-L('sta_clutch_drum', 'Clutch drum', a, (drum, 'steel'), S, **low(.092), fits='sta_shaft', src='der', fn='Driven by the slanted splines. Inside it five rollers wedge tight one way and run free the other way.', note=SC + '43.4 mm across. Wedge pockets by eye.')
-L('sta_roller', 'Clutch roller', a, (turn([(0, 0), (.0022, 0), (.0026, .0004), (.0026, .0101), (.0022, .0105), (0, .0105)], n=28), 'chrome'), [S @ xf((*p, -.0013)) for p in RO], **low(.075), fits='sta_clutch_drum sta_clutch_tube', src='der', fn='Grips the pinion shaft when the motor drives, and lets go when the engine runs faster than the starter.', note=SC + '5.2 mm across, 10.5 mm long. The number is by eye.')
-RSP = [xf((*polar(.0141, 72 * i + 12.8), .0040), z=(*polar(1, 72 * i + 12.8 + 90), 0)) for i in range(5)]
-L('sta_roller_spring', 'Roller spring', a, (spring(.0014, .0002, .0032, 4, 6, 12), 'steel'), [S @ T for T in RSP], **low(.075), fits='sta_clutch_drum sta_roller', fn='Nudges a roller into its wedge.', note='By eye.')
-L('sta_clutch_cover', 'Clutch cover plate', a, (lid_, 'steel'), S, **low(.070), fits='sta_clutch_drum', fn='Keeps the rollers in the drum.', note='Shows in Toyota’s section. Size by eye.')
-L('sta_clutch_tube', 'Pinion shaft', a, (tube_, 'steel'), S, **low(.052), fits='sta_roller', src='der', fn='The rollers turn it, and it carries the pinion on its splines.', note=SC + '81 mm long, 20 mm in the bearing. Splines by eye.')
-L('sta_bearing', 'Front bearing', a, lean(bearing(.0100, .0185, .0090), .6), S @ xf((0, 0, -.0433)), **low(.012), fits='sta_housing sta_clutch_tube', src='der', fn='Carries the pinion shaft in the nose of the housing.', note=SC + '20 mm bore, 37 mm outside, 9 mm wide, a standard ball bearing size.')
-L('sta_seal', 'Nose seal', a, lip, S, **low(.004), fits='sta_housing sta_clutch_tube', src='der', fn='Keeps dust and water out of the nose.', note='Shows in Toyota’s section. Size scaled from it.')
-L('sta_pinion_ring', 'Pinion snap ring', a, (snapring(.0064, .0013, .0006, 60, .0009), 'steel'), nose((0, 0, -.0699)), out=.034, flex='sta_clutch_tube', fits='sta_clutch_tube', fn='Keeps the pinion on its shaft.', note='By eye.')
-L('sta_stop', 'Stop collar', a, (turn([(.0077, -.0695), (.0090, -.0695), (.0092, -.0693), (.0092, -.0670), (.0077, -.0670)], n=48), 'steel'), S, out=mv(-.026), fits='sta_clutch_tube', src='der', fn='The pinion rests against it.', note='Shows in Toyota’s section. Size scaled from it.')
-L('sta_pinion', 'Pinion', a, (pinion, 'steel'), S, out=mv(-.018), fits='sta_clutch_tube', src='der', fn='The small gear that turns the flex plate. Its front edges are cut back so it slips into mesh.', note=SC + '42 mm across, 13 mm wide, front face 67 mm ahead of the mounting face. Its 13 teeth are what that diameter gives with the flex plate’s tooth size.')
-L('sta_housing', 'Drive housing', a, h, S, out=mv(0), src='der', fn='Bolts the starter to the transmission case and carries the pinion.', note=SC + 'nose 52 mm long, 57 mm across at the mounting face and 43 mm at the tip, switch axis 64 mm from the motor axis. Ears, windows and lugs follow the overhaul pages by eye.')
-# magnetic switch
-L('sta_lead_nut', 'Lead wire nut', a, (lnut, 'steel'), S @ xf((*field, .1089)), out=mv(.245, *OFF), via=[mv(.030), mv(.030, *OFF)], thread=(.008, .00125, .0072), fits='sta_stud_motor', fn='Holds the motor’s lead on the magnetic switch.', note='Torque from Toyota. Size by eye.')
-L('sta_switch_nut', 'Terminal nut', a, (tnut, 'copper'), [S @ xf((*main, .1131)), S @ xf((*field, .1051))], **swy(.232), thread=(.008, .00125, .0022), fits='sta_stud_motor sta_stud_battery sta_switch_cap', fn='Clamps a contact stud in the cap.', note='By eye.')
-L('sta_switch_cap', 'Switch cap', a, [(tcap, 'black'), (blade, 'brass')], sw, **swy(.212), fits='sta_stud_motor sta_stud_battery', src='der', fn='Carries the two heavy contacts and the small plug from the ignition switch.', note=SC + 'length and the place of the two studs. The plug follows the overhaul page by eye.')
-L('sta_stud_battery', 'Battery stud', a, (term(.1253), 'copper'), S @ xf((*main, 0)), **swy(.168), src='der', fn='The battery cable bolts to it. Inside, its flat head is one of the two contacts.', note='Place and length scaled from Toyota’s section. Head by eye.')
-L('sta_stud_motor', 'Motor stud', a, (term(.1175), 'copper'), S @ xf((*field, 0)), **swy(.168), src='der', fn='The motor’s lead bolts to it. Inside, its flat head is the other contact.', note='Place and length scaled from Toyota’s section. Head by eye.')
-L('sta_switch_seal', 'Switch cap gasket', a, (gask, 'rubber'), sw, **swy(.162), fits='sta_switch_case sta_switch_cap', fn='Seals the cap against water.', note='By eye.')
-L('sta_contact', 'Moving contact', a, (mover, 'copper'), sw, **swy(.162), fits='sta_contact_rod', fn='A copper disc that bridges the two studs and starts the motor.', note='By eye.')
-L('sta_contact_rod', 'Contact rod', a, [(rod, 'steel'), (rod_in, 'black')], sw, **swy(.152), fits='sta_contact_spring', fn='The plunger pushes it, and it pushes the contact disc.', note='By eye.')
-L('sta_contact_spring', 'Contact return spring', a, (csp, 'steel'), S @ xf((*so, .0705)), **swy(.132), fits='sta_contact_rod sta_switch_core', fn='Pulls the contact disc away from the studs again.', note='By eye.')
-L('sta_switch_core', 'Fixed core', a, (core_, 'iron'), sw, **swy(.126), fits='sta_switch_case', fn='The iron the plunger is pulled toward.', note='By eye.')
-L('sta_switch_coil', 'Pull-in and hold-in coils', a, [(bobbin, 'white'), (pull, 'copper'), (holdw, 'copper')], sw, **swy(.112), fn='The thick inner winding pulls the plunger in. The thin outer one is enough to hold it there.', note='Toyota tests both windings. Size by eye.')
-L('sta_switch_case', 'Switch case', a, (case, 'dark_steel'), sw, **swy(.066), fits='sta_switch_screw', src='der', fn='Steel cup that closes the magnetic field around the coils.', note=SC + '48 mm across, 48 mm long.')
-L('sta_switch_screw', 'Switch screw', a, (screwbolt(.006, .0130, head='flange', af=.008, n=16), 'steel'), [nose((*p, .0345)) for p in SWS], out=.045, thread=(.006, .001, .004), fits='sta_switch_case', fn='Two screws hold the magnetic switch to the drive housing.', note='Torque and the flanged head are Toyota’s. Size by eye.')
-L('sta_plunger', 'Plunger', a, (pl, 'steel'), sw, out=mv(.010, *OFF), via=[mv(.070), mv(.070, *OFF)], flex='sta_brush_holder sta_lever', src='der', fn='Iron rod that the coils pull in. Its hook moves the drive lever.', note=SC + '23 mm across, 40 mm long with the hook.')
-L('sta_plunger_spring', 'Return spring', a, (prs, 'steel'), S @ xf((*so, .0347)), out=mv(.040, *OFF), via=[mv(.070), mv(.070, *OFF)], fits='sta_plunger sta_switch_core', flex='sta_brush_holder', fn='Pushes the plunger back when the key is let go.', note='Toyota names it. Size by eye.')
+# plastic shroud round the battery terminal, with the plug from the ignition switch in its lower rear corner. Outline from the drawing, z against y
+prof = [(.0830, -.0326), (.1007, -.0326), (.1007, -.0290), (.1192, -.0290), (.1192, -.0486), (.1030, -.0486), (.0996, -.0451), (.0967, -.0451), (.0967, -.0416), (.0955, -.0408), (.0830, -.0408)]
+yz = lambda P, w: ext(outline([(y, z) for z, y in P]), -w, w, 'yz')
+block = yz(prof, .0150) - box((0, -.0372, ZT), (.0236, .0062, .0110)) - box((0, -.0400, ZT), (.0200, .0200, .0126)) - box((0, -.0362, .1100), (.0250, .0120, .0300)) - box((.0100, -.0465, .1090), (.0300, .0070, .0300))
+block += box((0, -.0432, .1090), (.0290, .0010, .0190))
+block -= z_(LID[2], .0995, .125, .0064) + rad(270, .0044, .02, .05) + box((-.0050, -.0463, .1130), (.0140, .0034, .0200)) + box((-.0050, -.0480, .1090), (.0050, .0040, .0034)) + mot(cyl((0, 0, .09), (0, 0, .13), .0100, n=20))
+blade = box((-.0050, -.0463, .1090), (.0063, .0008, .0140))
 
-q = 'RM917E 19-'
-step(a, ['sta_lead_nut'], 'Undo the nut that holds the motor’s lead on the magnetic switch.', back='Put a little grease on the nut and tighten it over the lead.', tool='12 mm socket', torque=(6.5,), src=q + '2')
-step(a, ['sta_switch_screw'], 'Undo the two screws of the magnetic switch, from the pinion side.', back='Tighten the two screws of the magnetic switch.', tool='8 mm socket or cross-head screwdriver', torque=(7.5,), src=q + '2')
-step(a, ['sta_switch_nut', 'sta_switch_cap', 'sta_stud_battery', 'sta_stud_motor', 'sta_switch_seal', 'sta_contact', 'sta_contact_rod', 'sta_contact_spring', 'sta_switch_core', 'sta_switch_coil', 'sta_switch_case'], 'Slide the magnetic switch off its plunger. It is crimped shut and replaced whole; here it is spread out to show the inside.', back='Slide the magnetic switch over the return spring and the plunger.', src=q + '2')
-step(a, ['sta_plunger_spring', 'sta_plunger'], 'Take out the return spring, then unhook the plunger from the drive lever.', back='Grease the plunger and its hook, hang it on the drive lever and add the return spring.', src=q + '2')
-step(a, ['sta_cap'], 'Pry out the end cap.', back='Press in the end cap.', tool='Flat screwdriver', src=q + '2')
-step(a, ['sta_snap'], 'Spread the snap ring and lift it off the shaft.', back='Fit a new snap ring. Its ends may stand no more than 5.0 mm apart.', tool='Snap ring pliers', src=q + '2')
-step(a, ['sta_washer'], 'Take off the plate washer.', back='Grease the plate washer and lay it over the shaft.', src=q + '2')
-step(a, ['sta_through_bolt'], 'Undo the two through bolts.', back='Tighten the two through bolts.', tool='8 mm socket', torque=(6.0,), src=q + '2')
-step(a, ['sta_holder_screw'], 'Undo the three screws that hold the brush holder.', back='Tighten the three brush holder screws.', tool='Cross-head screwdriver')
-step(a, ['sta_end_frame', 'sta_bearing_rear'], 'Pull off the end frame with its bearing.', back='Fit the end frame, with the lead’s rubber in its cutout.', src=q + '2')
-step(a, ['sta_brush_holder', 'sta_brush_spring', 'sta_brush'], 'Lift off the brush holder. Its four brushes and springs come with it.', back='Set the brush holder down square on the commutator.', care='Toyota sells the end frame and the brushes as one piece.', src=q + '4')
-step(a, ['sta_yoke', 'sta_magnet', 'sta_boost_magnet', 'sta_magnet_clip'], 'Draw the yoke off the armature. The magnets pull hard.', back='Slide the yoke over the armature, with its cutouts in line.', src=q + '5')
-step(a, ['sta_armature'], 'Pull the armature out of the gears.', back='Grease the shaft and slide it in until the teeth mesh.', src=q + '3')
-step(a, ['sta_gear_cover'], 'Lift off the gear cover plate.', back='Fit the gear cover plate.')
-step(a, ['sta_planet'], 'Lift the three planet gears off their pins.', back='Grease the three planet gears and slide them onto their pins.')
-step(a, ['sta_ring_gear', 'sta_cushion', 'sta_cushion_plate', 'sta_middle', 'sta_shaft', 'sta_shaft_ring'], 'Draw the output shaft out of the clutch, together with the center bracket and the ring gear. A snap ring holds them together.', back='Fit the snap ring behind the center bracket, then screw the output shaft into the clutch.')
+# ---- motor: four wound coils on iron shoes in a steel tube ----
+yoke = turn([(.0319, .0395), (.0369, .0395), (.0371, .0397), (.0371, .0478), (.0365, .0481), (.0365, .0487), (.0371, .0490), (.0371, .0982), (.0365, .0985), (.0365, .0990), (.0371, .0993), (.0371, .1053), (.0369, .1055), (.0319, .1055)], n=112)
+LEAD = 205.                                                     # where the motor's lead leaves the yoke, seen from the end cover
+yoke -= place(box((.0345, 0, .1025), (.0120, .0116, .0080)), (0, 0, 0), rot('z', LEAD))
+label = plate(sector(.0370, .0374, 136, 163, 10), .0542, .0852, .0001)                                       # the maker's plate, left blank
+
+
+def bent(cs, z0, z1, r0, r1, c=.0004, step_=.0022):
+    """A flat plate (arc length against z) rolled to a curve round the motor shaft, between radii r0 and r1."""
+    v, f = arrays(plate(cs, r0, r1, c).refine_to_length(step_))
+    q, rm = v[:, 0] / ((r0 + r1) / 2), v[:, 2]
+    return solid(np.column_stack([rm * np.cos(q), rm * np.sin(q), v[:, 1]]), f)
+
+
+ZC = .0705
+slab = lambda s, z, r: soft(CS.square([2 * s, 2 * z], True), r, 10).translate([0, ZC])
+pole = bent(slab(.0078, .0178, .0016), 0, 0, .0252, .03195) + plate(soft(sector(.0242, .0254, -35, 35, 22), .0004, 6), .0372, .1033, .0004)
+NT = 7
+turn_ = lambda i, g=0.: slab(.0083 + .00148 * i - g, .0186 + .00196 * i - g, .0016 + .0013 * i)
+coilf = U([bent(turn_(i + 1, .00022) - turn_(i), 0, 0, .0260, .0313, .0003, .0060) for i in range(NT)])
+paper = bent(turn_(NT, .0006) - turn_(0, -.0003), 0, 0, .0264, .0309, .0003, .0080)
+eye_ = V(-.0364, 0, ZT)                                         # ring of the lead, on the motor terminal
+gp = polar(.0360, LEAD) + V(0, YM)
+strapf = mot(U([plate(sector(.0262, .0300, LEAD - 84, LEAD + 84, 26), .1036, .1046, .0002)], place(box((.0300, 0, .1041), (.0090, .0060, .0010)), (0, 0, 0), rot('z', LEAD))))
+grom = mot(place(rbox((.0352, 0, .1024), (.0088, .0114, .0062), .0010, 8), (0, 0, 0), rot('z', LEAD)))
+path = catmull([V(gp[0] + .0030, gp[1] + .0014, .1022), V(gp[0] - .0040, gp[1] - .0030, .1018), V(gp[0] - .0078, gp[1] - .0110, .1000), V(-.0420, .0260, .0960), V(-.0390, .0160, .0925), V(-.0368, .0090, ZT)], 4)
+braid = bundle(path, .00075, HEX7[1:] + [(3.7 * math.cos(q), 3.7 * math.sin(q)) for q in np.arange(9) * 2 * np.pi / 9], 5, 1.) + pipe(path, .0017, 8, smooth=False)
+lug = place(plate(merge(disc(.0072, n=36), ear((0, .0096), (0, .003), .0030, .0050, 16)) - disc(.0042, n=28), -.0006, .0006, .0002), eye_, np.column_stack([(0, 0, 1), (0, 1, 0), (-1, 0, 0)]))
+boot = place(turn([(0, .0136), (.0092, .0136), (.0104, .0124), (.0110, .0016), (.0116, .0008), (.0116, 0), (.0096, 0), (.0093, .0110), (0, .0116)], n=52), (-.0342, 0, ZT), frame((-1, 0, 0))) - pipe(path, .0040, 12, smooth=False)
+
+# armature
+NB = 28
+bars = lambda r0, r1, w: merge([outline([(r0, -w / 2), (r1, -w / 2), (r1, w / 2), (r0, w / 2)]).rotate(360 / NB * i) for i in range(NB)])
+A0, A1 = .0507, .0885
+lam = [(.0090, A0)] + [q for i in range(6) for z in [A0 + (A1 - A0) / 6 * i] for q in ((.0233, z), (.0236, z + .0004), (.0236, z + (A1 - A0) / 6 - .0004))] + [(.0233, A1), (.0090, A1)]
+stack = ext(disc(.0236, n=84) - bars(.0150, .0225, .0026) - bars(.02, .03, .0012), A0, A1, 'xy') ^ turn(lam, n=84)
+slotc = ext(bars(.0152, .0224, .0022), A0 - .0010, A1 + .0010, 'xy')
+slotp = ext(bars(.0151, .0225, .00255), A0 - .0006, A1 + .0006, 'xy')
+
+
+def ends(z0, d, z1, lean_):
+    """End turns: from every slot an outer wire leans one way and an inner wire the other, and they meet at the far end."""
+    out = []
+    for r0, r1, s in ((.0214, .0208, 1), (.0174, .0180, -1)):
+        for i in range(NB):
+            t = np.linspace(0, 1, 5)
+            q = 360 / NB * i + s * lean_ * t ** 1.3
+            out.append(pipe([polar(r0 + (r1 - r0) * u, w, z0 + d * (z1 - z0) * u) for u, w in zip(t, q)], .0014, 6, smooth=False))
+    return U(out)
+
+
+wires = U(ends(A0, 1, .0414, 40), ends(A1, 1, .1012, 38), [pipe([polar(.0196, 360 / NB * i, .1000), polar(.0192, 360 / NB * i, .1062)], .0012, 5, smooth=False) for i in range(NB)], [pipe([polar(.0211, 360 / NB * i + 20, .0416), polar(.0196, 360 / NB * i + 20, .0404), polar(.0178, 360 / NB * i + 20, .0416)], .0013, 5, smooth=False) for i in range(NB)])
+tape = turn([(.0085, .0425), (.0160, .0425), (.0165, .0500), (.0165, A0), (.0085, A0)], n=56) + turn([(.0085, A1), (.0165, A1), (.0160, .0990), (.0155, .1060), (.0085, .1060)], n=56)
+comm = turn([(.0118, .1058), (.0196, .1058), (.0200, .1062), (.0200, .1088), (.0196, .1092), (.0151, .1092), (.0150, .1093), (.0150, .1290), (.0146, .1296), (.0118, .1296)], n=112)
+comm -= ext(bars(.0144, .03, .0007), .10, .14, 'xy')
+cbase = turn([(.0085, .1060), (.0119, .1060), (.0119, .1294), (.0085, .1294)], n=56) + turn([(.0110, .1063), (.0194, .1063), (.0194, .1087), (.01435, .1092), (.01435, .1289), (.0110, .1289)], n=56)
+arm = turn([(0, .0290), (.0071, .0290), (.0075, .0293), (.0075, .0384), (.0086, .0386), (.0086, .1300), (.0060, .1302), (.0060, .1327), (.0040, .1328), (.0040, .1398), (.0036, .1402), (0, .1402)], n=48)
+arm += (ext(G9.rotate(float(QM)), .0120, .0292, 'xy') ^ turn([(0, .0120), (.0062, .0120), (.0072, .0130), (.0072, .0292), (0, .0292)], n=54)) + turn([(0, .0245), (.0044, .0245), (.0060, .0266), (.0071, .0290), (0, .0292)], n=40)
+arm -= turn([(0, .0119), (.0014, .0119), (0, .0136)], n=20) + turn([(0, .1384), (.0014, .1403), (0, .1403)], n=20)
+
+# brushes and what holds them
+BA = [45 + 90 * i for i in range(4)]
+FACE = .0150
+brush = ext(CS.square([.0155, .0066]).translate([FACE, -.0033]) - disc(FACE, n=112), .1118, .1272, 'xy')
+brush -= box((FACE + .0155, 0, .1195), (.0024, .0070, .0030))
+tail = bundle(catmull([(FACE + .0100, 0, .1268), (FACE + .0106, .0004, .1282), (FACE + .0100, .0030, .1292), (FACE + .0076, .0062, .1294), (FACE + .0050, .0090, .1290)], 3), .00034, HEX7, 5, .8)
+hold = plate(soft(disc(.0312, n=88) - disc(.0168, n=56), .0004), .1300, .1312, .0003) - U([place(box((.0250, 0, .1300), (.0136, .0072, .0100)), (0, 0, 0), rot('z', q)) for q in BA])
+hold += U([z_(polar(.0204, q), .1262, .1302, .0036, 22) for q in (90, 270)])
+well = lambda q: place(box((.0243, 0, .1206), (.0110, .0084, .0190)) - box((.0243, 0, .1195), (.0200, .00676, .0158)), (0, 0, 0), rot('z', q))
+hold += U([well(q) for q in BA])
+hold -= U([place(drilled(.004, .0080, .0036), (*polar(.0189, q), .1312)) for q in (90, 270)])
+POST = polar(.0236, -30)                                        # the coil of each brush spring, seen with its brush on +x
+hold += U([z_(polar(.0236, q - 30), .1160, .1304, .0016, 16) for q in BA])
+t = np.linspace(0, 1, 60)
+sp = [POST + (.0019 + .0034 * u) * V(math.cos(-2 * math.pi * 3.6 * u + 1.9), math.sin(-2 * math.pi * 3.6 * u + 1.9)) for u in t]
+arm_ = catmull([V(*sp[-3], 0), V(*sp[-1], 0), V(FACE + .0164, -.0050, 0), V(FACE + .0159, 0, 0), V(FACE + .0166, .0016, 0)], 4)[4:, :2]
+bspring = ext(strap(np.vstack([sp[:-1], arm_]), .00022), .1172, .1218, 'xy')
+
+# end cover of the motor
+e_ = join(slathe([(.0060, .1433), (.0330, .1433), (.0353, .1412), (.0353, .1030), (.0300, .1030), (.0300, .1300), (.0060, .1300)], p=(0, YM, 0), r=.0008), [sz(p, .1214, .1366, .0080, e=.0006) for p in TIE], [splate([p, V(p[0] * .7, p[1] - .012), V(p[0] * .7, p[1] + .012)], .1225, .1360, 'xy', .0008, .0030) for p in TIE],
+          sz(MO, .1290, .1433, .0150), scyl((0, .0300, .1352), (0, .0262, .1352), .0062, e=.0006), [sz((*p, 0), .1300, .1425, .0072) for p in ENDS], k=.003)
+e_ = thin(cast(e_, .0011, .00004).trim_by_plane((0, 0, -1), -.1433), 9000)
+slope = put(box((0, 0, .02), (.12, .09, .04)), xf((0, YM + .0155, .1433), z=(0, .411, .912)))                                    # the drawing cuts the top rear edge back at a slant
+endf = faced(e_, 'alu_rough', z_(MO, .09, .1396, .0330, 96) - z_(MO, .1313, .15, .0290, 72) - U([z_(p, .1313, .15, .0068) for p in ENDS]) - put(box((0, 0, .02), (.12, .09, .04)), xf((0, YM + .0155, .1407), z=(0, .411, .912))), z_(MO, .12, .1403, .0110, 64), z_(MO, .12, .1416, .0060, 40), slope, box((0, YM, .0955), (.12, .12, .0200)), [z_(p, .1365, .16, .0068) for p in TIE], [z_(p, .10, .16, .0032, 20) for p in TIE],
+             [z_(p, .1357, .16, .0064) for p in ENDS], [z_(p, .10, .16, .0022, 18) for p in ENDS], cyl((0, .0200, .1352), (0, .0340, .1352), .0044, n=28), mot(place(box((.0320, 0, .1025), (.0140, .0130, .0100)), (0, 0, 0), rot('z', LEAD))))
+endf = lean(endf, .75)
+drain = cyl((0, .0296, .1352), (0, .0036, .1352), .0050, n=36) + turn([(0, 0), (.0066, 0), (.0070, .0006), (.0070, .0032), (.0062, .0042), (0, .0042)], (0, .0262, .1352), (0, -1, 0), 40)
+drain -= cyl((0, .04, .1352), (0, .0056, .1352), .0036, n=28) + box((0, .0052, .1352), (.02, .0024, .0054)) + mot(turn([(.02, .12), (.0353, .12), (.0353, .1412), (.0330, .1433), (.02, .1433)], n=96) - cyl((0, 0, .1352), (0, -.04, .1352), .0045, n=28))
+
+# ---- pieces ----------------------------------------------------------------------------------------------------------
+SC, EYE = 'Scaled from Toyota’s section of this type: ', 'Toyota’s section does not show it. By eye, as is usual for this type.'
+T59 = 'Toyota gives 5.9 N·m for it on the 1.4 kW starter of this engine. '
+M = lambda dz, dy=.085: dict(out=mv(dz, 0, dy), via=[mv(.108), mv(.108, 0, dy)])                                               # the motor's own row, above
+W = lambda dz: dict(out=mv(dz, 0, -.150), via=[mv(.130), mv(.130, 0, -.150)])                                                   # the switch's row, below
+C = lambda dz: dict(out=mv(dz))                                                                                                  # clutch and gears, in line with the housing
+sm = lambda T=np.eye(4): S @ xf((0, YM, 0)) @ T
+L('sta_boot', 'Terminal cover', a, (boot, 'rubber'), S, out=mv(0, -.075), flex='sta_field_lead sta_switch_body', fn='Rubber cap that keeps water and tools off the live terminal.', note=SC + 'the round shape over the terminal, 25 mm across. That it is a rubber cap is how we read the drawing.')
+L('sta_lead_nut', 'Lead wire nut', a, (lnut, 'steel'), S @ xf((-.0370, 0, ZT), z=(-1, 0, 0)), out=.030, thread=(.008, .00125, .0072), fits='sta_contact_motor', fn='Holds the motor’s lead on terminal C of the magnetic switch.', note=T59 + 'Size by eye.')
+# motor
+L('sta_through_bolt', 'Through bolt', a, (screwbolt(.006, .1100, threaded=.0150, head='flange', af=.010, n=16), 'steel'), [S @ xf((*p, .1365)) for p in TIE], out=[mv(.262, p[0] * .75, .085) for p in TIE], via=[mv(.125), [mv(.125, p[0] * .75, .085) for p in TIE]], thread=(.006, .001, .0130), fits='sta_switch_body', src='der', fn='Two long bolts clamp the motor between its end cover and the switch.', note=T59 + SC + '6 mm thick, 110 mm under the head, ending flush with the front of the casting.')
+L('sta_end_screw', 'End cover screw', a, (screwbolt(.004, .0120, head='pan', n=16), 'steel'), [S @ xf((*p, .1357)) for p in ENDS], out=[mv(.264, 0, .085)] * 2, via=[mv(.120), mv(.120, 0, .085)], thread=(.004, .0007, .0050), fits='sta_brush_holder', src='der', fn='Two screws pull the brush holder against the end cover.', note='Toyota gives 1.5 N·m. ' + SC + '19 mm from the shaft, about 4 mm thick. Head by eye.')
+L('sta_end_cover', 'End cover', a, endf, S, **M(.234), fits='sta_drain sta_end_ring', src='der', fn='Closes the rear of the motor and carries the end of the armature shaft.', note=SC + '70.6 mm across. Its rear face stands 143.3 mm behind the mounting face, and the top edge is cut back at a slant. Ribs by eye.')
+L('sta_drain', 'Drain tube', a, (drain, 'rubber'), S, **M(.234, .060), fits='sta_end_cover', src='der', fn='Lets water out of the motor. The slit at its tip closes against splashes.', note=SC + '10 mm thick, 24 mm long, with a slit near the tip. That it is a rubber drain is how we read the drawing.')
+L('sta_bearing_rear', 'Rear bearing', a, lean(bearing(.0040, .0110, .0070, shield=True), .5), sm(xf((0, 0, .1364))), **M(.190), fits='sta_end_cover sta_armature', src='der', fn='The end of the armature shaft turns in it.', note=SC + '8 mm bore, 22 mm outside, 7 mm wide, a standard ball bearing size.')
+L('sta_brush_holder', 'Brush holder', a, (hold, 'steel'), sm(), **M(.184), fits='sta_brush sta_brush_spring', fn='Guides the four brushes and carries their springs.', note=EYE + ' Only the place of the two screws comes from the drawing.')
+L('sta_brush_spring', 'Brush spring', a, (bspring, 'steel'), [sm(xf(R=rot('z', q))) for q in BA], **M(.172), flex='sta_brush sta_brush_holder', fits='sta_brush sta_brush_holder', fn='Flat spiral spring that presses a brush onto the commutator.', note=EYE)
+L('sta_brush', 'Brush', a, [(brush, 'friction'), (tail, 'copper')], [sm(xf(R=rot('z', q))) for q in BA], out=M(.156)['out'], via=[[mv(0, *polar(.022, q)) for q in BA], [mv(.060, *polar(.022, q)) for q in BA], mv(.108), mv(.108, 0, .085)], fits='sta_brush_holder', src='der', fn='Carbon and copper block that feeds the spinning armature.', note='The 15.5 mm length when new is Toyota’s figure for the 1.4 kW starter of this engine. Width and thickness are by eye.')
+L('sta_end_ring', 'O-ring', a, (oring(.0325, .0009, .8, 84, 10), 'rubber'), [sm(xf((0, 0, .1055))), sm(xf((0, 0, .0381)))], out=[M(.133)['out'], M(.118)['out']], via=[mv(.108), mv(.108, 0, .085)], fits='sta_end_cover sta_yoke sta_switch_body', flex='sta_yoke', fn='One at each end of the yoke keeps water out of the motor.', note='Toyota names them for this type. Size by eye.')
+L('sta_armature', 'Armature', a, [(stack, 'dark_steel'), (U(wires, slotc), 'copper'), (slotp + tape, 'black'), (comm, 'copper'), (cbase, 'black'), (arm, 'steel')], sm(), **M(.012), fits='sta_bearing_motor', src='der', fn='The spinning part of the motor: copper wire wound into a stack of thin steel sheets, and a ring of copper bars that the brushes rub on. The small gear at its tip drives the idler gear.', note=SC + 'stack 47 mm across and 38 mm long, commutator 30 mm across and 20 mm long, gear 14.4 mm across. Nine teeth of module 1.25 give that size and the drawn shaft distance. The number of slots and bars is by eye.')
+L('sta_bearing_motor', 'Front motor bearing', a, lean(bearing(.0075, .0160, .0090, shield=True), .6), sm(xf((0, 0, .0339))), **M(-.028), fits='sta_switch_body', src='der', fn='Carries the drive end of the armature.', note=SC + '15 mm bore, 32 mm outside, 9 mm wide, a standard ball bearing size.')
+L('sta_field_lead', 'Motor lead', a, [(strapf + braid, 'copper'), (lug, 'steel'), (grom, 'rubber')], S, out=mv(.142, 0, .085), via=[mv(0, -.014), mv(.108, -.014), mv(.108, 0, .085)], fits='sta_yoke sta_contact_motor sta_field_coil sta_boot', flex='sta_yoke sta_switch_body sta_field_coil sta_contact_motor', fn='Brings the current from terminal C to the four field coils.', note='Toyota draws a lead between the yoke and the terminal. Path and size by eye.')
+L('sta_field_coil', 'Field coil', a, [(coilf, 'copper'), (paper, 'black')], [sm(xf(R=rot('z', 90 * i))) for i in range(4)], out=[mv(.128, *(polar(.040, 90 * i) + V(0, .085))) for i in range(4)], via=[mv(.108), mv(.108, 0, .085)], fits='sta_pole', src='der', fn='Copper strip wound round an iron shoe. Four of them make the magnetic field that turns the armature.', note=SC + 'each coil is 5.3 mm thick and spans 65 mm along the shaft. The number of turns is by eye.')
+L('sta_pole', 'Pole shoe', a, (pole, 'iron'), [sm(xf(R=rot('z', 90 * i))) for i in range(4)], out=[mv(.128, *(polar(.018, 90 * i) + V(0, .085))) for i in range(4)], via=[mv(.108), mv(.108, 0, .085)], fits='sta_yoke', src='der', fn='Iron core of a field coil. Its curved foot spreads the field over the armature.', note=SC + '66 mm long, its face 24.2 mm from the shaft. No screw shows on the outside of the drawing, so it is drawn pressed in. Width by eye.')
+L('sta_yoke', 'Yoke', a, [(yoke, 'dark_steel'), (label, 'alu')], sm(), **M(.128), fits='sta_end_cover', src='der', fn='Steel tube that holds the four coils and closes their field.', note=SC + '74 mm across, 66 mm long, a groove near each end and a plate of 31 by 17 mm, left blank here.')
+# switch
+L('sta_housing_screw', 'Housing screw', a, (screwbolt(.006, .0240, head='flange', af=.008, n=18), 'steel'), [nose((*p, .0130)) for p in SCR], out=.075, thread=(.006, .001, .0108), fits='sta_switch_body', fn='Two screws hold the drive housing to the magnetic switch.', note=T59 + 'Place and size by eye.')
+L('sta_return_spring', 'Return spring', a, (rspring, 'steel'), S @ xf((0, 0, .0376)), **W(-.050), fits='sta_plunger sta_clutch_sleeve', flex='sta_core', fn='Pushes the plunger back when the key is let go. It rests against the end of the clutch.', note='Toyota names it and puts it in the hole of the magnetic switch. Size by eye.')
+L('sta_cover_screw', 'Switch cover screw', a, (screwbolt(.005, .0100, head='hex', af=.008, h=.0040, n=16), 'steel'), [S @ xf((*p, .1074)) for p in LID], **W(.304), thread=(.005, .0008, .0046), fits='sta_switch_body', src='der', fn='Three screws hold the cover of the switch.', note=SC + 'the heads of two show, 4 mm tall and 8 mm wide. The third is by eye.')
+L('sta_switch_cover', 'Switch cover', a, (scover, 'steel'), S, **W(.272), src='der', fn='Closes the switch. With it off, the plunger and the contacts can be renewed.', note=SC + '54 mm across, its boss reaching 119.5 mm behind the mounting face.')
+L('sta_cover_ring', 'Switch cover O-ring', a, (lidseal, 'rubber'), S @ xf((0, 0, .1020)), **W(.264), fits='sta_switch_cover sta_switch_body', flex='sta_switch_body', fn='Seals the cover against water.', note=EYE)
+L('sta_plunger', 'Plunger', a, [(plunger, 'steel'), (moving, 'copper'), (minsul, 'black')], S, **W(.256), fits='sta_plunger_spring', src='der', fn='The coils pull it forward. Its rod pushes the ball and the pinion out, and its copper ring joins the two contacts.', note=SC + 'the rod, 4.4 mm thick, which ends at the ball. The rest is by eye. It travels 14.5 mm, enough to throw the pinion into mesh, and the ring meets the contacts 2.5 mm before the end.')
+L('sta_plunger_spring', 'Contact spring', a, (mspring, 'steel'), S @ xf((0, 0, .0897)), **W(.256), fits='sta_plunger', fn='Lets the copper ring give a little, so it presses firmly on both contacts.', note=EYE)
+L('sta_terminal_nut', 'Battery terminal nut', a, (tnut, 'steel'), S @ xf((0, -.0344, ZT), z=(0, -1, 0)), out=mv(0, 0, -.232), thread=(.008, .00125, .0050), fits='sta_contact_battery sta_terminal_block', fn='Clamps the battery cable on its stud.', note='By eye.')
+L('sta_terminal_block', 'Terminal block', a, [(block, 'black'), (blade, 'brass')], S, out=mv(0, 0, -.196), via=[mv(0, 0, -.022)], src='der', flex='sta_contact_battery', fits='sta_switch_body', fn='Shields the battery terminal. In its lower corner is the plug for the wire from the ignition switch.', note=SC + 'the outline, 35 mm long and 20 mm tall, with two bays that open to the rear. Width and the inside are by eye.')
+L('sta_contact_battery', 'Battery contact', a, (contact(.0232), 'copper'), S @ xf(R=rot('z', 270)), out=mv(.140, 0, -.164), via=[mv(0, 0, .0125), mv(.130, 0, .0125), mv(.130, 0, -.150)], fits='sta_contact_bush', flex='sta_contact_disc', fn='One of the two fixed contacts. The battery cable bolts to its stud.', note=EYE)
+L('sta_contact_motor', 'Motor contact', a, (contact(.0256), 'copper'), S @ xf(R=rot('z', 180)), out=mv(.140, -.014, -.150), via=[mv(0, .0170), mv(.130, .0170), mv(.130, 0, -.150)], fits='sta_contact_bush', flex='sta_contact_disc', fn='The other fixed contact. The motor’s lead bolts to its stud.', note=EYE)
+L('sta_contact_bush', 'Terminal insulator', a, (bush, 'black'), [S @ xf((-.0214, 0, ZT), z=(-1, 0, 0)), S @ xf((0, -.0214, ZT), z=(0, -1, 0))], out=[mv(.140, -.048, -.150), mv(.140, 0, -.200)], via=[[mv(0, .0170), mv(0, 0, .0170)], [mv(.130, .0170), mv(.130, 0, .0170)], mv(.130, 0, -.150)], fits='sta_switch_body', fn='Keeps a live stud away from the casting.', note=EYE)
+L('sta_contact_disc', 'Contact insulator', a, (sdisc, 'black'), S, **W(.130), fits='sta_contact_battery sta_contact_motor', fn='The two contacts lie on it.', note=EYE)
+L('sta_switch_pole', 'Rear pole plate', a, (spole, 'iron'), S, **W(.123), fn='Iron plate that closes the magnetic field behind the coils.', note=EYE)
+L('sta_switch_coil', 'Pull-in and hold-in coils', a, [(bobbin, 'white'), (pull, 'copper'), (holdw, 'copper')], S, **W(.112), fits='sta_core', src='der', fn='The thick inner winding pulls the plunger in. The thin outer one is enough to hold it there.', note=SC + 'about 24 mm inside and 41 mm outside. Turns and length by eye.')
+L('sta_core', 'Fixed core', a, (score, 'iron'), S, **W(.086), fits='sta_switch_body', src='der', fn='The iron that the plunger is pulled toward. The return spring sits in its hole.', note=SC + 'front plate 44 mm across and 4 mm thick, collar 24 mm across. The rest is by eye.')
+L('sta_switch_body', 'Magnetic switch body', a, body, S, out=mv(0, 0, -.150), via=[mv(.130), mv(.130, 0, -.150)], src='der', fn='One casting for the switch and the front of the motor. It carries the rear bearing of the clutch and the front bearing of the armature.', note=SC + '50 mm across with a square ridge below, 76 mm long, motor shaft 62.2 mm from the pinion shaft. That it is one casting with the motor’s front follows from Toyota’s steps, which take the motor off the switch. Lugs by eye.')
+# gears and clutch
+L('sta_idler_pin', 'Idler pin', a, (idpin, 'steel'), S @ xf((0, YI, 0)), out=mv(.146, 0, .012), via=[mv(.050)], fits='sta_housing sta_idler_cage', src='der', fn='The idler gear turns on it.', note=SC + '9.5 mm thick, 33 mm long.')
+L('sta_idler_cage', 'Roller retainer', a, (idcage, 'white'), S @ xf((0, YI, 0)), out=mv(.114, 0, .012), via=[mv(.050)], fits='sta_idler_roller', src='der', fn='Keeps the five rollers apart.', note=SC + 'a collar beside the rollers, 2.3 mm thick. The rest is by eye.')
+L('sta_idler_roller', 'Idler roller', a, (turn([(0, 0), (.0025, 0), (.0029, .0004), (.0029, .0084), (.0025, .0088), (0, .0088)], n=26), 'chrome'), [S @ xf((p[0], p[1] + YI, .0170)) for p in RP], out=mv(.092, 0, .012), via=[mv(.050)], fits='sta_idler_cage', src='der', fn='Five rollers carry the idler gear on its pin.', note=SC + '5.8 mm thick, 8.8 mm long. The number is by eye.')
+L('sta_idler', 'Idler gear', a, (idler, 'machined'), at((0, YI, 0), float(QI)), out=mv(.062, 0, .012), via=[mv(.030)], src='der', fn='Passes the motor’s turning on to the clutch gear.', note=SC + '11.5 mm wide, 21.3 mm bore. Twenty-five teeth of module 1.25 fit the drawn distances to both neighbours.')
+L('sta_pinion_ring', 'Pinion snap ring', a, (snapring(.0064, .0014, .0007, 60), 'steel'), nose((0, 0, -.0691)), out=.070, flex='sta_pinion_shaft sta_stop', fits='sta_pinion_shaft', fn='Keeps the pinion on its shaft.', note='By eye.')
+L('sta_stop', 'Stop collar', a, (turn([(.0081, -.0706), (.0088, -.0706), (.0090, -.0704), (.0090, -.0665), (.0076, -.0665), (.0076, -.0688), (.0081, -.0688)], n=48), 'steel'), S, out=mv(-.060), fits='sta_pinion_shaft', src='der', fn='The pinion rests against it, and its rim keeps the snap ring from opening.', note=SC + '18 mm across, 4 mm long. The recess for the ring is by eye.')
+L('sta_pinion', 'Pinion', a, (pinion, 'steel'), S, out=mv(-.044), fits='sta_pinion_shaft', src='der', fn='The small gear that turns the flex plate. Its front edges are cut back so it slips into mesh.', note=SC + '40.4 mm across, 12.9 mm wide, front face 66.3 mm ahead of the mounting face. Sellers list 13 teeth and counterclockwise turning for this van.')
+L('sta_bearing_clutch', 'Rear clutch bearing', a, lean(bearing(.0100, .0185, .0090), .6), S @ xf((0, 0, .0330)), **C(.268), fits='sta_clutch_sleeve sta_switch_body', src='der', fn='Carries the rear end of the clutch in the switch casting.', note=SC + '20 mm bore, 37 mm outside, 9 mm wide, a standard ball bearing size.')
+L('sta_clutch_gear', 'Clutch gear', a, (cgear, 'machined'), S, **C(.258), src='der', fn='Turned by the idler gear. Inside it five rollers wedge tight one way and run free the other way.', note=SC + '52.5 mm across, 14.3 mm wide. Forty teeth of module 1.25 fit the drawn distance to the idler gear, so the motor turns 4.4 times for one turn of the pinion. Wedge pockets by eye.')
+L('sta_roller', 'Clutch roller', a, (turn([(0, 0), (.0031, 0), (.0035, .0004), (.0035, .0118), (.0031, .0122), (0, .0122)], n=28), 'chrome'), [S @ xf((*p, .0106)) for p in RO], **C(.240), fits='sta_clutch_gear sta_clutch_sleeve', fn='Grips the sleeve when the motor drives, and lets go when the engine runs faster than the starter.', note=EYE)
+L('sta_roller_spring', 'Roller spring', a, (spring(.0016, .0002, .0030, 4, 6, 12), 'steel'), [S @ xf((*polar(.0163, 72 * i - 12.9), .0165), z=(*polar(1, 72 * i - 12.9 - 90), 0)) for i in range(5)], **C(.240), fits='sta_clutch_gear sta_roller', fn='Nudges a roller into its wedge.', note=EYE)
+L('sta_clutch_cover', 'Clutch cover', a, (ccover, 'steel'), S, **C(.234), fits='sta_clutch_gear', src='der', fn='Pressed cap that keeps the rollers in the gear.', note=SC + '50.4 mm across.')
+L('sta_clutch_washer', 'Clutch washer', a, (cwash, 'steel'), S, **C(.228), src='der', fn='Takes the rub between the cap and the sleeve.', note=SC + '31 mm across.')
+L('sta_clutch_sleeve', 'Clutch sleeve', a, (sleeve, 'steel'), S, **C(.186), fits='sta_bearing sta_bearing_clutch sta_pinion_shaft', src='der', fn='The rollers turn it. Slanted grooves inside it screw the pinion shaft forward and turn it.', note=SC + '80 mm long, 20 mm in both bearings. The grooves are by eye; they slant so that a pinion turning counterclockwise, seen from its end, is pushed out.')
+L('sta_ball', 'Steel ball', a, (ball((0, 0, 0), .0042, 40), 'chrome'), S @ xf((0, 0, -.0138)), **C(.128), src='der', fn='The plunger’s rod pushes against it, so the shaft can spin while the rod stands still.', note=SC + '8.4 mm across.')
+L('sta_shaft_spring', 'Pinion return spring', a, (spring(.0077, .00065, .0255, 6, 7, 18), 'steel'), S @ xf((0, 0, -.0261)), **C(.044), fits='sta_pinion_shaft sta_clutch_sleeve', flex='sta_clutch_sleeve sta_pinion_shaft', fn='Draws the pinion back out of the ring gear.', note=EYE)
+L('sta_pinion_shaft', 'Pinion shaft', a, (pshaft, 'steel'), S, **C(.099), flex='sta_shaft_spring', src='der', fn='Slides out through the clutch sleeve and carries the pinion on its splines.', note=SC + '82.7 mm long, with a hole for the ball from the rear. Splines by eye.')
+L('sta_bearing', 'Front clutch bearing', a, lean(bearing(.0100, .0210, .0120), .6), S @ xf((0, 0, -.0323)), **C(.076), fits='sta_housing', src='der', fn='Carries the clutch in the nose of the housing.', note=SC + '20 mm bore, 42 mm outside, 12 mm wide, a standard ball bearing size.')
+L('sta_seal', 'Nose seal', a, [(turn([(.0118, -.0442), (.0160, -.0442), (.0162, -.0440), (.0162, -.0397), (.0154, -.0397), (.0154, -.0432), (.0118, -.0432)], n=60), 'steel'), (turn([(.0105, -.0420), (.0119, -.0441), (.0152, -.0431), (.0152, -.0422), (.0124, -.0425), (.0114, -.0408), (.0105, -.0414)], n=60), 'rubber')], S, out=mv(-.016), fits='sta_housing sta_pinion', src='der', fn='Keeps dust and water out of the nose.', note=SC + '32 mm across, 4.5 mm deep. Lip by eye.')
+L('sta_housing', 'Drive housing', a, h, S, out=mv(0), src='der', fn='Bolts the starter to the transmission case and carries the pinion.', note=SC + 'nose 44.5 mm long and 48 mm across, gear case 65 mm across, 12.8 mm thick at the lower mounting ear. The spacing of the two mounting holes and the screw lugs are by eye.')
+
+# ---- steps -----------------------------------------------------------------------------------------------------------
+q = 'Toyota’s manual for the 1.4 kW starter of this engine'
+step(a, ['sta_boot'], 'Pull the rubber cover off the motor terminal.', back='Push the rubber cover over the motor terminal.')
+step(a, ['sta_lead_nut'], 'Undo the nut that holds the motor’s lead on terminal C.', back='Tighten the nut over the lead on terminal C.', tool='12 mm socket', torque=(5.9,), src=q)
+step(a, ['sta_through_bolt'], 'Undo the two through bolts.', back='Tighten the two through bolts.', tool='10 mm socket', torque=(5.9,), src=q)
+step(a, ['sta_end_screw'], 'Undo the two screws of the end cover.', back='Tighten the two end cover screws.', tool='Cross-head screwdriver', torque=(1.5,), src=q)
+step(a, ['sta_end_cover', 'sta_drain'], 'Pull off the end cover.', back='Fit the end cover over its O-ring.', src=q)
+step(a, ['sta_brush_spring', 'sta_brush'], 'Hold each spring back and lift the four brushes off the commutator.', back='Hold each spring back, slide the four brushes in and let the springs down on them.', care='New brushes are 15.5 mm long.', src=q)
+step(a, ['sta_brush_holder'], 'Take off the brush holder.', back='Set the brush holder over the commutator.', src=q)
+step(a, ['sta_field_lead'], 'Lift the lead off terminal C. It stays joined to the coils; here it is shown on its own.', back='Lead the motor’s cable out through the notch of the yoke.')
+step(a, ['sta_yoke', 'sta_field_coil', 'sta_pole', ('sta_end_ring', [0])], 'Draw the yoke off the armature. Coils and pole shoes stay in it; here they are spread out.', back='Slide the yoke over the armature with a new O-ring, its tab in the notch of the switch.', src=q)
+step(a, ['sta_armature', 'sta_bearing_rear', 'sta_bearing_motor', ('sta_end_ring', [1])], 'Pull the armature out of the switch casting with its two bearings.', back='Grease the gear and slide the armature in until its teeth mesh with the idler gear.', src=q)
+step(a, ['sta_housing_screw'], 'Undo the two screws of the drive housing.', back='Tighten the two screws of the drive housing.', tool='8 mm socket', torque=(5.9,), src=q)
+step(a, ['sta_terminal_nut'], 'Undo the nut of the battery terminal.', back='Fit the nut of the battery terminal.', tool='12 mm socket')
+step(a, ['sta_switch_body', 'sta_core', 'sta_switch_coil', 'sta_switch_pole', 'sta_contact_disc', 'sta_contact_bush', 'sta_contact_motor', 'sta_contact_battery', 'sta_terminal_block', 'sta_plunger', 'sta_plunger_spring', 'sta_cover_ring', 'sta_switch_cover', 'sta_cover_screw', 'sta_return_spring'], 'Pull the magnetic switch off the drive housing; the return spring comes out of its hole. Toyota renews the switch whole; here it is spread out to show the inside.', back='Grease the return spring, put it in the hole of the switch and set the switch on the drive housing.', src=q)
+step(a, ['sta_idler_pin', 'sta_idler_cage', 'sta_idler_roller', 'sta_idler'], 'Lift out the idler gear with its rollers and retainer.', back='Grease the rollers and the idler gear and set them on their pin.', src=q)
+step(a, ['sta_ball'], 'Draw the steel ball out of the clutch shaft with a magnet.', back='Grease the steel ball and drop it into the clutch shaft.', tool='Magnetic finger', src=q)
 step(a, ['sta_pinion_ring'], 'Spread the snap ring at the tip of the pinion shaft and take it off.', back='Fit a new snap ring.', tool='Snap ring pliers')
-step(a, ['sta_stop'], 'Slide off the stop collar.', back='Slide on the stop collar.')
-step(a, ['sta_pinion'], 'Slide the pinion off its shaft.', back='Slide the pinion onto its shaft.')
-step(a, ['sta_pivot'], 'Pull out the pivot block of the drive lever.', back='Push the pivot block over the lever’s pin.')
-step(a, ['sta_lever', 'sta_collar', 'sta_clutch_drum', 'sta_roller', 'sta_roller_spring', 'sta_clutch_cover', 'sta_clutch_tube'], 'Lift out the drive lever and the clutch together. The clutch is pressed together and replaced whole; here it is spread out to show the five rollers.', back='Hook the lever’s fork in the groove of the clutch and set both in the housing, pinion shaft first.')
+step(a, ['sta_stop', 'sta_pinion'], 'Slide the stop collar and the pinion off the shaft.', back='Slide the pinion and then the stop collar onto the shaft.')
+step(a, ['sta_bearing_clutch', 'sta_clutch_gear', 'sta_roller', 'sta_roller_spring', 'sta_clutch_cover', 'sta_clutch_washer', 'sta_clutch_sleeve', 'sta_pinion_shaft', 'sta_shaft_spring'], 'Draw the clutch out of the housing. It is renewed whole; here it is spread out to show the five rollers.', back='Grease the clutch and slide it into the housing, pinion shaft first.', src=q)
 step(a, ['sta_bearing', 'sta_seal'], 'Press the bearing and the seal out of the nose of the housing.', back='Press in a new seal and a new bearing.', tool='Press')
 step(a, ['sta_housing'], 'What is left is the drive housing.', back='Start with the bare drive housing.')
 
-linked(a, 'cap=end_cap snap=snap_ring washer=plate_washer through_bolt end_frame bearing_rear=end_frame brush_holder=end_frame holder_screw=end_frame brush=end_frame brush_spring=end_frame yoke armature planet=planet_gears ring_gear=planet_gears lever=drive_lever pinion housing=drive_housing lead_nut switch_case=solenoid switch_screw=solenoid_screw plunger plunger_spring')
+slim(a, .60, sta_armature=[.95, .48, .6, .7, .7, 1], sta_through_bolt=.85, sta_housing_screw=.85, sta_bearing=1, sta_bearing_clutch=1, sta_switch_coil=[1, .5, .5], sta_pinion=1, sta_clutch_gear=.8, sta_switch_body=.78, sta_housing=.8, sta_end_cover=.7, sta_idler_pin=1)
+linked(a, 'housing=drive_housing pinion armature yoke end_cover=end_frame through_bolt switch_body=solenoid housing_screw=solenoid_screw plunger return_spring=plunger_spring lead_nut')

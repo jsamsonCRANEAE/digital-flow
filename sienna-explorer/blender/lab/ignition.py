@@ -2,20 +2,20 @@
 from kit import *
 from fittings import *
 import engine as EN
-from core import CY
+from core import CY, T0
 
 asm('ignition', 'Ignition coils and spark plugs', 'Each cylinder has its own coil, standing on its own plug. The engine computer tells each coil when to fire; the coil turns 12 volts into tens of thousands, and the plug makes the spark that lights the mixture.',
     note='Two banks of three. The rear three sit against the firewall, under the intake plenum. A spark plug is made in one and is never taken apart in service; it is opened here to show what is inside.')
 
 N = [1, 3, 5, 2, 4, 6]                                                              # copies in this order: rear bank from the timing end, then front bank
-SEAT, EAR = .2519, .3856                                                            # along the bore from the crank: plug seat in the head, coil seat on the valve cover
+SEAT, EAR = .2540, .3877                                                            # along the bore from the crank: plug seat in the head (the same as heads.PLUG), coil seat on the valve cover. The plugs stand T0 off the bore toward the exhaust side (NCF209E EG-50)
 GK = .0015                                                                          # crushed gasket
 Yv = V(0, 1, 0)
-up = lambda n, s, y=0.: xf(EN.bk(EN.bank_of(n), s, 0, CY[n] + y), z=EN.A(EN.bank_of(n)), x=Yv)      # +z out of the well, +x toward the timing end
+up = lambda n, s, y=0.: xf(EN.bk(EN.bank_of(n), s, T0, CY[n] + y), z=EN.A(EN.bank_of(n)), x=Yv)      # +z out of the well, +x toward the timing end
 PLUG = [up(n, SEAT + GK) for n in N]
 COIL = [up(n, EAR) for n in N]
 EARX, POSTH = -.0290, .0200                                                         # bolt hole from the well's middle, toward the transmission; height of its post above the lip of the well
-POSTS = {n: (EN.bk(EN.bank_of(n), EAR + POSTH, 0, CY[n] + EARX), EN.A(EN.bank_of(n))) for n in N}      # for the valve covers: top of each coil post (M6, 16 mm of thread) and its direction
+POSTS = {n: (EN.bk(EN.bank_of(n), EAR + POSTH, T0, CY[n] + EARX), EN.A(EN.bank_of(n))) for n in N}      # for the valve covers: top of each coil post (M6, 16 mm of thread) and its direction
 WELL = .0148                                                                        # for the valve covers: inner radius of the well's lip, at height EAR
 CX, CZ = .0290, .0192                                                               # mouth of the coil's socket
 CON = [T @ xf((CX, 0, CZ), z=(1, 0, 0), x=(0, 0, 1)) for T in COIL]
@@ -27,32 +27,32 @@ W_, T_, DEEP = .0190, .0122, .0110
 Z0_, Z1_ = .0122, .0262                                                             # the head: 14 mm high, its top level with the top of the ear
 head = splate([(-.0200, -.0080), (-.0140, -.0132), (.0110, -.0132), (.0180, -.0104), (.0180, .0104), (.0110, .0132), (-.0140, .0132), (-.0200, .0080)], Z0_, Z1_, 'xy', .0012)
 head = join(head, scyl((EARX, 0, POSTH), (EARX, 0, Z1_), .0082, e=.0006), splate([(EARX, -.0080), (-.0150, -.0090), (-.0150, .0090), (EARX, .0080)], POSTH, Z1_, 'xy', .0006), k=.0012)
-head = join(head, scyl((0, 0, .0026), (0, 0, .0140), .0152, e=.0008), scyl((0, 0, -.0660), (0, 0, .0040), .01125, e=.0004), k=.0012)
+head = join(head, scyl((0, 0, .0026), (0, 0, .0140), .0152, e=.0008), scyl((0, 0, -.0660), (0, 0, .0040), .01075, e=.0004), k=.0012)
 b_ = cast(head, h=.0008, tol=.0001)
 b_ = b_.trim_by_plane([0, 0, 1], -.0655).trim_by_plane([0, 0, -1], -Z1_) - cyl((EARX, 0, 0), (EARX, 0, .04), .0046, n=32) - turn([(0, -.0700), (.0043, -.0700), (.0043, -.0640), (0, -.0640)], n=36)
-b_ -= turn([(.01085, -.0066), (.0125, -.0068), (.0125, -.0056), (.01085, -.0058)], n=56)                                             # where the mould halves meet the sleeve
-tower = turn([(.0043, -.0758), (.0066, -.0758), (.0073, -.0750), (.0073, -.0716), (.0067, -.0710), (.0067, -.0668), (.0114, -.0668), (.0118, -.0664), (.0118, -.0655), (.0043, -.0655)], n=64)      # high-voltage tower the boot snaps over
+b_ -= turn([(.01035, -.0066), (.0120, -.0068), (.0120, -.0056), (.01035, -.0058)], n=56)                                             # where the mould halves meet the sleeve
+tower = turn([(.0043, -.0758), (.0066, -.0758), (.0073, -.0750), (.0073, -.0716), (.0067, -.0710), (.0067, -.0668), (.0104, -.0668), (.0107, -.0665), (.01075, -.0655), (.0043, -.0655)], n=64)      # high-voltage tower the boot snaps over
 shell_, pins = socket_(4, W_, T_, back=.0060, deep=DEEP)
 P = xf((CX, 0, CZ), z=(1, 0, 0), x=(0, 0, 1))
 clear = put(bar(rr(T_ + .0001, W_ + .0001, .0030), -DEEP - .0002, .02), P)
 body = U(b_ - clear, tower, put(shell_, P))
 pot = ext(outline([(-.0130, -.0092), (.0085, -.0092), (.0085, .0092), (-.0130, .0092)], .0015), Z1_ - .0004, Z1_ + .0001, 'xy')       # resin the windings are cast in, flush with the top
 body -= pot
-sleeve = turn([(.01125, -.0655), (.0118, -.0655), (.0118, -.0068), (.01125, -.0068)], n=64) - box((-.0118, 0, -.0362), (.0040, .0011, .0500))
+sleeve = turn([(.01075, -.0592), (.0111, -.0592), (.0113, -.0588), (.0113, -.0068), (.01075, -.0068)], n=64) - box((-.0113, 0, -.0362), (.0040, .0011, .0500))
 bush = turn([(.0033, POSTH), (.0045, POSTH), (.0045, Z1_), (.0033, Z1_)], (EARX, 0, 0), Z, 32)
 cup = turn([(0, -.0640), (.0042, -.0640), (.0042, -.0686), (.0038, -.0686), (.0036, -.0644), (0, -.0644)][::-1], n=28)
 L('coil_body', 'Ignition coil', 'ignition', [(body, 'plastic'), (pot, 'black'), (sleeve, 'dark_steel'), (bush, 'steel'), (put(pins, P), 'brass'), (cup, 'brass')], COIL, out=OUT['coil_body'], via=[.170], fits='coil_boot coil_seal coil_spring',
   fn='Two windings on an iron core, sealed in resin, with a small switching circuit in the head. When the engine computer cuts the current in the first winding, the second one makes the high voltage.',
-  note='From Toyota’s drawings: flat head along the engine, tapered at both ends, with the ear level with its top and the socket toward the timing belt (RM915E 14-154); bolt hole 29 mm behind the well, scaled on the bore pitch (NCF209E EG-49); four pins (EG-68). Every other size is by eye: Toyota prints none.')
+  note='From Toyota’s drawings: flat head along the engine, tapered at both ends, with the ear level with its top and the socket toward the timing belt (RM915E 14-154); bolt hole 29 mm behind the well, scaled on the bore pitch (NCF209E EG-49); four pins (EG-68). Its diameter of 22.6 mm is worked out: it has to fit inside the plug tube, which is about 25 mm outside, scaled from RM917E 14-41 and 14-42 to within 2 mm. No Toyota page at hand gives the coil a size. Every other size is by eye: Toyota prints none.')
 
-seal = turn([(.01150, .0026), (.0170, .0026), (.0176, .0020), (.0176, .0006), (.0170, 0), (.0150, 0), (.0144, -.0006), (.0146, -.0018), (.0142, -.0026), (.0145, -.0038), (.0140, -.0050), (.0126, -.0050), (.0121, -.0036), (.01128, -.0024), (.01150, -.0012)], n=64)
+seal = turn([(.0110, .0026), (.0170, .0026), (.0176, .0020), (.0176, .0006), (.0170, 0), (.0150, 0), (.0144, -.0006), (.0146, -.0018), (.0142, -.0026), (.0145, -.0038), (.0140, -.0050), (.0131, -.0050), (.0127, -.0044), (.0127, .0019), (.0109, .0019), (.01078, .0021)], n=64)      # its groove goes over the end of the plug tube
 L('coil_seal', 'Coil seal', 'ignition', [(seal, 'rubber')], COIL, out=OUT['coil_seal'], via=[.170], fits='coil_body', fn='Closes the top of the plug well so water and dirt stay out.', note='By eye. Toyota draws a round step under the head but not the seal itself.')
 
-z = lambda s: s - EAR
-boot = turn([(.0054, z(.2704)), (.0086, z(.2704)), (.0090, z(.2709)), (.0088, z(.2917)), (.0104, z(.2927)), (.0112, z(.2935)), (.0112, z(.3183)), (.0107, z(.3188)), (.0068, z(.3188)), (.0068, z(.3150)), (.0074, z(.3144)), (.0074, z(.3093)), (.0040, z(.3085)), (.0040, z(.3060)), (.0036, z(.3049)), (.0036, z(.2959)),
+z = lambda s: s - .2519 + SEAT - EAR                                                # heights first drawn with the plug's seat at .2519
+boot = turn([(.0054, z(.2704)), (.0082, z(.2704)), (.0086, z(.2709)), (.0084, z(.2917)), (.0100, z(.2927)), (.0108, z(.2935)), (.0108, z(.3183)), (.0103, z(.3188)), (.0068, z(.3188)), (.0068, z(.3150)), (.0074, z(.3144)), (.0074, z(.3093)), (.0040, z(.3085)), (.0040, z(.3060)), (.0036, z(.3049)), (.0036, z(.2959)),
              (.0050, z(.2949)), (.0050, z(.2904)), (.0054, z(.2897)), (.0053, z(.2869)), (.0056, z(.2849)), (.0053, z(.2829)), (.0056, z(.2809)), (.0053, z(.2789)), (.0056, z(.2769)), (.0053, z(.2749)), (.0061, z(.2711))], n=64)
-L('coil_boot', 'Coil boot', 'ignition', [(boot, 'rubber')], COIL, out=OUT['coil_boot'], via=[.170], fits='coil_body coil_spring plug_insulator plug_nut', fn='Rubber sleeve that grips the plug’s ceramic neck and keeps the high voltage from jumping to the well wall.', note='Outline scaled from Toyota’s drawing (RM915E 14-154): one smooth stem, then a band, then a narrower end about three quarters as thick. Sizes and the inside by eye.')
-L('coil_spring', 'Coil contact spring', 'ignition', [(spring_wire(.0028, .00045, z(SEAT + GK + .0505) - .00002, -.0644 + .00002, 9, n=7, seg=15), 'machined')], COIL, out=OUT['coil_spring'], via=[.170], fits='coil_body coil_boot plug_nut', fn='Carries the high voltage from the coil to the top of the plug.', note='By eye. Drawn as long as it is when pressed between the two.')
+L('coil_boot', 'Coil boot', 'ignition', [(boot, 'rubber')], COIL, out=OUT['coil_boot'], via=[.170], fits='coil_body coil_spring plug_insulator plug_nut', fn='Rubber sleeve that grips the plug’s ceramic neck and keeps the high voltage from jumping to the well wall.', note='Outline scaled from Toyota’s drawing (RM915E 14-154): one smooth stem, then a band, then a narrower end about three quarters as thick. Its diameter is worked out from the well it has to pass. Other sizes and the inside by eye.')
+L('coil_spring', 'Coil contact spring', 'ignition', [(spring_wire(.0028, .00045, z(.2519 + GK + .0505) - .00002, -.0644 + .00002, 9, n=7, seg=15), 'machined')], COIL, out=OUT['coil_spring'], via=[.170], fits='coil_body coil_boot plug_nut', fn='Carries the high voltage from the coil to the top of the plug.', note='By eye. Drawn as long as it is when pressed between the two.')
 L('coil_bolt', 'Coil bolt', 'ignition', [(screwbolt(.006, .022, threaded=.0145, n=20), 'dark_steel')], [T @ xf((EARX, 0, Z1_)) for T in COIL], out=OUT['coil_bolt'], via=None, thread=(.006, .001, .0145), fn='One per coil. Holds the coil down on the valve cover.', note='Published: 8.0 N·m (RM915E 18-5). M6, the 10 mm hexagon and the length are by eye.')
 L('coil_connector', 'Coil connector', 'ignition', harness_plug(4, W_, T_, DEEP, body=.0105, lead=.0110, bend=-.003), CON, out=[Yv * .0160 + EN.A(EN.bank_of(n)) * (OUT['coil_body'] + .030) for n in N], via=[.0125, [Yv * .0125 + EN.A(EN.bank_of(n)) * .170 for n in N]], fits='coil_body', fn='The harness end that plugs into the coil.', note='By eye. Wires are cut short here; they run to the engine harness.')
 

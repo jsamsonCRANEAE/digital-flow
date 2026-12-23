@@ -27,7 +27,7 @@
     {
      "what": "Head height compared with the stem diameter",
      "book": "0.6 +/-0.1",
-     "measured": "0.6 (14.0 over 23.6 mm)",
+     "measured": "0.6 (14.0 over 22.6 mm)",
      "unit": "times",
      "class": "drawing",
      "ok": true,
@@ -54,11 +54,20 @@
     {
      "what": "Stem diameter",
      "book": "",
-     "measured": "23.6",
+     "measured": "22.6",
      "unit": "mm",
-     "class": "eye",
+     "class": "derived",
      "ok": null,
-     "src": ""
+     "src": "worked out from the plug tube it has to pass (25.0 mm outside, 23.4 inside); the tube itself is only known to about 2 mm, from RM917E 14-41 (scaled on the printed 105.5 mm cylinder spacing) and 14-42 (scaled on the printed 42.4 to 43.4 mm protrusion)"
+    },
+    {
+     "what": "Stem width against its length below the head",
+     "book": "0.21 +/-0.02 on the upper three coils",
+     "measured": "0.19",
+     "unit": "times",
+     "ok": true,
+     "src": "RM915E 14-154; compared inside the drawing, so no scale is needed. Weak: the lower three coils on the same page, seen more from the end, give 0.34. Toyota’s coil may be a little shorter or thicker than this one",
+     "class": "drawing"
     },
     {
      "what": "Length from the cover down to the end of the boot",
@@ -79,13 +88,13 @@
      "src": "NCF209E EG-68: battery feed, firing signal, answer signal, plus a ground"
     }
    ],
-   "shape": "Set beside both coil views on RM915E 14-154: flat head tapered at both ends, socket at one end, ear at the other and level with the top, long round stem. The shape now follows the drawing; the sizes do not come from Toyota.",
+   "shape": "Set beside both coil views on RM915E 14-154: flat head tapered at both ends, socket at one end, ear at the other and level with the top, long round stem. The shape follows the drawing, apart from a faint extra step (0.5 mm) just above the boot that Toyota does not draw. The sizes do not come from Toyota.",
    "eye": [
     "Every size of the coil: Toyota publishes none",
     "Pin shape"
    ],
    "fix": "",
-   "sign": "533643/1608722/-37202/-15196/-75800/29000/15206/26800"
+   "sign": "505762/1536267/-37202/-15196/-75800/29000/15206/26800"
   },
   {
    "id": "coil_seal",
@@ -106,7 +115,7 @@
     "The whole piece"
    ],
    "fix": "",
-   "sign": "24957/222970/-17600/-17600/-5000/17600/17600/2600"
+   "sign": "19847/238836/-17600/-17600/-5000/17600/17600/2600"
   },
   {
    "id": "coil_boot",
@@ -115,7 +124,7 @@
     {
      "what": "Smooth stem before the first step, share of the length below the head",
      "book": "60 to 65 %",
-     "measured": "58 %",
+     "measured": "59 %",
      "unit": "",
      "class": "drawing",
      "ok": true,
@@ -156,6 +165,15 @@
      "class": "eye",
      "ok": true,
      "src": "soft rubber, meant to be tight"
+    },
+    {
+     "what": "Diameter of the thick band",
+     "book": "",
+     "measured": "21.6",
+     "unit": "mm",
+     "ok": null,
+     "src": "worked out from the well it has to pass (22.2 mm), which is itself an estimate",
+     "class": "derived"
     }
    ],
    "shape": "One smooth stem, a band, then a narrower end, as drawn on RM915E 14-154.",
@@ -164,7 +182,7 @@
     "Inside shape"
    ],
    "fix": "",
-   "sign": "113694/529073/-11200/-11200/-115200/11200/11200/-66800"
+   "sign": "101617/511779/-10800/-10800/-115200/10800/10800/-66800"
   },
   {
    "id": "coil_spring",
@@ -278,7 +296,7 @@
   },
   {
    "id": "plug_shell",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Hexagon across the flats",
@@ -337,18 +355,18 @@
     {
      "what": "Plug center from the bore center, toward the exhaust side",
      "book": "2.8 +/-0.6",
-     "measured": "0.0",
+     "measured": "2.8",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "three drawings: 3.2 on NCF209E EG-50 (scaled on the 87.5 mm bore outline), 2.1 and 3.0 on RM917E 14-41, right and left head (scaled on the printed 105.5 mm cylinder spacing, from the middle of the head bolts)"
     }
    ],
-   "shape": "Thread, collar and hexagon follow each other as Toyota draws them (RM915E 18-6).",
+   "shape": "Thread, collar and hexagon follow each other as Toyota draws them (RM915E 18-6). All six plugs now stand 2.8 mm off the bore toward the exhaust side, and the coils with them.",
    "eye": [
     "Collar, groove and rolled top"
    ],
-   "fix": "Move each plug, with its coil, 2.8 mm toward the exhaust side when the new heads go in. The shape stays.",
+   "fix": "",
    "sign": "26834/370743/-10300/-10300/-19000/10300/10300/14500"
   },
   {

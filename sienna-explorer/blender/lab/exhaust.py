@@ -129,7 +129,7 @@ LL = unit(*(V(.998, -.068, 0) - LA * (V(.998, -.068, 0) @ LA)))
 cl, fl_, TFL = outlet(LC1, LD, LEND, [(.1945, -.2330, .1520), (.1955, -.2490, .1530), (.1950, -.2660, .1515), (.1945, -.2790, .1485), tuple(LF)], [RCAN, .0520, .0450, .0365, .0310, .0300], LF, LA, LL, .0423, body=.0400)
 fl_ -= U([put(taphole(.010, .0120, n=14), xf((s * .0423, 0, .0100))) for s in (-1, 1)], [cyl((s * .0423, 0, -.01), (s * .0423, 0, .005), .0043, n=16) for s in (-1, 1)])
 SX = -.0856                                                                         # stud of the stay, along the flange's long side from its middle
-arm = CS.batch_hull([_c(SX - .0060, 0, .0135), _c(-.0400, 0, .0150)]).extrude(.0042).translate([0, 0, .0010]) + M.batch_hull([box((SX + .0020, .0125, -.0020), (.0200, .0022, .0100)), box((-.0450, .0140, -.0020), (.0040, .0022, .0100))])      # with a rib along one side
+arm = CS.batch_hull([_c(SX - .0060, 0, .0135), _c(-.0400, 0, .0150)]).extrude(.0042).translate([0, 0, .0010]) + M.batch_hull([box((SX + .0020, .0125, .0060), (.0200, .0022, .0098)), box((-.0450, .0140, .0060), (.0040, .0022, .0098))])      # with a rib along one side
 cone_l = [(cl + put(U(fl_, arm), TFL), 'steel')]
 SB_ = TFL @ xf((SX, 0, .0010), z=(0, 0, -1), x=(1, 0, 0))                           # where the stay sits on the arm, +z along the stud
 cone_l.append((put(turn([(0, -.0060), (.0078, -.0060), (.0078, -.0043), (.0050, -.0043), (.0050, .0058), (0, .0058)], n=28) + thread(.010, .00125, .0048, .0240, 14), SB_), 'dark_steel'))
@@ -190,14 +190,14 @@ L('manifold_nut', 'Exhaust manifold nut', 'exhaust', [(NUTG, 'dark_steel')], [EX
 
 # ---- shield on the front manifold -----------------------------------------------------------------------------------------
 ST = .0011
-logz = lambda x: float(np.interp(x, [0, .04, .11, .165, .20, .23, .27], [.050, .0590, .0650, .0720, .0830, .0960, .1000])) + .0390      # how far the front of the shield stands out
+logz = lambda x: float(np.interp(x, [0, .04, .11, .165, .20, .23, .27], [.050, .0590, .0650, .0720, .0850, .0985, .1030])) + .0390      # how far the front of the shield stands out
 
 
 def prof(x):
     """Section through the shield at x: from the back edge over the log and down in front. The ends curve in toward the head."""
     q = min(max(.0030 - x, x - .2280, 0) / .0360, 1)
     f = 1 - math.sqrt(max(1 - q * q, 0))
-    z, low = logz(x), float(np.interp(x, [-.033, .19, .205, .265], [-.0400, -.0400, -.0210, -.0210]))
+    z, low = logz(x), float(np.interp(x, [-.033, .19, .205, .265], [-.0400, -.0400, -.0070, -.0070]))
     p = [(.0470, -.0640), (.0520, -.0520), (.0520, -.0300), (.0485, -.0140), (.0390, -.0040), (.0260, 0), (.0100, .0010), (low * .35, .0004), (low * .75, -.0024), (low, -.0070)]
     return [(x, y - .012 * f * (y > 0), z - .0640 + (w + .0640) * (1 - .62 * f)) for y, w in p]
 

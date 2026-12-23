@@ -58,7 +58,7 @@ def way(n, k, z0, h1, grow=0.):
     return stube([*top, V((t[0] + end[0]) / 2 + b * .0030, y(.65), (FZ - .0260 + J.PZ_) / 2 + .0036 + e * .3), end + FN(b) * .0130, end + FN(b) * h1], [r + grow for r in (r0, r0, (r0 + rm) / 2, rm, (rm + r1) / 2, r1)], 4)
 
 
-ARCH = lambda h: [spot(1, -.01275, h - .0078, -.0100), spot(1, -.01275, h - .0078, .0100), V(XC + .0370, -.0207, .7655 + DZ + h * .8), V(XC, -.0310, .7725 + DZ + h * .55), V(XC - .0370, -.0414, .7655 + DZ + h * .8), spot(-1, -.04955, h - .0078, .0100), spot(-1, -.04955, h - .0078, -.0100)]      # coolant passage across the valley
+ARCH = lambda h: [spot(1, -.01275, h - .0078, -.0100), spot(1, -.01275, h - .0078, .0100), V(XC + .0370, -.0207, .7655 + DZ + h * .4), V(XC, -.0310, .7725 + DZ + h * .1), V(XC - .0370, -.0414, .7655 + DZ + h * .4), spot(-1, -.04955, h - .0078, .0100), spot(-1, -.04955, h - .0078, -.0100)]      # coolant passage across the valley
 flange = [splate([(e, u) for e, u in max(J.side(b, 'manifold').to_polygons(), key=len)], -.0010, .0105, 'xy', .0018).at(spot(b, J.MID[b]), J.frame_(b)[:3, :3]) for b in (1, -1)]
 c = join([way(n, k, FZ - .0065, -.0010, .0036) for n in N for k in range(3)], k=.004)
 c = join(c, flange, k=.006)
@@ -153,7 +153,7 @@ GK = .0012                                                                      
 EYE = .0120
 RZ = float(tr(1)[2])
 eye = {b: tr(b) + V(0, RY[b][0] - GK - EYE / 2, 0) for b in (1, -1)}
-over = [eye[1] + V(-.002, 0, .010), eye[1] + V(-.007, -.002, .0140), V(XC + .040, -.0290, RZ + .0140), V(XC + .010, -.0440, RZ + .0135), V(XC - .025, -.0505, RZ + .0125), eye[-1] + V(.010, -.0015, .0125), eye[-1] + V(.004, 0, .0095)]
+over = [eye[1] + V(-.002, 0, .010), eye[1] + V(-.007, -.002, .0140), V(XC + .040, -.0290, RZ + .0125), V(XC + .010, -.0440, RZ + .0108), V(XC - .025, -.0505, RZ + .0098), eye[-1] + V(.010, -.0015, .0100), eye[-1] + V(.004, 0, .0085)]
 feed = [eye[1] + V(-.009, 0, -.004), eye[1] + V(-.0200, -.0100, -.0130), *(V(x, y, CLZ + z) for x, y, z in ((XC + .0280, -.0375, .0105), (XC, -.0430, .0100), (CLIP[0], -.0450, .0095), (XC - .0400, -.0540, .0095), (XC - .0410, -.0720, .0095)))]
 tubes = pipe(over, .0040, 16, 5) + pipe(feed, .0040, 16, 5)
 end_ = np.array(feed[-1])

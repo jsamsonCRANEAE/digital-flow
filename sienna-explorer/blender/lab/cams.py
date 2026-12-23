@@ -1,0 +1,201 @@
+"""The four camshafts with their bearing caps, seals and the sprung gear pair on the exhaust ones. Order and shape of lobes, bearings and hexagons from Toyota's side by side views (NCF209E EG-55 without VVT-i, DR012N EG-12 with it), places along the head from heads.py.
+The camshafts are drawn in the position Toyota takes them out in: the dots on the gears meet and every valve of the bank is shut (RM917E 14-4, 14-6)."""
+from heads import *
+
+RJ = .0134835                                                  # bearing journals, 26.967 mm
+SHAFT_ = .0112
+LOBE = {-1: .04216, 1: .04201}                                 # lobe height, intake and exhaust
+NOSE = .4440                                                   # where the cam pulley sits, same on both banks
+LAND, SEAL_W = .0190, .0080                                    # front end of an exhaust camshaft, and its oil seal
+FF_ = {1: {1: -60, 3: 180, 5: 60, 2: 180, 4: 60, 6: -60}, -1: {1: 180, 3: 60, 5: -60, 2: 60, 4: -60, 6: 180}}      # how far each cylinder's lobes have turned past their valves, exhaust and intake: worked out from the firing order
+NT, RP = 40, CAMT                                              # teeth of the gears between the camshafts (counted on RM1088E 14-27) and their pitch radius
+HELIX = math.tan(math.radians(20)) / RP                        # turn of the teeth, radians per metre
+GY = lambda b: LAST[b] - .0870                                 # front face of the exhaust cam gear
+polar = lambda r, a: (r * math.cos(math.radians(a)), r * math.sin(math.radians(a)))
+BOSS = .0195                                                   # hub of the exhaust cam gear, on which the sub-gear turns
+PINS = polar(.0268, 158.6), polar(.0268, 201.4)                   # pins of main gear and sub-gear that the ring spring pushes apart
+SERV = polar(.0300, 100)                                       # service bolt
+HOLES = [polar(.0310, a) for a in (70, 190, 310)]              # three holes for the turning tool
+NOSEIN = lambda b: LAST[b] - .0897                             # shoulder on the intake camshaft that the valve timing controller is pressed against (see vvt.py)
+NOSE_R, NUT_D, NUT_P = .0170, .0330, .0015                     # the end of the intake camshaft that carries the controller, and its left-hand thread
+PIN_R, PIN_A = .0187, lambda b: 90 + 180 * (b < 0)             # pin that sets the controller on the camshaft
+LEFT = lambda z0, z1, inner=False: thread(NUT_D, NUT_P, -z1, -z0, 48, inner).rotate([180, 0, 0]).mirror([1, 0, 0])      # that thread, about z from z0 to z1
+
+
+def GEAR_AT(b, k, local=False):
+    """Frame of a cam gear: z toward the clutch end from the front face of the exhaust gear, x toward the other camshaft. local: seen from the camshaft's own axis."""
+    return xf((0 if local else b * (CEX if k > 0 else CIN), GY(b), 0 if local else S1), z=(0, -1, 0), x=(-b * k, 0, 0))
+
+
+def gear_outline(shrink):
+    """Involute teeth, tooth 0 on +x. shrink: play on each side of a tooth."""
+    m, al = 2 * RP / NT, math.radians(21)
+    rb, ro, rr = RP * math.cos(al), RP + .92 * m, RP - 1.15 * m
+    inv = lambda r: math.tan(math.acos(min(1, rb / r))) - math.acos(min(1, rb / r))
+    half = lambda r: math.pi / (2 * NT) - shrink / RP + inv(RP) - inv(max(r, rb))
+    side_ = [(rr, half(rb) + .012), (rb + .0001, half(rb))] + [(r, half(r)) for r in np.linspace(rb + .0004, ro - .0002, 4)] + [(ro, half(ro) - .008)]
+    tooth = [(r, -a) for r, a in side_] + [(r, a) for r, a in side_[::-1]]
+    return CS([[(r * math.cos(a + 2 * math.pi * i / NT), r * math.sin(a + 2 * math.pi * i / NT)) for i in range(NT) for r, a in tooth]])
+
+
+def gear(z0, z1, hand, half=False, shrink=.00004):
+    """Helical gear from z0 to z1; the teeth line up with +x at z = 0."""
+    turned = lambda z: math.degrees(hand * HELIX * z)
+    m = gear_outline(shrink).extrude(z1 - z0, 6, turned(z1 - z0)).rotate([0, 0, turned(z0) + (180 / NT if half else 0)]).translate([0, 0, z0])
+    ro = RP + .0019
+    return m ^ turn([(0, z0), (ro - .0014, z0), (ro + .0004, z0 + .0011), (ro + .0004, z1 - .0011), (ro - .0014, z1), (0, z1)], n=NT * 2)
+
+
+def lobe(k, w=.0146):
+    """Cam lobe about y, its point toward +z: round part, nose and a slightly full flank."""
+    c = CS.batch_hull([CS.circle(RB, 64), disc((0, LOBE[k] - RB - .0045), .0045, 32), disc((0, .0118), .0084, 40)])
+    return M.batch_hull([ext(off(c, -.0005), -w / 2, w / 2, 'xz'), ext(c, -w / 2 + .0005, w / 2 - .0005, 'xz')])
+
+
+def bar(*q):
+    """Turned shaft along y: (from, to, radius) one after the other."""
+    return U([turn([(0, a), (r - .0005, a), (r, a + .0005), (r, c - .0005), (r - .0005, c), (0, c)], (0, 0, 0), (0, 1, 0), 40) for a, c, r in q])
+
+
+YY = dict(p=(0, 0, 0), d=(0, 1, 0))
+hexa = lambda y0, y1, af=.0260: cyl((0, y0, 0), (0, y1, 0), af / math.sqrt(3), n=6) ^ turn([(0, y0), (af * .53, y0), (af * .60, y0 + .0012), (af * .60, y1 - .0012), (af * .53, y1), (0, y1)], n=40, **YY)
+jour = lambda y0, y1: cyl((0, y0, 0), (0, y1, 0), RJ, n=48)
+groove_ = lambda y, r=RJ: turn([(r - .0005, y - .0008), (r + .001, y - .0010), (r + .001, y + .0010), (r - .0005, y + .0008)], n=48, **YY)
+
+
+def cam(b, k):
+    """A camshaft in the head's frame, moved so that its own axis is x = z = 0."""
+    js, c, p = (JIN if k < 0 else JEX)[b], CYL[b], .00003
+    y0, y1 = THRUST(b, CIN if k < 0 else CEX)
+    lobes = []
+    for n in c:
+        d = rot('y', -k * FF_[k][n]) @ -up(b, k)
+        R = rot('y', math.degrees(math.atan2(d[0], d[2])))
+        assert R[:, 2] @ d > .999
+        lobes += [put(lobe(k), xf((0, Y[n] + q * VP, 0), R)) for q in (1, -1)]
+    mach = [jour(Y[n] - .0118, Y[n] + .0118) for n in c] + [jour(y0 - p, y1 + p)]
+    between = (Y[c[0]] + Y[c[1]]) / 2
+    rough = [hexa(between - .0065, between + .0065)]
+    if k < 0:
+        a = Y[c[0]] + .0340
+        rough += [bar((LAST[b] - .0600, a, SHAFT_), (a - .0050, a, RJ - .0010)), hexa(LAST[b] - .0520, LAST[b] - .0380)]
+        mach += [bar((y1 + p, y1 + .0030, .0185), (NOSEIN(b), y0 - p, .0215))] + nose_in(b)
+        cuts = [turn([(0, a - .0200), (.0052, a - .0200), (.0052, a - .0016), (.0066, a + .0002), (0, a + .0002)], n=28, **YY)] + [q for s in (-.0060, .0060) for q in (groove_(js[3] + s), cyl((0, js[3] + s, 0), (0, js[3] + s, .02), .0022, n=16))] + oil_in(b)
+        js = js[:3] + js[4:]
+    else:
+        z = js[4] - .0095
+        rough += [bar((GY(b) - .0040, y0 - .0025, SHAFT_))]
+        mach += [jour(z, js[4] + .0092), bar((y0 - .0030, y0 - p, .0160)), cyl((0, NOSE - .010, .0148), (0, NOSE + .0045, .0148), .0030, n=20)]
+        mach += [turn([(0, y1 + p), (LAND - .0004, y1 + p), (LAND, y1 + p + .0004), (LAND, NOSE - .0010), (LAND - .0010, NOSE), (.0105, NOSE), (.0105, NOSE + .0025), (.0099, NOSE + .0031), (0, NOSE + .0031)], n=72, **YY)]
+        cuts = [put(tapped(.012, .0300, n=16), xf((0, NOSE + .0031, 0), z=(0, 1, 0))), cyl((0, z - .001, 0), (0, z + .0080, 0), .0045, n=20)]
+    solid_ = U(mach, lobes)
+    out = [(U(rough) - solid_ - U(cuts), 'iron'), (solid_ - U(cuts, [groove_(y) for y in js]), 'machined')]
+    if k > 0:
+        dots = [cyl((.0352, s, -.001), (.0352, s, .0006), .0010, n=14) for s in ((.0017, -.0017) if b > 0 else (0,))]
+        g = gear(0, .0120, 1) + turn([(0, 0), (BOSS, 0), (BOSS, .0186), (.0181, .0186), (.0181, .0199), (BOSS, .0199), (BOSS - .0004, .0212), (0, .0212)], n=56)
+        g -= U(turn([(BOSS, .0091), (.0330, .0091), (.0330, .013), (BOSS, .013)], n=56), turn([(.0215, -.001), (.0325, -.001), (.0325, .0022), (.0215, .0022)], n=56), dots, put(tapped(.006, .0119, n=10), xf((*SERV, .0120))))
+        g += cyl((*PINS[0], .0085), (*PINS[0], .0116), .0020, n=16)
+        out.append((put(g, GEAR_AT(b, 1, True)) - solid_ - U(rough), 'steel'))
+    return out
+
+
+def nose_in(b):
+    """Rear end of an intake camshaft: seat and pin of the controller, left-hand thread for its nut, last journal."""
+    g = GEAR_AT(b, -1, True)
+    n = turn([(0, .002), (NOSE_R, .002), (NOSE_R, .0428), (NUT_D / 2 - .0010, .0436), (0, .0436)], n=64) + LEFT(.0434, .0556) + turn([(0, .0540), (.0130, .0540), (.0130, .0640), (0, .0640)], n=40)
+    n += cyl((*polar(PIN_R, PIN_A(b)), .0020), (*polar(PIN_R, PIN_A(b)), .0054), .0014, n=16)
+    return [put(n, g), jour(JIN[b][4] - .0085, JIN[b][4] + .0092)]
+
+
+def oil_in(b):
+    """Oil holes behind the shoulder, the slots that leave the raised piece on the front collar, and the middle drilling."""
+    g, y1 = GEAR_AT(b, -1, True), THRUST(b, CIN)[1]
+    q = [cyl((0, 0, z), (*polar(.02, a + 180 * (b < 0)), z), .0015, n=14) for z, a in ((.0080, 20), (.0150, 75))]
+    slot = [put(ext([(.0150, -w / 2), (.03, -w / 2), (.03, w / 2), (.0150, w / 2)], -.0012, .0040, 'xy'), xf((0, y1, 0), z=(0, 1, 0), x=(math.cos(a), 0, math.sin(a)))) for a, w in ((.9, .0060), (1.7, .0060))]
+    return [put(U(q), g), cyl((0, JIN[b][4] - .010, 0), (0, JIN[b][4] - .0010, 0), .0060, n=24)] + slot
+
+
+def cap(w, mark, top=.0120):
+    """Bearing cap: z up, zero in the middle of the camshaft, y toward the timing end."""
+    slab = sbox((0, 0, .02), (.08, .08, .044), .0005)
+    f = join([scyl((s * CAPB, 0, -.002), (s * CAPB, 0, top + .0015), .0088, e=.001) for s in (1, -1)], meet(scyl((0, -w / 2, 0), (0, w / 2, 0), JR_ + .0068, e=.0014), slab, k=.0005),
+             [sbox((s * (CAPB - .0040), 0, .0030), (.0120, w * .72, .0100), .002) for s in (1, -1)], k=.0030)
+    f = cut(f, [scyl((s * CAMT, 0, -.01), (s * CAMT, 0, .05), TUBE_R + .0007) for s in (1, -1)], k=.0010)      # clear of the spark plug tube
+    m = e.thin(cast(f, h=.0010, tol=.00012), 1500).trim_by_plane([0, 0, 1], .00002)
+    m += letters(mark, .0052, .0008).transform(np.column_stack([[0, 1, 0], [-1, 0, 0], [0, 0, 1], [.0026, -w / 2 + .0032, JR_ + .0062]]))
+    m += ext([(-.0016, .0010), (0, .0040), (.0016, .0010), (.0005, .0010), (.0005, -.0014), (-.0005, -.0014), (-.0005, .0010)], JR_ + .0060, JR_ + .0076, 'xy')
+    return finish(m, top)
+
+
+def finish(m, top, more=(), skin=()):
+    """Bore, bolt holes and sleeve seats of a cap; machined faces apart from cast ones."""
+    b2 = lambda z0, z1, r, n: [cyl((s * CAPB, 0, z0), (s * CAPB, 0, z1), r, n=n) for s in (1, -1)]
+    m -= U(cyl((0, -.03, 0), (0, .03, 0), JR_, n=48), b2(-.01, .03, .0038, 20), b2(-.01, .0033, .00505, 20), b2(top, top + .0200, .0094, 36), *more)
+    a, c = split(m, U(box((0, 0, -.0096), (.1, .1, .02)), cyl((0, -.03, 0), (0, .03, 0), JR_ + .0004, n=48), b2(top - .0003, top + .0004, .0094, 36), *skin))
+    return [(c, 'alu_rough'), (a, 'machined')]
+
+
+def front_cap(b):
+    """First cap of an exhaust camshaft: its front half holds the oil seal."""
+    y0, y1, yf = -.0092, THRUST(b, CEX)[1] - JEX[b][0], YF - JEX[b][0]
+    slab = sbox((0, 0, .02), (.08, .08, .044), .0005)
+    f = join(meet(scyl((0, y0, 0), (0, .0110, 0), JR_ + .0075, e=.0014), slab, k=.0005), meet(scyl((0, y1 - .0040, 0), (0, yf + .002, 0), .0304, e=.0010), slab, k=.0005),
+             [scyl((s * CAPB, 0, -.002), (s * CAPB, 0, .0135), .0090, e=.001) for s in (1, -1)], [sbox((s * .0190, .0015, .0035), (.0200, .0200, .0110), .002) for s in (1, -1)], k=.0030)
+    f = cut(f, [scyl((s * CAPB, 0, .0135), (s * CAPB, 0, .05), .0092) for s in (1, -1)], k=.0010)
+    m = e.thin(cast(f, h=.0012, tol=.00015), 2600).trim_by_plane([0, 0, 1], .00002).trim_by_plane([0, -1, 0], -yf + .0002)
+    m += letters('E', .0052, .0008).transform(np.column_stack([[0, 1, 0], [-1, 0, 0], [0, 0, 1], [.0026, -.0040, JR_ + .0069]]))
+    return finish(m, .0120, [cyl((0, y1, 0), (0, .03, 0), .0250, n=72)], [cyl((0, y1 - .0004, 0), (0, .03, 0), .0254, n=72), box((0, yf + .0045, .02), (.1, .01, .06))])
+
+
+SUB = gear(.0124, .0184, 1) - turn([(0, .01), (BOSS + .00004, .01), (BOSS + .00004, .0164), (.0250, .0164), (.0250, .02), (0, .02)], n=56) - U([cyl((*q, .01), (*q, .02), .0026, n=16) for q in HOLES], cyl((*SERV, .01), (*SERV, .02), .0032, n=20)) + cyl((*PINS[1], .0096), (*PINS[1], .0126), .0020, n=16)
+RING = turn([(.0236, .0093), (.0300, .0093), (.0300, .0117), (.0236, .0117)], n=72) - ext([(0, 0), polar(.05, 154), polar(.06, 180), polar(.05, 206)], .0, .02, 'xy')
+WAVE = turn([(.0197, 0), (.0246, 0), (.0246, .0005), (.0197, .0005)], n=72).warp_batch(lambda p: np.column_stack([p[:, 0], p[:, 1], p[:, 2] + .00035 * (1 + np.cos(3 * np.arctan2(p[:, 1], p[:, 0])))]))
+CLIP = snapring(.01815, .0036, .0011, gap=26, ears=.0024)
+LIP = [(turn([(LAND + .0010, .0004), (.02495, .0002), (.02495, SEAL_W - .0004), (.0246, SEAL_W), (.0226, SEAL_W), (.0226, .0070), (.0236, .0066), (.0236, .0014), (.0212, .0010), (.0208, .0042), (LAND + .0014, .0056), (LAND - .0001, .0046), (LAND + .0007, .0032)], n=72), 'rubber'),
+       (turn([(.0215 + .0006 * math.cos(a), .0050 + .0006 * math.sin(a)) for a in np.linspace(0, 2 * np.pi, 9)[:-1]], n=72), 'steel')]
+
+
+def fill_cams(b):
+    a, x, own = ('cams_r', '', True) if b > 0 else ('cams_f', '_f', False)
+    H = HF[b]
+    Fw = H[:3, 1]
+    back_ = lambda d: tuple(-Fw * d)
+    ids = lambda s: ' '.join(i + x for i in s.split())
+
+    def part(id, name, geo, at, book=None, fits='', flex='', src='der', shared=True, **q):
+        L(id + x, name, a, **(dict(geo=geo() if callable(geo) else geo) if own or not shared else dict(same=id)), at=at, book='cams/' + (book or id), fits=ids(fits), flex=ids(flex), src=src, **q)
+    w, sd = ('Rear', 'rh') if b > 0 else ('Front', 'lh')
+    ctr = lambda k, y=0.: H @ xf((b * (CEX if k > 0 else CIN), y, S1))
+    G = H @ GEAR_AT(b, 1)
+    jn = 'Journals 26.967 mm (book 26.959 to 26.975) and 0.033 mm oil clearance are Toyota’s, and so is the lobe height, '
+    end = ', and 0.06 mm end play (book 0.040 to 0.090). Order and places of lobes, bearings and hexagon follow Toyota’s drawings. The flanks of the lobes, the shaft and the '
+    part('cam_in', f'{w} bank intake camshaft', lambda: cam(b, -1), ctr(-1), book='cam_in_' + sd, fits='cap_in cap_in_4', shared=False, out=.0400, fn='Opens the intake valves of three cylinders. The exhaust camshaft drives it through a pair of gears.',
+         note=jn + '42.16 mm (book 42.11 to 42.21, for the engine without VVT-i)' + end + 'rear end for the valve timing are by eye.')
+    part('cam_ex', f'{w} bank exhaust camshaft', lambda: cam(b, 1), ctr(1), book='cam_ex_' + sd, fits='cap_ex cap_front_ex sub_gear gear_spring', shared=False, out=.0400, fn='Opens the exhaust valves of three cylinders. The timing belt drives it at half the speed of the crankshaft.',
+         note=jn + '42.01 mm (book 41.96 to 42.06)' + end + 'front end are by eye. The 40 teeth of the gear are counted on Toyota’s drawing.')
+    part('gear_spring', 'Sub-gear spring', [(RING, 'steel')], G, out=back_(.0350), flex='cam_ex', src='est', fits='cam_ex sub_gear', fn='An open ring between the two gears. It pushes the sub-gear round until no play is left.', note='Shape from Toyota’s drawing, sizes by eye.')
+    part('sub_gear', 'Camshaft sub-gear', [(SUB, 'steel')], G, out=back_(.0550), fits='cam_ex', fn='Second half of a gear cut in two. Pushed by its spring, it keeps the teeth from rattling.', note='40 teeth, three holes for the turning tool and one for the service bolt, as in Toyota’s drawing. The size follows from the distance between the camshafts; width and hub are by eye.')
+    part('cam_wave_washer', 'Wave washer', [(WAVE, 'steel')], G @ xf((0, 0, .01645)), book='wave_washer', out=back_(.0800), fits='cam_ex sub_gear', src='est', fn='Presses the sub-gear lightly against the main gear.', note='Shape from Toyota’s drawing, sizes by eye.')
+    part('cam_snap_ring', 'Sub-gear snap ring', [(CLIP, 'oiled_dark')], G @ xf((0, 0, .0187)), book='snap_ring', out=back_(.0950), flex='cam_ex', fits='cam_ex', src='est', fn='Holds the sub-gear on its hub.', note='Shape from Toyota’s drawing, sizes by eye.')
+    part('cap_front_ex', 'Front bearing cap, exhaust', lambda: front_cap(b), ctr(1, JEX[b][0]), shared=False, out=.0850, fits='cam_ex cam_seal', fn='Holds the front end of the exhaust camshaft and half of its oil seal.', note='Stepped for the oil seal and marked E, as Toyota shows it. Its corners are sealed with sealant. Bore 27.000 mm for 0.033 mm clearance (book 0.025 to 0.062). The outside is by eye.')
+    part('cap_ex', 'Bearing cap, exhaust', lambda: cap(.0160, 'E'), [ctr(1, y) for y in JEX[b][1:]], out=.0850, fits='cam_ex', fn='Holds the exhaust camshaft down. Each cap belongs to its place.', note='Marked E with an arrow that points to the front, as in Toyota’s book. The number, 2 to 5, is left off because all four share one shape here. Bore 27.000 mm for 0.033 mm clearance (book 0.025 to 0.062). The outside is by eye.')
+    part('cap_in', 'Bearing cap, intake', lambda: cap(.0160, 'I'), [ctr(-1, y) for i, y in enumerate(JIN[b]) if i != 3], out=.0850, fits='cam_in', fn='Holds the intake camshaft down. Each cap belongs to its place.', note='Marked I with an arrow that points to the front, as in Toyota’s book. The number is left off because they share one shape here. Bore 27.000 mm for 0.033 mm clearance (book 0.025 to 0.057 at caps 4 and 5, to 0.062 at the others). The outside is by eye.')
+    part('cap_in_4', 'Bearing cap, intake No. 4', lambda: cap(.0236, 'I'), ctr(-1, JIN[b][3]), book='cap_in', out=.0850, fits='cam_in', fn='The wide bearing that feeds oil to the valve timing and holds the camshaft endwise.', note='Its width is scaled from Toyota’s view of the bare head with VVT-i (3.3 liter engine). Bore 27.000 mm for 0.033 mm clearance (book 0.025 to 0.057). The rest is by eye.')
+    part('cam_seal', 'Camshaft oil seal', LIP, H @ xf((b * CEX, THRUST(b, CEX)[1], S1), z=(0, 1, 0)), out=tuple(Fw * .0550), flex='cam_ex cap_front_ex', fits='cam_ex cap_front_ex', src='est', fn='Keeps oil away from the timing belt.', note='Sizes by eye to suit the shaft and its bore.')
+    part('cap_bolt', 'Bearing cap bolt', [(screwbolt(.007, .0320, .001, .0170, af=.010, n=14), 'dark_steel')], [ctr(k, y) @ xf((q * CAPB, 0, .0120)) for k, js in ((1, JEX[b]), (-1, JIN[b])) for y in js for q in (1, -1)], out=.1500, thread=(.007, .001, .0150), fits='cap_ex cap_in cap_in_4 cap_front_ex', src='est', fn='Two hold each cap, ten each camshaft.', note='The count and 16 N·m are Toyota’s. Thread and length are by eye.')
+
+    s = lambda p, *q, **o: step(a, [(i + x) if isinstance(i, str) else (i[0] + x, i[1]) for i in ([p] if isinstance(p, str) else p)], *q, **o)
+    care = 'The camshafts have hardly any end play. Keep them level while you loosen the caps, or the head can crack where it takes the thrust.'
+    dots = 'the two dots' if b > 0 else 'the single dots'
+    s([('cap_bolt', list(range(10, 20))), 'cap_in', 'cap_in_4'], f'Turn the exhaust camshaft by its hexagon until {dots} on the gears meet and lock the sub-gear with a service bolt, M6 by 16 to 20 mm. Then loosen the ten bolts of the intake camshaft a little at a time, last cap first, then the front one, then 4, 2 and 3, and lift off the caps.',
+      back='Set the caps in place, arrows to the front, and tighten the ten bolts a little at a time: cap 3 first, then 2, 4, the front one and the last one.', tool='10 mm socket, torque wrench', torque=(16, ''), care=care, src='RM917E 14-5, 14-21' if b > 0 else 'RM917E 14-6, 14-23')
+    s('cam_in', 'Lift out the intake camshaft.', back=f'Oil the bearings, line up {dots} on the gears and lay the intake camshaft in.', src='RM917E 14-5, 14-21' if b > 0 else 'RM917E 14-6, 14-23')
+    s([('cap_bolt', list(range(10))), 'cap_ex', 'cap_front_ex'], 'Loosen the ten bolts of the exhaust camshaft in the same order and lift off the caps.', back='Put sealant on the corners of the front cap. Set the caps in place, arrows to the front, and tighten the bolts in several passes from the middle outward.', tool='10 mm socket, torque wrench', torque=(16, ''), care=care, src='RM917E 14-5, 14-20' if b > 0 else 'RM917E 14-6, 14-22')
+    s('cam_seal', 'Slide the oil seal off the front of the exhaust camshaft.', back='Grease the lip of a new seal and slide it on until it stops, lip toward the engine.', src='RM917E 14-20')
+    s(['cam_snap_ring', 'cam_wave_washer', 'sub_gear', 'gear_spring', 'cam_ex'], 'Lift out the exhaust camshaft and clamp it by its hexagon. Hold the sub-gear with the tool, take out the service bolt and let the spring ease. Then take off snap ring, wave washer, sub-gear and spring.', back='Put on the spring with its ends on the two pins, the sub-gear, the wave washer and the snap ring. Turn the sub-gear until its teeth line up, lock it with the service bolt and lay the oiled camshaft in the head.', tool='Vise, pin wrench, snap ring pliers', care='The spring is loaded. Let it turn back slowly.', src='RM917E 14-7, 14-18', apart=True)
+
+
+asm('cams_r', 'Rear bank camshafts', 'Intake and exhaust camshaft of the rear bank with ten bearing caps and the sprung gear that drives one from the other.')
+asm('cams_f', 'Front bank camshafts', 'Intake and exhaust camshaft of the front bank with ten bearing caps and the sprung gear that drives one from the other.')
+fill_cams(1)
+fill_cams(-1)

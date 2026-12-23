@@ -91,6 +91,14 @@ def lean(geo, k):
     return [(thin(m, int(m.num_tri() * k)), t) for m, t in geo]
 
 
+def slim(asm, k, **own):
+    """Last pass over a finished assembly: every piece above 1500 triangles keeps the share k of them, or the share given for it by name (a list: one for each of its materials)."""
+    for i, p in PIECE.items():
+        if p['asm'] == asm and not p.get('same') and (i in own or sum(m.num_tri() for m, _ in p['geo']) > 1500):
+            w = own.get(i, k)
+            p['geo'] = [q for j, g in enumerate(p['geo']) for q in lean([g], w[j] if isinstance(w, list) else w)]
+
+
 def grown(c, e):
     """A cutter scaled up by about e on every side."""
     b = np.array(c.bounding_box())
@@ -175,3 +183,15 @@ def linked(a, pairs):
     for q in pairs.split():
         i, _, b = q.partition('=')
         PIECE[f'{pre}_{i}']['book'] = f'{a}/{b or i}'
+
+
+def grooves(R, w, n, z0=0., p=.00356, deep=.0029):
+    """Rim of a ribbed pulley, as profile points from z0 to z0 + w: n grooves cut into radius R."""
+    s = z0 + (w - n * p) / 2
+    return [(R, z0)] + [q for i in range(n) for q in ((R, s + i * p + .0004), (R - deep, s + (i + .5) * p - .0004), (R - deep, s + (i + .5) * p + .0004), (R, s + (i + 1) * p - .0004))] + [(R, z0 + w)]
+
+
+def wavy(ri, ro, t, amp, waves, n=120):
+    """Wave washer centred on z = 0."""
+    m = turn([(ri, -t / 2), ((ri + ro) / 2, -t / 2), (ro, -t / 2), (ro, t / 2), ((ri + ro) / 2, t / 2), (ri, t / 2)], n=n)
+    return m.warp_batch(lambda v: np.column_stack([v[:, :2], v[:, 2] + amp * np.cos(waves * np.arctan2(v[:, 1], v[:, 0]))]))
