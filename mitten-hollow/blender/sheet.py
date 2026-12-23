@@ -40,8 +40,7 @@ def strip(name):
     for o in logs: o.hide_render = True
     tiles = []
     for view in VIEWS:
-        scale = (1.16 if who == "kid" else .86); tall = scale * N * H / W; hgt = tall * .5 - .13
-        if nm in ("jump", "hop"): scale *= 1.0
+        scale = (1.16 if who == "kid" else .86) * (1.3 if nm in ("jump", "hop", "cheer") else 1); tall = scale * N * H / W; hgt = tall * .5 - .13
         cam.data.ortho_scale = scale * N; el = math.radians(9 if nm != "angel" else 60)
         cam.location = (0, -12 * math.cos(el), hgt * (1 if nm != "angel" else 0) + 12 * math.sin(el)); stage.aim(cam, (0, 0, hgt if nm != "angel" else 0))
         yaw = {"side": -math.pi / 2, "front": -math.radians(142), "back": -math.radians(35)}[view]
