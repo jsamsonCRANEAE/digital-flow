@@ -15,7 +15,7 @@ from core import HERE
 
 out = sys.argv[1]; want = sys.argv[2:]; os.makedirs(out, exist_ok=True)
 N = int(os.environ.get("COUNT", 10)); VIEWS = os.environ.get("VIEWS", "side,front").split(","); W, H = int(os.environ.get("W", 1500)), int(os.environ.get("H", 210)); SPP = int(os.environ.get("SPP", 8))
-SEATS = {"sit": ("log", .285), "sled": ("sled", .16), "sled_whee": ("sled", .16)}
+SEATS = {"sit": ("log", .02), "sled": ("sled", .16), "sled_whee": ("sled", .16)}
 M = stage.moves(); sc = stage.winter((W, H), SPP, int(os.environ.get("THREADS", 2)))
 stage.light("SUN", "key", (-3, -4, 5), (0, 0, 0), 3.2, (1, .90, .78), angle=.18); stage.light("SUN", "rim", (4, 6, 2.2), (0, 0, 0), 2.2, (1, .62, .34), angle=.1)
 stage.ground()
@@ -24,7 +24,7 @@ kids = [stage.Puppet("kid", "#%d" % i) for i in range(N)]; dogs = [stage.Puppet(
 sleds = [stage.Puppet("sled", "s%d" % i) for i in range(N)]
 logs = []
 for i in range(N):
-    bpy.ops.mesh.primitive_cylinder_add(radius=.14, depth=.8, rotation=(0, math.pi / 2, 0)); o = bpy.context.object; o.data.materials.append(stage.material("log", (.20, .10, .06), .9)); logs.append(o)
+    bpy.ops.mesh.primitive_cylinder_add(radius=.16, depth=.8, rotation=(0, math.pi / 2, 0)); o = bpy.context.object; o.data.materials.append(stage.material("log", (.20, .10, .06), .9)); logs.append(o)
 FONT = os.path.join(HERE, "..", "fonts", "Jersey15.ttf"); font = ImageFont.truetype(FONT, 22)
 
 
@@ -55,7 +55,7 @@ def strip(name):
                 if nm == "jump": T = t * .72; up = 4.7 * T - 6.5 * T * T; up *= .45
                 if nm in SEATS:
                     up = SEATS[nm][1]
-                    if nm == "sit": logs[i].hide_render = False; logs[i].location = (x, 0, .17); logs[i].rotation_euler = (0, math.pi / 2, yaw)
+                    if nm == "sit": logs[i].hide_render = False; logs[i].location = (x, 0, .165); logs[i].rotation_euler = (0, math.pi / 2, yaw)
                     else:
                         for id, q in sleds[i].o.items(): q.hide_render = False
                         sleds[i].place(x, 0, 0, yaw)

@@ -88,7 +88,7 @@ func step(dt: float) -> void:
 		"count":
 			count -= dt; var c := ceili(count - 0.6)
 			if c < _tick and c > 0: _tick = c; G.ui.big(str(c)); G.sfx.ui("count", 0.0, 1.0)
-			if count <= 0.6 and _tick > 0: _tick = 0; G.ui.big("Snowballs!"); G.sfx.ui("go"); state = "play"
+			if count <= 0.6 and _tick > 0: _tick = 0; G.ui.big("Snowballs!"); G.sfx.ui("go"); state = "play"; for k: Kid in [warm_team[1], cool_team[0]]: k.act_out("point")      # "there they are!"
 		"play":
 			time -= dt
 			if time <= 0.0: time = 0.0; _finish()

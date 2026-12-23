@@ -41,7 +41,7 @@ var ring: MeshInstance3D; var mat: ShaderMaterial; var scarf_mat: ShaderMaterial
 var W := {}; var _pose := Moves.Pose.new(Moves.KID); var _shot: Moves.Clip; var _shot_t := 0.0; var _shot_k := 0.0; var _shot_cut := false; var _fidget := randf_range(3.0, 9.0)
 var _phase := 0.0; var _glide := 0.0; var _foot := 1; var _throw := 9.0; var _wob := 0.0; var _wobv := 0.0; var _blink := 2.0; var _breath := 1.0; var _stride := 0.0
 var lift := 0.0; var _t := randf() * 10.0; var _clock := randf() * 10.0; var _squash := 0.0; var _sqv := 0.0; var _tail := Vector2.ZERO; var _capv := 0.0; var _sip := 0.0; var _air := 0.0
-var _job := -1; var _todo := []; var _made := []; var _worn: Node3D; var _want := {}      # an outfit being made
+var _blow := 0.0; var _from := PackedFloat32Array(); var _seam := 0.0; var _job := -1; var _todo := []; var _made := []; var _worn: Node3D; var _want := {}      # an outfit being made
 var tip := 0.0                   # leaning into a turn on the sled
 var giggle := 0.0
 var _gait := 0.0; var _fast := 0.0; var _pack_u := 0.0; var _wind_u := 0.0; var _jump_u := 0.0; var _jump_at := 0.0; var _was_low := false; var _look := Vector2.ZERO; var _sway := Vector2.ZERO; var _swayv := Vector2.ZERO; var _was_v := Vector3.ZERO; var _was_yaw := 0.0; var _was_at := Vector3.INF
@@ -56,7 +56,8 @@ func dress(d: Dictionary, soon := false) -> void:
 	mat = G.lined(0.9); scarf_mat = G.lined(0.9)
 	scarf_mat.set_shader_parameter("tint", d.scarf)
 	body = Node3D.new(); add_child(body)
-	var coat: Color = d.coat; var skin: Color = SKINS[d.skin]; var hair: Color = d.hair; var dark := Color("40332f")
+	var coat: Color = d.coat; var skin := Color(SKINS[d.skin] as Color, 0.0);     # alpha 0 = keep the ink off: faces stay clean
+	var hair: Color = d.hair; var dark := Color("40332f")
 	# coat: a soft bell with a fluffy hem and toggles
 	var t := MK.new()
 	t.lathe([Vector2(0.001, 0.29), Vector2(0.20, 0.29), Vector2(0.245, 0.31), Vector2(0.243, 0.40), Vector2(0.222, 0.52), Vector2(0.195, 0.64), Vector2(0.155, 0.73), Vector2(0.09, 0.78), Vector2(0.001, 0.79)], Transform3D(Basis.from_scale(Vector3(1.05, 1, 0.94)), Vector3.ZERO), coat, 22)
@@ -82,7 +83,7 @@ func dress(d: Dictionary, soon := false) -> void:
 	for s: float in [-1.0, 1.0]:
 		h.ball(Vector3(s * 0.244, -0.02, 0.01), Vector3(0.03, 0.045, 0.035), skin.darkened(0.05), 8)
 	# a face in a handful of pixels: cheeks, a button nose, a smile
-	var blush := skin.lerp(Color("f0504f"), 0.45); var lip := Color("8a3a38")
+	var blush := skin.lerp(Color("f0504f"), 0.45); var lip := Color("8a3a38", 0.0)
 	for x: int in [5, 6]: for y: int in [-3, -2]: _face(h, x, y, R, blush); _face(h, -x - 1, y, R, blush)
 	for x: int in [-1, 0]: h.dot(Vector3i(x, -2, _surf(x, -2, R) - 1), VX, skin.lerp(Color("ee6a5e"), 0.35))
 	for x: int in [-2, -1, 0, 1]: _face(h, x, -5, R, lip)
@@ -92,7 +93,7 @@ func dress(d: Dictionary, soon := false) -> void:
 	var e := MK.new()
 	for x: int in [3, 4]:
 		for q in 6:
-			var z := _surf(x, 0, R) - q / 3; var c := Color.WHITE if x == 4 and q % 3 == 2 else Color("2c2230")
+			var z := _surf(x, 0, R) - q / 3; var c := Color.WHITE if x == 4 and q % 3 == 2 else Color("2c2230", 0.0)
 			e.dot(Vector3i(x, q % 3 - 1, z), VX, c, 0.25 if c == Color.WHITE else 0.0); e.dot(Vector3i(-x - 1 if c != Color.WHITE else -4, q % 3 - 1, _surf(3, 0, R) - q / 3 if c == Color.WHITE else z), VX, c, 0.25 if c == Color.WHITE else 0.0)
 	eyes = e.cubes(VX, mat, false); eyes.position = Vector3(0, 0, 0.6 * VX); head.add_child(eyes)
 	cap = MK.new().ball(Vector3(0, 0.05, 0), Vector3(0.2, 0.09, 0.19), G.SNOW, 14).ball(Vector3(0.09, 0.0, -0.10), Vector3(0.09, 0.06, 0.08), G.SNOW, 10).ball(Vector3(-0.11, 0.01, 0.03), Vector3(0.1, 0.07, 0.1), G.SNOW, 10).cubes(VX, G.soft_mat)
@@ -209,6 +210,7 @@ func bonk(dir: Vector3, big := false) -> void:
 	cap.visible = true; _capv = 1.0
 	charge = -1.0; pack_t = -1.0; safe = 1.6; wave = 0.0; mug = 0.0
 	vel += G.flat(dir).normalized() * 2.2
+	if in_fight: _blow = 0.07
 	if in_fight and self != G.player: plop = 1.15
 	else: stun = 0.4; act_out("hit")
 
@@ -236,7 +238,7 @@ func step(dt: float) -> void:
 	elif mode == "angel":
 		_air += dt
 		if int(_air * 3.0) != int((_air - dt) * 3.0): G.fx.kick(position + Vector3(randf_range(-0.7, 0.7), 0.1, randf_range(-0.7, 0.7)), Vector3.ZERO, 2); G.sfx.play("step%d" % (randi() % 5), position, -9.0, 0.8)
-	_animate(dt)
+	_blow = maxf(0.0, _blow - dt); _animate(dt if _blow <= 0.0 else dt * 0.15)      # a hit hangs in the air for a blink before the recoil
 	if _was_at.distance_squared_to(position) > 1.0: reset_physics_interpolation()     # a jump cut is not a glide
 	_was_at = position
 
@@ -307,7 +309,8 @@ func _w(n: String, on: bool, secs: float, dt: float, out := -1.0) -> float:
 ## Play a one-off move over whatever else is going on.
 func act_out(n: String, only_when_free := false) -> void:
 	if only_when_free and _shot != null: return
-	_shot = Moves.kid[n]; _shot_t = 0.0
+	if _shot != null: _from = _pose.v.duplicate(); _seam = 1.0; _shot_k = 0.0      # cut from one to the next through the pose we are in
+	_shot = Moves.kid[n]; _shot_t = 0.0; _shot_cut = false
 
 func _animate(dt: float) -> void:
 	lift = G.damp(lift, G.world.lift(position) if grounded and mode != "sled" else 0.0, 16.0, dt)
@@ -357,10 +360,11 @@ func _animate(dt: float) -> void:
 	elif _shot != null and _shot.name.begins_with("idle_") and (go > 0.05 or low + mg + wv + ch + pk + wi + la > 0.05): _shot_cut = true
 	if _shot != null:
 		_shot_t += dt; _shot_k = move_toward(_shot_k, 0.0 if _shot_cut else 1.0, dt / (0.07 if not _shot.name.begins_with("idle_") else 0.18)); var k := _shot_k * smoothstep(_shot.secs, _shot.secs - minf(0.12, _shot.secs * 0.35), _shot_t); var q := _shot_t / _shot.secs
-		var top := k * (1.0 - 0.9 * busy) if _shot.name in ["land", "duck"] else k
+		var top := k * (1.0 - 0.9 * busy) if _shot.name in ["land", "duck", "point"] else k
 		p.mix(_shot, q, k * (1.0 - seated), Moves.BODY); p.mix(_shot, q, top, Moves.HEAD); p.mix(_shot, q, top, Moves.ARMS); p.mix(_shot, q, k * legs, Moves.LEGS)
 		if _shot_t >= _shot.secs or (_shot_cut and _shot_k <= 0.0): _shot = null; _shot_k = 0.0; _shot_cut = false
 	var pl := _w("plop", plop > 0.0, 0.08, dt, 0.10); if pl > 0.0: p.mix(C.plop, 1.0 - plop / 1.15, pl)
+	if _seam > 0.0: _seam = maxf(0.0, _seam - dt / 0.1); for i in Moves.KID: p.v[i] = lerpf(p.v[i], _from[i], _seam * _seam)
 	# looking at someone, and the way a bundled-up body trails behind its own speed: one loose spring for each
 	var want := Vector2.ZERO
 	if look_at_p != Vector3.INF and mode != "angel": var d := look_at_p - position; want = Vector2(clampf((d.y - 1.0 * size) / maxf(1.0, G.flat(d).length()), -0.5, 0.6), clampf(wrapf(G.yaw_of(d) - yaw, -PI, PI), -1.1, 1.1))
@@ -373,7 +377,7 @@ func _animate(dt: float) -> void:
 	_wobv += (-_wob * 120.0 - _wobv * 7.0) * dt; _wob += _wobv * dt
 	var sq := clampf(_squash + v[Moves.SQ], -0.4, 0.4); body.scale = Vector3(1.0 - sq * 0.5, 1.0 + sq, 1.0 - sq * 0.5) * size
 	var flat := _w("angel", mode == "angel", 0.28, dt)
-	if flat > 0.0: p.mix(C.angel, _air / C.angel.secs, flat, Moves.ARMS); p.mix(C.angel, _air / C.angel.secs, flat, Moves.LEGS); p.mix(C.angel, _air / C.angel.secs, flat, Moves.HEAD)
+	if flat > 0.0: p.mix(C.angel, _clock / C.angel.secs, flat, Moves.ARMS); p.mix(C.angel, _clock / C.angel.secs, flat, Moves.LEGS); p.mix(C.angel, _clock / C.angel.secs, flat, Moves.HEAD)
 	var stand := 1.0 - flat
 	body.rotation = Vector3(lerpf(v[Moves.BX] + _wob * 0.22 + _sway.x, PI / 2, flat), yaw + v[Moves.BY] * stand, (v[Moves.BZ] + _wob * 0.3 + _sway.y + tip) * stand)
 	body.position = Vector3(0, lerpf(v[Moves.Y] * size, 0.16, flat) + lift, 0) + Basis(Vector3.UP, yaw) * Vector3(v[Moves.X] * stand, 0, lerpf(v[Moves.Z], -0.55, flat)) * size

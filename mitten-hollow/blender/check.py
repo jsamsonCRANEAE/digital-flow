@@ -56,6 +56,7 @@ def feet(who, rows, C):
     return out
 
 
+TWIN = {"kid": [("ll", "lr"), ("lly", "lry"), ("llz", "lrz"), ("al", "ar"), ("alz", "arz")], "dog": [("fl", "fr"), ("fly", "fry"), ("bl", "br"), ("bly", "bry")]}
 FRAMES = {"idle": "all", "hold": "all", "crouch": "all", "laugh": "", "walk": "gait", "sneak": "gait", "push": "gait", "run": "gait", "skate": "", "trot": "gait", "gallop": "gait"}
 bad = 0
 for who in ("kid", "dog"):
@@ -69,7 +70,10 @@ for who in ("kid", "dog"):
         ext = np.vstack([D[-3:], D, D[:3]]) if c["loop"] else D
         acc = ext[2:] - 2 * ext[1:-1] + ext[:-2]
         if c["loop"]:
-            seam = np.abs(acc[1:4]).max(0); body = np.abs(acc[4:-4]).max(0); k = (seam - body * 1.15 - .004).argmax()
+            seam = np.abs(acc[1:4]).max(0); body = np.abs(acc[4:-4]).max(0)
+            if c["mode"] == "phase":      # a step at 0 is judged against the other side's step at 0.5
+                for a, b in TWIN[who]: body[C[a]] = body[C[b]] = max(body[C[a]], body[C[b]])
+            k = (seam - body * 1.15 - .004).argmax()
             if seam[k] > body[k] * 1.15 + .004: msg.append("SEAM %s %.3f vs %.3f" % (ch[k], seam[k], body[k])); bad += 1
         pop = np.abs(acc).max(0); k = np.argsort(-pop)[:2]; j = [int(np.abs(acc[:, q]).argmax()) for q in k]
         # boots
@@ -100,7 +104,7 @@ for who in ("kid", "dog"):
             for i, r in enumerate(D):
                 g = lambda q: r[C[q]]
                 for mid, px, a, ay, az, st in (("arm_l/12", -.185, "al", "aly", "alz", "als"), ("arm_r/16", .185, "ar", "ary", "arz", "ars")):
-                    v = verts[("kid", mid)]; v = np.unique(v[v[:, 1] < -.15], axis=0) * [1, 1 + g(st), 1]
+                    v = verts[("kid", mid)]; v = np.unique(v[v[:, 1] < -.27], axis=0) * [1, 1 + g(st), 1]
                     p = v @ rot(g(a), g(ay), g(az)).T + [px, .69, 0]
                     d = COAT(p).max()
                     if d > dc: dc, at[0] = d, i / (n - 1)

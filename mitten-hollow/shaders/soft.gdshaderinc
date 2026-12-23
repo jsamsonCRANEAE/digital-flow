@@ -1,4 +1,4 @@
-// Every handmade thing, cube by cube. COLOR = tint, UV.x = cube size, UV2.x = glow, UV2.y = how much snow settles.
+// Every handmade thing, cube by cube. COLOR = tint (a = how much ink it takes), UV.x = cube size, UV2.x = glow, UV2.y = how much snow settles.
 // One light sample per cube face: that is what makes it read as pixels.
 #include "res://shaders/rt.gdshaderinc"
 uniform float fuzz = 0.5;
@@ -25,7 +25,7 @@ void fragment() {
 	col *= 1.0 - 0.10 * cube_edge(lp, N, s, dist, PROJECTION_MATRIX[1][1], VIEWPORT_SIZE.y);
 	sunny = rt_sun(wp, wn, b);
 	vec3 gi = rt_gi(wp, wn, b, dist); vec3 lamps = rt_lamps(wp, wn, b);
-	float pen = ink_reach(wp) * (1.0 - smoothstep(22.0, 46.0, dist)) * (1.0 - min(1.0, UV2.x * 4.0));
+	float pen = ink_reach(wp) * (1.0 - smoothstep(22.0, 46.0, dist)) * (1.0 - min(1.0, UV2.x * 4.0)) * COLOR.a;
 	if (pen > 0.01) {
 		float lit = clamp(sunny * max(dot(wn, g_sun_dir), 0.0) * 2.4 * smoothstep(0.02, 0.2, lum(g_sun.rgb)) + lum(lamps) * 1.6, 0.0, 1.0);
 		float it = texel_for(s * 0.25, dist / length(MODEL_MATRIX[1].xyz), PROJECTION_MATRIX[1][1], VIEWPORT_SIZE.y);

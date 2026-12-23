@@ -109,6 +109,8 @@ func _finale() -> void:
 
 func on_hit(a: Kid, b: Kid) -> void:
 	if a == G.player: stats.hits += 1; if G.fight.state == "off": G.ui.hitmark()
+	if G.fight.state == "off": # a bonk is everybody's joke
+		for n in npcs: if n != b and n.mode in ["free", "sit"] and n.position.distance_to(b.position) < 8.0 and randf() < 0.7: n.giggle = randf_range(1.2, 2.2); n.look_at_p = b.chest()
 	G.fight.on_hit(a, b)
 func ring_bell() -> void:
 	G.world.bell_swing = 0.7; G.sfx.play("bell", G.world.bell.position, 2.0)

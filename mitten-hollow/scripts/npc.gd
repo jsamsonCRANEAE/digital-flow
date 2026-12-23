@@ -40,7 +40,7 @@ func think(dt: float) -> void:
 		"cocoa":
 			if _go(goal, 0.7): face = G.yaw_of(-position); if mug <= 0.0 and act_t > 6.0: mug = 14.0
 		"chat":
-			if foe and _go(foe.position + G.flat(position - foe.position).normalized() * 1.2, 0.6): face = G.yaw_of(foe.position - position); if randf() < dt * 0.25: wave = 1.0
+			if foe and _go(foe.position + G.flat(position - foe.position).normalized() * 1.2, 0.6): face = G.yaw_of(foe.position - position); if randf() < dt * 0.25: _small_talk()
 		_: if _go(goal, 0.8): if randf() < dt * 0.15: wave = 1.2
 	if act_t <= 0.0: _new_plan()
 	_greet()
@@ -60,6 +60,12 @@ func _new_plan() -> void:
 	if r < 0.68: act = "cocoa"; var a := randf_range(-0.7, 0.7); goal = Vector3(World.COCOA.x, 0, World.COCOA.y) + Vector3(2.0 + a, 0, 1.6 - a); act_t = 22.0; return
 	if r < 0.82: act = "chat"; foe = pick(G.kids.filter(func(k: Kid) -> bool: return k != self and k != G.player and k.mode == "free")); act_t = 12.0; if foe: return
 	act = "stroll"; var s: Vector2 = pick(SPOTS); goal = Vector3(s.x + randf_range(-1, 1), 0, s.y + randf_range(-1, 1)); act_t = randf_range(9, 18)
+
+func _small_talk() -> void:
+	var r := randf()
+	if r < 0.4: wave = 1.0
+	elif r < 0.75: giggle = 1.6; foe.giggle = 1.2
+	else: act_out("point", true)
 
 func _greet() -> void:
 	var d := G.player.position.distance_to(position)

@@ -4,7 +4,8 @@ A cozy snow-day game for Windows. Pack snowballs, start fights with your friends
 sled down Big Hill, skate the pond, sit by the fire with cocoa, and pet Biscuit the dog.
 
 The whole hollow is made of small voxels and lit by rays traced through them: sun shadows, light bouncing off
-coats and cabins, lamplight, sunbeams and reflections in the ice. Nobody loses anything here. A bonk just gets you a hatful of snow and a giggle.
+coats and cabins, lamplight, sunbeams and reflections in the ice. Shade is drawn in pixel ink: light hatching on quiet
+days, and bold cross-hatching, ink outlines, speed lines and impact stars while a snowball fight lasts. Nobody loses anything here. A bonk just gets you a hatful of snow and a giggle.
 
 ## Play
 
@@ -18,10 +19,12 @@ is not needed. Without either, the game starts with a simpler picture and no ray
 |---|---|
 | Picture | Light (no bounce light or sunbeams), High, Ultra, Extreme. The first start picks one from your kind of graphics card |
 | Motion blur | Off, Soft, Full |
-| Lens focus and foreground | Pine boughs and big flakes near the lens, and soft focus |
+| Ink | Off, Soft, Bold: hatching in the shade, and the inked look of snowball fights |
+| Lens and foreground | Pine boughs and big flakes near the lens, and soft focus |
 | Keep it smooth | Lowers the drawing size, then the number of rays, when frames take too long. On by default |
 
-If it still feels slow, set Picture to **Light**. If motion bothers you, turn Motion blur off.
+If it still feels slow, set Picture to **Light**. If motion bothers you, turn Motion blur off and set Ink to Off.
+Press F3 to see frames a second.
 
 | | Keyboard & mouse | Gamepad |
 |---|---|---|
@@ -36,6 +39,7 @@ If it still feels slow, set Picture to **Light**. If motion bothers you, turn Mo
 | Snow angel | X | D-pad down |
 | List / photo mode / pause | Tab / H / Esc | D-pad up / right / Start |
 | Full screen on or off | F11 | |
+| Frame counter | F3 | |
 
 Finish all nine things on the list for a small surprise.
 
@@ -49,6 +53,7 @@ godot --headless --path . --import
 godot --headless --path . --export-release Windows build/MittenHollow.exe   # needs the 4.6.3 export templates
 GODOT=/path/to/godot tools/test.sh                                          # logic checks, about a minute
 GODOT=/path/to/godot tools/bake.sh                                          # after changing the world: re-bake voxels and ray grid (numpy scipy)
+python3 blender/build.py                                                    # after changing a movement: rebuild baked/moves.json (Blender's bpy 5.3.1)
 python3 tools/make_audio.py                                                 # re-synthesise the sounds (numpy scipy soundfile)
 ```
 
@@ -57,6 +62,8 @@ python3 tools/make_audio.py                                                 # re
 | `scripts/main.gd` | Start-up, the day's list, prompts, saving, input map |
 | `scripts/world.gd` | Terrain, village, trees, day and night, collisions |
 | `scripts/kid.gd`, `player.gd`, `npc.gd`, `dog.gd` | Characters, camera, friends and rivals |
+| `blender/` + `scripts/moves.gd` | Every movement, key-framed in Blender, and the player that blends them |
+| `scripts/ink.gd` + `shaders/rt.gdshaderinc`, `hull.gdshader` | Pixel hatching, outlines, impact stars, speed lines |
 | `scripts/balls.gd`, `fight.gd`, `builds.gd`, `sled.gd` | Snowballs, match rules, snowmen and walls, sledding |
 | `scripts/vox.gd` | Turns smooth shapes into voxel meshes |
 | `scripts/rays.gd` + `shaders/rt.gdshaderinc` | The ray tracer: a 512 x 128 x 512 grid of 25 cm cells walked per pixel |

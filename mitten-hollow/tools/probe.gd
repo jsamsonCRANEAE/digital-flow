@@ -30,7 +30,7 @@ func _shots(names: PackedStringArray) -> void:
 	get_viewport().disable_3d = true   # only the frames we keep are worth drawing on a software GPU
 	await wait(0.9)
 	for n in names:
-		spin = 0.0; await call("s_" + n); if n.begins_with("f") and n != "face" and n != "fightmenu": continue
+		spin = 0.0; await call("s_" + n); if n.begins_with("f") and n != "face" and n != "fightmenu" or n == "inkcost": continue
 		get_viewport().disable_3d = false; await frames(3); await snap(n); get_viewport().disable_3d = true
 	get_tree().quit()
 func s_title() -> void: await wait(2.5)
@@ -53,6 +53,13 @@ func s_clash() -> void: # a staged moment in a fight: one of us throwing, one of
 	for i in 3: var n := G.main.npcs[2 + i]; n.position = G.world.at(33.5 + i * 0.9, -1.6 + i * 1.7); n.act = "peek"; n.act_t = 9.0; n.crouch = false
 	await sim(0.5); p.charge = 1.0; p.face = -PI / 2; await sim(0.25)
 	var f := G.main.npcs[3]; p.ammo = 3; p.throw_at(Balls.solve(p.hand(), f.chest(), 18.0)); await sim(0.32)
+func s_inflight() -> void: await s_clash(); var f := G.main.npcs[4]; G.player.ammo = 3; G.player.throw_at(Balls.solve(G.player.hand(), f.chest() + Vector3(0, 0.6, 0.5), 17.0)); G.main.npcs[1].throw_at(Balls.solve(G.main.npcs[1].hand(), f.chest(), 15.0)); await sim(0.14)
+func s_spread() -> void: play(); at(30.5, 6.0, -PI / 2 - 0.5, -0.2); G.fight.begin(); at(27.0, 7.0, -PI / 2 + 0.35, -0.2); await sim(0.75)
+func s_nclash() -> void: G.world.set_time(0.64); G.cfg.time = 3; await s_clash()
+func s_inkcost() -> void: # what the ink costs, same view, alternating
+	await s_clash(); get_viewport().disable_3d = false; get_tree().paused = true; var sum := [0.0, 0.0]
+	for r in 6: for k in 2: G.cfg.ink = k; await frames(2); var t0 := Time.get_ticks_usec(); await frames(4); RenderingServer.force_sync(); sum[k] += (Time.get_ticks_usec() - t0) / 24000.0
+	print("    shot inkcost: off %.0f ms, soft %.0f ms a frame here" % sum); G.cfg.ink = 1; get_tree().paused = false
 func s_wind() -> void: await s_clash(); G.player.ammo = 3; G.player.charge = 1.0; for i in 20: G.player.charge = 1.0; G.player.face = -PI / 2; await get_tree().physics_frame
 func film(n: String, sec: float, count: int, each := Callable()) -> void: # frames of one move, from the side
 	for i in count: await sim(maxf(0.02, sec / count - 0.034), each); get_viewport().disable_3d = false; await sim(0.034, each); await snap("%s_%02d" % [n, i]); get_viewport().disable_3d = true
@@ -92,6 +99,7 @@ func s_snowman() -> void:
 	play(); at(-3.0, 9.0, 2.2, -0.12); G.builds.restore([[-1.2, 11.4, 2.3 - PI + 0.7, 0.55, 0.42, 0.32], [0.9, 10.6, -0.6, 0.5, 0.4, 0.3], [-3.4, 12.4, 0.3, 0.6, 0.45, 0.33]]); await wait(1.2)
 func s_pause() -> void: play(); at(5.5, 7.0, 0.65); await wait(0.5); G.main.pause(); await wait(0.5)
 func s_settings() -> void: G.ui.show_settings(G.ui.show_title); await wait(0.6)
+func s_counter() -> void: play(); at(5.5, 7.0, 0.65); G.cfg.fps = true; get_viewport().disable_3d = false; await wait(1.3)
 func s_controls() -> void: G.ui.show_controls(G.ui.show_title); await wait(0.6)
 func s_fightmenu() -> void: G.ui.show_fight(G.ui.show_title); await wait(0.6)
 func s_dog() -> void: play(); at(2.0, 7.0, 0.9, -0.3); G.dog.position = G.world.at(1.0, 6.4); await wait(0.6); G.dog.do_pet(); await wait(0.9)

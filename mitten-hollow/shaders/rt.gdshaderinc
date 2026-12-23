@@ -158,7 +158,8 @@ float cube_edge(vec3 p, vec3 n, float s, float dist, float proj, float vh) {
 float ink_reach(vec3 wp) { return g_ink.x + max(0.0, g_ink.y - g_ink.x) * (1.0 - smoothstep(g_inkring.z - 6.0, g_inkring.z, length(wp.xz - g_inkring.xy))); }
 float ink_stroke(ivec2 q, int gap, float dark, float seed) {
 	int a = q.x + q.y + 40960; int b = q.x - q.y + 40960; int id = a / gap;
-	float h = hash3(vec3(float(id), 5.0, seed)); float len = 9.0 + 14.0 * h; float s = float(b) / len + h * 9.0; float h2 = hash3(vec3(float(id), floor(s), seed + 3.0));
+	float h = hash3(vec3(float(id), 5.0, 1.0)); float len = 9.0 + 14.0 * h; float s = (float(b) + 4.0 * (hash3(vec3(float(id), 2.0, seed)) - 0.5)) / len + h * 9.0;   // redrawn, only the ends move
+	float h2 = hash3(vec3(float(id), floor(s), 3.0));
 	float f = abs(fract(s) - 0.5) * 2.0;                                   // 0 in the middle of a stroke, 1 where it lifts off
 	int thick = (dark * (0.75 + 0.5 * h2) > 0.62 && f < 0.7) ? 2 : 1;      // pressed harder in the middle, thin at the ends
 	return (a % gap < thick && f < 0.55 + 0.5 * dark) ? 1.0 : 0.0;
@@ -167,7 +168,7 @@ float ink_stroke(ivec2 q, int gap, float dark, float seed) {
 float ink(vec3 p, vec3 n, float ts, float dark, int gap) {
 	ivec2 q = face_px(p, n, ts); float seed = g_ink.y > 0.05 ? g_ink.z : 0.0;
 	float one = step(0.30, dark) * ink_stroke(q, gap, dark, seed);
-	float two = step(0.72, dark) * ink_stroke(ivec2(q.x, -q.y), gap + 2, dark - 0.35, seed + 11.0);
+	float two = step(0.72, dark) * ink_stroke(ivec2(q.x, -q.y), gap + 2, dark - 0.35, seed);
 	return max(one, two);
 }
 // For shadows only known inside light(): the strokes, ready to be used where the sun turns out to be blocked.

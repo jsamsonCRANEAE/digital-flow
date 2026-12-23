@@ -5,7 +5,7 @@ extends Node3D
 
 const EVERYDAY := [0.0, 0.42, 0.85]; const FIGHT := [0.0, 1.0, 1.25]      # Off, Soft, Bold
 const WORDS := ["POFF!", "FWUMP!", "PAFF!", "THWAP!", "BONK!", "FLOOMP!", "SPLAT!"]
-const FRAME := 0.125             # the lines are redrawn eight times a second, like animation on threes
+const FRAME := 0.16              # the lines are redrawn about six times a second, like animation on fours
 var fight := 0.0; var radius := 0.0; var centre := Vector2(World.ARENA.x, World.ARENA.y); var strain := 0.0
 var _t := 0.0; var _n := 0; var stars: Array[Dictionary] = []; var words: Array[Dictionary] = []; var _streaks: Array[MeshInstance3D] = []; var _lines: ColorRect; var _lines_mat: ShaderMaterial; var _next := 0; var _said := -1
 
@@ -69,6 +69,6 @@ func _process(dt: float) -> void:
 			w.n.position = w.p + Vector3.UP * 0.35 * sqrt(u); w.n.scale = Vector3.ONE * w.k * pop; w.n.modulate.a = smoothstep(1.0, 0.72, u); w.n.outline_modulate.a = w.n.modulate.a; if u >= 1.0: w.n.visible = false
 	# focus lines: a full wind-up in a fight, or a fast run on the sled
 	var p := G.player; var want := 0.0
-	if lv > 0 and G.main.state == "play" and not G.main.photo: want = maxf(smoothstep(0.55, 1.0, p.charge) * 0.8 * fight, smoothstep(11.0, 17.0, p.vel.length()) * 0.75 if p.mode == "sled" else 0.0)
+	if lv > 0 and G.main.state == "play" and not G.main.photo: want = maxf(smoothstep(0.55, 1.0, p.charge) * 0.8 * fight, smoothstep(8.5, 14.0, p.vel.length()) * 0.75 if p.mode == "sled" else 0.0)
 	strain = G.damp(strain, want, 9.0, minf(dt, 0.05)); _lines.visible = strain > 0.02
 	if _lines.visible: _lines_mat.set_shader_parameter("amount", strain); _lines_mat.set_shader_parameter("frame", float(_n)); _lines_mat.set_shader_parameter("size", _lines.size)

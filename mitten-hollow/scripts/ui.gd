@@ -222,7 +222,7 @@ func show_controls(back: Callable) -> void:
 	var b := button("Back", back, true); v.add_child(b); _back = back; _focus(b)
 
 func _row(v: Control, t: String, c: Control) -> void:
-	var h := HBoxContainer.new(); var l := label(t, 20, INK, 500); l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(l); c.custom_minimum_size.x = 230; h.add_child(c); v.add_child(h)
+	var h := HBoxContainer.new(); var l := label(t, 20, INK, 500); l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(l); c.custom_minimum_size.x = 210; h.add_child(c); v.add_child(h)
 func _slider(key: String, lo: float, hi: float) -> HSlider:
 	var s := HSlider.new(); s.min_value = lo; s.max_value = hi; s.step = 0.05; s.value = G.cfg[key]; s.custom_minimum_size.y = 34
 	var a := sb(Color("e6d5bb"), 6, 4, 0); var f := sb(ROSE, 6, 4, 0); s.add_theme_stylebox_override("slider", a); s.add_theme_stylebox_override("grabber_area", f); s.add_theme_stylebox_override("grabber_area_highlight", f)
@@ -234,11 +234,13 @@ func _cycle(key: String, names: Array, after := Callable()) -> Button:
 	var b: Button; var cur := func() -> int: return int(G.cfg[key])
 	b = button(names[cur.call()], func() -> void: G.cfg[key] = (cur.call() + 1) % names.size() if not G.cfg[key] is bool else not G.cfg[key]; b.text = names[cur.call()]; G.main.save_cfg(); if after.is_valid(): after.call(), false, 18); return b
 func show_settings(back: Callable) -> void:
-	var v := _open("settings", Control.PRESET_CENTER, Vector2.ZERO, 560); v.add_theme_constant_override("separation", 5); v.add_child(label("Settings", 30, INK, 700)); var ms := _slider("music", 0, 1)
-	_row(v, "Music", ms); _row(v, "Sounds", _slider("sound", 0, 1)); _row(v, "Look speed", _slider("sens", 0.2, 2.5)); _row(v, "Flip up/down look", _cycle("invert", ["Off", "On"]))
-	_row(v, "Aim help", _cycle("aim_help", ["Off", "On"])); _row(v, "Time of day", _cycle("time", ["Drifts by", "Golden hour", "Dusk", "Starry night"]))
-	_row(v, "Screen", _cycle("fullscreen", ["Window", "Full screen"], G.main.apply_cfg)); _row(v, "Picture", _cycle("quality", ["Light", "High", "Ultra", "Extreme"], G.main.apply_cfg))
-	_row(v, "Motion blur", _cycle("blur", ["Off", "Soft", "Full"], G.main.apply_cfg)); _row(v, "Ink", _cycle("ink", ["Off", "Soft", "Bold"])); _row(v, "Lens focus and foreground", _cycle("lens", ["Off", "On"])); _row(v, "Keep it smooth", _cycle("smooth", ["Off", "On"], G.main.apply_cfg))
+	var w := _open("settings", Control.PRESET_CENTER, Vector2.ZERO, 980); w.add_theme_constant_override("separation", 12); w.add_child(label("Settings", 30, INK, 700)); var ms := _slider("music", 0, 1)
+	var cols := HBoxContainer.new(); cols.add_theme_constant_override("separation", 44); w.add_child(cols); var v: VBoxContainer; var side: Array[VBoxContainer] = []
+	for i in 2: v = VBoxContainer.new(); v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 7); cols.add_child(v); side.append(v)
+	v = side[0]; _row(v, "Music", ms); _row(v, "Sounds", _slider("sound", 0, 1)); _row(v, "Look speed", _slider("sens", 0.2, 2.5)); _row(v, "Flip up/down look", _cycle("invert", ["Off", "On"]))
+	_row(v, "Aim help", _cycle("aim_help", ["Off", "On"])); _row(v, "Time of day", _cycle("time", ["Drifts by", "Golden hour", "Dusk", "Starry night"])); _row(v, "Screen", _cycle("fullscreen", ["Window", "Full screen"], G.main.apply_cfg))
+	v = side[1]; _row(v, "Picture", _cycle("quality", ["Light", "High", "Ultra", "Extreme"], G.main.apply_cfg)); _row(v, "Motion blur", _cycle("blur", ["Off", "Soft", "Full"], G.main.apply_cfg)); _row(v, "Ink", _cycle("ink", ["Off", "Soft", "Bold"]))
+	_row(v, "Lens and foreground", _cycle("lens", ["Off", "On"])); _row(v, "Keep it smooth", _cycle("smooth", ["Off", "On"], G.main.apply_cfg)); _row(v, "Frame counter (F3)", _cycle("fps", ["Off", "On"])); v = w
 	if not G.rays.fancy: v.add_child(label("This PC is using the simple renderer: no traced light or motion blur.", 15, MUTE, 500))
 	var b := button("Back", back, true); v.add_child(b); _back = back; _focus(ms)
 
