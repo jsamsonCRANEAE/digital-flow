@@ -6,6 +6,7 @@ A 2003 Toyota Sienna you can walk around, open, lift, repair and take apart, bui
 - **Mechanic simulator** (Wrench tab): 24 shop tools and 1,344 fasteners. Every part comes off with a tool, in an order worked out from the geometry, and goes back on. 17 jobs run from an oil filter to pulling the engine or stripping the whole van. Turn **Real shop rules** off and any tool takes off any part.
 - **Ray tracing**: hold still and the picture is traced live on your graphics chip, bounce by bounce. Needs a strong graphics chip.
 - **Blender source** (`blender/`): Python that builds every part, the workshop and the rig, and renders in Cycles.
+- **Films** (`blender/film.py`): a teardown and an assembly, animated in Blender and rendered in Cycles.
 - **Kling shot kit** (`kling/`): matched start and end frames, prompts and a check for unwanted changes.
 
 ## Open it
@@ -67,6 +68,23 @@ node tests/viewer.test.js                   # both need Playwright
 ```
 
 In the `.blend`, select the `CONTROLS` empty. Its custom properties (`explode`, `hood`, `hatch`, `doors`, `slides`, `lift`) drive the whole van and can be keyframed.
+
+## The two films
+
+`blender/film.py` animates and renders both films from the same parts, bolts and tools the simulator uses. No AI video is involved.
+
+- **Teardown** (21 seconds): a wheel, caliper and rotor come off, then a coil and spark plug. The engine is craned out, its timing belt comes off, and the whole van comes apart.
+- **Assembly** (30 seconds): crankshaft, rods and pistons, then heads and cams, timing belt, accessories, front brake, wheel nuts to torque, and the van goes back together.
+
+```
+cd blender
+python film.py --clip teardown --board                                    # quick storyboard
+python film.py --clip teardown --spp 4 --out ../film                      # every frame; run again to pick up where it stopped
+python film.py --clip teardown --out ../film --encode ../teardown.mp4     # join the frames
+python film.py --shot crane --blend crane.blend                           # one shot as a Blender file, to change by hand
+```
+
+Times are compressed and some steps are skipped, so do not use the films as a repair procedure.
 
 ## Sources
 
