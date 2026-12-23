@@ -1,0 +1,432 @@
+{
+ "id": "oil_pump",
+ "date": "2026-12-23",
+ "pieces": [
+  {
+   "id": "oil_pump_body",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Twenty holes, largest miss",
+     "book": "0",
+     "measured": "1.3",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-14, rear view, 1MZ-FE. The page prints no size, so the picture was laid on the bolt holes of the block (known to about 1.5 %)"
+    },
+    {
+     "what": "Room round the driven rotor",
+     "book": "0.125-0.162",
+     "measured": "0.15",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 17-2"
+    },
+    {
+     "what": "Face for the oil pan below the crank center",
+     "book": "70.2 +/-0.7",
+     "measured": "70.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-14, rear view, 1MZ-FE. The page prints no size, so the picture was laid on the bolt holes of the block (known to about 1.5 %)"
+    },
+    {
+     "what": "Metal between the hole of the crank sensor bolt and the relief valve’s bore",
+     "book": "more than 0",
+     "measured": "none, 5 mm too deep",
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Left locating pin: distance to the nearest metal of the pump",
+     "book": "0",
+     "measured": "3.8",
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Way the relief valve can move before its spring room is shut",
+     "book": "8 or more",
+     "measured": "about 6.3",
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "The outline follows Toyota’s rear view closely: half of it within 0.2 mm, nine tenths within 2 mm. All 20 holes compared lie within 0.3 mm on average, 1.3 mm at worst. Five things are wrong, see below. Oil does take the right way: strainer, inlet, rotors, outlet, block, with inlet and outlet shut off from each other.",
+   "eye": [
+    "Depths and ribs",
+    "Inner passages"
+   ],
+   "fix": "1. The hole for the crank sensor bolt (at -56.4, -42.8 from the crank center) runs into the relief valve’s bore. The bolt goes 3.4 mm into the valve and jams it. Raise the boss or shorten bolt and hole so that a wall is left. 2. The left locating pin of the block (-119.3, -8.0) stands free. Toyota draws a 4.4 mm hole for it at (-121.6, -7.1); give the pump metal and a hole there. 3. The return hole behind the relief valve is covered once the valve is 6.3 mm down, just after it opens at about 5.5 mm. The trapped oil would then stop it. Let the hole reach about 5 mm lower. 4. The arm lacks a 7.3 mm hole at (133.0, 117.6). 5. The boss at (50.1, 40.6) is closed at the back by a 1 mm skin; Toyota draws the hole open, about 9.4 mm wide.",
+   "sign": "5784651/18658877/-144994/394491/-70004/162064/464750/139688"
+  },
+  {
+   "id": "oil_pump_cover",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Hole round the crankshaft",
+     "book": "46.3 +/-0.6",
+     "measured": "46.6",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-14, rear view, 1MZ-FE. The page prints no size, so the picture was laid on the bolt holes of the block (known to about 1.5 %)"
+    },
+    {
+     "what": "Screws",
+     "book": 10,
+     "measured": 10,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 17-1"
+    }
+   ],
+   "shape": "Follows Toyota’s rear view. It stands 0.04 mm off the body all round; that is only a trick of the drawing.",
+   "eye": [
+    "Thickness"
+   ],
+   "fix": "",
+   "sign": "324680/2738905/-84908/391900/-68115/83381/394500/55355"
+  },
+  {
+   "id": "oil_pump_screw",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 10,
+     "measured": 10,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 17-2"
+    },
+    {
+     "what": "Head diameter",
+     "book": "10 to 12",
+     "measured": "10.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-14, rear view, 1MZ-FE. The page prints no size, so the picture was laid on the bolt holes of the block (known to about 1.5 %). The drawn ring is 11.9 mm and may be the edge of the sink"
+    }
+   ],
+   "shape": "Ten screws in the drawn places, all with thread round them.",
+   "eye": [
+    "Thread size",
+    "Length"
+   ],
+   "fix": "",
+   "sign": "2918/45592/-5000/-5000/-13500/5000/5000/0"
+  },
+  {
+   "id": "rotor_drive",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Lobes",
+     "book": 10,
+     "measured": 10,
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 17-2; counted"
+    },
+    {
+     "what": "Gap between the lobe tips",
+     "book": "0.11-0.24",
+     "measured": "0.18",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 17-1"
+    },
+    {
+     "what": "Room at the side, measured from the body’s face",
+     "book": "0.03-0.09",
+     "measured": "0.05",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 17-2"
+    }
+   ],
+   "shape": "Ten lobes, two flats for the crankshaft and a mark toward the cover, as Toyota draws it. It turns a full round without touching; the flats let it move about 1 degree on the crank.",
+   "eye": [
+    "Diameter",
+    "Thickness",
+    "Shape of the lobes"
+   ],
+   "fix": "",
+   "sign": "134192/694404/-31446/-30171/0/31446/30171/13440"
+  },
+  {
+   "id": "rotor_driven",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Hollows",
+     "book": 11,
+     "measured": 11,
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 17-2; counted"
+    },
+    {
+     "what": "Room round it in the body",
+     "book": "0.125-0.162",
+     "measured": "0.15",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 17-2"
+    },
+    {
+     "what": "Room at the side, measured from the body’s face",
+     "book": "0.03-0.09",
+     "measured": "0.05",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 17-2"
+    }
+   ],
+   "shape": "Eleven hollows and a mark toward the cover, as Toyota draws it. No space between the rotors joins inlet and outlet at any angle, and the spaces grow on the inlet side for the way this engine turns.",
+   "eye": [
+    "Diameter",
+    "Thickness"
+   ],
+   "fix": "",
+   "sign": "192522/953354/-38500/-38500/0/38500/38500/13440"
+  },
+  {
+   "id": "relief_valve",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "A hollow piston with a groove near its open end, as on RM917E 17-1. It slides freely and opens the way back to the inlet after about 5.5 mm. The crank sensor bolt runs into it; that is a fault of the pump body.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "40859/321092/-9530/-9530/0/9530/9530/28000"
+  },
+  {
+   "id": "relief_spring",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "No Toyota page gives its size or shape. It has room: 43.9 mm long, about 14 mm when solid.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "5967/157702/-6400/-6400/4040/6400/6400/47980"
+  },
+  {
+   "id": "relief_plug",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 24,
+     "measured": 24,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 17-2"
+    },
+    {
+     "what": "Width over the collar",
+     "book": "30.9 +/-0.5",
+     "measured": "31.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-14, rear view, 1MZ-FE. The page prints no size, so the picture was laid on the bolt holes of the block (known to about 1.5 %)"
+    },
+    {
+     "what": "Height below the pan face",
+     "book": "7.5 +/-0.6",
+     "measured": "7.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-14, rear view, 1MZ-FE. The page prints no size, so the picture was laid on the bolt holes of the block (known to about 1.5 %)"
+    }
+   ],
+   "shape": "Place, width and height follow Toyota’s rear view.",
+   "eye": [
+    "Thread"
+   ],
+   "fix": "",
+   "sign": "60678/361257/-15500/-15500/-11000/15500/15500/7000"
+  },
+  {
+   "id": "front_seal",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "No Toyota page gives its size or shape. Sits flush with the body’s edge (0.2 mm), lip toward the engine, as RM915E 17-16 says. The lip is 0.2 mm tighter than the shaft.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "56030/720969/-27600/-27600/0/27600/27600/7600"
+  },
+  {
+   "id": "strainer_stud",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Length below the pan face",
+     "book": "14.8 +/-0.5",
+     "measured": "14.7",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-14, rear view, 1MZ-FE. The page prints no size, so the picture was laid on the bolt holes of the block (known to about 1.5 %)"
+    },
+    {
+     "what": "Thickness",
+     "book": "5.8 +/-0.4",
+     "measured": "6.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-14, rear view, 1MZ-FE. The page prints no size, so the picture was laid on the bolt holes of the block (known to about 1.5 %)"
+    }
+   ],
+   "shape": "Two studs in the drawn places.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "5060/65040/-2980/-2980/-9000/2980/2980/14700"
+  },
+  {
+   "id": "oil_pump_oring",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Lies in the hollow of the block round the delivery hole, as RM915E 17-16 shows, and touches both sides.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "2387/48412/-12550/-12550/-840/12550/12550/840"
+  },
+  {
+   "id": "oil_pump_bolt_10",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 8,
+     "measured": 8,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 03-6"
+    },
+    {
+     "what": "Head",
+     "book": 10,
+     "measured": 10,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 03-6"
+    }
+   ],
+   "shape": "Six bolts in the drawn place, with full thread in the block all round.",
+   "eye": [
+    "Length",
+    "Thread size"
+   ],
+   "fix": "",
+   "sign": "14612/132696/-8400/-8400/-30000/8400/8400/6200"
+  },
+  {
+   "id": "oil_pump_bolt_12",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 20,
+     "measured": 20,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 03-6"
+    },
+    {
+     "what": "Head",
+     "book": 12,
+     "measured": 12,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 03-6"
+    }
+   ],
+   "shape": "Two bolts in the drawn place, with full thread in the block all round.",
+   "eye": [
+    "Length",
+    "Thread size"
+   ],
+   "fix": "",
+   "sign": "27650/197077/-10080/-10080/-34000/10080/10080/7440"
+  },
+  {
+   "id": "oil_pump_bolt_14",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 43,
+     "measured": 43,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 03-6"
+    },
+    {
+     "what": "Head",
+     "book": 14,
+     "measured": 14,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 03-6"
+    }
+   ],
+   "shape": "One bolt in the drawn place, with full thread in the block all round.",
+   "eye": [
+    "Length",
+    "Thread size"
+   ],
+   "fix": "",
+   "sign": "46145/271144/-11760/-11760/-37000/11760/11760/8680"
+  }
+ ],
+ "steps": [
+  "Order, counts and torques agree with RM917E 17-1, 17-2, 14-14 and RM915E 17-16: cover screws 10 N·m, plug 24 N·m, bolts 8, 20 and 43 N·m by head size.",
+  "Oil the rotors, marks toward the cover; new O-ring in the block; seal flush. All as Toyota says."
+ ],
+ "book_errors": [],
+ "open": [
+  "Rotor sizes, spring and valve sizes: no page or parts list gives them. Only the clearances are published.",
+  "Whether a stud and nut or a bolt holds the pump’s arm: Toyota’s block drawing shows a stud, its pump pages show a bolt.",
+  "The locating pin on the right (92.8, 27.6): the block drawing has it, the pump’s rear view shows no hole for it.",
+  "To settle it in the van’s own manual (RM954U): Volume 2, Lubrication, “Oil pump”: components picture, rotor clearances and the number of bolts and studs that hold it."
+ ]
+}

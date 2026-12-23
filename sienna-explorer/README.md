@@ -75,7 +75,7 @@ No page on hand settles these. Each one settles several parts at once.
 | Measure | Settles |
 |---|---|
 | Label on the starter: part number | Which of two starter types the van has |
-| Alternator seen from the pulley end (a photo) | Where its mounting ears sit |
+| Alternator seen from the pulley end (a photo), and the outside diameter of its pulley | Which of two Toyota units the van has: 59 or 65 mm pulley, about 134 or 124 mm body, and where the mounting ears sit |
 | Throttle opening behind the air hose, and the distance between the two top bolts | Throttle body and its joint to the plenum |
 | One coil pulled out: thickness of its stem, and the top of the tube it came from | Coils, plug tubes, wells and cover seals |
 | Front of the engine: a metal shield over the front exhaust manifold, or none (a photo) | Whether the van has the front heat shield |
