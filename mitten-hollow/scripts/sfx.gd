@@ -1,0 +1,52 @@
+class_name Sfx
+extends Node3D
+## All sound. Positional voices are pooled; music tracks cross-fade with the mood.
+
+var bank := {}; var pool: Array[AudioStreamPlayer3D] = []; var flatp: Array[AudioStreamPlayer] = []; var _i := 0; var _j := 0
+var music := {}; var loops := {}; var fire: AudioStreamPlayer3D; var want := {}; var _duck := 0.0
+
+func setup() -> void:
+	for n in ["Music", "Sound"]:
+		AudioServer.add_bus(); AudioServer.set_bus_name(AudioServer.bus_count - 1, n); AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
+	var lim := AudioEffectHardLimiter.new(); lim.ceiling_db = -0.8; AudioServer.add_bus_effect(0, lim)
+	for f in ResourceLoader.list_directory("res://audio"):
+		if f.ends_with(".ogg"): bank[f.get_basename()] = load("res://audio/" + f)
+	for i in 22:
+		var p := AudioStreamPlayer3D.new(); p.bus = "Sound"; p.unit_size = 5.0; p.max_distance = 48.0; p.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE; p.panning_strength = 0.7; add_child(p); pool.append(p)
+	for i in 6: var p := AudioStreamPlayer.new(); p.bus = "Sound"; add_child(p); flatp.append(p)
+	for m in ["music_day", "music_night", "music_fight"]: music[m] = _loop(m, "Music")
+	for l in ["wind", "slide", "roll", "skate"]: loops[l] = _loop(l, "Sound"); want[l] = 0.0
+	fire = AudioStreamPlayer3D.new(); fire.stream = _looped("fire"); fire.bus = "Sound"; fire.unit_size = 4.0; fire.max_distance = 24.0; fire.position = Vector3(0, 0.6, 0); fire.volume_db = 3.0; add_child(fire); fire.play()
+	apply()
+
+func _looped(n: String) -> AudioStream:
+	var s: AudioStreamOggVorbis = bank[n]; s.loop = true; return s
+func _loop(n: String, bus: String) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new(); p.stream = _looped(n); p.bus = bus; p.volume_db = -60.0; add_child(p); p.play(); return p
+
+func apply() -> void:
+	for p: Array in [["Music", G.cfg.music * 0.75], ["Sound", G.cfg.sound]]:
+		var i := AudioServer.get_bus_index(p[0]); AudioServer.set_bus_volume_db(i, linear_to_db(maxf(p[1], 0.0001))); AudioServer.set_bus_mute(i, p[1] < 0.01)
+
+func play(n: String, at: Vector3, db := 0.0, pitch := 1.0) -> void:
+	var p := pool[_i]; _i = (_i + 1) % pool.size()
+	p.stream = bank[n]; p.position = at; p.volume_db = db + 2.0; p.pitch_scale = pitch; p.play()
+func ui(n: String, db := 0.0, pitch := 1.0) -> void:
+	var p := flatp[_j]; _j = (_j + 1) % flatp.size()
+	p.stream = bank[n]; p.volume_db = db - 3.0; p.pitch_scale = pitch; p.play()
+
+func _process(dt: float) -> void:
+	var pl := G.player
+	if pl == null or G.world == null: return
+	var fighting := G.fight.state in ["count", "play"]
+	var night := smoothstep(0.35, 0.7, G.world.night)
+	var goal := {"music_fight": 1.0 if fighting else 0.0, "music_day": 0.0 if fighting else 1.0 - night, "music_night": 0.0 if fighting else night}
+	for k: String in music:
+		var p: AudioStreamPlayer = music[k]; var v := db_to_linear(p.volume_db); v = move_toward(v, goal[k], dt * (0.9 if fighting else 0.28)); p.volume_db = linear_to_db(maxf(v, 0.001))
+	want.wind = 0.22 + clampf((pl.position.y - 3.0) * 0.045, 0.0, 0.5)
+	want.slide = clampf(absf(pl.sled.vel) / 15.0, 0.0, 1.0) * (0.15 if pl.sled.air else 0.9) if pl.mode == "sled" and pl.sled else 0.0
+	want.roll = clampf(pl.vel.length() / 3.0, 0, 1) * 0.6 if pl.mode == "roll" else 0.0
+	want.skate = clampf((pl.vel.length() - 0.5) / 5.0, 0, 1) * 0.8 if pl.skating else 0.0
+	for k: String in loops:
+		var p: AudioStreamPlayer = loops[k]; var v := db_to_linear(p.volume_db); p.volume_db = linear_to_db(maxf(lerpf(v, want[k], 1.0 - exp(-7.0 * dt)), 0.001))
+	loops.slide.pitch_scale = 0.8 + clampf(pl.vel.length() / 24.0, 0, 0.8)

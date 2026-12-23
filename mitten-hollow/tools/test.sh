@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Runs the logic checks in parallel, headless and faster than real time.
+# Usage: GODOT=/path/to/godot tools/test.sh [test ...]
+cd "$(dirname "$0")/.." || exit 1
+GODOT="${GODOT:-godot}"; LOG="$(mktemp -d)"
+# compile check first, so a typo fails in seconds instead of hanging every test
+timeout -s KILL 40 "$GODOT" --headless --path . --quit-after 3 > "$LOG/compile.log" 2>&1 < /dev/null
+if grep -qE 'SCRIPT ERROR|Parse Error|SHADER ERROR' "$LOG/compile.log"; then grep -A2 -E 'SCRIPT ERROR|SHADER ERROR' "$LOG/compile.log" | awk '!s[$0]++' | head -40; echo "did not compile"; exit 1; fi
+bad=0
+T=("$@"); [ ${#T[@]} -eq 0 ] && T=(solve,world,menus tasks snowman sled skate,finale fight0 fight1 fight2 roam)
+printf '%s\n' "${T[@]}" | xargs -P "$(nproc)" -I{} sh -c 'timeout -s KILL 100 "$1" --headless --fixed-fps 60 --path . -- --test="$2" > "$3/$2.log" 2>&1 < /dev/null; echo "exit $?" >> "$3/$2.log"' _ "$GODOT" {} "$LOG"
+for t in "${T[@]}"; do
+  grep -vE '^Godot Engine|^\s*$|^exit 0' "$LOG/$t.log" | awk '!s[$0]++' | head -${LINES_MAX:-40}
+  { grep -q '^exit 0' "$LOG/$t.log" && ! grep -qE 'SCRIPT ERROR|Parse Error' "$LOG/$t.log"; } || { bad=$((bad+1)); echo "  >>> $t did not pass cleanly"; }
+done
+[ $bad -eq 0 ] && echo "ALL GREEN" || { echo "$bad group(s) with problems"; exit 1; }

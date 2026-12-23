@@ -1,0 +1,22 @@
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never;
+uniform sampler2D noise_tex : filter_linear, repeat_enable;
+uniform float seed = 0.0;
+void vertex() {
+	vec3 o = MODEL_MATRIX[3].xyz;
+	vec3 toc = normalize(vec3(CAMERA_POSITION_WORLD.x - o.x, 0.0, CAMERA_POSITION_WORLD.z - o.z));
+	vec3 r = normalize(cross(vec3(0.0, 1.0, 0.0), toc));
+	float sc = length(MODEL_MATRIX[0].xyz); float sy = length(MODEL_MATRIX[1].xyz);
+	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(o + r * VERTEX.x * sc + vec3(0.0, VERTEX.y * sy, 0.0), 1.0);
+}
+void fragment() {
+	vec2 uv = vec2(UV.x, 1.0 - UV.y);
+	float n = texture(noise_tex, vec2(uv.x * 0.35 + seed, uv.y * 0.3 - TIME * 0.55)).r;
+	float n2 = texture(noise_tex, vec2(uv.x * 0.9 - seed, uv.y * 0.6 - TIME * 0.95)).g;
+	float x = (uv.x - 0.5) * 2.0 + (n - 0.5) * 0.9 * uv.y;
+	float shape = 1.0 - abs(x) / max(0.02, 0.72 * (1.0 - uv.y) + 0.05) ;
+	float f = clamp(shape * 1.5 - uv.y * 0.55 + (n2 - 0.5) * 0.95, 0.0, 1.0) * smoothstep(0.0, 0.1, uv.y) * smoothstep(1.0, 0.7, uv.y);
+	vec3 col = mix(vec3(0.95, 0.20, 0.03), vec3(1.0, 0.62, 0.14), smoothstep(0.1, 0.55, f));
+	col = mix(col, vec3(1.0, 0.92, 0.62), smoothstep(0.55, 1.0, f));
+	ALBEDO = col * f * 0.95;
+}

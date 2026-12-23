@@ -1,0 +1,47 @@
+config_version=5
+
+[application]
+
+config/name="Mitten Hollow"
+config/description="A cozy little game about snow, snowballs and hot cocoa."
+config/version="1.0.0"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+config/icon="res://icon.png"
+config/windows_native_icon="res://icon.ico"
+boot_splash/bg_color=Color(0.14, 0.19, 0.36, 1)
+boot_splash/show_image=false
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/mode=0
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+lights_and_shadows/positional_shadow/atlas_size=1024
+limits/opengl/max_lights_per_object=12
+textures/vram_compression/import_etc2_astc=false
+
+[shader_globals]
+
+g_ambient={
+"type": "color",
+"value": Color(0.66, 0.74, 0.9, 1)
+}
+g_night={
+"type": "float",
+"value": 0.0
+}
+g_sun={
+"type": "color",
+"value": Color(1, 0.85, 0.7, 1)
+}

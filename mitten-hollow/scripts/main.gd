@@ -1,0 +1,259 @@
+class_name Main
+extends Node3D
+## Opens the door, lets everyone out to play, and keeps track of the day.
+
+const TASKS := [["cocoa", "Sip cocoa by the fire", 1], ["dog", "Pet Biscuit", 1], ["snowman", "Build a snowman", 1], ["trees", "Shake snow off pines with snowballs", 5], ["angel", "Make a snow angel", 1], ["sled", "Sled down Big Hill", 1], ["skate", "Skate a while on the pond", 1], ["fight", "Play a snowball fight", 1], ["mittens", "Find the lost mittens", 8]]
+const MITTENS := [Vector2(-19.6, 13.8), Vector2(-44.5, 8.0), Vector2(8.3, -56.0), Vector2(51.5, 8.5), Vector2(-27.8, -36.0), Vector2(3.0, 41.0), Vector2(22.0, -24.0), Vector2(-20.5, -17.6)]
+const FRIENDS := [
+	["Juniper", "e2a13a", "4fa08b", 0, "a34a2f", 0, 1, "3f7f6b", 1.02, 1.06, ["Biscuit thinks every snowball is a ball. Don't tell him.", "Your nose is bright red. It suits you!", "I've saved you a seat by the fire.", "Listen... you can hear the snow land."]],
+	["Bram", "3f7f6b", "f0b040", 2, "2c211d", 3, 0, "c8433f", 1.07, 0.84, ["Cocoa first. Then more cocoa.", "Bend your knees when you sled. Trust me.", "I built a snowman once. He was a good listener.", "Rosy cheeks club, right here."]],
+	["Wren", "4a6fb5", "f2f2ef", 4, "d8a95a", 1, 4, "e58ca0", 0.95, 1.18, ["Ring the bell! I dare you!", "I'm the fastest packer in the hollow.", "Bet you can't hit the big pine from here.", "Catch one on your tongue. They're best at dusk."]],
+	["Otis", "8a5aa8", "a873c4", 3, "1f1a1c", 0, 2, "6b4a3a", 1.04, 0.92, ["The pond hums a little when it's cold.", "Look up tonight. Trust me on this one.", "I lost a mitten. Then I lost seven more.", "There's a quiet bench up past the pines."]],
+	["Pip", "e58ca0", "d9534a", 0, "6b3f2a", 2, 1, "ece2cf", 0.84, 1.34, ["I made an angel! And another! And ANOTHER!", "Can Biscuit wear a hat? He should.", "I'm not small. The snow is just tall.", "Watch this! ...okay, watch THIS!"]],
+]
+var state := "boot"; var npcs: Array[Npc] = []; var sled: Sled; var done := {}; var stats := {"fights": 0, "wins": 0, "hits": 0}; var mitts: Array = []
+var photo := false; var using_pad := false; var bot := false; var bot_steer := 0.0; var _title_t := 0.0; var _ward := 0.0; var _ward_on := false; var finale := false; var _t := 0.0; var _guide := 0; var headless := false
+var probe: Node
+
+func _ready() -> void:
+	headless = DisplayServer.get_name() == "headless"
+	randomize(); G.main = self; process_mode = Node.PROCESS_MODE_ALWAYS
+	_actions(); _load()
+	var args := OS.get_cmdline_user_args()
+	for a in args: if a.begins_with("--shot") or a.begins_with("--test"): bot = true; done = {}; G.cfg.fullscreen = false; G.cfg.time = 0; G.cfg.quality = 1; G.cfg.difficulty = 1; G.cfg.aim_help = true; G.cfg.merge({"coat": 0, "scarf": 0, "hat": 0}, true)
+	G.noise_tex = _noise(); G.soft_mat = G.soft(0.55)
+	G.fx = Fx.new(); add_child(G.fx)
+	G.trails = Trails.new(); add_child(G.trails); G.trails.setup(2048 if G.cfg.quality == 0 else 4096)
+	G.world = World.new(); add_child(G.world); G.world.setup()
+	G.balls = Balls.new(); add_child(G.balls); G.builds = Builds.new(); add_child(G.builds); G.builds.setup()
+	G.fight = Fight.new(); add_child(G.fight)
+	G.player = Player.new(); G.player.kname = "You"; add_child(G.player); dress_player(); G.player.position = G.world.at(3.6, 4.4); G.player.yaw = 0.7; G.player.cam_yaw = 0.7
+	G.kids = [G.player]
+	for f: Array in FRIENDS:
+		var n := Npc.new(); n.kname = f[0]; n.size = f[8]; add_child(n); n.lines = f[10]
+		n.dress({"coat": Color(f[1]), "scarf": Color(f[2]), "skin": f[3], "hair": Color(f[4]), "hair_style": f[5], "hat": f[6], "hat_col": Color(f[7]), "mitt": Color(f[2]).darkened(0.12), "pants": Color("4b4a63"), "boots": Color("5d4236"), "pitch": f[9]})
+		npcs.append(n); G.kids.append(n)
+	for i in 5: var a := i * 1.25 + 2.2; npcs[i].position = G.world.at(cos(a) * 5.0, sin(a) * 5.0); npcs[i].hello = 6.0 + i * 3.0
+	npcs[0].act = "fire"; npcs[0].goal = G.world.seats[0]; npcs[0].seat = 0; npcs[0].act_t = 60.0; npcs[1].act = "fire"; npcs[1].goal = G.world.seats[2]; npcs[1].seat = 2; npcs[1].act_t = 45.0
+	npcs[2].act = "skate"; npcs[2].act_t = 40.0; npcs[4].act = "chat"; npcs[4].foe = npcs[3]; npcs[4].act_t = 14.0; npcs[3].act = "stroll"; npcs[3].goal = Vector3(-5, 0, 4.5); npcs[3].act_t = 18.0
+	G.dog = Dog.new(); add_child(G.dog); G.dog.position = G.world.at(4.8, 3.0)
+	sled = Sled.new(); add_child(sled); sled.setup(G.world.at(World.HILL_TOP.x, World.HILL_TOP.y))
+	_mittens()
+	G.sfx = Sfx.new(); add_child(G.sfx); G.sfx.setup()
+	G.ui = UI.new(); add_child(G.ui); G.ui.setup()
+	if not bot: G.builds.restore(_saved_men)
+	_paths(); apply_cfg(); to_title()
+	if bot: probe = load("res://tools/probe.gd").new(); probe.args = args; add_child(probe)
+
+func _noise() -> Texture2D:
+	var chans: Array[Image] = []
+	for i in 2:
+		var n := FastNoiseLite.new(); n.seed = 3 + i * 8; n.frequency = 0.018 if i == 0 else 0.03; n.fractal_octaves = 4
+		chans.append(n.get_seamless_image(256, 256))
+	var im := Image.create(256, 256, true, Image.FORMAT_RGB8)
+	for y in 256: for x in 256: im.set_pixel(x, y, Color(chans[0].get_pixel(x, y).r, chans[1].get_pixel(x, y).r, 0))
+	im.generate_mipmaps(); return ImageTexture.create_from_image(im)
+
+func _paths() -> void: # the hollow has been lived in all morning
+	await get_tree().create_timer(0.45).timeout
+	for p: Array in [[[Vector2(3, 3), Vector2(9, 1), Vector2(19, 0)], 0.42, 0.5], [[Vector2(-3, 1), Vector2(-12, 2), Vector2(-20.5, 2)], 0.42, 0.5], [[Vector2(0.5, 3.5), Vector2(0.8, 9), Vector2(1.2, 14.4)], 0.38, 0.5], [[Vector2(-3, -2), Vector2(-5.6, -4)], 0.45, 0.55], [[Vector2(1, -4), Vector2(3, -11), Vector2(5, -16)], 0.4, 0.42], [[Vector2(-4, 2.5), Vector2(-11, 7)], 0.34, 0.42], [[Vector2(4, 3.5), Vector2(12, 9.6)], 0.34, 0.42], [[Vector2(-7, -8), Vector2(-13.5, -11.5)], 0.34, 0.4]]: G.trails.path(p[0], p[1], p[2])
+	for i in 60: var a := i * TAU / 60.0; G.trails.dab(Vector3(cos(a) * 2.0, 0, sin(a) * 2.0), 0.75, 0.35)
+	for c: Array in [[Vector2(-2, 7), 0.8], [Vector2(-3.8, 8.0), 1.4]]: G.trails.angel(Vector3(c[0].x, 0, c[0].y), c[1])
+
+func dress_player() -> void:
+	var c: Color = G.COATS[G.cfg.coat]; var s: Color = G.SCARVES[G.cfg.scarf]
+	G.player.dress({"coat": c, "scarf": s, "skin": 1, "hair": Color("6b3f2a"), "hair_style": 2, "hat": G.cfg.hat, "hat_col": s.darkened(0.05) if s.s > 0.25 else c.darkened(0.12), "mitt": s.darkened(0.06), "pants": Color("45507a"), "boots": Color("6b4a3a"), "pitch": 1.05})
+
+func _mittens() -> void:
+	for i in MITTENS.size():
+		var m := MK.new(); var c: Color = [Color("ff7a6b"), Color("ffc861"), Color("7fd0a0"), Color("8fb4ff")][i % 4]
+		m.ball(Vector3(0, 0.12, 0), Vector3(0.115, 0.145, 0.07), c, 14, 0.35).ball(Vector3(0.115, 0.08, 0), Vector3(0.045, 0.075, 0.045), c, 10, 0.35, 0, Vector3(0, 0, -0.5)).torus(Vector3(0, -0.02, 0), 0.075, 0.034, Color("fff3df"), 14, 7, 0.3)
+		m.ball(Vector3(-0.02, 0.15, -0.066), Vector3(0.03, 0.03, 0.012), Color("fff3df"), 8, 0.4)
+		var n := m.node(G.soft(0.8), false); n.position = G.world.at(MITTENS[i].x, MITTENS[i].y, 0.55); add_child(n); mitts.append(n)
+		if int(done.get("mitt_mask", 0)) & (1 << i): n.visible = false
+
+# ---------------------------------------------------------------- the list
+func count(id: String) -> int: return int(done.get(id, 0))
+func is_done(id: String) -> bool:
+	for t: Array in TASKS: if t[0] == id: return count(id) >= t[2]
+	return false
+func task(id: String, n := 1) -> void:
+	if is_done(id) or state == "title": return
+	done[id] = count(id) + n
+	if is_done(id):
+		for t: Array in TASKS: if t[0] == id: G.ui.toast("✓  " + t[1], 3.0)
+		G.sfx.ui("done", -1.0); G.fx.sparkle(G.player.position + Vector3.UP * 1.6, 22)
+	elif id == "trees" or id == "mittens": G.sfx.ui("point", -8.0, 0.9 + count(id) * 0.04)
+	G.ui.refresh_list(); save_game()
+	if not finale and TASKS.all(func(t: Array) -> bool: return is_done(t[0])): _finale()
+
+func _finale() -> void:
+	finale = true; G.cfg.time = 3
+	await get_tree().create_timer(3.5, false).timeout
+	G.ui.banner("A perfect snow day", "Everything on the list. Come sit by the fire and look up.", 9.0); G.sfx.ui("win")
+	for i in 5: npcs[i].mode = "free"; npcs[i].act = "stroll"; npcs[i].goal = Vector3(cos(i * 1.25) * 4.4, 0, sin(i * 1.25) * 4.4); npcs[i].act_t = 40.0
+	await get_tree().create_timer(6.0, false).timeout
+	G.world.release_lanterns()
+	for n in npcs: n.cheer = 3.0
+	var tw := create_tween(); tw.tween_property(G.world, "finale", 1.0, 8.0)
+
+func on_hit(a: Kid, b: Kid) -> void:
+	if a == G.player: stats.hits += 1; if G.fight.state == "off": G.ui.hitmark()
+	G.fight.on_hit(a, b)
+func ring_bell() -> void:
+	G.world.bell_swing = 0.7; G.sfx.play("bell", G.world.bell.position, 2.0)
+
+# ---------------------------------------------------------------- flow
+func to_title() -> void:
+	if state != "boot": G.fight.leave(); save_game()
+	if G.player.mode == "sled": G.player.sled.dismount()
+	if G.player.mode == "roll": G.builds.set_down(G.player)
+	state = "title"; get_tree().paused = false; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; G.ui.show_title()
+func start_play() -> void:
+	state = "play"; G.ui.close(); _grab(); _ward_on = false
+	if not G.cfg.has("met"): G.cfg.met = true; _guide = 1; save_cfg()
+	_t = 0.0
+func start_fight() -> void: start_play(); _guide = 0; get_tree().paused = false; G.fight.begin()
+func pause() -> void:
+	if state != "play": return
+	state = "pause"; get_tree().paused = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; G.ui.show_pause()
+func resume() -> void: state = "play"; get_tree().paused = false; G.ui.close(); _grab()
+func quit() -> void: save_game(); save_cfg(); get_tree().quit()
+func _grab() -> void: if not bot: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+func wardrobe(on: bool) -> void: _ward_on = on; if on: G.player.wave = 1.0
+func _notification(w: int) -> void:
+	if w == NOTIFICATION_WM_CLOSE_REQUEST: save_game(); save_cfg()
+	elif w == NOTIFICATION_APPLICATION_FOCUS_OUT and state == "play" and not bot: pause()
+
+func apply_cfg() -> void:
+	if headless: return
+	if not bot:
+		var m := DisplayServer.WINDOW_MODE_FULLSCREEN if G.cfg.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
+		if DisplayServer.window_get_mode() != m: DisplayServer.window_set_mode(m)
+	var vp := get_viewport(); vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_4X, Viewport.MSAA_4X][G.cfg.quality]
+	vp.scaling_3d_scale = [0.75, 1.0, 1.0][G.cfg.quality]; RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096][G.cfg.quality], true); G.world.fire_light.shadow_enabled = G.cfg.quality > 0
+	G.world.env.glow_enabled = G.cfg.quality > 0
+
+func _physics_process(dt: float) -> void:
+	if get_tree().paused or state == "boot": return
+	var playing := state == "play"
+	if playing and not bot: G.player.control(dt)
+	elif not playing: G.player.wish = Vector3.ZERO; G.player.face = NAN; G.player.charge = -1.0; G.player.look_at_p = G.cam.global_position if G.cam and G.cam.is_inside_tree() else Vector3.INF
+	for n in npcs: n.think(dt)
+	for k in G.kids: k.step(dt)
+	G.builds.step(G.player, dt); sled.step(dt); G.balls.step(dt); G.fight.step(dt)
+
+func _process(dt: float) -> void:
+	_t += dt
+	if not G.cam or not G.cam.is_inside_tree(): return
+	if state == "title": _title_cam(dt); return
+	if state != "play": return
+	G.player.after(dt)
+	_interact(); _tips()
+	for i in mitts.size():
+		var m: Node3D = mitts[i]
+		if not m.visible: continue
+		m.rotation.y = _t * 1.4 + i; m.position.y = G.world.ground(m.position.x, m.position.z) + 0.5 + sin(_t * 2.0 + i) * 0.08
+		if randf() < dt * 2.2 and m.position.distance_to(G.player.position) < 30.0: G.fx.emit(Fx.SPARK, m.position + Fx.rnd(0.3), Vector3(0, 0.4, 0), 1.1, 0.12, 0.0, 0.5, 0.0, Color(1, 0.9, 0.6))
+		if m.position.distance_to(G.player.position + Vector3.UP * 0.5) < 1.1:
+			m.visible = false; done.mitt_mask = int(done.get("mitt_mask", 0)) | (1 << i); G.fx.sparkle(m.position, 20); G.sfx.ui("pickup"); G.ui.toast("A lost mitten!  %d of 8" % (count("mittens") + 1), 2.4); task("mittens")
+
+func _title_cam(dt: float) -> void:
+	_title_t += dt; _ward = G.damp(_ward, 1.0 if _ward_on else 0.0, 3.5, dt)
+	var a := 0.95 + sin(_title_t * 0.05) * 0.32; var r := 10.5
+	var p := Vector3(sin(a) * r, 2.55 + sin(_title_t * 0.11) * 0.25, cos(a) * r); p.y += G.world.ground(p.x, p.z)
+	var t := Transform3D(Basis(), p).looking_at(Vector3(-0.4, 1.55, 0.0) - Vector3(cos(a), 0, -sin(a)) * 2.6)
+	var pl := G.player; var f := pl.position + Basis(Vector3.UP, 0.2) * Vector3(0.0, 1.05, 2.9)
+	if _ward_on: pl.yaw = G.damp_ang(pl.yaw, 0.2 + PI + sin(_title_t * 0.5) * 0.35, 4.0, dt)
+	var w := Transform3D(Basis(), f).looking_at(pl.position + Vector3(0, 0.82, 0) + Basis(Vector3.UP, 0.2) * Vector3(-0.78, 0, 0))
+	G.cam.global_transform = t.interpolate_with(w, smoothstep(0.0, 1.0, _ward)); G.cam.fov = lerpf(50, 42, _ward); pl.dots.visible = false; pl.land.visible = false
+
+func key(k: String) -> String:
+	if using_pad: return {"interact": "X", "roll": "Y", "jump": "A", "throw": "RT", "pack": "LT"}[k]
+	return {"interact": "E", "roll": "F", "jump": "Space", "throw": "Left click", "pack": "Right click"}[k]
+
+## What would the E key do right now? Also performs it, so the prompt can never lie.
+func options() -> Array:
+	var p := G.player; var pos := p.position
+	if p.mode == "sit": return ["jump", "Stand up", p.stand_up] if p.cozy > 1.5 else []
+	if p.mode == "sled": return ["interact", "Hop off", Callable()] if absf(p.sled.vel) < 2.0 else []
+	if p.mode == "angel": return ["jump", "Get up carefully", Callable()] if p._air > 2.2 else []
+	if p.mode == "roll":
+		var big: float = p.roll.r if not p.roll.is_empty() else 0.0
+		var q := G.builds.pile_near(p.roll.node.position) if big >= 0.24 else null
+		return ["roll", "Stack it on top" if q else ("Set it down" if big >= 0.24 else "Keep rolling..."), Callable()]
+	if p.mode != "free" or p.in_fight: return []
+	if G.dog.position.distance_to(pos) < 1.35 and G.dog.pet <= 0.0 and G.dog.mode == "follow": return ["interact", "Pet Biscuit", func() -> void: G.dog.do_pet(); p.pack_t = -1.0]
+	if sled.rider == null and sled.position.distance_to(pos) < 1.8: return ["interact", "Climb on the sled", func() -> void: sled.mount(p)]
+	var hut := Vector3(World.COCOA.x, 0, World.COCOA.y) + Basis(Vector3.UP, 0.93) * Vector3(0, 0, 1.7)
+	if G.flat(pos - hut).length() < 1.7 and p.mug <= 0.0: return ["interact", "Take a mug of cocoa", func() -> void: p.mug = 90.0; p.warm = 90.0; G.sfx.ui("pickup", -8.0, 0.8); G.ui.toast("Warm mittens! You pack and wind up faster for a while", 3.5)]
+	if G.flat(pos - G.world.bell.position).length() < 1.9: return ["interact", "Ring the bell for a snowball fight", func() -> void: ring_bell(); state = "pause"; get_tree().paused = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; G.ui.show_fight(resume)]
+	for i in G.world.seats.size():
+		var s := G.world.seats[i]
+		if s.distance_to(pos) < 1.0 and not npcs.any(func(n: Npc) -> bool: return n.act == "fire" and n.seat == i): return ["interact", "Sit by the fire", func() -> void: p.sit_at(s, -s)]
+	return []
+
+func _interact() -> void:
+	var o := options()
+	if o.is_empty(): G.ui.set_prompt("", "")
+	else:
+		G.ui.set_prompt(key(o[0]), o[1])
+		if o[0] == "interact" and o[2].is_valid() and Input.is_action_just_pressed("interact") and not bot: o[2].call()
+	var p := G.player
+	if p.mode == "sit" and p.mug > 0.0 and p.cozy > 2.5: task("cocoa")
+	if p.mode == "sit" and p.cozy > 1.0: p.warm = maxf(p.warm, 45.0)
+
+func _tips() -> void:
+	G.ui.hint.text = "" if using_pad else "Tab  list     Esc  pause"
+	match _guide:
+		1: if _t > 1.5: G.ui.toast("Move with %s. Look around with %s." % (["the left stick", "the right stick"] if using_pad else ["W A S D", "the mouse"]), 6.0); _guide = 2; _t = 0.0
+		2: if _t > 7.0: G.ui.toast("Hold %s to wind up a snowball, let go to throw" % key("throw").to_lower() if not using_pad else "Hold RT to wind up a snowball, let go to throw", 6.0); _guide = 3; _t = 0.0
+		3: if _t > 7.5: G.ui.toast("Hold %s to pack more snow into your mittens" % (key("pack").to_lower() if not using_pad else "LT"), 6.0); _guide = 4; _t = 0.0
+		4: if _t > 7.5: G.ui.toast("Press %s to start rolling a snowball. Three make a snowman." % key("roll"), 6.0); _guide = 0
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.4): using_pad = true
+	elif e is InputEventMouseMotion or e is InputEventKey or e is InputEventMouseButton: using_pad = false
+	if bot: return
+	if e is InputEventMouseMotion and state == "play" and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED: G.player.look_input(e.relative * 0.0026 * G.cfg.sens)
+	if e.is_action_pressed("menu"):
+		if state == "play": pause()
+		elif G.ui._menu_name == "pause": resume()
+		else: G.ui.back()
+		get_viewport().set_input_as_handled()
+	elif state == "play":
+		if e.is_action_pressed("list"): G.ui.list_open = not G.ui.list_open; G.ui.refresh_list(); G.ui.list_p.reset_size()
+		elif e.is_action_pressed("photo"): photo = not photo
+	elif e.is_action_pressed("ui_cancel"): G.ui.back()
+	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_F11 or (e.keycode == KEY_ENTER and e.alt_pressed)): G.cfg.fullscreen = not G.cfg.fullscreen; apply_cfg(); save_cfg()
+
+func _actions() -> void:
+	var K := func(k: Key) -> InputEvent: var e := InputEventKey.new(); e.physical_keycode = k; return e
+	var B := func(b: JoyButton) -> InputEvent: var e := InputEventJoypadButton.new(); e.button_index = b; return e
+	var A := func(a: JoyAxis, v: float) -> InputEvent: var e := InputEventJoypadMotion.new(); e.axis = a; e.axis_value = v; return e
+	var M := func(b: MouseButton) -> InputEvent: var e := InputEventMouseButton.new(); e.button_index = b; return e
+	var map := {
+		"up": [K.call(KEY_W), K.call(KEY_UP), A.call(JOY_AXIS_LEFT_Y, -1.0)], "down": [K.call(KEY_S), K.call(KEY_DOWN), A.call(JOY_AXIS_LEFT_Y, 1.0)], "left": [K.call(KEY_A), K.call(KEY_LEFT), A.call(JOY_AXIS_LEFT_X, -1.0)], "right": [K.call(KEY_D), K.call(KEY_RIGHT), A.call(JOY_AXIS_LEFT_X, 1.0)],
+		"look_up": [A.call(JOY_AXIS_RIGHT_Y, -1.0)], "look_down": [A.call(JOY_AXIS_RIGHT_Y, 1.0)], "look_left": [A.call(JOY_AXIS_RIGHT_X, -1.0)], "look_right": [A.call(JOY_AXIS_RIGHT_X, 1.0)],
+		"throw": [M.call(MOUSE_BUTTON_LEFT), A.call(JOY_AXIS_TRIGGER_RIGHT, 1.0)], "pack": [M.call(MOUSE_BUTTON_RIGHT), K.call(KEY_R), A.call(JOY_AXIS_TRIGGER_LEFT, 1.0)],
+		"run": [K.call(KEY_SHIFT), B.call(JOY_BUTTON_LEFT_SHOULDER), B.call(JOY_BUTTON_LEFT_STICK)], "crouch": [K.call(KEY_CTRL), K.call(KEY_C), B.call(JOY_BUTTON_B)], "jump": [K.call(KEY_SPACE), B.call(JOY_BUTTON_A)],
+		"interact": [K.call(KEY_E), B.call(JOY_BUTTON_X)], "roll": [K.call(KEY_F), B.call(JOY_BUTTON_Y)], "wall": [K.call(KEY_Q), B.call(JOY_BUTTON_RIGHT_SHOULDER)], "angel": [K.call(KEY_X), B.call(JOY_BUTTON_DPAD_DOWN)],
+		"list": [K.call(KEY_TAB), B.call(JOY_BUTTON_DPAD_UP)], "photo": [K.call(KEY_H), B.call(JOY_BUTTON_DPAD_RIGHT)], "menu": [K.call(KEY_ESCAPE), B.call(JOY_BUTTON_START)],
+	}
+	for a: String in map: InputMap.add_action(a, 0.25); for e: InputEvent in map[a]: InputMap.action_add_event(a, e)
+
+# ---------------------------------------------------------------- remembering
+var _saved_men: Array = []
+const SAVE := "user://hollow.cfg"
+func save_cfg() -> void: _write()
+func save_game() -> void: _write()
+func _write() -> void:
+	if bot: return
+	var c := ConfigFile.new()
+	for k: String in G.cfg: c.set_value("settings", k, G.cfg[k])
+	c.set_value("day", "done", done); c.set_value("day", "stats", stats); c.set_value("day", "finale", finale); c.set_value("day", "men", G.builds.dump() if G.builds else _saved_men); c.save(SAVE)
+func _load() -> void:
+	var c := ConfigFile.new()
+	if c.load(SAVE) != OK: return
+	if c.has_section("settings"): for k in c.get_section_keys("settings"): G.cfg[k] = c.get_value("settings", k)
+	done = c.get_value("day", "done", {}); stats = c.get_value("day", "stats", stats); finale = c.get_value("day", "finale", false); _saved_men = c.get_value("day", "men", [])

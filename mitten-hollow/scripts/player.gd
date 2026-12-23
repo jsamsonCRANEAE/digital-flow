@@ -1,0 +1,155 @@
+class_name Player
+extends Kid
+## You. Keyboard + mouse or a gamepad, a springy camera, and a dotted arc to help you aim.
+
+var cam_yaw := 0.6; var cam_pitch := -0.16; var cam: Camera3D
+var dist := 4.2; var shake := 0.0; var sled: Sled; var dots: MultiMeshInstance3D; var land: MeshInstance3D
+var roll: Dictionary = {}; var cozy := 0.0; var idle := 0.0; var skated := 0.0
+var _focus := Vector3.ZERO; var _fov := 58.0; var _hold := 0.0; var _want_throw := false; var _side := 0.5
+
+func _ready() -> void:
+	cam = Camera3D.new(); cam.fov = 58; cam.near = 0.08; cam.far = 420; get_parent().add_child.call_deferred(cam)
+	G.cam = cam
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D
+	var sm := SphereMesh.new(); sm.radius = 0.035; sm.height = 0.07; sm.radial_segments = 8; sm.rings = 4; mm.mesh = sm; mm.instance_count = 26
+	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color(1.0, 0.62, 0.35, 0.85); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.disable_fog = true
+	dots = MultiMeshInstance3D.new(); dots.multimesh = mm; dots.material_override = m; dots.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; dots.top_level = true; dots.visible = false; add_child(dots)
+	var t := TorusMesh.new(); t.inner_radius = 0.2; t.outer_radius = 0.27; t.rings = 24; t.ring_segments = 6
+	land = MeshInstance3D.new(); land.mesh = t; land.material_override = m; land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; land.top_level = true; land.visible = false; add_child(land)
+
+func look_input(d: Vector2) -> void:
+	cam_yaw -= d.x; cam_pitch = clampf(cam_pitch - d.y * (-1.0 if G.cfg.invert else 1.0), -1.15, 0.75)
+	idle = 0.0
+
+func control(dt: float) -> void:
+	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	if stick.length() > 0.05: look_input(stick * stick.length() * dt * 2.9 * G.cfg.sens)
+	var mv := Input.get_vector("left", "right", "up", "down")
+	wish = Basis(Vector3.UP, cam_yaw) * Vector3(mv.x, 0, mv.y)
+	run = Input.is_action_pressed("run") and mode == "free"; crouch = Input.is_action_pressed("crouch") and mode == "free"
+	face = NAN; look_at_p = Vector3.INF
+	if mv.length() > 0.1 or charge >= 0.0: idle = 0.0
+	if mode == "sit":
+		if mv.length() > 0.4 or Input.is_action_just_pressed("jump"): stand_up()
+		return
+	if mode == "angel":
+		if (mv.length() > 0.4 or Input.is_action_just_pressed("jump")) and _air > 1.0:
+			var good := _air > 2.2; get_up()
+			if good: G.main.task("angel")
+		return
+	if mode == "sled": return
+	if Input.is_action_just_pressed("jump"): hop()
+	if mode == "roll":
+		if Input.is_action_just_pressed("roll") or Input.is_action_just_pressed("interact"): G.builds.set_down(self)
+		return
+	if G.fight.state == "count": wish = Vector3.ZERO
+	if Input.is_action_just_pressed("roll") and can_act() and grounded and not in_fight: G.builds.start_roll(self)
+	if Input.is_action_just_pressed("wall") and can_act() and grounded: G.builds.place_wall(self)
+	if Input.is_action_just_pressed("angel") and not in_fight: lie_down()
+	if Input.is_action_pressed("pack"): start_pack()
+	# hold to wind up, let go to throw. An empty mitten scoops one up first, so a click always does something.
+	if Input.is_action_just_pressed("throw") and G.fight.state != "count": _want_throw = true
+	if _want_throw and not Input.is_action_pressed("throw"):
+		if charge >= 0.0: _release(); _want_throw = false
+		elif pack_t < 0.0 and ammo > 0 and can_act(): charge = 0.25; _release(); _want_throw = false
+		elif pack_t < 0.0 and not can_act(): _want_throw = false
+	if _want_throw and can_act() and pack_t < 0.0:
+		if ammo <= 0: start_pack()
+		elif Input.is_action_pressed("throw"):
+			mug = 0.0
+			charge = minf(1.0, maxf(charge, 0.0) + dt / (0.55 if warm > 0.0 else 0.75))
+	if not can_act(): charge = -1.0
+	if charge >= 0.0: face = cam_yaw
+
+func aim_vel(c: float) -> Vector3:
+	var pitch := clampf(cam_pitch + 0.13, -1.0, 1.1)
+	var d := Basis(Vector3.UP, cam_yaw) * Vector3(0, sin(pitch), -cos(pitch))
+	return d * lerpf(9.5, 21.0, c)
+
+func _release() -> void:
+	yaw = cam_yaw
+	var v := aim_vel(charge)
+	if G.cfg.aim_help: v = _assist(v)
+	shake = 0.05 + charge * 0.06
+	throw_at(v)
+
+## If the throw would nearly brush a friend, bend it just enough to land. Kind, not magic.
+func _assist(v: Vector3) -> Vector3:
+	var best := 1.05; var out := v; var h := hand()
+	for k in G.kids:
+		if k == self or (in_fight and k.team == team): continue
+		var t := G.flat(k.chest() - h).length() / maxf(1.0, G.flat(v).length())
+		if t > 2.0: continue
+		var p := h + v * t + Vector3.DOWN * 0.5 * Balls.GRAV * t * t
+		var tgt := k.chest() + G.flat(k.vel) * t * 0.6
+		var e := p.distance_to(tgt)
+		if e < best: best = e; out = v + (tgt - p) / maxf(t, 0.15) * 0.85
+	return out
+
+func bonk(dir: Vector3, big := false) -> void:
+	if mode == "sit": stand_up()
+	if mode == "roll": G.builds.set_down(self)
+	if mode == "angel": get_up()
+	super.bonk(dir, big); shake = 0.3; G.ui.splat(); _want_throw = false
+	G.sfx.play("oof1", position, -5.0, 1.0)
+
+func sit_at(p: Vector3, look_dir: Vector3) -> void:
+	mode = "sit"; vel = Vector3.ZERO; position = p + Vector3.UP * 0.02; yaw = G.yaw_of(look_dir); charge = -1.0; cozy = 0.0
+func stand_up() -> void: mode = "free"; position = G.world.push_out(position + Basis(Vector3.UP, yaw) * Vector3(0, 0, -0.55), 0.27); _sqv += 3.0
+
+func after(dt: float) -> void:
+	if skating: skated += vel.length() * dt; if skated > 60.0: G.main.task("skate")
+	idle += dt
+	if mode == "sit": cozy += dt
+	# dotted arc
+	var show := charge >= 0.0
+	dots.visible = show; land.visible = show
+	if show:
+		var p := hand(); var v := aim_vel(charge); var hit := false
+		for i in 26:
+			if not hit:
+				for s in 3:
+					v.y -= Balls.GRAV * 0.018; p += v * 0.018
+					if G.world.ground(p.x, p.z) > p.y or not G.world.touch(p, 0.05).is_empty(): hit = true; break
+			var sc := 0.0 if hit and i > 0 else lerpf(1.0, 0.45, i / 26.0)
+			dots.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * maxf(sc, 0.001)), p))
+		land.visible = hit; land.position = p + Vector3.UP * 0.05
+	_camera(dt)
+
+func _camera(dt: float) -> void:
+	var seated := mode == "sit"
+	var want := 4.1 if mode != "sled" else 5.2
+	if charge >= 0.0: want = 2.9
+	elif mode == "roll": want = 4.7
+	elif seated: want = 5.0
+	elif crouch: want = 3.4
+	var eye_h := 1.28 if not crouch else 0.98
+	if seated or mode == "sled": eye_h = 1.0
+	if mode == "angel": eye_h = 0.5; want = 3.6
+	_side = G.damp(_side, 0.62 if charge >= 0.0 else (0.0 if seated or mode in ["sled", "angel"] else 0.38), 7.0, dt)
+	if seated and idle > 5.0: cam_yaw += dt * 0.05; cam_pitch = G.damp(cam_pitch, -0.14, 0.4, dt)
+	if mode == "angel": cam_pitch = G.damp(cam_pitch, -1.0, 2.0, dt)
+	var b := Basis(Vector3.UP, cam_yaw) * Basis(Vector3.RIGHT, cam_pitch)
+	var tgt := position + Vector3.UP * eye_h
+	_focus = tgt if _focus.distance_to(tgt) > 6.0 else Vector3(G.damp(_focus.x, tgt.x, 18.0, dt), G.damp(_focus.y, tgt.y, 10.0, dt), G.damp(_focus.z, tgt.z, 18.0, dt))
+	var from := _focus + b.x * _side
+	dist = G.damp(dist, want, 6.0, dt)
+	var d := dist
+	for i in range(1, 14):
+		var p := from + b.z * dist * i / 13.0
+		if G.world.ground(p.x, p.z) + 0.22 > p.y or _cam_hit(p): d = maxf(0.7, dist * (i - 1) / 13.0); break
+	var cp := from + b.z * d
+	cp.y = maxf(cp.y, G.world.ground(cp.x, cp.z) + 0.25)
+	shake = maxf(0.0, shake - dt * 0.6)
+	cam.global_position = cp + b * Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * shake * 0.12
+	cam.basis = b
+	var sp := vel.length()
+	_fov = G.damp(_fov, 58.0 + (6.0 if run and sp > 4 else 0.0) + (clampf(sp * 1.1, 0, 16) if mode == "sled" else 0.0) - (7.0 if charge >= 0.0 else 0.0) - (6.0 if seated else 0.0), 5.0, dt)
+	cam.fov = _fov
+
+func _cam_hit(p: Vector3) -> bool:
+	for b: Dictionary in G.world.boxes:
+		if p.y > b.h or b.kind == "wall": continue
+		var l := World._box_local(b, p.x, p.z)
+		if absf(l.x) < b.hx + 0.25 and absf(l.y) < b.hz + 0.25: return true
+	return false

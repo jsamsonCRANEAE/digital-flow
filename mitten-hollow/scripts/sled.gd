@@ -1,0 +1,77 @@
+class_name Sled
+extends Node3D
+## A wooden sled that knows the way down.
+
+var rider: Player; var vel := 0.0; var yaw := PI; var home := Vector3.ZERO; var idle := 0.0; var top_y := 0.0; var slow := 0.0; var _tilt := Basis(); var vy := 0.0; var air := false
+
+func setup(p: Vector3) -> void:
+	home = p; position = p; rotation.y = yaw
+	var m := MK.new(); var w := Color("b5764a"); var red := Color("c8433f")
+	for i in 4: m.box(Transform3D(Basis(), Vector3((i - 1.5) * 0.125, 0.20, 0.05)), Vector3(0.056, 0.022, 0.56), 0.018, w.lightened(0.05 * (i % 2)))
+	for z: float in [-0.3, 0.35]: m.box(Transform3D(Basis(), Vector3(0, 0.165, z)), Vector3(0.25, 0.02, 0.04), 0.015, w.darkened(0.15))
+	for s: float in [-1.0, 1.0]:
+		m.tube([Vector3(s * 0.22, 0.035, 0.62), Vector3(s * 0.22, 0.025, 0.0), Vector3(s * 0.22, 0.025, -0.45), Vector3(s * 0.22, 0.07, -0.65), Vector3(s * 0.21, 0.18, -0.76), Vector3(s * 0.20, 0.28, -0.70)], 0.026, red, 7)
+		for z: float in [-0.3, 0.35]: m.cyl(Vector3(s * 0.22, 0.03, z), Vector3(s * 0.21, 0.17, z), 0.02, 0.02, red, 6)
+	m.tube([Vector3(-0.20, 0.27, -0.70), Vector3(0.20, 0.27, -0.70)], 0.022, red, 6)
+	m.tube([Vector3(-0.19, 0.27, -0.70), Vector3(-0.10, 0.33, -0.42), Vector3(0.0, 0.36, -0.33), Vector3(0.10, 0.33, -0.42), Vector3(0.19, 0.27, -0.70)], 0.012, Color("e9dcc3"), 5)
+	add_child(m.node(G.soft_mat))
+
+func mount(p: Player) -> void:
+	rider = p; p.mode = "sled"; p.sled = self; p.charge = -1.0; vel = maxf(vel, 1.2); slow = 0.0; top_y = position.y; air = false; vy = 0.0
+	p.cam_yaw = yaw; G.sfx.play("scoop", position)
+	if G.dog.position.distance_to(position) < 12.0: G.dog._woof()
+
+func dismount() -> void:
+	var p := rider; rider = null; p.sled = null; p.mode = "free"; p.vel = G.fwd(yaw) * vel * 0.4
+	p.position = G.world.push_out(position + Basis(Vector3.UP, yaw) * Vector3(0.6, 0, 0), 0.27); p.position.y = G.world.ground(p.position.x, p.position.z)
+	if top_y - position.y > 6.0: G.main.task("sled"); p.cheer = 1.2
+	idle = 0.0
+
+func step(dt: float) -> void:
+	var g := G.world.ground(position.x, position.z)
+	if rider:
+		var steer := Input.get_axis("left", "right"); var push := Input.get_axis("down", "up")
+		if G.main.bot: steer = G.main.bot_steer; push = 1.0
+		var n := G.world.normal(position.x, position.z); var f := G.fwd(yaw)
+		var ice := G.world.on_ice(position.x, position.z)
+		if not air:
+			vel += n.dot(f) * 11.5 * dt                       # gravity along the slope
+			if vel < 2.6 and push > 0.0: vel += push * 4.2 * dt
+			if push < 0.0: vel -= signf(vel) * minf(absf(vel), 7.0 * dt)
+			vel -= vel * (0.13 if not ice else 0.05) * dt + signf(vel) * minf(absf(vel), 0.55 * dt)
+			vel = clampf(vel, -3.0, 19.0)
+			yaw -= steer * dt * lerpf(1.9, 1.0, clampf(vel / 16.0, 0, 1)) * clampf(absf(vel) / 2.0, 0.2, 1.0)
+		var want := position + G.fwd(yaw) * vel * dt
+		var q := G.world.push_out(want, 0.42)
+		if G.flat(q - want).length() > 0.004:
+			var bump := absf(vel); vel *= 0.55 if bump > 3.0 else 0.8
+			if bump > 5.0: G.fx.burst(position + Vector3.UP * 0.4 + G.fwd(yaw) * 0.6, -G.fwd(yaw), 1.8); G.sfx.play("hit0", position); rider.shake = 0.4
+		g = G.world.ground(q.x, q.z)
+		if air: vy -= 11.0 * dt; q.y = position.y + vy * dt
+		else:
+			var climb := (g - position.y) / maxf(dt, 0.001)
+			if climb < vy - 3.2 and vel > 7.0: air = true; q.y = position.y + vy * dt
+			else: vy = climb; q.y = g
+		if q.y <= g:
+			if air and vy < -2.0: G.fx.burst(q, Vector3.UP, 1.8); G.sfx.play("hit1", q, -2.0, 0.7); rider._sqv -= 6.0; rider.shake = 0.25
+			air = false; q.y = g
+		position = q
+		if not air and vel > 1.0:
+			var r := Basis(Vector3.UP, yaw) * Vector3(0.22, 0, 0)
+			var steps := int(vel * dt / 0.07) + 1
+			for i in steps: var o := G.fwd(yaw) * vel * dt * i / steps; G.trails.dab(position + r - o, 0.055, 0.7); G.trails.dab(position - r - o, 0.055, 0.7)
+			if vel > 3.0:
+				for s: float in [-1.0, 1.0]: G.fx.kick(position + r * s + Vector3.UP * 0.06, G.fwd(yaw) * vel * 0.5 + r * s * (6.0 + absf(steer) * 10.0), 1 + int(vel > 9.0), 0.14 + 0.012 * vel)
+		rider.position = position + Vector3.UP * 0.16; rider.yaw = yaw; rider.vel = G.fwd(yaw) * vel
+		rider.P.bz = G.damp(rider.P.bz, -steer * 0.30, 6.0, dt)
+		rider.cam_yaw = G.damp_ang(rider.cam_yaw, yaw, 2.6, dt); rider.cam_pitch = G.damp(rider.cam_pitch, -0.20, 1.6, dt)
+		slow = slow + dt if absf(vel) < 0.7 and push <= 0.0 else 0.0
+		if (Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("jump")) and slow + absf(vel) > 0.0 and not air: dismount()
+		elif slow > 0.8 and top_y - position.y > 3.0: dismount()
+	else:
+		vel = 0.0; position.y = g; idle += dt
+		if position.distance_to(home) > 2.0 and idle > 9.0 and position.distance_to(G.player.position) > 9.0:
+			G.fx.burst(position + Vector3.UP * 0.2, Vector3.UP, 1.2); position = home; yaw = PI
+	var nn := G.world.normal(position.x, position.z) if not air else Vector3.UP
+	var up := nn.lerp(Vector3.UP, 0.15).normalized(); var fw := G.fwd(yaw); var x := fw.cross(up).normalized()
+	_tilt = _tilt.slerp(Basis(x, up, x.cross(up)).orthonormalized(), 1.0 - exp(-12.0 * dt)); basis = _tilt
