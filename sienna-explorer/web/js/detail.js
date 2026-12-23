@@ -6,7 +6,8 @@ set(1, 'paint tan');
 set(2, 'alu_rough plenum shield l_steel');                                 // cast aluminum
 set(3, 'black trim plastic panel loom undercoat trim_tan trim_dark white aged tank yellow blue green orange red_plastic l_dark');
 set(4, 'rubber belt l_rubber');
-set(5, 'iron rust friction');                                              // things that rust
+set(5, 'iron friction');                                                   // things that rust
+set(12, 'rust');                                                           // hot or bare steel, long since rusted: gray-brown scale with orange where it is fresh
 set(6, 'cloth cloth_dark cloth_light carpet filter');
 set(7, 'steel machined copper brass');
 set(8, 'alu cover_silver');                                                // smooth painted aluminum
@@ -49,7 +50,13 @@ void surfaceDetail(float k,vec3 p,float up,float w,inout vec3 col,inout float ro
   float age=.32+.68*w,bay=smoothstep(1.02,.86,p.z)*smoothstep(-.98,-.85,p.x);
   float dust=smoothstep(.25,.95,up)*smoothstep(.30,.75,n1*.6+n2*.4)*age*.42;
   float grime=smoothstep(.50,.72,n1*.55+n2*.45+.10*smoothstep(.75,.25,p.z))*age*bay;
-  if(k>10.5){
+  if(k>11.5){
+    float a=fb(p*17.+3.),b=fb(p*58.),c=fb(p*170.);
+    col=mix(vec3(.074,.060,.052),vec3(.150,.082,.050),smoothstep(.38,.62,a*.6+b*.4));
+    col=mix(col,vec3(.105,.098,.092),smoothstep(.50,.68,fb(p*11.+19.)*.6+b*.4)*(.85-.45*w));          // bare gray steel still showing
+    col=mix(col,vec3(.265,.125,.060),smoothstep(.53,.70,b*.55+c*.25+a*.2)*(.35+.45*w));              // fresh orange
+    col*=.72+.56*c;rough=clamp(.62+.30*b+.10*(c-.5),.45,.95);metal=.55*smoothstep(.60,.40,a*.5+b*.5);
+  }else if(k>10.5){
     float m=fb(p*41.),r=smoothstep(.56,.68,m*.5+n1*.3+n2*.2+.12*w)*(.25+.75*w);
     rough=clamp(rough+(n2-.45)*.30,.2,1.);col*=.85+.3*n2;
     col=mix(col,mix(vec3(.21,.085,.035),vec3(.085,.036,.018),m),r*.85);rough=mix(rough,.92,r);metal*=1.-r*.85;
@@ -85,8 +92,9 @@ vec3 surfaceSlope(float k,vec3 p,float px){
   else if(k<4.5){f=420.;a=vec2(.10,.06);}
   else if(k<5.5){f=260.;a=vec2(.26,.18);}
   else if(k<6.5){f=700.;a=vec2(.30,.20);}
-  else if(k<7.5){f=300.;a=vec2(.05,.05);}
+  else if(k<7.5){f=760.;a=vec2(.012,.010);}
   else if(k<8.5){f=900.;a=vec2(.018,.010);}
+  else if(k>11.5){f=230.;a=vec2(.20,.16);}
   else if(k>10.5){f=420.;a=vec2(.07,.05);}
   else if(k>9.5){f=300.;a=vec2(.03,.02);}
   else return vg(p*.9)*.004+vg(p*38.)*.006*smoothstep(.02,.004,px);
