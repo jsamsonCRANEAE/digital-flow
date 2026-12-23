@@ -8,7 +8,7 @@ the Sienna's own manual. Other bolt counts, and all socket sizes not named there
 The wheel nut torque (104 N·m, 77 ft·lbf) is from the 2003 owner's manual.
 
 SPEC line:  part: 'group; group' | options     group: tool [size] xN direction [region]
-directions are van axes (+x rear, +y passenger, +z up), R and F are square to the rear and front cylinder banks."""
+directions are van axes (+x rear, +y passenger, +z up). R and F are square to the rear and front cylinder banks, W to the windshield, D down and forward, S up the steering column, T down it."""
 import json, math, multiprocessing as mp, re, sys, time
 from pathlib import Path
 import numpy as np
@@ -19,7 +19,7 @@ for m_ in ('body', 'engine', 'chassis', 'bay', 'interior', 'spare'):
     __import__(m_)
 PARTS = registry.PARTS
 from chassis import CORNERS, WZ
-DIR = {'+x': (1, 0, 0), '-x': (-1, 0, 0), '+y': (0, 1, 0), '-y': (0, -1, 0), '+z': (0, 0, 1), '-z': (0, 0, -1), 'R': (.5, 0, .866), 'F': (-.5, 0, .866), 'W': (-.62, 0, .785), 'D': (-.62, 0, -.785)}
+DIR = {'+x': (1, 0, 0), '-x': (-1, 0, 0), '+y': (0, 1, 0), '-y': (0, -1, 0), '+z': (0, 0, 1), '-z': (0, 0, -1), 'R': (.5, 0, .866), 'F': (-.5, 0, .866), 'W': (-.62, 0, .785), 'D': (-.62, 0, -.785), 'S': (.8376, 0, .5462), 'T': (-.8376, 0, -.5462)}
 TYPE = dict(ratchet='hex', breaker='hex', impact='hex', wrench='hex', line='flare', phillips='screw', flat='clamp', hex='hex', trim='clip', pliers='clamp', snapring='', plug='', o2='', filter='', puller='', fork='', spring='', glass='', cutter='weld', prybar='', hammer='', hand='', crane='', tjack='')
 
 # options: d = exit directions to try, needs = shop rules, flex = bends out of the way, rides = comes off with that part, bench = only once that part is on the bench,
@@ -255,13 +255,13 @@ s('climate', 'phillips x4 +x', d='+x', needs='radio', skip='shifter')
 s('glovebox', 'phillips x4 +x', d='+x', skip='seat_pass')
 s('hvac', 'ratchet 10 x6 +x; pliers x2 -x', d='+x', needs='dash dash_beam heater_hoses ac_lines ecu', prep='refrigerant')
 s('airbag_p', 'ratchet 10 x4 +x; hand plug x1 +x', d='+x +z', needs='battery_cables glovebox', skip='dash', warn=SRS)
-s('airbag_d', 'hex T30 x2 +x; hand plug x1 +x', d='+x', needs='battery_cables', warn=SRS)
+s('airbag_d', 'hex T30 x2 S; hand plug x1 T', d='+x', needs='battery_cables', warn=SRS)
 s('console', 'phillips x4 +x', d='+x')
 s('steering_wheel', 'breaker 19 x1 +x; puller x1 +x', d='+x', needs='airbag_d', skip='column cluster')
 s('column', 'ratchet 12 x4 +x; hand plug x2 +x', d='+x', needs='steering_wheel inter_steer cluster shifter', skip='dash dash_beam seat_driver')
-s('shifter', 'phillips x3 +x; wrench 12 x1 +x', d='+x', skip='steering_wheel column airbag_d')
+s('shifter', 'phillips x3 +x; wrench 12 x1 +x', d='+x', r=.12, skip='steering_wheel column airbag_d')
 s('pedals', 'ratchet 12 x4 +x', d='+x', skip='*')
-s('seat_belts', 'hex T50 x6 +y', d='+z', flex=1)
+s('seat_belts', 'hex T50 x3 +y; hex T50 x3 -y', d='+z', flex=1)
 s('rear_mirror', 'hex T20 x1 +x', d='+x')
 s('visors', 'phillips x4 -z', d='-z')
 s('dome', 'phillips x5 -z', d='-z', skip='*')
