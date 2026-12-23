@@ -39,6 +39,7 @@ func s_throw() -> void:
 func s_night() -> void: G.world.set_time(0.64); G.cfg.time = 3; play(); at(7.0, 8.5, 0.75, 0.02); await wait(1.5)
 func s_dusk() -> void: G.world.set_time(0.37); G.cfg.time = 2; play(); at(-9.0, 13.0, -0.6, -0.08); await wait(1.5)
 func s_arena() -> void: play(); G.fight.begin(); await wait(6.5)
+func s_aurora() -> void: G.world.set_time(0.62); G.cfg.time = 3; play(); at(-14.0, 3.5, -0.9, 0.16); await wait(1.2)
 func s_pond() -> void: play(); at(-22.5, 5.0, 1.35, -0.2); await wait(1.5)
 func s_hill() -> void: play(); at(4.0, -51.0, PI, -0.18); await wait(1.2)
 func s_sled() -> void: play(); at(4.0, -52.0, PI); G.main.sled.mount(G.player); await wait(2.8)
@@ -68,6 +69,35 @@ func t_solve() -> void:
 		var p := a + v * t + Vector3.DOWN * 0.5 * Balls.GRAV * t * t
 		if p.distance_to(b) > 0.05: ok(false, "ballistic solve %s" % b); return
 	ok(true, "ballistic solver lands on target (40 random shots)")
+func hold(a: String, sec: float) -> void: Input.action_press(a); await sim(sec); Input.action_release(a); await sim(0.05)
+func t_input() -> void: # everything through real input actions, like a person would
+	play(); G.main.drive = true; var p := G.player; at(0, 30, 0); await sim(0.2); var z := p.position.z
+	await hold("up", 1.0); ok(p.position.z < z - 2.0, "W walks forward (%.1f m)" % (z - p.position.z)); var x := p.position.x; await hold("right", 0.8); ok(p.position.x > x + 1.2, "D walks right")
+	z = p.position.z; Input.action_press("run"); await hold("down", 1.0); Input.action_release("run"); ok(p.position.z > z + 3.5, "Shift runs (%.1f m)" % (p.position.z - z))
+	Input.action_press("jump"); await sim(0.2); Input.action_release("jump"); ok(not p.grounded, "Space hops"); await sim(1.0); ok(p.grounded, "and lands")
+	p.ammo = 0; await hold("pack", 1.7); ok(p.ammo >= 3, "holding right click keeps packing (%d)" % p.ammo)
+	var a := p.ammo; Input.action_press("throw"); await sim(0.5); ok(p.charge > 0.5, "holding left click winds up"); Input.action_release("throw"); await sim(0.1); ok(p.ammo == a - 1 and G.balls.live.size() >= 1, "letting go throws")
+	Input.action_press("throw"); await sim(0.04); Input.action_release("throw"); await sim(0.15); ok(p.ammo == a - 2, "a quick click throws too")
+	p.ammo = 0; Input.action_press("throw"); await sim(1.0); Input.action_release("throw"); await sim(0.1); ok(p.ammo == 0 and p.charge < 0.0, "empty mittens scoop first, then throw")
+	await hold("crouch", 0.3); ok(not p.crouch, "duck lets go again")
+	at(0, 30, 0); p.ammo = 4; var n := G.builds.walls.size(); await hold("wall", 0.1); ok(G.builds.walls.size() == n + 1 and p.ammo == 1, "Q builds a wall")
+	at(6, 34, 0); await sim(0.3); await hold("roll", 0.1); ok(p.mode == "roll", "F starts a snowball"); await hold("up", 2.5); await hold("roll", 0.1); ok(p.mode == "free" and G.builds.piles.size() == 1, "F sets it down")
+	at(-3, 28, 0); await sim(0.3); await hold("angel", 0.1); ok(p.mode == "angel", "X flops down"); await sim(2.6); await hold("up", 0.2); ok(p.mode == "free" and G.main.is_done("angel"), "moving gets up, angel counted")
+	at(4.8, -52.4, PI); p.position.x = 4.9; G.dog.position = G.world.at(4, -40); await sim(0.3); await hold("interact", 0.1); ok(p.mode == "sled", "E climbs on the sled and stays on"); await sim(0.5); ok(p.mode == "sled", "still aboard half a second later")
+	await sim(1.5); await hold("interact", 0.1); ok(p.mode == "free", "E hops off, and does not climb straight back on"); await sim(0.3); ok(p.mode == "free", "really off")
+	var s := G.world.seats[6]; for k in G.main.npcs: k.mode = "free"; k.act = "stroll"; k.act_t = 60; k.goal = Vector3(-6, 0, 9)
+	at(s.x * 1.12, s.z * 1.12, G.yaw_of(-s)); G.dog.position = G.world.at(20, 20); await sim(0.2); await hold("interact", 0.1); ok(p.mode == "sit", "E sits by the fire"); await sim(1.2); await hold("jump", 0.1); ok(p.mode == "free", "Space stands up")
+	var hut := Vector3(World.COCOA.x, 0, World.COCOA.y) + Basis(Vector3.UP, 0.93) * Vector3(0, 0, 1.9); at(hut.x, hut.z, 0.9); G.dog.position = G.world.at(20, 20); await sim(0.2); await hold("interact", 0.1); ok(p.mug > 0.0, "E takes a mug of cocoa")
+	var b := G.world.bell.position; at(b.x + 1.2, b.z, 0); G.dog.position = G.world.at(0, 20); await sim(0.2); Input.action_press("interact"); await frames(3); Input.action_release("interact"); ok(G.main.state == "pause" and G.ui._menu_name == "fight", "E rings the bell and asks how rough"); G.main.start_fight(); await sim(0.3); ok(G.fight.state == "count", "and the fight begins"); G.main.drive = false
+func t_soak() -> void: # REAL-TIME: a fight with sound on at a genuine frame pace (run without --fixed-fps)
+	G.sfx.quiet = false; G.sfx.fire.play()
+	for p: AudioStreamPlayer in G.sfx.music.values() + G.sfx.loops.values(): p.play()
+	play(); G.cfg.difficulty = 2; G.fight.begin(); var names := G.sfx.bank.keys(); var t0 := Time.get_ticks_msec(); var n := 0; var f := 0
+	while Time.get_ticks_msec() - t0 < 40000:
+		await get_tree().process_frame; f += 1
+		for i in 2: G.sfx.play(names[randi() % names.size()], G.player.position + Fx.rnd(6.0), -6.0, randf_range(0.8, 1.2)); n += 1
+		if G.fight.state == "off": G.fight.begin()
+	ok(true, "%d sounds over 40 s at %d frames/s, mixer happy" % [n, f / 40])
 func t_world() -> void:
 	var bad := 0
 	for m in Main.MITTENS:

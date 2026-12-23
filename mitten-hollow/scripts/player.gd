@@ -40,15 +40,17 @@ func control(dt: float) -> void:
 	if mode == "sled": return
 	if Input.is_action_just_pressed("jump"): hop()
 	if mode == "roll":
-		if Input.is_action_just_pressed("roll") or Input.is_action_just_pressed("interact"): G.builds.set_down(self)
+		if G.main.tap("roll") or G.main.tap("interact"): G.builds.set_down(self)
 		return
 	if G.fight.state == "count": wish = Vector3.ZERO
-	if Input.is_action_just_pressed("roll") and can_act() and grounded and not in_fight: G.builds.start_roll(self)
+	if can_act() and grounded and not in_fight and G.main.tap("roll"): G.builds.start_roll(self)
 	if Input.is_action_just_pressed("wall") and can_act() and grounded: G.builds.place_wall(self)
 	if Input.is_action_just_pressed("angel") and not in_fight: lie_down()
 	if Input.is_action_pressed("pack"): start_pack()
 	# hold to wind up, let go to throw. An empty mitten scoops one up first, so a click always does something.
-	if Input.is_action_just_pressed("throw") and G.fight.state != "count": _want_throw = true
+	if Input.is_action_just_pressed("throw") and G.fight.state != "count":
+		_want_throw = true
+		if ammo > 0: pack_t = -1.0   # a throw always beats packing
 	if _want_throw and not Input.is_action_pressed("throw"):
 		if charge >= 0.0: _release(); _want_throw = false
 		elif pack_t < 0.0 and ammo > 0 and can_act(): charge = 0.25; _release(); _want_throw = false

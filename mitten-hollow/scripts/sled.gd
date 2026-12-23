@@ -31,7 +31,7 @@ func step(dt: float) -> void:
 	var g := G.world.ground(position.x, position.z)
 	if rider:
 		var steer := Input.get_axis("left", "right"); var push := Input.get_axis("down", "up")
-		if G.main.bot: steer = G.main.bot_steer; push = 1.0
+		if G.main.bot and not G.main.drive: steer = G.main.bot_steer; push = 1.0
 		var n := G.world.normal(position.x, position.z); var f := G.fwd(yaw)
 		var ice := G.world.on_ice(position.x, position.z)
 		if not air:
@@ -66,7 +66,7 @@ func step(dt: float) -> void:
 		rider.P.bz = G.damp(rider.P.bz, -steer * 0.30, 6.0, dt)
 		rider.cam_yaw = G.damp_ang(rider.cam_yaw, yaw, 2.6, dt); rider.cam_pitch = G.damp(rider.cam_pitch, -0.20, 1.6, dt)
 		slow = slow + dt if absf(vel) < 0.7 and push <= 0.0 else 0.0
-		if (Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("jump")) and slow + absf(vel) > 0.0 and not air: dismount()
+		if not air and (G.main.tap("interact") or G.main.tap("jump")): dismount()
 		elif slow > 0.8 and top_y - position.y > 3.0: dismount()
 	else:
 		vel = 0.0; position.y = g; idle += dt

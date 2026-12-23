@@ -456,7 +456,7 @@ var bell: MeshInstance3D
 var bell_swing := 0.0
 
 func _glow_light(p: Vector3, col: Color, energy: float, rng: float) -> void:
-	var l := OmniLight3D.new(); l.position = p; l.light_color = col; l.omni_range = rng; l.omni_attenuation = 1.2; l.set_meta("e", energy)
+	var l := OmniLight3D.new(); l.position = p; l.light_color = col.lerp(Color("ff9a3c"), 0.6); l.omni_range = rng; l.omni_attenuation = 1.2; l.set_meta("e", energy)
 	l.distance_fade_enabled = true; l.distance_fade_begin = 38.0; l.distance_fade_length = 12.0
 	add_child(l); lamps.append(l)
 
@@ -617,8 +617,7 @@ func _process(dt: float) -> void:
 		if absf(d) > 0.002: set_time(tod + minf(d, dt * 0.09))
 	var f := sin(_t * 9.1) * 0.10 + sin(_t * 14.7 + 1.0) * 0.08 + sin(_t * 23.3) * 0.05
 	fire_light.light_energy = (2.0 + night * 1.5) * (1.0 + f)
-	var lit := lerpf(0.22, 1.0, smoothstep(0.0, 0.6, night))
-	for l in lamps: l.light_energy = l.get_meta("e") * lit * 1.35
+	for l in lamps: l.light_energy = l.get_meta("e") * lerpf(0.35, 1.7, smoothstep(0.0, 0.7, night))
 	flake_mat.set_shader_parameter("amount", 0.45 + 0.3 * sin(_t * 0.03) + 0.25 * finale)
 	if absf(bell_swing) > 0.001: bell_swing *= exp(-1.1 * dt); bell.rotation.z = sin(_t * 9.0) * bell_swing
 	_smoke_t -= dt

@@ -151,6 +151,9 @@ func _open(n: String, anchor: int, off: Vector2, w := 0) -> VBoxContainer:
 	return v
 func _focus(c: Control) -> void: if pad_mode(): c.grab_focus.call_deferred()
 
+func focus_first() -> void:
+	for b in menu.find_children("*", "BaseButton", true, false): if (b as Control).is_visible_in_tree(): (b as Control).grab_focus(); return
+
 func show_title() -> void:
 	var v := _open("title", Control.PRESET_CENTER_LEFT, Vector2(78, 0), 300)
 	var a := label("Mitten\nHollow", 88, Color.WHITE, 700); a.add_theme_constant_override("line_spacing", -26); a.add_theme_color_override("font_shadow_color", Color(INK, 0.5)); a.add_theme_constant_override("shadow_offset_y", 5); a.add_theme_constant_override("shadow_outline_size", 14); v.add_child(a)

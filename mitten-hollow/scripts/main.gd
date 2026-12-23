@@ -12,7 +12,7 @@ const FRIENDS := [
 	["Pip", "e58ca0", "d9534a", 0, "6b3f2a", 2, 1, "ece2cf", 0.84, 1.34, ["I made an angel! And another! And ANOTHER!", "Can Biscuit wear a hat? He should.", "I'm not small. The snow is just tall.", "Watch this! ...okay, watch THIS!"]],
 ]
 var state := "boot"; var npcs: Array[Npc] = []; var sled: Sled; var done := {}; var stats := {"fights": 0, "wins": 0, "hits": 0}; var mitts: Array = []
-var photo := false; var using_pad := false; var bot := false; var bot_steer := 0.0; var _title_t := 0.0; var _ward := 0.0; var _ward_on := false; var finale := false; var _t := 0.0; var _guide := 0; var headless := false
+var photo := false; var using_pad := false; var bot := false; var drive := false; var bot_steer := 0.0; var _cool := 0.0; var _title_t := 0.0; var _ward := 0.0; var _ward_on := false; var finale := false; var _t := 0.0; var _guide := 0; var headless := false
 var probe: Node
 
 func _ready() -> void:
@@ -36,7 +36,7 @@ func _ready() -> void:
 	for i in 5: var a := i * 1.25 + 2.2; npcs[i].position = G.world.at(cos(a) * 5.0, sin(a) * 5.0); npcs[i].hello = 6.0 + i * 3.0
 	npcs[0].act = "fire"; npcs[0].goal = G.world.seats[0]; npcs[0].seat = 0; npcs[0].act_t = 60.0; npcs[1].act = "fire"; npcs[1].goal = G.world.seats[2]; npcs[1].seat = 2; npcs[1].act_t = 45.0
 	npcs[2].act = "skate"; npcs[2].act_t = 40.0; npcs[4].act = "chat"; npcs[4].foe = npcs[3]; npcs[4].act_t = 14.0; npcs[3].act = "stroll"; npcs[3].goal = Vector3(-5, 0, 4.5); npcs[3].act_t = 18.0
-	G.dog = Dog.new(); add_child(G.dog); G.dog.position = G.world.at(4.8, 3.0)
+	G.dog = Dog.new(); G.dog.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(G.dog); G.dog.position = G.world.at(4.8, 3.0)
 	sled = Sled.new(); add_child(sled); sled.setup(G.world.at(World.HILL_TOP.x, World.HILL_TOP.y))
 	_mittens()
 	G.sfx = Sfx.new(); add_child(G.sfx); G.sfx.setup()
@@ -137,14 +137,19 @@ func apply_cfg() -> void:
 func _physics_process(dt: float) -> void:
 	if get_tree().paused or state == "boot": return
 	var playing := state == "play"
-	if playing and not bot: G.player.control(dt)
+	if playing and (not bot or drive): G.player.control(dt)
 	elif not playing: G.player.wish = Vector3.ZERO; G.player.face = NAN; G.player.charge = -1.0; G.player.look_at_p = G.cam.global_position if G.cam and G.cam.is_inside_tree() else Vector3.INF
 	for n in npcs: n.think(dt)
 	for k in G.kids: k.step(dt)
 	G.builds.step(G.player, dt); sled.step(dt); G.balls.step(dt); G.fight.step(dt)
 
+## One tap, one action: physics and frame code both read these keys, so whoever acts first claims it.
+func tap(a: String) -> bool:
+	if _cool > 0.0 or not Input.is_action_just_pressed(a): return false
+	_cool = 0.2; return true
+
 func _process(dt: float) -> void:
-	_t += dt
+	_t += dt; _cool = maxf(0.0, _cool - dt)
 	if not G.cam or not G.cam.is_inside_tree(): return
 	if state == "title": _title_cam(dt); return
 	if state != "play": return
@@ -198,7 +203,7 @@ func _interact() -> void:
 	if o.is_empty(): G.ui.set_prompt("", "")
 	else:
 		G.ui.set_prompt(key(o[0]), o[1])
-		if o[0] == "interact" and o[2].is_valid() and Input.is_action_just_pressed("interact") and not bot: o[2].call()
+		if o[0] == "interact" and o[2].is_valid() and (not bot or drive) and tap("interact"): o[2].call()
 	var p := G.player
 	if p.mode == "sit" and p.mug > 0.0 and p.cozy > 2.5: task("cocoa")
 	if p.mode == "sit" and p.cozy > 1.0: p.warm = maxf(p.warm, 45.0)
@@ -224,7 +229,10 @@ func _input(e: InputEvent) -> void:
 	elif state == "play":
 		if e.is_action_pressed("list"): G.ui.list_open = not G.ui.list_open; G.ui.refresh_list(); G.ui.list_p.reset_size()
 		elif e.is_action_pressed("photo"): photo = not photo
-	elif e.is_action_pressed("ui_cancel"): G.ui.back()
+	elif e.is_action_pressed("ui_cancel"):
+		if G.ui._menu_name == "pause": resume()
+		else: G.ui.back()
+	elif e.is_pressed() and (e is InputEventJoypadButton or e.is_action("ui_up") or e.is_action("ui_down")) and get_viewport().gui_get_focus_owner() == null: G.ui.focus_first(); get_viewport().set_input_as_handled()
 	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_F11 or (e.keycode == KEY_ENTER and e.alt_pressed)): G.cfg.fullscreen = not G.cfg.fullscreen; apply_cfg(); save_cfg()
 
 func _actions() -> void:
