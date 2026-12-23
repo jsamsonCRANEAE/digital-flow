@@ -1,0 +1,830 @@
+{
+ "id": "oil",
+ "date": "2026-12-23",
+ "pieces": [
+  {
+   "id": "oil_pan_1",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Fastenings",
+     "book": "15 bolts, 2 nuts",
+     "measured": "15 bolts, 2 nuts",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-15"
+    },
+    {
+     "what": "Places of the 17 fastenings, mean miss",
+     "book": "0 +/-3",
+     "measured": "3.2",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-15, view from above, 1MZ-FE. The page prints no size; the scale (0.368 mm per dot) comes from the 105.5 mm cylinder pitch, carried over by six holes this view shares with the block’s underside"
+    },
+    {
+     "what": "Joint with the block below the crank center",
+     "book": "74.8 +/-2.5",
+     "measured": "70.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "DR012N EG-2, sections through the whole engine, 3MZ-FE, the larger sister engine. No size is printed; the scale comes from the 105.5 mm cylinder pitch lengthwise and from the 149 mm rod across, good to about 2 %. The van’s own pan may differ"
+    },
+    {
+     "what": "Joint with the lower pan below the crank center",
+     "book": "125 +/-4",
+     "measured": "130.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, sections through the whole engine, 3MZ-FE, the larger sister engine. No size is printed; the scale comes from the 105.5 mm cylinder pitch lengthwise and from the 149 mm rod across, good to about 2 %. The van’s own pan may differ"
+    },
+    {
+     "what": "Gap between the two baffle arms and the plate",
+     "book": "0",
+     "measured": "8.6",
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Thread holding those two bolts",
+     "book": "about 10",
+     "measured": "1.8",
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Outline, baffle posts and all 17 fastenings follow Toyota’s view from above within about 3 mm, 5 mm at worst. The bolts meet the holes of block, pump and rear retainer. Two arms for the baffle plate are too low, see below.",
+   "eye": [
+    "Ribs and bosses on the outside",
+    "Wall thickness"
+   ],
+   "fix": "The two arms that carry the baffle plate at (96.4, 365.0) and (-96.4, 344.7) from the crank center end 8.6 mm below the plate, at 95.9 instead of 87.3 mm under the crank center. Their bolts hold by 1.8 mm of thread. Raise both arms to the plate, like the four posts. ",
+   "sign": "10612157/41631507/-164466/12744/-130007/176916/489248/-70021"
+  },
+  {
+   "id": "oil_baffle",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Six bolt holes, largest miss",
+     "book": "0 +/-3",
+     "measured": "2.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-15, view from above, 1MZ-FE. The page prints no size; the scale (0.368 mm per dot) comes from the 105.5 mm cylinder pitch, carried over by six holes this view shares with the block’s underside"
+    },
+    {
+     "what": "Raised edges, top, below the crank center",
+     "book": "87 +/-2",
+     "measured": "85.7",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, sections through the whole engine, 3MZ-FE, the larger sister engine. No size is printed; the scale comes from the 105.5 mm cylinder pitch lengthwise and from the 149 mm rod across, good to about 2 %. The van’s own pan may differ"
+    },
+    {
+     "what": "Low middle, underside, below the crank center",
+     "book": "98 +/-2.5",
+     "measured": "93.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, sections through the whole engine, 3MZ-FE, the larger sister engine. No size is printed; the scale comes from the 105.5 mm cylinder pitch lengthwise and from the 149 mm rod across, good to about 2 %. The van’s own pan may differ"
+    },
+    {
+     "what": "Smallest gap to the turning rods",
+     "book": "more than 0",
+     "measured": "1.2",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Smallest gap to the turning crankshaft",
+     "book": "more than 0",
+     "measured": "2.5",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Outline, the large oval hole, the T-shaped openings and the pressed ribs lie on Toyota’s view from above within about 3 mm. In height it follows by eye: Toyota’s sections show the low middle about 5 mm lower. The rods pass 1.2 mm above the model’s plate; that is free, but closer than drawn.",
+   "eye": [
+    "Sheet thickness",
+    "Height of the bends"
+   ],
+   "fix": "",
+   "sign": "709035/9636714/-104700/100307/-93521/103875/382422/-82688"
+  },
+  {
+   "id": "oil_baffle_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 8,
+     "measured": "not in the step text",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-14"
+    }
+   ],
+   "shape": "Six are drawn in the plate. Four hold well; two hang in arms that are too low, a fault of the upper pan.",
+   "eye": [
+    "Thread size",
+    "Length"
+   ],
+   "fix": "",
+   "sign": "10104/95467/-8400/-8400/-12000/8400/8400/6200"
+  },
+  {
+   "id": "pan1_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 20,
+     "measured": 20,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-15"
+    },
+    {
+     "what": "Head",
+     "book": 12,
+     "measured": 12,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-15"
+    },
+    {
+     "what": "How many",
+     "book": 12,
+     "measured": 12,
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 17-15; counted"
+    }
+   ],
+   "shape": "Twelve bolts with 12 mm heads in the drawn places, all with thread round them. The one at (-107.8, 249.9) has less metal than the others in the block; to be repeated with the finished block.",
+   "eye": [
+    "Thread size",
+    "Length"
+   ],
+   "fix": "",
+   "sign": "23642/169456/-10080/-10080/-25000/10080/10080/7440"
+  },
+  {
+   "id": "pan1_bolt_10",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 8,
+     "measured": 8,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-15"
+    },
+    {
+     "what": "Head",
+     "book": 10,
+     "measured": 10,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-15"
+    },
+    {
+     "what": "How many",
+     "book": 3,
+     "measured": 3,
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 17-15; counted"
+    },
+    {
+     "what": "Distance between the two in the rear retainer",
+     "book": "100 +/-2",
+     "measured": "100.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-15, view from above, 1MZ-FE. The page prints no size; the scale (0.368 mm per dot) comes from the 105.5 mm cylinder pitch, carried over by six holes this view shares with the block’s underside"
+    }
+   ],
+   "shape": "Three bolts with 10 mm heads: one into the oil pump, two into the rear retainer, as drawn. The holes meet.",
+   "eye": [
+    "Thread size",
+    "Length"
+   ],
+   "fix": "",
+   "sign": "12507/110401/-8400/-8400/-21000/8400/8400/6200"
+  },
+  {
+   "id": "pan1_stud",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Two studs at the long sides, where Toyota draws the nuts.",
+   "eye": [
+    "Thread size",
+    "Length"
+   ],
+   "fix": "",
+   "sign": "13952/132530/-3980/-3880/-15000/3980/3880/21000"
+  },
+  {
+   "id": "pan1_nut",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 20,
+     "measured": 20,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-15"
+    },
+    {
+     "what": "How many",
+     "book": 2,
+     "measured": 2,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-15"
+    }
+   ],
+   "shape": "Two nuts at the long sides, as drawn.",
+   "eye": [
+    "Thread size"
+   ],
+   "fix": "",
+   "sign": "9861/111024/-10080/-10080/0/10080/10080/7500"
+  },
+  {
+   "id": "oil_strainer",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Bell center behind the crank center",
+     "book": "67 +/-4",
+     "measured": "22.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, sections through the whole engine, 3MZ-FE, the larger sister engine. No size is printed; the scale comes from the 105.5 mm cylinder pitch lengthwise and from the 149 mm rod across, good to about 2 %. The van’s own pan may differ"
+    },
+    {
+     "what": "Bell center from the crank’s rear flange, along the engine",
+     "book": "318 +/-4",
+     "measured": "340.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, sections through the whole engine, 3MZ-FE, the larger sister engine. No size is printed; the scale comes from the 105.5 mm cylinder pitch lengthwise and from the 149 mm rod across, good to about 2 %. The van’s own pan may differ"
+    },
+    {
+     "what": "Mouth below the crank center",
+     "book": "188 +/-4",
+     "measured": "170.2",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, sections through the whole engine, 3MZ-FE, the larger sister engine. No size is printed; the scale comes from the 105.5 mm cylinder pitch lengthwise and from the 149 mm rod across, good to about 2 %. The van’s own pan may differ"
+    },
+    {
+     "what": "Bell diameter",
+     "book": "75 +/-2",
+     "measured": "74.8",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, sections through the whole engine, 3MZ-FE, the larger sister engine. No size is printed; the scale comes from the 105.5 mm cylinder pitch lengthwise and from the 149 mm rod across, good to about 2 %. The van’s own pan may differ"
+    },
+    {
+     "what": "Tilt of the mouth against the pan joint",
+     "book": "10 +/-2",
+     "measured": "0.0",
+     "unit": "degrees",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, sections through the whole engine, 3MZ-FE, the larger sister engine. No size is printed; the scale comes from the 105.5 mm cylinder pitch lengthwise and from the 149 mm rod across, good to about 2 %. The van’s own pan may differ"
+    },
+    {
+     "what": "Tube bore against the pump’s inlet",
+     "book": "16.0 or more",
+     "measured": "17.8",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Tube, round bell with a screen, oval flange and strap are the right parts, and the tube is open from the screen to the pump. The strap goes to main cap 2 through the oval hole of the baffle, as Toyota’s section shows. But the bell sits in the wrong place, see below.",
+   "eye": [
+    "Run of the tube",
+    "Mesh of the screen"
+   ],
+   "fix": "Toyota’s section puts the bell about 45 mm further to the rear of the car, 22 mm closer to the transaxle and 18 mm lower, tilted 10 degrees so that its mouth lies parallel to the pan floor about 10 mm above it. The strap then stands almost upright instead of slanting 45 degrees. Also move the bend of the strap 1.2 mm away from the head of its bolt; the two share metal.",
+   "sign": "255287/3801643/-15400/254300/-170400/83200/425000/-62800"
+  },
+  {
+   "id": "strainer_gasket",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Oval with a round middle and two bolt holes. Its holes meet flange, pump and studs; the middle (16.8 mm) lies between tube and pump inlet.",
+   "eye": [
+    "Thickness"
+   ],
+   "fix": "",
+   "sign": "5103/150769/-25597/-13599/0/25597/13599/760"
+  },
+  {
+   "id": "strainer_nut",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 8,
+     "measured": 8,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-15"
+    },
+    {
+     "what": "How many",
+     "book": 2,
+     "measured": 2,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-15"
+    }
+   ],
+   "shape": "Two nuts on the two studs of the pump.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "5912/74617/-8400/-8400/0/8400/8400/6000"
+  },
+  {
+   "id": "strainer_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 8,
+     "measured": 8,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-15"
+    },
+    {
+     "what": "How many",
+     "book": 1,
+     "measured": 1,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-15"
+    }
+   ],
+   "shape": "Goes into main cap 2, and Toyota’s section shows the same. It has thread all round.",
+   "eye": [
+    "Thread size",
+    "Length"
+   ],
+   "fix": "",
+   "sign": "10347/96238/-8400/-8400/-13000/8400/8400/6200"
+  },
+  {
+   "id": "oil_pan_2",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Fastenings",
+     "book": "10 bolts, 2 nuts",
+     "measured": "10 bolts, 2 nuts",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-15"
+    },
+    {
+     "what": "Floor below the crank center, 123 mm to the rear",
+     "book": "189 +/-4",
+     "measured": "157",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, sections through the whole engine, 3MZ-FE, the larger sister engine. No size is printed; the scale comes from the 105.5 mm cylinder pitch lengthwise and from the 149 mm rod across, good to about 2 %. The van’s own pan may differ"
+    },
+    {
+     "what": "Floor below the crank center, 19 mm to the rear",
+     "book": "211 +/-4",
+     "measured": "186",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, sections through the whole engine, 3MZ-FE, the larger sister engine. No size is printed; the scale comes from the 105.5 mm cylinder pitch lengthwise and from the 149 mm rod across, good to about 2 %. The van’s own pan may differ"
+    },
+    {
+     "what": "Floor below the crank center, 82 mm to the front",
+     "book": "230 +/-4",
+     "measured": "208",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, sections through the whole engine, 3MZ-FE, the larger sister engine. No size is printed; the scale comes from the 105.5 mm cylinder pitch lengthwise and from the 149 mm rod across, good to about 2 %. The van’s own pan may differ"
+    },
+    {
+     "what": "Width across the engine against length along it",
+     "book": "1.07 to 1.12",
+     "measured": "1.16",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 14-15 and RM915E 17-15, 1MZ-FE; compared inside the drawings, so no scale is needed"
+    },
+    {
+     "what": "Length along the engine",
+     "book": "281 +/-6",
+     "measured": "284.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, sections through the whole engine, 3MZ-FE, the larger sister engine. No size is printed; the scale comes from the 105.5 mm cylinder pitch lengthwise and from the 149 mm rod across, good to about 2 %. The van’s own pan may differ"
+    },
+    {
+     "what": "Oil level for a 4.5 liter fill, against the rear edge of the baffle plate",
+     "book": "below it",
+     "measured": "up to 20 mm over it",
+     "unit": "",
+     "class": "derived",
+     "ok": false,
+     "src": "Amount from RM915E 17-22; level worked out from the hollow of both pans, engine leaning 16 degrees"
+    },
+    {
+     "what": "Heads of the fastenings standing in the pan’s wall",
+     "book": "0",
+     "measured": "3",
+     "unit": "",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Flange, twelve fastenings, floor channels and drain plug are the right ones, and the pan is closed all round. It is too shallow and a little too wide, and three heads sit in its wall.",
+   "eye": [
+    "Sheet thickness",
+    "Slopes of the walls"
+   ],
+   "fix": "1. Make the floor deeper: 24 mm lower in the middle, about 32 mm at the rear and 21 mm at the front, sloping as now. Two things say so: Toyota’s section, and the oil. The 4.5 liters of an oil change now drown the rear half of the baffle plate and come within 7 mm of the turning rods; with the deeper floor they stay about 7 mm below the plate. 2. Make it narrower across the engine, about 315 instead of 329 mm; the length is right. The points were traced with two different scales, 0.230 and 0.2155. 3. Three heads stand up to 4.9 mm in the curved wall: the bolts at (155.3, 413.1) and (134.6, 277.3) and the nut at (103.8, 455.8). Give the wall room for head and socket there.",
+   "sign": "1991974/23075267/-152209/202975/-209358/176681/486999/-130191"
+  },
+  {
+   "id": "pan2_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 8,
+     "measured": 8,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-15"
+    },
+    {
+     "what": "How many",
+     "book": 10,
+     "measured": 10,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-15"
+    }
+   ],
+   "shape": "Ten bolts in the drawn places, all with thread in the upper pan. Two heads stand in the wall of the lower pan; that is a fault of the pan.",
+   "eye": [
+    "Thread size",
+    "Length"
+   ],
+   "fix": "",
+   "sign": "10617/97356/-8400/-8400/-14000/8400/8400/6200"
+  },
+  {
+   "id": "pan2_stud",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Two studs at opposite corners, where Toyota draws the nuts.",
+   "eye": [
+    "Thread size",
+    "Length"
+   ],
+   "fix": "",
+   "sign": "5187/67880/-2980/-2905/-11500/2980/2905/12500"
+  },
+  {
+   "id": "pan2_nut",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 8,
+     "measured": 8,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-15"
+    },
+    {
+     "what": "How many",
+     "book": 2,
+     "measured": 2,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-15"
+    }
+   ],
+   "shape": "Two nuts at opposite corners, as drawn in RM915E 17-15. One stands in the wall of the lower pan; that is a fault of the pan.",
+   "eye": [
+    "Thread size"
+   ],
+   "fix": "",
+   "sign": "5912/74617/-8400/-8400/0/8400/8400/6000"
+  },
+  {
+   "id": "drain_plug",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 45,
+     "measured": 45,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-16"
+    },
+    {
+     "what": "Thread",
+     "book": "M12 x 1.25",
+     "measured": "M12 x 1.25",
+     "unit": "",
+     "class": "listing",
+     "ok": true,
+     "src": "Parts sellers on Amazon and eBay for plug 90341-12012, which they list for the Sienna without naming the engine"
+    },
+    {
+     "what": "Center below the crank center",
+     "book": "168 +/-5",
+     "measured": "155.7",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, sections through the whole engine, 3MZ-FE, the larger sister engine. No size is printed; the scale comes from the 105.5 mm cylinder pitch lengthwise and from the 149 mm rod across, good to about 2 %. The van’s own pan may differ"
+    },
+    {
+     "what": "Center behind the crank center",
+     "book": "141 +/-4",
+     "measured": "130.9",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, sections through the whole engine, 3MZ-FE, the larger sister engine. No size is printed; the scale comes from the 105.5 mm cylinder pitch lengthwise and from the 149 mm rod across, good to about 2 %. The van’s own pan may differ"
+    }
+   ],
+   "shape": "Hexagon with a wide collar in the slanted flat at the rear, as drawn. With the engine leaning back as in the car it is the lowest point, and no oil stays behind. It has to move down with the pan.",
+   "eye": [
+    "Length",
+    "Collar"
+   ],
+   "fix": "",
+   "sign": "38634/226577/-12100/-12100/-14000/12100/12100/10500"
+  },
+  {
+   "id": "drain_gasket",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "No Toyota page gives its size. Fits round the plug’s thread and under its collar.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "4198/72142/-11380/-11380/0/11380/11380/1500"
+  },
+  {
+   "id": "filter_union",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 30,
+     "measured": 30,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-24"
+    },
+    {
+     "what": "Hexagon inside",
+     "book": 12,
+     "measured": 12,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-9"
+    }
+   ],
+   "shape": "Hollow stud with a 12 mm hexagon inside, open right through. Block and filter both hold on its thread.",
+   "eye": [
+    "Thread size",
+    "Length"
+   ],
+   "fix": "",
+   "sign": "43435/450677/-9980/-9907/-17000/9980/9907/15000"
+  },
+  {
+   "id": "oil_filter",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Length of the can",
+     "book": "75 +/-2",
+     "measured": "75.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, sections through the whole engine, 3MZ-FE, the larger sister engine. No size is printed; the scale comes from the 105.5 mm cylinder pitch lengthwise and from the 149 mm rod across, good to about 2 %. The van’s own pan may differ"
+    },
+    {
+     "what": "Diameter",
+     "book": "67 +/-2",
+     "measured": "67 to 70",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, sections through the whole engine, 3MZ-FE, the larger sister engine. No size is printed; the scale comes from the 105.5 mm cylinder pitch lengthwise and from the 149 mm rod across, good to about 2 %. The van’s own pan may differ"
+    },
+    {
+     "what": "Far end in front of the crank center",
+     "book": "224 +/-4",
+     "measured": "223.2",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, sections through the whole engine, 3MZ-FE, the larger sister engine. No size is printed; the scale comes from the 105.5 mm cylinder pitch lengthwise and from the 149 mm rod across, good to about 2 %. The van’s own pan may differ"
+    }
+   ],
+   "shape": "Place, tilt, length and diameter lie on Toyota’s section within about 2 mm. Fluted end, inlet holes and rubber ring as drawn. The can is empty in the model; the paper that does the filtering is missing.",
+   "eye": [
+    "Thread size",
+    "Number of flutes"
+   ],
+   "fix": "",
+   "sign": "322501/4783445/-34900/-34900/-1000/34900/34900/74000"
+  },
+  {
+   "id": "oil_pressure_switch",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 15,
+     "measured": 15,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 17-11"
+    }
+   ],
+   "shape": "No Toyota page gives its size. Hexagon body with one terminal, as on RM915E 17-11. The book calls its thread tapered; the model has a straight one.",
+   "eye": [
+    "Size",
+    "Thread"
+   ],
+   "fix": "",
+   "sign": "96205/378037/-12000/-13800/-11000/12000/13800/30500"
+  },
+  {
+   "id": "dipstick_guide",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Head of the bracket bolt standing in the bracket",
+     "book": "0",
+     "measured": "1.6",
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Foot in the block and top end lie close to Toyota’s section. In between, the drawn tube follows the block and head; the model’s runs straighter, up to about 34 mm further out. The Sienna’s own tube is not shown anywhere.",
+   "eye": [
+    "Run of the tube",
+    "Bracket"
+   ],
+   "fix": "Start the bend of the bracket 1.6 mm further from the bolt; the bolt’s head stands in it.",
+   "sign": "109441/2136355/-275854/275500/-51357/-108009/344714/260638"
+  },
+  {
+   "id": "guide_oring",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "No Toyota page gives its size. Sits on the foot of the tube inside the block.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "1120/23024/-6900/-6900/25/6900/6900/1975"
+  },
+  {
+   "id": "guide_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 8,
+     "measured": 8,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 17-19"
+    }
+   ],
+   "shape": "Holds the bracket; it has thread in the block.",
+   "eye": [
+    "Thread size",
+    "Length"
+   ],
+   "fix": "",
+   "sign": "10617/97356/-8400/-8400/-14000/8400/8400/6200"
+  },
+  {
+   "id": "dipstick",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Tip below the crank center",
+     "book": "170 +/-4",
+     "measured": "165.7",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, sections through the whole engine, 3MZ-FE, the larger sister engine. No size is printed; the scale comes from the 105.5 mm cylinder pitch lengthwise and from the 149 mm rod across, good to about 2 %. The van’s own pan may differ"
+    },
+    {
+     "what": "Oil in the pans at the full mark, with the pan as deep as Toyota draws it",
+     "book": "about 4.5",
+     "measured": "4.3",
+     "unit": "liters",
+     "class": "derived",
+     "ok": true,
+     "src": "Amount from RM915E 17-22; level worked out from the hollow of both pans, engine leaning 16 degrees"
+    }
+   ],
+   "shape": "Yellow loop as in the photo of the van. The tip ends where Toyota’s section shows it, within about 12 mm. At the full mark the pans now hold only 2.6 liters, because the lower pan is too shallow; with Toyota’s depth it would be about 4.3, which fits an oil change of 4.5 with a little oil left up in the engine. So the marks can stay.",
+   "eye": [
+    "Places of the marks"
+   ],
+   "fix": "",
+   "sign": "82457/894785/-292870/304254/-165717/-21169/344234/306437"
+  }
+ ],
+ "steps": [
+  "Order and counts agree with RM917E 14-9 and 14-14 to 14-16 and RM915E 17-14 to 17-22. Torques agree too: 45, 30, 15, 20 and 8 N·m.",
+  "One torque is missing: the baffle plate bolts take 8.0 N·m (RM917E 14-14)."
+ ],
+ "book_errors": [],
+ "open": [
+  "Whether the van’s pans are the ones drawn. The views from above and below show the Camry’s 1MZ-FE, the sections the 3MZ-FE. The Sienna’s own pan was not found.",
+  "RM915E counts 17 bolts for the upper pan instead of 15. The two more go sideways into the transaxle and are not in the model; their holes in the pan have no source.",
+  "The bolts and passages in the block are to be repeated once the block is finished.",
+  "To settle it in the van’s own manual (RM954U): Volume 2, Lubrication, “Oil pump” and “Oil and filter”, and Engine Mechanical, “Cylinder block”: components picture with both pans, strainer and baffle, bolt counts and oil amount."
+ ]
+}
