@@ -119,6 +119,7 @@ fclad = (band(-.004, .012) ^ fz ^ below ^ box((.40, .9, .45), (.40, 1, .5))) - w
 LR('fender', 'Front fender', 'Body', [(fender ^ above, 'paint'), (fclad, 'tan')], ex=(-.35, 1.15, .1), src='pho', fn='Bolted outer panel over the front wheel. Replaceable without cutting.')
 liner = (cyl((0, .60, .334), (0, .885, .334), .402, n=64) - cyl((0, .5, .334), (0, 1.0, .334), .394, n=64)) ^ box((0, .75, .72), (1, .5, .92))
 ring = lambda x: (cyl((x, .6, .334), (x, 1.2, .334), R_ARCH + .030, n=72) - cyl((x, .5, .334), (x, 1.3, .334), R_ARCH + .0005, n=72)) ^ band(.0162, .060) ^ box((x, .9, .75), (1, 1, .86))
+liner ^= skin.level(.0162)                                    # the bumper and sill curve in ahead of and behind the wheel
 LR('liner_f', 'Front wheel liner', 'Body', [(liner + ring(0), 'black')], ex=(-.12, .85, .45), fn='Plastic splash guard between the tire and the engine bay.')
 
 win_f, win_s, win_q = side(WIN_F, .025), side(WIN_S, .04), side(WIN_Q, .035)
@@ -243,12 +244,13 @@ hl = U(head_zone)
 amb = ext([(-.630, .87), (-.655, .815), (-.765, .665), (-.80, .60), (-.30, .60), (-.30, .87)], .2, 1.2, 'xz')
 bowl = lambda y, z, x, r: rev([(r * .25, .0), (r * .62, .018), (r * .9, .05), (r, .085), (r * 1.06, .085), (r * .95, .045), (r * .66, .010), (r * .3, -.012), (0, -.012), (0, 0)], (x, y, z), (-1, .16, 0), 36)
 housing = (band(.055, .064) ^ hl) + (band(.004, .060) ^ (hl - (hl ^ hl.translate([0, .004, .004]) ^ hl.translate([0, -.004, -.004]))))
-LR('headlight', 'Headlight', 'Glass & lights', [(band(.0005, .004) ^ hl, 'lens'), (housing ^ level(.004), 'reflector'), (bowl(.640, .738, -.755, .060) ^ level(.007) ^ hl, 'chrome'),
-   (ball((-.778, .636, .738), .013, 16), 'bulb'), (band(.007, .013) ^ hl ^ amb, 'amber'), (band(.005, .050) ^ hl ^ (amb - amb.translate([.006, 0, 0])), 'reflector')],
+HX = skin.front_x(.640, .738)                                    # the lens face, straight ahead of the bulb
+LR('headlight', 'Headlight', 'Glass & lights', [(band(.0005, .004) ^ hl, 'lens'), (housing ^ level(.004), 'reflector'), (bowl(.640, .738, HX + .050, .060) ^ level(.007) ^ hl, 'chrome'),
+   (ball((HX + .034, .637, .738), .012, 16) + cyl((HX + .034, .637, .738), (HX + .056, .640, .738), .008, n=20), 'bulb'), (band(.007, .013) ^ hl ^ amb, 'amber'), (band(.005, .050) ^ hl ^ (amb - amb.translate([.006, 0, 0])), 'reflector')],
    src='pho', ex=(-1.5, .30, .25), fn='Clear headlamp and amber turn signal behind one lens.', note='Outline and amber split traced from the owner’s reference photo.')
 fogz = frontv(FOG, *FX, .015)
 FOG_Y, FOG_Z = .672, .361
-fx = skin.front_x(FOG_Y, FOG_Z, .016)
+fx = skin.front_x(FOG_Y, FOG_Z, .023)
 LR('fog', 'Fog light', 'Glass & lights', [(band(.040, .050) ^ frontv(FOG, *FX, .015, .012), 'black'), (rev([(0, .004), (.029, .004), (.029, .012), (.022, .016), (0, .018)], (fx, FOG_Y, FOG_Z), (-1, .42, 0), 32), 'lens'),
    (rev([(0, 0), (.032, 0), (.034, .012), (.030, .013), (.026, .004), (0, -.002)], (fx, FOG_Y, FOG_Z), (-1, .42, 0), 32), 'reflector')],
    src='pho', ex=(-1.55, .2, -.05), fn='Low, wide beam for poor visibility.', note='Position read from the reference photo.')
@@ -284,12 +286,14 @@ fw_r = U([rbox((.334, y, .80), (.012, .10, .30), .006) for y in (-.55, -.18, .18
 P('firewall', 'Firewall', 'Body', [(fw + fw_r + (rbox((.285, 0, 1.06), (.11, 1.36, .02), .006) ^ level(.03)), 'primer')], ex=(0, 0, .55), fn='Separates engine from cabin and carries the pedals, brake booster and heater pipes.')
 tower = rev([(.085, 0), (.100, 0), (.105, -.010), (.112, -.26), (.140, -.34), (.140, -.35), (.106, -.26), (.099, -.014), (.085, -.012)], (.054, .655, .858), (0, 0, 1), 48)
 apron = U(rbox((-.215, .714, .660), (.93, .010, .30), .004), rbox((-.215, .625, .513), (.93, .180, .008), .003), tower, rbox((-.22, .728, .800), (1.02, .030, .05), .010)) - cyl((.054, .655, .56), (.054, .655, .95), .084, n=40)
-apron = apron ^ level(.02) - cyl((0, .54, .334), (0, 1.1, .334), .40, n=64)
+behind_lamp = both(hl) - level(.068)                           # room for the headlights: the frame passes behind them
+apron = (apron ^ level(.02) - cyl((0, .54, .334), (0, 1.1, .334), .40, n=64)) - behind_lamp
+apron = max(apron.decompose(), key=lambda c: c.volume())
 LR('apron', 'Strut tower and inner fender', 'Body', [(apron, 'primer')], ex=(-.15, .55, .5), fn='Takes the full load of the front suspension strut into the body.')
 holes = U([cyl((-.695, y, .7), (-.695, y, .9), .0065, n=14) for y in (-.215, -.165, -.09, .0, .10, .165, .225)])
 wing = both(U([M.batch_hull([rbox((*a, .778), (.012, .012, .026), .004) for a in q]) for q in (((-.655, .374), (-.720, .374), (-.700, .430), (-.590, .455)), ((-.590, .455), (-.700, .430), (-.545, .600), (-.490, .590)), ((-.490, .590), (-.545, .600), (-.475, .690), (-.416, .690)))]))
-rs = U(rbox((-.694, 0, .778), (.074, .80, .030), .006) - holes, wing, rbox((-.728, 0, .765), (.010, 1.06, .040), .003), rbox((-.745, 0, .325), (.06, 1.10, .05), .008), *[rbox((-.745, s * .56, .55), (.035, .05, .48), .008) for s in (-1, 1)], rbox((-.765, 0, .55), (.02, .03, .44), .006))
-P('rad_support', 'Radiator support', 'Body', [(rs ^ level(.012), 'primer')], ex=(-.95, 0, .1), fn='Front frame that locates the radiator, headlights and hood latch.')
+rs = U(rbox((-.694, 0, .778), (.074, .80, .030), .006) - holes, wing, rbox((-.728, 0, .765), (.010, 1.06, .040), .003), rbox((-.745, 0, .325), (.06, 1.10, .05), .008), *[rbox((-.745, s * .56, .483), (.035, .05, .346), .008) + rbox((-.7075, s * .56, .715), (.045, .05, .170), .008) for s in (-1, 1)], rbox((-.765, 0, .55), (.02, .03, .44), .006), *[rbox((-.695, s * .478, .776), (.030, .180, .026), .005) for s in (-1, 1)])
+P('rad_support', 'Radiator support', 'Body', [((rs ^ level(.012)) - behind_lamp, 'primer')], ex=(-.95, 0, .1), fn='Front frame that locates the radiator, headlights and hood latch.')
 P('headliner', 'Headliner', 'Interior', [(band(.055, .068) ^ topv(symx([(1.10, 0), (1.16, .53), (3.34, .51), (3.40, 0)]), 1.45, 1.8, .04), 'cloth_light')], ex=(0, 0, 2.42), fn='Fabric-covered roof lining.')
 sills = both(rbox((1.52, .835, .345), (2.02, .075, .09), .012) ^ level(.005))
 P('rockers', 'Inner rocker beams', 'Body', [(sills, 'undercoat')], ex=(0, 0, .12), fn='Closed beams under the doors. The factory jacking points are along their pinch weld.')
