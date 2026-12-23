@@ -1,0 +1,138 @@
+// Drives the viewer the way a person would. Run: node tests/viewer.test.js   (needs Playwright with Chromium)
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..', 'web');
+const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.mp4': 'video/mp4' };
+const only = process.argv[2];
+let bad = 0, n = 0;
+const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pass' : 'FAIL'}  ${name}${c ? '' : '  ' + extra}`); };
+
+(async () => {
+  const srv = http.createServer((q, r) => {
+    const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
+    fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPE[path.extname(f)] ?? 'application/octet-stream' }); r.end(d); });
+  }).listen(0);
+  await new Promise(r => srv.on('listening', r));
+  const url = `http://localhost:${srv.address().port}/index.html`;
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const open = async opt => {
+    const c = await browser.newContext(opt), p = await c.newPage(), errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+    await p.goto(url);
+    await p.waitForFunction(() => window.sienna, null, { timeout: 60000 });
+    // step time by hand so a slow software renderer cannot make the test flaky
+    await p.evaluate(() => { const a = sienna; a.renderer.setAnimationLoop(null); let t = performance.now(); a.run = s => { const r = a.look.render; a.look.render = () => {}; for (let i = 0; i < s * 20; i++) a.frame(t += 50); a.look.render = r; a.touch(); a.frame(t += 50); }; });
+    return { p, errs, run: s => p.evaluate(s => sienna.run(s), s) };
+  };
+
+  if (only !== 'phone') {
+    const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 } });
+    ok(await p.evaluate(() => sienna.van.parts.size === 264 && !sienna.van.missing.length), 'all 264 parts load');
+    const len = await p.evaluate(() => { const b = sienna.van.box(['bumper_f', 'bumper_r']); return b.max.x - b.min.x; });
+    ok(Math.abs(len - 4.93) < .01, 'overall length is the published 4,930 mm', String(len));
+    const ht = await p.evaluate(() => sienna.van.box(['roof_rail_l']).max.y);
+    ok(Math.abs(ht - 1.71) < .01, 'overall height with rack is the published 1,710 mm', String(ht));
+
+    // walk mode: the hood opens when clicked
+    await p.click('#mode [data-k=walk]'); await run(3);
+    ok(await p.evaluate(() => sienna.mover.mode) === 'walk', 'walk mode starts');
+    await p.getByRole('button', { name: 'Front', exact: true }).click(); await run(3);
+    const at = await p.evaluate(() => { const v = sienna.van.box(['hood']).getCenter(sienna.camera.position.clone()).project(sienna.camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; });
+    await p.mouse.click(...at); await run(2);
+    ok(await p.evaluate(() => sienna.van.now.hood) === 1, 'clicking the hood opens it');
+
+    // walking: moves, and cannot pass through the van
+    const x0 = await p.evaluate(() => sienna.mover.pos.x);
+    await p.keyboard.down('KeyW'); await run(6); await p.keyboard.up('KeyW');
+    const x1 = await p.evaluate(() => [sienna.mover.pos.x, sienna.mover.pos.z]);
+    ok(x1[0] > x0 + .5, 'W walks forward', `${x0} -> ${x1}`);
+    ok(!(x1[0] > -.95 && x1[0] < 3.98 && Math.abs(x1[1]) < .93), 'the van is solid', String(x1));
+
+    // under the van, then the lift must not come down on you
+    await p.getByRole('button', { name: 'Under the van' }).click(); await run(9);
+    ok(await p.evaluate(() => sienna.mover.underVan() && sienna.van.now.lift > 1.7), 'the lift goes up and you walk under');
+    await p.locator('#s-lift').fill('0'); await run(.1);
+    ok(await p.evaluate(() => sienna.van.now.lift > 1.7), 'the van waits while you are underneath');
+    await run(8);
+    ok(await p.evaluate(() => sienna.van.now.lift < .01 && !sienna.mover.underVan()), 'it comes down once you are clear');
+
+    // taking it apart, and putting it back exactly
+    await p.locator('#s-explode').fill('1'); await run(4);
+    ok(await p.evaluate(() => sienna.van.box(['roof']).min.y > 2.8), 'the exploded view lifts the roof clear');
+    await p.getByRole('button', { name: 'Put everything back' }).click(); await run(5);
+    ok(await p.evaluate(() => [...sienna.van.parts.values()].every(q => q.group.position.distanceTo(q.org) < 1e-4)), 'every part returns to its place');
+
+    // stories: every step, forward and back
+    const st = await p.evaluate(async () => {
+      const { STORIES } = await import('./js/stories.js'), miss = [], log = [];
+      for (const s of STORIES) {
+        sienna.start(s.id);
+        for (let i = 0; i < s.steps.length; i++) {
+          const q = s.steps[i];
+          for (const id of [...(q.hot ?? []), ...(q.show ?? []), ...q.view.ids, ...Object.keys(q.jobs ?? {}), ...(Array.isArray(q.back) ? q.back : [])]) if (!sienna.van.get(id)) miss.push(s.id + ':' + id);
+          sienna.goStep(i); sienna.run(2);
+          const c = sienna.camera.position;
+          if (![c.x, c.y, c.z].every(Number.isFinite)) log.push(s.id + i);
+        }
+        if (s.id === 'belt') { const off = [...sienna.van.jobs.values()].filter(j => j.t > .001).length; if (off) log.push('belt leaves ' + off + ' parts off'); }
+        sienna.stop(); sienna.run(3);
+      }
+      return { miss, log };
+    });
+    ok(!st.miss.length, 'stories only name parts that exist', st.miss.join());
+    ok(!st.log.length, 'every story step plays and the belt job ends reassembled', st.log.join());
+
+    // parts: search, measure, keep
+    await p.click('#tab-parts');
+    await p.getByLabel('Find a part').fill('alternator');
+    await p.locator('.list button', { hasText: /^Alternator$/ }).click(); await run(2);
+    ok(await p.evaluate(() => sienna.van.selected) === 'alternator', 'search finds the alternator');
+    await p.fill('#m-l', '150'); await p.fill('#m-w', '140'); await p.fill('#m-h', '165');
+    await p.getByRole('button', { name: 'Save' }).click();
+    ok(await p.evaluate(() => sienna.van.srcOf(sienna.van.get('alternator'))) === 'meas', 'a saved measurement marks the part as measured');
+    ok(await p.evaluate(() => JSON.parse(localStorage.getItem('sienna-measurements')).alternator.l) === 150, 'measurements are stored');
+
+    // a published update reloads the page: the open part and typed sizes come back
+    await p.fill('#m-l', '151');
+    await p.addInitScript(d => { window.claude = { hot: { snapshot() {}, ready: f => f(d) } }; }, { tab: 'parts', part: 'alternator', size: ['151', '140', '165'] });
+    await p.reload(); await p.waitForFunction(() => window.sienna, null, { timeout: 60000 });
+    ok(await p.evaluate(() => sienna.van.selected === 'alternator' && document.querySelector('#m-l').value === '151'), 'half-typed sizes survive a page update');
+
+    // looks
+    await p.click('#tab-look');
+    for (const s of ['Ink', 'Blueprint', 'Photo']) { await p.getByRole('button', { name: s, exact: true }).click(); }
+    await p.getByRole('switch', { name: /Truth colors/ }).click();
+    ok(await p.locator('.key b').first().textContent() !== '', 'truth colors show a count');
+    await p.focus('#tab-look'); await p.keyboard.press('ArrowRight');
+    ok(await p.evaluate(() => document.activeElement.id) === 'tab-parts', 'arrow keys move between tabs');
+    ok(!errs.length, 'no errors in the console', errs.join(' | '));
+  }
+
+  if (only !== 'desktop') {
+    for (const [w, hh] of [[360, 740], [412, 915], [844, 390]]) {
+      const { p, errs, run } = await open({ viewport: { width: w, height: hh }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+      ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${w}x${hh}: no sideways scroll`);
+      const small = [];
+      for (const t of ['van', 'stories', 'look', 'parts']) {
+        await p.tap('#tab-' + t); await run(.1);
+        small.push(...await p.evaluate(t => [...document.querySelectorAll('button,input,select')].filter(e => e.offsetParent && e.id !== 'grip' && !e.closest('dialog')).map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.height < 43.5 || r.left < -1 || r.right > innerWidth + 1).map(([e, r]) => `${t}:${e.textContent || e.id}:${Math.round(r.height)}`), t));
+      }
+      ok(!small.length, `${w}x${hh}: buttons are big enough and on screen`, small.slice(0, 5).join());
+      await p.tap('#mode [data-k=walk]'); await run(3);
+      const s = await p.locator('#stick').boundingBox();
+      ok(s && s.y + s.height <= hh, `${w}x${hh}: the walking stick is on screen`);
+      const a = await p.evaluate(() => sienna.mover.pos.toArray());
+      await p.evaluate(() => { const e = document.querySelector('#stick'), r = e.getBoundingClientRect(); e.setPointerCapture = () => {}; const f = (t, y) => e.dispatchEvent(new PointerEvent(t, { pointerId: 7, clientX: r.left + 56, clientY: r.top + y, bubbles: true, cancelable: true })); f('pointerdown', 56); f('pointermove', 96); });
+      await run(1);
+      const b = await p.evaluate(() => { sienna.mover.stick = { x: 0, y: 0 }; return sienna.mover.pos.toArray(); });
+      ok(Math.hypot(a[0] - b[0], a[2] - b[2]) > .4, `${w}x${hh}: the stick walks`, `${a} ${b}`);
+      ok(!errs.length, `${w}x${hh}: no errors in the console`, errs.join(' | '));
+      await p.context().close();
+    }
+  }
+  await browser.close();
+  srv.close();
+  console.log(`\n${n - bad} of ${n} passed`);
+  process.exit(bad ? 1 : 0);
+})().catch(e => { console.error('ERROR', e.message); process.exit(1); });

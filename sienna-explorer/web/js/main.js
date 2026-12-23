@@ -1,0 +1,310 @@
+import * as THREE from 'three';
+import { B, fetchBytes, environment, parseModel, buildRoom, wear } from './world.js';
+import { Van } from './van.js';
+import { Mover } from './move.js';
+import { Look } from './look.js';
+import { UI, $ } from './ui.js';
+import { STORIES, VIEWS } from './stories.js';
+import SIZES from './sizes.js';
+
+// What stays solid while the timing belt story runs, besides the engine itself
+const BAY = new Set(['alternator', 'ac_compressor', 'ps_pump', 'belt_alt', 'belt_ps', 'starter', 'trans_case', 'battery', 'battery_tray', 'battery_cables', 'fuse_box', 'airbox', 'intake_hose', 'radiator', 'fan_shroud', 'fan_l', 'fan_r', 'hose_upper', 'hose_lower', 'mount_right', 'mount_front', 'mount_rear', 'water_pump', 'thermostat', 'ps_reservoir', 'overflow']);
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const phone = matchMedia('(max-width:820px)');
+const touch = matchMedia('(pointer:coarse)').matches;
+
+async function boot() {
+  const bar = $('#load .bar'), total = SIZES.reduce((a, s) => a + s[1], 0);
+  const canvas = $('#view');
+  canvas.classList.add('photo');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.toneMapping = THREE.AgXToneMapping;
+  renderer.toneMappingExposure = 1.5;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  const files = await fetchBytes(SIZES, n => {
+    const p = Math.min(100, 100 * n / total);
+    bar.firstElementChild.style.width = p + '%';
+    bar.setAttribute('aria-valuenow', Math.round(p));
+  });
+  $('#loadmsg').textContent = 'Setting up the workshop';
+  const [vanB, json, liftB, roomB, jpg, env] = files;
+  const [vanG, liftG, roomG, envT] = await Promise.all([parseModel(vanB), parseModel(liftB), parseModel(roomB), environment(renderer, env)]);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(.02, .022, .025);
+  scene.environment = envT;
+  scene.environmentIntensity = 1;
+  const room = await buildRoom(roomG, jpg);
+  room.traverse(o => { o.userData.stage = true; });
+  const van = new Van(vanG, liftG, JSON.parse(new TextDecoder().decode(json)));
+  van.quick = calm;
+  // soften reflections where the shop lights cannot reach
+  for (const k of ['cloth', 'cloth_dark', 'cloth_light', 'carpet', 'trim_tan', 'trim_dark', 'dial', 'screen']) if (van.mats[k]) van.mats[k].envMapIntensity = .62;
+  const sun = new THREE.DirectionalLight(0xfff6ea, 1.1);
+  sun.position.copy(B(.4, -1.3, 7));
+  sun.target.position.copy(B(1.4, 0, 0));
+  sun.castShadow = true;
+  Object.assign(sun.shadow.camera, { left: -4.6, right: 4.6, top: 4.6, bottom: -4.6, near: .5, far: 9 });
+  sun.shadow.mapSize.set(phone.matches ? 1024 : 2048, phone.matches ? 1024 : 2048);
+  sun.shadow.radius = 5;
+  sun.shadow.bias = -.0006;
+  sun.shadow.normalBias = .012;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 10.4), new THREE.ShadowMaterial({ opacity: .62 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.copy(B(1.4, 0, .003));
+  floor.receiveShadow = true;
+  floor.userData.stage = floor.userData.clear = true;
+  scene.add(room, van.root, ...Object.values(van.lift), sun, sun.target, floor);
+
+  const camera = new THREE.PerspectiveCamera(50, 1, .03, 60);
+  // a work lamp comes on under the van and in the driver seat, where the ceiling lights do not reach
+  const lamp = new THREE.PointLight(0xfff1dc, 0, 5, 1.6);
+  camera.add(lamp);
+  lamp.position.set(.25, -.2, 0);
+  scene.add(camera);
+  const mover = new Mover(camera, canvas, van);
+  const look = new Look(renderer, scene, camera, van);
+  look.stage = [room, floor];
+  look.ao = !phone.matches && !touch;
+
+  const app = { van, mover, look, renderer, scene, camera, story: null, step: 0, solo: null, wear: 0, paint: 0 };
+  let dirty = 3, frames = 0, slow = 0, pr = Math.min(devicePixelRatio || 1, phone.matches ? 1.6 : 2);
+  app.touch = () => { dirty = Math.max(dirty, 2); };
+
+  app.resize = () => {
+    const w = innerWidth, H = innerHeight;
+    const css = getComputedStyle(document.documentElement);
+    const sheet = phone.matches && H > 480 ? parseFloat(css.getPropertyValue('--sheet')) : 0;
+    const side = sheet ? 0 : $('#panel').getBoundingClientRect().width + 14;
+    app.free = { w: w - side, h: H - sheet * .92 };
+    camera.aspect = w / H;
+    const portrait = app.free.w / app.free.h < .9;
+    camera.fov = portrait ? 62 : 50;
+    camera.setViewOffset(w, H, side / 2, sheet * .46, w, H);
+    camera.updateProjectionMatrix();
+    look.resize(w, H, pr);
+    app.touch();
+  };
+
+  // ---- moving the camera -----------------------------------------------------------------------------------------
+  const inRoom = p => p.set(THREE.MathUtils.clamp(p.x, -5.2, 8), THREE.MathUtils.clamp(p.y, .14, 5), THREE.MathUtils.clamp(p.z, -4.75, 4.75));
+  app.focus = (ids, { dir, fit = 1.4 } = {}) => {
+    const b = van.settledBox(ids), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
+    const d = dir ? B(...dir) : c.clone().sub(B(1.4, 0, .75 + van.target.lift)).setY(0).normalize().multiplyScalar(1).add(new THREE.Vector3(0, .42, 0));
+    if (d.lengthSq() < .3) d.set(-.8, .5, .8);
+    d.normalize();
+    const side = new THREE.Vector3().crossVectors(d, new THREE.Vector3(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(side, d);
+    const ext = v => Math.abs(v.x) * s.x + Math.abs(v.y) * s.y + Math.abs(v.z) * s.z;
+    const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), f = app.free;
+    const dist = Math.max(.34, fit * Math.max(ext(up) / (2 * t * f.h / innerHeight), ext(side) / (2 * t * f.w / innerHeight)) + ext(d) / 2);
+    mover.go(inRoom(c.clone().addScaledVector(d, dist)), c, { orbit: true, still: calm });
+    ui.sync();
+  };
+  app.goTo = k => {
+    const v = VIEWS[k];
+    if (app.story) app.stop(true);
+    for (const [q, x] of Object.entries(v.set ?? {})) van.set(q, x);
+    const back = v.orbit && phone.matches ? 1.35 : 1, to = B(...v.to), from = B(...v.from).sub(to).multiplyScalar(back).add(to);
+    if (k === 'under' && van.now.lift < 1.6) {                         // wait for the hoist before stepping in
+      mover.go(B(-1.9, 2.6, 1.62), B(.6, 0, 1.4), { orbit: false, still: calm });
+      app.after = () => { if (van.now.lift > 1.6) { app.after = null; mover.go(from, to, { orbit: false, still: calm }); } };
+    } else { app.after = null; mover.go(inRoom(from), to, { orbit: !!v.orbit, sit: v.sit ?? null, still: calm }); }
+    if (phone.matches && ui.sheet !== 'min') ui.setSheet('min');
+    ui.sync();
+  };
+  app.mode = m => { app.after = null; if (m === 'walk' && mover.mode === 'orbit') { const p = camera.position; mover.setMode('walk'); if (mover.blocked(p.x, p.z) || p.y > 2.4) app.goTo('front'); } else mover.setMode(m); ui.sync(); hint(); app.touch(); };
+
+  // ---- opening, lifting, exploding ---------------------------------------------------------------------------------
+  app.toggle = k => { van.set(k, van.target[k] > .5 ? 0 : 1); ui.sync(); };
+  let waiting = null;
+  app.slide = (k, v) => {
+    if (k === 'lift' && v < van.target.lift && v < 1.6 && (mover.underVan() || waiting)) {
+      if (!waiting) { ui.toast('Stepping out from under the van first.'); mover.stepOut(); }
+      waiting = v;
+      ui.sync();
+      return;
+    }
+    if (k === 'explode' && v > 0 && van.target.explode === 0) {
+      if (mover.mode === 'walk') mover.go(B(-5.15, -3.4, 2.5), B(1.2, 0, 1.95), { orbit: true, still: calm });
+    }
+    if (k === 'engine' && v > 0 && van.target.engine === 0 && van.target.explode < .1 && !van.xray) { van.xray = true; van.look(); app.focus(['block', 'plenum', 'oil_pan'], { dir: [-1, .75, .45], fit: 1.7 }); }
+    van.set(k, v);
+    ui.sync();
+  };
+  app.reset = () => {
+    app.stop(true);
+    for (const k in van.target) van.set(k, 0);
+    van.xray = false; app.solo = null; van.selected = null; van.stateOf = () => 'solid';
+    van.look();
+    app.goTo('overview');
+    ui.draw();
+  };
+
+  // ---- parts -----------------------------------------------------------------------------------------------------
+  app.select = (id, go) => {
+    van.selected = id;
+    if (!id && app.solo) app.isolate(app.solo);
+    van.look();
+    if (id) {
+      const p = van.get(id);
+      const hidden = p.system !== 'Body' && p.system !== 'Glass & lights' && p.system !== 'Wheels' && van.target.explode < .3;
+      if (go && hidden && !van.xray) { van.xray = true; van.look(); }
+      if (go) app.focus([id], { fit: 2.2 });
+      if (ui.tab !== 'parts') ui.open('parts'); else ui.draw();
+      $('#body').scrollTop = 0;
+    } else ui.draw();
+  };
+  app.isolate = id => {
+    app.solo = app.solo === id ? null : id;
+    van.stateOf = app.solo ? p => p.id === app.solo ? 'solid' : 'hidden' : () => 'solid';
+    van.look();
+    if (app.solo) app.focus([id], { fit: 1.5 });
+    ui.draw();
+  };
+  const ray = new THREE.Raycaster();
+  app.pick = (x, y) => {
+    ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), camera);
+    const hit = ray.intersectObjects(van.meshes.filter(m => { const p = van.get(m.userData.id); return p.group.visible && p.state !== 'ghost'; }), false)[0];
+    if (!hit) return null;
+    const id = hit.object.userData.id, p = van.get(id), door = p.hinge && { hood: 'hood', hatch: 'hatch', door_l: 'doors', door_r: 'doors', slide_l: 'slides', slide_r: 'slides' }[p.hinge];
+    if (door && van.now.explode < .02 && !app.story && !van.truth && !app.solo && (van.selected === null) && mover.mode === 'walk') { app.toggle(door); return id; }
+    if (app.story) { ui.toast(p.name); return id; }
+    app.select(id);
+    return id;
+  };
+  let press = null;
+  canvas.addEventListener('pointerdown', e => { press = [e.clientX, e.clientY, performance.now()]; canvas.focus({ preventScroll: true }); if (ui.hintShown) ui.hintDrag = true; });
+  canvas.addEventListener('pointerup', e => { if (press && Math.hypot(e.clientX - press[0], e.clientY - press[1]) < 6 && performance.now() - press[2] < 500) app.pick(e.clientX, e.clientY); press = null; });
+
+  // ---- stories ---------------------------------------------------------------------------------------------------
+  app.start = id => {
+    app.story = STORIES.find(s => s.id === id);
+    app.solo = null; van.selected = null; app.after = null;
+    app.keep = { xray: van.xray };
+    van.xray = false;
+    if (mover.underVan()) mover.stepOut();
+    app.goStep(0);
+  };
+  app.goStep = n => {
+    const S = app.story, s = S.steps[n];
+    app.step = n;
+    const set = { hood: 0, hatch: 0, doors: 0, slides: 0, lift: 0, explode: 0, engine: 0, ...S.base, ...s.set };
+    for (const [k, v] of Object.entries(set)) van.set(k, v);
+    // replay every step up to this one, so Back works as well as Next
+    const out = {};
+    for (const q of S.steps.slice(0, n + 1)) {
+      Object.assign(out, q.jobs);
+      for (const id of q.back === 'all' ? Object.keys(out) : q.back ?? []) delete out[id];
+    }
+    van.clearJobs();
+    for (const [id, to] of Object.entries(out)) van.job(id, to, true);
+    van.running = !!s.run && !calm;
+    const hot = new Set(s.hot), show = new Set(s.show), rest = s.rest ?? S.rest;
+    const outline = p => p.system === 'Body' || p.system === 'Glass & lights' || p.system === 'Wheels';
+    van.stateOf = p => hot.has(p.id) ? 'hot' : show.has(p.id) || rest === 'solid' ? 'solid'
+      : rest === 'engine' ? (p.system === 'Engine' ? 'solid' : outline(p) ? 'ghost' : 'hidden')
+      : rest === 'bay' ? (out[p.id] && !s.jobs?.[p.id] ? 'hidden' : p.system === 'Engine' || BAY.has(p.id) || /^(tire|wheel|lugs)_fr$/.test(p.id) || out[p.id] ? 'solid' : outline(p) || /_fr$|^(strut|spring|knuckle)_f_r$/.test(p.id) ? 'ghost' : 'hidden')
+      : outline(p) ? 'ghost' : 'hidden';
+    van.look();
+    app.focus([...new Set([...s.view.ids, ...Object.keys(s.jobs ?? {})])], s.view);
+    if (ui.tab !== 'stories') ui.open('stories'); else ui.draw();
+    $('#body').scrollTop = 0;
+    $('#steptitle')?.focus({ preventScroll: true });
+    hint();
+  };
+  app.stop = quiet => {
+    if (!app.story) return;
+    app.story = null;
+    van.clearJobs();
+    van.running = false;
+    van.theta = 0;
+    van.xray = false;
+    van.stateOf = () => 'solid';
+    for (const k in van.target) van.set(k, 0);
+    van.look();
+    ui.draw();
+    if (!quiet) app.goTo('overview');
+  };
+  app.style = k => { look.style = k; canvas.classList.toggle('photo', k === 'photo'); app.touch(); ui.draw(); };
+  app.setWear = v => { app.wear = v; wear.value = v; app.touch(); };
+
+  // ---- hint and joystick --------------------------------------------------------------------------------------------
+  const stick = $('#stick'), hintE = $('#hint');
+  let hinted = false;
+  function hint() {
+    const walk = mover.mode === 'walk';
+    stick.hidden = !(walk && touch);
+    hintE.classList.toggle('st', walk && touch);
+    if (hinted || app.story) { hintE.hidden = true; return; }
+    hintE.textContent = walk ? (touch ? 'Drag to look. Use the stick to walk. Tap the hood, a door or the hatch to open it.' : 'Drag to look and use W A S D to walk. Click the hood, a door or the hatch to open it.') : (touch ? 'Drag to turn, pinch to zoom. Tap a part to see what it does.' : 'Drag to turn, scroll to zoom. Click a part to see what it does.');
+    hintE.hidden = false;
+  }
+  const endHint = () => { hinted = true; setTimeout(() => { hintE.hidden = true; }, 2500); };
+  let sid = null;
+  const move = e => {
+    if (e.pointerId !== sid) return;
+    const r = stick.getBoundingClientRect(), x = (e.clientX - r.left - 56) / 42, y = (e.clientY - r.top - 56) / 42, n = Math.max(1, Math.hypot(x, y));
+    mover.stick = { x: x / n, y: y / n };
+    stick.firstElementChild.style.transform = `translate(${x / n * 32}px,${y / n * 32}px)`;
+    e.preventDefault();
+  };
+  stick.addEventListener('pointerdown', e => { sid = e.pointerId; stick.setPointerCapture(sid); move(e); if (!hinted) endHint(); });
+  stick.addEventListener('pointermove', move);
+  for (const t of ['pointerup', 'pointercancel']) stick.addEventListener(t, e => { if (e.pointerId === sid) { sid = null; mover.stick = { x: 0, y: 0 }; stick.firstElementChild.style.transform = ''; } });
+  addEventListener('keydown', e => { if (!hinted && /Key[WASD]/.test(e.code)) endHint(); if (e.key === 'Escape' && !$('#cinema').open) { if (van.selected) app.select(null); } });
+
+  mover.onMode = () => { ui?.sync(); hint(); };
+  let ui = null;
+  ui = app.ui = new UI(app);
+  app.resize();
+  addEventListener('resize', () => { ui.setSheet(ui.sheet); app.resize(); });
+  fetch('clips/clips.json').then(r => r.ok ? r.json() : []).then(c => { ui.clips = c; if (ui.tab === 'stories') ui.draw(); }).catch(() => {});
+  van.look();
+  {
+    const v = VIEWS.overview, to = B(...v.to), k = phone.matches ? 1.35 : 1;
+    mover.setMode('orbit', true);
+    mover.place(inRoom(B(...v.from).sub(to).multiplyScalar(k).add(to)), to);
+  }
+  hint();
+  ui.sync();
+
+  let last = performance.now();
+  app.frame = now => {
+    const dt = Math.min(.05, (now - last) / 1000);
+    last = now;
+    const a = van.step(dt), b = mover.step(dt);
+    if (app.after) app.after();
+    if (waiting !== null && !mover.fly && !mover.underVan()) { van.set('lift', waiting); waiting = null; ui.sync(); }
+    if (a) renderer.shadowMap.needsUpdate = true;
+    const glow = mover.underVan() ? 2.6 : mover.sit ? .5 : 0;
+    if (Math.abs(glow - lamp.intensity) > .01) { lamp.intensity += (glow - lamp.intensity) * Math.min(1, dt * 5); dirty = Math.max(dirty, 2); }
+    if (a || b || van.running) dirty = Math.max(dirty, 2);
+    if (!dirty) return;
+    dirty--;
+    look.render();
+    app.calls = renderer.info.render.calls;
+    frames++;
+    // drop resolution if the device cannot keep up
+    if (a || b) { slow = slow * .92 + dt * .08; if (frames > 50 && slow > .042 && pr > .8) { if (look.ao && pr <= 1.2) { look.ao = false; if (ui.tab === 'look') ui.draw(); } else { pr = Math.max(.8, pr * .8); app.resize(); } frames = 0; slow = 0; } }
+  };
+  renderer.setAnimationLoop(app.frame);
+  $('#load').classList.add('done');
+  setTimeout(() => $('#load').remove(), 500);
+  window.sienna = app;
+
+  // if the published page updates while it is open, keep the open tab, the chosen part and half-typed sizes
+  const SIZE = ['m-l', 'm-w', 'm-h'], hot = window.claude?.hot;
+  hot?.snapshot?.(() => ({ tab: ui.tab, part: van.selected, size: SIZE.map(i => document.getElementById(i)?.value ?? '') }));
+  const back = d => {
+    if (d?.part && van.get(d.part)) app.select(d.part); else if (d?.tab) ui.open(d.tab);
+    SIZE.forEach((i, n) => { const e = document.getElementById(i); if (e && d?.size?.[n]) e.value = d.size[n]; });
+  };
+  if (hot?.ready) hot.ready(back); else back(hot?.data);
+}
+
+boot().catch(e => {
+  console.error(e);
+  const gl = /WebGL|context/i.test(e.message);
+  $('#loadmsg').textContent = gl ? 'This page needs 3D graphics, and this browser has them turned off. Try another browser or device.' : `The van did not load (${e.message}). Check your connection and reload the page.`;
+});

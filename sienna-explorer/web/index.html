@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sienna Explorer</title>
+<meta name="claude:search" content="Walk around, open, lift and take apart a 3D 2003 Toyota Sienna: parts, exploded view, timing belt steps, x-ray, blueprint.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Walk around a 2003 Toyota Sienna, open the hood, lift it, and take it apart piece by piece.">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<link rel="modulepreload" href="vendor/three.module.js">
+<link rel="modulepreload" href="vendor/three.core.js">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="3D view of the van in a workshop. Drag to look around."></canvas>
+<header>
+  <h1>2003 Sienna</h1>
+  <div class="seg" id="mode" role="group" aria-label="How you move"></div>
+</header>
+<p id="hint" hidden></p>
+<div id="stick" hidden aria-hidden="true"><i></i></div>
+<aside id="panel" aria-label="Controls">
+  <button id="grip" type="button" aria-expanded="true" aria-controls="body"><span class="vh">Hide or show the panel</span></button>
+  <nav role="tablist" aria-label="Panel" id="tabs"></nav>
+  <div id="body"></div>
+</aside>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="cinema" aria-label="Clip"><video controls playsinline loop></video><form method="dialog"><button class="btn">Close</button></form></dialog>
+<div id="load"><div><p class="name">2003 Sienna</p><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Loading"><i></i></div><p id="loadmsg">Loading the van</p></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

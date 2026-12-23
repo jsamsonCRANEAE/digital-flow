@@ -1,0 +1,7 @@
+bpy
+numpy
+scipy
+scikit-image
+shapely
+manifold3d
+pillow
