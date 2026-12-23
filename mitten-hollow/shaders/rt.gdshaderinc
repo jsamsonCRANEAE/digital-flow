@@ -1,0 +1,150 @@
+// ---------------------------------------------------------------------------------------------
+// The ray tracer. The whole hollow lives in g_vox, a 512 x 128 x 512 grid of 25 cm cells:
+//   r = palette index (0 = air), g = how many cells you can safely jump in any direction.
+// Rays leap through empty air with those jumps, so even long ones take only a dozen or so steps.
+// It runs in ordinary shader code: no RTX card needed, and no screen-space guesswork.
+// ---------------------------------------------------------------------------------------------
+global uniform sampler3D g_vox;
+global uniform sampler2D g_pal;       // 256 x 1: albedo rgb, glow a
+global uniform sampler2D g_dyn;       // 32 x 2: moving friends as spheres (xyz r) and their colours
+global uniform sampler2D g_lamps;     // 32 x 2: lamp position + range, colour * energy
+global uniform sampler2D g_lampgrid;  // 16 x 16: the four lamps that matter in each 8 m square
+global uniform vec4 g_rt;             // x bounce rays, y sun rays, z second-bounce shadows, w night glow
+global uniform vec4 g_sun;
+global uniform vec4 g_ambient;
+global uniform vec4 g_sky_top;
+global uniform vec4 g_sky_low;
+global uniform vec3 g_sun_dir;
+global uniform float g_night;
+global uniform vec4 g_focus;   // where you are, and how wide a window to keep clear in front of you
+const vec3 VO = vec3(-64.0, -4.0, -70.0);
+const float VS = 0.25;
+
+float hash3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+// Interleaved gradient noise: neighbours always disagree, but no pattern shows.
+float grain(ivec2 p) { return fract(52.9829189 * fract(dot(vec2(float(p.x & 1023), float(p.y & 1023)), vec2(0.06711056, 0.00583715)))); }
+vec3 rt_sky(vec3 d) {
+	vec3 c = mix(g_sky_low.rgb, g_sky_top.rgb, smoothstep(-0.05, 0.65, d.y));
+	return c + g_sun.rgb * pow(max(dot(d, g_sun_dir), 0.0), 24.0) * 0.6;
+}
+// How solid something between the lens and you should be: 0 right in front of you, 1 outside the window. v and f are in view space.
+float rt_veil(vec3 v, vec3 f, float wide) {
+	float t = v.z / min(f.z, -0.01);
+	if (wide <= 0.0 || t > 0.86) { return 1.0; }
+	wide *= 1.0 + 4.0 * (1.0 - t) * (1.0 - t);      // the nearer it is to the lens, the more of it goes
+	return smoothstep(wide, wide * 1.7, length((v.xy / max(t, 0.02) - f.xy) * vec2(1.0, 0.72)));
+}
+// Returns distance in metres, or -1.0 for a miss. `cell` and `n` describe what was hit.
+float rt_trace(vec3 ro, vec3 rd, float tmax, int steps, out int id, out vec3 n) {
+	id = 0; n = vec3(0.0, 1.0, 0.0);
+	rd = mix(rd, vec3(1e-5), lessThan(abs(rd), vec3(1e-5)));
+	vec3 p = (ro - VO) / VS; vec3 inv = 1.0 / rd; vec3 up = step(vec3(0.0), rd);
+	float t = 0.0; float lim = tmax / VS; bool out_yet = false;
+	for (int i = 0; i < steps; i++) {
+		vec3 c = floor(p + rd * t);
+		if (any(lessThan(c, vec3(0.0))) || any(greaterThanEqual(c, vec3(512.0, 128.0, 512.0))) || t > lim) { return -1.0; }
+		vec2 s = texelFetch(g_vox, ivec3(c), 0).rg * 255.0;
+		float r = 1.0;
+		if (s.r > 0.5) {
+			// fine models poke out of the coarse grid, so a ray may begin inside a filled cell: let it leave first
+			if (out_yet || t > 2.6) { id = int(s.r + 0.5); return t * VS; }
+		} else { out_yet = true; r = max(1.0, floor(s.g + 0.5)); }
+		vec3 e = (c + mix(vec3(1.0 - r), vec3(r), up) - p) * inv;
+		float m = min(e.x, min(e.y, e.z));
+		n = -sign(rd) * vec3(lessThanEqual(e, vec3(m)));
+		t = max(m, t) + 0.0015;
+	}
+	return -1.0;
+}
+bool rt_blocked(vec3 ro, vec3 rd, float tmax, int steps) { int id; vec3 n; return rt_trace(ro, rd, tmax, steps, id, n) >= 0.0; }
+
+void rt_basis(vec3 n, out vec3 a, out vec3 b) {
+	a = normalize(abs(n.y) < 0.9 ? cross(n, vec3(0.0, 1.0, 0.0)) : cross(n, vec3(1.0, 0.0, 0.0))); b = cross(n, a);
+}
+// Sun: a few rays spread over the sun's disc give shadows that are crisp at the root and soften with distance.
+float rt_sun(vec3 p, vec3 n, float b) {
+	if (g_rt.y < 0.5 || g_sun.a < 0.01) { return 1.0; }
+	if (dot(n, g_sun_dir) < -0.3) { return 1.0; }
+	int cnt = int(g_rt.y); vec3 a; vec3 c; rt_basis(g_sun_dir, a, c);
+	float v = 0.0;
+	for (int i = 0; i < cnt; i++) {
+		float u = (float(i) + b) / float(cnt); float ph = (float(i) * 0.618 + b * 3.7) * 6.2832; float r = sqrt(u) * 0.026;
+		v += rt_blocked(p + n * 0.03, normalize(g_sun_dir + (a * cos(ph) + c * sin(ph)) * r), 70.0, 56) ? 0.0 : 1.0;
+	}
+	return v / float(cnt);
+}
+vec3 rt_hit_light(vec3 hp, vec3 hn, int id, float b) {
+	vec4 m = texelFetch(g_pal, ivec2(id, 0), 0);
+	float s = max(dot(hn, g_sun_dir), 0.0);
+	if (s > 0.0 && g_rt.z > 0.5) { s *= rt_blocked(hp + hn * 0.06, g_sun_dir, 40.0, 28) ? 0.0 : 1.0; }
+	else { s *= 0.6; }
+	return min(m.rgb * (g_sun.rgb * s + g_ambient.rgb * 0.42) + m.rgb * m.a * (1.4 + 2.6 * g_night), vec3(1.3));   // capped: one lucky ray must not make a firefly
+}
+// Bounce light: cosine-spread rays find sky, sunlit snow, warm windows or dark corners.
+vec3 rt_gi(vec3 p, vec3 n, float b, float dist) {
+	int cnt = int(g_rt.x + 0.5);
+	if (cnt < 1) { return mix(g_ambient.rgb * 0.75 + g_sun.rgb * 0.16, rt_sky(vec3(0.0, 0.7, 0.7)) * 0.9, n.y * 0.5 + 0.5); }
+	if (dist > 45.0) { cnt = max(1, cnt / 2); }
+	vec3 a; vec3 c; rt_basis(n, a, c); vec3 acc = vec3(0.0);
+	vec3 open = rt_sky(normalize(n + vec3(0.0, 0.35, 0.0)));      // rays that escape all share one smooth answer: far less grain
+	for (int i = 0; i < cnt; i++) {
+		float u = (float(i) + b) / float(cnt); float ph = (float(i) * 0.618034 + b * 5.0) * 6.2832;
+		vec3 d = normalize((a * cos(ph) + c * sin(ph)) * sqrt(u) + n * sqrt(max(0.02, 1.0 - u)));
+		int id; vec3 hn; float t = rt_trace(p + n * 0.03, d, 16.0, 30, id, hn);
+		acc += t < 0.0 ? open : rt_hit_light(p + n * 0.03 + d * t, hn, id, b);
+	}
+	return acc / float(cnt);
+}
+// Lamps: one shadow ray each, aimed at a random point on the bulb.
+vec3 rt_lamps(vec3 p, vec3 n, float b) {
+	ivec2 g = ivec2(floor((p.xz - VO.xz) / 8.0));
+	if (g.x < 0 || g.y < 0 || g.x > 15 || g.y > 15) { return vec3(0.0); }
+	vec4 ids = texelFetch(g_lampgrid, g, 0) * 255.0; vec3 acc = vec3(0.0);
+	for (int i = 0; i < 4; i++) {
+		int k = int(ids[i] + 0.5) - 1; if (k < 0) { break; }
+		vec4 L = texelFetch(g_lamps, ivec2(k, 0), 0); vec3 col = texelFetch(g_lamps, ivec2(k, 1), 0).rgb;
+		vec3 d = L.xyz + (vec3(b, fract(b * 7.3), fract(b * 3.1)) - 0.5) * 0.22 - p; float r = length(d); d /= r;
+		float w = clamp((dot(n, d) + 0.15) / 1.15, 0.0, 1.0);
+		if (r > L.w || w <= 0.0) { continue; }
+		float f = 1.0 - pow(r / L.w, 4.0); f = f * f / (1.0 + 0.55 * r * r) * w;
+		if (f > 0.002 && !rt_blocked(p + n * 0.05, d, r - 0.75, 24)) { acc += col * f; }
+	}
+	return acc;
+}
+// Moving friends are spheres to the tracer: contact shade under boots, and shapes in the ice.
+float rt_dyn_shade(vec3 p, vec3 n) {
+	float o = 1.0;
+	for (int i = 0; i < 18; i++) {
+		vec4 s = texelFetch(g_dyn, ivec2(i, 0), 0); if (s.w <= 0.0) { break; }
+		vec3 d = s.xyz - p; float d2 = dot(d, d);
+		if (d2 < s.w * s.w * 40.0) { o *= 1.0 - clamp(max(dot(n, d), 0.0) / sqrt(d2) * s.w * s.w / d2, 0.0, 0.85); }
+	}
+	return o;
+}
+float rt_dyn_trace(vec3 ro, vec3 rd, float tmax, out vec3 col, out vec3 n) {
+	float best = tmax; col = vec3(0.0); n = vec3(0.0, 1.0, 0.0);
+	for (int i = 0; i < 18; i++) {
+		vec4 s = texelFetch(g_dyn, ivec2(i, 0), 0); if (s.w <= 0.0) { break; }
+		vec3 oc = ro - s.xyz; float b = dot(oc, rd); float h = b * b - dot(oc, oc) + s.w * s.w;
+		if (h > 0.0) { float t = -b - sqrt(h); if (t > 0.02 && t < best) { best = t; col = texelFetch(g_dyn, ivec2(i, 1), 0).rgb; n = normalize(oc + rd * t); } }
+	}
+	return best < tmax ? best : -1.0;
+}
+// Keep a shading texel at least ~1.5 screen pixels wide so distant surfaces do not shimmer.
+float texel_for(float base, float dist, float proj, float vh) {
+	return base * exp2(ceil(max(0.0, log2(max(1e-5, dist * 3.0 / (abs(proj) * vh) / base)))));
+}
+vec3 face_snap(vec3 p, vec3 n, float ts) {
+	vec3 c = (floor(p / ts - n * 0.5) + 0.5) * ts;
+	return c + n * dot(p - c, n);
+}
+ivec2 face_px(vec3 p, vec3 n, float ts) {
+	vec3 a = abs(n); vec2 q = a.y > 0.5 ? p.xz : (a.x > 0.5 ? p.zy : p.xy);
+	return ivec2(floor(q / ts + 0.01));
+}
+// A soft line where one cube ends and the next begins. Fades out before it can shimmer.
+float cube_edge(vec3 p, vec3 n, float s, float dist, float proj, float vh) {
+	vec3 q = abs(fract(p / s + 0.0005) - 0.5) * 2.0 * (1.0 - step(0.5, abs(n)));
+	float px = s * abs(proj) * vh * 0.5 / max(dist, 0.01);          // cube size on screen, in pixels
+	return smoothstep(0.78, 1.0, max(q.x, max(q.y, q.z))) * smoothstep(5.0, 16.0, px);
+}

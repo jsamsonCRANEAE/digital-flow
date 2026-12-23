@@ -1,6 +1,6 @@
 class_name UI
 extends CanvasLayer
-## Paper-soft panels, a small HUD, speech bubbles and menus. Built in code; works with mouse or gamepad.
+## Pixel-cornered paper panels, a small HUD, speech bubbles and menus. Built in code; works with mouse or gamepad.
 
 const INK := Color("3b3350"); const PAPER := Color("fff8ec"); const ROSE := Color("d9534a"); const PINE := Color("3f7f6b"); const SKY := Color("4a78c4"); const MUTE := Color("8a8098")
 var root: Control; var frost: ColorRect; var frost_mat: ShaderMaterial; var _frost := 0.0
@@ -8,22 +8,46 @@ var fonts := {}; var hud: Control; var prompt: PanelContainer; var prompt_l: Lab
 var list_p: PanelContainer; var list_box: VBoxContainer; var ammo: Control; var dot: Control; var score_p: Control; var s_l: Label; var s_r: Label; var s_t: Label; var big_l: Label; var ban: PanelContainer; var ban_a: Label; var ban_b: Label; var _ban := 0.0
 var _hit := 0.0; var bubbles := {}; var title: Control; var menu: Control; var _menu_name := ""; var _back: Callable; var list_open := true; var _ammo_pop := 0.0; var _last_ammo := 0; var hint: Label
 
-func font(w: int) -> Font:
+func font(w: int) -> Font:       # one readable pixel face for everything; the chunky one is only for the name on the door
+	if w < 900: return preload("res://fonts/Jersey15.ttf")
 	if not fonts.has(w):
-		var f := FontVariation.new(); f.base_font = load("res://fonts/Fredoka.ttf"); f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): w}; fonts[w] = f
+		var f := FontVariation.new(); f.base_font = preload("res://fonts/PixelifySans.ttf"); var ts := TextServerManager.get_primary_interface(); f.variation_opentype = {ts.name_to_tag("wght"): 700}; f.opentype_features = {ts.name_to_tag("liga"): 0}; fonts[w] = f
 	return fonts[w]
-static func sb(c: Color, r := 18, pad := 14, shadow := 8) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new(); s.bg_color = c; s.set_corner_radius_all(r); s.set_content_margin_all(pad); s.content_margin_left = pad * 1.35; s.content_margin_right = pad * 1.35
-	s.shadow_color = Color(0.1, 0.1, 0.25, 0.22 if shadow > 0 else 0.0); s.shadow_size = shadow; s.shadow_offset = Vector2(0, shadow * 0.4); s.anti_aliasing = true; s.corner_detail = 10; return s
+const U := 4                     # one interface pixel
+static var _skins := {}
+## A panel with stair-stepped corners, a lit top edge, a shaded bottom edge and a hard little shadow.
+static func sb(c: Color, r := 18, pad := 14, shadow := 8, edge := Color(0, 0, 0, 0), grow := 0) -> StyleBoxTexture:
+	var cut: Array = [3, 2, 1] if r >= 24 else ([2, 1] if r >= 12 else [1]); var n := cut.size(); var m := (n + 2) * U; var sh := U if shadow > 0 else 0; var w := m * 2 + U
+	var key := [c, n, sh, edge]
+	if not _skins.has(key):
+		var im := Image.create(w, w + sh, false, Image.FORMAT_RGBA8); var k := w / U
+		for y in k: for x in k:
+			var ex := mini(x, k - 1 - x); var ey := mini(y, k - 1 - y); var ins: int = cut[ey] if ey < n else 0
+			if ex < ins: continue
+			if sh > 0: im.fill_rect(Rect2i(x * U, y * U + sh, U, U), Color(0.12, 0.10, 0.25, 0.30 * c.a))
+		for y in k: for x in k:
+			var ex := mini(x, k - 1 - x); var ey := mini(y, k - 1 - y); var ins: int = cut[ey] if ey < n else 0
+			if ex < ins: continue
+			var up_in: int = (cut[ey - 1] if ey - 1 < n else 0) if ey > 0 else 99; var rim := ex == ins or ex < up_in; var q := c
+			if rim and edge.a > 0.0: q = edge
+			elif rim and c.a > 0.0: q = c.darkened(0.16) if y > k / 2 else (c.lightened(0.35) if y < n + 1 and (ey == 0 or ex < up_in) else c)
+			im.fill_rect(Rect2i(x * U, y * U, U, U), q)
+		_skins[key] = ImageTexture.create_from_image(im)
+	var s := StyleBoxTexture.new(); s.texture = _skins[key]; s.texture_margin_left = m; s.texture_margin_right = m; s.texture_margin_top = m; s.texture_margin_bottom = m + sh
+	s.expand_margin_bottom = sh + grow; s.expand_margin_left = grow; s.expand_margin_right = grow; s.expand_margin_top = grow
+	s.set_content_margin_all(pad); s.content_margin_left = pad * 1.35; s.content_margin_right = pad * 1.35; return s
+## A round blob made of squares.
+static func disc(ci: CanvasItem, c: Vector2, n: int, u: float, col: Color) -> void:
+	for y in range(-n, n + 1): var h := floorf(sqrt((n + 0.4) * (n + 0.4) - y * y)); ci.draw_rect(Rect2(c.x - (h + 0.5) * u, c.y + (y - 0.5) * u, (2 * h + 1) * u, u), col)
 func label(t: String, sz: int, c := INK, w := 500) -> Label:
-	var l := Label.new(); l.text = t; l.add_theme_font_override("font", font(w)); l.add_theme_font_size_override("font_size", sz); l.add_theme_color_override("font_color", c); return l
+	var l := Label.new(); l.text = t; l.add_theme_font_override("font", font(w)); l.add_theme_font_size_override("font_size", sz if w >= 900 else roundi(sz * 1.2)); l.add_theme_color_override("font_color", c); return l
 func panel(c := PAPER, r := 18, pad := 14) -> PanelContainer:
 	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", sb(c, r, pad)); p.mouse_filter = Control.MOUSE_FILTER_IGNORE; return p
 
 func button(t: String, cb: Callable, primary := false, sz := 22) -> Button:
-	var b := Button.new(); b.text = t; b.add_theme_font_override("font", font(600)); b.add_theme_font_size_override("font_size", sz)
+	var b := Button.new(); b.text = t; b.add_theme_font_override("font", font(600)); b.add_theme_font_size_override("font_size", roundi(sz * 1.2))
 	var base := ROSE if primary else PAPER; var ink := Color.WHITE if primary else INK
-	var foc := sb(Color(0, 0, 0, 0), 24, 11, 0); foc.set_border_width_all(3); foc.border_color = Color("f0b040"); foc.draw_center = false; foc.set_expand_margin_all(3)
+	var foc := sb(Color(0, 0, 0, 0), 22, 11, 0, Color("f0b040"), U)
 	for s: Array in [["normal", base], ["hover", base.lightened(0.10) if primary else Color("ffe9c9")], ["pressed", base.darkened(0.08)], ["disabled", Color(base, 0.5)]]: b.add_theme_stylebox_override(s[0], sb(s[1], 22, 11, 5))
 	b.add_theme_stylebox_override("focus", foc)
 	for s in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: b.add_theme_color_override(s, ink)
@@ -31,14 +55,14 @@ func button(t: String, cb: Callable, primary := false, sz := 22) -> Button:
 
 func setup() -> void:
 	layer = 5
-	root = Control.new(); root.set_anchors_preset(Control.PRESET_FULL_RECT); root.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(root)
+	root = Control.new(); root.set_anchors_preset(Control.PRESET_FULL_RECT); root.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; add_child(root)
 	frost = ColorRect.new(); frost.set_anchors_preset(Control.PRESET_FULL_RECT); frost.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frost_mat = ShaderMaterial.new(); frost_mat.shader = preload("res://shaders/frost.gdshader"); frost_mat.set_shader_parameter("noise_tex", G.noise_tex); frost.material = frost_mat; root.add_child(frost)
 	hud = Control.new(); hud.set_anchors_preset(Control.PRESET_FULL_RECT); hud.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(hud)
 	dot = Control.new(); dot.set_anchors_preset(Control.PRESET_CENTER); dot.mouse_filter = Control.MOUSE_FILTER_IGNORE; dot.draw.connect(_draw_dot); hud.add_child(dot)
 	ammo = Control.new(); ammo.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); ammo.mouse_filter = Control.MOUSE_FILTER_IGNORE; ammo.draw.connect(_draw_ammo); hud.add_child(ammo)
 	prompt = panel(PAPER, 20, 9); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); prompt.add_child(h)
-	prompt_k = label("E", 18, Color.WHITE, 700); prompt_k.add_theme_stylebox_override("normal", sb(ROSE, 9, 4, 0)); h.add_child(prompt_k); prompt_l = label("", 20, INK, 500); h.add_child(prompt_l)
+	prompt_k = label("E", 18, Color.WHITE, 700); prompt_k.add_theme_stylebox_override("normal", sb(ROSE, 9, 5, 0)); h.add_child(prompt_k); prompt_l = label("", 20, INK, 500); h.add_child(prompt_l)
 	_dock(prompt, Control.PRESET_CENTER_BOTTOM, Vector2(0, -74)); prompt.visible = false
 	toast_p = panel(Color(INK, 0.86), 20, 10); toast_l = label("", 21, Color.WHITE, 500); toast_p.add_child(toast_l); _dock(toast_p, Control.PRESET_CENTER_BOTTOM, Vector2(0, -136)); toast_p.modulate.a = 0.0
 	list_p = panel(Color(PAPER, 0.93), 18, 13); list_box = VBoxContainer.new(); list_box.add_theme_constant_override("separation", 3); list_p.add_child(list_box); list_p.position = Vector2(22, 20); hud.add_child(list_p)
@@ -88,32 +112,33 @@ func refresh_list() -> void:
 		var s: String = t[1] + ("" if n <= 1 or ok else "  %d/%d" % [G.main.count(t[0]), n])
 		var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 8)
 		var ic := Control.new(); ic.custom_minimum_size = Vector2(16, 22); ic.draw.connect(func() -> void:
-			if ok: ic.draw_circle(Vector2(8, 12), 8, PINE); ic.draw_polyline([Vector2(4, 12), Vector2(7, 15.5), Vector2(12, 8.5)], Color.WHITE, 2.4, true)
-			else: ic.draw_arc(Vector2(8, 12), 6.6, 0, TAU, 24, Color(MUTE, 0.8), 2.0, true))
+			ic.draw_rect(Rect2(1, 5, 14, 14), PINE if ok else Color(MUTE, 0.75))
+			if not ok: ic.draw_rect(Rect2(3, 7, 10, 10), PAPER)
+			else: for q: Vector2 in [Vector2(3, 11), Vector2(5, 13), Vector2(7, 11), Vector2(9, 9), Vector2(11, 7)]: ic.draw_rect(Rect2(q, Vector2(2, 3)), Color.WHITE))
 		row.add_child(ic); row.add_child(label(s, 17, MUTE if ok else INK, 500)); list_box.add_child(row)
 	list_p.reset_size.call_deferred()
 
 func _draw_dot() -> void:
 	var on := G.player.charge >= 0.0
-	dot.draw_circle(Vector2.ZERO, 3.4 if on else 2.4, Color(1, 1, 1, 0.95 if on else 0.6), true, -1, true); dot.draw_arc(Vector2.ZERO, 4.2 if on else 3.2, 0, TAU, 20, Color(INK, 0.35), 1.4, true)
-	if on: dot.draw_arc(Vector2.ZERO, 15, -PI / 2, -PI / 2 + TAU * G.player.charge, 40, Color("ffb35c"), 4.0, true)
+	disc(dot, Vector2.ZERO, 1, 3.0 if on else 2.0, Color(INK, 0.35)); dot.draw_rect(Rect2(-2, -2, 4, 4) if on else Rect2(-1.5, -1.5, 3, 3), Color(1, 1, 1, 0.95 if on else 0.75))
+	if on: # sixteen little squares light up as you wind up
+		for i in 16: var a := -PI / 2 + TAU * i / 16.0; dot.draw_rect(Rect2((Vector2(cos(a), sin(a)) * 17).snapped(Vector2(2, 2)) - Vector2(2, 2), Vector2(4, 4)), Color("ffb35c") if i < G.player.charge * 16.0 else Color(1, 1, 1, 0.22))
 	if _hit > 0.0:
-		for a: float in [PI / 4, 3 * PI / 4, 5 * PI / 4, 7 * PI / 4]: var d := Vector2(cos(a), sin(a)); dot.draw_line(d * (12 + 10 * (1 - _hit)), d * (20 + 12 * (1 - _hit)), Color(ROSE, _hit), 3.5, true)
+		for a: float in [PI / 4, 3 * PI / 4, 5 * PI / 4, 7 * PI / 4]: for i in 3: dot.draw_rect(Rect2(Vector2(cos(a), sin(a)) * (13 + i * 5 + 10 * (1 - _hit)) - Vector2(2, 2), Vector2(4, 4)), Color(ROSE, _hit))
 
 func _draw_ammo() -> void:
 	var n := G.player.ammo; var m := G.player.max_ammo()
 	for i in m:
-		var c := Vector2(-44 - (m - 1 - i) * 33, -42); var full := i < n
-		var r := 13.0 + (5.0 * _ammo_pop if i == n - 1 else 0.0)
-		ammo.draw_circle(c + Vector2(0, 2.5), r, Color(INK, 0.22), true, -1, true)
-		if full: ammo.draw_circle(c, r, Color("c9d8f2"), true, -1, true); ammo.draw_circle(c + Vector2(-1.2, -1.6), r - 2.2, Color.WHITE, true, -1, true)
-		else: ammo.draw_circle(c, r - 2, Color(1, 1, 1, 0.22), true, -1, true)
-		if i == n and G.player.pack_t >= 0.0: ammo.draw_arc(c, r - 1, -PI / 2, -PI / 2 + TAU * clampf(G.player.pack_t / 0.5, 0, 1), 28, Color("ffb35c"), 4.0, true)
+		var c := Vector2(-44 - (m - 1 - i) * 33, -42); var u := 3.0 + (1.0 * _ammo_pop if i == n - 1 else 0.0)
+		disc(ammo, c + Vector2(0, 3), 4, u, Color(INK, 0.25))
+		if i < n: disc(ammo, c, 4, u, Color("b9cbee")); disc(ammo, c + Vector2(-u * 0.5, -u * 0.5), 3, u, Color.WHITE)
+		else: disc(ammo, c, 4, u, Color(1, 1, 1, 0.20))
+		if i == n and G.player.pack_t >= 0.0: disc(ammo, c, int(clampf(G.player.pack_t / 0.5, 0, 1) * 4.0), u, Color("ffd9a0"))
 
 func say(k: Kid, t: String, d: float) -> void:
 	if bubbles.has(k): bubbles[k].p.queue_free()
 	var p := panel(PAPER, 16, 9); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", -3); v.add_child(label(k.kname, 13, (k.look.coat as Color).darkened(0.2), 700)); v.add_child(label(t, 17, INK, 500)); p.add_child(v); hud.add_child(p); hud.move_child(p, 0)
-	p.draw.connect(func() -> void: var c := Vector2(p.size.x / 2, p.size.y); p.draw_colored_polygon([c + Vector2(-9, -1), c + Vector2(9, -1), c + Vector2(0, 11)], PAPER))
+	p.draw.connect(func() -> void: var c := Vector2(p.size.x / 2, p.size.y); for i in 3: p.draw_rect(Rect2(c + Vector2(-10 + i * 4, i * 4), Vector2(20 - i * 8, 4)), PAPER))
 	bubbles[k] = {"p": p, "t": d, "d": d}
 
 func _process(dt: float) -> void:
@@ -156,7 +181,7 @@ func focus_first() -> void:
 
 func show_title() -> void:
 	var v := _open("title", Control.PRESET_CENTER_LEFT, Vector2(78, 0), 300)
-	var a := label("Mitten\nHollow", 88, Color.WHITE, 700); a.add_theme_constant_override("line_spacing", -26); a.add_theme_color_override("font_shadow_color", Color(INK, 0.5)); a.add_theme_constant_override("shadow_offset_y", 5); a.add_theme_constant_override("shadow_outline_size", 14); v.add_child(a)
+	var a := label("Mitten\nHollow", 96, Color.WHITE, 900); a.add_theme_constant_override("line_spacing", -34); a.add_theme_color_override("font_outline_color", Color("3a3150")); a.add_theme_constant_override("outline_size", 20); a.add_theme_color_override("font_shadow_color", Color(INK, 0.5)); a.add_theme_constant_override("shadow_outline_size", 20); a.add_theme_constant_override("shadow_offset_y", 7); a.add_theme_constant_override("shadow_offset_x", 0); v.add_child(a)
 	var s := label("A snow day with nowhere to be.", 22, Color.WHITE, 500); s.add_theme_color_override("font_outline_color", Color(INK, 0.55)); s.add_theme_constant_override("outline_size", 7); v.add_child(s)
 	var g := Control.new(); g.custom_minimum_size.y = 8; v.add_child(g)
 	var b := button("Go outside", G.main.start_play, true, 26); v.add_child(b)
@@ -190,18 +215,20 @@ func _row(v: Control, t: String, c: Control) -> void:
 func _slider(key: String, lo: float, hi: float) -> HSlider:
 	var s := HSlider.new(); s.min_value = lo; s.max_value = hi; s.step = 0.05; s.value = G.cfg[key]; s.custom_minimum_size.y = 34
 	var a := sb(Color("e6d5bb"), 6, 4, 0); var f := sb(ROSE, 6, 4, 0); s.add_theme_stylebox_override("slider", a); s.add_theme_stylebox_override("grabber_area", f); s.add_theme_stylebox_override("grabber_area_highlight", f)
-	var im := Image.create(26, 26, false, Image.FORMAT_RGBA8)
-	for y in 26: for x in 26: var d := Vector2(x - 12.5, y - 12.5).length(); im.set_pixel(x, y, Color(Color.WHITE if d < 9.0 else ROSE, clampf(12.5 - d, 0, 1)))
+	var im := Image.create(24, 24, false, Image.FORMAT_RGBA8)
+	for y in 6: for x in 6: var e := mini(mini(x, 5 - x), mini(y, 5 - y)); if mini(x, 5 - x) + mini(y, 5 - y) > 0: im.fill_rect(Rect2i(x * 4, y * 4, 4, 4), Color.WHITE if e > 0 else ROSE)
 	var tx := ImageTexture.create_from_image(im); for n in ["grabber", "grabber_highlight", "grabber_disabled"]: s.add_theme_icon_override(n, tx)
 	s.value_changed.connect(func(x: float) -> void: G.cfg[key] = x; G.sfx.apply(); G.main.save_cfg()); return s
 func _cycle(key: String, names: Array, after := Callable()) -> Button:
 	var b: Button; var cur := func() -> int: return int(G.cfg[key])
 	b = button(names[cur.call()], func() -> void: G.cfg[key] = (cur.call() + 1) % names.size() if not G.cfg[key] is bool else not G.cfg[key]; b.text = names[cur.call()]; G.main.save_cfg(); if after.is_valid(): after.call(), false, 18); return b
 func show_settings(back: Callable) -> void:
-	var v := _open("settings", Control.PRESET_CENTER, Vector2.ZERO, 520); v.add_child(label("Settings", 30, INK, 700)); var ms := _slider("music", 0, 1)
+	var v := _open("settings", Control.PRESET_CENTER, Vector2.ZERO, 560); v.add_theme_constant_override("separation", 5); v.add_child(label("Settings", 30, INK, 700)); var ms := _slider("music", 0, 1)
 	_row(v, "Music", ms); _row(v, "Sounds", _slider("sound", 0, 1)); _row(v, "Look speed", _slider("sens", 0.2, 2.5)); _row(v, "Flip up/down look", _cycle("invert", ["Off", "On"]))
 	_row(v, "Aim help", _cycle("aim_help", ["Off", "On"])); _row(v, "Time of day", _cycle("time", ["Drifts by", "Golden hour", "Dusk", "Starry night"]))
-	_row(v, "Screen", _cycle("fullscreen", ["Window", "Full screen"], G.main.apply_cfg)); _row(v, "Picture quality", _cycle("quality", ["Light", "Cozy", "Lavish"], G.main.apply_cfg))
+	_row(v, "Screen", _cycle("fullscreen", ["Window", "Full screen"], G.main.apply_cfg)); _row(v, "Picture", _cycle("quality", ["Light", "High", "Ultra", "Extreme"], G.main.apply_cfg))
+	_row(v, "Motion blur", _cycle("blur", ["Off", "Soft", "Full"], G.main.apply_cfg)); _row(v, "Lens focus and foreground", _cycle("lens", ["Off", "On"])); _row(v, "Keep it smooth", _cycle("smooth", ["Off", "On"], G.main.apply_cfg))
+	if not G.rays.fancy: v.add_child(label("This PC is using the simple renderer: no traced light or motion blur.", 15, MUTE, 500))
 	var b := button("Back", back, true); v.add_child(b); _back = back; _focus(ms)
 
 func show_wardrobe() -> void:
@@ -212,10 +239,8 @@ func show_wardrobe() -> void:
 		for i in q[2].size():
 			var b := Button.new(); b.custom_minimum_size = Vector2(38, 38); var col: Color = q[2][i]; var key: String = q[1]
 			for s in ["normal", "hover", "pressed"]:
-				var x := sb(col, 19, 4, 3); if G.cfg[key] == i: x.set_border_width_all(4); x.border_color = INK
-				elif s == "hover": x.set_border_width_all(3); x.border_color = Color.WHITE
-				b.add_theme_stylebox_override(s, x)
-			var fx := sb(col, 19, 4, 0); fx.set_border_width_all(4); fx.border_color = Color("f0b040"); b.add_theme_stylebox_override("focus", fx)
+				b.add_theme_stylebox_override(s, sb(col, 14, 4, 3, INK if G.cfg[key] == i else (Color.WHITE if s == "hover" else Color(0, 0, 0, 0))))
+			b.add_theme_stylebox_override("focus", sb(Color(0, 0, 0, 0), 14, 4, 0, Color("f0b040"), U))
 			b.pressed.connect(func() -> void: G.cfg[key] = i; G.sfx.ui("click"); G.main.save_cfg(); G.main.dress_player(); show_wardrobe()); h.add_child(b)
 	c.add_child(label("Hat", 18, MUTE.darkened(0.15), 600)); c.add_child(_cycle("hat", G.HATS, G.main.dress_player))
 	var bk := func() -> void: G.main.wardrobe(false); show_title()

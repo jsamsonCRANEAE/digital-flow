@@ -14,7 +14,7 @@ func setup(p: Vector3) -> void:
 		for z: float in [-0.3, 0.35]: m.cyl(Vector3(s * 0.22, 0.03, z), Vector3(s * 0.21, 0.17, z), 0.02, 0.02, red, 6)
 	m.tube([Vector3(-0.20, 0.27, -0.70), Vector3(0.20, 0.27, -0.70)], 0.022, red, 6)
 	m.tube([Vector3(-0.19, 0.27, -0.70), Vector3(-0.10, 0.33, -0.42), Vector3(0.0, 0.36, -0.33), Vector3(0.10, 0.33, -0.42), Vector3(0.19, 0.27, -0.70)], 0.012, Color("e9dcc3"), 5)
-	add_child(m.node(G.soft_mat))
+	add_child(m.cubes(0.035, G.soft_mat))
 
 func mount(p: Player) -> void:
 	rider = p; p.mode = "sled"; p.sled = self; p.charge = -1.0; vel = maxf(vel, 1.2); slow = 0.0; top_y = position.y; air = false; vy = 0.0
@@ -61,7 +61,10 @@ func step(dt: float) -> void:
 			var steps := int(vel * dt / 0.07) + 1
 			for i in steps: var o := G.fwd(yaw) * vel * dt * i / steps; G.trails.dab(position + r - o, 0.055, 0.7); G.trails.dab(position - r - o, 0.055, 0.7)
 			if vel > 3.0:
-				for s: float in [-1.0, 1.0]: G.fx.kick(position + r * s + Vector3.UP * 0.06, G.fwd(yaw) * vel * 0.5 + r * s * (6.0 + absf(steer) * 10.0), 1 + int(vel > 9.0), 0.14 + 0.012 * vel)
+				for s: float in [-1.0, 1.0]: # low plumes thrown outwards, so the spray never hides the rider
+					var away := r * s * (9.0 + absf(steer) * 12.0)
+					if Engine.get_physics_frames() % 2 == 0: G.fx.kick(position + r * s * 1.3 + Vector3.UP * 0.04, G.fwd(yaw) * vel * 1.6 + away, 1, 0.07 + 0.006 * vel)
+					if randf() < vel * dt * 1.1: G.fx.emit(Fx.CLUMP, position + r * s * 1.4 + Vector3.UP * 0.05, G.fwd(yaw) * vel * 0.55 + away * 0.5 + Vector3.UP * randf_range(0.8, 1.9), 0.6, randf_range(0.03, 0.06), 9.0, 0.6)
 		rider.position = position + Vector3.UP * 0.16; rider.yaw = yaw; rider.vel = G.fwd(yaw) * vel
 		rider.P.bz = G.damp(rider.P.bz, -steer * 0.30, 6.0, dt)
 		rider.cam_yaw = G.damp_ang(rider.cam_yaw, yaw, 2.6, dt); rider.cam_pitch = G.damp(rider.cam_pitch, -0.20, 1.6, dt)

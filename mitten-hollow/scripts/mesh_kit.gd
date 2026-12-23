@@ -159,6 +159,10 @@ func append(o: MK, xf: Transform3D) -> MK:
 	for i in o.ix: ix.append(i + base)
 	return self
 
+func scaled(k: float) -> MK:
+	for i in v.size(): v[i] *= k
+	return self
+
 func mesh(mat: Material = null) -> ArrayMesh:
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
@@ -173,4 +177,15 @@ func node(mat: Material, shadow := true) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh(mat)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+## Colour one cube of the grid, by its cell. Whatever is drawn last wins.
+func dot(c: Vector3i, s: float, col: Color, emit := 0.0) -> MK:
+	return box(Transform3D(Basis(), (Vector3(c) + Vector3.ONE * 0.5) * s), Vector3.ONE * s * 0.46, s * 0.01, col, emit)
+
+## The same shape, built from little cubes `s` metres wide.
+func cubes(s: float, mat: Material, shadow := true) -> MeshInstance3D:
+	var mi := MeshInstance3D.new(); mi.mesh = Vox.new().sample(self, s).mesh(s, mat)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.layers = 3 if shadow else 1   # layer 2 = seen by the sun's shadow map; everything still is in the ray grid
 	return mi

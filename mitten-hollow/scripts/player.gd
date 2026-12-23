@@ -11,10 +11,10 @@ func _ready() -> void:
 	cam = Camera3D.new(); cam.fov = 58; cam.near = 0.08; cam.far = 420; get_parent().add_child.call_deferred(cam)
 	G.cam = cam
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D
-	var sm := SphereMesh.new(); sm.radius = 0.035; sm.height = 0.07; sm.radial_segments = 8; sm.rings = 4; mm.mesh = sm; mm.instance_count = 26
+	var sm := BoxMesh.new(); sm.size = Vector3.ONE * 0.055; mm.mesh = sm; mm.instance_count = 26
 	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color(1.0, 0.62, 0.35, 0.85); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.disable_fog = true
 	dots = MultiMeshInstance3D.new(); dots.multimesh = mm; dots.material_override = m; dots.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; dots.top_level = true; dots.visible = false; add_child(dots)
-	var t := TorusMesh.new(); t.inner_radius = 0.2; t.outer_radius = 0.27; t.rings = 24; t.ring_segments = 6
+	var t := Vox.new().sample(MK.new().torus(Vector3.ZERO, 0.24, 0.02, Color.WHITE, 24, 5), 0.05).mesh(0.05)
 	land = MeshInstance3D.new(); land.mesh = t; land.material_override = m; land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; land.top_level = true; land.visible = false; add_child(land)
 
 func look_input(d: Vector2) -> void:

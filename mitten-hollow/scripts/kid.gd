@@ -5,6 +5,7 @@ extends Node3D
 
 const WALK := 3.3
 const RUN := 5.6
+const VX := 0.025                # one body voxel, in metres
 var kname := "Kid"
 var team := 0
 var look := {}
@@ -39,7 +40,7 @@ var eyes: MeshInstance3D; var cap: MeshInstance3D; var ball_mi: MeshInstance3D; 
 var ring: MeshInstance3D; var mat: ShaderMaterial; var scarf_mat: ShaderMaterial
 var P := {"al": 0.0, "alz": 0.0, "ar": 0.0, "arz": 0.0, "ll": 0.0, "lr": 0.0, "y": 0.0, "bx": 0.0, "bz": 0.0, "hx": 0.0, "hy": 0.0, "hz": 0.0}
 var _phase := 0.0; var _stride := 0.0; var _foot := 1; var _throw := 1.0; var _wob := 0.0; var _wobv := 0.0; var _blink := 2.0; var _breath := 1.0
-var _t := randf() * 10.0; var _squash := 0.0; var _sqv := 0.0; var _tail := Vector2.ZERO; var _capv := 0.0; var _sip := 0.0; var _air := 0.0
+var lift := 0.0; var _t := randf() * 10.0; var _squash := 0.0; var _sqv := 0.0; var _tail := Vector2.ZERO; var _capv := 0.0; var _sip := 0.0; var _air := 0.0
 
 const SKINS := [Color("f6d3b8"), Color("e8b48f"), Color("c98d66"), Color("8f5d42"), Color("f9dcc6")]
 
@@ -56,39 +57,39 @@ func dress(d: Dictionary) -> void:
 	t.torus(Vector3(0, 0.315, 0), 0.222, 0.042, Color("f3ead9"), 22, 7, 0, 0, Vector3.ZERO, Vector3(1.05, 0.9, 0.94))
 	for k in 3: t.cyl(Vector3(-0.035, 0.44 + k * 0.095, -0.222 + k * 0.012), Vector3(0.035, 0.44 + k * 0.095, -0.222 + k * 0.012), 0.014, 0.014, Color("f1dfb8"), 7)
 	for s: float in [-1.0, 1.0]: t.box(Transform3D(Basis(Vector3.UP, -s * 0.45), Vector3(s * 0.12, 0.42, -0.202)), Vector3(0.05, 0.04, 0.014), 0.012, coat.darkened(0.14))
-	body.add_child(t.node(mat))
+	body.add_child(t.cubes(VX, mat))
 	# scarf on its own so teams can recolour it
 	var sc := MK.new()
 	sc.torus(Vector3(0, 0.755, 0), 0.135, 0.062, Color.WHITE, 20, 8, 0, 0, Vector3(0.10, 0, 0.05), Vector3(1.08, 0.95, 1.0))
 	sc.torus(Vector3(0, 0.80, 0), 0.12, 0.05, Color(0.93, 0.93, 0.93), 20, 8, 0, 0, Vector3(-0.06, 0, -0.06))
-	body.add_child(sc.node(scarf_mat))
+	body.add_child(sc.cubes(VX, scarf_mat))
 	tail1 = Node3D.new(); tail1.position = Vector3(-0.09, 0.76, 0.15); body.add_child(tail1)
-	tail1.add_child(MK.new().box(Transform3D(Basis(), Vector3(0, -0.11, 0)), Vector3(0.052, 0.125, 0.018), 0.017, Color.WHITE).node(scarf_mat))
+	tail1.add_child(MK.new().box(Transform3D(Basis(), Vector3(0, -0.11, 0)), Vector3(0.052, 0.125, 0.018), 0.017, Color.WHITE).cubes(VX, scarf_mat))
 	tail2 = Node3D.new(); tail2.position = Vector3(0, -0.215, 0); tail1.add_child(tail2)
 	var fr := MK.new().box(Transform3D(Basis(), Vector3(0, -0.09, 0)), Vector3(0.05, 0.10, 0.017), 0.016, Color(0.86, 0.86, 0.86))
 	for k in 4: fr.cyl(Vector3(-0.036 + k * 0.024, -0.18, 0), Vector3(-0.036 + k * 0.024, -0.235, 0), 0.009, 0.007, Color.WHITE, 5)
-	tail2.add_child(fr.node(scarf_mat))
+	tail2.add_child(fr.cubes(VX, scarf_mat))
 	# head
 	head = Node3D.new(); head.position = Vector3(0, 0.99, 0); body.add_child(head)
 	var h := MK.new(); var R := 0.232
 	h.ball(Vector3.ZERO, Vector3(R * 1.07, R * 0.98, R), skin, 22)
 	for s: float in [-1.0, 1.0]:
-		h.ball(Vector3(s * 0.135, -0.062, -0.176), Vector3(0.044, 0.030, 0.014), skin.lerp(Color("f0605f"), 0.55), 10, 0, 0, Vector3(0, -s * 0.62, 0))
 		h.ball(Vector3(s * 0.244, -0.02, 0.01), Vector3(0.03, 0.045, 0.035), skin.darkened(0.05), 8)
-	h.ball(Vector3(0, -0.035, -0.232), Vector3(0.024, 0.02, 0.02), skin.lerp(Color("ee7a6e"), 0.4), 8)
-	var smile := []
-	for k in 9:
-		var a := lerpf(-1.2, 1.2, k / 8.0); var sx := sin(a) * 0.06; var sy := -0.058 - cos(a) * 0.044
-		smile.append(Vector3(sx, sy, -R * sqrt(1.0 - pow(sx / (R * 1.07), 2) - pow(sy / (R * 0.98), 2)) - 0.002))
-	h.tube(smile, 0.0075, Color("7a3b38"), 5)
+	# a face in a handful of pixels: cheeks, a button nose, a smile
+	var blush := skin.lerp(Color("f0504f"), 0.45); var lip := Color("8a3a38")
+	for x: int in [5, 6]: for y: int in [-3, -2]: _face(h, x, y, R, blush); _face(h, -x - 1, y, R, blush)
+	for x: int in [-1, 0]: h.dot(Vector3i(x, -2, _surf(x, -2, R) - 1), VX, skin.lerp(Color("ee6a5e"), 0.35))
+	for x: int in [-2, -1, 0, 1]: _face(h, x, -5, R, lip)
+	_face(h, -3, -4, R, lip); _face(h, 2, -4, R, lip)
 	_hair(h, d.hair_style, hair, R); _hat(h, d.hat, d.hat_col, R)
-	head.add_child(h.node(mat))
+	head.add_child(h.cubes(VX, mat))
 	var e := MK.new()
-	for s: float in [-1.0, 1.0]:
-		e.ball(Vector3(s * 0.083, 0, -0.213), Vector3(0.026, 0.037, 0.014), Color("2c2230"), 12, 0, 0, Vector3(0, -s * 0.36, 0))
-		e.ball(Vector3(s * 0.083 + 0.009, 0.014, -0.2265), Vector3(0.0085, 0.0095, 0.004), Color.WHITE, 6, 0.8)
-	eyes = e.node(mat, false); eyes.position = Vector3(0, 0.018, 0); head.add_child(eyes)
-	cap = MK.new().ball(Vector3(0, 0.05, 0), Vector3(0.2, 0.09, 0.19), G.SNOW, 14).ball(Vector3(0.09, 0.0, -0.10), Vector3(0.09, 0.06, 0.08), G.SNOW, 10).ball(Vector3(-0.11, 0.01, 0.03), Vector3(0.1, 0.07, 0.1), G.SNOW, 10).node(G.soft_mat)
+	for x: int in [3, 4]:
+		for q in 6:
+			var z := _surf(x, 0, R) - q / 3; var c := Color.WHITE if x == 4 and q % 3 == 2 else Color("2c2230")
+			e.dot(Vector3i(x, q % 3 - 1, z), VX, c, 0.25 if c == Color.WHITE else 0.0); e.dot(Vector3i(-x - 1 if c != Color.WHITE else -4, q % 3 - 1, _surf(3, 0, R) - q / 3 if c == Color.WHITE else z), VX, c, 0.25 if c == Color.WHITE else 0.0)
+	eyes = e.cubes(VX, mat, false); eyes.position = Vector3(0, 0, 0.6 * VX); head.add_child(eyes)
+	cap = MK.new().ball(Vector3(0, 0.05, 0), Vector3(0.2, 0.09, 0.19), G.SNOW, 14).ball(Vector3(0.09, 0.0, -0.10), Vector3(0.09, 0.06, 0.08), G.SNOW, 10).ball(Vector3(-0.11, 0.01, 0.03), Vector3(0.1, 0.07, 0.1), G.SNOW, 10).cubes(VX, G.soft_mat)
 	cap.position = Vector3(0, 0.24, 0); cap.visible = false; head.add_child(cap)
 	# limbs
 	var trim := Color("f3ead9")
@@ -96,18 +97,24 @@ func dress(d: Dictionary) -> void:
 		var a := Node3D.new(); a.position = Vector3(s * 0.185, 0.69, 0); body.add_child(a)
 		var am := MK.new().lathe([Vector2(0.001, -0.27), Vector2(0.066, -0.265), Vector2(0.076, -0.18), Vector2(0.07, -0.04), Vector2(0.05, 0.03), Vector2(0.001, 0.05)], Transform3D(), coat.darkened(0.03), 12)
 		am.torus(Vector3(0, -0.262, 0), 0.056, 0.024, trim, 12, 6).ball(Vector3(0, -0.325, 0), Vector3(0.063, 0.072, 0.058), d.mitt, 12).ball(Vector3(-s * 0.052, -0.30, -0.02), Vector3(0.026, 0.04, 0.026), d.mitt, 8)
-		a.add_child(am.node(mat))
+		a.add_child(am.cubes(VX, mat))
 		var l := Node3D.new(); l.position = Vector3(s * 0.098, 0.34, 0); body.add_child(l)
 		var lm := MK.new().cyl(Vector3(0, -0.2, 0), Vector3(0, 0.04, 0), 0.078, 0.088, d.pants, 11)
 		lm.lathe([Vector2(0.001, -0.335), Vector2(0.075, -0.335), Vector2(0.085, -0.30), Vector2(0.083, -0.18), Vector2(0.092, -0.165), Vector2(0.092, -0.135), Vector2(0.07, -0.13)], Transform3D(), d.boots, 12).ball(Vector3(0, -0.29, -0.062), Vector3(0.075, 0.05, 0.092), d.boots, 12).torus(Vector3(0, -0.145, 0), 0.078, 0.022, trim, 12, 6)
-		l.add_child(lm.node(mat))
+		l.add_child(lm.cubes(VX, mat))
 		if s < 0: arm_l = a; leg_l = l
 		else: arm_r = a; leg_r = l
-	ball_mi = MK.new().ball(Vector3.ZERO, Vector3.ONE * 0.085, G.SNOW, 12).node(G.soft_mat); ball_mi.position = Vector3(0, -0.41, -0.02); ball_mi.visible = false; arm_r.add_child(ball_mi)
-	var mm := MK.new(); World._mug(mm, Vector3(0, -0.06, 0), Color("e8c25a"), 1.0); mug_mi = mm.node(mat); mug_mi.position = Vector3(-0.02, -0.38, -0.05); mug_mi.rotation.x = -1.35; mug_mi.visible = false; arm_r.add_child(mug_mi)
+	ball_mi = MK.new().ball(Vector3.ZERO, Vector3.ONE * 0.085, G.SNOW, 12).cubes(VX, G.soft_mat); ball_mi.position = Vector3(0, -0.41, -0.02); ball_mi.visible = false; arm_r.add_child(ball_mi)
+	var mm := MK.new(); World._mug(mm, Vector3(0, -0.06, 0), Color("e8c25a"), 1.0); mug_mi = mm.cubes(VX, mat); mug_mi.position = Vector3(-0.02, -0.38, -0.05); mug_mi.rotation.x = -1.35; mug_mi.visible = false; arm_r.add_child(mug_mi)
 	if ring == null:
-		ring = MK.new().torus(Vector3.ZERO, 0.42, 0.03, Color.WHITE, 28, 6, 0.9, 0, Vector3.ZERO, Vector3(1, 0.5, 1)).node(G.soft(0.0), false); ring.visible = false; add_child(ring)
+		ring = MK.new().torus(Vector3.ZERO, 0.42, 0.03, Color.WHITE, 28, 6, 0.9, 0, Vector3.ZERO, Vector3(1, 0.5, 1)).cubes(0.05, G.soft(0.0), false); ring.visible = false; add_child(ring)
 	body.scale = Vector3.ONE * size
+
+func _surf(x: int, y: int, R: float) -> int:   # which cube of the round head faces you at this pixel
+	var px := (x + 0.5) * VX / (R * 1.07); var py := (y + 0.5) * VX / (R * 0.98)
+	return floori((-R * sqrt(maxf(0.05, 1.0 - px * px - py * py)) + VX * 0.3) / VX)
+func _face(h: MK, x: int, y: int, R: float, c: Color) -> void:
+	for z in 2: h.dot(Vector3i(x, y, _surf(x, y, R) + z), VX, c)
 
 func _hair(h: MK, style: int, c: Color, R: float) -> void:
 	for k in 5: h.ball(Vector3((k - 2) * 0.062, 0.098 - absf(k - 2.0) * 0.008, -0.192 + absf(k - 2.0) * 0.022), Vector3(0.045, 0.038, 0.03), c, 8, 0, 0, Vector3(0, 0, (k - 2) * -0.35))
@@ -116,7 +123,7 @@ func _hair(h: MK, style: int, c: Color, R: float) -> void:
 		1:
 			for s: float in [-1.0, 1.0]: h.ball(Vector3(s * 0.235, -0.10, 0.07), Vector3(0.062, 0.095, 0.06), c, 10, 0, 0, Vector3(0, 0, s * 0.3)); h.torus(Vector3(s * 0.215, -0.03, 0.065), 0.03, 0.016, Color("f0c050"), 10, 6)
 		2:
-			for s: float in [-1.0, 1.0]: h.ball(Vector3(s * 0.19, -0.075, 0.03), Vector3(0.07, 0.14, 0.12), c, 12)
+			for s: float in [-1.0, 1.0]: h.ball(Vector3(s * 0.20, -0.07, 0.075), Vector3(0.062, 0.13, 0.085), c, 12)
 			h.ball(Vector3(0, -0.075, 0.12), Vector3(0.2, 0.15, 0.12), c, 12)
 		3:
 			for k in 5: h.ball(Vector3((k - 2) * 0.07, -0.12, 0.17 - absf(k - 2.0) * 0.02), Vector3(0.05, 0.05, 0.05), c, 8)
@@ -267,6 +274,7 @@ func _walk(dt: float) -> void:
 			if run: G.fx.kick(position + Vector3.UP * 0.05, -vel * 0.4, 3, 0.15)
 
 func _animate(dt: float) -> void:
+	lift = G.damp(lift, G.world.lift(position) if grounded and mode != "sled" else 0.0, 16.0, dt)
 	var sp := Vector2(vel.x, vel.z).length() if mode != "sit" else 0.0
 	var ice := skating
 	var amp := clampf(sp / 4.0, 0.0, 1.15) * (0.85 if not ice else 0.45)
@@ -304,10 +312,10 @@ func _animate(dt: float) -> void:
 	_wobv += (-_wob * 120.0 - _wobv * 7.0) * dt; _wob += _wobv * dt
 	body.scale = Vector3(1.0 - _squash * 0.5, 1.0 + _squash, 1.0 - _squash * 0.5) * size
 	if mode == "angel":
-		body.rotation = Vector3(G.damp(body.rotation.x, PI / 2, 12.0, dt), yaw, 0); body.position = Vector3(0, G.damp(body.position.y, 0.16, 12.0, dt), 0) + Basis(Vector3.UP, yaw) * Vector3(0, 0, -0.55 * size)
+		body.rotation = Vector3(G.damp(body.rotation.x, PI / 2, 12.0, dt), yaw, 0); body.position = Vector3(0, G.damp(body.position.y, 0.16 + lift, 12.0, dt), 0) + Basis(Vector3.UP, yaw) * Vector3(0, 0, -0.55 * size)
 		leg_l.rotation = Vector3(0, 0, -0.18 - 0.17 * sin(_air * 4.4)); leg_r.rotation = Vector3(0, 0, 0.18 + 0.17 * sin(_air * 4.4))
 	else:
-		body.rotation = Vector3(P.bx + _wob * 0.22, yaw, P.bz + _wob * 0.3); body.position = Vector3(0, P.y * size, 0)
+		body.rotation = Vector3(P.bx + _wob * 0.22, yaw, P.bz + _wob * 0.3); body.position = Vector3(0, P.y * size + lift, 0)
 		leg_l.rotation = Vector3(P.ll, 0, 0); leg_r.rotation = Vector3(P.lr, 0, 0)
 	arm_l.rotation = Vector3(P.al, 0, P.alz); arm_r.rotation = Vector3(P.ar, 0, P.arz)
 	head.rotation = Vector3(P.hx, P.hy, P.hz - _wob * 0.25)
@@ -326,7 +334,7 @@ func _animate(dt: float) -> void:
 	ball_mi.visible = (charge >= 0.0 or pack_t > 0.12) and ammo + int(pack_t > 0.0) > 0 and mug <= 0.0
 	ball_mi.scale = Vector3.ONE * (clampf(pack_t * 2.0, 0.2, 1.0) if pack_t >= 0.0 else 1.0 + maxf(charge, 0.0) * 0.25)
 	mug_mi.visible = mug > 0.0
-	if ring.visible: ring.position = Vector3(0, 0.05, 0)
+	if ring.visible: ring.position = Vector3(0, 0.06 + lift, 0)
 	_breath -= dt
 	if _breath < 0.0:
 		_breath = randf_range(2.2, 3.4) / (1.0 + sp * 0.35)

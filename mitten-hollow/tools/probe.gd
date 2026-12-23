@@ -11,6 +11,8 @@ func _ready() -> void:
 
 func wait(s: float) -> void: await get_tree().create_timer(s).timeout
 func frames(n: int) -> void: for i in n: await get_tree().process_frame
+var spin := 0.0
+func _process(_dt: float) -> void: if spin != 0.0 and G.player: G.player.cam_yaw += spin
 func snap(n: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(out.path_join(n + ".png")); print("shot ", n)
@@ -19,10 +21,16 @@ func at(x: float, z: float, yaw: float, pitch := -0.16) -> void:
 	p.charge = -1.0; p.mug = 0.0; G.builds.set_down(p) if p.mode == "roll" else null; p.mode = "free"; p.position = G.world.at(x, z); p.yaw = yaw; p.cam_yaw = yaw; p.cam_pitch = pitch; p.vel = Vector3.ZERO; p._focus = Vector3.ZERO
 
 func _shots(names: PackedStringArray) -> void:
-	if args.has("--lite"): get_viewport().msaa_3d = Viewport.MSAA_DISABLED; RenderingServer.directional_shadow_atlas_set_size(1024, true)
+	if args.has("--lite"): get_viewport().msaa_3d = Viewport.MSAA_DISABLED; RenderingServer.directional_shadow_atlas_set_size(2048, true)
+	for a in args: if a.begins_with("--rt="): var v := a.substr(5).split_floats(","); G.rays.set_tier(Vector4(v[0], v[1], v[2], v[3]))
+	for a in args: if a.begins_with("--quality="): G.cfg.quality = int(a.substr(10)); G.pace.apply()
+	for a in args: if a.begins_with("--k="): G.pace.k = float(a.substr(4)); G.pace.apply(); print("    drawn at ", get_viewport().scaling_3d_scale)
+	if args.has("--nolens"): G.rays.lens.enabled = false
+	for a in args: if a.begins_with("--env="): for q in a.substr(6).split(","): G.world.env.set(q.split(":")[0], str_to_var(q.split(":")[1]))
+	get_viewport().disable_3d = true   # only the frames we keep are worth drawing on a software GPU
 	await wait(0.9)
 	for n in names:
-		await call("s_" + n); await snap(n)
+		spin = 0.0; await call("s_" + n); get_viewport().disable_3d = false; await frames(3); await snap(n); get_viewport().disable_3d = true
 	get_tree().quit()
 func s_title() -> void: await wait(2.5)
 func s_wardrobe() -> void: G.ui.show_wardrobe(); await wait(2.5)
@@ -42,6 +50,14 @@ func s_arena() -> void: play(); G.fight.begin(); await wait(6.5)
 func s_aurora() -> void: G.world.set_time(0.62); G.cfg.time = 3; play(); at(-14.0, 3.5, -0.9, 0.16); await wait(1.2)
 func s_pond() -> void: play(); at(-22.5, 5.0, 1.35, -0.2); await wait(1.5)
 func s_hill() -> void: play(); at(4.0, -51.0, PI, -0.18); await wait(1.2)
+func s_turn() -> void: # a quick look round, for judging motion blur (run at 60 fps)
+	play(); at(2.0, 14.0, 0.0); await wait(0.6); get_viewport().disable_3d = false
+	for i in 4: G.player.cam_yaw += 0.05; await get_tree().process_frame
+	spin = 0.05
+func s_rush() -> void:
+	play(); at(4.0, -52.0, PI); G.main.sled.mount(G.player); var t := 0.0
+	while G.player.sled and G.player.sled.vel < 11.5 and t < 9.0: await get_tree().physics_frame; t += 1 / 60.0; G.main.bot_steer = clampf((G.player.position.x - 4.0) * 0.15, -1, 1)
+	print("sled at %.1f m/s, z %.1f" % [G.player.sled.vel if G.player.sled else -1.0, G.player.position.z])
 func s_sled() -> void: play(); at(4.0, -52.0, PI); G.main.sled.mount(G.player); await wait(2.8)
 func s_snowman() -> void:
 	play(); at(-3.0, 9.0, 2.2, -0.12); G.builds.restore([[-1.2, 11.4, 2.3 - PI + 0.7, 0.55, 0.42, 0.32], [0.9, 10.6, -0.6, 0.5, 0.4, 0.3], [-3.4, 12.4, 0.3, 0.6, 0.45, 0.33]]); await wait(1.2)
@@ -81,7 +97,7 @@ func t_input() -> void: # everything through real input actions, like a person w
 	p.ammo = 0; Input.action_press("throw"); await sim(1.0); Input.action_release("throw"); await sim(0.1); ok(p.ammo == 0 and p.charge < 0.0, "empty mittens scoop first, then throw")
 	await hold("crouch", 0.3); ok(not p.crouch, "duck lets go again")
 	at(0, 30, 0); p.ammo = 4; var n := G.builds.walls.size(); await hold("wall", 0.1); ok(G.builds.walls.size() == n + 1 and p.ammo == 1, "Q builds a wall")
-	at(6, 34, 0); await sim(0.3); await hold("roll", 0.1); ok(p.mode == "roll", "F starts a snowball"); await hold("up", 2.5); await hold("roll", 0.1); ok(p.mode == "free" and G.builds.piles.size() == 1, "F sets it down")
+	at(6, 34, 0); await sim(0.3); await hold("roll", 0.1); ok(p.mode == "roll", "F starts a snowball"); var np := G.builds.piles.size(); await hold("up", 2.5); await hold("roll", 0.1); ok(p.mode == "free" and G.builds.piles.size() == np + 1, "F sets it down")
 	at(-3, 28, 0); await sim(0.3); await hold("angel", 0.1); ok(p.mode == "angel", "X flops down"); await sim(2.6); await hold("up", 0.2); ok(p.mode == "free" and G.main.is_done("angel"), "moving gets up, angel counted")
 	at(4.8, -52.4, PI); p.position.x = 4.9; G.dog.position = G.world.at(4, -40); await sim(0.3); await hold("interact", 0.1); ok(p.mode == "sled", "E climbs on the sled and stays on"); await sim(0.5); ok(p.mode == "sled", "still aboard half a second later")
 	await sim(1.5); await hold("interact", 0.1); ok(p.mode == "free", "E hops off, and does not climb straight back on"); await sim(0.3); ok(p.mode == "free", "really off")
@@ -99,6 +115,7 @@ func t_soak() -> void: # REAL-TIME: a fight with sound on at a genuine frame pac
 		if G.fight.state == "off": G.fight.begin()
 	ok(true, "%d sounds over 40 s at %d frames/s, mixer happy" % [n, f / 40])
 func t_world() -> void:
+	ok(G.world.baked.get("fingerprint", 0) == G.world.fingerprint(), "baked models match the code (if not: tools/bake.sh)")
 	var bad := 0
 	for m in Main.MITTENS:
 		var p := G.world.at(m.x, m.y); var q := G.world.push_out(p, 0.3)
@@ -108,23 +125,23 @@ func t_tasks() -> void:
 	play(); var p := G.player
 	at(5, 6, 0.4); p.ammo = 0; p.start_pack(); await sim(0.7); ok(p.ammo == 1, "packing makes a snowball")
 	var n := G.main.npcs[3]; n.act = "idle"; n.act_t = 99; n.position = G.world.at(5, 12); at(5, 17, 0.0); p.ammo = 3; await sim(0.1); n.goal = n.position
-	p.throw_at(Balls.solve(p.hand(), n.chest(), 16.0)); await sim(1.0); ok(G.main.stats.hits == 1, "a snowball can bonk a friend"); ok(n.rascal > 0.0 or n.burst > 0, "...who will want revenge")
+	var h0 := int(G.main.stats.hits); p.throw_at(Balls.solve(p.hand(), n.chest(), 16.0)); await sim(1.0); ok(G.main.stats.hits == h0 + 1, "a snowball can bonk a friend"); ok(n.rascal > 0.0 or n.burst > 0, "...who will want revenge")
 	var tr: Dictionary = G.world.trees[0]; for t: Dictionary in G.world.trees: if t.pos.distance_to(Vector3(0, 0, 30)) < tr.pos.distance_to(Vector3(0, 0, 30)): tr = t
 	var spot: Vector3 = tr.pos + Vector3(0, 0, 5); at(spot.x, spot.z, 0); p.position.y = G.world.ground(spot.x, spot.z); p.ammo = 3; p.throw_at(Balls.solve(p.hand(), tr.pos + Vector3.UP * 1.6, 15.0)); await sim(1.0); ok(G.main.count("trees") == 1, "a hit pine drops its snow")
 	at(-2, 24, 0); G.dog.position = G.world.at(-1.4, 24); await sim(0.1); G.dog.do_pet(); ok(G.main.is_done("dog"), "Biscuit has been petted")
 	at(0, 28, 0); await sim(0.1); p.lie_down(); ok(p.mode == "angel", "flop!"); await sim(2.5); p.get_up(); G.main.task("angel"); ok(p.mode == "free", "up again")
 	var s := G.world.seats[5]; p.sit_at(s, -s); p.mug = 30.0; await sim(3.5); ok(G.main.is_done("cocoa"), "cocoa by the fire counts"); p.stand_up(); await sim(0.3); ok(p.mode == "free" and G.world.push_out(p.position, 0.2).distance_to(p.position) < 0.3, "standing up does not trap you")
 func t_snowman() -> void:
-	play(); var p := G.player; at(0, 36, 0); await sim(0.1)
+	play(); var p := G.player; at(0, 36, 0); await sim(0.1); G.main.done.erase("snowman"); var had := G.builds.piles.size(); var saved := G.builds.dump().size(); var mine: Builds.Pile = null
 	for i in 3:
 		at(0.0 + (6.0 if i else 0.0), 36.0, PI / 2 if i else 0.0); p.yaw = PI / 2 if i else 0.0; G.builds.start_roll(p); ok(p.mode == "roll", "rolling ball %d" % (i + 1))
 		if i == 0: await sim(4.0, func() -> void: p.wish = Vector3(0, 0, -1))
 		else:
-			var tgt := G.builds.piles[0].position
-			await sim(4.0, func() -> void: if G.builds.pile_near(p.roll.node.position, 0.7) == null: p.wish = G.flat(tgt - p.position).normalized() else: p.wish = Vector3.ZERO)
-		p.wish = Vector3.ZERO; G.builds.set_down(p); await sim(0.8)
-	ok(G.builds.piles.size() == 1 and G.builds.piles[0].done, "three balls make one finished snowman"); ok(G.main.is_done("snowman"), "and the list knows")
-	var d := G.builds.dump(); ok(d.size() == 1 and d[0].size() == 6, "snowman can be saved")
+			var tgt := mine.position
+			await sim(4.0, func() -> void: if G.flat(p.roll.node.position - tgt).length() > 0.7 + mine.radii[0]: p.wish = G.flat(tgt - p.position).normalized() else: p.wish = Vector3.ZERO)
+		p.wish = Vector3.ZERO; G.builds.set_down(p); await sim(0.8); if i == 0: mine = G.builds.piles.back()
+	ok(G.builds.piles.size() == had + 1 and mine.done and mine.radii.size() == 3, "three balls make one finished snowman"); ok(G.main.is_done("snowman"), "and the list knows")
+	var d := G.builds.dump(); ok(d.size() == saved + 1 and d.back().size() == 6, "snowman can be saved")
 	at(20, 30, 0); p.ammo = 6; G.builds.place_wall(p); ok(p.ammo == 3, "a wall costs three snowballs"); var w: Builds.Wall = G.builds.walls.back(); ok(not w.fort, "wall stands"); for i in 6: w.hurt()
 	await sim(0.8); ok(not is_instance_valid(w) or not w.alive, "and crumbles after six hits")
 func t_sled() -> void:
@@ -172,3 +189,103 @@ func t_menus() -> void:
 	for m: Callable in [G.ui.show_title, G.ui.show_wardrobe, func() -> void: G.ui.show_settings(G.ui.show_title), func() -> void: G.ui.show_controls(G.ui.show_title), func() -> void: G.ui.show_fight(G.ui.show_title)]: m.call(); await frames(3)
 	for h in G.HATS.size(): G.cfg.hat = h; G.main.dress_player(); await frames(2)
 	play(); await frames(3); G.main.pause(); ok(get_tree().paused, "pause stops the world"); G.main.resume(); ok(not get_tree().paused and G.main.state == "play", "resume restarts it"); G.main.to_title(); ok(G.main.state == "title", "back to title"); G.cfg.hat = 0
+
+# ---------------------------------------------------------------- baking (tools/bake.sh)
+func t_bake() -> void:
+	var w := G.world; var o := {}; var t0 := Time.get_ticks_msec(); var tris := {}
+	var gr := []; gr.resize(121)
+	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(func(i: int) -> void: gr[i] = w.ground_arrays(i % 11, i / 11), 121))
+	for i in 121: o["ground_%d_%d" % [i % 11, i / 11]] = gr[i]; tris["ground"] = int(tris.get("ground", 0)) + gr[i][Mesh.ARRAY_INDEX].size() / 3
+	var cells := {}; var todo := []
+	for p: Dictionary in w.parts: if not cells.has(p.key): cells[p.key] = Vox.new(); o[p.key] = []; todo.append(p)
+	var res := []; res.resize(todo.size())
+	var g := WorkerThreadPool.add_group_task(func(i: int) -> void: cells[todo[i].key].sample(todo[i].mk, todo[i].s); res[i] = cells[todo[i].key].arrays(todo[i].s), todo.size())
+	WorkerThreadPool.wait_for_group_task_completion(g)
+	for i in todo.size(): o[todo[i].key] = res[i]; tris[todo[i].key] = res[i][Mesh.ARRAY_INDEX].size() / 3
+	var n := 0
+	for p: Dictionary in w.parts: if p.rt: _cells(n, cells[p.key], p.s, p.xf, false); n += 1
+	for t: Dictionary in w.trees: _cells(n, cells["pine%d_0" % t.k], 0.125, t.xf, true); n += 1
+	var tops := PackedInt32Array(); var ice := PackedByteArray()
+	for j in 512: for i in 512: var x := -64.0 + (i + 0.5) * 0.25; var z := -70.0 + (j + 0.5) * 0.25; tops.append(roundi(w.top(x, z) * 1000.0)); ice.append(int(w.on_ice(x, z)))
+	FileAccess.open(out.path_join("ground.i32"), FileAccess.WRITE).store_buffer(tops.to_byte_array()); FileAccess.open(out.path_join("ice.u8"), FileAccess.WRITE).store_buffer(ice)
+	o["fingerprint"] = w.fingerprint()
+	var f := FileAccess.open_compressed("res://baked/hollow.dat", FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD); f.store_var(o); f.close()
+	print("    triangles: ", tris); print("    baked %d models in %.1f s" % [o.size(), (Time.get_ticks_msec() - t0) / 1000.0])
+func _cells(n: int, v: Vox, s: float, xf: Transform3D, solid: bool) -> void:
+	var b := PackedFloat32Array([s, 1.0 if solid else 0.0])
+	for i in v.pos.size():
+		var p := xf * ((Vector3(v.pos[i]) + Vector3.ONE * 0.5) * s); var c := Color.hex(v.col[i] & 0xffffffff)
+		if v.sno[i] > 0.05 and not v.at.has(v.pos[i] + Vector3i.UP): c = c.lerp(Color(0.90, 0.92, 0.96), 0.8 * v.sno[i])
+		b.append_array([p.x, p.y, p.z, c.r, c.g, c.b, v.emi[i]])
+	FileAccess.open(out.path_join("%04d.cells" % n), FileAccess.WRITE).store_buffer(b.to_byte_array())
+func t_save() -> void: # write a day to disk, forget everything, read it back
+	play(); var m := G.main; m.save_path = "user://probe_test.cfg"; m.bot = false
+	G.builds.restore([[10.0, 34.0, 0.4, 0.5, 0.4, 0.3]]); m.done = {"cocoa": 1, "trees": 3, "mitt_mask": 5, "mittens": 2}; m.stats = {"fights": 4, "wins": 3, "hits": 41}
+	G.cfg.merge({"coat": 3, "hat": 2, "quality": 3, "blur": 2, "lens": false, "music": 0.25, "tuned": Vector2(0.7, 1)}, true); m.save_game()
+	m.done = {}; m.stats = {}; m._saved_men = []; G.cfg.merge({"coat": 0, "hat": 0, "quality": 0, "blur": 0, "lens": true, "music": 1.0}, true); G.cfg.erase("tuned"); m._load(); m.bot = true
+	ok(m.done.get("trees") == 3 and m.done.get("mitt_mask") == 5, "the list is remembered"); ok(m.stats.get("wins") == 3, "so are the wins"); var there := G.builds.dump(); var same := there.size() >= 1 and m._saved_men.size() == there.size()
+	if same: for i in there.size(): for j in 6: same = same and absf(m._saved_men[i][j] - there[i][j]) < 0.001
+	ok(same, "and every snowman stands where you left it (%d)" % there.size())
+	ok(G.cfg.coat == 3 and G.cfg.hat == 2 and G.cfg.quality == 3 and G.cfg.blur == 2 and G.cfg.lens == false and is_equal_approx(G.cfg.music, 0.25) and G.cfg.tuned == Vector2(0.7, 1), "clothes and settings come back"); DirAccess.remove_absolute("user://probe_test.cfg")
+	var f := FileAccess.open("user://probe_test.cfg", FileAccess.WRITE); f.store_string("[settings]\ncoat=1\nquality=1\n[day]\ndone={\"dog\": 1}\n"); f.close(); m.bot = false; m._load(); m.bot = true; ok(m.done.get("dog") == 1 and G.cfg.coat == 1, "an older save still opens"); DirAccess.remove_absolute("user://probe_test.cfg")
+func t_plants() -> void:
+	var n := 0; var bad := []; var by := {}
+	for q: Array in G.world.plants:
+		n += 1; by[q[0]] = int(by.get(q[0], 0)) + 1; var p: Vector3 = q[1]
+		if Vector2(p.x, p.z).length() < 7.4 or G.world.on_ice(p.x, p.z) or absf(p.y - G.world.top(p.x, p.z)) > 0.1 or Vector2(p.x - 4.1, p.z - 8.5).length() < 2.5: bad.append(q)
+	print("    ", by, "  first few out of place: ", bad.slice(0, 6)); ok(n > 500, "%d plants" % n); ok(bad.is_empty(), "none on the ice, in the fire circle or in front of the mirror")
+func s_post() -> void: play(); at(0, 14, 0.0); await wait(0.4)
+func s_pine() -> void:
+	var t: Dictionary = G.world.trees[0]
+	for q: Dictionary in G.world.trees: if Vector2(q.pos.x, q.pos.z).distance_to(Vector2(10, 26)) < Vector2(t.pos.x, t.pos.z).distance_to(Vector2(10, 26)): t = q
+	play(); at(t.pos.x, t.pos.z - 1.6, 0.0); await wait(0.4)
+func s_count() -> void: # what a frame costs in triangles, and who is asking for them
+	play(); at(0, 14, 0.0); get_viewport().disable_3d = false; await frames(3); var vp := get_viewport().get_viewport_rid()
+	print("    window ", get_viewport().get_visible_rect().size, " real ", DisplayServer.window_get_size())
+	for q: Array in [["seen", RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE], ["shadow", RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW]]:
+		print("    %s: %.2f M triangles, %d draws, %d objects" % [q[0], RenderingServer.viewport_get_render_info(vp, q[1], RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME) / 1e6, RenderingServer.viewport_get_render_info(vp, q[1], RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME), RenderingServer.viewport_get_render_info(vp, q[1], RenderingServer.VIEWPORT_RENDER_INFO_OBJECTS_IN_FRAME)])
+	var by := {}; var todo: Array[Node] = [get_tree().root]
+	while todo:
+		var n: Node = todo.pop_back(); todo.append_array(n.get_children()); var me: Mesh = null; var k := 1
+		if n is MeshInstance3D: me = n.mesh
+		elif n is MultiMeshInstance3D: me = n.multimesh.mesh; k = n.multimesh.visible_instance_count if n.multimesh.visible_instance_count >= 0 else n.multimesh.instance_count
+		if me == null or not (n as Node3D).is_visible_in_tree(): continue
+		var tri := 0; for i in me.get_surface_count(): var arr := me.surface_get_arrays(i); tri += (arr[Mesh.ARRAY_INDEX].size() if arr[Mesh.ARRAY_INDEX] != null else arr[0].size()) / 3
+		var m: Material = me.surface_get_material(0) if me.get_surface_count() else null; if (n as GeometryInstance3D).material_override: m = (n as GeometryInstance3D).material_override
+		var key: String = (n.get_parent().get_script().get_global_name() if n.get_parent().get_script() else n.get_parent().get_class()) + "/" + (m.shader.resource_path.get_file() if m is ShaderMaterial else "-") + ("/multi" if n is MultiMeshInstance3D else "")
+		if not by.has(key): by[key] = [0, 0]
+		by[key][0] += tri * k; by[key][1] += k
+	var ks := by.keys(); ks.sort_custom(func(a: String, b: String) -> bool: return by[a][0] > by[b][0])
+	for k: String in ks.slice(0, 14): print("      %-44s %9d triangles in %d" % [k, by[k][0], by[k][1]])
+func s_live() -> void: # let the frame-rate keeper run for real, then keep the picture it settled on
+	play(); at(0, 14, 0.0); get_viewport().disable_3d = false; G.cfg.quality = 2; G.cfg.smooth = true; G.pace.relief = 0; G.pace.k = 1.0; G.pace.apply(); G.main.bot = false; G.main.save_path = "user://probe_live.cfg"
+	var t0 := Time.get_ticks_msec(); var last := ""; var n := 0
+	while Time.get_ticks_msec() - t0 < 45000:
+		await get_tree().process_frame; n += 1; var s := "scale %.2f, rays given up %d, drawn at %.2f" % [G.pace.k, G.pace.relief, get_viewport().scaling_3d_scale]
+		if s != last: last = s; print("    %5.1f s  %s  (%.0f ms on the graphics side)" % [(Time.get_ticks_msec() - t0) / 1000.0, s, RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())])
+	print("    %d frames, average reading %.0f ms, still holding %.1f s" % [n, G.pace._ema, G.pace._hold]); G.main.bot = true
+func t_alone() -> void: # everyone else is sitting down: wanting to chat must turn into something else
+	play(); await sim(0.1); var n: Npc = G.main.npcs[0]; var was := {}; var seen := {}
+	for k in G.kids: if k != n and k != G.player: was[k] = k.mode; k.mode = "sit"
+	for i in 300: n.mode = "free"; n._new_plan(); seen[n.act] = int(seen.get(n.act, 0)) + 1
+	print("    ", seen); ok(not seen.has("chat"), "nobody chats with thin air"); ok(int(seen.get("stroll", 0)) > 50, "they go for a stroll instead")
+	for k: Kid in was: k.mode = was[k]
+func t_pace() -> void: # the frame-rate keeper, fed made-up graphics cards
+	for c: Array in [["quick card", 6.0, 1.0, 0], ["middling card", 21.0, 0.0, 0], ["slow card", 90.0, 0.0, 1]]:
+		var p := Pace.new(); p.level = 2; var last := 0.0
+		for i in 60 * 40: var ms: float = c[1] * p.k * p.k * pow(0.45, p.relief) + 0.8; last = ms; p.decide(ms, maxf(1 / 60.0, ms / 1000.0))
+		print("    %s: scale %.2f, relief %d, %.1f ms" % [c[0], p.k, p.relief, last]); ok(last < 17.5, c[0] + " ends up smooth"); ok(p.relief >= c[3], "and rays are only dropped when needed" if c[3] == 0 else "after giving up some rays"); if c[2] == 1.0: ok(p.k == 1.0 and p.relief == 0, "without losing any quality")
+		p.free()
+	var p2 := Pace.new(); p2.level = 2; var flips := 0; for i in 60 * 60: if p2.decide(13.0 + 1.5 * sin(i * 0.05), 1 / 60.0): flips += 1
+	ok(flips == 0, "a steady card is left alone"); flips = 0
+	for i in 60 * 30: if p2.decide(700.0 if i % 400 == 399 else 13.0, 1 / 60.0): flips += 1
+	ok(flips == 0, "a single hitch now and then changes nothing"); p2.free()
+	var p3 := Pace.new(); p3.level = 2; var secs := 0.0; while secs < 120.0 and p3.relief < 2: secs += 0.35; p3.decide(350.0, 0.35)
+	print("    a very slow card gives up its rays after %.0f s" % secs); ok(secs < 20.0, "a very slow card is helped quickly"); p3.free()
+func t_cost() -> void: # how long the things you do mid-game may stall a frame
+	play(); var p := G.player; at(20, 30, 0); await sim(0.1)
+	var us := func(f: Callable) -> float: var t := Time.get_ticks_usec(); f.call(); return (Time.get_ticks_usec() - t) / 1000.0
+	p.ammo = 6; var a: float = us.call(func() -> void: G.builds.place_wall(p)); var b: float = us.call(func() -> void: G.builds.restore([[10.0, 34.0, 0.0, 0.5, 0.4, 0.3]])); var c: float = us.call(G.main.dress_player); var d: float = us.call(func() -> void: G.world.release_lanterns(36))
+	print("    wall %.1f ms, whole snowman %.1f ms, new coat %.1f ms, lanterns %.1f ms" % [a, b, c, d]); ok(a < 16.0, "a wall goes up without a stutter")
+func t_grid() -> void: # python wrote the raw grid; store it the way the game reads it
+	var f := FileAccess.open_compressed("res://baked/grid.dat", FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD); f.store_buffer(FileAccess.get_file_as_bytes(out.path_join("grid.raw"))); f.close(); ok(true, "ray grid stored")

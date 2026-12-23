@@ -34,13 +34,14 @@ class Pile:
 			parts[i].rotation.z = sin(_t * 13.0 + i) * 0.09 * wob * (i + 1) + sin(_t * 9.0) * 0.12 * minf(1, bob) * i
 			parts[i].rotation.x = cos(_t * 11.0 + i) * 0.05 * wob * (i + 1)
 
-var walls: Array[Wall] = []; var piles: Array[Pile] = []; var _ball_mesh: ArrayMesh
+var walls: Array[Wall] = []; var piles: Array[Pile] = []; var _ball_mesh: ArrayMesh; var _wall_mesh := {}
 
 func setup() -> void:
-	_ball_mesh = MK.new().ball(Vector3.ZERO, Vector3.ONE, G.SNOW, 26).ball(Vector3(0.12, 0.1, 0.08), Vector3(0.93, 0.92, 0.95), G.SNOW, 16).ball(Vector3(-0.1, 0.02, -0.12), Vector3(0.93, 0.95, 0.92), G.SNOW, 16).mesh(G.soft_mat)
+	_ball_mesh = Vox.new().sample(MK.new().ball(Vector3.ZERO, Vector3.ONE, G.SNOW, 26).ball(Vector3(0.12, 0.1, 0.08), Vector3(0.93, 0.92, 0.95), G.SNOW, 16).ball(Vector3(-0.1, 0.02, -0.12), Vector3(0.93, 0.95, 0.92), G.SNOW, 16), 0.13).mesh(0.13, G.soft_mat)
 	# the two forts, and a few lonely walls in the middle to be brave behind
 	for s: float in [-1.0, 1.0]:
 		for q: Vector2 in [Vector2(10.5, -5.4), Vector2(11.2, 0.0), Vector2(10.5, 5.4), Vector2(5.6, -3.0), Vector2(5.6, 3.2)]: _wall(World.ARENA.x + q.x * s, World.ARENA.y + q.y, PI / 2, 1.15, true)
+	_wall(0, 30, 0, 0.82, false); (walls.pop_back() as Wall).free(); G.world.boxes.pop_back()     # warm the cache, so your first wall goes up without a stutter
 	for q: Vector2 in [Vector2(0, 0.2), Vector2(0.4, -7.4), Vector2(-0.4, 7.6)]: _wall(World.ARENA.x + q.x, World.ARENA.y + q.y, PI / 2, 1.0, true)
 
 func _wall(x: float, z: float, yaw: float, half: float, fort: bool) -> Wall:
@@ -51,7 +52,8 @@ func _wall(x: float, z: float, yaw: float, half: float, fort: bool) -> Wall:
 			var xx := (i - (cnt - 1) / 2.0) * bw
 			m.box(Transform3D(Basis(Vector3.UP, sin(i * 5.1 + r) * 0.06), Vector3(xx, 0.20 + r * 0.42, 0)), Vector3(bw * 0.54, 0.25, 0.25 - r * 0.02), 0.11, G.SNOW.darkened(0.03 * ((i + r) % 2)), 0, 0, 2, 0.03)
 	for i in n * 2: m.ball(Vector3((i - n + 0.5) * bw * 0.5, 0.03, 0.22 * (1 if i % 2 else -1)), Vector3(0.2, 0.09, 0.14), G.SNOW, 8)
-	w.add_child(m.node(G.soft_mat)); w.half = half; w.fort = fort; w.max_hp = 14 if fort else 6; w.hp = w.max_hp
+	if not _wall_mesh.has(half): _wall_mesh[half] = Vox.new().sample(m, 0.0625).mesh(0.0625, G.soft_mat)
+	var mi := MeshInstance3D.new(); mi.mesh = _wall_mesh[half]; mi.layers = 3; w.add_child(mi); w.half = half; w.fort = fort; w.max_hp = 14 if fort else 6; w.hp = w.max_hp
 	w.position = G.world.at(x, z, -0.03); w.rotation.y = yaw; add_child(w)
 	w.box = G.world.obox(x, z, half, 0.25, yaw, 0.84, "wall", w); walls.append(w); return w
 
@@ -67,7 +69,7 @@ func place_wall(k: Kid) -> void:
 
 # ---------------------------------------------------------------- rolling & snowmen
 func _new_ball(r: float) -> Node3D:
-	var n := MeshInstance3D.new(); n.mesh = _ball_mesh; n.scale = Vector3.ONE * r / 1.03; var h := Node3D.new(); h.add_child(n); return h
+	var n := MeshInstance3D.new(); n.mesh = _ball_mesh; n.layers = 3; n.scale = Vector3.ONE * r / 1.03; var h := Node3D.new(); h.add_child(n); return h
 
 func start_roll(k: Player) -> void:
 	if G.world.on_ice(k.position.x, k.position.z): G.ui.toast("You need deeper snow to roll one", 1.5); return
@@ -132,7 +134,7 @@ func _finish(q: Pile, yaw: float, style: int, quiet := false) -> void:
 	for s: float in [-1.0, 1.0]:
 		var e := Vector3(s * b * 2.05, b * (0.95 if s > 0 else 0.35), 0); bd.cyl(Vector3(s * b * 0.8, b * 0.22, 0), e, 0.03, 0.018, Color("6b4a3a"), 6, 0, 0.7)
 		for d: Vector3 in [Vector3(s * 0.12, 0.11, 0.03), Vector3(s * 0.15, 0.0, -0.05)]: bd.cyl(e - Vector3(s * 0.05, 0.02, 0), e + d, 0.016, 0.01, Color("6b4a3a"), 5)
-	q.parts[2].add_child(hd.node(G.soft_mat)); q.parts[1].add_child(bd.node(G.soft_mat))
+	q.parts[2].add_child(hd.cubes(0.04, G.soft_mat)); q.parts[1].add_child(bd.cubes(0.04, G.soft_mat))
 	if quiet: return
 	q.bob = 2.2; q.wob = 1.0
 	var tp := q.position + Vector3.UP * (q.top() + 0.3)

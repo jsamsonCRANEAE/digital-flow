@@ -13,6 +13,10 @@ const ARENA := Vector2(36, 0)
 const COCOA := Vector2(-7.6, -5.6)
 const BIG_PINE := Vector2(8.5, -9.5)
 const HILL_TOP := Vector2(4, -53)
+const CELL := 0.25               # ground voxels: this wide...
+const RISE := 0.125              # ...and this tall
+const PINES := [0.9, 1.1, 1.3, 1.5, 1.7]
+const BAKED := "res://baked/hollow.dat"
 
 var H := PackedFloat32Array()
 var nz := FastNoiseLite.new()
@@ -26,12 +30,14 @@ var aurora := 0.0
 var finale := 0.0
 var sun: DirectionalLight3D
 var env: Environment
+var wenv: WorldEnvironment
 var sky_mat: ShaderMaterial
 var snow_mat: ShaderMaterial
 var ice_mat: ShaderMaterial
-var lamps: Array[OmniLight3D] = []
-var glow_mats: Array[ShaderMaterial] = []
-var fire_light: OmniLight3D
+var lamps: Array = []            # {p, col, e, r}: read by the ray tracer (Rays)
+var parts: Array = []            # everything static: {key, mk, xf, s, rt}
+var baked := {}                  # key -> mesh arrays, made by tools/bake.sh
+var _meshes := {}
 var flake_mat: ShaderMaterial
 var trees: Array = []            # {pos, mm, i, snow, shake, seed}
 var chimneys: Array[Vector3] = []
@@ -45,11 +51,14 @@ func setup() -> void:
 	nz.seed = 11; nz.frequency = 0.035; nz.fractal_octaves = 3
 	H.resize(N * N)
 	for j in N: for i in N: H[j * N + i] = _raw(ORG + i * STEP, ORG + j * STEP)
+	if FileAccess.file_exists(BAKED) and not OS.get_cmdline_user_args().has("--bake"):
+		var f := FileAccess.open_compressed(BAKED, FileAccess.READ, FileAccess.COMPRESSION_ZSTD); if f: baked = f.get_var()
 	_build_env()
 	_build_ground()
 	_build_pond()
 	_build_village()
 	_build_forest()
+	_build_undergrowth()
 	_build_far()
 	_build_snowfall()
 	set_time(tod)
@@ -87,25 +96,69 @@ func _build_ground() -> void:
 	snow_mat.set_shader_parameter("noise_tex", G.noise_tex)
 	snow_mat.set_shader_parameter("trail", G.trails.get_texture())
 	snow_mat.set_shader_parameter("trail_px", 1.0 / G.trails.px)
-	var C := 22
-	for cj in 10: for ci in 10:
-		var st_v := PackedVector3Array(); var st_n := PackedVector3Array(); var st_i := PackedInt32Array()
-		for j in C + 1: for i in C + 1:
-			var gi := ci * C + i; var gj := cj * C + j
-			var x := ORG + gi * STEP; var z := ORG + gj * STEP
-			st_v.append(Vector3(x, H[gj * N + gi], z))
-			var l := H[gj * N + maxi(gi - 1, 0)]; var r := H[gj * N + mini(gi + 1, N - 1)]
-			var u := H[maxi(gj - 1, 0) * N + gi]; var d := H[mini(gj + 1, N - 1) * N + gi]
-			st_n.append(Vector3(l - r, STEP * 2.0, u - d).normalized())
-		for j in C: for i in C:
-			var q := j * (C + 1) + i
-			st_i.append_array([q, q + 1, q + C + 2, q, q + C + 2, q + C + 1])
-		var arr := []; arr.resize(Mesh.ARRAY_MAX)
-		arr[Mesh.ARRAY_VERTEX] = st_v; arr[Mesh.ARRAY_NORMAL] = st_n; arr[Mesh.ARRAY_INDEX] = st_i
-		var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		m.surface_set_material(0, snow_mat)
-		var mi := MeshInstance3D.new(); mi.mesh = m; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var nm := Image.create(N, N, false, Image.FORMAT_RGF)   # the smooth slope under the steps keeps hills readable
+	for j in N: for i in N:
+		var n := Vector3(H[j * N + maxi(i - 1, 0)] - H[j * N + mini(i + 1, N - 1)], STEP * 2.0, H[maxi(j - 1, 0) * N + i] - H[mini(j + 1, N - 1) * N + i]).normalized()
+		nm.set_pixel(i, j, Color(n.x, n.z, 0))
+	snow_mat.set_shader_parameter("slope", ImageTexture.create_from_image(nm)); snow_mat.set_shader_parameter("slope_rect", Vector4(ORG - STEP * 0.5, ORG - STEP * 0.5, N * STEP, N * STEP))
+	for cj in 11: for ci in 11:
+		var key := "ground_%d_%d" % [ci, cj]
+		var arr: Array = baked[key] if baked.has(key) else ground_arrays(ci, cj)
+		if (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty(): continue
+		var mi := MeshInstance3D.new(); mi.mesh = Vox.build(arr, snow_mat); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
+
+## Height of the snow you see: the smooth hollow, rounded to little steps.
+func top(x: float, z: float) -> float:
+	return floorf((height((floorf(x / CELL) + 0.5) * CELL, (floorf(z / CELL) + 0.5) * CELL) + 0.09) / RISE) * RISE
+
+## How far the stepped snow stands above (or below) the smooth ground at p.
+func lift(p: Vector3) -> float: return 0.0 if on_ice(p.x, p.z) else top(p.x, p.z) - ground(p.x, p.z)
+
+## One 16 m square of stepped snow. Level patches become single rectangles.
+func ground_arrays(ci: int, cj: int) -> Array:
+	var V := PackedVector3Array(); var NN := PackedVector3Array(); var I := PackedInt32Array()
+	var x0 := ORG + ci * 16.0; var z0 := ORG + cj * 16.0; var mid := Vector2(x0 + 8.0 - HOME.x, z0 + 8.0 - HOME.y).length()
+	var c := CELL if mid < 72.0 else CELL * 4.0; var n := int(16.0 / c)
+	var h := PackedFloat32Array(); h.resize((n + 2) * (n + 2))
+	for j in n + 2: for i in n + 2: h[j * (n + 2) + i] = floorf((height(x0 + (i - 0.5) * c, z0 + (j - 0.5) * c) + 0.09) / RISE) * RISE
+	var quad := func(a: Vector3, b: Vector3, d: Vector3, e: Vector3, nn: Vector3) -> void:
+		var q := V.size(); V.append(a); V.append(b); V.append(d); V.append(e)
+		for k in 4: NN.append(nn)
+		I.append_array([q, q + 1, q + 2, q, q + 2, q + 3])
+	var used := PackedByteArray(); used.resize(n * n)
+	for j in n: for i in n:
+		if used[j * n + i]: continue
+		var y := h[(j + 1) * (n + 2) + i + 1]; var w := 1; var d := 1
+		while i + w < n and not used[j * n + i + w] and h[(j + 1) * (n + 2) + i + w + 1] == y: w += 1
+		var go := true
+		while go and j + d < n:
+			for k in w: if used[(j + d) * n + i + k] or h[(j + d + 1) * (n + 2) + i + k + 1] != y: go = false; break
+			if go: d += 1
+		for b in d: for k in w: used[(j + b) * n + i + k] = 1
+		var a := Vector3(x0 + i * c - 0.002, y, z0 + j * c - 0.002); var e := Vector3(w * c + 0.004, 0, d * c + 0.004)
+		quad.call(a, a + Vector3(e.x, 0, 0), a + e, a + Vector3(0, 0, e.z), Vector3.UP)
+	for ax in 2: for line in n: # the little risers, joined along each contour
+		var run := [0, 0.0, 0.0]
+		for k in n + 1:
+			var lo := 0.0; var hi := 0.0
+			if k < n:
+				var i := line if ax == 0 else k; var j := k if ax == 0 else line
+				lo = h[(j + 1) * (n + 2) + i + 1]; hi = h[(j + 1) * (n + 2) + i + 2] if ax == 0 else h[(j + 2) * (n + 2) + i + 1]
+			if k == n or lo != run[1] or hi != run[2]:
+				if run[1] != run[2]:
+					var y0 := minf(run[1], run[2]) - 0.002; var y1 := maxf(run[1], run[2]); var up_side: bool = run[2] > run[1]
+					if ax == 0:
+						var x := x0 + (line + 1) * c; var za: float = z0 + run[0] * c - 0.002; var zb := z0 + k * c + 0.002
+						if up_side: quad.call(Vector3(x, y1, za), Vector3(x, y1, zb), Vector3(x, y0, zb), Vector3(x, y0, za), Vector3.LEFT)
+						else: quad.call(Vector3(x, y1, zb), Vector3(x, y1, za), Vector3(x, y0, za), Vector3(x, y0, zb), Vector3.RIGHT)
+					else:
+						var z := z0 + (line + 1) * c; var xa: float = x0 + run[0] * c - 0.002; var xb := x0 + k * c + 0.002
+						if up_side: quad.call(Vector3(xb, y1, z), Vector3(xa, y1, z), Vector3(xa, y0, z), Vector3(xb, y0, z), Vector3.FORWARD)
+						else: quad.call(Vector3(xa, y1, z), Vector3(xb, y1, z), Vector3(xb, y0, z), Vector3(xa, y0, z), Vector3.BACK)
+				run = [k, lo, hi]
+	var arr := []; arr.resize(Mesh.ARRAY_MAX); arr[Mesh.ARRAY_VERTEX] = V; arr[Mesh.ARRAY_NORMAL] = NN; arr[Mesh.ARRAY_INDEX] = I
+	return arr
 
 func _build_pond() -> void:
 	ice_mat = ShaderMaterial.new(); ice_mat.shader = preload("res://shaders/ice.gdshader")
@@ -194,40 +247,59 @@ func blocked(a: Vector3, b: Vector3) -> bool:
 # ---------------------------------------------------------------- village
 const LOG := Color("7a5138"); const LOG2 := Color("8c6044"); const DARK := Color("4a3226"); const STONE := Color("8d8a92"); const PANE := Color("ffcf7a")
 
+## Changes whenever anything that gets baked changes; the bake test compares it with the file.
+## Rounded to 1/20 mm, because sin and cos differ in the last digit between Linux and Windows.
+func fingerprint() -> int:
+	var h := [N, STEP, CELL, RISE, hash(H)]
+	for p: Dictionary in parts: h.append_array([p.key, p.s, p.rt, _round(PackedVector3Array([p.xf.basis.x, p.xf.basis.y, p.xf.basis.z, p.xf.origin])), _round(p.mk.v), hash(p.mk.c), hash(p.mk.u2)])
+	for t: Dictionary in trees: h.append_array([t.k, _round(PackedVector3Array([t.xf.basis.x, t.xf.basis.y, t.xf.basis.z, t.xf.origin]))])
+	return hash(h)
+static func _round(v: PackedVector3Array) -> int:
+	var o := PackedInt32Array(); for q in v: o.append(roundi(q.x * 20000.0)); o.append(roundi(q.y * 20000.0)); o.append(roundi(q.z * 20000.0))
+	return hash(o)
+
+## Register a static model. `rt` puts it in the ray grid; thin things use the sun's shadow map instead.
+func part(key: String, mk: MK, xf := Transform3D(), s := 0.0625, rt := true, mat: Material = null) -> MeshInstance3D:
+	parts.append({"key": key, "mk": mk, "xf": xf, "s": s, "rt": rt})
+	var mi := MeshInstance3D.new(); mi.mesh = _cubes(key, mk, s, mat if mat else G.soft_mat); mi.transform = xf
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if rt else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	mi.layers = 1 if rt else 3
+	if rt: chunky.append(mi)
+	add_child(mi); standing.append([mi, (xf * mi.mesh.get_aabb()).grow(1.0), false]); return mi
+func _cubes(key: String, mk: MK, s: float, mat: Material) -> ArrayMesh:
+	if not _meshes.has(key): _meshes[key] = Vox.build(baked[key], mat) if baked.has(key) else Vox.new().sample(mk, s).mesh(s, mat)
+	return _meshes[key]
+
 func _build_village() -> void:
-	var S := MK.new()     # everything static that does not glow at night only
-	var W := MK.new()     # windows & lamp glass (their glow follows the evening)
+	var S := MK.new()     # stones and logs that line up with the world
 	for d: Array in [[-16.5, 9.5, -2.1, 3.0, Color("b5524a")], [1.0, 19.0, 3.05, 3.4, Color("4b7f77")], [16.5, 13.5, 2.35, 2.9, Color("c98a3c")], [-16.5, -14.5, -0.85, 2.8, Color("5a6ca8")]]:
-		_cabin(S, W, d[0], d[1], d[2], d[3], d[4])
-	_cocoa_hut(S, W)
+		_cabin(d[0], d[1], d[2], d[3], d[4])
+	_cocoa_hut()
 	_campfire(S)
-	_big_pine(S, W)
-	_sled_station(S)
-	_arena_dressing(S)
+	_big_pine()
+	_sled_station()
+	_arena_dressing()
 	# benches by the pond & lookout
 	for b: Array in [[-21.0, -2.5, -1.4], [-24.0, 12.0, -0.9], [-27, -34, 2.4], [10.5, -51.0, 3.3]]:
-		_bench(S, b[0], b[1], b[2])
+		_bench(b[0], b[1], b[2])
 	# lamp posts and garlands around the green
 	var posts := [Vector2(-10, 4), Vector2(-5.5, 11), Vector2(7, 11), Vector2(12, 4.5), Vector2(12.5, -4), Vector2(3, -12), Vector2(-12.5, -9)]
-	for p: Vector2 in posts: _lamp(S, W, p.x, p.y)
-	_garland(S, W, posts[0], posts[1]); _garland(S, W, posts[1], posts[2]); _garland(S, W, posts[2], posts[3]); _garland(S, W, posts[3], posts[4])
-	for p: Vector2 in [Vector2(20, -3.5), Vector2(-19.5, 2.5), Vector2(-2, -17), Vector2(20.5, 4)]: _lamp(S, W, p.x, p.y)
+	for p: Vector2 in posts: _lamp(p.x, p.y)
+	for i in 4: _garland(i, posts[i], posts[i + 1])
+	for p: Vector2 in [Vector2(20, -3.5), Vector2(-19.5, 2.5), Vector2(-2, -17), Vector2(20.5, 4)]: _lamp(p.x, p.y)
 	# split-rail fences
-	_fence(S, [Vector2(-22, 15), Vector2(-17, 18), Vector2(-11, 18.5)]); _fence(S, [Vector2(9, 21), Vector2(14, 20), Vector2(20, 18)])
-	_fence(S, [Vector2(-4, -16), Vector2(-7, -19), Vector2(-12, -21)])
+	_fence(0, [Vector2(-22, 15), Vector2(-17, 18), Vector2(-11, 18.5)]); _fence(1, [Vector2(9, 21), Vector2(14, 20), Vector2(20, 18)])
+	_fence(2, [Vector2(-4, -16), Vector2(-7, -19), Vector2(-12, -21)])
 	# little boulders with snow caps
-	var rng := RandomNumberGenerator.new(); rng.seed = 5
+	var rng := RandomNumberGenerator.new(); rng.seed = 5; var R := MK.new()
 	for i in 34:
 		var a := rng.randf() * TAU; var r := rng.randf_range(22, 58)
 		var x := HOME.x + cos(a) * r; var z := HOME.y + sin(a) * r
 		if _reserved(x, z, 2.0): continue
 		var s := rng.randf_range(0.4, 1.25)
-		S.ball(at(x, z, s * 0.15), Vector3(s, s * 0.7, s * 0.85), STONE.darkened(rng.randf() * 0.25), 12, 0, 1, Vector3(0, a * 3, 0))
+		R.ball(at(x, z, s * 0.15), Vector3(s, s * 0.7, s * 0.85), STONE.darkened(rng.randf() * 0.25), 12, 0, 1, Vector3(0, a * 3, 0))
 		circle(x, z, s * 0.8, s * 0.8)
-	add_child(S.node(G.soft_mat))
-	var wm := G.soft(0.0)
-	var wn := W.node(wm, false); add_child(wn)
-	glow_mats.append(wm)
+	part("camp", S); part("rocks", R, Transform3D(), 0.125)
 
 func _reserved(x: float, z: float, m: float) -> bool:
 	var p := Vector2(x, z)
@@ -244,7 +316,7 @@ func _reserved(x: float, z: float, m: float) -> bool:
 
 func _xf(x: float, z: float, yaw: float, up := 0.0) -> Transform3D: return Transform3D(Basis(Vector3.UP, yaw), at(x, z, up))
 
-func _cabin(S: MK, W: MK, x: float, z: float, yaw: float, w: float, accent: Color) -> void:
+func _cabin(x: float, z: float, yaw: float, w: float, accent: Color) -> void:
 	var c := MK.new(); var g := MK.new()
 	var d := 2.4; var wall := 2.1
 	c.box(Transform3D(Basis(), Vector3(0, 0.12, 0)), Vector3(w + 0.25, 0.3, d + 0.25), 0.1, STONE)
@@ -293,14 +365,14 @@ func _cabin(S: MK, W: MK, x: float, z: float, yaw: float, w: float, accent: Colo
 		var xx := lerpf(-w - 0.5, w + 0.5, k / 16.0)
 		g.ball(Vector3(xx, top - 0.27 - 0.06 * absf(sin(k * PI / 4)), d + 0.48), Vector3.ONE * 0.06, cols[k % 5], 6, 1.6)
 	var xf := _xf(x, z, yaw)
-	S.append(c, xf); W.append(g, xf)
+	part("cabin%d" % chimneys.size(), c.append(g, Transform3D()), xf)
 	obox(x, z, w + 0.25, d + 0.25, yaw, 3.6)
 	var chim := xf * Vector3(w * 0.5, top + rise + 1.3, -0.7); chimneys.append(chim)
 	_glow_light(xf * Vector3(0, 1.7, d + 1.4), Color("ffb765"), 1.5, 7.0)
 	for s: float in [-1.0, 1.0]:
 		var pp := xf * Vector3(s * 1.0, 0, d + 1.2); circle(pp.x, pp.z, 0.1, 2.3)
 
-func _cocoa_hut(S: MK, W: MK) -> void:
+func _cocoa_hut() -> void:
 	var c := MK.new(); var g := MK.new()
 	var red := Color("c4554a"); var cream := Color("f1e4c8")
 	c.box(Transform3D(Basis(), Vector3(0, 0.5, 0.55)), Vector3(1.35, 0.52, 0.28), 0.06, LOG2)
@@ -320,7 +392,7 @@ func _cocoa_hut(S: MK, W: MK) -> void:
 	_mug(c, Vector3(0, 2.98, 0.75), cream, 3.4)
 	g.ball(Vector3(0, 2.0, 0.35), Vector3(0.11, 0.14, 0.11), Color("ffcf7a"), 10, 2.0)
 	var xf := _xf(COCOA.x, COCOA.y, 0.93)
-	S.append(c, xf); W.append(g, xf)
+	part("hut", c.append(g, Transform3D()), xf, 0.05)
 	obox(COCOA.x, COCOA.y, 1.5, 0.95, 0.93, 2.6)
 	_glow_light(xf * Vector3(0, 1.8, 1.0), Color("ffc27a"), 1.6, 6.0)
 
@@ -347,19 +419,18 @@ func _campfire(S: MK) -> void:
 		for s: float in [-0.45, 0.45]: seats.append(at(p.x, p.z, 0.0) + t * s)
 		for s: float in [-0.7, 0.0, 0.7]: circle(p.x + t.x * s, p.z + t.z * s, 0.26, 0.45, "seat")
 	for k in 4:
-		var f := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(1.5, 1.9) * [1.0, 0.8, 0.62, 0.85][k]; q.center_offset = Vector3(0, q.size.y / 2, 0)
+		var f := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(1.25, 1.5) * [1.0, 0.8, 0.62, 0.85][k]; q.center_offset = Vector3(0, q.size.y / 2, 0)
 		f.mesh = q; f.position = at([0.0, 0.18, -0.2, -0.05][k], [0.0, 0.12, 0.1, -0.2][k], 0.08)
 		var m := ShaderMaterial.new(); m.shader = preload("res://shaders/flame.gdshader"); m.set_shader_parameter("noise_tex", G.noise_tex); m.set_shader_parameter("seed", k * 0.37)
 		f.material_override = m; f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(f)
-	fire_light = OmniLight3D.new(); fire_light.position = at(0, 0, 1.15); fire_light.light_color = Color("ff9a4a"); fire_light.omni_range = 13.0; fire_light.omni_attenuation = 1.3
-	fire_light.shadow_enabled = true; fire_light.shadow_bias = 0.08
-	add_child(fire_light)
+	lamps.push_front({"p": at(0, 0, 0.95), "col": Color("ff8a3a"), "e": 2.7, "r": 15.0, "fire": true})
 
-func _big_pine(S: MK, W: MK) -> void:
+func _big_pine() -> void:
+	var S := MK.new(); var W := MK.new()
 	var p := at(BIG_PINE.x, BIG_PINE.y)
-	var xf := Transform3D(Basis(), p)
-	S.cyl(p, p + Vector3(0, 2.2, 0), 0.42, 0.3, DARK, 12)
+	var xf := Transform3D()
+	S.cyl(Vector3(0, -0.2, 0), Vector3(0, 2.2, 0), 0.42, 0.3, DARK, 12)
 	var cols := [Color("ffd36b"), Color("ff8f6b"), Color("8fd6ff"), Color("ffe9b0"), Color("ff9ec2")]
 	var h := 1.1
 	for k in 6:
@@ -367,19 +438,20 @@ func _big_pine(S: MK, W: MK) -> void:
 		S.lathe([Vector2(0.05, h + 0.25), Vector2(r * 0.72, h + 0.12), Vector2(r, h - 0.18), Vector2(r * 0.93, h + 0.1), Vector2(r * 0.55, h + th * 0.45), Vector2(r * 0.2, h + th * 0.85), Vector2(0.01, h + th)], xf, Color("2f5f4c").lightened(k * 0.02), 40, 0, 0.62, 10, 0.07)
 		for q in 13 - k * 2:
 			var a := TAU * q / (13 - k * 2) + k * 0.7
-			W.ball(p + Vector3(cos(a) * r * 0.965, h - 0.02 + 0.1 * sin(q * 2.0), sin(a) * r * 0.965), Vector3.ONE * 0.085, cols[(q + k) % 5], 7, 1.8)
+			W.ball(Vector3(cos(a) * r * 0.965, h - 0.02 + 0.1 * sin(q * 2.0), sin(a) * r * 0.965), Vector3.ONE * 0.085, cols[(q + k) % 5], 7, 1.8)
 		h += th * 0.56
 	# a star on top
-	var tip := p + Vector3(0, h + 1.05, 0)
+	var tip := Vector3(0, h + 1.05, 0)
 	for k in 5:
 		var a := PI / 2 + TAU * k / 5
 		W.cyl(tip, tip + Vector3(cos(a) * 0.42, sin(a) * 0.42, 0), 0.14, 0.01, Color("ffd873"), 6, 2.2)
+	part("bigpine", S.append(W, Transform3D()), Transform3D(Basis(), p.snapped(Vector3.ONE * 0.1)), 0.1)
 	circle(BIG_PINE.x, BIG_PINE.y, 1.0, 7.0, "bigpine")
 	_glow_light(p + Vector3(-2.6, 1.6, 2.6), Color("ffc98a"), 1.2, 8.0)
 
-func _sled_station(S: MK) -> void:
-	var p := HILL_TOP
-	_sign(S, p.x + 3.2, p.y + 1.5, 2.9, Color("5f86d1")); _sign(S, 7.6, -15.0, 0.5, Color("d9534a"))
+func _sled_station() -> void:
+	var p := HILL_TOP; var S := MK.new()
+	_sign(p.x + 3.2, p.y + 1.5, 2.9, Color("5f86d1")); _sign(7.6, -15.0, 0.5, Color("d9534a"))
 	for k in 5:                                    # flags down the run
 		for s: float in [-1.0, 1.0]:
 			var z := -46.0 + k * 7.0; var x := HILL_TOP.x + s * 6.0
@@ -387,35 +459,37 @@ func _sled_station(S: MK) -> void:
 			S.cyl(q, q + Vector3(0, 1.5, 0), 0.035, 0.03, Color("e9dcc3"), 6)
 			S.quad(q + Vector3(0, 1.5, 0), q + Vector3(0, 1.12, 0), q + Vector3(0.5, 1.28, 0.05), q + Vector3(0.5, 1.33, 0.05), G.WARM if (k % 2 == 0) else G.COOL)
 			S.quad(q + Vector3(0.5, 1.33, 0.05), q + Vector3(0.5, 1.28, 0.05), q + Vector3(0, 1.12, 0), q + Vector3(0, 1.5, 0), G.WARM if (k % 2 == 0) else G.COOL)
+	part("flags", S, Transform3D(), 0.0625, false)
 
-func _sign(S: MK, x: float, z: float, yaw: float, col: Color) -> void:
+func _sign(x: float, z: float, yaw: float, col: Color) -> void:
 	var xf := _xf(x, z, yaw); var c := MK.new()
 	c.cyl(Vector3(0, 0, 0), Vector3(0, 1.45, 0), 0.07, 0.06, LOG)
 	c.box(Transform3D(Basis(Vector3.FORWARD, 0.04), Vector3(0, 1.15, 0.07)), Vector3(0.52, 0.24, 0.04), 0.03, LOG2)
 	c.box(Transform3D(Basis(Vector3.FORWARD, 0.04), Vector3(0, 1.41, 0.07)), Vector3(0.54, 0.06, 0.09), 0.055, G.SNOW)
 	c.tube([Vector3(-0.3, 1.06, 0.12), Vector3(0.15, 1.06, 0.12), Vector3(0.27, 1.1, 0.12), Vector3(0.3, 1.2, 0.12)], 0.022, col); c.tube([Vector3(-0.25, 1.17, 0.12), Vector3(0.2, 1.17, 0.12)], 0.02, col)
-	S.append(c, xf); circle(x, z, 0.12, 1.4)
+	part("sign_" + col.to_html(false), c, xf, 0.045, false); circle(x, z, 0.12, 1.4)
 
-func _bench(S: MK, x: float, z: float, yaw: float) -> void:
+func _bench(x: float, z: float, yaw: float) -> void:
 	var c := MK.new()
 	c.box(Transform3D(Basis(), Vector3(0, 0.42, 0)), Vector3(0.85, 0.05, 0.24), 0.04, LOG2, 0, 0.9)
 	c.box(Transform3D(Basis(Vector3.RIGHT, -0.2), Vector3(0, 0.78, -0.27)), Vector3(0.85, 0.16, 0.035), 0.03, LOG2, 0, 1)
 	for s: float in [-0.65, 0.65]:
 		c.box(Transform3D(Basis(), Vector3(s, 0.2, 0)), Vector3(0.05, 0.22, 0.22), 0.03, DARK); c.box(Transform3D(Basis(Vector3.RIGHT, -0.2), Vector3(s, 0.66, -0.25)), Vector3(0.04, 0.3, 0.03), 0.02, DARK)
-	S.append(c, _xf(x, z, yaw)); circle(x, z, 0.45, 0.6, "bench")
+	part("bench", c, _xf(x, z, yaw), 0.05); circle(x, z, 0.45, 0.6, "bench")
 
-func _lamp(S: MK, W: MK, x: float, z: float) -> void:
-	var p := at(x, z)
+func _lamp(x: float, z: float) -> void:
+	var S := MK.new(); var W := S; var at_p := at(x, z).snapped(Vector3(0.0625, 0.001, 0.0625)); var p := Vector3.ZERO
 	var iron := Color("3c4256")
 	S.cyl(p, p + Vector3(0, 0.35, 0), 0.14, 0.09, iron); S.cyl(p + Vector3(0, 0.3, 0), p + Vector3(0, 2.7, 0), 0.05, 0.04, iron)
 	S.torus(p + Vector3(0, 2.35, 0), 0.07, 0.03, iron, 10, 6)
 	S.cyl(p + Vector3(0, 2.68, 0), p + Vector3(0, 2.76, 0), 0.16, 0.17, iron); S.lathe([Vector2(0.24, 3.1), Vector2(0.2, 3.16), Vector2(0.001, 3.34)], Transform3D(Basis(), p), iron, 10)
 	S.lathe([Vector2(0.001, 3.12), Vector2(0.235, 3.15), Vector2(0.21, 3.27), Vector2(0.09, 3.38), Vector2(0.001, 3.4)], Transform3D(Basis(), p), G.SNOW, 12)
 	W.lathe([Vector2(0.12, 2.76), Vector2(0.17, 2.92), Vector2(0.16, 3.1)], Transform3D(Basis(), p), Color("ffd58a"), 10, 1.7)
-	circle(x, z, 0.1, 3.2, "lamp")
-	_glow_light(p + Vector3(0, 2.75, 0), Color("ffc27a"), 1.5, 8.0)
+	part("lamp", S, Transform3D(Basis(), at_p), 0.0625, false); circle(x, z, 0.1, 3.2, "lamp")
+	_glow_light(at_p + Vector3(0, 2.75, 0), Color("ffc27a"), 1.5, 8.0)
 
-func _garland(S: MK, W: MK, a2: Vector2, b2: Vector2) -> void:
+func _garland(id: int, a2: Vector2, b2: Vector2) -> void:
+	var S := MK.new(); var W := S
 	var a := at(a2.x, a2.y, 3.2); var b := at(b2.x, b2.y, 3.2)
 	var pts := []
 	for k in 17:
@@ -424,8 +498,10 @@ func _garland(S: MK, W: MK, a2: Vector2, b2: Vector2) -> void:
 	S.tube(pts, 0.012, Color("33404a"), 4)
 	var cols := [Color("ffd36b"), Color("ff8f6b"), Color("8fd6a0"), Color("8fc4ff"), Color("ff9ec2")]
 	for k in range(1, 16): W.ball(pts[k] - Vector3(0, 0.07, 0), Vector3(0.055, 0.075, 0.055), cols[k % 5], 7, 1.7)
+	part("garland%d" % id, S, Transform3D(), 0.045, false); lamps.append({"p": pts[8] - Vector3(0, 0.1, 0), "col": Color("ffa860"), "e": 0.7, "r": 7.0})
 
-func _fence(S: MK, pts: Array) -> void:
+func _fence(id: int, pts: Array) -> void:
+	var S := MK.new()
 	for i in pts.size() - 1:
 		var a: Vector2 = pts[i]; var b: Vector2 = pts[i + 1]
 		var n := int(a.distance_to(b) / 1.7) + 1
@@ -434,8 +510,10 @@ func _fence(S: MK, pts: Array) -> void:
 			S.cyl(at(p.x, p.y, -0.1), at(p.x, p.y, 0.95), 0.075, 0.065, LOG, 7, 0, 1); S.ball(at(p.x, p.y, 0.97), Vector3(0.1, 0.06, 0.1), G.SNOW, 8)
 			for y: float in [0.38, 0.72]: S.cyl(at(p.x, p.y, y), at(q.x, q.y, y + 0.03), 0.045, 0.04, LOG2, 6, 0, 1)
 			for m: float in [0.0, 0.5]: var r := p.lerp(q, m); circle(r.x, r.y, 0.3, 0.8, "fence")
+	part("fence%d" % id, S, Transform3D(), 0.0625, false)
 
-func _arena_dressing(S: MK) -> void:
+func _arena_dressing() -> void:
+	var S := MK.new()
 	# tall team banners and a brass bell on a frame
 	for s: Array in [[-15.0, G.WARM], [15.0, G.COOL]]:
 		for z: float in [-9.5, 9.5]:
@@ -448,17 +526,18 @@ func _arena_dressing(S: MK) -> void:
 	for s: float in [-0.55, 0.55]: c.cyl(Vector3(s, 0, 0), Vector3(s, 1.75, 0), 0.075, 0.07, LOG, 8, 0, 0.6)
 	c.cyl(Vector3(-0.75, 1.72, 0), Vector3(0.75, 1.72, 0), 0.07, 0.07, LOG2, 8, 0, 1)
 	c.box(Transform3D(Basis(), Vector3(0, 1.82, 0)), Vector3(0.72, 0.07, 0.11), 0.06, G.SNOW)
-	S.append(c, _xf(x, z, PI / 2))
+	part("banners", S, Transform3D(), 0.0625, false); part("bellframe", c, _xf(x, z, PI / 2), 0.05, false)
 	circle(x, z - 0.55, 0.12, 1.7); circle(x, z + 0.55, 0.12, 1.7)
-	bell = MK.new().lathe([Vector2(0.24, -0.42), Vector2(0.2, -0.34), Vector2(0.15, -0.16), Vector2(0.11, -0.05), Vector2(0.001, 0.0)], Transform3D(), Color("e0b04a"), 18, 0.12).lathe([Vector2(0.23, -0.42), Vector2(0.10, -0.1), Vector2(0.001, -0.08)], Transform3D(), Color("7a5a2a"), 14).ball(Vector3(0, -0.42, 0), Vector3.ONE * 0.055, DARK, 8).node(G.soft_mat)
+	bell = MK.new().lathe([Vector2(0.24, -0.42), Vector2(0.2, -0.34), Vector2(0.15, -0.16), Vector2(0.11, -0.05), Vector2(0.001, 0.0)], Transform3D(), Color("e0b04a"), 18, 0.12).lathe([Vector2(0.23, -0.42), Vector2(0.10, -0.1), Vector2(0.001, -0.08)], Transform3D(), Color("7a5a2a"), 14).ball(Vector3(0, -0.42, 0), Vector3.ONE * 0.055, DARK, 8).cubes(0.04, G.soft_mat)
 	bell.position = at(x, z, 1.66); add_child(bell)
 var bell: MeshInstance3D
 var bell_swing := 0.0
+var flicker := 1.0
+var _look := 0
+var plants: Array = []           # [kind, where], for the tests
 
 func _glow_light(p: Vector3, col: Color, energy: float, rng: float) -> void:
-	var l := OmniLight3D.new(); l.position = p; l.light_color = col.lerp(Color("ff9a3c"), 0.6); l.omni_range = rng; l.omni_attenuation = 1.2; l.set_meta("e", energy)
-	l.distance_fade_enabled = true; l.distance_fade_begin = 38.0; l.distance_fade_length = 12.0
-	add_child(l); lamps.append(l)
+	lamps.append({"p": p, "col": col.lerp(Color("ff9a3c"), 0.6), "e": energy, "r": rng})
 
 # ---------------------------------------------------------------- forest
 static func pine_mesh(segs: int, layers: int) -> MK:
@@ -475,7 +554,7 @@ static func pine_mesh(segs: int, layers: int) -> MK:
 	return m
 
 func _build_forest() -> void:
-	var mat := ShaderMaterial.new(); mat.shader = preload("res://shaders/tree.gdshader"); mat.set_shader_parameter("noise_tex", G.noise_tex)
+	var mat := ShaderMaterial.new(); mat.shader = preload("res://shaders/tree.gdshader")
 	var rng := RandomNumberGenerator.new(); rng.seed = 21
 	var near: Array = []; var far: Array = []
 	var tries := 0
@@ -493,22 +572,82 @@ func _build_forest() -> void:
 		var x := HOME.x + cos(a) * r; var z := HOME.y + sin(a) * r
 		if absf(x) > 86 or absf(z) > 86: continue
 		far.append([x, z, rng.randf_range(1.2, 2.5), rng.randf() * TAU, rng.randf()])
-	for set_: Array in [[near, pine_mesh(22, 4), true], [far, pine_mesh(9, 3), false]]:
-		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true
-		mm.mesh = (set_[1] as MK).mesh(mat); mm.instance_count = set_[0].size()
-		var k := 0
-		for o: Array in set_[0]:
-			var s: float = o[2]
-			mm.set_instance_transform(k, Transform3D(Basis(Vector3.UP, o[3]).scaled(Vector3(s, s * (0.92 + 0.25 * o[4]), s)), Vector3(o[0], height(o[0], o[1]) - 0.1, o[1])))
-			mm.set_instance_custom_data(k, Color(1.0 if set_[2] else 0.82, 0, o[4], fmod(o[4] * 7.3, 1.0)))
-			if set_[2]:
-				var t := {"pos": at(o[0], o[1]), "mm": mm, "i": k, "snow": 1.0, "shake": 0.0, "ph": o[4], "tint": fmod(o[4] * 7.3, 1.0), "wide": 1.25 * s, "s": s}
-				trees.append(t)
-				circle(o[0], o[1], 0.28 * s, 4.6 * s, "tree", t)
-			k += 1
-		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if set_[2] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mi)
+	for k in PINES.size(): # five sizes, sampled finely up close and coarsely far off
+		var s: float = PINES[k]
+		for lo in 2: parts.append({"key": "pine%d_%d" % [k, lo], "mk": pine_mesh(26, 4).scaled(s), "xf": Transform3D(), "s": 0.125 * (1 + lo), "rt": false})
+		parts.append({"key": "far%d" % k, "mk": pine_mesh(12, 3).scaled(1.2 + k * 0.32), "xf": Transform3D(), "s": 0.375, "rt": false})
+	for o: Array in near:
+		var k := clampi(roundi((o[2] - 0.9) / 0.2), 0, 4); var s: float = PINES[k]; var turn := int(o[3] / TAU * 4.0) % 4
+		var p := Vector3(snappedf(o[0], 0.125), snappedf(height(o[0], o[1]) - 0.1, 0.125), snappedf(o[1], 0.125)); var xf := Transform3D(Basis(Vector3.UP, turn * PI / 2), p)
+		var t := {"pos": at(o[0], o[1]), "snow": 1.0, "shake": 0.0, "ph": o[4], "tint": fmod(o[4] * 7.3, 1.0), "wide": 1.25 * s, "s": s, "k": k, "xf": xf}
+		var lods := []
+		for lo in 2: lods.append(_cubes("pine%d_%d" % [k, lo], pine_mesh(26, 4).scaled(s) if not baked.has("pine%d_%d" % [k, lo]) else null, 0.125 * (1 + lo), mat))
+		var mi := MeshInstance3D.new(); mi.mesh = lods[1]; mi.transform = xf; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi); t.node = mi; t.lods = lods; t.fine = false; chunky.append(mi); standing.append([mi, (xf * mi.mesh.get_aabb()).grow(0.6), false])
+		trees.append(t); _tree_look(t)
+		circle(o[0], o[1], 0.28 * s, 4.6 * s, "tree", t)
+	var fmat := ShaderMaterial.new(); fmat.shader = preload("res://shaders/plant.gdshader"); fmat.set_shader_parameter("still", 1.0)
+	for k in PINES.size():
+		var mine := far.filter(func(o: Array) -> bool: return clampi(int((o[2] - 1.2) / 0.26), 0, 4) == k)
+		var slices := {}   # cut the ring of backdrop trees like a pie, so the slices behind you are not drawn
+		for o: Array in mine:
+			var a := int((atan2(o[1] - HOME.y, o[0] - HOME.x) / TAU + 0.5) * 10.0)
+			if not slices.has(a): slices[a] = []
+			slices[a].append(o)
+		for a: int in slices: _far_slice("far%d" % k, slices[a], fmat, k)
+func _far_slice(key: String, mine: Array, fmat: Material, k: int) -> void:
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = _cubes(key, pine_mesh(12, 3).scaled(1.2 + k * 0.32) if not baked.has(key) else null, 0.375, fmat); mm.instance_count = mine.size()
+	for i in mine.size(): var o: Array = mine[i]; mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, int(o[3] / TAU * 4.0) % 4 * PI / 2), Vector3(o[0], height(o[0], o[1]) - 0.1, o[1]).snapped(Vector3.ONE * 0.375)))
+	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi)
+
+## Dry grass, berry twigs, little bushes and reeds: the things that brush past the lens.
+func _build_undergrowth() -> void:
+	var r := RandomNumberGenerator.new(); r.seed = 77; var kinds := []
+	var grass := MK.new(); var twig := MK.new(); var bush := MK.new(); var baby := pine_mesh(16, 3).scaled(0.24); var reed := MK.new(); var straw := Color("cfa766"); var bark := Color("6b4434")
+	for i in 9: var a := i * 2.4; var l := r.randf_range(0.22, 0.44); grass.tube([Vector3(cos(a) * 0.05, -0.1, sin(a) * 0.05), Vector3(cos(a) * 0.08, l * 0.6, sin(a) * 0.08), Vector3(cos(a) * (0.12 + l * 0.25), l, sin(a) * (0.12 + l * 0.25))], 0.011, straw.darkened(r.randf() * 0.25), 4)
+	for i in 5:
+		var a := i * 1.9; var l := r.randf_range(0.40, 0.72); var e := Vector3(cos(a) * l * 0.42, l, sin(a) * l * 0.42); twig.tube([Vector3(0, -0.1, 0), Vector3(e.x * 0.4, l * 0.5, e.z * 0.4), e], 0.013, bark, 4)
+		for k in 3: twig.ball(e * (0.60 + k * 0.19) + Vector3(sin(k * 2.0 + i), 0.0, cos(k * 2.0 + i)) * 0.045, Vector3.ONE * 0.020, Color("d8322f"), 7, 0.06)
+	bush.ball(Vector3(0, 0.12, 0), Vector3(0.34, 0.26, 0.30), Color("3c6b4c"), 14, 0, 1.0).ball(Vector3(0.2, 0.08, 0.12), Vector3(0.22, 0.19, 0.2), Color("44755a"), 12, 0, 1.0)
+	for i in 9: var a := i * 2.4; bush.ball(Vector3(cos(a) * 0.33, 0.12 + 0.12 * sin(i * 3.0), sin(a) * 0.30), Vector3.ONE * 0.035, Color("d8322f"), 7, 0.06)
+	for i in 5: var a := i * 2.4; var l := r.randf_range(0.7, 1.15); var b := Vector3(cos(a), 0, sin(a)) * 0.11; reed.tube([b - Vector3.UP * 0.2, b * 1.4 + Vector3.UP * l], 0.012, straw.darkened(0.15), 4); reed.cyl(b * 1.4 + Vector3.UP * (l - 0.02), b * 1.45 + Vector3.UP * (l + 0.16), 0.028, 0.026, Color("6a3f28"), 7, 0, 0.6)
+	var mat := ShaderMaterial.new(); mat.shader = preload("res://shaders/plant.gdshader"); mat.set_shader_parameter("springy", 1.0)
+	for q: Array in [["grass", grass, 0.026, 420], ["twig", twig, 0.022, 150], ["bush", bush, 0.045, 80], ["baby", baby, 0.05, 60], ["reed", reed, 0.03, 90]]:
+		for lo in 2: parts.append({"key": q[0] + ["", "_far"][lo], "mk": q[1], "xf": Transform3D(), "s": q[2] * [1.0, 2.5][lo], "rt": false})
+		var by := {}; var n := 0; var tries := 0
+		while n < q[3] and tries < 9000:
+			tries += 1; var x := snappedf(r.randf_range(-60, 60), q[2]); var z := snappedf(r.randf_range(-62, 52), q[2])
+			var pond := Vector2((x + 36.0) / 14.0, (z - 2.0) / 10.5).length()
+			if q[0] == "reed":        # on its own line: an elif after "if a: if b: ..." belongs to the inner if
+				if pond < 0.9 or pond > 1.3 or on_ice(x, z) or x > -23.0: continue
+			elif _tidy(x, z, 0.9 if q[0] == "grass" else 1.5) or pond < 1.25 or on_ice(x, z) or on_ice(x + 1.2, z) or on_ice(x - 1.2, z) or on_ice(x, z + 1.2) or on_ice(x, z - 1.2) or nz.get_noise_2d(x * 2.2 + 11, z * 2.2) < 0.02: continue
+			if Vector2(x - HOME.x, z - HOME.y).length() > 61.0: continue
+			var key := Vector2i(floori(x / 16.0), floori(z / 16.0)); if not by.has(key): by[key] = []
+			by[key].append(Transform3D(Basis(Vector3.UP, r.randi() % 4 * PI / 2), Vector3(x, snappedf(top(x, z), q[2]), z))); plants.append([q[0], by[key].back().origin]); n += 1
+		for key: Vector2i in by:
+			for lo in 2: # fine cubes up close; further off they would be smaller than a pixel, so use fewer and bigger ones
+				var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = _cubes(q[0] + ["", "_far"][lo], q[1], q[2] * [1.0, 2.5][lo], mat); mm.instance_count = by[key].size()
+				for i in by[key].size(): mm.set_instance_transform(i, by[key][i])
+				var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.layers = 3; mi.visibility_range_begin = [0.0, 24.0][lo]; mi.visibility_range_end = [24.0, 62.0][lo]; add_child(mi)
+
+## Keep walkways, doorsteps, the green and the arena clear of plants.
+func _tidy(x: float, z: float, m: float) -> bool:
+	var p := Vector2(x, z)
+	if p.length() < 7.5 + m or p.distance_to(Vector2(4.1, 8.5)) < 2.6 + m or (absf(x - ARENA.x) < 15.0 + m and absf(z - ARENA.y) < 11.0 + m) or (absf(x - HILL_TOP.x) < 5.5 + m and z < -10): return true
+	for s: Array in [[Vector2(3, 0), Vector2(20, 0)], [Vector2(-3, 1), Vector2(-22, 1)], [Vector2(0, 3), Vector2(0, 40)], [Vector2(-3, -2), Vector2(-27, -33)], [Vector2(1, -4), Vector2(5, -16)], [Vector2(-4, 2.5), Vector2(-14, 8)], [Vector2(4, 3.5), Vector2(14, 11)]]:
+		if Geometry2D.get_closest_point_to_segment(p, s[0], s[1]).distance_to(p) < 1.0 + m: return true
+	for b: Dictionary in boxes: var l := _box_local(b, x, z); if absf(l.x) < b.hx + 0.4 and absf(l.y) < b.hz + 0.4: return true
+	for o: Dictionary in circles: if Vector2(x - o.x, z - o.z).length() < o.r + 0.3: return true
+	return false
+
+## Without rays the sun needs everything in its shadow map; with them, only what moves or is thin.
+func shadow_everything(on: bool) -> void:
+	sun.shadow_caster_mask = 0xffffffff if on else 2
+	for mi: GeometryInstance3D in chunky: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+var chunky: Array[GeometryInstance3D] = []
+
+func _tree_look(t: Dictionary) -> void:
+	(t.node as MeshInstance3D).set_instance_shader_parameter("inst", Vector4(t.snow, t.shake * t.shake * 4.0, t.ph, t.tint))
 
 var _busy_trees: Array = []
 func shake_tree(t: Dictionary) -> bool:
@@ -554,17 +693,19 @@ func _build_snowfall() -> void:
 # ---------------------------------------------------------------- light & sky
 func _build_env() -> void:
 	sun = DirectionalLight3D.new(); sun.shadow_enabled = true; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 62.0; sun.directional_shadow_split_1 = 0.25; sun.shadow_bias = 0.05; sun.shadow_normal_bias = 1.6; sun.shadow_opacity = 0.86; sun.shadow_blur = 1.4
+	sun.directional_shadow_max_distance = 62.0; sun.directional_shadow_split_1 = 0.25; sun.shadow_bias = 0.05; sun.shadow_normal_bias = 1.6; sun.shadow_opacity = 1.0; sun.shadow_blur = 0.8; sun.shadow_caster_mask = 2
 	add_child(sun)
 	env = Environment.new(); env.background_mode = Environment.BG_SKY
 	sky_mat = ShaderMaterial.new(); sky_mat.shader = preload("res://shaders/sky.gdshader"); sky_mat.set_shader_parameter("noise_tex", G.noise_tex)
 	var sky := Sky.new(); sky.sky_material = sky_mat; sky.radiance_size = Sky.RADIANCE_SIZE_32; sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC; env.tonemap_white = 2.2; env.tonemap_exposure = 0.95
-	env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_DEPTH; env.fog_depth_begin = 30.0; env.fog_depth_end = 290.0; env.fog_depth_curve = 0.95; env.fog_sky_affect = 0.0
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX; env.tonemap_exposure = 0.90; env.adjustment_enabled = true; env.adjustment_saturation = 1.35; env.adjustment_contrast = 1.28
+	if RenderingServer.get_rendering_device() == null: env.tonemap_mode = Environment.TONE_MAPPER_FILMIC; env.tonemap_white = 3.0; env.tonemap_exposure = 0.72; env.adjustment_contrast = 1.04; env.adjustment_saturation = 1.08
+
+	env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_DEPTH; env.fog_depth_begin = 40.0; env.fog_depth_end = 330.0; env.fog_depth_curve = 0.9; env.fog_sky_affect = 0.0
 	env.glow_enabled = true; env.glow_intensity = 0.55; env.glow_strength = 1.0; env.glow_bloom = 0.06; env.glow_hdr_threshold = 0.95; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
-	var we := WorldEnvironment.new(); we.environment = env; add_child(we)
+	wenv = WorldEnvironment.new(); wenv.environment = env; add_child(wenv)
 
 # t, top, mid, low, light colour, energy, ambient, ambient energy, fog, night
 const KEYS := [
@@ -596,15 +737,32 @@ func set_time(t: float) -> void:
 		el = lerpf(12, 31, sin(clampf(dt / 0.58, 0, 1) * PI)); az = lerpf(40, -62, dt / 0.58)
 	sun.rotation_degrees = Vector3(-el, az + 160.0, 0)
 	var dir := sun.basis.z
-	sun.light_color = lc; sun.light_energy = lerpf(a[5], b[5], k)
+	sun.light_color = lc; sun.light_energy = lerpf(a[5], b[5], k) * lerpf(2.6, 1.7, night)
 	env.ambient_light_color = amb; env.ambient_light_energy = lerpf(a[7], b[7], k) * 1.05
 	env.fog_light_color = fog; env.fog_light_energy = 1.0
 	aurora = clampf(maxf(smoothstep(0.9, 1.0, night), finale), 0, 1) * (1.0 if night > 0.5 else 0.0)
 	for p: Array in [["top", top], ["mid", mid], ["low", low], ["orb", Color("eaf0ff") if moon else lc.lightened(0.25)], ["orb_dir", dir], ["night", night], ["aurora", aurora]]: sky_mat.set_shader_parameter(p[0], p[1])
-	ice_mat.set_shader_parameter("sky_low", low); ice_mat.set_shader_parameter("sky_high", top)
+	Rays.put("g_sun_dir", dir); var dim := lerpf(0.80, 0.95, night); Rays.put("g_sky_top", top.lerp(mid, 0.12) * dim); Rays.put("g_sky_low", low.lerp(mid, 0.5) * dim)
 	RenderingServer.global_shader_parameter_set("g_ambient", amb); RenderingServer.global_shader_parameter_set("g_night", night)
-	RenderingServer.global_shader_parameter_set("g_sun", lc * clampf(sun.light_energy, 0.15, 1.2))
+	RenderingServer.global_shader_parameter_set("g_sun", Color(lc * sun.light_energy, 1.0 if sun.light_energy > 0.02 else 0.0))
 	for m in far_mats: m.albedo_color = fog.lerp(mid, 0.75 if m.get_meta("deep") else 0.35).darkened(0.02 if m.get_meta("deep") else 0.10)
+
+## A post or a pine between the camera and you dissolves around you, instead of hiding you.
+var standing: Array = []         # [mesh, box, dissolving now]
+var _veils := {}                 # material -> its dissolving twin
+func _clear_view(eye: Vector3) -> void:
+	var p := G.player; var on: bool = G.main.state == "play" and p != null; var chest := p.position + Vector3.UP * 0.80 if on else Vector3.ZERO
+	Rays.put("g_focus", Vector4(chest.x, chest.y, chest.z, 0.62 if on else 0.0))
+	for s: Array in standing:
+		var hit: bool = on and (s[1] as AABB).intersects_segment(eye, chest) != null
+		if hit == s[2]: continue
+		s[2] = hit; var mi: MeshInstance3D = s[0]; mi.material_override = _veil(mi.mesh.surface_get_material(0)) if hit else null
+func _veil(m: Material) -> Material:
+	if not _veils.has(m):
+		var v: Material = null; var sm := m as ShaderMaterial
+		if sm and sm.shader.resource_path in ["res://shaders/soft.gdshader", "res://shaders/tree.gdshader"]: v = sm.duplicate(); v.shader = load(sm.shader.resource_path.replace(".gdshader", "_veil.gdshader"))
+		_veils[m] = v
+	return _veils[m]
 
 func _process(dt: float) -> void:
 	_t += dt
@@ -616,8 +774,13 @@ func _process(dt: float) -> void:
 		if d < -0.002: d += 1.0
 		if absf(d) > 0.002: set_time(tod + minf(d, dt * 0.09))
 	var f := sin(_t * 9.1) * 0.10 + sin(_t * 14.7 + 1.0) * 0.08 + sin(_t * 23.3) * 0.05
-	fire_light.light_energy = (2.0 + night * 1.5) * (1.0 + f)
-	for l in lamps: l.light_energy = l.get_meta("e") * lerpf(0.35, 1.7, smoothstep(0.0, 0.7, night))
+	flicker = 1.0 + f
+	if G.cam and G.cam.is_inside_tree(): # fine cubes near you, coarser ones far off; a few trees are checked each frame
+		var eye := G.cam.global_position
+		for i in 12:
+			_look = (_look + 1) % trees.size(); var t: Dictionary = trees[_look]; var fine: bool = eye.distance_to(t.pos) < (33.0 if t.fine else 30.0)
+			if fine != t.fine: t.fine = fine; (t.node as MeshInstance3D).mesh = t.lods[0 if fine else 1]
+		_clear_view(eye)
 	flake_mat.set_shader_parameter("amount", 0.45 + 0.3 * sin(_t * 0.03) + 0.25 * finale)
 	if absf(bell_swing) > 0.001: bell_swing *= exp(-1.1 * dt); bell.rotation.z = sin(_t * 9.0) * bell_swing
 	_smoke_t -= dt
@@ -631,7 +794,7 @@ func _process(dt: float) -> void:
 	for i in range(_busy_trees.size() - 1, -1, -1):
 		var t: Dictionary = _busy_trees[i]
 		t.shake = maxf(0.0, t.shake - dt * 1.4); t.snow = minf(1.0, t.snow + dt / 70.0)
-		t.mm.set_instance_custom_data(t.i, Color(t.snow, t.shake * t.shake * 4.0, t.ph, t.tint))
+		_tree_look(t)
 		if t.snow >= 1.0 and t.shake <= 0.0: _busy_trees.remove_at(i)
 	for l: Dictionary in lanterns:
 		l.t += dt
@@ -642,7 +805,7 @@ func _process(dt: float) -> void:
 
 func release_lanterns(n := 36) -> void:
 	var mk := MK.new().lathe([Vector2(0.19, 0), Vector2(0.26, 0.18), Vector2(0.27, 0.42), Vector2(0.16, 0.58), Vector2(0.001, 0.62)], Transform3D(), Color("ffb35c"), 12, 1.5)
-	var mat := G.soft(0.2); var mesh := mk.mesh(mat)
+	var mat := G.soft(0.2); var mesh := Vox.new().sample(mk, 0.05).mesh(0.05, mat)
 	for i in n:
 		var a := randf() * TAU; var r := randf_range(3.0, 17.0)
 		var mi := MeshInstance3D.new(); mi.mesh = mesh; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

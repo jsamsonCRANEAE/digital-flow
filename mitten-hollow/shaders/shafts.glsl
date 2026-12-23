@@ -1,0 +1,41 @@
+#[compute]
+#version 450
+// Sunbeams and lamp haze, at quarter resolution. Each step along the eye ray asks the voxel grid: can you see the sun?
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(set = 0, binding = 0) uniform sampler2D depth_tex;
+layout(set = 0, binding = 1) uniform sampler3D vox;
+layout(set = 0, binding = 2) uniform sampler2D lamps;
+layout(rgba16f, set = 0, binding = 3) uniform restrict writeonly image2D dest;
+layout(std140, set = 0, binding = 4) uniform U { mat4 inv_proj; mat4 cam; mat4 prev_vp; vec4 sun_dir; vec4 sun_col; vec4 p; vec4 q; } u; // p: beams, haze, lamp count, steps   q: shutter, samples, w, h
+const vec3 VO = vec3(-64.0, -4.0, -70.0); const float VS = 0.25;
+bool blocked(vec3 ro, vec3 rd) {
+	rd = mix(rd, vec3(1e-5), lessThan(abs(rd), vec3(1e-5)));
+	vec3 p = (ro - VO) / VS; vec3 inv = 1.0 / rd; vec3 up = step(vec3(0.0), rd); float t = 0.0;
+	for (int i = 0; i < 36; i++) {
+		vec3 c = floor(p + rd * t);
+		if (any(lessThan(c, vec3(0.0))) || any(greaterThanEqual(c, vec3(512.0, 128.0, 512.0)))) return false;
+		vec2 s = texelFetch(vox, ivec3(c), 0).rg * 255.0; if (s.r > 0.5) return true;
+		float r = max(1.0, floor(s.g + 0.5)); vec3 e = (c + mix(vec3(1.0 - r), vec3(r), up) - p) * inv; t = max(t, min(e.x, min(e.y, e.z))) + 0.0015;
+	}
+	return false;
+}
+void main() {
+	ivec2 px = ivec2(gl_GlobalInvocationID.xy); ivec2 sz = imageSize(dest); if (any(greaterThanEqual(px, sz))) return;
+	vec2 uv = (vec2(px) + 0.5) / vec2(sz); float d = textureLod(depth_tex, uv, 0.0).r;
+	vec4 v = u.inv_proj * vec4(uv * 2.0 - 1.0, max(d, 1e-6), 1.0); v.xyz /= v.w; float len = length(v.xyz);
+	vec3 rd = mat3(u.cam) * (v.xyz / len); vec3 ro = u.cam[3].xyz; float far = min(len, 60.0); vec3 acc = vec3(0.0);
+	if (u.p.x > 0.001) {
+		float j = fract(52.9829189 * fract(dot(vec2(px), vec2(0.06711056, 0.00583715)))); int n = int(u.p.w); float vis = 0.0; float prev = 0.0;
+		for (int i = 0; i < n; i++) {
+			float a = (float(i) + j) / float(n); float t = far * a * a * 0.6 + far * a * 0.4; vec3 p = ro + rd * t;   // closer steps near the eye
+			float dens = exp(-max(p.y - 1.0, 0.0) * 0.16); if (!blocked(p, u.sun_dir.xyz)) vis += dens * (t - prev); prev = t;
+		}
+		float mu = dot(rd, u.sun_dir.xyz); float g = 0.72; float hg = (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * mu, 1.5) * 0.08;
+		acc += u.sun_col.rgb * vis * (hg + 0.012) * u.p.x * 0.020;
+	}
+	for (int i = 0; i < int(u.p.z); i++) { // light a lamp pours into the air along this ray, solved exactly
+		vec4 L = texelFetch(lamps, ivec2(i, 0), 0); vec3 o = L.xyz - ro; float b = dot(o, rd); float h = sqrt(max(dot(o, o) - b * b, 0.006)); if (h > 5.0) continue;
+		acc += texelFetch(lamps, ivec2(i, 1), 0).rgb * (atan((far - b) / h) + atan(b / h)) / h * smoothstep(5.0, 0.5, h) * u.p.y;
+	}
+	imageStore(dest, px, vec4(acc, len));
+}

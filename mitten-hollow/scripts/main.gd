@@ -16,15 +16,16 @@ var photo := false; var using_pad := false; var bot := false; var drive := false
 var probe: Node
 
 func _ready() -> void:
-	headless = DisplayServer.get_name() == "headless"
+	var t0 := Time.get_ticks_msec(); headless = DisplayServer.get_name() == "headless"
 	randomize(); G.main = self; process_mode = Node.PROCESS_MODE_ALWAYS
 	_actions(); _load()
 	var args := OS.get_cmdline_user_args()
-	for a in args: if a.begins_with("--shot") or a.begins_with("--test"): bot = true; done = {}; G.cfg.fullscreen = false; G.cfg.time = 0; G.cfg.quality = 1; G.cfg.difficulty = 1; G.cfg.aim_help = true; G.cfg.merge({"coat": 0, "scarf": 0, "hat": 0}, true)
+	for a in args: if a.begins_with("--shot") or a.begins_with("--test"): bot = true; done = {}; G.cfg.fullscreen = false; G.cfg.time = 0; G.cfg.quality = 2; G.cfg.blur = 1; G.cfg.lens = true; G.cfg.difficulty = 1; G.cfg.aim_help = true; G.cfg.merge({"coat": 0, "scarf": 0, "hat": 0}, true)
 	G.noise_tex = _noise(); G.soft_mat = G.soft(0.55)
 	G.fx = Fx.new(); add_child(G.fx)
 	G.trails = Trails.new(); add_child(G.trails); G.trails.setup(2048 if G.cfg.quality == 0 else 4096)
 	G.world = World.new(); add_child(G.world); G.world.setup()
+	G.rays = Rays.new(); add_child(G.rays); G.rays.setup()
 	G.balls = Balls.new(); add_child(G.balls); G.builds = Builds.new(); add_child(G.builds); G.builds.setup()
 	G.fight = Fight.new(); add_child(G.fight)
 	G.player = Player.new(); G.player.kname = "You"; add_child(G.player); dress_player(); G.player.position = G.world.at(3.6, 4.4); G.player.yaw = 0.7; G.player.cam_yaw = 0.7
@@ -38,12 +39,16 @@ func _ready() -> void:
 	npcs[2].act = "skate"; npcs[2].act_t = 40.0; npcs[4].act = "chat"; npcs[4].foe = npcs[3]; npcs[4].act_t = 14.0; npcs[3].act = "stroll"; npcs[3].goal = Vector3(-5, 0, 4.5); npcs[3].act_t = 18.0
 	G.dog = Dog.new(); G.dog.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(G.dog); G.dog.position = G.world.at(4.8, 3.0)
 	sled = Sled.new(); add_child(sled); sled.setup(G.world.at(World.HILL_TOP.x, World.HILL_TOP.y))
+	G.near = Near.new(); add_child(G.near); G.near.setup.call_deferred(); G.pace = Pace.new(); add_child(G.pace)
 	_mittens()
 	G.sfx = Sfx.new(); add_child(G.sfx); G.sfx.setup()
 	G.ui = UI.new(); add_child(G.ui); G.ui.setup()
 	if not bot: G.builds.restore(_saved_men)
 	_paths(); apply_cfg(); to_title()
-	if bot: probe = load("res://tools/probe.gd").new(); probe.args = args; add_child(probe)
+	if bot: # tests and screenshots
+		print("loaded in %d ms" % (Time.get_ticks_msec() - t0)); var harness: GDScript = load("res://tools/probe.gd")
+		if harness == null or not harness.can_instantiate(): get_tree().quit(3); return
+		probe = harness.new(); probe.args = args; add_child(probe)
 
 func _noise() -> Texture2D:
 	var chans: Array[Image] = []
@@ -69,7 +74,7 @@ func _mittens() -> void:
 		var m := MK.new(); var c: Color = [Color("ff7a6b"), Color("ffc861"), Color("7fd0a0"), Color("8fb4ff")][i % 4]
 		m.ball(Vector3(0, 0.12, 0), Vector3(0.115, 0.145, 0.07), c, 14, 0.35).ball(Vector3(0.115, 0.08, 0), Vector3(0.045, 0.075, 0.045), c, 10, 0.35, 0, Vector3(0, 0, -0.5)).torus(Vector3(0, -0.02, 0), 0.075, 0.034, Color("fff3df"), 14, 7, 0.3)
 		m.ball(Vector3(-0.02, 0.15, -0.066), Vector3(0.03, 0.03, 0.012), Color("fff3df"), 8, 0.4)
-		var n := m.node(G.soft(0.8), false); n.position = G.world.at(MITTENS[i].x, MITTENS[i].y, 0.55); add_child(n); mitts.append(n)
+		var n := m.cubes(0.025, G.soft(0.8), false); n.position = G.world.at(MITTENS[i].x, MITTENS[i].y, 0.55); add_child(n); mitts.append(n)
 		if int(done.get("mitt_mask", 0)) & (1 << i): n.visible = false
 
 # ---------------------------------------------------------------- the list
@@ -81,7 +86,7 @@ func task(id: String, n := 1) -> void:
 	if is_done(id) or state == "title": return
 	done[id] = count(id) + n
 	if is_done(id):
-		for t: Array in TASKS: if t[0] == id: G.ui.toast("✓  " + t[1], 3.0)
+		for t: Array in TASKS: if t[0] == id: G.ui.toast("Done!  " + t[1], 3.0)
 		G.sfx.ui("done", -1.0); G.fx.sparkle(G.player.position + Vector3.UP * 1.6, 22)
 	elif id == "trees" or id == "mittens": G.sfx.ui("point", -8.0, 0.9 + count(id) * 0.04)
 	G.ui.refresh_list(); save_game()
@@ -130,9 +135,9 @@ func apply_cfg() -> void:
 	if not bot:
 		var m := DisplayServer.WINDOW_MODE_FULLSCREEN if G.cfg.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != m: DisplayServer.window_set_mode(m)
-	var vp := get_viewport(); vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_4X, Viewport.MSAA_4X][G.cfg.quality]
-	vp.scaling_3d_scale = [0.75, 1.0, 1.0][G.cfg.quality]; RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096][G.cfg.quality], true); G.world.fire_light.shadow_enabled = G.cfg.quality > 0
-	G.world.env.glow_enabled = G.cfg.quality > 0
+	if state != "boot": G.pace.relief = 0; G.pace.k = 1.0; G.cfg.erase("tuned")
+	elif G.cfg.smooth and G.cfg.get("tuned") is Vector2: G.pace.k = clampf(G.cfg.tuned.x, 0.5, 1.0); G.pace.relief = clampi(int(G.cfg.tuned.y), 0, 3)
+	G.pace.apply()
 
 func _physics_process(dt: float) -> void:
 	if get_tree().paused or state == "boot": return
@@ -252,16 +257,18 @@ func _actions() -> void:
 
 # ---------------------------------------------------------------- remembering
 var _saved_men: Array = []
-const SAVE := "user://hollow.cfg"
+var save_path := "user://hollow.cfg"
 func save_cfg() -> void: _write()
 func save_game() -> void: _write()
 func _write() -> void:
 	if bot: return
 	var c := ConfigFile.new()
 	for k: String in G.cfg: c.set_value("settings", k, G.cfg[k])
-	c.set_value("day", "done", done); c.set_value("day", "stats", stats); c.set_value("day", "finale", finale); c.set_value("day", "men", G.builds.dump() if G.builds else _saved_men); c.save(SAVE)
+	c.set_value("day", "done", done); c.set_value("day", "stats", stats); c.set_value("day", "finale", finale); c.set_value("day", "men", G.builds.dump() if G.builds else _saved_men); c.save(save_path)
 func _load() -> void:
 	var c := ConfigFile.new()
-	if c.load(SAVE) != OK: return
+	if c.load(save_path) != OK: # first snow day: guess a sensible picture setting from the kind of graphics card
+		var kind := RenderingServer.get_video_adapter_type(); G.cfg.quality = 1 if kind == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU else (0 if kind == RenderingDevice.DEVICE_TYPE_CPU or RenderingServer.get_rendering_device() == null else 2)
+		return
 	if c.has_section("settings"): for k in c.get_section_keys("settings"): G.cfg[k] = c.get_value("settings", k)
 	done = c.get_value("day", "done", {}); stats = c.get_value("day", "stats", stats); finale = c.get_value("day", "finale", false); _saved_men = c.get_value("day", "men", [])

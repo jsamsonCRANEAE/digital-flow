@@ -14,7 +14,7 @@ const ALLY := [0.60, 1.1, 2.5, 0.70, 0.35, 2]
 const SPOTS := [Vector2(-4, 6), Vector2(5, 6), Vector2(9, 1), Vector2(-6, -1), Vector2(5.5, -5.5), Vector2(-12, 5), Vector2(1, 14.0), Vector2(11, 9.5), Vector2(-18, 0), Vector2(16, -1), Vector2(-11, -10), Vector2(2, -13.5)]
 
 func say(t: String, d := 3.0) -> void: G.ui.say(self, t, d)
-func pick(a: Array) -> Variant: return a[randi() % a.size()]
+func pick(a: Array) -> Variant: return a[randi() % a.size()] if a else null     # empty when every friend is busy
 
 func think(dt: float) -> void:
 	wish = Vector3.ZERO; run = false; crouch = false; face = NAN; look_at_p = Vector3.INF

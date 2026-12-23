@@ -1,0 +1,73 @@
+class_name Rays
+extends Node
+## Feeds the ray tracer in shaders/rt.gdshaderinc: the voxel grid, its colours, the lamps, and where everyone is standing.
+
+const GRID := Vector3i(512, 128, 512)
+const ORIGIN := Vector3(-64, -4, -70)
+const DAT := "res://baked/grid.dat"
+var vox: ImageTexture3D; var pal: ImageTexture; var dyn: ImageTexture; var lampt: ImageTexture; var grid: ImageTexture
+var _dyn_im: Image; var _lamp_im: Image; var ready_ok := false
+var tier := Vector4(4, 2, 1, 0); var lens: Lens; var fancy := false       # fancy: running on Vulkan or Direct3D 12
+
+static func put(n: String, v: Variant) -> void: RenderingServer.global_shader_parameter_set(n, v.get_rid() if v is Texture else v)
+
+func setup() -> void:
+	process_priority = 50; fancy = RenderingServer.get_rendering_device() != null and DisplayServer.get_name() != "headless"
+	_dyn_im = Image.create(32, 2, false, Image.FORMAT_RGBAF); _lamp_im = Image.create(32, 2, false, Image.FORMAT_RGBAF)
+	dyn = ImageTexture.create_from_image(_dyn_im); lampt = ImageTexture.create_from_image(_lamp_im)
+	var pim := Image.create(256, 1, false, Image.FORMAT_RGBAF)
+	var slices: Array[Image] = []; var size := GRID
+	var f := FileAccess.open_compressed(DAT, FileAccess.READ, FileAccess.COMPRESSION_ZSTD) if FileAccess.file_exists(DAT) else null
+	if f and DisplayServer.get_name() != "headless":
+		for i in 256: pim.set_pixel(i, 0, Color(f.get_float(), f.get_float(), f.get_float(), f.get_float()))
+		var plane := GRID.x * GRID.y * 2
+		for z in GRID.z: slices.append(Image.create_from_data(GRID.x, GRID.y, false, Image.FORMAT_RG8, f.get_buffer(plane)))
+		ready_ok = true
+	else: # no grid: every ray simply finds the sky
+		size = Vector3i(2, 2, 2); var im := Image.create(2, 2, false, Image.FORMAT_RG8); im.fill(Color(0, 1, 0)); slices = [im, im]
+	vox = ImageTexture3D.new(); vox.create(Image.FORMAT_RG8, size.x, size.y, size.z, false, slices)
+	pal = ImageTexture.create_from_image(pim)
+	# which four lamps matter in each 8 m square
+	var g := Image.create(16, 16, false, Image.FORMAT_RGBA8); var L: Array = G.world.lamps
+	for j in 16: for i in 16:
+		var c := Vector2(ORIGIN.x + i * 8 + 4, ORIGIN.z + j * 8 + 4); var near := []
+		for k in mini(L.size(), 32):
+			var d := maxf(0.0, Vector2(L[k].p.x, L[k].p.z).distance_to(c) - 4.0)
+			if d < L[k].r: near.append([L[k].e * pow(1.0 - pow(d / L[k].r, 4.0), 2.0) / (1.0 + 0.55 * d * d), k + 1])
+		near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+		var id := [0, 0, 0, 0]
+		for k in mini(4, near.size()): id[k] = near[k][1]
+		g.set_pixel(i, j, Color8(id[0], id[1], id[2], id[3]))
+	grid = ImageTexture.create_from_image(g)
+	put("g_vox", vox); put("g_pal", pal); put("g_dyn", dyn); put("g_lamps", lampt); put("g_lampgrid", grid); set_tier(tier)
+	if fancy:
+		lens = Lens.new(); if ready_ok: lens.vox_rid = RenderingServer.texture_get_rd_texture(vox.get_rid()); lens.lamp_rid = RenderingServer.texture_get_rd_texture(lampt.get_rid())
+		var c := Compositor.new(); c.compositor_effects = [lens]; G.world.wenv.compositor = c
+
+func set_tier(v: Vector4) -> void:
+	tier = v if ready_ok else Vector4(0, 0, 0, 0)
+	put("g_rt", tier)
+
+func _process(dt: float) -> void:
+	var L: Array = G.world.lamps; var k := lerpf(0.30, 1.9, smoothstep(0.0, 0.7, G.world.night))
+	for i in mini(L.size(), 32):
+		var o: Dictionary = L[i]; var e: float = o.e * (k if not o.has("fire") else (1.0 + 1.1 * G.world.night) * G.world.flicker)
+		var c: Color = o.col.srgb_to_linear()
+		_lamp_im.set_pixel(i, 0, Color(o.p.x, o.p.y, o.p.z, o.r)); _lamp_im.set_pixel(i, 1, Color(c.r * e, c.g * e, c.b * e, 1))
+	lampt.update(_lamp_im)
+	if lens: lens.pace = clampf((1.0 / 60.0) / maxf(dt, 0.001), 0.3, 2.4); lens.lamp_count = mini(L.size(), 32); lens.sun_dir = G.world.sun.basis.z; lens.sun_col = G.world.sun.light_color * G.world.sun.light_energy; lens.haze = lerpf(0.35, 1.0, G.world.night); lens.lamp_rid = RenderingServer.texture_get_rd_texture(lampt.get_rid())
+	var n := 0; var S := []
+	for q in G.kids:
+		if n >= 17: break
+		var up := q.lift; var b := q.position; var c: Color = q.look.get("coat", Color.WHITE); var h: Color = q.look.get("hat_col", c)
+		if q.mode == "angel": S.append([b + Vector3(0, 0.12 + up, 0), 0.22, c]); n += 1; continue
+		var hy := q.height_now(); S.append([b + Vector3(0, hy * 0.36 + up, 0), 0.23 * q.size, c]); S.append([b + Vector3(0, hy * 0.80 + up, 0), 0.24 * q.size, h]); n += 2
+	if G.dog: S.append([G.dog.position + Vector3(0, 0.27, 0), 0.2, Color("d9a066")]); n += 1
+	if G.player and not G.player.roll.is_empty(): S.append([G.player.roll.node.position, G.player.roll.r, G.SNOW]); n += 1
+	for p in G.builds.piles if G.builds else []:
+		if n >= 18: break
+		if p.position.distance_to(G.player.position) < 14.0: S.append([p.position + Vector3(0, p.radii[0] * 0.86, 0), p.radii[0], G.SNOW]); n += 1
+	for i in 18:
+		if i < S.size(): var c: Color = (S[i][2] as Color).srgb_to_linear(); _dyn_im.set_pixel(i, 0, Color(S[i][0].x, S[i][0].y, S[i][0].z, S[i][1])); _dyn_im.set_pixel(i, 1, c)
+		else: _dyn_im.set_pixel(i, 0, Color(0, 0, 0, 0))
+	dyn.update(_dyn_im)
