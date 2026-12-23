@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { around, type Around } from '../rt/light';
+import { cube } from '../rt/tracer';
 import room from './img/room.jpg?inline';
 import sand from './img/sand.jpg?inline';
 import sandN from './img/sand_n.jpg?inline';
@@ -49,4 +51,4 @@ export function garden() {
 }
 export const tint = (dark: boolean) => { garden(); for (const m of [ground!.flat, ground!.ring]) m.color.set(dark ? '#5b6796' : '#ffffff'); };
 /** The rendered sand garden, ready for reflections. */
-export const roomMap = (r: THREE.WebGLRenderer, done: (env: THREE.Texture) => void) => new THREE.TextureLoader().load(room, t => { t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; const p = new THREE.PMREMGenerator(r); done(p.fromEquirectangular(t).texture); p.dispose(); t.dispose(); });
+export const roomMap = (r: THREE.WebGLRenderer, done: (env: Around) => void) => new THREE.TextureLoader().load(room, t => { t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; const p = new THREE.PMREMGenerator(r); done(around(r, p.fromEquirectangular(t).texture, cube(r, t))); p.dispose(); t.dispose(); });

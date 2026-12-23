@@ -13,6 +13,8 @@ import { Field, Icon, Num, offer, Seg, TextDialog, Txt } from '../ui/bits';
 import { slug } from '../ui/exports';
 import { Menu, darkNow } from '../ui/shell';
 import { QuietMenu } from '../quiet/Quiet';
+import { lighting } from '../rt/light';
+import { LightBar } from '../rt/LightBar';
 import { quiet } from '../quiet/state';
 import { SpaceSwitch, setSpace } from '../ui/space';
 
@@ -29,16 +31,16 @@ function Play() { const a = useClock(), tr = a.res?.trace; return <div className
 function View() {
   const a = useLab(), el = useRef<HTMLDivElement>(null), [fail, setFail] = useState(false), r = a.res;
   useEffect(() => {
-    let s: LabScene | null = null, id = 0; const lp = (t: number) => { id = requestAnimationFrame(lp); labs.loop(t); };
+    let s: LabScene | null = null, id = 0, ul = () => {}; const lp = (t: number) => { id = requestAnimationFrame(lp); labs.loop(t); };
     try { s = new LabScene(el.current!, { onSelect: i => labs.pick(i), onMove: (i, x, y) => labs.edit(l => { const d = l.devs.find(q => q.id === i)!; d.x = +x.toFixed(3); d.y = +y.toFixed(3); }), onHover: h => { labs.hover = h; } }); } catch { setFail(true); }
-    if (s) { labs.scene = s; s.view = labs.view; s.setLab(labs.lab); s.setTheme(darkNow(), quiet.on); s.preset('iso', true); s.select(labs.sel); if (labs.res && !labs.busy) s.setResult(labs.res, labs.use); }
+    if (s) { labs.scene = s; s.view = labs.view; s.setLab(labs.lab); s.setTheme(darkNow(), quiet.on); s.preset('iso', true); ul = lighting.drive(s); s.select(labs.sel); if (labs.res && !labs.busy) s.setResult(labs.res, labs.use); }
     const th = () => s?.setTheme(darkNow(), quiet.on), uq = quiet.sub(th), mo = new MutationObserver(th), mq = matchMedia('(prefers-color-scheme: dark)'); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); mq.addEventListener('change', th); id = requestAnimationFrame(lp);
-    return () => { cancelAnimationFrame(id); uq(); mo.disconnect(); mq.removeEventListener('change', th); s?.dispose(); labs.scene = null; };
+    return () => { cancelAnimationFrame(id); uq(); ul(); mo.disconnect(); mq.removeEventListener('change', th); s?.dispose(); labs.scene = null; };
   }, []);
   const err = a.finds.filter(f => f.sev === 'error').length;
   return <main className="view"><div ref={el} className="gl" />{fail && <p className="nogl">This browser could not start 3D graphics. The simulation and everything below still work.</p>}
     <div className="tools"><div className="seg" role="group" aria-label="Camera"><button type="button" onClick={() => a.scene?.preset('iso')}>Overview</button><button type="button" onClick={() => a.scene?.preset('plan')}>From above</button></div></div>
-    <div className="tools r"><Seg<LabView> label="Show on the floor" v={a.view} set={v => a.setView(v)} opts={[['real', 'Real'], ['use', 'How busy'], ['paths', 'Routes'], ['space', 'Clearances']]} /></div>
+    <div className="tools r"><Seg<LabView> label="Show on the floor" v={a.view} set={v => a.setView(v)} opts={[['real', 'Real'], ['use', 'How busy'], ['paths', 'Routes'], ['space', 'Clearances']]} /><LightBar ready={() => { a.setView('real'); if (a.playing) { a.set({ playing: false }); a.say('Paused so the picture can settle. Press play to go back to the live view.'); } }} /></div>
     <div className="hud" aria-live="polite">{r ? <><button type="button" onClick={() => a.set({ tab: 'results' })}><b className={r.keepsUp ? '' : 'bad'}>{r.week.m.toFixed(1)}</b><span>of {r.demand} units a week</span></button><button type="button" onClick={() => a.set({ tab: 'results' })}><b className={r.keepsUp ? '' : 'bad'}>{r.keepsUp ? days(r.lead.m) : 'Growing'}</b><span>time in the lab</span></button></> : <span className="muted">{a.busy ? 'Simulating' : 'No work described yet'}</span>}<button type="button" onClick={() => a.set({ tab: 'layout' })}><b className={err ? 'bad' : ''}>{err}</b><span>{err === 1 ? 'error' : 'errors'} to fix</span></button></div>
     <Key /><Hover /></main>;
 }

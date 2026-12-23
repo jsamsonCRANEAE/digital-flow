@@ -71,6 +71,24 @@ Panel building is slow, attentive work, and most wiring mistakes are attention m
 
 Esc leaves any of these. If your system asks for reduced motion, stills replace the films. Quiet mode is a practice aid and an aesthetic choice: it is not a safety procedure, and it makes no health claim.
 
+## Ray tracing and room light
+
+**Ray trace** (top right of the 3D view, in Panel and Lab) follows light rays bounce by bounce. While you move, build or watch things move, you see the quick picture; once the view has been still for a quarter of a second the traced one takes over and sharpens, up to 400 passes. In the Lab it pauses playback first, because people walking about would never let the picture settle. It shows in the Real view with the Select tool.
+
+Beside it is the light in the room, which changes both pictures:
+
+| Light | What it is |
+|---|---|
+| Workshop | Ceiling lights all round and a wide main light, so shadows are soft |
+| Daylight | A clear sky and a sun of the real width (half a degree), so shadows are sharp near an edge and blur with distance |
+| Lights out | Almost nothing but the panel's own lamps, screens and exit signs, with the exposure opened up as a camera would |
+
+It runs on the graphics card through WebGL 2, with no plug-in. Speed depends on the card: a laptop takes longer to settle than a workstation, and the page stays usable either way. If the browser cannot do it, the button says so and nothing else changes.
+
+**How it is checked.** `node tests/light/check.cjs` (needs Playwright) compares raw light values, before any smoothing, with answers from outside this code. A white ball in an evenly lit white room must send back all the light that reaches it: the matt, mirror and clear-coated balls return 99.9 % or more. A scene with a sun, sky, lamp, matt box and rough metal ball is compared with Blender Cycles: at 128 passes the total light agrees within 0.5 %, and blocks of the picture differ by 0.4 % on average.
+
+**What it does not do.** Lamp and room brightness are set to look right, not from photometric data, so do not read lux from it. Clear covers do not bend light. Very bright bounced light is capped to keep speckle down, which loses a little of it. A smoothing step hides the noise in early passes and fades out as the noise does.
+
 ## What you can do in Lab
 
 | Job | Where |
@@ -164,6 +182,7 @@ src/projects/  example panels and their tests
 src/scene/     3D geometry, wire routing, rendering
 src/lab/       lab floor, flow simulation, chamber and shaker physics, checks, improvement studies
 src/ui/        panel application and shared pieces
+src/rt/        ray tracing: scene gathering, shader, engine, room light
 src/quiet/     Quiet mode: the porcelain look, films and pauses
 art/           Blender scenes that Quiet mode is rendered from
 bridge/        Modbus TCP and HTTP bridge

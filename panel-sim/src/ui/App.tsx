@@ -10,6 +10,8 @@ import { SpaceSwitch, setSpace } from './space';
 import { darkNow, Menu } from './shell';
 import { isLab, labs, tidy } from '../lab/store';
 import { QuietMenu } from '../quiet/Quiet';
+import { lighting } from '../rt/light';
+import { LightBar } from '../rt/LightBar';
 import { quiet } from '../quiet/state';
 import { DesignTab, LayoutTab, OrderTab } from './design';
 import { DryRun, Faults, Inspector, Library, Log, Operate, ReviewTab, Wiring } from './panels';
@@ -48,12 +50,12 @@ function View() {
   const a = useApp(), el = useRef<HTMLDivElement>(null), [fail, setFail] = useState(false);
   useEffect(() => {
     let s: PanelScene, id = 0; try { s = new PanelScene(el.current!, { onSelect: (k, i) => app.pick(k, i), onAct: (d, v) => app.act(d, v), onWire: (x, y) => app.wire(x, y), onProbe: t => app.probe(t), onMove: (d, x, y) => app.move(d, x, y), onHover: h => { app.hover = h; } }); } catch { setFail(true); const lp = (t: number) => { id = requestAnimationFrame(lp); app.loop(t); }; id = requestAnimationFrame(lp); return () => cancelAnimationFrame(id); }
-    app.scene = s; const th = () => s.setTheme(darkNow()); th(); s.setProject(app.pr, true); s.setQuiet(quiet.on); const uq = quiet.sub(() => s.setQuiet(quiet.on)); app.syncScene(); const mo = new MutationObserver(th); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); const mq = matchMedia('(prefers-color-scheme: dark)'); mq.addEventListener('change', th);
-    const lp = (t: number) => { id = requestAnimationFrame(lp); app.loop(t); }; id = requestAnimationFrame(lp); return () => { cancelAnimationFrame(id); uq(); mo.disconnect(); mq.removeEventListener('change', th); s.dispose(); app.scene = null; };
+    app.scene = s; const th = () => s.setTheme(darkNow()); th(); s.setProject(app.pr, true); s.setQuiet(quiet.on); const uq = quiet.sub(() => s.setQuiet(quiet.on)); app.syncScene(); const ul = lighting.drive(s); const mo = new MutationObserver(th); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); const mq = matchMedia('(prefers-color-scheme: dark)'); mq.addEventListener('change', th);
+    const lp = (t: number) => { id = requestAnimationFrame(lp); app.loop(t); }; id = requestAnimationFrame(lp); return () => { cancelAnimationFrame(id); uq(); ul(); mo.disconnect(); mq.removeEventListener('change', th); s.dispose(); app.scene = null; };
   }, []);
   return <main className={`view m-${a.mode}`}><div ref={el} className="gl" />{fail && <p className="nogl">This browser could not start 3D graphics. The simulation, logic, tests and lists below still work.</p>}
     <div className="tools"><Seg label="Tool" v={a.mode} set={m => a.setMode(m)} opts={[['select', 'Select'], ['wire', 'Wire'], ['probe', 'Meter']]} />{a.mode === 'wire' && <div className="row"><select id="nw-awg" aria-label="Wire size" value={a.wireAwg} onChange={e => a.set({ wireAwg: +e.target.value })}>{Object.keys(AWG).sort((x, y) => +y - +x).map(k => <option key={k} value={k}>{k} AWG</option>)}</select><select id="nw-col" aria-label="Wire colour" value={a.wireColor} onChange={e => a.set({ wireColor: e.target.value })}>{Object.entries(COLORS).map(([k, v]) => <option key={k} value={k}>{v.name}</option>)}</select></div>}</div>
-    <div className="tools r"><Seg label="Colour wires by" v={a.view} set={v => a.setView(v)} opts={[['real', 'Real'], ['volts', 'Volts'], ['amps', 'Amps'], ['heat', 'Heat']]} /></div>
+    <div className="tools r"><Seg label="Colour wires by" v={a.view} set={v => a.setView(v)} opts={[['real', 'Real'], ['volts', 'Volts'], ['amps', 'Amps'], ['heat', 'Heat']]} /><LightBar ready={() => { a.setView('real'); if (a.mode !== 'select') a.setMode('select'); }} /></div>
     <div className="tools b"><div className="seg" role="group" aria-label="Camera">{([['iso', 'Overview'], ['front', 'Panel'], ['bench', 'Field bench'], ['door', 'Door']] as const).map(([k, l]) => <button key={k} type="button" onClick={() => { a.scene?.preset(k); a.emit(); }}>{l}</button>)}</div><button type="button" onClick={() => { if (a.scene) { a.scene.doorTarget = a.scene.doorTarget > 0 ? 0 : 1.95; a.emit(); } }}><Icon n="door" s={16} />{(a.scene?.doorTarget ?? 1) > 0 ? 'Close door' : 'Open door'}</button></div>
     <Meter /><Tip />{a.mode === 'wire' && <p className="hint">Click a terminal, then the terminal it goes to. Esc cancels.</p>}</main>;
 }
