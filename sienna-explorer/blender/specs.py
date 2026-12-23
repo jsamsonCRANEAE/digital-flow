@@ -88,11 +88,15 @@ def circles(m, pid, o, d, lo, hi, mat=None, tol=.012, hole=False):
             x, y = (q - o) @ u, (q - o) @ w
             if len(q) < 10 or not lo * 1.6 < np.ptp(x) < hi * 2.2 or not lo * 1.6 < np.ptp(y) < hi * 2.2:
                 continue
-            a, b, c = np.linalg.lstsq(np.column_stack([2 * x, 2 * y, np.ones(len(x))]), x * x + y * y, rcond=None)[0]
+            e = np.column_stack([np.roll(x, -1) - x, np.roll(y, -1) - y])
+            e /= np.linalg.norm(e, axis=1)[:, None] + 1e-15
+            turn = np.abs(np.roll(e[:, 0], 1) * e[:, 1] - np.roll(e[:, 1], 1) * e[:, 0]) > .02
+            k = turn if turn.sum() >= 8 else np.ones(len(x), bool)           # true corners, not points where a facet's diagonal crosses the plane
+            a, b, c = np.linalg.lstsq(np.column_stack([2 * x[k], 2 * y[k], np.ones(k.sum())]), x[k] ** 2 + y[k] ** 2, rcond=None)[0]
             r = np.hypot(x - a, y - b)
             if lo < r.max() < hi and np.ptp(r) < tol * r.max():
                 g = math.sqrt(abs(np.dot(x, np.roll(y, 1)) - np.dot(y, np.roll(x, 1))) / 2 / math.pi)
-                yield np.asarray(o) + a * u + b * w, float(g if hole else r.max())
+                yield np.asarray(o) + a * u + b * w, float(g if hole else np.median(r[k]))
 
 
 def bank(m, b):
@@ -205,12 +209,12 @@ def table(m):
     tire = {c: (lambda v: (v.max(0) + v.min(0)) / 2)(m.verts(f'tire_{c}')) for c in ('fr', 'fl', 'rr', 'rl')} if 'tire_fr' in m.p else None
     pist = ' '.join(f'piston_{n}' for n in range(1, 7))
     T = [
-        ('block', 'Cylinder bore', 87.500, 87.512, 'eng', 2 * mm(mid(bores(m))) if bores(m) else None, .03, 2),
-        (pist, 'Piston diameter', 87.406, 87.416, 'eng', (lambda r: r and 2 * mm(r))(piston(m)), .03, 2),
+        ('block', 'Cylinder bore', 87.500, 87.512, 'eng', 2 * mm(mid(bores(m))) if bores(m) else None, .0005, 3),
+        (pist, 'Piston diameter', 87.406, 87.416, 'eng', (lambda r: r and 2 * mm(r))(piston(m)), .0005, 3),
         ('crankshaft', 'Stroke', 83.0, 83.0, 'om', 2 * mm(mid([k[1] for k in K])) if K else None, .05, 2),
-        ('crankshaft', 'Main journal diameter', 60.988, 61.000, 'eng', 2 * mm(mid([j[2] for j in J])) if J else None, .03, 2),
-        ('crankshaft', 'Crankpin diameter', 52.992, 53.000, 'eng', 2 * mm(mid([k[2] for k in K])) if K else None, .03, 2),
-        ('cams_r cams_f', 'Camshaft journal diameter', 26.959, 26.975, 'eng', 2 * mm(mid([c[2] for c in C])) if C else None, .03, 2),
+        ('crankshaft', 'Main journal diameter', 60.988, 61.000, 'eng', 2 * mm(mid([j[2] for j in J])) if J else None, .0005, 3),
+        ('crankshaft', 'Crankpin diameter', 52.992, 53.000, 'eng', 2 * mm(mid([k[2] for k in K])) if K else None, .0005, 3),
+        ('cams_r cams_f', 'Camshaft journal diameter', 26.959, 26.975, 'eng', 2 * mm(mid([c[2] for c in C])) if C else None, .0005, 3),
         ('cams_r cams_f head_r head_f', 'Camshaft height above the crankshaft, along the bore', 343, 343, 'dia', mm(mid([c[0] for c in C])) if C else None, 3, 0),
         ('valves_r valves_f', 'Intake valve length', 95.45, 95.45, 'eng', valves(m, 'in_l'), .1, 2),
         ('valves_r valves_f', 'Exhaust valve length', 95.40, 95.40, 'eng', valves(m, 'ex_l'), .1, 2),

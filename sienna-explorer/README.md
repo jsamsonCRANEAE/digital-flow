@@ -36,8 +36,16 @@ The engine bay photo is of another first-generation Sienna with the same V6. The
 ### How the repair data was made
 
 - `blender/service.py` finds flat, reachable spots for the bolts on each part, then slides every part along its way out and records what it hits. That gives the removal order.
-- **Socket sizes and bolt counts are typical for a Toyota of this age. They were not checked against the repair manual.** The wheel nut torque (104 N·m, 77 ft·lbf) is from the 2003 owner's manual.
+- **Engine bolt counts, tightening torques and some removal steps come from Toyota's repair manuals for the same V6 in the Camry (RM917E and RM915E), not from the Sienna's own manual (RM954U).** The wheel nut torque (104 N·m, 77 ft·lbf) is from the 2003 Sienna owner's manual. Socket sizes, and bolt counts outside the engine, are typical for a Toyota of this age and are not confirmed.
 - `blender/views.py` works out where to stand for each part by casting rays from its bolts.
+
+### Checked against published sizes
+
+`blender/specs.py` measures the finished 3D shapes, not the numbers that went into them, and compares each with a published figure. The results are on the **Parts** tab, with a link to every source. They cover the main engine sizes, engine bolt counts, brakes, tires and wheelbase.
+
+- Engine sizes are from Toyota's RM917E. It describes the Camry version of the 1MZ-FE without variable valve timing, so anything specific to the VVT-i heads is drawn by eye.
+- Timing belt, brake and wheel bearing sizes are from parts catalogs, not Toyota.
+- The outside shapes of castings, the engine bay parts, the suspension arms, the cabin and the body are drawn from photos, from the look of Toyota's drawings, or by eye. They look like the real parts, but they were not measured on a Sienna.
 
 ### Make it more accurate
 
@@ -69,7 +77,13 @@ In the `.blend`, select the `CONTROLS` empty. Its custom properties (`explode`, 
 - Radiator size: [Mishimoto](https://www.mishimoto.com/2001-2003-toyota-sienna-replacement-radiator.html)
 - Fuse box positions: [AutoGenius](https://www.autogenius.info/toyota-sienna-first-generation-mk1-xl10-2001-2003-fuse-box-diagram/)
 - Bore, stroke, firing order: [Wikipedia, Toyota MZ engine](https://en.wikipedia.org/wiki/Toyota_MZ_engine)
+- Engine service sizes, bolt counts, torques: Toyota RM917E and RM915E, [copies on GitLab](https://gitlab.com/ToyotaManuals/camryjun2004)
+- Connecting rod sizes: Toyota RM1088E, [copy on GitLab](https://gitlab.com/ToyotaManuals/Kluger200308)
+- Timing belt: [Febi 173348](https://partsfinder.bilsteingroup.com/article/febi/173348)
+- Front rotor: [Advics A6F060](https://www.partcatalog.com/products/advics-a6f060-disc-brake-rotor-front)
+- Rear drum: [Brembo listing](https://www.vividracing.com/brembo-premium-equivalent-brake-drum-for-toyota-sienna-19982003-250mm-grey-cast-iron-p-154914870.html)
+- Front wheel bearing: [SKF FW153](https://www.partcatalog.com/products/skf-fw153-wheel-bearing)
 
-Sources disagree on whether this engine is an interference design and on the timing belt interval, and the viewer says so. Apart from the wheel nuts, torque values are left out: use the Toyota repair manual.
+Sources disagree on whether this engine is an interference design and on the timing belt interval, and the viewer says so. Torque values are shown for study. Check them against the manual for your own van before you tighten anything.
 
 This is a personal project, not connected with Toyota or Kling. Third-party code and fonts in `web/vendor` keep their own licenses (three.js, three-gpu-pathtracer, three-mesh-bvh: MIT; Barlow: SIL OFL 1.1).
