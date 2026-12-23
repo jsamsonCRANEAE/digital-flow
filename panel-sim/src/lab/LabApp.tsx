@@ -48,7 +48,7 @@ function View() {
 }
 function Key() {
   const a = useLab(); if (a.view === 'use') return <div className="legend"><span className="ramp" />Share of its possible hours in use, 0 to 100 %</div>; if (a.view === 'paths') return <div className="legend">{a.lab.products.map(p => <span key={p.id}><i style={{ background: p.color }} />{p.name}</span>)}<span>Wider means more trips</span></div>;
-  if (a.view === 'lux') return <div className="legend"><span className="steps">{LUX_COLORS.map((c, i) => <span key={c}><i style={{ background: c }} />{i ? LUX_STEPS[i - 1] : 'under'}</span>)}</span><span>lux at bench height, {a.luxBusy ? 'updating' : '0.9 m up'}</span></div>;
+  if (a.view === 'lux') return <div className="legend lx"><span className="steps">{LUX_COLORS.map((c, i) => <span key={c}><i style={{ background: c }} />{i ? LUX_STEPS[i - 1] : 'under'}</span>)}</span><span>lux at bench height, {a.luxBusy ? 'updating' : '0.9 m up'}</span></div>;
   if (a.view === 'space') return <div className="legend"><span><i style={{ background: '#1c7ed6' }} />Clearance kept</span><span><i style={{ background: '#e0301e' }} />Clearance blocked</span></div>; return <div className="legend lamps"><span><i style={{ background: LAMPS.run }} />Running</span><span><i style={{ background: LAMPS.setup }} />Hook-up</span><span><i style={{ background: LAMPS.hold }} />Waiting for someone</span><span><i style={{ background: LAMPS.down }} />Broken down</span></div>;
 }
 function Hover() {

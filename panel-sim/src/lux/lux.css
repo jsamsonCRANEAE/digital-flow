@@ -4,3 +4,4 @@
 .fixes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px 26px;margin:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}.fixes p{margin:4px 0}
 .legend .steps{display:inline-flex;gap:0}.legend .steps span{display:grid;justify-items:center;font-size:12px;width:44px}.legend .steps i{width:44px;height:11px;margin:0;border-radius:0}
 .narrow .split.rev.lt{display:flex;flex-direction:column-reverse}.narrow .lt .side select{width:auto;max-width:210px}
+.legend.lx{flex-direction:column;align-items:flex-start;gap:4px}
