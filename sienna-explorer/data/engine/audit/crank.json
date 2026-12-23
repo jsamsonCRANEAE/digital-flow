@@ -652,7 +652,7 @@
   },
   {
    "id": "flex_plate",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Big holes: number and shape",
@@ -702,29 +702,38 @@
     {
      "what": "Ring gear outer diameter",
      "book": "325 +/-10",
-     "measured": "314.4",
+     "measured": "313.6",
      "unit": "mm",
      "class": "drawing",
      "ok": false,
-     "src": "RM915E 14-154, scaled on the crank’s bolt circle; 1 mm under the range"
+     "src": "RM915E 14-154, scaled on the crank’s bolt circle; 1.4 mm under a rough reading"
     },
     {
      "what": "Outer diameter for each tooth, compared with other Toyota plates",
      "book": "2.53-2.56",
-     "measured": "2.86",
+     "measured": "2.85",
      "unit": "mm",
      "class": "listing",
      "ok": null,
      "src": "ATP Z-425 (120 teeth, 11.95 inch) and Z-427 (115 teeth, 11.6 inch), plates for other Toyota engines"
     },
     {
-     "what": "Height of the teeth, to match the starter pinion",
+     "what": "Height of the teeth, at least as tall as the pinion teeth",
      "book": "5.7",
-     "measured": "3.7",
+     "measured": "6.3",
      "unit": "mm",
      "class": "derived",
-     "ok": false,
+     "ok": true,
      "src": "measured on both parts"
+    },
+    {
+     "what": "Turns freely with a 13-tooth pinion of the same tooth size at 172.2 mm",
+     "book": "no shared metal",
+     "measured": "none, 0.10 mm of room",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "pinion of the first starter model"
     },
     {
      "what": "Ring gear teeth",
@@ -743,8 +752,8 @@
     "Step in the plate",
     "Thickness"
    ],
-   "fix": "The ring gear teeth are only 3.7 mm tall; the pinion teeth are 5.7 mm. Make them about 5.7 mm tall and move the starter from 175.0 to 172.2 mm from the crank center, so the two really mesh. Say in the note that the count is a guess.",
-   "sign": "2361808/15920231/-157197/-157161/0/157197/157161/13600"
+   "fix": "",
+   "sign": "2598803/16014215/-156796/-156765/0/156796/156765/13600"
   },
   {
    "id": "flex_rear_spacer",
