@@ -40,7 +40,7 @@ export class LabScene {
   setLight(l: LightKey) { if (l !== this.light) { this.light = l; this.setTheme(...this.themed); } }
   private mood() {
     const l = LIGHTS[this.light], a = this.light === 'day' ? this.sur.sky() : this.sur.room(), shop = this.light === 'shop', R = Math.max(this.lab.room.w, this.lab.room.d); this.scene.environment = a.soft; this.lit = { key: shop ? 1.9 : l.power, env: (shop ? 0.55 : l.env) / a.mean }; this.key.color.set(l.color); this.fill.intensity = shop ? 0.5 : l.fill;
-    if (shop) this.key.position.set(-R * 0.35, R * 0.9 + 4, R * 0.55); else this.key.position.set(...l.dir).setLength(R * 1.2 + 4); this.rig = { dir: this.key.position.clone(), color: this.key.color, power: this.lit.key, size: l.size, env: a.cube, chart: a.chart, gain: this.lit.env, glow: l.glow }; this.tracer.dirty();
+    if (shop) this.key.position.set(-R * 0.35, R * 0.9 + 4, R * 0.55); else this.key.position.set(...l.dir).setLength(R * 1.2 + 4); this.rig = { dir: this.key.position.clone(), color: this.key.color, power: this.lit.key, size: l.size, env: a.cube, chart: a.chart, gain: this.lit.env, glow: l.glow > 1 ? l.glow * 0.25 : 1 }; // a lit window or bench lamp is far bigger than a pilot light this.tracer.dirty();
   }
   private resize() { const w = this.el.clientWidth || 1, h = this.el.clientHeight || 1; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w / h < 0.9 ? 48 : 36; this.cam.updateProjectionMatrix(); }
   dispose() { this.ro.disconnect(); this.tracer.dispose(); this.ctl.dispose(); this.r.dispose(); this.r.domElement.remove(); }

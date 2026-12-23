@@ -25,7 +25,8 @@ export class Tracer {
   private geo?: Geo; private src: Source[] = []; private mat?: THREE.ShaderMaterial; private show: THREE.ShaderMaterial; private quad: THREE.Mesh; private qs = new THREE.Scene(); private qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private a?: THREE.WebGLRenderTarget; private b?: THREE.WebGLRenderTarget; private tidy: [THREE.WebGLRenderTarget, THREE.WebGLRenderTarget] | null = null; private clean: THREE.ShaderMaterial; /** Smooth the noise that is left. */ smooth = true; private nextShow = 0; private usual = 17; private last = 0; private row = 0; private rows = 24; private fence: WebGLSync | null = null; private t0 = 0; private view = new THREE.Matrix4(); private seen = new THREE.Matrix4(); private still = 0; private lastCheck = 0; private lastMat = 0;
   private moves = new Watch(); private looks = new Watch(); private staleGeo = true; private staleMat = true; private pics = ''; private spots = new Map<THREE.Texture, { x: number; y: number; w: number; h: number; page: number }>(); private bg = new THREE.Color(); private own: THREE.Texture[] = []; private compiled = false; private said = ''; private chart?: Float32Array;
-  readonly able: boolean;
+  /** False when this browser or graphics driver cannot do it. */
+  able: boolean;
   constructor(readonly r: THREE.WebGLRenderer, readonly scene: THREE.Scene, readonly cam: THREE.PerspectiveCamera, private rig: () => Rig | null) {
     this.able = !!r.extensions.get('EXT_color_buffer_float');
     this.show = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthTest: false, depthWrite: false, uniforms: { t: { value: null }, k: { value: 1 } }, vertexShader: VERT, fragmentShader: `in vec2 vUv; layout(location = 0) out vec4 pc_fragColor;\n#define gl_FragColor pc_fragColor\nuniform sampler2D t; uniform float k; void main(){ gl_FragColor = vec4(texture(t, vUv).rgb, k);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
@@ -45,7 +46,7 @@ export class Tracer {
     if (now - this.still < 260) { r.render(scene, cam); if (this.last) this.usual += (Math.min(1000, now - this.last) - this.usual) * 0.2; this.last = now; this.say('wait'); return; } this.last = 0;
     if (now - this.lastCheck > 180) { this.lastCheck = now; this.look(now); }
     this.prepare(); if (!this.mat || !this.compiled) { r.render(scene, cam); this.say('wait'); return; }
-    if (this.pass < this.target) this.work(now);
+    if (this.pass < this.target) this.work(now); if (!this.able) return;
     // Show the picture at 4, 6, 8, 12, 16, 24 passes and so on: later passes change it less and less.
     if (this.pass >= this.nextShow) { this.present(); while (this.nextShow <= this.pass) this.nextShow += Math.max(1, 1 << (Math.floor(Math.log2(this.nextShow)) - 1)); if (this.pass < this.target) this.nextShow = Math.min(this.nextShow, this.target); } this.say(this.pass >= this.target ? 'done' : 'work');
   }
@@ -83,11 +84,11 @@ export class Tracer {
   private work(now: number, all = 0) {
     const gl = this.r.getContext() as WebGL2RenderingContext, a = this.a!, b = this.b!, u = this.mat!.uniforms;
     if (this.fence) { const s = gl.clientWaitSync(this.fence, 0, 0); if (s === gl.TIMEOUT_EXPIRED) return; gl.deleteSync(this.fence); this.fence = null; const ms = Math.max(1, now - this.t0); this.rows = share(this.rows, ms, this.usual, a.height); }
-    this.t0 = now; let left = all || this.rows; const old = this.r.getRenderTarget(), auto = this.r.autoClear; this.r.autoClear = false; this.quad.material = this.mat!; u.size.value.set(a.width, a.height);
+    this.t0 = now; let left = all || this.rows; const dbg = this.r.debug, was = dbg.onShaderError; dbg.onShaderError = () => { this.able = false; }; const old = this.r.getRenderTarget(), auto = this.r.autoClear; this.r.autoClear = false; this.quad.material = this.mat!; u.size.value.set(a.width, a.height);
     while (left > 0 && this.pass < this.target) {
       const n = Math.min(left, a.height - this.row), [from, to] = this.pass & 1 ? [b, a] : [a, b]; u.pass.value = this.pass + 1; [u.prevC.value, u.prevA.value, u.prevN.value] = from.textures; to.scissor.set(0, this.row, a.width, n); this.r.setRenderTarget(to); this.r.render(this.qs, this.qc); this.row += n; left -= n; if (this.row >= a.height) { this.row = 0; this.pass++; }
     }
-    this.quad.material = this.show; this.r.setRenderTarget(old); this.r.autoClear = auto; this.fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
+    dbg.onShaderError = was; this.quad.material = this.show; this.r.setRenderTarget(old); this.r.autoClear = auto; this.fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
   }
   /** Traces a set number of passes at once, for tests and saved pictures. */
   async shoot(passes: number) { this.cam.updateMatrixWorld(); this.dirty(); this.prepare(); while (!this.compiled) { await new Promise(f => setTimeout(f, 20)); } this.target = passes; while (this.pass < passes) { this.work(performance.now(), this.a!.height); (this.r.getContext() as WebGL2RenderingContext).finish(); await new Promise(f => setTimeout(f)); } this.present(); }
