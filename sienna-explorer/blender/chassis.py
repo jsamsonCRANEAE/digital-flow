@@ -231,7 +231,7 @@ for c, (x, y, s) in CORNERS.items():
         P(f'shoes_{c}', f'Brake shoes and wheel cylinder, {cname[c]}', B_, fix(drum_brake), ex=(0, .56 * s, 0), fn='Hydraulic cylinder forces two lined shoes against the drum. The parking brake works these too.', src='pub', note='Shoes drawn 47 mm wide for the 250 mm drum, per parts catalogs. The cylinder, springs and adjuster follow the usual layout and are not checked against a drawing.', seats=spots(shoe_seats))
 
 # ---- front suspension (right side, then mirrored) ---------------------------------------------------------------
-top, low = V(.054, .655, .850), V(.006, TRF - .115, WZ + .150)
+top, low = V(.054, .655, .850), V(.006, TRF - .131, WZ + .150)          # stands far enough in to clear the tire's inner sidewall
 d = (top - low) / np.linalg.norm(top - low)
 ax = lambda t: low + d * t                                                                   # a point on the strut's axis
 EARW = V(EAR[0], TRF + EAR[1], WZ + EAR[2])
@@ -251,11 +251,11 @@ def spring(p0, p1, R, r, turns, seg=30, n=10):
 
 
 # knuckle bracket: sheet wrapped round the tube, squeezed to two flanges that straddle the knuckle's ear, open toward the wheel
-brkt = M.batch_hull([cyl(ax(.058), ax(.088), .0268, n=18), box((EARW[0], EARW[1] - .0045, WZ + .1420), (.0290, .0390, .0760))]) - M.batch_hull([cyl(ax(.050), ax(.095), .0234, n=18), box((EARW[0], EARW[1] - .0045, WZ + .1400), (.0221, .0320, .0830))])
-brkt -= U(box((EARW[0], EARW[1] + .0260, WZ + .1400), (.0221, .0200, .1000)), box((EARW[0], EARW[1] + .0240, WZ + .1000), (.10, .0100, .1700)), [cyl(p - V(.1, 0, 0), p + V(.1, 0, 0), .0065, n=12) for p in hold2])
+brkt = M.batch_hull([cyl(ax(.054), ax(.078), .0268, n=18), box((EARW[0], EARW[1] - .0045, WZ + .1370), (.0290, .0390, .0660))]) - M.batch_hull([cyl(ax(.050), ax(.095), .0234, n=18), box((EARW[0], EARW[1] - .0045, WZ + .1400), (.0221, .0320, .0830))])
+brkt -= U(box((EARW[0], EARW[1] + .0150, WZ + .1400), (.0221, .0400, .1000)), [cyl(p - V(.1, 0, 0), p + V(.1, 0, 0), .0065, n=12) for p in hold2])
 hoseb = ax(.100)
 damper = U(turn([(0, .034), (.0180, .034), (.0235, .039), (.0235, .206), (.0218, .2125), (.0120, .2130), (0, .2130)], low, d, 20), brkt, [cyl(p - V(.0144, 0, 0), p - V(.0260, 0, 0), .0125, n=6) for p in hold2],
-           turn([(.0225, .184), (.0262, .184), (.0400, .1985), (.0600, .1985), (.0750, .2005), (.0815, .2080), (.0815, .2105), (.0795, .2105), (.0735, .2035), (.0600, .2012), (.0225, .2012)], low, d, 26),
+           turn([(.0225, .184), (.0262, .184), (.0400, .1985), (.0600, .1985), (.0735, .2005), (.0770, .2070), (.0770, .2105), (.0752, .2105), (.0722, .2030), (.0600, .2012), (.0225, .2012)], low, d, 26),
            U(box(hoseb - V(.0330, 0, 0), (.0300, .0220, .0026)), box(hoseb - V(.0467, 0, .0060), (.0026, .0220, .0146))) - cyl(hoseb - V(.0350, 0, .01), hoseb - V(.0350, 0, -.01), .0062, n=10),
            U(box((.0530, .6558, .560), (.0360, .0035, .0320)), box((.0330, .6600, .560), (.0040, .0110, .0320))) - cyl((.0580, .64, .560), (.0580, .67, .560), .0052, n=10))
 LR('strut_f', 'Front strut damper', S_, [(damper, 'dark_steel'), (cyl(ax(.21), ax(.346), .010, n=16) + cyl(ax(.34), top + d * .0240, .0060, n=12), 'chrome'), (U(ruff(ax(.236), ax(.338), .0195, .0180, 6, 14, .32), turn([(.0585, .2012), (.0745, .2030), (.0745, .2070), (.0585, .2070)], low, d, 20)), 'rubber')],
@@ -408,19 +408,30 @@ LR('shock_r', 'Rear shock absorber', S_, [(U(eye(SH0), eye(SH1), turn([(0, .0160
    ex=(.32, .20, .28), fn='Damps spring bounce by forcing oil through small valves.', seats={0: [SH0 + V(0, .0230, 0), SH1 + V(0, .0230, 0)]})
 
 # ---- brake hydraulics -------------------------------------------------------------------------------------------
-ln = lambda *p: pipe(p, .0026, 5, 4)
+ln = lambda *p: pipe(p, .0026, 5, 3)
 fnut = lambda p, d: cyl(V(*p), V(*p) + V(*d) * .014, .0062, n=6)                             # flare nut
 abs_ = [(x, -.475, .565) for x in (.095, .110, .120, .130)]
 bl = U(ln((.150, -.460, .782), (.135, -.475, .70), (.115, -.475, .645)), ln(abs_[0], (.06, -.50, .52), (.045, -.535, .525), (.020, -.560, .535)), ln(abs_[3], (.31, -.40, .56), (.315, 0, .60), (.31, .42, .60), (.10, .53, .54), (.020, .560, .535)),
-       ln(abs_[2], (.32, -.36, .52), (.50, -.30, .385), (1.4, -.29, .372), (2.4, -.29, .372), (2.55, -.40, .39), (2.75, -.60, .40), (2.86, -.700, .405)), ln(abs_[1], (.32, -.345, .52), (.50, -.285, .385), (1.4, -.275, .372), (2.4, -.275, .372), (2.54, -.1, .392), (2.62, .35, .39), (2.75, .60, .40), (2.86, .700, .405)))
+       ln(abs_[2], (.32, -.36, .52), (.50, -.30, .385), (1.4, -.29, .372), (2.4, -.29, .372), (2.55, -.40, .39), (2.75, -.60, .40), (2.86, -.700, .405)), ln(abs_[1], (.32, -.345, .52), (.50, -.285, .385), (1.4, -.275, .372), (2.35, -.275, .372), (2.43, -.17, .374), (2.446, .02, .376), (2.52, .25, .388), (2.63, .40, .393), (2.75, .60, .40), (2.86, .700, .405)))
 bl += both(U(fnut((.020, .560, .535), (.894, -.447, 0)), fnut((2.86, .700, .405), (-.74, -.67, 0))))
-hose = pipe([(.022, .561, .535), (.004, .600, .552), hoseb - V(.0350, 0, .004), (-.070, .668, .520), (-.106, .672, .440), (-.108, .681, .392)], .0050, 6, 3)
+hose = pipe([(.022, .561, .535), (-.010, .606, .540), hoseb - V(.0350, 0, .004), (-.070, .668, .520), (-.106, .672, .440), (-.108, .681, .392)], .0050, 6, 3)
 P('brake_lines', 'Brake lines', B_, [(bl, 'steel'), (U([rbox((x, -.2825, .3725), (.012, .024, .011), .003, 6) for x in (1.12, 1.40, 1.85, 2.12)]), 'black'), (both(hose), 'rubber')], ex=(0, 0, .22), fn='Steel tubing that carries hydraulic pressure to all four corners.', note='Routing is estimated.')
-cl_ = [(1.25, -.205, .372, -1), (.90, -.33, .378, -1), (2.20, -.14, .366, -1), (2.60, -.48, .36, 1), (2.20, .16, .366, 1), (2.60, .48, .36, -1)]
-eq = V(1.700, -.0985, .3675)                                                                 # the equalizer: one pull from the pedal shared between two cables
-P('parking_cable', 'Parking brake cables', B_, [(U(pipe([(.55, -.55, .42), (.67, -.470, .394), (.9, -.33, .378), (1.25, -.205, .372), (1.6, -.10, .368), (1.7, -.103, .3675), (2.2, -.14, .366), (2.6, -.48, .36), (2.86, -.68, .33)], .005, 6, 4), pipe([(1.7, -.094, .3675), (2.2, .16, .366), (2.6, .48, .36), (2.86, .68, .33)], .005, 6, 4)), 'rubber'),
-                                               (U([U(cyl((x - .007, y, z), (x + .007, y, z), .0080, n=8), box((x, y + s * .0125, z), (.014, .025, .0030)) - cyl((x, y + s * .0165, z - .01), (x, y + s * .0165, z + .01), .0036, n=8)) for x, y, z, s in cl_], rbox(eq, (.040, .034, .011), .003, 6), cyl(eq - V(.050, 0, 0), eq, .0040, n=8), cyl(eq - V(.032, 0, 0), eq - V(.024, 0, 0), .0072, n=6)), 'steel')],
-  ex=(0, 0, .16), fn='Pull the rear shoes on mechanically, independent of the hydraulics.', seats={0: [(x, y + s * .0165, z - .0015) for x, y, z, s in cl_]})
+cl_ = [((1.25, -.205, .372), (0, -1, 0), 0), ((.90, -.33, .378), (0, -1, 0), 0), ((2.20, -.14, .366), (0, -1, 0), 0), ((2.36, -.134, .363), (0, 1, 0), 0)] + [((2.6915, s * .6205, .2800), (.83, -s * .558, 0), .0085) for s in q2]      # cable, way to the bolt, height of the plate over the cable
+eq = V(1.700, -.0985, .3655)                                                                 # the equalizer: one pull from the pedal shared between two cables
+
+
+def clip(p, u, h):
+    """Ring round the cable with a flat tab for one bolt."""
+    p, u = V(*p), V(*u)
+    t = np.cross(u, (0, 0, 1))
+    return U(cyl(p - t * .007, p + t * .007, .0080, n=8), ext(outline([(q @ (1, 0, 0), q @ (0, 1, 0)) for q in (p + u * a + t * b for a, b in ((0, -.007), (.025, -.007), (.025, .007), (0, .007)))]), p[2] + h - .0015, p[2] + h + .0015, 'xy') - cyl(p + u * .0165 - V(0, 0, .01), p + u * .0165 + V(0, 0, .02), .0036, n=8))
+
+
+# both cables stay left of the exhaust, dip under the beam behind the tank and are clipped under the trailing arms
+P('parking_cable', 'Parking brake cables', B_, [(U(pipe([(.55, -.55, .42), (.572, -.528, .4135), (.602, -.496, .3985), (.67, -.463, .387), (.78, -.400, .3775), (.9, -.33, .3775), (1.00, -.2935, .3615), (1.06, -.272, .3615), (1.25, -.205, .372), (1.6, -.10, .3665), (1.7, -.103, .3655), (2.2, -.14, .366), (2.34, -.152, .362), (2.45, -.24, .328), (2.56, -.38, .286), (2.6915, -.6205, .2800), (2.77, -.705, .298), (2.808, -.7345, .322)], .005, 6, 3),
+                                                  pipe([(1.7, -.094, .3655), (2.2, -.1245, .366), (2.36, -.134, .363), (2.45, -.15, .328), (2.55, -.08, .286), (2.62, .25, .283), (2.6915, .6205, .2800), (2.77, .705, .298), (2.808, .7345, .322)], .005, 6, 3)), 'rubber'),
+                                               (U([clip(*c) for c in cl_], rbox(eq, (.040, .034, .011), .003, 6), cyl(eq - V(.050, 0, 0), eq, .0040, n=8), cyl(eq - V(.032, 0, 0), eq - V(.024, 0, 0), .0072, n=6)), 'steel')],
+  ex=(0, 0, .16), fn='Pull the rear shoes on mechanically, independent of the hydraulics.', seats={0: [V(*p) + V(*u) * .0165 + V(0, 0, h - .0015) for p, u, h in cl_]})
 
 # ---- exhaust ----------------------------------------------------------------------------------------------------
 c1, c2 = COLL[-1], COLL[1]
@@ -518,9 +529,21 @@ sh_b = [(x, s * .1005) for x in (.690, 1.230, 1.690, 2.120) for s in q2]
 X('exhaust_shield', 'Exhaust heat shields', [(U(sheets, [box((x, y, .3750), (.0220, .0170, .0022)) for x, y in sh_b]) - U([cyl((x, y, .36), (x, y, .39), .0036, n=8) for x, y in sh_b]), 'shield')], (0, 0, .30), fn='Thin aluminum that keeps exhaust heat out of the cabin floor.', seats={0: [(x, y, .3739) for x, y in sh_b]})
 
 # ---- fuel -------------------------------------------------------------------------------------------------------
+TX, TR = 1.93, 2.524                                                                         # where the straps are centred, and the tank's rear end just ahead of the beam
+fpath = [(3.300, .838, .865), (3.26, .80, .82), (3.05, .680, .60), (2.62, .60, .43), (2.40, .52, .33)]
+cp = catmull(fpath, 6)                                                                       # the filler neck's centre line
+hose_ = cp[17:]
+ft = (cp[-1] - cp[-2]) / np.linalg.norm(cp[-1] - cp[-2])                                     # the hose's direction as it goes in
+
+
+def notch(g):
+    """The rear outer corner is stepped in to leave room for the beam's front bushing. g: wall thickness to leave."""
+    return ext(outline([(2.362 - g, .562 - g), (2.70, .562 - g), (2.70, .80), (2.362 - g, .80)]).offset(-.022, m3.JoinType.Round, 2., 16).offset(.022, m3.JoinType.Round, 2., 16), .1, .5, 'xy')
+
+
 def tank_at(L):
-    x = 1.93
-    return U(M.batch_hull([rbox((x, .385, .245), (L - .10, .46, .10), .035, 12), rbox((x, .385, .312), (L, .53, .060), .025, 12)]))
+    x = TR - L / 2
+    return U(M.batch_hull([rbox((x, .385, .245), (L - .10, .46, .10), .035, 12), rbox((x, .385, .312), (L, .53, .060), .025, 12)])) - notch(0)
 
 
 TANK_LITRES = 79.0 * 1.06                     # published capacity plus an assumed 6 percent vapour space
@@ -529,11 +552,12 @@ for _ in range(24):
     mid = (lo + hi) / 2
     lo, hi = (mid, hi) if tank_at(mid).volume() * 1000 < TANK_LITRES else (lo, mid)
 FPX, FPY = 1.80, .36
-hollow = M.batch_hull([rbox((1.93, .385, .245), (mid - .118, .442, .082), .027, 6), rbox((1.93, .385, .312), (mid - .018, .512, .042), .017, 6)])      # so the opening shows a real tank
-SQ = (-.36, .24)                                                                             # the two straps, from the tank's middle
-tank = tank_at(mid) + ext(outline([(1.93 + a * (mid / 2 + .008), .385 + b * .273) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]).offset(-.03, m3.JoinType.Round, 2., 16).offset(.03, m3.JoinType.Round, 2., 16), .2985, .3015, 'xy')
-tank += U(turn([(0, -.004), (.0760, -.004), (.0720, .0030), (0, .0030)], (FPX, FPY, .342), n=24), turn([(0, -.03), (.0300, -.03), (.0300, .002), (.0262, .009), (0, .009)], (2.40, .52, .336), (.52, .17, .24), 20), [rbox((1.93 + q, .385, .3425), (.026, .400, .007), .003, 6) for q in (-.47, .12, .36)])
-tank -= U([rbox((1.93 + q, .385, .1925), (.034, .340, .010), .0045, 6) for q in (-.47, -.24, -.12, .0, .12, .36, .46)], hollow, cyl((FPX, FPY, .28), (FPX, FPY, .36), .0480, n=24))
+TM = TR - mid / 2                                                                            # the tank's middle
+hollow = M.batch_hull([rbox((TM, .385, .245), (mid - .118, .442, .082), .027, 6), rbox((TM, .385, .312), (mid - .018, .512, .042), .017, 6)]) - notch(.009)      # so the opening shows a real tank
+SQ = (-.36, .24)                                                                             # the two straps, from TX
+tank = tank_at(mid) + ext(outline([(TM + a * (mid / 2 + .008), .385 + b * .273) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]).offset(-.03, m3.JoinType.Round, 2., 16).offset(.03, m3.JoinType.Round, 2., 16), .2985, .3015, 'xy') - notch(-.007)
+tank += U(turn([(0, -.004), (.0760, -.004), (.0720, .0030), (0, .0030)], (FPX, FPY, .342), n=24), turn([(0, -.022), (.0290, -.022), (.0290, .034), (.0262, .040), (0, .040)], cp[-1], -ft, 16), [rbox((TX + q, .385, .3425), (.026, .400, .007), .003, 6) for q in (-.47, .12, .36)])
+tank -= U([rbox((TX + q, .385, .1925), (.034, .340, .010), .0045, 6) for q in (-.47, -.24, -.12, .0, .12, .36, .46)], hollow, pipe(np.vstack([cp[21:], cp[-1] + ft * .030]), .0223, 12, smooth=False), cyl(cp[22] - ft * .001, cp[22] + ft * .012, .0238, n=12), cyl((FPX, FPY, .28), (FPX, FPY, .36), .0480, n=24))
 half = [(.385, .1930), (.1900, .1930), (.1655, .2010), (.1530, .2240), (.1100, .2960), (.1085, .3580)]
 stp = lambda s: np.array(half + [(.0840, .3600)] if s < 0 else [(.77 - y, z) for y, z in half[:-1]] + [(.6615, .3760), (.6900, .3780)])
 
@@ -543,13 +567,13 @@ def strap_(q):
     c = np.vstack([stp(-1)[::-1], stp(1)[1:]])
     t = np.gradient(c, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]
     n = np.column_stack([-t[:, 1], t[:, 0]]) * .0011
-    x = 1.93 + q
+    x = TX + q
     return ext(CS([np.vstack([c - n, (c + n)[::-1]])]), x - .0175, x + .0175, 'yz') - U(cyl((x, .0920, .3), (x, .0920, .4), .0039, n=12), cyl((x, .6800, .3), (x, .6800, .4), .0039, n=12))
 
 
 straps = U([strap_(q) for q in SQ])
 X('fuel_tank', 'Fuel tank', [(tank, 'dark_steel'), (straps, 'steel')], (0, .22, 0), src='der', fn='Holds the published 79 liters (20.9 gallons). Its size here is solved from that volume.', note='Shape and position are estimated.',
-  seats={0: [(1.93 + q, y, z) for q in SQ for y, z in ((.0920, .3583), (.6800, .3762))], 1: [(1.870, .385, .195)]})
+  seats={0: [(TX + q, y, z) for q in SQ for y, z in ((.0920, .3583), (.6800, .3762))], 1: [(1.870, .385, .195)]})
 pring = [(FPX + .0545 * math.sin(a), FPY + .0545 * math.cos(a), .3486) for a in np.radians(np.arange(8) * 45 + 22.5)]
 fpt = lambda x, y, z: (FPX + x, FPY + y, z)
 X('fuel_pump', 'Fuel pump and level sender', [
@@ -558,19 +582,16 @@ X('fuel_pump', 'Fuel pump and level sender', [
     (U(turn([(0, .2080), (.0400, .2080), (.0420, .2110), (.0420, .2600), (.0395, .2600), (.0395, .2140), (0, .2140)], (FPX, FPY, 0), n=18), cyl(fpt(.006, 0, .212), fpt(.006, 0, .312), .0195, n=16), cyl(fpt(.006, 0, .310), fpt(.006, 0, .326), .0120, n=14), pipe([fpt(.006, 0, .322), fpt(.002, .006, .334), fpt(-.010, .016, .348)], .0045, 8, 3), rbox(fpt(.0330, -.018, .275), (.008, .022, .036), .002, 6), rbox(fpt(.027, -.004, .3590), (.018, .026, .013), .003, 6), rbox(fpt(.112, -.050, .250), (.018, .034, .014), .005, 8)), 'plastic'),
     (cyl(fpt(.006, 0, .236), fpt(.006, 0, .292), .0203, n=16), 'alu')], (0, .22, .30), fn='Electric pump inside the tank. The fuel around it keeps it cool.', seats={0: pring})
 # filler: painted neck with a breather pipe beside it, hoses clamped on at the tank end, a mouth plate and the cap
-fpath = [(3.300, .838, .865), (3.26, .80, .82), (3.05, .70, .60), (2.62, .60, .43), (2.40, .52, .33)]
 fd = V(.022, .030, .032) / np.linalg.norm((.022, .030, .032))
 FM, FP = V(3.296, .832, .859), V(3.281, .8130, .838)                                          # the cap's seat, and the plate behind it that bolts to the body
 mouth = [FP + V(.0430 * math.cos(a), 0, .0430 * math.sin(a)) for a in np.radians((146, 236, 326))]
-cp = catmull(fpath, 6)
-hose_ = cp[17:]
 X('fuel_filler', 'Fuel filler neck', [
     (U(pipe(cp[:20], .0190, 12, smooth=False), pipe(np.vstack([cp[2], cp[3:13] + [-.010, .0040, .0215], cp[14]]), .0062, 6, smooth=False), M.batch_hull([cyl(c - V(0, .0026, 0), c, .0100, n=10) for c in mouth] + [cyl(FP - V(0, .0026, 0), FP, .0300, n=18)]) - U([cyl(c - V(0, .01, 0), c + V(0, .01, 0), .0030, n=8) for c in mouth])), 'dark_steel'),
     (pipe(hose_, .0215, 12, smooth=False), 'rubber'),
     (U([cyl(cp[i], cp[i] + (cp[i + 1] - cp[i]) / np.linalg.norm(cp[i + 1] - cp[i]) * .010, .0228, n=16) + box(cp[i] + V(.004, .0240, .003), (.012, .008, .010)) for i in (18, 22)]), 'steel'),
     (U(turn([(0, 0), (.0290, 0), (.0290, .0110), (.0265, .0135), (0, .0135)], FM, fd, 18), place(rbox((0, 0, .0190), (.046, .010, .013), .003, 6), FM, frame(fd))), 'plastic')], (.10, .60, .10), fn='Runs from the filler door to the tank.',
   seats={0: [cp[i] + V(.004, .0280, .003) for i in (18, 22)], 1: mouth})
-X('fuel_lines', 'Fuel lines', [(U(pipe([(1.785, .36, .372), (1.70, .20, .374), (1.60, -.06, .376), (1.45, -.18, .372), (1.2, -.18, .372), (.60, -.18, .385), (.335, -.20, .52), (.31, -.16, .72), (.17, -.075, .80), (.02, -.050, .822), (-.023, .0, .818)], .0042, 7, 4), pipe([(1.795, .35, .372), (1.71, .21, .374), (1.61, -.05, .376), (1.45, -.168, .372), (1.2, -.168, .372), (.60, -.168, .385), (.33, -.188, .52), (.305, -.145, .72)], .0034, 6, 4)), 'steel')], (0, 0, .25), fn='Carry fuel forward to the injectors and vapor back.', note='Routing is estimated.')
+X('fuel_lines', 'Fuel lines', [(U(pipe([(1.785, .36, .372), (1.71, .21, .374), (1.60, .147, .373), (.62, .147, .381), (.533, .110, .383), (.492, .045, .410), (.455, -.08, .428), (.392, -.150, .462), (.336, -.20, .52), (.3292, -.190, .585), (.31, -.16, .72), (.17, -.075, .80), (.02, -.050, .822), (-.023, .0, .818)], .0042, 7, 3), pipe([(1.795, .35, .372), (1.73, .195, .374), (1.60, .135, .373), (.63, .135, .381), (.562, .094, .383), (.508, .040, .416), (.470, -.08, .452), (.398, -.135, .497), (.337, -.180, .541), (.3285, -.177, .585), (.305, -.145, .72)], .0034, 6, 3)), 'steel')], (0, 0, .25), fn='Carry fuel forward to the injectors and vapor back.', note='Routing is estimated.')
 # canister: ribbed plastic box with a lid seam, three hose ports, held in a steel bracket
 KC = V(2.98, -.02, .415)
 kb = [KC + V(x, y, -.0415) for x, y in ((-.070, -.0890), (.070, -.0890), (0, .0890))]
