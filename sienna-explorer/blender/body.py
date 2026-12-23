@@ -1,7 +1,7 @@
 from registry import *
 from hardware import *
 from cast import *
-from interior import hull, lite
+from interior import hull, lite, neck
 import skin
 from skin import band, level, R_ARCH, WHEELBASE
 
@@ -319,7 +319,8 @@ stud = lambda p: U(ball(p + V(0, .0045, 0), .0048, 14), cyl(p + V(0, .0045, 0), 
 sclip = lambda p, e: place(U([box((0, y, e * .0045), (.0168, .0012, .0030)) for y in (-.0062, .0062)], [box((x, 0, e * .0045), (.0012, .0135, .0030)) for x in (-.0080, .0080)]), p, SF)
 P('hatch_struts', 'Hatch gas struts', 'Body', [(both(slim(U(strut, sk(s0, 1), sk(s1, -1)), 430)), 'black'), (both(sr_), 'chrome'), (both(slim(U(stud(s0), stud(s1), sclip(s0, 1), sclip(s1, -1)), 380)), 'steel')], ex=(.75, 0, .35), tag='struts', fn='Pressurised gas springs that carry the weight of the hatch.', note='End fittings are estimated.',
   seats={0: [tuple(q + V(0, s * .570 - .570 + .0060, 0)) for s in (-1, 1) for q in (s0 + sa * .0185, s1 - sa * .0185)]})
-cover_r = band(-.004, .012) ^ bumper_r_zone
+belly = ext(off(skin.level(0).slice(.445), -.040), 0, .445, 'xy') ^ box((3.465, 0, .2), (.93, 1.60, .6))     # open underneath: only a return lip stays at the sides and back
+cover_r = (band(-.004, .012) ^ bumper_r_zone) - belly
 P('bumper_r', 'Rear bumper cover', 'Body', [(cover_r - box((3.6, 0, .16), (.9, 3, .20)), 'tan'), (band(-.007, .002) ^ box((3.955, 0, .640), (.10, 1.30, .010)), 'black')], ex=(1.35, 0, 0), src='der', note='Sized to the published length, width and height, then fitted to the owner’s reference photo.', fn='Flexible outer skin over the rear impact beam, with a step pad on top.')
 rbar = beam([(3.80, -.60), (3.86, -.35), (3.875, 0), (3.86, .35), (3.80, .60)], [(3.76, -.60), (3.82, -.35), (3.835, 0), (3.82, .35), (3.76, .60)], .43, .53)
 rft, rsp = foot_(3.8045, 1, .540, .480, .072, .104)
@@ -354,15 +355,17 @@ sh = sh ^ box((2.12, 0, 1.10), (3.60, 3, 1.62)) - box((.33, 0, 1.0), (.20, 1.45,
 sh = U([c for c in sh.decompose() if c.volume() > 5e-5])
 posts = both(U(ext([(x - .032, z) for x, z in B_CUT] + [(x + .040, z) for x, z in B_CUT[::-1]], .55, 1.0, 'xz') ^ band(.040, .085)))
 bows = band(.028, .052) ^ U([box((x, 0, 1.65), (.06, 1.2, .3)) for x in (1.20, 1.68, 2.16, 2.64, 3.12)])
-sh = sh - topv(symx([(1.24, 0), (1.30, .47), (3.30, .46), (3.36, 0)]), 1.50, 1.9, .06)
+sh = sh - topv(symx([(1.24, 0), (1.30, .47), (3.30, .46), (3.36, 0)]), 1.50, 1.9, .06) - (belly ^ box((3.4, 0, .2), (2, 3, .463))) - fpock
 P('body_shell', 'Unibody shell', 'Body', [(U(sh, posts, bows), 'primer')], ex=(0, 0, 2.15), fn='The welded cage that carries every load. This van has no separate frame.')
-wellr = lambda x: (cyl((x, .50, .334), (x, .86, .334), .412, n=48) - cyl((x, .4, .334), (x, 1.0, .334), .400, n=48) + (cyl((x, .50, .334), (x, .512, .334), .412, n=48))) ^ box((x, .7, .70), (1, .6, .66))
+SPR = (2.79, .545)                                              # rear spring axis
+spring_hole = lambda r: cyl((*SPR, .30), (*SPR, .5845), r, n=36)
+wellr = lambda x: ((cyl((x, .50, .334), (x, .86, .334), .412, n=48) - cyl((x, .4, .334), (x, 1.0, .334), .400, n=48) + (cyl((x, .50, .334), (x, .512, .334), .412, n=48))) ^ box((x, .7, .7004), (1, .6, .6592))) - box((x, .5, .30), (1, .0244, .204))
 floor_poly = [(.36, .56), (.44, .50), (.62, .405), (1.0, .395), (2.45, .395), (2.62, .47), (3.30, .47), (3.42, .44), (3.86, .44)]
 floor = ext(floor_poly + [(x, z - .008) for x, z in floor_poly[::-1]], -.862, .862, 'xz')
 ribs = U([stamp((1.55, y, .3935), (1.55, .055, .018), .007, 2) for y in (-.66, -.50, -.34, .34, .50, .66)] + [stamp((3.0, y, .466), (.60, .055, .018), .007, 2) for y in (-.45, -.25, 0, .25, .45)])
 tunnel = ext([(-.13, .385), (-.10, .455), (.10, .455), (.13, .385)], .55, 2.50, 'yz', .02) - ext([(-.122, .37), (-.093, .447), (.093, .447), (.122, .37)], .5, 2.6, 'yz', .02)
 floor_m = (floor - ext([(-.122, .3), (-.093, .447), (.093, .447), (.122, .3)], .55, 2.50, 'yz', .02) - wheel_cut) + ribs + tunnel
-floor_m = floor_m ^ level(.03) - both(cyl((WHEELBASE, .505, .334), (WHEELBASE, 1, .334), .405, n=48))
+floor_m = floor_m ^ level(.03) - both(U(cyl((WHEELBASE, .4998, .334), (WHEELBASE, 1, .334), .4118, n=48), spring_hole(.0668))) - box((3.8985, 0, .44), (.20, 1.16, .05)) - box((3.8810, 0, .44), (.20, 1.006, .05))
 seat_x = (.8865, 1.3835, 1.794, 2.281)                        # stiffeners across the pan, under the seat feet
 floor_m += both(U([stamp((x, .455, .3980), (.052, .57, .0115), .0045, 2) for x in seat_x])) + U([stamp((x, 0, .4545), (.030, .176, .0085), .0036, 2) for x in np.arange(.75, 2.45, .24)])
 floor_m -= both(U([cyl((x, .385 + s * .15 if x < 1.5 else .36 + s * .14, .3), (x, .385 + s * .15 if x < 1.5 else .36 + s * .14, .5), .0055, n=8) for x in seat_x for s in (-1, 1)]))
@@ -370,13 +373,77 @@ drain = [(1.08, .42), (2.05, .58), (.72, .42), (2.86, .35)]
 floor_m -= both(U([cyl((x, y, .3), (x, y, .6), .0150, n=20) for x, y in drain]))
 fz_ = lambda x: float(np.interp(x, *zip(*floor_poly)))
 plugs = both(U([turn([(0, -.0105), (.0145, -.0105), (.0150, 0), (.0205, 0), (.0190, .0026), (.0125, .0030), (.0115, .0010), (0, .0010)], (x, y, fz_(x)), (0, 0, 1), 12) for x, y in drain]))
-P('floor', 'Floor pan', 'Body', [(slim(floor_m, 3300), 'undercoat'), (plugs, 'rubber')], ex=(0, 0, .55), fn='Ribbed steel floor. The center tunnel gives the exhaust and brake lines room.')
-rails = both(U(rbox((-.24, .505, .465), (1.06, .062, .105), .008), ext([(.26, .515), (.26, .415), (.62, .315), (.62, .388)], .474, .536, 'xz', .004), rbox((1.55, .56, .350), (1.96, .075, .070), .008), ext([(2.45, .315), (2.45, .385), (2.66, .462), (3.80, .462), (3.80, .385), (2.70, .385)], .505, .575, 'xz', .006)))
-cross = U([rbox((x, 0, .358), (.07, 1.10, .055), .008) for x in (.98, 1.60, 2.30)] + [rbox((3.42, 0, .405), (.07, 1.05, .06), .008)])
-P('rails', 'Frame rails and cross members', 'Body', [(rails + cross, 'undercoat')], ex=(0, 0, .30), fn='Boxed sections welded to the floor. Lift pads and suspension mounts attach here.')
+# rear end panel: closes the cabin off ahead of the bumper bar and folds back over it to the shell
+endp = (box((3.86, 0, .4860), (.163, 1.166, .108)) - box((3.87, 0, .4838), (.1785, 1.1616, .108))) ^ level(.0395)
+P('floor', 'Floor pan', 'Body', [(U(slim(floor_m, 3300), endp), 'undercoat'), (plugs, 'rubber')], ex=(0, 0, .55), fn='Ribbed steel floor. The center tunnel gives the exhaust and brake lines room.')
+def hat_(st, across=False, lip=0, t=.0022, f=.013):
+    """Pressed hat section with its open side welded up to the floor. st: (along, side, side, top, bottom) at each bend; across runs it from side to side; the welding flange starts at bend number lip. Returns the sheet and its hollow."""
+    at = lambda u, v, z: (v, u, z) if across else (u, v, z)
+    run = lambda g, i=0: U([M.hull_points([at(p[0], *q) for p in ab for q in g(*p[1:])]) for ab in zip(st[i:], st[i + 1:])])
+
+    def sec(d):
+        def g(a, b, z1, z0):
+            c = min(.008, (z1 - z0) * .4)
+            return [(a + d, z1), (a + d, z0 + d + c), (a + d + c, z0 + d), (b - d - c, z0 + d), (b - d, z0 + d + c), (b - d, z1)]
+        return g
+    core = run(sec(t))
+    return U(run(sec(0)), run(lambda a, b, z1, z0: [(v, z) for v in (a - f, b + f) for z in (z1, z1 - .0018)], lip)) - core, core
+
+
+zf = lambda x: fz_(x) - .008                                    # underside of the floor
+XC = (.98, 1.59, 2.19)                                          # cross members; the last two also hold the tank straps
+
+
+def rail_(e):
+    """One side rail with its half of the cross members. e = 1 right, where it runs shallow over the fuel tank; -1 left (drawn on the right, then mirrored)."""
+    zb = lambda x, z: z if e > 0 else float(np.interp(x, [2.40, 2.53], [.315, .385]))
+    st = [(-.770, .474, .535, .517, .4115), (.270, .474, .535, .517, .4115), (.405, .474, .535, .515, .3743), (.440, .474, .535, zf(.44), .3646), (.620, .474, .535, zf(.62), .315), (1.00, .520, .590, zf(1), .315), (1.20, .520, .590, zf(1.2), .315),
+          (1.28, .520, .590, zf(1.28), zb(1.28, .350)), (2.00, .520, .590, zf(2), zb(2, .350)), (2.35, .4215, .493, zf(2.35), zb(2.35, .350)), (2.45, .4215, .500, zf(2.45), zb(2.45, .350)), (2.50, .4215, .500, zf(2.50), zb(2.50, .354)), (2.56, .4215, .500, zf(2.56), .402),
+          (2.62, .4215, .500, zf(2.62), .404), (2.69, .4215, .500, zf(2.69), .404), (2.72, .4215, .479, zf(2.72), .404), (2.86, .4215, .479, zf(2.86), .404), (2.89, .4215, .500, zf(2.89), .404), (3.315, .4215, .500, zf(3.315), .404), (3.42, .492, .564, zf(3.42), .392), (3.48, .504, .576, zf(3.48), .388), (3.799, .504, .576, zf(3.799), .388)]
+    r, core = hat_(st, lip=2)
+    r += box((-.1825, .5045, .5159), (1.175, .061, .0022))         # closing plate in the engine bay, where there is no floor
+    zc = [.332, .351, .351] if e > 0 else [.332] * 3
+    a, k = ([.162, .205], .381) if e > 0 else ([.162, .318, .345], .3768)                        # the left side steps up over the brake lines
+    ins = {.98: .522, 1.59: .522, 2.19: .500}
+    cr = U([hat_([(y, x - .035, x + .035, zf(x + .035), k) for y in a[:-1]] + [(y, x - .035, x + .035, zf(x + .035), z) for y in (a[-1], ins[x])], True)[0] for x, z in zip(XC, zc)])
+    cr += U([box((x, .1435, zf(x + .035) - .00125), (.070, .085, .0025)) for x in XC])                   # flange beside the tunnel
+    r += cr - core
+    r -= box((2.89, .52, .44), (.79, .04, .06))                                                  # no flange against the wheelhouse: the web itself is welded to it
+    # rear closing plate for the bumper bar, front plate, subframe and trailing arm mounts
+    r += box((3.7995, .5406, .459), (.002, .0708, .142)) - U([cyl((3.7, .540 + y, z), (3.9, .540 + y, z), .0045, n=10) for y, z in ((-.017, .5235), (.017, .5235), (0, .4365))])
+    r += box((-.7685, .5018, .4843), (.003, .0654, .1457)) - U([cyl((-.8, y, z), (-.7, y, z), .0045, n=10) for y, z in ((.488, .5485), (.522, .5485), (.505, .4615))])
+    r += U([hull(box((x, .455, .4135), (.062, .042, .004)), box((x, .474, .440), (.046, .002, .057))) for x in (-.545, .145)]) - U([cyl((x, y, .40), (x, y, .43), .0065, n=12) for x, y in ((-.545, .462), (.145, .446))])
+    pad = U(box((2.419, .6900, .38025), (.138, .217, .0135)), box((2.420, .681, .37255), (.138, .042, .0038))) - box((2.419, .6195, .3790), (.132, .070, .0111)) - box((2.419, .752, .3790), (.132, .090, .0111)) - U([cyl((2.42 + q, .683, .36), (2.42 + q, .683, .39), .0045, n=10) for q in (-.054, .054)])
+    r += U(pad, box((2.3583, .5370, .38025), (.0165, .089, .0135)))
+    # spring seat: a pressed tower standing on the rail, with a cup that locates the coil
+    c = lambda z0, z1, q: cyl((*SPR, z0), (*SPR, z1), q, n=36)
+    r += U((c(.440, .5845, .0668) - c(.43, .5814, .0650)) ^ box((SPR[0], .40, .50), (.2, .2020, .3)), c(.5814, .5845, .0668), c(.570, .5820, .0455) - c(.56, .59, .0400),
+           [ext([(.512, .5835), (.600, .5835), (.600, .588), (.528, .650), (.512, .650)], x - .0013, x + .0013, 'yz') for x in (2.752, 2.828)])
+    # pressed grooves that fold first in a crash, access and drain holes
+    r -= U([stamp((x, .474, .464), (.014, .0024, .080), .001, 1) for x in (-.735, -.690, -.645)], [cyl((x, .46, .464), (x, .48, .464), .013, n=16) for x in (-.40, -.18, .04, .22)], [cyl((x, .555, .30), (x, .555, .33 if e < 0 or x < 1.2 else .36), .010, n=14) for x in (.88, 1.10, 1.44, 1.80)],
+           [cyl((x, .460 if x < 3.3 else .540, .38), (x, .460 if x < 3.3 else .540, .41), .010, n=14) for x in (2.95, 3.20, 3.62)])
+    r -= cyl((.054, .655, .5078), (.054, .655, .53), .1402, n=48)                                 # the strut tower's foot laps over the rail here
+    return r, core
+
+
+strapb = U([U(box((1.93 + q, (y0 + .695) / 2, .38305), (.035, .695 - y0, .0079)), ext([(.0840, .3611), (.1610, .3611), (.1610, .3865), (.1585, .3865), (.1585, .3636), (.0840, .3636)], 1.9125 + q, 1.9475 + q, 'yz')) - U([cyl((1.93 + q, y, .35), (1.93 + q, y, .40), .0045, n=10) for y in (.092, .680)]) for q, y0 in ((-.36, .588), (.24, .540))])
+strapb -= box((1.93, .1210, .3700), (.70, .072, .0128))
+chain = lambda pts, s: U([hull(box(a, s), box(b, s)) for a, b in zip(pts, pts[1:])])
+pbslot = chain([(.545, .555, .4305), (.572, .528, .4235), (.602, .496, .4085), (.665, .463, .398)], (.018, .018, .038))       # parking brake cable, left side
+arch_ = U([ext([(-.1085, .37), (-.0905, .4462), (.0905, .4462), (.1085, .37)], x - .035, x + .035, 'yz', .02) - ext([(-.1075, .36), (-.0876, .4434), (.0876, .4434), (.1075, .36)], x - .05, x + .05, 'yz', .018) for x in XC]) ^ box((1.6, 0, .43), (2, .4, .091))
+# rear cross member: the spare's winch bolts up to it at x 3.300
+rc = outline([(3.285, zf(3.285)), (3.285, .414), (3.289, .410), (3.436, .410), (3.440, .414), (3.440, .432), (3.42, .432), (3.30, .462)])
+cross = ext(rc - outline([(3.2872, .48), (3.2872, .4150), (3.2900, .4124), (3.4350, .4124), (3.4378, .4150), (3.4378, .48)]), -.470, .470, 'xz') + U([box((x, 0, z - .0009), (.014, .85, .0018)) for x, z in ((3.279, .462), (3.446, .432))])
+cross = cross - U([cyl((3.300, .235 + s * .036, .40), (3.300, .235 + s * .036, .42), .0045, n=12) for s in (-1, 1)], [cyl((3.365, y, .40), (3.365, y, .42), .013, n=16) for y in (-.06, .06, -.40, .40)]) + U([cyl((3.300, .235 + s * .036, .4120), (3.300, .235 + s * .036, .4190), .0085, n=6) - cyl((3.300, .235 + s * .036, .40), (3.300, .235 + s * .036, .43), .0045, n=12) for s in (-1, 1)])
+(rail_r, core_r), (rail_l, _) = rail_(1), rail_(-1)
+cross -= both(core_r)
+rails = U(rail_r, mirror(rail_l - pbslot), strapb, arch_, cross, box((-.115, .5068, .518), (.085, .0348, .002))) - ribs
+P('rails', 'Frame rails and cross members', 'Body', [(rails, 'undercoat')], ex=(0, 0, .30), fn='Pressed hat sections welded up to the floor. Subframe, rear axle, springs, fuel tank and both bumper bars mount to them.', note='Section sizes and routing are estimated around the parts they carry.')
 wbead = lambda y: rev([(.408, y - .012), (.412, y - .012), (.4155, y - .007), (.4155, y + .007), (.412, y + .012), (.408, y + .012)], (WHEELBASE, 0, .334), (0, 1, 0), 48)
-wh = U(wellr(WHEELBASE), [wbead(y) ^ box((WHEELBASE, .7, .80), (1, .6, .50)) for y in (.58, .67, .76)], [hull(*[cyl((WHEELBASE + r * math.cos(t), y, .334 + r * math.sin(t)), (WHEELBASE + r * math.cos(t), .505, .334 + r * math.sin(t)), w, n=8) for r in (.20, .355) for y, w in ((.4935, .0085), (.4990, .0150))]) for t in np.radians((28, 59, 90, 121, 152))])
-P('wheelhouses', 'Rear wheel housings', 'Body', [(both(wh.simplify(.0003)), 'undercoat')], ex=(0, 0, .68), fn='Inner arches over the rear tires.')
+wh = U(wellr(WHEELBASE), [wbead(y) ^ box((WHEELBASE, .7, .80), (1, .6, .50)) for y in (.58, .67, .76)], U([hull(*[cyl((WHEELBASE + r * math.cos(t), y, .334 + r * math.sin(t)), (WHEELBASE + r * math.cos(t), .505, .334 + r * math.sin(t)), w, n=8) for r in (.20, .355) for y, w in ((.4935, .0085), (.4990, .0150))]) for t in np.radians((28, 59, 90, 152))]) ^ box((WHEELBASE, .7, .87), (1, .6, .80)))
+wh = wh.simplify(.0003) - spring_hole(.0668)
+wh_r = wh - pipe(neck[3:], .0245, 12, smooth=False) - pipe(neck[3:14] + [-.010, .004, .0215], .0085, 8, smooth=False)
+P('wheelhouses', 'Rear wheel housings', 'Body', [(U(wh_r, mirror(wh)), 'undercoat')], ex=(0, 0, .68), fn='Inner arches over the rear tires.')
 fw = ext([(.335, .56), (.335, 1.075), (.343, 1.075), (.343, .565), (.447, .505), (.44, .498)], -.80, .80, 'xz') ^ level(.035)
 SY, SZ, OY, OZ = -.3585, .5850, -.450, .795                     # steering shaft and brake pushrod
 bead = lambda y, z, L, h=.026: stamp((.3345, y, z), (.0130, L, h), .0055)

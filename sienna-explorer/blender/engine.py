@@ -488,7 +488,7 @@ for b in both_b:
     lip = turn([(.0128, 0), (.0194, 0), (.0194, .0070), (.0165, .0070), (.0160, .0030), (.0128, .0030)], axis(1, .3788), (0, 1, 0), 22)
     nose = turn([(0, .3850), (.0150, .3850), (.0150, .4080), (.0120, .4085), (.0120, .4290), (0, .4290)], (axis(1, 0)[0], 0, axis(1, 0)[2]), (0, 1, 0), 24)
     E(f'cams_{sd[b]}', f'Camshafts, {nm[b]} bank', [(U(shaft), 'iron'), (U(bright, nose), 'machined'), (U(teeth), 'steel'), (U(cst), 'alu'), (U(black), 'dark_steel'), (lip, 'rubber')], tuple(a * .74), src='pub', fn='Two shafts per bank open the valves at half crankshaft speed.',
-      note='The belt drives the exhaust cam; gears at the transmission end turn the intake cam through the variable timing unit. Journals are Toyota’s service size and lobe height is for the engine without VVT-i (RM917E); this van’s own lobe height was not found.', seats={0: cseat})
+      note='The belt drives the exhaust cam; gears at the transmission end turn the intake cam through the variable timing unit. Journals are Toyota’s service size and lobe height is for the engine without VVT-i (RM917E); this van’s own lobe height was not found. The round cover on the timing unit is drawn by eye.', seats={0: cseat})
 
     # valve cover
     hump = [(axis(s, g0 + u), axis(s, g1 + v), r) for s, u, v, r in ((-1, -.0062, .0010, .0454), (1, -.0062, .0010, .0454), (-1, -.0166, .0060, .0376))]      # room for the gears and the timing unit

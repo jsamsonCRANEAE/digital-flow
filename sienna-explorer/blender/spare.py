@@ -8,9 +8,11 @@ at = lambda m: place(m, (3.36, .235, .305))
 P('spare', 'Compact spare wheel', 'Wheels', [(at(t), 'rubber'), (at(d), 'yellow')], ex=(.55, .35, -.06), fn='Temporary spare under the rear floor, lowered on a cable.', note='The 1998–2003 carrier had its own recall for cable corrosion. Position here is estimated.')
 # winch: pressed base plate on the floor, cable drum between two cheeks, socket for the crank; the cable ends in a dished lift plate
 wx, wy = 3.350, .235
+UPZ = .0129                                                 # brings the base plate up against the rear cross member (underside at z .410)
+up = lambda g: g.translate((0, 0, UPZ))
 dish = rev([(.0050, .3110), (.0140, .3110), (.0190, .3035), (.0400, .3035), (.0450, .3000), (.0450, .3022), (.0408, .3058), (.0200, .3058), (.0150, .3132), (.0050, .3132)], (3.36, wy, 0), (0, 0, 1), 20)
 winch = U(box((3.360, wy, .3958), (.150, .104, .0026)), [M.batch_hull([box((3.352, wy + s * .0270, .3951), (.090, .0026, .003)), cyl((wx, wy + s * .0257, .3726), (wx, wy + s * .0283, .3726), .0215, n=14)]) for s in (-1, 1)],
           cyl((wx, wy - .034, .3726), (wx, wy + .034, .3726), .0060, n=6), M.batch_hull([cyl((3.374, wy + .0110, .3776), (3.384, wy + .0110, .3776), .0135, n=14), box((3.362, wy + .0110, .3836), (.010, .024, .022))])) - U([cyl((3.300, wy + s * .036, .38), (3.300, wy + s * .036, .41), .0039, n=10) for s in (-1, 1)])
 wound = U([cyl((wx, wy + y, .3726), (wx, wy + y + .0062, .3726), .0168, n=14) for y in (-.0225, -.0095, .0035, .0165)], cyl((wx, wy - .0260, .3726), (wx, wy + .0260, .3726), .0150, n=12))
-P('spare_carrier', 'Spare wheel carrier', 'Wheels', [(U(winch, dish), 'dark_steel'), (U(wound, cyl((3.364, wy, .3746), (3.360, wy, .3060), .0022, n=6), cyl((3.36, wy, .3080), (3.36, wy, .3260), .0062, n=10), cyl((3.384, wy + .0110, .3776), (3.432, wy + .0110, .3776), .0085, n=12) - cyl((3.40, wy + .0110, .3776), (3.44, wy + .0110, .3776), .0060, n=6)), 'steel')], ex=(.55, .35, .16), fn='Winch, cable and hook that hold the spare up.',
-  seats={0: [(3.300, wy + s * .036, .3945) for s in (-1, 1)]})
+P('spare_carrier', 'Spare wheel carrier', 'Wheels', [(U(up(winch), dish), 'dark_steel'), (U(up(wound), cyl((3.364, wy, .3746 + UPZ), (3.360, wy, .3060), .0022, n=6), cyl((3.36, wy, .3080), (3.36, wy, .3260), .0062, n=10), up(cyl((3.384, wy + .0110, .3776), (3.432, wy + .0110, .3776), .0085, n=12) - cyl((3.40, wy + .0110, .3776), (3.44, wy + .0110, .3776), .0060, n=6))), 'steel')], ex=(.55, .35, .16), fn='Winch, cable and hook that hold the spare up.',
+  seats={0: [(3.300, wy + s * .036, .3945 + UPZ) for s in (-1, 1)]})

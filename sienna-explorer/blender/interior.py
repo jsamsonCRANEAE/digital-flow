@@ -55,15 +55,23 @@ def fold(pts, t, a, b, plane='xz', r=0.):
 top = [(.455, .640), (.470, .520), (.640, FL + .010), (2.45, FL + .010), (2.62, .485), (3.78, .485)]
 hump = [(-.17, .40), (-.13, .462), (.13, .462), (.17, .40)]                                     # the carpet lifts over the exhaust tunnel instead of crossing it
 cp = (ext(top + [(x + .004, z - .010) for x, z in top[::-1]], -.78, .78, 'xz') ^ level(.09)) - ext([(-.17, .30), *hump, (.17, .30)], .62, 2.42, 'yz') + (ext([(-.20, .41), (-.15, .475), (.15, .475), (.20, .41)], .62, 2.42, 'yz', .02) - ext(hump, .5, 2.6, 'yz', .02))
-well = both(cyl((2.9, .48, .334), (2.9, 1.0, .334), .418, n=48))
+well = both(U(cyl((2.9, .48, .334), (2.9, 1.0, .334), .418, n=48), cyl((2.79, .545, .4), (2.79, .545, .6), .0700, n=36)))
 slits = U([box((.653, y, .468), (.024, .044, .03)) for y in (-.085, .085)], [box((x, y, .45), (.026, .030, .2)) for h, a, y0, r in ((1.32, (-.4335, .0635), .385, .15), (2.22, (-.426, .061), .36, .14), (3.10, (-.426, .061), .235, .13)) for x in (h + a[0], h + a[1]) for y in (y0 - r, y0 + r, -y0 - r, -y0 + r)],
-          [cyl((x, -.655, .4), (x, -.655, .5), .0115, n=12) for x in (3.434, 3.606)])         # what passes through: feet of the dash beam braces, of the seats and of the jack bracket
+          [cyl((x, -.655, .4), (x, -.655, .5), .0115, n=12) for x in (3.434, 3.606)], box((3.80, 0, .48), (.0480, 1.18, .04)))         # what passes through: feet of the dash beam braces, of the seats and of the jack bracket, and the rear end panel
 N('carpet', 'Carpet', [(cp - well - slits, 'carpet')], (0, 0, .70), fn='Molded carpet over sound-deadening pad.')
 arch = (cyl((2.9, .475, .334), (2.9, .84, .334), .432, n=48) - cyl((2.9, .487, .334), (2.9, 1.0, .334), .420, n=48)) ^ box((2.9, .7, .72), (.95, .8, .47))
 qtrim = band(.055, .075) ^ ext(outline([(2.66, .50), (2.69, 1.08), (3.42, 1.10), (3.60, .50)], .04), .3, 1.1, 'xz') - cyl((2.9, .4, .334), (2.9, 1.0, .334), .418, n=48)
 pil = band(.050, .064) ^ U(ext(outline([(3.47, 1.12), (3.22, 1.55), (3.36, 1.55), (3.60, 1.12)], .02), .3, 1.1, 'xz'), ext(outline([(1.585, .50), (1.600, .97), (1.480, 1.55), (1.540, 1.55), (1.665, .97), (1.640, .50)], .01), .3, 1.1, 'xz'), ext(outline([(.33, 1.10), (.98, 1.575), (1.10, 1.52), (.54, 1.07)], .01), .3, 1.1, 'xz'))
 pil -= ext(off(outline(skin.WS_HALF + [(-y, z) for y, z in skin.WS_HALF[::-1]], .03), -.012), .0, 1.5, 'yz')
-LR('quarter_trim', 'Rear side trim and pillar covers', I, [(U(qtrim, pil), 'trim_tan'), (arch, 'trim_tan')], ex=(0, .52, .85), fn='Panels that hide the pillars, wheel arch and wiring.')
+tower = lambda r, z: cyl((2.79, .545, .485), (2.79, .545, z), r, n=36) ^ box((2.79, .42, .55), (.2, .134, .3))      # the arch bulges over the rear spring's seat
+arch = arch - cyl((2.79, .545, .40), (2.79, .545, .5895), .0695, n=36) + (tower(.0790, .5990) - tower(.0695, .5895))
+neck = catmull([(3.300, .838, .865), (3.26, .80, .82), (3.05, .680, .60), (2.62, .60, .43), (2.40, .52, .33)], 6)      # path of the fuel filler in chassis.py, cap to tank
+hump = lambda r, d: U(pipe(neck[:14] + [-.003, .001, .005], r, 12, smooth=False), cyl((3.281, .8015 - d, .838), (3.281, .90, .838), r + .0235, n=28))      # room for it, right side only
+loom = lambda r: cyl((3.12, .7446, .7880), (3.32, .7446, .8030), r, n=12)
+cover = ((hump(.0340, .0035) - hump(.0305, 0)) - cyl((2.9, .4, .334), (2.9, 1.0, .334), .424, n=48) - loom(.0125) + (loom(.0145) - loom(.0125) ^ hump(.0340, .0035))) ^ level(.058)        # with a groove for the harness
+for s, n in ((1, 'right'), (-1, 'left')):
+    qg = [U(qtrim, pil), arch] if s < 0 else [U(qtrim - hump(.0305, 0), pil, cover), arch - hump(.0305, 0)]
+    P('quarter_trim_' + n[0], 'Rear side trim and pillar covers, ' + n, I, [(m if s > 0 else mirror(m), 'trim_tan') for m in qg], ex=(0, .52 * s, .85), fn='Panels that hide the pillars, wheel arch and wiring.')
 
 # ---- dashboard --------------------------------------------------------------------------------------------------
 BX_, BZ_, YC = .60, .82, -.385                 # cross beam; column centre line
