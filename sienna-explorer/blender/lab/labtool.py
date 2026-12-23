@@ -64,8 +64,9 @@ def show(args):
 
 
 def _over(m, k, limit):
+    """mm3 two pieces share, if that is a fault. Up to `limit` is forgiven only while the shared metal is as thin as a thread: a corner of one piece inside the other is a fault however small the limit makes it look."""
     v = (m ^ k).volume() * 1e9
-    return v if v > limit else 0
+    return v if v > limit or (v > .6 and buried(m, k)) else 0
 
 
 def slack(a, b):
@@ -97,7 +98,7 @@ def buried(a, b):
 
 def fit(args):
     """The finished assemblies in the engine together: what runs into what between one assembly and the next."""
-    A, S = names(args), []
+    A, S, thin = names(args), [], {}
     for p in kit.PIECE.values():
         if p['asm'] in A:
             a = kit.ASM[p['asm']]
@@ -115,6 +116,8 @@ def fit(args):
             i, j = p['id'], r['id']
             soft = j in p['fits'] or i in r['fits']
             v = buried(m, k) if soft else _over(m, k, slack(i, j))
+            if not v and not soft and (p['thread'] or r['thread']) and _over(m, k, .6):
+                thin[i, j] = thin.get((i, j), 0) + 1
             if v:
                 c = (m ^ k).bounding_box()
                 z = seen.setdefault((i, j, soft), [0, 0, None])
@@ -123,6 +126,8 @@ def fit(args):
                     z[1:] = v, ((np.array(c[:3]) + c[3:]) / 2).round(4).tolist()
     for (i, j, soft), (c, v, at) in sorted(seen.items(), key=lambda q: -q[1][1]):
         print(f"  {kit.PIECE[i]['asm']}.{i} / {kit.PIECE[j]['asm']}.{j}: {c} places, " + (f'share solid metal {v:.1f} mm thick' if soft else f'overlap, worst {v:.1f} mm3') + f' near {at}')
+    if thin:
+        print('  taken for a thread in its hole, though neither piece names the other in fits: ' + ', '.join(f'{i} / {j}' for i, j in thin))
     print(f'{len(seen)} pairs to look at' if seen else 'the assemblies fit together')
 
 
