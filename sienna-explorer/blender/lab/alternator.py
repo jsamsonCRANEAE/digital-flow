@@ -119,17 +119,19 @@ leads = U(leads)
 sleeve = U([M.batch_hull([cyl(side(RL, a, LT + s * .0030, .0238), side(RL, a, LT + s * .0030, .0300), .0014, n=10) for s in (-1, 1)]) for a in LEAD]) - leads
 
 # rotor: two six-fingered iron poles close over one ring-shaped coil, so the fingers turn into north and south in turn
+LQ = (30, 210)                                                  # the two leads from the slip rings to the coil: grooves in the shaft, holes in fan and pole
 PH, PT, ZP = .0260, .0120, .0645                                 # half the length of the pair, thickness of one star, middle of the pair
 finger = lambda: M.batch_hull([box((0, 0, 0), (1e-5, 1e-5, 1e-5)).translate([r * math.cos(math.radians(a)), r * math.sin(math.radians(a)), z]) for s in (-1, 1) for r, a, z in ((.0500, 19.5 * s, -PH), (.0345, 18 * s, -PH), (.0500, 19 * s, .002 - PH), (.0345, 17 * s, PT - PH), (.0500, 6.5 * s, PH - .0015), (.0425, 6.0 * s, PH - .0015))])
 star = fillet(merge(disc(.0300, n=48), [outline([polar(.0290, a - 24), polar(.0470, a - 19), polar(.0470, a), polar(.0470, a + 19), polar(.0290, a + 24)]) for a in range(0, 360, 60)]), .004)
 pole = U(plate(star, -PH, PT - PH, .0009), cyl((0, 0, -.015), (0, 0, -.00001), .0176, n=48), ring(finger(), 6))
 pole = (pole - turn([(.0177, PT - PH), (.0352, PT - PH), (.0352, .0060), (.0415, PH - .0030), (.0415, PH), (.0177, PH)], n=72)) ^ turn([(0, -PH), (.0436, -PH), (.0456, .0025 - PH), (.0456, PH - .0035), (.0440, PH - .0010), (0, PH - .0010)], n=120)
-pole -= U(cyl((0, 0, -.04), (0, 0, .01), .00875, n=40), [cyl((*polar(.0225, a), -.03), (*polar(.0225, a), .0045 - PH), .0030, n=16) for a in (30, 210)], [cyl((*polar(.0400, a), -.03), (*polar(.0400, a), .0017 - PH), .0024, n=14) for a in (0, 120, 240)])      # bore, balancing holes
+pole -= U(cyl((0, 0, -.04), (0, 0, .01), .00875, n=40), [cyl((*polar(.0225, a), -.03), (*polar(.0225, a), .0045 - PH), .0030, n=16) for a in LQ], [cyl((*polar(.0225, a), -.03), (*polar(.0225, a), .0010 + PT - PH), .0011, n=14) for a in LQ], [cyl((*polar(.0400, a), -.03), (*polar(.0400, a), .0017 - PH), .0024, n=14) for a in (0, 120, 240)])      # bore, balancing holes
 CH = PH - PT - .0002                                            # half the height of the coil
 NT = int((2 * CH - .0025) / .0012)
 turns_ = [q for i in range(NT) for z in [.0013 - CH + .0012 * i] for q in ((.0328, z), (.0333, z + .0004), (.0333, z + .0008))]
 fieldw = turn([(.0200, .0013 - CH)] + turns_ + [(.0328, .0013 - CH + .0012 * NT), (.0200, .0013 - CH + .0012 * NT)], n=60)
 bob = turn([(.0179, -CH), (.0342, -CH), (.0342, .0011 - CH), (.0196, .0011 - CH), (.0196, CH - .0008), (.0342, CH - .0008), (.0342, CH), (.0179, CH)], n=72) - U([box((*polar(.0342, a), z), (.0050, .0060, .0030), rot('z', a)) for a in range(0, 360, 60) for z in (.0002 - CH, CH - .0002)])
+fieldw += U([pipe([polar(.0225, a, .0020 - CH), polar(.0225, a, .0376 - ZP), polar(.0220, a, .03685 - ZP), polar(.0068, a, .03685 - ZP), polar(.0060, a, .0360 - ZP), polar(.0060, a, .0148 - ZP)], .0005, 8, 3) for a in LQ])
 tape = U([ext(sector(.0333, .0337, a, a + 17), .0011 - CH, CH - .0010, 'xy') for a in (12, 192)])
 
 
@@ -149,14 +151,17 @@ def fan(n, r0, r1, h, hand, bore):
 
 
 fan_r, fan_f = fan(10, .0265, .0445, .0100, 1, .0095), fan(8, .0325, .0445, .0085, -1, .0170)
+fan_r -= put(U([z_(polar(.0225, a), .03, .05, .0022, 18) for a in LQ]), np.linalg.inv(rear((0, 0, ZP - PH))) @ A)
 shaft = turn([(0, .0142), (.0060, .0142), (.0064, .0146), (.0064, .0230), (.00749, .0234), (.00749, .0362), (.0084, .0366), (.0087, .0376), (.0087, .0906), (.0160, .0906), (.0168, .0914), (.0168, .0972), (.0158, .0982), (.0108, .0982), (.0104, .0986), (.0104, .1001), (.0084, .1005), (.0084, .1330), (.0072, .1339), (0, .1339)], n=56)
 shaft += U(cyl((0, 0, -.0125), (0, 0, .015), .0036, n=20), [box((*polar(.00868, a), ZP), (.0007, .0009, .0480), rot('z', a)) for a in range(0, 360, 20)])
+shaft -= U([box((*polar(.0095, a), .0250), (.0080, .0018, .0244), rot('z', a)) for a in LQ])
 shaft += thread(.014, .0015, .1337, .1510, 24)
 shaft -= cyl((0, 0, .1385), (0, 0, .16), .0050 / math.cos(math.pi / 6), n=6) + turn([(0, .1500), (.0058, .1500), (.0064, .1512), (0, .1512)], n=24)                 # hex in the end, to hold the shaft still
 BANDS = ((-.0118, -.0012), (.0024, .0130))                      # the two slip rings
 slip_ = turn([(.0037, -.0128), (.0060, -.0128), (.0068, -.0120), (.0068, .0140), (.0037, .0140)], n=48)
 band = lambda a, b: turn([(.0060, a), (.0070, a), (.00715, a + .0003), (.00715, b - .0003), (.0070, b), (.0060, b)], n=64)
 bands = U([band(*b) for b in BANDS])
+tips = U(pipe([polar(.0060, LQ[0], .0149), polar(.0060, LQ[0], .0140), polar(.0064, LQ[0], .0126)], .0006, 8), pipe([polar(.0060, LQ[1], .0149), polar(.0049, LQ[1], .0136), polar(.0049, LQ[1], .0002), polar(.0063, LQ[1], -.0015)], .0006, 8))
 slip_ -= U([turn([(.0059, a - .0001), (.0080, a - .0001), (.0080, b + .0001), (.0059, b + .0001)], n=48) for a, b in BANDS])
 wave = turn([(.0134, -.0002), (.0168, -.0002), (.0168, .0002), (.0134, .0002)], n=96).refine_to_length(.0022).warp_batch(lambda p: np.column_stack([p[:, 0], p[:, 1], p[:, 2] + .00026 * np.cos(4 * np.arctan2(p[:, 1], p[:, 0]))]))
 
@@ -180,7 +185,7 @@ block += U([tb(a, rbox((-.0032, .0006, .0075), (.0136, .0114, .0066), .0007, 4))
 block -= U([tb(a, box((.0030, -.0025, .0), (.0150, .0150, .0164))) for a in LEAD] + [z_(p, -.01, .03, .0025, 16) for p in SCR] + [z_(p, -.01, .03, .0037, 20) for p in POST] + [z_(BS[0], .0, .0100, .0030, 20)])
 clip = U([tb(a, place(plate([(-.0044, -.0047), (.0032, -.0047), (.0032, .0048), (-.0044, .0048)], .0064, .0082, .0002), (0, 0, 0)) - place(thread(.004, .0007, .005, .0095, 12, inner=True), (0, 0, 0))) for a in LEAD], z_(BS[0], .0026, .0100, .00298, 20) - z_(BS[0], 0, .02, .0016, 12) - place(thread(.004, .0007, .0, .0101, 12, inner=True), (*BS[0], 0)))
 bars = U([plate(merge(ear(polar(.0395, q), a, .0017, .0017, 10), ear(polar(.0395, q), b, .0017, .0017, 10)), .0034, .0041, .0001) for q, a, b in zip(LEAD, DN, DP)])
-bars = bars - U([z_(p, 0, .01, .0012, 16) for p in DN + DP]) - U([z_(p, -.01, .02, .0053, 24) for p in POST])
+bars = bars + U([tb(q, box((-.0055, 0, .0058), (.0036, .0030, .0048))) for q in LEAD]) - U([z_(p, 0, .01, .00078, 12) for p in DN + DP]) - U([z_(p, -.01, .02, .0053, 24) for p in POST])
 diode = [(turn([(0, 0), (.0045, 0), (.00476, .0003), (.00476, .0021), (.0045, .0024), (.0045, .0040), (.0041, .0040), (.0041, .0032), (0, .0032)], n=36), 'copper'), (turn([(0, .0032), (.0041, .0032), (.0041, .0038), (.0024, .0044), (0, .0044)], n=28), 'black'),
          (U(cyl((0, 0, .0040), (0, 0, .0104), .0008, n=12), cyl((0, 0, .0040), (0, 0, .0052), .0017, n=16)), 'copper')]
 dn = [rear((*p, .0133), x=(*p, 0)) for p in DN]                                    # lead toward the cover
@@ -200,7 +205,7 @@ shell_ = ext(tub(.0118, .0060, .0018), .0500, .0690, 'xy') - ext(tub(.0102, .004
 body += shell_.transform(PLUG)
 body -= U([z3(p, -.02, .02, .0024, 20) for p in RS], [z3(p, -.02, .0020, .0047, 28) for p in RS[:2]], z3(BS[1], 0, .0105, .0030))
 pins = U([box((x, 0, .0580), (.0018, .0006, .0130)) for x in (-.0066, -.0022, .0022, .0066)]).transform(PLUG)
-pins += U(z3(BS[1], .0026, .0104, .00298) - z3(BS[1], 0, .02, .0016, 12) - place(thread(.004, .0007, .0, .0105, 12, inner=True), (*BS[1], 0)), plate(merge(disc(.0036, BS[0], 24), ear(BS[0] + V(.0004, .003), END, .0022, .0022, 12)) - disc(.0023, BS[0], 18), .0010, .0018, .0002))
+pins += U(z3(BS[1], .0026, .0104, .00298) - z3(BS[1], 0, .02, .0016, 12) - place(thread(.004, .0007, .0, .0105, 12, inner=True), (*BS[1], 0)), plate(merge(disc(.0036, BS[0], 24), ear(BS[0] + V(.0004, .003), END, .0022, .0022, 12), ear(V(CS_[0] + .0061, .0350), END, .0016, .0022, 12)) - disc(.0023, BS[0], 18), .0010, .0018, .0002))
 sink = plate(soft(rg([(.0290, -.0310), (.0378, -.0320), (.0512, -.0172), (.0512, .0172), (.0378, .0320), (.0290, .0310)]) ^ disc(.0509, n=96), .0012), -.0078, -.0060, .0003)
 sink += U([plate(rg([(.0296, t - .0006), (.06, t - .0006), (.06, t + .0006), (.0296, t + .0006)]) ^ disc(.0506, n=96), -.0145, -.0070, .0002) for t in np.linspace(-.0190, .0190, 11)])
 sink -= U([z3(p, -.02, .02, .0047, 28) for p in RS[:2]])
@@ -213,10 +218,13 @@ shape = merge(lay2([(.0060, -.0075), (BE, -.0075), (BE, .0075), (.0060, .0075)])
 hold = plate(soft(shape, .0008), -.0130, .0150, .0005, 2)
 hold -= z_((0, 0), -.02, .02, HR, 72) + U([place(box((0, 0, 0), (.0230, .0069, .0054)), (*(bd * .0195), z), rot('z', BR)) for z in BZ]) + U([place(box((0, 0, 0), (.0110, .0014, .0100)), (*(bd * .0240), -.0130), rot('z', BR))])
 tab = lambda p: merge(disc(.0036, p, 24), ear(p, bd * (p @ bd) + bn * (p @ bn) * .45, .0030, .0034, 16))
-pads = U([plate(tab(p) - disc(.0023, p, 18) - shape, .0018, .0026, .0002) for p in BS]) + U([plate(lay2([(a, s * .0074), (b, s * .0074), (b, s * .0081), (a, s * .0081)]), .0018, .0100, .0001) for s, a, b in ((-1, .0145, .0195), (1, .0185, .0240))])
+side_ = [1 if p @ bn > 0 else -1 for p in BS]                    # each brush has a strap from its lead to one of the two screws
+pads = U([plate(merge(tab(p) - disc(.0023, p, 18) - shape, lay2([(p @ bd - .0020, k * .0058), (p @ bd + .0020, k * .0058), (p @ bd + .0020, k * .0090), (p @ bd - .0020, k * .0090)]) - disc(.0023, p, 18)), .0018, .0026, .0002) for p, k in zip(BS, side_)],
+         [ext(lay2([(p @ bd - .0020, k * .0058), (.0311, k * .0058), (.0311, k * .0066), (p @ bd - .0020, k * .0066)]), min(.0018, z - .0010), max(.0026, z + .0010), 'xy') + ext(lay2([(.0304, -k * .0010), (.0311, -k * .0010), (.0311, k * .0062), (.0304, k * .0062)]), z - .0010, z + .0010, 'xy') for p, k, z in zip(BS, side_, BZ)])
+hold -= pads
 brush = box((0, 0, .01605), (.0065, .0050, .0179)) - cyl((0, -.01, 0), (0, .01, 0), .00716, n=72)          # own frame: z runs out along the brush, the shaft is at 0
 tail = bundle(catmull([(0, 0, .0245), (.0004, .0002, .0258), (-.0004, .0004, .0272), (.0003, -.0003, .0288), (0, 0, .0306)], 4), .00020, [(0, 0), (2.1, 0), (-2.1, 0), (0, 2.1), (0, -2.1)], 6, 1.)
-bspring = spring(.00175, .00022, .0056, 9, 8, 16)
+bspring = spring(.00175, .00022, .00548, 9, 8, 16)
 cap = plate(soft(grow2(shape, .0014), .0014), -.0143, -.0050, .0006, 2) - ext(grow2(shape, .0001), -.0131, 0, 'xy')
 
 # rear cover: a deep pressed cup with cooling louvres. Its nuts and bolt sit in sunk pockets; notches at the rim let the plug and the charge stud out
@@ -254,10 +262,10 @@ low = lambda dz: dict(out=ax(dz - .072, 0, -.142), via=CLEAR)
 L('alt_shaft', 'Rotor shaft', a, (shaft, 'steel'), A, **low(.075), fits='alt_pole alt_slip alt_fan_front alt_fan_rear', fn='Carries the whole rotor in two bearings. The hex hole in its end holds it still while the pulley nut is turned.', note='By eye.')
 L('alt_fan_front', 'Front fan', a, (fan_f, 'steel'), A @ xf((0, 0, ZP + PH)), **low(-.028), fits='alt_pole', fn='Throws hot air out through the slots of the front half.', note='Blade count by eye.')
 L('alt_pole', 'Rotor pole', a, (pole, 'iron'), [A @ xf((0, 0, ZP)), A @ xf((0, 0, ZP), R=rot('x', 180) @ rot('z', 30))], out=[ax(-.216, 0, -.142), ax(-.126, 0, -.142)], via=CLEAR, fits='alt_field alt_fan_rear', fn='Two iron stars wrap their six fingers around the coil. One becomes all north poles and the other all south.', note=SC + 'stars 91 mm across. Six fingers each fits the drawing. Length and shape of the fingers by eye.')
-L('alt_field', 'Field coil', a, [(bob, 'white'), (fieldw, 'copper'), (tape, 'aged')], A @ xf((0, 0, ZP)), **low(-.099), fn='A small current through this coil makes the rotor a magnet. More current means more output.', note='Toyota gives 2.7 to 3.1 ohms. Shape by eye.')
+L('alt_field', 'Field coil', a, [(bob, 'white'), (fieldw, 'copper'), (tape, 'aged')], A @ xf((0, 0, ZP)), **low(-.099), fits='alt_slip alt_shaft', flex='alt_fan_rear alt_pole alt_bearing_rear alt_shaft alt_slip', fn='A small current through this coil makes the rotor a magnet. More current means more output.', note='Toyota gives 2.7 to 3.1 ohms. Shape by eye, and so are its two leads, which run in grooves of the shaft to the slip rings.')
 L('alt_fan_rear', 'Rear fan', a, (fan_r, 'steel'), rear((0, 0, ZP - PH)), **low(-.166), fn='Cools the windings and the diodes.', note='Blade count by eye.')
 L('alt_bearing_rear', 'Rear bearing', a, bearing(.0075, .0175, .0110, shield=True), A @ xf((0, 0, .0299)), **low(-.182), fits='alt_shaft alt_frame_rear', fn='Carries the rear end of the rotor.', note='Size by eye.')
-L('alt_slip', 'Slip rings', a, [(slip_, 'black'), (bands, 'copper')], A, **low(-.194), src='der', fn='Two copper rings carry current to the turning coil. The brushes rub on them.', note='The diameter is Toyota’s: 14.2 to 14.4 mm when new, 12.8 mm at the least. Drawn 14.3 mm. Width scaled from Toyota’s sketch.')
+L('alt_slip', 'Slip rings', a, [(slip_ - tips, 'black'), (bands + tips, 'copper')], A, **low(-.194), src='der', fn='Two copper rings carry current to the turning coil. The brushes rub on them.', note='The diameter is Toyota’s: 14.2 to 14.4 mm when new, 12.8 mm at the least. Drawn 14.3 mm. Width scaled from Toyota’s sketch.')
 # rear half
 L('alt_wave', 'Alternator washer', a, (wave, 'steel'), A @ xf((0, 0, .0238)), out=ax(-0.140), fits='alt_bearing_rear alt_frame_rear', fn='A wavy spring washer. It keeps the rear bearing from rattling end to end.', note='Shown in Toyota’s drawing. Size by eye.')
 L('alt_frame_rear', 'Rectifier end frame', a, back, A, out=ax(-0.196), src='der', fits='alt_bearing_rear', fn='Rear half of the housing. It carries the rear bearing and everything under the rear cover. A tongue on its edge reaches over the front half.', note=SC + '31 mm deep, body 124 mm across, ear in line with the front one. The place of the posts, screw holes and winding ends comes from three of Toyota’s views. Windows and ribs by eye.')
@@ -278,7 +286,7 @@ L('alt_regulator', 'Voltage regulator', a, [(body, 'black'), (sink, 'alu'), (pin
 L('alt_reg_screw', 'Regulator screw', a, (m4(.0120), 'steel'), [rear((*p, .0020)) for p in RS], out=ax(-0.416), thread=(.004, .0007, .0055), fits='alt_frame_rear', fn='Three screws hold the regulator.', note='Torque from Toyota.')
 L('alt_brush_holder', 'Brush holder', a, [(hold, 'black'), (pads, 'brass')], A, out=ax(-0.440), src='der', fits='alt_regulator', fn='Guides the two brushes onto the slip rings.', note=SC + 'hole 20.7 mm, ring 26 mm outside, 28 mm long. Lugs by eye.')
 L('alt_brush', 'Brush', a, [(brush, 'friction'), (tail, 'copper')], [A @ xf((0, 0, z), z=(*bd, 0), x=(*bn, 0)) for z in BZ], out=ax(-.440, *(bd * .036)), src='der', fits='alt_brush_holder alt_brush_spring alt_slip', fn='A block of soft carbon that feeds current to a slip ring. It wears down over the years.', note='Toyota wants 9.5 to 11.5 mm to stand out when new, 1.5 mm at the least. That is with the holder off the alternator, when the springs push the brushes all the way out. Fitted, as here, 3.2 mm shows. Width and thickness are by eye.')
-L('alt_brush_spring', 'Brush spring', a, (bspring, 'steel'), [A @ xf((*(bd * .0252), z), z=(*bd, 0), x=(*bn, 0)) for z in BZ], out=ax(-.440, *(bd * .052)), fits='alt_brush_holder alt_brush', fn='Presses the brush onto its ring.', note='By eye.')
+L('alt_brush_spring', 'Brush spring', a, (bspring, 'steel'), [A @ xf((*(bd * .0250), z), z=(*bd, 0), x=(*bn, 0)) for z in BZ], out=ax(-.440, *(bd * .052)), fits='alt_brush_holder alt_brush', fn='Presses the brush onto its ring.', note='By eye.')
 L('alt_brush_screw', 'Brush holder screw', a, None, [rear((*BS[0], .0010)), rear((*BS[1], .0018))], same='alt_reg_screw', out=ax(-0.462), thread=(.004, .0007, .0080), fits='alt_regulator alt_rect_block', fn='Two screws hold the brush holder. They also join its two brushes to the regulator and the rectifier.', note='Torque from Toyota.')
 L('alt_brush_cover', 'Brush holder cover', a, (cap, 'rubber'), A, out=ax(-0.482), fn='Keeps water and dust off the brushes.', note='Toyota’s steps take it off, but its drawing does not show it: the name there points at the sleeve of the charge terminal. By eye.')
 L('alt_cover', 'Rear end cover', a, (cover, 'alu'), A, out=ax(-0.530), src='der', fn='Covers the electrical parts. Its slots let cooling air in.', note=SC + '35 mm deep, 110 mm across, with sunk pockets for the nuts. Slots and rim openings by eye.')
