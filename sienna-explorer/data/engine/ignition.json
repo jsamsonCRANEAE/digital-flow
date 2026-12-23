@@ -11,8 +11,8 @@
    "sizes": [],
    "material": "black plastic",
    "about": "Makes the high voltage for one spark plug. The electronic switch (igniter) is built in.",
-   "look": "Low flat head with a square plug socket at one end and one bolt ear at the other end, level with the top of the head. A long smooth round stem goes down the plug tube. The bolt posts stand on the valve cover in line with the plug holes, so socket and ear lie along the engine, not across it.",
-   "src": "RM915E 14-154; NCF209E EG-49, EG-68"
+   "look": "Boxy head on a square flange, about 38 mm across and 32 mm tall in Toyota's sections of the 3.3-liter engine. A wide four-pin socket at one end points up at an angle; one bolt ear at the other end is level with the top of the head. A long smooth round stem goes down the plug tube. The bolt posts stand on the valve cover in line with the plug holes, so socket and ear lie along the engine, not across it.",
+   "src": "DR012N EG-2 (3MZ-FE); RM915E 14-154, 14-199; NCF209E EG-49, EG-68"
   },
   {
    "id": "coil_boot",
@@ -326,7 +326,7 @@
  "doubts": [
   "Via search: Sienna coil 90080-19016, now 90919-02234, six used; plug 90919-01210 (Denso SK20R11). Not checked on a Toyota page.",
   "The coil is one part at Toyota; boot, seal and spring are split here for teaching. Seal, spring, plug stud and plug inner ring are not drawn on any page found.",
-  "Outside sizes of the coil were not found. It must reach down the plug tube of the valve cover.",
+  "Outside sizes of the coil are printed nowhere. The head is scaled from Toyota's sections of the 3.3-liter engine (DR012N EG-2). RM915E 14-199 shows the 1MZ-FE head about as wide; its height and the tilt of its socket are not confirmed. Parts sellers disagree on whether both engines use the same coil.",
   "Overall plug length, insulator size and rib count were not found.",
   "Plug torque: 18 N·m for the 1MZ-FE (RM915E 18-5); the 3MZ-FE page says 25.",
   "RM915E names NGK IFR6A11 as the other plug; web listings name IFR6T11.",

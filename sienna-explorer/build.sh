@@ -3,6 +3,7 @@
 #   ./build.sh          geometry only (about a minute, including the removal order)
 #   ./build.sh views    also works out again where to stand for each part (about ten minutes, needed after moving parts)
 #   ./build.sh lab      also rebuilds the engine bench from every assembly that passed inspection
+#   ./build.sh factory  also refills the van with blocks and re-bakes the factory hall in Cycles (longer than the workshop)
 #   ./build.sh room     also re-bakes the workshop light in Cycles (about ten minutes on four cores)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -16,8 +17,9 @@ $PY blender/export_web.py
 $PY blender/service.py
 $PY blender/specs.py
 [ "${1:-}" = room ] && $PY blender/bake.py 96
+[ "${1:-}" = factory ] && $PY blender/voxels.py && $PY blender/hall.py 40
 [ "${1:-}" = lab ] && $PY blender/lab/export.py --inspected
-$PY blender/pack.py van lift tools room $([ "${1:-}" = lab ] && echo lab)
+$PY blender/pack.py van lift tools room $([ "${1:-}" = lab ] && echo lab) $([ "${1:-}" = factory ] && echo hall)
 $PY - <<'PY'
 import os
 a = 'web/assets/'

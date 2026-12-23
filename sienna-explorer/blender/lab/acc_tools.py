@@ -12,6 +12,7 @@ merge = lambda *a: CS.batch_boolean([q for x in a for q in (x if isinstance(x, (
 fillet = lambda cs, r, n=20: grow2(grow2(cs, r, n), -r, n)      # rounds the inside corners of an outline
 soft = lambda cs, r, n=20: grow2(grow2(cs, -r, n), r, n)        # rounds the outside corners
 ring = lambda m, n, a=0.: [m.rotate([0, 0, a + 360 / n * i]) for i in range(n)]
+LEAN = 16.                                                       # degrees the engine leans back in the car, within half a degree. From RM915E 14-141, a true front view: laid over the lab engine, which stands upright, it fits only when turned by this much
 FY, FB = frame((0, 1, 0)), frame((0, -1, 0))                    # a unit drawn along its own shaft: FY has x forward, y up, shaft toward the belts; FB has x rearward, y up, shaft toward the gearbox
 
 
@@ -77,13 +78,13 @@ def thin(m, n):
     return solid(v, f)
 
 
-def faced(m, rough, *cuts, mat='machined', skin=.00012):
-    """Machine a casting. Each cut is taken away, and the metal within a hair of the new faces becomes bright. Returns [(rough body, rough), (faces, mat)]."""
-    cuts = [q for c in cuts for q in (c if isinstance(c, (list, tuple)) else [c])]
-    tool = U(cuts)
+def faced(m, rough, *cuts, mat='machined', skin=.00012, holes=(), n=12000):
+    """Machine a casting. The raw body is thinned to about n triangles first, so the cutters leave true faces and bores. Each cut is taken away, and the metal within a hair of the new faces becomes bright; `holes` are cut too, without a bright rim. The body is divided last and with one cut, so the two parts meet without a crack. Returns [(rough body, rough), (faces, mat)]."""
+    flat = lambda cs: [q for c in cs for q in (c if isinstance(c, (list, tuple)) else [c])]
+    cuts = flat(cuts)
     near = U([grown(c, skin) for c in cuts])
-    m = m - tool
-    return [((m - near).simplify(8e-6), rough), ((m ^ near).simplify(8e-6), mat)]
+    m = (thin(m, n) - U(cuts + flat(holes))).simplify(5e-6)
+    return [(m - near, rough), (m ^ near, mat)]
 
 
 def lean(geo, k):
@@ -207,6 +208,26 @@ def shared(a, b):
     """Metal in the same place, mm3."""
     p, q = np.array(a.bounding_box()), np.array(b.bounding_box())
     return 0. if (p[3:] < q[:3]).any() or (q[3:] < p[:3]).any() else (a ^ b).volume() * 1e9
+
+
+
+def grip(mod, need=.85, skip=()):
+    """Bolts and studs of a module that lack metal round their thread: round the lower end a ring just outside the thread, up to 1 mm thick, must lie in the pieces named in `fits` over at least `need` of the threaded length. Returns lines."""
+    out = []
+    for i, p in PIECE.items():
+        if p['mod'] != mod or not p.get('thread') or i in skip or 'nut' in i:
+            continue
+        d, pitch, l = p['thread']
+        lo = min(m.bounding_box()[2] for m, _ in geo_of(i))
+        wall = min(.001, .18 * d)
+        ring = lambda a, b: turn([(d / 2 + .0002, a), (d / 2 + .0002 + wall, a), (d / 2 + .0002 + wall, b), (d / 2 + .0002, b)], n=24)
+        full = ring(0, l - 2 * pitch).volume()
+        for k, T in enumerate(p['at']):
+            r = put(ring(lo, lo + l + .004), T)
+            v = sum((r ^ put(m, Q)).volume() for j in p['fits'] if j in PIECE for Q in PIECE[j]['at'] for m, _ in geo_of(j)) / full
+            if v < need:
+                out.append('%s, copy %d: only %.0f percent of its thread has metal round it' % (i, k + 1, 100 * v))
+    return out
 
 
 def spaces(solids, lo, hi, points, h=.0003):

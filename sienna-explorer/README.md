@@ -2,9 +2,10 @@
 
 A 2003 Toyota Sienna you can walk around, open, lift, repair and take apart, built as 291 separate parts at full scale. The body shape, glass, two-tone paint, lights and wheels were matched to the owner's photo, and the engine bay was laid out from a photo of the same engine in a first-generation Sienna.
 
-- **Viewer** (`web/`): walk or orbit, open the hood and doors, raise the lift and walk underneath, pull the van or engine apart, run the engine, follow five guided stories, and switch between photo, ink and blueprint styles.
+- **Viewer** (`web/`): walk or orbit, open the hood and doors, raise the lift and walk underneath, pull the van or engine apart, run the engine, follow five guided stories, and switch between photo, CAD, ink and blueprint styles. **Look > CAD** shows every part clean, in plain colors with crisp edges, and leaves out dirt, grain and shadows.
 - **Mechanic simulator** (Wrench tab): 24 shop tools and 1,344 fasteners. Every part comes off with a tool, in an order worked out from the geometry, and goes back on. 17 jobs run from an oil filter to pulling the engine or stripping the whole van. Turn **Real shop rules** off and any tool takes off any part.
 - **Engine bench** (Engine tab): the V6 as single pieces. Take each assembly apart and put it back step by step, turn any piece by itself, and read its inspection report. Assemblies are added as they pass inspection.
+- **Factory** (Factory tab): the same van as 6 cm blocks, built on a moving line of eleven stations, in a hall that is modeled in full and lit in Cycles. Glide down the hall, stand at a station or ride with one van.
 - **Ray tracing**: hold still and the picture is traced live on your graphics chip, bounce by bounce. Needs a strong graphics chip.
 - **Blender source** (`blender/`): Python that builds every part, the workshop and the rig, and renders in Cycles.
 - **Films** (`blender/film.py`): a teardown and an assembly, animated in Blender and rendered in Cycles.
@@ -77,7 +78,7 @@ No page on hand settles these. Each one settles several parts at once.
 | Label on the starter: part number | Which of two starter types the van has |
 | Alternator seen from the pulley end (a photo), and the outside diameter of its pulley | Which of two Toyota units the van has: 59 or 65 mm pulley, about 134 or 124 mm body, and where the mounting ears sit |
 | Throttle opening behind the air hose, and the distance between the two top bolts | Throttle body and its joint to the plenum |
-| One coil pulled out: thickness of its stem, and the top of the tube it came from | Coils, plug tubes, wells and cover seals |
+| One front coil pulled out: a photo from the side with a ruler beside it, the part number printed on it, the thickness of its stem, and the top of the tube it came from | Coil head (its height and its tilted socket come from the 3.3-liter engine), plug tubes, wells and cover seals |
 | Front of the engine: a metal shield over the front exhaust manifold, or none (a photo) | Whether the van has the front heat shield |
 | With the timing cover and water pump exposed: is there a stud end with a nut at the hole behind the pump's arm? | Three or four long studs; Toyota's own pages disagree |
 | With the transmission off: number of teeth on the ring gear | Flex plate, starter pinion and where the starter sits |
@@ -101,13 +102,22 @@ pip install -r blender/requirements.txt     # Python 3.13
 ./build.sh views                            # also works out where to stand for each part
 ./build.sh room                             # also re-bakes the workshop light
 ./build.sh lab                              # also rebuilds the engine bench
+./build.sh factory                          # also rebuilds the factory van and hall
 python blender/render.py stills             # Cycles frames for the Kling kit
 python blender/render.py blend sienna.blend # rigged scene to open in Blender
 node kling/capture.js blueprint             # motion clips from the viewer
-node tests/viewer.test.js                   # both need Playwright; add desktop, panels, engine or phone to run one group
+node tests/viewer.test.js                   # both need Playwright; add desktop, panels, engine, factory or phone to run one group
 ```
 
 In the `.blend`, select the `CONTROLS` empty. Its custom properties (`explode`, `hood`, `hatch`, `doors`, `slides`, `lift`) drive the whole van and can be keyframed.
+
+## The factory
+
+`blender/voxels.py` fills the finished van with 6 cm blocks and sorts them into the loads a line would fit: shell, doors, cabin, engine, glass, seats, wheels and so on. `blender/hall.py` models one bay of the building, with its steel frame, lamps, ducts, pipes and racks, and bakes the light in Cycles. The page repeats that bay down the line.
+
+Everything on the line follows from one clock (`web/js/factory.js`), so it can be slowed, stopped or joined at any moment. The tests check that no part ever jumps, that vans never touch, that robots reach what they hold, and that the whole scene is drawn in fewer than 90 draw calls.
+
+The stations follow the usual order in a car plant: pressing, welding, paint, assembly, testing. They are not a survey of the plant that built this van, and the machines are drawn freely.
 
 ## The two films
 

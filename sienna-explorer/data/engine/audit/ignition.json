@@ -25,15 +25,6 @@
      "src": "NCF209E EG-49, scaled on the 105.5 mm bore pitch"
     },
     {
-     "what": "Head height compared with the stem diameter",
-     "book": "0.6 +/-0.1",
-     "measured": "0.6 (14.0 over 22.6 mm)",
-     "unit": "times",
-     "class": "drawing",
-     "ok": true,
-     "src": "RM915E 14-154; compared inside the drawing, so no scale is needed"
-    },
-    {
      "what": "Level of the bolt ear",
      "book": "top of the ear level with the top of the head",
      "measured": "the same",
@@ -41,24 +32,6 @@
      "class": "drawing",
      "ok": true,
      "src": "RM915E 14-154; compared inside the drawing, so no scale is needed"
-    },
-    {
-     "what": "Bolt’s washer face on the ear",
-     "book": "rests on it",
-     "measured": "rests on it",
-     "unit": "mm",
-     "class": "eye",
-     "ok": true,
-     "src": "measured on both parts"
-    },
-    {
-     "what": "Stem diameter",
-     "book": "",
-     "measured": "22.6",
-     "unit": "mm",
-     "class": "derived",
-     "ok": null,
-     "src": "worked out from the plug tube it has to pass (25.0 mm outside, 23.4 inside); the tube itself is only known to about 2 mm, from RM917E 14-41 (scaled on the printed 105.5 mm cylinder spacing) and 14-42 (scaled on the printed 42.4 to 43.4 mm protrusion)"
     },
     {
      "what": "Stem width against its length below the head",
@@ -86,15 +59,115 @@
      "class": "derived",
      "ok": true,
      "src": "NCF209E EG-68: battery feed, firing signal, answer signal, plus a ground"
+    },
+    {
+     "what": "Stem diameter",
+     "book": "22.2 and 22.9 +/-1",
+     "measured": 22.6,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, two sections through the whole 3MZ-FE, the larger sister engine. One is scaled on the 105.5 mm between cylinders, the other on its 149 mm rod; they agree with each other within 3 %"
+    },
+    {
+     "what": "Height of the head",
+     "book": "32 +/-2",
+     "measured": "32.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, section along the 3MZ-FE, the larger sister engine; scaled on the 105.5 mm between cylinders, heights corrected by 2.6 % because the page is stretched upward"
+    },
+    {
+     "what": "Width of the head across the engine",
+     "book": "38 +/-2",
+     "measured": "37.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, section across the 3MZ-FE, the larger sister engine; scaled on its 149 mm rod"
+    },
+    {
+     "what": "Length of the head along the engine",
+     "book": "37.6 +/-1.5",
+     "measured": "37.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, section along the 3MZ-FE, the larger sister engine; scaled on the 105.5 mm between cylinders, heights corrected by 2.6 % because the page is stretched upward"
+    },
+    {
+     "what": "Flange under the head, across the engine",
+     "book": "40.9 +/-2",
+     "measured": "41.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, section across the 3MZ-FE, the larger sister engine; scaled on its 149 mm rod"
+    },
+    {
+     "what": "Underside of the flange above the seat of the plug",
+     "book": "139 +/-3",
+     "measured": "140.8",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, section along the 3MZ-FE, the larger sister engine; scaled on the 105.5 mm between cylinders, heights corrected by 2.6 % because the page is stretched upward. Both sections put it 2 to 3 mm lower than the model"
+    },
+    {
+     "what": "Top of the head above the seat of the plug",
+     "book": "171 +/-3",
+     "measured": "172.8",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, section along the 3MZ-FE, the larger sister engine; scaled on the 105.5 mm between cylinders, heights corrected by 2.6 % because the page is stretched upward; the section across agrees"
+    },
+    {
+     "what": "Underside of the bolt ear above the seat of the plug",
+     "book": "153 +/-3",
+     "measured": "153.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, section along the 3MZ-FE, the larger sister engine; scaled on the 105.5 mm between cylinders, heights corrected by 2.6 % because the page is stretched upward"
+    },
+    {
+     "what": "Upward tilt of the socket",
+     "book": "30 +/-4",
+     "measured": "31",
+     "unit": "degrees",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, section along the 3MZ-FE, the larger sister engine; scaled on the 105.5 mm between cylinders, heights corrected by 2.6 % because the page is stretched upward"
+    },
+    {
+     "what": "Width of the head compared with the flange of its bolt",
+     "book": "2.8 +/-0.4",
+     "measured": "2.2",
+     "unit": "times",
+     "class": "drawing",
+     "ok": null,
+     "src": "RM915E 14-199, picture P20049, our own engine with a coil in place; compared inside the drawing, so no scale is needed. Rough, the picture is in perspective. The bolt’s flange in the model, 16.8 mm, is by eye and probably too wide"
+    },
+    {
+     "what": "Fit only: rear coils against the intake plenum of the model",
+     "book": "they must not touch",
+     "measured": "up to 9.5 mm into it",
+     "unit": "",
+     "class": "derived",
+     "ok": null,
+     "src": "Fit only: model part against model part, no outside scale. One of the two is wrong; see the open points"
     }
    ],
-   "shape": "Set beside both coil views on RM915E 14-154: flat head tapered at both ends, socket at one end, ear at the other and level with the top, long round stem. The shape follows the drawing, apart from a faint extra step (0.5 mm) just above the boot that Toyota does not draw. The sizes do not come from Toyota.",
+   "shape": "The head now lies on both of Toyota’s sections through the 3MZ-FE, the larger sister engine, within about 3 mm: a tall box on a square flange, ear level with its top, socket pointing up toward the timing belt. The stem agrees within half a millimeter. That our own engine has this head is likely, not proven. One Toyota picture of it (RM915E 14-199) shows a head about as wide; its height and the tilt of its socket are not shown, and parts sellers contradict each other on whether both engines use the same coil.",
    "eye": [
-    "Every size of the coil: Toyota publishes none",
-    "Pin shape"
+    "Pin shape",
+    "Rounded edges and the resin field on top",
+    "Collar under the flange"
    ],
    "fix": "",
-   "sign": "505762/1536267/-37202/-15196/-75800/29000/15206/26800"
+   "sign": "868024/2151299/-37212/-21200/-75800/38848/20503/42514"
   },
   {
    "id": "coil_seal",
@@ -168,17 +241,34 @@
     },
     {
      "what": "Diameter of the thick band",
-     "book": "",
-     "measured": "21.6",
+     "book": "21.3 +/-1",
+     "measured": 21.6,
      "unit": "mm",
-     "ok": null,
-     "src": "worked out from the well it has to pass (22.2 mm), which is itself an estimate",
-     "class": "derived"
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, two sections through the whole 3MZ-FE, the larger sister engine: the one across, scaled on its 149 mm rod"
+    },
+    {
+     "what": "Diameter of the narrow end",
+     "book": "16 +/-1",
+     "measured": 17.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, two sections through the whole 3MZ-FE, the larger sister engine: the lengthwise one, scaled on the 105.5 mm between cylinders"
+    },
+    {
+     "what": "Lower end above the seat of the plug",
+     "book": "15.5 +/-2",
+     "measured": 17.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, two sections through the whole 3MZ-FE, the larger sister engine: the lengthwise one, scaled on the 105.5 mm between cylinders"
     }
    ],
    "shape": "One smooth stem, a band, then a narrower end, as drawn on RM915E 14-154.",
    "eye": [
-    "All sizes",
     "Inside shape"
    ],
    "fix": "",
@@ -237,15 +327,6 @@
      "src": ""
     },
     {
-     "what": "Length under the head",
-     "book": "",
-     "measured": "22.0",
-     "unit": "mm",
-     "class": "eye",
-     "ok": null,
-     "src": ""
-    },
-    {
      "what": "Hexagon across the flats",
      "book": "",
      "measured": "10.0",
@@ -253,16 +334,42 @@
      "class": "eye",
      "ok": null,
      "src": ""
+    },
+    {
+     "what": "Length under the head",
+     "book": "24 to 36",
+     "measured": "33.6",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, section along the 3MZ-FE, the larger sister engine; scaled on the 105.5 mm between cylinders, heights corrected by 2.6 % because the page is stretched upward. The section does not show clearly where the bolt ends in its post"
+    },
+    {
+     "what": "Flange under the head, across",
+     "book": "11.7 to 15.6",
+     "measured": 14.2,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-199, picture P20049; scaled on the 37.4 mm head of the coil, which comes from the section of the 3.3 engine (DR012N EG-2)"
+    },
+    {
+     "what": "Flange covers the hole and rests on its seat",
+     "book": "all round",
+     "measured": "all round",
+     "unit": "",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale",
+     "class": "derived"
     }
    ],
    "shape": "Hexagon head with a round flange and a short thread, as drawn on RM915E 14-154.",
    "eye": [
     "M6 thread",
-    "Length",
     "10 mm socket"
    ],
-   "fix": "The bolt itself needs nothing; it moves with the coil’s ear.",
-   "sign": "12795/115465/-8400/-8400/-22000/8400/8400/6200"
+   "fix": "",
+   "sign": "14835/125423/-7100/-7100/-33600/7100/7100/6200"
   },
   {
    "id": "coil_connector",
@@ -278,21 +385,21 @@
      "src": "NCF209E EG-68; counted on the four wire seals"
     },
     {
-     "what": "Shared metal with the coil",
-     "book": "none",
-     "measured": "none, it touches",
-     "unit": "",
+     "what": "Fit only: gap to the coil’s socket",
+     "book": "more than 0",
+     "measured": "0.15",
+     "unit": "mm",
      "class": "derived",
      "ok": true,
-     "src": "fit between two modeled parts only; it does not show that either size is right"
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Toyota does not draw the harness end. It now sits home in the socket without sharing metal, and it turns with the coil.",
+   "shape": "Toyota does not draw the harness end. It sits home in the tilted socket without sharing metal, slides straight out along the socket and clears the bolt.",
    "eye": [
     "The whole piece"
    ],
    "fix": "",
-   "sign": "48584/425091/-8100/-11500/-10020/10400/11500/22003"
+   "sign": "77208/561674/-8900/-15500/-10010/11200/15500/22094"
   },
   {
    "id": "plug_shell",
@@ -621,7 +728,9 @@
   "No wrong numbers found. Thread, reach and tip size come from parts sellers, not Toyota, and the note now says so."
  ],
  "open": [
-  "Every size of the coil. A caliper on one real coil (90919-02234) would settle it.",
+  "The height of the coil’s head and the tilt of its socket come from the 3.3 liter engine. A photo from the side of one front coil with a ruler beside it, and the part number on it, settles whether the van has the same coil.",
+  "With this head the three rear coils reach up to 9.5 mm into the intake plenum of the model, and the coil of cylinder 2 into the engine cover. Either the plenum and the cover stand too low there, or the coil of the 3.0 is lower than that of the 3.3. The same photo helps to decide it.",
+  "The hole round the plug: one of Toyota’s sections gives 22 to 23 mm, the other 25 to 26; the model has 22.2. It will be decided with the cylinder heads.",
   "Whether the 2003 Sienna coil looks like the one in the Camry manual: the same part number rests on parts sellers only.",
   "Total length, ribs and terminal of the plug: a caliper on one Denso SK20R11.",
   "Whether the plug’s seat and tip land right in the cylinder head: checked when the heads are finished.",

@@ -1,7 +1,7 @@
 {
  "id": "starter",
  "name": "Starter",
- "applies": "RM917E shows the starter of the 2002 Camry 1MZ-FE. Parts listings say the 2003 Sienna used a different 1.4 kW starter; see doubts.",
+ "applies": "The offset type: 1.4 kW, with the motor beside the pinion shaft. Parts listings give it for the 2003 Sienna 3.0L. RM917E 19-1 to 19-6 shows another starter, the planetary one of the 2002 Camry; its numbers do not hold here.",
  "pieces": [
   {
    "id": "drive_housing",
@@ -10,86 +10,196 @@
    "qty": 1,
    "sizes": [
     {
-     "label": "Mounting face to rear end of starter",
-     "value": "128.1",
+     "label": "Nose length ahead of the mounting face",
+     "value": "44.5",
      "unit": "mm",
      "kind": "nominal",
-     "src": "DR012N EG-31 (3MZ-FE)"
+     "src": "DR012N EG-31, lower drawing, scaled"
     },
     {
-     "label": "Nose length in front of the mounting face",
-     "value": "about 52",
+     "label": "Nose diameter",
+     "value": "48",
      "unit": "mm",
      "kind": "nominal",
-     "src": "DR012N EG-31 (scaled, 3MZ-FE)"
+     "src": "DR012N EG-31, lower drawing, scaled"
     },
     {
-     "label": "Nose diameter, base / tip",
-     "value": "about 54 / 43",
+     "label": "Gear case diameter",
+     "value": "65",
      "unit": "mm",
      "kind": "nominal",
-     "src": "DR012N EG-31 (scaled, 3MZ-FE)"
+     "src": "DR012N EG-31, lower drawing, scaled"
+    },
+    {
+     "label": "Mounting ear thickness",
+     "value": "12.8",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "DR012N EG-31, lower drawing, scaled"
     }
    ],
    "material": "cast aluminum",
-   "about": "Holds the gears and pinion; bolts to the gearbox case.",
-   "look": "Cone-shaped nose with the pinion at its tip, a flat flange with two ears and bolt holes, and a half-open saddle on top for the solenoid.",
-   "src": "RM917E 19-1, 19-2"
+   "about": "Holds the pinion and the clutch and bolts to the gearbox case.",
+   "look": "Round nose with the pinion at its tip, a flat flange with two ears, and behind it a wide open cup for the gears.",
+   "src": "DR012N EG-31, lower drawing"
   },
   {
    "id": "pinion",
-   "name": "Pinion and one-way clutch",
-   "toyota": "Starter clutch and pinion",
+   "name": "Pinion",
+   "toyota": "Starter pinion gear",
    "qty": 1,
    "sizes": [
     {
-     "label": "Pinion outer diameter",
-     "value": "about 42",
-     "unit": "mm",
+     "label": "Teeth",
+     "value": "13",
+     "unit": "",
      "kind": "nominal",
-     "src": "DR012N EG-31 (scaled, 3MZ-FE)"
+     "src": "sellers’ listings for this van"
     },
     {
-     "label": "Pinion tooth width",
-     "value": "about 13",
+     "label": "Outside diameter",
+     "value": "40.1 to 40.4",
      "unit": "mm",
      "kind": "nominal",
-     "src": "DR012N EG-31 (scaled, 3MZ-FE)"
+     "src": "DR012N EG-31, lower drawing, scaled"
     },
     {
-     "label": "Pinion front face ahead of the mounting face",
-     "value": "about 67",
+     "label": "Width",
+     "value": "12.9",
      "unit": "mm",
      "kind": "nominal",
-     "src": "DR012N EG-31 (scaled, 3MZ-FE)"
+     "src": "DR012N EG-31, lower drawing, scaled"
+    },
+    {
+     "label": "Front face ahead of the mounting face",
+     "value": "66.3",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "DR012N EG-31, lower drawing, scaled"
+    },
+    {
+     "label": "Shaft to crankshaft",
+     "value": "177.9",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "follows from the teeth of pinion and ring gear, not published"
     }
    ],
    "material": "hardened steel",
-   "about": "Slides out into the ring gear; the clutch lets the engine outrun the starter.",
-   "look": "Small toothed wheel outside the nose on a splined shaft that runs in a ball bearing. Teeth have chamfered front edges. Stays in the drive housing.",
-   "src": "RM917E 19-1, 19-2; DR012N EG-31"
+   "about": "Slides out into the ring gear of the flex plate and turns it.",
+   "look": "Small toothed wheel outside the nose, held on its splined shaft by a stop collar and a snap ring. The front edges of the teeth are cut back.",
+   "src": "DR012N EG-31, lower drawing"
   },
   {
-   "id": "drive_lever",
-   "name": "Drive lever",
-   "toyota": "Drive lever",
+   "id": "pinion_shaft",
+   "name": "Pinion shaft",
+   "toyota": "Pinion shaft",
    "qty": 1,
-   "sizes": [],
-   "material": "steel or tough plastic",
-   "about": "Swings the pinion out when the solenoid pulls.",
-   "look": "Forked lever inside the housing; its top hooks on the solenoid plunger.",
-   "src": "RM917E 19-6; DR012N EG-31"
+   "sizes": [
+    {
+     "label": "Length",
+     "value": "82.7",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "DR012N EG-31, lower drawing, scaled"
+    }
+   ],
+   "material": "hardened steel",
+   "about": "Carries the pinion and slides out through the clutch.",
+   "look": "Splined shaft with a hole from the rear for the steel ball.",
+   "src": "DR012N EG-31, lower drawing"
   },
   {
-   "id": "planet_gears",
-   "name": "Reduction gears",
-   "toyota": "Planetary reduction gears",
+   "id": "clutch",
+   "name": "One-way clutch",
+   "toyota": "Starter clutch sub-assy",
    "qty": 1,
-   "sizes": [],
-   "material": "steel gears in a plastic or steel ring",
-   "about": "Slow the motor down and raise its turning force.",
-   "look": "Ring gear with small planet gears round the armature pinion, behind a round cover plate. Stays in the drive housing. Count of planets is not shown.",
-   "src": "RM917E 19-1; DR012N EG-31"
+   "sizes": [
+    {
+     "label": "Gear diameter",
+     "value": "52.5",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "DR012N EG-31, lower drawing, scaled"
+    },
+    {
+     "label": "Gear width",
+     "value": "14.3",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "DR012N EG-31, lower drawing, scaled"
+    },
+    {
+     "label": "Sleeve length",
+     "value": "80",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "DR012N EG-31, lower drawing, scaled"
+    }
+   ],
+   "material": "hardened steel",
+   "about": "Turns the pinion shaft, and lets go when the engine runs faster than the starter.",
+   "look": "Gear wheel on a long sleeve. Five rollers and springs sit in wedge-shaped pockets under a pressed cap. A ball bearing at each end of the sleeve. Renewed whole.",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts; DR012N EG-31, lower drawing"
+  },
+  {
+   "id": "steel_ball",
+   "name": "Steel ball",
+   "toyota": "Steel ball",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Diameter",
+     "value": "8.4",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "DR012N EG-31, lower drawing, scaled"
+    }
+   ],
+   "material": "hardened steel",
+   "about": "Sits between the plunger rod, which stands still, and the pinion shaft, which spins.",
+   "look": "Plain bright ball.",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts; DR012N EG-31, lower drawing"
+  },
+  {
+   "id": "idler",
+   "name": "Idler gear with rollers",
+   "toyota": "Idler gear, roller, retainer",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Width",
+     "value": "11.5",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "DR012N EG-31, lower drawing, scaled"
+    },
+    {
+     "label": "Bore",
+     "value": "21.3",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "DR012N EG-31, lower drawing, scaled"
+    },
+    {
+     "label": "Pin diameter",
+     "value": "9.5",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "DR012N EG-31, lower drawing, scaled"
+    },
+    {
+     "label": "Roller diameter",
+     "value": "5.8",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "DR012N EG-31, lower drawing, scaled"
+    }
+   ],
+   "material": "hardened steel",
+   "about": "Passes the motor’s turning on to the clutch gear.",
+   "look": "Narrow gear on five small rollers that run in a retainer on a fixed pin.",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts; DR012N EG-31, lower drawing"
   },
   {
    "id": "armature",
@@ -99,137 +209,130 @@
    "sizes": [
     {
      "label": "Core diameter",
-     "value": "about 44",
+     "value": "47",
      "unit": "mm",
      "kind": "nominal",
-     "src": "DR012N EG-31 (scaled, 3MZ-FE)"
+     "src": "DR012N EG-31, lower drawing, scaled"
     },
     {
      "label": "Core length",
-     "value": "about 28",
+     "value": "38",
      "unit": "mm",
      "kind": "nominal",
-     "src": "DR012N EG-31 (scaled, 3MZ-FE)"
+     "src": "DR012N EG-31, lower drawing, scaled"
     },
     {
-     "label": "Runout",
-     "value": "0.02",
+     "label": "Commutator diameter",
+     "value": "30",
      "unit": "mm",
-     "kind": "standard",
-     "src": "RM917E 19-3"
+     "kind": "nominal",
+     "src": "DR012N EG-31, lower drawing, scaled"
     },
     {
-     "label": "Runout, most allowed",
-     "value": "0.05",
+     "label": "Gear diameter",
+     "value": "14.4",
      "unit": "mm",
-     "kind": "limit",
-     "src": "RM917E 19-3"
-    },
-    {
-     "label": "Step from commutator face to shaft shoulder",
-     "value": "3.3",
-     "unit": "mm",
-     "kind": "standard",
-     "src": "RM917E 19-3"
-    },
-    {
-     "label": "Same step, most allowed",
-     "value": "4.0",
-     "unit": "mm",
-     "kind": "limit",
-     "src": "RM917E 19-3"
+     "kind": "nominal",
+     "src": "DR012N EG-31, lower drawing, scaled"
     }
    ],
-   "material": "steel laminations, square copper bars",
-   "about": "The spinning motor coil.",
-   "look": "Short drum with square copper bars in straight slots. The brush track is on the flat END face, where curved copper bars form a swirl, not on a separate drum. Small pinion teeth on the front shaft end, groove for a snap ring on the rear end.",
-   "src": "RM917E 19-1, 19-3; DR012N EG-32"
+   "material": "steel laminations, copper",
+   "about": "The spinning part of the motor.",
+   "look": "Drum of thin steel sheets with copper bars in its slots, a round commutator behind it, a ball bearing at each end and a small gear at the tip.",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts; DR012N EG-31, lower drawing"
   },
   {
    "id": "yoke",
-   "name": "Yoke with magnets",
+   "name": "Yoke with field coils",
    "toyota": "Starter yoke assy",
    "qty": 1,
    "sizes": [
     {
-     "label": "Outer diameter",
-     "value": "about 72",
+     "label": "Outside diameter",
+     "value": "74",
      "unit": "mm",
      "kind": "nominal",
-     "src": "DR012N EG-31 (scaled, 3MZ-FE)"
+     "src": "DR012N EG-31, lower drawing, scaled"
+    },
+    {
+     "label": "Length",
+     "value": "66",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "DR012N EG-31, lower drawing, scaled"
     }
    ],
-   "material": "steel tube, permanent magnets inside",
-   "about": "The fixed magnets of the motor.",
-   "look": "Plain steel tube with a small notch at each end. Large curved magnets inside with narrow blocks between them.",
-   "src": "RM917E 19-1, 19-5; DR012N EG-32"
+   "material": "steel tube, copper strip",
+   "about": "Holds the four coils that make the magnetic field.",
+   "look": "Steel tube with a groove near each end and a name plate on the side. Four copper coils on iron pole shoes inside. A braided lead comes out through a notch.",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts; DR012N EG-31, lower drawing"
+  },
+  {
+   "id": "brush",
+   "name": "Brush",
+   "toyota": "Brush",
+   "qty": 4,
+   "sizes": [
+    {
+     "label": "Length, new",
+     "value": "15.5",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
+    }
+   ],
+   "material": "carbon and copper",
+   "about": "Carries the current to the spinning commutator.",
+   "look": "Small block with a braided lead. Two are fed by the coils, two are grounded.",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
+  },
+  {
+   "id": "brush_holder",
+   "name": "Brush holder",
+   "toyota": "Brush holder assy",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel plate, plastic",
+   "about": "Guides the four brushes and their springs.",
+   "look": "Round plate with four box-shaped guides, held to the end frame by two screws. The shape is by eye.",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
   },
   {
    "id": "end_frame",
-   "name": "End frame with brushes",
-   "toyota": "Starter commutator end frame assy",
+   "name": "End cover",
+   "toyota": "Commutator end frame",
    "qty": 1,
    "sizes": [
     {
-     "label": "Brush length",
-     "value": "9.0",
+     "label": "Outside diameter",
+     "value": "70.6",
      "unit": "mm",
-     "kind": "standard",
-     "src": "RM917E 19-4"
+     "kind": "nominal",
+     "src": "DR012N EG-31, lower drawing, scaled"
     },
     {
-     "label": "Brush length, shortest allowed",
-     "value": "4.0",
+     "label": "Rear face behind the mounting face",
+     "value": "143.3",
      "unit": "mm",
-     "kind": "limit",
-     "src": "RM917E 19-4"
+     "kind": "nominal",
+     "src": "DR012N EG-31, lower drawing, scaled"
     }
    ],
-   "material": "cast aluminum, carbon brushes, copper lead",
-   "about": "Closes the rear, holds the brushes and the rear shaft end.",
-   "look": "Round cap with a center hole, two bolt ears and two small screws in its face. Brushes point forward. A braided copper lead with a ring terminal comes out through a rubber plug.",
-   "src": "RM917E 19-1, 19-2, 19-4"
+   "material": "cast aluminum",
+   "about": "Closes the rear and carries the end of the armature shaft.",
+   "look": "Round cap, its top edge cut back at a slant, with two ears for the through bolts and a rubber drain below.",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts; DR012N EG-31, lower drawing"
   },
   {
-   "id": "end_cap",
-   "name": "End cap",
-   "toyota": "Commutator end frame cover",
-   "qty": 1,
-   "sizes": [],
-   "material": "steel or plastic",
-   "about": "Closes the hole over the snap ring.",
-   "look": "Small round cup-shaped plug.",
-   "src": "RM917E 19-1, 19-2"
-  },
-  {
-   "id": "snap_ring",
-   "name": "Snap ring",
-   "toyota": "Snap ring",
-   "qty": 1,
-   "sizes": [
-    {
-     "label": "Gap width when fitted, most allowed",
-     "value": "5.0",
-     "unit": "mm",
-     "kind": "limit",
-     "src": "RM917E 19-5"
-    }
-   ],
-   "material": "spring steel",
-   "about": "Keeps the armature shaft in the end frame. Use a new one each time.",
-   "look": "Open C ring with two small eyes.",
-   "src": "RM917E 19-1, 19-5"
-  },
-  {
-   "id": "plate_washer",
-   "name": "Plate washer",
-   "toyota": "Plate washer",
-   "qty": 1,
+   "id": "end_frame_screw",
+   "name": "End cover screw",
+   "toyota": "Screw",
+   "qty": 2,
    "sizes": [],
    "material": "steel",
-   "about": "Sits under the snap ring.",
-   "look": "Thin round washer.",
-   "src": "RM917E 19-1, 19-5"
+   "about": "Pull the brush holder against the end cover.",
+   "look": "Small round-head screw in the rear face.",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
   },
   {
    "id": "through_bolt",
@@ -238,61 +341,76 @@
    "qty": 2,
    "sizes": [
     {
-     "label": "Length",
-     "value": "about 98",
+     "label": "Diameter",
+     "value": "6",
      "unit": "mm",
      "kind": "nominal",
-     "src": "DR012N EG-31 (scaled, 3MZ-FE)"
+     "src": "DR012N EG-31, lower drawing, scaled"
+    },
+    {
+     "label": "Length under the head",
+     "value": "110",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "DR012N EG-31, lower drawing, scaled"
     }
    ],
    "material": "steel",
-   "about": "Clamps end frame, yoke and housing together.",
-   "look": "Long thin bolt, thread only at the tip, small flanged hex head.",
-   "src": "RM917E 19-1, 19-2"
+   "about": "Clamp end cover and yoke to the switch casting.",
+   "look": "Long thin bolt with a small flanged hexagon head.",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts; DR012N EG-31, lower drawing"
   },
   {
    "id": "solenoid",
-   "name": "Solenoid",
-   "toyota": "Repair service starter kit (magnet switch)",
+   "name": "Magnetic switch",
+   "toyota": "Magnet starter switch assy",
    "qty": 1,
    "sizes": [
     {
      "label": "Body diameter",
-     "value": "about 48",
+     "value": "50",
      "unit": "mm",
      "kind": "nominal",
-     "src": "DR012N EG-31 (scaled, 3MZ-FE)"
+     "src": "DR012N EG-31, lower drawing, scaled"
     },
     {
-     "label": "Center above the motor center line",
-     "value": "about 64",
+     "label": "Body length",
+     "value": "76",
      "unit": "mm",
      "kind": "nominal",
-     "src": "DR012N EG-31 (scaled, 3MZ-FE)"
+     "src": "DR012N EG-31, lower drawing, scaled"
     },
     {
-     "label": "Steel body length",
-     "value": "about 48",
+     "label": "Motor shaft to pinion shaft",
+     "value": "62.2",
      "unit": "mm",
      "kind": "nominal",
-     "src": "DR012N EG-31 (scaled, 3MZ-FE)"
+     "src": "DR012N EG-31, lower drawing, scaled"
     }
    ],
-   "material": "steel can, black plastic end",
-   "about": "Pulls the pinion out and switches the battery current to the motor.",
-   "look": "Smooth steel cylinder riding on top of the motor. Black plastic rear cap with two threaded copper studs and a small plug socket (terminal 50).",
-   "src": "RM917E 19-1, 19-4"
+   "material": "cast aluminum, copper coils",
+   "about": "Pushes the pinion out and switches the battery current to the motor.",
+   "look": "Round casting in line with the pinion. Its front plate also carries the motor. Two threaded copper terminals and a small plug at the side, a round cover with three screws behind.",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts; DR012N EG-31, lower drawing"
   },
   {
    "id": "plunger",
-   "name": "Solenoid plunger",
+   "name": "Plunger",
    "toyota": "Plunger",
    "qty": 1,
-   "sizes": [],
-   "material": "steel",
-   "about": "Moves inside the solenoid and pulls the drive lever.",
-   "look": "Short steel rod with a hook end.",
-   "src": "RM917E 19-2, 19-6"
+   "sizes": [
+    {
+     "label": "Rod diameter",
+     "value": "4.4",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "DR012N EG-31, lower drawing, scaled"
+    }
+   ],
+   "material": "steel, copper contact ring",
+   "about": "The coils pull it forward: its rod pushes the ball and the pinion, and its copper ring joins the two terminals.",
+   "look": "Steel cylinder with a thin rod in front and a copper ring behind.",
+   "src": "DR012N EG-31, lower drawing"
   },
   {
    "id": "plunger_spring",
@@ -301,20 +419,20 @@
    "qty": 1,
    "sizes": [],
    "material": "spring steel",
-   "about": "Pushes the plunger back.",
-   "look": "Coil spring inside the solenoid.",
-   "src": "RM917E 19-2, 19-6"
+   "about": "Pushes the plunger back when the key is let go.",
+   "look": "Coil spring that sits in the hole of the switch.",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
   },
   {
    "id": "solenoid_screw",
-   "name": "Solenoid bolt",
+   "name": "Housing screw",
    "toyota": "Screw",
    "qty": 2,
    "sizes": [],
    "material": "steel",
-   "about": "Holds the solenoid.",
-   "look": "Flanged hex-head screw put in from the pinion side.",
-   "src": "RM917E 19-1, 19-2"
+   "about": "Hold the drive housing to the magnetic switch.",
+   "look": "Flanged screw put in from the pinion side.",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
   },
   {
    "id": "lead_nut",
@@ -324,140 +442,190 @@
    "sizes": [],
    "material": "steel, plated",
    "about": "Holds the motor lead on terminal C.",
-   "look": "Flange nut.",
-   "src": "RM917E 19-1, 19-2"
+   "look": "Flange nut under a rubber cap.",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
   }
  ],
  "take_apart": [
   {
-   "do": "Undo the nut and lift the motor lead off the solenoid",
+   "do": "Undo the nut and lift the motor lead off terminal C",
    "pieces": [
     "lead_nut"
    ],
    "tool": "socket",
    "care": "",
-   "src": "RM917E 19-2"
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
   },
   {
-   "do": "Undo 2 screws and take off the solenoid; unhook the plunger and spring",
-   "pieces": [
-    "solenoid_screw",
-    "solenoid",
-    "plunger_spring",
-    "plunger"
-   ],
-   "tool": "socket",
-   "care": "The plunger hooks on the drive lever",
-   "src": "RM917E 19-2"
-  },
-  {
-   "do": "Pry off the end cap; take out the snap ring and plate washer",
-   "pieces": [
-    "end_cap",
-    "snap_ring",
-    "plate_washer"
-   ],
-   "tool": "screwdriver, snap ring pliers",
-   "care": "",
-   "src": "RM917E 19-2"
-  },
-  {
-   "do": "Undo the 2 through bolts; pull off the yoke with the end frame",
+   "do": "Undo the 2 through bolts and take the motor off the switch casting",
    "pieces": [
     "through_bolt",
     "yoke",
-    "end_frame"
+    "armature"
    ],
    "tool": "socket",
    "care": "",
-   "src": "RM917E 19-2"
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
+  },
+  {
+   "do": "Undo the 2 small screws and pull off the end cover",
+   "pieces": [
+    "end_frame_screw",
+    "end_frame"
+   ],
+   "tool": "cross-head screwdriver",
+   "care": "",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
+  },
+  {
+   "do": "Hold the springs back, take out the 4 brushes and lift off the brush holder",
+   "pieces": [
+    "brush",
+    "brush_holder"
+   ],
+   "tool": "small hook",
+   "care": "Look which brushes are fed by the coils",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
   },
   {
    "do": "Draw the armature out of the yoke",
    "pieces": [
-    "armature"
+    "armature",
+    "yoke"
    ],
    "tool": "by hand",
-   "care": "The magnets pull hard",
-   "src": "RM917E 19-3"
+   "care": "",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
   },
   {
-   "do": "Look at the gears, lever and pinion (teaching view)",
+   "do": "Undo the 2 screws and take the drive housing off the switch; the return spring comes with it",
    "pieces": [
-    "planet_gears",
-    "drive_lever",
+    "solenoid_screw",
+    "drive_housing",
+    "plunger_spring"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
+  },
+  {
+   "do": "Take out the idler gear with its rollers and retainer, then the clutch",
+   "pieces": [
+    "idler",
+    "clutch"
+   ],
+   "tool": "by hand",
+   "care": "Do not lose the small rollers",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
+  },
+  {
+   "do": "Draw the steel ball out of the clutch shaft",
+   "pieces": [
+    "steel_ball"
+   ],
+   "tool": "magnet",
+   "care": "",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
+  },
+  {
+   "do": "Look at the plunger, the pinion and its shaft (teaching view)",
+   "pieces": [
+    "solenoid",
+    "plunger",
     "pinion",
-    "drive_housing"
+    "pinion_shaft"
    ],
    "tool": "",
-   "care": "Not a workshop step; the manual leaves these in the housing",
-   "src": "RM917E 19-1"
+   "care": "Not a workshop step: the switch and the clutch are renewed whole",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
   }
  ],
  "put_together": [
   {
-   "do": "Pinion, lever and gears sit in the drive housing",
+   "do": "Pinion, shaft and plunger sit in the clutch and the switch",
    "pieces": [
-    "drive_housing",
     "pinion",
-    "drive_lever",
-    "planet_gears"
+    "pinion_shaft",
+    "plunger",
+    "solenoid"
    ],
    "tool": "",
    "care": "",
-   "src": "RM917E 19-1"
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
   },
   {
-   "do": "Grease the shaft and plate washer, put the armature in the end frame, fit washer and a new snap ring",
+   "do": "Grease the steel ball and put it in the clutch shaft",
    "pieces": [
-    "armature",
-    "end_frame",
-    "plate_washer",
-    "snap_ring"
+    "steel_ball",
+    "clutch"
    ],
-   "tool": "snap ring pliers",
+   "tool": "",
    "seal": "Grease",
-   "care": "Snap ring gap no more than 5.0 mm",
-   "src": "RM917E 19-5"
-  },
-  {
-   "do": "Line up the rubber plug with the yoke notch and slide the yoke on",
-   "pieces": [
-    "yoke",
-    "end_frame"
-   ],
-   "tool": "by hand",
    "care": "",
-   "src": "RM917E 19-5"
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
   },
   {
-   "do": "Line up the yoke with the housing cutout and fit the 2 through bolts, then the end cap",
+   "do": "Grease and fit clutch, idler gear, rollers and retainer, set the return spring in the switch and join housing and switch",
    "pieces": [
-    "through_bolt",
-    "end_cap"
-   ],
-   "tool": "torque wrench",
-   "torque": {
-    "nm": 6.0
-   },
-   "care": "",
-   "src": "RM917E 19-5"
-  },
-  {
-   "do": "Grease the plunger, hook it on the lever, and fit spring and solenoid",
-   "pieces": [
-    "plunger",
+    "clutch",
+    "idler",
     "plunger_spring",
-    "solenoid",
+    "drive_housing",
+    "solenoid"
+   ],
+   "tool": "",
+   "seal": "Grease",
+   "care": "",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
+  },
+  {
+   "do": "Tighten the 2 housing screws",
+   "pieces": [
     "solenoid_screw"
    ],
    "tool": "torque wrench",
    "torque": {
-    "nm": 7.5
+    "nm": 5.9
    },
-   "seal": "Grease on plunger and hook",
    "care": "",
-   "src": "RM917E 19-6"
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
+  },
+  {
+   "do": "Slide the armature into the yoke, then fit the brush holder and the 4 brushes",
+   "pieces": [
+    "armature",
+    "yoke",
+    "brush_holder",
+    "brush"
+   ],
+   "tool": "small hook",
+   "care": "New brushes are 15.5 mm long; the leads must not touch the frame",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
+  },
+  {
+   "do": "Fit the end cover and its 2 screws",
+   "pieces": [
+    "end_frame",
+    "end_frame_screw"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 1.5
+   },
+   "care": "",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
+  },
+  {
+   "do": "Set the motor on the switch with new O-rings and fit the 2 through bolts",
+   "pieces": [
+    "through_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 5.9
+   },
+   "care": "",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
   },
   {
    "do": "Fit the motor lead to terminal C",
@@ -466,55 +634,48 @@
    ],
    "tool": "torque wrench",
    "torque": {
-    "nm": 6.5
+    "nm": 5.9
    },
-   "care": "",
-   "src": "RM917E 19-6"
+   "care": "5.9 N·m is the figure of the other fasteners. For this nut it was not found on the pages read: not confirmed",
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
   }
  ],
  "checks": [
   {
-   "what": "Commutator runout",
-   "how": "V-blocks and dial indicator",
-   "standard": "0.02",
-   "limit": "0.05",
-   "unit": "mm",
-   "src": "RM917E 19-3"
-  },
-  {
-   "what": "Commutator step",
-   "how": "Vernier calipers",
-   "standard": "3.3",
-   "limit": "4.0",
-   "unit": "mm",
-   "src": "RM917E 19-3"
-  },
-  {
    "what": "Brush length",
    "how": "Vernier calipers",
-   "standard": "9.0",
-   "limit": "4.0",
+   "standard": "15.5",
+   "limit": "",
    "unit": "mm",
-   "src": "RM917E 19-4"
+   "src": "Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts"
   },
   {
-   "what": "Solenoid coils",
+   "what": "Clutch",
+   "how": "Hold the clutch gear and turn the pinion: it must turn freely one way and lock the other way",
+   "standard": "turns one way only",
+   "limit": "",
+   "unit": "",
+   "src": "how this type works; no page read"
+  },
+  {
+   "what": "Magnetic switch coils",
    "how": "Continuity from terminal 50 to C, and from 50 to the body",
    "standard": "continuity",
    "limit": "",
    "unit": "",
-   "src": "RM917E 19-4"
+   "src": "RM917E 19-4 (planetary type, same circuit)"
   }
  ],
  "drawings": [
-  "RM917E 19-1 to 19-6",
-  "DR012N EG-31, EG-32 (3MZ-FE)"
+  "DR012N EG-31, lower drawing: outline and section of the offset type",
+  "RM917E 19-1 to 19-6: the planetary type of the 2002 Camry, for comparison only"
  ],
  "doubts": [
-  "IMPORTANT: via search, listings for the 2003 Sienna 3.0L give a 1.4 kW offset gear reduction starter (Toyota 28100-74260), turning counterclockwise. That type has the motor beside the pinion shaft. Toyota overhaul pages for it were not found, so this file describes the Camry planetary type. DR012N EG-31 shows the outline of an offset 1.4 kW type below the planetary one.",
-  "Outside sizes are scaled from the 3MZ-FE section drawing, where the 128.1 mm length is printed. The 1MZ-FE starter in RM917E looks the same but its length is not printed.",
-  "Pinion tooth count is not stated. Via search, a related Camry/Avalon Denso starter has 13 teeth.",
-  "RM917E calls the 4.0 mm brush limit a maximum; it is clearly a minimum.",
-  "Number of magnets, planet gears and armature slots is not stated."
+  "IMPORTANT: which starter this van has is settled only by the label on the starter itself. Listings for the 2003 Sienna 3.0L give the offset 1.4 kW type (Toyota 28100-74260), turning counterclockwise. The Toyota pages at hand open up the planetary type of the 2002 Camry.",
+  "Brush length and torques come from a Toyota Camry manual, chapter “Starting (1MZ-FE)”, pages SS-37 and SS-38, read only as search excerpts, not as whole pages, and not from the Sienna’s own book. The Starting pages of the Sienna manual RM954U, volume 2, would settle them.",
+  "The 5.9 N·m for the motor lead nut was not found on those pages: not confirmed.",
+  "The shortest brush length allowed was not found.",
+  "Outside sizes are scaled from the drawing in DR012N, using the 128.1 mm printed for the planetary type beside it. No page that opens the offset type was at hand: the inside of the switch, the coils and the brush gear are drawn as is usual for this type.",
+  "Tooth size of the pinion is not published. Module 2.5 follows from 13 teeth and 40.1 to 40.4 mm outside."
  ]
 }

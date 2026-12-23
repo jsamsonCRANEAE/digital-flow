@@ -237,6 +237,17 @@
    "about": "Seal both sides of each banjo eye. New each time.",
    "look": "Flat rings, two per joint.",
    "src": "RM915E 11-57, 11-59"
+  },
+  {
+   "id": "passage_part",
+   "name": "Screw-in part in the coolant passage",
+   "toyota": "drawn, but not named",
+   "qty": 1,
+   "sizes": [],
+   "material": "not stated",
+   "about": "Closes the threaded opening on top of the coolant passage. Toyota does not say what it is for.",
+   "look": "A round threaded opening in the coolant passage at the transmission end, in front of the middle of the V, with a hexagon of about 24 mm in it.",
+   "src": "NCF209E EG-64; RM915E 14-203"
   }
  ],
  "take_apart": [
@@ -436,6 +447,7 @@
   "No outside size is printed for injector, rails or manifold. The six openings must match the head ports in heads.json.",
   "Rail bolts: the text says 2 bolts and the drawing shows two bolts for each rail, so 4 bolts and 4 spacers are used here.",
   "Which gasket (No. 1 or No. 2) goes on which head is not stated.",
-  "Right and left in the tightening order are read from the drawing, taking the front of the engine to be the end with the water outlet."
+  "Right and left in the tightening order are read from the drawing, taking the front of the engine to be the end with the water outlet.",
+  "What the screw-in part in the coolant passage of the lower manifold is. NCF209E EG-64 shows its threaded opening and RM915E 14-203 its hexagon; neither names it."
  ]
 }

@@ -1,0 +1,1056 @@
+{
+ "id": "ps_pump",
+ "date": "2026-12-23",
+ "pieces": [
+  {
+   "id": "ps_nut",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Tightening torque",
+     "book": 44,
+     "measured": 44,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-18 and 51-24"
+    },
+    {
+     "what": "Hexagon, compared with the pulley across",
+     "book": "0.163 to 0.167",
+     "measured": "0.147",
+     "unit": "times",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 14-141 (A62382) and 51-24 (F41567); compared inside each drawing, so no scale is needed. With a pulley of 110 to 115 mm that is a 19 mm hexagon"
+    }
+   ],
+   "shape": "Flange nut on the end of the shaft, as drawn, but one size too small.",
+   "eye": [
+    "Thread"
+   ],
+   "fix": "Use a 19 mm hexagon, and move it out with the pulley.",
+   "sign": "21762/195026/-13000/-13000/-2/13000/13000/10000"
+  },
+  {
+   "id": "ps_pulley",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Belt track, across",
+     "book": "102 to 112",
+     "measured": 106.2,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent; RM915E 51-19, picture F41618 (a true section); about 0.148 mm to a dot, from the shaft, checked with the belt ribs, which give 5 percent more"
+    },
+    {
+     "what": "Rims, across",
+     "book": "both alike, 106 to 115",
+     "measured": "116.0 behind and 109.6 in front",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    },
+    {
+     "what": "Grooves",
+     "book": 4,
+     "measured": 4,
+     "unit": "pieces",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 51-24 and 51-19; also what sellers list for the belt"
+    },
+    {
+     "what": "Gap between the pulley and the front of the housing",
+     "book": "5.9 to 6.4 mm in front of it",
+     "measured": "1.8 mm behind it",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    },
+    {
+     "what": "Width of the rim",
+     "book": "16 to 18",
+     "measured": 18.4,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    },
+    {
+     "what": "Four holes: from the middle, and across",
+     "book": "32 and 21",
+     "measured": "34 and 23",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-141, picture A62382; compared inside the drawing, so no scale is needed"
+    }
+   ],
+   "shape": "A flat wheel with four grooves and four holes, as drawn. But it sits as on Toyota’s other pump, whose pulley reaches back over the housing. On this pump it stands clear of the housing, with a short collar behind it.",
+   "eye": [
+    "Shape of the web"
+   ],
+   "fix": "Move the pulley about 8 mm away from the pump, so that its rear rim stands 6 mm in front of the housing, and give both rims the same width across, about 110 to 112 mm. Add a collar of about 28 mm across and 4 mm long behind it. The rim should be about 17 mm wide. The belt line must stay where it is, so housing and brackets move back by about 7 mm.",
+   "sign": "561897/3573350/-58000/-58000/56900/58000/58000/76000"
+  },
+  {
+   "id": "ps_shaft",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Play in the bushing",
+     "book": "0.027 to 0.054",
+     "measured": "0.027 to 0.035",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-19"
+    },
+    {
+     "what": "Thickness",
+     "book": "17 to 18.5",
+     "measured": 17.46,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 51-19, picture F41618 (a true section); about 0.148 mm to a dot, from the shaft, checked with the belt ribs, which give 5 percent more"
+    },
+    {
+     "what": "End of shaft and nut in front of the housing",
+     "book": "32 to 35",
+     "measured": 27.8,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    }
+   ],
+   "shape": "Smooth in the bushing, fine teeth at both ends, thread for the nut and a groove for the snap ring, as drawn. It ends too short for a pulley that stands clear of the housing.",
+   "eye": [
+    "Teeth",
+    "Thread"
+   ],
+   "fix": "Lengthen the front end by about 6 mm, so that it still ends level with the nut.",
+   "sign": "182701/638172/-8730/-8730/-18500/8730/8730/86502"
+  },
+  {
+   "id": "ps_seal",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Lip against the shaft",
+     "book": "touches",
+     "measured": "touches",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Steel ring with rubber lips, open side toward the pump, as in the section on 51-21.",
+   "eye": [
+    "All sizes"
+   ],
+   "fix": "",
+   "sign": "26725/490574/-17500/-17500/51000/17500/17500/58600"
+  },
+  {
+   "id": "ps_front_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Tightening torque",
+     "book": 43,
+     "measured": 43,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-21"
+    },
+    {
+     "what": "Thread ends inside its hole",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Short flange bolt, as drawn.",
+   "eye": [
+    "Thread and length"
+   ],
+   "fix": "",
+   "sign": "33883/212681/-10900/-10900/-23002/10900/10900/8681"
+  },
+  {
+   "id": "ps_front_bracket",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Place of both mounting bolts, seen from the pulley",
+     "book": "on the picture’s bolts",
+     "measured": "within 1.5 mm of both",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-141, picture A62382; pulley laid on pulley, so no outside scale"
+    },
+    {
+     "what": "Front face, from the joint of the housings",
+     "book": "33.6 to 35.6",
+     "measured": 31.7,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    },
+    {
+     "what": "Thickness",
+     "book": "4.3 to 4.7",
+     "measured": 4.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    }
+   ],
+   "shape": "Outline, hook, arm and the round eye for the lock bolt lie on Toyota’s lines.",
+   "eye": [
+    "Step in the arm",
+    "Thickness of the eye"
+   ],
+   "fix": "",
+   "sign": "323777/1363754/-92646/-71684/27695/74148/14755/46706"
+  },
+  {
+   "id": "ps_bushing",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Play around the shaft",
+     "book": "0.027 to 0.054",
+     "measured": "0.027 to 0.035",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-19"
+    }
+   ],
+   "shape": "Plain sleeve, pressed into the housing over most of its height, as in the section.",
+   "eye": [
+    "Wall"
+   ],
+   "fix": "",
+   "sign": "67661/558722/-11300/-11300/7600/11300/11300/50000"
+  },
+  {
+   "id": "ps_front",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Height over the joint",
+     "book": "58 to 62",
+     "measured": 58.7,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 51-19, picture F41618 (a true section); about 0.148 mm to a dot, from the shaft, checked with the belt ribs, which give 5 percent more"
+    },
+    {
+     "what": "Valve bore: from the shaft",
+     "book": "34.5 to 37",
+     "measured": 34.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 51-19, picture F41618 (a true section); about 0.148 mm to a dot, from the shaft, checked with the belt ribs, which give 5 percent more. A62382 shows the port about 7 mm closer to the shaft; the two views that look straight at it agree with the model"
+    },
+    {
+     "what": "Valve bore: over the joint",
+     "book": "26 to 28",
+     "measured": 27.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 51-19, picture F41618 (a true section); about 0.148 mm to a dot, from the shaft, checked with the belt ribs, which give 5 percent more"
+    },
+    {
+     "what": "Valve bore, across",
+     "book": "14.2 to 15.2",
+     "measured": 14.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 51-19, picture F41618 (a true section); about 0.148 mm to a dot, from the shaft, checked with the belt ribs, which give 5 percent more"
+    },
+    {
+     "what": "Suction port: over the joint",
+     "book": "12.5 to 14",
+     "measured": 13.9,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    },
+    {
+     "what": "Hole for the bolt of the suction port",
+     "book": "on the side away from the pressure port",
+     "measured": "on the side of the pressure port",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 51-15 and 51-17 (picture F41598)"
+    },
+    {
+     "what": "Passages",
+     "book": "suction to both suction chambers, both pressure chambers to the valve",
+     "measured": "so, by channels at least 1.5 mm wide; suction and pressure meet only through the valves",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Tower with the valve bore, hub for the shaft and suction port stand as in Toyota’s section and side view.",
+   "eye": [
+    "Course of the passages",
+    "Outer ribs"
+   ],
+   "fix": "Move the bolt hole of the suction port to the other side of the port.",
+   "sign": "1683014/4851329/-45901/-50334/-2/49351/51500/58700"
+  },
+  {
+   "id": "ps_pin",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 2,
+     "measured": 2,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-22"
+    }
+   ],
+   "shape": "Two straight pins that hold cam ring and side plate in place.",
+   "eye": [
+    "Size and place"
+   ],
+   "fix": "",
+   "sign": "3047/32884/-2000/-2000/-19000/2000/2000/5800"
+  },
+  {
+   "id": "ps_rotor",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Vane in its slot, play",
+     "book": "at most 0.03",
+     "measured": "0.02",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-20"
+    },
+    {
+     "what": "Slots",
+     "book": 10,
+     "measured": 10,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-15"
+    }
+   ],
+   "shape": "Ten slots with a round bottom and fine teeth inside, as drawn. It turns freely in the cam ring through a whole vane spacing.",
+   "eye": [
+    "Diameter"
+   ],
+   "fix": "",
+   "sign": "118398/741930/-18481/-18500/-14990/18481/18500/-10"
+  },
+  {
+   "id": "ps_vane",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Height",
+     "book": "at least 8.7",
+     "measured": 8.9,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-20"
+    },
+    {
+     "what": "Thickness",
+     "book": "at least 1.4",
+     "measured": 1.42,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-20"
+    },
+    {
+     "what": "Length",
+     "book": "at least 14.991",
+     "measured": 14.996,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-20"
+    },
+    {
+     "what": "Number",
+     "book": 10,
+     "measured": 10,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-15"
+    }
+   ],
+   "shape": "Small flat plate with one rounded long edge, as drawn; the round edge points outward. Toyota prints the smallest sizes it accepts, not the size of a new one.",
+   "eye": [],
+   "fix": "",
+   "sign": "1858/32353/0/-710/-7498/8900/710/7498"
+  },
+  {
+   "id": "ps_snap",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Open ring in the groove at the end of the shaft.",
+   "eye": [
+    "All sizes"
+   ],
+   "fix": "",
+   "sign": "369/14133/-6500/-6500/0/5880/6500/900"
+  },
+  {
+   "id": "ps_cam",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Vane tips against the bore",
+     "book": "close all round",
+     "measured": "0.02 or less",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Ring with an oval bore, two pin holes and a scratched mark that faces outward, as drawn. No outside size is printed.",
+   "eye": [
+    "Outside",
+    "Oval"
+   ],
+   "fix": "",
+   "sign": "162461/721193/-28000/-28000/-15000/28000/28000/0"
+  },
+  {
+   "id": "ps_side",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Slots for the washer’s tabs",
+     "book": 2,
+     "measured": 2,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-22, picture R11292"
+    }
+   ],
+   "shape": "Round plate with ports, two slots and a stepped back, as drawn.",
+   "eye": [
+    "All sizes"
+   ],
+   "fix": "",
+   "sign": "195720/899002/-27800/-27800/-30000/27800/27800/-15010"
+  },
+  {
+   "id": "ps_oring_large",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Middle of the ring against the middle of its groove",
+     "book": 0,
+     "measured": 1.2,
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Sits half beside its groove and cuts into the side plate.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "Lower the ring by 1.18 mm, half its own thickness.",
+   "sign": "7139/125333/-28380/-28380/-19200/28380/28380/-16840"
+  },
+  {
+   "id": "ps_wave",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Tabs in the slots of the side plate",
+     "book": 2,
+     "measured": 2,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-22"
+    }
+   ],
+   "shape": "Thin waved ring with two tabs that sit in the slots, as drawn.",
+   "eye": [
+    "Height of the waves",
+    "Thickness"
+   ],
+   "fix": "",
+   "sign": "6334/228485/-24600/-24600/-1341/24600/24600/1341"
+  },
+  {
+   "id": "ps_oring_small",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Middle of the ring against the middle of its groove",
+     "book": 0,
+     "measured": 0.95,
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Sits half beside its groove and cuts into the rear housing.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "Lower the ring by 0.95 mm, half its own thickness.",
+   "sign": "1628/35531/-10550/-10550/-27850/10550/10550/-25950"
+  },
+  {
+   "id": "ps_gasket",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Outline with seven bolt holes, as drawn on 51-15 and 51-22.",
+   "eye": [
+    "Thickness"
+   ],
+   "fix": "",
+   "sign": "8418/452958/-48181/-49156/-403/48181/45981/1"
+  },
+  {
+   "id": "ps_rear",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Depth from the joint to the rear bracket",
+     "book": "37 to 40.8",
+     "measured": 35.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    }
+   ],
+   "shape": "Cup with bolt bosses and a tower for the second long bolt, as drawn, but too shallow.",
+   "eye": [
+    "Outer ribs",
+    "Inside"
+   ],
+   "fix": "Make it about 38 mm deep; the rear bracket, its nuts and the long bolts move with it.",
+   "sign": "837563/3177241/-49578/-49160/-34850/49578/44497/-399"
+  },
+  {
+   "id": "ps_housing_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Tightening torque",
+     "book": 24,
+     "measured": 24,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-23"
+    },
+    {
+     "what": "Number, both lengths together",
+     "book": 4,
+     "measured": 4,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-18"
+    }
+   ],
+   "shape": "Shorter pair of the four flange bolts, as drawn.",
+   "eye": [
+    "Thread and length"
+   ],
+   "fix": "",
+   "sign": "20822/150191/-8950/-8950/-22503/8950/8950/7441"
+  },
+  {
+   "id": "ps_housing_bolt_long",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Tightening torque",
+     "book": 24,
+     "measured": 24,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-23"
+    }
+   ],
+   "shape": "Longer pair of the four flange bolts, as drawn.",
+   "eye": [
+    "Thread and length"
+   ],
+   "fix": "",
+   "sign": "28741/193917/-8950/-8950/-39003/8950/8950/7441"
+  },
+  {
+   "id": "ps_rear_bracket",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Thickness",
+     "book": "4.2 to 5",
+     "measured": 4.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    }
+   ],
+   "shape": "Narrow plate with welded nuts, as drawn. Toyota’s nuts have a thin flange; the model’s do not.",
+   "eye": [
+    "Outline",
+    "Nuts"
+   ],
+   "fix": "",
+   "sign": "145621/1017769/-50981/-44281/-47001/74981/11991/-35000"
+  },
+  {
+   "id": "ps_long_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Tightening torque",
+     "book": 43,
+     "measured": 43,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-23"
+    },
+    {
+     "what": "Number",
+     "book": 2,
+     "measured": 2,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-18"
+    },
+    {
+     "what": "Flange compared with the hexagon",
+     "book": "1.6",
+     "measured": "1.56",
+     "unit": "times",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 51-24, picture F41567; compared inside the drawing"
+    }
+   ],
+   "shape": "Long flange bolt from the front bracket through the pump into the rear bracket, as drawn.",
+   "eye": [
+    "Thread and length"
+   ],
+   "fix": "",
+   "sign": "78813/399003/-10900/-10900/-81502/10900/10900/8681"
+  },
+  {
+   "id": "ps_switch",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Tightening torque",
+     "book": 21,
+     "measured": 21,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-17 and 51-24"
+    },
+    {
+     "what": "Hexagon across the flats",
+     "book": "17 to 19",
+     "measured": 17.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    }
+   ],
+   "shape": "A small switch with a plug, screwed into the end of the hose bolt, as the steps say. Toyota shows only its hexagon.",
+   "eye": [
+    "Body and plug"
+   ],
+   "fix": "",
+   "sign": "45928/280816/-8502/-9815/-9500/8502/9815/29000"
+  },
+  {
+   "id": "ps_hose_bolt",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Tightening torque",
+     "book": 51.5,
+     "measured": 51.5,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-24"
+    },
+    {
+     "what": "Hexagon across the flats",
+     "book": "24 to 26",
+     "measured": 21.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    }
+   ],
+   "shape": "Hollow bolt that clamps the ring of the pressure hose. Its hexagon is drawn clearly bigger than the model’s.",
+   "eye": [
+    "Thread",
+    "Length",
+    "Bores inside"
+   ],
+   "fix": "Make the hexagon 24 mm across the flats.",
+   "sign": "65389/443023/-11810/-12124/-30001/11810/12124/10001"
+  },
+  {
+   "id": "ps_hose_gasket",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 2,
+     "measured": 2,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-17 and 51-24"
+    }
+   ],
+   "shape": "One flat ring on each side of the hose ring.",
+   "eye": [
+    "All sizes"
+   ],
+   "fix": "",
+   "sign": "3085/61744/-11800/-11800/0/11800/11800/1400"
+  },
+  {
+   "id": "ps_hose_end",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Ring across",
+     "book": "31 to 34",
+     "measured": 30.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    },
+    {
+     "what": "Stop that rests on the front bracket",
+     "book": "a bent strip behind the bracket",
+     "measured": "only a small block on the ring, 30 mm away from the bracket",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 51-24: the hose stopper must touch the front bracket; picture F41567"
+    }
+   ],
+   "shape": "Ring and pipe lie as Toyota draws them. The bent stop is missing, though it is what Toyota’s picture is about.",
+   "eye": [
+    "Pipe behind the ring"
+   ],
+   "fix": "Make the ring about 32 mm across. Add the stop: a strip 2 to 3 mm thick from the lower edge of the ring, bent down so that about 13 mm of it lies flat against the back of the front bracket.",
+   "sign": "95785/618478/-15000/-66703/70400/15000/15000/90144"
+  },
+  {
+   "id": "ps_union",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Tightening torque",
+     "book": 83,
+     "measured": 83,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-23"
+    },
+    {
+     "what": "Hexagon across the flats",
+     "book": 24,
+     "measured": 24.0,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-17"
+    }
+   ],
+   "shape": "Tall hexagon, thread, thin neck and stepped nose, as drawn.",
+   "eye": [
+    "Thread",
+    "Inside"
+   ],
+   "fix": "",
+   "sign": "136308/626272/-12002/-13856/26499/12002/13856/69000"
+  },
+  {
+   "id": "ps_oring_union",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Middle of the ring against the middle of its groove",
+     "book": 0,
+     "measured": 0.3,
+     "unit": "mm",
+     "class": "derived",
+     "ok": null,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Thin ring under the hexagon of the union.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "1965/41777/-11900/-11900/45000/11900/11900/46760"
+  },
+  {
+   "id": "ps_valve",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Length compared with thickness",
+     "book": "3.55",
+     "measured": "3.53",
+     "unit": "times",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 51-20, pictures F41490 and F41622 (a section); compared inside the drawing, so no scale is needed"
+    }
+   ],
+   "shape": "Stepped plunger with ring grooves, side holes and a thin stem with a thicker tip. It follows Toyota’s section closely and slides in its bore.",
+   "eye": [
+    "Size follows from the bore"
+   ],
+   "fix": "",
+   "sign": "33026/263214/-7190/-7190/0/7190/7190/50800"
+  },
+  {
+   "id": "ps_relief_seat",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Seat with a sieve at its mouth, where Toyota’s section of the valve shows it. Toyota does not name it or sell it alone.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "2539/44785/-3600/-3600/3000/3600/3600/11860"
+  },
+  {
+   "id": "ps_relief_ball",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Small ball between seat and guide, where Toyota’s section of the valve shows it. Toyota does not name it or sell it alone.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "216/3766/-1750/-1750/-1750/1750/1750/1750"
+  },
+  {
+   "id": "ps_relief_guide",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Guide with a stem inside the spring, where Toyota’s section of the valve shows it. Toyota does not name it or sell it alone.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "467/8774/-3200/-2761/13140/1725/2761/19300"
+  },
+  {
+   "id": "ps_relief_spring",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Small spring round the stem of the guide, where Toyota’s section of the valve shows it. Toyota does not name it or sell it alone.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "606/30324/-3372/-3374/81/3365/3350/10913"
+  },
+  {
+   "id": "ps_spring",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Free length",
+     "book": "at least 32.24",
+     "measured": 32.8,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-20"
+    }
+   ],
+   "shape": "Coil spring behind the flow valve.",
+   "eye": [
+    "Wire",
+    "Number of coils"
+   ],
+   "fix": "",
+   "sign": "2979/122365/-6979/-6950/88/6948/6950/32893"
+  },
+  {
+   "id": "ps_suction_bolt",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Tightening torque",
+     "book": 13,
+     "measured": 13,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 51-23"
+    },
+    {
+     "what": "Side of the port on which it sits",
+     "book": "away from the pressure port",
+     "measured": "toward the pressure port",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 51-15 and 51-17 (picture F41598)"
+    }
+   ],
+   "shape": "Small flange bolt.",
+   "eye": [
+    "Thread and length"
+   ],
+   "fix": "Put it on the other side of the suction port.",
+   "sign": "9979/88909/-7100/-7100/-16002/7100/7100/6200"
+  },
+  {
+   "id": "ps_suction",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Direction of the pipe",
+     "book": "nearly the same way as the pressure port, 20 to 30 degrees off it",
+     "measured": "63 degrees off it",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 51-17 (picture F41598) and 51-24 (picture F41567)"
+    },
+    {
+     "what": "Middle of the pipe’s mouth, over the shaft",
+     "book": "72 to 78",
+     "measured": 92.7,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    },
+    {
+     "what": "Pipe, across",
+     "book": "17 to 18.9",
+     "measured": 18.4,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    },
+    {
+     "what": "Block, across",
+     "book": "24 to 26.4",
+     "measured": 23.6,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    }
+   ],
+   "shape": "Block with pipe and one-bolt flange, as drawn, but the pipe points the wrong way and the flange ear is on the wrong side.",
+   "eye": [
+    "Length of the pipe"
+   ],
+   "fix": "Turn the pipe so that it runs nearly the same way as the pressure port, about 25 degrees off it, a little outward and a little toward the pulley. The middle of its mouth should be about 75 mm over the shaft and 24 mm in front of the joint. Put the flange ear with its bolt on the side away from the pressure port. The top of the block should be about 74 mm from the shaft; now it is 78.",
+   "sign": "158353/846776/-14152/-24771/-9800/28100/14152/47023"
+  },
+  {
+   "id": "ps_oring_suction",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Middle of the ring against the middle of its groove",
+     "book": 0,
+     "measured": 1.0,
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Sits half beside its groove and cuts into the suction port.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "Lower the ring by 1.0 mm, half its own thickness.",
+   "sign": "1464/30364/-8800/-8800/-5700/8800/8800/-3700"
+  }
+ ],
+ "steps": [
+  "Order and all torques agree with Toyota’s overhaul pages (RM915E 51-17 to 51-24): 21, 51.5, 44, 13, 83, 43, 24, 43 N·m.",
+  "The pump works in the model: rotor and vanes turn freely, both suction chambers are fed, both pressure chambers lead to the valve and the hose.",
+  "Could be added: before the pulley goes on, Toyota checks that the pump turns easily, with 0.27 N·m or less (RM915E 51-23)."
+ ],
+ "book_errors": [
+  "The book gives 147 x 147 x 41 mm for the pulley, from a parts seller. That is the box, not the pulley: Toyota’s own drawings give 106 to 115 mm across. The note says package size, but it should not be read as a size."
+ ],
+ "open": [
+  "WHICH PUMP. Toyota shows two for this engine. Parts lists give the one with a nut on the pulley for this van; a look at the middle of the pulley settles it.",
+  "Pulley across the rims: 106 to 115 mm from Toyota’s drawings. A caliper on the real one would settle it, and with it the scale of the whole pump.",
+  "Place on the engine: 244 mm from the crankshaft in the model. The listed belt of 880 mm and the two belt tracks as Toyota draws them give 245 to 255 mm. In Toyota’s picture of the fitted pump the two sides of the belt run almost parallel, which does not suit those two pulleys; the picture is probably simplified.",
+  "The rear bracket cuts into the rear exhaust manifold by about 120 cubic mm. The places of both parts are only good to several millimeters, and the pump still moves; look again then.",
+  "The inside (cam ring, side plate, passages) is by eye. It works, but no Toyota size was found for it."
+ ]
+}

@@ -656,6 +656,24 @@
      "class": "eye",
      "ok": null,
      "src": ""
+    },
+    {
+     "what": "Flange under the head, across",
+     "book": null,
+     "measured": 14.2,
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": "General size from the metric standard for flange bolts (DIN 6921), not from a Toyota page"
+    },
+    {
+     "what": "Flange covers the hole and rests on its seat",
+     "book": "all round",
+     "measured": "all round",
+     "unit": "",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale",
+     "class": "derived"
     }
    ],
    "shape": "Small flange bolt, as drawn.",
@@ -663,7 +681,7 @@
     "Thread, length and head size"
    ],
    "fix": "",
-   "sign": "12237/108537/-8400/-8400/-20000/8400/8400/6200"
+   "sign": "11051/96719/-7100/-7100/-20000/7100/7100/6200"
   },
   {
    "id": "flex_front_spacer",
@@ -859,6 +877,24 @@
      "class": "eye",
      "ok": null,
      "src": "EG-53 draws the tapped hole 7.7 mm wide, nearer to M9 than to M10"
+    },
+    {
+     "what": "Flange under the head, across",
+     "book": null,
+     "measured": 21.8,
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": "General size from the metric standard for flange bolts (DIN 6921), not from a Toyota page. Compared with RM915E 14-141 and the picture of the steering pump bolts (A62382), hexagon against flange inside the drawing, so no scale is needed: there the flange is 1.55 to 1.72 times the hexagon; here it is 1.56"
+    },
+    {
+     "what": "Flange covers the hole and rests on its seat",
+     "book": "all round",
+     "measured": "all round",
+     "unit": "",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale",
+     "class": "derived"
     }
    ],
    "shape": "Short flange bolt, as drawn.",
@@ -866,7 +902,7 @@
     "Thread and length"
    ],
    "fix": "",
-   "sign": "36781/230814/-11760/-11760/-27000/11760/11760/7500"
+   "sign": "34914/220725/-10900/-10900/-27000/10900/10900/7500"
   },
   {
    "id": "crank_sensor",
@@ -910,6 +946,24 @@
      "class": "eye",
      "ok": null,
      "src": ""
+    },
+    {
+     "what": "Flange under the head, across",
+     "book": null,
+     "measured": 14.2,
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": "General size from the metric standard for flange bolts (DIN 6921), not from a Toyota page"
+    },
+    {
+     "what": "Flange covers the hole and rests on its seat",
+     "book": "all round",
+     "measured": "all round",
+     "unit": "",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale",
+     "class": "derived"
     }
    ],
    "shape": "Small flange bolt.",
@@ -917,7 +971,7 @@
     "Thread, length and head"
    ],
    "fix": "",
-   "sign": "11157/101083/-8400/-8400/-16000/8400/8400/6200"
+   "sign": "9971/89265/-7100/-7100/-16000/7100/7100/6200"
   }
  ],
  "steps": [

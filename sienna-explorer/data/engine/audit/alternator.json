@@ -64,53 +64,35 @@
      "src": "parts listing for the 2003 Sienna alternator, named in the book"
     },
     {
-     "what": "Diameter, unit on the engine",
+     "what": "Diameter",
      "book": "59.1 +/-1.5",
-     "measured": "65.0",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": null,
-     "src": "RM915E 14-141, picture A62387, a square-on front view. The page prints no size; scale and lean (0.310 mm per dot, 15.8 degrees) come from the crank center and four holes in the front of the block, good to about 2 %"
-    },
-    {
-     "what": "Diameter, opened unit",
-     "book": "65 +/-3",
-     "measured": "65.0",
+     "measured": "59.0",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM917E 19-7, scaled on the 120 mm body, which comes from the printed 14.3 mm slip ring on 19-12; an oblique view"
+     "src": "RM915E 14-141, picture A62387, a square-on front view. The page prints no size; scale and lean (0.310 mm per dot, 15.8 degrees) come from the crank center and four holes in the front of the block, good to about 2 %"
     }
    ],
-   "shape": "Ribbed wheel with raised lips and a hollow front, as drawn. Toyota’s two pictures disagree: 59 mm on the engine, 65 mm on the opened unit. The parts catalog that is said to give 65 mm is not named and could not be checked.",
+   "shape": "Ribbed wheel with raised lips and a hollow front, as drawn. The diameter is that of the unit on the engine. The opened unit on RM917E 19-7 has a wheel of about 65 mm, so Toyota fitted more than one.",
    "eye": [
     "Hub inside",
     "Rib shape"
    ],
    "fix": "",
-   "sign": "458218/2078853/-32500/-32500/-7000/32500/32500/32000"
+   "sign": "385349/1846137/-29500/-29500/-7000/29500/29500/32000"
   },
   {
    "id": "alt_frame_front",
    "verdict": "unconfirmed",
    "sizes": [
     {
-     "what": "Body diameter, unit on the engine",
+     "what": "Body diameter",
      "book": "134 +/-3",
-     "measured": "124",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": null,
-     "src": "RM915E 14-141, picture A62387, a square-on front view. The page prints no size; scale and lean (0.310 mm per dot, 15.8 degrees) come from the crank center and four holes in the front of the block, good to about 2 %"
-    },
-    {
-     "what": "Body diameter, opened unit",
-     "book": "120 +/-4",
-     "measured": "124",
+     "measured": "134.1",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM917E 19-12, scaled on Toyota’s printed 14.3 mm slip ring; an oblique view"
+     "src": "RM915E 14-141, picture A62387, a square-on front view. The page prints no size; scale and lean (0.310 mm per dot, 15.8 degrees) come from the crank center and four holes in the front of the block, good to about 2 %"
     },
     {
      "what": "Depth from the bearing hub to the joint with the rear half",
@@ -120,15 +102,6 @@
      "class": "drawing",
      "ok": true,
      "src": "RM917E 19-7, scaled on the 120 mm body, which comes from the printed 14.3 mm slip ring on 19-12; the pulley then comes to 65 mm, as the catalog says; good to about 5 %"
-    },
-    {
-     "what": "Thread for the adjusting bolt",
-     "book": "",
-     "measured": "M8, 8 mm long, in the ear at 5:30",
-     "unit": "mm",
-     "class": "eye",
-     "ok": null,
-     "src": "Fit only: model part against model part, no outside scale"
     },
     {
      "what": "Pivot ear: from the shaft center",
@@ -142,7 +115,7 @@
     {
      "what": "Lock ear: from the shaft center",
      "book": "96.3 +/-2",
-     "measured": "96.0",
+     "measured": "96.3",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
@@ -151,7 +124,7 @@
     {
      "what": "Turn from the pivot ear to the lock ear",
      "book": "125.7 +/-1",
-     "measured": "125.6",
+     "measured": "125.8",
      "unit": "degrees",
      "class": "drawing",
      "ok": true,
@@ -167,23 +140,59 @@
      "src": "RM915E 14-141, picture A62387, a square-on front view. The page prints no size; scale and lean (0.310 mm per dot, 15.8 degrees) come from the crank center and four holes in the front of the block, good to about 2 %"
     },
     {
-     "what": "Four clamping studs: from the shaft center",
+     "what": "Four stud holes: from the shaft center",
      "book": "65 to 66.5",
-     "measured": "66.5",
+     "measured": "65.5",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
      "src": "RM915E 14-141, picture A62387, a square-on front view. The page prints no size; scale and lean (0.310 mm per dot, 15.8 degrees) come from the crank center and four holes in the front of the block, good to about 2 %"
+    },
+    {
+     "what": "Stud holes: turned from the first one",
+     "book": "0, 89, 180, 270 (+/-1)",
+     "measured": "0, 90, 180, 270",
+     "unit": "degrees",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-141, picture A62387; an angle needs no scale"
+    },
+    {
+     "what": "Round lobes at the studs, from the hole to the edge",
+     "book": "8.7 to 9.6",
+     "measured": "9.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-141, picture A62387, a square-on front view. The page prints no size; scale and lean (0.310 mm per dot, 15.8 degrees) come from the crank center and four holes in the front of the block, good to about 2 %"
+    },
+    {
+     "what": "Holes in the lobes, seen from the pulley",
+     "book": "4, about 5 to 6 mm",
+     "measured": "4, 6 mm",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-141, picture A62387, a square-on front view. The page prints no size; scale and lean (0.310 mm per dot, 15.8 degrees) come from the crank center and four holes in the front of the block, good to about 2 %"
+    },
+    {
+     "what": "Thread for the adjusting bolt",
+     "book": "",
+     "measured": "M8, 8 mm long, in the ear at 5:30",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "The two ears, the four studs and the place on the engine now follow the front view RM915E 14-141 within about 1 degree and 1 mm. The body itself does not: there it is about 134 mm across, and the studs stand inside its round edge. The model keeps the 124 mm of the opened unit on RM917E 19-7. Toyota’s two pictures show two different alternators, and nobody has yet seen which one the van has.",
+   "shape": "Body, both ears and the place on the engine follow the front view RM915E 14-141 within about 1 mm. The four round lobes that reach past the body, a quarter turn apart, and their holes are there as Toyota draws them. Toyota shows only the outer edge of each lobe, not a full circle.",
    "eye": [
     "Slot count and shape",
     "Wall thickness",
     "Ear hole sizes"
    ],
    "fix": "",
-   "sign": "1649415/10250142/-94732/-83403/47969/76897/62033/114903"
+   "sign": "2027004/8774809/-94732/-83514/47999/76928/67035/114900"
   },
   {
    "id": "alt_stud",
@@ -206,6 +215,15 @@
      "class": "eye",
      "ok": null,
      "src": ""
+    },
+    {
+     "what": "Grip in the front half",
+     "book": "",
+     "measured": "12.2",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Toyota shows only a short end of each stud behind the deep front half.",
@@ -287,6 +305,15 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Sits in the front half",
+     "book": "0 to 0.1",
+     "measured": "0.1 clear all round",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Ring of steel sheets with copper loops at both ends. Toyota shows only its four leads. It should not be visible from outside.",
@@ -294,7 +321,7 @@
     "Slot count, wire, thickness"
    ],
    "fix": "",
-   "sign": "1541001/19555516/-59000/-59000/4620/59000/59000/95086"
+   "sign": "1688042/20230833/-61600/-61600/4620/61600/61600/95029"
   },
   {
    "id": "alt_shaft",
@@ -314,12 +341,12 @@
    "sizes": [
     {
      "what": "Rotor diameter",
-     "book": "93 +/-4",
-     "measured": "91.2",
+     "book": "not known for this body",
+     "measured": "95.3",
      "unit": "mm",
-     "class": "drawing",
-     "ok": true,
-     "src": "RM917E 19-7, scaled on the 120 mm body, which comes from the printed 14.3 mm slip ring on 19-12; the pulley then comes to 65 mm, as the catalog says; good to about 5 %"
+     "class": "eye",
+     "ok": null,
+     "src": "The opened unit on RM917E 19-7 has a rotor of about 93 mm in a body of about 120 mm; the unit on the engine has a larger body and no picture of its rotor"
     },
     {
      "what": "Fingers in all",
@@ -336,7 +363,7 @@
     "Finger count and shape"
    ],
    "fix": "",
-   "sign": "1023525/2776822/-45639/-44798/-26000/45593/44798/24506"
+   "sign": "1127981/2936727/-47641/-46759/-26000/47601/46759/24506"
   },
   {
    "id": "alt_field",
@@ -364,24 +391,44 @@
   {
    "id": "alt_fan_front",
    "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Bent blades at the end of the rotor, as drawn. Toyota’s blades are fewer and broader.",
+   "sizes": [
+    {
+     "what": "Blades",
+     "book": "not countable in the drawing",
+     "measured": "8",
+     "unit": "",
+     "class": "eye",
+     "ok": null,
+     "src": "RM917E 19-7 and 19-10 show only part of each fan"
+    }
+   ],
+   "shape": "Bent blades on a flat disc, broad and few, as drawn.",
    "eye": [
     "Blade count and shape"
    ],
    "fix": "",
-   "sign": "52363/948029/-43614/-43022/-2/43022/43022/8500"
+   "sign": "54538/989101/-45554/-44934/-2/44934/44934/8501"
   },
   {
    "id": "alt_fan_rear",
    "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Bent blades at the end of the rotor, as drawn. Toyota’s blades are fewer and broader.",
+   "sizes": [
+    {
+     "what": "Blades",
+     "book": "not countable in the drawing",
+     "measured": "10",
+     "unit": "",
+     "class": "eye",
+     "ok": null,
+     "src": "RM917E 19-7 and 19-10 show only part of each fan"
+    }
+   ],
+   "shape": "Bent blades on a flat disc, broad and few, as drawn.",
    "eye": [
     "Blade count and shape"
    ],
    "fix": "",
-   "sign": "61970/1119156/-43705/-44814/-2/43096/44934/10008"
+   "sign": "65349/1181454/-45639/-46812/-2/45002/46920/10001"
   },
   {
    "id": "alt_bearing_rear",
@@ -414,7 +461,7 @@
      "unit": "",
      "class": "derived",
      "ok": true,
-     "src": "Rotor with pulley turned on the frozen model in steps of 3 degrees; smallest gap 0.17 mm, to the rear frame"
+     "src": "Fit only: rotor turned on the frozen model in steps of 20 degrees; smallest gap 0.16 mm, a lead of the field coil to the rear frame"
     }
    ],
    "shape": "Two copper rings side by side on the shaft end, as drawn on RM917E 19-10.",
@@ -440,22 +487,13 @@
    "verdict": "unconfirmed",
    "sizes": [
     {
-     "what": "Body diameter, unit on the engine",
+     "what": "Body diameter",
      "book": "134 +/-3",
-     "measured": "124",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": null,
-     "src": "RM915E 14-141, picture A62387, a square-on front view. The page prints no size; scale and lean (0.310 mm per dot, 15.8 degrees) come from the crank center and four holes in the front of the block, good to about 2 %"
-    },
-    {
-     "what": "Body diameter, opened unit",
-     "book": "120 +/-4",
-     "measured": "124",
+     "measured": "134.1",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM917E 19-12, scaled on Toyota’s printed 14.3 mm slip ring; an oblique view"
+     "src": "RM915E 14-141, picture A62387, a square-on front view. The page prints no size; scale and lean (0.310 mm per dot, 15.8 degrees) come from the crank center and four holes in the front of the block, good to about 2 %"
     },
     {
      "what": "Pivot ear: from the shaft center",
@@ -474,14 +512,41 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Plate beside the body: length of its straight outer face",
+     "book": "25.6 +/-1",
+     "measured": "about 25.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-141, picture A62387, a square-on front view. The page prints no size; scale and lean (0.310 mm per dot, 15.8 degrees) come from the crank center and four holes in the front of the block, good to about 2 %"
+    },
+    {
+     "what": "Plate beside the body: length along the shaft",
+     "book": "",
+     "measured": "44",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": "A front view cannot show it"
+    },
+    {
+     "what": "Seat of the stud nuts",
+     "book": "at least 13.5",
+     "measured": "13.9",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "The ear follows RM915E 14-141 and lines up with the front one. The body follows the opened unit on RM917E 19-7, which is about 10 mm smaller than the one drawn on the engine.",
+   "shape": "Body, ear and the plate beside the body follow the front view RM915E 14-141.",
    "eye": [
     "Windows, posts, wall thickness"
    ],
    "fix": "",
-   "sign": "1184698/7192153/-94481/-62005/-10128/71796/76168/69017"
+   "sign": "1252633/6343339/-94451/-66995/-10136/67058/72862/69012"
   },
   {
    "id": "alt_bush",
@@ -522,7 +587,7 @@
     "Size"
    ],
    "fix": "",
-   "sign": "2837/46428/-6720/-6720/0/6720/6720/4500"
+   "sign": "2285/38636/-5680/-5680/0/5680/5680/4500"
   },
   {
    "id": "alt_seal",
@@ -554,7 +619,7 @@
     "Shape and size"
    ],
    "fix": "",
-   "sign": "4332/60825/-4400/-6000/-5000/3602/6000/5000"
+   "sign": "4831/62699/-4400/-6000/-5000/4376/6000/5000"
   },
   {
    "id": "alt_post",
@@ -651,6 +716,15 @@
      "class": "drawing",
      "ok": true,
      "src": "RM917E 19-7"
+    },
+    {
+     "what": "Joined to winding, diodes and plates",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Joins the winding ends to the diodes with four forked clamps; their screws lie along the shaft, as drawn.",
@@ -658,28 +732,46 @@
     "Shape and size"
    ],
    "fix": "",
-   "sign": "111480/1110192/-51146/-53063/-2800/49337/32537/11100"
+   "sign": "119001/1167359/-53186/-55262/-2800/51279/32537/11100"
   },
   {
    "id": "alt_rect_pos",
    "verdict": "unconfirmed",
    "sizes": [
     {
-     "what": "Length of the charge stud",
-     "book": "45 +/-4",
-     "measured": "44.9",
+     "what": "Tip of the charge stud: height over the shaft center, in the unit’s own upward direction",
+     "book": "73.6 +/-2",
+     "measured": "73.6",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM917E 19-7, scaled on the 120 mm body, which comes from the printed 14.3 mm slip ring on 19-12; the pulley then comes to 65 mm, as the catalog says; good to about 5 %"
+     "src": "RM915E 14-141, picture A62387, a square-on front view. The page prints no size; scale and lean (0.310 mm per dot, 15.8 degrees) come from the crank center and four holes in the front of the block, good to about 2 %"
+    },
+    {
+     "what": "Sideways place of the stud",
+     "book": "-26 to -28",
+     "measured": "-26",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-141, picture A62387, a square-on front view. The page prints no size; scale and lean (0.310 mm per dot, 15.8 degrees) come from the crank center and four holes in the front of the block, good to about 2 %"
+    },
+    {
+     "what": "Length from the tip to the middle of the hole in its foot",
+     "book": "56 +/-5",
+     "measured": "48.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "RM917E 19-7, scaled on Toyota’s printed 14.3 mm slip ring (19-12); an oblique view. That is the other alternator, so this is a hint only"
     }
    ],
-   "shape": "Curved plate with a long charge stud pointing out sideways, thick at the foot and threaded over its outer half, as drawn.",
+   "shape": "Curved plate with a long charge stud pointing out sideways, thick at the foot and threaded, as drawn. Its tip is where the front view shows it.",
    "eye": [
     "Plate shape and size"
    ],
    "fix": "",
-   "sign": "50313/579257/-40465/-40402/-3506/39748/77003/5700"
+   "sign": "46741/571931/-40465/-40402/-3007/39748/73603/4802"
   },
   {
    "id": "alt_rect_screw",
@@ -740,7 +832,7 @@
     "The three brass terminals and where they lead"
    ],
    "fix": "",
-   "sign": "249385/1351902/-19000/-9130/-14500/51063/69996/11001"
+   "sign": "260868/1377846/-19200/-9130/-14500/51063/74427/11001"
   },
   {
    "id": "alt_reg_screw",
@@ -905,7 +997,7 @@
     "Openings"
    ],
    "fix": "",
-   "sign": "234661/4041844/-55579/-55158/-19600/55696/54896/16800"
+   "sign": "258047/4481561/-60069/-59658/-19600/60222/59440/16800"
   },
   {
    "id": "alt_plate_terminal",
@@ -946,7 +1038,7 @@
     "Size"
    ],
    "fix": "",
-   "sign": "2837/46428/-6720/-6720/0/6720/6720/4500"
+   "sign": "2285/38636/-5680/-5680/0/5680/5680/4500"
   },
   {
    "id": "alt_cover_bolt",
@@ -976,18 +1068,64 @@
     "Size"
    ],
    "fix": "",
-   "sign": "6099/67393/-6720/-6719/-14003/6719/6720/4960"
+   "sign": "5492/59643/-5678/-5678/-14003/5678/5678/4960"
   },
   {
    "id": "alt_terminal_insulator",
    "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Stepped sleeve on the charge stud. The sleeve Toyota draws above the stud has this kind of shape, but carries the name of the brush cover.",
+   "sizes": [
+    {
+     "what": "Upper end, height over the shaft center",
+     "book": "63 +/-2",
+     "measured": "63.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-141, picture A62387, a square-on front view. The page prints no size; scale and lean (0.310 mm per dot, 15.8 degrees) come from the crank center and four holes in the front of the block, good to about 2 %"
+    },
+    {
+     "what": "Bare stud above it",
+     "book": "10.7 +/-1",
+     "measured": "10.6",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-141, picture A62387, a square-on front view. The page prints no size; scale and lean (0.310 mm per dot, 15.8 degrees) come from the crank center and four holes in the front of the block, good to about 2 %"
+    },
+    {
+     "what": "Height compared with its greatest width",
+     "book": "1.37 +/-0.1",
+     "measured": "1.23",
+     "unit": "times",
+     "class": "drawing",
+     "ok": null,
+     "src": "RM917E 19-7; compared inside the drawing, so no scale is needed. That is the other alternator; the upper end is fixed by the front view and the lower end by the parts around it, so a little less is acceptable"
+    },
+    {
+     "what": "Flange at the upper end",
+     "book": "24.5 +/-3, wider than the body below it",
+     "measured": "24.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 19-7, scaled on Toyota’s printed 14.3 mm slip ring (19-12); an oblique view"
+    },
+    {
+     "what": "Bore of the sleeve against the thick foot of the stud, over the lowest 4 mm",
+     "book": "bore wider than the foot",
+     "measured": "bore 9.2, foot 8.8",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "As Toyota draws it: narrow neck below, round body, wide flange with a cup on top (RM917E 19-7, under the name “Brush Holder Cover”), and its upper end is where the front view shows it. It slides onto the stud without touching.",
    "eye": [
     "All sizes"
    ],
    "fix": "",
-   "sign": "77006/387543/-12304/-12304/0/12304/12304/33000"
+   "sign": "61108/353240/-12200/-12200/0/12200/12200/30000"
   },
   {
    "id": "alt_terminal_nut",
@@ -1001,6 +1139,15 @@
      "class": "toyota",
      "ok": true,
      "src": "RM917E 19-12"
+    },
+    {
+     "what": "Sits inside the cup of the sleeve",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Small nut.",
@@ -1016,10 +1163,10 @@
  ],
  "book_errors": [],
  "open": [
-  "The model mixes two alternators: ears and place come from the front view on the engine (RM915E 14-141), body and pulley from the opened unit (RM917E 19-7). On the engine the body is about 134 mm and the pulley 59 mm; the model has 124 and 65. A photo of the van’s own alternator from the pulley side, or a caliper on its pulley, settles it.",
+  "Toyota shows two different alternators for this engine: on the engine (RM915E 14-141) a body of about 134 mm with a 59 mm pulley, opened up (RM917E 19-7) a body of about 120 mm with a 65 mm pulley. The outside of the model follows the first. No page shows the inside of that one, so the inside follows the second, made larger to fit: its sizes are not confirmed.",
+  "No outside size is published. All sizes of the outside rest on one picture and are good to about 2 %. A caliper on the pulley and the body of the van’s own alternator settles it.",
   "How the regulator is joined to the windings, the battery terminal and the plug: no drawing on hand shows it, so its three brass terminals are guesses.",
   "These pages show the 2002 Camry alternator. The 2003 Sienna unit (27060-20080 or 27060-20090 in the listings) may differ in its ears. The owner’s own alternator, seen from the pulley end, settles it.",
-  "No outside size is published. Scale: slip ring 14.3 mm on RM917E 19-12 gives a body of about 120 mm; the same scale makes the pulley 65 mm on 19-7, as the catalog says.",
   "To settle it in the van’s own manual (RM954U): Volume 2, Charging, “Generator”: the components picture shows the ears and the connector of this unit; brush length and slip ring size are in the same pages."
  ]
 }

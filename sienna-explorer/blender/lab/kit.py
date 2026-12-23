@@ -151,6 +151,8 @@ def _cap(f, hub):
 
 
 HEX = {5: .008, 6: .010, 7: .011, 8: .012, 10: .014, 11: .017, 12: .017, 14: .019, 16: .021}      # head size across the flats by thread size, as Toyota usually fits
+FLANGE = {8: .0179, 10: .0218, 12: .0260}                                            # across the flange under a bolt head or nut, by thread size: the metric standard for flange bolts (DIN 6921). Toyota's drawings of M8 and M10 bolts show 1.55 to 1.65 times the hexagon
+flange_r = lambda mm, af: max(FLANGE.get(mm, af * 1.42), af * 1.24) / 2               # smaller sizes 1.42 times the hexagon: M6 14.2 mm, as on a coil bolt in RM915E 14-199 (12 to 16)
 PITCH = {4: .0007, 5: .0008, 6: .001, 7: .001, 8: .00125, 10: .00125, 11: .00125, 12: .00125, 14: .0015, 16: .0015}
 
 
@@ -174,7 +176,8 @@ def screwbolt(d, length, pitch=None, threaded=None, head='flange', af=None, h=No
             hx -= turn([(0, h - .0004), (af * .30, h - .0004), (af * .34, h + .001), (0, h + .001)], n=24)
         body.append(hx)
         if head == 'flange':
-            body.append(turn([(0, 0), (af * .80, 0), (af * .84, f0 * .6), (af * .80, f0 * 1.3), (af * .60, f0 * 2.3), (0, f0 * 2.3)], n=36))
+            w = flange_r(mm, af)
+            body.append(turn([(0, 0), (w - .0003, 0), (w, f0 * .5), (w - .0002, f0 * 1.1), (af * .59, f0 * 2.0), (0, f0 * 2.0)], n=36))
     elif head == '12pt':
         h = h or d
         body.append((U(cyl((0, 0, 0), (0, 0, h), r, n=6), place(cyl((0, 0, 0), (0, 0, h), r, n=6), (0, 0, 0), rot('z', 30))) ^ turn([(0, -.001), (r * 1.02, -.001), (r * 1.02, h - r * .12), (r * .86, h), (0, h)], n=36)))
@@ -198,7 +201,8 @@ def hexnut(d, pitch=None, af=None, h=None, flange=True, n=28):
     r = af / math.sqrt(3)
     m = cyl((0, 0, 0), (0, 0, h), r, n=6) ^ turn([(0, -.001), (r * 1.02, -.001), (r * 1.02, h - r * .16), (r * .82, h), (0, h)], n=36)
     if flange:
-        m += turn([(0, 0), (af * .84, 0), (af * .84, af * .08), (af * .60, af * .22), (0, af * .22)], n=36)
+        w = flange_r(mm, af)
+        m += turn([(0, 0), (w, 0), (w, af * .08), (af * .59, af * .19), (0, af * .19)], n=36)
     return m - thread(d, pitch or PITCH[mm], -.002, h + .002, n, inner=True) - turn([(0, h - d * .05), (d * .5, h - d * .05), (d * .56, h + .0002), (0, h + .0002)], n=n)
 
 

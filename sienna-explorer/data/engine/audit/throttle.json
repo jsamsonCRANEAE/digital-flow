@@ -4,7 +4,7 @@
  "pieces": [
   {
    "id": "throttle_body",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Bore",
@@ -32,16 +32,25 @@
      "class": "eye",
      "ok": null,
      "src": "See the gasket"
+    },
+    {
+     "what": "Metal beside the two upper bolt holes, at the top edge",
+     "book": "enough to carry the whole bolt head, about 9 mm from the middle of the hole",
+     "measured": "0.9 mm of metal; the edge lies 5.3 mm from the middle of the hole",
+     "unit": "",
+     "ok": false,
+     "src": "RM915E 10-18, picture A60482 (Camry) shows metal all round both bolts; the size follows from the bolt head",
+     "class": "derived"
     }
    ],
-   "shape": "No Toyota picture of the van’s throttle was found. Square flange with four corner fastenings, round inlet and coolant pipes below agree in kind with the Camry body. The Camry body has a motor and is laid out differently: there the shaft sits closer to the plenum.",
+   "shape": "To correct: the upper edge of the model’s flange is cut off so close to the two bolt holes that the bolt heads hang over it, which cannot be so. No Toyota picture of the van’s throttle was found. Square flange with four corner fastenings, round inlet and coolant pipes below agree in kind with the Camry body. The Camry body has a motor and is laid out differently: there the shaft sits closer to the plenum.",
    "eye": [
     "Bore 59 mm",
     "All outer shapes",
     "Idle valve tower on top",
     "Place of the coolant and vacuum pipes"
    ],
-   "fix": "",
+   "fix": "Round the two upper corners the way the lower two are, with metal to about 9 mm round each hole. Idle valve and its seat must stay clear of it.",
    "sign": "1575849/6631037/-69740/-44839/-2/44812/40805/64202"
   },
   {
@@ -96,15 +105,33 @@
      "class": "toyota",
      "ok": true,
      "src": "RM915E 10-17 (2002 Camry, electric throttle). One parts seller gives 19.5 for this engine; other models are listed at 29 and 11"
+    },
+    {
+     "what": "Flange under the head, across",
+     "book": null,
+     "measured": 17.9,
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": "General size from the metric standard for flange bolts (DIN 6921), not from a Toyota page. Compared with RM915E 14-141 and the picture of the steering pump bolts (A62382), hexagon against flange inside the drawing, so no scale is needed: there the flange is 1.55 to 1.72 times the hexagon; here it is 1.49, a little under them"
+    },
+    {
+     "what": "Flange covers the hole and rests on its seat",
+     "book": "all round",
+     "measured": "open over a quarter, the body ends there",
+     "unit": "",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale",
+     "class": "derived"
     }
    ],
-   "shape": "Two long flange bolts at the top, as Toyota draws them for the Camry.",
+   "shape": "Two long flange bolts at the top, as Toyota draws them for the Camry. Now hangs over the upper edge of the throttle body; that is a fault of the body, not of the bolt.",
    "eye": [
     "M8",
     "Length 50 mm"
    ],
    "fix": "",
-   "sign": "35024/235055/-10080/-10080/-50000/10080/10080/7440"
+   "sign": "33431/222934/-8950/-8950/-50000/8950/8950/7440"
   },
   {
    "id": "throttle_nut",
@@ -127,6 +154,24 @@
      "class": "toyota",
      "ok": true,
      "src": "RM915E 10-17 (2002 Camry, electric throttle)"
+    },
+    {
+     "what": "Flange under the head, across",
+     "book": null,
+     "measured": 17.9,
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": "General size from the metric standard for flange bolts (DIN 6921), not from a Toyota page. Compared with RM915E 14-141 and the picture of the steering pump bolts (A62382), hexagon against flange inside the drawing, so no scale is needed: there the flange is 1.55 to 1.72 times the hexagon; here it is 1.49, a little under them"
+    },
+    {
+     "what": "Flange covers the hole and rests on its seat",
+     "book": "all round",
+     "measured": "all round",
+     "unit": "",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale",
+     "class": "derived"
     }
    ],
    "shape": "Two flange nuts at the bottom, as Toyota draws them for the Camry.",
@@ -135,7 +180,7 @@
     "Outer size"
    ],
    "fix": "",
-   "sign": "9605/108261/-10080/-10080/0/10080/10080/7200"
+   "sign": "8122/95322/-8950/-8950/0/8950/8950/7200"
   },
   {
    "id": "throttle_stud",
@@ -183,13 +228,32 @@
   {
    "id": "cable_bracket_bolt",
    "verdict": "unconfirmed",
-   "sizes": [],
+   "sizes": [
+    {
+     "what": "Flange under the head, across",
+     "book": null,
+     "measured": 11.4,
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": "General size from the metric standard for flange bolts (DIN 6921), not from a Toyota page"
+    },
+    {
+     "what": "Flange covers the hole and rests on its seat",
+     "book": "all round",
+     "measured": "all round",
+     "unit": "",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale",
+     "class": "derived"
+    }
+   ],
    "shape": "Guess.",
    "eye": [
     "Whole piece"
    ],
    "fix": "",
-   "sign": "5590/62946/-6720/-6720/-11500/6720/6720/4960"
+   "sign": "4973/55248/-5680/-5680/-11500/5680/5680/4960"
   },
   {
    "id": "stop_screw",
@@ -360,13 +424,32 @@
   {
    "id": "throttle_drum_nut",
    "verdict": "unconfirmed",
-   "sizes": [],
+   "sizes": [
+    {
+     "what": "Flange under the head, across",
+     "book": null,
+     "measured": 14.2,
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": "General size from the metric standard for flange bolts (DIN 6921), not from a Toyota page"
+    },
+    {
+     "what": "Flange covers the hole and rests on its seat",
+     "book": "all round",
+     "measured": "all round",
+     "unit": "",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale",
+     "class": "derived"
+    }
+   ],
    "shape": "Guess.",
    "eye": [
     "Whole piece"
    ],
    "fix": "",
-   "sign": "4749/62933/-8400/-8400/0/8400/8400/4200"
+   "sign": "3676/50799/-7100/-7100/0/7100/7100/4200"
   },
   {
    "id": "return_spring_outer",

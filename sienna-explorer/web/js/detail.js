@@ -98,8 +98,11 @@ vec3 surfaceSlope(float k,vec3 p,float px){
   else if(k>10.5){f=420.;a=vec2(.07,.05);}
   else if(k>9.5){f=300.;a=vec2(.03,.02);}
   else return vg(p*.9)*.004+vg(p*38.)*.006*smoothstep(.02,.004,px);
+  bool molded=k>2.5&&k<3.5,painted=k>10.5&&k<11.5;
+  if(molded||painted)a*=mix(.16,1.,smoothstep(.00012,.00040,px));    // up close the coarse grain gives way to the fine texture of the mold
   a*=vec2(smoothstep(.9,.25,px*f),smoothstep(.9,.25,px*f*2.7));
   vec3 g=vec3(0.);
+  if(molded&&px<.00026)g+=vg(p*3600.+4.)*.055*smoothstep(.9,.25,px*3600.);
   if(a.x>.0005)g+=vg(p*f)*a.x;
   if(a.y>.0005)g+=vg(p*f*2.7+9.)*a.y;
   return transpose(mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6))*g;

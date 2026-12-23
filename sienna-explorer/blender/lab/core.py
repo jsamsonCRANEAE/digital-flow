@@ -59,7 +59,7 @@ def letters(text, h, deep):
 
 
 def split(m, core):
-    """The part of m inside core, and the rest: one solid in two finishes."""
+    """The part of m inside core, and the rest: one solid in two finishes. Thin m before, never the two parts after: that would leave hairline cracks between them."""
     return m ^ core, m - core
 
 
@@ -123,6 +123,7 @@ PUMP_14 = [(.1280, .0925)]                                      # sizes by place
 TENS_B = [(.1508, .1056), (.1322, .0622)]                     # two eyes on the pump's arm that carry the belt tensioner; the lower bolt goes on into the block
 TENS_U = V(-.829, 0, .559) / math.hypot(.829, .559)              # which way the tensioner's rod points
 TENS_O = V(.1793, .4330, .0542)                                # closed end of the tensioner, on its axis: both worked out from the two eyes and the section on NCF209E EG-57
+PUMP_PIN = [(.0928, .0276), (-.1216, -.0071)]                  # two pins between pump and block. The second lies 13.6 mm from the outermost bolt and 7 mm lower on both of Toyota's views (RM917E 14-13 and 14-14)
 PIVOT, PIVOT_Y = (.0501, .0406), .4220                         # boss on the pump for the pivot bolt of the No. 1 idler, and the plane of its face
 IDLE_B = [(.0210, .2090), (-.0043, .2164)]                      # bracket of the No. 2 idler, M8: the first place from the bolt head on RM917E 14-2 and the open ear of the pump on RM915E 16-33, the second its likely partner in the block (RM917E 14-61)
 COVER1 = [(.0391, -.0477), (-.0340, -.0488), (-.0508, .0433)]   # bosses on the pump: the lower timing cover, and the belt plate on the middle one
@@ -167,6 +168,19 @@ def bare(m, holes, wall=.0012):
     return [f'M{holes[i][2] * 1000:g} hole at {np.round(V(*holes[i][0]) * 1000, 1).tolist()}: wall missing about {min(u for u, _ in w) * 1000:.0f} to {max(u for u, _ in w) * 1000:.0f} mm deep, {sum(v for _, v in w):.1f} mm3' for i, w in out.items()]
 
 
+
+def reach(wet, own=(), past=.0010):
+    """Screws that go where they should not: no thread, nor the hole it needs (`past` its end), may enter an oil or water passage. wet: [(name, solid in the van's frame)], own: ids that belong there. Looks at every piece loaded so far. Returns lines of text."""
+    out = []
+    for p in list(kit.PIECE.values()):
+        if p['thread'] and p['id'] not in own:
+            m, a = U([q for q, _ in kit.geo_of(p['id'])]), kit.ASM[p['asm']]
+            z = m.bounding_box()[2]
+            probe = cyl((0, 0, z - past), (0, 0, z + p['thread'][2]), p['thread'][0] / 2, n=16)
+            for n, T in enumerate(p['at']):
+                q = put(probe, a['places'][0] @ (a['lean'][0] if p['lean'] and a['lean'] else np.eye(4)) @ T)
+                out += [f"{p['asm']}.{p['id']} {n + 1} or its hole enters {w}: {v:.1f} mm3" for w, s in wet if (v := (q ^ s).volume() * 1e9) > .5]
+    return out
 
 
 class Space:

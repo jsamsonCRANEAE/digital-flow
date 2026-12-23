@@ -1,5 +1,5 @@
-// Drives the viewer the way a person would. Run: node tests/viewer.test.js [desktop | panels | engine | phone]   (needs Playwright with Chromium)
-// With no name it runs all four, one after the other. They do not depend on each other, so they can also run side by side.
+// Drives the viewer the way a person would. Run: node tests/viewer.test.js [desktop | panels | engine | factory | phone]   (needs Playwright with Chromium)
+// With no name it runs all five, one after the other. They do not depend on each other, so they can also run side by side.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', 'web');
@@ -23,7 +23,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     await p.goto(url);
     await p.waitForFunction(() => window.sienna, null, { timeout: 60000 });
     // step time by hand so a slow software renderer cannot make the test flaky
-    await p.evaluate(() => { const a = sienna; a.renderer.setAnimationLoop(null); let t = performance.now(); a.run = s => { const r = a.look.render; a.look.render = () => {}; for (let i = 0; i < s * 20; i++) a.frame(t += 50); a.look.render = r; a.touch(); a.frame(t += 50); }; });
+    await p.evaluate(() => { const a = sienna; a.renderer.setAnimationLoop(null); let t = performance.now(); a.run = s => { const r = a.look.render; const q = a.factory.draw; a.look.render = a.factory.draw = () => {}; for (let i = 0; i < s * 20; i++) a.frame(t += 50); a.look.render = r; a.factory.draw = q; a.touch(); a.frame(t += 50); }; });
     return { p, errs, run: s => p.evaluate(s => sienna.run(s), s) };
   };
 
@@ -261,6 +261,51 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     ok(await p.locator('#lablist button').count() >= 2, 'a piece can be found by name');
     await p.click('#tab-van'); await run(1);
     ok(await p.evaluate(() => !sienna.lab.on && sienna.look.scene === sienna.scene && sienna.look.pass.camera === sienna.camera && getComputedStyle(document.querySelector('#mode')).display !== 'none'), 'the van is back when you leave the bench');
+    ok(!errs.length, 'no errors in the console', errs.join(' | '));
+    await p.context().close();
+  }
+
+  if (!only || only === 'factory') {
+    // the factory: block vans on a line where every position follows from the clock
+    const { p, errs, run } = await open({ viewport: { width: 900, height: 600 } });
+    await p.click('#tab-factory');
+    await p.waitForFunction(() => sienna.factory.state === 'ready' && sienna.factory.on, null, { timeout: 60000 }); await run(.5);
+    ok(await p.evaluate(() => { const f = sienna.factory; return Object.keys(f.group).length > 20 && f.cars.length === 12; }), 'the hall and twelve block vans load');
+    ok(await p.evaluate(() => { const f = sienna.factory; for (let t = 0; t < 27; t += .25) { const k = Array.from({ length: 12 }, (_, j) => f.car(j, t).k); if (new Set(k).size !== 12) return false; } return true; }), 'every station always has exactly one van');
+    const gap = await p.evaluate(() => { const f = sienna.factory; let m = 99; for (let t = 0; t < 9; t += .05) { const x = Array.from({ length: 12 }, (_, j) => f.car(j, t)).filter(c => c.k > 0).map(c => c.x).sort((a, b) => a - b); for (let i = 1; i < x.length; i++) m = Math.min(m, x[i] - x[i - 1]); } return m; });
+    ok(gap > 5.2, 'vans never touch each other', String(gap));
+    const jump = await p.evaluate(() => {                 // one van from the press to the door, 30 pictures a second: nothing that shows may move faster than 8 m/s
+      const f = sienna.factory, last = {}, bad = {};
+      for (let t = 0; t < 108; t += 1 / 30) {
+        const c = f.car(0, t);
+        for (const g in f.group) { const d = f.load(g, c), l = last[g]; if (d && l) { const v = Math.hypot(c.x + d[0] - l[0], d[1] - l[1], d[2] - l[2]) * 30; if (v > 8 && c.k > 0) bad[g] = [+t.toFixed(2), +v.toFixed(1)]; } last[g] = d && [c.x + d[0], d[1], d[2]]; }
+      }
+      return bad;
+    });
+    ok(!Object.keys(jump).length, 'no part of the van ever jumps', JSON.stringify(jump));
+    const reach = await p.evaluate(() => { const f = sienna.factory; let far = 0, step = 0; const last = []; for (let t = 9; t < 27; t += 1 / 30) f.bots.forEach((b, i) => { const { p } = f.target(i, t); far = Math.max(far, Math.hypot(Math.hypot(p[0] - b.x, p[1] - b.y) - .48, p[2] - .9)); if (last[i]) step = Math.max(step, Math.hypot(...p.map((v, a) => v - last[i][a])) * 30); last[i] = p; }); return [far, step]; });
+    ok(reach[0] < 2.51 && reach[1] < 9, 'the robots reach everything they hold, without a jerk', String(reach));
+    const t0 = await p.evaluate(() => sienna.factory.t);
+    await run(1);
+    ok(await p.evaluate(t => sienna.factory.t > t + .9, t0), 'the line runs');
+    await p.getByRole('button', { name: 'Stop the line' }).click(); await run(1);
+    ok(await p.evaluate(() => { const f = sienna.factory, t = f.t; sienna.run(1); return f.t === t && !f.playing; }), 'it stops when told');
+    await p.getByRole('button', { name: 'Glass and seats' }).click(); await run(2);
+    ok(await p.evaluate(() => /windshield/.test(document.querySelector('#facsay').textContent) && document.querySelectorAll('#facsteps .on').length === 1), 'a station says what happens there');
+    const at = await p.evaluate(() => { const f = sienna.factory, c = f.cars.find(q => q.k === 6), v = f.camera.position.clone().set(c.x + 3.2, .95, .9).project(f.camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, c.j]; });
+    await p.mouse.click(at[0], at[1]); await run(2);
+    ok(await p.evaluate(() => sienna.factory.view) === 'ride', 'clicking a van rides with it');
+    await p.getByRole('button', { name: 'Start the line' }).click();
+    const off = await p.evaluate(() => { const f = sienna.factory; sienna.run(14); const c = f.car(f.ride); return Math.abs(f.orbit.target.x - (c.x + 1.5)); });
+    ok(off < .05, 'the camera stays with the van', String(off));
+    const calls = await p.evaluate(() => { sienna.factory.draw(); return sienna.renderer.info.render.calls; });
+    ok(calls < 90, 'the whole factory is drawn in few steps', String(calls));
+    await p.click('#tab-van'); await run(1);
+    ok(await p.evaluate(() => !sienna.factory.on && !sienna.mover.off && !document.body.classList.contains('fac')), 'leaving brings the workshop back');
+    // the clean CAD view
+    await p.click('#tab-look');
+    await p.getByRole('button', { name: 'CAD', exact: true }).click(); await run(.5);
+    ok(await p.evaluate(() => sienna.look.style) === 'cad', 'the CAD view turns on');
     ok(!errs.length, 'no errors in the console', errs.join(' | '));
     await p.context().close();
   }

@@ -3,7 +3,7 @@
     python labtool.py list [assembly]                       what is registered: copies, triangles, size in mm
     python labtool.py each out.png piece piece@40,20 ...    each piece on its own (a sheet; default two views each, or around,up)
     python labtool.py asm out.png assembly [40,20 ...]      the assembly put together, then moved apart, from each angle. Add =open or =closed for one of them, #id,id to leave pieces out
-    python labtool.py check [assembly ...]                  solids, step coverage, pieces that overlap, and pieces that hit something on the way out
+    python labtool.py check [assembly ...]                  solids, step coverage, pieces that overlap, pieces that hit something on the way out, and threads with no metal round them
     python labtool.py fit [assembly ...]                    the assemblies in the engine together: what runs into what between one and the next
     python labtool.py sign [assembly ...]                   a mark of each piece's shape, written into the inspector's report
 
@@ -15,6 +15,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent)]
 import numpy as np
 import kit
 from geo import arrays, corner_normals, U
+from manifold3d import CrossSection as CS, OpType
 
 NOT = {'kit', 'labtool', 'export', 'films'}
 
@@ -124,11 +125,79 @@ def fit(args):
                 z[0] += 1
                 if v > z[1]:
                     z[1:] = v, ((np.array(c[:3]) + c[3:]) / 2).round(4).tolist()
+    from core import reach
+    wet = [t for f, m in list(sys.modules.items()) if hasattr(m, 'passages') and (HERE / f'{f}.py').exists() for t in reach(m.passages(), getattr(m, 'OWN', ()))]      # a module names its oil and water passages in passages(), and the screws that belong there in OWN
+    for t in wet:
+        print('  WET ' + t)
     for (i, j, soft), (c, v, at) in sorted(seen.items(), key=lambda q: -q[1][1]):
         print(f"  {kit.PIECE[i]['asm']}.{i} / {kit.PIECE[j]['asm']}.{j}: {c} places, " + (f'share solid metal {v:.1f} mm thick' if soft else f'overlap, worst {v:.1f} mm3') + f' near {at}')
     if thin:
         print('  taken for a thread in its hole, though neither piece names the other in fits: ' + ', '.join(f'{i} / {j}' for i, j in thin))
-    print(f'{len(seen)} pairs to look at' if seen else 'the assemblies fit together')
+    print(f'{len(seen) + len(wet)} things to look at' if seen or wet else 'the assemblies fit together')
+
+
+def standing(only=()):
+    """Every copy of every piece where it stands in the engine: (piece, copy, 4x4)."""
+    for p in list(kit.PIECE.values()):
+        a = kit.ASM[p['asm']]
+        for q, T in enumerate(a['places']):
+            if not only or (p['asm'] in only and q == 0):
+                T = T @ a['lean'][q] if p['lean'] and a['lean'] else T
+                yield from ((p, n, T @ p['at'][n]) for n in range(len(p['at'])))
+
+
+def others(a):
+    """Bring in the modules not loaded yet: a stud of one assembly often sits in a piece of another."""
+    for f in sorted(HERE.glob('*.py')):
+        if f.stem not in NOT and f.stem not in sys.modules:
+            try:
+                importlib.import_module(f.stem)
+            except Exception as e:                              # somebody is at work on that one
+                print(f'  could not load {f.stem} to look for threads in it: {type(e).__name__} {e}')
+
+
+def held(id, T, around):
+    """How a thread sits: millimeters of its length that engage in metal with a wall round it, and millimeters where the wall is missing. around: [(solid, 4x4)]"""
+    p, own = kit.PIECE[id], ONE[id]
+    d, pitch, _ = p['thread']
+    ring = lambda r0, r1: CS.circle(r1, 48) - CS.circle(max(r0, 1e-5), 48)
+    inner, wall, core, rim = ring(d / 2 - .45 * pitch, d / 2 - .1 * pitch), ring(d / 2 + .0003, d / 2 + .0011), ring(d / 2 - .65 * pitch - .0006, d / 2 - .65 * pitch), ring(d / 2 + .0002, d / 2 + .0008)
+    part = lambda c, k: (c ^ k).area() / k.area()
+    z0, z1 = own.bounding_box()[2], own.bounding_box()[5]
+    box = CS.square([d + .004] * 2, True).extrude(z1 - z0).translate([0, 0, z0])
+    near = [q for m, W in around if not (q := kit.put(m, np.linalg.inv(T) @ W) ^ box).is_empty()]
+    good = thin = 0
+    n = max(6, round((z1 - z0) / .001))
+    for z in z0 + (np.arange(n) + .5) * (z1 - z0) / n:
+        me = own.slice(float(z))
+        male = part(me, core) > .9
+        if not male and part(me, rim) < .9:
+            continue
+        c = CS.batch_boolean([q.slice(float(z)) for q in near], OpType.Add) if near else CS()
+        if part(c, inner) > .3:
+            if male and part(c, wall) < .9:
+                thin += (z1 - z0) / n
+            else:
+                good += (z1 - z0) / n
+    return good * 1000, thin * 1000
+
+
+def loose(a):
+    """Threads of an assembly that are not screwed into anything, or whose hole breaks out through the side of its boss."""
+    out = {}
+    for full in (False, True):
+        todo = [(p, n, T) for p, n, T in standing([a]) if p['thread'] and (not full or (p['id'], n) in out)]
+        if full and todo:
+            others(a)
+        S = [(p, n, T, np.array(kit.put(ONE[p['id']], T).bounding_box())) for p, n, T in standing()] if todo else []
+        for p, n, T in todo:
+            b = np.array(kit.put(ONE[p['id']], T).bounding_box())
+            good, thin = held(p['id'], T, [(ONE[q['id']], W) for q, k, W, c in S if (q['id'], k) != (p['id'], n) and (b[:3] < c[3:]).all() and (c[:3] < b[3:]).all()])
+            out[p['id'], n] = good, thin
+            if good > .7 * p['thread'][2] * 1000 and thin < 1.5:
+                del out[p['id'], n]
+    for (i, n), (good, thin) in out.items():
+        yield f"{i} {n}: of {kit.PIECE[i]['thread'][2] * 1000:.1f} mm of thread {good:.1f} sit in solid metal" + (f', and over {thin:.1f} mm the hole breaks out through the side' if thin >= 1.5 else '')
 
 
 def check(args):
@@ -202,6 +271,9 @@ def check(args):
                 for (i, j), (v, d) in hit.items():
                     print(f"  IN THE WAY step {n_ + 1} \"{s['do'][:50]}\": {i} runs into {j}, {v:.1f} mm3 after moving {d} mm")
                     bad += 1
+        for w in loose(a):
+            print('  THREAD', w)
+            bad += 1
         mod = next((sys.modules[m] for m in needed('check', [a]) if m in sys.modules), None)
         if hasattr(mod, 'moves') and mod not in tried:      # a module may turn its own mechanism: moves() returns what is wrong
             tried.append(mod)

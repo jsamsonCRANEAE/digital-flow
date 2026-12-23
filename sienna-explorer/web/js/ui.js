@@ -33,7 +33,7 @@ export class UI {
     this.sys = '';
     try { this.meas = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { this.meas = {}; }
     app.van.measured = this.meas;
-    const tabs = [['van', 'Van'], ['wrench', 'Wrench'], ['engine', 'Engine'], ['stories', 'Stories'], ['look', 'Look'], ['parts', 'Parts']];
+    const tabs = [['van', 'Van'], ['wrench', 'Wrench'], ['engine', 'Engine'], ['factory', 'Factory'], ['stories', 'Stories'], ['look', 'Look'], ['parts', 'Parts']];
     $('#tabs').append(...tabs.map(([k, t]) => h('button', { type: 'button', role: 'tab', id: 'tab-' + k, 'data-k': k, 'aria-controls': 'body', onclick: () => this.open(k) }, t)));
     $('#tabs').addEventListener('keydown', e => {
       const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
@@ -64,7 +64,8 @@ export class UI {
   open(k) {
     const same = k === this.tab;
     this.tab = k;
-    if ((k === 'wrench' || k === 'engine') && this.app.story) this.app.stop(true);
+    if ((k === 'wrench' || k === 'engine' || k === 'factory') && this.app.story) this.app.stop(true);
+    if (k === 'factory') { this.app.lab.leave(); this.app.factory.enter(); } else this.app.factory.leave();
     if (k === 'engine') this.app.lab.enter(); else if (k !== 'look') this.app.lab.leave();
     if (k === 'wrench' || k === 'van' || k === 'stories') this.app.shop.enter(k === 'wrench');
     if (this.sheet === 'min') this.setSheet('half');
@@ -116,6 +117,7 @@ export class UI {
   }
 
   engine() { return this.app.lab.panel(); }
+  factory() { return this.app.factory.panel(); }
 
   // ---- ray tracing -----------------------------------------------------------------------------------------------
   rays(on) {
@@ -262,7 +264,7 @@ export class UI {
     const count = {};
     for (const p of van.parts.values()) { const s = van.srcOf(p); count[s] = (count[s] ?? 0) + 1; }
     return [
-      h('div', {}, h('h3', {}, 'Style'), h('div', { class: 'seg in', role: 'group', 'aria-label': 'Style' }, [['photo', 'Photo'], ['ink', 'Ink'], ['blueprint', 'Blueprint']].map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(look.style === k), onclick: () => this.app.style(k) }, t)))),
+      h('div', {}, h('h3', {}, 'Style'), h('div', { class: 'seg in', role: 'group', 'aria-label': 'Style' }, [['photo', 'Photo'], ['cad', 'CAD'], ['ink', 'Ink'], ['blueprint', 'Blueprint']].map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(look.style === k), onclick: () => this.app.style(k) }, t)))),
       h('div', {},
         !lab.on && sw(van.xray, 'See through the body', 'Panels and glass turn to outlines', v => { van.xray = v; van.look(); }),
         !lab.on && sw(van.truth, 'Truth colors', 'Shows where each size came from', v => { van.truth = v; van.look(); this.draw(); }),
