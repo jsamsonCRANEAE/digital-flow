@@ -82,12 +82,13 @@ Beside it is the light in the room, which changes both pictures:
 | Workshop | Ceiling lights all round and a wide main light, so shadows are soft |
 | Daylight | A clear sky and a sun of the real width (half a degree), so shadows are sharp near an edge and blur with distance |
 | Lights out | Almost nothing but the panel's own lamps, screens and exit signs, with the exposure opened up as a camera would |
+| Your lamps (Lab only) | The lamps in the project with their measured light, and nothing else. White paper under 500 lux looks white |
 
 It runs on the graphics card through WebGL 2, with no plug-in. Speed depends on the card: a laptop takes longer to settle than a workstation, and the page stays usable either way. If the browser cannot do it, the button says so and nothing else changes.
 
 **How it is checked.** `node tests/light/check.cjs` (needs Playwright) compares raw light values, before any smoothing, with answers from outside this code. A white ball in an evenly lit white room must send back all the light that reaches it: the matt, mirror and clear-coated balls return 99.9 % or more. A scene with a sun, sky, lamp, matt box and rough metal ball is compared with Blender Cycles: at 128 passes the total light agrees within 0.5 %, and blocks of the picture differ by 0.4 % on average.
 
-**What it does not do.** Lamp and room brightness are set to look right, not from photometric data, so do not read lux from it. Clear covers do not bend light. Very bright bounced light is capped to keep speckle down, which loses a little of it. A smoothing step hides the noise in early passes and fades out as the noise does.
+**What it does not do.** Except under Your lamps, brightness is set to look right, so do not judge light levels by it; the Light tab gives lux. Clear covers do not bend light. Very bright bounced light is capped to keep speckle down, which loses a little of it. A smoothing step hides the noise in early passes and fades out as the noise does.
 
 ## What you can do in Lab
 
@@ -102,6 +103,7 @@ It runs on the graphics card through WebGL 2, with no plug-in. Speed depends on 
 | Find the most the lab can finish, and how long units take on the way there | Limit |
 | Air and unit temperature, ramp the chamber really manages, shaker force and stroke | Test physics |
 | Clearances, exits, doors, power, cooling, floor load, nitrogen and oxygen; shorter walks | Layout check |
+| Lux at each bench from the lamp makers' test files, checked against your light meter, with fixes compared | Light |
 | Save versions and compare them side by side | Compare |
 
 Start with **Check against your lab** on the right: type in what the lab really finishes a week. If the model disagrees, fix the model before you trust its advice.
@@ -116,6 +118,24 @@ The sample labs use real equipment with **made-up times, yields and staffing**. 
 - **Shakers.** Force is moving weight times g rms. Stroke and speed come from integrating the spectrum.
 - **Oxygen.** Room air is treated as well mixed, for steady use and for a whole dewar spilling.
 - **Checked against** textbook queueing results (M/M/1, M/D/1, M/M/3), Little's law and machine availability. The TestEquity chambers are fitted to the transition times in TestEquity's manuals. Starting from 85 °C the 1027C repeats the published pull-down with an 80 lb load within 12 %, and an empty one within 17 %. Pull-down of an empty chamber from room temperature is the weakest match, up to 30 % off.
+
+### Light at each bench
+
+The **Light** tab works out the lux where people work: on top of benches, and on the front of machines that are loaded or read from the front. Six lamps come with the app as the maker's own IES files, unchanged; load your own lamp's `.ies` file for the light you really have.
+
+- **How.** Straight light is taken from the measured candela in each direction, with long lamps cut into short pieces and shadows cast by the equipment, which is modelled as boxes. Then light is bounced between the walls, ceiling, floor and equipment until it settles.
+- **Your meter settles it.** Two numbers in any such sum are guesses: how much light surfaces send back, and how much of it age and dirt have taken (80 % is assumed to be left). Type in meter readings and the tab works out the second one for your room, and names a bench that does not fit the rest.
+- **Fixes** are tried in full, not estimated: a lamp over each dark bench, a brighter ceiling, or both, with watts and energy for your hours.
+
+How it is checked:
+
+| Against | Result |
+|---|---|
+| Exact answers (`tests/lux.test.ts`) | Point, line and square lamps, closed rooms, shadows |
+| The makers' reports (`tests/lux-maker.test.ts`) | Total light within 0.6 %. Share of light that reaches the work in an empty room, 48 cases: 2 % higher here on average, 7 % at most |
+| Radiance, from Lawrence Berkeley National Laboratory (`tests/light/radiance.py`) | The first sample lab, 14 places and 21 lamps: within 2.2 % at every place. Four small rooms: within 5.4 % everywhere, most within 2 %. The app makes no use of Radiance; its answers are stored for the test |
+
+**Read with care.** The six files say the maker scaled them from a lab test, which is common for a family of lamps but is not a test of that exact model. Light levels for each kind of work come from standards that are sold, so they were read from pages that quote them, and EN 12464-1:2011 has been replaced by a 2021 edition: confirm yours. Daylight, glare, flicker and colour are not covered. The project's machines and layout are boxes, so expect more error deep under a shelf than on an open bench.
 
 ### What the lab does not model
 
@@ -182,6 +202,7 @@ src/projects/  example panels and their tests
 src/scene/     3D geometry, wire routing, rendering
 src/lab/       lab floor, flow simulation, chamber and shaker physics, checks, improvement studies
 src/ui/        panel application and shared pieces
+src/lux/       lamp files, light in a room, lux at each bench
 src/rt/        ray tracing: scene gathering, shader, engine, room light
 src/quiet/     Quiet mode: the porcelain look, films and pauses
 art/           Blender scenes that Quiet mode is rendered from

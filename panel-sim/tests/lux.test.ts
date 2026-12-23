@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+import { candela, readIes, type Photo } from '../src/lux/ies';
+import { RoomLight, type RoomIn } from '../src/lux/room';
+
+/** A made-up lamp file with known answers. Used only to test the arithmetic. */
+export const file = (cd: (v: number, h: number) => number, o: { v?: number[]; h?: number[]; mult?: number; ballast?: number; size?: number[]; units?: number; lamps?: string; tilt?: string; type?: number } = {}) => { const v = o.v ?? Array.from({ length: 37 }, (_, i) => i * 5), h = o.h ?? [0]; return ['IESNA:LM-63-2002', '[TEST] none', '[TESTLAB] none', '[MANUFAC] Test', '[LUMCAT] T1', '[LUMINAIRE] Made-up lamp', '[MORE] for tests', `TILT=${o.tilt ?? 'NONE'}`, `${o.lamps ?? '1 -1'} ${o.mult ?? 1} ${v.length} ${h.length} ${o.type ?? 1} ${o.units ?? 2} ${(o.size ?? [0, 0, 0]).join(' ')}`, `${o.ballast ?? 1} 1 40`, v.join(' '), h.join(', '), ...h.map(q => v.map(p => cd(p, q)).join(' '))].join('\r\n'); };
+const C = (d: number) => Math.cos((d * Math.PI) / 180), room = (m: Partial<RoomIn>): RoomIn => ({ w: 6, d: 5, h: 3, ceil: 0, wall: 0, floor: 0, blocks: [], lamps: [], ...m }), lamp = (p: Photo, x: number, y: number, z: number, turn = 0) => ({ p, x, y, z, turn, gain: 1 });
+
+describe('lamp files', () => {
+  it('adds up the light of a lamp that shines evenly all round: 4 pi candela is 4 pi lumens each', () => { const p = readIes(file(() => 100)); expect(p.lumens).toBeCloseTo(400 * Math.PI, 6); expect(p.claimed).toBeUndefined(); expect(p.name).toBe('Made-up lamp for tests'); expect(p.watts).toBe(40); });
+  it('adds up a flat glowing panel: pi lumens for each candela straight down', () => { const p = readIes(file(v => (v < 90 ? 1000 * C(v) : 0), { v: Array.from({ length: 181 }, (_, i) => i) })); expect(p.lumens / (1000 * Math.PI)).toBeCloseTo(1, 3); });
+  it('applies both multipliers, feet, and round openings', () => { const p = readIes(file(() => 10, { mult: 3, ballast: 0.5, units: 1, size: [-1, 0, 0], lamps: '2 500' })); expect(candela(p, 30, 0)).toBe(15); expect(p.open[0]).toBeCloseTo(0.3048, 9); expect(p.open[1]).toBeCloseTo(0.3048, 9); expect(p.round).toBe(true); expect(p.claimed).toBe(1000); });
+  it('uses the symmetry a file declares', () => {
+    const q = readIes(file((_, h) => h, { h: [0, 45, 90] })); for (const [phi, x] of [[30, 30], [150, 30], [210, 30], [330, 30], [90, 90], [270, 90], [-30, 30]]) expect(candela(q, 40, phi)).toBeCloseTo(x, 9);
+    const b = readIes(file((_, h) => h, { h: [0, 90, 180] })); expect(candela(b, 40, 200)).toBeCloseTo(160, 9); const s = readIes(file((_, h) => h, { h: [90, 180, 270] })); expect(candela(s, 40, 80)).toBeCloseTo(100, 9); expect(candela(s, 40, 280)).toBeCloseTo(260, 9); const f = readIes(file((_, h) => h, { h: [0, 180, 360] })); expect(candela(f, 40, 200)).toBeCloseTo(200, 9);
+  });
+  it('gives nothing outside the angles measured, and reads tilt tables', () => { const p = readIes(file(() => 5, { v: [0, 45, 90] })); expect(candela(p, 91, 0)).toBe(0); const t = file(() => 5).replace('TILT=NONE', 'TILT=INCLUDE\r\n1\r\n3\r\n0 45 90\r\n1 1 1'); expect(readIes(t).lumens).toBeCloseTo(20 * Math.PI, 6); });
+  it('says plainly what is wrong with a file', () => { expect(() => readIes('hello')).toThrow(/not an IES/); expect(() => readIes(file(() => 5, { type: 2 }))).toThrow(/floodlight/); expect(() => readIes(file(() => 5).slice(0, -60))).toThrow(/ends early/); expect(() => readIes(file(() => 5, { tilt: 'lamp.tlt' }))).toThrow(/another file/); expect(() => readIes(file(() => 0))).toThrow(/no light/); expect(() => readIes(file(() => 5, { h: [0, 45, 100] }))).toThrow(/unusual/); });
+});
+
+describe('light in a room', () => {
+  const even = readIes(file(() => 1000)), flat = readIes(file(v => (v < 90 ? 1000 * C(v) : 0), { v: Array.from({ length: 181 }, (_, i) => i), size: [0.6, 1.2, 0] }));
+  it('follows the inverse square and cosine laws exactly', () => { const r = new RoomLight(room({ lamps: [lamp(even, 3, 2.5, 3)] })); expect(r.direct(3, 2.5, 1, [0, 0, 1])).toBeCloseTo(1000 / 4, 9); expect(r.direct(4.5, 2.5, 1, [0, 0, 1])).toBeCloseTo((1000 * 2) / 2.5 ** 3, 9); expect(r.direct(3, 2.5, 1, [0, 0, -1])).toBe(0); });
+  it('treats a panel close up as a panel, not a point (Lambert, exact)', () => { const r = new RoomLight(room({ lamps: [lamp(flat, 3, 2.5, 3)] })), L = 1000 / 0.72, a = 0.6, b = 0.3; for (const h of [0.3, 0.6, 1.2, 2]) { const A = Math.hypot(a, h), B = Math.hypot(b, h), exact = 2 * L * ((a / A) * Math.atan(b / A) + (b / B) * Math.atan(a / B)); expect(r.direct(3, 2.5, 3 - h, [0, 0, 1]) / exact).toBeCloseTo(1, 1.7); } });
+  it('turns a long lamp with its light', () => { const p = readIes(file((v, h) => (v < 90 ? 100 + h : 0), { h: [0, 45, 90] })), a = new RoomLight(room({ lamps: [lamp(p, 3, 2.5, 3, 0)] })), b = new RoomLight(room({ lamps: [lamp(p, 3, 2.5, 3, 90)] })); expect(a.direct(4, 2.5, 1, [0, 0, 1])).toBeCloseTo(b.direct(3, 3.5, 1, [0, 0, 1]), 9); expect(a.direct(3, 3.5, 1, [0, 0, 1]) / a.direct(4, 2.5, 1, [0, 0, 1])).toBeCloseTo(1.9, 9); });
+  it('keeps every lumen: in a closed room the light absorbed is the light given off', () => {
+    for (const blocks of [[], [{ x0: 1, y0: 1, z0: 0, x1: 2.2, y1: 1.8, z1: 0.9, rho: 0.4 }, { x0: 4, y0: 2, z0: 0, x1: 4.8, y1: 3, z1: 1.9, rho: 0.3 }]]) { const r = new RoomLight(room({ ceil: 0.8, wall: 0.5, floor: 0.2, blocks, lamps: [lamp(even, 3, 2.5, 1.7)] }), 0.25).run(), kept = r.patches.reduce((s, p, i) => s + r.E[i] * p.a * (1 - p.rho), 0); expect(kept / even.lumens).toBeGreaterThan(0.985); expect(kept / even.lumens).toBeLessThan(1.015); expect(r.gap).toBeLessThan(0.03); }
+  });
+  it('matches the exact answer for a cube lit evenly inside: light / area / (1 - reflectance)', () => { const r = new RoomLight(room({ w: 4, d: 4, h: 4, ceil: 0.6, wall: 0.6, floor: 0.6, lamps: [lamp(even, 2, 2, 2)] }), 0.4).run(), A = 96, mean = r.patches.reduce((s, p, i) => s + r.E[i] * p.a, 0) / A; expect(mean / (even.lumens / A / 0.4)).toBeCloseTo(1, 1.9); });
+  it('casts shadows and still bounces light into them', () => { const b = [{ x0: 2, y0: 1.5, z0: 1.5, x1: 4, y1: 3.5, z1: 1.55, rho: 0.5 }], r = new RoomLight(room({ ceil: 0.8, wall: 0.5, floor: 0.2, blocks: b, lamps: [lamp(even, 3, 2.5, 2.9)] })).run(), q = r.at(3, 2.5, 0.01); expect(q.direct).toBe(0); expect(q.bounced).toBeGreaterThan(20); });
+});

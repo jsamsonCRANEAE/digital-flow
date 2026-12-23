@@ -6,7 +6,9 @@ export const WIDE = 4096, PAGE = 2048, MAT_TEXELS = 8;
 /** Things drawn on top of the picture, such as the selection box and name tags. Never traced. */
 export const OVERLAY = 1;
 type Mat = THREE.MeshStandardMaterial;
-export interface Source { m: Mat; tint?: THREE.Color; key: string }
+export interface Source { m: Mat; tint?: THREE.Color; key: string; /** Out of the eye's way, but still stopping and returning light: a ceiling or wall lifted off to look inside. */ hide?: boolean }
+/** A lamp with its measured light: share of its light by direction (181 angles up from straight down, by 37 round it), and which way it lies. */
+export interface Beam { table: Float32Array; cs: number; sn: number }
 export interface Solid { o: THREE.Mesh; s: number; at: THREE.Matrix4 }
 export interface Geo { tris: number; pos: Float32Array; nuv: Float32Array; nodes: Float32Array; depth: number; mat: Uint16Array; area: Float32Array }
 
@@ -14,11 +16,12 @@ const shown = (o: THREE.Object3D): o is THREE.Mesh => { const m = o as THREE.Mes
 /** Every visible solid with the material it wears. Instances are listed one by one. */
 export function survey(root: THREE.Object3D) {
   const solids: Solid[] = [], src: Source[] = [], ids = new Map<string, number>(), c = new THREE.Color(), one = new THREE.Matrix4();
-  const id = (m: Mat, tint?: THREE.Color) => { const key = m.uuid + (tint ? tint.getHexString() : ''); let n = ids.get(key); if (n === undefined) { ids.set(key, (n = src.length)); src.push({ m, tint: tint?.clone(), key }); } return n; };
+  const id = (m: Mat, tint?: THREE.Color, hide = false) => { const key = m.uuid + (tint ? tint.getHexString() : '') + (hide ? '/hid' : ''); let n = ids.get(key); if (n === undefined) { ids.set(key, (n = src.length)); src.push({ m, tint: tint?.clone(), key, hide }); } return n; };
   root.updateMatrixWorld(); root.traverseVisible(o => {
     if (!shown(o)) return; const m = o.material as Mat, q = o as THREE.InstancedMesh; if (!q.isInstancedMesh) { solids.push({ o, s: id(m), at: o.matrixWorld }); return; }
     for (let i = 0; i < q.count; i++) { q.getMatrixAt(i, one); if (Math.abs(one.determinant()) < 1e-12) continue; if (q.instanceColor) q.getColorAt(i, c); solids.push({ o, s: id(m, q.instanceColor ? c : undefined), at: one.clone().premultiply(q.matrixWorld) }); }
   });
+  if (root.userData.shut) root.traverse(o => { if (!o.userData.shell || !shown(o)) return; let seen = true; for (let q: THREE.Object3D | null = o; q; q = q.parent) seen &&= q.visible; if (!seen) solids.push({ o, s: id(o.material as Mat, undefined, true), at: o.matrixWorld }); });
   return { solids, src };
 }
 
@@ -67,16 +70,17 @@ export function atlas(ts: THREE.Texture[]) {
 /* ---------------------------------------------------------------- materials */
 /** Eight texels a material: colour and roughness; glow and metalness; coat, coat roughness, opacity, kind; bump, specular; then the two pictures. */
 export function table(src: Source[], at: Map<THREE.Texture, Spot>) {
-  const d = new Float32Array(Math.max(1, src.length) * MAT_TEXELS * 4), lum = new Float32Array(src.length), c = new THREE.Color();
-  src.forEach(({ m, tint }, i) => {
+  const d = new Float32Array(Math.max(1, src.length) * MAT_TEXELS * 4), lum = new Float32Array(src.length), c = new THREE.Color(), beams: Float32Array[] = [];
+  src.forEach(({ m, tint, hide }, i) => {
     const o = i * MAT_TEXELS * 4, x = m as THREE.MeshPhysicalMaterial, basic = !!(m as unknown as THREE.MeshBasicMaterial).isMeshBasicMaterial; c.copy(m.color ?? c.set('#888')); if (tint) c.multiply(tint);
     // A plain-coloured material is ink on a surface, unless it says it is lit from inside.
     const lit = m.userData.lit as number | undefined, e = m.emissive ? m.emissive.clone().multiplyScalar(m.emissiveIntensity) : new THREE.Color(0, 0, 0); if (lit) e.copy(c).multiplyScalar(lit); const map = ready(m.map) ? at.get(m.map) : undefined, bump = ready(m.normalMap) ? at.get(m.normalMap) : undefined;
-    const glass = m.transparent && !m.map && m.opacity < 1 && (m.roughness ?? 1) < 0.25; d.set([c.r, c.g, c.b, basic ? 0.6 : m.roughness ?? 0.6, e.r, e.g, e.b, m.metalness ?? 0, x.clearcoat ?? 0, x.clearcoatRoughness ?? 0, m.transparent ? m.opacity : 1, glass ? 2 : m.transparent ? 1 : 0, m.normalScale?.x ?? 1, x.specularIntensity ?? 1, lit && map ? 1 : 0, 0], o);
+    const glass = m.transparent && !m.map && m.opacity < 1 && (m.roughness ?? 1) < 0.25; d.set([c.r, c.g, c.b, basic ? 0.6 : m.roughness ?? 0.6, e.r, e.g, e.b, m.metalness ?? 0, x.clearcoat ?? 0, x.clearcoatRoughness ?? 0, m.transparent ? m.opacity : 1, hide ? 3 : glass ? 2 : m.transparent ? 1 : 0, m.normalScale?.x ?? 1, x.specularIntensity ?? 1, lit && map ? 1 : 0, 0], o);
     const pic = (s: Spot | undefined, t: THREE.Texture | null | undefined, k: number) => { d.set(s && t ? [s.x, s.y, s.w, s.h, t.repeat.x, t.repeat.y, t.offset.x, t.offset.y] : [0, 0, 0, 0, 1, 1, 0, 0], o + 16 + k * 8); }; pic(map, m.map, 0); pic(bump, m.normalMap, 1); d[o + 15] = (map ? map.page + 1 : 0) + 256 * (bump ? bump.page + 1 : 0);
+    const beam = m.userData.beam as Beam | undefined; if (beam) { let k = beams.indexOf(beam.table); if (k < 0) k = beams.push(beam.table) - 1; d[o + 14] = 2 + k; d[o + 24] = beam.cs; d[o + 25] = beam.sn; }
     lum[i] = 0.2126 * e.r + 0.7152 * e.g + 0.0722 * e.b;
   });
-  return { data: d, lum };
+  return { data: d, lum, beams };
 }
 /** The triangles that give off light, with a running total of their power to pick from. */
 export function lamps(g: Geo, lum: Float32Array) {

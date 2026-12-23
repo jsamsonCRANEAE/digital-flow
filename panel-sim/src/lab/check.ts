@@ -5,7 +5,7 @@ import { distances, doorPos, Floor, foot, front, keep, over, type Rect } from '.
 import { fits, o2Spill, o2Steady, n2Gas, runProfile, runVibe } from './physics';
 
 export interface LabFinding { sev: 'error' | 'warn' | 'info'; code: string; title: string; detail: string; fix: string; refs: string[]; basis?: string }
-export const LAB_NOT_COVERED = ['Building code, fire code and permits', 'Sprinkler coverage, noise and hearing protection', 'Vibration reaching the slab, neighbours or microscopes', 'Rigging and lifting plans', 'A formal oxygen-deficiency assessment', 'Branch-circuit design'];
+export const LAB_NOT_COVERED = ['Building code, fire code and permits', 'Sprinkler coverage, noise and hearing protection', 'Vibration reaching the slab, neighbours or microscopes', 'Rigging and lifting plans', 'A formal oxygen-deficiency assessment', 'Branch-circuit design', 'Glare, flicker, colour of light and emergency lighting'];
 const ft = (m: number) => `${(m / 0.0254).toFixed(0)} in`, pct = (x: number) => `${(x * 100).toFixed(0)} %`, name = (d: LabDev) => d.props.name ?? eq(d).mpn;
 const EXIT = 0.711, CART = 0.914;
 

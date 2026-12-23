@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react';
 import { chances, cube, type Status, type Tracer } from './tracer';
 
 /** The light in the room, shared by the quick picture and the traced one. */
-export type LightKey = 'shop' | 'day' | 'dark';
+export type LightKey = 'shop' | 'day' | 'dark' | 'lamps';
 export interface Light {
   name: string;
   /** Direction toward the light, its colour, and how strongly it lights a surface facing it. */
@@ -19,6 +19,8 @@ export const LIGHTS: Record<LightKey, Light> = {
   shop: { name: 'Workshop', dir: [-5, 11, 13], color: '#fff6ea', power: 2, size: 5, env: 0.5, fill: 0.6, glow: 1 },
   day: { name: 'Daylight', dir: [5, 8, 13], color: '#ffe9c9', power: 4.2, size: 0.27, env: 0.42, fill: 0, glow: 1 },
   dark: { name: 'Lights out', dir: [-5, 11, 13], color: '#aebcff', power: 0.14, size: 5, env: 0.07, fill: 0, glow: 160 },
+  /** The Lab only: the lamps in the project, with their measured light. */
+  lamps: { name: 'Your lamps', dir: [0.01, 1, 0.02], color: '#fff6ea', power: 0, size: 5, env: 0, fill: 0, glow: 1 },
 };
 type State = { on: boolean; light: LightKey; status: Status; done: number };
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, save = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private window */ } };

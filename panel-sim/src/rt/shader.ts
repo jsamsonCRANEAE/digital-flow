@@ -5,7 +5,7 @@ export const VERT = /* glsl */ `out vec2 vUv; void main(){ vUv = uv; gl_Position
 export const trace = (stack: number) => /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2DArray; precision highp samplerCube;
 layout(location = 0) out vec4 outC; layout(location = 1) out vec4 outA; layout(location = 2) out vec4 outN;
-uniform sampler2D tNodes, tPos, tNuv, tMat, tLamp, tChart, prevC, prevA, prevN; uniform sampler2DArray tPic; uniform samplerCube tEnv;
+uniform sampler2D tNodes, tPos, tNuv, tMat, tLamp, tChart, tBeam, prevC, prevA, prevN; uniform sampler2DArray tPic; uniform samplerCube tEnv;
 uniform mat4 camW, invP; uniform vec2 size; uniform int pass, lampN, bounces; uniform float lampSum, envGain, glow, keyCos, fogNear, fogFar, pLamp, pSky, still; uniform vec3 keyDir, keyE, bg;
 #define PI 3.14159265359
 #define STACK ${stack}
@@ -39,7 +39,7 @@ bool shoot(vec3 o, vec3 d, float far, bool shadow, out Hit h, inout float throug
     int k = int(hi.w), e = k - int(lo.w);
     for (; k < e; k++) {
       vec4 A = F1(tPos, k * 3); vec3 e1 = F1(tPos, k * 3 + 1).xyz - A.xyz, e2 = F1(tPos, k * 3 + 2).xyz - A.xyz, p = cross(d, e2); float det = dot(e1, p); if (abs(det) < 1e-14) continue; float q = 1. / det; vec3 s = o - A.xyz; float u = dot(s, p) * q; if (u < 0. || u > 1.) continue; vec3 c = cross(s, e1); float v = dot(d, c) * q; if (v < 0. || u + v > 1.) continue; float w = dot(e2, c) * q; if (w <= 0. || w >= h.t) continue;
-      if (shadow) { int m = int(A.w); vec4 q2 = MT(m, 2); if (q2.w < .5) { through = 0.; return true; } if (q2.w > 1.5) through *= .92; else { vec2 a = F1(tNuv, k * 3).zw, b = F1(tNuv, k * 3 + 1).zw, g = F1(tNuv, k * 3 + 2).zw; through *= 1. - cover(m, q2, a * (1. - u - v) + b * u + g * v); } if (through < .02) { through = 0.; return true; } }
+      if (shadow) { int m = int(A.w); vec4 q2 = MT(m, 2); if (q2.w < .5 || q2.w > 2.5) { through = 0.; return true; } if (q2.w > 1.5) through *= .92; else { vec2 a = F1(tNuv, k * 3).zw, b = F1(tNuv, k * 3 + 1).zw, g = F1(tNuv, k * 3 + 2).zw; through *= 1. - cover(m, q2, a * (1. - u - v) + b * u + g * v); } if (through < .02) { through = 0.; return true; } }
       else { h.t = w; h.b = vec2(u, v); h.tri = k; h.m = int(A.w); h.side = sign(det); }
     }
   }
@@ -68,6 +68,8 @@ float bal(float a, float b){ a *= a; b *= b; return a / max(a + b, 1e-20); }
 #define CY 32
 float skyP(vec3 d){ int x = int(floor((atan(d.z, d.x) / (2. * PI) + .5) * float(CX))) % CX, y = clamp(int((d.y * .5 + .5) * float(CY)), 0, CY - 1); return texelFetch(tChart, ivec2(x, y), 0).y * float(CX * CY) / (4. * PI); }
 vec3 skyD(vec2 u, out float p){ int lo = 0, hi = CX * CY - 1; for (int i = 0; i < 12 && lo < hi; i++) { int m = (lo + hi) >> 1; if (texelFetch(tChart, ivec2(m % CX, m / CX), 0).x < u.x) lo = m + 1; else hi = m; } vec4 c = texelFetch(tChart, ivec2(lo % CX, lo / CX), 0); p = c.y * float(CX * CY) / (4. * PI); float f = clamp((u.x - (c.x - c.y)) / max(c.y, 1e-9), 0., 1.), y = (float(lo / CX) + u.y) / float(CY) * 2. - 1., a = ((float(lo % CX) + f) / float(CX) - .5) * 2. * PI, r = sqrt(max(0., 1. - y * y)); return vec3(r * cos(a), y, r * sin(a)); }
+/* How a measured lamp shares out its light: brightness in direction d over the average, times the cosine at its face. */
+float beam(int m, vec3 d){ vec4 q = MT(m, 6); int r = int(MT(m, 3).z) - 2; float t = clamp(acos(clamp(-d.y, -1., 1.)) * 180. / PI, 0., 179.999), f = atan(d.z * q.x - d.x * q.y, d.x * q.x + d.z * q.y) * -18. / PI; f = clamp(f < 0. ? f + 36. : f, 0., 35.999); ivec2 i = ivec2(t, f); vec2 w = fract(vec2(t, f)); i.y += r * 37; return mix(mix(texelFetch(tBeam, i, 0).x, texelFetch(tBeam, i + ivec2(1, 0), 0).x, w.x), mix(texelFetch(tBeam, i + ivec2(0, 1), 0).x, texelFetch(tBeam, i + ivec2(1, 1), 0).x, w.x), w.y); }
 vec3 sky(vec3 d, float lod){ return textureLod(tEnv, d, lod).rgb * envGain; }
 
 void main(){
@@ -84,7 +86,8 @@ void main(){
     vec3 a = F1(tPos, h.tri * 3).xyz, e1 = F1(tPos, h.tri * 3 + 1).xyz - a, e2 = F1(tPos, h.tri * 3 + 2).xyz - a; vec4 n0 = F1(tNuv, h.tri * 3), n1 = F1(tNuv, h.tri * 3 + 1), n2 = F1(tNuv, h.tri * 3 + 2); vec3 w = vec3(1. - h.b.x - h.b.y, h.b);
     vec2 uv = n0.zw * w.x + n1.zw * w.y + n2.zw * w.z; vec3 cr = cross(e1, e2), ng = normalize(cr), P = a + e1 * w.y + e2 * w.z; if (dot(ng, d) > 0.) ng = -ng;
     vec4 m0 = MT(h.m, 0), m1 = MT(h.m, 1), m2 = MT(h.m, 2), m3 = MT(h.m, 3); float eps = 2e-5 * max(1., max(abs(P.x), max(abs(P.y), abs(P.z)))), pg = mod(m3.w, 256.); vec4 tx = pg > 0. ? pic(MT(h.m, 4), MT(h.m, 5), pg - 1., uv) : vec4(1.);
-    if (m2.w > .5) { /* see-through: a clear cover, or the bare part of a printed label */
+    if (m2.w > 2.5) { if (first) { o = P - ng * eps; if (++clear > 12) break; continue; } }
+    else if (m2.w > .5) { /* see-through: a clear cover, or the bare part of a printed label */
       vec2 u = rnd(); if (m2.w > 1.5) { float F = mix(.04, 1., fifth(abs(dot(ng, d)))); F = 2. * F / (1. + F); if (u.x < F) { if (first) { A = vec3(.04); N = ng; Z = h.t; first = false; } d = reflect(d, ng); o = P + ng * eps; pdfB = -1.; lod = 0.; b++; continue; } T *= mix(vec3(1.), m0.rgb, m2.z); o = P - ng * eps; if (++clear > 12) break; continue; }
       if (u.x >= m2.z * tx.a) { o = P - ng * eps; if (++clear > 12) break; continue; }
     }
@@ -93,7 +96,7 @@ void main(){
     float bp = floor(m3.w / 256.); if (bp > 0.) { vec2 d1 = n1.zw - n0.zw, d2 = n2.zw - n0.zw; float k = d1.x * d2.y - d2.x * d1.y; if (abs(k) > 1e-12) { vec3 t = normalize((e1 * d2.y - e2 * d1.y) / k); t = normalize(t - n * dot(n, t)); vec3 bt = normalize((e2 * d1.x - e1 * d2.x) / k), tn = pic(MT(h.m, 6), MT(h.m, 7), bp - 1., uv).xyz * 2. - 1.; bt = normalize(bt - n * dot(n, bt)); n = normalize(t * tn.x * m3.x + bt * tn.y * m3.x + n * tn.z); } }
     if (dot(n, -d) < .02) n = normalize(n + -d * (.02 - dot(n, -d)) * 1.02);
     /* lamps that the ray ran into */
-    vec3 em = m1.rgb * glow * (m3.z > .5 ? lin(tx.rgb) : vec3(1.)); if (max(em.r, max(em.g, em.b)) > 0.) { float mis = 1.; if (pdfB >= 0. && wL > 0.) { float pl = wL * dot(m1.rgb, vec3(.2126, .7152, .0722)) / lampSum * h.t * h.t / max(abs(dot(ng, d)), 1e-4); mis = bal(pdfB, pl); } add = T * em * mis; L += b > 1 ? min(add, vec3(10.)) : add; }
+    vec3 em = m1.rgb * glow * (m3.z > 1.5 ? vec3(beam(h.m, -d) / max(abs(dot(ng, d)), .02)) : m3.z > .5 ? lin(tx.rgb) : vec3(1.)); if (max(em.r, max(em.g, em.b)) > 0.) { float mis = 1.; if (pdfB >= 0. && wL > 0.) { float pl = wL * dot(m1.rgb, vec3(.2126, .7152, .0722)) / lampSum * h.t * h.t / max(abs(dot(ng, d)), 1e-4); mis = bal(pdfB, pl); } add = T * em * mis; L += b > 1 ? min(add, vec3(10.)) : add; }
     if (first) { A = s.col; N = n; Z = h.t; first = false; fog = smoothstep(fogNear, fogFar, Z * abs(dot(d, camW[2].xyz))); }
     if (b == bounces) break;
     /* start new rays from the smooth surface, not the flat triangle, so round parts shade evenly (Hanika 2021) */
@@ -107,7 +110,7 @@ void main(){
       if (kind == 0) { if (wL > 0.) {
         float want = b > 0 ? v.x / wL : v.y; int lo = 0, hi = lampN - 1; for (int i = 0; i < 20 && lo < hi; i++) { int mid = (lo + hi) >> 1; if (F1(tLamp, mid).y < want) lo = mid + 1; else hi = mid; }
         int k = int(F1(tLamp, lo).x); vec4 la = F1(tPos, k * 3); vec3 l1 = F1(tPos, k * 3 + 1).xyz - la.xyz, l2 = F1(tPos, k * 3 + 2).xyz - la.xyz; float r = sqrt(u.x); vec3 to = la.xyz + l1 * (r * (1. - u.y)) + l2 * (r * u.y) - org; far = length(to); li = to / far; float cl = abs(dot(normalize(cross(l1, l2)), li));
-        vec3 e = MT(int(la.w), 1).rgb; if (k != h.tri && cl > 1e-4) { pl = wL * dot(e, vec3(.2126, .7152, .0722)) / lampSum * far * far / cl; Le = e * glow / pl; } far *= .9995; }
+        vec3 e = MT(int(la.w), 1).rgb; if (k != h.tri && cl > 1e-4) { pl = wL * dot(e, vec3(.2126, .7152, .0722)) / lampSum * far * far / cl; Le = e * glow / pl; if (MT(int(la.w), 3).z > 1.5) Le *= beam(int(la.w), -li) / cl; } far *= .9995; }
       } else if (kind == 1) { if (wS > 0.) { float p; li = skyD(u, p); pl = wS * p; Le = sky(li, 4.) / pl; }
       } else if (wK > 0.) { float c = 1. - u.x * (1. - keyCos), sn = sqrt(max(0., 1. - c * c)), f = 2. * PI * u.y; vec3 kt, kb; basis(keyDir, kt, kb); li = kt * cos(f) * sn + kb * sin(f) * sn + keyDir * c; pl = wK * keyP; Le = keyE / wK; }
       if (pl > 0. && dot(li, ng) > 0.) { vec3 wi = vec3(dot(li, t), dot(li, bt), dot(li, n)), f = bsdf(s, wo, wi, lp, pdf); if (max(f.r, max(f.g, f.b)) > 0.) { float th = 1.; Hit g; shoot(org, li, far, true, g, th); add = T * f * Le * th * bal(pl, pdf); L += b > 0 ? min(add, vec3(10.)) : add; } }

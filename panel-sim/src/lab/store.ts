@@ -6,9 +6,12 @@ import { checkLab, type LabFinding } from './check';
 import { distances, foot, keep, over } from './floor';
 import { loadCurve, pause, roadmap, shorten, tryIdeas, type Idea, type Load, type Relayout, type Stage, type Trial } from './study';
 import { LAB_EXAMPLES, newStep } from './examples';
+import { lightKey, lightOf, luxOf, meterFit, remedies, type Lux, type Remedy } from '../lux/bench';
+import { readIes } from '../lux/ies';
+import { lightFinds } from '../lux/finds';
 import type { LabScene, LabView } from './scene';
 
-export type LabTab = 'process' | 'results' | 'improve' | 'capacity' | 'time' | 'physics' | 'layout' | 'compare' | 'list' | 'parts' | 'inspect';
+export type LabTab = 'process' | 'results' | 'improve' | 'capacity' | 'time' | 'physics' | 'layout' | 'light' | 'compare' | 'list' | 'parts' | 'inspect';
 const KEY = 'dryrun.lab.v1', SIZE: Size = { reps: 10, weeks: 12, warm: 4 };
 export const isLab = (p: any): p is LabProject => p?.kind === 'lab' && Array.isArray(p.devs) && Array.isArray(p.products) && !!p.room && !!p.shift;
 /** Fills gaps in a file from an older or hand-edited project, and rejects equipment that does not exist. */
@@ -19,6 +22,7 @@ class LabStore {
   res: Result | null = null; busy = false; finds: LabFinding[] = []; use = new Map<string, number>();
   prod = 0; step: string | null = null; trials: { list: Trial[]; base: Result; done: number; all: number; running: boolean; ver: number } | null = null; curve: { pts: Load[]; running: boolean; ver: number } | null = null; move: { k: number; r: Relayout | null; ver: number } | null = null;
   road: { list: Stage[]; done: number; all: number; running: boolean; ver: number } | null = null; allow: Idea['kind'][] = ['free', 'people'];
+  lux: Lux | null = null; luxBusy = false; fixes: { list: Remedy[]; k: number; key: string } | null = null; private luxKey = ''; private luxJob = 0; private plain: LabFinding[] = [];
   cmp = new Map<string, Result>(); t = 0; playing = true; speed = 60; scene: LabScene | null = null; hover: { id: string; x: number; y: number } | null = null; toast: { text: string; k: number } | null = null;
   ver = 0; rev = 0; private subs = new Set<() => void>(); private slow = new Set<() => void>(); private job = 0; private timer = 0; private last = 0; private beat = 0; private stopB = false; private lead = 0;
   constructor() { let p: LabProject | null = null; try { const s = localStorage.getItem(KEY); if (s) p = tidy(JSON.parse(s)); } catch { p = null; } this.open(p ?? LAB_EXAMPLES[0].make(), true); }
@@ -26,8 +30,8 @@ class LabStore {
   emit() { this.rev++; for (const f of this.subs) f(); }
   set(p: Partial<LabStore>) { Object.assign(this, p); this.emit(); }
   say(text: string) { this.toast = { text, k: Date.now() }; this.emit(); const k = this.toast.k; setTimeout(() => { if (this.toast?.k === k) { this.toast = null; this.emit(); } }, 4600); }
-  open(p: LabProject, first = false) { if (!first) { this.undoS.push(this.lab); this.redoS = []; } this.lab = p; this.sel = null; this.prod = 0; this.step = p.products[0]?.route[0]?.id ?? null; this.trials = this.curve = this.move = this.road = null; this.cmp.clear(); this.res = null; this.scene?.setLab(p, true); this.after(0); }
-  private after(wait = 260) { this.ver++; try { localStorage.setItem(KEY, JSON.stringify(this.lab)); } catch { /* storage may be unavailable */ } this.job++; clearTimeout(this.timer); this.busy = true; this.timer = window.setTimeout(() => this.run(), wait); this.emit(); }
+  open(p: LabProject, first = false) { if (!first) { this.undoS.push(this.lab); this.redoS = []; } this.lab = p; this.sel = null; this.prod = 0; this.step = p.products[0]?.route[0]?.id ?? null; this.trials = this.curve = this.move = this.road = null; this.cmp.clear(); this.res = null; this.scene?.setLab(p, true); this.fixes = null; this.after(0); }
+  private after(wait = 260) { this.ver++; void this.shine(); try { localStorage.setItem(KEY, JSON.stringify(this.lab)); } catch { /* storage may be unavailable */ } this.job++; clearTimeout(this.timer); this.busy = true; this.timer = window.setTimeout(() => this.run(), wait); this.emit(); }
   /** Every change goes through here so it can be undone and the simulation refreshed. */
   edit(f: (l: LabProject) => void) { this.undoS.push(this.lab); if (this.undoS.length > 80) this.undoS.shift(); this.redoS = []; const l = structuredClone(this.lab); f(l); this.lab = l; this.sync(); this.after(); }
   private sync() { if (this.sel && !this.lab.devs.some(d => d.id === this.sel)) this.sel = null; this.prod = Math.min(this.prod, Math.max(0, this.lab.products.length - 1)); this.scene?.setLab(this.lab); this.scene?.select(this.sel); }
@@ -36,13 +40,23 @@ class LabStore {
   private async run() {
     const id = ++this.job, l = this.lab, outs: Out[] = []; let p; try { p = plan(l, distances(l).dist); } catch (e) { this.busy = false; this.say((e as Error).message); return; }
     const work = l.products.some(q => q.demand > 0 && q.route.length); if (work) for (let k = 0; k < SIZE.reps; k++) { outs.push(simulate(p, { seed: k + 1, weeks: SIZE.weeks, warm: SIZE.warm, trace: k ? 0 : 2 })); await pause(); if (this.job !== id) return; }
-    this.res = outs.length ? combine(l, outs) : null; this.use = new Map(this.res?.stations.filter(s => s.runs > 0 || l.products.some(q => q.route.some(x => x.group === s.group))).map(s => [s.id, useOf(l, s)]) ?? []); this.finds = checkLab(l, this.res); this.busy = false; if (this.res?.trace) { const { t0, t1 } = this.res.trace; if (this.t < t0 || this.t > t1) this.t = t0 + 30; } this.scene?.setResult(this.res, this.use); this.scene?.highlight([]); this.emit();
+    this.res = outs.length ? combine(l, outs) : null; this.use = new Map(this.res?.stations.filter(s => s.runs > 0 || l.products.some(q => q.route.some(x => x.group === s.group))).map(s => [s.id, useOf(l, s)]) ?? []); this.plain = checkLab(l, this.res); this.finds = [...this.plain, ...lightFinds(l, this.lux)]; this.busy = false; if (this.res?.trace) { const { t0, t1 } = this.res.trace; if (this.t < t0 || this.t > t1) this.t = t0 + 30; } this.scene?.setResult(this.res, this.use); this.scene?.highlight([]); this.emit();
   }
+  /** Works out the light again when something that affects it has changed. */
+  private async shine() {
+    const l = this.lab, key = lightKey(l); if (key !== this.luxKey) { this.luxKey = key; const id = ++this.luxJob; this.luxBusy = true; this.fixes = null; await pause(); const g = luxOf(l); let t = performance.now(); for (;;) { if (this.luxJob !== id) return; const r = g.next(); if (r.done) { this.lux = r.value; break; } if (performance.now() - t > 12) { await pause(); t = performance.now(); } } this.luxBusy = false; }
+    if (this.luxBusy || !this.lux) return; this.finds = [...this.plain, ...lightFinds(this.lab, this.lux)]; this.scene?.setLux(this.lux); this.emit();
+  }
+  editLight(f: (q: ReturnType<typeof lightOf>) => void) { this.edit(l => { const q = structuredClone(lightOf(l)); f(q); l.light = q; }); }
+  /** Adds a maker's lamp file to the project after checking that it can be read. Returns its name in the project. */
+  addLamp(text: string) { const p = readIes(text), was = lightOf(this.lab).files.find(f => f.text === text); if (was) return was.id; const id = (p.cat || p.name || 'Lamp').slice(0, 40), taken = new Set(lightOf(this.lab).files.map(f => f.id)); let n = id, k = 2; while (taken.has(n)) n = `${id} ${k++}`; this.editLight(q => void q.files.push({ id: n, text })); return n; }
+  async doLight() { if (!this.lux) return; const l = this.lab, key = this.luxKey, g = remedies(l, this.lux); this.fixes = { list: [], k: 0.01, key }; this.emit(); let t = performance.now(), n = 0; for (;;) { if (this.luxKey !== key || !this.fixes) return; const r = g.next(); if (r.done) { this.fixes = { list: r.value, k: 1, key }; break; } if (performance.now() - t > 12) { await pause(); t = performance.now(); if (++n % 12 === 0) { this.fixes = { list: [], k: Math.max(0.01, Math.min(0.99, r.value)), key }; this.emit(); } } } this.emit(); }
+  meterFit() { return this.lux && meterFit(this.lab, this.lux); }
   loop(now: number) { const dt = Math.min(0.1, (now - this.last) / 1000 || 0); this.last = now; const tr = this.res?.trace; if (this.playing && tr) { this.t += dt * this.speed; const c = new Calendar(this.lab.shift.hours, this.lab.shift.days); if (!c.open(this.t) && this.t < tr.t1) this.t += dt * this.speed * 11; if (this.t >= tr.t1) this.t = tr.t0; } this.scene?.frame(this.t, dt); if (now - this.beat > 250) { this.beat = now; for (const f of this.slow) f(); } }
   /* equipment */
   pick(id: string | null) { this.sel = id; this.scene?.select(id); if (matchMedia('(max-width: 980px)').matches && id && this.tab === 'parts') this.tab = 'inspect'; this.emit(); }
   show(ids: string[]) { this.scene?.highlight(ids); if (ids[0]) { this.sel = ids[0]; this.scene?.select(ids[0]); this.scene?.focus(ids[0]); } this.emit(); }
-  setView(v: LabView) { this.view = v; if (this.scene) { this.scene.view = v; this.scene.drawOver(); } this.emit(); }
+  setView(v: LabView) { this.view = v; if (this.scene) { this.scene.view = v; this.scene.drawOver(); this.scene.select(this.sel); } this.emit(); }
   private name(part: string) { const pre: Record<string, string> = { 'te-1027c': 'TC', 'te-1016c': 'TC', 'ud-s452': 'SH', 'sig-m170': 'SG', 'sig-m10': 'SG', 'ud-s202': 'SH', 'ud-s402': 'SH', 'ud-k180': 'SH', slip: 'SL', amp: 'AM', blower: 'BL', ate: 'AT', 'crio-rack': 'CR', leak: 'LK', hipot: 'HP', bench: 'BE', inspect: 'IN', 'rack-in': 'RX', 'rack-out': 'SX', shelf: 'FS', desk: 'DK', dewar: 'LN', epanel: 'DP', wall: 'WA', column: 'CO' }, p = pre[part] ?? 'EQ'; let n = 1; while (this.lab.devs.some(d => d.id === p + n)) n++; return p + n; }
   /** Nearest open spot to a point that breaks no clearance, trying all four directions. */
   spot(part: string, near: [number, number], props: LabDev['props'] = {}): { x: number; y: number; rot: Rot } | null {

@@ -68,7 +68,7 @@ export class PanelScene {
   private dark = false; private quiet = false; private sur: Surround; private quietEnv: Around | null = null; private rig: Rig | null = null; private light: LightKey = 'shop';
   /** Follows light rays once the view is still. */
   readonly tracer: Tracer; rays = false;
-  setLight(l: LightKey) { if (l !== this.light) { this.light = l; this.mood(); } }
+  setLight(l: LightKey) { if (l === 'lamps') l = 'shop'; if (l !== this.light) { this.light = l; this.mood(); } }
   private sandG: THREE.Group | null = null; private floor: THREE.Mesh | null = null;
   private key = new THREE.DirectionalLight('#fff6ea', 2.0); private fill = new THREE.DirectionalLight('#dfe9ff', 0.6);
   private mood() {

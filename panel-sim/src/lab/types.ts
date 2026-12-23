@@ -47,6 +47,8 @@ export interface LabDev {
   props: Partial<Pick<LabPart, 'group' | 'size' | 'kg' | 'elec' | 'heatW' | 'mtbf' | 'mttr' | 'name'>>;
   /** Counted by the simulation but not standing on the floor: used for what-if runs. */
   ghost?: string;
+  /** The kind of work done here, which sets the light it needs, and what a light meter really read, lux. */
+  task?: string; meter?: number;
 }
 export interface ThermalProfile {
   lo: number; hi: number; dwell: number;
@@ -94,6 +96,17 @@ export interface Product {
   carry: number;
   route: Step[];
 }
+/** One lamp. Its height is to the glowing face. Over a bench, x and y are from the middle of the bench as it faces you. */
+export interface LampSpot { id: string; lamp: string; x: number; y: number; z: number; turn: number; dev?: string }
+export interface LabLight {
+  lamps: LampSpot[];
+  /** Lamp files the user added, kept whole. */
+  files: { id: string; text: string }[];
+  /** Share of light each surface sends back. */
+  ceil: number; wall: number; floor: number; kit: number;
+  /** Share of the tested light still arriving after age and dirt. */
+  keep: number;
+}
 export interface Door { wall: 'n' | 's' | 'e' | 'w'; at: number; w: number; h: number; exit: boolean }
 export interface LabProject {
   kind: 'lab'; v: 1; name: string; desc: string;
@@ -112,4 +125,6 @@ export interface LabProject {
   /** The user's own cost figures for each improvement. */
   costs: Record<string, number>;
   saved: { name: string; lab: LabProject }[];
+  /** Absent in older files: a typical ceiling grid stands in. */
+  light?: LabLight;
 }

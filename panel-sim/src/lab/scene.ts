@@ -8,8 +8,10 @@ import { eq } from './catalog';
 import { Calendar, nextStep, type Result, type Seg, type Trace, type Walk, type Mark } from './flow';
 import { distances, doorPos, foot, front, keep, over, turn, type Floor, type Rect } from './floor';
 import { buildLook, person, textTex, type Lamp } from './looks';
+import { hung, lightOf, luxColor, MAP_Z, where, type Lux } from '../lux/bench';
+import { candela, type Photo } from '../lux/ies';
 
-export type LabView = 'real' | 'use' | 'paths' | 'space';
+export type LabView = 'real' | 'use' | 'paths' | 'space' | 'lux';
 export interface LabEvents { onSelect(id: string | null): void; onMove(id: string, x: number, y: number): void; onHover(h: { id: string; x: number; y: number } | null): void }
 interface View { g: THREE.Group; d: LabDev; lamp?: Lamp; tag: THREE.Sprite; pad?: THREE.Mesh; segs: Seg[]; k: number }
 const ramp = (x: number) => new THREE.Color('#cfe2f7').lerp(new THREE.Color('#0d3f7d'), Math.max(0, Math.min(1, x)));
@@ -27,7 +29,7 @@ export class LabScene {
   constructor(readonly el: HTMLElement, private ev: LabEvents) {
     this.r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap; this.r.toneMapping = THREE.NeutralToneMapping; this.r.toneMappingExposure = 0.92; this.r.setPixelRatio(Math.min(2, devicePixelRatio)); el.appendChild(this.r.domElement); this.r.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:none';
     this.cam = new THREE.PerspectiveCamera(36, 1, 0.1, 200); this.ctl = new OrbitControls(this.cam, this.r.domElement); Object.assign(this.ctl, { enableDamping: true, dampingFactor: 0.12, minDistance: 1.5, maxDistance: 60, maxPolarAngle: 1.5, zoomToCursor: true });
-    this.sur = new Surround(this.r); this.tracer = new Tracer(this.r, this.scene, this.cam, () => this.rig && { ...this.rig, power: this.key.intensity, gain: this.scene.environmentIntensity });
+    this.sur = new Surround(this.r); this.tracer = new Tracer(this.r, this.scene, this.cam, () => this.rig && (this.light === 'lamps' ? this.rig : { ...this.rig, power: this.key.intensity, gain: this.scene.environmentIntensity }));
     this.key = new THREE.DirectionalLight('#fff7ec', 1.9); this.key.castShadow = true; this.key.shadow.mapSize.set(2048, 2048); this.key.shadow.bias = -0.0005; this.key.shadow.normalBias = 0.03; this.fill = new THREE.DirectionalLight('#dfe9ff', 0.5); this.scene.add(this.key, this.key.target, this.fill, this.room, this.eqG, this.over, this.live);
     this.crates = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 0.65 }), 700); this.crates.count = 0; this.crates.castShadow = true; this.crates.frustumCulled = false; this.crates.setColorAt(0, new THREE.Color('#fff')); this.live.add(this.crates);
     this.box.visible = false; this.box.layers.enable(OVERLAY); this.scene.add(this.box); this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(el); this.bind(); this.setTheme(false);
@@ -38,9 +40,20 @@ export class LabScene {
   /** Follows light rays once the view is still. */
   readonly tracer: Tracer; rays = false; private lastT = NaN;
   setLight(l: LightKey) { if (l !== this.light) { this.light = l; this.setTheme(...this.themed); } }
+  private lux: Lux | null = null; private ups = new THREE.Group(); private ceil?: THREE.Mesh;
+  setLux(x: Lux) { this.lux = x; if (this.light === 'lamps' && this.lab) this.mood(); this.drawOver(); }
+  /** The lamps as they hang, each giving off its measured light. The picture is exposed so white paper under 500 lux looks white. */
+  private hang() {
+    const q = lightOf(this.lab), mats = new Map<string, THREE.MeshStandardMaterial>(), tin = new THREE.MeshStandardMaterial({ color: '#dfe3e4', roughness: 0.5 }), warm = new THREE.Color('#fff6ea'), real = this.light === 'lamps'; this.ups = new THREE.Group(); this.ups.userData.lamps = true;
+    for (const l of hung(this.lab, q)) {
+      const [across, along] = l.p.open.map(v => Math.max(0.04, v)), k = `${l.lamp}|${l.turn % 360}`, a = (l.turn * Math.PI) / 180; let m = mats.get(k); if (!m) { m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.5, emissive: warm.clone().multiplyScalar(1 / (0.2126 * warm.r + 0.7152 * warm.g + 0.0722 * warm.b)), emissiveIntensity: real ? ((l.p.lumens * q.keep) / (across * along)) / 500 : 0.9 }); if (real) m.userData.beam = { table: beamOf(l.p), cs: Math.cos(a), sn: Math.sin(a) }; mats.set(k, m); }
+      const g = new THREE.Group(), put = (o: THREE.Mesh) => { o.userData.shell = !l.dev; g.add(o); return o; }, face = put(new THREE.Mesh(new THREE.PlaneGeometry(along, across), m)), top = Math.min(0.05, this.lab.room.h - l.z - 0.004); face.rotation.x = Math.PI / 2; if (top > 0.003) put(new THREE.Mesh(new THREE.BoxGeometry(along + 0.015, top, across + 0.015), tin)).position.y = top / 2 + 0.002;
+      g.position.set(this.X(l.x), l.z, this.Z(l.y)); g.rotation.y = -a; if (l.dev) { const d = this.lab.devs.find(v => v.id === l.dev)!, s = q.lamps.find(v => v.id === l.id)!, dp = eq(d).size[1], back = -dp / 2 + 0.03 - s.y; for (const x of [-1, 1]) { const px = x * Math.max(0.1, along / 2 - 0.12), post = put(new THREE.Mesh(new THREE.BoxGeometry(0.03, l.z - 0.86, 0.03), tin)), arm = put(new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.025, Math.abs(back)), tin)); post.position.set(px, -(l.z - 0.86) / 2 + 0.03, back); arm.position.set(px, 0.045, back / 2); post.castShadow = arm.castShadow = true; } g.traverse(o => { o.userData.dev = l.dev; }); this.room.add(g); } else this.ups.add(g);
+    } this.room.add(this.ups);
+  }
   private mood() {
-    const l = LIGHTS[this.light], a = this.light === 'day' ? this.sur.sky() : this.sur.room(), shop = this.light === 'shop', R = Math.max(this.lab.room.w, this.lab.room.d); this.scene.environment = a.soft; this.lit = { key: shop ? 1.9 : l.power, env: (shop ? 0.55 : l.env) / a.mean }; this.key.color.set(l.color); this.fill.intensity = shop ? 0.5 : l.fill;
-    if (shop) this.key.position.set(-R * 0.35, R * 0.9 + 4, R * 0.55); else this.key.position.set(...l.dir).setLength(R * 1.2 + 4); this.rig = { dir: this.key.position.clone(), color: this.key.color, power: this.lit.key, size: l.size, env: a.cube, chart: a.chart, gain: this.lit.env, glow: l.glow > 1 ? l.glow * 0.25 : 1 }; // a lit window or bench lamp is far bigger than a pilot light this.tracer.dirty();
+    const l = LIGHTS[this.light], a = this.light === 'day' ? this.sur.sky() : this.sur.room(), shop = this.light === 'shop', real = this.light === 'lamps', bright = real && this.lux ? (this.lux.map.v.reduce((s, v) => s + v, 0) / this.lux.map.v.length) * lightOf(this.lab).keep / 500 : 1, R = Math.max(this.lab.room.w, this.lab.room.d); this.scene.environment = a.soft; this.scene.userData.shut = real; this.lit = real ? { key: 1.5 * Math.min(3, bright), env: 0.5 * Math.min(3, bright) } : { key: shop ? 1.9 : l.power, env: (shop ? 0.55 : l.env) / a.mean }; this.key.color.set(l.color); this.fill.intensity = shop ? 0.5 : l.fill;
+    if (shop) this.key.position.set(-R * 0.35, R * 0.9 + 4, R * 0.55); else this.key.position.set(...l.dir).setLength(R * 1.2 + 4); this.rig = { dir: this.key.position.clone(), color: this.key.color, power: real ? 0 : this.lit.key, size: l.size, env: a.cube, chart: a.chart, gain: real ? 0 : this.lit.env, glow: l.glow > 1 ? l.glow * 0.25 : 1 }; /* a lit window or bench lamp is far bigger than a pilot light */ this.tracer.dirty();
   }
   private resize() { const w = this.el.clientWidth || 1, h = this.el.clientHeight || 1; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w / h < 0.9 ? 48 : 36; this.cam.updateProjectionMatrix(); }
   dispose() { this.ro.disconnect(); this.tracer.dispose(); this.ctl.dispose(); this.r.dispose(); this.r.domElement.remove(); }
@@ -65,6 +78,9 @@ export class LabScene {
       // Local +z points into the room for every wall.
       const [px, pz, ry] = s === 'n' ? [0, -d / 2 - T / 2, 0] : s === 's' ? [0, d / 2 + T / 2, Math.PI] : s === 'w' ? [-w / 2 - T / 2, 0, Math.PI / 2] : [w / 2 + T / 2, 0, -Math.PI / 2]; const flip = s === 's' || s === 'w'; for (const q of [W, low]) { q.position.set(px, 0, pz); q.rotation.y = ry; if (flip) q.children.forEach(o => { o.position.x *= -1; if ((o as THREE.Group).isGroup) { o.rotation.y *= -1; (o as THREE.Group).children.forEach(l => { l.position.x *= -1; }); } }); g.add(q); } this.walls.push({ o: W, nx: s === 'e' ? 1 : s === 'w' ? -1 : 0, nz: s === 's' ? 1 : s === 'n' ? -1 : 0, x: w / 2, z: d / 2 });
     }
+    // A ceiling only matters to the real lamps: it sends their light back down. It is lifted off when you look in from above.
+    this.ceil = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95 })); this.ceil.rotation.x = Math.PI / 2; this.ceil.position.y = h; this.ceil.userData.shell = true; g.add(this.ceil); for (const { o } of this.walls) o.traverse(q => { q.userData.shell = true; });
+    if (this.light === 'lamps') { const q = lightOf(this.lab), grey = (m: THREE.MeshStandardMaterial, rho: number, own = 1) => { m.color.setRGB(rho / own, rho / own, rho / own); }; grey(this.ceil.material as THREE.MeshStandardMaterial, q.ceil); grey(wm, q.wall); grey(fl.material, q.floor, new THREE.Color(L ? '#3a4046' : '#c9cdcf').g); } this.hang();
     const R = Math.max(w, d); this.mood(); this.fill.position.set(R, R * 0.5, -R * 0.3); Object.assign(this.key.shadow.camera, { left: -R * 0.75, right: R * 0.75, top: R * 0.75, bottom: -R * 0.75, near: 0.5, far: R * 3 + 12 }); this.key.shadow.camera.updateProjectionMatrix();
   }
   /** Floor markings: clearances, walking routes or how busy each station is. */
@@ -74,7 +90,14 @@ export class LabScene {
     const zone = (d: LabDev) => { const k = keep(d), bad = ds.some(b => b !== d && over(k, foot(b), 0.03)) || k.x0 < -0.03 || k.y0 < -0.03 || k.x1 > this.lab.room.w + 0.03 || k.y1 > this.lab.room.d + 0.03; flat(k, bad ? '#e0301e' : '#1c7ed6', bad ? 0.4 : 0.2, bad ? 0.012 : 0.009); };
     if (this.view === 'space') ds.forEach(zone); else { const s = ds.find(d => d.id === this.sel); if (s) zone(s); }
     if (this.view === 'use') for (const v of this.views.values()) { const u = this.use.get(v.d.id); if (u === undefined) continue; const f = foot(v.d); flat({ x0: f.x0 - 0.16, y0: f.y0 - 0.16, x1: f.x1 + 0.16, y1: f.y1 + 0.16 }, ramp(u), 0.95, 0.014); this.write(v, `${v.d.id} ${(u * 100).toFixed(0)} %`); }
-    if (this.view === 'paths') this.drawPaths();
+    if (this.view === 'paths') this.drawPaths(); if (this.view === 'lux') this.drawLux();
+  }
+  private drawLux() {
+    const x = this.lux; if (!x) return; const { w, d } = this.lab.room, q = lightOf(this.lab), { nx, ny, v } = x.map, c = document.createElement('canvas'), s = Math.min(40, 640 / Math.max(w, d)); c.width = Math.round(w * s); c.height = Math.round(d * s); const g = c.getContext('2d')!, im = g.createImageData(c.width, c.height), rgb = new Map<string, number[]>(), at = (i: number, j: number) => v[Math.max(0, Math.min(ny - 1, j)) * nx + Math.max(0, Math.min(nx - 1, i))];
+    for (let j = 0; j < c.height; j++) for (let i = 0; i < c.width; i++) { const a = ((i + 0.5) / c.width) * nx - 0.5, b = ((j + 0.5) / c.height) * ny - 0.5, i0 = Math.floor(a), j0 = Math.floor(b), u = a - i0, t = b - j0, k = luxColor(((at(i0, j0) * (1 - u) + at(i0 + 1, j0) * u) * (1 - t) + (at(i0, j0 + 1) * (1 - u) + at(i0 + 1, j0 + 1) * u) * t) * q.keep); let z = rgb.get(k); if (!z) rgb.set(k, (z = [1, 3, 5].map(n => parseInt(k.slice(n, n + 2), 16)))); im.data.set([...z, 255], (j * c.width + i) * 4); }
+    g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.007; this.over.add(m);
+    for (const b of x.benches) { const e = this.views.get(b.id), p = e && where(e.d); if (!e || !p) continue; if (b.flat) { const [x0, y0, x1, y1] = p.box, o = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, y1 - y0), new THREE.MeshBasicMaterial({ color: luxColor(b.avg * q.keep), toneMapped: false })); o.rotation.x = -Math.PI / 2; o.position.set(this.X((x0 + x1) / 2), p.z + 0.004, this.Z((y0 + y1) / 2)); this.over.add(o); } if (b.need) this.write(e, `${b.id} ${b.avg * q.keep < 100 ? (b.avg * q.keep).toFixed(0) : Math.round((b.avg * q.keep) / 5) * 5} lux`); }
+    for (const l of hung(this.lab, q)) { if (l.dev) continue; const [a, b] = l.p.open, o = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(Math.max(0.1, b), Math.max(0.1, a))), new THREE.LineBasicMaterial({ color: '#f2a600', toneMapped: false })); o.rotation.set(-Math.PI / 2, 0, (-l.turn * Math.PI) / 180); o.position.set(this.X(l.x), l.z, this.Z(l.y)); this.over.add(o); } void MAP_Z;
   }
   private write(v: View, text: string) { const a = Math.max(1.6, text.length * 0.62), s = text.length > 5 ? 0.3 : 0.24; v.tag.material.map = textTex(text, a, '#ffffff', '#15191d'); v.tag.scale.set(s * a, s, 1); }
   private drawPaths() {
@@ -91,7 +114,7 @@ export class LabScene {
   }
   select(id: string | null) { this.sel = id; const v = id ? this.views.get(id) : undefined; if (v) { v.tag.visible = false; v.g.updateMatrixWorld(true); this.box.setFromObject(v.g); v.tag.visible = true; } this.box.visible = !!v; this.drawOver(); this.paint(); }
   highlight(ids: string[]) { this.hi = new Set(ids); this.paint(); }
-  private paint() { for (const [id, v] of this.views) v.tag.material.color.set(this.hi.has(id) ? '#ff8a5c' : '#ffffff'); }
+  private paint() { const dim = new Set(this.view === 'lux' && this.lux ? this.lux.benches.filter(b => b.need && b.avg * lightOf(this.lab).keep < b.need * 0.995).map(b => b.id) : []); for (const [id, v] of this.views) v.tag.material.color.set(this.hi.has(id) || dim.has(id) ? '#ff8a5c' : '#ffffff'); }
   /* ----------------------------------------------------------------- camera */
   /** Backs the camera off until every corner of the room is in view and clear of the controls on top of the picture. */
   preset(k: 'iso' | 'plan', snap = false) {
@@ -124,6 +147,7 @@ export class LabScene {
   frame(t: number, dt: number) {
     if (this.fly) { const f = this.fly; f.k = Math.min(1, f.k + dt / 0.7); const e = 1 - (1 - f.k) ** 3; this.cam.position.lerpVectors(f.p0, f.p, e); this.ctl.target.lerpVectors(f.t0, f.t, e); if (f.k >= 1) this.fly = null; } this.ctl.update();
     for (const w of this.walls) { const c = this.cam.position; w.o.visible = !(w.nx ? c.x * w.nx > w.x - 0.4 : c.z * w.nz > w.z - 0.4); }
+    if (this.lab && this.ceil) { const under = this.cam.position.y < this.lab.room.h; this.ceil.visible = under && this.light === 'lamps'; this.ups.visible = under; }
     if (this.trace && this.lab) this.play(t); const shut = this.trace && !this.cal.open(t) ? 1 : 0; this.night += (shut - this.night) * Math.min(1, dt * 5); this.key.intensity = this.lit.key * (1 - 0.763 * this.night); this.scene.environmentIntensity = this.lit.env * (1 - 0.545 * this.night); const run = t !== this.lastT; this.lastT = t; this.tracer.draw(this.rays && this.view === 'real', !!this.fly || !!this.down || run);
   }
   private play(t: number) {
@@ -151,3 +175,6 @@ function ribbon(p: [number, number][], w: number) {
   for (let i = 0; i < q.length - 1; i++) { const [a, b] = [q[i], q[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = ((b[1] - a[1]) / l) * w * 0.5, nz = (-(b[0] - a[0]) / l) * w * 0.5; quad([a[0] + nx, 0, a[1] + nz], [b[0] + nx, 0, b[1] + nz], [b[0] - nx, 0, b[1] - nz], [a[0] - nx, 0, a[1] - nz]); if (i) for (let k = 0; k < 8; k++) { const t0 = (k * Math.PI) / 4, t1 = ((k + 1) * Math.PI) / 4; v.push(a[0], 0, a[1], a[0] + Math.cos(t0) * w * 0.5, 0, a[1] + Math.sin(t0) * w * 0.5, a[0] + Math.cos(t1) * w * 0.5, 0, a[1] + Math.sin(t1) * w * 0.5); } }
   const hw = w * 0.9 + 0.05; v.push(stop[0] - uz * hw, 0, stop[1] + ux * hw, end[0], 0, end[1], stop[0] + uz * hw, 0, stop[1] - ux * hw); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); return g;
 }
+/** Share of a lamp's light by direction, on an even grid the shader can read: one is the average of a plain glowing face. */
+const beams = new WeakMap<Photo, Float32Array>();
+function beamOf(p: Photo) { let t = beams.get(p); if (!t) { t = new Float32Array(181 * 37); for (let j = 0; j < 37; j++) for (let i = 0; i < 181; i++) t[j * 181 + i] = (candela(p, i, j * 10) * Math.PI) / p.lumens; beams.set(p, t); } return t; }
