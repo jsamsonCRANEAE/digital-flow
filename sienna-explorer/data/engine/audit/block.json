@@ -1,0 +1,1218 @@
+{
+ "id": "block",
+ "date": "2026-12-23",
+ "pieces": [
+  {
+   "id": "block",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Angle between the banks",
+     "book": 60,
+     "measured": 60.0,
+     "unit": "deg",
+     "class": "toyota",
+     "ok": true,
+     "src": "NCF209E EG-51"
+    },
+    {
+     "what": "Cylinder spacing",
+     "book": 105.5,
+     "measured": 105.5,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "NCF209E EG-51"
+    },
+    {
+     "what": "Left bank sits rearward by",
+     "book": 36.6,
+     "measured": 36.6,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "NCF209E EG-51"
+    },
+    {
+     "what": "Main bearing bore, block and caps together",
+     "book": "66.000-66.016",
+     "measured": "65.98-66.01",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-60; the small spread comes from the flat facets of the model"
+    },
+    {
+     "what": "Top face above the crank center",
+     "book": "220.5 +/-1.1",
+     "measured": 221.5,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "half the stroke + rod length + piston height; not printed"
+    },
+    {
+     "what": "Height from the top edge to the oil pan face",
+     "book": "298.3 +/-1.5",
+     "measured": 297.4,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-61 side views; scale from the printed cylinder spacing, 105.5 mm"
+    },
+    {
+     "what": "Side holes and pins, left and right side: largest miss",
+     "book": 0,
+     "measured": 3.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-61; scale from the printed cylinder spacing, 105.5 mm. 28 places compared, 1.1 mm off on average, after sliding the pattern 3 mm along the engine; Toyota’s own two drawings of the block differ by that much"
+    },
+    {
+     "what": "Oil pan holes and cap bolt holes seen from below: largest miss",
+     "book": 0,
+     "measured": 1.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-62; scale from the printed cylinder spacing, 105.5 mm. 0.9 mm off on average"
+    },
+    {
+     "what": "Front holes: largest miss",
+     "book": 0,
+     "measured": 3.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-61 and 14-62; compared as a pattern, 34 of 34 screw holes and pins found, 1.3 mm off on average. The front view has no printed size, its scale is known only to about 1.5 %"
+    },
+    {
+     "what": "Rear holes: largest miss",
+     "book": 0,
+     "measured": 2.2,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-62; compared as a pattern, 15 of 15 found, 1.2 mm off on average. Scale from the printed 66 mm main bore, good to about 2.5 %"
+    },
+    {
+     "what": "Fit only: room between the bearing walls and the crank webs, walls 1 and 3",
+     "book": "about 1",
+     "measured": "0.05-0.09",
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: between modeled parts; it does not show that a size is right. The crank may slide 0.04 to 0.24 mm along its axis (RM917E 14-54). Tried: slid 0.06 mm forward it already rubs at wall 3"
+    },
+    {
+     "what": "Head bolt hole, right bank, front, V side: missing part of the wall",
+     "book": 0,
+     "measured": 200,
+     "unit": "deg",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: between modeled parts; it does not show that a size is right. Measured by looking outward from the axis of the hole at every 2 mm of depth"
+    },
+    {
+     "what": "Oil pan bolt holes that are open at the side",
+     "book": 0,
+     "measured": 3,
+     "unit": "holes",
+     "class": "derived",
+     "ok": false,
+     "src": "RM917E 14-62 draws all of them closed"
+    },
+    {
+     "what": "Depth of the oil hole from pump to filter",
+     "book": "through to the filter",
+     "measured": 29.5,
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "NCF209E EG-58 draws the oil route: pump, straight back to the filter, then the main oil hole, then down to each crank bearing"
+    },
+    {
+     "what": "Depth of the oil holes above the four crank bearings",
+     "book": "up to the main oil hole",
+     "measured": "25-27",
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "NCF209E EG-58"
+    },
+    {
+     "what": "Depth of the curved water slots around the cylinders",
+     "book": "through to the water space",
+     "measured": 20.0,
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "the slots are drawn on NCF209E EG-51; that they lead to water round the cylinders follows from their purpose"
+    },
+    {
+     "what": "Depth of the big oil drains beside the cylinders",
+     "book": "through to the crankcase",
+     "measured": "60 from above, 51 from below",
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "EG-51 draws them in the top face, RM917E 14-62 in the pan face"
+    }
+   ],
+   "shape": "The outside is good. Laid over Toyota’s front, rear, top, bottom, left and right views, the outline, pockets, bosses and holes agree within 1 to 3 mm. Small things missing: three stubby lugs at the edges of the top faces, a drilled boss in a front pocket of the left bank, and the kidney-shaped opening at the back of the right bank. The inside is another matter: apart from the cylinders and the crank space the casting is solid. The oil, water and drain holes all end after 20 to 60 mm.",
+   "eye": [
+    "Depth of all pockets",
+    "Thread sizes of the bracket holes",
+    "Everything inside: water space, oil passages"
+   ],
+   "fix": "Four points. 1) The passages are dead ends, so neither oil nor water can go anywhere. Best: drill the oil way as EG-58 draws it (pump, back along the left side to the filter, main oil hole on the center line above the crank where plug No. 3 sits, down to the four bearings), let the drains run through, and open a water space round the cylinders. If that is too much, say plainly on the page that only the ends of the holes are modeled. 2) Take about 1 mm off each side of bearing walls 1 and 3; Toyota’s view from below shows them about 21.5 and 22.5 mm wide. 3) The hole for the front head bolt on the V side of the right bank breaks open into the front pocket beside it: from 28 to 47 mm below the top face up to 200 degrees of its wall are missing, and most of its thread has nothing to hold on to. Make that pocket at most 5 mm deep there. 4) Three oil pan bolt holes are cut open toward the crankcase along their whole depth (at 108 mm to either side of the crank center line and 149 mm along the engine, and on the left side also at 250 mm): let the edge of the opening bend round them, as Toyota draws it.",
+   "sign": "112462704/139535914/-184020/19992/-70007/185429/399010/227401"
+  },
+  {
+   "id": "liner",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Bore",
+     "book": "87.500-87.512",
+     "measured": 87.503,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-52"
+    },
+    {
+     "what": "Number",
+     "book": 6,
+     "measured": 6,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "NCF209E EG-51"
+    }
+   ],
+   "shape": "A plain thin tube, right in kind.",
+   "eye": [
+    "Wall thickness 2.1 mm",
+    "Length 127 mm"
+   ],
+   "fix": "",
+   "sign": "768995/7281204/-45900/-45900/94200/45900/45900/221500"
+  },
+  {
+   "id": "main_cap_1",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Seat",
+     "book": "66.000-66.016",
+     "measured": "65.98-66.01",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-60"
+    },
+    {
+     "what": "Bolts from below / from the side",
+     "book": "4 / 2",
+     "measured": "4 / 2",
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-67"
+    },
+    {
+     "what": "Bolt holes from the center line",
+     "book": "43.9 and 64.6 +/-1",
+     "measured": "43.6 and 64.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-62, view from below; scale from the printed cylinder spacing, 105.5 mm"
+    }
+   ],
+   "shape": "Wide bridge with a half-round seat, four bolts from below, one from each side, and the number in an arrow that points to the timing end: as on RM917E 14-66. ",
+   "eye": [
+    "Height",
+    "Rounding of the lower edge"
+   ],
+   "fix": "",
+   "sign": "1417079/3185885/-84100/-12264/-61000/84100/11489/-50"
+  },
+  {
+   "id": "main_cap_2",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Seat",
+     "book": "66.000-66.016",
+     "measured": "65.98-66.01",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-60"
+    },
+    {
+     "what": "Bolts from below / from the side",
+     "book": "4 / 2",
+     "measured": "4 / 2",
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-67"
+    },
+    {
+     "what": "Bolt holes from the center line",
+     "book": "43.9 and 64.6 +/-1",
+     "measured": "43.6 and 64.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-62, view from below; scale from the printed cylinder spacing, 105.5 mm"
+    }
+   ],
+   "shape": "Wide bridge with a half-round seat, four bolts from below, one from each side, and the number in an arrow that points to the timing end: as on RM917E 14-66. Slots for the thrust washers, as drawn. The small boss for the oil strainer is a guess.",
+   "eye": [
+    "Height",
+    "Rounding of the lower edge",
+    "Boss for the strainer"
+   ],
+   "fix": "",
+   "sign": "1454240/3184121/-84100/-12338/-62800/84100/12196/-50"
+  },
+  {
+   "id": "main_cap_3",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Seat",
+     "book": "66.000-66.016",
+     "measured": "65.98-66.01",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-60"
+    },
+    {
+     "what": "Bolts from below / from the side",
+     "book": "4 / 2",
+     "measured": "4 / 2",
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-67"
+    },
+    {
+     "what": "Bolt holes from the center line",
+     "book": "43.9 and 64.6 +/-1",
+     "measured": "43.6 and 64.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-62, view from below; scale from the printed cylinder spacing, 105.5 mm"
+    }
+   ],
+   "shape": "Wide bridge with a half-round seat, four bolts from below, one from each side, and the number in an arrow that points to the timing end: as on RM917E 14-66. ",
+   "eye": [
+    "Height",
+    "Rounding of the lower edge"
+   ],
+   "fix": "",
+   "sign": "1341210/3138586/-84100/-11471/-61000/84100/11455/-50"
+  },
+  {
+   "id": "main_cap_4",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Seat",
+     "book": "66.000-66.016",
+     "measured": "65.98-66.01",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-60"
+    },
+    {
+     "what": "Bolts from below / from the side",
+     "book": "4 / 2",
+     "measured": "4 / 2",
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-67"
+    },
+    {
+     "what": "Bolt holes from the center line",
+     "book": "43.9 and 64.6 +/-1",
+     "measured": "43.6 and 64.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-62, view from below; scale from the printed cylinder spacing, 105.5 mm"
+    }
+   ],
+   "shape": "Wide bridge with a half-round seat, four bolts from below, one from each side, and the number in an arrow that points to the timing end: as on RM917E 14-66. ",
+   "eye": [
+    "Height",
+    "Rounding of the lower edge"
+   ],
+   "fix": "",
+   "sign": "1367936/3153781/-84100/-11399/-61000/84100/11834/-50"
+  },
+  {
+   "id": "main_cap_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 16,
+     "measured": 16,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-67"
+    },
+    {
+     "what": "Thin part of the shank",
+     "book": "7.5-7.6",
+     "measured": 7.55,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-55"
+    },
+    {
+     "what": "Torque",
+     "book": "22, then 90 degrees more",
+     "measured": "22, then 90 degrees more",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-67"
+    }
+   ],
+   "shape": "Twelve-point head with a flange, thin neck, long thread, as drawn on RM917E 14-55.",
+   "eye": [
+    "Thread M10",
+    "Length 86 mm"
+   ],
+   "fix": "",
+   "sign": "67410/421634/-8175/-8175/-86000/8175/8175/10000"
+  },
+  {
+   "id": "side_washer",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 8,
+     "measured": 8,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM1088E 14-59 (3.3-liter engine); RM917E does not name them"
+    }
+   ],
+   "shape": "Plain ring under each side bolt.",
+   "eye": [
+    "Diameter",
+    "Thickness",
+    "Metal"
+   ],
+   "fix": "",
+   "sign": "2991/50435/-8800/-8800/0/8800/8800/1600"
+  },
+  {
+   "id": "side_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number, with the short one",
+     "book": 8,
+     "measured": 8,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-67"
+    },
+    {
+     "what": "Torque",
+     "book": 27,
+     "measured": 27,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-67"
+    }
+   ],
+   "shape": "Hexagon flange bolts, four on each side.",
+   "eye": [
+    "Thread",
+    "Length"
+   ],
+   "fix": "",
+   "sign": "39920/267066/-10080/-10080/-60000/10080/10080/7440"
+  },
+  {
+   "id": "side_bolt_short",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Place",
+     "book": "right side, cap 3",
+     "measured": "right side, cap 3",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-67"
+    },
+    {
+     "what": "Torque",
+     "book": 27,
+     "measured": 27,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-67"
+    }
+   ],
+   "shape": "Toyota marks one bolt as shorter: right side of the engine, at cap 3. It is there.",
+   "eye": [
+    "Thread",
+    "Length"
+   ],
+   "fix": "",
+   "sign": "35060/242144/-10080/-10080/-50000/10080/10080/7440"
+  },
+  {
+   "id": "plug_1",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Place",
+     "book": "front, left bank",
+     "measured": "front, left bank",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-69"
+    },
+    {
+     "what": "Wrench size",
+     "book": 10,
+     "measured": 10.0,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-69"
+    },
+    {
+     "what": "Torque",
+     "book": 30,
+     "measured": 30,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-69"
+    }
+   ],
+   "shape": "Round head with a hexagon socket, in the place Toyota marks.",
+   "eye": [
+    "Thread",
+    "Head size"
+   ],
+   "fix": "",
+   "sign": "42474/266404/-11800/-11800/-12000/11800/11800/5600"
+  },
+  {
+   "id": "plug_2",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Place",
+     "book": "left side",
+     "measured": "left side",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-69"
+    },
+    {
+     "what": "Wrench size",
+     "book": 10,
+     "measured": 10.0,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-69"
+    },
+    {
+     "what": "Torque",
+     "book": 50,
+     "measured": 50,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-69"
+    }
+   ],
+   "shape": "Round head with a hexagon socket, in the place Toyota marks.",
+   "eye": [
+    "Thread",
+    "Head size"
+   ],
+   "fix": "",
+   "sign": "42474/266404/-11800/-11800/-12000/11800/11800/5600"
+  },
+  {
+   "id": "plug_3",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Place",
+     "book": "rear, on the center line",
+     "measured": "rear, on the center line",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-69"
+    },
+    {
+     "what": "Wrench size",
+     "book": 10,
+     "measured": 10.0,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-69"
+    },
+    {
+     "what": "Torque",
+     "book": 30,
+     "measured": 30,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-69"
+    }
+   ],
+   "shape": "Round head with a hexagon socket, in the place Toyota marks.",
+   "eye": [
+    "Thread",
+    "Head size"
+   ],
+   "fix": "",
+   "sign": "42474/266404/-11800/-11800/-12000/11800/11800/5600"
+  },
+  {
+   "id": "block_plug_gasket",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 3,
+     "measured": 3,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-69"
+    }
+   ],
+   "shape": "Flat ring.",
+   "eye": [
+    "Whole size",
+    "Metal"
+   ],
+   "fix": "",
+   "sign": "2321/54673/-12144/-12144/0/12144/12144/1200"
+  },
+  {
+   "id": "drain_cock",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 39,
+     "measured": 39,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-70"
+    },
+    {
+     "what": "Number",
+     "book": 2,
+     "measured": 2,
+     "unit": "pieces",
+     "class": "listing",
+     "ok": true,
+     "src": "RM1088E 14-58 shows two on the 3.3-liter engine; RM917E 14-70 shows only the left one"
+    }
+   ],
+   "shape": "Hexagon, side spout and a wing screw, as in the small picture on RM917E 14-70. The place on the left side agrees with that picture.",
+   "eye": [
+    "All sizes",
+    "Place of the one on the right side"
+   ],
+   "fix": "",
+   "sign": "53083/302721/-8500/-15996/-12500/18569/15996/24833"
+  },
+  {
+   "id": "water_seal_plate",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Width, compared with the distance between the two studs",
+     "book": 1.06,
+     "measured": 0.89,
+     "unit": "ratio",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 14-69; compared inside the drawing, so no scale is needed"
+    },
+    {
+     "what": "Length, compared with the distance between the two studs",
+     "book": 1.455,
+     "measured": 1.29,
+     "unit": "ratio",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 14-69; compared inside the drawing"
+    },
+    {
+     "what": "Width",
+     "book": "62.4 +/-1",
+     "measured": 52.4,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 14-69; scale from the stud distance, 58.8 mm, which comes from the side view of the block on the printed cylinder spacing"
+    },
+    {
+     "what": "Length",
+     "book": "85.6 +/-1",
+     "measured": 75.7,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "same scale"
+    },
+    {
+     "what": "Stud holes",
+     "book": "10.5 +/-0.3",
+     "measured": 8.8,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "same scale"
+    },
+    {
+     "what": "Sheet thickness",
+     "book": "1.3 +/-0.3",
+     "measured": 2.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 14-69, sections A and B, set to the front view beside them"
+    },
+    {
+     "what": "Height of the edge that is bent over",
+     "book": "4 +/-0.5",
+     "measured": 0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "same sections"
+    },
+    {
+     "what": "Torque",
+     "book": 18,
+     "measured": 18,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-69"
+    }
+   ],
+   "shape": "Oval with two ears, right in kind. But it is mounted inside out: Toyota’s sections show the round middle bulging away from the sealing face, so out of the block. In the model it dips 6.2 mm into the block. The outer edge, which Toyota bends over by about 4 mm, is missing, and the plate is about 10 mm too small.",
+   "eye": [
+    "Depth of the round middle"
+   ],
+   "fix": "Turn the bulge outward, make the plate about 62 mm wide, 86 mm long and 1.3 mm thick, with 10.5 mm holes, and bend the outer edge 4 mm outward.",
+   "sign": "52213/591814/-26187/-37857/-6200/26187/37857/2000"
+  },
+  {
+   "id": "water_seal_nut",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 2,
+     "measured": 2,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-69"
+    },
+    {
+     "what": "Torque",
+     "book": 18,
+     "measured": 18,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-69"
+    }
+   ],
+   "shape": "Hexagon nut with a 12 mm wrench size.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "9583/108698/-10080/-10080/0/10080/10080/7200"
+  },
+  {
+   "id": "knock_sensor",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 2,
+     "measured": 2,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "NCF209E EG-51"
+    },
+    {
+     "what": "Place, across and along the engine: largest miss",
+     "book": 0,
+     "measured": 3.6,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-51; scale from the printed cylinder spacing, 105.5 mm"
+    },
+    {
+     "what": "Torque",
+     "book": 39,
+     "measured": 39,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-155 (2002 Camry)"
+    }
+   ],
+   "shape": "Screw-in type with a hexagon and a plug at the side, as in the Camry manual. The van’s type is not confirmed.",
+   "eye": [
+    "Whole size",
+    "That the van has this type"
+   ],
+   "fix": "",
+   "sign": "168223/622674/-13500/-15588/-14000/26913/15588/26800"
+  },
+  {
+   "id": "stud_m10",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Thread",
+     "book": "M10",
+     "measured": "M10",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-61"
+    },
+    {
+     "what": "Length",
+     "book": 80,
+     "measured": 80.0,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-61"
+    },
+    {
+     "what": "Number",
+     "book": 4,
+     "measured": 3,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": null,
+     "src": "RM917E 14-61 marks four; RM1088E 14-75 (3.3-liter engine) marks three"
+    },
+    {
+     "what": "Places of the three: largest miss",
+     "book": 0,
+     "measured": 1.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-61; compared as a pattern in the front view"
+    }
+   ],
+   "shape": "Three long studs in the front of the left bank, where Toyota marks them. Toyota’s page for this engine marks a fourth, in the hole behind the arm of the oil pump. The model has a bolt there instead. Toyota’s papers disagree: the same manual counts nine bolts for the pump (14-14), and the page for the 3.3-liter engine marks only three studs. So the model’s choice is possible but not proven.",
+   "eye": [
+    "How far they stand out"
+   ],
+   "fix": "",
+   "sign": "49305/314992/-4980/-4855/-20000/4980/4855/60000"
+  },
+  {
+   "id": "stud_m8_front",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Thread",
+     "book": "M8",
+     "measured": "M8",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-61"
+    },
+    {
+     "what": "Length",
+     "book": 99.0,
+     "measured": 99.0,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-61"
+    },
+    {
+     "what": "Number",
+     "book": 2,
+     "measured": 2,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-61"
+    }
+   ],
+   "shape": "Both places agree with the drawing within 1 mm. How far it stands out is by eye.",
+   "eye": [
+    "How far it stands out"
+   ],
+   "fix": "",
+   "sign": "38507/282942/-3980/-3880/-16000/3980/3880/83000"
+  },
+  {
+   "id": "stud_m6_front",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Thread",
+     "book": "M6",
+     "measured": "M6",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-61"
+    },
+    {
+     "what": "Length",
+     "book": 29.0,
+     "measured": 29.0,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-61"
+    },
+    {
+     "what": "Number",
+     "book": 2,
+     "measured": 2,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-61"
+    }
+   ],
+   "shape": "Both places agree with the drawing within 1 mm. How far it stands out is by eye.",
+   "eye": [
+    "How far it stands out"
+   ],
+   "fix": "",
+   "sign": "5854/77869/-2980/-2905/-12000/2980/2905/17000"
+  },
+  {
+   "id": "stud_m6_upper",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Thread",
+     "book": "M6",
+     "measured": "M6",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-61"
+    },
+    {
+     "what": "Length",
+     "book": 27.5,
+     "measured": 27.5,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-61"
+    },
+    {
+     "what": "Number",
+     "book": 2,
+     "measured": 2,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-61"
+    }
+   ],
+   "shape": "Both places on the tray agree with the drawing within 4 mm. How far it stands out is by eye.",
+   "eye": [
+    "How far it stands out"
+   ],
+   "fix": "",
+   "sign": "5526/73656/-2980/-2905/-12000/2980/2905/15500"
+  },
+  {
+   "id": "stud_m6_right",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Thread",
+     "book": "M6",
+     "measured": "M6",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-61"
+    },
+    {
+     "what": "Length",
+     "book": 29.0,
+     "measured": 29.0,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-61"
+    },
+    {
+     "what": "Number",
+     "book": 2,
+     "measured": 2,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-61"
+    }
+   ],
+   "shape": "Both places at the square water opening agree with the drawing within 4 mm. How far it stands out is by eye.",
+   "eye": [
+    "How far it stands out"
+   ],
+   "fix": "",
+   "sign": "5854/77869/-2980/-2905/-12000/2980/2905/17000"
+  },
+  {
+   "id": "stud_m8_left",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Thread",
+     "book": "M8",
+     "measured": "M8",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-61"
+    },
+    {
+     "what": "Length",
+     "book": 28.5,
+     "measured": 28.5,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-61"
+    },
+    {
+     "what": "Number",
+     "book": 2,
+     "measured": 2,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-61"
+    }
+   ],
+   "shape": "Both places at the oval opening agree with the drawing within 2 mm. How far it stands out is by eye.",
+   "eye": [
+    "How far it stands out"
+   ],
+   "fix": "",
+   "sign": "10346/104914/-3980/-3880/-15000/3980/3880/13500"
+  },
+  {
+   "id": "head_dowel",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Diameter x length",
+     "book": "16 x 20",
+     "measured": "16.0 x 20.0",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-63"
+    },
+    {
+     "what": "Stands out",
+     "book": 10,
+     "measured": 10.0,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-63"
+    },
+    {
+     "what": "Number",
+     "book": 4,
+     "measured": 4,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-63"
+    }
+   ],
+   "shape": "Plain sleeves at the inner corners of the two top faces, as drawn. The wall is by eye.",
+   "eye": [
+    "Wall thickness"
+   ],
+   "fix": "",
+   "sign": "12285/188171/-8000/-8000/-10000/8000/8000/10000"
+  },
+  {
+   "id": "ring_pin_small",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Diameter x length",
+     "book": "11 x 8",
+     "measured": "11.0 x 8.0",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-63"
+    },
+    {
+     "what": "Stands out",
+     "book": 4,
+     "measured": 4.0,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-63"
+    }
+   ],
+   "shape": "Short sleeve on the tray between the banks, as drawn. The wall is by eye.",
+   "eye": [
+    "Wall thickness"
+   ],
+   "fix": "",
+   "sign": "2824/51293/-5500/-5500/-4000/5500/5500/4000"
+  },
+  {
+   "id": "pin_4x12",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Diameter x length",
+     "book": "4 x 12",
+     "measured": "4.0 x 12.0",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-62"
+    },
+    {
+     "what": "Stands out",
+     "book": 6,
+     "measured": 6.0,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-62"
+    },
+    {
+     "what": "Number: front 4, back 2, top 1, below 2, right side 2",
+     "book": 11,
+     "measured": 11,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-62"
+    }
+   ],
+   "shape": "All eleven stand where Toyota’s arrows point, within about 2 mm.",
+   "eye": [],
+   "fix": "",
+   "sign": "1425/16413/-2000/-2000/-6000/2000/2000/6000"
+  },
+  {
+   "id": "pin_10x22",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Diameter x length",
+     "book": "10 x 22",
+     "measured": "10.0 x 22.0",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-62"
+    },
+    {
+     "what": "Stands out",
+     "book": 11,
+     "measured": 11.0,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-62"
+    },
+    {
+     "what": "Number",
+     "book": 2,
+     "measured": 2,
+     "unit": "pieces",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-62"
+    }
+   ],
+   "shape": "Both stand where Toyota’s arrows point, within about 2 mm.",
+   "eye": [],
+   "fix": "",
+   "sign": "16720/81641/-5000/-5000/-11000/5000/5000/11000"
+  }
+ ],
+ "steps": [
+  "The order and all torques of the caps, side bolts, plugs, seal plate and drain cock agree with RM917E 14-50 to 14-70.",
+  "Tried: the crank turns a full turn with no shared metal, 4.4 mm from the cap bolts. The rods swing through a full turn and stay 2.2 mm from the block and 7.9 mm from the liners.",
+  "Torques for the studs are printed for the 3.3-liter engine only (RM1088E 14-75): M10 21, M8 front 15, M6 front 6.0, M8 left 7.0, M6 on the tray 4.0 N·m. They could be added with that remark."
+ ],
+ "book_errors": [
+  "Front studs M10: the book says 4, the model has 3. See the piece."
+ ],
+ "open": [
+  "Where the oil and water passages run inside. Toyota’s picture on NCF209E EG-58 shows the oil route in principle; exact places need a block that is cut open or the core drawing.",
+  "Fourth M10 stud or bolt behind the arm of the oil pump: look at the van. The spot is on the timing end, at the top of the pump’s arm, toward the firewall. A nut with a stud end means Toyota’s stud page is right.",
+  "Type of the knock sensors: visible in the V under the intake once it is off.",
+  "Thread and length of the cap bolts and side bolts: a caliper on one of each.",
+  "To settle it in the van’s own manual (RM954U): Volume 2, Engine Mechanical, “Cylinder block”: components picture, bolt orders, plug torques and knock sensor type."
+ ]
+}
