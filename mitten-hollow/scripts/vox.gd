@@ -32,7 +32,18 @@ func sample(mk: MK, s: float, xf := Transform3D.IDENTITY) -> Vox:
 				else: col[q] = k; emi[q] = em; sno[q] = sn; nrm[q] += nn
 	return self
 
-func mesh(s: float, mat: Material = null) -> ArrayMesh: return build(arrays(s), mat)
+func mesh(s: float, mat: Material = null, line := false) -> ArrayMesh: return build(outward(arrays(s)) if line else arrays(s), mat)
+
+## The ink line needs one shared "outwards" per corner; pack it into the spare UV.y (5 bits a channel, 0 = no line here).
+static func outward(arr: Array) -> Array:
+	var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]; var N: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]; var U: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]; var sum := {}
+	if V.is_empty(): return arr
+	var inv := 1.0 / U[0].x
+	for i in V.size(): var k := Vector3i((V[i] * inv).round()); sum[k] = (sum.get(k, Vector3.ZERO) as Vector3) + N[i]
+	for i in V.size():
+		var d: Vector3 = sum[Vector3i((V[i] * inv).round())]; d = d.normalized() if d.length_squared() > 0.01 else N[i]
+		U[i].y = roundi((d.x + 1.0) * 15.0) + 32 * roundi((d.y + 1.0) * 15.0) + 1024 * roundi((d.z + 1.0) * 15.0)
+	arr[Mesh.ARRAY_TEX_UV] = U; return arr
 
 static func build(arr: Array, mat: Material = null) -> ArrayMesh:
 	var m := ArrayMesh.new()

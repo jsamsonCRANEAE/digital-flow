@@ -18,31 +18,36 @@ var probe: Node
 func _ready() -> void:
 	var t0 := Time.get_ticks_msec(); headless = DisplayServer.get_name() == "headless"
 	randomize(); G.main = self; process_mode = Node.PROCESS_MODE_ALWAYS
+	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF     # only what moves in simulation steps opts in: children, sled, snowballs
 	_actions(); _load()
 	var args := OS.get_cmdline_user_args()
-	for a in args: if a.begins_with("--shot") or a.begins_with("--test"): bot = true; done = {}; G.cfg.fullscreen = false; G.cfg.time = 0; G.cfg.quality = 2; G.cfg.blur = 1; G.cfg.lens = true; G.cfg.difficulty = 1; G.cfg.aim_help = true; G.cfg.merge({"coat": 0, "scarf": 0, "hat": 0}, true)
-	G.noise_tex = _noise(); G.soft_mat = G.soft(0.55)
+	for a in args: if a.begins_with("--shot") or a.begins_with("--test"): bot = true; done = {}; G.cfg.fullscreen = false; G.cfg.time = 0; G.cfg.quality = 2; G.cfg.blur = 1; G.cfg.ink = 1; G.cfg.fps = false; G.cfg.lens = true; G.cfg.difficulty = 1; G.cfg.aim_help = true; G.cfg.merge({"coat": 0, "scarf": 0, "hat": 0}, true)
+	G.noise_tex = _noise(); G.soft_mat = G.soft(0.55); G.snow_mat = G.lined(0.55)
+	var mv := "res://baked/moves.json"; for a in args: if a.begins_with("--moves="): mv = a.substr(8)
+	Moves.read(mv)
 	G.fx = Fx.new(); add_child(G.fx)
 	G.trails = Trails.new(); add_child(G.trails); G.trails.setup(2048 if G.cfg.quality == 0 else 4096)
 	G.world = World.new(); add_child(G.world); G.world.setup()
 	G.rays = Rays.new(); add_child(G.rays); G.rays.setup()
 	G.balls = Balls.new(); add_child(G.balls); G.builds = Builds.new(); add_child(G.builds); G.builds.setup()
 	G.fight = Fight.new(); add_child(G.fight)
-	G.player = Player.new(); G.player.kname = "You"; add_child(G.player); dress_player(); G.player.position = G.world.at(3.6, 4.4); G.player.yaw = 0.7; G.player.cam_yaw = 0.7
+	G.player = Player.new(); G.player.kname = "You"; add_child(G.player); dress_player(false); G.player.position = G.world.at(3.6, 4.4); G.player.yaw = 0.7; G.player.cam_yaw = 0.7
 	G.kids = [G.player]
 	for f: Array in FRIENDS:
 		var n := Npc.new(); n.kname = f[0]; n.size = f[8]; add_child(n); n.lines = f[10]
 		n.dress({"coat": Color(f[1]), "scarf": Color(f[2]), "skin": f[3], "hair": Color(f[4]), "hair_style": f[5], "hat": f[6], "hat_col": Color(f[7]), "mitt": Color(f[2]).darkened(0.12), "pants": Color("4b4a63"), "boots": Color("5d4236"), "pitch": f[9]})
 		npcs.append(n); G.kids.append(n)
 	for i in 5: var a := i * 1.25 + 2.2; npcs[i].position = G.world.at(cos(a) * 5.0, sin(a) * 5.0); npcs[i].hello = 6.0 + i * 3.0
+	for k in G.kids: k.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
 	npcs[0].act = "fire"; npcs[0].goal = G.world.seats[0]; npcs[0].seat = 0; npcs[0].act_t = 60.0; npcs[1].act = "fire"; npcs[1].goal = G.world.seats[2]; npcs[1].seat = 2; npcs[1].act_t = 45.0
 	npcs[2].act = "skate"; npcs[2].act_t = 40.0; npcs[4].act = "chat"; npcs[4].foe = npcs[3]; npcs[4].act_t = 14.0; npcs[3].act = "stroll"; npcs[3].goal = Vector3(-5, 0, 4.5); npcs[3].act_t = 18.0
 	G.dog = Dog.new(); G.dog.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(G.dog); G.dog.position = G.world.at(4.8, 3.0)
-	sled = Sled.new(); add_child(sled); sled.setup(G.world.at(World.HILL_TOP.x, World.HILL_TOP.y))
+	sled = Sled.new(); sled.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; add_child(sled); sled.setup(G.world.at(World.HILL_TOP.x, World.HILL_TOP.y))
 	G.near = Near.new(); add_child(G.near); G.near.setup.call_deferred(); G.pace = Pace.new(); add_child(G.pace)
 	_mittens()
 	G.sfx = Sfx.new(); add_child(G.sfx); G.sfx.setup()
 	G.ui = UI.new(); add_child(G.ui); G.ui.setup()
+	G.ink = Ink.new(); add_child(G.ink); G.ink.setup()
 	if not bot: G.builds.restore(_saved_men)
 	_paths(); apply_cfg(); to_title()
 	if bot: # tests and screenshots
@@ -65,9 +70,9 @@ func _paths() -> void: # the hollow has been lived in all morning
 	for i in 60: var a := i * TAU / 60.0; G.trails.dab(Vector3(cos(a) * 2.0, 0, sin(a) * 2.0), 0.75, 0.35)
 	for c: Array in [[Vector2(-2, 7), 0.8], [Vector2(-3.8, 8.0), 1.4]]: G.trails.angel(Vector3(c[0].x, 0, c[0].y), c[1])
 
-func dress_player() -> void:
+func dress_player(soon := true) -> void:
 	var c: Color = G.COATS[G.cfg.coat]; var s: Color = G.SCARVES[G.cfg.scarf]
-	G.player.dress({"coat": c, "scarf": s, "skin": 1, "hair": Color("6b3f2a"), "hair_style": 2, "hat": G.cfg.hat, "hat_col": s.darkened(0.05) if s.s > 0.25 else c.darkened(0.12), "mitt": s.darkened(0.06), "pants": Color("45507a"), "boots": Color("6b4a3a"), "pitch": 1.05})
+	G.player.dress({"coat": c, "scarf": s, "skin": 1, "hair": Color("6b3f2a"), "hair_style": 2, "hat": G.cfg.hat, "hat_col": s.darkened(0.05) if s.s > 0.25 else c.darkened(0.12), "mitt": s.darkened(0.06), "pants": Color("45507a"), "boots": Color("6b4a3a"), "pitch": 1.05}, soon)
 
 func _mittens() -> void:
 	for i in MITTENS.size():
@@ -239,6 +244,7 @@ func _input(e: InputEvent) -> void:
 		else: G.ui.back()
 	elif e.is_pressed() and (e is InputEventJoypadButton or e.is_action("ui_up") or e.is_action("ui_down")) and get_viewport().gui_get_focus_owner() == null: G.ui.focus_first(); get_viewport().set_input_as_handled()
 	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_F11 or (e.keycode == KEY_ENTER and e.alt_pressed)): G.cfg.fullscreen = not G.cfg.fullscreen; apply_cfg(); save_cfg()
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F3: G.cfg.fps = not G.cfg.fps; save_cfg()
 
 func _actions() -> void:
 	var K := func(k: Key) -> InputEvent: var e := InputEventKey.new(); e.physical_keycode = k; return e

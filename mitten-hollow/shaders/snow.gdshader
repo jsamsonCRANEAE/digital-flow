@@ -10,6 +10,7 @@ uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 varying vec3 wp0;
 varying vec3 wn0;
 varying float sunny;
+varying vec3 cast_ink;
 const float TX = 0.0625;
 float press(vec2 c) {                                           // how deep this micro-cube has been pushed, in metres
 	vec2 uv = ((c + 0.5) * TX - trail_rect.xy) / trail_rect.zw;
@@ -42,16 +43,24 @@ void fragment() {
 	vec3 col = mix(vec3(0.76, 0.81, 0.92), vec3(0.86, 0.885, 0.93), broad) * (0.985 + 0.022 * floor(h * 3.0) / 2.0);
 	col = mix(col, vec3(0.50, 0.63, 0.88), d * 0.55);
 	col *= 1.0 - 0.04 * cube_edge(p, N, TX, dist, PROJECTION_MATRIX[1][1], VIEWPORT_SIZE.y);
-	ALBEDO = col; ROUGHNESS = 0.92; SPECULAR = 0.12;
-	vec3 lit = N; vec3 up = sp; up.y = wp0.y;                    // light it from the surface, so the shallow relief never shadows itself wrongly
-	if (N.y > 0.5) { vec2 sl = texture(slope, (sp.xz - slope_rect.xy) / slope_rect.zw).rg; lit = normalize(vec3(sl.x, sqrt(max(0.05, 1.0 - dot(sl, sl))), sl.y)); }
-	NORMAL = normalize((VIEW_MATRIX * vec4(lit, 0.0)).xyz);
+	vec3 lit_ = N; vec3 up = sp; up.y = wp0.y;                    // light it from the surface, so the shallow relief never shadows itself wrongly
+	if (N.y > 0.5) { vec2 sl = texture(slope, (sp.xz - slope_rect.xy) / slope_rect.zw).rg; lit_ = normalize(vec3(sl.x, sqrt(max(0.05, 1.0 - dot(sl, sl))), sl.y)); }
+	NORMAL = normalize((VIEW_MATRIX * vec4(lit_, 0.0)).xyz);
 	LIGHT_VERTEX = (VIEW_MATRIX * vec4(up + N * 0.01, 1.0)).xyz;
 	sunny = rt_sun(up, vec3(0.0, 1.0, 0.0), b);
-	float pit = 1.0 - 0.45 * d;
-	vec3 gi = rt_gi(up, N.y > 0.5 ? N : normalize(N + vec3(0.0, 0.6, 0.0)), b, dist) * rt_dyn_shade(up, vec3(0.0, 1.0, 0.0)) * pit;
+	float pit = 1.0 - 0.45 * d; float near_ = rt_dyn_shade(up, vec3(0.0, 1.0, 0.0));
+	vec3 gi = rt_gi(up, N.y > 0.5 ? N : normalize(N + vec3(0.0, 0.6, 0.0)), b, dist) * near_ * pit; vec3 lamps = rt_lamps(up, N.y > 0.5 ? N : normalize(N + vec3(0.0, 0.5, 0.0)), b);
+	float pen = ink_reach(up) * (1.0 - smoothstep(24.0, 60.0, dist));
+	cast_ink = vec3(0.0);
+	if (pen > 0.01) {
+		float lit = clamp(sunny * max(dot(lit_, g_sun_dir) + 0.15, 0.0) * 3.0 * smoothstep(0.02, 0.2, lum(g_sun.rgb)) + lum(lamps) * 1.6, 0.0, 1.0);
+		float it = texel_for(TX * 0.25, dist, PROJECTION_MATRIX[1][1], VIEWPORT_SIZE.y);
+		col = ink_on(col, pen * 0.8 * ink(p, N, it, (1.0 - lit) * (0.46 + 0.5 * (1.0 - near_) + 0.22 * d) + 0.45 * (1.0 - near_), 8));
+		cast_ink = gi * ink_ready(p, N, it) * pen * 0.42 * sunny;
+	}
+	ALBEDO = col; ROUGHNESS = 0.92; SPECULAR = 0.12;
 	IRRADIANCE = vec4(gi, 1.0);
-	EMISSION = col * rt_lamps(up, N.y > 0.5 ? N : normalize(N + vec3(0.0, 0.5, 0.0)), b) * pit;
+	EMISSION = col * lamps * pit;
 	// light seeps through the walls of a print, a little blue
 	EMISSION += vec3(0.10, 0.22, 0.42) * d * (1.0 - abs(N.y)) * (g_sun.rgb * 0.35 + gi * 0.3);
 	// ice-crystal glints: single bright pixels that switch on as you move
@@ -61,5 +70,5 @@ void fragment() {
 }
 void light() {
 	float w = clamp((dot(NORMAL, LIGHT) + 0.10) / 1.10, 0.0, 1.0);
-	DIFFUSE_LIGHT += w * sunny * ATTENUATION * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += w * sunny * ATTENUATION * LIGHT_COLOR / PI - cast_ink * (1.0 - ATTENUATION);
 }

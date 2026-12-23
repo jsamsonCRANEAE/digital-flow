@@ -22,7 +22,7 @@ func mount(p: Player) -> void:
 	if G.dog.position.distance_to(position) < 12.0: G.dog._woof()
 
 func dismount() -> void:
-	var p := rider; rider = null; p.sled = null; p.mode = "free"; p.vel = G.fwd(yaw) * vel * 0.4
+	var p := rider; rider = null; p.sled = null; p.tip = 0.0; p.mode = "free"; p.vel = G.fwd(yaw) * vel * 0.4
 	p.position = G.world.push_out(position + Basis(Vector3.UP, yaw) * Vector3(0.6, 0, 0), 0.27); p.position.y = G.world.ground(p.position.x, p.position.z)
 	if top_y - position.y > 6.0: G.main.task("sled"); p.cheer = 1.2
 	idle = 0.0
@@ -66,7 +66,7 @@ func step(dt: float) -> void:
 					if Engine.get_physics_frames() % 2 == 0: G.fx.kick(position + r * s * 1.3 + Vector3.UP * 0.04, G.fwd(yaw) * vel * 1.6 + away, 1, 0.07 + 0.006 * vel)
 					if randf() < vel * dt * 1.1: G.fx.emit(Fx.CLUMP, position + r * s * 1.4 + Vector3.UP * 0.05, G.fwd(yaw) * vel * 0.55 + away * 0.5 + Vector3.UP * randf_range(0.8, 1.9), 0.6, randf_range(0.03, 0.06), 9.0, 0.6)
 		rider.position = position + Vector3.UP * 0.16; rider.yaw = yaw; rider.vel = G.fwd(yaw) * vel
-		rider.P.bz = G.damp(rider.P.bz, -steer * 0.30, 6.0, dt)
+		rider.tip = G.damp(rider.tip, -steer * 0.30, 6.0, dt)
 		rider.cam_yaw = G.damp_ang(rider.cam_yaw, yaw, 2.6, dt); rider.cam_pitch = G.damp(rider.cam_pitch, -0.20, 1.6, dt)
 		slow = slow + dt if absf(vel) < 0.7 and push <= 0.0 else 0.0
 		if not air and (G.main.tap("interact") or G.main.tap("jump")): dismount()

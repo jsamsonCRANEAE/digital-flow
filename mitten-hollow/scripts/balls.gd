@@ -9,7 +9,7 @@ var live: Array[Ball] = []
 var _mesh: ArrayMesh; var _pool: Array[MeshInstance3D] = []
 
 func _ready() -> void:
-	_mesh = Vox.new().sample(MK.new().ball(Vector3.ZERO, Vector3(0.095, 0.09, 0.092), G.SNOW, 12), 0.032).mesh(0.032, G.soft_mat)
+	_mesh = Vox.new().sample(MK.new().ball(Vector3.ZERO, Vector3(0.095, 0.09, 0.092), G.SNOW, 12), 0.032).mesh(0.032, G.snow_mat, true)
 
 ## Launch velocity that lands on `to` at the given speed (flat arc), or ZERO if out of reach.
 static func solve(from: Vector3, to: Vector3, sp: float) -> Vector3:
@@ -24,8 +24,8 @@ static func solve(from: Vector3, to: Vector3, sp: float) -> Vector3:
 func spawn(who: Kid, p: Vector3, v: Vector3) -> Ball:
 	var b := Ball.new(); b.p = p; b.v = v; b.who = who; b.team = who.team if who and who.in_fight else -1
 	b.node = _pool.pop_back() if not _pool.is_empty() else null
-	if b.node == null: b.node = MeshInstance3D.new(); b.node.mesh = _mesh; b.node.layers = 3; add_child(b.node)
-	b.node.visible = true; b.node.position = p
+	if b.node == null: b.node = MeshInstance3D.new(); b.node.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; b.node.mesh = _mesh; b.node.layers = 3; add_child(b.node)
+	b.node.visible = true; b.node.position = p; b.node.reset_physics_interpolation()
 	live.append(b); return b
 
 func clear() -> void:
@@ -59,7 +59,7 @@ func _check(b: Ball) -> bool:
 		if b.p.distance_squared_to(c) < rr * rr:
 			G.fx.burst(b.p, -b.v.normalized(), 1.25); G.sfx.play("hit%d" % (randi() % 3), b.p, 0.0, randf_range(0.92, 1.1))
 			if k.safe <= 0.0 or not k.in_fight:
-				k.bonk(b.v, b.v.length() > 17.0)
+				k.bonk(b.v, b.v.length() > 17.0); G.ink.hit(b.p, b.v.normalized(), b.team, b.v.length() > 17.0)
 				G.main.on_hit(b.who, k)
 			return true
 	if G.dog.position.distance_to(b.p + Vector3.DOWN * 0.35) < 0.36 and b.who == G.player:

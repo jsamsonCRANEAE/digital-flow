@@ -17,6 +17,8 @@ global uniform vec4 g_sky_low;
 global uniform vec3 g_sun_dir;
 global uniform float g_night;
 global uniform vec4 g_focus;   // where you are, and how wide a window to keep clear in front of you
+global uniform vec4 g_ink;     // x everyday ink, y ink in a snowball fight, z which drawing of the line we are on, w spare
+global uniform vec4 g_inkring; // the ink runs out across the snow from here (xz) and has reached this far (z)
 const vec3 VO = vec3(-64.0, -4.0, -70.0);
 const float VS = 0.25;
 
@@ -148,3 +150,27 @@ float cube_edge(vec3 p, vec3 n, float s, float dist, float proj, float vh) {
 	float px = s * abs(proj) * vh * 0.5 / max(dist, 0.01);          // cube size on screen, in pixels
 	return smoothstep(0.78, 1.0, max(q.x, max(q.y, q.z))) * smoothstep(5.0, 16.0, px);
 }
+
+// ---------------------------------------------------------------------------------------------
+// Pixel ink. Shade is drawn the way an inker would: hatching strokes, then crossed strokes where it is darkest. Each stroke is a
+// staircase of tiny squares lying on the cube's own face, so it belongs to the thing and not to the screen.
+// ---------------------------------------------------------------------------------------------
+float ink_reach(vec3 wp) { return g_ink.x + max(0.0, g_ink.y - g_ink.x) * (1.0 - smoothstep(g_inkring.z - 6.0, g_inkring.z, length(wp.xz - g_inkring.xy))); }
+float ink_stroke(ivec2 q, int gap, float dark, float seed) {
+	int a = q.x + q.y + 40960; int b = q.x - q.y + 40960; int id = a / gap;
+	float h = hash3(vec3(float(id), 5.0, seed)); float len = 9.0 + 14.0 * h; float s = float(b) / len + h * 9.0; float h2 = hash3(vec3(float(id), floor(s), seed + 3.0));
+	float f = abs(fract(s) - 0.5) * 2.0;                                   // 0 in the middle of a stroke, 1 where it lifts off
+	int thick = (dark * (0.75 + 0.5 * h2) > 0.62 && f < 0.7) ? 2 : 1;      // pressed harder in the middle, thin at the ends
+	return (a % gap < thick && f < 0.55 + 0.5 * dark) ? 1.0 : 0.0;
+}
+// dark: 0 in full light, about 0.5 in plain shade, 1 in a dark corner. Returns how much ink lies here.
+float ink(vec3 p, vec3 n, float ts, float dark, int gap) {
+	ivec2 q = face_px(p, n, ts); float seed = g_ink.y > 0.05 ? g_ink.z : 0.0;
+	float one = step(0.30, dark) * ink_stroke(q, gap, dark, seed);
+	float two = step(0.72, dark) * ink_stroke(ivec2(q.x, -q.y), gap + 2, dark - 0.35, seed + 11.0);
+	return max(one, two);
+}
+// For shadows only known inside light(): the strokes, ready to be used where the sun turns out to be blocked.
+float ink_ready(vec3 p, vec3 n, float ts) { return ink_stroke(face_px(p, n, ts), 8, 0.6, g_ink.y > 0.05 ? g_ink.z : 0.0); }
+vec3 ink_on(vec3 col, float k) { return col * mix(vec3(1.0), vec3(0.34, 0.36, 0.60), clamp(k, 0.0, 1.0)); }
+float lum(vec3 c) { return dot(c, vec3(0.30, 0.59, 0.11)); }

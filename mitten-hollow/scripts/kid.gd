@@ -1,6 +1,6 @@
 class_name Kid
 extends Node3D
-## A bundled-up child: body, movement, footprints and all the hand-animated poses.
+## A bundled-up child: body, movement, footprints, and the layers of Blender-made motion that bring it to life.
 ## Player and Npc only decide what to do; everything they can do lives here.
 
 const WALK := 3.3
@@ -38,16 +38,22 @@ var skating := false
 var body: Node3D; var head: Node3D; var arm_l: Node3D; var arm_r: Node3D; var leg_l: Node3D; var leg_r: Node3D
 var eyes: MeshInstance3D; var cap: MeshInstance3D; var ball_mi: MeshInstance3D; var mug_mi: MeshInstance3D; var tail1: Node3D; var tail2: Node3D
 var ring: MeshInstance3D; var mat: ShaderMaterial; var scarf_mat: ShaderMaterial
-var P := {"al": 0.0, "alz": 0.0, "ar": 0.0, "arz": 0.0, "ll": 0.0, "lr": 0.0, "y": 0.0, "bx": 0.0, "bz": 0.0, "hx": 0.0, "hy": 0.0, "hz": 0.0}
-var _phase := 0.0; var _stride := 0.0; var _foot := 1; var _throw := 1.0; var _wob := 0.0; var _wobv := 0.0; var _blink := 2.0; var _breath := 1.0
-var lift := 0.0; var _t := randf() * 10.0; var _squash := 0.0; var _sqv := 0.0; var _tail := Vector2.ZERO; var _capv := 0.0; var _sip := 0.0; var _air := 0.0
+var W := {}; var _pose := Moves.Pose.new(Moves.KID); var _shot: Moves.Clip; var _shot_t := 0.0; var _shot_k := 0.0; var _shot_cut := false; var _fidget := randf_range(3.0, 9.0)
+var _phase := 0.0; var _glide := 0.0; var _foot := 1; var _throw := 9.0; var _wob := 0.0; var _wobv := 0.0; var _blink := 2.0; var _breath := 1.0; var _stride := 0.0
+var lift := 0.0; var _t := randf() * 10.0; var _clock := randf() * 10.0; var _squash := 0.0; var _sqv := 0.0; var _tail := Vector2.ZERO; var _capv := 0.0; var _sip := 0.0; var _air := 0.0
+var _job := -1; var _todo := []; var _made := []; var _worn: Node3D; var _want := {}      # an outfit being made
+var tip := 0.0                   # leaning into a turn on the sled
+var giggle := 0.0
+var _gait := 0.0; var _fast := 0.0; var _pack_u := 0.0; var _wind_u := 0.0; var _jump_u := 0.0; var _jump_at := 0.0; var _was_low := false; var _look := Vector2.ZERO; var _sway := Vector2.ZERO; var _swayv := Vector2.ZERO; var _was_v := Vector3.ZERO; var _was_yaw := 0.0; var _was_at := Vector3.INF
 
 const SKINS := [Color("f6d3b8"), Color("e8b48f"), Color("c98d66"), Color("8f5d42"), Color("f9dcc6")]
 
-func dress(d: Dictionary) -> void:
-	look = d
-	if body: body.queue_free()
-	mat = G.soft(0.9); scarf_mat = G.soft(0.9)
+## Building the cubes takes a moment. With `soon` they are made on spare processor cores while you keep wearing the old outfit.
+func dress(d: Dictionary, soon := false) -> void:
+	if _job >= 0: _want = d; return      # still sewing the last one; this comes next
+	look = d; _worn = body
+	MK.defer = soon; MK.later = []
+	mat = G.lined(0.9); scarf_mat = G.lined(0.9)
 	scarf_mat.set_shader_parameter("tint", d.scarf)
 	body = Node3D.new(); add_child(body)
 	var coat: Color = d.coat; var skin: Color = SKINS[d.skin]; var hair: Color = d.hair; var dark := Color("40332f")
@@ -57,18 +63,18 @@ func dress(d: Dictionary) -> void:
 	t.torus(Vector3(0, 0.315, 0), 0.222, 0.042, Color("f3ead9"), 22, 7, 0, 0, Vector3.ZERO, Vector3(1.05, 0.9, 0.94))
 	for k in 3: t.cyl(Vector3(-0.035, 0.44 + k * 0.095, -0.222 + k * 0.012), Vector3(0.035, 0.44 + k * 0.095, -0.222 + k * 0.012), 0.014, 0.014, Color("f1dfb8"), 7)
 	for s: float in [-1.0, 1.0]: t.box(Transform3D(Basis(Vector3.UP, -s * 0.45), Vector3(s * 0.12, 0.42, -0.202)), Vector3(0.05, 0.04, 0.014), 0.012, coat.darkened(0.14))
-	body.add_child(t.cubes(VX, mat))
+	body.add_child(t.cubes(VX, mat, true, true))
 	# scarf on its own so teams can recolour it
 	var sc := MK.new()
 	sc.torus(Vector3(0, 0.755, 0), 0.135, 0.062, Color.WHITE, 20, 8, 0, 0, Vector3(0.10, 0, 0.05), Vector3(1.08, 0.95, 1.0))
 	sc.torus(Vector3(0, 0.80, 0), 0.12, 0.05, Color(0.93, 0.93, 0.93), 20, 8, 0, 0, Vector3(-0.06, 0, -0.06))
-	body.add_child(sc.cubes(VX, scarf_mat))
+	body.add_child(sc.cubes(VX, scarf_mat, true, true))
 	tail1 = Node3D.new(); tail1.position = Vector3(-0.09, 0.76, 0.15); body.add_child(tail1)
-	tail1.add_child(MK.new().box(Transform3D(Basis(), Vector3(0, -0.11, 0)), Vector3(0.052, 0.125, 0.018), 0.017, Color.WHITE).cubes(VX, scarf_mat))
+	tail1.add_child(MK.new().box(Transform3D(Basis(), Vector3(0, -0.11, 0)), Vector3(0.052, 0.125, 0.018), 0.017, Color.WHITE).cubes(VX, scarf_mat, true, true))
 	tail2 = Node3D.new(); tail2.position = Vector3(0, -0.215, 0); tail1.add_child(tail2)
 	var fr := MK.new().box(Transform3D(Basis(), Vector3(0, -0.09, 0)), Vector3(0.05, 0.10, 0.017), 0.016, Color(0.86, 0.86, 0.86))
 	for k in 4: fr.cyl(Vector3(-0.036 + k * 0.024, -0.18, 0), Vector3(-0.036 + k * 0.024, -0.235, 0), 0.009, 0.007, Color.WHITE, 5)
-	tail2.add_child(fr.cubes(VX, scarf_mat))
+	tail2.add_child(fr.cubes(VX, scarf_mat, true, true))
 	# head
 	head = Node3D.new(); head.position = Vector3(0, 0.99, 0); body.add_child(head)
 	var h := MK.new(); var R := 0.232
@@ -82,7 +88,7 @@ func dress(d: Dictionary) -> void:
 	for x: int in [-2, -1, 0, 1]: _face(h, x, -5, R, lip)
 	_face(h, -3, -4, R, lip); _face(h, 2, -4, R, lip)
 	_hair(h, d.hair_style, hair, R); _hat(h, d.hat, d.hat_col, R)
-	head.add_child(h.cubes(VX, mat))
+	head.add_child(h.cubes(VX, mat, true, true))
 	var e := MK.new()
 	for x: int in [3, 4]:
 		for q in 6:
@@ -97,18 +103,30 @@ func dress(d: Dictionary) -> void:
 		var a := Node3D.new(); a.position = Vector3(s * 0.185, 0.69, 0); body.add_child(a)
 		var am := MK.new().lathe([Vector2(0.001, -0.27), Vector2(0.066, -0.265), Vector2(0.076, -0.18), Vector2(0.07, -0.04), Vector2(0.05, 0.03), Vector2(0.001, 0.05)], Transform3D(), coat.darkened(0.03), 12)
 		am.torus(Vector3(0, -0.262, 0), 0.056, 0.024, trim, 12, 6).ball(Vector3(0, -0.325, 0), Vector3(0.063, 0.072, 0.058), d.mitt, 12).ball(Vector3(-s * 0.052, -0.30, -0.02), Vector3(0.026, 0.04, 0.026), d.mitt, 8)
-		a.add_child(am.cubes(VX, mat))
+		a.add_child(am.cubes(VX, mat, true, true))
 		var l := Node3D.new(); l.position = Vector3(s * 0.098, 0.34, 0); body.add_child(l)
 		var lm := MK.new().cyl(Vector3(0, -0.2, 0), Vector3(0, 0.04, 0), 0.078, 0.088, d.pants, 11)
 		lm.lathe([Vector2(0.001, -0.335), Vector2(0.075, -0.335), Vector2(0.085, -0.30), Vector2(0.083, -0.18), Vector2(0.092, -0.165), Vector2(0.092, -0.135), Vector2(0.07, -0.13)], Transform3D(), d.boots, 12).ball(Vector3(0, -0.29, -0.062), Vector3(0.075, 0.05, 0.092), d.boots, 12).torus(Vector3(0, -0.145, 0), 0.078, 0.022, trim, 12, 6)
-		l.add_child(lm.cubes(VX, mat))
+		l.add_child(lm.cubes(VX, mat, true, true))
 		if s < 0: arm_l = a; leg_l = l
 		else: arm_r = a; leg_r = l
-	ball_mi = MK.new().ball(Vector3.ZERO, Vector3.ONE * 0.085, G.SNOW, 12).cubes(VX, G.soft_mat); ball_mi.position = Vector3(0, -0.41, -0.02); ball_mi.visible = false; arm_r.add_child(ball_mi)
-	var mm := MK.new(); World._mug(mm, Vector3(0, -0.06, 0), Color("e8c25a"), 1.0); mug_mi = mm.cubes(VX, mat); mug_mi.position = Vector3(-0.02, -0.38, -0.05); mug_mi.rotation.x = -1.35; mug_mi.visible = false; arm_r.add_child(mug_mi)
+	ball_mi = MK.new().ball(Vector3.ZERO, Vector3.ONE * 0.085, G.SNOW, 12).cubes(VX, G.snow_mat, true, true); ball_mi.position = Vector3(0, -0.41, -0.02); ball_mi.visible = false; arm_r.add_child(ball_mi)
+	var mm := MK.new(); World._mug(mm, Vector3(0, -0.06, 0), Color("e8c25a"), 1.0); mug_mi = mm.cubes(VX, mat, true, true); mug_mi.position = Vector3(-0.02, -0.38, -0.05); mug_mi.rotation.x = -1.35; mug_mi.visible = false; arm_r.add_child(mug_mi)
 	if ring == null:
 		ring = MK.new().torus(Vector3.ZERO, 0.42, 0.03, Color.WHITE, 28, 6, 0.9, 0, Vector3.ZERO, Vector3(1, 0.5, 1)).cubes(0.05, G.soft(0.0), false); ring.visible = false; add_child(ring)
 	body.scale = Vector3.ONE * size
+	MK.defer = false
+	if soon and _worn:
+		_todo = MK.later; _made = []; _made.resize(_todo.size())
+		_job = WorkerThreadPool.add_group_task(func(i: int) -> void: var q: Array = _todo[i]; var a := Vox.new().sample(q[0], q[1]).arrays(q[1]); _made[i] = Vox.outward(a) if q[4] else a, _todo.size(), -1, true)
+	elif _worn: _worn.queue_free(); _worn = null
+func _dressed() -> void:
+	if _job < 0 or not WorkerThreadPool.is_group_task_completed(_job): return
+	WorkerThreadPool.wait_for_group_task_completion(_job); _job = -1
+	for i in _todo.size(): (_todo[i][2] as MeshInstance3D).mesh = Vox.build(_made[i], _todo[i][3])
+	_todo = []; _made = []; _worn.queue_free(); _worn = null
+	if not _want.is_empty(): var d := _want; _want = {}; dress(d, true)
+func _exit_tree() -> void: if _job >= 0: WorkerThreadPool.wait_for_group_task_completion(_job); _job = -1
 
 func _surf(x: int, y: int, R: float) -> int:   # which cube of the round head faces you at this pixel
 	var px := (x + 0.5) * VX / (R * 1.07); var py := (y + 0.5) * VX / (R * 0.98)
@@ -181,7 +199,7 @@ func start_pack() -> bool:
 
 func throw_at(v: Vector3) -> void:
 	if ammo <= 0: return
-	ammo -= 1; charge = -1.0; _throw = 0.0
+	ammo -= 1; charge = -1.0; _throw = 0.0; _shot = null; _shot_k = 0.0; mug = 0.0
 	G.balls.spawn(self, hand(), v)
 	G.sfx.play("throw", hand(), -3.0, randf_range(0.9, 1.15))
 
@@ -192,7 +210,7 @@ func bonk(dir: Vector3, big := false) -> void:
 	charge = -1.0; pack_t = -1.0; safe = 1.6; wave = 0.0; mug = 0.0
 	vel += G.flat(dir).normalized() * 2.2
 	if in_fight and self != G.player: plop = 1.15
-	else: stun = 0.4
+	else: stun = 0.4; act_out("hit")
 
 func hop() -> void:
 	if grounded and mode == "free" and stun <= 0.0 and plop <= 0.0: vy = 4.7; grounded = false; _sqv += 3.0
@@ -206,7 +224,8 @@ func get_up() -> void:
 # ---------------------------------------------------------------- simulation
 func step(dt: float) -> void:
 	_t += dt
-	stun = maxf(0.0, stun - dt); safe = maxf(0.0, safe - dt); wave = maxf(0.0, wave - dt); cheer = maxf(0.0, cheer - dt); warm = maxf(0.0, warm - dt)
+	if _job >= 0: _dressed()
+	stun = maxf(0.0, stun - dt); safe = maxf(0.0, safe - dt); wave = maxf(0.0, wave - dt); cheer = maxf(0.0, cheer - dt); giggle = maxf(0.0, giggle - dt); warm = maxf(0.0, warm - dt)
 	if plop > 0.0: plop = maxf(0.0, plop - dt); if plop == 0.0: _sqv += 5.0
 	if mug > 0.0: mug = maxf(0.0, mug - dt)
 	if pack_t >= 0.0:
@@ -218,6 +237,11 @@ func step(dt: float) -> void:
 		_air += dt
 		if int(_air * 3.0) != int((_air - dt) * 3.0): G.fx.kick(position + Vector3(randf_range(-0.7, 0.7), 0.1, randf_range(-0.7, 0.7)), Vector3.ZERO, 2); G.sfx.play("step%d" % (randi() % 5), position, -9.0, 0.8)
 	_animate(dt)
+	if _was_at.distance_squared_to(position) > 1.0: reset_physics_interpolation()     # a jump cut is not a glide
+	_was_at = position
+
+## Where the picture shows you right now, between two steps of the simulation.
+func shown() -> Vector3: return get_global_transform_interpolated().origin if is_inside_tree() else position
 
 func _walk(dt: float) -> void:
 	var ice := G.world.on_ice(position.x, position.z) and grounded
@@ -256,69 +280,106 @@ func _walk(dt: float) -> void:
 		vy -= 13.0 * dt; p.y += vy * dt
 		if p.y <= g:
 			p.y = g; grounded = true
-			if vy < -2.5: _sqv -= 5.0; G.fx.kick(p, Vector3.ZERO, 6, 0.2); G.sfx.play("step%d" % (randi() % 5), p, -1.0, 0.8); G.trails.dab(p, 0.26, 0.5)
+			if vy < -2.5: act_out("land"); G.fx.kick(p, Vector3.ZERO, 6, 0.2); G.sfx.play("step%d" % (randi() % 5), p, -1.0, 0.8); G.trails.dab(p, 0.26, 0.5)
 			vy = 0.0
 	position = p
 	var sp := Vector2(vel.x, vel.z).length()
 	if not is_nan(face): yaw = G.damp_ang(yaw, face, 14.0, dt)
 	elif sp > 0.35 and w.length() > 0.05: yaw = G.damp_ang(yaw, G.yaw_of(vel), 10.0, dt)
-	if grounded and sp > 0.2:
-		_phase += sp * dt * (3.9 if not ice else 1.3) / size
-		_stride += sp * dt
-		if ice:
-			if _stride > 0.12: _stride = 0.0; G.trails.dab(position + Basis(Vector3.UP, yaw) * Vector3(0.09 * _foot, 0, 0), 0.045, 0.35); if randf() < 0.05: _foot = -_foot
-		elif _stride > (0.62 if run else 0.46) * size:
-			_stride = 0.0; _foot = -_foot
-			G.trails.boot(position + Basis(Vector3.UP, yaw) * Vector3(0.10 * _foot * size, 0, 0), G.yaw_of(vel) if sp > 0.5 else yaw)
-			G.sfx.play("step%d" % (randi() % 5), position, (-7.0 if self == G.player else -14.0) + (2.0 if run else 0.0), randf_range(0.88, 1.12))
-			if run: G.fx.kick(position + Vector3.UP * 0.05, -vel * 0.4, 3, 0.15)
+	if not grounded or sp < 0.2: return
+	if ice:
+		_glide += sp * dt / (Moves.kid.skate.metres * size); _stride += sp * dt
+		if _stride > 0.12: _stride = 0.0; _foot = -1 if fposmod(_glide, 1.0) < 0.5 else 1; G.trails.dab(position + Basis(Vector3.UP, yaw) * Vector3(0.09 * _foot, 0, 0), 0.045, 0.35)
+		return
+	# the picture, the print and the crunch all come from the same stride
+	var C := Moves.kid; var m: float = lerpf(C.walk.metres, C.run.metres, smoothstep(3.7, 5.0, sp)); if crouch: m = C.sneak.metres
+	if mode == "roll": m = C.push.metres
+	var back := vel.dot(G.fwd(yaw)) < -0.1 * sp; var was := floori(_phase * 2.0); _phase += sp * dt / (m * size) * (-1.0 if back else 1.0); var now := floori(_phase * 2.0)
+	if now != was:
+		_foot = -1 if posmod(maxi(now, was), 2) == 0 else 1; var ahead := 0.34 * sin(absf(_pose.v[Moves.LL if _foot < 0 else Moves.LR])) * size * (-1.0 if back else 1.0)
+		G.trails.boot(position + Basis(Vector3.UP, yaw) * Vector3(0.10 * _foot * size, 0, -ahead), G.yaw_of(vel) if sp > 0.5 and not back else yaw)
+		G.sfx.play("step%d" % (randi() % 5), position, (-7.0 if self == G.player else -14.0) + (2.0 if run else 0.0), randf_range(0.88, 1.12))
+		if run: G.fx.kick(position + Vector3.UP * 0.05, -vel * 0.4, 3, 0.15)
+
+## A layer's strength eases in and out over `secs`, so no pose ever snaps.
+func _w(n: String, on: bool, secs: float, dt: float, out := -1.0) -> float:
+	var x := move_toward(W.get(n, 0.0) as float, 1.0 if on else 0.0, dt / (secs if on or out < 0.0 else out)); W[n] = x; return x * x * (3.0 - 2.0 * x)
+## Play a one-off move over whatever else is going on.
+func act_out(n: String, only_when_free := false) -> void:
+	if only_when_free and _shot != null: return
+	_shot = Moves.kid[n]; _shot_t = 0.0
 
 func _animate(dt: float) -> void:
 	lift = G.damp(lift, G.world.lift(position) if grounded and mode != "sled" else 0.0, 16.0, dt)
-	var sp := Vector2(vel.x, vel.z).length() if mode != "sit" else 0.0
-	var ice := skating
-	var amp := clampf(sp / 4.0, 0.0, 1.15) * (0.85 if not ice else 0.45)
-	var s := sin(_phase)
-	var T := {"al": -s * amp * 0.85, "alz": -0.16, "ar": s * amp * 0.85, "arz": 0.16, "ll": s * amp, "lr": -s * amp, "y": absf(cos(_phase)) * 0.035 * minf(1.0, sp / 2.0), "bx": -clampf(sp * 0.028, 0, 0.17), "bz": s * 0.05 * minf(1, sp / 2.0), "hx": 0.0, "hy": 0.0, "hz": 0.0}
-	if sp < 0.3: T.y += sin(_t * 2.1) * 0.006; T.alz -= sin(_t * 2.1) * 0.02; T.arz += sin(_t * 2.1) * 0.02
-	if ice: T.alz = -0.75; T.arz = 0.75; T.bx = -0.24; T.bz = s * 0.16
-	var k := 16.0
-	if crouch: T.y -= 0.17; T.bx -= 0.30; T.ll += 0.75; T.lr += 0.75; T.hx += 0.24
-	if pack_t >= 0.0: T.y -= 0.15; T.bx = -0.52; T.ll += 0.6; T.lr += 0.35; T.al = 1.25 + sin(_t * 26) * 0.13; T.ar = 1.25 - sin(_t * 26) * 0.13; T.alz = 0.42; T.arz = -0.42; T.hx = 0.1
-	if mode == "roll": T.al = 1.35 + s * 0.12; T.ar = 1.35 - s * 0.12; T.bx = -0.3; T.hx = 0.2; T.alz = 0.05; T.arz = -0.05
-	if charge >= 0.0: T.ar = 2.65 + charge * 0.55; T.arz = 0.35; T.al = 1.25; T.alz = -0.15; T.bx = 0.10 + charge * 0.14; T.hx = -0.1; k = 20.0
-	if _throw < 1.0:
-		_throw = minf(1.0, _throw + dt * 3.4)
-		T.ar = lerpf(3.4, 0.4, minf(1.0, _throw * 2.6)); T.al = -0.5; T.bx = -0.32 * sin(_throw * PI); k = 34.0
-	if mug > 0.0:
-		_sip = fposmod(_sip + dt, 4.2); var up := smoothstep(0.0, 0.5, _sip) * smoothstep(1.7, 1.2, _sip)
-		T.ar = 1.35 + up * 0.62; T.arz = -0.35 - up * 0.2; T.hx = up * 0.16; T.al = 1.05; T.alz = 0.35
-		if _sip < dt and mug > 1.0: G.sfx.play("sip", position, -8.0 if self == G.player else -16.0)
-	if wave > 0.0: T.ar = 2.85; T.arz = 0.35 + sin(_t * 11.0) * 0.38; T.hz = 0.08
-	if cheer > 0.0: T.al = 2.9; T.ar = 2.9; T.alz = -0.3 + sin(_t * 12) * 0.2; T.arz = 0.3 - sin(_t * 12) * 0.2; T.y += absf(sin(_t * 7.5)) * 0.16; T.ll = 0.2; T.lr = -0.2
-	if not grounded: T.al = 1.6; T.ar = 1.6; T.alz = -0.9; T.arz = 0.9; T.ll = 0.5; T.lr = -0.3
-	if mode == "sit" or mode == "sled" or plop > 0.0:
-		T.y = 0.06 if mode == "sit" else -0.16; T.ll = 1.45; T.lr = 1.45; T.bx = 0.06; T.bz = sin(_t * 1.1) * 0.02
-		if mode == "sled": T.y = -0.12; T.al = 1.1; T.ar = 1.1; T.alz = 0.1; T.arz = -0.1; T.bz = P.bz
-		elif mug <= 0.0 and wave <= 0.0 and cheer <= 0.0: T.al = 0.75; T.ar = 0.75; T.alz = 0.25; T.arz = -0.25
-		if plop > 0.0: T.y = -0.22; T.bx = 0.22; T.al = -0.6; T.ar = -0.6; T.alz = -0.5; T.arz = 0.5
-	if mode == "angel": T = {"al": 0.0, "alz": -1.5 - sin(_air * 4.4) * 0.75, "ar": 0.0, "arz": 1.5 + sin(_air * 4.4) * 0.75, "ll": 0.0, "lr": 0.0, "y": 0.0, "bx": 0.0, "bz": 0.0, "hx": 0.0, "hy": 0.0, "hz": sin(_air * 2.2) * 0.1}
-	if look_at_p != Vector3.INF and mode != "angel":
-		var d := look_at_p - position
-		T.hy = clampf(wrapf(G.yaw_of(d) - yaw, -PI, PI), -1.1, 1.1); T.hx += clampf((d.y - 1.0 * size) / maxf(1.0, G.flat(d).length()), -0.5, 0.6)
-	for key: String in P: P[key] = G.damp(P[key], T[key], k, dt)
+	var C := Moves.kid; var p := _pose; var sp := Vector2(vel.x, vel.z).length() if mode != "sit" else 0.0; _clock += dt
+	_gait = move_toward(_gait, smoothstep(0.12, 1.25, sp) if mode in ["free", "roll"] else 0.0, dt * 9.0); _fast = move_toward(_fast, smoothstep(3.7, 5.0, sp), dt * 6.0); var go := _gait; var fast := _fast; var u := fposmod(_phase, 1.0); var still := 1.0 - go
+	# standing, walking and running share one stride, so feet never swap halfway
+	p.mix(C.idle, _clock / C.idle.secs); p.mix(C.walk, u, go * (1.0 - fast)); if fast > 0.0: p.mix(C.run, u, go * fast)
+	var low := _w("crouch", crouch and mode == "free", 0.2, dt)
+	if low > 0.0: p.mix(C.crouch, _clock / C.crouch.secs, low); p.mix(C.sneak, u, low * go)
+	if crouch and not _was_low and go < 0.5 and mode == "free": act_out("duck")
+	_was_low = crouch
+	var gl := _w("skate", skating, 0.35, dt); if gl > 0.0: p.mix(C.skate, _glide, gl * smoothstep(0.4, 1.8, sp))
+	var pu := _w("push", mode == "roll", 0.25, dt); if pu > 0.0: p.mix(C.push, u, pu)
+	var si := _w("sit", mode == "sit", 0.35, dt); if si > 0.0: p.mix(C.sit, _clock / C.sit.secs, si)
+	var sl := _w("sled", mode == "sled", 0.3, dt)
+	if sl > 0.0: p.mix(C.sled, _clock / C.sled.secs, sl); p.mix(C.sled_whee, _clock / C.sled_whee.secs, sl * _w("whee", mode == "sled" and vel.length() > 11.5, 0.45, dt, 0.7))
+	var seated := maxf(si, sl); var legs := still * (1.0 - seated)
+	# mittens at work
+	if pack_t >= 0.0: _pack_u = clampf(pack_t / 0.5, 0.0, 1.0)
+	var pk := _w("pack", pack_t >= 0.0, 0.07, dt, 0.16); if pk > 0.0: p.mix(C.pack, _pack_u, pk, Moves.HEAD); p.mix(C.pack, _pack_u, pk, Moves.ARMS); p.mix(C.pack, _pack_u, pk, Moves.BODY); p.mix(C.pack, _pack_u, pk * legs, Moves.LEGS)
+	var mg := _w("mug", mug > 0.0, 0.3, dt)
+	if mg > 0.0:
+		_sip = fposmod(_sip + dt, 4.2); if _sip < dt and mug > 1.0: G.sfx.play("sip", position, -8.0 if self == G.player else -16.0)
+		p.mix(C.hold, _clock / C.hold.secs, mg, Moves.ARMS); p.mix(C.hold, _clock / C.hold.secs, mg * 0.6, Moves.HEAD)
+		var k := mg * smoothstep(0.0, 0.12, _sip) * smoothstep(C.sip.secs, C.sip.secs - 0.2, _sip); p.mix(C.sip, _sip / C.sip.secs, k, Moves.ARMS); p.mix(C.sip, _sip / C.sip.secs, k, Moves.HEAD); p.mix(C.sip, _sip / C.sip.secs, k * 0.7 * (1.0 - seated), Moves.BODY)
+	if charge >= 0.0: _wind_u = charge
+	var wi := _w("wind", charge >= 0.0, 0.16, dt, 0.06)
+	if wi > 0.0:
+		var hold := _w("aim", charge >= 1.0, 0.12, dt)
+		for q: Array in [[Moves.BODY, wi * (1.0 - 0.75 * low)], [Moves.HEAD, wi], [Moves.ARMS, wi], [Moves.LEGS, wi * legs * (1.0 - low)]]: p.mix(C.windup, _wind_u, q[1], q[0]); if hold > 0.0: p.mix(C.aim, _clock / C.aim.secs, q[1] * hold, q[0])
+	# friendly noise
+	var wv := _w("wave", wave > 0.0 and charge < 0.0, 0.18, dt); if wv > 0.0: var q: float = _clock / C.wave.secs; p.mix(C.wave, q, wv, Moves.ARM_R); p.mix(C.wave, q, wv * 0.8, Moves.HEAD); p.mix(C.wave, q, wv * legs, Moves.BODY)
+	var la := _w("laugh", giggle > 0.0, 0.2, dt); if la > 0.0: var q: float = _clock / C.laugh.secs; p.mix(C.laugh, q, la, Moves.ARMS); p.mix(C.laugh, q, la, Moves.HEAD); p.mix(C.laugh, q, la * (1.0 - seated), Moves.BODY); p.mix(C.laugh, q, la * legs, Moves.LEGS)
+	var ch := _w("cheer", cheer > 0.0 and plop <= 0.0, 0.15, dt); if ch > 0.0: var q: float = _clock / C.cheer.secs; p.mix(C.cheer, q, ch, Moves.ARMS); p.mix(C.cheer, q, ch, Moves.HEAD); p.mix(C.cheer, q, ch * (1.0 - seated), Moves.BODY); p.mix(C.cheer, q, ch * legs, Moves.LEGS)
+	# off the ground
+	if grounded: _jump_u = 0.0
+	else: _jump_u = minf(1.0, (_jump_u if _jump_u > 0.0 or vy > 2.0 else 0.5) + dt / 0.72)
+	var busy := maxf(maxf(wi, pk), maxf(wv, mg)); var ju := _w("jump", not grounded and mode == "free", 0.10, dt, 0.08); if ju > 0.0: if not grounded: _jump_at = _jump_u
+	if ju > 0.0: p.mix(C.jump, _jump_at, ju * (1.0 - 0.85 * busy), Moves.ARMS); p.mix(C.jump, _jump_at, ju, Moves.BODY); p.mix(C.jump, _jump_at, ju, Moves.LEGS); p.mix(C.jump, _jump_at, ju * (1.0 - wi), Moves.HEAD)
+	# the snap of a throw starts at full strength: the ball has already gone
+	if _throw < C.throw.secs:
+		var k := smoothstep(C.throw.secs, C.throw.secs - 0.17, _throw); _throw += dt; var q: float = _throw / C.throw.secs
+		p.mix(C.throw, q, k, Moves.ARMS); p.mix(C.throw, q, k * (1.0 - 0.6 * low), Moves.BODY); p.mix(C.throw, q, k, Moves.HEAD); p.mix(C.throw, q, k * legs * (1.0 - low) * (1.0 - ju), Moves.LEGS)
+	# one-offs: landing, ducking, a snowball to the hat, a look around
+	if _shot == null and mode == "free" and go < 0.02 and low <= 0.0 and mg + wv + ch + pk + wi + la <= 0.0 and not in_fight:
+		_fidget -= dt; if _fidget < 0.0: _fidget = randf_range(6.0, 15.0); act_out(["idle_cold", "idle_look", "idle_kick"][randi() % 3])
+	elif _shot != null and _shot.name.begins_with("idle_") and (go > 0.05 or low + mg + wv + ch + pk + wi + la > 0.05): _shot_cut = true
+	if _shot != null:
+		_shot_t += dt; _shot_k = move_toward(_shot_k, 0.0 if _shot_cut else 1.0, dt / (0.07 if not _shot.name.begins_with("idle_") else 0.18)); var k := _shot_k * smoothstep(_shot.secs, _shot.secs - minf(0.12, _shot.secs * 0.35), _shot_t); var q := _shot_t / _shot.secs
+		var top := k * (1.0 - 0.9 * busy) if _shot.name in ["land", "duck"] else k
+		p.mix(_shot, q, k * (1.0 - seated), Moves.BODY); p.mix(_shot, q, top, Moves.HEAD); p.mix(_shot, q, top, Moves.ARMS); p.mix(_shot, q, k * legs, Moves.LEGS)
+		if _shot_t >= _shot.secs or (_shot_cut and _shot_k <= 0.0): _shot = null; _shot_k = 0.0; _shot_cut = false
+	var pl := _w("plop", plop > 0.0, 0.08, dt, 0.10); if pl > 0.0: p.mix(C.plop, 1.0 - plop / 1.15, pl)
+	# looking at someone, and the way a bundled-up body trails behind its own speed: one loose spring for each
+	var want := Vector2.ZERO
+	if look_at_p != Vector3.INF and mode != "angel": var d := look_at_p - position; want = Vector2(clampf((d.y - 1.0 * size) / maxf(1.0, G.flat(d).length()), -0.5, 0.6), clampf(wrapf(G.yaw_of(d) - yaw, -PI, PI), -1.1, 1.1))
+	_look = _look.lerp(want, 1.0 - exp(-9.0 * dt))
+	var here := Basis(Vector3.UP, -yaw) * vel; var pull := (here - _was_v) / maxf(dt, 0.001) * go; _was_v = here; var turn := wrapf(yaw - _was_yaw, -PI, PI) / maxf(dt, 0.001); _was_yaw = yaw
+	var aim := Vector2(clampf(pull.z * 0.010, -0.16, 0.16), clampf(turn * 0.022 * sp / 4.0, -0.16, 0.16)); _swayv += ((aim - _sway) * 150.0 - _swayv * 15.0) * dt; _sway += _swayv * dt
+	var v := p.v
 	# springs: squash and wobble
 	_sqv += (-_squash * 190.0 - _sqv * 13.0) * dt; _squash = clampf(_squash + _sqv * dt, -0.35, 0.35)
 	_wobv += (-_wob * 120.0 - _wobv * 7.0) * dt; _wob += _wobv * dt
-	body.scale = Vector3(1.0 - _squash * 0.5, 1.0 + _squash, 1.0 - _squash * 0.5) * size
-	if mode == "angel":
-		body.rotation = Vector3(G.damp(body.rotation.x, PI / 2, 12.0, dt), yaw, 0); body.position = Vector3(0, G.damp(body.position.y, 0.16 + lift, 12.0, dt), 0) + Basis(Vector3.UP, yaw) * Vector3(0, 0, -0.55 * size)
-		leg_l.rotation = Vector3(0, 0, -0.18 - 0.17 * sin(_air * 4.4)); leg_r.rotation = Vector3(0, 0, 0.18 + 0.17 * sin(_air * 4.4))
-	else:
-		body.rotation = Vector3(P.bx + _wob * 0.22, yaw, P.bz + _wob * 0.3); body.position = Vector3(0, P.y * size + lift, 0)
-		leg_l.rotation = Vector3(P.ll, 0, 0); leg_r.rotation = Vector3(P.lr, 0, 0)
-	arm_l.rotation = Vector3(P.al, 0, P.alz); arm_r.rotation = Vector3(P.ar, 0, P.arz)
-	head.rotation = Vector3(P.hx, P.hy, P.hz - _wob * 0.25)
+	var sq := clampf(_squash + v[Moves.SQ], -0.4, 0.4); body.scale = Vector3(1.0 - sq * 0.5, 1.0 + sq, 1.0 - sq * 0.5) * size
+	var flat := _w("angel", mode == "angel", 0.28, dt)
+	if flat > 0.0: p.mix(C.angel, _air / C.angel.secs, flat, Moves.ARMS); p.mix(C.angel, _air / C.angel.secs, flat, Moves.LEGS); p.mix(C.angel, _air / C.angel.secs, flat, Moves.HEAD)
+	var stand := 1.0 - flat
+	body.rotation = Vector3(lerpf(v[Moves.BX] + _wob * 0.22 + _sway.x, PI / 2, flat), yaw + v[Moves.BY] * stand, (v[Moves.BZ] + _wob * 0.3 + _sway.y + tip) * stand)
+	body.position = Vector3(0, lerpf(v[Moves.Y] * size, 0.16, flat) + lift, 0) + Basis(Vector3.UP, yaw) * Vector3(v[Moves.X] * stand, 0, lerpf(v[Moves.Z], -0.55, flat)) * size
+	arm_l.rotation = Vector3(v[Moves.AL], v[Moves.ALY], v[Moves.ALZ]); arm_r.rotation = Vector3(v[Moves.AR], v[Moves.ARY], v[Moves.ARZ]); arm_l.scale.y = 1.0 + v[Moves.ALS]; arm_r.scale.y = 1.0 + v[Moves.ARS]
+	leg_l.rotation = Vector3(v[Moves.LL], 0, v[Moves.LLZ]); leg_r.rotation = Vector3(v[Moves.LR], 0, v[Moves.LRZ]); leg_l.position.y = 0.34 + v[Moves.LLY]; leg_r.position.y = 0.34 + v[Moves.LRY]
+	head.rotation = Vector3(v[Moves.HX] + _look.x - _sway.x * 0.6, clampf(v[Moves.HY] + _look.y, -1.2, 1.2), v[Moves.HZ] - _wob * 0.25 - _sway.y * 0.6); head.position.y = 0.99 + v[Moves.HYO]
 	# scarf tail lags behind
 	var lag := Vector2(clampf(sp * 0.22 + maxf(0.0, -vy) * 0.1, 0.0, 1.35), sin(_t * 5.0 + sp) * 0.05 * (1.0 + sp))
 	_tail = _tail.lerp(lag, 1.0 - exp(-7.0 * dt))
@@ -326,7 +387,7 @@ func _animate(dt: float) -> void:
 	# eyes
 	_blink -= dt
 	if _blink < 0.0: _blink = randf_range(1.6, 4.5)
-	var shut := _blink < 0.11 or stun > 0.0 or plop > 0.3 or (mode == "angel") or (mug > 0.0 and _sip > 0.4 and _sip < 1.5)
+	var shut := _blink < 0.11 or stun > 0.0 or plop > 0.3 or (mode == "angel") or giggle > 0.0 or (mug > 0.0 and _sip > 0.4 and _sip < 1.5)
 	eyes.scale.y = G.damp(eyes.scale.y, 0.16 if shut else 1.0, 34.0, dt)
 	if cap.visible:
 		_capv -= dt * 0.28; cap.scale = Vector3.ONE * clampf(_capv * 1.6, 0.01, 1.0)
@@ -339,7 +400,7 @@ func _animate(dt: float) -> void:
 	if _breath < 0.0:
 		_breath = randf_range(2.2, 3.4) / (1.0 + sp * 0.35)
 		if G.cam and position.distance_to(G.cam.global_position) < 16.0 and mode != "angel":
-			var m := head.global_position + Basis(Vector3.UP, yaw + P.hy) * Vector3(0, -0.06, -0.3)
-			for i in 2: G.fx.emit(Fx.SMOKE, m, Basis(Vector3.UP, yaw + P.hy) * Vector3(0, 0.12, -0.45) + vel * 0.6, 1.1, 0.10, -0.1, 1.5, 0.28, Color(1, 1, 1, 0.34))
+			var m := head.global_position + Basis(Vector3.UP, yaw + _look.y) * Vector3(0, -0.06, -0.3)
+			for i in 2: G.fx.emit(Fx.SMOKE, m, Basis(Vector3.UP, yaw + _look.y) * Vector3(0, 0.12, -0.45) + vel * 0.6, 1.1, 0.10, -0.1, 1.5, 0.28, Color(1, 1, 1, 0.34))
 	if warm > 0.0 and randf() < dt * 1.6: G.fx.emit(Fx.SPARK, chest() + Fx.rnd(0.35), Vector3(0, 0.5, 0), 0.9, 0.06, 0.0, 0.5, 0.0, Color(1, 0.72, 0.35))
 	if mug > 0.0 and randf() < dt * 5.0: G.fx.emit(Fx.SMOKE, mug_mi.global_position + Vector3.UP * 0.1, Vector3(0, 0.4, 0), 1.2, 0.07, -0.05, 0.6, 0.16, Color(1, 1, 1, 0.4))

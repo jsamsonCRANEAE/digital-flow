@@ -59,7 +59,7 @@ func _process(dt: float) -> void:
 	var n := 0; var S := []
 	for q in G.kids:
 		if n >= 17: break
-		var up := q.lift; var b := q.position; var c: Color = q.look.get("coat", Color.WHITE); var h: Color = q.look.get("hat_col", c)
+		var up := q.lift; var b := q.shown(); var c: Color = q.look.get("coat", Color.WHITE); var h: Color = q.look.get("hat_col", c)
 		if q.mode == "angel": S.append([b + Vector3(0, 0.12 + up, 0), 0.22, c]); n += 1; continue
 		var hy := q.height_now(); S.append([b + Vector3(0, hy * 0.36 + up, 0), 0.23 * q.size, c]); S.append([b + Vector3(0, hy * 0.80 + up, 0), 0.24 * q.size, h]); n += 2
 	if G.dog: S.append([G.dog.position + Vector3(0, 0.27, 0), 0.2, Color("d9a066")]); n += 1

@@ -41,9 +41,11 @@ void fragment() {
 	float sn = mix(step(h2, want), smoothstep(0.15, 0.85, want), far); h = mix(h, 0.5, far);
 	col = mix(col, vec3(0.80, 0.84, 0.92) * (0.93 + 0.07 * h), sn);
 	col *= 1.0 - 0.14 * cube_edge(wp0, N, s, dist, PROJECTION_MATRIX[1][1], VIEWPORT_SIZE.y);
+	sunny = still > 0.5 ? 1.0 : rt_sun(sp, N, b);
+	float pen = still > 0.5 ? 0.0 : ink_reach(wp0) * (1.0 - smoothstep(16.0, 34.0, dist)) * 0.7;
+	if (pen > 0.01) { col = ink_on(col, pen * ink(wp0, N, texel_for(s * 0.125, dist, PROJECTION_MATRIX[1][1], VIEWPORT_SIZE.y), (1.0 - clamp(sunny * max(dot(N, g_sun_dir), 0.0) * 2.4, 0.0, 1.0)) * (0.55 - 0.2 * N.y), 8)); }
 	ALBEDO = col; ROUGHNESS = 0.9; SPECULAR = 0.15;
 	LIGHT_VERTEX = (VIEW_MATRIX * vec4(sp + N * 0.004, 1.0)).xyz;
-	sunny = still > 0.5 ? 1.0 : rt_sun(sp, N, b);
 	IRRADIANCE = vec4(still > 0.5 ? mix(g_ambient.rgb * 0.6, rt_sky(vec3(0.0, 0.8, 0.6)), 0.5 + 0.5 * N.y) : rt_gi(sp, N, b, dist), 1.0);
 	EMISSION = still > 0.5 ? vec3(0.0) : col * rt_lamps(sp, N, b);
 	// thin needles let a little low sun through

@@ -751,7 +751,7 @@ func set_time(t: float) -> void:
 var standing: Array = []         # [mesh, box, dissolving now]
 var _veils := {}                 # material -> its dissolving twin
 func _clear_view(eye: Vector3) -> void:
-	var p := G.player; var on: bool = G.main.state == "play" and p != null; var chest := p.position + Vector3.UP * 0.80 if on else Vector3.ZERO
+	var p := G.player; var on: bool = G.main.state == "play" and p != null; var chest := p.shown() + Vector3.UP * 0.80 if on else Vector3.ZERO
 	Rays.put("g_focus", Vector4(chest.x, chest.y, chest.z, 0.62 if on else 0.0))
 	for s: Array in standing:
 		var hit: bool = on and (s[1] as AABB).intersects_segment(eye, chest) != null

@@ -13,9 +13,9 @@ func _ready() -> void:
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D
 	var sm := BoxMesh.new(); sm.size = Vector3.ONE * 0.055; mm.mesh = sm; mm.instance_count = 26
 	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color(1.0, 0.62, 0.35, 0.85); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.disable_fog = true
-	dots = MultiMeshInstance3D.new(); dots.multimesh = mm; dots.material_override = m; dots.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; dots.top_level = true; dots.visible = false; add_child(dots)
+	dots = MultiMeshInstance3D.new(); dots.multimesh = mm; dots.material_override = m; dots.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; dots.top_level = true; dots.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; dots.visible = false; add_child(dots)
 	var t := Vox.new().sample(MK.new().torus(Vector3.ZERO, 0.24, 0.02, Color.WHITE, 24, 5), 0.05).mesh(0.05)
-	land = MeshInstance3D.new(); land.mesh = t; land.material_override = m; land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; land.top_level = true; land.visible = false; add_child(land)
+	land = MeshInstance3D.new(); land.mesh = t; land.material_override = m; land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; land.top_level = true; land.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; land.visible = false; add_child(land)
 
 func look_input(d: Vector2) -> void:
 	cam_yaw -= d.x; cam_pitch = clampf(cam_pitch - d.y * (-1.0 if G.cfg.invert else 1.0), -1.15, 0.75)
@@ -107,7 +107,7 @@ func after(dt: float) -> void:
 	var show := charge >= 0.0
 	dots.visible = show; land.visible = show
 	if show:
-		var p := hand(); var v := aim_vel(charge); var hit := false
+		var p := hand() + shown() - position; var v := aim_vel(charge); var hit := false
 		for i in 26:
 			if not hit:
 				for s in 3:
@@ -132,7 +132,7 @@ func _camera(dt: float) -> void:
 	if seated and idle > 5.0: cam_yaw += dt * 0.05; cam_pitch = G.damp(cam_pitch, -0.14, 0.4, dt)
 	if mode == "angel": cam_pitch = G.damp(cam_pitch, -1.0, 2.0, dt)
 	var b := Basis(Vector3.UP, cam_yaw) * Basis(Vector3.RIGHT, cam_pitch)
-	var tgt := position + Vector3.UP * eye_h
+	var tgt := shown() + Vector3.UP * eye_h
 	_focus = tgt if _focus.distance_to(tgt) > 6.0 else Vector3(G.damp(_focus.x, tgt.x, 18.0, dt), G.damp(_focus.y, tgt.y, 10.0, dt), G.damp(_focus.z, tgt.z, 18.0, dt))
 	var from := _focus + b.x * _side
 	dist = G.damp(dist, want, 6.0, dt)

@@ -23,13 +23,19 @@ void fragment() {
 	sn = max(sn, step(hash3(cell + 7.0), snowed * (0.55 + 0.45 * wn.y)));
 	col = mix(col, vec3(0.80, 0.84, 0.92) * (0.95 + 0.05 * h), sn);
 	col *= 1.0 - 0.10 * cube_edge(lp, N, s, dist, PROJECTION_MATRIX[1][1], VIEWPORT_SIZE.y);
+	sunny = rt_sun(wp, wn, b);
+	vec3 gi = rt_gi(wp, wn, b, dist); vec3 lamps = rt_lamps(wp, wn, b);
+	float pen = ink_reach(wp) * (1.0 - smoothstep(22.0, 46.0, dist)) * (1.0 - min(1.0, UV2.x * 4.0));
+	if (pen > 0.01) {
+		float lit = clamp(sunny * max(dot(wn, g_sun_dir), 0.0) * 2.4 * smoothstep(0.02, 0.2, lum(g_sun.rgb)) + lum(lamps) * 1.6, 0.0, 1.0);
+		float it = texel_for(s * 0.25, dist / length(MODEL_MATRIX[1].xyz), PROJECTION_MATRIX[1][1], VIEWPORT_SIZE.y);
+		col = ink_on(col, pen * ink(lp, N, it, (1.0 - lit) * (0.52 + 0.55 * clamp(0.55 - 0.55 * wn.y + 0.25 * (1.0 - clamp(lum(gi) / (lum(g_ambient.rgb) + 0.05), 0.0, 1.0)), 0.0, 1.0)), 8));
+	}
 	ALBEDO = col; ROUGHNESS = 0.85; SPECULAR = 0.25;
 	LIGHT_VERTEX = (VIEW_MATRIX * vec4(wp + wn * 0.004, 1.0)).xyz;
-	sunny = rt_sun(wp, wn, b);
-	vec3 gi = rt_gi(wp, wn, b, dist);
 	IRRADIANCE = vec4(gi, 1.0);
 	float rim = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 3.0);
-	EMISSION = col * rt_lamps(wp, wn, b) + pow(col, vec3(1.25)) * UV2.x * (0.55 + 2.4 * g_night) + (col * 0.5 + 0.04) * gi * rim * fuzz;
+	EMISSION = col * lamps + pow(col, vec3(1.25)) * UV2.x * (0.55 + 2.4 * g_night) + (col * 0.5 + 0.04) * gi * rim * fuzz;
 }
 void light() {
 	float w = clamp((dot(NORMAL, LIGHT) + 0.12) / 1.12, 0.0, 1.0);

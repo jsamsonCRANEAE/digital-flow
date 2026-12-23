@@ -80,6 +80,7 @@ func setup() -> void:
 	for l: Label in [ban_a, ban_b]: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; bv.add_child(l)
 	_dock(ban, Control.PRESET_CENTER_TOP, Vector2(0, 110)); ban.visible = false
 	menu = Control.new(); menu.set_anchors_preset(Control.PRESET_FULL_RECT); menu.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(menu)
+	fps_l = label("", 17, Color.WHITE, 500); fps_l.add_theme_color_override("font_outline_color", INK); fps_l.add_theme_constant_override("outline_size", 6); fps_l.set_anchors_preset(Control.PRESET_TOP_RIGHT); fps_l.grow_horizontal = Control.GROW_DIRECTION_BEGIN; fps_l.offset_right = -16; fps_l.offset_top = 10; fps_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; root.add_child(fps_l)
 	refresh_list()
 
 func _dock(c: Control, preset: int, off: Vector2) -> void:
@@ -141,7 +142,17 @@ func say(k: Kid, t: String, d: float) -> void:
 	p.draw.connect(func() -> void: var c := Vector2(p.size.x / 2, p.size.y); for i in 3: p.draw_rect(Rect2(c + Vector2(-10 + i * 4, i * 4), Vector2(20 - i * 8, 4)), PAPER))
 	bubbles[k] = {"p": p, "t": d, "d": d}
 
+var fps_l: Label; var _times := PackedFloat32Array(); var _fps_t := 0.0
+## F3: frames a second, how long the graphics card works on one, and the slowest frame of the last second.
+func _count(dt: float) -> void:
+	fps_l.visible = G.cfg.fps; if not G.cfg.fps: return
+	_times.append(dt * 1000.0); _fps_t += dt; if _fps_t < 0.5: return
+	var s := 0.0; var worst := 0.0; for x in _times: s += x; worst = maxf(worst, x)
+	var vp := get_viewport(); RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), true); var gpu := RenderingServer.viewport_get_measured_render_time_gpu(vp.get_viewport_rid())
+	fps_l.text = "%d fps\n%.1f ms a frame, slowest %.1f%s\ndrawn at %d%%" % [roundi(1000.0 * _times.size() / maxf(s, 0.001)), s / _times.size(), worst, "\ngraphics card %.1f ms" % gpu if gpu > 0.0 else "", roundi(vp.scaling_3d_scale * 100.0)]
+	_times.clear(); _fps_t = 0.0
 func _process(dt: float) -> void:
+	_count(dt)
 	var playing := G.main.state == "play"
 	hud.visible = playing and not G.main.photo
 	_frost = maxf(0.0, _frost - dt * 0.55); frost_mat.set_shader_parameter("amount", _frost if playing else 0.0); frost_mat.set_shader_parameter("dim", 1.0 if _menu_name not in ["", "title", "wardrobe"] else 0.0)
@@ -153,7 +164,7 @@ func _process(dt: float) -> void:
 	list_p.visible = G.fight.state == "off"; hint.visible = G.cfg.get("hints", true)
 	if G.fight.state != "off": var s := ceili(G.fight.time); s_t.text = "%d:%02d" % [s / 60, s % 60]
 	for k: Kid in bubbles.keys():
-		var b: Dictionary = bubbles[k]; b.t -= dt; var p: PanelContainer = b.p; var w := k.head.global_position + Vector3.UP * 0.62
+		var b: Dictionary = bubbles[k]; b.t -= dt; var p: PanelContainer = b.p; var w := k.head.get_global_transform_interpolated().origin + Vector3.UP * 0.62
 		var d := G.cam.global_position.distance_to(w)
 		if b.t <= 0.0: p.queue_free(); bubbles.erase(k); continue
 		p.visible = not G.cam.is_position_behind(w) and d < 18.0
@@ -206,7 +217,7 @@ func show_fight(back: Callable) -> void:
 func show_controls(back: Callable) -> void:
 	var v := _open("controls", Control.PRESET_CENTER, Vector2.ZERO, 660); v.add_theme_constant_override("separation", 5); v.add_child(label("Controls", 30, INK, 700))
 	var g := GridContainer.new(); g.columns = 3; g.add_theme_constant_override("h_separation", 34); g.add_theme_constant_override("v_separation", 3); v.add_child(g)
-	for r: Array in [["", "Keyboard & mouse", "Gamepad"], ["Walk / run", "W A S D / Shift", "Left stick / LB"], ["Look", "Mouse", "Right stick"], ["Throw (hold to wind up)", "Left click", "RT"], ["Pack snowballs", "Right click or R", "LT"], ["Duck", "Ctrl or C", "B"], ["Hop", "Space", "A"], ["Use, sit, sip, pet, ring", "E", "X"], ["Roll a snowball / set it down", "F", "Y"], ["Build a snow wall (3 balls)", "Q", "RB"], ["Snow angel", "X", "D-pad down"], ["Show or hide the list", "Tab", "D-pad up"], ["Hide everything for a photo", "H", "D-pad right"]]:
+	for r: Array in [["", "Keyboard & mouse", "Gamepad"], ["Walk / run", "W A S D / Shift", "Left stick / LB"], ["Look", "Mouse", "Right stick"], ["Throw (hold to wind up)", "Left click", "RT"], ["Pack snowballs", "Right click or R", "LT"], ["Frame counter", "F3", ""], ["Duck", "Ctrl or C", "B"], ["Hop", "Space", "A"], ["Use, sit, sip, pet, ring", "E", "X"], ["Roll a snowball / set it down", "F", "Y"], ["Build a snow wall (3 balls)", "Q", "RB"], ["Snow angel", "X", "D-pad down"], ["Show or hide the list", "Tab", "D-pad up"], ["Hide everything for a photo", "H", "D-pad right"]]:
 		for i in 3: g.add_child(label(r[i], 18, INK if i == 0 else (MUTE.darkened(0.15) if r[0] != "" else ROSE), 600 if r[0] == "" else 500))
 	var b := button("Back", back, true); v.add_child(b); _back = back; _focus(b)
 
@@ -227,7 +238,7 @@ func show_settings(back: Callable) -> void:
 	_row(v, "Music", ms); _row(v, "Sounds", _slider("sound", 0, 1)); _row(v, "Look speed", _slider("sens", 0.2, 2.5)); _row(v, "Flip up/down look", _cycle("invert", ["Off", "On"]))
 	_row(v, "Aim help", _cycle("aim_help", ["Off", "On"])); _row(v, "Time of day", _cycle("time", ["Drifts by", "Golden hour", "Dusk", "Starry night"]))
 	_row(v, "Screen", _cycle("fullscreen", ["Window", "Full screen"], G.main.apply_cfg)); _row(v, "Picture", _cycle("quality", ["Light", "High", "Ultra", "Extreme"], G.main.apply_cfg))
-	_row(v, "Motion blur", _cycle("blur", ["Off", "Soft", "Full"], G.main.apply_cfg)); _row(v, "Lens focus and foreground", _cycle("lens", ["Off", "On"])); _row(v, "Keep it smooth", _cycle("smooth", ["Off", "On"], G.main.apply_cfg))
+	_row(v, "Motion blur", _cycle("blur", ["Off", "Soft", "Full"], G.main.apply_cfg)); _row(v, "Ink", _cycle("ink", ["Off", "Soft", "Bold"])); _row(v, "Lens focus and foreground", _cycle("lens", ["Off", "On"])); _row(v, "Keep it smooth", _cycle("smooth", ["Off", "On"], G.main.apply_cfg))
 	if not G.rays.fancy: v.add_child(label("This PC is using the simple renderer: no traced light or motion blur.", 15, MUTE, 500))
 	var b := button("Back", back, true); v.add_child(b); _back = back; _focus(ms)
 

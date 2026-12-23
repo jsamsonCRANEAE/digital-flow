@@ -184,8 +184,11 @@ func dot(c: Vector3i, s: float, col: Color, emit := 0.0) -> MK:
 	return box(Transform3D(Basis(), (Vector3(c) + Vector3.ONE * 0.5) * s), Vector3.ONE * s * 0.46, s * 0.01, col, emit)
 
 ## The same shape, built from little cubes `s` metres wide.
-func cubes(s: float, mat: Material, shadow := true) -> MeshInstance3D:
-	var mi := MeshInstance3D.new(); mi.mesh = Vox.new().sample(self, s).mesh(s, mat)
+static var later: Array = []; static var defer := false      # while true, cubes() only notes the work down; see Kid.dress
+func cubes(s: float, mat: Material, shadow := true, line := false) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	if defer: later.append([self, s, mi, mat, line])
+	else: var a := Vox.new().sample(self, s).arrays(s); mi.mesh = Vox.build(Vox.outward(a) if line else a, mat)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.layers = 3 if shadow else 1   # layer 2 = seen by the sun's shadow map; everything still is in the ray grid
 	return mi

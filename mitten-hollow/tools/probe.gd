@@ -30,7 +30,8 @@ func _shots(names: PackedStringArray) -> void:
 	get_viewport().disable_3d = true   # only the frames we keep are worth drawing on a software GPU
 	await wait(0.9)
 	for n in names:
-		spin = 0.0; await call("s_" + n); get_viewport().disable_3d = false; await frames(3); await snap(n); get_viewport().disable_3d = true
+		spin = 0.0; await call("s_" + n); if n.begins_with("f") and n != "face" and n != "fightmenu": continue
+		get_viewport().disable_3d = false; await frames(3); await snap(n); get_viewport().disable_3d = true
 	get_tree().quit()
 func s_title() -> void: await wait(2.5)
 func s_wardrobe() -> void: G.ui.show_wardrobe(); await wait(2.5)
@@ -47,6 +48,34 @@ func s_throw() -> void:
 func s_night() -> void: G.world.set_time(0.64); G.cfg.time = 3; play(); at(7.0, 8.5, 0.75, 0.02); await wait(1.5)
 func s_dusk() -> void: G.world.set_time(0.37); G.cfg.time = 2; play(); at(-9.0, 13.0, -0.6, -0.08); await wait(1.5)
 func s_arena() -> void: play(); G.fight.begin(); await wait(6.5)
+func s_clash() -> void: # a staged moment in a fight: one of us throwing, one of them hit
+	play(); G.fight.begin(); await wait(5.0); var p := G.player; G.fight.time = 100.0; at(28.5, 0.6, -PI / 2, -0.12)
+	for i in 3: var n := G.main.npcs[2 + i]; n.position = G.world.at(33.5 + i * 0.9, -1.6 + i * 1.7); n.act = "peek"; n.act_t = 9.0; n.crouch = false
+	await sim(0.5); p.charge = 1.0; p.face = -PI / 2; await sim(0.25)
+	var f := G.main.npcs[3]; p.ammo = 3; p.throw_at(Balls.solve(p.hand(), f.chest(), 18.0)); await sim(0.32)
+func s_wind() -> void: await s_clash(); G.player.ammo = 3; G.player.charge = 1.0; for i in 20: G.player.charge = 1.0; G.player.face = -PI / 2; await get_tree().physics_frame
+func film(n: String, sec: float, count: int, each := Callable()) -> void: # frames of one move, from the side
+	for i in count: await sim(maxf(0.02, sec / count - 0.034), each); get_viewport().disable_3d = false; await sim(0.034, each); await snap("%s_%02d" % [n, i]); get_viewport().disable_3d = true
+func _side(x := 0.0, z := 30.0) -> Player: play(); G.main.photo = true; at(x, z, 0.0, -0.10); G.player.cam_yaw = -PI / 2 + 0.35; G.player.look_at_p = Vector3.INF; return G.player
+func s_fwalk() -> void:
+	var p := _side(); var go := func() -> void: p.wish = Vector3.FORWARD; p.cam_yaw = -PI / 2 + 0.35
+	await sim(0.8, go); await film("walk", 0.42, 7, go)
+func s_frun() -> void:
+	var p := _side(); p.run = true; var go := func() -> void: p.wish = Vector3.FORWARD
+	await sim(0.8, go); await film("run", 0.4, 7, go)
+func s_fthrow() -> void:
+	var p := _side(); p.ammo = 3; await sim(0.3); p.charge = 0.0; var up := func() -> void: p.charge = minf(1.0, p.charge + 0.045)
+	await film("throwa", 0.42, 3, up); p.throw_at(Vector3(0, 3, -15)); await film("throwb", 0.4, 6)
+func s_fpack() -> void: var p := _side(); p.ammo = 0; await sim(0.3); p.start_pack(); await film("pack", 0.5, 6)
+func s_fplop() -> void: var p := _side(); await sim(0.3); p.plop = 1.15; await film("plop", 1.15, 7)
+func s_fjump() -> void: var p := _side(); await sim(0.3); p.hop(); await film("jump", 1.0, 7)
+func s_fmisc() -> void: var p := _side(); await sim(0.3); p.mug = 6.0; p._sip = 4.1; await film("sip", 1.6, 4); p.mug = 0.0; p.cheer = 2.0; await sim(0.3); await film("cheer", 0.7, 3)
+func s_fduck() -> void:
+	var p := _side(); await sim(0.3); p.crouch = true; await film("duck", 0.5, 3); var go := func() -> void: p.wish = Vector3.FORWARD
+	await film("sneak", 0.5, 4, go)
+func s_fdog() -> void:
+	var p := _side(); G.dog.position = p.position + Vector3(0, 0, 1.0); var go := func() -> void: p.wish = Vector3.FORWARD
+	p.run = true; await sim(1.0, go); await film("dog", 0.5, 7, go)
 func s_aurora() -> void: G.world.set_time(0.62); G.cfg.time = 3; play(); at(-14.0, 3.5, -0.9, 0.16); await wait(1.2)
 func s_pond() -> void: play(); at(-22.5, 5.0, 1.35, -0.2); await wait(1.5)
 func s_hill() -> void: play(); at(4.0, -51.0, PI, -0.18); await wait(1.2)
@@ -79,6 +108,7 @@ func sim(sec: float, each := Callable()) -> void:
 	var n := int(sec * 60)
 	for i in n: await get_tree().physics_frame; if each.is_valid(): each.call()
 
+func t_nothing() -> void: pass
 func t_solve() -> void:
 	for i in 40:
 		var a := Vector3(0, 1, 0); var b := Vector3(randf_range(-14, 14), randf_range(0, 2), randf_range(-14, 14)); var v := Balls.solve(a, b, 18.0); var t := G.flat(b - a).length() / G.flat(v).length()
@@ -185,6 +215,86 @@ func t_finale() -> void:
 	play(); at(3, 5, 0)
 	for t: Array in Main.TASKS: G.main.task(t[0], t[2])
 	ok(G.main.finale, "finishing the list starts the finale"); await sim(26.0); ok(G.world.lanterns.size() > 20, "lanterns rise (%d)" % G.world.lanterns.size()); ok(G.world.night > 0.9, "and night has fallen (%.2f)" % G.world.night)
+# ---------------------------------------------------------------- motion and ink
+const KID_CLIPS := "idle idle_cold idle_look idle_kick walk run sneak crouch skate push pack windup aim throw hit plop duck jump land sit sip hold sled sled_whee angel wave cheer point laugh"
+const DOG_CLIPS := "idle trot gallop sit dig hop petted shake bark beg"
+func t_moves() -> void: # the Blender data itself
+	for q: Array in [["kid", Moves.kid, KID_CLIPS, Moves.KID], ["dog", Moves.dog, DOG_CLIPS, Moves.DOG]]:
+		var lost := []; var rough := []; var wild := []
+		for n: String in q[2].split(" "):
+			if not q[1].has(n): lost.append(n); continue
+			var c: Moves.Clip = q[1][n]; if c.w != q[3] or c.n < 8: lost.append(n)
+			for x in c.d: if is_nan(x) or absf(x) > 6.3: wild.append(n); break
+			if c.loop: # the seam must be no bigger a step than the busiest step inside the clip
+				for ch in c.w:
+					var top := 0.0; for i in c.n - 1: top = maxf(top, absf(c.d[(i + 1) * c.w + ch] - c.d[i * c.w + ch]))
+					var seam := absf(c.d[ch] - c.d[(c.n - 1) * c.w + ch]); if seam > top * 1.25 + 0.004: rough.append("%s:%d" % [n, ch]); break
+		ok(lost.is_empty(), "%s: every move is there %s" % [q[0], lost]); ok(rough.is_empty(), "%s: loops close without a jerk %s" % [q[0], rough]); ok(wild.is_empty(), "%s: no broken numbers %s" % [q[0], wild])
+	ok(absf(Moves.kid.plop.secs - 1.15) < 0.01 and Moves.kid.walk.metres > 0.8, "timings match the game"); var a: Moves.Clip = Moves.kid.windup; var b: Moves.Clip = Moves.kid.aim
+	ok(absf(a.at(1.0, Moves.AR) - b.at(0.0, Moves.AR)) < 0.15, "a full wind-up flows into the held aim")
+func W_(p: Kid) -> String:
+	var s := ""
+	for q: String in p.W: if p.W[q] > 0.0: s += "%s %.2f " % [q, p.W[q]]
+	return s
+func _limbs(k: Kid) -> Array: return [k.arm_l.rotation, k.arm_r.rotation, k.leg_l.rotation, k.leg_r.rotation, k.head.rotation, Vector3(k.body.rotation.x, 0, k.body.rotation.z)]
+func t_motion() -> void: # push a child through every state in random order: nothing may snap, except the arm of a throw
+	play(); at(5, 24, 0); var p := G.player; await sim(0.3); var was := [_limbs(p)]; var worst := [0.0, ""]; var now := ["start"]; var skip := [0]; var steps := [0, 0]; var foot := [p._foot]
+	var watch := func() -> void:
+		var l := _limbs(p)
+		for i in l.size():
+			var d: float = (l[i] - was[0][i]).length()
+			if d > 0.6 and skip[0] <= 0: print("      %.2f rad  %s part %d %s -> %s jump %.2f/%.2f shot %s thr %.2f ch %.2f W " % [d, now[0], i, was[0][i], l[i], p._jump_u, p._jump_at, p._shot.name if p._shot else "-", p._throw, p.charge], W_(p))
+			if d > worst[0] and skip[0] <= 0: worst[0] = d; worst[1] = "%s, part %d" % [now[0], i]
+		was[0] = l; skip[0] -= 1; if p._foot != foot[0]: foot[0] = p._foot; steps[0] += 1
+	var acts := ["walk", "run", "stop", "duck", "hop", "pack", "wind", "wave", "cheer", "laugh", "mug", "walk", "look", "stop", "roll", "angel", "bonk", "plop"]
+	for r in 60:
+		var a: String = acts[randi() % acts.size()]; now[0] = a; if p.position.length() > 60.0 or p.position.x > 14.0 or p.position.x < -6.0: at(5, 24, 0); skip[0] = 3; await sim(0.1, watch)
+		match a:
+			"walk", "run": p.run = a == "run"; p.wish = Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
+			"stop": p.wish = Vector3.ZERO
+			"duck": p.crouch = not p.crouch
+			"hop": p.hop()
+			"pack": p.ammo = 2; p.start_pack()
+			"wind": p.charge = 0.0 if p.can_act() else -1.0
+			"wave": p.wave = 0.8
+			"cheer": p.cheer = 0.8
+			"laugh": p.giggle = 0.8
+			"mug": p.mug = 1.5
+			"look": p.look_at_p = p.position + Vector3(randf_range(-3, 3), 1, randf_range(-3, 3))
+			"roll": if p.can_act() and p.grounded: G.builds.start_roll(p)
+			"angel": p.lie_down()
+			"bonk": p.bonk(Vector3.RIGHT * 5.0)
+			"plop": if p.plop <= 0.0: p.plop = 1.15
+		await sim(randf_range(0.1, 0.7), func() -> void: p.charge = minf(1.0, p.charge + 0.03) if p.charge >= 0.0 else -1.0; watch.call())
+		if false: print("      ", a, " mode ", p.mode, " wish ", p.wish, " v %.1f" % p.vel.length(), " phase %.2f" % p._phase, " foot ", p._foot, " pos ", p.position, " steps ", steps, " ", foot)
+		if p.charge >= 0.0: now[0] = "throw"; skip[0] = 4; p.ammo = 2; p.throw_at(Vector3(0, 3, -9)); await sim(0.3, watch)
+		if p.mode == "roll" and randf() < 0.6: G.builds.set_down(p)
+		if p.mode == "angel": await sim(0.5, watch); p.get_up()
+	print("    fastest change in one step: %.2f rad (%s), %d footfalls" % [worst[0], worst[1], steps[0]]); ok(worst[0] < 1.0, "no pose snaps between any two states"); ok(steps[0] > 10, "boots alternate left and right")
+func t_stride() -> void: # the print lands where and when the boot does
+	play(); var p := G.player
+	for run: bool in [false, true]:
+		at(0, 32, 0); p.run = run; p.wish = Vector3.FORWARD; p.yaw = 0.0; var last := [p._foot, 0, 0.0]; var off := []; var z0 := [0.0]
+		await sim(1.0, func() -> void: p.wish = Vector3.FORWARD); z0[0] = p.position.z; last[0] = p._foot
+		await sim(1.6, func() -> void:
+			p.wish = Vector3.FORWARD
+			if p._foot != last[0]: last[0] = p._foot; last[1] += 1; var f: float = p._pose.v[Moves.LL if p._foot < 0 else Moves.LR]; var o: float = p._pose.v[Moves.LR if p._foot < 0 else Moves.LL]; off.append(f - o))
+		var ahead := 0; for x: float in off: if x > 0.15: ahead += 1
+		print("    %s: %d steps in %.1f m" % ["run" if run else "walk", last[1], z0[0] - p.position.z]); ok(last[1] >= 4 and ahead == off.size(), "%s: at every footprint that boot is the one in front (%d of %d)" % ["run" if run else "walk", ahead, off.size()])
+func t_smooth() -> void: # run with --fixed-fps 240: four pictures per simulation step, and every one of them must move
+	play(); var p := G.player; at(5, 40, 0); p.wish = Vector3.FORWARD; await wait(0.8); var was := p.shown(); var small := INF; var big := 0.0; var n := 0
+	for i in 240: await get_tree().process_frame; p.wish = Vector3.FORWARD; var q := p.shown(); var d := Vector2(q.x - was.x, q.z - was.z).length(); was = q; small = minf(small, d); big = maxf(big, d); n += 1
+	var fps := Engine.get_frames_per_second(); print("    distance between pictures: %.1f to %.1f mm" % [small * 1000.0, big * 1000.0]); ok(small > big * 0.5 and big < 3.6 / 200.0, "movement is even between simulation steps (%d pictures)" % n)
+func t_ink() -> void:
+	play(); at(30, 0, 0); await sim(0.5); ok(G.ink.fight <= 0.0 and not G.ink.bold(), "quiet days are only lightly inked"); G.cfg.ink = 1; G.fight.begin(); var g := G.ink; await sim(1.5); ok(g.fight >= 1.0 and g.radius > 12.0 and g.radius < 200.0, "the bell sends the ink out across the snow (%.0f m after 1.5 s)" % g.radius)
+	g.hit(G.cam.global_position + Vector3(0, 0, -6), Vector3.FORWARD, 0, true); await sim(0.05); ok(g.stars.any(func(s: Dictionary) -> bool: return s.n.visible) and g.words.any(func(s: Dictionary) -> bool: return s.n.visible), "a hit draws a star and a word"); await sim(1.0); ok(not g.stars.any(func(s: Dictionary) -> bool: return s.n.visible), "and it clears away")
+	G.cfg.ink = 0; g.hit(G.cam.global_position + Vector3(0, 0, -6), Vector3.FORWARD, 0, true); await sim(0.05); ok(not g.stars.any(func(s: Dictionary) -> bool: return s.n.visible), "Ink: Off draws none of it"); G.cfg.ink = 1
+	G.fight.leave(); await sim(3.4); ok(g.fight <= 0.0, "and it fades when the fight is over")
+func t_outfit() -> void: # changing clothes must not hold up a frame
+	var p := G.player; var worst := 0.0; var n := p.get_child_count()
+	for i in 8: G.cfg.coat = i; var t0 := Time.get_ticks_usec(); G.main.dress_player(); worst = maxf(worst, (Time.get_ticks_usec() - t0) / 1000.0); await sim(0.02 if i % 2 else 0.5)
+	var t := 0; while p._job >= 0 and t < 200: await sim(0.05); OS.delay_msec(5); t += 1
+	await sim(0.1); print("    longest hold-up %.0f ms" % worst); ok(worst < 60.0 and p._job < 0 and p._worn == null and p.get_child_count() == n, "quick changes leave exactly one outfit"); ok((p.head.get_child(0) as MeshInstance3D).mesh != null and p.look.coat == G.COATS[7], "and it is the last one picked"); G.cfg.coat = 0
 func t_menus() -> void:
 	for m: Callable in [G.ui.show_title, G.ui.show_wardrobe, func() -> void: G.ui.show_settings(G.ui.show_title), func() -> void: G.ui.show_controls(G.ui.show_title), func() -> void: G.ui.show_fight(G.ui.show_title)]: m.call(); await frames(3)
 	for h in G.HATS.size(): G.cfg.hat = h; G.main.dress_player(); await frames(2)
@@ -270,6 +380,25 @@ func t_alone() -> void: # everyone else is sitting down: wanting to chat must tu
 	for i in 300: n.mode = "free"; n._new_plan(); seen[n.act] = int(seen.get(n.act, 0)) + 1
 	print("    ", seen); ok(not seen.has("chat"), "nobody chats with thin air"); ok(int(seen.get("stroll", 0)) > 50, "they go for a stroll instead")
 	for k: Kid in was: k.mode = was[k]
+func t_rig() -> void: # write the real models out for Blender (blender/rig.json)
+	play(); var o := {"unit": "metres, Godot axes: +Y up, -Z forward, +X the character's right", "kids": [], "dog": [], "sled": []}
+	for k in G.kids: o.kids.append({"name": k.kname, "size": k.size, "nodes": _dump(k.body, k)})
+	o.dog = _dump(G.dog.body, G.dog); o.sled = _dump(G.main.sled, null)
+	var f := FileAccess.open(out.path_join("rig.json"), FileAccess.WRITE); f.store_string(JSON.stringify(o)); f.close(); ok(o.kids.size() == G.kids.size(), "rig written: %d kids" % o.kids.size())
+func _dump(n: Node3D, owner_: Node, path := "", at_ := []) -> Array:
+	var names := {}; if owner_: for q in ["body", "head", "arm_l", "arm_r", "leg_l", "leg_r", "eyes", "cap", "ball_mi", "mug_mi", "tail1", "tail2", "tail", "tongue"]: if q in owner_ and owner_.get(q) is Node: names[owner_.get(q)] = q
+	if owner_ is Dog: for i in 4: names[owner_.legs[i]] = ["leg_fl", "leg_fr", "leg_bl", "leg_br"][i]
+	if owner_ is Dog: for i in 2: names[owner_.ears[i]] = ["ear_l", "ear_r"][i]
+	var id: String = names.get(n, path + "/%d" % at_.size()); var xf := n.transform if n != (owner_.get("body") if owner_ else null) else Transform3D()
+	var e := {"id": id, "parent": path, "pos": [xf.origin.x, xf.origin.y, xf.origin.z], "rot_yxz": [n.rotation.x, n.rotation.y, n.rotation.z] if n is MeshInstance3D else [0, 0, 0], "visible": n.visible}
+	if n is MeshInstance3D and n.mesh:
+		var a: Array = n.mesh.surface_get_arrays(0); var v := []; var c := []; var g := []; var tint := Color.WHITE; var m := n.mesh.surface_get_material(0) as ShaderMaterial; if m and m.get_shader_parameter("tint") != null: tint = m.get_shader_parameter("tint")
+		for q: Vector3 in a[Mesh.ARRAY_VERTEX]: v.append_array([snappedf(q.x, 0.0001), snappedf(q.y, 0.0001), snappedf(q.z, 0.0001)])
+		for i in a[Mesh.ARRAY_COLOR].size(): var q: Color = a[Mesh.ARRAY_COLOR][i]; c.append((Color(q.r * tint.r, q.g * tint.g, q.b * tint.b)).to_html(false)); g.append(snappedf(a[Mesh.ARRAY_TEX_UV2][i].x, 0.01) if a[Mesh.ARRAY_TEX_UV2] != null else 0.0)
+		e.verts = v; e.colors_srgb = c; e.glow = g; e.tris = Array(a[Mesh.ARRAY_INDEX]) # clockwise front faces, as Godot wants them
+	at_.append(e)
+	for ch in n.get_children(): if ch is Node3D and ch != (owner_.get("ring") if owner_ is Kid else null): _dump(ch, owner_, id, at_)
+	return at_
 func t_pace() -> void: # the frame-rate keeper, fed made-up graphics cards
 	for c: Array in [["quick card", 6.0, 1.0, 0], ["middling card", 21.0, 0.0, 0], ["slow card", 90.0, 0.0, 1]]:
 		var p := Pace.new(); p.level = 2; var last := 0.0
