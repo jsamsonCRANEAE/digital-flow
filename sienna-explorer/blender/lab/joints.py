@@ -1,18 +1,19 @@
 """Where the intake side of the heads meets what is bolted to it: the lower manifold (fuel.py) and the water outlet. At the end: where the plenum (intake_upper.py) stands on the lower manifold. Plain numbers and outlines, van coordinates, quick to import. At the very end: the exhaust side of the heads (exhaust.py). Registers nothing.
 
 Source. The joint slopes 30 degrees from horizontal (NCF209E EG-64, section A-A). Ports, coolant windows, holes and the edge of the gasket are scaled from the side view of both heads on RM917E 14-43 (A51802, A51803) with the published 105.5 mm between cylinders, good to about 2 mm. Which hole is which, and that all fastenings stand upright, comes from RM915E 14-203 (A52348, P20049).
-Fitted, not published: how high the joint sits and how far from the middle of the V.
+How high the joint sits and how far from the middle of the V is scaled from Toyota's drawings of the head with the head's own scale: the ports' center line lies 86 mm from the bores toward the V and 64 mm above the deck (inspector's reading, +/-2 mm sideways, +/-4 mm in height, on top of the deck height, which is scaled too).
 
 b is the bank as everywhere (+1 rear, -1 front). e is the distance along the slope from the ports' center line, positive outward and up. y is van y (+ toward the timing belt)."""
 import math
 import numpy as np
-from core import CY
+from core import CY, DECK
 import engine as _e
 from kit import CS, M, m3, xf
 
 XC = float(_e.XC)
-PX, PZ_ = .0690, .7408                                                              # center line of the ports: distance from the middle of the V, height
 SIN, COS = .5, math.sqrt(3) / 2
+PS, PT_ = DECK + .064, .086                                                          # center line of the ports: up the bore from the crank, and from the bore toward the V
+PX, PZ_ = PS * SIN - PT_ * COS, float(_e.ZC) + PS * COS + PT_ * SIN                 # the same as distance from the middle of the V (.0683) and height (.7603)
 FN = lambda b: np.array([-b * SIN, 0, COS])                                         # square to the joint, out of the head
 FU = lambda b: np.array([b * COS, 0, SIN])                                          # up the slope
 spot = lambda b, y, e=0., h=0.: np.array([XC + b * PX, y, PZ_]) + FU(b) * e + FN(b) * h       # point on the joint, h above it
@@ -38,8 +39,9 @@ POCKET = {1: [[(234.9, 11.0), (211.8, 11.0), (211.8, -16.0), (223.0, -22.6), (23
 window = lambda b, end, r=.0025: cs(b, WINDOW[b, end]).offset(-r, m3.JoinType.Round, 2., 32).offset(r, m3.JoinType.Round, 2., 32)
 
 # fastenings, all M8 and upright. Keys are Toyota's tightening order. (bank, y, e, kind)
-_f = {1: (-1, .0788, -.0280, 'bolt'), 2: (1, .0949, .0252, 'stud'), 3: (-1, .0594, .0252, 'bolt'), 4: (1, .2145, -.0280, 'bolt'), 5: (-1, .1934, .0252, 'bolt'), 6: (1, .0158, -.0280, 'bolt'),
-      7: (-1, -.0200, -.0280, 'bolt'), 8: (1, .3023, .0252, 'bolt'), 9: (-1, .2721, -.0263, 'bolt'), 10: (1, -.0375, .0038, 'bolt'), 11: (-1, -.0719, .0038, 'stud')}
+# Places are the mean of the side view and the inspector's reading of the view from above, which agree within 3 mm.
+_f = {1: (-1, .0785, -.0280, 'bolt'), 2: (1, .0950, .0252, 'stud'), 3: (-1, .0588, .0252, 'bolt'), 4: (1, .2128, -.0280, 'bolt'), 5: (-1, .1925, .0252, 'bolt'), 6: (1, .0177, -.0280, 'bolt'),
+      7: (-1, -.0190, -.0280, 'bolt'), 8: (1, .3021, .0252, 'bolt'), 9: (-1, .2690, -.0280, 'bolt'), 10: (1, -.0385, .0030, 'bolt'), 11: (-1, -.0715, .0005, 'stud')}
 _w = {'rear stud': (1, .3254, .0114, 'stud'), 'rear bolt': (1, .3500, -.0362, 'bolt'), 'front stud': (-1, .2843, .0096, 'stud'), 'front bolt': (-1, .3331, -.0227, 'bolt')}
 HEADBOLTS = {k: (spot(b, y, e), kind, b) for k, (b, y, e, kind) in _f.items()}      # manifold: point on the joint, 'bolt' or 'stud', bank. The hole goes straight down, about 20 mm deep below its lower lip
 OUTLETBOLTS = {k: (spot(b, y, e), kind, b) for k, (b, y, e, kind) in _w.items()}    # water outlet: 2 bolts, 2 studs with nuts
@@ -61,19 +63,20 @@ def side(b, who):
     g = .0006 if who == 'outlet' else 0
     return edge(b) ^ cs(b, [(y0 + g * 1e3, e0), (y1 + g * 1e3, e1), (far, e1), (far, e0)])
 
-# ---- plenum on the lower manifold: scaled from the view from above on RM915E 14-203 (A52348); the height is fitted to the van model ----------------------------
-FZ = .8065                                                                          # top face of the lower manifold
+# ---- plenum on the lower manifold: scaled from the view from above on RM915E 14-203 (A52348), on the heads' own scale ----------------------------
+FZ = .8360                                                                          # top face of the lower manifold: a fit, about 76 mm above the ports, as high as the elbows of the plenum allow under the engine cover. Laid over the three-quarter view on NCF209E EG-64 it comes out at 82 to 100 mm, over the one on RM915E 14-154 at 68 to 80
 GT = .0010                                                                          # gasket thickness, here and at the heads
 ZIG, TOPR = .0079, .0215                                                            # round openings: how far they stand off the middle line, radius
-TOPY = {n: .1440 + .0505 * (3.5 - n) for n in range(1, 7)}
+along = lambda y: .110 + (y - .110) * .958                                         # places along the engine first read with 50.5 mm between openings; the inspector's scale, taken from the heads, gives 48.4 +/-1
+TOPY = {n: along(.1440 + .0505 * (3.5 - n)) for n in range(1, 7)}
 TOPC = lambda n: np.array([XC + _e.bank_of(n) * ZIG, TOPY[n], 0.])
-PLB = [(XC + .0275, .3087), (XC - .0213, .1880), (XC - .0184, .0895), (XC + .0204, -.0177)]      # fastenings: stud, bolt, bolt, stud
+PLB = [(XC + x, along(y)) for x, y in ((.0275, .3087), (-.0213, .1880), (-.0184, .0895), (.0204, -.0177))]      # fastenings: stud, bolt, bolt, stud
 _p = lambda c, r, n=28: CS.circle(r, n).translate([float(c[0]), float(c[1])])
 
 
 def top_edge(*more):
     """Edge of the joint between plenum and lower manifold. more: extra lobes."""
-    c = CS.batch_boolean([_p(TOPC(n), .0272, 36) for n in range(1, 7)] + [CS.batch_hull([_p(p, .0105), _p((XC + (p[0] - XC) * .35, p[1] + (.144 - p[1]) * k), .0170)]) for p, k in zip(PLB, (.13, 0, 0, .13))] + list(more), m3.OpType.Add)
+    c = CS.batch_boolean([_p(TOPC(n), .0272, 36) for n in range(1, 7)] + [CS.batch_hull([_p(p, .0105), _p((XC + (p[0] - XC) * .35, p[1] + (TOPY[1] / 2 + TOPY[6] / 2 - p[1]) * k), .0170)]) for p, k in zip(PLB, (.13, 0, 0, .13))] + list(more), m3.OpType.Add)
     return _o(_o(c, .006), -.006)                                                   # round the inside corners between the lobes
 
 # ---- exhaust side of the heads: scaled from the two square-on views on NCF209E EG-64, which agree with the gasket drawings on RM915E 14-155 -------------------
@@ -86,4 +89,4 @@ EXR = .0215                                                                     
 EXSTUD = [(.0887, .0347), (.1380, -.0347), (.1861, -.0347), (.0247, .0347), (-.0247, -.0347), (.2358, .0347)]      # six studs, in Toyota's tightening order (RM915E 14-166)
 STUD_EX = dict(d=.010, pitch=.00125, out=.0235)                                     # M10 x 1.25 worked out from the 14 mm socket and 49 N·m; stands about 23.5 mm out of the head. The studs belong to the heads, 20 N·m (RM917E 14-43)
 STAYB = dict(p=(-.2410, .1133, .4268), z=(-1, 0, 0), d=.010, pitch=.00125, deep=.020)      # tapped boss on the front wall of the block that takes the bolt of manifold stay No. 2: the boss is in Toyota's left view of the block (RM917E 14-62) and cut in block.py; that the stay goes to this one is by eye
-STAYT = dict(p=(.1120, -.0385, .7520), z=(0, -1, 0), d=.008, pitch=.00125, deep=.014)      # tapped hole in the rear head's transmission end for the lower bolt of the plenum stay: by eye
+STAYT = dict(p=(.1300, .0200, .7150), z=(1, 0, 0), d=.008, pitch=.00125, deep=.014)      # tapped hole for the lower bolt of the plenum stay, on the exhaust side of the rear head just under the cover's edge; the bolt goes in from behind. Its place along the engine is from RM915E 14-149 (+/-15 mm), the other two are by eye

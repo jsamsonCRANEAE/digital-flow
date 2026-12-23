@@ -38,9 +38,14 @@ def piston_pin(n):
     return bk(b, c @ A(b) + math.sqrt(ROD ** 2 - (c @ O(b) - PO) ** 2), PO, Y[n])
 
 
+HB = {b: [(t, y + q) for t in (-.0480, .0480) for y, q in ((Y[c[0]], .0517), (Y[c[0]], -.05275), (Y[c[1]], -.05275), (Y[c[2]], -.0517))] for b, c in ((1, (1, 3, 5)), (-1, (2, 4, 6)))}          # eight head bolts per bank, (t across the bank, y): NCF209E EG-49 and EG-50
+HEXB = {1: (.0054, .0293), -1: (.0052, .3925)}                  # the recessed bolt of each head: behind on the right one, in front on the left one (RM917E 14-41)
+T0, CAMT, CAMS, LEAN = .0028, .0406, .3465, math.radians(11.25)  # the spark plugs and the plane between the two camshafts lie 2.8 mm off the bores toward the exhaust side (EG-50); camshafts either side of it (RM917E 14-41); their height, between .343 on EG-57 and .349 on 14-2, gives the published compression; half the angle between the valves (EG-50)
+
+
 GLYPH = dict(R=[[(0, 0), (0, 1), (.36, 1), (.55, .9), (.6, .75), (.55, .6), (.36, .5), (0, .5)], [(.3, .5), (.62, 0)]], L=[[(0, 1), (0, 0), (.55, 0)]], T=[[(0, 1), (.7, 1)], [(.35, 1), (.35, 0)]],
              **{'1': [[(.12, .8), (.38, 1), (.38, 0)]], '2': [[(0, .75), (.1, .95), (.3, 1), (.5, .92), (.55, .72), (.4, .45), (0, 0), (.6, 0)]], '3': [[(.05, .92), (.3, 1), (.52, .88), (.52, .65), (.25, .53), (.55, .42), (.58, .18), (.35, 0), (.02, .08)]], '4': [[(.45, 0), (.45, 1), (0, .3), (.62, .3)]],
-                '8': [[(.3 + r * math.sin(a), c + r * math.cos(a)) for a in np.linspace(0, 2 * np.pi, 11)] for c, r in ((.75, .23), (.27, .27))]})
+                '0': [[(.3 + .28 * math.sin(a), .5 + .5 * math.cos(a)) for a in np.linspace(0, 2 * np.pi, 13)]], '8': [[(.3 + r * math.sin(a), c + r * math.cos(a)) for a in np.linspace(0, 2 * np.pi, 11)] for c, r in ((.75, .23), (.27, .27))]})
 
 
 def letters(text, h, deep):
@@ -119,6 +124,7 @@ PIVOT, PIVOT_Y = (.0501, .0406), .4220                         # boss on the pum
 COVER1 = [(.0391, -.0477), (-.0340, -.0488), (-.0508, .0433)]   # bosses for the lower timing cover
 PAN_F = [(.0820, .4430, .008), (-.0814, .4547, .008), (.0022, .4536, .006)]       # x, y, thread of the pan bolts that go up into the pump
 STRAIN = [(.0384, .4110), (.0760, .4110)]                      # two studs for the oil strainer
+STRAP = (.0200, .2634, -.0628)                                # face of a small boss on main cap 2 where the strainer's strap is bolted: by eye, over the oval hole of the baffle plate
 PORT = (-.1243, .0202)                                        # oil passage from the pump into the block, with the O-ring round it
 CKS = V(math.cos(math.radians(205)), 0, math.sin(math.radians(205)))      # crank sensor: the way it points away from the crank
 CKS_Y, WHEEL = .4130 + TDY, .0412                                   # its plane, and the radius of the toothed wheel it reads

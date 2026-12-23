@@ -52,6 +52,7 @@ for F, x in ((FR_A, .1345), (FR_B, -.1340)):                   # flat frames for
 body += [yz([(70, 7), (398, 7), (398, -2), (70, -2)], .110, .1290), yz([(66, 8), (328, 8), (328, -1), (66, -1)], -.1285, -.110), yz([(330, 62), (398, 62), (398, 36), (240, 36), (240, 62)], -.1290, -.100, .010)]      # stiffening beams, and the oil gallery up to the filter
 body += [scyl((.105, y, .1230), (.1500, y, .1230), .0110, .0100) for y in (.0510, .3318)] + [scyl((.100, y, .0020), (.1310, y, .0020), .0082) for y in (.1000, .1560)]
 body += [scyl((-.090, y, z), (x, y, z), r) for y, z, x, r in ((.3640, .1220, -.1560, .0105), (.3465, .0710, -.1360, .0100), (.3700, -.0020, -.1320, .0100), (.1420, -.0030, -.1310, .0105), (.0865, .1190, -.1560, .0105), (.2840, .0380, -.1320, .0072), (.3890, .0690, -.1500, .0095))]
+body += [sbox(bk(1, DECK - .0140, .0110, HEXB[1][1]), (.0240, .0150, .0340), .0050, np.column_stack([O(1), [0, 1, 0], A(1)]))]                  # lug for the recessed bolt of the right head
 body += [scyl(FILT + V(.0500, 0, 0), FILT, .0360, .0395), scyl(SEAL + O(-1) * -.0300, SEAL, .0250, .0266), *[scyl(SEAL + O(-1) * -.0200 + A(-1) * s, SEAL + A(-1) * s, .0080) for s in (-.0294, .0294)]]
 body += [scyl(p - d / np.linalg.norm(d) * .045, p, .0140, .0122) for p, d in COCK[:1]] + [scyl(PLUG[1][0] - V(-.62, 0, -.78) * .030, PLUG[1][0], .0150, .0135)]
 body += [yz([(76, 40), (172, 40), (172, 134), (76, 134)], .090, .1500, .008), *[scyl((.110, y, z), (.1500, y, z), .0095) for y, z in ((.1090, .1288), (.1660, .1200), (.1090, .0444))]]      # housing of the water inlet
@@ -101,7 +102,6 @@ half_ = lambda r, y0, y1, zc, n=80: cyl((0, y0, zc), (0, y1, zc), r, n=n) + box(
 seat = [(-78, 0), (78, 0), (78, -11.3), (85, -11.3), (85, -90), (-85, -90), (-85, -11.3), (-78, -11.3)]
 pad = turn([(.0320, THRUST[0]), (.0428, THRUST[0]), (.0434, THRUST[0] + .0006), (.0434, THRUST[1] - .0006), (.0428, THRUST[1]), (.0320, THRUST[1])], (0, 0, 0), (0, 1, 0), 72).trim_by_plane([0, 0, 1], 0)
 drill = lambda p, d, r, deep, c=.0006, n=12: turn([(0, -deep), (r, -deep), (r, -c), (r + c + .0004, .0004), (0, .0004)], p, d, n)
-HB = {b: [(t, Y[n] + q * .05275) for t in (-.0495, .0495) for q, n in ((1, c[0]), (1, c[1]), (1, c[2]), (-1, c[2]))] for b, c in ((1, (1, 3, 5)), (-1, (2, 4, 6)))}
 DOWEL = [bk(b, DECK, *HB[b][i]) for b in (1, -1) for i in (0, 3)]
 bore = [U(cyl(bk(bank_of(n), .0400, 0, y), bk(bank_of(n), .0945, 0, y), .0447, n=48), turn([(0, .0940), (.0459, .0940), (.0459, DECK - .0005), (.0465, DECK + .0002), (0, DECK + .0002)], bk(bank_of(n), 0, 0, y), A(bank_of(n)), 48)) for n, y in Y.items()]
 def deckcut(b, cs, s0, s1):
@@ -147,7 +147,8 @@ cuts += [hole(T12, (x, REAR, z), (0, -1, 0)) for x, z in BELL_T] + [drill((x, RE
 cuts += [hole(T8, (x, y, RAIL), (0, 0, -1)) for x, y in PAN_T] + [drill((x, y, RAIL), (0, 0, -1), .00198, .0062, .0003, 8) for x, y in PAN_P] + [drill((x, y, RAIL), (0, 0, -1), r, .0500) for x, y, r in ((.1310, .0807, .0080), (.1307, .3661, .0072), (-.1034, .1814, .0090), (-.1034, .2877, .0090))]
 cuts += [hole(TAP[d], p, (np.sign(p[0]), 0, 0)) for p, d in SIDE_T] + [cyl(p, V(*p) * V(1.12, 1, 1), .0126, n=14) for p, d in SIDE_T] + [drill((.1345, y, .0028), (1, 0, 0), .00198, .0062, .0003, 8) for y in (.2010, .3210)]
 cuts += [U(cyl(p - V(np.sign(p[0]) * .06, 0, 0), p, .0045, n=14), cyl(p, p + V(np.sign(p[0]) * .05, 0, 0), .0106, n=24)) for p in SEATS]
-cuts += [drill(bk(b, DECK, t, y), A(b), .0059, .0750) for b in (1, -1) for t, y in HB[b]] + [cyl(p - A(b) * .0100, p + A(b) * .01, .0080, n=36) for p, b in zip(DOWEL, (1, 1, -1, -1))]
+cuts += [hole(T8, bk(b, DECK, *HEXB[b]), A(b)) for b in (1, -1)]
+cuts += [q for b in (1, -1) for t, y in HB[b] for q in (drill(bk(b, DECK, t, y), A(b), .0059, .0260), hole(tap(.011, .0520, 12), bk(b, DECK - .0250, t, y), A(b)))] + [cyl(p - A(b) * .0100, p + A(b) * .01, .0080, n=36) for p, b in zip(DOWEL, (1, 1, -1, -1))]
 cuts += [drill(bk(b, DECK, .0646, y), A(b), .0085, .0600, n=24) for b in (1, -1) for y in DR[b]] + [drill(bk(b, DECK, -.0608, y), A(b), .0036, .0220) for b, q in ((1, (.3757, .0845)), (-1, (.3383, .1278, .0471))) for y in q]
 cuts += [cyl((s * x, y, -.01), (s * x, y, .0395), .0046, n=16) for y in MAIN for x in CAPX for s in (1, -1)] + [turn([(0, -.002), (.0060, -.002), (.0060, 0), (.0046, .0014), (0, .0014)], (s * x, y, 0), n=16) for y in MAIN for x in CAPX for s in (1, -1)]
 cuts += [cyl((0, y, .030), (0, y, .0560), .0030, n=16) for y in MAIN] + [turn([(.030, y - .0025), (.0355, y - .0025), (.0355, y + .0025), (.030, y + .0025)], (0, 0, 0), (0, 1, 0), 72) ^ box((0, y, .04), (.0520, .02, .05)) for y in MAIN]
@@ -186,6 +187,7 @@ for k, ((a, c), y, z) in enumerate(zip(BULK, MAIN, SIDEZ)):
     w0, w1 = a - y, c - y
     q = [splate(mm([(-x, h) for x, h in cap_pts] + cap_pts[::-1]), w0, w1, 'xz', .0016)] + [scyl((s * .078, 0, z), (s * .0846, 0, z), .0100) for s in (1, -1)]
     if k == 1:                                                # the second cap is thicker below the thrust washers
+        q.append(scyl((STRAP[0], 0, -.0400), (STRAP[0], 0, STRAP[2] - .0015), .0082))
         q.append(splate(mm([(70, -14), (80, -14), (80, -49), (38, -49), (26, -53), (13, -59), (-13, -59), (-26, -53), (-38, -49), (-80, -49), (-80, -14), (-70, -14)]), .2513 - y, .2753 - y, 'xz', .0012))
     m = cut(join(q, k=.003), [sbox((s * .0540, t, -.0330), (.0300, .0040, .0200), .0016) for s in (1, -1) for t in ((w0 - .0002, w1 + .0002) if k != 1 else ())], k=.002)
     m = e.thin(cast(m, h=.0013, tol=.00016), 2000).trim_by_plane([0, 0, -1], .00005) ^ box((0, 0, -.05), (.1682, .1, .1))
@@ -198,11 +200,13 @@ for k, ((a, c), y, z) in enumerate(zip(BULK, MAIN, SIDEZ)):
     m += mark.transform(np.column_stack([[-1, 0, 0], [0, 1, 0], [0, 0, -1], [0, 0, -.0600]]))
     m -= U(cyl((0, -.05, 0), (0, .05, 0), MBORE, n=96), [turn([(0, -.0502), (.0052, -.0502), (.0052, .001), (0, .001)], (s * x, 0, 0), n=20) for s in (1, -1) for x in CAPX], [cyl((s * x, 0, -.07), (s * x, 0, -.0500), .0100, n=28) for s in (1, -1) for x in CAPX],
            [put(tapped(.008, .0140, n=10), xf((s * .0846, 0, z), z=(s, 0, 0))) for s in (1, -1)])
+    if k == 1:
+        m = m.trim_by_plane([0, 0, 1], -.0610) + (m ^ cyl((STRAP[0], 0, STRAP[2]), (STRAP[0], 0, -.05), .0100)) - put(tap(.006, .0120), xf((STRAP[0], 0, STRAP[2]), z=(0, 0, -1)))
     shiny = U(cyl((0, -.05, 0), (0, .05, 0), MBORE + .0004, n=96), box((0, 0, -.0001), (.2, .1, .0006)), [box((s * .0782, 0, -.0055), (.0010, .1, .0112)) for s in (1, -1)], [cyl((s * x, 0, -.07), (s * x, 0, -.0496), .0102, n=28) for s in (1, -1) for x in CAPX], [cyl((s * .0842, 0, z), (s * .09, 0, z), .0100, n=28) for s in (1, -1)],
-              [turn([(.0300, t), (.0420, t), (.0420, u), (.0300, u)], (0, 0, 0), (0, 1, 0), 72) for t, u in ((w0 - .001, THRUST[0] - y + .0003), (THRUST[1] - y - .0003, w1 + .001)) if k == 1])
+              [turn([(.0300, t), (.0420, t), (.0420, u), (.0300, u)], (0, 0, 0), (0, 1, 0), 72) for t, u in ((w0 - .001, THRUST[0] - y + .0003), (THRUST[1] - y - .0003, w1 + .001)) if k == 1] + [cyl((STRAP[0], 0, STRAP[2] + .0003), (STRAP[0], 0, -.07), .0100)] * (k == 1))
     r_, f_ = split(m, shiny)[::-1]
     L(f'main_cap_{k + 1}', f'Main bearing cap No. {k + 1}', 'block', [(r_, 'iron'), (f_, 'machined')], at=sit((0, y, 0)), out=(0, 0, -.1300), src='der', book='block/main_cap', fn='Lower half of a crankshaft bearing seat. Bolts from below and from both sides tie it into the block.',
-      note='The 66.0 mm bore, four bolts from below, one from each side, and the raised number in an arrow that points to the front are Toyota’s. Width and bolt places come from the seat in Toyota’s view of the block from below. Height and material are by eye.' + (' Its two slots hold the tabs of the lower thrust washers.' if k == 1 else ''))
+      note='The 66.0 mm bore, four bolts from below, one from each side, and the raised number in an arrow that points to the front are Toyota’s. Width and bolt places come from the seat in Toyota’s view of the block from below. Height and material are by eye.' + (' Its two slots hold the tabs of the lower thrust washers. The small tapped boss for the strainer strap is by eye.' if k == 1 else ''))
 CB = screwbolt(.010, .0860, .00125, .0500, '12pt', af=.0120, h=.0100, waist=.00755, n=14) + turn([(0, -.0130), (.0044, -.0140), (.0050, -.0125), (.0050, .0004), (0, .0004)], n=28)
 L('main_cap_bolt', 'Main cap bolt', 'block', [(CB, 'dark_steel')], at=[sit((s * x, y, -.0500), z=(0, 0, -1)) for y in MAIN for x in CAPX for s in (1, -1)], out=.1900, thread=(.010, .00125, .0500), fits='block', src='der', fn='Twelve-point bolt that is tightened until it stretches slightly, so its grip stays even.',
   note='The narrow part is 7.55 mm (book 7.5 to 7.6, limit 7.2). Count and shape are Toyota’s; thread and length are by eye.')
