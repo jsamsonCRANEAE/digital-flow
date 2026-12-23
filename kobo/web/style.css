@@ -60,7 +60,7 @@ button { cursor: pointer; min-height: 44px; border: 0; }
 #mentor button.quiet { background: none; color: var(--sumi); text-decoration: underline; }
 
 #tray { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 8px 16px; max-width: min(760px, calc(100vw - 660px)); padding: 12px 18px; font-size: 15px; border-radius: 12px; background: radial-gradient(120% 160% at 30% 0, #2c1f1c, #120c0b 60%); box-shadow: 0 0 0 3px #7d1a0d, 0 0 0 5px #17100e, 0 12px 28px #000a; }   /* black lacquer with a vermilion rim */
-#tray label { display: grid; align-content: center; gap: 2px; }
+#tray label, #tray .lab { display: grid; align-content: center; gap: 2px; }
 #tray output { font-weight: 700; font-variant-numeric: tabular-nums; }
 #tray button { background: #ffffff1c; border-radius: 4px; padding: 0 14px; }
 #tray button:hover { background: #ffffff30; }
