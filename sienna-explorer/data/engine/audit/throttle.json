@@ -42,7 +42,7 @@
     "Place of the coolant and vacuum pipes"
    ],
    "fix": "",
-   "sign": "1570010/6603711/-69494/-44834/-2/44821/40809/64202"
+   "sign": "1575849/6631037/-69740/-44839/-2/44812/40805/64202"
   },
   {
    "id": "throttle_gasket",
@@ -164,13 +164,13 @@
    "verdict": "unconfirmed",
    "sizes": [
     {
-     "what": "Drum turn before it hits the bracket",
+     "what": "Drum turn without touching the bracket",
      "book": 81,
-     "measured": "more than 88",
+     "measured": 81,
      "unit": "degrees",
      "class": "eye",
      "ok": true,
-     "src": "Tried on the frozen model in steps of 3 degrees from closed to 81 degrees and on to 88"
+     "src": "Tried on the frozen model in steps of 3 degrees from closed to 81 degrees"
     }
    ],
    "shape": "A cable throttle needs such a bracket. Its shape is a guess. It no longer touches the lock nut, and the drum passes its tab in every position.",
@@ -193,7 +193,7 @@
   },
   {
    "id": "stop_screw",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Gap between its tip and the drum arm, plate closed",
@@ -203,27 +203,18 @@
      "class": "eye",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
-    },
-    {
-     "what": "Lock nut sinks into its boss by",
-     "book": 0,
-     "measured": 0.49,
-     "unit": "mm",
-     "class": "eye",
-     "ok": false,
-     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "A set screw with a lock nut, as cable throttles have. The arm of the drum now rests on its tip when the pedal is up.",
+   "shape": "A set screw with a lock nut, as cable throttles have. The arm of the drum rests on its tip when the pedal is up. The lock nut now sits flat on its boss.",
    "eye": [
     "Whole piece"
    ],
-   "fix": "Small: the end of the boss is rounded, so the lock nut sits up to 0.5 mm inside the metal. Face the boss flat at the nut.",
+   "fix": "",
    "sign": "4056/62691/-4000/-4619/-13500/4000/4619/6000"
   },
   {
    "id": "throttle_shaft",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Diameter",
@@ -233,23 +224,14 @@
      "class": "eye",
      "ok": null,
      "src": "No source found"
-    },
-    {
-     "what": "Overlap with the turning part of the sensor",
-     "book": 0,
-     "measured": 0.6,
-     "unit": "mm",
-     "class": "eye",
-     "ok": false,
-     "src": "Fit only: model part against model part, no outside scale. The round part of the shaft runs 0.6 mm past the front of the slot; 20 mm³ are shared"
     }
    ],
-   "shape": "A straight rod with a flat for the plate, drum at one end, sensor at the other: right in kind. The end now reaches the slot of the sensor and turns it at once.",
+   "shape": "A straight rod with a flat for the plate, drum at one end, sensor at the other: right in kind. The end sits in the slot of the sensor and turns it at once, with no metal in the same place.",
    "eye": [
     "Whole piece"
    ],
-   "fix": "Small: let the two flats of the tongue begin 0.7 mm earlier, or widen the first 0.7 mm of the slot to 8.1 mm. The check tool lets this pass because the two parts are listed as fitting together.",
-   "sign": "41951/306392/-4000/-4000/-99200/4000/4000/24201"
+   "fix": "",
+   "sign": "41675/305943/-4000/-4000/-99201/4000/4000/24201"
   },
   {
    "id": "throttle_plate",
@@ -280,7 +262,7 @@
      "unit": "mm³",
      "class": "eye",
      "ok": true,
-     "src": "Tried on the frozen model in steps of 3 degrees from closed to 81 degrees and on to 88"
+     "src": "Tried on the frozen model in steps of 3 degrees from closed to 81 degrees"
     }
    ],
    "shape": "A thin round disc on a flat of the shaft is right in kind. It now leans with its top toward the air cleaner, 9.0 degrees, so the cable opens it freely.",
@@ -357,14 +339,23 @@
      "class": "eye",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Turn from closed to the stop at full throttle",
+     "book": 81,
+     "measured": 81.0,
+     "unit": "degrees",
+     "class": "derived",
+     "ok": true,
+     "src": "The plate stands 9 degrees from square when closed; tried on the frozen model"
     }
    ],
-   "shape": "A drum with two grooves for the pedal cable and the transmission cable is right in kind. Shape by eye; the engine bay photo does not show it clearly. The stop arm is whole now.",
+   "shape": "A drum with two grooves for the pedal cable and the transmission cable is right in kind. Shape by eye; the engine bay photo does not show it clearly. The stop arm is whole. At 81 degrees, plate fully open, the drum meets a peg on the body; that there is such a peg just there is a guess.",
    "eye": [
     "Whole piece"
    ],
    "fix": "",
-   "sign": "57896/466088/-22396/-26100/7800/8500/22395/25800"
+   "sign": "57804/465066/-22396/-26100/7800/8500/22395/25800"
   },
   {
    "id": "throttle_drum_nut",
@@ -476,11 +467,11 @@
     "The inside"
    ],
    "fix": "",
-   "sign": "102240/757593/-35646/-25700/-1400/16000/25700/22049"
+   "sign": "101833/758387/-35646/-25700/-1400/16000/25700/22049"
   },
   {
    "id": "sensor_screw",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Number",
@@ -501,32 +492,23 @@
      "src": "RM915E 10-17 (2002 Camry, electric throttle)"
     },
     {
-     "what": "Collar of the head cuts into the round housing by",
+     "what": "Metal shared with the housing",
      "book": 0,
-     "measured": 2.4,
-     "unit": "mm",
+     "measured": 0,
+     "unit": "mm³",
      "class": "eye",
-     "ok": false,
-     "src": "Fit only: model part against model part, no outside scale; 15.8 mm³ at each screw"
-    },
-    {
-     "what": "Room for the head between screw center and housing, against screw spacing",
-     "book": 0.08,
-     "measured": "needs .15",
-     "unit": "ratio",
-     "class": "drawing",
-     "ok": false,
-     "src": "RM915E 10-18 (2002 Camry, electric throttle), side view; compared inside the drawing, so no scale is needed; from the housing width of .84"
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Two screws in the slotted ears, as Toyota draws them. Page 10-18 shows cross-head screws, page 10-17 hexagon heads; the model has hexagon heads with a wide collar.",
+   "shape": "Two screws in the slotted ears, as Toyota draws them. Page 10-18 shows cross-head screws, page 10-17 hexagon heads; the model has hexagon heads. They now clear the round housing.",
    "eye": [
     "M4",
     "Length",
     "Head size"
    ],
-   "fix": "The collar, 11.8 mm across, runs 2.4 mm into the housing of the sensor at both screws. Toyota’s drawing leaves room for a head of about 7 to 8 mm. Use a head without the wide collar.",
-   "sign": "3334/48459/-5880/-5880/-13000/5880/5880/3200"
+   "fix": "",
+   "sign": "2556/36959/-3500/-4041/-13000/3500/4041/3200"
   },
   {
    "id": "idle_gasket",
@@ -651,7 +633,7 @@
   "The whole part: no Toyota picture of the van’s cable throttle was found. Nothing here except the sensor, the gasket and the fastenings can be checked, and those only against the 2002 Camry.",
   "Bore: a caliper across the opening behind the air hose settles it in a minute. The part number 22210-0A140 comes from parts sellers.",
   "Corner fastenings: measure from the middle of one bolt to the middle of the other at the top. The model now has 71 mm, worked out from Toyota’s Camry gasket and a guessed bore.",
-  "Nothing limits the way at full throttle; a real drum or body has a second stop. Where it sits is not known.",
+  "A real drum or body has a second stop at full throttle. The model has one by eye; where it sits on the van is not known.",
   "Number of idle valve screws, and whether the valve sits on top or below.",
   "To settle it in the van’s own manual (RM954U): Volume 2, Sequential Multiport Fuel Injection, “Throttle body” and “Idle air control valve”: components pictures, torques and number of screws. These are the most useful pages to save, because nothing on hand shows this throttle."
  ]

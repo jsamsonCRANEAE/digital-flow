@@ -218,6 +218,20 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
       return bad;
     });
     ok(!off.length, 'every piece fills the view when looked at alone', off.slice(0, 6).join());
+    const cut = await p.evaluate(() => {      // the words of a step must never run under the slider below them
+      const L = sienna.lab, bad = [];
+      for (const a of L.asm.keys()) {
+        L.show({ kind: 'asm', asm: a });
+        for (const back of [false, true]) for (let i = 0; i <= L.steps().length; i++) {
+          L.back = back; L.T = L.goal = i; L.card();
+          const c = document.querySelector('#labcard'), s = c.nextElementSibling;
+          if (c.lastElementChild.getBoundingClientRect().bottom > s.getBoundingClientRect().top) bad.push(`${a} step ${i}${back ? ' back' : ''}`);
+        }
+        L.back = false; L.T = L.goal = 0;
+      }
+      return bad;
+    });
+    ok(!cut.length, 'no step text runs under the slider', cut.slice(0, 8).join());
     await p.evaluate(() => { const L = sienna.lab; L.show({ kind: 'engine' }); L.show({ kind: 'asm', asm: 'pistons_r' }); }); await run(2);
     const n = await p.evaluate(() => sienna.lab.steps().length);
     await p.getByRole('button', { name: 'Do this step' }).click(); await run(5);

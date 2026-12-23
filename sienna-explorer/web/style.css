@@ -113,7 +113,7 @@ a{color:var(--red-d)}
 .lab #scale{display:block}.lab #mode,.lab #hint{display:none}.lab #trace{bottom:calc(max(var(--gap),env(safe-area-inset-bottom)) + 44px)}
 .okay{border-left:4px solid #2e7d4f;padding-left:12px}.size.off b,.size.off span{color:var(--red,#a3201a)}
 .say{font-size:18px;line-height:1.4;font-weight:500}
-#labcard{min-height:150px}.row.go{white-space:nowrap}.row.go .go{flex:1.7}
+#labcard{min-height:150px;flex:none}.row.go{white-space:nowrap}.row.go .go{flex:1.7}
 .ink #scale{color:var(--ink);border-color:var(--ink);filter:none}
 .under{display:block}
 .fx .size{grid-template-columns:1fr auto;gap:2px 10px}.size span{font-variant-numeric:tabular-nums;text-align:right}.size small{grid-column:1/-1}

@@ -1,0 +1,837 @@
+{
+ "id": "intake_upper",
+ "date": "2026-12-23",
+ "pieces": [
+  {
+   "id": "plenum",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Openings at the bottom, from one to the next",
+     "book": "48.4 +/-1",
+     "measured": 48.4,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-203, view from above, scaled on places taken from RM917E 14-43 (printed 105.5 mm between cylinders)"
+    },
+    {
+     "what": "Openings line up with those of the lower manifold",
+     "book": 0,
+     "measured": 0.1,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Fastenings at the bottom",
+     "book": "2 bolts, 2 nuts",
+     "measured": "2 bolts, 2 nuts",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-144 and 14-149 (2002 Camry)"
+    },
+    {
+     "what": "Holes for the four fastenings of the throttle",
+     "book": 4,
+     "measured": 2,
+     "unit": "",
+     "class": "derived",
+     "ok": false,
+     "src": "Two bolts and two nuts hold the throttle (RM915E 10-17); the flange must take all four"
+    },
+    {
+     "what": "Lower edge of the throttle flange, height in the model",
+     "book": "822 or lower",
+     "measured": 837.0,
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale. The two lower studs of the throttle stand at height 832.5"
+    },
+    {
+     "what": "Chambers, runners in each",
+     "book": "2, three each",
+     "measured": "2, three each",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Tested on the model: with the flap shut they meet only at the throttle end, as the control system needs. That there are an upper and a lower section with the flap between them: NCF209E EG-63"
+    }
+   ],
+   "shape": "A ribbed box at the back with two chambers, six curved runners to the front, throttle at the transmission end, flap valve at the timing belt end and a wavy lower flange with two posts: all as in Toyota’s picture (NCF209E EG-63). Toyota’s box, on the 2002 Camry, lies about 30 mm further back and 20 mm higher over the lower flange, has ribs only on the half toward the timing belt and its throttle flange is turned toward the front. The van’s box was placed by the engine bay photo, so this is a difference, not a proven fault. One real fault: the flange for the throttle is cut off at the bottom.",
+   "eye": [
+    "Size and place of the box",
+    "Which runner starts in which chamber",
+    "Walls",
+    "Shape of the runners"
+   ],
+   "fix": "The flange for the throttle ends at the height of the plenum’s own lower joint. The two lower corners with their stud holes are missing, so the two lower studs of the throttle stand in the air. Let the flange run down to the lower edge of the throttle body and add the two M8 holes.",
+   "sign": "11165510/50695118/-238287/-174501/-42998/68004/177583/41465"
+  },
+  {
+   "id": "plenum_gasket",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Holes, from one to the next",
+     "book": "48.4 +/-1",
+     "measured": 48.4,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-203, view from above, scaled on places taken from RM917E 14-43 (printed 105.5 mm between cylinders)"
+    },
+    {
+     "what": "Hole against the opening of the manifold",
+     "book": "a little larger",
+     "measured": "44.5 against 43.0",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Six round holes in a zigzag row in one wavy strip, as on RM915E 14-154.",
+   "eye": [
+    "Thickness"
+   ],
+   "fix": "",
+   "sign": "41934/1361299/-35086/-165398/0/37991/168272/1000"
+  },
+  {
+   "id": "plenum_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 2,
+     "measured": 2,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-144 and 14-149 (2002 Camry)"
+    },
+    {
+     "what": "Hex key",
+     "book": 8,
+     "measured": 8,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": null,
+     "src": "RM915E 14-144; not measured"
+    },
+    {
+     "what": "Torque",
+     "book": 43,
+     "measured": 43,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-144 and 14-149 (2002 Camry)"
+    }
+   ],
+   "shape": "Two bolts with a hex key socket, as drawn on RM915E 14-154.",
+   "eye": [
+    "Thread size",
+    "Length"
+   ],
+   "fix": "",
+   "sign": "37258/243244/-9600/-9600/-29000/9600/9600/9800"
+  },
+  {
+   "id": "plenum_nut",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 2,
+     "measured": 2,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-144 and 14-149 (2002 Camry)"
+    },
+    {
+     "what": "Torque",
+     "book": 43,
+     "measured": 43,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-144 and 14-149 (2002 Camry)"
+    }
+   ],
+   "shape": "Two nuts on the studs at both ends, as drawn on RM915E 14-154.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "14984/154360/-11760/-11760/0/11760/11760/9000"
+  },
+  {
+   "id": "booster_nipple",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "That such a hose joint exists is certain, its size and place are guesses.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "34704/302562/-9200/-9200/-8000/9200/9200/24000"
+  },
+  {
+   "id": "pcv_nipple",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "That such a hose joint exists is certain, its size and place are guesses.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "18839/227624/-8600/-8600/-7000/8600/8600/19800"
+  },
+  {
+   "id": "plenum_nipple",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "That such a hose joint exists is certain, its size and place are guesses.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "3571/57967/-4000/-4000/-6000/4000/4000/13000"
+  },
+  {
+   "id": "acis_frame",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Width of the frame at the plate",
+     "book": 1.41,
+     "measured": 1.34,
+     "unit": "times the flap",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 13-4 (2002 Camry), view from above; compared with the diameter of the flap, so no scale is needed. Error about .03"
+    },
+    {
+     "what": "Width of the frame near its end",
+     "book": 1.24,
+     "measured": 1.34,
+     "unit": "times the flap",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 13-4 (2002 Camry), view from above; compared with the diameter of the flap, so no scale is needed. Error about .03"
+    },
+    {
+     "what": "Length of the cover plate",
+     "book": 1.73,
+     "measured": 1.87,
+     "unit": "times the flap",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 13-4 (2002 Camry), view from above; compared with the diameter of the flap, so no scale is needed. Error about .03"
+    },
+    {
+     "what": "Depth of the frame",
+     "book": 1.47,
+     "measured": 1.51,
+     "unit": "times the flap",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 13-4 (2002 Camry), view from above; compared with the diameter of the flap, so no scale is needed. Error about .03"
+    },
+    {
+     "what": "Middle of the flap from the plate",
+     "book": 0.75,
+     "measured": 0.76,
+     "unit": "times the flap",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 13-4 (2002 Camry), view from above; compared with the diameter of the flap, so no scale is needed. Error about .03"
+    },
+    {
+     "what": "Gap at the end of the frame, in the slot of the plenum",
+     "book": null,
+     "measured": 3,
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": "Fit only: model part against model part, no outside scale. Toyota seals the edges with seal packing (RM915E 13-4); 3 mm is a lot for that"
+    }
+   ],
+   "shape": "A flat frame with a round hole, a cover plate with four fastenings and an adjusting screw, as Toyota draws it. The proportions are off: Toyota’s frame gets narrower toward its end and the plate is shorter.",
+   "eye": [
+    "Size in mm"
+   ],
+   "fix": "With the 61.2 mm flap of the model: frame 86 mm wide at the plate and 76 mm near its end (now 82 all along), plate 106 mm long (now 115). Close the 3 mm gap at the end of the slot to about 1 mm.",
+   "sign": "1296121/3813202/-41383/-57391/-92429/41385/57368/17504"
+  },
+  {
+   "id": "acis_gasket",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Needed",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 13-4"
+    }
+   ],
+   "shape": "Thin frame under the plate, new one each time.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "21512/666909/-40600/-56600/-700/40600/56600/0"
+  },
+  {
+   "id": "acis_shaft",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Guess. A shaft through the frame carries the flap, as drawn.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "38050/262041/-4000/-4000/-84600/4000/4000/24100"
+  },
+  {
+   "id": "acis_flap",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Gap to the frame when shut",
+     "book": null,
+     "measured": 0.36,
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Metal shared with the frame on the way",
+     "book": 0,
+     "measured": 0,
+     "unit": "mm³",
+     "class": "eye",
+     "ok": true,
+     "src": "Tried on the frozen model in steps of 10 degrees"
+    }
+   ],
+   "shape": "A round flap held by two screws, as in NCF209E EG-63. It turns a quarter turn without touching the frame and shuts the hole all round.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "46563/611563/0/-30600/-77100/1600/30600/-15900"
+  },
+  {
+   "id": "acis_flap_screw",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 2,
+     "measured": 2,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "NCF209E EG-63"
+    }
+   ],
+   "shape": "Two screws, as drawn.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "622/15261/-2850/-2850/-5200/2850/2850/1747"
+  },
+  {
+   "id": "acis_seal",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Guess.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "3421/43239/-6800/-6800/12700/6800/6800/16700"
+  },
+  {
+   "id": "acis_lever",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Guess. A lever on the shaft with the rod snapped on it, as drawn on RM915E 13-4.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "8990/93530/-7200/-7200/20800/14483/12023/39100"
+  },
+  {
+   "id": "acis_adjuster",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota draws it on the plate and says not to touch it (RM915E 13-2).",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "2302/43362/-2750/-3175/-16500/2750/3175/3000"
+  },
+  {
+   "id": "acis_stud",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Guess. The nuts are Toyota’s, the studs follow from them.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "6843/82555/-3000/-3000/-13000/3000/3000/18000"
+  },
+  {
+   "id": "acis_nut",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 4,
+     "measured": 4,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 13-4"
+    },
+    {
+     "what": "Torque",
+     "book": 15,
+     "measured": 15,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 13-4"
+    }
+   ],
+   "shape": "Four nuts, as drawn.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "5896/74442/-8400/-8400/0/8400/8400/6000"
+  },
+  {
+   "id": "acis_actuator",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Rim of the can",
+     "book": 0.87,
+     "measured": 0.78,
+     "unit": "times the flap",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 13-4 (2002 Camry), view from above; compared with the diameter of the flap, so no scale is needed. Error about .03"
+    },
+    {
+     "what": "Middle of the can and rod in front of the plate",
+     "book": 0.42,
+     "measured": 0.59,
+     "unit": "times the flap",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 13-4 (2002 Camry), view from above; compared with the diameter of the flap, so no scale is needed. Error about .03"
+    },
+    {
+     "what": "Rim of the can from the flap’s shaft, sideways",
+     "book": 1.1,
+     "measured": 1.06,
+     "unit": "times the flap",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 13-4 (2002 Camry), view from above; compared with the diameter of the flap, so no scale is needed. Error about .03"
+    }
+   ],
+   "shape": "A saucer-shaped can on a bracket beside the plate, with a rod to the lever, as Toyota draws it. The can is too small and stands too far out.",
+   "eye": [
+    "Size in mm",
+    "Inside"
+   ],
+   "fix": "With the 61.2 mm flap of the model: rim 53 mm across (now 48), and can and rod 26 mm in front of the joint of the plate (now 36).",
+   "sign": "69654/864523/-24000/-24000/-29486/24000/26092/14400"
+  },
+  {
+   "id": "acis_actuator_screw",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Guess.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "4822/57152/-6720/-6720/-10000/6720/6720/4000"
+  },
+  {
+   "id": "acis_diaphragm",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Vacuum at which the rod must move, only as text",
+     "book": 26.7,
+     "measured": 26.7,
+     "unit": "kPa",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 13-2"
+    }
+   ],
+   "shape": "Guess. Its rim lies pinched between the two halves of the can, so 0.8 mm of rubber and metal share the same place; that is how a crimped can holds it.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "21354/421471/-22100/-22100/3400/22100/22100/14000"
+  },
+  {
+   "id": "acis_rod",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Pull needed to shut the flap",
+     "book": null,
+     "measured": 17.7,
+     "unit": "mm",
+     "class": "derived",
+     "ok": null,
+     "src": "Fit only: model part against model part, no outside scale, from the 12.5 mm lever"
+    }
+   ],
+   "shape": "Rod from the diaphragm to the lever, as drawn. Pulled through a quarter turn of the flap it tilts up to 3 degrees and touches nothing.",
+   "eye": [
+    "Size",
+    "Inside end"
+   ],
+   "fix": "",
+   "sign": "19898/235453/-10000/-10000/-66100/10000/10000/7000"
+  },
+  {
+   "id": "acis_spring",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Room left for the spring when the flap is shut",
+     "book": "more than 6.0",
+     "measured": 3.7,
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale. 21.4 mm long, five turns of 1.2 mm wire, so 6.0 mm when pressed solid; the rod needs 17.7 mm"
+    }
+   ],
+   "shape": "Guess. It pushes the rod back when the vacuum is let off, so it is needed.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "The spring is pressed solid before the flap is shut; the flap would stop at about 77 of 90 degrees. Take four turns of 0.8 mm wire, or a cone-shaped spring.",
+   "sign": "2744/100583/-9398/-9255/5800/9391/9257/27200"
+  },
+  {
+   "id": "acis_can_cap",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Lid of the can with a nipple in the middle, as drawn. It grows with the can, see the actuator.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "32833/583261/-22200/-22200/13200/22200/22200/45000"
+  },
+  {
+   "id": "acis_vsv",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Resistance at 20 °C, only as text",
+     "book": "33 to 39",
+     "measured": "33 to 39",
+     "unit": "ohm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 13-3"
+    }
+   ],
+   "shape": "Small box with a plug, two hose joints and a filter cap, as on RM915E 13-3.",
+   "eye": [
+    "Shape",
+    "Place",
+    "Size"
+   ],
+   "fix": "",
+   "sign": "126625/536689/-41800/-23400/0/7800/23400/19000"
+  },
+  {
+   "id": "acis_vsv_connector",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Guess.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "30715/305286/-7250/-8750/-10508/9550/8750/18506"
+  },
+  {
+   "id": "vacuum_tank",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "A small sealed can with hose joints is in Toyota’s hose map (RM915E 14-172).",
+   "eye": [
+    "Shape",
+    "Place",
+    "Size"
+   ],
+   "fix": "",
+   "sign": "183495/1692944/-41900/-43500/0/7800/31000/40600"
+  },
+  {
+   "id": "vacuum_screw",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Guess.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "8300/80061/-8400/-8400/-10000/8400/8400/4600"
+  },
+  {
+   "id": "vacuum_hose_1",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Runs from the plenum to the tank, as in Toyota’s hose map (RM915E 14-172).",
+   "eye": [
+    "Path",
+    "Size"
+   ],
+   "fix": "",
+   "sign": "34695/291165/-19323/-25748/-24897/5961/8407/11607"
+  },
+  {
+   "id": "vacuum_hose_2",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Runs from the tank to the solenoid valve, as in Toyota’s hose map (RM915E 14-172).",
+   "eye": [
+    "Path",
+    "Size"
+   ],
+   "fix": "",
+   "sign": "37776/315052/-5899/-46908/-11295/16100/13506/5594"
+  },
+  {
+   "id": "vacuum_hose_3",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Runs from the solenoid valve to the actuator, as in Toyota’s hose map (RM915E 14-172).",
+   "eye": [
+    "Path",
+    "Size"
+   ],
+   "fix": "",
+   "sign": "267293/2158047/-151122/-187640/-69401/43357/9183/7245"
+  },
+  {
+   "id": "stay_1",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Lower bolt, place along the engine",
+     "book": "20 +/-5",
+     "measured": 20.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-149, scaled on the printed 105.5 mm between cylinders"
+    }
+   ],
+   "shape": "A bent strip with a hole at each end, from the transmission end of the plenum down and toward the timing belt, both bolts from behind: as on RM915E 14-149 and 14-154.",
+   "eye": [
+    "Size",
+    "How far it bows out",
+    "Height of its lower end"
+   ],
+   "fix": "",
+   "sign": "97475/764920/-160000/-44000/0/10000/10000/15100"
+  },
+  {
+   "id": "stay_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 2,
+     "measured": 2,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-144 and 14-149 (2002 Camry)"
+    },
+    {
+     "what": "Torque",
+     "book": 20,
+     "measured": 20,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-144 and 14-149 (2002 Camry)"
+    }
+   ],
+   "shape": "Two bolts, as drawn.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "18503/135079/-10080/-10080/-14000/10080/10080/7440"
+  },
+  {
+   "id": "hanger_1",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Lower bolt, place along the engine",
+     "book": "233 +/-5",
+     "measured": 233.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-149, scaled on the printed 105.5 mm between cylinders"
+    }
+   ],
+   "shape": "A folded strip with a curled top and two small ears at the timing belt end, both bolts from behind: as on RM915E 14-149 and 14-154.",
+   "eye": [
+    "Size",
+    "How far it bows out",
+    "Height of its lower end"
+   ],
+   "fix": "",
+   "sign": "313852/2033857/-164750/-14531/-1000/51750/33455/37500"
+  },
+  {
+   "id": "hanger_1_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 2,
+     "measured": 2,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-144 and 14-149 (2002 Camry)"
+    },
+    {
+     "what": "Torque",
+     "book": 39,
+     "measured": 39,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-144 and 14-149 (2002 Camry)"
+    }
+   ],
+   "shape": "Two bolts, as drawn.",
+   "eye": [
+    "M10",
+    "Length"
+   ],
+   "fix": "",
+   "sign": "33845/208333/-11760/-11760/-20500/11760/11760/8680"
+  },
+  {
+   "id": "engine_cover",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Spacing of the three round places on the front edge, long gap against short gap",
+     "book": 1.4,
+     "measured": 1.27,
+     "unit": "times",
+     "class": "drawing",
+     "ok": null,
+     "src": "Engine bay photo, read straight off the picture. The camera’s slant changes this ratio, so it is only a hint: the middle place may sit about 8 mm off"
+    },
+    {
+     "what": "Air between the cover and the front fuel rail, and the fuel pipe",
+     "book": null,
+     "measured": "0.7 and 0.6",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": "Fit only: model part against model part, no outside scale. A real cover shakes and needs more"
+    }
+   ],
+   "shape": "Outline, ribs and lettering follow the engine bay photo of this kind of van. The cover is not in any Toyota page on hand; the 2002 Camry has another one.",
+   "eye": [
+    "Depth",
+    "Back and end lips",
+    "How it is held"
+   ],
+   "fix": "",
+   "sign": "14794463/38459408/-151827/-205661/-88058/134074/205000/30477"
+  },
+  {
+   "id": "cover_grommet",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Guess. The Camry page speaks of two hidden clips (RM915E 14-157).",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "33512/186464/-10400/-10400/-10000/10400/10400/5800"
+  },
+  {
+   "id": "cover_stud",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Two posts are in Toyota’s picture of the plenum (NCF209E EG-63); that they carry the cover is a guess.",
+   "eye": [
+    "Ball",
+    "Height",
+    "Use"
+   ],
+   "fix": "",
+   "sign": "16432/119415/-5000/-5774/-11000/5000/5774/32000"
+  },
+  {
+   "id": "engine_cover_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Guess. The photo shows three round places; what sits in them cannot be seen.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "12107/109147/-8400/-8400/-22000/8400/8400/5500"
+  }
+ ],
+ "steps": [
+  "Order and torques agree with RM915E 14-144, 14-149 and 13-4: stay and hook first, then two bolts and two nuts, plenum, new gasket.",
+  "Toyota calls the cap of the flap valve stuck: pry it off with a screwdriver, seal the frame’s edges with seal packing, new gasket (RM915E 13-4). The model says the same.",
+  "Pulling the actuator can apart is for teaching only; the real one is crimped shut."
+ ],
+ "book_errors": [],
+ "open": [
+  "The van’s own plenum: every Toyota page used is of the 2002 Camry, whose throttle, box and cover differ. One photo of the owner’s engine from above, cover off, would settle the shape.",
+  "How the cover is held, and what the three round places on its front edge are: a close photo is enough.",
+  "Whether the van has one flap valve or two. The Camry page lists a second one (No. 3) on the air cleaner side (RM915E 13-2).",
+  "To settle it in the van’s own manual (RM954U): Volume 2, Engine Mechanical, “Cylinder head” (components pictures with the air chamber and its stays), and Sequential Multiport Fuel Injection, the pages on the intake control valve. If those pages exist in the van’s book, the van has the flap valve."
+ ]
+}

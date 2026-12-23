@@ -213,6 +213,11 @@ step('throttle', ['coolant_nipple', 'vacuum_nipple'], 'The nipples are pressed i
 step('throttle', ['throttle_body'], 'What is left is the bare casting.', back='Start from the clean casting.')
 
 
+for i_, b_ in dict(throttle_body='body', throttle_gasket='body_gasket', throttle_bolt='body_bolt', throttle_nut='body_nut', throttle_stud='body_stud', throttle_shaft='shaft', throttle_plate='plate', throttle_plate_screw='plate_screw',
+                   throttle_drum='cable_lever', throttle_sensor='tps', sensor_screw='tps_screw', idle_valve='isc_valve', idle_gasket='isc_gasket').items():
+    PIECE[i_]['book'] = 'throttle/' + b_                                                # the same piece under its name in data/engine/throttle.json
+
+
 def moves(say=print):
     """Turn the mechanism through its whole travel. Returns what is wrong: metal in the same place, a stop that does not touch, or a plate, sensor or idle valve that does not work."""
     solid = lambda i: [put(U([m for m, _ in geo_of(i)]), T) for T in PIECE[i]['at']]
