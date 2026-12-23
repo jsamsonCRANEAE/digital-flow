@@ -7,7 +7,7 @@ from joints import EXFR, EXPORT, EXR, EXSTUD
 thread, screwbolt, hexnut = light.thread, light.screwbolt, light.hexnut
 
 asm('exhaust', 'Exhaust manifolds and converters', 'Each manifold gathers the hot exhaust of three cylinders and leads it straight into a converter, which turns the harmful gases into harmless ones. A sensor ahead of each converter tells the engine computer whether the mix is rich or lean.',
-    note='Both manifolds, gaskets, shield and stay follow Toyota’s drawings for this engine in the 2002 Camry (NCF209E EG-64, RM915E 14-155). Parts lists name a left manifold with converter and a right manifold for the 2001-2003 Sienna too, but no Toyota page we have shows them for the van. Toyota prints no outside sizes: all are scaled from the drawings with the 105.5 mm between cylinders, and depths are by eye. The Camry’s pad for the exhaust gas pipe is left out. Toyota shows no shield and no stay on the rear manifold of this engine.')
+    note='Both manifolds, gaskets, shield and stay follow Toyota’s drawings for this engine in the 2002 Camry (NCF209E EG-64, RM915E 14-155). That the van has these manifolds rests on parts lists alone: they name a left manifold with converter and a right manifold for the Sienna, but no Toyota page at hand shows them. The engine bay photo shows no shield in front of the front manifold. Toyota prints no outside sizes: all are scaled from the drawings with the 105.5 mm between cylinders, and depths are by eye. The Camry’s pad for the exhaust gas pipe is left out. Toyota shows no shield and no stay on the rear manifold of this engine.')
 
 F = lambda b, p: (EXFR[b] @ [*p, 1])[:3]                                            # from the flange's frame to the engine
 D = lambda b, v: EXFR[b][:3, :3] @ np.asarray(v, float)
@@ -216,7 +216,7 @@ for x, y in ((.0720, -.0190), (.0720, -.0285), (.1560, -.0165)):                
 TS = EXFR[-1] @ xf((.1100, 0, .090))
 SHO = OZ[-1] * .2300 + V(0, 0, .035)                                               # exploded view: in front of the manifold, which stands off the head by then
 L('shield_lh', 'Front manifold heat shield', 'exhaust', back([(sh, 'shield')], -1, TS), [TS], out=SHO, fn='Keeps the heat of the log off the radiator side of the engine bay.',
-  note='Domed sheet with three pressed slots, after RM915E 14-155; size and curve by eye. On the engine bay photo we traced, no cover is seen in front of this manifold, so it may be missing on some vans.')
+  note='Domed sheet with three pressed slots, after RM915E 14-155; size and curve by eye. Whether the van has it is open: the engine bay photo shows no shield here, and the parts lists we found name shields of this kind without saying which cars they fit.')
 L('shield_bolt', 'Heat shield bolt', 'exhaust', [(screwbolt(.006, .0120, threaded=.0110, h=.0052, n=14), 'dark_steel')], [EXFR[-1] @ T @ xf((0, 0, ST)) for T in (S1, S2)], out=[SHO + D(-1, (0, .040, 0)), SHO + OZ[-1] * .0400], via=[[D(-1, (0, .030, 0)), OZ[-1] * .0400]], thread=(.006, .001, .0090), fn='Holds the shield on the tabs of the manifold.',
   note='Published torque 8.5 N·m (RM915E 14-166). Two bolts as in the 3MZ-FE text; the drawing of this engine’s shield shows a third hole at its lower right corner. Size by eye.')
 
@@ -239,7 +239,7 @@ TW = xf((B0 + sp) / 2)
 STO = sn * .0280 + V(-.045, 0, 0)
 L('stay_lh', 'Front manifold stay', 'exhaust', [(put(st, inv(TW)), 'dark_steel')], [TW], out=STO, via=[sn * .0280], fn='Props the lower end of the front converter on the engine, so its weight does not hang on the studs.',
   note='Simplified: Toyota’s stay is a pressed box with the same two holes (RM915E 14-155). The boss on the block is in Toyota’s left view of the block (RM917E 14-62); that the stay goes to this one, and its size, are by eye.')
-L('stay_bolt_ex', 'Stay bolt', 'exhaust', [(screwbolt(.010, .0220, threaded=.0190, n=14), 'dark_steel')], [xf(B0 - V(t_, 0, 0), z=(-1, 0, 0), x=(0, 0, 1))], out=STO + V(-.040, 0, 0), via=[V(-.040, 0, 0)], thread=(.010, .00125, .0180), book='exhaust/stay_bolt', fn='Holds the stay on the block.', note='Published torque 34 N·m (RM915E 14-166). Size by eye.')
+L('stay_bolt_ex', 'Stay bolt', 'exhaust', [(screwbolt(.010, .0220, threaded=.0190, n=14), 'dark_steel')], [xf(B0 - V(t_, 0, 0), z=(-1, 0, 0), x=(0, 0, 1))], out=STO + V(-.040, 0, 0), via=[V(-.040, 0, 0)], thread=(.010, .00125, .0180), fits='block', book='exhaust/stay_bolt', fn='Holds the stay on the block.', note='Published torque 34 N·m (RM915E 14-166). Size by eye.')
 L('stay_nut', 'Stay nut', 'exhaust', same='manifold_nut', at=[xf(sp + sn * t_, z=sn)], out=STO + sn * .0300, via=[sn * .0400], thread=(.010, .00125, .0100), fn='Holds the stay on the stud of the converter.', note='Published torque 34 N·m (RM915E 14-166). Size by eye.')
 
 # ---- air-fuel sensor: drawn once, +z along its axis with the seat of its gasket at zero ------------------------------------------
