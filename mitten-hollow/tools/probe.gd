@@ -143,7 +143,7 @@ func t_input() -> void: # everything through real input actions, like a person w
 	p.ammo = 0; Input.action_press("throw"); await sim(1.0); Input.action_release("throw"); await sim(0.1); ok(p.ammo == 0 and p.charge < 0.0, "empty mittens scoop first, then throw")
 	await hold("crouch", 0.3); ok(not p.crouch, "duck lets go again")
 	at(0, 30, 0); p.ammo = 4; var n := G.builds.walls.size(); await hold("wall", 0.1); ok(G.builds.walls.size() == n + 1 and p.ammo == 1, "Q builds a wall")
-	at(6, 34, 0); await sim(0.3); await hold("roll", 0.1); ok(p.mode == "roll", "F starts a snowball"); var np := G.builds.piles.size(); await hold("up", 2.5); await hold("roll", 0.1); ok(p.mode == "free" and G.builds.piles.size() == np + 1, "F sets it down")
+	at(6, 34, 0); await sim(0.3); await hold("roll", 0.1); ok(p.mode == "roll", "F starts a snowball"); var nb := _balls_down(); await hold("up", 2.5); await hold("roll", 0.1); ok(p.mode == "free" and _balls_down() == nb + 1, "F sets it down")
 	at(-3, 28, 0); await sim(0.3); await hold("angel", 0.1); ok(p.mode == "angel", "X flops down"); await sim(2.6); await hold("up", 0.2); ok(p.mode == "free" and G.main.is_done("angel"), "moving gets up, angel counted")
 	at(4.8, -52.4, PI); p.position.x = 4.9; G.dog.position = G.world.at(4, -40); await sim(0.3); await hold("interact", 0.1); ok(p.mode == "sled", "E climbs on the sled and stays on"); await sim(0.5); ok(p.mode == "sled", "still aboard half a second later")
 	await sim(1.5); await hold("interact", 0.1); ok(p.mode == "free", "E hops off, and does not climb straight back on"); await sim(0.3); ok(p.mode == "free", "really off")
@@ -369,7 +369,7 @@ func t_pad() -> void: # somebody on the sofa: nothing but a controller, and not 
 	p.ammo = 0; await push(JOY_AXIS_TRIGGER_LEFT, 1.0, 1.7); ok(p.ammo >= 3, "left trigger packs (%d)" % p.ammo); var a := p.ammo
 	_ja(JOY_AXIS_TRIGGER_RIGHT, 1.0); await sim(0.5); ok(p.charge > 0.5, "right trigger winds up"); _ja(JOY_AXIS_TRIGGER_RIGHT, 0.0); await frames(3); ok(p.ammo == a - 1, "and throws"); ok(Input.get_joy_vibration_strength(dev).x > 0.1, "with a small rumble"); await sim(0.3)
 	p.ammo = 4; var n := G.builds.walls.size(); await press(JOY_BUTTON_RIGHT_SHOULDER); await sim(0.2); ok(G.builds.walls.size() == n + 1, "right shoulder builds a wall")
-	at(6, 34, 0); await sim(0.3); await press(JOY_BUTTON_Y); ok(p.mode == "roll", "Y starts a snowball"); await push(JOY_AXIS_LEFT_Y, -1.0, 2.0); await press(JOY_BUTTON_Y); ok(p.mode == "free", "Y sets it down")
+	at(6, 34, 0); await sim(0.3); await press(JOY_BUTTON_Y); ok(p.mode == "roll", "Y starts a snowball"); var nb := _balls_down(); await push(JOY_AXIS_LEFT_Y, -1.0, 2.0); await press(JOY_BUTTON_Y); ok(p.mode == "free" and _balls_down() == nb + 1, "Y sets it down")
 	at(-3, 28, 0); await sim(0.3); await press(JOY_BUTTON_DPAD_DOWN); ok(p.mode == "angel", "d-pad down makes a snow angel"); await sim(2.6); await push(JOY_AXIS_LEFT_Y, -1.0, 0.2); await sim(0.5)
 	var list := G.ui.list_open; await press(JOY_BUTTON_BACK); ok(G.ui.list_open != list, "View folds the list"); await press(JOY_BUTTON_DPAD_UP); ok(G.ui.list_open == list, "so does d-pad up"); await press(JOY_BUTTON_DPAD_RIGHT); ok(m.photo, "d-pad right hides everything"); await press(JOY_BUTTON_DPAD_RIGHT)
 	at(4.8, -52.4, PI); p.position.x = 4.9; G.dog.position = G.world.at(20, -30); await sim(0.3); ok(G.ui.prompt_k.text == "X", "the prompt says X"); await press(JOY_BUTTON_X); ok(p.mode == "sled", "X climbs on the sled"); var sy: float = m.sled.yaw; _ja(JOY_AXIS_LEFT_X, 1.0); await push(JOY_AXIS_LEFT_Y, -1.0, 1.5); _ja(JOY_AXIS_LEFT_X, 0.0); ok(m.sled.vel > 1.0 and m.sled.yaw < sy - 0.2, "the stick pushes off and steers"); m.sled.dismount()
@@ -401,6 +401,11 @@ func t_padreach() -> void: # no button in any menu may be out of reach of a d-pa
 				if c is HSlider and s in [SIDE_LEFT, SIDE_RIGHT]: continue       # these move the knob
 				var n := c.find_valid_focus_neighbor(s); if n and not seen.has(n): seen[n] = 1; todo.append(n)
 		var miss := all.filter(func(c: Control) -> bool: return not seen.has(c)).map(func(c: Control) -> String: return c.text if c is Button else str(c)); ok(first != null and miss.is_empty(), "%s: all %d controls within reach %s" % [q[0], all.size(), miss])
+## Big snowballs standing in the snow, alone or stacked: a new one close to another goes on top of it.
+func _balls_down() -> int:
+	var n := 0
+	for q in G.builds.piles: n += q.radii.size()
+	return n
 func _texts() -> String:
 	var o := ""
 	for l in G.ui.menu.find_children("*", "Label", true, false): if not l.is_queued_for_deletion(): o += (l as Label).text + " "
