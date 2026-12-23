@@ -68,6 +68,20 @@ Toyota's manual for this van is **RM954U, "2003 Toyota Sienna Repair Manual"**, 
 - Toyota's [Technical Information System](https://techinfo.toyota.com/techInfoPortal/appmanager/t3/ti?_pageLabel=ti_whats_tis&_nfpb=true) has it online. Its [2003 contents chart](https://techinfo.toyota.com/techInfoPortal/staticcontent/en/techinfo/html/prelogin/xmastree/html/en/index.en.2003.TOYOTA.html) also lists the Sienna's transaxle manual, wiring diagrams and New Car Features. Pages may be printed for personal use, not republished, so keep them out of this repository.
 - Printed copies: [Volume 2](https://www.factoryrepairmanuals.com/2003-toyota-sienna-factory-shop-repair-service-manual-original-volume-2-of-2/), [both volumes](https://www.faxonautoliterature.com/2003-Toyota-Sienna-Repair-Shop-Manual-Original).
 
+### What to measure on the real van
+
+No page on hand settles these. Each one settles several parts at once.
+
+| Measure | Settles |
+|---|---|
+| Label on the starter: part number | Which of two starter types the van has |
+| Alternator seen from the pulley end (a photo) | Where its mounting ears sit |
+| Throttle opening behind the air hose, and the distance between the two top bolts | Throttle body and its joint to the plenum |
+| One coil pulled out: thickness of its stem, and the top of the tube it came from | Coils, plug tubes, wells and cover seals |
+| Exhaust manifold gasket 17173-20010: center to center of the outer two holes | Exhaust ports, manifolds and studs (now assumed to be 211 mm) |
+
+Work on a cold engine, with the battery disconnected for the starter and alternator.
+
 ### Make it more accurate
 
 1. Measure a part and enter it on the **Parts** tab.
