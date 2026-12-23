@@ -1,7 +1,8 @@
 # Mitten Hollow
 
 A cozy snow-day game for Windows. Pack snowballs, start fights with your friends, build snowmen,
-sled down Big Hill, skate the pond, sit by the fire with cocoa, and pet Biscuit the dog.
+sled down Big Hill, skate the pond, sit by the fire with cocoa, and pet Biscuit the dog,
+who follows you everywhere and digs for every snowball you throw.
 
 The whole hollow is made of small voxels and lit by rays traced through them: sun shadows, light bouncing off
 coats and cabins, lamplight, sunbeams and reflections in the ice. Shade is drawn in pixel ink: light hatching on quiet

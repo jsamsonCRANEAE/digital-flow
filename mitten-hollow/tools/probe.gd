@@ -279,7 +279,7 @@ func t_motion() -> void: # push a child through every state in random order: not
 		if p.charge >= 0.0: now[0] = "throw"; skip[0] = 4; p.ammo = 2; p.throw_at(Vector3(0, 3, -9)); await sim(0.3, watch)
 		if p.mode == "roll" and randf() < 0.6: G.builds.set_down(p)
 		if p.mode == "angel": await sim(0.5, watch); p.get_up()
-	print("    fastest change in one step: %.2f rad (%s), %d footfalls" % [worst[0], worst[1], steps[0]]); ok(worst[0] < 1.0, "no pose snaps between any two states"); ok(steps[0] > 10, "boots alternate left and right")
+	print("    fastest change in one step: %.2f rad (%s), %d footfalls" % [worst[0], worst[1], steps[0]]); ok(worst[0] < 1.0, "no pose snaps between any two states")
 var _toes := {}
 func _sole(legs: Array) -> float: # the lowest point of any boot or paw, from its real shape
 	var low := INF
@@ -344,6 +344,15 @@ func t_stride() -> void: # the print lands where and when the boot does
 			if p._foot != last[0]: last[0] = p._foot; last[1] += 1; var f: float = p._pose.v[Moves.LL if p._foot < 0 else Moves.LR]; var o: float = p._pose.v[Moves.LR if p._foot < 0 else Moves.LL]; off.append(f - o))
 		var ahead := 0; for x: float in off: if x > 0.15: ahead += 1
 		print("    %s: %d steps in %.1f m" % ["run" if run else "walk", last[1], z0[0] - p.position.z]); ok(last[1] >= 4 and ahead == off.size(), "%s: at every footprint that boot is the one in front (%d of %d)" % ["run" if run else "walk", ahead, off.size()])
+	# weaving about at changing speeds: every half stride must put down the other boot
+	at(8, 42, 0); var half := [floori(p._phase * 2.0), p._foot, 0, 0]; var k := [0]
+	await sim(6.0, func() -> void:
+		k[0] += 1; p.run = k[0] % 120 < 60; p.wish = Vector3(sin(k[0] * 0.05), 0, cos(k[0] * 0.017)).normalized() * (0.6 + 0.4 * sin(k[0] * 0.09))
+		var h := floori(p._phase * 2.0)
+		if h != half[0]:
+			if half[3] > 0 and p._foot == half[1]: half[2] += 1
+			half[0] = h; half[1] = p._foot; half[3] += 1)
+	ok(half[3] > 15 and half[2] == 0, "boots alternate left and right, weaving about (%d steps, %d wrong)" % [half[3], half[2]])
 func t_smooth() -> void: # run with --fixed-fps 240: four pictures per simulation step, and every one of them must move
 	play(); var p := G.player; at(5, 40, 0); p.wish = Vector3.FORWARD; await wait(0.8); var was := p.shown(); var small := INF; var big := 0.0; var n := 0
 	for i in 240: await get_tree().process_frame; p.wish = Vector3.FORWARD; var q := p.shown(); var d := Vector2(q.x - was.x, q.z - was.z).length(); was = q; small = minf(small, d); big = maxf(big, d); n += 1
