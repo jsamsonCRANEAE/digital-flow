@@ -120,6 +120,8 @@ In the `.blend`, select the `CONTROLS` empty. Its custom properties (`explode`, 
 
 Everything on the line follows from one clock (`web/js/factory.js`), so it can be slowed, stopped or joined at any moment. The tests check that no part ever jumps, that vans never touch, that robots reach what they hold, and that the whole scene is drawn in fewer than 90 draw calls.
 
+**The look for the full factory in Unreal** (owner's choice): the van, its inner parts and the machines in very subtle blocks, inside a realistic building. The garage workshop stays fully realistic. `python blender/blocks.py look OUT.png 0.01` draws one station with blocks of 1 cm; the last number sets the size.
+
 The stations follow the usual order in a car plant: pressing, welding, paint, assembly, testing. They are not a survey of the plant that built this van, and the machines are drawn freely.
 
 ## The two films

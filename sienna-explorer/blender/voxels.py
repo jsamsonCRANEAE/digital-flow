@@ -72,42 +72,45 @@ def fill(tri, seed=1):
     return np.floor(p / CELL).astype(int), (area / n)[k]
 
 
-cells, names = {}, []
-for part, mat, tri in meshes(CACHE / 'van.raw.glb'):
-    p = PART.get(part)
-    if not p:
-        continue
-    g = group(p)
-    if mat not in names:
-        names.append(mat)
-    q, w = fill(tri)
-    u, inv = np.unique(q, axis=0, return_inverse=True)
-    for c, s in zip(map(tuple, u), np.bincount(inv.ravel(), w)):
-        d = cells.setdefault(g, {}).setdefault(c, {})
-        d[mat] = d.get(mat, 0) + s
+def main():
+    cells, names = {}, []
+    for part, mat, tri in meshes(CACHE / 'van.raw.glb'):
+        p = PART.get(part)
+        if not p:
+            continue
+        g = group(p)
+        if mat not in names:
+            names.append(mat)
+        q, w = fill(tri)
+        u, inv = np.unique(q, axis=0, return_inverse=True)
+        for c, s in zip(map(tuple, u), np.bincount(inv.ravel(), w)):
+            d = cells.setdefault(g, {}).setdefault(c, {})
+            d[mat] = d.get(mat, 0) + s
+
+    def skin(m, g):
+        """The color of a cell: the outer paint wins where it shares a cell with the layer behind it."""
+        if g in ('shell', 'doors_r', 'doors_l', 'hood', 'hatch'):
+            for k in ('paint', 'tan'):
+                if m.get(k, 0) > .22 * CELL * CELL:
+                    return k
+        return max(m, key=m.get)
+
+    out, used = {}, []
+    for g, d in sorted(cells.items()):
+        keep = [(c, skin(m, g)) for c, m in d.items() if sum(m.values()) > CELL * CELL * (.30 if g in ('shell', 'doors_r', 'doors_l', 'hood', 'hatch') else .22)]
+        rows = []
+        for (x, y, z), m in sorted(keep, key=lambda q: (q[0][2], q[0][1], q[0][0])):
+            if m not in used:
+                used.append(m)
+            rows.append((x + 40, y + 40, z + 4, used.index(m)))
+        a = np.array(rows, int)
+        assert a.min() >= 0 and a.max() < 256, (g, a.min(0), a.max(0))
+        out[g] = base64.b64encode(a.astype('u1').tobytes()).decode()
+        print(f'{g:10s} {len(rows):6d} cells', (a[:, :3].min(0) - (40, 40, 4)).tolist(), (a[:, :3].max(0) - (40, 40, 4)).tolist())
+    col = {m: [round(float(x), 4) for x in MATS[m]['c']] for m in used}
+    (OUT / 'factory_van.json').write_text(json.dumps(dict(cell=CELL, off=[40, 40, 4], mats=[[m, *col[m]] for m in used], groups=out), separators=(',', ':')))
+    print('total', sum(len(v) for v in cells.values()), 'materials', len(used), (OUT / 'factory_van.json').stat().st_size // 1000, 'KB')
 
 
-def skin(m, g):
-    """The color of a cell: the outer paint wins where it shares a cell with the layer behind it."""
-    if g in ('shell', 'doors_r', 'doors_l', 'hood', 'hatch'):
-        for k in ('paint', 'tan'):
-            if m.get(k, 0) > .22 * CELL * CELL:
-                return k
-    return max(m, key=m.get)
-
-
-out, used = {}, []
-for g, d in sorted(cells.items()):
-    keep = [(c, skin(m, g)) for c, m in d.items() if sum(m.values()) > CELL * CELL * (.30 if g in ('shell', 'doors_r', 'doors_l', 'hood', 'hatch') else .22)]
-    rows = []
-    for (x, y, z), m in sorted(keep, key=lambda q: (q[0][2], q[0][1], q[0][0])):
-        if m not in used:
-            used.append(m)
-        rows.append((x + 40, y + 40, z + 4, used.index(m)))
-    a = np.array(rows, int)
-    assert a.min() >= 0 and a.max() < 256, (g, a.min(0), a.max(0))
-    out[g] = base64.b64encode(a.astype('u1').tobytes()).decode()
-    print(f'{g:10s} {len(rows):6d} cells', (a[:, :3].min(0) - (40, 40, 4)).tolist(), (a[:, :3].max(0) - (40, 40, 4)).tolist())
-col = {m: [round(float(x), 4) for x in MATS[m]['c']] for m in used}
-(OUT / 'factory_van.json').write_text(json.dumps(dict(cell=CELL, off=[40, 40, 4], mats=[[m, *col[m]] for m in used], groups=out), separators=(',', ':')))
-print('total', sum(len(v) for v in cells.values()), 'materials', len(used), (OUT / 'factory_van.json').stat().st_size // 1000, 'KB')
+if __name__ == '__main__':
+    main()
