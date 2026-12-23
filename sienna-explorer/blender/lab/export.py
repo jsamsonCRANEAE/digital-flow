@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import labtool, kit
 from geo import arrays, corner_normals
+from materials import MATS
 
 ROOT = Path(__file__).resolve().parents[2]
 BOOK = ROOT / 'data' / 'engine'
@@ -108,6 +109,33 @@ def shading(coarse, full):
     return flat.reshape(-1, 3, 3)
 
 
+def visible(solids, tol=2e-6):
+    """Which triangles of the solids of one piece to keep: not those on a face that two of them share, like the inside of the cut between the rough and the machined part of a casting. Nobody can ever see those."""
+    from mathutils.bvhtree import BVHTree
+    A = [arrays(m) for m, _ in solids]
+    keep = [np.ones(len(f), bool) for _, f in A]
+    opaque = ['alpha' not in MATS[mt][3] for _, mt in solids]
+    for j, (w, g) in enumerate(A):
+        near = [i for i in range(len(A)) if i != j and opaque[i] and opaque[j]]
+        lo, hi, tree = w.min(0) - tol, w.max(0) + tol, None
+        for i in near:
+            v, f = A[i]
+            t = v[f]
+            c = t.mean(1)
+            at = np.flatnonzero(keep[i] & np.all((c > lo) & (c < hi), 1))
+            if len(at) and tree is None:
+                tree = BVHTree.FromPolygons((w * 1000).tolist(), g.tolist())
+            for k in (None, 0, 1, 2):                                       # the middle of the triangle, then a point close to each corner
+                if not len(at):
+                    break
+                q, n = c[at] if k is None else c[at] * .1 + t[at, k] * .9, np.cross(t[at, 1] - t[at, 0], t[at, 2] - t[at, 0])
+                n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-18)
+                hit = [tree.find_nearest(x, tol * 1000)[1] for x in (q * 1000).tolist()]
+                at = at[[h is not None and d @ h < -.95 for h, d in zip(hit, n)]]
+            keep[i][at] = False
+    return keep
+
+
 def outside(a, thin):
     """The pieces of an assembly that can be seen from outside while it is together: rays from 26 sides, a grid of 130 x 130 from each."""
     from mathutils.bvhtree import BVHTree
@@ -156,22 +184,23 @@ def main(only):
     for f in cache.glob('lab*.glb'):
         f.unlink()
 
-    def write(name, sets, normals={}):
+    def write(name, sets, normals={}, tol=2e-6):
         """One GLB of the pieces in sets: {id: [(solid, material)]}. The objects are gone again afterwards."""
         bpy.ops.object.select_all(action='DESELECT')
-        objs = [mesh_obj(i, [(finish(i, m), g) for g, m in s], mat, c, 38, normals.get(i)) for i, s in sets.items()]
+        keep = {i: visible(s, tol) if len(s) > 1 else None for i, s in sets.items()}
+        objs = [mesh_obj(i, [(finish(i, m), g) for g, m in s], mat, c, 38, normals.get(i), keep[i]) for i, s in sets.items()]
         for o in objs:
             o.select_set(True)
         bpy.ops.export_scene.gltf(filepath=str(cache / name), export_format='GLB', use_selection=True, export_yup=True, export_normals=True, export_texcoords=False, export_materials='EXPORT', export_animations=False)
         for o in objs:
             bpy.data.meshes.remove(o.data)
-        return sum(g.num_tri() for s in sets.values() for g, _ in s)
+        return sum(sum(int(k.sum()) for k in keep[i]) if keep[i] else s[0][0].num_tri() for i, s in sets.items())
 
     count = {a: write(f'lab_{a}.raw.glb', {i: kit.geo_of(i) for i in dict.fromkeys(p['same'] or p['id'] for p in P if p['asm'] == a)}) for a in A}
     thin = {i: light(i) for i in need}
     shown = set().union(*(outside(a, thin) for a in A))
     seen = [i for i in need if any(q in shown for q in [i, *(p['id'] for p in P if p['same'] == i)])]
-    count['whole engine'] = write('lab.raw.glb', {i: thin[i] for i in seen}, {i: [shading(a, b) for (a, _), (b, _) in zip(thin[i], kit.geo_of(i))] for i in seen})
+    count['whole engine'] = write('lab.raw.glb', {i: thin[i] for i in seen}, {i: [shading(a, b) for (a, _), (b, _) in zip(thin[i], kit.geo_of(i))] for i in seen}, 3e-4)
     B, C = book(), audits()
     pieces, lost = [], []
     for p in P:
