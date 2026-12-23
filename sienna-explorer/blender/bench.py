@@ -62,7 +62,7 @@ def snap(out, args, together=False, size=(560, 420), spp=24):
         b = next(n for n in mats[k].node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
         b.inputs['Metallic'].default_value = .6
     obs = {}
-    for i, _ in specs:
+    for i in dict.fromkeys(i for i, _ in specs):
         vs, fs, ns, mi, o, names = [], [], [], [], 0, []
         for m, mt in P[i]['geo']:
             v, f = arrays(m)
