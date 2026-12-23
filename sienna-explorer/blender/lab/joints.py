@@ -1,4 +1,4 @@
-"""Where the intake side of the heads meets what is bolted to it: the lower manifold (fuel.py) and the water outlet. At the end: where the plenum (intake_upper.py) stands on the lower manifold. Plain numbers and outlines, van coordinates, quick to import. Registers nothing.
+"""Where the intake side of the heads meets what is bolted to it: the lower manifold (fuel.py) and the water outlet. At the end: where the plenum (intake_upper.py) stands on the lower manifold. Plain numbers and outlines, van coordinates, quick to import. At the very end: the exhaust side of the heads (exhaust.py). Registers nothing.
 
 Source. The joint slopes 30 degrees from horizontal (NCF209E EG-64, section A-A). Ports, coolant windows, holes and the edge of the gasket are scaled from the side view of both heads on RM917E 14-43 (A51802, A51803) with the published 105.5 mm between cylinders, good to about 2 mm. Which hole is which, and that all fastenings stand upright, comes from RM915E 14-203 (A52348, P20049).
 Fitted, not published: how high the joint sits and how far from the middle of the V.
@@ -75,3 +75,15 @@ def top_edge(*more):
     """Edge of the joint between plenum and lower manifold. more: extra lobes."""
     c = CS.batch_boolean([_p(TOPC(n), .0272, 36) for n in range(1, 7)] + [CS.batch_hull([_p(p, .0105), _p((XC + (p[0] - XC) * .35, p[1] + (.144 - p[1]) * k), .0170)]) for p, k in zip(PLB, (.13, 0, 0, .13))] + list(more), m3.OpType.Add)
     return _o(_o(c, .006), -.006)                                                   # round the inside corners between the lobes
+
+# ---- exhaust side of the heads: scaled from the two square-on views on NCF209E EG-64, which agree with the gasket drawings on RM915E 14-155 -------------------
+# Drawn as you see it standing in front of the flange: X to the right, Y up along the bore, Z out of the head, zero at the middle of the leftmost port (cylinder 5 behind, cylinder 2 in front).
+# The pressed flange is the same part on both banks, turned round. The ports are NOT evenly spaced: the outer two are 211 mm apart, the middle one stands 7.8 mm off center.
+# Slope and height of the face are fitted to the van model (engine.py: distance .0905 from the bore, .252 up it).
+EXFR = {b: xf(_e.bk(b, .252, .0905, CY[5 if b > 0 else 2]), np.column_stack([[0, b, 0], _e.A(b), _e.O(b)])) for b in (1, -1)}
+EXPORT = (0., .1133, .2110)                                                         # port centers along X
+EXR = .0215                                                                         # radius of the ports and of the holes in the gasket
+EXSTUD = [(.0887, .0347), (.1380, -.0347), (.1861, -.0347), (.0247, .0347), (-.0247, -.0347), (.2358, .0347)]      # six studs, in Toyota's tightening order (RM915E 14-166)
+STUD_EX = dict(d=.010, pitch=.00125, out=.0235)                                     # M10 x 1.25 worked out from the 14 mm socket and 49 N·m; stands about 23.5 mm out of the head. The studs belong to the heads, 20 N·m (RM917E 14-43)
+STAYB = dict(p=(-.2410, .1133, .4268), z=(-1, 0, 0), d=.010, pitch=.00125, deep=.020)      # tapped boss on the front wall of the block that takes the bolt of manifold stay No. 2: the boss is in Toyota's left view of the block (RM917E 14-62) and cut in block.py; that the stay goes to this one is by eye
+STAYT = dict(p=(.1120, -.0385, .7520), z=(0, -1, 0), d=.008, pitch=.00125, deep=.014)      # tapped hole in the rear head's transmission end for the lower bolt of the plenum stay: by eye

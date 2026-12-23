@@ -1,6 +1,8 @@
 """Shapes several assemblies share: electrical sockets and their harness plugs, hose nipples, hoses, clamps, springs and pressed plates. Registers nothing.
 
 Connectors are drawn with the mouth of the socket at z = 0 and +z pointing out of it, so a harness plug leaves along its own +z. x is 'up' (the side with the lock), y runs along the row of pins."""
+import types
+import kit
 from kit import *
 
 
@@ -62,7 +64,7 @@ def harness_plug(n=2, w=.0165, t=.0125, deep=.0135, wall=.0016, rows=1, blade=(.
     seal -= bar(rr(tt - .0010, tw - .0010, .0008), -.01, 0)
     boots = U([cyl((x, y, body - .0002), (x, y, body + .0024), wire + .0006, n=16) for x, y in at])
     wires = U([pipe([(x, y, body - .001), (x, y, body + min(.006, lead * .3)), (x * .8 + bend * .35, y * .75, body + lead * .62), (x * .55 + bend, y * .45, body + lead)], wire, 10, 4) for x, y in at])
-    return [(U(tongue, hood, rear, arm), 'black'), (seal, 'orange'), (boots, 'orange'), (wires, 'loom')]
+    return [(U(tongue, hood, rear, arm).simplify(5e-5), 'black'), (U(seal.simplify(7e-5), boots), 'orange'), (wires, 'loom')]
 
 
 def spring_wire(r, wire, z0, z1, turns, dead=1.25, n=10, seg=20, ends=True):
@@ -100,3 +102,54 @@ def band(r, w=.0100, t=.0009, n=48):
         m += rbox((r + .0056, s * .0036, 0), (.0118, t * 1.2, w * .55), .0004, 6)
         m += rbox((r + .0112, s * .0050, 0), (t * 1.4, .0036, w * .55), .0004, 6)
     return m
+
+
+def taphole(d, deep, turns=5, n=14):
+    """Cutter for a tapped hole like kit.tapped, but only the first turns, the ones you can see into, get a real thread. Below them it is the drilled hole."""
+    p = PITCH[round(d * 1000)]
+    if deep < (turns + 1.5) * p:
+        return tapped(d, deep, n=n)
+    r = d / 2 - .5 * p
+    return tapped(d, turns * p, n=n) + turn([(0, -deep - d * .25), (r, -deep), (r, -turns * p + .001), (0, -turns * p + .001)], n=n)
+
+
+# ---- the same shapes with fewer triangles --------------------------------------------------------------------------
+
+def _thread3(d, pitch, z0, z1, n=28, inner=False, minor=None):
+    """kit.thread with a sharp crest: three edges to a turn instead of four. It stays inside kit.thread, so it goes into the same holes. Tapped holes keep kit's shape."""
+    if inner:
+        return kit.thread(d, pitch, z0, z1, min(n, 14), True, minor)
+    h = .6134 * pitch
+    R, r = d / 2 - .00002, d / 2 - h if minor is None else minor
+    k, prof, at = 3, np.array([r, r, R]), np.array([0, .20, .60])
+    turns = int(math.ceil((z1 - z0) / pitch)) + 3
+    N = turns * k + 1
+    a = np.arange(n) * 2 * np.pi / n
+    i, j = np.meshgrid(np.arange(N), np.arange(n), indexing='ij')
+    z = z0 - 1.6 * pitch + pitch * (i // k + at[i % k] + j / n)
+    v = np.stack([prof[i % k] * np.cos(a)[j], prof[i % k] * np.sin(a)[j], z], -1).reshape(-1, 3)
+    I = lambda i, j: i * n + j if j < n else (i + k) * n + j - n
+    f = [t for i in range(N - 1) for j in range(n) if not (j == n - 1 and i + k + 1 > N - 1) for t in ((I(i, j), I(i, j + 1), I(i + 1, j + 1)), (I(i, j), I(i + 1, j + 1), I(i + 1, j)))]
+    lo, hi = len(v), len(v) + 1
+    v = np.vstack([v, [[0, 0, z0 - 2.2 * pitch]], [[0, 0, z0 + pitch * (turns + .2)]]])
+    bot = [I(0, j) for j in range(n)] + [I(i, 0) for i in range(k, 0, -1)]
+    f += [(lo, bot[(m + 1) % len(bot)], bot[m]) for m in range(len(bot))]
+    f += kit._cap(np.asarray(f), hi)
+    c = min(h * 1.15, (z1 - z0) * .2)
+    return solid(v, f) ^ outline([(0, z0), (R - c, z0), (R + .001, z0 + c + .001), (R + .001, z1), (0, z1)]).revolve(n)
+
+
+class light:
+    """thread, screwbolt and hexnut as in kit, with about half the triangles. In a module: thread, screwbolt, hexnut = light.thread, light.screwbolt, light.hexnut"""
+    _g = dict(vars(kit))
+    _g['thread'] = _thread3
+    _g['turn'] = lambda *a, n=28, **k: turn(*a, n=min(n, 28), **k)
+    thread = staticmethod(_thread3)
+    screwbolt = staticmethod(types.FunctionType(kit.screwbolt.__code__, _g, 'screwbolt', kit.screwbolt.__defaults__))
+    hexnut = staticmethod(types.FunctionType(kit.hexnut.__code__, _g, 'hexnut', kit.hexnut.__defaults__))
+
+
+def slim(geo, f=.7, over=1500):
+    """The same solids with about f times the triangles; ones that are light already stay as they are."""
+    import engine as EN
+    return [(EN.thin(m, int(m.num_tri() * f)) if m.num_tri() > over else m, t) for m, t in geo]

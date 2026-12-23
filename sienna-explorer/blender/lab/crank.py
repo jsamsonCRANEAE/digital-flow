@@ -82,9 +82,9 @@ for ids, k, w, t, nm in (('14', (0, 3), .0224, WALLS[0], 'journals 1 and 4'), ('
     pr = shell_profile(MB, t, w)
     clr = 'Oil clearance 0.014 to 0.034 mm' if ids == '14' else 'Oil clearance 0.026 to 0.046 mm'
     L(f'main_bearing_upper_{ids}', f'Main bearing, upper half, {nm}', 'crank', half_shell(pr, MB, t, -w * .28, n=N, holes=[(90, .0030), (38, .0020), (142, .0020)], groove=(.0016, .0010)), at=[sit((0, MID[i], 0)) for i in k], out=(0, 0, .0400), src='pub',
-      fn='Sits in the block. Its groove spreads oil round the journal and feeds the drilled passages to the rods.', note=f'Width {w * 1000:.1f} mm and wall {t * 1000:.2f} mm are Toyota’s. {clr}. Groove and hole sizes are by eye.')
+      fits='block', fn='Sits in the block. Its groove spreads oil round the journal and feeds the drilled passages to the rods.', note=f'Width {w * 1000:.1f} mm and wall {t * 1000:.2f} mm are Toyota’s. {clr}. Groove and hole sizes are by eye.')
     L(f'main_bearing_lower_{ids}', f'Main bearing, lower half, {nm}', 'crank', half_shell(pr, MB, t, -w * .28, n=N), at=[sit((0, MID[i], 0), rot('x', 180)) for i in k], out=(0, 0, -.1750), src='pub',
-      fn='Sits in the bearing cap and carries most of the load. It has no groove.', note=f'Width {w * 1000:.1f} mm and wall {t * 1000:.2f} mm are Toyota’s. {clr}.')
+      fits=f'main_cap_{k[0] + 1} main_cap_{k[1] + 1}', fn='Sits in the bearing cap and carries most of the load. It has no groove.', note=f'Width {w * 1000:.1f} mm and wall {t * 1000:.2f} mm are Toyota’s. {clr}.')
 
 # ---- thrust washers at journal 2, grooves outward ----
 TW = .001955
@@ -105,15 +105,15 @@ mr = lambda pts: [(-x, z) for x, z in pts] + [(x, z) for x, z in pts[::-1]]
 edge = [(.1060, RAIL), (.1060, -.0640), (.0985, -.0610), (.0985, .0010), (.0865, .0150), (.0800, .0225), (.0430, .0640), (.0330, .0680), (0, .0700)]
 body = [splate(mr(edge), .0090, .0136, 'xz', .0012), scyl((0, .0040, 0), (0, .0136, 0), .0625, e=.0015), sbox((0, .0100, RAIL + .0035), (.2120, .0120, .0070), .0012)]
 body += [scyl((x, .0050, z), (x, .0136, z), .0095, e=.0010) for x, z in RB6] + [scyl((x, .0070, z), (x, .0136, z), .0060, e=.0008) for x, z in PIN]
-body += [srod((s * .044, .0080, .0440), (s * .0350, .0080, .0600), .0024) for s in (-1, 1)] + [splate([(s * .0545, RAIL), (s * .0435, RAIL), (s * .0440, -.0560), (s * .0520, -.0500)][::s], .0050, .0100, 'xz', .001) for s in (-1, 1)]
+body += [srod((s * .044, .0080, .0440), (s * .0350, .0080, .0600), .0024) for s in (-1, 1)] + [scyl((x, .0109, RAIL), (x, .0109, -.0545), .0060, e=.001) for x, _ in RET_PAN] + [splate([(s * .0545, RAIL), (s * .0435, RAIL), (s * .0440, -.0560), (s * .0520, -.0500)][::s], .0050, .0100, 'xz', .001) for s in (-1, 1)]
 r_ = cut(join(body, k=.004), scyl((0, .0100, 0), (0, .02, 0), .0600, e=.002), k=.002)
 r_ = e.thin(cast(r_, h=.0013, tol=.00015), 2600) ^ box((0, .0085, .0), (.3, .0100, .1400))
-r_ -= U(cbore((0, .0030, 0), (0, .0150, 0), SBORE, .0007, 72), [cyl((x, 0, z), (x, .02, z), .0033, n=24) for x, z in RB6], [cyl((x, 0, z), (x, .0058, z), .0086, n=32) for x, z in RB6], [cyl((x, .0080, z), (x, .02, z), .00205, n=20) for x, z in PIN], [cyl((s * .0720, .0092, RAIL - .01), (s * .0720, .0092, RAIL + .0090), .0025, n=20) for s in (-1, 1)])
+r_ -= U(cbore((0, .0030, 0), (0, .0150, 0), SBORE, .0007, 72), [cyl((x, 0, z), (x, .02, z), .0033, n=24) for x, z in RB6], [cyl((x, 0, z), (x, .0058, z), .0086, n=32) for x, z in RB6], [cyl((x, .0072, z), (x, .02, z), .00205, n=20) for x, z in PIN], [put(tap(.006, .0120), xf((x, y - BACK + .0136, RAIL), z=(0, 0, -1))) for x, y in RET_PAN])
 face = box((0, .0134, 0), (.3, .0010, .3)) + box((0, .0085, RAIL), (.3, .02, .0012)) + cyl((0, 0, 0), (0, .02, 0), SBORE + .0005, n=72) + U([cyl((x, .0045, z), (x, .0062, z), .0090, n=32) for x, z in RB6])
 m_, c_ = split(r_, face)
 L('rear_retainer', 'Rear oil seal retainer', 'crank', [(c_, 'alu_rough'), (m_, 'machined')], at=sit((0, BACK - .0136, 0)), out=(0, -.0500, -.0600), via=[(0, -.0300, 0)], src='der', fn='Aluminum plate that closes the back of the crankcase and holds the rear oil seal.',
   note='Outline, six bolt places and the seal bore are scaled from Toyota’s sealant drawing and the block’s rear view. Thickness and ribs are by eye.')
-sl = turn([(FR + .0006, -.0012), (.0540, -.0012), (SBORE, 0), (SBORE, .0085), (.0540, .0092), (.0512, .0092), (.0512, .0080), (.0534, .0074), (.0534, .0016), (.0500, .0010), (.0495, .0050), (FR + .0014, .0062), (FR - .0002, .0052), (FR + .0008, .0034), (.0484, .0004)], n=72)
+sl = turn([(FR + .0006, -.0008), (.0540, -.0008), (SBORE, 0), (SBORE, .0085), (.0540, .0092), (.0512, .0092), (.0512, .0080), (.0534, .0074), (.0534, .0016), (.0500, .0010), (.0495, .0050), (FR + .0014, .0062), (FR - .0002, .0052), (FR + .0008, .0034), (.0484, .0004)], n=72)
 rim = turn([(SBORE - .0010, .0012), (SBORE - .0002, .0012), (SBORE - .0002, .0080), (SBORE - .0010, .0080)], n=72)
 spr = turn([(.0486 + .0009 * math.cos(a), .0056 + .0009 * math.sin(a)) for a in np.linspace(0, 2 * np.pi, 9)[:-1]], n=72)
 L('rear_seal', 'Rear crankshaft oil seal', 'crank', [(sl - spr, 'rubber'), (spr, 'steel')], at=sit((0, BACK - .0010, 0), z=(0, -1, 0)), out=(0, -.0720, -.0600), via=[(0, -.0300, 0)], fits='rear_retainer crankshaft', flex='crankshaft', src='est',

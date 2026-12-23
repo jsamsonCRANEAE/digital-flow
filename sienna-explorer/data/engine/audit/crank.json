@@ -515,6 +515,15 @@
      "src": "RM917E 14-13, scaled on the bolt spacing"
     },
     {
+     "what": "Two holes for oil pan bolts in the lower edge, from the crank center",
+     "book": "-54 / +46 +/-5",
+     "measured": "-54 / +47",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-9 and 14-15, scaled"
+    },
+    {
      "what": "Thickness",
      "book": "",
      "measured": "10.0",
@@ -531,7 +540,7 @@
     "Ribs"
    ],
    "fix": "",
-   "sign": "867548/3871300/-106978/3500/-70000/106974/13500/70000"
+   "sign": "871438/3888505/-106978/3500/-70000/106974/13500/70000"
   },
   {
    "id": "rear_seal",
@@ -570,7 +579,7 @@
     "Lip, spring and width"
    ],
    "fix": "",
-   "sign": "157562/1623836/-55500/-55500/-1200/55500/55500/9200"
+   "sign": "148676/1606800/-55500/-55500/-800/55500/55500/9200"
   },
   {
    "id": "retainer_bolt",

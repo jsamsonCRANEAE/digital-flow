@@ -108,17 +108,23 @@ PDY = .0203                                                   # belt grooves of 
 FACE, FRONT = .3990, .3905                                    # joint between block and oil pump, and the floor of the round recess in it, where the front main bearing ends
 REAR, BACK = .0200, .0295                                     # joint with the transaxle, and the floor of the recess behind the rear main bearing, where the seal retainer sits
 RET6 = [(s * x, z) for x, z in ((.0355, .0615), (.0795, .0157), (.0958, -.0420)) for s in (-1, 1)]        # six bolts and two pins of the rear seal retainer, mean of RM917E 14-13 and 14-62
+RET_PAN = [(-.0540, .0248), (.0470, .0248)]                      # x, y of the two pan bolts that go up into the retainer (RM917E 14-9 and 14-15)
 RET_PIN = [(s * .0922, .0046) for s in (-1, 1)]
 FLATS = rot('y', 90) @ V(math.sin(PSI[1]), 0, math.cos(PSI[1]))      # the two flats that drive the oil pump face this way and the opposite way: square to crank pin 1 (EG-53)
 PUMP_10 = [(.0110, .0807), (-.0562, .0646), (-.1044, .0387), (-.1353, 0.), (-.1037, -.0458), (.1025, -.0458)]
-PUMP_12 = [(.0690, .0575), (.1322, .0622)]
-PUMP_14 = [(.0971, .0028)]
+PUMP_12 = [(.0690, .0575), (.0971, .0028)]
+PUMP_14 = [(.1280, .0925)]                                      # sizes by place: RM1088E 14-23
+TENS_B = [(.1508, .1056), (.1322, .0622)]                     # two eyes on the pump's arm that carry the belt tensioner; the lower bolt goes on into the block
+PIVOT, PIVOT_Y = (.0501, .0406), .4220                         # boss on the pump for the pivot bolt of the No. 1 idler, and the plane of its face
+COVER1 = [(.0391, -.0477), (-.0340, -.0488), (-.0508, .0433)]   # bosses for the lower timing cover
+PAN_F = [(.0820, .4430, .008), (-.0814, .4547, .008), (.0022, .4536, .006)]       # x, y, thread of the pan bolts that go up into the pump
+STRAIN = [(.0384, .4110), (.0760, .4110)]                      # two studs for the oil strainer
 PORT = (-.1243, .0202)                                        # oil passage from the pump into the block, with the O-ring round it
 CKS = V(math.cos(math.radians(205)), 0, math.sin(math.radians(205)))      # crank sensor: the way it points away from the crank
 CKS_Y, WHEEL = .4130 + TDY, .0412                                   # its plane, and the radius of the toothed wheel it reads
 
 
-def tap(d, deep, n=8, see=2.4):
+def tap(d, deep, n=8, see=1.7):
     """Light cutter for a tapped hole in a casting: a helical thread in the first `see` turns, as deep as one can look in, and plain below. Mouth at z = 0, going down."""
     p = PITCH.get(round(d * 1000), .0015)
     r, R, rows = d / 2 - .56 * p, d / 2 + .00005, (math.ceil(see) + 2) * 2 + 1
