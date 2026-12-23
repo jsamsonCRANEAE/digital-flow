@@ -1,6 +1,6 @@
 # Build procedure: steel-string acoustic guitar
 
-65 operations. Hands-on 82-148 hours for a careful first or second build, plus 64 days of waiting if nothing overlaps. Lengths and slot positions are in `PLAN.md`.
+66 operations. Hands-on 82-149 hours for a careful first or second build, plus 65 days of waiting if nothing overlaps. Lengths and slot positions are in `PLAN.md`.
 
 **Read this first.** Two AI audits found that the earlier version could not be followed to a finished guitar. This version fixes what they found. No luthier has built from it yet, so treat it as a draft plan, not a proven one. Times marked (est.) are estimates. The rest come from `data/craft.json`, read as search extracts and not as opened pages.
 
@@ -196,17 +196,23 @@ Take away only the wood that is holding the sound back, and stop in time.
    - Time: 90-180 min
    - Move on when: Ends 2.5 mm; X still 15.5 mm high within 40 mm of the crossing
    - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
-2. Shave, tap, listen, write it down. First guitar: stop at the drawn profile.
+2. Glue a patch over the open side of the X crossing: a spruce cap about 2 mm thick, or tight cotton cloth about 40 mm square.
+   - Tools: glue brush
+   - Time: 15-30 min (est.), then wait 12 h
+   - Move on when: No lifted edge when you run a fingernail round it
+   - Why: The slot leaves only half the brace here. Our stress runs put this spot closest to its limit of any wood in the top, at about 1.1 to 1.3 times the load.
+   - If not: Lifted edge: peel it, scrape clean and glue a new one.
+3. Shave, tap, listen, write it down. First guitar: stop at the drawn profile.
    - Tools: small kanna, microphone
    - Time: 60-120 min (est.)
    - Move on when: Stop at the first of these: the ring mode closes; the X legs reach 8 mm at the scallop; the tone bars reach 6 mm
    - Why: Stiffness goes with the cube of height, so each equal shaving does more than the last. A stiff top still makes a guitar. An over-carved one caves in.
    - If not: Past a limit: glue on a new brace now. It cannot be done later.
-3. Optional: support the top at its nodes, drive it near 250 Hz and watch the sand settle.
+4. Optional: support the top at its nodes, drive it near 250 Hz and watch the sand settle.
    - Tools: tone generator, sand
    - Time: 30-60 min (est.)
    - Move on when: Sand draws a closed ring in the lower bout
-4. Carve the back braces: round the tops and taper the last 40 mm to 2.5 mm.
+5. Carve the back braces: round the tops and taper the last 40 mm to 2.5 mm.
    - Tools: nomi 24, small kanna
    - Time: 60 min
    - Move on when: Ends 2.5 mm

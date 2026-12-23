@@ -1,0 +1,118 @@
+:root { color-scheme: dark; --ai: #1c2847; --ai2: #27365e; --thread: #8fa0cf; --washi: #f4eee0; --sumi: #1b1916; --shu: #c9341f; --kin: #d8b06a; --pad: max(12px, 1.4vw); }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #2b2119; color: var(--washi); font: 16px/1.5 "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", sans-serif; }
+h2 { font: 700 20px/1.2 "Shippori Mincho", "Hiragino Mincho ProN", serif; margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; min-height: 44px; border: 0; }
+:focus-visible { outline: 3px solid var(--kin); outline-offset: 2px; }
+[hidden] { display: none !important; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; cursor: grab; }
+#view.work { cursor: none; }
+#enso { position: fixed; width: 120px; height: 120px; margin: -60px 0 0 -60px; pointer-events: none; opacity: 0; transition: opacity .15s; }
+#tip { position: fixed; pointer-events: none; font-weight: 700; font-size: 15px; line-height: 1.25; text-shadow: 0 0 5px #000, 0 1px 3px #000, 0 0 12px #000; white-space: nowrap; transform: translate(-50%, 58px); text-align: center; opacity: 0; font-variant-numeric: tabular-nums; }
+
+/* The build is the neck of a guitar: twelve stages, twelve frets, spaced as real frets are. Finished is an octave up. */
+#neck { position: fixed; inset: 0 0 auto 0; height: 86px; background: linear-gradient(#2a211c, #14100e 78%, #0b0908); box-shadow: 0 3px 14px #0009; }
+#neck button { position: absolute; top: 0; height: 86px; padding: 0; background: none; border-right: 3px solid #b9b4a8; box-shadow: 1px 0 0 #6b675f, inset -1px 0 0 #fff5; text-align: center; font: 500 19px/1 "Shippori Mincho", serif; color: #cfc4b0; overflow: hidden; }
+#neck button span { display: block; margin-top: -36px; }
+#neck button small { display: block; font: 500 14px/1 "Zen Kaku Gothic New", sans-serif; margin-top: 5px; }
+#neck button:hover { background: #ffffff12; }
+#neck button.now { background: linear-gradient(#c9341f, #8f2010); color: #fff; }
+#neck button.done { color: #8d8474; }
+#neck span i { font-style: normal; }
+#neck > b { position: absolute; width: 11px; height: 11px; margin: -5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #cfe0dc 45%, #a9b8c9); top: 72px; }
+#neck svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#where { position: fixed; top: 86px; left: 0; right: 0; padding: 7px var(--pad); font-size: 15px; text-align: center; pointer-events: none; text-shadow: 0 0 8px #000, 0 1px 3px #000; }
+#where b { font: 700 18px "Shippori Mincho", serif; margin-right: .5em; }
+
+/* Tool roll: indigo cloth, stitched pockets */
+#roll { position: fixed; left: 0; top: 50%; transform: translateY(-50%); width: 92px; padding: 10px 0; background: var(--ai); border-radius: 0 12px 12px 0; box-shadow: 0 6px 24px #0008; display: grid; gap: 2px; }
+#roll::before { content: ""; position: absolute; inset: 5px 5px 5px -2px; border: 2px dashed var(--thread); border-left: 0; border-radius: 0 9px 9px 0; opacity: .45; pointer-events: none; }
+#roll button { position: relative; height: clamp(50px, 9vh, 76px); min-height: 48px; padding: 0; background: none; overflow: hidden; color: var(--washi); }
+#roll img { position: absolute; left: 50%; bottom: 0; max-height: 96%; max-width: 60px; transform: translate(-50%, 4%); transition: transform .28s cubic-bezier(.2, 1.4, .4, 1); filter: drop-shadow(0 2px 3px #0009); }
+#roll button::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 25px; background: var(--ai2); border-top: 2px dashed #8fa0cf99; }
+#roll span { position: absolute; z-index: 1; left: 0; right: 0; bottom: 2px; font-size: 13px; line-height: 20px; }
+#roll button:hover img { transform: translate(-50%, -4%); }
+#roll button[aria-pressed=true] img { transform: translate(-50%, -12%); }
+#roll button[aria-pressed=true]::after { background: var(--shu); border-top-color: #ffd9c9; }
+
+/* Reading slip: a strip of paper hanging on a cord */
+#slip { position: fixed; right: var(--pad); top: 132px; width: 252px; max-height: calc(100vh - 330px); overflow: auto; background: var(--washi); color: var(--sumi); padding: 26px 18px 16px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 6px)); filter: drop-shadow(0 8px 18px #0007); }
+#slip::before { content: ""; position: absolute; top: 9px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #4a3a2c; box-shadow: 0 0 0 3px #d6c9ac; }
+.big { font: 700 40px/1 "Shippori Mincho", serif; font-variant-numeric: tabular-nums; }
+.big small { font-size: 17px; font-weight: 500; }
+#slip p { margin: 4px 0 10px; font-size: 15px; line-height: 1.4; }
+#slip dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; margin: 8px 0 0; font-size: 15px; }
+#slip dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+#slip button { background: var(--ai); color: var(--washi); padding: 0 14px; width: 100%; margin-top: 10px; border-radius: 3px; font-weight: 700; }
+#slip svg { display: block; width: 100%; margin-top: 8px; overflow: visible; }
+.bars { display: grid; gap: 5px; margin-top: 8px; }
+.bars div { display: grid; grid-template-columns: 1fr 62px; gap: 8px; font-size: 14px; align-items: center; }
+.bars i { display: block; height: 9px; background: var(--ai); }
+.bars div:last-child i { background: var(--shu); }
+.bars small { grid-column: 1 / -1; font-size: 13px; line-height: 1; margin: -3px 0 3px; color: #5d564a; }
+.bars b { text-align: right; font-variant-numeric: tabular-nums; }
+
+#mentor { position: fixed; right: var(--pad); bottom: 24px; width: 300px; max-width: calc(100vw - 24px); background: #fbf8f0; color: var(--sumi); padding: 16px 18px; font-family: "Klee One", "Zen Kaku Gothic New", cursive; box-shadow: 0 10px 30px #0008; border-top: 10px solid var(--shu); z-index: 3; }
+#mentor p { margin: 0 0 8px; line-height: 1.45; }
+#mentorWhat { font-weight: 600; font-size: 18px; }
+#mentor button { font-family: "Zen Kaku Gothic New", sans-serif; background: var(--ai); color: var(--washi); padding: 0 14px; border-radius: 3px; font-weight: 700; margin-right: 6px; }
+#mentor button.quiet { background: none; color: var(--sumi); text-decoration: underline; }
+
+#tray { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 8px 16px; max-width: min(760px, calc(100vw - 660px)); padding: 12px 18px; font-size: 15px; border-radius: 12px; background: radial-gradient(120% 160% at 30% 0, #2c1f1c, #120c0b 60%); box-shadow: 0 0 0 3px #7d1a0d, 0 0 0 5px #17100e, 0 12px 28px #000a; }   /* black lacquer with a vermilion rim */
+#tray label { display: grid; align-content: center; gap: 2px; }
+#tray output { font-weight: 700; font-variant-numeric: tabular-nums; }
+#tray button { background: #ffffff1c; border-radius: 4px; padding: 0 14px; }
+#tray button:hover { background: #ffffff30; }
+#tray button.go { background: var(--shu); font-weight: 700; }
+#tray button[aria-pressed=true] { background: var(--washi); color: var(--sumi); font-weight: 700; }
+#tray .set { display: flex; gap: 4px; align-items: center; }
+#tray p { margin: 0; align-self: center; flex: 1 1 220px; }
+#tray canvas { width: 100%; height: 64px; flex: 1 1 100%; cursor: ew-resize; touch-action: none; }
+input[type=range] { accent-color: var(--shu); width: 150px; height: 28px; }
+.sticks { display: flex; gap: 2px; }
+.sticks button { padding: 0 10px !important; }
+
+#stamp { position: fixed; left: 50%; top: 46%; width: 210px; height: 210px; margin: -105px; display: grid; place-items: center; background: var(--shu); color: #fff6ee; border-radius: 14px; font: 700 78px/1 "Shippori Mincho", serif; writing-mode: vertical-rl; mix-blend-mode: hard-light; animation: press 2.6s both; pointer-events: none; }
+@keyframes press { 0% { transform: scale(1.9) rotate(-9deg); opacity: 0; } 12% { transform: scale(1) rotate(-4deg); opacity: 1; } 78% { opacity: 1; transform: rotate(-4deg); } 100% { opacity: 0; transform: rotate(-4deg); } }
+
+#sheet { position: fixed; inset: 86px 0 0 0; background: #172140; overflow: auto; z-index: 5; }
+#sheet header { position: sticky; top: 0; background: #172140; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px max(16px, calc(50vw - 600px)); z-index: 1; }
+#sheet h2 { font-size: 30px; }
+#sheet header button, #sheet .go { background: var(--shu); color: #fff; padding: 0 20px; border-radius: 4px; font-weight: 700; }
+#sheetBody { padding: 0 max(16px, calc(50vw - 600px)) 60px; }
+#sheetBody > p { max-width: 70ch; }
+.woods { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.woods button { padding: 0; text-align: left; background: none; color: var(--washi); line-height: 1.25; }
+.woods button span { display: block; height: 128px; background-size: 150px; box-shadow: 0 6px 16px #0006; margin-bottom: 6px; }
+.woods button[aria-pressed=true] span { outline: 4px solid var(--kin); }
+.woods small { display: block; color: #b9c3e2; font-size: 14px; }
+.one { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 28px; margin-bottom: 28px; align-items: start; }
+.one > div:first-child { min-height: 300px; height: 100%; background-size: 420px; }
+.one dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 12px 0; font-variant-numeric: tabular-nums; }
+.one dt { color: #b9c3e2; } .one dd { margin: 0; }
+.one a { color: #ffd9a0; overflow-wrap: anywhere; }
+.stage { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 18px; padding: 20px 0; border-top: 1px solid #4a5a8c; }
+.stage > b { font: 700 38px/1.05 "Shippori Mincho", serif; text-align: center; color: #b9c3e2; }
+.stage.now > b { color: #ff8a70; }
+.stage ol { margin: 8px 0 0; padding-left: 1.3em; display: grid; gap: 9px; }
+.stage small { display: block; color: #b9c3e2; font-size: 14.5px; }
+.stage em { font-style: normal; color: #ffb199; }
+#wait { position: fixed; inset: 0; z-index: 9; background: var(--ai); display: grid; place-content: center; text-align: center; transition: opacity .7s; }
+#wait b { font: 700 92px/1 "Shippori Mincho", serif; }
+#wait i { display: block; width: 240px; height: 3px; background: #ffffff30; } #wait u { display: block; height: 100%; width: 0; background: var(--shu); }
+
+@media (max-width: 1240px) { #tray { max-width: min(760px, calc(100vw - 260px)); } #mentor { bottom: calc(var(--tray, 180px) + 14px); } }
+@media (max-width: 1080px) { #slip { width: 220px; } }
+@media (max-width: 800px) {
+  #neck, #neck button { height: 62px; } #neck button { font-size: 18px; border-right-width: 2px; } #neck button span { margin-top: -24px; } #neck button small { display: none; } #neck span i { display: none; } #neck > b { top: 52px; width: 8px; height: 8px; margin: -4px; }
+  #where { top: 62px; font-size: 14px; } #where b { font-size: 16px; }
+  #roll { top: auto; bottom: 0; left: 0; right: 0; width: auto; transform: none; border-radius: 0; padding: 0; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; } #roll::before { display: none; } #roll button { height: 66px; } #roll button::after { left: 1px; right: 1px; } #roll span { font-size: 13px; }
+  #tray { bottom: 74px; max-width: none; left: 0; right: 0; transform: none; border-radius: 0; padding: 8px 10px; gap: 6px 10px; } #tray p { flex-basis: 100%; font-size: 14px; } input[type=range] { width: 116px; }
+  #where .more, #slip .more, #slip::before { display: none !important; }
+  #slip { top: 98px; left: 8px; right: 8px; width: auto; max-height: none; padding: 8px 12px; clip-path: none; display: grid; grid-template-columns: auto 1fr; gap: 0 14px; align-items: center; }
+  #slip h2 { font-size: 16px; } #slipBody { display: contents; } .big { font-size: 26px; grid-row: 2; } .big small { font-size: 14px; }
+  #slip p { margin: 0; font-size: 14px; grid-column: 2; grid-row: 1 / 3; } #slip p:first-child, #slip p ~ p { grid-column: 1 / -1; grid-row: auto; } #slip dl { grid-column: 1 / -1; grid-template-columns: auto auto auto auto; justify-content: space-between; margin-top: 4px; font-size: 13.5px; } #slip .bars { display: none; } #slip button { grid-column: 1 / -1; margin-top: 4px; } #slip svg { grid-column: 1 / -1; max-height: 90px; }
+  #mentor { right: 0; left: 0; width: auto; max-width: none; } #sheet { inset: 62px 0 0 0; } .one { grid-template-columns: 1fr; } .one > div:first-child { min-height: 150px; } .stage { grid-template-columns: 58px minmax(0, 1fr); gap: 12px; } .stage > b { font-size: 25px; }
+}
+@media (prefers-reduced-motion: reduce) { #stamp { animation-duration: .01s; animation-fill-mode: none; } #roll img { transition: none; } }

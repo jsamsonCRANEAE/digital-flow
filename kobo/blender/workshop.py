@@ -144,25 +144,24 @@ def curl(loc, turns, r, w, rot, seed):
     move(o, loc, rot); return o
 
 
-def bench(state):
+def lay(o, *rot, tint=None):
+    """Put a tool down: rotate, then drop it so its lowest point rests on the bench."""
+    loc, r = rot; move(o, loc, r); bpy.context.view_layer.update()
+    low = min((o.matrix_world @ v.co).z for v in o.data.vertices); o.location.z += BENCH_Z * MM - low
+    return o
+
+
+def bench():
+    """What stays put on the bench. The middle is left clear: the board, the plane, the chisel in use and the iron are live."""
     collection('Bench')
     z = BENCH_Z
-    guitar.plates('sitka', 'rosewood'); guitar.brace_set('x')
-    root = bpy.data.objects.new('board_root', None); _link(root); root.location = Vector((-20, 615, z + 19)) * MM; root.rotation_euler.z = math.radians(4)
-    for o in list(bpy.data.objects):
-        if o.name == 'top' or o.name == 'rosette' or o.name.startswith('brace_x'): o.parent = root
-        elif o.name.startswith(('billet', 'board_', 'offcut', 'hole_plug', 'back')) and o.name != 'board_root' or o.name == 'board': bpy.data.objects.remove(o)
-    for o in bpy.data.objects:
-        if o.name.startswith('brace_x'): o.data.shape_keys.key_blocks['carved'].value = 1
-    s = np.array(state).reshape(-1, 2); rng = np.random.default_rng(2); n = len(s); r = rng.uniform(.38, .72, n)          # iron sand
-    T = np.array([(1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1)]) / 1.2; V = np.c_[s, r * .7][:, None] + T[None] * r[:, None, None]
-    me = bpy.data.meshes.new('sand'); me.from_pydata(V.reshape(-1, 3).tolist(), [], [tuple(4 * i + k for k in f) for i in range(n) for f in ((0, 1, 2), (0, 3, 1), (0, 2, 3), (1, 3, 2))]); me.transform(Matrix.Scale(MM, 4)); me.materials.append(mat('iron')); q = bpy.data.objects.new('sand', me); _link(q); q.parent = root
-    k = tools.kanna(); move(k, (640, 330, z), (0, 0, -24))
-    move(tools._nomi(24), (-700, 250, z + 13), (-90, 0, -22)); move(tools._nomi(12), (-640, 235, z + 13), (-90, 0, -17)); move(tools._nomi(6), (-588, 224, z + 13), (-90, 0, -13))
-    c = setmat(slab('cloth', rounded(330, 330, 5), z, z + 1.4, 'indigo', loc=(0, 0, 0)), mat('indigo')); c.data.transform(Matrix.Translation(Vector((-655, 330, 0)) * MM) @ Matrix.Rotation(math.radians(-14), 4, 'Z'))
-    move(tools.digital_caliper(), (412, 160, z + 3), (0, 0, -58)); move(tools.strobe_tuner(), (-560, 640, z), (0, 0, 16)); h = tools.hygrometer(); move(h, (560, 676, z + 46), (74, 0, -16))
-    move(tools.microphone(), (270, 665, z), (0, 0, -36)); move(tools.incense(), (820, 610, z)); move(tools.andon(), (-2280, 1700, 0)); move(tools.sumitsubo(), (858, 230, z), (0, 0, 38)); move(tools.whetstone(), (-920, 560, z), (0, 0, 8)); move(tools.scraper(), (300, 95, z), (0, 0, 14))
-    for i in range(15): curl((rng.uniform(470, 980), rng.uniform(40, 430), z + 14), rng.uniform(1.3, 3.2), rng.uniform(7, 15), rng.uniform(26, 50), (rng.uniform(-20, 20), rng.uniform(0, 360), rng.uniform(0, 360)), i)
+    c = setmat(slab('cloth', rounded(330, 330, 5), z, z + 1.4, 'indigo', loc=(0, 0, 0)), mat('indigo')); c.data.transform(Matrix.Translation(Vector((-640, 330, 0)) * MM) @ Matrix.Rotation(math.radians(-14), 4, 'Z'))
+    for w, x, y, a in ((24, -720, 230, -24), (12, -655, 218, -19), (6, -598, 208, -15)): lay(tools._nomi(w), (x, y, z), (-90, 0, a))
+    lay(tools.strobe_tuner(), (-520, 652, z), (0, 0, 16)); lay(tools.hygrometer(), (560, 676, z + 46), (74, 0, -16)); lay(tools.microphone(), (300, 690, z), (0, 0, -36)); lay(tools.incense(), (820, 620, z), (0, 0, 0))
+    lay(tools.digital_caliper(), (640, 150, z + 3), (0, 0, -58)); lay(tools.sumitsubo(), (850, 330, z), (0, 0, 38)); lay(tools.whetstone(), (-920, 560, z), (0, 0, 8)); lay(tools.tuning_fork(), (420, 640, z), (90, 0, 70))
+    lay(tools.glue_pot(), (-800, 640, z), (0, 0, 30)); move(tools.andon(), (-2280, 1700, 0)); rng = np.random.default_rng(2)
+    for i in range(22):                                    # a drift of shavings swept to the right-hand corner
+        a, d = rng.uniform(0, 2 * math.pi), abs(rng.normal(0, 90)); lay(curl((0, 0, 0), rng.uniform(1.2, 2.6), rng.uniform(5, 9), rng.uniform(18, 34), (0, 0, 0), i), (900 + d * math.cos(a), 120 + .6 * d * math.sin(a), z), (rng.uniform(-90, 90), rng.uniform(0, 360), rng.uniform(0, 360)))
     l = bpy.data.lights.new('andon', 'POINT'); l.energy = 16; l.color = (1, .62, .3); l.shadow_soft_size = .06; o = bpy.data.objects.new('andon_l', l); _link(o); o.location = (-2.28, 1.7, .3)
 
 
@@ -176,12 +175,21 @@ def light():
     for z in (p, q): z.visible_camera = False
 
 
+EYE = (0, -.35, 1.52)
+
+
 if __name__ == '__main__':
-    d = json.load(open(sys.argv[1])); out = sys.argv[2]; spp = int(sys.argv[3]) if len(sys.argv) > 3 else 32; W = int(sys.argv[4]) if len(sys.argv) > 4 else 960
+    # workshop.py frame out.png [samples] [width]  |  workshop.py front|back out.png [samples] [full panorama width]
+    what, out = sys.argv[1:3]; spp = int(sys.argv[3]) if len(sys.argv) > 3 else 24; W = int(sys.argv[4]) if len(sys.argv) > 4 else 960
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    room(); garden(); bench(min(d['x']['modes'], key=lambda m: abs(m['f'] - 308))['sand']); light()
+    room(); garden(); bench(); light()
     s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = spp; s.cycles.use_denoising = True; s.cycles.max_bounces = 7; s.cycles.adaptive_threshold = .03; s.cycles.sample_clamp_indirect = 6
-    s.render.resolution_x, s.render.resolution_y = W, W * 9 // 16; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = .35
-    c = bpy.data.objects.new('eye', bpy.data.cameras.new('eye')); s.collection.objects.link(c); s.camera = c; c.data.lens = 23; c.location = (0, -.47, 1.56); c.rotation_euler = (Vector((.0, .78, .86)) - c.location).to_track_quat('-Z', 'Y').to_euler()
-    bpy.ops.wm.save_as_mainfile(filepath=out.replace('.png', '.blend'), check_existing=False)
+    s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = .35
+    c = bpy.data.objects.new('eye', bpy.data.cameras.new('eye')); s.collection.objects.link(c); s.camera = c; c.location = EYE
+    if what == 'frame':
+        s.render.resolution_x, s.render.resolution_y = W, W * 9 // 16; c.data.lens = 24; c.rotation_euler = (Vector((0, .62, .86)) - c.location).to_track_quat('-Z', 'Y').to_euler()
+    else:                                                  # equirectangular, centred on the garden; front = 160 x 125 degrees in detail
+        c.data.type = 'PANO'; c.data.panorama_type = 'EQUIRECTANGULAR'; c.rotation_euler = (math.radians(90), 0, 0); s.render.resolution_x, s.render.resolution_y = W, W // 2
+        if what == 'front':
+            r = s.render; r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x = .5 - 80 / 360, .5 + 80 / 360; r.border_min_y, r.border_max_y = .5 - 85 / 180, .5 + 40 / 180
     s.render.filepath = out; bpy.ops.render.render(write_still=True)

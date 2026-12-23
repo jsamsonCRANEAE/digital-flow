@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kobo soundboard bench</title>
+<meta name="claude:search" content="A first-person guitar workshop in a Japanese room. You plane, brace, carve and tap-tune an acoustic guitar top, pour sand to see its vibration patterns, and bend a side on a hot iron until it sets, scorches or cracks. A guitar neck across the top shows which stage of the build you are in. Luthier simulator, soundboard voicing trainer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="wait"><b lang="ja">工房</b><p>Opening the workshop</p><i><u id="bar"></u></i></div>
+<canvas id="view" tabindex="0" aria-label="The workbench. Work on the board with the tool you hold; drag elsewhere to look around."></canvas>
+<canvas id="enso" width="240" height="240" aria-hidden="true"></canvas>
+<div id="tip" aria-hidden="true"></div>
+
+<nav id="neck" aria-label="Where you are in the build"></nav>
+<div id="roll" role="toolbar" aria-label="Tool roll"></div>
+<aside id="slip" aria-live="polite">
+  <h2 id="slipName"></h2>
+  <div id="slipBody"></div>
+</aside>
+<div id="mentor" hidden aria-live="polite"><p id="mentorWhat"></p><p id="mentorWhy"></p><button id="mentorBack" type="button">Go back to before this</button><button id="mentorShut" type="button" class="quiet">I see</button></div>
+<section id="tray" aria-label="Settings for this tool"></section>
+<div id="stamp" hidden><b lang="ja"></b></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName" hidden><header><h2 id="sheetName"></h2><button id="sheetShut" type="button">Close</button></header><div id="sheetBody"></div></div>
+<script type="module" src="bench.js"></script>
+</body>
+</html>

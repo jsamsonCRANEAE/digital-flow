@@ -8,6 +8,12 @@
 #include <complex>
 #include <random>
 #include <stdexcept>
+#if defined(__cpp_exceptions)
+#define KOBO_FAIL(m) throw std::runtime_error(m)
+#else
+#include <cstdlib>
+#define KOBO_FAIL(m) std::abort()                      // builds without exceptions, such as WebAssembly
+#endif
 namespace kobo {
 constexpr double PI = 3.14159265358979323846;
 using Vec = std::vector<double>;
@@ -137,7 +143,7 @@ private:
         P[0] = 1; D[0] = S[0] = 0; P[1] = x; D[1] = 1; S[1] = 0;
         for (int k = 1; k < ORDER; ++k) { P[k + 1] = ((2 * k + 1) * x * P[k] - k * P[k - 1]) / (k + 1); D[k + 1] = D[k - 1] + (2 * k + 1) * P[k]; S[k + 1] = S[k - 1] + (2 * k + 1) * D[k]; }
     }
-    static void chol(Vec& A) { for (int j = 0; j < N; ++j) { double d = A[j * N + j]; for (int k = 0; k < j; ++k) d -= A[j * N + k] * A[j * N + k]; if (d <= 0) throw std::runtime_error("plate matrix not positive definite"); d = std::sqrt(d); A[j * N + j] = d;
+    static void chol(Vec& A) { for (int j = 0; j < N; ++j) { double d = A[j * N + j]; for (int k = 0; k < j; ++k) d -= A[j * N + k] * A[j * N + k]; if (d <= 0) KOBO_FAIL("plate matrix not positive definite"); d = std::sqrt(d); A[j * N + j] = d;
         for (int i = j + 1; i < N; ++i) { double v = A[i * N + j]; for (int k = 0; k < j; ++k) v -= A[i * N + k] * A[j * N + k]; A[i * N + j] = v / d; } } }
     static void fwd(const Vec& L, Vec& X, int c) { for (int i = 0; i < N; ++i) { double v = X[i * N + c]; for (int k = 0; k < i; ++k) v -= L[i * N + k] * X[k * N + c]; X[i * N + c] = v / L[i * N + i]; } }
     // Householder tridiagonalisation, then implicit QL. Ascending eigenvalues, vectors in the columns of A.
@@ -154,7 +160,7 @@ private:
         for (int i = 0; i < n; ++i) { if (d[i] != 0) for (int j = 0; j < i; ++j) { double g = 0; for (int k = 0; k < i; ++k) g += a(i, k) * a(k, j); for (int k = 0; k < i; ++k) a(k, j) -= g * a(k, i); } d[i] = a(i, i); a(i, i) = 1; for (int j = 0; j < i; ++j) a(j, i) = a(i, j) = 0; }
         for (int i = 1; i < n; ++i) e[i - 1] = e[i]; e[n - 1] = 0;
         for (int l = 0; l < n; ++l) { int it = 0, m; do { for (m = l; m < n - 1; ++m) { double dd = std::fabs(d[m]) + std::fabs(d[m + 1]); if (std::fabs(e[m]) <= 1e-15 * dd) break; }
-            if (m != l) { if (it++ > 60) throw std::runtime_error("eigen solver did not converge"); double g = (d[l + 1] - d[l]) / (2 * e[l]), r = std::hypot(g, 1.); g = d[m] - d[l] + e[l] / (g + (g >= 0 ? r : -r)); double s = 1, c = 1, p = 0; int i;
+            if (m != l) { if (it++ > 60) KOBO_FAIL("eigen solver did not converge"); double g = (d[l + 1] - d[l]) / (2 * e[l]), r = std::hypot(g, 1.); g = d[m] - d[l] + e[l] / (g + (g >= 0 ? r : -r)); double s = 1, c = 1, p = 0; int i;
                 for (i = m - 1; i >= l; --i) { double f = s * e[i], b = c * e[i]; e[i + 1] = r = std::hypot(f, g); if (r == 0) { d[i + 1] -= p; e[m] = 0; break; } s = f / r; c = g / r; g = d[i + 1] - p; r = (d[i] - g) * s + 2 * c * b; d[i + 1] = g + (p = s * r); g = c * r - b;
                     for (int k = 0; k < n; ++k) { f = a(k, i + 1); a(k, i + 1) = s * a(k, i) + c * f; a(k, i) = c * a(k, i) - s * f; } }
                 if (r == 0 && i >= l) continue; d[l] -= p; e[l] = g; e[m] = 0; } } while (m != l); }

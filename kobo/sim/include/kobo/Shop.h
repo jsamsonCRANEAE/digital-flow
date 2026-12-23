@@ -158,7 +158,7 @@ public:
     }
     static constexpr double LOSS = .016;                                            // ESTIMATE: loss factor of a hand-held spruce plate
 private:
-    static Wood find(const std::string& id) { for (auto& w : woods()) if (id == w.id) return w; throw std::invalid_argument("unknown wood " + id); }
+    static Wood find(const std::string& id) { for (auto& w : woods()) if (id == w.id) return w; KOBO_FAIL("unknown wood"); }
     void record(Event e, double min) { shopMin += min; e.shopMin = shopMin; log.push_back(e); }
     void fail(const char* s) { cracked = true; failure = s; crackEvent = (int)log.size() - 1; }
     int lastOf(const std::string& s) const { for (int i = (int)log.size() - 1; i >= 0; --i) if (log[i].what == s) return i; return -1; }

@@ -1,0 +1,48 @@
+"""Exports from the CAD: export.py web <dir>     live tools for the browser bench, plus thumbnails
+                          export.py full <dir>    the finished guitar and every tool as GLB for Unreal, with textures"""
+import sys, os
+sys.path.insert(0, __file__.rsplit('/', 1)[0])
+from lib import *
+import guitar, tools
+
+
+def glb(path, obs, images):
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in obs: o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=False, export_image_format='AUTO' if images else 'NONE', export_morph=True, export_animations=False, export_yup=True, export_extras=True)
+    print(os.path.basename(path), os.path.getsize(path) // 1024, 'KB')
+
+
+def thumb(o, path, az=30, el=25, roll=0, res=(240, 420), rot=(0, 0, 0)):
+    s = bpy.context.scene
+    for q in bpy.data.objects:
+        if q.type == 'MESH': q.hide_render = q is not o and q.parent is not o
+    o.location = (0, 0, 0); o.rotation_euler = [math.radians(a) for a in rot]; bpy.context.view_layer.update()
+    P = np.array([o.matrix_world @ v.co for v in o.data.vertices]); mid = Vector((P.max(0) + P.min(0)) / 2)
+    c = s.camera; a, b = math.radians(az), math.radians(el); d = Vector((math.sin(a) * math.cos(b), -math.cos(a) * math.cos(b), math.sin(b))); c.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler(); c.location = mid + d * 3
+    bpy.context.view_layer.update(); L = np.array(c.matrix_world.inverted()); Q = P @ L[:3, :3].T + L[:3, 3]; w, h = np.ptp(Q[:, 0]), np.ptp(Q[:, 1]); mx, my = (Q[:, 0].max() + Q[:, 0].min()) / 2, (Q[:, 1].max() + Q[:, 1].min()) / 2
+    c.location = c.matrix_world @ Vector((mx, my, 0)); c.data.ortho_scale = max(h, w * res[1] / res[0]) * 1.06; s.render.resolution_x, s.render.resolution_y = res; s.render.filepath = path; bpy.ops.render.render(write_still=True)
+
+
+if __name__ == '__main__':
+    what, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True); collection('Export')
+    if what == 'web':
+        k, n, b = tools.kanna(), tools._nomi(24), tools.bending_iron()
+        for o in (k, n, b): glb(f'{out}/{o.name}.glb', [o], False)
+        s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = 24; s.cycles.use_denoising = True; s.render.film_transparent = True
+        c = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); s.collection.objects.link(c); s.camera = c; c.data.type = 'ORTHO'
+        w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = srgb('d8d2c4'); w.node_tree.nodes['Background'].inputs[1].default_value = .7
+        l = bpy.data.lights.new('l', 'SUN'); l.energy = 4; l.angle = .3; lo = bpy.data.objects.new('l', l); s.collection.objects.link(lo); lo.rotation_euler = (math.radians(40), math.radians(-30), 0)
+        thumb(k, f'{out}/t_plane.png', 35, 45, rot=(90, 0, 0)); thumb(n, f'{out}/t_carve.png', 10, 5, rot=(180, 0, 0)); thumb(b, f'{out}/t_bend.png', 30, 20)
+        thumb(tools.tuning_fork(), f'{out}/t_tap.png', 15, 60); thumb(tools.hygrometer(), f'{out}/t_air.png', 0, 85)
+        guitar.brace_set('x'); bs = [o for o in bpy.data.objects if o.name.startswith('brace_x')]
+        for o in bs: o.data.shape_keys.key_blocks['carved'].value = 1
+        top = slab('bt', guitar.OUT, -2.9, 0, 'wood:sitka', holes=[circle(50, 60, (0, guitar.G.HOLE_Y))], mirror=True)
+        for o in bs: o.parent = top; o.matrix_parent_inverse.identity()
+        thumb(top, f'{out}/t_brace.png', 0, 50, rot=(0, 180, 0))
+    else:
+        guitar.build(patterns=('x',)); guitar.assemble()
+        for o in list(bpy.data.objects):
+            if o.name.startswith(('billet', 'offcut', 'hole_plug')) or o.name == 'board': bpy.data.objects.remove(o)
+        G_ = [o for o in bpy.data.objects if o.type == 'MESH']; glb(f'{out}/guitar.glb', G_, True); T = tools.build(); glb(f'{out}/tools.glb', T, True)
