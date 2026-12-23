@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Walk around a 2003 Toyota Sienna, open the hood, lift it, and take it apart piece by piece.">
 <link rel="stylesheet" href="style.css">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/","three/examples/jsm/":"./vendor/addons/","three-mesh-bvh":"./vendor/trace/three-mesh-bvh.js","three-gpu-pathtracer":"./vendor/trace/three-gpu-pathtracer.js"}}</script>
 <link rel="modulepreload" href="vendor/three.module.js">
 <link rel="modulepreload" href="vendor/three.core.js">
 </head>
@@ -16,8 +16,10 @@
 <header>
   <h1>2003 Sienna</h1>
   <div class="seg" id="mode" role="group" aria-label="How you move"></div>
+  <button type="button" id="rays" aria-pressed="false">Ray tracing</button>
 </header>
 <p id="hint" hidden></p>
+<div id="trace" hidden><p role="status"></p><div class="bar"><i></i></div><button type="button" class="btn">Save picture</button></div>
 <div id="stick" hidden aria-hidden="true"><i></i></div>
 <aside id="panel" aria-label="Controls">
   <button id="grip" type="button" aria-expanded="true" aria-controls="body"><span class="vh">Hide or show the panel</span></button>

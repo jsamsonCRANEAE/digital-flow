@@ -3,7 +3,8 @@ import json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import bpy
-import scene, materials, garage
+import numpy as np
+import scene, materials, garage, tools
 
 OUT, CACHE = scene.ROOT / 'web' / 'assets', scene.ROOT / 'blender' / 'cache'
 
@@ -35,6 +36,10 @@ c = bpy.data.collections.new('L')
 sc.collection.children.link(c)
 lm = lambda q: garage.mat(q, garage.LM[q][0], garage.LM[q][2], garage.LM[q][1])
 export(CACHE / 'lift.raw.glb', [garage.mesh_obj('lift_' + k, g, lm, c) for k, g in garage.lift().items()])
+names = set(materials.MATS)
+tm = lambda q: bpy.data.materials[q] if q in names else lm(q)
+objs = [garage.mesh_obj('tool_' + k, [(m, g) for g, m in t['geo']], tm, c) for k, t in tools.T.items()] + [garage.mesh_obj(k, [(m, g) for g, m in f], tm, c) for k, f in tools.FX.items()] + [garage.mesh_obj('tables', tools.tables(), tm, c)]
+export(CACHE / 'tools.raw.glb', objs)
 keep = ('id', 'name', 'system', 'src', 'fn', 'note', 'ex', 'en', 'hinge', 'tag', 'origin', 'size')
 data = dict(units='metres; x rearward from front axle, y toward passenger side, z up', hinges=scene.HINGE, prop=[list(scene.PROP_TIP), list(scene.PROP_OPEN)],
             materials={k: dict(c=c, m=m, r=r, **x) for k, (c, m, r, x) in materials.MATS.items()} | {k: dict(c=c, m=m, r=r) for k, (c, m, r) in garage.LM.items()},

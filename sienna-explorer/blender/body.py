@@ -85,8 +85,8 @@ P('hood_hinges', 'Hood hinges', 'Body', [(both(U(rbox((.16, .69, .985), (.16, .0
   ex=(-.35, 0, 1.5), fn='Two steel arms that let the hood swing up toward the windshield.')
 P('hood_latch', 'Hood latch', 'Body', [(U(rbox((-.775, 0, .735), (.05, .11, .07), .008), cyl((-.790, -.05, .745), (-.790, .05, .745), .006)), 'steel')],
   ex=(-1.15, 0, .55), fn='Primary latch plus safety catch, released by a cable from the driver footwell.')
-P('hood_prop', 'Hood support rod', 'Body', [(pipe([(-.69, -.55, .778), (-.70, -.35, .785), (-.715, .05, .785), (-.715, .27, .785)], .0045, 8), 'steel')],
-  ex=(-1.0, 0, .95), pivot=(-.69, -.55, .778), tag='prop', fn='Holds the hood open during service.', note='Support type and stowed position are assumed, not checked.')
+P('hood_prop', 'Hood support rod', 'Body', [(pipe([(-.600, .470, .812), (-.655, .420, .812), (-.715, .34, .806), (-.7165, .05, .806), (-.7150, -.220, .806)], .0045, 8), 'steel')],
+  ex=(-1.0, 0, .95), pivot=(-.600, .470, .812), tag='prop', src='pho', fn='Holds the hood open during service.', note='The photo shows the rod rising from this corner. Where it clips when stowed is assumed.')
 
 cover_f = ((band(-.006, .012) ^ bumper_f_zone) - box((-.20, 0, .2), (1.24, 1.30, .30)) - box((-.12, 0, .2), (.70, 3, .13)) - frontv(INTAKE, *FX, .015) - both(frontv(FOG, *FX, .015)))
 grid = U([box((-.9, 0, z), (1, 2, .008)) for z in (.322, .345, .366)], [box((-.9, y, .345), (1, .010, .2)) for y in np.linspace(-.48, .48, 9)])
@@ -212,7 +212,14 @@ foot = lambda x0, x1, z0, z1: M.batch_hull([rbox((x0, RY, z0), (.10, .050, .024)
 rail = U(pipe([(1.66, RY, 1.688), (1.80, RY, 1.6955), (2.35, RY, 1.6975), (2.80, RY, 1.690), (2.96, RY, 1.676)], .0125, 12), foot(1.545, 1.690, 1.652, 1.688), foot(3.06, 2.92, 1.640, 1.676), rbox((2.36, RY, 1.676), (.09, .030, .034), .010))
 LR('roof_rail', 'Roof rack rail', 'Body', [(rail, 'black')], src='pho', ex=(0, .12, 2.95), fn='Luggage rail. Its top is the highest point of the van.')
 P('roof_bars', 'Roof rack crossbars', 'Body', [(U([M.batch_hull([rbox((x + dx, 0, 1.694 - .002), (.02, 1.10, .012), .005, 8) for dx in (-.016, .016)]) for x in (1.86, 2.80)]), 'black')], ex=(0, 0, 3.05), fn='Slide along the rails to suit the load.', note='Crossbar positions are estimated.')
-P('cowl', 'Cowl panel', 'Body', [(band(.006, .016) ^ cowl_zone, 'black')], ex=(-.35, 0, 1.6), fn='Plastic panel that drains rain away from the cabin air intake.')
+slats = U([box((x0, y, 1.1), (.076, .0062, .4), rot('z', 12 * y)) for y in np.arange(-.672, .68, .0125) for x0 in [.156 + .100 * y * y]])
+tray_z = topv(sym2 := [(.045 - .042 * (y / .70) ** 2, y) for y in np.linspace(-.585, .690, 18)] + [(.226, .690), (.196, .60), (.160, .35), (.146, 0), (.160, -.35), (.180, -.500), (.110, -.585)], .9, 1.4, .004)
+vents = U([topv([(.062, a), (.104, a + .01), (.104, b - .01), (.062, b)], .8, 1.4, .006) for a, b in ((-.330, -.085), (-.055, .430))])
+mesh = U([box((.079, y, 1.1), (.09, .0022, .4)) for y in np.arange(-.33, .435, .0115)] + [box((x, .05, 1.1), (.0022, .80, .4)) for x in np.arange(.064, .112, .0105)])
+tray = band(.040, .0445) ^ tray_z
+step = (band(.006, .0445) ^ cowl_zone) - topv(symx([(COWL[i][0] + .005, COWL[i][1]) for i in range(4)] + [(.6, .72), (.6, 0)]), .9, 1.4, .004)
+step = step - box((.2, -.78, 1.0), (.4, .36, .5))
+P('cowl', 'Cowl panel', 'Body', [(U((band(.006, .016) ^ cowl_zone) - slats, band(.018, .021) ^ cowl_zone, tray - vents - slats, (tray ^ vents) ^ mesh, step - slats, band(.052, .055) ^ tray_z), 'black')], ex=(-.35, 0, 1.6), src='pho', fn='Plastic panel that drains rain away from the cabin air intake.', note='Slats, mesh openings and the cut-out for the brake reservoir are traced from the engine bay photo. Slat count is approximate.')
 P('windshield', 'Windshield', 'Glass & lights', [(band(.002, .0075) ^ frontv(WSHIELD, .10, 1.45, .03), 'glass'), (band(.0005, .0085) ^ (frontv(WSHIELD, .1, 1.45, .03) - frontv(WSHIELD, .1, 1.45, .05, -.030)), 'black')],
   ex=(-.70, 0, 2.15), src='pho', fn='Laminated glass bonded to the body. It also stiffens the roof.')
 
@@ -275,11 +282,14 @@ P('wheelhouses', 'Rear wheel housings', 'Body', [(both(wellr(WHEELBASE)), 'under
 fw = ext([(.335, .56), (.335, 1.075), (.343, 1.075), (.343, .565), (.447, .505), (.44, .498)], -.80, .80, 'xz') ^ level(.035)
 fw_r = U([rbox((.334, y, .80), (.012, .10, .30), .006) for y in (-.55, -.18, .18, .55)])
 P('firewall', 'Firewall', 'Body', [(fw + fw_r + (rbox((.285, 0, 1.06), (.11, 1.36, .02), .006) ^ level(.03)), 'primer')], ex=(0, 0, .55), fn='Separates engine from cabin and carries the pedals, brake booster and heater pipes.')
-apron = U(rbox((-.20, .615, .60), (.90, .010, .30), .004), rev([(.085, 0), (.120, 0), (.126, -.26), (.150, -.34), (.150, -.35), (.118, -.26), (.112, -.012), (.085, -.012)], (.03, .640, .905), (0, 0, 1), 40), rbox((-.22, .715, .800), (1.02, .055, .05), .010))
-apron = apron ^ level(.02) - cyl((0, .60, .334), (0, 1.1, .334), .40, n=64)
+tower = rev([(.085, 0), (.100, 0), (.105, -.010), (.112, -.26), (.140, -.34), (.140, -.35), (.106, -.26), (.099, -.014), (.085, -.012)], (.054, .655, .858), (0, 0, 1), 48)
+apron = U(rbox((-.215, .714, .660), (.93, .010, .30), .004), rbox((-.215, .625, .513), (.93, .180, .008), .003), tower, rbox((-.22, .728, .800), (1.02, .030, .05), .010)) - cyl((.054, .655, .56), (.054, .655, .95), .084, n=40)
+apron = apron ^ level(.02) - cyl((0, .54, .334), (0, 1.1, .334), .40, n=64)
 LR('apron', 'Strut tower and inner fender', 'Body', [(apron, 'primer')], ex=(-.15, .55, .5), fn='Takes the full load of the front suspension strut into the body.')
-rs = U(rbox((-.715, 0, .770), (.05, 1.08, .035), .008), rbox((-.745, 0, .325), (.06, 1.10, .05), .008), *[rbox((-.745, s * .56, .55), (.035, .05, .48), .008) for s in (-1, 1)], rbox((-.765, 0, .55), (.02, .03, .44), .006))
-P('rad_support', 'Radiator support', 'Body', [(rs, 'undercoat')], ex=(-.95, 0, .1), fn='Front frame that locates the radiator, headlights and hood latch.')
+holes = U([cyl((-.695, y, .7), (-.695, y, .9), .0065, n=14) for y in (-.215, -.165, -.09, .0, .10, .165, .225)])
+wing = both(U([M.batch_hull([rbox((*a, .778), (.012, .012, .026), .004) for a in q]) for q in (((-.655, .374), (-.720, .374), (-.700, .430), (-.590, .455)), ((-.590, .455), (-.700, .430), (-.545, .600), (-.490, .590)), ((-.490, .590), (-.545, .600), (-.475, .690), (-.416, .690)))]))
+rs = U(rbox((-.694, 0, .778), (.074, .80, .030), .006) - holes, wing, rbox((-.728, 0, .765), (.010, 1.06, .040), .003), rbox((-.745, 0, .325), (.06, 1.10, .05), .008), *[rbox((-.745, s * .56, .55), (.035, .05, .48), .008) for s in (-1, 1)], rbox((-.765, 0, .55), (.02, .03, .44), .006))
+P('rad_support', 'Radiator support', 'Body', [(rs ^ level(.012), 'primer')], ex=(-.95, 0, .1), fn='Front frame that locates the radiator, headlights and hood latch.')
 P('headliner', 'Headliner', 'Interior', [(band(.055, .068) ^ topv(symx([(1.10, 0), (1.16, .53), (3.34, .51), (3.40, 0)]), 1.45, 1.8, .04), 'cloth_light')], ex=(0, 0, 2.42), fn='Fabric-covered roof lining.')
 sills = both(rbox((1.52, .835, .345), (2.02, .075, .09), .012) ^ level(.005))
 P('rockers', 'Inner rocker beams', 'Body', [(sills, 'undercoat')], ex=(0, 0, .12), fn='Closed beams under the doors. The factory jacking points are along their pinch weld.')

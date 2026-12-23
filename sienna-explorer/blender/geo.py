@@ -241,3 +241,32 @@ def corner_normals(v, f, angle=38.0):
     acc[bad] = un[np.nonzero(bad)[0] // 3]
     ln[bad] = 1
     return (acc / ln[:, None]).reshape(-1, 3, 3)
+
+
+def text2d(s):
+    """Outline of a line of text in Blender's built-in font, as a CrossSection about one unit tall."""
+    import bpy
+    cu = bpy.data.curves.new('t', 'FONT')
+    cu.body, cu.fill_mode, cu.resolution_u = s, 'NONE', 3
+    ob = bpy.data.objects.new('t', cu)
+    me = ob.to_mesh()
+    nxt = {}
+    for e in me.edges:
+        for a, b in (e.vertices, e.vertices[::-1]):
+            nxt.setdefault(a, []).append(b)
+    seen, loops = set(), []
+    for v0 in nxt:
+        if v0 in seen:
+            continue
+        loop, prev, v = [], None, v0
+        while v not in seen:
+            seen.add(v)
+            loop.append(tuple(me.vertices[v].co[:2]))
+            prev, v = v, next((w for w in nxt[v] if w != prev and w not in seen), v0)
+        loops.append(loop)
+    ob.to_mesh_clear()
+    bpy.data.objects.remove(ob)
+    area = lambda p: .5 * sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, p[1:] + p[:1]))
+    inside = lambda q, p: sum((a[1] > q[1]) != (b[1] > q[1]) and q[0] < (b[0] - a[0]) * (q[1] - a[1]) / (b[1] - a[1]) + a[0] for a, b in zip(p, p[1:] + p[:1])) % 2
+    loops = [p for p in loops if len(p) > 2 and abs(area(p)) > 1e-7]
+    return CS([p if (area(p) > 0) != bool(sum(inside(p[0], q) for q in loops if q is not p) % 2) else p[::-1] for p in loops])      # counters run the other way

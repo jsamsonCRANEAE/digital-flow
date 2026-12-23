@@ -1,0 +1,86 @@
+// Surface detail in one place: grain, dust, grime, rust and orange peel, driven by where a point sits on the van.
+// The live view and the ray tracer run the same GLSL, so a part looks like the same material in both.
+export const KIND = {};
+const set = (n, s) => s.split(' ').forEach(k => { KIND[k] = n; });
+set(1, 'paint tan');
+set(2, 'alu_rough plenum shield l_steel');                                 // cast aluminum
+set(3, 'black trim plastic panel loom undercoat trim_tan trim_dark white aged tank yellow blue green orange red_plastic l_dark');
+set(4, 'rubber belt l_rubber');
+set(5, 'iron rust dark_steel friction');                                   // things that rust
+set(6, 'cloth cloth_dark cloth_light carpet filter');
+set(7, 'steel machined copper brass');
+set(8, 'alu cover_silver');                                                // smooth painted aluminum
+set(9, 'g_floor');
+
+export const DETAIL = `
+float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),
+ mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
+#ifdef LOW
+float fb(vec3 p){return vn(p)*.62+vn(p*3.1)*.38;}
+#else
+float fb(vec3 p){return vn(p)*.5+vn(p*2.1)*.25+vn(p*4.3)*.125+vn(p*8.7)*.0625+vn(p*17.)*.0625;}
+#endif
+vec3 vg(vec3 p){vec2 e=vec2(.35,0.);float c=vn(p);return vec3(vn(p+e.xyy)-c,vn(p+e.yxy)-c,vn(p+e.yyx)-c)/.35;}
+// k: kind, p: place on the van in meters (z up), up: how much the surface faces the sky, w: age from 0 to 1
+void surfaceDetail(float k,vec3 p,float up,float w,inout vec3 col,inout float rough,inout float metal,inout float coat){
+  if(k<.5)return;
+  float n1=fb(p*5.),n2=fb(p*23.+7.);
+  if(k<1.5){
+    float wA=min(abs(length(p.xz-vec2(0.,.334))-.385),abs(length(p.xz-vec2(2.9,.334))-.385));
+    float dirt=clamp((smoothstep(.95,.18,p.z+(n1-.5)*.9)*w*.75+smoothstep(.45,.8,n1)*w*.18)*(.65+n2*.7),0.,.92);
+    float rust=smoothstep(.42,.80,w)*smoothstep(.50,.66,n2*.55+n1*.35+.32*exp(-pow(wA/.045,2.))+.26*smoothstep(.40,.27,p.z)+(w-.8)*.25);
+    float fade=smoothstep(.95,1.5,p.z)*w*(.35+.4*n1);
+    col=mix(col,vec3(dot(col,vec3(.33)))*1.5+.06,fade*.7);
+    col=mix(col,vec3(.115,.088,.062),dirt);
+    col=mix(col,mix(vec3(.17,.058,.020),vec3(.07,.026,.013),n2),rust);
+    float q=max(max(dirt,rust),fade*.9);
+    rough=mix(rough,.9,q);metal*=1.-q;coat*=1.-q;
+    return;
+  }
+  if(k>8.5){rough*=.55+1.05*fb(p*vec3(1.1,1.1,1.)+3.);return;}
+  float age=.32+.68*w,bay=smoothstep(1.02,.86,p.z)*smoothstep(-.98,-.85,p.x);
+  float dust=smoothstep(.25,.95,up)*smoothstep(.30,.75,n1*.6+n2*.4)*age*.42;
+  float grime=smoothstep(.50,.72,n1*.55+n2*.45+.10*smoothstep(.75,.25,p.z))*age*bay;
+  if(k<2.5||k>7.5){
+    float m=fb(p*31.),v=k>7.5?.35:1.;
+    col*=1.+(.36*m-.20)*v;rough=clamp(rough+((m-.45)*.34+.05)*v,.12,1.);
+    col=mix(col,vec3(.055,.045,.034),grime*.62);metal*=1.-grime*.7;
+    col=mix(col,vec3(.42,.42,.39),smoothstep(.60,.78,n2)*age*.30*v);           // white bloom on old castings
+  }else if(k<3.5){
+    rough=clamp(rough+(n2-.45)*.35,.15,1.);col*=.86+.24*n2;dust*=.75;grime*=.25;
+  }else if(k<4.5){
+    rough=clamp(rough+(n2-.5)*.22,.3,1.);col=mix(col,col*1.9+.006,smoothstep(.40,.75,n1)*age*.55);
+  }else if(k<5.5){
+    float m=fb(p*41.),r=smoothstep(.36,.62,m*.45+n1*.35+n2*.2+.16*w)*(.60+.40*w);
+    col=mix(col,mix(vec3(.21,.085,.035),vec3(.085,.036,.018),m),r*.82);rough=mix(rough,.92,r);metal*=1.-r*.85;
+  }else if(k<6.5){
+    col*=.84+.32*fb(p*60.);col=mix(col,col*.55,smoothstep(.55,.8,n1)*w*.8);return;
+  }else{
+    float m=fb(p*37.);rough=clamp(rough+(m-.45)*.4,.08,1.);
+    float r=smoothstep(.56,.72,m*.6+n1*.4+.14*w)*(.12+.88*w);
+    col=mix(col,vec3(.16,.075,.036),r*.75);metal*=1.-r*.8;rough=mix(rough,.85,r);
+  }
+  col=mix(col,vec3(.23,.205,.17),dust);rough=mix(rough,.95,dust);metal*=1.-dust;coat*=1.-max(dust,grime);
+}
+// Slope to subtract from the normal. px is the size of a pixel on the surface, in meters: grain finer than that fades out.
+vec3 surfaceSlope(float k,vec3 p,float px){
+  if(k<.5)return vec3(0.);
+  p=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6)*p;                       // turn the grain so it never lines up with flat faces
+  vec2 a;float f;                       // strength of two grain sizes
+  if(k<1.5){f=130.;a=vec2(.0035,0.);}
+  else if(k<2.5){f=330.;a=vec2(.16,.10);}
+  else if(k<3.5){f=620.;a=vec2(.07,.05);}
+  else if(k<4.5){f=420.;a=vec2(.10,.06);}
+  else if(k<5.5){f=260.;a=vec2(.26,.18);}
+  else if(k<6.5){f=700.;a=vec2(.30,.20);}
+  else if(k<7.5){f=300.;a=vec2(.05,.05);}
+  else if(k<8.5){f=900.;a=vec2(.018,.010);}
+  else return vg(p*.9)*.004+vg(p*38.)*.006*smoothstep(.02,.004,px);
+  a*=vec2(smoothstep(.9,.25,px*f),smoothstep(.9,.25,px*f*2.7));
+  vec3 g=vec3(0.);
+  if(a.x>.0005)g+=vg(p*f)*a.x;
+  if(a.y>.0005)g+=vg(p*f*2.7+9.)*a.y;
+  return transpose(mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6))*g;
+}`;

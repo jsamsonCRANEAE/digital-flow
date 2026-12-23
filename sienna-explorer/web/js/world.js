@@ -1,6 +1,7 @@
 // Loads the van, the lift and the Cycles-lit workshop, and builds materials from parts.json.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DETAIL, KIND } from './detail.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const A = 'assets/';
@@ -65,46 +66,47 @@ export function parseModel(text) {
 
 // ---- materials -------------------------------------------------------------------------------------------------
 export const wear = { value: 0 };
-const WEAR = new Set(['paint', 'tan', 'privacy', 'trim', 'glass', 'alu', 'chrome', 'lens', 'black']);
-const NOISE = `
-varying vec3 vP;
-uniform float uWear;
-float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
-float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
- return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),
- mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float fb(vec3 p){return vn(p)*.5+vn(p*2.1)*.25+vn(p*4.3)*.125+vn(p*8.7)*.0625+vn(p*17.)*.0625;}`;
+export const quality = { low: false };             // phones get coarser grain and no bumps
+// Remember where every vertex sits on the van at rest, so surface detail stays put when parts move
+export function addPlace(mesh, M) {
+  const p = mesh.geometry.attributes.position, a = new Float32Array(p.count * 3), v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).applyMatrix4(M);
+    a[i * 3] = v.x; a[i * 3 + 1] = -v.z; a[i * 3 + 2] = v.y;
+  }
+  mesh.geometry.setAttribute('vp', new THREE.BufferAttribute(a, 3));
+}
+const GLASS = new Set(['privacy', 'glass', 'lens']);
 
-function weathered(m, kind) {
+function weathered(m, k, floor) {
+  const clear = GLASS.has(m.name);
+  m.userData.kind = k;
   m.onBeforeCompile = s => {
     s.uniforms.uWear = wear;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 vp;\nvarying vec3 vP;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=vp;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + NOISE)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        float wA=min(abs(length(vP.xz-vec2(0.,.334))-.385),abs(length(vP.xz-vec2(2.9,.334))-.385));
-        float n1=fb(vP*5.),n2=fb(vP*23.+7.);
-        float dirt=smoothstep(.95,.18,vP.z+(n1-.5)*.9)*uWear*.75+smoothstep(.45,.8,n1)*uWear*.18;
-        dirt=clamp(dirt*(.65+n2*.7),0.,.92);
-        float rust=${kind === 'paint' ? `smoothstep(.42,.80,uWear)*smoothstep(.50,.66,n2*.55+n1*.35+.32*exp(-pow(wA/.045,2.))+.26*smoothstep(.40,.27,vP.z)+(uWear-.8)*.25)` : '0.'};
-        float fade=${kind === 'paint' ? 'smoothstep(.95,1.5,vP.z)*uWear*(.35+.4*n1)' : '0.'};
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33)))*1.5+.06,fade*.7);
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.088,.062),dirt);
-        diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.17,.058,.020),vec3(.07,.026,.013),n2),rust);
-        diffuseColor.a=max(diffuseColor.a,dirt*.8);
-        float wK=max(max(dirt,rust),fade*.9);
-        roughnessFactor=mix(roughnessFactor,.9,wK);`)
-      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-wK;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${floor ? '' : 'attribute vec3 vp;\n'}varying vec3 vP;\nvarying vec3 vW;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${floor ? 'vec4 vq=modelMatrix*vec4(position,1.);vP=vec3(vq.x,-vq.z,vq.y);' : 'vP=vp;'}\nvW=mat3(modelMatrix)*normal;`);
+    let f = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;\nvarying vec3 vW;\nuniform float uWear;\n' + (quality.low ? '#define LOW\n' : '') + DETAIL)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat wC=1.;')
+      .replace('#include <metalnessmap_fragment>', clear
+        ? `#include <metalnessmap_fragment>
+          float wD=clamp((smoothstep(.95,.18,vP.z+(fb(vP*5.)-.5)*.9)*uWear*.75+smoothstep(.45,.8,fb(vP*5.))*uWear*.18)*(.65+fb(vP*23.+7.)*.7),0.,.92);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.088,.062),wD);diffuseColor.a=max(diffuseColor.a,wD*.8);roughnessFactor=mix(roughnessFactor,.9,wD);`
+        : `#include <metalnessmap_fragment>
+          surfaceDetail(${k}.,vP,normalize(vW).y,uWear,diffuseColor.rgb,roughnessFactor,metalnessFactor,wC);`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
         #ifdef USE_CLEARCOAT
-        material.clearcoat*=1.-wK;
+        material.clearcoat*=wC;
         #endif`);
+    if (!clear && !quality.low) f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+          {vec3 g=surfaceSlope(${k}.,vP,length(fwidth(vP))*.7);g=(viewMatrix*vec4(g.x,g.z,-g.y,0.)).xyz;normal=normalize(normal-(g-dot(g,normal)*normal));}`)
+      .replace('#include <clearcoat_normal_fragment_begin>', '#ifdef USE_CLEARCOAT\nvec3 clearcoatNormal=normal;\n#endif');
+    s.fragmentShader = f;
   };
-  m.customProgramCacheKey = () => 'wear-' + kind;
+  m.customProgramCacheKey = () => 'detail-' + k + clear + !!floor;
   return m;
 }
 
-export function makeMaterials(defs) {
+export function makeMaterials(defs, clean) {
   const out = {};
   for (const [k, d] of Object.entries(defs)) {
     const glassy = d.alpha !== undefined && d.alpha < .5;
@@ -113,7 +115,7 @@ export function makeMaterials(defs) {
     if (d.coat) { m.clearcoat = 1; m.clearcoatRoughness = .04; }
     if (d.alpha !== undefined) { m.transparent = true; m.opacity = d.alpha; m.depthWrite = d.alpha > .6; }
     if (k === 'orange' || k === 'bulb') { m.emissive.setRGB(...d.c); m.emissiveIntensity = .35; }
-    if (WEAR.has(k)) weathered(m, k === 'paint' || k === 'tan' ? 'paint' : 'other');
+    if (!clean && (KIND[k] || GLASS.has(k))) weathered(m, KIND[k] ?? 0);
     out[k] = m;
   }
   return out;
@@ -131,11 +133,12 @@ export async function buildRoom(gltf, jpg) {
   g.traverse(o => {
     if (!o.isMesh) return;
     const n = o.material.name;
-    if (n === 'g_lamp') o.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .98, .94).multiplyScalar(7) });
-    else if (n === 'g_sky') o.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(.70, .84, 1).multiplyScalar(4) });
+    if (n === 'g_lamp') o.material = new THREE.MeshBasicMaterial({ name: n, color: new THREE.Color(1, .98, .94).multiplyScalar(7) });
+    else if (n === 'g_sky') o.material = new THREE.MeshBasicMaterial({ name: n, color: new THREE.Color(.70, .84, 1).multiplyScalar(4) });
     else {
       const r = { g_floor: .30, g_dado: .55, g_red: .35, g_blue: .4, g_steel: .45 }[n] ?? .8;
       o.material = new THREE.MeshStandardMaterial({ name: n, color: 0, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 1.5, roughness: r, metalness: 0, envMapIntensity: n === 'g_floor' ? .55 : .35 });
+      if (n === 'g_floor') weathered(o.material, KIND.g_floor, true);
     }
   });
   return g;

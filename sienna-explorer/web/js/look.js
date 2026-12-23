@@ -62,7 +62,7 @@ export class Look {
     this.composer.addPass(new OutputPass());
     this.idMat = new THREE.ShaderMaterial({
       side: THREE.DoubleSide, uniforms: { id: { value: 0 } },
-      vertexShader: 'varying vec3 n;void main(){n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      vertexShader: 'varying vec3 n;void main(){mat4 m=modelViewMatrix;\n#ifdef USE_INSTANCING\nm=m*instanceMatrix;\n#endif\nn=mat3(m)*normal;gl_Position=projectionMatrix*m*vec4(position,1.);}',
       fragmentShader: 'varying vec3 n;uniform float id;void main(){vec3 m=normalize(n);if(!gl_FrontFacing)m=-m;gl_FragColor=vec4(m*.5+.5,id);}'
     });
     let i = 0;

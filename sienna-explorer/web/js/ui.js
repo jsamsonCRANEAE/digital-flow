@@ -1,6 +1,9 @@
-// The control panel: Van, Stories, Look and Parts tabs.
+// The control panel: Van, Wrench, Stories, Look and Parts tabs.
 import { SRC, SRC_COL } from './van.js';
 import { STORIES, VIEWS } from './stories.js';
+import { FLUID } from './shop.js';
+import { Trace } from './trace.js';
+import { sound } from './sound.js';
 
 export const $ = s => document.querySelector(s);
 export function h(tag, at = {}, ...kids) {
@@ -28,7 +31,7 @@ export class UI {
     this.sys = '';
     try { this.meas = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { this.meas = {}; }
     app.van.measured = this.meas;
-    const tabs = [['van', 'Van'], ['stories', 'Stories'], ['look', 'Look'], ['parts', 'Parts']];
+    const tabs = [['van', 'Van'], ['wrench', 'Wrench'], ['stories', 'Stories'], ['look', 'Look'], ['parts', 'Parts']];
     $('#tabs').append(...tabs.map(([k, t]) => h('button', { type: 'button', role: 'tab', id: 'tab-' + k, 'data-k': k, 'aria-controls': 'body', onclick: () => this.open(k) }, t)));
     $('#tabs').addEventListener('keydown', e => {
       const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
@@ -39,6 +42,8 @@ export class UI {
       e.preventDefault();
     });
     $('#body').setAttribute('role', 'tabpanel');
+    $('#rays').onclick = () => this.rays(!this.app.trace.on);
+    if (!Trace.able(app.renderer)) $('#rays').remove();
     $('#mode').append(...[['walk', 'Walk'], ['orbit', 'Orbit']].map(([k, t]) => h('button', { type: 'button', 'data-k': k, onclick: () => app.mode(k) }, t)));
     this.sheet = matchMedia('(max-width:820px)').matches ? 'half' : 'full';
     $('#grip').addEventListener('click', () => this.setSheet(this.sheet === 'min' ? 'half' : 'min'));
@@ -57,6 +62,8 @@ export class UI {
   open(k) {
     const same = k === this.tab;
     this.tab = k;
+    if (k === 'wrench' && this.app.story) this.app.stop(true);
+    if (k === 'wrench' || k === 'van' || k === 'stories') this.app.shop.enter(k === 'wrench');
     if (this.sheet === 'min') this.setSheet('half');
     document.querySelectorAll('#tabs button').forEach(b => { const on = b.dataset.k === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
     $('#body').setAttribute('aria-labelledby', 'tab-' + k);
@@ -105,6 +112,108 @@ export class UI {
     ];
   }
 
+  // ---- ray tracing -----------------------------------------------------------------------------------------------
+  rays(on) {
+    const { trace } = this.app;
+    if (on && this.app.look.style !== 'photo') this.app.style('photo');
+    trace.set(on);
+    const e = $('#trace');
+    e.hidden = !on;
+    e.querySelector('button').onclick = () => this.savePicture();
+    $('#hint').classList.toggle('off', on);
+    $('#rays')?.setAttribute('aria-pressed', String(on));
+    if (this.tab === 'look') this.draw();
+  }
+  traceNote(t) {
+    const e = $('#trace'), { trace } = this.app;
+    e.querySelector('p').textContent = t;
+    e.querySelector('i').style.width = 100 * Math.min(1, trace.samples / 600) + '%';
+    e.querySelector('button').disabled = trace.samples < 8;
+  }
+  savePicture() {
+    const { trace, renderer } = this.app;
+    if (trace.samples < 1) return;
+    trace.paint(renderer);
+    renderer.domElement.toBlob(b => {
+      const a = h('a', { href: URL.createObjectURL(b), download: 'sienna-ray-traced.png' });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      this.toast('Picture saved to your downloads.');
+    }, 'image/png');
+  }
+
+  // ---- Wrench: the mechanic simulator --------------------------------------------------------------------------------
+  work = {
+    busy: () => { if (this.tab === 'wrench') this.draw(); },
+    step: (id, n, of) => { this.at = { id, n, of }; if (this.tab === 'wrench') this.draw(); }
+  };
+  wrench() {
+    const { shop, van } = this.app, name = id => id === '@engine' ? 'Lift the engine out' : van.get(id).name;
+    const list = (ids, max = 6) => h('div', { class: 'list' }, ids.slice(0, max).map(id => h('button', { type: 'button', onclick: () => this.app.select(id, true) }, name(id))), ids.length > max ? h('p', { class: 'sub', style: 'padding:8px' }, `and ${ids.length - max} more`) : null);
+    const count = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+    if (shop.task) {
+      const a = this.at;
+      return [h('div', { class: 'stack' }, h('p', { class: 'sub', role: 'status' }, a ? `${a.n} of ${a.of}` : 'Working'), h('h2', {}, a ? name(a.id) : van.selected ? name(van.selected) : 'Working'),
+        a ? h('div', { class: 'prog solid' }, h('i', { style: `width:${100 * a.n / a.of}%` })) : null,
+        h('button', { type: 'button', class: 'btn', onclick: e => { shop.stop(); e.currentTarget.disabled = true; } }, 'Stop after this part'))];
+    }
+    this.at = null;
+    const off = shop.taken.length, held = shop.held, id = van.selected, out = [];
+    if (shop.job && !id) out.push(...this.jobCard(shop.job, name));
+    else if (id) out.push(...this.bench(van.get(id), name, list, count));
+    else {
+      const saved = off ? [] : shop.saved();
+      out.push(h('p', {}, 'Click any part on the van to see what holds it. Click a ringed bolt to undo just that one.'),
+        saved.length ? h('button', { type: 'button', class: 'btn', onclick: () => { shop.restore(saved); this.draw(); } }, `Pick up where you left off (${count(saved.length, 'part')} off)`) : null,
+        h('div', {}, h('h3', {}, 'Jobs'), h('div', { class: 'list' }, shop.data.jobs.map(j => { const n = shop.jobLeft(j).length; return h('button', { type: 'button', onclick: () => { shop.job = j; this.draw(); $('#body').scrollTop = 0; } }, j.name, h('small', {}, n ? count(n, 'step') : 'Done')); }))));
+    }
+    if (off) out.push(h('div', {}, h('h3', {}, `${count(off, 'part')} off the van`), id ? null : list([...shop.taken].reverse(), 5), h('button', { type: 'button', class: 'btn wide', onclick: () => shop.allBack() }, 'Put everything back on')));
+    out.push(h('div', {}, h('h3', {}, 'Tool in your hand'), h('div', { class: 'stack' },
+      h('select', { 'aria-label': 'Tool in your hand', onchange: e => { shop.hold(e.target.value || null); this.draw(); } }, h('option', { value: '' }, 'Pick the right one for me'), Object.entries(shop.tools).filter(([k]) => k !== 'hand').map(([k, t]) => h('option', { value: k, selected: k === held }, t.name))),
+      h('p', { class: 'sub' }, held ? shop.tools[held].use + '.' : 'You can also click a tool on the wall by the workbench to pick it up.'))));
+    const sw = (on, t, sub, fn) => h('button', { type: 'button', class: 'switch', role: 'switch', 'aria-checked': String(on), onclick: () => { fn(!on); shop.look(); this.app.touch(); this.draw(); } }, h('span', {}, t, h('small', {}, sub)));
+    out.push(h('div', {}, sw(shop.rules, 'Real shop rules', shop.rules ? 'The tool must fit, and parts come off in order' : 'Off: any tool takes off any part, in any order', v => { shop.rules = v; }),
+      sw(sound.on, 'Sound', 'Ratchet, impact gun, clips', v => { sound.on = v; })));
+    out.push(h('p', { class: 'sub' }, 'Socket sizes and bolt counts are typical for a Toyota of this age. They were not checked against the repair manual, so do not order or torque from this page.'));
+    return out;
+  }
+
+  jobCard(j, name) {
+    const { shop, van } = this.app, left = shop.jobLeft(j), nxt = left[0];
+    const leave = h('button', { type: 'button', class: 'btn', style: 'align-self:flex-start', onclick: () => { shop.job = null; this.draw(); } }, 'All jobs');
+    if (!nxt) return [h('div', { class: 'stack' }, leave, h('h2', {}, j.name), h('p', {}, j.id === 'engine' ? 'The engine is on the crane. Keep going if you like: every part on it still comes off.' : 'It is off. Put everything back on when you have had a look.'))];
+    return [h('div', { class: 'stack' }, leave, h('h2', {}, j.name), h('p', { class: 'sub' }, `${left.length} step${left.length > 1 ? 's' : ''} left`)),
+      h('ol', { class: 'steps' }, left.slice(0, 7).map((id, i) => h('li', { class: i ? '' : 'on' }, h('button', { type: 'button', onclick: () => id === '@engine' ? shop.goSee(id) : this.app.select(id, true) }, name(id), id === '@engine' ? null : h('small', {}, this.holds(id)))))),
+      left.length > 7 ? h('p', { class: 'sub' }, `Then ${left.length - 7} more.`) : null,
+      h('div', { class: 'grid' }, h('button', { type: 'button', class: 'btn go', onclick: () => shop.doChain([nxt]) }, 'Do the next step'), h('button', { type: 'button', class: 'btn', onclick: () => shop.doChain(left) }, 'Do the whole job'))];
+  }
+  holds(id) {
+    const { shop, van } = this.app, g = shop.svc(id).fx, n = van.get(id).fx.length;
+    const t = [...new Set(g.map(x => shop.toolName(x)))];
+    return t.length === 1 ? (g[0].t === 'hand' ? 'By hand' : `${n} × ${t[0]}`) : t.slice(0, 2).join(' and ');
+  }
+
+  bench(p, name, list, count) {
+    const { shop, van } = this.app, s = shop.svc(p.id), off = shop.isOff(p.id), block = off ? [] : shop.blockers(p.id), wait = off ? shop.waiting(p.id) : [];
+    const left = shop.left(p.id).length, chain = block.length && shop.rules ? shop.chain([p.id]) : [], fluid = !off && s.prep && !shop.drained.has(s.prep) ? FLUID[s.prep] : null;
+    const kind = { lug: 'nut', hex: 'bolt', screw: 'screw', clip: 'clip', clamp: 'clamp', flare: 'line nut', plug: 'plug', weld: 'weld' };
+    const rows = s.fx.map((g, gi) => { const L = p.fx.filter(f => f.gi === gi), n = L.filter(f => f.u < 1).length, w = kind[g.k];
+      return h('li', { class: off || !n ? 'done' : '' }, h('b', {}, w ? `${L.length} ${w}${L.length > 1 ? 's' : ''}` : s.self ? 'Unscrews' : 'Lifts off'), h('span', {}, shop.toolName(g)), h('small', {}, off || !n ? 'Undone' : n < L.length ? `${n} left` : '')); });
+    return [
+      h('div', { class: 'stack' }, h('button', { type: 'button', class: 'btn', style: 'align-self:flex-start', onclick: () => this.app.select(null) }, shop.job ? 'Back to the job' : 'Back'), h('h2', { id: 'parttitle', tabindex: '-1' }, p.name),
+        h('p', {}, off ? 'It is off the van.' : p.fn ?? ''), s.warn ? h('p', { class: 'warn' }, s.warn) : null, s.note ? h('p', { class: 'sub' }, s.note) : null),
+      h('div', {}, h('h3', {}, 'What holds it'), h('ul', { class: 'fx' }, rows), s.tq ? h('p', { class: 'sub', style: 'margin-top:8px' }, `Tighten to ${s.tq[0]} N·m (${s.tq[1]} ft·lbf), per the owner’s manual.`) : null,
+        fluid ? h('p', { class: 'sub', style: 'margin-top:8px' }, `${fluid[1]} first. ${fluid[2]}`) : null),
+      block.length && shop.rules ? h('div', {}, h('h3', {}, 'In the way'), list(block)) : null,
+      wait.length && shop.rules ? h('div', {}, h('h3', {}, 'Goes back on before this'), list(wait)) : null,
+      h('div', { class: 'grid' },
+        off ? h('button', { type: 'button', class: 'btn go', disabled: wait.length > 0 && shop.rules, onclick: () => shop.tryBack(p.id) }, 'Put it back')
+          : chain.length > 1 ? h('button', { type: 'button', class: 'btn go', onclick: () => shop.doChain(chain) }, `Clear the way and take it off (${count(chain.length, 'part')})`)
+            : h('button', { type: 'button', class: 'btn go', onclick: () => shop.doOne(p.id) }, left < p.fx.length ? 'Finish taking it off' : 'Take it off'),
+        h('button', { type: 'button', class: 'btn', onclick: () => shop.goSee(p.id) }, 'Go to it'))
+    ];
+  }
+
   stories() {
     const { story, step } = this.app;
     if (!story) {
@@ -122,7 +231,8 @@ export class UI {
       h('div', { class: 'nav' },
         h('button', { type: 'button', class: 'btn', onclick: () => step ? this.app.goStep(step - 1) : this.app.stop() }, step ? 'Back' : 'Leave'),
         last ? null : h('button', { type: 'button', class: 'btn go', onclick: () => this.app.goStep(step + 1) }, 'Next'),
-        step ? h('button', { type: 'button', class: last ? 'btn go' : 'btn', onclick: () => this.app.stop() }, last ? 'Finish' : 'Leave') : null))];
+        step ? h('button', { type: 'button', class: last ? 'btn go' : 'btn', onclick: () => this.app.stop() }, last ? 'Finish' : 'Leave') : null,
+        s.job ? h('button', { type: 'button', class: 'btn', onclick: () => { const j = this.app.shop.data.jobs.find(j => j.id === s.job); this.open('wrench'); this.app.shop.job = j; this.draw(); } }, 'Do it yourself') : null))];
   }
 
   gasKey() {
@@ -149,6 +259,8 @@ export class UI {
       h('div', {},
         sw(van.xray, 'See through the body', 'Panels and glass turn to outlines', v => { van.xray = v; van.look(); }),
         sw(van.truth, 'Truth colors', 'Shows where each size came from', v => { van.truth = v; van.look(); this.draw(); }),
+        look.style === 'photo' && Trace.able(this.app.renderer) ? sw(this.app.trace.on, 'Ray tracing', 'Real light, bounce by bounce. Hold still and it sharpens. Needs a strong graphics chip', v => this.rays(v)) : null,
+        this.app.trace.on ? sw(this.app.trace.blur, 'Camera blur', 'Keeps the middle sharp, like a photo lens', v => { this.app.trace.blur = v; this.app.trace.state = 'wait'; }) : null,
         look.style === 'photo' ? sw(look.ao, 'Soft corner shadows', 'Looks better, runs slower', v => { look.ao = v; this.app.touch(); }) : null),
       van.truth ? h('div', { class: 'stack' }, h('div', { class: 'key' }, Object.keys(SRC).filter(k => count[k]).flatMap(k => [h('i', { style: 'background:' + SRC_COL[k] }), h('span', {}, SRC[k]), h('b', {}, String(count[k]))])),
         h('p', { class: 'sub' }, 'Measure a part on your own van and enter it on the Parts tab. It turns green here.'),
@@ -159,7 +271,7 @@ export class UI {
       h('div', {}, h('h3', {}, 'Paint'), h('div', { class: 'sw' }, PAINTS.map(([n, c, m, two], i) => h('button', { type: 'button', 'aria-label': n, title: n, 'aria-pressed': String(this.app.paint === i), style: `background:${two ? `linear-gradient(${css(c)} 0 62%,#b3a78c 62%)` : css(c)}`, onclick: () => { this.app.paint = i; van.paint(c, m, two); this.draw(); } }))))
     ];
   }
-  wearText() { const y = Math.round(this.app.wear * 23); return y ? `${y} year${y > 1 ? 's' : ''} of use` : 'Showroom'; }
+  wearText() { const y = Math.round(this.app.wear * 23); return y ? `${y} year${y > 1 ? 's' : ''} of hard use` : 'Clean, lightly used'; }
 
   parts() {
     const { van } = this.app, sel = van.selected && van.get(van.selected);

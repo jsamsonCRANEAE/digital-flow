@@ -8,13 +8,13 @@ from mathutils import Vector
 import materials
 
 ROOT = Path(__file__).resolve().parent.parent
-MODS = ['body', 'engine', 'chassis', 'interior', 'spare']
+MODS = ['body', 'engine', 'chassis', 'bay', 'interior', 'spare']
 HINGE = {  # pivot, axis, full travel (degrees) or slide vector
     'hood': dict(p=(.19, 0, 1.03), axis=1, deg=48), 'hatch': dict(p=(3.49, 0, 1.585), axis=1, deg=-84),
     'door_r': dict(p=(.42, .90, .9), axis=2, deg=52), 'door_l': dict(p=(.42, -.90, .9), axis=2, deg=-52),
     'slide_r': dict(p=(0, 0, 0), slide=(1.02, .115, 0)), 'slide_l': dict(p=(0, 0, 0), slide=(1.02, -.115, 0))}
 CTRL = {'explode': (0, 1), 'hood': (0, 1), 'hatch': (0, 1), 'doors': (0, 1), 'slides': (0, 1), 'lift': (0, 1.85)}
-PROP_TIP, PROP_OPEN = (Vector((-.715, .27, .785)), Vector((-.410, -.60, 1.610)))
+PROP_TIP, PROP_OPEN = Vector((-.715, -.220, .806)), Vector((-.467, .470, 1.500))
 
 
 def load():
@@ -115,23 +115,74 @@ def build(garage=True):
     return sc, ctrl, parts, room, lift
 
 
-def cycles(sc, res=(1920, 1080), spp=96):
+def cycles(sc, res=(1920, 1080), spp=96, film=False):
+    """Render settings. Stills get the full budget. film=True trims what a moving frame does not need, because every frame has to
+    fit in well under half a minute on four CPU threads."""
     sc.render.engine = 'CYCLES'
     c = sc.cycles
-    c.samples, c.use_denoising, c.adaptive_threshold = spp, True, .02
-    c.max_bounces, c.transparent_max_bounces, c.glossy_bounces, c.diffuse_bounces = 7, 16, 4, 4
+    c.samples, c.use_denoising, c.use_adaptive_sampling = spp, True, True
+    c.adaptive_threshold, c.adaptive_min_samples = (.05, max(4, spp // 2)) if film else (.012, max(8, spp // 3))
+    c.denoiser, c.denoising_input_passes, c.denoising_prefilter, c.denoising_quality = 'OPENIMAGEDENOISE', 'RGB_ALBEDO_NORMAL', 'ACCURATE', 'BALANCED' if film else 'HIGH'
+    c.max_bounces, c.glossy_bounces, c.diffuse_bounces, c.transmission_bounces, c.transparent_max_bounces = (4, 3, 2, 3, 10) if film else (8, 5, 4, 6, 20)
     c.caustics_reflective = c.caustics_refractive = False
-    c.sample_clamp_indirect = 6
+    c.sample_clamp_indirect, c.sample_clamp_direct = (3, 24) if film else (6, 60)
+    c.blur_glossy = .6
+    c.light_sampling_threshold = .03
     sc.render.resolution_x, sc.render.resolution_y = res
+    sc.render.resolution_percentage = 100
     sc.render.use_persistent_data = True
     sc.view_settings.view_transform = 'AgX'
-    sc.view_settings.look = 'AgX - Medium High Contrast'
+    sc.view_settings.look = 'AgX - High Contrast'
     sc.view_settings.exposure = .9
     w = bpy.data.worlds.new('w')
     sc.world = w
     w.use_nodes = True
     w.node_tree.nodes['Background'].inputs[0].default_value = (.5, .6, .75, 1)
     w.node_tree.nodes['Background'].inputs[1].default_value = .05
+
+
+def kelvin(k):
+    """Linear RGB of a black body, scaled to a peak of 1 (Tanner Helland's fit)."""
+    t = k / 100
+    r = 255 if t <= 66 else 329.7 * (t - 60) ** -.1332
+    g = 99.47 * math.log(t) - 161.12 if t <= 66 else 288.12 * (t - 60) ** -.0755
+    b = 255 if t >= 66 else 0 if t <= 19 else 138.52 * math.log(t - 10) - 305.04
+    c = np.clip(np.array([r, g, b]) / 255, 0, 1) ** 2.2
+    return tuple(float(q) for q in c / c.max())
+
+
+def softbox(sc, name, loc, tgt, size, watts, k=5200, spread=130):
+    """Rectangular area light that reflects as a panel but never shows in frame itself."""
+    l = bpy.data.lights.new(name, 'AREA')
+    l.shape, l.size, l.size_y = 'RECTANGLE', *size
+    l.energy, l.color, l.spread = watts, kelvin(k), math.radians(spread)
+    o = bpy.data.objects.new(name, l)
+    o.location = loc
+    o.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
+    o.visible_camera = False
+    sc.collection.objects.link(o)
+    return o
+
+
+def photo(sc, lamps=.34, sky=.9, key=300, rim=200, fill=20, work=0, work_at=(-1.55, -1.0, 2.05), work_to=(-.25, .05, .8), exposure=.30, side=-1):
+    """Light the workshop like a photograph. The ceiling strips and windows stay as the visible sources, turned down to leave room for
+    a large key from the open front corner, a cool rim from the back and, for close work, a small hard work light.
+    side picks which front corner the key stands in: -1 the driver's, 1 the passenger's."""
+    for n, e in (('g_lamp', 11 * lamps), ('g_sky', 5.5 * sky)):
+        m = bpy.data.materials.get(n)
+        if m:
+            b = next(q for q in m.node_tree.nodes if q.type == 'BSDF_PRINCIPLED')
+            b.inputs['Emission Strength'].default_value = e
+            b.inputs['Emission Color'].default_value = (*(kelvin(5400) if n == 'g_lamp' else kelvin(8500)), 1)
+    if key:
+        softbox(sc, 'key', (-3.6, 4.1 * side, 3.5), (.4, 0, .7), (2.6, 1.5), key, 5600)
+    if rim:
+        softbox(sc, 'rim', (6.2, -3.7 * side, 3.6), (1.4, .2, 1.0), (.7, 3.0), rim, 7600)
+    if fill:
+        softbox(sc, 'fill', (-4.6, -3.4 * side, 2.2), (.4, .3, .9), (2.4, 2.4), fill, 6500, 180)
+    if work:
+        softbox(sc, 'work', work_at, work_to, (.34, .20), work, 4700, 150)
+    sc.view_settings.exposure = exposure
 
 
 def camera(sc, loc, tgt, lens=35, dof=None, fstop=4):

@@ -28,7 +28,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
 
   if (only !== 'phone') {
     const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 } });
-    ok(await p.evaluate(() => sienna.van.parts.size === 264 && !sienna.van.missing.length), 'all 264 parts load');
+    ok(await p.evaluate(() => sienna.van.parts.size === 287 && !sienna.van.missing.length), 'all 287 parts load');
     const len = await p.evaluate(() => { const b = sienna.van.box(['bumper_f', 'bumper_r']); return b.max.x - b.min.x; });
     ok(Math.abs(len - 4.93) < .01, 'overall length is the published 4,930 mm', String(len));
     const ht = await p.evaluate(() => sienna.van.box(['roof_rail_l']).max.y);
@@ -62,6 +62,44 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     ok(await p.evaluate(() => sienna.van.box(['roof']).min.y > 2.8), 'the exploded view lifts the roof clear');
     await p.getByRole('button', { name: 'Put everything back' }).click(); await run(5);
     ok(await p.evaluate(() => [...sienna.van.parts.values()].every(q => q.group.position.distanceTo(q.org) < 1e-4)), 'every part returns to its place');
+
+    // the mechanic simulator: right tool, right order, and everything goes back
+    await p.click('#tab-wrench'); await run(.2);
+    ok(await p.evaluate(() => { const S = sienna.shop.data.parts; return [...sienna.van.parts.keys()].every(k => S[k].fx.length && S[k].v && S[k].fx.every(f => sienna.shop.tools[f.t])); }), 'every part has fasteners, a tool from the shop and a place to stand');
+    await p.evaluate(() => sienna.select('wheel_fr', true)); await run(3);
+    await p.evaluate(() => sienna.shop.doOne('wheel_fr'));
+    ok(await p.evaluate(() => !sienna.shop.task && /Lug nuts/.test(document.querySelector('#toast').textContent)), 'the wheel will not come off before its nuts');
+    await p.evaluate(() => { sienna.select('lugs_fr', true); sienna.shop.hold('phillips'); sienna.shop.doOne('lugs_fr'); });
+    ok(await p.evaluate(() => !sienna.shop.task && /does not fit/.test(document.querySelector('#toast').textContent)), 'a screwdriver does not fit a wheel nut');
+    await p.evaluate(() => sienna.shop.hold(null)); await run(3);
+    const nut = await p.evaluate(() => { const f = sienna.van.get('lugs_fr').fx[1], v = sienna.shop.world(f).p.project(sienna.camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; });
+    await p.mouse.click(...nut); await run(3);
+    ok(await p.evaluate(() => sienna.van.get('lugs_fr').fx.map(f => f.u).join()) === '0,1,0,0,0', 'clicking one nut undoes just that nut');
+    await p.getByRole('button', { name: 'Finish taking it off' }).click(); await run(9);
+    ok(await p.evaluate(() => sienna.shop.isOff('lugs_fr') && !sienna.shop.need('wheel_fr')), 'the other nuts follow, and the wheel is free');
+    await p.evaluate(() => { sienna.shop.rules = false; sienna.shop.hold('hammer'); sienna.select('alternator', true); }); await run(3);
+    await p.evaluate(() => sienna.shop.doOne('alternator')); await run(9);
+    ok(await p.evaluate(() => sienna.shop.isOff('alternator')), 'with the rules off, any tool takes off any part');
+    await p.evaluate(() => { sienna.shop.rules = true; sienna.shop.hold(null); sienna.shop.allBack(); }); await run(8);
+    const jobs = await p.evaluate(() => {
+      const a = sienna, sh = a.shop, bad = []; let t = performance.now() + 1e6;
+      const R = a.look.render, go = () => { let n = 0; while (sh.task && n++ < 5000) a.frame(t += 50); a.run(1); };
+      a.look.render = () => {}; a.van.quick = true;
+      for (const j of sh.data.jobs) {
+        const list = sh.jobLeft(j);
+        for (const id of list) if (id !== '@engine') for (const q of sh.svc(id).needs) if (list.includes(q) && list.indexOf(q) > list.indexOf(id)) bad.push(j.id + ': ' + id + ' before ' + q);
+        sh.doChain(list); go();
+        if (sh.jobLeft(j).length) bad.push(j.id + ': unfinished ' + sh.jobLeft(j).slice(0, 4));
+        const box = [...a.van.off].filter(([k, o]) => o.goal).map(([k, o]) => sh.hull(k).translate(o.spot).expandByScalar(-.01));
+        for (let i = 0; i < box.length; i++) for (let k = i + 1; k < box.length; k++) if (box[i].intersectsBox(box[k])) bad.push(j.id + ': parts pile up');
+        sh.allBack(); go();
+        if (sh.taken.length || a.van.off.size) bad.push(j.id + ': not put back');
+      }
+      a.look.render = R; a.van.quick = false;
+      return bad;
+    });
+    ok(!jobs.length, 'all jobs run to the end in a workable order and go back together', jobs.slice(0, 5).join('; '));
+    await p.getByRole('tab', { name: 'Van' }).click(); await p.getByRole('button', { name: 'Put everything back' }).click(); await run(5);
 
     // stories: every step, forward and back
     const st = await p.evaluate(async () => {
@@ -115,6 +153,19 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     ok(await p.locator('.key b').first().textContent() !== '', 'truth colors show a count');
     await p.focus('#tab-look'); await p.keyboard.press('ArrowRight');
     ok(await p.evaluate(() => document.activeElement.id) === 'tab-parts', 'arrow keys move between tabs');
+    // ray tracing: one pass of the real model, on screen, then off again
+    await p.setViewportSize({ width: 320, height: 200 });
+    const rt = await p.evaluate(async () => {
+      const a = sienna, T = a.trace; a.renderer.setAnimationLoop(null); a.reset(); for (let i = 0, t = performance.now(); i < 60; i++) a.frame(t += 50);
+      await T.set(true); T.build(); T.view(); T.pt.tiles.set(1, 1);
+      for (let i = 0; i < 900 && T.pt.samples < 1; i++) { T.pt.renderSample(); if (T.pt.isCompiling) await new Promise(r => setTimeout(r, 100)); }
+      T.samples = T.pt.samples; T.paint(a.renderer);
+      const gl = a.renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, d = new Uint8Array(w * h * 4);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, d);
+      let sum = 0, red = 0; for (let i = 0; i < d.length; i += 4) { sum += d[i] + d[i + 1] + d[i + 2]; if (d[i] > 60 && d[i] > 2 * d[i + 1]) red++; }
+      const n = T.samples; T.set(false); return { tris: T.tris, n, mean: sum / w / h / 3, red };
+    });
+    ok(rt.tris > 5e5 && rt.n >= 1 && rt.mean > 40 && rt.mean < 215 && rt.red > 100, 'ray tracing draws the lit van', JSON.stringify(rt));
     ok(!errs.length, 'no errors in the console', errs.join(' | '));
   }
 
@@ -123,7 +174,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
       const { p, errs, run } = await open({ viewport: { width: w, height: hh }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
       ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${w}x${hh}: no sideways scroll`);
       const small = [];
-      for (const t of ['van', 'stories', 'look', 'parts']) {
+      for (const t of ['van', 'wrench', 'stories', 'look', 'parts']) {
         await p.tap('#tab-' + t); await run(.1);
         small.push(...await p.evaluate(t => [...document.querySelectorAll('button,input,select')].filter(e => e.offsetParent && e.id !== 'grip' && !e.closest('dialog')).map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.height < 43.5 || r.left < -1 || r.right > innerWidth + 1).map(([e, r]) => `${t}:${e.textContent || e.id}:${Math.round(r.height)}`), t));
       }

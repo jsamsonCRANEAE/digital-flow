@@ -2,7 +2,8 @@
 from registry import *
 
 BORE, STROKE, ROD, DECK = .0875, .083, .146, .212
-XC, ZC = -.175, .425                        # crankshaft centreline
+XC, ZC = -.175, .425                        # crankshaft centreline while modelling
+SHIFT = np.array([.068, -.067, .045])        # moves the finished engine to where the reference photo puts it (see place in van, below)
 S30, C30 = .5, math.sqrt(3) / 2
 CYL_Y = {1: .335, 3: .230, 5: .125, 2: .297, 4: .192, 6: .087}
 bank_of = lambda n: 1 if n % 2 else -1      # +1 rear bank (1-3-5), -1 front bank (2-4-6)
@@ -92,16 +93,16 @@ for n in range(1, 7):
     Rr = np.column_stack([np.cross([0, 1, 0], d), [0, 1, 0], d])
     E(f'rod_{n}', f'Connecting rod {n}', [(place(rod, pin(n), Rr), 'alu')], tuple(A(b) * .10 + V(0, 0, -.13)), tag=dict(anim='rod', **k), fn='Links the piston to the crankshaft.', note='Rod length of 146 mm is estimated.')
 
-pan = M.batch_hull([rbox((XC, .20, ZC - .085), (.26, .385, .03), .008), rbox((XC + .01, .16, .232), (.20, .27, .03), .014)])
-pan = pan - M.batch_hull([rbox((XC, .20, ZC - .066), (.235, .36, .03), .008), rbox((XC + .01, .16, .240), (.18, .25, .028), .012)]) + rbox((XC, .2, ZC - .0745), (.285, .405, .008), .003)
-pan -= rbox((XC, .20, ZC - .070), (.23, .355, .03), .008)
-E('oil_pan', 'Oil pan', [(pan, 'dark_steel'), (cyl((XC + .10, .10, .238), (XC + .125, .10, .238), .011, n=6), 'brass')], (0, 0, -.52), fn='Reservoir for the engine oil, with the drain plug at its low point.')
-pick = U(pipe([(XC + .03, .33, ZC - .05), (XC + .03, .27, ZC - .09), (XC + .01, .20, .30), (XC + .01, .17, .258)], .009, 10), cyl((XC + .01, .17, .262), (XC + .01, .17, .250), .030, .034, 28))
+pan = M.batch_hull([rbox((XC - .020, .188, ZC - .085), (.220, .360, .03), .008), rbox((XC - .030, .16, .232), (.150, .27, .03), .014)])
+pan = pan - M.batch_hull([rbox((XC - .020, .188, ZC - .066), (.200, .34, .03), .008), rbox((XC - .030, .16, .240), (.130, .25, .028), .012)]) + rbox((XC, .188, ZC - .0745), (.270, .370, .008), .003)
+pan -= rbox((XC - .010, .188, ZC - .070), (.20, .335, .03), .008)
+E('oil_pan', 'Oil pan', [(pan, 'dark_steel'), (cyl((XC - .030, .032, .238), (XC - .030, .014, .238), .011, n=6), 'brass')], (0, 0, -.52), fn='Reservoir for the engine oil, with the drain plug at its low point.')
+pick = U(pipe([(XC + .03, .33, ZC - .05), (XC + .03, .27, ZC - .09), (XC - .02, .20, .30), (XC - .03, .17, .258)], .009, 10), cyl((XC - .03, .17, .262), (XC - .03, .17, .250), .030, .034, 28))
 E('oil_pickup', 'Oil pickup and strainer', [(pick, 'steel')], (.10, 0, -.42), fn='Draws oil from the pan through a mesh screen.')
 opump = U(cyl((XC, .394, ZC), (XC, .412, ZC), .062, n=40), rbox((XC, .403, ZC - .055), (.17, .018, .05), .006)) - cyl((XC, .3, ZC), (XC, .5, ZC), .021, n=24)
 E('oil_pump', 'Oil pump', [(opump, 'alu')], (0, .16, -.12), fn='Driven straight off the crankshaft; pushes oil to every bearing.')
-filt = U(rev([(0, 0), (.032, 0), (.033, .004), (.033, .070), (.029, .080), (0, .082)], (XC - .135, .10, .400), (-.75, 0, -.66), 40))
-E('oil_filter', 'Oil filter', [(filt, 'white')], (-.32, 0, -.14), fn='Spin-on filter. Replaced at every oil change.', note='Position estimated.')
+filt = U(rev([(0, 0), (.032, 0), (.033, .004), (.033, .070), (.029, .080), (0, .082)], (-.365, .205, .432), (-.62, 0, -.78), 40))
+E('oil_filter', 'Oil filter', [(filt, 'blue')], (-.32, 0, -.14), fn='Spin-on filter. Replaced at every oil change.', src='pho', note='The photo shows something blue under the front manifold, where this filter sits.')
 flex = rev([(.014, 0), (.150, 0), (.150, .003), (.014, .003)], (XC, -.022, ZC), (0, 1, 0), 72) - U([cyl((XC + .085 * math.cos(a), -.05, ZC + .085 * math.sin(a)), (XC + .085 * math.cos(a), 0, ZC + .085 * math.sin(a)), .017, n=20) for a in np.linspace(0, 2 * np.pi, 7)[:-1]])
 flex += rev([(.148, -.004), (.157, -.004), (.157, .008), (.148, .008)], (XC, -.022, ZC), (0, 1, 0), 96)
 E('flexplate', 'Flex plate and ring gear', [(flex, 'steel')], (0, -.16, 0), tag=dict(anim='crank', c=[XC, 0, ZC]), fn='Bolts the crankshaft to the torque converter. The starter engages its rim.')
@@ -142,8 +143,8 @@ for b in both_b:
     cov -= U([cyl(bk(b, .30, 0, y), bk(b, .40, 0, y), .0145, n=20) for y in ys])
     g = [(cov, 'alu_rough')]
     if b < 0:
-        g.append((U(cyl(bk(b, .366, .028, .036), bk(b, .394, .028, .036), .021, n=28), bbox(b, .399, .028, .036, (.034, .012, .012), .004)), 'plastic'))
-    E(f'valve_cover_{sd[b]}', f'Valve cover, {nm[b]} bank', g, tuple(a * .92), fn='Keeps oil on the camshafts.' + (' The oil filler cap is on this one.' if b < 0 else ''))
+        g.append((U(cyl(bk(b, .366, .018, .072), bk(b, .392, .018, .072), .021, n=28)), 'plastic'))
+    E(f'valve_cover_{sd[b]}', f'Valve cover, {nm[b]} bank', g, tuple(a * .92), fn='Keeps oil on the camshafts.' + (' The oil filler neck is on this one.' if b < 0 else ''))
 for n, y in CYL_Y.items():
     b = bank_of(n)
     pl = [(U(cyl(bk(b, .246, 0, y), bk(b, .262, 0, y), .0085, n=6), cyl(bk(b, .220, 0, y), bk(b, .246, 0, y), .0065, n=16), cyl(bk(b, .2155, 0, y), bk(b, .221, 0, y), .0013, n=8)), 'steel'), (cyl(bk(b, .262, 0, y), bk(b, .296, 0, y), .0052, n=16), 'ceramic'), (cyl(bk(b, .296, 0, y), bk(b, .303, 0, y), .003, n=12), 'machined')]
@@ -178,6 +179,8 @@ def tcover(c):
     return ext(c, .4430, .4465, 'xz') + ext(c - off(c, -.0035), .408, .445, 'xz')
 uc = tcover(up_cs) - box((XC, .42, .600), (.29, .05, .02))
 lc = tcover(lo_cs) - box((XC, .42, .598), (.27, .06, .02)) - cyl((XC, .3, ZC), (XC, .6, ZC), .026, n=24)
+ic = ext(off(up_cs, -.012), .3925, .3952, 'xz') - U(box((XC, .39, .56), (.4, .05, .13)), *[cyl((CAMS[b][0], .3, CAMS[b][1]), (CAMS[b][0], .5, CAMS[b][1]), .034, n=32) for b in both_b])
+E('timing_cover_i', 'Inner timing cover', [(ic, 'plastic')], (0, .13, .10), fn='Back plate behind the cam pulleys. It keeps oil and grit off the belt from the engine side.', note='Shape is estimated.')
 E('timing_cover_u', 'Upper timing cover', [(uc, 'plastic')], (0, .56, .16), fn='Keeps dirt off the belt.')
 E('timing_cover_l', 'Lower timing cover', [(lc, 'plastic')], (0, .56, -.06), fn='Sits behind the crankshaft pulley.')
 cp = rev([(.012, 0), (.068, 0), (.072, .003), (.069, .006), (.072, .009), (.069, .012), (.072, .015), (.069, .018), (.072, .021), (.060, .022), (.056, .012), (.030, .010), (.026, .020), (.012, .020)], (XC, .4485, ZC), (0, 1, 0), 64) + cyl((XC, .445, ZC), (XC, .474, ZC), .0135, n=6)
@@ -192,7 +195,7 @@ alt += U(rbox((ALT[0] + .02, .39, ALT[1] - .070), (.03, .06, .025), .005), rbox(
 E('alternator', 'Alternator', [(alt, 'alu'), (pul(ALT, .029), 'steel')], (-.50, .22, .16), system='Electrical', fn='Charges the battery and runs the electrics while the engine turns.')
 comp = U(rev([(0, 0), (.050, 0), (.056, .006), (.056, .15), (.045, .158), (0, .158)], (AC_[0], .275, AC_[1]), (0, 1, 0), 40), rbox((AC_[0] + .01, .33, AC_[1] + .058), (.055, .08, .03), .008), *[rbox((AC_[0] + .05, y, AC_[1]), (.05, .022, .035), .006) for y in (.30, .40)])
 E('ac_compressor', 'A/C compressor', [(comp, 'alu_rough'), (rev([(.008, 0), (.058, 0), (.058, .032), (.008, .032)], (AC_[0], .4385, AC_[1]), (0, 1, 0), 40), 'dark_steel')], (-.46, .20, -.14), system='Cooling', fn='Pumps refrigerant for the air conditioning. Its clutch cycles on and off.')
-psp = U(cyl((PS[0], .375, PS[1]), (PS[0], .447, PS[1]), .042, n=32), cyl((PS[0], .360, PS[1]), (PS[0], .377, PS[1]), .034, n=28), cyl((PS[0] - .01, .40, PS[1] + .03), (PS[0] - .01, .40, PS[1] + .065), .010, n=16))
+psp = U(cyl((PS[0], .398, PS[1]), (PS[0], .447, PS[1]), .042, n=32), cyl((PS[0], .390, PS[1]), (PS[0], .399, PS[1]), .034, n=28), cyl((PS[0] + .01, .420, PS[1] + .03), (PS[0] + .01, .420, PS[1] + .065), .010, n=16))
 E('ps_pump', 'Power steering pump', [(psp, 'alu_rough'), (pul(PS, .052), 'steel')], (.32, .30, .06), system='Suspension & steering', fn='Supplies hydraulic pressure to the steering rack.')
 E('belt_alt', 'Alternator and A/C belt', [(belt([(XC, ZC, .0735, 1), (*AC_, .0595, 1), (*ALT, .0305, 1)], .4505, .4660, .0045), 'belt')], (-.30, .92, .06), fn='Ribbed belt off the crank pulley.')
 E('belt_ps', 'Power steering belt', [(belt([(XC, ZC, .0735, 1), (*PS, .0535, 1)], .4500, .4600, .0045).translate([0, .0165, 0]), 'belt')], (.14, .96, .0), fn='Second ribbed belt off the crank pulley.')
@@ -216,35 +219,14 @@ for n, y in CYL_Y.items():
 E('injectors', 'Fuel injectors', [(U(inj), 'brass'), (U(conn), 'blue')], (0, 0, .70), system='Fuel & exhaust', fn='Six electric valves that spray a timed dose of fuel into each port.')
 fr = [rbox((XC + b * .092, .212, .772), (.018, .32, .018), .005) for b in both_b] + [pipe([(XC - .092, .385, .772), (XC - .06, .405, .776), (XC + .06, .405, .776), (XC + .092, .385, .772)], .005, 8)]
 E('fuel_rail', 'Fuel rails', [(U(fr), 'alu')], (0, 0, .82), system='Fuel & exhaust', fn='Hold pressurised fuel ready for the injectors.')
-pl = [M.batch_hull([rbox((XC + .035, .20, .870), (.150, .350, .052), .022, 10), rbox((XC + .030, .20, .850), (.18, .33, .03), .012, 10)])]
-for y in (.335, .297, .230, .192, .125, .087):
-    pl.append(pipe([(XC + .03, y, .855), (XC - .055, y, .868), (XC - .100, y, .845), (XC - .075, y, .800), (XC - .02, y, .765)], .0205, 14, 5))
-pl += [rbox((XC, .212, .768), (.150, .33, .014), .005), cyl((XC + .035, .03, .866), (XC + .035, .0, .866), .034, n=32), rbox((XC + .035, .002, .866), (.085, .010, .085), .008)]
-rib = [rbox((XC + .035, .20, .8975), (.085 - i * 0, .20, .0025), .001) for i in (0,)]
-E('plenum', 'Upper intake plenum', [(U(pl), 'plenum'), (U(rib), 'alu')], (0, 0, 1.16), fn='Shared air chamber. On many of these jobs it comes off first, to reach the rear spark plugs.')
-tb = U(cyl((XC + .035, -.004, .866), (XC + .035, -.070, .866), .036, n=36), rbox((XC + .035, -.036, .866), (.095, .030, .085), .008), cyl((XC + .085, -.036, .866), (XC + .108, -.036, .866), .024, n=28)) - cyl((XC + .035, .01, .866), (XC + .035, -.1, .866), .030, n=36)
-E('throttle_body', 'Throttle body', [(tb, 'alu'), (cyl((XC + .035, -.035, .866), (XC + .035, -.0365, .866), .0298, n=36), 'brass')], (0, -.30, 1.12), fn='The butterfly valve your right foot controls.')
-
-# ---- exhaust manifolds ------------------------------------------------------------------------------------------
-COLL = {1: V(.145, .165, .475), -1: V(-.520, .165, .445)}
-for b in both_b:
-    ys = [CYL_Y[n] for n in ((1, 3, 5) if b > 0 else (2, 4, 6))]
-    g = [pipe([bk(b, .252, .090, y), bk(b, .252, .118, y), COLL[b] + V(-b * .012, (y - .165) * .45, .075), COLL[b] + V(0, 0, .0)], [.0185, .0185, .0185, .021], 14, 5) for y in ys]
-    g += [cyl(COLL[b] + [0, 0, .02], COLL[b] - [0, 0, .035], .031, .026, 28), rbox(COLL[b] - [0, 0, .038], (.095, .075, .010), .004), bext(b, [(.0905, .228), (.0905, .278), (.0985, .278), (.0985, .228)], ys[2] - .035, ys[0] + .035, .002)]
-    E(f'exhaust_manifold_{sd[b]}', f'Exhaust manifold, {nm[b]} bank', [(U(g), 'rust')], (b * .42, 0, .02), system='Fuel & exhaust', fn='Collects hot exhaust from three cylinders.')
-    sh = pipe([bk(b, .285, .108, ys[2] - .02), bk(b, .285, .108, ys[0] + .02)], .012, 8, smooth=False)
-    s0 = [bk(b, .300, .105, 0), bk(b, .285, .140, 0), COLL[b] + V(b * .030, 0, .095), COLL[b] + V(b * .036, 0, .035)]
-    cc = [tuple(q[[0, 2]]) for q in s0] + [tuple((q + V(b * .0022, 0, .0012))[[0, 2]]) for q in s0[::-1]]
-    E(f'manifold_shield_{sd[b]}', f'Manifold heat shield, {nm[b]}', [(ext(cc, ys[2] - .025, ys[0] + .025, 'xz'), 'shield')], (b * .66, 0, .10), system='Fuel & exhaust', fn='Keeps radiant heat off hoses and wiring.')
-
 # ---- transaxle --------------------------------------------------------------------------------------------------
-DX, DZ = 0.0, .334
+DX, DZ = 0.0 - SHIFT[0], .334 - SHIFT[2]              # differential, on the front axle line once the engine is placed
 T = lambda pid, name, geo, en, **k: P(pid, name, 'Transmission', geo, en=en, ex=V(-.10, -.18, .45) + .55 * np.array(en, float), **k)
 bell = rev([(.150, 0), (.168, 0), (.168, .010), (.160, .014), (.150, .075), (.128, .125), (.118, .125), (.140, .070), (.150, .012)], (XC, .008, ZC), (0, -1, 0), 56)
 lobe = M.batch_hull([cyl((DX, -.030, DZ), (DX, -.115, DZ), .100, n=40), cyl((XC, -.05, ZC), (XC, -.115, ZC), .115, n=40)])
-case = U(M.batch_hull([cyl((XC, -.115, ZC), (XC, -.405, ZC), .118, n=44), cyl((XC + .12, -.115, ZC - .035), (XC + .12, -.36, ZC - .035), .075, n=36)]), lobe - cyl((XC, .02, ZC), (XC, -.112, ZC), .128, n=40), cyl((DX, -.10, DZ), (DX, -.235, DZ), .095, .070, 40), cyl((DX, -.02, DZ), (DX, -.245, DZ), .042, n=32),
-         *[rbox((XC, y, ZC), (.246, .010, .246), .004) ^ cyl((XC, y - .01, ZC), (XC, y + .01, ZC), .124, n=44) for y in (-.15, -.205, -.26, -.315, -.37)], M.batch_hull([rbox((XC + .02, -.26, ZC - .115), (.26, .26, .05), .012)]))
-case_hollow = U(cyl((XC, -.08, ZC), (XC, -.395, ZC), .108, n=40), cyl((DX, -.045, DZ), (DX, -.20, DZ), .082, n=36), cyl((DX, .05, DZ), (DX, -.3, DZ), .021, n=20), cyl((XC + .12, -.12, ZC - .035), (XC + .12, -.35, ZC - .035), .066, n=30))
+case = U(M.batch_hull([cyl((XC, -.115, ZC), (XC, -.405, ZC), .118, n=44), cyl((XC + .12, -.115, ZC - .035), (XC + .12, -.300, ZC - .035), .066, n=36)]), lobe - cyl((XC, .02, ZC), (XC, -.112, ZC), .128, n=40), cyl((DX, -.10, DZ), (DX, -.235, DZ), .095, .070, 40), cyl((DX, -.02, DZ), (DX, -.245, DZ), .042, n=32),
+         *[rbox((XC, y, ZC), (.246, .010, .246), .004) ^ cyl((XC, y - .01, ZC), (XC, y + .01, ZC), .124, n=44) for y in (-.15, -.205, -.26, -.315, -.37)], M.batch_hull([rbox((XC - .030, -.26, ZC - .115), (.185, .26, .05), .012)]))
+case_hollow = U(cyl((XC, -.08, ZC), (XC, -.395, ZC), .108, n=40), cyl((DX, -.045, DZ), (DX, -.20, DZ), .082, n=36), cyl((DX, .05, DZ), (DX, -.3, DZ), .021, n=20), cyl((XC + .12, -.12, ZC - .035), (XC + .12, -.290, ZC - .035), .060, n=30))
 T('trans_case', 'Transaxle case', [(U(bell, case - case_hollow), 'alu_rough')], (0, -.34, 0), fn='Houses the four-speed automatic and the differential in one aluminum case.', note='A Toyota bulletin for 2003 covers the A541E; other listings say A540E. Check the code on a real van.')
 tc = rev([(.02, .012), (.055, .004), (.110, .008), (.132, .028), (.134, .050), (.120, .082), (.070, .098), (.026, .100), (.026, .125), (.02, .125)], (XC, -.026, ZC), (0, -1, 0), 64)
 T('torque_converter', 'Torque converter', [(tc, 'steel')], (0, -.16, 0), tag=dict(anim='crank', c=[XC, 0, ZC]), fn='A fluid coupling. It lets the engine idle while the van stands still and multiplies torque from rest.')
@@ -269,20 +251,102 @@ gs += [gear((XC, ZC), .062, -.352, -.332, 36)]
 T('planetary', 'Planetary gear sets', [(U(gs), 'machined')], (0, -.62, .0), fn='Sun, planet and ring gears. Clutches and bands lock different members to make each ratio.', note='Internal arrangement is simplified.')
 packs = U([rev([(.052, 0), (.096, 0), (.096, .0016), (.052, .0016)], (XC, y, ZC), (0, 1, 0), 48) for y in np.arange(-.215, -.185, .0036)] + [rev([(.052, 0), (.096, 0), (.096, .0016), (.052, .0016)], (XC, y, ZC), (0, 1, 0), 48) for y in np.arange(-.285, -.255, .0036)])
 T('clutches', 'Clutch packs', [(packs, 'friction')], (0, -.86, .0), fn='Stacks of friction plates squeezed by fluid pressure to select a gear.')
-ctr = U(cyl((XC + .12, -.13, ZC - .035), (XC + .12, -.345, ZC - .035), .014, n=20), gear((XC + .12, ZC - .035), .060, -.342, -.322, 34, .001), gear((XC + .12, ZC - .035), .030, -.165, -.130, 18, .001))
+ctr = U(cyl((XC + .12, -.13, ZC - .035), (XC + .12, -.295, ZC - .035), .014, n=20), gear((XC + .12, ZC - .035), .058, -.292, -.272, 34, .001), gear((XC + .12, ZC - .035), .030, -.165, -.130, 18, .001))
 T('countershaft', 'Counter shaft', [(ctr, 'machined')], (.24, -.62, -.05), fn='Carries drive from the gear sets back to the differential.')
-dif = U(gear((DX, DZ), .080, -.160, -.135, 52, .020), rev([(.022, 0), (.050, .006), (.052, .05), (.030, .075), (.022, .075)], (DX, -.135, DZ), (0, 1, 0), 36), cyl((DX - .035, -.10, DZ), (DX + .035, -.10, DZ), .009, n=16))
+dif = U(gear((DX, DZ), .080, -.150, -.127, 52, .020), rev([(.022, 0), (.050, .006), (.052, .05), (.030, .075), (.022, .075)], (DX, -.127, DZ), (0, 1, 0), 36), cyl((DX - .035, -.09, DZ), (DX + .035, -.09, DZ), .009, n=16))
 T('differential', 'Differential', [(dif, 'machined')], (.42, -.16, -.12), fn='Splits torque between the front wheels and lets them turn at different speeds in a corner.')
-vb = rbox((XC + .02, -.26, ZC - .118), (.215, .215, .035), .006) - U([box((XC + .02 + x, -.26, ZC - .135), (.008, .17, .012)) for x in np.linspace(-.08, .08, 7)])
-T('valve_body', 'Valve body', [(vb, 'alu'), (U([cyl((XC - .05 + i * .045, -.17, ZC - .118), (XC - .05 + i * .045, -.142, ZC - .118), .010, n=16) for i in range(4)]), 'dark_steel')], (0, -.34, -.24), fn='Hydraulic brain. Solenoids steer fluid to the right clutch.')
-tp = rbox((XC + .02, -.26, ZC - .152), (.262, .262, .034), .012) - rbox((XC + .02, -.26, ZC - .142), (.248, .248, .040), .010)
+vb = rbox((XC - .030, -.268, ZC - .118), (.150, .200, .035), .006) - U([box((XC - .030 + x, -.268, ZC - .135), (.008, .17, .012)) for x in np.linspace(-.06, .06, 6)])
+T('valve_body', 'Valve body', [(vb, 'alu'), (U([cyl((XC - .081 + i * .034, -.17, ZC - .118), (XC - .081 + i * .034, -.146, ZC - .118), .010, n=16) for i in range(4)]), 'dark_steel')], (0, -.34, -.24), fn='Hydraulic brain. Solenoids steer fluid to the right clutch.')
+tp = rbox((XC - .030, -.26, ZC - .156), (.187, .262, .034), .012) - rbox((XC - .030, -.26, ZC - .146), (.173, .248, .040), .010)
 T('trans_pan', 'Transmission fluid pan', [(tp, 'dark_steel')], (0, -.34, -.36), fn='Drains and refills at fluid service.')
 
-# ---- mounts ------------------------------------------------------------------------------------------------------
+# ---- place in van ------------------------------------------------------------------------------------------------
+# Everything above was drawn around its own crankshaft. The reference photo, checked against the radiator and battery sizes,
+# puts the exhaust ports and filler neck here, so the finished group moves as one. Below this line all numbers are van coordinates.
+for p_ in [p for p in PARTS.values() if p['mod'] == __name__]:
+    p_['geo'] = [(m.translate([float(c) for c in SHIFT]), t) for m, t in p_['geo']]
+    if isinstance(p_['tag'], dict) and 'c' in p_['tag']:
+        p_['tag']['c'] = [float(a + b) for a, b in zip(p_['tag']['c'], SHIFT)]
+XC, ZC, DX, DZ = XC + SHIFT[0], ZC + SHIFT[2], 0.0, .334
+CYL_Y = {n: y + SHIFT[1] for n, y in CYL_Y.items()}
+EY = lambda b: (.040 + SHIFT[1], .382 + SHIFT[1]) if b > 0 else (.010 + SHIFT[1], .350 + SHIFT[1])
+ALT, AC_, PS = [(a[0] + SHIFT[0], a[1] + SHIFT[2]) for a in (ALT, AC_, PS)]
+PHO = 'Traced from the engine bay photo.'
+
+# ---- upper intake -----------------------------------------------------------------------------------------------
+pl = [rbox((.088, .130, .8680), (.125, .310, .054), .024, 12), rbox((XC, .128, .8125), (.130, .264, .012), .004), cyl((.062, -.015, .868), (.062, -.040, .868), .034, n=32), rbox((.062, -.036, .868), (.085, .010, .085), .008)]
+for y in (.222, .152, .082):
+    pl += [pipe([(.050, y + e, .868), (.0, y + e, .880), (-.055, y + e, .874), (-.095, y + e, .846), (-.108, y + e, .814)], .0225, 14, 5) for e in (-.0115, .0115)]
+E('plenum', 'Upper intake plenum', [(U(pl), 'plenum')], (0, 0, 1.16), src='pho', fn='Shared air chamber. On many of these jobs it comes off first, to reach the rear spark plugs.', note='The photo shows its three wide aluminum runners behind the engine cover. The chamber itself is hidden, so its shape is estimated.')
+tb = U(cyl((.062, -.041, .868), (.062, -.105, .868), .035, n=36), rbox((.062, -.072, .868), (.092, .028, .082), .008), cyl((.012, -.072, .868), (-.010, -.072, .868), .022, n=28), rev([(0, 0), (.026, 0), (.026, .004), (.010, .005), (.010, .012), (0, .012)], (.062, -.072, .909), (0, 0, 1), 28)) - cyl((.062, .0, .868), (.062, -.2, .868), .0295, n=36)
+E('throttle_body', 'Throttle body', [(tb, 'alu'), (cyl((.062, -.071, .868), (.062, -.0725, .868), .0293, n=36), 'brass')], (0, -.30, 1.12), src='pho', fn='The butterfly valve your right foot controls.', note='Position from the photo; shape simplified.')
+
+# ---- exhaust manifolds ------------------------------------------------------------------------------------------
+COLL = {1: V(.150, .098, .500), -1: V(-.425, .005, .470)}
+ys = [CYL_Y[n] for n in (2, 4, 6)]
+fx, fz = bk(-1, .252, .096, 0)[[0, 2]]
+lx, lz = fx - .054, fz - .026                               # centre of the log at the timing end
+g = [pipe([(fx + .012, ys[0], fz + .004), (fx - .018, ys[0], fz - .001), (fx - .044, ys[0] - .008, fz - .018), (lx - .002, ys[0] - .040, lz - .002), (lx - .006, ys[1], lz - .008), (lx - .010, ys[2] + .055, lz - .015), (lx - .014, ys[2] + .015, lz - .032), (lx - .022, ys[2] - .008, lz - .075), COLL[-1]], [.0240, .0240, .0265, .0295, .0305, .0315, .0310, .0295, .0280], 22, 6)]
+g += [pipe([(fx + .012, y, fz + .004), (fx - .018, y, fz - .001), (fx - .040, y - .003, fz - .012), (lx - .004, y - .010, lz - .012)], .0240, 18, 5) for y in ys[1:]]
+g += [M.batch_hull([cyl(bk(-1, .252 + s * .026, .0905, y - s * .026), bk(-1, .252 + s * .026, .0985, y - s * .026), .012, n=16) for s in (-1, 1)] + [cyl(bk(-1, .252, .0905, y), bk(-1, .252, .0985, y), .031, n=28)]) for y in ys]
+g += [bext(-1, [(.0905, .240), (.0905, .262), (.0985, .262), (.0985, .240)], ys[2], ys[0], .002), rbox(COLL[-1] - [0, 0, .010], (.095, .078, .011), .004)]
+nuts = [cyl(bk(-1, .252 + s * .026, .098, y - s * .026), bk(-1, .252 + s * .026, .114, y - s * .026), .0068, n=6) for y in ys for s in (-1, 1)]
+E('exhaust_manifold_f', 'Exhaust manifold, front bank', [(U(g), 'rust'), (U(nuts), 'iron')], (-.42, 0, .02), system='Fuel & exhaust', src='pho', fn='Collects hot exhaust from the three front cylinders.', note='Traced from the photo: three short runners into a log that leaves at the driver end.')
+s0 = [(fx - .004, fz - .040), (fx - .010, fz - .066), (fx - .050, fz - .074), (fx - .094, fz - .060)]
+cc = s0 + [(x - .0014, z - .0018) for x, z in s0[::-1]]
+E('manifold_shield_f', 'Manifold lower heat shield, front', [(ext(cc, ys[2] + .030, ys[0] + .022, 'xz'), 'shield')], (-.56, 0, -.16), system='Fuel & exhaust', src='pho', fn='Keeps radiant heat off the oil filter and block.', note='The photo shows its edge under the manifold. There is no shield in front of the manifold.')
+ys = [CYL_Y[n] for n in (1, 3, 5)]
+g = [pipe([bk(1, .252, .090, y), bk(1, .252, .118, y), COLL[1] + V(-.012, (y - COLL[1][1]) * .45, .075), COLL[1]], [.0185, .0185, .0185, .021], 14, 5) for y in ys]
+g += [cyl(COLL[1] + [0, 0, .02], COLL[1] - [0, 0, .035], .031, .026, 28), rbox(COLL[1] - [0, 0, .038], (.095, .075, .010), .004), bext(1, [(.0905, .228), (.0905, .278), (.0985, .278), (.0985, .228)], ys[2] - .035, ys[0] + .035, .002)]
+E('exhaust_manifold_r', 'Exhaust manifold, rear bank', [(U(g), 'rust')], (.42, 0, .02), system='Fuel & exhaust', fn='Collects hot exhaust from the three rear cylinders.', note='Hidden in the photo; shape is estimated.')
+s0 = [bk(1, .300, .105, 0), bk(1, .285, .140, 0), COLL[1] + V(.040, 0, .095), COLL[1] + V(.044, 0, .035)]
+cc = [tuple(q[[0, 2]]) for q in s0] + [tuple((q + V(.0022, 0, .0012))[[0, 2]]) for q in s0[::-1]]
+E('manifold_shield_r', 'Manifold heat shield, rear', [(ext(cc, ys[2] - .025, ys[0] + .025, 'xz'), 'shield')], (.66, 0, .10), system='Fuel & exhaust', fn='Keeps radiant heat off hoses and wiring.', note='Hidden in the photo; shape is estimated.')
+
+# ---- mounts -----------------------------------------------------------------------------------------------------
 bush = lambda c, d, r=.034, h=.05: [(rev([(r * .5, -h / 2), (r, -h / 2), (r, h / 2), (r * .5, h / 2)], c, d, 32), 'rubber'), (cyl(V(*c) - V(*d) * h * .55, V(*c) + V(*d) * h * .55, r * .5, n=24), 'steel')]
-mr = bush((XC + .01, .425, .660 - .04), (0, 0, 1), .030, .05)
-E('mount_right', 'Engine mount, timing side', [(U(ext([(XC - .03, .635), (XC - .035, .660), (XC + .075, .660), (XC + .07, .635)], .4485, .515, 'xz', .006)), 'alu_rough')], (.10, .62, .34), fn='Holds the timing end of the engine. It has to come off for a timing belt change.', note='Bracket shape is estimated.')
-E('mount_front', 'Engine mount, front', bush((-.400, .02, .300), (0, 1, 0)) + [(rbox((-.345, .02, .315), (.09, .035, .05), .008), 'steel')], (-.36, 0, -.24), fn='Rubber-isolated mount on the front of the subframe.')
-E('mount_rear', 'Engine mount, rear', bush((.105, .06, .300), (0, 1, 0)) + [(rbox((.055, .06, .325), (.08, .035, .05), .008), 'steel')], (.36, 0, -.24), fn='Controls how far the engine rocks under power.')
-dip = U(pipe([(-.335, .045, .40), (-.40, .045, .55), (-.425, .042, .70), (-.415, .040, .80)], .0042, 8))
-E('dipstick', 'Oil dipstick', [(dip, 'steel'), (pipe([(-.415, .040, .80), (-.412, .040, .822), (-.395, .040, .835), (-.392, .040, .815), (-.408, .040, .804)], .0045, 8), 'yellow')], (-.30, 0, .42), fn='Shows the oil level.')
+mx, my = -.115, .478
+E('mount_right', 'Engine mount, timing side', [(U(M.batch_hull([rbox((XC + .015, .400, .690), (.115, .038, .030), .006), rbox((mx, my, .690), (.056, .056, .022), .006)]), rbox((XC + .015, .3905, .655), (.110, .018, .075), .005)), 'alu_rough'),
+  (rev([(0, .600), (.030, .600), (.033, .608), (.033, .672), (.030, .680), (0, .680)], (mx, my, 0), (0, 0, 1), 32), 'rubber'), (U(cyl((mx, my, .700), (mx, my, .772), .025, n=28), cyl((mx, my, .772), (mx, my, .786), .008, n=6)), 'alu'),
+  (U(rbox((mx, .497, .560), (.085, .055, .085), .006), M.batch_hull([rbox((mx + .004, my - .030, .800), (.026, .004, .020), .0015), rbox((mx + .014, my - .030, .705), (.050, .004, .020), .0015)]), rbox((mx + .002, my - .014, .8085), (.028, .036, .004), .0015)), 'rust')], (.10, .62, .34), src='pho',
+  fn='Holds the timing end of the engine. It has to come off for a timing belt change.', note='The photo shows a silver cylinder in a rusty bracket here. The parts below it are estimated.')
+E('mount_front', 'Engine mount, front', bush((-.400, -.047, .300), (0, 1, 0)) + [(M.batch_hull([rbox((-.360, -.047, .312), (.05, .035, .05), .008), rbox((-.255, -.047, .372), (.03, .060, .05), .008)]), 'steel')], (-.36, 0, -.24), fn='Rubber-isolated mount on the front of the subframe.', note='Not visible in the photo. Position is estimated.')
+E('mount_rear', 'Engine mount, rear', bush((.105, -.007, .300), (0, 1, 0)) + [(M.batch_hull([rbox((.070, -.007, .312), (.05, .035, .05), .008), rbox((.022, -.007, .372), (.03, .060, .05), .008)]), 'steel')], (.36, 0, -.24), fn='Controls how far the engine rocks under power.', note='Not visible in the photo. Position is estimated.')
+eye = lambda c, d: [cyl(V(*c) - V(*d) * .014, V(*c) + V(*d) * .014, .019, n=24), cyl(V(*c) - V(*d) * .022, V(*c) + V(*d) * .022, .007, n=6)]
+a_, b_ = V(-.004, .418, .842), V(.030, .520, .826)
+E('control_rod', 'Upper engine bracket and link', [(U(eye(a_, (0, 0, 1)), eye(b_, (0, 0, 1)), M.batch_hull([rbox(a_, (.018, .018, .014), .004), rbox(b_, (.018, .018, .014), .004)])), 'rust'), (U(M.batch_hull([rbox(a_ - [0, 0, .022], (.045, .045, .006), .002), rbox((-.045, .386, .800), (.05, .012, .05), .003)])), 'dark_steel')], (.16, .50, .62), src='pho',
+  fn='Limits how far the engine can rock.', note='The photo shows a bolted bracket here. Its job is judged from its position, not confirmed.')
+
+# ---- dipstick, engine cover -------------------------------------------------------------------------------------
+E('dipstick', 'Oil dipstick', [(pipe([(-.315, .236, .455), (-.345, .250, .560), (-.366, .2615, .660), (-.373, .2620, .735)], .0045, 8), 'steel'), (U(pipe([(-.373 + .0145 * math.sin(t), .262 + .0145 * math.sin(t) * .55, .7625 - .0225 * math.cos(t)) for t in np.linspace(0, 2 * np.pi, 21)[:-1]], .0045, 8, 2, closed=True), cyl((-.373, .262, .728), (-.373, .262, .744), .0075, n=12)), 'yellow')], (-.30, .10, .42), src='pho', fn='Shows the oil level.', note='Yellow loop traced from the photo.')
+
+CP, CR = V(-.365, 0, .884), rot('y', -5.8)                 # cover: origin at the front top edge, tilted up toward the windshield
+W2C = lambda m: place(m, CP, CR)
+cov_top = [(0, .262), (0, -.118), (.012, -.124), (.196, -.150), (.268, .0), (.268, .262)]
+face = [(.012, -.012), (.0, -.020), (-.002, -.034), (-.018, -.050), (-.020, -.0905), (-.0165, -.0905), (-.0145, -.053), (.0025, -.038), (.004, -.024), (.014, -.016)]
+base = U(ext(outline(cov_top, .014), -.016, -.012, 'xy'), (ext(outline(cov_top, .014), -.050, -.012, 'xy') - ext(off(outline(cov_top, .014), -.0035), -.06, -.014, 'xy')) - box((-.05, 0, -.04), (.13, 1, .1)), ext(face, -.122, .262, 'xz'), *[ext([(.012, -.012), (-.020, -.052), (-.020, -.0905), (.04, -.0905), (.04, -.012)], a, a + .0035, 'xz') for a in (-.122, .2585)])
+base += U([rbox((-.004 - i * .0055, .070, -.0225 - i * .0105), (.010, .380, .0045), .002) for i in range(3)], [rbox((.098, y, -.0115), (.176, .0036, .0060), .0017, 6) for y in np.linspace(-.008, -.118, 13)])
+hole = U([cyl((-.10, y, -.071), (.05, y, -.071), .0062, n=16) for y in (.205, .066, -.110)])
+sil = outline([(.008, .243), (.008, .003), (.262, .003), (.262, .252)], .010)
+panel = ext(sil, -.0125, 0, 'xy') - U([box((x, .125, .0012), (.0055, .236, .0065)) for x in (.098, .128, .158, .208, .238)])
+lip = rbox((-.0205, .070, -.0705), (.004, .380, .034), .0015) - hole
+ell = lambda c, a, b, w: (lambda o: off(o, 0) - off(o, -w))(outline([(c[0] + b * math.sin(t), c[1] - a * math.cos(t)) for t in np.linspace(0, 2 * np.pi, 49)[:-1]]))
+em = (.182, .128)
+badge = ell(em, .036, .0240, .0042) + ell((em[0] + .0058, em[1]), .0215, .0110, .0036) + ell((em[0] + .0002, em[1]), .0094, .0212, .0034)
+
+
+def word(s, w, c):
+    """Lettering read from the front of the van: text runs toward the driver side, its top points at the windshield."""
+    cs = off(text2d(s), .034)
+    x0, y0, x1, y1 = cs.bounds()
+    k = w / (x1 - x0)
+    m = cs.translate((-(x0 + x1) / 2, -(y0 + y1) / 2)).scale((k, k)).extrude(.0010)
+    return m.transform(np.array([[0, 1, 0, c[0]], [-1, 0, 0, c[1]], [0, 0, 1, -.0002]], float))
+
+
+letters, vvt = word('V6 3000  FOUR CAM 24', .205, (.066, .118)), word('VVT-i', .072, (.030, .118))
+capc = V(.036, -.058, -.012)
+cap = U(rev([(0, 0), (.027, 0), (.029, .004), (.029, .010), (.026, .013), (0, .013)], capc, (0, 0, 1), 40), rbox(capc + [0, 0, .015], (.013, .046, .010), .004)) - U([cyl(capc + V(.0295 * math.cos(t), .0295 * math.sin(t), -.01), capc + V(.0295 * math.cos(t), .0295 * math.sin(t), .03), .0022, n=8) for t in np.linspace(0, 2 * np.pi, 19)[:-1]])
+E('engine_cover', 'Engine cover', [(W2C(U(base, lip) - hole - cyl(capc - [0, 0, .05], capc + [0, 0, .05], .0305, n=40)), 'plastic'), (W2C(panel), 'cover_silver'), (W2C(badge.extrude(.0016).translate((0, 0, -.0002))), 'chrome'), (W2C(letters), 'white'), (W2C(vvt), 'orange')], (0, 0, 1.44), src='pho',
+  fn='Trim over the front bank and the valley between the banks. It quiets the injectors and hides the wiring.', note='Outline, ribs, badge and lettering traced from the photo.')
+E('oil_cap', 'Oil filler cap', [(W2C(cap), 'plastic')], (0, -.10, 1.62), src='pho', fn='Fresh oil goes in here: 4.7 liters with a filter change, 5W-30, per the owner’s manual.')

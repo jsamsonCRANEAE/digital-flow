@@ -1,6 +1,7 @@
 """Cycles renders of the workshop scene.
 
-  python render.py stills [names...] [--res 1920x1080] [--spp 32] [--out DIR]   matched first and last frames, plus beauty stills
+  python render.py stills [names...] [--res 1920x1080] [--spp 32] [--out DIR]   matched first and last frames for a video model
+  python render.py beauty [names...] [--res 1920x1080] [--spp 64] [--out DIR]   finished stills, staged with real tools and fasteners
   python render.py clip explode [--res 640x360] [--spp 16] [--fps 24]           a short animation, written as numbered PNG frames
   python render.py blend FILE.blend                                             save the rigged scene to open in Blender
 
@@ -10,7 +11,8 @@ import argparse, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import bpy
-import scene
+import film, materials, scene
+from mathutils import Vector
 
 # name: controls, camera position, target, lens in mm
 EXPLODE = ((-5.0, -3.6, 2.35), (1.35, 0, 1.62), 22)
@@ -35,19 +37,73 @@ def explode_clip(t):
 
 CLIPS = {'explode': (5, explode_clip)}
 
+
+
+# --- beauty stills. Each sets up a film stage, then names the frame to freeze and the camera. The film is scope, these are 16:9.
+def hero(st):
+    film.shot_home(st)
+    return 83, dict(at=(-4.35, -3.05, 1.12), to=(1.02, -.05, .74), focus=(-.35, -.85, .75), lens=39, stop=5.6)
+
+
+def bay(st):
+    """From where the reference photo was taken: the camera in that photo was solved from the radiator, battery and windshield corners."""
+    st.ctrl['hood'] = 1.
+    st.bolts([i for i in film.PARTS if i in st.info and st.info[i]['origin'][0] < .45 and i != 'hood'])
+    scene.photo(st.sc, key=340, rim=140, fill=50, work=24, work_at=(-1.7, .85, 2.0), work_to=(-.2, 0, .8), exposure=.42)
+    return 0, dict(at=(-1.165, -.011, 1.488), to=(-.3318, .0258, .9391), focus=(-.33, .05, .85), lens=25.5, stop=8, roll=-2.05, shake=0)
+
+
+def brake(st):
+    film.shot_wheel(st)
+    return 104, dict(at=(-.60, 1.40, .97), to=(-.075, .735, .815), focus=(-.10, .80, .83), lens=43, stop=5.6)
+
+
+def crane(st):
+    film.shot_crane(st)
+    return 40, dict(at=(-2.35, 1.95, 1.30), to=(-.40, .06, 1.10), focus=(-.32, .35, 1.10), lens=35, stop=5.6)
+
+
+def exploded(st):
+    film.shot_home(st)
+    return 0, dict(at=(-5.0, -3.75, 2.15), to=(1.35, 0, 1.50), focus=(-.2, -.6, 1.3), lens=22, stop=11)
+
+
+BEAUTY = {'hero': hero, 'bay': bay, 'brake': brake, 'crane': crane, 'exploded': exploded}
+
+
+def beauty(names, res, spp, out):
+    for n in names or BEAUTY:
+        p = out / f'still_{n}.png'
+        if p.exists():
+            continue
+        film.SLACK.clear()
+        st = film.Stage(res, spp, film=False)
+        f, cam = BEAUTY[n](st)
+        cam = {k: Vector(v) if isinstance(v, tuple) else v for k, v in cam.items()}
+        st.camera(lambda _: cam)
+        st.bake(f, f)
+        film.slack_keys(f, f)
+        st.shoot(f, p)
+
+
 ap = argparse.ArgumentParser()
-ap.add_argument('kind', choices=('stills', 'clip', 'blend'))
+ap.add_argument('kind', choices=('stills', 'clip', 'blend', 'beauty'))
 ap.add_argument('names', nargs='*')
 ap.add_argument('--res', default=None)
 ap.add_argument('--spp', type=int, default=None)
 ap.add_argument('--fps', type=int, default=24)
 ap.add_argument('--out', default=str(scene.ROOT / 'kling' / 'frames'))
 a = ap.parse_args()
-sc, ctrl, parts, room, lift = scene.build()
 res = tuple(map(int, (a.res or ('640x360' if a.kind == 'clip' else '1920x1080')).split('x')))
-scene.cycles(sc, res, a.spp or (16 if a.kind == 'clip' else 32))
 out = Path(a.out)
 out.mkdir(parents=True, exist_ok=True)
+if a.kind == 'beauty':
+    beauty(a.names, res, a.spp or 64, out)
+    sys.exit()
+sc, ctrl, parts, room, lift = scene.build()
+materials.realistic()
+scene.cycles(sc, res, a.spp or (16 if a.kind == 'clip' else 32))
+scene.photo(sc, work=16)
 
 
 def shoot(path, controls, loc, tgt, lens):

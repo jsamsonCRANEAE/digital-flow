@@ -1,6 +1,6 @@
 // State of the van: which part is where, how it looks, and how it moves.
 import * as THREE from 'three';
-import { B, Ba, makeMaterials } from './world.js';
+import { B, Ba, makeMaterials, addPlace } from './world.js';
 
 const V3 = THREE.Vector3, Q = THREE.Quaternion;
 const AX = [null, new V3(0, 0, -1), new V3(0, 1, 0)];           // Blender Y and Z axes in three.js space
@@ -20,6 +20,11 @@ export class Van {
     this.target = { hood: 0, hatch: 0, doors: 0, slides: 0, lift: 0, explode: 0, engine: 0 };
     this.now = { ...this.target };
     this.jobs = new Map();                                       // part id -> {to: Vector3, t, goal}
+    this.off = new Map();                                        // part id -> how it came off and where it sits now (see shop.js)
+    this.host = {};                                              // part id -> the part it leaves with
+    this.offK = 1;                                               // 0 while a story shows the van whole
+    this.offTo = 1;
+    this.rev = 0;                                                // goes up whenever anything on the van moves or changes looks
     this.running = false;
     this.theta = 0;
     this.truth = false;
@@ -54,7 +59,7 @@ export class Van {
         q.matrix.copy(rel);
         q.userData = { id: p.id, base, tint: m.material.name };
         q.castShadow = q.receiveShadow = !(base.transparent && base.opacity < .6);
-        if (base.customProgramCacheKey && base.onBeforeCompile && /paint|trim|glass|privacy|tan|alu|chrome|lens|black/.test(base.name)) this.addVanPos(q, m.matrixWorld);
+        if ('kind' in base.userData) addPlace(q, m.matrixWorld);
         g.add(q);
         rec.meshes.push(q);
         this.meshes.push(q);
@@ -70,22 +75,13 @@ export class Van {
       const g = new THREE.Group();
       o.updateMatrixWorld(true);
       g.add(o);
-      o.traverse(m => { if (m.isMesh) { m.material = this.mats[m.material.name] ?? m.material; m.castShadow = m.receiveShadow = true; } });
+      o.traverse(m => { if (m.isMesh) { addPlace(m, m.matrixWorld); m.material = this.mats[m.material.name] ?? m.material; m.castShadow = m.receiveShadow = true; } });
       this.lift[o.name] = g;
     }
     this.initProp(data.prop);
     this.initGas();
     this.dirty = true;
     this.apply();
-  }
-
-  addVanPos(mesh, M) {
-    const p = mesh.geometry.attributes.position, a = new Float32Array(p.count * 3), v = new V3();
-    for (let i = 0; i < p.count; i++) {
-      v.fromBufferAttribute(p, i).applyMatrix4(M);
-      a[i * 3] = v.x; a[i * 3 + 1] = -v.z; a[i * 3 + 2] = v.y;
-    }
-    mesh.geometry.setAttribute('vp', new THREE.BufferAttribute(a, 3));
   }
 
   initProp([tip, open]) {
@@ -142,12 +138,19 @@ export class Van {
       const d = j.goal - j.t;
       if (Math.abs(d) > 1e-5) { j.t += Math.sign(d) * Math.min(Math.abs(d), dt * (this.quick ? 50 : 1.1)); moving = true; }
     }
+    for (const [id, o] of this.off) {
+      const d = o.goal - o.t;
+      if (d) { o.t += Math.sign(d) * Math.min(Math.abs(d), dt * o.v * (this.quick ? 50 : 1)); moving = true; }
+      if (o.t === 0 && !o.goal) this.off.delete(id);
+    }
+    if (this.offK !== this.offTo) { this.offK += Math.sign(this.offTo - this.offK) * Math.min(Math.abs(this.offTo - this.offK), dt * (this.quick ? 50 : 1.2)); moving = true; }
     if (this.running) { this.theta += dt * 2.6; moving = true; }
     if (moving || this.dirty) { this.apply(); this.dirty = false; return true; }
     return false;
   }
 
   apply() {
+    this.rev++;
     const s = this.now, H = {};
     for (const h in this.data.hinges) H[h] = this.hinge(h);
     const Y = new V3(0, 0, -1);
@@ -160,14 +163,19 @@ export class Van {
         const h = H[p.hinge];
         if (h.q) { pos.sub(h.p).applyQuaternion(h.q).add(h.p); q.premultiply(h.q); } else pos.add(h.t);
       }
-      const rk = RANK[p.system] ?? .5, span = 1.4;
+      const rk = RANK[p.system] ?? .5;
       const e = ease(clamp(s.explode * (1 + .4) - rk * .4));
       pos.addScaledVector(p.off, s.explode >= 1 ? 1 : e);
       if (p.eng && s.engine) pos.addScaledVector(p.eng, ease(s.engine));
       const j = this.jobs.get(p.id);
       if (j) pos.addScaledVector(j.to, ease(j.t));
-      p.group.position.copy(pos);
-      p.group.quaternion.copy(q);
+      p.home = { pos, q };
+      p.now = null;
+    }
+    for (const p of this.parts.values()) {
+      const n = this.place(p);
+      p.group.position.copy(n.pos);
+      p.group.quaternion.copy(n.q);
     }
     this.struts(H.hatch);
     this.root.position.y = s.lift;
@@ -188,6 +196,33 @@ export class Van {
       m.material.color.set(['#ff6a00', '#8d8478', '#3aa0ff', '#9a4dff'][Math.floor(ph)]);
       m.material.opacity = ph < 1 ? .9 - .45 * ph : .5;
     }
+  }
+
+  // Where a part is now: in the van, riding on something that came off, or on its way to the table
+  place(p) {
+    if (p.now) return p.now;
+    let { pos, q } = p.home;
+    const hp = this.parts.get(this.host[p.id]);
+    if (hp && this.offK && (this.off.has(hp.id) || this.off.has(this.host[hp.id]))) {
+      const h = this.place(hp), back = hp.home.q.clone().invert();
+      const turn = h.q.clone().multiply(back);
+      pos = pos.clone().sub(hp.home.pos).applyQuaternion(turn).add(h.pos);
+      q = turn.multiply(q);
+    }
+    const o = this.off.get(p.id);
+    if (o && o.t * this.offK > 0) {
+      const t = o.t * this.offK, a = ease(clamp(t / o.cut)), b = ease(clamp((t - o.cut) / (1 - o.cut)));
+      const d = o.d.clone().applyQuaternion(q), mid = pos.clone().addScaledVector(d, o.r), to = o.spot.clone();
+      to.y -= this.now.lift;
+      if (o.spin) q = new Q().setFromAxisAngle(d, a * o.spin).multiply(q);
+      if (b > 0) {
+        pos = mid.clone().lerp(to, b);
+        pos.y += Math.sin(b * Math.PI) * o.arc;
+        q = q.clone().slerp(new Q(), b);
+      } else pos = pos.clone().addScaledVector(d, o.r * a);
+    }
+    p.now = { pos, q };
+    return p.now;
   }
 
   pistonH(t) {
@@ -238,17 +273,18 @@ export class Van {
   }
 
   // ---- looks ---------------------------------------------------------------------------------------------------
-  hotMat(base) {
-    if (!this.hot.has(base)) {
+  hotMat(base, amber) {
+    const key = amber ? base.uuid + 'n' : base;
+    if (!this.hot.has(key)) {
       const m = base.clone();
       m.onBeforeCompile = base.onBeforeCompile;
       m.customProgramCacheKey = base.customProgramCacheKey;
-      m.emissive = new THREE.Color('#ff3b20');
-      m.emissiveIntensity = .24;
+      m.emissive = new THREE.Color(amber ? '#ff9a1f' : '#ff3b20');
+      m.emissiveIntensity = amber ? .16 : .24;
       if (m.transparent) m.opacity = Math.max(m.opacity, .55);
-      this.hot.set(base, m);
+      this.hot.set(key, m);
     }
-    const m = this.hot.get(base);
+    const m = this.hot.get(key);
     m.color.copy(base.color);
     return m;
   }
@@ -263,7 +299,7 @@ export class Van {
       p.group.visible = st !== 'hidden';
       for (const m of p.meshes) {
         const b = m.userData.base;
-        m.material = st === 'ghost' ? this.ghost : sel || st === 'hot' ? this.hotMat(this.truth ? this.truthMats[this.srcOf(p)] : b) : this.truth && !(b.transparent && b.opacity < .5) ? this.truthMats[this.srcOf(p)] : b;
+        m.material = st === 'ghost' ? this.ghost : sel || st === 'hot' || st === 'next' ? this.hotMat(this.truth ? this.truthMats[this.srcOf(p)] : b, st === 'next' && !sel) : this.truth && !(b.transparent && b.opacity < .5) ? this.truthMats[this.srcOf(p)] : b;
         m.castShadow = st !== 'ghost' && !(b.transparent && b.opacity < .6);
         m.renderOrder = st === 'ghost' ? 5 : 0;
         m.userData.clear = st === 'ghost' || m.material.transparent;
@@ -295,13 +331,15 @@ export class Van {
 
   // Where a part will end up once running animations finish
   settledBox(ids) {
-    const keep = { ...this.now }, jt = [...this.jobs.values()].map(j => j.t);
+    const keep = { ...this.now }, jt = [...this.jobs.values()].map(j => j.t), ot = [...this.off.values()].map(o => o.t);
     Object.assign(this.now, this.target);
     for (const j of this.jobs.values()) j.t = j.goal;
+    for (const o of this.off.values()) o.t = o.goal;
     this.apply();
     const b = this.box(ids);
     Object.assign(this.now, keep);
     [...this.jobs.values()].forEach((j, i) => { j.t = jt[i]; });
+    [...this.off.values()].forEach((o, i) => { o.t = ot[i]; });
     this.apply();
     this.root.updateMatrixWorld(true);
     return b;

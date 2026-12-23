@@ -1,19 +1,22 @@
 import * as THREE from 'three';
-import { B, fetchBytes, environment, parseModel, buildRoom, wear } from './world.js';
+import { B, fetchBytes, environment, parseModel, buildRoom, wear, quality } from './world.js';
 import { Van } from './van.js';
 import { Mover } from './move.js';
 import { Look } from './look.js';
 import { UI, $ } from './ui.js';
+import { Shop } from './shop.js';
+import { Trace } from './trace.js';
 import { STORIES, VIEWS } from './stories.js';
 import SIZES from './sizes.js';
 
 // What stays solid while the timing belt story runs, besides the engine itself
-const BAY = new Set(['alternator', 'ac_compressor', 'ps_pump', 'belt_alt', 'belt_ps', 'starter', 'trans_case', 'battery', 'battery_tray', 'battery_cables', 'fuse_box', 'airbox', 'intake_hose', 'radiator', 'fan_shroud', 'fan_l', 'fan_r', 'hose_upper', 'hose_lower', 'mount_right', 'mount_front', 'mount_rear', 'water_pump', 'thermostat', 'ps_reservoir', 'overflow']);
+const BAY = new Set(['alternator', 'ac_compressor', 'ps_pump', 'belt_alt', 'belt_ps', 'starter', 'trans_case', 'battery', 'battery_tray', 'battery_clamp', 'battery_cables', 'fuse_box', 'fuse_box_2', 'airbox', 'intake_hose', 'breather_hose', 'resonator', 'radiator', 'radiator_mounts', 'radiator_cap', 'fan_shroud', 'fan_l', 'fan_r', 'hose_upper', 'hose_lower', 'hose_clamps', 'mount_right', 'mount_front', 'mount_rear', 'water_pump', 'thermostat', 'water_outlet', 'ps_reservoir', 'overflow', 'washer', 'cruise_actuator', 'throttle_cables']);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const phone = matchMedia('(max-width:820px)');
 const touch = matchMedia('(pointer:coarse)').matches;
 
 async function boot() {
+  quality.low = phone.matches || touch;
   const bar = $('#load .bar'), total = SIZES.reduce((a, s) => a + s[1], 0);
   const canvas = $('#view');
   canvas.classList.add('photo');
@@ -29,8 +32,8 @@ async function boot() {
     bar.setAttribute('aria-valuenow', Math.round(p));
   });
   $('#loadmsg').textContent = 'Setting up the workshop';
-  const [vanB, json, liftB, roomB, jpg, env] = files;
-  const [vanG, liftG, roomG, envT] = await Promise.all([parseModel(vanB), parseModel(liftB), parseModel(roomB), environment(renderer, env)]);
+  const [vanB, json, liftB, roomB, jpg, env, toolB, svc] = files;
+  const [vanG, liftG, roomG, envT, toolG] = await Promise.all([parseModel(vanB), parseModel(liftB), parseModel(roomB), environment(renderer, env), parseModel(toolB)]);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(.02, .022, .025);
   scene.environment = envT;
@@ -68,9 +71,16 @@ async function boot() {
   look.stage = [room, floor];
   look.ao = !phone.matches && !touch;
 
-  const app = { van, mover, look, renderer, scene, camera, story: null, step: 0, solo: null, wear: 0, paint: 0 };
+  const app = { van, mover, look, room, floor, sun, renderer, scene, camera, story: null, step: 0, solo: null, wear: 0, paint: 0 };
   let dirty = 3, frames = 0, slow = 0, pr = Math.min(devicePixelRatio || 1, phone.matches ? 1.6 : 2);
   app.touch = () => { dirty = Math.max(dirty, 2); };
+  const shop = app.shop = new Shop(app, toolG, JSON.parse(new TextDecoder().decode(svc)));
+  scene.add(shop.group);
+  look.stage.push(shop.group);
+  const trace = app.trace = new Trace(app);
+  app.lamps = [-2.4, .3, 3, 5.7].flatMap(x => [-2.55, 0, 2.55].map(y => [x, y, 4.665]));
+  app.windows = [...[-4.4, -1.6, 1.2, 4].map(x => [[x + .95, 5.15, 4], 1.9, 1.3, [0, -1, 0]]), ...[1.5, 2.1].map(z => [[-5.56, 0, z], 4.5, .52, [1, 0, 0]])];
+  Object.defineProperty(app, 'version', { get: () => `${van.rev} ${shop.rev} ${shop.on} ${app.wear} ${app.paint}` });
 
   app.resize = () => {
     const w = innerWidth, H = innerHeight;
@@ -89,8 +99,8 @@ async function boot() {
 
   // ---- moving the camera -----------------------------------------------------------------------------------------
   const inRoom = p => p.set(THREE.MathUtils.clamp(p.x, -5.2, 8), THREE.MathUtils.clamp(p.y, .14, 5), THREE.MathUtils.clamp(p.z, -4.75, 4.75));
-  app.focus = (ids, { dir, fit = 1.4 } = {}) => {
-    const b = van.settledBox(ids), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
+  app.focus = (ids, { dir, fit = 1.4, min = 0 } = {}) => {
+    const b = van.settledBox(ids), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()).max(new THREE.Vector3(min, min, min));
     const d = dir ? B(...dir) : c.clone().sub(B(1.4, 0, .75 + van.target.lift)).setY(0).normalize().multiplyScalar(1).add(new THREE.Vector3(0, .42, 0));
     if (d.lengthSq() < .3) d.set(-.8, .5, .8);
     d.normalize();
@@ -134,6 +144,8 @@ async function boot() {
   };
   app.reset = () => {
     app.stop(true);
+    if (!shop.task) shop.clear();
+    shop.job = null;
     for (const k in van.target) van.set(k, 0);
     van.xray = false; app.solo = null; van.selected = null; van.stateOf = () => 'solid';
     van.look();
@@ -144,6 +156,14 @@ async function boot() {
   // ---- parts -----------------------------------------------------------------------------------------------------
   app.select = (id, go) => {
     van.selected = id;
+    if (ui.tab === 'wrench') {
+      if (shop.task) return;
+      shop.look();
+      if (id && go) shop.goSee(id);
+      ui.draw();
+      $('#body').scrollTop = 0;
+      return;
+    }
     if (!id && app.solo) app.isolate(app.solo);
     van.look();
     if (id) {
@@ -165,6 +185,11 @@ async function boot() {
   const ray = new THREE.Raycaster();
   app.pick = (x, y) => {
     ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), camera);
+    if (shop.on && ui.tab === 'wrench' && !app.story) {
+      const was = van.selected, id = shop.task ? null : shop.pick(x, y, ray);
+      if (id && van.get(id) && id !== was) app.select(id);
+      return id;
+    }
     const hit = ray.intersectObjects(van.meshes.filter(m => { const p = van.get(m.userData.id); return p.group.visible && p.state !== 'ghost'; }), false)[0];
     if (!hit) return null;
     const id = hit.object.userData.id, p = van.get(id), door = p.hinge && { hood: 'hood', hatch: 'hatch', door_l: 'doors', door_r: 'doors', slide_l: 'slides', slide_r: 'slides' }[p.hinge];
@@ -182,6 +207,8 @@ async function boot() {
     app.story = STORIES.find(s => s.id === id);
     app.solo = null; van.selected = null; app.after = null;
     app.keep = { xray: van.xray };
+    if (shop.task) shop.stop();
+    van.offTo = 0;
     van.xray = false;
     if (mover.underVan()) mover.stepOut();
     app.goStep(0);
@@ -216,13 +243,14 @@ async function boot() {
   app.stop = quiet => {
     if (!app.story) return;
     app.story = null;
+    van.offTo = 1;
     van.clearJobs();
     van.running = false;
     van.theta = 0;
     van.xray = false;
     van.stateOf = () => 'solid';
     for (const k in van.target) van.set(k, 0);
-    van.look();
+    shop.look();
     ui.draw();
     if (!quiet) app.goTo('overview');
   };
@@ -252,7 +280,7 @@ async function boot() {
   stick.addEventListener('pointerdown', e => { sid = e.pointerId; stick.setPointerCapture(sid); move(e); if (!hinted) endHint(); });
   stick.addEventListener('pointermove', move);
   for (const t of ['pointerup', 'pointercancel']) stick.addEventListener(t, e => { if (e.pointerId === sid) { sid = null; mover.stick = { x: 0, y: 0 }; stick.firstElementChild.style.transform = ''; } });
-  addEventListener('keydown', e => { if (!hinted && /Key[WASD]/.test(e.code)) endHint(); if (e.key === 'Escape' && !$('#cinema').open) { if (van.selected) app.select(null); } });
+  addEventListener('keydown', e => { if (!hinted && /Key[WASD]/.test(e.code)) endHint(); if (e.key === 'Escape' && !$('#cinema').open) { if (van.selected) app.select(null); } if (e.code === 'KeyE' && shop.on && ui.tab === 'wrench' && van.selected && !/INPUT|SELECT/.test(e.target.tagName)) shop.doOne(van.selected); });
 
   mover.onMode = () => { ui?.sync(); hint(); };
   let ui = null;
@@ -260,7 +288,7 @@ async function boot() {
   app.resize();
   addEventListener('resize', () => { ui.setSheet(ui.sheet); app.resize(); });
   fetch('clips/clips.json').then(r => r.ok ? r.json() : []).then(c => { ui.clips = c; if (ui.tab === 'stories') ui.draw(); }).catch(() => {});
-  van.look();
+  shop.look();
   {
     const v = VIEWS.overview, to = B(...v.to), k = phone.matches ? 1.35 : 1;
     mover.setMode('orbit', true);
@@ -273,13 +301,15 @@ async function boot() {
   app.frame = now => {
     const dt = Math.min(.05, (now - last) / 1000);
     last = now;
-    const a = van.step(dt), b = mover.step(dt);
+    const work = shop.step(dt), a = van.step(dt), b = mover.step(dt);
+    if (work || a || b) shop.place();
     if (app.after) app.after();
     if (waiting !== null && !mover.fly && !mover.underVan()) { van.set('lift', waiting); waiting = null; ui.sync(); }
-    if (a) renderer.shadowMap.needsUpdate = true;
+    if (a || work) renderer.shadowMap.needsUpdate = true;
     const glow = mover.underVan() ? 2.6 : mover.sit ? .5 : 0;
     if (Math.abs(glow - lamp.intensity) > .01) { lamp.intensity += (glow - lamp.intensity) * Math.min(1, dt * 5); dirty = Math.max(dirty, 2); }
-    if (a || b || van.running) dirty = Math.max(dirty, 2);
+    if (a || b || work || van.running) dirty = Math.max(dirty, 2);
+    if (trace.on) { if (trace.frame(dirty > 0 || !!mover.fly, dt)) return; }
     if (!dirty) return;
     dirty--;
     look.render();

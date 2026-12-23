@@ -53,10 +53,7 @@ def room():
     add('g_blue', *[rbox((-.75 + .62 * i, Y1 - .40, .72), (.58, .50, .26), .01) for i in range(3)])
     add('g_steel', *[rbox((-.75 + .62 * i, Y1 - .665, .76), (.30, .02, .02), .006) for i in range(3)], rbox((2.45, Y1 - .5, 1.02), (.13, .26, .10), .02), rbox((2.45, Y1 - .70, 1.05), (.16, .05, .10), .01), cyl((2.45, Y1 - .62, 1.03), (2.45, Y1 - .86, 1.03), .012), cyl((2.36, Y1 - .85, 1.03), (2.54, Y1 - .85, 1.03), .008))
     add('g_dark', slab(-1.2, 3.0, Y1 - .03, Y1 - .005, 1.40, 2.75))                      # tool board
-    rng = np.random.default_rng(3)
-    for i in range(30):
-        x, z, L = -1.0 + (i % 15) * .265, 1.75 + .62 * (i // 15), rng.uniform(.16, .42)
-        add('g_steel' if i % 3 else 'g_red', cyl((x, Y1 - .045, z + L / 2), (x, Y1 - .045, z - L / 2), .011, n=10), rbox((x, Y1 - .045, z + L / 2), (.045, .018, .055), .008, 6))
+    rng = np.random.default_rng(3)                          # the hand tools on the board are real, movable objects: see tools.py
     # roll cabinets, shelves, tires, drums along the -Y wall
     for x, h in ((-3.6, 1.05), (-2.85, 1.05), (3.6, 1.45)):
         add('g_red', rbox((x, Y0 + .33, h / 2 + .08), (.70, .52, h), .012))
