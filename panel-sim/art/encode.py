@@ -46,7 +46,7 @@ def skill(name):
     """The hand films are rendered on every second frame of a 24 a second clock, so they play at 12."""
     src = os.path.join(OUT, name); have = sorted(int(f[:-4]) for f in os.listdir(src) if f.endswith('.png') and f[:-4].isdigit()) if os.path.isdir(src) else []
     if not have: return print(f'{name}: no frames, skipped')
-    want = list(range(have[0], have[-1] + 1, 2)); gone = [i for i in want if i not in have]
+    want = list(range(1 if 1 in have else have[0], have[-1] + 1, 2)); gone = [i for i in want if i not in have]
     if gone: return print(f'{name}: {len(gone)} of {len(want)} frames are missing, skipped')
     with tempfile.TemporaryDirectory() as d:
         for k, i in enumerate(want): os.symlink(os.path.join(src, f'{i:04d}.png'), os.path.join(d, f'{k:04d}.png'))

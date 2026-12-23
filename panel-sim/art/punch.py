@@ -155,7 +155,7 @@ def punch_body():
 def hexagon(af, h, x, mat, name='nut', bore=0.0):
     """Six flats, chamfered on both ends, from x to x + h."""
     r = af / math.sqrt(3); o = H.extrude([(r * math.cos(a), r * math.sin(a)) for a in np.radians(range(0, 360, 60))], h, mat, 'x', (x + h / 2, 0, 0), name)
-    c = H.turn([(0, 0), (af / 2 - 0.2, 0), (r + 0.4, 1.0), (r + 0.4, h - 1.0), (af / 2 - 0.2, h), (0, h)], mat, (x, 0, 0), 'x', 96); H.carve(o, c, mat, 'INTERSECT')
+    a = af / 2 - 0.2; k = (r + 0.4 - a) * 0.5; c = H.turn([(0, -0.5), (a - k, -0.5), (r + 0.4, 1.0), (r + 0.4, h - 1.0), (a - k, h + 0.5), (0, h + 0.5)], mat, (x, 0, 0), 'x', 96); H.carve(o, c, mat, 'INTERSECT')
     if bore: H.carve(o, H.rod(bore, h + 4, mat, (x - 2, 0, 0), 'x'), mat)
     return H.smooth(o, 20)
 
@@ -164,7 +164,7 @@ NUT = 8.0; STUD = BODY + T + CUP + 1.5 + NUT + FREE_END              # from the 
 stud = lying(H.thread(4.75, STUD - 0.05, LEAD, mat=ZINC, seg=48, chamfer=0.6), BODY - STUD)
 ram = group('ram', punch_body(), stud, hexagon(14, 6, BODY, DARK, 'head'))                        # punch, stud and its head travel together
 cup = group('cup', spun([(0, 11.35), (0, CUP_R - 0.4), (-0.4, CUP_R), (-CUP + 1.2, CUP_R), (-CUP, CUP_R - 1.2), (-CUP, 5.1), (-CUP + FLOOR, 5.1), (-CUP + FLOOR, 11.35)], STEEL, saw=0.5), H.ring(9.6, 5.0, 1.5, DARK, (-CUP - 1.5, 0, 0), 'x', 0.3))
-nut = group('nut', hexagon(17, NUT, -NUT, ZINC, bore=4.3))
+nut = group('nut', hexagon(17, NUT, -NUT, H.pbr('plated', (0.46, 0.48, 0.50), 0.36, 0.85), bore=4.3))
 
 
 def socket_wrench():
@@ -259,8 +259,8 @@ def pose(u):
         H.seen(cup, True); cup.location = (-66 * (1 - e(*SLIDE)) + off, 0, 0)
     if RUN[0] - 5 < f < AWAY[1]:
         run = lin(*RUN); far = NUT + FREE_END; H.seen(nut, True); nut.location = (-CUP - 1.5 - far * (1 - run) - 40 * (1 - e(RUN[0] - 5, RUN[0])) + off, 0, 0); nut.rotation_euler = (2 * math.pi * (turned - far / LEAD * (1 - run)), 0, 0)
-    if RUN[1] - 5 < f < AWAY[1]:
-        H.seen(socket, True); socket.location = (-CUP - 1.9 - 62 * (1 - e(RUN[1] - 5, TURN[0] - 0.5)) + off, 0, 0); socket.rotation_euler = (2 * math.pi * turned + 0.9, 0, 0)
+    if RUN[1] - 3 < f < AWAY[1]:
+        H.seen(socket, True); socket.location = (-CUP - 1.9 - 62 * (1 - e(RUN[1] - 3, TURN[0] - 0.5)) + off, 0, 0); socket.rotation_euler = (2 * math.pi * turned + 0.9, 0, 0)
     if TURN[0] <= f < AWAY[1]:
         H.seen(slug.ob, True); slug.set(*slug_shape(tip)); slug.ob.location = (off, 0, 0); hole = 0 * DEPTHS + HOLE
     # the burr goes as the blade passes, from the top round to the bottom
@@ -281,7 +281,8 @@ def pose(u):
 # --------------------------------------------------- the five holes, still
 def outcome(a):
     """a: hole diameter, how far the operator stands off, whether the nut is on, height of a burr on the front edge."""
-    d, off, nut_on, lump = a; v = np.array(VIEW) / np.linalg.norm(VIEW); cam.location = np.array((-9.0, 0, -0.9)) + v * 52 * 70 / 36   # closer than the film: the lesson is a millimetre or two
+    d, off, nut_on, lump, *near = a; v = np.array(VIEW) / np.linalg.norm(VIEW)
+    at, across = ((-1.2, 0, 13.0), 17) if near else ((-9.0, 0, -0.9), 52); cam.location = np.array(at) + v * across * 70 / 36   # closer than the film: the lesson is a millimetre or two, and for a burr less than one
     for o in ALL + lines + [light]: H.seen(o, False)
     R = d / 2; door.set(R + 0.2 * np.clip(1 - DEPTHS / 0.2, 0, 1)); drop = -max(0.0, R - TR) if d > 23 else 0.0
     H.seen(unit, True); H.seen(gasket.ob, True); fitted(off, drop, FIRM if nut_on else SOFT); H.seen(light, d > 29)
@@ -289,7 +290,7 @@ def outcome(a):
     if lump: H.seen(burr.ob, True); burr.set(*burr_shape(lump * (0.9 + 0.1 * rough)))
 
 
-STILLS = {'hole_16': (16.0, -TAIL, False, 0), 'hole_22': (22.5, 0, True, 0), 'hole_25': (25.4, 0, True, 0), 'hole_30': (30.5, 0, True, 0), 'hole_burr': (22.5, -0.95, True, 1.0)}
+STILLS = {'hole_16': (16.0, -TAIL, False, 0), 'hole_22': (22.5, 0, True, 0), 'hole_25': (25.4, 0, True, 0), 'hole_30': (30.5, 0, True, 0), 'hole_burr': (22.5, -0.95, True, 1.0, 'near'), 'hole_clean': (22.5, 0, True, 0, 'near')}
 
 if __name__ == '__main__':
     H.stills(STILLS, outcome) if '--stills' in sys.argv else K.run('punch', N, pose)
