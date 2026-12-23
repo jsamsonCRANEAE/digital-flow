@@ -1,2 +1,8 @@
 .lightbar{display:flex;gap:6px}.lightbar button{position:relative;overflow:hidden;font-variant-numeric:tabular-nums}.lightbar button small{margin-left:7px;color:inherit;opacity:.8;min-width:2.6em;text-align:left;display:inline-block}.lightbar button i{position:absolute;left:0;bottom:0;height:3px;background:var(--red);transition:width .3s}.lightbar select{width:auto;background-color:var(--s1)}
-.view .tools.r{justify-content:flex-end;max-width:calc(100% - 20px)}.narrow .view .tools.r{justify-content:flex-start}
+/* The tools over the 3D view share one row and wrap when it is too narrow for both, so none can cover another. */
+.over{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;pointer-events:none}.over .tools{position:static;pointer-events:auto}.over .tools.r{justify-content:flex-end}.narrow .over{justify-content:flex-start}.narrow .over .tools.r{justify-content:flex-start}
+.tools.b{right:10px;pointer-events:none}.tools.b>*{pointer-events:auto}.tools.b .hint{position:static;flex:0 0 100%;padding:0;background:none;pointer-events:none}.hint span{display:inline-block;background:var(--s1);border-radius:4px;padding:6px 10px}
+/* The meter sits above the camera buttons when they would meet. */
+.view{container-type:inline-size}@container (max-width:700px){.app .view .meter{bottom:56px}}@container (max-width:450px){.app .view .meter{bottom:108px}}
+/* No tracing while measuring, so on a phone the light controls make room for the meter. */
+.narrow .m-probe .lightbar{display:none}

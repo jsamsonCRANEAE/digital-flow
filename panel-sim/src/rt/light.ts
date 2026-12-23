@@ -35,6 +35,8 @@ export const useLighting = () => useSyncExternalStore(lighting.sub, () => lighti
 /** A clear sky without its sun, which is lit separately so its shadows are the right width. */
 export function skyScene(dir: [number, number, number]) {
   const s = new THREE.Scene(), k = new Sky(), u = (k.material as THREE.ShaderMaterial).uniforms; k.scale.setScalar(1000); u.rayleigh.value = 0.7; u.mieCoefficient.value = 0.012; u.mieDirectionalG.value = 0.8; u.sunPosition.value.set(...dir); u.showSunDisc.value = 0; u.cloudCoverage.value = 0; s.add(k);
+  // Balanced half way between sun and shade, as a camera would be, so white paint in shadow stays near white.
+  const m = k.material as THREE.ShaderMaterial; m.fragmentShader = m.fragmentShader.replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = mix(vec3(dot(gl_FragColor.rgb, vec3(.2126, .7152, .0722))), gl_FragColor.rgb, .45);\n#include <tonemapping_fragment>');
   const g = new THREE.Mesh(new THREE.CircleGeometry(900, 48), new THREE.MeshBasicMaterial({ color: '#8d8a84' })); g.rotation.x = -Math.PI / 2; g.position.y = -4; s.add(g); return s;
 }
 /** What surrounds the scene: blurred for the quick picture; as a cube, with a chart of its bright parts, for the traced one. */
