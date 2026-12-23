@@ -79,33 +79,6 @@
      "src": "RM915E 14-203"
     },
     {
-     "what": "Top face above the port line",
-     "book": "80 to 110",
-     "measured": 75.7,
-     "unit": "mm",
-     "class": "drawing",
-     "ok": null,
-     "src": "NCF209E EG-64 and RM915E 14-154, three-quarter views, rough: laid over with known places the first gives 80 to 110, depending on how it is fitted. The model was made as high as fits under the engine cover"
-    },
-    {
-     "what": "Middle of the coolant passage above the port line",
-     "book": "21 +/-2",
-     "measured": 31.7,
-     "unit": "mm",
-     "class": "drawing",
-     "ok": false,
-     "src": "NCF209E EG-64, section A-A, scaled on the two outer bolt holes, which stand 139.6 mm apart (their place comes from RM917E 14-43, scaled on the printed 105.5 mm between cylinders)"
-    },
-    {
-     "what": "Height of the coolant passage in the middle",
-     "book": "16 +/-1",
-     "measured": 18.1,
-     "unit": "mm",
-     "class": "drawing",
-     "ok": null,
-     "src": "NCF209E EG-64, section A-A, scaled on the two outer bolt holes, which stand 139.6 mm apart (their place comes from RM917E 14-43, scaled on the printed 105.5 mm between cylinders); a little high"
-    },
-    {
      "what": "Separate air passages, joined nowhere",
      "book": 6,
      "measured": 6,
@@ -113,15 +86,78 @@
      "class": "derived",
      "ok": true,
      "src": "Tested on the model by filling the hollow space"
+    },
+    {
+     "what": "Upper face, over the crank center",
+     "book": "368 +/-4",
+     "measured": 366.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %. Height over the crank center, up the middle of the V"
+    },
+    {
+     "what": "Joint with the head, 51 and 93 mm from the middle of the V, over the crank center",
+     "book": "282 and 307 +/-4",
+     "measured": "280 and 305",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %. Height over the crank center, up the middle of the V"
+    },
+    {
+     "what": "Middle of the coolant passage above the port line",
+     "book": "21 +/-2",
+     "measured": 21.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-64, section A-A, scaled on the two outer bolt holes, which stand 139.6 mm apart (their place comes from RM917E 14-43, scaled on the printed 105.5 mm between cylinders)"
+    },
+    {
+     "what": "Height of the coolant passage in the middle",
+     "book": "15.7 +/-1",
+     "measured": "15.9 to 17.1",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-64, section A-A, scaled on the two outer bolt holes, which stand 139.6 mm apart (their place comes from RM917E 14-43, scaled on the printed 105.5 mm between cylinders)"
+    },
+    {
+     "what": "Threaded opening into the passage, from the middle of the V",
+     "book": "29 +/-1",
+     "measured": 28.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-64, section A-A, scaled on the two outer bolt holes, which stand 139.6 mm apart (their place comes from RM917E 14-43, scaled on the printed 105.5 mm between cylinders)"
+    },
+    {
+     "what": "Threaded opening, width inside",
+     "book": "14.7 +/-0.5",
+     "measured": 14.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-64, section A-A, scaled on the two outer bolt holes, which stand 139.6 mm apart (their place comes from RM917E 14-43, scaled on the printed 105.5 mm between cylinders)"
+    },
+    {
+     "what": "Boss for the bracket of the fuel pipe: from the middle of the V, and past the last round opening",
+     "book": "28 toward the rear, 67 (+/-4)",
+     "measured": "6 toward the front, 46",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 14-203, view from above. Scale and viewpoint fitted on the 6 openings and 8 manifold bolts, whose places rest on the printed 105.5 mm between cylinders; those 14 points miss by 1 to 8 pixels, 3 mm at most"
     }
    ],
-   "shape": "Laid over Toyota’s view from above (RM915E 14-203) and the side view of the heads (RM917E 14-43): six openings in a zigzag, nine bolts, two nuts, four rail posts and both flanges now fall on the drawn lines. One thing is off: the coolant passage at the transmission end arches too high across the valley.",
+   "shape": "Laid over Toyota’s view from above (RM915E 14-203) and the side view of the heads (RM917E 14-43): six openings in a zigzag, nine bolts, two nuts and both flanges fall on the drawn lines. The coolant passage at the transmission end now follows Toyota’s section. One thing is off: the boss for the fuel pipe’s bracket stands about 40 mm from where Toyota draws a bolt.",
    "eye": [
     "Walls and ribs",
     "Length of the runners"
    ],
-   "fix": "Lower the coolant passage across the valley about 10 mm and make it 16 mm high instead of 18. Its two ends at the heads are right.",
-   "sign": "7578165/34272991/-100559/-209096/-94286/100698/188200/0"
+   "fix": "Move the boss for the fuel pipe’s bracket to 28 mm behind the middle of the V and 67 mm past the middle of the last round opening, toward the transmission (now 6 mm in front of the middle, and 46 mm). The four posts of the rails have to follow the rails, see there.",
+   "sign": "7766090/30285579/-100614/-224126/-94263/100646/188233/0"
   },
   {
    "id": "intake_nipple",
@@ -335,7 +371,7 @@
     "Thread and length"
    ],
    "fix": "",
-   "sign": "29247/199975/-4980/-5000/-16500/4980/5000/29000"
+   "sign": "29437/201036/-4980/-5000/-16500/4980/5000/29000"
   },
   {
    "id": "rail_r",
@@ -369,22 +405,67 @@
      "src": "RM915E 11-57"
     },
     {
-     "what": "Cracks in the wall of the cups",
-     "book": 0,
-     "measured": "0.03 mm wide",
-     "unit": "",
-     "class": "eye",
+     "what": "Width of the tube, seen from above",
+     "book": "23 +/-2.5",
+     "measured": 18.8,
+     "unit": "mm",
+     "class": "drawing",
      "ok": false,
-     "src": "Fit only: model part against model part, no outside scale"
+     "src": "RM915E 14-203, view from above. Scale and viewpoint fitted on the 6 openings and 8 manifold bolts, whose places rest on the printed 105.5 mm between cylinders; those 14 points miss by 1 to 8 pixels, 3 mm at most; mean of both rails, 25 and 21"
+    },
+    {
+     "what": "Middle of the tube from the middle of the V",
+     "book": "62 +/-2",
+     "measured": 65.8,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 14-203, view from above. Scale and viewpoint fitted on the 6 openings and 8 manifold bolts, whose places rest on the printed 105.5 mm between cylinders; those 14 points miss by 1 to 8 pixels, 3 mm at most; mean of both rails, 60 and 64. The 3MZ-FE section gives 59 and 62"
+    },
+    {
+     "what": "Thickness of the feet",
+     "book": "8.0 +/-0.6",
+     "measured": 4.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 11-50, picture A62371, true side view without a scale of its own. Scaled with the injector length of 76.6 mm read from DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %"
+    },
+    {
+     "what": "Underside of the feet above the injector tip",
+     "book": "64 +/-3",
+     "measured": 57.7,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 11-50, picture A62371, true side view without a scale of its own. Scaled with the injector length of 76.6 mm read from DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %"
+    },
+    {
+     "what": "Cups closed all round",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Tested on the model with 1200 lines from inside the cups to outside"
+    },
+    {
+     "what": "Fuel passes from rail to rail",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Tested on the model by filling the hollow space"
     }
    ],
-   "shape": "Round tube with a wide threaded end, three round cups and two feet, as drawn on RM915E 11-57. The cups lean with the injectors, as on RM915E 11-50. Fuel space inside reaches all three injectors.",
+   "shape": "Round tube with a wide threaded end, three round cups and two feet, as drawn on RM915E 11-57. Fuel reaches all three injectors, and the hairline cracks in the cups are gone. But it is too thin, its feet are too thin, and it sits too low because the injectors are too short.",
    "eye": [
-    "Diameter",
-    "Feet"
+    "Feet",
+    "Shape between the cups"
    ],
-   "fix": "Tiny: the liner of each cup does not quite touch the cup, a hairline crack 0.03 mm wide runs from inside to outside. Make the liner 0.05 mm larger outside.",
-   "sign": "574426/3580310/-26800/-162470/-14200/12172/136989/12172"
+   "fix": "The whole rail follows the injectors, which are 11 mm too short. Raise it along the injectors until the underside of its feet is 64 mm above the injector tips (now 58) and the lower edge of the cups 65 mm. Make the feet 8 mm thick (now 4.5) and the tube about 22 mm wide (now 18.8), and move it about 3.5 mm toward the middle of the V. The posts under it have to rise with it.",
+   "sign": "579730/3490495/-26800/-162470/-14200/12172/136989/12172"
   },
   {
    "id": "rail_f",
@@ -418,33 +499,106 @@
      "src": "RM915E 11-57"
     },
     {
-     "what": "Cracks in the wall of the cups",
-     "book": 0,
-     "measured": "0.03 mm wide",
-     "unit": "",
-     "class": "eye",
+     "what": "Width of the tube, seen from above",
+     "book": "23 +/-2.5",
+     "measured": 18.8,
+     "unit": "mm",
+     "class": "drawing",
      "ok": false,
-     "src": "Fit only: model part against model part, no outside scale"
+     "src": "RM915E 14-203, view from above. Scale and viewpoint fitted on the 6 openings and 8 manifold bolts, whose places rest on the printed 105.5 mm between cylinders; those 14 points miss by 1 to 8 pixels, 3 mm at most; mean of both rails, 25 and 21"
+    },
+    {
+     "what": "Middle of the tube from the middle of the V",
+     "book": "62 +/-2",
+     "measured": 65.8,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 14-203, view from above. Scale and viewpoint fitted on the 6 openings and 8 manifold bolts, whose places rest on the printed 105.5 mm between cylinders; those 14 points miss by 1 to 8 pixels, 3 mm at most; mean of both rails, 60 and 64. The 3MZ-FE section gives 59 and 62"
+    },
+    {
+     "what": "Thickness of the feet",
+     "book": "8.0 +/-0.6",
+     "measured": 4.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 11-50, picture A62371, true side view without a scale of its own. Scaled with the injector length of 76.6 mm read from DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %"
+    },
+    {
+     "what": "Underside of the feet above the injector tip",
+     "book": "64 +/-3",
+     "measured": 57.7,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 11-50, picture A62371, true side view without a scale of its own. Scaled with the injector length of 76.6 mm read from DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %"
+    },
+    {
+     "what": "Cups closed all round",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Tested on the model with 1200 lines from inside the cups to outside"
+    },
+    {
+     "what": "Fuel passes from rail to rail",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Tested on the model by filling the hollow space"
     }
    ],
-   "shape": "Round tube with square cups, as drawn on RM915E 11-57. The cups lean with the injectors, as on RM915E 11-50. Fuel space inside reaches all three injectors.",
+   "shape": "Round tube with square cups, as drawn on RM915E 11-57. Fuel reaches all three injectors, and the hairline cracks in the cups are gone. But it is too thin, its feet are too thin, and it sits too low because the injectors are too short.",
    "eye": [
-    "Diameter",
-    "Feet"
+    "Feet",
+    "Shape between the cups"
    ],
-   "fix": "Tiny: same hairline cracks in the cups as in the rear rail.",
-   "sign": "589614/3608273/-12172/-162274/-14207/26800/136227/12172"
+   "fix": "The whole rail follows the injectors, which are 11 mm too short. Raise it along the injectors until the underside of its feet is 64 mm above the injector tips (now 58) and the lower edge of the cups 65 mm. Make the feet 8 mm thick (now 4.5) and the tube about 22 mm wide (now 18.8), and move it about 3.5 mm toward the middle of the V. The posts under it have to rise with it.",
+   "sign": "594917/3519775/-12172/-162274/-14208/26800/136227/12172"
   },
   {
    "id": "rail_spacer",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Short post with a neck at the lower end, as drawn on RM915E 11-50 and 11-57. Leans with the injector.",
-   "eye": [
-    "Size",
-    "Material"
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Body, across",
+     "book": "17.9 +/-1.2",
+     "measured": 13.2,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 11-50, picture A62371, true side view without a scale of its own. Scaled with the injector length of 76.6 mm read from DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %"
+    },
+    {
+     "what": "Neck at the lower end, across and long",
+     "book": "10.0 and 4.4 +/-0.8",
+     "measured": "none",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 11-50, picture A62371, true side view without a scale of its own. Scaled with the injector length of 76.6 mm read from DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %"
+    },
+    {
+     "what": "Body without the neck, long",
+     "book": "23.1 +/-1.2",
+     "measured": 25.2,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "RM915E 11-50, picture A62371, true side view without a scale of its own. Scaled with the injector length of 76.6 mm read from DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %"
+    }
    ],
-   "fix": "",
+   "shape": "Toyota’s side view shows a wide body with a narrower neck at its lower end, which goes into the post. The model has a slimmer body and a neck only at its upper end. My first check called this right; that was wrong.",
+   "eye": [
+    "Material",
+    "Hole inside"
+   ],
+   "fix": "Give it a body 18 mm across and 23 mm long, with a neck 10 mm across and 4.4 mm long at the lower end that sits in the post.",
    "sign": "26229/182990/-6600/-6600/0/6600/6600/27300"
   },
   {
@@ -459,21 +613,49 @@
      "class": "toyota",
      "ok": true,
      "src": "RM915E 11-58"
+    },
+    {
+     "what": "Length under the head",
+     "book": "39 +/-3",
+     "measured": 39.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %. The bolt of our engine is not shown in full length anywhere"
+    },
+    {
+     "what": "From the head to the lower end of the spacer, when the rail is right",
+     "book": "35.6 +/-2",
+     "measured": 29.7,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "RM915E 11-50, picture A62371, true side view without a scale of its own. Scaled with the injector length of 76.6 mm read from DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %"
+    },
+    {
+     "what": "Thread in the metal",
+     "book": "at least 6",
+     "measured": 9.5,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "One time the thread size of 6 mm is the least for 10 N·m in aluminum; measured part against part"
     }
    ],
-   "shape": "Flange bolt, as drawn.",
+   "shape": "Long flange bolt through foot and spacer into the post. In the model as it stands, 9.5 mm of thread hold, which is enough. The 3MZ-FE section shows a bolt about as long. It is not final: rails and posts still have to move, and by the 1MZ-FE side view about 45 mm is then needed.",
    "eye": [
-    "Size"
+    "Length",
+    "Head"
    ],
    "fix": "",
-   "sign": "15662/133952/-8400/-8400/-33000/8400/8400/6200"
+   "sign": "17463/146142/-8400/-8400/-39500/8400/8400/6200"
   },
   {
    "id": "fuel_pipe",
    "verdict": "fix",
    "sizes": [
     {
-     "what": "Fuel can pass from the tail to the rear rail",
+     "what": "Fuel can pass from the tail to both rails",
      "book": "yes",
      "measured": "yes",
      "unit": "",
@@ -482,22 +664,32 @@
      "src": "Tested on the model by filling the hollow space"
     },
     {
-     "what": "Fuel can pass from the rear rail to the front rail",
-     "book": "yes",
-     "measured": "no",
-     "unit": "",
-     "class": "derived",
+     "what": "Run across the valley, past the last round opening toward the transmission",
+     "book": "69 +/-4",
+     "measured": 65.4,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-203, view from above. Scale and viewpoint fitted on the 6 openings and 8 manifold bolts, whose places rest on the printed 105.5 mm between cylinders; those 14 points miss by 1 to 8 pixels, 3 mm at most"
+    },
+    {
+     "what": "Hole of the bracket: from the middle of the V, and past the last round opening",
+     "book": "28 toward the rear, 67 (+/-4)",
+     "measured": "6 toward the front, 46",
+     "unit": "mm",
+     "class": "drawing",
      "ok": false,
-     "src": "Tested on the model by filling the hollow space; Toyota has no other line to the front rail (RM915E 11-57)"
+     "src": "RM915E 14-203, view from above. Scale and viewpoint fitted on the 6 openings and 8 manifold bolts, whose places rest on the printed 105.5 mm between cylinders; those 14 points miss by 1 to 8 pixels, 3 mm at most. Half of a hexagon in a round boss shows there from under the pipe; at the model’s place nothing is drawn"
     }
    ],
-   "shape": "Two eyes with an arch between them, a bracket and a tail, as drawn on RM915E 11-57. Seen from above it follows the line on RM915E 14-203. But the arch is not connected to the eyes, so no fuel would reach the front rail.",
+   "shape": "Two eyes with an arch between them, a bracket and a tail, as drawn on RM915E 11-57. The arch is now open into both eyes, so fuel reaches both rails. Seen from above, the run across the valley lies within 4 mm of Toyota’s line. But its bracket is in the wrong place.",
    "eye": [
-    "Bends",
-    "Tube size"
+    "Tube size",
+    "Bend of the tail",
+    "Height of the arch"
    ],
-   "fix": "The hollow of the arch ends at the outside of the rear eye, and at the front eye it only grazes the edge and is open to the air on top. The two collars point straight up instead of along the tube. Lead the hollow through the wall of both eyes and turn the collars to the tube.",
-   "sign": "150906/1810253/-77230/-35518/1370/77230/18001/96152"
+   "fix": "Move the bracket to the bolt 28 mm behind the middle of the V and 67 mm past the last round opening, right under the pipe. On RM915E 11-57 it hangs on the lower run of the tail and the line of the bolt crosses the arch, which fits this place.",
+   "sign": "143298/1713522/-77230/-35518/1370/77230/17695/102063"
   },
   {
    "id": "union_gasket",
@@ -564,7 +756,7 @@
   },
   {
    "id": "fuel_pipe_bolt",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Torque",
@@ -574,13 +766,22 @@
      "class": "toyota",
      "ok": true,
      "src": "RM915E 11-59"
+    },
+    {
+     "what": "Place: from the middle of the V, and past the last round opening",
+     "book": "28 toward the rear, 67 (+/-4)",
+     "measured": "6 toward the front, 46",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 14-203, view from above. Scale and viewpoint fitted on the 6 openings and 8 manifold bolts, whose places rest on the printed 105.5 mm between cylinders; those 14 points miss by 1 to 8 pixels, 3 mm at most"
     }
    ],
-   "shape": "Flange bolt.",
+   "shape": "Flange bolt. It stands about 40 mm from where Toyota draws it.",
    "eye": [
     "Size"
    ],
-   "fix": "",
+   "fix": "Goes with the bracket of the fuel pipe.",
    "sign": "18749/136329/-10080/-10080/-14500/10080/10080/7440"
   },
   {
@@ -608,7 +809,7 @@
   },
   {
    "id": "injector_insulator",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Ring to the tip, compared with ring to O-ring",
@@ -618,18 +819,36 @@
      "class": "drawing",
      "ok": true,
      "src": "RM915E 11-50; compared inside the drawing, so no scale is needed"
+    },
+    {
+     "what": "Length of the whole injector",
+     "book": "76.6 +/-2.5",
+     "measured": 65.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %. Our engine’s own side view, RM915E 11-50, gives 77 to 87 when scaled on the distance from rail to rail bolt in RM915E 14-203"
+    },
+    {
+     "what": "Outside diameter",
+     "book": "16.5 +/-0.8",
+     "measured": 13.4,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 11-50, picture A62371, true side view without a scale of its own. Scaled with the injector length of 76.6 mm read from DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %"
     }
    ],
    "shape": "Thick rubber ring close to the tip, as drawn on RM915E 11-50.",
    "eye": [
-    "Size"
+    "Sizes inside, not printed anywhere"
    ],
-   "fix": "",
+   "fix": "The shape is right, the size is not: the whole injector is drawn too small. Make it and everything in it 1.17 times larger (65.5 to 76.6 mm long). The tip stays where it is, the top moves up.",
    "sign": "2159/53830/-6700/-6700/-5800/6700/6700/-600"
   },
   {
    "id": "injector_cap",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Diameter compared with the length of the injector",
@@ -639,18 +858,27 @@
      "class": "drawing",
      "ok": true,
      "src": "NCF209E EG-67; compared inside the drawing, so no scale is needed. Toyota prints no size of the injector"
+    },
+    {
+     "what": "Length of the whole injector",
+     "book": "76.6 +/-2.5",
+     "measured": 65.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %. Our engine’s own side view, RM915E 11-50, gives 77 to 87 when scaled on the distance from rail to rail bolt in RM915E 14-203"
     }
    ],
    "shape": "Plastic cap round the spray plate, as in Toyota’s section.",
    "eye": [
-    "Size in mm"
+    "Sizes inside, not printed anywhere"
    ],
-   "fix": "",
+   "fix": "The shape is right, the size is not: the whole injector is drawn too small. Make it and everything in it 1.17 times larger (65.5 to 76.6 mm long). The tip stays where it is, the top moves up.",
    "sign": "1647/40626/-4100/-4100/-12500/4100/4100/-5000"
   },
   {
    "id": "injector_nozzle",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Spray holes",
@@ -669,19 +897,27 @@
      "class": "drawing",
      "ok": null,
      "src": "NCF209E EG-67; compared inside the drawing, so no scale is needed. Toyota prints no size of the injector"
+    },
+    {
+     "what": "Length of the whole injector",
+     "book": "76.6 +/-2.5",
+     "measured": 65.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %. Our engine’s own side view, RM915E 11-50, gives 77 to 87 when scaled on the distance from rail to rail bolt in RM915E 14-203"
     }
    ],
    "shape": "Cone seat with a thin plate below it. The holes stand in rows of 2, 4, 4 and 2, as drawn.",
    "eye": [
-    "Size",
     "That the van’s injector also has twelve holes"
    ],
-   "fix": "",
+   "fix": "The shape is right, the size is not: the whole injector is drawn too small. Make it and everything in it 1.17 times larger (65.5 to 76.6 mm long). The tip stays where it is, the top moves up.",
    "sign": "1154/21961/-2900/-2900/-10500/2900/2900/-4600"
   },
   {
    "id": "injector_shell",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Neck at the tip compared with the length of the injector",
@@ -700,19 +936,36 @@
      "class": "drawing",
      "ok": true,
      "src": "NCF209E EG-67; compared inside the drawing, so no scale is needed. Toyota prints no size of the injector"
+    },
+    {
+     "what": "Length of the whole injector",
+     "book": "76.6 +/-2.5",
+     "measured": 65.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %. Our engine’s own side view, RM915E 11-50, gives 77 to 87 when scaled on the distance from rail to rail bolt in RM915E 14-203"
+    },
+    {
+     "what": "Diameter",
+     "book": "16.4 +/-0.8",
+     "measured": 14.2,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 11-50, picture A62371, true side view without a scale of its own. Scaled with the injector length of 76.6 mm read from DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %"
     }
    ],
    "shape": "One long cylinder that narrows to a short neck above the tip, as in Toyota’s section. Laid over it, the outline misses by less than a line width.",
    "eye": [
-    "Size in mm",
     "Wall and folds"
    ],
-   "fix": "",
+   "fix": "The shape is right, the size is not: the whole injector is drawn too small. Make it and everything in it 1.17 times larger (65.5 to 76.6 mm long). The tip stays where it is, the top moves up.",
    "sign": "16094/278280/-7100/-7100/-10400/7100/7100/23700"
   },
   {
    "id": "injector_body",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Tilt of the plug, up from square to the injector",
@@ -740,15 +993,23 @@
      "class": "drawing",
      "ok": true,
      "src": "NCF209E EG-67; compared inside the drawing, so no scale is needed. Toyota prints no size of the injector"
+    },
+    {
+     "what": "Length of the whole injector",
+     "book": "76.6 +/-2.5",
+     "measured": 65.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %. Our engine’s own side view, RM915E 11-50, gives 77 to 87 when scaled on the distance from rail to rail bolt in RM915E 14-203"
     }
    ],
    "shape": "The plug now sits close under the rail, points to the outside of the engine and is tilted up, as in Toyota’s section and in picture A62371 (RM915E 11-50).",
    "eye": [
-    "Size in mm",
     "Width of the plug",
     "Color"
    ],
-   "fix": "",
+   "fix": "The shape is right, the size is not: the whole injector is drawn too small. Make it and everything in it 1.17 times larger (65.5 to 76.6 mm long). The tip stays where it is, the top moves up.",
    "sign": "31489/306869/-6800/-6800/19900/20813/6800/48700"
   },
   {
@@ -766,73 +1027,133 @@
   },
   {
    "id": "injector_stop",
-   "verdict": "unconfirmed",
-   "sizes": [],
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Length of the whole injector",
+     "book": "76.6 +/-2.5",
+     "measured": 65.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %. Our engine’s own side view, RM915E 11-50, gives 77 to 87 when scaled on the distance from rail to rail bolt in RM915E 14-203"
+    }
+   ],
    "shape": "Toyota’s section does not name or clearly show this plate.",
    "eye": [
     "Whole piece"
    ],
-   "fix": "",
+   "fix": "The shape is right, the size is not: the whole injector is drawn too small. Make it and everything in it 1.17 times larger (65.5 to 76.6 mm long). The tip stays where it is, the top moves up.",
    "sign": "168/5775/-2800/-2800/-4600/2593/2800/-3600"
   },
   {
    "id": "injector_plunger",
-   "verdict": "unconfirmed",
-   "sizes": [],
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Length of the whole injector",
+     "book": "76.6 +/-2.5",
+     "measured": 65.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %. Our engine’s own side view, RM915E 11-50, gives 77 to 87 when scaled on the distance from rail to rail bolt in RM915E 14-203"
+    }
+   ],
    "shape": "Needle with a wide top inside the coil, laid over Toyota’s section it agrees well.",
    "eye": [
-    "Size in mm: the length of the injector, 65.5, is by eye"
+    "Sizes inside, not printed anywhere"
    ],
-   "fix": "",
+   "fix": "The shape is right, the size is not: the whole injector is drawn too small. Make it and everything in it 1.17 times larger (65.5 to 76.6 mm long). The tip stays where it is, the top moves up.",
    "sign": "1146/22182/-2400/-2400/-8600/2400/2400/7800"
   },
   {
    "id": "injector_spring",
-   "verdict": "unconfirmed",
-   "sizes": [],
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Length of the whole injector",
+     "book": "76.6 +/-2.5",
+     "measured": 65.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %. Our engine’s own side view, RM915E 11-50, gives 77 to 87 when scaled on the distance from rail to rail bolt in RM915E 14-203"
+    }
+   ],
    "shape": "Spring above the plunger inside the core; laid over Toyota’s section it agrees well.",
    "eye": [
-    "Size in mm: the length of the injector, 65.5, is by eye"
+    "Sizes inside, not printed anywhere"
    ],
-   "fix": "",
+   "fix": "The shape is right, the size is not: the whole injector is drawn too small. Make it and everything in it 1.17 times larger (65.5 to 76.6 mm long). The tip stays where it is, the top moves up.",
    "sign": "173/14616/-1679/-1638/7100/1679/1638/18600"
   },
   {
    "id": "injector_core",
-   "verdict": "unconfirmed",
-   "sizes": [],
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Length of the whole injector",
+     "book": "76.6 +/-2.5",
+     "measured": 65.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %. Our engine’s own side view, RM915E 11-50, gives 77 to 87 when scaled on the distance from rail to rail bolt in RM915E 14-203"
+    }
+   ],
    "shape": "Long tube through the whole injector with the filter at its top; laid over Toyota’s section it agrees well.",
    "eye": [
-    "Size in mm: the length of the injector, 65.5, is by eye"
+    "Sizes inside, not printed anywhere"
    ],
-   "fix": "",
+   "fix": "The shape is right, the size is not: the whole injector is drawn too small. Make it and everything in it 1.17 times larger (65.5 to 76.6 mm long). The tip stays where it is, the top moves up.",
    "sign": "13733/185989/-6100/-6100/8000/6100/6100/53000"
   },
   {
    "id": "injector_adjuster",
-   "verdict": "unconfirmed",
-   "sizes": [],
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Length of the whole injector",
+     "book": "76.6 +/-2.5",
+     "measured": 65.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %. Our engine’s own side view, RM915E 11-50, gives 77 to 87 when scaled on the distance from rail to rail bolt in RM915E 14-203"
+    }
+   ],
    "shape": "Tube above the spring, as in Toyota’s section.",
    "eye": [
-    "Size in mm: the length of the injector, 65.5, is by eye"
+    "Sizes inside, not printed anywhere"
    ],
-   "fix": "",
+   "fix": "The shape is right, the size is not: the whole injector is drawn too small. Make it and everything in it 1.17 times larger (65.5 to 76.6 mm long). The tip stays where it is, the top moves up.",
    "sign": "976/28778/-1780/-1780/18700/1747/1780/34200"
   },
   {
    "id": "injector_filter",
-   "verdict": "unconfirmed",
-   "sizes": [],
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Length of the whole injector",
+     "book": "76.6 +/-2.5",
+     "measured": 65.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %. Our engine’s own side view, RM915E 11-50, gives 77 to 87 when scaled on the distance from rail to rail bolt in RM915E 14-203"
+    }
+   ],
    "shape": "Mesh filter at the inlet, as in Toyota’s section; it sits about 1 mm lower than drawn.",
    "eye": [
-    "Size in mm: the length of the injector, 65.5, is by eye"
+    "Sizes inside, not printed anywhere"
    ],
-   "fix": "",
+   "fix": "The shape is right, the size is not: the whole injector is drawn too small. Make it and everything in it 1.17 times larger (65.5 to 76.6 mm long). The tip stays where it is, the top moves up.",
    "sign": "576/30446/-2550/-2550/41200/2550/2550/50600"
   },
   {
    "id": "injector_coil",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Resistance at 20 °C, only as text",
@@ -842,29 +1163,57 @@
      "class": "toyota",
      "ok": true,
      "src": "RM915E 11-55"
+    },
+    {
+     "what": "Length of the whole injector",
+     "book": "76.6 +/-2.5",
+     "measured": 65.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %. Our engine’s own side view, RM915E 11-50, gives 77 to 87 when scaled on the distance from rail to rail bolt in RM915E 14-203"
     }
    ],
    "shape": "Winding low round the plunger, as in Toyota’s section.",
    "eye": [
-    "Size"
+    "Sizes inside, not printed anywhere"
    ],
-   "fix": "",
+   "fix": "The shape is right, the size is not: the whole injector is drawn too small. Make it and everything in it 1.17 times larger (65.5 to 76.6 mm long). The tip stays where it is, the top moves up.",
    "sign": "8409/141814/-6000/-6000/3200/6000/6000/18400"
   },
   {
    "id": "injector_grommet",
-   "verdict": "unconfirmed",
-   "sizes": [],
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Length of the whole injector",
+     "book": "76.6 +/-2.5",
+     "measured": 65.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %. Our engine’s own side view, RM915E 11-50, gives 77 to 87 when scaled on the distance from rail to rail bolt in RM915E 14-203"
+    },
+    {
+     "what": "Outside diameter",
+     "book": "15.3 +/-0.8",
+     "measured": 13.6,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 11-50, picture A62371, true side view without a scale of its own. Scaled with the injector length of 76.6 mm read from DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %"
+    }
+   ],
    "shape": "Ribbed ring below the O-ring, as drawn on RM915E 11-50 and NCF209E EG-67.",
    "eye": [
-    "Size in mm"
+    "Sizes inside, not printed anywhere"
    ],
-   "fix": "",
+   "fix": "The shape is right, the size is not: the whole injector is drawn too small. Make it and everything in it 1.17 times larger (65.5 to 76.6 mm long). The tip stays where it is, the top moves up.",
    "sign": "3544/52950/-6800/-6800/38900/6800/6800/44300"
   },
   {
    "id": "injector_oring",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Gap to the cup",
@@ -874,27 +1223,99 @@
      "class": "eye",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Length of the whole injector",
+     "book": "76.6 +/-2.5",
+     "measured": 65.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %. Our engine’s own side view, RM915E 11-50, gives 77 to 87 when scaled on the distance from rail to rail bolt in RM915E 14-203"
+    },
+    {
+     "what": "Outside diameter",
+     "book": "12.5 +/-0.8",
+     "measured": 10.8,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 11-50, picture A62371, true side view without a scale of its own. Scaled with the injector length of 76.6 mm read from DR012N EG-2, section through the whole 3MZ-FE, the larger sister engine. Scale from its 149 mm rod, good to about 2 %"
     }
    ],
    "shape": "Ring at the top of the injector, as drawn. It fills the cup of the rail all round.",
    "eye": [
-    "Size in mm"
+    "Sizes inside, not printed anywhere"
    ],
-   "fix": "",
+   "fix": "The shape is right, the size is not: the whole injector is drawn too small. Make it and everything in it 1.17 times larger (65.5 to 76.6 mm long). The tip stays where it is, the top moves up.",
    "sign": "822/17051/-5380/-5380/49800/5380/5380/51800"
+  },
+  {
+   "id": "passage_switch",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Place of the hexagon: from the middle of the V, and past the last round opening",
+     "book": "27 toward the front, 69 (+/-4)",
+     "measured": "28 toward the front, 66",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-203, view from above. Scale and viewpoint fitted on the 6 openings and 8 manifold bolts, whose places rest on the printed 105.5 mm between cylinders; those 14 points miss by 1 to 8 pixels, 3 mm at most"
+    },
+    {
+     "what": "Hexagon, across flats",
+     "book": "23 to 26",
+     "measured": 24.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-203, view from above. Scale and viewpoint fitted on the 6 openings and 8 manifold bolts, whose places rest on the printed 105.5 mm between cylinders; those 14 points miss by 1 to 8 pixels, 3 mm at most"
+    },
+    {
+     "what": "Named as a temperature switch by Toyota",
+     "book": "no",
+     "measured": "yes",
+     "unit": "",
+     "class": "toyota",
+     "ok": false,
+     "src": "RM915E 16-28 to 16-30 list two switches but give no place; RM915E 14-203 and NCF209E EG-64 draw the opening without a name"
+    },
+    {
+     "what": "Plug and wire drawn on it",
+     "book": "no",
+     "measured": "yes",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 14-203. The fuel pipe hides the middle; what shows on both sides of it is the hexagon and a small box at its edge, no wire"
+    }
+   ],
+   "shape": "Toyota’s drawings show a threaded opening here and a hexagon in it, about as wide as this one. They do not say what it is. No page on hand puts a fan switch at this spot. The only part like that in Toyota’s cooling picture, a hexagon with one post on top, sits on the water inlet at the radiator pipe (NCF209E EG-60). So “temperature switch” is a guess.",
+   "eye": [
+    "What it is",
+    "Everything above the hexagon: plug, socket and contact",
+    "What it does"
+   ],
+   "fix": "Take away the switch: no plug, no contact, no text about the fans or temperatures. What the drawings carry is a threaded opening of about 16 mm closed by a part with a 24 mm hexagon. Show it as “Screw-in part in the coolant passage, not named by Toyota”. The step text must lose the word temperature switch too.",
+   "sign": "77864/398899/-12000/-13856/-14000/12000/13856/25400"
   }
  ],
  "steps": [
   "Order and torques agree with RM915E 11-58, 11-59 and 14-203. Taking the manifold off with the rails still on is Toyota’s way; the model takes the rails off first, which also works.",
+  "The step that lifts the manifold names a temperature switch. Toyota does not. Take the word out.",
   "Toyota takes the water outlet off before the manifold and tightens it again after the manifold is on (RM915E 14-199, 14-203). It stands on the free ends of the same two gaskets. Add that when the water outlet exists."
  ],
- "book_errors": [],
+ "book_errors": [
+  "The four temperatures under “Temperature switch” are Toyota’s (RM915E 16-29, 16-30), but they belong to the two fan switches, wherever those sit. They must not stand at a part Toyota does not name."
+ ],
  "open": [
-  "All drawings used are of the 2002 Camry with the same engine. Its injector has another part number than the van’s, so shape and number of spray holes of the van’s injector are not confirmed.",
-  "The place of the joint is scaled from drawings, not published. The deck height it is tied to is scaled too.",
-  "Height of the top face: Toyota’s three-quarter views show it 5 to 35 mm higher than the model. A ruler from the head cover joint to the top of the lower manifold would settle it.",
-  "All injector sizes rest on one guessed length, 65.5 mm. Measuring one injector end to end settles all of them.",
-  "NCF209E EG-64 shows a second round opening, about 15 mm wide, into the coolant passage, 29 mm from its middle toward one bank. The model has none; what sits in it is not named on the page.",
+  "All drawings used are of the 2002 Camry with the same engine, and of the 3MZ-FE. The Camry’s injector has another part number than the van’s, so length, shape and number of spray holes of the van’s injector are not confirmed. One injector measured end to end settles it.",
+  "What sits in the threaded opening of the coolant passage, 28 mm in front of the middle of the V at the transmission end: a photo from above with the engine cover off, or the van’s own wiring book, would show it.",
+  "Where the two fan switches sit. Toyota’s picture shows one on the water inlet (NCF209E EG-60). Owners’ forums and a repair text also name the housing of the thermostat, not the manifold. That belongs to the cooling parts.",
+  "Height of the four posts under the rails: Toyota’s side view asks for 4 to 8 mm more than the model has, the three-quarter view NCF209E EG-64 for about 3 mm less, with an error of 5. Measure the length of one rail bolt.",
+  "Lean of the injectors: 12.5 degrees here, 14 +/-1 in the 3MZ-FE section.",
+  "Fit under the new upper intake and the engine cover: comes with that assembly. The rails will stand a few mm higher then.",
   "To settle it in the van’s own manual (RM954U): Volume 2, Sequential Multiport Fuel Injection, “Injector” (components picture, injector shape, rail bolts and spacers), and Engine Mechanical, “Cylinder head” (manifold bolts and order)."
  ]
 }

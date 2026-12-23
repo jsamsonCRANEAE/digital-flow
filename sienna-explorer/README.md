@@ -81,7 +81,8 @@ No page on hand settles these. Each one settles several parts at once.
 | Front of the engine: a metal shield over the front exhaust manifold, or none (a photo) | Whether the van has the front heat shield |
 | With the timing cover and water pump exposed: is there a stud end with a nut at the hole behind the pump's arm? | Three or four long studs; Toyota's own pages disagree |
 | With the transmission off: number of teeth on the ring gear | Flex plate, starter pinion and where the starter sits |
-| One fuel injector out: its length end to end | Size of all six injectors, rail height |
+| One fuel injector out: its length end to end, and the length of one bolt of the fuel rail | Size of all six injectors (the drawings give 77 mm, give or take 3), rail height |
+| Photo from above of the transmission end of the intake manifold, engine cover off | Where the fuel pipe is clamped, and what is screwed into the coolant passage beside it |
 | Exhaust manifold gasket 17173-20010: center to center of the outer two holes | Exhaust ports, manifolds and studs (now assumed to be 211 mm) |
 
 Work on a cold engine, with the battery disconnected for the starter and alternator.
