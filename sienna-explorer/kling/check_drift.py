@@ -1,7 +1,8 @@
 """Did the video model change the van?  python check_drift.py clip.mp4 start.png end.png
 
 Compares the first and last frames of a generated clip with the Cycles frames it was given. It needs ffmpeg, numpy, pillow
-and scikit-image. A pass only covers those two frames, so still watch the middle of the clip for extra or melted parts.
+and scikit-image. The limits were set on clips from the viewer, not on
+real Kling output, so expect to adjust them. A pass only covers those two frames, so still watch the middle of the clip for extra or melted parts.
 """
 import subprocess, sys, tempfile
 from pathlib import Path
@@ -33,9 +34,11 @@ if __name__ == '__main__':
     if len(sys.argv) != 4:
         sys.exit(__doc__)
     clip, bad = sys.argv[1], False
+    if subprocess.run(["ffprobe", "-v", "error", clip], capture_output=True).returncode:
+        sys.exit(f"{clip} is not a readable video")
     for name, last, ref in (('first', False, sys.argv[2]), ('last', True, sys.argv[3])):
         s, tint, (worst, x, y) = compare(small(grab(clip, last)), small(Image.open(ref)))
-        ok = s > .80 and worst > .45 and tint < .06
+        ok = s > .80 and worst > .65 and tint < .06
         bad |= not ok
         print(f'{name:5} frame  shape match {s:.2f}  color shift {tint:.3f}  weakest area {worst:.2f} at {x * 100 // W}% across, {y * 100 // H}% down  {"ok" if ok else "LOOK AGAIN"}')
     sys.exit(bad)

@@ -2,7 +2,7 @@
 
 Kling supplies atmosphere: weather, dust, light, camera feel. Blender supplies every part. The rule for each shot is that **Kling never invents a part**, so each one starts and ends on a Cycles frame, or follows a clip from the model.
 
-You need your own Kling account. The clips already in the viewer were rendered from the model, not made with Kling.
+You need your own Kling account. The clips already in the viewer were made from the model, not with Kling.
 
 ## Shots
 
@@ -41,11 +41,15 @@ Upload the start and end frame, paste the prompt, then run a cheap draft before 
 ## Keep it honest
 
 1. Run `python check_drift.py clip.mp4 frames/lift_a.jpg frames/lift_b.jpg`. It compares the first and last frames with the ones you supplied. For shots 4 and 5, give the start frame twice and ignore the last-frame result.
-2. Watch the middle at quarter speed. Count the wheels, the windows and the slots in the grille. The checker cannot see the middle.
+2. Watch the middle at quarter speed. Count the wheels, the windows and the slots in the grille. The checker cannot see the middle, and its limits were set on viewer clips, not on real Kling output.
 3. If shot 1 melts, the two frames are too far apart. Render a halfway frame (`python ../blender/render.py stills` with `explode=.5` added to `STILLS`) and make two shorter clips.
-4. If parts still drift, use `../web/clips/explode.mp4` as a motion reference and ask Kling to restyle it.
+4. If parts still drift, give Kling a motion reference and ask it to restyle that: `../web/clips/explode.mp4`, `lift.mp4`, `engine.mp4` or `blueprint.mp4`.
 
 Kling's length, resolution and reference limits change between versions, so check them in the app. Third-party listings I read put reference videos at 3 to 10 seconds in mp4 or mov. I could not confirm that in Kling's own documentation.
+
+## Make more motion references
+
+`node capture.js lift engine blueprint` records clips from the viewer at exact timing. Add your own to `SHOTS` at the top of `capture.js`: a camera path, a target and what moves. Check the framing first with `--look`.
 
 ## Put a clip in the viewer
 

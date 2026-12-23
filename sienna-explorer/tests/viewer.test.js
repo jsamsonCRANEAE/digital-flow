@@ -83,6 +83,15 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     ok(!st.miss.length, 'stories only name parts that exist', st.miss.join());
     ok(!st.log.length, 'every story step plays and the belt job ends reassembled', st.log.join());
 
+    // clips: open, close
+    await p.click('#tab-stories');
+    await p.waitForSelector('.clip');
+    ok(await p.locator('.clip').count() === JSON.parse(fs.readFileSync(path.join(ROOT, 'clips/clips.json'))).length, 'every clip is listed');
+    await p.locator('.clip').first().click();
+    ok(await p.evaluate(() => document.querySelector('dialog').open), 'a clip opens');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => { const d = document.querySelector('dialog'); return !d.open && !d.querySelector('video').hasAttribute('src'); }), 'Escape closes it');
+
     // parts: search, measure, keep
     await p.click('#tab-parts');
     await p.getByLabel('Find a part').fill('alternator');

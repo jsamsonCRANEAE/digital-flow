@@ -43,7 +43,8 @@ pip install -r blender/requirements.txt     # Python 3.13
 ./build.sh room                             # also re-bakes the workshop light
 python blender/render.py stills             # Cycles frames for the Kling kit
 python blender/render.py blend sienna.blend # rigged scene to open in Blender
-node tests/viewer.test.js                   # needs Playwright
+node kling/capture.js blueprint             # motion clips from the viewer
+node tests/viewer.test.js                   # both need Playwright
 ```
 
 In the `.blend`, select the `CONTROLS` empty. Its custom properties (`explode`, `hood`, `hatch`, `doors`, `slides`, `lift`) drive the whole van and can be keyframed.

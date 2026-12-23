@@ -1,1 +1,20 @@
-[]
+[
+ {
+  "file": "lift.mp4",
+  "poster": "lift.jpg",
+  "title": "Up on the lift",
+  "made": "Recorded in the viewer"
+ },
+ {
+  "file": "engine.mp4",
+  "poster": "engine.jpg",
+  "title": "Engine apart, body see-through",
+  "made": "Recorded in the viewer"
+ },
+ {
+  "file": "blueprint.mp4",
+  "poster": "blueprint.jpg",
+  "title": "Blueprint take-apart",
+  "made": "Recorded in the viewer"
+ }
+]
