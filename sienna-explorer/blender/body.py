@@ -1,4 +1,7 @@
 from registry import *
+from hardware import *
+from cast import *
+from interior import hull, lite
 import skin
 from skin import band, level, R_ARCH, WHEELBASE
 
@@ -67,6 +70,13 @@ bumper_r_zone = (below ^ box((3.66, 0, .4), (.90, 3, 1))) - wheel_cut
 
 paint = band(0, .016)
 both = lambda m: U(m, mirror(m))
+slim = lambda m, n: lite(m.simplify(.0002), n)                # fewer triangles for stamped and molded parts
+
+
+def stamp(c, s, e, k=0):
+    """Pressed bead: a block whose faces across axis k are drawn in by e all round."""
+    a = np.arange(3) == k
+    return hull(box(c, np.array(s) - 2 * e * a), box(c, np.array(s) - 2 * e * ~a))
 door_zone = both(U(side(DOOR_F, .03, G * 2), side(DOOR_S, .03, G * 2)))
 hood_zone = topv(HOOD, HOOD_Z - G, 1.3, .02, G * 2) - frontv(sym([(0, 1.3), (1.2, 1.3), (1.2, HOOD_Z), (0, HOOD_Z)]), .4, 1.0)
 cowl_zone = topv(COWL, .95, 1.4, .01, 0)
@@ -81,20 +91,59 @@ hood_in = (band(.019, .034) ^ topv(HOOD, HOOD_Z + .01, 1.3, .02, -.05)) - U([top
           for x0, x1 in ((-.70, -.42), (-.36, -.06)) for y0, y1 in ((-.56, -.22), (-.17, .17), (.22, .56))])
 P('hood', 'Hood', 'Body', [(hood, 'paint'), (hood_in, 'paint_in')], ex=(-.55, 0, 1.75), hinge='hood', pivot=(.19, 0, 1.03),
   src='der', note='Sized to the published length, width and height, then fitted to the owner’s reference photo.', fn='Covers the engine bay. Hinged at the windshield end; the inner frame stops it from fluttering.')
-P('hood_hinges', 'Hood hinges', 'Body', [(both(U(rbox((.16, .69, .985), (.16, .012, .035), .005), cyl((.19, .68, .985), (.19, .71, .985), .010))), 'steel')],
-  ex=(-.35, 0, 1.5), fn='Two steel arms that let the hood swing up toward the windshield.')
-P('hood_latch', 'Hood latch', 'Body', [(U(rbox((-.775, 0, .735), (.05, .11, .07), .008), cyl((-.790, -.05, .745), (-.790, .05, .745), .006)), 'steel')],
-  ex=(-1.15, 0, .55), fn='Primary latch plus safety catch, released by a cable from the driver footwell.')
-P('hood_prop', 'Hood support rod', 'Body', [(pipe([(-.600, .470, .812), (-.655, .420, .812), (-.715, .34, .806), (-.7165, .05, .806), (-.7150, -.220, .806)], .0045, 8), 'steel')],
-  ex=(-1.0, 0, .95), pivot=(-.600, .470, .812), tag='prop', src='pho', fn='Holds the hood open during service.', note='The photo shows the rod rising from this corner. Where it clips when stowed is assumed.')
+hf = ext(outline([(.128, .701), (.240, .701), (.240, .727), (.232, .734), (.136, .734), (.128, .727)], .003), .967, .970, 'xy') + ext(outline([(.150, .967), (.226, .967), (.222, .975), (.206, .994), (.194, 1.000), (.182, .997), (.172, .984)], .003), .6985, .7015, 'xz') - U([cyl((x, .7195, .95), (x, .7195, .98), .0036, n=12) for x in (.1475, .2265)])
+ha = ext(outline([(.082, .9965), (.146, .9965), (.170, .979), (.185, .9755), (.197, .978), (.201, .987), (.195, .9955), (.182, .998), (.160, 1.000), (.146, 1.001), (.082, 1.001)], .002), .6945, .6970, 'xz') - cyl((.163, .6, .9893), (.163, .8, .9893), .0036, n=14)
+ha += ext(outline([(.082, .6945), (.146, .6945), (.146, .706), (.139, .7125), (.089, .7125), (.082, .706)], .003), .9985, 1.001, 'xy') - U([cyl((x, .7045, .98), (x, .7045, 1.02), .0036, n=12) for x in (.096, .132)])
+pin_ = U(turn([(0, 0), (.0085, 0), (.0085, .0015), (.0070, .0040), (0, .0045)], (.190, .6945, .986), (0, -1, 0), 18), cyl((.190, .694, .986), (.190, .7035, .986), .0055, n=16), turn([(0, 0), (.0075, 0), (.0070, .0025), (0, .0030)], (.190, .7015, .986), (0, 1, 0), 18), turn([(0, 0), (.0100, 0), (.0100, .0016), (0, .0016)], (.190, .6970, .986), (0, 1, 0), 18))
+P('hood_hinges', 'Hood hinges', 'Body', [(both(slim(U(hf, ha), 480)), 'primer'), (both(slim(pin_, 200)), 'steel')],
+  ex=(-.35, 0, 1.5), fn='Two steel arms that let the hood swing up toward the windshield.', note='Shape is estimated.', seats={0: [(x, s * .7195, .970) for s in (-1, 1) for x in (.1475, .2265)]})
+LX = -.7785                                                      # front face of the latch plate
+yz = lambda pts, a, b, r=.002: ext(outline(pts, r), LX - b, LX - a, 'yz')
+lp = yz([(-.053, .7005), (.053, .7005), (.053, .733), (.046, .769), (.015, .769), (.009, .742), (-.009, .742), (-.015, .769), (-.046, .769), (-.053, .733)], -.0022, 0, .003) + rbox((LX - .004, 0, .7015), (.012, .070, .0024), .001, 6)
+lp += yz([(-.028, .744), (-.014, .744), (-.010, .7365), (.010, .7365), (.014, .744), (.028, .744), (.028, .712), (-.028, .712)], .0092, .0112, .003) + U([rbox((LX - .005, y, .7155), (.0125, .005, .006), .001, 6) for y in (-.0225, .0225)])
+claw = yz([(.006, .722), (.021, .722), (.027, .731), (.027, .744), (.020, .752), (.004, .756), (-.010, .753), (-.013, .748), (-.004, .746), (.007, .744), (.010, .740), (.006, .737), (-.010, .7355), (-.011, .731), (-.002, .728)], .0030, .0064, .0015)
+pawl = yz([(-.027, .720), (-.016, .718), (-.012, .727), (-.013, .7345), (-.020, .738), (-.030, .733), (-.046, .729), (-.047, .723)], .0030, .0062, .0015)
+catch = U(yz([(.028, .728), (.040, .728), (.041, .748), (.030, .768), (.004, .768), (.004, .7645), (.026, .7635), (.030, .748)], .0026, .0050, .0012), rbox((LX - .0105, .0345, .745), (.017, .010, .0030), .0012, 6), rbox((LX - .0185, .0345, .7435), (.0040, .018, .010), .0016, 6))
+riv = U([turn([(0, 0), (.0058, 0), (.0052, .0022), (0, .0028)], (LX - z, y, w), (-1, 0, 0), 16) + cyl((LX, y, w), (LX - z, y, w), .0040, n=12) for y, w, z in ((.0165, .7315, .0112), (-.0205, .7270, .0112), (.0345, .7330, .0050))])
+lspr = U(coil((LX - .0046, -.040, .7215), (LX - .0046, .002, .7060), .0034, .0008, 7, 4, 8), cyl((LX - .0046, .001, .7060), (LX - .0046, .012, .7030), .0008, n=6), cyl((LX - .0046, -.040, .7215), (LX - .0046, -.043, .7255), .0008, n=6))
+lcab = U(cyl((LX - .0046, -.041, .7262), (LX - .0046, -.056, .7262), .0010, n=6), cyl((LX - .0046, -.049, .7262), (LX - .0046, -.0535, .7262), .0045, n=14), pipe([(LX - .0046, -.052, .7262), (LX - .0050, -.066, .7262), (LX - .0030, -.080, .721), (LX + .0020, -.090, .712)], .0034, 8, 3))
+ltab = rbox((LX - .0040, -.0510, .7262), (.0095, .0024, .012), .001, 6)
+P('hood_latch', 'Hood latch', 'Body', [(slim(U(lp, ltab), 520), 'dark_steel'), (U(slim(U(claw, pawl, catch, riv), 820), lspr), 'steel'), (lcab, 'black')],
+  ex=(-1.15, 0, .55), fn='Primary latch plus safety catch, released by a cable from the driver footwell.', note='Shape is estimated. The cable is shown as a short length.', seats={0: [(LX, -.0420, .7505), (LX, .0450, .7175), (LX, -.0420, .7095)]})
+rod = U(pipe([(-.600, .470, .7925), (-.600, .470, .806), (-.6025, .4675, .812), (-.655, .420, .812), (-.715, .34, .806), (-.7165, .05, .806), (-.7150, -.205, .806), (-.7125, -.2190, .806), (-.7030, -.2215, .806)], .0045, 10, 4), turn([(0, 0), (.0072, 0), (.0072, .0016), (0, .0016)], (-.600, .470, .8020), (0, 0, 1), 14))
+grom = turn([(0, 0), (.0100, 0), (.0110, .002), (.0100, .0055), (.0070, .0085), (0, .0085)], (-.600, .470, .7910), (0, 0, 1), 20)
+clip = rbox((-.7165, -.120, .8015), (.0170, .018, .0175), .003, 6) - box((-.7165, -.120, .8105), (.0062, .03, .010))
+P('hood_prop', 'Hood support rod', 'Body', [(slim(rod, 460), 'steel'), (slim(U(grom, clip), 220), 'black')],
+  ex=(-1.0, 0, .95), pivot=(-.600, .470, .812), tag='prop', src='pho', fn='Holds the hood open during service.', note='The photo shows the rod rising from this corner. Where it clips when stowed is assumed.', seats={0: [(-.7165, -.120, .8102)]})
 
 cover_f = ((band(-.006, .012) ^ bumper_f_zone) - ext(off(skin.level(0).slice(.30), -.10), 0, .32, 'xy') - frontv(INTAKE, *FX, .015) - both(frontv(FOG, *FX, .015)))
 grid = U([box((-.9, 0, z), (1, 2, .008)) for z in (.322, .345, .366)], [box((-.9, y, .345), (1, .010, .2)) for y in np.linspace(-.48, .48, 9)])
 plate_f = rbox((-.957, 0, .458), (.012, .320, .092), .003)
 P('bumper_f', 'Front bumper cover', 'Body', [(cover_f, 'tan'), (band(.014, .024) ^ frontv(INTAKE, *FX, .015, .01) ^ grid, 'black'), (plate_f, 'tan')],
   ex=(-1.35, 0, 0), src='der', fn='Flexible outer skin. It shapes the airflow; the metal bar behind it takes the load.', note='Overall length matches the published figure; shape and color follow the owner’s reference photo.')
-P('bumper_f_bar', 'Front bumper reinforcement', 'Body', [(ext([(-.80, -.60), (-.855, -.35), (-.868, 0), (-.855, .35), (-.80, .60), (-.76, .60), (-.81, .35), (-.823, 0), (-.81, -.35), (-.76, -.60)], .455, .555, 'xy', .01), 'steel')],
-  ex=(-1.12, 0, 0), fn='Steel beam that spreads a front impact into the two frame rails.')
+def beam(front, back, z0, z1, wall=.0026):
+    """Rolled bumper beam: two closed cells with a groove along the face, open ends, height drawn in where it meets the body. front and back are (x, y) lines, y rising."""
+    e = math.copysign(1, front[2][0] - back[2][0])
+    zm, h = (z0 + z1) / 2, z1 - z0
+    mv = lambda p, d: [(x + e * d, y * k) for (x, y), k in zip(p, (1.02, 1, 1, 1, 1.02))]
+    loop = lambda f, b, a, c: ext(f + b[::-1], a, c, 'xy')
+    waist = lambda t: ext([(-.7, zm - h * .30 + t), (-.47, zm - h * .30 + t), (-.43, z0 + t), (.43, z0 + t), (.47, zm - h * .30 + t), (.7, zm - h * .30 + t), (.7, zm + h * .30 - t), (.47, zm + h * .30 - t), (.43, z1 - t), (-.43, z1 - t), (-.47, zm + h * .30 - t), (-.7, zm + h * .30 - t)], -2, 5, 'yz')
+    m = ext(outline(front + back[::-1]), z0, z1, 'xy') ^ waist(0)
+    cell = U([loop(mv(front, -wall), mv(back, wall), *q) for q in ((z0, zm - h * .085 - wall), (zm + h * .085 + wall, z1))]) ^ waist(wall)
+    return m - cell - loop(mv(front, .02), mv(front, -.011), zm - h * .085, zm + h * .085)
+
+
+def foot_(x, e, y, z, w, h):
+    """Plate that bolts the beam to a frame rail, facing e along x, with its three seats."""
+    pts = [(y - .017, z + h / 2 - .0085), (y + .017, z + h / 2 - .0085), (y, z - h / 2 + .0085)]
+    return box((x - e * .002, y, z), (.004, w, h)) - U([cyl((x - .01, *q), (x + .01, *q), .0036, n=12) for q in pts], [cyl((x - .01, y + d, z), (x + .01, y + d, z), .006, n=16) for d in (-.012, .012)]), [(x, *q) for q in pts]
+
+
+fbar = beam([(-.80, -.60), (-.855, -.35), (-.868, 0), (-.855, .35), (-.80, .60)], [(-.76, -.60), (-.81, -.35), (-.823, 0), (-.81, .35), (-.76, .60)], .455, .555)
+fft, fsp = foot_(-.7740, -1, .505, .505, .072, .104)
+fft += U([ext([(-.773, y - .0015), (-.773, y + .0015), (x, y + .0015), (x, y - .0015)], .480, .530, 'xy') for y, x in ((.474, -.789), (.500, -.784))])
+P('bumper_f_bar', 'Front bumper reinforcement', 'Body', [(slim(fbar + both(fft), 1000), 'steel')],
+  ex=(-1.12, 0, 0), fn='Steel beam that spreads a front impact into the two frame rails.', note='Section and brackets are estimated.', seats={0: fsp + [(x, -y, z) for x, y, z in fsp]})
 slots = U([frontv(sym([(0, z - t), (w, z - t), (w + .012, z + t), (0, z + t)]), *FX, .006) for z, w, t in ((.643, .352, .0125), (.699, .378, .013), (.7545, .404, .009))])
 surround = (paint ^ ext([(-1.2, .55), (-1.2, HOOD_Z - .001), (-.60, HOOD_Z - .001), (-.72, .55)], -1, 1, 'xz') ^ above) - both(head_zone) - slots - hood_zone
 surround = U([c for c in surround.decompose() if c.volume() > 2e-5])
@@ -178,9 +227,27 @@ for pid, nm, line, win, rr, hx, exx, hg, pv, a, b in (
     LR(pid + '_glass', nm + ' glass', 'Glass & lights', [(glass(win), 'glass' if pid == 'door_f' else 'privacy')], src='pho', ex=(0, exx + .28, .12), hinge=hg, pivot=pv,
        fn='Tempered side glass.' if pid == 'door_f' else 'Tempered privacy glass in the sliding door.')
     trim = (band(.052, .072) ^ side([(x, min(z, 1.070)) for x, z in line], .02, -.045))
-    rest = rbox(((a + b) / 2 + .05, .805, .80), (.50, .075, .05), .02)
-    LR(pid + '_trim', nm + ' inner trim', 'Interior', [(trim, 'trim_tan'), (rest, 'trim_dark')], ex=(0, exx - .24, 0), hinge=hg, pivot=pv,
-       fn='Padded inner panel with armrest and speaker opening.')
+    yi = lambda x, z: float(skin.half_width(np.array(x), np.array(z))) - .0746          # cabin face of the panel
+    fr = pid == 'door_f'
+    m_, l_ = (a + b) / 2 + .05, .27                               # middle and half length of the armrest
+    rest = join(stube([(m_ - l_, .836, .774), (m_ - l_ + .07, .806, .794), (m_, .7995, .797), (m_ + l_ - .07, .804, .794), (m_ + l_, .836, .780)], [.022, .028, .030, .029, .023], 5), sbox((m_, .834, .782), (l_ * 1.8, .040, .062), .014), k=.022)
+    rest = lite(cast(cut(rest, sbox((m_, .80, .856), (1, .2, .070), .004), sbox((m_ + .10, .8155, .830), (.125, .034, .086), .013), k=.005), h=.0042, tol=.0005), 430)
+    hx_, hz_ = (.735, .925) if fr else (1.800, .925)
+    hy = yi(hx_, hz_)
+    bez = hull(rbox((hx_, hy + .004, hz_), (.128, .012, .064), .005, 8), rbox((hx_, hy - .001, hz_), (.120, .008, .056), .0035, 8)) - rbox((hx_, hy - .003, hz_), (.106, .015, .044), .005, 8)
+    lever = U(hull(rbox((hx_ - .040, hy - .0010, hz_), (.014, .010, .034), .003, 6), rbox((hx_ + .010, hy - .0050, hz_), (.040, .0065, .030), .003, 6)), hull(rbox((hx_ + .010, hy - .0050, hz_), (.040, .0065, .030), .003, 6), rbox((hx_ + .034, hy - .0085, hz_), (.010, .0060, .026), .0025, 6)), rbox((hx_ + .046, hy + .0005, hz_ - .013), (.009, .008, .014), .002, 6))
+    sx, sz, sr = (.615, .530, .078) if fr else (1.800, .545, .060)
+    sy = min(yi(sx, sz + d) for d in (-sr, 0, sr))
+    spk = rev([(0, -.0010), (sr - .008, -.0010), (sr - .004, -.0050), (sr, -.0035), (sr + .002, .012), (0, .012)], (sx, sy, sz), (0, 1, 0), 32) - U([box((sx, sy - .001, sz + d), (2 * math.sqrt((sr - .013) ** 2 - d * d), .010, .0050)) for d in np.arange(-6, 7) * .0100 if abs(d) < sr - .020])
+    px, pz, pw = (1.115, .515, .60) if fr else (2.140, .505, .46)
+    py = yi(px, pz)
+    pkt = (rbox((px, py - .010, pz), (pw, .050, .180), .016, 8) ^ ext(outline([(px - pw / 2, .39), (px + pw / 2, .39), (px + pw / 2, pz + .089), (px + pw * .2, pz + .089), (px - pw * .2, pz + .071), (px - pw / 2, pz + .071)], .012), .7, .9, 'xz')) - rbox((px, py - .010, pz + .040), (pw - .010, .040, .255), .012, 8)
+    ins = band(.070, .0752) ^ side([(m_ - .22, .862), (b - .03, .862), (b - .055, .992), (m_ - .22, .992)] if fr else [(1.90, .862), (2.52, .862), (2.52, .992), (1.90, .992)], .020)
+    scr_ = [(x, yi(x, z) - .0030, z) for x, z in (((.535, .800), (1.475, .560), (.880, .705)) if fr else ((1.700, .800), (2.480, .600)))]
+    cup_ = U([turn([(0, 0), (.0115, 0), (.0100, .0045), (0, .0045)][::-1], (q[0], q[1] + .0045, q[2]), (0, -1, 0), 18) for q in scr_])
+    sw = U([rbox((m_ - .125, .8045, .8210), (.150, .040, .0055), .002, 6)], [hull(rbox((m_ - .165 + i * .036, .8045 + d, .8240), (.026, .0145, .003), .001, 6), rbox((m_ - .169 + i * .036, .8045 + d, .8265), (.012, .0135, .003), .001, 6)) for i, d in ((0, -.0095), (0, .0095), (1, -.0095), (1, .0095), (2, 0))])
+    LR(pid + '_trim', nm + ' inner trim', 'Interior', [(slim(U(trim - cyl((sx, .7, sz), (sx, 1, sz), sr - .001, n=28), pkt), 620), 'trim_tan'), (slim(ins, 170), 'cloth'), (U(rest, slim(U(bez, cup_), 300)), 'trim_dark'), (U(slim(U(lever, sw) if fr else lever, 330 if fr else 130), slim(spk, 460)), 'black')], ex=(0, exx - .24, 0), hinge=hg, pivot=pv,
+       fn='Padded inner panel with armrest and speaker opening.', note='Layout is estimated.' + (' Both front doors are drawn with the driver’s switches.' if fr else ''), seats={0: scr_, 1: [(x, yi(x, z) - .0005, z) for x, z in (((.505, .640), (.530, .980), (.960, 1.009), (1.400, 1.009), (1.500, .790), (1.460, .460), (.780, .405)) if fr else ((1.690, .620), (1.690, .985), (2.050, 1.009), (2.420, 1.009), (2.610, .840), (2.400, .410), (1.800, .410)))]})
 
 MX, MZ = 0., 0.
 mirror_g = rhull([(.665, .880, 1.066), (.665, 1.005, 1.072), (.665, .880, 1.158), (.665, 1.000, 1.160), (.635, 1.022, 1.095), (.635, 1.020, 1.140), (.580, .900, 1.088), (.590, .985, 1.092), (.585, .900, 1.140), (.595, .983, 1.138), (.555, .862, 1.085), (.555, .862, 1.128)], .026, 12) - box((.73, 1.0, 1.1), (.093, .5, .4))
@@ -200,15 +267,22 @@ uni_r = clean(uni ^ right)
 P('roof', 'Roof panel', 'Body', [(roof, 'paint')], ex=(0, 0, 1.75), src='der', fn='Outer roof skin, welded along both side rails.', note='Bare roof sits near 1,665 mm. The published 1,710 mm height matches the photo only with the roof rack included.')
 trk = [(2.716, .956), (2.716, .970), (3.462, 1.021), (3.462, 1.007)]
 track = band(-.0015, .010) ^ side(trk, .003)
-fuel_door = band(-.001, .003) ^ side([(3.24, .80), (3.24, .94), (3.37, .94), (3.37, .80)], .02)
+FD = side([(3.24, .80), (3.24, .94), (3.37, .94), (3.37, .80)], .02)
+fuel_door = band(-.001, .003) ^ FD
+fpock = side([(3.24, .80), (3.24, .94), (3.37, .94), (3.37, .80)], .02, -.006)      # opening behind the door, hidden while it is shut
 qclad = clean((band(-.004, .012) ^ below ^ right ^ box((2.62, 1, .5), (.60, 2, .6))) - door_zone - wheel_cut - sill, 1e-6)
 sillp = (band(.004, .018) ^ box((1.47, 1.18, .262), (2.05, .80, SILL_Z * 2 - .524 - .002))) - wheel_cut
 q_geo = [(uni_r ^ above, 'paint'), (qclad, 'tan'), (band(.0018, .012) ^ (side(WIN_Q, .035, .0082) - side(WIN_Q, .035, -.005)), 'black'), (track, 'black'), (sillp, 'black'), (ring(WHEELBASE), 'black')]
 SN = 'One-piece outer side: pillars, roof rail, rocker and rear quarter. The slot below the glass carries the sliding door.'
 QN = 'Window line, sliding-door track and two-tone line traced from the owner’s reference photo.'
-P('side_r', 'Body side and rear quarter, right', 'Body', q_geo, src='pho', ex=(0, 1.0, .45), fn=SN, note=QN)
+P('side_r', 'Body side and rear quarter, right', 'Body', [(q_geo[0][0] - fpock, 'paint')] + q_geo[1:], src='pho', ex=(0, 1.0, .45), fn=SN, note=QN)
 P('side_l', 'Body side and rear quarter, left', 'Body', [(mirror(m), t) for m, t in q_geo], src='pho', ex=(0, -1.0, .45), fn=SN, note=QN)
-P('fuel_door', 'Fuel filler door', 'Body', [(fuel_door, 'paint')], ex=(.1, 1.4, .45), fn='Small hinged flap over the fuel cap.', note='Placed on the passenger side because none is visible on the driver side of the reference photo. Please confirm on the van.')
+fy = lambda x, z, d=0.: float(skin.half_width(np.array(x), np.array(z))) - d
+fin = (band(.003, .0055) ^ side([(3.24, .80), (3.24, .94), (3.37, .94), (3.37, .80)], .02, -.010)) - side([(3.275, .835), (3.275, .905), (3.335, .905), (3.335, .835)], .010)
+fgn = [ext(outline([(3.252, -.0215), (3.258, -.0215), (3.260, -.0125), (3.268, -.0085), (3.290, -.0075), (3.290, -.0040), (3.262, -.0040), (3.252, -.0110)], .0008), z - .0045, z + .0045, 'xy').translate([0, fy(3.27, z), 0]) for z in (.846, .894)]
+fhg = U(fin, fgn, cyl((3.255, fy(3.27, .87, .0190), .838), (3.255, fy(3.27, .87, .0190), .902), .0030, n=12), rbox((3.352, fy(3.352, .870, .0085), .870), (.004, .012, .016), .001, 6) - rbox((3.352, fy(3.352, .870, .0100), .870), (.01, .004, .008), .001, 6))
+flap = coil((3.255, fy(3.27, .87, .0190), .858), (3.255, fy(3.27, .87, .0190), .882), .0036, .0009, 6, 4, 8)
+P('fuel_door', 'Fuel filler door', 'Body', [(fuel_door.simplify(.0001), 'paint'), (slim(fhg, 620), 'paint_in'), (flap, 'steel')], ex=(.1, 1.4, .45), fn='Small hinged flap over the fuel cap.', note='Placed on the passenger side because none is visible on the driver side of the reference photo. Please confirm on the van.')
 LR('quarter_glass', 'Rear quarter glass', 'Glass & lights', [(glass(win_q), 'privacy')], src='pho', ex=(0, 1.25, .42), fn='Fixed or pop-out rear side window, depending on trim.')
 RY = .565
 foot = lambda x0, x1, z0, z1: M.batch_hull([rbox((x0, RY, z0), (.10, .050, .024), .010, 10), rbox((x1, RY - .003, z1), (.06, .034, .026), .010, 10)])
@@ -235,11 +309,22 @@ P('hatch_glass', 'Rear glass', 'Glass & lights', [(band(.004, .0085) ^ frontv(WI
   ex=(1.45, 0, .25), hinge='hatch', pivot=(3.49, 0, 1.585), fn='Tempered rear glass with defroster lines.')
 P('hatch_trim', 'Hatch inner trim', 'Interior', [(band(.047, .062) ^ frontv(sym([(0, .70), (.60, .70), (.61, .8), (.60, 1.075), (0, 1.075)]), *RX, .03), 'trim_tan')],
   ex=(.9, 0, .10), hinge='hatch', pivot=(3.49, 0, 1.585), fn='Covers the latch, wiper motor and wiring.')
-strut = lambda y: [(cyl((3.560, y, 1.43), (3.650, y, 1.127), .010), 'black'), (cyl((3.596, y, 1.311), (3.695, y, .97), .005), 'chrome')]
-P('hatch_struts', 'Hatch gas struts', 'Body', [(both(strut(.570)[0][0]), 'black'), (both(strut(.570)[1][0]), 'chrome')], ex=(.75, 0, .35), tag='struts', fn='Pressurised gas springs that carry the weight of the hatch.')
+s0, s1 = V(3.560, .570, 1.430), V(3.695, .570, .970)
+sa = (s1 - s0) / np.linalg.norm(s1 - s0)
+SF = np.column_stack([np.cross((0, 1, 0), sa), (0, 1, 0), sa])
+strut = turn([(0, .024), (.0070, .024), (.0100, .029), (.0100, .292), (.0088, .294), (.0088, .297), (.0100, .299), (.0100, .312), (.0085, .316), (0, .316)], s0, sa, 24)
+sr_ = cyl(s0 + sa * .310, s1 - sa * .020, .0042, n=16)
+sk = lambda p, e: place(U(hull(cyl((0, -.0060, 0), (0, .0060, 0), .0078, n=18), rbox((0, 0, e * .018), (.0150, .0120, .016), .002, 6)), cyl((0, 0, e * .020), (0, 0, e * .032), .0058, n=16)) - ball((0, .0045, 0), .0052, 12), p, SF)
+stud = lambda p: U(ball(p + V(0, .0045, 0), .0048, 14), cyl(p + V(0, .0045, 0), p + V(0, .0095, 0), .0030, n=12), cyl(p + V(0, .0085, 0), p + V(0, .0125, 0), .0070, n=6))
+sclip = lambda p, e: place(U([box((0, y, e * .0045), (.0168, .0012, .0030)) for y in (-.0062, .0062)], [box((x, 0, e * .0045), (.0012, .0135, .0030)) for x in (-.0080, .0080)]), p, SF)
+P('hatch_struts', 'Hatch gas struts', 'Body', [(both(slim(U(strut, sk(s0, 1), sk(s1, -1)), 430)), 'black'), (both(sr_), 'chrome'), (both(slim(U(stud(s0), stud(s1), sclip(s0, 1), sclip(s1, -1)), 380)), 'steel')], ex=(.75, 0, .35), tag='struts', fn='Pressurised gas springs that carry the weight of the hatch.', note='End fittings are estimated.',
+  seats={0: [tuple(q + V(0, s * .570 - .570 + .0060, 0)) for s in (-1, 1) for q in (s0 + sa * .0185, s1 - sa * .0185)]})
 cover_r = band(-.004, .012) ^ bumper_r_zone
 P('bumper_r', 'Rear bumper cover', 'Body', [(cover_r - box((3.6, 0, .16), (.9, 3, .20)), 'tan'), (band(-.007, .002) ^ box((3.955, 0, .640), (.10, 1.30, .010)), 'black')], ex=(1.35, 0, 0), src='der', note='Sized to the published length, width and height, then fitted to the owner’s reference photo.', fn='Flexible outer skin over the rear impact beam, with a step pad on top.')
-P('bumper_r_bar', 'Rear bumper reinforcement', 'Body', [(ext([(3.80, -.60), (3.86, -.35), (3.875, 0), (3.86, .35), (3.80, .60), (3.76, .60), (3.82, .35), (3.835, 0), (3.82, -.35), (3.76, -.60)], .43, .53, 'xy', .01), 'steel')], ex=(1.05, 0, 0), fn='Steel beam that spreads a rear impact into the frame rails.')
+rbar = beam([(3.80, -.60), (3.86, -.35), (3.875, 0), (3.86, .35), (3.80, .60)], [(3.76, -.60), (3.82, -.35), (3.835, 0), (3.82, .35), (3.76, .60)], .43, .53)
+rft, rsp = foot_(3.8045, 1, .540, .480, .072, .104)
+rbar -= both(U(box((3.70, .575, .48), (.201, .14, .2)), box((3.80, .640, .48), (.3, .128, .2))))
+P('bumper_r_bar', 'Rear bumper reinforcement', 'Body', [(slim(rbar + both(rft), 1000), 'steel')], ex=(1.05, 0, 0), fn='Steel beam that spreads a rear impact into the frame rails.', note='Section and brackets are estimated.', seats={0: rsp + [(x, -y, z) for x, y, z in rsp]})
 
 # ---- lights -----------------------------------------------------------------------------------------------------
 hl = U(head_zone)
@@ -274,18 +359,39 @@ P('body_shell', 'Unibody shell', 'Body', [(U(sh, posts, bows), 'primer')], ex=(0
 wellr = lambda x: (cyl((x, .50, .334), (x, .86, .334), .412, n=48) - cyl((x, .4, .334), (x, 1.0, .334), .400, n=48) + (cyl((x, .50, .334), (x, .512, .334), .412, n=48))) ^ box((x, .7, .70), (1, .6, .66))
 floor_poly = [(.36, .56), (.44, .50), (.62, .405), (1.0, .395), (2.45, .395), (2.62, .47), (3.30, .47), (3.42, .44), (3.86, .44)]
 floor = ext(floor_poly + [(x, z - .008) for x, z in floor_poly[::-1]], -.862, .862, 'xz')
-ribs = U([rbox((1.55, y, .3935), (1.55, .055, .018), .007) for y in (-.66, -.50, -.34, .34, .50, .66)] + [rbox((3.0, y, .466), (.60, .055, .018), .007) for y in (-.45, -.25, 0, .25, .45)])
+ribs = U([stamp((1.55, y, .3935), (1.55, .055, .018), .007, 2) for y in (-.66, -.50, -.34, .34, .50, .66)] + [stamp((3.0, y, .466), (.60, .055, .018), .007, 2) for y in (-.45, -.25, 0, .25, .45)])
 tunnel = ext([(-.13, .385), (-.10, .455), (.10, .455), (.13, .385)], .55, 2.50, 'yz', .02) - ext([(-.122, .37), (-.093, .447), (.093, .447), (.122, .37)], .5, 2.6, 'yz', .02)
 floor_m = (floor - ext([(-.122, .3), (-.093, .447), (.093, .447), (.122, .3)], .55, 2.50, 'yz', .02) - wheel_cut) + ribs + tunnel
 floor_m = floor_m ^ level(.03) - both(cyl((WHEELBASE, .505, .334), (WHEELBASE, 1, .334), .405, n=48))
-P('floor', 'Floor pan', 'Body', [(floor_m, 'undercoat')], ex=(0, 0, .55), fn='Ribbed steel floor. The center tunnel gives the exhaust and brake lines room.')
+seat_x = (.8865, 1.3835, 1.794, 2.281)                        # stiffeners across the pan, under the seat feet
+floor_m += both(U([stamp((x, .455, .3980), (.052, .57, .0115), .0045, 2) for x in seat_x])) + U([stamp((x, 0, .4545), (.030, .176, .0085), .0036, 2) for x in np.arange(.75, 2.45, .24)])
+floor_m -= both(U([cyl((x, .385 + s * .15 if x < 1.5 else .36 + s * .14, .3), (x, .385 + s * .15 if x < 1.5 else .36 + s * .14, .5), .0055, n=8) for x in seat_x for s in (-1, 1)]))
+drain = [(1.08, .42), (2.05, .58), (.72, .42), (2.86, .35)]
+floor_m -= both(U([cyl((x, y, .3), (x, y, .6), .0150, n=20) for x, y in drain]))
+fz_ = lambda x: float(np.interp(x, *zip(*floor_poly)))
+plugs = both(U([turn([(0, -.0105), (.0145, -.0105), (.0150, 0), (.0205, 0), (.0190, .0026), (.0125, .0030), (.0115, .0010), (0, .0010)], (x, y, fz_(x)), (0, 0, 1), 12) for x, y in drain]))
+P('floor', 'Floor pan', 'Body', [(slim(floor_m, 3300), 'undercoat'), (plugs, 'rubber')], ex=(0, 0, .55), fn='Ribbed steel floor. The center tunnel gives the exhaust and brake lines room.')
 rails = both(U(rbox((-.24, .505, .465), (1.06, .062, .105), .008), ext([(.26, .515), (.26, .415), (.62, .315), (.62, .388)], .474, .536, 'xz', .004), rbox((1.55, .56, .350), (1.96, .075, .070), .008), ext([(2.45, .315), (2.45, .385), (2.66, .462), (3.80, .462), (3.80, .385), (2.70, .385)], .505, .575, 'xz', .006)))
 cross = U([rbox((x, 0, .358), (.07, 1.10, .055), .008) for x in (.98, 1.60, 2.30)] + [rbox((3.42, 0, .405), (.07, 1.05, .06), .008)])
 P('rails', 'Frame rails and cross members', 'Body', [(rails + cross, 'undercoat')], ex=(0, 0, .30), fn='Boxed sections welded to the floor. Lift pads and suspension mounts attach here.')
-P('wheelhouses', 'Rear wheel housings', 'Body', [(both(wellr(WHEELBASE)), 'undercoat')], ex=(0, 0, .68), fn='Inner arches over the rear tires.')
+wbead = lambda y: rev([(.408, y - .012), (.412, y - .012), (.4155, y - .007), (.4155, y + .007), (.412, y + .012), (.408, y + .012)], (WHEELBASE, 0, .334), (0, 1, 0), 48)
+wh = U(wellr(WHEELBASE), [wbead(y) ^ box((WHEELBASE, .7, .80), (1, .6, .50)) for y in (.58, .67, .76)], [hull(*[cyl((WHEELBASE + r * math.cos(t), y, .334 + r * math.sin(t)), (WHEELBASE + r * math.cos(t), .505, .334 + r * math.sin(t)), w, n=8) for r in (.20, .355) for y, w in ((.4935, .0085), (.4990, .0150))]) for t in np.radians((28, 59, 90, 121, 152))])
+P('wheelhouses', 'Rear wheel housings', 'Body', [(both(wh.simplify(.0003)), 'undercoat')], ex=(0, 0, .68), fn='Inner arches over the rear tires.')
 fw = ext([(.335, .56), (.335, 1.075), (.343, 1.075), (.343, .565), (.447, .505), (.44, .498)], -.80, .80, 'xz') ^ level(.035)
-fw_r = U([rbox((.334, y, .80), (.012, .10, .30), .006) for y in (-.55, -.18, .18, .55)])
-P('firewall', 'Firewall', 'Body', [(fw + fw_r + (rbox((.285, 0, 1.06), (.11, 1.36, .02), .006) ^ level(.03)), 'primer')], ex=(0, 0, .55), fn='Separates engine from cabin and carries the pedals, brake booster and heater pipes.')
+SY, SZ, OY, OZ = -.3585, .5850, -.450, .795                     # steering shaft and brake pushrod
+bead = lambda y, z, L, h=.026: stamp((.3345, y, z), (.0130, L, h), .0055)
+fw_r = U([bead(.565, z, .30) for z in (.655, .715, .775, .835, .895, .955)], [bead(-.655, z, .14) for z in (.655, .715, .775, .835)], [bead(-.545, z, .36) for z in (.945, .995)], [bead(.170, z, .19) for z in (.655, .705)], [bead(.06, z, .60) for z in (.895, .945, .995)],
+         hull(cyl((.318, OY, OZ), (.322, OY, OZ), .068, n=32), cyl((.334, OY, OZ), (.336, OY, OZ), .086, n=32)))
+ledge = rbox((.285, 0, 1.06), (.11, 1.36, .02), .006) - rbox((.284, 0, 1.0535), (.100, 1.348, .023), .004) + U([box((.285, y, 1.0590), (.104, .004, .016)) for y in np.linspace(-.54, .54, 7)])
+shelf = U(box((.2325, .7120, .9650), (.206, .048, .004)), ext([(.336, .860), (.336, .966), (.130, .966), (.130, .955), (.300, .900)], .7330, .7360, 'xz'))       # cowl side, which carries the hood hinge
+pipes = [(-.0514, .7205), (-.0911, .6800)]                      # heater pipes
+gaps = U(cyl((.30, SY, SZ), (.36, SY, SZ), .0335, n=32), cyl((.30, OY, OZ), (.36, OY, OZ), .0235, n=28), [cyl((.30, y, z), (.36, y, z), .0145, n=24) for y, z in pipes], rbox((.33, .307, .819), (.06, .042, .052), .005), cyl((.30, .195, .799), (.36, .195, .799), .0290, n=28),
+         cyl((.30, -.3435, .847), (.36, -.3435, .847), .0065, n=16), [cyl((.30, y, z), (.36, y, z), .0045, n=12) for y in (-.50, -.40) for z in (.752, .897)], [cyl((.30, y, .605), (.36, y, .605), .0140, n=20) for y in (.10, .46)])
+grom_ = U([turn([(.0095, -.002), (.0135, -.002), (.0185, .000), (.0185, .002), (.0145, .002), (.0145, .010), (.0185, .010), (.0175, .0135), (.0095, .0135)][::-1], (.3350, y, z), (1, 0, 0), 24) for y, z in pipes],
+          rbox((.3402, .307, .819), (.0100, .0500, .0600), .003, 6) - rbox((.33, .307, .819), (.06, .0355, .0460), .002, 6), turn([(0, 0), (.0290, 0), (.0290, .010), (.0345, .010), (.0330, .014), (.0200, .018), (0, .018)], (.3330, .195, .799), (1, 0, 0), 30) - U([cyl((.32, y, z), (.3372, y, z), .0118, n=18) for y, z in ((.1835, .7985), (.206, .7995))]),
+          rev([(.0315, .008), (.0335, .008), (.0460, .008), (.0460, .0125), (.0350, .0140), (.0340, .0320), (.0360, .0340), (.0340, .0370), (.0315, .0365)], (.3350, -.360, .5920), (1, 0, 0), 32),
+          [turn([(0, 0), (.0190, 0), (.0190, -.0020), (.0120, -.0035), (0, -.0035)][::-1], (.3350, y, .605), (1, 0, 0), 20) + cyl((.334, y, .605), (.343, y, .605), .0140, n=20) for y in (.10, .46)])
+P('firewall', 'Firewall', 'Body', [(slim(U(fw, fw_r) - gaps + (ledge ^ level(.03)) + both(shelf), 1720), 'primer'), (slim(grom_, 1300), 'rubber')], ex=(0, 0, .55), fn='Separates engine from cabin and carries the pedals, brake booster and heater pipes.', note='Openings are placed to match what passes through them. The pressed ribs are estimated.')
 tower = rev([(.085, 0), (.100, 0), (.105, -.010), (.112, -.26), (.140, -.34), (.140, -.35), (.106, -.26), (.099, -.014), (.085, -.012)], (.054, .655, .858), (0, 0, 1), 48)
 apron = U(rbox((-.215, .714, .660), (.93, .010, .30), .004), rbox((-.215, .625, .513), (.93, .180, .008), .003), tower, rbox((-.22, .728, .800), (1.02, .030, .05), .010)) - cyl((.054, .655, .56), (.054, .655, .95), .084, n=40)
 behind_lamp = both(hl) - level(.068)                           # room for the headlights: the frame passes behind them
@@ -294,8 +400,19 @@ apron = max(apron.decompose(), key=lambda c: c.volume())
 LR('apron', 'Strut tower and inner fender', 'Body', [(apron, 'primer')], ex=(-.15, .55, .5), fn='Takes the full load of the front suspension strut into the body.')
 holes = U([cyl((-.695, y, .7), (-.695, y, .9), .0065, n=14) for y in (-.215, -.165, -.09, .0, .10, .165, .225)])
 wing = both(U([M.batch_hull([rbox((*a, .778), (.012, .012, .026), .004) for a in q]) for q in (((-.655, .374), (-.720, .374), (-.700, .430), (-.590, .455)), ((-.590, .455), (-.700, .430), (-.545, .600), (-.490, .590)), ((-.490, .590), (-.545, .600), (-.475, .690), (-.416, .690)))]))
-rs = U(rbox((-.694, 0, .778), (.074, .80, .030), .006) - holes, wing, rbox((-.728, 0, .765), (.010, 1.06, .040), .003), rbox((-.745, 0, .325), (.06, 1.10, .05), .008), *[rbox((-.745, s * .56, .483), (.035, .05, .346), .008) + rbox((-.7075, s * .56, .715), (.045, .05, .170), .008) for s in (-1, 1)], rbox((-.765, 0, .55), (.02, .03, .44), .006), *[rbox((-.695, s * .478, .776), (.030, .180, .026), .005) for s in (-1, 1)])
-P('rad_support', 'Radiator support', 'Body', [((rs ^ level(.012)) - behind_lamp, 'primer')], ex=(-.95, 0, .1), fn='Front frame that locates the radiator, headlights and hood latch.')
+gap_ = lambda x, y, z, w, h, R=None: rbox((x, y, z), (.06, w, h), min(w, h) * .48, 6)              # rounded lightening hole through a face
+rs = U((rbox((-.694, 0, .778), (.074, .80, .030), .006) - rbox((-.692, 0, .7730), (.064, .792, .024), .004)) + U([box((-.694, y, .776), (.070, .003, .026)) for y in (-.25, .05, .29)]) - holes, wing,
+       rbox((-.728, 0, .765), (.010, 1.06, .040), .003) - U([gap_(-.728, s * y, .763, .070, .018) for s in (-1, 1) for y in (.13, .24, .35)]),
+       (rbox((-.745, 0, .325), (.06, 1.10, .05), .008) - rbox((-.735, 0, .325), (.066, 1.088, .0435), .005)) + U([box((-.744, y, .325), (.054, .003, .046)) for y in (-.42, -.21, 0, .21, .42)]) - U([cyl((-.735, s * .30, .34), (-.735, s * .30, .36), .009, n=18) for s in (-1, 1)], [gap_(-.77, s * y, .325, .085, .020) for s in (-1, 1) for y in (.105, .315)]),
+       *[(rbox((-.745, s * .56, .483), (.035, .05, .346), .008) - rbox((-.740, s * .568, .483), (.038, .050, .336), .005)) - U([cyl((-.78, s * .562, z), (-.75, s * .562, z), .012, n=18) for z in (.445, .55)]) + rbox((-.7075, s * .56, .715), (.045, .05, .170), .008) for s in (-1, 1)],
+       rbox((-.765, 0, .55), (.02, .03, .44), .006) - rbox((-.760, 0, .55), (.02, .022, .42), .003), hull(box((-.7741, 0, .735), (.0044, .104, .066)), box((-.7741, 0, .665), (.0044, .030, .02))) - U([gap_(-.7735, s * .027, .722, .020, .034) for s in (-1, 1)]), hull(rbox((-.7735, 0, .345), (.003, .09, .02), .001, 6), rbox((-.7735, 0, .405), (.003, .030, .02), .001, 6)),
+       *[rbox((-.695, s * .478, .776), (.030, .180, .026), .005) for s in (-1, 1)])
+P('rad_support', 'Radiator support', 'Body', [(slim((rs ^ level(.012)) - behind_lamp, 3300), 'primer')], ex=(-.95, 0, .1), fn='Front frame that locates the radiator, headlights and hood latch.', note='The row of holes on top is read from the photo. The rest is estimated.')
 P('headliner', 'Headliner', 'Interior', [(band(.055, .068) ^ topv(symx([(1.10, 0), (1.16, .53), (3.34, .51), (3.40, 0)]), 1.45, 1.8, .04), 'cloth_light')], ex=(0, 0, 2.42), fn='Fabric-covered roof lining.')
-sills = both(rbox((1.52, .835, .345), (2.02, .075, .09), .012) ^ level(.005))
+SX = (.51, 2.53)
+sec_ = outline([(.7985, .384), (.8045, .390), (.8665, .390), (.8725, .384), (.8725, .340), (.8640, .322), (.8420, .3185), (.8420, .300), (.8375, .300), (.8375, .3185), (.8070, .322), (.7985, .334)])
+sill_ = ext(sec_, *SX, 'yz') - U([ext(off(sec_, -.0022), *q, 'yz') for q in ((SX[0] - .01, SX[0] + .05), (SX[1] - .05, SX[1] + .01))])
+sill_ -= U([cyl((x, .79, .356), (x, .803, .356), .016, n=20) for x in np.arange(.72, 2.45, .29)], [cyl((x, .820, .31), (x, .820, .3275), .0060, n=12) for x in (.62, 1.10, 1.58, 2.06, 2.42)], [cyl((x + d, .82, .300), (x + d, .86, .300), .0050, n=12) for x in (.80, 2.28) for d in (-.030, .030)])
+sill_ += U([rbox((x, .8398, .3095), (.052, .0085, .016), .002, 6) for x in (.80, 2.28)])
+sills = both(slim(sill_ ^ level(.005), 520))
 P('rockers', 'Inner rocker beams', 'Body', [(sills, 'undercoat')], ex=(0, 0, .12), fn='Closed beams under the doors. The factory jacking points are along their pinch weld.')

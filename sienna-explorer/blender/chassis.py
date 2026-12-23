@@ -1,14 +1,41 @@
 """Wheels, brakes, suspension, steering, fuel and exhaust. Cooling and engine bay parts are in bay.py."""
 from registry import *
+from cast import *
+from hardware import *
 from engine import COLL, DX, DZ
 
 TRF, TRR, WB = 1.565 / 2, 1.610 / 2, 2.900    # published track widths and wheelbase
 RT = (.70 * .205 * 2 + 15 * .0254) / 2        # 205/70R15 -> 334 mm radius
 WZ = RT
 both = lambda m: U(m, mirror(m))
+
+
+def press(P, t):
+    """Pressed sheet: a grid of points, shape (m, n, 3), given thickness t along its own normals."""
+    P = np.asarray(P, float)
+    m, n = P.shape[:2]
+    N = np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1))
+    N *= t / 2 / np.linalg.norm(N, axis=2)[..., None]
+    k = np.arange(m * n).reshape(m, n)
+    a, b, c, d = (q.ravel() for q in (k[:-1, :-1], k[1:, :-1], k[1:, 1:], k[:-1, 1:]))
+    f = np.vstack([np.column_stack(q) for q in ((a, b, c), (a, c, d))])
+    e = np.concatenate([k[:-1, 0], k[-1, :-1], k[:0:-1, -1], k[0, :0:-1]])                     # around the rim
+    g, o = np.roll(e, -1), m * n
+    v = np.vstack([(P + N).reshape(-1, 3), (P - N).reshape(-1, 3)])
+    return solid(v, np.vstack([f, f[:, ::-1] + o, np.column_stack([e, e + o, g + o]), np.column_stack([e, g + o, g])]))
+
+
 W, S_, B_, C_, F_, L_ = 'Wheels', 'Suspension & steering', 'Brakes', 'Cooling', 'Fuel & exhaust', 'Electrical'
 CORNERS = {'fr': (0, TRF, 1), 'fl': (0, -TRF, -1), 'rr': (WB, TRR, 1), 'rl': (WB, -TRR, -1)}
 cname = {'fr': 'front right', 'fl': 'front left', 'rr': 'rear right', 'rl': 'rear left'}
+
+def ruff(p0, p1, r0, r1, folds, n=18, depth=.28):
+    """Small rubber gaiter, drawn solid: two rings of points per fold."""
+    p0, p1 = V(*p0), V(*p1)
+    L, k = np.linalg.norm(p1 - p0), 2 * folds + 1
+    r = np.linspace(r0, r1, k) * (1 + depth * (np.arange(k) % 2))
+    return turn([(0, 0), (r0, 0)] + [(q, L * (.06 + .88 * i / (k - 1))) for i, q in enumerate(r)] + [(r1, L), (0, L)], p0, p1 - p0, n)
+
 
 # ---- wheel and tire (axis = +Y outboard, centred at origin) -----------------------------------------------------
 hw = .1025
@@ -44,118 +71,451 @@ wheel = U(rim, face - vents, hubm)
 # closed-end nut, 21 mm across the flats, on a cone seat; same shape as fx_lug in tools.py
 nuts = U([U(cyl((x, SEAT - .0084, z), (x, SEAT + .0042, z), .0084, .0122, 28), cyl((x, SEAT + .0021, z), (x, SEAT + .0200, z), .01212, n=6), ball((x, SEAT + .0179, z), .0097, 16)) for x, z in lugs])
 cap = rev([(0, .0668), (.026, .0662), (.050, .0644), (.066, .0622), (.0722, .0606), (.0738, .0590), (.0738, .0562), (.0720, .0562), (.0720, .0470), (.0706, .0470), (.0704, .0580), (.0640, .0604), (.050, .0624), (0, .0646)], d=(0, 1, 0), n=96)
-rotor = rev([(.036, 0), (.075, 0), (.078, -.004), (.080, -.034), (.1375, -.034), (.1375, -.044), (.0745, -.044), (.0725, -.006), (.036, -.006)], (0, .014, 0), (0, 1, 0), 72)
-rotor += rev([(.082, 0), (.1375, 0), (.1375, .010), (.082, .010)], (0, -.048, 0), (0, 1, 0), 72)
-rotor += U([place(M.cube([.006, .009, .050], True), rot('y', 10 * i) @ V(0, -.0341, .110), rot('y', 10 * i)) for i in range(36)])
-drum = rev([(.036, 0), (.095, 0), (.112, -.006), (.128, -.014), (.130, -.066), (.136, -.068), (.136, -.074), (.114, -.074), (.114, -.012), (.084, -.008), (.036, -.008)], (0, .016, 0), (0, 1, 0), 64)
-holes = U([cyl((x, -.02, z), (x, .04, z), .0066, n=20) for x, z in lugs])                    # the wheel studs pass through both
-rotor, drum = rotor - holes, drum - holes
-hubp = U(rev([(0, 0), (.0692, 0), (.0692, -.010), (.036, -.014), (.034, -.050), (.020, -.055), (0, -.055)], (0, .008, 0), (0, 1, 0), 40), cyl((0, .0, 0), (0, .030, 0), .0298, n=48), *[cyl((x, 0, z), (x, .0480, z), .0059, n=16) for x, z in lugs])
+TOP, X_HOLE = [0, 144], .0595                  # two threaded holes between the studs, to push a stuck rotor or drum off its hub
+ring_at = lambda r, degs: [(r * math.sin(math.radians(a)), r * math.cos(math.radians(a))) for a in degs]
+holes = U([cyl((x, -.02, z), (x, .04, z), .0066, n=14) for x, z in lugs])                    # the wheel studs pass through rotor and drum
+jack = U([U(cyl((x, -.02, z), (x, .04, z), .0036, n=10), cyl((x, .0128, z), (x, .0142, z), .0036, .0050, 10)) for x, z in ring_at(X_HOLE, TOP)])
+# vented rotor: hat and outer cheek in one, inner cheek carried by 36 vanes. The cheeks run y -.048 to -.020
+rotor = rev([(.0305, .008), (.0305, .0133), (.0312, .014), (.0738, .014), (.0752, .0126), (.0784, -.0150), (.0800, -.0178), (.0803, -.0207), (.0820, -.0207), (.0826, -.020), (.1366, -.020), (.1375, -.0209), (.1375, -.030), (.0745, -.030), (.0725, .0060), (.0705, .008)], d=(0, 1, 0), n=60)
+rotor += rev([(.0820, -.038), (.1375, -.038), (.1375, -.0471), (.1366, -.048), (.0828, -.048), (.0820, -.0472)], d=(0, 1, 0), n=60)
+rotor += U([place(M.cube([.0052, .0086, .0515], True), rot('y', 10 * i) @ V(0, -.034, .1100), rot('y', 10 * i)) for i in range(36)])
+rotor -= holes + jack
+# cast-iron drum, 250 inside and 78.4 tall: domed face, stiffening rib and lip at the open edge
+drum = rev([(.0313, .0082), (.0313, .0153), (.0320, .016), (.078, .016), (.084, .0125), (.112, .0100), (.1270, .0055), (.1320, -.0030), (.1330, -.0330), (.1368, -.0350), (.1368, -.0395), (.1335, -.0415), (.1340, -.0540), (.1405, -.0565), (.1405, -.0624), (.1270, -.0624), (.1250, -.0604), (.1250, -.0010), (.1215, .0035), (.0840, .0045), (.0780, .0082)], d=(0, 1, 0), n=40) - holes - jack
 
+
+def star(r0, r1, k, a, b):
+    """Splined bar along y: k teeth between radius r0 and r1."""
+    t = np.linspace(0, 2 * np.pi, 4 * k, endpoint=False)
+    r = np.where(np.arange(4 * k) % 4 < 2, r1, r0)
+    return ext(CS([np.column_stack([r * np.cos(t), r * np.sin(t)])]), a, b, 'xz')
+
+
+def studs(back):
+    """Five M12 wheel studs with a pilot tip; their round heads show behind the flange."""
+    return U([turn([(0, back - .0045), (.0088, back - .0045), (.0088, back + .001), (.0060, back + .001), (.0060, .0440), (.0044, .0480), (0, .0480)], (x, 0, z), (0, 1, 0), 10) for x, z in lugs])
+
+
+Y = (0, 1, 0)
+# front hub: flange, 60 mm wheel pilot and splined bore in one forging, pressed into a sealed double-row bearing 45 x 84 x 45. The axle nut seats at y NUT, inside the pilot
+NUT = .0100
+hub_f = rev([(.0100, -.0590), (.0225, -.0590), (.0225, -.0150), (.0380, -.0100), (.0480, -.0020), (.0692, -.0020), (.0692, .0072), (.0684, .0080), (.0300, .0080), (.0300, .0283), (.0286, .0300), (.0245, .0300), (.0232, .0286), (.0232, NUT), (.0100, NUT)], d=Y, n=36)
+hub_f = [(U(hub_f, studs(-.002)) - star(.0128, .0141, 18, -.07, .02) - cyl((0, NUT - .0012, 0), (0, NUT + .0001, 0), .0141, .0152, 20), 'machined'),
+         (U(rev([(.0368, -.0145), (.0412, -.0145), (.0420, -.0155), (.0420, -.0595), (.0368, -.0595)], d=Y, n=36), rev([(.0225, -.0595), (.0276, -.0595), (.0276, -.0145), (.0225, -.0145)], d=Y, n=24)), 'steel'),
+         (rev([(.0272, -.0587), (.0372, -.0587), (.0372, -.0153), (.0272, -.0153)], d=Y, n=24), 'rubber')]
+
+# ---- front brake and knuckle, right side, centred on the wheel axis -------------------------------------------------
+# C_ turns the caliper's own frame into place: x along the rotor's edge, y out of the wheel, z away from the axle
+CA = -62
+Rm = rot('y', CA)
+C_ = lambda m: place(m, (0, 0, 0), Rm)
+sarc = lambda r, x0, x1, n: [(x, math.sqrt(r * r - x * x)) for x in np.linspace(x0, x1, n)]
+cylr = lambda r, y0, y1, n=96: cyl((0, y0, 0), (0, y1, 0), r, n=n)
+PIN, LUG, BORE = (.064, .127), (.052, .088), .113                                            # slide pins, bracket bolts and piston centre in the caliper frame
+q2 = (-1, 1)
+# pads: steel plate with ears that slide in the bracket, bonded block with a slot and chamfered ends, noise shim. Drawn for the inner pad and mirrored across the rotor
+plate = CS([sarc(.0950, -.0475, .0475, 7) + [(.0515, .0890), (.0515, .1035), (.0630, .1035), (.0630, .1135), (.0515, .1135), (.0500, .1235)] + sarc(.1355, .0455, -.0455, 7) + [(-.0500, .1235), (-.0515, .1135), (-.0630, .1135), (-.0630, .1035), (-.0515, .1035), (-.0515, .0890)]])
+block = CS([sarc(.0970, -.0455, .0455, 9) + [(.0488, .0900), (.0475, .1235)] + sarc(.1340, .0440, -.0440, 9) + [(-.0475, .1235), (-.0488, .0900)]])
+block = ext(block, -.0576, -.0480, 'xz') - box((0, -.0480, .115), (.0026, .0130, .08)) - U([place(M.cube([.012, .012, .09], True), (q * .0500, -.0462, .112), rot('z', q * 25)) for q in q2])
+shim = off(plate, -.0022) - CS.circle(.0075, 14).translate([-.021, .113]) - CS.circle(.0075, 14).translate([.021, .113])
+steelp = ext(plate, -.0630, -.0575, 'xz')
+flipr = lambda m: m.mirror([0, 1, 0]).translate([0, -.068, 0])                                # across the rotor's middle plane, y -.034
+squeal = U(box((.0445, -.0634, .1215), (.013, .0012, .0070)), box((.0516, -.0578, .1215), (.0012, .0124, .0070)), box((.0500, -.0521, .1215), (.0040, .0012, .0070)), cyl((.0410, -.0650, .1215), (.0410, -.0630, .1215), .0022, n=10))
+pads = [(U(block, flipr(block)), 'friction'), (U(steelp, flipr(steelp)), 'dark_steel'), (U(ext(shim, -.0638, -.0629, 'xz'), flipr(ext(shim, -.0638, -.0629, 'xz')), squeal), 'steel')]
+# caliper housing: bridge with a sight window, two fingers outside, cylinder and two pin ears inside
+fing = [(-.0445, .148), (-.0440, .104), (-.0385, .0945), (-.0210, .0945), (-.0165, .1000), (-.0160, .1140), (-.0110, .1230), (0, .1262), (.0110, .1230), (.0160, .1140), (.0165, .1000), (.0210, .0945), (.0385, .0945), (.0440, .104), (.0445, .148)]
+body = join(meet(slathe([(.1432, -.074), (.1432, .0125), (.1560, .0125), (.1580, .0060), (.1580, -.066), (.1530, -.074)], d=Y, r=.002), sbox((0, -.03, .15), (.092, .3, .2), .006), k=.004),
+            meet(splate(fing, -.0062, .0125, r=.003), slathe([(0, -.02), (0, .03), (.1565, .03), (.1565, -.02)], d=Y), k=.004), sbox((0, .0040, .1420), (.080, .0170, .016), .004),
+            scyl((0, -.0660, BORE), (0, -.0915, BORE), .0345, .0325, e=.0045), sbox((0, -.0715, .1370), (.088, .0115, .0240), .004),
+            [scyl((q * PIN[0], -.0645, PIN[1]), (q * PIN[0], -.0785, PIN[1]), .0128) for q in q2], [srod((q * .062, -.0715, .1290), (q * .034, -.0730, .1330), .0080) for q in q2],
+            srod((.0160, -.0800, .1350), (.0275, -.0875, .1450), .0068), scyl((-.0110, -.0850, .1170), (-.0110, -.0957, .1170), .0108), k=.007)
+body = cast(cut(body, sbox((0, -.0310, .150), (.042, .030, .06), .008), k=.004), h=.0020, tol=.00035)
+body -= U(cylr(.1428, -.0515, -.0165, 96), cylr(.1395, -.0655, -.0042) ^ box((0, 0, .13), (.112, .3, .2)), [cyl((q * PIN[0], -.0765, PIN[1]), (q * PIN[0], -.0900, PIN[1]), .0118, n=24) for q in q2],
+          [cyl((q * PIN[0], -.0800, PIN[1]), (q * PIN[0], -.0600, PIN[1]), .0038, n=14) for q in q2])
+body = body.simplify(.0010) + turn([(0, 0), (.0354, 0), (.0354, .0120), (.0344, .0145), (.0315, .0162), (0, .0162)], (0, -.0765, BORE), (0, -1, 0), 32) - cyl((0, -.0600, BORE), (0, -.0860, BORE), .0286, n=32) - cyl((-.0110, -.0945, .1170), (-.0110, -.1000, .1170), .0130, n=24)
+# iron bracket: bolts to the knuckle's two ears, straddles the rotor's edge and guides both pads
+brk = join([scyl((q * LUG[0], -.0645, LUG[1]), (q * LUG[0], -.0765, LUG[1]), .0135) for q in q2], stube([(-.050, -.070, .0800), (-.026, -.070, .0715), (0, -.070, .0690), (.026, -.070, .0715), (.050, -.070, .0800)], .0066, 3),
+           [srod((q * .0690, -.0560, .1200), (q * .0600, -.0685, .0960), .0090) for q in q2], [sbox((q * .0690, -.0260, .1310), (.0230, .0560, .0260), .0045) for q in q2], [sbox((q * .0665, -.0315, .1110), (.0200, .0640, .0230), .0040) for q in q2], k=.007)
+brk = cast(meet(brk, slathe([(0, -.1), (0, .05), (.160, .05), (.160, -.1)], d=Y), k=.003), h=.0022, tol=.0004)
+brk -= U(cylr(.1402, -.0520, -.0160), [cyl((q * LUG[0], -.0755, LUG[1]), (q * LUG[0], -.09, LUG[1]), .0170, n=24) for q in q2], [box((q * .0555, -.03, .1085), (.0180, .2, .0126)) for q in q2], box((0, -.0312, .1050), (.1070, .0660, .0520)), [cyl((q * LUG[0], -.08, LUG[1]), (q * LUG[0], -.06, LUG[1]), .0055, n=18) for q in q2], [cyl((q * PIN[0], -.0560, PIN[1]), (q * PIN[0], -.0100, PIN[1]), .0056, n=16) for q in q2])
+brk = brk.simplify(.0011)
+clip = U([ext([(q * .0555, .1022), (q * .0645, .1022), (q * .0645, .1148), (q * .0555, .1148), (q * .0555, .1140), (q * .0637, .1140), (q * .0637, .1030), (q * .0555, .1030)], a, b, 'xz') for q in q2 for a, b in ((-.0635, -.0540), (-.0140, -.0030))])
+bleed = V(.0225, -.0843, .1405), V(.0275, -.0875, .1450) - V(.0160, -.0800, .1350)
+bleed = bleed[0] + bleed[1] * .4, bleed[1] / np.linalg.norm(bleed[1])
+boots = U([ruff((q * PIN[0], -.0608, PIN[1]), (q * PIN[0], -.0530, PIN[1]), .0078, .0084, 3, 14, .15) for q in q2], turn([(.0262, 0), (.0300, 0), (.0318, .0018), (.0300, .0036), (.0262, .0030)], (0, -.0675, BORE), Y, 28), turn([(0, .0110), (.0042, .0110), (.0048, .0130), (.0048, .0180), (.0036, .0195), (0, .0195)], bleed[0], bleed[1], 10))
+steel = U([cyl((q * PIN[0], -.0650, PIN[1]), (q * PIN[0], -.0600, PIN[1]), .0088, n=6) for q in q2], [cyl((q * PIN[0], -.0610, PIN[1]), (q * PIN[0], -.0300, PIN[1]), .0050, n=14) for q in q2],
+          cyl(bleed[0], bleed[0] + bleed[1] * .0050, .0062, n=6), cyl(bleed[0], bleed[0] + bleed[1] * .0125, .0036, n=12), turn([(.0205, 0), (.0265, 0), (.0265, -.0200), (0, -.0200), (0, -.0120), (.0205, -.0120)], (0, -.0638, BORE), Y, 32), clip)
+caliper = [(C_(body), 'alu_rough'), (C_(brk), 'iron'), (C_(boots), 'rubber'), (C_(steel), 'steel')]
+CAL_SEATS = [Rm @ V(q * PIN[0], -.0765, PIN[1]) for q in q2], [Rm @ V(-.0110, -.0945, .1170)]
+# cast-iron knuckle: bearing barrel, strut ear with two bolt holes, steering arm with a tapered hole, ball joint boss, two caliper ears
+EAR = V(.006, -.105, .140)                                                                   # middle of the strut ear
+SBOLT = [EAR[2] - .020, EAR[2] + .020]
+KN_EARS = [Rm @ V(q * LUG[0], 0, LUG[1]) for q in q2]
+DUST = [(.0635 * math.cos(math.radians(a)), .0635 * math.sin(math.radians(a))) for a in (72, 232, 332)]
+web = splate([(-.040, .072), (.040, .072), (.030, .040), (-.030, .040)], -.0870, -.0775, r=.0036).at(R=Rm)
+kn = join(scyl((0, -.0640, 0), (0, -.0850, 0), .0575, e=.003), sbox(EAR, (.0250, .036, .080), .005), srod((-.030, -.075, .040), (.001, -.104, .110), .0115, .0095), srod((.034, -.075, .036), (.011, -.104, .110), .0115, .0095), srod((.002, -.080, .050), (.006, -.106, .12), .0080),
+          srod((.036, -.0745, .012), (.128, -.0905, -.009), .0145, .0100), srod((.036, -.0745, -.022), (.120, -.0905, -.010), .0085, .0070), scyl((.138, -.092, -.0190), (.138, -.092, -.0010), .0150),
+          srod((-.024, -.0745, -.040), (-.006, -.0905, -.073), .0100), srod((.024, -.0745, -.040), (.006, -.0905, -.073), .0100), scyl((0, -.092, -.0875), (0, -.092, -.0630), .0185, .0165),
+          [scyl((e[0], -.0740, e[2]), (e[0], -.0900, e[2]), .0142) for e in KN_EARS], srod((-.026, -.0750, .032), KN_EARS[1] + V(0, -.0820, 0), .0115, .0090), srod((-.040, -.0750, -.004), KN_EARS[0] + V(0, -.0820, 0), .0115, .0090), web,
+          [scyl((x, -.0650, z), (x, -.0790, z), .0092) for x, z in DUST], sbox((.043, -.0860, .040), (.016, .030, .022), .004), k=.009)
+kn = cast(join(kn, scyl((0, -.0190, 0), (0, -.0700, 0), .0515, e=.002), k=.004), h=.0024, tol=.00045)
+kn -= U(cylr(.0423, -.01, -.0602, 36), cylr(.0388, -.05, -.10, 36), cylr(.0430, -.0835, -.1000, 36), rev([(.0524, -.0660), (.0750, -.0660), (.0750, -.0500), (.0524, -.0500)], d=Y, n=36),        # bearing seat, inner opening, dust shield face
+        [box((EAR[0] + q * .0160, EAR[1], .145), (.0100, .07, .100)) for q in q2], [cyl((-.1, EAR[1], z), (.1, EAR[1], z), .0065, n=20) for z in SBOLT],
+        cyl((.138, -.092, -.03), (.138, -.092, .02), .0058, .0082, 20), cyl((0, -.092, -.10), (0, -.092, -.05), .0092, .0066, 20), cyl((0, -.092, -.0630), (0, -.092, -.0460), .0128, n=24), cyl((0, -.092, -.0865), (0, -.092, -.12), .03, n=24), cyl((.138, -.092, -.0010), (.138, -.092, .01), .02, n=24), cyl((.138, -.092, -.0180), (.138, -.092, -.03), .02, n=24),
+        [cyl((e[0], -.0755, e[2]), (e[0], -.05, e[2]), .0175, n=20) for e in KN_EARS], [cyl((e[0], -.0885, e[2]), (e[0], -.11, e[2]), .0125, n=18) for e in KN_EARS], [cyl((e[0], -.10, e[2]), (e[0], -.05, e[2]), .0062, n=14) for e in KN_EARS],
+        C_(U(cyl((0, -.0950, BORE), (0, -.0600, BORE), .0370, n=32), box((0, -.0600, .0850), (.16, .0330, .044)))), [cyl((x, -.0760, z), (x, -.05, z), .0032, n=12) for x, z in DUST], box((.0585, -.0860, .040), (.0150, .06, .040)))
+kn = kn.simplify(.0011)
+absr = [(U(rbox((.0535, -.0860, .040), (.0050, .0330, .0160), .002, 6), cyl((.0500, -.0790, .040), (.0700, -.0790, .040), .0078, .0070, 18), cyl((.0680, -.0790, .040), (.0750, -.0790, .040), .0050, n=12) - cyl((0, -.0950, .040), (.1, -.0950, .040), .0038, n=12)), 'plastic'),
+        (pipe([(.0730, -.0790, .040), (.0830, -.0800, .042), (.0880, -.0850, .054)], .0026, 8, 4), 'loom')]
+# splash shield: pressed dish that follows the rotor's inner face, rolled rim, five stiffening beads, open where the caliper sits
+dp = [(.0527, -.0652), (.0735, -.0652), (.0825, -.0578), (.0900, -.0560), (.1200, -.0565), (.1340, -.0576), (.1425, -.0565), (.1450, -.0512)]
+beads = (212, 262, 296, 370, 402)
+fi = sorted({*np.linspace(196, 468, 24).round(1)} - {a for a in np.linspace(196, 468, 24).round(1) for b in beads if abs(a - b) < 7.5} | {b + q for b in beads for q in (-5, 0, 5)})
+fi = [193.6] + fi + [470.4]                                                                  # the two cut edges are turned back a little
+dust = press([[(r * math.cos(math.radians(a)), y - .0040 * (i in (0, len(fi) - 1)) - .0030 * (.078 < r < .135) * any(abs(a - b) < 4 for b in beads), r * math.sin(math.radians(a))) for i, a in enumerate(fi)] for r, y in dp], .0014)
+dust = dust.simplify(.0005) - U([cyl((x, -.08, z), (x, -.05, z), .0038, n=12) for x, z in DUST])
+
+# rear hub: bearing housing with a four-bolt flange behind, 152.9 mm wheel flange in front with windows that let a socket reach the bolts.
+# Pilots 60 for the wheel and 62 for the drum; the wheel face stands 79 from the mounting face
+HB = [(.0460 * math.sin(math.radians(a)), .0460 * math.cos(math.radians(a))) for a in (72, 144, 216, 288)]
+hub_r = [(U(rev([(0, -.0660), (.0220, -.0660), (.0220, -.0150), (.0320, -.0120), (.0440, -.0020), (.07645, -.0020), (.07645, .0072), (.0756, .0080), (.0310, .0080), (.0310, .0155), (.0300, .0160), (.0300, .0245), (.0286, .0260), (.0252, .0260), (.0246, .0190), (.0230, .0215), (.0150, .0228), (0, .0230)], d=Y, n=36), studs(-.002)) - U([cyl((x, -.01, z), (x, .03, z), .0118, n=14) for x, z in HB]), 'machined'),
+         (U(rev([(.0205, -.0780), (.0320, -.0780), (.0330, -.0770), (.0330, -.0630), (.0380, -.0600), (.0380, -.0165), (.0365, -.0150), (.0205, -.0150)], d=Y, n=28), M.batch_hull([cyl((x, -.0710, z), (x, -.0620, z), .0105, n=12) for x, z in HB]) - U([cyl((x, -.08, z), (x, -.05, z), .0039, n=10) for x, z in HB])), 'steel')]
+hub_seats = [(x, -.0620, z) for x, z in HB]
+
+# ---- rear drum brake, right side, centred on the wheel axis. Shoes 47 wide for the 250 drum; the two differ only by mirror ------------------------
+bk = [(.0350, -.0712), (.0600, -.0712), (.0700, -.0680), (.0900, -.0680), (.0960, -.0662), (.1370, -.0662), (.1385, -.0642)]
+bplate = rev(bk + [(.1398, -.0650), (.1385, -.0678)] + [(r, y - .0015) for r, y in bk[-3::-1]], d=Y, n=30) - U([cyl((x, -.08, z), (x, -.06, z), .0055, n=14) for x, z in HB])
+sector = lambda r0, r1, a, n: [(r1 * math.cos(t), r1 * math.sin(t)) for t in np.radians(np.linspace(-a, a, n))] + [(r0 * math.cos(t), r0 * math.sin(t)) for t in np.radians(np.linspace(a, -a, n))]
+webp = [(.1186 * math.cos(t), .1186 * math.sin(t)) for t in np.radians(np.linspace(-66, 66, 13))] + [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for a, r in ((68, .110), (66, .101), (55, .095), (40, .090), (20, .088), (0, .088), (-20, .088), (-40, .090), (-55, .095), (-66, .101), (-68, .110))]
+shoe = U(ext(sector(.1182, .1200, 58, 13), -.0590, -.0120, 'xz'), ext(webp, -.0375, -.0335, 'xz') - U([cyl((.1025 * math.cos(a), -.05, .1025 * math.sin(a)), (.1025 * math.cos(a), 0, .1025 * math.sin(a)), .0040, n=8) for a in (-.75, -.42, .42, .75)]))
+lining = ext(sector(.1200, .1246, 53, 13), -.0587, -.0123, 'xz')
+hold = U(turn([(0, -.0280), (.0028, -.0280), (.0028, .0060), (.0060, .0070), (.0072, .0110), (.0098, .0118), (.0098, .0135), (0, .0135)], (.1035, -.0375, 0), Y, 12), box((.1035, -.0237, 0), (.0070, .0014, .0022)))
+
+
+def tension(a, b, r, n):
+    """Close-wound return spring with straight hook ends."""
+    a, b = V(*a), V(*b)
+    u, c = (b - a) / np.linalg.norm(b - a), (a + b) / 2
+    return U(pipe([c + u * r * .55 * (i - n) for i in range(2 * n + 1)], r * .74, 6, smooth=False, ribs=.35), pipe([a + V(0, -.006, 0), a, c, b, b + V(0, -.006, 0)], .0009, 4, smooth=False))
+
+
+star_w = place(star(.0070, .0095, 10, 0, .0045), (-.0130, -.0355, .0750), rot('z', -90))
+drum_brake = [(U(lining, lining.mirror([1, 0, 0])), 'friction'), (U(shoe, shoe.mirror([1, 0, 0]), bplate, rbox((0, -.0570, .0990), (.050, .0200, .022), .003, 6), rbox((0, -.0490, -.1045), (.074, .0360, .017), .003, 6), box((0, -.0300, -.1045), (.064, .0025, .024))), 'dark_steel'),
+              (U(cyl((-.0230, -.0365, .1000), (.0230, -.0365, .1000), .0125, n=18), [cyl((q * .0170, -.0365, .1000), (q * .0230, -.0365, .1000), .0142, n=18) for q in q2]), 'alu'), (U([ruff((q * .0228, -.0365, .1000), (q * .0310, -.0365, .1000), .0120, .0070, 2, 12, .15) for q in q2]), 'rubber'),
+              (U([cyl((q * .0300, -.0355, .1000), (q * .0430, -.0355, .1000), .0050, n=10) for q in q2], hold, hold.mirror([1, 0, 0]), tension((-.0630, -.0305, .0800), (.0630, -.0305, .0800), .0056, 7), tension((-.0630, -.0305, -.0800), (.0630, -.0305, -.0800), .0050, 6),
+                 star_w, cyl((-.0530, -.0355, .0750), (.0050, -.0355, .0750), .0046, n=12), cyl((-.0080, -.0355, .0750), (.0530, -.0355, .0750), .0064, n=12),
+                 ext(outline([(-.0870, .068), (-.0785, .076), (-.0720, .060), (-.0805, .010), (-.0720, -.044), (-.0805, -.050), (-.0915, .005)], .002), -.0335, -.0308, 'xz')), 'steel')]
+shoe_seats = [(-.1035, -.0240, 0), (.1035, -.0240, 0), (0, -.02875, -.1045)]
+
+HUB_NOTE = ('Flange, pilots, stud circle and mounting depth follow parts catalog sizes. The housing shape and its bolt pattern are estimated.',
+            'Bearing drawn at the catalog size for vans built from January 2003: 45 mm bore, 84 mm outside, 45 mm wide. Earlier vans have a 43 mm bore. The flange and spindle shape are estimated.')
 for c, (x, y, s) in CORNERS.items():
     at = lambda m: place(m if s > 0 else mirror(m), (x, y, WZ))
+    fix = lambda g: [(at(m), t) for m, t in g]
+    spots = lambda *g: {i: [(x + a, y + s * b, WZ + c_) for a, b, c_ in v] for i, v in enumerate(g)}
     fr = c[0] == 'f'
     o = (0, .75 * s if fr else .85 * s, 0)
     P(f'tire_{c}', f'Tire, {cname[c]}', W, [(at(tire), 'rubber')], src='pub', ex=(0, 1.30 * s, 0), tag='spin', fn='The only part that touches the road. Drawn to the published 205/70R15 size.')
     P(f'cap_{c}', f'Wheel center cap, {cname[c]}', W, [(at(cap), 'machined')], src='der', ex=(0, 1.80 * s, 0), tag='spin', fn='Snaps over the wheel nuts to keep dirt and water off them. It has to come off first.', note='The owner’s manual shows this cap hiding the nuts and being pried off. Its size is worked out from the nut circle, so measure yours.')
     P(f'wheel_{c}', f'Wheel, {cname[c]}', W, [(at(wheel), 'alu')], src='der', ex=(0, 1.02 * s, 0), tag='spin', fn='15-inch rim with six swept vents.', note='Diameter and bolt circle are published. The face is drawn from the owner’s reference photo. The right-hand wheels are assumed to mirror the left.')
     P(f'lugs_{c}', f'Lug nuts, {cname[c]}', W, [(at(nuts), 'chrome')], src='pub', ex=(0, 1.58 * s, 0), tag='spin', fn='Five nuts clamp the wheel to the hub.', note='Drawn on the published 5 × 114.3 mm bolt circle. The shape of the nut is typical.')
-    P(f'hub_{c}', f'Wheel hub and bearing, {cname[c]}', S_, [(at(hubp), 'machined')], ex=(0, (.42 if fr else .40) * s, 0), tag='spin', fn='Carries the wheel on a sealed bearing.')
+    P(f'hub_{c}', f'Wheel hub and bearing, {cname[c]}', S_, fix(hub_f if fr else hub_r), ex=(0, (.42 if fr else .40) * s, 0), tag='spin', src='pub', fn='Carries the wheel on a sealed bearing.', note=HUB_NOTE[fr], seats=spots([(0, NUT, 0)]) if fr else spots(hub_seats))
     if fr:
-        P(f'rotor_{c}', f'Brake rotor, {cname[c]}', B_, [(at(rotor), 'machined')], src='pub', ex=(0, .72 * s, 0), tag='spin', fn='Vented disc, drawn at the published 275 mm. Turns motion into heat.')
-        ca = math.radians(-62)
-        Rm = rot('y', math.degrees(ca))
-        # single-piston floating caliper: x along the rotor's edge, y out of the wheel, z away from the axle
-        C_ = lambda m: place(m, (0, 0, 0), Rm)
-        arc = lambda r0, r1, y0, y1, w: rev([(r0, y0), (r1, y0), (r1, y1), (r0, y1)], (0, 0, 0), (0, 1, 0), 96) ^ box((0, (y0 + y1) / 2, .13), (w, .3, .2))
-        body = U(arc(.1425, .1575, -.066, .016, .098),                                                            # bridge over the rotor
-                 [M.batch_hull([rbox((q * .030, .0085, .1470), (.036, .015, .016), .005), rbox((q * .027, .0070, .1010), (.024, .012, .010), .004)]) for q in (-1, 1)],     # two fingers
-                 M.batch_hull([rbox((0, -.0640, .1430), (.104, .010, .024), .005), cyl((0, -.0605, .1130), (0, -.0700, .1130), .036, n=48)]),
-                 cyl((0, -.064, .1130), (0, -.0930, .1130), .0335, .0315, 48), cyl((0, -.0930, .1130), (0, -.0985, .1130), .0315, .0240, 48),      # cylinder
-                 [M.batch_hull([cyl((q * .064, -.0650, .1270), (q * .064, -.0765, .1270), .0125, n=28), rbox((q * .036, -.0700, .1290), (.020, .0110, .030), .004)]) for q in (-1, 1)],    # ears
-                 M.batch_hull([cyl((.021, -.078, .1370), (.021, -.078, .1490), .0068, n=20), cyl((.017, -.078, .1200), (.017, -.078, .1210), .0110, n=20)]),
-                 rbox((-.020, -.0850, .1380), (.022, .018, .016), .004)) - rbox((0, -.028, .150), (.040, .024, .06), .006) - cyl((0, -.0580, .1130), (0, -.0660, .1130), .0275, n=40)
-        carrier = U([M.batch_hull([rbox((q * .0720, -.0350, .1310), (.017, .064, .020), .004), rbox((q * .0700, -.0350, .1160), (.014, .064, .012), .004)]) for q in (-1, 1)],
-                    [M.batch_hull([rbox((q * .0720, -.0640, .1230), (.018, .010, .030), .004), rbox((q * .0420, -.0640, .0860), (.024, .010, .022), .004)]) for q in (-1, 1)],
-                    rbox((0, -.0640, .0800), (.090, .010, .015), .004)) - rev([(0, -.0465), (.1395, -.0465), (.1395, -.0115), (0, -.0115)], (0, 0, 0), (0, 1, 0), 96)
-        boots = U([pipe([(q * .064, -.0530, .1270), (q * .064, -.0645, .1270)], .0082, 18, smooth=False) for q in (-1, 1)], cyl((.021, -.078, .1575), (.021, -.078, .1625), .0050, n=16))
-        pins = U([cyl((q * .064, -.0765, .1270), (q * .064, -.0840, .1270), .0080, n=6) for q in (-1, 1)], cyl((.021, -.078, .1490), (.021, -.078, .1580), .0036, n=12), cyl((.021, -.078, .1500), (.021, -.078, .1535), .0056, n=6),
-                 cyl((0, -.0570, .1130), (0, -.0655, .1130), .0265, n=40))
-        P(f'caliper_{c}', f'Brake caliper, {cname[c]}', B_, [(at(C_(body)), 'alu_rough'), (at(C_(carrier)), 'iron'), (at(C_(boots)), 'rubber'), (at(C_(pins)), 'steel')], ex=(-.42, .62 * s, .10), fn='Floating clamp with one piston. Pedal pressure pushes the piston out, and the housing slides on two pins to grip both sides.')
-        pad = U([rev([(.094, y0), (.136, y0), (.136, y0 + .009), (.094, y0 + .009)], (0, 0, 0), (0, 1, 0), 64) ^ place(M.cube([.110, .3, .2], True), Rm @ V(0, 0, .13), Rm) for y0 in (-.0135 + .003, -.0445 - .0125)])
-        P(f'pads_{c}', f'Brake pads, {cname[c]}', B_, [(at(pad), 'friction')], ex=(-.30, .84 * s, .02), fn='Friction blocks that grip the rotor. A wear item.')
-        kn = U(cyl((0, -.045, 0), (0, -.105, 0), .046, n=32), M.batch_hull([cyl((0, -.06, 0), (0, -.095, 0), .036, n=20), rbox((.006, -.105, .150), (.045, .030, .06), .008)]), M.batch_hull([cyl((0, -.06, 0), (0, -.095, 0), .034, n=20), rbox((0, -.075, -.115), (.05, .05, .02), .008)]),
-               M.batch_hull([cyl((0, -.06, 0), (0, -.095, 0), .026, n=20), rbox((.135, -.090, .02), (.03, .03, .025), .008)])) - cyl((0, 0, 0), (0, -.2, 0), .024, n=24)
-        P(f'knuckle_{c}', f'Steering knuckle, {cname[c]}', S_, [(at(kn), 'iron')], ex=(0, .28 * s, 0), fn='Pivots to steer. Holds the hub, caliper, strut and control arm.')
-        shd = (rev([(.050, 0), (.142, 0), (.142, .0015), (.050, .0015)], (0, -.066, 0), (0, 1, 0), 48) - place(M.cube([.16, .3, .2], True), Rm @ V(0, 0, .13), Rm))
-        P(f'dust_{c}', f'Brake dust shield, {cname[c]}', B_, [(at(shd), 'dark_steel')], ex=(0, .54 * s, 0), fn='Keeps road spray off the inner face of the rotor.')
+        P(f'rotor_{c}', f'Brake rotor, {cname[c]}', B_, [(at(rotor), 'machined')], src='pub', ex=(0, .72 * s, 0), tag='spin', fn='Vented disc, drawn at the published 275 mm. Turns motion into heat.', note='275 mm across and 28 mm thick when new, 26 mm at the wear limit, per parts catalogs. The hat and vanes are drawn by eye.')
+        P(f'caliper_{c}', f'Brake caliper, {cname[c]}', B_, fix(caliper), ex=(-.42, .62 * s, .10), fn='Floating clamp with one piston. Pedal pressure pushes the piston out, and the housing slides on two pins to grip both sides.', seats=spots(*CAL_SEATS))
+        P(f'pads_{c}', f'Brake pads, {cname[c]}', B_, [(at(C_(m)), t) for m, t in pads], ex=(-.30, .84 * s, .02), fn='Friction blocks that grip the rotor. A wear item.', note='The owner’s manual gives 1.0 mm of friction material as the limit. The pad outline is estimated.')
+        P(f'knuckle_{c}', f'Steering knuckle, {cname[c]}', S_, fix([(kn, 'iron')] + absr), ex=(0, .28 * s, 0), fn='Pivots to steer. Holds the hub, caliper, strut and control arm.', seats=spots([(EAR[0] + .0110, EAR[1], z) for z in SBOLT[::-1]], [(0, -.1055, -.0865)], [(.0560, -.0950, .040)]))
+        P(f'dust_{c}', f'Brake dust shield, {cname[c]}', B_, [(at(dust), 'dark_steel')], ex=(0, .54 * s, 0), fn='Keeps road spray off the inner face of the rotor.', seats=spots([(x_, -.0645, z_) for x_, z_ in DUST]))
     else:
-        P(f'drum_{c}', f'Brake drum, {cname[c]}', B_, [(at(drum), 'iron')], ex=(0, .74 * s, 0), tag='spin', fn='Rear brakes are drums on this van. The shoes press outward inside it.', note='Drum diameter is estimated.')
-        shoe = lambda q: (rev([(.103, -.052), (.1125, -.052), (.1125, -.016), (.103, -.016)], (0, 0, 0), (0, 1, 0), 56) + rev([(.080, -.036), (.104, -.036), (.104, -.032), (.080, -.032)], (0, 0, 0), (0, 1, 0), 56)) ^ box((q * .12, -.03, 0), (.16, .2, .195))
-        bp = rev([(.030, 0), (.128, 0), (.128, .0025), (.030, .0025)], (0, -.064, 0), (0, 1, 0), 48)
-        P(f'shoes_{c}', f'Brake shoes and wheel cylinder, {cname[c]}', B_, [(at(U(shoe(1), shoe(-1))), 'friction'), (at(U(cyl((-.030, -.034, .092), (.030, -.034, .092), .013, n=20))), 'alu'), (at(U(coil((-.07, -.034, .066), (.07, -.034, .066), .0055, .0011, 14, 6, 10), coil((-.06, -.034, -.075), (.06, -.034, -.075), .0055, .0011, 12, 6, 10))), 'steel'), (at(bp), 'dark_steel')],
-          ex=(0, .56 * s, 0), fn='Hydraulic cylinder forces two lined shoes against the drum. The parking brake works these too.')
+        P(f'drum_{c}', f'Brake drum, {cname[c]}', B_, [(at(drum), 'iron')], ex=(0, .74 * s, 0), src='pub', tag='spin', fn='Rear brakes are drums on this van. The shoes press outward inside it.', note='250 mm inside and 78.4 mm tall, per parts catalogs. The wall shape is typical.')
+        P(f'shoes_{c}', f'Brake shoes and wheel cylinder, {cname[c]}', B_, fix(drum_brake), ex=(0, .56 * s, 0), fn='Hydraulic cylinder forces two lined shoes against the drum. The parking brake works these too.', src='pub', note='Shoes drawn 47 mm wide for the 250 mm drum, per parts catalogs. The cylinder, springs and adjuster follow the usual layout and are not checked against a drawing.', seats=spots(shoe_seats))
 
 # ---- front suspension (right side, then mirrored) ---------------------------------------------------------------
 top, low = V(.054, .655, .850), V(.006, TRF - .115, WZ + .150)
 d = (top - low) / np.linalg.norm(top - low)
-damper = U(cyl(low - d * .055, low + d * .225, .0265, n=28), rbox(low + V(0, .012, -.01), (.050, .040, .085), .008), rev([(.02, 0), (.080, .006), (.082, .014), (.078, .016), (.02, .010)], low + d * .200, d, 40))
-LR('strut_f', 'Front strut damper', S_, [(damper, 'dark_steel'), (cyl(low + d * .22, top - d * .01, .011, n=20), 'chrome'), (pipe([low + d * t for t in np.linspace(.235, .34, 15)], .024, 16, smooth=False, ribs=.28), 'rubber')], ex=(-.10, .30, .30), fn='Shock absorber and upper steering pivot in one unit (MacPherson strut).')
-LR('spring_f', 'Front coil spring', S_, [(coil(low + d * .214, top - d * .035, .066, .0062, 4.2, 10, 22), 'blue')], ex=(.18, .52, .46), fn='Carries the front corner of the van.')
-LR('mount_strut', 'Strut mount', S_, [(rev([(.012, -.012), (.050, -.012), (.082, -.026), (.084, -.018), (.054, .002), (.030, .012), (.012, .012)], top, (0, 0, 1), 36), 'rubber'), (cyl(top + [0, 0, .004], top + [0, 0, .026], .011, n=6), 'steel')], ex=(0, .40, .78), fn='Rubber-isolated bearing at the top of the strut.')
-lca = U(M.batch_hull([cyl((-.02, .395, .262), (.05, .395, .262), .021, n=20), rbox((.0, .655, .222), (.055, .05, .026), .010)]), M.batch_hull([cyl((.285, .400, .262), (.285, .400, .232), .032, n=24), rbox((.11, .52, .240), (.06, .06, .028), .010)]), M.batch_hull([rbox((.11, .52, .240), (.06, .06, .028), .010), rbox((0, .655, .222), (.055, .05, .026), .010)]))
-lca -= rbox((.075, .52, .262), (.09, .09, .022), .008)
-LR('lca', 'Lower control arm', S_, [(lca, 'dark_steel'), (U(ball((0, TRF - .092, .232), .019, 20), cyl((0, TRF - .092, .232), (0, TRF - .092, .268), .008, n=14)), 'machined'), (U(cyl((-.03, .395, .262), (.06, .395, .262), .014, n=16), cyl((.285, .400, .268), (.285, .400, .226), .018, n=18)), 'rubber')], ex=(.0, .40, -.10), fn='Locates the bottom of the wheel. Ends in a ball joint.')
-bar = pipe([(.055, .610, .33), (.20, .600, .295), (.275, .545, .290), (.285, .42, .295), (.285, 0, .300), (.285, -.42, .295), (.275, -.545, .290), (.20, -.600, .295), (.055, -.610, .33)], .0105, 14, 6)
-P('stab_bar', 'Front stabilizer bar', S_, [(bar, 'dark_steel'), (both(rbox((.285, .33, .296), (.045, .04, .042), .010)), 'rubber')], ex=(.60, 0, -.10), fn='Spring steel bar that resists body roll in corners.')
-LR('stab_link', 'Stabilizer link', S_, [(U(cyl((.050, .625, .33), (.045, .640, .56), .005, n=12), ball((.050, .625, .33), .014, 14), ball((.045, .640, .56), .014, 14)), 'steel')], ex=(.42, .46, .10), fn='Connects the stabilizer bar to the strut.')
-rack = U(cyl((.215, -.43, .345), (.215, .43, .345), .023, n=28), cyl((.215, -.34, .345), (.190, -.335, .43), .024, n=24), cyl((.215, .02, .345), (.215, .24, .345), .029, n=28), both(rbox((.225, .28, .33), (.06, .05, .045), .010)))
-P('steering_rack', 'Steering rack', S_, [(rack, 'alu_rough'), (pipe([(.19, -.30, .42), (.20, -.15, .385), (.215, .02, .385), (.215, .06, .372)], .004, 8), 'steel')], ex=(.50, 0, .12), fn='A pinion on the steering shaft slides this toothed bar left or right, with hydraulic assist.')
-LR('tie_rod', 'Tie rod and boot', S_, [(pipe([(.215, y, .345) for y in np.linspace(.425, .545, 17)], [.027, .017], 16, smooth=False, ribs=.22), 'rubber'), (U(cyl((.215, .53, .345), (.140, TRF - .095, .350), .0075, n=14), ball((.138, TRF - .092, .352), .016, 14)), 'steel')], ex=(.38, .36, .06), fn='Pushes and pulls the knuckle to steer the wheel.')
-cr = [(-.575, .30, .275), (-.585, -.30, .275)]
-sf = U(rbox((-.545, 0, .272), (.075, .92, .055), .010), rbox((.265, 0, .262), (.130, .80, .050), .010), *[M.batch_hull([rbox((-.545, s * .43, .272), (.07, .06, .055), .010), rbox((-.10, s * .385, .245), (.06, .06, .050), .010)]) for s in (-1, 1)], *[M.batch_hull([rbox((-.10, s * .385, .245), (.06, .06, .050), .010), rbox((.265, s * .39, .262), (.12, .06, .050), .010)]) for s in (-1, 1)], *[cyl((x, s * y, .29), (x, s * y, .405), .018, n=16) for s in (-1, 1) for x, y in ((-.545, .455), (.29, .43))])
-P('subframe', 'Front subframe', S_, [(sf, 'dark_steel')], ex=(-.10, 0, -.13), fn='Cradle that carries the engine mounts, steering rack and control arms.')
+ax = lambda t: low + d * t                                                                   # a point on the strut's axis
+EARW = V(EAR[0], TRF + EAR[1], WZ + EAR[2])
+hold2 = [V(EARW[0], EARW[1], WZ + z) for z in SBOLT[::-1]]                                   # the two knuckle bolts run fore and aft
 
 
-def boot(p, dr, r0, r1, L):
-    t = np.linspace(0, 1, 15)
-    return pipe([V(*p) + V(*dr) * L * q for q in t], [r0, r1], 18, smooth=False, ribs=.20)
+def spring(p0, p1, R, r, turns, seg=30, n=10):
+    """Coil spring whose last turn at each end is closed up, so it sits flat in its seat."""
+    t = np.linspace(0, turns, int(turns * seg) + 1)
+    w = np.clip(np.minimum(t, turns - t) - .55, 0, .5) * 2
+    h = np.concatenate([[0], np.cumsum((w[1:] + w[:-1]) / 2)])
+    L, F = np.linalg.norm(V(*p1) - V(*p0)), frame(V(*p1) - V(*p0))
+    dead = 2.05 * r * t                                                                      # closed turns lie on each other
+    h = dead + h / h[-1] * (L - dead[-1])
+    a = 2 * np.pi * t
+    return pipe(V(*p0) + (np.column_stack([R * np.cos(a), R * np.sin(a), h]) @ F.T), r, n, smooth=False)
 
 
+# knuckle bracket: sheet wrapped round the tube, squeezed to two flanges that straddle the knuckle's ear, open toward the wheel
+brkt = M.batch_hull([cyl(ax(.058), ax(.088), .0268, n=18), box((EARW[0], EARW[1] - .0045, WZ + .1420), (.0290, .0390, .0760))]) - M.batch_hull([cyl(ax(.050), ax(.095), .0234, n=18), box((EARW[0], EARW[1] - .0045, WZ + .1400), (.0221, .0320, .0830))])
+brkt -= U(box((EARW[0], EARW[1] + .0260, WZ + .1400), (.0221, .0200, .1000)), box((EARW[0], EARW[1] + .0240, WZ + .1000), (.10, .0100, .1700)), [cyl(p - V(.1, 0, 0), p + V(.1, 0, 0), .0065, n=12) for p in hold2])
+hoseb = ax(.100)
+damper = U(turn([(0, .034), (.0180, .034), (.0235, .039), (.0235, .206), (.0218, .2125), (.0120, .2130), (0, .2130)], low, d, 20), brkt, [cyl(p - V(.0144, 0, 0), p - V(.0260, 0, 0), .0125, n=6) for p in hold2],
+           turn([(.0225, .184), (.0262, .184), (.0400, .1985), (.0600, .1985), (.0750, .2005), (.0815, .2080), (.0815, .2105), (.0795, .2105), (.0735, .2035), (.0600, .2012), (.0225, .2012)], low, d, 26),
+           U(box(hoseb - V(.0330, 0, 0), (.0300, .0220, .0026)), box(hoseb - V(.0467, 0, .0060), (.0026, .0220, .0146))) - cyl(hoseb - V(.0350, 0, .01), hoseb - V(.0350, 0, -.01), .0062, n=10),
+           U(box((.0530, .6558, .560), (.0360, .0035, .0320)), box((.0330, .6600, .560), (.0040, .0110, .0320))) - cyl((.0580, .64, .560), (.0580, .67, .560), .0052, n=10))
+LR('strut_f', 'Front strut damper', S_, [(damper, 'dark_steel'), (cyl(ax(.21), ax(.346), .010, n=16) + cyl(ax(.34), top + d * .0240, .0060, n=12), 'chrome'), (U(ruff(ax(.236), ax(.338), .0195, .0180, 6, 14, .32), turn([(.0585, .2012), (.0745, .2030), (.0745, .2070), (.0585, .2070)], low, d, 20)), 'rubber')],
+   ex=(-.10, .30, .30), fn='Shock absorber and upper steering pivot in one unit (MacPherson strut).', seats={0: [p + V(.0145, 0, 0) for p in hold2], 1: [top + V(.062 * math.sin(a), .062 * math.cos(a), 0) for a in np.radians((30, 150, 270))]})
+LR('spring_f', 'Front coil spring', S_, [(spring(ax(.2137), top - d * .0378, .066, .0066, 4.2), 'dark_steel')], ex=(.18, .52, .46), fn='Carries the front corner of the van.')
+# strut mount: pressed cup with three studs, rubber round a steel sleeve, bearing and upper spring seat under it
+mstud = [top + V(.062 * math.sin(a), .062 * math.cos(a), 0) for a in np.radians((30, 150, 270))]
+LR('mount_strut', 'Strut mount', S_, [
+    (U(turn([(.0285, .0030), (.0315, .0030), (.0315, .0105), (.0370, .0105), (.0440, -.0028), (.0780, -.0028), (.0815, -.0080), (.0838, -.0080), (.0800, 0), (.0460, 0), (.0390, .0135), (.0285, .0135)], top, n=26), turn([(.0540, -.0250), (.0600, -.0290), (.0750, -.0290), (.0800, -.0350), (.0822, -.0340), (.0775, -.0262), (.0600, -.0262), (.0520, -.0190), (.0480, -.0190), (.0480, -.0215)], top, d, 24)), 'dark_steel'),
+    (U(turn([(.0110, .0100), (.0300, .0100), (.0300, .0040), (.0360, -.0010), (.0480, -.0030), (.0480, -.0085), (.0110, -.0120)], top, n=20), turn([(.0585, -.0290), (.0740, -.0290), (.0740, -.0310), (.0585, -.0310)], top, d, 20)), 'rubber'),
+    (U(turn([(.0063, -.0200), (.0120, -.0200), (.0120, .0135), (.0185, .0135), (.0185, .0160), (.0063, .0160)], top, d, 14), turn([(.0100, -.0080), (.0490, -.0080), (.0500, -.0120), (.0500, -.0200), (.0100, -.0200)], top, d, 20), [cyl(p - V(0, 0, .0035), p + V(0, 0, .0105), .0040, n=8) for p in mstud]), 'steel')],
+   ex=(0, .40, .78), fn='Rubber-isolated bearing at the top of the strut.', seats={0: [top + V(0, .0838, -.0078)], 1: [top + d * .0160]})
+# lower arm: forged L with pockets, bushing across at the front, big upright bushing behind, ball joint bolted under the outer end
+BJ = V(0, TRF - .092, .232)
+armz = lambda y: .262 - (y - .395) * .115
+plan = [(-.0230, .396), (.0530, .396), (.0640, .462), (.0950, .492), (.1500, .494), (.2050, .468), (.2520, .424), (.3180, .424), (.3000, .474), (.2350, .540), (.1500, .592), (.0740, .632), (.0330, .672), (-.0240, .672), (-.0320, .630)]
+pock = [(-.0170, .452), (.0360, .452), (.0520, .486), (.0880, .5110), (.1540, .512), (.2150, .484), (.2600, .446), (.2890, .446), (.2800, .466), (.2230, .526), (.1420, .575), (.0640, .612), (.0300, .632), (-.0170, .632)]
+
+
+def slab(pts, r, rings):
+    """Flat outline with corners rounded by r, stacked at (height, inset) levels that follow the arm's slope."""
+    p, R = outline(pts), m3.JoinType.Round
+    p = max(p.offset(-r, R, 2., 16).offset(2 * r, R, 2., 16).offset(-r, R, 2., 16).simplify(.0004).to_polygons(), key=len)
+    e = np.roll(p, -1, 0) - np.roll(p, 1, 0)
+    q = np.column_stack([-e[:, 1], e[:, 0]]) / np.linalg.norm(e, axis=1)[:, None]            # points into the outline
+    v = np.vstack([np.column_stack([p + q * k, armz(p[:, 1] + q[:, 1] * k) + h]) for h, k in rings])
+    n, a = len(p), np.arange(len(p))
+    b, c = np.roll(a, -1), m3.triangulate([p])
+    return solid(v, np.vstack([c[:, ::-1], c + n * (len(rings) - 1)] + [np.vstack([np.column_stack([a, b, b + n]), np.column_stack([a, b + n, a + n])]) + n * i for i in range(len(rings) - 1)]))
+
+
+eyes = ([(.016, .540), (.064, .540), (.064, .572), (.016, .572)], [(.146, .529), (.194, .507), (.204, .530), (.156, .552)])        # lightening holes with a turned lip
+arm = slab(plan, .022, [(-.0125, .0035), (-.0090, 0), (.0090, 0), (.0125, .0035)]) - U(slab(pock, .011, [(.0035, .0050), (.0050, .0030), (.0145, -.0010)]), slab(pock, .011, [(-.0145, -.0010), (-.0050, .0030), (-.0035, .0050)]))
+arm += U([slab(w, .010, [(-.0062, .0025), (-.0035, -.0030), (.0035, -.0030), (.0062, .0025)]) - slab(w, .010, [(-.02, .0030), (.02, .0030)]) for w in eyes])
+arm -= U([slab(w, .010, [(-.02, .0030), (.02, .0030)]) for w in eyes])
+arm += U(cyl((-.0200, .395, .262), (.0500, .395, .262), .0262, n=26), turn([(0, .2350), (.0370, .2350), (.0385, .2365), (.0385, .2635), (.0370, .2650), (0, .2650)], (.285, .400, 0), n=30))
+arm -= U(cyl((-.1, .395, .262), (.1, .395, .262), .0215, n=26), cyl((.285, .400, .20), (.285, .400, .30), .0330, n=30), box((.0, .640, .2095), (.09, .09, .0240)))
+bjb = [(-.0200, .6420), (.0200, .6420), (0, .6100)]                                          # one bolt and two nuts from below
+bjp = M.batch_hull([cyl((x, y, .2130), (x, y, .2215), .0125, n=10) for x, y in bjb] + [cyl((0, BJ[1], .2130), (0, BJ[1], .2215), .0200, n=20)])
+LR('lca', 'Lower control arm', S_, [
+    (U(arm, bjp, turn([(0, -.0230), (.0170, -.0230), (.0205, -.0200), (.0205, .0040), (.0180, .0070), (0, .0070)], BJ, n=20)), 'dark_steel'),
+    (U(turn([(0, .004), (.0092, .0160), (.0064, .0390), (.0050, .0400), (.0050, .0520), (0, .0520)], BJ, n=14), cyl(BJ + V(0, 0, .0390), BJ + V(0, 0, .0490), .0105, n=6) - U([box(BJ + V(0, 0, .0480), (.03, .0024, .006), rot('z', a)) for a in (0, 60, 120)]),
+       tube((-.0260, .395, .262), (.0560, .395, .262), .0095, .0034, 16), tube((.285, .400, .2260), (.285, .400, .2700), .0130, .0065, 18)), 'steel'),
+    (U(ruff(BJ + V(0, 0, .0070), BJ + V(0, 0, .0150), .0175, .0110, 2, 14, .08), cyl((-.0190, .395, .262), (.0490, .395, .262), .0216, n=26) - cyl((-.1, .395, .262), (.1, .395, .262), .0092, n=12),
+       cyl((.285, .400, .2370), (.285, .400, .2630), .0331, n=30) - cyl((.285, .400, .2), (.285, .400, .3), .0128, n=16) - U([rev([(.0200, -.02), (.0275, -.02), (.0275, .02), (.0200, .02)], (.285, .400, .250), n=16) ^ box((.285, .400 + q * .03, .250), (.036, .04, .1)) for q in q2])), 'rubber')],
+   ex=(.0, .40, -.10), fn='Locates the bottom of the wheel. Ends in a ball joint.', note='Arm outline is estimated. The bolted ball joint and the two kinds of bushing are the usual Toyota design.', seats={0: [(x, y, .2130) for x, y in bjb], 1: [BJ + V(0, 0, -.0230)]})
+# stabilizer bar: forged eyes at the ends, split bushings under pressed brackets on the subframe
+LK0, LK1, SBZ = V(.0520, .5965, .330), V(.0580, .6360, .560), .2865
+bar = pipe([(.068, .6100, .326), (.20, .600, .295), (.275, .545, .290), (.285, .42, .295), (.285, 0, .300), (.285, -.42, .295), (.275, -.545, .290), (.20, -.600, .295), (.068, -.6100, .326)], .0105, 10, 4)
+eye = M.batch_hull([cyl((LK0[0], .6060, .330), (LK0[0], .6140, .330), .0140, n=18), rbox((.0730, .6100, .3250), (.0120, .0120, .0180), .004, 6)]) - cyl((LK0[0], .59, .330), (LK0[0], .63, .330), .0052, n=14)
+dee = lambda r: [(.285 + r * math.cos(a), .2970 + r * math.sin(a)) for a in np.linspace(math.pi, 0, 8)] + [(.285 + r, SBZ), (.285 - r, SBZ)]
+strap = U(ext(dee(.0200), .3130, .3470, 'xz') - ext(dee(.0177), .31, .35, 'xz'), [box((.285 + q * .0325, .330, SBZ + .0013), (.0270, .0340, .0026)) - cyl((.285 + q * .0345, .330, .2), (.285 + q * .0345, .330, .4), .0039, n=8) for q in q2])
+P('stab_bar', 'Front stabilizer bar', S_, [(U(bar, both(eye)), 'dark_steel'), (both(strap), 'steel'), (both(ext(dee(.0178), .3090, .3510, 'xz')), 'rubber')], ex=(.60, 0, -.10), fn='Spring steel bar that resists body roll in corners.',
+  seats={0: [(.285 + q * .0345, s * .330, SBZ + .0026) for s in q2 for q in q2]})
+cup = lambda p: turn([(0, -.0090), (.0100, -.0090), (.0135, -.0060), (.0135, .0030), (.0115, .0050), (0, .0050)], p, Y, 14)
+stud = lambda p, a, b: cyl(p, p + V(0, b, 0), .0050, n=10) + cyl(p + V(0, a, 0), p + V(0, a + .0025, 0), .0085, n=6)
+LR('stab_link', 'Stabilizer link', S_, [(U(cyl(LK0 + (LK1 - LK0) * .04, LK1 - (LK1 - LK0) * .04, .0052, n=10), cup(LK0), cup(LK1), stud(LK0, .0070, .0290), stud(LK1, .0155, .0320)), 'steel'), (U(ruff(LK0 + V(0, .0045, 0), LK0 + V(0, .0078, 0), .0112, .0080, 1, 14, .1), ruff(LK1 + V(0, .0045, 0), LK1 + V(0, .0160, 0), .0112, .0065, 2, 14, .15)), 'rubber')],
+   ex=(.42, .46, .10), fn='Connects the stabilizer bar to the strut.', seats={0: [(LK1[0], .6576, LK1[2]), (LK0[0], .6140, LK0[2])]})
+# ---- steering ---------------------------------------------------------------------------------------------------
+RK = V(.215, 0, .345)                                                                        # the rack slides along y through this point
+tower = V(-.025, .005, .085) / np.linalg.norm((-.025, .005, .085))
+T0 = V(.215, -.340, .345)
+rack = U(turn([(0, -.432), (.0225, -.432), (.0225, -.424), (.0240, -.422), (.0240, -.400), (.0225, -.396), (.0215, -.372), (.0215, -.180), (.0235, -.176), (.0235, -.006), (.0285, 0), (.0285, .014), (.0265, .018), (.0265, .232), (.0285, .236), (.0285, .246), (.0230, .252), (.0230, .432), (0, .432)], RK, Y, 22),
+         M.batch_hull([cyl(T0 - tower * .026, T0 + tower * .024, .0265, n=18), cyl(RK + V(0, -.374, 0), RK + V(0, -.306, 0), .0235, n=16)]), turn([(0, .02), (.0260, .02), (.0260, .036), (.0300, .037), (.0300, .044), (.0215, .045), (.0205, .066), (0, .066)], T0, tower, 18),
+         [cyl(T0 + tower * .037 + frame(tower) @ V(q * .031, 0, 0), T0 + tower * .044 + frame(tower) @ V(q * .031, 0, 0), .0085, n=14) for q in q2],
+         M.batch_hull([rbox((.1900, -.262, .345 + q * .038), (.0090, .034, .032), .004, 6) for q in q2]), M.batch_hull([rbox((.1915, -.262, .345), (.0100, .032, .044), .003, 6), cyl((.2150, -.276, .345), (.2150, -.248, .345), .0230, n=20)]))
+rack -= U([cyl((.17, -.262, .345 + q * .040), (.23, -.262, .345 + q * .040), .0039, n=14) for q in q2])
+ports = [(.215, .008, .3715), (.215, .241, .3715)]                                            # the two turn-pressure tubes run from the valve housing to the cylinder's ends
+vports = [T0 + tower * z + V(.0185, .0060, 0) for z in (.050, .061)]
+tubes = U([pipe([v, v + V(.012, .012, .002), (.232, -.27 + .02 * i, .398 - .008 * i), (.224, -.15, .391 - .008 * i), (.222, w[1] - .05, .389 - .005 * i), (.216, w[1] - .008, .388), V(*w)], .0036, 5, 3) for i, (v, w) in enumerate(zip(vports, ports))], [cyl(V(*w) - V(0, 0, .002), V(*w) + V(0, 0, .009), .0080, n=6) for w in ports], [cyl(v, v + V(.0080, .0080, .0012), .0072, n=6) for v in vports])
+hoop = lambda r: [(.215 - .0305, .345 - r)] + [(.215 + r * math.sin(a), .345 - r * math.cos(a)) for a in np.linspace(0, math.pi, 9)] + [(.215 - .0305, .345 + r)]
+clampr = U(ext(hoop(.0318), .2680, .2920, 'xz') - ext(hoop(.0292), .26, .30, 'xz'), [box((.1858, .280, .345 + q * .0420), (.0026, .0240, .0260)) - cyl((.17, .280, .345 + q * .0430), (.20, .280, .345 + q * .0430), .0039, n=14) for q in q2])
+P('steering_rack', 'Steering rack', S_, [(rack.simplify(.0005), 'alu_rough'), (U(tubes, clampr, turn([(0, .060), (.0120, .060), (.0120, .068), (.0085, .068), (.0085, .072), (0, .072)], T0, tower, 16), place(star(.0070, .0082, 9, 0, .024), T0 + tower * .070, frame(tower) @ rot('x', 90)), cyl((.196, -.340, .345), (.1755, -.340, .345), .0170, n=16), cyl((.177, -.340, .345), (.1690, -.340, .345), .0130, n=6)), 'steel'),
+                                         (ext(hoop(.0293), .2660, .2940, 'xz') - cyl((.215, .2, .345), (.215, .3, .345), .0230, n=22), 'rubber')], ex=(.50, 0, .12), fn='A pinion on the steering shaft slides this toothed bar left or right, with hydraulic assist.',
+  seats={0: [(.1945, -.262, .305), (.1945, -.262, .385), (.1871, .280, .302), (.1871, .280, .388)]})
+# tie rod: the bellows covers the inner joint; threaded rod, jam nut and forged outer end with its ball stud pointing down through the knuckle's arm
+TE, TI = V(.138, TRF - .092, .352), V(.215, .520, .345)
+tu = (TE - TI) / np.linalg.norm(TE - TI)
+bw = [(.215, .425, .345), (.215, .545, .345)]
+tboot = ruff(*bw, .0272, .0120, 6, 14, .17) - turn([(0, -.001), (.0232, -.001), (.0232, .0080), (.0205, .0100), (.0205, .0200), (0, .0200)], bw[0], Y, 18)
+tend = U(cyl(TE - tu * .056, TE - tu * .010, .0100, .0088, 14), turn([(0, -.0110), (.0150, -.0110), (.0165, -.0085), (.0165, .0020), (.0150, .0080), (.0115, .0108), (.0115, .0125), (0, .0125)], TE, n=16), turn([(0, -.0490), (.0050, -.0490), (.0055, -.0480), (.0055, -.0365), (.0062, -.0360), (.0070, -.0180), (.0070, -.0100), (0, -.0100)], TE, n=12),
+         cyl(TI - tu * .010, TE - tu * .040, .0070, n=12), cyl(TE - tu * .068, TE - tu * .0565, .0112, n=6), cyl(TE - tu * .098, TE - tu * .086, .0082, n=6), cyl((.215, .426, .345), (.215, .4470, .345), .0150, n=6), cyl((.215, .4300, .345), (.215, .4340, .345), .0287, n=16) - cyl((.215, .42, .345), (.215, .44, .345), .0270, n=12), cyl((.215, .5390, .345), (.215, .5430, .345), .0142, n=16))
+LR('tie_rod', 'Tie rod and boot', S_, [(U(tboot, ruff(TE - V(0, 0, .0105), TE - V(0, 0, .0185), .0150, .0085, 1, 14, .08)), 'rubber'), (tend, 'steel')], ex=(.38, .36, .06), fn='Pushes and pulls the knuckle to steer the wheel.',
+   seats={0: [TE - V(0, 0, .0360)], 1: [TE - tu * .030 - V(0, 0, .0094)], 2: [(.215, .4320, .345 - .0287), (.215, .5410, .345 - .0142)]})
+# front subframe: welded box-section cradle with a seam flange, body mounts at four corners, pads for the engine mounts, posts for the rack
+beam = lambda *n: [M.batch_hull([rbox(c, s, .009, 6) for c, s in q]) for q in zip(n[:-1], n[1:])]
+fr0, rr0, h_ = .272, .26175, .0495
+sfr = U(beam(((-.545, 0, fr0), (.072, .06, .054)), ((-.545, .445, fr0), (.074, .085, .054))), beam(((-.545, .445, fr0), (.074, .085, .054)), ((-.300, .388, .262), (.062, .062, .050)), ((-.120, .334, .250), (.060, .046, h_)), ((.120, .331, .250), (.060, .046, h_)), ((.215, .300, rr0), (.075, .100, h_))),
+        beam(((.265, 0, rr0), (.130, .06, h_)), ((.265, .300, rr0), (.130, .100, h_))),
+        M.batch_hull([rbox((.150, .325, .257), (.08, .05, .036), .006, 6), cyl((.145, .446, .2480), (.145, .446, .2800), .0240, n=18)]),
+        M.batch_hull([box((.285, .330, .2735), (.080, .030, .0040)), cyl((.285, .400, .2715), (.285, .400, .2755), .0270, n=18)]) - cyl((.285, .400, .2), (.285, .400, .3), .0062, n=14),
+        [M.batch_hull([box((x, .345, .262), (.0036, .020, .046)), cyl((x - .0018, .395, .262), (x + .0018, .395, .262), .0200, n=14)]) - cyl((x - .1, .395, .262), (x + .1, .395, .262), .0062, n=14) for x in (-.0285, .0585)])
+seam = off(outline([(-.5815, -.001), (-.5815, .4860), (-.510, .4870), (-.300, .418), (-.120, .3560), (.140, .3540), (.330, .3480), (.330, -.001)]) - outline([(-.5095, -.001), (.2005, -.001), (.2005, .2700), (.100, .3085), (-.120, .3115), (-.320, .3570), (-.480, .3830), (-.5095, .3830)]), .0070).extrude(.0035)
+seam = seam.refine_to_length(.16).warp_batch(lambda p: np.column_stack([p[:, 0], p[:, 1], p[:, 2] + np.interp(p[:, 0], [-.545, -.30, -.12, .12, .21], [.262, .252, .240, .240, .252])]))
+sfr += seam.trim_by_plane((0, 1, 0), 0.)
+post = lambda y: rbox((.1730, y, .3180), (.0230, .046, .150), .005, 6) - box((.1650, y, .3300), (.0230, .0390, .1200)) - U([cyl((.15, y, z), (.21, y, z), .0050, n=10) for z in (.3035, .3865)])
+sf = U(sfr, mirror(sfr), post(.280), post(-.262), rbox((-.440, -.052, .2530), (.150, .062, .020), .005, 6), rbox((.140, -.007, .2510), (.150, .072, .022), .005, 6))
+ovals = [M.batch_hull([cyl((x, y + w, .1), (x, y + w, .4), r, n=10), cyl((x, y - w, .1), (x, y - w, .4), r, n=10)]) for x, y, w, r in ((-.545, 0, .030, .014), (-.545, .200, .030, .014), (-.545, -.200, .030, .014), (.265, .150, .035, .018), (.265, -.150, .035, .018))]
+ovals += [cyl((x, s * y, .1), (x, s * y, .4), .0100, n=10) for s in q2 for x, y in ((-.440, .409), (-.200, .358), (0, .333))]
+sf -= U(ovals, [cyl((.285 + q * .0345, s * .330, .2), (.285 + q * .0345, s * .330, .4), .0039, n=12) for q in q2 for s in q2])
+bm = [(-.545, .462, .2450), (.145, .446, .2480)]
+sleeve = lambda p, h: (turn([(0, -.0030), (.0220, -.0030), (.0220, 0), (.0120, 0), (.0120, h - .0030), (.0260, h - .0030), (.0260, h), (0, h)], p, n=12))
+P('subframe', 'Front subframe', S_, [(sf.simplify(.0011), 'dark_steel'), (both(U([sleeve(p, .4115 - p[2]) for p in bm])), 'steel'), (both(U([turn([(.0115, a), (.0250, a), (.0275, a + .012), (.0275, a + .035), (.0240, a + .046), (.0115, a + .046)], p, n=12) for p, a in zip(bm, (.0530, .0310))])), 'rubber')], ex=(-.10, 0, -.13), fn='Cradle that carries the engine mounts, steering rack and control arms.', note='Drawn as the usual Toyota welded cradle on this model’s own mounting points. Its outline is estimated.',
+  seats={0: [(x, s * y, z - .0030) for s in q2 for x, y, z in bm] + [(.300, s * .285, rr0 - h_ / 2) for s in q2], 1: [(-.100, .334, .250 - h_ / 2)]})
+
+# drive axles: outer CV joint and splined stub share the wheel's axis; three-lobed inner joint; pleated boots with bands
+lobes = (CS.circle(.0300, 24)) + CS.circle(.0115, 12).translate([.0275, 0]) + CS.circle(.0115, 12).translate([-.01375, .02382]) + CS.circle(.0115, 12).translate([-.01375, -.02382])
 for sd_, s, yi in (('r', 1, .352), ('l', -1, .402)):
-    a, b = V(DX, s * yi, DZ), V(0, s * (TRF - .115), WZ)
-    u = (b - a) / np.linalg.norm(b - a)
-    g = [(U(cyl(a - u * .045, a + u * .03, .038, n=28), cyl(a, b, .0125, n=20), cyl(b - u * .02, b + u * .065, .040, .034, 28), cyl(b + u * .06, b + u * .125, .0135, n=20)), 'steel'), (U(boot(a + u * .03, u, .036, .017, .085), boot(b - u * .02, -u, .038, .017, .085)), 'rubber')]
-    P(f'axle_{sd_}', f'CV axle, {"right" if s > 0 else "left"}', 'Transmission', g, ex=(.0, .62 * s, -.12), tag='spin', fn='Joints at both ends pass power to a wheel that is steering and bouncing at the same time.')
-P('inter_shaft', 'Intermediate shaft', 'Transmission', [(U(cyl((DX, -.10, DZ), (DX, .30, DZ), .0145, n=20), cyl((DX, .235, DZ), (DX, .262, DZ), .036, n=28)), 'steel')], ex=(.15, .34, -.20), tag='spin', fn='Extends the right output past the engine so both axles are nearly equal in length.')
+    yb = TRF - .115
+    cv = U(turn([(0, yi - .045), (.0220, yi - .045), (.0240, yi - .038), (.0320, yi - .030), (.0320, yi - .024), (0, yi - .024)], (0, 0, WZ), Y, 20), ext(lobes, yi - .028, yi + .030, 'xz').translate([0, 0, WZ]), turn([(0, yi), (.0350, yi + .016), (.0365, yi + .030), (0, yi + .030)], (0, 0, WZ), Y, 20), cyl((0, yi, WZ), (0, yb, WZ), .0125, n=12),
+           [cyl((0, y, WZ), (0, y + w, WZ), r, n=16) for y, w, r in ((yi + .032, .0070, .0392), (yi + .106, .0060, .0182), (yb - .034, .0070, .0428), (yb - .108, .0060, .0182))],
+           turn([(0, -.1420), (.0405, -.1420), (.0425, -.1400), (.0425, -.1000), (.0400, -.0930), (.0350, -.0860), (.0335, -.0640), (.0290, -.0600), (.0139, -.0600), (.0139, -.0560), (.0125, -.0560), (.0125, .0020), (.0117, .0030), (.0117, .0245), (.0105, .0260), (0, .0260)], (0, TRF, WZ), Y, 24), star(.0126, .0139, 18, -.0570, .0010).translate([0, TRF, WZ]))
+    cv -= cyl((-.02, TRF + .0205, WZ), (.02, TRF + .0205, WZ), .0016, n=8)
+    if s > 0:
+        cv -= cyl((0, 0, WZ), (0, .3145, WZ), .0150, n=18)                                   # the intermediate shaft's splines end in here
+    g = [(cv, 'steel'), (U(ruff((0, yi + .030, WZ), (0, yi + .114, WZ), .0365, .0150, 4, 16, .19), ruff((0, yb - .026, WZ), (0, yb - .110, WZ), .0400, .0150, 5, 16, .16), [] if s > 0 else turn([(0, 0), (.0170, 0), (.0225, .005), (.0225, .035), (.0170, .040), (0, .040)], (0, .518, WZ), Y, 18)), 'rubber')]
+    P(f'axle_{sd_}', f'CV axle, {"right" if s > 0 else "left"}', 'Transmission', [(m if s > 0 else mirror(m), t) for m, t in g], ex=(.0, .62 * s, -.12), tag='spin', fn='Joints at both ends pass power to a wheel that is steering and bouncing at the same time.', seats={0: [(0, s * (TRF + NUT), WZ)]})
+ibr = M.batch_hull([cyl((0, .2360, DZ), (0, .2610, DZ), .0425, n=20), rbox((.0480, .2485, .3350), (.0240, .0560, .0180), .003, 6)]) - cyl((0, .2, DZ), (0, .3, DZ), .0358, n=20) - box((-.0500, .2485, DZ), (.1000, .1, .2)) - box((.0550, .2485, .3060), (.0310, .1, .0400)) - U([cyl((.0480, .2485 + q * .0145, .2), (.0480, .2485 + q * .0145, .4), .0039, n=12) for q in q2])
+P('inter_shaft', 'Intermediate shaft', 'Transmission', [
+    (U(turn([(0, -.100), (.0130, -.100), (.0130, -.060), (.0145, -.058), (.0145, .180), (.0170, .184), (.0170, .2280), (.0205, .2290), (.0205, .2350), (.0175, .2350), (.0175, .2620), (.0205, .2620), (.0205, .2680), (.0150, .2700), (.0135, .2850), (0, .2850)], (DX, 0, DZ), Y, 16), star(.0122, .0136, 13, .2840, .3100).translate([DX, 0, DZ]), star(.0122, .0136, 9, -.1000, -.0620).translate([DX, 0, DZ]),
+       turn([(.0310, .2370), (.0360, .2370), (.0360, .2600), (.0310, .2600)], (DX, 0, DZ), Y, 20), turn([(.0170, .2370), (.0225, .2370), (.0225, .2600), (.0170, .2600)], (DX, 0, DZ), Y, 16)), 'steel'), (turn([(.0215, .2385), (.0320, .2385), (.0320, .2585), (.0215, .2585)], (DX, 0, DZ), Y, 16), 'rubber'), (ibr, 'alu_rough')],
+  ex=(.15, .34, -.20), tag='spin', fn='Extends the right output past the engine so both axles are nearly equal in length.', seats={0: [(.0480, .2485 + q * .0145, .3260) for q in q2]})
 
 # ---- rear suspension --------------------------------------------------------------------------------------------
-tw = U(ext([(2.545, .300), (2.560, .375), (2.640, .375), (2.655, .300), (2.640, .300), (2.628, .360), (2.572, .360), (2.560, .300)], -.56, .56, 'xz', .003), *[M.batch_hull([cyl((2.42, s * .585, .335), (2.42, s * .655, .335), .036, n=28), rbox((2.60, s * .60, .335), (.09, .07, .08), .015)]) for s in (-1, 1)], *[M.batch_hull([rbox((2.60, s * .60, .335), (.09, .07, .08), .015), rbox((2.90, s * (TRR - .135), WZ), (.10, .055, .09), .015)]) for s in (-1, 1)],
-       *[cyl((2.90, s * (TRR - .15), WZ), (2.90, s * (TRR - .070), WZ), .045, n=28) for s in (-1, 1)], *[rev([(.02, 0), (.072, 0), (.076, .012), (.070, .014), (.02, .006)], (2.79, s * .545, .345), (0, 0, 1), 36) for s in (-1, 1)], *[rbox((2.79, s * .580, .335), (.11, .09, .03), .010) for s in (-1, 1)], cyl((2.60, -.55, .325), (2.60, .55, .325), .011, n=16))
-P('torsion_beam', 'Rear axle beam', S_, [(tw, 'dark_steel'), (both(cyl((2.42, .578, .335), (2.42, .662, .335), .020, n=20)), 'rubber')], ex=(0, 0, .12), fn='One flexible beam links both rear wheels and twists to act as the roll bar.', note='Layout is assumed from typical Toyota practice; not confirmed in a 2003 source.')
-LR('spring_r', 'Rear coil spring', S_, [(coil((2.79, .545, .362), (2.79, .545, .575), .056, .0065, 5.0, 10, 22), 'blue')], ex=(-.10, .16, .34), fn='Carries the rear corner of the van and its cargo.')
-LR('shock_r', 'Rear shock absorber', S_, [(U(cyl((3.00, .600, .305), (2.985, .600, .52), .026, n=26), cyl((3.0, .575, .300), (3.0, .625, .300), .017, n=20)), 'dark_steel'), (cyl((2.985, .60, .52), (2.965, .600, .70), .0085, n=16), 'chrome'), (rev([(0, 0), (.028, 0), (.030, .010), (0, .012)], (2.965, .600, .695), (0, 0, 1), 24), 'rubber')], ex=(.32, .20, .28), fn='Damps spring bounce by forcing oil through small valves.')
+# open-bottomed pressed beam with a torsion bar inside, boxed trailing arms, spring pans and spindle plates; swings on two big front bushings
+SH0, SH1, PV = V(3.000, .600, .300), V(2.965, .600, .692), V(2.42, .620, .335)               # shock eyes and beam pivot
+hat = outline([(2.545, .290), (2.560, .354), (2.576, .375), (2.624, .375), (2.640, .354), (2.655, .290)])
+hat = hat.offset(-.010, m3.JoinType.Round, 2., 12).offset(.010, m3.JoinType.Round, 2., 12)
+beam_ = ext(hat - off(hat, -.0055) - outline([(2.5, .20), (2.7, .20), (2.7, .298), (2.5, .298)]) - outline([(2.5535, .28), (2.6465, .28), (2.6465, .312), (2.5535, .312)]), -.590, .590, 'xz')
+arm_ = U([M.batch_hull(q) for q in (
+    [cyl(PV - V(0, .026, 0), PV + V(0, .020, 0), .030, n=16), rbox((2.515, .612, .338), (.05, .050, .062), .010, 6)], [rbox((2.515, .612, .338), (.05, .050, .062), .010, 6), rbox((2.640, .606, .335), (.09, .056, .086), .012, 6)],
+    [rbox((2.640, .606, .335), (.09, .056, .086), .012, 6), rbox((2.790, .622, .332), (.10, .056, .084), .012, 6)], [rbox((2.790, .622, .332), (.10, .056, .084), .012, 6), rbox((2.900, .674, WZ), (.086, .036, .088), .010, 6)],
+    [box((2.900, .688, WZ), (.090, .008, .090)), cyl((2.900, .719, WZ), (2.900, .722, WZ), .0500, n=20)], [cyl((2.900 + a * .036, .7200, WZ + b * .036), (2.900 + a * .036, TRR - .0730, WZ + b * .036), .0175, n=10) for a in q2 for b in q2],
+    [cyl((2.79, .545, .3180), (2.79, .545, .3465), .046, n=16), rbox((2.79, .600, .330), (.110, .040, .050), .008, 6)],
+    [rbox((2.895, .600, .322), (.045, .110, .044), .008, 6)], [rbox((2.895, .564, .322), (.045, .036, .044), .008, 6), cyl((SH0[0], .5475, SH0[2]), (SH0[0], .5760, SH0[2]), .0190, n=14)])])
+arm_ += U(cyl(PV - V(0, .035, 0), PV + V(0, .035, 0), .0365, n=24), turn([(0, 0), (.0400, 0), (.0460, .0100), (.0690, .0085), (.0735, .0200), (.0760, .0200), (.0745, .0050), (.0480, -.0020), (.0440, .0140), (.0180, .0160), (0, .0160)], (2.79, .545, .345), n=20), ext([(2.640, .3730), (2.640, .3000), (2.712, .3000)], .5735, .5775, 'xz'))
+arm_ -= U(cyl(PV - V(0, .04, 0), PV + V(0, .04, 0), .0315, n=24), cyl((2.900, .60, WZ), (2.900, .80, WZ), .0340, n=24), [cyl((2.900 + a * .0325, .70, WZ + b * .0325), (2.900 + a * .0325, .76, WZ + b * .0325), .0050, n=8) for a in q2 for b in q2], cyl((2.79, .545, .3556), (2.79, .545, .3900), .0700, n=20) - cyl((2.79, .545, .3), (2.79, .545, .4), .0470, n=16))
+hang = U(box((2.420, .6810, .3688), (.150, .0420, .0036)), M.batch_hull([box((2.420, .6620, .3688), (.100, .0040, .0036)), cyl(PV + V(0, .0400, 0), PV + V(0, .0440, 0), .0200, n=14)])) - U([cyl((2.420 + q * .054, .683, .3), (2.420 + q * .054, .683, .4), .0039, n=10) for q in q2])
+P('torsion_beam', 'Rear axle beam', S_, [(U(beam_, both(U(arm_, hang)), cyl((2.60, -.60, .330), (2.60, .60, .330), .011, n=14)), 'dark_steel'),
+                                         (both(U(cyl(PV - V(0, .033, 0), PV + V(0, .033, 0), .0316, n=24) - U([ext([(q * x, z) for x, z in sector(.0165, .0255, 48, 5)], .5, .7, 'xz').translate([PV[0], 0, PV[2]]) for q in q2]), turn([(.0475, .0070), (.0660, .0072), (.0660, .0105), (.0475, .0105)], (2.79, .545, .345), n=14))), 'rubber'),
+                                         (both(U(cyl(PV - V(0, .039, 0), PV + V(0, .0385, 0), .0110, n=14), cyl(PV + V(0, .04, 0), PV + V(0, .0525, 0), .0098, n=6))), 'steel')],
+  ex=(0, 0, .12), fn='One flexible beam links both rear wheels and twists to act as the roll bar.', note='Layout is assumed from typical Toyota practice; not confirmed in a 2003 source.',
+  seats={0: [(2.420 + q * .054, s * .683, .3670) for s in q2 for q in q2]})
+LR('spring_r', 'Rear coil spring', S_, [(spring((2.79, .545, .3622), (2.79, .545, .575), .056, .0065, 5.0), 'dark_steel')], ex=(-.10, .16, .34), fn='Carries the rear corner of the van and its cargo.')
+sd = (SH1 - SH0) / np.linalg.norm(SH1 - SH0)
+eye = lambda p, r=.0185: cyl(p - V(0, .0165, 0), p + V(0, .0165, 0), r, n=16) - cyl(p - V(0, .02, 0), p + V(0, .02, 0), .0145, n=12)
+LR('shock_r', 'Rear shock absorber', S_, [(U(eye(SH0), eye(SH1), turn([(0, .0160), (.0150, .0170), (.0245, .0230), (.0245, .2050), (.0215, .2100), (0, .2100)], SH0, sd, 20), turn([(.0275, .1750), (.0290, .1750), (.0290, .3520), (.0240, .3600), (0, .3620), (0, .3580), (.0240, .3560), (.0275, .3500)], SH0, sd, 20)), 'dark_steel'),
+                                          (cyl(SH0 + sd * .20, SH1 - sd * .0170, .0072, n=12), 'chrome'), (U([cyl(p - V(0, .0185, 0), p + V(0, .0185, 0), .0146, n=12) - cyl(p - V(0, .03, 0), p + V(0, .03, 0), .0085, n=10) for p in (SH0, SH1)]), 'rubber'),
+                                          (U([turn([(.0039, -.0230), (.0115, -.0230), (.0115, -.0187), (.0086, -.0187), (.0086, .0187), (.0130, .0187), (.0130, .0230), (.0039, .0230)], p, Y, 10) for p in (SH0, SH1)]), 'steel')],
+   ex=(.32, .20, .28), fn='Damps spring bounce by forcing oil through small valves.', seats={0: [SH0 + V(0, .0230, 0), SH1 + V(0, .0230, 0)]})
 
 # ---- brake hydraulics -------------------------------------------------------------------------------------------
-ln = lambda *p: pipe(p, .0026, 6, 5)
-bl = U(ln((.150, -.460, .782), (.135, -.475, .70), (.115, -.475, .645)), ln((.095, -.475, .565), (.06, -.52, .50), (.03, -.57, .44), (-.03, -.66, .40)), ln((.13, -.475, .565), (.31, -.40, .56), (.315, 0, .60), (.31, .42, .60), (.10, .53, .50), (-.03, .66, .40)),
-       ln((.12, -.470, .565), (.32, -.36, .52), (.50, -.30, .385), (1.4, -.29, .372), (2.4, -.29, .372), (2.55, -.40, .39), (2.75, -.60, .40), (2.88, -.67, .36)), ln((.11, -.470, .565), (.32, -.345, .52), (.50, -.285, .385), (1.4, -.275, .372), (2.4, -.275, .372), (2.54, -.1, .392), (2.62, .35, .39), (2.75, .60, .40), (2.88, .67, .36)))
-P('brake_lines', 'Brake lines', B_, [(bl, 'steel')], ex=(0, 0, .22), fn='Steel tubing that carries hydraulic pressure to all four corners.', note='Routing is estimated.')
-P('parking_cable', 'Parking brake cables', B_, [(U(pipe([(.55, -.55, .42), (.9, -.33, .378), (1.6, -.10, .368), (2.2, -.14, .366), (2.6, -.48, .36), (2.86, -.68, .33)], .005, 8, 5), pipe([(1.6, -.095, .368), (2.2, .16, .366), (2.6, .48, .36), (2.86, .68, .33)], .005, 8, 5)), 'rubber')], ex=(0, 0, .16), fn='Pull the rear shoes on mechanically, independent of the hydraulics.')
+ln = lambda *p: pipe(p, .0026, 5, 4)
+fnut = lambda p, d: cyl(V(*p), V(*p) + V(*d) * .014, .0062, n=6)                             # flare nut
+abs_ = [(x, -.475, .565) for x in (.095, .110, .120, .130)]
+bl = U(ln((.150, -.460, .782), (.135, -.475, .70), (.115, -.475, .645)), ln(abs_[0], (.06, -.50, .52), (.045, -.535, .525), (.020, -.560, .535)), ln(abs_[3], (.31, -.40, .56), (.315, 0, .60), (.31, .42, .60), (.10, .53, .54), (.020, .560, .535)),
+       ln(abs_[2], (.32, -.36, .52), (.50, -.30, .385), (1.4, -.29, .372), (2.4, -.29, .372), (2.55, -.40, .39), (2.75, -.60, .40), (2.86, -.700, .405)), ln(abs_[1], (.32, -.345, .52), (.50, -.285, .385), (1.4, -.275, .372), (2.4, -.275, .372), (2.54, -.1, .392), (2.62, .35, .39), (2.75, .60, .40), (2.86, .700, .405)))
+bl += both(U(fnut((.020, .560, .535), (.894, -.447, 0)), fnut((2.86, .700, .405), (-.74, -.67, 0))))
+hose = pipe([(.022, .561, .535), (.004, .600, .552), hoseb - V(.0350, 0, .004), (-.070, .668, .520), (-.106, .672, .440), (-.108, .681, .392)], .0050, 6, 3)
+P('brake_lines', 'Brake lines', B_, [(bl, 'steel'), (U([rbox((x, -.2825, .3725), (.012, .024, .011), .003, 6) for x in (1.12, 1.40, 1.85, 2.12)]), 'black'), (both(hose), 'rubber')], ex=(0, 0, .22), fn='Steel tubing that carries hydraulic pressure to all four corners.', note='Routing is estimated.')
+cl_ = [(1.25, -.205, .372, -1), (.90, -.33, .378, -1), (2.20, -.14, .366, -1), (2.60, -.48, .36, 1), (2.20, .16, .366, 1), (2.60, .48, .36, -1)]
+eq = V(1.700, -.0985, .3675)                                                                 # the equalizer: one pull from the pedal shared between two cables
+P('parking_cable', 'Parking brake cables', B_, [(U(pipe([(.55, -.55, .42), (.67, -.470, .394), (.9, -.33, .378), (1.25, -.205, .372), (1.6, -.10, .368), (1.7, -.103, .3675), (2.2, -.14, .366), (2.6, -.48, .36), (2.86, -.68, .33)], .005, 6, 4), pipe([(1.7, -.094, .3675), (2.2, .16, .366), (2.6, .48, .36), (2.86, .68, .33)], .005, 6, 4)), 'rubber'),
+                                               (U([U(cyl((x - .007, y, z), (x + .007, y, z), .0080, n=8), box((x, y + s * .0125, z), (.014, .025, .0030)) - cyl((x, y + s * .0165, z - .01), (x, y + s * .0165, z + .01), .0036, n=8)) for x, y, z, s in cl_], rbox(eq, (.040, .034, .011), .003, 6), cyl(eq - V(.050, 0, 0), eq, .0040, n=8), cyl(eq - V(.032, 0, 0), eq - V(.024, 0, 0), .0072, n=6)), 'steel')],
+  ex=(0, 0, .16), fn='Pull the rear shoes on mechanically, independent of the hydraulics.', seats={0: [(x, y + s * .0165, z - .0015) for x, y, z, s in cl_]})
 
 # ---- exhaust ----------------------------------------------------------------------------------------------------
 c1, c2 = COLL[-1], COLL[1]
-fp = U(pipe([c1 - [0, 0, .015], c1 - [0, 0, .10], (-.405, .005, .285), (-.335, .010, .213), (-.18, .020, .202), (.10, .028, .200), (.27, .028, .200), (.40, .022, .240), (.50, .015, .300)], .0245, 16, 6), pipe([c2 - [0, 0, .04], c2 - [0, .008, .12], (.152, .070, .300), (.165, .050, .232), (.215, .030, .203)], .0235, 16, 6), rbox(c1 - [0, 0, .021], (.09, .074, .010), .004), rbox(c2 - [0, 0, .047], (.09, .07, .010), .004))
 X = lambda pid, name, geo, ex, **k: P(pid, name, F_, geo, ex=ex, **k)
-X('front_pipe', 'Front exhaust pipe', [(fp, 'rust')], (-.05, 0, -.17), fn='Joins both banks into a single pipe under the engine.')
-cat_ = lambda x: M.batch_hull([rbox((x, .008, .312), (.24, .125, .070), .030, 12), cyl((x - .165, .012, .306), (x + .165, .004, .318), .025, n=20)])
-X('catalyst', 'Catalytic converter', [(cat_(.68), 'steel'), (rbox((.68, .008, .270), (.22, .14, .004), .002), 'shield')], (-.0, 0, -.12), fn='A coated honeycomb converts carbon monoxide, hydrocarbons and nitrogen oxides into cleaner gases.', note='Number and position of converters are estimated.')
-o2 = [U(cyl(p, V(*p) + V(*q) * .045, .007, n=12), cyl(V(*p) + V(*q) * .012, V(*p) + V(*q) * .022, .011, n=6)) for p, q in (((-.446, .005, .39), (-.8, 0, .6)), ((.172, .085, .385), (.8, 0, .6)), ((.875, .004, .335), (0, .7, .7)))]
-P('o2_sensors', 'Oxygen sensors', L_, [(U(o2), 'brass')], ex=(.10, .24, -.05), fn='Report leftover oxygen so the engine computer can trim the fuel.')
-X('center_pipe', 'Center pipe and resonator', [(U(pipe([(.84, .004, .320), (1.2, 0, .330), (1.7, 0, .335), (2.2, 0, .330), (2.40, -.06, .325)], .0235, 16, 5), M.batch_hull([cyl((1.45, 0, .333), (1.85, 0, .333), .052, n=28), cyl((1.41, 0, .333), (1.89, 0, .333), .026, n=20)])), 'steel')], (.10, 0, -.14), fn='The resonator removes drone at cruising speed.')
-muf = M.batch_hull([rbox((3.36, -.23, .335), (.46, .24, .125), .045, 12)])
-X('muffler', 'Muffler and tailpipe', [(U(pipe([(2.40, -.06, .325), (2.55, -.12, .420), (2.70, -.18, .425), (2.95, -.22, .360), (3.14, -.23, .335)], .0235, 16, 6), muf, pipe([(3.58, -.27, .335), (3.68, -.32, .332), (3.76, -.36, .322), (3.83, -.37, .300)], .0225, 16, 6)), 'steel')], (.35, 0, -.10), fn='Chambers and baffles cancel most of the exhaust noise.', note='Routing is estimated. No tailpipe shows from the driver side in the reference photo, so it is drawn short.')
-X('exhaust_shield', 'Exhaust heat shields', [(ext([(-.112, .372), (-.085, .434), (.085, .434), (.112, .372), (.110, .371), (.084, .4325), (-.084, .4325), (-.110, .371)], .62, 2.3, 'yz'), 'shield')], (0, 0, .30), fn='Thin aluminum that keeps exhaust heat out of the cabin floor.')
+
+
+def ears(p, d, u, r=.0340, e=.0455, w=.0090, hole=.0039):
+    """Two-bolt pipe flange, centred on p, thickness w along d, ears along u. Returns the plate and its two bolt centres."""
+    p, d, u = V(*p), V(*d) / np.linalg.norm(d), V(*u) / np.linalg.norm(u)
+    b = [p + u * s * e for s in q2]
+    m = M.batch_hull([cyl(p, p + d * w, r, n=18)] + [cyl(c, c + d * w, .0125, n=10) for c in b])
+    return m - U([cyl(c - d * .01, c + d * (w + .01), hole, n=8) for c in b]), b
+
+
+bore = lambda p, d, r=.0205: cyl(V(*p) - V(*d) * .001, V(*p) + V(*d) * .0220, r, n=14)       # the open end of a pipe
+
+
+dn = V(0, 0, -1)
+F1, B1 = ears(c1 - [0, 0, .016], dn, (.80, .60, 0))
+F2, B2 = ears(c2 - [0, 0, .043], dn, (.80, -.60, 0))
+J1, J2, J3 = V(.505, .012, .290), V(.846, .004, .318), V(2.400, -.060, .325)                 # joints: front pipe to converter, converter to center pipe, center pipe to muffler
+j3 = V(.2, -.06, 0) / np.linalg.norm((.2, -.06, 0))
+jbolt = lambda p, d, u, w, e=.0455: U([cyl(V(*p) - V(*d) * (w - .003) + V(*u) * s * e, V(*p) - V(*d) * (w + .008) + V(*u) * s * e, .0081, n=6) for s in q2])
+FJ, _ = ears(J1, (-1, 0, 0), Y)
+stay = U(box((.265, .028, .2342), (.032, .140, .0036)), [box((.265, .028 + s * .0275, .2215), (.032, .0036, .0270)) for s in q2]) - U([cyl((.265, .028 + s * .053, .2), (.265, .028 + s * .053, .3), .0039, n=12) for s in q2])
+fp = U(pipe([c1 - [0, 0, .020], c1 - [0, 0, .10], (-.405, .005, .285), (-.335, .010, .213), (-.18, .020, .202), (.10, .028, .200), (.27, .028, .200), (.36, .024, .222), (.43, .018, .273), (.475, .013, .2895), (.503, .012, .290)], .0240, 14, 4), pipe([c2 - [0, 0, .047], c2 - [0, .008, .12], (.152, .070, .300), (.165, .050, .232), (.215, .030, .203)], .0230, 14, 4),
+       F1, F2, FJ, jbolt(J1, (1, 0, 0), V(*Y), .009), stay, [turn([(0, 0), (.0262, 0), (.0262, .0050), (0, .0050)], c - V(0, 0, h), n=14) for c, h in ((c1, .030), (c2, .057))], turn([(.0225, 0), (.0290, .0020), (.0320, .0020), (.0320, .0140), (.0225, .0140)], (-.1370, .0215, .2016), (1, .0286, -.0072), 16), turn([(.0225, 0), (.0320, 0), (.0320, .0120), (.0290, .0120), (.0225, .0140)], (-.0140, .0251, .2007), (1, .0286, -.0072), 16))
+O2 = [(V(*p) + V(*d) / np.linalg.norm(d) * k, V(*d) / np.linalg.norm(d)) for p, d, k in (((-.446, .005, .39), (-.8, 0, .6), .0050), ((.172, .085, .385), (.8, 0, .6), .0050), ((.875, .004, .335), (0, .7, .7), .0110))]
+bung = lambda i: cyl(O2[i][0] - O2[i][1] * .009, O2[i][0], .0118, n=12)                     # threaded boss that a sensor screws into
+port = lambda i: cyl(O2[i][0] - O2[i][1] * .024, O2[i][0] + O2[i][1] * .001, .0066, n=10)
+fp = U(fp, bung(0), bung(1)) - U(port(0), port(1), bore(c1 - [0, 0, .016], dn), bore(c2 - [0, 0, .043], dn), bore(J1, (-1, 0, 0)))
+fp = fp.simplify(.0005)
+braid = ruff((-.1300, .0217, .2015), (-.0060, .0253, .2006), .0302, .0302, 6, 14, .05)
+X('front_pipe', 'Front exhaust pipe', [(fp, 'rust'), (braid, 'steel')], (-.05, 0, -.17), fn='Joins both banks into a single pipe under the engine.', seats={0: [V(*b) + dn * .009 for b in B1 + B2] + [(.265, .028 + s * .053, .2324) for s in q2]})
+# converter: two pressed half shells welded round the edge, cones to the pipes, a dimpled heat shield under it
+K = V(.680, .008, .312)
+shell = M.batch_hull([rbox(K, (.240, .125, .070), .030, 10)])
+ribbed = U([ext(outline([(K[1] + a * y, K[2] + b * z) for a, b in ((1, 1), (-1, 1), (-1, -1), (1, -1)) for y, z in (((.0645, .012), (.055, .0290), (.034, .0378)) if a * b > 0 else ((.034, .0378), (.055, .0290), (.0645, .012)))]), K[0] + q - .006, K[0] + q + .006, 'yz') for q in (-.066, -.022, .022, .066)])
+cones = U(M.batch_hull([cyl((.565, .008, .312), (.590, .008, .312), .0330, n=16), cyl(J1 + V(.007, 0, 0), J1 + V(.009, 0, 0), .0255, n=16)]), M.batch_hull([cyl((.770, .008, .312), (.795, .008, .312), .0330, n=16), cyl(J2 - V(.014, 0, 0), J2 - V(.012, 0, 0), .0255, n=16)]))
+FA, FB = ears(J1, (1, 0, 0), Y)[0], ears(J2, (-1, 0, 0), (0, .8, -.6))[0]
+catb = [K + V(a * .078, b * .0860, -.0016) for a in q2 for b in q2]
+rimc = U(ext(outline([(.540, -.030), (.572, -.0625), (.788, -.0625), (.822, -.030), (.822, .046), (.788, .0785), (.572, .0785), (.540, .046)]), K[2] - .0016, K[2] + .0016, 'xy'), [M.batch_hull([cyl(c, c + V(0, 0, .0032), .0130, n=10), box(c + V(0, -np.sign(c[1] - K[1]) * .030, .0016), (.040, .004, .0032))]) for c in catb]) - U([cyl(c - V(0, 0, .01), c + V(0, 0, .01), .0039, n=8) for c in catb])
+gx, gy = np.linspace(-.1130, .1130, 10), np.array([-.0640, -.0600, -.0530, -.030, .030, .0530, .0600, .0640])
+tray = press([[K + V(x, y, -.0440 + .0035 * (i % 3 == 1 and abs(y) < .04) + np.interp(abs(y), [.0530, .0600, .0640], [0, .006, .0160])) for y in gy[::-1]] for i, x in enumerate(gx)], .0011)
+X('catalyst', 'Catalytic converter', [(U(shell, ribbed, cones, rimc, FA, FB, [cyl(K + V(q, 0, -.045), K + V(q, 0, -.030), .0060, n=10) for q in (-.088, 0, .088)]) - bore(J1, (1, 0, 0)) - bore(J2, (-1, 0, 0)), 'steel'), (tray, 'shield')], (-.0, 0, -.12), fn='A coated honeycomb converts carbon monoxide, hydrocarbons and nitrogen oxides into cleaner gases.', note='Number and position of converters are estimated.', seats={0: catb})
+
+
+def sensor(p, d, c, e):
+    """Oxygen sensor: tip, hex, slotted can, boot, wire to a plug at c that faces up."""
+    p, d, c = V(*p), V(*d) / np.linalg.norm(d), V(*c)
+    b = turn([(0, -.018), (.0055, -.018), (.0060, 0), (.0100, 0), (.0100, .0030), (0, .0030)], p, d, 10) + cyl(p + d * .0030, p + d * .0105, .0127, n=6) + turn([(0, .0100), (.0088, .0100), (.0088, .0150), (.0072, .0165), (.0072, .0380), (0, .0380)], p, d, 10)
+    return b, turn([(0, .0370), (.0066, .0370), (.0058, .0500), (.0034, .0560), (0, .0560)], p, d, 10) + pipe([p + d * .054, p + d * .070, (p + d * .070 + c) / 2 + V(*e), c - V(0, 0, .014), c], .0032, 5, 3), U(rbox(c + V(0, 0, .0060), (.0220, .0150, .0220), .0025, 4), box(c + V(0, .0085, .0080), (.0080, .0050, .0100)))
+
+
+o2 = [sensor(*O2[i], *q) for i, q in enumerate((((-.530, .036, .470), (0, .010, .008)), ((.262, .110, .478), (.010, .006, 0)), ((.915, .070, .380), (0, 0, 0))))]
+P('o2_sensors', 'Oxygen sensors', L_, [(U([q[0] for q in o2]), 'steel'), (U([q[1] for q in o2]), 'loom'), (U([q[2] for q in o2]), 'plastic')], ex=(.10, .24, -.05), fn='Report leftover oxygen so the engine computer can trim the fuel.')
+# center pipe: resonator with rolled end seams, and two hangers whose plates bolt up under the tunnel
+hx = [(1.150, .0005, .3285), (2.220, -.0060, .3295)]
+
+
+def hanger(p):
+    """Rod welded on the pipe, rubber block, and a pressed bridge that bolts up under both lips of the tunnel shield."""
+    x, y, z = p
+    c = np.array([(-.1090, .3724), (-.0880, .3724), (-.0560, .4000), (.0560, .4000), (.0880, .3724), (.1090, .3724)])
+    br = ext(CS([np.vstack([c - [0, .0013], (c + [0, .0013])[::-1]])]), x - .0150, x + .0150, 'yz') - U([cyl((x, q * .1005, .36), (x, q * .1005, .39), .0039, n=8) for q in q2])
+    rod = pipe([(x, y - .020, z + .008), (x, y - .036, z + .022), (x, y - .034, z + .044), (x, y + .010, z + .0445)], .0036, 6, 3)
+    return U(br, rod, cyl((x, -.0440, .3920), (x, .0060, .3920), .0036, n=6), box((x, -.0420, .3955), (.012, .003, .009))), M.batch_hull([cyl((x, -.0330, h), (x, -.0150, h), .0080, n=10) for h in (z + .0445, .3905)]), [(x, q * .1005, .3711) for q in q2]
+
+
+hg = [hanger(p) for p in hx]
+FC, FD = ears(J2, (1, 0, 0), (0, .8, -.6))[0], ears(J3, -j3, (0, 0, 1))[0]
+can = turn([(0, 1.402), (.0245, 1.402), (.0260, 1.412), (.0480, 1.446), (.0545, 1.450), (.0545, 1.458), (.0520, 1.460), (.0520, 1.560), (.0535, 1.563), (.0535, 1.571), (.0520, 1.574), (.0520, 1.726), (.0535, 1.729), (.0535, 1.737), (.0520, 1.740), (.0520, 1.840), (.0545, 1.842), (.0545, 1.850), (.0480, 1.854), (.0260, 1.888), (.0245, 1.898), (0, 1.898)], (0, 0, .333), (1, 0, 0), 20)
+X('center_pipe', 'Center pipe and resonator', [(U(pipe([J2 + V(.002, 0, 0), (.90, .004, .3205), (1.2, 0, .330), (1.7, 0, .335), (2.2, 0, .330), (2.30, -.030, .3265), J3 - j3 * .002], .0235, 14, 3), can, box((1.65, 0, .3855), (.380, .012, .0024)), FC, FD, jbolt(J2, (-1, 0, 0), (0, .8, -.6), .009), jbolt(J3, j3, (0, 0, 1), .009), [h[0] for h in hg], bung(2)) - U(port(2), bore(J2, (1, 0, 0)), bore(J3, -j3)), 'steel'), (U([h[1] for h in hg]), 'rubber')],
+  (.10, 0, -.14), fn='The resonator removes drone at cruising speed.', seats={0: hg[0][2] + hg[1][2]})
+# muffler: oval can with a lapped seam and rolled ends, dished caps, three rubber hangers
+oval = lambda g: outline([(-.35 + .055, .2725 + .040), (-.35 + .055, .3975 - .040), (-.11 - .055, .3975 - .040), (-.11 - .055, .2725 + .040)]).offset(.040 + g, m3.JoinType.Round, 2., 20)
+ov = lambda x0, x1, g: ext(oval(g), x0, x1, 'yz')
+cap_ = lambda x0, x1: M.batch_hull([ov(x0, x0 + .001, -.0010), ov(x1 - .001, x1, -.0180)] if x1 > x0 else [ov(x0 - .001, x0, -.0010), ov(x1, x1 + .001, -.0180)])
+muf = U(ov(3.152, 3.568, 0), [ov(x, x + w, g) for x, w, g in ((3.146, .010, .0030), (3.564, .010, .0030), (3.290, .014, .0018), (3.410, .014, .0018))], cap_(3.574, 3.592), cap_(3.146, 3.128), box((3.360, -.18, .3978), (.400, .016, .0030)))
+rubb = [((2.700, -.215, .428), (2.700, -.182, .426)), ((3.200, -.362, .345), (3.200, -.340, .345)), ((3.625, -.250, .366), (3.625, -.280, .340))]      # hanger rubber centre, and where its rod starts on the exhaust
+muf += U([pipe([b, (V(*a) + V(*b)) / 2 + V(.0001, 0, -.002), V(*a) - V(0, 0, .012), V(*a) - V(.016, 0, .012)], .0040, 6, 2) for a, b in rubb], [cyl(V(*a) + V(-.014, 0, .012), V(*a) + V(.012, 0, .012), .0040, n=8) for a, _ in rubb])
+mst = U(box((2.840, -.202, .4560), (.030, .130, .0030)), box((2.840, -.202, .4400), (.024, .034, .0320))) - U([cyl((2.840, -.202 + s * .052, .4), (2.840, -.202 + s * .052, .5), .0039, n=8) for s in q2])
+tail = pipe([(3.585, -.27, .335), (3.68, -.32, .332), (3.76, -.36, .322), (3.83, -.37, .300)], .0225, 14, 3) - pipe([(3.76, -.36, .322), (3.835, -.3707, .2984)], .0206, 14, smooth=False)
+X('muffler', 'Muffler and tailpipe', [(U(pipe([J3 + j3 * .002, (2.435, -.0705, .326), (2.505, -.098, .3835), (2.556, -.122, .4205), (2.70, -.18, .425), (2.95, -.22, .360), (3.06, -.23, .336), (3.14, -.23, .335)], .0235, 14, 3), muf, tail, ears(J3, j3, (0, 0, 1))[0], mst) - bore(J3, j3), 'steel'), (U([M.batch_hull([cyl(V(*a) + V(-.008, 0, h), V(*a) + V(.008, 0, h), .0115, n=10) for h in (-.012, .012)]) for a, _ in rubb]), 'rubber')],
+  (.35, 0, -.10), fn='Chambers and baffles cancel most of the exhaust noise.', note='Routing is estimated. No tailpipe shows from the driver side in the reference photo, so it is drawn short.', seats={0: [(2.840, -.202 + s * .052, .4545) for s in q2], 1: [V(*a) - V(0, 0, .0235) for a, _ in rubb]})
+# tunnel heat shield: three pressed sheets, lapped at the joins, with cross beads and a bolting lip along both edges
+sec = np.array([(.1100, .3745), (.0925, .3745), (.0895, .3750), (.0790, .4310), (.0725, .4335), (0, .4335)])
+sec = np.vstack([sec, sec[-2::-1] * [-1, 1]])
+sheets = []
+for n_, (x0, x1) in enumerate(((.62, 1.190), (1.170, 1.750), (1.730, 2.300))):
+    rows = [(x0, 0.)] + [(x0 + (x1 - x0) * (i + .5) / 3 + q, h) for i in range(3) for q, h in ((-.018, 0.), (0, 1.), (.018, 0.))] + [(x1, 0.)]
+    inset = .0010 * (n_ == 1)
+    sheets.append(press([[(x, y * (1 - inset * 4), z - inset - .0032 * h * (abs(y) < .085)) for y, z in sec] for x, h in rows], .0010))
+sh_b = [(x, s * .1005) for x in (.690, 1.230, 1.690, 2.120) for s in q2]
+X('exhaust_shield', 'Exhaust heat shields', [(U(sheets, [box((x, y, .3750), (.0220, .0170, .0022)) for x, y in sh_b]) - U([cyl((x, y, .36), (x, y, .39), .0036, n=8) for x, y in sh_b]), 'shield')], (0, 0, .30), fn='Thin aluminum that keeps exhaust heat out of the cabin floor.', seats={0: [(x, y, .3739) for x, y in sh_b]})
 
 # ---- fuel -------------------------------------------------------------------------------------------------------
 def tank_at(L):
@@ -168,10 +528,58 @@ lo, hi = .8, 1.6
 for _ in range(24):
     mid = (lo + hi) / 2
     lo, hi = (mid, hi) if tank_at(mid).volume() * 1000 < TANK_LITRES else (lo, mid)
-tank = tank_at(mid) - U([rbox((1.93 + q, .385, .200), (.045, .36, .02), .008) for q in (-.32, -.12, .12, .32)])
-strap = U([rbox((1.93 + q, .385, .1925), (.035, .50, .003), .001) for q in (-.22, .22)])
-X('fuel_tank', 'Fuel tank', [(tank, 'dark_steel'), (strap, 'steel')], (0, .22, 0), src='der', fn='Holds the published 79 liters (20.9 gallons). Its size here is solved from that volume.', note='Shape and position are estimated.')
-X('fuel_pump', 'Fuel pump and level sender', [(U(cyl((1.80, .36, .335), (1.80, .36, .352), .062, n=36), cyl((1.80, .36, .215), (1.80, .36, .335), .030, n=24)), 'plastic'), (U(cyl((1.80, .36, .352), (1.80, .36, .358), .050, n=30), cyl((1.785, .36, .356), (1.785, .36, .372), .005, n=10)), 'steel')], (0, .22, .30), fn='Electric pump inside the tank. The fuel around it keeps it cool.')
-X('fuel_filler', 'Fuel filler neck', [(U(pipe([(3.300, .838, .865), (3.26, .80, .82), (3.05, .70, .60), (2.62, .60, .43), (2.40, .52, .33)], .0205, 14, 6)), 'dark_steel'), (cyl((3.298, .835, .862), (3.312, .861, .876), .029, n=24), 'plastic')], (.10, .60, .10), fn='Runs from the filler door to the tank.')
-X('fuel_lines', 'Fuel lines', [(U(pipe([(1.785, .36, .372), (1.70, .20, .374), (1.60, -.06, .376), (1.45, -.18, .372), (1.2, -.18, .372), (.60, -.18, .385), (.335, -.20, .52), (.31, -.16, .72), (.17, -.075, .80), (.02, -.050, .822), (-.023, .0, .818)], .0042, 8, 5), pipe([(1.795, .35, .372), (1.71, .21, .374), (1.61, -.05, .376), (1.45, -.168, .372), (1.2, -.168, .372), (.60, -.168, .385), (.33, -.188, .52), (.305, -.145, .72)], .0034, 8, 5)), 'steel')], (0, 0, .25), fn='Carry fuel forward to the injectors and vapor back.', note='Routing is estimated.')
-X('canister', 'Charcoal canister', [(rbox((2.98, -.02, .415), (.20, .16, .085), .015), 'plastic')], (.0, .30, .20), fn='Traps fuel vapor and feeds it back to the engine later.', note='Position is estimated.')
+FPX, FPY = 1.80, .36
+hollow = M.batch_hull([rbox((1.93, .385, .245), (mid - .118, .442, .082), .027, 6), rbox((1.93, .385, .312), (mid - .018, .512, .042), .017, 6)])      # so the opening shows a real tank
+SQ = (-.36, .24)                                                                             # the two straps, from the tank's middle
+tank = tank_at(mid) + ext(outline([(1.93 + a * (mid / 2 + .008), .385 + b * .273) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]).offset(-.03, m3.JoinType.Round, 2., 16).offset(.03, m3.JoinType.Round, 2., 16), .2985, .3015, 'xy')
+tank += U(turn([(0, -.004), (.0760, -.004), (.0720, .0030), (0, .0030)], (FPX, FPY, .342), n=24), turn([(0, -.03), (.0300, -.03), (.0300, .002), (.0262, .009), (0, .009)], (2.40, .52, .336), (.52, .17, .24), 20), [rbox((1.93 + q, .385, .3425), (.026, .400, .007), .003, 6) for q in (-.47, .12, .36)])
+tank -= U([rbox((1.93 + q, .385, .1925), (.034, .340, .010), .0045, 6) for q in (-.47, -.24, -.12, .0, .12, .36, .46)], hollow, cyl((FPX, FPY, .28), (FPX, FPY, .36), .0480, n=24))
+half = [(.385, .1930), (.1900, .1930), (.1655, .2010), (.1530, .2240), (.1100, .2960), (.1085, .3580)]
+stp = lambda s: np.array(half + [(.0840, .3600)] if s < 0 else [(.77 - y, z) for y, z in half[:-1]] + [(.6615, .3760), (.6900, .3780)])
+
+
+def strap_(q):
+    """Steel band under the tank, ends turned out flat for the bolts."""
+    c = np.vstack([stp(-1)[::-1], stp(1)[1:]])
+    t = np.gradient(c, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]
+    n = np.column_stack([-t[:, 1], t[:, 0]]) * .0011
+    x = 1.93 + q
+    return ext(CS([np.vstack([c - n, (c + n)[::-1]])]), x - .0175, x + .0175, 'yz') - U(cyl((x, .0920, .3), (x, .0920, .4), .0039, n=12), cyl((x, .6800, .3), (x, .6800, .4), .0039, n=12))
+
+
+straps = U([strap_(q) for q in SQ])
+X('fuel_tank', 'Fuel tank', [(tank, 'dark_steel'), (straps, 'steel')], (0, .22, 0), src='der', fn='Holds the published 79 liters (20.9 gallons). Its size here is solved from that volume.', note='Shape and position are estimated.',
+  seats={0: [(1.93 + q, y, z) for q in SQ for y, z in ((.0920, .3583), (.6800, .3762))], 1: [(1.870, .385, .195)]})
+pring = [(FPX + .0545 * math.sin(a), FPY + .0545 * math.cos(a), .3486) for a in np.radians(np.arange(8) * 45 + 22.5)]
+fpt = lambda x, y, z: (FPX + x, FPY + y, z)
+X('fuel_pump', 'Fuel pump and level sender', [
+    (U(turn([(0, .3452), (.0625, .3452), (.0625, .3486), (.0460, .3486), (.0420, .3530), (0, .3530)], (FPX, FPY, 0), n=24) - U([cyl(V(*p) - V(0, 0, .01), V(*p) + V(0, 0, .01), .0024, n=6) for p in pring]), [pipe([fpt(*a, .350), fpt(*a, .3660), fpt(*b, .3720)], .0040, 7, 3) for a, b in (((-.0070, .0150), (-.0143, .0013)), ((.0090, .0120), (-.0040, -.0083)))],
+       cyl(fpt(-.030, -.010, .216), fpt(-.030, -.010, .346), .0032, n=8), cyl(fpt(.024, .024, .216), fpt(.024, .024, .346), .0032, n=8), pipe([fpt(.030, -.020, .268), fpt(.060, -.030, .266), fpt(.110, -.036, .250), fpt(.112, -.050, .250)], .0014, 6, 3)), 'steel'),
+    (U(turn([(0, .2080), (.0400, .2080), (.0420, .2110), (.0420, .2600), (.0395, .2600), (.0395, .2140), (0, .2140)], (FPX, FPY, 0), n=18), cyl(fpt(.006, 0, .212), fpt(.006, 0, .312), .0195, n=16), cyl(fpt(.006, 0, .310), fpt(.006, 0, .326), .0120, n=14), pipe([fpt(.006, 0, .322), fpt(.002, .006, .334), fpt(-.010, .016, .348)], .0045, 8, 3), rbox(fpt(.0330, -.018, .275), (.008, .022, .036), .002, 6), rbox(fpt(.027, -.004, .3590), (.018, .026, .013), .003, 6), rbox(fpt(.112, -.050, .250), (.018, .034, .014), .005, 8)), 'plastic'),
+    (cyl(fpt(.006, 0, .236), fpt(.006, 0, .292), .0203, n=16), 'alu')], (0, .22, .30), fn='Electric pump inside the tank. The fuel around it keeps it cool.', seats={0: pring})
+# filler: painted neck with a breather pipe beside it, hoses clamped on at the tank end, a mouth plate and the cap
+fpath = [(3.300, .838, .865), (3.26, .80, .82), (3.05, .70, .60), (2.62, .60, .43), (2.40, .52, .33)]
+fd = V(.022, .030, .032) / np.linalg.norm((.022, .030, .032))
+FM, FP = V(3.296, .832, .859), V(3.281, .8130, .838)                                          # the cap's seat, and the plate behind it that bolts to the body
+mouth = [FP + V(.0430 * math.cos(a), 0, .0430 * math.sin(a)) for a in np.radians((146, 236, 326))]
+cp = catmull(fpath, 6)
+hose_ = cp[17:]
+X('fuel_filler', 'Fuel filler neck', [
+    (U(pipe(cp[:20], .0190, 12, smooth=False), pipe(np.vstack([cp[2], cp[3:13] + [-.010, .0040, .0215], cp[14]]), .0062, 6, smooth=False), M.batch_hull([cyl(c - V(0, .0026, 0), c, .0100, n=10) for c in mouth] + [cyl(FP - V(0, .0026, 0), FP, .0300, n=18)]) - U([cyl(c - V(0, .01, 0), c + V(0, .01, 0), .0030, n=8) for c in mouth])), 'dark_steel'),
+    (pipe(hose_, .0215, 12, smooth=False), 'rubber'),
+    (U([cyl(cp[i], cp[i] + (cp[i + 1] - cp[i]) / np.linalg.norm(cp[i + 1] - cp[i]) * .010, .0228, n=16) + box(cp[i] + V(.004, .0240, .003), (.012, .008, .010)) for i in (18, 22)]), 'steel'),
+    (U(turn([(0, 0), (.0290, 0), (.0290, .0110), (.0265, .0135), (0, .0135)], FM, fd, 18), place(rbox((0, 0, .0190), (.046, .010, .013), .003, 6), FM, frame(fd))), 'plastic')], (.10, .60, .10), fn='Runs from the filler door to the tank.',
+  seats={0: [cp[i] + V(.004, .0280, .003) for i in (18, 22)], 1: mouth})
+X('fuel_lines', 'Fuel lines', [(U(pipe([(1.785, .36, .372), (1.70, .20, .374), (1.60, -.06, .376), (1.45, -.18, .372), (1.2, -.18, .372), (.60, -.18, .385), (.335, -.20, .52), (.31, -.16, .72), (.17, -.075, .80), (.02, -.050, .822), (-.023, .0, .818)], .0042, 7, 4), pipe([(1.795, .35, .372), (1.71, .21, .374), (1.61, -.05, .376), (1.45, -.168, .372), (1.2, -.168, .372), (.60, -.168, .385), (.33, -.188, .52), (.305, -.145, .72)], .0034, 6, 4)), 'steel')], (0, 0, .25), fn='Carry fuel forward to the injectors and vapor back.', note='Routing is estimated.')
+# canister: ribbed plastic box with a lid seam, three hose ports, held in a steel bracket
+KC = V(2.98, -.02, .415)
+kb = [KC + V(x, y, -.0415) for x, y in ((-.070, -.0890), (.070, -.0890), (0, .0890))]
+X('canister', 'Charcoal canister', [
+    (U(rbox(KC, (.192, .146, .080), .014, 8), rbox(KC + V(0, 0, .0200), (.200, .154, .008), .003, 6), [rbox(KC + V(x, 0, -.0120), (.004, .152, .052), .0019, 4) for x in (-.066, -.022, .022, .066)], [turn([(0, -.004), (.0078, -.004), (.0078, .0100), (.0092, .0125), (.0074, .0180), (0, .0180)], KC + V(x, y, -.040), dn, 14) for x, y in ((-.040, .032), (.040, -.030))]), 'plastic'),
+    (U(box(KC + V(0, 0, -.0405), (.160, .170, .0020)) - box(KC + V(0, 0, -.0405), (.120, .100, .01)), [box(KC + V(0, s * .0770, -.0150), (.120, .0020, .050)) for s in q2], [cyl(c, c + V(0, 0, .0020), .0115, n=12) for c in kb]) - U([cyl(c - V(0, 0, .01), c + V(0, 0, .01), .0031, n=10) for c in kb]), 'steel')],
+  (.0, .30, .20), fn='Traps fuel vapor and feeds it back to the engine later.', note='Position is estimated.', seats={0: [V(*c) for c in kb], 1: [KC + V(x, y, -.0580) for x, y in ((-.040, .032), (.040, -.030))]})
+
+# the cuts above leave slivers: merge everything flatter than a fifth of a millimetre
+for q in PARTS.values():
+    if q['mod'] == __name__ and q['system'] != W:
+        q['geo'] = [(m.simplify(.0002), t) for m, t in q['geo']]
