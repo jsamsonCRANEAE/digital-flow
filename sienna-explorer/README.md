@@ -53,13 +53,20 @@ The engine bay photo is of another first-generation Sienna with the same V6. The
 
 The engine on the **Engine** tab is a separate, finer model (`blender/lab/`), with every piece as its own part.
 
-- **The book** (`data/engine/`): 438 kinds of pieces in 21 assemblies, with count, size, torque, order and the page each came from. No manual for the 2003 Sienna was found, so it joins the 2002 Camry 1MZ-FE (RM917E, RM915E, NCF209E) with the 3.3-liter 3MZ-FE for variable valve timing (RM1088E, DR012N).
+- **The book** (`data/engine/`): 438 kinds of pieces in 21 assemblies, with count, size, torque, order and the page each came from. The Sienna's own manual has not been read yet (see below), so it joins the 2002 Camry 1MZ-FE (RM917E, RM915E, NCF209E) with the 3.3-liter 3MZ-FE for variable valve timing (RM1088E, DR012N).
 - **The inspection** (`data/engine/audit/`): a second AI agent that did not build the parts measures each finished shape and compares it with the manual pages. **No licensed engineer or Toyota technician has checked this model.**
 - A piece is marked **right** when every published size on it was measured and fits, **to be corrected** when something is off, and **unconfirmed** when its main sizes are published nowhere. Many pieces are unconfirmed: a caliper on the real part is the only cure.
 - Each report carries a mark of the shape that was measured. If the shape changes later, the page says so instead of showing the old numbers.
 - `labtool.py check` looks for pieces that overlap, sit in solid metal or hit something on the way out; `labtool.py fit` does the same between assemblies.
 
 The first inspection of the pistons found rod bolts sitting in solid steel, front-bank pistons facing the wrong way and rods that missed the crankshaft. All three had passed the automatic checks of that day. They are corrected, and both checks now look for them.
+
+### The Sienna's own manual
+
+Toyota's manual for this van is **RM954U, "2003 Toyota Sienna Repair Manual"**, in two volumes. RM954U2 is Volume 2: engine mechanical, emission control, fuel injection, cooling, lubrication, ignition, starting, charging, transmission, chassis, body and electrical. Service specifications are in Volume 1. None of its pages are in this project yet; every figure from the Camry and 3MZ-FE manuals should be checked against it.
+
+- Toyota's [Technical Information System](https://techinfo.toyota.com/techInfoPortal/appmanager/t3/ti?_pageLabel=ti_whats_tis&_nfpb=true) has it online. Its [2003 contents chart](https://techinfo.toyota.com/techInfoPortal/staticcontent/en/techinfo/html/prelogin/xmastree/html/en/index.en.2003.TOYOTA.html) also lists the Sienna's transaxle manual, wiring diagrams and New Car Features. Pages may be printed for personal use, not republished, so keep them out of this repository.
+- Printed copies: [Volume 2](https://www.factoryrepairmanuals.com/2003-toyota-sienna-factory-shop-repair-service-manual-original-volume-2-of-2/), [both volumes](https://www.faxonautoliterature.com/2003-Toyota-Sienna-Repair-Shop-Manual-Original).
 
 ### Make it more accurate
 
