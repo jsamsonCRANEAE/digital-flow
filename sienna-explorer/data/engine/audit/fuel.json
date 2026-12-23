@@ -1,0 +1,771 @@
+{
+ "id": "fuel",
+ "date": "2026-12-23",
+ "pieces": [
+  {
+   "id": "intake_manifold",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Slope of both joint faces from horizontal",
+     "book": "30",
+     "measured": "30.0",
+     "unit": "degrees",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-64, section A-A"
+    },
+    {
+     "what": "Port spacing",
+     "book": "105.5",
+     "measured": "105.5",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "same as the cylinders, NCF209E EG-51"
+    },
+    {
+     "what": "Round openings on top",
+     "book": "43 to 45",
+     "measured": "43.1",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-203, scaled"
+    },
+    {
+     "what": "Openings from one to the next",
+     "book": "50.5 +/-1",
+     "measured": "50.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-203, scaled"
+    },
+    {
+     "what": "Port mouth, width",
+     "book": "47.5 +/-3",
+     "measured": "49",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-43, scaled"
+    },
+    {
+     "what": "Port mouth, height along the slope",
+     "book": "40 +/-4",
+     "measured": "38",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-43, scaled"
+    },
+    {
+     "what": "Bolts No. 10 and 11, sideways apart",
+     "book": "141 +/-5",
+     "measured": "145",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-64, section A-A, scaled"
+    },
+    {
+     "what": "Lower tips of the two joint faces, apart",
+     "book": "70 +/-3",
+     "measured": "70",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-64, section A-A, scaled"
+    },
+    {
+     "what": "Bolts and nuts",
+     "book": "9 and 2",
+     "measured": "9 and 2",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-203"
+    }
+   ],
+   "shape": "Laid over Toyota’s view from above (RM915E 14-203), the six openings, eleven fastenings, four rail posts and the heater nipple fall on the drawn ones within about 3 mm; bolt No. 3 is 8 mm off. Bolt No. 10, half hidden there, stands up to 16 mm off, but it fits Toyota’s section and the side view of the head. The ports lie on those of the heads (RM917E 14-43). The three air passages on each side run through to the ports without a hole in the wall.",
+   "eye": [
+    "Height",
+    "Walls and ribs",
+    "Shape of the coolant passage: Toyota’s section shows it flatter and wider"
+   ],
+   "fix": "",
+   "sign": "7618016/34029172/-101322/-209330/-84278/101237/193829/0"
+  },
+  {
+   "id": "intake_nipple",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Points to the transmission end in the same place as on RM915E 14-203.",
+   "eye": [
+    "Diameter and length"
+   ],
+   "fix": "",
+   "sign": "30703/347704/-9500/-9500/-9500/9500/9500/26200"
+  },
+  {
+   "id": "intake_gasket_r",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Port hole, width",
+     "book": "47.5 +/-3",
+     "measured": "50.6",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-43, scaled"
+    },
+    {
+     "what": "Rubber along the edges",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "NCF209E EG-64, section B-B"
+    }
+   ],
+   "shape": "Laid over Toyota’s side view of the rear head (RM917E 14-43), edge, ports, coolant windows and bolt holes agree within about 3 mm. It also covers the joint of the water outlet, as drawn.",
+   "eye": [
+    "Thickness"
+   ],
+   "fix": "",
+   "sign": "93248/3246241/-47000/-209800/-16/36003/198200/1016"
+  },
+  {
+   "id": "intake_gasket_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Port hole, width",
+     "book": "47.5 +/-3",
+     "measured": "50.6",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-43, scaled"
+    },
+    {
+     "what": "Rubber along the edges",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "NCF209E EG-64, section B-B"
+    }
+   ],
+   "shape": "Laid over Toyota’s side view of the front head (RM917E 14-43), edge, ports, coolant windows and bolt holes agree within about 3 mm. It also covers the joint of the water outlet, as drawn.",
+   "eye": [
+    "Thickness"
+   ],
+   "fix": "",
+   "sign": "93272/3250320/-38700/-217495/-18/35623/209200/1015"
+  },
+  {
+   "id": "intake_bolt_long",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "15",
+     "measured": "15",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-203"
+    }
+   ],
+   "shape": "Flange bolts, places as in RM915E 14-203.",
+   "eye": [
+    "Length",
+    "Which bolts are the long ones"
+   ],
+   "fix": "",
+   "sign": "41941/267466/-10080/-10080/-64000/10080/10080/7440"
+  },
+  {
+   "id": "intake_bolt_short",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "15",
+     "measured": "15",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-203"
+    },
+    {
+     "what": "Long and short bolts together",
+     "book": "9",
+     "measured": "9",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-203"
+    }
+   ],
+   "shape": "Flange bolts, places as in RM915E 14-203. Bolt No. 3 stands 8 mm from the drawn place.",
+   "eye": [
+    "Length"
+   ],
+   "fix": "",
+   "sign": "28335/197683/-10080/-10080/-36000/10080/10080/7440"
+  },
+  {
+   "id": "intake_washer",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": "2",
+     "measured": "2",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-203"
+    }
+   ],
+   "shape": "Flat washer under each nut, as listed.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "3725/56645/-9200/-9200/0/9200/9200/1800"
+  },
+  {
+   "id": "intake_nut",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "15",
+     "measured": "15",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-203"
+    },
+    {
+     "what": "Number",
+     "book": "2",
+     "measured": "2",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-203"
+    }
+   ],
+   "shape": "Hex nut on a stud of the head.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "9605/108261/-10080/-10080/0/10080/10080/7200"
+  },
+  {
+   "id": "plenum_stud",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "One at each end of the top flange, as the two plenum nuts on RM915E 14-154 show.",
+   "eye": [
+    "Thread and length"
+   ],
+   "fix": "",
+   "sign": "29247/199975/-4980/-5000/-16500/4980/5000/29000"
+  },
+  {
+   "id": "rail_r",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Injector cups",
+     "book": "3",
+     "measured": "3",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 11-57"
+    },
+    {
+     "what": "Bolts",
+     "book": "2",
+     "measured": "2",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 11-57"
+    }
+   ],
+   "shape": "Round tube with a wide threaded end, three round cups and two feet, as drawn on RM915E 11-57. Place and length agree with RM915E 14-203 within about 3 mm.",
+   "eye": [
+    "Diameter",
+    "Feet"
+   ],
+   "fix": "",
+   "sign": "615288/3830412/-29777/-167300/-19090/12197/145200/12197"
+  },
+  {
+   "id": "rail_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Injector cups",
+     "book": "3",
+     "measured": "3",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 11-57"
+    },
+    {
+     "what": "Bolts",
+     "book": "2",
+     "measured": "2",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 11-57"
+    }
+   ],
+   "shape": "Round tube with square cups, as drawn on RM915E 11-57. Place and length agree with RM915E 14-203 within about 3 mm.",
+   "eye": [
+    "Diameter",
+    "Feet"
+   ],
+   "fix": "",
+   "sign": "637939/3880937/-12197/-168700/-19090/29777/142800/12197"
+  },
+  {
+   "id": "rail_spacer",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Short post with a neck at each end, as drawn on RM915E 11-57.",
+   "eye": [
+    "Size",
+    "Material"
+   ],
+   "fix": "",
+   "sign": "12269/104090/-6200/-6200/0/6200/6200/15300"
+  },
+  {
+   "id": "rail_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "10",
+     "measured": "10",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 11-58"
+    }
+   ],
+   "shape": "Flange bolt, as drawn.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "15662/133952/-8400/-8400/-33000/8400/8400/6200"
+  },
+  {
+   "id": "fuel_pipe",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Two eyes with an arch between them, a bracket and a tail, as drawn on RM915E 11-57.",
+   "eye": [
+    "Bends",
+    "Tube size"
+   ],
+   "fix": "",
+   "sign": "148413/1760032/-72881/-32000/6200/72881/23041/96152"
+  },
+  {
+   "id": "union_gasket",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": "4",
+     "measured": "4",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 11-57"
+    }
+   ],
+   "shape": "Flat rings on both sides of each eye.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "2116/47387/-9800/-9800/0/9800/9800/1200"
+  },
+  {
+   "id": "union_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "33",
+     "measured": "33",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 11-59"
+    }
+   ],
+   "shape": "Hollow screw with a hex flange head and a cross hole, as drawn. It screws into the front rail, as on RM915E 14-203.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "50798/333474/-14280/-14280/-27400/14280/14280/8500"
+  },
+  {
+   "id": "pulsation_damper",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "33",
+     "measured": "33",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 11-59"
+    }
+   ],
+   "shape": "Can with a hex and a hollow threaded end, as drawn. It sits on the rear rail, as on RM915E 14-203.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "126921/470133/-13400/-13400/-27400/13400/13400/26800"
+  },
+  {
+   "id": "fuel_pipe_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "20",
+     "measured": "20",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 11-59"
+    }
+   ],
+   "shape": "Flange bolt.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "18749/136329/-10080/-10080/-14500/10080/10080/7440"
+  },
+  {
+   "id": "fuel_connector",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Push-on coupling with a square collar, as drawn on RM915E 11-50.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "56440/530117/-8800/-10600/11000/16063/10600/94003"
+  },
+  {
+   "id": "fuel_clamp",
+   "verdict": "fix",
+   "sizes": [],
+   "shape": "Toyota draws this clamp (RM915E 11-50, picture A60083) as a longer clip: an open ring at one end, a box in the middle and two long prongs. The model has a short ring with two side plates.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "Follow picture A60083: ring, box and two prongs.",
+   "sign": "6573/115888/-7490/-12000/11800/13100/12000/19800"
+  },
+  {
+   "id": "injector_insulator",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Ring to the tip, compared with ring to O-ring",
+     "book": "0.19 +/-0.03",
+     "measured": "0.34",
+     "unit": "times",
+     "class": "drawing",
+     "ok": false,
+     "src": "NCF209E EG-67, scaled"
+    }
+   ],
+   "shape": "Thick rubber ring near the tip, as drawn on RM915E 11-50. It has to move when the body is corrected.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "Set it closer to the tip.",
+   "sign": "4397/50863/-8100/-8100/3000/8100/8100/6400"
+  },
+  {
+   "id": "injector_cap",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Diameter, if the injector is 65.5 mm long",
+     "book": "8.2 +/-0.5",
+     "measured": "9.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-67, scaled"
+    }
+   ],
+   "shape": "Plastic cap round the spray plate, as in Toyota’s section.",
+   "eye": [
+    "Length"
+   ],
+   "fix": "",
+   "sign": "1260/34958/-4500/-4500/-12500/4500/4500/-6600"
+  },
+  {
+   "id": "injector_nozzle",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Spray holes",
+     "book": "12",
+     "measured": "12",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "NCF209E EG-67, for the 2002 Camry"
+    },
+    {
+     "what": "Hole pattern, width to height",
+     "book": "1.04 +/-0.03",
+     "measured": "1.09",
+     "unit": "times",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-67, scaled"
+    }
+   ],
+   "shape": "Cone seat with a thin plate below it. The holes stand in rows of 2, 4, 4 and 2, as drawn.",
+   "eye": [
+    "Size",
+    "That the van’s injector also has twelve holes"
+   ],
+   "fix": "",
+   "sign": "1154/21961/-2900/-2900/-10500/2900/2900/-4600"
+  },
+  {
+   "id": "injector_shell",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Thin part at the tip, if the injector is 65.5 mm long",
+     "book": "8 to 10",
+     "measured": "19",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "NCF209E EG-67, scaled"
+    },
+    {
+     "what": "Body diameter, on the same scale",
+     "book": "14.4 +/-0.5",
+     "measured": "15.6",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "NCF209E EG-67, scaled"
+    }
+   ],
+   "shape": "Toyota’s section and picture A62372 (RM915E 11-50 and 11-58) show one long cylinder that reaches almost down to the insulator. Here the thin neck at the bottom is too long, so the injector looks waisted.",
+   "eye": [
+    "Wall and folds"
+   ],
+   "fix": "Let the body reach down to about 9 mm above the tip and make it about 14.5 mm thick.",
+   "sign": "12630/281719/-7800/-7800/-10400/7800/7800/26400"
+  },
+  {
+   "id": "injector_body",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Tilt of the plug, up from square to the injector",
+     "book": "46 +/-3",
+     "measured": "6",
+     "unit": "degrees",
+     "class": "drawing",
+     "ok": false,
+     "src": "NCF209E EG-67, scaled"
+    },
+    {
+     "what": "Side the plug points to",
+     "book": "away from the V",
+     "measured": "along the engine",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 11-50"
+    },
+    {
+     "what": "Diameter, if the injector is 65.5 mm long",
+     "book": "14.4 +/-0.5",
+     "measured": "18.6",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "NCF209E EG-67, scaled"
+    }
+   ],
+   "shape": "The plug is wrong. Toyota shows it close under the rail, turned to the outside of the engine and tilted up about 45 degrees (RM915E 11-50 picture A62371, NCF209E EG-67). In the model it points along the engine and is almost level.",
+   "eye": [
+    "Shape of the plug"
+   ],
+   "fix": "Turn the socket to the outside, tilt it up 45 degrees just below the grommet, and slim the body to about 14.5 mm.",
+   "sign": "34762/323070/-9300/-25345/20500/9300/9300/38400"
+  },
+  {
+   "id": "injector_connector",
+   "verdict": "fix",
+   "sizes": [],
+   "shape": "Follows the socket of the injector, so it points the wrong way too.",
+   "eye": [
+    "Size",
+    "Lock"
+   ],
+   "fix": "Move it with the socket: outward and up.",
+   "sign": "30493/301237/-7100/-8750/-10816/9400/8750/18968"
+  },
+  {
+   "id": "injector_stop",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s section does not name or clearly show this plate.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "279/8672/-3600/-3600/6100/3334/3600/7100"
+  },
+  {
+   "id": "injector_plunger",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s section shows a needle with a wide top inside the coil, like this one.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "3633/47169/-3500/-3500/-8600/3500/3500/16500"
+  },
+  {
+   "id": "injector_spring",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s section shows the spring above the plunger, inside the core, like this one.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "140/11790/-1680/-1635/12900/1675/1638/25000"
+  },
+  {
+   "id": "injector_core",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s section shows a long tube through the whole injector, with the filter at its top. Same idea here.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "14741/183299/-6600/-6600/16800/6600/6600/53000"
+  },
+  {
+   "id": "injector_adjuster",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s section shows a longer tube above the spring.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "542/15034/-1880/-1880/25200/1847/1880/32600"
+  },
+  {
+   "id": "injector_filter",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Mesh filter at the inlet, as in Toyota’s section.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "866/39872/-3100/-3100/40800/3100/3100/52600"
+  },
+  {
+   "id": "injector_coil",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Resistance at 20 °C, only as text",
+     "book": "13.4-14.2",
+     "measured": "13.4-14.2",
+     "unit": "ohm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 11-55"
+    }
+   ],
+   "shape": "Winding low round the plunger, as in Toyota’s section.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "10961/159573/-6800/-6800/9200/6800/6800/23500"
+  },
+  {
+   "id": "injector_grommet",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Ring below the O-ring, as drawn on RM915E 11-50.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "6896/70030/-8000/-8000/38600/8000/8000/44400"
+  },
+  {
+   "id": "injector_oring",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Ring at the top of the injector, as drawn. Pressed by the cup all round.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "2095/29660/-6680/-6680/46300/6680/6680/49201"
+  }
+ ],
+ "steps": [
+  "Order and torques agree with RM915E 11-58, 11-59 and 14-203. Taking the manifold off with the rails still on is Toyota’s way; the model takes the rails off first, which also works."
+ ],
+ "book_errors": [],
+ "open": [
+  "All drawings used are of the 2002 Camry with the same engine. Its injector has another part number than the van’s, so shape and number of spray holes of the van’s injector are not confirmed.",
+  "Height of the manifold and how far its two faces stand apart are fitted, not published.",
+  "To settle it in the van’s own manual (RM954U): Volume 2, Sequential Multiport Fuel Injection, “Injector” (components picture, injector shape, rail bolts and spacers), and Engine Mechanical, “Cylinder head” (manifold bolts and order)."
+ ]
+}

@@ -845,6 +845,7 @@
  "open": [
   "Whether the 2003 Sienna engine (with variable intake timing) has deeper valve pockets than the Camry engine in the manual.",
   "Rod length between centers, big-end width, bearing width, pin length and ring depth: a caliper on real parts would settle all of them.",
-  "Thread of the rod bolt: the pitch of M9 x 1.0 is a guess."
+  "Thread of the rod bolt: the pitch of M9 x 1.0 is a guess.",
+  "To settle it in the van’s own manual (RM954U): Volume 2, Engine Mechanical, “Cylinder block”, and the engine pages of the service specifications in Volume 1. They give piston size, ring gaps and torques for the van. Toyota does not print the rod length there."
  ]
 }
