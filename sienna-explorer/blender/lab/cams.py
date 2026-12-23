@@ -7,7 +7,9 @@ SHAFT_ = .0112
 LOBE = {-1: .04216, 1: .04201}                                 # lobe height, intake and exhaust
 NOSE = .4440                                                   # where the cam pulley sits, same on both banks
 LAND, SEAL_W = .0190, .0080                                    # front end of an exhaust camshaft, and its oil seal
-FF_ = {1: {1: -60, 3: 180, 5: 60, 2: 180, 4: 60, 6: -60}, -1: {1: 180, 3: 60, 5: -60, 2: 60, 4: -60, 6: 180}}      # how far each cylinder's lobes have turned past their valves, exhaust and intake: worked out from the firing order
+PEAK = {1: 248, -1: 478}                                       # crank angle, after a cylinder has fired, at which its exhaust and intake valves are open widest. NCF209E EG-47 prints 46 before bottom to 2 after top and 4 before top to 44 after bottom, for the engine without VVT-i. With it the camshaft rests in its latest position, opening 4 after top (DR012N EG-3)
+BENCH = {1: 120, -1: 0}                                        # the rear camshafts are drawn this much further round, in crank degrees, than the crankshaft: there every valve is shut, as Toyota fits them
+FF_ = {b: {k: {n: ((BENCH[b] - 120 * (n - 1) - PEAK[k]) / 2 + 180) % 360 - 180 for n in CYL[b]} for k in (1, -1)} for b in (1, -1)}      # how far each cylinder's lobes have turned past their valves, for the firing order 1 to 6
 NT, RP = 40, CAMT                                              # teeth of the gears between the camshafts (counted on RM1088E 14-27) and their pitch radius
 HELIX = math.tan(math.radians(20)) / RP                        # turn of the teeth, radians per metre
 GY = lambda b: LAST[b] - .0870                                 # front face of the exhaust cam gear
@@ -46,9 +48,24 @@ def gear(z0, z1, hand, half=False, shrink=.00004):
     return m ^ turn([(0, z0), (ro - .0014, z0), (ro + .0004, z0 + .0011), (ro + .0004, z1 - .0011), (ro - .0014, z1), (0, z1)], n=NT * 2)
 
 
+def flat(k, a):
+    """Distance from the camshaft's axis to a flat face that rests on the lobe, and how it changes with the angle; the point of the lobe has turned a (radians) past the face. Round nose, then a full flank that runs into the round part: valves open and close at Toyota's angles, and the line of contact stays on the shim."""
+    nose, off_ = .0045, {-1: .0140, 1: .0136}[k]
+    d = LOBE[k] - RB - nose
+    a1 = math.asin(off_ / d)
+    rest = nose + d * math.cos(a1) - RB
+    a, a2 = np.abs(a), a1 + 2 * rest / off_
+    x = np.maximum(a2 - a, 0)
+    c = off_ ** 2 / (2 * rest)
+    return np.where(a < a1, nose + d * np.cos(a), RB + c * x * x / 2), np.where(a < a1, d * np.sin(a), c * x)
+
+
 def lobe(k, w=.0146):
-    """Cam lobe about y, its point toward +z: round part, nose and a slightly full flank."""
-    c = CS.batch_hull([CS.circle(RB, 64), disc((0, LOBE[k] - RB - .0045), .0045, 32), disc((0, .0118), .0084, 40)])
+    """Cam lobe about y, its point toward +z."""
+    a = np.radians(np.concatenate([np.arange(-70, 70.1, 3.5), np.arange(77, 284, 7.5)]))
+    h, t = flat(k, (a + np.pi) % (2 * np.pi) - np.pi)
+    t = np.where(np.arange(len(a)) < 41, np.sign(a) * t, 0)
+    c = CS([np.column_stack([h * np.sin(a) + t * np.cos(a), h * np.cos(a) - t * np.sin(a)])[::-1]])
     return M.batch_hull([ext(off(c, -.0005), -w / 2, w / 2, 'xz'), ext(c, -w / 2 + .0005, w / 2 - .0005, 'xz')])
 
 
@@ -69,7 +86,7 @@ def cam(b, k):
     y0, y1 = THRUST(b, CIN if k < 0 else CEX)
     lobes = []
     for n in c:
-        d = rot('y', -k * FF_[k][n]) @ -up(b, k)
+        d = rot('y', -k * FF_[b][k][n]) @ -up(b, k)
         R = rot('y', math.degrees(math.atan2(d[0], d[2])))
         assert R[:, 2] @ d > .999
         lobes += [put(lobe(k), xf((0, Y[n] + q * VP, 0), R)) for q in (1, -1)]
@@ -83,9 +100,9 @@ def cam(b, k):
         cuts = [turn([(0, a - .0200), (.0052, a - .0200), (.0052, a - .0016), (.0066, a + .0002), (0, a + .0002)], n=28, **YY)] + [q for s in (-.0060, .0060) for q in (groove_(js[3] + s), cyl((0, js[3] + s, 0), (0, js[3] + s, .02), .0022, n=16))] + oil_in(b)
         js = js[:3] + js[4:]
     else:
-        z = js[4] - .0095
+        z, pn = js[4] - .0095, vd(b, (0, 0, .0148))            # the pin of the pulley stands straight up
         rough += [bar((GY(b) - .0040, y0 - .0025, SHAFT_))]
-        mach += [jour(z, js[4] + .0092), bar((y0 - .0030, y0 - p, .0160)), cyl((0, NOSE - .010, .0148), (0, NOSE + .0045, .0148), .0030, n=20)]
+        mach += [jour(z, js[4] + .0092), bar((y0 - .0030, y0 - p, .0160)), cyl((pn[0], NOSE - .010, pn[2]), (pn[0], NOSE + .0045, pn[2]), .0030, n=20)]
         mach += [turn([(0, y1 + p), (LAND - .0004, y1 + p), (LAND, y1 + p + .0004), (LAND, NOSE - .0010), (LAND - .0010, NOSE), (.0105, NOSE), (.0105, NOSE + .0025), (.0099, NOSE + .0031), (0, NOSE + .0031)], n=72, **YY)]
         cuts = [put(tapped(.012, .0300, n=16), xf((0, NOSE + .0031, 0), z=(0, 1, 0))), cyl((0, z - .001, 0), (0, z + .0080, 0), .0045, n=20)]
     solid_ = U(mach, lobes)
@@ -168,7 +185,7 @@ def fill_cams(b):
     ctr = lambda k, y=0.: H @ xf((b * (CEX if k > 0 else CIN), y, S1))
     G = H @ GEAR_AT(b, 1)
     jn = 'Journals 26.967 mm (book 26.959 to 26.975) and 0.033 mm oil clearance are Toyota’s, and so is the lobe height, '
-    end = ', and 0.06 mm end play (book 0.040 to 0.090). Order and places of lobes, bearings and hexagon follow Toyota’s drawings. The flanks of the lobes, the shaft and the '
+    end = ', and 0.06 mm end play (book 0.040 to 0.090). Order and places of lobes, bearings and hexagon follow Toyota’s drawings. The flanks of the lobes are shaped so that the valves open and close at the angles Toyota prints for the engine without VVT-i (NCF209E EG-47). The shaft and the '
     part('cam_in', f'{w} bank intake camshaft', lambda: cam(b, -1), ctr(-1), book='cam_in_' + sd, fits='cap_in cap_in_4', shared=False, out=.0400, fn='Opens the intake valves of three cylinders. The exhaust camshaft drives it through a pair of gears.',
          note=jn + '42.16 mm (book 42.11 to 42.21, for the engine without VVT-i)' + end + 'rear end for the valve timing are by eye.')
     part('cam_ex', f'{w} bank exhaust camshaft', lambda: cam(b, 1), ctr(1), book='cam_ex_' + sd, fits='cap_ex cap_front_ex sub_gear gear_spring', shared=False, out=.0400, fn='Opens the exhaust valves of three cylinders. The timing belt drives it at half the speed of the crankshaft.',
@@ -199,3 +216,51 @@ asm('cams_r', 'Rear bank camshafts', 'Intake and exhaust camshaft of the rear ba
 asm('cams_f', 'Front bank camshafts', 'Intake and exhaust camshaft of the front bank with ten bearing caps and the sprung gear that drives one from the other.')
 fill_cams(1)
 fill_cams(-1)
+
+
+def lifts(b, k, n, phi, late=0.):
+    """Opening of a valve of cylinder n, measured on the finished camshaft, at crank angles phi (degrees) after that cylinder has fired; and how far from its middle the lobe touches the shim. late: degrees of crank that the intake camshaft is turned back (negative: forward)."""
+    v = U([m for m, _ in kit.geo_of(('cam_in' if k < 0 else 'cam_ex') + ('' if b > 0 else '_f'))]).to_mesh().vert_properties[:, :3]
+    v = v[np.abs(v[:, 1] - Y[n] - VP) < .0074]
+    rest = (BENCH[b] - 120 * (n - 1)) % 720                    # where this cylinder stands as the camshafts are drawn
+    d = -up(b, k)
+    out = []
+    for p in np.atleast_1d(phi):
+        u = rot('y', k * (p - late - rest) / 2) @ d            # the camshaft stands still and the valve walks round it
+        i = np.argmax(v @ u)
+        out.append((max(0., v[i] @ u - RB - CLR[k]), abs(v[i] @ np.cross([0, 1, 0], u))))
+    return np.array(out).T
+
+
+def moves():
+    """Do the camshafts do their work? Each lobe opens its valve as far and as long as Toyota says, in the firing order, stays on the shim, and no open valve meets a piston. Returns what is wrong."""
+    import pistons
+    bad, one = [], lambda i: U([m for m, _ in kit.geo_of(i)])
+    phi = np.arange(0, 720, 1.)
+    for b in (1, -1):
+        for k, w, a0, a1 in ((1, 'exhaust', 134, 362), (-1, 'intake', 364, 592)):
+            for n in CYL[b]:
+                l, off_ = lifts(b, k, n, phi)
+                q, top = phi[l > .00005], LOBE[k] - 2 * RB - CLR[k]
+                if not len(q) or abs(q[0] - a0) > 5 or abs(q[-1] - a1) > 5 or np.any(np.diff(q) > 1):
+                    bad.append(f'cylinder {n}: the {w} valves open from {q[:1]} to {q[-1:]} degrees after firing, not from {a0} to {a1}')
+                if abs(l.max() - top) > .00003:
+                    bad.append(f'cylinder {n}: the {w} valves open {l.max() * 1000:.2f} mm, not {top * 1000:.2f}')
+                if off_[l > 0].max() > .0140:
+                    bad.append(f'cylinder {n}: the {w} lobe runs {off_[l > 0].max() * 1000:.1f} mm off the middle, past the edge of the shim')
+        # valves against the piston near the top, with the intake camshaft in its latest and in its earliest position
+        n = CYL[b][0]
+        crown = put(U([m for m, _ in kit.geo_of('piston' + ('' if b > 0 else '_f'))]), np.linalg.inv(pistons._place(n)) @ kit.PIECE['piston' + ('' if b > 0 else '_f')]['at'][0])
+        vs = {k: put(one('valve_in' if k < 0 else 'valve_ex'), xf(z=(0, 0, -1), x=(1, 0, 0))) for k in (1, -1)}
+        to = np.linalg.inv(ENG) @ HF[b]
+        for late, w in ((0, 'latest'), (-60, 'earliest')):
+            for p in np.arange(300, 421, 5):
+                a = b * math.pi / 6 - math.radians(p)
+                pin = V(math.sin(a) * STROKE / 2, Y[n], math.cos(a) * STROKE / 2)
+                m = put(crown, xf(bk(b, pin @ A(b) + math.sqrt(ROD ** 2 - (pin @ O(b) - PO) ** 2), PO, Y[n]), z=A(b), x=np.cross([0, 1, 0], A(b))))
+                for k in (1, -1):
+                    l = lifts(b, k, n, p, late if k < 0 else 0)[0][0]
+                    g = put(vs[k].translate([0, 0, -l]), to @ VT(b, k, Y[n] + VP)).min_gap(m, .005)
+                    if g < .0004:
+                        bad.append(f'cylinder {n}, intake {w}: the {"exhaust" if k > 0 else "intake"} valve comes within {g * 1000:.2f} mm of the piston {p - 360:+d} degrees from the top')
+    return bad

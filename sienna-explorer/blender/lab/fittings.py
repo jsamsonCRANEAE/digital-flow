@@ -89,6 +89,24 @@ def barb(r, ln, wall=.0016, bead=.0010, n=32, z0=0.):
     return turn([(r - wall, z0), (r, z0), (r, z0 + ln - .0070), (r + bead * .8, z0 + ln - .0058), (r + bead, z0 + ln - .0048), (r + bead * .75, z0 + ln - .0036), (r + .0001, z0 + ln - .0020), (r - .0002, z0 + ln - .0006), (r - .0006, z0 + ln), (r - wall, z0 + ln)], n=n)
 
 
+def bent(pts, r, step=12):
+    """Path of a bent metal tube: straight between the corners, each corner rounded to radius r (or one radius per inner corner). Sweep it with pipe(..., smooth=False)."""
+    p = [np.asarray(q, float) for q in pts]
+    rs = r if isinstance(r, (list, tuple)) else [r] * (len(p) - 2)
+    out = [p[0]]
+    for a, b, c, q in zip(p, p[1:], p[2:], rs):
+        u, v = (b - a) / np.linalg.norm(b - a), (c - b) / np.linalg.norm(c - b)
+        t = math.acos(min(1., max(-1., float(u @ v))))
+        if t < .02:
+            continue
+        k = q * math.tan(t / 2)
+        assert k < min(np.linalg.norm(b - a), np.linalg.norm(c - b)), f'bend {q} too wide at {b}'
+        s, w = b - u * k, (v - u * (u @ v)) / math.sin(t)
+        for e in np.linspace(0, t, max(2, int(math.degrees(t) / step) + 1)):
+            out.append(s + u * q * math.sin(e) + w * q * (1 - math.cos(e)))
+    return np.array(out + [p[-1]])
+
+
 def hose(path, r, wall=.0025, n=20, sub=6):
     """Hollow hose along a path."""
     return pipe(path, r, n, sub) - pipe(np.vstack([[2 * np.asarray(path[0], float) - np.asarray(path[1], float)], path, [2 * np.asarray(path[-1], float) - np.asarray(path[-2], float)]]), r - wall, n, sub)
@@ -153,3 +171,32 @@ def slim(geo, f=.7, over=1500):
     """The same solids with about f times the triangles; ones that are light already stay as they are."""
     import engine as EN
     return [(EN.thin(m, int(m.num_tri() * f)) if m.num_tri() > over else m, t) for m, t in geo]
+
+
+# ---- function tests for moves() ------------------------------------------------------------------------------------
+
+def stands(i, only=None):
+    """Every copy of a piece as one solid, where it sits in the engine. only: positions in its list of (solid, material)."""
+    m = U([q for k, (q, _) in enumerate(kit.geo_of(i)) if only is None or k in only])
+    return [put(m, T) for T in kit.PIECE[i]['at']]
+
+
+class rooms:
+    """The hollow spaces between solids inside a box, to follow a fluid through them.
+
+        r = rooms(U(parts), (lo, hi));  r.same(a, b)  True if a fluid can get from point a to point b;  r.free(a, r)  the volume of the space a lies in"""
+    def __init__(s, metal, lo, hi, tiny=1e-11):
+        lo, hi = np.asarray(lo, float), np.asarray(hi, float)
+        s.parts = [m for m in (box((lo + hi) / 2, hi - lo) - metal).decompose() if m.volume() > tiny]
+        s.bb = [np.array(m.bounding_box()) for m in s.parts]
+
+    def of(s, p, r=.0004):
+        """Which space a point lies in, or None inside metal."""
+        p = np.asarray(p, float)
+        q = ball(p, r, 4)
+        v = [(q ^ m).volume() if (b[:3] < p + r).all() and (b[3:] > p - r).all() else 0 for m, b in zip(s.parts, s.bb)]
+        return int(np.argmax(v)) if v and max(v) > q.volume() * .5 else None
+
+    def same(s, a, b):
+        i, j = s.of(a), s.of(b)
+        return i is not None and i == j

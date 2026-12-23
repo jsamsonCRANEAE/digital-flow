@@ -3,7 +3,7 @@
 Drawn along the shaft: z = 0 is the joint between the two housings, the pulley is at +z. x points out of the flow valve bore, y out of the suction port. Toyota prints no outside size. The scale comes from the vanes, whose length is printed: that makes the shaft in Toyota's drawing 17.5 mm thick, and the rest is measured from the drawings with it."""
 from acc_tools import *
 
-S = xf((.113, .3250 + PDY, .573), R=FY @ rot('z', 140))         # the union points up and back, away from the engine; the pulley is in line with the narrow belt
+S = xf((.1125, .3250 + PDY, .577), R=FY @ rot('z', 137 - LEAN))        # turned as in A62382, RM915E 14-141, less the lean of the engine in the car; 244 mm from the crankshaft, which suits the listed belt
 mv = lambda dz=0., dx=0., dy=0.: S[:3, :3] @ V(dx, dy, dz)
 a = 'ps_pump'
 asm(a, 'Power steering pump', 'Driven by its own belt, it presses fluid into the steering gear so the wheel turns lightly.', unit=True, note='Toyota’s manual shows two pumps for this engine. This is the one whose pulley is held by a nut, which is what parts lists give for the 1998 to 2003 Sienna. Toyota prints sizes only for the vanes, the shaft clearance and the valve spring. The rest is scaled from its drawings and good to a few millimeters.')
@@ -26,7 +26,7 @@ f = join(slathe([(.0060, -.0006), (.0330, -.0006), (.0330, .0085), (.0265, .0135
          [splate([p * .3, p * .9 + V(-p[1], p[0]) * .12, p * .9 - V(-p[1], p[0]) * .12], -.0006, .0095, 'xy', .0015) for p in H], sbox((0, .0290, .0212), (.052, .024, .0436), .005), sbox((-.001, .0265, .0330), (.030, .022, .0345), .005), scyl((-.0385 + DX, *FV), (.0474 + DX, *FV), .0150, None, .0020),
          sbox((.0095, .0465, .0134), (.0405, .0118, .0270), .006), scyl((-.0385 + DX, *SENSE), (.0240, *SENSE), .0058, None, .0010), k=.0042)
 f = thin(cast(f, .0012, .00004), 14500).trim_by_plane((1, 0, 0), -.0459)
-rear_ = [place(drilled(.008, .0165, .0065), (*p, 0), rot('x', 180)) for p in M8]
+rear_ = [place(drilled(.008, .0165 if n else .0130, .0065), (*p, 0), rot('x', 180)) for n, p in enumerate(M8)]          # the first ends short of the thread of the pressure union
 f -= U(z_((0, 0), .0054, .06, .0113, 48), turn([(0, .0034), (.0068, .0034), (.0113, .0056), (0, .0056)], n=48), kids(KID, -.002, .0100), ext(soft(outline([(-.0085, .0275), (.0085, .0275), (.0085, .0405), (-.0085, .0405)]), .003), -.002, .0180, 'xy'), x_(-.0333, .03, .00725),
        cyl((-.0050, .0320, .0095), (-.0152, .0140, .0058), .0040, n=20),                                       # suction chamber to its near kidney; the far one is fed round the cam ring
        box((.00625, .0340, .0205), (.0075, .0080, .0070)),                                                      # surplus fluid falls back from the valve into the suction chamber
@@ -35,9 +35,9 @@ f -= U(z_((0, 0), .0054, .06, .0113, 48), turn([(0, .0034), (.0068, .0034), (.01
        cyl((-.0050, .0136, .0516), (-.0050, .0290, .0160), .0011, n=14),                                       # what passes the bushing drains from the seal
        [z_(p, -.002, .0062, .00205, 18) for p in PIN])
 fr = faced(f, 'alu_rough', box((0, 0, -.01), (.2, .2, .02)), z_((0, 0), .0587, .08, .0260, 56), z_((0, 0), .0507, .08, .0175, 56), z_((0, 0), -.01, .04, .0068, 40), turn([(.0189, .0591), (.0210, .0570), (.0210, .0591)], n=72), z_(H[1], .0277, .05, .0122), z_(H[3], .0277, .05, .0122), z_(H[5], .0317, .05, .0118), [z_(p, -.01, .05, .0053, 24) for p in LONG],
-           x_(.0465, .06, .0185), x_(.0280, .0298, .0105), x_(.0445, .06, .0121), box((.0095, .0615, .0134), (.07, .0200, .05)), y_(SU[0], .0395, .06, .0086))
-cuts = U([*rear_, place(drilled(.010, .0300, .0100), (*OWN, .0277)), place(thread(.022, .0015, -.0150, .0004, 24, inner=True), (.0447 + DX, *FV), frame((1, 0, 0))), place(drilled(.006, .0110, .0070), (.0215, .0515, SU[1]), frame((0, 1, 0)))])
-fr = lean([(m - cuts, t) for m, t in fr], .62) + [(ball((.0233, *SENSE), .0015, 16), 'steel')]
+           x_(.0465, .06, .0185), x_(.0280, .0298, .0105), x_(.0445, .06, .0121), box((.0095, .0615, .0134), (.07, .0200, .05)), y_(SU[0], .0395, .06, .0086), n=9500,
+           holes=[*rear_, place(drilled(.010, .0300, .0100), (*OWN, .0277)), place(thread(.022, .0015, -.0150, .0004, 24, inner=True), (.0447 + DX, *FV), frame((1, 0, 0))), place(drilled(.006, .0110, .0070), (.0215, .0515, SU[1]), frame((0, 1, 0)))])
+fr += [(ball((.0233, *SENSE), .0015, 16), 'steel')]
 
 bush = turn([(.00875, .0081), (.0092, .0076), (.0108, .0076), (.0113, .0081), (.0113, .0495), (.0108, .0500), (.0092, .0500), (.00875, .0495)], n=56)
 shaft = U(turn([(0, -.0185), (.0050, -.0185), (.0055, -.0180), (.0055, -.0164), (.0051, -.0164), (.0051, -.0152), (.0055, -.0152), (.0055, .0020), (.0060, .0034), (.0060, .0040), (.00823, .0044), (.00873, .0049), (.00873, .0555), (.00823, .0560), (.0072, .0562), (.0072, .0573), (.0062, .0577), (.0062, .0745), (0, .0745)], n=56),
@@ -71,8 +71,8 @@ r = join(slathe([(0, -.0351), (.0290, -.0351), (.0330, -.0330), (.0345, -.0290),
 r = thin(cast(r, .0012, .00005), 9000)
 r -= U(ext(disc(.0305, n=96), -.0146, .01, 'xy'), turn([(.0162, -.0310), (.0162, -.0262), (.0270, -.0262), (.0270, -.01), (0, -.01), (0, -.0250), (.0101, -.0250), (.0101, -.0310)], n=72), ext(soft(outline([(-.0085, .0200), (.0085, .0200), (.0085, .0405), (-.0085, .0405)]), .003), -.0125, .01, 'xy'))
 rr = faced(r, 'alu_rough', box((0, 0, .0096), (.2, .2, .0200)), turn([(.0100, -.0258), (.0283, -.0258), (.0283, -.0146), (.0305, -.0146), (.0305, .01), (0, .01), (0, -.0254), (.0100, -.0254)], n=96), turn([(.0101, -.0310), (.0104, -.0310), (.0104, -.0254), (.0099, -.0254), (.0099, -.0268), (.0088, -.0268), (.0088, -.0289), (.0101, -.0289)], n=56), box((0, 0, -.0449), (.2, .2, .0200)), [z_(p, -.05, -.0105, .0100) for p in (H[0], H[6])], [z_(p, -.05, -.0245, .0098) for p in (H[2], H[4])],
-           [z_(p, -.05, .01, .0043, 20) for p in M8], [z_(p, -.05, .01, .0053, 24) for p in LONG], z_(OWN, -.0070, .01, .0053, 24))
-rr = [(m.trim_by_plane((0, 0, 1), -.03485), t) for m, t in lean(rr, .62)]
+           [z_(p, -.05, .01, .0043, 20) for p in M8], [z_(p, -.05, .01, .0053, 24) for p in LONG], z_(OWN, -.0070, .01, .0053, 24), n=8000)
+rr = [(m.trim_by_plane((0, 0, 1), -.03485), t) for m, t in rr]
 gask = plate(fillet(merge(disc(.0335, n=80), [disc(.0092, p, 28) for p in H], disc(.0150, (0, .0310), 28)), .006) - merge(disc(.0305, n=80), soft(outline([(-.0095, .0200), (.0095, .0200), (.0095, .0415), (-.0095, .0415)]), .003)) - merge([disc(.0043, p, 20) for p in M8], [disc(.0053, p, 24) for p in (*LONG, OWN)]), -.0004, 0, .00008)
 
 # flow valve side, each drawn along the bore with z = x of the pump
@@ -88,7 +88,7 @@ rguide = turn([(0, .0138), (.0010, .01314), (.0029, .01314), (.0032, .0134), (.0
 rguide -= U([place(box((.0027, 0, .0134), (.0022, .01, .0018)), (0, 0, 0), rot('z', q)) for q in (0, 120, 240)])          # flats, so the fluid gets past
 nut_ = lambda af, z0, z1: cyl((0, 0, z0), (0, 0, z1), af / math.sqrt(3), n=6)
 round_ = lambda af, z0, z1: turn([(0, z0), (af * .49, z0), (af * .585, z0 + af * .055), (af * .585, z1 - af * .055), (af * .49, z1), (0, z1)], n=48)      # chamfers both ends of a hexagon
-union = U(thread(.022, .0015, .0300, .0446, 26), turn([(0, .0265), (.0080, .0265), (.0088, .0273), (.0088, .0302), (0, .0302)], n=40), turn([(0, .0440), (.0097, .0440), (.0097, .0470), (0, .0470)], n=40), nut_(.024, .0466, .0690) ^ round_(.024, .0466, .0690))
+union = U(thread(.022, .0015, .0320, .0446, 26), turn([(0, .0265), (.0080, .0265), (.0088, .0273), (.0088, .0322), (0, .0322)], n=40), turn([(0, .0440), (.0097, .0440), (.0097, .0470), (0, .0470)], n=40), nut_(.024, .0466, .0690) ^ round_(.024, .0466, .0690))
 union -= U(place(drilled(.016, .0150, .0130), (0, 0, .0690)), z_((0, 0), .02, .06, .0022, 24), z_((0, 0), .02, .0330, .0050, 28), z_((0, 0), .0445, .06, .0036, 28), cyl((0, -.012, .0289), (0, .012, .0289), .0010, n=12))
 eye = U(turn([(.0085, .0704), (.0145, .0704), (.0150, .0709), (.0150, .0839), (.0145, .0844), (.0085, .0844)], n=56), cyl((0, -.0060, .0774), (0, -.0230, .0774), .0066, .0070, n=28), pipe([(0, -.0200, .0774), (0, -.0400, .0774), (0, -.0520, .0790), (0, -.0640, .0850)], .0058, 16, 5)) - turn([(.0080, .0720), (.0112, .0720), (.0112, .0828), (.0080, .0828)], n=40) - z_((0, 0), .06, .09, .0086, 40) - cyl((0, 0, .0774), (0, -.0400, .0774), .0036, n=16)
 eye += box((.0100, .0124, .0774), (.0050, .0050, .0120)) - z_((0, 0), .06, .09, .0100, 40)                  # stop that keeps the hose from turning
@@ -110,12 +110,16 @@ pulley -= U(ext(grow2(splined(.0068, 26, .0006), .00006), .05, .08, 'xy'), z_((0
 
 # brackets. The front one is traced from F41492 in RM915E, whose view was set up from the three bolt holes; good to about 3 mm
 SLOT = V(.0625, -.0318)                                         # the pump swings about the bolt in the open hook
-arcs = [SLOT + polar(.1205, q) for q in np.linspace(175, 183, 7)]                                            # the lock bolt slides in a slot curved about it
-edge = [(58.4, 11.2), (59.7, 6.9), (60.4, -2.4), (56.9, -5.2), (56.4, -9.7), (61.1, -16.5), (72.7, -26.4), (74.2, -30.7), (71.0, -38.0), (65.9, -43.0), (54.9, -42.7), (40.7, -40.7), (8.2, -54.9), (-25.2, -48.8), (-60.0, -49.0), (-54.0, -14.0), (-30.0, -20.0), (0, 0), (30.0, 0), (29.1, 6.6), (32.5, 13.1), (42.0, 14.8), (48.5, 12.9)]
-fb = merge(outline([(x * .001, y * .001) for x, y in edge]), disc(.0125, OWN, 32), [CS.batch_hull([disc(.0115, p, 28), disc(.0115, q, 28)]) for p, q in zip(arcs, arcs[1:])]) - disc(.0345, n=96) - disc(.0140, H[5], 32)
-fb = soft(fillet(fb, .004), .002)
-fb = fb - merge(disc(.0055, H[1], 28), disc(.0055, OWN, 28), CS.batch_hull([disc(.0054, SLOT, 24), disc(.0054, SLOT + V(.024, -.018), 24)]), [CS.batch_hull([disc(.0054, p, 18), disc(.0054, q, 18)]) for p, q in zip(arcs, arcs[1:])])
-fb = plate(fb, .0277, .0317, .0006, 2)
+seen = lambda x, y: (rot('z', -137)[:2, :2] @ (x * .001, y * .001))     # a point of A62382, RM915E 14-141, measured in mm from the shaft, in the frame of the pump
+LOCK = seen(98.3, -11.4)                                        # the lock bolt screws in here; it slides in the slot of a loose plate on the engine
+edge = [(58.4, 11.2), (59.7, 6.9), (60.4, -2.4), (56.9, -5.2), (56.4, -9.7), (61.1, -16.5), (72.7, -26.4), (74.2, -30.7), (71.0, -38.0), (65.9, -43.0), (54.9, -42.7), (40.7, -40.7), (8.2, -54.9), (-25.2, -48.8), (-30.0, -20.0), (0, 0), (30.0, 0), (29.1, 6.6), (32.5, 13.1), (42.0, 14.8), (48.5, 12.9)]
+fb = merge(outline([(x * .001, y * .001) for x, y in edge]), disc(.0125, OWN, 32)) - disc(.0345, n=96) - disc(.0140, H[5], 32)
+arm = merge(CS([[seen(*p) for p in ((30, 36), (50.8, 27.6), (83.9, 11), (98.3, -11.4), (73.4, -21.5), (56.3, -17.4), (34, -10))][::-1]]), CS.batch_hull([disc(.0130, LOCK, 40), CS([[seen(*p) for p in ((83.9, 11), (73.4, -21.5), (80, -8))]])])) - disc(.0345, n=96) - disc(.0140, H[5], 32)
+fb = fillet(merge(fb, arm, *[disc(.0098, p, 32) for p in (H[1], OWN)]), .004).simplify(5e-5)
+# seen from the side the arm steps 9 mm toward the belt, clear of the belt tensioner behind it, and ends in a thick eye with the thread for the lock bolt
+side = [(-.08, .0277), (.0440, .0277), (.0550, .0372), (.0835, .0372), (.0845, .0367), (.12, .0367), (.12, .0467), (.0540, .0467), (.0520, .0455), (.0410, .0317), (-.08, .0317)]
+fb = meet(splate(fb.to_polygons()[0], .0200, .0600, 'xy', .0002), splate(side, -.1, .1, 'yz', .0008).at((0, 0, 0), rot('z', math.degrees(math.atan2(LOCK[1], LOCK[0])) - 90)), k=.0012)
+fb = faced(cast(fb, .0007, .00006), 'dark_steel', z_(LOCK, .0467, .0600, .0116, 40), z_(LOCK, .0300, .0374, .0056, 28), z_(H[1], .02, .05, .0055, 28), z_(OWN, .02, .05, .0055, 28), ext(CS.batch_hull([disc(.0054, SLOT, 24), disc(.0054, SLOT + V(.024, -.018), 24)]), .02, .05, 'xy'), mat='steel', n=3500, holes=[put(tapped(.010, .0140, n=20), xf((*LOCK, .0467)))])
 rb = merge(CS.batch_hull([disc(.0120, H[1], 32), disc(.0105, V(0, 0), 28)]), CS.batch_hull([disc(.0105, V(0, 0), 28), disc(.0120, H[5], 32)]), CS.batch_hull([disc(.0120, H[1], 32), disc(.0125, SLOT, 32)]))
 rb = plate(fillet(rb, .008) - merge(disc(.0055, H[1], 28), disc(.0055, H[5], 28), disc(.0054, SLOT, 28)), -.0390, -.0350, .0006, 2)
 wnut = lambda p: place(hexnut(.010, .00125, .015, .0080, False, 18), (*p, -.0390), rot('x', 180))
@@ -129,7 +133,7 @@ L('ps_pulley', 'Pump pulley', a, (pulley, 'dark_steel'), S, out=mv(.134), fits='
 L('ps_shaft', 'Pump shaft', a, (shaft, 'steel'), S, out=mv(.100), src='der', fits='ps_bushing ps_rotor', flex='ps_seal', fn='Turns the rotor. It runs in the long bushing on a film of fluid.', note='The gap to the bushing is drawn at 0.04 mm; Toyota asks for 0.027 to 0.054. ' + SC + '17.5 mm thick and 105 mm long.')
 L('ps_seal', 'Shaft seal', a, seal, S, out=mv(.018), flex='ps_shaft', fits='ps_shaft ps_front', src='der', fn='Keeps the fluid in where the shaft leaves the housing.', note=SC + '35 mm across. The two lips show in the drawing.')
 L('ps_front_bolt', 'Front bracket bolt', a, (screwbolt(.010, .0230, head='flange', n=20), 'steel'), at((*OWN, .0317)), out=mv(.080), thread=(.010, .00125, .0190), fits='ps_front', fn='Holds the front bracket to the pump.', note='Torque from Toyota. Size by eye.')
-L('ps_front_bracket', 'Front bracket', a, (fb, 'dark_steel'), S, out=mv(.052), fn='The pump hangs on it. The bolt in the curved slot locks it once the belt is tight.', note='Outline, both bolt holes and the open hook are traced from Toyota’s view of it, good to about 3 mm. Its lower end with the curved slot is hidden there and drawn by eye. Thickness by eye.')
+L('ps_front_bracket', 'Front bracket', a, fb, S, out=mv(.052), fn='The pump hangs on it and swings about the bolt in the open hook. The lock bolt goes through a slotted plate on the engine into the eye at its lower end.', note='Outline, both bolt holes and the open hook are traced from Toyota’s view of it, good to about 3 mm. The edges of the lower arm and the place of its eye come from the view of the fitted pump on RM915E 14-141. The step in the arm and all thicknesses are by eye.')
 L('ps_bushing', 'Shaft bushing', a, (bush, 'brass'), S, out=mv(0), src='der', fits='ps_front', fn='The shaft runs in it. Toyota does not sell it apart from the pump.', note='The gap to the shaft is Toyota’s. ' + SC + '42 mm long, 2.5 mm thick.')
 L('ps_front', 'Front housing', a, fr, S, out=mv(0), src='der', fn='Carries the shaft, the flow valve and both hose ports.', note=SC + '59 mm tall, valve bore 14.5 mm across, 34 mm from the shaft and 27 mm above the joint. The seven holes come from the view of the gasket, the small passage above the valve from the section. Where the ports and the other passages run is by eye.')
 L('ps_pin', 'Straight pin', a, (pin, 'steel'), [at((*p, 0)) for p in PIN], out=mv(-.030), fits='ps_front', fn='Two pins line up the cam ring and the side plate.', note='Two, across from each other, as Toyota shows them; where they stand is read from its view of the gasket. Size by eye.')
@@ -143,17 +147,17 @@ L('ps_wave', 'Wave washer', a, (wave, 'steel'), at((0, 0, -.02485), rot('z', 97)
 L('ps_oring_small', 'Small housing O-ring', a, (oring(.0096, .00095, n=48, k=12).translate([0, 0, -.02785]), 'rubber'), S, out=mv(-.122), flex='ps_side ps_rear', fits='ps_side ps_rear', fn='Seals the middle of the side plate.', note='Toyota shows two O-rings here, one large and one small. Place and size by eye.')
 L('ps_gasket', 'Housing gasket', a, (gask, 'gasket'), S, out=mv(-.156), src='der', fn='Seals the joint between the two housings.', note='Outline and seven holes read from Toyota’s view of it.')
 L('ps_rear', 'Rear housing', a, rr, S, out=mv(-.172), src='der', fn='Cup-shaped cover over the pump chamber.', note=SC + '35 mm deep. The ribs outside and the chamber round the cam ring are by eye.')
-L('ps_housing_bolt', 'Housing bolt, short', a, (screwbolt(.008, .0250, head='flange', af=.012, n=18), 'steel'), [at((*p, -.0105), rot('x', 180)) for p in (H[0], H[6])], out=mv(-.222), thread=(.008, .00125, .0148), fits='ps_front', fn='Two short and two long bolts clamp the housings together.', note='Torque from Toyota. Size by eye.')
+L('ps_housing_bolt', 'Housing bolt, short', a, (screwbolt(.008, .0225, head='flange', af=.012, n=18), 'steel'), [at((*p, -.0105), rot('x', 180)) for p in (H[0], H[6])], out=mv(-.222), thread=(.008, .00125, .0118), fits='ps_front', fn='Two short and two long bolts clamp the housings together.', note='Torque from Toyota. Size by eye.')
 L('ps_housing_bolt_long', 'Housing bolt, long', a, (screwbolt(.008, .0390, threaded=.018, head='flange', af=.012, n=18), 'steel'), [at((*p, -.0245), rot('x', 180)) for p in (H[2], H[4])], out=mv(-.222), thread=(.008, .00125, .0148), fits='ps_front', fn='Two short and two long bolts clamp the housings together.', note='Torque from Toyota. Size by eye.')
-L('ps_rear_bracket', 'Rear bracket', a, [(rb, 'dark_steel'), (U([wnut(p) for p in LONG]), 'steel')], S, out=mv(-.250), fn='Second support of the pump. Two nuts are welded to it.', note='By eye. Toyota’s views show an ear with one hole that rises above the pump.')
+L('ps_rear_bracket', 'Rear bracket', a, [(rb, 'dark_steel'), (U([wnut(p) for p in LONG + [SLOT]]), 'steel')], S, out=mv(-.250), fn='Second support of the pump. Three nuts are welded to it: two for the long bolts, one for the bolt the pump swings on.', note='By eye. Toyota’s views show an ear with one hole that rises above the pump; the nut on it is by eye too.')
 L('ps_long_bolt', 'Bracket long bolt', a, (screwbolt(.010, .0815, threaded=.022, head='flange', n=20), 'steel'), [at((*p, .0317)) for p in LONG], out=mv(.136), thread=(.010, .00125, .0080), fits='ps_rear_bracket', src='der', fn='Two long bolts run through both housings into the rear bracket.', note='Torque from Toyota. Its length, 82 mm, is what the drawn housings call for.')
 # flow valve and pressure hose
 L('ps_switch', 'Pressure switch', a, sw, FL @ xf((0, 0, .0958)), out=mv(0, .2135), thread=(.010, .00125, .0095), fits='ps_hose_bolt', fn='Tells the engine computer when the steering works hard, so the idle speed can be raised.', note='Torque from Toyota. Shape by eye.')
 L('ps_hose_bolt', 'Pressure hose bolt', a, (hbolt, 'steel'), FL @ xf((0, 0, .0858)), out=mv(0, .1915), thread=(.016, .0015, .0130), fits='ps_union', fn='Hollow bolt. The fluid leaves the pump through it.', note='Torque from Toyota. Size by eye.')
 L('ps_hose_gasket', 'Pressure hose gasket', a, (wash, 'copper'), [FL @ xf((0, 0, .0844)), FL @ xf((0, 0, .0690))], out=[mv(0, .1535), mv(0, .1415)], fn='A new one goes on each side of the hose end.', note='By eye.')
 L('ps_hose_end', 'End of the pressure hose', a, (eye, 'steel'), FL @ xf(R=rot('z', -14)), out=mv(0, .1475), fn='Carries the fluid to the steering gear. Only its end is drawn here.', note='Shape by eye after Toyota’s view of the hose. The stop is Toyota’s.')
-L('ps_union', 'Pressure port union', a, (union, 'steel'), FL, out=mv(0, .1325), thread=(.022, .0015, .0146), fits='ps_front', src='der', fn='Closes the flow valve bore and takes the pressure hose.', note='The 24 mm hexagon is Toyota’s. The rest is scaled from its drawings or by eye.')
-L('ps_oring_union', 'Pressure port O-ring', a, (oring(.0108, .0012, n=48, k=12).translate([0, 0, .0455]), 'rubber'), FL, out=mv(0, .110), flex='ps_union ps_front', fits='ps_union ps_front', fn='Seals the union.', note='By eye.')
+L('ps_union', 'Pressure port union', a, (union, 'steel'), FL, out=mv(0, .1325), thread=(.022, .0015, .0110), fits='ps_front', src='der', fn='Closes the flow valve bore and takes the pressure hose.', note='The 24 mm hexagon is Toyota’s. The rest is scaled from its drawings or by eye.')
+L('ps_oring_union', 'Pressure port O-ring', a, (oring(.0108, .0011, .8, n=48, k=12).translate([0, 0, .0450]), 'rubber'), FL, out=mv(0, .110), flex='ps_union ps_front', fits='ps_union ps_front', fn='Seals the union.', note='By eye.')
 RV = 'Scaled from Toyota’s section of the valve to fit the bore. '
 OUTV = [mv(0, .080), mv(0, .110)]                               # the valve leaves the bore whole, then steps off its inner pieces, which line up beside it
 inner = lambda d: dict(out=mv(-.030, d), via=[mv(0, .080), mv(0, .080)])
@@ -195,13 +199,13 @@ step(a, ['ps_front_bolt', 'ps_front_bracket'], 'Undo the bolt and take off the f
 step(a, ['ps_seal'], 'Tap the shaft seal out from inside. Do not hurt the bushing.', back='Press in a new seal, the right way round.', tool='Seal puller and hammer; press to fit', src=q + '19')
 step(a, ['ps_bushing', 'ps_front'], 'What is left is the front housing with its bushing.', back='Start with the front housing. Its bushing stays in.')
 
-slim(a, .72, ps_front=.92, ps_rear=1, ps_pulley=.7)
+slim(a, .72, ps_front=1, ps_rear=1, ps_front_bracket=1, ps_pulley=.7)
 linked(a, 'nut=pulley_nut pulley shaft seal=oil_seal front_bolt=bracket_front_bolt front_bracket=bracket_front bushing=housing_front front=housing_front pin=straight_pin rotor vane snap=snap_ring cam=cam_ring side=side_plate oring_large wave=wave_washer oring_small gasket rear=housing_rear housing_bolt housing_bolt_long=housing_bolt rear_bracket=bracket_rear long_bolt=bracket_long_bolt switch=pressure_switch union=pressure_union oring_union=pressure_oring valve=flow_valve spring=flow_spring suction_bolt suction=suction_union oring_suction=suction_oring')
 
 
 def moves(say=print):
     """Turn the pump, follow the vanes and the fluid. Returns what does not work."""
-    bad = []
+    bad = grip('ps_pump')
     q_ = shapes(S, [i for i, p in PIECE.items() if p['asm'] == a and i not in ('ps_relief_seat',)])
     q_['ps_relief_seat'] = [put(geo_of('ps_relief_seat')[0][0], np.linalg.inv(S) @ PIECE['ps_relief_seat']['at'][0])]      # without its screen, whose mesh is finer than the cells below
     spin = lambda m, d: m.rotate([0, 0, float(d)])

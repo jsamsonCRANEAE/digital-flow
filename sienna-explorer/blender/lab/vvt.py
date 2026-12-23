@@ -67,9 +67,10 @@ PORT = (-.0354, -.0304, -.0246, -.0190, -.0136)                # ring grooves: d
 prof = [(0, -.0535), (.0060, -.0535), (.0066, -.0529), (.0066, -.0450), (.0080, -.0444)] + [q for z in PORT for q in ((.0080, z - .0018), (.0061, z - .0014), (.0061, z + .0014), (.0080, z + .0018))] + [(.0080, -.0066), (.0066, -.0064), (.0066, -.0042), (.0080, -.0040), (.0080, 0), (.0108, .0002), (.0108, .0024), (0, .0024)]
 sl_ = turn(prof, n=48) - U(cyl((0, 0, -.0520), (0, 0, .01), .00430, n=36), cyl((0, 0, -.06), (0, 0, -.05), .0020, n=16), [rbox((q * .0060, 0, z), (.0060, .0070, .0022), .0006, 4) for z in PORT for q in (1, -1)])
 L('ocv_sleeve', 'Oil valve sleeve', 'vvt', [(sl_, 'machined')], OV, out=.0600, fits='ocv_body', src='est', fn='Fixed tube with ring grooves: oil comes in at the middle one and leaves to the early or the late side, or back to the pan.', note='Profile from Toyota’s section (DR012N EG-54), set to a 16 mm sleeve by eye.')
-SPOOL = [(0, -.0510), (.0014, -.0510), (.0014, -.0440), (.0026, -.0424), (.0026, -.0410), (.00427, -.0406), (.00427, -.0374), (.0026, -.0368), (.0026, -.0322), (.00427, -.0316), (.00427, -.0266), (.0026, -.0258), (.0026, -.0216), (.00427, -.0210), (.00427, -.0160), (.0026, -.0154), (.0026, -.0118), (.00427, -.0112), (.00427, -.0010), (.0034, .0016), (.0034, .0050), (0, .0050)]
+SPOOL = [(0, -.0510), (.0014, -.0510), (.0014, -.0440), (.0026, -.0424), (.0026, -.0410), (.00427, -.0406), (.00427, -.0374), (.0026, -.0368), (.0026, -.0304), (.00427, -.0298), (.00427, -.0270), (.0026, -.0264), (.0026, -.0190), (.00427, -.0184), (.00427, -.0156), (.0026, -.0150), (.0026, -.0090), (.00427, -.0084), (.00427, -.0010), (.0034, .0016), (.0034, .0050), (0, .0050)]      # at rest: oil goes to the late side. Pushed in by STROKE_: to the early side
+STROKE_ = .0040
 L('ocv_spool', 'Spool valve', 'vvt', [(turn(SPOOL, n=36), 'steel')], OV, out=.1430, fits='ocv_sleeve', src='est', fn='Rod that slides in the sleeve and opens one oil path or the other.', note='Shape from Toyota’s section. Sizes by eye.')
-L('ocv_spring', 'Spool spring', 'vvt', [(spring_wire(.0030, .0004, -.0519, -.0411, 6, n=7, seg=14), 'machined')], OV, out=.1270, fits='ocv_sleeve ocv_spool', src='est', fn='Pushes the spool to the late position when no current flows.', note='By eye, from Toyota’s section.')
+L('ocv_spring', 'Spool spring', 'vvt', [(spring_wire(.0030, .0004, -.0519, -.0411, 4, n=7, seg=14), 'machined')], OV, out=.1270, fits='ocv_sleeve ocv_spool', src='est', fn='Pushes the spool to the late position when no current flows.', note='By eye, from Toyota’s section.')
 L('ocv_plunger', 'Oil valve plunger', 'vvt', [(turn([(0, .0052), (.0019, .0052), (.0019, .0165), (.0042, .0170), (.0042, .0300), (.0036, .0306), (0, .0306)], n=32), 'steel')], OV, out=.1500, fits='ocv_coil', src='est', fn='Steel core that the coil pulls against the spool.', note='Shape from Toyota’s section. Sizes by eye.')
 bob = turn([(.0046, .0062), (.0112, .0062), (.0112, .0074), (.0064, .0076), (.0064, .0326), (.0112, .0328), (.0112, .0340), (.0046, .0340)], n=48)
 wind = turn([(.0065, .0077)] + [(.0106 + .0003 * (i % 2), .0077 + i * .0248 / 36) for i in range(37)] + [(.0065, .0325)], n=48)
@@ -81,8 +82,8 @@ C_, NR = xf(u_ * .0390 + V(0, 0, .0310), z=u_, x=(0, 0, 1)), np.column_stack([u_
 neck = M.batch_hull([rbox(u_ * d + V(0, 0, .0310), (.0040, w, .0120), .0015, 5, NR) for d, w in ((.0120, .0170), (.0205, .0140))]) - cyl((0, 0, .02), (0, 0, .05), .01205, n=56)
 ear_ = M.batch_hull([cyl((0, 0, .0026), (0, 0, .0050), .0122, n=40), cyl((.0300, 0, .0026), (.0300, 0, .0050), .0078, n=32)]) + cyl((.0300, 0, .0001), (.0300, 0, .0050), .0070, n=32) - cyl((.0300, 0, -.01), (.0300, 0, .01), .0033, n=24) - cyl((0, 0, 0), (0, 0, .01), .0118, n=48)
 L('ocv_body', 'Oil valve housing', 'vvt', [(can + ear_, 'steel'), (put(sock, C_) + neck, 'black'), (put(pins, C_), 'brass')], OV, out=.2230, book='vvt/ocv', fits='ocv_sleeve ocv_coil', src='est', fn='Holds coil and connector and bolts the valve to the head.', note='One mounting ear and an upright connector, as Toyota draws them. Sizes by eye.')
-L('ocv_oring', 'Oil valve O-ring', 'vvt', [(oring(.0074, .0010, n=40, k=10).translate([0, 0, -.0063]), 'rubber')], OV, out=.0743, fits='ocv_sleeve', flex='ocv_sleeve', src='est', fn='Seals the valve in the head.', note='Place from Toyota’s section. Size by eye.')
-L('ocv_bolt', 'Oil valve bolt', 'vvt', [(screwbolt(.006, .0180, n=12), 'dark_steel')], [T @ xf((.0300, 0, .0050)) for T in OV], out=.0400, thread=(.006, .001, .0130), src='est', fn='Holds the oil control valve.', note='8 N·m is Toyota’s, for the 3.3 liter engine. Size by eye.')
+L('ocv_oring', 'Oil valve O-ring', 'vvt', [(oring(.0073, .0009, n=40, k=10).translate([0, 0, -.0063]), 'rubber')], OV, out=.0743, fits='ocv_sleeve', flex='ocv_sleeve', src='est', fn='Seals the valve in the head.', note='Place from Toyota’s section. Size by eye.')
+L('ocv_bolt', 'Oil valve bolt', 'vvt', [(screwbolt(.006, .0125, n=12), 'dark_steel')], [T @ xf((.0300, 0, .0050)) for T in OV], out=.0400, thread=(.006, .001, .0070), src='est', fn='Holds the oil control valve.', note='8 N·m is Toyota’s, for the 3.3 liter engine. Size by eye.')
 
 # ---- camshaft sensor: z out of the head, x toward the timing end ----
 SN = both_(lambda b: xf(h_(b, *SENS(b, .0830)), z=h_(b, *SENS(b, .0830)) - h_(b, *SENS(b, .0100)), x=(0, 1, 0)))
@@ -122,3 +123,36 @@ step('vvt', ['head_rear_bolt'], 'Undo the four bolts of each rear cover.', back=
 step('vvt', ['head_rear_cover', 'head_rear_gasket'], 'Take off the rear covers and gaskets.', back='Fit new gaskets and the rear covers.', src='RM1088E 14-15, 14-27' + z3, apart=True)
 step('vvt', 'ocv_filter_plug', 'Unscrew the filter plugs.', back='Tighten the plugs.', tool='19 mm socket', torque=(45, ''), src='RM1088E 14-15, 14-27' + z3)
 step('vvt', ['ocv_filter_gasket', 'ocv_filter'], 'Take off the gaskets and pull out the filters.', back='Check that the mesh is clean, push each filter into its plug and add a gasket.', src='RM1088E 14-15, 14-27' + z3, apart=True)
+
+
+def moves():
+    """Does the valve timing do its work? The vane swings 30 degrees between the walls of its housing and no further, its lock pin finds its hole, the gears mesh, and the oil valve feeds one side while it empties the other. Returns what is wrong."""
+    bad, one = [], lambda i: U([m for m, _ in kit.geo_of(i)])
+    vane, house = one('ctl_vane'), one('ctl_housing')
+    hit = lambda a: (vane.rotate([0, 0, a]) ^ house).volume() * 1e9
+    bad += [f'the vane, turned {a} degrees, rubs in its housing: {v:.1f} mm3' for a in (0, 10, 20, 30) if (v := hit(a)) > .3] + [f'nothing stops the vane at {a} degrees' for a in (-1.5, 31.5) if hit(a) < 1]
+    pin = put(one('ctl_lock_pin'), np.linalg.inv(G) @ kit.PIECE['ctl_lock_pin']['at'][0])
+    if (pin ^ house).volume() > 1e-11 or (pin.rotate([0, 0, 6]) ^ house).volume() < 1e-9:
+        bad.append('the lock pin does not reach into its hole in the housing')
+    # which ring grooves the spool joins, at rest and pushed in
+    z = np.arange(-.0400, -.0100, .0001)
+    for push, joined, apart in ((0, [(2, 3), (0, 1)], [(2, 1), (3, 4)]), (STROKE_, [(2, 1), (3, 4)], [(2, 3), (0, 1)])):
+        p = np.asarray(SPOOL)[1:-1]
+        free = np.interp(z, p[:, 1] - push, p[:, 0]) < .0040
+        part = np.cumsum(np.r_[0, np.diff(free.astype(int)) != 0])
+        at_ = lambda i: {int(q) for q in np.unique(part[free & (np.abs(z - PORT[i]) < .0011)]) if (part[free & (np.abs(z - PORT[i]) < .0011)] == q).sum() > 9}
+        nm = ('the front drain', 'the early side', 'the oil', 'the late side', 'the rear drain')
+        bad += [f'oil valve, pushed in {push * 1000:.0f} mm: {nm[i]} is shut off from {nm[k]}' for i, k in joined if not at_(i) & at_(k)] + [f'oil valve, pushed in {push * 1000:.0f} mm: {nm[i]} runs into {nm[k]}' for i, k in apart if at_(i) & at_(k)]
+    if (one('ocv_spool').translate([0, 0, -STROKE_]) ^ one('ocv_sleeve')).volume() > 2e-10 or 6.5 * .0008 > .0108 - STROKE_:
+        bad.append('the spool cannot move its whole way')
+    # driving and driven gear, over one tooth
+    for b, k, p in ((1, '', np.eye(4)), (-1, '_f', kit.ASM['controller']['places'][1])):
+        P, Q = HF[b] @ GEAR_AT(b, 1), p @ G
+        wide = turn([(.030, -.002), (.05, -.002), (.05, .0200), (.030, .0200)], n=48)
+        drive, driven = put(one('cam_ex' + k), np.linalg.inv(P) @ kit.PIECE['cam_ex' + k]['at'][0]) ^ wide, one('ctl_gear') ^ wide
+        to = np.linalg.inv(Q) @ P
+        for a in np.arange(0, 9, 1.5):
+            r = (put(drive.rotate([0, 0, a]), to) ^ driven.rotate([0, 0, -a])).volume() * 1e9
+            if r > 1.5:
+                bad.append(f'the timing gears of the {"rear" if b > 0 else "front"} bank bite into each other by {r:.1f} mm3, turned {a:.1f} degrees')
+    return bad

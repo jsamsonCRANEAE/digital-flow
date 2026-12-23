@@ -7,8 +7,8 @@ yz = lambda p, x0, x1, r=.003: splate(mm(p), x0, x1, 'yz', r)
 P2 = lambda b, st: [(b * (s * .5 + t * .8660254), s * .8660254 - t * .5) for s, t in mm(st)]      # points across a bank, (along the bore, out from it), to x and z
 bank = lambda b, st, y0, y1, r=.003: splate(P2(b, st), y0, y1, 'xz', r)
 RAIL = -.0700                                                 # face for the oil pan, scaled from RM917E 14-62
-BULK = [(.3668, .3902), (.2531, .2735), (.1476, .1699), (.0298, .0525)]      # the four walls that carry the main bearings, front to rear
-BAY = [(.0525, .1476), (.1699, .2531), (.2735, .3668)]
+BULK = [(.3678, .3892), (.2531, .2735), (.1486, .1689), (.0298, .0525)]      # the four walls that carry the main bearings, front to rear
+BAY = [(.0525, .1486), (.1689, .2531), (.2735, .3678)]
 MAIN = [.3790, .2634, .15875, .04085]
 THRUST = (.252912, .273888)                                   # faces the thrust washers rest on
 SIDEZ = [-.0276, -.0400, -.0400, -.0276]                      # height of the side bolts at each cap
@@ -16,13 +16,47 @@ CAPX = (.0436, .0645)
 DR = {1: (.3778, .2694, .1882), -1: (.2592, .1534)}           # oil drains beside the bores
 SEAL = bk(-1, .1693, .0812, .2910)                            # water seal plate, on a face that slopes 30 degrees
 FILT = V(-.1480, .2230, .0500)
-COCK = [(V(-.1370, .1050, .0545), V(-.80, .50, -.30)), (V(.1500, .3318, .1230), V(1, 0, 0))]
-PLUG = [(V(-.1226, FACE, .0474), V(0, 1, 0)), (V(-.1330, .3778, .0441), V(-.62, 0, -.78)), (V(-.0005, .0240, .1160), V(0, -1, 0))]
+COCK = [(V(-.1370, .1050, .0545), V(-.80, .50, -.30)), (V(.1580, .3318, .1230), V(1, 0, 0))]
+PLUG = [(V(-.1226, FACE, .0474), V(0, 1, 0)), (V(-.1374, .3756, .0417), V(-.8797, 0, -.4755)), (V(-.0005, .0240, .1160), V(0, -1, 0))]
 KNOCK = [bk(1, .1937, -.0690, .1880), bk(-1, .1937, -.0690, .2340)]
-TRAY = [(24.2, 343.1), (24.2, 253.6), (24.2, 166.0), (24.2, 77.0), (-24.4, 334.8), (-24.4, 275.5), (-24.4, 216.2), (-24.4, 134.5), (-24.4, 60.0)]
+TRAY = [(24.2, 343.1), (24.2, 253.6), (24.2, 166.0), (24.2, 77.0), (-24.4, 334.8), (-24.4, 275.5), (-24.4, 216.2), (-24.4, 134.5), (-24.4, 60.0), (37.7, 30.6)]
 RIM = .1907
 FR_A = [(311, 77.7), (212, 35), (184, -47), (328, -47)]       # bracket bosses, right side (y, z), and left side
 FR_B = [(276, 6), (181, 6), (181, -50), (298, -50)]
+
+# ---- passages inside: the oil route follows NCF209E EG-58, its bores are by eye. The water space round the cylinders and the main oil hole are scaled from the cross section of the 3.3 liter engine, DR012N EG-2, whose bore measures 87.5 mm on the scale of its valves ----
+GAL = V(-.0005, 0, .1160)                                     # main oil hole, over the crank from plug 3 to the front
+RETURN = (PLUG[0][0], V(-.1185, FILT[1], .0525))              # from the middle of the filter forward to plug 1
+OIL = [(V(PORT[0], FACE, PORT[1]), V(PORT[0], FILT[1], PORT[1]), .0065), (FILT + V(.0040, 0, -.0215), V(PORT[0], FILT[1], PORT[1]), .0050), (FILT + V(.0150, 0, 0), RETURN[1], .0060), (*RETURN, .0050),
+       (PLUG[1][0], GAL + V(0, PLUG[1][0][1], 0), .0050), (GAL + V(0, REAR, 0), GAL + V(0, .3795, 0), .0065), *[(V(0, y, .030), GAL + V(0, y, 0), .0030) for y in MAIN], *[(bk(b, DECK, *f), bk(b, .1000, *f), .0032) for b, f in FEED.items()]]
+DRAIN = []                                                    # oil on its way back from the heads: (points, radius)
+for b, y, q in ((1, .3778, [(.1120, .3650, .0450), (.1120, .3650, .0060), (.1290, .3640, -.0220), (.1305, .3650, -.0600)]), *[(-1, y, [(-.1000, y + .0100, .0520), (-.1000, y + .0258, .0060), (-.1034, y + .0283, -.0250), (-.1034, y + .0283, -.0600)]) for y in DR[-1]]):
+    DRAIN.append(([bk(b, DECK - .0580, .0646, y), bk(b, .1500 if b > 0 else .1350, .0646, y - .0123 * (b > 0))] + [V(*u) for u in q], .0060))
+DRAIN += [([bk(1, DECK - .0580, .0646, y), bk(1, .1150, .0630, y), bk(1, .0740, .0460, y + d)], .0070) for y, d in ((.2694, .0110), (.1882, .0030))] + [([V(.1310, .0807, -.0600), V(.1290, .0807, -.0220), V(.0950, .0807, -.0040)], .0060)]
+# the long slot in each deck is a way for oil and air, not for coolant: NCF209E EG-49 draws it with a sealing bead of its own, and RM917E 14-41 shows it open to the oil bath of the head
+DRAIN += [([bk(1, .2050, .0320, .0560), bk(1, .0820, .0320, .0560)], .0065), ([bk(-1, .2100, .0340, .3690), bk(-1, .1250, .0340, .3600), bk(-1, .0820, .0340, .3600)], .0060)]
+JR_IN, JR_OUT, J0, J1 = .0517, .0617, .0985, DECK - .0161     # water space round the cylinders: radii, bottom and top along the bore
+LONG = {1: .0485, -1: .3731}                                  # the long slot beside the last bore
+OUTLET = {1: V(.0604, 0, .1464), -1: V(-.0702, 0, .1554)}     # from the pump chamber into each bank
+BANK = lambda b: [y for n, y in Y.items() if bank_of(n) == b]
+at_bank = lambda b: np.column_stack([O(b), [0, 1, 0], A(b)])
+
+# ---- holes: x, z or x, y and thread size or radius ----
+FRONT_T = [(x, z, .006) for x, z in PUMP_10 + [(-.0364, .1108), (-.0602, .1805), (.0130, .2170), (-.0160, .2150), (.0649, .1787), (.0845, .1542), (.0667, .1171)]] + [(x, z, .008) for x, z in PUMP_12 + TENS_B[1:] + IDLE_B + [(.0316, .1366), (-.0955, .1447)]] + [(x, z, .010) for x, z in PUMP_14 + [(.0993, .0371), (-.1226, .1477), (-.1487, .1329), (-.1233, .0877), (.1291, .0399), (.1280, .0055), (.1270, -.0514), (-.1226, .1038)]]
+FRONT_D = [(-.0737, .1270, .0045), (-.0630, .1096, .0045), (.0865, .0494, .0046)]
+BELL_T = [(-.0277, .1765), (.0827, .1557), (.1365, .1077), (.1447, .0890), (.1580, -.0590), (-.1617, -.0510), (-.1715, -.0095), (-.1602, .0772)]
+BELL_P = [(-.1685, .0173), (.0488, .1608)]
+PAN_T = [(.1338, .0462), (.1212, .1002), (.1078, .1487), (.1207, .2302), (.1207, .3082), (.1101, .3876), (-.1333, .0483), (-.1207, .1020), (-.1078, .1487), (-.1078, .2499), (-.1207, .3222), (-.1124, .3900)]
+PAN_P = [(.1431, .0330), (-.1073, .3736)]
+PIN_F = PUMP_PIN + [(.0240, .2006), (-.0642, .1224)]
+SIDE_T = [((.1345, y / 1000, z / 1000), .010) for y, z in FR_A] + [((-.1340, y / 1000, z / 1000), .010) for y, z in FR_B] + [((.1500, .0510, .1230), .010), ((.1310, .1000, .0020), .008), ((.1310, .1560, .0020), .008), ((.1500, .1090, .1288), .006), ((.1500, .1660, .1200), .006), ((.1500, .1090, .0444), .006),
+          ((-.1560, .3640, .1220), .010), ((-.1360, .3465, .0710), .008), ((-.1320, .3700, -.0020), .008), ((-.1310, .1420, -.0030), .008), ((-.1560, .0865, .1190), .010), ((-.1320, .2840, .0380), .006), ((-.1500, .3890, .0690), .008)]
+SEAL_S = [SEAL + A(-1) * s for s in (-.0294, .0294)]
+DEEP = {.006: .0140, .008: .0180, .010: .0220, .012: .0220}
+TAPPED = [((x, FACE, z), (0, 1, 0), d, DEEP[d]) for x, z, d in FRONT_T] + [((x, REAR, z), (0, -1, 0), .012, .0220) for x, z in BELL_T] + [((x, BACK, z), (0, -1, 0), .006, .0140) for x, z in RET6]
+TAPPED += [((x, y, RAIL), (0, 0, -1), .008, .0180) for x, y in PAN_T] + [(p, (np.sign(p[0]), 0, 0), d, .0150 if p[1:] == (.298, -.05) else {.010: .0200}.get(d, DEEP[d])) for p, d in SIDE_T] + [((x / 1000, y / 1000, RIM), (0, 0, 1), .006, .0140) for x, y in TRAY]
+TAPPED += [(bk(b, DECK, *HEXB[b]), A(b), .008, .0180) for b in (1, -1)] + [(bk(b, DECK - .0250, t, y), A(b), .011, .0520) for b in (1, -1) for t, y in HB[b]] + [(p, O(-1), .008, .0180) for p in SEAL_S] + [(p, -O(b), .012, .0160) for p, b in zip(KNOCK, (1, -1))]
+PLUGGED = [(p, d, .018, .0125 if k < 2 else .0160) for k, (p, d) in enumerate(PLUG)] + [(p, d, .013, .0130) for p, d in COCK] + [(FILT, (-1, 0, 0), .020, .0200)]      # threads at the mouth of a passage
 
 # ---- the casting ----
 front = [(-49, 227.6), (49, 227.6), (184, 149), (184, 127.5), (168, 127.5), (145, 86), (141.5, 60), (141.5, -56), (146.5, -61), (146.5, -74), (-129, -74), (-143.2, -67), (-143.2, 44), (-145, 84), (-172.7, 129), (-182.8, 148)]
@@ -50,23 +84,38 @@ for F, x in ((FR_A, .1345), (FR_B, -.1340)):                   # flat frames for
         n = V(-(c - a)[1], (c - a)[0]) / np.linalg.norm(c - a) * .0042
         body.append(splate([a + n, c + n, c - n, a - n], *sorted((x * .86, x * .985)), 'yz', .0015))
 body += [yz([(70, 7), (398, 7), (398, -2), (70, -2)], .110, .1290), yz([(66, 8), (328, 8), (328, -1), (66, -1)], -.1285, -.110), yz([(330, 62), (398, 62), (398, 36), (240, 36), (240, 62)], -.1290, -.100, .010)]      # stiffening beams, and the oil gallery up to the filter
-body += [scyl((.105, y, .1230), (.1500, y, .1230), .0110, .0100) for y in (.0510, .3318)] + [scyl((.100, y, .0020), (.1310, y, .0020), .0082) for y in (.1000, .1560)]
+body += [scyl((.105, y, .1230), (x, y, .1230), r, r - .0010) for y, x, r in ((.0510, .1500, .0110), (.3318, .1580, .0130))] + [scyl((.100, y, .0020), (.1310, y, .0020), .0082) for y in (.1000, .1560)]
 body += [scyl((-.090, y, z), (x, y, z), r) for y, z, x, r in ((.3640, .1220, -.1560, .0105), (.3465, .0710, -.1360, .0100), (.3700, -.0020, -.1320, .0100), (.1420, -.0030, -.1310, .0105), (.0865, .1190, -.1560, .0105), (.2840, .0380, -.1320, .0072), (.3890, .0690, -.1500, .0095))]
 body += [sbox(bk(1, DECK - .0140, .0110, HEXB[1][1]), (.0240, .0150, .0340), .0050, np.column_stack([O(1), [0, 1, 0], A(1)]))]                  # lug for the recessed bolt of the right head
 body += [scyl(FILT + V(.0500, 0, 0), FILT, .0360, .0395), scyl(SEAL + O(-1) * -.0300, SEAL, .0250, .0266), *[scyl(SEAL + O(-1) * -.0200 + A(-1) * s, SEAL + A(-1) * s, .0080) for s in (-.0294, .0294)]]
-body += [scyl(p - d / np.linalg.norm(d) * .045, p, .0140, .0122) for p, d in COCK[:1]] + [scyl(PLUG[1][0] - V(-.62, 0, -.78) * .030, PLUG[1][0], .0150, .0135)]
-body += [yz([(76, 40), (172, 40), (172, 134), (76, 134)], .090, .1500, .008), *[scyl((.110, y, z), (.1500, y, z), .0095) for y, z in ((.1090, .1288), (.1660, .1200), (.1090, .0444))]]      # housing of the water inlet
+body += [scyl(p - d / np.linalg.norm(d) * .045, p, .0140, .0122) for p, d in COCK[:1]] + [scyl(PLUG[1][0] - PLUG[1][1] * .030, PLUG[1][0], .0150, .0135)]
+body += [yz([(76, 40), (172, 40), (172, 134), (76, 134)], .090, .1500, .008), *[scyl((.110, y, z), (.1500, y, z), .0095) for y, z in ((.1090, .1288), (.1660, .1200), (.1090, .0444))]]      # housing of the square opening, most likely for the exhaust gas cooler No. 1 (RM915E 14-155, a Camry page; place inferred)
 body += [yz([(76, 124), (172, 124), (172, 170), (76, 170)], .100, .1420, .006)]
 for x, z, y in ((-122.6, 147.7, 366), (-122.6, 92, 366), (-148.7, 132.9, 372), (128, 92.5, 370), (-122.6, 20.4, 368), (-122.6, 47.4, 368), (129, 40, 372), (127, -51.4, 374), (-119, -40, 374)):
     body.append(scyl((x / 1000, y / 1000, z / 1000), (x / 1000, .4020, z / 1000), .0110 if abs(x) < 140 else .0118))
+body += [srod(*OIL[0][:2], .0112)] + [srod(p, q, r_ + .0050) for pts, r_ in DRAIN[:3] for p, q in zip(pts, pts[1:])]
+body += [scyl(bk(b, .0925, 0, y), bk(b, DECK - .0100, 0, y), .0660) for n, y in Y.items() for b in (bank_of(n),)]      # wall round the water space
+body += [scyl((-.0135, .3500, .1637), (-.0135, .3900, .1637), .0290)]      # roof over the eye of the water pump
+body += [sbox(bk(b, .2080, .0755, y), (.0150, .0160, .0270), .0025, at_bank(b)) for b, y in ((1, .2294), (-1, .3140), (-1, .1040))]      # three stubby lugs under the edge of the deck
 body += [srod(bk(b, .110, .0605, y), bk(b, .212, .0635, y), .0030) for b in (1, -1) for y in ((.3080, .2280, .1300) if b > 0 else (.3300, .2030, .1000, .0560))]
 body += [splate([(x, y) for y, x in mm([(22, -34.6), (22, 45), (54, 45), (66, 34.6), (338, 34.6), (358, 27), (368, 12), (370.5, 0), (368, -12), (358, -27), (338, -34.6)])], .120, .1930, 'xy', .002)]
 
 arch = [(96 * math.cos(a), 96 * math.sin(a)) for a in np.radians(np.linspace(18, 162, 19))]
 room = mm([(109.5, -85), (109, -12), (104, 12)] + arch + [(-104, 12), (-109, -12), (-109.5, -85)])
-hollow = [splate(room, a, c, 'xz', .007) for a, c in BAY]
-hollow += [splate(mm([(-49.8, 229), (-41.5, 218.5), (-34, 203.5), (-34, 193), (34, 193), (34, 203.5), (41.5, 218.5), (49.8, 229)]), 0, .3778, 'xz', .001), sbox((0, .3745, .1960), (.0600, .0070, .0400), .002)]
-hollow += [splate([(x, y) for y, x in mm([(30, -25), (30, 23.6), (336, 23.6), (352, 16), (358.6, 8), (358.6, -16), (346, -25)])], .1580, .23, 'xy', .0025), sbox((.0800, .0300, .2000), (.0900, .0530, .0500), .003)]
+def plan(a, c):
+    """Edge of a crankcase opening seen from below: narrower toward the walls, so that it clears the pan bolts (RM917E 14-62)."""
+    q = [(.0950, a - .001), (.0950, a + .0015), (.1030, a + .0085), (.1115, a + .0300), (.1115, c - .0300), (.1030, c - .0085), (.0950, c - .0015), (.0950, c + .001)]
+    return splate(q + [(-x, y) for x, y in q[::-1]], -.12, .20, 'xy', .0005)
+
+
+# metal that no dry pocket may take: 4 mm round water, oil and the long head bolts
+guard = [meet(join([scyl(bk(b, J0 - .0045, 0, y), bk(b, .25, 0, y), JR_OUT + .0045) for y in BANK(b)], k=.001), sbox((0, .2110, .15), (.5, .3656, .4), .001)) for b in (1, -1)]
+guard += [sbox(bk(b, .2065, .0263, LONG[b]), (.0560, .0315, .0380), .004, at_bank(b)) for b in (1, -1)] + [scyl(p + V(0, .3560, 0), p + V(0, .42, 0), .0192) for p in OUTLET.values()]
+bolts_ = [scyl(bk(b, .1400, t, y), bk(b, .25, t, y), .0100) for b in (1, -1) for t, y in HB[b]] + [scyl(p, q, r_ + .0042, e=.0005) for p, q, r_ in OIL]
+hollow = [meet(splate(room, a, c, 'xz', .007), plan(a, c)) for a, c in BAY]
+hollow += [splate(mm([(-49.8, 229), (-41.5, 218.5), (-34, 203.5), (-34, 193), (34, 193), (34, 203.5), (41.5, 218.5), (49.8, 229)]), 0, .3778, 'xz', .001)]
+wet = [meet(splate([(x, y) for y, x in mm([(30, -25), (30, 23.6), (336, 23.6), (352, 16), (358.6, 8), (358.6, -16), (346, -25)])], .1580, .23, 'xy', .0025), splate(mm([(-14, 157), (14, 157), (26, 172), (26, 232), (-26, 232), (-26, 172)]), 0, .42, 'xz', .002))]      # tunnel to the pump
+hollow += [sbox((.0800, .0300, .2000), (.0900, .0530, .0500), .003)]
 FP = [(4.5, [(123, 118), (129, 122), (135, 123), (150, 149), (152, 153), (151, 155), (48, 215), (46, 220), (29, 220), (28, 217), (31, 215), (101, 174), (104, 168), (104, 151)]), (10, [(57, 182), (62, 184), (62, 189), (32, 207), (27, 206), (28, 202)]), (32, [(78, 161), (82, 161), (88, 170), (88, 173), (75, 181), (69, 173), (69, 170)]),
       (13, [(106, 123), (110, 126), (98, 149), (98, 160), (95, 162), (92, 160), (92, 151), (84, 145), (84, 136)]), (15, [(59, 65), (75, 65), (79, 66), (116, 89), (120, 102), (78, 126), (76, 124), (75, 111), (66, 106), (48, 76), (52, 71)]), (12, [(100, 48), (102, 48), (122, 62), (125, 69), (125, 78), (122, 82), (91, 64), (91, 60)]),
       (15, [(-38, 74), (4, 83), (11, 88), (17, 86), (23, 79), (36, 78), (40, 81), (59, 113), (59, 117), (54, 120), (28, 125), (20, 128), (6, 117), (-6, 113), (-25, 114), (-32, 105), (-40, 104), (-44, 109), (-44, 117), (-48, 120), (-51, 117), (-51, 108), (-55, 101), (-40, 76)]),
@@ -75,24 +124,37 @@ FP = [(4.5, [(123, 118), (129, 122), (135, 123), (150, 149), (152, 153), (151, 1
       (15, [(-98, 45), (-64, 64), (-53, 76), (-67, 102), (-70, 102), (-110, 87), (-118, 77), (-118, 67), (-110, 61), (-102, 47)]), (12, [(-132, 112), (-129, 112), (-126, 115), (-126, 137), (-130, 140), (-137, 134), (-140, 125)]),
       (15, [(-23, 124), (-2, 126), (13, 134), (20, 142), (24, 152), (34, 158), (44, 147), (52, 159), (65, 162), (58, 172), (46, 183), (37, 190), (20, 199), (1, 203), (-21, 203), (-38, 195), (-51, 177), (-51, 159), (-55, 158), (-55, 153), (-57, 147), (-62, 142), (-70, 140), (-47, 129)]),
       (4, [(-92, -42), (-90, -10), (-83, 14), (-72, 34), (-64, 43), (-51, 53), (-65, 54), (-90, 38), (-98, 28), (-98, 14), (-112, -7), (-112, -18), (-108, -30), (-100, -37)]), (6, [(-127, -77), (-122, -77), (-122, -64), (-120, -62), (-110, -61), (-108, -54), (-109, -41), (-138, -8), (-150, 0), (-150, -77)]), (6, [(151, -77), (123, -77), (123, -64), (134, -61), (139, -54), (136, -38), (136, -10), (140, 22), (151, 22)])]
-hollow += [splate(mm(q), FACE - d / 1000, .42, 'xz', .0016) for d, q in FP]
-hollow += [scyl((-.0135, FACE - .0130, .1637), (-.0135, .42, .1637), .0343), scyl((-.0135, .3655, .1637), (-.0135, .42, .1637), .0240), scyl((.0604, .3600, .1464), (.0604, .42, .1464), .0150), scyl((-.0702, .3600, .1554), (-.0702, .42, .1554), .0150)]
+face_ = [splate(mm(q), FACE - d / 1000, .42, 'xz', .0016) for d, q in FP]
+wet += [face_.pop(11), scyl((-.0135, FACE - .0130, .1637), (-.0135, .42, .1637), .0343), scyl((-.0135, .3500, .1637), (-.0135, .42, .1637), .0240)] + [scyl(p + V(0, y, 0), p + V(0, .42, 0), .0150) for p, y in zip(OUTLET.values(), (.3870, .3560))]      # chamber of the water pump, its eye, and the two outlets
+hollow += face_
 RP = [(7.5, [(-98, 52), (-103, 56), (-148, 134), (-153, 137), (-144, 148), (-132, 154), (-115, 156), (-98, 151), (-85, 150), (-61, 163), (-48, 167), (-18, 114), (-18, 96)]), (6, [(15, 112), (12, 124), (5, 130), (-6, 133), (-23, 162), (-14, 172), (-1, 172), (8, 164), (27, 160), (24, 156), (24, 120)]),
       (14, [(46, 92), (15, 111), (25, 120), (25, 156), (30, 161), (37, 159), (46, 151), (52, 151), (58, 155), (68, 155), (72, 148), (79, 143)]), (14, [(92, 64), (53, 88), (86, 138), (96, 133), (110, 121), (124, 103), (108, 81), (106, 74)]), (14, [(149, 2), (119, 2), (111, 32), (98, 57), (136, 81), (140, 76), (140, 54), (148, 24)]),
       (14, [(-126, 6), (-156, 6), (-160, 8), (-157, 21), (-162, 32), (-156, 55), (-150, 60), (-142, 62), (-110, 47), (-120, 10)]), (3, [(-162, -4), (-165, 2), (-161, 8), (-121, 6), (-122, -2)]), (8.5, [(-131, -61), (-143, -61), (-148, -52), (-150, -44), (-163, -33), (-163, -18), (-160, -13), (-123, -13), (-112, -22), (-111, -37), (-118, -45), (-127, -48)]),
       (8.5, [(143, -61), (128, -60), (127, -48), (117, -45), (109, -32), (110, -24), (119, -15), (125, -13), (150, -14), (150, -53)]), (3, [(121, -14), (121, -4), (150, -5), (149, -13)]), (3, [(-16, 96), (-18, 114), (-46, 163), (-41, 169), (-30, 162), (-24, 163), (-5, 131), (5, 129), (14, 114), (2, 101), (-8, 101)]),
       (2.5, [(120, -14), (119, 5), (108, 38), (92, 63), (15, 110), (2, 101), (-8, 101), (-98, 51), (-102, 54), (-116, 28), (-122, -4), (-122, -13), (-112, -20), (-112, -80), (112, -80), (112, -20)]), (3, [(108, 73), (108, 79), (124, 102), (133, 94), (133, 87)])]
-hollow += [splate(mm(q), -.01, REAR + d / 1000, 'xz', .0016) for d, q in RP]
-hollow += [meet(yz([(85, 50), (152, 50), (161, 60), (161, 117), (155, 124), (85, 124)], .1000, .2, .003), bank(1, [(40, 53.5), (230, 53.5), (230, 160), (40, 160)], .05, .20))]      # water inlet, open as far as the wall of bore 5
+hollow += [splate(mm(q), -.01, REAR + d / 1000, 'xz', .0016) for d, q in RP] + [splate(mm([(79.7, 117.8), (85.6, 126.5), (94.7, 126.5), (100, 118), (110, 118), (116, 110), (114, 102), (108, 100), (108, 94), (98.6, 92.3), (94, 100), (83, 102)]), .0200, .0460, 'xz', .003)]
+wet += [meet(yz([(85, 50), (152, 50), (161, 60), (161, 117), (155, 124), (85, 124)], .1000, .2, .003), bank(1, [(40, 53.5), (230, 53.5), (230, 160), (40, 160)], .05, .20))]      # the square opening, into the water space beside bore 5
 extra = [scyl((x / 1000, y / 1000, .150), (x / 1000, y / 1000, .1930), .0100, e=.0010) for x, y in TRAY] + [scyl((-.0314, .3671, .150), (-.0314, .3671, .1930), .0105)] + [scyl((.0602, .0437, .150), (.0602, .0437, .1810), .0124)]
 extra += [scyl(p - O(b) * -.0160, p, .0150, .0135) for p, b in zip(KNOCK, (1, -1))]
 extra += [scyl((-.1034, y, -.0720), (-.1000, y, .0200), .0125) for y in (.1814, .2877)] + [scyl((-.0005, .0240, .1160), (-.0005, .0420, .1160), .0150)]
+extra += [srod(bk(b, .1450, *f), bk(b, .1900, *f), .0080) for b, f in FEED.items()] + [scyl((-.0945, .3800, .0715), (-.0945, .4020, .0715), .0092)]      # rib round the oil hole of each head, and the drilled boss in the front pocket
+extra += [scyl((x, y, -.0720), (x, y, RAIL + .0230), .0085) for x, y in PAN_T] + [scyl((x, REAR - .0020, z), (x, REAR + .0250, z), .0095) for x, z in BELL_T] + [scyl(bk(b, DECK - .0230, *HEXB[b]), bk(b, DECK + .0030, *HEXB[b]), .0085) for b in (1, -1)]      # metal round the threads
 extra += [sbox((0, y, .1600), (.0470, .0040, .0080), .0015) for y in (.1150, .2050, .2950)]
-form = join(cut(join(body, k=.007), hollow, k=.0030), extra, k=.0045)
+form = join(cut(join(body, k=.007), [cut(join(hollow, k=.0005), join(guard + bolts_, k=0), k=.0020), cut(join(wet, k=.0005), join(bolts_, k=0), k=.0020)], k=.0030), extra, k=.0045)
 raw = cast(form, h=.0021, tol=.00028)
 
+def jacket(b):
+    """Water space of one bank: a sleeve round every cylinder, joined between them, with its way in from the pump. It keeps 4 mm from threaded holes, from the main oil hole below it and from the tunnel to the pump."""
+    ys, u = BANK(b), OUTLET[b]
+    q = [scyl(bk(b, J0, 0, y), bk(b, J1, 0, y), JR_OUT, e=.0030) for y in ys] + [scyl(bk(b, J0, t, (y + z) / 2), bk(b, J1, t, (y + z) / 2), .0075) for y, z in zip(ys, ys[1:]) for t in (-.0230, .0230)]
+    q += [scyl(u + V(0, .3700 if b > 0 else .3480, 0), u + V(0, .3890 if b > 0 else .3600, 0), .0146)]
+    stay = [scyl(bk(b, .07, 0, y), bk(b, .25, 0, y), JR_IN) for y in ys] + [sbox(bk(b, .15, 0, (y + z) / 2), (.0190, .0200, .2000), .0010, at_bank(b)) for y, z in zip(ys, ys[1:])] + [srod(p, q, r_ + .0042) for p, q, r_ in OIL if p[1] != REAR] + [srod(p, q, r_ + .0042) for pts, r_ in DRAIN for p, q in zip(pts, pts[1:])] + [scyl(GAL, GAL + V(0, .42, 0), .0110), splate(mm([(-18, 152), (18, 152), (30.5, 170), (30.5, 240), (-30.5, 240), (-30.5, 170)]), .0250, .3480, 'xz', .001)] + [scyl(V(*p) + unit(d) * .01, V(*p) - unit(d) * (l + .0040), c / 2 + .0036, e=.0020) for p, d, c, l in TAPPED if c != .011]
+    return meet(cut(join(q, k=.0025), join(stay, k=0), k=.0015), sbox((0, .2110, .15), (.6, .3600, .4), .001))
+
+
 # ---- machining: trim to the finished faces, then drill ----
-blk = e.thin(raw, 13000)
+blk = e.thin(raw, 14000)
+JACKET = [e.thin(cast(jacket(b), h=.0022, tol=.0003), 3500) for b in (1, -1)]
 for b in (1, -1):
     blk = blk.trim_by_plane((-A(b)).tolist(), -DECK)
 for n_, d_ in (((0, -1, 0), -FACE), ((0, 1, 0), REAR), ((0, 0, 1), RAIL), ((0, 0, -1), -.2274)):
@@ -103,67 +165,51 @@ seat = [(-78, 0), (78, 0), (78, -11.3), (85, -11.3), (85, -90), (-85, -90), (-85
 pad = turn([(.0320, THRUST[0]), (.0428, THRUST[0]), (.0434, THRUST[0] + .0006), (.0434, THRUST[1] - .0006), (.0428, THRUST[1]), (.0320, THRUST[1])], (0, 0, 0), (0, 1, 0), 72).trim_by_plane([0, 0, 1], 0)
 drill = lambda p, d, r, deep, c=.0006, n=12: turn([(0, -deep), (r, -deep), (r, -c), (r + c + .0004, .0004), (0, .0004)], p, d, n)
 DOWEL = [bk(b, DECK, *HB[b][i]) for b in (1, -1) for i in (0, 3)]
-bore = [U(cyl(bk(bank_of(n), .0400, 0, y), bk(bank_of(n), .0945, 0, y), .0447, n=48), turn([(0, .0940), (.0459, .0940), (.0459, DECK - .0005), (.0465, DECK + .0002), (0, DECK + .0002)], bk(bank_of(n), 0, 0, y), A(bank_of(n)), 48)) for n, y in Y.items()]
+bore = [U(cyl(bk(bank_of(n), .0800, 0, y), bk(bank_of(n), .0945, 0, y), .0447, n=48), turn([(0, .0940), (.0459, .0940), (.0459, DECK - .0005), (.0465, DECK + .0002), (0, DECK + .0002)], bk(bank_of(n), 0, 0, y), A(bank_of(n)), 48)) for n, y in Y.items()]
 def deckcut(b, cs, s0, s1):
     """Outline (t across the bank, y along the crank) cut straight down the bore direction from s1 to s0."""
     return (cs if b > 0 else cs.mirror([1, 0])).extrude(s1 - s0).transform(np.column_stack([O(b) * b, [0, 1, 0], A(b), A(b) * s0]))
 
 
 def slots(b):
-    """Water slots in the deck: curved ones on both sides of every bore, triangles between the bores, half triangles at the ends, and one long slot beside the last bore."""
-    c = [y for n, y in Y.items() if bank_of(n) == b]
+    """Slots in the deck: curved ones on both sides of every bore, triangles between the bores and half triangles at the ends, all for water, and last the long one beside the last bore, for oil and air. Each is (outline, corner radius, depth)."""
+    c = BANK(b)
     bow = [(r * math.cos(a), r * math.sin(a)) for r, q in ((.0508, (9, 22, 35)), (.0573, (35, 22, 9))) for a in np.radians(q)]
-    q = [[(s * x, y + u * z) for x, z in bow] for y in c for s in (1, -1) for u in (1, -1)]
-    q += [[(s * .0170, y), (s * .0305, y - .0082), (s * .0305, y + .0082)] for y in (max(c) - .05275, min(c) + .05275) for s in (1, -1)]
-    q += [[(s * .0140, y + g * .0055), (s * .0265, y + g * .0055), (s * .0265, y - g * .0060)] for y, g in ((max(c) + .0510, 1), (min(c) - .0510, -1)) for s in (1, -1)]
-    y = .0479 if b > 0 else .3751
-    q += [[(.0023, y - .01175), (.0503, y - .01175), (.0503, y + .01175), (.0023, y + .01175)]]
-    rnd = lambda p, r: outline(p).offset(-r, m3.JoinType.Round, 2., 12).offset(r, m3.JoinType.Round, 2., 12)
-    return U([deckcut(b, rnd(p, r), DECK - .0200, DECK + .01) for p, r in zip(q, [.0028] * 12 + [.0012] * 8 + [.0050])])
+    q = [([(s * x, y + u * z) for x, z in bow], .0028, .0200) for y in c for s in (1, -1) for u in (1, -1)]
+    q += [([(s * .0170, y), (s * .0305, y - .0082), (s * .0305, y + .0082)], .0012, .0200) for y in (max(c) - .05275, min(c) + .05275) for s in (1, -1)]
+    q += [([(s * .0140, y + g * .0055), (s * .0265, y + g * .0055), (s * .0265, y - g * .0060)], .0012, .0200) for y, g in ((max(c) + .0510, 1), (min(c) - .0510, -1)) for s in (1, -1)]
+    y = LONG[b]
+    return q + [([(.0023, y - .01175), (.0503, y - .01175), (.0503, y + .01175), (.0023, y + .01175)], .0050, .0225)]
 
 
-FRONT_T = [(x, z, .006) for x, z in PUMP_10 + [(-.0364, .1108), (-.0602, .1805), (.0649, .1787), (.0130, .2170), (-.0160, .2150), (.0845, .1542), (.0667, .1171)]] + [(x, z, .008) for x, z in PUMP_12 + TENS_B[1:] + [(.0316, .1366), (-.0955, .1447), (.0993, .0371)]] + [(x, z, .010) for x, z in PUMP_14 + [(-.1226, .1477), (-.1487, .1329), (-.1233, .0877), (.1291, .0399), (.1280, .0055), (.1270, -.0514), (-.1226, .1038)]]
-FRONT_D = [(-.0043, .2164, .0050), (.0210, .2090, .0045), (-.0737, .1270, .0045), (-.0630, .1096, .0045), (.0865, .0494, .0046)]
-BELL_T = [(-.0277, .1765), (.0827, .1557), (.1365, .1077), (.1447, .0890), (.1580, -.0590), (-.1617, -.0510), (-.1715, -.0095), (-.1602, .0772)]
-BELL_P = [(-.1685, .0173), (.0488, .1608)]
-PAN_T = [(.1338, .0462), (.1212, .1002), (.1078, .1487), (.1207, .2302), (.1207, .3082), (.1101, .3876), (-.1333, .0483), (-.1207, .1020), (-.1078, .1487), (-.1078, .2499), (-.1207, .3222), (-.1124, .3900)]
-PAN_P = [(.1431, .0330), (-.1073, .3736)]
-PIN_F = [(.0928, .0276), (-.1193, -.0080), (.0240, .2006), (-.0642, .1224)]
-SIDE_T = [((.1345, y / 1000, z / 1000), .010) for y, z in FR_A] + [((-.1340, y / 1000, z / 1000), .010) for y, z in FR_B] + [((.1500, .0510, .1230), .010), ((.1310, .1000, .0020), .008), ((.1310, .1560, .0020), .008), ((.1500, .1090, .1288), .006), ((.1500, .1660, .1200), .006), ((.1500, .1090, .0444), .006),
-          ((-.1560, .3640, .1220), .010), ((-.1360, .3465, .0710), .010), ((-.1320, .3700, -.0020), .008), ((-.1310, .1420, -.0030), .008), ((-.1560, .0865, .1190), .010), ((-.1320, .2840, .0380), .006), ((-.1500, .3890, .0690), .008)]
-SEAL_S = [SEAL + A(-1) * s for s in (-.0294, .0294)]
-unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
 hole = lambda c, p, d: put(c, xf(p, z=unit(d)))
 SEATS = [V(p[0] * .1190 / .1290, p[1], p[2]) if p[0] > 0 and p[1] == MAIN[2] else p for p in SB]      # the seat of the one short side bolt lies deeper
 GUIDE = (V(-.1290, .3072, -.0262), V(-.61, 0, .79))            # socket for the dipstick's guide tube
 MBORE = .033004
 arches = [half_(.0905, FRONT, .45, -.0218), half_(.10875, -.01, BACK, -.0280)]
-T6, T8, T10, T12 = tap(.006, .0140), tap(.008, .0180), tap(.010, .0220), tap(.012, .0220)
-TAP = {.006: T6, .008: T8, .010: T10, .012: T12}
-cuts = bore + arches + [slots(1), slots(-1), ext(outline(mm(seat)), -.01, .45, 'xz'), cyl((0, -.01, 0), (0, .45, 0), MBORE, n=96)]
-cuts += [hole(TAP[d], (x, FACE, z), (0, 1, 0)) for x, z, d in FRONT_T] + [drill((x, FACE, z), (0, 1, 0), r, .0260) for x, z, r in FRONT_D] + [drill((x, FACE, z), (0, 1, 0), .00198, .0062, .0003, 8) for x, z in PIN_F]
+TAP = {(d, l): tap(d, l, {.011: 10, .012: 8, .013: 10, .018: 14, .020: 14}.get(d, 7), 1.0 if d < .011 else 1.4) for _, _, d, l in TAPPED + PLUGGED}
+cuts = bore + arches + [deckcut(b, outline(p).offset(-r, m3.JoinType.Round, 2., 12).offset(r, m3.JoinType.Round, 2., 12), DECK - h, DECK + .01) for b in (1, -1) for p, r, h in slots(b)] + [ext(outline(mm(seat)), -.01, .45, 'xz'), cyl((0, -.01, 0), (0, .45, 0), MBORE, n=96)]
+cuts += [hole(TAP[d, l], p, z) for p, z, d, l in TAPPED + PLUGGED] + JACKET
+cuts += [cyl(p, q, r_, n=12) for p, q, r_ in OIL] + [q for pts, r_ in DRAIN for q in [cyl(a, c, r_, n=10) for a, c in zip(pts, pts[1:])] + [ball(a, r_ * 1.03, 10) for a in pts[1:-1]]]
+cuts += [cyl(p - unit(d) * a, p - unit(d) * c, .0040, n=14) for (p, d), a, c in zip(COCK, (.0120, .0120), (.0400, .0180))] + [cyl(COCK[0][0] - unit(COCK[0][1]) * .0370, bk(-1, .1290, .0535, .0850), .0040, n=14)]      # from the drain cocks into the water space
+cuts += [drill((x, FACE, z), (0, 1, 0), r, .0260) for x, z, r in FRONT_D] + [drill((x, FACE, z), (0, 1, 0), .00198, .0062, .0003, 8) for x, z in PIN_F] + [drill((-.0945, FACE, .0715), (0, 1, 0), .0045, .0090)]
 cuts += [drill((PORT[0], FACE, PORT[1]), (0, 1, 0), .0065, .0300), cyl((PORT[0], FACE - .0017, PORT[1]), (PORT[0], .45, PORT[1]), .0128, n=40)]
-cuts += [hole(T12, (x, REAR, z), (0, -1, 0)) for x, z in BELL_T] + [drill((x, REAR, z), (0, -1, 0), .00498, .0112) for x, z in BELL_P] + [hole(T6, (x, BACK, z), (0, -1, 0)) for x, z in RET6] + [drill((x, BACK, z), (0, -1, 0), .00198, .0062, .0003, 8) for x, z in RET_PIN]
-cuts += [hole(T8, (x, y, RAIL), (0, 0, -1)) for x, y in PAN_T] + [drill((x, y, RAIL), (0, 0, -1), .00198, .0062, .0003, 8) for x, y in PAN_P] + [drill((x, y, RAIL), (0, 0, -1), r, .0500) for x, y, r in ((.1310, .0807, .0080), (.1307, .3661, .0072), (-.1034, .1814, .0090), (-.1034, .2877, .0090))]
-cuts += [hole(TAP[d], p, (np.sign(p[0]), 0, 0)) for p, d in SIDE_T] + [cyl(p, V(*p) * V(1.12, 1, 1), .0126, n=14) for p, d in SIDE_T] + [drill((.1345, y, .0028), (1, 0, 0), .00198, .0062, .0003, 8) for y in (.2010, .3210)]
+cuts += [drill((x, REAR, z), (0, -1, 0), .00498, .0112) for x, z in BELL_P] + [drill((x, BACK, z), (0, -1, 0), .00198, .0062, .0003, 8) for x, z in RET_PIN]
+cuts += [drill((x, y, RAIL), (0, 0, -1), .00198, .0062, .0003, 8) for x, y in PAN_P] + [drill((x, y, RAIL), (0, 0, -1), r, .0110) for x, y, r in ((.1310, .0807, .0080), (.1307, .3661, .0072), (-.1034, .1814, .0090), (-.1034, .2877, .0090))]
+cuts += [cyl(p, V(*p) * V(1.12, 1, 1), .0126, n=14) for p, d in SIDE_T] + [drill((.1345, y, .0028), (1, 0, 0), .00198, .0062, .0003, 8) for y in (.2010, .3210)]
 cuts += [U(cyl(p - V(np.sign(p[0]) * .06, 0, 0), p, .0045, n=14), cyl(p, p + V(np.sign(p[0]) * .05, 0, 0), .0106, n=24)) for p in SEATS]
-cuts += [hole(T8, bk(b, DECK, *HEXB[b]), A(b)) for b in (1, -1)]
-cuts += [q for b in (1, -1) for t, y in HB[b] for q in (drill(bk(b, DECK, t, y), A(b), .0059, .0260), hole(tap(.011, .0520, 12), bk(b, DECK - .0250, t, y), A(b)))] + [cyl(p - A(b) * .0100, p + A(b) * .01, .0080, n=36) for p, b in zip(DOWEL, (1, 1, -1, -1))]
-cuts += [drill(bk(b, DECK, .0646, y), A(b), .0085, .0600, n=24) for b in (1, -1) for y in DR[b]] + [drill(bk(b, DECK, -.0608, y), A(b), .0036, .0220) for b, q in ((1, (.3757, .0845)), (-1, (.3383, .1278, .0471))) for y in q]
+cuts += [drill(bk(b, DECK, t, y), A(b), .0059, .0260) for b in (1, -1) for t, y in HB[b]] + [cyl(p - A(b) * .0100, p + A(b) * .01, .0080, n=36) for p, b in zip(DOWEL, (1, 1, -1, -1))]
+cuts += [drill(bk(b, DECK, .0646, y), A(b), .0085, .0600, n=24) for b in (1, -1) for y in DR[b]] + [drill(bk(b, DECK, *f), A(b), .0032, .0100) for b, f in FEED.items()] + [drill(bk(b, DECK, -.0608, y), A(b), .0036, .0220) for b, q in ((1, (.3757,)), (-1, (.3383, .0471))) for y in q]
 cuts += [cyl((s * x, y, -.01), (s * x, y, .0395), .0046, n=16) for y in MAIN for x in CAPX for s in (1, -1)] + [turn([(0, -.002), (.0060, -.002), (.0060, 0), (.0046, .0014), (0, .0014)], (s * x, y, 0), n=16) for y in MAIN for x in CAPX for s in (1, -1)]
-cuts += [cyl((0, y, .030), (0, y, .0560), .0030, n=16) for y in MAIN] + [turn([(.030, y - .0025), (.0355, y - .0025), (.0355, y + .0025), (.030, y + .0025)], (0, 0, 0), (0, 1, 0), 72) ^ box((0, y, .04), (.0520, .02, .05)) for y in MAIN]
-cuts += [hole(T6, (x / 1000, y / 1000, RIM), (0, 0, 1)) for x, y in TRAY] + [drill((-.0314, .3671, RIM), (0, 0, 1), .0055, .0040, .0004, 28), drill((-.0314, .3671, RIM), (0, 0, 1), .0040, .0300), cyl((-.0314, .3671, RIM), (-.0314, .3671, .24), .0085, n=32), drill((0, .3805, .2274), (0, 0, 1), .00198, .0062, .0003, 8), drill((0, .3925, .2274), (0, 0, 1), .0042, .0160), drill((.0602, .0437, .1795), (0, 0, 1), .0062, .0200)]
-cuts += [cyl(FILT - V(.0004, 0, 0), FILT - V(.1, 0, 0), .0400, n=64), turn([(.0145, -.0050), (.0290, -.0050), (.0290, .001), (.0145, .001)], FILT, (-1, 0, 0), 56), hole(tap(.020, .0200, 14), FILT, (-1, 0, 0)), *[cyl(FILT + V(.0200, 0, 0) + rot('x', a) @ V(0, .0215, 0), FILT + rot('x', a) @ V(0, .0215, 0), .0050, n=16) for a in (0,)]]
-cuts += [cyl(SEAL, SEAL + O(-1) * .05, .0274, n=56), cyl(SEAL - O(-1) * .0120, SEAL + O(-1) * .01, .0160, n=48), cyl(SEAL - O(-1) * .0350, SEAL, .0067, n=24), *[hole(T8, p, O(-1)) for p in SEAL_S]]
-cuts += [hole(tap(.013, .0130, 10), p, d) for p, d in COCK] + [cyl(p, p + unit(d) * .03, .0135, n=32) for p, d in COCK] + [hole(tap(.018, .0160, 14), p, d) for p, d in PLUG] + [cyl(p, p + unit(d) * .03, .0160, n=40) for p, d in PLUG]
-cuts += [hole(tap(.012, .0160, 10), p, -O(b)) for p, b in zip(KNOCK, (1, -1))] + [cyl(p, p - O(b) * .04, .0140, n=40) for p, b in zip(KNOCK, (1, -1))]
-cuts += [cyl(GUIDE[0], GUIDE[0] + unit(GUIDE[1]) * .03, .0120, n=32), cyl(GUIDE[0] - unit(GUIDE[1]) * .0350, GUIDE[0], .0070, n=28)]
+cuts += [turn([(.030, y - .0025), (.0355, y - .0025), (.0355, y + .0025), (.030, y + .0025)], (0, 0, 0), (0, 1, 0), 72) ^ box((0, y, .04), (.0520, .02, .05)) for y in MAIN]
+cuts += [drill((-.0314, .3671, RIM), (0, 0, 1), .0055, .0040, .0004, 28), drill((-.0314, .3671, RIM), (0, 0, 1), .0040, .0070), cyl((-.0314, .3671, RIM), (-.0314, .3671, .24), .0085, n=32), drill((0, .3805, .2274), (0, 0, 1), .00198, .0062, .0003, 8), drill((0, .3925, .2274), (0, 0, 1), .0042, .0055), drill((.0602, .0437, .1795), (0, 0, 1), .0062, .0200)]
+cuts += [cyl(FILT - V(.0004, 0, 0), FILT - V(.1, 0, 0), .0400, n=64), turn([(.0145, -.0050), (.0290, -.0050), (.0290, .001), (.0145, .001)], FILT, (-1, 0, 0), 56)]
+cuts += [cyl(SEAL, SEAL + O(-1) * .05, .0274, n=56), cyl(SEAL - O(-1) * .0120, SEAL + O(-1) * .01, .0160, n=48), cyl(SEAL - O(-1) * .0265, SEAL, .0067, n=24)]
+cuts += [cyl(p, p + unit(d) * .03, r_, n=36) for q, r_ in ((COCK, .0135), (PLUG, .0160)) for p, d in q] + [cyl(p, p - O(b) * .04, .0140, n=40) for p, b in zip(KNOCK, (1, -1))]
+cuts += [cyl(GUIDE[0], GUIDE[0] + unit(GUIDE[1]) * .03, .0120, n=32), cyl(GUIDE[0] - unit(GUIDE[1]) * .0160, GUIDE[0], .0070, n=28), cyl(GUIDE[0] - unit(GUIDE[1]) * .0350, GUIDE[0], .0050, n=20)]
 rot30 = np.column_stack([V(0, 1, 0), np.cross(O(-1), V(0, 1, 0)), O(-1)])
-sp = [CS.circle(.0262, 56), *[CS.batch_hull([CS.circle(.0085, 24).translate([0, s]), CS.circle(.0120, 24).translate([0, s * .5])]) for s in (.0294, -.0294)]]
-sp = off(off(CS.batch_boolean(sp, m3.OpType.Add), -.0040), .0040)
-sp = off(off(sp, .0040), -.0040)
-cuts += [put(off(sp, .0010).extrude(.03), xf(SEAL, rot30)), cyl(SEAL - O(-1) * .0070, SEAL + O(-1) * .001, .0160, .0205, 48)]            # room for the water seal plate
-sp -= CS.circle(.0044, 20).translate([0, .0294]) + CS.circle(.0044, 20).translate([0, -.0294])
+sp = off(off(CS.batch_boolean([CS.circle(.0311, 72)] + [CS.circle(.0130, 40).translate([0, q]) for q in (.0298, -.0298)], m3.OpType.Add), .0060), -.0060)      # the water seal plate from outside: 62 by 86 mm
+cuts.append(put(off(sp, .0010).extrude(.03), xf(SEAL, rot30)))            # room for it
 blk = (blk + pad - rim_ - U(cuts)).simplify(3e-5)
 skin = [deckcut(b, CS.square([.30, .60], True).translate([0, .2]), DECK - .0004, DECK + .01) for b in (1, -1)] + [box((0, FACE + .0046, 0), (.6, .01, .6)), box((0, REAR - .0046, 0), (.6, .01, .6)), box((0, .2, RAIL - .0046), (.6, .6, .01)), rim_.translate([0, 0, -.0004]), box((0, .39, .2320), (.1, .0300, .0100))]
 skin += [ext(off(outline(mm(seat)), .0004), .0285, .3915, 'xz'), cyl((0, .0285, 0), (0, .3915, 0), MBORE + .0004, n=96), pad]
@@ -171,11 +217,11 @@ skin += [half_(.0909, FRONT - .0004, .45, -.0218), half_(.10915, -.01, BACK + .0
 disc_ = lambda p, d, r: cyl(p - unit(d) * .0004, p + unit(d) * .006, r, n=14)
 skin += [disc_(p, V(np.sign(p[0]), 0, 0), .0110) for p in SEATS] + [disc_(V(*p), V(np.sign(p[0]), 0, 0), .0120) for p, d in SIDE_T] + [disc_(p, d, .0150) for p, d in COCK + PLUG[1:]] + [disc_(p, -O(b), .0140) for p, b in zip(KNOCK, (1, -1))]
 skin += [disc_(FILT - V(.0004, 0, 0), V(-1, 0, 0), .0402), disc_(SEAL, O(-1), .0276), box((.1520, .1250, .0870), (.0048, .1020, .0960))] + [disc_(p, O(-1), .0085) for p in SEAL_S]
-fin, rough = [m.simplify(4e-5) for m in split(blk, U(skin))]
+fin, rough = split(blk.simplify(4e-5), U(skin))
 asm('block', 'Cylinder block and main bearing caps', 'The aluminum casting everything else bolts to. It holds the crankshaft and guides the six pistons, and it carries oil and coolant to where they are needed.',
     note='Taken apart upside down on a stand, with the pistons out. The crankshaft and its bearings come out after the caps; they are in their own assembly.')
 L('block', 'Cylinder block', 'block', [(rough, 'alu_rough'), (fin, 'machined')], at=ENG, out=(0, 0, 0), src='der', fn='Two banks of three cylinders, 60 degrees apart, over four walls that carry the crankshaft.',
-  note='Bank angle, 105.5 mm bore pitch, 36.6 mm bank offset and the 66.0 mm main bearing bores are Toyota’s. Outline, faces, pockets, bosses and nearly all holes are traced from its views of the front, back, top, bottom and both sides, good to about 1 mm. Depth of the pockets, thread sizes of the bracket holes and the water and oil passages inside are by eye.')
+  note='Bank angle, 105.5 mm bore pitch, 36.6 mm bank offset and the 66.0 mm main bearing bores are Toyota’s. Outline, faces, pockets, bosses and nearly all holes are traced from its views of the front, back, top, bottom and both sides, good to about 1 mm. Depth of the pockets and thread sizes of the bracket holes are by eye. Inside, the way of the oil follows Toyota’s oil circuit (NCF209E EG-58): from the pump back to the filter, forward to plug 1, across to the main oil hole over the crankshaft and down to the four bearings; the bores are by eye. The drilled line up to each head is worked out from two openings that face each other, one in the head gasket and one in the block; Toyota does not draw it. The water space round the cylinders, 10 mm wide and from 16 to 124 mm below the deck, is scaled from Toyota’s cross section of the 3.3 liter version (DR012N EG-2); its two ways in from the pump are by eye. The long slot in each deck leads oil and air down to the crankshaft, not coolant: the head gasket seals it with a bead of its own (NCF209E EG-49). Its way through the block is by eye. The square opening on the right side most likely belongs to a cooler for exhaust gas: RM915E 14-155 lists one with a square gasket, but that is a Camry page and shows the parts beside the engine. Whether this van has it is open. The places for the lower engine mount (M10, RM915E 17-19) and for the bracket of the air conditioning compressor (two M8, RM915E 17-14 and 14-155) are read from drawings, not printed by Toyota.')
 LIN = turn([(.043753, .0942), (.0457, .0942), (.0459, .0946), (.0459, DECK), (.0440, DECK), (.043753, DECK - .0004)], n=96)
 L('liner', 'Cylinder liner', 'block', [(LIN, 'iron')], at=[ENG @ xf(V(0, y, 0), z=A(bank_of(n)), x=(0, 1, 0)) for n, y in Y.items()], out=.1500, fits='block', src='der', fn='Thin iron sleeve the piston rings slide in. It is pressed in at the factory and cannot be replaced; a worn block is.',
   note='Bore 87.506 mm (book 87.500 to 87.512). Wall 2.1 mm and length by eye.')
@@ -224,14 +270,16 @@ for k, ((p, d), nm, tq) in enumerate(zip(PLUG, ('front', 'left side', 'rear'), (
     q = dict(geo=[(pl_, 'steel')]) if k == 0 else dict(same='plug_1')
     L(f'plug_{k + 1}', f'Screw plug No. {k + 1}, {nm}', 'block', at=ENG @ xf(p + unit(d) * GT, z=unit(d)), out=.0700, thread=(.018, .0015, .0120), fits='block block_plug_gasket', src='est', fn='Closes the end of a drilled oil passage.', note='Place and 10 mm hex socket are Toyota’s. Thread and size by eye.', **q)
 L('block_plug_gasket', 'Screw plug gasket', 'block', [(washer(.0091, .0120, GT, crush=True, n=40), 'copper')], book='block/plug_gasket', at=[ENG @ xf(p, z=unit(d)) for p, d in PLUG], out=.0350, fits='plug_1 plug_2 plug_3', src='est', fn='Flat ring that is crushed to seal. Always new.', note='Size and metal by eye.')
-ck = screwbolt(.013, .0125, .0015, .0120, 'stud', n=20) + cyl((0, 0, 0), (0, 0, .0090), .0170 / math.sqrt(3), n=6) + turn([(0, .0088), (.0066, .0088), (.0066, .0230), (.0058, .0236), (0, .0236)], n=28)
-ck += cyl((0, 0, .0170), (.0170, 0, .0120), .0033, n=18) - cyl((0, 0, .0170), (.0180, 0, .0117), .0021, n=14)
-wing = turn([(0, .0216), (.0044, .0216), (.0044, .0310), (0, .0310)], n=20) + place(ext(outline([(-.0155, .0410), (-.0165, .0300), (-.0050, .0262), (.0050, .0262), (.0165, .0300), (.0155, .0410), (.0060, .0372), (-.0060, .0372)], .0020), -.0013, .0013, 'xz'), (0, 0, 0), rot('z', 90))
+ck = screwbolt(.013, .0125, .0015, .0120, 'stud', n=20) + cyl((0, 0, 0), (0, 0, .0070), .0170 / math.sqrt(3), n=6) + turn([(0, .0068), (.0066, .0068), (.0066, .0160), (.0058, .0166), (0, .0166)], n=28)
+ck += cyl((0, 0, .0120), (.0180, 0, .0088), .0033, n=18) - cyl((0, 0, .0120), (.0190, 0, .0086), .0021, n=14)
+wing = turn([(0, .0150), (.0044, .0150), (.0044, .0205), (0, .0205)], n=20) + place(ext(outline([(-.0155, .0252), (-.0162, .0200), (-.0050, .0172), (.0050, .0172), (.0162, .0200), (.0155, .0252), (.0060, .0232), (-.0060, .0232)], .0018), -.0013, .0013, 'xz'), (0, 0, 0), rot('z', 90))
 L('drain_cock', 'Coolant drain cock', 'block', [(ck + wing, 'brass')], at=[ENG @ xf(p, z=unit(d), x=np.cross(np.cross(unit(d), [0, 0, -1]), unit(d))) for p, d in COCK], out=.0700, thread=(.013, .0015, .0125), fits='block', src='est', fn='Small tap that lets the coolant out of the block.',
   note='One on each side, as Toyota shows for the 3.3-liter version of this block; the 3.0 manual shows the left one. Place of the right one, shape and size are by eye.')
-TP = .0020
-plate_ = (sp - CS.circle(.0190, 56)).extrude(TP) + turn([(0, -.0062), (.0140, -.0062), (.0156, -.0050), (.0195, 0), (.0195, TP), (.0188, TP), (.0148, -.0032), (.0136, -.0042), (0, -.0042)], n=56)
-L('water_seal_plate', 'Water seal plate', 'block', [(plate_, 'steel')], at=ENG @ xf(SEAL, rot30), out=.0600, fits='stud_m8_left', src='der', fn='Closes the water passage on the left side of the block, sealed with sealant.', note='Oval outline, two bolts and the dished middle follow Toyota’s drawings. Thickness and depth by eye.')
+TP = .0013
+plate_ = U([off(sp, -g).extrude(c - a).translate([0, 0, a]) for g, a, c in ((.0009, 0, .0004), (.0004, .0004, .0009), (0, .0009, .0040))]) - off(sp, -TP).extrude(.01).translate([0, 0, TP])      # flat sheet with its edge bent outward
+plate_ = plate_ - U([cyl((0, q, -.01), (0, q, .01), .00525, n=28) for q in (.0294, -.0294)], cyl((0, 0, -.01), (0, 0, .01), .0178, n=56)) + turn([(0, .0036), (.0060, .0034), (.0120, .0022), (.0180, 0), (.0182, TP), (.0124, .0022 + TP), (.0062, .0034 + TP), (0, .0036 + TP)], n=56)
+L('water_seal_plate', 'Water seal plate', 'block', [(plate_, 'steel')], at=ENG @ xf(SEAL, rot30), out=.0600, fits='stud_m8_left', src='der', fn='Closes the water passage on the left side of the block, sealed with sealant.',
+  note='Outline of 62 by 86 mm, the 10.5 mm holes, the sheet of 1.3 mm, the edge bent outward by 4 mm and the round middle that bulges outward are scaled from Toyota’s drawing. How far the middle bulges is by eye.')
 L('water_seal_nut', 'Water seal plate nut', 'block', [(hexnut(.008, n=20), 'steel')], at=[ENG @ xf(p + O(-1) * TP, rot30) for p in SEAL_S], out=.1000, thread=(.008, .00125, .0072), fits='stud_m8_left', src='est', fn='Two nuts clamp the plate.', note='Size by eye.')
 kn = [(screwbolt(.012, .0140, .00125, .0130, 'stud', n=20) + turn([(0, 0), (.0135, 0), (.0135, .0014), (.0120, .0022), (0, .0022)], n=40) + (cyl((0, 0, .0018), (0, 0, .0125), .0270 / math.sqrt(3), n=6) ^ turn([(0, 0), (.0158, 0), (.0158, .0108), (.0138, .0125), (0, .0125)], n=40)), 'steel')]
 hb_ = turn([(0, .0126), (.0120, .0126), (.0125, .0134), (.0125, .0230), (.0108, .0262), (0, .0268)], n=36) + rbox((.0170, 0, .0190), (.0200, .0130, .0110), .0020, 8)
@@ -249,12 +297,12 @@ def stud(d, length, below, tip=.62):
     return m + ext(CS.batch_hull([CS.circle(d * tip / 2, 16)]) - CS.batch_boolean([CS.circle(d * .075, 8).translate([d * tip * .54 * math.cos(q), d * tip * .54 * math.sin(q)]) for q in np.arange(6) * np.pi / 3], m3.OpType.Add), up - .0045, up, 'xy')
 
 
-ST = [('stud_m10', 'Front stud, M10', .010, .080, .0200, [(-.1226, .1477), (-.1487, .1329), (-.1233, .0877)], 'front of the block, left bank; the same page shows a fourth at the rear edge, where the oil pump pages show a bolt'),
+ST = [('stud_m10', 'Front stud, M10', .010, .080, .0200, [(-.1226, .1477), (-.1487, .1329), (-.1233, .0877)], 'front of the block, left bank. Toyota’s own pages disagree on the count: 14-61 marks a fourth at the right edge, the bolt count of the oil pump speaks for three'),
       ('stud_m8_front', 'Front stud, M8', .008, .099, .0160, [(.0316, .1366), (-.0955, .1447)], 'either side of the water pump'), ('stud_m6_front', 'Front stud, M6', .006, .029, .0120, [(.0845, .1542), (.0667, .1171)], 'edge of the water pump seat')]
 for i, nm, d, l, bl, at, w in ST:
     L(i, nm, 'block', [(stud(d, l, bl), 'steel')], at=[sit((x, FACE, z), z=(0, 1, 0)) for x, z in at], out=.0700 if d < .009 else .0900, thread=(d, PITCH[round(d * 1000)], bl), fits='block', src='der', fn='Stays in the block; a nut goes on its free end.', note=f'Thread {nm[-3:].strip()}, {l * 1000:g} mm long and its place are Toyota’s ({w}). How deep it sits is by eye.')
 L('stud_m6_upper', 'Upper stud, M6', 'block', [(stud(.006, .0275, .0120), 'steel')], at=[sit((x / 1000, y / 1000, RIM)) for x, y in (TRAY[0], TRAY[7])], out=.0500, thread=(.006, .001, .0120), fits='block', src='der', fn='Stays in the block; a nut goes on its free end.', note='Thread M6, 27.5 mm long and its place on the tray between the banks are Toyota’s. How deep it sits is by eye.')
-L('stud_m6_right', 'Right side stud, M6', 'block', same='stud_m6_front', at=[sit(p, z=(1, 0, 0)) for p in ((.1500, .1090, .1288), (.1500, .1660, .1200))], out=.0600, thread=(.006, .001, .0120), fits='block', src='der', fn='Stays in the block at the square water inlet.', note='Thread M6, 29 mm long and its place are Toyota’s. How deep it sits is by eye.')
+L('stud_m6_right', 'Right side stud, M6', 'block', same='stud_m6_front', at=[sit(p, z=(1, 0, 0)) for p in ((.1500, .1090, .1288), (.1500, .1660, .1200))], out=.0600, thread=(.006, .001, .0120), fits='block', src='der', fn='Stays in the block beside the square opening on the right side.', note='Thread M6, 29 mm long and its place are Toyota’s. How deep it sits is by eye. The part they hold is most likely the exhaust gas cooler No. 1 with its square gasket, 9.0 N·m (RM915E 14-155, a Camry page). The place is inferred, and whether this van has that cooler is open.')
 L('stud_m8_left', 'Left side stud, M8', 'block', [(stud(.008, .0285, .0150), 'steel')], at=[ENG @ xf(p, rot30) for p in SEAL_S], out=.0750, thread=(.008, .00125, .0150), fits='block', src='der', fn='Stays in the block and holds the water seal plate.', note='Thread M8, 28.5 mm long and its place are Toyota’s. How deep it sits is by eye.')
 tube_ = lambda ro, ri, l, sit_: turn([(ri + .0006, -sit_), (ri, -sit_ + .0006), (ri, l - sit_ - .0006), (ri + .0006, l - sit_), (ro - .0007, l - sit_), (ro, l - sit_ - .0010), (ro, -sit_ + .0010), (ro - .0007, -sit_)], n=36)
 rod_ = lambda d, l, out: turn([(0, out - l), (d / 2 - .0005, out - l), (d / 2, out - l + .0008), (d / 2, out - .0008), (d / 2 - .0005, out), (0, out)], n=16)
@@ -278,3 +326,62 @@ step('block', ['main_cap_4', 'main_cap_3', 'main_cap_2', 'main_cap_1'], 'Rock ea
 step('block', ['stud_m10', 'stud_m8_front', 'stud_m6_front', 'stud_m6_upper', 'stud_m6_right', 'stud_m8_left'], 'Turn out the studs, only if a new block is being built up.', back='Turn in the studs.', tool='Stud puller', src='RM917E 14-61')
 step('block', ['head_dowel', 'ring_pin_small', 'pin_4x12', 'pin_10x22'], 'Pull the dowels and pins, also only for a new block.', back='Tap in the dowels and pins until they stand out as far as Toyota says: 10, 4, 6 and 11 mm.', tool='Plastic hammer', src='RM917E 14-62, 14-63')
 step('block', ['liner', 'block'], 'The bare block. Its six liners are pressed in and stay where they are.', back='Start with a clean block.', care='Check the deck: no more than 0.05 mm out of flat.', src='RM917E 14-51, 14-52')
+
+
+OWN = ('plug_1', 'plug_2', 'plug_3', 'filter_union', 'drain_cock', 'oil_pressure_switch')      # screws that belong in a passage
+
+
+def passages():
+    """Oil and water inside the block, in the van's frame. `labtool.py fit` checks that no screw of the whole engine ends in one."""
+    ways = [(p, q, r_) for p, q, r_ in OIL] + [(a, c, r_) for pts, r_ in DRAIN for a, c in zip(pts, pts[1:])]
+    return [('the water space of the block', put(U(JACKET), ENG)), ('an oil hole of the block', put(U([cyl(p, q, r_, n=12) for p, q, r_ in ways]), ENG))]
+
+
+def moves():
+    """Does the block do its work? Every threaded hole has metal round it, oil and water get where they must without meeting, and crank, rods and pistons turn free. Returns what is wrong."""
+    bad = bare(blk, [(p, d, c, .0015, l - (.0045 if c == .013 else .0020)) for p, d, c, l in TAPPED + PLUGGED] + [((s * x, y, 0), (0, 0, -1), .010, .0030, .0355) for y in MAIN for x in CAPX for s in (1, -1)])
+    lid = lambda p, d, deep, r_: cyl(V(*p) - unit(d) * deep, V(*p) + unit(d) * .004, r_, n=24)
+    side = lambda x, y, z: box(((x[0] + x[1]) / 2, (y[0] + y[1]) / 2, (z[0] + z[1]) / 2), (x[1] - x[0], y[1] - y[0], z[1] - z[0]))
+    shut = [side((-.2, .2), (FACE - .0004, .41), (-.1, .24)), side((-.2, .2), (0, REAR + .0004), (-.1, .24)), side((-.2, .2), (0, .41), (-.079, RAIL + .0004)), side((-.0346, .0346), (.0200, .3725), (RIM - .0004, RIM + .0040)), side((.0340, .0460), (.0195, .0545), (RIM - .0004, RIM + .0040)), side((.1498, .1560), (.0700, .1800), (.0350, .1400)),
+            cyl((0, 0, 0), (0, .42, 0), MBORE + .0003, n=64), lid(FILT, (-1, 0, 0), .0006, .0390), lid(SEAL, O(-1), .0006, .0260)] + [deckcut(b, CS.square([.20, .60], True).translate([0, .2]), DECK - .0004, DECK + .004) for b in (1, -1)] + [lid(p, d, .0100, d_) for q, d_ in ((PLUG, .0095), (COCK, .0070), ([(p, V(np.sign(p[0]), 0, 0)) for p in SEATS], .0095), ([GUIDE], .0090)) for p, d in q]
+    room_ = Space([blk] + shut, (-.1850, .0150, -.0720), (.1850, .4030, .2320), .0012)
+    crank_, raw_oil, oil = room_.at((0, .1000, .0600)), room_.at((PORT[0], FACE - .0150, PORT[1])), room_.at((0, .2000, GAL[2]))
+    water = room_.at((0, .2000, .1750))
+    need = [('oil at the filter ring', raw_oil, FILT + V(.0030, 0, -.0215)), ('oil from the middle of the filter', oil, FILT + V(.0140, 0, 0))] + [(f'oil at main bearing {k + 1}', oil, (0, y, .0450)) for k, y in enumerate(MAIN)] + [(f'oil to the {n} head', oil, bk(b, DECK - .0080, *FEED[b])) for b, n in ((1, 'right'), (-1, 'left'))]
+    need += [('water at the pump', water, (-.0135, .3750, .1637))] + [(f'water at the {n} outlet', water, OUTLET[b] + V(0, .3900, 0)) for b, n in ((1, 'right'), (-1, 'left'))] + [(f'water at the slot {np.round(np.mean(p, 0) * 1000, 1).tolist()} of the {n} deck', water, bk(b, DECK - .0040, *np.mean(p, 0))) for b, n in ((1, 'right'), (-1, 'left')) for p, _, _ in slots(b)[:-1]] + [(f'way down from the long slot of the {n} deck', crank_, bk(b, DECK - .0040, .0263, LONG[b])) for b, n in ((1, 'right'), (-1, 'left'))]
+    need += [('water at the seal plate', water, SEAL - O(-1) * .0150), ('water in the square opening', water, (.1350, .1250, .0850))] + [(f'water at drain cock {k + 1}', water, p - unit(d) * .0125) for k, (p, d) in enumerate(COCK)] + [(f'way down for the oil at {y * 1000:.0f}', crank_, bk(b, DECK - .0100, .0646, y)) for b, y in ((1, .2694), (1, .1882))]
+    need += [(f'way to the pan for the oil at {pts[0][1] * 1000:.0f}', room_.at(bk(b, DECK - .0100, .0646, pts[0][1])), pts[-1]) for (pts, _), b in zip(DRAIN[:3], (1, -1, -1))]
+    bad += [f'no {w}' for w, n, p in need if not n or room_.at(p) != n]
+    own = {'the oil before the filter': raw_oil, 'the filtered oil': oil, 'the coolant': water, 'the crankcase': crank_, 'the open air': room_.at((.1840, .0160, .2310))}
+    bad += [f'{a} and {c} run together' for k, a in enumerate(own) for c in list(own)[k + 1:] if own[a] == own[c]]
+    return bad + turning()
+
+
+def turning():
+    """The crank with its rods and pistons, turned once round in the block, also pushed to both ends of its play."""
+    import crank, pistons
+    back = np.linalg.inv(ENG)
+    at_ = lambda i, k=0: put(U([m for m, _ in kit.geo_of(i)]), back @ kit.PIECE[i]['at'][k])
+    c = at_('crankshaft').transform(np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0]], float)).scale([-1, 1, 1])      # y stands up, so that it can be cut into slices
+    ys = np.arange(.0310, .3890, .0005)
+    rr = [max((np.hypot(*p.T).max() for p in c.slice(float(y)).to_polygons()), default=0) for y in ys]
+    sweep, bad = turn([(0, ys[0]), *zip(rr, ys), (0, ys[-1])], (0, 0, 0), (0, 1, 0), 72), []
+    for d in (-.0002, 0, .0002):
+        if (w := (sweep.translate([0, d, 0]) ^ blk).volume() * 1e9) > .5:
+            bad.append(f'the crank, {d * 1000:+.1f} mm along its axis, rubs in the block: {w:.1f} mm3')
+    plate = at_('flex_plate')
+    bad += [f'only {g * 1000:.1f} mm of air between the ring gear and the {w}' for w, m in (('block', blk), ('pins of the bell housing', U([at_('pin_10x22', k) for k in (0, 1)]))) if (g := plate.min_gap(m, .02)) < .0030]
+    walls = blk + U([put(LIN, xf(V(0, y, 0), z=A(bank_of(n)), x=(0, 1, 0))) for n, y in Y.items()])
+    for n, y in Y.items():
+        b, x = bank_of(n), '' if n % 2 else '_f'
+        home = np.linalg.inv(pistons._place(1 if b > 0 else 2))
+        own = lambda i: U([put(U([m for m, _ in kit.geo_of(i + x)]), home @ T) for T in kit.PIECE[i + x]['at']])
+        rod, near_ = U([own(i) for i in ('rod', 'rod_cap', 'rod_bolt')]), walls ^ box((0, y, .08), (.5, .0300, .32))
+        pin = lambda a: V(math.sin(a) * STROKE / 2, y, math.cos(a) * STROKE / 2)
+        top = lambda a: bk(b, pin(a) @ A(b) + math.sqrt(ROD ** 2 - (pin(a) @ O(b) - PO) ** 2), PO, y)
+        for a in np.radians(np.arange(0, 360, 20)):
+            if (w := (put(rod, xf(top(a), z=unit(top(a) - pin(a)), x=np.cross([0, 1, 0], unit(top(a) - pin(a))))) ^ near_).volume() * 1e9) > .5:
+                bad.append(f'rod {n} hits the block at {math.degrees(a):.0f} degrees: {w:.1f} mm3')
+        if (w := (put(own('piston'), xf(top(b * math.pi / 6 + math.pi), z=A(b), x=np.cross([0, 1, 0], A(b)))) ^ blk).volume() * 1e9) > .5:
+            bad.append(f'piston {n} hits the block at the bottom of its stroke: {w:.1f} mm3')
+    return bad

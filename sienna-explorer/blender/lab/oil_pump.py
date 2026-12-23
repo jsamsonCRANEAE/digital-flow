@@ -7,7 +7,7 @@ F = lambda p: [((607 - x) * .3434e-3, (693 - y) * .3434e-3) for x, y in p]      
 RAIL, WEB, SEAT = -.0700, .4150, .4160                        # face for the oil pan, front of the thin wall, bolt seats
 LID = .3945                                                   # plane between pump body and its cover
 SCREWS = [(x / 1000, z / 1000) for x, z in ((-25, 48.2), (-63.4, 9.8), (-78.1, -18.6), (-34.1, -32.8), (-77.6, -52.6), (-34.1, -63), (23.1, -50.5), (76.1, -25.8), (62.2, 14), (30.3, 46.7))]
-RELIEF = (-.0562, .4105)                                      # x, y of the relief valve's upright bore
+RELIEF = (-.0562, .4055)                                      # x, y of the relief valve's upright bore: y is a compromise, see the note of the plug
 OUT = B([(263, 1215), (263, 1140), (285, 1120), (320, 1110), (340, 1085), (338, 1030), (228, 850), (195, 838), (176, 812), (178, 780), (192, 760), (190, 740), (172, 712), (174, 690), (205, 625), (222, 592), (245, 600), (320, 604), (342, 588), (345, 562), (372, 546), (405, 552), (588, 452), (602, 420), (628, 402), (700, 402), (942, 337), (958, 320), (985, 311), (1012, 322), (1026, 343),
          (1255, 432), (1310, 425), (1345, 450), (1345, 520), (1366, 590), (1440, 635), (1490, 785), (1478, 825), (1482, 1005), (1505, 1060), (1530, 1120), (1583, 1165), (1583, 1215)])
 COV = B([(740, 580), (752, 525), (768, 497), (795, 487), (828, 500), (850, 506), (950, 504), (1052, 508), (1085, 497), (1118, 520), (1128, 560), (1160, 640), (1290, 688), (1302, 745), (1345, 885), (1370, 925), (1368, 965), (1330, 990), (1285, 985), (1145, 1055), (1100, 1080), (1080, 1120), (1030, 1128), (945, 1163), (805, 1166), (775, 1186), (690, 1186), (575, 1176), (472, 1115), (472, 890), (485, 865), (548, 745), (560, 710), (590, 705), (650, 665)])
@@ -40,12 +40,13 @@ more += [splate([(.4080, -.0660), (y - .0040, -.0660), (.4100, z)], x - .0024, x
 more += [splate([(.4080, -.0600), (y, -.0640), (y, z), (.4100, z + .004)], x - w, x + w, 'yz', .0020) for x, y, z, w in ((.0820, .4430, -.0500, .0070), (-.0814, .4547, -.0500, .0070), (.0022, .4536, -.0555, .0055))]
 more += [scyl((*RELIEF, RAIL - .002), (*RELIEF, -.0130), .0150), scyl((.0572, .4110, RAIL - .002), (.0572, .4110, -.0120), .0148)] + [scyl((x, y, RAIL - .002), (x, y, -.0560), .0085) for x, y in STRAIN]
 BELT = [arc_(143, 187, 10), arc_(233, 262, 7), arc_(280, 375, 18), F([(727, 610), (714, 540), (722, 505), (762, 424)]), [(.0462, .0124), *F([(375, 556)])], F([(284, 497), (290, 425), (250, 345), (288, 294)]), [(-.0067, -.0473), *F([(596, 850), (545, 838)]), (.0083, -.0471)]]      # walls that keep dirt off the belt
+more += [splate(B([(236, 838), (258, 800), (345, 768), (362, 800), (320, 848), (302, 885), (304, 915), (352, 990), (330, 1000)]), FACE - .0030, WEB, 'xz', .0015)]      # flat round the left pin
 foot = [stube([(x, WEB, z) for x, z in p], .0026) for p in BELT]
 form = join(shell, *more, k=.0045)
-form = cut(join(form, *foot, k=.0025), sbox((-.0600, .4364, -.0245), (.0540, .0300, .0290), .0015), k=.001)               # room for the crank sensor
+form = cut(join(form, *foot, k=.0025), sbox((-.0600, .4364, -.0238), (.0540, .0300, .0276), .0015), k=.001)               # room for the crank sensor
 kidney = lambda a0, a1, y1: stube([(.0305 * math.cos(a), .4080, .0013 + .0305 * math.sin(a)) for a in np.radians(np.linspace(a0, a1, 9))], .0040)
-suck = join(kidney(-62, 72, 0), splate([(x / 1000, z / 1000) for x, z in ((26, -20), (34, -6), (63, -12), (69, -22), (66, -31), (50, -34), (30, -37), (18, -30))], .38, .4120, 'xz', .003), scyl((.0572, .4110, -.0900), (.0572, .4110, -.0240), .0088), k=.003)
-push = join(kidney(108, 242, 0), splate([(x / 1000, z / 1000) for x, z in ((-26, -18), (-32, -4), (-50, 0), (-57, 2), (-72, -8), (-70, -20), (-46, -23), (-28, -26))], .38, .4120, 'xz', .003), k=.003)
+suck = join(kidney(-62, 65, 0), splate([(x / 1000, z / 1000) for x, z in ((26, -20), (34, -6), (63, -12), (69, -22), (66, -31), (50, -34), (30, -37), (18, -30))], .38, .4120, 'xz', .003), scyl((.0572, .4110, -.0900), (.0572, .4110, -.0240), .0088), k=.003)
+push = join(kidney(115, 242, 0), splate([(x / 1000, z / 1000) for x, z in ((-26, -18), (-32, -4), (-50, 0), (-57, 2), (-72, -8), (-70, -20), (-46, -23), (-28, -26))], .38, .4120, 'xz', .003), k=.003)
 form = cut(form, suck, push, k=.0015)
 raw = cast(form, h=.00145, tol=.00020)
 
@@ -53,25 +54,30 @@ raw = cast(form, h=.00145, tol=.00020)
 fit_ = lambda r, y0, y1, c=(0, 0), n=64: cyl(at(c, y0), at(c, y1), r, n=n)
 low = ext(off(outline(COV), .0004), .30, FACE + .0001)
 raw = e.thin(raw, 9000) + U([fence(p) for p in BELT]) + fence(F([(512, 512), (512, 442), (538, 442)]), .4230)
+low += box((RELIEF[0], (LID + FACE) / 2 - .001, -.0660), (.0260, FACE - LID + .002, .0100))
 body = raw - box((0, FACE - .04998, 0), (.5, .1, .5)) + (raw ^ low)
 body = body.trim_by_plane([0, 1, 0], LID).trim_by_plane([0, 0, 1], RAIL)
-VR, VTOP = .00955, -.0195                                     # relief valve bore
+VR, VTOP = .0080, -.0195                                      # relief valve bore
 cuts = [fit_(RO + .0000825, .30, FLOOR, (0, E_), 128), fit_(.0236, FLOOR - .001, .4165, n=64), fit_(.0210, .41, .4200, n=48), turn([(0, .4185), (.0275, .4185), (.0275, .4252), (.0282, .4262), (.0282, .44), (0, .44)], (0, 0, 0), (0, 1, 0), 72)]
 cuts += [fit_(.05, .4265, .50)]
 top = [(p, r) for q, r in ((PUMP_10, .0088), (PUMP_12, .0104), (PUMP_14, .0120), (TENS_B, .0106)) for p in q]
 cuts += [cyl(at(p, SEAT), at(p, .44), r, n=36) for p, r in top] + [cyl(at(PIVOT, PIVOT_Y), at(PIVOT, .44), .0145, n=40)] + [cyl(at(p, .4215), at(p, .44), .0076, n=32) for p in COVER1] + [cyl((-.0564, .42567, -.0428), (-.0564, .44, -.0428), .0080, n=32)]
 cuts += [cyl(at(p, .38), at(p, .44), r, n=20) for q, r in ((PUMP_10, .0034), (PUMP_12, .0045), (PUMP_14, .0057), (TENS_B[1:], .0046)) for p in q] + [cyl(at(p, FACE - .001), at(p, FACE + .0004), r + .0010, r - .0002, 20) for q, r in ((PUMP_10, .0034), (PUMP_12, .0045), (PUMP_14, .0057)) for p in q]
-hole = lambda c, p, d: put(c, xf(p, z=d))
-cuts += [hole(tap(.008, .0170), at(TENS_B[0], SEAT), (0, 1, 0)), hole(tap(.010, .0210, 10), at(PIVOT, PIVOT_Y), (0, 1, 0)), hole(tap(.006, .0110), (-.0564, .42567, -.0428), (0, 1, 0))] + [hole(tap(.006, .0095), at(p, .4215), (0, 1, 0)) for p in COVER1]
-cuts += [hole(tap(.005, .0110), at(p, LID), (0, -1, 0)) for p in SCREWS] + [hole(tap(d, .0170 if d > .007 else .0130), (x, y, RAIL), (0, 0, -1)) for x, y, d in PAN_F] + [hole(tap(.006, .0095), (x, y, RAIL), (0, 0, -1)) for x, y in STRAIN]
-cuts += [cyl((*RELIEF, -.09), (*RELIEF, VTOP), VR, n=40), hole(tap(.022, .0120, 18), (*RELIEF, RAIL), (0, 0, -1)), cyl((*RELIEF, -.0230), (*RELIEF, -.0080), .0048, n=20), cyl((RELIEF[0], .4075, -.0430), (.0572, .4075, -.0430), .0030, n=16)]                    # oil let go by the relief valve runs back to the suction side
-cuts += [cyl((PORT[0], FACE - .01, PORT[1]), (PORT[0], .4120, PORT[1]), .0065, n=24), cyl((PORT[0] + .001, .4100, PORT[1] - .0003), (-.0640, .4095, -.0075), .0062, n=20)]
-cuts += [cyl((x, FACE - .001, z), (x, FACE + .0070, z), .00205, n=12) for x, z in ((.0928, .0276), (-.1193, -.0080))]                               # two pins in the block
+# tapped holes: mouth, way out, thread, depth. The pivot bolt's goes right through, as Toyota draws it from behind
+TAPS = [(at(TENS_B[0], SEAT), (0, 1, 0), .008, .0170), (at(PIVOT, PIVOT_Y), (0, 1, 0), .010, .0240), ((-.0564, .42567, -.0428), (0, 1, 0), .006, .0096)] + [(at(p, .4215), (0, 1, 0), .006, .0095) for p in COVER1]
+TAPS += [(at(p, LID), (0, -1, 0), .005, .0110) for p in SCREWS] + [((x, y, RAIL), (0, 0, -1), d, .0170 if d > .007 else .0130) for x, y, d in PAN_F] + [((x, y, RAIL), (0, 0, -1), .006, .0095) for x, y in STRAIN]
+cuts += [put(tap(d, l, 10 if d > .009 else 8), xf(p, z=w)) for p, w, d, l in TAPS] + [put(tap(.018, .0120, 16), xf((*RELIEF, RAIL), z=(0, 0, -1)))]
+oilway = [cyl((*RELIEF, -.0600), (*RELIEF, VTOP), VR, n=40), cyl((*RELIEF, -.0230), (*RELIEF, -.0080), .0048, n=20)]
+oilway += [cyl((-.0470, .4060, -.0286), (-.0420, .4060, -.0430), .0032, n=16), cyl((RELIEF[0], .4060, -.0430), (.0572, .4060, -.0430), .0030, n=16), cyl((RELIEF[0] + VR - .0010, .4055, -.0430), (RELIEF[0] + VR - .0010, .4055, -.0555), .0030, n=16)]      # the valve uncovers the upper window once it has moved 6 mm, and the oil runs back to the suction side; the groove below keeps the spring's room open all the way down
+oilway += [cyl((PORT[0], FACE - .01, PORT[1]), (PORT[0], .4120, PORT[1]), .0065, n=24), cyl((PORT[0] + .001, .4100, PORT[1] - .0003), (-.0640, .4095, -.0075), .0062, n=20)]
+cuts += [*oilway, cyl((*RELIEF, -.09), (*RELIEF, -.0590), VR, n=40), fit_(.00365, .39, .43, (.1330, .1176), 24)]
+cuts += [cyl((x, FACE - .001, z), (x, FACE + .0070, z), .00205, n=12) for x, z in PUMP_PIN]
 cuts += [cyl((-.1226, FACE - .001, .0474), (-.1226, .44, .0474), .0130, n=36)]             # room for the front screw plug of the block
+cuts += [cyl(TENS_O + TENS_U * .0600, TENS_O + TENS_U * .0935, .0166, n=48)]             # gap in the wall round the belt for the end of the tensioner
 body = (body - U(cuts)).simplify(3e-5)
 skin = [box((0, FACE - .0495, 0), (.5, .1, .5)) - ext(off(outline(COV), .0004), .3, .5), box((0, LID - .0496, 0), (.5, .1, .5)), box((0, .43, RAIL - .0496), (.5, .5, .1)), fit_(RO + .0005, .30, FLOOR + .0004, (0, E_), 96) - fit_(.0212, .3, .5), fit_(.0279, .4181, .5), fit_(.0400, .4261, .45)]
 skin += [cyl(at(p, SEAT - .0004), at(p, .44), r, n=36) for p, r in top] + [cyl(at(PIVOT, PIVOT_Y - .0004), at(PIVOT, .44), .0145, n=40)] + [cyl(at(p, .4211), at(p, .44), .0076, n=32) for p in COVER1] + [cyl((-.0564, .4253, -.0428), (-.0564, .44, -.0428), .0080, n=32), cyl((*RELIEF, -.09), (*RELIEF, VTOP + .001), VR + .0004, n=40)]
-fin, rough = [m.simplify(4e-5) for m in split(body, U(skin))]
+fin, rough = split(body.simplify(4e-5), U(skin))
 
 asm('oil_pump', 'Oil pump', 'Two lobed rotors, one inside the other, turned by flats on the crankshaft. They draw oil from the pan and press it through the filter to every bearing. The casting also closes the front of the block and carries the belt tensioner.', unit=True)
 L('oil_pump_body', 'Oil pump body', 'oil_pump', [(rough, 'alu_rough'), (fin, 'machined')], at=ENG, out=(0, 0, 0), book='oil_pump/body', src='der', fn='Holds the rotors, the relief valve and the front seal, closes the front of the block and carries the front of the oil pan.',
@@ -119,20 +125,20 @@ L('oil_pump_screw', 'Oil pump cover screw', 'oil_pump', [(scr, 'steel')], at=[si
 
 # ---- relief valve: own +z points down, the way it comes out ----
 DN = lambda z: xf((*RELIEF, z), z=(0, 0, -1), x=(1, 0, 0))
-VR_, VL = VR - .00002, .0280
-va = turn([(0, 0), (.0062, 0), (.0076, .0010), (VR_ - .0008, .0010), (VR_, .0018), (VR_, .0195), (VR_ - .0010, .0202), (VR_ - .0010, .0224), (VR_, .0231), (VR_, VL - .0006), (VR_ - .0006, VL), (.0072, VL), (.0068, VL - .0008), (.0068, .0042), (.0062, .0036), (0, .0036)], n=48)
-va -= cyl((-.02, 0, .0213), (.02, 0, .0213), .0013, n=12)
+VR_, VL = VR - .00002, .0250
+va = turn([(0, 0), (.0052, 0), (.0062, .0010), (VR_ - .0008, .0010), (VR_, .0018), (VR_, VL - .0085), (VR_ - .0010, VL - .0078), (VR_ - .0010, VL - .0056), (VR_, VL - .0049), (VR_, VL - .0006), (VR_ - .0006, VL), (.0064, VL), (.0060, VL - .0008), (.0060, .0042), (.0054, .0036), (0, .0036)], n=48)
+va -= cyl((-.02, 0, VL - .0067), (.02, 0, VL - .0067), .0013, n=12)
 L('relief_valve', 'Relief valve', 'oil_pump', [(va, 'machined')], at=ENG @ DN(VTOP - .0003), out=.0700, src='est', fn='When the pressure gets too high, oil pushes this piston back against its spring and runs off to the suction side.', note='Hollow piston with a groove near its open end, as Toyota draws it. Size by eye. Oiled, it must slide into its bore by its own weight.')
 T_ = 9
 zs = np.linspace(0, 1, 28 * T_ + 1)
 S0, S1 = .0040, .0480
 h_ = lambda t: S0 + .0008 + (S1 - S0 - .0016) * np.interp(t, [0, 1 / T_, 1 - 1 / T_, 1], [0, .0017 / (S1 - S0), 1 - .0017 / (S1 - S0), 1])
-sp_ = pipe(np.column_stack([.0056 * np.cos(2 * np.pi * T_ * zs), .0056 * np.sin(2 * np.pi * T_ * zs), h_(zs)]), .0008, 10, smooth=False).trim_by_plane([0, 0, 1], S0).trim_by_plane([0, 0, -1], -S1)
+sp_ = pipe(np.column_stack([.0049 * np.cos(2 * np.pi * T_ * zs), .0049 * np.sin(2 * np.pi * T_ * zs), h_(zs)]), .0008, 10, smooth=False).trim_by_plane([0, 0, 1], S0).trim_by_plane([0, 0, -1], -S1)
 L('relief_spring', 'Relief valve spring', 'oil_pump', [(sp_, 'steel')], at=ENG @ DN(VTOP - .0003), out=.1100, src='est', fn='Sets the highest oil pressure.', note='Size and number of turns by eye.')
 ZP = RAIL - .0004 - (VTOP - .0003 - S1)                        # where the spring ends inside the hollow plug
-pg = thread(.022, .0015, -.0110, -.0003, 24) + turn([(0, -.0004), (.0150, -.0004), (.0155, .0002), (.0155, .0016), (.0146, .0022), (0, .0022)], n=48) + (cyl((0, 0, .0020), (0, 0, .0070), .0220 / math.sqrt(3), n=6) ^ turn([(0, 0), (.0132, 0), (.0132, .0056), (.0112, .0070), (0, .0070)], n=40))
-pg -= turn([(0, .0045), (.0060, .0045), (.0066, .008), (0, .008)], n=28) + turn([(0, -.02), (.0067, -.02), (.0067, ZP), (0, ZP)], n=32)
-L('relief_plug', 'Relief valve plug', 'oil_pump', [(pg, 'steel')], at=ENG @ xf((*RELIEF, RAIL - .0004), z=(0, 0, -1), x=(1, 0, 0)), out=.1450, thread=(.022, .0015, .0110), fits='oil_pump_body', src='est', fn='Closes the bore and holds the spring.', note='Place, 31 mm width and 7 mm height are scaled from Toyota’s drawing. Thread by eye.')
+pg = thread(.018, .0015, -.0110, -.0003, 22) + turn([(0, -.0004), (.0150, -.0004), (.0155, .0002), (.0155, .0016), (.0146, .0022), (0, .0022)], n=48) + (cyl((0, 0, .0020), (0, 0, .0070), .0220 / math.sqrt(3), n=6) ^ turn([(0, 0), (.0132, 0), (.0132, .0056), (.0112, .0070), (0, .0070)], n=40))
+pg -= turn([(0, .0045), (.0060, .0045), (.0066, .008), (0, .008)], n=28) + turn([(0, -.02), (.0061, -.02), (.0061, ZP), (0, ZP)], n=32)
+L('relief_plug', 'Relief valve plug', 'oil_pump', [(pg, 'steel')], at=ENG @ xf((*RELIEF, RAIL - .0004), z=(0, 0, -1), x=(1, 0, 0)), out=.1450, thread=(.018, .0015, .0110), fits='oil_pump_body', src='est', fn='Closes the bore and holds the spring.', note='Place across the engine, 31 mm width and 7 mm height are scaled from Toyota’s view from behind. Toyota’s small view from below puts it about 10 mm nearer the timing belt; it stands further back here to leave metal behind the bolt of the crank sensor, whose place is by eye. Thread by eye.')
 
 # ---- front seal, strainer studs, O-ring, bolts ----
 rs = turn([(.0267, 0), (.0274, .0004), (.0276, .0010), (.0276, .0070), (.0270, .0076), (.0244, .0076), (.0244, .0062), (.0258, .0056), (.0258, .0016), (.0225, .0012), (.0221, .0002), (.0230, 0)], n=72)
@@ -159,3 +165,46 @@ step('oil_pump', 'oil_pump_cover', 'Lift off the cover.', back='Fit the cover.',
 step('oil_pump', ['rotor_drive', 'rotor_driven'], 'Lift out both rotors together.', back='Oil the rotors and set them in with both dots toward the cover.', care='They are a matched pair. Keep them together and the same way up.', src='RM917E 17-1, 17-2')
 step('oil_pump', 'strainer_stud', 'Turn out the two strainer studs, only if they are damaged.', back='Turn in the two studs.')
 step('oil_pump', 'oil_pump_body', 'The bare pump body.', back='Start with a clean body.')
+
+
+def moves():
+    """Rotors a full turn, no chamber open to both sides, and the relief valve: shut at rest, open once it is pushed down. Returns what is wrong."""
+    bad = []
+    floor = [CS([p]) for p in (CS.circle(RO - .002, 96).translate([0, -E_]) - body.transform(np.array([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0]], float)).slice(FLOOR + .0008)).to_polygons()]
+    ports = [k.scale([1, -1]) for k in floor if 2e-4 < k.area() < 1e-3]
+    if len(ports) != 2:
+        bad.append(f'{len(ports)} openings in the floor of the chamber instead of two')
+    for a in range(360):
+        i, o = inner.rotate(a), ring_.rotate(a * 10 / 11).translate([0, E_])
+        if (w := (i ^ o).area() * 1e6) > .02:
+            bad.append(f'the rotors run into each other at {a} degrees: {w:.2f} mm2')
+        if a < 36:
+            free = off(off(CS.circle(RO - .001, 96).translate([0, E_]) - o - i, -.0002), .0002)
+            if any(sum((CS([q]) ^ k).area() > 3e-7 for k in ports) > 1 for q in free.to_polygons()):
+                bad.append(f'a chamber joins inlet and outlet at {a} degrees')
+    at_ = lambda i: put(U([m for m, _ in kit.geo_of(i)]), np.linalg.inv(ENG) @ kit.PIECE[i]['at'][0])
+    still = [body, cyl((0, FLOOR, E_), (0, LID, E_), RO + .0003, n=96), at_('oil_pump_cover'), at_('relief_plug'), box((0, .3990, 0), (.4, .0004, .4)), box((0, .4240, 0), (.4, .0010, .4)), box((-.1350, .41, 0), (.0010, .1, .4)), box((.0800, .41, 0), (.0010, .1, .4)), box((0, .41, -.0698), (.4, .1, .0010))]
+    way = at_('relief_valve').bounding_box()[2] - at_('relief_plug').bounding_box()[5]      # as far as the plug lets the valve go
+    for down, wish in [(0, 'shut'), (.0040, 'shut')] + [(d, 'open') for d in np.linspace(.0080, way, 5)]:
+        q = Space(still, (-.1356, .3986, -.0704), (.0806, .4246, .0300), .0006, snug=[at_('relief_valve').translate([0, 0, -down])])
+        s, p, r = q.at((.0572, .4110, -.0500)), q.at((PORT[0], .4020, PORT[1])), q.at((*RELIEF, -.0610))
+        if not s or not p or (s == p) != (wish == 'open'):
+            bad.append(f'relief valve {down * 1000:.1f} mm down: the way back to the inlet should be {wish}')
+        if r != s:
+            bad.append(f'relief valve {down * 1000:.1f} mm down: the oil behind it cannot leave')
+    # metal round every thread, and no hole near a passage; then the screws of the neighbors
+    bad += bare(body, [(p, w, d, .0015, l - .0020) for p, w, d, l in TAPS])
+    oil = passages()[0][1]
+    for p, w, d, l in TAPS:
+        if (v := (cyl(V(*p) - V(*w) * .001, V(*p) - V(*w) * (l + .0015), d / 2 + .0010, n=20) ^ put(oil, np.linalg.inv(ENG))).volume() * 1e9) > .5:
+            bad.append(f'M{d * 1000:g} hole at {(V(*p) * 1000).round(1).tolist()}: hardly any wall to an oil passage, {v:.1f} mm3')
+    import crank
+    return bad + reach(passages(), OWN)
+
+
+OWN = ('relief_plug',)                                        # screws that belong in a passage
+
+
+def passages():
+    """The oil passages inside the pump, in the van's frame. `labtool.py fit` checks that no screw of the whole engine ends in one."""
+    return [('an oil passage of the pump', put(U([cast(q, h=.0020) for q in (suck, push)] + oilway).trim_by_plane([0, 1, 0], LID).trim_by_plane([0, 0, 1], RAIL), ENG))]
