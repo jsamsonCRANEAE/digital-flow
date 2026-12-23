@@ -4,7 +4,7 @@ extends Node3D
 
 var mode := "follow"; var t := 0.0; var goal := Vector3.ZERO; var vel := Vector3.ZERO; var yaw := 0.0; var ph := 0.0; var happy := 0.0; var pet := 0.0
 var body: Node3D; var head: Node3D; var tail: Node3D; var legs: Array[Node3D] = []; var tongue: MeshInstance3D; var ears: Array[Node3D] = []
-var _t := 0.0; var _stride := 0.0; var _bark := 6.0; var _dig := 0.0; var _stuck := 0.0; var _y := 0.0; var _vy := 0.0
+var _t := 0.0; var _stride := 0.0; var _bark := 6.0; var _dig := 0.0; var _stuck := 0.0; var _side := 1.0; var _was := Vector3.ZERO; var _y := 0.0; var _vy := 0.0
 var W := {}; var _pose := Moves.Pose.new(Moves.DOG); var _shot: Moves.Clip; var _shot_t := 0.0; var _hop := 0.0; var _hop_t := 0.43; var _hop_at := 0.0; var _wag := 0.0; var _eye := 0.0; var _slope := 0.0; var _sway := 0.0; var _swayv := 0.0; var _was_yaw := 0.0
 
 func _ready() -> void:
@@ -58,21 +58,24 @@ func _process(dt: float) -> void:
 	else:
 		if G.player.in_fight: # watches from the bell
 			var d := G.flat(Vector3(World.ARENA.x - 18.5, 0, 2.5) - position)
-			if d.length() > 1.0: want = d.normalized(); sp = 4.5
+			if d.length() > 1.0: want = d.normalized(); sp = clampf(d.length(), 2.5, 6.4)
 			else: sit = true; yaw = G.damp_ang(yaw, -PI / 2, 5.0, dt)
 		elif pl.mode == "sled" and far > 3.0: want = dp.normalized(); sp = 9.5
 		elif far > 34.0: position = G.world.at(pl.position.x - 9.0 * sin(pl.yaw + 0.7) * -1.0, pl.position.z + 9.0 * cos(pl.yaw + 0.7)); position = G.world.push_out(position, 0.3)
-		elif far > 7.0: want = dp.normalized(); sp = 6.4
-		elif far > 2.3 and (pl.vel.length() > 0.5 or far > 3.4): want = dp.normalized(); sp = clampf(far * 1.3, 2.0, 5.2)
+		elif far > 7.0: want = dp.normalized(); sp = 7.4
+		elif far > 2.3 and (pl.vel.length() > 0.5 or far > 3.4): want = dp.normalized(); sp = clampf(maxf(far * 1.3, pl.vel.length() + (far - 2.6) * 1.2), 2.0, 7.4)     # keeps pace with a running child
 		else: sit = pl.vel.length() < 0.4 and far < 3.6; if sit and far > 0.6: yaw = G.damp_ang(yaw, G.yaw_of(dp), 3.0, dt)
 	if want != Vector3.ZERO:
-		if vel.length() < 0.4: _stuck += dt
-		else: _stuck = maxf(0.0, _stuck - dt * 2.0)
-		if _stuck > 0.3: want = want.rotated(Vector3.UP, 1.2 * (1.0 if int(_t * 0.5) % 2 == 0 else -1.0))
-		else:
-			for a: float in [0.0, 0.5, -0.5, 1.0, -1.0]:
-				var w := want.rotated(Vector3.UP, a)
-				if G.world.touch(position + w * 0.8 + Vector3.UP * 0.3, 0.22).is_empty(): want = w; break
+		# judged by the ground really covered: pressed into a corner he still "runs"
+		if G.flat(position - _was).length() < sp * dt * 0.35: _stuck += dt
+		else: _stuck = maxf(0.0, _stuck - dt * 0.25)
+		if _stuck > 0.25: want = want.rotated(Vector3.UP, _side * 1.35)
+		if _stuck > 2.2: _side = -_side; _stuck = 0.3
+		for a: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.0]:
+			var w := want.rotated(Vector3.UP, a * _side)
+			if G.world.touch(position + w * 0.8 + Vector3.UP * 0.3, 0.24).is_empty(): want = w; break
+	else: _stuck = 0.0
+	_was = position
 	vel = G.dampv(vel, want * sp, 5.0 if not G.world.on_ice(position.x, position.z) else 1.6, dt)
 	var p := G.world.push_out(position + vel * dt, 0.22)
 	vel = G.flat(p - position) / maxf(dt, 0.001) if dt > 0.0 and p.distance_to(position + vel * dt) > 0.01 else vel

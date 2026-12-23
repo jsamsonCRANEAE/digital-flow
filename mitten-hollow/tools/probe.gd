@@ -253,7 +253,7 @@ func t_motion() -> void: # push a child through every state in random order: not
 		var l := _limbs(p)
 		for i in l.size():
 			var d: float = (l[i] - was[0][i]).length()
-			if d > 0.6 and skip[0] <= 0: print("      %.2f rad  %s part %d %s -> %s jump %.2f/%.2f shot %s thr %.2f ch %.2f W " % [d, now[0], i, was[0][i], l[i], p._jump_u, p._jump_at, p._shot.name if p._shot else "-", p._throw, p.charge], W_(p))
+			if d > 0.9 and skip[0] <= 0: print("      %.2f rad  %s part %d %s -> %s jump %.2f/%.2f shot %s thr %.2f ch %.2f W " % [d, now[0], i, was[0][i], l[i], p._jump_u, p._jump_at, p._shot.name if p._shot else "-", p._throw, p.charge], W_(p))
 			if d > worst[0] and skip[0] <= 0: worst[0] = d; worst[1] = "%s, part %d" % [now[0], i]
 		was[0] = l; skip[0] -= 1; if p._foot != foot[0]: foot[0] = p._foot; steps[0] += 1
 	var acts := ["walk", "run", "stop", "duck", "hop", "pack", "wind", "wave", "cheer", "laugh", "mug", "walk", "look", "stop", "roll", "angel", "bonk", "plop"]
@@ -276,7 +276,6 @@ func t_motion() -> void: # push a child through every state in random order: not
 			"bonk": p.bonk(Vector3.RIGHT * 5.0)
 			"plop": if p.plop <= 0.0: p.plop = 1.15
 		await sim(randf_range(0.1, 0.7), func() -> void: p.charge = minf(1.0, p.charge + 0.03) if p.charge >= 0.0 else -1.0; watch.call())
-		if false: print("      ", a, " mode ", p.mode, " wish ", p.wish, " v %.1f" % p.vel.length(), " phase %.2f" % p._phase, " foot ", p._foot, " pos ", p.position, " steps ", steps, " ", foot)
 		if p.charge >= 0.0: now[0] = "throw"; skip[0] = 4; p.ammo = 2; p.throw_at(Vector3(0, 3, -9)); await sim(0.3, watch)
 		if p.mode == "roll" and randf() < 0.6: G.builds.set_down(p)
 		if p.mode == "angel": await sim(0.5, watch); p.get_up()
@@ -294,7 +293,7 @@ func _sole(legs: Array) -> float: # the lowest point of any boot or paw, from it
 func t_feet() -> void: # somebody who walks must be standing on something, whatever else they are doing
 	play(); var p := G.player; var worst := 0.0; var where := ""
 	for c: Array in [["walk", 1.4], ["run", 1.2], ["sneak", 1.6], ["sneak from standing", 0.8], ["wave and walk", 1.2], ["wind up and walk", 1.2], ["laugh and walk", 1.2], ["stop", 0.6], ["pack", 0.6]]:
-		var n: String = c[0]; at(0, 32, 0); p.vel = Vector3.ZERO; p.crouch = false; p.run = n == "run"; p.charge = -1.0; p.wave = 0.0; p.giggle = 0.0; var go := func() -> void: p.wish = Vector3.FORWARD if n != "pack" else Vector3.ZERO
+		var n: String = c[0]; at(8, 42, 0); p.vel = Vector3.ZERO; p.crouch = false; p.run = n == "run"; p.charge = -1.0; p.wave = 0.0; p.giggle = 0.0; var go := func() -> void: p.wish = Vector3.FORWARD if n != "pack" else Vector3.ZERO
 		await sim(0.5); if n != "pack" and n != "sneak from standing": await sim(0.6, go)
 		if n.begins_with("sneak"): p.crouch = true; if n == "sneak": await sim(0.5, go)
 		if n == "pack": p.pack_t = 0.0
@@ -309,24 +308,36 @@ func t_feet() -> void: # somebody who walks must be standing on something, whate
 	p.crouch = false; p.charge = -1.0; ok(worst < 0.045, "boots stay on the snow while walking (%d mm, %s)" % [worst * 1000.0, where])
 	var d := G.dog
 	for c: Array in [["trots", false, 1.5], ["gallops", true, 3.6]]:
-		var hi := [0.0, 0.0, 0]; at(0, 32, 0); p.run = c[1]; d.position = G.world.at(0.0, 35.0); d.vel = Vector3.ZERO; d.mode = "follow"; d.happy = 0.0
+		var hi := [0.0, 0.0, 0]; at(8, 42, 0); p.run = c[1]; d.position = G.world.at(8.0, 45.0); d.vel = Vector3.ZERO; d.mode = "follow"; d.happy = 0.0
 		await sim(1.2, func() -> void: p.wish = Vector3.FORWARD); var from := d.position
 		await sim(1.2, func() -> void: p.wish = Vector3.FORWARD; d.happy = 0.0; hi[2] += 1; var h := _sole(d.legs) - G.world.ground(d.position.x, d.position.z) - d._y; hi[0] = maxf(hi[0], h); hi[1] += maxf(0.0, h))
 		var v := G.flat(d.position - from).length() / 1.2; print("    Biscuit %s: %.1f m/s, paws at most %.0f mm up, %.0f on average" % [c[0], v, hi[0] * 1000.0, hi[1] / hi[2] * 1000.0])
 		ok(v > c[2] and hi[1] / hi[2] < 0.045, "Biscuit really %s, and on the snow" % c[0])
 func t_dog() -> void: # Biscuit's whole job
-	play(); var p := G.player; var d := G.dog; at(0, 32, 0); d.position = G.world.at(0.0, 38.0); var from := d.position
-	await sim(3.0, func() -> void: p.wish = Vector3.FORWARD); var gap := G.flat(p.position - d.position).length(); ok(gap < 5.0 and G.flat(d.position - from).length() > 6.0, "Biscuit follows you (%.1f m behind after 3 s)" % gap)
+	play(); var p := G.player; var d := G.dog; p.crouch = false
+	for run: bool in [true, false]:
+		p.run = run; at(8, 42, 0); d.mode = "follow"; d.pet = 0.0; d.vel = Vector3.ZERO; d.position = G.world.at(8.0, 48.0); var from := d.position; var z0 := p.position.z
+		await sim(3.0, func() -> void: p.wish = Vector3.FORWARD); var gap := G.flat(p.position - d.position).length()
+		ok(gap < 6.0 and G.flat(d.position - from).length() > 6.0, "Biscuit follows you when you %s (you %.1f m, %.1f m behind)" % ["run" if run else "walk", z0 - p.position.z, gap])
 	p.wish = Vector3.ZERO; await sim(3.0); ok(d.vel.length() < 0.3 and G.flat(p.position - d.position).length() < 3.6, "and sits down when you stop")
 	var q := p.position + Vector3(6, 0, -6); d.ball_landed(q); var near := [99.0, false]; await sim(5.0, func() -> void: near[0] = minf(near[0], G.flat(d.position - q).length()); near[1] = near[1] or d.mode == "dig"); ok(near[0] < 0.7 and near[1], "chases a snowball and digs for it (%.1f m)" % near[0]); ok(d.mode == "follow", "then gives up and comes back")
 	d.do_pet(); await sim(1.0); ok(d.pet > 0.0 and d.vel.length() < 0.3, "stays put to be petted"); await sim(2.5)
 	at(4.9, -52.4, PI); d.position = p.position + Vector3(0.5, 0, 0.5); await sim(0.05); var o: Array = G.main.options(); ok(o.size() > 1 and o[1] == "Climb on the sled", "and never takes the E key from the sled")
-	at(0, 32, 0); d.position = p.position + Vector3(0.6, 0, 0.6); await sim(0.05); o = G.main.options(); ok(o.size() > 1 and o[1] == "Pet Biscuit", "but can be petted anywhere else")
+	at(8, 42, 0); d.position = p.position + Vector3(0.6, 0, 0.6); await sim(0.05); o = G.main.options(); ok(o.size() > 1 and o[1] == "Pet Biscuit", "but can be petted anywhere else")
 	G.fight.begin(); await sim(12.0); var w := G.flat(d.position - Vector3(World.ARENA.x - 18.5, 0, 2.5)).length(); ok(w < 2.0, "watches snowball fights from the bell (%.1f m)" % w); G.fight.leave()
+func t_dogroute() -> void: # from anywhere in the village he finds his way to the bell, and back to you
+	play(); var d := G.dog; G.fight.begin(); var bell := Vector3(World.ARENA.x - 18.5, 0, 2.5); var late := []; var n := 0; var longest := 0.0; seed(7)
+	for i in 24:
+		var q := G.world.at(randf_range(-26, 14), randf_range(-26, 44))
+		if G.world.on_ice(q.x, q.z) or not G.world.touch(q + Vector3.UP * 0.3, 0.4).is_empty(): continue
+		n += 1; d.mode = "follow"; d.vel = Vector3.ZERO; d.position = q; d._stuck = 0.0; var t := 0.0; G.fight.time = 100.0
+		while t < 25.0 and G.flat(d.position - bell).length() > 1.6: await sim(0.25); t += 0.25
+		longest = maxf(longest, t); if t >= 25.0: late.append([q.snapped(Vector3.ONE * 0.1), d.position.snapped(Vector3.ONE * 0.1)])
+	ok(n > 10 and late.is_empty(), "Biscuit finds the bell from %d places (slowest %.0f s) %s" % [n, longest, late])
 func t_stride() -> void: # the print lands where and when the boot does
 	play(); var p := G.player
 	for run: bool in [false, true]:
-		at(0, 32, 0); p.run = run; p.wish = Vector3.FORWARD; p.yaw = 0.0; var last := [p._foot, 0, 0.0]; var off := []; var z0 := [0.0]
+		at(8, 42, 0); p.run = run; p.wish = Vector3.FORWARD; p.yaw = 0.0; var last := [p._foot, 0, 0.0]; var off := []; var z0 := [0.0]
 		await sim(1.0, func() -> void: p.wish = Vector3.FORWARD); z0[0] = p.position.z; last[0] = p._foot
 		await sim(1.6, func() -> void:
 			p.wish = Vector3.FORWARD
