@@ -22,7 +22,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": false,
-     "src": "RM917E 19-7, scaled"
+     "src": "RM917E 19-7, scaled on the 120 mm body, which comes from the printed 14.3 mm slip ring on 19-12; the pulley then comes to 65 mm, as the catalog says; good to about 5 %"
     },
     {
      "what": "Thread and hex",
@@ -52,7 +52,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM917E 19-7, scaled (the catalog size agrees)"
+     "src": "RM917E 19-7, scaled on the 120 mm body, which comes from the printed 14.3 mm slip ring on 19-12; the pulley then comes to 65 mm, as the catalog says; good to about 5 %"
     },
     {
      "what": "Width",
@@ -61,7 +61,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": false,
-     "src": "RM917E 19-7, scaled"
+     "src": "RM917E 19-7, scaled on the 120 mm body, which comes from the printed 14.3 mm slip ring on 19-12; the pulley then comes to 65 mm, as the catalog says; good to about 5 %"
     },
     {
      "what": "Grooves",
@@ -92,7 +92,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM917E 19-12, scaled on the 14.3 mm slip ring"
+     "src": "RM917E 19-12, scaled on Toyota’s printed 14.3 mm slip ring"
     },
     {
      "what": "Depth from the bearing hub to the joint with the rear half",
@@ -101,7 +101,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": false,
-     "src": "RM917E 19-7, scaled"
+     "src": "RM917E 19-7, scaled on the 120 mm body, which comes from the printed 14.3 mm slip ring on 19-12; the pulley then comes to 65 mm, as the catalog says; good to about 5 %"
     },
     {
      "what": "Angle between the two mounting ears",
@@ -110,7 +110,7 @@
      "unit": "degrees",
      "class": "drawing",
      "ok": false,
-     "src": "RM917E 19-7, scaled"
+     "src": "RM917E 19-7; compared inside the drawing, so no scale is needed"
     },
     {
      "what": "Mounting ears, seen from the pulley with the charge terminal at 12 o’clock",
@@ -119,7 +119,7 @@
      "unit": "clock",
      "class": "drawing",
      "ok": false,
-     "src": "RM917E 19-7, scaled"
+     "src": "RM917E 19-7; compared inside the drawing, so no scale is needed"
     },
     {
      "what": "Ear hole from the shaft center",
@@ -128,7 +128,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": false,
-     "src": "RM917E 19-7, scaled"
+     "src": "RM917E 19-7, scaled on the 120 mm body, which comes from the printed 14.3 mm slip ring on 19-12; the pulley then comes to 65 mm, as the catalog says; good to about 5 %"
     }
    ],
    "shape": "Round shell with radial slots, bearing hub and four small screws, like the drawing. Three main things differ. Toyota’s front half is deep and hides the stator; in the model a bare steel ring shows between the halves. The ears are in the wrong places. The drawing sets the second ear far back near the joint; the model has both at the front. The note says the shape follows Toyota’s drawing; for the ears and the depth it does not.",
@@ -264,7 +264,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM917E 19-7, scaled"
+     "src": "RM917E 19-7, scaled on the 120 mm body, which comes from the printed 14.3 mm slip ring on 19-12; the pulley then comes to 65 mm, as the catalog says; good to about 5 %"
     },
     {
      "what": "Fingers in all",
@@ -380,7 +380,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM917E 19-12, scaled on the 14.3 mm slip ring"
+     "src": "RM917E 19-12, scaled on Toyota’s printed 14.3 mm slip ring"
     },
     {
      "what": "Ear in line with the pivot ear of the front half",
@@ -398,7 +398,7 @@
      "unit": "clock",
      "class": "drawing",
      "ok": false,
-     "src": "RM917E 19-7, scaled"
+     "src": "RM917E 19-7; compared inside the drawing, so no scale is needed"
     }
    ],
    "shape": "Slotted dome with a bearing seat, as drawn. The raised bridge over the center that Toyota draws is missing, and the pivot ear must move with the front half.",
@@ -596,7 +596,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": false,
-     "src": "RM917E 19-7, scaled"
+     "src": "RM917E 19-7, scaled on the 120 mm body, which comes from the printed 14.3 mm slip ring on 19-12; the pulley then comes to 65 mm, as the catalog says; good to about 5 %"
     }
    ],
    "shape": "Curved plate with the charge stud pointing out sideways, as drawn. The stud is too short: Toyota’s is long, thick at the foot and threaded over its outer half.",
@@ -707,7 +707,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": false,
-     "src": "RM917E 19-12, scaled on the 14.3 mm slip ring"
+     "src": "RM917E 19-12, scaled on Toyota’s printed 14.3 mm slip ring"
     },
     {
      "what": "Outside of that ring",
@@ -716,7 +716,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": false,
-     "src": "RM917E 19-12, scaled on the 14.3 mm slip ring"
+     "src": "RM917E 19-12, scaled on Toyota’s printed 14.3 mm slip ring"
     }
    ],
    "shape": "Toyota draws a small block with a snug hole. The model has a thin ring almost twice as wide.",

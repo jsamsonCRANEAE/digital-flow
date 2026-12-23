@@ -31,7 +31,7 @@
      "unit": "times",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 14-154, scaled"
+     "src": "RM915E 14-154; compared inside the drawing, so no scale is needed"
     },
     {
      "what": "Level of the bolt ear",
@@ -40,7 +40,7 @@
      "unit": "",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 14-154, scaled"
+     "src": "RM915E 14-154; compared inside the drawing, so no scale is needed"
     },
     {
      "what": "Bolt’s washer face on the ear",
@@ -119,7 +119,7 @@
      "unit": "",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 14-154, scaled, good to about 3 %"
+     "src": "RM915E 14-154; compared inside the drawing, so no scale is needed, good to about 3 %"
     },
     {
      "what": "Thick band, share of the length",
@@ -128,7 +128,7 @@
      "unit": "",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 14-154, scaled"
+     "src": "RM915E 14-154; compared inside the drawing, so no scale is needed"
     },
     {
      "what": "Narrow end, share of the length",
@@ -137,7 +137,7 @@
      "unit": "",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 14-154, scaled, good to about 3 %"
+     "src": "RM915E 14-154; compared inside the drawing, so no scale is needed, good to about 3 %"
     },
     {
      "what": "Narrow end compared with the stem diameter",
@@ -146,7 +146,7 @@
      "unit": "times",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 14-154, scaled"
+     "src": "RM915E 14-154; compared inside the drawing, so no scale is needed"
     },
     {
      "what": "Squeeze on the plug’s ceramic",
@@ -257,19 +257,28 @@
      "unit": "",
      "class": "derived",
      "ok": true,
-     "src": "NCF209E EG-68"
+     "src": "NCF209E EG-68; counted on the four wire seals"
+    },
+    {
+     "what": "Shared metal with the coil",
+     "book": "none",
+     "measured": "none, it touches",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "fit between two modeled parts only; it does not show that either size is right"
     }
    ],
-   "shape": "Toyota does not draw the harness end. It fits the socket with 0.15 mm of room, and turns with the coil when the coil is put right.",
+   "shape": "Toyota does not draw the harness end. It now sits home in the socket without sharing metal, and it turns with the coil.",
    "eye": [
     "The whole piece"
    ],
    "fix": "",
-   "sign": "48624/424990/-8100/-11500/-10000/10400/11500/22003"
+   "sign": "48584/425091/-8100/-11500/-10020/10400/11500/22003"
   },
   {
    "id": "plug_shell",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Hexagon across the flats",
@@ -324,13 +333,22 @@
      "class": "eye",
      "ok": null,
      "src": ""
+    },
+    {
+     "what": "Plug center from the bore center, toward the exhaust side",
+     "book": "2.8 +/-0.6",
+     "measured": "0.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "three drawings: 3.2 on NCF209E EG-50 (scaled on the 87.5 mm bore outline), 2.1 and 3.0 on RM917E 14-41, right and left head (scaled on the printed 105.5 mm cylinder spacing, from the middle of the head bolts)"
     }
    ],
    "shape": "Thread, collar and hexagon follow each other as Toyota draws them (RM915E 18-6).",
    "eye": [
     "Collar, groove and rolled top"
    ],
-   "fix": "",
+   "fix": "Move each plug, with its coil, 2.8 mm toward the exhaust side when the new heads go in. The shape stays.",
    "sign": "26834/370743/-10300/-10300/-19000/10300/10300/14500"
   },
   {
@@ -353,7 +371,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "DR012N EG-27, scaled"
+     "src": "DR012N EG-27, scaled on the 14 mm thread; the drawn spark gap then comes to 1.1 mm, as Toyota prints it"
     },
     {
      "what": "Strap reaches this far below the shell",
@@ -362,7 +380,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "DR012N EG-27, scaled"
+     "src": "DR012N EG-27, scaled on the 14 mm thread; the drawn spark gap then comes to 1.1 mm, as Toyota prints it"
     }
    ],
    "shape": "A strap welded to the shell and hooked under the tip with a small pad, as on RM915E 18-6 and DR012N EG-27. The second drawing is only a sketch (its thread pitch is 20 % off), so the strap sizes are weak evidence.",
@@ -384,7 +402,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "DR012N EG-27, scaled"
+     "src": "DR012N EG-27, scaled on the 14 mm thread; the drawn spark gap then comes to 1.1 mm, as Toyota prints it"
     },
     {
      "what": "Nose diameter",
@@ -393,7 +411,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "DR012N EG-27, scaled"
+     "src": "DR012N EG-27, scaled on the 14 mm thread; the drawn spark gap then comes to 1.1 mm, as Toyota prints it"
     },
     {
      "what": "Number of ribs",
@@ -432,7 +450,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "DR012N EG-27, scaled"
+     "src": "DR012N EG-27, scaled on the 14 mm thread; the drawn spark gap then comes to 1.1 mm, as Toyota prints it"
     },
     {
      "what": "Rod diameter",
@@ -535,7 +553,7 @@
      "unit": "mm",
      "class": "derived",
      "ok": true,
-     "src": "measured on the three parts"
+     "src": "fit between three modeled parts only; it does not show that the sizes are right"
     }
    ],
    "shape": "No Toyota page shows it.",

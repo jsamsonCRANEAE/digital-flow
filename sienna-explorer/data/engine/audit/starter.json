@@ -330,7 +330,7 @@
      "unit": "times",
      "class": "drawing",
      "ok": true,
-     "src": "RM917E 19-3, scaled"
+     "src": "RM917E 19-3; compared inside the drawing, so no scale is needed"
     }
    ],
    "shape": "Short drum with copper bars in straight slots; the curved bar ends on the rear face are the brush track, as drawn on RM917E 19-3.",
@@ -666,13 +666,13 @@
      "src": "sellers’ lists for the 2003 Sienna starter"
     },
     {
-     "what": "Distance from the crank center",
+     "what": "Fit only: distance from the crank center to mesh with the modeled ring gear",
      "book": "172.2",
      "measured": "175.0",
      "unit": "mm",
      "class": "derived",
      "ok": false,
-     "src": "half of 13 + 110 teeth of the modeled 2.8 mm size"
+     "src": "fit between two modeled parts only; it does not show that either size is right. The 110 ring gear teeth are by eye"
     }
    ],
    "shape": "Lies on Toyota’s section (DR012N EG-31) within about 1 mm. Straight teeth with beveled front edges, as drawn on RM917E 19-1.",

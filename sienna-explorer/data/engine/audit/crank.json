@@ -58,7 +58,7 @@
      "unit": "mm",
      "class": "toyota",
      "ok": true,
-     "src": "RM917E 14-48"
+     "src": "RM917E 14-47; fit between two modeled parts only; it does not show that either size is right"
     },
     {
      "what": "Thickness of the rear flange",
@@ -67,7 +67,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-53, scaled"
+     "src": "NCF209E EG-53, scaled on the printed cylinder spacing (105.5 and 36.6 mm); the drawn journals and pins then come out 0.5 % large against their printed 61.0 and 53.0 mm"
     },
     {
      "what": "Rear end of the crank, measured along the crank",
@@ -76,7 +76,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-53, scaled"
+     "src": "NCF209E EG-53, scaled on the printed cylinder spacing (105.5 and 36.6 mm); the drawn journals and pins then come out 0.5 % large against their printed 61.0 and 53.0 mm"
     },
     {
      "what": "Height of the front edge of web 1 beside pin 1",
@@ -85,16 +85,16 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-53, scaled"
+     "src": "NCF209E EG-53, scaled on the printed cylinder spacing (105.5 and 36.6 mm); the drawn journals and pins then come out 0.5 % large against their printed 61.0 and 53.0 mm"
     },
     {
      "what": "Radius of the big weights",
-     "book": "87.3 +/-0.5",
+     "book": "87.0 +/-0.8",
      "measured": "87.0",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-53, scaled"
+     "src": "NCF209E EG-53, scaled on the printed cylinder spacing (105.5 and 36.6 mm); the drawn journals and pins then come out 0.5 % large against their printed 61.0 and 53.0 mm"
     },
     {
      "what": "Oil holes, seen from pin 1 (journals 1 and 4 / 3)",
@@ -103,7 +103,7 @@
      "unit": "degrees",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-53, scaled; minus is the side facing you in Toyota’s view"
+     "src": "NCF209E EG-53, scaled on the printed cylinder spacing (105.5 and 36.6 mm); the drawn journals and pins then come out 0.5 % large against their printed 61.0 and 53.0 mm; minus is the side facing you in Toyota’s view"
     },
     {
      "what": "Oil holes from their own throw, pins 1 / 3 / 4 / 6",
@@ -112,7 +112,7 @@
      "unit": "degrees",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-53, scaled"
+     "src": "NCF209E EG-53, scaled on the printed cylinder spacing (105.5 and 36.6 mm); the drawn journals and pins then come out 0.5 % large against their printed 61.0 and 53.0 mm"
     },
     {
      "what": "Flats for the oil pump, turned from pin 1",
@@ -121,34 +121,34 @@
      "unit": "degrees",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-53, scaled"
+     "src": "NCF209E EG-53, scaled on the printed cylinder spacing (105.5 and 36.6 mm); the drawn journals and pins then come out 0.5 % large against their printed 61.0 and 53.0 mm"
     },
     {
      "what": "Nose, seal step, pump step, diameters",
-     "book": "30.3 / 40.5 / 45.7 +/-0.5",
+     "book": "30.2 / 40.4 / 45.6 +/-0.5",
      "measured": "30.0 / 40.4 / 45.6",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-53, scaled"
+     "src": "NCF209E EG-53, scaled on the printed cylinder spacing (105.5 and 36.6 mm); the drawn journals and pins then come out 0.5 % large against their printed 61.0 and 53.0 mm"
     },
     {
      "what": "Rear flange diameter",
-     "book": "93.7 +/-0.5",
+     "book": "93.4 +/-0.8",
      "measured": "93.4",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-53, scaled"
+     "src": "NCF209E EG-53, scaled on the printed cylinder spacing (105.5 and 36.6 mm); the drawn journals and pins then come out 0.5 % large against their printed 61.0 and 53.0 mm"
     },
     {
      "what": "Bolt circle in the flange, radius",
-     "book": "38.4 +/-0.5",
+     "book": "38.3 +/-0.5",
      "measured": "38.4",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-53, scaled"
+     "src": "NCF209E EG-53, scaled on the printed cylinder spacing (105.5 and 36.6 mm); the drawn journals and pins then come out 0.5 % large against their printed 61.0 and 53.0 mm"
     },
     {
      "what": "Center of mass off the axis",
@@ -166,7 +166,16 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-53, scaled"
+     "src": "NCF209E EG-53, scaled on the printed cylinder spacing (105.5 and 36.6 mm); the drawn journals and pins then come out 0.5 % large against their printed 61.0 and 53.0 mm"
+    },
+    {
+     "what": "Room at each crank pin for the rod, along the crank",
+     "book": "20.3 +/-0.8",
+     "measured": "21.05",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-53, scaled on the printed cylinder spacing (105.5 and 36.6 mm); the drawn journals and pins then come out 0.5 % large against their printed 61.0 and 53.0 mm"
     }
    ],
    "shape": "Laid over Toyota’s side view again after the correction. Journals, pins, nose steps, all nine weights, the sloped shoulders, the rear flange and the seven visible oil holes fall on Toyota’s lines within about 1 to 2 mm. Oil passages now run from each journal to its crank pins inside solid metal.",
@@ -467,7 +476,7 @@
   },
   {
    "id": "rear_retainer",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Number of bolts",
@@ -479,67 +488,84 @@
      "src": "RM917E 14-13"
     },
     {
-     "what": "Middle bolt spacing compared with the seal bore",
-     "book": "1.44 +/-0.01",
-     "measured": "1.433",
-     "unit": "times",
+     "what": "Top bolts from the crank center, sideways / up",
+     "book": "34.6 / 61.5 +/-1.5",
+     "measured": "35.5 / 61.5",
+     "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM917E 14-13, scaled"
+     "src": "RM917E 14-62, scaled on the 66.0 mm main bearing bore printed on RM917E 14-60, and RM917E 14-13 set on the same bolts"
     },
     {
-     "what": "Top bolts compared with the middle bolts, sideways",
-     "book": "0.445 +/-0.005",
-     "measured": "0.447",
-     "unit": "times",
+     "what": "Middle bolts, sideways / up",
+     "book": "78.5 / 15.3 +/-1.5",
+     "measured": "79.5 / 15.7",
+     "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM917E 14-13, scaled"
+     "src": "RM917E 14-62, scaled on the 66.0 mm main bearing bore printed on RM917E 14-60, and RM917E 14-13 set on the same bolts"
     },
     {
-     "what": "Small pins compared with the middle bolts, sideways",
-     "book": "1.165 +/-0.005",
-     "measured": "1.160",
-     "unit": "times",
+     "what": "Lower bolts, sideways / down",
+     "book": "94.8 / 42.3 +/-1.5",
+     "measured": "95.8 / 42.0",
+     "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM917E 14-13, scaled"
+     "src": "RM917E 14-62, scaled on the 66.0 mm main bearing bore printed on RM917E 14-60, and RM917E 14-13 set on the same bolts"
     },
     {
      "what": "Seal bore",
-     "book": "110.5 +/-1.5",
+     "book": "109.5 +/-2",
      "measured": "111.0",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM917E 14-13, scaled on the bolt spacing"
+     "src": "RM917E 14-13, on the same scale as the bolts"
     },
     {
-     "what": "Two holes for oil pan bolts in the lower edge, from the crank center",
-     "book": "-54 / +46 +/-5",
-     "measured": "-54 / +47",
+     "what": "Two holes for oil pan bolts in the lower edge, front / rear of the crank center",
+     "book": "50 / 50 +/-2",
+     "measured": "54 / 47",
      "unit": "mm",
      "class": "drawing",
-     "ok": true,
-     "src": "RM917E 14-9 and 14-15, scaled"
+     "ok": false,
+     "src": "RM917E 14-13, 14-9 and 14-15; the oil pan drawings are scaled on the printed 105.5 mm cylinder spacing through the bolt holes the pan shares with the block (RM917E 14-62)"
     },
     {
-     "what": "Thickness",
-     "book": "",
+     "what": "Thickness from the block face to the outer rim",
+     "book": "13.1 +/-0.6",
      "measured": "10.0",
      "unit": "mm",
-     "class": "eye",
-     "ok": null,
-     "src": ""
+     "class": "drawing",
+     "ok": false,
+     "src": "sections A and B on RM917E 14-13, on the same scale as the front view (the bolt hole is drawn the same size in both)"
+    },
+    {
+     "what": "Thickness of the flange",
+     "book": "6.6 +/-0.6",
+     "measured": "4.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "sections A and B on RM917E 14-13, on the same scale as the front view"
+    },
+    {
+     "what": "Hollow on the block side",
+     "book": "3.4 +/-0.6",
+     "measured": "1.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "sections A and B on RM917E 14-13, on the same scale as the front view"
     }
    ],
-   "shape": "Outline, six bolts, two small pins and the two ledges at the bottom follow the drawing on RM917E 14-13. Bolts and bore now share one scale. The scale itself is not printed.",
+   "shape": "Outline, six bolts, two small pins and the ledges at the bottom follow RM917E 14-13. The side profile does not: Toyota’s sections show a deeper housing. My earlier check of the oil pan holes used the model’s own bolt spacing as its scale and was wrong; it is measured again here with outside scales.",
    "eye": [
-    "Overall scale",
-    "Thickness",
-    "Ribs"
+    "Ribs",
+    "Edge rounding"
    ],
-   "fix": "",
+   "fix": "Put the two oil pan bolt holes the same distance from the crank center, 50 mm each way, and the pan bolts with them. Make the housing 13.1 mm deep, its flange 6.6 mm thick and the hollow on the block side 3.4 mm deep.",
    "sign": "871438/3888505/-106978/3500/-70000/106974/13500/70000"
   },
   {
@@ -557,12 +583,12 @@
     },
     {
      "what": "Outer diameter",
-     "book": "110.5 +/-1.5",
+     "book": "109.5 +/-2",
      "measured": "111.0",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM917E 14-13, scaled"
+     "src": "RM917E 14-13 and 14-62, scaled on the printed 66.0 mm main bearing bore"
     },
     {
      "what": "Lip before it is stretched over the flange",
@@ -572,6 +598,15 @@
      "class": "eye",
      "ok": null,
      "src": ""
+    },
+    {
+     "what": "Width; Toyota’s seat for it is about 7.8 mm, 9.7 with the edge bevel",
+     "book": "",
+     "measured": "10.0",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": "the seat is drawn in sections A and B on RM917E 14-13"
     }
    ],
    "shape": "Toyota only shows it as a ring. The Toyota part number sold as the rear engine seal for this engine family is 90311-92008; the 92 in such numbers is normally the inner diameter, so the real flange may be 92 mm, not 93.4.",
@@ -640,7 +675,7 @@
      "unit": "times",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 14-154, scaled"
+     "src": "RM915E 14-154; compared inside the drawing, so no scale is needed"
     },
     {
      "what": "Thickness",
@@ -679,7 +714,7 @@
      "unit": "times",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 14-154, scaled"
+     "src": "RM915E 14-154; compared inside the drawing, so no scale is needed"
     },
     {
      "what": "Big holes: distance out, compared with the ring gear radius",
@@ -688,7 +723,7 @@
      "unit": "times",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 14-154, scaled"
+     "src": "RM915E 14-154; compared inside the drawing, so no scale is needed"
     },
     {
      "what": "Converter bolt holes: distance out, compared with the ring gear radius",
@@ -697,7 +732,7 @@
      "unit": "times",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 14-154, scaled"
+     "src": "RM915E 14-154; compared inside the drawing, so no scale is needed"
     },
     {
      "what": "Crank bolt holes / converter holes",
@@ -715,7 +750,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": false,
-     "src": "RM915E 14-154, scaled on the crank’s bolt circle; 1.4 mm under a rough reading"
+     "src": "RM915E 14-154, scaled on the crank’s bolt circle (76.6 mm, from NCF209E EG-53 and the printed cylinder spacing); rough, the picture is in perspective"
     },
     {
      "what": "Outer diameter for each tooth, compared with other Toyota plates",
@@ -727,22 +762,22 @@
      "src": "ATP Z-425 (120 teeth, 11.95 inch) and Z-427 (115 teeth, 11.6 inch), plates for other Toyota engines"
     },
     {
-     "what": "Height of the teeth, at least as tall as the pinion teeth",
+     "what": "Fit only: height of the teeth, at least as tall as the pinion teeth",
      "book": "5.7",
      "measured": "6.3",
      "unit": "mm",
      "class": "derived",
      "ok": true,
-     "src": "measured on both parts"
+     "src": "fit between two modeled parts only; it does not show that either size is right. The pinion is from the first starter model, which is being replaced"
     },
     {
-     "what": "Turns freely with a 13-tooth pinion of the same tooth size at 172.2 mm",
+     "what": "Fit only: turns freely with a 13-tooth pinion of the same tooth size at 172.2 mm",
      "book": "no shared metal",
      "measured": "none, 0.10 mm of room",
      "unit": "",
      "class": "derived",
      "ok": true,
-     "src": "pinion of the first starter model"
+     "src": "fit between two modeled parts only; it does not show that either size is right. The pinion is from the first starter model, which is being replaced"
     },
     {
      "what": "Ring gear teeth",
@@ -775,7 +810,7 @@
      "unit": "times",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 14-154, scaled"
+     "src": "RM915E 14-154; compared inside the drawing, so no scale is needed"
     },
     {
      "what": "Bolt holes",
@@ -896,7 +931,8 @@
  ],
  "open": [
   "Ring gear tooth count and diameter: count the teeth on a real plate or read the starter manual.",
-  "Rear flange diameter: 93.7 scaled, 92 suggested by the seal’s part number. A caliper settles it.",
+  "Rear flange diameter: 93.4 +/-0.8 scaled, 92 suggested by the seal’s part number. A caliper settles it.",
+  "Rear seal and its housing: the seal’s real outer diameter and width. No seller’s page found gives them.",
   "Inner oil passages of the crank: no page shows them.",
   "Whether the washers and bearings sit right in the block: checked with the block.",
   "To settle it in the van’s own manual (RM954U): Volume 2, Engine Mechanical, “Cylinder block”, and Volume 1, service specifications. They give journal and bearing sizes and the drive plate torque. A tooth count is not likely to be printed."

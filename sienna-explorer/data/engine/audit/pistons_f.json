@@ -31,7 +31,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled; 0.1 mm over my reading error"
+     "src": "NCF209E EG-52, scaled on Toyota’s printed piston diameter (87.41 mm); 0.1 mm over my reading error"
     },
     {
      "what": "Crown to pin center",
@@ -40,7 +40,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled"
+     "src": "NCF209E EG-52, scaled on Toyota’s printed piston diameter (87.41 mm)"
     },
     {
      "what": "Pin offset from the bore center, toward the exhaust side",
@@ -49,7 +49,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled"
+     "src": "NCF209E EG-52, scaled on Toyota’s printed piston diameter (87.41 mm)"
     },
     {
      "what": "Room for the rings in their grooves, top / second / oil",
@@ -67,7 +67,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled"
+     "src": "NCF209E EG-52, scaled on Toyota’s printed piston diameter (87.41 mm)"
     },
     {
      "what": "Bottom diameter of the compression grooves",
@@ -76,7 +76,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled"
+     "src": "NCF209E EG-52, scaled on Toyota’s printed piston diameter (87.41 mm)"
     },
     {
      "what": "Valve pocket centers from the piston center, along the crank, intake / exhaust",
@@ -85,7 +85,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM917E 14-65, scaled"
+     "src": "RM917E 14-65, scaled on Toyota’s printed piston diameter"
     },
     {
      "what": "Side windows reach this far from the center line",
@@ -94,7 +94,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled"
+     "src": "NCF209E EG-52, scaled on Toyota’s printed piston diameter (87.41 mm)"
     },
     {
      "what": "Front marks and letter",
@@ -153,7 +153,7 @@
      "unit": "mm",
      "class": "derived",
      "ok": true,
-     "src": "measured on both parts"
+     "src": "fit between two modeled parts only; it does not show that either size is right"
     },
     {
      "what": "Gap position seen from above, front at 12 o’clock",
@@ -171,7 +171,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled"
+     "src": "NCF209E EG-52, scaled on Toyota’s printed piston diameter (87.41 mm)"
     },
     {
      "what": "Depth, outside to inside",
@@ -180,7 +180,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled"
+     "src": "NCF209E EG-52, scaled on Toyota’s printed piston diameter (87.41 mm)"
     }
    ],
    "shape": "Plain section with four small round corners, as in Toyota’s section (RM917E 14-64).",
@@ -219,7 +219,7 @@
      "unit": "mm",
      "class": "derived",
      "ok": true,
-     "src": "measured on both parts"
+     "src": "fit between two modeled parts only; it does not show that either size is right"
     },
     {
      "what": "Gap position seen from above, front at 12 o’clock",
@@ -237,7 +237,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled"
+     "src": "NCF209E EG-52, scaled on Toyota’s printed piston diameter (87.41 mm)"
     },
     {
      "what": "Step under the outer edge, share of depth x share of height",
@@ -246,7 +246,7 @@
      "unit": "",
      "class": "drawing",
      "ok": true,
-     "src": "RM917E 14-64, version 2T"
+     "src": "RM917E 14-64, version 2T; compared inside the drawing, so no scale is needed"
     },
     {
      "what": "Depth, outside to inside",
@@ -255,7 +255,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled"
+     "src": "NCF209E EG-52, scaled on Toyota’s printed piston diameter (87.41 mm)"
     }
    ],
    "shape": "The stepped version marked 2T, right way up.",
@@ -292,7 +292,7 @@
      "unit": "mm",
      "class": "derived",
      "ok": true,
-     "src": "measured on both parts"
+     "src": "fit between two modeled parts only; it does not show that either size is right"
     },
     {
      "what": "Gap positions, upper / lower rail, front at 12 o’clock",
@@ -331,7 +331,7 @@
      "unit": "mm",
      "class": "derived",
      "ok": true,
-     "src": "measured on both parts"
+     "src": "fit between two modeled parts only; it does not show that either size is right"
     },
     {
      "what": "Position of its joint, front at 12 o’clock",
@@ -458,7 +458,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled; no manual gives the number, and no seller of rods for this engine was found"
+     "src": "NCF209E EG-52, scaled on the 56.0 mm big end bore, which follows from printed sizes (crank pin and bearing walls, RM917E 14-48, 14-49, 14-56); no manual gives the number, and no seller of rods for this engine was found"
     },
     {
      "what": "Bore of the big end",
@@ -476,7 +476,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled"
+     "src": "NCF209E EG-52, scaled on the 56.0 mm big end bore, which follows from printed sizes (crank pin and bearing walls, RM917E 14-48, 14-49, 14-56)"
     },
     {
      "what": "Top of the small end above the pin center",
@@ -485,7 +485,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled"
+     "src": "NCF209E EG-52, scaled on the 56.0 mm big end bore, which follows from printed sizes (crank pin and bearing walls, RM917E 14-48, 14-49, 14-56)"
     },
     {
      "what": "Bore for the bush",
@@ -494,16 +494,16 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled; 0.1 mm over my reading error"
+     "src": "NCF209E EG-52, scaled on the 56.0 mm big end bore, which follows from printed sizes (crank pin and bearing walls, RM917E 14-48, 14-49, 14-56); 0.1 mm over my reading error"
     },
     {
-     "what": "Width of the big end",
-     "book": "20.75-20.90",
+     "what": "Width along the crank",
+     "book": "20.1 +/-0.8",
      "measured": "20.82",
      "unit": "mm",
-     "class": "derived",
+     "class": "drawing",
      "ok": true,
-     "src": "room at the crank pin 21.05 less Toyota’s side clearance 0.15-0.30; the 21.05 itself is scaled"
+     "src": "room at the crank pin on NCF209E EG-53 (20.3 +/-0.8, scaled on the printed cylinder spacing) less Toyota’s side clearance 0.15-0.30 (RM917E 14-47); at the edge of my reading error, a caliper would settle it"
     },
     {
      "what": "Big end against its crank pin, all three cylinders",
@@ -512,7 +512,7 @@
      "unit": "mm",
      "class": "derived",
      "ok": true,
-     "src": "measured in the assembled engine"
+     "src": "fit between two modeled parts only; it does not show that either size is right"
     }
    ],
    "shape": "Follows Toyota’s section drawing within about 1 mm: beam, recess, flush shoulders, plain small end, T8 mark toward the timing end. The rods of cylinders 2, 4 and 6 now lean onto their crank pins.",
@@ -553,7 +553,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled; 0.1 mm over my reading error"
+     "src": "NCF209E EG-52, scaled on the 56.0 mm big end bore, which follows from printed sizes (crank pin and bearing walls, RM917E 14-48, 14-49, 14-56); 0.1 mm over my reading error"
     },
     {
      "what": "Length",
@@ -593,7 +593,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled"
+     "src": "NCF209E EG-52, scaled on the 56.0 mm big end bore, which follows from printed sizes (crank pin and bearing walls, RM917E 14-48, 14-49, 14-56)"
     },
     {
      "what": "Bolt seat below the parting line",
@@ -602,7 +602,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled"
+     "src": "NCF209E EG-52, scaled on the 56.0 mm big end bore, which follows from printed sizes (crank pin and bearing walls, RM917E 14-48, 14-49, 14-56)"
     },
     {
      "what": "Raised pad",
@@ -615,12 +615,12 @@
     },
     {
      "what": "Width along the crank",
-     "book": "",
+     "book": "20.1 +/-0.8",
      "measured": "20.82",
      "unit": "mm",
-     "class": "derived",
-     "ok": null,
-     "src": "as for the rod"
+     "class": "drawing",
+     "ok": true,
+     "src": "room at the crank pin on NCF209E EG-53 (20.3 +/-0.8, scaled on the printed cylinder spacing) less Toyota’s side clearance 0.15-0.30 (RM917E 14-47); at the edge of my reading error, a caliper would settle it"
     }
    ],
    "shape": "Outline and bottom lug follow Toyota’s section drawing.",
@@ -642,7 +642,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled"
+     "src": "NCF209E EG-52, scaled on the 56.0 mm big end bore, which follows from printed sizes (crank pin and bearing walls, RM917E 14-48, 14-49, 14-56)"
     },
     {
      "what": "Diameter",
@@ -651,7 +651,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled"
+     "src": "NCF209E EG-52, scaled on the 56.0 mm big end bore, which follows from printed sizes (crank pin and bearing walls, RM917E 14-48, 14-49, 14-56)"
     },
     {
      "what": "Distance from the crank pin center, sideways",
@@ -660,7 +660,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled"
+     "src": "NCF209E EG-52, scaled on the 56.0 mm big end bore, which follows from printed sizes (crank pin and bearing walls, RM917E 14-48, 14-49, 14-56)"
     },
     {
      "what": "Offset along the crank",
@@ -788,7 +788,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled"
+     "src": "NCF209E EG-52, scaled on the 56.0 mm big end bore, which follows from printed sizes (crank pin and bearing walls, RM917E 14-48, 14-49, 14-56)"
     },
     {
      "what": "Thread diameter",
@@ -797,7 +797,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled"
+     "src": "NCF209E EG-52, scaled on the 56.0 mm big end bore, which follows from printed sizes (crank pin and bearing walls, RM917E 14-48, 14-49, 14-56)"
     },
     {
      "what": "Threaded length",
@@ -806,7 +806,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled"
+     "src": "NCF209E EG-52, scaled on the 56.0 mm big end bore, which follows from printed sizes (crank pin and bearing walls, RM917E 14-48, 14-49, 14-56)"
     },
     {
      "what": "Thread pitch, right-handed",
@@ -824,7 +824,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-52, scaled"
+     "src": "NCF209E EG-52, scaled on the 56.0 mm big end bore, which follows from printed sizes (crank pin and bearing walls, RM917E 14-48, 14-49, 14-56)"
     }
    ],
    "shape": "Twelve-point head with a round flange, narrow shank and short thread, all as drawn. It now screws into a real threaded hole.",
