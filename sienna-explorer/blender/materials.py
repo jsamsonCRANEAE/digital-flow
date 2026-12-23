@@ -25,6 +25,7 @@ MATS = {
     'rust': ((.23, .12, .07), .55, .75, {}),
     'alu': ((.74, .75, .76), 1, .38, {}),
     'alu_rough': ((.48, .49, .50), .9, .62, {}),
+    'oiled': ((.46, .45, .42), 1, .24, {}), 'oiled_dark': ((.17, .165, .155), .9, .34, {}), 'gasket': ((.30, .31, .33), .9, .42, {}),      # steel inside the engine and gearbox: never rusts
     'machined': ((.74, .75, .76), 1, .22, {}),
     'copper': ((.72, .36, .20), 1, .35, {}),
     'brass': ((.72, .55, .25), 1, .35, {}),
@@ -227,7 +228,7 @@ class Tree:
 def _paint(t, c, me, r, x, flake=.07, dust=.012, deep=.92):
     lw = t.n('LayerWeight', 'Facing', {0: .5})
     cl = t.noise(2.2, 2)
-    base = t.col(t.ramp(lw, 0, .9), tuple(q * k for q, k in zip(c, (deep, deep * .95, deep * 1.25))), tuple(q * deep * .48 for q in c))
+    base = t.col(t.ramp(lw, 0, .9), tuple(q * k for q, k in zip(c, (deep, deep * .95, deep * 1.25) if c[0] > 4 * c[2] else (deep,) * 3)), tuple(q * deep * .48 for q in c))
     base = t.col(t.ramp(cl, .35, .7, 0, .04), base, (.30, .24, .20))
     n = t.flake(1500, flake)
     peel = t.bump(t.noise(150, 2, .5), .000030)
@@ -283,6 +284,25 @@ def _bare(t, c, me, r, x, rust=.12, scratch=1., grime=.45, dust=.15):
     t.finish(base, t.mix(ru, me, .05), t.mix(ru, t.add(t.ramp(w, .3, .7, r - .10, r + .08), t.ramp(s1, .4, .7, 0, .08)), .88), [(s1, .00005 * scratch), (t.mul(ru, t.noise(500, 2)), .0004)], dust=dust, grime=grime, bevel=.0010)
 
 
+def _oiled(t, c, me, r, x, varnish=.34, wet=.8):
+    """Steel that lives inside the engine: no rust, a thin brown varnish that settles in the corners and low areas, and a film of oil on top."""
+    w, s1 = t.noise(17, 4, .62), t.noise(70, 2, .5, t.scale(t.P, (1, 11, 24)))
+    film = t.noise(5.5, 3, .55)                                                             # where the oil lies thick, it is smooth and soft-edged
+    ao = t.n('AmbientOcclusion', 'AO', {'Distance': .016}, samples=2, only_local=True) if t.detail else 1.
+    v = t.op('ADD', t.mul(t.ramp(w, .38, .78), .55 * varnish), t.mul(t.ramp(ao, .95, .40), varnish), clamp=True)
+    base = t.col(v, tuple(q * .94 for q in c), tuple(q * k for q, k in zip(c, (.50, .33, .17))))
+    n = t.bump(s1, .00003, t.bevel(.0009) if t.detail else None)
+    t.finish(base, me, t.add(t.ramp(w, .3, .7, max(.12, r - .06), r + .08), t.ramp(s1, .4, .7, 0, .05)), normal=n,
+             **{'Coat Weight': t.mul(t.ramp(film, .30, .62, .35, 1.), wet), 'Coat Roughness': t.ramp(film, .35, .7, .16, .045), 'Coat IOR': 1.47, 'Coat Tint': (1., .975, .92, 1.),
+                'Coat Normal': t.bump(film, .0006, t.bevel(.0022) if t.detail else None)})
+
+
+def _gasket(t, c, me, r, x):
+    """Multi-layer steel gasket: flat coated sheet, faintly mottled, a light smear of oil."""
+    w, f = t.noise(28, 3, .6), t.noise(260, 2, .6)
+    t.finish(t.col(t.ramp(w, .35, .75, 0, .55), c, tuple(q * .62 for q in c)), me, t.add(t.ramp(w, .3, .7, r - .06, r + .08), t.ramp(f, .4, .7, 0, .05)), [(f, .00002)], bevel=.0004, grime=.3, **{'Coat Weight': .18, 'Coat Roughness': .20})
+
+
 def _ecoat(t, c, me, r, x, rust=1.):
     """Black chassis coat: satin, chalky with road film, chipped through to rust."""
     w, f = t.noise(13, 4, .66), t.noise(190, 3, .7)
@@ -329,26 +349,23 @@ def _turned(t, axis='Y', face=(.076, .1405), ring=900., hat=(.115, .062, .036)):
              **{'Anisotropic': t.mul(swept, .75), 'Tangent': t.n('Tangent', direction_type='RADIAL', axis=axis)}, flat=(.45, .42, .40))
 
 
-SEATS = [(-.0476, -.0157), (0., -.0502), (-.0294, .0402), (.0476, -.0157), (.0294, .0402)]       # wheel nut positions (x, z) about the hub
+def _spun(t, c, me, r, x, ring=1500.):
+    """Bright machined centre cap: fine lathe rings under clear lacquer, a radial sheen, a little road film."""
+    X, Y, Z = t.xyz(t.O)[:3]
+    rad = t.n('VectorMath', 'Value', {0: t.vec(X, 0., Z)}, operation='LENGTH')
+    g = t.n('TexNoise', 0, {'W': t.mul(rad, ring), 'Scale': 1., 'Detail': 2, 'Roughness': .6}, noise_dimensions='1D')
+    w = t.noise(22, 4, .66)
+    d = t.ramp(w, .45, .80, 0., .16)
+    t.finish(t.col(d, t.col(t.ramp(g, .3, .7), (.76, .76, .76), (.86, .86, .85)), (.20, .185, .16)), .90, t.add(t.ramp(g, .25, .75, .30, .40), t.mul(d, .9)), [(g, .00001)], bevel=.0008,
+             **{'Anisotropic': .85, 'Tangent': t.n('Tangent', direction_type='RADIAL', axis='Y'), 'Coat Weight': .25, 'Coat Roughness': .05}, flat=(.62, .62, .61))
 
 
 def _alloy(t, c, me, r, x, bright=1.):
     """Painted road wheel: silver flake under lacquer, brake dust settled near the hub and in the corners."""
-    X, Y, Z = t.xyz(t.O)[:3]
-    rad = t.n('VectorMath', 'Value', {0: t.vec(X, 0., Z)}, operation='LENGTH')
     w = t.noise(16, 4, .66)
     ao = t.n('AmbientOcclusion', 'AO', {'Distance': .05}, samples=2, only_local=True) if t.detail else 1.
     d = t.op('ADD', t.mul(t.ramp(w, .40, .75), .07), t.mul(t.ramp(ao, .95, .35), .75), clamp=True)
     base = t.col(d, tuple(q * .92 * bright for q in c), (.052, .044, .038))
-    near = None
-    for a, b in SEATS:
-        q = t.n('VectorMath', 'Value', {0: t.vec(X, 0., Z), 1: (a, 0., b)}, operation='DISTANCE')
-        near = q if near is None else t.op('MINIMUM', near, q)
-    face = t.ramp(t.op('ABSOLUTE', t.xyz(t.n('TexCoord', 'Normal'))[1]), .8, .95)
-    hole = t.mul(t.ramp(near, .0082, .0074), face)
-    ring = t.mul(t.ramp(near, .0165, .0155), face)
-    base = t.col(hole, t.col(ring, base, (.30, .29, .28)), (.004, .004, .004))
-    d = t.op('MAXIMUM', d, hole)
     t.finish(base, t.mix(d, .90, .05), t.mix(d, .24, .82), normal=t.flake(1300, .05, t.bevel(.0016) if t.detail else None), **{'Coat Weight': t.mix(d, .8, .05), 'Coat Roughness': .06}, flat=(.5, .5, .5))
 
 
@@ -524,7 +541,7 @@ RECIPE = {  # flat material -> (recipe, options)
     'paint': (_paint, {}), 'tan': (_paint, dict(flake=.045, dust=.05, deep=1.05)), 'paint_in': (_enamel, {}), 'primer': (_enamel, dict(dust=.5)), 'undercoat': (_plastic, dict(grain=6, grime=.3)),
     'black': (_plastic, {}), 'trim': (_plastic, {}), 'plastic': (_plastic, {}), 'panel': (_plastic, dict(dust=.6, grain=1.4)), 'loom': (_plastic, dict(dust=.4, grain=2)),
     'rubber': (_rubber, {}), 'belt': (_rubber, {}), 'chrome': (_chrome, {}), 'mirror': (_plain, {}), 'reflector': (_chrome, {}),
-    'steel': (_bare, dict(rust=.14)), 'dark_steel': (_ecoat, dict(rust=.8)), 'iron': (_iron, {}), 'rust': (_rust, {}), 'machined': (_machined, {}),
+    'steel': (_bare, dict(rust=.14)), 'dark_steel': (_ecoat, dict(rust=.8)), 'iron': (_iron, {}), 'rust': (_rust, {}), 'machined': (_machined, {}), 'oiled': (_oiled, {}), 'oiled_dark': (_oiled, dict(varnish=.25, wet=1.)), 'gasket': (_gasket, {}),
     'alu': (_cast, dict(oil=.35, grime=.6)), 'alu_rough': (_cast, {}), 'plenum': (_cast, dict(oil=.12, grime=.5)), 'copper': (_patina, {}), 'brass': (_patina, {}), 'shield': (_shield, {}),
     'cover_silver': (_silver, {}), 'aged': (_milky, dict(age=.7)), 'tank': (_milky, dict(age=.30)), 'reservoir': (_milky, dict(age=.35)), 'coolant': (_coloured, dict(rust=0)), 'purple': (_coloured, dict(rust=0)),
     'white': (_coloured, dict(rust=0)), 'red_plastic': (_coloured, dict(rust=0)), 'orange': (_coloured, dict(rust=0)), 'yellow': (_coloured, dict(rust=0)), 'green': (_coloured, dict(rust=0)), 'blue': (_coloured, dict(rust=.7)),
@@ -533,7 +550,7 @@ RECIPE = {  # flat material -> (recipe, options)
     'trim_tan': (_soft, {}), 'trim_dark': (_soft, {}), 'screen': (_plain, {'Coat Weight': 1.}), 'dial': (_plain, {})}
 
 # parts whose metal looks different from the shared material: (part id prefix, flat material, recipe, options)
-SPECIAL = [('tire_', 'rubber', _tire, {}), ('spare', 'rubber', _tire, {}), ('wheel_', 'alu', _alloy, {}), ('wheel_', 'machined', _alloy, dict(bright=1.08)), ('rotor_', 'machined', lambda t, *a: _turned(t), {}),
+SPECIAL = [('tire_', 'rubber', _tire, {}), ('spare', 'rubber', _tire, {}), ('wheel_', 'alu', _alloy, {}), ('cap_', 'machined', _spun, {}), ('rotor_', 'machined', lambda t, *a: _turned(t), {}),
            ('drum_', 'iron', _rust, dict(dark=.6)), ('hub_', 'machined', _rust, dict(dark=.7)), ('dust_', 'dark_steel', _rust, dict(dark=.6)), ('caliper_', 'alu_rough', _bare, dict(rust=.22)),
            ('center_pipe', 'steel', _rust, dict(dark=.9)), ('muffler', 'steel', _bare, dict(rust=.3)), ('catalyst', 'steel', _rust, dict(dark=.8)), ('crank_pulley', 'dark_steel', _ecoat, dict(rust=1.)), ('door_s_', 'chrome', lambda t, *q: t.finish((.86, .86, .87), 1., .26), {}),
            ('flexplate', 'steel', _bare, dict(rust=.25))]
@@ -544,7 +561,7 @@ def realistic(mats=None, detail=True):
     done = {}
     for k, (fn, opt) in RECIPE.items():
         m = bpy.data.materials.get(k)
-        if m:
+        if m and k in MATS:
             c, me, r, x = MATS[k]
             fn(Tree(m, detail), c, me, r, x, **opt)
             done[k] = m

@@ -185,6 +185,17 @@ def photo(sc, lamps=.34, sky=.9, key=300, rim=200, fill=20, work=0, work_at=(-1.
     sc.view_settings.exposure = exposure
 
 
+def rake(sc, at, side=46, front=24, top=13, fill=7, room=.75, exposure=.15):
+    """Light for a casting on a stand at `at`: two tall strips that skim its left face and its front from the sides, so ribs, fillets and
+    bosses throw shadows, a small top light, and just enough from the camera's side to read the dark parts. The shop itself stays dimmer."""
+    photo(sc, lamps=.34 * room, sky=.9, key=0, rim=0, fill=fill, exposure=exposure, side=1)
+    at = Vector(at)
+    softbox(sc, 'strip_side', at + Vector((-.75, -2.10, .75)), at + Vector((-.25, .05, .02)), (.42, 1.7), side, 5200, 110)
+    softbox(sc, 'strip_front', at + Vector((1.75, 1.35, .70)), at + Vector((-.10, .30, .02)), (.42, 1.6), front, 6300, 110)
+    softbox(sc, 'top', at + Vector((-.55, .55, 1.75)), at, (.9, .6), top, 5600, 120)
+    softbox(sc, 'back', at + Vector((2.6, -2.6, 2.2)), at + Vector((1.2, -.5, 0)), (2.4, 1.6), 150, 6800, 150)
+
+
 def camera(sc, loc, tgt, lens=35, dof=None, fstop=4):
     c = bpy.data.cameras.new('cam')
     c.lens, c.clip_start = lens, .02
