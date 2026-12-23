@@ -40,6 +40,12 @@ export interface PartDef {
   src?: string;
   /** Which numbers are class-typical rather than read from the source. */
   note?: string;
+  /** What to order for one of these, as [part number, quantity]. Falls back to `mpn`. */
+  buy?: [string, number][];
+  /** Free air this part needs in mm: at each side, and above and below. */
+  gap?: [side: number, ends: number];
+  /** Set when the maker or the shop no longer sells it. */
+  retired?: { on: string; use?: string; src?: string };
 }
 
 export interface Dev {
@@ -118,7 +124,8 @@ export interface Project {
   v: 1;
   name: string;
   desc: string;
-  enclosure: { part: string; rails: number[] };
+  /** `ducts` is set when the designer spaced the rails itself; otherwise ducts sit midway between rails. */
+  enclosure: { part: string; rails: number[]; ducts?: number[] };
   supply: { vll: number; hz: number; isc: number; phases: 1 | 3 };
   ambient: number;
   devs: Dev[];
@@ -128,6 +135,8 @@ export interface Project {
   diagrams: Record<string, Diagram[]>;
   tests: TestDef[];
   safety?: Safety;
+  /** The brief this panel was designed from. */
+  need?: import('./design/need').Need;
 }
 
 export type Severity = 'error' | 'warn' | 'info';

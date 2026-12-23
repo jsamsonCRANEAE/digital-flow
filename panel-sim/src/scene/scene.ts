@@ -5,7 +5,7 @@ import type { Dev, Project, Wire } from '../types';
 import { devPos, getPart } from '../catalog';
 import { AWG, COLORS } from '../engine/wiredata';
 import type { Sim } from '../engine/sim';
-import { buildPart, MAT, type PartView } from './parts';
+import { buildPart, doorHandle, MAT, type PartView } from './parts';
 import { BENCH, DUCT_H, DUCT_W, frame, partFrontZ, route, termPos, toWorld, type Frame, type V } from './geometry';
 
 export type Mode = 'select' | 'wire' | 'probe';
@@ -78,6 +78,9 @@ export class PanelScene {
     else if (c.zone === 'door') { v.group.position.set(c.x + this.f.w / 2, c.y, 3); this.doorG.add(v.group); }
     else if (c.zone === 'field') { v.group.position.set(this.f.bench[0] + c.x, this.f.bench[1], this.f.bench[2] - c.y); v.group.rotation.x = -Math.PI / 2; this.panel.add(v.group); }
     else { v.group.position.set(c.x, c.y, (p.mount === 'din' ? 15 : 9) + c.z); this.panel.add(v.group); }
+    if (p.look === 'disc' && c.zone === 'panel') {
+      const hd = doorHandle(d), len = Math.max(10, this.f.d - 15 - p.size[2] - 4), shaft = new THREE.Mesh(new THREE.BoxGeometry(6, 6, len), MAT.steel); hd.group.position.set(c.x + this.f.w / 2, c.y, 2); this.doorG.add(hd.group); shaft.position.z = p.size[2] + len / 2; shaft.userData = { dev: d.id, act: 'toggle' }; v.group.add(shaft); v.move = hd.move;
+    }
     this.views.set(d.id, { ...v, dev: d });
   }
   private buildShell() {

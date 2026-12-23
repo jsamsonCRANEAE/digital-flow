@@ -26,7 +26,7 @@ export const NOT_COVERED = [
 const isHazard = (m: unknown): m is Heater | Motor | Valve => m instanceof Heater || m instanceof Motor || m instanceof Valve;
 
 /** Nominal DC current of a part that hangs on a control supply. */
-function nominalAmps(p: PartDef, q: Record<string, any>): number {
+export function nominalAmps(p: PartDef, q: Record<string, any>): number {
   if (p.model === 'relay' && q.coil === 'dc') return q.coilW / q.coilV;
   if (p.model === 'valve') return q.coilW / q.coilV;
   if (p.model === 'lamp') return (q.wattsIn / q.volts) * (q.segs?.length ?? 1);
@@ -51,28 +51,30 @@ export function review(pr: Project, wireLen?: (w: Wire) => number): Review {
   const sim = newSim(pr, wireLen, 0.002);
   const maxW = new Map<string, number>(), avgW = new Map<string, number>(), conI = new Map<string, number>(), loopV = new Map<string, number>();
   const runner = new StepRunner(sim, pr.safety?.setup ?? []);
+  let settled = false; // heat is judged once starting surges have died away
   const tick = () => {
     sim.step();
     for (const [id, m] of sim.models) {
       const a = (avgW.get(id) ?? 0) + (m.watts - (avgW.get(id) ?? 0)) * 0.004; avgW.set(id, a);
-      if (sim.t > 1) maxW.set(id, Math.max(maxW.get(id) ?? 0, a));
+      if (settled) maxW.set(id, Math.max(maxW.get(id) ?? 0, a));
       if (m instanceof Relay) for (const [k, c] of m.contacts.entries()) { const key = `${id}#${k}`; conI.set(key, Math.max(conI.get(key) ?? 0, sim.t > 1 ? ((conI.get(key + '~') ?? 0)) : 0)); conI.set(key + '~', (conI.get(key + '~') ?? 0) * 0.996 + c.sw.br.irms * 0.004); }
       if (m instanceof Xmtr && sim.t > 1) loopV.set(id, Math.min(loopV.get(id) ?? 99, m.state.volts));
     }
   };
   while (!runner.done && sim.t < 120) { tick(); runner.tick(); }
-  for (let k = 0; k < 2500; k++) tick();
+  for (let k = 0; k < 2500; k++) { settled = k > 800; tick(); }
   if (pr.safety && !runner.pass) add('RUN-UP', 'error', 'The machine does not reach its running state', runner.results.filter(r => r.ok === false).map(r => r.msg).join('; '), 'Run the start-up test in the Dry-run tests tab and follow the first failing step.', []);
   const seen = new Set<string>();
   for (const e of sim.events) if (e.sev === 'error' && !seen.has(e.dev + e.msg)) { seen.add(e.dev + e.msg); add('SIM', 'error', `${e.dev ?? 'Wiring'} fails when energised`, e.msg, 'Fix the wiring or rating before power-up, then re-run the review.', e.dev ? [e.dev] : [], 'Simulation at the operating point'); }
 
   /* ---- protection and conductors ---- */
-  const region = (start: string[]) => {
+  /** Everything reachable from `start` with contacts closed. Stops at breakers and fuses unless told to look past them. */
+  const region = (start: string[], past = false) => {
     const terms = new Set(start), wires = new Set<Wire>(), stack = [...start];
     while (stack.length) {
       const t = stack.pop()!, [id, tid] = t.split(/:(.*)/s), x = C.parts.get(id);
       for (const w of C.byTerm.get(t) ?? []) { wires.add(w); const o = w.a === t ? w.b : w.a; if (!terms.has(o)) { terms.add(o); stack.push(o); } }
-      if (!x || x.p.model === 'ocpd' || x.p.model === 'mains') continue;
+      if (!x || (x.p.model === 'ocpd' && !past) || x.p.model === 'mains') continue;
       for (const [a, b] of CL.links(x.d, x.p, 'closed')) for (const [m, n] of [[a, b], [b, a]]) if (m === tid && !terms.has(`${id}:${n}`)) { terms.add(`${id}:${n}`); stack.push(`${id}:${n}`); }
     }
     return { terms, wires };
@@ -84,7 +86,7 @@ export function review(pr: Project, wireLen?: (w: Wire) => number): Review {
     if (!pp.fuse && pp.kaic * 1000 < pr.supply.isc) add('AIC', 'error', `${d.id} cannot safely interrupt the available fault current`, `The supply can deliver ${(pr.supply.isc / 1000).toFixed(1)} kA; ${d.id} is rated ${pp.kaic} kA.`, 'Use a higher interrupting rating or current-limiting fuses upstream.', [d.id], 'NEC 110.9');
   }
   if (mains) {
-    const r = region(phases.map(x => `${mains}:${x}`)), bad = new Set([...r.terms].map(t => t.split(':')[0]).filter(id => { const x = C.parts.get(id); return x && !['mains', 'ocpd', 'strip'].includes(x.p.model); }));
+    const r = region(phases.map(x => `${mains}:${x}`)), bad = new Set([...r.terms].map(t => t.split(':')[0]).filter(id => { const x = C.parts.get(id); return x && !['mains', 'ocpd', 'disc', 'strip'].includes(x.p.model); }));
     if (bad.size) add('NO-OCPD', 'error', 'Equipment is fed from the mains with no breaker or fuse', `${[...bad].join(', ')} can be traced straight back to the incoming supply.`, 'Put a breaker or fuse ahead of it, sized to the wire.', [...bad], 'NEC 240.4, UL 508A');
   }
   for (const x of sim.wires.values()) {
@@ -142,7 +144,7 @@ export function review(pr: Project, wireLen?: (w: Wire) => number): Review {
   for (const { d, p } of C.of('prox')) {
     const out = q(d, p).out;
     for (const x of points) if (x.s.t === 'di' && C.same(`${d.id}:BK`, `${x.d.id}:${x.s.a}`)) {
-      const comHigh = psuPos.some(t => C.same(`${x.d.id}:${(x.s as any).c}`, t));
+      const comHigh = psuPos.some(t => CL.same(`${x.d.id}:${(x.s as any).c}`, t));
       if ((out === 'npn') !== comHigh) add('SINK-SRC', 'error', `${d.id} (${out.toUpperCase()}) cannot turn on ${x.d.id}:${x.s.a}`, out === 'npn' ? `An NPN sensor pulls down, but the input common is at 0 V, so nothing ever flows${x.s.bi ? '' : `. ${x.p.mpn} inputs are sinking only`}.` : 'A PNP sensor pulls up, but the input common is already at +24 V.', x.s.bi ? `Move ${x.d.id}:${x.s.c} to the other supply rail.` : 'Use the PNP version of the sensor.', [d.id, x.d.id]);
     }
   }
@@ -200,7 +202,7 @@ export function review(pr: Project, wireLen?: (w: Wire) => number): Review {
 
   /* ---- loading, thermal ---- */
   const psus = C.of('psu').map(({ d, p }) => {
-    const pp = q(d, p), r = region([`${d.id}:+`]).terms; let i = 0;
+    const pp = q(d, p), r = region([`${d.id}:+`], true).terms; let i = 0;
     for (const x of devs) { const s = supplyTerms[x.p.model]; if (s && (r.has(`${x.d.id}:${s[0]}`) || r.has(`${x.d.id}:${s[1]}`))) i += nominalAmps(x.p, q(x.d, x.p)); if (x.p.model === 'lamp' && x.p.terms.some(t => r.has(`${x.d.id}:${t.id}`))) i += nominalAmps(x.p, q(x.d, x.p)); }
     if (i > pp.iout) add('PSU-LOAD', 'error', `${d.id} is overloaded`, `Everything on it at once needs ${i.toFixed(2)} A; it supplies ${pp.iout} A.`, 'Use a larger supply or split the loads.', [d.id]);
     else if (i > 0.8 * pp.iout) add('PSU-LOAD', 'warn', `${d.id} has little headroom`, `${i.toFixed(2)} A connected of ${pp.iout} A.`, 'Aim for 80 % or less.', [d.id]);
@@ -223,6 +225,8 @@ export function review(pr: Project, wireLen?: (w: Wire) => number): Review {
     if (!ol) add('OL-NONE', 'error', `${d.id} has no overload protection`, 'A breaker sized for starting current will not protect a stalled or single-phased motor.', 'Add an overload relay between the contactor and the motor.', [d.id], 'NEC 430.32');
     else { const { fla: set, flaMin, flaMax } = q(ol.d, ol.p); if (set < flaMin || set > flaMax) add('OL-RANGE', 'error', `${ol.d.id} cannot be set to ${set} A`, `The dial on ${ol.p.mpn} only covers ${flaMin} to ${flaMax} A.`, 'Order the overload relay whose range contains the nameplate current.', [ol.d.id, d.id]); if (set > fla * 1.15) add('OL-SET', 'error', `${ol.d.id} is set too high for ${d.id}`, `Set to ${set} A; nameplate is ${fla} A.`, `Set the dial to ${fla} A.`, [ol.d.id, d.id], 'NEC 430.32'); else if (set < fla * 0.95) add('OL-SET', 'warn', `${ol.d.id} is set low`, `Set to ${set} A; nameplate is ${fla} A. Expect nuisance trips.`, `Set the dial to ${fla} A.`, [ol.d.id, d.id]); }
   }
+
+  for (const { d, p } of devs) if (p.retired) add('RETIRED', 'info', `${d.id} is no longer sold`, `${p.mfr} ${p.mpn} was retired ${p.retired.on}.`, p.retired.use ? `Its named replacement is ${getPart(p.retired.use).mpn}. Check size and wiring: it is not identical.` : 'Pick a current part before ordering.', [d.id], p.retired.src);
 
   /* ---- layout ---- */
   const inner = e.inner as [number, number], box = devs.filter(x => (x.d.zone === 'panel' || x.d.parent) && x.p.size).map(x => { const c = devPos(pr, x.d); return { id: x.d.id, x: c.x, y: c.y, w: x.p.size[0], h: x.p.size[1], slot: x.p.mount === 'slot' && x.p.look === 'cmod' }; }).filter(b => !b.slot);

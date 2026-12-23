@@ -8,12 +8,13 @@ import { Circuit } from '../engine/circuit';
 import { EXAMPLES } from '../projects';
 import { frame, lengthFn } from '../scene/geometry';
 import type { Hover, Mode, PanelScene, ViewMode } from '../scene/scene';
+import { type Need, PRESETS } from '../design/need';
 
-export type Tab = 'logic' | 'operate' | 'scope' | 'review' | 'dryrun' | 'faults' | 'wiring' | 'bom' | 'log' | 'parts' | 'inspect';
+export type Tab = 'design' | 'layout' | 'logic' | 'operate' | 'scope' | 'review' | 'dryrun' | 'faults' | 'wiring' | 'bom' | 'log' | 'parts' | 'inspect';
 export interface Channel { e: string; label: string; unit: string }
 export const SCOPE_DT = 0.02, SCOPE_N = 6000;
-const KEY = 'dryrun.project.v1';
-const PREFIX: Record<string, string> = { ocpd: 'CB', psu: 'PS', xfmr: 'T', relay: 'K', overload: 'OL', safety: 'SR', ssrac: 'SSR', ssrdc: 'SSR', strip: 'TB', gnd: 'GB', diode: 'D', operator: 'SW', lamp: 'PL', heater: 'HTR', motor: 'M', valve: 'SV', tc: 'TC', rtd: 'RTD', xmtr: 'PT', prox: 'B', procsw: 'TS', load: 'LD', ctrl: 'PLC', io: 'IO', mains: 'PWR' };
+const KEY = 'dryrun.project.v1', BRIEF = 'dryrun.brief.v1';
+const PREFIX: Record<string, string> = { ocpd: 'CB', psu: 'PS', xfmr: 'T', relay: 'K', overload: 'OL', safety: 'SR', ssrac: 'SSR', ssrdc: 'SSR', strip: 'TB', gnd: 'GB', diode: 'D', operator: 'SW', lamp: 'PL', heater: 'HTR', motor: 'M', valve: 'SV', tc: 'TC', rtd: 'RTD', xmtr: 'PT', prox: 'B', procsw: 'TS', load: 'LD', ctrl: 'PLC', io: 'IO', mains: 'PWR', disc: 'DS' };
 
 class Store {
   pr!: Project; sim!: Sim; scene: PanelScene | null = null;
@@ -28,12 +29,15 @@ class Store {
   scope: Channel[] = []; data: Float32Array[] = []; head = 0; count = 0; window = 30; scopeRun = true;
   bridge: { state: 'off' | 'connecting' | 'on' | 'error'; ws?: WebSocket; url: string } = { state: 'off', url: 'ws://localhost:8502' };
   undoS: string[] = []; redoS: string[] = [];
+  /** The job the designer is working from. */
+  brief: Need = PRESETS[0].make();
   private subs = new Set<() => void>(); private liveSubs = new Set<() => void>(); ver = 0; liveVer = 0; private lastLive = 0; private acc = 0; private sAcc = 0; private len!: (w: Wire) => number;
 
   constructor() {
     let pr: Project | null = null;
     try { const s = localStorage.getItem(KEY); if (s) { pr = JSON.parse(s); pr!.devs.forEach(d => getPart(d.part)); } } catch { pr = null; }
     this.open(pr ?? EXAMPLES[0].make(), true);
+    if (!this.pr.need) try { const s = localStorage.getItem(BRIEF); if (s) { const n = JSON.parse(s) as Need; if (Array.isArray(n.items) && n.over) this.brief = n; } } catch { /* start from the preset */ }
   }
   sub = (f: () => void) => { this.subs.add(f); return () => this.subs.delete(f); };
   subLive = (f: () => void) => { this.liveSubs.add(f); return () => this.liveSubs.delete(f); };
@@ -44,10 +48,15 @@ class Store {
   /* ------------------------------------------------------------- project */
   open(pr: Project, prime = false) {
     this.pr = pr; this.sel = null; this.probes = [null, null]; this.review = null; this.results.clear(); this.fmea = null; this.live = null; this.mystery = null; this.undoS = []; this.redoS = []; this.mode = 'select';
-    this.restart(); this.defaultScope();
-    if (prime && pr.safety) { const r = new StepRunner(this.sim, pr.safety.setup); while (!r.done && this.sim.t < 30) { this.sim.step(); this.sample(); r.tick(); } }
+    if (pr.need) this.brief = structuredClone(pr.need);
+    this.restart(); this.defaultScope(); if (prime) this.prime();
     this.scene?.setProject(this.pr, true); this.syncScene(); this.save(); this.emit();
   }
+  /** Runs the panel up to its working state, so it opens alive. */
+  private prime() { if (!this.pr.safety) return; const r = new StepRunner(this.sim, this.pr.safety.setup); while (!r.done && this.sim.t < 30) { this.sim.step(); this.sample(); r.tick(); } }
+  setBrief(n: Need) { this.brief = n; try { localStorage.setItem(BRIEF, JSON.stringify(n)); } catch { /* storage may be unavailable */ } this.emit(); }
+  /** Swaps in a designed panel. Undo brings the old one back. */
+  build(p: Project) { this.push(); this.sel = null; this.probes = [null, null]; this.sim.mains.on = true; this.mode = 'select'; this.apply(structuredClone(p)); this.defaultScope(); this.prime(); this.scene?.setProject(this.pr, true); this.syncScene(); this.emit(); void this.doReview(); }
   restart() {
     this.len = lengthFn(this.pr); const on = this.sim?.mains.on ?? true;
     this.sim = new Sim(this.pr, getPart, { wireLen: this.len }); this.sim.thermalSpeed = this.thermal; this.sim.mains.on = on; this.live = null; this.head = this.count = 0; this.mystery = null;

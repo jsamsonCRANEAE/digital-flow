@@ -1,14 +1,18 @@
 import type { Dev, PartDef, Project } from '../types';
 import { NI_PARTS, PLC_PARTS } from './controllers';
-import { ENCLOSURES, PANEL_PARTS } from './panel';
+import { ENCLOSURES, gndBar, PANEL_PARTS, strip } from './panel';
+import { SOURCED } from './sourced';
 import { FIELD_PARTS } from './field';
 
-export const PARTS: PartDef[] = [...NI_PARTS, ...PLC_PARTS, ...PANEL_PARTS, ...FIELD_PARTS, ...ENCLOSURES];
+export const PARTS: PartDef[] = [...NI_PARTS, ...PLC_PARTS, ...PANEL_PARTS, ...SOURCED, ...FIELD_PARTS, ...ENCLOSURES];
 const byId = new Map(PARTS.map(p => [p.id, p]));
 export const getPart = (id: string): PartDef => {
   const p = byId.get(id);
-  if (!p) throw new Error(`Unknown part ${id}`);
-  return p;
+  if (p) return p;
+  // Terminal strips and ground bars are cut to length, so any size exists.
+  const m = /^(tb|tbh|gnd)-(\d{1,2})$/.exec(id), made = m && +m[2] > 0 ? (m[1] === 'gnd' ? gndBar(+m[2]) : strip(+m[2], m[1] === 'tbh')) : null;
+  if (!made) throw new Error(`Unknown part ${id}`);
+  byId.set(id, made); return made;
 };
 
 /** Slot-mounted parts sit on their parent. Returns the centre in the parent's plane, mm. */

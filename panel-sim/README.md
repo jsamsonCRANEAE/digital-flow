@@ -22,20 +22,40 @@ npm test
 
 | Job | Where |
 |---|---|
+| Describe a job and get a designed panel: parts, box, layout, wiring, starter program, tests | Design |
+| Backplate and door drawing with hole positions, as SVG or DXF | Layout drawing |
+| What to order, in whole packs, with dated prices | Order list |
 | Place parts, drag them on the rail, wire by clicking two terminals | 3D view, Select and Wire |
 | Measure volts and ohms with leads on real terminals | Meter |
 | See voltage, current or temperature on every wire | Volts, Amps, Heat |
 | Edit ladder logic or LabVIEW-style dataflow while it runs | Logic |
 | Press buttons, trip breakers, force I/O | Operate, or click them in 3D |
 | Record any signal, export CSV | Scope |
-| Check 47 wiring, rating and layout rules | Design check |
+| Check 48 wiring, rating and layout rules | Design check |
 | Run scripted pass/fail tests, or record one by operating the panel | Dry-run tests |
 | Break every part in turn and see if the E-stop still works | Faults |
 | Practise troubleshooting on a hidden fault | Faults |
 | Ring out every wire, check which load each output drives | Wiring |
-| Export parts list, wire list, I/O list and an HTML test report | Wiring, Parts list, Dry-run tests |
+| Export order list, wire list, I/O list and an HTML test report | Order list, Wiring, Dry-run tests |
 
 Five starting projects: a cRIO heater zone with an SSR, a three-phase conveyor starter with a CLICK PLC, a pressure test stand, a deliberately broken panel, and an almost empty one.
+
+### Design a panel from a brief
+
+Say what the panel runs (motors, heaters, valves, sensors), what it is fed from, how hot the room gets and how much room to leave. The designer then:
+
+1. **Picks each part** by rule and by price: breakers, contactors, overloads, solid state relays, the 24 V supply, the disconnect, and CLICK or CompactRIO. It shows every candidate with the reason it passed or failed. You can overrule any choice that passes.
+2. **Tries 18 enclosures**, cheapest first, for fit, depth, door clearance, spare rail and temperature. Hotter boxes need bigger relays and supplies, so it repeats until parts and temperature agree.
+3. **Wires and programs it**: fused 24 V branches, a safety relay that cuts power without help from software, feedback from every contactor, and a starter program with start, stop, faults and heat control. Your sequence goes on top.
+4. **Writes the tests**: power-up, start and stop, stops against stuck outputs, a welded contactor, tripped overloads, a shorted SSR, broken sensors, swapped wires.
+
+It covers 120 V single-phase, 208Y/120 V and 480Y/277 V three-phase supplies, motors to 15 hp, heater zones to 24 A, and one safety relay's worth of contactors and valves. It refuses anything beyond that and says why. Drives, servo axes, fans and coolers are not covered.
+
+`tests/design` checks it: four sample jobs run through every test, and 32 random briefs through the design check.
+
+**Prices** come from AutomationDirect's own price sheets, with the date of each; ten, mostly CompactRIO, came from web searches and are marked. They are a budget, not a quote.
+
+**Assumptions to check:** the 24 V supply derates to half output between 50 and 70 °C; terminal temperature limits; contactor auxiliaries that stay open when a main contact welds (ask Fuji for the mirror-contact statement); and heater tuning, which suits the simulated zone only.
 
 ## What you can do in Lab
 

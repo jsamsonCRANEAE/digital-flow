@@ -15,7 +15,7 @@ export type PointSpec = { tag: string } & (
   | { t: 'aiv'; a: string; c: string; range: number; r: number; vmax: number; bits: number }
   | { t: 'aii'; a: string; c: string; r: number; imax: number; bits: number }
   | { t: 'tc'; a: string; c: string }
-  | { t: 'rtd'; ex: string; a: string; b: string; c: string; ma: number }
+  | { t: 'rtd'; ex?: string; a: string; b: string; c: string; ma: number }
   | { t: 'aov'; a: string; c: string; lo: number; hi: number; imax: number; rout?: number }
   | { t: 'aoi'; a: string; s: string; c: string; vcomp?: number }
   | { t: 'ttl'; a: string; c: string; dir: 'in' | 'out'; imax: number }
@@ -36,7 +36,7 @@ export class Point {
       case 'aiv': this.b = br(s.a, s.c).ohm(s.r); break;
       case 'aii': this.b = br(s.a, s.c).ohm(s.r); break;
       case 'tc': this.b = br(s.a, s.c).ohm(20e6); this.b.j = -5e-8; break; // small burnout current pulls an open input off scale
-      case 'rtd': this.ex = br(s.ex, s.c).open(1e-8); this.ex3 = br(s.a, s.c).open(1e-8); this.b = br(s.a, s.b).ohm(10e6); this.vs = br(s.b, s.c).open(1e-8); break;
+      case 'rtd': this.ex = br(s.ex ?? s.a, s.c).open(1e-8); if (!s.ex) this.exOpen = this.wire3 = true; this.ex3 = br(s.a, s.c).open(1e-8); this.b = br(s.a, s.b).ohm(10e6); this.vs = br(s.b, s.c).open(1e-8); break;
       case 'aov': this.b = br(s.a, s.c); break;
       case 'aoi': this.b = br(s.s, s.a); this.b.open(1e-8); this.vs = br(s.s, s.c).open(1e-8); break;
       case 'ttl': this.b = br(s.a, s.c); break;
@@ -55,7 +55,7 @@ export class Point {
   private ex3?: Branch; private lit = false; private exOpen = false; private ex3Open = false; private wire3 = false;
   private setEx() {
     const i = (this.s as Extract<PointSpec, { t: 'rtd' }>).ma / 1000, set = (b: Branch, on: boolean, open: boolean) => { b.g = b.yr = !on ? 1e-8 : open ? 0.1 : 1e-8; b.j = !on ? 0 : open ? -0.5 : -i; };
-    set(this.ex!, this.lit, this.exOpen); set(this.ex3!, this.lit && this.wire3, this.ex3Open);
+    set(this.ex!, this.lit && !!(this.s as Extract<PointSpec, { t: 'rtd' }>).ex, this.exOpen); set(this.ex3!, this.lit && this.wire3, this.ex3Open);
   }
   /** Current source while there is headroom, a steep knee as it runs out, off below that so a dead supply is never back-fed. */
   private reg: 'cc' | 'knee' | 'off' = 'cc';
@@ -69,7 +69,7 @@ export class Point {
     if (this.ct) return this.ct.sw.iter();
     if (this.s.t === 'aoi') { const h = this.headroom, reg = this.b.v >= h ? 'cc' : this.b.v > h - 0.7 ? 'knee' : this.reg === 'cc' ? 'knee' : 'off'; if (reg !== this.reg) { this.reg = reg; this.setAoi(this.m.powered ? this.val : 0); return true; } }
     if (this.s.t === 'rtd' && this.lit) {
-      const i = this.s.ma / 1000, flip = (b: Branch, open: boolean) => (open ? -b.i > i : b.v > 5), a = flip(this.ex!, this.exOpen), c = this.wire3 && flip(this.ex3!, this.ex3Open);
+      const i = this.s.ma / 1000, flip = (b: Branch, open: boolean) => (open ? -b.i > i : b.v > 5), a = !!this.s.ex && flip(this.ex!, this.exOpen), c = this.wire3 && flip(this.ex3!, this.ex3Open);
       if (a) this.exOpen = !this.exOpen; if (c) this.ex3Open = !this.ex3Open; if (a || c) { this.setEx(); return true; }
     }
     return false;

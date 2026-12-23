@@ -1,0 +1,126 @@
+import type { Dev, PartDef } from '../types';
+import { ENCLOSURES } from '../catalog/panel';
+import { getPart } from '../catalog';
+import { costOf } from './price';
+
+export interface Placed { rails: number[]; ducts: number[]; pos: Map<string, { x: number; y: number }>; free: number; handle: { x: number; y: number } | null }
+export interface BoxOption { part: string; usd: number; ok: boolean; why: string; tEnc: number; free: number }
+
+const DUCT = 30, EDGE = 6, VDUCT = 36;
+/** Room between a part's terminals and the nearest duct, so a hand and a bend of wire fit. */
+const FINGER = 14;
+interface Block { ids: string[]; w: number; h: number; side: number; ends: number; kind: string; depth: number }
+interface Row { blocks: Block[]; h: number; ends: number; used: number }
+
+/** What goes near what. Heat goes to the top so it leaves without cooking anything; field wiring lands at the bottom. */
+const zoneOf = (d: Dev, p: PartDef) => (p.look === 'dinssr' ? 0 : ['disc', 'mcb', 'psu', 'fusetb', 'fusecc'].includes(p.look) && p.model !== 'diode' ? 1 : ['plc', 'crio', 'box'].includes(p.look) ? 3 : p.look === 'strip' || p.look === 'gnd' ? 4 : 2);
+const sideOf = (p: PartDef) => p.gap?.[0] ?? (p.look === 'psu' ? 10 : p.look === 'contactor' || p.look === 'plc' || p.look === 'crio' || p.look === 'disc' ? 8 : p.look === 'strip' || p.look === 'gnd' ? 8 : p.look === 'safety' || p.look === 'overload' ? 4 : 0.6);
+
+function blocks(devs: Dev[]): Block[][] {
+  const zones: Block[][] = [[], [], [], [], []], order = ['disc', 'mcb', 'fusecc', 'fusetb', 'psu'];
+  const main = devs.filter(d => d.zone === 'panel' && !d.parent);
+  for (const d of main) {
+    const p = getPart(d.part), kids = devs.filter(x => x.parent === d.id), side = p.look === 'plc' ? kids.reduce((a, x) => a + getPart(x.part).size[0], 0) : 0;
+    zones[zoneOf(d, p)].push({ ids: [d.id], w: p.size[0] + side, h: p.size[1], side: sideOf(p), ends: Math.max(p.gap?.[1] ?? 0, FINGER), kind: p.look, depth: p.size[2] + (p.look === 'crio' ? 12 : 0) });
+  }
+  zones[1].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
+  return zones;
+}
+/** Fill rails left to right, starting a new one when the next part does not fit. */
+function rows(zs: Block[][], usable: number): Row[] | null {
+  const out: Row[] = [];
+  for (const [z, bs] of zs.entries()) {
+    let row: Row | null = null;
+    // Relays may share the power rail's spare end, and the controller rail takes what is left of the relays.
+    const prev = out.at(-1), join = (z === 2 || z === 3) && prev && prev.blocks[0].kind !== 'dinssr';
+    for (const b of bs) {
+      if (b.w > usable) return null;
+      const gap = (r: Row) => (r.blocks.length ? Math.max(r.blocks.at(-1)!.side, b.side) : 0);
+      const fits = (r: Row) => r.used + gap(r) + b.w <= usable;
+      if (!row && join && bs.every(() => true) && prev.used + bs.reduce((a, x) => a + x.w + x.side, 0) <= usable) row = prev;
+      if (!row || !fits(row)) { row = { blocks: [], h: 0, ends: 0, used: 0 }; out.push(row); }
+      row.used += gap(row) + b.w; row.blocks.push(b); row.h = Math.max(row.h, b.h); row.ends = Math.max(row.ends, b.ends);
+    }
+  }
+  return out;
+}
+
+/** The door: buttons and lights in a grid, kept clear of deep parts behind them and of the disconnect handle. */
+export function doorGrid(devs: Dev[]): { id: string; col: number; row: number }[] {
+  const es = devs.filter(d => d.part === 'estop').map(d => d.id), small = ['PL1', 'PL2', 'PB1', 'PB2', 'PB3'].filter(id => devs.some(d => d.id === id)), out: { id: string; col: number; row: number }[] = [];
+  const lights = small.filter(x => x.startsWith('PL')), btn = small.filter(x => x.startsWith('PB'));
+  lights.forEach((id, i) => out.push({ id, col: i, row: 0 })); btn.forEach((id, i) => out.push({ id, col: i, row: 1 })); es.forEach((id, i) => out.push({ id, col: es.length === 1 && btn.length > 2 ? 1 : i, row: 2 }));
+  return out;
+}
+
+export function place(devs: Dev[], box: PartDef): Placed | string {
+  const [iw, ih] = box.p.inner as [number, number], [bw, bh, bd] = box.size, usable = iw - 2 * VDUCT, zs = blocks(devs), rs = rows(zs, usable);
+  if (!rs) return 'The controller is wider than the backplate';
+  const need = rs.reduce((a, r) => a + r.h + 2 * r.ends, 0) + DUCT * (rs.length + 1) + 2 * EDGE;
+  if (need > ih) return `Needs ${Math.ceil(need / 25.4)} in of height for ${rs.length} rails; the plate has ${Math.floor(ih / 25.4)} in`;
+  const deepest = Math.max(...rs.flatMap(r => r.blocks.map(b => b.depth))) + 15;
+  if (deepest > bd - 25) return `Too shallow: the deepest part stands ${deepest.toFixed(0)} mm off the plate`;
+  // Surplus height becomes empty rails first (room to grow), then finger room.
+  const SPARE = 90 + 2 * FINGER, extra = Math.min(2, Math.floor((ih - need) / (SPARE + DUCT)));
+  for (let i = 0; i < extra; i++) rs.splice(rs.length - 1, 0, { blocks: [], h: 90, ends: FINGER, used: 0 });
+  const slack = Math.min(16, (ih - need - extra * (SPARE + DUCT)) / (2 * rs.length)), rails: number[] = [], ducts: number[] = [], pos = new Map<string, { x: number; y: number }>();
+  let y = ih / 2 - EDGE - Math.max(0, (ih - need - extra * (SPARE + DUCT) - slack * 2 * rs.length) / 2);
+  ducts.push(y - DUCT / 2); y -= DUCT;
+  const solid: { x0: number; x1: number; y0: number; y1: number; z: number }[] = [];
+  for (const r of rs) {
+    const ry = y - r.ends - slack - r.h / 2; rails.push(ry);
+    // Spread the row a little when there is room, but keep breakers and terminals tight together.
+    let x = -usable / 2, last: Block | null = null; const loose = r.blocks.filter((b, i) => i && Math.max(b.side, r.blocks[i - 1].side) > 1).length, air = loose ? Math.min(14, (usable - r.used) / loose) : 0;
+    for (const b of r.blocks) {
+      if (last) { const g = Math.max(last.side, b.side); x += g + (g > 1 ? air : 0); }
+      const dev = devs.find(d => d.id === b.ids[0])!, own = getPart(dev.part).size[0];
+      pos.set(b.ids[0], { x: +(x + own / 2).toFixed(1), y: +(ry - (b.kind === 'gnd' ? 6 : 0)).toFixed(1) }); solid.push({ x0: x, x1: x + b.w, y0: ry - b.h / 2, y1: ry + b.h / 2, z: b.depth + 15 }); x += b.w; last = b;
+    }
+    y -= r.h + 2 * (r.ends + slack); ducts.push(y - DUCT / 2); y -= DUCT;
+  }
+
+  /* ---- door ---- */
+  const grid = doorGrid(devs), COL = 70, ROW = 72, cols = Math.max(...grid.map(g => g.col), 0) + 1, dsPos = pos.get('DS1'), handle = dsPos ? { ...dsPos } : null, W = cols * COL, H = (Math.max(...grid.map(g => g.row), 0) + 1) * ROW;
+  let spot: { x: number; y: number } | null = null;
+  const clear = (cx: number, cy: number) => {
+    for (const g of grid) {
+      const gx = cx + (g.col - (cols - 1) / 2) * COL, gy = cy + H / 2 - ROW * (g.row + 0.5), p = getPart(devs.find(d => d.id === g.id)!.part), hw = p.size[0] / 2 + 6, deep = (p.look === 'estop' ? 70 : 60) + 12;
+      if (handle && Math.hypot(gx - handle.x, gy - handle.y) < 85) return false;
+      if (solid.some(s => gx + hw > s.x0 && gx - hw < s.x1 && gy + hw > s.y0 && gy - hw < s.y1 && s.z + deep > bd)) return false;
+    }
+    return true;
+  };
+  for (let cy = bh / 2 - 70 - H / 2; cy >= -bh / 2 + 60 + H / 2 && !spot; cy -= 12) for (const cx of [0, bw / 2 - 60 - W / 2, -(bw / 2 - 90 - W / 2)]) if (Math.abs(cx) + W / 2 <= bw / 2 - 45 && clear(cx, cy)) { spot = { x: cx, y: cy }; break; }
+  if (!spot) return 'The door buttons would hit parts behind them when it closes';
+  for (const g of grid) pos.set(g.id, { x: +(spot.x + (g.col - (cols - 1) / 2) * COL).toFixed(1), y: +(spot.y + H / 2 - ROW * (g.row + 0.5)).toFixed(1) });
+
+  const free = 1 - rs.reduce((a, r) => a + r.used, 0) / (rs.length * usable);
+  return { rails, ducts, pos, free, handle };
+}
+
+/** Tries every box and keeps the reason each one passes or fails. */
+export function chooseBox(devs: Dev[], watts: number, ambient: number, spareRoom: number, tMax: number, limitedBy: string, mine?: string): { list: BoxOption[]; best: string; use: string; placed: Placed } | { list: BoxOption[] } {
+  const got = new Map<string, Placed>();
+  const list = ENCLOSURES.map((b): BoxOption => {
+    const tEnc = ambient + watts / (b.p.k * b.p.area), usd = costOf(b.id) ?? 1e9, r = place(devs, b), base = { part: b.id, usd, tEnc };
+    if (typeof r === 'string') return { ...base, ok: false, why: r, free: 0 };
+    got.set(b.id, r);
+    if (tEnc > tMax - 6) return { ...base, ok: false, free: r.free, why: `Too hot: about ${tEnc.toFixed(0)} °C inside, and ${limitedBy} is limited to ${tMax} °C` };
+    if (r.free * 100 < spareRoom - 0.5) return { ...base, ok: false, free: r.free, why: `Fits, but only ${(r.free * 100).toFixed(0)} % of the rail is left` };
+    return { ...base, ok: true, free: r.free, why: `${(r.free * 100).toFixed(0)} % of the rail is free, about ${tEnc.toFixed(0)} °C inside` };
+  }).sort((a, b) => a.usd - b.usd);
+  const best = list.find(x => x.ok); if (!best) return { list };
+  const use = list.find(x => x.part === mine && x.ok) ? mine! : best.part;
+  return { list, best: best.part, use, placed: got.get(use)! };
+}
+
+/** Field devices along the bench: loads at the back, sensors in front. */
+export function bench(devs: Dev[]): Map<string, { x: number; y: number }> {
+  const pos = new Map<string, { x: number; y: number }>(), f = devs.filter(d => d.zone === 'field' && d.part !== 'mains'), W = 940;
+  // Pack in rows; anything that does not fit at full size still gets its own spot, a little closer.
+  const lay = (list: Dev[], y0: number, dy: number) => { let x = -W / 2, y = y0; for (const d of list) { const w = getPart(d.part).size[0] + 26; if (x + w > W / 2) { x = -W / 2; y += dy; } pos.set(d.id, { x: +(x + w / 2).toFixed(0), y: +y.toFixed(0) }); x += w; } return y + dy; };
+  const big = f.filter(d => ['motor', 'heater'].includes(getPart(d.part).look)), mid = f.filter(d => ['valve', 'limit', 'xmtr'].includes(getPart(d.part).look)), small = f.filter(d => !big.includes(d) && !mid.includes(d));
+  let y = lay(big, 0, 215); y = lay(mid, y - (big.length ? 60 : 0), 120); y = lay(small, y - 20, 85);
+  const ys = [...pos.values()].map(p => p.y), mid0 = (Math.min(...ys, 0) + Math.max(...ys, 0)) / 2; for (const p of pos.values()) p.y = +(-(p.y - mid0)).toFixed(0);
+  return pos;
+}

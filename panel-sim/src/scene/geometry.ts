@@ -16,6 +16,7 @@ export function frame(pr: Project): Frame {
   const lim = ih / 2 - DUCT_W / 2 - 4, ducts = [Math.min(lim, rails[0] + 82)];
   for (let i = 1; i < rails.length; i++) ducts.push((rails[i - 1] + rails[i]) / 2);
   ducts.push(Math.max(-lim, rails.at(-1)! - 82));
+  if (pr.enclosure.ducts?.length === rails.length + 1) ducts.splice(0, ducts.length, ...pr.enclosure.ducts);
   return { w, h, d, iw, ih, rails, ducts, vx: iw / 2 - DUCT_W / 2 - 2, bench: [w / 2 + 130 + BENCH.w / 2, -h / 2 - 30, 180] };
 }
 

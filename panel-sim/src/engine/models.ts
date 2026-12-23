@@ -77,28 +77,31 @@ export class Ocpd extends Model {
 
 /** AC/DC switching supply: constant-power input, regulated output with current limit. */
 export class Psu extends Model {
-  private inp: Branch; private out: Branch;
+  private inp: Branch[]; private out: Branch;
   private mode: 'off' | 'cv' | 'cc' | 'blk' = 'off';
   private tUp = 0; private hold = 0; private tCc = 0; private hic = 0;
   dcok = false; iout = 0; vout = 0;
   constructor(...a: ConstructorParameters<typeof Model>) {
     super(...a);
-    this.inp = this.br('L', 'N'); this.out = this.br('+', '-');
-    this.br('PE', 'L').open(1e-9);
+    // A three-phase supply is a delta load here, and is taken to stop when any phase is lost.
+    this.inp = this.p.three ? [this.br('L1', 'L2'), this.br('L2', 'L3'), this.br('L3', 'L1')] : [this.br('L', 'N')]; this.out = this.br('+', '-');
+    this.br('PE', this.p.three ? 'L1' : 'L').open(1e-9);
     if (this.p.outs2) { this.br('+', '+2').ohm(5e-4); this.br('-', '-2').ohm(5e-4); }
   }
   override pre(dt: number) {
-    const vin = this.inp.vac, ok = !this.dead && this.fault !== 'dead' && vin > this.p.vinMin * 0.95;
-    if (vin > this.p.vinMax * 1.25) this.kill('overvoltage', `Input saw ${vin.toFixed(0)} VAC; rated ${this.p.vinMin}-${this.p.vinMax} VAC`);
+    const vin = Math.min(...this.inp.map(b => b.vac)), vHi = Math.max(...this.inp.map(b => b.vac)), ok = !this.dead && this.fault !== 'dead' && vin > this.p.vinMin * 0.95;
+    if (vHi > this.p.vinMax * 1.25) this.kill('overvoltage', `Input saw ${vHi.toFixed(0)} VAC; rated ${this.p.vinMin}-${this.p.vinMax} VAC`);
     if (ok) { this.tUp += dt; this.hold = this.p.holdMs / 1000; } else { this.hold -= dt; if (this.hold <= 0) this.tUp = 0; }
     this.hic = Math.max(0, this.hic - dt);
     const run = this.tUp > (this.p.startMs ?? 500) / 1000 && this.hold > 0 && this.hic <= 0 && !this.dead;
     if (!run) this.mode = 'off'; else if (this.mode === 'off') this.mode = 'cv';
     this.setOut();
     const pin = ok ? this.vout * this.iout / this.p.eff + 1.5 : 0;
-    const y = ok ? Math.max(pin / (vin * vin), 1e-6) : 1e-8;
-    if (Math.abs(y - this.inp.yr) > 0.02 * this.inp.yr || !ok) { this.inp.yr = y; this.inp.yi = -y * Math.tan(Math.acos(this.p.pf ?? 0.95)); }
-    this.inp.g = 1e-8;
+    const y = ok ? Math.max(pin / this.inp.length / (vin * vin), 1e-6) : 1e-8;
+    for (const b of this.inp) {
+      if (Math.abs(y - b.yr) > 0.02 * b.yr || !ok) { b.yr = y; b.yi = -y * Math.tan(Math.acos(this.p.pf ?? 0.95)); }
+      b.g = 1e-8;
+    }
   }
   private setOut() {
     const o = this.out, E = this.p.vset ?? this.p.vout, R = 0.008;
@@ -287,7 +290,9 @@ export class Relay extends Model {
   override pre(dt: number) {
     this.mag.pre(dt);
     const on = this.fault === 'stuckOpen' ? false : this.mag.x > 0.5;
-    for (const c of this.contacts) c.drive(on);
+    // Positively guided contacts: while a power pole is welded, a normally closed one cannot close.
+    const held = this.p.linked && this.contacts.some(c => c.type === 'no' && c.sw.stuck === 'closed');
+    for (const c of this.contacts) c.drive(on || (held && c.type === 'nc'));
   }
   override iter() { let ch = this.mag.iter(); for (const c of this.contacts) ch = c.sw.iter() || ch; return ch; }
   override post(dt: number) {
@@ -390,6 +395,21 @@ export class Operator extends Model {
   }
   override get state() { return { on: this.on }; }
   override get faults(): FaultMode[] { return [{ id: 'weld', label: 'Contact 1 stuck closed' }, { id: 'open', label: 'Contact 1 stuck open' }]; }
+}
+
+/** Main disconnect: load-break poles with no protection of their own. */
+export class Disconnect extends Model {
+  poles: Branch[]; on = true;
+  constructor(...a: ConstructorParameters<typeof Model>) { super(...a); this.poles = [1, 3, 5].map(k => this.br(`${k}`, `${k + 1}`)); }
+  override pre() { this.poles.forEach((b, i) => (this.on && !(this.fault === 'pole' && i === 0) ? b.ohm(0.001) : b.open(1e-10))); }
+  override post(dt: number) {
+    const i = Math.max(...this.poles.map(b => b.irms));
+    if (i > this.p.amps * 1.05) this.log('warn', `Disconnect carries ${i.toFixed(0)} A; it is rated ${this.p.amps} A`, 'oc');
+    this.watts = this.poles.reduce((s, b) => s + b.irms ** 2 * 0.001, 0); this.heat(dt);
+  }
+  override act(v: any) { this.on = v === 'toggle' ? !this.on : !!v; }
+  override get state() { return { on: this.on }; }
+  override get faults(): FaultMode[] { return [{ id: 'pole', label: 'First pole open' }]; }
 }
 
 /** Snap-action limit driven by a process value: high-limit thermostat, pressure switch, float. */
@@ -539,7 +559,7 @@ export class Heater extends Model {
   override post() {
     this.watts = this.b.watts;
     const pr = this.sim.procs.get(this.p.proc);
-    if (pr) { pr.q += this.watts; this.temp = pr.v + this.watts * 0.06; }
+    if (pr) { pr.q += this.watts; this.temp = pr.v + this.watts * (this.p.sheath ?? 0.06); }
     if (this.temp > (this.p.tBurn ?? 760)) this.kill('burnt', `Heater sheath reached ${this.temp.toFixed(0)} °C and burnt out`);
   }
   get energised() { return this.watts > 0.05 * this.p.wattsIn; }
@@ -638,7 +658,7 @@ export class Thermocouple extends Model {
 
 export class Rtd extends Model {
   private b: Branch;
-  constructor(...a: ConstructorParameters<typeof Model>) { super(...a); this.b = this.br('A', 'B'); this.br('B', 'B2').ohm(0.01); this.br('A', 'A2').ohm(0.01); }
+  constructor(...a: ConstructorParameters<typeof Model>) { super(...a); this.b = this.br('A', 'B'); this.br('B', 'B2').ohm(0.01); if (this.part.terms.some(t => t.id === 'A2')) this.br('A', 'A2').ohm(0.01); }
   override pre() { this.temp = this.sim.procs.get(this.p.proc)?.v ?? this.sim.ambient; this.fault === 'open' ? this.b.open() : this.b.ohm(pt100(this.temp)); }
   override get state() { return { t: this.temp }; }
   override get faults(): FaultMode[] { return [{ id: 'open', label: 'Element open' }]; }

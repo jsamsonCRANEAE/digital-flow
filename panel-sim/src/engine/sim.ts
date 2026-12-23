@@ -8,7 +8,7 @@ import { Controller, IoModule } from './controllers';
 import { AWG } from './wiredata';
 
 const KINDS: Record<string, new (s: Sim, d: any, p: PartDef) => Model> = {
-  mains: M.Mains, ocpd: M.Ocpd, psu: M.Psu, xfmr: M.Transformer, strip: M.Strip, gnd: M.GroundBar, diode: M.DiodePart, load: M.Load,
+  mains: M.Mains, ocpd: M.Ocpd, disc: M.Disconnect, psu: M.Psu, xfmr: M.Transformer, strip: M.Strip, gnd: M.GroundBar, diode: M.DiodePart, load: M.Load,
   relay: M.Relay, overload: M.Overload, safety: M.SafetyRelay, operator: M.Operator, procsw: M.ProcSwitch, ssrac: M.SsrAc, ssrdc: M.SsrDc,
   lamp: M.Lamp, heater: M.Heater, motor: M.Motor, valve: M.Valve, tc: M.Thermocouple, rtd: M.Rtd, xmtr: M.Xmtr, prox: M.Prox,
   ctrl: Controller, io: IoModule,

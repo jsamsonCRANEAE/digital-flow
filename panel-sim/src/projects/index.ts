@@ -68,7 +68,7 @@ function heater(): Project {
 function motor(): Project {
   const b = new B();
   b.d('PWR', 'mains', 0, 0, 'Incoming 208 V 3-phase')
-    .d('CB1', 'mcb-d10-3p', -200, 165, 'Motor branch').d('CB2', 'mcb-c5-1p', -160, 165, 'Control power').d('PS1', 'psv24-120s', -115, 165, '24 VDC supply').d('F1', 'fuse-glass-2', -76, 165, 'PLC and inputs').d('F2', 'fuse-glass-2', -66, 165, 'Outputs')
+    .d('CB1', 'mcb-d10-3p', -200, 165, 'Motor branch').d('CB2', 'mcb-c5-1p', -160, 165, 'Control power').d('PS1', 'psa-24-120', -115, 165, '24 VDC supply').d('F1', 'fuse-glass-2', -76, 165, 'PLC and inputs').d('F2', 'fuse-glass-2', -66, 165, 'Outputs')
     .d('K1', 'contactor-24', -15, 165, 'Motor contactor').d('OL1', 'overload', 45, 165, 'Motor overload', { fla: 3.6 }).d('CR1', 'relay-slim', 90, 165, 'Interposing relay').d('D1', 'diode-tb', 104, 165, 'K1 flyback diode')
     .d('PLC1', 'c0-11dd1e-d', -120, 0, 'Controller')
     .d('TB1', 'tb-10', -190, -160, '+24 V distribution', { jumpers: [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]] }).d('TB2', 'tb-10', -115, -160, '0 V distribution', { jumpers: [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]] }).d('TB3', 'tb-10', -40, -160, 'Field terminals', { jumpers: [[8, 9, 10]] }).d('GB1', 'gnd-bar', 90, -165, 'Ground bar')
@@ -160,7 +160,7 @@ function broken(): Project {
 /* ------------------------------------------------------------------ 5. Blank */
 function blank(): Project {
   const b = new B();
-  b.d('PWR', 'mains', 0, 0, 'Incoming supply').d('CB1', 'mcb-c5-1p', -225, 165, 'Control power').d('PS1', 'psv24-120s', -180, 165, '24 VDC supply').d('GB1', 'gnd-bar', 90, -165, 'Ground bar')
+  b.d('PWR', 'mains', 0, 0, 'Incoming supply').d('CB1', 'mcb-c5-1p', -225, 165, 'Control power').d('PS1', 'psa-24-120', -180, 165, '24 VDC supply').d('GB1', 'gnd-bar', 90, -165, 'Ground bar')
     .w('14 BK', 'PWR:L1 > CB1:1', 'CB1:2 > PS1:L').w('14 WH', 'PWR:N > PS1:N').w('14 GN/YE', 'PWR:G > GB1:1', 'GB1:2 > PS1:PE');
   return { v: 1, name: 'New panel', desc: 'An empty enclosure with a breaker and a 24 V supply.', enclosure: { part: 'enc-24x24', rails: [165, 0, -160] }, supply: { vll: 208, hz: 60, isc: 5000, phases: 3 }, ambient: 25, devs: b.devs, wires: b.wires, procs: [], ladder: {}, diagrams: {}, tests: [] };
 }

@@ -22,6 +22,7 @@ export class Circuit {
     if (p.model === 'gnd') for (const t of p.terms.slice(1)) out.push([p.terms[0].id, t.id]);
     if (mode === 'closed') {
       if (p.model === 'ocpd') for (let k = 0; k < q.poles; k++) out.push([`${2 * k + 1}`, `${2 * k + 2}`]);
+      if (p.model === 'disc') out.push(['1', '2'], ['3', '4'], ['5', '6']);
       if (p.model === 'overload') out.push(['1', '2'], ['3', '4'], ['5', '6'], ['95', '96']);
       if (['relay', 'operator', 'safety'].includes(p.model)) for (const c of q.contacts) out.push([c.a, c.b]);
       if (p.model === 'procsw') out.push(['1', '2']);

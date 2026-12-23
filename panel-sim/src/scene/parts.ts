@@ -134,7 +134,17 @@ const LOOKS: Record<string, Look> = {
     if ((P.heatsink ?? 99) < 5) { const fh = P.heatsink < 2 ? 64 : 46, n = 9; k.box(w + 12, h + 24, 5, MAT.alu, 0, 0, -5, 0.4); for (let i = 0; i < n; i++) k.box(1.8, h + 24, 0.1 + fh * 0.01, MAT.alu, -(w + 8) / 2 + (i * (w + 8)) / (n - 1), 0, -5, 0); }
     tag(k, d.id, 0, h / 2 - 6, dp + 0.4, 4.8);
   },
-  strip(k, p, d, P) { const n = P.poles, h = p.size[1]; for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 6.2; k.box(5.9, h, 34, MAT.light, x, 0, 0, 0.6); k.box(5.9, 20, 11, MAT.light, x, 0, 34, 0.6); } k.box(1.6, h, 38, MAT.grey, (n / 2) * 6.2 + 0.9, 0, 0, 0.4); k.face(n * 6.2, 5, 0, 0, 45.3, '#fdfdfb', c => { for (let i = 0; i < n; i++) text(c, String(i + 1), i * 6.2 + 3.1, 2.7, 3.2, '#111', 700, 'center'); }); for (const g of (P.jumpers ?? []) as number[][]) k.box((g.length - 1) * 6.2 + 4, 3, 2, MAT.red, ((g[0] + g.at(-1)!) / 2 - 1 - (n - 1) / 2) * 6.2, 6.5, 44.6, 0.6); const w = d.id.length * 3.6 + 3; k.face(w, 6.4, -(n / 2) * 6.2 + w / 2, -7, 45.4, '#fbfbf8', c => text(c, d.id, w / 2, 3.4, 4.6, '#111', 800, 'center')); },
+  dinssr(k, p, d, P) {
+    const [w, h, dp] = p.size, n = Math.round(w / 5); k.box(w - 0.4, h - 14, dp - 48, MAT.alu, 0, 0, 0, 0.6); for (let i = 0; i < n; i++) k.box(1, h - 10, 6, MAT.black, (i + 0.5 - n / 2) * (w / n), 0, 12, 0);
+    k.box(17.2, h, 40, MAT.ni, 0, 0, dp - 48, 1.2); k.box(17, 64, 8, MAT.black, 0, 0, dp - 8, 1);
+    k.face(15, 44, 0, -6, dp + 0.2, '#e9ebec', c => { text(c, p.mfr.toUpperCase(), 7.5, 5, 2.6, '#c2410c', 800, 'center'); text(c, `${P.amps} A`, 7.5, 13, 5, '#111', 800, 'center'); text(c, '24-480 VAC', 7.5, 19, 2.2, '#111', 600, 'center'); text(c, `IN ${P.vinMin}-${P.vinMax} VDC`, 7.5, 23, 1.9, '#333', 500, 'center'); });
+    k.led('led', '#ffb020', 0, 22, dp + 0.4, 1.3); tag(k, d.id, 0, -24, dp + 0.5, 4.2);
+  },
+  disc(k, p, d, P) {
+    const [w, h, dp] = p.size; k.box(w - 0.5, h, dp - 16, MAT.dark, 0, 0, 0, 1.6); k.box(w - 6, h - 26, 8, MAT.dark, 0, 0, dp - 16, 1.2); k.cyl(8, 8, MAT.steel, 0, 0, dp - 4).userData.act = 'toggle';
+    k.face(w - 8, 10, 0, h / 2 - 20, dp - 7.7, '#eceeef', c => text(c, `${P.amps} A 600 VAC`, (w - 8) / 2, 5, 3.6, '#111', 700, 'center')); tag(k, d.id, 0, -h / 2 + 18, dp - 7.6, 4.6);
+  },
+  strip(k, p, d, P) { const n = P.poles, h = p.size[1], w0 = P.pitch ?? 6.2; for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * w0; k.box(w0 - 0.3, h, 34, MAT.light, x, 0, 0, 0.6); k.box(w0 - 0.3, 20, 11, MAT.light, x, 0, 34, 0.6); } k.box(1.6, h, 38, MAT.grey, (n / 2) * w0 + 0.9, 0, 0, 0.4); k.face(n * w0, 5, 0, 0, 45.3, '#fdfdfb', c => { for (let i = 0; i < n; i++) text(c, String(i + 1), (i + 0.5) * w0, 2.7, 3, '#111', 700, 'center'); }); for (const g of (P.jumpers ?? []) as number[][]) k.box((g.length - 1) * w0 + 3, 3, 2, MAT.red, ((g[0] + g.at(-1)!) / 2 - 1 - (n - 1) / 2) * w0, 6.5, 44.6, 0.6); const w = d.id.length * 3.6 + 3; k.face(w, 6.4, -(n / 2) * w0 + w / 2, -7, 45.4, '#fbfbf8', c => text(c, d.id, w / 2, 3.4, 4.6, '#111', 800, 'center')); },
   gnd(k, p, d) { k.box(p.size[0], 12, 8, MAT.copper, 0, 0, 0, 0.6); tag(k, `${d.id} ⏚`, 0, -12, 1, 4.4); },
   box(k, p, d) { const [w, h, dp] = p.size; k.box(w, h, dp, MAT.light, 0, 0, 0, 2); k.face(w - 6, 30, 0, 8, dp + 0.2, '#e9ebec', c => { text(c, '24 VDC LOAD', (w - 6) / 2, 8, 4, '#111', 700, 'center'); text(c, d.desc ?? '', (w - 6) / 2, 15, 2.8, '#333', 500, 'center', w - 10); }); k.led('on', '#27e06b', 0, -14, dp + 0.4, 1.6); tag(k, d.id, 0, 32, dp + 0.4, 5); },
   /* ---- door ---- */
@@ -161,4 +171,10 @@ export function buildPart(p: PartDef, d: Dev): PartView {
   f(k, p, d, { ...p.p, ...d.props });
   k.g.traverse(o => { o.userData.dev = d.id; });
   return k.done();
+}
+/** The disconnect's handle, which lives on the door and grips the shaft when the door shuts. */
+export function doorHandle(d: Dev): PartView {
+  const k = new K(); k.box(66, 66, 7, M('#f5c518', 0.5), 0, 0, 0, 4); k.face(62, 62, 0, 0, 7.2, null, c => { text(c, 'ON', 31, 5, 6, '#111', 800, 'center'); text(c, 'OFF', 56, 31, 5, '#111', 800, 'center'); });
+  const g = new THREE.Group(); g.position.z = 7; k.g.add(g); k.cyl(19, 8, M('#c21a17', 0.45), 0, 0, 4, 'z', 19, 40, g).userData.act = 'toggle'; k.box(13, 46, 15, M('#c21a17', 0.45), 0, 0, 7, 3, g).userData.act = 'toggle'; tag(k, `${d.id} MAIN`, 0, -41, 1, 7);
+  let a = 0; k.move = (s, dt) => { a += ((s.on ? 0 : -Math.PI / 2) - a) * Math.min(1, dt * 14); g.rotation.z = a; }; k.g.traverse(o => { o.userData.dev = d.id; }); return k.done();
 }

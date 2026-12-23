@@ -86,6 +86,18 @@ export const PLC_PARTS: PartDef[] = [
   plcx('C0-08TR', '8-pt relay output, 1 A', ['C1', ...seq('Y', 4, 1), 'C2', ...seq('Y', 4, 5), 'NC'], 100, {
     io: 'do', points: [1, 2, 3, 4, 5, 6, 7, 8].map(i => ({ tag: `Y0${pad(i)}`, t: 'rly', a: `Y${i}`, c: i < 5 ? 'C1' : 'C2', amps: 1, ms: 15 })),
   }, '1 A per point, 4 A per common. Has no built-in fuse; the manual tells you to add one. Rated for 50,000 operations with a 1 A solenoid at 30 VDC, against 300,000 resistive.'),
+  plcx('C0-16ND3', '16-pt 24 VDC input, sink/source', [1, 2, 3, 4].flatMap(g => [`C${g}`, ...seq('X', 4, 4 * g - 3)]), 40, {
+    io: 'di', points: Array.from({ length: 16 }, (_, k) => di(`X0${pad(k + 1)}`, `X${k + 1}`, `C${(k >> 2) + 1}`, { r: 6000, von: 19, voff: 7, ms: 2.5 })),
+  }, '4 mA at 24 V, on above 19 V, off below 7 V, four isolated commons of four points.'),
+  plcx('C0-08TD1', '8-pt sinking output, 0.3 A', ['C1', ...seq('Y', 4, 1), 'C2', ...seq('Y', 4, 5), 'V'], 50, {
+    io: 'do', ext: { a: 'V', c: 'C1', min: 10, ohm: 1600 }, ties: [['C1', 'C2']], points: [1, 2, 3, 4, 5, 6, 7, 8].map(i => ({ tag: `Y0${pad(i)}`, t: 'dosink', a: `Y${i}`, c: i < 5 ? 'C1' : 'C2', ron: 4, imax: 0.3, trip: 1e9, burn: 1, vclamp: 45, eas: 5, ms: 0.5 })),
+  }, '0.3 A per point, 15 mA from the +V terminal. No output protection is listed, so a shorted load destroys the point here. Clamp voltage, burn-out current and turn-off energy are typical.'),
+  plcx('C0-08TD2', '8-pt sourcing output, 0.3 A', ['V1', ...seq('Y', 4, 1), 'V2', ...seq('Y', 4, 5), 'C'], 50, {
+    io: 'do', points: [1, 2, 3, 4, 5, 6, 7, 8].map(i => ({ tag: `Y0${pad(i)}`, t: 'dosrc', a: `Y${i}`, s: i < 5 ? 'V1' : 'V2', c: 'C', ron: 5, imax: 0.3, trip: 1e9, burn: 1, burnMs: 10, vclamp: 45, eas: 5, ms: 0.5 })),
+  }, '0.3 A per point and 1.2 A for the whole module, with up to 1.5 V lost in the output. Needs an external fuse. The 1 A for 10 ms inrush limit is taken as the damage point; clamp voltage and turn-off energy are typical.'),
+  plcx('C0-04RTD', '4-ch RTD input', [1, 2, 3, 4].flatMap(i => [`COM${2 * i - 1}`, `R${i}+`, `R${i}-`, `R${i}C`, `COM${2 * i}`]), 25, {
+    io: 'ai', ties: [1, 2, 3, 4, 5, 6, 7].map(i => [`COM${i}`, `COM${i + 1}`]), points: [1, 2, 3, 4].map(i => ({ tag: `AI0${pad(i)}`, t: 'rtd', a: `R${i}+`, b: `R${i}-`, c: `R${i}C`, ma: 0.21 })),
+  }, 'Three-wire Pt100, 210 µA excitation. The simulation puts the single lead on R+ and the paired leads on R- and RC; check that against the wiring diagram in the module sheet.'),
   plcx('C0-04AD-1', '4-ch 0-20 mA analog input, 13-bit', ['AI1', 'AI2', 'AI3', 'AI4', 'COM', 'COM2', 'COM3', 'COM4', 'COM5', 'P24V', 'P0V'], 20, {
     // 14 bits over the ±20 mA span the engine uses is the manual's 2.44 µA per count.
     io: 'ai', ext: { a: 'P24V', c: 'COM', min: 20, ohm: 370 }, ties: [['COM', 'COM2'], ['COM2', 'COM3'], ['COM3', 'COM4'], ['COM4', 'COM5'], ['COM5', 'P0V']],

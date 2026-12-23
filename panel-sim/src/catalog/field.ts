@@ -6,7 +6,7 @@ const T = { awg: [22, 12] as [number, number], maxWires: 2 };
 const door = (id: string, mfr: string, mpn: string, name: string, look: string, contacts: [string, string, 'no' | 'nc'][], p: Record<string, any> = {}, extra = ''): PartDef => part({
   id, mfr, mpn, name, cat: 'Operators and lights', vendor: 'AutomationDirect', model: 'operator', mount: 'door', look, size: look === 'estop' ? [60, 60, 70] : [30, 30, 60],
   terms: contacts.flatMap(([a, b], i) => [{ id: a, x: -6 + (i % 2) * 12, y: 12, z: -45, dir: 'up' as const, ...T, opt: i > 0 }, { id: b, x: -6 + (i % 2) * 12, y: -12, z: -45, dir: 'down' as const, ...T, opt: i > 0 }]),
-  p: { amps: 10, dcBreak: 1.5, contacts: contacts.map(([a, b, t]) => ({ a, b, t })), ...p }, tMax: 70, prov: 'datasheet', src: CUT(mpn.split(' ')[0]),
+  p: { amps: 10, dcBreak: 1.5, contacts: contacts.map(([a, b, t]) => ({ a, b, t })), ...p }, tMax: 70, prov: 'datasheet', src: CUT(mpn.split(' ')[0]), ...(p.buy ? { buy: p.buy } : {}),
   note: `Contacts switch 10 A at 24 VAC, 6.5 A at 130 VAC, but only 1.5 A at 24 VDC.${extra} Temperature limit is typical.`,
 });
 const pilot = (id: string, mpn: string, c: string, hex: string): PartDef => part({
@@ -16,10 +16,10 @@ const pilot = (id: string, mpn: string, c: string, hex: string): PartDef => part
 
 export const FIELD_PARTS: PartDef[] = [
   door('pb-green', 'AutomationDirect', 'GCX1102', '22 mm green momentary pushbutton, 1 NO', 'pb', [['3', '4', 'no']], { momentary: true, hex: '#1f9a48' }),
-  door('pb-red', 'AutomationDirect', 'GCX1101', '22 mm red momentary pushbutton, 1 NC', 'pb', [['1', '2', 'nc']], { momentary: true, hex: '#c9201c' }),
+  door('pb-red', 'AutomationDirect', 'GCX1101', '22 mm red momentary pushbutton, 1 NC', 'pb', [['1', '2', 'nc']], { momentary: true, hex: '#c9201c', buy: [['GCX1101', 1], ['ECX1030-2', 1]] }),
   door('pb-blue', 'AutomationDirect', 'GCX1104', '22 mm blue reset pushbutton, 1 NO', 'pb', [['3', '4', 'no']], { momentary: true, hex: '#1c56c9' }),
   door('sel-2', 'AutomationDirect', 'GCX1300', '22 mm 2-position selector, 1 NO', 'sel', [['3', '4', 'no']]),
-  door('estop', 'AutomationDirect', 'GCX1131 + ECX1030-2', '40 mm twist-release E-stop, 2 NC', 'estop', [['1', '2', 'nc'], ['3', '4', 'nc']], {}, ' The button comes with one NC contact; the second comes from an added ECX1030 block, which dual-channel wiring needs.'),
+  door('estop', 'AutomationDirect', 'GCX1131 + ECX1030-2', '40 mm twist-release E-stop, 2 NC', 'estop', [['1', '2', 'nc'], ['3', '4', 'nc']], { buy: [['GCX1131', 1], ['ECX1030-2', 1]] }, ' The button comes with one NC contact; the second comes from an added ECX1030 block, which dual-channel wiring needs.'),
   pilot('green', 'GCX1232-24L', 'green', '#19e36a'), pilot('red', 'GCX1231-24L', 'red', '#ff3b30'), pilot('amber', 'GCX1233-24L', 'yellow', '#ffc21a'),
   part({
     id: 'stack-3', mfr: 'Generic', mpn: 'Stack light, 3-tier 24 VDC', name: 'Stack light, red/amber/green, 24 VDC', cat: 'Operators and lights', vendor: 'AutomationDirect', model: 'lamp', mount: 'field', look: 'stack', size: [60, 220, 60],
@@ -43,12 +43,20 @@ export const FIELD_PARTS: PartDef[] = [
   }),
   /* ---- Sensors ---- */
   part({
+    id: 'switch-no', mfr: 'Generic', mpn: 'Field switch, 1 NO dry contact', name: 'Limit, float or pressure switch, 1 NO dry contact', cat: 'Sensors', vendor: 'AutomationDirect, McMaster-Carr', model: 'operator', mount: 'field', look: 'limit', size: [40, 80, 40],
+    terms: col(['3', '4'], 12, 0, 14, 'down', T, -10), p: { contacts: [{ a: '3', b: '4', t: 'no' }] }, prov: 'typical',
+  }),
+  part({
     id: 'tc-k', mfr: 'Generic', mpn: 'Type K probe, ungrounded', name: 'Type K thermocouple probe', cat: 'Sensors', vendor: 'McMaster-Carr, AutomationDirect', model: 'tc', mount: 'field', look: 'probe', size: [50, 60, 40],
     terms: row(['+', '-'], 16, -22, 14, 'down', { awg: [24, 16], maxWires: 1 }), p: { tc: 'K' }, prov: 'typical', note: 'EMF from the NIST ITS-90 type K polynomials.',
   }),
   part({
     id: 'rtd-100', mfr: 'Generic', mpn: 'Pt100 probe, 4-wire', name: 'Pt100 RTD probe, 4-wire, IEC 60751', cat: 'Sensors', vendor: 'McMaster-Carr', model: 'rtd', mount: 'field', look: 'probe', size: [60, 60, 40],
     terms: row(['A', 'A2', 'B2', 'B'], 12, -22, 14, 'down', { awg: [24, 16], maxWires: 1 }), p: {}, prov: 'typical',
+  }),
+  part({
+    id: 'rtd-100-3', mfr: 'Generic', mpn: 'Pt100 probe, 3-wire', name: 'Pt100 RTD probe, 3-wire, IEC 60751', cat: 'Sensors', vendor: 'McMaster-Carr', model: 'rtd', mount: 'field', look: 'probe', size: [60, 60, 40],
+    terms: row(['A', 'B2', 'B'], 12, -22, 14, 'down', { awg: [24, 16], maxWires: 1 }), p: {}, prov: 'typical',
   }),
   part({
     id: 'xmtr-p', mfr: 'Generic', mpn: 'Pressure transmitter, 0-100 psi, 4-20 mA', name: 'Loop-powered pressure transmitter, 0-100 psi', cat: 'Sensors', vendor: 'AutomationDirect, McMaster-Carr', model: 'xmtr', mount: 'field', look: 'xmtr', size: [40, 80, 40],
