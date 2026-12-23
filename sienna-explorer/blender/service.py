@@ -16,6 +16,7 @@ import registry
 for m_ in ('body', 'engine', 'chassis', 'bay', 'interior', 'spare'):
     __import__(m_)
 PARTS = registry.PARTS
+from chassis import CORNERS, WZ
 DIR = {'+x': (1, 0, 0), '-x': (-1, 0, 0), '+y': (0, 1, 0), '-y': (0, -1, 0), '+z': (0, 0, 1), '-z': (0, 0, -1), 'R': (.5, 0, .866), 'F': (-.5, 0, .866), 'W': (-.62, 0, .785), 'D': (-.62, 0, -.785)}
 TYPE = dict(ratchet='hex', breaker='hex', impact='hex', wrench='hex', line='flare', phillips='screw', flat='clamp', hex='hex', trim='clip', pliers='clamp', snapring='', plug='', o2='', filter='', puller='', fork='', spring='', glass='', cutter='weld', prybar='', hammer='', hand='', crane='', tjack='')
 
@@ -71,7 +72,7 @@ s('rails', 'cutter x18 -z', d='-z', needs='subframe torsion_beam floor', warn=WE
 s('wheelhouses', 'cutter x12 +z', d='+z', needs='body_shell', warn=WELD)
 s('firewall', 'cutter x16 -x', d='-x +z', needs='dash dash_beam hvac booster pedals cowl windshield harness_engine wiper_motor', warn=WELD, skip='fender_r fender_l body_shell')
 s('apron', 'cutter x10 +z', d='+z +y', needs='strut_f~ fender~ hood', warn=WELD)
-s('rad_support', 'cutter x8 -x', d='-x', needs='radiator condenser hood_latch bumper_f_bar horns headlight_r headlight_l washer', warn=WELD)
+s('rad_support', 'cutter x8 -x', d='-x', needs='radiator condenser hood_latch bumper_f_bar horns headlight_r headlight_l washer', skip='fender_r fender_l', warn=WELD)
 s('rockers', 'cutter x14 -z', d='-z', needs='side_r side_l', warn=WELD)
 s('headliner', 'trim x10 -z', d='-z', needs='visors dome rear_mirror quarter_trim_r quarter_trim_l', skip='seat_driver seat_pass seat_2l seat_2r seat_3l seat_3r steering_wheel dash')
 s('hood_seal', 'hand x1 +z', flex=1, d='+z')
@@ -91,7 +92,7 @@ for i in range(1, 7):
 s('oil_pan', 'ratchet 10 x14 -z', d='-z', prep='oil', needs='front_pipe', skip='mount_rear mount_front inter_shaft trans_case')
 s('oil_pickup', 'ratchet 10 x3 -z', d='-z', needs='oil_pan')
 s('oil_pump', 'ratchet 12 x7 +y', d='+y', r=.05, needs='crank_sprocket oil_pan oil_pickup')
-s('oil_filter', 'filter x1 D', self=1, d='D', prep='oil')
+s('oil_filter', 'filter x1 D', self=1, d='D', prep='oil', skip='subframe')
 s('flexplate', 'breaker 17 x8 -y', d='-y', r=.15, needs='trans_case', skip='starter')
 for n, b in (('r', 'R'), ('f', 'F')):
     s(f'gasket_{n}', 'hand x1 ' + b, d=b, needs=f'head_{n}')
@@ -107,7 +108,7 @@ s('tensioner', 'ratchet 12 x2 +y', d='+y', r=.05, needs='timing_cover_l timing_c
 s('water_pump', 'ratchet 10 x6 +y', d='+y', r=.07, prep='coolant', needs='timing_belt')
 s('timing_cover_i', 'ratchet 10 x5 +y', d='+y', r=.05, needs='cam_pulley_r cam_pulley_f idler')
 s('timing_cover_u', 'ratchet 10 x6 +y', d='+y', r=.07, skip='ps_reservoir', needs='mount_right')
-s('timing_cover_l', 'ratchet 10 x5 +y', d='+y', r=.05, skip='knuckle_fr', needs='crank_pulley')
+s('timing_cover_l', 'ratchet 10 x5 +y', d='+y', r=.05, skip='knuckle_fr', needs='crank_pulley mount_right')
 s('crank_pulley', 'breaker 22 x1 +y; puller x1 +y', d='+y', r=.06, needs='belt_alt belt_ps wheel_fr liner_f_r', skip='mount_right')
 s('alternator', 'ratchet 14 x1 +y bot; ratchet 12 x1 +y top; hand plug x1 +x', d='+z', needs='belt_alt battery_cables')
 s('ac_compressor', 'ratchet 14 x4 -x; hand plug x1 +z', d='-z', needs='belt_alt ac_lines', prep='refrigerant', skip='subframe manifold_shield_f oil_filter')
@@ -120,11 +121,11 @@ s('throttle_body', 'ratchet 12 x4 -y; hand plug x1 +z', d='-y +z', needs='intake
 s('intake_lower', 'ratchet 12 x8 +z', d='+z', needs='plenum fuel_rail injectors')
 s('exhaust_manifold_f', 'ratchet 14 x6 -x', d='-x', r=.08, needs='manifold_shield_f front_pipe', skip='condenser')
 s('exhaust_manifold_r', 'ratchet 14 x6 +x', d='+x -z', needs='manifold_shield_r front_pipe')
-s('manifold_shield_f', 'ratchet 10 x2 +z', d='-x -z +z')
+s('manifold_shield_f', 'ratchet 10 x2 +z', d='-x +z')
 s('manifold_shield_r', 'ratchet 10 x3 +x', d='+x +z')
 s('mount_right', 'breaker 14 x4 +y', d='+z +y', needs='control_rod', skip='rear_box overflow_bottle', warn='Hold the engine up with a jack and a block of wood under the pan before you undo this mount.')
 s('mount_front', 'breaker 14 x3 -x', d='-x -z', warn='Support the engine first.')
-s('mount_rear', 'breaker 14 x3 +x', d='+x -z', warn='Support the engine first.')
+s('mount_rear', 'breaker 14 x3 +x', d='+x -z', warn='Support the engine first.', skip='inter_shaft')
 s('control_rod', 'ratchet 14 x3 +z', d='+z')
 s('dipstick', 'ratchet 10 x1 -x', d='+z', skip='*')
 # ---- transaxle
@@ -144,7 +145,9 @@ TQ = dict(torque=[104, 77])
 for c in ('fr', 'fl', 'rr', 'rl'):
     o = '+y' if c[1] == 'r' else '-y'
     i = '-y' if c[1] == 'r' else '+y'
-    s('lugs_' + c, f'impact 21 x5 {o}', own=1, d=o, tq=[104, 77])
+    q = 1 if c[1] == 'r' else -1
+    s('cap_' + c, f'prybar x1 {o}', d=o, at=[(CORNERS[c][0] - .051, q * (abs(CORNERS[c][1]) + .0615), WZ + .051)])
+    s('lugs_' + c, f'impact 21 x5 {o}', own=1, d=o, needs='cap_' + c, tq=[104, 77])
     s('wheel_' + c, f'hand x1 {o}', d=o, needs='lugs_' + c, skip='tire_' + c)
     s('tire_' + c, f'prybar x2 {o}', d=o, rides='wheel_' + c, bench=1)
 for c in ('fr', 'fl'):
@@ -185,7 +188,7 @@ s('front_pipe', 'ratchet 14 x6 -z; o2 22 x1 -z', d='-z', needs='o2_sensors', ski
 s('o2_sensors', 'o2 22 x2 +z; hand plug x2 +z', d='-z', skip='*')
 s('catalyst', 'ratchet 14 x4 -z', d='-z')
 s('center_pipe', 'ratchet 14 x4 -z', d='-z')
-s('muffler', 'ratchet 14 x2 -z; prybar x3 -z', d='-z', needs='center_pipe?')
+s('muffler', 'ratchet 14 x2 -z; prybar x3 -z', d='-z', needs='center_pipe?', skip='torsion_beam')
 s('exhaust_shield', 'ratchet 10 x8 -z', d='-z', skip='carpet rails')
 s('fuel_tank', 'ratchet 14 x4 -z; tjack x1 -z', d='-z', prep='fuel', skip='fuel_pump fuel_filler')
 s('fuel_pump', 'ratchet 8 x8 +z', d='+z', rides='fuel_tank', bench=1)
@@ -395,7 +398,8 @@ def fasten(pid):
         if o.get('at'):
             pts = [np.array(a) * [1, -1 if flip else 1, 1] for a in o['at']]
         elif o.get('own'):
-            pts = [c + d * 0 for c in components(pid, n)]
+            low = min(np.dot(v, d) for v in np.asarray(solid_of(pid).to_mesh().vert_properties)[:, :3])
+            pts = [c + d * (low + .0084 - np.dot(c, d)) for c in components(pid, n)]     # the nut's seat: its cone starts 8.4 mm below
             kind = 'lug'
         else:
             pts = depth_spots(on, d, n, region, taken)

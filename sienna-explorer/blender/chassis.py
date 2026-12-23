@@ -26,7 +26,7 @@ for i in range(60):
         cuts.append(place(M.cube([.0034, .026 if abs(y) < .05 else .040, .014], True), rot('y', math.degrees(q)) @ V(0, y, RT), R))
 tire -= U(cuts)
 rim = rev([(.1905, -.088), (.200, -.088), (.200, -.084), (.187, -.078), (.187, -.055), (.172, -.040), (.172, .030), (.187, .058), (.187, .078), (.200, .084), (.200, .088), (.1905, .088), (.178, .074), (.176, .058), (.165, .034), (.165, -.045), (.176, -.060), (.178, -.074)], d=(0, 1, 0), n=72)
-face = rev([(.030, .058), (.070, .060), (.100, .067), (.150, .072), (.180, .070), (.192, .076), (.192, .064), (.180, .058), (.150, .060), (.100, .055), (.070, .040), (.030, .036)], d=(0, 1, 0), n=84)
+face = rev([(.0755, .0600), (.100, .0670), (.150, .0720), (.180, .0700), (.192, .0760), (.192, .0640), (.180, .0580), (.150, .0600), (.100, .0550), (.0755, .0440)], d=(0, 1, 0), n=84)
 polar = lambda r, deg: (r * math.sin(math.radians(deg)), r * math.cos(math.radians(deg)))
 # one vent, read off the photo: inner tip, leading outer corner, then a tail that sweeps along the rim
 vp = [polar(.128, -31), polar(.150, -27), polar(.177, -19), polar(.1815, -12), polar(.1815, 0), polar(.179, 11), polar(.166, 3), polar(.151, -8), polar(.138, -20)]
@@ -35,24 +35,31 @@ vent = vent if vent.area() > 0 else off(off(CS([vp]), -.004), .004)
 N_VENT = 6
 vents = U([place(ext(vent, -.1, .2, 'xz'), R=rot('y', 360 / N_VENT * i)) for i in range(N_VENT)])
 lug_a = [math.radians(72 * i + 36) for i in range(5)]
-hubm = rev([(0, .020), (.070, .020), (.074, .044), (.060, .052), (.034, .052), (.032, .044), (0, .044)], d=(0, 1, 0), n=48)
-hubm -= U([cyl((.050 * math.sin(a), .035, .050 * math.cos(a)), (.050 * math.sin(a), .08, .050 * math.cos(a)), .0135, n=20) for a in lug_a])
-wheel = U(rim, face - vents - cyl((0, .02, 0), (0, .2, 0), .066, n=48), hubm)
-nuts = U([cyl((.050 * math.sin(a), .034, .050 * math.cos(a)), (.050 * math.sin(a), .054, .050 * math.cos(a)), .0095, .0085, 6) for a in lug_a])
-cap = rev([(0, .058), (.062, .055), (.0652, .058), (.0645, .0625), (.050, .0665), (.026, .069), (0, .0695)], d=(0, 1, 0), n=48)
-rotor = rev([(.036, 0), (.075, 0), (.077, -.004), (.077, -.034), (.1375, -.034), (.1375, -.044), (.080, -.044), (.070, -.006), (.036, -.006)], (0, .014, 0), (0, 1, 0), 72)
+# The nuts sit in a bowl under a snap-on cap, as drawn on pages 262 and 267 of the 2003 owner's manual.
+PCD, SEAT = .1143 / 2, .030                   # published 5 x 114.3 mm bolt circle; how far out the nuts seat
+lugs = [(PCD * math.sin(a), PCD * math.cos(a)) for a in lug_a]
+hubm = rev([(.0302, .0165), (.0840, .0165), (.0840, .0520), (.0800, .0615), (.0745, .0590), (.0745, .0555), (.0725, .0555), (.0725, .0330), (.0695, SEAT), (.0400, SEAT), (.0370, .0330), (.0302, .0330)], d=(0, 1, 0), n=96)
+hubm -= U([U(cyl((x, .010, z), (x, .040, z), .0072, n=24), cyl((x, SEAT - .0086, z), (x, SEAT + .0001, z), .0084, .0126, 28)) for x, z in lugs])
+wheel = U(rim, face - vents, hubm)
+# closed-end nut, 21 mm across the flats, on a cone seat; same shape as fx_lug in tools.py
+nuts = U([U(cyl((x, SEAT - .0084, z), (x, SEAT + .0042, z), .0084, .0122, 28), cyl((x, SEAT + .0021, z), (x, SEAT + .0200, z), .01212, n=6), ball((x, SEAT + .0179, z), .0097, 16)) for x, z in lugs])
+cap = rev([(0, .0668), (.026, .0662), (.050, .0644), (.066, .0622), (.0722, .0606), (.0738, .0590), (.0738, .0562), (.0720, .0562), (.0720, .0470), (.0706, .0470), (.0704, .0580), (.0640, .0604), (.050, .0624), (0, .0646)], d=(0, 1, 0), n=96)
+rotor = rev([(.036, 0), (.075, 0), (.078, -.004), (.080, -.034), (.1375, -.034), (.1375, -.044), (.0745, -.044), (.0725, -.006), (.036, -.006)], (0, .014, 0), (0, 1, 0), 72)
 rotor += rev([(.082, 0), (.1375, 0), (.1375, .010), (.082, .010)], (0, -.048, 0), (0, 1, 0), 72)
 rotor += U([place(M.cube([.006, .009, .050], True), rot('y', 10 * i) @ V(0, -.0341, .110), rot('y', 10 * i)) for i in range(36)])
-drum = rev([(.036, 0), (.095, 0), (.112, -.006), (.128, -.014), (.130, -.066), (.136, -.068), (.136, -.074), (.114, -.074), (.114, -.012), (.036, -.008)], (0, .016, 0), (0, 1, 0), 64)
-hubp = U(rev([(0, 0), (.066, 0), (.066, -.010), (.036, -.014), (.034, -.050), (.020, -.055), (0, -.055)], (0, .008, 0), (0, 1, 0), 40), cyl((0, .0, 0), (0, .030, 0), .030, n=32), *[cyl((.050 * math.sin(a), 0, .050 * math.cos(a)), (.050 * math.sin(a), .046, .050 * math.cos(a)), .0055, n=12) for a in lug_a])
+drum = rev([(.036, 0), (.095, 0), (.112, -.006), (.128, -.014), (.130, -.066), (.136, -.068), (.136, -.074), (.114, -.074), (.114, -.012), (.084, -.008), (.036, -.008)], (0, .016, 0), (0, 1, 0), 64)
+holes = U([cyl((x, -.02, z), (x, .04, z), .0066, n=20) for x, z in lugs])                    # the wheel studs pass through both
+rotor, drum = rotor - holes, drum - holes
+hubp = U(rev([(0, 0), (.0692, 0), (.0692, -.010), (.036, -.014), (.034, -.050), (.020, -.055), (0, -.055)], (0, .008, 0), (0, 1, 0), 40), cyl((0, .0, 0), (0, .030, 0), .0298, n=48), *[cyl((x, 0, z), (x, .0480, z), .0059, n=16) for x, z in lugs])
 
 for c, (x, y, s) in CORNERS.items():
     at = lambda m: place(m if s > 0 else mirror(m), (x, y, WZ))
     fr = c[0] == 'f'
     o = (0, .75 * s if fr else .85 * s, 0)
     P(f'tire_{c}', f'Tire, {cname[c]}', W, [(at(tire), 'rubber')], src='pub', ex=(0, 1.30 * s, 0), tag='spin', fn='The only part that touches the road. Drawn to the published 205/70R15 size.')
-    P(f'wheel_{c}', f'Wheel, {cname[c]}', W, [(at(wheel), 'alu'), (at(cap), 'machined')], src='der', ex=(0, 1.02 * s, 0), tag='spin', fn='15-inch rim with six swept vents.', note='Diameter is published. The face is drawn from the owner’s reference photo; The right-hand wheels are assumed to mirror the left.')
-    P(f'lugs_{c}', f'Lug nuts, {cname[c]}', W, [(at(nuts), 'chrome')], ex=(0, 1.62 * s, 0), tag='spin', fn='Five nuts clamp the wheel to the hub.')
+    P(f'cap_{c}', f'Wheel center cap, {cname[c]}', W, [(at(cap), 'machined')], src='der', ex=(0, 1.80 * s, 0), tag='spin', fn='Snaps over the wheel nuts to keep dirt and water off them. It has to come off first.', note='The owner’s manual shows this cap hiding the nuts and being pried off. Its size is worked out from the nut circle, so measure yours.')
+    P(f'wheel_{c}', f'Wheel, {cname[c]}', W, [(at(wheel), 'alu')], src='der', ex=(0, 1.02 * s, 0), tag='spin', fn='15-inch rim with six swept vents.', note='Diameter and bolt circle are published. The face is drawn from the owner’s reference photo. The right-hand wheels are assumed to mirror the left.')
+    P(f'lugs_{c}', f'Lug nuts, {cname[c]}', W, [(at(nuts), 'chrome')], src='pub', ex=(0, 1.58 * s, 0), tag='spin', fn='Five nuts clamp the wheel to the hub.', note='Drawn on the published 5 × 114.3 mm bolt circle. The shape of the nut is typical.')
     P(f'hub_{c}', f'Wheel hub and bearing, {cname[c]}', S_, [(at(hubp), 'machined')], ex=(0, (.42 if fr else .40) * s, 0), tag='spin', fn='Carries the wheel on a sealed bearing.')
     if fr:
         P(f'rotor_{c}', f'Brake rotor, {cname[c]}', B_, [(at(rotor), 'machined')], src='pub', ex=(0, .72 * s, 0), tag='spin', fn='Vented disc, drawn at the published 275 mm. Turns motion into heat.')

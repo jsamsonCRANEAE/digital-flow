@@ -231,7 +231,7 @@ async function boot() {
     const outline = p => p.system === 'Body' || p.system === 'Glass & lights' || p.system === 'Wheels';
     van.stateOf = p => hot.has(p.id) ? 'hot' : show.has(p.id) || rest === 'solid' ? 'solid'
       : rest === 'engine' ? (p.system === 'Engine' ? 'solid' : outline(p) ? 'ghost' : 'hidden')
-      : rest === 'bay' ? (out[p.id] && !s.jobs?.[p.id] ? 'hidden' : p.system === 'Engine' || BAY.has(p.id) || /^(tire|wheel|lugs)_fr$/.test(p.id) || out[p.id] ? 'solid' : outline(p) || /_fr$|^(strut|spring|knuckle)_f_r$/.test(p.id) ? 'ghost' : 'hidden')
+      : rest === 'bay' ? (out[p.id] && !s.jobs?.[p.id] ? 'hidden' : p.system === 'Engine' || BAY.has(p.id) || /^(tire|wheel|cap|lugs)_fr$/.test(p.id) || out[p.id] ? 'solid' : outline(p) || /_fr$|^(strut|spring|knuckle)_f_r$/.test(p.id) ? 'ghost' : 'hidden')
       : outline(p) ? 'ghost' : 'hidden';
     van.look();
     app.focus([...new Set([...s.view.ids, ...Object.keys(s.jobs ?? {})])], s.view);
@@ -299,7 +299,7 @@ async function boot() {
 
   let last = performance.now();
   app.frame = now => {
-    const dt = Math.min(.05, (now - last) / 1000);
+    const dt = Math.max(0, Math.min(.05, (now - last) / 1000));
     last = now;
     const work = shop.step(dt), a = van.step(dt), b = mover.step(dt);
     if (work || a || b) shop.place();

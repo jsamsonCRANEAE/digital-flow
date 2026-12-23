@@ -148,8 +148,8 @@ if __name__ == '__main__':
             out[k]['open'] = op
         if sf < .3 or seen < 2:
             low.append((k, round(sf, 2), seen))
-    for k in out:                                               # wheel nuts sit in pockets the rays cannot see out of
-        if k.startswith('lugs_'):
+    for k in out:                                               # wheel nuts sit in a bowl the rays cannot see out of
+        if k.startswith(('lugs_', 'cap_')):
             out[k] = dict(v=[-.30, .95 if k.endswith('r') else -.95, .10])
     (Path(__file__).parent / 'views.json').write_text('{\n' + ',\n'.join(f'"{k}": {json.dumps(x)}' for k, x in out.items()) + '\n}\n')
     print('views', round(time.time() - t0), 's; hard to see:', low)

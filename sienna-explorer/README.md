@@ -1,9 +1,9 @@
 # Sienna Explorer
 
-A 2003 Toyota Sienna you can walk around, open, lift, repair and take apart, built as 287 separate parts at full scale. The body shape, glass, two-tone paint, lights and wheels were matched to the owner's photo, and the engine bay was laid out from a photo of the same engine in a first-generation Sienna.
+A 2003 Toyota Sienna you can walk around, open, lift, repair and take apart, built as 291 separate parts at full scale. The body shape, glass, two-tone paint, lights and wheels were matched to the owner's photo, and the engine bay was laid out from a photo of the same engine in a first-generation Sienna.
 
 - **Viewer** (`web/`): walk or orbit, open the hood and doors, raise the lift and walk underneath, pull the van or engine apart, run the engine, follow five guided stories, and switch between photo, ink and blueprint styles.
-- **Mechanic simulator** (Wrench tab): 24 shop tools and 1,283 fasteners. Every part comes off with a tool, in an order worked out from the geometry, and goes back on. 17 jobs run from an oil filter to pulling the engine or stripping the whole van. Turn **Real shop rules** off and any tool takes off any part.
+- **Mechanic simulator** (Wrench tab): 24 shop tools and 1,287 fasteners. Every part comes off with a tool, in an order worked out from the geometry, and goes back on. 17 jobs run from an oil filter to pulling the engine or stripping the whole van. Turn **Real shop rules** off and any tool takes off any part.
 - **Ray tracing**: hold still and the picture is traced live on your graphics chip, bounce by bounce. Needs a strong graphics chip.
 - **Blender source** (`blender/`): Python that builds every part, the workshop and the rig, and renders in Cycles.
 - **Kling shot kit** (`kling/`): matched start and end frames, prompts and a check for unwanted changes.
@@ -22,10 +22,10 @@ Every part carries a source, which you can see with **Look > Truth colors**.
 
 | Source | Parts | Meaning |
 |---|---|---|
-| Published | 8 | The key size comes from a published specification |
+| Published | 12 | The key size comes from a published specification |
 | Placed from a photo | 70 | Outline or position projected from one of the two photos |
-| Worked out | 18 | Calculated from published numbers |
-| Estimated | 191 | Right kind of part in a plausible place, sized by eye |
+| Worked out | 22 | Calculated from published numbers |
+| Estimated | 187 | Right kind of part in a plausible place, sized by eye |
 
 Length (4,930 mm), width (1,865 mm), height (1,710 mm), wheelbase (2,900 mm), track widths, tire size, bore and stroke match published figures. **Most internal parts are not measured**, so do not use this model to order or make parts.
 
@@ -64,7 +64,8 @@ In the `.blend`, select the `CONTROLS` empty. Its custom properties (`explode`, 
 
 - Size, wheelbase, tires, fuel capacity: [TrueDelta](https://www.truedelta.com/Toyota-Sienna/specs-275-2003)
 - Track widths, ground clearance: [The Car Connection](https://www.thecarconnection.com/specifications/toyota_sienna_2003)
-- Wheel nut torque, oil and coolant capacity: [2003 Sienna owner's manual](https://assets.sia.toyota.com/publications/en/om-s/OM45410U/pdf/OM45410U.pdf)
+- Wheel nut torque, snap-on center caps, oil and coolant capacity: [2003 Sienna owner's manual](https://assets.sia.toyota.com/publications/en/om-s/OM45410U/pdf/OM45410U.pdf)
+- Wheel bolt circle, 5 × 114.3 mm: [Wheel-Sizes](https://wheel-sizes.com/bolt-pattern/toyota/sienna/2003/)
 - Radiator size: [Mishimoto](https://www.mishimoto.com/2001-2003-toyota-sienna-replacement-radiator.html)
 - Fuse box positions: [AutoGenius](https://www.autogenius.info/toyota-sienna-first-generation-mk1-xl10-2001-2003-fuse-box-diagram/)
 - Bore, stroke, firing order: [Wikipedia, Toyota MZ engine](https://en.wikipedia.org/wiki/Toyota_MZ_engine)

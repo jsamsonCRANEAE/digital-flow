@@ -28,7 +28,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
 
   if (only !== 'phone') {
     const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 } });
-    ok(await p.evaluate(() => sienna.van.parts.size === 287 && !sienna.van.missing.length), 'all 287 parts load');
+    ok(await p.evaluate(() => sienna.van.parts.size === 291 && !sienna.van.missing.length), 'all 291 parts load');
     const len = await p.evaluate(() => { const b = sienna.van.box(['bumper_f', 'bumper_r']); return b.max.x - b.min.x; });
     ok(Math.abs(len - 4.93) < .01, 'overall length is the published 4,930 mm', String(len));
     const ht = await p.evaluate(() => sienna.van.box(['roof_rail_l']).max.y);
@@ -66,9 +66,14 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     // the mechanic simulator: right tool, right order, and everything goes back
     await p.click('#tab-wrench'); await run(.2);
     ok(await p.evaluate(() => { const S = sienna.shop.data.parts; return [...sienna.van.parts.keys()].every(k => S[k].fx.length && S[k].v && S[k].fx.every(f => sienna.shop.tools[f.t])); }), 'every part has fasteners, a tool from the shop and a place to stand');
+    ok(await p.evaluate(() => [['oil_filter', 1], ['air_filter', 1], ['battery', 3], ['starter', 2], ['alternator', 3]].every(([k, n]) => sienna.shop.chain([k]).length <= n)), 'everyday jobs do not ask for half the van');
     await p.evaluate(() => sienna.select('wheel_fr', true)); await run(3);
     await p.evaluate(() => sienna.shop.doOne('wheel_fr'));
     ok(await p.evaluate(() => !sienna.shop.task && /Lug nuts/.test(document.querySelector('#toast').textContent)), 'the wheel will not come off before its nuts');
+    await p.evaluate(() => { sienna.select('lugs_fr', true); sienna.shop.doOne('lugs_fr'); });
+    ok(await p.evaluate(() => !sienna.shop.task && /center cap/.test(document.querySelector('#toast').textContent)), 'the nuts are out of reach until the center cap is pried off');
+    await p.evaluate(() => { sienna.select('cap_fr', true); sienna.shop.doOne('cap_fr'); }); await run(9);
+    ok(await p.evaluate(() => sienna.shop.isOff('cap_fr')), 'the center cap comes off');
     await p.evaluate(() => { sienna.select('lugs_fr', true); sienna.shop.hold('phillips'); sienna.shop.doOne('lugs_fr'); });
     ok(await p.evaluate(() => !sienna.shop.task && /does not fit/.test(document.querySelector('#toast').textContent)), 'a screwdriver does not fit a wheel nut');
     await p.evaluate(() => sienna.shop.hold(null)); await run(3);

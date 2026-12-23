@@ -88,7 +88,7 @@ P('hood_latch', 'Hood latch', 'Body', [(U(rbox((-.775, 0, .735), (.05, .11, .07)
 P('hood_prop', 'Hood support rod', 'Body', [(pipe([(-.600, .470, .812), (-.655, .420, .812), (-.715, .34, .806), (-.7165, .05, .806), (-.7150, -.220, .806)], .0045, 8), 'steel')],
   ex=(-1.0, 0, .95), pivot=(-.600, .470, .812), tag='prop', src='pho', fn='Holds the hood open during service.', note='The photo shows the rod rising from this corner. Where it clips when stowed is assumed.')
 
-cover_f = ((band(-.006, .012) ^ bumper_f_zone) - box((-.20, 0, .2), (1.24, 1.30, .30)) - box((-.12, 0, .2), (.70, 3, .13)) - frontv(INTAKE, *FX, .015) - both(frontv(FOG, *FX, .015)))
+cover_f = ((band(-.006, .012) ^ bumper_f_zone) - ext(off(skin.level(0).slice(.30), -.10), 0, .32, 'xy') - frontv(INTAKE, *FX, .015) - both(frontv(FOG, *FX, .015)))
 grid = U([box((-.9, 0, z), (1, 2, .008)) for z in (.322, .345, .366)], [box((-.9, y, .345), (1, .010, .2)) for y in np.linspace(-.48, .48, 9)])
 plate_f = rbox((-.957, 0, .458), (.012, .320, .092), .003)
 P('bumper_f', 'Front bumper cover', 'Body', [(cover_f, 'tan'), (band(.014, .024) ^ frontv(INTAKE, *FX, .015, .01) ^ grid, 'black'), (plate_f, 'tan')],
@@ -119,6 +119,8 @@ fclad = (band(-.004, .012) ^ fz ^ below ^ box((.40, .9, .45), (.40, 1, .5))) - w
 LR('fender', 'Front fender', 'Body', [(fender ^ above, 'paint'), (fclad, 'tan')], ex=(-.35, 1.15, .1), src='pho', fn='Bolted outer panel over the front wheel. Replaceable without cutting.')
 liner = (cyl((0, .60, .334), (0, .885, .334), .402, n=64) - cyl((0, .5, .334), (0, 1.0, .334), .394, n=64)) ^ box((0, .75, .72), (1, .5, .92))
 ring = lambda x: (cyl((x, .6, .334), (x, 1.2, .334), R_ARCH + .030, n=72) - cyl((x, .5, .334), (x, 1.3, .334), R_ARCH + .0005, n=72)) ^ band(.0162, .060) ^ box((x, .9, .75), (1, 1, .86))
+inner = (cyl((0, .600, .334), (0, .604, .334), .402, n=96) - cyl((0, .5, .334), (0, .7, .334), .300, n=96)) ^ box((0, .75, .72), (1, .5, .92))
+liner = (liner + inner) - cyl((.054, .655, .3), (.054, .655, 1.), .092, n=48)     # splash wall toward the engine, open around the strut
 liner ^= skin.level(.0162)                                    # the bumper and sill curve in ahead of and behind the wheel
 LR('liner_f', 'Front wheel liner', 'Body', [(liner + ring(0), 'black')], ex=(-.12, .85, .45), fn='Plastic splash guard between the tire and the engine bay.')
 
@@ -287,7 +289,7 @@ P('firewall', 'Firewall', 'Body', [(fw + fw_r + (rbox((.285, 0, 1.06), (.11, 1.3
 tower = rev([(.085, 0), (.100, 0), (.105, -.010), (.112, -.26), (.140, -.34), (.140, -.35), (.106, -.26), (.099, -.014), (.085, -.012)], (.054, .655, .858), (0, 0, 1), 48)
 apron = U(rbox((-.215, .714, .660), (.93, .010, .30), .004), rbox((-.215, .625, .513), (.93, .180, .008), .003), tower, rbox((-.22, .728, .800), (1.02, .030, .05), .010)) - cyl((.054, .655, .56), (.054, .655, .95), .084, n=40)
 behind_lamp = both(hl) - level(.068)                           # room for the headlights: the frame passes behind them
-apron = (apron ^ level(.02) - cyl((0, .54, .334), (0, 1.1, .334), .40, n=64)) - behind_lamp
+apron = (apron ^ level(.02) - cyl((0, .54, .334), (0, 1.1, .334), .404, n=96)) - behind_lamp
 apron = max(apron.decompose(), key=lambda c: c.volume())
 LR('apron', 'Strut tower and inner fender', 'Body', [(apron, 'primer')], ex=(-.15, .55, .5), fn='Takes the full load of the front suspension strut into the body.')
 holes = U([cyl((-.695, y, .7), (-.695, y, .9), .0065, n=14) for y in (-.215, -.165, -.09, .0, .10, .165, .225)])
