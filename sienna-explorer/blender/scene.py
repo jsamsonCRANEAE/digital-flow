@@ -185,6 +185,17 @@ def photo(sc, lamps=.34, sky=.9, key=300, rim=200, fill=20, work=0, work_at=(-1.
     sc.view_settings.exposure = exposure
 
 
+def skip(sc, lamp, *names):
+    """Light linking: this lamp does not reach the named objects. Used where a rim light behind the van would burn out the bare floor."""
+    c = bpy.data.collections.new(lamp + '_skip')
+    for n in names:
+        if o := bpy.data.objects.get(n):
+            c.objects.link(o)
+    for x in c.collection_objects:
+        x.light_linking.link_state = 'EXCLUDE'
+    bpy.data.objects[lamp].light_linking.receiver_collection = c
+
+
 def rake(sc, at, side=46, front=24, top=13, fill=7, room=.75, exposure=.15):
     """Light for a casting on a stand at `at`: two tall strips that skim its left face and its front from the sides, so ribs, fillets and
     bosses throw shadows, a small top light, and just enough from the camera's side to read the dark parts. The shop itself stays dimmer."""

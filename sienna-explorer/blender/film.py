@@ -81,6 +81,19 @@ def drift(f, seed, amp):
     return V([amp * sum(math.sin(f * w + seed * 7.1 + k * 2.3 + j) / (j + 1.5) for j, w in enumerate((.071, .163, .31))) for k in range(3)])
 
 
+MOUNT = {'fog_l': 'bumper_f', 'fog_r': 'bumper_f', 'hood_prop': 'rad_support', 'fuse_box': 'rad_support'}                   # bolted to these, though the service order does not say so
+
+
+def riders(out, inner=()):
+    """Whatever sits on a removed part leaves with it."""
+    out, grown = set(out), True
+    while grown:
+        more = {k for k, p in PARTS.items() if (p.get('rides') in out or MOUNT.get(k) in out) and k not in out and k not in inner}
+        out |= more
+        grown = bool(more)
+    return out
+
+
 def closure(ids, inner=()):
     """Everything that has to be off the car before these can go (service order), leaving out the parts in inner."""
     out, todo = set(), list(ids)
@@ -89,12 +102,7 @@ def closure(ids, inner=()):
             if n in PARTS and n not in out and n not in inner:
                 out.add(n)
                 todo.append(n)
-    grown = True
-    while grown:                                                                            # whatever rides on a removed part leaves with it
-        more = {k for k, p in PARTS.items() if p.get('rides') in out and k not in out and k not in inner}
-        out |= more
-        grown = bool(more)
-    return out
+    return riders(out, inner)
 
 
 # ------------------------------------------------------------------------------------------------------------ stage
@@ -111,6 +119,7 @@ class Stage:
         scene.cycles(s.sc, res, spp, film)
         s.sc.render.use_motion_blur, s.sc.render.motion_blur_shutter = blur, .5
         s.sc.render.fps = FPS
+        s.sc.render.use_persistent_data = False                                              # with it on, Cycles draws an object black for one frame when it stops moving
 
     # --- props
     def solid(s, name, pairs, parent=None, clean=1., angle=35):
@@ -132,7 +141,8 @@ class Stage:
     def fx(s, kind, size, parent=None, clean=0.):
         nm = kind if kind.startswith('socket') else 'fx_' + kind
         g = shop.FX['socket' if kind.startswith('socket') else nm]
-        o = s.solid(nm, [(m, 'dark_steel') for m, _ in g] if kind == 'socket_impact' else g, parent, clean)
+        g = [(m, 'dark_steel' if kind == 'socket_impact' else 'steel' if q == 'copper' else q) for m, q in g]          # the bay's spring clamps are plain steel
+        o = s.solid(nm, g, parent, clean)
         k = float(size) / 10
         o.scale = (k, k, k)
         return o
@@ -269,8 +279,10 @@ class Stage:
     def shoot(s, f, file):
         t, k = time.time(), time.process_time()
         s.sc.frame_set(f)
-        s.sc.render.filepath = str(file)
+        part = Path(file).with_name('part_' + Path(file).name)                               # a frame only gets its name once it is whole, so a stopped render can go on
+        s.sc.render.filepath = str(part)
         bpy.ops.render.render(write_still=True)
+        part.replace(file)
         print('frame', f, Path(file).name, round(time.time() - t, 1), 's, cpu', round(time.process_time() - k, 1), 's', flush=True)
 
 
@@ -424,7 +436,7 @@ def leave(o0, d, r, f, to, turn=None, lift=(0, 0, 0), stick=.0):
     a, b, c = f
 
     def fn(t):
-        tug = -.0016 * math.sin(math.pi * clamp((t - a + 5) / 4)) if t < a else 0.
+        tug = .0007 * math.sin(math.pi * clamp((t - a + 5) / 4)) if t < a else 0.          # a first shiver, away from the seat
         p = path(t, (a, V(o0), 'in'), (b, V(o0) + d * r, 'in'), (c, V(to), 'io', V(lift))) + d * tug
         q = path(t, (a, I, 'io'), (b, spin(perp(d), stick), 'io'), (c, turn or I, 'io'))
         return p, q
@@ -558,6 +570,15 @@ class Gun:
         return fn
 
 
+def on_axis(st, i, s, d):
+    """Point s moved sideways onto the middle line of a round part."""
+    d = V(d).normalized()
+    u, w = perp(d), d.cross(perp(d))
+    c = [v.co + st.org(i) - s for v in bpy.data.objects[i].data.vertices if abs((v.co + st.org(i) - s) @ d) < .012]
+    mid = lambda k: .5 * (min(p @ k for p in c) + max(p @ k for p in c))
+    return s + u * mid(u) + w * mid(w)
+
+
 def shot_coil(st):
     """Hood open. The cover's last bolt, the cover, then one coil and the plug under it."""
     st.ctrl['hood'] = 1.
@@ -571,10 +592,10 @@ def shot_coil(st):
 
     def cover(f):
         pop = seg(f, a, a + 5, 'back')                                                       # front edge lets go of its grommets first
-        z = path(f, (a - 4, 0., 'io'), (a, -.0022, 'io'), (a + 5, .012, 'out'), (a + 12, .060, 'in'), (a + 32, .62, 'io'))
-        x = path(f, (a + 9, 0., 'in'), (a + 32, -.42, 'io'))
+        z = path(f, (a - 4, 0., 'io'), (a, .0008, 'io'), (a + 5, .024, 'out'), (a + 12, .066, 'in'), (a + 32, .50, 'io'))
+        x = path(f, (a + 9, 0., 'in'), (a + 32, -.72, 'io'))
         y = path(f, (a + 9, 0., 'in'), (a + 32, -.62, 'io'))
-        tilt = 4.5 * pop + path(f, (a + 8, 0., 'io'), (a + 20, 13., 'io'), (a + 32, 34., 'io'))
+        tilt = 3.0 * pop + path(f, (a + 8, 0., 'io'), (a + 20, 14.5, 'io'), (a + 32, 35.5, 'io'))
         roll = path(f, (a + 8, 0., 'io'), (a + 32, -32., 'io'))
         q = spin((0, 0, 1), roll * .6) @ spin((1, 0, 0), roll * -.6) @ spin((0, 1, 0), tilt)
         return co + V((x, y, z)), q
@@ -593,17 +614,18 @@ def shot_coil(st):
     st.move(pl, lambda f: (path(f, (e - 4, s2, 'io'), (e, s2 - d2 * .001, 'io'), (e + 4, s2 + d2 * .022, 'back'), (e + 18, s2 + V((-.05, -.14, .035)), 'io')), path(f, (e, aim(d2, (1, 0, 0)), 'io'), (e + 18, spin((.3, 1, 0), -50) @ aim(d2, (1, 0, 0)), 'io'))))
     cc, dc = st.org('coil_4'), V(PARTS['coil_4']['d'])
     c = e + 3
-    st.move(st.free('coil_4'), leave(cc, dc, .115, (c, c + 11, c + 28), cc + V((-.24, .42, .30)), spin((.2, 1, .7), 48), (0, .02, .07), -3))
+    st.move(st.free('coil_4'), leave(cc, dc, .165, (c, c + 12, c + 28), cc + V((-.26, .42, .36)), spin((.2, 1, .7), 48), (0, .02, .05), -1))
     # plug socket goes down the hole and brings the plug back in its jaws
     s3, d3, g3 = st.seat('plug_4', 0, 0)
+    s3 = on_axis(st, 'plug_4', s3, d3)
     p = c + 16
     pp = st.org('plug_4')
     plug = st.free('plug_4')
-    ent = .16
+    ent = .20
     qh = aim(d3, (-.2, -1, .1))
 
     def tip(f):
-        return path(f, (p - 15, s3 + d3 * .34 + V((-.16, .52, .16)), 'out'), (p - 5, s3 + d3 * ent, 'io', V((0, 0, .03))), (p + 1, s3, 'in'), (p + 3, s3 - d3 * .001, 'out'), (p + 13, s3 + d3 * .014, 'io'), (p + 25, s3 + d3 * .185, 'io'), (p + 40, s3 + d3 * .23 + V((-.05, -.10, .05)), 'io'))
+        return path(f, (p - 15, s3 + d3 * .34 + V((-.16, .52, .16)), 'out'), (p - 5, s3 + d3 * ent, 'io', V((0, 0, .03))), (p + 1, s3, 'in'), (p + 3, s3 - d3 * .001, 'out'), (p + 13, s3 + d3 * .014, 'io'), (p + 26, s3 + d3 * .215, 'io'), (p + 42, s3 + d3 * .29 + V((-.03, -.06, .03)), 'io'))
 
     def twist(f):
         t = f - (p + 3)
@@ -678,7 +700,20 @@ def hang(st, C, load, tips, sway):
 
 
 HOOK = V((-.10, .06, 1.17))                                                                 # where the crane hook sits with the engine still in the van
-EYES = [V((-.275, .275, .800)), V((.070, -.045, .800))]                                     # lifting eyes on opposite corners of the heads
+EYES = [V((-.240, .330, .820)), V((-.040, -.070, .780))]                                    # lifting brackets on opposite corners of the heads; both chains run clear
+COVER = ('engine_cover', 'oil_cap')                                                         # the plastic cover came off in the coil shot
+
+
+def brackets(st, rig):
+    """A steel strap from each head to its lifting eye."""
+    from mathutils.bvhtree import BVHTree
+    for e, i in zip(EYES, ('head_f', 'head_r')):
+        me = bpy.data.objects[i].data
+        h = BVHTree.FromPolygons([v.co + st.org(i) for v in me.vertices], [tuple(q.vertices) for q in me.polygons]).find_nearest(e)[0]
+        d, w = (h - e).normalized(), perp(h - e)
+        a = [e + (d * math.cos(t) + w * math.sin(t)) * .011 for t in np.linspace(0, 2 * math.pi, 15)[:-1]]
+        P = lambda q: tuple(V(q) - HOOK)
+        st.solid('eye_' + i, [(geo.U([geo.pipe([P(q) for q in a], .0038, 10, closed=True), geo.pipe([P(e + d * .013), P(h + d * .006)], .0065, 12), geo.cyl(P(h - d * .001), P(h - d * .006), .012, n=20)]), 'steel')], rig, .3)
 
 
 def engine_out(st, extra=()):
@@ -686,7 +721,7 @@ def engine_out(st, extra=()):
     E = SV['engine']
     gone = set(E['needs'])
     gone |= closure(list(E['needs']), ())
-    gone |= set(extra)
+    gone = riders(gone | set(extra), set(E['parts']))
     st.off(gone)
     rig = bpy.data.objects.new('ENGINE', None)
     rig.rotation_mode = 'QUATERNION'
@@ -700,23 +735,36 @@ def engine_out(st, extra=()):
 
 def shot_crane(st):
     """The crane takes the weight and brings engine and transaxle up out of the bay, one pump of the handle at a time."""
-    rig, ids, gone = engine_out(st)
+    rig, ids, gone = engine_out(st, COVER)
+    brackets(st, rig)
     st.bolts([i for i in ids if not i.startswith(('cam_', 'crank', 'idler', 'timing_cover_i', 'tensioner', 'head', 'piston', 'rod'))])
     C = Crane(st)
-    end = 62
+    end = 78
+    pump = (17, 36, 55)
 
     def rise(f):
-        h = .10
-        for i, a in enumerate((-20, 3, 26)):                                                 # each pump: a slow push, a small sag as the valve closes
-            h += .185 * seg(f, a, a + 19, 'io') - .007 * seg(f, a + 19, a + 23, 'io')
-        return h + .13 * seg(f, 44, 70, 'io')
-    base = lambda f: -.505 + .30 * (1 - math.cos(math.asin(clamp(rise(f) / 1.25)))) * 1.0 - .55 * seg(f, 46, 80, 'in')
-    C.rig(base, lambda f: HOOK.z + .45 + rise(f))
-    kn = [(-20, .8), (3, -.9), (26, .8), (46, 1.7)]
+        """Hook height. First the slack and the weight, then the plenum has to come out from under the cowl, then up, one pump at a time."""
+        h = .004 * seg(f, -8, 0, 'io') + .026 * seg(f, 8, 17, 'io')
+        for a in pump:                                                                      # a slow push, a small sag as the valve closes
+            h += .190 * seg(f, a, a + 16, 'io') - .006 * seg(f, a + 16, a + 19, 'io')
+        return h
+    gap = [(0., .148), (.08, .150), (.12, .166), (.16, .171), (.25, .181), (.32, .180), (.37, .208), (.60, .222)]   # height, and how far forward it must be there: past cowl and hood seal, short of the condenser
+
+    def ahead(f):                                                                           # the crane rolls back with it, into the empty radiator space
+        h = rise(f)
+        k = next((n for n in range(len(gap) - 1) if h <= gap[n + 1][0]), len(gap) - 2)
+        return -lerp(gap[k][1], gap[k + 1][1], clamp((h - gap[k][0]) / (gap[k + 1][0] - gap[k][0]))) * seg(f, -3, 17, 'io')
+    C.rig(lambda f: 0., lambda f: HOOK.z + .45 + rise(f))
+    reach = C.tip
+    tx = {f: reach(f).x for f in range(-2, end + 3)}
+    kn = [(-3, .15), (17, -.25)] + [(a, w) for a, w in zip(pump[1:], (.25, .7))]
     sway = lambda f: sum(ring(f, a + 2, w, 34, 40) for a, w in kn)
-    twist = lambda f: 2.0 * math.sin(f * .045 + .4) + ring(f, 30, 1.2, 50, 60)
-    pos = lambda f: C.tip(f) + V((0, HOOK.y, -.45)) + V((math.sin(math.radians(sway(f))) * .25, 0, 0))
-    rot = lambda f: spin((0, 1, 0), sway(f)) @ spin((0, 0, 1), twist(f)) @ spin((1, 0, 0), 1.4 + .5 * math.sin(f * .09))
+    x = lambda f: HOOK.x + ahead(f)
+    st.moves = {k: v for k, v in st.moves.items() if k not in (C.frame, C.boom, C.barrel, C.rod)}
+    C.rig(lambda f: x(f) - (tx.get(f) if f in tx else reach(f).x), lambda f: HOOK.z + .45 + rise(f))
+    twist = lambda f: -2.2 * seg(f, 58, 84, 'io')                                          # it only starts to turn once it hangs free
+    pos = lambda f: V((x(f) + math.sin(math.radians(sway(f))) * .25, HOOK.y, HOOK.z + rise(f)))
+    rot = lambda f: spin((0, 1, 0), sway(f)) @ spin((0, 0, 1), twist(f)) @ spin((1, 0, 0), .8 * seg(f, 56, 78, 'io'))
     st.move(rig, lambda f: (pos(f), rot(f)))
     top = lambda f: C.tip(f)
     st.move(C.hook, lambda f: (pos(f) + V((0, 0, .130)), spin((0, 1, 0), sway(f)) @ spin((0, 0, 1), 90 + twist(f))))
@@ -731,12 +779,14 @@ def shot_crane(st):
         return dict(at=at, to=to, focus=V((-.30, .30, .95)), lens=33, stop=4.5, shake=.003)
     st.camera(cam)
     scene.photo(st.sc, key=300, rim=220, fill=25, work=34, work_at=(-1.7, 2.5, 2.3), work_to=(-.2, .1, 1.0), side=1)
+    scene.skip(st.sc, 'rim', 'garage')
     return end
 
 
 def shot_timing(st):
     """Engine hanging clear of the van: crank bolt and pulley, lower cover, tensioner, and the belt slides off."""
-    rig, ids, gone = engine_out(st, ('timing_cover_u',))
+    rig, ids, gone = engine_out(st, ('timing_cover_u',) + COVER)
+    brackets(st, rig)
     C = Crane(st)
     lift, fwd = .52, -1.55
     base = lambda f: -.505 + .06 + fwd
@@ -757,13 +807,13 @@ def shot_timing(st):
     Undo(st, 'breaker', g['s'], 'hex', R(s0), d, (-.75, 0, .62), (-14, -7, 11, 14, 27), R(s0) + V((-.3, .4, .2)), R(s0) + V((-.75, .75, .35)), swing=38, parent=rig, travel=.032)
     cp = R(st.org('crank_pulley'))
     a = 14
-    st.move(st.free('crank_pulley', rig), leave(cp, y, .065, (a, a + 8, a + 24), cp + V((-.42, .62, -.30)), spin((.3, .2, 1), 65), (0, .06, .06), 5))
+    st.move(st.free('crank_pulley', rig), leave(cp, y, .065, (a, a + 8, a + 24), cp + V((-.42, .62, -.30)), spin((.3, .2, 1), 65), (0, .06, .06), 1))
     # lower cover: the last of its five bolts
     s1, d, g = st.seat('timing_cover_l', 0, 0)
     b = 27
     Undo(st, 'ratchet', g['s'], 'hex', R(s1), d, (-.8, 0, .6), (b - 11, b, b + 11, b + 13, b + 23), R(s1) + V((.30, .42, .42)), R(s1) + V((-.45, .40, .30)), swing=52, parent=rig)
     lc = R(st.org('timing_cover_l'))
-    st.move(st.free('timing_cover_l', rig), leave(lc, y, .055, (b + 12, b + 19, b + 34), lc + V((-.34, .55, -.42)), spin((1, .1, .4), -70), (0, .05, .04), -5))
+    st.move(st.free('timing_cover_l', rig), leave(lc, y, .055, (b + 12, b + 19, b + 34), lc + V((-.34, .75, -.62)), spin((1, .1, .4), -70), (0, .05, .04), -5))
     # tensioner
     s2, d, g = st.seat('tensioner', 0, 0)
     c = b + 28                                                                              # the ratchet waits for the cover to drop clear
@@ -773,7 +823,8 @@ def shot_timing(st):
     st.move(st.free('tensioner', rig), leave(tn, y, .05, (e, e + 5, e + 18), tn + V((.30, .45, -.25)), spin((.2, .4, 1), 60), (0, .04, .03), 4))
     # belt: goes slack as the tensioner leaves, then slides off the sprockets
     belt, bo = st.free('timing_belt', rig), R(st.org('timing_belt'))
-    slack(belt, lambda f: .35 * seg(f, e - 2, e + 4, 'back') + .65 * seg(f, e + 10, e + 22, 'io') + ring(f, e + 4, .07, 6, 6))
+    slack(belt, lambda f: seg(f, e + 11, e + 23, 'io'))
+    sag(st, belt, BELT_ON, lambda f: (seg(f, e - 1, e + 4, 'back') + ring(f, e + 4, .20, 6, 6)) * (1 - seg(f, e + 12, e + 23, 'io')))
     st.move(belt, leave(bo, y, .055, (e + 3, e + 10, e + 29), bo + V((-.10, .52, -.20)), spin((1, .1, .3), 38), (0, .03, .03), 3))
     end = 92
 
@@ -785,6 +836,7 @@ def shot_timing(st):
         return dict(at=at, to=to, focus=o, lens=lerp(47, 44, t), stop=4.5, shake=.002)
     st.camera(cam)
     scene.photo(st.sc, key=260, rim=200, fill=30, work=34, work_at=(-3.0, 2.4, 2.4), work_to=(-1.6, .4, 1.2), side=1)
+    scene.skip(st.sc, 'rim', 'garage')
     return end
 
 
@@ -794,16 +846,69 @@ def slack(ob, amount):
     v = np.empty(len(me.vertices) * 3)
     me.vertices.foreach_get('co', v)
     v = v.reshape(-1, 3)
-    ob.shape_key_add(name='Basis')
-    k = ob.shape_key_add(name='slack')
     x, y, z = v.T                                                                           # smooth fields, so the loop bends without kinking
     q = np.column_stack([x * .93 + .013 * np.sin(15 * z + 1.), y + .012 * np.sin(9 * x + 7 * z), z * .97 - .016 * np.sin(8 * np.abs(x) + .5) + .006 * np.sin(22 * x)])
-    k.data.foreach_set('co', q.ravel())
+    key(ob, 'slack', q, amount)
+
+
+def key(ob, name, co, amount):
+    if not ob.data.shape_keys:
+        ob.shape_key_add(name='Basis')
+    k = ob.shape_key_add(name=name)
+    k.data.foreach_set('co', np.asarray(co, np.float64).ravel())
     ob['slack_fn'] = 1
-    SLACK[ob.name] = (k, amount)
+    SLACK[(ob.name, name)] = (k, amount)
+
+
+def coords(ob):
+    v = np.empty(len(ob.data.vertices) * 3)
+    ob.data.vertices.foreach_get('co', v)
+    return v.reshape(-1, 3)
+
+
+def loose(ob, amount, grow=.016):
+    """An accessory belt slipped over its pulleys: the loop stands off all round, then snugs down. The loop is taken as convex."""
+    v = coords(ob)
+    P = v[:, [0, 2]]
+    a = np.linspace(0, 2 * np.pi, 361)[:-1]
+    N = np.column_stack([np.cos(a), np.sin(a)])
+    h = (P @ N.T).max(0)                                                                    # how far the loop reaches in every direction
+    w = np.exp(((P @ N.T) - h) / .0015)                                                     # the directions in which a point is (nearly) the outermost one
+    n = w @ N
+    n /= np.linalg.norm(n, axis=1)[:, None] + 1e-9
+    q = v.copy()
+    q[:, [0, 2]] += n * grow
+    key(ob, 'loose', q, amount)
+
+
+def sag(st, ob, on, amount, depth=.020):
+    """A belt that lies on its pulleys while the free runs between them hang. on: the parts it runs over."""
+    from mathutils.bvhtree import BVHTree
+    v, o = coords(ob), np.array(st.org(ob.name))
+    hit = np.zeros(len(v), bool)
+    for i in on:
+        me = bpy.data.objects[i].data
+        t = BVHTree.FromPolygons([c.co + st.org(i) for c in me.vertices], [tuple(p.vertices) for p in me.polygons])
+        hit |= np.array([t.find_nearest(V(p), .005)[0] is not None for p in v + o])
+    P = v[:, [0, 2]]
+    D = np.linalg.norm(P[:, None] - P[None], axis=2)
+    far = D[:, hit].min(1) if hit.any() else np.full(len(v), .1)
+    n = np.zeros_like(P)
+    for i in range(len(P)):                                                                 # the run's own direction, from its neighbours
+        q = P[D[i] < .022]
+        e = np.linalg.svd(q - q.mean(0), full_matrices=False)[2][0]
+        n[i] = (-e[1], e[0])
+        if abs(n[i][1]) > .3:
+            n[i] *= -np.sign(n[i][1])
+        else:
+            n[i] *= np.sign(n[i] @ (P[i] - P.mean(0))) or 1
+    q = v.copy()
+    q[:, [0, 2]] += n * (depth * (1 - np.exp(-(far / .045) ** 2)))[:, None]
+    key(ob, 'sag', q, amount)
 
 
 SLACK = {}
+BELT_ON = ('cam_pulley_f', 'cam_pulley_r', 'crank_sprocket', 'water_pump', 'idler', 'tensioner')        # what the timing belt runs over
 
 
 # ------------------------------------------------------------------------------------------------------------ assembly
@@ -838,7 +943,7 @@ class Build:
     def __init__(s, st, have=(), roll=lambda f: 0., turn=lambda f: 0., yaw=0.):
         s.st, s.roll, s.turn, s.home, s.bolt = st, roll, turn, {}, {}
         E = SV['engine']
-        gone = set(E['needs']) | closure(list(E['needs']), ())
+        gone = riders(set(E['needs']) | closure(list(E['needs']), ()))
         s.ids = [i for i in dict.fromkeys(list(E['parts']) + list(DRIVEN)) if i not in TRANS and i in st.info]
         st.off((gone | set(TRANS)) - set(s.ids))
         b = st.org('block')
@@ -1043,23 +1148,50 @@ def rod_cap(st, i):
     return split(st, i, [g]) if g else []
 
 
-def main_caps(st):
-    """Main bearing caps, if the block carries them as loose pieces under the crank: one object per bearing, front to back."""
-    o, c, g = bpy.data.objects['block'], V(st.info['rod_1']['tag']['c']) - st.org('block'), []
+def bottom_end(st):
+    """What the block carries as loose pieces but cannot be there before the crank: the main bearing caps with their lower shells (one group per
+    bearing, front to back), the bolts that enter each cap from the side, and the seal round the back of the crank. Returns three lists of objects."""
+    o, c = bpy.data.objects['block'], V(st.info['rod_1']['tag']['c']) - st.org('block')
     P = pieces(o.data)
     big = max(P, key=lambda q: len(q[0]))
-    for isl, m, size in sorted((q for q in P if q is not big and abs(q[1].x - c.x) < .11 and -.10 < q[1].z - c.z < -.004 and q[2].y < .06), key=lambda q: -q[1].y):
-        if g and abs(g[-1][1] - m.y) < .035:
-            g[-1][0].append(isl)
-        else:
-            g.append(([isl], m.y))
-    return split(st, 'block', [q[0] for q in g])
+    back = min(v[1] for v in o.bound_box)
+    Y = sorted({round(p.y - st.org('block').y, 2) for i in ('crankshaft', 'block') for _, _, x, p in fasteners(st, i) if x['d'][2] < -.7}, reverse=True)
+    caps, side, seal = {y: [] for y in Y}, [], []
+    for isl, m, size in P:
+        d = m - c
+        near = [y for y in Y if abs(m.y - y) < .02]
+        if isl is big[0]:
+            continue
+        if m.y - size.y / 2 < back + .02 and size.y < .03 and abs(d.x) < .09 and abs(d.z) < .09:
+            seal.append(isl)
+        elif near and abs(d.x) < .02 and -.10 < d.z < -.004 and size.y < .06:
+            caps[near[0]].append(isl)
+        elif near and .05 < abs(d.x) < .13 and -.06 < d.z < 0 and max(size) < .05:
+            side.append(isl)
+    caps = [g for g in caps.values() if g]
+    out = split(st, 'block', caps + [[q] for q in side] + ([seal] if seal else []))
+    n, k = len(caps), len(side)
+    return out[:n], out[n:n + k], out[n + k:]
 
 
 # what is on the engine when each shot opens
 SHORT = ['crankshaft'] + [f'{a}_{n}' for a in ('rod', 'piston') for n in range(1, 7)]
 LONG = SHORT + ['oil_pump', 'oil_pickup', 'oil_pan', 'gasket_f', 'gasket_r', 'head_f', 'head_r', 'valves_f', 'valves_r', 'cams_f', 'cams_r', 'valve_cover_f', 'valve_cover_r', 'intake_lower']
 FRONT = LONG + ['timing_cover_i', 'water_pump', 'crank_sprocket', 'cam_pulley_f', 'cam_pulley_r', 'idler', 'timing_belt', 'tensioner', 'timing_cover_l', 'timing_cover_u', 'crank_pulley']
+
+
+def frame_on(B, ids, look, lens, pad=.90, f=0):
+    """Where a camera has to stand so that these parts just fill the frame, seen from direction `look`. Returns position and aim."""
+    st, n = B.st, V(look).normalized()
+    R = (-n).cross(V((0, 0, 1))).normalized()
+    U = R.cross(-n)
+    tx = 18 / lens * pad
+    ty = tx * st.sc.render.resolution_y / st.sc.render.resolution_x
+    P = [B.world(V(c) + st.org(i), f) for i in ids if i in st.info for c in bpy.data.objects[i].bound_box]
+    A, C, D = ([p.dot(k) for p in P] for k in (R, U, n))
+    a1, a0, b1, b0 = max(a + tx * d for a, d in zip(A, D)), min(a - tx * d for a, d in zip(A, D)), max(c + ty * d for c, d in zip(C, D)), min(c - ty * d for c, d in zip(C, D))
+    at = R * (a1 + a0) / 2 + U * (b1 + b0) / 2 + n * max((a1 - a0) / (2 * tx), (b1 - b0) / (2 * ty))
+    return at, at - n * (at.dot(n) - sum(D) / len(D))
 
 
 def shot_short(st):
@@ -1079,8 +1211,14 @@ def shot_short(st):
     turn = lambda f: path(f, *keys)
     B = Build(st, (), roll, turn)
     B.put('crankshaft', 12, (-.10, .10, -.55), T=26, r=.12, turn=spin((0, 1, 0), 70))
-    for n, o in enumerate(main_caps(st)):
-        B.put('block', 19 + 2 * n, (-.12, .05, -.40), T=13, r=.09, d=(0, 0, -1), ob=o, turn=spin((0, 0, 1), 30))
+    caps, side, seal = bottom_end(st)
+    for n, o in enumerate(caps):
+        B.put('block', 18 + 2 * n, (-.10, .05, -.42), T=13, r=.13, d=(0, 0, -1), ob=o, turn=spin((0, 0, 1), 30))
+    for n, o in enumerate(side):                                                            # each cap is also pinned from both sides
+        k = 1 if sum(v.co.x for v in o.data.vertices) / len(o.data.vertices) + st.org('block').x > B.ax.x else -1
+        B.put('block', 37 + n, (k * .16, 0, 0), T=8, r=.05, d=(k, 0, 0), ob=o, turn=spin((1, 0, 0), 720), slide=.7)
+    for o in seal:
+        B.put('block', 28, (0, -.08, -.36), T=14, r=.05, d=(0, -1, 0), ob=o)
     # Main bolts, run down in a wave. The torque wrench gives the last one its final quarter turn.
     host = max(('crankshaft', 'block'), key=lambda i: len(fasteners(st, i, B.main)))
     x = max((q for q in fasteners(st, host, B.main) if q[2]['d'][2] < -.7), key=lambda q: (round(q[3].y, 2), q[3].x))
@@ -1095,12 +1233,13 @@ def shot_short(st):
         for o in cap:
             B.put(j, t, A[b] * -.24, T=10, r=.10, d=-A[b], ob=o)
     B.finish()
+    E1 = frame_on(B, ('block',), (-.80, .70, .74), 40, 1.04, f=130)
 
     def cam(f):
         k, m = seg(f, 36, 70, 'io3'), seg(f, 96, 130, 'io3')
         c = B.AT
-        at = lerp(lerp(c + V((-.80, .88, .44)), c + V((-.98, .92, .50)), k), c + V((-.80, .62, .60)), m)
-        to = lerp(lerp(c + V((0, .08, .08)), c + V((0, .07, .09)), k), c + V((0, .11, .08)), m)
+        at = lerp(lerp(c + V((-.80, .88, .44)), c + V((-1.02, .96, .50)), k), E1[0], m)
+        to = lerp(lerp(c + V((0, .08, .08)), c + V((0, .07, .07)), k), E1[1], m)
         return dict(at=at, to=to, focus=c + V((0, .12, .10)), lens=lerp(lerp(42, 36, k), 40, m), stop=5.6, shake=.002)
     st.camera(cam)
     scene.rake(st.sc, B.AT)
@@ -1137,7 +1276,7 @@ def shot_long(st):
         at = lerp(c + V((-1.16, .98, -.10)), c + V((-1.16, 1.24, .44)), t)
         return dict(at=at, to=lerp(c + V((0, .06, .02)), c + V((0, .06, .055)), t), focus=c + V((-.08, .20, .08)), lens=lerp(36, 38, t), stop=5.6, shake=.002)
     st.camera(cam)
-    scene.rake(st.sc, B.AT)
+    scene.rake(st.sc, B.AT, front=9)
     return end
 
 
@@ -1145,7 +1284,6 @@ def shot_front(st):
     """The timing side: sprockets, idler, belt, then the tensioner's bolt pulled down by hand, covers, and the crank pulley."""
     end = 118
     B = Build(st, LONG)
-    face = (st.org('cam_pulley_f').y + st.org('crank_pulley').y) / 2 - .015              # how far out the timing side stands
     B.rigged()
     y = V((0, 1, 0))
     B.put('timing_cover_i', 6, (0, .45, .10), T=14, r=.06)
@@ -1165,24 +1303,27 @@ def shot_front(st):
     s0, d, g = st.seat('tensioner', 0, 0)
     fasten(st, 'ratchet', g['s'], 'hex', B.R(s0), d, (.80, 0, .60), (50, 58, 60, 78, 90), B.R(s0) + V((.35, .40, .35)), B.R(s0) + V((.50, .45, .30)), swing=52, parent=B.rig)
     B.bolts('tensioner', 57, 0, 5, .03, skip=[(0, 0)])
-    slack(belt, lambda f: 1. - .45 * seg(f, 44, 50, 'back') - .55 * seg(f, 60, 78, 'out') + (ring(f, 48, .10, 7, 6) if f < 78 else ring(f, 78, -.02, 5, 4)))
-    B.put('timing_cover_l', 97, (-.25, .45, -.25), T=16, r=.06, turn=spin((1, .1, .4), -40))
-    B.put('timing_cover_u', 100, (.05, .48, .30), T=16, r=.06, turn=spin((1, 0, .2), 45))
-    B.bolts('timing_cover_l', 96, .6, 6, .04)
-    B.bolts('timing_cover_u', 99, .6, 6, .04)
+    slack(belt, lambda f: 1 - seg(f, 30, 38, 'io'))                                          # limp in the hand, open before it goes over the pulleys
+    sag(st, belt, BELT_ON,
+        lambda f: 1. - seg(f, 60, 78, 'out') + (ring(f, 48, .22, 7, 6) if f < 78 else ring(f, 78, -.05, 5, 4)))
+    B.put('timing_cover_l', 95, (-.25, .45, -.25), T=16, r=.06, turn=spin((1, .1, .4), -40))
+    B.put('timing_cover_u', 101, (.05, .48, .30), T=16, r=.06, turn=spin((1, 0, .2), 45))
+    B.bolts('timing_cover_l', 94, .6, 6, .04)
+    B.bolts('timing_cover_u', 100, .6, 6, .04)
     B.put('crank_pulley', 109, (-.30, .50, -.22), T=16, r=.07, turn=spin((.3, .2, 1), 60))
     B.bolts('crank_pulley', 107, 0, 9, .06)
     B.finish()
 
+    TOP = ('cam_pulley_f', 'cam_pulley_r', 'timing_belt', 'crank_sprocket')
+    A0, A1 = frame_on(B, TOP + ('oil_pump',), (-.50, 1, .24), 40, .84), frame_on(B, TOP, (-.26, 1, .20), 40, .84)
+    A2 = frame_on(B, ('timing_cover_u', 'timing_cover_l', 'crank_pulley', 'oil_pump'), (-.36, 1, .13), 40, .86)
+    w = B.world(s0)
+    A3 = (w + V((.14, .98, .24)), w + V((-.03, 0, .10)))
+
     def cam(f):
-        t = seg(f, -4, 54, 'io3')
-        m, u = seg(f, 50, 62, 'io3'), seg(f, 78, 93, 'io3')
-        c = B.AT + V((0, face, 0))
-        w, n = B.world(s0), V((-.05, .86, .14))
-        at = lerp(lerp(lerp(c + V((-.62, 1.02, .30)), c + V((-.34, .98, .22)), t), w + V((.10, .74, .16)), m), c + V((-.42, 1.14, .16)), u)
-        to = lerp(lerp(lerp(c + V((0, -.02, .08)), c + V((0, 0, .06)), t), w + V((-.05, 0, .03)), m), c + V((0, 0, .025)), u)
-        fo = lerp(lerp(c, w, m), c, u)
-        return dict(at=at, to=to, focus=fo, lens=lerp(lerp(40, 46, m), 40, u), stop=4.5, shake=.002)
+        t, m, u = seg(f, -4, 46, 'io3'), seg(f, 50, 62, 'io3'), seg(f, 78, 93, 'io3')
+        at, to = (lerp(lerp(lerp(a, b, t), c, m), d, u) for a, b, c, d in zip(A0, A1, A3, A2))
+        return dict(at=at, to=to, focus=lerp(lerp(to, w, m), to, u), lens=lerp(lerp(40, 46, m), 40, u), stop=4.5, shake=.002)
     st.camera(cam)
     scene.rake(st.sc, B.AT, side=36, front=52)
     return end
@@ -1203,7 +1344,12 @@ def shot_dress(st):
     B.put('water_outlet', 12, (0, .22, .36), T=14, r=.06, also=('radiator_cap',))
     B.bolts('water_outlet', 12, .8, 6, .04)
     B.put('thermostat', 14, (-.32, -.16, .05), T=14, r=.05)
-    B.put('injectors', 14, (0, 0, .30), T=13, r=.07)
+    P = pieces(bpy.data.objects['injectors'].data)
+    x0 = sum(q[1].x for q in P) / len(P)
+    banks = [[q for q in P if (q[1].x > x0) == k] for k in (False, True)]
+    for q, o in zip(banks, split(st, 'injectors', [[u[0] for u in q] for q in banks])):     # each row leans into its own bank
+        X, Z = (np.array([u[1][k] for u in q]) for k in (0, 2))
+        B.put('injectors', 14, (0, 0, .30), T=13, r=.085, d=(np.polyfit(Z, X, 1)[0], 0, 1), ob=o)
     B.put('fuel_rail', 20, (0, .10, .36), T=14, r=.07)
     B.bolts('fuel_rail', 20, .7, 6, .04)
     B.put('plenum', 33, (.12, 0, .50), T=19, r=.10, turn=spin((.2, 1, 0), 28), also=('throttle_body',))
@@ -1214,26 +1360,30 @@ def shot_dress(st):
     B.put('manifold_shield_f', 34, (-.36, 0, .16), T=13, r=.06)
     B.put('manifold_shield_r', 36, (.40, .04, .02), T=13, r=.045)
     B.put('oil_filter', 30, (-.32, .06, -.30), T=14, r=.06, turn=spin(PARTS['oil_filter']['d'], 300), slide=.6)
-    B.put('dipstick', 57, (-.06, .05, .62), T=17, r=.38, slide=.62)
+    d = V(PARTS['dipstick']['d'])
+    B.put('dipstick', 32, d * .62 + V((-.10, -.06, 0)), T=17, r=.40, slide=.62)                # before the alternator, which stands in its way
     B.put('ps_pump', 36, (.26, .38, .10), T=16, r=.07)
     B.bolts('ps_pump', 36, 1, 6, .05)
     B.put('ac_compressor', 40, (-.32, .12, -.36), T=17, r=.09, turn=spin((0, 1, 0), 25))
     B.bolts('ac_compressor', 40, 1, 7, .05)
-    B.put('alternator', 46, (-.44, .16, .10), T=17, r=.05, turn=spin((0, 1, 0), -30))
-    B.bolts('alternator', 46, 1.5, 7, .05)
-    B.put('belt_ps', 51, (.10, .42, .10), T=14, r=.05)
-    B.put('belt_alt', 58, (-.10, .46, .05), T=15, r=.10, slide=.55)
+    B.put('alternator', 47, (-.44, .20, .16), T=15, r=.09, turn=spin((0, 1, 0), -30))
+    B.bolts('alternator', 47, 1.5, 7, .05)
+    for i, t, p in (('belt_ps', 53, (.10, .42, .10)), ('belt_alt', 61, (-.10, .46, .05))):
+        loose(B.put(i, t, p, T=16, r=.075, slide=.5), lambda f, t=t: 1 - seg(f, t + 1, t + 7, 'out') + ring(f, t + 7, -.06, 5, 3))
     B.put('engine_cover', 69, (-.18, 0, .55), T=22, r=.09, turn=spin((0, 1, .3), -26), also=('oil_cap',))
     B.bolts('engine_cover', 69, 1.2, 7, .05)
     B.rest_of(48)
     B.finish()
 
+    ALL = ('oil_pan', 'crank_pulley', 'timing_cover_u', 'plenum', 'engine_cover', 'alternator', 'ac_compressor', 'ps_pump', 'exhaust_manifold_f', 'block', 'head_f')
+    K = []
+    for a, h, pad in ((150, .33, .94), (128, .26, .96), (113, .10, .95)):                    # drift round from the exhaust side to the belts
+        K.append(frame_on(B, ALL, (math.cos(math.radians(a)), math.sin(math.radians(a)), h), 36, pad))
+
     def cam(f):
-        t, u = seg(f, -6, 72, 'io'), seg(f, 60, end + 14, 'io')
-        c = B.AT
-        a = math.radians(lerp(lerp(152, 126, t), 112, u))                                    # drift round from the exhaust side to the belts
-        R = lerp(lerp(1.72, 1.66, t), 1.92, u)
-        return dict(at=c + V((math.cos(a) * R, math.sin(a) * R, lerp(lerp(.52, .40, t), .16, u))), to=c + V((-.02, .08, lerp(.07, .045, u))), focus=c + V((-.14, .28, .10)), lens=36, stop=5.6, shake=.002)
+        t, u = seg(f, -6, 70, 'io'), seg(f, 58, end + 12, 'io')
+        at, to = (lerp(lerp(a, b, t), c, u) for a, b, c in zip(*K))
+        return dict(at=at, to=to, focus=to + (at - to).normalized() * .16, lens=36, stop=5.6, shake=.002)
     st.camera(cam)
     scene.rake(st.sc, B.AT)
     return end
@@ -1405,6 +1555,7 @@ def shot_home(st):
         return dict(at=at, to=to, focus=lerp(V((-.4, -.8, 1.2)), V((-.55, -.75, .75)), t), lens=lerp(19.5, 39, t), stop=lerp(9, 5, t), shake=.004)
     st.camera(cam)
     scene.photo(st.sc, lamps=.17, sky=.9, key=470, rim=340, fill=14, exposure=.25)
+    scene.skip(st.sc, 'rim', 'garage')
     return end
 
 
@@ -1420,10 +1571,11 @@ def shot_apart(st):
         return dict(at=at, to=to, focus=lerp(V((-.55, .75, .75)), V((-.3, .8, 1.2)), t), lens=lerp(38, 20, t), stop=lerp(5, 9, t), shake=.004)
     st.camera(cam)
     scene.photo(st.sc, lamps=.17, sky=.9, key=470, rim=340, fill=14, exposure=.25, side=1)
+    scene.skip(st.sc, 'rim', 'garage')                                                      # otherwise it burns out the floor under the open van
     return end
 
 
-SHOTS = {'wheel': (shot_wheel, 144, (11, 36, 70, 87, 101, 112, 127, 141)), 'coil': (shot_coil, 98, (4, 23, 45, 63, 80, 96)), 'crane': (shot_crane, 62, (2, 22, 42, 60)),
+SHOTS = {'wheel': (shot_wheel, 144, (11, 36, 70, 87, 101, 112, 127, 141)), 'coil': (shot_coil, 98, (4, 23, 45, 63, 80, 96)), 'crane': (shot_crane, 78, (1, 10, 18, 30, 46, 60, 76)),
          'timing': (shot_timing, 92, (3, 20, 34, 44, 60, 70, 79, 88)), 'apart': (shot_apart, 92, (2, 24, 40, 52, 64, 88)),
          'short': (shot_short, 140, (4, 14, 26, 38, 54, 63, 70, 78, 90, 100, 116, 134)), 'long': (shot_long, 88, (4, 12, 20, 27, 36, 46, 58, 70, 84)),
          'front': (shot_front, 118, (4, 14, 24, 36, 46, 56, 66, 78, 90, 98, 106, 116)), 'dress': (shot_dress, 104, (4, 14, 24, 32, 42, 52, 62, 72, 88, 102)),

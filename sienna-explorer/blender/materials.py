@@ -280,7 +280,7 @@ def _bare(t, c, me, r, x, rust=.12, scratch=1., grime=.45, dust=.15):
     s1 = t.noise(60, 2, .5, t.scale(t.P, (1, 9, 26)))
     ru = t.mul(t.mul(t.ramp(t.add(t.mul(w, .62), t.mul(t.noise(210, 3, .7), .38)), .54, .63), min(1, rust * 4)), t.dirty)
     base = t.col(t.ramp(w, .3, .7), tuple(q * .95 for q in c), tuple(q * .62 for q in c))
-    base = t.col(ru, base, t.col(t.noise(120, 2), (.125, .060, .034), (.060, .034, .024)))
+    base = t.col(ru, base, t.col(t.noise(120, 2), (.112, .064, .042), (.060, .042, .033)))
     t.finish(base, t.mix(ru, me, .05), t.mix(ru, t.add(t.ramp(w, .3, .7, r - .10, r + .08), t.ramp(s1, .4, .7, 0, .08)), .88), [(s1, .00005 * scratch), (t.mul(ru, t.noise(500, 2)), .0004)], dust=dust, grime=grime, bevel=.0010)
 
 
@@ -308,18 +308,26 @@ def _ecoat(t, c, me, r, x, rust=1.):
     w, f = t.noise(13, 4, .66), t.noise(190, 3, .7)
     chip = t.mul(t.mul(t.ramp(t.add(t.mul(w, .58), t.mul(f, .42)), .55, .60), rust), t.dirty)
     base = t.col(t.mul(t.ramp(w, .32, .68, .05, .55), t.dirty), tuple(q * .55 for q in c), (.092, .080, .066))
-    base = t.col(chip, base, t.col(t.noise(90, 2), (.120, .058, .032), (.058, .033, .023)))
+    base = t.col(chip, base, t.col(t.noise(90, 2), (.112, .062, .040), (.058, .040, .031)))
     t.finish(base, t.mix(chip, me * .35, .05), t.mix(chip, t.ramp(w, .3, .7, r - .14, r + .14), .90), [(f, .00016), (chip, .00035)], dust=.35, grime=.55, bevel=.0012)
 
 
 def _rust(t, c, me, r, x, scale=1., dark=.5):
-    """Hot, old iron: orange and brown oxide over dark scale, flaking in patches."""
-    a, b, f = t.noise(24 * scale, 4, .68, warp=.4), t.noise(75 * scale, 3, .7), t.noise(520, 2, .65)
-    base = t.col(t.ramp(a, .36, .62), (.066, .042, .032), (.215, .104, .054))
-    base = t.col(t.ramp(b, .50, .74, 0, .70), base, (.310, .175, .100))
-    base = t.col(t.ramp(t.noise(15 * scale, 4, .7), .52, .66, 0, dark), base, (.060, .052, .048))
-    base = t.col(t.ramp(f, .30, .70, .35, 0), base, (.040, .024, .018))
-    t.finish(base, t.ramp(a, .35, .6, .45, .10), t.ramp(b, .3, .7, .62, .92), [(t.add(t.mul(a, 1.2), t.mul(b, .7)), .0011), (f, .00030)], dust=.12, grime=.5, bevel=.0014)
+    """Bare or hot steel after twenty years, as in the owner's photo: gray-brown scale, some bare gray still showing, orange only where it is
+    fresh, which is on edges and in small spots. dark: how much bare gray."""
+    a, b, f = t.noise(17 * scale, 4, .66, warp=.3), t.noise(58 * scale, 3, .68), t.noise(480, 2, .65)
+    m = t.add(t.mul(a, .6), t.mul(b, .4))
+    base = t.col(t.ramp(m, .40, .62), (.074, .062, .055), (.138, .086, .060))
+    gray = t.ramp(t.add(t.mul(t.noise(11 * scale, 3, .6), .6), t.mul(b, .4)), .48, .64, 0, .50 + .5 * dark)
+    base = t.col(gray, base, (.105, .098, .092))
+    edge = 0.
+    if t.detail:                                                                            # a rounded normal differs from the true one only near an edge
+        d = t.n('VectorMath', 'Value', {0: t.bevel(.0032), 1: t.n('NewGeometry', 'True Normal')}, operation='DOT_PRODUCT')
+        edge = t.mul(t.ramp(d, .995, .93), t.ramp(b, .36, .60))
+    spot = t.ramp(t.add(t.add(t.mul(b, .55), t.mul(f, .25)), t.mul(a, .2)), .56, .68, 0, .50)
+    base = t.col(t.op('ADD', t.mul(edge, .50), t.mul(spot, .7), clamp=True), base, (.240, .125, .068))
+    base = t.col(t.ramp(f, .30, .70, .30, 0), base, (.045, .034, .028))
+    t.finish(base, t.mul(t.ramp(m, .60, .42, .06, .50), t.sub(1, t.mul(spot, 1.5))), t.ramp(b, .3, .7, .56, .86), [(t.add(t.mul(a, .9), t.mul(b, .7)), .0008), (f, .00025)], dust=.12, grime=.5, bevel=.0014)
 
 
 def _iron(t, c, me, r, x):
@@ -330,12 +338,13 @@ def _iron(t, c, me, r, x):
 
 
 def _machined(t, c, me, r, x):
-    s1 = t.noise(95, 2, .5, t.scale(t.P, (1, 14, 1)))
-    w = t.noise(26, 3, .6)
-    t.finish(t.col(t.ramp(w, .35, .75, 0, .5), tuple(q * .86 for q in c), tuple(q * .55 for q in c)), me, t.add(t.ramp(w, .3, .7, r - .05, r + .13), t.ramp(s1, .35, .7, 0, .10)), [(s1, .00006)], dust=.08, grime=.45, bevel=.0008)
+    """Milled or ground faces: fine cutter lines and an even, slightly dull metal. Stains stay faint, or a large flat face turns to camouflage."""
+    s1, s2 = t.noise(95, 2, .5, t.scale(t.P, (1, 14, 1))), t.noise(340, 2, .5)
+    w = t.noise(9, 3, .55)
+    t.finish(t.col(t.ramp(w, .35, .75, 0, .22), tuple(q * .84 for q in c), tuple(q * .62 for q in c)), me, t.add(t.ramp(w, .3, .7, r + .09, r + .14), t.add(t.ramp(s1, .35, .7, 0, .08), t.ramp(s2, .35, .7, 0, .05))), [(s1, .00002)], dust=.08, grime=.32, bevel=.0008)
 
 
-def _turned(t, axis='Y', face=(.076, .1405), ring=900., hat=(.115, .062, .036)):
+def _turned(t, axis='Y', face=(.076, .1405), ring=900., hat=(.112, .068, .046)):
     """A lathe-turned disc: concentric tool marks on the swept face, rust on the hat and the rim."""
     X, Y, Z = t.xyz(t.O)[:3]
     rad = t.n('VectorMath', 'Value', {0: t.vec(X, 0., Z)}, operation='LENGTH')
@@ -343,8 +352,8 @@ def _turned(t, axis='Y', face=(.076, .1405), ring=900., hat=(.115, .062, .036)):
     a, b = t.noise(26, 4, .66), t.noise(150, 3, .7)
     g1 = t.n('TexNoise', 0, {'W': t.mul(rad, ring), 'Scale': 1., 'Detail': 3, 'Roughness': .6}, noise_dimensions='1D')
     swept = t.mul(t.mul(t.ramp(rad, face[0] + .002, face[0] + .006), t.ramp(rad, face[1] - .001, face[1] - .005)), t.ramp(ny, .8, .95))
-    old = t.col(t.ramp(a, .35, .65), (.075, .040, .026), hat)
-    base = t.col(swept, t.col(t.ramp(b, .5, .7, 0, .6), old, (.175, .092, .048)), t.col(t.ramp(g1, .3, .7), (.50, .49, .48), (.70, .69, .68)))
+    old = t.col(t.ramp(a, .35, .65), (.070, .050, .040), hat)
+    base = t.col(swept, t.col(t.ramp(b, .5, .7, 0, .6), old, (.160, .092, .055)), t.col(t.ramp(g1, .3, .7), (.50, .49, .48), (.70, .69, .68)))
     t.finish(base, t.mix(swept, .15, 1.), t.mix(swept, .86, t.ramp(g1, .25, .75, .20, .36)), [(t.mul(g1, swept), .00005), (t.mul(b, t.inv(swept)), .0005)],
              **{'Anisotropic': t.mul(swept, .75), 'Tangent': t.n('Tangent', direction_type='RADIAL', axis=axis)}, flat=(.45, .42, .40))
 

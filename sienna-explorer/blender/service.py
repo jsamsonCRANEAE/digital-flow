@@ -64,7 +64,7 @@ s('hatch_glass', 'glass x1 +x', d='+x', rides='hatch', needs='hatch_trim')
 s('hatch_trim', 'phillips x2 -x; trim x8 -x', d='-x', rides='hatch', skip='*')
 s('hatch_struts', 'flat x4 +y', d='+z', skip='*')
 s('headlight', 'ratchet 10 x3 +z; hand plug x2 +x', d='-x', needs='grille')
-s('fog', 'phillips x2 +x; hand plug x1 +x', d='-x', skip='bumper_f')
+s('fog', 'phillips x2 +x; hand plug x1 +x', d='-x', skip='bumper_f', rides='bumper_f')
 s('taillight', 'phillips x2 +x; hand plug x1 -x', d='+x')
 s('stoplight', 'phillips x2 -x; hand plug x1 -x', d='+x -x', rides='hatch', needs='hatch_trim')
 WELD = 'The shell is spot-welded. A body shop would drill or grind the welds, and nobody does this for a repair.'
@@ -74,7 +74,7 @@ s('rails', 'cutter x18 -z', d='-z', needs='subframe torsion_beam floor', warn=WE
 s('wheelhouses', 'cutter x12 +z', d='+z', needs='body_shell', warn=WELD)
 s('firewall', 'cutter x16 -x', d='-x +z', needs='dash dash_beam hvac booster pedals cowl windshield harness_engine wiper_motor', warn=WELD, skip='fender_r fender_l body_shell')
 s('apron', 'cutter x10 +z', d='+z +y', needs='strut_f~ fender~ hood', warn=WELD)
-s('rad_support', 'cutter x8 -x', d='-x', needs='radiator condenser hood_latch bumper_f_bar horns headlight_r headlight_l washer', skip='fender_r fender_l', warn=WELD)
+s('rad_support', 'cutter x8 -x', d='-x', needs='radiator condenser hood_latch bumper_f_bar horns headlight_r headlight_l washer hood_prop fuse_box', skip='fender_r fender_l', warn=WELD)
 s('rockers', 'cutter x14 -z', d='-z', needs='side_r side_l', warn=WELD)
 s('headliner', 'trim x10 -z', d='-z', needs='visors dome rear_mirror quarter_trim_r quarter_trim_l', skip='seat_driver seat_pass seat_2l seat_2r seat_3l seat_3r steering_wheel dash')
 s('hood_seal', 'hand x1 +z', flex=1, d='+z')
@@ -519,7 +519,7 @@ TORQUE = {k: v for ids, v in {
     'starter': ('cam', 42), 'ac_compressor': ('cam', 25), 'ps_pump': ('cam', 43)}.items() for k in ids.split()}
 
 
-ENGINE_FIRST = (-.14, 0, 0)      # the plenum sits under the cowl, so the engine eases forward into the radiator's space before it goes up
+ENGINE_FIRST = (-.18, 0, 0)      # the plenum sits under the cowl, so the engine eases forward into the radiator's space before it goes up
 ENGINE_OUT = 'hood resonator battery_tray airbox air_filter radiator hose_lower heater_hoses harness_engine throttle_cables fuel_lines overflow_hose bypass_hose alternator ac_compressor ps_pump axle_r axle_l inter_shaft front_pipe mount_right mount_front mount_rear cruise_actuator'.split()
 JOBS = [
     ('oil', 'Change the oil filter', ['oil_filter']), ('brakes', 'Front brake pads, both sides', ['pads_fr', 'pads_fl']), ('rotor', 'Front brake rotors', ['rotor_fr', 'rotor_fl']), ('battery', 'Battery', ['battery']),
@@ -541,9 +541,9 @@ if __name__ == '__main__':
     asm = assembly()
     gone = set(ENGINE_OUT).union(*(clos[k] for k in ENGINE_OUT)) | {k for k in PARTS if PARTS[k].get('hinge')}
     whole = U([G[k] for k in asm if k not in gone])
-    rest = [k for k in PARTS if k not in gone and k not in asm and k not in IGNORE]
+    rest = [k for k in PARTS if k not in gone and k not in asm and k not in IGNORE - {'hood_seal'} and PARTS[k]['mod'] in ('body', 'bay', 'chassis') and out[k].get('rides') not in gone]
     hits = {}
-    for f, h in ((.3, 0), (.65, 0), (1, .03), (1, .08), (1, .15), (1, .3), (1, .5), (1, .8)):
+    for f, h in [(f, 0) for f in (.25, .5, .75, 1)] + [(1, h / 100) for h in range(3, 90, 6)]:
         for k in rest:
             v = (whole.translate((ENGINE_FIRST[0] * f, 0, h)) ^ G[k]).volume() * 1e6
             if v > 3:
