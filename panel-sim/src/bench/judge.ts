@@ -109,7 +109,7 @@ export function judgeHole(w: Work, h: Hole): Diff {
   if (h.late) { rows.push({ what: 'When', yours: 'with the plate in the box', right: 'before the plate goes in', sev: 'danger' }); why.push('Steel chips fall on whatever is below. One in a relay or a power supply can sit there a long time before it shorts something. Take the plate out first, or cover it completely and vacuum after.'); }
   if (!why.length) why.push('Right size, on its mark, clean edge.');
   const pic = !h.clean && !small && !big ? 'hole_burr' : small ? 'hole_16' : big ? (h.dia > 28 ? 'hole_30' : 'hole_25') : 'hole_22';
-  const size = { hole_16: 16, hole_25: 25.4, hole_30: 30.5 }[pic], drawn = size && Math.abs(size - h.dia) > 0.5 ? `. Yours is ${mm(h.dia)}; the picture is ${mm(size)}` : '';
+  const size = ({ hole_16: 16, hole_25: 25.4, hole_30: 30.5 } as Record<string, number>)[pic], drawn = size && Math.abs(size - h.dia) > 0.5 ? `. Yours is ${mm(h.dia)}; the picture is ${mm(size)}` : '';
   return { id: `h${h.id}`, title: `Hole for ${q.what}`, rows, why, src: HOLE_SRC, film: 'punch', pics: { yours: pic, right: 'hole_22', note: q.dev && t.devs.some(d => d.id === q.dev) ? `A 22 mm button in the hole, cut open${drawn}` : `The same hole with a 22 mm button in it, cut open${drawn}` }, refs: q.dev ? [q.dev] : [] };
 }
 /** The part a contact block would hit when the door shuts, and by how much. */
