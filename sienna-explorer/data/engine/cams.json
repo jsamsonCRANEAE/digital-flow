@@ -651,6 +651,7 @@
  "doubts": [
   "The brief expected the intake cams to be belt driven. They are not: the belt turns the two EXHAUST cams and gears at the REAR of the heads turn the intake cams (NCF209E EG-54, DR012N EG-11).",
   "Sienna VVT-i cam lobe heights are not confirmed. 3MZ-FE figures are 43.132-43.232 intake and 43.010-43.110 exhaust (RM1088E); do not use them for the 1MZ-FE.",
+  "Valve timing is printed for the 1MZ-FE without VVT-i only (NCF209E EG-47): intake opens 4 degrees before top dead center and closes 44 after bottom, exhaust opens 46 before bottom and closes 2 after top. The 2003 Sienna's intake cams move, so its intake figures shift with the controller.",
   "Service bolt torque: 5.4 N·m in RM917E, 5.0 N·m in RM1088E.",
   "Gear tooth counts, gear diameters and lobe widths are not given. Because the pair turns at equal speed the two gears have the same tooth count, so each pitch diameter equals the cam center distance (about 82 mm scaled).",
   "No camshaft housing plug is shown in either manual; the rear openings are closed by the half-moon plugs (see heads) and, with VVT-i, a rear cover (see vvt).",

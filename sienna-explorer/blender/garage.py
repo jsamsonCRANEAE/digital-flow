@@ -138,12 +138,12 @@ def mat(name, col, rough, metal=0, emit=0):
     return m
 
 
-def mesh_obj(name, pairs, mats, coll, angle=35):
+def mesh_obj(name, pairs, mats, coll, angle=35, normals=None):
     vs, fs, ns, mi, o = [], [], [], [], 0
     names = list(dict.fromkeys(m for m, _ in pairs))
-    for mt, s in pairs:
+    for k, (mt, s) in enumerate(pairs):
         v, f = arrays(s)
-        ns.append(corner_normals(v, f, angle))
+        ns.append(corner_normals(v, f, angle) if normals is None else normals[k])
         vs.append(v)
         fs.append(f + o)
         mi += [names.index(mt)] * len(f)

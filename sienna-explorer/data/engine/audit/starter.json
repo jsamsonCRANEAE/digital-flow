@@ -3,714 +3,15 @@
  "date": "2026-12-23",
  "pieces": [
   {
-   "id": "sta_cap",
-   "verdict": "unconfirmed",
-   "sizes": [
-    {
-     "what": "Diameter",
-     "book": "23.8 +/-0.5",
-     "measured": "23.6",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": true,
-     "src": "DR012N EG-31, scaled on the printed 128.1 mm"
-    }
-   ],
-   "shape": "Lies on Toyota’s section (DR012N EG-31) within about 1 mm. Ribbed plug, as drawn on RM917E 19-1.",
-   "eye": [
-    "Ribs"
-   ],
-   "fix": "",
-   "sign": "11193/158090/-11800/-11800/123800/11800/11800/130200"
-  },
-  {
-   "id": "sta_snap",
-   "verdict": "unconfirmed",
-   "sizes": [
-    {
-     "what": "Opening once fitted",
-     "book": "at most 5.0",
-     "measured": "3.1",
-     "unit": "mm",
-     "class": "toyota",
-     "ok": true,
-     "src": "RM917E 19-5"
-    }
-   ],
-   "shape": "Open ring with two eyes, as drawn on RM917E 19-1.",
-   "eye": [
-    "Wire and diameter"
-   ],
-   "fix": "",
-   "sign": "230/10752/-5000/-5000/0/5212/5000/700"
-  },
-  {
-   "id": "sta_washer",
+   "id": "sta_boot",
    "verdict": "unconfirmed",
    "sizes": [],
-   "shape": "Flat washer, as drawn on RM917E 19-1.",
+   "shape": "Toyota’s section does not show it, so the shape is by eye. ",
    "eye": [
     "Whole piece"
    ],
    "fix": "",
-   "sign": "1560/41773/-8500/-8500/0/8500/8500/900"
-  },
-  {
-   "id": "sta_through_bolt",
-   "verdict": "unconfirmed",
-   "sizes": [
-    {
-     "what": "Torque",
-     "book": "6.0",
-     "measured": "6.0",
-     "unit": "N·m",
-     "class": "toyota",
-     "ok": true,
-     "src": "RM917E 19-5"
-    },
-    {
-     "what": "Number",
-     "book": "2",
-     "measured": "2",
-     "unit": "",
-     "class": "toyota",
-     "ok": true,
-     "src": "RM917E 19-2"
-    }
-   ],
-   "shape": "Lies on Toyota’s section (DR012N EG-31) within about 1 mm. Long thin bolt, thread only at the tip, as drawn on RM917E 19-1.",
-   "eye": [
-    "Thread and head"
-   ],
-   "fix": "",
-   "sign": "23620/221534/-6720/-6720/-108000/6720/6720/4960"
-  },
-  {
-   "id": "sta_holder_screw",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Three screw heads on the end face, two close together and one opposite, as drawn on RM917E 19-2.",
-   "eye": [
-    "Size"
-   ],
-   "fix": "",
-   "sign": "1712/30332/-3800/-3800/-9000/3800/3800/2408"
-  },
-  {
-   "id": "sta_end_frame",
-   "verdict": "unconfirmed",
-   "sizes": [
-    {
-     "what": "Diameter",
-     "book": "72 +/-0.5",
-     "measured": "72.0",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": true,
-     "src": "DR012N EG-31, scaled on the printed 128.1 mm"
-    },
-    {
-     "what": "Mounting face to rear face",
-     "book": "128.1",
-     "measured": "128.1",
-     "unit": "mm",
-     "class": "toyota",
-     "ok": true,
-     "src": "DR012N EG-31, printed for the 3.3 liter engine"
-    }
-   ],
-   "shape": "Lies on Toyota’s section (DR012N EG-31) within about 1 mm. Lugs and screw heads follow RM917E 19-2.",
-   "eye": [
-    "Lug shape"
-   ],
-   "fix": "",
-   "sign": "314047/2331513/-36003/-36017/103599/36017/36020/128205"
-  },
-  {
-   "id": "sta_bearing_rear",
-   "verdict": "unconfirmed",
-   "sizes": [
-    {
-     "what": "Outside / width",
-     "book": "22 / 7 +/-0.5",
-     "measured": "22 / 7",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": true,
-     "src": "DR012N EG-31, scaled on the printed 128.1 mm"
-    }
-   ],
-   "shape": "Lies on Toyota’s section (DR012N EG-31) within about 1 mm. ",
-   "eye": [
-    "Balls and shields"
-   ],
-   "fix": "",
-   "sign": "13846/228048/-11001/-11001/-3500/11001/11001/3500"
-  },
-  {
-   "id": "sta_brush_holder",
-   "verdict": "unconfirmed",
-   "sizes": [
-    {
-     "what": "Brush guides",
-     "book": "4",
-     "measured": "4",
-     "unit": "",
-     "class": "toyota",
-     "ok": true,
-     "src": "RM917E 19-4"
-    }
-   ],
-   "shape": "Four guides, a rubber plug and a braided lead with a ring, as drawn on RM917E 19-1 and 19-4.",
-   "eye": [
-    "Sizes"
-   ],
-   "fix": "",
-   "sign": "127046/1370994/-32599/-32599/99000/32599/50675/123400"
-  },
-  {
-   "id": "sta_brush_spring",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Toyota does not show it clearly enough to check. ",
-   "eye": [
-    "Whole piece"
-   ],
-   "fix": "",
-   "sign": "259/16690/-3136/-3150/70/3150/3135/5130"
-  },
-  {
-   "id": "sta_brush",
-   "verdict": "unconfirmed",
-   "sizes": [
-    {
-     "what": "Length when new",
-     "book": "9.0",
-     "measured": "9.00",
-     "unit": "mm",
-     "class": "toyota",
-     "ok": true,
-     "src": "RM917E 19-4"
-    },
-    {
-     "what": "Touches the commutator",
-     "book": "0",
-     "measured": "0.00",
-     "unit": "mm",
-     "class": "derived",
-     "ok": true,
-     "src": ""
-    }
-   ],
-   "shape": "Square carbon block that presses on the flat end of the armature, as drawn on RM917E 19-4.",
-   "eye": [
-    "Width and thickness"
-   ],
-   "fix": "",
-   "sign": "5712/51422/-4500/-3600/99600/10025/5033/111555"
-  },
-  {
-   "id": "sta_yoke",
-   "verdict": "unconfirmed",
-   "sizes": [
-    {
-     "what": "Diameter",
-     "book": "72 +/-0.5",
-     "measured": "72.0",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": true,
-     "src": "DR012N EG-31, scaled on the printed 128.1 mm"
-    },
-    {
-     "what": "Length",
-     "book": "74 +/-1",
-     "measured": "74.2",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": true,
-     "src": "DR012N EG-31, scaled on the printed 128.1 mm"
-    }
-   ],
-   "shape": "Lies on Toyota’s section (DR012N EG-31) within about 1 mm. Plain tube with a notch at each end.",
-   "eye": [
-    "Notches"
-   ],
-   "fix": "",
-   "sign": "404297/4868337/-36000/-36000/29200/36000/36000/103400"
-  },
-  {
-   "id": "sta_magnet",
-   "verdict": "unconfirmed",
-   "sizes": [
-    {
-     "what": "Number",
-     "book": "6",
-     "measured": "6",
-     "unit": "",
-     "class": "toyota",
-     "ok": true,
-     "src": "DR012N EG-32"
-    }
-   ],
-   "shape": "Six curved magnets, 60 degrees apart, as drawn on DR012N EG-32.",
-   "eye": [
-    "Size"
-   ],
-   "fix": "",
-   "sign": "67822/257070/23526/-12041/61200/33587/12041/98800"
-  },
-  {
-   "id": "sta_boost_magnet",
-   "verdict": "unconfirmed",
-   "sizes": [
-    {
-     "what": "Number",
-     "book": "6",
-     "measured": "6",
-     "unit": "",
-     "class": "toyota",
-     "ok": true,
-     "src": "DR012N EG-32"
-    }
-   ],
-   "shape": "Narrow magnets between the main ones, as drawn on DR012N EG-32.",
-   "eye": [
-    "Width"
-   ],
-   "fix": "",
-   "sign": "11700/88241/25279/-3045/61700/31183/3045/98300"
-  },
-  {
-   "id": "sta_magnet_clip",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Spring clip round each narrow magnet, as drawn on DR012N EG-32.",
-   "eye": [
-    "Size"
-   ],
-   "fix": "",
-   "sign": "5065/175981/25478/-4130/61500/33715/4130/98500"
-  },
-  {
-   "id": "sta_armature",
-   "verdict": "unconfirmed",
-   "sizes": [
-    {
-     "what": "Step from the brush track up to the raised ring round the shaft",
-     "book": "3.3",
-     "measured": "3.3",
-     "unit": "mm",
-     "class": "toyota",
-     "ok": true,
-     "src": "RM917E 19-3"
-    },
-    {
-     "what": "Diameter of the steel stack",
-     "book": "48.3 +/-1",
-     "measured": "47.8",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": true,
-     "src": "DR012N EG-31, scaled on the printed 128.1 mm"
-    },
-    {
-     "what": "Length of the steel stack",
-     "book": "27.3 +/-0.5",
-     "measured": "27.4",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": true,
-     "src": "DR012N EG-31, scaled on the printed 128.1 mm"
-    },
-    {
-     "what": "Raised ring compared with the drum diameter",
-     "book": "0.52",
-     "measured": "0.52",
-     "unit": "times",
-     "class": "drawing",
-     "ok": true,
-     "src": "RM917E 19-3; compared inside the drawing, so no scale is needed"
-    }
-   ],
-   "shape": "Short drum with copper bars in straight slots; the curved bar ends on the rear face are the brush track, as drawn on RM917E 19-3.",
-   "eye": [
-    "Number of bars",
-    "Small gear on the front end"
-   ],
-   "fix": "",
-   "sign": "635659/5037500/-23896/-23900/28200/23896/23882/123600"
-  },
-  {
-   "id": "sta_gear_cover",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Shows in Toyota’s section (DR012N EG-31), in the same place. ",
-   "eye": [
-    "Thickness"
-   ],
-   "fix": "",
-   "sign": "35428/713079/-33300/-33300/54800/33300/33300/58200"
-  },
-  {
-   "id": "sta_planet",
-   "verdict": "unconfirmed",
-   "sizes": [
-    {
-     "what": "Diameter / width",
-     "book": "24 / 9 +/-0.7",
-     "measured": "23.8 / 9.4",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": true,
-     "src": "DR012N EG-31, scaled on the printed 128.1 mm"
-    }
-   ],
-   "shape": "Lies on Toyota’s section (DR012N EG-31) within about 1 mm. ",
-   "eye": [
-    "Tooth count",
-    "Number of gears"
-   ],
-   "fix": "",
-   "sign": "29774/218413/-11891/-11891/0/11891/11891/9400"
-  },
-  {
-   "id": "sta_ring_gear",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Lies on Toyota’s section (DR012N EG-31) within about 1 mm. ",
-   "eye": [
-    "Tooth count",
-    "Lugs"
-   ],
-   "fix": "",
-   "sign": "124031/1265834/-30839/-33300/37400/30839/30500/54500"
-  },
-  {
-   "id": "sta_cushion",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Shows in Toyota’s section (DR012N EG-31), in the same place. ",
-   "eye": [
-    "Thickness and shape"
-   ],
-   "fix": "",
-   "sign": "23711/464208/-29000/-29000/29800/29000/29000/33300"
-  },
-  {
-   "id": "sta_cushion_plate",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Shows in Toyota’s section (DR012N EG-31), in the same place. ",
-   "eye": [
-    "Thickness and shape"
-   ],
-   "fix": "",
-   "sign": "34606/605365/-32500/-32500/28200/32500/32500/29400"
-  },
-  {
-   "id": "sta_middle",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Lies on Toyota’s section (DR012N EG-31) within about 1 mm. ",
-   "eye": [
-    "Thickness"
-   ],
-   "fix": "",
-   "sign": "71685/992280/-36100/-36100/26200/36100/36100/38200"
-  },
-  {
-   "id": "sta_shaft",
-   "verdict": "fix",
-   "sizes": [
-    {
-     "what": "Direction the splines are made for, seen from the pinion",
-     "book": "counterclockwise",
-     "measured": "clockwise",
-     "unit": "",
-     "class": "derived",
-     "ok": false,
-     "src": "the crank turns clockwise from the belt end (RM917E), the starter sits on the gearbox (RM915E 14-153)"
-    }
-   ],
-   "shape": "Lies on Toyota’s section (DR012N EG-31) within about 1 mm. The slanted splines lean the wrong way for this engine, see the clutch.",
-   "eye": [
-    "Splines"
-   ],
-   "fix": "Mirror the slanted splines.",
-   "sign": "184629/833840/-21500/-21500/-46200/21500/21500/54200"
-  },
-  {
-   "id": "sta_shaft_ring",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Toyota does not show it clearly enough to check. ",
-   "eye": [
-    "Whole piece"
-   ],
-   "fix": "",
-   "sign": "1099/31118/-8900/-8900/0/7809/8900/1000"
-  },
-  {
-   "id": "sta_pivot",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Shows in Toyota’s section (DR012N EG-31), in the same place. ",
-   "eye": [
-    "Whole piece"
-   ],
-   "fix": "",
-   "sign": "28680/188793/33400/-11500/21000/47600/11500/40000"
-  },
-  {
-   "id": "sta_lever",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Lies on Toyota’s section (DR012N EG-31) within about 1 mm. Two leaf springs and a pin, as drawn.",
-   "eye": [
-    "Widths",
-    "Fork"
-   ],
-   "fix": "",
-   "sign": "31307/291894/6700/-16177/13900/66000/16177/25500"
-  },
-  {
-   "id": "sta_collar",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Shows in Toyota’s section (DR012N EG-31), in the same place. ",
-   "eye": [
-    "Whole piece"
-   ],
-   "fix": "",
-   "sign": "6849/173092/-17600/-17600/19150/17600/17600/23100"
-  },
-  {
-   "id": "sta_clutch_drum",
-   "verdict": "fix",
-   "sizes": [
-    {
-     "what": "Diameter",
-     "book": "43.4 +/-0.5",
-     "measured": "43.4",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": true,
-     "src": "DR012N EG-31, scaled on the printed 128.1 mm"
-    },
-    {
-     "what": "Direction it drives, seen from the pinion",
-     "book": "counterclockwise",
-     "measured": "clockwise",
-     "unit": "",
-     "class": "derived",
-     "ok": false,
-     "src": "RM917E (crank clockwise from the belt end), RM915E 14-153 (starter on the gearbox)"
-    }
-   ],
-   "shape": "Lies on Toyota’s section (DR012N EG-31) within about 1 mm. Its five pockets narrow to the wrong side: the rollers would grip when the pinion turns clockwise, seen from the pinion. That would crank the engine backward. The splines inside lean the wrong way too. DR012N EG-31 does print “clockwise”, but that cannot be true for a starter that sits on the gearbox of this engine; sellers also list counterclockwise for the 2003 Sienna.",
-   "eye": [
-    "Pockets",
-    "Number of rollers",
-    "Splines"
-   ],
-   "fix": "Mirror the pockets and the inner splines.",
-   "sign": "154285/858603/-21700/-21700/-2400/21700/21700/22200"
-  },
-  {
-   "id": "sta_roller",
-   "verdict": "unconfirmed",
-   "sizes": [
-    {
-     "what": "Diameter",
-     "book": "5.2 +/-0.4",
-     "measured": "5.2",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": true,
-     "src": "DR012N EG-31, scaled on the printed 128.1 mm"
-    }
-   ],
-   "shape": "Lies on Toyota’s section (DR012N EG-31) within about 1 mm. It moves to the other end of its pocket when the drum is mirrored.",
-   "eye": [
-    "Number"
-   ],
-   "fix": "",
-   "sign": "2187/20526/-2600/-2600/0/2600/2600/10500"
-  },
-  {
-   "id": "sta_roller_spring",
-   "verdict": "fix",
-   "sizes": [],
-   "shape": "Toyota does not show it clearly enough to check. It has to change sides with the pockets.",
-   "eye": [
-    "Whole piece"
-   ],
-   "fix": "Move to the other side of the rollers when the drum is mirrored.",
-   "sign": "35/4152/-1599/-1600/40/1600/1600/3160"
-  },
-  {
-   "id": "sta_clutch_cover",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Shows in Toyota’s section (DR012N EG-31), in the same place. ",
-   "eye": [
-    "Whole piece"
-   ],
-   "fix": "",
-   "sign": "12029/221675/-21700/-21700/-2700/21700/21700/-1500"
-  },
-  {
-   "id": "sta_clutch_tube",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Lies on Toyota’s section (DR012N EG-31) within about 1 mm. ",
-   "eye": [
-    "Splines"
-   ],
-   "fix": "",
-   "sign": "153429/827791/-11800/-11800/-71800/11800/11800/9000"
-  },
-  {
-   "id": "sta_bearing",
-   "verdict": "unconfirmed",
-   "sizes": [
-    {
-     "what": "Outside / bore / width",
-     "book": "37 / 20 / 9 +/-0.5",
-     "measured": "37 / 20 / 9",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": true,
-     "src": "DR012N EG-31, scaled on the printed 128.1 mm"
-    }
-   ],
-   "shape": "Lies on Toyota’s section (DR012N EG-31) within about 1 mm. ",
-   "eye": [
-    "Balls and shields"
-   ],
-   "fix": "",
-   "sign": "44159/526656/-18500/-18500/-4500/18500/18500/4500"
-  },
-  {
-   "id": "sta_seal",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Shows in Toyota’s section (DR012N EG-31), in the same place. ",
-   "eye": [
-    "Details"
-   ],
-   "fix": "",
-   "sign": "9198/193760/-16700/-16700/-51000/16700/16700/-48000"
-  },
-  {
-   "id": "sta_stop",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Shows in Toyota’s section (DR012N EG-31), in the same place. ",
-   "eye": [
-    "Details"
-   ],
-   "fix": "",
-   "sign": "1974/41729/-9200/-9200/-69500/9200/9200/-67000"
-  },
-  {
-   "id": "sta_pinion_ring",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Toyota does not show it clearly enough to check. ",
-   "eye": [
-    "Whole piece"
-   ],
-   "fix": "",
-   "sign": "297/15020/-7700/-7700/0/7266/7700/600"
-  },
-  {
-   "id": "sta_pinion",
-   "verdict": "unconfirmed",
-   "sizes": [
-    {
-     "what": "Outside diameter",
-     "book": "42.2 +/-0.5",
-     "measured": "42.0",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": true,
-     "src": "DR012N EG-31, scaled on the printed 128.1 mm"
-    },
-    {
-     "what": "Width",
-     "book": "12.8 +/-0.5",
-     "measured": "13.0",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": true,
-     "src": "DR012N EG-31, scaled on the printed 128.1 mm"
-    },
-    {
-     "what": "Front face ahead of the mounting face",
-     "book": "66.9 +/-0.5",
-     "measured": "66.7",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": true,
-     "src": "DR012N EG-31, scaled on the printed 128.1 mm"
-    },
-    {
-     "what": "Teeth",
-     "book": "13",
-     "measured": "13",
-     "unit": "",
-     "class": "listing",
-     "ok": true,
-     "src": "sellers’ lists for the 2003 Sienna starter"
-    },
-    {
-     "what": "Fit only: distance from the crank center to mesh with the modeled ring gear",
-     "book": "172.2",
-     "measured": "175.0",
-     "unit": "mm",
-     "class": "derived",
-     "ok": false,
-     "src": "fit between two modeled parts only; it does not show that either size is right. The 110 ring gear teeth are by eye"
-    }
-   ],
-   "shape": "Lies on Toyota’s section (DR012N EG-31) within about 1 mm. Straight teeth with beveled front edges, as drawn on RM917E 19-1.",
-   "eye": [
-    "Tooth shape"
-   ],
-   "fix": "",
-   "sign": "107004/519865/-20565/-20927/-66700/20985/20927/-53700"
-  },
-  {
-   "id": "sta_housing",
-   "verdict": "unconfirmed",
-   "sizes": [
-    {
-     "what": "Nose length",
-     "book": "52.0 +/-0.5",
-     "measured": "52.0",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": true,
-     "src": "DR012N EG-31, scaled on the printed 128.1 mm"
-    },
-    {
-     "what": "Switch center from motor center",
-     "book": "64.2 +/-0.5",
-     "measured": "64.2",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": true,
-     "src": "DR012N EG-31, scaled on the printed 128.1 mm"
-    }
-   ],
-   "shape": "Lies on Toyota’s section (DR012N EG-31) within about 1 mm. Two ears, a cone-shaped nose and a cradle for the switch, as drawn on RM917E 19-2.",
-   "eye": [
-    "Ears and windows"
-   ],
-   "fix": "",
-   "sign": "1263811/6210303/-55810/-59798/-52010/49372/81221/44005"
+   "sign": "16988/222619/-47800/-11600/78900/-34200/11416/102100"
   },
   {
    "id": "sta_lead_nut",
@@ -718,217 +19,1147 @@
    "sizes": [
     {
      "what": "Torque",
-     "book": "6.5",
-     "measured": "6.5",
+     "book": 5.9,
+     "measured": 5.9,
+     "unit": "N·m",
+     "class": "eye",
+     "ok": null,
+     "src": "the step gives “Toyota’s manual”, but no page or excerpt found shows this nut; the 2002 Camry starter has 6.5 (RM917E 03-10)"
+    }
+   ],
+   "shape": "Toyota’s section does not show it, so the shape is by eye. Threads fully onto its stud.",
+   "eye": [
+    "Size, height"
+   ],
+   "fix": "",
+   "sign": "5870/72553/-6000/-6928/0/6000/6928/7200"
+  },
+  {
+   "id": "sta_through_bolt",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Head with its collar, height",
+     "book": "4.4 +/-0.4",
+     "measured": "6.2",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Torque",
+     "book": 5.9,
+     "measured": 5.9,
      "unit": "N·m",
      "class": "toyota",
      "ok": true,
-     "src": "RM917E 19-6"
+     "src": "Toyota Camry repair manual, section “STARTING (1MZ-FE)”, page SS-38, 52 in·lbf (read only as a search excerpt; the page itself could not be opened here)"
     }
    ],
-   "shape": "Hex nut, as drawn.",
+   "shape": "Lies where Toyota draws it, and its thread end sits in the switch casting all the way round. The head is 1.6 mm too tall.",
    "eye": [
-    "Size"
+    "Place of the second bolt"
    ],
-   "fix": "",
-   "sign": "9594/108659/-10080/-10080/0/10080/10080/7200"
+   "fix": "Head with collar 4.4 mm tall instead of 6.2.",
+   "sign": "36943/280159/-8400/-8400/-110002/8400/8400/6200"
   },
   {
-   "id": "sta_switch_nut",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Shows in Toyota’s section (DR012N EG-31), in the same place. ",
-   "eye": [
-    "Size"
-   ],
-   "fix": "",
-   "sign": "1713/31964/-6000/-6928/0/6000/6928/2200"
-  },
-  {
-   "id": "sta_switch_cap",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Lies on Toyota’s section (DR012N EG-31) within about 1 mm. Two studs and a small plug, as drawn on RM917E 19-1.",
-   "eye": [
-    "Plug"
-   ],
-   "fix": "",
-   "sign": "333688/932174/-22200/-22200/84300/22200/22200/121000"
-  },
-  {
-   "id": "sta_stud_battery",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Lies on Toyota’s section (DR012N EG-31) within about 1 mm. ",
-   "eye": [
-    "Head and thread"
-   ],
-   "fix": "",
-   "sign": "23547/162365/-6800/-6800/82300/6800/6800/125300"
-  },
-  {
-   "id": "sta_stud_motor",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Lies on Toyota’s section (DR012N EG-31) within about 1 mm. ",
-   "eye": [
-    "Head and thread"
-   ],
-   "fix": "",
-   "sign": "19835/143271/-6800/-6800/82300/6800/6800/117500"
-  },
-  {
-   "id": "sta_switch_seal",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Toyota’s section leaves the inside of the switch out, so this cannot be checked.",
-   "eye": [
-    "Whole piece"
-   ],
-   "fix": "",
-   "sign": "2329/72137/-22700/-22700/82800/22700/22700/84200"
-  },
-  {
-   "id": "sta_contact",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Toyota’s section leaves the inside of the switch out, so this cannot be checked.",
-   "eye": [
-    "Whole piece"
-   ],
-   "fix": "",
-   "sign": "6553/89173/-12506/-14000/75900/12506/14000/77700"
-  },
-  {
-   "id": "sta_contact_rod",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Toyota’s section leaves the inside of the switch out, so this cannot be checked.",
-   "eye": [
-    "Whole piece"
-   ],
-   "fix": "",
-   "sign": "6888/97228/-6500/-6500/62200/6500/6500/81100"
-  },
-  {
-   "id": "sta_contact_spring",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Toyota’s section leaves the inside of the switch out, so this cannot be checked.",
-   "eye": [
-    "Whole piece"
-   ],
-   "fix": "",
-   "sign": "289/16327/-4000/-3896/80/4000/3883/5120"
-  },
-  {
-   "id": "sta_switch_core",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Toyota’s section leaves the inside of the switch out, so this cannot be checked.",
-   "eye": [
-    "Whole piece"
-   ],
-   "fix": "",
-   "sign": "67366/392464/-22600/-22600/67200/22600/22600/72900"
-  },
-  {
-   "id": "sta_switch_coil",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Two windings, as Toyota tests them (RM917E 19-4). Their shape is not drawn.",
-   "eye": [
-    "Whole piece"
-   ],
-   "fix": "",
-   "sign": "210095/1536651/-22400/-22400/48200/22400/22400/68800"
-  },
-  {
-   "id": "sta_switch_case",
-   "verdict": "unconfirmed",
-   "sizes": [
-    {
-     "what": "Diameter / length",
-     "book": "48.9 / 48 +/-0.7",
-     "measured": "48.4 / 48.2",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": true,
-     "src": "DR012N EG-31, scaled on the printed 128.1 mm"
-    }
-   ],
-   "shape": "Lies on Toyota’s section (DR012N EG-31) within about 1 mm. ",
-   "eye": [
-    "Crimped edge"
-   ],
-   "fix": "",
-   "sign": "147031/1626977/-24200/-24200/39900/24200/24200/88100"
-  },
-  {
-   "id": "sta_switch_screw",
+   "id": "sta_end_screw",
    "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Torque",
-     "book": "7.5",
-     "measured": "7.5",
+     "book": 1.5,
+     "measured": 1.5,
      "unit": "N·m",
      "class": "toyota",
      "ok": true,
-     "src": "RM917E 19-6"
-    },
-    {
-     "what": "Number",
-     "book": "2",
-     "measured": "2",
-     "unit": "",
-     "class": "toyota",
-     "ok": true,
-     "src": "RM917E 19-2"
+     "src": "Toyota Camry repair manual, section “STARTING (1MZ-FE)”, page SS-38 and the brush holder step (read only as a search excerpt; the page itself could not be opened here)"
     }
    ],
-   "shape": "Flanged screw from the pinion side, as drawn on RM917E 19-1.",
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. Finds its thread in the brush holder.",
    "eye": [
-    "Size"
+    "Thread size"
    ],
    "fix": "",
-   "sign": "6733/74512/-6720/-6720/-13000/6720/6720/4960"
+   "sign": "2070/33166/-3800/-3800/-12003/3800/3800/2410"
   },
   {
-   "id": "sta_plunger",
+   "id": "sta_end_cover",
    "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Shows in Toyota’s section (DR012N EG-31), in the same place. Hook as drawn on RM917E 19-4.",
+   "sizes": [
+    {
+     "what": "Rear face behind the mounting face",
+     "book": "143.4 +/-0.5",
+     "measured": "143.3",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Top edge above the pinion shaft center",
+     "book": "97.8 +/-0.5",
+     "measured": "97.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    }
+   ],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
+   "eye": [
+    "Inside",
+    "Flat for the drain"
+   ],
+   "fix": "",
+   "sign": "505586/4022191/-49021/25739/105497/49017/97510/143322"
+  },
+  {
+   "id": "sta_drain",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Length",
+     "book": "26 +/-0.6",
+     "measured": "26.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    }
+   ],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
    "eye": [
     "Inside"
    ],
    "fix": "",
-   "sign": "103500/367971/-11400/-11400/15600/11400/11400/55200"
+   "sign": "12234/170166/-7000/3600/128200/7000/29600/142200"
+  },
+  {
+   "id": "sta_bearing_rear",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Outer diameter",
+     "book": "22.0 +/-0.5",
+     "measured": "22.1",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Width",
+     "book": "7.0 +/-0.4",
+     "measured": "7.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    }
+   ],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
+   "eye": [
+    "Balls and races"
+   ],
+   "fix": "",
+   "sign": "13870/228864/-11050/-11057/-3503/11059/11059/3505"
+  },
+  {
+   "id": "sta_brush_holder",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Coil brushes kept off the grounded steel",
+     "book": "more than 0",
+     "measured": "0.54",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "The plate, the screw bosses and the insulated boxes work: the two coil brushes keep 0.54 mm away from the grounded steel and the two ground brushes touch it. Toyota’s section shows one brush box and its spring at this place, not the shape of the plate.",
+   "eye": [
+    "Shape of the plate",
+    "Boxes"
+   ],
+   "fix": "",
+   "sign": "50705/953025/-31201/-31201/111100/31201/31201/131208"
+  },
+  {
+   "id": "sta_brush_spring",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s section does not show it, so the shape is by eye. Each presses on its brush and touches no metal of the other side.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "2004/98845/15669/-17242/117200/32168/1717/121800"
+  },
+  {
+   "id": "sta_brush",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Brush length, new",
+     "book": 15.5,
+     "measured": 15.5,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "Toyota Camry repair manual, section “STARTING (1MZ-FE)”, page SS-37 (read only as a search excerpt; the page itself could not be opened here)"
+    }
+   ],
+   "shape": "Rests on the commutator and is grounded through the holder.",
+   "eye": [
+    "Width and thickness",
+    "Lead"
+   ],
+   "fix": "",
+   "sign": "15752/106420/15000/-3300/111800/30500/9651/130385"
+  },
+  {
+   "id": "sta_brush_field",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Brush length, new",
+     "book": 15.5,
+     "measured": 15.5,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "Toyota Camry repair manual, section “STARTING (1MZ-FE)”, page SS-37 (read only as a search excerpt; the page itself could not be opened here)"
+    }
+   ],
+   "shape": "Rests on the commutator and is fed by the coils.",
+   "eye": [
+    "Width and thickness",
+    "Lead"
+   ],
+   "fix": "",
+   "sign": "16085/130498/15000/-3300/105260/30500/8026/129531"
+  },
+  {
+   "id": "sta_end_ring",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s section does not show it, so the shape is by eye. Lies in its groove and is pressed 0.4 mm by the end cover.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "3892/102769/-33400/-33400/35/33400/33400/1405"
+  },
+  {
+   "id": "sta_armature",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Commutator diameter, new",
+     "book": 30.0,
+     "measured": "30.0",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "Toyota Camry repair manual, section “STARTING (1MZ-FE)”, service data (read only as a search excerpt; the page itself could not be opened here)"
+    },
+    {
+     "what": "Front end behind the mounting face",
+     "book": "12.0 +/-0.4",
+     "measured": "12.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Motor center above the pinion shaft center",
+     "book": "62.3 +/-0.3",
+     "measured": "62.2",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    }
+   ],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. Turns a full turn without touching; the smallest gap to the pole shoes is 0.59 mm. The gear and the idler run without catching.",
+   "eye": [
+    "Winding",
+    "Number of bars",
+    "Teeth of the gear (9)"
+   ],
+   "fix": "",
+   "sign": "1180534/7732536/-23578/-23578/12000/23578/23578/140200"
+  },
+  {
+   "id": "sta_bearing_motor",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Width",
+     "book": "9.0 +/-0.4",
+     "measured": "9.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Outer diameter",
+     "book": "32 +/-0.8",
+     "measured": "32.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    }
+   ],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
+   "eye": [
+    "Balls and races"
+   ],
+   "fix": "",
+   "sign": "33225/446133/-15977/-15977/-4504/15977/15977/4504"
+  },
+  {
+   "id": "sta_field_lead",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s section does not show it, so the shape is by eye. Joins the copper link at one end and is clamped by its nut at the other.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "16401/290092/-45464/-7200/83300/-26745/53593/105838"
+  },
+  {
+   "id": "sta_coil_link",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s section does not show it, so the shape is by eye. Added so that current reaches all four coils and two brushes; it touches them all and stays 2 mm off the yoke. Toyota shows only a short piece of such a bar.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "7353/205626/-32535/32622/103600/29578/91988/105601"
+  },
+  {
+   "id": "sta_field_coil",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Length along the motor",
+     "book": "65 +/-0.8",
+     "measured": "65.3",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    }
+   ],
+   "shape": "The four crossed boxes on Toyota’s section mark these coils; the model’s ends lie on them.",
+   "eye": [
+    "Shape round the pole",
+    "Winding"
+   ],
+   "fix": "",
+   "sign": "83399/559582/20960/-18603/38400/31300/18603/103700"
+  },
+  {
+   "id": "sta_pole",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s section does not show it, so the shape is by eye. Fits the yoke and clears the armature by 0.59 mm.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "60003/493499/19978/-14398/37200/31950/14398/103300"
+  },
+  {
+   "id": "sta_yoke",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Outer diameter",
+     "book": "74.6 +/-0.8",
+     "measured": "74.2",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Length",
+     "book": "65.9 +/-0.4",
+     "measured": "66.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    }
+   ],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. Both grooves are where Toyota draws them.",
+   "eye": [
+    "Wall thickness",
+    "Notch"
+   ],
+   "fix": "",
+   "sign": "738106/3107933/-37100/-37100/39500/37102/37102/105500"
+  },
+  {
+   "id": "sta_housing_screw",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 5.9,
+     "measured": 5.9,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "Toyota Camry repair manual, section “STARTING (1MZ-FE)”, page SS-38, 52 in·lbf (read only as a search excerpt; the page itself could not be opened here)"
+    }
+   ],
+   "shape": "Toyota’s section does not show it, so the shape is by eye. Finds its thread for 10 mm.",
+   "eye": [
+    "Size",
+    "Place"
+   ],
+   "fix": "",
+   "sign": "9722/95561/-6720/-6720/-24002/6720/6720/4960"
+  },
+  {
+   "id": "sta_return_spring",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s section does not show it, so the shape is by eye. It has room: 15 mm when solid, and 22.9 mm are left when the plunger is right in.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "2549/120317/-5077/-4946/103/5076/4955/37499"
+  },
+  {
+   "id": "sta_cover_screw",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Lies on Toyota’s section of this type wthe one drawnhin about 0.5 mm. All three find thread.",
+   "eye": [
+    "Thread size",
+    "The other two places"
+   ],
+   "fix": "",
+   "sign": "3664/45045/-4003/-4619/-10003/4003/4619/4000"
+  },
+  {
+   "id": "sta_switch_cover",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Rear end behind the mounting face",
+     "book": "119.7 +/-0.5",
+     "measured": "119.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Groove free for the ring, all round",
+     "book": "360",
+     "measured": "about 300",
+     "unit": "degrees",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. But its three screw lugs run straight through the sealing ring: the groove stops at each lug, and the ring is sunk in metal over its full 2 mm for about 15 degrees.",
+   "eye": [
+    "Inside",
+    "Lugs"
+   ],
+   "fix": "Carry the ring’s groove through the three lugs, or run the ring inside them. The screw holes reach in to 22.3 mm from the center and the ring reaches out to 22.4 mm, so the ring should be a little smaller as well.",
+   "sign": "111955/761630/-27000/-30600/101999/27000/27185/119500"
+  },
+  {
+   "id": "sta_cover_ring",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s section does not show it, so the shape is by eye. Its own shape is fine; see the switch cover, whose lugs cut through it.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "3157/74957/-22400/-22400/39/22400/22400/1561"
+  },
+  {
+   "id": "sta_plunger",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Rod diameter",
+     "book": "4.5 +/-0.4",
+     "measured": "4.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Travel left after the contacts meet",
+     "book": "more than 0",
+     "measured": "1.5",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Works: it travels 14.5 mm, its copper ring meets both contacts after 13.0 mm and the last 1.5 mm press the spring. Rod and boss follow Toyota’s section; the rest is by eye.",
+   "eye": [
+    "Copper ring",
+    "Rear part",
+    "Travel"
+   ],
+   "fix": "",
+   "sign": "85435/512192/-15002/-15002/-9600/15002/15002/99600"
   },
   {
    "id": "sta_plunger_spring",
    "verdict": "unconfirmed",
    "sizes": [],
-   "shape": "Named by Toyota (RM917E 19-2), not drawn.",
+   "shape": "Toyota’s section does not show it, so the shape is by eye. Can give 1.5 mm: it is 3.3 mm long and 1.7 mm when solid.",
    "eye": [
     "Whole piece"
    ],
    "fix": "",
-   "sign": "1510/79742/-4450/-4450/90/4450/4450/32110"
+   "sign": "293/19881/-6549/-6385/70/6541/6386/3330"
+  },
+  {
+   "id": "sta_terminal_nut",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s section does not show it, so the shape is by eye. Threads fully onto its stud.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "4039/54687/-6000/-6928/0/6000/6928/5000"
+  },
+  {
+   "id": "sta_terminal_block",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Rear end behind the mounting face",
+     "book": "119.4 +/-0.5",
+     "measured": "119.2",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Shared with the casting",
+     "book": "0",
+     "measured": "1.3",
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. Its lower corner is sunk 1.3 mm into the switch casting along 30 mm.",
+   "eye": [
+    "Width",
+    "Inside, plug"
+   ],
+   "fix": "Cut a seat into the casting, or raise the corner of the block by 1.3 mm.",
+   "sign": "43715/532789/-15000/-48600/83000/15000/-29000/119200"
+  },
+  {
+   "id": "sta_contact_battery",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s section does not show it, so the shape is by eye. Works: both contacts are open at rest and closed by the copper ring.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "16938/145589/10731/-7581/79095/41807/7581/98100"
+  },
+  {
+   "id": "sta_contact_motor",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s section does not show it, so the shape is by eye. Works: both contacts are open at rest and closed by the copper ring.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "18121/151606/10731/-7581/79095/44207/7581/98100"
+  },
+  {
+   "id": "sta_contact_bush",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Shared with the casting",
+     "book": "0",
+     "measured": "1.1",
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Toyota’s section does not show it, so the shape is by eye. The flat collar of the first one is sunk up to 1.1 mm into the round wall of the casting.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "Give the casting a flat seat for the collar.",
+   "sign": "10611/118077/-8800/-8800/-800/8800/8800/11000"
+  },
+  {
+   "id": "sta_contact_disc",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s section does not show it, so the shape is by eye. ",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "10905/237192/-21900/-21900/78100/21900/21900/79100"
+  },
+  {
+   "id": "sta_switch_pole",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s section does not show it, so the shape is by eye. ",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "18687/258165/-21900/-21900/76300/21900/21900/78000"
+  },
+  {
+   "id": "sta_switch_coil",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s section shows the edge of the coil at the front only. The rest is by eye.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "267930/2009047/-21800/-46227/44600/21800/21800/103952"
+  },
+  {
+   "id": "sta_core",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "The front plate and the collar follow Toyota’s section. The rest is by eye.",
+   "eye": [
+    "Rear part"
+   ],
+   "fix": "",
+   "sign": "111437/538829/-21900/-21900/38700/21900/21900/60500"
+  },
+  {
+   "id": "sta_switch_body",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Bottom of the barrel below the pinion shaft center",
+     "book": "32.4 +/-0.4",
+     "measured": "32.2",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Joint with the end cover, behind the mounting face",
+     "book": "105.4 +/-0.4",
+     "measured": "105.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    }
+   ],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
+   "eye": [
+    "Inside",
+    "Lugs",
+    "Turn of the motor round the pinion shaft"
+   ],
+   "fix": "",
+   "sign": "1260276/6712702/-48448/-33315/26193/48398/99219/102010"
+  },
+  {
+   "id": "sta_idler_pin",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Diameter",
+     "book": "9.6 +/-0.4",
+     "measured": "9.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Length",
+     "book": "33.1 +/-0.5",
+     "measured": "33.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    }
+   ],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
+   "eye": [
+    "Ends"
+   ],
+   "fix": "",
+   "sign": "22661/108554/-4700/-4700/1800/4700/4700/34800"
+  },
+  {
+   "id": "sta_idler_cage",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
+   "eye": [
+    "Windows"
+   ],
+   "fix": "",
+   "sign": "9252/130082/-10300/-10300/14500/10300/10300/25800"
+  },
+  {
+   "id": "sta_idler_roller",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Length",
+     "book": "8.8 +/-0.5",
+     "measured": "8.8",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    }
+   ],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
+   "eye": [
+    "Number"
+   ],
+   "fix": "",
+   "sign": "2275/20338/-2879/-2900/0/2879/2900/8800"
+  },
+  {
+   "id": "sta_idler",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Center above the pinion shaft center",
+     "book": "40.7 +/-0.3",
+     "measured": "40.65",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Width",
+     "book": "11.5 +/-0.4",
+     "measured": "11.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    }
+   ],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. Turns with both neighbors without catching.",
+   "eye": [
+    "Teeth (25)"
+   ],
+   "fix": "",
+   "sign": "45328/383459/-16790/-16863/14500/16870/16863/26000"
+  },
+  {
+   "id": "sta_pinion_ring",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s section does not show it, so the shape is by eye. ",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "364/15788/-7800/-7800/0/6755/7800/700"
+  },
+  {
+   "id": "sta_stop",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "2531/57192/-9000/-9000/-70600/9000/9000/-66500"
+  },
+  {
+   "id": "sta_pinion",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Teeth",
+     "book": 13,
+     "measured": 13,
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line; counted from the spacing of the drawn teeth"
+    },
+    {
+     "what": "Outer diameter",
+     "book": "40.1 +/-0.4",
+     "measured": "40.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Length of the teeth",
+     "book": "13.0 +/-0.5",
+     "measured": "12.9",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Front face ahead of the mounting face",
+     "book": "66.6 +/-0.4",
+     "measured": "66.3",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Width of a tooth at the tip",
+     "book": "1.1 +/-0.2",
+     "measured": "2.8",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Rest gap to the ring gear",
+     "book": "more than 0",
+     "measured": "2.8",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "In mesh when thrown out 14.5 mm",
+     "book": "all of the ring gear’s width",
+     "measured": "11.7 of 11.8",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Thirteen teeth is right: the teeth on Toyota’s drawing are spaced for 13.06, and sellers list 13. Diameter and place are right as well. The tooth form is wrong: the tips are more than twice as wide as drawn. It runs in the modeled ring gear with 0.21 mm of play, but only because both were made to the same guess.",
+   "eye": [
+    "Tooth size"
+   ],
+   "fix": "Make the teeth to a size (module) of 2.5 instead of 2.8 and keep 13 teeth and the outer diameter. The tip then comes out near 1.1 mm and the foot near 29.7 mm. Change it together with the ring gear.",
+   "sign": "130293/626651/-19867/-20154/-66300/20184/20154/-43000"
+  },
+  {
+   "id": "sta_bearing_clutch",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Outer diameter",
+     "book": "37 +/-0.8",
+     "measured": "37.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Width",
+     "book": "9.0 +/-0.4",
+     "measured": "9.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    }
+   ],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
+   "eye": [
+    "Balls and races"
+   ],
+   "fix": "",
+   "sign": "44159/526656/-18500/-18500/-4500/18500/18500/4500"
+  },
+  {
+   "id": "sta_clutch_gear",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Outer diameter",
+     "book": "52.8 +/-0.6",
+     "measured": "52.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Room from the roller’s center to the end wall",
+     "book": "3.5 or more",
+     "measured": "2.50",
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. It turns the right way round and the pockets narrow on the right side, so it would drive the pinion and let it run ahead. But each pocket ends too early: its end wall stands 2.5 mm from the roller’s center, and the roller is 3.5 mm in radius. The roller is 1.0 mm deep in metal and strikes the wall before it can wedge.",
+   "eye": [
+    "Teeth (40)",
+    "Pockets"
+   ],
+   "fix": "Move the end wall of all five pockets at least 4 degrees further on the narrow side (about 1.2 mm at the roller), and let the curved wall go on narrowing up to there.",
+   "sign": "179272/985092/-26246/-26246/10300/26246/26246/26100"
+  },
+  {
+   "id": "sta_roller",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Touches the inner sleeve and the curved wall as it should. See the clutch gear: the pocket is too short for it.",
+   "eye": [
+    "Diameter",
+    "Number"
+   ],
+   "fix": "",
+   "sign": "4622/33339/-3500/-3500/0/3500/3500/12200"
+  },
+  {
+   "id": "sta_roller_spring",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s section does not show it, so the shape is by eye. Stands on the wide side, as it must.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "40/4732/-1797/-1797/40/1798/1800/2960"
+  },
+  {
+   "id": "sta_clutch_cover",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
+   "eye": [
+    "Edge"
+   ],
+   "fix": "",
+   "sign": "51267/424465/-25200/-25200/6800/25200/25200/12000"
+  },
+  {
+   "id": "sta_clutch_washer",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "3218/72530/-15500/-15500/5300/15500/15500/6600"
+  },
+  {
+   "id": "sta_clutch_sleeve",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Outer diameter at the rollers",
+     "book": "25 +/-0.6",
+     "measured": "25.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    }
+   ],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. Its spiral grooves lean the right way: load pulls the pinion further out into the ring gear.",
+   "eye": [
+    "Spiral grooves"
+   ],
+   "fix": "",
+   "sign": "158316/1126446/-12500/-12500/-42500/12500/12500/37500"
+  },
+  {
+   "id": "sta_ball",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Diameter",
+     "book": "8.4 +/-0.4",
+     "measured": "8.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    }
+   ],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "3059/21994/-4200/-4200/-4200/4200/4200/4200"
+  },
+  {
+   "id": "sta_shaft_spring",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s section does not show it, so the shape is by eye. Has room for the full throw: 25.5 mm at rest, 11.0 mm thrown out, 8.3 mm when solid.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "3015/114365/-8387/-8254/113/8334/8259/25611"
+  },
+  {
+   "id": "sta_pinion_shaft",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Front end ahead of the mounting face",
+     "book": "72.1 +/-0.4",
+     "measured": "72.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    }
+   ],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. Thrown out 14.5 mm it turns 13 degrees along the spiral and touches nothing.",
+   "eye": [
+    "Splines"
+   ],
+   "fix": "",
+   "sign": "119160/570618/-9497/-9516/-72000/9497/9500/10700"
+  },
+  {
+   "id": "sta_bearing",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Outer diameter",
+     "book": "41.7 +/-0.6",
+     "measured": "42.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Width",
+     "book": "12.0 +/-0.5",
+     "measured": "12.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    }
+   ],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
+   "eye": [
+    "Balls and races"
+   ],
+   "fix": "",
+   "sign": "84416/771970/-21000/-21000/-6000/21000/21000/6000"
+  },
+  {
+   "id": "sta_seal",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
+   "eye": [
+    "Lip"
+   ],
+   "fix": "",
+   "sign": "10924/210251/-16205/-16205/-44200/16205/16205/-39700"
+  },
+  {
+   "id": "sta_housing",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Nose diameter",
+     "book": "48.6 +/-0.6",
+     "measured": "48.3",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Front of the nose ahead of the mounting face",
+     "book": "44.7 +/-0.6",
+     "measured": "44.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    }
+   ],
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
+   "eye": [
+    "Distance between the two mounting holes",
+    "Screw lugs",
+    "Back side"
+   ],
+   "fix": "",
+   "sign": "1078841/6289955/-60872/-35892/-44509/66928/85392/26210"
   }
  ],
  "steps": [
-  "Order and torques agree with RM917E 19-2 to 19-6. One difference: Toyota first puts the armature into the end frame with washer and snap ring, then slides the yoke on (19-5). The model closes the snap ring last.",
-  "Opening the clutch, the gears and the switch goes beyond Toyota’s pages."
+  "The order works in the model: every screw finds its thread, the switch closes after the pinion is 10 mm deep in the ring gear, and the current has an unbroken way from the battery stud through coils and brushes to ground.",
+  "Torques: 5.9 N·m for the through bolts and housing screws and 1.5 N·m for the end cover screws come from a Toyota Camry manual for the 1MZ-FE. The steps should name that book (section “STARTING (1MZ-FE)”, pages SS-37 and SS-38), and say that it is a Camry book, not the Sienna’s. The 5.9 N·m for the motor lead’s nut was not found there.",
+  "Opening the clutch and the switch goes beyond Toyota’s pages; Toyota renews both whole."
  ],
  "book_errors": [
-  "Armature core “about 44 mm”: wrong. That line is the joint between the two layers of copper bars. The outside is about 48 mm.",
-  "The 3.3 mm is not measured to the shaft shoulder. RM917E 19-3 draws it from the brush track to the raised ring round the shaft.",
-  "“No drawing was found” for the offset type (1.4 kW): DR012N EG-31 draws it, to the same scale, below the planetary type."
+  "The book’s entry still describes the 2002 Camry’s planetary starter (128.1 mm, brushes 9.0 mm, core 44 mm). The model now shows the other type, 143.4 mm long, with 15.5 mm brushes. Its sizes need their own entry.",
+  "“No drawing was found” for the 1.4 kW type: DR012N EG-31 draws it below the planetary one, to the same scale."
  ],
  "open": [
-  "THE TYPE ITSELF. This is the planetary starter of the 2002 Camry. Sellers (Denso, ACDelco) list an offset 1.4 kW starter with 13 teeth for the 2003 Sienna, which is a different shape: motor beside the pinion, about 143 mm behind the mounting face. Some lists show a 1.6 kW planetary one. No piece here is graded “right” for that reason, although most follow Toyota’s drawing within 1 mm. The number on the owner’s starter settles it.",
-  "Tooth size of pinion and flex plate, see the flex plate.",
+  "THE TYPE ITSELF. Sellers (Denso, ACDelco) list this offset 1.4 kW starter with 13 teeth for the 2003 Sienna, and the model now shows it. Some lists show a 1.6 kW planetary one. No piece is graded “right” until the number on the owner’s starter settles it.",
+  "How far the motor is turned round the pinion shaft (124 degrees in the model) and the distance between the two mounting holes: no drawing found. A photo of the starter in the van would settle both.",
+  "Tooth counts inside (9, 25 and 40) and the pinion’s throw of 14.5 mm: by eye, they work together.",
+  "Pinion and ring gear: see the flex plate.",
   "To settle it in the van’s own manual (RM954U): Volume 2, Starting, “Starter”: the components picture shows at once which of the two starter types the van has."
  ]
 }

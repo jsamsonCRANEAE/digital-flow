@@ -298,6 +298,8 @@
   "Sensor torque: 44 N·m is given for the oxygen sensors in the front pipe (RM915E 15-9), none was found for the two sensors in the manifolds.",
   "Via search: the 1998-2003 Sienna has two upstream air-fuel sensors and one downstream oxygen sensor in the front pipe. The front pipe is not part of the engine model; it bolts on with 62 N·m at each converter (RM915E 15-9).",
   "No outside sizes are printed. Port spacing must match the heads.",
-  "Color: bare stainless turns straw, blue and brown with heat; Toyota gives no color."
+  "Color: bare stainless turns straw, blue and brown with heat; Toyota gives no color.",
+  "RM915E 03-18 says the stay of the front manifold is bolted to the automatic transaxle; the steps on 14-164 and 14-166 only work if it is bolted to the engine. The model follows the steps.",
+  "Height of the exhaust face on the head: DR012N EG-2 (3.3 liter engine) shows the middle of the port 40 to 45 mm above the deck and the face 92 mm from the bore axis. No page prints it for the 3.0."
  ]
 }

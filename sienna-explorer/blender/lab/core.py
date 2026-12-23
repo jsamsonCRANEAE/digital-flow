@@ -40,6 +40,7 @@ def piston_pin(n):
 
 HB = {b: [(t, y + q) for t in (-.0480, .0480) for y, q in ((Y[c[0]], .0517), (Y[c[0]], -.05275), (Y[c[1]], -.05275), (Y[c[2]], -.0517))] for b, c in ((1, (1, 3, 5)), (-1, (2, 4, 6)))}          # eight head bolts per bank, (t across the bank, y): NCF209E EG-49 and EG-50
 HEXB = {1: (.0054, .0293), -1: (.0052, .3925)}                  # the recessed bolt of each head: behind on the right one, in front on the left one (RM917E 14-41)
+FEED = {1: (-.0585, .0864), -1: (-.0585, .1273)}                # oil hole of each head, (t, y): the only small hole of the gasket with a sealing ring of its own (EG-49). Straight down the bore direction from there lies the main oil hole of the block
 T0, CAMT, CAMS, LEAN = .0028, .0406, .3465, math.radians(11.25)  # the spark plugs and the plane between the two camshafts lie 2.8 mm off the bores toward the exhaust side (EG-50); camshafts either side of it (RM917E 14-41); their height, between .343 on EG-57 and .349 on 14-2, gives the published compression; half the angle between the valves (EG-50)
 
 
@@ -120,8 +121,11 @@ PUMP_10 = [(.0110, .0807), (-.0562, .0646), (-.1044, .0387), (-.1353, 0.), (-.10
 PUMP_12 = [(.0690, .0575), (.0971, .0028)]
 PUMP_14 = [(.1280, .0925)]                                      # sizes by place: RM1088E 14-23
 TENS_B = [(.1508, .1056), (.1322, .0622)]                     # two eyes on the pump's arm that carry the belt tensioner; the lower bolt goes on into the block
+TENS_U = V(-.829, 0, .559) / math.hypot(.829, .559)              # which way the tensioner's rod points
+TENS_O = V(.1793, .4330, .0542)                                # closed end of the tensioner, on its axis: both worked out from the two eyes and the section on NCF209E EG-57
 PIVOT, PIVOT_Y = (.0501, .0406), .4220                         # boss on the pump for the pivot bolt of the No. 1 idler, and the plane of its face
-COVER1 = [(.0391, -.0477), (-.0340, -.0488), (-.0508, .0433)]   # bosses for the lower timing cover
+IDLE_B = [(.0210, .2090), (-.0043, .2164)]                      # bracket of the No. 2 idler, M8: the first place from the bolt head on RM917E 14-2 and the open ear of the pump on RM915E 16-33, the second its likely partner in the block (RM917E 14-61)
+COVER1 = [(.0391, -.0477), (-.0340, -.0488), (-.0508, .0433)]   # bosses on the pump: the lower timing cover, and the belt plate on the middle one
 PAN_F = [(.0820, .4430, .008), (-.0814, .4547, .008), (.0022, .4536, .006)]       # x, y, thread of the pan bolts that go up into the pump
 STRAIN = [(.0384, .4110), (.0760, .4110)]                      # two studs for the oil strainer
 STRAP = (.0200, .2634, -.0628)                                # face of a small boss on main cap 2 where the strainer's strap is bolted: by eye, over the oval hole of the baffle plate
@@ -143,3 +147,54 @@ def tap(d, deep, n=8, see=1.7):
     f += kit._cap(np.asarray(f), k + 1)
     m = solid(v + [(0, 0, -p * (see + 2.5)), (0, 0, p * 2.6)], f).trim_by_plane([0, 0, 1], -p * see).trim_by_plane([0, 0, -1], -.0003)
     return m + turn([(0, -deep), (r * .985, -deep), (r * .985, -d * .05), (d * .56, .0004), (0, .0004)], n=n)
+
+
+# ---- function tests, used by the moves() of the modules ----
+unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
+
+
+def bare(m, holes, wall=.0012):
+    """Threaded holes that lack metal: at least `wall` thick all round, over the length the bolt is screwed in. holes: (mouth, way out, thread size, from this depth, to this depth). Returns lines of text."""
+    gone = U([cyl(V(*p) - unit(d) * a, V(*p) - unit(d) * c, s / 2 + wall, n=24) - cyl(V(*p) - unit(d) * (a - .001), V(*p) - unit(d) * (c + .001), s / 2 + .0002, n=24) for p, d, s, a, c in holes]) - m
+    out = {}
+    for q in gone.decompose():
+        if q.volume() > 4e-10:
+            b = np.array(q.bounding_box())
+            o = (b[:3] + b[3:]) / 2
+            i = min(range(len(holes)), key=lambda i: np.linalg.norm(o - V(*holes[i][0]) + unit(holes[i][1]) * np.clip(unit(holes[i][1]) @ (V(*holes[i][0]) - o), holes[i][3], holes[i][4])))
+            u = unit(holes[i][1]) @ (V(*holes[i][0]) - o)
+            out.setdefault(i, []).append((u, q.volume() * 1e9))
+    return [f'M{holes[i][2] * 1000:g} hole at {np.round(V(*holes[i][0]) * 1000, 1).tolist()}: wall missing about {min(u for u, _ in w) * 1000:.0f} to {max(u for u, _ in w) * 1000:.0f} mm deep, {sum(v for _, v in w):.1f} mm3' for i, w in out.items()]
+
+
+
+
+class Space:
+    """The free room between solids, on a grid of cubes. at(p) gives the number of the room that p lies in, 0 for metal; two points with one number are connected.
+    snug: solids that slide in a bore; they are drawn one cube fatter, so that nothing slips past them."""
+    def __init__(s, solids, lo, hi, h=.001, snug=()):
+        from PIL import Image, ImageDraw
+        from scipy import ndimage
+        s.lo, s.h = V(*lo), h
+        n = np.ceil((V(*hi) - s.lo) / h).astype(int)
+        s.o = np.zeros(n[::-1], bool)
+        for m in [*snug, None, *solids]:
+            if m is None:
+                s.o = ndimage.binary_dilation(s.o) if snug else s.o
+                continue
+            b = m.bounding_box()
+            for k in range(max(0, int((b[2] - s.lo[2]) / h) - 1), min(n[2], int((b[5] - s.lo[2]) / h) + 2)):
+                im = Image.new('1', (int(n[0]), int(n[1])))
+                d = ImageDraw.Draw(im)
+                rings = [(np.asarray(p), .5 * np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1])) for p in m.slice(float(s.lo[2] + (k + .5) * h)).to_polygons()]
+                for p, a in sorted((q for q in rings if abs(q[1]) > h * h), key=lambda q: -abs(q[1])):      # nothing smaller than a cube
+                    d.polygon([tuple(q) for q in (p - s.lo[:2]) / h - .5], fill=int(a > 0))
+                s.o[k] |= np.array(im)
+        s.room = ndimage.label(~s.o)[0]
+
+    def at(s, p):
+        """Number of the room at p, or right beside it."""
+        i = ((V(*p) - s.lo) / s.h).astype(int)[::-1]
+        w = s.room[tuple(slice(max(0, j - 1), j + 2) for j in i)].ravel()
+        w = w[w > 0]
+        return int(np.bincount(w).argmax()) if len(w) else 0

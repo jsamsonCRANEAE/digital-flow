@@ -105,12 +105,12 @@ mr = lambda pts: [(-x, z) for x, z in pts] + [(x, z) for x, z in pts[::-1]]
 edge = [(.1060, RAIL), (.1060, -.0640), (.0985, -.0610), (.0985, .0010), (.0865, .0150), (.0800, .0225), (.0430, .0640), (.0330, .0680), (0, .0700)]
 floor_ = [(.0920, -.0650), (.0890, -.0600), (.0890, -.0060), (.0790, .0070), (.0700, .0140), (.0400, .0510), (.0300, .0600), (0, .0615)]      # hollow on the side of the block, inside the sealed edge
 body = [splate(mr(edge), .0070, .0156, 'xz', .0012), scyl((0, .0005, 0), (0, .0156, 0), .0625, e=.0015), sbox((0, .0100, RAIL + .0035), (.2120, .0120, .0070), .0012)]
-body += [scyl((x, .0070, z), (x, .0156, z), .0095, e=.0010) for x, z in RB6] + [scyl((x, .0070, z), (x, .0156, z), .0060, e=.0008) for x, z in PIN]
+body += [scyl((x, .0070, z), (x, .0156, z), .0095, e=.0010) for x, z in RB6] + [scyl((x, .0050, z), (x, .0156, z), .0060, e=.0008) for x, z in PIN]
 body += [srod((s * .0480, .0060, .0450), (s * .0390, .0060, .0600), .0024) for s in (-1, 1)] + [splate([(s * .0545, RAIL), (s * .0435, RAIL), (s * .0440, -.0560), (s * .0520, -.0500)][::s], .0030, .0090, 'xz', .001) for s in (-1, 1)]
 r_ = cut(join(body, k=.004), splate(mr(floor_), .0102, .03, 'xz', .001), k=.0016)
 r_ = join(r_, [scyl((x, .0096, RAIL), (x, .0096, -.0545), .0060, e=.001) for x, _ in RET_PAN], k=.002)
 r_ = e.thin(cast(r_, h=.0013, tol=.00015), 3200) ^ box((0, .00704, .0), (.3, .01306, .1400))
-r_ -= U(cbore((0, .0005, 0), (0, .0150, 0), SBORE, .0007, 72), [cyl((x, 0, z), (x, .02, z), .0033, n=24) for x, z in RB6], [cyl((x, 0, z), (x, .0070, z), .0086, n=32) for x, z in RB6], [cyl((x, .0084, z), (x, .02, z), .00205, n=20) for x, z in PIN], [put(tap(.006, .0120), xf((x, y - BACK + .0136, RAIL), z=(0, 0, -1))) for x, y in RET_PAN])
+r_ -= U(cbore((0, .0005, 0), (0, .0150, 0), SBORE, .0007, 72), [cyl((x, 0, z), (x, .02, z), .0033, n=24) for x, z in RB6], [cyl((x, 0, z), (x, .0070, z), .0086, n=32) for x, z in RB6], [cyl((x, .0073, z), (x, .02, z), .00205, n=20) for x, z in PIN], [put(tap(.006, .0120), xf((x, y - BACK + .0136, RAIL), z=(0, 0, -1))) for x, y in RET_PAN])
 face = box((0, .0134, 0), (.3, .0010, .3)) + box((0, .0085, RAIL), (.3, .02, .0012)) + cyl((0, 0, 0), (0, .02, 0), SBORE + .0005, n=72) + U([cyl((x, .0060, z), (x, .0073, z), .0090, n=32) for x, z in RB6])
 m_, c_ = split(r_, face)
 L('rear_retainer', 'Rear oil seal retainer', 'crank', [(c_, 'alu_rough'), (m_, 'machined')], at=sit((0, BACK - .0136, 0)), out=(0, -.0500, -.0600), via=[(0, -.0300, 0)], src='der', fn='Aluminum plate that closes the back of the crankcase and holds the rear oil seal.',
@@ -131,19 +131,20 @@ SP = .0520                                                     # both spacers ar
 L('flex_front_spacer', 'Flex plate front spacer', 'crank', [(place8(disk(SP, .0213, .0065, 64)), 'steel')], at=sit((0, FF, 0), z=(0, -1, 0)), out=(0, -.1150, -.0600), via=[(0, -.0500, 0)], fits='crankshaft', src='est',
   fn='Thick washer between the crankshaft flange and the flex plate.', note='A disc with eight bolt holes round an open middle, about a third as wide as the ring gear, as Toyota draws it. Thickness by eye.')
 T, DISH = .0028, .0024
-prof = [(.0213, 0), (.0580, 0), (.0620, DISH), (.1445, DISH), (.1445, DISH + T), (.0612, DISH + T), (.0572, T), (.0213, T)]
+prof = [(.0213, 0), (.0588, 0), (.0612, DISH), (.1505, DISH), (.1505, DISH + T), (.0604, DISH + T), (.0580, T), (.0213, T)]      # the step is just steep enough to be drawn as an edge, so the flats stay flat
 plate = place8(turn(prof, n=96))
 ra = lambda k, a0=0.: a0 + np.arange(k) * 2 * np.pi / k
-RH_, RC = .1010, .1150                                         # big round holes and converter bolts, from the middle
+RH_, RC = .1042, .1188                                         # big round holes and converter bolts, from the middle
 pads = [place(M.batch_hull([rbox((RC, 0, DISH + T - .0004), (.0290, .0290, .0032), .0012, 6), box((RC, 0, DISH + T - .0012), (.0310, .0310, .0004))]), (0, 0, 0), rot('z', math.degrees(a))) for a in ra(6)]
-plate = U(plate, pads) - U([cyl((RH_ * math.cos(a), RH_ * math.sin(a), -.01), (RH_ * math.cos(a), RH_ * math.sin(a), .04), .0210, n=48) for a in ra(6, np.pi / 6)], [cyl((RC * math.cos(a), RC * math.sin(a), -.01), (RC * math.cos(a), RC * math.sin(a), .04), .0052, n=24) for a in ra(6)])
-K = 110                                                        # teeth of module 2.8: pitch circle 308 mm, so the starter's 13-tooth pinion runs 172.2 mm from the crank
-cog = CS([[(r * math.cos(q), r * math.sin(q)) for i in range(K) for r, f in ((.1505, -.385), (.1540, -.245), (.1568, -.13), (.1568, .13), (.1540, .245), (.1505, .385)) for q in [2 * math.pi * (i + f) / K]]])
-gear_ = cog.extrude(.0118) ^ turn([(.1400, 0), (.1510, 0), (.1570, .0030), (.1570, .0118), (.1400, .0118)], n=K)
-gear_ = (gear_ - cyl((0, 0, -.01), (0, 0, .02), .1444, n=120)).translate([0, 0, DISH - .0006])
-weld = U([turn([(.1400, DISH + T - .0004), (.1447, DISH + T - .0004), (.1447, DISH + T + .0030), (.1438, DISH + T + .0022), (.1426, DISH + T + .0008), (.1400, DISH + T)], n=120) ^ M.batch_hull([cyl((0, 0, 0), (0, 0, .04), .001, n=6), *[cyl((.17 * math.cos(a + d), .17 * math.sin(a + d), 0), (.17 * math.cos(a + d), .17 * math.sin(a + d), .04), .001, n=6) for d in (-.09, .09)]]) for a in ra(6, np.pi / 6)])
+plate = U(plate, pads) - U([cyl((RH_ * math.cos(a), RH_ * math.sin(a), -.01), (RH_ * math.cos(a), RH_ * math.sin(a), .04), .0218, n=48) for a in ra(6, np.pi / 6)], [cyl((RC * math.cos(a), RC * math.sin(a), -.01), (RC * math.cos(a), RC * math.sin(a), .04), .0052, n=24) for a in ra(6)])
+K, MD = 128, .0025                                              # teeth and tooth size (module), worked out by the inspector, not published: the pinion on DR012N EG-31 only fits a module of 2.5 to 2.6, Toyota's drawing of the plate gives 325 +/-10 mm. The starter's 13-tooth pinion then runs 177.5 to 178 mm from the crank
+RP_ = K * MD / 2
+cog = CS([[(r * math.cos(q), r * math.sin(q)) for i in range(K) for r, f in ((RP_ - 1.25 * MD, -.385), (RP_, -.245), (RP_ + MD, -.13), (RP_ + MD, .13), (RP_, .245), (RP_ - 1.25 * MD, .385)) for q in [2 * math.pi * (i + f) / K]]])
+gear_ = cog.extrude(.0118) ^ turn([(.1460, 0), (.1566, 0), (.1627, .0030), (.1627, .0118), (.1460, .0118)], n=K)
+gear_ = (gear_ - cyl((0, 0, -.01), (0, 0, .02), .1504, n=120)).translate([0, 0, DISH - .0006])
+weld = U([turn([(.1460, DISH + T - .0004), (.1507, DISH + T - .0004), (.1507, DISH + T + .0030), (.1498, DISH + T + .0022), (.1486, DISH + T + .0008), (.1460, DISH + T)], n=120) ^ M.batch_hull([cyl((0, 0, 0), (0, 0, .04), .001, n=6), *[cyl((.17 * math.cos(a + d), .17 * math.sin(a + d), 0), (.17 * math.cos(a + d), .17 * math.sin(a + d), .04), .001, n=6) for d in (-.09, .09)]]) for a in ra(6, np.pi / 6)])
 L('flex_plate', 'Flex plate with ring gear', 'crank', [(U(plate, weld), 'steel'), (gear_, 'machined')], at=sit((0, H0, 0), z=(0, -1, 0)), out=(0, -.1550, -.0600), via=[(0, -.0600, 0)], fits='crankshaft', src='est', fn='Thin steel disc that carries the torque converter and flexes as it swells. The starter turns the engine by its toothed rim.',
-  note='Eight crank bolts, six large round holes and six converter bolts on square pads between them are placed as in Toyota’s drawing. Diameter, thickness and the shallow step are by eye. No source was found for the number of teeth; 110 is a guess.')
+  note='Eight crank bolts, six large round holes and six converter bolts on square pads between them are placed as in Toyota’s drawing. Thickness and the shallow step are by eye. No source prints the number of teeth: 128 is worked out from the drawn starter pinion and the size of the plate in Toyota’s drawing. Counting them on the van would settle it.')
 L('flex_rear_spacer', 'Flex plate rear spacer', 'crank', [(place8(disk(SP, .0213, .0035, 64)), 'steel')], at=sit((0, H0 - T, 0), z=(0, -1, 0)), out=(0, -.2000, -.0600), via=[(0, -.0600, 0)], fits='crankshaft', src='est', fn='Spreads the clamping force of the eight bolts.', note='As wide as the front spacer, as Toyota draws it. Thickness by eye.')
 L('flex_bolt', 'Flex plate bolt', 'crank', [(screwbolt(.010, .0270, .00125, af=.014, h=.0075, n=14), 'dark_steel')], at=[sit(p + V(0, H0 - T - .0035, 0), z=(0, -1, 0)) for p in F8], out=(0, -.2350, -.0600), via=[(0, -.0600, 0)], thread=(.010, .00125, .0150), fits='crankshaft', src='est', fn='Eight bolts clamp the flex plate to the crankshaft.', note='Count and torque are Toyota’s. Thread and length by eye.')
 

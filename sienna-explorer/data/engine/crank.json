@@ -28,7 +28,7 @@
      "value": "83.0",
      "unit": "mm",
      "kind": "nominal",
-     "src": "NCF209E EG-48"
+     "src": "NCF209E EG-47"
     },
     {
      "label": "Taper and out-of-round",
@@ -46,7 +46,7 @@
     },
     {
      "label": "Overall length (scaled from drawing)",
-     "value": "about 475",
+     "value": "about 485",
      "unit": "mm",
      "kind": "nominal",
      "src": "NCF209E EG-53"
@@ -353,7 +353,7 @@
    "sizes": [],
    "material": "steel",
    "about": "Spreads the bolt load on the flex plate.",
-   "look": "Flat ring with 8 bolt holes, smaller than the front spacer in the drawing.",
+   "look": "Flat ring with 8 bolt holes, as wide as the front spacer in the drawing.",
    "src": "RM915E 14-154"
   },
   {
@@ -630,6 +630,7 @@
   "Oil seal sizes (front and rear) were not found in any source.",
   "Flex plate diameter, tooth count, and spacer sizes were not found.",
   "Block length and journal lengths beyond No. 1 are not published; the drawing shows No. 1 and No. 4 wider than No. 2 and No. 3.",
-  "The bearing width is quoted by RM917E 14-66 as 22.4 and 19.0 mm; widths of the crank journals themselves are not given."
+  "The bearing width is quoted by RM917E 14-66 as 22.4 and 19.0 mm; widths of the crank journals themselves are not given.",
+  "Ring gear teeth are not published. The inspection worked out 120 to 130: the starter pinion on DR012N EG-31 only fits a tooth size (module) of 2.5 to 2.6, and the plate on RM915E 14-154 comes out at 325 +/-10 mm. The model has 128 teeth of module 2.5. Counting them on the van settles it."
  ]
 }

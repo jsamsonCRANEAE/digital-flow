@@ -17,15 +17,10 @@ $PY blender/service.py
 $PY blender/specs.py
 [ "${1:-}" = room ] && $PY blender/bake.py 96
 [ "${1:-}" = lab ] && $PY blender/lab/export.py --inspected
-GT=${GLTF_TRANSFORM:-npx --yes @gltf-transform/cli@4}
-for n in van lift tools room lab; do [ -f blender/cache/$n.raw.glb ] && $GT meshopt blender/cache/$n.raw.glb blender/cache/$n.glb; done
+$PY blender/pack.py van lift tools room $([ "${1:-}" = lab ] && echo lab)
 $PY - <<'PY'
-import base64, json, os
+import os
 a = 'web/assets/'
-# The published page may only load JSON, images and WebAssembly, so each GLB travels as base64 inside a JSON file.
-for m in ('van', 'lift', 'tools', 'room', 'lab'):
-    if os.path.exists(g := f'blender/cache/{m}.glb'):
-        json.dump({'format': 'model/gltf-binary', 'base64': base64.b64encode(open(g, 'rb').read()).decode()}, open(f'{a}{"lab_model" if m == "lab" else m}.json', 'w'))
 n = ['van.json', 'parts.json', 'lift.json', 'room.json', 'room.jpg', 'env.png', 'tools.json', 'service.json']
 open('web/js/sizes.js', 'w').write('// Written by build.sh, for the loading bar\nexport default ' + repr([[f, os.path.getsize(a + f)] for f in n]) + ';\n')
 PY

@@ -877,6 +877,7 @@
   "Knock sensor type on the Sienna is not confirmed. The Camry 1MZ-FE uses screw-in sensors at 39 N·m (RM915E 14-155); the 3MZ-FE uses flat ring sensors on a stud with a 20 N·m nut.",
   "NCF209E EG-58 lists oil jets that spray the pistons in its oil flow chart, but no page shows one or gives a count, so no piece is listed.",
   "Side bolt length, cap bolt thread size and length were not found.",
-  "Outline sizes marked scaled were taken from small line views, checked against the 105.5 mm bore pitch; good to about 5 percent."
+  "Outline sizes marked scaled were taken from small line views, checked against the 105.5 mm bore pitch; good to about 5 percent.",
+  "Studs M10 on the front of the block: this list says 4. Only 3 could be placed from the drawings, so the model has 3. The van settles it, behind the arm of the water pump."
  ]
 }

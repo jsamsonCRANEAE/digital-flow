@@ -558,6 +558,15 @@
      "class": "drawing",
      "ok": true,
      "src": "sections A and B on RM917E 14-13, on the same scale as the front view"
+    },
+    {
+     "what": "Two holes for the block's ring pins, depth",
+     "book": "deeper than the pins stand out, 6.0",
+     "measured": "6.3",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale. That there are two pins, and where, is on RM917E 14-13 and 14-62"
     }
    ],
    "shape": "Outline, six bolts, two small pins, the ledges at the bottom and now also the depth follow RM917E 14-13. The two oil pan bolt holes were moved to 50 mm on each side. All of it is scaled from drawings; Toyota prints no size for this part, so it stays unconfirmed.",
@@ -567,7 +576,7 @@
     "Size of the bolt and pin holes"
    ],
    "fix": "",
-   "sign": "884964/4115424/-106958/510/-70000/106964/13570/70000"
+   "sign": "888767/4125809/-106958/510/-70000/106964/13570/70000"
   },
   {
    "id": "rear_seal",
@@ -747,58 +756,48 @@
     {
      "what": "Ring gear outer diameter",
      "book": "325 +/-10",
-     "measured": "313.6",
+     "measured": "325.0",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 14-154, scaled on the crank’s bolt circle (76.6 mm, from NCF209E EG-53 and the printed cylinder spacing); rough, the picture is in perspective"
     },
     {
-     "what": "Outer diameter for each tooth, compared with other Toyota plates",
-     "book": "2.53-2.56",
-     "measured": "2.85",
+     "what": "Outer diameter for each tooth",
+     "book": "2.5-2.6",
+     "measured": "2.54",
      "unit": "mm",
-     "class": "listing",
-     "ok": null,
-     "src": "ATP Z-425 (120 teeth, 11.95 inch) and Z-427 (115 teeth, 11.6 inch), plates for other Toyota engines"
-    },
-    {
-     "what": "Fit only: height of the teeth, at least as tall as the pinion teeth",
-     "book": "5.7",
-     "measured": "6.3",
-     "unit": "mm",
-     "class": "derived",
+     "class": "drawing",
      "ok": true,
-     "src": "fit between two modeled parts only; it does not show that either size is right. The pinion is from the first starter model, which is being replaced"
-    },
-    {
-     "what": "Fit only: turns freely with a 13-tooth pinion of the same tooth size at 172.2 mm",
-     "book": "no shared metal",
-     "measured": "none, 0.10 mm of room",
-     "unit": "",
-     "class": "derived",
-     "ok": true,
-     "src": "fit between two modeled parts only; it does not show that either size is right. The pinion is from the first starter model, which is being replaced"
+     "src": "DR012N EG-31: only this tooth size gives the starter pinion drawn there (13 teeth, 40.1 mm outside). Scale from the printed 128.1 mm. Other Toyota plates in the ATP list have 2.53 to 2.56"
     },
     {
      "what": "Ring gear teeth",
-     "book": "",
-     "measured": "110",
+     "book": "120-130",
+     "measured": "128",
      "unit": "",
-     "class": "eye",
-     "ok": null,
-     "src": "no source found"
+     "class": "derived",
+     "ok": true,
+     "src": "worked out, not published: 325 +/-10 mm divided by the tooth size. MR2 Owners Club posts give 120, 122 and 128 for flywheels of this engine family"
+    },
+    {
+     "what": "Fit only: turns with a 13-tooth pinion of the drawn size",
+     "book": "no shared metal",
+     "measured": "none from 177.7 mm between centers",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "pinion drawn by the inspector with the outside diameter in the model, not the modeler’s pinion; no outside scale"
     }
    ],
-   "shape": "Now follows RM915E 14-154: a nearly flat plate, six round holes as big as the center hole, six square pads with the converter bolts between them. The rim is not settled. Hints disagree: the starter pinion that Toyota draws on DR012N EG-31 (42 mm, 13 teeth) fits teeth of 2.8 mm size, which gives 110 teeth at this diameter; two other Toyota plates in the ATP parts list have smaller teeth, which would give about 123. No list with this exact plate (32101-33010) was found.",
+   "shape": "Follows RM915E 14-154: a nearly flat plate, six round holes as big as the center hole, six square pads with the converter bolts between them. The rim now has 128 teeth. That number is worked out from Toyota’s drawings of the starter pinion and of the plate; Toyota does not print it. Its pictures of the plate show only some 60 to 70 teeth, so they are a sketch and cannot be counted.",
    "eye": [
-    "Tooth count",
-    "Ring gear diameter",
     "Step in the plate",
-    "Thickness"
+    "Thickness",
+    "Tooth count: worked out, could be off by a few"
    ],
    "fix": "",
-   "sign": "2598803/16014215/-156796/-156765/0/156796/156765/13600"
+   "sign": "2777920/17190204/-162497/-162497/0/162497/162497/13600"
   },
   {
    "id": "flex_rear_spacer",
@@ -931,7 +930,7 @@
   "Overall length “about 475 mm” scaled from EG-53: measured again it is 485 mm."
  ],
  "open": [
-  "Ring gear tooth count and diameter: count the teeth on a real plate or read the starter manual.",
+  "Ring gear tooth count: 120 to 130 fits all evidence, 128 fits best. Counting the teeth on the real plate through the starter hole settles it; paint one tooth and turn the engine.",
   "Rear flange diameter: 93.4 +/-0.8 scaled, 92 suggested by the seal’s part number. A caliper settles it.",
   "Rear seal and its housing: the seal’s real outer diameter and width. No seller’s page found gives them.",
   "Inner oil passages of the crank: no page shows them.",

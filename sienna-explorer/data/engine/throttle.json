@@ -325,6 +325,8 @@
   "Cable throttle on the 2003 Sienna: supported via search by listings for an accelerator cable (78180-08010, 78180-08030) and an idle speed control valve (22270-0A060), and by removal notes for throttle body 22210-0A140. No Toyota manual page was found.",
   "Bore size, shaft size and idle valve screw count were not found.",
   "Position sensor torque 2.0 N·m and body torque 20 N·m come from the Camry. Via search, one 1MZ-FE listing also gives 19.5 N·m; a 2002 Avalon listing gives 29 and an ES 300 listing gives 11.",
-  "Via search, one listing says four mounting bolts; the Camry has 2 bolts and 2 nuts."
+  "Via search, one listing says four mounting bolts; the Camry has 2 bolts and 2 nuts.",
+  "The accelerator cable end belongs to the cable and is not modeled.",
+  "The number of return springs is not published. The model has two, by eye."
  ]
 }

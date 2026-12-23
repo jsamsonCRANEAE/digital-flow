@@ -91,40 +91,18 @@ export class Lab {
       vertexShader: 'varying vec3 n,v;void main(){mat4 m=modelViewMatrix;\n#ifdef USE_INSTANCING\nm=m*instanceMatrix;\n#endif\nvec4 p=m*vec4(position,1.);n=mat3(m)*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}',
       fragmentShader: 'varying vec3 n,v;uniform vec3 c;void main(){float f=1.-abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(c,.02+.30*pow(f,2.2));}'
     });
-    // pieces: one instanced mesh per piece and material, with a slot for every copy in every place
-    const nodes = new Map(), known = new Set(data.pieces.map(p => p.id));
-    gltf.scene.updateMatrixWorld(true);
-    gltf.scene.traverse(o => { if (known.has(o.name) && !nodes.has(o.name)) nodes.set(o.name, o); });
     this.asm = new Map(data.asm.map(a => [a.id, { ...a, places: a.places.map(pose), lean: a.lean?.map(pose), pieces: [], when: new Map() }]));
     this.order = data.order.filter(id => this.asm.has(id));
     this.piece = new Map();
-    const geos = new Map();
     for (const d of data.pieces) {
-      const a = this.asm.get(d.asm), src = d.mesh ?? d.id;
-      if (!geos.has(src)) {
-        const list = [];
-        nodes.get(src)?.traverse(m => { if (m.isMesh) list.push({ g: m.geometry, rel: m.matrixWorld.clone(), mat: m.material.name }); });
-        // grain is painted by place. Small pieces are looked at from closer, so theirs is finer, measured from the middle of the piece
-        const lo = new V3(...d.box), hi = new V3(...d.box.slice(3)), fine = clamp(.22 / lo.distanceTo(hi), 1, 14), mid = lo.add(hi).multiplyScalar(.5), P = pose(d.at[0]), at = vec(mid.toArray()).applyMatrix4(P);
-        const near = new M4().makeTranslation(at.x, at.y, at.z).scale(new V3(fine, fine, fine)).multiply(new M4().makeTranslation(-at.x, -at.y, -at.z)).multiply(P);
-        for (const e of list) addPlace(new THREE.Mesh(e.g), near.clone().multiply(e.rel));
-        geos.set(src, list);
-      }
+      const a = this.asm.get(d.asm);
       const p = { ...d, id: d.id, at: d.at.map(pose), out: d.at.map((_, i) => vec(d.out, i * 3)), via: (d.via ?? []).map(v => d.at.map((_, i) => vec(v, i * 3))), a, meshes: [], state: 'solid', asmId: d.asm };
-      const n = p.at.length * a.places.length;
-      for (const { g, rel, mat } of geos.get(src)) {
-        const base = app.van.mats[mat], q = new THREE.InstancedMesh(g, base, n);
-        q.userData = { id: d.id, base, rel, tint: mat };
-        q.frustumCulled = false;
-        q.castShadow = q.receiveShadow = !(base.transparent && base.opacity < .6);
-        q.onBeforeRender = (r, s, c, _, m) => { if (m === app.look.idMat) { m.uniforms.id.value = p.tone; m.uniformsNeedUpdate = true; } };
-        p.meshes.push(q);
-        this.root.add(q);
-      }
       p.tone = (1 + this.piece.size % 300) / 640;
       this.piece.set(d.id, p);
       a.pieces.push(p);
     }
+    this.dress(gltf, this.piece.values(), 'far');
+    this.wear();
     for (const a of this.asm.values()) {
       a.steps.forEach((s, i) => {
         const all = s.p.flatMap(([id, n]) => (n ?? this.piece.get(id).at.map((_, j) => j)).map(j => [id, j]));
@@ -140,6 +118,49 @@ export class Lab {
     this.resize();
     this.camera.position.copy(this.home());
     this.frameUp(true);
+  }
+
+  // Give pieces their shape: one instanced mesh per piece and material, with a slot for every copy in every place.
+  // 'far' is the coarse shape for the whole engine, and only of pieces that show from outside; 'near' is the full one, loaded with its assembly.
+  dress(gltf, pieces, set) {
+    const { app } = this, nodes = new Map(), geos = new Map();
+    gltf.scene.updateMatrixWorld(true);
+    pieces = [...pieces];
+    const known = new Set(pieces.map(p => p.mesh ?? p.id));
+    gltf.scene.traverse(o => { if (known.has(o.name) && !nodes.has(o.name)) nodes.set(o.name, o); });
+    for (const p of pieces) {
+      const src = p.mesh ?? p.id;
+      if (!geos.has(src)) {
+        const list = [];
+        nodes.get(src)?.traverse(m => { if (m.isMesh) list.push({ g: m.geometry, rel: m.matrixWorld.clone(), mat: m.material.name }); });
+        // grain is painted by place. Small pieces are looked at from closer, so theirs is finer, measured from the middle of the piece
+        const lo = new V3(...p.box), hi = new V3(...p.box.slice(3)), fine = clamp(.22 / lo.distanceTo(hi), 1, 14), mid = lo.add(hi).multiplyScalar(.5), P = p.at[0], at = vec(mid.toArray()).applyMatrix4(P);
+        const near = new M4().makeTranslation(at.x, at.y, at.z).scale(new V3(fine, fine, fine)).multiply(new M4().makeTranslation(-at.x, -at.y, -at.z)).multiply(P);
+        for (const e of list) addPlace(new THREE.Mesh(e.g), near.clone().multiply(e.rel));
+        geos.set(src, list);
+      }
+      p[set] = geos.get(src).map(({ g, rel, mat }) => {
+        const base = app.van.mats[mat], q = new THREE.InstancedMesh(g, base, p.at.length * p.a.places.length);
+        q.userData = { id: p.id, base, rel, tint: mat };
+        q.frustumCulled = q.visible = false;
+        q.receiveShadow = !(base.transparent && base.opacity < .6);
+        q.onBeforeRender = (r, s, c, _, m) => { if (m === app.look.idMat) { m.uniforms.id.value = p.tone; m.uniformsNeedUpdate = true; } };
+        this.root.add(q);
+        return q;
+      });
+    }
+  }
+  // The full shapes of one assembly. Until they are here its outside is shown in the coarse shapes
+  detail(id) {
+    const a = this.asm.get(id);
+    return a.near ??= (async () => {
+      try {
+        const [m] = await fetchBytes([[`lab_${id}.json`]], () => {});
+        this.dress(await parseModel(m), a.pieces, 'near');
+        a.full = true;
+        if (this.view.asm === id) { this.wear(); this.settle(); this.dirty = 3; this.app.renderer.shadowMap.needsUpdate = true; this.app.ui.draw(); }
+      } catch (e) { console.warn(e); a.near = null; a.missed = true; if (this.view.asm === id) this.app.ui.draw(); }
+    })();
   }
 
   // ---- entering and leaving ----------------------------------------------------------------------------------------
@@ -191,17 +212,25 @@ export class Lab {
     const same = view.kind === this.view.kind && view.asm === this.view.asm;
     this.view = view;
     if (!keep) { this.T = this.goal = T; this.playing = false; }
-    for (const p of this.piece.values()) {
-      const s = view.kind === 'engine' ? 'solid' : view.kind === 'asm' ? (p.asmId === view.asm ? 'solid' : 'hidden') : p.id === view.piece ? 'solid' : view.place && p.asmId === view.asm ? 'ghost' : 'hidden';
-      p.state = s;
-      for (const m of p.meshes) { m.visible = s !== 'hidden'; m.material = s === 'ghost' ? this.ghost : m.userData.base; m.castShadow = s === 'solid' && !(m.userData.base.transparent && m.userData.base.opacity < .6); m.userData.clear = s === 'ghost'; }
-    }
+    this.wear();
+    if (view.asm && !this.asm.get(view.asm).full) this.detail(view.asm);
     this.face.van.selected = null;
     this.app.renderer.info.render.frame++;                      // else three.js thinks pieces that just stopped casting a shadow were already sent to the graphics card, and draws them once in their old place
     this.frameUp(false);
     if (!same || view.kind === 'piece') this.fly = { a: this.camera.position.clone(), t0: this.orbit.target.clone(), b: this.home(), t: calm ? 1 : 0 };
     this.app.ui.draw();
     $('#body').scrollTop = 0;
+  }
+  // Every piece that is on show in the shape and material this view needs, all others hidden
+  wear() {
+    const { view } = this;
+    for (const p of this.piece.values()) {
+      const s = p.state = view.kind === 'engine' ? 'solid' : view.kind === 'asm' ? (p.asmId === view.asm ? 'solid' : 'hidden') : p.id === view.piece ? 'solid' : view.place && p.asmId === view.asm ? 'ghost' : 'hidden';
+      const on = view.kind !== 'engine' && p.near || p.far;
+      if (on !== p.meshes) for (const m of p.meshes) m.visible = false;
+      p.meshes = on;
+      for (const m of on) { m.visible = s !== 'hidden'; m.material = s === 'ghost' ? this.ghost : m.userData.base; m.castShadow = s === 'solid' && !(m.userData.base.transparent && m.userData.base.opacity < .6); m.userData.clear = s === 'ghost'; }
+    }
   }
   steps() { return this.view.kind === 'engine' ? this.order.map(id => { const a = this.asm.get(id); return { ...a.off, asm: id, time: 1.1, count: a.count }; }) : this.view.kind === 'asm' ? this.asm.get(this.view.asm).steps : []; }
 
@@ -398,11 +427,17 @@ export class Lab {
       h('button', { type: 'button', class: 'btn', onclick: () => this.up() }, 'All assemblies'),
       h('div', {}, h('h2', {}, a.name), h('p', { class: 'sub' }, a.about)),
       h('p', { class: 'sub' }, this.score(a.pieces)),
+      this.waiting(a),
       ...this.player(),
       film && h('button', { type: 'button', class: 'btn', onclick: () => this.app.ui.play(film) }, 'Watch the Blender film'),
       h('div', {}, h('h3', {}, 'Pieces'), h('div', { class: 'list' }, a.pieces.map(p => this.row(p)))),
       a.note && h('p', { class: 'sub' }, a.note)
     ];
+  }
+  waiting(a) {
+    if (a.full) return null;
+    return a.near || !a.missed ? h('p', { class: 'sub', role: 'status' }, 'Loading the inside and the fine detail.')
+      : h('div', { class: 'stack' }, h('p', { class: 'warn' }, 'The inside and the fine detail did not load. Check your connection.'), h('button', { type: 'button', class: 'btn', onclick: () => { a.missed = false; this.detail(a.id); this.app.ui.draw(); } }, 'Try again'));
   }
   score(list) { const n = list.filter(p => p.check && p.check.verdict !== 'changed').length, r = list.filter(p => p.check?.verdict === 'right').length; return n ? `Inspected ${n} of ${list.length} pieces. Sizes confirmed on ${r}.` : 'Not inspected yet.'; }
   row(p, under) {
@@ -446,6 +481,7 @@ export class Lab {
       h('button', { type: 'button', class: 'btn', onclick: () => this.up() }, `Back to ${a.name}`),
       h('div', {}, h('h2', { id: 'parttitle', tabindex: '-1' }, p.name), h('p', { class: 'sub' }, [p.toyota && p.toyota.toLowerCase() !== p.name.toLowerCase() && `Toyota calls it ${p.toyota}.`, n > 1 && `This engine has ${n}.`].filter(Boolean).join(' '))),
       (p.fn || p.about) && h('p', {}, p.fn || p.about),
+      this.waiting(a),
       h('div', { class: 'grid' },
         h('button', { type: 'button', class: 'btn', 'aria-pressed': String(!!this.view.place), onclick: () => { this.show({ ...this.view, place: !this.view.place }, { keep: true }); } }, 'Show in place'),
         h('button', { type: 'button', class: 'btn', 'aria-pressed': String(this.spin), onclick: e => { this.spin = !this.spin; e.currentTarget.setAttribute('aria-pressed', this.spin); this.dirty = 2; } }, 'Turn slowly')),

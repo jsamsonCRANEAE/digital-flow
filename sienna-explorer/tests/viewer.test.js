@@ -190,7 +190,15 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     await p.click('#tab-engine');
     await p.waitForFunction(() => sienna.lab.state === 'ready', null, { timeout: 60000 }); await run(2);
     ok(got.some(u => u.includes('lab_model.json')), 'the engine is fetched only when its tab is opened');
-    const all = await p.evaluate(() => { const L = sienna.lab; return { n: L.piece.size, bare: [...L.piece.values()].filter(q => !q.meshes.length || !q.name).map(q => q.id), dumb: [...L.asm.values()].filter(a => !a.steps.length || a.steps.some(s => !s.do || !s.back)).map(a => a.id) }; });
+    ok(!got.some(u => /lab_(?!model)/.test(u)), 'the fine detail waits until an assembly is opened');
+    const far = await p.evaluate(() => { const L = sienna.lab; return [...L.asm.values()].filter(a => !a.pieces.some(q => q.far.length)).map(a => a.id); });
+    ok(!far.length, 'every assembly shows on the whole engine', far.join());
+    await p.evaluate(() => { const L = sienna.lab; L.show({ kind: 'asm', asm: L.asm.keys().next().value }); }); 
+    await p.waitForFunction(() => { const L = sienna.lab, a = L.asm.get(L.view.asm); return a.full && a.pieces.every(q => q.meshes === q.near && q.near.every(m => m.visible) && q.far.every(m => !m.visible)); }, null, { timeout: 60000 });
+    ok(got.filter(u => /lab_(?!model)/.test(u)).length === 1, 'opening an assembly fetches its fine detail, and only its own');
+    await p.evaluate(() => { const L = sienna.lab; L.show({ kind: 'engine' }); return Promise.all([...L.asm.keys()].map(k => L.detail(k))); });
+    ok(await p.evaluate(() => [...sienna.lab.piece.values()].every(q => q.meshes === q.far && q.near.every(m => !m.visible))), 'the whole engine keeps its light shapes');
+    const all = await p.evaluate(() => { const L = sienna.lab; return { n: L.piece.size, bare: [...L.piece.values()].filter(q => !q.near.length || !q.name).map(q => q.id), dumb: [...L.asm.values()].filter(a => !a.steps.length || a.steps.some(s => !s.do || !s.back)).map(a => a.id) }; });
     ok(all.n && !all.bare.length, `all ${all.n} engine pieces have a shape and a name`, all.bare.join());
     ok(!all.dumb.length, 'every step says what to do in both directions', all.dumb.join());
     const trip = await p.evaluate(() => {                       // apart and together again, every assembly
