@@ -21,6 +21,10 @@ CO, CR = .0355, .0080                                                           
 TILT = math.radians(-9)                                                             # the closed plate leans with its top toward the air cleaner, the way the cable pulls it
 nrm = V(0, -math.cos(TILT), math.sin(TILT))                                         # square to the closed plate, toward the air cleaner
 
+ARMR, OPEN = (.0217 - .0135 - .0026, .8445 - BZ), 90 - abs(math.degrees(TILT))      # middle of the round tip of the drum's arm, plate closed: toward the air cleaner and up from the shaft; and how far the plate turns to stand edge-on
+_f = math.radians(82 - OPEN) - math.asin(.00241 / .0188)
+FULL = (SY - .0188 * math.cos(_f), BZ + .0188 * math.sin(_f))                       # y and z of the peg that stops the end of the drum's rim at full throttle
+
 # ---- body --------------------------------------------------------------------------------------------------------
 TT = .9088                                                                          # top of the idle valve tower
 barrel = scyl(c_(0, F0 + .001, 0), c_(0, -.0990, 0), .0354, .0350, e=.0010)
@@ -30,13 +34,15 @@ b = join(b, scyl((.0140, SY, BZ), (.1060, SY, BZ), .0125, e=.0008), scyl((.0860,
 b = join(b, scyl((BX, SY, .8860), (BX, SY, TT + .0006), .0215, .0262, e=.0008), k=.005)
 b = join(b, sbox((BX, -.0635, .8320), (.0560, .0190, .0135), .0030), k=.004)                                                                   # coolant passage that keeps the plate from icing
 b = join(b, [stube([(.0400, -.0835, z), (.0260, -.0850, z), (.0205, -.0880, z)], [.0085, .0078, .0074], 4) for z in (.8560, .8800)], [scyl((.0205, -.0850, z), (.0205, -.0948, z), .0074, e=.0006) for z in (.8560, .8800)], srod((.0205, -.0865, .8570), (.0205, -.0865, .8790), .0050), k=.004)      # feet for the cable bracket
-b = join(b, stube([(.0400, -.0835, .8535), (.0285, -.0850, .8510), (.0120, -.0870, .8478), (-.0010, -.0885, .8447)], [.0058, .0046, .0046, .0050], 4), scyl((-.0020, -.0830, .8445), (-.0020, -.0935, .8445), .0052, e=.0005), k=.003)                                                                   # arm for the stop screw
+b = join(b, stube([(.0400, -.0835, .8535), (.0285, -.0850, .8510), (.0120, -.0870, .8478), (-.0010, -.0885, .8447)], [.0058, .0046, .0046, .0050], 4), scyl((-.0020, -.0830, .8445), (-.0020, -.0950, .8445), .0056, e=.0005), k=.003)                                                                   # arm for the stop screw
 b = join(b, [srod(c_(.034 * math.cos(q), -.0540, .034 * math.sin(q)), c_(.034 * math.cos(q), -.0960, .034 * math.sin(q)), .0022) for q in np.radians([-20, 20, 160, 200])], scyl((.0150, SY + .0165, BZ - .0060), (.0062, SY + .0165, BZ - .0060), .0024, e=.0005), srod((.0300, -.0600, BZ - .006), (.0165, SY + .0165, BZ - .0060), .0040), k=.0025)      # ribs, and the peg that holds the springs
+b = join(b, srod((.0205, -.0870, FULL[1]), (.0085, FULL[0], FULL[1]), .0034, .0022), srod((.0085, FULL[0], FULL[1]), (-.0030, FULL[0], FULL[1]), .0021), k=.003)      # stop for full throttle
 b = join(b, [scyl(c_(.0330 * math.cos(q), -.0835, .0330 * math.sin(q)), c_(.0385 * math.cos(q), -.0835, .0385 * math.sin(q)), .0058, e=.0005) for q in np.radians([-62, -34])], k=.003)
 body = EN.thin(cast(b, h=.0011, tol=.00013), 11000)
 body = body.trim_by_plane([0, -1, 0], -F0).trim_by_plane([0, 0, -1], -TT)
 body += turn([(BR - .001, -.001), (.0350, -.001), (.0350, .0060), (.0360, .0070), (.0362, .0082), (.0352, .0096), (.0346, .0104), (BR - .001, .0104)], c_(0, -.0950, 0), (0, -1, 0), 72)                   # bead the hose is clamped behind
-body -= U(cyl(c_(0, 0, 0), c_(0, -.2, 0), BR, n=72), turn([(0, 0), (BR + .0025, 0), (BR + .0012, .0008), (BR, .0028), (0, .0028)], c_(0, -.1054, 0), (0, 1, 0), 72), turn([(0, -.01), (BR + .0006, -.01), (BR + .0006, 0), (BR, .0006), (0, .0006)], c_(0, F0, 0), (0, -1, 0), 72))
+body += cyl((.0070, *FULL), (-.0052, *FULL), .0024, n=48)
+body -= U(cyl((-.0020, -.0937, .8445), (-.0020, -.1000, .8445), .0064, n=32), cyl(c_(0, 0, 0), c_(0, -.2, 0), BR, n=72), turn([(0, 0), (BR + .0025, 0), (BR + .0012, .0008), (BR, .0028), (0, .0028)], c_(0, -.1054, 0), (0, 1, 0), 72), turn([(0, -.01), (BR + .0006, -.01), (BR + .0006, 0), (BR, .0006), (0, .0006)], c_(0, F0, 0), (0, -1, 0), 72))
 body -= U([cyl(c_(a * CO, 0, e * CO), c_(a * CO, -.12, e * CO), .0044, n=28) for a in (-1, 1) for e in (-1, 1)], [turn([(0, 0), (.0106, 0), (.0106, .02), (0, .02)], c_(a * CO, y, e * CO), (0, -1, 0), 32) for a in (-1, 1) for e, y in ((1, -.0757), (-1, -.0527))])
 XL, XR = .0140, .1060                                                               # ends of the shaft tunnel
 body -= U(cyl((XR, SY, BZ), (XR + .02, SY, BZ), .034, n=24), cyl((XL, SY, BZ), (XL - .008, SY, BZ), .0150, n=24), box((.0205, -.1045, .8680), (.0190, .0200, .0460)))
@@ -53,11 +59,11 @@ body -= U([put(taphole(.004, .0080, n=16), xf(iat(q, TT))) for q in IA], [cyl(p 
           [put(taphole(.005, .0095, n=16), xf((x, -.0945, z), YO)) for x, z in BP], [put(taphole(.004, .0100, n=16), xf((XR, SY, BZ + s * .0195), RX)) for s in (-1, 1)], [box((XR, SY, BZ + s * .0195), (.0008, .02, .02)) for s in (-1, 1)], [turn([(0, 0), (.0090, 0), (.0090, .01), (0, .01)], (x, -.0945, z), (0, -1, 0), 24) for x, z in BP],
           cyl((-.0020, -.1, .8445), (-.0020, -.08, .8445), .0021, n=20))
 faces = [cyl(c_(0, F0 + .001, 0), c_(0, F0 - .0004, 0), .06, n=24), cyl((BX, SY, TT - .0004), (BX, SY, TT + .001), .03, n=32), cyl(c_(0, .01, 0), c_(0, -.11, 0), BR + .0004, n=60), tun(XL - .0002, 1), tun(XR + .0002, -1), cyl((XR - .0004, SY, BZ), (XR + .001, SY, BZ), .0162, n=32), cyl((XL + .0004, SY, BZ), (XL - .001, SY, BZ), .0112, n=32)]
-faces += [cyl(c_(a * CO, y + .0004, e * CO), c_(a * CO, y - .001, e * CO), .0104, n=24) for a in (-1, 1) for e, y in ((1, -.0757), (-1, -.0527))] + [cyl((x, -.0941, z), (x, -.0955, z), .0076, n=20) for x, z in BP]
+faces += [cyl(c_(a * CO, y + .0004, e * CO), c_(a * CO, y - .001, e * CO), .0104, n=24) for a in (-1, 1) for e, y in ((1, -.0757), (-1, -.0527))] + [cyl((x, -.0941, z), (x, -.0955, z), .0076, n=20) for x, z in BP] + [cyl((-.0020, -.0933, .8445), (-.0020, -.0950, .8445), .0060, n=24), cyl((.0050, *FULL), (-.0060, *FULL), .0028, n=24)]
 bright, rough = split(body, U(faces))
 TB = xf(c_(0, F0, 0), YO)
 L('throttle_body', 'Throttle body casting', 'throttle', own([(m.trim_by_plane([0, -1, 0], -F0 - 2e-6), t) for m, t in slim([(rough, 'alu_rough'), (bright, 'machined')], .72)], TB), [TB], out=V(0, 0, 0), fits='throttle_bushing throttle_seal coolant_nipple vacuum_nipple stop_screw idle_screw sensor_screw cable_bracket_bolt',
-  fn='Aluminum casting with a precisely bored air passage. Coolant runs through its floor so the plate does not ice up in damp cold.', note='Square flange, two long bolt bosses, sensor boss and round inlet follow Toyota’s drawing (RM915E 10-17). Tower for the idle valve from the bay photo. Sizes by eye.')
+  fn='Aluminum casting with a precisely bored air passage. Coolant runs through its floor so the plate does not ice up in damp cold.', note='Square flange, two long bolt bosses, sensor boss and round inlet follow Toyota’s drawing (RM915E 10-17). Tower for the idle valve from the bay photo. Sizes by eye, and so is the peg that stops the drum at full throttle.')
 
 # ---- fastening to the plenum ---------------------------------------------------------------------------------------
 gp = [(a * CO, e * CO) for a, e in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
@@ -91,7 +97,7 @@ shaft = turn([(0, Zx(SE)), (sr - .0004, Zx(SE)), (sr, Zx(SE - .0004)), (sr, Zx(-
 R9 = rot('z', math.degrees(TILT))
 shaft -= place(box((.02, 0, 0), (.04, .04, .0610)), (0, 0, Zx(BX)), R9)
 shaft -= U([box((s * .0065, 0, (Zx(.0010) + Zx(-.0060)) / 2), (.0070, .02, Zx(-.0060) - Zx(.0010))) for s in (-1, 1)])                        # flats the drum fits on
-shaft -= U([box((s * .0045, 0, Zx(SE) + .0008), (.0070, .02, .0056)) for s in (-1, 1)])                                                    # tongue that turns the sensor
+shaft -= U([box((s * .0045, 0, Zx(SE) + .00120), (.0070, .02, .0064)) for s in (-1, 1)])                                                    # tongue that turns the sensor
 SCR = [Zx(BX + e) for e in (-.0125, .0125)]
 shaft -= U([place(put(taphole(.004, .0080, n=16), xf((0, 0, z), z=(1, 0, 0))), (0, 0, 0), R9) for z in SCR])
 L('throttle_shaft', 'Throttle shaft', 'throttle', [(shaft.simplify(5e-6), 'steel')], [TS], out=V(-.172, 0, 0), fits='throttle_plate throttle_plate_screw throttle_seal throttle_bushing', fn='Turns the plate. It is milled flat where the plate sits, and shaped at the ends for the drum and the sensor.', note='By eye.')
@@ -110,10 +116,10 @@ pol = lambda r, a: (r * math.cos(math.radians(a)), r * math.sin(math.radians(a))
 sec = lambda r0, r1, a0, a1, n=40: CS([[pol(r1, a) for a in np.linspace(a0, a1, n)] + [pol(r0, a) for a in np.linspace(a1, a0, n)]])
 DP_ = .0150                                                                         # peg on the drum, from the shaft
 DR = .0200                                                                          # radius the cables run on
-web = CS.batch_boolean([CS.circle(.0085, 40), sec(DR - .0050, DR + .0010, 82, 262), CS.batch_hull([CS.circle(.0055, 24), CS.circle(.0020, 16).translate(list(pol(DR - .003, 86)))]), CS.batch_hull([CS.circle(.0055, 24), CS.circle(.0020, 16).translate(list(pol(DR - .003, 172)))]), CS.batch_hull([CS.circle(.0055, 24), CS.circle(.0020, 16).translate(list(pol(DR - .003, 258)))])], m3.OpType.Add)
+web = CS.batch_boolean([CS.circle(.0085, 40), sec(DR - .0050, DR + .0010, 82, 262), CS.batch_hull([CS.circle(.0055, 24), CS.circle(.0020, 16).translate(list(pol(DR - .003, 90)))]), CS.batch_hull([CS.circle(.0055, 24), CS.circle(.0020, 16).translate(list(pol(DR - .003, 172)))]), CS.batch_hull([CS.circle(.0055, 24), CS.circle(.0020, 16).translate(list(pol(DR - .003, 258)))])], m3.OpType.Add)
 Z0 = Zx(.0010)                                                                      # inner face of the drum
 drum = web.extrude(.0030).translate([0, 0, Z0 + .0008]) + sec(DR - .0050, DR + .0024, 82, 262).extrude(.0128).translate([0, 0, Z0]) - U([turn([(DR - .0002, z - .0020), (DR + .01, z - .0036), (DR + .01, z + .0036), (DR - .0002, z + .0020)], n=72) for z in (Z0 + .0029, Z0 + .0097)])
-ARM = V(.0217 - .0135 - .0026, .8445 - BZ, 0)                                       # middle of the arm's round tip: it lies against the end of the stop screw when the plate is closed
+ARM = V(*ARMR, 0)                                       # middle of the arm's round tip: it lies against the end of the stop screw when the plate is closed
 drum += CS.batch_hull([CS.circle(.0060, 24), CS.circle(.0026, 32).translate([ARM[0] - .00001, ARM[1]])]).extrude(.0046).translate([0, 0, Z0 + .0006])
 drum += turn([(0, Z0 - .0000), (.0085, Z0), (.0085, Z0 + .0050), (.0078, Z0 + .0056), (0, Z0 + .0056)], n=36)
 drum -= U(M.batch_boolean([cyl((0, 0, -.05), (0, 0, .05), sr + .0001, n=32), box((0, 0, 0), (.0062, .02, .2))], m3.OpType.Intersect), [cyl((*pol(DR - .0020, 254), z - .0030), (*pol(DR - .0020, 254), z + .0030), .0025, n=20) for z in (Z0 + .0029, Z0 + .0097)], cyl((*pol(.0105, 20), -.05), (*pol(.0105, 20), .05), .0008, n=12), box((*pol(DR + .001, 250), Z0 + .0063), (.0030, .0070, .0090)))
@@ -149,13 +155,14 @@ ears = CS.batch_boolean([CS.batch_hull([CS.circle(.0062, 28).translate([0, s * .
 case = U(ears.extrude(.0042).translate([0, 0, .0002]), turn([(0, .0002), (.0160, .0002), (.0160, .0100), (.0148, .0116), (0, .0116)], n=56), M.batch_hull([put(bar(rr(T_, W_, .0024), -.0200, -DP - .001), CT), cyl((-.0070, 0, .0030), (-.0070, 0, .0105), .0088, n=32)]))
 case -= put(bar(rr(T_ - .003, W_ - .003, .001), -DP - .0002, .01), CT)
 case = case + put(sk, CT) - U([M.batch_hull([cyl((q * .0016, s * .0195, -.01), (q * .0016, s * .0195, .02), .0023, n=20) for q in (-1, 1)]) for s in (-1, 1)], turn([(0, -.001), (.0125, -.001), (.0125, .0070), (.0090, .0074), (.0040, .0074), (.0040, .0090), (0, .0090)], n=48))
+case -= U([cyl((0, s * .0195, .0044), (0, s * .0195, .02), .0045, n=40) for s in (-1, 1)])                                                    # room for the screw heads
 case += turn([(.0102, -.0014), (.0125, -.0014), (.0130, -.0010), (.0130, .0010), (.0102, .0010)], n=48)
 bushes = U([M.batch_hull([cyl((q * .0016, s * .0195, .0002), (q * .0016, s * .0195, .0044), .0030, n=20) for q in (-1, 1)]) - M.batch_hull([cyl((q * .0016, s * .0195, -.01), (q * .0016, s * .0195, .02), .00225, n=20) for q in (-1, 1)]) for s in (-1, 1)])
 rotor = turn([(0, .0030), (.0056, .0030), (.0058, .0032), (.0058, .0052), (.0110, .0052), (.0110, .0064), (.0058, .0064), (.0058, .0069), (.0039, .0070), (.0039, .0088), (0, .0088)], n=48) - box((0, 0, .0050), (.0021, .0084, .0048))      # the end of the shaft reaches into its slot
 wip = U([place(M.batch_hull([box((.0075 + e, 0, .0050), (.0010, .0070, .0003)), box((.0075 + e, .0050, .0044), (.0010, .0010, .0003))]), (0, 0, 0), rot('z', a)) for a in (40,) for e in (0, .0018)])
 L('throttle_sensor', 'Throttle position sensor', 'throttle', [(case - bushes, 'black'), (rotor, 'white'), (U(bushes, put(pn, CT)), 'steel'), (wip, 'copper')], [TX], out=V(.082, 0, 0), fits='throttle_shaft', fn='A turning contact slides over a resistor track. The engine computer reads from it how far the plate is open.',
   note='Round housing with two slotted ears and a four-pin socket at the side follows Toyota’s drawing (RM915E 10-17). Published: 1.2 to 3.2 kilo-ohms between its end terminals (RM915E 10-15). Sizes by eye.')
-L('sensor_screw', 'Sensor screw', 'throttle', [(screwbolt(.004, .0130, threaded=.0110, head='flange', af=.007, h=.0032, n=16), 'steel')], [TX @ xf((0, s * .0195, .0044)) for s in (-1, 1)], out=V(.110, 0, 0), thread=(.004, .0007, .0085), fits='throttle_sensor', fn='The slotted ears let the sensor be turned a little to set it.', note='Published: two bolts, 2.0 N·m (RM915E 10-17). Size by eye.')
+L('sensor_screw', 'Sensor screw', 'throttle', [(screwbolt(.004, .0130, threaded=.0110, head='hex', af=.007, h=.0032, n=16), 'steel')], [TX @ xf((0, s * .0195, .0044), rot('z', 30)) for s in (-1, 1)], out=V(.110, 0, 0), thread=(.004, .0007, .0085), fits='throttle_sensor', fn='The slotted ears let the sensor be turned a little to set it.', note='Published: two bolts, 2.0 N·m (RM915E 10-17). Size by eye.')
 
 # ---- idle air control valve ----------------------------------------------------------------------------------------------
 GI = .0008
@@ -216,7 +223,7 @@ def moves(say=print):
     going = {i: solid(i) for i in ('throttle_shaft', 'throttle_plate', 'throttle_plate_screw', 'throttle_drum', 'throttle_drum_nut')}
     slot = put(geo_of('throttle_sensor')[1][0], TX)
     bad, vol = [], lambda a, b: (a ^ b).volume() * 1e9
-    full = 90 - abs(math.degrees(TILT))
+    full = OPEN
     for a in (0, 5, 20, full / 2, 60, full):
         for i, A in going.items():
             for A_ in A:
@@ -239,6 +246,11 @@ def moves(say=print):
     gap = drum_.min_gap(stop, .01) * 1000
     if gap > .05:
         bad.append('the stop screw is %.2f mm off the drum when closed' % gap)
+    end = turned(drum_, full)
+    if end.min_gap(still['throttle_body'][0], .01) * 1000 > .05:
+        bad.append('nothing stops the drum at full throttle')
+    if vol(turned(drum_, full + 1), still['throttle_body'][0]) < .02:
+        bad.append('the drum turns on past full throttle')
     if vol(turned(drum_, -1), stop) < .02:
         bad.append('the stop screw does not hold the drum back')
     if vol(turned(going['throttle_shaft'][0], 3), slot) < .02:
