@@ -69,7 +69,7 @@ const C1 = { r: 3900, von: 19, voff: 2, ms: 0 }, C8 = { r: 4700, von: 8, voff: 3
 
 export const PLC_PARTS: PartDef[] = [
   part({
-    id: 'c0-11dd1e-d', mfr: 'AutomationDirect', mpn: 'C0-11DD1E-D', name: 'CLICK Ethernet PLC, 8 DC in, 6 sinking DC out', cat: 'PLC', vendor: 'AutomationDirect',
+    id: 'c0-11dd1e-d', gap: [8, 76, 76], mfr: 'AutomationDirect', mpn: 'C0-11DD1E-D', name: 'CLICK Ethernet PLC, 8 DC in, 6 sinking DC out', cat: 'PLC', vendor: 'AutomationDirect',
     model: 'ctrl', mount: 'din', look: 'plc', size: [53.5, 85, 75],
     terms: [...row(['V+', 'V-'], 6, -37, 2, 'down', { awg: [24, 14], maxWires: 1 }, -14), ...block(['C1', ...seq('X', 4, 1), 'C2', ...seq('X', 4, 5), 'C3', ...seq('Y', 4, 1), 'C4', 'Y5', 'Y6', 'V'], 3.9, 20, 0)].map(t => (t.id === 'V' ? { ...t, label: '+V' } : t)),
     p: {

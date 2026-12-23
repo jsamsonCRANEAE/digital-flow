@@ -234,6 +234,11 @@ export function review(pr: Project, wireLen?: (w: Wire) => number): Review {
     if (Math.abs(a.x) + a.w / 2 > inner[0] / 2 || Math.abs(a.y) + a.h / 2 > inner[1] / 2) add('OFF-PLATE', 'error', `${a.id} hangs off the backplate`, `The plate is ${inner[0].toFixed(0)} × ${inner[1].toFixed(0)} mm.`, 'Move it or pick a larger enclosure.', [a.id]);
     for (const b of box.slice(i + 1)) if (Math.abs(a.x - b.x) < (a.w + b.w) / 2 - 0.6 && Math.abs(a.y - b.y) < (a.h + b.h) / 2 - 0.6) add('OVERLAP', 'error', `${a.id} and ${b.id} occupy the same space`, 'Their housings overlap on the backplate.', 'Drag one of them along the rail.', [a.id, b.id]);
   }
+  // The free air a maker asks for, against the wire duct above and below.
+  for (const { d, p } of devs) if (p.gap && d.zone === 'panel' && !d.parent) {
+    const ds = pr.enclosure.ducts ?? [], up = Math.min(...ds.filter(y => y > d.y).map(y => y - 15 - d.y - p.size[1] / 2)), dn = Math.min(...ds.filter(y => y < d.y).map(y => d.y - p.size[1] / 2 - y - 15)), room = Math.min(up, dn);
+    if (room < p.gap[1] - 1) add('AIR-GAP', 'info', `${d.id} is ${Math.max(0, room).toFixed(0)} mm from the wire duct`, `Its maker asks for ${p.gap[1]} mm of clear space above and below, so air can rise through it.`, 'Move the duct or the rail, or check the temperature inside once it runs.', [d.id], p.src);
+  }
   const dm = Math.max(...devs.filter(x => x.d.zone === 'panel').map(x => x.p.size[2] + 15), 0), depth = getPart(pr.enclosure.part).size[2];
   if (dm > depth - 25) add('DEPTH', 'error', 'The door will not close', `The deepest part stands ${dm.toFixed(0)} mm off the plate in a ${depth} mm enclosure.`, 'Use a deeper enclosure.', []);
 

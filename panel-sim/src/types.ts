@@ -42,8 +42,8 @@ export interface PartDef {
   note?: string;
   /** What to order for one of these, as [part number, quantity]. Falls back to `mpn`. */
   buy?: [string, number][];
-  /** Free air this part needs in mm: at each side, and above and below. */
-  gap?: [side: number, ends: number];
+  /** Free air this part needs in mm: at each side, above and below, and from any part that makes a lot of heat. */
+  gap?: [side: number, ends: number, heat?: number];
   /** Set when the maker or the shop no longer sells it. */
   retired?: { on: string; use?: string; src?: string };
 }
