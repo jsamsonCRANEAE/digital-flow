@@ -1,9 +1,10 @@
 # DryRun: 3D simulator for control panels and test labs
 
-Two workspaces in one page, switched at the top left:
+Three workspaces in one page, switched at the top left:
 
 - **Panel**: lay out an industrial control panel, wire it terminal to terminal, write the logic, then power it up and try to break it, before anyone picks up a screwdriver.
 - **Lab**: arrange chambers, shakers, test racks and benches on a 3D floor, describe how your products move through them, and find out what limits output before you buy, hire or move anything.
+- **Workbench**: build a panel by hand in first person, from an empty plate to a live test. Try each step, then see the difference between what you did and how it should be.
 
 It is for control engineers, panel builders, test engineers and people learning the trade. It covers NI CompactRIO with C Series modules, AutomationDirect CLICK PLCs, solid state relays, contactors, safety relays, breakers, fuses, power supplies, terminal blocks, operators, sensors and loads.
 
@@ -14,7 +15,7 @@ It is for control engineers, panel builders, test engineers and people learning 
 ```
 npm install
 npm run dev       # http://localhost:5173
-npm run build     # dist/index.html opens without a server; keep dist/quiet beside it for the Quiet mode films
+npm run build     # dist/index.html opens without a server; keep dist/quiet and dist/how beside it for the films
 npm test
 ```
 
@@ -45,7 +46,7 @@ Five starting projects: a cRIO heater zone with an SSR, a three-phase conveyor s
 Say what the panel runs (motors, heaters, valves, sensors), what it is fed from, how hot the room gets and how much room to leave. The designer then:
 
 1. **Picks each part** by rule and by price: breakers, contactors, overloads, solid state relays, the 24 V supply, the disconnect, and CLICK or CompactRIO. It shows every candidate with the reason it passed or failed. You can overrule any choice that passes.
-2. **Tries 18 enclosures**, cheapest first, for fit, depth, door clearance, spare rail and temperature. Hotter boxes need bigger relays and supplies, so it repeats until parts and temperature agree.
+2. **Tries 18 enclosures**, cheapest first, for fit, depth, door clearance, the free air each maker asks for round its parts, spare rail and temperature. Hotter boxes need bigger relays and supplies, so it repeats until parts and temperature agree.
 3. **Wires and programs it**: fused 24 V branches, a safety relay that cuts power without help from software, feedback from every contactor, and a starter program with start, stop, faults and heat control. Your sequence goes on top.
 4. **Writes the tests**: power-up, start and stop, stops against stuck outputs, a welded contactor, tripped overloads, a shorted SSR, broken sensors, swapped wires.
 
@@ -56,6 +57,39 @@ It covers 120 V single-phase, 208Y/120 V and 480Y/277 V three-phase supplies, mo
 **Prices** come from AutomationDirect's own price sheets, with the date of each; ten, mostly CompactRIO, came from web searches and are marked. They are a budget, not a quote.
 
 **Assumptions to check:** the 24 V supply derates to half output between 50 and 70 °C; terminal temperature limits; contactor auxiliaries that stay open when a main contact welds (ask Fuji for the mirror-contact statement); and heater tuning, which suits the simulated zone only.
+
+## What you can do in Workbench
+
+You stand at the bench. Nobody tells you the answer first: you try, and then a card puts yours beside the right one, line by line, with the reason and the source. "Look it up" shows the figures before you try, and "See how it is done" plays a short film of the skill.
+
+| Step | What you do | What it is compared with |
+|---|---|---|
+| Choose parts | Take each part off a shelf of believable wrong ones | The design check, run on the job with your part in it |
+| Rail and duct | Cut the rail and fix rails and ducts at the heights you choose | The drawing, the size of the plate, and the room each part needs |
+| Mount parts | Snap parts on the rail | The drawing, and the clearance each maker asks for |
+| Punch holes | Mark, punch and deburr the door and the floor of the box | Hole size, position, burrs, and what sits behind the door |
+| Put it together | Bolt the plate in, fit and tighten the buttons | Which hole, and the most torque the maker allows |
+| Wire the panel | Choose size and colour, strip, crimp or not, pick the screw, hold to tighten | The drawing, the maker's strip length and torque, and the breaker or fuse feeding that wire |
+| Field wires | Bring cables in through cord grips and land them | Jacket length, dome-nut torque, and the same wire checks |
+| Power up | Ring it out, run the job's tests, switch it on and press the buttons | Your joints, exactly as you left them |
+
+There is a small first job, a larger one with a stop circuit, and whatever design is open in Panel. "Open what I built in Panel" takes your build, mistakes included, to the full simulator. Work is saved in the browser as you go. Everything can be done by mouse, touch or keyboard alone.
+
+Two things it is built to show. A joint stripped 3 mm or more too short is treated as open, so the panel does not run. A loose screw is treated as added resistance, and on the first job every test still passes with every screw loose. A working panel is not proof of good work.
+
+### Where the figures come from
+
+Strip lengths and torques are the makers' own where the maker prints them, with the document and page named on the card. Where only a torque or only a ceiling is printed, the card says so. The rest are marked as usual for that size of screw. These were looked for and not found, so nothing here teaches a number for them: a tolerance on the 22.5 mm hole, a pilot hole size for the punch, and how UL 508A wants a door bonded.
+
+These limits are this tool's own judgement: below 80 % of the least torque counts as loose, above 135 % of the most counts as damage, 3 mm short counts as open, and a loose joint adds 1.5 ohms. A real loose joint can be better or worse than that and changes with time.
+
+### What the Workbench does not do
+
+- Teach your hands. Holding a button is not feeling a screw bite. Practise on scrap with a real torque driver
+- Drill, tap, cut rail or cut duct: those are done for you
+- Check bend radius, duct fill, wire dressing or labels
+- Cover every terminal. The films show one common kind. Yours may be a spring clamp, and its own sheet decides
+- Stand in for lockout, a qualified person, or your site's rules
 
 ## Quiet mode
 
@@ -204,8 +238,9 @@ src/lab/       lab floor, flow simulation, chamber and shaker physics, checks, i
 src/ui/        panel application and shared pieces
 src/lux/       lamp files, light in a room, lux at each bench
 src/rt/        ray tracing: scene gathering, shader, engine, room light
+src/bench/     Workbench: the shop in first person, the job, the comparison, makers' joint figures
 src/quiet/     Quiet mode: the porcelain look, films and pauses
-art/           Blender scenes that Quiet mode is rendered from
+art/           Blender scenes for Quiet mode and for the Workbench films
 bridge/        Modbus TCP and HTTP bridge
 tests/         closed-form circuit and queueing checks, example projects, fault sweep, bridge
 ```

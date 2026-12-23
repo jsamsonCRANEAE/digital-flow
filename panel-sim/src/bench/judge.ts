@@ -160,18 +160,26 @@ export function samePoint(p: Project): (a: string, b: string) => boolean {
   for (const d of p.devs) { const q = getPart(d.part); if (q.look === 'strip') { for (let i = 1; i <= q.p.poles; i++) join(`${d.id}:${i}A`, `${d.id}:${i}B`); for (const g of (d.props.jumpers ?? []) as number[][]) for (const i of g.slice(1)) join(`${d.id}:${g[0]}A`, `${d.id}:${i}A`); } else if (q.look === 'gnd') for (const t of q.terms) join(`${d.id}:${t.id}`, 'ENC:PE'); }
   return (a, b) => a === b || find(a) === find(b);
 }
+/** Which of the wires you ran the breaker or fuse feeding them would not protect, by the design check's own rule. */
+let lastThin: [string, Map<string, string>] = ['', new Map()];
+function unprotected(w: Work): Map<string, string> {
+  const g = new Map(w.wires.map(x => [x.id, x.awg])), k = `${w.job}|${w.wires.map(x => `${x.id}${x.awg}`)}`; if (lastThin[0] === k) return lastThin[1];
+  const p = { ...w.target, wires: w.target.wires.map(x => ({ ...x, awg: g.get(x.id) ?? x.awg })) }, out = new Map<string, string>();
+  for (const f of review(p, lengthFn(p)).findings) if (f.code === 'WIRE-PROT') for (const id of f.refs.slice(1)) out.set(id, f.title.split(' does not')[0]);
+  lastThin = [k, out]; return out;
+}
 export function judgeWire(w: Work, x: HandWire, same = samePoint(w.target)): Diff {
   const t = w.target.wires.find(q => q.id === x.id), rows: Row[] = [], why: string[] = [];
   if (!t) return { id: x.id, title: `${x.id}, ${x.a} to ${x.b}`, rows: [{ what: 'Wire', yours: 'added', right: 'not on the drawing', sev: 'wrong' }], why: ['Take it out, or draw it. A wire nobody drew is the first thing to mislead whoever finds the fault.'], film: 'clamp', refs: [x.id] };
   let [a, b] = [x.a, x.b]; if (!(same(a, t.a) && same(b, t.b)) && same(a, t.b) && same(b, t.a)) [a, b] = [b, a]; // which way round a wire is run makes no difference
   for (const [n, y, r] of [['From', a, t.a], ['To', b, t.b]] as const) { const ok = y === r, eq = same(y, r); rows.push({ what: n, yours: y, right: r, sev: ok ? 'right' : eq ? 'note' : 'danger' }); if (!ok && eq) why.push(`${y} is the same point as ${r}, so it works. The drawing and the wire label now disagree, though.`); if (!eq) why.push(`${y} is a different point in the circuit. Find it now with a meter, not later with a breaker.`); }
-  const thin = x.awg > t.awg; rows.push({ what: 'Size', yours: `${x.awg} AWG`, right: `${t.awg} AWG`, sev: x.awg === t.awg ? 'right' : thin ? 'danger' : 'note' });
-  if (thin) why.push(`${x.awg} AWG is good for ${AWG[x.awg].amps} A here and the drawing needs wire good for ${AWG[t.awg].amps} A. A breaker protects the wire, so a thin wire on it is a fuse without a holder.`); else if (x.awg < t.awg) why.push('Thicker than needed is safe, but it is stiff, fills the duct and pulls on small screws.');
+  const thin = x.awg > t.awg, by = thin ? unprotected(w).get(x.id) : undefined; rows.push({ what: 'Size', yours: `${x.awg} AWG`, right: `${t.awg} AWG`, sev: x.awg === t.awg ? 'right' : by ? 'danger' : thin ? 'wrong' : 'note' });
+  if (thin) why.push(by ? `${x.awg} AWG is good for ${AWG[x.awg].amps} A, and what feeds it is ${by}. It would let the wire overheat without tripping.` : `${x.awg} AWG is good for ${AWG[x.awg].amps} A. The drawing asks for ${t.awg} AWG, good for ${AWG[t.awg].amps} A. The design check finds no breaker or fuse here that is too big for it, but it is not the wire that was drawn.`); else if (x.awg < t.awg) why.push('Thicker than needed is safe, but it is stiff, fills the duct and pulls on small screws.');
   rows.push({ what: 'Colour', yours: COLORS[x.color]?.name ?? x.color, right: COLORS[t.color]?.name ?? t.color, sev: x.color === t.color ? 'right' : /GN/.test(x.color) !== /GN/.test(t.color) ? 'danger' : 'wrong' });
   if (x.color !== t.color) why.push(`${COLORS[x.color]?.name ?? x.color} means ${MEANS[x.color] ?? 'nothing agreed'}. On the drawing this one is ${MEANS[t.color] ?? COLORS[t.color]?.name}. The next person will believe the colour.`);
   const ends = [judgeEnd(w, x.a, x.ea, x.awg), judgeEnd(w, x.b, x.eb, x.awg)], bad = ends.sort((p, q) => RANK.indexOf(worst(q)) - RANK.indexOf(worst(p)))[0];
   for (const e of ends) for (const r of e.rows) if (r.sev !== 'right') rows.push({ ...r, what: `${r.what} at ${e.id}` });
-  if (worst(bad) !== 'right') why.push(...bad.why);
+  for (const e of ends) if (worst(e) !== 'right') for (const y of e.why) if (!why.includes(y)) why.push(y);
   if (!why.length) why.push('Right wire, right screws, right size and colour, both ends sound.');
   return { id: x.id, title: `${x.id}, ${t.a} to ${t.b}`, rows, why, src: bad.src, film: bad.rows.some(r => r.what === 'Stripped length' && r.sev !== 'right') ? 'strip' : 'clamp', pics: bad.pics, refs: [x.id, x.a, x.b] };
 }

@@ -78,3 +78,8 @@ describe('a loose screw', () => {
   });
 });
 
+describe('a wire that is too thin', () => {
+  const size = (id: string, awg: number) => { const w = built(); w.wires.find(x => x.id === id)!.awg = awg; const d = judgeWire(w, w.wires.find(x => x.id === id)!); return { sev: d.rows.find(r => r.what === 'Size')!.sev, why: d.why.join(' ') }; };
+  it('is dangerous when the breaker feeding it would not trip in time, and says which breaker', () => { const r = size('W103', 22); expect(r.sev).toBe('danger'); expect(r.why).toContain('CB1 (5 A)'); });
+  it('is only wrong when a small fuse still protects it', () => { const r = size('W107', 18); expect(r.sev).toBe('wrong'); expect(r.why).toContain('no breaker or fuse here that is too big'); });
+});

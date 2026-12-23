@@ -1,4 +1,5 @@
-"""Rendered frames to the films and stills DryRun loads. Needs ffmpeg and Pillow. Films go to ../public/quiet, stills to ../src/quiet/img."""
+"""Rendered frames to the films and stills DryRun loads. Needs ffmpeg and Pillow. Films go to ../public/quiet, stills to ../src/quiet/img.
+`encode.py how [names]` does the Workbench ones instead: films and stills both go to ../public/how."""
 import math, os, subprocess, sys, tempfile
 from PIL import Image
 
@@ -38,7 +39,31 @@ def jpg(im, name, width, q):
     p = os.path.join(STILL, name + '.jpg'); im.save(p, quality=q, optimize=True, progressive=True); print(name, os.path.getsize(p) // 1024, 'KB')
 
 
+HOW = os.path.join(HERE, '../public/how'); SKILLS = ['rail', 'snap', 'punch', 'strip', 'clamp', 'gland']
+
+
+def skill(name):
+    """The hand films are rendered on every second frame of a 24 a second clock, so they play at 12."""
+    src = os.path.join(OUT, name); have = sorted(int(f[:-4]) for f in os.listdir(src) if f.endswith('.png') and f[:-4].isdigit()) if os.path.isdir(src) else []
+    if not have: return print(f'{name}: no frames, skipped')
+    want = list(range(have[0], have[-1] + 1, 2)); gone = [i for i in want if i not in have]
+    if gone: return print(f'{name}: {len(gone)} of {len(want)} frames are missing, skipped')
+    with tempfile.TemporaryDirectory() as d:
+        for k, i in enumerate(want): os.symlink(os.path.join(src, f'{i:04d}.png'), os.path.join(d, f'{k:04d}.png'))
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS // 2), '-i', os.path.join(d, '%04d.png'), '-vf', 'scale=832:468:flags=lanczos,noise=alls=2:allf=t', '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-an', os.path.join(HOW, name + '.mp4')], check=True)
+    print(name, f'{len(want) / (FPS // 2):.1f} s, frames {want[0]} to {want[-1]},', os.path.getsize(os.path.join(HOW, name + '.mp4')) // 1024, 'KB')
+
+
+def how(names):
+    global STILL
+    os.makedirs(HOW, exist_ok=True); STILL = HOW; src = os.path.join(OUT, 'stills')
+    for n in names or SKILLS: skill(n)
+    for f in sorted(os.listdir(src)) if os.path.isdir(src) else []:
+        if f.endswith('.png') and (not names or f.split('_')[0] in names): jpg(Image.open(os.path.join(src, f)), f[:-4], 480, 78)
+
+
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['how']: how(sys.argv[2:]); sys.exit()
     os.makedirs(FILM, exist_ok=True); os.makedirs(STILL, exist_ok=True); want = sys.argv[1:] or [*ORDER, 'skin']
     for n in ORDER:
         if n in want: film(n)

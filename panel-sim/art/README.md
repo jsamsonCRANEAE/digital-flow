@@ -24,3 +24,20 @@ Rules every scene keeps:
 - 960 x 540, still camera, nothing abrupt. The subject sits in the middle 40 % of the width, because phones crop the sides.
 - Leave the bottom quarter calm. Words go there.
 - No text, logos or people in the picture.
+
+## Hand skills: the Workbench films
+
+These show how a step looks when it is done right, close up and cut open where the part that matters is hidden. Cut faces are red, as in a workshop manual.
+
+| Scene | What it shows | Stills |
+|---|---|---|
+| `rail.py` | A slotted rail laid on its marks and screwed down | |
+| `snap.py` | A part hooked over the top edge of the rail, swung down and latched, seen in section | |
+| `punch.py` | A knockout punch drawn through the sheet by its screw, then the edge deburred | A 22 mm button in five holes: 16, 22.5, 25 and 30 mm, and one left with a burr |
+| `strip.py` | Insulation cut round and drawn off, every strand whole | |
+| `clamp.py` | Wire into a rising-cage screw terminal, tightened, in section | Eleven strip lengths by three torques |
+| `gland.py` | A cable through a cord grip, the dome nut closing the rubber on the jacket, in section | Right, loose, and jacket too short |
+
+`hand.py` holds the shared studio, tools, threads and stranded wire. Films are rendered on every second frame of a 24 a second clock and play at 12.
+
+    ART_OUT=/tmp/art python3 encode.py how                # films and stills to ../public/how
