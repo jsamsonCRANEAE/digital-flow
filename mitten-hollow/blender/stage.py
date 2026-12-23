@@ -10,6 +10,7 @@ from core import CH, HERE, load_rig
 RIG = load_rig()
 BL = lambda p: (p[0], -p[2], p[1])                     # Godot metres -> Blender metres
 _mesh, _mats = {}, {}
+PLAIN = False
 
 
 def lin(h):
@@ -20,6 +21,11 @@ def lin(h):
 def material(name, color=None, rough=.85, emit=0.0, coat=0.0, bump=0.0, sss=0.0, metal=0.0):
     if name in _mats: return _mats[name]
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]
+    if PLAIN and not coat:       # the reel: plain diffuse renders about twice as fast and looks the same on wool and snow
+        nt.nodes.remove(b); b = nt.nodes.new("ShaderNodeBsdfDiffuse"); nt.links.new(b.outputs[0], nt.nodes["Material Output"].inputs[0])
+        if color is None: a = nt.nodes.new("ShaderNodeVertexColor"); a.layer_name = "col"; nt.links.new(a.outputs["Color"], b.inputs["Color"])
+        else: b.inputs["Color"].default_value = (*color, 1)
+        _mats[name] = m; return m
     b.inputs["Roughness"].default_value = rough; b.inputs["Metallic"].default_value = metal
     if color is None:
         a = nt.nodes.new("ShaderNodeVertexColor"); a.layer_name = "col"; nt.links.new(a.outputs["Color"], b.inputs["Base Color"])
@@ -104,8 +110,8 @@ def winter(res, samples=16, threads=2, bounces=4):
     sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = .25
     w = bpy.data.worlds.new("sky"); sc.world = w; w.use_nodes = True; nt = w.node_tree; bg = nt.nodes["Background"]
     tc = nt.nodes.new("ShaderNodeTexCoord"); sp = nt.nodes.new("ShaderNodeSeparateXYZ"); ra = nt.nodes.new("ShaderNodeValToRGB")
-    ra.color_ramp.elements[0].position = .42; ra.color_ramp.elements[0].color = (.80, .62, .60, 1)
-    ra.color_ramp.elements[1].position = .85; ra.color_ramp.elements[1].color = (.20, .33, .62, 1)
+    ra.color_ramp.elements[0].position = .49; ra.color_ramp.elements[0].color = (.80, .62, .60, 1)
+    ra.color_ramp.elements[1].position = .72; ra.color_ramp.elements[1].color = (.20, .33, .62, 1)
     mp = nt.nodes.new("ShaderNodeMapRange"); mp.inputs[1].default_value = -1; mp.inputs[2].default_value = 1
     nt.links.new(tc.outputs["Generated"], sp.inputs[0]); nt.links.new(sp.outputs["Z"], mp.inputs[0]); nt.links.new(mp.outputs[0], ra.inputs[0]); nt.links.new(ra.outputs[0], bg.inputs[0])
     bg.inputs[1].default_value = .75

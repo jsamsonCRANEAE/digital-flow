@@ -25,7 +25,7 @@ add("idle", "time", 4.0, dict(     # breathing, a sniff of the air, easy tail
 
 T = dict(w=stance(.8, .58, .46, **paw) + [.55, -.86, .72, .0, 'a', .90, .74, .96, .67, 'a'], c=[0, 0, 'in', .45, 0, 'c', .62, .062, .84, .045])
 add("trot", "phase", 1.0, dict(    # neat diagonal pairs, springy back, nose steady
-    flw=T["w"], flc=T["c"], brw=shift(T["w"], .012, gain=.95), brc=shift(T["c"], .012), frw=shift(T["w"], .5), frc=shift(T["c"], .5), blw=shift(T["w"], .512, gain=.95), blc=shift(T["c"], .512),
+    flw=T["w"], flc=T["c"], brw=shift(T["w"], .012, gain=1.04), brc=shift(T["c"], .012), frw=shift(T["w"], .5), frc=shift(T["c"], .5), blw=shift(T["w"], .512, gain=1.04), blc=shift(T["c"], .512),
     y=[.12, -.018, .38, .024, .62, -.017, .88, .022], sq=[.12, -.050, .38, .040, .62, -.046, .88, .038],
     bz=[.18, .045, .68, -.045], by=[.02, -.06, .52, .06], bx=[.05, .025, .30, -.020, .55, .025, .80, -.020],
     hx=[.18, .02, .44, .10, .68, .02, .94, .10], hy=[.08, .05, .58, -.05], hz=[.26, -.05, .76, .05], hyo=[.18, -.014, .44, .012, .68, -.013, .94, .012],
@@ -36,7 +36,7 @@ hind = GB + [.27, -1.05, .38, -1.22, .52, -1.0, .72, .35, 'a', .88, 1.14, .96, .
 fore = GF + [.25, -.98, .36, -1.16, .47, -.95, .66, .25, 'a', .84, 1.28, .94, 1.02, 'a']
 hc = [0, 0, 'in', .19, 0, 'c', .34, .10, .60, .10, .84, .070]; fc = [0, 0, 'in', .18, 0, 'c', .30, .095, .60, .10, .82, .13]
 add("gallop", "phase", 1.0, dict(  # hind pair, long flight, fore pair, gathered flight
-    blw=hind, blc=hc, brw=shift(hind, .06), brc=shift(hc, .06), flw=shift(fore, .43), flc=shift(fc, .43), frw=shift(fore, .50), frc=shift(fc, .50),
+    blw=shift(hind, 0, gain=.9), blc=hc, brw=shift(hind, .06), brc=shift(hc, .06), flw=shift(fore, .43), flc=shift(fc, .43), frw=shift(fore, .50, gain=.9), frc=shift(fc, .50),
     y=[.0, .010, 'a', .10, -.030, .345, .070, .46, .010, 'a', .56, -.028, .84, .085], sq=[.11, -.075, .32, -.045, .40, -.050, .57, -.070, .82, .085],
     bx=[.04, .13, .22, .15, .36, .02, 'a', .54, -.20, .70, -.13, .86, .01, 'a'], bz=[.15, .04, .60, -.045], by=[.2, .05, .7, -.05],
     hx=[.08, -.10, .30, -.02, .42, .10, .60, .20, .80, .06], hyo=[.14, -.020, .36, .020, .60, -.030, .86, .022], hz=[.2, -.04, .7, .04], hy=[.25, -.04, .75, .04],

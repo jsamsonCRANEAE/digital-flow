@@ -1,6 +1,8 @@
 """Contact sheets: one Cycles render per clip and view, a row of puppets frozen at even steps through the clip.
 
     blender-python sheet.py OUT_DIR [clip ...]        kid clips by name, dog clips as dog/name
+    blender-python sheet.py OUT_DIR walk+throw        legs of one clip under the rest of another, as the game mixes them
+    blender-python sheet.py OUT_DIR all               one row per clip, joined into sheet_all.png
     COUNT=10 VIEWS=side,front W=1700 H=240 can be set in the environment
 """
 import json, math, os, sys, time
@@ -48,7 +50,7 @@ def strip(name):
             for id, x_ in p.o.items(): x_.hide_render = not p.rest[id]["show"]
             t = k / n if c["loop"] else k / (n - 1); up = 0.0; kw = {}
             if who == "kid":
-                if nm in ("windup", "aim"): kw["ball"] = 1.15
+                if nm.replace(" raw", "").split("+")[-1] in ("windup", "aim"): kw["ball"] = 1.15
                 if nm == "pack": kw["ball"] = min(1, max(0, (t - .24) * 2.2))
                 if nm in ("sip", "hold"): kw["mug"] = True
                 if nm == "angel": kw["lying"] = True
@@ -73,6 +75,31 @@ def strip(name):
     im.save(os.path.join(out, name.replace("/", "_") + ".png"))
 
 
+def layered(low, top, fix=True, secs=None):
+    """the game's mix while moving: legs from one clip, everything else from another. With fix, the legs are corrected for the
+    difference in body lean and height, which keeps the boots on the snow."""
+    a, b = M["kid"]["clips"][low], M["kid"]["clips"][top]; C = {c: i for i, c in enumerate(M["kid"]["channels"])}; rows = []
+    speed = {"walk": 3.3, "run": 5.6, "sneak": 1.7, "push": 2.7}[low]; T = b["len"] if b["mode"] == "time" else {"pack": .5, "windup": .75, "jump": .72}[top]
+    if b["loop"]: T = max(T, a["metres"] / speed)
+    for i in range(40):
+        t = T * i / 40; r = list(b["data"][min(int(t / T * b["n"]), b["n"] - 1)]); w = a["data"][int(t * speed / a["metres"] * a["n"]) % a["n"]]
+        for c in ("ll", "lly", "llz", "lr", "lry", "lrz"): r[C[c]] = w[C[c]]
+        if fix:
+            for l in ("ll", "lr"): r[C[l]] += w[C["bx"]] - r[C["bx"]]; r[C[l + "y"]] += (w[C["y"]] - r[C["y"]]) / (1 + r[C["sq"]])
+        rows.append(r)
+    M["kid"]["clips"]["%s+%s%s" % (low, top, "" if fix else " raw")] = {"mode": "time", "loop": False, "len": T, "n": 40, "data": rows}
+
+
+for nm in want:
+    if "+" in nm: layered(*nm.replace(" raw", "").split("+"), fix="raw" not in nm)
+if want == ["all"]:
+    want = []; SIDE = {"walk", "run", "sneak", "push", "jump", "pack", "throw", "windup", "duck", "land", "dog/trot", "dog/gallop", "dog/hop", "dog/dig", "dog/bark"}; ALL = True
+else: ALL = False
 names = want or list(M["kid"]["clips"]) + ["dog/" + k for k in M["dog"]["clips"]]
 for nm in names:
+    if ALL: VIEWS = ["side" if nm in SIDE else "front"]
     t = time.time(); strip(nm); print(nm, "%.1f s" % (time.time() - t), flush=True)
+if ALL:
+    rows = [Image.open(os.path.join(out, nm.replace("/", "_") + ".png")) for nm in names]; im = Image.new("RGB", (W, H * len(rows)))
+    for i, r in enumerate(rows): im.paste(r, (0, i * H))
+    im.save(os.path.join(out, "sheet_all.png"), optimize=True); print("sheet_all.png", im.size)

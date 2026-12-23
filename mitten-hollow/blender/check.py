@@ -78,7 +78,7 @@ for who in ("kid", "dog"):
         pop = np.abs(acc).max(0); k = np.argsort(-pop)[:2]; j = [int(np.abs(acc[:, q]).argmax()) for q in k]
         # boots
         F = feet(who, D, C); low = {l: w[:, :, 1].min(1) for l, w in F.items()}; sink = min(v.min() for v in low.values())
-        if name in ("sit", "sled", "sled_whee", "angel", "jump", "hop"): txt = ""
+        if name in ("sled", "sled_whee", "angel", "jump", "hop") or (who, name) == ("kid", "sit"): txt = ""      # nothing stands on the snow here
         else:
             txt = "low %+.3f" % sink
             if sink < -.0205: msg.append("SINK %.3f" % sink); bad += 1

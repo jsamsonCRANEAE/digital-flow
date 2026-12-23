@@ -13,24 +13,26 @@ from PIL import Image, ImageDraw, ImageFont
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import stage
+stage.PLAIN = True
 from core import HERE
 
 out, what = sys.argv[1], sys.argv[2]; frames = os.path.join(out, "frames"); os.makedirs(frames, exist_ok=True)
-FPS = 24; W, H = 640, 360; SPP = int(os.environ.get("SPP", 8)); THREADS = int(os.environ.get("THREADS", 3))
+FPS = 24; W, H = 640, 360; RW, RH = 576, 324; SPP = int(os.environ.get("SPP", 3)); THREADS = int(os.environ.get("THREADS", 3))      # rendered a little smaller, joined at 640 x 360
 M = stage.moves()
 SPEED = dict(walk=3.3, run=5.6, sneak=1.7, push=2.7, skate=4.45, trot=3.2, gallop=7.0)
 
 # (label, who, [(clip, seconds, playback speed)], camera yaw in degrees away from the character's nose, distance, options)
 SHOTS = [
-    ("idle", "kid", [("idle", 3.0, 1)], 32, 3.3, {}), ("idle_look", "kid", [("idle_look", 3.0, 1)], 20, 3.3, {}), ("idle_cold", "kid", [("idle_cold", 3.2, 1)], 38, 3.1, {}), ("idle_kick", "kid", [("idle_kick", 2.6, 1)], 60, 3.3, {}),
-    ("walk", "kid", [("walk", 2.4, 1)], 62, 3.6, {}), ("run", "kid", [("run", 2.2, 1)], 62, 3.8, {}), ("sneak", "kid", [("sneak", 2.2, 1)], 58, 3.4, {}), ("duck, crouch", "kid", [("idle", .4, 1), ("duck", .25, 1), ("crouch", 2.6, 1)], 40, 3.3, {}),
-    ("skate", "kid", [("skate", 3.0, 1)], 42, 3.9, {"ice": 1}), ("push", "kid", [("push", 2.2, 1)], 66, 4.0, {}), ("jump, land", "kid", [("idle", .3, 1), ("jump", .72, 1), ("land", .35, 1), ("idle", .25, 1), ("jump", .72, .5), ("land", .35, .5)], 48, 4.0, {}),
+    ("idle", "kid", [("idle", 2.6, 1)], 32, 3.3, {}), ("idle_look", "kid", [("idle_look", 3.0, 1)], 20, 3.3, {}), ("idle_cold", "kid", [("idle_cold", 3.2, 1)], 38, 3.1, {}), ("idle_kick", "kid", [("idle_kick", 2.6, 1)], 60, 3.3, {}),
+    ("walk", "kid", [("walk", 2.0, 1)], 62, 3.6, {}), ("run", "kid", [("run", 2.0, 1)], 62, 3.8, {}), ("sneak", "kid", [("sneak", 2.0, 1)], 58, 3.4, {}), ("duck, crouch", "kid", [("idle", .4, 1), ("duck", .25, 1), ("crouch", 2.35, 1)], 40, 3.3, {}),
+    ("skate", "kid", [("skate", 2.4, 1)], 42, 3.9, {"ice": 1}), ("push", "kid", [("push", 1.9, 1)], 66, 4.0, {}), ("jump, land", "kid", [("idle", .3, 1), ("jump", .72, 1), ("land", .35, 1), ("jump", .72, .5), ("land", .35, .5)], 48, 4.0, {}),
     ("pack", "kid", [("pack", .5, 1), ("pack", .5, 1), ("pack", .5, .5)], 44, 3.4, {}), ("windup, aim, throw", "kid", [("windup", .75, 1), ("aim", .8, 1), ("throw", .5, 1), ("idle", .15, 1)], 52, 3.7, {}), ("throw (slow)", "kid", [("aim", .25, 1), ("throw", .5, .25)], -58, 3.6, {}),
-    ("hit", "kid", [("idle", .35, 1), ("hit", .4, 1), ("idle", .3, 1), ("hit", .4, .4)], 40, 3.4, {}), ("plop", "kid", [("idle", .3, 1), ("plop", 1.15, 1), ("land", .2, 1), ("plop", 1.15, .7)], 46, 3.5, {}), ("point", "kid", [("point", .85, 1), ("idle", .1, 1), ("point", .85, 1)], 62, 3.5, {}),
-    ("cheer", "kid", [("cheer", 2.55, 1)], 22, 3.8, {}), ("laugh", "kid", [("laugh", 2.2, 1)], 35, 3.2, {}), ("wave", "kid", [("wave", 1.8, 1)], 14, 3.3, {}), ("sit", "kid", [("sit", 3.0, 1)], 42, 3.4, {}), ("hold, sip", "kid", [("hold", .7, 1), ("sip", 1.9, 1), ("hold", .4, 1)], 46, 3.1, {}),
-    ("sled", "kid", [("sled", 2.0, 1)], 52, 4.1, {"speed": 5.0}), ("sled_whee", "kid", [("sled_whee", 2.2, 1)], 38, 4.2, {"speed": 11.0}), ("angel", "kid", [("angel", 2.86, 1)], 0, 3.6, {"top": 1}),
-    ("dog idle", "dog", [("idle", 2.8, 1)], 40, 2.4, {}), ("dog trot", "dog", [("trot", 2.0, 1)], 64, 2.6, {}), ("dog gallop", "dog", [("gallop", 2.0, 1)], 66, 2.9, {}), ("dog hop", "dog", [("hop", .43, 1), ("idle", .3, 1), ("hop", .43, .5)], 52, 2.7, {}), ("dog bark", "dog", [("idle", .2, 1), ("bark", .36, 1), ("bark", .36, 1), ("idle", .3, 1), ("bark", .36, .5)], 48, 2.4, {}),
-    ("dog sit", "dog", [("sit", 2.6, 1)], 34, 2.4, {}), ("dog beg", "dog", [("beg", 2.4, 1)], 36, 2.6, {}), ("dog petted", "dog", [("petted", 2.2, 1)], 40, 2.3, {}), ("dog dig", "dog", [("dig", 1.8, 1)], 46, 2.4, {}), ("dog shake", "dog", [("idle", .2, 1), ("shake", .9, 1), ("idle", .2, 1), ("shake", .9, .5)], 42, 2.4, {}),
+    ("hit", "kid", [("idle", .35, 1), ("hit", .4, 1), ("idle", .3, 1), ("hit", .4, .4)], 40, 3.4, {}), ("plop", "kid", [("idle", .3, 1), ("plop", 1.15, 1), ("idle", .2, 1), ("plop", 1.15, .8)], 46, 3.5, {}), ("point", "kid", [("point", .85, 1), ("point", .85, 1)], 62, 3.5, {}),
+    ("cheer", "kid", [("cheer", 1.7, 1)], 22, 3.8, {}), ("laugh", "kid", [("laugh", 2.2, 1)], 35, 3.2, {}), ("wave", "kid", [("wave", 1.8, 1)], 14, 3.3, {}), ("sit", "kid", [("sit", 2.4, 1)], 42, 3.4, {}), ("hold, sip", "kid", [("hold", .4, 1), ("sip", 1.9, 1), ("hold", .3, 1)], 46, 3.1, {}),
+    ("sled", "kid", [("sled", 1.8, 1)], 52, 4.1, {"speed": 5.0}), ("sled_whee", "kid", [("sled_whee", 2.0, 1)], 38, 4.2, {"speed": 11.0}), ("angel", "kid", [("angel", 2.2, 1)], 0, 3.6, {"top": 1}),
+    ("dog idle", "dog", [("idle", 2.4, 1)], 40, 2.4, {}), ("dog trot", "dog", [("trot", 1.75, 1), ("trot", .5, .3)], 60, 2.4, {"spp": 6}), ("dog gallop", "dog", [("gallop", 1.7, 1), ("gallop", 3.4 / 7, .3)], 62, 2.6, {"spp": 6})      # whole strides, then two more slowed down
+   , ("dog hop", "dog", [("hop", .43, 1), ("idle", .3, 1), ("hop", .43, .5)], 52, 2.7, {}), ("dog bark", "dog", [("bark", .36, 1), ("bark", .36, 1), ("idle", .2, 1), ("bark", .36, .5)], 48, 2.4, {}),
+    ("dog sit", "dog", [("sit", 2.2, 1)], 34, 2.4, {}), ("dog beg", "dog", [("beg", 1.9, 1)], 36, 2.6, {}), ("dog petted", "dog", [("petted", 1.8, 1)], 40, 2.3, {}), ("dog dig", "dog", [("dig", 1.6, 1)], 46, 2.4, {}), ("dog shake", "dog", [("shake", .9, 1), ("shake", .9, .55)], 42, 2.4, {}),
 ]
 CLOSED = {"plop": (.17, .92), "sip": (.42, 1.45), "laugh": (0, .62), "hit": (.02, .2), "angel": (0, 9)}
 
@@ -49,12 +51,13 @@ if what == "movie":
     k = 0
     for i in range(TOTAL):
         while k + 1 < len(starts) and starts[k + 1] <= i: k += 1
-        im = Image.open(os.path.join(frames, "%04d.png" % i)).convert("RGB"); d = ImageDraw.Draw(im)
-        d.text((17, H - 39), SHOTS[k][0], fill=(255, 255, 255), font=font, stroke_width=3, stroke_fill=(52, 44, 74)); ff.stdin.write(im.tobytes())
+        im = Image.open(os.path.join(frames, "%04d.png" % i)).convert("RGB").resize((W, H), Image.LANCZOS); d = ImageDraw.Draw(im)
+        parts = SHOTS[k][2]; slow = len(parts) == 2 and parts[0][0] == parts[1][0] and parts[1][2] < .5 and (i - starts[k]) / FPS >= parts[0][1]
+        d.text((17, H - 39), SHOTS[k][0] + (" (slow)" if slow else ""), fill=(255, 255, 255), font=font, stroke_width=3, stroke_fill=(52, 44, 74)); ff.stdin.write(im.tobytes())
     ff.stdin.close(); ff.wait(); print("reel.mp4", TOTAL / FPS, "s", os.path.getsize(os.path.join(out, "reel.mp4")) // 1000, "kB"); sys.exit()
 
 # ------------------------------------------------------------------ the set
-sc = stage.winter((W, H), SPP, THREADS, 3); sc.render.fps = FPS; sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .30; sc.cycles.use_animated_seed = True
+sc = stage.winter((RW, RH), SPP, THREADS, 2); sc.cycles.denoising_quality = "FAST"; sc.cycles.denoising_prefilter = "FAST"; sc.render.fps = FPS; sc.render.use_motion_blur = True; sc.render.image_settings.compression = 5; sc.render.motion_blur_shutter = .30; sc.cycles.use_animated_seed = True
 key = stage.light("SUN", "key", (-3, -4, 4.2), (0, 0, 0), 3.4, (1, .88, .74), angle=.12)
 col = sc.collection; rng = random.Random(4)
 snow = stage.ground(220); ice = stage.ground(220, ice=True, z=.004); ice.data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = .16
@@ -82,15 +85,26 @@ def pine(seed):
     return boxes("pine", g, stage.material("needle", (.045, .115, .085), .9)), boxes("pinesnow", s, stage.material("snowcap", (.86, .90, .97), .8))
 
 
-pines = [pine(i) for i in range(3)]; clump = boxes("clump", [((0, 0, .03), (.30, .22, .10)), ((.09, .05, .07), (.16, .14, .10)), ((-.10, -.03, .04), (.14, .16, .08))], stage.material("snowcap"))
+pines = [pine(i) for i in range(3)]; clump = boxes("clump", [((0, 0, .03), (.30, .22, .10)), ((.09, .05, .07), (.16, .14, .10)), ((-.10, -.02, .03), (.14, .16, .08))], stage.material("snowcap"))
+scenery = {}
+
+
+def scatter(me, at, k, rz):
+    """everything that never moves ends up in one mesh per material, so a frame has little to synchronise"""
+    v, f = scenery.setdefault(me.materials[0].name, ([], [])); o = len(v); c, s_ = math.cos(rz) * k, math.sin(rz) * k
+    v += [(at[0] + p.co.x * c - p.co.y * s_, at[1] + p.co.x * s_ + p.co.y * c, at[2] + p.co.z * k) for p in me.vertices]; f += [tuple(o + i for i in p.vertices) for p in me.polygons]
+
+
 RUN = 34.0            # shots that travel run along +Y in Blender (the game's -Z)
 for i in range(120):
     side = -1 if i % 2 else 1; x = side * (rng.uniform(5.4, 13) if side > 0 else rng.uniform(3.6, 12)); y = rng.uniform(-14, RUN + 16); g, s = pines[i % 3]; k = rng.uniform(.8, 1.35); rz = rng.uniform(0, 6)
-    for me in (g, s): o = obj("p", me, (x, y, 0), k); o.rotation_euler = (0, 0, rz)
+    for me in (g, s): scatter(me, (x, y, 0), k, rz)
 for i in range(170):
-    x = rng.choice([-1, 1]) * rng.uniform(.75, 4.5); o = obj("c", clump, (x, rng.uniform(-10, RUN + 10), rng.uniform(-.05, 0)), rng.uniform(.4, 1.5)); o.rotation_euler = (0, 0, rng.uniform(0, 6))
+    x = rng.choice([-1, 1]) * rng.uniform(.75, 4.5); scatter(clump, (x, rng.uniform(-10, RUN + 10), rng.uniform(-.05, 0)), rng.uniform(.4, 1.5), rng.uniform(0, 6))
+for mat, (v, f) in scenery.items():
+    me = bpy.data.meshes.new(mat); me.from_pydata(v, [], f); me.materials.append(bpy.data.materials[mat]); obj(mat, me)
 kid, dog, sled = stage.Puppet("kid"), stage.Puppet("dog"), stage.Puppet("sled")
-log = boxes("log", [((0, 0, .165), (.95, .33, .20)), ((0, 0, .165), (.95, .20, .33)), ((0, 0, .165), (.95, .28, .28))], stage.material("log", (.20, .10, .06), .9)); log = obj("log", log)
+log = boxes("log", [((0, 0, .165), (.94, .33, .20)), ((0, 0, .165), (.95, .20, .33)), ((0, 0, .165), (.96, .28, .28))], stage.material("log", (.20, .10, .06), .9)); log = obj("log", log)
 bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=1); big = bpy.context.object; big.data.materials.append(stage.material("snow")); big.modifiers.new("v", "REMESH"); big.modifiers["v"].mode = "BLOCKS"; big.modifiers["v"].octree_depth = 4; big.modifiers["v"].scale = .95
 bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=.085); shot = bpy.context.object; shot.data.materials.append(stage.material("snowcap")); shot.modifiers.new("v", "REMESH"); shot.modifiers["v"].mode = "BLOCKS"; shot.modifiers["v"].octree_depth = 3
 bits = [obj("bit", boxes("bit", [((0, 0, 0), (1, 1, 1))], stage.material("snowcap"))) for _ in range(34)]
@@ -113,7 +127,7 @@ def state(sh, t):
     for i, (clip, sec, k) in enumerate(parts):
         d = sec / k
         if t < t0 + d or i == len(parts) - 1:
-            lt = (t - t0) * k; row, u = row_at(who, clip, lt); joined = i and (parts[i - 1][0], clip) in {("windup", "aim"), ("aim", "throw"), ("jump", "land"), ("duck", "crouch"), ("pack", "pack"), ("throw", "idle"), ("hold", "sip"), ("sip", "hold"), ("plop", "land")}
+            lt = (t - t0) * k; row, u = row_at(who, clip, lt); joined = i and (parts[i - 1][0], clip) in {("windup", "aim"), ("aim", "throw"), ("jump", "land"), ("duck", "crouch"), ("pack", "pack"), ("throw", "idle"), ("hold", "sip"), ("sip", "hold"), ("plop", "land"), ("trot", "trot"), ("gallop", "gallop")}
             if i and not joined and t - t0 < .09:
                 p = parts[i - 1]; prev, _ = row_at(who, p[0], p[1]); f = (t - t0) / .09; f = f * f * (3 - 2 * f); row = prev * (1 - f) + row * f
             return clip, lt, u, row, i
@@ -137,7 +151,7 @@ def dress(sh, k):
     onsled = bool(main & {"sled", "sled_whee"})
     if onsled:
         for o in sled.o.values(): o.hide_render = False
-    log.hide_render = "sit" not in main; big.hide_render = "push" not in main; shot.hide_render = "throw" not in main; ice.hide_render = not op.get("ice"); snow.hide_render = bool(op.get("ice"))
+    log.hide_render = not ("sit" in main and who == "kid"); big.hide_render = "push" not in main; shot.hide_render = "throw" not in main; ice.hide_render = not op.get("ice"); snow.hide_render = bool(op.get("ice"))
     v = op.get("speed", SPEED.get(parts[0][0], 0.0)); y0 = 0.0 if v else 8.0 + (k * 3.7) % 12
     if v > 9: y0 = -4
     return main, onsled, v, y0
@@ -146,6 +160,7 @@ def dress(sh, k):
 def pose(sh, k, info, t, f):
     """set and key everything at frame f for shot time t"""
     main, onsled, v, y0 = info; label, who, parts, yaw, dist, op = sh; clip, lt, u, row, _ = state(sh, t); pup = kid if who == "kid" else dog; C = {c: i for i, c in enumerate(pup.C)}
+    if clip in ("trot", "gallop"): t = lt + (parts[0][1] if _ else 0)      # slowed: the ground and the thrown snow slow down too
     fwd = y0 + v * t; up = 0.0; kw = {}
     if clip == "jump": q = min(lt, .72); up = 4.68 * q - 6.5 * q * q
     if clip == "hop": q = min(lt, .43); up = 3.0 * q - 6.98 * q * q
@@ -165,7 +180,7 @@ def pose(sh, k, info, t, f):
     pup.place(0, up, -fwd, 0); pup.pose(row, **kw)
     if onsled: sled.place(0, row[C["sq"]] * -.05, -fwd, 0)
     moving = [pup.root, cam] + [o for o in pup.o.values()] + ([sled.root] if onsled else [])
-    if "sit" in main: log.location = (0, y0, 0)
+    if "sit" in main and who == "kid": log.location = (0, y0, 0)
     if "push" in main:
         r = .40; big.scale = (r,) * 3; big.location = (0, fwd + .34 + r, r * .92); big.rotation_mode = "XYZ"; big.rotation_euler = (-v * t / r, .4, .3); moving.append(big)
     if "throw" in main:
@@ -191,8 +206,8 @@ def pose(sh, k, info, t, f):
                     else: o = (.16 * math.cos(a), y0 + .16 * math.sin(a) - (.12 if "plop" in main else 0), .03); m = q.uniform(.7, 1.9) * (.6 if kind == "small" else 1); vel = (m * math.cos(a), m * math.sin(a), q.uniform(.5, 1.6))
                     b.location = (o[0] + vel[0] * age, o[1] + vel[1] * age, max(0.0, o[2] + vel[2] * age - 4.6 * age * age)); b.scale = (s * min(1, 3.0 * (1 - age / .7)),) * 3
         b.rotation_euler = (i + t * 5, i * 2, t * 4); moving.append(b)
-    a = math.radians(yaw + 3.0 * math.sin(t * .6 + k)); hgt = (.62 if who == "kid" else .36) + (.10 if onsled or "sit" in main else 0) + (.22 if "jump" in main else 0) * 1; near = Vector((0, fwd, hgt))
-    if op.get("top"): cam.location = (.5, y0 - 1.1, 3.2); stage.aim(cam, (0, y0 - .05 - .05, 0))
+    a = math.radians(yaw + 3.0 * math.sin(t * .6 + k)); hgt = (.62 if who == "kid" else .36) + (.10 if onsled or label == "sit" else 0) + .06 + (.12 if "jump" in main else .06 if "hop" in main else 0); near = Vector((0, fwd, hgt + (up * .6 if clip in ("jump", "hop") else 0)))
+    if op.get("top"): cam.location = (.35, y0 + 1.38, 3.15); stage.aim(cam, (0, y0 - .10, 0))
     else: cam.location = near + Vector((math.sin(a) * dist, math.cos(a) * dist, .42 + .04 * dist)); stage.aim(cam, near + Vector((0, 0, .02)))
     cam.data.dof.focus_distance = (cam.location - near).length if not op.get("top") else 3.2
     back = Vector((-math.sin(a - .75) * 2.3, -math.cos(a - .75) * 2.3, 1.5)) if not op.get("top") else Vector((-2, 1.5, 1.0)); rim.location = near + back; stage.aim(rim, near + Vector((0, 0, .15)))
@@ -206,20 +221,21 @@ def pose(sh, k, info, t, f):
 from mathutils import Vector
 
 lo = int(sys.argv[3]) if len(sys.argv) > 3 else 0; hi = int(sys.argv[4]) if len(sys.argv) > 4 else len(SHOTS) - 1
-stills = os.environ.get("STILLS")      # "8" = render only every 8th frame, for a quick look
+stills = os.environ.get("STILLS")      # ".2,.6" = only the frames at 20% and 60% of each shot, for a quick look
 if os.environ.get("NOBLUR"): sc.render.use_motion_blur = False
 if os.environ.get("DN") == "0": sc.cycles.use_denoising = False
 if os.environ.get("DN") == "F": sc.cycles.denoising_quality = "FAST"; sc.cycles.denoising_prefilter = "FAST"
 if os.environ.get("DN") == "N": sc.cycles.denoising_quality = "FAST"; sc.cycles.denoising_input_passes = "RGB"; sc.cycles.denoising_prefilter = "NONE"
+if os.environ.get("DB"): sc.cycles.diffuse_bounces = int(os.environ["DB"])
 if os.environ.get("NODOF"): cam.data.dof.use_dof = False
 if os.environ.get("NOPERSIST"): sc.render.use_persistent_data = False
-tp = tr = 0.0
+tp = tr = 0.0; PART, PARTS = [int(q) for q in os.environ.get("PART", "0/1").split("/")]      # several processes can share the work: PART=0/3, 1/3, 2/3
 for k in range(lo, hi + 1):
-    sh = SHOTS[k]; info = dress(sh, k); n = round(length(sh[2]) * FPS); t0 = time.time(); done = 0
+    sh = SHOTS[k]; info = dress(sh, k); sc.cycles.samples = max(SPP, sh[5].get("spp", 0)); n = round(length(sh[2]) * FPS); t0 = time.time(); done = 0
     for i in range(n):
         path = os.path.join(frames, "%04d.png" % (starts[k] + i))
-        if stills and i % int(stills) != int(stills) // 2: continue
-        if os.path.exists(path) and not stills: continue
+        if stills and i not in [round(n * float(q)) for q in stills.split(',')]: continue
+        if (starts[k] + i) % PARTS != PART or (os.path.exists(path) and not stills): continue
         obs = []; a_ = time.time()
         for f, dt in ((1, -1), (2, 0), (3, 1)): obs = pose(sh, k, info, max(0.0, (i + dt) / FPS), f)
         pose(sh, k, info, i / FPS, 2)       # leaves visibility as it is on this frame

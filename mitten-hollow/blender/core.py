@@ -117,6 +117,8 @@ def holder():
 def make_action(name, keys, length, loop, default="c"):
     """One Blender action per clip, one F-curve per control channel; loops get a Cycles modifier."""
     ob = holder()
+    old = bpy.data.actions.get(name)
+    if old: bpy.data.actions.remove(old)      # a clip that is keyed again, to join its neighbour, replaces its first version
     act = bpy.data.actions.new(name); act.use_fake_user = True
     ob.animation_data_create(); ob.animation_data.action = act
     curves = {}

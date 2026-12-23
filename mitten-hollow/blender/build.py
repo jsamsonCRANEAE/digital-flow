@@ -1,6 +1,7 @@
 """Key poses -> Blender F-curves -> solved boots -> ../baked/moves.json
 
-    /path/to/blender-python build.py            # any Python with the bpy module (Blender 5.x)
+    /path/to/blender-python build.py                    # any Python with the bpy module (Blender 5.x)
+    /path/to/blender-python build.py --blend x.blend    # also saves the F-curves, one action per clip, to look at in Blender
 """
 import json, os, sys, time
 
@@ -26,6 +27,10 @@ def main():
     with open(tmp, "w") as f: f.write(text)
     os.replace(tmp, OUT)                # never leaves the game a half-written file
     print("moves.json %.0f kB, %d kid clips, %d dog clips, %.1f s" % (os.path.getsize(OUT) / 1e3, len(clips_kid.CLIPS), len(clips_dog.CLIPS), time.time() - t0))
+    if "--blend" in sys.argv:
+        from core import holder
+        bpy.context.scene.collection.objects.link(holder()); bpy.context.scene.render.fps = FPS
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(sys.argv[sys.argv.index("--blend") + 1]), compress=True)
 
 
 main()
