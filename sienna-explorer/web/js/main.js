@@ -6,6 +6,7 @@ import { Look } from './look.js';
 import { UI, $ } from './ui.js';
 import { Shop } from './shop.js';
 import { Trace } from './trace.js';
+import { Lab } from './lab.js';
 import { STORIES, VIEWS } from './stories.js';
 import SIZES from './sizes.js';
 
@@ -78,6 +79,8 @@ async function boot() {
   scene.add(shop.group);
   look.stage.push(shop.group);
   const trace = app.trace = new Trace(app);
+  app.stage = look.stage;
+  const lab = app.lab = new Lab(app);
   app.lamps = [-2.4, .3, 3, 5.7].flatMap(x => [-2.55, 0, 2.55].map(y => [x, y, 4.665]));
   app.windows = [...[-4.4, -1.6, 1.2, 4].map(x => [[x + .95, 5.15, 4], 1.9, 1.3, [0, -1, 0]]), ...[1.5, 2.1].map(z => [[-5.56, 0, z], 4.5, .52, [1, 0, 0]])];
   Object.defineProperty(app, 'version', { get: () => `${van.rev} ${shop.rev} ${shop.on} ${app.wear} ${app.paint}` });
@@ -94,6 +97,7 @@ async function boot() {
     camera.setViewOffset(w, H, side / 2, sheet * .46, w, H);
     camera.updateProjectionMatrix();
     look.resize(w, H, pr);
+    lab.resize();
     app.touch();
   };
 
@@ -200,7 +204,7 @@ async function boot() {
   };
   let press = null;
   canvas.addEventListener('pointerdown', e => { press = [e.clientX, e.clientY, performance.now()]; canvas.focus({ preventScroll: true }); if (ui.hintShown) ui.hintDrag = true; });
-  canvas.addEventListener('pointerup', e => { if (press && Math.hypot(e.clientX - press[0], e.clientY - press[1]) < 6 && performance.now() - press[2] < 500) app.pick(e.clientX, e.clientY); press = null; });
+  canvas.addEventListener('pointerup', e => { if (press && Math.hypot(e.clientX - press[0], e.clientY - press[1]) < 6 && performance.now() - press[2] < 500) (lab.on ? lab : app).pick(e.clientX, e.clientY); press = null; });
 
   // ---- stories ---------------------------------------------------------------------------------------------------
   app.start = id => {
@@ -254,7 +258,7 @@ async function boot() {
     ui.draw();
     if (!quiet) app.goTo('overview');
   };
-  app.style = k => { look.style = k; canvas.classList.toggle('photo', k === 'photo'); app.touch(); ui.draw(); };
+  app.style = k => { look.style = k; canvas.classList.toggle('photo', k === 'photo'); document.body.classList.toggle('ink', k === 'ink'); app.touch(); ui.draw(); };
   app.setWear = v => { app.wear = v; wear.value = v; app.touch(); };
 
   // ---- hint and joystick --------------------------------------------------------------------------------------------
@@ -280,7 +284,7 @@ async function boot() {
   stick.addEventListener('pointerdown', e => { sid = e.pointerId; stick.setPointerCapture(sid); move(e); if (!hinted) endHint(); });
   stick.addEventListener('pointermove', move);
   for (const t of ['pointerup', 'pointercancel']) stick.addEventListener(t, e => { if (e.pointerId === sid) { sid = null; mover.stick = { x: 0, y: 0 }; stick.firstElementChild.style.transform = ''; } });
-  addEventListener('keydown', e => { if (!hinted && /Key[WASD]/.test(e.code)) endHint(); if (e.key === 'Escape' && !$('#cinema').open) { if (van.selected) app.select(null); } if (e.code === 'KeyE' && shop.on && ui.tab === 'wrench' && van.selected && !/INPUT|SELECT/.test(e.target.tagName)) shop.doOne(van.selected); });
+  addEventListener('keydown', e => { if (!hinted && /Key[WASD]/.test(e.code)) endHint(); if (lab.on) { if (e.key === 'Escape' && !$('#cinema').open) lab.up(); return; } if (e.key === 'Escape' && !$('#cinema').open) { if (van.selected) app.select(null); } if (e.code === 'KeyE' && shop.on && ui.tab === 'wrench' && van.selected && !/INPUT|SELECT/.test(e.target.tagName)) shop.doOne(van.selected); });
 
   mover.onMode = () => { ui?.sync(); hint(); };
   let ui = null;
@@ -302,6 +306,7 @@ async function boot() {
   app.frame = now => {
     const dt = Math.max(0, Math.min(.05, (now - last) / 1000));
     last = now;
+    if (lab.on) { lab.frame(dt); return; }
     const work = shop.step(dt), a = van.step(dt), b = mover.step(dt);
     if (work || a || b) shop.place();
     if (app.after) app.after();

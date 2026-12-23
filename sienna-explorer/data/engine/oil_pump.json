@@ -1,0 +1,413 @@
+{
+ "id": "oil_pump",
+ "name": "Oil pump",
+ "applies": "RM917E and RM915E describe the 1MZ-FE in the 2002 Camry (no VVT-i). Whether the Sienna VVT-i pump has a larger rotor is not confirmed.",
+ "pieces": [
+  {
+   "id": "body",
+   "name": "Oil pump body",
+   "toyota": "Oil pump body",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Closes the front of the block, holds the rotors and the front crank seal.",
+   "look": "Wide arch-shaped casting as broad as the block, flat bottom flange that carries the front of the oil pan, and a tall forked arm at the upper right (seen from the front) with two large bolt eyes. Round seal bore in the center on the front; on the back a round rotor pocket inside a raised frame with ten screw holes, crescent-shaped inlet and outlet ports, and an oval flange with two studs at the bottom where the oil strainer bolts on. The relief valve bore opens beside the rotor pocket.",
+   "src": "RM917E 14-14, 17-1, 17-2"
+  },
+  {
+   "id": "cover",
+   "name": "Oil pump cover",
+   "toyota": "Oil pump cover",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel or aluminum plate",
+   "about": "Closes the rotor pocket from the back.",
+   "look": "Flat plate cut to the shape of the frame, big center hole for the crank, ten screw holes round the edge.",
+   "src": "RM917E 17-1, 17-2"
+  },
+  {
+   "id": "cover_screw",
+   "name": "Pump cover screw",
+   "toyota": "Screw",
+   "qty": 10,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the cover.",
+   "look": "Small countersunk or pan-head screws.",
+   "src": "RM917E 17-2"
+  },
+  {
+   "id": "rotor_drive",
+   "name": "Inner (drive) rotor",
+   "toyota": "Drive rotor",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Side clearance",
+     "value": "0.03-0.09",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 17-2"
+    },
+    {
+     "label": "Side clearance",
+     "value": "0.15",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 17-2"
+    },
+    {
+     "label": "Tip clearance to outer rotor",
+     "value": "0.11-0.24",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 17-1"
+    },
+    {
+     "label": "Tip clearance to outer rotor",
+     "value": "0.35",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 17-1"
+    }
+   ],
+   "material": "sintered steel",
+   "about": "Turned directly by the crank; its lobes squeeze oil round.",
+   "look": "Thick gear-like ring with about 10 rounded lobes (counted from the drawing). Bore has small lugs that fit the flats of the crank snout. A dot mark on the face goes toward the cover.",
+   "src": "RM917E 17-1, 17-2"
+  },
+  {
+   "id": "rotor_driven",
+   "name": "Outer (driven) rotor",
+   "toyota": "Driven rotor",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Body clearance",
+     "value": "0.125-0.162",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 17-2"
+    },
+    {
+     "label": "Body clearance",
+     "value": "0.30",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 17-2"
+    }
+   ],
+   "material": "sintered steel",
+   "about": "Spins off-center around the inner rotor.",
+   "look": "Ring, smooth and round outside, wavy inside with one more lobe space than the inner rotor. About 1.15 times the inner rotor diameter in the drawing. Dot mark toward the cover.",
+   "src": "RM917E 17-1, 17-2"
+  },
+  {
+   "id": "relief_valve",
+   "name": "Relief valve",
+   "toyota": "Oil pump relief valve",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Opens to dump oil when pressure gets too high.",
+   "look": "Small hollow piston like a thimble with a groove near the open end; falls into its bore under its own weight when oiled.",
+   "src": "RM917E 17-1"
+  },
+  {
+   "id": "relief_spring",
+   "name": "Relief valve spring",
+   "toyota": "Spring",
+   "qty": 1,
+   "sizes": [],
+   "material": "spring steel",
+   "about": "Sets the pressure at which the valve opens.",
+   "look": "Coil spring that fits inside the hollow valve.",
+   "src": "RM917E 17-1"
+  },
+  {
+   "id": "relief_plug",
+   "name": "Relief valve plug",
+   "toyota": "Plug",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Closes the bore and holds the spring.",
+   "look": "Threaded plug.",
+   "src": "RM917E 17-2"
+  },
+  {
+   "id": "front_seal",
+   "name": "Front crank oil seal",
+   "toyota": "Oil pump seal",
+   "qty": 1,
+   "sizes": [],
+   "material": "rubber lip on a steel ring",
+   "about": "Keeps oil in where the crank snout comes out.",
+   "look": "Ring pressed in from the front until flush with the body edge; lip toward the engine.",
+   "src": "RM917E 14-13; RM915E 17-16"
+  },
+  {
+   "id": "oring",
+   "name": "Oil pump O-ring",
+   "toyota": "O-ring",
+   "qty": 1,
+   "sizes": [],
+   "material": "rubber",
+   "about": "Seals the oil passage between pump and block.",
+   "look": "Small O-ring in a counterbore on the front of the block, low on the left bank side. Always new.",
+   "src": "RM917E 14-14"
+  },
+  {
+   "id": "bolt_10",
+   "name": "Pump bolt, 10 mm head",
+   "toyota": "Bolt",
+   "qty": 6,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the pump.",
+   "look": "Hex flange bolt, smallest of the three sizes.",
+   "src": "RM917E 14-14; RM1088E 14-23"
+  },
+  {
+   "id": "bolt_12",
+   "name": "Pump bolt, 12 mm head",
+   "toyota": "Bolt",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the pump.",
+   "look": "Hex flange bolt.",
+   "src": "RM917E 14-14; RM1088E 14-23"
+  },
+  {
+   "id": "bolt_14",
+   "name": "Pump bolt, 14 mm head",
+   "toyota": "Bolt",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the pump arm.",
+   "look": "Largest of the nine bolts.",
+   "src": "RM917E 14-14; RM1088E 14-23"
+  }
+ ],
+ "take_apart": [
+  {
+   "do": "Undo the 9 bolts",
+   "pieces": [
+    "bolt_10",
+    "bolt_12",
+    "bolt_14"
+   ],
+   "tool": "10, 12 and 14 mm sockets",
+   "care": "Note where each size goes",
+   "src": "RM917E 14-10"
+  },
+  {
+   "do": "Pry the pump off between body and main cap, slide it off the crank snout",
+   "pieces": [
+    "body"
+   ],
+   "tool": "screwdriver",
+   "care": "Pry only where there is no sealing face",
+   "src": "RM917E 14-10"
+  },
+  {
+   "do": "Pick the O-ring out of the block",
+   "pieces": [
+    "oring"
+   ],
+   "tool": "pick",
+   "care": "Discard",
+   "src": "RM917E 14-10"
+  },
+  {
+   "do": "Pry out the front crank seal",
+   "pieces": [
+    "front_seal"
+   ],
+   "tool": "screwdriver",
+   "care": "Do not scratch the bore",
+   "src": "RM917E 14-10"
+  },
+  {
+   "do": "Unscrew the relief valve plug and shake out spring and valve",
+   "pieces": [
+    "relief_plug",
+    "relief_spring",
+    "relief_valve"
+   ],
+   "tool": "wrench",
+   "care": "",
+   "src": "RM917E 17-1"
+  },
+  {
+   "do": "Undo the 10 screws and lift off the cover",
+   "pieces": [
+    "cover_screw",
+    "cover"
+   ],
+   "tool": "screwdriver",
+   "care": "",
+   "src": "RM917E 17-1"
+  },
+  {
+   "do": "Lift out the inner rotor and the outer rotor",
+   "pieces": [
+    "rotor_drive",
+    "rotor_driven"
+   ],
+   "tool": "fingers",
+   "care": "They are a matched pair; note which face is up",
+   "src": "RM917E 17-1"
+  }
+ ],
+ "put_together": [
+  {
+   "do": "Oil the rotors and set them in the body with both marks facing the cover",
+   "pieces": [
+    "rotor_driven",
+    "rotor_drive",
+    "body"
+   ],
+   "tool": "fingers",
+   "care": "",
+   "src": "RM917E 17-2"
+  },
+  {
+   "do": "Fit the cover",
+   "pieces": [
+    "cover",
+    "cover_screw"
+   ],
+   "tool": "screwdriver bit, torque wrench",
+   "torque": {
+    "nm": 10
+   },
+   "care": "",
+   "src": "RM917E 17-2"
+  },
+  {
+   "do": "Oil the relief valve, drop in valve then spring, and fit the plug",
+   "pieces": [
+    "relief_valve",
+    "relief_spring",
+    "relief_plug"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 24
+   },
+   "care": "",
+   "src": "RM917E 17-2"
+  },
+  {
+   "do": "Tap in a new front seal flush with the body edge, grease the lip",
+   "pieces": [
+    "front_seal"
+   ],
+   "tool": "seal driver 09223-00010, hammer",
+   "care": "Keep it square",
+   "src": "RM917E 14-13; RM915E 17-16"
+  },
+  {
+   "do": "Oil a new O-ring and set it on the block",
+   "pieces": [
+    "oring"
+   ],
+   "tool": "fingers",
+   "care": "",
+   "src": "RM917E 14-14"
+  },
+  {
+   "do": "Slide the pump on so its teeth engage the crank, then fit the 9 bolts",
+   "pieces": [
+    "body",
+    "bolt_10",
+    "bolt_12",
+    "bolt_14"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "order": "Evenly in several passes. 10 mm heads 8.0, 12 mm heads 20, 14 mm head 43 N·m",
+   "seal": "Sealant bead 2-3 mm along the inner side of the bolt holes (08826-00080)",
+   "care": "Fit within 3 minutes, no oil for 2 hours",
+   "src": "RM917E 14-14",
+   "torques": [
+    {
+     "pieces": [
+      "bolt_10"
+     ],
+     "nm": 8.0
+    },
+    {
+     "pieces": [
+      "bolt_12"
+     ],
+     "nm": 20
+    },
+    {
+     "pieces": [
+      "bolt_14"
+     ],
+     "nm": 43
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "what": "Rotor side clearance",
+   "how": "Straight edge across the body, feeler gauge",
+   "standard": "0.03-0.09",
+   "limit": "0.15",
+   "unit": "mm",
+   "src": "RM917E 17-2"
+  },
+  {
+   "what": "Rotor tip clearance",
+   "how": "Feeler gauge between lobe tips",
+   "standard": "0.11-0.24",
+   "limit": "0.35",
+   "unit": "mm",
+   "src": "RM917E 17-1"
+  },
+  {
+   "what": "Outer rotor to body clearance",
+   "how": "Feeler gauge",
+   "standard": "0.125-0.162",
+   "limit": "0.30",
+   "unit": "mm",
+   "src": "RM917E 17-2"
+  },
+  {
+   "what": "Relief valve",
+   "how": "Oiled valve must fall into its bore by its own weight",
+   "standard": "",
+   "limit": "",
+   "unit": "",
+   "src": "RM917E 17-1"
+  },
+  {
+   "what": "Oil pressure at idle / 3000 rpm",
+   "how": "Gauge in the pressure switch hole",
+   "standard": "29 or more / 294-539",
+   "limit": "",
+   "unit": "kPa",
+   "src": "RM915E 17-11"
+  }
+ ],
+ "drawings": [
+  "RM917E 17-1, 17-2",
+  "RM917E 14-10, 14-13, 14-14",
+  "RM915E 17-16, 17-17",
+  "RM1088E 14-23 (3MZ-FE bolt positions)"
+ ],
+ "doubts": [
+  "The split of the 9 bolts into 6 + 2 + 1 is read from the 3MZ-FE drawing (RM1088E 14-23). The 1MZ-FE manual gives the three torques but no count per size.",
+  "Rotor diameters, rotor thickness, lobe count and relief spring size are not printed in any source; lobe count is read from a drawing.",
+  "Front seal size not found."
+ ]
+}

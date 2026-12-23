@@ -1,0 +1,869 @@
+{
+ "id": "block",
+ "name": "Cylinder block",
+ "applies": "RM917E and NCF209E describe the 1MZ-FE in the 2002 Camry (no VVT-i). RM1088E shows the 3.3 L 3MZ-FE block, whose layout matches but whose bore is 92.0 mm. The Sienna block is expected to be the same as the Camry block; no Sienna page was found.",
+ "pieces": [
+  {
+   "id": "block",
+   "name": "Cylinder block",
+   "toyota": "Cylinder block sub-assy",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Bank angle",
+     "value": "60",
+     "unit": "deg",
+     "kind": "nominal",
+     "src": "NCF209E EG-51"
+    },
+    {
+     "label": "Bank offset (left bank sits rearward of right bank)",
+     "value": "36.6",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-51"
+    },
+    {
+     "label": "Bore pitch",
+     "value": "105.5",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-51"
+    },
+    {
+     "label": "Bore",
+     "value": "87.500-87.512",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-52"
+    },
+    {
+     "label": "Bore",
+     "value": "87.52",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-52"
+    },
+    {
+     "label": "Main bearing bore",
+     "value": "66.000-66.016",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-60"
+    },
+    {
+     "label": "Deck flatness",
+     "value": "0.05",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-51"
+    },
+    {
+     "label": "Overall length (scaled from drawing)",
+     "value": "about 385",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-62 (scaled)"
+    },
+    {
+     "label": "Width across the deck corners (scaled from drawing)",
+     "value": "about 350-385",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-62 (scaled)"
+    },
+    {
+     "label": "Crank center up to top of the V tray (scaled from drawing)",
+     "value": "about 230-240",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-62 (scaled)"
+    },
+    {
+     "label": "Crank center down to the pan face (scaled from drawing)",
+     "value": "about 75-78",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-62 (scaled)"
+    }
+   ],
+   "material": "cast aluminum alloy, as-cast light gray with machined faces",
+   "about": "The body of the engine: holds the liners, crank and everything bolted to it.",
+   "look": "Short deep-skirt V6 block; the skirt runs well below the crank center. Two decks at 60 degrees with three bores each; the right bank sits 36.6 mm further forward than the left. Between the banks a long rectangular walled tray with a rounded front end and nine small threaded bosses round its rim is the water jacket cover seat (water inlet housing sits here); two threaded bosses inside the V take the knock sensors. Front face: a big round water pump scroll high in the center with a round port each side, and ribs fanning down to an arch over the crank. Rear face: tall bell housing arch with six small bolt holes round the crank opening for the seal retainer. Right side has a square water jacket opening frame near the front and an A-shaped raised rib frame at the middle; left side carries the round oil filter seat and a two-stud oval water opening. Deck face shows long curved water slots around each bore and eight head bolt holes per bank. Oil passages and drain slots at the ends of each deck.",
+   "src": "NCF209E EG-51; RM917E 14-61 to 14-63; RM1088E 14-58, 14-59"
+  },
+  {
+   "id": "liner",
+   "name": "Cylinder liner",
+   "toyota": "Cylinder liner",
+   "qty": 6,
+   "sizes": [
+    {
+     "label": "Bore",
+     "value": "87.500-87.512",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-52"
+    }
+   ],
+   "material": "cast iron, honed cross-hatch",
+   "about": "Hard wearing wall for the piston.",
+   "look": "Thin plain tube pressed into the aluminum, flush with the deck; only its gray edge ring shows. Too thin to rebore, so the block is replaced when worn.",
+   "src": "NCF209E EG-51"
+  },
+  {
+   "id": "main_cap",
+   "name": "Main bearing cap",
+   "toyota": "Main bearing cap",
+   "qty": 4,
+   "sizes": [],
+   "material": "cast iron (typical; not stated)",
+   "about": "Holds the crank in the block.",
+   "look": "Wide rectangular bridge with a half-round saddle. Four vertical bolt holes in a row, two each side, and a threaded hole in each end face for a side bolt. Raised number 1, 2, 3 or 4 inside an arrow-shaped outline that points to the front. No. 2 has a slot each side for the thrust washer tabs. All four caps are alike in outline.",
+   "src": "RM917E 14-50, 14-66; RM1088E 14-59"
+  },
+  {
+   "id": "main_cap_bolt",
+   "name": "Main cap bolt, 12-point",
+   "toyota": "Main bearing cap bolt",
+   "qty": 16,
+   "sizes": [
+    {
+     "label": "Diameter at the necked part",
+     "value": "7.5-7.6",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-55"
+    },
+    {
+     "label": "Diameter at the necked part",
+     "value": "7.2",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-55"
+    }
+   ],
+   "material": "high-strength steel, dark finish",
+   "about": "Clamps the cap down; stretched on purpose.",
+   "look": "12-point head with a thick flange under it, thin necked shank, threads at the far end only.",
+   "src": "RM917E 14-55; RM1088E 14-59"
+  },
+  {
+   "id": "side_bolt",
+   "name": "Main cap side bolt",
+   "toyota": "Main bearing cap bolt",
+   "qty": 8,
+   "sizes": [],
+   "material": "steel",
+   "about": "Pulls the block skirt against the end of the cap so the bottom end is stiffer.",
+   "look": "Hex flange bolt entering from outside the block, four on each side. One is shorter than the others: right side of the engine, at cap 3.",
+   "src": "RM917E 14-67; RM1088E 14-59"
+  },
+  {
+   "id": "side_washer",
+   "name": "Side bolt seal washer",
+   "toyota": "Seal washer",
+   "qty": 8,
+   "sizes": [],
+   "material": "steel ring with bonded rubber",
+   "about": "Stops oil leaking past the side bolt.",
+   "look": "Flat ring, one under each side bolt head. Always new.",
+   "src": "RM1088E 14-59"
+  },
+  {
+   "id": "head_dowel",
+   "name": "Head dowel",
+   "toyota": "Ring pin",
+   "qty": 4,
+   "sizes": [
+    {
+     "label": "Diameter x length",
+     "value": "16 x 20",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-63"
+    },
+    {
+     "label": "Stands out of the deck",
+     "value": "10",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-63"
+    }
+   ],
+   "material": "steel",
+   "about": "Locates the head and gasket.",
+   "look": "Plain hollow sleeve. Two per bank, at the two inner (V side) corners of each deck.",
+   "src": "RM917E 14-63"
+  },
+  {
+   "id": "ring_pin_small",
+   "name": "Small ring pin",
+   "toyota": "Ring pin",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Diameter x length",
+     "value": "11 x 8",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-63"
+    },
+    {
+     "label": "Stands out",
+     "value": "4",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-63"
+    }
+   ],
+   "material": "steel",
+   "about": "Locating sleeve on the upper side.",
+   "look": "Short hollow sleeve.",
+   "src": "RM917E 14-63"
+  },
+  {
+   "id": "pin_4x12",
+   "name": "Straight pin, small",
+   "toyota": "Straight pin",
+   "qty": 11,
+   "sizes": [
+    {
+     "label": "Diameter x length",
+     "value": "4 x 12",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-62"
+    },
+    {
+     "label": "Stands out",
+     "value": "6",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-62"
+    }
+   ],
+   "material": "steel",
+   "about": "Locates bolted-on parts such as the oil pump, seal retainer and pan.",
+   "look": "Tiny solid pin with chamfered ends. Drawn at: front 4 (one each side of the crank arch, one above and one below the water pump scroll), back 2 (each side of the main bore), top 1 (front end of the V tray), bottom 2 (opposite corners of the pan face), right side 2 (on the A-shaped rib frame).",
+   "src": "RM917E 14-62"
+  },
+  {
+   "id": "pin_10x22",
+   "name": "Bell housing pin",
+   "toyota": "Straight pin",
+   "qty": 2,
+   "sizes": [
+    {
+     "label": "Diameter x length",
+     "value": "10 x 22",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-62"
+    },
+    {
+     "label": "Stands out",
+     "value": "11",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-62"
+    }
+   ],
+   "material": "steel",
+   "about": "Lines up the transaxle.",
+   "look": "Solid pin with chamfered ends on the rear face: one low on the edge, one high near the center.",
+   "src": "RM917E 14-62"
+  },
+  {
+   "id": "stud_m10",
+   "name": "Front stud M10",
+   "toyota": "Stud bolt",
+   "qty": 4,
+   "sizes": [
+    {
+     "label": "Length",
+     "value": "80",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-61"
+    },
+    {
+     "label": "Thread",
+     "value": "M10",
+     "unit": "",
+     "kind": "nominal",
+     "src": "RM917E 14-61"
+    }
+   ],
+   "material": "steel",
+   "about": "Mounts for parts on the front face.",
+   "look": "Long stud with a small E-shaped drive on the tip. One at the left edge and three at the right edge of the front view.",
+   "src": "RM917E 14-61"
+  },
+  {
+   "id": "stud_m8_front",
+   "name": "Front stud M8",
+   "toyota": "Stud bolt",
+   "qty": 2,
+   "sizes": [
+    {
+     "label": "Length",
+     "value": "99",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-61"
+    },
+    {
+     "label": "Thread",
+     "value": "M8",
+     "unit": "",
+     "kind": "nominal",
+     "src": "RM917E 14-61"
+    }
+   ],
+   "material": "steel",
+   "about": "Mounts for parts on the front face near the water pump.",
+   "look": "Long stud; one just below left of the water pump scroll and one at its right, seen from the front.",
+   "src": "RM917E 14-61"
+  },
+  {
+   "id": "stud_m6_front",
+   "name": "Front stud M6",
+   "toyota": "Stud bolt",
+   "qty": 2,
+   "sizes": [
+    {
+     "label": "Length",
+     "value": "29",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-61"
+    },
+    {
+     "label": "Thread",
+     "value": "M6",
+     "unit": "",
+     "kind": "nominal",
+     "src": "RM917E 14-61"
+    }
+   ],
+   "material": "steel",
+   "about": "Most likely the two water pump nuts.",
+   "look": "Short thin stud; both at the left edge of the water pump scroll, seen from the front.",
+   "src": "RM917E 14-61"
+  },
+  {
+   "id": "stud_m6_upper",
+   "name": "Upper stud M6",
+   "toyota": "Stud bolt",
+   "qty": 2,
+   "sizes": [
+    {
+     "label": "Length",
+     "value": "27.5",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-61"
+    },
+    {
+     "label": "Thread",
+     "value": "M6",
+     "unit": "",
+     "kind": "nominal",
+     "src": "RM917E 14-61"
+    }
+   ],
+   "material": "steel",
+   "about": "Holds the water inlet housing in the V.",
+   "look": "Short thin stud on the rim of the V tray: one near the front on the right-bank side, one toward the rear on the left-bank side.",
+   "src": "RM917E 14-61"
+  },
+  {
+   "id": "stud_m6_right",
+   "name": "Right side stud M6",
+   "toyota": "Stud bolt",
+   "qty": 2,
+   "sizes": [
+    {
+     "label": "Length",
+     "value": "29",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-61"
+    },
+    {
+     "label": "Thread",
+     "value": "M6",
+     "unit": "",
+     "kind": "nominal",
+     "src": "RM917E 14-61"
+    }
+   ],
+   "material": "steel",
+   "about": "Mounts on the right side cover opening.",
+   "look": "At the upper corners of the square opening near the front.",
+   "src": "RM917E 14-61"
+  },
+  {
+   "id": "stud_m8_left",
+   "name": "Left side stud M8",
+   "toyota": "Stud bolt",
+   "qty": 2,
+   "sizes": [
+    {
+     "label": "Length",
+     "value": "28.5",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-61"
+    },
+    {
+     "label": "Thread",
+     "value": "M8",
+     "unit": "",
+     "kind": "nominal",
+     "src": "RM917E 14-61"
+    }
+   ],
+   "material": "steel",
+   "about": "Holds the water seal plate (its nuts are 18 N·m).",
+   "look": "Beside the oval water opening on the left side.",
+   "src": "RM917E 14-61, 14-69"
+  },
+  {
+   "id": "water_seal_plate",
+   "name": "Water seal plate",
+   "toyota": "Water seal plate",
+   "qty": 1,
+   "sizes": [],
+   "material": "pressed steel",
+   "about": "Closes the water opening on the left side of the block.",
+   "look": "Oval plate with two bolt holes and a dished round center.",
+   "src": "RM917E 14-69; RM1088E 14-58"
+  },
+  {
+   "id": "water_seal_nut",
+   "name": "Water seal plate nut",
+   "toyota": "Nut",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the plate.",
+   "look": "Small flange nut.",
+   "src": "RM917E 14-69"
+  },
+  {
+   "id": "plug_1",
+   "name": "Front screw plug",
+   "toyota": "Cylinder block w/head straight screw No. 1 plug",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Closes an oil gallery at the front.",
+   "look": "Round-headed plug with a 10 mm hex socket.",
+   "src": "RM917E 14-69"
+  },
+  {
+   "id": "plug_2",
+   "name": "Left side screw plug",
+   "toyota": "Cylinder block w/head straight screw No. 2 plug",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Closes an oil gallery on the left side.",
+   "look": "Round-headed plug with a 10 mm hex socket.",
+   "src": "RM917E 14-69"
+  },
+  {
+   "id": "plug_3",
+   "name": "Rear screw plug",
+   "toyota": "Cylinder block w/head straight screw No. 3 plug",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Closes an oil gallery at the back.",
+   "look": "Round-headed plug with a 10 mm hex socket.",
+   "src": "RM917E 14-69"
+  },
+  {
+   "id": "plug_gasket",
+   "name": "Screw plug gasket",
+   "toyota": "Gasket",
+   "qty": 3,
+   "sizes": [],
+   "material": "soft metal ring",
+   "about": "Seals each screw plug.",
+   "look": "Thin flat ring. Always new.",
+   "src": "RM917E 14-69; RM1088E 14-58"
+  },
+  {
+   "id": "drain_cock",
+   "name": "Block drain cock",
+   "toyota": "Cylinder block water drain cock sub-assy",
+   "qty": 2,
+   "sizes": [],
+   "material": "brass",
+   "about": "Drains coolant from the block.",
+   "look": "Hex body with tapered thread, small spout and a wing screw. One on each side in the 3MZ-FE drawing; RM917E shows the one on the left side.",
+   "src": "RM917E 14-70; RM1088E 14-58"
+  },
+  {
+   "id": "knock_sensor",
+   "name": "Knock sensor",
+   "toyota": "Knock sensor",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel body, plastic connector",
+   "about": "Hears engine knock so the timing can be pulled back.",
+   "look": "Camry 1MZ-FE type is a screw-in sensor: hex body with a round top and a side connector. Two in the V, one per bank, under the intake manifold.",
+   "src": "RM915E 14-155; NCF209E EG-51"
+  },
+  {
+   "id": "hanger_1",
+   "name": "Engine hanger, front",
+   "toyota": "No. 1 engine hanger",
+   "qty": 1,
+   "sizes": [],
+   "material": "pressed steel",
+   "about": "Lifting eye.",
+   "look": "Bent steel strap with a large eye, two bolts.",
+   "src": "RM915E 14-154"
+  },
+  {
+   "id": "hanger_1_bolt",
+   "name": "Front hanger bolt",
+   "toyota": "Bolt",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the hanger.",
+   "look": "Hex flange bolt.",
+   "src": "RM915E 14-154"
+  },
+  {
+   "id": "hanger_2",
+   "name": "Engine hanger, rear",
+   "toyota": "No. 2 engine hanger",
+   "qty": 1,
+   "sizes": [],
+   "material": "pressed steel",
+   "about": "Lifting eye.",
+   "look": "Bent steel strap with an eye, bolts to the head.",
+   "src": "RM917E 14-29"
+  }
+ ],
+ "take_apart": [
+  {
+   "do": "Unbolt the engine hangers",
+   "pieces": [
+    "hanger_1_bolt",
+    "hanger_1",
+    "hanger_2"
+   ],
+   "tool": "socket",
+   "care": "The engine should be on the stand first",
+   "src": "RM915E 14-154; RM917E 14-29"
+  },
+  {
+   "do": "Unscrew the two knock sensors in the V",
+   "pieces": [
+    "knock_sensor"
+   ],
+   "tool": "deep socket",
+   "care": "Do not drop or strike them",
+   "src": "RM915E 14-155"
+  },
+  {
+   "do": "Unscrew the drain cocks and catch the coolant",
+   "pieces": [
+    "drain_cock"
+   ],
+   "tool": "wrench",
+   "care": "Has thread sealant",
+   "src": "RM917E 14-70"
+  },
+  {
+   "do": "Undo the 2 nuts and take off the water seal plate",
+   "pieces": [
+    "water_seal_nut",
+    "water_seal_plate"
+   ],
+   "tool": "12 mm socket",
+   "care": "Sealant holds it",
+   "src": "RM917E 14-69"
+  },
+  {
+   "do": "Remove the three screw plugs and their gaskets",
+   "pieces": [
+    "plug_1",
+    "plug_2",
+    "plug_3",
+    "plug_gasket"
+   ],
+   "tool": "10 mm hex wrench",
+   "care": "Gaskets are new on assembly",
+   "src": "RM917E 14-69"
+  },
+  {
+   "do": "With the block upside down and pistons out, loosen the 8 side bolts little by little",
+   "pieces": [
+    "side_bolt",
+    "side_washer"
+   ],
+   "tool": "12 mm socket",
+   "care": "",
+   "src": "RM917E 14-50",
+   "order": "Numbered order. Right side front to rear: 1, 4, 3, 2. Left side front to rear: 6, 7, 8, 5"
+  },
+  {
+   "do": "Loosen the 16 cap bolts in several passes, outer bolts first",
+   "pieces": [
+    "main_cap_bolt"
+   ],
+   "tool": "12-point socket",
+   "care": "",
+   "src": "RM917E 14-50",
+   "order": "Outer bolts: cap 1 right, cap 1 left, cap 4 right, cap 4 left, cap 2 right, cap 2 left, cap 3 right, cap 3 left. Then inner bolts: cap 1 right, left; cap 4 right, left; cap 2 right, left; cap 3 right, left"
+  },
+  {
+   "do": "Rock each cap loose with a screwdriver, a little to each side, and lift it off",
+   "pieces": [
+    "main_cap"
+   ],
+   "tool": "screwdriver",
+   "care": "Caps are tight in the block",
+   "src": "RM917E 14-51"
+  },
+  {
+   "do": "Lift out the crank and bearings (see crank)",
+   "pieces": [
+    "block"
+   ],
+   "tool": "",
+   "care": "",
+   "src": "RM917E 14-51"
+  },
+  {
+   "do": "Pull studs, dowels and pins only if a new block is being built up",
+   "pieces": [
+    "stud_m10",
+    "stud_m8_front",
+    "stud_m6_front",
+    "stud_m6_upper",
+    "stud_m6_right",
+    "stud_m8_left",
+    "head_dowel",
+    "ring_pin_small",
+    "pin_4x12",
+    "pin_10x22",
+    "liner"
+   ],
+   "tool": "stud puller",
+   "care": "The liners are pressed in at the factory and are not removed",
+   "src": "RM917E 14-61, 14-62, 14-63"
+  }
+ ],
+ "put_together": [
+  {
+   "do": "Fit the studs, pins and dowels",
+   "pieces": [
+    "stud_m10",
+    "stud_m8_front",
+    "stud_m6_front",
+    "stud_m6_upper",
+    "stud_m6_right",
+    "stud_m8_left",
+    "head_dowel",
+    "ring_pin_small",
+    "pin_4x12",
+    "pin_10x22",
+    "block",
+    "liner"
+   ],
+   "tool": "stud driver, plastic hammer",
+   "care": "Tap pins to the stand-out height listed",
+   "src": "RM917E 14-61 to 14-63"
+  },
+  {
+   "do": "With crank and bearings in, set the four caps on the block, arrows forward, numbers 1 to 4 from the front",
+   "pieces": [
+    "main_cap"
+   ],
+   "tool": "plastic hammer",
+   "care": "Oil the bolt threads and under the heads. Fit 8 inner bolts loosely, push caps down until the gap is under 6 mm, then tap down",
+   "src": "RM917E 14-66, 14-67"
+  },
+  {
+   "do": "Fit the 16 cap bolts",
+   "pieces": [
+    "main_cap_bolt"
+   ],
+   "tool": "12-point socket, torque wrench",
+   "torque": {
+    "nm": 22,
+    "then": "+90 deg"
+   },
+   "order": "Inner bolts first: cap 3 left 1, right 2; cap 2 left 3, right 4; cap 4 left 5, right 6; cap 1 left 7, right 8. Then outer bolts: cap 3 left 9, right 10; cap 2 left 11, right 12; cap 4 left 13, right 14; cap 1 left 15, right 16. Paint-mark the front of each head and turn 90 degrees in the same order",
+   "care": "Check that the crank turns freely after",
+   "src": "RM917E 14-67"
+  },
+  {
+   "do": "Fit the 8 side bolts with new seal washers",
+   "pieces": [
+    "side_bolt",
+    "side_washer"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 27
+   },
+   "order": "Left side: cap 3 is 1, cap 2 is 2, cap 1 is 3, cap 4 is 4. Right side: cap 2 is 5, cap 3 is 6 (short bolt), cap 4 is 7, cap 1 is 8",
+   "care": "",
+   "src": "RM917E 14-67"
+  },
+  {
+   "do": "Fit screw plug No. 1 at the front with a new gasket",
+   "pieces": [
+    "plug_1",
+    "plug_gasket"
+   ],
+   "tool": "10 mm hex wrench",
+   "torque": {
+    "nm": 30
+   },
+   "care": "",
+   "src": "RM917E 14-69"
+  },
+  {
+   "do": "Fit screw plug No. 2 on the left side with a new gasket",
+   "pieces": [
+    "plug_2"
+   ],
+   "tool": "10 mm hex wrench",
+   "torque": {
+    "nm": 50
+   },
+   "care": "",
+   "src": "RM917E 14-69"
+  },
+  {
+   "do": "Fit screw plug No. 3 at the back with a new gasket",
+   "pieces": [
+    "plug_3"
+   ],
+   "tool": "10 mm hex wrench",
+   "torque": {
+    "nm": 30
+   },
+   "care": "",
+   "src": "RM917E 14-69"
+  },
+  {
+   "do": "Fit the water seal plate",
+   "pieces": [
+    "water_seal_plate",
+    "water_seal_nut"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 18
+   },
+   "seal": "Sealant bead 3-5 mm (seal packing 08826-00100)",
+   "care": "Fit within 3 minutes; keep out of oil for 2 hours",
+   "src": "RM917E 14-69"
+  },
+  {
+   "do": "Fit the drain cock with thread sealant",
+   "pieces": [
+    "drain_cock"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 39
+   },
+   "seal": "Adhesive 08833-00070 (Three Bond 1324) on the last 2 or 3 threads",
+   "care": "Then turn it on to point 45 degrees down; no more than one turn, never back it off",
+   "src": "RM917E 14-70"
+  },
+  {
+   "do": "Screw in the knock sensors",
+   "pieces": [
+    "knock_sensor"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 39
+   },
+   "care": "",
+   "src": "RM915E 14-155"
+  },
+  {
+   "do": "Bolt on the front hanger",
+   "pieces": [
+    "hanger_1",
+    "hanger_1_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 39
+   },
+   "care": "",
+   "src": "RM915E 14-154"
+  },
+  {
+   "do": "Bolt on the rear hanger",
+   "pieces": [
+    "hanger_2"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 20
+   },
+   "care": "",
+   "src": "RM917E 14-29"
+  }
+ ],
+ "checks": [
+  {
+   "what": "Deck flatness",
+   "how": "Straight edge and feeler gauge",
+   "standard": "",
+   "limit": "0.05",
+   "unit": "mm",
+   "src": "RM917E 14-51"
+  },
+  {
+   "what": "Bore",
+   "how": "Bore gauge 10 mm from the top, middle, and 10 mm from the bottom, both directions",
+   "standard": "87.500-87.512",
+   "limit": "87.52",
+   "unit": "mm",
+   "src": "RM917E 14-52"
+  },
+  {
+   "what": "Cap bolt stretch",
+   "how": "Caliper on the necked part",
+   "standard": "7.5-7.6",
+   "limit": "7.2 minimum",
+   "unit": "mm",
+   "src": "RM917E 14-55"
+  }
+ ],
+ "drawings": [
+  "NCF209E EG-51",
+  "RM917E 14-50 to 14-52",
+  "RM917E 14-61 to 14-63",
+  "RM917E 14-66 to 14-70",
+  "RM1088E 14-58, 14-59 (3MZ-FE)",
+  "RM915E 14-154, 14-155"
+ ],
+ "doubts": [
+  "The brief said 8 inner cap bolts plus side bolts. Every manual shows 16 twelve-point cap bolts (4 per cap) plus 8 hex side bolts.",
+  "Screw plug torques disagree. RM917E 14-69 (1MZ-FE): No. 2 left side 50, No. 3 back 30 N·m. RM1088E 14-58 (3MZ-FE): No. 2 30, No. 3 50 N·m. This file uses the 1MZ-FE manual.",
+  "Right and left in the bolt orders are read from the drawings (block upside down, front to the left, right side of the engine nearest the viewer).",
+  "Knock sensor type on the Sienna is not confirmed. The Camry 1MZ-FE uses screw-in sensors at 39 N·m (RM915E 14-155); the 3MZ-FE uses flat ring sensors on a stud with a 20 N·m nut.",
+  "NCF209E EG-58 lists oil jets that spray the pistons in its oil flow chart, but no page shows one or gives a count, so no piece is listed.",
+  "Side bolt length, cap bolt thread size and length were not found.",
+  "Outline sizes marked scaled were taken from small line views, checked against the 105.5 mm bore pitch; good to about 5 percent."
+ ]
+}

@@ -1,0 +1,725 @@
+{
+ "id": "pistons",
+ "name": "Pistons and rods",
+ "applies": "RM917E describes the 1MZ-FE in the 2002 Camry, which has no VVT-i. Bore, stroke (87.5 x 83.0) and 10.5:1 compression are the same figures published for the VVT-i 1MZ-FE, so the bottom end is expected to be the same on the 2003 Sienna, but no Sienna page was available to prove it.",
+ "pieces": [
+  {
+   "id": "piston_rh",
+   "name": "Right-bank piston",
+   "toyota": "Piston sub-assy w/pin, RH",
+   "qty": 3,
+   "sizes": [
+    {
+     "label": "Skirt diameter, 23.2 mm below the crown",
+     "value": "87.406-87.416",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-52"
+    },
+    {
+     "label": "Clearance in bore",
+     "value": "0.084-0.106",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-52"
+    },
+    {
+     "label": "Clearance in bore",
+     "value": "0.13",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-52"
+    },
+    {
+     "label": "Overall height (scaled from drawing)",
+     "value": "about 50.5",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-52"
+    },
+    {
+     "label": "Crown to pin center (scaled from drawing)",
+     "value": "about 31",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-52"
+    },
+    {
+     "label": "Pin hole offset from piston center (scaled from drawing)",
+     "value": "about 1",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-52"
+    },
+    {
+     "label": "Top land / second land / third land heights (scaled from drawing)",
+     "value": "about 5.3 / 3.2 / 2.6",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-52"
+    },
+    {
+     "label": "Top, second, oil groove widths (scaled from drawing)",
+     "value": "about 1.2 / 1.2 / 2.9",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-52"
+    }
+   ],
+   "material": "aluminum alloy, resin-coated skirt",
+   "about": "Carries combustion force to the rod. Cylinders 1, 3 and 5 (rear bank in the car).",
+   "look": "Short slipper piston, about 0.58 as tall as it is wide. Flat crown with a small round dimple in the middle (about 14 mm across) and four D-shaped valve pockets whose straight edges run front to back: two large ones on the intake (V center) side, about 32 mm long, and two small ones on the exhaust (outer) side, about 20 mm long. Front edge of the crown has TWO small round dimples side by side as the front mark, with a stamped R beside them. Three ring grooves, a tall top land, then the skirt. Skirt is only two dark-gray resin-coated panels on the thrust sides; the front and rear sides are cut back flat, with a deep recessed pocket each side of the pin boss and a raised cast R in the pocket. Pin boss has a snap-ring groove just inside the hole edge and a pair of small half-round pry notches low on each side of the hole. Skirt bottom: the boss side is about 3 mm higher than the thrust panels, joined by sloping edges.",
+   "src": "RM917E 14-52, 14-64; NCF209E EG-52"
+  },
+  {
+   "id": "piston_lh",
+   "name": "Left-bank piston",
+   "toyota": "Piston sub-assy w/pin, LH",
+   "qty": 3,
+   "sizes": [
+    {
+     "label": "Skirt diameter, 23.2 mm below the crown",
+     "value": "87.406-87.416",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-52"
+    },
+    {
+     "label": "Clearance in bore",
+     "value": "0.084-0.106",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-52"
+    },
+    {
+     "label": "Clearance in bore",
+     "value": "0.13",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-52"
+    }
+   ],
+   "material": "aluminum alloy, resin-coated skirt",
+   "about": "Same job for cylinders 2, 4 and 6 (front bank in the car).",
+   "look": "Mirror of the right-bank piston: the large intake pockets are on the other side. Front mark is ONE round dimple, crown letter and cast side letter are L.",
+   "src": "RM917E 14-52, 14-64, 14-65"
+  },
+  {
+   "id": "ring_top",
+   "name": "Top compression ring",
+   "toyota": "No. 1 compression ring",
+   "qty": 6,
+   "sizes": [
+    {
+     "label": "End gap",
+     "value": "0.25-0.35",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-55"
+    },
+    {
+     "label": "End gap",
+     "value": "0.95",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-55"
+    },
+    {
+     "label": "Groove side clearance",
+     "value": "0.02-0.07",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-55"
+    },
+    {
+     "label": "Thickness (height)",
+     "value": "1.2",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "via search: ring set listings for 1MZ-FE give 1.2 x 1.2 x 3; drawing NCF209E EG-52 scales to 1.2"
+    }
+   ],
+   "material": "steel or cast iron, face coating not stated in the manual",
+   "about": "Seals combustion pressure.",
+   "look": "Plain rectangular section with slightly rounded outer corners; one butt gap. Code mark T or 1R on the upper face near the gap.",
+   "src": "RM917E 14-64"
+  },
+  {
+   "id": "ring_second",
+   "name": "Second compression ring",
+   "toyota": "No. 2 compression ring",
+   "qty": 6,
+   "sizes": [
+    {
+     "label": "End gap",
+     "value": "0.35-0.45",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-55"
+    },
+    {
+     "label": "End gap",
+     "value": "1.05",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-55"
+    },
+    {
+     "label": "Groove side clearance",
+     "value": "0.02-0.06",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-55"
+    },
+    {
+     "label": "Thickness (height)",
+     "value": "1.2",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "via search: ring set listings for 1MZ-FE give 1.2 x 1.2 x 3; drawing NCF209E EG-52 scales to 1.2"
+    }
+   ],
+   "material": "cast iron (typical; not stated)",
+   "about": "Second gas seal and oil scraper.",
+   "look": "Two versions are drawn: one marked 2T with a small step cut out of the lower outer corner, one marked 2R with a slightly tapered outer face. Mark faces up.",
+   "src": "RM917E 14-64"
+  },
+  {
+   "id": "oil_expander",
+   "name": "Oil ring expander",
+   "toyota": "Oil ring expander",
+   "qty": 6,
+   "sizes": [
+    {
+     "label": "Oil ring groove side clearance",
+     "value": "0.03-0.11",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-55"
+    }
+   ],
+   "material": "spring steel",
+   "about": "Pushes the two rails out against the bore and holds them apart.",
+   "look": "Corrugated or perforated band, looks like a ring of square waves in the exploded view; ends butt together, must not overlap.",
+   "src": "RM1088E 14-58 (3MZ-FE drawing); RM917E 14-64"
+  },
+  {
+   "id": "oil_rail",
+   "name": "Oil ring side rail",
+   "toyota": "Side rail",
+   "qty": 12,
+   "sizes": [
+    {
+     "label": "End gap",
+     "value": "0.15-0.40",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-55"
+    },
+    {
+     "label": "End gap",
+     "value": "1.00",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-55"
+    }
+   ],
+   "material": "chromed steel (typical; not stated)",
+   "about": "Scrapes oil off the bore. One above and one below the expander.",
+   "look": "Very thin flat ring with a plain gap, much thinner than the compression rings. Fitted by hand, not with the expander tool.",
+   "src": "RM917E 14-64"
+  },
+  {
+   "id": "pin",
+   "name": "Piston pin",
+   "toyota": "Piston pin",
+   "qty": 6,
+   "sizes": [
+    {
+     "label": "Diameter",
+     "value": "21.997-22.006",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-53"
+    },
+    {
+     "label": "Clearance in rod bush",
+     "value": "0.005-0.011",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-53"
+    },
+    {
+     "label": "Clearance in rod bush",
+     "value": "0.05",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-53"
+    }
+   ],
+   "material": "case-hardened steel (typical; not stated)",
+   "about": "Joins piston to rod; floats in both.",
+   "look": "Plain polished hollow tube with small chamfers. Matched to its piston, keep them together.",
+   "src": "RM917E 14-50, 14-53; NCF209E EG-52"
+  },
+  {
+   "id": "snap_ring",
+   "name": "Pin snap ring",
+   "toyota": "Piston pin hole snap ring",
+   "qty": 12,
+   "sizes": [],
+   "material": "spring steel wire",
+   "about": "Stops the pin sliding out into the bore wall.",
+   "look": "Open round-wire C ring that sits in a groove at each end of the pin hole. No ears. Gap must not line up with the pry notch in the piston. Always new.",
+   "src": "RM917E 14-49, 14-63, 14-64"
+  },
+  {
+   "id": "rod",
+   "name": "Connecting rod",
+   "toyota": "Connecting rod sub-assy",
+   "qty": 6,
+   "sizes": [
+    {
+     "label": "Side clearance on crank pin",
+     "value": "0.15-0.30",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-47"
+    },
+    {
+     "label": "Side clearance on crank pin",
+     "value": "0.35",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-47"
+    },
+    {
+     "label": "Center to center (scaled from drawing), taking the big-end housing as 56 mm",
+     "value": "about 150",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-52"
+    },
+    {
+     "label": "Big-end housing bore",
+     "value": "56.0",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "via search: engine-specs.net listing for 1MZ-FE"
+    }
+   ],
+   "material": "forged steel",
+   "about": "Turns piston motion into crank rotation.",
+   "look": "Slim I-beam that widens smoothly into the big end. Small end is a plain ring, about 30 mm across, with an oil hole on top that lines up with the bush. A cast code (T8 in the drawing) on one face of the beam just above the big end is the front mark. Big end is split square across; shoulders on each side take the cap bolts, which screw up into blind threads in the rod. Bearing size number 1, 2, 3 or 4 is stamped across the side of the rod and cap joint. Small oil squirt notch at the shoulder on one side of the big end is visible in the section drawing.",
+   "src": "RM917E 14-49, 14-54, 14-64; NCF209E EG-52"
+  },
+  {
+   "id": "bush",
+   "name": "Small-end bush",
+   "toyota": "Connecting rod small end bush",
+   "qty": 6,
+   "sizes": [
+    {
+     "label": "Inside diameter after honing",
+     "value": "22.005-22.014",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-53"
+    }
+   ],
+   "material": "bronze-backed steel (typical; not stated)",
+   "about": "Bearing for the piston pin.",
+   "look": "Short tube pressed into the small end with one oil hole near one end; hole must line up with the hole in the rod.",
+   "src": "RM917E 14-54"
+  },
+  {
+   "id": "rod_bearing_upper",
+   "name": "Rod bearing, upper half",
+   "toyota": "Connecting rod bearing",
+   "qty": 6,
+   "sizes": [
+    {
+     "label": "Center wall thickness, marks 1 to 4",
+     "value": "1.484-1.487 / 1.487-1.490 / 1.490-1.493 / 1.493-1.496",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-49"
+    },
+    {
+     "label": "Oil clearance",
+     "value": "0.038-0.066",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-48"
+    },
+    {
+     "label": "Oil clearance",
+     "value": "0.08",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-48"
+    }
+   ],
+   "material": "aluminum alloy with overlay on steel back",
+   "about": "Half shell between rod and crank pin.",
+   "look": "Thin half shell, smooth inside with no groove, one small claw at one parting edge. Size number printed on the back near the edge. Back is fitted dry.",
+   "src": "RM917E 14-49, 14-65; NCF209E EG-52"
+  },
+  {
+   "id": "rod_bearing_lower",
+   "name": "Rod bearing, lower half",
+   "toyota": "Connecting rod bearing",
+   "qty": 6,
+   "sizes": [
+    {
+     "label": "Center wall thickness, marks 1 to 4",
+     "value": "1.484-1.487 / 1.487-1.490 / 1.490-1.493 / 1.493-1.496",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-49"
+    }
+   ],
+   "material": "aluminum alloy with overlay on steel back",
+   "about": "Half shell in the cap.",
+   "look": "Same shell as the upper half; claw fits the notch in the cap.",
+   "src": "RM917E 14-49, 14-65"
+  },
+  {
+   "id": "rod_cap",
+   "name": "Rod cap",
+   "toyota": "Connecting rod cap",
+   "qty": 6,
+   "sizes": [],
+   "material": "forged steel",
+   "about": "Closes the big end.",
+   "look": "Thick saddle with two flat bolt pads and a squared-off lug at the bottom center. A small raised protrusion on one face must face the front of the engine. Numbered to match its own rod.",
+   "src": "RM917E 14-48, 14-68; NCF209E EG-52"
+  },
+  {
+   "id": "rod_dowel",
+   "name": "Rod cap knock pin",
+   "toyota": "Knock pin",
+   "qty": 12,
+   "sizes": [],
+   "material": "steel",
+   "about": "Keeps the cap from shifting on the rod.",
+   "look": "Tiny hollow or solid pin bridging the parting line beside the bolt; about a third of the bolt diameter wide in the drawing.",
+   "src": "NCF209E EG-52"
+  },
+  {
+   "id": "rod_bolt",
+   "name": "Rod cap bolt",
+   "toyota": "Connecting rod bolt",
+   "qty": 12,
+   "sizes": [
+    {
+     "label": "Diameter at the necked part",
+     "value": "7.2-7.3",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-55"
+    },
+    {
+     "label": "Diameter at the necked part",
+     "value": "7.0",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-55"
+    }
+   ],
+   "material": "high-strength steel, black finish",
+   "about": "Clamps the cap; stretched on purpose.",
+   "look": "12-point head with an integral round flange, necked shank, threads only at the top third. Heads point down toward the pan when installed.",
+   "src": "RM917E 14-48, 14-55; NCF209E EG-52"
+  }
+ ],
+ "take_apart": [
+  {
+   "do": "Check the match marks on rod and cap, then undo the two 12-point cap bolts and lift the cap off with its bearing half",
+   "pieces": [
+    "rod_bolt",
+    "rod_cap",
+    "rod_bearing_lower"
+   ],
+   "tool": "12-point socket",
+   "care": "Keep cap, bearing and rod together and numbered by cylinder",
+   "src": "RM917E 14-47, 14-48"
+  },
+  {
+   "do": "Clean the carbon ridge from the top of the bore, then push the piston and rod out through the top of the block",
+   "pieces": [
+    "piston_rh",
+    "piston_lh",
+    "rod",
+    "rod_bearing_upper"
+   ],
+   "tool": "ridge reamer, hammer handle",
+   "care": "Do not let the rod scratch the bore",
+   "src": "RM917E 14-49"
+  },
+  {
+   "do": "Slide the bearing half out of the rod",
+   "pieces": [
+    "rod_bearing_upper"
+   ],
+   "tool": "fingers",
+   "care": "",
+   "src": "RM917E 14-49"
+  },
+  {
+   "do": "Spread and lift off the top ring, then the second ring",
+   "pieces": [
+    "ring_top",
+    "ring_second"
+   ],
+   "tool": "piston ring expander",
+   "care": "",
+   "src": "RM917E 14-49"
+  },
+  {
+   "do": "Unwind the two thin rails and lift out the expander",
+   "pieces": [
+    "oil_rail",
+    "oil_expander"
+   ],
+   "tool": "by hand",
+   "care": "",
+   "src": "RM917E 14-49"
+  },
+  {
+   "do": "Pry out both snap rings through the notch at the pin hole",
+   "pieces": [
+    "snap_ring"
+   ],
+   "tool": "small screwdriver",
+   "care": "Discard them",
+   "src": "RM917E 14-49"
+  },
+  {
+   "do": "Warm the piston slowly to about 80 °C and tap the pin out, freeing the rod",
+   "pieces": [
+    "pin",
+    "piston_rh",
+    "piston_lh",
+    "rod"
+   ],
+   "tool": "piston heater, plastic hammer, brass bar",
+   "care": "Pin and piston are a matched set",
+   "src": "RM917E 14-50"
+  },
+  {
+   "do": "Press the worn bush out of the small end if it needs replacing",
+   "pieces": [
+    "bush"
+   ],
+   "tool": "press and bush tool 09222-30010",
+   "care": "",
+   "src": "RM917E 14-54"
+  },
+  {
+   "do": "Pull the knock pins from the cap only if damaged",
+   "pieces": [
+    "rod_dowel"
+   ],
+   "tool": "pliers",
+   "care": "Normal service leaves them in place",
+   "src": "NCF209E EG-52"
+  }
+ ],
+ "put_together": [
+  {
+   "do": "Press in a new bush with its oil hole over the rod oil hole, then hone it to size",
+   "pieces": [
+    "bush",
+    "rod",
+    "rod_dowel"
+   ],
+   "tool": "press, pin hole grinder",
+   "care": "Oiled pin should slide through with thumb pressure at room temperature",
+   "src": "RM917E 14-54"
+  },
+  {
+   "do": "Fit one new snap ring in the piston",
+   "pieces": [
+    "snap_ring",
+    "piston_rh",
+    "piston_lh"
+   ],
+   "tool": "small screwdriver",
+   "care": "Turn the ring gap away from the notch in the pin hole",
+   "src": "RM917E 14-63"
+  },
+  {
+   "do": "Warm the piston to about 80 °C, oil the pin, line up the front marks of piston and rod and push the pin in with a thumb",
+   "pieces": [
+    "pin",
+    "rod",
+    "piston_rh",
+    "piston_lh"
+   ],
+   "tool": "piston heater",
+   "care": "R piston goes with cylinders 1, 3, 5; L piston with 2, 4, 6. Crown dimple(s) and the cast mark on the rod both face the front",
+   "src": "RM917E 14-63, 14-64"
+  },
+  {
+   "do": "Fit the second new snap ring",
+   "pieces": [
+    "snap_ring"
+   ],
+   "tool": "small screwdriver",
+   "care": "Gap away from the notch",
+   "src": "RM917E 14-64"
+  },
+  {
+   "do": "Wind on the oil ring by hand: expander first, then the lower and upper rails",
+   "pieces": [
+    "oil_expander",
+    "oil_rail"
+   ],
+   "tool": "by hand",
+   "care": "",
+   "src": "RM917E 14-64"
+  },
+  {
+   "do": "Fit the second ring, then the top ring, code marks up",
+   "pieces": [
+    "ring_second",
+    "ring_top"
+   ],
+   "tool": "piston ring expander",
+   "care": "Top ring is marked T or 1R, second ring 2T or 2R",
+   "src": "RM917E 14-64"
+  },
+  {
+   "do": "Turn the ring gaps to their positions",
+   "pieces": [
+    "ring_top",
+    "ring_second",
+    "oil_expander",
+    "oil_rail"
+   ],
+   "tool": "by hand",
+   "order": "Looking down on the crown with the front mark at 9 o'clock: expander gap at 9 (front), second ring at about 10:30, lower rail at 12, top ring at about 7:30, upper rail at 6. Same clock positions for both banks",
+   "care": "Looking down with the front at the left, 12 o'clock is the right side of the engine",
+   "src": "RM917E 14-65"
+  },
+  {
+   "do": "Push the bearing halves into the rod and cap, claws in their notches",
+   "pieces": [
+    "rod_bearing_upper",
+    "rod_bearing_lower",
+    "rod",
+    "rod_cap"
+   ],
+   "tool": "fingers",
+   "care": "Backs and housings clean and dry; oil only the running face",
+   "src": "RM917E 14-65, 14-68"
+  },
+  {
+   "do": "Oil the bore, piston and bearing face, squeeze the rings and push each piston into its own cylinder, front mark forward",
+   "pieces": [
+    "piston_rh",
+    "piston_lh",
+    "rod"
+   ],
+   "tool": "piston ring compressor, hammer handle",
+   "care": "",
+   "src": "RM917E 14-68"
+  },
+  {
+   "do": "Fit the cap with its protrusion facing the front and run in the oiled bolts",
+   "pieces": [
+    "rod_cap",
+    "rod_bolt",
+    "rod_bearing_lower"
+   ],
+   "tool": "12-point socket, torque wrench",
+   "torque": {
+    "nm": 25,
+    "then": "+90 deg"
+   },
+   "order": "Both bolts evenly in several passes, then paint-mark the front of each head and turn 90 degrees",
+   "care": "Light oil on threads and under the heads. Check that the crank still turns freely",
+   "src": "RM917E 14-68"
+  }
+ ],
+ "checks": [
+  {
+   "what": "Rod side clearance",
+   "how": "Dial gauge on the rod while sliding it along the pin",
+   "standard": "0.15-0.30",
+   "limit": "0.35",
+   "unit": "mm",
+   "src": "RM917E 14-47"
+  },
+  {
+   "what": "Rod bearing oil clearance",
+   "how": "Plastic gauge strip under a cap tightened to spec; do not turn the crank",
+   "standard": "0.038-0.066",
+   "limit": "0.08",
+   "unit": "mm",
+   "src": "RM917E 14-48"
+  },
+  {
+   "what": "Piston to bore clearance",
+   "how": "Bore size minus skirt size measured 23.2 mm below the crown, square to the pin",
+   "standard": "0.084-0.106",
+   "limit": "0.13",
+   "unit": "mm",
+   "src": "RM917E 14-52"
+  },
+  {
+   "what": "Pin to bush clearance",
+   "how": "Bush bore minus pin diameter",
+   "standard": "0.005-0.011",
+   "limit": "0.05",
+   "unit": "mm",
+   "src": "RM917E 14-53"
+  },
+  {
+   "what": "Ring groove clearance, top / second / oil",
+   "how": "Feeler gauge between a new ring and the groove",
+   "standard": "0.02-0.07 / 0.02-0.06 / 0.03-0.11",
+   "limit": "",
+   "unit": "mm",
+   "src": "RM917E 14-55"
+  },
+  {
+   "what": "Ring end gap, top / second / oil rail",
+   "how": "Ring pushed squarely 110 mm down the bore, feeler gauge in the gap",
+   "standard": "0.25-0.35 / 0.35-0.45 / 0.15-0.40",
+   "limit": "0.95 / 1.05 / 1.00",
+   "unit": "mm",
+   "src": "RM917E 14-55"
+  },
+  {
+   "what": "Rod bolt stretch",
+   "how": "Caliper on the necked part",
+   "standard": "7.2-7.3",
+   "limit": "7.0 minimum",
+   "unit": "mm",
+   "src": "RM917E 14-55"
+  },
+  {
+   "what": "Rod bend and twist",
+   "how": "Rod aligner",
+   "standard": "",
+   "limit": "bend 0.05, twist 0.15 per 100 mm",
+   "unit": "mm",
+   "src": "RM917E 14-53"
+  }
+ ],
+ "drawings": [
+  "RM917E 14-47 to 14-55",
+  "RM917E 14-63 to 14-68",
+  "NCF209E EG-52",
+  "RM1088E 14-58 (3MZ-FE)"
+ ],
+ "doubts": [
+  "Sienna (VVT-i) pistons: the valve pocket depth may differ from the Camry non-VVT-i piston, because VVT-i can open the intake valves earlier. Not confirmed from a Sienna source.",
+  "The 3.3 L 3MZ-FE uses one common piston for all cylinders (DR012N EG-8). The 1MZ-FE uses separate R and L pistons (RM917E 14-52). Do not copy the 3MZ-FE piston.",
+  "Rod center-to-center length is not in any manual found. About 150 mm comes from scaling the section drawing and is good to about 2 mm.",
+  "Ring heights come from the drawing and a parts listing, not a Toyota table. Ring materials and coatings, pin length and pin wall are not given anywhere found.",
+  "RM917E lists rod bolt first torque as 25 N·m = 250 kgf·cm; RM1088E gives the same 25 N·m as 255 kgf·cm. Same figure, rounding only."
+ ]
+}

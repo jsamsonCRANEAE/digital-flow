@@ -1,0 +1,248 @@
+{
+ "id": "compressor",
+ "name": "Air conditioning compressor",
+ "applies": "RM915E shows the compressor of the 2002 Camry 1MZ-FE. The Sienna compressor may be a different model; see doubts.",
+ "pieces": [
+  {
+   "id": "compressor_body",
+   "name": "Compressor",
+   "toyota": "Cooler compressor assy",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Squeezes the refrigerant. Not opened in service.",
+   "look": "Fat ribbed aluminum cylinder in three sections, four mounting ears (two on top, two below), thick shaft nose at the front with a toothed-looking raised ring round it, and through bolts in the front face. A cast elbow with a flange and stud sits on top for the hose.",
+   "src": "RM915E 55-41"
+  },
+  {
+   "id": "clutch_hub",
+   "name": "Clutch hub",
+   "toyota": "Magnet clutch hub",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Gets pulled against the pulley when the coil is on, and turns the shaft.",
+   "look": "Dished round plate with three spring points at the rim and a small splined center.",
+   "src": "RM915E 55-41"
+  },
+  {
+   "id": "clutch_bolt",
+   "name": "Clutch hub bolt",
+   "toyota": "Bolt",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the hub on the shaft.",
+   "look": "Small flange bolt.",
+   "src": "RM915E 55-41, 55-45"
+  },
+  {
+   "id": "clutch_washer",
+   "name": "Clutch gap washer",
+   "toyota": "Magnet clutch washer",
+   "qty": 3,
+   "sizes": [],
+   "material": "steel",
+   "about": "Set the gap between hub and pulley. Use up to 3.",
+   "look": "Small thin round washers of different thickness.",
+   "src": "RM915E 55-41, 55-46"
+  },
+  {
+   "id": "clutch_rotor",
+   "name": "Clutch pulley",
+   "toyota": "Magnet clutch rotor",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Belt grooves",
+     "value": "6",
+     "unit": "",
+     "kind": "nominal",
+     "src": "via search: Four Seasons 77318 (10PA17C) listing on finditparts.com"
+    }
+   ],
+   "material": "steel with a ball bearing inside",
+   "about": "Always turns with the belt; freewheels until the clutch locks.",
+   "look": "Wide ribbed pulley with a flat front face that has narrow curved slots and small round holes, and a sealed bearing in the middle.",
+   "src": "RM915E 55-41, 55-44"
+  },
+  {
+   "id": "rotor_snap_ring",
+   "name": "Pulley snap ring",
+   "toyota": "Snap ring",
+   "qty": 1,
+   "sizes": [],
+   "material": "spring steel",
+   "about": "Keeps the pulley on the nose. New each time, chamfer outward.",
+   "look": "Open ring with a wavy inner edge in the drawing.",
+   "src": "RM915E 55-41, 55-45"
+  },
+  {
+   "id": "coil",
+   "name": "Clutch coil",
+   "toyota": "Magnet clutch stator",
+   "qty": 1,
+   "sizes": [],
+   "material": "copper coil in a steel ring, potted",
+   "about": "Electromagnet that pulls the hub in.",
+   "look": "Thick steel ring with a short lead and a small plug; locating bumps on the back.",
+   "src": "RM915E 55-41, 55-45"
+  },
+  {
+   "id": "coil_snap_ring",
+   "name": "Coil snap ring",
+   "toyota": "Snap ring",
+   "qty": 1,
+   "sizes": [],
+   "material": "spring steel",
+   "about": "Keeps the coil on the nose. New each time, chamfer outward.",
+   "look": "Round C ring with two eyes.",
+   "src": "RM915E 55-41, 55-45"
+  },
+  {
+   "id": "wire_bracket",
+   "name": "Wire bracket",
+   "toyota": "Cooler compressor bracket",
+   "qty": 1,
+   "sizes": [],
+   "material": "bent steel sheet",
+   "about": "Holds the wiring plugs.",
+   "look": "Small bent plate with clip tabs.",
+   "src": "RM915E 55-41, 55-43"
+  },
+  {
+   "id": "wire_screw",
+   "name": "Bracket screw",
+   "toyota": "Screw",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the bracket and the earth wire.",
+   "look": "Cross-head screw.",
+   "src": "RM915E 55-41, 55-43"
+  },
+  {
+   "id": "earth_wire",
+   "name": "Earth wire",
+   "toyota": "Earth wire",
+   "qty": 1,
+   "sizes": [],
+   "material": "copper wire with a ring terminal",
+   "about": "Grounds the coil.",
+   "look": "Short wire with a flat ring end.",
+   "src": "RM915E 55-41, 55-43"
+  }
+ ],
+ "take_apart": [
+  {
+   "do": "Undo the screw; take off the earth wire and wire bracket",
+   "pieces": [
+    "wire_screw",
+    "earth_wire",
+    "wire_bracket"
+   ],
+   "tool": "screwdriver",
+   "care": "",
+   "src": "RM915E 55-43"
+  },
+  {
+   "do": "Hold the hub and undo the center bolt; lift off hub and washers",
+   "pieces": [
+    "clutch_bolt",
+    "clutch_hub",
+    "clutch_washer"
+   ],
+   "tool": "locking pliers, socket",
+   "care": "Keep the washers as a set",
+   "src": "RM915E 55-44"
+  },
+  {
+   "do": "Take off the snap ring and slide off the pulley",
+   "pieces": [
+    "rotor_snap_ring",
+    "clutch_rotor"
+   ],
+   "tool": "snap ring pliers",
+   "care": "",
+   "src": "RM915E 55-44"
+  },
+  {
+   "do": "Unplug the coil, take off its snap ring and lift it off",
+   "pieces": [
+    "coil_snap_ring",
+    "coil",
+    "compressor_body"
+   ],
+   "tool": "snap ring pliers",
+   "care": "",
+   "src": "RM915E 55-44"
+  }
+ ],
+ "put_together": [
+  {
+   "do": "Line up the bumps and set the coil on, then a new snap ring",
+   "pieces": [
+    "compressor_body",
+    "coil",
+    "coil_snap_ring"
+   ],
+   "tool": "snap ring pliers",
+   "care": "Chamfered side of the ring faces up",
+   "src": "RM915E 55-45"
+  },
+  {
+   "do": "Slide on the pulley and fit a new snap ring",
+   "pieces": [
+    "clutch_rotor",
+    "rotor_snap_ring"
+   ],
+   "tool": "snap ring pliers",
+   "care": "Chamfered side up",
+   "src": "RM915E 55-45"
+  },
+  {
+   "do": "Fit the same washers, the hub and the bolt",
+   "pieces": [
+    "clutch_washer",
+    "clutch_hub",
+    "clutch_bolt"
+   ],
+   "tool": "locking pliers, torque wrench",
+   "torque": {
+    "nm": 18
+   },
+   "care": "No more than 3 washers",
+   "src": "RM915E 55-45, 55-46"
+  },
+  {
+   "do": "Fit the wire bracket and earth wire",
+   "pieces": [
+    "wire_bracket",
+    "earth_wire",
+    "wire_screw"
+   ],
+   "tool": "screwdriver",
+   "care": "",
+   "src": "RM915E 55-46"
+  }
+ ],
+ "checks": [
+  {
+   "what": "Clutch gap",
+   "how": "Dial indicator on the hub, switch 12 V on and off",
+   "standard": "0.35-0.60",
+   "limit": "",
+   "unit": "mm",
+   "src": "RM915E 55-45"
+  }
+ ],
+ "drawings": [
+  "RM915E 55-41 to 55-49"
+ ],
+ "doubts": [
+  "No outside size is printed. Toyota does not open the compressor, so there is no drawing of the parts inside.",
+  "Via search: listings for the 1998-2003 Sienna give a Denso 10PA17C (10 cylinder) with a 6 groove pulley; later Siennas use a 10S17C. Pulley diameter was not found.",
+  "Washer count of 3 is what the drawing shows and also the most allowed; a real compressor may have fewer.",
+  "The two snap ring shapes in the drawing look different; the wavy one is drawn next to the hub, which means it is the pulley ring."
+ ]
+}

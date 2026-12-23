@@ -1,0 +1,487 @@
+{
+ "id": "oil",
+ "name": "Oil pans, strainer and filter",
+ "applies": "RM917E and RM915E describe the 1MZ-FE in the 2002 Camry (no VVT-i). Sienna pan shape and dipstick tube route are not confirmed.",
+ "pieces": [
+  {
+   "id": "pan_1",
+   "name": "No. 1 oil pan",
+   "toyota": "Oil pan sub-assy (No. 1)",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum alloy",
+   "about": "Upper half of the sump; also bolts to the transaxle and stiffens the engine.",
+   "look": "Deep-ribbed aluminum frame the length and width of the block, open in the middle. Upper flange follows the block, oil pump and rear retainer; the rear end is wider with ears for the transaxle bolts. Lower flange is smaller and set toward the front for the No. 2 pan. Two bridge ribs with bolt eyes on one side, tall posts inside for the baffle and strainer strap. The 3MZ-FE pan drawn in DR012N also has a round four-bolt flange on its front corner; the 1MZ-FE outline in RM917E does not show one clearly.",
+   "src": "RM917E 14-15; DR012N EG-15"
+  },
+  {
+   "id": "pan_2",
+   "name": "No. 2 oil pan",
+   "toyota": "Oil pan sub-assy No. 2",
+   "qty": 1,
+   "sizes": [],
+   "material": "pressed steel sheet, painted black",
+   "about": "Bottom of the sump that holds the oil.",
+   "look": "Deep pressed bowl, straight along one side and rounded out on the other, narrower at one end, with vertical stiffening flutes down the walls. Turned-over flange with 12 holes (10 bolts, 2 studs) and a shallow bead groove for the sealant. Drain plug boss on a slanted wall.",
+   "src": "RM917E 14-15; DR012N EG-15"
+  },
+  {
+   "id": "baffle",
+   "name": "Baffle plate",
+   "toyota": "Oil pan baffle plate",
+   "qty": 1,
+   "sizes": [],
+   "material": "thin pressed steel",
+   "about": "Keeps the crank from whipping up the oil.",
+   "look": "Thin wavy plate with a large oval hole and several smaller openings, bolted at tabs round its edge; fastens to posts on top of the No. 1 pan, just under the crank.",
+   "src": "RM917E 14-14; DR012N EG-15"
+  },
+  {
+   "id": "baffle_bolt",
+   "name": "Baffle plate bolt",
+   "toyota": "Bolt",
+   "qty": 0,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the baffle.",
+   "look": "Small flange bolt. Count not given; model as needed and mark as an estimate.",
+   "src": "RM917E 14-14"
+  },
+  {
+   "id": "strainer",
+   "name": "Oil strainer",
+   "toyota": "Oil strainer sub-assy",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel tube and pressed steel pick-up with mesh",
+   "about": "Sucks oil from the bottom of the pan through a screen.",
+   "look": "Round domed pick-up bell with mesh below, bent tube up to an oval flange with two holes, and a tall flat support strap with one bolt hole.",
+   "src": "RM917E 14-15; DR012N EG-15"
+  },
+  {
+   "id": "strainer_gasket",
+   "name": "Strainer gasket",
+   "toyota": "Gasket",
+   "qty": 1,
+   "sizes": [],
+   "material": "thin gasket sheet or coated steel",
+   "about": "Seals the pick-up tube to the pump.",
+   "look": "Oval with a round center and two bolt holes. Always new.",
+   "src": "RM917E 14-15"
+  },
+  {
+   "id": "strainer_bolt",
+   "name": "Strainer bolt",
+   "toyota": "Bolt",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the support strap.",
+   "look": "Small flange bolt.",
+   "src": "RM917E 14-15"
+  },
+  {
+   "id": "strainer_nut",
+   "name": "Strainer nut",
+   "toyota": "Nut",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the flange to the two studs on the oil pump.",
+   "look": "Small flange nut.",
+   "src": "RM917E 14-15"
+  },
+  {
+   "id": "pan1_bolt",
+   "name": "No. 1 pan bolt",
+   "toyota": "Bolt",
+   "qty": 15,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the No. 1 pan.",
+   "look": "Mixed sizes: 10 mm heads and larger 12 mm heads, several long.",
+   "src": "RM917E 14-15"
+  },
+  {
+   "id": "pan1_nut",
+   "name": "No. 1 pan nut",
+   "toyota": "Nut",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the No. 1 pan on two studs.",
+   "look": "Flange nut.",
+   "src": "RM917E 14-15"
+  },
+  {
+   "id": "pan2_bolt",
+   "name": "No. 2 pan bolt",
+   "toyota": "Bolt",
+   "qty": 10,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the No. 2 pan.",
+   "look": "Small 10 mm head flange bolt.",
+   "src": "RM917E 14-15"
+  },
+  {
+   "id": "pan2_nut",
+   "name": "No. 2 pan nut",
+   "toyota": "Nut",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the No. 2 pan on two studs.",
+   "look": "Small flange nut.",
+   "src": "RM917E 14-15"
+  },
+  {
+   "id": "drain_plug",
+   "name": "Drain plug",
+   "toyota": "Oil pan drain plug",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Lets the old oil out.",
+   "look": "Hex-headed plug with a wide collar.",
+   "src": "RM917E 14-16"
+  },
+  {
+   "id": "drain_gasket",
+   "name": "Drain plug gasket",
+   "toyota": "Gasket",
+   "qty": 1,
+   "sizes": [],
+   "material": "soft washer",
+   "about": "Seals the drain plug.",
+   "look": "Flat ring. Always new.",
+   "src": "RM917E 14-16"
+  },
+  {
+   "id": "filter_union",
+   "name": "Oil filter union",
+   "toyota": "Oil filter union",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Threaded pipe the filter screws onto.",
+   "look": "Hollow stud threaded both ends with a 12 mm hex socket inside.",
+   "src": "RM917E 14-9, 14-33"
+  },
+  {
+   "id": "filter",
+   "name": "Oil filter",
+   "toyota": "Oil filter sub-assy",
+   "qty": 1,
+   "sizes": [],
+   "material": "painted steel can",
+   "about": "Cleans the oil.",
+   "look": "Spin-on can with fluted end; screws on at the left side of the block (front of the car) near the middle, tilted down.",
+   "src": "RM915E 17-22; NCF209E EG-58"
+  },
+  {
+   "id": "pressure_switch",
+   "name": "Oil pressure switch",
+   "toyota": "Engine oil pressure switch assy",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel body, plastic top",
+   "about": "Lights the oil lamp when pressure is low.",
+   "look": "Hex body with a tapered thread and a single plug-in terminal.",
+   "src": "RM915E 14-155, 17-10"
+  },
+  {
+   "id": "guide",
+   "name": "Dipstick guide tube",
+   "toyota": "Oil level gage guide",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel tube",
+   "about": "Leads the dipstick to the pan.",
+   "look": "Long thin bent tube with one bracket ear and an O-ring at the bottom end.",
+   "src": "RM915E 17-19"
+  },
+  {
+   "id": "guide_oring",
+   "name": "Guide tube O-ring",
+   "toyota": "O-ring",
+   "qty": 1,
+   "sizes": [],
+   "material": "rubber",
+   "about": "Seals the tube at the block.",
+   "look": "Small O-ring. Always new.",
+   "src": "RM915E 17-19"
+  },
+  {
+   "id": "guide_bolt",
+   "name": "Guide tube bolt",
+   "toyota": "Bolt",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the tube.",
+   "look": "Small flange bolt.",
+   "src": "RM915E 17-19"
+  },
+  {
+   "id": "dipstick",
+   "name": "Dipstick",
+   "toyota": "Oil level gage",
+   "qty": 1,
+   "sizes": [],
+   "material": "spring steel strip, plastic grip",
+   "about": "Shows the oil level.",
+   "look": "Flat steel blade with two level marks and a ring handle.",
+   "src": "RM915E 17-10"
+  }
+ ],
+ "take_apart": [
+  {
+   "do": "Drain the oil",
+   "pieces": [
+    "drain_plug",
+    "drain_gasket"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM917E 14-9"
+  },
+  {
+   "do": "Pull the dipstick, undo one bolt and pull the guide tube out of the block",
+   "pieces": [
+    "dipstick",
+    "guide_bolt",
+    "guide",
+    "guide_oring"
+   ],
+   "tool": "10 mm socket",
+   "care": "",
+   "src": "RM915E 17-14"
+  },
+  {
+   "do": "Unscrew the oil filter, then the union",
+   "pieces": [
+    "filter",
+    "filter_union"
+   ],
+   "tool": "filter wrench, 12 mm hex wrench",
+   "care": "",
+   "src": "RM917E 14-9"
+  },
+  {
+   "do": "Unscrew the oil pressure switch",
+   "pieces": [
+    "pressure_switch"
+   ],
+   "tool": "deep socket",
+   "care": "",
+   "src": "RM915E 17-10"
+  },
+  {
+   "do": "Undo 10 bolts and 2 nuts, cut the sealant and take off the No. 2 pan",
+   "pieces": [
+    "pan2_bolt",
+    "pan2_nut",
+    "pan_2"
+   ],
+   "tool": "10 mm socket, pan cutter 09032-00100",
+   "care": "Do not bend the flange",
+   "src": "RM917E 14-9"
+  },
+  {
+   "do": "Undo 1 bolt and 2 nuts and take out the strainer and gasket",
+   "pieces": [
+    "strainer_bolt",
+    "strainer_nut",
+    "strainer",
+    "strainer_gasket"
+   ],
+   "tool": "10 mm socket",
+   "care": "",
+   "src": "RM917E 14-9"
+  },
+  {
+   "do": "Loosen the 15 bolts and 2 nuts evenly and pry off the No. 1 pan",
+   "pieces": [
+    "pan1_bolt",
+    "pan1_nut",
+    "pan_1"
+   ],
+   "tool": "10 and 12 mm sockets, screwdriver",
+   "care": "Pry only at the notches",
+   "src": "RM917E 14-9"
+  },
+  {
+   "do": "Take off the baffle plate",
+   "pieces": [
+    "baffle_bolt",
+    "baffle"
+   ],
+   "tool": "10 mm socket",
+   "care": "",
+   "src": "RM917E 14-10"
+  }
+ ],
+ "put_together": [
+  {
+   "do": "Fit the baffle plate",
+   "pieces": [
+    "baffle",
+    "baffle_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "care": "",
+   "src": "RM917E 14-14"
+  },
+  {
+   "do": "Fit the No. 1 pan",
+   "pieces": [
+    "pan_1",
+    "pan1_bolt",
+    "pan1_nut"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "order": "Evenly in several passes. 10 mm heads 8.0, 12 mm heads 20 N·m",
+   "seal": "Sealant bead 3-4 mm: outside the bolt holes at the front part, inside them at the rear part (08826-00080)",
+   "care": "Fit within 3 minutes, no oil for 2 hours",
+   "src": "RM917E 14-15",
+   "torques": [
+    {
+     "pieces": [
+      "pan1_bolt"
+     ],
+     "head": "10 mm",
+     "nm": 8.0
+    },
+    {
+     "pieces": [
+      "pan1_bolt"
+     ],
+     "head": "12 mm",
+     "nm": 20
+    }
+   ]
+  },
+  {
+   "do": "Fit the strainer with a new gasket",
+   "pieces": [
+    "strainer",
+    "strainer_gasket",
+    "strainer_bolt",
+    "strainer_nut"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "care": "",
+   "src": "RM917E 14-15"
+  },
+  {
+   "do": "Fit the No. 2 pan",
+   "pieces": [
+    "pan_2",
+    "pan2_bolt",
+    "pan2_nut"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "seal": "Sealant bead 4-5 mm inside the bolt holes (08826-00080)",
+   "care": "Fit within 3 minutes, no oil for 2 hours",
+   "src": "RM917E 14-15"
+  },
+  {
+   "do": "Fit the drain plug with a new gasket",
+   "pieces": [
+    "drain_plug",
+    "drain_gasket"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 45
+   },
+   "care": "",
+   "src": "RM917E 14-16"
+  },
+  {
+   "do": "Screw in the filter union",
+   "pieces": [
+    "filter_union"
+   ],
+   "tool": "12 mm hex wrench, torque wrench",
+   "torque": {
+    "nm": 30
+   },
+   "care": "",
+   "src": "RM917E 14-24"
+  },
+  {
+   "do": "Oil the filter gasket, spin it on until it touches, then 3/4 turn more",
+   "pieces": [
+    "filter"
+   ],
+   "tool": "filter wrench",
+   "care": "",
+   "src": "RM915E 17-22"
+  },
+  {
+   "do": "Fit the pressure switch",
+   "pieces": [
+    "pressure_switch"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 15
+   },
+   "seal": "Adhesive 08833-00080 on 2 or 3 threads",
+   "care": "",
+   "src": "RM915E 17-11"
+  },
+  {
+   "do": "Fit the dipstick tube with a new O-ring, then the dipstick",
+   "pieces": [
+    "guide",
+    "guide_oring",
+    "guide_bolt",
+    "dipstick"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "care": "",
+   "src": "RM915E 17-19"
+  }
+ ],
+ "checks": [
+  {
+   "what": "Oil capacity dry / with filter / without filter",
+   "how": "Fill and check the dipstick",
+   "standard": "5.5 / 4.7 / 4.5",
+   "limit": "",
+   "unit": "L",
+   "src": "RM915E 17-22"
+  }
+ ],
+ "drawings": [
+  "RM917E 14-9, 14-14 to 14-16",
+  "RM915E 17-10 to 17-22",
+  "NCF209E EG-58",
+  "DR012N EG-15 (3MZ-FE)"
+ ],
+ "doubts": [
+  "No. 1 pan bolt count: RM917E 14-15 (engine on a stand) gives 15 bolts and 2 nuts; RM915E 17-18 (engine in the car) gives 17 bolts and 2 nuts. The extra two are probably the ones into the transaxle.",
+  "The number of 12 mm head bolts among the 15 is not stated.",
+  "Baffle plate bolt count is not stated anywhere found (qty 0 here means unknown).",
+  "No engine oil cooler appears in the Camry 1MZ-FE manual. Some Sienna versions with the tow package may have one; not confirmed, so not listed.",
+  "Filter union is 30 N·m in RM917E 14-24."
+ ]
+}

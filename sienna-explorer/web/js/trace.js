@@ -169,11 +169,13 @@ export class Trace {
     const bvh = new this.bvh.MeshBVH(geometry, { strategy: this.bvh.SAH, targetLeafSize: 2, indirect: true });
     this.tree = bvh;
     const stage = new THREE.Scene();
-    stage.background = new THREE.Color(.02, .022, .025);
+    const { studio } = this.app;
+    stage.background = studio ? new THREE.Color(.16, .165, .17) : new THREE.Color(.02, .022, .025);
     stage.environment = null;
     const light = (c, power, w, h, at, to) => { const l = new THREE.RectAreaLight(new THREE.Color(...c), power, w, h); l.position.copy(at); l.lookAt(to); stage.add(l); return l; };
-    for (const [x, y, z] of lamps) light([1, .98, .94], LAMP, 1.75, .16, new THREE.Vector3(x, z - .02, -y), new THREE.Vector3(x, 0, -y));
-    for (const [c, w, h, n] of windows) { const at = new THREE.Vector3(c[0], c[2], -c[1]); light([.70, .84, 1], SKY, w, h, at, at.clone().add(new THREE.Vector3(n[0], n[2], -n[1]))); }
+    for (const [c, power, w, h, at] of studio ?? []) light(c, power, w, h, new THREE.Vector3(...at), new THREE.Vector3());
+    for (const [x, y, z] of studio ? [] : lamps) light([1, .98, .94], LAMP, 1.75, .16, new THREE.Vector3(x, z - .02, -y), new THREE.Vector3(x, 0, -y));
+    for (const [c, w, h, n] of studio ? [] : windows) { const at = new THREE.Vector3(c[0], c[2], -c[1]); light([.70, .84, 1], SKY, w, h, at, at.clone().add(new THREE.Vector3(n[0], n[2], -n[1]))); }
     this.fill = light([1, .97, .92], 10, 1, 1, new THREE.Vector3(0, 3, 0), new THREE.Vector3());      // a soft box that follows the camera, as a photographer would carry
     this.stage = stage;
     stage.updateMatrixWorld(true);
@@ -201,7 +203,7 @@ export class Trace {
     this.pt.updateCamera();
     const m = this.pt._pathTracer.material, s = renderer.getDrawingBufferSize(new THREE.Vector2());
     this.pt.renderScale = Math.min(1, Math.sqrt(PIXELS / (s.x * s.y)));     // very sharp screens get a slightly softer picture, much sooner
-    m.uniforms.uPix.value = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / (s.y * this.pt.renderScale);
+    m.uniforms.uPix.value = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / (s.y * this.pt.renderScale) / (this.app.unit ?? 1);
     const c = m.physicalCamera;
     c.bokehSize = this.blur ? 2.6 : 0;                           // a lens opening of a few millimeters, focused on what is in the middle
     c.focusDistance = this.focus();
@@ -209,7 +211,7 @@ export class Trace {
     m.setDefine('FEATURE_DOF', this.blur ? 1 : 0);
     const d = c.focusDistance, at = o => new THREE.Vector3(...o).multiplyScalar(d).applyQuaternion(camera.quaternion).add(camera.position), l = this.fill;
     l.position.copy(at([.75, .55, -.10]));
-    l.position.y = Math.min(4.4, Math.max(.15, l.position.y));
+    if (!this.app.studio) l.position.y = Math.min(4.4, Math.max(.15, l.position.y));
     l.lookAt(at([0, 0, -1]));
     l.width = l.height = .38 * d;
     this.stage.updateMatrixWorld(true);

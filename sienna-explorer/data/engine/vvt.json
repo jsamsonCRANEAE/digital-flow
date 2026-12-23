@@ -1,0 +1,540 @@
+{
+ "id": "vvt",
+ "name": "Variable valve timing (VVT-i)",
+ "applies": "ALL of this file comes from the 3.3 L 3MZ-FE (RM1088E, DR012N). The 1MZ-FE manual we have (RM917E, NCF209E) covers an engine without VVT-i. The 3.0 L VVT-i 1MZ-FE in the 2003 Sienna uses the same kind of system, but its sizes and torques are not confirmed.",
+ "pieces": [
+  {
+   "id": "controller",
+   "name": "VVT-i controller",
+   "toyota": "Camshaft timing gear assy",
+   "qty": 2,
+   "sizes": [
+    {
+     "label": "Turning range at the cam",
+     "value": "about 30",
+     "unit": "deg",
+     "kind": "nominal",
+     "src": "RM1088E 14-14"
+    }
+   ],
+   "material": "steel and aluminum",
+   "about": "Turns the intake cam a little ahead of its gear so the intake valves can open earlier.",
+   "look": "Heavy drum on the rear end of each intake cam. Front rim is a helical gear about as wide as the exhaust cam gear; behind it a smooth round housing with three small bolts on the gear face that must never be undone. Center hole takes the cam nose with a pin groove. The pieces below are inside it; Toyota does not sell or service them apart.",
+   "src": "RM1088E 14-13, 14-14, 14-28; DR012N EG-54"
+  },
+  {
+   "id": "ctl_housing",
+   "name": "Controller housing with driven gear",
+   "toyota": "Housing",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Outer shell; turned by the gear on the exhaust cam.",
+   "look": "Round drum with three inward walls that make three oil chambers. Helical teeth round the front edge.",
+   "src": "DR012N EG-54, EG-55"
+  },
+  {
+   "id": "ctl_vane",
+   "name": "Controller vane",
+   "toyota": "Vane",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel or aluminum",
+   "about": "Fixed to the intake cam; oil pushes on it from one side or the other.",
+   "look": "Hub with three thick arms, one in each chamber, and small oil holes in the hub.",
+   "src": "DR012N EG-54, EG-55"
+  },
+  {
+   "id": "ctl_seal",
+   "name": "Vane seal",
+   "toyota": "Vane seal",
+   "qty": 6,
+   "sizes": [],
+   "material": "plastic strip with a spring",
+   "about": "Stops oil leaking past the tip of each arm.",
+   "look": "Tiny bar with a leaf spring behind it. One is drawn; three per controller assumes one per arm.",
+   "src": "DR012N EG-54"
+  },
+  {
+   "id": "ctl_lock_pin",
+   "name": "Lock pin",
+   "toyota": "Lock pin",
+   "qty": 2,
+   "sizes": [],
+   "material": "hardened steel",
+   "about": "Locks vane and housing together at the latest timing until oil pressure arrives, so the engine starts quietly.",
+   "look": "Small stepped pin that slides in one vane arm.",
+   "src": "DR012N EG-54"
+  },
+  {
+   "id": "ctl_lock_spring",
+   "name": "Lock pin spring",
+   "toyota": "Spring",
+   "qty": 2,
+   "sizes": [],
+   "material": "spring steel",
+   "about": "Pushes the lock pin into its hole.",
+   "look": "Tiny coil spring behind the pin.",
+   "src": "DR012N EG-54"
+  },
+  {
+   "id": "lock_nut",
+   "name": "Controller lock nut",
+   "toyota": "Lock nut",
+   "qty": 2,
+   "sizes": [
+    {
+     "label": "Wrench size",
+     "value": "46",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM1088E 14-14"
+    }
+   ],
+   "material": "steel",
+   "about": "Holds the controller on the cam.",
+   "look": "Very large thin hex nut with a LEFT-HAND thread. Always new.",
+   "src": "RM1088E 14-14, 14-28"
+  },
+  {
+   "id": "rotor",
+   "name": "VVT timing rotor",
+   "toyota": "Timing rotor",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Bumps pass the sensor so the computer knows the cam angle.",
+   "look": "Ring on the intake cam just ahead of the controller with three bumps spaced 120 degrees apart.",
+   "src": "DR012N EG-41; DR012N EG-12"
+  },
+  {
+   "id": "vvt_sensor",
+   "name": "VVT sensor",
+   "toyota": "VVT sensor",
+   "qty": 2,
+   "sizes": [],
+   "material": "plastic body, metal tip",
+   "about": "Reads the timing rotor of its own bank.",
+   "look": "Pick-up coil type: short round nose with an O-ring, one bolt ear, molded connector. Sits in the inner side of the head near the rear.",
+   "src": "RM1088E 14-38; DR012N EG-41"
+  },
+  {
+   "id": "vvt_sensor_bolt",
+   "name": "VVT sensor bolt",
+   "toyota": "Bolt",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the sensor.",
+   "look": "Small hex flange bolt.",
+   "src": "RM1088E 14-38"
+  },
+  {
+   "id": "ocv",
+   "name": "Oil control valve",
+   "toyota": "Camshaft timing oil control valve assy",
+   "qty": 2,
+   "sizes": [],
+   "material": "aluminum sleeve, steel spool, plastic connector",
+   "about": "Sends oil to the early or the late side of the controller.",
+   "look": "Long thin sleeve with five ringed ports, then a fatter round coil housing with an upright connector and one mounting ear. O-ring between sleeve and coil. The pieces below are inside it.",
+   "src": "DR012N EG-54; RM1088E 14-38"
+  },
+  {
+   "id": "ocv_bolt",
+   "name": "Oil control valve bolt",
+   "toyota": "Bolt",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the valve.",
+   "look": "Small hex flange bolt.",
+   "src": "RM1088E 14-38"
+  },
+  {
+   "id": "ocv_oring",
+   "name": "Oil control valve O-ring",
+   "toyota": "O-ring",
+   "qty": 2,
+   "sizes": [],
+   "material": "rubber",
+   "about": "Seals the valve in the head.",
+   "look": "Round ring at the shoulder between sleeve and coil.",
+   "src": "DR012N EG-54"
+  },
+  {
+   "id": "ocv_sleeve",
+   "name": "Oil control valve sleeve",
+   "toyota": "Sleeve",
+   "qty": 2,
+   "sizes": [],
+   "material": "aluminum",
+   "about": "Tube with the oil ports.",
+   "look": "Slim tube with ring grooves: pressure in at the middle, advance and retard either side, drains at the ends.",
+   "src": "DR012N EG-54"
+  },
+  {
+   "id": "ocv_spool",
+   "name": "Spool valve",
+   "toyota": "Spool valve",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Slides to open one port and close the other.",
+   "look": "Thin rod with several wider lands.",
+   "src": "DR012N EG-54"
+  },
+  {
+   "id": "ocv_spring",
+   "name": "Spool spring",
+   "toyota": "Spring",
+   "qty": 2,
+   "sizes": [],
+   "material": "spring steel",
+   "about": "Pushes the spool back to the late position when power is off.",
+   "look": "Small coil spring at the tip of the sleeve.",
+   "src": "DR012N EG-54"
+  },
+  {
+   "id": "ocv_coil",
+   "name": "Oil control valve coil",
+   "toyota": "Coil",
+   "qty": 2,
+   "sizes": [],
+   "material": "copper wire in plastic",
+   "about": "Electromagnet that moves the plunger.",
+   "look": "Wound bobbin inside the round housing.",
+   "src": "DR012N EG-54"
+  },
+  {
+   "id": "ocv_plunger",
+   "name": "Oil control valve plunger",
+   "toyota": "Plunger",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Pushes the spool when the coil is powered.",
+   "look": "Short steel core inside the coil.",
+   "src": "DR012N EG-54"
+  },
+  {
+   "id": "ocv_filter",
+   "name": "Oil control valve filter",
+   "toyota": "Oil control valve filter",
+   "qty": 2,
+   "sizes": [],
+   "material": "fine metal mesh on a plastic or metal frame",
+   "about": "Keeps grit out of the oil control valve.",
+   "look": "Small mesh tube that pushes into the plug.",
+   "src": "RM1088E 14-15, 14-27"
+  },
+  {
+   "id": "ocv_filter_gasket",
+   "name": "Filter plug gasket",
+   "toyota": "Gasket",
+   "qty": 2,
+   "sizes": [],
+   "material": "soft metal",
+   "about": "Seals the plug.",
+   "look": "Flat ring.",
+   "src": "RM1088E 14-27"
+  },
+  {
+   "id": "ocv_filter_plug",
+   "name": "Filter plug",
+   "toyota": "Plug",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the filter in the head.",
+   "look": "Hex-headed plug on the lower rear corner of the head.",
+   "src": "RM1088E 14-15, 14-27"
+  },
+  {
+   "id": "rear_cover",
+   "name": "Head rear cover",
+   "toyota": "Cylinder head cover rear",
+   "qty": 2,
+   "sizes": [],
+   "material": "cast aluminum or steel",
+   "about": "Closes the opening behind the controller at the back of the head.",
+   "look": "Small plate with 4 bolt holes.",
+   "src": "RM1088E 14-15, 14-27"
+  },
+  {
+   "id": "rear_cover_gasket",
+   "name": "Rear cover gasket",
+   "toyota": "Gasket",
+   "qty": 2,
+   "sizes": [],
+   "material": "gasket sheet or coated steel",
+   "about": "Seals the rear cover.",
+   "look": "Thin gasket with the cover outline. Always new.",
+   "src": "RM1088E 14-27"
+  },
+  {
+   "id": "rear_cover_bolt",
+   "name": "Rear cover bolt",
+   "toyota": "Bolt",
+   "qty": 8,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the cover.",
+   "look": "Hex flange bolt, 4 per cover.",
+   "src": "RM1088E 14-27"
+  }
+ ],
+ "take_apart": [
+  {
+   "do": "Undo one bolt on each side and pull out the oil control valves",
+   "pieces": [
+    "ocv_bolt",
+    "ocv",
+    "ocv_oring"
+   ],
+   "tool": "10 mm socket",
+   "care": "Do not drop the valve or let dirt in",
+   "src": "RM1088E 14-7"
+  },
+  {
+   "do": "Undo one bolt on each side and pull out the VVT sensors",
+   "pieces": [
+    "vvt_sensor_bolt",
+    "vvt_sensor"
+   ],
+   "tool": "10 mm socket",
+   "care": "",
+   "src": "RM1088E 14-7"
+  },
+  {
+   "do": "Take the intake cams out of the heads (see cams)",
+   "pieces": [
+    "rotor",
+    "controller"
+   ],
+   "tool": "",
+   "care": "",
+   "src": "RM1088E 14-11 to 14-13"
+  },
+  {
+   "do": "Test the controller first: it should be locked; blow about 100 kPa of air into the advance port and it should turn freely by hand about 30 degrees",
+   "pieces": [
+    "controller"
+   ],
+   "tool": "air gun, vinyl tape",
+   "care": "Oil will spray out. Turn it back to the locked (late) position after",
+   "src": "RM1088E 14-13, 14-14"
+  },
+  {
+   "do": "Clamp the cam by its hexagon and undo the lock nut CLOCKWISE",
+   "pieces": [
+    "lock_nut"
+   ],
+   "tool": "46 mm socket",
+   "care": "Left-hand thread. Use a socket only; other tools bend the timing rotor",
+   "src": "RM1088E 14-14"
+  },
+  {
+   "do": "Slide the controller off, tapping lightly if needed",
+   "pieces": [
+    "controller"
+   ],
+   "tool": "plastic hammer",
+   "care": "Never undo the 3 bolts on the gear",
+   "src": "RM1088E 14-14"
+  },
+  {
+   "do": "Undo 4 bolts and take off each rear cover and gasket",
+   "pieces": [
+    "rear_cover_bolt",
+    "rear_cover",
+    "rear_cover_gasket"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM1088E 14-15"
+  },
+  {
+   "do": "Unscrew the filter plugs and pull out gasket and filter",
+   "pieces": [
+    "ocv_filter_plug",
+    "ocv_filter_gasket",
+    "ocv_filter"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM1088E 14-15"
+  },
+  {
+   "do": "Look inside only (teaching view): housing, vane, seals and lock pin",
+   "pieces": [
+    "ctl_housing",
+    "ctl_vane",
+    "ctl_seal",
+    "ctl_lock_pin",
+    "ctl_lock_spring"
+   ],
+   "tool": "",
+   "care": "Not a workshop step; the unit is replaced whole",
+   "src": "DR012N EG-54"
+  },
+  {
+   "do": "Look inside the oil control valve (teaching view)",
+   "pieces": [
+    "ocv_sleeve",
+    "ocv_spool",
+    "ocv_spring",
+    "ocv_coil",
+    "ocv_plunger",
+    "ocv_oring"
+   ],
+   "tool": "",
+   "care": "Not a workshop step; the valve is replaced whole",
+   "src": "DR012N EG-54"
+  }
+ ],
+ "put_together": [
+  {
+   "do": "Teaching view closes: controller and oil control valve are whole again",
+   "pieces": [
+    "ctl_housing",
+    "ctl_vane",
+    "ctl_seal",
+    "ctl_lock_pin",
+    "ctl_lock_spring",
+    "ocv_sleeve",
+    "ocv_spool",
+    "ocv_spring",
+    "ocv_coil",
+    "ocv_plunger",
+    "ocv_oring"
+   ],
+   "tool": "",
+   "care": "",
+   "src": "DR012N EG-54"
+  },
+  {
+   "do": "Push the clean filter into the plug, add the gasket and screw it into the head",
+   "pieces": [
+    "ocv_filter",
+    "ocv_filter_gasket",
+    "ocv_filter_plug"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 45
+   },
+   "care": "No dirt on the mesh",
+   "src": "RM1088E 14-27"
+  },
+  {
+   "do": "Fit the rear covers with new gaskets",
+   "pieces": [
+    "rear_cover",
+    "rear_cover_gasket",
+    "rear_cover_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 10
+   },
+   "care": "",
+   "src": "RM1088E 14-27"
+  },
+  {
+   "do": "Slide the locked controller onto the cam, pin in its groove",
+   "pieces": [
+    "controller",
+    "rotor"
+   ],
+   "tool": "by hand",
+   "care": "Must be locked at the latest position",
+   "src": "RM1088E 14-28"
+  },
+  {
+   "do": "Oil the threads and face, fit a new lock nut and tighten it COUNTERCLOCKWISE",
+   "pieces": [
+    "lock_nut"
+   ],
+   "tool": "46 mm socket, torque wrench",
+   "torque": {
+    "nm": 150
+   },
+   "care": "Left-hand thread",
+   "src": "RM1088E 14-28"
+  },
+  {
+   "do": "Fit the intake cams (see cams)",
+   "pieces": [
+    "controller"
+   ],
+   "tool": "",
+   "care": "",
+   "src": "RM1088E 14-30 to 14-32"
+  },
+  {
+   "do": "Fit the VVT sensors",
+   "pieces": [
+    "vvt_sensor",
+    "vvt_sensor_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "care": "",
+   "src": "RM1088E 14-38"
+  },
+  {
+   "do": "Fit the oil control valves",
+   "pieces": [
+    "ocv",
+    "ocv_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "care": "",
+   "src": "RM1088E 14-38"
+  }
+ ],
+ "checks": [
+  {
+   "what": "Lock pin holds",
+   "how": "Try to turn the controller by hand with no air",
+   "standard": "Must not turn",
+   "limit": "",
+   "unit": "",
+   "src": "RM1088E 14-13"
+  },
+  {
+   "what": "Free movement",
+   "how": "With 100 kPa on the advance port",
+   "standard": "about 30",
+   "limit": "",
+   "unit": "deg",
+   "src": "RM1088E 14-14"
+  },
+  {
+   "what": "Sensor signal",
+   "how": "One pulse every 240 degrees of crank turn, three per two turns",
+   "standard": "",
+   "limit": "",
+   "unit": "",
+   "src": "DR012N EG-41"
+  }
+ ],
+ "drawings": [
+  "RM1088E 14-7, 14-11 to 14-15, 14-27 to 14-32, 14-38 (3MZ-FE)",
+  "DR012N EG-11, EG-12, EG-40, EG-41, EG-52 to EG-55 (3MZ-FE)"
+ ],
+ "doubts": [
+  "Every number here is for the 3MZ-FE. No 1MZ-FE VVT-i manual page or Sienna page was available.",
+  "Controller diameter, width, gear teeth and vane count are not printed. Three chambers are read from the oil flow drawing (DR012N EG-55).",
+  "Vane seal count assumes one per arm.",
+  "Rear cover shape and material are not drawn in the pages we have.",
+  "DR012N EG-13 warns that valves can touch pistons on the VVT-i engine: the crank is set 60 degrees before top dead center before the cams go in. RM917E does not mention this for the engine without VVT-i."
+ ],
+ "rule": "3MZ-FE source throughout"
+}

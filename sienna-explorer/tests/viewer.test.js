@@ -1,4 +1,5 @@
-// Drives the viewer the way a person would. Run: node tests/viewer.test.js   (needs Playwright with Chromium)
+// Drives the viewer the way a person would. Run: node tests/viewer.test.js [desktop | engine | phone]   (needs Playwright with Chromium)
+// With no name it runs all three, one after the other. They do not depend on each other, so they can also run side by side.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', 'web');
@@ -26,7 +27,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     return { p, errs, run: s => p.evaluate(s => sienna.run(s), s) };
   };
 
-  if (only !== 'phone') {
+  if (!only || only === 'desktop') {
     const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 } });
     ok(await p.evaluate(() => sienna.van.parts.size === 291 && !sienna.van.missing.length), 'all 291 parts load');
     const len = await p.evaluate(() => { const b = sienna.van.box(['bumper_f', 'bumper_r']); return b.max.x - b.min.x; });
@@ -174,13 +175,75 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     ok(!errs.length, 'no errors in the console', errs.join(' | '));
   }
 
-  if (only !== 'desktop') {
+  if (!only || only === 'engine') {
+    // the engine bench: every piece on its own, stepped apart and together
+    const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 } });
+    const got = [];
+    p.on('request', r => got.push(r.url()));
+    await p.click('#tab-engine');
+    await p.waitForFunction(() => sienna.lab.state === 'ready', null, { timeout: 60000 }); await run(2);
+    ok(got.some(u => u.includes('lab_model.json')), 'the engine is fetched only when its tab is opened');
+    const all = await p.evaluate(() => { const L = sienna.lab; return { n: L.piece.size, bare: [...L.piece.values()].filter(q => !q.meshes.length || !q.name).map(q => q.id), dumb: [...L.asm.values()].filter(a => !a.steps.length || a.steps.some(s => !s.do || !s.back)).map(a => a.id) }; });
+    ok(all.n && !all.bare.length, `all ${all.n} engine pieces have a shape and a name`, all.bare.join());
+    ok(!all.dumb.length, 'every step says what to do in both directions', all.dumb.join());
+    const trip = await p.evaluate(() => {                       // apart and together again, every assembly
+      const L = sienna.lab, still = [], lost = [], m = L.root.matrix.clone();
+      for (const a of L.asm.values()) {
+        L.show({ kind: 'asm', asm: a.id });
+        const n = a.steps.length;
+        for (const q of a.pieces) L.each(q, n, (w, j) => { if (w && a.when.has(q.id + '|' + j) && a.when.get(q.id + '|' + j)[0] < n - 1 && Math.hypot(w.elements[12] - q.at[j].elements[12], w.elements[13] - q.at[j].elements[13], w.elements[14] - q.at[j].elements[14]) < .004) still.push(q.id + j); });
+        L.T = L.goal = n; L.layout(); L.T = L.goal = 0; L.layout();
+        for (const q of a.pieces) q.meshes[0].getMatrixAt(0, m), m.elements.some((x, i) => Math.abs(x - q.at[0].clone().multiply(q.meshes[0].userData.rel).elements[i]) > 1e-5) && lost.push(q.id);
+      }
+      return { still, lost };
+    });
+    ok(!trip.still.length, 'every piece named in a step really comes away (the last one stays on the bench)', trip.still.slice(0, 5).join());
+    ok(!trip.lost.length, 'every piece goes back exactly where it was', trip.lost.slice(0, 5).join());
+    const off = await p.evaluate(() => {                        // each piece alone, framed in the free part of the screen
+      const L = sienna.lab, v = L.camera.position.clone(), bad = [];
+      for (const q of L.piece.values()) {
+        L.open(q.id); L.fly = null; L.frameUp(true); L.camera.position.copy(L.home()); L.orbit.target.set(0, 0, 0); L.camera.lookAt(0, 0, 0); L.settle(); L.root.updateMatrixWorld(true); L.camera.updateMatrixWorld(true);
+        const b = L.box(), f = sienna.free, xs = [], ys = [];
+        for (let i = 0; i < 8; i++) { v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(L.root.matrix).project(L.camera); xs.push((v.x + 1) / 2 * innerWidth); ys.push((1 - v.y) / 2 * innerHeight); }
+        const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+        if (Math.min(...xs) < -8 || Math.max(...xs) > f.w + 8 || Math.min(...ys) < -8 || Math.max(...ys) > innerHeight + 8 || Math.max(w / f.w, h / f.h) < .3) bad.push(q.id);
+      }
+      return bad;
+    });
+    ok(!off.length, 'every piece fills the view when looked at alone', off.slice(0, 6).join());
+    await p.evaluate(() => { const L = sienna.lab; L.show({ kind: 'engine' }); L.show({ kind: 'asm', asm: 'pistons' }); }); await run(2);
+    const n = await p.evaluate(() => sienna.lab.steps().length);
+    await p.getByRole('button', { name: 'Do this step' }).click(); await run(5);
+    ok(await p.evaluate(() => sienna.lab.T) === 1, 'one press does one step');
+    await p.getByRole('button', { name: 'Play all' }).click(); await run(60);
+    ok(await p.evaluate(() => sienna.lab.T) === n && await p.getByText('It is all apart').count() === 1, 'playing takes it all apart');
+    await p.getByRole('button', { name: 'Put together' }).click(); await p.getByRole('button', { name: 'Play all' }).click(); await run(60);
+    ok(await p.evaluate(() => sienna.lab.T) === 0 && await p.getByText('It is back together').count() === 1, 'and puts it back together');
+    const at = await p.evaluate(() => { const L = sienna.lab, q = L.piece.get('piston'), v = L.camera.position.clone().setFromMatrixPosition(q.at[0]); v.y += .012; v.applyMatrix4(L.root.matrix).project(L.camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; });
+    await p.mouse.click(...at); await run(2);
+    ok(await p.evaluate(() => sienna.lab.view.kind) === 'piece', 'clicking a piece opens it alone', await p.evaluate(() => JSON.stringify(sienna.lab.view)));
+    const c0 = await p.evaluate(() => sienna.lab.camera.position.toArray());
+    await p.mouse.move(400, 400); await p.mouse.down(); await p.mouse.move(560, 430, { steps: 4 }); await p.mouse.up(); await run(1);
+    ok(await p.evaluate(c => Math.hypot(...sienna.lab.camera.position.toArray().map((x, i) => x - c[i])) > .3 && sienna.lab.view.kind === 'piece', c0), 'dragging turns the piece');
+    await p.keyboard.press('Escape'); await run(1);
+    ok(await p.evaluate(() => sienna.lab.view.kind) === 'asm', 'Escape goes back to the assembly');
+    await p.keyboard.press('Escape'); await run(1);
+    await p.fill('#labq', 'ring'); await run(.1);
+    ok(await p.locator('#lablist button').count() >= 2, 'a piece can be found by name');
+    await p.click('#tab-van'); await run(1);
+    ok(await p.evaluate(() => !sienna.lab.on && sienna.look.scene === sienna.scene && sienna.look.pass.camera === sienna.camera && getComputedStyle(document.querySelector('#mode')).display !== 'none'), 'the van is back when you leave the bench');
+    ok(!errs.length, 'no errors in the console', errs.join(' | '));
+    await p.context().close();
+  }
+
+  if (!only || only === 'phone') {
     for (const [w, hh] of [[360, 740], [412, 915], [844, 390]]) {
       const { p, errs, run } = await open({ viewport: { width: w, height: hh }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
       ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${w}x${hh}: no sideways scroll`);
       const small = [];
-      for (const t of ['van', 'wrench', 'stories', 'look', 'parts']) {
+      for (const t of ['van', 'wrench', 'engine', 'stories', 'look', 'parts']) {
         await p.tap('#tab-' + t); await run(.1);
+        if (t === 'engine') { await p.waitForFunction(() => sienna.lab.state === 'ready', null, { timeout: 60000 }); await run(.1); }
         small.push(...await p.evaluate(t => [...document.querySelectorAll('button,input,select')].filter(e => e.offsetParent && e.id !== 'grip' && !e.closest('dialog')).map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.height < 43.5 || r.left < -1 || r.right > innerWidth + 1).map(([e, r]) => `${t}:${e.textContent || e.id}:${Math.round(r.height)}`), t));
       }
       ok(!small.length, `${w}x${hh}: buttons are big enough and on screen`, small.slice(0, 5).join());

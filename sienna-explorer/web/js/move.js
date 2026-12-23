@@ -19,7 +19,7 @@ export class Mover {
     el.addEventListener('pointerdown', e => { down.set(e.pointerId, [e.clientX, e.clientY]); this.fly = this.mode === 'walk' ? null : this.fly; });
     addEventListener('pointermove', e => {
       const p = down.get(e.pointerId);
-      if (!p || this.mode !== 'walk') return;
+      if (!p || this.off || this.mode !== 'walk') return;
       const k = e.pointerType === 'touch' ? .0052 : .0034;
       this.yaw += (e.clientX - p[0]) * k;
       this.pitch = THREE.MathUtils.clamp(this.pitch + (e.clientY - p[1]) * k, -1.45, 1.45);

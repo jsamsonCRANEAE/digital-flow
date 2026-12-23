@@ -49,14 +49,14 @@ export class Look {
   constructor(renderer, scene, camera, van) {
     Object.assign(this, { renderer, scene, camera, van, style: 'photo', ao: true, stage: [] });
     this.composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
-    this.composer.addPass(new RenderPass(scene, camera));
+    this.composer.addPass(this.pass = new RenderPass(scene, camera));
     this.gtao = new GTAOPass(scene, camera, 4, 4);
     this.gtao.updateGtaoMaterial({ radius: .22, distanceExponent: 1.4, thickness: .6, scale: 1.15, samples: 12 });
     this.gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
-    const hideClear = this.gtao._overrideVisibility;
+    const hideClear = this.gtao._overrideVisibility, self = this;
     this.gtao._overrideVisibility = function () {      // glass, ghosts and helpers must not cast corner shading
       hideClear.call(this);
-      scene.traverse(o => { if (o.isMesh && o.visible && o.userData.clear) { o.visible = false; this._visibilityCache.push(o); } });
+      self.scene.traverse(o => { if (o.isMesh && o.visible && o.userData.clear) { o.visible = false; this._visibilityCache.push(o); } });
     };
     this.composer.addPass(this.gtao);
     this.composer.addPass(new OutputPass());
@@ -79,6 +79,13 @@ export class Look {
     });
     this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: new THREE.DepthTexture(4, 4, THREE.FloatType) });
     this.lines = new FullScreenQuad(new THREE.ShaderMaterial({ ...LINES, depthTest: false, depthWrite: false, uniforms: { tN: { value: this.rt.texture }, tD: { value: this.rt.depthTexture }, px: { value: new THREE.Vector2() }, near: { value: .03 }, far: { value: 60 }, w: { value: 1.5 }, plan: { value: 0 } } }));
+  }
+
+  // Point the same drawing styles at another scene (the engine bench) and back
+  aim({ scene, camera, van, stage }) {
+    Object.assign(this, { scene, camera, van, stage });
+    this.pass.scene = this.gtao.scene = scene;
+    this.pass.camera = this.gtao.camera = camera;
   }
 
   resize(w, h, pr) {

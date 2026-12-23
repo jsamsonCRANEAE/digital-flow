@@ -1,0 +1,598 @@
+{
+ "id": "alternator",
+ "name": "Alternator",
+ "applies": "RM917E shows the alternator of the 2002 Camry 1MZ-FE. The 2003 Sienna unit is also a Denso, but its exact drawing was not found.",
+ "pieces": [
+  {
+   "id": "pulley_nut",
+   "name": "Pulley nut",
+   "toyota": "Pulley nut",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Locks the pulley on the rotor shaft.",
+   "look": "Hex nut with a wide built-in flange.",
+   "src": "RM917E 19-7"
+  },
+  {
+   "id": "pulley",
+   "name": "Pulley",
+   "toyota": "Pulley",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Belt grooves",
+     "value": "6",
+     "unit": "",
+     "kind": "nominal",
+     "src": "via search: 2003 Sienna alternator listing (6 groove, clockwise)"
+    }
+   ],
+   "material": "steel, plated",
+   "about": "Driven by the accessory belt; turns the rotor.",
+   "look": "Deep ribbed wheel with a raised lip on both edges and a hollow front.",
+   "src": "RM917E 19-7"
+  },
+  {
+   "id": "drive_frame",
+   "name": "Front frame",
+   "toyota": "Drive end frame",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Front half of the case. Holds the stator and front bearing and carries the mounting ears.",
+   "look": "Dome with a ring of radial cooling slots in the face and more slots round the side. One mounting ear at the lower left, one at the bottom. Four studs point backward.",
+   "src": "RM917E 19-7; RM917E 19-9"
+  },
+  {
+   "id": "stator",
+   "name": "Stator",
+   "toyota": "Stator (stays in the drive end frame)",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel laminations with varnished copper windings",
+   "about": "The fixed coils where the current is made.",
+   "look": "Slotted steel ring with copper loops at both ends, pressed in the front frame. Four pairs of flat wire leads stick out at the back.",
+   "src": "RM917E 19-7; RM917E 19-10, 19-11"
+  },
+  {
+   "id": "front_bearing",
+   "name": "Front bearing",
+   "toyota": "Drive end frame bearing",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel, sealed ball bearing",
+   "about": "Carries the front of the rotor.",
+   "look": "Sealed ball bearing held in the front frame by a plate. Not sold or removed separately in this manual.",
+   "src": "RM917E 19-7; DR012N EG-28"
+  },
+  {
+   "id": "rotor",
+   "name": "Rotor",
+   "toyota": "Rotor assy",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Slip ring diameter",
+     "value": "14.2-14.4",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 19-10"
+    },
+    {
+     "label": "Slip ring diameter, smallest allowed",
+     "value": "12.8",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 19-10"
+    }
+   ],
+   "material": "steel claw poles, copper coil, copper slip rings",
+   "about": "Spinning magnet. The brushes feed it through two slip rings.",
+   "look": "Two steel claw wheels with interlocking pointed fingers round a copper coil. A thin bent-blade fan on each end. Threaded shaft at the front; two smooth copper rings and a small bearing at the rear.",
+   "src": "RM917E 19-7; RM917E 19-10"
+  },
+  {
+   "id": "washer",
+   "name": "Bearing washer",
+   "toyota": "Alternator washer",
+   "qty": 1,
+   "sizes": [],
+   "material": "thin spring steel",
+   "about": "Takes up play at the rear bearing.",
+   "look": "Thin wavy oval-looking ring.",
+   "src": "RM917E 19-7"
+  },
+  {
+   "id": "rect_frame",
+   "name": "Rear frame",
+   "toyota": "Rectifier end frame",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Rear half of the case.",
+   "look": "Slotted dome like the front half, with a round bearing hole, two mounting ears and a raised bridge over the center.",
+   "src": "RM917E 19-7"
+  },
+  {
+   "id": "rect_frame_nut",
+   "name": "Rear frame nut",
+   "toyota": "Nut",
+   "qty": 4,
+   "sizes": [],
+   "material": "steel",
+   "about": "Clamps the two frames together on the studs.",
+   "look": "Small flange nut. The one or two that hold a cord clip get more torque.",
+   "src": "RM917E 19-9, 19-11"
+  },
+  {
+   "id": "seal_plate",
+   "name": "Seal plate",
+   "toyota": "Seal plate",
+   "qty": 1,
+   "sizes": [],
+   "material": "thin sheet",
+   "about": "Keeps dirt out of the rear bearing.",
+   "look": "Thin plate on the rear face. Shape is not drawn.",
+   "src": "RM917E 19-9, 19-11"
+  },
+  {
+   "id": "lead_insulator",
+   "name": "Lead insulator",
+   "toyota": "Rubber insulator",
+   "qty": 4,
+   "sizes": [],
+   "material": "black rubber",
+   "about": "Insulates each pair of stator leads where it passes the frame.",
+   "look": "Small rubber block with a slot; one side is marked as the inside.",
+   "src": "RM917E 19-11"
+  },
+  {
+   "id": "rectifier",
+   "name": "Rectifier",
+   "toyota": "Rectifier holder",
+   "qty": 1,
+   "sizes": [],
+   "material": "aluminum heat sinks, diodes, plastic, steel stud",
+   "about": "Turns alternating current into direct current.",
+   "look": "C-shaped finned plate with round diodes, four lead clamps and one long threaded output stud.",
+   "src": "RM917E 19-7; RM917E 19-10"
+  },
+  {
+   "id": "rectifier_screw",
+   "name": "Rectifier screw",
+   "toyota": "Screw",
+   "qty": 4,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the rectifier.",
+   "look": "Small screw.",
+   "src": "RM917E 19-9, 19-11"
+  },
+  {
+   "id": "regulator",
+   "name": "Voltage regulator",
+   "toyota": "Voltage regulator",
+   "qty": 1,
+   "sizes": [],
+   "material": "black plastic, aluminum fins",
+   "about": "Keeps the voltage steady by changing the rotor current.",
+   "look": "Curved black block with a comb of thin aluminum fins and a square plug socket.",
+   "src": "RM917E 19-7; RM917E 19-9"
+  },
+  {
+   "id": "regulator_screw",
+   "name": "Regulator screw",
+   "toyota": "Screw",
+   "qty": 3,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the regulator.",
+   "look": "Small screw with washer. The exploded view draws only two.",
+   "src": "RM917E 19-9, 19-11"
+  },
+  {
+   "id": "brush_holder",
+   "name": "Brush holder",
+   "toyota": "Brush holder",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Exposed brush length",
+     "value": "9.5-11.5",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 19-11"
+    },
+    {
+     "label": "Exposed brush length, smallest allowed",
+     "value": "1.5",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 19-11"
+    }
+   ],
+   "material": "black plastic with two carbon brushes and springs",
+   "about": "Presses two carbon brushes on the slip rings.",
+   "look": "Small block with a round hole for the shaft end; two square brushes stick into the hole.",
+   "src": "RM917E 19-7; RM917E 19-11, 19-12"
+  },
+  {
+   "id": "brush_screw",
+   "name": "Brush holder screw",
+   "toyota": "Screw",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the brush holder.",
+   "look": "Small screw. The exploded view draws only one.",
+   "src": "RM917E 19-9, 19-12"
+  },
+  {
+   "id": "brush_cover",
+   "name": "Brush cover",
+   "toyota": "Brush holder cover",
+   "qty": 1,
+   "sizes": [],
+   "material": "rubber or plastic",
+   "about": "Covers the brushes against dust.",
+   "look": "Named in the drawing next to a small stepped bushing with a flange and a center hole, drawn right above the output stud.",
+   "src": "RM917E 19-7; RM917E 19-9"
+  },
+  {
+   "id": "rear_cover",
+   "name": "Rear cover",
+   "toyota": "Rear end cover",
+   "qty": 1,
+   "sizes": [],
+   "material": "thin steel or aluminum sheet",
+   "about": "Shields the electrical parts.",
+   "look": "Round shallow cap with cooling slots, a center dimple and an opening for the plug.",
+   "src": "RM917E 19-7; RM917E 19-9"
+  },
+  {
+   "id": "rear_cover_nut",
+   "name": "Rear cover nut",
+   "toyota": "Nut",
+   "qty": 3,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the rear cover.",
+   "look": "Small flange nut.",
+   "src": "RM917E 19-9, 19-12"
+  },
+  {
+   "id": "plate_terminal",
+   "name": "Plate terminal",
+   "toyota": "Plate terminal",
+   "qty": 1,
+   "sizes": [],
+   "material": "plated steel strip",
+   "about": "Joins the output stud to the rear cover side.",
+   "look": "Small bent strip with a bolt hole.",
+   "src": "RM917E 19-9, 19-12"
+  },
+  {
+   "id": "plate_terminal_bolt",
+   "name": "Plate terminal bolt",
+   "toyota": "Bolt",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the plate terminal.",
+   "look": "Small bolt.",
+   "src": "RM917E 19-9, 19-12"
+  },
+  {
+   "id": "terminal_insulator",
+   "name": "Terminal insulator",
+   "toyota": "Terminal insulator",
+   "qty": 1,
+   "sizes": [],
+   "material": "plastic",
+   "about": "Keeps the live output stud away from the case.",
+   "look": "Stepped plastic sleeve on the output stud.",
+   "src": "RM917E 19-9, 19-12"
+  },
+  {
+   "id": "terminal_nut",
+   "name": "Terminal insulator nut",
+   "toyota": "Nut",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the insulator.",
+   "look": "Small nut on the output stud.",
+   "src": "RM917E 19-9, 19-12"
+  }
+ ],
+ "take_apart": [
+  {
+   "do": "Hold the rotor shaft and loosen the pulley nut, then take off nut and pulley",
+   "pieces": [
+    "pulley_nut",
+    "pulley"
+   ],
+   "tool": "shaft tools 09820-06010 and 09820-06020, vise",
+   "care": "Loosen no more than half a turn in the vise",
+   "src": "RM917E 19-8"
+  },
+  {
+   "do": "Take off the terminal nut and insulator",
+   "pieces": [
+    "terminal_nut",
+    "terminal_insulator"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM917E 19-9"
+  },
+  {
+   "do": "Undo 1 bolt and 3 nuts; take off the plate terminal and rear cover",
+   "pieces": [
+    "plate_terminal_bolt",
+    "rear_cover_nut",
+    "plate_terminal",
+    "rear_cover"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM917E 19-9"
+  },
+  {
+   "do": "Take off the brush cover, then the brush holder",
+   "pieces": [
+    "brush_cover",
+    "brush_screw",
+    "brush_holder"
+   ],
+   "tool": "screwdriver",
+   "care": "The brushes jump out on their springs",
+   "src": "RM917E 19-9"
+  },
+  {
+   "do": "Take off the voltage regulator",
+   "pieces": [
+    "regulator_screw",
+    "regulator"
+   ],
+   "tool": "screwdriver",
+   "care": "",
+   "src": "RM917E 19-9"
+  },
+  {
+   "do": "Take off the rectifier",
+   "pieces": [
+    "rectifier_screw",
+    "rectifier"
+   ],
+   "tool": "screwdriver",
+   "care": "Bend the stator leads clear gently",
+   "src": "RM917E 19-9"
+  },
+  {
+   "do": "Pull off the lead insulators and the seal plate",
+   "pieces": [
+    "lead_insulator",
+    "seal_plate"
+   ],
+   "tool": "by hand",
+   "care": "",
+   "src": "RM917E 19-9"
+  },
+  {
+   "do": "Undo 4 nuts and pull off the rear frame",
+   "pieces": [
+    "rect_frame_nut",
+    "rect_frame"
+   ],
+   "tool": "bearing puller, wooden blocks",
+   "care": "Pull straight",
+   "src": "RM917E 19-9"
+  },
+  {
+   "do": "Lift off the washer and draw the rotor out of the front frame",
+   "pieces": [
+    "washer",
+    "rotor"
+   ],
+   "tool": "by hand",
+   "care": "Do not drop the rotor",
+   "src": "RM917E 19-9"
+  },
+  {
+   "do": "Look at the stator and front bearing (teaching view)",
+   "pieces": [
+    "stator",
+    "front_bearing",
+    "drive_frame"
+   ],
+   "tool": "",
+   "care": "Not a workshop step; both stay in the front frame",
+   "src": "RM917E 19-7"
+  }
+ ],
+ "put_together": [
+  {
+   "do": "Stator and front bearing sit in the front frame",
+   "pieces": [
+    "drive_frame",
+    "stator",
+    "front_bearing"
+   ],
+   "tool": "",
+   "care": "",
+   "src": "RM917E 19-7"
+  },
+  {
+   "do": "Slide the rotor into the front frame and lay on the washer",
+   "pieces": [
+    "rotor",
+    "washer"
+   ],
+   "tool": "by hand",
+   "care": "",
+   "src": "RM917E 19-11"
+  },
+  {
+   "do": "Press on the rear frame and fit the 4 nuts",
+   "pieces": [
+    "rect_frame",
+    "rect_frame_nut"
+   ],
+   "tool": "press, 17 mm socket, torque wrench",
+   "torque": {
+    "nm": 4.5,
+    "then": "5.4 where the nut also holds a cord clip"
+   },
+   "care": "Press slowly",
+   "src": "RM917E 19-11"
+  },
+  {
+   "do": "Fit the seal plate and the 4 lead insulators",
+   "pieces": [
+    "seal_plate",
+    "lead_insulator"
+   ],
+   "tool": "by hand",
+   "care": "Insulators only fit one way round",
+   "src": "RM917E 19-11"
+  },
+  {
+   "do": "Fit the rectifier while pressing it down",
+   "pieces": [
+    "rectifier",
+    "rectifier_screw"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 2.9
+   },
+   "care": "",
+   "src": "RM917E 19-11"
+  },
+  {
+   "do": "Fit the voltage regulator",
+   "pieces": [
+    "regulator",
+    "regulator_screw"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 2.0
+   },
+   "care": "",
+   "src": "RM917E 19-11"
+  },
+  {
+   "do": "Press the brushes in and fit the brush holder, then the brush cover",
+   "pieces": [
+    "brush_holder",
+    "brush_screw",
+    "brush_cover"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 2.0
+   },
+   "care": "Mind which side is up",
+   "src": "RM917E 19-12"
+  },
+  {
+   "do": "Fit the rear cover and plate terminal",
+   "pieces": [
+    "rear_cover",
+    "rear_cover_nut",
+    "plate_terminal",
+    "plate_terminal_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 4.4,
+    "then": "nuts 4.4, bolt 3.9"
+   },
+   "care": "",
+   "src": "RM917E 19-12"
+  },
+  {
+   "do": "Fit the terminal insulator",
+   "pieces": [
+    "terminal_insulator",
+    "terminal_nut"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 4.1
+   },
+   "care": "",
+   "src": "RM917E 19-12"
+  },
+  {
+   "do": "Fit the pulley and tighten its nut, then spin it by hand",
+   "pieces": [
+    "pulley",
+    "pulley_nut"
+   ],
+   "tool": "shaft tools, torque wrench",
+   "torque": {
+    "nm": 111
+   },
+   "care": "",
+   "src": "RM917E 19-12, 19-13"
+  }
+ ],
+ "checks": [
+  {
+   "what": "Rotor coil",
+   "how": "Ohmmeter across the two slip rings at 20 C",
+   "standard": "2.7-3.1",
+   "limit": "",
+   "unit": "ohm",
+   "src": "RM917E 19-10"
+  },
+  {
+   "what": "Rotor to ground",
+   "how": "Ohmmeter from slip ring to rotor",
+   "standard": "no continuity",
+   "limit": "",
+   "unit": "",
+   "src": "RM917E 19-10"
+  },
+  {
+   "what": "Slip ring diameter",
+   "how": "Vernier calipers",
+   "standard": "14.2-14.4",
+   "limit": "12.8",
+   "unit": "mm",
+   "src": "RM917E 19-10"
+  },
+  {
+   "what": "Brush length",
+   "how": "Measure the part that sticks out",
+   "standard": "9.5-11.5",
+   "limit": "1.5",
+   "unit": "mm",
+   "src": "RM917E 19-11"
+  },
+  {
+   "what": "Rectifier",
+   "how": "Each lead to B and E: current passes one way only",
+   "standard": "",
+   "limit": "",
+   "unit": "",
+   "src": "RM917E 19-10"
+  }
+ ],
+ "drawings": [
+  "RM917E 19-7 to 19-13",
+  "DR012N EG-28 to EG-30 (3MZ-FE)",
+  "RM915E 14-137, 17-19"
+ ],
+ "doubts": [
+  "No outside size is printed. Slip ring diameter is the only size to scale from (rotor drawing on RM917E 19-10).",
+  "Via search: 2003 Sienna listings give 100 A, Toyota numbers 27060-20080 and 27060-20090, 6 groove pulley, clockwise. The Camry unit may differ in the position of its ears.",
+  "The number of claw fingers, stator slots and pulley diameter are not stated.",
+  "The brush cover label in the drawing points at a part that looks like the output stud insulator; the text treats brush cover and terminal insulator as two parts.",
+  "Later type differs: the 3MZ-FE alternator has no separate rectifier screws in this form and uses pulley 110, coil 5.8, brush holder 1.8, rear cover 4.6 N·m (RM1088E 03-12)."
+ ]
+}

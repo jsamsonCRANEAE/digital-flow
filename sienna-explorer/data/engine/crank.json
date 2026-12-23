@@ -1,0 +1,635 @@
+{
+ "id": "crank",
+ "name": "Crankshaft and flex plate",
+ "applies": "RM917E and NCF209E describe the 1MZ-FE in the 2002 Camry (no VVT-i). The VVT-i engine has the same 83.0 mm stroke. No Sienna page was found for the crank or flex plate; the Camry flex plate is shown for its own automatic transaxle.",
+ "pieces": [
+  {
+   "id": "crankshaft",
+   "name": "Crankshaft",
+   "toyota": "Crankshaft",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Main journal diameter (all four)",
+     "value": "60.988-61.000",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-60"
+    },
+    {
+     "label": "Crank pin diameter (all six)",
+     "value": "52.992-53.000",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-56"
+    },
+    {
+     "label": "Stroke (pin center is half of this from the axis)",
+     "value": "83.0",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-48"
+    },
+    {
+     "label": "Taper and out-of-round",
+     "value": "0.02",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-56"
+    },
+    {
+     "label": "Runout at a center journal",
+     "value": "0.06",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-56"
+    },
+    {
+     "label": "Overall length (scaled from drawing)",
+     "value": "about 475",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-53"
+    },
+    {
+     "label": "Front snout diameter x length (scaled from drawing)",
+     "value": "about 30 x 60",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-53"
+    },
+    {
+     "label": "Step behind the snout (oil seal land) (scaled from drawing)",
+     "value": "about 40 x 15",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-53"
+    },
+    {
+     "label": "Oil pump drive step, with flats (scaled from drawing)",
+     "value": "about 45 x 19",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-53"
+    },
+    {
+     "label": "No. 1 journal length (scaled from drawing)",
+     "value": "about 25",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-53"
+    },
+    {
+     "label": "Pins 1 and 2 center to center along the axis (bank offset)",
+     "value": "36.6",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-51"
+    },
+    {
+     "label": "Pin 1 to pin 3 along the axis (bore pitch)",
+     "value": "105.5",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-51"
+    },
+    {
+     "label": "Outer radius of the big end weights (scaled from drawing)",
+     "value": "about 86",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-53"
+    },
+    {
+     "label": "Rear flange diameter x thickness (scaled from drawing)",
+     "value": "about 92 x 13",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-53"
+    },
+    {
+     "label": "Rear pilot boss diameter x length (scaled from drawing)",
+     "value": "about 42 x 9",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-53"
+    }
+   ],
+   "material": "forged steel, fillets roll-finished, journals ground bright",
+   "about": "Turns the push of six pistons into rotation.",
+   "look": "Four main journals, six separate crank pins (each its own throw, neighbors 60 degrees apart), nine balance weights. From the front: long keyed snout with a threaded hole for the pulley bolt, a seal step, a short step with ground flats that drive the oil pump, journal 1. Weight layout seen from the side with pins 1 and 2 up: two full weights below at the front pair of webs, thinner tapered weights in the middle, two full weights above at the rear pair. One oil hole on every main journal and pin. Rear end is a round flange with 8 threaded holes and a stepped center pilot. Journal size numbers are stamped on the front weight.",
+   "src": "NCF209E EG-53; RM917E 14-59; RM1088E 14-59"
+  },
+  {
+   "id": "main_bearing_upper_14",
+   "name": "Main bearing, upper half, journals 1 and 4",
+   "toyota": "Crankshaft bearing",
+   "qty": 2,
+   "sizes": [
+    {
+     "label": "Width",
+     "value": "22.4",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-65"
+    },
+    {
+     "label": "Center wall thickness, marks 3 to 7",
+     "value": "2.492-2.507 in five steps of 0.003",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-60"
+    },
+    {
+     "label": "Oil clearance",
+     "value": "0.014-0.034",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-58"
+    },
+    {
+     "label": "Oil clearance",
+     "value": "0.05",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-58"
+    }
+   ],
+   "material": "aluminum alloy on steel back",
+   "about": "Upper shell in the block for the end journals; feeds oil to the crank.",
+   "look": "Half shell with an oil groove along the middle and an oil hole through it, one claw at one edge. Wider than the shells for journals 2 and 3. Size number on the back.",
+   "src": "RM917E 14-59, 14-60, 14-65, 14-66"
+  },
+  {
+   "id": "main_bearing_lower_14",
+   "name": "Main bearing, lower half, journals 1 and 4",
+   "toyota": "Crankshaft bearing",
+   "qty": 2,
+   "sizes": [
+    {
+     "label": "Width",
+     "value": "22.4",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-65"
+    }
+   ],
+   "material": "aluminum alloy on steel back",
+   "about": "Lower shell in the cap.",
+   "look": "Same shell without the oil groove and hole; plain smooth face, one claw.",
+   "src": "RM917E 14-65, 14-66"
+  },
+  {
+   "id": "main_bearing_upper_23",
+   "name": "Main bearing, upper half, journals 2 and 3",
+   "toyota": "Crankshaft bearing",
+   "qty": 2,
+   "sizes": [
+    {
+     "label": "Width",
+     "value": "19.0",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-65"
+    },
+    {
+     "label": "Center wall thickness, marks 1 to 5",
+     "value": "2.486-2.501 in five steps of 0.003",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-60"
+    },
+    {
+     "label": "Oil clearance",
+     "value": "0.026-0.046",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-58"
+    },
+    {
+     "label": "Oil clearance",
+     "value": "0.06",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-58"
+    }
+   ],
+   "material": "aluminum alloy on steel back",
+   "about": "Upper shell for the middle journals.",
+   "look": "As the end shells but narrower. Groove and oil hole in the middle.",
+   "src": "RM917E 14-59, 14-60, 14-66"
+  },
+  {
+   "id": "main_bearing_lower_23",
+   "name": "Main bearing, lower half, journals 2 and 3",
+   "toyota": "Crankshaft bearing",
+   "qty": 2,
+   "sizes": [
+    {
+     "label": "Width",
+     "value": "19.0",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-65"
+    }
+   ],
+   "material": "aluminum alloy on steel back",
+   "about": "Lower shell in the cap.",
+   "look": "Plain, no groove; narrower than the end shells.",
+   "src": "RM917E 14-66"
+  },
+  {
+   "id": "thrust_washer_upper",
+   "name": "Upper thrust washer",
+   "toyota": "Upper crankshaft thrust washer",
+   "qty": 2,
+   "sizes": [
+    {
+     "label": "Thickness",
+     "value": "1.93-1.98",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-50"
+    },
+    {
+     "label": "Crank end play",
+     "value": "0.04-0.24",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-50"
+    },
+    {
+     "label": "Crank end play",
+     "value": "0.30",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-50"
+    }
+   ],
+   "material": "steel-backed bearing metal",
+   "about": "Stops the crank moving forward and back.",
+   "look": "Flat half-moon ring, plain ends, with two shallow oil grooves on one face. One each side of the No. 2 main saddle in the block, grooves facing away from the saddle.",
+   "src": "RM917E 14-66; RM1088E 14-59"
+  },
+  {
+   "id": "thrust_washer_lower",
+   "name": "Lower thrust washer",
+   "toyota": "Lower crankshaft thrust washer",
+   "qty": 2,
+   "sizes": [
+    {
+     "label": "Thickness",
+     "value": "1.93-1.98",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-50"
+    }
+   ],
+   "material": "steel-backed bearing metal",
+   "about": "Lower partner of the upper thrust washer.",
+   "look": "Same half-moon with a square tab sticking out at the middle of the outer edge; the tab drops into a slot in the No. 2 cap. Grooves face outward.",
+   "src": "RM917E 14-66; RM1088E 14-59"
+  },
+  {
+   "id": "rear_retainer",
+   "name": "Rear oil seal retainer",
+   "toyota": "Engine rear oil seal retainer",
+   "qty": 1,
+   "sizes": [],
+   "material": "aluminum alloy",
+   "about": "Holds the rear crank seal and closes the back of the block.",
+   "look": "Flat arched plate, open ring in the middle for the seal, straight flat bottom edge with bolt holes for the oil pan. Six bolts to the block around the arch. Rear face has a stepped seal bore.",
+   "src": "RM917E 14-13"
+  },
+  {
+   "id": "rear_seal",
+   "name": "Rear crank oil seal",
+   "toyota": "Engine rear oil seal",
+   "qty": 1,
+   "sizes": [],
+   "material": "rubber lip on a steel ring",
+   "about": "Keeps oil in where the crank leaves the block.",
+   "look": "Large thin ring, lip toward the engine, driven in flush with the retainer edge.",
+   "src": "RM917E 14-13"
+  },
+  {
+   "id": "retainer_bolt",
+   "name": "Rear seal retainer bolt",
+   "toyota": "Bolt",
+   "qty": 6,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the retainer.",
+   "look": "Small flange-head hex bolt.",
+   "src": "RM917E 14-13"
+  },
+  {
+   "id": "flex_front_spacer",
+   "name": "Flex plate front spacer",
+   "toyota": "Front spacer",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Sits between crank flange and flex plate.",
+   "look": "Flat round disc with 8 bolt holes and an open center.",
+   "src": "RM915E 14-154"
+  },
+  {
+   "id": "flex_plate",
+   "name": "Flex plate with ring gear",
+   "toyota": "Drive plate & ring gear sub-assy",
+   "qty": 1,
+   "sizes": [],
+   "material": "pressed steel plate with a steel tooth ring",
+   "about": "Links the crank to the torque converter; the starter turns its ring gear.",
+   "look": "Thin dished disc with a toothed ring at the rim, 8 bolts in a tight circle at the center, larger lightening holes farther out and 6 torque converter bolt holes.",
+   "src": "RM915E 14-154"
+  },
+  {
+   "id": "flex_rear_spacer",
+   "name": "Flex plate rear spacer",
+   "toyota": "Rear spacer",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Spreads the bolt load on the flex plate.",
+   "look": "Flat ring with 8 bolt holes, smaller than the front spacer in the drawing.",
+   "src": "RM915E 14-154"
+  },
+  {
+   "id": "flex_bolt",
+   "name": "Flex plate bolt",
+   "toyota": "Bolt",
+   "qty": 8,
+   "sizes": [],
+   "material": "steel",
+   "about": "Clamps flex plate and spacers to the crank.",
+   "look": "Short flange bolts in a circle.",
+   "src": "RM915E 14-154"
+  },
+  {
+   "id": "crank_sensor",
+   "name": "Crankshaft position sensor",
+   "toyota": "Crankshaft position sensor",
+   "qty": 1,
+   "sizes": [],
+   "material": "plastic body, steel pole tip",
+   "about": "Reads the toothed wheel on the crank timing sprocket.",
+   "look": "Pick-up coil type: short cylindrical nose, one mounting ear, molded connector. Bolts to the front oil pump body beside the crank sprocket. The toothed wheel is part of the sprocket: 36 tooth spaces with 2 missing, so 34 teeth.",
+   "src": "RM917E 14-24; NCF209E EG-69"
+  },
+  {
+   "id": "crank_sensor_bolt",
+   "name": "Crank sensor bolt",
+   "toyota": "Bolt",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the sensor.",
+   "look": "Small flange-head hex bolt.",
+   "src": "RM917E 14-24"
+  }
+ ],
+ "take_apart": [
+  {
+   "do": "Hold the crank and undo the 8 flex plate bolts, then take off the rear spacer, flex plate and front spacer",
+   "pieces": [
+    "flex_bolt",
+    "flex_rear_spacer",
+    "flex_plate",
+    "flex_front_spacer"
+   ],
+   "tool": "flywheel holder, socket",
+   "care": "Mark which side of the plate faces the engine",
+   "src": "RM915E 14-154"
+  },
+  {
+   "do": "Undo the bolt and pull the crank position sensor out of the oil pump body (done with the timing belt off)",
+   "pieces": [
+    "crank_sensor_bolt",
+    "crank_sensor"
+   ],
+   "tool": "10 mm socket",
+   "care": "",
+   "src": "RM917E 14-9"
+  },
+  {
+   "do": "Undo 6 bolts and pry off the rear seal retainer",
+   "pieces": [
+    "retainer_bolt",
+    "rear_retainer"
+   ],
+   "tool": "10 mm socket, taped screwdriver",
+   "care": "Sealant holds it; pry only at the cast ledges",
+   "src": "RM917E 14-13"
+  },
+  {
+   "do": "Tap the old seal out of the retainer",
+   "pieces": [
+    "rear_seal"
+   ],
+   "tool": "screwdriver, hammer",
+   "care": "Do not score the bore",
+   "src": "RM917E 14-13"
+  },
+  {
+   "do": "With pistons out and main caps removed (see block), lift the crank straight up out of the inverted block",
+   "pieces": [
+    "crankshaft"
+   ],
+   "tool": "two people or a hoist",
+   "care": "Upper bearings and washers stay in the block",
+   "src": "RM917E 14-50, 14-51"
+  },
+  {
+   "do": "Slide the upper thrust washers and upper bearing halves out of the block",
+   "pieces": [
+    "thrust_washer_upper",
+    "main_bearing_upper_14",
+    "main_bearing_upper_23"
+   ],
+   "tool": "fingers",
+   "care": "Keep in order",
+   "src": "RM917E 14-51"
+  },
+  {
+   "do": "Slide the lower bearing halves and lower thrust washers out of the caps",
+   "pieces": [
+    "thrust_washer_lower",
+    "main_bearing_lower_14",
+    "main_bearing_lower_23"
+   ],
+   "tool": "fingers",
+   "care": "Keep in order",
+   "src": "RM917E 14-51"
+  }
+ ],
+ "put_together": [
+  {
+   "do": "Lay the grooved bearing halves in the block, claw in notch",
+   "pieces": [
+    "main_bearing_upper_14",
+    "main_bearing_upper_23"
+   ],
+   "tool": "fingers",
+   "care": "Wide shells at journals 1 and 4, narrow at 2 and 3. Backs dry; oil only the face. Oil holes must line up",
+   "src": "RM917E 14-65, 14-66"
+  },
+  {
+   "do": "Push the plain halves into the numbered caps",
+   "pieces": [
+    "main_bearing_lower_14",
+    "main_bearing_lower_23"
+   ],
+   "tool": "fingers",
+   "care": "Cap number is on the cap",
+   "src": "RM917E 14-66"
+  },
+  {
+   "do": "Slide the two upper thrust washers in each side of the No. 2 saddle",
+   "pieces": [
+    "thrust_washer_upper"
+   ],
+   "tool": "fingers",
+   "care": "Oil grooves outward",
+   "src": "RM917E 14-66"
+  },
+  {
+   "do": "Stick the two lower thrust washers to the No. 2 cap",
+   "pieces": [
+    "thrust_washer_lower"
+   ],
+   "tool": "fingers",
+   "care": "Tab in the slot, oil grooves outward",
+   "src": "RM917E 14-66"
+  },
+  {
+   "do": "Oil the bearings and lower the crank into the block",
+   "pieces": [
+    "crankshaft"
+   ],
+   "tool": "two people or a hoist",
+   "care": "Main caps go on next; see the block file for the 16 + 8 bolt sequence",
+   "src": "RM917E 14-66"
+  },
+  {
+   "do": "Drive a new seal into the retainer flush with its edge",
+   "pieces": [
+    "rear_seal",
+    "rear_retainer"
+   ],
+   "tool": "seal driver, hammer",
+   "care": "Grease the lip",
+   "src": "RM917E 14-13"
+  },
+  {
+   "do": "Bolt the retainer to the block",
+   "pieces": [
+    "rear_retainer",
+    "retainer_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "seal": "Sealant bead 2-3 mm (seal packing 08826-00080)",
+   "care": "Fit within 3 minutes of applying sealant",
+   "src": "RM917E 14-13"
+  },
+  {
+   "do": "Fit the crank position sensor (after the oil pump and crank sprocket)",
+   "pieces": [
+    "crank_sensor",
+    "crank_sensor_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "care": "",
+   "src": "RM917E 14-24"
+  },
+  {
+   "do": "Fit front spacer, flex plate, rear spacer and 8 bolts",
+   "pieces": [
+    "flex_front_spacer",
+    "flex_plate",
+    "flex_rear_spacer",
+    "flex_bolt"
+   ],
+   "tool": "flywheel holder, torque wrench",
+   "torque": {
+    "nm": 83
+   },
+   "order": "Crosswise in several passes",
+   "care": "",
+   "src": "RM915E 14-154; RM1087E 14-22 gives the same 83 N·m"
+  }
+ ],
+ "checks": [
+  {
+   "what": "Crank end play",
+   "how": "Dial gauge on the front end, lever the crank back and forth",
+   "standard": "0.04-0.24",
+   "limit": "0.30",
+   "unit": "mm",
+   "src": "RM917E 14-50"
+  },
+  {
+   "what": "Main oil clearance, journals 1 and 4",
+   "how": "Plastic gauge strip",
+   "standard": "0.014-0.034",
+   "limit": "0.05",
+   "unit": "mm",
+   "src": "RM917E 14-58"
+  },
+  {
+   "what": "Main oil clearance, journals 2 and 3",
+   "how": "Plastic gauge strip",
+   "standard": "0.026-0.046",
+   "limit": "0.06",
+   "unit": "mm",
+   "src": "RM917E 14-58"
+  },
+  {
+   "what": "Crank runout",
+   "how": "V-blocks and dial gauge at a center journal",
+   "standard": "",
+   "limit": "0.06",
+   "unit": "mm",
+   "src": "RM917E 14-56"
+  },
+  {
+   "what": "Journal and pin taper and out-of-round",
+   "how": "Micrometer at two places, two directions",
+   "standard": "",
+   "limit": "0.02",
+   "unit": "mm",
+   "src": "RM917E 14-56"
+  },
+  {
+   "what": "Bearing choice",
+   "how": "Add the block bore number and the crank journal number: 0-5, 6-11, 12-17, 18-23, 24-28 give marks 3 to 7 (journals 1, 4) or 1 to 5 (journals 2, 3)",
+   "standard": "",
+   "limit": "",
+   "unit": "",
+   "src": "RM917E 14-59"
+  }
+ ],
+ "drawings": [
+  "RM917E 14-13",
+  "RM917E 14-50 to 14-60",
+  "RM917E 14-65 to 14-67",
+  "NCF209E EG-53",
+  "RM1088E 14-59 (3MZ-FE)",
+  "RM915E 14-154"
+ ],
+ "doubts": [
+  "There is no separate trigger plate: the 34-tooth wheel is made as one piece with the crank timing sprocket (see timing).",
+  "Diameters and lengths marked scaled come from a to-scale line drawing, checked against the 83 mm stroke and 36.6 mm bank offset; good to about 1 mm, not Toyota figures.",
+  "Oil seal sizes (front and rear) were not found in any source.",
+  "Flex plate diameter, tooth count, and spacer sizes were not found.",
+  "Block length and journal lengths beyond No. 1 are not published; the drawing shows No. 1 and No. 4 wider than No. 2 and No. 3.",
+  "The bearing width is quoted by RM917E 14-66 as 22.4 and 19.0 mm; widths of the crank journals themselves are not given."
+ ]
+}

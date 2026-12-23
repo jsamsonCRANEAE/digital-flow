@@ -1,0 +1,751 @@
+{
+ "id": "ps_pump",
+ "name": "Power steering pump",
+ "applies": "RM915E shows two pumps for the 2002 Camry 1MZ-FE. Type A (pulley held by a nut) is described here because parts listings give a nut-held pulley for the 1998-2003 Sienna.",
+ "pieces": [
+  {
+   "id": "pulley",
+   "name": "Pump pulley",
+   "toyota": "Vane pump pulley",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Diameter x diameter x depth of a listed replacement pulley (package size, so slightly large)",
+     "value": "147 x 147 x 41 (5.8 x 5.8 x 1.6 in)",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "via search: autobarn.net, Dorman 300-401, listed for Sienna 2000-2003"
+    }
+   ],
+   "material": "pressed or cast steel, black",
+   "about": "Driven by its own ribbed belt from the crank.",
+   "look": "Wide shallow wheel, ribbed belt track on the rim, three or more large round holes in the web, splined hub that sticks out at the front.",
+   "src": "RM915E 51-15"
+  },
+  {
+   "id": "pulley_nut",
+   "name": "Pulley nut",
+   "toyota": "Vane pump pulley set nut",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Locks the pulley on the shaft.",
+   "look": "Flange nut.",
+   "src": "RM915E 51-15"
+  },
+  {
+   "id": "shaft",
+   "name": "Pump shaft",
+   "toyota": "Vane pump shaft",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Oil clearance in the bushing",
+     "value": "0.027-0.054",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM915E 51-19"
+    },
+    {
+     "label": "Oil clearance, most allowed",
+     "value": "0.07",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM915E 51-19"
+    }
+   ],
+   "material": "hardened steel",
+   "about": "Turns the rotor.",
+   "look": "Smooth ground shaft, thread and splines at the pulley end, fine splines and a snap ring groove at the rotor end.",
+   "src": "RM915E 51-15"
+  },
+  {
+   "id": "oil_seal",
+   "name": "Shaft seal",
+   "toyota": "Vane pump housing oil seal",
+   "qty": 1,
+   "sizes": [],
+   "material": "black rubber on a steel ring",
+   "about": "Keeps fluid in at the pulley side. Use a new one each time.",
+   "look": "Small ring seal pressed into the front housing.",
+   "src": "RM915E 51-15"
+  },
+  {
+   "id": "housing_front",
+   "name": "Front housing",
+   "toyota": "Vane pump housing front",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Main body; holds the shaft bushing, the valve bore and the ports.",
+   "look": "Chunky casting with an upright round tower on the left for the flow valve, a round shaft bore at the front and bolt bosses round the rear face.",
+   "src": "RM915E 51-15"
+  },
+  {
+   "id": "bracket_front",
+   "name": "Front bracket",
+   "toyota": "Pump bracket front",
+   "qty": 1,
+   "sizes": [],
+   "material": "pressed steel, about 4 to 6 times wider than thick (drawn)",
+   "about": "Bolts the pump to its engine bracket and to the slotted adjuster.",
+   "look": "Tall curved steel plate with one open slot at the top, holes in the middle and a foot at the bottom.",
+   "src": "RM915E 51-15"
+  },
+  {
+   "id": "bracket_front_bolt",
+   "name": "Front bracket bolt",
+   "toyota": "Bolt",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the front bracket to the pump.",
+   "look": "Short flange bolt.",
+   "src": "RM915E 51-15, 51-19"
+  },
+  {
+   "id": "bracket_rear",
+   "name": "Rear bracket",
+   "toyota": "Vane pump bracket rear",
+   "qty": 1,
+   "sizes": [],
+   "material": "pressed steel",
+   "about": "Supports the back of the pump.",
+   "look": "Narrow upright plate, two holes with welded nuts.",
+   "src": "RM915E 51-15"
+  },
+  {
+   "id": "bracket_long_bolt",
+   "name": "Bracket long bolt",
+   "toyota": "Bolt",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Go from the front through both brackets and the pump into the rear bracket.",
+   "look": "Long flange bolts.",
+   "src": "RM915E 51-15, 51-18"
+  },
+  {
+   "id": "suction_union",
+   "name": "Suction port",
+   "toyota": "Power steering suction port union",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel or aluminum",
+   "about": "Fluid from the tank comes in here.",
+   "look": "Small bent pipe stub with a one-hole flange.",
+   "src": "RM915E 51-15"
+  },
+  {
+   "id": "suction_bolt",
+   "name": "Suction port bolt",
+   "toyota": "Bolt",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the suction port.",
+   "look": "Small bolt.",
+   "src": "RM915E 51-15"
+  },
+  {
+   "id": "suction_oring",
+   "name": "Suction port O-ring",
+   "toyota": "O-ring",
+   "qty": 1,
+   "sizes": [],
+   "material": "rubber",
+   "about": "Seals the port. New each time.",
+   "look": "Small ring.",
+   "src": "RM915E 51-15"
+  },
+  {
+   "id": "pressure_union",
+   "name": "Pressure port union",
+   "toyota": "Pressure port union",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Hex for the wrench",
+     "value": "24",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM915E 51-17"
+    }
+   ],
+   "material": "steel",
+   "about": "High pressure fluid leaves here; also closes the valve bore.",
+   "look": "Tall hex plug, threaded, stepped nose with a waist.",
+   "src": "RM915E 51-15, 51-17"
+  },
+  {
+   "id": "pressure_oring",
+   "name": "Pressure port O-ring",
+   "toyota": "O-ring",
+   "qty": 1,
+   "sizes": [],
+   "material": "rubber",
+   "about": "Seals the union. New each time.",
+   "look": "Thin ring.",
+   "src": "RM915E 51-15"
+  },
+  {
+   "id": "flow_valve",
+   "name": "Flow control valve",
+   "toyota": "Flow control valve",
+   "qty": 1,
+   "sizes": [],
+   "material": "ground steel",
+   "about": "Sends extra fluid back so the steering does not get too light at speed.",
+   "look": "Small spool with polished lands and a thin tip.",
+   "src": "RM915E 51-15"
+  },
+  {
+   "id": "flow_spring",
+   "name": "Flow valve spring",
+   "toyota": "Flow control valve compression spring",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Free length, shortest allowed",
+     "value": "32.24",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM915E 51-20"
+    }
+   ],
+   "material": "spring steel",
+   "about": "Holds the valve against the flow.",
+   "look": "Straight coil spring.",
+   "src": "RM915E 51-15, 51-20"
+  },
+  {
+   "id": "gasket",
+   "name": "Housing gasket",
+   "toyota": "Gasket",
+   "qty": 1,
+   "sizes": [],
+   "material": "coated steel or paper sheet",
+   "about": "Seals the two housings. New each time.",
+   "look": "Thin plate with a big open center and a hole at each bolt boss.",
+   "src": "RM915E 51-15"
+  },
+  {
+   "id": "oring_small",
+   "name": "Small housing O-ring",
+   "toyota": "O-ring",
+   "qty": 1,
+   "sizes": [],
+   "material": "rubber",
+   "about": "Seals an oil passage in the rear housing.",
+   "look": "Small ring.",
+   "src": "RM915E 51-15, 51-18"
+  },
+  {
+   "id": "oring_large",
+   "name": "Large housing O-ring",
+   "toyota": "O-ring",
+   "qty": 1,
+   "sizes": [],
+   "material": "rubber",
+   "about": "Seals round the side plate.",
+   "look": "Large ring.",
+   "src": "RM915E 51-15, 51-18"
+  },
+  {
+   "id": "rotor",
+   "name": "Rotor",
+   "toyota": "Vane pump rotor",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Vane to slot clearance, most allowed",
+     "value": "0.03",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM915E 51-20"
+    }
+   ],
+   "material": "hardened steel",
+   "about": "Carries the 10 vanes round.",
+   "look": "Small thick wheel with a splined hole and 10 narrow slots cut in from the rim.",
+   "src": "RM915E 51-15, 51-18"
+  },
+  {
+   "id": "vane",
+   "name": "Vane",
+   "toyota": "Vane pump plate",
+   "qty": 10,
+   "sizes": [
+    {
+     "label": "Height, smallest allowed",
+     "value": "8.7",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM915E 51-20"
+    },
+    {
+     "label": "Thickness, smallest allowed",
+     "value": "1.4",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM915E 51-20"
+    },
+    {
+     "label": "Length, smallest allowed",
+     "value": "14.991",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM915E 51-20"
+    }
+   ],
+   "material": "hardened steel",
+   "about": "Slides out against the cam ring and pushes the fluid.",
+   "look": "Tiny flat plate; one long edge is rounded and faces outward.",
+   "src": "RM915E 51-15, 51-20, 51-22"
+  },
+  {
+   "id": "snap_ring",
+   "name": "Shaft snap ring",
+   "toyota": "Vane pump shaft snap ring",
+   "qty": 1,
+   "sizes": [],
+   "material": "spring steel",
+   "about": "Keeps the rotor on the shaft. New each time.",
+   "look": "Small open wire ring.",
+   "src": "RM915E 51-15"
+  },
+  {
+   "id": "cam_ring",
+   "name": "Cam ring",
+   "toyota": "Vane pump cam ring",
+   "qty": 1,
+   "sizes": [],
+   "material": "hardened steel",
+   "about": "Its egg-shaped hole makes the vanes pump twice each turn.",
+   "look": "Thick ring with an oval inner bore, small notches and two holes for the straight pins. A scratched mark faces outward.",
+   "src": "RM915E 51-15, 51-22"
+  },
+  {
+   "id": "straight_pin",
+   "name": "Straight pin",
+   "toyota": "Straight pin",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Line up the cam ring and side plate.",
+   "look": "Short round pins in the front housing.",
+   "src": "RM915E 51-22"
+  },
+  {
+   "id": "side_plate",
+   "name": "Rear side plate",
+   "toyota": "Vane pump side plate rear",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Closes the back of the pumping space.",
+   "look": "Round thick plate with curved oil slots round a center hole.",
+   "src": "RM915E 51-15"
+  },
+  {
+   "id": "wave_washer",
+   "name": "Wave washer",
+   "toyota": "Wave washer",
+   "qty": 1,
+   "sizes": [],
+   "material": "spring steel",
+   "about": "Presses the side plate forward.",
+   "look": "Thin bent ring with small tabs that fit slots in the side plate.",
+   "src": "RM915E 51-15, 51-22"
+  },
+  {
+   "id": "housing_rear",
+   "name": "Rear housing",
+   "toyota": "Vane pump housing rear",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Closes the back of the pump.",
+   "look": "Cup-shaped casting with a round pocket and bolt bosses round the edge.",
+   "src": "RM915E 51-15"
+  },
+  {
+   "id": "housing_bolt",
+   "name": "Housing bolt",
+   "toyota": "Bolt",
+   "qty": 4,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the housings together.",
+   "look": "Flange bolts; two are longer, two are shorter in the drawing.",
+   "src": "RM915E 51-15, 51-18"
+  },
+  {
+   "id": "pressure_switch",
+   "name": "Pressure switch",
+   "toyota": "Power steering oil pressure switch",
+   "qty": 1,
+   "sizes": [],
+   "material": "brass or plated steel, plastic plug",
+   "about": "Tells the engine computer when the steering is loaded.",
+   "look": "Small round switch with a plug, screwed in the hose union bolt.",
+   "src": "RM915E 51-17, 51-24"
+  }
+ ],
+ "take_apart": [
+  {
+   "do": "Unscrew the pressure switch from the union bolt",
+   "pieces": [
+    "pressure_switch"
+   ],
+   "tool": "wrench",
+   "care": "Do not drop it; a dropped switch is scrap",
+   "src": "RM915E 51-17"
+  },
+  {
+   "do": "Hold the pulley and take off its nut and the pulley",
+   "pieces": [
+    "pulley_nut",
+    "pulley"
+   ],
+   "tool": "pulley holder 09960-10010",
+   "care": "",
+   "src": "RM915E 51-18"
+  },
+  {
+   "do": "Undo the bolt and pull out the suction port and O-ring",
+   "pieces": [
+    "suction_bolt",
+    "suction_union",
+    "suction_oring"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 51-18"
+  },
+  {
+   "do": "Unscrew the pressure port union and O-ring",
+   "pieces": [
+    "pressure_union",
+    "pressure_oring"
+   ],
+   "tool": "24 mm wrench",
+   "care": "",
+   "src": "RM915E 51-18"
+  },
+  {
+   "do": "Tip out the flow control valve and its spring",
+   "pieces": [
+    "flow_valve",
+    "flow_spring"
+   ],
+   "tool": "by hand",
+   "care": "Do not scratch the valve",
+   "src": "RM915E 51-18"
+  },
+  {
+   "do": "Undo the 2 long bolts and take off the rear bracket",
+   "pieces": [
+    "bracket_long_bolt",
+    "bracket_rear"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 51-18"
+  },
+  {
+   "do": "Undo 4 bolts and lift off the rear housing with gasket and 2 O-rings",
+   "pieces": [
+    "housing_bolt",
+    "housing_rear",
+    "gasket",
+    "oring_small",
+    "oring_large"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 51-18"
+  },
+  {
+   "do": "Lift out the wave washer, rear side plate and cam ring",
+   "pieces": [
+    "wave_washer",
+    "side_plate",
+    "cam_ring",
+    "straight_pin"
+   ],
+   "tool": "by hand",
+   "care": "Note the mark on the cam ring. The pins stay in the housing",
+   "src": "RM915E 51-18"
+  },
+  {
+   "do": "Take out the 10 vanes, pry off the snap ring and slide off the rotor",
+   "pieces": [
+    "vane",
+    "snap_ring",
+    "rotor"
+   ],
+   "tool": "screwdriver",
+   "care": "Keep the vanes together",
+   "src": "RM915E 51-18"
+  },
+  {
+   "do": "Pull the shaft out toward the pulley side",
+   "pieces": [
+    "shaft"
+   ],
+   "tool": "by hand",
+   "care": "",
+   "src": "RM915E 51-18"
+  },
+  {
+   "do": "Undo the bolt and take off the front bracket",
+   "pieces": [
+    "bracket_front_bolt",
+    "bracket_front"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 51-19"
+  },
+  {
+   "do": "Tap out the shaft seal",
+   "pieces": [
+    "oil_seal",
+    "housing_front"
+   ],
+   "tool": "seal tool 09631-10030, hammer",
+   "care": "Do not hurt the bushing",
+   "src": "RM915E 51-19"
+  }
+ ],
+ "put_together": [
+  {
+   "do": "Press in a new shaft seal",
+   "pieces": [
+    "housing_front",
+    "oil_seal"
+   ],
+   "tool": "press, 09950-60010 and 09950-70010",
+   "seal": "Power steering fluid on the lip",
+   "care": "Mind which way it faces",
+   "src": "RM915E 51-21"
+  },
+  {
+   "do": "Fit the front bracket",
+   "pieces": [
+    "bracket_front",
+    "bracket_front_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 43
+   },
+   "care": "",
+   "src": "RM915E 51-21"
+  },
+  {
+   "do": "Oil the bushing and slide in the shaft",
+   "pieces": [
+    "shaft"
+   ],
+   "tool": "by hand",
+   "seal": "Power steering fluid",
+   "care": "Do not cut the seal lip",
+   "src": "RM915E 51-21"
+  },
+  {
+   "do": "Slide on the rotor and fit a new snap ring",
+   "pieces": [
+    "rotor",
+    "snap_ring"
+   ],
+   "tool": "snap ring pliers",
+   "care": "",
+   "src": "RM915E 51-22"
+  },
+  {
+   "do": "Set the cam ring on the 2 pins with its mark facing you",
+   "pieces": [
+    "straight_pin",
+    "cam_ring"
+   ],
+   "tool": "by hand",
+   "care": "",
+   "src": "RM915E 51-22"
+  },
+  {
+   "do": "Drop in the 10 oiled vanes, round edge outward",
+   "pieces": [
+    "vane"
+   ],
+   "tool": "by hand",
+   "seal": "Power steering fluid",
+   "care": "",
+   "src": "RM915E 51-22"
+  },
+  {
+   "do": "Lay on a new gasket, then the side plate with its O-ring, notch to notch, then the wave washer",
+   "pieces": [
+    "gasket",
+    "oring_small",
+    "side_plate",
+    "wave_washer"
+   ],
+   "tool": "by hand",
+   "care": "Washer tabs go in the plate slots",
+   "src": "RM915E 51-22"
+  },
+  {
+   "do": "Fit the rear housing with its O-ring",
+   "pieces": [
+    "oring_large",
+    "housing_rear",
+    "housing_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 24
+   },
+   "care": "",
+   "src": "RM915E 51-23"
+  },
+  {
+   "do": "Fit the rear bracket",
+   "pieces": [
+    "bracket_rear",
+    "bracket_long_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 43
+   },
+   "care": "",
+   "src": "RM915E 51-23"
+  },
+  {
+   "do": "Drop in the spring, then the flow control valve",
+   "pieces": [
+    "flow_spring",
+    "flow_valve"
+   ],
+   "tool": "by hand",
+   "seal": "Power steering fluid",
+   "care": "",
+   "src": "RM915E 51-23"
+  },
+  {
+   "do": "Screw in the pressure port union with a new O-ring",
+   "pieces": [
+    "pressure_oring",
+    "pressure_union"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 83
+   },
+   "care": "",
+   "src": "RM915E 51-23"
+  },
+  {
+   "do": "Fit the suction port with a new O-ring",
+   "pieces": [
+    "suction_oring",
+    "suction_union",
+    "suction_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 13
+   },
+   "care": "",
+   "src": "RM915E 51-23"
+  },
+  {
+   "do": "Fit the pulley and nut",
+   "pieces": [
+    "pulley",
+    "pulley_nut"
+   ],
+   "tool": "pulley holder, torque wrench",
+   "torque": {
+    "nm": 44
+   },
+   "care": "",
+   "src": "RM915E 51-24"
+  },
+  {
+   "do": "Screw the pressure switch into the union bolt",
+   "pieces": [
+    "pressure_switch"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 21
+   },
+   "care": "Keep fluid off the plug",
+   "src": "RM915E 51-24"
+  }
+ ],
+ "checks": [
+  {
+   "what": "Turning effort",
+   "how": "Turn the assembled pump by the pulley nut with a torque wrench",
+   "standard": "0.27 or less",
+   "limit": "0.27",
+   "unit": "N·m",
+   "src": "RM915E 51-23"
+  },
+  {
+   "what": "Shaft clearance",
+   "how": "Shaft size against bushing size",
+   "standard": "0.027-0.054",
+   "limit": "0.07",
+   "unit": "mm",
+   "src": "RM915E 51-19"
+  },
+  {
+   "what": "Vane height / thickness / length",
+   "how": "Micrometer",
+   "standard": "",
+   "limit": "8.7 / 1.4 / 14.991",
+   "unit": "mm",
+   "src": "RM915E 51-20"
+  },
+  {
+   "what": "Vane to slot gap",
+   "how": "Feeler gauge",
+   "standard": "",
+   "limit": "0.03",
+   "unit": "mm",
+   "src": "RM915E 51-20"
+  },
+  {
+   "what": "Flow valve",
+   "how": "Oiled valve must slide down its bore by its own weight",
+   "standard": "",
+   "limit": "",
+   "unit": "",
+   "src": "RM915E 51-20"
+  },
+  {
+   "what": "Flow valve spring length",
+   "how": "Vernier calipers",
+   "standard": "",
+   "limit": "32.24",
+   "unit": "mm",
+   "src": "RM915E 51-20"
+  }
+ ],
+ "drawings": [
+  "RM915E 51-15 to 51-25",
+  "RM915E 03-52, 03-53"
+ ],
+ "doubts": [
+  "Via search: Toyota pulley 44311-07020 fits the 1998-2003 Sienna, 1994-2001 Camry and 1995-2004 Avalon 3.0L, and a fitment table says the Sienna pulley is held by a nut. That points to Type A, but the Sienna pump drawing itself was not found.",
+  "The pulley size is a package size from one shop page, not a measured diameter. Rib count is not stated; the crank pulley has 4 grooves on the pump track.",
+  "The pages do not say clearly which of the two housing O-rings goes on the side plate; the text puts one on the side plate and one on the rear housing.",
+  "Only limits are printed for the vanes, not new sizes.",
+  "Type B differs: pulley and shaft in one piece, 2 bolts and 2 nuts at the rear bracket, brackets at 44 N·m."
+ ]
+}

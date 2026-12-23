@@ -1,0 +1,1049 @@
+{
+ "id": "heads",
+ "name": "Cylinder heads and valves",
+ "applies": "RM917E is the 1MZ-FE without VVT-i (2002 Camry). Valve sizes, springs, lifters, shims and head bolts are expected to carry over to the 2003 Sienna, but the VVT-i heads differ at the rear: an intake cam timing controller, an oil control valve and a rear cover are added (see vvt). Those differences are shown only for the 3MZ-FE.",
+ "pieces": [
+  {
+   "id": "head_rh",
+   "name": "Right-bank cylinder head",
+   "toyota": "Cylinder head sub-assy",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Overall length (scaled from drawing)",
+     "value": "about 440",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-41 (scaled)"
+    },
+    {
+     "label": "Spark plug hole pitch",
+     "value": "105.5",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-51"
+    },
+    {
+     "label": "Intake to exhaust cam center distance (scaled from drawing)",
+     "value": "about 82",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-41 (scaled)"
+    },
+    {
+     "label": "Lifter spacing within one cylinder, same side (scaled from drawing)",
+     "value": "about 39.5",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-41 (scaled)"
+    },
+    {
+     "label": "Intake lifter row to exhaust lifter row (scaled from drawing)",
+     "value": "about 71",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-41 (scaled)"
+    },
+    {
+     "label": "Head bolt row spacing (scaled from drawing)",
+     "value": "about 98",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-41 (scaled)"
+    },
+    {
+     "label": "Valve included angle",
+     "value": "22.5",
+     "unit": "deg",
+     "kind": "nominal",
+     "src": "NCF209E EG-50"
+    },
+    {
+     "label": "Lifter bore",
+     "value": "31.000-31.016",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-40"
+    },
+    {
+     "label": "Flatness, block face / manifold faces",
+     "value": "0.05 / 0.10",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-35"
+    }
+   ],
+   "material": "cast aluminum alloy",
+   "about": "Roof of cylinders 1, 3, 5; holds valves and cams.",
+   "look": "Long aluminum box open at the top. Inside: two rows of six round lifter bores, three plug tubes down the middle with two larger round core plugs between them, five cam bearing saddles per cam (each with two bolt holes), and a wider chamber at the rear end where the cam gears sit. Rear wall has two half-moon cutouts. Front wall has one round cutout for the exhaust cam and its seal. Upper rim carries the cover gasket with nine small bolt bosses. Below: three pentroof chambers with a center plug hole and four valves. Intake side (toward the V): three oval ports between small square water ports, a flat flange and two studs. Exhaust side: three round ports with studs. The extra small bolt hole for the recessed bolt is at the rear end.",
+   "src": "RM917E 14-41 to 14-43; NCF209E EG-50; RM1088E 14-45"
+  },
+  {
+   "id": "head_lh",
+   "name": "Left-bank cylinder head",
+   "toyota": "Cylinder head LH",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum alloy",
+   "about": "Roof of cylinders 2, 4, 6.",
+   "look": "Close to a mirror image of the right head, but the gear chamber is still at the rear and the exhaust cam front opening is on the outer side. The recessed bolt hole is at the front end.",
+   "src": "RM917E 14-8, 14-41"
+  },
+  {
+   "id": "gasket_rh",
+   "name": "Head gasket, right",
+   "toyota": "Cylinder head gasket",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Length x width (scaled from drawing)",
+     "value": "about 380 x 155",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-49"
+    }
+   ],
+   "material": "coated metal",
+   "about": "Seals gas, water and oil between head and block.",
+   "look": "Thin metal sheet with three large round holes, eight bolt holes, water slots and a rectangular oil drain window at the rear outer corner. R stamped on a small tab at the rear edge on the exhaust side.",
+   "src": "NCF209E EG-49; RM917E 14-16"
+  },
+  {
+   "id": "gasket_lh",
+   "name": "Head gasket, left",
+   "toyota": "Cylinder head gasket No. 2",
+   "qty": 1,
+   "sizes": [],
+   "material": "coated metal",
+   "about": "Same for the left bank.",
+   "look": "Like the right one turned end for end: drain window and L tab at the front, exhaust side.",
+   "src": "NCF209E EG-49; RM917E 14-17"
+  },
+  {
+   "id": "head_bolt",
+   "name": "Head bolt, 12-point",
+   "toyota": "Cylinder head bolt",
+   "qty": 16,
+   "sizes": [
+    {
+     "label": "Diameter at the necked part",
+     "value": "8.95-9.05",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-12"
+    },
+    {
+     "label": "Diameter at the necked part",
+     "value": "8.75",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-12"
+    }
+   ],
+   "material": "high-strength steel, dark finish",
+   "about": "Clamps the head; stretched on purpose.",
+   "look": "Long bolt, 12-point head, necked shank. Eight per head in two rows of four.",
+   "src": "RM917E 14-12, 14-17"
+  },
+  {
+   "id": "head_bolt_washer",
+   "name": "Head bolt washer",
+   "toyota": "Plate washer",
+   "qty": 16,
+   "sizes": [],
+   "material": "hardened steel",
+   "about": "Spreads the bolt load on the aluminum.",
+   "look": "Flat thick round washer.",
+   "src": "RM917E 14-8, 14-16"
+  },
+  {
+   "id": "head_bolt_hex",
+   "name": "Recessed head bolt",
+   "toyota": "Hexagon bolt",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Extra clamp at the oil drain end.",
+   "look": "Socket-head bolt turned with an 8 mm hex key, one per head: rear end on the right head, front end on the left head.",
+   "src": "RM917E 14-7, 14-8"
+  },
+  {
+   "id": "valve_in",
+   "name": "Intake valve",
+   "toyota": "Intake valve",
+   "qty": 12,
+   "sizes": [
+    {
+     "label": "Length",
+     "value": "95.45",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-35"
+    },
+    {
+     "label": "Length",
+     "value": "94.95",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-35"
+    },
+    {
+     "label": "Stem diameter",
+     "value": "5.470-5.485",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-35"
+    },
+    {
+     "label": "Head edge thickness",
+     "value": "1.0",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-36"
+    },
+    {
+     "label": "Head edge thickness",
+     "value": "0.5",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-36"
+    },
+    {
+     "label": "Head diameter",
+     "value": "34.0",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "via search: 1MZ-FE listings (engine-specs.net, motorreviewer.com)"
+    },
+    {
+     "label": "Seat contact width",
+     "value": "1.0-1.4",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-39"
+    }
+   ],
+   "material": "heat-resistant steel",
+   "about": "Lets fresh air and fuel in.",
+   "look": "Thin straight stem, larger flat head than the exhaust valve, 45 degree seat face, one keeper groove near the tip.",
+   "src": "RM1088E 14-45; RM917E 14-35"
+  },
+  {
+   "id": "valve_ex",
+   "name": "Exhaust valve",
+   "toyota": "Exhaust valve",
+   "qty": 12,
+   "sizes": [
+    {
+     "label": "Length",
+     "value": "95.40",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-36"
+    },
+    {
+     "label": "Length",
+     "value": "94.90",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-36"
+    },
+    {
+     "label": "Stem diameter",
+     "value": "5.465-5.480",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-36"
+    },
+    {
+     "label": "Head edge thickness",
+     "value": "1.0",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-36"
+    },
+    {
+     "label": "Head edge thickness",
+     "value": "0.5",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-36"
+    },
+    {
+     "label": "Head diameter",
+     "value": "27.3",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "via search: 1MZ-FE listings (engine-specs.net, motorreviewer.com)"
+    },
+    {
+     "label": "Seat contact width",
+     "value": "1.0-1.4",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-39"
+    }
+   ],
+   "material": "heat-resistant steel",
+   "about": "Lets burnt gas out.",
+   "look": "Same length as the intake valve to the eye, smaller head.",
+   "src": "RM1088E 14-45; RM917E 14-36"
+  },
+  {
+   "id": "valve_seat",
+   "name": "Valve seat ring",
+   "toyota": "Valve seat",
+   "qty": 24,
+   "sizes": [
+    {
+     "label": "Seat angle, with 30 and 60 degree relief cuts",
+     "value": "45",
+     "unit": "deg",
+     "kind": "nominal",
+     "src": "RM917E 14-39"
+    }
+   ],
+   "material": "sintered steel",
+   "about": "Hard ring the valve closes on.",
+   "look": "Narrow ring pressed into the chamber; only its cone face shows. Not removable in service.",
+   "src": "RM917E 14-39"
+  },
+  {
+   "id": "guide_in",
+   "name": "Intake valve guide",
+   "toyota": "Intake valve guide bush",
+   "qty": 12,
+   "sizes": [
+    {
+     "label": "Length",
+     "value": "34.5",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-38"
+    },
+    {
+     "label": "Outside diameter",
+     "value": "10.333-10.344",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-38"
+    },
+    {
+     "label": "Bore",
+     "value": "5.510-5.530",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-37"
+    },
+    {
+     "label": "Stands out of the head",
+     "value": "11.1-11.5",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-38"
+    },
+    {
+     "label": "Stem clearance",
+     "value": "0.025-0.060",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-37"
+    },
+    {
+     "label": "Stem clearance",
+     "value": "0.08",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-37"
+    }
+   ],
+   "material": "sintered iron (typical; not stated)",
+   "about": "Keeps the valve straight.",
+   "look": "Short tube with a groove near the top where the stem seal snaps on.",
+   "src": "RM917E 14-38; RM1088E 14-45"
+  },
+  {
+   "id": "guide_ex",
+   "name": "Exhaust valve guide",
+   "toyota": "Exhaust valve guide bush",
+   "qty": 12,
+   "sizes": [
+    {
+     "label": "Length",
+     "value": "40.5",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-38"
+    },
+    {
+     "label": "Outside diameter",
+     "value": "10.333-10.344",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-38"
+    },
+    {
+     "label": "Bore",
+     "value": "5.510-5.530",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-37"
+    },
+    {
+     "label": "Stands out of the head",
+     "value": "8.9-9.3",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-38"
+    },
+    {
+     "label": "Stem clearance",
+     "value": "0.030-0.065",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-37"
+    },
+    {
+     "label": "Stem clearance",
+     "value": "0.10",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-37"
+    }
+   ],
+   "material": "sintered iron (typical; not stated)",
+   "about": "Keeps the valve straight.",
+   "look": "As the intake guide but longer.",
+   "src": "RM917E 14-38; RM1088E 14-45"
+  },
+  {
+   "id": "spring_seat",
+   "name": "Spring seat",
+   "toyota": "Valve spring seat",
+   "qty": 24,
+   "sizes": [],
+   "material": "thin steel",
+   "about": "Protects the aluminum under the spring.",
+   "look": "Flat thin washer that drops over the guide.",
+   "src": "RM1088E 14-45"
+  },
+  {
+   "id": "stem_seal_in",
+   "name": "Intake stem seal",
+   "toyota": "Valve stem oil seal",
+   "qty": 12,
+   "sizes": [],
+   "material": "rubber cap in a steel shell, light brown",
+   "about": "Stops oil running down the stem.",
+   "look": "Small thimble with a light brown rubber lip on top.",
+   "src": "RM917E 14-43"
+  },
+  {
+   "id": "stem_seal_ex",
+   "name": "Exhaust stem seal",
+   "toyota": "Valve stem oil seal",
+   "qty": 12,
+   "sizes": [],
+   "material": "rubber cap in a steel shell, gray",
+   "about": "Stops oil running down the stem.",
+   "look": "Same shape, gray rubber lip.",
+   "src": "RM917E 14-43"
+  },
+  {
+   "id": "valve_spring",
+   "name": "Valve spring",
+   "toyota": "Inner compression spring",
+   "qty": 24,
+   "sizes": [
+    {
+     "label": "Free length",
+     "value": "45.50",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-36"
+    },
+    {
+     "label": "Load at 33.8 mm fitted length",
+     "value": "186-206",
+     "unit": "N",
+     "kind": "standard",
+     "src": "RM917E 14-37"
+    },
+    {
+     "label": "Lean",
+     "value": "2.0",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-37"
+    }
+   ],
+   "material": "spring steel",
+   "about": "Closes the valve.",
+   "look": "Single coil spring with flat ground ends, about eight turns in the drawing. Only one spring per valve.",
+   "src": "RM1088E 14-45; RM917E 14-37"
+  },
+  {
+   "id": "retainer",
+   "name": "Spring retainer",
+   "toyota": "Valve spring retainer",
+   "qty": 24,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the top of the spring.",
+   "look": "Small stepped dish with a tapered center hole.",
+   "src": "RM1088E 14-45"
+  },
+  {
+   "id": "keeper",
+   "name": "Valve keeper",
+   "toyota": "Valve spring retainer lock",
+   "qty": 48,
+   "sizes": [],
+   "material": "steel",
+   "about": "Two halves wedge the retainer to the stem.",
+   "look": "Tiny half cone with an inner ridge that sits in the stem groove. Two per valve.",
+   "src": "RM1088E 14-45"
+  },
+  {
+   "id": "lifter",
+   "name": "Valve lifter",
+   "toyota": "Valve lifter",
+   "qty": 24,
+   "sizes": [
+    {
+     "label": "Diameter",
+     "value": "30.966-30.976",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-39"
+    },
+    {
+     "label": "Clearance in bore",
+     "value": "0.024-0.050",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-40"
+    },
+    {
+     "label": "Clearance in bore",
+     "value": "0.07",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-40"
+    }
+   ],
+   "material": "steel, hardened and polished",
+   "about": "Bucket between cam and valve.",
+   "look": "Plain cylinder open at the bottom. Top has a shallow round recess that holds the shim, with a small notch cut in the rim so the shim can be pried out.",
+   "src": "NCF209E EG-56; RM1088E 14-45"
+  },
+  {
+   "id": "shim",
+   "name": "Adjusting shim",
+   "toyota": "Valve adjusting shim",
+   "qty": 24,
+   "sizes": [
+    {
+     "label": "Thickness, 17 sizes in 0.05 steps",
+     "value": "2.50-3.30",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-32"
+    },
+    {
+     "label": "Valve clearance cold, intake",
+     "value": "0.15-0.25",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-30"
+    },
+    {
+     "label": "Valve clearance cold, exhaust",
+     "value": "0.25-0.35",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-30"
+    }
+   ],
+   "material": "hardened steel, polished",
+   "about": "Sets the gap between cam and lifter; swap for a thicker or thinner one.",
+   "look": "Flat polished disc a little smaller than the lifter. Sits on TOP of the lifter so the cam rubs it directly. The printed size number faces DOWN.",
+   "src": "RM917E 14-32; RM1088E 14-45"
+  },
+  {
+   "id": "plug_tube",
+   "name": "Spark plug tube",
+   "toyota": "Spark plug tube",
+   "qty": 6,
+   "sizes": [
+    {
+     "label": "Stands out of the head",
+     "value": "42.4-43.4",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-42"
+    }
+   ],
+   "material": "thin steel tube",
+   "about": "Keeps oil away from the plug and coil.",
+   "look": "Straight tube, glued and pressed in at the middle of each cylinder.",
+   "src": "RM917E 14-42"
+  },
+  {
+   "id": "pcv_pipe",
+   "name": "Breather tube in the head",
+   "toyota": "PCV pipe",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel tube",
+   "about": "Passage for crankcase gas.",
+   "look": "Short tube tapped in flush with the head edge. Count per head not stated.",
+   "src": "RM917E 14-42"
+  },
+  {
+   "id": "half_moon",
+   "name": "Half-moon plug",
+   "toyota": "Semicircular plug",
+   "qty": 4,
+   "sizes": [],
+   "material": "rubber or aluminum (not stated)",
+   "about": "Fills the cutouts in the rear wall of the head behind the cam gears.",
+   "look": "Half disc with a groove round its curved edge and two recesses on its face. Flat side is flush with the top of the head. Two per head on the engine without VVT-i.",
+   "src": "RM917E 14-45; RM1088E 14-45"
+  },
+  {
+   "id": "cam_dowel",
+   "name": "Cam cap dowel",
+   "toyota": "Ring pin",
+   "qty": 38,
+   "sizes": [
+    {
+     "label": "Diameter x length",
+     "value": "10 x 8",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-41"
+    },
+    {
+     "label": "Stands out",
+     "value": "3",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-41"
+    }
+   ],
+   "material": "steel",
+   "about": "Locates the cam caps.",
+   "look": "Short hollow sleeve at the cap bolt holes. 19 per head counted from the shaded marks in the drawing: every cap bolt hole except one.",
+   "src": "RM917E 14-41"
+  },
+  {
+   "id": "stud_in",
+   "name": "Intake side stud",
+   "toyota": "Stud bolt",
+   "qty": 4,
+   "sizes": [
+    {
+     "label": "Length",
+     "value": "49",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-43"
+    },
+    {
+     "label": "Thread",
+     "value": "M8",
+     "unit": "",
+     "kind": "nominal",
+     "src": "RM917E 14-43"
+    }
+   ],
+   "material": "steel",
+   "about": "Locates the lower intake manifold.",
+   "look": "Two per head near the ends of the intake flange, E-shaped tip.",
+   "src": "RM917E 14-43"
+  },
+  {
+   "id": "stud_ex",
+   "name": "Exhaust side stud",
+   "toyota": "Stud bolt",
+   "qty": 12,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the exhaust manifold.",
+   "look": "Six per head, two beside each port.",
+   "src": "RM917E 14-43; RM915E 14-155"
+  },
+  {
+   "id": "screw_plug",
+   "name": "Head screw plug",
+   "toyota": "w/Head straight screw plug No. 1 / No. 2",
+   "qty": 4,
+   "sizes": [],
+   "material": "steel",
+   "about": "Closes casting holes in the middle of the head.",
+   "look": "Large round-headed plug with a deep hex socket. Two per head, between the spark plug tubes.",
+   "src": "RM1088E 14-45; RM1088E 14-46"
+  },
+  {
+   "id": "screw_plug_gasket",
+   "name": "Screw plug gasket",
+   "toyota": "Gasket",
+   "qty": 4,
+   "sizes": [],
+   "material": "soft metal",
+   "about": "Seals the screw plug.",
+   "look": "Flat ring. Always new.",
+   "src": "RM1088E 14-45"
+  }
+ ],
+ "take_apart": [
+  {
+   "do": "With cams and lifters out (see cams), undo the recessed bolt with an 8 mm hex key",
+   "pieces": [
+    "head_bolt_hex"
+   ],
+   "tool": "8 mm hex key",
+   "care": "Do this one first, it is easy to forget",
+   "src": "RM917E 14-7, 14-8"
+  },
+  {
+   "do": "Loosen the 8 head bolts in several passes and lift them out with their washers",
+   "pieces": [
+    "head_bolt",
+    "head_bolt_washer"
+   ],
+   "tool": "12-point socket",
+   "care": "Wrong order can warp the head. Do not drop washers inside",
+   "src": "RM917E 14-8",
+   "order": "Front end at the left. Right head: exhaust row 2, 7, 5, 3; intake row 4, 6, 8, 1. Left head: intake row 4, 6, 8, 1; exhaust row 2, 7, 5, 3 (numbers read front to rear)"
+  },
+  {
+   "do": "Lift the head off its dowels and set it on wood blocks; peel off the gasket",
+   "pieces": [
+    "head_rh",
+    "head_lh",
+    "gasket_rh",
+    "gasket_lh"
+   ],
+   "tool": "lever at the cast ledge",
+   "care": "",
+   "src": "RM917E 14-8"
+  },
+  {
+   "do": "Take out the shims and lifters, keep them in order",
+   "pieces": [
+    "shim",
+    "lifter"
+   ],
+   "tool": "magnet or fingers",
+   "care": "Each lifter goes back in its own bore",
+   "src": "RM917E 14-34"
+  },
+  {
+   "do": "Squeeze the spring, pick out the two keepers, let the spring up",
+   "pieces": [
+    "keeper"
+   ],
+   "tool": "valve spring compressor 09202-70020",
+   "care": "",
+   "src": "RM917E 14-34"
+  },
+  {
+   "do": "Lift off retainer and spring, push the valve out through the chamber",
+   "pieces": [
+    "retainer",
+    "valve_spring",
+    "valve_in",
+    "valve_ex"
+   ],
+   "tool": "fingers",
+   "care": "Tag by cylinder",
+   "src": "RM917E 14-34"
+  },
+  {
+   "do": "Pull off the stem seal and lift out the spring seat",
+   "pieces": [
+    "stem_seal_in",
+    "stem_seal_ex",
+    "spring_seat"
+   ],
+   "tool": "needle-nose pliers, magnet",
+   "care": "Seals are new on assembly",
+   "src": "RM917E 14-34"
+  },
+  {
+   "do": "Push out the half-moon plugs",
+   "pieces": [
+    "half_moon"
+   ],
+   "tool": "plastic hammer",
+   "care": "",
+   "src": "RM917E 14-34"
+  },
+  {
+   "do": "Remove the screw plugs and gaskets",
+   "pieces": [
+    "screw_plug",
+    "screw_plug_gasket"
+   ],
+   "tool": "14 mm hex wrench",
+   "care": "",
+   "src": "RM917E 14-34"
+  },
+  {
+   "do": "Only if worn: heat the head to 80-100 °C and drive out the guides",
+   "pieces": [
+    "guide_in",
+    "guide_ex"
+   ],
+   "tool": "guide driver 09201-10000, hammer",
+   "care": "",
+   "src": "RM917E 14-37, 14-38"
+  },
+  {
+   "do": "Only if damaged: pull the studs, sleeves and plug tubes; the seats are machined, not removed",
+   "pieces": [
+    "stud_in",
+    "stud_ex",
+    "cam_dowel",
+    "plug_tube",
+    "pcv_pipe",
+    "valve_seat"
+   ],
+   "tool": "stud puller",
+   "care": "",
+   "src": "RM917E 14-41 to 14-43"
+  }
+ ],
+ "put_together": [
+  {
+   "do": "Drive in new guides with the head at 80-100 °C, then ream to 5.5 mm",
+   "pieces": [
+    "guide_in",
+    "guide_ex",
+    "valve_seat",
+    "head_rh",
+    "head_lh"
+   ],
+   "tool": "guide driver, reamer",
+   "care": "Stand-out: intake 11.1-11.5, exhaust 8.9-9.3 mm",
+   "src": "RM917E 14-38"
+  },
+  {
+   "do": "Glue and press in the plug tubes; tap in the breather tube and sleeves",
+   "pieces": [
+    "plug_tube",
+    "pcv_pipe",
+    "cam_dowel"
+   ],
+   "tool": "press, wood block",
+   "seal": "Adhesive 08833-00070 on the plug tubes",
+   "care": "Tube stand-out 42.4-43.4 mm; breather tube flush; sleeves stand out 3 mm",
+   "src": "RM917E 14-41, 14-42"
+  },
+  {
+   "do": "Fit the intake side studs",
+   "pieces": [
+    "stud_in"
+   ],
+   "tool": "stud driver",
+   "torque": {
+    "nm": 7.5
+   },
+   "care": "",
+   "src": "RM917E 14-43"
+  },
+  {
+   "do": "Fit the exhaust side studs",
+   "pieces": [
+    "stud_ex"
+   ],
+   "tool": "stud driver",
+   "torque": {
+    "nm": 20
+   },
+   "care": "",
+   "src": "RM917E 14-43"
+  },
+  {
+   "do": "Drop in the spring seats and push on the stem seals",
+   "pieces": [
+    "spring_seat",
+    "stem_seal_in",
+    "stem_seal_ex"
+   ],
+   "tool": "seal pusher 09201-41020",
+   "care": "Light brown on intake, gray on exhaust",
+   "src": "RM917E 14-43"
+  },
+  {
+   "do": "Oil the stem, slide the valve in, fit spring and retainer, squeeze, set the two keepers",
+   "pieces": [
+    "valve_in",
+    "valve_ex",
+    "valve_spring",
+    "retainer",
+    "keeper"
+   ],
+   "tool": "valve spring compressor",
+   "care": "Tap the stem tip with a taped punch to settle the keepers",
+   "src": "RM917E 14-44, 14-45"
+  },
+  {
+   "do": "Oil the lifters and drop them in, shims on top with numbers down",
+   "pieces": [
+    "lifter",
+    "shim"
+   ],
+   "tool": "fingers",
+   "care": "Lifter must turn freely by hand",
+   "src": "RM917E 14-45, 14-32"
+  },
+  {
+   "do": "Fit the half-moon plugs flush with the top",
+   "pieces": [
+    "half_moon"
+   ],
+   "tool": "fingers",
+   "seal": "Sealant in the groove (08826-00080)",
+   "care": "",
+   "src": "RM917E 14-45"
+  },
+  {
+   "do": "Fit the screw plugs with new gaskets",
+   "pieces": [
+    "screw_plug",
+    "screw_plug_gasket"
+   ],
+   "tool": "hex wrench, torque wrench",
+   "torque": {
+    "nm": 44
+   },
+   "care": "",
+   "src": "RM917E 14-46"
+  },
+  {
+   "do": "Lay the gaskets on clean dry decks over the dowels",
+   "pieces": [
+    "gasket_rh",
+    "gasket_lh"
+   ],
+   "tool": "by hand",
+   "care": "Right gasket: R tab at the rear, exhaust side. Left gasket: L tab at the front, exhaust side",
+   "src": "RM917E 14-16, 14-17"
+  },
+  {
+   "do": "Set the head down, oil the bolt threads and under the heads, fit washers and bolts",
+   "pieces": [
+    "head_rh",
+    "head_lh",
+    "head_bolt",
+    "head_bolt_washer"
+   ],
+   "tool": "12-point socket, torque wrench",
+   "torque": {
+    "nm": 54,
+    "then": "+90 deg"
+   },
+   "order": "Front end at the left. Right head: exhaust row 7, 2, 4, 6; intake row 5, 3, 1, 8. Left head: intake row 5, 3, 1, 8; exhaust row 7, 2, 4, 6 (numbers read front to rear). Several passes to 54, then paint-mark and turn 90 degrees in the same order",
+   "care": "",
+   "src": "RM917E 14-17, 14-18"
+  },
+  {
+   "do": "Fit the recessed bolt last",
+   "pieces": [
+    "head_bolt_hex"
+   ],
+   "tool": "8 mm hex key, torque wrench",
+   "torque": {
+    "nm": 19
+   },
+   "care": "",
+   "src": "RM917E 14-17, 14-18"
+  }
+ ],
+ "checks": [
+  {
+   "what": "Head flatness, block face / manifold faces",
+   "how": "Straight edge and feeler gauge",
+   "standard": "",
+   "limit": "0.05 / 0.10",
+   "unit": "mm",
+   "src": "RM917E 14-35"
+  },
+  {
+   "what": "Head bolt stretch",
+   "how": "Caliper on the necked part",
+   "standard": "8.95-9.05",
+   "limit": "8.75 minimum",
+   "unit": "mm",
+   "src": "RM917E 14-12"
+  },
+  {
+   "what": "Stem to guide clearance, intake / exhaust",
+   "how": "Guide bore minus stem",
+   "standard": "0.025-0.060 / 0.030-0.065",
+   "limit": "0.08 / 0.10",
+   "unit": "mm",
+   "src": "RM917E 14-37"
+  },
+  {
+   "what": "Lifter clearance",
+   "how": "Bore minus lifter",
+   "standard": "0.024-0.050",
+   "limit": "0.07",
+   "unit": "mm",
+   "src": "RM917E 14-40"
+  },
+  {
+   "what": "Valve clearance cold, intake / exhaust",
+   "how": "Feeler gauge between cam heel and shim",
+   "standard": "0.15-0.25 / 0.25-0.35",
+   "limit": "",
+   "unit": "mm",
+   "src": "RM917E 14-30"
+  },
+  {
+   "what": "New shim choice",
+   "how": "New thickness = old thickness + (measured gap - 0.20 intake or 0.30 exhaust)",
+   "standard": "",
+   "limit": "",
+   "unit": "mm",
+   "src": "RM917E 14-32"
+  },
+  {
+   "what": "Check order, turning the crank clockwise from cylinder 1 top dead center",
+   "how": "First: intake of 1 and 6, exhaust of 2 and 3. Turn 240 degrees: intake of 2 and 3, exhaust of 4 and 5. Turn 240 degrees: intake of 4 and 5, exhaust of 1 and 6",
+   "standard": "",
+   "limit": "",
+   "unit": "",
+   "src": "RM917E 14-30, 14-31"
+  },
+  {
+   "what": "Spring lean",
+   "how": "Steel square",
+   "standard": "",
+   "limit": "2.0",
+   "unit": "mm",
+   "src": "RM917E 14-37"
+  }
+ ],
+ "drawings": [
+  "RM917E 14-7, 14-8, 14-12",
+  "RM917E 14-16 to 14-18",
+  "RM917E 14-30 to 14-46",
+  "NCF209E EG-49, EG-50, EG-56",
+  "RM1088E 14-45 (3MZ-FE)"
+ ],
+ "doubts": [
+  "Valve head diameters (34.0 and 27.3 mm) come from general 1MZ-FE web listings seen through search, not from Toyota.",
+  "Gasket marking: RM917E 14-16 says the R mark faces up, while its drawing shows the letter upside down as read; RM1088E 14-25 (3MZ-FE) says the R mark is upside down as shown. Follow the position (R tab rear exhaust corner, L tab front exhaust corner).",
+  "The two top views on RM917E 14-41 look swapped: the one titled LH has the recessed bolt hole at the rear, which RM917E 14-7 gives to the right head.",
+  "Screw plug count: RM1088E 14-46 (3MZ-FE) gives 2 per head. RM917E gives no count. RM917E also asks for a 14 mm hex key to remove them (14-34) and 10 mm to fit them (14-46).",
+  "Half-moon plugs: the 4 count is for the engine without VVT-i. With VVT-i a bolted rear cover may replace some of them; RM1088E 14-45 still shows one on the 3MZ-FE head.",
+  "Head bolt length and thread, spring wire and coil diameters, retainer and keeper sizes, and shim diameter were not found.",
+  "Exhaust stud count (6 per head) comes from the six nuts per manifold on the 3MZ-FE; the 1MZ-FE manual does not count them.",
+  "Breather tube count is not stated."
+ ]
+}

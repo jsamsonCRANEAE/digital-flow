@@ -1,0 +1,327 @@
+{
+ "id": "valve_covers",
+ "name": "Valve covers",
+ "applies": "RM917E and NCF209E show the 1MZ-FE without VVT-i. The 2003 Sienna has VVT-i, so its covers also clear the controllers and oil control valves at the rear.",
+ "pieces": [
+  {
+   "id": "cover_rh",
+   "name": "Right valve cover",
+   "toyota": "Cylinder head cover sub-assy",
+   "qty": 1,
+   "sizes": [],
+   "material": "die-cast aluminum",
+   "about": "Closes the top of the right head.",
+   "look": "Long shallow cast box with 9 bolt ears round the rim. Half-round arch at the front over the exhaust cam nose. Three round plug wells down the middle, each with a raised rim. A tall smooth hump at the rear clears the cam gears. Low ribs and small posts for the harness and coils.",
+   "src": "NCF209E EG-49; RM917E 14-11, 14-33"
+  },
+  {
+   "id": "cover_lh",
+   "name": "Left valve cover",
+   "toyota": "Cylinder head cover sub-assy LH",
+   "qty": 1,
+   "sizes": [],
+   "material": "die-cast aluminum",
+   "about": "Closes the top of the left head; oil goes in here.",
+   "look": "Mate of the right cover but not a mirror copy: the rear hump carries the round oil filler opening, and a raised box runs along the inner side. 9 bolt ears, arch at the front, three plug wells.",
+   "src": "NCF209E EG-49; RM917E 14-33"
+  },
+  {
+   "id": "gasket_rh",
+   "name": "Right cover gasket",
+   "toyota": "Cylinder head cover gasket",
+   "qty": 1,
+   "sizes": [],
+   "material": "black molded rubber",
+   "about": "Seals the cover rim.",
+   "look": "One closed loop of rubber cord that follows the rim, with a half-round arch at the front and a stepped shape at the rear. Sits in a groove in the cover.",
+   "src": "NCF209E EG-49; RM917E 14-33"
+  },
+  {
+   "id": "gasket_lh",
+   "name": "Left cover gasket",
+   "toyota": "Cylinder head cover gasket No. 2",
+   "qty": 1,
+   "sizes": [],
+   "material": "black molded rubber",
+   "about": "Seals the cover rim.",
+   "look": "Same style as the right one, shaped for the left cover.",
+   "src": "NCF209E EG-49; RM917E 14-33"
+  },
+  {
+   "id": "bolt",
+   "name": "Cover bolt",
+   "toyota": "Shoulder bolt",
+   "qty": 18,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the covers. The shoulder bottoms out so the rubber is squeezed by a set amount.",
+   "look": "Hex head bolt with a thick smooth shoulder and a thinner threaded end. 9 per cover.",
+   "src": "NCF209E EG-49; RM917E 14-33"
+  },
+  {
+   "id": "bolt_washer",
+   "name": "Laminated washer",
+   "toyota": "Seal washer",
+   "qty": 18,
+   "sizes": [],
+   "material": "aluminum sheets with thin rubber between them",
+   "about": "Stops the cover from ringing.",
+   "look": "Short stack of thin rings, aluminum and rubber in turn, under each bolt head.",
+   "src": "NCF209E EG-49"
+  },
+  {
+   "id": "plug_seal",
+   "name": "Plug well seal",
+   "toyota": "Spark plug tube gasket",
+   "qty": 6,
+   "sizes": [],
+   "material": "rubber lip on a steel ring",
+   "about": "Keeps oil out of the plug wells.",
+   "look": "Ring pressed into the underside of the cover, flush with the rim. Inner lip hugs the plug tube.",
+   "src": "RM917E 14-11, 14-12"
+  },
+  {
+   "id": "baffle_rh",
+   "name": "Right baffle plate",
+   "toyota": "Ventilation baffle plate",
+   "qty": 1,
+   "sizes": [],
+   "material": "thin steel",
+   "about": "Strips oil out of the crankcase gas before it leaves.",
+   "look": "Thin plate fixed inside the cover roof. Small bent tabs beside each plug well hold the seals in.",
+   "src": "RM917E 14-11"
+  },
+  {
+   "id": "baffle_lh",
+   "name": "Left baffle plate",
+   "toyota": "Ventilation baffle plate",
+   "qty": 1,
+   "sizes": [],
+   "material": "thin steel",
+   "about": "Same job in the left cover.",
+   "look": "Same style of plate with a bent tab at each plug well.",
+   "src": "RM917E 14-11"
+  },
+  {
+   "id": "pcv_valve",
+   "name": "PCV valve",
+   "toyota": "Ventilation valve sub-assy",
+   "qty": 1,
+   "sizes": [],
+   "material": "plated steel or brass",
+   "about": "One-way valve that lets the intake suck out crankcase gas.",
+   "look": "Short threaded valve with a hex and a hose nipple. Rattles when shaken.",
+   "src": "RM917E 14-1; RM1088E 14-44"
+  },
+  {
+   "id": "filler_cap",
+   "name": "Oil filler cap",
+   "toyota": "Oil filler cap sub-assy",
+   "qty": 1,
+   "sizes": [],
+   "material": "black plastic",
+   "about": "Closes the oil filler.",
+   "look": "Round black cap with a grip bar on top.",
+   "src": "RM917E 14-1"
+  },
+  {
+   "id": "filler_gasket",
+   "name": "Filler cap gasket",
+   "toyota": "Oil filler cap gasket",
+   "qty": 1,
+   "sizes": [],
+   "material": "rubber",
+   "about": "Seals the cap.",
+   "look": "Flat rubber ring.",
+   "src": "RM917E 14-1"
+  },
+  {
+   "id": "sealant",
+   "name": "Sealant spots",
+   "toyota": "Seal packing 08826-00080",
+   "qty": 12,
+   "sizes": [],
+   "material": "black silicone sealant",
+   "about": "Fills the corners where cam caps meet the head.",
+   "look": "Small dabs, 6 per head: 2 at the front beside the exhaust cam cap and 4 at the rear beside the cam gears.",
+   "src": "RM917E 14-33"
+  }
+ ],
+ "take_apart": [
+  {
+   "do": "Unscrew the oil filler cap and lift off its gasket",
+   "pieces": [
+    "filler_cap",
+    "filler_gasket"
+   ],
+   "tool": "by hand",
+   "care": "Plug the opening so nothing drops in",
+   "src": "RM917E 14-1"
+  },
+  {
+   "do": "Undo 9 bolts and lift off the left cover with its gasket",
+   "pieces": [
+    "bolt",
+    "bolt_washer",
+    "cover_lh",
+    "gasket_lh"
+   ],
+   "tool": "10 mm socket",
+   "care": "Loosen a little at a time. Coils and wiring must be off first",
+   "src": "RM917E 14-1"
+  },
+  {
+   "do": "Undo 9 bolts and lift off the right cover with its gasket",
+   "pieces": [
+    "bolt",
+    "bolt_washer",
+    "cover_rh",
+    "gasket_rh"
+   ],
+   "tool": "10 mm socket",
+   "care": "The sealant spots will tug",
+   "src": "RM917E 14-1"
+  },
+  {
+   "do": "Scrape off the old sealant",
+   "pieces": [
+    "sealant"
+   ],
+   "tool": "plastic scraper",
+   "care": "Keep crumbs out of the head",
+   "src": "RM917E 14-33"
+  },
+  {
+   "do": "Unscrew the PCV valve",
+   "pieces": [
+    "pcv_valve"
+   ],
+   "tool": "wrench",
+   "care": "",
+   "src": "RM917E 14-1"
+  },
+  {
+   "do": "Bend up the baffle tab and tap out each plug well seal",
+   "pieces": [
+    "plug_seal",
+    "baffle_rh",
+    "baffle_lh"
+   ],
+   "tool": "screwdriver, hammer, needle-nose pliers",
+   "care": "Do not scratch the cover or bend the plate. The plates stay in the covers",
+   "src": "RM917E 14-11"
+  }
+ ],
+ "put_together": [
+  {
+   "do": "Tap in new plug well seals until flush, bend the tabs back, grease the lips",
+   "pieces": [
+    "plug_seal",
+    "baffle_rh",
+    "baffle_lh"
+   ],
+   "tool": "seal driver 09950-60010 and 09950-70010, hammer",
+   "seal": "MP grease on the lips",
+   "care": "",
+   "src": "RM917E 14-12"
+  },
+  {
+   "do": "Screw in the PCV valve",
+   "pieces": [
+    "pcv_valve"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 19
+   },
+   "seal": "Adhesive 08833-00070 on 2 or 3 threads",
+   "care": "",
+   "src": "RM1088E 14-44 (3MZ-FE)"
+  },
+  {
+   "do": "Lay the gaskets in the cover grooves",
+   "pieces": [
+    "gasket_rh",
+    "gasket_lh",
+    "cover_rh",
+    "cover_lh"
+   ],
+   "tool": "by hand",
+   "care": "",
+   "src": "RM917E 14-33"
+  },
+  {
+   "do": "Wipe the heads clean and put on the six sealant spots per head",
+   "pieces": [
+    "sealant"
+   ],
+   "tool": "sealant tube",
+   "seal": "Seal packing 08826-00080",
+   "care": "Covers must go on within 3 minutes",
+   "src": "RM917E 14-33"
+  },
+  {
+   "do": "Bolt on the right cover",
+   "pieces": [
+    "cover_rh",
+    "bolt",
+    "bolt_washer"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "order": "All 9 evenly, in several passes",
+   "care": "Do not start the engine for 2 hours",
+   "src": "RM917E 14-33"
+  },
+  {
+   "do": "Bolt on the left cover",
+   "pieces": [
+    "cover_lh",
+    "bolt",
+    "bolt_washer"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "order": "All 9 evenly, in several passes",
+   "care": "",
+   "src": "RM917E 14-33"
+  },
+  {
+   "do": "Fit the filler cap with its gasket",
+   "pieces": [
+    "filler_gasket",
+    "filler_cap"
+   ],
+   "tool": "by hand",
+   "care": "",
+   "src": "RM1088E 14-44 (3MZ-FE)"
+  }
+ ],
+ "checks": [
+  {
+   "what": "PCV valve",
+   "how": "Blow from the engine side: air should pass easily. Blow from the hose side: air should hardly pass",
+   "standard": "",
+   "limit": "",
+   "unit": "",
+   "src": "RM915E section 12"
+  }
+ ],
+ "drawings": [
+  "NCF209E EG-49",
+  "RM917E 14-1, 14-11, 14-12, 14-33",
+  "RM1088E 14-44 (3MZ-FE)"
+ ],
+ "doubts": [
+  "No size is printed for the covers, bolts, seals or gaskets.",
+  "The exact cover shape on the VVT-i 1MZ-FE is not shown in any manual on hand. Model the rear hump large enough for the controller, and see the 3MZ-FE pages in vvt.",
+  "PCV valve torque and adhesive come from the 3MZ-FE manual.",
+  "Baffle plates: one per cover is read from the drawings; how they are fixed is not shown.",
+  "Which cover carries the PCV valve and which carries the fresh-air hose is not stated on these pages.",
+  "Washer stack: the drawing shows several thin aluminum and rubber layers; the layer count is approximate."
+ ]
+}

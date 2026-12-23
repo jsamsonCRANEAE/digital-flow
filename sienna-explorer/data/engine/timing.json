@@ -1,0 +1,863 @@
+{
+ "id": "timing",
+ "name": "Timing belt and pulleys",
+ "applies": "RM917E describes the 1MZ-FE without VVT-i. The belt drive is the same layout on the 3MZ-FE with VVT-i (DR012N EG-13), so it is expected to match the 2003 Sienna.",
+ "pieces": [
+  {
+   "id": "cover_1",
+   "name": "Lower timing cover",
+   "toyota": "Timing belt No. 1 cover",
+   "qty": 1,
+   "sizes": [],
+   "material": "black molded plastic",
+   "about": "Covers the crank sprocket and lower belt.",
+   "look": "Shallow plastic pan round the crank with a hole for the pulley. Carries the ignition timing scale with a 0 mark. Foam or rubber gasket strip in its rim.",
+   "src": "RM917E 14-2, 14-29; RM1088E 14-38"
+  },
+  {
+   "id": "cover_2",
+   "name": "Upper timing cover",
+   "toyota": "Timing belt No. 2 cover",
+   "qty": 1,
+   "sizes": [],
+   "material": "black molded plastic",
+   "about": "Covers both cam pulleys.",
+   "look": "Wide M-shaped plastic shell with two round bulges over the cam pulleys and a dip between them. Rim gasket. Five bolts on the 3MZ-FE.",
+   "src": "RM917E 14-2, 14-29; RM1088E 14-8"
+  },
+  {
+   "id": "cover_2_bolt",
+   "name": "Upper cover bolt",
+   "toyota": "Bolt",
+   "qty": 5,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the upper cover.",
+   "look": "Small flange bolt. Count from the 3MZ-FE.",
+   "src": "RM1088E 14-8"
+  },
+  {
+   "id": "cover_3",
+   "name": "Rear timing cover",
+   "toyota": "Timing belt No. 3 cover",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Gasket strip lengths D, E, F, G",
+     "value": "335 / 180 / 133 / 72",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-25"
+    }
+   ],
+   "material": "black plastic or painted steel (not stated)",
+   "about": "Plate behind the cam pulleys; keeps dirt out and carries the cam timing marks.",
+   "look": "Flat bat-shaped plate spanning both heads: large round hole at each end for the cam noses, small hole in the middle for the No. 2 idler, ribbed slots, ears along the top. Glued gasket strips ring each hole and run along the lower edge. A notch above each cam pulley is the timing mark.",
+   "src": "RM917E 14-25, 14-26"
+  },
+  {
+   "id": "cover_3_bolt",
+   "name": "Rear cover bolt",
+   "toyota": "Bolt",
+   "qty": 6,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the rear cover.",
+   "look": "Small flange bolt.",
+   "src": "RM917E 14-25"
+  },
+  {
+   "id": "belt",
+   "name": "Timing belt",
+   "toyota": "Timing belt",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Teeth",
+     "value": "211",
+     "unit": "teeth",
+     "kind": "nominal",
+     "src": "via search: belt listings on spareto.com and finditparts.com cross-referenced to Toyota 13568-29015 / 13568-29025"
+    },
+    {
+     "label": "Width",
+     "value": "32",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "via search: same listings"
+    }
+   ],
+   "material": "black rubber with fiber cords, rounded teeth on the inside only",
+   "about": "Links the crank to both exhaust cams and the water pump.",
+   "look": "Wide flat loop, teeth inside, smooth back. Printed on the back: TOYO..., an arrow that points to the front of the engine, two solid lines (cam marks) and one dotted line (crank mark).",
+   "src": "RM917E 14-2, 14-27; NCF209E EG-57"
+  },
+  {
+   "id": "crank_sprocket",
+   "name": "Crank timing sprocket",
+   "toyota": "Crankshaft timing pulley",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Belt teeth",
+     "value": "24",
+     "unit": "teeth",
+     "kind": "nominal",
+     "src": "NCF209E EG-57 (counted on the drawing)"
+    },
+    {
+     "label": "Pitch diameter at 8 mm tooth pitch",
+     "value": "about 61",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-2 (scaled)"
+    },
+    {
+     "label": "Bore",
+     "value": "about 30",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-53 (scaled)"
+    },
+    {
+     "label": "Sensor wheel",
+     "value": "34 teeth on 36 spaces",
+     "unit": "",
+     "kind": "nominal",
+     "src": "NCF209E EG-69"
+    },
+    {
+     "label": "Sensor wheel diameter, relative to the belt teeth (about 1.45 times)",
+     "value": "about 87",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-57 (scaled)"
+    }
+   ],
+   "material": "sintered steel",
+   "about": "Drives the belt; its rear edge is the crank sensor wheel.",
+   "look": "Small toothed pulley with a keyway. A larger thin wheel with 34 square teeth and one wide gap sits at the back (toward the engine). The gap sits low on the right-bank side when the timing mark (a small dot at the top) lines up. A ring of small round holes is drawn in the face.",
+   "src": "RM917E 14-4, 14-24"
+  },
+  {
+   "id": "cam_pulley_rh",
+   "name": "Right cam pulley",
+   "toyota": "Camshaft timing pulley, RH",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Center, mm right / up of the crank center, seen from the front (scaled from the belt drawing)",
+     "value": "-206 / 273",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-2 (scaled)"
+    },
+    {
+     "label": "Belt teeth",
+     "value": "48",
+     "unit": "teeth",
+     "kind": "nominal",
+     "src": "NCF209E EG-57 (counted on the drawing)"
+    },
+    {
+     "label": "Pitch diameter at 8 mm tooth pitch",
+     "value": "about 122",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-2 (scaled)"
+    }
+   ],
+   "material": "sintered steel or aluminum, gray",
+   "about": "Turned by the belt; turns the right exhaust cam.",
+   "look": "Toothed wheel with five spokes and a raised hub with a pin notch. One thin flange on the FRONT edge.",
+   "src": "RM917E 14-2, 14-26"
+  },
+  {
+   "id": "cam_pulley_lh",
+   "name": "Left cam pulley",
+   "toyota": "Camshaft timing pulley, LH",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Center, mm right / up of the crank center, seen from the front (scaled from the belt drawing)",
+     "value": "206 / 273",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-2 (scaled)"
+    },
+    {
+     "label": "Belt teeth",
+     "value": "48",
+     "unit": "teeth",
+     "kind": "nominal",
+     "src": "NCF209E EG-57 (counted on the drawing)"
+    },
+    {
+     "label": "Pitch diameter at 8 mm tooth pitch",
+     "value": "about 122",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-2 (scaled)"
+    }
+   ],
+   "material": "sintered steel or aluminum, gray",
+   "about": "Turned by the belt; turns the left exhaust cam.",
+   "look": "Same wheel, but the flange faces the REAR.",
+   "src": "RM917E 14-2, 14-26"
+  },
+  {
+   "id": "cam_pulley_bolt",
+   "name": "Cam pulley bolt",
+   "toyota": "Bolt",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the pulley on the cam.",
+   "look": "Large hex bolt.",
+   "src": "RM917E 14-26"
+  },
+  {
+   "id": "idler_1",
+   "name": "No. 1 idler (tension arm)",
+   "toyota": "Timing belt idler sub-assy No. 1",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Center, mm right / up of the crank center, seen from the front (scaled from the belt drawing)",
+     "value": "-53 / 88",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-2 (scaled)"
+    },
+    {
+     "label": "Roller diameter",
+     "value": "about 63",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-2 (scaled)"
+    }
+   ],
+   "material": "steel roller on a sealed bearing, cast or pressed arm",
+   "about": "Smooth roller on a swinging arm; the tensioner pushes it against the back of the belt.",
+   "look": "Smooth steel roller at the middle of a short flat arm. The arm pivots at its lower end on a big hollow-head bolt; a round pad at its upper end takes the push from the tensioner rod.",
+   "src": "RM917E 14-2, 14-3; NCF209E EG-57"
+  },
+  {
+   "id": "idler_1_bolt",
+   "name": "No. 1 idler pivot bolt",
+   "toyota": "Pivot bolt",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Pivot for the arm.",
+   "look": "Shoulder bolt with a 10 mm hex socket.",
+   "src": "RM917E 14-3, 14-26"
+  },
+  {
+   "id": "idler_1_washer",
+   "name": "No. 1 idler plate washer",
+   "toyota": "Plate washer",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Sits behind the arm.",
+   "look": "Flat round washer.",
+   "src": "RM917E 14-3, 14-26"
+  },
+  {
+   "id": "idler_2",
+   "name": "No. 2 idler",
+   "toyota": "Timing belt idler sub-assy No. 2",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Center, mm right / up of the crank center, seen from the front (scaled from the belt drawing)",
+     "value": "21 / 267",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-2 (scaled)"
+    },
+    {
+     "label": "Roller diameter",
+     "value": "about 63",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-2 (scaled)"
+    }
+   ],
+   "material": "steel roller on a sealed bearing",
+   "about": "Pushes the belt down between the two heads so it wraps further round the cam pulleys.",
+   "look": "Smooth steel roller with its bolt through the middle.",
+   "src": "RM917E 14-2, 14-26"
+  },
+  {
+   "id": "idler_bracket",
+   "name": "Idler bracket",
+   "toyota": "Timing belt idler bracket",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Carries the No. 2 idler.",
+   "look": "Small casting between the heads with bolts to the block; the No. 2 idler screws into it.",
+   "src": "RM917E 14-3, 14-24"
+  },
+  {
+   "id": "tensioner",
+   "name": "Hydraulic tensioner",
+   "toyota": "Timing belt tensioner (chain tensioner assy No. 1)",
+   "qty": 1,
+   "sizes": [],
+   "material": "aluminum body, steel rod, silicone oil inside",
+   "about": "Keeps the belt tight.",
+   "look": "Small upright cylinder with two bolt ears, a steel push rod sticking out of the top through a rubber boot. Matching small holes in rod and body take a 1.5 mm pin. Lies at a slant beside the crank sprocket.",
+   "src": "RM917E 14-28; NCF209E EG-57"
+  },
+  {
+   "id": "tens_body",
+   "name": "Tensioner body",
+   "toyota": "Housing",
+   "qty": 1,
+   "sizes": [],
+   "material": "aluminum",
+   "about": "Oil-filled cylinder.",
+   "look": "Blunt cylinder with two bolt ears on opposite sides, slightly staggered.",
+   "src": "NCF209E EG-57"
+  },
+  {
+   "id": "tens_rod",
+   "name": "Tensioner push rod",
+   "toyota": "Belt tensioner rod",
+   "qty": 1,
+   "sizes": [],
+   "material": "hardened steel",
+   "about": "Pushes on the No. 1 idler arm.",
+   "look": "Straight round pin, small cross hole near the outer end for the locking pin.",
+   "src": "NCF209E EG-57; RM917E 14-28"
+  },
+  {
+   "id": "tens_plunger",
+   "name": "Tensioner plunger",
+   "toyota": "Plunger",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hollow piston that traps oil so the rod gives way only slowly.",
+   "look": "Small stepped cup at the inner end of the rod.",
+   "src": "NCF209E EG-57"
+  },
+  {
+   "id": "tens_ball",
+   "name": "Tensioner check ball",
+   "toyota": "Check ball",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "One-way valve for the oil.",
+   "look": "Tiny ball between plunger and rod end.",
+   "src": "NCF209E EG-57"
+  },
+  {
+   "id": "tens_plunger_spring",
+   "name": "Plunger spring",
+   "toyota": "Plunger spring",
+   "qty": 1,
+   "sizes": [],
+   "material": "spring steel",
+   "about": "Loads the plunger.",
+   "look": "Short coil spring at the closed end of the body.",
+   "src": "NCF209E EG-57"
+  },
+  {
+   "id": "tens_return_spring",
+   "name": "Return spring",
+   "toyota": "Return spring",
+   "qty": 1,
+   "sizes": [],
+   "material": "spring steel",
+   "about": "Pushes the rod out to take up belt slack.",
+   "look": "Longer, wider coil spring round the rod.",
+   "src": "NCF209E EG-57"
+  },
+  {
+   "id": "tens_seal",
+   "name": "Tensioner rod seal",
+   "toyota": "Seal",
+   "qty": 1,
+   "sizes": [],
+   "material": "rubber",
+   "about": "Keeps the silicone oil in.",
+   "look": "Ring seal at the open end of the body with a retainer.",
+   "src": "NCF209E EG-57"
+  },
+  {
+   "id": "tensioner_bolt",
+   "name": "Tensioner bolt",
+   "toyota": "Bolt",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the tensioner.",
+   "look": "Hex flange bolt.",
+   "src": "RM917E 14-28"
+  },
+  {
+   "id": "belt_plate",
+   "name": "Belt plate",
+   "toyota": "Timing belt plate",
+   "qty": 1,
+   "sizes": [],
+   "material": "thin steel",
+   "about": "Guides the belt beside the crank sprocket at the back.",
+   "look": "Thin curved plate with one bolt.",
+   "src": "RM917E 14-3, 14-24"
+  },
+  {
+   "id": "belt_plate_bolt",
+   "name": "Belt plate bolt",
+   "toyota": "Bolt",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the plate.",
+   "look": "Small flange bolt.",
+   "src": "RM917E 14-24"
+  },
+  {
+   "id": "belt_guide",
+   "name": "Belt guide",
+   "toyota": "Timing belt guide No. 2",
+   "qty": 1,
+   "sizes": [],
+   "material": "thin steel",
+   "about": "Stops the belt walking forward off the crank sprocket.",
+   "look": "Dished steel disc on the crank nose, cup side toward the front.",
+   "src": "RM917E 14-29"
+  },
+  {
+   "id": "crank_pulley",
+   "name": "Crank pulley and damper",
+   "toyota": "Crankshaft pulley",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Outer diameter, front belt section",
+     "value": "about 158",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-53 (scaled)"
+    },
+    {
+     "label": "Outer diameter, rear belt section",
+     "value": "about 143",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-53 (scaled)"
+    },
+    {
+     "label": "Rim width",
+     "value": "about 45",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-53 (scaled)"
+    },
+    {
+     "label": "Bore",
+     "value": "about 30",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "NCF209E EG-53 (scaled)"
+    },
+    {
+     "label": "Belt grooves, front / rear section",
+     "value": "6 / 4 (counted on the drawing)",
+     "unit": "",
+     "kind": "nominal",
+     "src": "NCF209E EG-53 (scaled)"
+    }
+   ],
+   "material": "cast-iron rim, rubber ring, steel ring, aluminum hub",
+   "about": "Drives the accessory belts and soaks up crank twist.",
+   "look": "Three rings in one: gray iron rim with a six-groove belt track at the front and a smaller four-groove track behind it, a thin black rubber ring, a steel sleeve, and a dished aluminum hub with a round web, holes in the web for the puller and a steel-lined bore with a keyway. Timing notch on the rear rim edge.",
+   "src": "NCF209E EG-53; RM917E 14-1"
+  },
+  {
+   "id": "crank_pulley_bolt",
+   "name": "Crank pulley bolt",
+   "toyota": "Crankshaft pulley bolt",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the crank pulley, belt guide and sprocket on the snout.",
+   "look": "Very large hex bolt with a thick washer.",
+   "src": "RM917E 14-1, 14-29"
+  },
+  {
+   "id": "sprocket_key",
+   "name": "Crank key",
+   "toyota": "Pulley set key",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Locks sprocket and pulley to the crank.",
+   "look": "Small half-round or straight key; the crank drawing shows a long keyed snout. Count is not stated.",
+   "src": "RM917E 14-24, 14-29"
+  }
+ ],
+ "take_apart": [
+  {
+   "do": "Hold the crank pulley and loosen its bolt",
+   "pieces": [
+    "crank_pulley_bolt"
+   ],
+   "tool": "pulley holder 09213-54015 and 09330-00021, long bar",
+   "care": "Very tight",
+   "src": "RM917E 14-1"
+  },
+  {
+   "do": "Pull the pulley off the crank",
+   "pieces": [
+    "crank_pulley",
+    "sprocket_key"
+   ],
+   "tool": "puller 09950-50013",
+   "care": "Pull on the hub, not the rim",
+   "src": "RM917E 14-1"
+  },
+  {
+   "do": "Take off the lower cover, then the upper cover",
+   "pieces": [
+    "cover_1",
+    "cover_2_bolt",
+    "cover_2"
+   ],
+   "tool": "10 mm socket",
+   "care": "",
+   "src": "RM917E 14-2"
+  },
+  {
+   "do": "Slide off the belt guide (the right engine mount bracket comes off first, see brackets)",
+   "pieces": [
+    "belt_guide"
+   ],
+   "tool": "by hand",
+   "care": "Note which side is cupped",
+   "src": "RM917E 14-2"
+  },
+  {
+   "do": "Turn the crank clockwise until its mark meets the oil pump mark and both cam pulley marks meet the rear cover marks",
+   "pieces": [
+    "crank_sprocket",
+    "cam_pulley_rh",
+    "cam_pulley_lh"
+   ],
+   "tool": "socket on the crank bolt",
+   "care": "If the cam marks are opposite, turn one more full turn",
+   "src": "RM917E 14-2"
+  },
+  {
+   "do": "Undo the 2 bolts and take off the tensioner",
+   "pieces": [
+    "tensioner_bolt",
+    "tensioner"
+   ],
+   "tool": "12 mm socket",
+   "care": "Loosen evenly. It must be pressed back and pinned before reuse",
+   "src": "RM917E 14-2"
+  },
+  {
+   "do": "Look inside the tensioner (teaching view)",
+   "pieces": [
+    "tens_body",
+    "tens_seal",
+    "tens_rod",
+    "tens_return_spring",
+    "tens_ball",
+    "tens_plunger",
+    "tens_plunger_spring"
+   ],
+   "tool": "",
+   "care": "Not a workshop step; the tensioner is sealed and replaced whole",
+   "src": "NCF209E EG-57"
+  },
+  {
+   "do": "Lift the belt off",
+   "pieces": [
+    "belt"
+   ],
+   "tool": "by hand",
+   "care": "Off in this order: No. 1 idler, right cam pulley, No. 2 idler, left cam pulley, water pump, crank sprocket. Do not bend or oil it",
+   "src": "RM917E 14-2"
+  },
+  {
+   "do": "Undo the pivot bolt and take off the No. 1 idler and its plate washer",
+   "pieces": [
+    "idler_1_bolt",
+    "idler_1",
+    "idler_1_washer"
+   ],
+   "tool": "10 mm hex wrench",
+   "care": "",
+   "src": "RM917E 14-3"
+  },
+  {
+   "do": "Unscrew the No. 2 idler",
+   "pieces": [
+    "idler_2"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM917E 14-3"
+  },
+  {
+   "do": "Hold each cam pulley and undo its bolt",
+   "pieces": [
+    "cam_pulley_bolt",
+    "cam_pulley_rh",
+    "cam_pulley_lh"
+   ],
+   "tool": "pulley holder 09960-10010",
+   "care": "Keep right and left apart",
+   "src": "RM917E 14-3"
+  },
+  {
+   "do": "Undo 6 bolts and take off the rear cover, then the idler bracket and belt plate",
+   "pieces": [
+    "cover_3_bolt",
+    "cover_3",
+    "idler_bracket",
+    "belt_plate_bolt",
+    "belt_plate"
+   ],
+   "tool": "10 mm socket",
+   "care": "",
+   "src": "RM917E 14-3"
+  },
+  {
+   "do": "Pull the crank sprocket",
+   "pieces": [
+    "crank_sprocket"
+   ],
+   "tool": "puller 09950-50013",
+   "care": "Do not scratch the sensor teeth",
+   "src": "RM917E 14-4"
+  }
+ ],
+ "put_together": [
+  {
+   "do": "Line up the key and slide on the crank sprocket, sensor wheel toward the engine",
+   "pieces": [
+    "crank_sprocket",
+    "sprocket_key"
+   ],
+   "tool": "by hand",
+   "care": "",
+   "src": "RM917E 14-24"
+  },
+  {
+   "do": "Fit the belt plate",
+   "pieces": [
+    "belt_plate",
+    "belt_plate_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "care": "",
+   "src": "RM917E 14-24"
+  },
+  {
+   "do": "Fit the idler bracket",
+   "pieces": [
+    "idler_bracket"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 28
+   },
+   "care": "",
+   "src": "RM917E 14-24"
+  },
+  {
+   "do": "Fit the rear cover",
+   "pieces": [
+    "cover_3",
+    "cover_3_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.5
+   },
+   "seal": "Stick-on gasket strips; mend small cracks with sealant 08826-00080",
+   "care": "",
+   "src": "RM917E 14-25"
+  },
+  {
+   "do": "Fit the cam pulleys: right one with its flange to the front, left one with its flange to the rear",
+   "pieces": [
+    "cam_pulley_rh",
+    "cam_pulley_lh",
+    "cam_pulley_bolt"
+   ],
+   "tool": "pulley holder, torque wrench",
+   "torque": {
+    "nm": 125
+   },
+   "care": "",
+   "src": "RM917E 14-26"
+  },
+  {
+   "do": "Fit the No. 2 idler",
+   "pieces": [
+    "idler_2"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 43
+   },
+   "care": "",
+   "src": "RM917E 14-26"
+  },
+  {
+   "do": "Fit the No. 1 idler with its plate washer",
+   "pieces": [
+    "idler_1",
+    "idler_1_washer",
+    "idler_1_bolt"
+   ],
+   "tool": "10 mm hex wrench, torque wrench",
+   "torque": {
+    "nm": 34
+   },
+   "care": "Check that both rollers spin smoothly and do not leak grease",
+   "src": "RM917E 14-26"
+  },
+  {
+   "do": "Set all three timing marks, then fit the belt with its arrow to the front and its lines on the marks",
+   "pieces": [
+    "belt"
+   ],
+   "tool": "by hand",
+   "order": "Crank sprocket, water pump, left cam pulley, No. 2 idler, right cam pulley, No. 1 idler",
+   "care": "Pulleys clean and dry",
+   "src": "RM917E 14-27, 14-28"
+  },
+  {
+   "do": "Teaching view closes: the tensioner is whole again",
+   "pieces": [
+    "tens_body",
+    "tens_plunger_spring",
+    "tens_plunger",
+    "tens_ball",
+    "tens_return_spring",
+    "tens_rod",
+    "tens_seal"
+   ],
+   "tool": "",
+   "care": "",
+   "src": "NCF209E EG-57"
+  },
+  {
+   "do": "Press the tensioner rod in slowly and pin it with a 1.5 mm hex key",
+   "pieces": [
+    "tensioner"
+   ],
+   "tool": "press",
+   "care": "No more than 9.8 kN; keep the tensioner upright",
+   "src": "RM917E 14-28"
+  },
+  {
+   "do": "Bolt the tensioner on, tightening the two bolts in turn, then pull the pin",
+   "pieces": [
+    "tensioner",
+    "tensioner_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 27
+   },
+   "care": "",
+   "src": "RM917E 14-28"
+  },
+  {
+   "do": "Turn the crank two full turns clockwise and check that all marks still line up",
+   "pieces": [
+    "crank_sprocket",
+    "cam_pulley_rh",
+    "cam_pulley_lh"
+   ],
+   "tool": "socket on the crank bolt",
+   "care": "If not, take the belt off and start again",
+   "src": "RM917E 14-28"
+  },
+  {
+   "do": "Slide on the belt guide, cup side to the front",
+   "pieces": [
+    "belt_guide"
+   ],
+   "tool": "by hand",
+   "care": "",
+   "src": "RM917E 14-29"
+  },
+  {
+   "do": "Fit the upper cover, then the lower cover",
+   "pieces": [
+    "cover_2",
+    "cover_2_bolt",
+    "cover_1"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.5
+   },
+   "care": "The right engine mount bracket goes on before the upper cover",
+   "src": "RM917E 14-29"
+  },
+  {
+   "do": "Line up the key, slide on the crank pulley and tighten its bolt",
+   "pieces": [
+    "crank_pulley",
+    "crank_pulley_bolt"
+   ],
+   "tool": "pulley holder, torque wrench",
+   "torque": {
+    "nm": 215
+   },
+   "care": "",
+   "src": "RM917E 14-29"
+  }
+ ],
+ "checks": [
+  {
+   "what": "Tensioner rod",
+   "how": "Press the rod hard against the floor; it must not sink. Look for oil leaks",
+   "standard": "",
+   "limit": "",
+   "unit": "",
+   "src": "RM915E 14-174"
+  },
+  {
+   "what": "Belt marks",
+   "how": "Two full crank turns, then crank mark on the oil pump mark and both cam marks on the rear cover marks",
+   "standard": "",
+   "limit": "",
+   "unit": "",
+   "src": "RM917E 14-28"
+  }
+ ],
+ "drawings": [
+  "RM917E 14-1 to 14-4",
+  "RM917E 14-24 to 14-29",
+  "NCF209E EG-53, EG-57",
+  "DR012N EG-13 (3MZ-FE)",
+  "RM1088E 14-8, 14-35 to 14-37 (3MZ-FE)"
+ ],
+ "doubts": [
+  "Belt tooth count and width come from parts listings seen through search; the listings do not name the engine, only the Toyota numbers. Tooth pitch (8 mm) is an assumption; it gives a 30 mm crank bore, which matches the crank drawing.",
+  "Pulley center positions are scaled from RM917E 14-2 and squared up (the drawing leans about 1.5 degrees). They agree with a 211-tooth belt, 48 and 24 tooth pulleys and a 60 degree V, so they should be good to about 2 mm. The similar drawing in NCF209E EG-57 is stretched upward and should not be used for positions.",
+  "Torque differences: crank pulley 215 (RM917E) or 220 N·m (RM1088E, 3MZ-FE); covers 8.5 or 9.0 N·m.",
+  "Lower cover bolt count, idler bracket bolt count and key count are not stated.",
+  "Rear cover material is not stated.",
+  "On the VVT-i engine valves may touch pistons if the cams turn while the crank is at top dead center (DR012N EG-13)."
+ ]
+}

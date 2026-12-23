@@ -1,0 +1,660 @@
+{
+ "id": "cams",
+ "name": "Camshafts",
+ "applies": "RM917E describes the 1MZ-FE without VVT-i (plain gears on the intake cams). The 2003 Sienna has VVT-i: the intake cams carry a controller at the rear in place of the plain gear. The VVT-i layout is shown for the 3MZ-FE in RM1088E and DR012N; the order of work and cap sequence are the same in both manuals.",
+ "pieces": [
+  {
+   "id": "cam_in_rh",
+   "name": "Right intake camshaft",
+   "toyota": "Camshaft (No. 1)",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Journal diameter",
+     "value": "26.959-26.975",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-12"
+    },
+    {
+     "label": "Runout",
+     "value": "0.06",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-12"
+    },
+    {
+     "label": "End play",
+     "value": "0.040-0.090",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-40"
+    },
+    {
+     "label": "End play",
+     "value": "0.12",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-40"
+    },
+    {
+     "label": "Lobe height, 1MZ-FE without VVT-i",
+     "value": "42.11-42.21",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-12"
+    },
+    {
+     "label": "Lobe height, 1MZ-FE without VVT-i",
+     "value": "41.96",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-12"
+    },
+    {
+     "label": "Center distance to the exhaust cam (scaled from drawing)",
+     "value": "about 82",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-41 (scaled)"
+    },
+    {
+     "label": "Cam center from the crank center, sideways / up (worked out from the belt layout and 60 degree V)",
+     "value": "about 134 / 315",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-2, 14-41 (scaled)"
+    },
+    {
+     "label": "Journal centers from the first one back (scaled from drawing)",
+     "value": "0 / 105.5 / 211 / 286 / 330",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-41 (scaled)"
+    }
+   ],
+   "material": "cast iron alloy",
+   "about": "Opens the intake valves of cylinders 1, 3, 5.",
+   "look": "Cast shaft with five journals, six lobes in three pairs and a hexagon section for a wrench between lobes. Round oil grooves at journals. No pulley at the front: the front end stops inside the head behind the first cap. A helical gear sits near the rear between caps 4 and 5. On the VVT-i engine this gear is part of the controller drum bolted on the back (see vvt), the rear end has threads and oil holes, and a rotor with three bumps sits just ahead of the controller.",
+   "src": "NCF209E EG-55; DR012N EG-12; RM917E 14-21"
+  },
+  {
+   "id": "cam_ex_rh",
+   "name": "Right exhaust camshaft",
+   "toyota": "No. 2 camshaft",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Journal diameter",
+     "value": "26.959-26.975",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-12"
+    },
+    {
+     "label": "Runout",
+     "value": "0.06",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-12"
+    },
+    {
+     "label": "End play",
+     "value": "0.040-0.090",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-40"
+    },
+    {
+     "label": "End play",
+     "value": "0.12",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-40"
+    },
+    {
+     "label": "Lobe height, 1MZ-FE without VVT-i",
+     "value": "41.96-42.06",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-12"
+    },
+    {
+     "label": "Lobe height, 1MZ-FE without VVT-i",
+     "value": "41.81",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-12"
+    },
+    {
+     "label": "Cam center from the crank center, sideways / up (scaled from drawing)",
+     "value": "about 206 / 273",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-2 (scaled)"
+    },
+    {
+     "label": "Journal centers from the first one back (scaled from drawing)",
+     "value": "0 / 68 / 174 / 279 / 398",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-41 (scaled)"
+    }
+   ],
+   "material": "cast iron alloy",
+   "about": "Opens the exhaust valves of cylinders 1, 3, 5. The timing belt turns this one.",
+   "look": "Cast shaft with five journals, six lobes in three pairs and a hexagon section for a wrench between lobes. Round oil grooves at journals. Thick round front end carries the oil seal and the belt pulley, with a threaded center hole. Helical scissors gear at the rear just ahead of the last journal. Two timing dots on the gear face.",
+   "src": "NCF209E EG-55; RM917E 14-19, 14-20"
+  },
+  {
+   "id": "cam_in_lh",
+   "name": "Left intake camshaft",
+   "toyota": "No. 3 camshaft",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Journal diameter",
+     "value": "26.959-26.975",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-12"
+    },
+    {
+     "label": "Runout",
+     "value": "0.06",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-12"
+    },
+    {
+     "label": "End play",
+     "value": "0.040-0.090",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-40"
+    },
+    {
+     "label": "End play",
+     "value": "0.12",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-40"
+    },
+    {
+     "label": "Lobe height, 1MZ-FE without VVT-i",
+     "value": "42.11-42.21",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-12"
+    },
+    {
+     "label": "Lobe height, 1MZ-FE without VVT-i",
+     "value": "41.96",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-12"
+    }
+   ],
+   "material": "cast iron alloy",
+   "about": "Opens the intake valves of cylinders 2, 4, 6.",
+   "look": "Like the right intake cam; one timing dot instead of two.",
+   "src": "NCF209E EG-55; RM917E 14-23"
+  },
+  {
+   "id": "cam_ex_lh",
+   "name": "Left exhaust camshaft",
+   "toyota": "No. 4 camshaft",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Journal diameter",
+     "value": "26.959-26.975",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-12"
+    },
+    {
+     "label": "Runout",
+     "value": "0.06",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-12"
+    },
+    {
+     "label": "End play",
+     "value": "0.040-0.090",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-40"
+    },
+    {
+     "label": "End play",
+     "value": "0.12",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-40"
+    },
+    {
+     "label": "Lobe height, 1MZ-FE without VVT-i",
+     "value": "41.96-42.06",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-12"
+    },
+    {
+     "label": "Lobe height, 1MZ-FE without VVT-i",
+     "value": "41.81",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-12"
+    },
+    {
+     "label": "Journal centers from the first one back (scaled from drawing)",
+     "value": "0 / 102 / 208 / 313 / 432",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-41 (scaled)"
+    }
+   ],
+   "material": "cast iron alloy",
+   "about": "Opens the exhaust valves of cylinders 2, 4, 6. Driven by the timing belt.",
+   "look": "Like the right exhaust cam but the plain front section is about 35 mm longer because the left bank sits further back. One timing dot. On the engine without VVT-i a small bump just ahead of the gear triggers the cam position sensor; the VVT-i engine reads the intake cams instead.",
+   "src": "NCF209E EG-55; RM917E 14-22"
+  },
+  {
+   "id": "sub_gear",
+   "name": "Scissors sub-gear",
+   "toyota": "Camshaft sub-gear",
+   "qty": 2,
+   "sizes": [
+    {
+     "label": "Gear backlash",
+     "value": "0.020-0.200",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM917E 14-40"
+    },
+    {
+     "label": "Gear backlash",
+     "value": "0.30",
+     "unit": "mm",
+     "kind": "limit",
+     "src": "RM917E 14-40"
+    }
+   ],
+   "material": "steel",
+   "about": "Thin second gear that is spring-turned against the main gear so the teeth cannot rattle.",
+   "look": "Thin helical ring gear, same tooth count as the main gear, with small holes: one for the locking service bolt, others for the turning tool, and a pin for the spring on its hidden face.",
+   "src": "RM917E 14-7, 14-18; RM1088E 14-27"
+  },
+  {
+   "id": "gear_spring",
+   "name": "Sub-gear spring",
+   "toyota": "Camshaft gear spring",
+   "qty": 2,
+   "sizes": [],
+   "material": "spring steel",
+   "about": "Pushes the sub-gear round against the main gear.",
+   "look": "Flat open C ring that sits between the two gears; its two ends press on one pin each. RM1088E calls the same part the camshaft gear bolt washer.",
+   "src": "RM917E 14-18; RM1088E 14-27"
+  },
+  {
+   "id": "wave_washer",
+   "name": "Wave washer",
+   "toyota": "Wave washer",
+   "qty": 2,
+   "sizes": [],
+   "material": "spring steel",
+   "about": "Presses the sub-gear flat against the main gear.",
+   "look": "Thin wavy ring.",
+   "src": "RM917E 14-18"
+  },
+  {
+   "id": "snap_ring",
+   "name": "Gear snap ring",
+   "toyota": "Snap ring",
+   "qty": 2,
+   "sizes": [],
+   "material": "spring steel",
+   "about": "Holds spring, sub-gear and washer on the shaft.",
+   "look": "External snap ring with two small eye holes.",
+   "src": "RM917E 14-7, 14-19"
+  },
+  {
+   "id": "cap_front_ex",
+   "name": "Exhaust front bearing cap",
+   "toyota": "No. 1 bearing cap",
+   "qty": 2,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Holds the front of the exhaust cam and the oil seal.",
+   "look": "Wider than the others, with a stepped seal bore on its front half. Marked E. Corners take sealant.",
+   "src": "RM917E 14-20"
+  },
+  {
+   "id": "cap_ex",
+   "name": "Exhaust bearing cap, 2 to 5",
+   "toyota": "Bearing cap",
+   "qty": 8,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Holds the exhaust cam.",
+   "look": "Small bridge with two bolt holes. Marked E2 to E5 with an arrow that points forward.",
+   "src": "RM917E 14-20, 14-22"
+  },
+  {
+   "id": "cap_in",
+   "name": "Intake bearing cap, 1 to 5",
+   "toyota": "Bearing cap",
+   "qty": 10,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Holds the intake cam.",
+   "look": "Small bridge with two bolt holes. Marked I1 to I5 with an arrow that points forward.",
+   "src": "RM917E 14-21, 14-23"
+  },
+  {
+   "id": "cap_bolt",
+   "name": "Bearing cap bolt",
+   "toyota": "Bolt",
+   "qty": 40,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the caps.",
+   "look": "Hex flange bolt, ten per cam.",
+   "src": "RM917E 14-5, 14-20"
+  },
+  {
+   "id": "cam_seal",
+   "name": "Camshaft oil seal",
+   "toyota": "Camshaft oil seal",
+   "qty": 2,
+   "sizes": [],
+   "material": "rubber lip on a steel ring",
+   "about": "Keeps oil in where the exhaust cam leaves the head.",
+   "look": "Narrow ring that slides over the cam nose until it stops, lip toward the engine.",
+   "src": "RM917E 14-20, 14-22"
+  },
+  {
+   "id": "service_bolt",
+   "name": "Service bolt (tool)",
+   "toyota": "Service bolt",
+   "qty": 2,
+   "sizes": [
+    {
+     "label": "Thread",
+     "value": "M6 x 1.0",
+     "unit": "",
+     "kind": "nominal",
+     "src": "RM917E 14-5"
+    },
+    {
+     "label": "Length",
+     "value": "16-20",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-5"
+    }
+   ],
+   "material": "steel",
+   "about": "Workshop bolt that locks the sub-gear to the main gear while a cam is out. Not left in the engine.",
+   "look": "Plain small hex bolt.",
+   "src": "RM917E 14-5"
+  }
+ ],
+ "take_apart": [
+  {
+   "do": "Right bank: turn the exhaust cam until the two-dot marks on the gears meet, then lock the sub-gear with a service bolt",
+   "pieces": [
+    "service_bolt",
+    "sub_gear"
+   ],
+   "tool": "wrench on the cam hexagon",
+   "care": "Service bolt torque 5.4 N·m",
+   "src": "RM917E 14-4, 14-5"
+  },
+  {
+   "do": "Loosen the 10 bolts of the right intake cam, lift off 5 caps and the cam",
+   "pieces": [
+    "cap_bolt",
+    "cap_in",
+    "cam_in_rh"
+   ],
+   "tool": "socket",
+   "care": "The cams have very little end play. Keep each cam level or the head can crack",
+   "src": "RM917E 14-5",
+   "order": "Two bolts of each cap, a little at a time: rear cap, front cap, cap 4, cap 2, cap 3"
+  },
+  {
+   "do": "Loosen the 10 bolts of the right exhaust cam, lift off 5 caps and the cam; slide off the oil seal",
+   "pieces": [
+    "cap_bolt",
+    "cap_front_ex",
+    "cap_ex",
+    "cam_ex_rh",
+    "cam_seal"
+   ],
+   "tool": "socket",
+   "care": "The cams have very little end play. Keep each cam level or the head can crack",
+   "src": "RM917E 14-5",
+   "order": "Two bolts of each cap, a little at a time: rear cap, front cap, cap 4, cap 2, cap 3"
+  },
+  {
+   "do": "Left bank: line up the single dots and lock the sub-gear with a service bolt",
+   "pieces": [
+    "service_bolt",
+    "sub_gear"
+   ],
+   "tool": "wrench on the cam hexagon",
+   "care": "",
+   "src": "RM917E 14-6"
+  },
+  {
+   "do": "Loosen the 10 bolts of the left intake cam, lift off 5 caps and the cam",
+   "pieces": [
+    "cap_bolt",
+    "cap_in",
+    "cam_in_lh"
+   ],
+   "tool": "socket",
+   "care": "The cams have very little end play. Keep each cam level or the head can crack",
+   "src": "RM917E 14-6",
+   "order": "Two bolts of each cap, a little at a time: rear cap, front cap, cap 4, cap 2, cap 3"
+  },
+  {
+   "do": "Loosen the 10 bolts of the left exhaust cam, lift off 5 caps and the cam; slide off the oil seal",
+   "pieces": [
+    "cap_bolt",
+    "cap_front_ex",
+    "cap_ex",
+    "cam_ex_lh",
+    "cam_seal"
+   ],
+   "tool": "socket",
+   "care": "The cams have very little end play. Keep each cam level or the head can crack",
+   "src": "RM917E 14-6",
+   "order": "Two bolts of each cap, a little at a time: rear cap, front cap, cap 4, cap 2, cap 3"
+  },
+  {
+   "do": "Clamp an exhaust cam by its hexagon, hold the sub-gear with the tool and take out the service bolt",
+   "pieces": [
+    "service_bolt"
+   ],
+   "tool": "vise, pin wrench 09960-10010",
+   "care": "The spring is loaded; let it turn back slowly",
+   "src": "RM917E 14-7"
+  },
+  {
+   "do": "Take off snap ring, wave washer, sub-gear and gear spring",
+   "pieces": [
+    "snap_ring",
+    "wave_washer",
+    "sub_gear",
+    "gear_spring"
+   ],
+   "tool": "snap ring pliers",
+   "care": "Keep right and left parts apart",
+   "src": "RM917E 14-7"
+  }
+ ],
+ "put_together": [
+  {
+   "do": "Put gear spring, sub-gear, wave washer and snap ring on each exhaust cam, spring ends against the pins",
+   "pieces": [
+    "gear_spring",
+    "sub_gear",
+    "wave_washer",
+    "snap_ring"
+   ],
+   "tool": "snap ring pliers",
+   "care": "",
+   "src": "RM917E 14-18, 14-19"
+  },
+  {
+   "do": "Turn the sub-gear until its hole meets the main gear hole and lock it with a service bolt",
+   "pieces": [
+    "service_bolt"
+   ],
+   "tool": "pin wrench 09960-10010",
+   "torque": {
+    "nm": 5.4
+   },
+   "care": "",
+   "src": "RM917E 14-19"
+  },
+  {
+   "do": "Oil and lay in the right exhaust cam with its two-dot mark turned 90 degrees from the mating position, fit seal and caps E to E5",
+   "pieces": [
+    "cam_ex_rh",
+    "cam_seal",
+    "cap_front_ex",
+    "cap_ex",
+    "cap_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 16
+   },
+   "order": "Two bolts of each cap, several passes: cap 3, cap 2, cap 4, front cap, rear cap",
+   "seal": "Grease the seal lip, slide the seal on until it stops; sealant (08826-00080) on the two corners of the front cap, fit within 5 minutes",
+   "care": "The cams have very little end play. Keep each cam level or the head can crack",
+   "src": "RM917E 14-19, 14-20"
+  },
+  {
+   "do": "Lay in the right intake cam so the two-dot marks meet, fit caps I1 to I5",
+   "pieces": [
+    "cam_in_rh",
+    "cap_in",
+    "cap_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 16
+   },
+   "order": "Two bolts of each cap, several passes: cap 3, cap 2, cap 4, front cap, rear cap",
+   "care": "Take out the service bolt after",
+   "src": "RM917E 14-20, 14-21"
+  },
+  {
+   "do": "Oil and lay in the left exhaust cam with its single dot turned 90 degrees, fit seal and caps E to E5",
+   "pieces": [
+    "cam_ex_lh",
+    "cam_seal",
+    "cap_front_ex",
+    "cap_ex",
+    "cap_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 16
+   },
+   "order": "Two bolts of each cap, several passes: cap 3, cap 2, cap 4, front cap, rear cap",
+   "seal": "Grease the seal lip, slide the seal on until it stops; sealant (08826-00080) on the two corners of the front cap, fit within 5 minutes",
+   "care": "The cams have very little end play. Keep each cam level or the head can crack",
+   "src": "RM917E 14-21, 14-22"
+  },
+  {
+   "do": "Lay in the left intake cam so the single dots meet, fit caps I1 to I5",
+   "pieces": [
+    "cam_in_lh",
+    "cap_in",
+    "cap_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 16
+   },
+   "order": "Two bolts of each cap, several passes: cap 3, cap 2, cap 4, front cap, rear cap",
+   "care": "Take out the service bolt after",
+   "src": "RM917E 14-23"
+  }
+ ],
+ "checks": [
+  {
+   "what": "Lobe height, intake / exhaust",
+   "how": "Micrometer",
+   "standard": "42.11-42.21 / 41.96-42.06",
+   "limit": "41.96 / 41.81 minimum",
+   "unit": "mm",
+   "src": "RM917E 14-12"
+  },
+  {
+   "what": "Journal diameter",
+   "how": "Micrometer",
+   "standard": "26.959-26.975",
+   "limit": "",
+   "unit": "mm",
+   "src": "RM917E 14-12"
+  },
+  {
+   "what": "Runout",
+   "how": "V-blocks, dial gauge at the center journal",
+   "standard": "",
+   "limit": "0.06",
+   "unit": "mm",
+   "src": "RM917E 14-12"
+  },
+  {
+   "what": "End play",
+   "how": "Dial gauge",
+   "standard": "0.040-0.090",
+   "limit": "0.12",
+   "unit": "mm",
+   "src": "RM917E 14-40"
+  },
+  {
+   "what": "Oil clearance, intake journals 4 and 5 / all others",
+   "how": "Plastic gauge strip",
+   "standard": "0.025-0.057 / 0.025-0.062",
+   "limit": "0.10",
+   "unit": "mm",
+   "src": "RM917E 14-41"
+  },
+  {
+   "what": "Gear backlash",
+   "how": "Dial gauge on the intake cam gear, without sub-gear",
+   "standard": "0.020-0.200",
+   "limit": "0.30",
+   "unit": "mm",
+   "src": "RM917E 14-40"
+  }
+ ],
+ "drawings": [
+  "RM917E 14-4 to 14-7",
+  "RM917E 14-12",
+  "RM917E 14-18 to 14-23",
+  "RM917E 14-40, 14-41",
+  "NCF209E EG-54, EG-55",
+  "RM1088E 14-11 to 14-15, 14-27 to 14-32 (3MZ-FE)",
+  "DR012N EG-12 (3MZ-FE)"
+ ],
+ "doubts": [
+  "The brief expected the intake cams to be belt driven. They are not: the belt turns the two EXHAUST cams and gears at the REAR of the heads turn the intake cams (NCF209E EG-54, DR012N EG-11).",
+  "Sienna VVT-i cam lobe heights are not confirmed. 3MZ-FE figures are 43.132-43.232 intake and 43.010-43.110 exhaust (RM1088E); do not use them for the 1MZ-FE.",
+  "Service bolt torque: 5.4 N·m in RM917E, 5.0 N·m in RM1088E.",
+  "Gear tooth counts, gear diameters and lobe widths are not given. Because the pair turns at equal speed the two gears have the same tooth count, so each pitch diameter equals the cam center distance (about 82 mm scaled).",
+  "No camshaft housing plug is shown in either manual; the rear openings are closed by the half-moon plugs (see heads) and, with VVT-i, a rear cover (see vvt).",
+  "Cam oil seal size not found.",
+  "The journal spacing marked scaled comes from the head top view for the engine without VVT-i. With the wider VVT-i controller the last two intake journals are probably spaced differently."
+ ]
+}

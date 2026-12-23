@@ -33,7 +33,7 @@ export class UI {
     this.sys = '';
     try { this.meas = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { this.meas = {}; }
     app.van.measured = this.meas;
-    const tabs = [['van', 'Van'], ['wrench', 'Wrench'], ['stories', 'Stories'], ['look', 'Look'], ['parts', 'Parts']];
+    const tabs = [['van', 'Van'], ['wrench', 'Wrench'], ['engine', 'Engine'], ['stories', 'Stories'], ['look', 'Look'], ['parts', 'Parts']];
     $('#tabs').append(...tabs.map(([k, t]) => h('button', { type: 'button', role: 'tab', id: 'tab-' + k, 'data-k': k, 'aria-controls': 'body', onclick: () => this.open(k) }, t)));
     $('#tabs').addEventListener('keydown', e => {
       const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
@@ -64,7 +64,8 @@ export class UI {
   open(k) {
     const same = k === this.tab;
     this.tab = k;
-    if (k === 'wrench' && this.app.story) this.app.stop(true);
+    if ((k === 'wrench' || k === 'engine') && this.app.story) this.app.stop(true);
+    if (k === 'engine') this.app.lab.enter(); else if (k !== 'look') this.app.lab.leave();
     if (k === 'wrench' || k === 'van' || k === 'stories') this.app.shop.enter(k === 'wrench');
     if (this.sheet === 'min') this.setSheet('half');
     document.querySelectorAll('#tabs button').forEach(b => { const on = b.dataset.k === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
@@ -113,6 +114,8 @@ export class UI {
       h('button', { type: 'button', class: 'btn', onclick: () => this.app.reset() }, 'Put everything back')
     ];
   }
+
+  engine() { return this.app.lab.panel(); }
 
   // ---- ray tracing -----------------------------------------------------------------------------------------------
   rays(on) {
@@ -252,25 +255,25 @@ export class UI {
   }
 
   look() {
-    const { van, look } = this.app;
+    const { van, look, lab } = this.app;
     const sw = (on, name, sub, fn) => h('button', { type: 'button', class: 'switch', role: 'switch', 'aria-checked': String(on), onclick: e => { const v = e.currentTarget.getAttribute('aria-checked') !== 'true'; e.currentTarget.setAttribute('aria-checked', v); fn(v); } }, h('span', {}, name, h('small', {}, sub)));
     const count = {};
     for (const p of van.parts.values()) { const s = van.srcOf(p); count[s] = (count[s] ?? 0) + 1; }
     return [
       h('div', {}, h('h3', {}, 'Style'), h('div', { class: 'seg in', role: 'group', 'aria-label': 'Style' }, [['photo', 'Photo'], ['ink', 'Ink'], ['blueprint', 'Blueprint']].map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(look.style === k), onclick: () => this.app.style(k) }, t)))),
       h('div', {},
-        sw(van.xray, 'See through the body', 'Panels and glass turn to outlines', v => { van.xray = v; van.look(); }),
-        sw(van.truth, 'Truth colors', 'Shows where each size came from', v => { van.truth = v; van.look(); this.draw(); }),
+        !lab.on && sw(van.xray, 'See through the body', 'Panels and glass turn to outlines', v => { van.xray = v; van.look(); }),
+        !lab.on && sw(van.truth, 'Truth colors', 'Shows where each size came from', v => { van.truth = v; van.look(); this.draw(); }),
         look.style === 'photo' && Trace.able(this.app.renderer) ? sw(this.app.trace.on, 'Ray tracing', 'Real light, bounce by bounce. Hold still and it sharpens. Needs a strong graphics chip', v => this.rays(v)) : null,
         this.app.trace.on ? sw(this.app.trace.blur, 'Camera blur', 'Keeps the middle sharp, like a photo lens', v => { this.app.trace.blur = v; this.app.trace.state = 'wait'; }) : null,
         look.style === 'photo' ? sw(look.ao, 'Soft corner shadows', 'Looks better, runs slower', v => { look.ao = v; this.app.touch(); }) : null),
-      van.truth ? h('div', { class: 'stack' }, h('div', { class: 'key' }, Object.keys(SRC).filter(k => count[k]).flatMap(k => [h('i', { style: 'background:' + SRC_COL[k] }), h('span', {}, SRC[k]), h('b', {}, String(count[k]))])),
+      van.truth && !lab.on ? h('div', { class: 'stack' }, h('div', { class: 'key' }, Object.keys(SRC).filter(k => count[k]).flatMap(k => [h('i', { style: 'background:' + SRC_COL[k] }), h('span', {}, SRC[k]), h('b', {}, String(count[k]))])),
         h('p', { class: 'sub' }, 'Measure a part on your own van and enter it on the Parts tab. It turns green here.'),
         h('ul', { class: 'src' }, SOURCES.map(([t, u, n]) => h('li', {}, t + ': ', h('a', { href: u, target: '_blank', rel: 'noopener' }, n))))) : null,
       h('div', { class: 'slide' }, h('label', { for: 'wear' }, 'Age', h('output', { id: 'wearo' }, this.wearText())),
         h('input', { type: 'range', id: 'wear', min: '0', max: '1', step: '0.01', value: String(this.app.wear), style: `--v:${this.app.wear * 100}%`, oninput: e => { this.app.setWear(+e.target.value); e.target.style.setProperty('--v', e.target.value * 100 + '%'); $('#wearo').textContent = this.wearText(); } }),
         h('p', { class: 'sub' }, 'Dirt, fade and rust are painted by a formula, not copied from your van.')),
-      h('div', {}, h('h3', {}, 'Paint'), h('div', { class: 'sw' }, PAINTS.map(([n, c, m, two], i) => h('button', { type: 'button', 'aria-label': n, title: n, 'aria-pressed': String(this.app.paint === i), style: `background:${two ? `linear-gradient(${css(c)} 0 62%,#b3a78c 62%)` : css(c)}`, onclick: () => { this.app.paint = i; van.paint(c, m, two); this.draw(); } }))))
+      !lab.on && h('div', {}, h('h3', {}, 'Paint'), h('div', { class: 'sw' }, PAINTS.map(([n, c, m, two], i) => h('button', { type: 'button', 'aria-label': n, title: n, 'aria-pressed': String(this.app.paint === i), style: `background:${two ? `linear-gradient(${css(c)} 0 62%,#b3a78c 62%)` : css(c)}`, onclick: () => { this.app.paint = i; van.paint(c, m, two); this.draw(); } }))))
     ];
   }
   wearText() { const y = Math.round(this.app.wear * 23); return y ? `${y} year${y > 1 ? 's' : ''} of hard use` : 'Clean, lightly used'; }
