@@ -1,0 +1,3368 @@
+{
+ "id": "engine",
+ "name": "Whole engine, order of work",
+ "applies": "Order for a removed engine. Outside parts follow RM915E 14-156 to 14-173 and the core follows RM917E 14-1 to 14-68, both for the 2002 Camry 1MZ-FE. The VVT-i steps come from RM1088E, the 3MZ-FE.",
+ "pieces": [],
+ "take_apart": [
+  {
+   "step": 1,
+   "unit": "brackets",
+   "do": "Loosen the adjusters and take off both drive belts",
+   "pieces": [
+    "belt_gen",
+    "belt_ps"
+   ],
+   "bolts": [
+    {
+     "unit": "brackets",
+     "piece": "gen_bolt_a",
+     "qty": 1,
+     "nm": 58
+    },
+    {
+     "unit": "brackets",
+     "piece": "gen_bolt_b",
+     "qty": 1,
+     "nm": 18
+    },
+    {
+     "unit": "brackets",
+     "piece": "pump_bolt_b",
+     "qty": 1,
+     "nm": 43
+    },
+    {
+     "unit": "brackets",
+     "piece": "pump_bolt_a",
+     "qty": 1,
+     "nm": 43
+    }
+   ],
+   "tool": "wrench",
+   "care": "Alternator belt first, then power steering belt",
+   "src": "RM915E 14-141"
+  },
+  {
+   "step": 2,
+   "unit": "brackets",
+   "do": "Take off the moving control rod and mount stay No. 2",
+   "pieces": [
+    "control_rod",
+    "mount_stay_2"
+   ],
+   "bolts": [
+    {
+     "unit": "brackets",
+     "piece": "control_rod_bolt_a",
+     "qty": 3,
+     "nm": 64
+    },
+    {
+     "unit": "brackets",
+     "piece": "control_rod_bolt_b",
+     "qty": 1,
+     "nm": 23
+    },
+    {
+     "unit": "brackets",
+     "piece": "mount_stay_2_bolt",
+     "qty": 1,
+     "nm": 64
+    }
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 14-156"
+  },
+  {
+   "step": 3,
+   "unit": "intake_upper",
+   "do": "Take off the engine cover",
+   "pieces": [
+    "engine_cover"
+   ],
+   "bolts": [
+    {
+     "unit": "intake_upper",
+     "piece": "engine_cover_nut",
+     "qty": 2,
+     "nm": 7.9
+    }
+   ],
+   "tool": "5 mm hex key",
+   "care": "Two hidden clips",
+   "src": "RM915E 14-157"
+  },
+  {
+   "step": 4,
+   "unit": "starter",
+   "do": "Take off the starter",
+   "pieces": [
+    "drive_housing",
+    "pinion",
+    "drive_lever",
+    "planet_gears",
+    "armature",
+    "yoke",
+    "end_frame",
+    "end_cap",
+    "snap_ring",
+    "plate_washer",
+    "through_bolt",
+    "solenoid",
+    "plunger",
+    "plunger_spring",
+    "solenoid_screw",
+    "lead_nut"
+   ],
+   "bolts": [
+    {
+     "unit": "brackets",
+     "piece": "starter_bolt",
+     "qty": 2,
+     "nm": 42
+    }
+   ],
+   "tool": "socket",
+   "care": "In the car it bolts to the gearbox housing",
+   "src": "RM915E 14-160, 19-17"
+  },
+  {
+   "step": 5,
+   "unit": "alternator",
+   "do": "Take off the alternator",
+   "pieces": [
+    "pulley_nut",
+    "pulley",
+    "drive_frame",
+    "stator",
+    "front_bearing",
+    "rotor",
+    "washer",
+    "rect_frame",
+    "rect_frame_nut",
+    "seal_plate",
+    "lead_insulator",
+    "rectifier",
+    "rectifier_screw",
+    "regulator",
+    "regulator_screw",
+    "brush_holder",
+    "brush_screw",
+    "brush_cover",
+    "rear_cover",
+    "rear_cover_nut",
+    "plate_terminal",
+    "plate_terminal_bolt",
+    "terminal_insulator",
+    "terminal_nut"
+   ],
+   "bolts": [
+    {
+     "unit": "brackets",
+     "piece": "gen_bolt_a",
+     "qty": 1,
+     "nm": 58
+    },
+    {
+     "unit": "brackets",
+     "piece": "gen_bolt_b",
+     "qty": 1,
+     "nm": 18
+    },
+    {
+     "unit": "alternator",
+     "piece": "terminal_nut",
+     "qty": 1,
+     "nm": 9.8
+    }
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 14-161, 19-21",
+   "also": [
+    {
+     "unit": "brackets",
+     "piece": "gen_washer"
+    }
+   ]
+  },
+  {
+   "step": 6,
+   "unit": "brackets",
+   "do": "Take off alternator bracket No. 2 and the adjusting bar",
+   "pieces": [
+    "gen_bracket_2",
+    "adjusting_bar",
+    "adjusting_screw",
+    "adjusting_block"
+   ],
+   "bolts": [
+    {
+     "unit": "brackets",
+     "piece": "gen_bracket_2_nut",
+     "qty": 1,
+     "nm": 28
+    },
+    {
+     "unit": "brackets",
+     "piece": "adjusting_bar_nut",
+     "qty": 2,
+     "nm": 43
+    },
+    {
+     "unit": "brackets",
+     "piece": "adjusting_bar_bolt_c",
+     "qty": 1,
+     "nm": 8.0
+    }
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 14-161"
+  },
+  {
+   "step": 7,
+   "unit": "compressor",
+   "do": "Take off the bar bracket and the A/C compressor",
+   "pieces": [
+    "compressor_body",
+    "clutch_hub",
+    "clutch_bolt",
+    "clutch_washer",
+    "clutch_rotor",
+    "rotor_snap_ring",
+    "coil",
+    "coil_snap_ring",
+    "wire_bracket",
+    "wire_screw",
+    "earth_wire"
+   ],
+   "bolts": [
+    {
+     "unit": "brackets",
+     "piece": "adj_bar_bracket_bolt",
+     "qty": 1,
+     "nm": 25
+    },
+    {
+     "unit": "brackets",
+     "piece": "adj_bar_bracket_nut",
+     "qty": 1,
+     "nm": 26
+    },
+    {
+     "unit": "brackets",
+     "piece": "comp_bolt",
+     "qty": 3,
+     "nm": 25
+    }
+   ],
+   "tool": "socket",
+   "care": "In the car the hoses stay on",
+   "src": "RM915E 14-162",
+   "also": [
+    {
+     "unit": "brackets",
+     "piece": "adj_bar_bracket"
+    }
+   ]
+  },
+  {
+   "step": 8,
+   "unit": "ps_pump",
+   "do": "Take off the power steering pump",
+   "pieces": [
+    "pulley",
+    "pulley_nut",
+    "shaft",
+    "oil_seal",
+    "housing_front",
+    "bracket_front",
+    "bracket_front_bolt",
+    "bracket_rear",
+    "bracket_long_bolt",
+    "suction_union",
+    "suction_bolt",
+    "suction_oring",
+    "pressure_union",
+    "pressure_oring",
+    "flow_valve",
+    "flow_spring",
+    "gasket",
+    "oring_small",
+    "oring_large",
+    "rotor",
+    "vane",
+    "snap_ring",
+    "cam_ring",
+    "straight_pin",
+    "side_plate",
+    "wave_washer",
+    "housing_rear",
+    "housing_bolt",
+    "pressure_switch"
+   ],
+   "bolts": [
+    {
+     "unit": "brackets",
+     "piece": "pump_bolt_a",
+     "qty": 1,
+     "nm": 43
+    },
+    {
+     "unit": "brackets",
+     "piece": "pump_bolt_b",
+     "qty": 1,
+     "nm": 43
+    }
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 14-163"
+  },
+  {
+   "step": 9,
+   "unit": "crank",
+   "do": "Undo the flex plate and take it off with both spacers",
+   "pieces": [
+    "flex_rear_spacer",
+    "flex_plate",
+    "flex_front_spacer"
+   ],
+   "bolts": [
+    {
+     "unit": "crank",
+     "piece": "flex_bolt",
+     "qty": 8,
+     "nm": 83
+    }
+   ],
+   "tool": "holder, socket",
+   "care": "It has to come off before the engine goes on a stand. Keep front and rear spacer apart",
+   "src": "RM915E 14-163"
+  },
+  {
+   "step": 10,
+   "unit": "throttle",
+   "do": "Take off the throttle body",
+   "pieces": [
+    "body",
+    "plate",
+    "plate_screw",
+    "shaft",
+    "cable_lever",
+    "trans_lever",
+    "return_spring",
+    "stop_screw",
+    "tps",
+    "tps_screw",
+    "isc_valve",
+    "isc_gasket",
+    "body_gasket",
+    "body_bolt",
+    "body_nut",
+    "body_stud",
+    "accel_cable"
+   ],
+   "bolts": [
+    {
+     "unit": "throttle",
+     "piece": "body_bolt",
+     "qty": 2,
+     "nm": 20
+    },
+    {
+     "unit": "throttle",
+     "piece": "body_nut",
+     "qty": 2,
+     "nm": 20
+    }
+   ],
+   "tool": "12 mm socket",
+   "care": "In the shop it often stays on the plenum",
+   "src": "RM915E 10-18"
+  },
+  {
+   "step": 11,
+   "unit": "intake_upper",
+   "do": "Take off the stay and front lift hook, then the plenum",
+   "pieces": [
+    "stay_1",
+    "plenum",
+    "plenum_gasket",
+    "acis_valve",
+    "acis_actuator",
+    "acis_gasket",
+    "acis_nut",
+    "acis_vsv",
+    "vacuum_tank",
+    "egr_valve",
+    "egr_valve_gasket",
+    "egr_valve_nut"
+   ],
+   "bolts": [
+    {
+     "unit": "intake_upper",
+     "piece": "stay_bolt",
+     "qty": 2,
+     "nm": 20
+    },
+    {
+     "unit": "block",
+     "piece": "hanger_1_bolt",
+     "qty": 2,
+     "nm": 39
+    },
+    {
+     "unit": "intake_upper",
+     "piece": "plenum_bolt",
+     "qty": 2,
+     "nm": 43
+    },
+    {
+     "unit": "intake_upper",
+     "piece": "plenum_nut",
+     "qty": 2,
+     "nm": 43
+    }
+   ],
+   "tool": "socket, 8 mm hex key",
+   "care": "Cover the open ports with clean rags",
+   "src": "RM915E 14-143, 14-144",
+   "also": [
+    {
+     "unit": "block",
+     "piece": "hanger_1"
+    }
+   ]
+  },
+  {
+   "step": 12,
+   "unit": "ignition",
+   "do": "Take off the 6 coils",
+   "pieces": [
+    "coil_connector",
+    "coil_body",
+    "coil_seal",
+    "coil_spring",
+    "coil_boot"
+   ],
+   "bolts": [
+    {
+     "unit": "ignition",
+     "piece": "coil_bolt",
+     "qty": 6,
+     "nm": 8.0
+    }
+   ],
+   "tool": "10 mm socket",
+   "care": "",
+   "src": "RM915E 14-163"
+  },
+  {
+   "step": 13,
+   "unit": "fuel",
+   "do": "Take off the lower manifold with rails and injectors",
+   "pieces": [
+    "manifold",
+    "gasket_1",
+    "gasket_2",
+    "manifold_bolt",
+    "manifold_nut",
+    "manifold_washer",
+    "plenum_stud",
+    "rail_1",
+    "rail_2",
+    "rail_bolt",
+    "rail_spacer",
+    "injector",
+    "injector_oring",
+    "injector_grommet",
+    "injector_insulator",
+    "crossover",
+    "crossover_bolt",
+    "damper",
+    "union_bolt",
+    "union_gasket"
+   ],
+   "bolts": [
+    {
+     "unit": "fuel",
+     "piece": "manifold_bolt",
+     "qty": 9,
+     "nm": 15
+    },
+    {
+     "unit": "fuel",
+     "piece": "manifold_nut",
+     "qty": 2,
+     "nm": 15
+    }
+   ],
+   "tool": "12 mm socket",
+   "care": "Let the fuel pressure out first",
+   "src": "RM915E 14-198"
+  },
+  {
+   "step": 14,
+   "unit": "cooling",
+   "do": "Take off the water outlet with the bypass pipe",
+   "pieces": [
+    "water_outlet",
+    "bypass_pipe",
+    "water_outlet_gasket",
+    "water_outlet_washer",
+    "radiator_cap",
+    "temp_sensor"
+   ],
+   "bolts": [
+    {
+     "unit": "cooling",
+     "piece": "water_outlet_bolt",
+     "qty": 2,
+     "nm": 15
+    },
+    {
+     "unit": "cooling",
+     "piece": "water_outlet_nut",
+     "qty": 2,
+     "nm": 15
+    }
+   ],
+   "tool": "12 mm socket",
+   "care": "",
+   "src": "RM915E 14-164, 14-198"
+  },
+  {
+   "step": 15,
+   "unit": "intake_upper",
+   "do": "Take off the EGR pipes (if fitted)",
+   "pieces": [
+    "egr_pipe_2",
+    "egr_pipe_2_gasket",
+    "egr_pipe_1",
+    "egr_pipe_1_gasket"
+   ],
+   "bolts": [
+    {
+     "unit": "intake_upper",
+     "piece": "egr_pipe_2_nut",
+     "qty": 4,
+     "nm": 12
+    },
+    {
+     "unit": "intake_upper",
+     "piece": "egr_pipe_1_nut",
+     "qty": 4,
+     "nm": 12
+    }
+   ],
+   "tool": "12 mm socket",
+   "care": "Camry parts; not confirmed for the 2003 Sienna",
+   "src": "RM915E 14-164"
+  },
+  {
+   "step": 16,
+   "unit": "exhaust",
+   "do": "Take off the right exhaust manifold with its converter",
+   "pieces": [
+    "manifold_rh",
+    "gasket_rh",
+    "af_sensor",
+    "catalyst"
+   ],
+   "bolts": [
+    {
+     "unit": "exhaust",
+     "piece": "manifold_nut",
+     "qty": 6,
+     "nm": 49
+    }
+   ],
+   "tool": "14 mm socket",
+   "care": "Heavy",
+   "src": "RM915E 14-164"
+  },
+  {
+   "step": 17,
+   "unit": "intake_upper",
+   "do": "Take off the EGR cooler (if fitted)",
+   "pieces": [
+    "egr_cooler",
+    "egr_cooler_gasket"
+   ],
+   "bolts": [],
+   "tool": "socket",
+   "care": "Camry part; not confirmed for the 2003 Sienna",
+   "src": "RM915E 14-164"
+  },
+  {
+   "step": 18,
+   "unit": "exhaust",
+   "do": "Take off the stay, the shield and the left manifold with its converter",
+   "pieces": [
+    "stay_lh",
+    "shield_lh",
+    "manifold_lh",
+    "gasket_lh",
+    "af_sensor",
+    "catalyst"
+   ],
+   "bolts": [
+    {
+     "unit": "exhaust",
+     "piece": "stay_bolt",
+     "qty": 1,
+     "nm": 34
+    },
+    {
+     "unit": "exhaust",
+     "piece": "stay_nut",
+     "qty": 1,
+     "nm": 34
+    },
+    {
+     "unit": "exhaust",
+     "piece": "shield_bolt",
+     "qty": 2,
+     "nm": 8.5,
+     "note": "count from the 3MZ-FE"
+    },
+    {
+     "unit": "exhaust",
+     "piece": "manifold_nut",
+     "qty": 6,
+     "nm": 49
+    }
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 14-164"
+  },
+  {
+   "step": 19,
+   "unit": "brackets",
+   "do": "Take off the drive shaft bearing bracket, pump bracket, alternator bracket No. 1 and compressor bracket",
+   "pieces": [
+    "shaft_bracket",
+    "pump_bracket",
+    "gen_bracket_1",
+    "comp_bracket_1"
+   ],
+   "bolts": [
+    {
+     "unit": "brackets",
+     "piece": "shaft_bracket_bolt",
+     "qty": 3,
+     "nm": 64
+    },
+    {
+     "unit": "brackets",
+     "piece": "pump_bracket_bolt",
+     "qty": 3,
+     "nm": 32
+    },
+    {
+     "unit": "brackets",
+     "piece": "gen_bracket_1_nut",
+     "qty": 3,
+     "nm": 58
+    },
+    {
+     "unit": "brackets",
+     "piece": "comp_bracket_1_bolt",
+     "qty": 2,
+     "nm": 25
+    }
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 14-164, 17-14"
+  },
+  {
+   "step": 20,
+   "unit": "cooling",
+   "do": "Take off the inlet pipe, water inlet and thermostat",
+   "pieces": [
+    "inlet_pipe",
+    "inlet_pipe_oring",
+    "water_inlet",
+    "thermostat",
+    "thermostat_gasket"
+   ],
+   "bolts": [
+    {
+     "unit": "cooling",
+     "piece": "inlet_pipe_bolt",
+     "qty": 1,
+     "nm": 20
+    },
+    {
+     "unit": "cooling",
+     "piece": "water_inlet_nut",
+     "qty": 3,
+     "nm": 8.0
+    }
+   ],
+   "tool": "10 mm socket",
+   "care": "",
+   "src": "RM915E 14-164, 16-35"
+  },
+  {
+   "step": 21,
+   "unit": "oil",
+   "do": "Unscrew the oil pressure switch",
+   "pieces": [
+    "pressure_switch"
+   ],
+   "bolts": [
+    {
+     "unit": "oil",
+     "piece": "pressure_switch",
+     "qty": 1,
+     "nm": 15
+    }
+   ],
+   "tool": "deep socket",
+   "care": "",
+   "src": "RM915E 14-164"
+  },
+  {
+   "step": 22,
+   "unit": "block",
+   "do": "Unscrew the two knock sensors in the V",
+   "pieces": [
+    "knock_sensor"
+   ],
+   "bolts": [
+    {
+     "unit": "block",
+     "piece": "knock_sensor",
+     "qty": 2,
+     "nm": 39
+    }
+   ],
+   "tool": "deep socket",
+   "care": "Do not drop them",
+   "src": "RM915E 14-165"
+  },
+  {
+   "step": 23,
+   "unit": "ignition",
+   "do": "Unscrew the 6 spark plugs",
+   "pieces": [
+    "plug_shell",
+    "plug_gasket",
+    "plug_insulator",
+    "plug_nut",
+    "plug_stud",
+    "plug_packing",
+    "plug_center",
+    "plug_ground",
+    "plug_resistor"
+   ],
+   "bolts": [
+    {
+     "unit": "ignition",
+     "piece": "plug_shell",
+     "qty": 6,
+     "nm": 18
+    }
+   ],
+   "tool": "16 mm plug wrench",
+   "care": "",
+   "src": "RM917E 14-1"
+  },
+  {
+   "step": 24,
+   "unit": "valve_covers",
+   "do": "Take off the left, then the right valve cover",
+   "pieces": [
+    "cover_rh",
+    "cover_lh",
+    "gasket_rh",
+    "gasket_lh",
+    "bolt",
+    "bolt_washer",
+    "plug_seal",
+    "baffle_rh",
+    "baffle_lh",
+    "pcv_valve",
+    "filler_cap",
+    "filler_gasket",
+    "sealant"
+   ],
+   "bolts": [
+    {
+     "unit": "valve_covers",
+     "piece": "bolt",
+     "qty": 18,
+     "nm": 8.0
+    }
+   ],
+   "tool": "10 mm socket",
+   "care": "",
+   "src": "RM917E 14-1"
+  },
+  {
+   "step": 25,
+   "unit": "vvt",
+   "do": "Take out the oil control valves and VVT sensors",
+   "pieces": [
+    "ocv",
+    "ocv_oring",
+    "ocv_sleeve",
+    "ocv_spool",
+    "ocv_spring",
+    "ocv_coil",
+    "ocv_plunger",
+    "vvt_sensor"
+   ],
+   "bolts": [
+    {
+     "unit": "vvt",
+     "piece": "ocv_bolt",
+     "qty": 2,
+     "nm": 8.0
+    },
+    {
+     "unit": "vvt",
+     "piece": "vvt_sensor_bolt",
+     "qty": 2,
+     "nm": 8.0
+    }
+   ],
+   "tool": "10 mm socket",
+   "care": "Pages are from the 3MZ-FE",
+   "src": "RM1088E 14-7"
+  },
+  {
+   "step": 26,
+   "unit": "oil",
+   "do": "Pull the dipstick and its tube",
+   "pieces": [
+    "dipstick",
+    "guide",
+    "guide_oring"
+   ],
+   "bolts": [
+    {
+     "unit": "oil",
+     "piece": "guide_bolt",
+     "qty": 1,
+     "nm": 8.0
+    }
+   ],
+   "tool": "10 mm socket",
+   "care": "",
+   "src": "RM915E 17-14"
+  },
+  {
+   "step": 27,
+   "unit": "timing",
+   "do": "Take off the crank pulley",
+   "pieces": [
+    "crank_pulley"
+   ],
+   "bolts": [
+    {
+     "unit": "timing",
+     "piece": "crank_pulley_bolt",
+     "qty": 1,
+     "nm": 215
+    }
+   ],
+   "tool": "pulley holder, puller",
+   "care": "Very tight bolt",
+   "src": "RM917E 14-1"
+  },
+  {
+   "step": 28,
+   "unit": "timing",
+   "do": "Take off the lower and upper timing covers",
+   "pieces": [
+    "cover_1",
+    "cover_2"
+   ],
+   "bolts": [
+    {
+     "unit": "timing",
+     "piece": "cover_2_bolt",
+     "qty": 5,
+     "nm": 8.5
+    }
+   ],
+   "tool": "10 mm socket",
+   "care": "",
+   "src": "RM917E 14-2"
+  },
+  {
+   "step": 29,
+   "unit": "brackets",
+   "do": "Take off the upper engine mount bracket",
+   "pieces": [
+    "mount_bracket_upper"
+   ],
+   "bolts": [
+    {
+     "unit": "brackets",
+     "piece": "mount_bracket_upper_bolt",
+     "qty": 2,
+     "nm": 28,
+     "note": "count via search"
+    },
+    {
+     "unit": "brackets",
+     "piece": "mount_bracket_upper_nut",
+     "qty": 1,
+     "nm": 28,
+     "note": "count via search"
+    }
+   ],
+   "tool": "socket",
+   "care": "It traps the timing belt",
+   "src": "RM917E 14-2"
+  },
+  {
+   "step": 30,
+   "unit": "timing",
+   "do": "Slide off the belt guide, line up the marks, take off the tensioner and the timing belt",
+   "pieces": [
+    "belt_guide",
+    "tensioner",
+    "tens_body",
+    "tens_rod",
+    "tens_plunger",
+    "tens_ball",
+    "tens_plunger_spring",
+    "tens_return_spring",
+    "tens_seal",
+    "belt"
+   ],
+   "bolts": [
+    {
+     "unit": "timing",
+     "piece": "tensioner_bolt",
+     "qty": 2,
+     "nm": 27
+    }
+   ],
+   "tool": "12 mm socket",
+   "care": "From here on do not turn crank or cams: valves can hit pistons",
+   "src": "RM917E 14-2"
+  },
+  {
+   "step": 31,
+   "unit": "timing",
+   "do": "Take off both idlers",
+   "pieces": [
+    "idler_1",
+    "idler_1_washer",
+    "idler_2"
+   ],
+   "bolts": [
+    {
+     "unit": "timing",
+     "piece": "idler_1_bolt",
+     "qty": 1,
+     "nm": 34
+    },
+    {
+     "unit": "timing",
+     "piece": "idler_2",
+     "qty": 1,
+     "nm": 43
+    }
+   ],
+   "tool": "10 mm hex key, wrench",
+   "care": "",
+   "src": "RM917E 14-3"
+  },
+  {
+   "step": 32,
+   "unit": "crank",
+   "do": "Take out the crank position sensor",
+   "pieces": [
+    "crank_sensor"
+   ],
+   "bolts": [
+    {
+     "unit": "crank",
+     "piece": "crank_sensor_bolt",
+     "qty": 1,
+     "nm": 8.0
+    }
+   ],
+   "tool": "10 mm socket",
+   "care": "",
+   "src": "RM917E 14-3"
+  },
+  {
+   "step": 33,
+   "unit": "timing",
+   "do": "Take off both cam pulleys",
+   "pieces": [
+    "cam_pulley_rh",
+    "cam_pulley_lh"
+   ],
+   "bolts": [
+    {
+     "unit": "timing",
+     "piece": "cam_pulley_bolt",
+     "qty": 2,
+     "nm": 125
+    }
+   ],
+   "tool": "pulley holder, socket",
+   "care": "Right and left are not the same way round",
+   "src": "RM917E 14-3"
+  },
+  {
+   "step": 34,
+   "unit": "timing",
+   "do": "Take off the rear cover, idler bracket, belt plate and crank sprocket",
+   "pieces": [
+    "cover_3",
+    "idler_bracket",
+    "belt_plate",
+    "crank_sprocket",
+    "sprocket_key"
+   ],
+   "bolts": [
+    {
+     "unit": "timing",
+     "piece": "cover_3_bolt",
+     "qty": 6,
+     "nm": 8.5
+    },
+    {
+     "unit": "timing",
+     "piece": "belt_plate_bolt",
+     "qty": 1,
+     "nm": 8.0
+    }
+   ],
+   "tool": "10 mm socket, puller",
+   "care": "Do not scratch the sensor teeth",
+   "src": "RM917E 14-3, 14-4"
+  },
+  {
+   "step": 35,
+   "unit": "cooling",
+   "do": "Take off the water pump",
+   "pieces": [
+    "pump_body",
+    "pump_pulley",
+    "pump_shaft",
+    "pump_impeller",
+    "pump_gasket"
+   ],
+   "bolts": [
+    {
+     "unit": "cooling",
+     "piece": "pump_bolt",
+     "qty": 4,
+     "nm": 8.0
+    },
+    {
+     "unit": "cooling",
+     "piece": "pump_nut",
+     "qty": 2,
+     "nm": 8.0
+    }
+   ],
+   "tool": "10 mm socket",
+   "care": "",
+   "src": "RM917E 14-4"
+  },
+  {
+   "step": 36,
+   "unit": "cams",
+   "do": "Take out the four cams: right intake, right exhaust, left intake, left exhaust",
+   "pieces": [
+    "cam_in_rh",
+    "cam_ex_rh",
+    "cam_in_lh",
+    "cam_ex_lh",
+    "sub_gear",
+    "gear_spring",
+    "wave_washer",
+    "snap_ring",
+    "cap_front_ex",
+    "cap_ex",
+    "cap_in",
+    "cap_bolt",
+    "cam_seal",
+    "service_bolt"
+   ],
+   "bolts": [
+    {
+     "unit": "cams",
+     "piece": "cap_bolt",
+     "qty": 40,
+     "nm": 16
+    }
+   ],
+   "tool": "10 mm socket",
+   "care": "Lock each sub-gear with a service bolt first and keep the cams level",
+   "src": "RM917E 14-4 to 14-6"
+  },
+  {
+   "step": 37,
+   "unit": "vvt",
+   "do": "With the cams out, undo the lock nuts and slide off the controllers; take off the rear covers and oil filters",
+   "pieces": [
+    "controller",
+    "ctl_housing",
+    "ctl_vane",
+    "ctl_seal",
+    "ctl_lock_pin",
+    "ctl_lock_spring",
+    "rotor",
+    "lock_nut",
+    "rear_cover",
+    "rear_cover_gasket",
+    "ocv_filter",
+    "ocv_filter_plug",
+    "ocv_filter_gasket"
+   ],
+   "bolts": [
+    {
+     "unit": "vvt",
+     "piece": "lock_nut",
+     "qty": 2,
+     "nm": 150
+    },
+    {
+     "unit": "vvt",
+     "piece": "rear_cover_bolt",
+     "qty": 8,
+     "nm": 10
+    },
+    {
+     "unit": "vvt",
+     "piece": "ocv_filter_plug",
+     "qty": 2,
+     "nm": 45
+    }
+   ],
+   "tool": "46 mm wrench, hex key",
+   "care": "Lock nut has LEFT-HAND thread. Pages are from the 3MZ-FE",
+   "src": "RM1088E 14-14, 14-15"
+  },
+  {
+   "step": 38,
+   "unit": "block",
+   "do": "Unbolt the rear engine hanger (No. 2) from the head",
+   "pieces": [
+    "hanger_2"
+   ],
+   "bolts": [
+    {
+     "unit": "block",
+     "piece": "hanger_2_bolt",
+     "qty": 2,
+     "nm": 20
+    }
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM917E 14-7"
+  },
+  {
+   "step": 39,
+   "unit": "heads",
+   "do": "Take off the right head, then the left head",
+   "pieces": [
+    "head_rh",
+    "head_lh",
+    "gasket_rh",
+    "gasket_lh",
+    "head_bolt",
+    "head_bolt_washer",
+    "head_bolt_hex",
+    "valve_in",
+    "valve_ex",
+    "valve_seat",
+    "guide_in",
+    "guide_ex",
+    "spring_seat",
+    "stem_seal_in",
+    "stem_seal_ex",
+    "valve_spring",
+    "retainer",
+    "keeper",
+    "lifter",
+    "shim",
+    "plug_tube",
+    "pcv_pipe",
+    "half_moon",
+    "cam_dowel",
+    "stud_in",
+    "stud_ex",
+    "screw_plug",
+    "screw_plug_gasket"
+   ],
+   "bolts": [
+    {
+     "unit": "heads",
+     "piece": "head_bolt_hex",
+     "qty": 2,
+     "nm": 19
+    },
+    {
+     "unit": "heads",
+     "piece": "head_bolt",
+     "qty": 16,
+     "nm": 54,
+     "then": "+90 deg"
+    }
+   ],
+   "tool": "8 mm hex key, 12-point socket",
+   "care": "The recessed hex bolt comes out first",
+   "src": "RM917E 14-7, 14-8"
+  },
+  {
+   "step": 40,
+   "unit": "cooling",
+   "do": "Pry off the water inlet housing in the V",
+   "pieces": [
+    "inlet_housing"
+   ],
+   "bolts": [
+    {
+     "unit": "cooling",
+     "piece": "inlet_housing_bolt",
+     "qty": 8,
+     "nm": 8.0
+    },
+    {
+     "unit": "cooling",
+     "piece": "inlet_housing_nut",
+     "qty": 2,
+     "nm": 8.0
+    }
+   ],
+   "tool": "10 mm socket",
+   "care": "Glued with sealant",
+   "src": "RM917E 14-8"
+  },
+  {
+   "step": 41,
+   "unit": "oil",
+   "do": "Take off the oil filter and its union",
+   "pieces": [
+    "filter",
+    "filter_union"
+   ],
+   "bolts": [
+    {
+     "unit": "oil",
+     "piece": "filter_union",
+     "qty": 1,
+     "nm": 30
+    }
+   ],
+   "tool": "filter wrench, 12 mm hex key",
+   "care": "",
+   "src": "RM917E 14-9"
+  },
+  {
+   "step": 42,
+   "unit": "brackets",
+   "do": "Take off the right rubber mount and the lower mount bracket",
+   "pieces": [
+    "mount_rubber_rh",
+    "mount_bracket_lower"
+   ],
+   "bolts": [
+    {
+     "unit": "brackets",
+     "piece": "mount_rubber_nut_a",
+     "qty": 1,
+     "nm": 95
+    },
+    {
+     "unit": "brackets",
+     "piece": "mount_rubber_nut_b",
+     "qty": 3,
+     "nm": 87
+    },
+    {
+     "unit": "brackets",
+     "piece": "mount_lower_bolt_a",
+     "qty": 3,
+     "nm": 54
+    },
+    {
+     "unit": "brackets",
+     "piece": "mount_lower_nut_b",
+     "qty": 1,
+     "nm": 54
+    },
+    {
+     "unit": "brackets",
+     "piece": "mount_lower_bolt_c",
+     "qty": 1,
+     "nm": 43
+    }
+   ],
+   "tool": "socket",
+   "care": "They overlap the oil pans",
+   "src": "RM915E 17-14, 17-15"
+  },
+  {
+   "step": 43,
+   "unit": "oil",
+   "do": "Take off the No. 2 oil pan, the strainer, the No. 1 oil pan and the baffle plate",
+   "pieces": [
+    "pan_2",
+    "strainer",
+    "strainer_gasket",
+    "pan_1",
+    "baffle",
+    "baffle_bolt",
+    "drain_plug",
+    "drain_gasket"
+   ],
+   "bolts": [
+    {
+     "unit": "oil",
+     "piece": "pan2_bolt",
+     "qty": 10,
+     "nm": 8.0
+    },
+    {
+     "unit": "oil",
+     "piece": "pan2_nut",
+     "qty": 2,
+     "nm": 8.0
+    },
+    {
+     "unit": "oil",
+     "piece": "strainer_bolt",
+     "qty": 1,
+     "nm": 8.0
+    },
+    {
+     "unit": "oil",
+     "piece": "strainer_nut",
+     "qty": 2,
+     "nm": 8.0
+    },
+    {
+     "unit": "oil",
+     "piece": "pan1_bolt",
+     "qty": 15,
+     "nm": 8.0,
+     "note": "12 mm heads 20"
+    },
+    {
+     "unit": "oil",
+     "piece": "pan1_nut",
+     "qty": 2,
+     "nm": 8.0
+    },
+    {
+     "unit": "oil",
+     "piece": "drain_plug",
+     "qty": 1,
+     "nm": 45
+    }
+   ],
+   "tool": "10 and 12 mm sockets, seal cutter",
+   "care": "",
+   "src": "RM917E 14-9, 14-10"
+  },
+  {
+   "step": 44,
+   "unit": "crank",
+   "do": "Pry off the rear seal retainer",
+   "pieces": [
+    "rear_retainer",
+    "rear_seal"
+   ],
+   "bolts": [
+    {
+     "unit": "crank",
+     "piece": "retainer_bolt",
+     "qty": 6,
+     "nm": 8.0
+    }
+   ],
+   "tool": "10 mm socket",
+   "care": "",
+   "src": "RM917E 14-10"
+  },
+  {
+   "step": 45,
+   "unit": "oil_pump",
+   "do": "Take off the oil pump",
+   "pieces": [
+    "body",
+    "cover",
+    "cover_screw",
+    "rotor_drive",
+    "rotor_driven",
+    "relief_valve",
+    "relief_spring",
+    "relief_plug",
+    "front_seal",
+    "oring",
+    "bolt_10",
+    "bolt_12",
+    "bolt_14"
+   ],
+   "bolts": [
+    {
+     "unit": "oil_pump",
+     "piece": "bolt_10",
+     "qty": 6,
+     "nm": 8.0
+    },
+    {
+     "unit": "oil_pump",
+     "piece": "bolt_12",
+     "qty": 2,
+     "nm": 20
+    },
+    {
+     "unit": "oil_pump",
+     "piece": "bolt_14",
+     "qty": 1,
+     "nm": 43
+    }
+   ],
+   "tool": "sockets",
+   "care": "Three bolt sizes; note where each goes",
+   "src": "RM917E 14-10"
+  },
+  {
+   "step": 46,
+   "unit": "pistons",
+   "do": "Undo the rod caps and push the 6 pistons out through the top",
+   "pieces": [
+    "piston_rh",
+    "piston_lh",
+    "ring_top",
+    "ring_second",
+    "oil_expander",
+    "oil_rail",
+    "pin",
+    "snap_ring",
+    "rod",
+    "bush",
+    "rod_bearing_upper",
+    "rod_bearing_lower",
+    "rod_cap",
+    "rod_dowel",
+    "rod_bolt"
+   ],
+   "bolts": [
+    {
+     "unit": "pistons",
+     "piece": "rod_bolt",
+     "qty": 12,
+     "nm": 25,
+     "then": "+90 deg"
+    }
+   ],
+   "tool": "12-point socket",
+   "care": "Keep every cap with its own rod",
+   "src": "RM917E 14-47 to 14-49"
+  },
+  {
+   "step": 47,
+   "unit": "block",
+   "do": "Undo the side bolts, then the main cap bolts, and lift off the 4 caps",
+   "pieces": [
+    "main_cap",
+    "side_washer"
+   ],
+   "bolts": [
+    {
+     "unit": "block",
+     "piece": "side_bolt",
+     "qty": 8,
+     "nm": 27
+    },
+    {
+     "unit": "block",
+     "piece": "main_cap_bolt",
+     "qty": 16,
+     "nm": 22,
+     "then": "+90 deg"
+    }
+   ],
+   "tool": "12-point socket",
+   "care": "Side bolts first",
+   "src": "RM917E 14-50"
+  },
+  {
+   "step": 48,
+   "unit": "crank",
+   "do": "Lift out the crankshaft with its bearings and thrust washers",
+   "pieces": [
+    "crankshaft",
+    "main_bearing_upper_14",
+    "main_bearing_upper_23",
+    "main_bearing_lower_14",
+    "main_bearing_lower_23",
+    "thrust_washer_upper",
+    "thrust_washer_lower"
+   ],
+   "bolts": [],
+   "tool": "by hand",
+   "care": "About the heaviest single piece after the block",
+   "src": "RM917E 14-50"
+  },
+  {
+   "step": 49,
+   "unit": "block",
+   "do": "The bare block stays on the stand",
+   "pieces": [
+    "block",
+    "liner",
+    "head_dowel",
+    "ring_pin_small",
+    "pin_4x12",
+    "pin_10x22",
+    "stud_m10",
+    "stud_m8_front",
+    "stud_m6_front",
+    "stud_m6_upper",
+    "stud_m6_right",
+    "stud_m8_left",
+    "water_seal_plate",
+    "water_seal_nut",
+    "plug_1",
+    "plug_2",
+    "plug_3",
+    "plug_gasket",
+    "drain_cock"
+   ],
+   "bolts": [],
+   "tool": "",
+   "care": "",
+   "src": "RM917E 14-46"
+  }
+ ],
+ "put_together": [
+  {
+   "step": 1,
+   "unit": "block",
+   "do": "Start from the clean bare block on the stand",
+   "pieces": [
+    "block",
+    "liner",
+    "head_dowel",
+    "ring_pin_small",
+    "pin_4x12",
+    "pin_10x22",
+    "stud_m10",
+    "stud_m8_front",
+    "stud_m6_front",
+    "stud_m6_upper",
+    "stud_m6_right",
+    "stud_m8_left",
+    "water_seal_plate",
+    "water_seal_nut",
+    "plug_1",
+    "plug_2",
+    "plug_3",
+    "plug_gasket",
+    "drain_cock"
+   ],
+   "bolts": [],
+   "tool": "by hand",
+   "care": "",
+   "src": "RM917E 14-61"
+  },
+  {
+   "step": 2,
+   "unit": "crank",
+   "do": "Lay in bearings, thrust washers and the crankshaft",
+   "pieces": [
+    "crankshaft",
+    "main_bearing_upper_14",
+    "main_bearing_upper_23",
+    "main_bearing_lower_14",
+    "main_bearing_lower_23",
+    "thrust_washer_upper",
+    "thrust_washer_lower"
+   ],
+   "bolts": [],
+   "tool": "by hand",
+   "care": "",
+   "src": "RM917E 14-65, 14-66"
+  },
+  {
+   "step": 3,
+   "unit": "block",
+   "do": "Fit the 4 main caps: cap bolts first, then the side bolts",
+   "pieces": [
+    "main_cap",
+    "side_washer"
+   ],
+   "bolts": [
+    {
+     "unit": "block",
+     "piece": "side_bolt",
+     "qty": 8,
+     "nm": 27
+    },
+    {
+     "unit": "block",
+     "piece": "main_cap_bolt",
+     "qty": 16,
+     "nm": 22,
+     "then": "+90 deg"
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 27,
+    "note": "largest of several; see bolts"
+   },
+   "order": "See block",
+   "care": "",
+   "src": "RM917E 14-67"
+  },
+  {
+   "step": 4,
+   "unit": "pistons",
+   "do": "Push in the 6 pistons, front mark forward, and fit the rod caps",
+   "pieces": [
+    "piston_rh",
+    "piston_lh",
+    "ring_top",
+    "ring_second",
+    "oil_expander",
+    "oil_rail",
+    "pin",
+    "snap_ring",
+    "rod",
+    "bush",
+    "rod_bearing_upper",
+    "rod_bearing_lower",
+    "rod_cap",
+    "rod_dowel",
+    "rod_bolt"
+   ],
+   "bolts": [
+    {
+     "unit": "pistons",
+     "piece": "rod_bolt",
+     "qty": 12,
+     "nm": 25,
+     "then": "+90 deg"
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 25,
+    "then": "+90 deg"
+   },
+   "care": "",
+   "src": "RM917E 14-68"
+  },
+  {
+   "step": 5,
+   "unit": "crank",
+   "do": "Fit the rear seal retainer with a new seal and sealant",
+   "pieces": [
+    "rear_retainer",
+    "rear_seal"
+   ],
+   "bolts": [
+    {
+     "unit": "crank",
+     "piece": "retainer_bolt",
+     "qty": 6,
+     "nm": 8.0
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "care": "",
+   "src": "RM917E 14-13"
+  },
+  {
+   "step": 6,
+   "unit": "oil_pump",
+   "do": "Fit the oil pump with a new O-ring and sealant",
+   "pieces": [
+    "body",
+    "cover",
+    "cover_screw",
+    "rotor_drive",
+    "rotor_driven",
+    "relief_valve",
+    "relief_spring",
+    "relief_plug",
+    "front_seal",
+    "oring",
+    "bolt_10",
+    "bolt_12",
+    "bolt_14"
+   ],
+   "bolts": [
+    {
+     "unit": "oil_pump",
+     "piece": "bolt_10",
+     "qty": 6,
+     "nm": 8.0
+    },
+    {
+     "unit": "oil_pump",
+     "piece": "bolt_12",
+     "qty": 2,
+     "nm": 20
+    },
+    {
+     "unit": "oil_pump",
+     "piece": "bolt_14",
+     "qty": 1,
+     "nm": 43
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 43,
+    "note": "largest of several; see bolts"
+   },
+   "order": "Evenly, several passes",
+   "care": "",
+   "src": "RM917E 14-14"
+  },
+  {
+   "step": 7,
+   "unit": "crank",
+   "do": "Fit the crank position sensor",
+   "pieces": [
+    "crank_sensor"
+   ],
+   "bolts": [
+    {
+     "unit": "crank",
+     "piece": "crank_sensor_bolt",
+     "qty": 1,
+     "nm": 8.0
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "care": "",
+   "src": "RM917E 14-14"
+  },
+  {
+   "step": 8,
+   "unit": "oil",
+   "do": "Fit baffle, No. 1 pan, strainer, No. 2 pan and drain plug",
+   "pieces": [
+    "pan_2",
+    "strainer",
+    "strainer_gasket",
+    "pan_1",
+    "baffle",
+    "baffle_bolt",
+    "drain_plug",
+    "drain_gasket"
+   ],
+   "bolts": [
+    {
+     "unit": "oil",
+     "piece": "pan2_bolt",
+     "qty": 10,
+     "nm": 8.0
+    },
+    {
+     "unit": "oil",
+     "piece": "pan2_nut",
+     "qty": 2,
+     "nm": 8.0
+    },
+    {
+     "unit": "oil",
+     "piece": "strainer_bolt",
+     "qty": 1,
+     "nm": 8.0
+    },
+    {
+     "unit": "oil",
+     "piece": "strainer_nut",
+     "qty": 2,
+     "nm": 8.0
+    },
+    {
+     "unit": "oil",
+     "piece": "pan1_bolt",
+     "qty": 15,
+     "nm": 8.0,
+     "note": "12 mm heads 20"
+    },
+    {
+     "unit": "oil",
+     "piece": "pan1_nut",
+     "qty": 2,
+     "nm": 8.0
+    },
+    {
+     "unit": "oil",
+     "piece": "drain_plug",
+     "qty": 1,
+     "nm": 45
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 45,
+    "note": "largest of several; see bolts"
+   },
+   "seal": "Sealant bead on both pans",
+   "care": "",
+   "src": "RM917E 14-14 to 14-16"
+  },
+  {
+   "step": 9,
+   "unit": "brackets",
+   "do": "Fit the lower mount bracket and the right rubber mount",
+   "pieces": [
+    "mount_rubber_rh",
+    "mount_bracket_lower"
+   ],
+   "bolts": [
+    {
+     "unit": "brackets",
+     "piece": "mount_rubber_nut_a",
+     "qty": 1,
+     "nm": 95
+    },
+    {
+     "unit": "brackets",
+     "piece": "mount_rubber_nut_b",
+     "qty": 3,
+     "nm": 87
+    },
+    {
+     "unit": "brackets",
+     "piece": "mount_lower_bolt_a",
+     "qty": 3,
+     "nm": 54
+    },
+    {
+     "unit": "brackets",
+     "piece": "mount_lower_nut_b",
+     "qty": 1,
+     "nm": 54
+    },
+    {
+     "unit": "brackets",
+     "piece": "mount_lower_bolt_c",
+     "qty": 1,
+     "nm": 43
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 95,
+    "note": "largest of several; see bolts"
+   },
+   "care": "",
+   "src": "RM915E 17-19"
+  },
+  {
+   "step": 10,
+   "unit": "cooling",
+   "do": "Glue and bolt on the water inlet housing",
+   "pieces": [
+    "inlet_housing"
+   ],
+   "bolts": [
+    {
+     "unit": "cooling",
+     "piece": "inlet_housing_bolt",
+     "qty": 8,
+     "nm": 8.0
+    },
+    {
+     "unit": "cooling",
+     "piece": "inlet_housing_nut",
+     "qty": 2,
+     "nm": 8.0
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "order": "10 fasteners in numbered order",
+   "seal": "3-5 mm sealant bead",
+   "care": "",
+   "src": "RM917E 14-16"
+  },
+  {
+   "step": 11,
+   "unit": "heads",
+   "do": "Lay on new gaskets and fit the heads",
+   "pieces": [
+    "head_rh",
+    "head_lh",
+    "gasket_rh",
+    "gasket_lh",
+    "head_bolt",
+    "head_bolt_washer",
+    "head_bolt_hex",
+    "valve_in",
+    "valve_ex",
+    "valve_seat",
+    "guide_in",
+    "guide_ex",
+    "spring_seat",
+    "stem_seal_in",
+    "stem_seal_ex",
+    "valve_spring",
+    "retainer",
+    "keeper",
+    "lifter",
+    "shim",
+    "plug_tube",
+    "pcv_pipe",
+    "half_moon",
+    "cam_dowel",
+    "stud_in",
+    "stud_ex",
+    "screw_plug",
+    "screw_plug_gasket"
+   ],
+   "bolts": [
+    {
+     "unit": "heads",
+     "piece": "head_bolt_hex",
+     "qty": 2,
+     "nm": 19
+    },
+    {
+     "unit": "heads",
+     "piece": "head_bolt",
+     "qty": 16,
+     "nm": 54,
+     "then": "+90 deg"
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 54,
+    "note": "largest of several; see bolts"
+   },
+   "order": "8 twelve-point bolts per head in numbered order, then the recessed bolt",
+   "care": "",
+   "src": "RM917E 14-16 to 14-18"
+  },
+  {
+   "step": 12,
+   "unit": "vvt",
+   "do": "Fit filters, rear covers and the controllers on the cams before the cams go in",
+   "pieces": [
+    "controller",
+    "ctl_housing",
+    "ctl_vane",
+    "ctl_seal",
+    "ctl_lock_pin",
+    "ctl_lock_spring",
+    "rotor",
+    "lock_nut",
+    "rear_cover",
+    "rear_cover_gasket",
+    "ocv_filter",
+    "ocv_filter_plug",
+    "ocv_filter_gasket"
+   ],
+   "bolts": [
+    {
+     "unit": "vvt",
+     "piece": "lock_nut",
+     "qty": 2,
+     "nm": 150
+    },
+    {
+     "unit": "vvt",
+     "piece": "rear_cover_bolt",
+     "qty": 8,
+     "nm": 10
+    },
+    {
+     "unit": "vvt",
+     "piece": "ocv_filter_plug",
+     "qty": 2,
+     "nm": 45
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 150,
+    "note": "largest of several; see bolts"
+   },
+   "care": "",
+   "src": "RM1088E 14-27, 14-28"
+  },
+  {
+   "step": 13,
+   "unit": "cams",
+   "do": "Lay in the cams: right exhaust, right intake, left exhaust, left intake",
+   "pieces": [
+    "cam_in_rh",
+    "cam_ex_rh",
+    "cam_in_lh",
+    "cam_ex_lh",
+    "sub_gear",
+    "gear_spring",
+    "wave_washer",
+    "snap_ring",
+    "cap_front_ex",
+    "cap_ex",
+    "cap_in",
+    "cap_bolt",
+    "cam_seal",
+    "service_bolt"
+   ],
+   "bolts": [
+    {
+     "unit": "cams",
+     "piece": "cap_bolt",
+     "qty": 40,
+     "nm": 16
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 16
+   },
+   "order": "Caps from the middle out, several passes",
+   "care": "With VVT-i, first turn the crank to 60 degrees before top dead center so valves cannot touch pistons (3MZ-FE rule, DR012N EG-13)",
+   "src": "RM917E 14-19 to 14-23"
+  },
+  {
+   "step": 14,
+   "unit": "cooling",
+   "do": "Fit the water pump with a new gasket",
+   "pieces": [
+    "pump_body",
+    "pump_pulley",
+    "pump_shaft",
+    "pump_impeller",
+    "pump_gasket"
+   ],
+   "bolts": [
+    {
+     "unit": "cooling",
+     "piece": "pump_bolt",
+     "qty": 4,
+     "nm": 8.0
+    },
+    {
+     "unit": "cooling",
+     "piece": "pump_nut",
+     "qty": 2,
+     "nm": 8.0
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "care": "",
+   "src": "RM917E 14-24"
+  },
+  {
+   "step": 15,
+   "unit": "oil",
+   "do": "Fit the dipstick tube with a new O-ring, then the dipstick",
+   "pieces": [
+    "dipstick",
+    "guide",
+    "guide_oring"
+   ],
+   "bolts": [
+    {
+     "unit": "oil",
+     "piece": "guide_bolt",
+     "qty": 1,
+     "nm": 8.0
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "care": "",
+   "src": "RM917E 14-24"
+  },
+  {
+   "step": 16,
+   "unit": "oil",
+   "do": "Screw in the union, then the oil filter by hand",
+   "pieces": [
+    "filter",
+    "filter_union"
+   ],
+   "bolts": [
+    {
+     "unit": "oil",
+     "piece": "filter_union",
+     "qty": 1,
+     "nm": 30
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 30
+   },
+   "care": "Filter: 3/4 turn after it touches",
+   "src": "RM917E 14-24; RM915E 17-22"
+  },
+  {
+   "step": 17,
+   "unit": "timing",
+   "do": "Fit the crank sprocket, belt plate, idler bracket and rear cover",
+   "pieces": [
+    "cover_3",
+    "idler_bracket",
+    "belt_plate",
+    "crank_sprocket",
+    "sprocket_key"
+   ],
+   "bolts": [
+    {
+     "unit": "timing",
+     "piece": "cover_3_bolt",
+     "qty": 6,
+     "nm": 8.5
+    },
+    {
+     "unit": "timing",
+     "piece": "belt_plate_bolt",
+     "qty": 1,
+     "nm": 8.0
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.5,
+    "note": "largest of several; see bolts"
+   },
+   "care": "Idler bracket bolts 28 N·m; count not stated",
+   "src": "RM917E 14-24, 14-25"
+  },
+  {
+   "step": 18,
+   "unit": "timing",
+   "do": "Fit the cam pulleys: right flange to the front, left flange to the rear",
+   "pieces": [
+    "cam_pulley_rh",
+    "cam_pulley_lh"
+   ],
+   "bolts": [
+    {
+     "unit": "timing",
+     "piece": "cam_pulley_bolt",
+     "qty": 2,
+     "nm": 125
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 125
+   },
+   "care": "",
+   "src": "RM917E 14-26"
+  },
+  {
+   "step": 19,
+   "unit": "timing",
+   "do": "Fit both idlers",
+   "pieces": [
+    "idler_1",
+    "idler_1_washer",
+    "idler_2"
+   ],
+   "bolts": [
+    {
+     "unit": "timing",
+     "piece": "idler_1_bolt",
+     "qty": 1,
+     "nm": 34
+    },
+    {
+     "unit": "timing",
+     "piece": "idler_2",
+     "qty": 1,
+     "nm": 43
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 43,
+    "note": "largest of several; see bolts"
+   },
+   "care": "",
+   "src": "RM917E 14-26"
+  },
+  {
+   "step": 20,
+   "unit": "timing",
+   "do": "Fit the timing belt on its marks, then the pinned tensioner; pull the pin and turn the crank twice to check",
+   "pieces": [
+    "belt_guide",
+    "tensioner",
+    "tens_body",
+    "tens_rod",
+    "tens_plunger",
+    "tens_ball",
+    "tens_plunger_spring",
+    "tens_return_spring",
+    "tens_seal",
+    "belt"
+   ],
+   "bolts": [
+    {
+     "unit": "timing",
+     "piece": "tensioner_bolt",
+     "qty": 2,
+     "nm": 27
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 27
+   },
+   "order": "Belt: crank, water pump, left cam, No. 2 idler, right cam, No. 1 idler",
+   "care": "",
+   "src": "RM917E 14-27 to 14-29"
+  },
+  {
+   "step": 21,
+   "unit": "brackets",
+   "do": "Fit the upper engine mount bracket",
+   "pieces": [
+    "mount_bracket_upper"
+   ],
+   "bolts": [
+    {
+     "unit": "brackets",
+     "piece": "mount_bracket_upper_bolt",
+     "qty": 2,
+     "nm": 28,
+     "note": "count via search"
+    },
+    {
+     "unit": "brackets",
+     "piece": "mount_bracket_upper_nut",
+     "qty": 1,
+     "nm": 28,
+     "note": "count via search"
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 28
+   },
+   "care": "",
+   "src": "RM917E 14-29"
+  },
+  {
+   "step": 22,
+   "unit": "timing",
+   "do": "Fit the upper, then the lower timing cover",
+   "pieces": [
+    "cover_1",
+    "cover_2"
+   ],
+   "bolts": [
+    {
+     "unit": "timing",
+     "piece": "cover_2_bolt",
+     "qty": 5,
+     "nm": 8.5
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.5
+   },
+   "care": "The lower cover bolts are also 8.5 N·m; their count is not stated",
+   "src": "RM917E 14-29"
+  },
+  {
+   "step": 23,
+   "unit": "timing",
+   "do": "Fit the crank pulley on its key",
+   "pieces": [
+    "crank_pulley"
+   ],
+   "bolts": [
+    {
+     "unit": "timing",
+     "piece": "crank_pulley_bolt",
+     "qty": 1,
+     "nm": 215
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 215
+   },
+   "care": "",
+   "src": "RM917E 14-29"
+  },
+  {
+   "step": 24,
+   "unit": "block",
+   "do": "Bolt on the rear engine hanger (No. 2)",
+   "pieces": [
+    "hanger_2"
+   ],
+   "bolts": [
+    {
+     "unit": "block",
+     "piece": "hanger_2_bolt",
+     "qty": 2,
+     "nm": 20
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 20
+   },
+   "care": "",
+   "src": "RM917E 14-29"
+  },
+  {
+   "step": 25,
+   "unit": "vvt",
+   "do": "Fit the VVT sensors and oil control valves",
+   "pieces": [
+    "ocv",
+    "ocv_oring",
+    "ocv_sleeve",
+    "ocv_spool",
+    "ocv_spring",
+    "ocv_coil",
+    "ocv_plunger",
+    "vvt_sensor"
+   ],
+   "bolts": [
+    {
+     "unit": "vvt",
+     "piece": "ocv_bolt",
+     "qty": 2,
+     "nm": 8.0
+    },
+    {
+     "unit": "vvt",
+     "piece": "vvt_sensor_bolt",
+     "qty": 2,
+     "nm": 8.0
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "care": "",
+   "src": "RM1088E 14-38"
+  },
+  {
+   "step": 26,
+   "unit": "valve_covers",
+   "do": "Fit both valve covers with sealant on the marked spots",
+   "pieces": [
+    "cover_rh",
+    "cover_lh",
+    "gasket_rh",
+    "gasket_lh",
+    "bolt",
+    "bolt_washer",
+    "plug_seal",
+    "baffle_rh",
+    "baffle_lh",
+    "pcv_valve",
+    "filler_cap",
+    "filler_gasket",
+    "sealant"
+   ],
+   "bolts": [
+    {
+     "unit": "valve_covers",
+     "piece": "bolt",
+     "qty": 18,
+     "nm": 8.0
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "order": "9 bolts each, evenly, several passes",
+   "care": "",
+   "src": "RM917E 14-33"
+  },
+  {
+   "step": 27,
+   "unit": "ignition",
+   "do": "Screw in the 6 spark plugs",
+   "pieces": [
+    "plug_shell",
+    "plug_gasket",
+    "plug_insulator",
+    "plug_nut",
+    "plug_stud",
+    "plug_packing",
+    "plug_center",
+    "plug_ground",
+    "plug_resistor"
+   ],
+   "bolts": [
+    {
+     "unit": "ignition",
+     "piece": "plug_shell",
+     "qty": 6,
+     "nm": 18
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 18
+   },
+   "care": "",
+   "src": "RM915E 18-5"
+  },
+  {
+   "step": 28,
+   "unit": "block",
+   "do": "Screw in the two knock sensors",
+   "pieces": [
+    "knock_sensor"
+   ],
+   "bolts": [
+    {
+     "unit": "block",
+     "piece": "knock_sensor",
+     "qty": 2,
+     "nm": 39
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 39
+   },
+   "care": "",
+   "src": "RM915E 14-165"
+  },
+  {
+   "step": 29,
+   "unit": "oil",
+   "do": "Screw in the oil pressure switch",
+   "pieces": [
+    "pressure_switch"
+   ],
+   "bolts": [
+    {
+     "unit": "oil",
+     "piece": "pressure_switch",
+     "qty": 1,
+     "nm": 15
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 15
+   },
+   "seal": "Thread adhesive on the first 2 or 3 turns",
+   "care": "",
+   "src": "RM915E 14-165"
+  },
+  {
+   "step": 30,
+   "unit": "cooling",
+   "do": "Fit thermostat, water inlet and inlet pipe with a new gasket and O-ring",
+   "pieces": [
+    "inlet_pipe",
+    "inlet_pipe_oring",
+    "water_inlet",
+    "thermostat",
+    "thermostat_gasket"
+   ],
+   "bolts": [
+    {
+     "unit": "cooling",
+     "piece": "inlet_pipe_bolt",
+     "qty": 1,
+     "nm": 20
+    },
+    {
+     "unit": "cooling",
+     "piece": "water_inlet_nut",
+     "qty": 3,
+     "nm": 8.0
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 20,
+    "note": "largest of several; see bolts"
+   },
+   "care": "Jiggle valve at the upper stud",
+   "src": "RM915E 16-35"
+  },
+  {
+   "step": 31,
+   "unit": "brackets",
+   "do": "Fit compressor bracket, alternator bracket No. 1, pump bracket and bearing bracket",
+   "pieces": [
+    "shaft_bracket",
+    "pump_bracket",
+    "gen_bracket_1",
+    "comp_bracket_1"
+   ],
+   "bolts": [
+    {
+     "unit": "brackets",
+     "piece": "shaft_bracket_bolt",
+     "qty": 3,
+     "nm": 64
+    },
+    {
+     "unit": "brackets",
+     "piece": "pump_bracket_bolt",
+     "qty": 3,
+     "nm": 32
+    },
+    {
+     "unit": "brackets",
+     "piece": "gen_bracket_1_nut",
+     "qty": 3,
+     "nm": 58
+    },
+    {
+     "unit": "brackets",
+     "piece": "comp_bracket_1_bolt",
+     "qty": 2,
+     "nm": 25
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 64,
+    "note": "largest of several; see bolts"
+   },
+   "care": "",
+   "src": "RM915E 14-165, 14-166"
+  },
+  {
+   "step": 32,
+   "unit": "exhaust",
+   "do": "Fit the left manifold with a new gasket, then the shield and stay",
+   "pieces": [
+    "stay_lh",
+    "shield_lh",
+    "manifold_lh",
+    "gasket_lh",
+    "af_sensor",
+    "catalyst"
+   ],
+   "bolts": [
+    {
+     "unit": "exhaust",
+     "piece": "stay_bolt",
+     "qty": 1,
+     "nm": 34
+    },
+    {
+     "unit": "exhaust",
+     "piece": "stay_nut",
+     "qty": 1,
+     "nm": 34
+    },
+    {
+     "unit": "exhaust",
+     "piece": "shield_bolt",
+     "qty": 2,
+     "nm": 8.5,
+     "note": "count from the 3MZ-FE"
+    },
+    {
+     "unit": "exhaust",
+     "piece": "manifold_nut",
+     "qty": 6,
+     "nm": 49
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 49,
+    "note": "largest of several; see bolts"
+   },
+   "care": "",
+   "src": "RM915E 14-166"
+  },
+  {
+   "step": 33,
+   "unit": "intake_upper",
+   "do": "Fit the EGR cooler with a new gasket, 9.0 N·m (if fitted)",
+   "pieces": [
+    "egr_cooler",
+    "egr_cooler_gasket"
+   ],
+   "bolts": [],
+   "tool": "by hand",
+   "care": "",
+   "src": "RM915E 14-166"
+  },
+  {
+   "step": 34,
+   "unit": "exhaust",
+   "do": "Fit the right manifold with a new gasket",
+   "pieces": [
+    "manifold_rh",
+    "gasket_rh",
+    "af_sensor",
+    "catalyst"
+   ],
+   "bolts": [
+    {
+     "unit": "exhaust",
+     "piece": "manifold_nut",
+     "qty": 6,
+     "nm": 49
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 49
+   },
+   "order": "Six nuts in numbered order; see exhaust",
+   "care": "",
+   "src": "RM915E 14-166"
+  },
+  {
+   "step": 35,
+   "unit": "intake_upper",
+   "do": "Fit the EGR pipes with new gaskets (if fitted)",
+   "pieces": [
+    "egr_pipe_2",
+    "egr_pipe_2_gasket",
+    "egr_pipe_1",
+    "egr_pipe_1_gasket"
+   ],
+   "bolts": [
+    {
+     "unit": "intake_upper",
+     "piece": "egr_pipe_2_nut",
+     "qty": 4,
+     "nm": 12
+    },
+    {
+     "unit": "intake_upper",
+     "piece": "egr_pipe_1_nut",
+     "qty": 4,
+     "nm": 12
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 12
+   },
+   "care": "",
+   "src": "RM915E 14-166, 14-167"
+  },
+  {
+   "step": 36,
+   "unit": "cooling",
+   "do": "Fit the water outlet with 2 new gaskets",
+   "pieces": [
+    "water_outlet",
+    "bypass_pipe",
+    "water_outlet_gasket",
+    "water_outlet_washer",
+    "radiator_cap",
+    "temp_sensor"
+   ],
+   "bolts": [
+    {
+     "unit": "cooling",
+     "piece": "water_outlet_bolt",
+     "qty": 2,
+     "nm": 15
+    },
+    {
+     "unit": "cooling",
+     "piece": "water_outlet_nut",
+     "qty": 2,
+     "nm": 15
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 15
+   },
+   "care": "",
+   "src": "RM915E 14-203"
+  },
+  {
+   "step": 37,
+   "unit": "fuel",
+   "do": "Fit the lower manifold with new gaskets, then tighten the water outlet once more",
+   "pieces": [
+    "manifold",
+    "gasket_1",
+    "gasket_2",
+    "manifold_bolt",
+    "manifold_nut",
+    "manifold_washer",
+    "plenum_stud",
+    "rail_1",
+    "rail_2",
+    "rail_bolt",
+    "rail_spacer",
+    "injector",
+    "injector_oring",
+    "injector_grommet",
+    "injector_insulator",
+    "crossover",
+    "crossover_bolt",
+    "damper",
+    "union_bolt",
+    "union_gasket"
+   ],
+   "bolts": [
+    {
+     "unit": "fuel",
+     "piece": "manifold_bolt",
+     "qty": 9,
+     "nm": 15
+    },
+    {
+     "unit": "fuel",
+     "piece": "manifold_nut",
+     "qty": 2,
+     "nm": 15
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 15
+   },
+   "order": "11 fasteners, center first; see fuel",
+   "care": "",
+   "src": "RM915E 14-203"
+  },
+  {
+   "step": 38,
+   "unit": "ignition",
+   "do": "Fit the 6 coils",
+   "pieces": [
+    "coil_connector",
+    "coil_body",
+    "coil_seal",
+    "coil_spring",
+    "coil_boot"
+   ],
+   "bolts": [
+    {
+     "unit": "ignition",
+     "piece": "coil_bolt",
+     "qty": 6,
+     "nm": 8.0
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "care": "",
+   "src": "RM915E 14-167"
+  },
+  {
+   "step": 39,
+   "unit": "intake_upper",
+   "do": "Fit the plenum with a new gasket, then the lift hook and stay",
+   "pieces": [
+    "stay_1",
+    "plenum",
+    "plenum_gasket",
+    "acis_valve",
+    "acis_actuator",
+    "acis_gasket",
+    "acis_nut",
+    "acis_vsv",
+    "vacuum_tank",
+    "egr_valve",
+    "egr_valve_gasket",
+    "egr_valve_nut"
+   ],
+   "bolts": [
+    {
+     "unit": "intake_upper",
+     "piece": "stay_bolt",
+     "qty": 2,
+     "nm": 20
+    },
+    {
+     "unit": "block",
+     "piece": "hanger_1_bolt",
+     "qty": 2,
+     "nm": 39
+    },
+    {
+     "unit": "intake_upper",
+     "piece": "plenum_bolt",
+     "qty": 2,
+     "nm": 43
+    },
+    {
+     "unit": "intake_upper",
+     "piece": "plenum_nut",
+     "qty": 2,
+     "nm": 43
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 43,
+    "note": "largest of several; see bolts"
+   },
+   "order": "Plenum evenly, several passes",
+   "also": [
+    {
+     "unit": "block",
+     "piece": "hanger_1"
+    }
+   ],
+   "care": "",
+   "src": "RM915E 14-149"
+  },
+  {
+   "step": 40,
+   "unit": "throttle",
+   "do": "Fit the throttle body with a new gasket",
+   "pieces": [
+    "body",
+    "plate",
+    "plate_screw",
+    "shaft",
+    "cable_lever",
+    "trans_lever",
+    "return_spring",
+    "stop_screw",
+    "tps",
+    "tps_screw",
+    "isc_valve",
+    "isc_gasket",
+    "body_gasket",
+    "body_bolt",
+    "body_nut",
+    "body_stud",
+    "accel_cable"
+   ],
+   "bolts": [
+    {
+     "unit": "throttle",
+     "piece": "body_bolt",
+     "qty": 2,
+     "nm": 20
+    },
+    {
+     "unit": "throttle",
+     "piece": "body_nut",
+     "qty": 2,
+     "nm": 20
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 20
+   },
+   "care": "",
+   "src": "RM915E 10-19"
+  },
+  {
+   "step": 41,
+   "unit": "crank",
+   "do": "Fit front spacer, flex plate and rear spacer (engine off the stand)",
+   "pieces": [
+    "flex_rear_spacer",
+    "flex_plate",
+    "flex_front_spacer"
+   ],
+   "bolts": [
+    {
+     "unit": "crank",
+     "piece": "flex_bolt",
+     "qty": 8,
+     "nm": 83
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 83
+   },
+   "order": "Crosswise, several passes",
+   "care": "",
+   "src": "RM915E 14-154, 14-167"
+  },
+  {
+   "step": 42,
+   "unit": "ps_pump",
+   "do": "Hang the power steering pump on its two bolts, loose until the belt is set",
+   "pieces": [
+    "pulley",
+    "pulley_nut",
+    "shaft",
+    "oil_seal",
+    "housing_front",
+    "bracket_front",
+    "bracket_front_bolt",
+    "bracket_rear",
+    "bracket_long_bolt",
+    "suction_union",
+    "suction_bolt",
+    "suction_oring",
+    "pressure_union",
+    "pressure_oring",
+    "flow_valve",
+    "flow_spring",
+    "gasket",
+    "oring_small",
+    "oring_large",
+    "rotor",
+    "vane",
+    "snap_ring",
+    "cam_ring",
+    "straight_pin",
+    "side_plate",
+    "wave_washer",
+    "housing_rear",
+    "housing_bolt",
+    "pressure_switch"
+   ],
+   "bolts": [
+    {
+     "unit": "brackets",
+     "piece": "pump_bolt_a",
+     "qty": 1,
+     "nm": 43
+    },
+    {
+     "unit": "brackets",
+     "piece": "pump_bolt_b",
+     "qty": 1,
+     "nm": 43
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 43
+   },
+   "care": "",
+   "src": "RM915E 14-168"
+  },
+  {
+   "step": 43,
+   "unit": "compressor",
+   "do": "Fit the A/C compressor, then the bar bracket",
+   "pieces": [
+    "compressor_body",
+    "clutch_hub",
+    "clutch_bolt",
+    "clutch_washer",
+    "clutch_rotor",
+    "rotor_snap_ring",
+    "coil",
+    "coil_snap_ring",
+    "wire_bracket",
+    "wire_screw",
+    "earth_wire"
+   ],
+   "bolts": [
+    {
+     "unit": "brackets",
+     "piece": "adj_bar_bracket_bolt",
+     "qty": 1,
+     "nm": 25
+    },
+    {
+     "unit": "brackets",
+     "piece": "adj_bar_bracket_nut",
+     "qty": 1,
+     "nm": 26
+    },
+    {
+     "unit": "brackets",
+     "piece": "comp_bolt",
+     "qty": 3,
+     "nm": 25
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 26,
+    "note": "largest of several; see bolts"
+   },
+   "also": [
+    {
+     "unit": "brackets",
+     "piece": "adj_bar_bracket"
+    }
+   ],
+   "care": "",
+   "src": "RM915E 14-168"
+  },
+  {
+   "step": 44,
+   "unit": "brackets",
+   "do": "Fit the adjusting bar and alternator bracket No. 2",
+   "pieces": [
+    "gen_bracket_2",
+    "adjusting_bar",
+    "adjusting_screw",
+    "adjusting_block"
+   ],
+   "bolts": [
+    {
+     "unit": "brackets",
+     "piece": "gen_bracket_2_nut",
+     "qty": 1,
+     "nm": 28
+    },
+    {
+     "unit": "brackets",
+     "piece": "adjusting_bar_nut",
+     "qty": 2,
+     "nm": 43
+    },
+    {
+     "unit": "brackets",
+     "piece": "adjusting_bar_bolt_c",
+     "qty": 1,
+     "nm": 8.0
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 43,
+    "note": "largest of several; see bolts"
+   },
+   "care": "",
+   "src": "RM915E 14-168, 14-169"
+  },
+  {
+   "step": 45,
+   "unit": "alternator",
+   "do": "Hang the alternator on its two bolts, loose until the belt is set",
+   "pieces": [
+    "pulley_nut",
+    "pulley",
+    "drive_frame",
+    "stator",
+    "front_bearing",
+    "rotor",
+    "washer",
+    "rect_frame",
+    "rect_frame_nut",
+    "seal_plate",
+    "lead_insulator",
+    "rectifier",
+    "rectifier_screw",
+    "regulator",
+    "regulator_screw",
+    "brush_holder",
+    "brush_screw",
+    "brush_cover",
+    "rear_cover",
+    "rear_cover_nut",
+    "plate_terminal",
+    "plate_terminal_bolt",
+    "terminal_insulator",
+    "terminal_nut"
+   ],
+   "bolts": [
+    {
+     "unit": "brackets",
+     "piece": "gen_bolt_a",
+     "qty": 1,
+     "nm": 58
+    },
+    {
+     "unit": "brackets",
+     "piece": "gen_bolt_b",
+     "qty": 1,
+     "nm": 18
+    },
+    {
+     "unit": "alternator",
+     "piece": "terminal_nut",
+     "qty": 1,
+     "nm": 9.8
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 58,
+    "note": "largest of several; see bolts"
+   },
+   "also": [
+    {
+     "unit": "brackets",
+     "piece": "gen_washer"
+    }
+   ],
+   "care": "",
+   "src": "RM915E 19-21"
+  },
+  {
+   "step": 46,
+   "unit": "starter",
+   "do": "Fit the starter",
+   "pieces": [
+    "drive_housing",
+    "pinion",
+    "drive_lever",
+    "planet_gears",
+    "armature",
+    "yoke",
+    "end_frame",
+    "end_cap",
+    "snap_ring",
+    "plate_washer",
+    "through_bolt",
+    "solenoid",
+    "plunger",
+    "plunger_spring",
+    "solenoid_screw",
+    "lead_nut"
+   ],
+   "bolts": [
+    {
+     "unit": "brackets",
+     "piece": "starter_bolt",
+     "qty": 2,
+     "nm": 42
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 42
+   },
+   "care": "",
+   "src": "RM915E 19-17"
+  },
+  {
+   "step": 47,
+   "unit": "intake_upper",
+   "do": "Press on the engine cover",
+   "pieces": [
+    "engine_cover"
+   ],
+   "bolts": [
+    {
+     "unit": "intake_upper",
+     "piece": "engine_cover_nut",
+     "qty": 2,
+     "nm": 7.9
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 7.9
+   },
+   "care": "",
+   "src": "RM915E 14-172"
+  },
+  {
+   "step": 48,
+   "unit": "brackets",
+   "do": "Fit mount stay No. 2, then the moving control rod",
+   "pieces": [
+    "control_rod",
+    "mount_stay_2"
+   ],
+   "bolts": [
+    {
+     "unit": "brackets",
+     "piece": "control_rod_bolt_a",
+     "qty": 3,
+     "nm": 64
+    },
+    {
+     "unit": "brackets",
+     "piece": "control_rod_bolt_b",
+     "qty": 1,
+     "nm": 23
+    },
+    {
+     "unit": "brackets",
+     "piece": "mount_stay_2_bolt",
+     "qty": 1,
+     "nm": 64
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 64,
+    "note": "largest of several; see bolts"
+   },
+   "care": "",
+   "src": "RM915E 14-172, 14-173"
+  },
+  {
+   "step": 49,
+   "unit": "brackets",
+   "do": "Fit both belts and set the tension: power steering belt first",
+   "pieces": [
+    "belt_gen",
+    "belt_ps"
+   ],
+   "bolts": [
+    {
+     "unit": "brackets",
+     "piece": "gen_bolt_a",
+     "qty": 1,
+     "nm": 58
+    },
+    {
+     "unit": "brackets",
+     "piece": "gen_bolt_b",
+     "qty": 1,
+     "nm": 18
+    },
+    {
+     "unit": "brackets",
+     "piece": "pump_bolt_b",
+     "qty": 1,
+     "nm": 43
+    },
+    {
+     "unit": "brackets",
+     "piece": "pump_bolt_a",
+     "qty": 1,
+     "nm": 43
+    }
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 58,
+    "note": "largest of several; see bolts"
+   },
+   "order": "Pump: bolt B, then A. Alternator: bolt A, then B",
+   "care": "",
+   "src": "RM915E 14-141"
+  }
+ ],
+ "checks": [],
+ "drawings": [
+  "RM915E 14-150 to 14-173, 17-12 to 17-20",
+  "RM917E 14-1 to 14-33, 14-46 to 14-68",
+  "RM1088E 14-7 to 14-38 (3MZ-FE)"
+ ],
+ "doubts": [
+  "No single manual shows the whole order for the 2003 Sienna. This list joins three manuals; the join points (throttle body, VVT-i parts, lower mount bracket) are placed by hand.",
+  "In the car the control rod, starter, mounts and flex plate belong to the engine removal. They are kept here so that every piece in the book has a place.",
+  "Engine on a stand: most stands bolt to the rear face, so flex plate and rear parts go on after it leaves the stand.",
+  "Fastener counts marked with a note come from the 3MZ-FE or from search. Counts not stated in any manual are left out: lower timing cover bolts, idler bracket bolts, baffle plate bolts, EGR cooler fasteners.",
+  "RM917E fits the exhaust cam of each bank before the intake cam, and takes the intake cam out first.",
+  "The also field lists single pieces that belong to another unit file but move in the same step.",
+  "The bolts field repeats fasteners from the brackets file where one bolt serves two steps (alternator and power steering pump bolts are loosened for the belt and removed later)."
+ ],
+ "units": {
+  "pistons": [
+   15,
+   108
+  ],
+  "crank": [
+   16,
+   34
+  ],
+  "block": [
+   28,
+   94
+  ],
+  "oil_pump": [
+   13,
+   28
+  ],
+  "oil": [
+   21,
+   46
+  ],
+  "heads": [
+   28,
+   375
+  ],
+  "cams": [
+   14,
+   76
+  ],
+  "vvt": [
+   24,
+   58
+  ],
+  "timing": [
+   30,
+   42
+  ],
+  "valve_covers": [
+   13,
+   63
+  ],
+  "alternator": [
+   24,
+   38
+  ],
+  "starter": [
+   16,
+   18
+  ],
+  "ps_pump": [
+   29,
+   43
+  ],
+  "compressor": [
+   11,
+   13
+  ],
+  "throttle": [
+   17,
+   22
+  ],
+  "fuel": [
+   20,
+   60
+  ],
+  "intake_upper": [
+   25,
+   42
+  ],
+  "ignition": [
+   15,
+   90
+  ],
+  "cooling": [
+   25,
+   43
+  ],
+  "exhaust": [
+   12,
+   26
+  ],
+  "brackets": [
+   42,
+   60
+  ]
+ }
+}

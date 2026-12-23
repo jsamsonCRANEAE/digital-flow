@@ -2,7 +2,7 @@
 # Rebuild the web model from the Blender source. Needs Python with requirements.txt installed, and Node for npx.
 #   ./build.sh          geometry only (about a minute, including the removal order)
 #   ./build.sh views    also works out again where to stand for each part (about ten minutes, needed after moving parts)
-#   ./build.sh lab      also rebuilds the engine bench: every engine piece on its own
+#   ./build.sh lab      also rebuilds the engine bench from every assembly that passed inspection
 #   ./build.sh room     also re-bakes the workshop light in Cycles (about ten minutes on four cores)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -16,7 +16,7 @@ $PY blender/export_web.py
 $PY blender/service.py
 $PY blender/specs.py
 [ "${1:-}" = room ] && $PY blender/bake.py 96
-[ "${1:-}" = lab ] && $PY blender/lab/export.py
+[ "${1:-}" = lab ] && $PY blender/lab/export.py --inspected
 GT=${GLTF_TRANSFORM:-npx --yes @gltf-transform/cli@4}
 for n in van lift tools room lab; do [ -f blender/cache/$n.raw.glb ] && $GT meshopt blender/cache/$n.raw.glb blender/cache/$n.glb; done
 $PY - <<'PY'

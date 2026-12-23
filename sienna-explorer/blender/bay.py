@@ -8,7 +8,7 @@ clamps, grommets) follows the drawings Toyota publishes for the same V6 in the C
 from registry import *
 from cast import *
 from hardware import bellows, bolt, knurl, nut, screw, turn
-from engine import AC_, PS, PHO
+from engine import AC_, CYL_Y, PS, PHO, SHIFT, bank_of, bk
 from skin import value
 
 C_, B_, F_, L_, S_ = 'Cooling', 'Brakes', 'Fuel & exhaust', 'Electrical', 'Suspension & steering'
@@ -711,12 +711,13 @@ for q, r, c, ts in hr:
     lm += [loom(q, r, *c)] if c else []
     tape_ += bands(q, r, ts, 4, .012, 7)
 plugs = []
-for s, x, t, ys in ((-1, -.3496, -.263, (.230, .125, .020)), (1, .1356, .172, (.268, .163, .058))):      # a plug in the mouth of every coil: front bank from the trunk over the cover, rear bank straight across
-    for y in ys:
-        p, d = V(x, y, .7901), V(s * .866, 0, -.5)
-        way = [(t, y - .025, .838), (-.345, y - .026, .7890), (-.3680, y - .017, .7720)] if s < 0 else [(t, y, .800)]
-        run.append(pipe([*way, p + d * .0135], .0036, 5, smooth=False))
-        plugs.append((p, d, .013, .010, .015))
+trunk = {-1: catmull(np.array(hr[1][0]), 12), 1: catmull(np.array(hr[2][0]), 12)}
+for n, y in CYL_Y.items():      # a plug in the mouth of every coil, facing the timing end; its wire comes off the nearest trunk
+    s, d = bank_of(n), V(0, 1, 0)
+    p, up = bk(s, .3945, 0, y + .0393), V(s * .5, 0, .866)
+    t = trunk[s][np.linalg.norm(trunk[s] - (p + d * .030), axis=1).argmin()]
+    run.append(pipe([t, (t + p + d * .0125 + up * .018) / 2 + V(0, 0, .003), p + d * .0125 + up * .012, p + d * .0118 + up * .004, p + d * .0085], .0030, 5))
+    plugs.append((p, d, .013, .0080, .0095))
 plugs += [((-.395, .300, .7170), (.12, 0, 1), .016, .013, .016), ((-.5600, .665, .7000), (0, -.6, .5), .024, .016, .020), ((-.5050, -.400, .690), (-.6, -.7, -.1), .020, .014, .016), ((-.2550, -.2700, .660), (.1, .9, .3), .022, .016, .020), ((.3190, .1980, .8000), (-.8, .8, 0), .030, .022, .018), ((.3190, .1700, .8000), (-.8, .3, 0), .024, .022, .018)]
 pg = [conn(p, d, (0, 0, 1), w, t, L, wire=.001)[0] for p, d, w, t, L in plugs]
 hseat = [V(*p) + V(*d) / np.linalg.norm(d) * L * .62 + V(0, 0, t / 2) for p, d, w, t, L in plugs]

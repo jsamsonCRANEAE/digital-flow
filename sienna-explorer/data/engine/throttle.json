@@ -1,0 +1,330 @@
+{
+ "id": "throttle",
+ "name": "Throttle body",
+ "applies": "The 2003 Sienna has a cable throttle with a separate idle valve. No Toyota page for it was found, so this file mixes part listings (which parts it has) with the Camry pages (mounting, sensor, gasket).",
+ "pieces": [
+  {
+   "id": "body",
+   "name": "Throttle body",
+   "toyota": "Throttle body assy 22210-0A140",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Holds the air door that sets how much air the engine gets.",
+   "look": "Short thick aluminum tube with a round bore. Rear flange is square with a hole in each corner and meets the plenum. Front lip is round for the air hose. Two short pipe stubs below for warm coolant. No Toyota drawing of the Sienna part was found; shape is the usual cable throttle layout and needs an estimate label.",
+   "src": "via search: toyotapartsdeal.com and toyotapartsnow.com, 22210-0A140 listed for 2001-2003 Sienna 3.0L 1MZ-FE; mounting face from RM915E 10-17"
+  },
+  {
+   "id": "plate",
+   "name": "Throttle plate",
+   "toyota": "Throttle valve",
+   "qty": 1,
+   "sizes": [],
+   "material": "brass or aluminum disc",
+   "about": "Turns to let air in.",
+   "look": "Thin round disc that fills the bore, held in a slot in the shaft by two small screws. No Toyota drawing of the Sienna part was found; shape is the usual cable throttle layout and needs an estimate label.",
+   "src": "NCF209E EG-63 (plate and screws)"
+  },
+  {
+   "id": "plate_screw",
+   "name": "Plate screw",
+   "toyota": "Screw",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the plate to the shaft.",
+   "look": "Small flat-head screws, drawn side by side across the shaft.",
+   "src": "NCF209E EG-63"
+  },
+  {
+   "id": "shaft",
+   "name": "Throttle shaft",
+   "toyota": "Throttle shaft",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Carries the plate through the bore.",
+   "look": "Straight rod across the bore. The position sensor sits on one end and the cable wheel on the other. No Toyota drawing of the Sienna part was found; shape is the usual cable throttle layout and needs an estimate label.",
+   "src": "RM915E 10-17"
+  },
+  {
+   "id": "cable_lever",
+   "name": "Accelerator cable wheel",
+   "toyota": "Throttle lever",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel or plastic quadrant",
+   "about": "The gas pedal cable pulls it round.",
+   "look": "Part-round wheel with a groove for the cable and a hole for the cable end. No Toyota drawing of the Sienna part was found; shape is the usual cable throttle layout and needs an estimate label.",
+   "src": "via search: toyotapartsdeal.com and toyotapartsnow.com, 22210-0A140 listed for 2001-2003 Sienna 3.0L 1MZ-FE"
+  },
+  {
+   "id": "trans_lever",
+   "name": "Transmission cable wheel",
+   "toyota": "Throttle lever for the transmission cable",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Pulls a second cable that tells the gearbox how far the throttle is open.",
+   "look": "Smaller grooved wheel beside the first one. No Toyota drawing of the Sienna part was found; shape is the usual cable throttle layout and needs an estimate label.",
+   "src": "via search: toyotapartsdeal.com and toyotapartsnow.com, 22210-0A140 listed for 2001-2003 Sienna 3.0L 1MZ-FE (removal notes name an accelerator cable and a throttle cable)"
+  },
+  {
+   "id": "return_spring",
+   "name": "Return spring",
+   "toyota": "Return spring",
+   "qty": 1,
+   "sizes": [],
+   "material": "spring steel",
+   "about": "Snaps the plate shut when you lift your foot.",
+   "look": "Coil spring round the shaft next to the cable wheel. No Toyota drawing of the Sienna part was found; shape is the usual cable throttle layout and needs an estimate label.",
+   "src": "via search: toyotapartsdeal.com and toyotapartsnow.com, 22210-0A140 listed for 2001-2003 Sienna 3.0L 1MZ-FE"
+  },
+  {
+   "id": "stop_screw",
+   "name": "Idle stop screw",
+   "toyota": "Throttle stop screw",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Keeps the plate from jamming fully shut.",
+   "look": "Small set screw with a lock nut that the cable wheel rests on. No Toyota drawing of the Sienna part was found; shape is the usual cable throttle layout and needs an estimate label.",
+   "src": "via search: toyotapartsdeal.com and toyotapartsnow.com, 22210-0A140 listed for 2001-2003 Sienna 3.0L 1MZ-FE"
+  },
+  {
+   "id": "tps",
+   "name": "Throttle position sensor",
+   "toyota": "Throttle position sensor",
+   "qty": 1,
+   "sizes": [],
+   "material": "black plastic",
+   "about": "Tells the engine computer how far the plate is open.",
+   "look": "Round flat plastic disc on the end of the shaft with two ears, slotted holes and a square plug at the side.",
+   "src": "RM915E 10-17"
+  },
+  {
+   "id": "tps_screw",
+   "name": "Position sensor screw",
+   "toyota": "Set screw",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the sensor. Slots let you turn it to adjust.",
+   "look": "Small screws with washers.",
+   "src": "RM915E 10-17, 10-18"
+  },
+  {
+   "id": "isc_valve",
+   "name": "Idle air control valve",
+   "toyota": "Idle speed control valve 22270-0A060",
+   "qty": 1,
+   "sizes": [],
+   "material": "aluminum body, black plastic motor",
+   "about": "Lets a little air past the closed plate so the engine can idle.",
+   "look": "Small block bolted under or beside the bore with a square electric motor cap and plug. No Toyota drawing of the Sienna part was found; shape is the usual cable throttle layout and needs an estimate label.",
+   "src": "via search: toyotapartsdeal.com, 22270-20060 replaced by 22270-0A060, listed for the 2000-2003 Sienna"
+  },
+  {
+   "id": "isc_gasket",
+   "name": "Idle valve gasket",
+   "toyota": "Gasket",
+   "qty": 1,
+   "sizes": [],
+   "material": "rubber or paper",
+   "about": "Seals the idle valve.",
+   "look": "Thin shaped ring with two or more air holes. No Toyota drawing of the Sienna part was found; shape is the usual cable throttle layout and needs an estimate label.",
+   "src": "via search: toyotapartsdeal.com, 22270-20060 replaced by 22270-0A060, listed for the 2000-2003 Sienna"
+  },
+  {
+   "id": "body_gasket",
+   "name": "Throttle body gasket",
+   "toyota": "Throttle body gasket",
+   "qty": 1,
+   "sizes": [],
+   "material": "coated sheet",
+   "about": "Seals the throttle body to the plenum. New each time.",
+   "look": "Thin square plate with rounded corners, a big round hole, a hole in each corner and a small tab on one edge.",
+   "src": "RM915E 10-17"
+  },
+  {
+   "id": "body_bolt",
+   "name": "Throttle body bolt",
+   "toyota": "Bolt",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the throttle body.",
+   "look": "Long flange bolts.",
+   "src": "RM915E 10-17, 10-18"
+  },
+  {
+   "id": "body_nut",
+   "name": "Throttle body nut",
+   "toyota": "Nut",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the throttle body on two studs.",
+   "look": "Flange nuts.",
+   "src": "RM915E 10-17, 10-18"
+  },
+  {
+   "id": "body_stud",
+   "name": "Throttle body stud",
+   "toyota": "Stud bolt",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the throttle body with its two nuts.",
+   "look": "Studs in the plenum flange, at two of the four corners.",
+   "src": "RM915E 10-18 (2 bolts, 2 nuts)"
+  },
+  {
+   "id": "accel_cable",
+   "name": "Accelerator cable end",
+   "toyota": "Accelerator control cable 78180-08010 / -08030",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel cable in a black sleeve",
+   "about": "Runs from the gas pedal to the throttle.",
+   "look": "Show a short length with its bracket end. No Toyota drawing of the Sienna part was found; shape is the usual cable throttle layout and needs an estimate label.",
+   "src": "via search: toyotapartsdeal.com, 78180-08010 and 78180-08030 listed for the 2001-2003 Sienna"
+  }
+ ],
+ "take_apart": [
+  {
+   "do": "Unhook the accelerator cable and the transmission cable",
+   "pieces": [
+    "accel_cable",
+    "cable_lever",
+    "trans_lever"
+   ],
+   "tool": "by hand, wrench",
+   "care": "",
+   "src": "via search: toyotapartsdeal.com and toyotapartsnow.com, 22210-0A140 listed for 2001-2003 Sienna 3.0L 1MZ-FE"
+  },
+  {
+   "do": "Undo 2 bolts and 2 nuts; lift off the throttle body and gasket",
+   "pieces": [
+    "body_bolt",
+    "body_nut",
+    "body",
+    "body_gasket",
+    "body_stud"
+   ],
+   "tool": "12 mm socket",
+   "care": "Two warm-coolant hoses come off too",
+   "src": "RM915E 10-18"
+  },
+  {
+   "do": "Undo 2 screws and take off the position sensor",
+   "pieces": [
+    "tps_screw",
+    "tps"
+   ],
+   "tool": "screwdriver",
+   "care": "Mark its place first",
+   "src": "RM915E 10-18"
+  },
+  {
+   "do": "Take off the idle air control valve and gasket",
+   "pieces": [
+    "isc_valve",
+    "isc_gasket"
+   ],
+   "tool": "screwdriver",
+   "care": "",
+   "src": "via search: toyotapartsdeal.com, 22270-20060 replaced by 22270-0A060, listed for the 2000-2003 Sienna"
+  },
+  {
+   "do": "Look at the plate, shaft, spring and stop screw (teaching view)",
+   "pieces": [
+    "plate_screw",
+    "plate",
+    "return_spring",
+    "shaft",
+    "stop_screw"
+   ],
+   "tool": "",
+   "care": "Not a workshop step; the throttle body is replaced whole",
+   "src": "via search: toyotapartsdeal.com and toyotapartsnow.com, 22210-0A140 listed for 2001-2003 Sienna 3.0L 1MZ-FE"
+  }
+ ],
+ "put_together": [
+  {
+   "do": "Teaching view closes: shaft, spring, plate and stop screw go back",
+   "pieces": [
+    "shaft",
+    "return_spring",
+    "stop_screw",
+    "plate",
+    "plate_screw",
+    "cable_lever",
+    "trans_lever"
+   ],
+   "tool": "",
+   "care": "",
+   "src": "via search: toyotapartsdeal.com and toyotapartsnow.com, 22210-0A140 listed for 2001-2003 Sienna 3.0L 1MZ-FE"
+  },
+  {
+   "do": "Fit the idle air control valve with a new gasket",
+   "pieces": [
+    "isc_gasket",
+    "isc_valve"
+   ],
+   "tool": "screwdriver",
+   "care": "",
+   "src": "via search: toyotapartsdeal.com, 22270-20060 replaced by 22270-0A060, listed for the 2000-2003 Sienna"
+  },
+  {
+   "do": "Fit the position sensor turned 20 to 30 degrees, then turn it until it touches the shaft and tighten",
+   "pieces": [
+    "tps",
+    "tps_screw"
+   ],
+   "tool": "screwdriver, torque wrench",
+   "torque": {
+    "nm": 2.0
+   },
+   "care": "From the Camry throttle body; final setting uses a scan tool",
+   "src": "RM915E 10-19"
+  },
+  {
+   "do": "Fit a new gasket and the throttle body",
+   "pieces": [
+    "body_stud",
+    "body_gasket",
+    "body",
+    "body_bolt",
+    "body_nut"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 20
+   },
+   "care": "",
+   "src": "RM915E 10-19"
+  },
+  {
+   "do": "Hook up both cables",
+   "pieces": [
+    "accel_cable"
+   ],
+   "tool": "by hand",
+   "care": "",
+   "src": "via search: toyotapartsdeal.com and toyotapartsnow.com, 22210-0A140 listed for 2001-2003 Sienna 3.0L 1MZ-FE"
+  }
+ ],
+ "checks": [],
+ "drawings": [
+  "RM915E 10-17 to 10-19",
+  "NCF209E EG-63"
+ ],
+ "doubts": [
+  "IMPORTANT: the only throttle drawing on hand is the 2002 Camry electronic one, with a motor and no cable. Do not copy its motor housing.",
+  "Cable throttle on the 2003 Sienna: supported via search by listings for an accelerator cable (78180-08010, 78180-08030) and an idle speed control valve (22270-0A060), and by removal notes for throttle body 22210-0A140. No Toyota manual page was found.",
+  "Bore size, shaft size and idle valve screw count were not found.",
+  "Position sensor torque 2.0 N·m and body torque 20 N·m come from the Camry. Via search, one 1MZ-FE listing also gives 19.5 N·m; a 2002 Avalon listing gives 29 and an ES 300 listing gives 11.",
+  "Via search, one listing says four mounting bolts; the Camry has 2 bolts and 2 nuts."
+ ]
+}

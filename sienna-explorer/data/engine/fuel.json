@@ -1,0 +1,441 @@
+{
+ "id": "fuel",
+ "name": "Fuel rails, injectors and lower intake manifold",
+ "applies": "RM915E and NCF209E show the 2002 Camry 1MZ-FE without VVT-i. The Sienna layout is expected to be the same style; injector part number differs.",
+ "pieces": [
+  {
+   "id": "manifold",
+   "name": "Lower intake manifold",
+   "toyota": "Intake manifold",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Splits the air to the six intake ports and holds the injectors.",
+   "look": "Low flat casting lying in the V. Six round openings on top in one zigzag row (alternating left and right), three feet down each side to the heads. Bolt ears along both sides. A coolant channel with a pipe stub crosses at the rear and joins both heads.",
+   "src": "RM915E 14-154; NCF209E EG-64"
+  },
+  {
+   "id": "gasket_1",
+   "name": "Manifold gasket, one side",
+   "toyota": "Intake manifold to head gasket No. 1",
+   "qty": 1,
+   "sizes": [],
+   "material": "thin steel with rubber coated edge",
+   "about": "Seals ports and coolant to the head. New each time.",
+   "look": "Long narrow plate with three rounded triangle holes for the ports, a squarish coolant hole at each end and small bolt holes.",
+   "src": "RM915E 14-154; NCF209E EG-64"
+  },
+  {
+   "id": "gasket_2",
+   "name": "Manifold gasket, other side",
+   "toyota": "Intake manifold to head gasket No. 2",
+   "qty": 1,
+   "sizes": [],
+   "material": "thin steel with rubber coated edge",
+   "about": "Seals the other head. New each time.",
+   "look": "Same style, mirrored; do not mix the two up.",
+   "src": "RM915E 14-154; NCF209E EG-64"
+  },
+  {
+   "id": "manifold_bolt",
+   "name": "Manifold bolt",
+   "toyota": "Bolt",
+   "qty": 9,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the manifold.",
+   "look": "Flange bolts in two lengths.",
+   "src": "RM915E 14-198, 14-203; RM915E 14-154"
+  },
+  {
+   "id": "manifold_nut",
+   "name": "Manifold nut",
+   "toyota": "Nut",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the manifold on two studs.",
+   "look": "Flange nuts.",
+   "src": "RM915E 14-198, 14-203"
+  },
+  {
+   "id": "manifold_washer",
+   "name": "Plate washer",
+   "toyota": "Plate washer",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Under the two nuts.",
+   "look": "Flat round washer.",
+   "src": "RM915E 14-203"
+  },
+  {
+   "id": "plenum_stud",
+   "name": "Plenum stud",
+   "toyota": "Stud bolt",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the plenum with its two nuts.",
+   "look": "Upright studs, one at each end of the top flange.",
+   "src": "RM915E 14-154 (two plenum nuts, dashed to the two ends of the flange)"
+  },
+  {
+   "id": "rail_1",
+   "name": "Fuel rail No. 1",
+   "toyota": "Fuel delivery pipe sub-assy",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel or aluminum tube",
+   "about": "Feeds three injectors.",
+   "look": "Straight round tube with three cups underneath, mounting feet with bolt holes, and a threaded round end at the rear.",
+   "src": "RM915E 11-57"
+  },
+  {
+   "id": "rail_2",
+   "name": "Fuel rail No. 2",
+   "toyota": "Fuel delivery pipe No. 2",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel or aluminum tube",
+   "about": "Feeds the other three injectors.",
+   "look": "Same style as No. 1, for the other bank.",
+   "src": "RM915E 11-57"
+  },
+  {
+   "id": "rail_bolt",
+   "name": "Rail bolt",
+   "toyota": "Bolt",
+   "qty": 4,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the rails, two per rail.",
+   "look": "Flange bolts.",
+   "src": "RM915E 11-57, 11-58"
+  },
+  {
+   "id": "rail_spacer",
+   "name": "Rail spacer",
+   "toyota": "Spacer No. 1",
+   "qty": 4,
+   "sizes": [],
+   "material": "plastic or aluminum",
+   "about": "Sit between rail feet and manifold.",
+   "look": "Short hollow post with a step.",
+   "src": "RM915E 11-57"
+  },
+  {
+   "id": "injector",
+   "name": "Fuel injector",
+   "toyota": "Fuel injector assy",
+   "qty": 6,
+   "sizes": [
+    {
+     "label": "Spray holes in the tip",
+     "value": "12",
+     "unit": "",
+     "kind": "nominal",
+     "src": "NCF209E EG-67"
+    },
+    {
+     "label": "Resistance at 20 C",
+     "value": "13.4-14.2",
+     "unit": "ohm",
+     "kind": "standard",
+     "src": "RM915E 11-55"
+    }
+   ],
+   "material": "steel body, plastic plug",
+   "about": "Electric valve that sprays fuel at each intake port.",
+   "look": "Slim stepped cylinder, about 6 to 7 times longer than its tip is wide. Round inlet at the top with a tiny screen, plastic plug angled upward near the top, fat middle for the coil, narrow tip with 12 tiny holes.",
+   "src": "RM915E 11-57; NCF209E EG-67"
+  },
+  {
+   "id": "injector_oring",
+   "name": "Injector O-ring",
+   "toyota": "O-ring",
+   "qty": 6,
+   "sizes": [],
+   "material": "rubber",
+   "about": "Seals the injector in the rail. New each time.",
+   "look": "Small ring at the top of the injector.",
+   "src": "RM915E 11-57, 11-50"
+  },
+  {
+   "id": "injector_grommet",
+   "name": "Injector grommet",
+   "toyota": "Grommet",
+   "qty": 6,
+   "sizes": [],
+   "material": "rubber",
+   "about": "Cushions the injector under the rail.",
+   "look": "Short thick ring just below the O-ring.",
+   "src": "RM915E 11-57, 11-50"
+  },
+  {
+   "id": "injector_insulator",
+   "name": "Injector insulator",
+   "toyota": "Injector vibration insulator",
+   "qty": 6,
+   "sizes": [],
+   "material": "rubber",
+   "about": "Seals and cushions the tip in the manifold.",
+   "look": "Thick ring round the tip.",
+   "src": "RM915E 11-57, 11-50"
+  },
+  {
+   "id": "crossover",
+   "name": "Crossover pipe",
+   "toyota": "Fuel pipe sub-assy No. 1",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel tube",
+   "about": "Brings fuel in and joins the two rails at the rear.",
+   "look": "Bent steel tube with a round banjo eye on each end, a small bracket with one bolt hole, and a long tail to the fuel line.",
+   "src": "RM915E 11-57, 11-58"
+  },
+  {
+   "id": "crossover_bolt",
+   "name": "Crossover bracket bolt",
+   "toyota": "Bolt",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the pipe to the manifold.",
+   "look": "Flange bolt.",
+   "src": "RM915E 11-57, 11-59"
+  },
+  {
+   "id": "damper",
+   "name": "Pulsation damper",
+   "toyota": "Fuel pressure pulsation damper assy",
+   "qty": 1,
+   "sizes": [],
+   "material": "plated steel",
+   "about": "Smooths out pressure pulses; also acts as the hollow bolt for one rail.",
+   "look": "Round fat cap with a hex and a hollow threaded end.",
+   "src": "RM915E 11-57"
+  },
+  {
+   "id": "union_bolt",
+   "name": "Union bolt",
+   "toyota": "Union bolt",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hollow bolt that joins the pipe to the other rail.",
+   "look": "Hex bolt with a drilled center and a cross hole.",
+   "src": "RM915E 11-57"
+  },
+  {
+   "id": "union_gasket",
+   "name": "Fuel union gasket",
+   "toyota": "Gasket",
+   "qty": 4,
+   "sizes": [],
+   "material": "soft metal",
+   "about": "Seal both sides of each banjo eye. New each time.",
+   "look": "Flat rings, two per joint.",
+   "src": "RM915E 11-57, 11-59"
+  }
+ ],
+ "take_apart": [
+  {
+   "do": "Let the fuel pressure out first",
+   "pieces": [],
+   "tool": "",
+   "care": "Fire risk. This is done before the plenum comes off",
+   "src": "RM915E 11-49"
+  },
+  {
+   "do": "Unscrew the pulsation damper and the union bolt with their 4 gaskets",
+   "pieces": [
+    "damper",
+    "union_bolt",
+    "union_gasket"
+   ],
+   "tool": "wrench",
+   "care": "Catch the fuel",
+   "src": "RM915E 11-58"
+  },
+  {
+   "do": "Undo the bracket bolt and take off the crossover pipe",
+   "pieces": [
+    "crossover_bolt",
+    "crossover"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 11-58"
+  },
+  {
+   "do": "Undo the rail bolts and lift each rail with its injectors",
+   "pieces": [
+    "rail_bolt",
+    "rail_1",
+    "rail_2",
+    "rail_spacer"
+   ],
+   "tool": "socket",
+   "care": "Pull both ends up evenly",
+   "src": "RM915E 11-58"
+  },
+  {
+   "do": "Twist and pull the injectors out of the rails",
+   "pieces": [
+    "injector",
+    "injector_insulator",
+    "injector_grommet",
+    "injector_oring"
+   ],
+   "tool": "by hand",
+   "care": "Turn back and forth as you pull",
+   "src": "RM915E 11-58"
+  },
+  {
+   "do": "Undo 9 bolts and 2 nuts, lift off the manifold and both gaskets",
+   "pieces": [
+    "manifold_bolt",
+    "manifold_nut",
+    "manifold_washer",
+    "manifold",
+    "plenum_stud",
+    "gasket_1",
+    "gasket_2"
+   ],
+   "tool": "12 mm socket",
+   "care": "In the workshop the manifold usually comes off with rails still on",
+   "src": "RM915E 14-198"
+  }
+ ],
+ "put_together": [
+  {
+   "do": "Lay on both new gaskets and the manifold; tighten in order in several passes",
+   "pieces": [
+    "gasket_1",
+    "gasket_2",
+    "plenum_stud",
+    "manifold",
+    "manifold_bolt",
+    "manifold_washer",
+    "manifold_nut"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 15
+   },
+   "order": "Numbered from the front of the engine to the rear: right side 8, 4, 2, 6, 10; left side 9, 5, 1, 3, 7, 11",
+   "care": "Then retighten the water outlet to 15",
+   "src": "RM915E 14-203"
+  },
+  {
+   "do": "Put a new insulator, grommet and O-ring on each injector and twist them into the rails",
+   "pieces": [
+    "injector",
+    "injector_insulator",
+    "injector_grommet",
+    "injector_oring",
+    "rail_1",
+    "rail_2"
+   ],
+   "tool": "by hand",
+   "seal": "Light coat of gasoline or spindle oil on the O-ring, never engine oil",
+   "care": "Injectors must turn freely; if not, the O-ring is pinched",
+   "src": "RM915E 11-58, 11-50"
+  },
+  {
+   "do": "Set the spacers and bolt on the rails",
+   "pieces": [
+    "rail_spacer",
+    "rail_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 10
+   },
+   "care": "Check again that each injector turns",
+   "src": "RM915E 11-58"
+  },
+  {
+   "do": "Fit the crossover pipe with new gaskets, damper and union bolt",
+   "pieces": [
+    "crossover",
+    "union_gasket",
+    "damper",
+    "union_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 33
+   },
+   "care": "",
+   "src": "RM915E 11-59"
+  },
+  {
+   "do": "Bolt the pipe bracket to the manifold",
+   "pieces": [
+    "crossover_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 20
+   },
+   "care": "",
+   "src": "RM915E 11-59"
+  }
+ ],
+ "checks": [
+  {
+   "what": "Injector resistance",
+   "how": "Ohmmeter across the two pins at 20 C",
+   "standard": "13.4-14.2",
+   "limit": "",
+   "unit": "ohm",
+   "src": "RM915E 11-55"
+  },
+  {
+   "what": "Spray amount",
+   "how": "15 seconds into a measuring glass",
+   "standard": "60-73",
+   "limit": "difference 13 or less",
+   "unit": "cm3",
+   "src": "RM915E 11-56"
+  },
+  {
+   "what": "Leak",
+   "how": "Drops from a closed injector",
+   "standard": "",
+   "limit": "1 drop per 12 minutes",
+   "unit": "",
+   "src": "RM915E 11-56"
+  },
+  {
+   "what": "Fuel pressure",
+   "how": "Gauge in the fuel line",
+   "standard": "304-343",
+   "limit": "",
+   "unit": "kPa",
+   "src": "RM915E 11-53"
+  },
+  {
+   "what": "Manifold flatness",
+   "how": "Straight edge and feeler gauge (3MZ-FE)",
+   "standard": "",
+   "limit": "0.15 plenum side, 0.08 head side",
+   "unit": "mm",
+   "src": "RM1087E 03-12"
+  }
+ ],
+ "drawings": [
+  "RM915E 11-49 to 11-59",
+  "RM915E 14-154, 14-198, 14-203",
+  "NCF209E EG-64, EG-66, EG-67"
+ ],
+ "doubts": [
+  "Via search: the 2003 Sienna injector is Toyota 23209-20020, later 23209-0A010 (23250-20020 family). Its number of spray holes was not confirmed; 12 is from the 2002 Camry.",
+  "No outside size is printed for injector, rails or manifold. The six openings must match the head ports in heads.json.",
+  "Rail bolts: the text says 2 bolts and the drawing shows two bolts for each rail, so 4 bolts and 4 spacers are used here.",
+  "Which gasket (No. 1 or No. 2) goes on which head is not stated.",
+  "Right and left in the tightening order are read from the drawing, taking the front of the engine to be the end with the water outlet."
+ ]
+}

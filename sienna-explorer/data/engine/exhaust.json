@@ -1,0 +1,303 @@
+{
+ "id": "exhaust",
+ "name": "Exhaust manifolds",
+ "applies": "RM915E and NCF209E show the 2002 Camry 1MZ-FE. Parts listings for the 2003 Sienna show the same style: right manifold sub-assembly and left converter sub-assembly No. 2.",
+ "pieces": [
+  {
+   "id": "manifold_rh",
+   "name": "Right exhaust manifold with converter",
+   "toyota": "Exhaust manifold sub-assy RH 17104-20030",
+   "qty": 1,
+   "sizes": [],
+   "material": "stainless steel",
+   "about": "Collects exhaust from the rear bank (cylinders 1, 3, 5) and cleans it in a built-in converter.",
+   "look": "Pressed and welded. Flat flange with 3 round ports in a row and 6 nut holes (3 above, 3 below), edges bent up as ribs. The runners merge near the middle into a fat upright can that narrows to a two-hole flange. Sensor on top in the middle; a two-hole pad for the EGR pipe on the Camry.",
+   "src": "RM915E 14-155; NCF209E EG-64"
+  },
+  {
+   "id": "manifold_lh",
+   "name": "Left exhaust manifold with converter",
+   "toyota": "Exhaust manifold converter sub-assy No. 2 25052-20110",
+   "qty": 1,
+   "sizes": [],
+   "material": "stainless steel",
+   "about": "Same job for the front bank (cylinders 2, 4, 6).",
+   "look": "Same flange with 6 nut holes. One curved log runs to the rear end and turns down into a slightly tilted can, with a cone and a two-hole flange at the bottom. A small arm for the stay sticks out by the flange. Sensor on the side of the can, near the top.",
+   "src": "RM915E 14-155; NCF209E EG-64"
+  },
+  {
+   "id": "catalyst",
+   "name": "Converter honeycomb",
+   "toyota": "Three-way catalytic converter core",
+   "qty": 2,
+   "sizes": [],
+   "material": "very thin metal foil honeycomb with precious metal coating",
+   "about": "Turns harmful gases into harmless ones.",
+   "look": "Round block of very fine square or wavy channels filling the can. Only seen in a cutaway.",
+   "src": "NCF209E EG-64"
+  },
+  {
+   "id": "gasket_rh",
+   "name": "Right manifold gasket",
+   "toyota": "Exhaust manifold to head gasket",
+   "qty": 1,
+   "sizes": [],
+   "material": "layered steel",
+   "about": "Seals the right ports. New each time.",
+   "look": "One wavy strip with 3 round holes and 6 stud holes.",
+   "src": "RM915E 14-155"
+  },
+  {
+   "id": "gasket_lh",
+   "name": "Left manifold gasket",
+   "toyota": "Exhaust manifold to head gasket LH",
+   "qty": 1,
+   "sizes": [],
+   "material": "layered steel",
+   "about": "Seals the left ports. New each time.",
+   "look": "Same idea, 3 round holes and stud holes that match the manifold flange, small folded tab at the middle of one edge.",
+   "src": "RM915E 14-155"
+  },
+  {
+   "id": "manifold_nut",
+   "name": "Manifold nut",
+   "toyota": "Nut",
+   "qty": 12,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the manifolds, six each.",
+   "look": "Flange nuts on the head studs.",
+   "src": "RM915E 14-155, 14-166; NCF209E EG-64"
+  },
+  {
+   "id": "af_sensor",
+   "name": "Air-fuel ratio sensor",
+   "toyota": "Air fuel ratio sensor",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel, with a wire",
+   "about": "Tells the engine computer if the mix is rich or lean. One per bank, ahead of the converter.",
+   "look": "Hex steel body with a vented tip inside the pipe, long ribbed sleeve and a wire with a square plug.",
+   "src": "NCF209E EG-64"
+  },
+  {
+   "id": "shield_lh",
+   "name": "Left manifold heat shield",
+   "toyota": "Exhaust manifold heat insulator No. 2",
+   "qty": 1,
+   "sizes": [],
+   "material": "pressed aluminized steel",
+   "about": "Keeps heat off the radiator side.",
+   "look": "Domed curved sheet cover, about twice as long as it is tall, with three pressed slots near the lower edge, a bolt hole on top and bolt dimples at both lower corners.",
+   "src": "RM915E 14-155"
+  },
+  {
+   "id": "shield_bolt",
+   "name": "Shield bolt",
+   "toyota": "Bolt",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the shield.",
+   "look": "Small flange bolts with wide heads, one on top.",
+   "src": "RM915E 14-155; count from RM1087E 14-35 (3MZ-FE)"
+  },
+  {
+   "id": "stay_lh",
+   "name": "Left manifold stay",
+   "toyota": "Manifold stay No. 2",
+   "qty": 1,
+   "sizes": [],
+   "material": "pressed steel",
+   "about": "Props the bottom of the left converter on the gearbox.",
+   "look": "Bent sheet bracket with an open box shape and two holes.",
+   "src": "RM915E 14-155"
+  },
+  {
+   "id": "stay_bolt",
+   "name": "Stay bolt",
+   "toyota": "Bolt",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the stay.",
+   "look": "Flange bolt.",
+   "src": "RM915E 14-155"
+  },
+  {
+   "id": "stay_nut",
+   "name": "Stay nut",
+   "toyota": "Nut",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the stay.",
+   "look": "Flange nut.",
+   "src": "RM915E 14-155"
+  }
+ ],
+ "take_apart": [
+  {
+   "do": "Unplug both air-fuel ratio sensors and undo the front pipe below",
+   "pieces": [
+    "af_sensor"
+   ],
+   "tool": "sensor socket",
+   "care": "Exhaust must be cold",
+   "src": "RM915E 14-159, 15-8"
+  },
+  {
+   "do": "Undo 6 nuts in turn and lift off the right manifold and gasket",
+   "pieces": [
+    "manifold_nut",
+    "manifold_rh",
+    "gasket_rh"
+   ],
+   "tool": "14 mm socket",
+   "care": "Heavy; the converter is part of it",
+   "src": "RM915E 14-164"
+  },
+  {
+   "do": "Undo the bolt and nut and take off the stay",
+   "pieces": [
+    "stay_bolt",
+    "stay_nut",
+    "stay_lh"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 14-164"
+  },
+  {
+   "do": "Undo the shield bolts and take off the shield",
+   "pieces": [
+    "shield_bolt",
+    "shield_lh"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 14-164"
+  },
+  {
+   "do": "Undo 6 nuts in turn and lift off the left manifold and gasket",
+   "pieces": [
+    "manifold_nut",
+    "manifold_lh",
+    "gasket_lh"
+   ],
+   "tool": "14 mm socket",
+   "care": "",
+   "src": "RM915E 14-164"
+  },
+  {
+   "do": "Look inside the converters (teaching view)",
+   "pieces": [
+    "catalyst"
+   ],
+   "tool": "",
+   "care": "The core never comes out in real life",
+   "src": "NCF209E EG-64"
+  }
+ ],
+ "put_together": [
+  {
+   "do": "Teaching view closes",
+   "pieces": [
+    "catalyst"
+   ],
+   "tool": "",
+   "care": "",
+   "src": "NCF209E EG-64"
+  },
+  {
+   "do": "Fit a new gasket and the left manifold",
+   "pieces": [
+    "gasket_lh",
+    "manifold_lh",
+    "manifold_nut"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 49
+   },
+   "care": "",
+   "src": "RM915E 14-166"
+  },
+  {
+   "do": "Fit the shield",
+   "pieces": [
+    "shield_lh",
+    "shield_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.5
+   },
+   "care": "",
+   "src": "RM915E 14-166"
+  },
+  {
+   "do": "Fit the stay",
+   "pieces": [
+    "stay_lh",
+    "stay_bolt",
+    "stay_nut"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 34
+   },
+   "care": "",
+   "src": "RM915E 14-166"
+  },
+  {
+   "do": "Fit a new gasket and the right manifold; tighten in order, several passes",
+   "pieces": [
+    "gasket_rh",
+    "manifold_rh",
+    "manifold_nut"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 49
+   },
+   "order": "Outer side of the engine, looking at the manifold with the converter hanging down: 1 upper middle, 2 lower right of middle, 3 lower right, 4 upper left, 5 lower left, 6 upper right",
+   "care": "",
+   "src": "RM915E 14-166"
+  },
+  {
+   "do": "Plug in both sensors",
+   "pieces": [
+    "af_sensor"
+   ],
+   "tool": "by hand",
+   "care": "",
+   "src": "RM915E 14-166"
+  }
+ ],
+ "checks": [
+  {
+   "what": "Manifold flange flatness",
+   "how": "Straight edge and feeler gauge (3MZ-FE)",
+   "standard": "",
+   "limit": "0.50",
+   "unit": "mm",
+   "src": "RM1087E 03-12"
+  }
+ ],
+ "drawings": [
+  "RM915E 14-155, 14-164, 14-166, 15-7 to 15-9",
+  "NCF209E EG-64",
+  "RM1087E 14-20, 14-23, 14-35 to 14-42 (3MZ-FE)"
+ ],
+ "doubts": [
+  "Via search: Sienna numbers 17104-20030 (right) and 25052-20110, 25052-20020 or 25052-20100 (left, depends on year and seller).",
+  "Shield bolt count (2) is from the 3MZ-FE text; the 1MZ-FE text gives no count and its shield drawing shows three hole positions.",
+  "The Camry drawing shows no separate shield for the right manifold. The 3MZ-FE has one (No. 1, 3 bolts, 9.0 N·m) and a right stay (34 N·m). Not confirmed for the Sienna.",
+  "The pad for the EGR pipe on the right manifold belongs to the Camry; see intake_upper for the open EGR question.",
+  "Sensor torque: 44 N·m is given for the oxygen sensors in the front pipe (RM915E 15-9), none was found for the two sensors in the manifolds.",
+  "Via search: the 1998-2003 Sienna has two upstream air-fuel sensors and one downstream oxygen sensor in the front pipe. The front pipe is not part of the engine model; it bolts on with 62 N·m at each converter (RM915E 15-9).",
+  "No outside sizes are printed. Port spacing must match the heads.",
+  "Color: bare stainless turns straw, blue and brown with heat; Toyota gives no color."
+ ]
+}

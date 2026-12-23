@@ -2,7 +2,7 @@
 from registry import *
 from cast import *
 from hardware import *
-from engine import COLL, DX, DZ
+from engine import COLL, DX, DZ, FEED, SHIFT
 
 TRF, TRR, WB = 1.565 / 2, 1.610 / 2, 2.900    # published track widths and wheelbase
 RT = (.70 * .205 * 2 + 15 * .0254) / 2        # 205/70R15 -> 334 mm radius
@@ -612,7 +612,8 @@ X('fuel_filler', 'Fuel filler neck', [
     (U([cyl(cp[i], cp[i] + (cp[i + 1] - cp[i]) / np.linalg.norm(cp[i + 1] - cp[i]) * .010, .0228, n=16) + box(cp[i] + V(.004, .0240, .003), (.012, .008, .010)) for i in (18, 22)]), 'steel'),
     (U(turn([(0, 0), (.0290, 0), (.0290, .0110), (.0265, .0135), (0, .0135)], FM, fd, 18), place(rbox((0, 0, .0190), (.046, .010, .013), .003, 6), FM, frame(fd))), 'plastic')], (.10, .60, .10), fn='Runs from the filler door to the tank.',
   seats={0: [cp[i] + V(.004, .0280, .003) for i in (18, 22)], 1: mouth})
-X('fuel_lines', 'Fuel lines', [(U(pipe([(1.785, .36, .372), (1.71, .21, .374), (1.60, .147, .373), (.62, .147, .381), (.533, .110, .383), (.492, .045, .410), (.455, -.08, .428), (.392, -.150, .462), (.336, -.20, .52), (.3292, -.190, .585), (.31, -.16, .72), (.17, -.075, .80), (.02, -.050, .822), (-.023, .0, .818)], .0042, 7, 3), pipe([(1.795, .35, .372), (1.73, .195, .374), (1.60, .135, .373), (.63, .135, .381), (.562, .094, .383), (.508, .040, .416), (.470, -.08, .452), (.398, -.135, .497), (.337, -.180, .541), (.3285, -.177, .585), (.305, -.145, .72)], .0034, 6, 3)), 'steel')], (0, 0, .25), fn='Carry fuel forward to the injectors and vapor back.', note='Routing is estimated.')
+FEED_ = FEED[-1] + SHIFT                                         # where the engine's own fuel pipe ends
+X('fuel_lines', 'Fuel lines', [(U(pipe([(1.785, .36, .372), (1.71, .21, .374), (1.60, .147, .373), (.62, .147, .381), (.533, .110, .383), (.492, .045, .410), (.455, -.08, .428), (.392, -.150, .462), (.336, -.20, .52), (.3292, -.190, .585), (.31, -.16, .72), (.17, -.075, .80), (.03, -.104, .806), (-.075, -.122, .799), (-.124, -.112, .7955), FEED_ + (0, -.024, 0), FEED_], .0042, 7, 3), pipe([(1.795, .35, .372), (1.73, .195, .374), (1.60, .135, .373), (.63, .135, .381), (.562, .094, .383), (.508, .040, .416), (.470, -.08, .452), (.398, -.135, .497), (.337, -.180, .541), (.3285, -.177, .585), (.305, -.145, .72)], .0034, 6, 3)), 'steel')], (0, 0, .25), fn='Carry fuel forward to the injectors and vapor back.', note='Routing is estimated.')
 # canister: ribbed plastic box with a lid seam, three hose ports, held in a steel bracket
 KC = V(2.98, -.02, .415)
 kb = [KC + V(x, y, -.0415) for x, y in ((-.070, -.0890), (.070, -.0890), (0, .0890))]

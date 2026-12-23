@@ -1,0 +1,556 @@
+{
+ "id": "intake_upper",
+ "name": "Plenum and flap valve",
+ "applies": "RM915E and NCF209E show the 2002 Camry 1MZ-FE. The Sienna plenum was not found in any manual; it may differ in outline because its throttle body is different.",
+ "pieces": [
+  {
+   "id": "engine_cover",
+   "name": "Engine cover",
+   "toyota": "V-bank cover",
+   "qty": 1,
+   "sizes": [],
+   "material": "dark gray or black molded plastic",
+   "about": "Dresses the top of the engine.",
+   "look": "Slightly domed rectangular plastic lid with fine ribs across it, an oval badge near the middle and two bolt holes. Two hidden clips underneath. The Camry drawing has V6 lettering.",
+   "src": "RM915E 14-150, 14-157"
+  },
+  {
+   "id": "engine_cover_nut",
+   "name": "Engine cover nut",
+   "toyota": "Nut",
+   "qty": 2,
+   "sizes": [
+    {
+     "label": "Hex key size",
+     "value": "5",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM915E 14-157"
+    }
+   ],
+   "material": "steel",
+   "about": "Hold the cover.",
+   "look": "Small cap nut with a hex socket.",
+   "src": "RM915E 14-150, 14-157"
+  },
+  {
+   "id": "plenum",
+   "name": "Plenum",
+   "toyota": "Intake air surge tank",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Air box above the engine. Six curved pipes carry air down to the lower manifold.",
+   "look": "Wide ribbed box at the back with six long curved runners sweeping forward and down side by side to one long flange. Throttle flange with four holes at the gearbox end. Rectangular opening with four studs at the other end for the flap valve.",
+   "src": "RM915E 14-154; NCF209E EG-63"
+  },
+  {
+   "id": "plenum_gasket",
+   "name": "Plenum gasket",
+   "toyota": "Air surge tank to intake manifold gasket",
+   "qty": 1,
+   "sizes": [],
+   "material": "coated steel",
+   "about": "Seals plenum to lower manifold. New each time.",
+   "look": "Thin wavy plate with six round holes in a zigzag row and bolt holes at the edges.",
+   "src": "RM915E 14-154"
+  },
+  {
+   "id": "plenum_bolt",
+   "name": "Plenum bolt",
+   "toyota": "Bolt",
+   "qty": 2,
+   "sizes": [
+    {
+     "label": "Hex key size",
+     "value": "8",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM915E 14-144"
+    }
+   ],
+   "material": "steel",
+   "about": "Hold the plenum.",
+   "look": "Long flange bolts with a round head and hex socket.",
+   "src": "RM915E 14-154, 14-144"
+  },
+  {
+   "id": "plenum_nut",
+   "name": "Plenum nut",
+   "toyota": "Nut",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the plenum on two studs.",
+   "look": "Flange nuts.",
+   "src": "RM915E 14-154, 14-144"
+  },
+  {
+   "id": "acis_valve",
+   "name": "Intake flap valve",
+   "toyota": "Intake air control valve assy",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum frame, thin metal flap",
+   "about": "Flap in the wall that divides the plenum. Closed makes the air path long for low speed pull; open makes it short for high speed.",
+   "look": "Rectangular frame that slides into the plenum, with a round-cornered flap on a shaft across the middle. Outer cover plate with four holes and ribs.",
+   "src": "RM915E 13-2, 13-4; NCF209E EG-63"
+  },
+  {
+   "id": "acis_actuator",
+   "name": "Flap actuator",
+   "toyota": "Actuator for ACIS",
+   "qty": 1,
+   "sizes": [],
+   "material": "pressed steel, plated",
+   "about": "Vacuum can that turns the flap.",
+   "look": "Round saucer-shaped can on a small bracket, rod with a link to the flap shaft, hose nipple on top.",
+   "src": "RM915E 13-2, 13-4"
+  },
+  {
+   "id": "acis_gasket",
+   "name": "Flap valve gasket",
+   "toyota": "Gasket",
+   "qty": 1,
+   "sizes": [],
+   "material": "coated sheet",
+   "about": "Seals the flap valve. New each time.",
+   "look": "Thin frame-shaped gasket.",
+   "src": "RM915E 13-4"
+  },
+  {
+   "id": "acis_nut",
+   "name": "Flap valve nut",
+   "toyota": "Nut",
+   "qty": 4,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the flap valve.",
+   "look": "Flange nuts.",
+   "src": "RM915E 13-4"
+  },
+  {
+   "id": "acis_vsv",
+   "name": "Flap solenoid valve",
+   "toyota": "VSV for ACIS",
+   "qty": 1,
+   "sizes": [],
+   "material": "black plastic",
+   "about": "Electric valve that sends vacuum to the actuator.",
+   "look": "Small box with a plug, two hose nipples and a round filter cap.",
+   "src": "RM915E 13-3; RM915E 14-172"
+  },
+  {
+   "id": "vacuum_tank",
+   "name": "Vacuum tank",
+   "toyota": "Vacuum surge tank",
+   "qty": 1,
+   "sizes": [],
+   "material": "black plastic",
+   "about": "Stores vacuum so the flap can move at full throttle.",
+   "look": "Small sealed can with one or two nipples and a check valve.",
+   "src": "RM915E 14-172"
+  },
+  {
+   "id": "stay_1",
+   "name": "Plenum stay",
+   "toyota": "Surge tank stay No. 1",
+   "qty": 1,
+   "sizes": [],
+   "material": "pressed steel",
+   "about": "Props the back of the plenum on the head.",
+   "look": "Long narrow bent strip with one hole at each end.",
+   "src": "RM915E 14-154"
+  },
+  {
+   "id": "stay_bolt",
+   "name": "Stay bolt",
+   "toyota": "Bolt",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the stay.",
+   "look": "Short flange bolts.",
+   "src": "RM915E 14-154, 14-149"
+  },
+  {
+   "id": "egr_valve",
+   "name": "EGR valve",
+   "toyota": "EGR valve assy",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast iron or aluminum base, steel vacuum can",
+   "about": "Lets a little exhaust back into the intake to cool the burn.",
+   "look": "Round saucer can with a plug on top, on a heavy base with three studs. Camry part. Whether the 2003 Sienna has it is not confirmed.",
+   "src": "RM915E 12-19"
+  },
+  {
+   "id": "egr_valve_gasket",
+   "name": "EGR valve gasket",
+   "toyota": "Gasket",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Seals the EGR valve.",
+   "look": "Thin metal plate. Camry part. Whether the 2003 Sienna has it is not confirmed.",
+   "src": "RM915E 12-19"
+  },
+  {
+   "id": "egr_valve_nut",
+   "name": "EGR valve nut",
+   "toyota": "Nut",
+   "qty": 3,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the EGR valve.",
+   "look": "Flange nuts. Camry part. Whether the 2003 Sienna has it is not confirmed.",
+   "src": "RM915E 12-19"
+  },
+  {
+   "id": "egr_pipe_2",
+   "name": "EGR pipe No. 2",
+   "toyota": "EGR pipe sub-assy No. 2",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel tube",
+   "about": "Carries cooled exhaust up to the valve.",
+   "look": "Zigzag bent steel tube with an oval two-hole flange at each end. Camry part. Whether the 2003 Sienna has it is not confirmed.",
+   "src": "RM915E 14-154"
+  },
+  {
+   "id": "egr_pipe_2_gasket",
+   "name": "EGR pipe No. 2 gasket",
+   "toyota": "Gasket",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Seal the pipe ends.",
+   "look": "Small two-hole gasket. Camry part. Whether the 2003 Sienna has it is not confirmed.",
+   "src": "RM915E 14-154"
+  },
+  {
+   "id": "egr_pipe_2_nut",
+   "name": "EGR pipe No. 2 nut",
+   "toyota": "Nut",
+   "qty": 4,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the pipe, two per end.",
+   "look": "Flange nuts. Camry part. Whether the 2003 Sienna has it is not confirmed.",
+   "src": "RM915E 14-154, 14-144"
+  },
+  {
+   "id": "egr_pipe_1",
+   "name": "EGR pipe No. 1",
+   "toyota": "EGR pipe No. 1",
+   "qty": 1,
+   "sizes": [],
+   "material": "stainless steel",
+   "about": "Carries hot exhaust from the right exhaust manifold to the cooler.",
+   "look": "Short U-shaped tube with a flexible bellows in the middle and an oval flange at each end. Camry part. Whether the 2003 Sienna has it is not confirmed.",
+   "src": "RM915E 14-155"
+  },
+  {
+   "id": "egr_pipe_1_gasket",
+   "name": "EGR pipe No. 1 gasket",
+   "toyota": "EGR inlet gasket",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Seal the pipe ends.",
+   "look": "Oval two-hole gasket. Camry part. Whether the 2003 Sienna has it is not confirmed.",
+   "src": "RM915E 14-155"
+  },
+  {
+   "id": "egr_pipe_1_nut",
+   "name": "EGR pipe No. 1 nut",
+   "toyota": "Nut",
+   "qty": 4,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the pipe, two per end.",
+   "look": "Flange nuts. Camry part. Whether the 2003 Sienna has it is not confirmed.",
+   "src": "RM915E 14-155"
+  },
+  {
+   "id": "egr_cooler",
+   "name": "EGR cooler",
+   "toyota": "EGR cooler No. 1",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Cover on the block; coolant behind it cools the exhaust.",
+   "look": "Squarish casting with a deep pocket, five or six edge holes and an oval pipe flange on top. Camry part. Whether the 2003 Sienna has it is not confirmed.",
+   "src": "RM915E 14-155"
+  },
+  {
+   "id": "egr_cooler_gasket",
+   "name": "EGR cooler gasket",
+   "toyota": "EGR cooler gasket No. 1",
+   "qty": 1,
+   "sizes": [],
+   "material": "coated steel",
+   "about": "Seals the cooler to the block.",
+   "look": "Thin frame with rounded corners and edge holes. Camry part. Whether the 2003 Sienna has it is not confirmed.",
+   "src": "RM915E 14-155"
+  }
+ ],
+ "take_apart": [
+  {
+   "do": "Undo 2 nuts, pull the cover off its 2 clips",
+   "pieces": [
+    "engine_cover_nut",
+    "engine_cover"
+   ],
+   "tool": "5 mm hex key",
+   "care": "",
+   "src": "RM915E 14-157"
+  },
+  {
+   "do": "Unplug the wires and pull off the vacuum hoses, solenoid valve and tank",
+   "pieces": [
+    "acis_vsv",
+    "vacuum_tank"
+   ],
+   "tool": "by hand",
+   "care": "Tag each hose",
+   "src": "RM915E 14-143, 14-144"
+  },
+  {
+   "do": "Undo 4 nuts and take off EGR pipe No. 2 with 2 gaskets (if fitted)",
+   "pieces": [
+    "egr_pipe_2_nut",
+    "egr_pipe_2",
+    "egr_pipe_2_gasket"
+   ],
+   "tool": "12 mm socket",
+   "care": "",
+   "src": "RM915E 14-144"
+  },
+  {
+   "do": "Undo 2 bolts and take off the stay",
+   "pieces": [
+    "stay_bolt",
+    "stay_1"
+   ],
+   "tool": "socket",
+   "care": "The front lift hook (engine hanger No. 1, see block) props the plenum too; its 2 bolts come off now",
+   "src": "RM915E 14-144"
+  },
+  {
+   "do": "Undo 2 bolts and 2 nuts and lift off the plenum with its gasket",
+   "pieces": [
+    "plenum_bolt",
+    "plenum_nut",
+    "plenum",
+    "plenum_gasket"
+   ],
+   "tool": "8 mm hex key, socket",
+   "care": "Stuff clean rags in the open ports",
+   "src": "RM915E 14-144"
+  },
+  {
+   "do": "Undo 4 nuts and pry out the flap valve with its actuator",
+   "pieces": [
+    "acis_nut",
+    "acis_valve",
+    "acis_actuator",
+    "acis_gasket"
+   ],
+   "tool": "socket, screwdriver",
+   "care": "Do not touch the adjusting screw",
+   "src": "RM915E 13-4"
+  },
+  {
+   "do": "Undo 3 nuts and take off the EGR valve and gasket (if fitted)",
+   "pieces": [
+    "egr_valve_nut",
+    "egr_valve",
+    "egr_valve_gasket"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 12-19"
+  },
+  {
+   "do": "Undo 4 nuts and take off EGR pipe No. 1, then the EGR cooler (if fitted)",
+   "pieces": [
+    "egr_pipe_1_nut",
+    "egr_pipe_1",
+    "egr_pipe_1_gasket",
+    "egr_cooler",
+    "egr_cooler_gasket"
+   ],
+   "tool": "socket",
+   "care": "The right exhaust manifold comes off between the pipe and the cooler",
+   "src": "RM915E 14-164"
+  }
+ ],
+ "put_together": [
+  {
+   "do": "Fit the EGR cooler with a new gasket (if fitted)",
+   "pieces": [
+    "egr_cooler",
+    "egr_cooler_gasket"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 9.0
+   },
+   "care": "",
+   "src": "RM915E 14-166"
+  },
+  {
+   "do": "Fit EGR pipe No. 1 with 2 new gaskets, after the right exhaust manifold (if fitted)",
+   "pieces": [
+    "egr_pipe_1",
+    "egr_pipe_1_gasket",
+    "egr_pipe_1_nut"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 12
+   },
+   "care": "",
+   "src": "RM915E 14-166"
+  },
+  {
+   "do": "Fit the EGR valve with a new gasket (if fitted)",
+   "pieces": [
+    "egr_valve",
+    "egr_valve_gasket",
+    "egr_valve_nut"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 12
+   },
+   "care": "",
+   "src": "RM915E 12-19"
+  },
+  {
+   "do": "Seal the two spots, then fit the flap valve with a new gasket",
+   "pieces": [
+    "acis_valve",
+    "acis_actuator",
+    "acis_gasket",
+    "acis_nut"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 15
+   },
+   "seal": "Seal packing on the frame edges as drawn",
+   "care": "",
+   "src": "RM915E 13-4"
+  },
+  {
+   "do": "Lay on a new gasket and fit the plenum",
+   "pieces": [
+    "plenum_gasket",
+    "plenum",
+    "plenum_bolt",
+    "plenum_nut"
+   ],
+   "tool": "8 mm hex key, torque wrench",
+   "torque": {
+    "nm": 43
+   },
+   "order": "Evenly, in several passes",
+   "care": "",
+   "src": "RM915E 14-149"
+  },
+  {
+   "do": "Fit the stay",
+   "pieces": [
+    "stay_1",
+    "stay_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 20
+   },
+   "care": "The lift hook (engine hanger No. 1, see block) goes back at the same time, 39 N·m",
+   "src": "RM915E 14-149"
+  },
+  {
+   "do": "Fit EGR pipe No. 2 with 2 new gaskets (if fitted)",
+   "pieces": [
+    "egr_pipe_2",
+    "egr_pipe_2_gasket",
+    "egr_pipe_2_nut"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 12
+   },
+   "care": "",
+   "src": "RM915E 14-149"
+  },
+  {
+   "do": "Put back the solenoid valve, tank, hoses and plugs",
+   "pieces": [
+    "acis_vsv",
+    "vacuum_tank"
+   ],
+   "tool": "by hand",
+   "care": "",
+   "src": "RM915E 14-172"
+  },
+  {
+   "do": "Press the cover on its clips and fit 2 nuts",
+   "pieces": [
+    "engine_cover",
+    "engine_cover_nut"
+   ],
+   "tool": "5 mm hex key, torque wrench",
+   "torque": {
+    "nm": 7.9
+   },
+   "care": "",
+   "src": "RM915E 14-172"
+  }
+ ],
+ "checks": [
+  {
+   "what": "Flap valve",
+   "how": "26.7 kPa of vacuum on the actuator must move the rod, and it must stay for 1 minute",
+   "standard": "",
+   "limit": "",
+   "unit": "",
+   "src": "RM915E 13-2"
+  },
+  {
+   "what": "Flap solenoid",
+   "how": "Ohmmeter across the pins at 20 C",
+   "standard": "33-39",
+   "limit": "",
+   "unit": "ohm",
+   "src": "RM915E 13-3"
+  },
+  {
+   "what": "Plenum flatness",
+   "how": "Straight edge and feeler gauge (3MZ-FE)",
+   "standard": "",
+   "limit": "0.10",
+   "unit": "mm",
+   "src": "RM1087E 03-12"
+  }
+ ],
+ "drawings": [
+  "RM915E 14-143 to 14-149, 14-150, 14-154, 14-155, 14-172",
+  "RM915E 12-16 to 12-20",
+  "RM915E 13-2 to 13-4",
+  "NCF209E EG-62, EG-63",
+  "DR012N EG-21, EG-56 to EG-58 (3MZ-FE)"
+ ],
+ "doubts": [
+  "EGR on the 2003 Sienna is NOT settled. For: parts listings (via search) offer an EGR vacuum solenoid for the 1998-2003 Sienna 3.0L. Against: no listing for an EGR valve on a 2003 Sienna was found, the valve listing 25620-20020 names Camry, Avalon and Solara only, and the 3MZ-FE with VVT-i has none. Suggest building the EGR parts as an extra group that can be switched off.",
+  "Flap valve (ACIS) on the 2003 Sienna is not confirmed by a Toyota page; all 1MZ-FE and 3MZ-FE manuals on hand show it.",
+  "The Camry also has a third valve in the air cleaner (intake air control valve No. 3). It is not part of the engine and is left out.",
+  "Plenum torque: 43 N·m on the 1MZ-FE (RM915E), 28 on the 3MZ-FE with its plastic plenum (RM1087E 03-14).",
+  "RM915E 03-19 says EGR pipe No. 1 goes to the left manifold; the drawings on 14-155 and NCF209E EG-64 show the flange on the right manifold. The drawings are followed here.",
+  "RM915E prints the flap valve sealant as 08226-00080, probably a slip for 08826-00080.",
+  "EGR cooler fasteners: 9.0 N·m, count of nuts and bolts not stated."
+ ]
+}

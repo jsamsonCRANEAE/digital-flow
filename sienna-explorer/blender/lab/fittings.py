@@ -61,12 +61,14 @@ def harness_plug(n=2, w=.0165, t=.0125, deep=.0135, wall=.0016, rows=1, blade=(.
     seal = U([bar(rr(tt + q, tw + q, max(r - wall, .0008)), z, z + .0008, .0002, .0002) for q, z in ((.0004, -.0050), (.0004, -.0040))]) + bar(rr(tt - .0002, tw - .0002, .0008), -.0051, -.0031)
     seal -= bar(rr(tt - .0010, tw - .0010, .0008), -.01, 0)
     boots = U([cyl((x, y, body - .0002), (x, y, body + .0024), wire + .0006, n=16) for x, y in at])
-    wires = U([pipe([(x, y, body - .001), (x, y, body + .006), (x * .8 + bend * .35, y * .75, body + lead * .55), (x * .55 + bend, y * .45, body + lead)], wire, 10, 4) for x, y in at])
+    wires = U([pipe([(x, y, body - .001), (x, y, body + min(.006, lead * .3)), (x * .8 + bend * .35, y * .75, body + lead * .62), (x * .55 + bend, y * .45, body + lead)], wire, 10, 4) for x, y in at])
     return [(U(tongue, hood, rear, arm), 'black'), (seal, 'orange'), (boots, 'orange'), (wires, 'loom')]
 
 
 def spring_wire(r, wire, z0, z1, turns, dead=1.25, n=10, seg=20, ends=True):
     """Compression spring about +z between z0 and z1 with `dead` closed turns at each end, ground flat."""
+    if ends:
+        z0, z1 = z0 - wire * .55, z1 + wire * .55                                   # so the ground ends lie exactly at the heights asked for
     k = int(turns * seg) + 1
     t = np.linspace(0, turns, k)
     f = np.clip((t - dead) / (turns - 2 * dead), 0, 1)

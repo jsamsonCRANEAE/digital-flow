@@ -1,10 +1,10 @@
 """Alternator, opened up. Pieces, order and torques follow Toyota's overhaul pages (RM917E 19-7 to 19-13). Drawn along the shaft: z = 0 near the rear cover, the pulley at the far end."""
 from acc_tools import *
 
-A = xf((-.407, .2842, .650), R=FY)                              # where engine.py puts it: x forward, y up, z toward the belts
+A = xf((-.407, .2842 + PDY, .650), R=FY)                        # x forward, y up, z toward the belts; in line with the crank pulley
 rear = lambda p, x=None: A @ xf(p, z=(0, 0, -1), x=x)           # for what comes off toward the gearbox end
 ax = lambda dz, dx=0., dy=0.: FY @ V(dx, dy, dz)                # a move given in the unit's own directions
-asm('alternator', 'Alternator', 'Makes the electricity for the van while the engine runs, and keeps the battery charged.', unit=True)
+asm('alternator', 'Alternator', 'Makes the electricity for the van while the engine runs, and keeps the battery charged.', unit=True, note='Pieces, order and torques follow Toyota’s overhaul pages for this engine. Toyota prints no outside sizes for it: only the slip rings and brushes have published sizes, and the rest is drawn to match the exploded view.')
 
 R0, STUDS = .0620, [polar(.0605, a) for a in (33, 123, 213, 303)]                           # frame radius; the four studs that clamp the frames together
 LEAD = (-58, -32, 20, 46)                                       # where the four winding ends come through the rear frame
@@ -189,7 +189,7 @@ lay2 = lambda P: outline([tuple(bd * a + bn * b) for a, b in P])
 BZ = (.0032, .0110)                                             # brush centres along the shaft
 tab = lambda p, r: ear(p, bd * (p @ bd) + bn * (p @ bn) * .55, r, r, 20)
 hold = plate(soft(merge(lay2([(.0150, -.0066), (.0390, -.0066), (.0390, .0066), (.0150, .0066)]), disc(.0196, n=64)), .0008), -.0024, .0138, .0005, 2) + U([plate(tab(p, .0036), .0112, .0138, .0003) for p in BS])
-hold -= z_((0, 0), -.01, .02, .0176, 72) + U([place(box((0, 0, 0), (.0220, .0069, .0049)), (*(bd * .0270), z), rot('z', BR)) for z in BZ]) + U([z_(p, 0, .02, .0023, 18) for p in BS], [place(box((0, 0, 0), (.0110, .0014, .0100)), (*(bd * .0310), -.0030), rot('z', BR))])
+hold -= z_((0, 0), -.01, .02, .0181, 72) + U([place(box((0, 0, 0), (.0220, .0069, .0049)), (*(bd * .0270), z), rot('z', BR)) for z in BZ]) + U([z_(p, 0, .02, .0023, 18) for p in BS], [place(box((0, 0, 0), (.0110, .0014, .0100)), (*(bd * .0310), -.0030), rot('z', BR))])
 pads = U([plate(tab(p, .0033) - disc(.0023, p, 18) - disc(.0197, n=64) - lay2([(.0150, -.0067), (.0390, -.0067), (.0390, .0067), (.0150, .0067)]), .0104, .0112, .0002) for p in BS])
 brush = box((0, 0, .01605), (.0065, .0045, .0179)) - cyl((0, -.01, 0), (0, .01, 0), .00719, n=72)          # own frame: z runs out along the brush, the shaft is at 0
 tail = bundle(catmull([(0, 0, .0245), (.0004, .0002, .0275), (-.0004, .0004, .0305), (.0003, -.0003, .0335), (0, 0, .0372)], 4), .00020, [(0, 0), (2.1, 0), (-2.1, 0), (0, 2.1), (0, -2.1)], 6, 1.)
@@ -216,7 +216,7 @@ n5 = hexnut(.005, n=14)
 a = 'alternator'
 # main line, front to back
 L('alt_nut', 'Pulley nut', a, (hexnut(.014, .0015, .022, .0120, n=32), 'steel'), A @ xf((0, 0, .1293)), out=ax(.080), thread=(.014, .0015, .012), fits='alt_shaft', fn='Holds the pulley on the rotor shaft.', note='Torque from Toyota. Size by eye.')
-L('alt_pulley', 'Pulley', a, (hub, 'machined'), A @ xf((0, 0, .1158)), out=ax(.042), src='pub', fits='alt_shaft', fn='Driven by the belt from the crankshaft. Its six grooves grip the ribs of the belt.', note='The 65 mm size and the six grooves come from a parts catalog. The rest is by eye.')
+L('alt_pulley', 'Pulley', a, (hub, 'machined'), A @ xf((0, 0, .1158)), out=ax(.042), src='der', fits='alt_shaft', fn='Driven by the belt from the crankshaft. Its six grooves grip the ribs of the belt.', note='The 65 mm size and the six grooves come from a parts catalog. The rest is by eye.')
 L('alt_frame_front', 'Drive end frame', a, front, A, out=ax(0), fn='Front half of the housing. It carries the front bearing, and its slots let the fans move air through.', note='Shape follows Toyota’s exploded drawing by eye.')
 L('alt_stud', 'Housing stud', a, (stud(.005, .0125, .0420, .0110, n=12), 'steel'), [rear((*p, .0725)) for p in STUDS], out=[ax(-.058, *(p * .40)) for p in STUDS], via=[ax(-.058)], thread=(.005, .0008, .0125), fits='alt_frame_front', fn='Four of these stand in the front half and clamp the two halves around the stator.', note='By eye.')
 L('alt_bearing_front', 'Front bearing', a, bearing(.0085, .0210, .0120, shield=True), A @ xf((0, 0, .1005)), out=ax(-.036), fits='alt_frame_front alt_shaft', fn='Carries the pulley end of the rotor. It is sealed and greased for life.', note='Size by eye.')
@@ -232,7 +232,7 @@ L('alt_pole', 'Rotor pole', a, (pole, 'iron'), [A @ xf((0, 0, .0605)), A @ xf((0
 L('alt_field', 'Field coil', a, [(bob, 'white'), (fieldw, 'copper'), (tape, 'aged')], A @ xf((0, 0, .0605)), **low(-.085), fn='A small current through this coil makes the rotor a magnet. More current means more output.', note='Toyota gives 2.7 to 3.1 ohms. Shape by eye.')
 L('alt_fan_rear', 'Rear fan', a, (fan_r, 'steel'), rear((0, 0, .0415)), **low(-.136), fn='Cools the windings and the diodes.', note='Blade count by eye.')
 L('alt_bearing_rear', 'Rear bearing', a, bearing(.0075, .0175, .0110, shield=True), A @ xf((0, 0, .0299)), **low(-.150), fits='alt_shaft alt_frame_rear', fn='Carries the rear end of the rotor.', note='Size by eye.')
-L('alt_slip', 'Slip rings', a, [(slip_, 'black'), (bands, 'copper')], A, **low(-.158), src='pub', fn='Two copper rings carry current to the turning coil. The brushes rub on them.', note='14.2 to 14.4 mm across when new, 12.8 mm at the least, from Toyota. The rest is by eye.')
+L('alt_slip', 'Slip rings', a, [(slip_, 'black'), (bands, 'copper')], A, **low(-.158), src='der', fn='Two copper rings carry current to the turning coil. The brushes rub on them.', note='The diameter is Toyota’s: 14.2 to 14.4 mm when new, 12.8 mm at the least. Drawn 14.3 mm. The rest is by eye.')
 # rear half
 L('alt_wave', 'Alternator washer', a, (wave, 'steel'), A @ xf((0, 0, .0238)), out=ax(-0.136), fits='alt_bearing_rear alt_frame_rear', fn='A wavy spring washer. It keeps the rear bearing from rattling end to end.', note='Shown in Toyota’s drawing. Size by eye.')
 L('alt_frame_rear', 'Rectifier end frame', a, back, A, out=ax(-0.178), fits='alt_bearing_rear', fn='Rear half of the housing. It carries the rear bearing and everything under the rear cover.', note='Shape follows Toyota’s exploded drawing by eye.')
@@ -252,7 +252,7 @@ L('alt_rect_screw', 'Rectifier screw', a, None, [A @ xf((*polar(RL + .0010, q), 
 L('alt_regulator', 'Voltage regulator', a, [(body, 'black'), (sink, 'alu'), (pins, 'brass')], A, out=ax(-0.324), fn='Watches the voltage and turns the rotor’s magnet up or down to hold it steady.', note='Finned plate and side plug follow Toyota’s sketch by eye.')
 L('alt_reg_screw', 'Regulator screw', a, (m4(.0120), 'steel'), [rear((*p, .0040)) for p in RS], out=ax(-0.342), thread=(.004, .0007, .0032), fits='alt_frame_rear', fn='Three screws hold the regulator.', note='Torque from Toyota.')
 L('alt_brush_holder', 'Brush holder', a, [(hold, 'black'), (pads, 'brass')], A, out=ax(-0.324), fn='Guides the two brushes onto the slip rings.', note='Shape follows Toyota’s drawing by eye.')
-L('alt_brush', 'Brush', a, [(brush, 'friction'), (tail, 'copper')], [A @ xf((0, 0, z), z=(*bd, 0), x=(*bn, 0)) for z in BZ], out=ax(-.324, *(bd * .034)), src='pub', fits='alt_brush_holder alt_brush_spring alt_slip', fn='A block of soft carbon that feeds current to a slip ring. It wears down over the years.', note='Stands out 9.5 to 11.5 mm when new, 1.5 mm at the least, from Toyota. Width by eye.')
+L('alt_brush', 'Brush', a, [(brush, 'friction'), (tail, 'copper')], [A @ xf((0, 0, z), z=(*bd, 0), x=(*bn, 0)) for z in BZ], out=ax(-.324, *(bd * .034)), src='der', fits='alt_brush_holder alt_brush_spring alt_slip', fn='A block of soft carbon that feeds current to a slip ring. It wears down over the years.', note='How far it stands out is Toyota’s: 9.5 to 11.5 mm when new, 1.5 mm at the least. Drawn 10.5 mm. Width and thickness are by eye.')
 L('alt_brush_spring', 'Brush spring', a, (bspring, 'steel'), [A @ xf((*(bd * .0252), z), z=(*bd, 0), x=(*bn, 0)) for z in BZ], out=ax(-.324, *(bd * .048)), fits='alt_brush_holder alt_brush', fn='Presses the brush onto its ring.', note='By eye.')
 L('alt_brush_screw', 'Brush holder screw', a, None, [rear((*p, .0104)) for p in BS], same='alt_reg_screw', out=ax(-0.346), thread=(.004, .0007, .0074), fits='alt_frame_rear', fn='Two screws hold the brush holder.', note='Torque from Toyota.')
 L('alt_brush_cover', 'Brush holder cover', a, (cap, 'rubber'), A, out=ax(-0.364), fn='Keeps water and dust off the brushes.', note='Named in Toyota’s drawing. Shape by eye.')
@@ -293,3 +293,5 @@ step(a, ['alt_retainer_screw'], 'Undo the four retainer screws.', back='Tighten 
 step(a, ['alt_retainer'], 'Lift off the bearing retainer.', back='Fit the bearing retainer.')
 step(a, ['alt_bearing_front'], 'Press the front bearing out of the frame.', back='Press the new front bearing in, pushing on its outer ring only.', tool='Press')
 step(a, ['alt_frame_front'], 'What is left is the drive end frame.', back='Start with the bare drive end frame.')
+
+linked(a, 'nut=pulley_nut pulley frame_front=drive_frame stud=drive_frame bearing_front=front_bearing retainer=front_bearing retainer_screw=front_bearing stator shaft=rotor fan_front=rotor pole=rotor field=rotor fan_rear=rotor slip=rotor bearing_rear=rotor wave=washer frame_rear=rect_frame bush=rect_frame post=rect_frame stud_nut=rect_frame_nut seal=seal_plate lead_boot=lead_insulator rect_neg=rectifier diode_neg=rectifier rect_block=rectifier diode_pos=rectifier rect_pos=rectifier rect_screw=rectifier_screw regulator reg_screw=regulator_screw brush_holder brush=brush_holder brush_spring=brush_holder brush_screw brush_cover cover=rear_cover cover_nut=rear_cover_nut plate_terminal cover_bolt=plate_terminal_bolt terminal_insulator terminal_nut')

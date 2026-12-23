@@ -1,0 +1,850 @@
+{
+ "id": "pistons_f",
+ "date": "2026-12-23",
+ "pieces": [
+  {
+   "id": "piston_f",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Diameter across the skirt, 23.2 mm below the crown",
+     "book": "87.406-87.416",
+     "measured": "87.411",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-52"
+    },
+    {
+     "what": "Clearance in an 87.500 mm bore",
+     "book": "0.084-0.106",
+     "measured": "0.089",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "RM917E 14-52, bore minus piston"
+    },
+    {
+     "what": "Height",
+     "book": "50.3 +/-0.5",
+     "measured": "50.9",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled; 0.1 mm over my reading error"
+    },
+    {
+     "what": "Crown to pin center",
+     "book": "30.8 +/-0.3",
+     "measured": "30.8",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled"
+    },
+    {
+     "what": "Pin offset from the bore center, toward the exhaust side",
+     "book": "1.2 +/-0.3",
+     "measured": "1.2",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled"
+    },
+    {
+     "what": "Room for the rings in their grooves, top / second / oil",
+     "book": "0.02-0.07 / 0.02-0.06 / 0.03-0.11",
+     "measured": "0.044 / 0.040 / 0.070",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-55"
+    },
+    {
+     "what": "Groove centers below the crown, top / second / oil",
+     "book": "5.9 / 10.2 / 14.8 +/-0.3",
+     "measured": "6.0 / 10.4 / 15.1",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled"
+    },
+    {
+     "what": "Bottom diameter of the compression grooves",
+     "book": "80.6 +/-0.5",
+     "measured": "80.6",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled"
+    },
+    {
+     "what": "Valve pocket centers from the piston center, along the crank, intake / exhaust",
+     "book": "20.2 / 23 +/-1",
+     "measured": "20.0 / 22.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-65, scaled"
+    },
+    {
+     "what": "Side windows reach this far from the center line",
+     "book": "36.6 +/-0.4",
+     "measured": "36.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled"
+    },
+    {
+     "what": "Front marks and letter",
+     "book": "one mark and L",
+     "measured": "one mark and L",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-52, 14-64"
+    },
+    {
+     "what": "Pocket depth at the rim, crown thickness",
+     "book": "",
+     "measured": "about 2 and 5",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Laid over Toyota’s views (NCF209E EG-52, RM917E 14-65). Marks face the timing end; large intake pockets toward the middle of the engine, small exhaust pockets outside, both running out near the rim as drawn. Toyota shows this bank’s piston only from above, so its side view is taken from the other bank.",
+   "eye": [
+    "Underside",
+    "Pocket depth",
+    "Crown thickness"
+   ],
+   "fix": "",
+   "sign": "977116/4169939/-42506/-43106/-20100/44906/43106/30800"
+  },
+  {
+   "id": "ring_top_f",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "End gap",
+     "book": "0.25-0.35",
+     "measured": "0.300",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-55"
+    },
+    {
+     "what": "Room in its groove",
+     "book": "0.02-0.07",
+     "measured": "0.044",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-55"
+    },
+    {
+     "what": "Center of the ring against the center of the piston",
+     "book": "0",
+     "measured": "0.0",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "measured on both parts"
+    },
+    {
+     "what": "Gap position seen from above, front at 12 o’clock",
+     "book": "10:30",
+     "measured": "10:30",
+     "unit": "clock",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-65"
+    },
+    {
+     "what": "Height",
+     "book": "1.2 +/-0.1",
+     "measured": "1.200",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled"
+    },
+    {
+     "what": "Depth, outside to inside",
+     "book": "2.8 +/-0.3",
+     "measured": "3.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled"
+    }
+   ],
+   "shape": "Plain section with four small round corners, as in Toyota’s section (RM917E 14-64).",
+   "eye": [
+    "Corner size"
+   ],
+   "fix": "",
+   "sign": "9324/210844/-43750/-43750/0/43744/43750/1200"
+  },
+  {
+   "id": "ring_second_f",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "End gap",
+     "book": "0.35-0.45",
+     "measured": "0.400",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-55"
+    },
+    {
+     "what": "Room in its groove",
+     "book": "0.02-0.06",
+     "measured": "0.040",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-55"
+    },
+    {
+     "what": "Center of the ring against the center of the piston",
+     "book": "0",
+     "measured": "0.0",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "measured on both parts"
+    },
+    {
+     "what": "Gap position seen from above, front at 12 o’clock",
+     "book": "1:30",
+     "measured": "1:30",
+     "unit": "clock",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-65"
+    },
+    {
+     "what": "Height",
+     "book": "1.2 +/-0.1",
+     "measured": "1.200",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled"
+    },
+    {
+     "what": "Step under the outer edge, share of depth x share of height",
+     "book": "22 % x 24 %",
+     "measured": "23 % x 24 %",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-64, version 2T"
+    },
+    {
+     "what": "Depth, outside to inside",
+     "book": "2.8 +/-0.3",
+     "measured": "3.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled"
+    }
+   ],
+   "shape": "The stepped version marked 2T, right way up.",
+   "eye": [],
+   "fix": "",
+   "sign": "8921/221418/-43750/-43750/0/43742/43750/1200"
+  },
+  {
+   "id": "oil_rail_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "End gap",
+     "book": "0.15-0.40",
+     "measured": "0.300",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-55"
+    },
+    {
+     "what": "Room for the complete oil ring in its groove",
+     "book": "0.03-0.11",
+     "measured": "0.07",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-55"
+    },
+    {
+     "what": "Center of the ring against the center of the piston",
+     "book": "0",
+     "measured": "0.0",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "measured on both parts"
+    },
+    {
+     "what": "Gap positions, upper / lower rail, front at 12 o’clock",
+     "book": "9:00 / 3:00",
+     "measured": "9:00 / 3:00",
+     "unit": "clock",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-65"
+    },
+    {
+     "what": "Thickness and depth",
+     "book": "",
+     "measured": "0.50 and 2.25",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "A thin flat ring with a plain gap, as in the exploded view (RM1088E 14-58, the 3.3 liter engine).",
+   "eye": [
+    "Thickness and depth"
+   ],
+   "fix": "",
+   "sign": "2957/142947/-43750/-43750/0/43744/43750/500"
+  },
+  {
+   "id": "oil_expander_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Center of the ring against the center of the piston",
+     "book": "0",
+     "measured": "0.0",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "measured on both parts"
+    },
+    {
+     "what": "Position of its joint, front at 12 o’clock",
+     "book": "12:00",
+     "measured": "12:00",
+     "unit": "clock",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-65"
+    },
+    {
+     "what": "Opening at the joint",
+     "book": "ends meet",
+     "measured": "0.06",
+     "unit": "mm",
+     "class": "eye",
+     "ok": true,
+     "src": ""
+    },
+    {
+     "what": "Number of waves",
+     "book": "",
+     "measured": "44",
+     "unit": "",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "A strip in square waves between the rails, like the ring in the exploded view.",
+   "eye": [
+    "Whole shape: wave count, strip thickness, ears"
+   ],
+   "fix": "",
+   "sign": "1682/183793/-43200/-43200/-1290/43200/43200/1290"
+  },
+  {
+   "id": "piston_pin_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Diameter",
+     "book": "21.997-22.006",
+     "measured": "22.000",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-53"
+    },
+    {
+     "what": "Clearance in the rod bush",
+     "book": "0.005-0.011",
+     "measured": "0.008",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-53"
+    },
+    {
+     "what": "Length and inside diameter",
+     "book": "",
+     "measured": "43.6 and 12.4",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Plain hollow pin, as drawn.",
+   "eye": [
+    "Length",
+    "Inside diameter and the taper at its ends"
+   ],
+   "fix": "",
+   "sign": "108914/514115/-11000/-11000/-21800/11000/11000/21800"
+  },
+  {
+   "id": "pin_snap_ring_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Gap kept away from the pry notches",
+     "book": "not in line",
+     "measured": "not in line",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-63, 14-64"
+    },
+    {
+     "what": "Wire thickness",
+     "book": "",
+     "measured": "1.16",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Open round-wire ring without ears, one at each end of the pin, as drawn.",
+   "eye": [
+    "Wire thickness, diameter, opening"
+   ],
+   "fix": "",
+   "sign": "613/22448/-11759/-11777/-552/10984/11777/552"
+  },
+  {
+   "id": "rod_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Threaded holes for the two cap bolts",
+     "book": "2",
+     "measured": "2",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52"
+    },
+    {
+     "what": "Distance between centers",
+     "book": "148.2 +/-1",
+     "measured": "149.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled; no manual gives the number, and no seller of rods for this engine was found"
+    },
+    {
+     "what": "Bore of the big end",
+     "book": "56.00-56.06",
+     "measured": "56.03",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "crank pin 53.00 + oil film + two bearing walls, RM917E 14-48, 14-49, 14-56"
+    },
+    {
+     "what": "Width over the bolt shoulders",
+     "book": "83.0 +/-0.7",
+     "measured": "83.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled"
+    },
+    {
+     "what": "Top of the small end above the pin center",
+     "book": "16.7 +/-0.3",
+     "measured": "16.9",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled"
+    },
+    {
+     "what": "Bore for the bush",
+     "book": "24.0 +/-0.5",
+     "measured": "24.6",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled; 0.1 mm over my reading error"
+    },
+    {
+     "what": "Width of the big end",
+     "book": "20.75-20.90",
+     "measured": "20.82",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "room at the crank pin 21.05 less Toyota’s side clearance 0.15-0.30; the 21.05 itself is scaled"
+    },
+    {
+     "what": "Big end against its crank pin, all three cylinders",
+     "book": "0",
+     "measured": "0.0",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "measured in the assembled engine"
+    }
+   ],
+   "shape": "Follows Toyota’s section drawing within about 1 mm: beam, recess, flush shoulders, plain small end, T8 mark toward the timing end. The rods of cylinders 2, 4 and 6 now lean onto their crank pins.",
+   "eye": [
+    "Width of the big end",
+    "Depth of the recess in the beam",
+    "Exact length: 149 is a scaled number, not a published one"
+   ],
+   "fix": "",
+   "sign": "559376/2282477/-41500/-10410/-149000/41500/10410/16897"
+  },
+  {
+   "id": "rod_bush_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Bore",
+     "book": "22.005-22.014",
+     "measured": "22.008",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-53"
+    },
+    {
+     "what": "Oil hole in line with the hole in the rod",
+     "book": "in line",
+     "measured": "in line",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-54"
+    },
+    {
+     "what": "Outside diameter",
+     "book": "24.0 +/-0.5",
+     "measured": "24.6",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled; 0.1 mm over my reading error"
+    },
+    {
+     "what": "Length",
+     "book": "",
+     "measured": "19.6",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Plain sleeve with one oil hole at half length, as drawn on RM917E 14-54.",
+   "eye": [
+    "Length",
+    "Oil hole diameter"
+   ],
+   "fix": "",
+   "sign": "18334/300574/-12300/-12300/-9800/12300/12300/9800"
+  },
+  {
+   "id": "rod_cap_f",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Bore",
+     "book": "56.00-56.06",
+     "measured": "56.03",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "RM917E 14-48, 14-49, 14-56"
+    },
+    {
+     "what": "Width over the bolt pads",
+     "book": "83.0 +/-0.7",
+     "measured": "83.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled"
+    },
+    {
+     "what": "Bolt seat below the parting line",
+     "book": "24.3 +/-0.4",
+     "measured": "24.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled"
+    },
+    {
+     "what": "Raised pad",
+     "book": "toward the timing end",
+     "measured": "toward the timing end",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-48, 14-68"
+    },
+    {
+     "what": "Width along the crank",
+     "book": "",
+     "measured": "20.82",
+     "unit": "mm",
+     "class": "derived",
+     "ok": null,
+     "src": "as for the rod"
+    }
+   ],
+   "shape": "Outline and bottom lug follow Toyota’s section drawing.",
+   "eye": [
+    "Width along the crank",
+    "Size of the raised pad"
+   ],
+   "fix": "",
+   "sign": "254901/983421/-41500/-10410/-194293/41500/10410/-149000"
+  },
+  {
+   "id": "rod_dowel_f",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Length",
+     "book": "12.3 +/-0.4",
+     "measured": "12.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled"
+    },
+    {
+     "what": "Diameter",
+     "book": "4.1 +/-0.4",
+     "measured": "4.2",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled"
+    },
+    {
+     "what": "Distance from the crank pin center, sideways",
+     "book": "34.2 +/-0.4",
+     "measured": "34.3",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled"
+    },
+    {
+     "what": "Offset along the crank",
+     "book": "",
+     "measured": "7.2",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Two small pins beside the bolt holes, on the same side of the bolts as in RM917E 14-65 (picture P12402).",
+   "eye": [
+    "Offset along the crank"
+   ],
+   "fix": "",
+   "sign": "1641/17911/-2100/-2100/-6200/2100/2100/6200"
+  },
+  {
+   "id": "rod_bearing_upper_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Wall thickness",
+     "book": "1.484-1.496",
+     "measured": "1.490",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-49"
+    },
+    {
+     "what": "Oil clearance on a 53.00 mm crank pin",
+     "book": "0.038-0.066",
+     "measured": "0.048-0.052",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-48, 14-56"
+    },
+    {
+     "what": "Width",
+     "book": "",
+     "measured": "17.6",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Plain half shell without a groove and with one claw, as drawn on RM917E 14-49.",
+   "eye": [
+    "Width",
+    "Claw size"
+   ],
+   "fix": "",
+   "sign": "22288/327202/-28013/-8800/20/28914/8800/28014"
+  },
+  {
+   "id": "rod_bearing_lower_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Wall thickness",
+     "book": "1.484-1.496",
+     "measured": "1.490",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-49"
+    },
+    {
+     "what": "Oil clearance on a 53.00 mm crank pin",
+     "book": "0.038-0.066",
+     "measured": "0.048-0.052",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-48, 14-56"
+    },
+    {
+     "what": "Width",
+     "book": "",
+     "measured": "17.6",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Plain half shell without a groove and with one claw, as drawn on RM917E 14-49.",
+   "eye": [
+    "Width",
+    "Claw size"
+   ],
+   "fix": "",
+   "sign": "22288/327202/-28013/-8800/20/28914/8800/28014"
+  },
+  {
+   "id": "rod_bolt_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Diameter of the narrow part",
+     "book": "7.2-7.3",
+     "measured": "7.25",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-55"
+    },
+    {
+     "what": "Torque",
+     "book": "25, then 90 degrees",
+     "measured": "25, then 90 degrees",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-48, 14-68"
+    },
+    {
+     "what": "Length under the head",
+     "book": "45.4 +/-0.4",
+     "measured": "45.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled"
+    },
+    {
+     "what": "Thread diameter",
+     "book": "9.3 +/-0.4",
+     "measured": "8.96",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled"
+    },
+    {
+     "what": "Threaded length",
+     "book": "13 +/-0.5",
+     "measured": "12.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled"
+    },
+    {
+     "what": "Thread pitch, right-handed",
+     "book": "",
+     "measured": "1.00",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": "Toyota draws the thread only as a symbol"
+    },
+    {
+     "what": "Head, twelve points, over the corners",
+     "book": "13.8 +/-0.4",
+     "measured": "13.6",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-52, scaled"
+    }
+   ],
+   "shape": "Twelve-point head with a round flange, narrow shank and short thread, all as drawn. It now screws into a real threaded hole.",
+   "eye": [
+    "Thread pitch (M9 x 1.0)",
+    "Socket size"
+   ],
+   "fix": "",
+   "sign": "34065/210206/-8039/-8039/-45500/8039/8039/8800"
+  }
+ ],
+ "steps": [
+  "The step list now agrees with Toyota: knock pins stay in the rod, one snap ring goes in before the pin and one after it, 25 N·m then 90 degrees more (RM917E 14-48, 14-63 to 14-68)."
+ ],
+ "book_errors": [
+  "Ring heights 1.2 x 1.2 x 3 are cited \"via search\" with no page or seller named. Only the scaled drawing (1.18 / 1.19 / 2.8 mm) supports them."
+ ],
+ "open": [
+  "Whether the 2003 Sienna engine (with variable intake timing) has deeper valve pockets than the Camry engine in the manual.",
+  "Rod length between centers, big-end width, bearing width, pin length and ring depth: a caliper on real parts would settle all of them.",
+  "Thread of the rod bolt: the pitch of M9 x 1.0 is a guess."
+ ]
+}

@@ -25,6 +25,8 @@ Assemblies
     unit=True   comes off the engine as one piece and is then taken apart on the bench (alternator, oil pump, a piston and rod).
     unit=False  is taken apart where it sits (timing drive, camshafts).
     places      for a unit that exists more than once: 4x4 for each copy. Pieces are then registered once, in the first copy's position.
+    lean        one 4x4 for each place, in the first copy's position: how the pieces marked lean=True sit differently in that place
+                (each connecting rod leans to its own crank pin). On the bench the unit is always drawn as registered.
 
 Steps are in the order of taking apart. `back` is the same step when putting together. Every copy of every piece must leave in exactly one step.
     p      piece ids, or ('id', [copy numbers]) for some of the copies. They leave together, unless `apart=True`: one after the other, in the order given.
@@ -62,9 +64,10 @@ def put(m, T):
     return m.transform(np.asarray(T)[:3])
 
 
-def asm(id, name, about, unit=False, places=None, note=''):
+def asm(id, name, about, unit=False, places=None, note='', lean=None):
     assert id not in ASM, id
-    ASM[id] = dict(id=id, name=name, about=about, unit=unit, places=[np.eye(4)] if places is None else [np.asarray(t, float) for t in places], note=note)
+    assert lean is None or len(lean) == len(places), 'one lean per place'
+    ASM[id] = dict(id=id, name=name, about=about, unit=unit, places=[np.eye(4)] if places is None else [np.asarray(t, float) for t in places], note=note, lean=lean and [np.asarray(t, float) for t in lean])
     STEP[id] = []
 
 
@@ -75,7 +78,7 @@ def _moves(o, at):
     return [f(o[i] if many else o, T) for i, T in enumerate(at)]
 
 
-def L(id, name, a, geo=None, at=None, out=.06, via=None, thread=None, same=None, book=None, fits=(), flex=(), src='est', fn='', note=''):
+def L(id, name, a, geo=None, at=None, out=.06, via=None, thread=None, same=None, book=None, fits=(), flex=(), lean=False, src='est', fn='', note=''):
     assert id not in PIECE, f'{id} registered twice'
     assert a in ASM, f'no assembly {a}'
     assert (geo is None) != (same is None), f'{id}: give geo or same'
@@ -87,7 +90,7 @@ def L(id, name, a, geo=None, at=None, out=.06, via=None, thread=None, same=None,
     if geo is not None and not isinstance(geo, list):
         geo = [geo]
     PIECE[id] = dict(id=id, name=name, asm=a, geo=geo, same=same, at=at, out=_moves(out, at), via=[_moves(v, at) for v in (via or [])], thread=thread, book=book, fits=set(fits.split() if isinstance(fits, str) else fits), flex=set(flex.split() if isinstance(flex, str) else flex),
-                     src=src, fn=fn, note=note, mod=sys._getframe(1).f_globals['__name__'])
+                     src=src, fn=fn, note=note, lean=lean, mod=sys._getframe(1).f_globals['__name__'])
 
 
 def step(a, p, do, back='', tool='', torque=None, care='', src='', apart=False):

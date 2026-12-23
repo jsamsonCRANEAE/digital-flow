@@ -1043,7 +1043,7 @@
   "Screw plug count: RM1088E 14-46 (3MZ-FE) gives 2 per head. RM917E gives no count. RM917E also asks for a 14 mm hex key to remove them (14-34) and 10 mm to fit them (14-46).",
   "Half-moon plugs: the 4 count is for the engine without VVT-i. With VVT-i a bolted rear cover may replace some of them; RM1088E 14-45 still shows one on the 3MZ-FE head.",
   "Head bolt length and thread, spring wire and coil diameters, retainer and keeper sizes, and shim diameter were not found.",
-  "Exhaust stud count (6 per head) comes from the six nuts per manifold on the 3MZ-FE; the 1MZ-FE manual does not count them.",
+  "Exhaust stud count (6 per head) is read from drawings: RM915E 14-166 numbers six nuts on the right manifold and NCF209E EG-64 shows six holes on each manifold.",
   "Breather tube count is not stated."
  ]
 }

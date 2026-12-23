@@ -1,0 +1,523 @@
+{
+ "id": "cooling",
+ "name": "Water pump, thermostat and coolant pipes",
+ "applies": "RM917E, RM915E and NCF209E show the 2002 Camry 1MZ-FE. The Sienna engine uses the same pump (via search: 16100-29085 is listed for both).",
+ "pieces": [
+  {
+   "id": "pump_body",
+   "name": "Water pump body",
+   "toyota": "Water pump assy",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Holds the pump shaft and closes the pump chamber in the block.",
+   "look": "Irregular flat plate with six bolt ears round the edge, a raised round nose in the middle for the bearing, and a small drain hole under the nose.",
+   "src": "RM915E 16-33; RM917E 16-1"
+  },
+  {
+   "id": "pump_pulley",
+   "name": "Water pump pulley",
+   "toyota": "Water pump pulley",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Outside diameter (scaled from a drawing)",
+     "value": "56",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-2"
+    }
+   ],
+   "material": "steel",
+   "about": "The smooth back of the timing belt turns it.",
+   "look": "Smooth drum with no teeth, open front face with a stepped dish and a small flange at the rear edge. Seen from the front its center is about 19 mm to the right of the crank center and 160 mm above it (scaled).",
+   "src": "RM915E 16-33; RM917E 16-1; RM917E 14-2"
+  },
+  {
+   "id": "pump_shaft",
+   "name": "Water pump shaft and bearing",
+   "toyota": "Water pump bearing",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Lets the pulley turn.",
+   "look": "Short steel shaft through the body. Usual layout; not drawn by Toyota, needs an estimate label.",
+   "src": "RM917E 16-1"
+  },
+  {
+   "id": "pump_impeller",
+   "name": "Water pump impeller",
+   "toyota": "Water pump rotor",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Pushes coolant into the block.",
+   "look": "Round disc with curved blades on the inner end of the shaft. Usual layout; not drawn by Toyota, needs an estimate label.",
+   "src": "NCF209E EG-60"
+  },
+  {
+   "id": "pump_gasket",
+   "name": "Water pump gasket",
+   "toyota": "Gasket",
+   "qty": 1,
+   "sizes": [],
+   "material": "coated sheet",
+   "about": "Seals pump to block. New each time.",
+   "look": "Thin outline of the pump plate.",
+   "src": "RM915E 16-33"
+  },
+  {
+   "id": "pump_bolt",
+   "name": "Water pump bolt",
+   "toyota": "Bolt",
+   "qty": 4,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the pump.",
+   "look": "Small flange bolts.",
+   "src": "RM917E 14-4; RM915E 16-33"
+  },
+  {
+   "id": "pump_nut",
+   "name": "Water pump nut",
+   "toyota": "Nut",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the pump on two studs.",
+   "look": "Small flange nuts at the left edge of the pump, seen from the front.",
+   "src": "RM917E 14-4; RM915E 16-33"
+  },
+  {
+   "id": "inlet_housing",
+   "name": "Water inlet housing",
+   "toyota": "Water inlet housing",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Lid of the coolant tunnel in the V. Leads coolant from the thermostat at the rear to the pump at the front.",
+   "look": "Long narrow shallow lid, about seven times as long as wide, wavy edge with bolt ears. At the rear a round thermostat seat with three studs and two pipe stubs.",
+   "src": "RM917E 14-16; NCF209E EG-60"
+  },
+  {
+   "id": "inlet_housing_bolt",
+   "name": "Inlet housing bolt",
+   "toyota": "Bolt",
+   "qty": 8,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the housing.",
+   "look": "Small flange bolts.",
+   "src": "RM917E 14-16"
+  },
+  {
+   "id": "inlet_housing_nut",
+   "name": "Inlet housing nut",
+   "toyota": "Nut",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the housing on two studs.",
+   "look": "Small flange nuts.",
+   "src": "RM917E 14-16"
+  },
+  {
+   "id": "thermostat",
+   "name": "Thermostat",
+   "toyota": "Thermostat",
+   "qty": 1,
+   "sizes": [
+    {
+     "label": "Starts to open at",
+     "value": "80-84",
+     "unit": "C",
+     "kind": "standard",
+     "src": "NCF209E EG-61"
+    }
+   ],
+   "material": "brass, copper and stainless steel",
+   "about": "Stays shut until the engine is warm, then lets coolant in from the radiator.",
+   "look": "Round flange with a domed bridge on one side, a coil spring round a wax capsule on the other and a small jiggle valve pin near the flange edge.",
+   "src": "RM915E 14-155, 16-35"
+  },
+  {
+   "id": "thermostat_gasket",
+   "name": "Thermostat gasket",
+   "toyota": "Water inlet housing gasket No. 1",
+   "qty": 1,
+   "sizes": [],
+   "material": "rubber",
+   "about": "Seals round the thermostat flange. New each time.",
+   "look": "Round ring that wraps the flange edge.",
+   "src": "RM915E 14-155, 16-35"
+  },
+  {
+   "id": "water_inlet",
+   "name": "Water inlet",
+   "toyota": "Water inlet",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Cover over the thermostat; the radiator pipe plugs in here.",
+   "look": "Round cup with three ears, a bend and a short round socket.",
+   "src": "RM915E 14-155"
+  },
+  {
+   "id": "water_inlet_nut",
+   "name": "Water inlet nut",
+   "toyota": "Nut",
+   "qty": 3,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the water inlet.",
+   "look": "Small flange nuts.",
+   "src": "RM915E 14-155, 16-35"
+  },
+  {
+   "id": "inlet_pipe",
+   "name": "Water inlet pipe",
+   "toyota": "Water inlet pipe",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel tube",
+   "about": "Carries coolant from the radiator hose to the thermostat.",
+   "look": "Straight round pipe with a bead at the hose end and a flat bracket with two holes standing up from it.",
+   "src": "RM915E 14-155"
+  },
+  {
+   "id": "inlet_pipe_oring",
+   "name": "Inlet pipe O-ring",
+   "toyota": "Water inlet O-ring",
+   "qty": 1,
+   "sizes": [],
+   "material": "rubber",
+   "about": "Seals pipe to inlet. New each time.",
+   "look": "Round ring.",
+   "src": "RM915E 14-155"
+  },
+  {
+   "id": "inlet_pipe_bolt",
+   "name": "Inlet pipe bolt",
+   "toyota": "Bolt",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the pipe bracket to the head.",
+   "look": "Flange bolt.",
+   "src": "RM915E 14-155, 16-35"
+  },
+  {
+   "id": "water_outlet",
+   "name": "Water outlet",
+   "toyota": "Water outlet",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Collects hot coolant from the front of both heads and sends it to the radiator.",
+   "look": "Bridge-shaped casting across the front of the V with a flat pad with two holes on each side, a wide hose neck pointing down at an angle, a filler neck on top and a sensor boss.",
+   "src": "RM915E 14-154, 14-203"
+  },
+  {
+   "id": "bypass_pipe",
+   "name": "Bypass pipe",
+   "toyota": "Water bypass pipe",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel tube",
+   "about": "Lets cold coolant skip the radiator while the engine warms up.",
+   "look": "Long straight tube with a slight bend at the end, pointing rearward along the V from the outlet.",
+   "src": "RM915E 14-154; NCF209E EG-60"
+  },
+  {
+   "id": "radiator_cap",
+   "name": "Radiator cap",
+   "toyota": "Radiator cap",
+   "qty": 1,
+   "sizes": [],
+   "material": "plated steel",
+   "about": "Filler cap; keeps the system under pressure.",
+   "look": "Round flat cap with two ears.",
+   "src": "RM915E 14-203; NCF209E EG-60"
+  },
+  {
+   "id": "water_outlet_gasket",
+   "name": "Water outlet gasket",
+   "toyota": "Gasket",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel, coated",
+   "about": "Seal the outlet to each head. New each time.",
+   "look": "Small plate with one rounded triangle opening and two bolt holes.",
+   "src": "RM915E 14-203"
+  },
+  {
+   "id": "water_outlet_bolt",
+   "name": "Water outlet bolt",
+   "toyota": "Bolt",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the outlet, one per side.",
+   "look": "Flange bolts, one long and one short in the drawing.",
+   "src": "RM915E 14-154, 14-203"
+  },
+  {
+   "id": "water_outlet_nut",
+   "name": "Water outlet nut",
+   "toyota": "Nut",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the outlet on two studs, one per side.",
+   "look": "Flange nuts.",
+   "src": "RM915E 14-203"
+  },
+  {
+   "id": "water_outlet_washer",
+   "name": "Plate washer",
+   "toyota": "Plate washer",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Under the nuts.",
+   "look": "Flat round washer.",
+   "src": "RM915E 14-203"
+  },
+  {
+   "id": "temp_sensor",
+   "name": "Coolant temperature sensor",
+   "toyota": "E.F.I. engine coolant temperature sensor",
+   "qty": 1,
+   "sizes": [],
+   "material": "brass body, plastic plug",
+   "about": "Tells the engine computer how hot the coolant is.",
+   "look": "Small hex brass body with a square plug on top, screwed upright into the water outlet.",
+   "src": "RM915E 14-154"
+  }
+ ],
+ "take_apart": [
+  {
+   "do": "Drain the coolant, then unplug the temperature sensor and unscrew it",
+   "pieces": [
+    "temp_sensor"
+   ],
+   "tool": "deep socket",
+   "care": "Never open the cap on a hot engine",
+   "src": "RM915E 14-198"
+  },
+  {
+   "do": "Undo 2 bolts and 2 nuts, lift off the water outlet with bypass pipe and gaskets",
+   "pieces": [
+    "radiator_cap",
+    "water_outlet_bolt",
+    "water_outlet_nut",
+    "water_outlet_washer",
+    "water_outlet",
+    "bypass_pipe",
+    "water_outlet_gasket"
+   ],
+   "tool": "12 mm socket",
+   "care": "",
+   "src": "RM915E 14-198, 14-199"
+  },
+  {
+   "do": "Undo the bracket bolt and pull out the inlet pipe with its O-ring",
+   "pieces": [
+    "inlet_pipe_bolt",
+    "inlet_pipe",
+    "inlet_pipe_oring"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 16-35"
+  },
+  {
+   "do": "Undo 3 nuts and take off the water inlet",
+   "pieces": [
+    "water_inlet_nut",
+    "water_inlet"
+   ],
+   "tool": "10 mm socket",
+   "care": "",
+   "src": "RM915E 16-35"
+  },
+  {
+   "do": "Lift out the thermostat and its gasket",
+   "pieces": [
+    "thermostat",
+    "thermostat_gasket"
+   ],
+   "tool": "by hand",
+   "care": "Note where the jiggle valve points",
+   "src": "RM915E 16-35"
+  },
+  {
+   "do": "With the timing parts off, undo 4 bolts and 2 nuts and take off the water pump and gasket",
+   "pieces": [
+    "pump_bolt",
+    "pump_nut",
+    "pump_body",
+    "pump_pulley",
+    "pump_shaft",
+    "pump_impeller",
+    "pump_gasket"
+   ],
+   "tool": "10 mm socket",
+   "care": "The timing belt drives this pump",
+   "src": "RM917E 14-4"
+  },
+  {
+   "do": "With the heads off, undo 8 bolts and 2 nuts and pry off the inlet housing",
+   "pieces": [
+    "inlet_housing_bolt",
+    "inlet_housing_nut",
+    "inlet_housing"
+   ],
+   "tool": "10 mm socket, flat tool",
+   "care": "It is glued with sealant",
+   "src": "RM917E 14-8"
+  }
+ ],
+ "put_together": [
+  {
+   "do": "Run a bead of sealant and bolt on the inlet housing",
+   "pieces": [
+    "inlet_housing",
+    "inlet_housing_bolt",
+    "inlet_housing_nut"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "order": "10 fasteners in the numbered order of RM917E 14-16, several passes",
+   "seal": "3-5 mm bead of 08826-00100; fit within 3 minutes, no coolant for 2 hours",
+   "care": "",
+   "src": "RM917E 14-16"
+  },
+  {
+   "do": "Fit a new gasket and the water pump",
+   "pieces": [
+    "pump_gasket",
+    "pump_body",
+    "pump_pulley",
+    "pump_shaft",
+    "pump_impeller",
+    "pump_bolt",
+    "pump_nut"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "care": "",
+   "src": "RM915E 16-33"
+  },
+  {
+   "do": "Put a new gasket on the thermostat and set it in, jiggle valve at the upper stud",
+   "pieces": [
+    "thermostat_gasket",
+    "thermostat"
+   ],
+   "tool": "by hand",
+   "care": "The valve may sit up to 15 degrees either side",
+   "src": "RM915E 16-35"
+  },
+  {
+   "do": "Fit the water inlet",
+   "pieces": [
+    "water_inlet",
+    "water_inlet_nut"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "care": "",
+   "src": "RM915E 16-35"
+  },
+  {
+   "do": "Put a new O-ring on the inlet pipe, push it in and bolt the bracket",
+   "pieces": [
+    "inlet_pipe_oring",
+    "inlet_pipe",
+    "inlet_pipe_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 20
+   },
+   "seal": "Soapy water on the O-ring",
+   "care": "",
+   "src": "RM915E 16-35"
+  },
+  {
+   "do": "Fit 2 new gaskets and the water outlet; tighten bolts and nuts in turn",
+   "pieces": [
+    "water_outlet_gasket",
+    "bypass_pipe",
+    "water_outlet",
+    "water_outlet_bolt",
+    "water_outlet_washer",
+    "water_outlet_nut",
+    "radiator_cap"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 15
+   },
+   "care": "Do not scratch the seal face on the studs. Tighten once more after the intake manifold is on",
+   "src": "RM915E 14-203"
+  },
+  {
+   "do": "Screw in the temperature sensor and plug it in",
+   "pieces": [
+    "temp_sensor"
+   ],
+   "tool": "deep socket",
+   "care": "",
+   "src": "RM915E 14-154"
+  }
+ ],
+ "checks": [
+  {
+   "what": "Water pump",
+   "how": "Turn the pulley: smooth and quiet. Look for coolant at the drain hole",
+   "standard": "",
+   "limit": "",
+   "unit": "",
+   "src": "RM917E 16-1"
+  },
+  {
+   "what": "Thermostat",
+   "how": "Heat in water with a thermometer; starts to open",
+   "standard": "80-84",
+   "limit": "",
+   "unit": "C",
+   "src": "NCF209E EG-61"
+  },
+  {
+   "what": "Coolant amount",
+   "how": "Whole system, 2002 Camry",
+   "standard": "9.2",
+   "limit": "",
+   "unit": "L",
+   "src": "NCF209E EG-61"
+  }
+ ],
+ "drawings": [
+  "RM917E 14-4, 14-8, 14-16, 16-1",
+  "RM915E 14-154, 14-155, 14-198, 14-203, 16-32 to 16-35",
+  "NCF209E EG-60, EG-61"
+ ],
+ "doubts": [
+  "Toyota sells the pump as one piece. Pulley, shaft and impeller are split here for teaching; only the pulley and the body are drawn.",
+  "Pulley diameter and position are measured on the belt drawing RM917E 14-2 and are good to a few millimeters.",
+  "Pump fasteners: 4 bolts and 2 nuts on the 1MZ-FE; the 3MZ-FE pages say 3 and 3.",
+  "RM915E 16-35 says 3 bolts hold the water inlet, but its own drawing and the 3MZ-FE show nuts on studs.",
+  "Coolant sensor torque for the 1MZ-FE was not found.",
+  "Coolant amount for the Sienna differs (bigger heater); only the Camry figure was found.",
+  "Via search: the thermostat 90916-03129 is rated 82 C; its size was not found.",
+  "On the Sienna the radiator cap may sit elsewhere; the Camry has it on the water outlet."
+ ]
+}

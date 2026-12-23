@@ -4,6 +4,7 @@ A 2003 Toyota Sienna you can walk around, open, lift, repair and take apart, bui
 
 - **Viewer** (`web/`): walk or orbit, open the hood and doors, raise the lift and walk underneath, pull the van or engine apart, run the engine, follow five guided stories, and switch between photo, ink and blueprint styles.
 - **Mechanic simulator** (Wrench tab): 24 shop tools and 1,344 fasteners. Every part comes off with a tool, in an order worked out from the geometry, and goes back on. 17 jobs run from an oil filter to pulling the engine or stripping the whole van. Turn **Real shop rules** off and any tool takes off any part.
+- **Engine bench** (Engine tab): the V6 as single pieces. Take each assembly apart and put it back step by step, turn any piece by itself, and read its inspection report. Assemblies are added as they pass inspection.
 - **Ray tracing**: hold still and the picture is traced live on your graphics chip, bounce by bounce. Needs a strong graphics chip.
 - **Blender source** (`blender/`): Python that builds every part, the workshop and the rig, and renders in Cycles.
 - **Films** (`blender/film.py`): a teardown and an assembly, animated in Blender and rendered in Cycles.
@@ -48,6 +49,18 @@ The engine bay photo is of another first-generation Sienna with the same V6. The
 - Timing belt, brake and wheel bearing sizes are from parts catalogs, not Toyota.
 - The outside shapes of castings, the engine bay parts, the suspension arms, the cabin and the body are drawn from photos, from the look of Toyota's drawings, or by eye. They look like the real parts, but they were not measured on a Sienna.
 
+### The engine bench and its inspection
+
+The engine on the **Engine** tab is a separate, finer model (`blender/lab/`), with every piece as its own part.
+
+- **The book** (`data/engine/`): 438 kinds of pieces in 21 assemblies, with count, size, torque, order and the page each came from. No manual for the 2003 Sienna was found, so it joins the 2002 Camry 1MZ-FE (RM917E, RM915E, NCF209E) with the 3.3-liter 3MZ-FE for variable valve timing (RM1088E, DR012N).
+- **The inspection** (`data/engine/audit/`): a second AI agent that did not build the parts measures each finished shape and compares it with the manual pages. **No licensed engineer or Toyota technician has checked this model.**
+- A piece is marked **right** when every published size on it was measured and fits, **to be corrected** when something is off, and **unconfirmed** when its main sizes are published nowhere. Many pieces are unconfirmed: a caliper on the real part is the only cure.
+- Each report carries a mark of the shape that was measured. If the shape changes later, the page says so instead of showing the old numbers.
+- `labtool.py check` looks for pieces that overlap, sit in solid metal or hit something on the way out; `labtool.py fit` does the same between assemblies.
+
+The first inspection of the pistons found rod bolts sitting in solid steel, front-bank pistons facing the wrong way and rods that missed the crankshaft. All three had passed the automatic checks of that day. They are corrected, and both checks now look for them.
+
 ### Make it more accurate
 
 1. Measure a part and enter it on the **Parts** tab.
@@ -61,10 +74,11 @@ pip install -r blender/requirements.txt     # Python 3.13
 ./build.sh                                  # geometry and removal order, about two minutes
 ./build.sh views                            # also works out where to stand for each part
 ./build.sh room                             # also re-bakes the workshop light
+./build.sh lab                              # also rebuilds the engine bench
 python blender/render.py stills             # Cycles frames for the Kling kit
 python blender/render.py blend sienna.blend # rigged scene to open in Blender
 node kling/capture.js blueprint             # motion clips from the viewer
-node tests/viewer.test.js                   # both need Playwright
+node tests/viewer.test.js                   # both need Playwright; add desktop, panels, engine or phone to run one group
 ```
 
 In the `.blend`, select the `CONTROLS` empty. Its custom properties (`explode`, `hood`, `hatch`, `doors`, `slides`, `lift`) drive the whole van and can be keyframed.

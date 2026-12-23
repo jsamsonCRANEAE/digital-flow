@@ -1,0 +1,948 @@
+{
+ "id": "alternator",
+ "date": "2026-12-23",
+ "pieces": [
+  {
+   "id": "alt_nut",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "111",
+     "measured": "111",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 19-13"
+    },
+    {
+     "what": "Flange diameter",
+     "book": "26 +/-2",
+     "measured": "37.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 19-7, scaled"
+    },
+    {
+     "what": "Thread and hex",
+     "book": "",
+     "measured": "M14 x 1.5, 22 across flats",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Hex nut with a round flange, as drawn, but the flange is much too wide beside the hex.",
+   "eye": [
+    "Thread and hex size"
+   ],
+   "fix": "Make the flange about 26 mm.",
+   "sign": "56272/347234/-18480/-18480/0/18480/18480/12000"
+  },
+  {
+   "id": "alt_pulley",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Diameter",
+     "book": "65 +/-2",
+     "measured": "65.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 19-7, scaled (the catalog size agrees)"
+    },
+    {
+     "what": "Width",
+     "book": "32 +/-3",
+     "measured": "25.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 19-7, scaled"
+    },
+    {
+     "what": "Grooves",
+     "book": "6",
+     "measured": "6",
+     "unit": "",
+     "class": "listing",
+     "ok": true,
+     "src": "parts listing for the 2003 Sienna alternator, named in the book"
+    }
+   ],
+   "shape": "Ribbed wheel with raised lips and a hollow front, as drawn, but narrower.",
+   "eye": [
+    "Hub inside",
+    "Rib shape"
+   ],
+   "fix": "Widen it to about 32 mm: wider lips and a deeper hollow, the six grooves can stay.",
+   "sign": "404112/1847104/-32500/-32500/-9000/32500/32500/25400"
+  },
+  {
+   "id": "alt_frame_front",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Body diameter",
+     "book": "120 +/-4",
+     "measured": "124",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 19-12, scaled on the 14.3 mm slip ring"
+    },
+    {
+     "what": "Depth from the bearing hub to the joint with the rear half",
+     "book": "67 +/-6",
+     "measured": "35.9",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 19-7, scaled"
+    },
+    {
+     "what": "Angle between the two mounting ears",
+     "book": "90 +/-15",
+     "measured": "157",
+     "unit": "degrees",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 19-7, scaled"
+    },
+    {
+     "what": "Mounting ears, seen from the pulley with the charge terminal at 12 o’clock",
+     "book": "about 8 and 5",
+     "measured": "about 11:45 and 6:30",
+     "unit": "clock",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 19-7, scaled"
+    },
+    {
+     "what": "Ear hole from the shaft center",
+     "book": "82 +/-5",
+     "measured": "72.8 and 69.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 19-7, scaled"
+    }
+   ],
+   "shape": "Round shell with radial slots, bearing hub and four small screws, like the drawing. Three main things differ. Toyota’s front half is deep and hides the stator; in the model a bare steel ring shows between the halves. The ears are in the wrong places. The drawing sets the second ear far back near the joint; the model has both at the front. The note says the shape follows Toyota’s drawing; for the ears and the depth it does not.",
+   "eye": [
+    "Slot count and shape",
+    "Wall thickness",
+    "Ear hole sizes"
+   ],
+   "fix": "Make this half about 67 mm deep so it covers the stator and meets the rear half. Seen from the pulley with the charge terminal up, put the pivot ear at about 8 o’clock (it points at the engine and takes the long 56 N·m bolt on RM915E 14-151) and the adjusting ear at about 5 o’clock, far back, both about 82 mm from the shaft.",
+   "sign": "772928/5343594/-62024/-82432/72488/62012/79456/108405"
+  },
+  {
+   "id": "alt_stud",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": "4",
+     "measured": "4",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "four nuts, RM917E 19-11"
+    },
+    {
+     "what": "Length",
+     "book": "",
+     "measured": "bare over 24 mm of stator",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Toyota shows only a short end of each stud behind the deep front half.",
+   "eye": [
+    "Thread and length"
+   ],
+   "fix": "",
+   "sign": "11409/121913/-2500/-2500/-12500/2500/2500/53000"
+  },
+  {
+   "id": "alt_bearing_front",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Sealed ball bearing in the front half.",
+   "eye": [
+    "Whole piece: Toyota prints no size and shows it only small or not at all"
+   ],
+   "fix": "",
+   "sign": "79655/772549/-21000/-21000/-6000/21000/21000/6000"
+  },
+  {
+   "id": "alt_retainer",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "A plate over the front bearing. Toyota does not draw it; only the four screw ends show on RM917E 19-7.",
+   "eye": [
+    "Whole piece: Toyota prints no size and shows it only small or not at all"
+   ],
+   "fix": "",
+   "sign": "15467/294336/-32481/-32481/93200/32481/32481/94400"
+  },
+  {
+   "id": "alt_retainer_screw",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Four, as the four screw ends on RM917E 19-7.",
+   "eye": [
+    "Whole piece: Toyota prints no size and shows it only small or not at all"
+   ],
+   "fix": "",
+   "sign": "1594/29701/-3800/-3800/-8000/3800/3800/2408"
+  },
+  {
+   "id": "alt_stator",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Winding ends that reach the rectifier",
+     "book": "4",
+     "measured": "4",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 19-10, 19-11"
+    },
+    {
+     "what": "Gap to the rotor",
+     "book": "",
+     "measured": "0.38",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    },
+    {
+     "what": "Slots",
+     "book": "",
+     "measured": "36",
+     "unit": "",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Ring of steel sheets with copper loops at both ends. Toyota shows only its four leads. It should not be visible from outside.",
+   "eye": [
+    "Slot count, wire, thickness"
+   ],
+   "fix": "",
+   "sign": "1260349/16346880/-59000/-59000/442/59000/59000/86799"
+  },
+  {
+   "id": "alt_shaft",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Threaded at the pulley end, stepped for two bearings, as drawn. Toyota holds it from the pulley end with a special tool, which fits the hex in the model.",
+   "eye": [
+    "All diameters and lengths"
+   ],
+   "fix": "",
+   "sign": "279305/900382/-10400/-10400/-1500/10400/10400/145000"
+  },
+  {
+   "id": "alt_pole",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Rotor diameter",
+     "book": "93 +/-4",
+     "measured": "91.2",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 19-7, scaled"
+    },
+    {
+     "what": "Fingers in all",
+     "book": "",
+     "measured": "12",
+     "unit": "",
+     "class": "eye",
+     "ok": null,
+     "src": "the drawing fits 12 but does not prove it"
+    }
+   ],
+   "shape": "Two iron stars with interlocking fingers, as drawn.",
+   "eye": [
+    "Finger count and shape"
+   ],
+   "fix": "",
+   "sign": "798486/2320158/-45600/-44710/-19000/45600/44710/18505"
+  },
+  {
+   "id": "alt_field",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Resistance of the real coil",
+     "book": "2.7-3.1",
+     "measured": "not modeled",
+     "unit": "ohm",
+     "class": "toyota",
+     "ok": null,
+     "src": "RM917E 19-10"
+    }
+   ],
+   "shape": "Ring-shaped coil between the stars; hidden in Toyota’s drawing.",
+   "eye": [
+    "Whole piece: Toyota prints no size and shows it only small or not at all"
+   ],
+   "fix": "",
+   "sign": "421415/2555323/-34067/-34200/-9000/34067/34200/9000"
+  },
+  {
+   "id": "alt_fan_front",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Bent blades at the end of the rotor, as drawn. Toyota’s blades are fewer and broader.",
+   "eye": [
+    "Blade count and shape"
+   ],
+   "fix": "",
+   "sign": "63217/1137055/-42257/-42257/0/42257/42257/8800"
+  },
+  {
+   "id": "alt_fan_rear",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Bent blades at the end of the rotor, as drawn. Toyota’s blades are fewer and broader.",
+   "eye": [
+    "Blade count and shape"
+   ],
+   "fix": "",
+   "sign": "56929/1023946/-42257/-43326/0/41667/43445/8800"
+  },
+  {
+   "id": "alt_bearing_rear",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Small bearing behind the rotor, as drawn on RM917E 19-10.",
+   "eye": [
+    "Whole piece: Toyota prints no size and shows it only small or not at all"
+   ],
+   "fix": "",
+   "sign": "50486/569794/-17500/-17500/-5500/17500/17500/5500"
+  },
+  {
+   "id": "alt_slip",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Diameter",
+     "book": "14.2-14.4",
+     "measured": "14.30",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 19-10"
+    }
+   ],
+   "shape": "Two copper rings side by side on the shaft end, as drawn on RM917E 19-10.",
+   "eye": [
+    "Width of the rings"
+   ],
+   "fix": "",
+   "sign": "16533/238748/-7150/-7150/-1200/7150/7150/14000"
+  },
+  {
+   "id": "alt_wave",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Thin wavy ring, as drawn.",
+   "eye": [
+    "Whole piece: Toyota prints no size and shows it only small or not at all"
+   ],
+   "fix": "",
+   "sign": "1289/72135/-16800/-16800/-460/16800/16800/460"
+  },
+  {
+   "id": "alt_frame_rear",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Body diameter",
+     "book": "120 +/-4",
+     "measured": "124",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 19-12, scaled on the 14.3 mm slip ring"
+    },
+    {
+     "what": "Ear in line with the pivot ear of the front half",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 19-7"
+    },
+    {
+     "what": "Ear position, seen from the pulley",
+     "book": "about 8",
+     "measured": "about 6:30",
+     "unit": "clock",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 19-7, scaled"
+    }
+   ],
+   "shape": "Slotted dome with a bearing seat, as drawn. The raised bridge over the center that Toyota draws is missing, and the pivot ear must move with the front half.",
+   "eye": [
+    "Windows, posts, wall thickness"
+   ],
+   "fix": "Move the ear with the front half, close the gap between the halves, add the bridge.",
+   "sign": "855049/5855757/-61982/-82499/-5652/62013/62075/48511"
+  },
+  {
+   "id": "alt_bush",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota does not show a sleeve in this ear.",
+   "eye": [
+    "Whole piece: Toyota prints no size and shows it only small or not at all"
+   ],
+   "fix": "",
+   "sign": "8454/119592/-6950/-6950/0/6903/6950/13800"
+  },
+  {
+   "id": "alt_stud_nut",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": "4",
+     "measured": "4",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 19-11"
+    },
+    {
+     "what": "Torque",
+     "book": "4.5, or 5.4 with a cord clip",
+     "measured": "4.5, 5.4 with a cord clip",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 19-11"
+    }
+   ],
+   "shape": "Small nut.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "2837/46428/-6720/-6720/0/6720/6720/4500"
+  },
+  {
+   "id": "alt_seal",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Named by Toyota (RM917E 19-9), not drawn.",
+   "eye": [
+    "Whole piece: Toyota prints no size and shows it only small or not at all"
+   ],
+   "fix": "",
+   "sign": "9229/218687/-20000/-20000/0/20000/20000/900"
+  },
+  {
+   "id": "alt_lead_boot",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": "4",
+     "measured": "4",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 19-11"
+    }
+   ],
+   "shape": "Small rubber block with one side marked as the inside.",
+   "eye": [
+    "Shape and size"
+   ],
+   "fix": "",
+   "sign": "4994/64006/-4400/-6000/-5000/4400/6000/5000"
+  },
+  {
+   "id": "alt_post",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": "3",
+     "measured": "3",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "three posts on RM917E 19-12"
+    }
+   ],
+   "shape": "Threaded posts for the rear cover, as drawn.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "9705/87495/-3500/-3500/-10000/3500/3500/27100"
+  },
+  {
+   "id": "alt_rect_neg",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Curved plate with diodes. Toyota draws the rectifier as one C-shaped block, so its inner layers cannot be checked.",
+   "eye": [
+    "Whole piece: Toyota prints no size and shows it only small or not at all"
+   ],
+   "fix": "",
+   "sign": "32354/450890/-15432/-44699/11300/44699/44687/13300"
+  },
+  {
+   "id": "alt_diode_neg",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Diodes in all",
+     "book": "8",
+     "measured": "8",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 19-10: four terminals, each tested to B and to E"
+    }
+   ],
+   "shape": "Small round button diode.",
+   "eye": [
+    "Size and place"
+   ],
+   "fix": "",
+   "sign": "2956/31401/-4760/-4760/0/4760/4760/10400"
+  },
+  {
+   "id": "alt_diode_pos",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Diodes in all",
+     "book": "8",
+     "measured": "8",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 19-10: four terminals, each tested to B and to E"
+    }
+   ],
+   "shape": "Small round button diode.",
+   "eye": [
+    "Size and place"
+   ],
+   "fix": "",
+   "sign": "2956/31401/-4760/-4760/0/4760/4760/10400"
+  },
+  {
+   "id": "alt_rect_block",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Lead clamps",
+     "book": "4",
+     "measured": "4",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 19-10"
+    },
+    {
+     "what": "Direction of the clamp screws",
+     "book": "along the shaft",
+     "measured": "outward from the shaft",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 19-7"
+    }
+   ],
+   "shape": "Joins the winding ends to the diodes. Toyota draws four thin screws lying along the shaft.",
+   "eye": [
+    "Shape and size"
+   ],
+   "fix": "Turn the clamps so their screws run along the shaft.",
+   "sign": "85060/898844/-12591/-42395/-2800/45431/40765/11100"
+  },
+  {
+   "id": "alt_rect_pos",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Length of the charge stud",
+     "book": "45 +/-4",
+     "measured": "26.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 19-7, scaled"
+    }
+   ],
+   "shape": "Curved plate with the charge stud pointing out sideways, as drawn. The stud is too short: Toyota’s is long, thick at the foot and threaded over its outer half.",
+   "eye": [
+    "Plate shape and size"
+   ],
+   "fix": "Make the stud about 45 mm long.",
+   "sign": "37157/463072/-10927/-40992/-4900/40994/68100/7100"
+  },
+  {
+   "id": "alt_rect_screw",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": "4",
+     "measured": "4",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 19-9"
+    },
+    {
+     "what": "Torque",
+     "book": "2.9",
+     "measured": "2.9",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 19-11"
+    },
+    {
+     "what": "Direction",
+     "book": "along the shaft",
+     "measured": "outward from the shaft",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 19-7"
+    }
+   ],
+   "shape": "Small screw.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "Turn them to run along the shaft.",
+   "sign": "1594/29701/-3800/-3800/-8000/3800/3800/2408"
+  },
+  {
+   "id": "alt_regulator",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Cooling fins",
+     "book": "11",
+     "measured": "9",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 19-10"
+    }
+   ],
+   "shape": "Toyota draws a block with a comb of thin fins, a curved arm and the plug at the end of that arm. The model is one flat wedge with the plug on its side.",
+   "eye": [
+    "All sizes"
+   ],
+   "fix": "Add the curved arm with the plug at its end and make 11 fins (RM917E 19-7, 19-10).",
+   "sign": "108025/832562/-59000/-34000/-4200/-21200/13500/15500"
+  },
+  {
+   "id": "alt_reg_screw",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": "3",
+     "measured": "3",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 19-9"
+    },
+    {
+     "what": "Torque",
+     "book": "2.0",
+     "measured": "2.0",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 19-11"
+    }
+   ],
+   "shape": "Small screw.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "2062/33441/-3800/-3800/-12000/3800/3800/2408"
+  },
+  {
+   "id": "alt_brush_holder",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Hole round the slip rings",
+     "book": "20.7 +/-1.5",
+     "measured": "36.2",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 19-12, scaled on the 14.3 mm slip ring"
+    },
+    {
+     "what": "Outside of that ring",
+     "book": "26 +/-2",
+     "measured": "39.2",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 19-12, scaled on the 14.3 mm slip ring"
+    }
+   ],
+   "shape": "Toyota draws a small block with a snug hole. The model has a thin ring almost twice as wide.",
+   "eye": [
+    "All other sizes"
+   ],
+   "fix": "Make the hole about 21 mm and the ring about 26 mm outside. The brushes then stick out about 3 mm when fitted.",
+   "sign": "58981/663726/-23847/-19598/-2400/19598/41199/13800"
+  },
+  {
+   "id": "alt_brush",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Length that sticks out, holder off the alternator",
+     "book": "9.5-11.5",
+     "measured": "not shown",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": null,
+     "src": "RM917E 19-11"
+    },
+    {
+     "what": "Length that sticks out, holder fitted",
+     "book": "about 3",
+     "measured": "10.9",
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "half of the 20.7 mm hole minus half of the 14.3 mm slip ring"
+    },
+    {
+     "what": "Gap to its slip ring",
+     "book": "0",
+     "measured": "0.04",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": ""
+    }
+   ],
+   "shape": "Square carbon block, as drawn. Toyota’s 9.5 to 11.5 mm is measured on the loose holder (RM917E 19-11), with the springs pushing the brushes all the way out. The model uses it for the fitted holder, and that is why its ring became so wide.",
+   "eye": [
+    "Width, thickness, full length"
+   ],
+   "fix": "Keep the full length, but push the brushes back into the smaller holder. Say in the note that 9.5 to 11.5 mm is for the loose holder.",
+   "sign": "5296/52848/-3250/-2250/7100/3250/2250/37299"
+  },
+  {
+   "id": "alt_brush_spring",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Coil spring behind each brush; hidden in Toyota’s drawing.",
+   "eye": [
+    "Whole piece: Toyota prints no size and shows it only small or not at all"
+   ],
+   "fix": "",
+   "sign": "133/13270/-1970/-1970/44/1969/1970/12556"
+  },
+  {
+   "id": "alt_brush_screw",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": "2",
+     "measured": "2",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 19-9, 19-12"
+    },
+    {
+     "what": "Torque",
+     "book": "2.0",
+     "measured": "2.0",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 19-12"
+    }
+   ],
+   "shape": "Small screw.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "2062/33441/-3800/-3800/-12000/3800/3800/2408"
+  },
+  {
+   "id": "alt_brush_cover",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota’s label “Brush Holder Cover” (RM917E 19-7) points at a stepped sleeve with a flange, drawn right above the charge stud. The model is a flat cup. Which one is right cannot be settled from these pages.",
+   "eye": [
+    "Whole piece: Toyota prints no size and shows it only small or not at all"
+   ],
+   "fix": "",
+   "sign": "29143/422148/-20900/-20900/-5000/20900/20900/3000"
+  },
+  {
+   "id": "alt_cover",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Round cap with cooling slots, as drawn. Toyota’s cap also has flat ribs round its side and a square window for the plug.",
+   "eye": [
+    "All sizes",
+    "Slots",
+    "Openings"
+   ],
+   "fix": "",
+   "sign": "150366/2960950/-54133/-55000/-7700/55000/55000/16800"
+  },
+  {
+   "id": "alt_plate_terminal",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Named by Toyota (RM917E 19-9), not drawn.",
+   "eye": [
+    "Whole piece: Toyota prints no size and shows it only small or not at all"
+   ],
+   "fix": "",
+   "sign": "2419/53336/-40500/18000/-8000/-15000/33500/-6900"
+  },
+  {
+   "id": "alt_cover_nut",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": "3",
+     "measured": "3",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 19-9"
+    },
+    {
+     "what": "Torque",
+     "book": "4.4",
+     "measured": "4.4",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 19-12"
+    }
+   ],
+   "shape": "Small nut.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "2837/46428/-6720/-6720/0/6720/6720/4500"
+  },
+  {
+   "id": "alt_cover_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": "1",
+     "measured": "1",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 19-9"
+    },
+    {
+     "what": "Torque",
+     "book": "3.9",
+     "measured": "3.9",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 19-12"
+    }
+   ],
+   "shape": "Small bolt.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "6127/68229/-6720/-6720/-14000/6720/6720/4960"
+  },
+  {
+   "id": "alt_terminal_insulator",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Stepped sleeve on the charge stud. The sleeve Toyota draws above the stud has this kind of shape, but carries the name of the brush cover.",
+   "eye": [
+    "All sizes"
+   ],
+   "fix": "",
+   "sign": "9684/89306/-8800/-8800/0/8800/8800/8500"
+  },
+  {
+   "id": "alt_terminal_nut",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "4.1",
+     "measured": "4.1",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 19-12"
+    }
+   ],
+   "shape": "Small nut.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "5513/70860/-8400/-8400/0/8400/8400/5400"
+  }
+ ],
+ "steps": [
+  "Order and all eight torques agree with RM917E 19-8 to 19-13. Taking apart the rotor, the front bearing and the stator goes beyond Toyota’s pages; the steps say so for the rotor and the stator."
+ ],
+ "book_errors": [
+  "The brush length 9.5 to 11.5 mm is right, but the book does not say it is measured with the holder off the alternator.",
+  "The book gives the front half “one mounting ear at the lower left, one at the bottom”; that is right, and the model does not follow it."
+ ],
+ "open": [
+  "These pages show the 2002 Camry alternator. The 2003 Sienna unit (27060-20080 or 27060-20090 in the listings) may differ in its ears. The owner’s own alternator, seen from the pulley end, settles it.",
+  "No outside size is published. Scale: slip ring 14.3 mm on RM917E 19-12 gives a body of about 120 mm; the same scale makes the pulley 65 mm on 19-7, as the catalog says."
+ ]
+}

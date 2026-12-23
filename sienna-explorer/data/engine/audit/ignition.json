@@ -1,0 +1,593 @@
+{
+ "id": "ignition",
+ "date": "2026-12-23",
+ "pieces": [
+  {
+   "id": "coil_body",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Direction of the coil head, from bolt ear to socket",
+     "book": "along the engine: ear toward the transmission, socket toward the timing end",
+     "measured": "the same",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-49 (cover posts) and RM915E 14-154"
+    },
+    {
+     "what": "Bolt hole from the center of the stem",
+     "book": "29 +/-1.5",
+     "measured": "29.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-49, scaled on the 105.5 mm bore pitch"
+    },
+    {
+     "what": "Head height compared with the stem diameter",
+     "book": "0.6 +/-0.1",
+     "measured": "0.6 (14.0 over 23.6 mm)",
+     "unit": "times",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-154, scaled"
+    },
+    {
+     "what": "Level of the bolt ear",
+     "book": "top of the ear level with the top of the head",
+     "measured": "the same",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-154, scaled"
+    },
+    {
+     "what": "Bolt’s washer face on the ear",
+     "book": "rests on it",
+     "measured": "rests on it",
+     "unit": "mm",
+     "class": "eye",
+     "ok": true,
+     "src": "measured on both parts"
+    },
+    {
+     "what": "Stem diameter",
+     "book": "",
+     "measured": "23.6",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    },
+    {
+     "what": "Length from the cover down to the end of the boot",
+     "book": "",
+     "measured": "115.2",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    },
+    {
+     "what": "Number of pins in the socket",
+     "book": "4",
+     "measured": "4",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "NCF209E EG-68: battery feed, firing signal, answer signal, plus a ground"
+    }
+   ],
+   "shape": "Set beside both coil views on RM915E 14-154: flat head tapered at both ends, socket at one end, ear at the other and level with the top, long round stem. The shape now follows the drawing; the sizes do not come from Toyota.",
+   "eye": [
+    "Every size of the coil: Toyota publishes none",
+    "Pin shape"
+   ],
+   "fix": "",
+   "sign": "533643/1608722/-37202/-15196/-75800/29000/15206/26800"
+  },
+  {
+   "id": "coil_seal",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Outer diameter",
+     "book": "",
+     "measured": "35.2",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Toyota draws a round step under the coil head (RM915E 14-154) but no separate seal, so its shape cannot be checked.",
+   "eye": [
+    "The whole piece"
+   ],
+   "fix": "",
+   "sign": "24957/222970/-17600/-17600/-5000/17600/17600/2600"
+  },
+  {
+   "id": "coil_boot",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Smooth stem before the first step, share of the length below the head",
+     "book": "60 to 65 %",
+     "measured": "58 %",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-154, scaled, good to about 3 %"
+    },
+    {
+     "what": "Thick band, share of the length",
+     "book": "17 to 23 %",
+     "measured": "22 %",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-154, scaled"
+    },
+    {
+     "what": "Narrow end, share of the length",
+     "book": "17 to 18 %",
+     "measured": "20 %",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-154, scaled, good to about 3 %"
+    },
+    {
+     "what": "Narrow end compared with the stem diameter",
+     "book": "0.73 +/-0.05",
+     "measured": "0.75",
+     "unit": "times",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-154, scaled"
+    },
+    {
+     "what": "Squeeze on the plug’s ceramic",
+     "book": "rubber grips it",
+     "measured": "70 mm3 of overlap",
+     "unit": "",
+     "class": "eye",
+     "ok": true,
+     "src": "soft rubber, meant to be tight"
+    }
+   ],
+   "shape": "One smooth stem, a band, then a narrower end, as drawn on RM915E 14-154.",
+   "eye": [
+    "All sizes",
+    "Inside shape"
+   ],
+   "fix": "",
+   "sign": "113694/529073/-11200/-11200/-115200/11200/11200/-66800"
+  },
+  {
+   "id": "coil_spring",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Touches the plug and the coil",
+     "book": "yes",
+     "measured": "yes, at both ends",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "it must touch to carry current"
+    },
+    {
+     "what": "Wire and coil diameter",
+     "book": "",
+     "measured": "0.9 and 6.5",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Toyota does not draw this spring.",
+   "eye": [
+    "The whole piece"
+   ],
+   "fix": "",
+   "sign": "853/42796/-3179/-3232/-81720/3248/3232/-64380"
+  },
+  {
+   "id": "coil_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Tightening torque",
+     "book": "8.0",
+     "measured": "8",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 18-5 and 14-154"
+    },
+    {
+     "what": "Thread",
+     "book": "",
+     "measured": "M6 x 1.0, right-handed",
+     "unit": "",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    },
+    {
+     "what": "Length under the head",
+     "book": "",
+     "measured": "22.0",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    },
+    {
+     "what": "Hexagon across the flats",
+     "book": "",
+     "measured": "10.0",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Hexagon head with a round flange and a short thread, as drawn on RM915E 14-154.",
+   "eye": [
+    "M6 thread",
+    "Length",
+    "10 mm socket"
+   ],
+   "fix": "The bolt itself needs nothing; it moves with the coil’s ear.",
+   "sign": "12795/115465/-8400/-8400/-22000/8400/8400/6200"
+  },
+  {
+   "id": "coil_connector",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number of wires",
+     "book": "4",
+     "measured": "4",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "NCF209E EG-68"
+    }
+   ],
+   "shape": "Toyota does not draw the harness end. It fits the socket with 0.15 mm of room, and turns with the coil when the coil is put right.",
+   "eye": [
+    "The whole piece"
+   ],
+   "fix": "",
+   "sign": "48624/424990/-8100/-11500/-10000/10400/11500/22003"
+  },
+  {
+   "id": "plug_shell",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Hexagon across the flats",
+     "book": "16",
+     "measured": "16.0",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 18-5 (16 mm plug wrench)"
+    },
+    {
+     "what": "Thread diameter",
+     "book": "14",
+     "measured": "13.96",
+     "unit": "mm",
+     "class": "listing",
+     "ok": true,
+     "src": "parts sellers for Denso SK20R11 (NAPA, O’Reilly)"
+    },
+    {
+     "what": "Thread pitch, right-handed",
+     "book": "1.25",
+     "measured": "1.25",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "the usual pitch of a 14 mm plug"
+    },
+    {
+     "what": "Reach, from the shoulder to the end of the thread",
+     "book": "19",
+     "measured": "19.0",
+     "unit": "mm",
+     "class": "listing",
+     "ok": true,
+     "src": "parts sellers for Denso SK20R11 (NAPA, O’Reilly)"
+    },
+    {
+     "what": "Tightening torque",
+     "book": "18",
+     "measured": "18",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 18-5"
+    },
+    {
+     "what": "Collar diameter",
+     "book": "",
+     "measured": "20.6",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Thread, collar and hexagon follow each other as Toyota draws them (RM915E 18-6).",
+   "eye": [
+    "Collar, groove and rolled top"
+   ],
+   "fix": "",
+   "sign": "26834/370743/-10300/-10300/-19000/10300/10300/14500"
+  },
+  {
+   "id": "plug_ground",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Spark gap",
+     "book": "1.0-1.1",
+     "measured": "1.10",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 18-6, 03-25"
+    },
+    {
+     "what": "Strap thickness",
+     "book": "1.7 +/-0.3",
+     "measured": "1.6",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-27, scaled"
+    },
+    {
+     "what": "Strap reaches this far below the shell",
+     "book": "7.1 +/-1",
+     "measured": "6.7",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-27, scaled"
+    }
+   ],
+   "shape": "A strap welded to the shell and hooked under the tip with a small pad, as on RM915E 18-6 and DR012N EG-27. The second drawing is only a sketch (its thread pitch is 20 % off), so the strap sizes are weak evidence.",
+   "eye": [
+    "Strap width and bend",
+    "Size of the platinum pad"
+   ],
+   "fix": "",
+   "sign": "498/10901/-1500/-1300/-25700/6200/1300/-18000"
+  },
+  {
+   "id": "plug_insulator",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Nose sticks out of the shell",
+     "book": "2.5 +/-0.5",
+     "measured": "2.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-27, scaled"
+    },
+    {
+     "what": "Nose diameter",
+     "book": "5.4 +/-0.5",
+     "measured": "5.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-27, scaled"
+    },
+    {
+     "what": "Number of ribs",
+     "book": "",
+     "measured": "5",
+     "unit": "",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "White ceramic with ribs above the hexagon and a smooth nose. Toyota never draws the ribs clearly enough to count.",
+   "eye": [
+    "Rib count and every diameter above the shell"
+   ],
+   "fix": "",
+   "sign": "46275/296057/-6800/-6800/-21400/6800/6800/41800"
+  },
+  {
+   "id": "plug_center",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Iridium tip diameter",
+     "book": "0.7",
+     "measured": "0.70",
+     "unit": "mm",
+     "class": "listing",
+     "ok": true,
+     "src": "parts sellers for Denso SK20R11 (NAPA, O’Reilly)"
+    },
+    {
+     "what": "Tip end below the shell",
+     "book": "4.1 +/-0.6",
+     "measured": "4.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-27, scaled"
+    },
+    {
+     "what": "Rod diameter",
+     "book": "",
+     "measured": "2.5",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "A rod that narrows to a fine tip, as on DR012N EG-27.",
+   "eye": [
+    "Everything but the tip"
+   ],
+   "fix": "",
+   "sign": "1066/17899/-1900/-1900/-23000/1900/1900/-2400"
+  },
+  {
+   "id": "plug_resistor",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Resistance named in the text",
+     "book": "5000",
+     "measured": "about 5000",
+     "unit": "ohm",
+     "class": "listing",
+     "ok": true,
+     "src": "NAPA listing for Denso SK20R11"
+    }
+   ],
+   "shape": "Inside the ceramic; no Toyota page shows it.",
+   "eye": [
+    "The whole piece"
+   ],
+   "fix": "",
+   "sign": "1946/25488/-2100/-2100/-4000/2100/2100/11800"
+  },
+  {
+   "id": "plug_stud",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Rod diameter",
+     "book": "",
+     "measured": "3.8",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Inside the ceramic; no Toyota page shows it.",
+   "eye": [
+    "The whole piece"
+   ],
+   "fix": "",
+   "sign": "4058/59306/-3400/-3400/11100/3400/3400/49600"
+  },
+  {
+   "id": "plug_nut",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Top of the terminal above the shoulder",
+     "book": "",
+     "measured": "50.5",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    },
+    {
+     "what": "Diameter",
+     "book": "",
+     "measured": "6.4",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Knob with a waist, as sketched on RM915E 18-6. Sellers disagree whether it is solid or a fixed nut; none says it unscrews.",
+   "eye": [
+    "Height of the plug",
+    "Shape of the terminal"
+   ],
+   "fix": "",
+   "sign": "1450/35232/-3200/-3200/42500/3200/3200/50500"
+  },
+  {
+   "id": "plug_packing",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Room between the ring, the ceramic and the shell",
+     "book": "0 or a little",
+     "measured": "0.01",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "measured on the three parts"
+    }
+   ],
+   "shape": "No Toyota page shows it.",
+   "eye": [
+    "The whole piece"
+   ],
+   "fix": "",
+   "sign": "188/10908/-4900/-4900/-9520/4900/4900/-8140"
+  },
+  {
+   "id": "plug_gasket",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Outer diameter",
+     "book": "",
+     "measured": "20.4",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    },
+    {
+     "what": "Thickness when crushed",
+     "book": "",
+     "measured": "1.5",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "A thin folded ring under the collar, where Toyota draws it (RM915E 18-6).",
+   "eye": [
+    "The whole piece"
+   ],
+   "fix": "",
+   "sign": "2014/60556/-10200/-10200/-1500/10200/10200/0"
+  }
+ ],
+ "steps": [
+  "The list now says that the intake plenum comes off first, as on RM915E 18-5.",
+  "The coil bolt torque 8 N·m, plug torque 18 N·m and the 16 mm plug wrench are right (RM915E 18-5).",
+  "The warnings of RM915E 18-6 are in: never set the gap of these plugs, do not scratch the fine tip."
+ ],
+ "book_errors": [
+  "No wrong numbers found. Thread, reach and tip size come from parts sellers, not Toyota, and the note now says so."
+ ],
+ "open": [
+  "Every size of the coil. A caliper on one real coil (90919-02234) would settle it.",
+  "Whether the 2003 Sienna coil looks like the one in the Camry manual: the same part number rests on parts sellers only.",
+  "Total length, ribs and terminal of the plug: a caliper on one Denso SK20R11.",
+  "Whether the plug’s seat and tip land right in the cylinder head: checked when the heads are finished."
+ ]
+}

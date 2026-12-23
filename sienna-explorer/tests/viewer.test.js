@@ -1,12 +1,12 @@
-// Drives the viewer the way a person would. Run: node tests/viewer.test.js [desktop | engine | phone]   (needs Playwright with Chromium)
-// With no name it runs all three, one after the other. They do not depend on each other, so they can also run side by side.
+// Drives the viewer the way a person would. Run: node tests/viewer.test.js [desktop | panels | engine | phone]   (needs Playwright with Chromium)
+// With no name it runs all four, one after the other. They do not depend on each other, so they can also run side by side.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', 'web');
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.mp4': 'video/mp4' };
 const only = process.argv[2];
-let bad = 0, n = 0;
-const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pass' : 'FAIL'}  ${name}${c ? '' : '  ' + extra}`); };
+let bad = 0, n = 0, last = Date.now();
+const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pass' : 'FAIL'}  ${((Date.now() - last) / 1000).toFixed(1).padStart(5)} s  ${name}${c ? '' : '  ' + extra}`); last = Date.now(); };
 
 (async () => {
   const srv = http.createServer((q, r) => {
@@ -109,7 +109,8 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
 
     // stories: every step, forward and back
     const st = await p.evaluate(async () => {
-      const { STORIES } = await import('./js/stories.js'), miss = [], log = [];
+      const { STORIES } = await import('./js/stories.js'), miss = [], log = [], a = sienna, R = a.look.render;
+      a.look.render = () => {};                                // the steps are checked by numbers; drawing each one would only queue up work
       for (const s of STORIES) {
         sienna.start(s.id);
         for (let i = 0; i < s.steps.length; i++) {
@@ -122,12 +123,18 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
         if (s.id === 'belt') { const off = [...sienna.van.jobs.values()].filter(j => j.t > .001).length; if (off) log.push('belt leaves ' + off + ' parts off'); }
         sienna.stop(); sienna.run(3);
       }
+      a.look.render = R; a.run(1);
       return { miss, log };
     });
     ok(!st.miss.length, 'stories only name parts that exist', st.miss.join());
     ok(!st.log.length, 'every story step plays and the belt job ends reassembled', st.log.join());
 
+    ok(!errs.length, 'no errors in the console', errs.join(' | '));
+  }
+
+  if (!only || only === 'panels') {
     // clips: open, close
+    const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 } });
     await p.click('#tab-stories');
     await p.waitForSelector('.clip');
     ok(await p.locator('.clip').count() === JSON.parse(fs.readFileSync(path.join(ROOT, 'clips/clips.json'))).length, 'every clip is listed');
@@ -211,7 +218,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
       return bad;
     });
     ok(!off.length, 'every piece fills the view when looked at alone', off.slice(0, 6).join());
-    await p.evaluate(() => { const L = sienna.lab; L.show({ kind: 'engine' }); L.show({ kind: 'asm', asm: 'pistons' }); }); await run(2);
+    await p.evaluate(() => { const L = sienna.lab; L.show({ kind: 'engine' }); L.show({ kind: 'asm', asm: 'pistons_r' }); }); await run(2);
     const n = await p.evaluate(() => sienna.lab.steps().length);
     await p.getByRole('button', { name: 'Do this step' }).click(); await run(5);
     ok(await p.evaluate(() => sienna.lab.T) === 1, 'one press does one step');

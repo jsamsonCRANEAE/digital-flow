@@ -1,4 +1,5 @@
 """Shared by the engine core modules: a frame on the crank axis and a few small tools. Registers nothing."""
+import kit
 from kit import *
 import engine as e
 
@@ -7,6 +8,7 @@ bank_of, A, O = e.bank_of, e.A, e.O                          # rear bank +1 (1-3
 Y = {1: .3348, 3: .2293, 5: .1238, 2: .2982, 4: .1927, 6: .0872}          # cylinders along the crank, in the crank frame: bore pitch 105.5, bank offset 36.6 (NCF209E EG-51)
 CY = {n: y + float(e.SHIFT[1]) for n, y in Y.items()}                       # the same in van coordinates
 STROKE, ROD, CROWN, DECK = .083, .149, .0308, .2215                       # rod length, pin to crown and deck height scaled from NCF209E EG-52 and RM917E 14-62
+PO = .0012                                                                # the piston pin sits this far off the bore toward the exhaust side (EG-52)
 JR, CR, RW = .060994 / 2, .052996 / 2, .02082 / 2                         # main journal and crank pin radii, half the rod's width
 PSI = e.PSI                                                               # crank pin angles as the engine is drawn
 
@@ -25,9 +27,29 @@ def bk(b, s, t, y):
     return V(0, y, 0) + A(b) * s + O(b) * t
 
 
-def pin_height(n):
-    a = PSI[n] - math.radians(30 * bank_of(n))
-    return STROKE / 2 * math.cos(a) + math.sqrt(ROD ** 2 - (STROKE / 2 * math.sin(a)) ** 2)
+def crank_pin(n):
+    """Middle of a crank pin in the crank frame, as the engine is drawn."""
+    return V(math.sin(PSI[n]) * STROKE / 2, Y[n], math.cos(PSI[n]) * STROKE / 2)
+
+
+def piston_pin(n):
+    """Middle of a piston pin in the crank frame."""
+    b, c = bank_of(n), crank_pin(n)
+    return bk(b, c @ A(b) + math.sqrt(ROD ** 2 - (c @ O(b) - PO) ** 2), PO, Y[n])
+
+
+GLYPH = dict(R=[[(0, 0), (0, 1), (.36, 1), (.55, .9), (.6, .75), (.55, .6), (.36, .5), (0, .5)], [(.3, .5), (.62, 0)]], L=[[(0, 1), (0, 0), (.55, 0)]], T=[[(0, 1), (.7, 1)], [(.35, 1), (.35, 0)]],
+             **{'1': [[(.12, .8), (.38, 1), (.38, 0)]], '2': [[(0, .75), (.1, .95), (.3, 1), (.5, .92), (.55, .72), (.4, .45), (0, 0), (.6, 0)]], '3': [[(.05, .92), (.3, 1), (.52, .88), (.52, .65), (.25, .53), (.55, .42), (.58, .18), (.35, 0), (.02, .08)]], '4': [[(.45, 0), (.45, 1), (0, .3), (.62, .3)]],
+                '8': [[(.3 + r * math.sin(a), c + r * math.cos(a)) for a in np.linspace(0, 2 * np.pi, 11)] for c, r in ((.75, .23), (.27, .27))]})
+
+
+def letters(text, h, deep):
+    """Foundry letters the drawings show, h high and `deep` thick, standing on z = 0 with their lower left corner at the origin."""
+    out, w = [], .085
+    for k, c in enumerate(text):
+        for line in GLYPH[c]:
+            out += [CS.batch_hull([CS.circle(w, 6).translate([x + k * .95, z]) for x, z in ab]) for ab in zip(line, line[1:])]
+    return CS.batch_boolean(out, m3.OpType.Add).scale([h, h]).extrude(deep)
 
 
 def split(m, core):
@@ -77,11 +99,35 @@ def shell_profile(ro, wall, w):
     return [(ro - wall, -h + .0005), (ro - wall + .0005, -h), (ro - .0002, -h), (ro, -h + .0002), (ro, h - .0002), (ro - .0002, h), (ro - wall + .0005, h), (ro - wall, h - .0005)]
 
 
+# ---- how far the front of the real engine stands ahead of the van model (engine.py), along y toward the timing end ----
+# Scaled from Toyota's side view of the crankshaft (NCF209E EG-53), whose crank pin spacings come out at 36.6 and 105.4 mm against 36.6 and 105.5 published.
+TDY = .0162                                                   # timing belt plane: the sprocket seats on the shoulder at .4270 instead of .4108. Good to about 2 mm
+PDY = .0203                                                   # belt grooves of the crank pulley: its hub stands on the sprocket, grooves placed from the pulley section on the same page. Good to about 2.5 mm
+
 # ---- front of the block, traced from Toyota's view of the oil pump from behind (RM917E 14-14): x, z in the crank frame ----
-FACE = .3926                                                  # joint between block and oil pump
+FACE, FRONT = .3990, .3905                                    # joint between block and oil pump, and the floor of the round recess in it, where the front main bearing ends
+REAR, BACK = .0200, .0295                                     # joint with the transaxle, and the floor of the recess behind the rear main bearing, where the seal retainer sits
+RET6 = [(s * x, z) for x, z in ((.0355, .0615), (.0795, .0157), (.0958, -.0420)) for s in (-1, 1)]        # six bolts and two pins of the rear seal retainer, mean of RM917E 14-13 and 14-62
+RET_PIN = [(s * .0922, .0046) for s in (-1, 1)]
+FLATS = rot('y', 90) @ V(math.sin(PSI[1]), 0, math.cos(PSI[1]))      # the two flats that drive the oil pump face this way and the opposite way: square to crank pin 1 (EG-53)
 PUMP_10 = [(.0110, .0807), (-.0562, .0646), (-.1044, .0387), (-.1353, 0.), (-.1037, -.0458), (.1025, -.0458)]
-PUMP_12 = [(.0694, .0584), (.0969, .0029)]
-PUMP_14 = [(.0501, .0406)]
+PUMP_12 = [(.0690, .0575), (.1322, .0622)]
+PUMP_14 = [(.0971, .0028)]
 PORT = (-.1243, .0202)                                        # oil passage from the pump into the block, with the O-ring round it
 CKS = V(math.cos(math.radians(205)), 0, math.sin(math.radians(205)))      # crank sensor: the way it points away from the crank
-CKS_Y, WHEEL = .4130, .0412                                   # its plane, and the radius of the toothed wheel it reads
+CKS_Y, WHEEL = .4130 + TDY, .0412                                   # its plane, and the radius of the toothed wheel it reads
+
+
+def tap(d, deep, n=8, see=2.4):
+    """Light cutter for a tapped hole in a casting: a helical thread in the first `see` turns, as deep as one can look in, and plain below. Mouth at z = 0, going down."""
+    p = PITCH.get(round(d * 1000), .0015)
+    r, R, rows = d / 2 - .56 * p, d / 2 + .00005, (math.ceil(see) + 2) * 2 + 1
+    v = [((R if i % 2 else r) * math.cos(a), (R if i % 2 else r) * math.sin(a), p * (i / 2 - see - 1.5 + j / n)) for i in range(rows) for j, a in enumerate(np.arange(n) * 2 * np.pi / n)]
+    at = lambda i, j: i * n + j if j < n else (i + 2) * n + j - n
+    f = [t for i in range(rows - 1) for j in range(n) if j < n - 1 or i + 3 <= rows - 1 for a, b, c, e_ in [(at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j))] for t in ((a, b, c), (a, c, e_))]
+    low = [at(0, j) for j in range(n)] + [n * 2, n]
+    k = len(v)
+    f += [(k, low[(m + 1) % len(low)], low[m]) for m in range(len(low))]
+    f += kit._cap(np.asarray(f), k + 1)
+    m = solid(v + [(0, 0, -p * (see + 2.5)), (0, 0, p * 2.6)], f).trim_by_plane([0, 0, 1], -p * see).trim_by_plane([0, 0, -1], -.0003)
+    return m + turn([(0, -deep), (r * .985, -deep), (r * .985, -d * .05), (d * .56, .0004), (0, .0004)], n=n)

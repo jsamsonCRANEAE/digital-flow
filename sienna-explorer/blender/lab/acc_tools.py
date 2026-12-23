@@ -1,5 +1,8 @@
 """Shared by the accessory modules: bevelled plates, machined skins, wire bundles, springs. No assemblies of its own."""
 from kit import *
+import core
+
+PDY, TDY = getattr(core, 'PDY', 0.), getattr(core, 'TDY', 0.)     # how much further out Toyota's belt planes lie than the van model's: accessory belts, timing belt
 
 pol = lambda n, r, a=0.: [(r * math.cos(t), r * math.sin(t)) for t in a + np.linspace(0, 2 * np.pi, n + 1)[:-1]]
 polar = lambda r, deg, z=None: V(r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg))) if z is None else V(r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg)), z)
@@ -139,3 +142,36 @@ def stud(d, below, plain, above, pitch=None, n=24, r=None):
 def drilled(d, deep, cut_, pitch=None, n=12):
     """Cutter for a blind hole whose thread is only cut where it can be seen: `cut_` deep, then plain to `deep`. Mouth at z = 0, going down along -z."""
     return thread(d, pitch or PITCH[round(d * 1000)], -cut_, .0004, n, inner=True) + turn([(0, -deep - d * .25), (d * .43, -deep), (d * .43, -cut_ + .0002), (0, -cut_ + .0002)], n=n) + turn([(0, -d * .06), (d * .5, -d * .06), (d * .57, .0004), (0, .0004)], n=n)
+
+
+def cog(n, m, add=1., ded=1.2, slim=.04, pa=20., k=4):
+    """Outline of a spur gear with involute teeth, one tooth centred on +x. n teeth of module m; slim: how much thinner than half the pitch each tooth is, in modules. For a ring gear cut cog(n, m, 1.2, 1., -.04) out of a disc."""
+    r, a = n * m / 2, math.radians(pa)
+    rb, ra, rf = r * math.cos(a), r + add * m, r - ded * m
+    inv = lambda x: math.tan(x) - x
+    half = lambda q: (math.pi / 2 - slim) / n + inv(a) - inv(math.acos(min(1, rb / q)))
+    R = np.linspace(max(rf, rb), ra, k)
+    side = [(rf, half(R[0]))] * (rf < rb) + [(q, half(q)) for q in R]
+    tooth = [(q, -h) for q, h in side] + [(q, h) for q, h in side[::-1]]
+    return outline([(q * math.cos(t + 2 * math.pi * i / n), q * math.sin(t + 2 * math.pi * i / n)) for i in range(n) for q, t in tooth])
+
+
+def splined(r, n, depth):
+    """Outline of a shaft with n square splines cut `depth` deep into radius r."""
+    return outline([(q * math.cos(t), q * math.sin(t)) for i in range(n) for q, t in [(r - depth, 2 * math.pi / n * (i + .02)), (r, 2 * math.pi / n * (i + .06)), (r, 2 * math.pi / n * (i + .48)), (r - depth, 2 * math.pi / n * (i + .52))]])
+
+
+def strap(pts, t):
+    """Edge view of a strip of sheet metal, t to each side of a line."""
+    p = np.asarray(pts, float)[:, :2]
+    d = np.gradient(p, axis=0)
+    n = np.column_stack([-d[:, 1], d[:, 0]]) / np.linalg.norm(d, axis=1)[:, None] * t
+    return outline(np.vstack([p + n, (p - n)[::-1]]))
+
+
+def linked(a, pairs):
+    """Tie pieces to the book: 'piece=book_piece ...', without the assembly's own prefix; one word when both have the same name."""
+    pre = next(i for i, p in PIECE.items() if p['asm'] == a).split('_')[0]
+    for q in pairs.split():
+        i, _, b = q.partition('=')
+        PIECE[f'{pre}_{i}']['book'] = f'{a}/{b or i}'

@@ -332,15 +332,16 @@ can -= cyl(FB, FB + FD * .0160, .0099, n=12) + U([cyl(FB + q, FB + FD * .0060 + 
 can -= U([cyl(FB + FD * .0600 + q, FB + FD * .085 + q, .0040, .0085, n=6) for k in np.linspace(0, 2 * np.pi, 15)[:-1] for q in [frame(FD)[:, :2] @ V(math.cos(k), math.sin(k)) * .0342]])                                # flutes for the cup wrench
 E('oil_filter', 'Oil filter', [(can, 'blue'), (turn([(.0262, .0001), (.0305, .0001), (.0305, .0030), (.0262, .0030)], FB, FD, 24), 'rubber')], (-.32, 0, -.14), fn='Spin-on filter. Replaced at every oil change.', src='pho', note='The photo shows something blue under the front manifold, where this filter sits.')
 
-plate = turn([(.0168, 0), (.0560, 0), (.0620, -.0022), (.1100, -.0022), (.1160, 0), (.1495, 0), (.1495, .0028), (.1165, .0028), (.1100, .0006), (.0620, .0006), (.0560, .0028), (.0168, .0028)], (XC, -.0218, ZC), (0, 1, 0), 36)
+plate = turn([(.0168, 0), (.0580, 0), (.0600, -.0012), (.0650, -.0012), (.0670, 0), (.1495, 0), (.1495, .0028), (.0670, .0028), (.0650, .0016), (.0600, .0016), (.0580, .0028), (.0168, .0028)], (XC, -.0218, ZC), (0, 1, 0), 36)
 ring6 = lambda r, a0=0., k=6: [at(r * math.cos(q), 0, r * math.sin(q)) for q in np.linspace(0, 2 * np.pi, k + 1)[:-1] + a0]
-plate -= U([cyl(p - [0, .05, 0], p + [0, .02, 0], .0185, n=14) for p in ring6(.0860)], [cyl(p - [0, .05, 0], p + [0, .02, 0], .0060, n=6) for p in ring6(.1290, 0., 6)], [cyl(p - [0, .05, 0], p + [0, .02, 0], .0039, n=6) for p in ring6(.0290, 0., 8)])
+plate -= U([cyl(p - [0, .05, 0], p + [0, .02, 0], .0210, n=20) for p in ring6(.1010, math.pi / 6)], [cyl(p - [0, .05, 0], p + [0, .02, 0], .0060, n=6) for p in ring6(.1150, 0., 6)], [cyl(p - [0, .05, 0], p + [0, .02, 0], .0039, n=6) for p in ring6(.0290, 0., 8)])
 cog = lambda r0, r1, k: outline([(XC + r * math.cos(q), ZC + r * math.sin(q)) for i in range(k) for r, f in ((r0, -.30), (r1, -.14), (r1, .14), (r0, .30)) for q in [2 * math.pi * (i + f) / k]])
 gear_ = ext(cog(.1535, .1572, 110) - CS.circle(.1470, 48).translate([XC, ZC]), -.0260, -.0142)
 spacer = U([turn([(.0168, e), (.0395, e), (.0395, e + w), (.0168, e + w)], (XC, 0, ZC), (0, 1, 0), 18) for e, w in ((-.0191, .0041), (-.0240, .0024))]) - U([cyl(p - [0, .05, 0], p + [0, .02, 0], .0039, n=6) for p in ring6(.0290, 0., 8)])
 E('flexplate', 'Flex plate and ring gear', [(plate, 'steel'), (gear_, 'machined'), (spacer, 'dark_steel')], (0, -.16, 0), tag=dict(anim='crank', c=[XC, 0, ZC]), fn='Bolts the crankshaft to the torque converter. The starter engages its rim.',
-  note='Eight crank bolts with a spacer on each side and holes for six converter bolts, as Toyota lists. Size, holes and tooth count are by eye.', seats={0: [tuple(p - [0, .0240, 0]) for p in ring6(.0290, 0., 8)]})
+  note='Eight crank bolts with a spacer on each side, six large round holes and six converter bolts between them, placed as in Toyota’s drawing (RM915E 14-154). Outside size and tooth count are by eye.', seats={0: [tuple(p - [0, .0240, 0]) for p in ring6(.0290, 0., 8)]})
 # ---- heads and valve train --------------------------------------------------------------------------------------
+POST_Y = .0290                                                                       # coil bolt post, from its plug tube toward the transmission (scaled from NCF209E EG-49, good to about 2 mm)
 CS_, CT = .343, .0423                                                              # camshaft axes: along the bore from the crank, and either side of it (from Toyota's belt diagram)
 VC, VS = math.cos(math.radians(11.25)), math.sin(math.radians(11.25))               # valves lean this much from the bore
 DROP = .0215 + .09545                                                              # cam axis to valve face: tappet, shim and a 95.45 mm valve
@@ -494,7 +495,7 @@ for b in both_b:
     hump = [(axis(s, g0 + u), axis(s, g1 + v), r) for s, u, v, r in ((-1, -.0062, .0010, .0454), (1, -.0062, .0010, .0454), (-1, -.0166, .0060, .0376))]      # room for the gears and the timing unit
     rim, wall = RIM[b], V(0, .0026, 0)
     c = join(bsp(b, rim, .325, .3730, .0110), bsp(b, rim, .3370, CS_ + .0055, .0015, .0005), [scyl(p - wall, q + wall, r + .0028, e=.003) for p, q, r in hump], [scyl(bk(b, .345, 0, y), bk(b, .3822, 0, y), .0210, .0195) for y in ys], k=.006)
-    c = join(c, [scyl(bk(b, .3350, t, y), bk(b, CS_ + .0095, t, y), *((.0088, .0080) if t > 0 else (.0072, .0070))) for t, y in CBO[b]], [scyl(bk(b, .355, -.0270, y), bk(b, .3856, -.0270, y), .0085) for y in ys], [bsb(b, .3730, t, (ys[0] + ys[2]) / 2 + .010, (.0050, ys[2] - ys[0] + .060, .0060), .0022) for t in (-.0480, .0480)], [bsb(b, .3730, 0, y, (.1240, .0040, .0050), .0018) for y in (ys[0] + .0525, ys[1] + .0525)], k=.004)
+    c = join(c, [scyl(bk(b, .3350, t, y), bk(b, CS_ + .0095, t, y), *((.0088, .0080) if t > 0 else (.0072, .0070))) for t, y in CBO[b]], [scyl(bk(b, .355, 0, y - POST_Y), bk(b, .3955, 0, y - POST_Y), .0085) for y in ys], [bsb(b, .3730, t, (ys[0] + ys[2]) / 2 + .010, (.0050, ys[2] - ys[0] + .060, .0060), .0022) for t in (-.0480, .0480)], [bsb(b, .3730, 0, y, (.1240, .0040, .0050), .0018) for y in (ys[0] + .0525, ys[1] + .0525)], k=.004)
     pads = disc(.0126, *CBO[b][:5], n=12) + disc(.0100, *CBO[b][5:], n=12)                                                                                              # keep metal round the bolt recesses
     room_ = [bplate(b, off(outline(rim), -.0034) - pads, .320, .3580), bplate(b, off(outline(rim), -.0064) - pads, .3550, .3698), *[cyl(p, q, r, n=28) for p, q, r in hump], bplate(b, outline([(.0155, HY[b][0] + .0024), (.0690, HY[b][0] + .0024), (.0690, HY[b][0] + .0160), (.0155, HY[b][0] + .0160)]), .3500, .3642)]
     if b < 0:
@@ -506,7 +507,7 @@ for b in both_b:
         c = join(c, scyl(bk(b, .366, .0300, ys[1] + .0300), bk(b, .3830, .0300, ys[1] + .0300), .0110), k=.004)
     mouth = cyl(axis(1, .3655), axis(1, .40), .0209, n=24) + box(axis(1, .3830) + a * .0040, (.0512, .0350, .0140), bframe(b))                     # the front bearing cap shows through here
     shellc = thin(cast(c, h=.0026, tol=.0003), 1550).trim_by_plane(a.tolist(), float(a @ bk(b, CS_ + .0012, 0, 0)))
-    shellc -= U(room_, [cyl(bk(b, .330, 0, y), bk(b, .40, 0, y), .0146, n=16) for y in ys], [mouth], bplate(b, disc(.0032, *CBO[b], n=8), .33, .42), bplate(b, disc(.0030, *[(-.0270, y) for y in ys], n=8), .374, .42))
+    shellc -= U(room_, [cyl(bk(b, .330, 0, y), bk(b, .40, 0, y), .0146, n=16) for y in ys], [mouth], bplate(b, disc(.0032, *CBO[b], n=8), .33, .42), bplate(b, disc(.0030, *[(0, y - POST_Y) for y in ys], n=8), .374, .42))
     shellc = shellc + U([turn([(.0146, CS_ + .0012), (.0168, CS_ + .0012), (.0168, .3740), (.0146, .3740)], bk(b, 0, 0, y), a, 16) for y in ys])
     top = [(CS_ + .0095, t, y) for t, y in CBO[b]]
     shellc -= bplate(b, disc(.0095, *CBO[b], n=12), CS_ + .0095, CS_ + .030)
@@ -524,11 +525,14 @@ for n, y in CYL_Y.items():
              box(bk(b, .2240, 0, y) + V(0, .0050, 0), (.0026, .0014, .0055), bframe(b)), box(bk(b, .2217, 0, y) + V(0, .0024, 0), (.0026, .0064, .0014), bframe(b))), 'steel'),
           (T([(0, .2590), (.0062, .2590), (.0050, .2690), (.0056, .2712), (.0050, .2734), (.0056, .2756), (.0049, .2778), (.0046, .2960), (0, .2960)], 16) + T([(0, .2270), (.0024, .2270), (.0021, .2250), (0, .2250)][::-1], 10), 'ceramic'), (T([(0, .2950), (.0026, .2950), (.0032, .2985), (.0032, .3010), (.0024, .3020), (.0032, .3035), (.0026, .3050), (0, .3050)], 12) + cyl(bk(b, .2234, 0, y), bk(b, .2260, 0, y), .0008, n=8), 'machined')]
     E(f'plug_{n}', f'Spark plug {n}', pl, tuple(A(b) * 1.02 + V(0, 0, 0)), src='pub', fn='Ignites the air and fuel mixture.' + (' The rear three sit against the firewall and are the hard ones to reach.' if b > 0 else ''), note='The owner’s manual gives Denso SK20R11 with a 1.1 mm gap.', seats={0: [tuple(bk(b, .2590, 0, y))]})
-    body_ = U(rbox(bk(b, .3990, .0060, y), (.0500, .0290, .0240), .005, 6, bframe(b)), rbox(bk(b, .4060, .0060, y), (.0400, .0220, .0160), .003, 4, bframe(b)), T([(0, .3300), (.0108, .3300), (.0112, .3850), (.0170, .3860), (.0170, .3900), (0, .3900)], 14), M.batch_hull([cyl(bk(b, .3858, -.0270, y), bk(b, .3898, -.0270, y), .0085, n=12), box(bk(b, .3878, -.0140, y), (.0060, .0200, .0040), bframe(b))]), [box(bk(b, .3990, x, y), (.0030, .0302, .0170), bframe(b)) for x in (-.0060, .0060, .0180)])
-    body_ -= cyl(bk(b, .37, -.0270, y), bk(b, .42, -.0270, y), .0033, n=8)
-    conn_ = rbox(bk(b, .3985, .0400, y), (.0240, .0200, .0170), .003, 4, bframe(b)) + box(bk(b, .4080, .0420, y), (.0140, .0080, .0040), bframe(b)) - box(bk(b, .3985, .0520, y), (.0160, .0150, .0115), bframe(b))
+    # a flat head lying along the engine: bolt ear toward the transmission, level with the top of the head; socket toward the timing end (RM915E 14-154)
+    F_ = bframe(b)
+    body_ = U(M.batch_hull([box(bk(b, .3945, 0, y + .0020), (.0270, .0270, .0130), F_), box(bk(b, .3950, 0, y - .0150), (.0190, .0040, .0110), F_), box(bk(b, .3945, 0, y + .0210), (.0210, .0040, .0120), F_)]).simplify(1e-5), T([(0, .3300), (.0108, .3300), (.0112, .3850), (.0156, .3860), (.0156, .3900), (0, .3900)], 14),
+              M.batch_hull([cyl(bk(b, .3960, 0, y - POST_Y), bk(b, .4000, 0, y - POST_Y), .0085, n=14), box(bk(b, .3980, 0, y - .0150), (.0170, .0020, .0040), F_)]), box(bk(b, .3940, 0, y - .0178), (.0030, .0050, .0060), F_))
+    body_ -= cyl(bk(b, .37, 0, y - POST_Y), bk(b, .42, 0, y - POST_Y), .0033, n=8)
+    conn_ = rbox(bk(b, .3945, 0, y + .0295), (.0210, .0190, .0125), .002, 4, F_) + box(bk(b, .4015, 0, y + .0340), (.0090, .0070, .0030), F_) - box(bk(b, .3945, 0, y + .0350), (.0165, .0150, .0085), F_)
     boot = T([(.0058, .2790), (.0100, .2790), (.0106, .2830), (.0100, .2870), (.0100, .3320), (0, .3320), (0, .3060), (.0058, .3060)])
-    E(f'coil_{n}', f'Ignition coil {n}', [(U(body_, conn_), 'plastic'), (boot, 'rubber')], tuple(A(b) * 1.18), system='Electrical', fn='Turns 12 volts into the tens of thousands needed to jump the plug gap.', seats={0: [tuple(bk(b, .3898, -.0270, y))]})
+    E(f'coil_{n}', f'Ignition coil {n}', [(U(body_, conn_), 'plastic'), (boot, 'rubber')], tuple(A(b) * 1.18), system='Electrical', fn='Turns 12 volts into the tens of thousands needed to jump the plug gap.', note='Lies along the engine with its socket toward the timing belt, as Toyota draws it (RM915E 14-154, NCF209E EG-49). Its own sizes are not published.', seats={0: [tuple(bk(b, .4000, 0, y - POST_Y))]})
 # ---- timing side ------------------------------------------------------------------------------------------------
 # Pulley centres measured from Toyota's belt diagram. The belt's teeth drive the crank and cam pulleys; its back runs on the two idlers and the water pump.
 BY0, BY1, PITCH = .4120, .4440, .008                                               # belt faces (32 mm wide) and tooth pitch
@@ -870,18 +874,22 @@ for n, y in CYL_Y.items():
 E('injectors', 'Fuel injectors', [(U(v), t) for t, v in parts_j.items()] + [(U([m for m, q in plug_j if q == t]), t) for t in ('plastic', 'loom')], (0, 0, .70), system='Fuel & exhaust', fn='Six electric valves that spray a timed dose of fuel into each port.',
   seats={0: [(XC + bank_of(n) * .0715, y - .0150, .7635) for n, y in CYL_Y.items()]})
 
-# fuel rails: a tube over each row of injectors with a cup on every one, joined by a pipe round the timing end
+# fuel rails: a tube over each row of injectors with a cup on every one, joined by a pipe at the transmission end (RM915E 11-57)
 rl = {b: ip(b, 0, .0588) for b in both_b}
-rail_e = {1: (.0860, .3520), -1: (.0560, .3270)}
+rail_e = {1: (.1130, .3570), -1: (.0650, .3190)}
 fr = [cyl(rl[b] + V(0, rail_e[b][0], 0), rl[b] + V(0, rail_e[b][1], 0), .0085, n=20) for b in both_b]
 fr += [turn([(.0066, .0415), (.0090, .0415), (.0090, .0432), (.0078, .0440), (.0078, .0540), (0, .0540), (0, .0525), (.0066, .0525)], ip(bank_of(n), y), IU(bank_of(n)), 12) for n, y in CYL_Y.items()]
 for (x, y), b in zip(posts_i, (1, 1, -1, -1) if posts_i[0][0] > XC else (-1, -1, 1, 1)):
     fr.append(cyl((x, y, .7515), (x, y, .7553), .0088, n=16) - cyl((x, y, .74), (x, y, .76), .0032, n=8) + M.batch_hull([box((x + b * .0087, y, .7534), (.0016, .0130, .0038)), box((x + b * .0135, y, .7700), (.0060, .0110, .0030))]))
-ends = [rl[1] + V(0, .3560, 0), rl[-1] + V(0, .3270, 0)]
-fpipe = pipe([ends[0], ends[0] + V(0, .0200, 0), (XC + .070, .4000, .7780), (XC, .4050, .7790), (XC - .070, .4000, .7780), ends[1] + V(0, .0450, 0), ends[1]], .0040, 8, 5)
-nutsf = [cyl(ends[0] + V(0, .0150, 0), ends[0] + V(0, .0250, 0), .0085, n=6), cyl(ends[1] - V(0, .0010, 0), ends[1] + V(0, .0100, 0), .0090, n=6), cyl(rl[1] + V(0, .0880, 0), rl[1] + V(0, .0790, 0), .0085, n=6), cyl(rl[-1] + V(0, .0570, 0), rl[-1] + V(0, .0490, 0), .0085, n=6)]
-damper = turn([(0, 0), (.0100, 0), (.0118, .0015), (.0118, .0060), (.0126, .0065), (.0126, .0085), (.0105, .0100), (.0060, .0110), (.0060, .0160), (0, .0160)], rl[1] + V(0, .3470, 0), (0, 1, 0), 20)
-E('fuel_rail', 'Fuel rails', [(U(fr), 'alu'), (U(fpipe, nutsf, damper, cyl(rl[1] + V(0, .0800, 0), rl[1] + V(0, .0680, 0), .0048, n=12)), 'steel')], (0, 0, .82), system='Fuel & exhaust', fn='Hold pressurised fuel ready for the injectors.', note='Two tubes, the joining pipe and the pulsation damper follow Toyota’s drawing (RM915E) by eye.',
+fp_eye = {b: rl[b] + V(0, rail_e[b][0] - .0072, 0) for b in both_b}
+fp_over = [fp_eye[1] + V(-.002, 0, .010), fp_eye[1] + V(-.006, -.001, .0165), (XC + .068, .0850, .7960), (XC + .050, .0690, .7980), (XC, .0610, .7980), (XC - .055, .0570, .7970), fp_eye[-1] + V(.006, 0, .0165), fp_eye[-1] + V(.002, 0, .010)]
+FEED = [fp_eye[1] + V(-.009, 0, -.004), fp_eye[1] + V(-.020, -.0015, -.012), V(XC + .055, .0830, .7580), V(XC + .036, .0690, .7510), V(XC + .004, .0625, .7492), V(XC - .020, .0550, .7490), V(XC - .030, .0370, .7490), V(XC - .030, .0050, .7510)]
+fpipe = pipe(fp_over, .0040, 8, 5) + pipe(FEED, .0040, 8, 5)
+to_trans = V(0, -1, 0)
+fp_eyes = [turn([(0, -.0060), (.0114, -.0060), (.0114, .0060), (0, .0060)], fp_eye[b], to_trans, 20) for b in both_b]
+fp_bolt = turn([(0, .0060), (.0095, .0060), (.0095, .0075), (0, .0075)], fp_eye[-1], to_trans, 16) + cyl(fp_eye[-1] + to_trans * .0070, fp_eye[-1] + to_trans * .0160, .0098, n=6)
+damper = turn([(0, .0060), (.0095, .0060), (.0095, .0090), (.0110, .0095), (.0110, .0130), (.0095, .0135), (.0124, .0145), (.0124, .0165), (.0112, .0172), (.0104, .0212), (.0090, .0222), (0, .0226)], fp_eye[1], to_trans, 20)
+E('fuel_rail', 'Fuel rails', [(U(fr), 'alu'), (U(fpipe, fp_eyes, fp_bolt, damper), 'steel')], (0, 0, .82), system='Fuel & exhaust', fn='Hold pressurised fuel ready for the injectors.', note='Two tubes, joined at the transmission end by a pipe. The pulsation damper screws into the end of the rear rail. Follows Toyota’s drawings (RM915E 11-57) by eye.',
   seats={0: [(x, y, .7553) for x, y in posts_i]})
 # ---- transaxle --------------------------------------------------------------------------------------------------
 DX, DZ = 0.0 - SHIFT[0], .334 - SHIFT[2]              # differential, on the front axle line once the engine is placed
@@ -942,8 +950,8 @@ def rollers(c, y0, y1, r0, r1, n=12):
 
 # torque converter: two pressed shells welded at the rim, six drive lugs in front, pump drive hub behind
 tcv = rev([(0, .002), (.0160, .002), (.0170, .009), (.0550, .011), (.0600, .014), (.1120, .014), (.1225, .017), (.1276, .025), (.1284, .036), (.1284, .0465), (.1300, .0480), (.1300, .0505), (.1268, .0520), (.1262, .0600), (.1200, .0760), (.1060, .0890), (.0850, .0955), (.0830, .0945), (.0630, .0965), (.0460, .0945), (.0340, .0990), (0, .0990)], (XC, -.026, ZC), (0, -1, 0), 40)
-lugs = [cr(a, .1290, -.0220) for a in range(0, 360, 60)]
-tcv += U([M.batch_hull([cyl(p, p - [0, .0060, 0], .0105, n=16), box(cr(a, .1120, -.0400), (.0100, .0060, .0300), rot('y', -a))]) for p, a in zip(lugs, range(0, 360, 60))]) - U([yc(q[[0, 2]], -.02, -.0330, .0038, n=10) for q in lugs])
+lugs = [cr(a, .1150, -.0220) for a in range(0, 360, 60)]
+tcv += U([M.batch_hull([cyl(p, p - [0, .0060, 0], .0105, n=16), box(cr(a, .1090, -.0400), (.0100, .0060, .0300), rot('y', -a))]) for p, a in zip(lugs, range(0, 360, 60))]) - U([yc(q[[0, 2]], -.02, -.0330, .0038, n=10) for q in lugs])
 tcv += box(cr(75, .1290, -.0565), (.0030, .0140, .0260), rot('y', -75))
 tcv -= yc(CK, -.060, -.2, .0190, n=24)
 sleeve = rev([(.0205, .0900), (.0265, .0900), (.0265, .1190), (.0205, .1190)], (XC, -.026, ZC), (0, -1, 0), 32) - box((XC, -.1420, ZC), (.0600, .0120, .0100))

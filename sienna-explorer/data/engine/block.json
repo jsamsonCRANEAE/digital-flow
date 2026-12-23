@@ -89,7 +89,7 @@
    ],
    "material": "cast aluminum alloy, as-cast light gray with machined faces",
    "about": "The body of the engine: holds the liners, crank and everything bolted to it.",
-   "look": "Short deep-skirt V6 block; the skirt runs well below the crank center. Two decks at 60 degrees with three bores each; the right bank sits 36.6 mm further forward than the left. Between the banks a long rectangular walled tray with a rounded front end and nine small threaded bosses round its rim is the water jacket cover seat (water inlet housing sits here); two threaded bosses inside the V take the knock sensors. Front face: a big round water pump scroll high in the center with a round port each side, and ribs fanning down to an arch over the crank. Rear face: tall bell housing arch with six small bolt holes round the crank opening for the seal retainer. Right side has a square water jacket opening frame near the front and an A-shaped raised rib frame at the middle; left side carries the round oil filter seat and a two-stud oval water opening. Deck face shows long curved water slots around each bore and eight head bolt holes per bank. Oil passages and drain slots at the ends of each deck.",
+   "look": "Short deep-skirt V6 block; the skirt runs well below the crank center. Two decks at 60 degrees with three bores each; the right bank sits 36.6 mm further forward than the left. Between the banks a long rectangular walled tray with a rounded front end and nine small threaded bosses round its rim is the water jacket cover seat (water inlet housing sits here); two threaded bosses inside the V take the knock sensors. Front face: a big round water pump scroll high in the center with a round port each side, and ribs fanning down to an arch over the crank. Rear face: tall bell housing arch with six small bolt holes round the crank opening for the seal retainer. Right side has a square water jacket opening frame near the rear and an A-shaped raised rib frame at the middle; left side carries the round oil filter seat and a two-stud oval water opening. Deck face shows long curved water slots around each bore and eight head bolt holes per bank. Oil passages and drain slots at the ends of each deck.",
    "src": "NCF209E EG-51; RM917E 14-61 to 14-63; RM1088E 14-58, 14-59"
   },
   {
@@ -401,7 +401,7 @@
    ],
    "material": "steel",
    "about": "Mounts on the right side cover opening.",
-   "look": "At the upper corners of the square opening near the front.",
+   "look": "At the upper corners of the square opening near the rear.",
    "src": "RM917E 14-61"
   },
   {
@@ -525,9 +525,9 @@
    "qty": 1,
    "sizes": [],
    "material": "pressed steel",
-   "about": "Lifting eye.",
-   "look": "Bent steel strap with a large eye, two bolts.",
-   "src": "RM915E 14-154"
+   "about": "Hook point for the hoist. It also props the plenum on the head, so it comes off before the plenum.",
+   "look": "Long narrow curved steel strip with a curled hook at the top, two small side tabs and one bolt hole at each end.",
+   "src": "RM915E 14-154, 14-144"
   },
   {
    "id": "hanger_1_bolt",
@@ -543,13 +543,24 @@
   {
    "id": "hanger_2",
    "name": "Engine hanger, rear",
-   "toyota": "No. 2 engine hanger",
+   "toyota": "No. 2 engine hanger 12282-20020",
    "qty": 1,
    "sizes": [],
    "material": "pressed steel",
-   "about": "Lifting eye.",
-   "look": "Bent steel strap with an eye, bolts to the head.",
-   "src": "RM917E 14-29"
+   "about": "Hook point for the hoist, on the exhaust side of a head above the manifold.",
+   "look": "Flat plate shaped like a tall bell: wide at the bottom with two bolts side by side, narrow at the top where it folds over into a hook.",
+   "src": "RM915E 14-162; RM917E 14-29"
+  },
+  {
+   "id": "hanger_2_bolt",
+   "name": "Rear hanger bolt",
+   "toyota": "Bolt 91621-60822",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the hanger.",
+   "look": "Hex flange bolts.",
+   "src": "RM915E 14-162"
   }
  ],
  "take_apart": [
@@ -558,6 +569,7 @@
    "pieces": [
     "hanger_1_bolt",
     "hanger_1",
+    "hanger_2_bolt",
     "hanger_2"
    ],
    "tool": "socket",
@@ -813,7 +825,8 @@
   {
    "do": "Bolt on the rear hanger",
    "pieces": [
-    "hanger_2"
+    "hanger_2",
+    "hanger_2_bolt"
    ],
    "tool": "torque wrench",
    "torque": {

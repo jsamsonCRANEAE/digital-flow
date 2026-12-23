@@ -376,7 +376,7 @@
    "material": "plastic body, steel pole tip",
    "about": "Reads the toothed wheel on the crank timing sprocket.",
    "look": "Pick-up coil type: short cylindrical nose, one mounting ear, molded connector. Bolts to the front oil pump body beside the crank sprocket. The toothed wheel is part of the sprocket: 36 tooth spaces with 2 missing, so 34 teeth.",
-   "src": "RM917E 14-24; NCF209E EG-69"
+   "src": "RM917E 14-3, 14-14; NCF209E EG-69"
   },
   {
    "id": "crank_sensor_bolt",
@@ -387,7 +387,7 @@
    "material": "steel",
    "about": "Holds the sensor.",
    "look": "Small flange-head hex bolt.",
-   "src": "RM917E 14-24"
+   "src": "RM917E 14-14"
   }
  ],
  "take_apart": [
@@ -411,7 +411,7 @@
    ],
    "tool": "10 mm socket",
    "care": "",
-   "src": "RM917E 14-9"
+   "src": "RM917E 14-3"
   },
   {
    "do": "Undo 6 bolts and pry off the rear seal retainer",
@@ -421,7 +421,7 @@
    ],
    "tool": "10 mm socket, taped screwdriver",
    "care": "Sealant holds it; pry only at the cast ledges",
-   "src": "RM917E 14-13"
+   "src": "RM917E 14-10"
   },
   {
    "do": "Tap the old seal out of the retainer",
@@ -430,7 +430,7 @@
    ],
    "tool": "screwdriver, hammer",
    "care": "Do not score the bore",
-   "src": "RM917E 14-13"
+   "src": "RM917E 14-10"
   },
   {
    "do": "With pistons out and main caps removed (see block), lift the crank straight up out of the inverted block",
@@ -537,7 +537,7 @@
    "src": "RM917E 14-13"
   },
   {
-   "do": "Fit the crank position sensor (after the oil pump and crank sprocket)",
+   "do": "Fit the crank position sensor (after the oil pump)",
    "pieces": [
     "crank_sensor",
     "crank_sensor_bolt"
@@ -547,7 +547,7 @@
     "nm": 8.0
    },
    "care": "",
-   "src": "RM917E 14-24"
+   "src": "RM917E 14-14"
   },
   {
    "do": "Fit front spacer, flex plate, rear spacer and 8 bolts",
@@ -617,7 +617,7 @@
   }
  ],
  "drawings": [
-  "RM917E 14-13",
+  "RM917E 14-3, 14-10, 14-13, 14-14",
   "RM917E 14-50 to 14-60",
   "RM917E 14-65 to 14-67",
   "NCF209E EG-53",

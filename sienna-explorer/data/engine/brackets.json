@@ -1,0 +1,981 @@
+{
+ "id": "brackets",
+ "name": "Belts, brackets and engine mounts",
+ "applies": "RM915E shows how the engine sits in the 2002 Camry. The Sienna has the same engine but its own mounts, so shapes may differ; the bolt-on places on the block and heads are expected to match.",
+ "pieces": [
+  {
+   "id": "belt_gen",
+   "name": "Alternator and A/C belt",
+   "toyota": "V (cooler compressor to crankshaft pulley) belt No. 1",
+   "qty": 1,
+   "sizes": [],
+   "material": "black rubber with ribs inside",
+   "about": "Crank drives the alternator and the A/C compressor.",
+   "look": "Ribbed belt running in a triangle: crank at the bottom middle, compressor at the lower right, alternator at the upper right, seen from the front.",
+   "src": "RM915E 14-137, 14-150"
+  },
+  {
+   "id": "belt_ps",
+   "name": "Power steering belt",
+   "toyota": "Vane pump V-belt",
+   "qty": 1,
+   "sizes": [],
+   "material": "black rubber with ribs inside",
+   "about": "Crank drives the power steering pump.",
+   "look": "Shorter narrow loop from the crank to the pump at the upper left, seen from the front. It sits in the other groove set of the crank pulley.",
+   "src": "RM915E 14-137, 14-150"
+  },
+  {
+   "id": "pump_bracket",
+   "name": "Power steering pump bracket",
+   "toyota": "Pump bracket",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Holds the pump on the front of the right head.",
+   "look": "Small web-shaped casting with four round bosses at its corners and an open middle.",
+   "src": "RM915E 14-155, 14-166"
+  },
+  {
+   "id": "pump_bracket_bolt",
+   "name": "Pump bracket bolt",
+   "toyota": "Bolt",
+   "qty": 3,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the pump bracket.",
+   "look": "Flange bolts.",
+   "src": "RM915E 14-164, 14-166"
+  },
+  {
+   "id": "pump_bolt_a",
+   "name": "Pump pivot bolt",
+   "toyota": "Bolt A",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "The pump swings on this bolt to set the belt.",
+   "look": "Long flange bolt.",
+   "src": "RM915E 14-152, 14-168"
+  },
+  {
+   "id": "pump_bolt_b",
+   "name": "Pump lock bolt",
+   "toyota": "Bolt B",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Locks the pump when the belt is tight.",
+   "look": "Short flange bolt that sits in the curved slot of the pump arm.",
+   "src": "RM915E 14-152, 14-141"
+  },
+  {
+   "id": "gen_bracket_1",
+   "name": "Alternator bracket No. 1",
+   "toyota": "Generator bracket No. 1",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Carries the alternator on the block.",
+   "look": "Thick Y-shaped casting with three bolt bosses and ribs between them.",
+   "src": "RM915E 14-155"
+  },
+  {
+   "id": "gen_bracket_1_nut",
+   "name": "Alternator bracket nut",
+   "toyota": "Nut",
+   "qty": 3,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold bracket No. 1 on three long studs of the block.",
+   "look": "Large flange nuts.",
+   "src": "RM915E 14-155 (three holes); RM917E 14-61 (three M10 studs)"
+  },
+  {
+   "id": "gen_bracket_2",
+   "name": "Alternator bracket No. 2",
+   "toyota": "Generator bracket No. 2",
+   "qty": 1,
+   "sizes": [],
+   "material": "pressed steel",
+   "about": "Ties the alternator pivot to the engine mount bracket.",
+   "look": "Flat bent plate with two holes and a forked end.",
+   "src": "RM915E 14-151"
+  },
+  {
+   "id": "gen_bracket_2_nut",
+   "name": "Bracket No. 2 nut",
+   "toyota": "Nut",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds bracket No. 2.",
+   "look": "Flange nut.",
+   "src": "RM915E 14-151"
+  },
+  {
+   "id": "gen_bolt_a",
+   "name": "Alternator pivot bolt",
+   "toyota": "Bolt A",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "The alternator swings on it.",
+   "look": "Long flange bolt.",
+   "src": "RM915E 14-141, 14-151"
+  },
+  {
+   "id": "gen_washer",
+   "name": "Alternator pivot washer",
+   "toyota": "Washer",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Under the pivot bolt.",
+   "look": "Thick flat washer.",
+   "src": "RM915E 14-151"
+  },
+  {
+   "id": "gen_bolt_b",
+   "name": "Alternator lock bolt",
+   "toyota": "Bolt B",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Locks the alternator in the slot of the adjusting bar.",
+   "look": "Short flange bolt.",
+   "src": "RM915E 14-141, 14-151"
+  },
+  {
+   "id": "adjusting_bar",
+   "name": "Alternator adjusting bar",
+   "toyota": "Generator belt adjusting bar",
+   "qty": 1,
+   "sizes": [],
+   "material": "pressed or cast metal",
+   "about": "Curved arm with a slot that guides the alternator.",
+   "look": "Flat arm with a triangular window at the wide end, a curved slot at the other end and several bolt holes.",
+   "src": "RM915E 14-151, 14-161"
+  },
+  {
+   "id": "adjusting_bar_nut",
+   "name": "Adjusting bar nut",
+   "toyota": "Nut A",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the wide end of the bar.",
+   "look": "Flange nuts.",
+   "src": "RM915E 14-151, 14-168"
+  },
+  {
+   "id": "adjusting_bar_bolt_c",
+   "name": "Adjusting bar small bolt",
+   "toyota": "Bolt C",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the bar end together with a wire holder.",
+   "look": "Small flange bolt.",
+   "src": "RM915E 14-151, 14-168"
+  },
+  {
+   "id": "adjusting_screw",
+   "name": "Belt adjusting screw",
+   "toyota": "Bolt C (adjusting bolt)",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Turn it to tighten the belt.",
+   "look": "Long threaded screw with a hex head, running along the slot.",
+   "src": "RM915E 14-141, 14-161"
+  },
+  {
+   "id": "adjusting_block",
+   "name": "Adjusting block",
+   "toyota": "Slider",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Slides along the slot and carries the alternator lock bolt.",
+   "look": "Small square block with a threaded hole for the screw and a cross hole.",
+   "src": "RM915E 14-161"
+  },
+  {
+   "id": "comp_bracket_1",
+   "name": "Compressor bracket",
+   "toyota": "Compressor mounting bracket No. 1",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Carries the A/C compressor on the lower left of the block.",
+   "look": "Tall curved plate with a big window in the middle, a smaller square window below, ribs, and round bolt bosses. Its own two bolts sit side by side near the top; the lower bosses take the compressor.",
+   "src": "RM915E 14-155"
+  },
+  {
+   "id": "comp_bracket_1_bolt",
+   "name": "Compressor bracket bolt",
+   "toyota": "Bolt",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the compressor bracket.",
+   "look": "Flange bolts.",
+   "src": "RM915E 17-14, 14-155"
+  },
+  {
+   "id": "comp_bolt",
+   "name": "Compressor bolt",
+   "toyota": "Bolt",
+   "qty": 3,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the compressor.",
+   "look": "Flange bolts, two long and one shorter in the drawing.",
+   "src": "RM915E 14-151, 14-162"
+  },
+  {
+   "id": "adj_bar_bracket",
+   "name": "Adjusting bar bracket",
+   "toyota": "Adjusting bar bracket",
+   "qty": 1,
+   "sizes": [],
+   "material": "pressed steel",
+   "about": "Joins the compressor to the lower end of the adjusting bar.",
+   "look": "Small bent plate with three holes.",
+   "src": "RM915E 14-151, 14-162"
+  },
+  {
+   "id": "adj_bar_bracket_bolt",
+   "name": "Bar bracket bolt",
+   "toyota": "Bolt",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the bar bracket.",
+   "look": "Flange bolt.",
+   "src": "RM915E 14-162, 14-168"
+  },
+  {
+   "id": "adj_bar_bracket_nut",
+   "name": "Bar bracket nut",
+   "toyota": "Nut",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the bar bracket.",
+   "look": "Flange nut.",
+   "src": "RM915E 14-162, 14-168"
+  },
+  {
+   "id": "mount_bracket_upper",
+   "name": "Upper engine mount bracket",
+   "toyota": "Transverse engine engine mounting bracket",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum",
+   "about": "Sits at the front of the engine over the timing belt area. The pump, stay and alternator bracket bolt to it. It must come off to change the timing belt.",
+   "look": "Sturdy casting across the front face between the two banks. Its own drawing was not found; needs an estimate label.",
+   "src": "RM917E 14-2, 14-29; RM915E 03-18"
+  },
+  {
+   "id": "mount_bracket_upper_bolt",
+   "name": "Upper mount bracket bolt",
+   "toyota": "Bolt",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the upper bracket.",
+   "look": "Flange bolts.",
+   "src": "via search: 1MZ-FE Camry and Highlander manual excerpts, \"2 bolts, nut and mounting bracket\""
+  },
+  {
+   "id": "mount_bracket_upper_nut",
+   "name": "Upper mount bracket nut",
+   "toyota": "Nut",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the upper bracket on a block stud.",
+   "look": "Flange nut.",
+   "src": "via search: 1MZ-FE Camry and Highlander manual excerpts, \"2 bolts, nut and mounting bracket\""
+  },
+  {
+   "id": "mount_bracket_lower",
+   "name": "Lower engine mount bracket",
+   "toyota": "Transverse engine engine mounting bracket (right side)",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum or iron",
+   "about": "Carries the weight of the engine on the right rubber mount.",
+   "look": "Upright plate with five fastener holes and a flat shelf with one big hole sticking out near the bottom, with side ribs.",
+   "src": "RM915E 17-19"
+  },
+  {
+   "id": "mount_lower_bolt_a",
+   "name": "Lower mount bolt A",
+   "toyota": "Bolt A",
+   "qty": 3,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the lower bracket.",
+   "look": "Large flange bolts, one longer.",
+   "src": "RM915E 17-19"
+  },
+  {
+   "id": "mount_lower_nut_b",
+   "name": "Lower mount nut B",
+   "toyota": "Nut B",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the lower bracket on a block stud.",
+   "look": "Large flange nut.",
+   "src": "RM915E 17-19"
+  },
+  {
+   "id": "mount_lower_bolt_c",
+   "name": "Lower mount bolt C",
+   "toyota": "Bolt C",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the upper corner of the lower bracket.",
+   "look": "Flange bolt.",
+   "src": "RM915E 17-19"
+  },
+  {
+   "id": "mount_rubber_rh",
+   "name": "Right rubber mount",
+   "toyota": "Engine mounting insulator RH",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel can with rubber inside",
+   "about": "Soft foot that keeps engine shake out of the car.",
+   "look": "Round can like a stack of two short drums, one stud on top and a flange with three studs below.",
+   "src": "RM915E 17-19"
+  },
+  {
+   "id": "mount_rubber_nut_a",
+   "name": "Right mount top nut",
+   "toyota": "Nut A",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Joins mount and bracket.",
+   "look": "Large flange nut.",
+   "src": "RM915E 17-19"
+  },
+  {
+   "id": "mount_rubber_nut_b",
+   "name": "Right mount lower nut",
+   "toyota": "Nut B",
+   "qty": 3,
+   "sizes": [],
+   "material": "steel",
+   "about": "Join mount and car frame.",
+   "look": "Large flange nuts.",
+   "src": "RM915E 17-19"
+  },
+  {
+   "id": "control_rod",
+   "name": "Moving control rod",
+   "toyota": "Engine moving control rod with bracket",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel arm, aluminum bracket, rubber bushes",
+   "about": "Link from the engine top to the body that stops the engine from rocking.",
+   "look": "Short arm with a round rubber bush at each end, the large one held between two round plates in a three-legged bracket.",
+   "src": "RM915E 14-151, 14-156"
+  },
+  {
+   "id": "control_rod_bolt_a",
+   "name": "Control rod bolt A",
+   "toyota": "Bolt A",
+   "qty": 3,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold rod and bracket.",
+   "look": "Large flange bolts.",
+   "src": "RM915E 14-156, 14-173"
+  },
+  {
+   "id": "control_rod_bolt_b",
+   "name": "Control rod bolt B",
+   "toyota": "Bolt B",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the bracket and a small radio noise filter.",
+   "look": "Flange bolt.",
+   "src": "RM915E 14-151, 14-173"
+  },
+  {
+   "id": "mount_stay_2",
+   "name": "Mount stay No. 2 with bracket",
+   "toyota": "Engine mounting stay No. 2 RH and engine mounting bracket No. 2 RH",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast aluminum block, pressed steel strap",
+   "about": "Stands on the upper bracket and carries the control rod.",
+   "look": "Tall narrow block with a triangular window and a bent steel strap at one side.",
+   "src": "RM915E 14-151, 14-156"
+  },
+  {
+   "id": "mount_stay_2_bolt",
+   "name": "Mount stay bolt",
+   "toyota": "Bolt",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the stay.",
+   "look": "Large flange bolt.",
+   "src": "RM915E 14-156, 14-172"
+  },
+  {
+   "id": "shaft_bracket",
+   "name": "Drive shaft bearing bracket",
+   "toyota": "Drive shaft bearing bracket",
+   "qty": 1,
+   "sizes": [],
+   "material": "cast iron or aluminum",
+   "about": "Holds the middle bearing of the long right drive shaft on the back of the block.",
+   "look": "Triangular plate with a round bearing ring and three bolt ears.",
+   "src": "RM915E 14-152"
+  },
+  {
+   "id": "shaft_bracket_bolt",
+   "name": "Shaft bracket bolt",
+   "toyota": "Bolt",
+   "qty": 3,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the shaft bracket.",
+   "look": "Large flange bolts.",
+   "src": "RM915E 14-152"
+  },
+  {
+   "id": "starter_bolt",
+   "name": "Starter bolt",
+   "toyota": "Bolt",
+   "qty": 2,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the starter to the gearbox housing.",
+   "look": "Long flange bolts.",
+   "src": "RM915E 14-153, 19-17"
+  }
+ ],
+ "take_apart": [
+  {
+   "do": "Loosen alternator bolts A and B, back off the adjusting screw and slip off the alternator belt",
+   "pieces": [
+    "gen_bolt_a",
+    "gen_bolt_b",
+    "adjusting_screw",
+    "belt_gen"
+   ],
+   "tool": "wrench",
+   "care": "",
+   "src": "RM915E 14-141"
+  },
+  {
+   "do": "Loosen pump bolts A and B and slip off the power steering belt",
+   "pieces": [
+    "pump_bolt_a",
+    "pump_bolt_b",
+    "belt_ps"
+   ],
+   "tool": "wrench",
+   "care": "",
+   "src": "RM915E 14-141"
+  },
+  {
+   "do": "Undo 4 bolts and take off the moving control rod with its bracket",
+   "pieces": [
+    "control_rod_bolt_a",
+    "control_rod_bolt_b",
+    "control_rod"
+   ],
+   "tool": "socket",
+   "care": "In the car the engine must be held up",
+   "src": "RM915E 14-156"
+  },
+  {
+   "do": "Undo 1 bolt and take off mount stay No. 2",
+   "pieces": [
+    "mount_stay_2_bolt",
+    "mount_stay_2"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 14-156"
+  },
+  {
+   "do": "Undo 2 bolts and take off the starter (see starter)",
+   "pieces": [
+    "starter_bolt"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 14-160, 14-153"
+  },
+  {
+   "do": "Undo bolts A and B and take off the alternator (see alternator)",
+   "pieces": [
+    "gen_washer",
+    "gen_bolt_a",
+    "gen_bolt_b"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 14-161, 19-21"
+  },
+  {
+   "do": "Undo the nut and take off alternator bracket No. 2",
+   "pieces": [
+    "gen_bracket_2_nut",
+    "gen_bracket_2"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 14-161"
+  },
+  {
+   "do": "Undo 2 bolts and 2 nuts and take off the adjusting bar",
+   "pieces": [
+    "adjusting_bar_nut",
+    "adjusting_bar_bolt_c",
+    "adjusting_bar",
+    "adjusting_screw",
+    "adjusting_block"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 14-161"
+  },
+  {
+   "do": "Undo the bolt and nut of the adjusting bar bracket, then 3 bolts, and take off the compressor (see compressor)",
+   "pieces": [
+    "adj_bar_bracket_bolt",
+    "adj_bar_bracket_nut",
+    "adj_bar_bracket",
+    "comp_bolt"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 14-162"
+  },
+  {
+   "do": "Undo 2 bolts and take off the power steering pump (see ps_pump)",
+   "pieces": [
+    "pump_bolt_a",
+    "pump_bolt_b"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 14-163"
+  },
+  {
+   "do": "Undo the drive shaft bearing bracket",
+   "pieces": [
+    "shaft_bracket_bolt",
+    "shaft_bracket"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 14-164"
+  },
+  {
+   "do": "Undo 3 bolts and take off the pump bracket",
+   "pieces": [
+    "pump_bracket_bolt",
+    "pump_bracket"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 14-164"
+  },
+  {
+   "do": "Undo 3 nuts and take off alternator bracket No. 1",
+   "pieces": [
+    "gen_bracket_1_nut",
+    "gen_bracket_1"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 14-164"
+  },
+  {
+   "do": "Undo the bolts and take off the compressor bracket",
+   "pieces": [
+    "comp_bracket_1_bolt",
+    "comp_bracket_1"
+   ],
+   "tool": "socket",
+   "care": "",
+   "src": "RM915E 14-164"
+  },
+  {
+   "do": "With the timing covers off, undo 2 bolts and 1 nut and take off the upper mount bracket",
+   "pieces": [
+    "mount_bracket_upper_bolt",
+    "mount_bracket_upper_nut",
+    "mount_bracket_upper"
+   ],
+   "tool": "socket",
+   "care": "Only now can the timing belt guide slide off",
+   "src": "RM917E 14-2"
+  },
+  {
+   "do": "Undo the rubber mount nuts and lift off the right mount",
+   "pieces": [
+    "mount_rubber_nut_a",
+    "mount_rubber_nut_b",
+    "mount_rubber_rh"
+   ],
+   "tool": "socket",
+   "care": "In the car it stays on the frame",
+   "src": "RM915E 17-19"
+  },
+  {
+   "do": "Undo 4 bolts and 1 nut and take off the lower mount bracket",
+   "pieces": [
+    "mount_lower_bolt_a",
+    "mount_lower_nut_b",
+    "mount_lower_bolt_c",
+    "mount_bracket_lower"
+   ],
+   "tool": "socket",
+   "care": "It must be off before the No. 1 oil pan",
+   "src": "RM915E 17-15"
+  }
+ ],
+ "put_together": [
+  {
+   "do": "Fit the lower mount bracket",
+   "pieces": [
+    "mount_bracket_lower",
+    "mount_lower_bolt_a",
+    "mount_lower_nut_b",
+    "mount_lower_bolt_c"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 54
+   },
+   "care": "Bolts A and nut B 54, bolt C 43",
+   "src": "RM915E 17-19"
+  },
+  {
+   "do": "Fit the right rubber mount",
+   "pieces": [
+    "mount_rubber_rh",
+    "mount_rubber_nut_a",
+    "mount_rubber_nut_b"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 95
+   },
+   "care": "Top nut A 95, three lower nuts B 87",
+   "src": "RM915E 17-19"
+  },
+  {
+   "do": "After the timing belt guide is on, fit the upper mount bracket",
+   "pieces": [
+    "mount_bracket_upper",
+    "mount_bracket_upper_bolt",
+    "mount_bracket_upper_nut"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 28
+   },
+   "care": "",
+   "src": "RM917E 14-29"
+  },
+  {
+   "do": "Fit the compressor bracket",
+   "pieces": [
+    "comp_bracket_1",
+    "comp_bracket_1_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 25
+   },
+   "care": "",
+   "src": "RM915E 14-165"
+  },
+  {
+   "do": "Fit alternator bracket No. 1",
+   "pieces": [
+    "gen_bracket_1",
+    "gen_bracket_1_nut"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 58
+   },
+   "care": "",
+   "src": "RM915E 14-165"
+  },
+  {
+   "do": "Fit the pump bracket",
+   "pieces": [
+    "pump_bracket",
+    "pump_bracket_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 32
+   },
+   "care": "",
+   "src": "RM915E 14-166"
+  },
+  {
+   "do": "Fit the drive shaft bearing bracket",
+   "pieces": [
+    "shaft_bracket",
+    "shaft_bracket_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 64
+   },
+   "care": "",
+   "src": "RM915E 14-166"
+  },
+  {
+   "do": "Fit the power steering pump loosely with 2 bolts",
+   "pieces": [
+    "pump_bolt_a",
+    "pump_bolt_b"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 43
+   },
+   "care": "Tighten bolt A only after the belt is set",
+   "src": "RM915E 14-168"
+  },
+  {
+   "do": "Fit the compressor with 3 bolts",
+   "pieces": [
+    "comp_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 25
+   },
+   "care": "",
+   "src": "RM915E 14-168"
+  },
+  {
+   "do": "Fit the adjusting bar bracket",
+   "pieces": [
+    "adj_bar_bracket",
+    "adj_bar_bracket_bolt",
+    "adj_bar_bracket_nut"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 25
+   },
+   "care": "Bolt 25, nut 26",
+   "src": "RM915E 14-168"
+  },
+  {
+   "do": "Fit the adjusting bar with its screw and block",
+   "pieces": [
+    "adjusting_bar",
+    "adjusting_screw",
+    "adjusting_block",
+    "adjusting_bar_nut",
+    "adjusting_bar_bolt_c"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 43
+   },
+   "care": "Two nuts A 43, small bolt C 8.0",
+   "src": "RM915E 14-168"
+  },
+  {
+   "do": "Fit alternator bracket No. 2",
+   "pieces": [
+    "gen_bracket_2",
+    "gen_bracket_2_nut"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 28
+   },
+   "care": "",
+   "src": "RM915E 14-169"
+  },
+  {
+   "do": "Hang the alternator on bolts A and B, loose",
+   "pieces": [
+    "gen_washer",
+    "gen_bolt_a",
+    "gen_bolt_b"
+   ],
+   "tool": "by hand",
+   "care": "",
+   "src": "RM915E 19-21"
+  },
+  {
+   "do": "Fit the starter",
+   "pieces": [
+    "starter_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 42
+   },
+   "care": "",
+   "src": "RM915E 19-17, 14-153"
+  },
+  {
+   "do": "Fit mount stay No. 2",
+   "pieces": [
+    "mount_stay_2",
+    "mount_stay_2_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 64
+   },
+   "care": "",
+   "src": "RM915E 14-172"
+  },
+  {
+   "do": "Fit the moving control rod",
+   "pieces": [
+    "control_rod",
+    "control_rod_bolt_a",
+    "control_rod_bolt_b"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 64
+   },
+   "care": "Three bolts A 64, bolt B 23",
+   "src": "RM915E 14-173"
+  },
+  {
+   "do": "Fit the power steering belt, lever the pump tight, tighten bolt B then bolt A",
+   "pieces": [
+    "belt_ps",
+    "pump_bolt_b",
+    "pump_bolt_a"
+   ],
+   "tool": "bar, torque wrench",
+   "torque": {
+    "nm": 43
+   },
+   "order": "B, then A",
+   "care": "",
+   "src": "RM915E 14-141"
+  },
+  {
+   "do": "Fit the alternator belt, turn the adjusting screw, tighten bolt A then bolt B",
+   "pieces": [
+    "belt_gen",
+    "adjusting_screw",
+    "gen_bolt_a",
+    "gen_bolt_b"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 58
+   },
+   "order": "A 58, then B 18",
+   "care": "",
+   "src": "RM915E 14-141"
+  }
+ ],
+ "checks": [
+  {
+   "what": "Alternator belt tension, new",
+   "how": "Belt gauge",
+   "standard": "617-853",
+   "limit": "",
+   "unit": "N",
+   "src": "RM915E 14-137"
+  },
+  {
+   "what": "Alternator belt tension, used",
+   "how": "Belt gauge",
+   "standard": "294-490",
+   "limit": "",
+   "unit": "N",
+   "src": "RM915E 14-137"
+  },
+  {
+   "what": "Alternator belt give, new",
+   "how": "Push with 98 N between crank and alternator",
+   "standard": "9.1-10.5",
+   "limit": "",
+   "unit": "mm",
+   "src": "RM915E 14-137"
+  },
+  {
+   "what": "Alternator belt give, used",
+   "how": "Same",
+   "standard": "11-13.5",
+   "limit": "",
+   "unit": "mm",
+   "src": "RM915E 14-137"
+  },
+  {
+   "what": "Power steering belt tension, new",
+   "how": "Belt gauge",
+   "standard": "647-843",
+   "limit": "",
+   "unit": "N",
+   "src": "RM915E 14-137"
+  },
+  {
+   "what": "Power steering belt tension, used",
+   "how": "Belt gauge",
+   "standard": "323-519",
+   "limit": "",
+   "unit": "N",
+   "src": "RM915E 14-137"
+  },
+  {
+   "what": "Power steering belt give, new",
+   "how": "Push with 98 N between crank and pump",
+   "standard": "7-9",
+   "limit": "",
+   "unit": "mm",
+   "src": "RM915E 14-137"
+  },
+  {
+   "what": "Power steering belt give, used",
+   "how": "Same",
+   "standard": "10-12",
+   "limit": "",
+   "unit": "mm",
+   "src": "RM915E 14-137"
+  }
+ ],
+ "drawings": [
+  "RM915E 14-137, 14-141, 14-151 to 14-155, 14-156, 14-161 to 14-173, 17-14, 17-15, 17-19",
+  "RM917E 14-2, 14-29",
+  "RM1087E 14-23 (3MZ-FE)"
+ ],
+ "doubts": [
+  "Two different parts share one Toyota name. The UPPER bracket (28 N·m, off before the timing belt) and the LOWER right bracket (54 and 43 N·m, off before the oil pan) both read \"transverse engine engine mounting bracket\" in RM915E.",
+  "Upper bracket: no drawing of it alone was found. 2 bolts and 1 nut come from search summaries of 1MZ-FE Camry and Highlander manuals.",
+  "Alternator bracket No. 1: count of 3 nuts is from its three holes and the three M10 studs on that side of the block; the text gives no count. The 3MZ-FE torque is 43, the 1MZ-FE is 58.",
+  "Alternator pivot bolt: 58 N·m on RM915E 14-141 and 19-21, 56 on the drawing 14-151.",
+  "Adjusting bar bracket nut: 26 N·m on 14-168, 25 on 55-47.",
+  "Via search: 2003 Sienna belt numbers seen are 90080-91088 and 90080-91147. Gates K060374 is listed for the 1998-2000 Sienna alternator belt. Rib counts and lengths were not confirmed.",
+  "Via search: Sienna mounts use other numbers than the Camry (12361-0A070 front, 12371-0A020 rear, 12362-0A020 side) and the set has four mounts. The rubber mount drawn here is the Camry one.",
+  "Drive shaft bearing bracket: shown for the Camry; not confirmed for the Sienna."
+ ]
+}

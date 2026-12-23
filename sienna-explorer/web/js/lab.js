@@ -15,6 +15,24 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cite = s => String(s ?? '').replace(/\bRM(\d+E),? (?:page )?(\d+-\d+)/g, 'Toyota manual RM$1, page $2');
 const ftlb = n => n < 14 ? `${Math.round(n * 8.851)} in·lbf` : `${Math.round(n * .7376)} ft·lbf`;
 
+// What bare metal mirrors on the bench: a gray room with a large soft light overhead, one on each side and a dim one behind the camera
+function studio(renderer) {
+  const s = new THREE.Scene(), box = new THREE.BoxGeometry(), put = (v, x, y, z, w, h, d) => {
+    const m = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: new THREE.Color(v, v, v * 1.02), side: THREE.DoubleSide }));
+    m.position.set(x, y, z); m.scale.set(w, h, d); s.add(m);
+  };
+  put(.30, 0, 0, 0, 20, 12, 20);
+  put(.16, 0, -5.9, 0, 19, .1, 19);
+  put(5.2, -1, 5.7, 0, 9, .1, 6);
+  put(3.2, -9.7, 1.5, 2, .1, 6, 5);
+  put(2.0, 9.7, 1, -3, .1, 7, 3);
+  put(1.6, 2, 1.5, 9.7, 5, 5, .1);
+  put(1.3, -3, 2, -9.7, 7, 3, .1);
+  const g = new THREE.PMREMGenerator(renderer), t = g.fromScene(s, .035).texture;
+  g.dispose(); s.traverse(o => o.material?.dispose()); box.dispose();
+  return t;
+}
+
 export class Lab {
   constructor(app) {
     Object.assign(this, { app, on: false, state: 'off', got: 0, T: 0, goal: 0, back: false, playing: false, rev: 0, k: 1, c: new V3(), drop: .6, spin: false, view: { kind: 'engine' }, dirty: 2, q: '', films: {} });
@@ -49,14 +67,14 @@ export class Lab {
   build(gltf, data) {
     const { app } = this, scene = this.scene = this.face.scene = new THREE.Scene();
     scene.background = new THREE.Color(.16, .165, .17);
-    scene.environment = app.scene.environment;
+    scene.environment = studio(app.renderer);
     this.root = new THREE.Group();
     this.root.matrixAutoUpdate = false;
     // seamless backdrop: flat floor that curves up into a wall
     const pts = [[0, 0], [2.4, 0]];
     for (let a = 1; a <= 14; a++) pts.push([2.4 + 2.6 * Math.sin(a / 14 * Math.PI / 2), 2.6 * (1 - Math.cos(a / 14 * Math.PI / 2))]);
     pts.push([5, 7]);
-    const cove = this.cove = new THREE.Mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), 72), new THREE.MeshStandardMaterial({ name: 'cove', color: new THREE.Color(.155, .16, .165), roughness: .96, metalness: 0, side: THREE.BackSide, envMapIntensity: .9 }));
+    const cove = this.cove = new THREE.Mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), 72), new THREE.MeshStandardMaterial({ name: 'cove', color: new THREE.Color(.155, .16, .165), roughness: .96, metalness: 0, side: THREE.BackSide, envMap: scene.environment, envMapIntensity: .42 }));
     cove.receiveShadow = true;
     cove.userData.stage = true;
     const sun = this.sun = new THREE.DirectionalLight(0xfff6ea, 1.5);
@@ -77,7 +95,7 @@ export class Lab {
     const nodes = new Map(), known = new Set(data.pieces.map(p => p.id));
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse(o => { if (known.has(o.name) && !nodes.has(o.name)) nodes.set(o.name, o); });
-    this.asm = new Map(data.asm.map(a => [a.id, { ...a, places: a.places.map(pose), pieces: [], when: new Map() }]));
+    this.asm = new Map(data.asm.map(a => [a.id, { ...a, places: a.places.map(pose), lean: a.lean?.map(pose), pieces: [], when: new Map() }]));
     this.order = data.order.filter(id => this.asm.has(id));
     this.piece = new Map();
     const geos = new Map();
@@ -234,7 +252,7 @@ export class Lab {
     a.places.forEach((pl, q) => {
       const d = a.off ? vec(a.off.out).applyMatrix4(new M4().extractRotation(pl)).multiplyScalar(t) : new V3();
       s.makeTranslation(d.x, d.y, d.z).multiply(pl);
-      for (let j = 0; j < n; j++) f(m.copy(p.at[j]).premultiply(s), q * n + j);
+      for (let j = 0; j < n; j++) f(p.lean && a.lean ? m.multiplyMatrices(s, a.lean[q]).multiply(p.at[j]) : m.copy(p.at[j]).premultiply(s), q * n + j);
     });
   }
 
@@ -332,6 +350,7 @@ export class Lab {
 
   // ---- picking ----------------------------------------------------------------------------------------------------------
   pick(x, y) {
+    this.scene.updateMatrixWorld();                       // the last picture may be older than the last move
     const ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), this.camera);
     const hit = ray.intersectObjects([...this.piece.values()].filter(p => p.state === 'solid').flatMap(p => p.meshes), false)[0];
@@ -385,7 +404,7 @@ export class Lab {
       a.note && h('p', { class: 'sub' }, a.note)
     ];
   }
-  score(list) { const n = list.filter(p => p.check).length, r = list.filter(p => p.check?.verdict === 'right').length; return n ? `Inspected ${n} of ${list.length} pieces. Sizes confirmed on ${r}.` : 'Not inspected yet.'; }
+  score(list) { const n = list.filter(p => p.check && p.check.verdict !== 'changed').length, r = list.filter(p => p.check?.verdict === 'right').length; return n ? `Inspected ${n} of ${list.length} pieces. Sizes confirmed on ${r}.` : 'Not inspected yet.'; }
   row(p, under) {
     const n = p.at.length * p.a.places.length;
     return h('button', { type: 'button', onclick: () => this.open(p.id) }, h('span', {}, p.name, under && h('small', { class: 'under' }, under)), h('small', {}, n > 1 ? `× ${n}` : ''));
@@ -440,7 +459,7 @@ export class Lab {
   // How far this piece can be trusted, size by size: what was measured on the model against what is published
   proof(p) {
     const c = p.check, li = (b, v, s, bad) => h('li', { class: 'size' + (bad ? ' off' : '') }, h('b', {}, b), h('span', {}, v), h('small', {}, s));
-    if (!c) return [h('p', { class: 'warn' }, 'Not inspected yet. Treat its shape as a draft.'), p.sizes?.length && h('div', {}, h('h3', {}, 'Published sizes'), h('ul', { class: 'fx' }, p.sizes.map(([l, v, u, k, s]) => li(l, `${v} ${u}${k === 'limit' ? ' limit' : ''}`, cite(s)))))];
+    if (!c || c.verdict === 'changed') return [h('p', { class: 'warn' }, c ? 'Corrected after its last inspection. Not measured again yet.' : 'Not inspected yet. Treat its shape as a draft.'), p.sizes?.length && h('div', {}, h('h3', {}, 'Published sizes'), h('ul', { class: 'fx' }, p.sizes.map(([l, v, u, k, s]) => li(l, `${v} ${u}${k === 'limit' ? ' limit' : ''}`, cite(s)))))];
     const say = { right: 'Inspected: the sizes that could be checked are right.', fix: 'Inspected: something is off and will be corrected.', unconfirmed: 'Inspected: there is no published size to prove this one.' }, part = (k, t) => {
       const z = c.sizes.filter(s => k.includes(s[4]));
       return z.length ? h('div', {}, h('h3', {}, t), h('ul', { class: 'fx' }, z.map(([w, b, m, u, , ok, s]) => li(w, `${m} ${u}`, [b && `should be ${b} ${u}`, cite(s)].filter(Boolean).join(', '), ok === false)))) : null;

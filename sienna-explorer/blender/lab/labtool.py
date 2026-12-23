@@ -4,9 +4,11 @@
     python labtool.py each out.png piece piece@40,20 ...    each piece on its own (a sheet; default two views each, or around,up)
     python labtool.py asm out.png assembly [40,20 ...]      the assembly put together, then moved apart, from each angle. Add =open or =closed for one of them, #id,id to leave pieces out
     python labtool.py check [assembly ...]                  solids, step coverage, pieces that overlap, and pieces that hit something on the way out
+    python labtool.py fit [assembly ...]                    the assemblies in the engine together: what runs into what between one and the next
+    python labtool.py sign [assembly ...]                   a mark of each piece's shape, written into the inspector's report
 
 Pictures are rendered in Cycles, one at a time on two threads. Around 0 looks from the front of the van, 90 from the timing end, 180 from the firewall."""
-import importlib, math, sys, time
+import importlib, json, math, sys, time
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
@@ -76,6 +78,54 @@ def slack(a, b):
     return v
 
 
+def sign(id):
+    """A short mark of a piece's shape. The inspector writes it beside the measurements, so a later change shows."""
+    m = ONE[id]
+    return '/'.join(str(round(x)) for x in [m.volume() * 1e10, m.surface_area() * 1e8, *[c * 1e6 for c in m.bounding_box()]])
+
+
+def signs(args):
+    print(json.dumps({i: sign(i) for i, p in kit.PIECE.items() if p['asm'] in names(args)}, indent=1))
+
+
+def buried(a, b):
+    """How thick the shared metal of two pieces that may touch is, if it is more than a thread or a press fit."""
+    q = a ^ b
+    v, s = q.volume(), q.surface_area()
+    return 2000 * v / s if v > 2e-9 and 2 * v / s > .0009 else 0
+
+
+def fit(args):
+    """The finished assemblies in the engine together: what runs into what between one assembly and the next."""
+    A, S = names(args), []
+    for p in kit.PIECE.values():
+        if p['asm'] in A:
+            a = kit.ASM[p['asm']]
+            for q, T in enumerate(a['places']):
+                T = T @ a['lean'][q] if p['lean'] and a['lean'] else T
+                for n in range(len(p['at'])):
+                    m = kit.put(ONE[p['id']], T @ p['at'][n])
+                    S.append((p, q, m, np.array(m.bounding_box())))
+    lo, hi, seen = np.array([s[3][:3] for s in S]), np.array([s[3][3:] for s in S]), {}
+    for x, (p, q, m, b) in enumerate(S):
+        for y in np.nonzero(((lo < b[3:]) & (hi > b[:3])).all(1))[0]:
+            r, w, k, _ = S[y]
+            if y <= x or (p['asm'] == r['asm'] and q == w):
+                continue
+            i, j = p['id'], r['id']
+            soft = j in p['fits'] or i in r['fits']
+            v = buried(m, k) if soft else _over(m, k, slack(i, j))
+            if v:
+                c = (m ^ k).bounding_box()
+                z = seen.setdefault((i, j, soft), [0, 0, None])
+                z[0] += 1
+                if v > z[1]:
+                    z[1:] = v, ((np.array(c[:3]) + c[3:]) / 2).round(4).tolist()
+    for (i, j, soft), (c, v, at) in sorted(seen.items(), key=lambda q: -q[1][1]):
+        print(f"  {kit.PIECE[i]['asm']}.{i} / {kit.PIECE[j]['asm']}.{j}: {c} places, " + (f'share solid metal {v:.1f} mm thick' if soft else f'overlap, worst {v:.1f} mm3') + f' near {at}')
+    print(f'{len(seen)} pairs to look at' if seen else 'the assemblies fit together')
+
+
 def check(args):
     bad = 0
     for a in names(args):
@@ -105,7 +155,12 @@ def check(args):
         for x in range(len(ks)):
             for y in range(x + 1, len(ks)):
                 i, j = ks[x][0], ks[y][0]
-                if j in kit.PIECE[i]['fits'] or i in kit.PIECE[j]['fits'] or not near(BB[ks[x]], BB[ks[y]]):
+                if not near(BB[ks[x]], BB[ks[y]]):
+                    continue
+                if j in kit.PIECE[i]['fits'] or i in kit.PIECE[j]['fits']:
+                    if d := buried(S[ks[x]], S[ks[y]]):
+                        print(f'  BURIED {i} {ks[x][1]} / {j} {ks[y][1]}: they share solid metal about {d:.1f} mm thick. Threads and press fits only share a thin skin. Is a hole missing?')
+                        bad += 1
                     continue
                 v = _over(S[ks[x]], S[ks[y]], slack(i, j))
                 if v:
@@ -262,4 +317,4 @@ def whole(args):
 
 if __name__ == '__main__':
     load()
-    {'list': show, 'each': each, 'asm': whole, 'check': check}[sys.argv[1]](sys.argv[2:])
+    {'list': show, 'each': each, 'asm': whole, 'check': check, 'fit': fit, 'sign': signs}[sys.argv[1]](sys.argv[2:])

@@ -1,0 +1,335 @@
+{
+ "id": "ignition",
+ "name": "Coils and spark plugs",
+ "applies": "RM915E and NCF209E show the 2002 Camry 1MZ-FE. Parts listings give the same coil and the same Denso plug for the 2003 Sienna.",
+ "pieces": [
+  {
+   "id": "coil_body",
+   "name": "Ignition coil",
+   "toyota": "Ignition coil assy 90919-02234 (was 90080-19016)",
+   "qty": 6,
+   "sizes": [],
+   "material": "black plastic",
+   "about": "Makes the high voltage for one spark plug. The electronic switch (igniter) is built in.",
+   "look": "Low flat head with a square plug socket at one end and one bolt ear at the other end, level with the top of the head. A long smooth round stem goes down the plug tube. The bolt posts stand on the valve cover in line with the plug holes, so socket and ear lie along the engine, not across it.",
+   "src": "RM915E 14-154; NCF209E EG-49, EG-68"
+  },
+  {
+   "id": "coil_boot",
+   "name": "Coil boot",
+   "toyota": "Spark plug cap (part of the coil)",
+   "qty": 6,
+   "sizes": [],
+   "material": "black rubber",
+   "about": "Carries the high voltage onto the plug and grips it.",
+   "look": "End of the stem: a slightly thicker band, then a narrower round end. The smooth stem above it takes up more than half of the length.",
+   "src": "RM915E 14-154; NCF209E EG-68"
+  },
+  {
+   "id": "coil_seal",
+   "name": "Coil seal",
+   "toyota": "Part of the coil",
+   "qty": 6,
+   "sizes": [],
+   "material": "black rubber",
+   "about": "Keeps water out of the plug tube.",
+   "look": "Round step right under the coil head. Not drawn as its own piece; needs an estimate label.",
+   "src": "RM915E 14-154"
+  },
+  {
+   "id": "coil_spring",
+   "name": "Coil contact spring",
+   "toyota": "Part of the coil",
+   "qty": 6,
+   "sizes": [],
+   "material": "steel",
+   "about": "Touches the top of the plug.",
+   "look": "Small coil spring inside the boot. Not drawn by Toyota; needs an estimate label. It must touch both coil and plug.",
+   "src": "NCF209E EG-68"
+  },
+  {
+   "id": "coil_connector",
+   "name": "Coil connector",
+   "toyota": "Engine wire connector",
+   "qty": 6,
+   "sizes": [],
+   "material": "gray or black plastic",
+   "about": "Brings battery power and the firing signal.",
+   "look": "Small square plug with a lock tab and 4 wires (power, ground, firing signal, answer signal). The wire count is worked out from the wiring diagram.",
+   "src": "NCF209E EG-68"
+  },
+  {
+   "id": "coil_bolt",
+   "name": "Coil bolt",
+   "toyota": "Bolt",
+   "qty": 6,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the coil to the valve cover.",
+   "look": "Small flange bolt.",
+   "src": "RM915E 14-154"
+  },
+  {
+   "id": "plug_nut",
+   "name": "Plug terminal",
+   "toyota": "Terminal",
+   "qty": 6,
+   "sizes": [],
+   "material": "nickel plated steel",
+   "about": "Top contact that the coil touches.",
+   "look": "Small rounded knob with a waist.",
+   "src": "RM915E 18-6; via search: summary of retailer listings for Denso SK20R11 (O'Reilly 3297, NAPA DEN3297)"
+  },
+  {
+   "id": "plug_stud",
+   "name": "Plug terminal stud",
+   "toyota": "Part of the plug",
+   "qty": 6,
+   "sizes": [],
+   "material": "steel",
+   "about": "Carries the current down from the terminal.",
+   "look": "Rod inside the ceramic. Only seen in a cutaway; not drawn by Toyota, needs an estimate label.",
+   "src": "RM915E 18-6"
+  },
+  {
+   "id": "plug_packing",
+   "name": "Plug inner ring",
+   "toyota": "Part of the plug",
+   "qty": 6,
+   "sizes": [],
+   "material": "steel",
+   "about": "Seals the ceramic in the shell.",
+   "look": "Thin ring between ceramic and shell. Only seen in a cutaway; not drawn by Toyota, needs an estimate label.",
+   "src": "RM915E 18-6"
+  },
+  {
+   "id": "plug_insulator",
+   "name": "Plug insulator",
+   "toyota": "Insulator",
+   "qty": 6,
+   "sizes": [],
+   "material": "white glazed ceramic",
+   "about": "Keeps the high voltage in the middle.",
+   "look": "White ceramic tube with a few rings (ribs) on the upper part; smooth nose that sticks out of the shell a little. The rib count cannot be read.",
+   "src": "RM915E 18-6; DR012N EG-27 (3MZ-FE)"
+  },
+  {
+   "id": "plug_shell",
+   "name": "Plug shell",
+   "toyota": "Housing",
+   "qty": 6,
+   "sizes": [
+    {
+     "label": "Thread diameter",
+     "value": "14",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "via search: summary of retailer listings for Denso SK20R11 (O'Reilly 3297, NAPA DEN3297)"
+    },
+    {
+     "label": "Reach (threaded length below the seat)",
+     "value": "19",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "via search: summary of retailer listings for Denso SK20R11 (O'Reilly 3297, NAPA DEN3297)"
+    },
+    {
+     "label": "Hex size",
+     "value": "16",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM915E 18-5"
+    }
+   ],
+   "material": "plated steel",
+   "about": "Screws into the head and grounds the plug.",
+   "look": "Hex in the middle, plain collar, then a straight thread of fine turns.",
+   "src": "RM915E 18-6"
+  },
+  {
+   "id": "plug_gasket",
+   "name": "Plug seat gasket",
+   "toyota": "Gasket",
+   "qty": 6,
+   "sizes": [],
+   "material": "folded steel ring",
+   "about": "Seals the plug in the head.",
+   "look": "Thin ring at the top of the thread, against the collar.",
+   "src": "RM915E 18-6; via search: summary of retailer listings for Denso SK20R11 (O'Reilly 3297, NAPA DEN3297)"
+  },
+  {
+   "id": "plug_center",
+   "name": "Center electrode",
+   "toyota": "Center electrode",
+   "qty": 6,
+   "sizes": [
+    {
+     "label": "Tip diameter",
+     "value": "0.7",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "via search: summary of retailer listings for Denso SK20R11 (O'Reilly 3297, NAPA DEN3297)"
+    }
+   ],
+   "material": "nickel alloy with an iridium tip",
+   "about": "The spark jumps from here.",
+   "look": "Rod that narrows to a very fine pin at the end.",
+   "src": "RM915E 18-6; via search: summary of retailer listings for Denso SK20R11 (O'Reilly 3297, NAPA DEN3297)"
+  },
+  {
+   "id": "plug_ground",
+   "name": "Ground electrode",
+   "toyota": "Ground electrode",
+   "qty": 6,
+   "sizes": [
+    {
+     "label": "Gap to center electrode",
+     "value": "1.0-1.1",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM915E 18-6"
+    }
+   ],
+   "material": "nickel alloy with a platinum pad",
+   "about": "The spark lands here.",
+   "look": "Flat strap welded to the shell rim, bent over the center tip in a smooth hook.",
+   "src": "RM915E 18-6"
+  },
+  {
+   "id": "plug_resistor",
+   "name": "Plug resistor",
+   "toyota": "Resistor",
+   "qty": 6,
+   "sizes": [],
+   "material": "carbon and glass",
+   "about": "Quiets radio noise.",
+   "look": "Short dark cylinder inside the insulator between the terminal and the center electrode. Only seen in a cutaway.",
+   "src": "via search: summary of retailer listings for Denso SK20R11 (O'Reilly 3297, NAPA DEN3297)"
+  }
+ ],
+ "take_apart": [
+  {
+   "do": "Take off the engine cover and the plenum (needed to reach the rear bank)",
+   "pieces": [],
+   "tool": "",
+   "care": "See intake_upper",
+   "src": "RM915E 18-5"
+  },
+  {
+   "do": "Unplug the 6 coils, undo 1 bolt each and pull them straight up",
+   "pieces": [
+    "coil_connector",
+    "coil_bolt",
+    "coil_body",
+    "coil_seal",
+    "coil_spring",
+    "coil_boot"
+   ],
+   "tool": "10 mm socket",
+   "care": "A coil that was dropped or hit must be replaced",
+   "src": "RM915E 18-5"
+  },
+  {
+   "do": "Unscrew the 6 spark plugs",
+   "pieces": [
+    "plug_shell",
+    "plug_gasket",
+    "plug_insulator",
+    "plug_nut",
+    "plug_center",
+    "plug_ground"
+   ],
+   "tool": "16 mm plug wrench",
+   "care": "Do not scratch the fine tip",
+   "src": "RM915E 18-5"
+  },
+  {
+   "do": "Look inside a plug (teaching view)",
+   "pieces": [
+    "plug_nut",
+    "plug_stud",
+    "plug_resistor",
+    "plug_center",
+    "plug_insulator",
+    "plug_packing",
+    "plug_shell",
+    "plug_gasket",
+    "plug_ground"
+   ],
+   "tool": "",
+   "care": "A real plug does not come apart",
+   "src": "RM915E 18-6"
+  }
+ ],
+ "put_together": [
+  {
+   "do": "Teaching view closes: the plug goes back together",
+   "pieces": [
+    "plug_ground",
+    "plug_packing",
+    "plug_insulator",
+    "plug_center",
+    "plug_resistor",
+    "plug_stud",
+    "plug_nut"
+   ],
+   "tool": "",
+   "care": "",
+   "src": "RM915E 18-6"
+  },
+  {
+   "do": "Screw in the 6 plugs",
+   "pieces": [
+    "plug_shell",
+    "plug_gasket"
+   ],
+   "tool": "16 mm plug wrench, torque wrench",
+   "torque": {
+    "nm": 18
+   },
+   "care": "Start each one by hand. Never bend the electrode to set the gap",
+   "src": "RM915E 18-5"
+  },
+  {
+   "do": "Push on the 6 coils and bolt them down",
+   "pieces": [
+    "coil_boot",
+    "coil_spring",
+    "coil_seal",
+    "coil_body",
+    "coil_bolt",
+    "coil_connector"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 8.0
+   },
+   "care": "",
+   "src": "RM915E 18-5"
+  }
+ ],
+ "checks": [
+  {
+   "what": "Spark plug gap",
+   "how": "Gauge between center tip and ground electrode",
+   "standard": "1.0-1.1",
+   "limit": "1.2 most",
+   "unit": "mm",
+   "src": "RM915E 18-6"
+  }
+ ],
+ "drawings": [
+  "RM915E 14-154, 18-5, 18-6",
+  "NCF209E EG-49, EG-68",
+  "DR012N EG-27 (3MZ-FE)"
+ ],
+ "doubts": [
+  "Via search: Sienna coil 90080-19016, now 90919-02234, six used; plug 90919-01210 (Denso SK20R11). Not checked on a Toyota page.",
+  "The coil is one part at Toyota; boot, seal and spring are split here for teaching. Seal, spring, plug stud and plug inner ring are not drawn on any page found.",
+  "Outside sizes of the coil were not found. It must reach down the plug tube of the valve cover.",
+  "Overall plug length, insulator size and rib count were not found.",
+  "Plug torque: 18 N·m for the 1MZ-FE (RM915E 18-5); the 3MZ-FE page says 25.",
+  "RM915E names NGK IFR6A11 as the other plug; web listings name IFR6T11.",
+  "Shell reach, thread and 0.7 mm tip are from retailer listings, not from Toyota."
+ ]
+}

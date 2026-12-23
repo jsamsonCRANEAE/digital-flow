@@ -1,0 +1,885 @@
+{
+ "id": "crank",
+ "date": "2026-12-23",
+ "pieces": [
+  {
+   "id": "crankshaft",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Main journals, all four",
+     "book": "60.988-61.000",
+     "measured": "60.994",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-60"
+    },
+    {
+     "what": "Crank pins, all six",
+     "book": "52.992-53.000",
+     "measured": "53.00",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-56"
+    },
+    {
+     "what": "Throw of each pin (half the stroke)",
+     "book": "41.50",
+     "measured": "41.50",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "NCF209E EG-47"
+    },
+    {
+     "what": "Pins 60 degrees apart in the right order",
+     "book": "60",
+     "measured": "60.0",
+     "unit": "degrees",
+     "class": "toyota",
+     "ok": true,
+     "src": "NCF209E EG-53"
+    },
+    {
+     "what": "Cylinder 1 to 2 along the crank, and 1 to 3",
+     "book": "36.6 and 105.5",
+     "measured": "36.6 and 105.5",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "NCF209E EG-51"
+    },
+    {
+     "what": "Side room for each rod",
+     "book": "0.15-0.30",
+     "measured": "0.23",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-48"
+    },
+    {
+     "what": "Thickness of the rear flange",
+     "book": "13.3 +/-0.5",
+     "measured": "13.7",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-53, scaled"
+    },
+    {
+     "what": "Rear end of the crank, measured along the crank",
+     "book": "4.2 +/-1",
+     "measured": "4.2",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-53, scaled"
+    },
+    {
+     "what": "Height of the front edge of web 1 beside pin 1",
+     "book": "43.5 +/-2",
+     "measured": "45.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-53, scaled"
+    },
+    {
+     "what": "Radius of the big weights",
+     "book": "87.3 +/-0.5",
+     "measured": "87.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-53, scaled"
+    },
+    {
+     "what": "Oil holes, seen from pin 1 (journals 1 and 4 / 3)",
+     "book": "-32 / -90 +/-3",
+     "measured": "-32 / -90",
+     "unit": "degrees",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-53, scaled; minus is the side facing you in Toyota’s view"
+    },
+    {
+     "what": "Oil holes from their own throw, pins 1 / 3 / 4 / 6",
+     "book": "-34 / -26 / -30 / +35 +/-3",
+     "measured": "-34 / -26 / -30 / +35",
+     "unit": "degrees",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-53, scaled"
+    },
+    {
+     "what": "Flats for the oil pump, turned from pin 1",
+     "book": "90",
+     "measured": "90",
+     "unit": "degrees",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-53, scaled"
+    },
+    {
+     "what": "Nose, seal step, pump step, diameters",
+     "book": "30.3 / 40.5 / 45.7 +/-0.5",
+     "measured": "30.0 / 40.4 / 45.6",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-53, scaled"
+    },
+    {
+     "what": "Rear flange diameter",
+     "book": "93.7 +/-0.5",
+     "measured": "93.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-53, scaled"
+    },
+    {
+     "what": "Bolt circle in the flange, radius",
+     "book": "38.4 +/-0.5",
+     "measured": "38.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-53, scaled"
+    },
+    {
+     "what": "Center of mass off the axis",
+     "book": "0",
+     "measured": "0.06",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "worked out from the finished shape"
+    },
+    {
+     "what": "Front tip and shoulder along the crank",
+     "book": "489.0 and 427.5 +/-1",
+     "measured": "488.5 and 427.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-53, scaled"
+    }
+   ],
+   "shape": "Laid over Toyota’s side view again after the correction. Journals, pins, nose steps, all nine weights, the sloped shoulders, the rear flange and the seven visible oil holes fall on Toyota’s lines within about 1 to 2 mm. Oil passages now run from each journal to its crank pins inside solid metal.",
+   "eye": [
+    "Oil hole size and the route of the inner passages",
+    "The oil holes Toyota’s view hides: journal 2, pins 2 and 5",
+    "Two weights are turned about 7 degrees to balance the crank; no page shows it",
+    "Edge rounding",
+    "Keyway size"
+   ],
+   "fix": "",
+   "sign": "23608464/31193090/-86920/4200/-86977/86905/488500/86949"
+  },
+  {
+   "id": "crank_key",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Width x height x length",
+     "book": "",
+     "measured": "4.8 x 5.7 x 49.8",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    },
+    {
+     "what": "Room in the keyway",
+     "book": "",
+     "measured": "0.1",
+     "unit": "mm",
+     "class": "eye",
+     "ok": true,
+     "src": ""
+    }
+   ],
+   "shape": "Toyota shows the slot in the nose (RM917E 14-14) but not the key.",
+   "eye": [
+    "The whole piece"
+   ],
+   "fix": "",
+   "sign": "13243/104141/-2400/-24900/0/2400/24900/5700"
+  },
+  {
+   "id": "main_bearing_upper_14",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Width",
+     "book": "22.4",
+     "measured": "22.4",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-65"
+    },
+    {
+     "what": "Wall thickness at the center",
+     "book": "2.492-2.507",
+     "measured": "2.4935",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-60"
+    },
+    {
+     "what": "Oil clearance on the journal",
+     "book": "0.014-0.034",
+     "measured": "0.019",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-58"
+    },
+    {
+     "what": "Oil groove and hole sizes",
+     "book": "",
+     "measured": "groove 3.2 wide, 1.0 deep",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Grooved half with holes and one claw, as drawn on RM917E 14-65.",
+   "eye": [
+    "Groove, holes and claw size"
+   ],
+   "fix": "",
+   "sign": "51859/508785/-32999/-11200/20/33900/11200/33000"
+  },
+  {
+   "id": "main_bearing_lower_14",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Width",
+     "book": "22.4",
+     "measured": "22.4",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-65"
+    },
+    {
+     "what": "Wall thickness at the center",
+     "book": "2.492-2.507",
+     "measured": "2.4935",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-60"
+    },
+    {
+     "what": "Oil clearance on the journal",
+     "book": "0.014-0.034",
+     "measured": "0.019",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-58"
+    }
+   ],
+   "shape": "Plain half with one claw, no groove, as drawn on RM917E 14-65.",
+   "eye": [
+    "Claw size"
+   ],
+   "fix": "",
+   "sign": "55424/501365/-32999/-11200/20/33900/11200/33000"
+  },
+  {
+   "id": "main_bearing_upper_23",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Width",
+     "book": "19.0",
+     "measured": "19.0",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-65"
+    },
+    {
+     "what": "Wall thickness at the center",
+     "book": "2.486-2.501",
+     "measured": "2.4875",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-60"
+    },
+    {
+     "what": "Oil clearance on the journal",
+     "book": "0.026-0.046",
+     "measured": "0.031",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-58"
+    },
+    {
+     "what": "Oil groove and hole sizes",
+     "book": "",
+     "measured": "groove 3.2 wide, 1.0 deep",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Grooved half with holes and one claw, as drawn on RM917E 14-65.",
+   "eye": [
+    "Groove, holes and claw size"
+   ],
+   "fix": "",
+   "sign": "43312/439183/-32999/-9500/20/33900/9500/33000"
+  },
+  {
+   "id": "main_bearing_lower_23",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Width",
+     "book": "19.0",
+     "measured": "19.0",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-65"
+    },
+    {
+     "what": "Wall thickness at the center",
+     "book": "2.486-2.501",
+     "measured": "2.4875",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-60"
+    },
+    {
+     "what": "Oil clearance on the journal",
+     "book": "0.026-0.046",
+     "measured": "0.031",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-58"
+    }
+   ],
+   "shape": "Plain half with one claw, no groove, as drawn on RM917E 14-65.",
+   "eye": [
+    "Claw size"
+   ],
+   "fix": "",
+   "sign": "46874/431787/-32999/-9500/20/33900/9500/33000"
+  },
+  {
+   "id": "thrust_washer_upper",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Thickness",
+     "book": "1.93-1.98",
+     "measured": "1.955",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-50"
+    },
+    {
+     "what": "Room for the crank to slide, all washers fitted",
+     "book": "0.04-0.24",
+     "measured": "0.14",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-50; to be checked again against the block"
+    },
+    {
+     "what": "Inner and outer diameter",
+     "book": "",
+     "measured": "67.2 and 83.0",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Half ring with two oil grooves facing the crank, at the second journal, as shown on RM917E 14-66.",
+   "eye": [
+    "Diameters",
+    "Groove shape"
+   ],
+   "fix": "",
+   "sign": "17923/233202/300/-41487/0/41500/41487/1955"
+  },
+  {
+   "id": "thrust_washer_lower",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Thickness",
+     "book": "1.93-1.98",
+     "measured": "1.955",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-50"
+    },
+    {
+     "what": "Room for the crank to slide, all washers fitted",
+     "book": "0.04-0.24",
+     "measured": "0.14",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-50; to be checked again against the block"
+    },
+    {
+     "what": "Inner and outer diameter",
+     "book": "",
+     "measured": "67.2 and 83.0",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Half ring with two oil grooves facing the crank, at the second journal, and a tab at the middle that sits in the No. 2 cap, as shown on RM917E 14-66.",
+   "eye": [
+    "Diameters",
+    "Groove shape",
+    "Tab size"
+   ],
+   "fix": "",
+   "sign": "18634/241752/300/-41487/0/46200/41487/1955"
+  },
+  {
+   "id": "rear_retainer",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number of bolts",
+     "book": "6",
+     "measured": "6",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-13"
+    },
+    {
+     "what": "Middle bolt spacing compared with the seal bore",
+     "book": "1.44 +/-0.01",
+     "measured": "1.433",
+     "unit": "times",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-13, scaled"
+    },
+    {
+     "what": "Top bolts compared with the middle bolts, sideways",
+     "book": "0.445 +/-0.005",
+     "measured": "0.447",
+     "unit": "times",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-13, scaled"
+    },
+    {
+     "what": "Small pins compared with the middle bolts, sideways",
+     "book": "1.165 +/-0.005",
+     "measured": "1.160",
+     "unit": "times",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-13, scaled"
+    },
+    {
+     "what": "Seal bore",
+     "book": "110.5 +/-1.5",
+     "measured": "111.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-13, scaled on the bolt spacing"
+    },
+    {
+     "what": "Thickness",
+     "book": "",
+     "measured": "10.0",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Outline, six bolts, two small pins and the two ledges at the bottom follow the drawing on RM917E 14-13. Bolts and bore now share one scale. The scale itself is not printed.",
+   "eye": [
+    "Overall scale",
+    "Thickness",
+    "Ribs"
+   ],
+   "fix": "",
+   "sign": "867548/3871300/-106978/3500/-70000/106974/13500/70000"
+  },
+  {
+   "id": "rear_seal",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Seated flush with the retainer edge",
+     "book": "0",
+     "measured": "0.1",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-13"
+    },
+    {
+     "what": "Outer diameter",
+     "book": "110.5 +/-1.5",
+     "measured": "111.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-13, scaled"
+    },
+    {
+     "what": "Lip before it is stretched over the flange",
+     "book": "",
+     "measured": "93.5",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Toyota only shows it as a ring. The Toyota part number sold as the rear engine seal for this engine family is 90311-92008; the 92 in such numbers is normally the inner diameter, so the real flange may be 92 mm, not 93.4.",
+   "eye": [
+    "Lip, spring and width"
+   ],
+   "fix": "",
+   "sign": "157562/1623836/-55500/-55500/-1200/55500/55500/9200"
+  },
+  {
+   "id": "retainer_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number and torque",
+     "book": "6 at 8.0",
+     "measured": "6 at 8",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-13"
+    },
+    {
+     "what": "Bolt head and casting",
+     "book": "no shared metal",
+     "measured": "none",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "measured on both parts"
+    },
+    {
+     "what": "Thread and length",
+     "book": "",
+     "measured": "M6 x 1.0, 20",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Small flange bolt, as drawn.",
+   "eye": [
+    "Thread, length and head size"
+   ],
+   "fix": "",
+   "sign": "12237/108537/-8400/-8400/-20000/8400/8400/6200"
+  },
+  {
+   "id": "flex_front_spacer",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Bolt holes",
+     "book": "8",
+     "measured": "8",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-154"
+    },
+    {
+     "what": "Outer diameter compared with the ring gear",
+     "book": "0.34 +/-0.01",
+     "measured": "0.33",
+     "unit": "times",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-154, scaled"
+    },
+    {
+     "what": "Thickness",
+     "book": "",
+     "measured": "6.5",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Disc with eight holes and an open middle, as drawn.",
+   "eye": [
+    "Thickness"
+   ],
+   "fix": "",
+   "sign": "412833/1725267/-52000/-52000/0/52000/52000/6500"
+  },
+  {
+   "id": "flex_plate",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Big holes: number and shape",
+     "book": "6 round",
+     "measured": "6 round",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-154"
+    },
+    {
+     "what": "Big holes: diameter compared with the ring gear",
+     "book": "0.135 +/-0.01",
+     "measured": "0.134",
+     "unit": "times",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-154, scaled"
+    },
+    {
+     "what": "Big holes: distance out, compared with the ring gear radius",
+     "book": "0.64 +/-0.02",
+     "measured": "0.64",
+     "unit": "times",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-154, scaled"
+    },
+    {
+     "what": "Converter bolt holes: distance out, compared with the ring gear radius",
+     "book": "0.73 +/-0.03",
+     "measured": "0.73",
+     "unit": "times",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-154, scaled"
+    },
+    {
+     "what": "Crank bolt holes / converter holes",
+     "book": "8 / 6",
+     "measured": "8 / 6",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-154"
+    },
+    {
+     "what": "Ring gear outer diameter",
+     "book": "325 +/-10",
+     "measured": "314.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 14-154, scaled on the crank’s bolt circle; 1 mm under the range"
+    },
+    {
+     "what": "Outer diameter for each tooth, compared with other Toyota plates",
+     "book": "2.53-2.56",
+     "measured": "2.86",
+     "unit": "mm",
+     "class": "listing",
+     "ok": null,
+     "src": "ATP Z-425 (120 teeth, 11.95 inch) and Z-427 (115 teeth, 11.6 inch), plates for other Toyota engines"
+    },
+    {
+     "what": "Height of the teeth, to match the starter pinion",
+     "book": "5.7",
+     "measured": "3.7",
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "measured on both parts"
+    },
+    {
+     "what": "Ring gear teeth",
+     "book": "",
+     "measured": "110",
+     "unit": "",
+     "class": "eye",
+     "ok": null,
+     "src": "no source found"
+    }
+   ],
+   "shape": "Now follows RM915E 14-154: a nearly flat plate, six round holes as big as the center hole, six square pads with the converter bolts between them. The rim is not settled. Hints disagree: the starter pinion that Toyota draws on DR012N EG-31 (42 mm, 13 teeth) fits teeth of 2.8 mm size, which gives 110 teeth at this diameter; two other Toyota plates in the ATP parts list have smaller teeth, which would give about 123. No list with this exact plate (32101-33010) was found.",
+   "eye": [
+    "Tooth count",
+    "Ring gear diameter",
+    "Step in the plate",
+    "Thickness"
+   ],
+   "fix": "The ring gear teeth are only 3.7 mm tall; the pinion teeth are 5.7 mm. Make them about 5.7 mm tall and move the starter from 175.0 to 172.2 mm from the crank center, so the two really mesh. Say in the note that the count is a guess.",
+   "sign": "2361808/15920231/-157197/-157161/0/157197/157161/13600"
+  },
+  {
+   "id": "flex_rear_spacer",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Outer diameter compared with the front spacer",
+     "book": "1.00 +/-0.02",
+     "measured": "1.00",
+     "unit": "times",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-154, scaled"
+    },
+    {
+     "what": "Bolt holes",
+     "book": "8",
+     "measured": "8",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-154"
+    },
+    {
+     "what": "Thickness",
+     "book": "",
+     "measured": "3.5",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Disc as wide as the front spacer, as drawn.",
+   "eye": [
+    "Thickness"
+   ],
+   "fix": "",
+   "sign": "221920/1507562/-52000/-52000/0/52000/52000/3500"
+  },
+  {
+   "id": "flex_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number and torque",
+     "book": "8 at 83",
+     "measured": "8 at 83",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-154"
+    },
+    {
+     "what": "Thread",
+     "book": "",
+     "measured": "M10 x 1.25",
+     "unit": "",
+     "class": "eye",
+     "ok": null,
+     "src": "EG-53 draws the tapped hole 7.7 mm wide, nearer to M9 than to M10"
+    }
+   ],
+   "shape": "Short flange bolt, as drawn.",
+   "eye": [
+    "Thread and length"
+   ],
+   "fix": "",
+   "sign": "36781/230814/-11760/-11760/-27000/11760/11760/7500"
+  },
+  {
+   "id": "crank_sensor",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque of its bolt",
+     "book": "8.0",
+     "measured": "8",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-14"
+    }
+   ],
+   "shape": "Pick-up coil type (NCF209E EG-69). No page shows it large enough to compare its shape.",
+   "eye": [
+    "The whole piece, its angle and its place"
+   ],
+   "fix": "",
+   "sign": "67785/370484/-7500/-11500/0/9500/21800/46830"
+  },
+  {
+   "id": "crank_sensor_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "8.0",
+     "measured": "8",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-14"
+    },
+    {
+     "what": "Thread and length",
+     "book": "",
+     "measured": "M6 x 1.0, 16",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Small flange bolt.",
+   "eye": [
+    "Thread, length and head"
+   ],
+   "fix": "",
+   "sign": "11157/101083/-8400/-8400/-16000/8400/8400/6200"
+  }
+ ],
+ "steps": [
+  "Order, counts and torques agree with the manuals: flex plate bolts 83 N·m (RM915E 14-154), retainer bolts 8 N·m (RM917E 14-13), sensor bolt 8 N·m (RM917E 14-14), end play 0.04 to 0.24 mm (RM917E 14-50).",
+  "Bearings and washers go in as Toyota says: wide shells at journals 1 and 4, grooved halves in the block, washers at journal 2 with grooves outward (RM917E 14-65, 14-66)."
+ ],
+ "book_errors": [
+  "Stroke 83.0 mm is cited to NCF209E EG-48; it stands on EG-47.",
+  "The book calls the rear spacer smaller than the front one in the drawing. Measured on RM915E 14-154 they are the same size (322 and 320 dots high).",
+  "Overall length “about 475 mm” scaled from EG-53: measured again it is 485 mm."
+ ],
+ "open": [
+  "Ring gear tooth count and diameter: count the teeth on a real plate or read the starter manual.",
+  "Rear flange diameter: 93.7 scaled, 92 suggested by the seal’s part number. A caliper settles it.",
+  "Inner oil passages of the crank: no page shows them.",
+  "Whether the washers and bearings sit right in the block: checked with the block."
+ ]
+}
