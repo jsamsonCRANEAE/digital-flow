@@ -1,0 +1,121 @@
+"""Checks of the transfer package for Unreal, run here where there is no Unreal: python3 -B tests/test_unreal.py [folder with lab_*.raw.glb]
+
+1. The files are read again on their own and compared with the van and the bench as the browser places them.
+2. The editor scripts are run against a stand-in that knows only Epic's documented names, once with a good import and several times with a bad one that must be noticed."""
+import json, sys
+from pathlib import Path
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+P = ROOT / 'unreal' / 'SiennaTwin'
+sys.path[:0] = [str(ROOT / 'tests'), str(P / 'Content' / 'Python')]
+import fake_unreal as U
+sys.modules['unreal'] = U.module()
+U.fresh(str(P) + '/')
+import twin_import, twin_measure, twin_math
+
+done = []
+
+
+def check(name, ok, note=''):
+    done.append(bool(ok))
+    print(('ok    ' if ok else 'FAIL  ') + name + (f'  ({note})' if note else ''))
+
+
+def points(path):
+    j, blob = U.glb(path)
+    out = {}
+    for n in j['nodes']:
+        L = []
+        for p in j['meshes'][n['mesh']]['primitives']:
+            a = j['accessors'][p['attributes']['POSITION']]
+            v = j['bufferViews'][a['bufferView']]
+            L.append(np.frombuffer(blob, 'f4', a['count'] * 3, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, 3).astype('f8'))
+        out[n['name']] = (np.concatenate(L), n)
+    return out
+
+
+def rot(q, v):
+    q = np.array(q, 'f8') / np.linalg.norm(q)
+    x, y, z, w = q
+    R = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+    return v @ R.T
+
+
+van = lambda g: np.stack([g[:, 0], -g[:, 2], g[:, 1]], 1)              # glTF back to the van's frame, metres
+to_ue = lambda v: v * [100, -100, 100]                                 # the van's frame to Unreal
+
+
+def placed():
+    """Every vertex of every copy: once from the browser's data, once from the package"""
+    t, W = json.loads((P / 'Import' / 'twin.json').read_text()), ROOT / 'web' / 'assets'
+    F = {f: points(P / 'Import' / f) for f in t['files']}
+    raw, parts = points(ROOT / 'blender' / 'cache' / 'van.raw.glb'), {p['id']: p for p in t['parts'] if p['set'] == 'van'}
+    worst, n = 0, 0
+    ue = lambda p, at: rot(at[3:], F[p['file']][p['mesh']][0][:, [0, 2, 1]] * 100) + at[:3]
+    for i, (g, node) in raw.items():
+        a, b = to_ue(van(g + node.get('translation', [0, 0, 0]))), ue(parts[i], parts[i]['at'][0])
+        worst, n = max(worst, np.abs(a - b).max() * 10), n + 1
+    check('van: every vertex stands where the browser has it', n == 291 and worst < .005, f'{n} parts, largest difference {worst:.5f} mm')
+    lab, worst, n = json.loads((W / 'lab.json').read_text()), 0, 0
+    E = {p['id']: p for p in t['parts'] if p['set'] == 'engine'}
+    asm = {a['id']: a for a in lab['asm']}
+    for p in lab['pieces']:
+        e, a, k = E[p['id']], asm[p['asm']], 0
+        g = van(F[e['file']][e['mesh']][0])
+        for q, pl in enumerate(a['places']):
+            for at in p['at']:
+                v = rot(at[3:], g) + at[:3]
+                if p.get('lean') and a.get('lean'):
+                    v = rot(a['lean'][q][3:], v) + a['lean'][q][:3]
+                v = to_ue(rot(pl[3:], v) + pl[:3])
+                worst, n, k = max(worst, np.abs(v - ue(e, e['at'][k])).max() * 10), n + 1, k + 1
+    check('engine: every vertex of every copy stands where the bench has it', n == sum(len(p['at']) for p in E.values()) and worst < .01, f'{n} copies of {len(E)} parts, largest difference {worst:.5f} mm')
+    check('every box in the table is the box of the shape', all(twin_math.off(p['box'], [*(g := F[p['file']][p['mesh']][0][:, [0, 2, 1]] * 100).min(0), *g.max(0)]) < 1e-4 for p in t['parts']))
+    check('van: all parts are closed solids and none is inside out', all(p['open'] == 0 and p['vol'] > 0 for p in parts.values()))
+    check('engine: no part is inside out', all(p['vol'] > 0 for p in E.values()), f"{sum(p['open'] > 0 for p in E.values())} of {len(E)} are not one closed solid")
+    check('every part says what backs its size', all(p['source'] for p in t['parts']) and all(p['verdict'] for p in E.values()))
+    n = sum(f['at'] != [] for p in t['parts'] for f in p.get('fasteners', []))
+    m = sum(len(f['at']) for p in t['parts'] for f in p.get('fasteners', []))
+    check('fasteners of the van came along', m == sum(len(f['p']) for p in json.loads((W / 'service.json').read_text())['parts'].values() for f in p.get('fx', [])), f'{m} in {n} groups')
+    return t
+
+
+def run(**k):
+    U.fresh(str(P) + '/', **k)
+    twin_import.main()
+    twin_measure.main()
+    return (P / 'Saved' / 'Twin' / 'measure.txt').read_text()
+
+
+t = placed()
+r = run()
+print('\n'.join('      | ' + x for x in r.strip().split('\n')))
+check('good import: everything is found in size and in place', 'RESULT: everything arrived' in r and 'Axes: as planned. Scale: right size.' in r)
+A = U.WORLD['assets']
+M = {p['mesh']: p for p in t['parts'] if p['set'] == 'van'}
+got = [[s._v['material_interface']._path.split('MI_')[1] for s in A[f'/Game/Twin/Meshes/van/StaticMeshes/{m}']._v['static_materials']] for m in M]
+check('every part wears its own materials', got == [p['mats'] for p in M.values()])
+clear = {k for k, d in t['materials'].items() if 'alpha' in d}
+check('only see-through parts go without Nanite', all(A[f'/Game/Twin/Meshes/van/StaticMeshes/{m}']._v['nanite']['enabled'] == (not clear & set(p['mats'])) for m, p in M.items()))
+check('the van is red', (c := A['/Game/Twin/Materials/MI_paint']._v['Color']).r > 4 * max(c.g, c.b), f'{c.r:.2f} {c.g:.2f} {c.b:.2f}')
+check('each part carries its card', all('Twin.Source' in U.WORLD['tags'].get(f'/Game/Twin/Meshes/van/StaticMeshes/{m}', {}) for m in M))
+n = {k: len(v) for k, v in U.WORLD['levels'].items()}
+twin_import.main()
+check('running the import again adds nothing twice', n == {k: len(v) for k, v in U.WORLD['levels'].items()}, str(n))
+r = run(melt='unless told')
+check('parts melted by the standard settings: ours keep them apart', 'RESULT: everything arrived' in r)
+r = run(melt='always')
+check('parts melted together is noticed', 'NOT in order' in r and 'Missing' in r)
+r = run(axes=lambda v: v * [1, -1, 1])
+check('a mirrored van is noticed', 'NOT in order' in r and 'mirrored left to right' in r)
+r = run(axes=lambda v: v * [-1, -1, 1])
+check('a van turned round is noticed', 'NOT in order' in r and 'turned half round' in r)
+r = run(scale=1.0)
+check('a wrong scale is noticed', 'NOT in order' in r and '100 times too small' in r)
+r = run(scale=100.02)
+check('a van 1 mm too long is noticed', 'NOT in order' in r)
+r = run(drop=['oil_filter'])
+check('one missing part is noticed by name', 'NOT in order' in r and 'oil_filter' in r)
+print(f'{sum(done)} of {len(done)} passed')
+sys.exit(not all(done))

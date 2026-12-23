@@ -1,0 +1,152 @@
+"""Write the transfer package for Unreal: unreal/SiennaTwin/Import/*.glb and twin.json.
+
+    python export_unreal.py [folder with the lab_*.raw.glb files]        (default: cache)
+
+twin.json carries, for every part, where it goes, how big it must be, and what backs its size. The editor scripts in unreal/SiennaTwin/Content/Python place the parts from it and
+then measure what Unreal really holds against it. Lengths are in Unreal's units and axes: centimetres, X to the rear, Y to the driver side, Z up, zero at the middle of the front axle on the floor."""
+import json, struct, sys
+from pathlib import Path
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+WEB, CACHE, DATA = ROOT / 'web' / 'assets', ROOT / 'blender' / 'cache', ROOT / 'data' / 'engine'
+OUT = ROOT / 'unreal' / 'SiennaTwin' / 'Import'
+SRC = {'meas': 'measured on this van', 'pub': 'at least one published size', 'pho': 'placed from a photo', 'der': 'worked out from published sizes', 'est': 'estimated by eye'}
+
+
+def read(path):
+    b = Path(path).read_bytes()
+    n = struct.unpack('<I', b[12:16])[0]
+    return json.loads(b[20:20 + n]), b[28 + n:]
+
+
+def write(path, j, blob):
+    t = json.dumps(j, separators=(',', ':')).encode()
+    t += b' ' * (-len(t) % 4)
+    Path(path).write_bytes(struct.pack('<III', 0x46546C67, 2, 28 + len(t) + len(blob)) + struct.pack('<II', len(t), 0x4E4F534A) + t + struct.pack('<II', len(blob), 0x004E4942) + blob)
+
+
+def arr(j, blob, i):
+    a = j['accessors'][i]
+    v = j['bufferViews'][a['bufferView']]
+    t, k = {5126: 'f4', 5125: 'u4', 5123: 'u2', 5121: 'u1'}[a['componentType']], {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}[a['type']]
+    return np.frombuffer(blob, t, a['count'] * k, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, k)
+
+
+def shape(j, blob, mesh):
+    """Box in Unreal's axes (cm), triangles, open edges and volume (cm3) of a mesh"""
+    V, F, n = [], [], 0
+    for p in mesh['primitives']:
+        v = arr(j, blob, p['attributes']['POSITION']).astype('f8')
+        V.append(v)
+        F.append(arr(j, blob, p['indices']).reshape(-1, 3).astype('i8') + n)
+        n += len(v)
+    v, f = np.concatenate(V)[:, [0, 2, 1]] * 100, np.concatenate(F)                       # glTF (x, up, z) to Unreal (x, z, up): the same solid, seen in a left-handed frame
+    a, b, c = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]
+    vol = -np.einsum('ij,ij->i', a, np.cross(b, c)).sum() / 6                             # minus: the axes change hands
+    _, w = np.unique(np.round(v * 1e4).astype('i8'), axis=0, return_inverse=True)
+    q = w.ravel()[f]
+    q = q[(q[:, 0] != q[:, 1]) & (q[:, 1] != q[:, 2]) & (q[:, 0] != q[:, 2])]
+    e = np.concatenate([q[:, [0, 1]], q[:, [1, 2]], q[:, [2, 0]]])
+    _, m = np.unique(e.min(1) * (q.max() + 1) + e.max(1), return_counts=True)
+    return [round(float(x), 5) for x in (*v.min(0), *v.max(0))], int(len(f)), int((m % 2).sum()), round(float(vol), 4)
+
+
+def package(path, name, rename=None):
+    """Copy a GLB: one node per mesh, both named after the part, no transforms (twin.json places the parts), so it cannot matter whether an importer bakes them in."""
+    j, blob = read(path)
+    out = {}
+    for nd in j['nodes']:
+        m = j['meshes'][nd['mesh']]
+        m['name'] = nd['name']
+        for k in ('translation', 'rotation', 'scale', 'matrix'):
+            nd.pop(k, None)
+        box, tri, open_, vol = shape(j, blob, m)
+        out[nd['name']] = dict(file=name, mesh=nd['name'], box=box, tri=tri, open=open_, vol=vol, mats=[j['materials'][p['material']]['name'] for p in m['primitives']])
+    write(OUT / name, j, blob)
+    return out
+
+
+u = lambda p, k=100: [round(p[0] * k, 5), round(-p[1] * k, 5), round(p[2] * k, 5)]        # van or bench frame (m) to Unreal (cm)
+uq = lambda q: [-q[0], q[1], -q[2], q[3]]                                                 # the same turn in the left-handed frame
+
+
+def qmul(a, b):
+    x, y, z, w = a
+    X, Y, Z, W = b
+    return [w * X + x * W + y * Z - z * Y, w * Y - x * Z + y * W + z * X, w * Z + x * Y - y * X + z * W, w * W - x * X - y * Y - z * Z]
+
+
+def turn(q, v):
+    q = np.array(q, float) / np.linalg.norm(q)
+    t = 2 * np.cross(q[:3], v)
+    return np.array(v) + q[3] * t + np.cross(q[:3], t)
+
+
+def join(a, b):
+    """Pose b carried by pose a; a pose is x, y, z and a quaternion x, y, z, w"""
+    return [*(np.array(a[:3]) + turn(a[3:], b[:3])), *qmul(a[3:], b[3:])]
+
+
+def van():
+    d, specs, serv = (json.loads((WEB / f).read_text()) for f in ('parts.json', 'specs.json', 'service.json'))
+    geo, rows = package(CACHE / 'van.raw.glb', 'van.glb'), {}
+    for r in specs['rows']:
+        for i in r['ids']:
+            rows.setdefault(i, []).append(dict(what=r['what'], book=r['want'], model=r['got'], unit=r.get('unit', ''), ok=r.get('ok'), source=' '.join(specs['sources'][r['src']]) if r.get('src') in specs['sources'] else ''))
+    H = {}
+    for k, h in d['hinges'].items():
+        H[k] = dict(slide=u(h['slide'])) if 'slide' in h else dict(at=u(h['p']), axis='XYZ'[h['axis']], degrees=h['deg'] if h['axis'] == 1 else -h['deg'])
+    out = []
+    for p in d['parts']:
+        s = serv['parts'].get(p['id'], {})
+        out.append(dict(id=p['id'], name=p['name'], set='van', group=p['system'], source=SRC[p['src']], about=p.get('fn', ''), note=p.get('note', ''), at=[[*u(p['origin']), 0, 0, 0, 1]], hinge=p.get('hinge'),
+                        apart=u(p['ex']), order=s.get('o'), after=s.get('needs', []), fasteners=[dict(tool=f['t'], size=f.get('s', ''), kind=f.get('k', ''), dir=u(f['d'], 1) if 'd' in f else None, at=[u(q) for q in f.get('p', [])]) for f in s.get('fx', [])],
+                        sizes=rows.get(p['id'], []), **geo.pop(p['id'])))
+    assert not geo, list(geo)
+    return out, H, d['materials']
+
+
+def engine(cache):
+    lab, book = json.loads((WEB / 'lab.json').read_text()), {}
+    for f in DATA.glob('*.json'):
+        b = json.loads(f.read_text())
+        book |= {p['id']: p for p in b.get('pieces', [])}
+    A, out, geo, seen = {a['id']: a for a in lab['asm']}, [], {}, set()
+    for a in A:
+        geo[a] = package(cache / f'lab_{a}.raw.glb', f'engine_{a}.glb')
+    for p in lab['pieces']:
+        a, c = A[p['asm']], p.get('check') or {}
+        at = [join(join(pl, a['lean'][k]) if p.get('lean') and a.get('lean') else pl, q) for k, pl in enumerate(a['places']) for q in p['at']]
+        out.append(dict(id=p['id'], name=p['name'], set='engine', group=a['name'], source=SRC[p['src']], about=p.get('fn', ''), note=p.get('note', ''), toyota=p.get('toyota', ''), torque=p.get('torque'),
+                        at=[[round(x, 5) for x in (*u(q[:3]), *uq(q[3:]))] for q in at], verdict=c.get('verdict', 'not inspected'), by_eye=c.get('eye', []), to_fix=c.get('fix', ''),
+                        sizes=[dict(what=s[0], book=s[1], model=s[2], unit=s[3], ok=s[5], source=s[6]) for s in c.get('sizes', [])], **geo[p['asm']][p.get('mesh') or p['id']]))
+        seen.add((p['asm'], out[-1]['mesh']))
+    assert seen == {(a, m) for a in geo for m in geo[a]}, 'a shape without a piece'
+    return out
+
+
+def whole(V):
+    """The van from end to end, in mm: what Toyota publishes and what the parts add up to. Width without the mirrors"""
+    ends = lambda a, L: max(p['box'][3 + a] + p['at'][0][a] for p in L) - min(p['box'][a] + p['at'][0][a] for p in L)
+    body = [p for p in V if not p['id'].startswith('mirror')]
+    return [dict(what=n, book=b, model=round(ends(a, L) * 10, 1)) for n, b, a, L in (('length', 4930, 0, V), ('width without mirrors', 1865, 1, body), ('height', 1710, 2, V))]
+
+
+if __name__ == '__main__':
+    OUT.mkdir(parents=True, exist_ok=True)
+    V, H, M = van()
+    E = engine(Path(sys.argv[1]) if len(sys.argv) > 1 else CACHE)
+    used = {m for p in V + E for m in p['mats']}
+    assert used <= set(M), used - set(M)
+    files = {}
+    for p in V + E:
+        files.setdefault(p['file'], set()).add(p['mesh'])
+    twin = dict(format=1, axes='Unreal: centimetres, X to the rear, Y to the driver side, Z up; zero at the middle of the front axle, on the floor', vehicle=dict(model='2003 Toyota Sienna, 3.0 V6 (1MZ-FE)', whole=whole(V), vin=None, odometer=None),
+                files={f: len(m) for f, m in files.items()}, hinges=H, materials={k: M[k] for k in sorted(used)}, parts=V + E)
+    (OUT / 'twin.json').write_text(json.dumps(twin, ensure_ascii=False, separators=(',', ':')).replace('{"id"', '\n{"id"'))
+    for s, L in (('van', V), ('engine', E)):
+        print(f"{s}: {len(L)} parts, {sum(len(p['at']) for p in L)} placed, {sum({p['file'] + p['mesh']: p['tri'] for p in L}.values()):,} triangles, {sum(p['open'] == 0 for p in L)} closed solids, inside out: {[p['id'] for p in L if p['vol'] <= 0][:8]}")
+    print('  '.join(f"{w['what']} {w['model']:.0f} mm (published {w['book']})" for w in twin['vehicle']['whole']))
+    for f in sorted(OUT.iterdir()):
+        print(f'{f.stat().st_size / 1e6:7.2f} MB  {f.name}')
