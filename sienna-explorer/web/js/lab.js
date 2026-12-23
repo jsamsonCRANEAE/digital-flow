@@ -462,7 +462,7 @@ export class Lab {
     if (!c || c.verdict === 'changed') return [h('p', { class: 'warn' }, c ? 'Corrected after its last inspection. Not measured again yet.' : 'Not inspected yet. Treat its shape as a draft.'), p.sizes?.length && h('div', {}, h('h3', {}, 'Published sizes'), h('ul', { class: 'fx' }, p.sizes.map(([l, v, u, k, s]) => li(l, `${v} ${u}${k === 'limit' ? ' limit' : ''}`, cite(s)))))];
     const say = { right: 'Inspected: the sizes that could be checked are right.', fix: 'Inspected: something is off and will be corrected.', unconfirmed: 'Inspected: there is no published size to prove this one.' }, part = (k, t) => {
       const z = c.sizes.filter(s => k.includes(s[4]));
-      return z.length ? h('div', {}, h('h3', {}, t), h('ul', { class: 'fx' }, z.map(([w, b, m, u, , ok, s]) => li(w, `${m} ${u}`, [b && `should be ${b} ${u}`, cite(s)].filter(Boolean).join(', '), ok === false)))) : null;
+      return z.length ? h('div', {}, h('h3', {}, t), h('ul', { class: 'fx' }, z.map(([w, b, m, u, , ok, s]) => li(w, `${m} ${u}`.trim(), [b && `should be ${b} ${u}`.trim(), cite(s)].filter(Boolean).join(', '), ok === false)))) : null;
     };
     return [h('p', { class: c.verdict === 'right' ? 'okay' : 'warn' }, say[c.verdict] ?? say.unconfirmed, c.verdict === 'fix' && c.fix ? ' ' + c.fix : ''),
       part(['toyota'], 'Measured against Toyota'), part(['drawing', 'derived', 'listing'], 'Scaled, worked out or from a parts list'),
