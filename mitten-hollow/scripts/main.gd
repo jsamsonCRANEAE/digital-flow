@@ -12,14 +12,15 @@ const FRIENDS := [
 	["Pip", "e58ca0", "d9534a", 0, "6b3f2a", 2, 1, "ece2cf", 0.84, 1.34, ["I made an angel! And another! And ANOTHER!", "Can Biscuit wear a hat? He should.", "I'm not small. The snow is just tall.", "Watch this! ...okay, watch THIS!"]],
 ]
 var state := "boot"; var npcs: Array[Npc] = []; var sled: Sled; var done := {}; var stats := {"fights": 0, "wins": 0, "hits": 0}; var mitts: Array = []
-var photo := false; var using_pad := false; var bot := false; var drive := false; var bot_steer := 0.0; var _cool := 0.0; var _title_t := 0.0; var _ward := 0.0; var _ward_on := false; var finale := false; var _t := 0.0; var _guide := 0; var headless := false
+var photo := false; var using_pad := false: set = _hands
+var _focused := true; var _nudge := 0.0; var _nudged := 0; var bot := false; var drive := false; var bot_steer := 0.0; var _cool := 0.0; var _title_t := 0.0; var _ward := 0.0; var _ward_on := false; var finale := false; var _t := 0.0; var _guide := 0; var headless := false
 var probe: Node
 
 func _ready() -> void:
 	var t0 := Time.get_ticks_msec(); headless = DisplayServer.get_name() == "headless"
 	randomize(); G.main = self; process_mode = Node.PROCESS_MODE_ALWAYS
 	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF     # only what moves in simulation steps opts in: children, sled, snowballs
-	_actions(); _load()
+	_actions(); _load(); G.pad = Pad.new(); add_child(G.pad)
 	var args := OS.get_cmdline_user_args()
 	for a in args: if a.begins_with("--shot") or a.begins_with("--test"): bot = true; done = {}; G.cfg.fullscreen = false; G.cfg.time = 0; G.cfg.quality = 2; G.cfg.blur = 1; G.cfg.ink = 1; G.cfg.fps = false; G.cfg.lens = true; G.cfg.difficulty = 1; G.cfg.aim_help = true; G.cfg.merge({"coat": 0, "scarf": 0, "hat": 0}, true)
 	G.noise_tex = _noise(); G.soft_mat = G.soft(0.55); G.snow_mat = G.lined(0.55)
@@ -49,7 +50,9 @@ func _ready() -> void:
 	G.ui = UI.new(); add_child(G.ui); G.ui.setup()
 	G.ink = Ink.new(); add_child(G.ink); G.ink.setup()
 	if not bot: G.builds.restore(_saved_men)
-	_paths(); apply_cfg(); to_title()
+	_paths(); apply_cfg()
+	if not bot and not Input.get_connected_joypads().filter(Pad.real).is_empty(): using_pad = true      # a controller is already on: light up the first button
+	to_title()
 	if bot: # tests and screenshots
 		print("loaded in %d ms" % (Time.get_ticks_msec() - t0)); var harness: GDScript = load("res://tools/probe.gd")
 		if harness == null or not harness.can_instantiate(): get_tree().quit(3); return
@@ -108,19 +111,19 @@ func _finale() -> void:
 	var tw := create_tween(); tw.tween_property(G.world, "finale", 1.0, 8.0)
 
 func on_hit(a: Kid, b: Kid) -> void:
-	if a == G.player: stats.hits += 1; if G.fight.state == "off": G.ui.hitmark()
+	if a == G.player: G.pad.buzz(0.5, 0.25, 0.12); stats.hits += 1; if G.fight.state == "off": G.ui.hitmark()
 	if G.fight.state == "off": # a bonk is everybody's joke
 		for n in npcs: if n != b and n.mode in ["free", "sit"] and n.position.distance_to(b.position) < 8.0 and randf() < 0.7: n.giggle = randf_range(1.2, 2.2); n.look_at_p = b.chest()
 	G.fight.on_hit(a, b)
 func ring_bell() -> void:
-	G.world.bell_swing = 0.7; G.sfx.play("bell", G.world.bell.position, 2.0)
+	G.world.bell_swing = 0.7; G.pad.buzz(0.4, 0.0, 0.35); G.sfx.play("bell", G.world.bell.position, 2.0)
 
 # ---------------------------------------------------------------- flow
 func to_title() -> void:
 	if state != "boot": G.fight.leave(); save_game()
 	if G.player.mode == "sled": G.player.sled.dismount()
 	if G.player.mode == "roll": G.builds.set_down(G.player)
-	state = "title"; get_tree().paused = false; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; G.ui.show_title()
+	state = "title"; get_tree().paused = false; _pointer(); G.ui.show_title()
 func start_play() -> void:
 	state = "play"; G.ui.close(); _grab(); _ward_on = false
 	if not G.cfg.has("met"): G.cfg.met = true; _guide = 1; save_cfg()
@@ -128,14 +131,22 @@ func start_play() -> void:
 func start_fight() -> void: start_play(); _guide = 0; get_tree().paused = false; G.fight.begin()
 func pause() -> void:
 	if state != "play": return
-	state = "pause"; get_tree().paused = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; G.ui.show_pause()
+	state = "pause"; get_tree().paused = true; G.pad.hush(); _pointer(); G.ui.show_pause()
 func resume() -> void: state = "play"; get_tree().paused = false; G.ui.close(); _grab()
+## Controller or mouse in hand? The pointer hides while a controller works the menus.
+func _hands(pad: bool) -> void:
+	if pad != using_pad: using_pad = pad; _nudge = 0.0; _pointer()
+func _pointer() -> void: if state in ["title", "pause"] and not bot: Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if using_pad else Input.MOUSE_MODE_VISIBLE
 func quit() -> void: save_game(); save_cfg(); get_tree().quit()
-func _grab() -> void: if not bot: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+func _grab() -> void:
+	G.player.let_go()
+	if not bot: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 func wardrobe(on: bool) -> void: _ward_on = on; if on: G.player.wave = 1.0
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_WM_CLOSE_REQUEST: save_game(); save_cfg()
-	elif w == NOTIFICATION_APPLICATION_FOCUS_OUT and state == "play" and not bot: pause()
+	elif w == NOTIFICATION_APPLICATION_FOCUS_IN: _focused = true
+	elif w == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_focused = false; if state == "play" and not bot: pause()
 
 func apply_cfg() -> void:
 	if headless: return
@@ -186,7 +197,7 @@ func _title_cam(dt: float) -> void:
 	G.cam.global_transform = t.interpolate_with(w, smoothstep(0.0, 1.0, _ward)); G.cam.fov = lerpf(50, 42, _ward); pl.dots.visible = false; pl.land.visible = false
 
 func key(k: String) -> String:
-	if using_pad: return {"interact": "X", "roll": "Y", "jump": "A", "throw": "RT", "pack": "LT"}[k]
+	if using_pad: return G.pad.key(k)
 	return {"interact": "E", "roll": "F", "jump": "Space", "throw": "Left click", "pack": "Right click"}[k]
 
 ## What would the E key do right now? Also performs it, so the prompt can never lie.
@@ -203,7 +214,7 @@ func options() -> Array:
 	if sled.rider == null and sled.position.distance_to(pos) < 1.8: return ["interact", "Climb on the sled", func() -> void: sled.mount(p)]
 	var hut := Vector3(World.COCOA.x, 0, World.COCOA.y) + Basis(Vector3.UP, 0.93) * Vector3(0, 0, 1.7)
 	if G.flat(pos - hut).length() < 1.7 and p.mug <= 0.0: return ["interact", "Take a mug of cocoa", func() -> void: p.mug = 90.0; p.warm = 90.0; G.sfx.ui("pickup", -8.0, 0.8); G.ui.toast("Warm mittens! You pack and wind up faster for a while", 3.5)]
-	if G.flat(pos - G.world.bell.position).length() < 1.9: return ["interact", "Ring the bell for a snowball fight", func() -> void: ring_bell(); state = "pause"; get_tree().paused = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; G.ui.show_fight(resume)]
+	if G.flat(pos - G.world.bell.position).length() < 1.9: return ["interact", "Ring the bell for a snowball fight", func() -> void: ring_bell(); state = "pause"; get_tree().paused = true; _pointer(); G.ui.show_fight(resume)]
 	for i in G.world.seats.size():
 		var s := G.world.seats[i]
 		if s.distance_to(pos) < 1.0 and not npcs.any(func(n: Npc) -> bool: return n.act == "fire" and n.seat == i): return ["interact", "Sit by the fire", func() -> void: p.sit_at(s, -s)]
@@ -222,16 +233,21 @@ func _interact() -> void:
 	if p.mode == "sit" and p.cozy > 1.0: p.warm = maxf(p.warm, 45.0)
 
 func _tips() -> void:
-	G.ui.hint.text = "" if using_pad else "Tab  list     Esc  pause"
+	G.ui.hint.text = "D-pad up  list     %s  pause" % G.pad.key("menu") if using_pad else "Tab  list     Esc  pause"
 	match _guide:
 		1: if _t > 1.5: G.ui.toast("Move with %s. Look around with %s." % (["the left stick", "the right stick"] if using_pad else ["W A S D", "the mouse"]), 6.0); _guide = 2; _t = 0.0
-		2: if _t > 7.0: G.ui.toast("Hold %s to wind up a snowball, let go to throw" % key("throw").to_lower() if not using_pad else "Hold RT to wind up a snowball, let go to throw", 6.0); _guide = 3; _t = 0.0
-		3: if _t > 7.5: G.ui.toast("Hold %s to pack more snow into your mittens" % (key("pack").to_lower() if not using_pad else "LT"), 6.0); _guide = 4; _t = 0.0
+		2: if _t > 7.0: G.ui.toast("Hold %s to wind up a snowball, let go to throw" % (key("throw") if using_pad else key("throw").to_lower()), 6.0); _guide = 3; _t = 0.0
+		3: if _t > 7.5: G.ui.toast("Hold %s to pack more snow into your mittens" % (key("pack") if using_pad else key("pack").to_lower()), 6.0); _guide = 4; _t = 0.0
 		4: if _t > 7.5: G.ui.toast("Press %s to start rolling a snowball. Three make a snowman." % key("roll"), 6.0); _guide = 0
 
 func _input(e: InputEvent) -> void:
-	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.4): using_pad = true
-	elif e is InputEventMouseMotion or e is InputEventKey or e is InputEventMouseButton: using_pad = false
+	if e is InputEventJoypadButton or e is InputEventJoypadMotion:
+		if not _focused: get_viewport().set_input_as_handled(); return      # Windows shows controller presses to every window, also those behind
+		if e is InputEventJoypadButton or absf(e.axis_value) > 0.5: G.pad.touched(e.device); using_pad = true
+	elif e is InputEventKey or e is InputEventMouseButton: using_pad = false
+	elif e is InputEventMouseMotion and using_pad: # a real push, not a bumped table
+		var now := Time.get_ticks_msec(); _nudge = (_nudge if now - _nudged < 400 else 0.0) + e.screen_relative.length(); _nudged = now
+		if _nudge > 24.0: using_pad = false
 	if bot: return
 	if e is InputEventMouseMotion and state == "play" and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED: G.player.look_input(e.relative * 0.0026 * G.cfg.sens)
 	if e.is_action_pressed("menu"):
@@ -250,17 +266,18 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F3: G.cfg.fps = not G.cfg.fps; save_cfg()
 
 func _actions() -> void:
-	var K := func(k: Key) -> InputEvent: var e := InputEventKey.new(); e.physical_keycode = k; return e
-	var B := func(b: JoyButton) -> InputEvent: var e := InputEventJoypadButton.new(); e.button_index = b; return e
-	var A := func(a: JoyAxis, v: float) -> InputEvent: var e := InputEventJoypadMotion.new(); e.axis = a; e.axis_value = v; return e
-	var M := func(b: MouseButton) -> InputEvent: var e := InputEventMouseButton.new(); e.button_index = b; return e
+	# device -1 = any: a Bluetooth controller can come back under another number
+	var K := func(k: Key) -> InputEvent: var e := InputEventKey.new(); e.device = -1; e.physical_keycode = k; return e
+	var B := func(b: JoyButton) -> InputEvent: var e := InputEventJoypadButton.new(); e.device = -1; e.button_index = b; return e
+	var A := func(a: JoyAxis, v: float) -> InputEvent: var e := InputEventJoypadMotion.new(); e.device = -1; e.axis = a; e.axis_value = v; return e
+	var M := func(b: MouseButton) -> InputEvent: var e := InputEventMouseButton.new(); e.device = -1; e.button_index = b; return e
 	var map := {
 		"up": [K.call(KEY_W), K.call(KEY_UP), A.call(JOY_AXIS_LEFT_Y, -1.0)], "down": [K.call(KEY_S), K.call(KEY_DOWN), A.call(JOY_AXIS_LEFT_Y, 1.0)], "left": [K.call(KEY_A), K.call(KEY_LEFT), A.call(JOY_AXIS_LEFT_X, -1.0)], "right": [K.call(KEY_D), K.call(KEY_RIGHT), A.call(JOY_AXIS_LEFT_X, 1.0)],
 		"look_up": [A.call(JOY_AXIS_RIGHT_Y, -1.0)], "look_down": [A.call(JOY_AXIS_RIGHT_Y, 1.0)], "look_left": [A.call(JOY_AXIS_RIGHT_X, -1.0)], "look_right": [A.call(JOY_AXIS_RIGHT_X, 1.0)],
 		"throw": [M.call(MOUSE_BUTTON_LEFT), A.call(JOY_AXIS_TRIGGER_RIGHT, 1.0)], "pack": [M.call(MOUSE_BUTTON_RIGHT), K.call(KEY_R), A.call(JOY_AXIS_TRIGGER_LEFT, 1.0)],
-		"run": [K.call(KEY_SHIFT), B.call(JOY_BUTTON_LEFT_SHOULDER), B.call(JOY_BUTTON_LEFT_STICK)], "crouch": [K.call(KEY_CTRL), K.call(KEY_C), B.call(JOY_BUTTON_B)], "jump": [K.call(KEY_SPACE), B.call(JOY_BUTTON_A)],
+		"run": [K.call(KEY_SHIFT), B.call(JOY_BUTTON_LEFT_SHOULDER)], "dash": [B.call(JOY_BUTTON_LEFT_STICK)], "crouch": [K.call(KEY_CTRL), K.call(KEY_C), B.call(JOY_BUTTON_B)], "jump": [K.call(KEY_SPACE), B.call(JOY_BUTTON_A)],
 		"interact": [K.call(KEY_E), B.call(JOY_BUTTON_X)], "roll": [K.call(KEY_F), B.call(JOY_BUTTON_Y)], "wall": [K.call(KEY_Q), B.call(JOY_BUTTON_RIGHT_SHOULDER)], "angel": [K.call(KEY_X), B.call(JOY_BUTTON_DPAD_DOWN)],
-		"list": [K.call(KEY_TAB), B.call(JOY_BUTTON_DPAD_UP)], "photo": [K.call(KEY_H), B.call(JOY_BUTTON_DPAD_RIGHT)], "menu": [K.call(KEY_ESCAPE), B.call(JOY_BUTTON_START)],
+		"list": [K.call(KEY_TAB), B.call(JOY_BUTTON_DPAD_UP), B.call(JOY_BUTTON_BACK)], "photo": [K.call(KEY_H), B.call(JOY_BUTTON_DPAD_RIGHT)], "menu": [K.call(KEY_ESCAPE), B.call(JOY_BUTTON_START)],
 	}
 	for a: String in map: InputMap.add_action(a, 0.25); for e: InputEvent in map[a]: InputMap.action_add_event(a, e)
 

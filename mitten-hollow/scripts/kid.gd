@@ -234,7 +234,8 @@ func step(dt: float) -> void:
 	if pack_t >= 0.0:
 		pack_t += dt * (1.7 if warm > 0.0 else 1.0)
 		if pack_t > 0.5:
-			pack_t = -1.0; ammo = mini(ammo + 1, max_ammo()); G.sfx.play("pack", position, -5.0, randf_range(0.92, 1.12))
+			pack_t = -1.0; ammo = mini(ammo + 1, max_ammo()); if self == G.player: G.pad.buzz(0.22, 0.0, 0.05)
+			G.sfx.play("pack", position, -5.0, randf_range(0.92, 1.12))
 	if mode == "free" or mode == "roll": _walk(dt)
 	elif mode == "angel":
 		_air += dt

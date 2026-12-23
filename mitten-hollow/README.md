@@ -27,20 +27,33 @@ is not needed. Without either, the game starts with a simpler picture and no ray
 If it still feels slow, set Picture to **Light**. If motion bothers you, turn Motion blur off and set Ink to Off.
 Press F3 to see frames a second.
 
-| | Keyboard & mouse | Gamepad |
-|---|---|---|
-| Walk / run | WASD / Shift | Left stick / LB |
-| Look | Mouse | Right stick |
-| Throw (hold to wind up) | Left click | RT |
-| Pack snowballs | Right click or R | LT |
-| Duck / hop | Ctrl or C / Space | B / A |
-| Use, sit, pet, ring the bell | E | X |
-| Roll a snowball / set it down | F | Y |
-| Build a snow wall (3 balls) | Q | RB |
-| Snow angel | X | D-pad down |
-| List / photo mode / pause | Tab / H / Esc | D-pad up / right / Start |
-| Full screen on or off | F11 | |
-| Frame counter | F3 | |
+| | Keyboard & mouse | Xbox | PlayStation | Nintendo |
+|---|---|---|---|---|
+| Walk | WASD | Left stick | Left stick | Left stick |
+| Run | Shift | Hold LB, or click the left stick | Hold L1, or click | Hold L, or click |
+| Look | Mouse | Right stick | Right stick | Right stick |
+| Throw (hold to wind up) | Left click | RT | R2 | ZR |
+| Pack snowballs | Right click or R | LT | L2 | ZL |
+| Duck / hop | Ctrl or C / Space | B / A | Circle / Cross | A / B |
+| Use, sit, pet, ring the bell | E | X | Square | Y |
+| Roll a snowball / set it down | F | Y | Triangle | X |
+| Build a snow wall (3 balls) | Q | RB | R1 | R |
+| Snow angel / photo mode | X / H | D-pad down / right | D-pad down / right | D-pad down / right |
+| List / pause | Tab / Esc | D-pad up / Menu | D-pad up / Options | D-pad up / + |
+| Menus: choose / back | Mouse | A / B | Cross / Circle | A / B |
+| Full screen / frame counter | F11 / F3 | In settings | In settings | In settings |
+
+### Bluetooth controllers
+
+Pair the controller with Windows once; after that the game finds it by itself, also while it is running.
+
+1. Put the controller in pairing mode. **Xbox:** switch it on, then hold the small pair button on top for about three seconds, until the
+   Xbox button flashes fast. **PlayStation 5 / 4:** hold Create (PS4: Share) and the PS button until the light bar flashes. Others: see their manual.
+2. In Windows, open **Settings > Bluetooth & devices > Add device > Bluetooth** and pick the controller.
+3. Start the game. The title screen says "Controller ready", and prompts show your controller's own button names.
+
+If the controller falls asleep or its battery runs out, the game pauses until you switch it back on. You can change between controller and
+mouse at any time. In Settings: Look speed, Controller rumble (Off, Soft, Full), and Controller buttons if the names shown are wrong.
 
 Finish all nine things on the list for a small surprise.
 
@@ -65,6 +78,7 @@ python3 tools/make_audio.py                                                 # re
 | `scripts/kid.gd`, `player.gd`, `npc.gd`, `dog.gd` | Characters, camera, friends and rivals |
 | `blender/` + `scripts/moves.gd` | Every movement, key-framed in Blender, and the player that blends them |
 | `scripts/ink.gd` + `shaders/rt.gdshaderinc`, `hull.gdshader` | Pixel hatching, outlines, impact stars, speed lines |
+| `scripts/pad.gd` | Controllers: button names, rumble, reconnecting |
 | `scripts/balls.gd`, `fight.gd`, `builds.gd`, `sled.gd` | Snowballs, match rules, snowmen and walls, sledding |
 | `scripts/vox.gd` | Turns smooth shapes into voxel meshes |
 | `scripts/rays.gd` + `shaders/rt.gdshaderinc` | The ray tracer: a 512 x 128 x 512 grid of 25 cm cells walked per pixel |

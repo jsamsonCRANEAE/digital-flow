@@ -197,9 +197,14 @@ func show_title() -> void:
 	var g := Control.new(); g.custom_minimum_size.y = 8; v.add_child(g)
 	var b := button("Go outside", G.main.start_play, true, 26); v.add_child(b)
 	v.add_child(button("Snowball fight", func() -> void: show_fight(show_title))); v.add_child(button("Wardrobe", func() -> void: show_wardrobe())); v.add_child(button("Settings", func() -> void: show_settings(show_title))); v.add_child(button("Quit", G.main.quit)); _focus(b)
+	pad_l = label("", 16, Color.WHITE, 500); pad_l.add_theme_color_override("font_outline_color", Color(INK, 0.55)); pad_l.add_theme_constant_override("outline_size", 6); v.add_child(pad_l); pad_note()
 
-func show_pause() -> void:
+var pad_l: Label
+func pad_note() -> void: if is_instance_valid(pad_l): pad_l.text = G.pad.hello()
+
+func show_pause(note := "") -> void:
 	var v := _open("pause", Control.PRESET_CENTER, Vector2.ZERO, 330); var t := label("Catching your breath", 30, INK, 700); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
+	if note != "": var l := label(note, 17, INK, 500); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
 	var b := button("Back to the snow", G.main.resume, true); v.add_child(b)
 	if G.fight.state != "off": v.add_child(button("Leave the fight", func() -> void: G.fight.leave(); G.main.resume()))
 	v.add_child(button("Controls", func() -> void: show_controls(show_pause))); v.add_child(button("Settings", func() -> void: show_settings(show_pause)))
@@ -217,7 +222,10 @@ func show_fight(back: Callable) -> void:
 func show_controls(back: Callable) -> void:
 	var v := _open("controls", Control.PRESET_CENTER, Vector2.ZERO, 660); v.add_theme_constant_override("separation", 5); v.add_child(label("Controls", 30, INK, 700))
 	var g := GridContainer.new(); g.columns = 3; g.add_theme_constant_override("h_separation", 34); g.add_theme_constant_override("v_separation", 3); v.add_child(g)
-	for r: Array in [["", "Keyboard & mouse", "Gamepad"], ["Walk / run", "W A S D / Shift", "Left stick / LB"], ["Look", "Mouse", "Right stick"], ["Throw (hold to wind up)", "Left click", "RT"], ["Pack snowballs", "Right click or R", "LT"], ["Frame counter", "F3", ""], ["Duck", "Ctrl or C", "B"], ["Hop", "Space", "A"], ["Use, sit, sip, pet, ring", "E", "X"], ["Roll a snowball / set it down", "F", "Y"], ["Build a snow wall (3 balls)", "Q", "RB"], ["Snow angel", "X", "D-pad down"], ["Show or hide the list", "Tab", "D-pad up"], ["Hide everything for a photo", "H", "D-pad right"]]:
+	var k := G.pad.key; var brand: String = ["Xbox", "PlayStation", "Nintendo"][G.pad.brand]
+	for r: Array in [["", "Keyboard & mouse", "%s controller" % brand], ["Walk", "W A S D", "Left stick"], ["Run", "Shift", "Hold %s, or click left stick" % k.call("run")], ["Look", "Mouse", "Right stick"], ["Throw (hold to wind up)", "Left click", k.call("throw")], ["Pack snowballs", "Right click or R", k.call("pack")],
+		["Duck / hop", "Ctrl or C / Space", "%s / %s" % [k.call("crouch"), k.call("jump")]], ["Use, sit, pet, ring", "E", k.call("interact")], ["Roll a snowball / set it down", "F", k.call("roll")], ["Build a snow wall (3 balls)", "Q", k.call("wall")], ["Snow angel", "X", "D-pad down"],
+		["Show or hide the list", "Tab", "D-pad up"], ["Hide everything for a photo", "H", "D-pad right"], ["Pause", "Esc", k.call("menu")], ["Frame counter", "F3", "In settings"]]:
 		for i in 3: g.add_child(label(r[i], 18, INK if i == 0 else (MUTE.darkened(0.15) if r[0] != "" else ROSE), 600 if r[0] == "" else 500))
 	var b := button("Back", back, true); v.add_child(b); _back = back; _focus(b)
 
@@ -225,10 +233,12 @@ func _row(v: Control, t: String, c: Control) -> void:
 	var h := HBoxContainer.new(); var l := label(t, 20, INK, 500); l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(l); c.custom_minimum_size.x = 210; h.add_child(c); v.add_child(h)
 func _slider(key: String, lo: float, hi: float) -> HSlider:
 	var s := HSlider.new(); s.min_value = lo; s.max_value = hi; s.step = 0.05; s.value = G.cfg[key]; s.custom_minimum_size.y = 34
-	var a := sb(Color("e6d5bb"), 6, 4, 0); var f := sb(ROSE, 6, 4, 0); s.add_theme_stylebox_override("slider", a); s.add_theme_stylebox_override("grabber_area", f); s.add_theme_stylebox_override("grabber_area_highlight", f)
-	var im := Image.create(24, 24, false, Image.FORMAT_RGBA8)
-	for y in 6: for x in 6: var e := mini(mini(x, 5 - x), mini(y, 5 - y)); if mini(x, 5 - x) + mini(y, 5 - y) > 0: im.fill_rect(Rect2i(x * 4, y * 4, 4, 4), Color.WHITE if e > 0 else ROSE)
-	var tx := ImageTexture.create_from_image(im); for n in ["grabber", "grabber_highlight", "grabber_disabled"]: s.add_theme_icon_override(n, tx)
+	var a := sb(Color("e6d5bb"), 6, 4, 0); var f := sb(ROSE, 6, 4, 0); s.add_theme_stylebox_override("slider", a); s.add_theme_stylebox_override("grabber_area", f); s.add_theme_stylebox_override("grabber_area_highlight", sb(Color("f0b040"), 6, 4, 0))
+	# the knob; a bigger golden one when it is picked, or a controller could not tell where it is
+	for q: Array in [[24, ROSE, ["grabber", "grabber_disabled"]], [32, Color("f0b040"), ["grabber_highlight"]]]:
+		var k: int = q[0] / 4; var im := Image.create(q[0], q[0], false, Image.FORMAT_RGBA8)
+		for y in k: for x in k: var e := mini(mini(x, k - 1 - x), mini(y, k - 1 - y)); if mini(x, k - 1 - x) + mini(y, k - 1 - y) > 0: im.fill_rect(Rect2i(x * 4, y * 4, 4, 4), Color.WHITE if e > 0 else q[1])
+		var tx := ImageTexture.create_from_image(im); for n: String in q[2]: s.add_theme_icon_override(n, tx)
 	s.value_changed.connect(func(x: float) -> void: G.cfg[key] = x; G.sfx.apply(); G.main.save_cfg()); return s
 func _cycle(key: String, names: Array, after := Callable()) -> Button:
 	var b: Button; var cur := func() -> int: return int(G.cfg[key])
@@ -240,13 +250,14 @@ func show_settings(back: Callable) -> void:
 	v = side[0]; _row(v, "Music", ms); _row(v, "Sounds", _slider("sound", 0, 1)); _row(v, "Look speed", _slider("sens", 0.2, 2.5)); _row(v, "Flip up/down look", _cycle("invert", ["Off", "On"]))
 	_row(v, "Aim help", _cycle("aim_help", ["Off", "On"])); _row(v, "Time of day", _cycle("time", ["Drifts by", "Golden hour", "Dusk", "Starry night"])); _row(v, "Screen", _cycle("fullscreen", ["Window", "Full screen"], G.main.apply_cfg))
 	v = side[1]; _row(v, "Picture", _cycle("quality", ["Light", "High", "Ultra", "Extreme"], G.main.apply_cfg)); _row(v, "Motion blur", _cycle("blur", ["Off", "Soft", "Full"], G.main.apply_cfg)); _row(v, "Ink", _cycle("ink", ["Off", "Soft", "Bold"]))
-	_row(v, "Lens and foreground", _cycle("lens", ["Off", "On"])); _row(v, "Keep it smooth", _cycle("smooth", ["Off", "On"], G.main.apply_cfg)); _row(v, "Frame counter (F3)", _cycle("fps", ["Off", "On"])); v = w
+	_row(v, "Lens and foreground", _cycle("lens", ["Off", "On"])); _row(v, "Keep it smooth", _cycle("smooth", ["Off", "On"], G.main.apply_cfg)); _row(v, "Frame counter (F3)", _cycle("fps", ["Off", "On"]))
+	_row(v, "Controller rumble", _cycle("rumble", ["Off", "Soft", "Full"], func() -> void: G.pad.sample())); _row(v, "Controller buttons", _cycle("buttons", ["Automatic", "Xbox", "PlayStation", "Nintendo"], G.pad.refresh)); v = w
 	if not G.rays.fancy: v.add_child(label("This PC is using the simple renderer: no traced light or motion blur.", 15, MUTE, 500))
 	var b := button("Back", back, true); v.add_child(b); _back = back; _focus(ms)
 
-func show_wardrobe() -> void:
+func show_wardrobe(at := "") -> void:
 	var v := _open("wardrobe", Control.PRESET_CENTER_LEFT, Vector2(70, 0), 380); G.main.wardrobe(true)
-	var p := panel(Color("fdf1dd"), 28, 24); p.mouse_filter = Control.MOUSE_FILTER_STOP; v.add_child(p); var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 10); p.add_child(c); c.add_child(label("Bundle up", 32, INK, 700))
+	var here: Button; var p := panel(Color("fdf1dd"), 28, 24); p.mouse_filter = Control.MOUSE_FILTER_STOP; v.add_child(p); var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 10); p.add_child(c); c.add_child(label("Bundle up", 32, INK, 700))
 	for q: Array in [["Coat", "coat", G.COATS], ["Scarf", "scarf", G.SCARVES]]:
 		c.add_child(label(q[0], 18, MUTE.darkened(0.15), 600)); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 7); c.add_child(h)
 		for i in q[2].size():
@@ -254,9 +265,10 @@ func show_wardrobe() -> void:
 			for s in ["normal", "hover", "pressed"]:
 				b.add_theme_stylebox_override(s, sb(col, 14, 4, 3, INK if G.cfg[key] == i else (Color.WHITE if s == "hover" else Color(0, 0, 0, 0))))
 			b.add_theme_stylebox_override("focus", sb(Color(0, 0, 0, 0), 14, 4, 0, Color("f0b040"), U))
-			b.pressed.connect(func() -> void: G.cfg[key] = i; G.sfx.ui("click"); G.main.save_cfg(); G.main.dress_player(); show_wardrobe()); h.add_child(b)
+			b.pressed.connect(func() -> void: G.cfg[key] = i; G.sfx.ui("click"); G.main.save_cfg(); G.main.dress_player(); show_wardrobe(key)); h.add_child(b)
+			if at == key and G.cfg[key] == i: here = b      # stay on the colour just picked
 	c.add_child(label("Hat", 18, MUTE.darkened(0.15), 600)); c.add_child(_cycle("hat", G.HATS, G.main.dress_player))
 	var bk := func() -> void: G.main.wardrobe(false); show_title()
-	var b := button("Looks warm", bk, true); c.add_child(b); _back = bk; _focus(b)
+	var b := button("Looks warm", bk, true); c.add_child(b); _back = bk; _focus(here if here else b)
 
 func back() -> void: if _menu_name not in ["", "title", "pause"] and _back.is_valid(): _back.call()

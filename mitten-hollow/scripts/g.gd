@@ -15,6 +15,7 @@ static var rays: Rays
 static var pace: Pace
 static var near: Near
 static var ink: Ink
+static var pad: Pad
 static var player: Player
 static var dog: Dog
 static var kids: Array[Kid] = []
@@ -24,6 +25,7 @@ static var soft_mat: ShaderMaterial
 static var snow_mat: ShaderMaterial        # the same, with an ink line round it
 
 static var cfg := {
+	"rumble": 1, "buttons": 0,
 	"music": 0.7, "sound": 0.9, "sens": 1.0, "invert": false, "fullscreen": true, "aim_help": true,
 	"quality": 2, "blur": 1, "ink": 1, "fps": false, "lens": true, "smooth": true, "difficulty": 1, "time": 0, "coat": 0, "scarf": 0, "hat": 0,
 }

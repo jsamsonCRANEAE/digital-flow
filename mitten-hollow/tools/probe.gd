@@ -101,6 +101,12 @@ func s_snowman() -> void:
 	play(); at(-3.0, 9.0, 2.2, -0.12); G.builds.restore([[-1.2, 11.4, 2.3 - PI + 0.7, 0.55, 0.42, 0.32], [0.9, 10.6, -0.6, 0.5, 0.4, 0.3], [-3.4, 12.4, 0.3, 0.6, 0.45, 0.33]]); await wait(1.2)
 func s_pause() -> void: play(); at(5.5, 7.0, 0.65); await wait(0.5); G.main.pause(); await wait(0.5)
 func s_settings() -> void: G.ui.show_settings(G.ui.show_title); await wait(0.6)
+func s_padkeys() -> void: G.cfg.buttons = 2; G.pad.refresh(); play(); G.main.using_pad = true; G.ui.show_controls(G.ui.show_title)
+func s_padset() -> void: G.cfg.buttons = 0; G.pad.refresh(); play(); G.ui.hud.visible = false; G.main.state = "pause"; G.main.using_pad = true; G.ui.show_settings(G.ui.show_title); await frames(3)
+func s_padtitle() -> void: G.main.using_pad = true; G.ui.show_title(); await wait(2.0); G.ui.pad_l.text = "Controller ready: Xbox Wireless Controller"
+func s_padlost() -> void: play(); at(5.5, 7.0, 0.65); await wait(0.5); G.main.using_pad = true; G.ui.show_pause("Lost touch with your controller. Switch it back on,\nor carry on with the keyboard and mouse."); G.main.state = "pause"; await frames(3)
+func s_padprompt() -> void:
+	G.cfg.buttons = 2; G.pad.refresh(); play(); G.main.using_pad = true; var b := G.world.bell.position; at(b.x + 1.2, b.z, 0.9); G.dog.position = G.world.at(0, 20); await wait(0.8); G.main.using_pad = true; await frames(2)
 func s_counter() -> void: play(); at(5.5, 7.0, 0.65); G.cfg.fps = true; get_viewport().disable_3d = false; await wait(1.3)
 func s_controls() -> void: G.ui.show_controls(G.ui.show_title); await wait(0.6)
 func s_fightmenu() -> void: G.ui.show_fight(G.ui.show_title); await wait(0.6)
@@ -334,6 +340,71 @@ func t_dogroute() -> void: # from anywhere in the village he finds his way to th
 		while t < 25.0 and G.flat(d.position - bell).length() > 1.6: await sim(0.25); t += 0.25
 		longest = maxf(longest, t); if t >= 25.0: late.append([q.snapped(Vector3.ONE * 0.1), d.position.snapped(Vector3.ONE * 0.1)])
 	ok(n > 10 and late.is_empty(), "Biscuit finds the bell from %d places (slowest %.0f s) %s" % [n, longest, late])
+# ---- a pretend controller: raw events, exactly as the engine hands them on from a real one
+var dev := 3
+func _jb(b: int, down: bool) -> void: var e := InputEventJoypadButton.new(); e.device = dev; e.button_index = b as JoyButton; e.pressed = down; e.pressure = 1.0 if down else 0.0; Input.parse_input_event(e)
+func _ja(a: int, v: float) -> void: var e := InputEventJoypadMotion.new(); e.device = dev; e.axis = a as JoyAxis; e.axis_value = v; Input.parse_input_event(e)
+func press(b: int) -> void: _jb(b, true); await frames(4); _jb(b, false); await frames(4)
+func push(a: int, v: float, sec: float) -> void: _ja(a, v); await sim(sec); _ja(a, 0.0); await sim(0.05)
+func _lit() -> String: var f := get_viewport().gui_get_focus_owner(); return (f as Button).text if f is Button else ("slider" if f is HSlider else str(f))
+func t_pad() -> void: # somebody on the sofa: nothing but a controller, and not even controller number 0
+	var m := G.main; m.save_path = "user://probe_test.cfg"; m.bot = false; m.drive = true; var p := G.player; G.cfg.met = true; await sim(0.3)
+	# title, settings, wardrobe
+	await press(JOY_BUTTON_DPAD_DOWN); ok(m.using_pad and _lit() == "Go outside", "the first press lights up a button (%s)" % _lit())
+	for i in 3: await press(JOY_BUTTON_DPAD_DOWN)
+	await press(JOY_BUTTON_A); ok(G.ui._menu_name == "settings" and _lit() == "slider", "A opens Settings"); var vol: float = G.cfg.music; await press(JOY_BUTTON_DPAD_LEFT); ok(G.cfg.music < vol, "left turns the music down"); await press(JOY_BUTTON_DPAD_RIGHT)
+	await press(JOY_BUTTON_B); ok(G.ui._menu_name == "title", "B goes back")
+	_ja(JOY_AXIS_LEFT_Y, 1.0); await frames(3); _ja(JOY_AXIS_LEFT_Y, 0.0); await frames(3); ok(_lit() == "Snowball fight", "the stick moves through menus too (%s)" % _lit())
+	G.ui.show_wardrobe(); await frames(4); for i in 2: await press(JOY_BUTTON_DPAD_UP)
+	var scarf: int = G.cfg.scarf; await press(JOY_BUTTON_DPAD_RIGHT); await press(JOY_BUTTON_A); ok(G.cfg.scarf != scarf, "a scarf can be picked"); var s2: int = G.cfg.scarf; await press(JOY_BUTTON_DPAD_RIGHT); await press(JOY_BUTTON_A); ok(G.cfg.scarf == s2 + 1, "and then the one next to it"); await press(JOY_BUTTON_B)
+	await press(JOY_BUTTON_DPAD_DOWN) if _lit() != "Go outside" else await frames(1); while _lit() != "Go outside": await press(JOY_BUTTON_DPAD_UP)
+	await press(JOY_BUTTON_A); ok(m.state == "play" and p.grounded, "A on Go outside starts the day, without a hop")
+	# walking, looking, throwing
+	at(8, 42, 0); await sim(0.3); var z := p.position.z; await push(JOY_AXIS_LEFT_Y, -1.0, 1.0); var walk := z - p.position.z; ok(walk > 2.0, "left stick walks (%.1f m)" % walk)
+	at(8, 42, 0); await sim(0.3); z = p.position.z; await push(JOY_AXIS_LEFT_Y, -0.55, 1.0); ok(z - p.position.z < walk * 0.75 and z - p.position.z > 0.4, "half a push strolls (%.1f m)" % (z - p.position.z))
+	at(8, 42, 0); await sim(0.3); z = p.position.z; await press(JOY_BUTTON_LEFT_STICK); _ja(JOY_AXIS_LEFT_Y, -1.0); await sim(0.1); await press(JOY_BUTTON_LEFT_STICK); await sim(1.0); ok(p.run and z - p.position.z > walk * 1.2, "clicking the stick runs (%.1f m)" % (z - p.position.z)); _ja(JOY_AXIS_LEFT_Y, 0.0); await sim(0.1); ok(not p.run, "until you stop")
+	at(8, 42, 0); z = p.position.z; _jb(JOY_BUTTON_LEFT_SHOULDER, true); await push(JOY_AXIS_LEFT_Y, -1.0, 0.5); ok(p.position.z < z - 1.2, "so does holding the shoulder button"); _jb(JOY_BUTTON_LEFT_SHOULDER, false)
+	var y := p.cam_yaw; await push(JOY_AXIS_RIGHT_X, 1.0, 0.4); ok(p.cam_yaw < y - 0.5, "right stick looks right"); var cp := p.cam_pitch; await push(JOY_AXIS_RIGHT_Y, -1.0, 0.2); ok(p.cam_pitch > cp + 0.1, "and up")
+	await press(JOY_BUTTON_A); ok(not p.grounded, "A hops"); await sim(1.0); _jb(JOY_BUTTON_B, true); await sim(0.2); ok(p.crouch, "B ducks"); _jb(JOY_BUTTON_B, false); await sim(0.2); ok(not p.crouch, "and lets go")
+	p.ammo = 0; await push(JOY_AXIS_TRIGGER_LEFT, 1.0, 1.7); ok(p.ammo >= 3, "left trigger packs (%d)" % p.ammo); var a := p.ammo
+	_ja(JOY_AXIS_TRIGGER_RIGHT, 1.0); await sim(0.5); ok(p.charge > 0.5, "right trigger winds up"); _ja(JOY_AXIS_TRIGGER_RIGHT, 0.0); await frames(3); ok(p.ammo == a - 1, "and throws"); ok(Input.get_joy_vibration_strength(dev).x > 0.1, "with a small rumble"); await sim(0.3)
+	p.ammo = 4; var n := G.builds.walls.size(); await press(JOY_BUTTON_RIGHT_SHOULDER); await sim(0.2); ok(G.builds.walls.size() == n + 1, "right shoulder builds a wall")
+	at(6, 34, 0); await sim(0.3); await press(JOY_BUTTON_Y); ok(p.mode == "roll", "Y starts a snowball"); await push(JOY_AXIS_LEFT_Y, -1.0, 2.0); await press(JOY_BUTTON_Y); ok(p.mode == "free", "Y sets it down")
+	at(-3, 28, 0); await sim(0.3); await press(JOY_BUTTON_DPAD_DOWN); ok(p.mode == "angel", "d-pad down makes a snow angel"); await sim(2.6); await push(JOY_AXIS_LEFT_Y, -1.0, 0.2); await sim(0.5)
+	var list := G.ui.list_open; await press(JOY_BUTTON_BACK); ok(G.ui.list_open != list, "View folds the list"); await press(JOY_BUTTON_DPAD_UP); ok(G.ui.list_open == list, "so does d-pad up"); await press(JOY_BUTTON_DPAD_RIGHT); ok(m.photo, "d-pad right hides everything"); await press(JOY_BUTTON_DPAD_RIGHT)
+	at(4.8, -52.4, PI); p.position.x = 4.9; G.dog.position = G.world.at(20, -30); await sim(0.3); ok(G.ui.prompt_k.text == "X", "the prompt says X"); await press(JOY_BUTTON_X); ok(p.mode == "sled", "X climbs on the sled"); var sy: float = m.sled.yaw; _ja(JOY_AXIS_LEFT_X, 1.0); await push(JOY_AXIS_LEFT_Y, -1.0, 1.5); _ja(JOY_AXIS_LEFT_X, 0.0); ok(m.sled.vel > 1.0 and m.sled.yaw < sy - 0.2, "the stick pushes off and steers"); m.sled.dismount()
+	# pause and back
+	at(8, 42, 0); await sim(0.3); await press(JOY_BUTTON_START); ok(m.state == "pause" and _lit() == "Back to the snow", "Menu pauses"); await press(JOY_BUTTON_A); await sim(0.1); ok(m.state == "play" and p.grounded, "A goes back to the snow, without a hop")
+	await press(JOY_BUTTON_START); _jb(JOY_BUTTON_B, true); await frames(4); await sim(0.2); ok(m.state == "play" and not p.crouch, "B does too, without ducking"); _jb(JOY_BUTTON_B, false); await sim(0.1); _jb(JOY_BUTTON_B, true); await sim(0.1); ok(p.crouch, "the next B ducks again"); _jb(JOY_BUTTON_B, false)
+	# the bell
+	var b := G.world.bell.position; at(b.x + 1.2, b.z, 0); G.dog.position = G.world.at(0, 20); await sim(0.2); await press(JOY_BUTTON_X); ok(G.ui._menu_name == "fight", "X rings the bell"); await press(JOY_BUTTON_A); ok(G.fight.state != "off" and m.state == "play", "A starts the fight"); await sim(4.0)
+	# the battery dies in the middle of it
+	Input.joy_connection_changed.emit(dev, false); await frames(3); ok(m.state == "pause" and "Lost touch" in _texts(), "a controller that drops out pauses the fight and says so")
+	Input.joy_connection_changed.emit(1, true); dev = 1; await frames(3); ok("is back" in _texts() and _lit() == "Back to the snow", "it may come back under another number"); await press(JOY_BUTTON_A); ok(m.state == "play", "and goes on"); G.fight.leave()
+	# who is holding what
+	at(8, 42, 0); var mm := InputEventMouseMotion.new(); mm.relative = Vector2(2, 0); mm.screen_relative = Vector2(2, 0); Input.parse_input_event(mm); await frames(2); ok(m.using_pad, "a bumped mouse changes nothing"); for i in 20: Input.parse_input_event(mm.duplicate())
+	await frames(2); ok(not m.using_pad, "a real push does"); m._notification(NOTIFICATION_APPLICATION_FOCUS_OUT); await press(JOY_BUTTON_A); ok(m.state == "pause", "presses meant for another window are ignored"); m._notification(NOTIFICATION_APPLICATION_FOCUS_IN); m.resume()
+	# names
+	ok(Pad.brand_of("Xbox Wireless Controller", 0x045E) == Pad.XBOX and Pad.brand_of("DualSense Wireless Controller", 0x054C) == Pad.SONY and Pad.brand_of("Nintendo Switch Pro Controller", 0) == Pad.NINTENDO and Pad.brand_of("Some Gamepad", 0x2DC8) == Pad.XBOX, "brands are told apart")
+	G.cfg.buttons = 2; G.pad.refresh(); m.using_pad = true; ok(m.key("jump") == "Cross" and m.key("throw") == "R2", "PlayStation names"); G.cfg.buttons = 3; G.pad.refresh(); ok(m.key("jump") == "B" and m.key("interact") == "Y", "Nintendo names, by place")
+	await press(JOY_BUTTON_START); await press(JOY_BUTTON_A); ok(m.state == "play", "on a Nintendo pad the lower button is back"); await press(JOY_BUTTON_START); await press(JOY_BUTTON_B); ok(m.state == "play", "and the right one, printed A, accepts"); G.cfg.buttons = 0; G.pad.refresh()
+	G.cfg.rumble = 0; Input.stop_joy_vibration(dev); G.pad.buzz(1, 1, 0.2); ok(Input.get_joy_vibration_strength(dev) == Vector2.ZERO, "Rumble: Off is off"); G.cfg.rumble = 1; m.bot = true; m.drive = false
+func t_padreach() -> void: # no button in any menu may be out of reach of a d-pad
+	G.main.using_pad = true; play()
+	for q: Array in [["title", G.ui.show_title], ["pause", G.ui.show_pause], ["fight", G.ui.show_fight.bind(G.ui.show_title)], ["controls", G.ui.show_controls.bind(G.ui.show_title)], ["settings", G.ui.show_settings.bind(G.ui.show_title)], ["wardrobe", G.ui.show_wardrobe]]:
+		(q[1] as Callable).call(); await frames(5); var all: Array[Control] = []
+		for c: Control in G.ui.menu.find_children("*", "Control", true, false): if c.focus_mode == Control.FOCUS_ALL and c.is_visible_in_tree() and not c.is_queued_for_deletion(): all.append(c)
+		var first := get_viewport().gui_get_focus_owner(); var seen := {first: 1}; var todo := [first]
+		while first and not todo.is_empty():
+			var c: Control = todo.pop_back()
+			for s: Side in [SIDE_TOP, SIDE_BOTTOM, SIDE_LEFT, SIDE_RIGHT]:
+				if c is HSlider and s in [SIDE_LEFT, SIDE_RIGHT]: continue       # these move the knob
+				var n := c.find_valid_focus_neighbor(s); if n and not seen.has(n): seen[n] = 1; todo.append(n)
+		var miss := all.filter(func(c: Control) -> bool: return not seen.has(c)).map(func(c: Control) -> String: return c.text if c is Button else str(c)); ok(first != null and miss.is_empty(), "%s: all %d controls within reach %s" % [q[0], all.size(), miss])
+func _texts() -> String:
+	var o := ""
+	for l in G.ui.menu.find_children("*", "Label", true, false): if not l.is_queued_for_deletion(): o += (l as Label).text + " "
+	return o
 func t_stride() -> void: # the print lands where and when the boot does
 	play(); var p := G.player
 	for run: bool in [false, true]:

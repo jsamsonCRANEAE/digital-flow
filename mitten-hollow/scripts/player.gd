@@ -21,12 +21,21 @@ func look_input(d: Vector2) -> void:
 	cam_yaw -= d.x; cam_pitch = clampf(cam_pitch - d.y * (-1.0 if G.cfg.invert else 1.0), -1.15, 0.75)
 	idle = 0.0
 
+var _dash := false; var _ducked := false
+## Back from a menu: the button that closed it must not make you duck.
+func let_go() -> void: _ducked = Input.is_action_pressed("crouch"); _dash = false
+
 func control(dt: float) -> void:
 	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
-	if stick.length() > 0.05: look_input(stick * stick.length() * dt * 2.9 * G.cfg.sens)
+	# slower up and down, and slower while you aim: a thumb is not a wrist
+	if stick.length() > 0.05: look_input(stick * stick.length() * Vector2(1.0, 0.75) * dt * (2.9 if charge < 0.0 else 1.7) * G.cfg.sens)
 	var mv := Input.get_vector("left", "right", "up", "down")
 	wish = Basis(Vector3.UP, cam_yaw) * Vector3(mv.x, 0, mv.y)
-	run = Input.is_action_pressed("run") and mode == "free"; crouch = Input.is_action_pressed("crouch") and mode == "free"
+	# click the left stick to run until you stop, or hold the shoulder button
+	if Input.is_action_just_pressed("dash"): _dash = not _dash
+	_ducked = _ducked and Input.is_action_pressed("crouch")
+	crouch = Input.is_action_pressed("crouch") and not _ducked and mode == "free"; if mv.length() < 0.3 or crouch: _dash = false
+	run = (_dash or Input.is_action_pressed("run")) and mode == "free"
 	face = NAN; look_at_p = Vector3.INF
 	if mv.length() > 0.1 or charge >= 0.0: idle = 0.0
 	if mode == "sit":
@@ -72,7 +81,7 @@ func _release() -> void:
 	yaw = cam_yaw
 	var v := aim_vel(charge)
 	if G.cfg.aim_help: v = _assist(v)
-	shake = 0.05 + charge * 0.06
+	shake = 0.05 + charge * 0.06; G.pad.buzz(0.25 + charge * 0.4, 0.0, 0.08)
 	throw_at(v)
 
 ## If the throw would nearly brush a friend, bend it just enough to land. Kind, not magic.
@@ -92,7 +101,7 @@ func bonk(dir: Vector3, big := false) -> void:
 	if mode == "sit": stand_up()
 	if mode == "roll": G.builds.set_down(self)
 	if mode == "angel": get_up()
-	super.bonk(dir, big); shake = 0.3; G.ui.splat(); _want_throw = false
+	super.bonk(dir, big); shake = 0.3; G.pad.buzz(0.6, 0.9, 0.28); G.ui.splat(); _want_throw = false
 	G.sfx.play("oof1", position, -5.0, 1.0)
 
 func sit_at(p: Vector3, look_dir: Vector3) -> void:

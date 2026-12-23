@@ -45,7 +45,7 @@ func step(dt: float) -> void:
 		var q := G.world.push_out(want, 0.42)
 		if G.flat(q - want).length() > 0.004:
 			var bump := absf(vel); vel *= 0.55 if bump > 3.0 else 0.8
-			if bump > 5.0: G.fx.burst(position + Vector3.UP * 0.4 + G.fwd(yaw) * 0.6, -G.fwd(yaw), 1.8); G.sfx.play("hit0", position); rider.shake = 0.4
+			if bump > 5.0: G.fx.burst(position + Vector3.UP * 0.4 + G.fwd(yaw) * 0.6, -G.fwd(yaw), 1.8); G.sfx.play("hit0", position); rider.shake = 0.4; G.pad.buzz(0.4, 0.9, 0.25)
 		g = G.world.ground(q.x, q.z)
 		if air: vy -= 11.0 * dt; q.y = position.y + vy * dt
 		else:
@@ -53,7 +53,7 @@ func step(dt: float) -> void:
 			if climb < vy - 3.2 and vel > 7.0: air = true; q.y = position.y + vy * dt
 			else: vy = climb; q.y = g
 		if q.y <= g:
-			if air and vy < -2.0: G.fx.burst(q, Vector3.UP, 1.8); G.sfx.play("hit1", q, -2.0, 0.7); rider._sqv -= 6.0; rider.shake = 0.25
+			if air and vy < -2.0: G.fx.burst(q, Vector3.UP, 1.8); G.sfx.play("hit1", q, -2.0, 0.7); rider._sqv -= 6.0; rider.shake = 0.25; G.pad.buzz(0.3, 0.6, 0.18)
 			air = false; q.y = g
 		position = q
 		if not air and vel > 1.0:

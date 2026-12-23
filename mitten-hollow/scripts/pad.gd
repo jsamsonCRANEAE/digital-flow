@@ -1,0 +1,71 @@
+class_name Pad
+extends Node
+## Game controllers, over Bluetooth or a cable: which one is talking, what its buttons are called, how it rumbles,
+## and what happens when it falls asleep in the middle of a snowball fight.
+
+enum { XBOX, SONY, NINTENDO }
+## Buttons by where they sit: a is the bottom one, b the right, x the left, y the top.
+const NAMES: Array[Dictionary] = [
+	{"a": "A", "b": "B", "x": "X", "y": "Y", "l1": "LB", "r1": "RB", "l2": "LT", "r2": "RT", "start": "Menu", "back": "View"},
+	{"a": "Cross", "b": "Circle", "x": "Square", "y": "Triangle", "l1": "L1", "r1": "R1", "l2": "L2", "r2": "R2", "start": "Options", "back": "Create"},
+	{"a": "B", "b": "A", "x": "Y", "y": "X", "l1": "L", "r1": "R", "l2": "ZL", "r2": "ZR", "start": "+", "back": "-"}]
+const DOES := {"jump": "a", "crouch": "b", "interact": "x", "roll": "y", "run": "l1", "wall": "r1", "pack": "l2", "throw": "r2", "menu": "start"}
+
+var id := 0                    # the controller that spoke last; Windows may hand out another number after a reconnect
+var brand := XBOX; var title := ""; var lost := false
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	Input.joy_connection_changed.connect(changed)
+	var on := Input.get_connected_joypads().filter(real); if not on.is_empty(): touched(on[0])
+	refresh()
+
+## What to call a button in a prompt.
+func key(does: String) -> String: return NAMES[brand][DOES[does]]
+
+static func brand_of(n: String, vendor: int) -> int:
+	if vendor == 0x054C: return SONY
+	if vendor == 0x057E: return NINTENDO
+	if vendor == 0x045E: return XBOX
+	n = n.to_lower()
+	for w: String in ["playstation", "dualsense", "dualshock", "ps3", "ps4", "ps5", "sony"]: if w in n: return SONY
+	for w: String in ["nintendo", "switch", "joy-con"]: if w in n: return NINTENDO
+	return XBOX
+
+func touched(dev: int) -> void:
+	if dev != id or title == "": id = dev; refresh()
+
+func refresh() -> void:
+	var here := id in Input.get_connected_joypads(); title = Input.get_joy_name(id) if here else ""; var info := Input.get_joy_info(id) if here else {}; var pick: int = G.cfg.get("buttons", 0)
+	brand = pick - 1 if pick > 0 else brand_of(title, int(info.get("vendor_id", "0")))
+	# Godot ships no controller button for "accept" or "back" in menus. The bottom button accepts; on Nintendo pads the right one, printed A
+	var yes := JOY_BUTTON_B if brand == NINTENDO else JOY_BUTTON_A; var no := JOY_BUTTON_A if brand == NINTENDO else JOY_BUTTON_B
+	for q: Array in [["ui_accept", yes], ["ui_cancel", no]]:
+		for e in InputMap.action_get_events(q[0]): if e is InputEventJoypadButton: InputMap.action_erase_event(q[0], e)
+		var b := InputEventJoypadButton.new(); b.device = -1; b.button_index = q[1]; InputMap.action_add_event(q[0], b)
+
+func hello() -> String: return "" if Input.get_connected_joypads().filter(real).is_empty() else "Controller ready: %s" % (title if title != "" else "unnamed")
+
+## Some keyboards and headsets sign up as joysticks. They only count once somebody presses a button on them.
+static func real(dev: int) -> bool: return dev in Input.get_connected_joypads() and (Input.is_joy_known(dev) or bool(Input.get_joy_info(dev).get("mapping_handled", false)))
+
+func changed(dev: int, on: bool) -> void:
+	var m := G.main
+	if on:
+		if not real(dev) and not lost: return
+		id = dev; refresh(); m.using_pad = true
+		if lost and G.ui._menu_name == "pause": G.ui.show_pause("Your controller is back.")
+		elif m.state == "play": G.ui.toast(hello(), 3.0)
+		lost = false; if G.ui._menu_name != "" and get_viewport().gui_get_focus_owner() == null: G.ui.focus_first()
+	elif dev == id:
+		var mine := m.using_pad; title = ""; m.using_pad = false
+		if mine and m.state == "play": lost = true; m.pause(); G.ui.show_pause("Lost touch with your controller. Switch it back on,\nor carry on with the keyboard and mouse.")
+	G.ui.pad_note()
+
+## A short rumble: weak is the light, buzzy motor, strong the heavy one. Only for the hand that holds the controller.
+func buzz(weak: float, strong: float, secs: float) -> void:
+	var k: float = [0.0, 0.55, 1.0][int(G.cfg.get("rumble", 1))]
+	if k > 0.0 and G.main.using_pad and G.main.state == "play": Input.start_joy_vibration(id, clampf(weak * k, 0, 1), clampf(strong * k, 0, 1), secs)
+## So you can feel the setting while choosing it.
+func sample() -> void: var k: float = [0.0, 0.55, 1.0][int(G.cfg.rumble)]; if k > 0.0 and G.main.using_pad: Input.start_joy_vibration(id, 0.4 * k, 0.7 * k, 0.25)
+func hush() -> void: Input.stop_joy_vibration(id)
