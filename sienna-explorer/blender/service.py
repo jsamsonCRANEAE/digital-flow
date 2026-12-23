@@ -221,7 +221,7 @@ s('washer', 'ratchet 10 x2 +z; hand plug x1 +y', d='+z -z +x', needs='overflow?'
 s('ps_reservoir', 'ratchet 10 x2 +z; pliers x2 -z', d='+z', needs='ps_boot', prep='ps')
 s('ps_boot', 'flat x1 +z', d='+z')
 s('ps_hoses', 'line 17 x2 +z; pliers x2 +z', d='+z', flex=1, prep='ps')
-s('ac_lines', 'ratchet 10 x4 +z', d='+z', flex=1, prep='refrigerant')
+s('ac_lines', 'ratchet 10 x5 +z', d='+z', flex=1, prep='refrigerant')
 # ---- air and electrical
 s('airbox', 'ratchet 10 x3 +z; hand plug x1 +z', d='+z', needs='intake_hose breather_hose', skip='cowl')
 s('air_filter', 'hand x4 +z', d='+z', rides='airbox', skip='*', note='Four clips hold the lid. Lift it and the filter pulls out.')
@@ -519,7 +519,8 @@ TORQUE = {k: v for ids, v in {
     'starter': ('cam', 42), 'ac_compressor': ('cam', 25), 'ps_pump': ('cam', 43)}.items() for k in ids.split()}
 
 
-ENGINE_OUT = 'hood resonator battery_tray airbox radiator hose_lower heater_hoses harness_engine throttle_cables fuel_lines overflow_hose bypass_hose alternator ac_compressor ps_pump axle_r axle_l inter_shaft front_pipe mount_right mount_front mount_rear cruise_actuator'.split()
+ENGINE_FIRST = (-.14, 0, 0)      # the plenum sits under the cowl, so the engine eases forward into the radiator's space before it goes up
+ENGINE_OUT = 'hood resonator battery_tray airbox air_filter radiator hose_lower heater_hoses harness_engine throttle_cables fuel_lines overflow_hose bypass_hose alternator ac_compressor ps_pump axle_r axle_l inter_shaft front_pipe mount_right mount_front mount_rear cruise_actuator'.split()
 JOBS = [
     ('oil', 'Change the oil filter', ['oil_filter']), ('brakes', 'Front brake pads, both sides', ['pads_fr', 'pads_fl']), ('rotor', 'Front brake rotors', ['rotor_fr', 'rotor_fl']), ('battery', 'Battery', ['battery']),
     ('air', 'Engine air filter', ['air_filter']), ('plugs', 'All six spark plugs', [f'plug_{i}' for i in range(1, 7)]), ('alt', 'Alternator', ['alternator']), ('starter', 'Starter', ['starter']),
@@ -542,9 +543,9 @@ if __name__ == '__main__':
     whole = U([G[k] for k in asm if k not in gone])
     rest = [k for k in PARTS if k not in gone and k not in asm and k not in IGNORE]
     hits = {}
-    for h in (.05, .15, .3, .5, .8):
+    for f, h in ((.3, 0), (.65, 0), (1, .03), (1, .08), (1, .15), (1, .3), (1, .5), (1, .8)):
         for k in rest:
-            v = (whole.translate((0, 0, h)) ^ G[k]).volume() * 1e6
+            v = (whole.translate((ENGINE_FIRST[0] * f, 0, h)) ^ G[k]).volume() * 1e6
             if v > 3:
                 hits[k] = max(hits.get(k, 0), round(v))
     print('engine lift still touches', hits)
@@ -557,7 +558,7 @@ if __name__ == '__main__':
                 out[k].update(v)
     assert all('v' in e for e in out.values()), 'run views.py: ' + str([k for k in out if 'v' not in out[k]])
     P_ = Path(__file__).resolve().parent.parent / 'web' / 'assets' / 'service.json'
-    P_.write_text(json.dumps(dict(jobs=[dict(id=a, name=b, parts=c) for a, b, c in JOBS], engine=dict(needs=ENGINE_OUT, parts=[k for k in asm if k not in gone]), tools=meta, tables=dict(at=tools.TABLES, size=tools.TABLE), parts=out), separators=(',', ':'), ensure_ascii=False).replace('},"', '},\n"'))
+    P_.write_text(json.dumps(dict(jobs=[dict(id=a, name=b, parts=c) for a, b, c in JOBS], engine=dict(needs=ENGINE_OUT, first=ENGINE_FIRST, parts=[k for k in asm if k not in gone]), tools=meta, tables=dict(at=tools.TABLES, size=tools.TABLE), parts=out), separators=(',', ':'), ensure_ascii=False).replace('},"', '},\n"'))
     n = sum(len(f['p']) for e in out.values() for f in e['fx'])
     used = {}
     for e in out.values():

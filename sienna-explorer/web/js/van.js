@@ -211,8 +211,9 @@ export class Van {
     }
     const o = this.off.get(p.id);
     if (o && o.t * this.offK > 0) {
-      const t = o.t * this.offK, a = ease(clamp(t / o.cut)), b = ease(clamp((t - o.cut) / (1 - o.cut)));
+      const t = o.t * this.offK, lead = o.first ? .3 : 0, a = ease(clamp((t / o.cut - lead) / (1 - lead))), b = ease(clamp((t - o.cut) / (1 - o.cut)));
       const d = o.d.clone().applyQuaternion(q), mid = pos.clone().addScaledVector(d, o.r), to = o.spot.clone();
+      if (o.first) { mid.add(o.first); pos = pos.clone().addScaledVector(o.first, ease(clamp(t / o.cut / .4))); }      // slides clear before it goes up
       to.y -= this.now.lift;
       if (o.spin) q = new Q().setFromAxisAngle(d, a * o.spin).multiply(q);
       if (b > 0) {

@@ -42,7 +42,9 @@ hw = .1025
 prof = [(.187, -.076), (.196, -.088), (.225, -.099), (.262, -hw), (.300, -.097), (.322, -.084), (RT - .002, -.070), (RT, -.045)]
 for g in (-.040, -.013, .013, .040):
     prof += [(RT, g - .0045), (RT - .008, g - .0035), (RT - .008, g + .0035), (RT, g + .0045)]
-prof += [(RT, .045), (RT - .002, .070), (.322, .084), (.300, .097), (.262, hw), (.225, .099), (.196, .088), (.187, .076), (.196, .070), (.225, .086), (.262, .090), (.300, .085), (.318, .065), (.322, 0), (.318, -.065), (.300, -.085), (.262, -.090), (.225, -.086), (.196, -.070)]
+# outer face, from the tread in: raised shoulder band, two fine ribs with the lettering between them, rim protector ring just outside the wheel's flange
+RIB0, RIB1 = (.2347, .0999), (.2643, .1018)
+prof += [(RT, .045), (RT - .002, .070), (.3226, .0832), (.3229, .0839), (.3066, .0946), (.3060, .0940), (.2880, .0990), (.2657, .1018), (.2650, hw), RIB1, RIB0, (.2340, .1006), (.2333, .0998), (.2122, .0950), (.2117, .0957), (.2045, .0932), (.196, .088), (.187, .076), (.196, .070), (.225, .086), (.262, .090), (.300, .085), (.318, .065), (.322, 0), (.318, -.065), (.300, -.085), (.262, -.090), (.225, -.086), (.196, -.070)]
 tire = rev(prof, d=(0, 1, 0), n=96)
 cuts = []
 for i in range(60):
@@ -52,6 +54,25 @@ for i in range(60):
         R = rot('y', math.degrees(q)) @ rot('z', tw)
         cuts.append(place(M.cube([.0034, .026 if abs(y) < .05 else .040, .014], True), rot('y', math.degrees(q)) @ V(0, y, RT), R))
 tire -= U(cuts)
+
+
+def raised(s, a, r0=.2424, h=.0145):
+    """Letters h tall standing .6 mm proud of the outer sidewall, tops outward, centred a degrees round from the top. r0: radius of the baseline."""
+    g = text2d(s).offset(.018, m3.JoinType.Miter, 2.).simplify(.010)
+    ps, x, k = g.to_polygons(), g.bounds(), h / .69
+    q = np.vstack(ps) * k
+    t, r = math.radians(a) + (q[:, 0] - (x[0] + x[2]) / 2 * k) / (r0 + h / 2), r0 + q[:, 1]
+    v = np.column_stack([-r * np.sin(t), np.interp(r, *zip(RIB0, RIB1)), r * np.cos(t)])
+    f, n, o = m3.triangulate(ps), len(q), 0
+    f = [f + n, f[:, ::-1]]
+    for p in ps:
+        i = np.arange(len(p)) + o
+        j, o = np.roll(i, -1), o + len(p)
+        f += [np.column_stack([i, j, j + n]), np.column_stack([i, j + n, i + n])]
+    return solid(np.vstack([v - [0, .0004, 0], v + [0, .0006, 0]]), np.vstack(f))
+
+
+mark = U([raised(s, a + b) for a in (0, 180) for s, b in (('205/70R15', 0),)])
 rim = rev([(.1905, -.088), (.200, -.088), (.200, -.084), (.187, -.078), (.187, -.055), (.172, -.040), (.172, .030), (.187, .058), (.187, .078), (.200, .084), (.200, .088), (.1905, .088), (.178, .074), (.176, .058), (.165, .034), (.165, -.045), (.176, -.060), (.178, -.074)], d=(0, 1, 0), n=72)
 face = rev([(.0755, .0600), (.100, .0670), (.150, .0720), (.180, .0700), (.192, .0760), (.192, .0640), (.180, .0580), (.150, .0600), (.100, .0550), (.0755, .0440)], d=(0, 1, 0), n=84)
 polar = lambda r, deg: (r * math.sin(math.radians(deg)), r * math.cos(math.radians(deg)))
@@ -215,7 +236,7 @@ for c, (x, y, s) in CORNERS.items():
     spots = lambda *g: {i: [(x + a, y + s * b, WZ + c_) for a, b, c_ in v] for i, v in enumerate(g)}
     fr = c[0] == 'f'
     o = (0, .75 * s if fr else .85 * s, 0)
-    P(f'tire_{c}', f'Tire, {cname[c]}', W, [(at(tire), 'rubber')], src='pub', ex=(0, 1.30 * s, 0), tag='spin', fn='The only part that touches the road. Drawn to the published 205/70R15 size.')
+    P(f'tire_{c}', f'Tire, {cname[c]}', W, [(at(tire), 'rubber'), (at(mark if s > 0 else mark.mirror([1, 0, 0])), 'rubber')], src='pub', ex=(0, 1.30 * s, 0), tag='spin', fn='The only part that touches the road. Drawn to the published 205/70R15 size.', note='The size on the sidewall is published. The ribs are typical, not read from this van.')
     P(f'cap_{c}', f'Wheel center cap, {cname[c]}', W, [(at(cap), 'machined')], src='der', ex=(0, 1.80 * s, 0), tag='spin', fn='Snaps over the wheel nuts to keep dirt and water off them. It has to come off first.', note='The owner’s manual shows this cap hiding the nuts and being pried off. Its size is worked out from the nut circle, so measure yours.')
     P(f'wheel_{c}', f'Wheel, {cname[c]}', W, [(at(wheel), 'alu')], src='der', ex=(0, 1.02 * s, 0), tag='spin', fn='15-inch rim with six swept vents.', note='Diameter and bolt circle are published. The face is drawn from the owner’s reference photo. The right-hand wheels are assumed to mirror the left.')
     P(f'lugs_{c}', f'Lug nuts, {cname[c]}', W, [(at(nuts), 'chrome')], src='pub', ex=(0, 1.58 * s, 0), tag='spin', fn='Five nuts clamp the wheel to the hub.', note='Drawn on the published 5 × 114.3 mm bolt circle. The shape of the nut is typical.')

@@ -345,7 +345,7 @@ export class Shop {
     yield* this.tween(1.2, k => { c.position.lerpVectors(a, at(b.org.x), k); c.quaternion.slerpQuaternions(qa, q1, k); });
     this.pull = true;
     for (const k of this.data.engine.parts) if (k !== 'block' && !this.van.host[k]) this.van.host[k] = 'block';
-    this.pullOut('block', { r: .66, cut: .5, arc: 0, v: .3, spot: B(-3.05, b.org.z * -1, .92) });
+    this.pullOut('block', { r: .66, cut: .5, arc: 0, v: .3, first: B(...this.data.engine.first), spot: B(-3.05, b.org.z * -1, .92) });      // forward from under the cowl, then up
     const o = this.van.off.get('block');
     play('heavy', 3);
     while (o.t < 1) { c.position.copy(at(b.group.position.x)); yield .02; }
