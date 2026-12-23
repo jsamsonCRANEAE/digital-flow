@@ -110,7 +110,7 @@ export function judgeHole(w: Work, h: Hole): Diff {
   if (!why.length) why.push('Right size, on its mark, clean edge.');
   const pic = !h.clean && !small && !big ? 'hole_burr' : small ? 'hole_16' : big ? (h.dia > 28 ? 'hole_30' : 'hole_25') : 'hole_22';
   const size = ({ hole_16: 16, hole_25: 25.4, hole_30: 30.5 } as Record<string, number>)[pic], drawn = size && Math.abs(size - h.dia) > 0.5 ? `. Yours is ${mm(h.dia)}; the picture is ${mm(size)}` : '';
-  return { id: `h${h.id}`, title: `Hole for ${q.what}`, rows, why, src: HOLE_SRC, film: 'punch', pics: pic === 'hole_burr' ? { yours: pic, right: 'hole_clean', note: 'The seal of a 22 mm button against the door, cut open and close up. The burr is drawn 1 mm high, which is a bad one' } : { yours: pic, right: 'hole_22', note: q.dev && t.devs.some(d => d.id === q.dev) ? `A 22 mm button in the hole, cut open${drawn}` : `The same hole with a 22 mm button in it, cut open${drawn}` }, refs: q.dev ? [q.dev] : [] };
+  return { id: `h${h.id}`, title: `Hole for ${q.what}`, rows, why, src: HOLE_SRC, film: 'punch', pics: pic === 'hole_burr' ? { yours: pic, right: 'hole_clean', note: 'The black seal of a 22 mm button against the door, close up and cut open. Look for the gap. The burr is drawn 1 mm high so you can see it; most are smaller' } : { yours: pic, right: 'hole_22', note: q.dev && t.devs.some(d => d.id === q.dev) ? `A 22 mm button in the hole, cut open${drawn}` : `The same hole with a 22 mm button in it, cut open${drawn}` }, refs: q.dev ? [q.dev] : [] };
 }
 /** The part a contact block would hit when the door shuts, and by how much. */
 export function behind(w: Work, x: number, y: number): { id: string; over: number } | null {
