@@ -12,6 +12,8 @@ import { app } from '../ui/store';
 import { Field, Icon, Num, offer, Seg, TextDialog, Txt } from '../ui/bits';
 import { slug } from '../ui/exports';
 import { Menu, darkNow } from '../ui/shell';
+import { QuietMenu } from '../quiet/Quiet';
+import { quiet } from '../quiet/state';
 import { SpaceSwitch, setSpace } from '../ui/space';
 
 const TABS: [LabTab, string, () => ReactNode][] = [['process', 'Process', () => <Process />], ['results', 'Results', () => <Results />], ['improve', 'Improve', () => <Improve />], ['capacity', 'Limit', () => <CapacityTab />], ['time', 'Timeline', () => <Timeline />], ['physics', 'Test physics', () => <Physics />], ['layout', 'Layout check', () => <LayoutTab />], ['compare', 'Compare', () => <Compare />], ['list', 'Equipment', () => <List />]];
@@ -20,7 +22,7 @@ const png = (u: string) => new Blob([Uint8Array.from(atob(u.split(',')[1]), c =>
 function Top() {
   const a = useLab(), file = useRef<HTMLInputElement>(null), load = async (f?: File) => { if (!f) return; try { const p = JSON.parse(await f.text()); if (isLab(p)) { a.open(tidy(p)); a.say(`Opened ${p.name}`); } else if (Array.isArray(p.devs) && Array.isArray(p.wires)) { app.open({ procs: [], ladder: {}, diagrams: {}, tests: [], ...p }); setSpace('panel'); } else throw new Error('not a DryRun project'); } catch (e) { a.say(`Could not open that file: ${(e as Error).message}`); } };
   return <header className="top"><h1>DryRun</h1><SpaceSwitch /><Menu label={<span className="ell">{a.lab.name}</span>}><p>Open an example</p>{LAB_EXAMPLES.map(x => <button key={x.id} type="button" onClick={() => a.open(x.make())}><b>{x.make().name}</b><small>{x.blurb}</small></button>)}<hr /><button type="button" onClick={() => file.current?.click()}>Open a project file</button><button type="button" onClick={() => offer(`${slug(a.lab.name)}.dryrun.json`, JSON.stringify(a.lab, null, 1), 'application/json')}>Save project file</button><button type="button" onClick={() => offer(`${slug(a.lab.name)}-study.html`, labReport(a.lab, a.res, a.finds, a.trials && a.trials.ver === a.ver ? a.trials : null, a.road && a.road.ver === a.ver && !a.road.running ? a.road.list : null, a.scene?.snapshot() ?? null), 'text/html')}>Save report</button><button type="button" onClick={() => { const u = a.scene?.snapshot(); if (u) offer(`${slug(a.lab.name)}.png`, png(u)); }}>Save picture</button></Menu><input ref={file} id="open-lab" type="file" accept=".json,application/json" hidden onChange={e => { load(e.target.files?.[0]); e.target.value = ''; }} />
-    <div className="row"><button type="button" className="ic" aria-label="Undo" disabled={!a.undoS.length} onClick={() => a.undo()}><Icon n="undo" /></button><button type="button" className="ic" aria-label="Redo" disabled={!a.redoS.length} onClick={() => a.redo()}><Icon n="redo" /></button></div><Play /><claude-share /></header>;
+    <div className="row"><button type="button" className="ic" aria-label="Undo" disabled={!a.undoS.length} onClick={() => a.undo()}><Icon n="undo" /></button><button type="button" className="ic" aria-label="Redo" disabled={!a.redoS.length} onClick={() => a.redo()}><Icon n="redo" /></button></div><Play /><QuietMenu /><claude-share /></header>;
 }
 function Play() { const a = useClock(), tr = a.res?.trace; return <div className="run"><button type="button" className="ic" aria-label={a.playing ? 'Pause' : 'Play'} onClick={() => a.set({ playing: !a.playing })}><Icon n={a.playing ? 'pause' : 'play'} /></button><select id="lab-speed" aria-label="Playback speed" value={a.speed} onChange={e => a.set({ speed: +e.target.value })}>{([[5, '5 min/s'], [20, '20 min/s'], [60, '1 h/s'], [240, '4 h/s']] as const).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select><span className="clock lab">{tr ? when(a.lab, a.t, tr.t0) : 'No work yet'}</span></div>; }
 
@@ -29,9 +31,9 @@ function View() {
   useEffect(() => {
     let s: LabScene | null = null, id = 0; const lp = (t: number) => { id = requestAnimationFrame(lp); labs.loop(t); };
     try { s = new LabScene(el.current!, { onSelect: i => labs.pick(i), onMove: (i, x, y) => labs.edit(l => { const d = l.devs.find(q => q.id === i)!; d.x = +x.toFixed(3); d.y = +y.toFixed(3); }), onHover: h => { labs.hover = h; } }); } catch { setFail(true); }
-    if (s) { labs.scene = s; s.view = labs.view; s.setLab(labs.lab); s.setTheme(darkNow()); s.preset('iso', true); s.select(labs.sel); if (labs.res && !labs.busy) s.setResult(labs.res, labs.use); }
-    const th = () => s?.setTheme(darkNow()), mo = new MutationObserver(th), mq = matchMedia('(prefers-color-scheme: dark)'); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); mq.addEventListener('change', th); id = requestAnimationFrame(lp);
-    return () => { cancelAnimationFrame(id); mo.disconnect(); mq.removeEventListener('change', th); s?.dispose(); labs.scene = null; };
+    if (s) { labs.scene = s; s.view = labs.view; s.setLab(labs.lab); s.setTheme(darkNow(), quiet.on); s.preset('iso', true); s.select(labs.sel); if (labs.res && !labs.busy) s.setResult(labs.res, labs.use); }
+    const th = () => s?.setTheme(darkNow(), quiet.on), uq = quiet.sub(th), mo = new MutationObserver(th), mq = matchMedia('(prefers-color-scheme: dark)'); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); mq.addEventListener('change', th); id = requestAnimationFrame(lp);
+    return () => { cancelAnimationFrame(id); uq(); mo.disconnect(); mq.removeEventListener('change', th); s?.dispose(); labs.scene = null; };
   }, []);
   const err = a.finds.filter(f => f.sev === 'error').length;
   return <main className="view"><div ref={el} className="gl" />{fail && <p className="nogl">This browser could not start 3D graphics. The simulation and everything below still work.</p>}

@@ -30,7 +30,8 @@ export class LabScene {
     this.crates = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 0.65 }), 700); this.crates.count = 0; this.crates.castShadow = true; this.crates.frustumCulled = false; this.crates.setColorAt(0, new THREE.Color('#fff')); this.live.add(this.crates);
     this.box.visible = false; this.scene.add(this.box); this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(el); this.bind(); this.setTheme(false);
   }
-  setTheme(dark: boolean) { this.dark = dark; this.scene.background = new THREE.Color(dark ? '#1a1e22' : '#cdd3d8'); if (this.lab) this.setLab(this.lab); }
+  /** `quiet` swaps the cool workshop surround for the sand and dusk of Quiet mode. */
+  setTheme(dark: boolean, quiet = false) { this.dark = dark; this.scene.background = new THREE.Color(quiet ? (dark ? '#1b2036' : '#c9c0b4') : dark ? '#1a1e22' : '#cdd3d8'); if (this.lab) this.setLab(this.lab); }
   private resize() { const w = this.el.clientWidth || 1, h = this.el.clientHeight || 1; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w / h < 0.9 ? 48 : 36; this.cam.updateProjectionMatrix(); }
   dispose() { this.ro.disconnect(); this.ctl.dispose(); this.r.dispose(); this.r.domElement.remove(); }
   private X = (x: number) => x - this.lab.room.w / 2; private Z = (y: number) => y - this.lab.room.d / 2;

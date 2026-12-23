@@ -6,6 +6,7 @@ import { devPos, getPart } from '../catalog';
 import { AWG, COLORS } from '../engine/wiredata';
 import type { Sim } from '../engine/sim';
 import { buildPart, doorHandle, MAT, type PartView } from './parts';
+import { dress, garden, roomMap, tint } from '../quiet/skin';
 import { BENCH, DUCT_H, DUCT_W, frame, partFrontZ, route, termPos, toWorld, type Frame, type V } from './geometry';
 
 export type Mode = 'select' | 'wire' | 'probe';
@@ -45,18 +46,35 @@ export class PanelScene {
     this.r.setPixelRatio(Math.min(2, devicePixelRatio)); el.appendChild(this.r.domElement); this.r.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:none';
     this.cam = new THREE.PerspectiveCamera(34, 1, 0.1, 200); this.ctl = new OrbitControls(this.cam, this.r.domElement);
     Object.assign(this.ctl, { enableDamping: true, dampingFactor: 0.12, minDistance: 1.2, maxDistance: 45, maxPolarAngle: 1.75, zoomToCursor: true });
-    const pm = new THREE.PMREMGenerator(this.r); this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.03).texture; this.scene.environmentIntensity = 0.5;
+    const pm = new THREE.PMREMGenerator(this.r); this.plainEnv = pm.fromScene(new RoomEnvironment(), 0.03).texture; this.scene.environment = this.plainEnv; this.scene.environmentIntensity = 0.5;
     this.root.scale.setScalar(0.01); this.scene.add(this.root); this.root.add(this.shell, this.panel, this.doorG, this.wireG);
-    const key = new THREE.DirectionalLight('#fff6ea', 2.0); key.position.set(-5, 11, 13); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.02;
+    const key = this.key; key.position.set(-5, 11, 13); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.02;
     Object.assign(key.shadow.camera, { left: -10, right: 13, top: 9, bottom: -9, near: 1, far: 45 }); this.scene.add(key); key.target.position.set(2, -1, 0); this.scene.add(key.target);
-    const fill = new THREE.DirectionalLight('#dfe9ff', 0.6); fill.position.set(12, 5, 9); this.scene.add(fill);
+    const fill = this.fill; fill.position.set(12, 5, 9); this.scene.add(fill);
     this.dots = new THREE.InstancedMesh(new THREE.SphereGeometry(2.1, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), 1400); this.dots.count = 0; this.dots.frustumCulled = false; this.root.add(this.dots);
     const lead = (c: string) => { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.4 }); const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 1.1, 16, 12), MAT.screw), h = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 2.6, 46, 16), m), gd = new THREE.Mesh(new THREE.CylinderGeometry(5.4, 5.4, 2, 20), m); tip.rotation.x = h.rotation.x = gd.rotation.x = Math.PI / 2; tip.rotation.x = -Math.PI / 2; tip.position.z = 8; h.position.z = 39; gd.position.z = 18; g.add(tip, h, gd); g.visible = false; g.rotation.set(-0.5, 0.35, 0); this.root.add(g); return g; };
     this.leads = { red: lead('#d0201c'), black: lead('#17181a') };
     this.selBox.visible = false; (this.selBox.material as THREE.LineBasicMaterial).depthTest = false; this.scene.add(this.selBox);
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(el); this.bind(); this.setTheme(false);
   }
-  setTheme(dark: boolean) { this.scene.background = new THREE.Color(dark ? '#1a1e22' : '#cdd3d8'); this.scene.fog = new THREE.Fog(dark ? '#1a1e22' : '#cdd3d8', 26, 60); this.floorMat.color.set(dark ? '#2a2f34' : '#aeb5bb'); }
+  setTheme(dark: boolean) { this.dark = dark; this.mood(); }
+  /** Porcelain, copper and raked sand in place of the plain workshop. Labels, wires, lamps and safety colours stay as they are. */
+  setQuiet(on: boolean) {
+    if (on === this.quiet) return; this.quiet = on; this.restoreBodies(); for (const g of [this.shell, this.panel, this.doorG]) dress(g, on);
+    if (on && !this.quietEnv) roomMap(this.r, t => { this.quietEnv = t; this.mood(); }); this.mood();
+  }
+  private dark = false; private quiet = false; private plainEnv: THREE.Texture; private quietEnv: THREE.Texture | null = null; private sandG: THREE.Group | null = null; private floor: THREE.Mesh | null = null;
+  private key = new THREE.DirectionalLight('#fff6ea', 2.0); private fill = new THREE.DirectionalLight('#dfe9ff', 0.6);
+  private mood() {
+    const d = this.dark, q = this.quiet, bg = q ? (d ? '#1b2036' : '#c9c0b4') : d ? '#1a1e22' : '#cdd3d8';
+    this.scene.background = new THREE.Color(bg); this.scene.fog = q ? new THREE.Fog(bg, 20, 62) : new THREE.Fog(bg, 26, 60); this.floorMat.color.set(d ? '#2a2f34' : '#aeb5bb');
+    const e = q && this.quietEnv; this.scene.environment = e || this.plainEnv; this.scene.environmentIntensity = e ? (d ? 0.62 : 1.25) : 0.5;
+    this.key.color.set(q ? (d ? '#c3ceff' : '#ffeedd') : '#fff6ea'); this.key.intensity = q ? (d ? 2 : 2.5) : 2; this.key.position.set(...(q ? [-4.5, 8, 15] : [-5, 11, 13]) as V);
+    this.fill.color.set(q ? '#c9d6ff' : '#dfe9ff'); this.fill.intensity = q ? 0.45 : 0.6;
+    if (this.floor) this.floor.visible = !q; if (q && !this.sandG && this.f) { this.sandG = garden(); this.sandG.position.set(0, -this.f.h / 2 - 780, -40); this.shell.add(this.sandG); } if (this.sandG) { this.sandG.visible = q; if (q) tint(d); }
+  }
+  /** Gives heat-coloured bodies their own material back. */
+  private restoreBodies() { for (const v of this.views.values()) for (const b of v.body) if (b.userData.orig) { (b as THREE.Mesh).material = b.userData.orig; delete b.userData.orig; } }
   private floorMat = new THREE.MeshStandardMaterial({ color: '#aeb5bb', roughness: 0.75, metalness: 0.05 });
   private resize() { const w = this.el.clientWidth || 1, h = this.el.clientHeight || 1; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w / h < 0.9 ? 46 : 34; this.cam.updateProjectionMatrix(); }
   dispose() { this.ro.disconnect(); this.ctl.dispose(); this.r.dispose(); this.r.domElement.remove(); }
@@ -68,6 +86,7 @@ export class PanelScene {
     for (const v of this.views.values()) v.group.removeFromParent();
     this.views.clear(); for (const s of this.smoke.values()) s.removeFromParent(); this.smoke.clear();
     for (const d of pr.devs) this.addPart(d);
+    if (this.quiet) for (const g of [this.shell, this.panel, this.doorG]) dress(g, true); this.mood();
     this.buildTerms(); this.buildWires();
     if (fresh) this.preset('iso', true);
     this.refreshSel();
@@ -84,7 +103,7 @@ export class PanelScene {
     this.views.set(d.id, { ...v, dev: d });
   }
   private buildShell() {
-    const f = this.f, g = this.shell; g.clear(); this.doorG.clear();
+    const f = this.f, g = this.shell; g.clear(); this.doorG.clear(); this.sandG = null;
     const paint = new THREE.MeshStandardMaterial({ color: '#9aa1a6', roughness: 0.55, metalness: 0.15 }), white = new THREE.MeshStandardMaterial({ color: '#eceeea', roughness: 0.62 }), duct = new THREE.MeshStandardMaterial({ color: '#b9bec2', roughness: 0.7 });
     const box = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number, p: THREE.Object3D = g) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
     const t = 2.5, { w, h, d } = f;
@@ -108,7 +127,7 @@ export class PanelScene {
     const fy = -h / 2 - 780; for (const x of [-w / 2 + 60, w / 2 - 60]) { box(41, h + 820, 41, MAT.din, x, -390, -40); } for (const y of [h / 2 - 60, -h / 2 + 60]) box(w + 60, 41, 20, MAT.din, 0, y, -30);
     const [bx, by, bz] = f.bench, top = new THREE.MeshStandardMaterial({ color: '#44606e', roughness: 0.8 }); box(BENCH.w, 24, BENCH.d, top, bx, by - 12, bz); box(BENCH.w + 6, 28, 6, MAT.dark, bx, by - 13, bz + BENCH.d / 2); for (const a of [-1, 1]) for (const b of [-1, 1]) box(45, by - 24 - fy, 45, MAT.dark, bx + a * (BENCH.w / 2 - 40), (by - 24 + fy) / 2, bz + b * (BENCH.d / 2 - 40));
     const tray = box(BENCH.w - 20, 3, 46, MAT.din, bx, by + 1.5, bz - BENCH.d / 2 + 36); tray.receiveShadow = true;
-    const fl = new THREE.Mesh(new THREE.PlaneGeometry(20000, 20000), this.floorMat); fl.rotation.x = -Math.PI / 2; fl.position.set(0, fy, 0); fl.receiveShadow = true; g.add(fl);
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(20000, 20000), this.floorMat); fl.rotation.x = -Math.PI / 2; fl.position.set(0, fy, 0); fl.receiveShadow = true; fl.userData.ground = true; g.add(fl); this.floor = fl;
   }
   private termWorld(ref: string) { return termPos(this.pr, this.f, ref, this.door); }
   private buildTerms() {
@@ -240,7 +259,7 @@ export class PanelScene {
     }
     this.dots.count = n; this.dots.instanceMatrix.needsUpdate = true; if (this.dots.instanceColor) this.dots.instanceColor.needsUpdate = true;
     if (upd && this.view === 'heat') for (const [id, v] of this.views) { const m = sim.models.get(id); if (!m) continue; const c = heat(m.temp, 20, 110); for (const b of v.body) { const mm = b as THREE.Mesh; mm.userData.orig ??= mm.material; if (!(mm.userData.heat instanceof THREE.MeshStandardMaterial)) mm.userData.heat = new THREE.MeshStandardMaterial({ roughness: 0.7 }); (mm.userData.heat as THREE.MeshStandardMaterial).color.copy(c); if (!((mm.userData.orig as THREE.MeshStandardMaterial).map)) mm.material = mm.userData.heat; } }
-    else if (upd) for (const v of this.views.values()) for (const b of v.body) if (b.userData.orig) { (b as THREE.Mesh).material = b.userData.orig; delete b.userData.orig; }
+    else if (upd) this.restoreBodies();
   }
   private puff(id: string, v: PartView & { dev: Dev }, dead: boolean, dt: number) {
     let s = this.smoke.get(id);

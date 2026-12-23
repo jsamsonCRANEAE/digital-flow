@@ -4,6 +4,7 @@ import { app } from './ui/store';
 import { getSpace, setSpace, useSpace } from './ui/space';
 import { LabApp } from './lab/LabApp';
 import { isLab, labs, tidy } from './lab/store';
+import { QuietMoments } from './quiet/Quiet';
 import './ui/style.css';
 import './lab/lab.css';
 
@@ -16,5 +17,5 @@ hot?.ready?.(d => {
   if (d?.pr && JSON.stringify(d.pr) !== JSON.stringify(app.pr)) try { app.open(d.pr); } catch { /* a part no longer exists: keep the default */ }
 });
 
-const Root = () => (useSpace() === 'lab' ? <LabApp /> : <App />);
+const Root = () => <>{useSpace() === 'lab' ? <LabApp /> : <App />}<QuietMoments /></>;
 createRoot(document.getElementById('root')!).render(<Root />);

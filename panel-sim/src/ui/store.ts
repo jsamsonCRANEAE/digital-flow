@@ -2,13 +2,14 @@ import { useSyncExternalStore } from 'react';
 import type { Dev, Project, Step, TestDef, Wire, Zone } from '../types';
 import { getPart } from '../catalog';
 import { Sim } from '../engine/sim';
-import { StepRunner, type FmeaRow, type TestResult } from '../engine/runner';
+import { describeStep, StepRunner, type FmeaRow, type TestResult } from '../engine/runner';
 import type { Review } from '../engine/review';
 import { Circuit } from '../engine/circuit';
 import { EXAMPLES } from '../projects';
 import { frame, lengthFn } from '../scene/geometry';
 import type { Hover, Mode, PanelScene, ViewMode } from '../scene/scene';
 import { type Need, PRESETS } from '../design/need';
+import { quiet } from '../quiet/state';
 
 export type Tab = 'design' | 'layout' | 'logic' | 'operate' | 'scope' | 'review' | 'dryrun' | 'faults' | 'wiring' | 'bom' | 'log' | 'parts' | 'inspect';
 export interface Channel { e: string; label: string; unit: string }
@@ -24,6 +25,8 @@ class Store {
   wireAwg = 18; wireColor = 'BU'; toast: { text: string; k: number } | null = null;
   review: Review | null = null; reviewing = false; results = new Map<string, TestResult>(); testing: string | null = null;
   fmea: { rows: FmeaRow[]; done: number; total: number; running: boolean; wires: boolean } | null = null; private stopF = false;
+  /** The test open in the dry-run tab. */
+  testSel: string | null = null;
   live: { test: TestDef; r: StepRunner } | null = null; rec: { steps: Step[]; t: number } | null = null;
   mystery: { target: string; mode: string; label: string; solved: boolean | null } | null = null;
   scope: Channel[] = []; data: Float32Array[] = []; head = 0; count = 0; window = 30; scopeRun = true;
@@ -124,7 +127,13 @@ class Store {
 
   /* ---------------------------------------------------------- operations */
   do(s: Step) { try { this.sim.apply(s); if (this.rec) { const dt = +(this.sim.t - this.rec.t).toFixed(1); if (dt >= 0.1) this.rec.steps.push({ op: 'wait', s: dt }); this.rec.steps.push(s); this.rec.t = this.sim.t; } } catch (e) { this.say((e as Error).message); } this.emit(); }
-  act(dev: string, v: 'toggle' | boolean) { if (this.pr.devs.find(d => d.id === dev)?.part === 'mains') this.do({ op: 'mains', on: !this.sim.mains.on }); else if (v === 'toggle') { const m = this.sim.models.get(dev)!, on = !!(m.state.target ?? m.state.on); this.do({ op: 'act', dev, v: !on }); } else this.do({ op: 'act', dev, v }); }
+  /** The mains switch as a person throws it. Off is always immediate; on waits for the pause in Quiet mode, unless a test is being recorded. */
+  mains() {
+    const on = !this.sim.mains.on, go = () => { if (this.sim.mains.on !== on) this.do({ op: 'mains', on }); }; if (!on || !quiet.on || this.rec) return go();
+    const s = this.pr.supply, e = this.review?.findings.filter(f => f.sev === 'error').length;
+    quiet.open({ k: 'switch', supply: `This puts ${s.vll} V, ${s.phases === 3 ? 'three' : 'single'}-phase on the panel`, findings: e === undefined ? 'The design check has not been run since the last change.' : e ? `The design check found ${e} ${e === 1 ? 'error' : 'errors'}.` : 'The design check found no errors.', go });
+  }
+  act(dev: string, v: 'toggle' | boolean) { if (this.pr.devs.find(d => d.id === dev)?.part === 'mains') this.mains(); else if (v === 'toggle') { const m = this.sim.models.get(dev)!, on = !!(m.state.target ?? m.state.on); this.do({ op: 'act', dev, v: !on }); } else this.do({ op: 'act', dev, v }); }
   startRec() { this.restart(); this.rec = { steps: [], t: 0 }; this.running = true; this.emit(); }
   stopRec() { const r = this.rec; this.rec = null; if (r?.steps.length) { this.editSoft(p => void p.tests.push({ id: 't' + Date.now(), name: `Recorded test ${p.tests.length + 1}`, steps: r.steps })); this.say('Recorded. Add checks to turn it into a pass/fail test'); } this.emit(); }
   runLive(t: TestDef) { this.restart(); this.sim.mains.on = true; this.live = { test: t, r: new StepRunner(this.sim, t.steps) }; this.running = true; this.emit(); }
@@ -135,7 +144,9 @@ class Store {
     await runFmea(this.pr, this.pr.safety, { wires, wireLen: this.len, stop: () => this.stopF, onRow: (r, k, n) => { this.fmea = { rows: [...this.fmea!.rows, r], done: k, total: n, running: true, wires }; this.emit(); } }); this.fmea = { ...this.fmea!, running: false }; this.running = true; this.emit();
   }
   async doReview() { this.reviewing = true; this.emit(); await new Promise(r => setTimeout(r, 30)); const { review } = await import('../engine/review'); try { this.review = review(this.pr, this.len); } catch (e) { this.say(`Review stopped: ${(e as Error).message}`); } this.reviewing = false; this.emit(); }
-  async doTests(list: TestDef[]) { const { runTest } = await import('../engine/runner'); const was = this.running; this.running = false; for (const t of list) { this.testing = t.id; this.results.delete(t.id); this.emit(); this.results.set(t.id, await runTest(this.pr, t, { wireLen: this.len })); } this.testing = null; this.running = was; this.emit(); }
+  async doTests(list: TestDef[]) { const { runTest } = await import('../engine/runner'); const was = this.running; this.running = false; for (const t of list) { this.testing = t.id; this.results.delete(t.id); this.emit(); this.results.set(t.id, await runTest(this.pr, t, { wireLen: this.len })); } this.testing = null; this.running = was; this.emit();
+    if (quiet.on && list.length > 1) quiet.open({ k: 'result', open: id => this.set({ tab: 'dryrun', testSel: id }), list: list.map(t => { const r = this.results.get(t.id)!, s = r?.steps.find(x => x.ok === false); return { id: t.id, name: t.name, pass: !!r?.pass, at: s && `Step ${s.i + 1}, ${describeStep(t.steps[s.i])}: ${s.msg}` }; }) });
+  }
   hideFault(all: { target: string; mode: string; label: string }[]) { const c = all.filter(f => !['nuisance', 'jam'].includes(f.mode)), f = c[Math.floor(Math.random() * c.length)]; this.restart(); if (this.pr.safety) { const r = new StepRunner(this.sim, this.pr.safety.setup); while (!r.done && this.sim.t < 30) { this.sim.step(); r.tick(); } } this.sim.setFault(f.target, f.mode); this.sim.events = []; this.mystery = { ...f, solved: null }; this.running = true; this.emit(); }
 
   /* --------------------------------------------------------------- scope */

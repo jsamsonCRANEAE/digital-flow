@@ -1,0 +1,19 @@
+/* Porcelain, cobalt and copper: white glaze and brushwork blue by day, the same garden at night. */
+:root[data-quiet]{--bg:light-dark(#d2cabf,#12172a);--s1:light-dark(#fcfbf8,#1a2138);--s2:light-dark(#f0ece5,#232c49);--line:light-dark(#d5cbbd,#3a4669);--ink:light-dark(#101b3d,#eef1f9);--ink2:light-dark(#535b73,#aeb7cf);--grid:light-dark(#e8e2d8,#2a3452);--series:light-dark(#2450b4,#7fa2ff);--hot:light-dark(#1c3f9c,#f2a878);--inv:light-dark(#16317f,#f2a878);--invt:light-dark(#fff,#1a1210);--accent:light-dark(#9a4a1c,#f2a878)}
+[data-quiet] .top{background:light-dark(#142a6b,#0d1224)}[data-quiet] .top button,[data-quiet] .top select,[data-quiet] .top .menu>summary{border-color:#6f82bd}[data-quiet] .menu>div{background:#17224a;border-color:#6f82bd}[data-quiet] .menu p,[data-quiet] .menu small{color:#bcc6e4}
+[data-quiet] .tabs button[aria-selected=true]{border-color:light-dark(#b8622d,#f2a878)}[data-quiet] button,[data-quiet] input,[data-quiet] select,[data-quiet] .seg{border-radius:7px}[data-quiet] .seg button,[data-quiet] .tabs button,[data-quiet] .libp{border-radius:0}
+[data-quiet] .canvas{background-color:light-dark(#f8f6f1,#151c32)}
+.qm{display:flex;align-items:center;gap:7px}.qm i{width:10px;height:10px;border-radius:50%;border:2px solid #e09a6c}.qm.on i{background:#e09a6c}
+
+dialog.quiet{position:fixed;inset:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#8f867c;color:#fff;color-scheme:dark;overflow:hidden}
+dialog.quiet::backdrop{background:#8f867c}dialog.quiet[open]{animation:qin .9s ease-out}@keyframes qin{from{opacity:0}}
+.film,.film img,.film video{position:absolute;inset:0;width:100%;height:100%}.film img,.film video{object-fit:cover}
+.qsay{position:absolute;inset:auto 0 0;padding:140px max(20px,6vw) max(26px,env(safe-area-inset-bottom));text-align:center;display:grid;justify-items:center;gap:12px;background:linear-gradient(to top,#0e1530f0 0,#0e1530c4 45%,#0e153000)}
+.qsay h2{font-size:clamp(24px,3.4vw,40px);line-height:1.12;max-width:24ch}.qsay .ask{font-size:clamp(20px,2.1vw,28px);line-height:1.25;max-width:44ch}.qsay p{font-size:17px;margin:0;max-width:56ch}.qsay small{color:#d5dbec;max-width:72ch}.qsay .mid{justify-content:center;margin-top:4px}
+.qsay ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px}.qsay li span{display:block;color:#d5dbec;max-width:70ch}
+.quiet button{min-height:44px;padding:8px 18px;background:#0e153080;border-color:#ffffff80;color:#fff}.quiet button:hover{border-color:#fff}.quiet .seg{background:#0e153080;border-color:#ffffff80}.quiet .seg button{min-height:42px;padding:8px 14px;background:none;border-color:#ffffff50}.quiet button[aria-pressed=true]{background:#fff;color:#14203f}.quiet button.go{background:#f0a878;border-color:#f0a878;color:#1c110a;font-weight:600}.quiet :focus-visible{outline:3px solid #fff;outline-offset:2px}
+.quiet .shut{position:absolute;top:14px;right:14px;width:44px;padding:0}
+.beads{display:flex;gap:14px;list-style:none;margin:2px 0;padding:0}.beads li{width:13px;height:13px;border-radius:50%;border:2px solid #f0a878}.beads .on{background:#f0a878}.beads .now{box-shadow:0 0 0 4px #f0a87855}
+/* On a phone held upright the picture keeps more of its width, and fades into the night below it. */
+.film .current{object-position:57% 50%}@media (orientation:portrait){.film{inset:0 0 auto;height:72%}.film::after{content:"";position:absolute;inset:55% 0 -1px;background:linear-gradient(#0e153000,#0e1530)}dialog.quiet,dialog.quiet::backdrop{background:#0e1530}}
+@media (max-height:560px){.qsay{padding-top:60px;gap:8px}}

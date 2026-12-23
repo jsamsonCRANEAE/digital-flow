@@ -14,7 +14,7 @@ It is for control engineers, panel builders, test engineers and people learning 
 ```
 npm install
 npm run dev       # http://localhost:5173
-npm run build     # dist/index.html, one self-contained file that opens without a server
+npm run build     # dist/index.html opens without a server; keep dist/quiet beside it for the Quiet mode films
 npm test
 ```
 
@@ -56,6 +56,20 @@ It covers 120 V single-phase, 208Y/120 V and 480Y/277 V three-phase supplies, mo
 **Prices** come from AutomationDirect's own price sheets, with the date of each; ten, mostly CompactRIO, came from web searches and are marked. They are a budget, not a quote.
 
 **Assumptions to check:** the 24 V supply derates to half output between 50 and 70 °C; terminal temperature limits; contactor auxiliaries that stay open when a main contact welds (ask Fuji for the mirror-contact statement); and heater tuning, which suits the simulated zone only.
+
+## Quiet mode
+
+Panel building is slow, attentive work, and most wiring mistakes are attention mistakes. Quiet mode (the Quiet menu in the top bar) puts a calmer room around it. The look comes from the trade's own past, when wiring ran over porcelain knobs: white glaze, cobalt brushwork, bare copper and raked sand. The films, reflections and sand were modelled in code and rendered with Blender's Cycles; the scenes are in [art](art/README.md).
+
+| Moment | What happens |
+|---|---|
+| Settling in | A copper ring opens and closes on the sand at six breaths a minute (or five, or seven), for one, three or five minutes |
+| Building | The live panel wears glaze, cobalt and copper. Wire colours, labels, lamps and safety red, yellow, orange and green keep their real colours |
+| Switching the mains on | An open knife switch and four questions, one at a time, in the order 29 CFR 1910.333(b)(2)(v) puts them. The mains comes on when the blade is home. Switching off is never delayed, and neither is a recording |
+| Run all, passed | Current travels along a copper wire, with a question about what the tests did not ask |
+| Run all, failed | A broken knob is mended with copper, beside the name of the failing test and step |
+
+Esc leaves any of these. If your system asks for reduced motion, stills replace the films. Quiet mode is a practice aid and an aesthetic choice: it is not a safety procedure, and it makes no health claim.
 
 ## What you can do in Lab
 
@@ -150,6 +164,8 @@ src/projects/  example panels and their tests
 src/scene/     3D geometry, wire routing, rendering
 src/lab/       lab floor, flow simulation, chamber and shaker physics, checks, improvement studies
 src/ui/        panel application and shared pieces
+src/quiet/     Quiet mode: the porcelain look, films and pauses
+art/           Blender scenes that Quiet mode is rendered from
 bridge/        Modbus TCP and HTTP bridge
 tests/         closed-form circuit and queueing checks, example projects, fault sweep, bridge
 ```
