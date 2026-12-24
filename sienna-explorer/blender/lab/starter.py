@@ -85,7 +85,7 @@ b = thin(cast(b, .0012, .00005), 11500)
 rad = lambda q, r, a, b, n=28: cyl(tuple(polar(a, q, ZT)), tuple(polar(b, q, ZT)), r, n=n)                         # along a terminal, out from the switch axis
 body = faced(b, 'alu_rough', z_(O, 0, .0275, .0273, 80), z_(IO, 0, .0272, .0180, 64), z_(IO, 0, .0350, .00475, 32), z_(O, .02, .0378, .01858, 72), z_(O, .03, .06, .0150, 56), z_(O, .0405, .12, .0222, 88), z_(MO, 0, .0300, .0098, 48), z_(MO, .0294, .06, .0160, 72), box((0, .02, .0162), (.2, .2, .0200)), [z_(p, .0395, .06, .0085) for p in TIE],
              z_(MO, .0395, .12, .0374, 96), z_(MO, .0395, .0425, .0430, 96) ^ box((0, .0840, .0410), (.1200, .1000, .0100)), z_(MO, .0386, .11, .0300, 88), mot(turn([(.0195, .0368), (.0319, .0368), (.0319, .0380), (.0337, .0380), (.0337, .0400), (.0195, .0400)], n=96)), box((0, 0, .1120), (.09, .09, .0200)), rad(180, .0066, .015, .06), rad(270, .0066, .015, .06), rad(180, .0090, .015, .0217, 40), rad(270, .0090, .015, .0217, 40), cyl((-.0326, 0, ZT), (-.06, 0, ZT), .0200, n=40), box((0, -.0372, ZT), (.06, .0100, .0190)),
-             [z_(p, .02, .0378, .0026, 18) for p in SCR], n=8000, holes=[place(drilled(.006, .0132, .0032), (*p, .0395)) for p in TIE] + [place(drilled(.006, .0140, .0032), (*p, .0262), rot('x', 180)) for p in SCR] + [place(drilled(.005, .0056, .0028), (*p, .1020)) for p in LID])
+             [z_(p, .02, .0378, .0026, 18) for p in SCR], n=8000, holes=[tap_in(S, xf((*p, .0395)), .006, .0132) for p in TIE] + [tap_in(S, xf((*p, .0262), z=(0, 0, -1)), .006, .0140) for p in SCR] + [tap_in(S, xf((*p, .1020)), .005, .0056) for p in LID])
 
 # ---- inside the switch ----
 score = turn([(.0058, .0387), (.0117, .0387), (.0119, .0390), (.0119, .0407), (.0219, .0407), (.0219, .0445), (.0117, .0445), (.0117, .0595), (.0108, .0605), (.0058, .0605)], n=72)
@@ -207,7 +207,7 @@ hold = plate(soft(merge(disc(.0312, n=88) - disc(.0168, n=56), *[disc(.0035, pol
 hold += U([z_(polar(.0189, q), .1262, .1302, .0035, 24) for q in (90, 270)])
 well = lambda q: place(box((.0243, 0, .1206), (.0110, .0084, .0190)) - box((.0243, 0, .1195), (.0200, .00676, .0158)), (0, 0, 0), rot('z', q))
 hold += U([well(q) for q in BA if q not in BF])
-hold -= U([place(drilled(.004, .0080, .0036), (*polar(.0189, q), .1312)) for q in (90, 270)])
+hold -= U([tap_in(S, xf((*polar(.0189, q), .1312)), .004, .0080) for q in (90, 270)])
 POST = polar(.0236, -30)                                        # the coil of each brush spring, seen with its brush on +x
 post = lambda q: z_(polar(.0236, q - 30), .1160, .1304, .0016, 16)
 hold += U([post(q) for q in BA if q not in BF])
@@ -317,6 +317,8 @@ step(a, ['sta_bearing_clutch', 'sta_clutch_gear', 'sta_roller', 'sta_roller_spri
 step(a, ['sta_bearing', 'sta_seal'], 'Press the bearing and the seal out of the nose of the housing.', back='Press in a new seal and a new bearing.', tool='Press')
 step(a, ['sta_housing'], 'What is left is the drive housing.', back='Start with the bare drive housing.')
 
+mesh_up(__name__, only='sta_through_bolt sta_housing_screw sta_cover_screw sta_end_screw')
+in_mesh(sta_lead_nut=202, sta_terminal_nut=145)
 slim(a, .60, sta_armature=[.95, .48, .6, .7, .7, 1], sta_brush=1, sta_brush_field=1, sta_brush_spring=1, sta_through_bolt=.85, sta_housing_screw=.85, sta_bearing=1, sta_bearing_clutch=1, sta_switch_coil=[1, .5, .5], sta_pinion=1, sta_clutch_gear=1, sta_switch_body=1, sta_housing=1, sta_end_cover=1, sta_idler_pin=1)
 APART = {'sta_coil_link': 'four bars, each welded to the ends of the field coils; the coils hold them in place',
          **{'sta_bearing' + i: 'rings and shields' for i in ('_rear', '_motor')}, **{'sta_bearing' + i: 'rings and balls' for i in ('', '_clutch')}}

@@ -3310,8 +3310,7 @@
   "RM917E fits the exhaust cam of each bank before the intake cam, and takes the intake cam out first.",
   "The also field lists single pieces that belong to another unit file but move in the same step.",
   "The bolts field repeats fasteners from the brackets file where one bolt serves two steps (alternator and power steering pump bolts are loosened for the belt and removed later).",
-  "One hole in the front of the block, below the rear bank and about 128 mm to the rear of and 92.5 mm above the crank center: RM917E 14-61 marks an M10 stud there, while the oil pump bolts of RM1088E 14-23 (the 3MZ-FE) put its one 14 mm bolt there. The model has the bolt. The van settles it.",
-  "Simplified in the 3D model: many small screw holes (alternator, starter, steering pump, compressor) have a real cut thread only for the first five turns; deeper the hole is plain, so the screw's thread stands in its wall there. This saves size and changes nothing you can see. Which screw goes where, how far it goes in and its thread size are not simplified."
+  "One hole in the front of the block, below the rear bank and about 128 mm to the rear of and 92.5 mm above the crank center: RM917E 14-61 marks an M10 stud there, while the oil pump bolts of RM1088E 14-23 (the 3MZ-FE) put its one 14 mm bolt there. The model has the bolt. The van settles it."
  ],
  "units": {
   "pistons": [

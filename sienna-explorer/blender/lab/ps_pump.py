@@ -29,7 +29,7 @@ f = join(slathe([(.0060, -.0006), (.0330, -.0006), (.0330, .0085), (.0265, .0135
          [splate([p * .3, p * .9 + V(-p[1], p[0]) * .12, p * .9 - V(-p[1], p[0]) * .12], -.0006, .0095, 'xy', .0015) for p in H], sbox((0, .0290, .0212), (.052, .024, .0436), .005), sbox((-.001, .0265, .0330), (.030, .022, .0345), .005), scyl((-.0385 + DX, *FV), (.0474 + DX, *FV), .0150, None, .0020),
          sbox((-.0075, .0465, .0134), (.0405, .0118, .0270), .006), scyl((-.0385 + DX, *SENSE), (.0240, *SENSE), .0058, None, .0010), k=.0042)
 f = thin(cast(f, .0012, .00004), 14500).trim_by_plane((1, 0, 0), -.0459)
-rear_ = [place(drilled(.008, .0165 if n else .0130, .0065), (*p, 0), rot('x', 180)) for n, p in enumerate(M8)]          # the first ends short of the thread of the pressure union
+rear_ = [tap_in(S, xf((*p, 0), z=(0, 0, -1)), .008, .0165 if n else .0130) for n, p in enumerate(M8)]          # the first ends short of the thread of the pressure union
 f -= U(z_((0, 0), .0054, .06, .0113, 48), turn([(0, .0034), (.0068, .0034), (.0113, .0056), (0, .0056)], n=48), kids(KID, -.002, .0100), ext(soft(outline([(-.0085, .0275), (.0085, .0275), (.0085, .0405), (-.0085, .0405)]), .003), -.002, .0180, 'xy'), x_(-.0333, .03, .00725),
        cyl((-.0050, .0320, .0095), (-.0152, .0140, .0058), .0040, n=20),                                       # suction chamber to its near kidney; the far one is fed round the cam ring
        box((.00625, .0340, .0205), (.0075, .0080, .0070)),                                                      # surplus fluid falls back from the valve into the suction chamber
@@ -39,7 +39,7 @@ f -= U(z_((0, 0), .0054, .06, .0113, 48), turn([(0, .0034), (.0068, .0034), (.01
        [z_(p, -.002, .0062, .00205, 18) for p in PIN])
 fr = faced(f, 'alu_rough', box((0, 0, -.01), (.2, .2, .02)), z_((0, 0), .0587, .08, .0260, 56), z_((0, 0), .0507, .08, .0175, 56), z_((0, 0), -.01, .04, .0068, 40), turn([(.0189, .0591), (.0210, .0570), (.0210, .0591)], n=72), z_(H[1], .0277, .05, .0122), z_(H[3], .0277, .05, .0122), z_(H[5], TOP_, .05, .0118), [z_(p, -.01, .05, .0053, 24) for p in LONG],
            x_(.0465, .06, .0185), x_(.0280, .0298, .0105), x_(.0264, .0290, .00885), x_(.0445, .06, .0121), box((-.0075, .0615, .0134), (.07, .0200, .05)), y_(SU[0], .0395, .06, .0086), n=9500,
-           holes=[*rear_, place(drilled(.010, .0300, .0215), (*OWN, STOP)), place(thread(.022, .0015, -.0150, .0004, 26, inner=True), (.0447 + DX, *FV), frame((1, 0, 0))), place(drilled(.006, .0110, .0070), (SU[0] - .0205, .0515, SU[1]), frame((0, 1, 0)))])
+           holes=[*rear_, tap_in(S, xf((*OWN, STOP)), .010, .0300), place(thread(.022, .0015, -.0150, .0004, 26, inner=True), (.0447 + DX, *FV), frame((1, 0, 0))), tap_in(S, xf((SU[0] - .0205, .0515, SU[1]), z=(0, 1, 0)), .006, .0110)])
 fr += [(ball((.0233, *SENSE), .0015, 16), 'steel')]
 
 bush = turn([(.00875, .0081), (.0092, .0076), (.0108, .0076), (.0113, .0081), (.0113, .0495), (.0108, .0500), (.0092, .0500), (.00875, .0495)], n=56)
@@ -213,6 +213,8 @@ step(a, ['ps_front_bolt', 'ps_front_bracket'], 'Undo the bolt and take off the f
 step(a, ['ps_seal'], 'Tap the shaft seal out from inside. Do not hurt the bushing.', back='Press in a new seal, the right way round.', tool='Seal puller and hammer; press to fit', src=q + '19')
 step(a, ['ps_bushing', 'ps_front'], 'What is left is the front housing with its bushing.', back='Start with the front housing. Its bushing stays in.')
 
+mesh_up(__name__, only='ps_front_bolt ps_housing_bolt ps_housing_bolt_long ps_suction_bolt')
+in_mesh(ps_nut=146)
 slim(a, .72, ps_front=1, ps_rear=1, ps_front_bracket=1, ps_pulley=.7)
 linked(a, 'nut=pulley_nut pulley shaft seal=oil_seal front_bolt=bracket_front_bolt front_bracket=bracket_front bushing=housing_front front=housing_front pin=straight_pin rotor vane snap=snap_ring cam=cam_ring side=side_plate oring_large wave=wave_washer oring_small gasket rear=housing_rear housing_bolt housing_bolt_long=housing_bolt rear_bracket=bracket_rear long_bolt=bracket_long_bolt switch=pressure_switch union=pressure_union oring_union=pressure_oring valve=flow_valve spring=flow_spring suction_bolt suction=suction_union oring_suction=suction_oring')
 

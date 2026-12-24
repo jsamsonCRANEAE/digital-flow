@@ -9,7 +9,7 @@ from acc_tools import *
 
 K = 1.044
 U1 = 1 / K                                                      # one true unit: .0060 * U1 comes out at 6 mm
-S = xf((-.3033, .4124 + PDY, .4436), R=FY) @ np.diag([K, K, K, 1.])                      # from the front view in RM915E 14-141, good to about 3 mm, turned back by the 16 degrees that the engine leans in the car; within those 3 mm it stands 1.5 mm forward and 2.6 mm up of the reading, to clear the shelf of the oil pan. Belt grooves in line with the wide belt
+S = xf((-.3073, .4124 + PDY, .4436), R=FY) @ np.diag([K, K, K, 1.])                      # from the front view in RM915E 14-141, good to about 3 mm, turned back by the 16 degrees that the engine leans in the car; the 4 mm by which two listed belts ask it to stand further from the crankshaft are in it, and it stands 2.6 mm up of the reading, to clear the shelf of the oil pan. Belt grooves in line with the wide belt
 at = lambda p=(0, 0, 0), a=0.: S @ xf(p, R=rot('z', a))
 mv = lambda dz=0., dx=0., dy=0.: S[:3, :3] @ V(dx, dy, dz)
 tru = lambda m: m.scale([U1] * 3)                               # a cutter of standard size for something drawn
@@ -23,7 +23,7 @@ def L(i, name, asm_, geo, at_, true=0, **o):
     _reg(i, name, asm_, geo if true else [(m.scale([K] * 3), *w) for m, *w in (geo if isinstance(geo, list) else [geo])], P, **o)
 
 
-asm(a, 'Air conditioning compressor', 'Squeezes the refrigerant for the air conditioning. A magnetic clutch joins it to the belt only when it is needed.', unit=True, note='The outside, the clutch and the order follow Toyota’s pages for this engine. 177 cc and the pulley of 120.65 mm come from sellers’ listings. The scale comes from Toyota’s view of the engine from the belt end, where the rims of the pulley are 126 mm across; that the listing means the width over the ribs is an inference, and a caliper over rims and ribs settles it. All other sizes are scaled from Toyota’s side views. Toyota does not open the compressor itself: its inside is drawn as this Denso type is built, with sizes by eye.')
+asm(a, 'Air conditioning compressor', 'Squeezes the refrigerant for the air conditioning. A magnetic clutch joins it to the belt only when it is needed.', unit=True, note='The outside, the clutch and the order follow Toyota’s pages for this engine. 177 cc and the pulley of 120.65 mm come from sellers’ listings. The scale comes from Toyota’s view of the engine from the belt end, where the rims of the pulley are 126 mm across; that the listing means the width over the ribs is an inference, and a caliper over rims and ribs settles it. Its place is read from the same view, but its distance from the crankshaft was made 2 percent, 4 mm, larger, because two listed belts ask for it (their lengths come from search excerpts); the number printed on the van’s belt settles it. All other sizes are scaled from Toyota’s side views. Toyota does not open the compressor itself: its inside is drawn as this Denso type is built, with sizes by eye.')
 
 FH, J1, J1B, J2, J2B, END = -.0200, -.0403, -.0429, -.1350, -.1376, -.1595                                                   # front face, joints on either side of the two valve packs, rear end
 C, HL = (J1B + J2) / 2, (J1B - J2) / 2                          # joint of the two cylinder blocks, length of each
@@ -111,7 +111,7 @@ def bored(s, own, cuts, holes):
 
 
 f1 = join(slathe([(0, C - .002), (.0487, C - .002), (.0487, -.0675), (.0474, -.0655), (.0474, -.0497), (.0490, -.0480), (.0490, J1B + .002), (0, J1B + .002)], r=.0008), lug('top_front'), lug('low_front'), k=.0030)
-front = bored(1, f1, [*ends('top_front'), *ends('low_front'), box((0, .0745, -.0697), (.10, .02, .05))], [put(tru(drilled(.005, .0058, .0030)), xf((0, .0645, -.0685), z=(0, 1, 0)))])
+front = bored(1, f1, [*ends('top_front'), *ends('low_front'), box((0, .0745, -.0697), (.10, .02, .05))], [tap_in(S, xf((0, .0645, -.0685), z=(0, 1, 0)), .005, .0058)])
 BO = [(.0128, -.1071), (-.0145, -.0996)]                        # bolts of the plug bracket under the rear block: x, z, read from I30363
 f2 = join(slathe([(0, J2 - .002), (.0487, J2 - .002), (.0487, C + .002), (0, C + .002)], r=.0008), sbox((-.0080, .0500, -.1110), (.0240, .0340, .0420), .0015), splate([(-.0225, -.0125), (.0225, -.0125), (.0225, .0125), (-.0225, .0125)], -.030, .0008, 'xy', .006).at(FL[:3, 3], FL[:3, :3]), [splate([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], -.026, .0008, 'xy', .004).at(DP[:3, 3], DP[:3, :3]) for x0, x1, y0, y1 in ((-.0225, .0168, -.0130, .0040), (-.0075, .0128, 0, .0210))],
           scyl((0, -.030, -.1036), (0, -.0545, -.1036), .0105, None, .001), [scyl((x, -.030, z), (x, -.0565, z), .0072, None, .001) for x, z in BO], k=.0035)
@@ -119,14 +119,14 @@ PORT, PSTUD = (.0073, -.0036), (.0055, .0138)                    # on the discha
 rear = bored(-1, f2, [put(box((0, 0, .01), (.06, .06, .02)), FL), put(z_((0, 0), -.0165, .01, .0085, 36), FL), cyl(polar(.0490, 62, -.1105), polar(.0350, 62, -.1000), .0055, n=24), put(box((0, .0065, .01), (.05, .0370, .02)), DP), put(turn([(0, -.0085), (.0055, -.0085), (.0055, -.0040), (.0072, -.0036), (.0078, -.0030), (.0078, .001), (0, .001)], (*PORT, 0), (0, 0, 1), 36), DP), cyl(polar(.0505, 43, -.1050), polar(GR, GA, -.0990), .0021, n=18),
                       put(z_((-.0103, -.0032), -.0050, .01, .0020, 16), DP), cyl((0, -.0472, -.1036), (0, -.07, -.1036), .0065, n=32), cyl((0, -.0545, -.1036), (0, -.07, -.1036), .0088, n=40), [box((x, -.0665, z), (.016, .02, .016)) for x, z in BO],
                       turn([(.0460, C + .001), (.0476, C + .001), (.0476, C - .0013), (.0460, C - .0013)], n=80)],
-             [put(tru(drilled(.006, .0150, .0032)), FL @ xf((s * .0172, 0, 0))) for s in (-1, 1)] + [put(tru(drilled(.006, .0092, .0032)), DP @ xf((*PSTUD, 0)))] + [put(tru(drilled(.006, .0130, .0032)), xf((x, -.0565, z), z=(0, -1, 0))) for x, z in BO])
+             [tap_in(S, FL @ xf((s * .0172, 0, 0)), .006, .0150) for s in (-1, 1)] + [tap_in(S, DP @ xf((*PSTUD, 0)), .006, .0092)] + [tap_in(S, xf((x, -.0565, z), z=(0, -1, 0)), .006, .0130) for x, z in BO])
 
 # rear housing
 ZR = (326 - 1337) * .1535 / 1000                                 # relief valve, read from I30363
 r = join(slathe([(0, END), (.0400, END), (.0470, END + .0050), (.0487, END + .0110), (.0487, J2B + .002), (0, J2B + .002)], r=.0020), lug('top_rear', .0165), lug('low_rear', .0180), [scyl((*polar(BB - .0025, q), END - .0010), (*polar(BB - .0025, q), END + .006), .0062, None, .001) for q in AB], scyl((0, -.030, ZR), (0, -.0560, ZR), .0086, None, .001), k=.0030)
 r = cast(r, .0008, .00003)
 r -= U([chamber(J2B, -1, .0140, CS.square([.0170, .0180], True).translate([0, -.0370])), cyl((.0027, -.0480, -.1530), (.0027, -.0200, -.1480), .0014, n=16), box((0, .0490, -.1495), (.0250, .0075, .05)), box((-.0087, -.0660, -.1565), (.0387, .0260, .0174)), turn([(0, END - .01), (.0135, END - .01), (.0135, END + .0020), (0, END + .0035)], n=48)])
-rr = faced(r, 'alu_rough', z_((0, 0), J2B, J2B + .02, .0493, 96), ends('top_rear'), ends('low_rear'), turn([(.0460, J2B + .001), (.0476, J2B + .001), (.0476, J2B - .0013), (.0460, J2B - .0013)], n=80), box((-.0087, -.0760, -.1565), (.0387, .0400, .0174)), n=22000, holes=[put(tru(drilled(.010, .0103, .0050)), xf((0, -.0560, ZR), z=(0, -1, 0)))] + [put(tru(drilled(.006, .0180, .0032)), xf((*polar(BB, q), J2B))) for q in AB])
+rr = faced(r, 'alu_rough', z_((0, 0), J2B, J2B + .02, .0493, 96), ends('top_rear'), ends('low_rear'), turn([(.0460, J2B + .001), (.0476, J2B + .001), (.0476, J2B - .0013), (.0460, J2B - .0013)], n=80), box((-.0087, -.0760, -.1565), (.0387, .0400, .0174)), n=22000, holes=[tap_in(S, xf((0, -.0560, ZR), z=(0, -1, 0)), .010, .0103)] + [tap_in(S, xf((*polar(BB, q), J2B)), .006, .0180) for q in AB])
 
 # valve packs, drawn from the cylinder side outward with bolt 0 along +x
 hol = [disc(BH, polar(BB, 72 * i), 24) for i in range(5)] + [disc(.0024, polar(GR, s * (A0 - GA)), 18) for s in (-1, 1)]      # the same sheets serve both ends, so the gallery's hole is there twice
@@ -145,7 +145,7 @@ PACK = [at((0, 0, J1B), A0), S @ xf((0, 0, J2), z=(0, 0, -1), x=polar(1, A0, 0))
 # running gear
 swash = turn([(0, -.0050 * U1), (.0367, -.0050 * U1), (.0372, -.0045 * U1), (.0372, .0045 * U1), (.0367, .0050 * U1), (0, .0050 * U1)], n=96).rotate([0, math.degrees(-TILT), 0]) + turn([(0, -HB), (.0126, -HB), (.0130, .0004 - HB), (.0130, HB - .0004), (.0126, HB), (0, HB)], n=56)
 swash -= z_((0, 0), -.03, .03, .0070 * U1, 48)
-shaft = turn([(0, -.1340), (.0063 * U1, -.1340), (.0070 * U1, -.1333), (.0070 * U1, .0024), (.0064 * U1, .0030), (0, .0030)], n=48) + (ext(splined(.0060 * U1, 20, .0006 * U1), .0025, .0150, 'xy') ^ turn([(0, 0), (.0062 * U1, 0), (.0062 * U1, .0144), (.0055 * U1, .0150), (0, .0150)], n=40)) - put(tru(drilled(.006, .0160, .0140)), xf((0, 0, .0150)))
+shaft = turn([(0, -.1340), (.0063 * U1, -.1340), (.0070 * U1, -.1333), (.0070 * U1, .0024), (.0064 * U1, .0030), (0, .0030)], n=48) + (ext(splined(.0060 * U1, 20, .0006 * U1), .0025, .0150, 'xy') ^ turn([(0, 0), (.0062 * U1, 0), (.0062 * U1, .0144), (.0055 * U1, .0150), (0, .0150)], n=40)) - tap_in(S, xf((0, 0, .0150)), .006, .0160)
 RS = .0085                                                      # both shoes of a piston lie on one ball of this radius
 shoe = turn([(.0010, 0), (.0064, 0), (.00675, .0003)] + [(RS * math.cos(q), RS * math.sin(q) - .0050) for q in np.linspace(math.asin(.0057 / RS), math.asin(.0083 / RS), 8)] + [(.0010, .0032)], n=36)
 p_ = z_((0, 0), -PH, PH, BR - .00012, 56) ^ turn([(0, -PH), (.0153, -PH), (BR, .00065 - PH), (BR, PH - .00065), (.0153, PH), (0, PH)], n=56)
@@ -160,16 +160,18 @@ thrust = [(turn([(.0078, 0), (.0132, 0), (.0132, .0012), (.0078, .0012)], n=48) 
 
 # suction elbow
 NH = V(.040, .020, -.006) / np.linalg.norm([.040, .020, -.006])                                      # which way its head faces
-E2, LH = V(.0320, .1155, -.1536), V(.64, .74, -.22) / np.linalg.norm([.64, .74, -.22])               # middle of the opening, and the slope of the long head. Both from I31774 (seen askew) and the top view E58517; how far forward it stands is read off the top view, which is square on
+E2 = V(.0320, .1155, -.1536) + V(.0020, -.0105, -.0075) * U1           # middle of the opening. From I31774 (seen askew) and the top view E58517; how far forward it stands is read off the top view, which is square on. Then moved, within what those slanted views allow, until it clears the rear cover of the alternator
+LH = E2 - V(0, .0775, -.1460)                                          # the slope of the long head: up from here, just over the rear upper ear
+LH /= np.linalg.norm(LH)
 OS = V(-.0075, .0140, .0075) - NH * (V(-.0075, .0140, .0075) @ NH)                                   # from the opening to the stud
-P0, JN = W2 * .0700 + V(0, 0, -.1130), V(.0090, .0930, -.1410)
+P0, JN = W2 * .0700 + V(0, 0, -.1130), V(.0110, .0880, -.1400)
 HD, BX = xf(E2, z=NH, x=OS), xf(E2, z=LH, x=OS)
 way = catmull([tuple(W2 * .0600 + V(0, 0, -.1130)), tuple(P0), tuple((P0 + JN) / 2), tuple(JN), tuple((JN + E2) / 2), tuple(E2 - NH * .0080), tuple(E2 + NH * .01)], 12)
 hull_ = CS.batch_hull([disc(.0112, n=36), disc(.0085, (float(OS @ BX[:3, 0]), 0), 28)]).to_polygons()[0]
-el = join(splate([tuple(q) for q in CS.batch_hull([disc(.0080, (s * .0172, 0), 20) for s in (-1, 1)] + [disc(.0124, (0, 0), 36)]).to_polygons()[0]], .0002, .0080, 'xy', .0014).at(FL[:3, 3], FL[:3, :3]), stube(way[3:48], .0096, smooth=False), splate([tuple(q) for q in hull_], -.0520, .0150, 'xy', .0050).at(BX[:3, 3], BX[:3, :3]), k=.0040)
+el = join(splate([tuple(q) for q in CS.batch_hull([disc(.0080, (s * .0172, 0), 20) for s in (-1, 1)] + [disc(.0124, (0, 0), 36)]).to_polygons()[0]], .0002, .0080, 'xy', .0014).at(FL[:3, 3], FL[:3, :3]), stube(way[3:48], .0096, smooth=False), splate([tuple(q) for q in hull_], -.0480, .0150, 'xy', .0050).at(BX[:3, 3], BX[:3, :3]), k=.0040)
 el = cast(el, .0008, .00003)
 el -= pipe(way, .0066, 20, smooth=False)
-el = faced(el, 'alu_rough', put(box((0, 0, -.0096), (.08, .08, .02)), FL), put(turn([(.0080, -.001), (.0104, -.001), (.0104, .0014), (.0080, .0014)], n=40), FL), [put(z_((s * .0172, 0), -.01, .02, .0034, 20), FL) for s in (-1, 1)], [put(z_((s * .0172, 0), .0068 * U1, .025, .0062, 24), FL) for s in (-1, 1)], put(box((0, 0, .0100), (.08, .08, .02)), HD), put(z_((0, 0), -.0080, .01, .0085, 32), HD), n=16000, holes=[put(tru(drilled(.006, .0120, .0032)), HD @ xf((np.linalg.norm(OS), 0, 0)))])
+el = faced(el, 'alu_rough', put(box((0, 0, -.0096), (.08, .08, .02)), FL), put(turn([(.0080, -.001), (.0104, -.001), (.0104, .0014), (.0080, .0014)], n=40), FL), [put(z_((s * .0172, 0), -.01, .02, .0034, 20), FL) for s in (-1, 1)], [put(z_((s * .0172, 0), .0068 * U1, .025, .0052, 24), FL) for s in (-1, 1)], put(box((0, 0, .0100), (.08, .08, .02)), HD), put(z_((0, 0), -.0080, .01, .0085, 32), HD), n=16000, holes=[tap_in(S, HD @ xf((np.linalg.norm(OS), 0, 0)), .006, .0120)])
 stud6 = stud(.006, .0084, .0030, .0150, n=16) + turn([(0, .0178), (.0022, .0178), (.0022, .0228), (.0014, .0240), (0, .0240)], n=20)      # stands out 24 mm, with a smooth nose
 
 # plug bracket and wiring under the rear block; outline read from I30363 (z, x)
@@ -203,7 +205,7 @@ wbr += slope(.0176, .0651, .0278, .0651, -.0767, -.0880) + slope(.0278, .0651, .
 ew = [(place(plate(merge(disc(.0052, n=28), CS.square([.0042, .0090], True).translate([0, -.0070])) - disc(.0028, n=20), 0, .0009, .0002), (0, .0657, -.0685), np.column_stack([(0, 0, 1), (1, 0, 0), (0, 1, 0)])), 'steel'), (cyl((-.0095, .0679, -.0685), (-.0155, .0679, -.0685), .0021, n=16), 'steel'), (pipe(catmull([(-.0150, .0679, -.0685), (-.0186, .0680, -.0682), (-.0196, .0682, -.0650), (-.0178, .0682, -.0605), (-.0142, .0681, -.0562)], 5), .0013, 8), 'black')]
 relief = [(U(thread(.010, .00125, 0, .0090, 20), cyl((0, 0, .0085), (0, 0, .0150), .0070 / math.cos(math.pi / 6), n=6) ^ turn([(0, .0085), (.0082, .0085), (.0082, .0143), (.0070, .0150), (0, .0150)], n=36)) + turn([(0, .0145), (.0055, .0145), (.0055, .0195), (.0048, .0202), (0, .0202)], n=32) - turn([(0, .0185), (.0036, .0185), (.0036, .03), (0, .03)], n=24), 'aged'), (oring(.0062, .0009, n=36, k=10).translate([0, 0, .0072]), 'rubber')]
 
-OPEN = 'Open point: as drawn from Toyota’s views it reaches about 11 mm into the rear cover of the alternator above. Toyota gives no length for the alternator, so neither was moved to make it fit. A photo of the engine would settle it.'
+OPEN = 'Open point: Toyota’s slanted views put the head 3 to 11 mm lower than it was first read. It is drawn 10.5 mm lower, 7.5 mm nearer to the gearbox and 2 mm further forward than that, about the least that leaves a gap to the rear cover of the alternator, 1.6 mm. A photo of the van between hose elbow and alternator, with a ruler, settles it.'
 E58, I30 = 'Scaled from Toyota’s side views: ', 'Not shown by Toyota. Drawn as this type is built, sizes by eye.'
 M = lambda dz, dx=0., dy=0.: dict(out=mv(dz, dx, dy))
 L('ac_wire_screw', 'Bracket screw', a, (screwbolt(.005, .0075, head='pan', n=18), 'steel'), S @ xf((0, .0666, -.0685), z=(0, 1, 0)), out=mv(-.040, 0, .066), via=[mv(0, 0, .066)], thread=(.005, .0008, .0053), fits='ac_front_cylinder', true=1, fn='Holds the bracket and the earth wire.', note='Place read from Toyota’s view. Size by eye.')
@@ -222,7 +224,7 @@ L('ac_rotor_bearing', 'Pulley bearing', a, bearing(.0175, .0262, .0190, shield=T
 L('ac_coil_ring', 'Coil snap ring', a, (snapring(.0191, .0030, .0014, gap=34, ears=.0022), 'steel'), at((0, 0, -.0154), 40), **M(.100), flex='ac_front_housing', fits='ac_front_housing', fn='Keeps the coil on the nose.', note='Shape from Toyota’s drawing, size by eye.')
 L('ac_coil', 'Clutch coil', a, coil, S, **M(.072), src='der', fits='ac_front_housing', flex='ac_harness', fn='Electromagnet. The winding is cast in resin inside a steel ring.', note=E58 + '101 mm across. The punched back plate and its locating pin follow Toyota’s drawing by eye.')
 L('ac_elbow_bolt', 'Elbow bolt', a, (screwbolt(.006, .0180, head='cap', n=20), 'dark_steel'), [S @ FL @ xf((s * .0172, 0, .0068 * U1)) for s in (-1, 1)], out=mv(-.245, *(W2 * .062)[:2]), via=[mv(0, *(W2 * .062)[:2])], thread=(.006, .001, .0112), fits='ac_rear_cylinder', src='der', true=1, fn='Two bolts hold the suction elbow.', note='Hexagon socket and spacing read from Toyota’s views. Length by eye.')
-L('ac_elbow', 'Suction elbow', a, el, S, out=mv(-.245, *(W2 * .036)[:2]), via=[mv(0, *(W2 * .036)[:2])], fn='The hose with the cold gas joins here.', note='Lean, long sloping head and pipe are scaled from RM915E 55-41, a view at an angle, good to about 3 mm. The bore and the walls are by eye. ' + OPEN)
+L('ac_elbow', 'Suction elbow', a, el, S, out=mv(-.245, *(W2 * .036)[:2]), via=[mv(0, *(W2 * .036)[:2])], fn='The hose with the cold gas joins here.', note='Lean, long sloping head and pipe are scaled from RM915E 55-41, a view at an angle: the shape is good to about 3 mm, the place of the head only to about 10. The bore and the walls are by eye. ' + OPEN)
 L('ac_elbow_oring', 'Elbow O-ring', a, (oring(.0092, .00095, n=48, k=12).translate([0, 0, -.0002]), 'rubber'), S @ FL, out=mv(-.245, *(W2 * .016)[:2]), via=[mv(0, *(W2 * .016)[:2])], fits='ac_elbow ac_rear_cylinder', fn='Seals the elbow.', note='Not shown by Toyota. Size by eye.')
 L('ac_port_stud', 'Hose stud', a, (stud6, 'steel'), [S @ DP @ xf((*PSTUD, 0)), S @ HD @ xf((np.linalg.norm(OS), 0, 0))], out=[mv(-.245, *(DI * .040)[:2]), mv(-.245, *(W2 * .036 + NH * .030)[:2])], via=[[mv(0, *(DI * .040)[:2]), mv(0, *(W2 * .036 + NH * .030)[:2])]], thread=(.006, .001, .0084), fits='ac_rear_cylinder ac_elbow', true=1, fn='A nut on it holds the hose flange.', note='The hose nuts take 9.8 N·m. It stands out 24 mm and ends in a smooth nose, scaled from RM915E 55-41. Thread by eye. ' + OPEN)
 L('ac_relief', 'Pressure relief valve', a, relief, S @ xf((0, -.0560 + .0090 * U1, ZR), z=(0, -1, 0), x=(1, 0, 0)), out=mv(-.325, 0, -.045), via=[mv(0, 0, -.045)], thread=(.010, .00125, .0080), fits='ac_rear_housing', src='est', true=1, fn='Opens by itself if the pressure gets too high.', note='Place read from Toyota’s view from below. Size by eye.')
@@ -276,6 +278,7 @@ step(a, ['ac_front_cylinder', ('ac_needle', [0])], 'Lift off the front cylinder 
 step(a, [('ac_suction_reed', [0]), ('ac_valve_plate', [0]), ('ac_discharge_reed', [0]), ('ac_valve_gasket', [0]), ('ac_housing_oring', [0])], 'Lift off the front valve plate with its sheets, gasket and O-ring.', back='Lay O-ring, gasket, outlet valve sheet, valve plate and inlet valve sheet on the front housing.', apart=True)
 step(a, ['ac_front_housing'], 'What is left is the front housing.', back='Start with the bare front housing.')
 
+mesh_up(__name__, only='ac_wire_screw ac_elbow_bolt ac_port_stud ac_plug_bolt ac_relief ac_through_bolt ac_hub_bolt')
 slim(a, .55, ac_rear_housing=1, ac_rear_cylinder=1, ac_front_cylinder=1, ac_front_housing=1, ac_elbow=1, ac_valve_gasket=.8, ac_suction_reed=1, ac_discharge_reed=1, ac_valve_plate=.55, ac_rotor_bearing=.8, ac_shoe=1, ac_piston=.8, ac_shaft=1, ac_swash=1, ac_needle=1, ac_thrust=1, ac_elbow_bolt=.7, ac_hub_bolt=.6, ac_harness=[.8, 1, .4, .8, .4], ac_port_stud=.5)
 APART = {'ac_rotor_bearing': 'rings and shields', 'ac_needle': 'a shell and its needles', 'ac_thrust': 'two washers and the needles between them'}
 linked(a, 'wire_screw wire_bracket earth_wire hub_bolt=clutch_bolt hub=clutch_hub washer=clutch_washer rotor=clutch_rotor rotor_bearing=clutch_rotor rotor_ring=rotor_snap_ring coil coil_ring=coil_snap_ring front_housing=compressor_body front_cylinder=compressor_body rear_cylinder=compressor_body rear_housing=compressor_body through_bolt=compressor_body elbow=compressor_body')

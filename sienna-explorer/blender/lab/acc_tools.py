@@ -1,6 +1,8 @@
 """Shared by the accessory modules: bevelled plates, machined skins, wire bundles, springs. No assemblies of its own."""
 from kit import *
 import core
+from core import mesh_up
+from fittings import stepped
 
 PDY, TDY = getattr(core, 'PDY', 0.), getattr(core, 'TDY', 0.)     # how much further out Toyota's belt planes lie than the van model's: accessory belts, timing belt
 
@@ -98,6 +100,20 @@ def slim(asm, k, **own):
         if p['asm'] == asm and not p.get('same') and (i in own or sum(m.num_tri() for m, _ in p['geo']) > 1500):
             w = own.get(i, k)
             p['geo'] = [q for j, g in enumerate(p['geo']) for q in lean([g], w[j] if isinstance(w, list) else w)]
+
+
+def tap_in(W, T, d, deep, **o):
+    """Cutter for a tapped hole in its place T of a unit that stands at W in the van, threaded all the way down and in step with every screw core.mesh_up turns. T's own z is the way out. A unit drawn to another scale gets the hole in true millimeters."""
+    Q = W @ T
+    Q[:3, :3] /= np.linalg.norm(Q[:3, 2])
+    return put(stepped(Q, d, deep, **o), np.linalg.inv(W))
+
+
+def in_mesh(**deg):
+    """Turns screws, studs and nuts about their own axis by so many degrees (a list: one for each copy), until the thread runs in step with the one it sits in. The angles are measured: the turn at which the two share the least metal."""
+    for i, q in deg.items():
+        p = PIECE[i]
+        p['at'] = [T @ xf(R=rot('z', g)) for T, g in zip(p['at'], q if isinstance(q, list) else [q] * len(p['at']))]
 
 
 def grown(c, e):
