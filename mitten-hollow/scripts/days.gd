@@ -5,11 +5,11 @@ extends Node
 
 ## flakes and their slow swell, overcast, wind, where the haze begins and ends, how big the flakes are
 const SKY := {
-	"soft": {"name": "Soft snowfall", "flakes": 0.45, "swell": 0.30, "cloud": 0.0, "wind": 0.0, "near": 40.0, "far": 330.0, "big": 1.0},
-	"clear": {"name": "Bright and still", "flakes": 0.07, "swell": 0.05, "cloud": 0.0, "blue": 0.55, "wind": 0.0, "near": 90.0, "far": 620.0, "big": 1.0},
-	"thick": {"name": "Big, fat flakes", "flakes": 1.0, "swell": 0.0, "cloud": 0.62, "wind": 0.0, "near": 16.0, "far": 150.0, "big": 2.3},
-	"mist": {"name": "Frosty mist", "flakes": 0.16, "swell": 0.08, "cloud": 0.42, "wind": 0.0, "near": 5.0, "far": 72.0, "big": 0.9},
-	"wind": {"name": "A blustery day", "flakes": 0.85, "swell": 0.10, "cloud": 0.22, "wind": 3.2, "near": 32.0, "far": 260.0, "big": 1.05},
+	"soft": {"name": "Soft snowfall", "flakes": 0.45, "swell": 0.30, "cloud": 0.0, "wind": 0.0, "mist": 0.18, "near": 40.0, "far": 330.0, "big": 1.0},
+	"clear": {"name": "Bright and still", "flakes": 0.07, "swell": 0.05, "cloud": 0.0, "blue": 0.55, "wind": 0.0, "mist": 0.06, "near": 90.0, "far": 620.0, "big": 1.0},
+	"thick": {"name": "Big, fat flakes", "flakes": 1.0, "swell": 0.0, "cloud": 0.62, "wind": 0.0, "mist": 0.25, "near": 16.0, "far": 150.0, "big": 2.3},
+	"mist": {"name": "Frosty mist", "flakes": 0.16, "swell": 0.08, "cloud": 0.42, "wind": 0.0, "mist": 1.0, "near": 5.0, "far": 72.0, "big": 0.9},
+	"wind": {"name": "A blustery day", "flakes": 0.85, "swell": 0.10, "cloud": 0.22, "wind": 3.2, "mist": 0.40, "near": 32.0, "far": 260.0, "big": 1.05},
 }
 const FORECAST := {
 	"soft": "Juniper says tomorrow will be soft and snowy.", "clear": "Bram's knee says tomorrow will be bright and still.",
@@ -215,10 +215,10 @@ func out_yaw() -> float: return G.yaw_of(home.basis.z)
 
 func _mailbox() -> void:
 	var p := home * Vector3(1.95, 0, 4.4); var m := MK.new(); var red := Color("d9534a")
-	m.cyl(Vector3(0, 0, 0), Vector3(0, 0.82, 0), 0.05, 0.045, World.LOG, 8); m.box(Transform3D(Basis(), Vector3(0, 0.94, 0)), Vector3(0.15, 0.12, 0.23), 0.05, red); m.cyl(Vector3(0, 1.0, -0.22), Vector3(0, 1.0, 0.22), 0.15, 0.15, red, 14)
+	m.of(MK.WOOD).cyl(Vector3(0, 0, 0), Vector3(0, 0.82, 0), 0.05, 0.045, World.LOG, 8); m.of(MK.GLAZE).box(Transform3D(Basis(), Vector3(0, 0.94, 0)), Vector3(0.15, 0.12, 0.23), 0.05, red); m.cyl(Vector3(0, 1.0, -0.22), Vector3(0, 1.0, 0.22), 0.15, 0.15, red, 14)
 	m.box(Transform3D(Basis(), Vector3(0, 1.17, 0)), Vector3(0.15, 0.05, 0.22), 0.05, G.SNOW); m.box(Transform3D(Basis(), Vector3(0, 0.96, 0.235)), Vector3(0.09, 0.07, 0.012), 0.01, Color("fff3df"))
 	var n3 := m.cubes(0.04, G.soft_mat); n3.transform = Transform3D(home.basis, G.world.at(p.x, p.z)); add_child(n3); G.world.circle(p.x, p.z, 0.16, 1.2)
-	flag = Node3D.new(); flag.position = Vector3(0.18, 1.0, -0.10); n3.add_child(flag); var f := MK.new(); f.box(Transform3D(Basis(), Vector3(0, 0.15, 0)), Vector3(0.018, 0.16, 0.022), 0.01, Color("f0c050")); f.box(Transform3D(Basis(), Vector3(0, 0.27, 0.07)), Vector3(0.018, 0.06, 0.08), 0.01, Color("f0c050")); flag.add_child(f.cubes(0.03, G.soft_mat))
+	flag = Node3D.new(); flag.position = Vector3(0.18, 1.0, -0.10); n3.add_child(flag); var f := MK.new().of(MK.BRASS); f.box(Transform3D(Basis(), Vector3(0, 0.15, 0)), Vector3(0.018, 0.16, 0.022), 0.01, Color("f0c050")); f.box(Transform3D(Basis(), Vector3(0, 0.27, 0.07)), Vector3(0.018, 0.06, 0.08), 0.01, Color("f0c050")); flag.add_child(f.cubes(0.03, G.soft_mat))
 	flag.rotation.x = 1.5
 
 ## Somewhere open near c: flat, off the ice, clear of anything solid, and not in the way of the fire or the door.
@@ -255,7 +255,7 @@ func place(again := false) -> void:
 			gift_at = open_spot(c + Vector2(side * 3.4, -2.0), 0.8); var m := MK.new(); for q: Array in [[0.0, 0.21, 6], [0.15, 0.12, 3], [0.29, 0.0, 1]]: for k in q[2]: var a: float = k * TAU / q[2] + q[0] * 4.0; m.ball(Vector3(cos(a) * q[1], 0.09 + q[0], sin(a) * q[1]), Vector3.ONE * 0.105, G.SNOW.darkened(0.03 * (k % 2)), 10)
 			_prop(m, 0.035, r.randf() * TAU)
 		"cocoa":
-			gift_at = open_spot(c + Vector2(side * 2.6, -1.2), 0.7); var m := MK.new(); m.cyl(Vector3(0, 0, 0), Vector3(0, 0.32, 0), 0.19, 0.17, World.LOG2, 12); m.cyl(Vector3(0, 0.32, 0), Vector3(0, 0.50, 0), 0.075, 0.085, Color("d9534a"), 12); m.torus(Vector3(0.10, 0.41, 0), 0.045, 0.016, Color("d9534a"), 10, 5, 0, 0, Vector3(PI / 2, 0, 0)); m.ball(Vector3(0, 0.50, 0), Vector3(0.07, 0.025, 0.07), Color("fff3df"), 9)
+			gift_at = open_spot(c + Vector2(side * 2.6, -1.2), 0.7); var m := MK.new(); m.of(MK.WOOD).cyl(Vector3(0, 0, 0), Vector3(0, 0.32, 0), 0.19, 0.17, World.LOG2, 12); m.of(MK.GLAZE).cyl(Vector3(0, 0.32, 0), Vector3(0, 0.50, 0), 0.075, 0.085, Color("d9534a"), 12); m.torus(Vector3(0.10, 0.41, 0), 0.045, 0.016, Color("d9534a"), 10, 5, 0, 0, Vector3(PI / 2, 0, 0)); m.ball(Vector3(0, 0.50, 0), Vector3(0.07, 0.025, 0.07), Color("fff3df"), 9)
 			_prop(m, 0.03, r.randf() * TAU)
 		"fort":
 			gift_at = open_spot(c + Vector2(side * 6.5, -4.0), 2.0); var to := G.yaw_of(Vector3(-gift_at.x, 0, -gift_at.y))

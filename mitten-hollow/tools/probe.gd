@@ -24,15 +24,25 @@ func _shots(names: PackedStringArray) -> void:
 	if args.has("--lite"): get_viewport().msaa_3d = Viewport.MSAA_DISABLED; RenderingServer.directional_shadow_atlas_set_size(2048, true)
 	for a in args: if a.begins_with("--rt="): var v := a.substr(5).split_floats(","); G.rays.set_tier(Vector4(v[0], v[1], v[2], v[3]))
 	for a in args: if a.begins_with("--quality="): G.cfg.quality = int(a.substr(10)); G.pace.apply()
+	for a in args: if a.begins_with("--msaa="): get_viewport().msaa_3d = int(a.substr(7)) as Viewport.MSAA
 	for a in args: if a.begins_with("--k="): G.pace.k = float(a.substr(4)); G.pace.apply(); print("    drawn at ", get_viewport().scaling_3d_scale)
 	if args.has("--nolens"): G.rays.lens.enabled = false
 	for a in args: if a.begins_with("--env="): for q in a.substr(6).split(","): G.world.env.set(q.split(":")[0], str_to_var(q.split(":")[1]))
 	get_viewport().disable_3d = true   # only the frames we keep are worth drawing on a software GPU
 	await wait(0.9)
 	for n in names:
-		spin = 0.0; await call("s_" + n); if n.begins_with("f") and n != "face" and n != "fightmenu" or n == "inkcost": continue
+		spin = 0.0; if n.begins_with("word") or n.begins_with("wide"): await _word(n)
+		else: await call("s_" + n)
+		if n.begins_with("f") and n != "face" and n != "fightmenu" or n == "inkcost": continue
 		get_viewport().disable_3d = false; await frames(3); await snap(n); get_viewport().disable_3d = true
 	get_tree().quit()
+func _word(n: String) -> void: # word3: the page as you see it. wide3: only the picture, half without, half with
+	play(); G.main.pause(); await frames(2); G.ui.show_words(G.ui.show_pause, int(n.substr(4))); G.words._t = 2.0; G.ui.menu.visible = n.begins_with("word"); G.words.held = 0.5 if n.begins_with("wide") else -1.0
+	await wait(0.7)
+func s_ice() -> void: play(); at(-30.0, 4.0, 0.6, -0.85); G.ui.hud.visible = false; G.main.photo = true; await wait(1.0)
+func s_open() -> void: play(); at(-7.0, 37.0, 0.6, -0.25); G.world.set_time(0.30); G.main.photo = true; await wait(1.0)
+func s_skate() -> void: # Wren and you on the ice, from low down
+	play(); at(-31.0, 2.0, 1.2, -0.05); G.main.photo = true; var w: Npc = G.main.npcs[2]; await wait(0.8); w.position = Vector3(-34.5, World.ICE_Y, 0.6); w.mode = "x"; G.main.state = "x"; G.cam.global_transform = Transform3D(Basis(), Vector3(-29.0, 0.55, 5.0)).looking_at(Vector3(-33.5, 0.0, 0.6)); G.cam.fov = 45.0; await wait(0.3)
 func s_title() -> void: await wait(2.5)
 func s_wardrobe() -> void: G.ui.show_wardrobe(); await wait(2.5)
 func play() -> void: G.fight.leave(); G.main.photo = false; G.main._guide = 0; G.main.start_play(); G.main._guide = 0
@@ -82,6 +92,22 @@ func s_clash() -> void: # a staged moment in a fight: one of us throwing, one of
 func s_inflight() -> void: await s_clash(); var f := G.main.npcs[4]; G.player.ammo = 3; G.player.throw_at(Balls.solve(G.player.hand(), f.chest() + Vector3(0, 0.6, 0.5), 17.0)); G.main.npcs[1].throw_at(Balls.solve(G.main.npcs[1].hand(), f.chest(), 15.0)); await sim(0.14)
 func s_spread() -> void: play(); at(30.5, 6.0, -PI / 2 - 0.5, -0.2); G.fight.begin(); at(27.0, 7.0, -PI / 2 + 0.35, -0.2); await sim(0.75)
 func s_nclash() -> void: G.world.set_time(0.64); G.cfg.time = 3; await s_clash()
+func s_costword2() -> void: await s_costword([5, 6, 7, 8, 9, 10])
+func s_costword(which := [-1, 0, 1, 2, 3, 4]) -> void: # every word on and off in turn, same view; how much longer does a frame take here (no graphics card)?
+	await s_skate(); get_viewport().disable_3d = false; get_tree().paused = true; var o := []
+	for k: int in which:
+		var sum := [0.0, 0.0]
+		for r in 2: for on in 2:
+			G.cfg.words = Words.ALL if on else (0 if k < 0 else Words.ALL & ~(1 << k)); G.words.apply(); await frames(1); var t0 := Time.get_ticks_usec(); await frames(2); RenderingServer.force_sync(); sum[on] += (Time.get_ticks_usec() - t0) / 4000.0
+		o.append("%s %.0f>%.0f" % ["all twelve" if k < 0 else Words.LIST[k][0], sum[0], sum[1]])
+	print("    shot costword ms: ", ", ".join(o)); G.cfg.words = Words.ALL; get_tree().paused = false
+func s_fcost() -> void: # how long a whole frame takes here, at three places (to compare two versions of the game)
+	var o := []
+	for q: Array in [["pond", -30.0, 4.0, 0.6, -0.35], ["green", 3.0, 13.0, 0.2, -0.15], ["pines", 12.0, 30.0, 2.6, -0.1]]:
+		play(); at(q[1], q[2], q[3], q[4]); G.main.photo = true; await wait(0.6); get_viewport().disable_3d = false; get_tree().paused = true; await frames(3)
+		var ms := []; for i in 10: var t0 := Time.get_ticks_usec(); await frames(1); RenderingServer.force_sync(); ms.append((Time.get_ticks_usec() - t0) / 1000.0)
+		ms.sort(); o.append("%s %.0f" % [q[0], ms[4]]); get_tree().paused = false
+	print("    shot fcost ms a frame: ", ", ".join(o))
 func s_inkcost() -> void: # what the ink costs, same view, alternating
 	await s_clash(); get_viewport().disable_3d = false; get_tree().paused = true; var sum := [0.0, 0.0]
 	for r in 6: for k in 2: G.cfg.ink = k; await frames(2); var t0 := Time.get_ticks_usec(); await frames(4); RenderingServer.force_sync(); sum[k] += (Time.get_ticks_usec() - t0) / 24000.0
@@ -450,7 +476,7 @@ func press(b: int) -> void: _jb(b, true); await frames(4); _jb(b, false); await 
 func push(a: int, v: float, sec: float) -> void: _ja(a, v); await sim(sec); _ja(a, 0.0); await sim(0.05)
 func _lit() -> String: var f := get_viewport().gui_get_focus_owner(); return (f as Button).text if f is Button else ("slider" if f is HSlider else str(f))
 func t_pad() -> void: # somebody on the sofa: nothing but a controller, and not even controller number 0
-	var m := G.main; m.save_path = "user://probe_test.cfg"; m.bot = false; m.drive = true; var p := G.player; G.cfg.met = true; await sim(0.3)
+	var m := G.main; m.to_title(); await frames(3); m.save_path = "user://probe_test.cfg"; m.bot = false; m.drive = true; var p := G.player; G.cfg.met = true; await sim(0.3)
 	# title, settings, wardrobe
 	await press(JOY_BUTTON_DPAD_DOWN); ok(m.using_pad and _lit() == "Go outside", "the first press lights up a button (%s)" % _lit())
 	for i in 3: await press(JOY_BUTTON_DPAD_DOWN)
@@ -493,7 +519,7 @@ func t_pad() -> void: # somebody on the sofa: nothing but a controller, and not 
 	G.cfg.rumble = 0; Input.stop_joy_vibration(dev); G.pad.buzz(1, 1, 0.2); ok(Input.get_joy_vibration_strength(dev) == Vector2.ZERO, "Rumble: Off is off"); G.cfg.rumble = 1; m.bot = true; m.drive = false
 func t_padreach() -> void: # no button in any menu may be out of reach of a d-pad
 	G.main.using_pad = true; play()
-	for q: Array in [["title", G.ui.show_title], ["pause", G.ui.show_pause], ["fight", G.ui.show_fight.bind(G.ui.show_title)], ["controls", G.ui.show_controls.bind(G.ui.show_title)], ["settings", G.ui.show_settings.bind(G.ui.show_title)], ["wardrobe", G.ui.show_wardrobe], ["bed", G.ui.show_bed.bind(G.ui.show_title)], ["diary", G.ui.show_diary.bind(G.ui.show_title)], ["friends", G.ui.show_friends.bind(G.ui.show_title)], ["names", G.ui.show_names.bind(G.ui.show_title)]]:
+	for q: Array in [["title", G.ui.show_title], ["pause", G.ui.show_pause], ["fight", G.ui.show_fight.bind(G.ui.show_title)], ["controls", G.ui.show_controls.bind(G.ui.show_title)], ["settings", G.ui.show_settings.bind(G.ui.show_title)], ["wardrobe", G.ui.show_wardrobe], ["bed", G.ui.show_bed.bind(G.ui.show_title)], ["diary", G.ui.show_diary.bind(G.ui.show_title)], ["friends", G.ui.show_friends.bind(G.ui.show_title)], ["names", G.ui.show_names.bind(G.ui.show_title)], ["words", G.ui.show_words.bind(G.ui.show_title)]]:
 		G.cat.met = true; G.cat.trust = 2
 		(q[1] as Callable).call(); await frames(5); var all: Array[Control] = []
 		for c: Control in G.ui.menu.find_children("*", "Control", true, false): if c.focus_mode == Control.FOCUS_ALL and c.is_visible_in_tree() and not c.is_queued_for_deletion(): all.append(c)
@@ -742,8 +768,8 @@ func t_catways() -> void: # from every place to every other
 		jump = maxf(jump, hop[0])
 		longest = maxf(longest, t); if t >= 60.0 or slipped[0] or c.spot != b: late.append([a.name, b.name, t, c.spot.name, c.position.snapped(Vector3.ONE * 0.1)])
 	ok(n == 30 and late.is_empty(), "%d ways, all on its own feet (slowest %.0f s) %s" % [n, longest, late]); ok(jump < 1.6, "and no jump longer than a cat can jump (%.1f m)" % jump); for s: Dictionary in c.spots: ok(G.world.touch(G.world.at(s.foot.x, s.foot.z, 0.2), 0.16).is_empty(), "there is room below the %s" % s.name)
-	# three minutes of cat, alone
-	var acts := {}; var hows := {}; var bad := [0]; c.morning(); await sim(180.0, func() -> void: acts[c.act] = 1; hows[c.how] = 1; bad[0] += int(not c.position.is_finite() or c.position.y < G.world.ground(c.position.x, c.position.z) - 0.1)); ok(bad[0] == 0 and hows.size() >= 3 and acts.has("go"), "three minutes alone: %s %s" % [acts.keys(), hows.keys()])
+func t_catalone() -> void: # ten minutes of cat, by itself: long enough that chance alone can hardly keep it in one or two poses
+	play(); var c := G.cat; at(0, 60, PI); var acts := {}; var hows := {}; var bad := [0]; c.morning(); await sim(600.0, func() -> void: acts[c.act] = 1; hows[c.how] = 1; bad[0] += int(not c.position.is_finite() or c.position.y < G.world.ground(c.position.x, c.position.z) - 0.1)); ok(bad[0] == 0 and hows.size() >= 3 and acts.has("go"), "ten minutes alone: %s %s" % [acts.keys(), hows.keys()])
 ## How much of the cat you can see: five points on it, and whoever sits or stands in between.
 func _cat_seen(ignore_legs := false) -> int:
 	var c := G.cat; var from := G.cam.global_position; var n := 0; var b := Basis(Vector3.UP, c.yaw); var low := 0.25 if ignore_legs else 0.0
@@ -838,7 +864,7 @@ func t_outfit() -> void: # changing clothes must not hold up a frame
 	var t := 0; while p._job >= 0 and t < 200: await sim(0.05); OS.delay_msec(5); t += 1
 	await sim(0.1); print("    longest hold-up %.0f ms" % worst); ok(worst < 60.0 and p._job < 0 and p._worn == null and p.get_child_count() == n, "quick changes leave exactly one outfit"); ok((p.head.get_child(0) as MeshInstance3D).mesh != null and p.look.coat == G.COATS[7], "and it is the last one picked"); G.cfg.coat = 0
 func t_menus() -> void:
-	for m: Callable in [G.ui.show_title, G.ui.show_wardrobe, func() -> void: G.ui.show_settings(G.ui.show_title), func() -> void: G.ui.show_controls(G.ui.show_title), func() -> void: G.ui.show_fight(G.ui.show_title)]: m.call(); await frames(3)
+	for m: Callable in [G.ui.show_title, G.ui.show_wardrobe, func() -> void: G.ui.show_settings(G.ui.show_title), func() -> void: G.ui.show_controls(G.ui.show_title), func() -> void: G.ui.show_fight(G.ui.show_title), func() -> void: G.ui.show_words(G.ui.show_title)]: m.call(); await frames(3)
 	for h in G.HATS.size(): G.cfg.hat = h; G.main.dress_player(); await frames(2)
 	play(); await frames(3); G.main.pause(); ok(get_tree().paused, "pause stops the world"); G.main.resume(); ok(not get_tree().paused and G.main.state == "play", "resume restarts it"); G.main.to_title(); ok(G.main.state == "title", "back to title"); G.cfg.hat = 0
 
@@ -851,7 +877,7 @@ func t_bake() -> void:
 	var cells := {}; var todo := []
 	for p: Dictionary in w.parts: if not cells.has(p.key): cells[p.key] = Vox.new(); o[p.key] = []; todo.append(p)
 	var res := []; res.resize(todo.size())
-	var g := WorkerThreadPool.add_group_task(func(i: int) -> void: cells[todo[i].key].sample(todo[i].mk, todo[i].s); res[i] = cells[todo[i].key].arrays(todo[i].s), todo.size())
+	var g := WorkerThreadPool.add_group_task(func(i: int) -> void: cells[todo[i].key].sample(todo[i].mk, todo[i].s); var a: Array = cells[todo[i].key].arrays(todo[i].s); res[i] = a if (todo[i].mk as MK).u.count(Vector2.ZERO) == (todo[i].mk as MK).u.size() else Vox.outward(a, false), todo.size())
 	WorkerThreadPool.wait_for_group_task_completion(g)
 	for i in todo.size(): o[todo[i].key] = res[i]; tris[todo[i].key] = res[i][Mesh.ARRAY_INDEX].size() / 3
 	var n := 0
@@ -870,6 +896,46 @@ func _cells(n: int, v: Vox, s: float, xf: Transform3D, solid: bool) -> void:
 		if v.sno[i] > 0.05 and not v.at.has(v.pos[i] + Vector3i.UP): c = c.lerp(Color(0.90, 0.92, 0.96), 0.8 * v.sno[i])
 		b.append_array([p.x, p.y, p.z, c.r, c.g, c.b, v.emi[i]])
 	FileAccess.open(out.path_join("%04d.cells" % n), FileAccess.WRITE).store_buffer(b.to_byte_array())
+func t_words() -> void: # the page with the twelve words, used the way a player would
+	play(); at(4.0, 12.0, 1.0); G.world.set_time(0.41); await frames(4); G.main.pause(); await frames(2); var was := G.world.tod
+	G.ui.show_words(G.ui.show_pause); await frames(3); var rows: Array = G.ui.menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "On")
+	ok(Words.LIST.size() == 12 and rows.size() == 12 and G.words.showing == 0, "twelve words, twelve buttons, and the first is on show")
+	var seen := []; var stuck := []
+	for i in 12:
+		rows[i].grab_focus(); await frames(2); var from := G.cam.global_position; var q: Array = Words.LIST[i]; var aim: Vector3 = q[3]; aim.y += G.world.ground(aim.x, aim.z)
+		if G.words.showing == i and is_equal_approx(G.world.tod, q[4]) and from.distance_to(G.words.view().origin) < 0.01: seen.append(i)
+		if from.y < G.world.ground(from.x, from.z) + 0.4 or not G.world.touch(from, 0.25).is_empty() or G.world.blocked(from, from.lerp(aim, 0.5)): stuck.append(q[0])
+	ok(seen.size() == 12 and get_tree().paused, "each has its own place and hour, while the game waits %s" % [seen]); ok(stuck.is_empty(), "and nothing stands in front of the eye %s" % [stuck])
+	rows[10].grab_focus(); await frames(2); var glow := []; for i in 220: await frames(1); glow.append(G.words.beat)
+	ok(glow.has(true) and glow.has(false), "bloom comes and goes, because it belongs to the whole picture"); rows[11].pressed.emit(); await frames(2)
+	ok(not Words.on(Words.ACES) and rows[11].text == "Off" and int(G.cfg.words) == Words.ALL - (1 << Words.ACES), "one press takes a word back")
+	G.ui.back(); await frames(2); ok(G.ui._menu_name == "pause" and G.words.showing == -1 and is_equal_approx(G.world.tod, was), "Back: the page closes and it is as late as it was")
+	ok(G.world.env.tonemap_mode == Environment.TONE_MAPPER_LINEAR, "the word stays off in the game"); G.cfg.words = Words.ALL; G.words.apply(); ok(G.world.env.tonemap_mode == (Environment.TONE_MAPPER_FILMIC if RenderingServer.get_rendering_device() == null else Environment.TONE_MAPPER_ACES), "and comes back"); G.main.resume(); await frames(3)
+	ok(G.main.state == "play" and G.cam.global_position.distance_to(G.player.position) < 9.0, "and the camera is behind you again")
+	G.ui.show_words(G.ui.show_title); await frames(2); G.ui.close(); ok(G.words.showing == -1, "however the page goes away, it lets go of the camera")
+	# and the same from the sofa
+	var m := G.main; m.to_title(); await frames(3); m.save_path = "user://probe_test.cfg"; m.bot = false; m.drive = true; await press(JOY_BUTTON_DPAD_DOWN); G.ui.show_settings(G.ui.show_title); await frames(3)
+	for b: Button in G.ui.menu.find_children("*", "Button", true, false): if b.text == "Twelve words" and not b.is_queued_for_deletion(): b.grab_focus()
+	await press(JOY_BUTTON_A); var in_ := G.ui._menu_name == "words" and G.words.showing == 0; for i in 2: await press(JOY_BUTTON_DPAD_DOWN)
+	ok(in_ and G.words.showing == 2, "a controller opens the page and walks down the list (word %d)" % (G.words.showing + 1)); await press(JOY_BUTTON_A); ok(int(G.cfg.words) == Words.ALL - 4, "A takes a word back"); G.cfg.words = 0; m._load(); ok(int(G.cfg.words) == Words.ALL - 4, "and it is saved at once")
+	await press(JOY_BUTTON_A); await press(JOY_BUTTON_B); ok(G.ui._menu_name == "settings" and G.words.showing == -1 and int(G.cfg.words) == Words.ALL, "B leads back to Settings"); await press(JOY_BUTTON_B); ok(G.ui._menu_name == "title", "and on to the title")
+	m.bot = true; m.drive = false; m.using_pad = false; DirAccess.remove_absolute("user://probe_test.cfg")
+	# the mirror: a point on the ice must be in the same place in both pictures, left and right changed over
+	var worst := 0.0; seed(3)
+	for i in 200:
+		var t := Transform3D(Basis.from_euler(Vector3(randf_range(-1.2, 0.3), randf_range(-PI, PI), 0.0)), Vector3(randf_range(-48, -24), randf_range(0.0, 6.0), randf_range(-8, 12))); var p := Vector3(randf_range(-48, -24), World.ICE_Y, randf_range(-6, 10))
+		var a := t.affine_inverse() * p; var b := Mirror.under(t).affine_inverse() * p; worst = maxf(worst, b.distance_to(Vector3(-a.x, a.y, a.z)))
+	ok(worst < 0.001, "the mirror picture fits the ice exactly (%.5f m)" % worst)
+	var rf := G.rays.fancy; var rr := G.rays.ready_ok; var ps := G.pace.shown; G.rays.fancy = true; G.rays.ready_ok = true; G.pace.shown = 2; var ask := func(from: Vector3, to: Vector3) -> bool: G.cam.look_at_from_position(from, to); return G.mirror.wanted()
+	G.main.state = "x"; ok(ask.call(Vector3(-25, 1.4, 2), Vector3(-36, 0, 2)), "it draws when you look over the pond"); ok(not ask.call(Vector3(-21, 1.4, 2), Vector3(0, 1.4, 2)), "not when you look away"); ok(not ask.call(Vector3(30, 1.4, 0), Vector3(-36, 0, 2)), "not from the far side of the village")
+	G.pace.shown = 1; ok(not ask.call(Vector3(-25, 1.4, 2), Vector3(-36, 0, 2)), "and not on the lower settings"); G.rays.fancy = rf; G.rays.ready_ok = rr; G.pace.shown = ps; play()
+	# what everything is made of travels inside the models
+	var odd := 0; var kinds := {}
+	for mi: MeshInstance3D in G.main.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh is ArrayMesh and mi.material_override == null: for s in mi.mesh.get_surface_count():
+			var uv = mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_TEX_UV]; if uv == null: continue
+			for u: Vector2 in uv: var k := (int(u.y) & 1048575) >> 15; kinds[k] = 1; odd += int(k > 16 or u.y < 0.0)
+	ok(odd == 0 and kinds.size() >= 8, "%d different materials in the village, none unknown" % kinds.size())
 func t_save() -> void: # write a day to disk, forget everything, read it back
 	play(); var m := G.main; m.save_path = "user://probe_test.cfg"; m.bot = false
 	G.builds.restore([[10.0, 34.0, 0.4, 0.5, 0.4, 0.3]]); m.done = {"cocoa": 1, "trees": 3, "mitt_mask": 5, "mittens": 2}; m.stats = {"fights": 4, "wins": 3, "hits": 41}
@@ -879,7 +945,7 @@ func t_save() -> void: # write a day to disk, forget everything, read it back
 	if same: for i in there.size(): for j in 6: same = same and absf(m._saved_men[i][j] - there[i][j]) < 0.001
 	ok(same, "and every snowman stands where you left it (%d)" % there.size())
 	ok(G.cfg.coat == 3 and G.cfg.hat == 2 and G.cfg.quality == 3 and G.cfg.blur == 2 and G.cfg.lens == false and is_equal_approx(G.cfg.music, 0.25) and G.cfg.tuned == Vector2(0.7, 1), "clothes and settings come back"); DirAccess.remove_absolute("user://probe_test.cfg")
-	var f := FileAccess.open("user://probe_test.cfg", FileAccess.WRITE); f.store_string("[settings]\ncoat=1\nquality=1\n[day]\ndone={\"dog\": 1}\n"); f.close(); m.bot = false; m._load(); m.bot = true; ok(m.done.get("dog") == 1 and G.cfg.coat == 1, "an older save still opens"); DirAccess.remove_absolute("user://probe_test.cfg")
+	var f := FileAccess.open("user://probe_test.cfg", FileAccess.WRITE); f.store_string("[settings]\ncoat=1\nquality=1\n[day]\ndone={\"dog\": 1}\n"); f.close(); m.bot = false; m._load(); m.bot = true; ok(m.done.get("dog") == 1 and G.cfg.coat == 1, "an older save still opens"); ok(int(G.cfg.words) == Words.ALL, "with all twelve words spoken"); DirAccess.remove_absolute("user://probe_test.cfg")
 func t_plants() -> void:
 	var n := 0; var bad := []; var by := {}
 	for q: Array in G.world.plants:

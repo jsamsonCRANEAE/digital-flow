@@ -18,25 +18,25 @@ var _slow := 0.0; var _wink := 3.0; var _eye := 0.0; var _nod := 0.0; var _slope
 func _ready() -> void:
 	var m := G.lined(1.0); var dk := FUR.darkened(0.14); var v := 0.02
 	body = Node3D.new(); add_child(body)
-	body.add_child(MK.new().ball(Vector3(0, 0.27, 0.02), Vector3(0.105, 0.112, 0.20), FUR, 16).ball(Vector3(0, 0.275, 0.12), Vector3(0.112, 0.115, 0.115), FUR, 14).ball(Vector3(0, 0.285, -0.11), Vector3(0.088, 0.105, 0.10), FUR, 14)
+	body.add_child(MK.new().of(MK.FUR).ball(Vector3(0, 0.27, 0.02), Vector3(0.105, 0.112, 0.20), FUR, 16).ball(Vector3(0, 0.275, 0.12), Vector3(0.112, 0.115, 0.115), FUR, 14).ball(Vector3(0, 0.285, -0.11), Vector3(0.088, 0.105, 0.10), FUR, 14)
 		.ball(Vector3(0, 0.262, -0.158), Vector3(0.062, 0.082, 0.062), MITT, 12).ball(Vector3(0, 0.20, -0.02), Vector3(0.062, 0.05, 0.15), MITT, 12).cubes(v, m, true, true))
 	head = Node3D.new(); head.position = Vector3(0, 0.385, -0.175); body.add_child(head)
-	var h := MK.new().ball(Vector3(0, 0.025, -0.02), Vector3(0.122, 0.104, 0.108), FUR, 16).ball(Vector3(0, -0.018, -0.098), Vector3(0.056, 0.042, 0.046), MITT, 12).ball(Vector3(0, 0.03, -0.112), Vector3(0.017, 0.05, 0.02), MITT, 8)
+	var h := MK.new().of(MK.FUR).ball(Vector3(0, 0.025, -0.02), Vector3(0.122, 0.104, 0.108), FUR, 16).ball(Vector3(0, -0.018, -0.098), Vector3(0.056, 0.042, 0.046), MITT, 12).ball(Vector3(0, 0.03, -0.112), Vector3(0.017, 0.05, 0.02), MITT, 8)
 	h.ball(Vector3(0, 0.002, -0.142), Vector3(0.016, 0.012, 0.012), Color("f29aa0"), 8)
 	head.add_child(h.cubes(v, m, true, true))
 	eyes = Node3D.new(); eyes.position = Vector3(0, 0.036, -0.118); head.add_child(eyes); var e := MK.new()
 	for s: float in [-1.0, 1.0]:
 		e.ball(Vector3(s * 0.054, 0, 0), Vector3(0.027, 0.028, 0.014), Color("cfe06a"), 10, 0.12).ball(Vector3(s * 0.052, 0, -0.012), Vector3(0.011, 0.024, 0.006), Color("241f2b"), 8).ball(Vector3(s * 0.052 + 0.009, 0.012, -0.018), Vector3(0.006, 0.006, 0.004), Color.WHITE, 6, 0.8)
 		var q := Node3D.new(); q.position = Vector3(s * 0.076, 0.095, 0.0); head.add_child(q); ears.append(q)
-		q.add_child(MK.new().lathe([Vector2(0.048, -0.02), Vector2(0.040, 0.02), Vector2(0.018, 0.07), Vector2(0.001, 0.09)], Transform3D(Basis.from_scale(Vector3(1, 1, 0.6)), Vector3.ZERO), dk, 10).ball(Vector3(0, 0.018, -0.02), Vector3(0.024, 0.034, 0.012), Color("e8a6a4"), 8).cubes(v, m, true, true))
+		q.add_child(MK.new().of(MK.EAR).lathe([Vector2(0.048, -0.02), Vector2(0.040, 0.02), Vector2(0.018, 0.07), Vector2(0.001, 0.09)], Transform3D(Basis.from_scale(Vector3(1, 1, 0.6)), Vector3.ZERO), dk, 10).ball(Vector3(0, 0.018, -0.02), Vector3(0.024, 0.034, 0.012), Color("e8a6a4"), 8).cubes(v, m, true, true))
 	eyes.add_child(e.cubes(0.011, m))
 	var up := body; var at := Vector3(0, 0.325, 0.20)
 	for k in 5: # five short pieces, so that it can curl
 		var q := Node3D.new(); q.position = at; up.add_child(q); tail.append(q); at = Vector3(0, 0, 0.068); up = q; var r := 0.030 - 0.0012 * k
-		q.add_child(MK.new().cyl(Vector3(0, 0, -0.012), Vector3(0, 0, 0.072), r, r - 0.001, MITT if k == 4 else FUR, 9).ball(Vector3(0, 0, 0.066), Vector3.ONE * r, MITT if k == 4 else FUR, 8).cubes(v, m, true, true))
+		q.add_child(MK.new().of(MK.FUR).cyl(Vector3(0, 0, -0.012), Vector3(0, 0, 0.072), r, r - 0.001, MITT if k == 4 else FUR, 9).ball(Vector3(0, 0, 0.066), Vector3.ONE * r, MITT if k == 4 else FUR, 8).cubes(v, m, true, true))
 	for p: Vector3 in [Vector3(-0.058, 0.20, -0.12), Vector3(0.058, 0.20, -0.12), Vector3(-0.062, 0.20, 0.13), Vector3(0.062, 0.20, 0.13)]:
 		var l := Node3D.new(); l.position = p; body.add_child(l); legs.append(l)
-		l.add_child(MK.new().cyl(Vector3(0, -0.11, 0), Vector3(0, 0.03, 0), 0.030, 0.043, FUR, 9).cyl(Vector3(0, -0.18, 0), Vector3(0, -0.10, 0), 0.032, 0.032, MITT, 9).ball(Vector3(0, -0.176, -0.014), Vector3(0.036, 0.028, 0.044), MITT, 9).cubes(v, m, true, true))
+		l.add_child(MK.new().of(MK.FUR).cyl(Vector3(0, -0.11, 0), Vector3(0, 0.03, 0), 0.030, 0.043, FUR, 9).cyl(Vector3(0, -0.18, 0), Vector3(0, -0.10, 0), 0.032, 0.032, MITT, 9).ball(Vector3(0, -0.176, -0.014), Vector3(0.036, 0.028, 0.044), MITT, 9).cubes(v, m, true, true))
 	_places(); morning()
 
 # ---------------------------------------------------------------- places worth sitting

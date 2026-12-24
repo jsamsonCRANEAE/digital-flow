@@ -61,26 +61,26 @@ func dress(d: Dictionary, soon := false) -> void:
 	var coat: Color = d.coat; var skin := Color(SKINS[d.skin] as Color, 0.0);     # alpha 0 = keep the ink off: faces stay clean
 	var hair: Color = d.hair; var dark := Color("40332f")
 	# coat: a soft bell with a fluffy hem and toggles
-	var t := MK.new()
+	var t := MK.new().of(MK.KNIT)
 	t.lathe([Vector2(0.001, 0.29), Vector2(0.20, 0.29), Vector2(0.245, 0.31), Vector2(0.243, 0.40), Vector2(0.222, 0.52), Vector2(0.195, 0.64), Vector2(0.155, 0.73), Vector2(0.09, 0.78), Vector2(0.001, 0.79)], Transform3D(Basis.from_scale(Vector3(1.05, 1, 0.94)), Vector3.ZERO), coat, 22)
-	t.torus(Vector3(0, 0.315, 0), 0.222, 0.042, Color("f3ead9"), 22, 7, 0, 0, Vector3.ZERO, Vector3(1.05, 0.9, 0.94))
-	for k in 3: t.cyl(Vector3(-0.035, 0.44 + k * 0.095, -0.222 + k * 0.012), Vector3(0.035, 0.44 + k * 0.095, -0.222 + k * 0.012), 0.014, 0.014, Color("f1dfb8"), 7)
-	for s: float in [-1.0, 1.0]: t.box(Transform3D(Basis(Vector3.UP, -s * 0.45), Vector3(s * 0.12, 0.42, -0.202)), Vector3(0.05, 0.04, 0.014), 0.012, coat.darkened(0.14))
+	t.of(MK.FUR).torus(Vector3(0, 0.315, 0), 0.222, 0.042, Color("f3ead9"), 22, 7, 0, 0, Vector3.ZERO, Vector3(1.05, 0.9, 0.94))
+	for k in 3: t.of(MK.WOOD).cyl(Vector3(-0.035, 0.44 + k * 0.095, -0.222 + k * 0.012), Vector3(0.035, 0.44 + k * 0.095, -0.222 + k * 0.012), 0.014, 0.014, Color("f1dfb8"), 7)
+	for s: float in [-1.0, 1.0]: t.of(MK.KNIT).box(Transform3D(Basis(Vector3.UP, -s * 0.45), Vector3(s * 0.12, 0.42, -0.202)), Vector3(0.05, 0.04, 0.014), 0.012, coat.darkened(0.14))
 	body.add_child(t.cubes(VX, mat, true, true))
 	# scarf on its own so teams can recolour it
-	var sc := MK.new()
+	var sc := MK.new().of(MK.KNIT)
 	sc.torus(Vector3(0, 0.755, 0), 0.135, 0.062, Color.WHITE, 20, 8, 0, 0, Vector3(0.10, 0, 0.05), Vector3(1.08, 0.95, 1.0))
 	sc.torus(Vector3(0, 0.80, 0), 0.12, 0.05, Color(0.93, 0.93, 0.93), 20, 8, 0, 0, Vector3(-0.06, 0, -0.06))
 	body.add_child(sc.cubes(VX, scarf_mat, true, true))
 	tail1 = Node3D.new(); tail1.position = Vector3(-0.09, 0.76, 0.15); body.add_child(tail1)
-	tail1.add_child(MK.new().box(Transform3D(Basis(), Vector3(0, -0.11, 0)), Vector3(0.052, 0.125, 0.018), 0.017, Color.WHITE).cubes(VX, scarf_mat, true, true))
+	tail1.add_child(MK.new().of(MK.CLOTH).box(Transform3D(Basis(), Vector3(0, -0.11, 0)), Vector3(0.052, 0.125, 0.018), 0.017, Color.WHITE).cubes(VX, scarf_mat, true, true))
 	tail2 = Node3D.new(); tail2.position = Vector3(0, -0.215, 0); tail1.add_child(tail2)
-	var fr := MK.new().box(Transform3D(Basis(), Vector3(0, -0.09, 0)), Vector3(0.05, 0.10, 0.017), 0.016, Color(0.86, 0.86, 0.86))
+	var fr := MK.new().of(MK.CLOTH).box(Transform3D(Basis(), Vector3(0, -0.09, 0)), Vector3(0.05, 0.10, 0.017), 0.016, Color(0.86, 0.86, 0.86))
 	for k in 4: fr.cyl(Vector3(-0.036 + k * 0.024, -0.18, 0), Vector3(-0.036 + k * 0.024, -0.235, 0), 0.009, 0.007, Color.WHITE, 5)
 	tail2.add_child(fr.cubes(VX, scarf_mat, true, true))
 	# head
 	head = Node3D.new(); head.position = Vector3(0, 0.99, 0); body.add_child(head)
-	var h := MK.new(); var R := 0.232
+	var h := MK.new().of(MK.SKIN); var R := 0.232
 	h.ball(Vector3.ZERO, Vector3(R * 1.07, R * 0.98, R), skin, 22)
 	for s: float in [-1.0, 1.0]:
 		h.ball(Vector3(s * 0.244, -0.02, 0.01), Vector3(0.03, 0.045, 0.035), skin.darkened(0.05), 8)
@@ -90,7 +90,7 @@ func dress(d: Dictionary, soon := false) -> void:
 	for x: int in [-1, 0]: h.dot(Vector3i(x, -2, _surf(x, -2, R) - 1), VX, skin.lerp(Color("ee6a5e"), 0.35))
 	for x: int in [-2, -1, 0, 1]: _face(h, x, -5, R, lip)
 	_face(h, -3, -4, R, lip); _face(h, 2, -4, R, lip)
-	_hair(h, d.hair_style, hair, R); _hat(h, d.hat, d.hat_col, R)
+	h.of(MK.FUR); _hair(h, d.hair_style, hair, R); h.of(MK.KNIT); _hat(h, d.hat, d.hat_col, R)
 	head.add_child(h.cubes(VX, mat, true, true))
 	var e := MK.new()
 	for x: int in [3, 4]:
@@ -104,12 +104,12 @@ func dress(d: Dictionary, soon := false) -> void:
 	var trim := Color("f3ead9")
 	for s: float in [-1.0, 1.0]:
 		var a := Node3D.new(); a.position = Vector3(s * 0.185, 0.69, 0); body.add_child(a)
-		var am := MK.new().lathe([Vector2(0.001, -0.27), Vector2(0.066, -0.265), Vector2(0.076, -0.18), Vector2(0.07, -0.04), Vector2(0.05, 0.03), Vector2(0.001, 0.05)], Transform3D(), coat.darkened(0.03), 12)
-		am.torus(Vector3(0, -0.262, 0), 0.056, 0.024, trim, 12, 6).ball(Vector3(0, -0.325, 0), Vector3(0.063, 0.072, 0.058), d.mitt, 12).ball(Vector3(-s * 0.052, -0.30, -0.02), Vector3(0.026, 0.04, 0.026), d.mitt, 8)
+		var am := MK.new().of(MK.KNIT).lathe([Vector2(0.001, -0.27), Vector2(0.066, -0.265), Vector2(0.076, -0.18), Vector2(0.07, -0.04), Vector2(0.05, 0.03), Vector2(0.001, 0.05)], Transform3D(), coat.darkened(0.03), 12)
+		am.of(MK.FUR).torus(Vector3(0, -0.262, 0), 0.056, 0.024, trim, 12, 6).of(MK.KNIT).ball(Vector3(0, -0.325, 0), Vector3(0.063, 0.072, 0.058), d.mitt, 12).ball(Vector3(-s * 0.052, -0.30, -0.02), Vector3(0.026, 0.04, 0.026), d.mitt, 8)
 		a.add_child(am.cubes(VX, mat, true, true))
 		var l := Node3D.new(); l.position = Vector3(s * 0.098, 0.34, 0); body.add_child(l)
 		var lm := MK.new().cyl(Vector3(0, -0.2, 0), Vector3(0, 0.04, 0), 0.078, 0.088, d.pants, 11)
-		lm.lathe([Vector2(0.001, -0.335), Vector2(0.075, -0.335), Vector2(0.085, -0.30), Vector2(0.083, -0.18), Vector2(0.092, -0.165), Vector2(0.092, -0.135), Vector2(0.07, -0.13)], Transform3D(), d.boots, 12).ball(Vector3(0, -0.29, -0.062), Vector3(0.075, 0.05, 0.092), d.boots, 12).torus(Vector3(0, -0.145, 0), 0.078, 0.022, trim, 12, 6)
+		lm.of(MK.LEATHER).lathe([Vector2(0.001, -0.335), Vector2(0.075, -0.335), Vector2(0.085, -0.30), Vector2(0.083, -0.18), Vector2(0.092, -0.165), Vector2(0.092, -0.135), Vector2(0.07, -0.13)], Transform3D(), d.boots, 12).ball(Vector3(0, -0.29, -0.062), Vector3(0.075, 0.05, 0.092), d.boots, 12).of(MK.FUR).torus(Vector3(0, -0.145, 0), 0.078, 0.022, trim, 12, 6)
 		l.add_child(lm.cubes(VX, mat, true, true))
 		if s < 0: arm_l = a; leg_l = l
 		else: arm_r = a; leg_r = l
@@ -121,7 +121,7 @@ func dress(d: Dictionary, soon := false) -> void:
 	MK.defer = false
 	if soon and _worn:
 		_todo = MK.later; _made = []; _made.resize(_todo.size())
-		_job = WorkerThreadPool.add_group_task(func(i: int) -> void: var q: Array = _todo[i]; var a := Vox.new().sample(q[0], q[1]).arrays(q[1]); _made[i] = Vox.outward(a) if q[4] else a, _todo.size(), -1, true)
+		_job = WorkerThreadPool.add_group_task(func(i: int) -> void: var q: Array = _todo[i]; _made[i] = Vox.outward(Vox.new().sample(q[0], q[1]).arrays(q[1]), q[4]), _todo.size(), -1, true)
 	elif _worn: _worn.queue_free(); _worn = null
 func _dressed() -> void:
 	if _job < 0 or not WorkerThreadPool.is_group_task_completed(_job): return
@@ -156,27 +156,28 @@ func _hat(h: MK, style: int, c: Color, R: float) -> void:
 	match style:
 		0:
 			dome.call(c); brim.call(trim)
-			h.ball(Vector3(0, 0.335, 0), Vector3.ONE * 0.07, trim, 10)
+			h.of(MK.FUR).ball(Vector3(0, 0.335, 0), Vector3.ONE * 0.07, trim, 10)
 			for k in 14:
 				var a := k * 2.4; var y := 1.0 - 2.0 * (k + 0.5) / 14.0; var r := sqrt(1 - y * y)
 				h.ball(Vector3(cos(a) * r, y, sin(a) * r) * 0.052 + Vector3(0, 0.335, 0), Vector3.ONE * 0.034, trim.darkened(0.04 * (k % 3)), 6)
 		1:
-			dome.call(c); brim.call(c.darkened(0.12))
+			dome.call(c); brim.call(c.darkened(0.12)); h.of(MK.EAR)
 			for s: float in [-1.0, 1.0]: h.ball(Vector3(s * 0.155, 0.27, 0), Vector3(0.075, 0.075, 0.045), c, 12); h.ball(Vector3(s * 0.155, 0.268, -0.03), Vector3(0.045, 0.045, 0.024), trim, 10)
 		2:
-			dome.call(c)
+			dome.call(c); h.of(MK.FUR)
 			h.box(Transform3D(Basis(Vector3.RIGHT, -0.25), Vector3(0, 0.165, -0.225)), Vector3(0.155, 0.075, 0.035), 0.033, trim)
 			for s: float in [-1.0, 1.0]: h.box(Transform3D(Basis(Vector3.FORWARD, -s * 0.12), Vector3(s * 0.248, -0.005, 0.02)), Vector3(0.036, 0.125, 0.085), 0.034, trim); h.tube([Vector3(s * 0.25, -0.11, 0.02), Vector3(s * 0.235, -0.2, 0.0), Vector3(s * 0.24, -0.25, -0.01)], 0.009, c.darkened(0.2), 5)
 			h.torus(Vector3(0, 0.10, 0.02), R * 1.06, 0.03, trim, 22, 7)
 		3:
 			brim.call(trim)
 			h.lathe([Vector2(R * 1.1, 0.09), Vector2(R * 1.02, 0.18), Vector2(R * 0.74, 0.28), Vector2(R * 0.45, 0.37)], Transform3D(), c, 20)
-			h.tube([Vector3(0, 0.33, 0), Vector3(0, 0.40, 0.02), Vector3(0.02, 0.455, 0.09), Vector3(0.04, 0.44, 0.17), Vector3(0.05, 0.38, 0.225)], 0.112, c, 14, 0, 0, 0.03); h.ball(Vector3(0.05, 0.345, 0.235), Vector3.ONE * 0.05, Color("f0c050"), 10)
+			h.tube([Vector3(0, 0.33, 0), Vector3(0, 0.40, 0.02), Vector3(0.02, 0.455, 0.09), Vector3(0.04, 0.44, 0.17), Vector3(0.05, 0.38, 0.225)], 0.112, c, 14, 0, 0, 0.03); h.of(MK.BRASS).ball(Vector3(0.05, 0.345, 0.235), Vector3.ONE * 0.05, Color("f0c050"), 10)
 		4:
 			h.ball(Vector3(0, 0.06, 0.02), Vector3(R * 1.09, R * 0.96, R * 1.04), look.hair, 18)
 			var arc := []
 			for k in 13: var a := PI * k / 12.0; arc.append(Vector3(cos(a) * 0.262, sin(a) * 0.262 + 0.01, 0.0))
 			h.tube(arc, 0.017, c.darkened(0.2), 7)
+			h.of(MK.FUR)
 			for s: float in [-1.0, 1.0]: h.ball(Vector3(s * 0.258, 0.0, 0), Vector3(0.05, 0.085, 0.085), c, 12); h.ball(Vector3(s * 0.28, 0.0, 0), Vector3(0.045, 0.06, 0.06), c.lightened(0.15), 10)
 
 func set_team(t: int, on: bool) -> void:

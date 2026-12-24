@@ -22,8 +22,8 @@ func _ready() -> void:
 	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF     # only what moves in simulation steps opts in: children, sled, snowballs
 	_actions(); _load(); G.pad = Pad.new(); add_child(G.pad)
 	var args := OS.get_cmdline_user_args()
-	for a in args: if a.begins_with("--shot") or a.begins_with("--test"): bot = true; done = {}; G.cfg.fullscreen = false; G.cfg.time = 0; G.cfg.quality = 2; G.cfg.blur = 1; G.cfg.ink = 1; G.cfg.fps = false; G.cfg.lens = true; G.cfg.difficulty = 1; G.cfg.aim_help = true; G.cfg.merge({"coat": 0, "scarf": 0, "hat": 0}, true)
-	G.noise_tex = _noise(); G.soft_mat = G.soft(0.55); G.snow_mat = G.lined(0.55)
+	for a in args: if a.begins_with("--shot") or a.begins_with("--test"): bot = true; done = {}; G.cfg.fullscreen = false; G.cfg.time = 0; G.cfg.quality = 2; G.cfg.blur = 1; G.cfg.ink = 1; G.cfg.words = Words.ALL; G.cfg.fps = false; G.cfg.lens = true; G.cfg.difficulty = 1; G.cfg.aim_help = true; G.cfg.merge({"coat": 0, "scarf": 0, "hat": 0}, true)
+	G.noise_tex = _noise(); Rays.put("g_noise", G.noise_tex); G.soft_mat = G.soft(0.55); G.snow_mat = G.lined(0.55)
 	var mv := "res://baked/moves.json"; for a in args: if a.begins_with("--moves="): mv = a.substr(8)
 	Moves.read(mv)
 	G.fx = Fx.new(); add_child(G.fx)
@@ -43,7 +43,7 @@ func _ready() -> void:
 	G.dog = Dog.new(); G.dog.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(G.dog); G.dog.position = G.world.at(4.8, 3.0)
 	G.cat = Cat.new(); G.cat.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(G.cat)
 	sled = Sled.new(); sled.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; add_child(sled); sled.setup(G.world.at(World.HILL_TOP.x, World.HILL_TOP.y))
-	G.near = Near.new(); add_child(G.near); G.near.setup.call_deferred(); G.pace = Pace.new(); add_child(G.pace)
+	G.near = Near.new(); add_child(G.near); G.near.setup.call_deferred(); G.pace = Pace.new(); add_child(G.pace); G.words = Words.new(); add_child(G.words); G.mirror = Mirror.new(); add_child(G.mirror); G.mirror.setup()
 	_mittens()
 	G.sfx = Sfx.new(); add_child(G.sfx); G.sfx.setup()
 	G.ui = UI.new(); add_child(G.ui); G.ui.setup()
@@ -90,7 +90,7 @@ func dress_player(soon := true) -> void:
 func _mittens() -> void:
 	for i in MITTENS.size():
 		var m := MK.new(); var c: Color = [Color("ff7a6b"), Color("ffc861"), Color("7fd0a0"), Color("8fb4ff")][i % 4]
-		m.ball(Vector3(0, 0.12, 0), Vector3(0.115, 0.145, 0.07), c, 14, 0.35).ball(Vector3(0.115, 0.08, 0), Vector3(0.045, 0.075, 0.045), c, 10, 0.35, 0, Vector3(0, 0, -0.5)).torus(Vector3(0, -0.02, 0), 0.075, 0.034, Color("fff3df"), 14, 7, 0.3)
+		m.of(MK.KNIT).ball(Vector3(0, 0.12, 0), Vector3(0.115, 0.145, 0.07), c, 14, 0.35).ball(Vector3(0.115, 0.08, 0), Vector3(0.045, 0.075, 0.045), c, 10, 0.35, 0, Vector3(0, 0, -0.5)).torus(Vector3(0, -0.02, 0), 0.075, 0.034, Color("fff3df"), 14, 7, 0.3)
 		m.ball(Vector3(-0.02, 0.15, -0.066), Vector3(0.03, 0.03, 0.012), Color("fff3df"), 8, 0.4)
 		var n := m.cubes(0.025, G.soft(0.8), false); n.position = G.world.at(MITTENS[i].x, MITTENS[i].y, 0.55); add_child(n); mitts.append(n)
 		if int(done.get("mitt_mask", 0)) & (1 << i): n.visible = false
@@ -215,6 +215,7 @@ func tap(a: String) -> bool:
 func _process(dt: float) -> void:
 	_t += dt; _cool = maxf(0.0, _cool - dt)
 	if not G.cam or not G.cam.is_inside_tree(): return
+	if G.words.showing >= 0: G.cam.global_transform = G.words.view(); G.cam.fov = 48.0; return
 	if state == "title": _title_cam(dt); return
 	if state != "play": return
 	G.player.after(dt)

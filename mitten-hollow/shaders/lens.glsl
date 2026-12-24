@@ -1,14 +1,16 @@
 #[compute]
 #version 450
-// Motion blur after McGuire et al.: whatever moves smears over what does not, never the other way round. Then the beams go on top.
+// First the small dark places (gaps.glsl). Then motion blur after McGuire et al.: whatever moves smears over what does not, never the other way round. Then the beams go on top.
 layout(local_size_x = 8, local_size_y = 8) in;
 layout(set = 0, binding = 0) uniform sampler2D color_tex;
 layout(set = 0, binding = 1) uniform sampler2D depth_tex;
 layout(set = 0, binding = 2) uniform sampler2D vel_tex;
 layout(set = 0, binding = 3) uniform sampler2D tile_tex;
 layout(set = 0, binding = 4) uniform sampler2D shaft_tex;
+layout(set = 0, binding = 7) uniform sampler2D veil_tex;
+layout(set = 0, binding = 8) uniform sampler2D gap_tex;
 layout(rgba16f, set = 0, binding = 5) uniform restrict writeonly image2D dest;
-layout(std140, set = 0, binding = 6) uniform U { mat4 inv_proj; mat4 cam; mat4 prev_vp; vec4 sun_dir; vec4 sun_col; vec4 p; vec4 q; } u;
+layout(std140, set = 0, binding = 6) uniform U { mat4 inv_proj; mat4 cam; mat4 prev_vp; vec4 sun_dir; vec4 sun_col; vec4 p; vec4 q; vec4 r; vec4 s; vec4 m; } u;
 vec2 res = u.q.zw;
 float lin(ivec2 p) { vec4 v = u.inv_proj * vec4(0.0, 0.0, max(texelFetch(depth_tex, p, 0).r, 1e-6), 1.0); return -v.z / v.w; }
 vec2 vel(ivec2 p) {
@@ -36,10 +38,16 @@ void main() {
 			col = acc / w;
 		}
 	}
-	if (u.p.x + u.p.y > 0.001) { // a small depth-aware blur hides the quarter resolution
-		vec4 v = u.inv_proj * vec4(uv * 2.0 - 1.0, max(texelFetch(depth_tex, px, 0).r, 1e-6), 1.0); float len = length(v.xyz / v.w); vec2 o = 1.0 / vec2(textureSize(shaft_tex, 0)); vec3 a = vec3(0.0); float w = 0.0;
-		for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec4 s = textureLod(shaft_tex, uv + vec2(x, y) * o, 0.0); float k = 1.0 / (0.05 + abs(min(s.a, 80.0) - min(len, 80.0)) / max(1.0, min(len, 80.0))); a += s.rgb * k; w += k; }
-		col += a / w;
+	float dark = uv.x < u.s.x ? u.r.w : u.r.z;
+	if (dark > 0.001) { // smooth the half-size gaps over, without letting them bleed from one thing onto another
+		float z0 = lin(px); vec2 o = 1.0 / vec2(textureSize(gap_tex, 0)); float a = 0.0; float w = 0.0001;
+		for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec4 s = textureLod(gap_tex, uv + vec2(x, y) * o, 0.0); float k = max(0.0, 1.0 - abs(s.g - z0) / (0.02 + 0.03 * z0)); a += s.r * k; w += k; }
+		float l = dot(col, vec3(0.3, 0.59, 0.11)); col *= mix(vec3(1.0), mix(vec3(0.30, 0.34, 0.52), vec3(1.0), a / w), dark * (1.0 - smoothstep(1.2, 3.0, l)) * step(0.001, w - 0.0001));
+	}
+	if (u.p.x + u.p.y + u.r.x + u.r.y > 0.001) { // a small depth-aware blur hides the quarter resolution
+		vec4 v = u.inv_proj * vec4(uv * 2.0 - 1.0, max(texelFetch(depth_tex, px, 0).r, 1e-6), 1.0); float len = length(v.xyz / v.w); vec2 o = 1.0 / vec2(textureSize(shaft_tex, 0)); vec3 a = vec3(0.0); float w = 0.0; float th = 0.0;
+		for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec4 s = textureLod(shaft_tex, uv + vec2(x, y) * o, 0.0); float k = 1.0 / (0.05 + abs(min(s.a, 80.0) - min(len, 80.0)) / max(1.0, min(len, 80.0))); a += s.rgb * k; th += textureLod(veil_tex, uv + vec2(x, y) * o, 0.0).r * k; w += k; }
+		col = col * (th / w) + a / w;
 	}
 	imageStore(dest, px, vec4(col, base.a));
 }

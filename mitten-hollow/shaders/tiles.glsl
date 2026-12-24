@@ -5,7 +5,7 @@ layout(local_size_x = 8, local_size_y = 8) in;
 layout(set = 0, binding = 0) uniform sampler2D vel_tex;
 layout(set = 0, binding = 1) uniform sampler2D depth_tex;
 layout(rgba16f, set = 0, binding = 2) uniform restrict writeonly image2D dest;
-layout(std140, set = 0, binding = 3) uniform U { mat4 inv_proj; mat4 cam; mat4 prev_vp; vec4 sun_dir; vec4 sun_col; vec4 p; vec4 q; } u;
+layout(std140, set = 0, binding = 3) uniform U { mat4 inv_proj; mat4 cam; mat4 prev_vp; vec4 sun_dir; vec4 sun_col; vec4 p; vec4 q; vec4 r; vec4 s; vec4 m; } u;
 void main() {
 	ivec2 t = ivec2(gl_GlobalInvocationID.xy); if (any(greaterThanEqual(t, imageSize(dest)))) return;
 	vec2 res = u.q.zw; vec2 best = vec2(0.0); float bl = 0.0;

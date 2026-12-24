@@ -7,7 +7,7 @@ extends Node
 const LEVELS := [[Vector4(0, 0, 0, 0), 0, 8, 900], [Vector4(2, 1, 0, 0), 6, 10, 1080], [Vector4(4, 2, 1, 0), 10, 14, 1260], [Vector4(8, 4, 1, 0), 16, 20, 1600]]
 const TARGET := 15.0             # milliseconds: comfortably 60 frames a second
 var k := 1.0; var relief := 0; var _ema := -1.0; var _hold := 3.0; var _bad := 0.0
-var level := 2
+var level := 2; var shown := 2      # what was asked for, and what is being drawn right now
 
 func _ready() -> void: process_mode = Node.PROCESS_MODE_ALWAYS
 
@@ -26,14 +26,16 @@ func decide(ms: float, dt: float) -> bool:
 func apply() -> void:
 	if G.main.headless: return
 	var vp := get_viewport(); level = clampi(G.cfg.quality, 0, 3)
-	var q := maxi(0, level - relief); var L: Array = LEVELS[q]; var h := float(maxi(DisplayServer.window_get_size().y, 1))
+	var q := maxi(0, level - relief); shown = q; var L: Array = LEVELS[q]; var h := float(maxi(DisplayServer.window_get_size().y, 1))
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if G.rays.fancy else Viewport.SCALING_3D_MODE_BILINEAR
 	vp.scaling_3d_scale = clampf(minf(1.0, L[3] / h) * k, 0.3, 1.0)
-	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_4X][q]
+	vp.msaa_3d = Viewport.MSAA_4X if q > 0 else Viewport.MSAA_DISABLED      # never 2x: Vulkan only promises 1 and 4, and a card without 2 blurs the whole picture
 	RenderingServer.directional_shadow_atlas_set_size([2048, 2048, 4096, 4096][q], true)
-	var env := G.world.env; env.glow_enabled = q > 0 or G.rays.fancy     # no SSAO: the rays already shade corners, and it draws a dark line at the screen edge
+	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, RenderingServer.SHADOW_QUALITY_SOFT_HIGH][q])
+	G.world.sun.light_angular_distance = 1.5 if q >= 2 and G.rays.fancy else 0.0     # friends' shadows spread with distance, like everything the rays shade
 	G.rays.set_tier(L[0]); G.world.shadow_everything(G.rays.tier.y < 0.5)
 	if G.rays.lens: var l := G.rays.lens; l.beams = 1.0 if L[1] > 0 else 0.0; l.steps = maxf(1.0, L[1]); l.samples = L[2]; l.shutter = [0.0, 0.5, 1.0][G.cfg.blur]; l.enabled = q > 0 or l.shutter > 0.0
+	G.words.apply()
 
 func _process(dt: float) -> void:
 	if G.main.headless or G.main.bot or not G.cfg.smooth or get_tree().paused: return

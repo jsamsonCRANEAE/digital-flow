@@ -4,7 +4,7 @@ shader_type spatial;
 render_mode unshaded, cull_front, shadows_disabled;
 #include "res://shaders/rt.gdshaderinc"
 void vertex() {
-	int k = int(UV.y + 0.5); vec3 d = vec3(float(k & 31), float((k >> 5) & 31), float((k >> 10) & 31)) / 15.0 - 1.0;    // which way is out, packed by Vox
+	int k = int(UV.y + 0.5); k = k >= 1048576 ? 0 : k & 32767; vec3 d = vec3(float(k & 31), float((k >> 5) & 31), float((k >> 10) & 31)) / 15.0 - 1.0;    // which way is out, packed by Vox
 	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; float dist = length(wp - CAMERA_POSITION_WORLD); float pen = clamp(ink_reach(wp) * 1.15 - 0.15, 0.0, 1.0);
 	float w = k == 0 ? 0.0 : pen * min(dist * 0.0030 * 1.6 / abs(PROJECTION_MATRIX[1][1]), 0.022) * (1.0 - smoothstep(22.0, 40.0, dist));
 	// pushed a cube's depth away from the eye, so it shows round shapes and where one stands before another, not at every little step

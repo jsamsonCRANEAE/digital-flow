@@ -10,24 +10,24 @@ var W := {}; var _pose := Moves.Pose.new(Moves.DOG); var _shot: Moves.Clip; var 
 func _ready() -> void:
 	var m := G.lined(1.0); var tan := Color("d99a55"); var cream := Color("fbeed6"); var dk := Color("3a2a26")
 	body = Node3D.new(); add_child(body)
-	var b := MK.new().ball(Vector3(0, 0.36, 0.02), Vector3(0.165, 0.165, 0.27), tan, 16).ball(Vector3(0, 0.33, -0.12), Vector3(0.15, 0.17, 0.15), cream, 14).ball(Vector3(0, 0.29, 0.04), Vector3(0.14, 0.12, 0.23), cream, 14).ball(Vector3(0, 0.37, 0.18), Vector3(0.155, 0.155, 0.14), tan, 14)
-	b.torus(Vector3(0, 0.44, -0.18), 0.125, 0.032, Color("d9534a"), 16, 7, 0, 0, Vector3(0.75, 0, 0)).ball(Vector3(0, 0.335, -0.285), Vector3(0.03, 0.03, 0.02), Color("f0c050"), 8)
-	b.box(Transform3D(Basis(Vector3.RIGHT, 0.3), Vector3(0, 0.36, -0.275)), Vector3(0.07, 0.05, 0.012), 0.01, Color("d9534a"))
+	var b := MK.new().of(MK.FUR).ball(Vector3(0, 0.36, 0.02), Vector3(0.165, 0.165, 0.27), tan, 16).ball(Vector3(0, 0.33, -0.12), Vector3(0.15, 0.17, 0.15), cream, 14).ball(Vector3(0, 0.29, 0.04), Vector3(0.14, 0.12, 0.23), cream, 14).ball(Vector3(0, 0.37, 0.18), Vector3(0.155, 0.155, 0.14), tan, 14)
+	b.of(MK.KNIT).torus(Vector3(0, 0.44, -0.18), 0.125, 0.032, Color("d9534a"), 16, 7, 0, 0, Vector3(0.75, 0, 0)).of(MK.BRASS).ball(Vector3(0, 0.335, -0.285), Vector3(0.03, 0.03, 0.02), Color("f0c050"), 8)
+	b.of(MK.KNIT).box(Transform3D(Basis(Vector3.RIGHT, 0.3), Vector3(0, 0.36, -0.275)), Vector3(0.07, 0.05, 0.012), 0.01, Color("d9534a"))
 	body.add_child(b.cubes(0.025, m, true, true))
 	head = Node3D.new(); head.position = Vector3(0, 0.53, -0.24); body.add_child(head)
-	var h := MK.new().ball(Vector3(0, 0.02, -0.02), Vector3(0.155, 0.142, 0.148), tan, 16).ball(Vector3(0, -0.035, -0.12), Vector3(0.088, 0.066, 0.095), cream, 12).ball(Vector3(0.075, -0.03, -0.075), Vector3(0.07, 0.07, 0.07), cream, 10).ball(Vector3(-0.075, -0.03, -0.075), Vector3(0.07, 0.07, 0.07), cream, 10)
-	h.ball(Vector3(0, -0.008, -0.212), Vector3(0.027, 0.021, 0.018), dk, 9)
+	var h := MK.new().of(MK.FUR).ball(Vector3(0, 0.02, -0.02), Vector3(0.155, 0.142, 0.148), tan, 16).ball(Vector3(0, -0.035, -0.12), Vector3(0.088, 0.066, 0.095), cream, 12).ball(Vector3(0.075, -0.03, -0.075), Vector3(0.07, 0.07, 0.07), cream, 10).ball(Vector3(-0.075, -0.03, -0.075), Vector3(0.07, 0.07, 0.07), cream, 10)
+	h.of(MK.LEATHER).ball(Vector3(0, -0.008, -0.212), Vector3(0.027, 0.021, 0.018), dk, 9)
 	for s: float in [-1.0, 1.0]:
-		h.ball(Vector3(s * 0.06, 0.04, -0.148), Vector3(0.019, 0.024, 0.012), dk, 9).ball(Vector3(s * 0.06 + 0.006, 0.049, -0.159), Vector3(0.006, 0.006, 0.004), Color.WHITE, 6, 0.8).ball(Vector3(s * 0.055, 0.082, -0.128), Vector3(0.022, 0.012, 0.014), cream, 7)
+		h.of(MK.PLAIN).ball(Vector3(s * 0.06, 0.04, -0.148), Vector3(0.019, 0.024, 0.012), dk, 9).ball(Vector3(s * 0.06 + 0.006, 0.049, -0.159), Vector3(0.006, 0.006, 0.004), Color.WHITE, 6, 0.8).of(MK.FUR).ball(Vector3(s * 0.055, 0.082, -0.128), Vector3(0.022, 0.012, 0.014), cream, 7)
 		var e := Node3D.new(); e.position = Vector3(s * 0.095, 0.115, 0.0); head.add_child(e); ears.append(e)
-		e.add_child(MK.new().lathe([Vector2(0.055, -0.02), Vector2(0.045, 0.04), Vector2(0.018, 0.095), Vector2(0.001, 0.108)], Transform3D(Basis.from_scale(Vector3(1, 1, 0.5)), Vector3.ZERO), tan.darkened(0.08), 10).ball(Vector3(0, 0.03, -0.018), Vector3(0.028, 0.045, 0.014), Color("f2c3ad"), 8).cubes(0.025, m, true, true))
+		e.add_child(MK.new().of(MK.EAR).lathe([Vector2(0.055, -0.02), Vector2(0.045, 0.04), Vector2(0.018, 0.095), Vector2(0.001, 0.108)], Transform3D(Basis.from_scale(Vector3(1, 1, 0.5)), Vector3.ZERO), tan.darkened(0.08), 10).ball(Vector3(0, 0.03, -0.018), Vector3(0.028, 0.045, 0.014), Color("f2c3ad"), 8).cubes(0.025, m, true, true))
 	head.add_child(h.cubes(0.025, m, true, true))
 	tongue = MK.new().box(Transform3D(Basis(Vector3.RIGHT, 0.5), Vector3(0, -0.10, -0.165)), Vector3(0.024, 0.036, 0.007), 0.006, Color("f28a92")).cubes(0.025, m); head.add_child(tongue)
 	tail = Node3D.new(); tail.position = Vector3(0, 0.46, 0.27); body.add_child(tail)
-	tail.add_child(MK.new().tube([Vector3(0, 0, 0), Vector3(0, 0.10, 0.045), Vector3(0, 0.185, 0.02), Vector3(0, 0.20, -0.055), Vector3(0, 0.15, -0.09)], 0.06, tan, 10, 0, 0, 0.035).ball(Vector3(0, 0.145, -0.09), Vector3.ONE * 0.045, cream, 8).cubes(0.025, m, true, true))
+	tail.add_child(MK.new().of(MK.FUR).tube([Vector3(0, 0, 0), Vector3(0, 0.10, 0.045), Vector3(0, 0.185, 0.02), Vector3(0, 0.20, -0.055), Vector3(0, 0.15, -0.09)], 0.06, tan, 10, 0, 0, 0.035).ball(Vector3(0, 0.145, -0.09), Vector3.ONE * 0.045, cream, 8).cubes(0.025, m, true, true))
 	for p: Vector3 in [Vector3(-0.09, 0.27, -0.13), Vector3(0.09, 0.27, -0.13), Vector3(-0.09, 0.27, 0.17), Vector3(0.09, 0.27, 0.17)]:
 		var l := Node3D.new(); l.position = p; body.add_child(l); legs.append(l)
-		l.add_child(MK.new().cyl(Vector3(0, -0.23, 0), Vector3(0, 0.03, 0), 0.04, 0.062, tan, 9).ball(Vector3(0, -0.235, -0.015), Vector3(0.05, 0.038, 0.06), cream, 9).cubes(0.025, m, true, true))
+		l.add_child(MK.new().of(MK.FUR).cyl(Vector3(0, -0.23, 0), Vector3(0, 0.03, 0), 0.04, 0.062, tan, 9).ball(Vector3(0, -0.235, -0.015), Vector3(0.05, 0.038, 0.06), cream, 9).cubes(0.025, m, true, true))
 
 var _best := INF; var _since := 0.0 # how close he has come to the ball, and how long ago that was
 func ball_landed(p: Vector3) -> void:

@@ -51,7 +51,7 @@ func button(t: String, cb: Callable, primary := false, sz := 22) -> Button:
 	for s: Array in [["normal", base], ["hover", base.lightened(0.10) if primary else Color("ffe9c9")], ["pressed", base.darkened(0.08)], ["disabled", Color(base, 0.5)]]: b.add_theme_stylebox_override(s[0], sb(s[1], 22, 11, 5))
 	b.add_theme_stylebox_override("focus", foc)
 	for s in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: b.add_theme_color_override(s, ink)
-	b.pressed.connect(func() -> void: G.sfx.ui("click"); cb.call()); b.mouse_entered.connect(func() -> void: G.sfx.ui("hover")); return b
+	b.pressed.connect(func() -> void: G.sfx.ui("click"); if cb.is_valid(): cb.call()); b.mouse_entered.connect(func() -> void: G.sfx.ui("hover")); return b
 
 func setup() -> void:
 	layer = 5
@@ -179,7 +179,8 @@ func _process(dt: float) -> void:
 	_count(dt)
 	var playing := G.main.state == "play"
 	hud.visible = playing and not G.main.photo
-	_frost = maxf(0.0, _frost - dt * 0.55); frost_mat.set_shader_parameter("amount", _frost if playing else 0.0); frost_mat.set_shader_parameter("dim", 1.0 if _menu_name not in ["", "title", "wardrobe"] else 0.0)
+	_frost = maxf(0.0, _frost - dt * 0.55); frost_mat.set_shader_parameter("amount", _frost if playing else 0.0); frost_mat.set_shader_parameter("dim", 1.0 if _menu_name not in ["", "title", "wardrobe", "words"] else 0.0)
+	if G.words.showing >= 0 and is_instance_valid(wipe): wipe.queue_redraw()
 	_hit = maxf(0.0, _hit - dt * 3.0); _toast -= dt; toast_p.modulate.a = move_toward(toast_p.modulate.a, 1.0 if _toast > 0 else 0.0, dt * 5.0)
 	_ban -= dt; ban.modulate.a = move_toward(ban.modulate.a, 1.0 if _ban > 0 else 0.0, dt * 4.0); if _ban < -0.5: ban.visible = false
 	if G.player.ammo != _last_ammo: if G.player.ammo > _last_ammo: _ammo_pop = 1.0
@@ -220,7 +221,7 @@ var _wave := 0.0
 # ---------------------------------------------------------------- menus
 func close() -> void:
 	for c in menu.get_children(): c.queue_free()
-	_menu_name = ""
+	_menu_name = ""; if G.words: G.words.close()
 func _open(n: String, anchor: int, off: Vector2, w := 0) -> VBoxContainer:
 	close(); _menu_name = n
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 11); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.custom_minimum_size.x = w; menu.add_child(v)
@@ -320,10 +321,38 @@ func show_settings(back: Callable) -> void:
 	v = side[0]; _row(v, "Music", ms); _row(v, "Sounds", _slider("sound", 0, 1)); _row(v, "Look speed", _slider("sens", 0.2, 2.5)); _row(v, "Flip up/down look", _cycle("invert", ["Off", "On"]))
 	_row(v, "Aim help", _cycle("aim_help", ["Off", "On"])); _row(v, "Time of day", _cycle("time", ["Drifts by", "Golden hour", "Dusk", "Starry night"])); _row(v, "Screen", _cycle("fullscreen", ["Window", "Full screen"], G.main.apply_cfg))
 	v = side[1]; _row(v, "Picture", _cycle("quality", ["Light", "High", "Ultra", "Extreme"], G.main.apply_cfg)); _row(v, "Motion blur", _cycle("blur", ["Off", "Soft", "Full"], G.main.apply_cfg)); _row(v, "Ink", _cycle("ink", ["Off", "Soft", "Bold"]))
-	_row(v, "Lens and foreground", _cycle("lens", ["Off", "On"])); _row(v, "Keep it smooth", _cycle("smooth", ["Off", "On"], G.main.apply_cfg)); _row(v, "Frame counter (F3)", _cycle("fps", ["Off", "On"]))
+	_row(v, "What makes it real", button("Twelve words", func() -> void: show_words(func() -> void: show_settings(back)), false, 18)); _row(v, "Lens and foreground", _cycle("lens", ["Off", "On"])); _row(v, "Keep it smooth", _cycle("smooth", ["Off", "On"], G.main.apply_cfg)); _row(v, "Frame counter (F3)", _cycle("fps", ["Off", "On"]))
 	_row(v, "Controller rumble", _cycle("rumble", ["Off", "Soft", "Full"], func() -> void: G.pad.sample())); _row(v, "Controller buttons", _cycle("buttons", ["Automatic", "Xbox", "PlayStation", "Nintendo"], G.pad.refresh)); v = w
 	if not G.rays.fancy: v.add_child(label("This PC is using the simple renderer: no traced light or motion blur.", 15, MUTE, 500))
 	var b := button("Back", back, true); v.add_child(b); _back = back; _focus(ms)
+
+## The twelve words, one by one, on the real picture: left of the line without it, right of the line with it.
+func show_words(back: Callable, first := 0) -> void:
+	var v := _open("words", Control.PRESET_CENTER_LEFT, Vector2(34, 0), 430); var p := panel(Color("fdf1dd"), 24, 18); p.mouse_filter = Control.MOUSE_FILTER_STOP; v.add_child(p); var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 3); p.add_child(c)
+	c.add_child(label("Twelve words", 26, INK, 700)); c.add_child(label("“Make it look real” says almost nothing. These do.", 14, MUTE.darkened(0.15), 500))
+	var say := label("", 15, INK, 500); say.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; say.custom_minimum_size = Vector2(394, 62); say.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; var here: Button; var names: Array[Label] = []
+	for i in Words.LIST.size():
+		var r := HBoxContainer.new(); r.add_theme_constant_override("separation", 6); var b := button("On", Callable(), false, 13); var tell := func() -> void: b.text = "On" if Words.on(i) else "Off"; b.modulate.a = 1.0 if Words.on(i) else 0.7
+		var look := func() -> void:
+			if G.words.showing != i: G.words.open(i); say.text = Words.LIST[i][1]
+			for j in names.size(): names[j].add_theme_color_override("font_color", ROSE if j == i else INK)
+		var l := label("%d   %s" % [i + 1, Words.LIST[i][0]], 16, INK, 600); l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; l.mouse_filter = Control.MOUSE_FILTER_STOP; l.mouse_entered.connect(look); r.add_child(l); names.append(l)
+		b.pressed.connect(func() -> void: G.cfg.words = int(G.cfg.words) ^ (1 << i); G.main.save_cfg(); tell.call(); G.words.apply()); b.custom_minimum_size.x = 74; for s in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(s, sb(PAPER if s == "normal" else Color("ffe9c9"), 10, 3, 2))
+		tell.call(); b.mouse_entered.connect(look); b.focus_entered.connect(look); r.add_child(b); c.add_child(r); if i == first: here = b
+	c.add_child(say)
+	if not G.rays.fancy: c.add_child(label("The simple renderer has no mist, dark gaps or mirror,\nand a plainer film tone.", 14, MUTE, 500))
+	elif G.pace.shown < 2: c.add_child(label("The second drawing in the ice needs Picture on Ultra." if G.pace.shown == 1 else "On Light, mist, dark gaps and the mirror are left out.", 14, MUTE, 500))
+	var q := button("Back", back, true, 18); c.add_child(q); _back = back
+	wipe = Control.new(); wipe.set_anchors_preset(Control.PRESET_FULL_RECT); wipe.mouse_filter = Control.MOUSE_FILTER_IGNORE; menu.add_child(wipe); menu.move_child(wipe, 0); wipe.draw.connect(_draw_wipe.bind(wipe))
+	G.words.open(first); say.text = Words.LIST[first][1]; names[first].add_theme_color_override("font_color", ROSE); _focus(here)
+var wipe: Control
+func _draw_wipe(on: Control) -> void:
+	var k := G.words.showing; if k < 0 or on != wipe: return
+	var f := font(700); var tag := func(t: String, x: float, side: float) -> void:
+		var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x; var r := Rect2(x + (8.0 if side > 0.0 else -w - 32.0), 18, w + 24, 36); wipe.draw_rect(r, Color(INK, 0.82)); wipe.draw_string(f, r.position + Vector2(12, 26), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.WHITE)
+	var name_: String = Words.LIST[k][0]
+	if k >= Words.BLOOM: tag.call("without" if G.words.beat else name_, wipe.size.x * 0.66, 1.0); return
+	var x := roundf(G.words.line * wipe.size.x); wipe.draw_rect(Rect2(x - 2, 0, 4, wipe.size.y), Color.WHITE); tag.call("without", x, -1.0); tag.call(name_, x, 1.0)
 
 func show_wardrobe(at := "") -> void:
 	var v := _open("wardrobe", Control.PRESET_CENTER_LEFT, Vector2(70, 0), 380); G.main.wardrobe(true)

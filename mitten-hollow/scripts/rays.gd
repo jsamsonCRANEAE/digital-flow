@@ -41,7 +41,7 @@ func setup() -> void:
 	grid = ImageTexture.create_from_image(g)
 	put("g_vox", vox); put("g_pal", pal); put("g_dyn", dyn); put("g_lamps", lampt); put("g_lampgrid", grid); set_tier(tier)
 	if fancy:
-		lens = Lens.new(); if ready_ok: lens.vox_rid = RenderingServer.texture_get_rd_texture(vox.get_rid()); lens.lamp_rid = RenderingServer.texture_get_rd_texture(lampt.get_rid())
+		lens = Lens.new(); if ready_ok: lens.vox_rid = RenderingServer.texture_get_rd_texture(vox.get_rid()); lens.lamp_rid = RenderingServer.texture_get_rd_texture(lampt.get_rid()); lens.noise_rid = RenderingServer.texture_get_rd_texture(G.noise_tex.get_rid())
 		var c := Compositor.new(); c.compositor_effects = [lens]; G.world.wenv.compositor = c
 
 func set_tier(v: Vector4) -> void:
@@ -55,7 +55,7 @@ func _process(dt: float) -> void:
 		var c: Color = o.col.srgb_to_linear()
 		_lamp_im.set_pixel(i, 0, Color(o.p.x, o.p.y, o.p.z, o.r)); _lamp_im.set_pixel(i, 1, Color(c.r * e, c.g * e, c.b * e, 1))
 	lampt.update(_lamp_im)
-	if lens: lens.pace = clampf((1.0 / 60.0) / maxf(dt, 0.001), 0.3, 2.4); lens.lamp_count = mini(L.size(), 32); lens.sun_dir = G.world.sun.basis.z; lens.sun_col = G.world.sun.light_color * G.world.sun.light_energy; lens.haze = lerpf(0.35, 1.0, G.world.night); lens.lamp_rid = RenderingServer.texture_get_rd_texture(lampt.get_rid())
+	if lens: lens.pace = clampf((1.0 / 60.0) / maxf(dt, 0.001), 0.3, 2.4); lens.lamp_count = mini(L.size(), 32); lens.sun_dir = G.world.sun.basis.z; lens.sun_col = G.world.sun.light_color * G.world.sun.light_energy; lens.haze = lerpf(0.35, 1.0, G.world.night); lens.time = fmod(lens.time + dt, 3600.0); lens.lamp_rid = RenderingServer.texture_get_rd_texture(lampt.get_rid())
 	var n := 0; var S := []
 	for q in G.kids:
 		if n >= 17: break

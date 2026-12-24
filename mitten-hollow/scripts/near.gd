@@ -10,7 +10,7 @@ var _sway := Vector2.ZERO; var _last := Vector2.ZERO; var _t := 0.0; var _far :=
 static func bough(seed_: int, lights: bool) -> MK:
 	var r := RandomNumberGenerator.new(); r.seed = seed_; var m := MK.new(); var pts := []
 	for i in 9: var t := i / 8.0; pts.append(Vector3(t * 0.62, -0.20 * t * t + 0.03 * sin(t * 5.0), 0.03 * sin(t * 4.0 + seed_)))
-	m.tube(pts, 0.016, Color("5a4032"), 6, 0, 0.8, 0.007)
+	m.of(MK.WOOD).tube(pts, 0.016, Color("5a4032"), 6, 0, 0.8, 0.007).of(MK.NEEDLE)
 	for i in range(1, 9):
 		for s: float in [-1.0, 1.0]:
 			var p: Vector3 = pts[i]; var l := lerpf(0.20, 0.085, i / 8.0) * r.randf_range(0.85, 1.15); var a := s * r.randf_range(0.65, 0.95); var d := Vector3(cos(a), sin(a) * 0.72 - 0.16, r.randf_range(-0.35, 0.35)).normalized()
@@ -19,7 +19,7 @@ static func bough(seed_: int, lights: bool) -> MK:
 			if (i + int(s)) % 3 != 0: m.ball(p + d * l * 0.55 + Vector3(0, 0.020, 0), Vector3(l * 0.42, 0.013, 0.026), G.SNOW, 8)
 			for k in 3: var q := p.lerp(e, 0.3 + k * 0.28); for z: float in [-1.0, 1.0]: m.box(Transform3D(Basis(d, x, d.cross(x)), q + x * z * 0.028 + d * 0.014), Vector3(0.026, 0.017, 0.012), 0.004, g.darkened(0.08 * k))
 	if lights:
-		for i in 3: m.ball(pts[2 + i * 2] - Vector3(0, 0.06, 0), Vector3(0.021, 0.028, 0.021), [Color("ffd36b"), Color("ff8f6b"), Color("8fc4ff")][i], 8, 1.5)
+		for i in 3: m.of(MK.GLASS).ball(pts[2 + i * 2] - Vector3(0, 0.06, 0), Vector3(0.021, 0.028, 0.021), [Color("ffd36b"), Color("ff8f6b"), Color("8fc4ff")][i], 8, 1.5)
 	return m
 
 func setup() -> void:
@@ -38,8 +38,9 @@ func _process(dt: float) -> void:
 	_t += dt; var cam := G.cam; var on: bool = G.cfg.lens and G.cfg.quality > 0
 	if cam == null or not cam.is_inside_tree(): return
 	var st: String = G.main.state; var p := G.player
-	want = 0.0
-	if on and (st == "title" and not G.main._ward_on): want = 1.0
+	want = 0.0; if G.words.showing >= 0: show = 0.0
+	if G.words.showing >= 0: pass
+	elif on and (st == "title" and not G.main._ward_on): want = 1.0
 	elif on and st == "play" and p.mode == "sit": want = smoothstep(1.5, 4.0, p.cozy)
 	elif on and st == "play" and (G.main.photo or p.idle > 9.0) and p.mode == "free" and not p.in_fight and p.vel.length() < 0.2: want = 0.8
 	show = G.damp(show, want, 2.2 if want > show else 5.0, dt)

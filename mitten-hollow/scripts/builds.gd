@@ -126,14 +126,15 @@ func _finish(q: Pile, yaw: float, style: int, quiet := false) -> void:
 	hd.cyl(Vector3(0, 0.05 * r, -0.9 * r), Vector3(0.05 * r, -0.02 * r, -1.75 * r), 0.15 * r, 0.02 * r, Color("ee8434"), 9)
 	for i in 5: var a := (i - 2) * 0.24; hd.ball(Vector3(sin(a) * r * 0.95, -r * (0.40 - absf(i - 2.0) * 0.055), -cos(a) * r * 0.90), Vector3.ONE * r * 0.065, coal, 6)
 	var hc: Color = [Color("35405e"), Color("c8433f"), Color("3f7f6b"), Color("8a5aa8")][style % 4]; var top := r * 0.72
+	hd.of(MK.KNIT); bd.of(MK.KNIT)
 	match (style / 4) % 3:
 		0: hd.cyl(Vector3(0, top, 0), Vector3(0, top + 0.09 * r, 0), r * 1.02, r * 1.02, hc, 20, 0, 0.8); hd.cyl(Vector3(0, top, 0), Vector3(0, top + r * 0.95, 0), r * 0.64, r * 0.68, hc, 20, 0, 0.8); hd.torus(Vector3(0, top + r * 0.17, 0), r * 0.64, r * 0.07, Color("f0c050"), 20, 6)
 		1: hd.lathe([Vector2(r * 1.0, r * 0.42), Vector2(r * 0.95, r * 0.75), Vector2(r * 0.6, r * 1.12), Vector2(0.001, r * 1.25)], Transform3D(), hc, 20); hd.torus(Vector3(0, r * 0.5, 0), r * 0.95, r * 0.15, Color("f6efe2"), 20, 7); hd.ball(Vector3(0, r * 1.38, 0), Vector3.ONE * r * 0.28, Color("f6efe2"), 10)
-		_: hd.lathe([Vector2(r * 1.0, r * 0.6), Vector2(r * 0.8, r * 0.95), Vector2(r * 0.85, r * 1.5), Vector2(0.001, r * 1.52)], Transform3D(), Color("9aa3ae"), 18); hd.torus(Vector3(0, r * 0.62, 0), r * 0.98, r * 0.05, Color("7c8590"), 18, 6)
+		_: hd.of(MK.IRON).lathe([Vector2(r * 1.0, r * 0.6), Vector2(r * 0.8, r * 0.95), Vector2(r * 0.85, r * 1.5), Vector2(0.001, r * 1.52)], Transform3D(), Color("9aa3ae"), 18); hd.torus(Vector3(0, r * 0.62, 0), r * 0.98, r * 0.05, Color("7c8590"), 18, 6)
 	bd.torus(Vector3(0, b * 0.74, 0), b * 0.66, b * 0.17, hc.lightened(0.1), 22, 8); bd.box(Transform3D(Basis(Vector3.FORWARD, 0.14), Vector3(b * 0.34, b * 0.36, -b * 0.93)), Vector3(b * 0.13, b * 0.42, b * 0.05), b * 0.045, hc.lightened(0.1))
-	for i in 3: bd.ball(Vector3(0, b * (0.36 - i * 0.36), -b * sqrt(1.0 - pow(0.36 - i * 0.36, 2)) * 0.99), Vector3.ONE * b * 0.085, coal, 7)
+	bd.of(MK.STONE); for i in 3: bd.ball(Vector3(0, b * (0.36 - i * 0.36), -b * sqrt(1.0 - pow(0.36 - i * 0.36, 2)) * 0.99), Vector3.ONE * b * 0.085, coal, 7)
 	for s: float in [-1.0, 1.0]:
-		var e := Vector3(s * b * 2.05, b * (0.95 if s > 0 else 0.35), 0); bd.cyl(Vector3(s * b * 0.8, b * 0.22, 0), e, 0.03, 0.018, Color("6b4a3a"), 6, 0, 0.7)
+		var e := Vector3(s * b * 2.05, b * (0.95 if s > 0 else 0.35), 0); bd.of(MK.WOOD).cyl(Vector3(s * b * 0.8, b * 0.22, 0), e, 0.03, 0.018, Color("6b4a3a"), 6, 0, 0.7)
 		for d: Vector3 in [Vector3(s * 0.12, 0.11, 0.03), Vector3(s * 0.15, 0.0, -0.05)]: bd.cyl(e - Vector3(s * 0.05, 0.02, 0), e + d, 0.016, 0.01, Color("6b4a3a"), 5)
 	q.parts[2].add_child(hd.cubes(0.04, G.snow_mat, true, true)); q.parts[1].add_child(bd.cubes(0.04, G.snow_mat, true, true))
 	if quiet: return

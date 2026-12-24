@@ -7,13 +7,14 @@ var rider: Player; var guest: Npc; var vel := 0.0; var yaw := PI; var home := Ve
 func setup(p: Vector3) -> void:
 	home = p; position = p; rotation.y = yaw
 	var m := MK.new(); var w := Color("b5764a"); var red := Color("c8433f")
-	for i in 4: m.box(Transform3D(Basis(), Vector3((i - 1.5) * 0.125, 0.20, 0.05)), Vector3(0.056, 0.022, 0.56), 0.018, w.lightened(0.05 * (i % 2)))
+	m.of(MK.WOOD); for i in 4: m.box(Transform3D(Basis(), Vector3((i - 1.5) * 0.125, 0.20, 0.05)), Vector3(0.056, 0.022, 0.56), 0.018, w.lightened(0.05 * (i % 2)))
 	for z: float in [-0.3, 0.35]: m.box(Transform3D(Basis(), Vector3(0, 0.165, z)), Vector3(0.25, 0.02, 0.04), 0.015, w.darkened(0.15))
+	m.of(MK.GLAZE)
 	for s: float in [-1.0, 1.0]:
 		m.tube([Vector3(s * 0.22, 0.035, 0.62), Vector3(s * 0.22, 0.025, 0.0), Vector3(s * 0.22, 0.025, -0.45), Vector3(s * 0.22, 0.07, -0.65), Vector3(s * 0.21, 0.18, -0.76), Vector3(s * 0.20, 0.28, -0.70)], 0.026, red, 7)
 		for z: float in [-0.3, 0.35]: m.cyl(Vector3(s * 0.22, 0.03, z), Vector3(s * 0.21, 0.17, z), 0.02, 0.02, red, 6)
 	m.tube([Vector3(-0.20, 0.27, -0.70), Vector3(0.20, 0.27, -0.70)], 0.022, red, 6)
-	m.tube([Vector3(-0.19, 0.27, -0.70), Vector3(-0.10, 0.33, -0.42), Vector3(0.0, 0.36, -0.33), Vector3(0.10, 0.33, -0.42), Vector3(0.19, 0.27, -0.70)], 0.012, Color("e9dcc3"), 5)
+	m.of(MK.KNIT).tube([Vector3(-0.19, 0.27, -0.70), Vector3(-0.10, 0.33, -0.42), Vector3(0.0, 0.36, -0.33), Vector3(0.10, 0.33, -0.42), Vector3(0.19, 0.27, -0.70)], 0.012, Color("e9dcc3"), 5)
 	add_child(m.cubes(0.035, G.soft_mat))
 
 func mount(p: Player) -> void:

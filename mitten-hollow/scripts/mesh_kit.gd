@@ -9,6 +9,12 @@ var c := PackedColorArray()
 var u := PackedVector2Array()
 var u2 := PackedVector2Array()
 var ix := PackedInt32Array()
+## What a piece is made of. It decides the grain, how it shines, and how light goes through it; see shaders/matter.gdshaderinc.
+enum {PLAIN, WOOD, WOOD_Y, WOOD_Z, STONE, KNIT, FUR, BRASS, IRON, GLAZE, CLOTH, LEATHER, SNOWY, NEEDLE, SKIN, GLASS, EAR}
+const SNOW_WHITE := Color("e4eaf5")
+var stuff := 0; var _ax := 1
+## Everything after this is made of `s`, until told otherwise. For wood the grain runs along the length of each piece.
+func of(s: int) -> MK: stuff = s; return self
 
 func _tri(a: int, b: int, d: int) -> void:
 	# Godot front faces are clockwise; flip to agree with the normals so winding is never a worry.
@@ -19,7 +25,7 @@ func _tri(a: int, b: int, d: int) -> void:
 		ix.append(a); ix.append(b); ix.append(d)
 
 func _vert(p: Vector3, nn: Vector3, xf: Transform3D, nb: Basis, col: Color, uv: Vector2, ex: Vector2) -> void:
-	v.append(xf * p); n.append((nb * nn).normalized()); c.append(col); u.append(uv); u2.append(ex)
+	v.append(xf * p); n.append((nb * nn).normalized()); c.append(col); u.append(Vector2(SNOWY if col == SNOW_WHITE else (WOOD + _ax if stuff == WOOD else stuff), 0.0)); u2.append(ex)
 
 static func _nb(xf: Transform3D) -> Basis:
 	return xf.basis.inverse().transposed()
@@ -63,7 +69,7 @@ func cyl(a: Vector3, b: Vector3, r0: float, r1: float, col: Color, segs := 10, e
 	var bs := Basis(x, y, x.cross(y))
 	var bev := minf(r0, r1) * 0.25
 	var prof := [Vector2(0.0001, 0), Vector2(maxf(r0 - bev, 0.0001), 0), Vector2(r0, bev), Vector2(r1, l - bev), Vector2(maxf(r1 - bev, 0.0001), l), Vector2(0.0001, l)]
-	return lathe(prof, Transform3D(bs, a), col, segs, emit, snow)
+	_ax = d.abs().max_axis_index(); lathe(prof, Transform3D(bs, a), col, segs, emit, snow); _ax = 1; return self
 
 func torus(pos: Vector3, big: float, small: float, col: Color, segs := 20, ring := 8, emit := 0.0, snow := 0.0, rot := Vector3.ZERO, scl := Vector3.ONE) -> MK:
 	var prof := []
@@ -110,7 +116,7 @@ func tube(pts: Array, r: float, col: Color, segs := 6, emit := 0.0, snow := 0.0,
 func box(xf: Transform3D, h: Vector3, r: float, col: Color, emit := 0.0, snow := 0.0, div := 1, wobble := 0.0) -> MK:
 	r = minf(r, minf(h.x, minf(h.y, h.z)) * 0.999)
 	var nb := _nb(xf)
-	var inner := h - Vector3.ONE * r
+	var inner := h - Vector3.ONE * r; var long := h.max_axis_index(); _ax = (xf.basis[long]).abs().max_axis_index()
 	for ax in 3:
 		var a1 := (ax + 1) % 3
 		var a2 := (ax + 2) % 3
@@ -135,7 +141,7 @@ func box(xf: Transform3D, h: Vector3, r: float, col: Color, emit := 0.0, snow :=
 					var q := base + i * w2 + j
 					_tri(q, q + 1, q + w2 + 1)
 					_tri(q, q + w2 + 1, q + w2)
-	return self
+	_ax = 1; return self
 
 static func _axis_pts(h: float, r: float, div: int) -> Array:
 	var o := [-h, -h + r * 0.35, -h + r]
@@ -188,7 +194,7 @@ static var later: Array = []; static var defer := false      # while true, cubes
 func cubes(s: float, mat: Material, shadow := true, line := false) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	if defer: later.append([self, s, mi, mat, line])
-	else: var a := Vox.new().sample(self, s).arrays(s); mi.mesh = Vox.build(Vox.outward(a) if line else a, mat)
+	else: mi.mesh = Vox.build(Vox.outward(Vox.new().sample(self, s).arrays(s), line), mat)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.layers = 3 if shadow else 1   # layer 2 = seen by the sun's shadow map; everything still is in the ray grid
 	return mi

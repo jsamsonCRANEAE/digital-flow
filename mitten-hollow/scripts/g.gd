@@ -17,6 +17,8 @@ static var near: Near
 static var ink: Ink
 static var pad: Pad
 static var days: Days
+static var words: Words
+static var mirror: Mirror
 static var friends: Friends
 static var player: Player
 static var dog: Dog
@@ -30,7 +32,7 @@ static var snow_mat: ShaderMaterial        # the same, with an ink line round it
 static var cfg := {
 	"rumble": 1, "buttons": 0,
 	"music": 0.7, "sound": 0.9, "sens": 1.0, "invert": false, "fullscreen": true, "aim_help": true,
-	"quality": 2, "blur": 1, "ink": 1, "fps": false, "lens": true, "smooth": true, "difficulty": 1, "time": 0, "coat": 0, "scarf": 0, "hat": 0,
+	"quality": 2, "blur": 1, "ink": 1, "words": 4095, "fps": false, "lens": true, "smooth": true, "difficulty": 1, "time": 0, "coat": 0, "scarf": 0, "hat": 0,
 }
 const COATS := [Color("c8433f"), Color("e2a13a"), Color("3f7f6b"), Color("4a6fb5"), Color("8a5aa8"), Color("e58ca0"), Color("6b4a3a"), Color("ece2cf")]
 const SCARVES := [Color("f3dfb2"), Color("d9534a"), Color("4fa08b"), Color("5f86d1"), Color("f0b040"), Color("a873c4"), Color("f2f2ef"), Color("35405e")]

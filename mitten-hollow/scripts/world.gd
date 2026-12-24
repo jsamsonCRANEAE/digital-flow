@@ -30,6 +30,7 @@ var aurora := 0.0
 var finale := 0.0
 var hurry := -1.0               # a time of day the sky is on its way to, whatever the settings say
 var air: Dictionary = Days.SKY.soft: set = _set_air
+var mist := 0.35                 # how thick the low snow mist is
 var sun: DirectionalLight3D
 var env: Environment
 var wenv: WorldEnvironment
@@ -169,7 +170,18 @@ func _build_pond() -> void:
 	var p := PlaneMesh.new(); p.size = Vector2(38, 30)
 	var mi := MeshInstance3D.new(); mi.mesh = p; mi.material_override = ice_mat
 	mi.position = Vector3(-36, ICE_Y, 2); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
+	add_child(mi); ice_mat.set_shader_parameter("bed", _pond_bed())
+
+## What lies at the bottom: round stones in three greys, drawn once into a small picture (12.5 cm a square). Red = height, green = colour.
+func _pond_bed() -> ImageTexture:
+	var im := Image.create(304, 240, false, Image.FORMAT_RG8); var r := RandomNumberGenerator.new(); r.seed = 12
+	for i in 700:
+		var c := Vector2(r.randf() * 304.0, r.randf() * 240.0); var k := r.randf_range(2.0, 4.0) if i % 5 else r.randf_range(4.5, 7.5); var tall := r.randf_range(0.5, 0.95) * minf(1.0, k / 6.0); var hue := 1 + r.randi() % 3; var wide := r.randf_range(0.7, 1.3)
+		for y in range(maxi(0, int(c.y - k * 1.4)), mini(240, int(c.y + k * 1.4) + 1)): for x in range(maxi(0, int(c.x - k * 1.4)), mini(304, int(c.x + k * 1.4) + 1)):
+			var d := Vector2((x + 0.5 - c.x) * wide, (y + 0.5 - c.y) / wide).length() / k; if d >= 1.0: continue
+			var h := roundf(tall * sqrt(1.0 - d * d) * 10.0) / 10.0; if h > im.get_pixel(x, y).r: im.set_pixel(x, y, Color(h, (hue + 0.1) / 255.0, 0))
+	for i in 90: im.set_pixel(r.randi() % 304, r.randi() % 240, Color(0.03, 4.1 / 255.0, 0))      # last autumn's leaves
+	return ImageTexture.create_from_image(im)
 
 # ---------------------------------------------------------------- colliders
 func _cell(x: float, z: float) -> Vector2i: return Vector2i(floori(x / 8.0), floori(z / 8.0))
@@ -253,7 +265,7 @@ const LOG := Color("7a5138"); const LOG2 := Color("8c6044"); const DARK := Color
 ## Rounded to 1/20 mm, because sin and cos differ in the last digit between Linux and Windows.
 func fingerprint() -> int:
 	var h := [N, STEP, CELL, RISE, hash(H)]
-	for p: Dictionary in parts: h.append_array([p.key, p.s, p.rt, _round(PackedVector3Array([p.xf.basis.x, p.xf.basis.y, p.xf.basis.z, p.xf.origin])), _round(p.mk.v), hash(p.mk.c), hash(p.mk.u2)])
+	for p: Dictionary in parts: h.append_array([p.key, p.s, p.rt, _round(PackedVector3Array([p.xf.basis.x, p.xf.basis.y, p.xf.basis.z, p.xf.origin])), _round(p.mk.v), hash(p.mk.c), hash(p.mk.u2), hash(p.mk.u)])
 	for t: Dictionary in trees: h.append_array([t.k, _round(PackedVector3Array([t.xf.basis.x, t.xf.basis.y, t.xf.basis.z, t.xf.origin]))])
 	return hash(h)
 static func _round(v: PackedVector3Array) -> int:
@@ -299,7 +311,7 @@ func _build_village() -> void:
 		var x := HOME.x + cos(a) * r; var z := HOME.y + sin(a) * r
 		if _reserved(x, z, 2.0): continue
 		var s := rng.randf_range(0.4, 1.25)
-		R.ball(at(x, z, s * 0.15), Vector3(s, s * 0.7, s * 0.85), STONE.darkened(rng.randf() * 0.25), 12, 0, 1, Vector3(0, a * 3, 0))
+		R.of(MK.STONE).ball(at(x, z, s * 0.15), Vector3(s, s * 0.7, s * 0.85), STONE.darkened(rng.randf() * 0.25), 12, 0, 1, Vector3(0, a * 3, 0))
 		circle(x, z, s * 0.8, s * 0.8)
 	part("camp", S); part("rocks", R, Transform3D(), 0.125)
 
@@ -321,7 +333,7 @@ func _xf(x: float, z: float, yaw: float, up := 0.0) -> Transform3D: return Trans
 func _cabin(x: float, z: float, yaw: float, w: float, accent: Color) -> void:
 	var c := MK.new(); var g := MK.new()
 	var d := 2.4; var wall := 2.1
-	c.box(Transform3D(Basis(), Vector3(0, 0.12, 0)), Vector3(w + 0.25, 0.3, d + 0.25), 0.1, STONE)
+	c.of(MK.STONE).box(Transform3D(Basis(), Vector3(0, 0.12, 0)), Vector3(w + 0.25, 0.3, d + 0.25), 0.1, STONE).of(MK.WOOD)
 	c.box(Transform3D(Basis(), Vector3(0, 0.4 + wall / 2, 0)), Vector3(w - 0.12, wall / 2 + 0.1, d - 0.12), 0.05, DARK)
 	for k in 7:                                     # stacked logs, notched at the corners
 		var y := 0.55 + k * 0.3
@@ -341,12 +353,12 @@ func _cabin(x: float, z: float, yaw: float, w: float, accent: Color) -> void:
 		c.box(Transform3D(b, mid), Vector3(w + 0.55, 0.07, sl), 0.05, accent.darkened(0.25))
 		c.box(Transform3D(b, mid + b.y * 0.23), Vector3(w + 0.62, 0.21, sl + 0.05), 0.19, G.SNOW, 0, 0, 7, 0.09)
 	# chimney
-	c.box(Transform3D(Basis(), Vector3(w * 0.5, top + rise + 0.1, -0.7)), Vector3(0.36, 0.95, 0.36), 0.06, STONE.lerp(Color("9a6455"), 0.5))
+	c.of(MK.STONE).box(Transform3D(Basis(), Vector3(w * 0.5, top + rise + 0.1, -0.7)), Vector3(0.36, 0.95, 0.36), 0.06, STONE.lerp(Color("9a6455"), 0.5)).of(MK.WOOD)
 	c.box(Transform3D(Basis(), Vector3(w * 0.5, top + rise + 1.08, -0.7)), Vector3(0.44, 0.12, 0.44), 0.09, G.SNOW)
 	# door, porch and wreath on the +z side
 	c.box(Transform3D(Basis(), Vector3(0, 1.2, d + 0.14)), Vector3(0.52, 0.9, 0.08), 0.05, accent)
-	c.torus(Vector3(0, 1.55, d + 0.27), 0.2, 0.065, Color("3f6b4a"), 16, 6, 0, 0.5, Vector3(PI / 2, 0, 0)); c.ball(Vector3(0, 1.36, d + 0.33), Vector3(0.07, 0.05, 0.04), Color("d9534a"), 8)
-	c.ball(Vector3(0.36, 1.15, d + 0.25), Vector3.ONE * 0.045, Color("e8c25a"), 8)
+	c.of(MK.NEEDLE).torus(Vector3(0, 1.55, d + 0.27), 0.2, 0.065, Color("3f6b4a"), 16, 6, 0, 0.5, Vector3(PI / 2, 0, 0)); c.ball(Vector3(0, 1.36, d + 0.33), Vector3(0.07, 0.05, 0.04), Color("d9534a"), 8)
+	c.of(MK.BRASS).ball(Vector3(0.36, 1.15, d + 0.25), Vector3.ONE * 0.045, Color("e8c25a"), 8).of(MK.WOOD)
 	c.box(Transform3D(Basis(), Vector3(0, 0.22, d + 0.75)), Vector3(1.1, 0.12, 0.6), 0.07, LOG2, 0, 0.8)
 	for s: float in [-1.0, 1.0]:
 		c.cyl(Vector3(s * 1.0, 0.2, d + 1.2), Vector3(s * 1.0, 2.35, d + 1.2), 0.07, 0.07, LOG)
@@ -355,7 +367,7 @@ func _cabin(x: float, z: float, yaw: float, w: float, accent: Color) -> void:
 	# windows
 	for p: Array in [[Vector3(-w * 0.62, 1.55, d + 0.17), 0.0], [Vector3(w * 0.62, 1.55, d + 0.17), 0.0], [Vector3(w + 0.17, 1.55, 0.3), PI / 2], [Vector3(-w - 0.17, 1.55, -0.2), -PI / 2], [Vector3(0.2, 1.55, -d - 0.17), PI]]:
 		var t := Transform3D(Basis(Vector3.UP, p[1]), p[0])
-		g.box(t, Vector3(0.40, 0.40, 0.03), 0.02, PANE, 1.0)
+		g.of(MK.GLASS).box(t, Vector3(0.40, 0.40, 0.03), 0.02, PANE, 1.0)
 		for s: float in [-1.0, 1.0]:
 			c.box(t * Transform3D(Basis(), Vector3(s * 0.43, 0, 0.02)), Vector3(0.05, 0.48, 0.05), 0.02, Color("e9dcc3")); c.box(t * Transform3D(Basis(), Vector3(0, s * 0.43, 0.02)), Vector3(0.48, 0.05, 0.05), 0.02, Color("e9dcc3"), 0, 1)
 			c.box(t * Transform3D(Basis(), Vector3(s * 0.68, 0, 0.0)), Vector3(0.17, 0.46, 0.035), 0.02, accent)
@@ -377,29 +389,30 @@ func _cabin(x: float, z: float, yaw: float, w: float, accent: Color) -> void:
 func _cocoa_hut() -> void:
 	var c := MK.new(); var g := MK.new()
 	var red := Color("c4554a"); var cream := Color("f1e4c8")
-	c.box(Transform3D(Basis(), Vector3(0, 0.5, 0.55)), Vector3(1.35, 0.52, 0.28), 0.06, LOG2)
+	c.of(MK.WOOD).box(Transform3D(Basis(), Vector3(0, 0.5, 0.55)), Vector3(1.35, 0.52, 0.28), 0.06, LOG2)
 	c.box(Transform3D(Basis(), Vector3(0, 1.05, 0.6)), Vector3(1.5, 0.06, 0.42), 0.05, Color("a87a55"))
 	c.box(Transform3D(Basis(), Vector3(0, 1.15, -0.75)), Vector3(1.35, 1.15, 0.08), 0.05, LOG)
 	for s: float in [-1.0, 1.0]:
 		c.box(Transform3D(Basis(), Vector3(s * 1.33, 1.15, -0.1)), Vector3(0.06, 1.15, 0.7), 0.04, LOG)
 		c.cyl(Vector3(s * 1.36, 0, 0.85), Vector3(s * 1.36, 2.3, 0.85), 0.06, 0.06, cream)
 	var b := Basis(Vector3.RIGHT, 0.32)
+	c.of(MK.CLOTH)
 	for k in 9: c.box(Transform3D(b, Vector3((k - 4) * 0.345, 2.42, 0.25)), Vector3(0.175, 0.045, 1.35), 0.03, red if k % 2 == 0 else cream)
 	c.box(Transform3D(b, Vector3(0, 2.58, 0.0)), Vector3(1.6, 0.15, 1.05), 0.14, G.SNOW, 0, 0, 6, 0.07)
 	for k in 9: c.ball(Vector3((k - 4) * 0.345, 1.99, 1.53), Vector3(0.17, 0.12, 0.04), red if k % 2 == 0 else cream, 10)
 	# mugs, a copper pot, a sign shaped like a mug
 	for k in 4: _mug(c, Vector3(-1.05 + k * 0.26, 1.11, 0.72), [Color("e8c25a"), Color("6fa3c9"), Color("d9736a"), Color("7fae83")][k], 1.0)
-	c.lathe([Vector2(0.001, 0), Vector2(0.22, 0.02), Vector2(0.27, 0.14), Vector2(0.24, 0.3), Vector2(0.27, 0.33), Vector2(0.24, 0.33), Vector2(0.001, 0.29)], Transform3D(Basis(), Vector3(0.62, 1.11, 0.55)), Color("c47a4a"), 18)
+	c.of(MK.BRASS).lathe([Vector2(0.001, 0), Vector2(0.22, 0.02), Vector2(0.27, 0.14), Vector2(0.24, 0.3), Vector2(0.27, 0.33), Vector2(0.24, 0.33), Vector2(0.001, 0.29)], Transform3D(Basis(), Vector3(0.62, 1.11, 0.55)), Color("c47a4a"), 18).of(MK.WOOD)
 	c.cyl(Vector3(0, 2.75, 0.75), Vector3(0, 3.0, 0.75), 0.04, 0.04, LOG)
 	_mug(c, Vector3(0, 2.98, 0.75), cream, 3.4)
-	g.ball(Vector3(0, 2.0, 0.35), Vector3(0.11, 0.14, 0.11), Color("ffcf7a"), 10, 2.0)
+	g.of(MK.GLASS).ball(Vector3(0, 2.0, 0.35), Vector3(0.11, 0.14, 0.11), Color("ffcf7a"), 10, 2.0)
 	var xf := _xf(COCOA.x, COCOA.y, 0.93)
 	part("hut", c.append(g, Transform3D()), xf, 0.05)
 	obox(COCOA.x, COCOA.y, 1.5, 0.95, 0.93, 2.6)
 	_glow_light(xf * Vector3(0, 1.8, 1.0), Color("ffc27a"), 1.6, 6.0)
 
 static func _mug(c: MK, p: Vector3, col: Color, k: float) -> void:
-	c.lathe([Vector2(0.001, 0), Vector2(0.055 * k, 0.0), Vector2(0.065 * k, 0.02 * k), Vector2(0.068 * k, 0.13 * k), Vector2(0.058 * k, 0.13 * k), Vector2(0.056 * k, 0.112 * k)], Transform3D(Basis(), p), col, 14)
+	c.of(MK.GLAZE).lathe([Vector2(0.001, 0), Vector2(0.055 * k, 0.0), Vector2(0.065 * k, 0.02 * k), Vector2(0.068 * k, 0.13 * k), Vector2(0.058 * k, 0.13 * k), Vector2(0.056 * k, 0.112 * k)], Transform3D(Basis(), p), col, 14)
 	c.lathe([Vector2(0.057 * k, 0.111 * k), Vector2(0.001, 0.114 * k)], Transform3D(Basis(), p), Color("5a3526"), 14)
 	c.torus(p + Vector3(0.08 * k, 0.068 * k, 0), 0.035 * k, 0.011 * k, col, 12, 6, 0, 0, Vector3(PI / 2, 0, 0))
 	for m: Vector3 in [Vector3(0.015, 0.12, 0.015), Vector3(-0.02, 0.12, -0.008)]: c.box(Transform3D(Basis(Vector3.UP, 0.5), p + m * k), Vector3(0.015, 0.011, 0.015) * k, 0.006 * k, Color("fff7ea"))
@@ -407,8 +420,8 @@ static func _mug(c: MK, p: Vector3, col: Color, k: float) -> void:
 func _campfire(S: MK) -> void:
 	for k in 11:
 		var a := TAU * k / 11.0
-		S.ball(at(cos(a) * 0.95, sin(a) * 0.95, 0.08), Vector3(0.24, 0.19, 0.2), STONE.darkened(0.1 + 0.15 * (k % 3) / 2.0), 10, 0, 0.6, Vector3(0, a, 0))
-	S.ball(at(0, 0, -0.02), Vector3(0.85, 0.08, 0.85), Color("3a2c2a"), 14)
+		S.of(MK.STONE).ball(at(cos(a) * 0.95, sin(a) * 0.95, 0.08), Vector3(0.24, 0.19, 0.2), STONE.darkened(0.1 + 0.15 * (k % 3) / 2.0), 10, 0, 0.6, Vector3(0, a, 0))
+	S.of(MK.PLAIN).ball(at(0, 0, -0.02), Vector3(0.85, 0.08, 0.85), Color("3a2c2a"), 14).of(MK.WOOD)
 	for k in 6:
 		var a := TAU * k / 6.0 + 0.3
 		S.cyl(at(cos(a) * 0.62, sin(a) * 0.62, 0.08), at(cos(a + 2.7) * 0.12, sin(a + 2.7) * 0.12, 0.62), 0.09, 0.075, DARK if k % 2 else Color("5c3a28"), 8, 0.02)
@@ -432,7 +445,7 @@ func _big_pine() -> void:
 	var S := MK.new(); var W := MK.new()
 	var p := at(BIG_PINE.x, BIG_PINE.y)
 	var xf := Transform3D()
-	S.cyl(Vector3(0, -0.2, 0), Vector3(0, 2.2, 0), 0.42, 0.3, DARK, 12)
+	S.of(MK.WOOD).cyl(Vector3(0, -0.2, 0), Vector3(0, 2.2, 0), 0.42, 0.3, DARK, 12).of(MK.NEEDLE); W.of(MK.GLASS)
 	var cols := [Color("ffd36b"), Color("ff8f6b"), Color("8fd6ff"), Color("ffe9b0"), Color("ff9ec2")]
 	var h := 1.1
 	for k in 6:
@@ -458,14 +471,14 @@ func _sled_station() -> void:
 		for s: float in [-1.0, 1.0]:
 			var z := -46.0 + k * 7.0; var x := HILL_TOP.x + s * 6.0
 			var q := at(x, z)
-			S.cyl(q, q + Vector3(0, 1.5, 0), 0.035, 0.03, Color("e9dcc3"), 6)
+			S.of(MK.WOOD).cyl(q, q + Vector3(0, 1.5, 0), 0.035, 0.03, Color("e9dcc3"), 6).of(MK.CLOTH)
 			S.quad(q + Vector3(0, 1.5, 0), q + Vector3(0, 1.12, 0), q + Vector3(0.5, 1.28, 0.05), q + Vector3(0.5, 1.33, 0.05), G.WARM if (k % 2 == 0) else G.COOL)
 			S.quad(q + Vector3(0.5, 1.33, 0.05), q + Vector3(0.5, 1.28, 0.05), q + Vector3(0, 1.12, 0), q + Vector3(0, 1.5, 0), G.WARM if (k % 2 == 0) else G.COOL)
 	part("flags", S, Transform3D(), 0.0625, false)
 
 func _sign(x: float, z: float, yaw: float, col: Color) -> void:
 	var xf := _xf(x, z, yaw); var c := MK.new()
-	c.cyl(Vector3(0, 0, 0), Vector3(0, 1.45, 0), 0.07, 0.06, LOG)
+	c.of(MK.WOOD).cyl(Vector3(0, 0, 0), Vector3(0, 1.45, 0), 0.07, 0.06, LOG)
 	c.box(Transform3D(Basis(Vector3.FORWARD, 0.04), Vector3(0, 1.15, 0.07)), Vector3(0.52, 0.24, 0.04), 0.03, LOG2)
 	c.box(Transform3D(Basis(Vector3.FORWARD, 0.04), Vector3(0, 1.41, 0.07)), Vector3(0.54, 0.06, 0.09), 0.055, G.SNOW)
 	c.tube([Vector3(-0.3, 1.06, 0.12), Vector3(0.15, 1.06, 0.12), Vector3(0.27, 1.1, 0.12), Vector3(0.3, 1.2, 0.12)], 0.022, col); c.tube([Vector3(-0.25, 1.17, 0.12), Vector3(0.2, 1.17, 0.12)], 0.02, col)
@@ -473,7 +486,7 @@ func _sign(x: float, z: float, yaw: float, col: Color) -> void:
 
 func _bench(x: float, z: float, yaw: float) -> void:
 	var c := MK.new()
-	c.box(Transform3D(Basis(), Vector3(0, 0.42, 0)), Vector3(0.85, 0.05, 0.24), 0.04, LOG2, 0, 0.9)
+	c.of(MK.WOOD).box(Transform3D(Basis(), Vector3(0, 0.42, 0)), Vector3(0.85, 0.05, 0.24), 0.04, LOG2, 0, 0.9)
 	c.box(Transform3D(Basis(Vector3.RIGHT, -0.2), Vector3(0, 0.78, -0.27)), Vector3(0.85, 0.16, 0.035), 0.03, LOG2, 0, 1)
 	for s: float in [-0.65, 0.65]:
 		c.box(Transform3D(Basis(), Vector3(s, 0.2, 0)), Vector3(0.05, 0.22, 0.22), 0.03, DARK); c.box(Transform3D(Basis(Vector3.RIGHT, -0.2), Vector3(s, 0.66, -0.25)), Vector3(0.04, 0.3, 0.03), 0.02, DARK)
@@ -482,11 +495,11 @@ func _bench(x: float, z: float, yaw: float) -> void:
 func _lamp(x: float, z: float) -> void:
 	var S := MK.new(); var W := S; var at_p := at(x, z).snapped(Vector3(0.0625, 0.001, 0.0625)); var p := Vector3.ZERO
 	var iron := Color("3c4256")
-	S.cyl(p, p + Vector3(0, 0.35, 0), 0.14, 0.09, iron); S.cyl(p + Vector3(0, 0.3, 0), p + Vector3(0, 2.7, 0), 0.05, 0.04, iron)
+	S.of(MK.IRON).cyl(p, p + Vector3(0, 0.35, 0), 0.14, 0.09, iron); S.cyl(p + Vector3(0, 0.3, 0), p + Vector3(0, 2.7, 0), 0.05, 0.04, iron)
 	S.torus(p + Vector3(0, 2.35, 0), 0.07, 0.03, iron, 10, 6)
 	S.cyl(p + Vector3(0, 2.68, 0), p + Vector3(0, 2.76, 0), 0.16, 0.17, iron); S.lathe([Vector2(0.24, 3.1), Vector2(0.2, 3.16), Vector2(0.001, 3.34)], Transform3D(Basis(), p), iron, 10)
 	S.lathe([Vector2(0.001, 3.12), Vector2(0.235, 3.15), Vector2(0.21, 3.27), Vector2(0.09, 3.38), Vector2(0.001, 3.4)], Transform3D(Basis(), p), G.SNOW, 12)
-	W.lathe([Vector2(0.12, 2.76), Vector2(0.17, 2.92), Vector2(0.16, 3.1)], Transform3D(Basis(), p), Color("ffd58a"), 10, 1.7)
+	W.of(MK.GLASS).lathe([Vector2(0.12, 2.76), Vector2(0.17, 2.92), Vector2(0.16, 3.1)], Transform3D(Basis(), p), Color("ffd58a"), 10, 1.7)
 	part("lamp", S, Transform3D(Basis(), at_p), 0.0625, false); circle(x, z, 0.1, 3.2, "lamp")
 	_glow_light(at_p + Vector3(0, 2.75, 0), Color("ffc27a"), 1.5, 8.0)
 
@@ -499,6 +512,7 @@ func _garland(id: int, a2: Vector2, b2: Vector2) -> void:
 		pts.append(a.lerp(b, t) - Vector3(0, 0.55 * 4 * t * (1 - t), 0))
 	S.tube(pts, 0.012, Color("33404a"), 4)
 	var cols := [Color("ffd36b"), Color("ff8f6b"), Color("8fd6a0"), Color("8fc4ff"), Color("ff9ec2")]
+	W.of(MK.GLASS)
 	for k in range(1, 16): W.ball(pts[k] - Vector3(0, 0.07, 0), Vector3(0.055, 0.075, 0.055), cols[k % 5], 7, 1.7)
 	part("garland%d" % id, S, Transform3D(), 0.045, false); lamps.append({"p": pts[8] - Vector3(0, 0.1, 0), "col": Color("ffa860"), "e": 0.7, "r": 7.0})
 
@@ -509,7 +523,7 @@ func _fence(id: int, pts: Array) -> void:
 		var n := int(a.distance_to(b) / 1.7) + 1
 		for k in n:
 			var p := a.lerp(b, float(k) / n); var q := a.lerp(b, float(k + 1) / n)
-			S.cyl(at(p.x, p.y, -0.1), at(p.x, p.y, 0.95), 0.075, 0.065, LOG, 7, 0, 1); S.ball(at(p.x, p.y, 0.97), Vector3(0.1, 0.06, 0.1), G.SNOW, 8)
+			S.of(MK.WOOD).cyl(at(p.x, p.y, -0.1), at(p.x, p.y, 0.95), 0.075, 0.065, LOG, 7, 0, 1); S.ball(at(p.x, p.y, 0.97), Vector3(0.1, 0.06, 0.1), G.SNOW, 8)
 			for y: float in [0.38, 0.72]: S.cyl(at(p.x, p.y, y), at(q.x, q.y, y + 0.03), 0.045, 0.04, LOG2, 6, 0, 1)
 			for m: float in [0.0, 0.5]: var r := p.lerp(q, m); circle(r.x, r.y, 0.3, 0.8, "fence")
 	part("fence%d" % id, S, Transform3D(), 0.0625, false)
@@ -520,17 +534,17 @@ func _arena_dressing() -> void:
 	for s: Array in [[-15.0, G.WARM], [15.0, G.COOL]]:
 		for z: float in [-9.5, 9.5]:
 			var p := at(ARENA.x + s[0], ARENA.y + z)
-			S.cyl(p, p + Vector3(0, 3.4, 0), 0.06, 0.05, Color("e9dcc3"), 8); S.ball(p + Vector3(0, 3.45, 0), Vector3.ONE * 0.09, Color("e8c25a"), 8)
-			S.box(Transform3D(Basis(), p + Vector3(0, 2.55, 0.42)), Vector3(0.03, 0.75, 0.38), 0.02, s[1]); S.ball(p + Vector3(0, 2.6, 0.42), Vector3(0.05, 0.2, 0.2), G.SNOW, 10)
+			S.of(MK.WOOD).cyl(p, p + Vector3(0, 3.4, 0), 0.06, 0.05, Color("e9dcc3"), 8); S.of(MK.BRASS).ball(p + Vector3(0, 3.45, 0), Vector3.ONE * 0.09, Color("e8c25a"), 8)
+			S.of(MK.CLOTH).box(Transform3D(Basis(), p + Vector3(0, 2.55, 0.42)), Vector3(0.03, 0.75, 0.38), 0.02, s[1]); S.ball(p + Vector3(0, 2.6, 0.42), Vector3(0.05, 0.2, 0.2), G.SNOW, 10)
 			circle(p.x, p.z, 0.1, 3.0)
 	var x := ARENA.x - 18.5; var z := 6.0
-	var c := MK.new()
+	var c := MK.new().of(MK.WOOD)
 	for s: float in [-0.55, 0.55]: c.cyl(Vector3(s, 0, 0), Vector3(s, 1.75, 0), 0.075, 0.07, LOG, 8, 0, 0.6)
 	c.cyl(Vector3(-0.75, 1.72, 0), Vector3(0.75, 1.72, 0), 0.07, 0.07, LOG2, 8, 0, 1)
 	c.box(Transform3D(Basis(), Vector3(0, 1.82, 0)), Vector3(0.72, 0.07, 0.11), 0.06, G.SNOW)
 	part("banners", S, Transform3D(), 0.0625, false); part("bellframe", c, _xf(x, z, PI / 2), 0.05, false)
 	circle(x, z - 0.55, 0.12, 1.7); circle(x, z + 0.55, 0.12, 1.7)
-	bell = MK.new().lathe([Vector2(0.24, -0.42), Vector2(0.2, -0.34), Vector2(0.15, -0.16), Vector2(0.11, -0.05), Vector2(0.001, 0.0)], Transform3D(), Color("e0b04a"), 18, 0.12).lathe([Vector2(0.23, -0.42), Vector2(0.10, -0.1), Vector2(0.001, -0.08)], Transform3D(), Color("7a5a2a"), 14).ball(Vector3(0, -0.42, 0), Vector3.ONE * 0.055, DARK, 8).cubes(0.04, G.soft_mat)
+	bell = MK.new().of(MK.BRASS).lathe([Vector2(0.24, -0.42), Vector2(0.2, -0.34), Vector2(0.15, -0.16), Vector2(0.11, -0.05), Vector2(0.001, 0.0)], Transform3D(), Color("e0b04a"), 18, 0.12).lathe([Vector2(0.23, -0.42), Vector2(0.10, -0.1), Vector2(0.001, -0.08)], Transform3D(), Color("7a5a2a"), 14).ball(Vector3(0, -0.42, 0), Vector3.ONE * 0.055, DARK, 8).cubes(0.04, G.soft_mat)
 	bell.position = at(x, z, 1.66); add_child(bell)
 var bell: MeshInstance3D
 var bell_swing := 0.0
@@ -702,12 +716,15 @@ func _build_env() -> void:
 	var sky := Sky.new(); sky.sky_material = sky_mat; sky.radiance_size = Sky.RADIANCE_SIZE_32; sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	env.tonemap_mode = Environment.TONE_MAPPER_AGX; env.tonemap_exposure = 0.90; env.adjustment_enabled = true; env.adjustment_saturation = 1.35; env.adjustment_contrast = 1.28
-	if RenderingServer.get_rendering_device() == null: env.tonemap_mode = Environment.TONE_MAPPER_FILMIC; env.tonemap_white = 3.0; env.tonemap_exposure = 0.72; env.adjustment_contrast = 1.04; env.adjustment_saturation = 1.08
-
+	env.adjustment_enabled = true; tone(env, true)
 	env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_DEPTH; env.fog_depth_begin = 40.0; env.fog_depth_end = 330.0; env.fog_depth_curve = 0.9; env.fog_sky_affect = 0.0
-	env.glow_enabled = true; env.glow_intensity = 0.55; env.glow_strength = 1.0; env.glow_bloom = 0.06; env.glow_hdr_threshold = 0.95; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	env.glow_enabled = true; env.glow_intensity = 0.55; env.glow_strength = 1.0; env.glow_bloom = 0.04; env.glow_hdr_threshold = 1.05; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	wenv = WorldEnvironment.new(); wenv.environment = env; add_child(wenv)
+
+## How bright and dark are fitted onto a screen. ACES bends them the way film does; without it, whatever is too bright is simply cut off.
+static func tone(e: Environment, aces: bool) -> void:
+	if RenderingServer.get_rendering_device() == null: e.tonemap_mode = Environment.TONE_MAPPER_FILMIC if aces else Environment.TONE_MAPPER_LINEAR; e.tonemap_white = 3.0; e.tonemap_exposure = 0.72; e.adjustment_contrast = 1.04; e.adjustment_saturation = 1.08; return
+	e.tonemap_mode = Environment.TONE_MAPPER_ACES if aces else Environment.TONE_MAPPER_LINEAR; e.tonemap_white = 6.0; e.tonemap_exposure = 0.65; e.adjustment_contrast = 1.12; e.adjustment_saturation = 1.15
 
 # t, top, mid, low, light colour, energy, ambient, ambient energy, fog, night
 const KEYS := [
@@ -745,6 +762,8 @@ func set_time(t: float) -> void:
 	sun.light_color = lc; sun.light_energy = lerpf(a[5], b[5], k) * lerpf(2.6, 1.7, night) * (1.0 - 0.62 * dull)
 	env.ambient_light_color = amb; env.ambient_light_energy = lerpf(a[7], b[7], k) * 1.05 * (1.0 + 0.35 * dull)
 	env.fog_light_color = fog; env.fog_light_energy = 1.0; env.fog_depth_begin = lerpf(air.near, 40.0, night * 0.6); env.fog_depth_end = lerpf(air.far, 330.0, night * 0.6)
+	mist = lerpf(air.get("mist", 0.2), 0.30, night) + 0.40 * (1.0 - night) * maxf(smoothstep(0.88, 0.96, tod), 1.0 - smoothstep(0.0, 0.10, tod)) * (1.0 - air.get("blue", 0.0))      # it gathers before sunrise and lifts during the morning
+	if G.rays and G.rays.lens: var l := G.rays.lens; var c := fog.srgb_to_linear() * lerpf(0.42, 0.30, night); l.mist_col = c; l.wind = air.wind
 	aurora = clampf(maxf(smoothstep(0.9, 1.0, night), finale), 0, 1) * (1.0 if night > 0.5 else 0.0)
 	for p: Array in [["top", top], ["mid", mid], ["low", low], ["orb", Color("eaf0ff") if moon else lc.lightened(0.25)], ["orb_dir", dir], ["night", night], ["aurora", aurora]]: sky_mat.set_shader_parameter(p[0], p[1])
 	Rays.put("g_sun_dir", dir); var dim := lerpf(0.80, 0.95, night); Rays.put("g_sky_top", top.lerp(mid, 0.12) * dim); Rays.put("g_sky_low", low.lerp(mid, 0.5) * dim)

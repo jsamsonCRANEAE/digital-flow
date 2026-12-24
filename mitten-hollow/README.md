@@ -22,6 +22,7 @@ is not needed. Without either, the game starts with a simpler picture and no ray
 | Motion blur | Off, Soft, Full |
 | Ink | Off, Soft, Bold: hatching in the shade, and the inked look of snowball fights |
 | Lens and foreground | Pine boughs and big flakes near the lens, and soft focus |
+| Twelve words | What makes it look real, one word at a time. See below |
 | Keep it smooth | Lowers the drawing size, then the number of rays, when frames take too long. On by default |
 
 If it still feels slow, set Picture to **Light**. If motion bothers you, turn Motion blur off and set Ink to Off.
@@ -56,6 +57,18 @@ If the controller falls asleep or its battery runs out, the game pauses until yo
 mouse at any time. In Settings: Look speed, Controller rumble (Off, Soft, Full), and Controller buttons if the names shown are wrong.
 
 Finish all nine things on the first list for a small surprise.
+
+### Twelve words
+
+"Make it look real" says almost nothing. These twelve terms say exactly what to build, and the hollow now has all of them, in voxels:
+procedural noise, normal mapping, roughness, ambient occlusion, soft shadows, subsurface scattering, planar reflection, water caustics,
+Fresnel rim light, volumetric fog, emissive bloom and ACES film tone. (The list comes from a reel by ali.builds.things.)
+
+Open **Settings > Twelve words**. Each one shows its own spot in the hollow with a line across it: without on the left, with on the right.
+Switch off any you don't like. The last two change the whole picture, so they come and go instead. Light, High and the simple renderer leave some out.
+
+Good places to look: the pond from close by (stones, sleepy fish, and your friends upside down), banners and pines against a low sun,
+the brass bell, and the mist before sunrise.
 
 ### The cat
 
@@ -119,7 +132,9 @@ python3 tools/make_audio.py                                                 # re
 | `scripts/balls.gd`, `fight.gd`, `builds.gd`, `sled.gd` | Snowballs, match rules, snowmen and walls, sledding |
 | `scripts/vox.gd` | Turns smooth shapes into voxel meshes |
 | `scripts/rays.gd` + `shaders/rt.gdshaderinc` | The ray tracer: a 512 x 128 x 512 grid of 25 cm cells walked per pixel |
-| `scripts/lens.gd` + `shaders/*.glsl` | Sunbeams, lamp haze and motion blur |
+| `scripts/lens.gd` + `shaders/*.glsl` | Sunbeams, mist, dark gaps and motion blur |
+| `scripts/words.gd` + `shaders/matter.gdshaderinc` | The twelve words: switches, viewpoints, and what each material is like |
+| `scripts/mirror.gd` + `shaders/ice.gdshader` | The pond: a second camera under the ice, stones, caustics and fish |
 | `scripts/near.gd`, `pace.gd` | Foreground and focus; the frame-rate keeper |
 | `scripts/trails.gd` + `shaders/snow.gdshader` | Footprints pressed into the snow |
 | `tools/probe.gd` | Test and screenshot harness (`-- --test=...`, `-- --shot=...`) |

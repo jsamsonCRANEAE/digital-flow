@@ -4,7 +4,7 @@ config_version=5
 
 config/name="Mitten Hollow"
 config/description="A cozy little voxel game about snow, snowballs and hot cocoa, lit by traced rays."
-config/version="3.3.1"
+config/version="3.3.2"
 run/main_scene="res://main.tscn"
 run/max_fps=240
 config/features=PackedStringArray("4.6", "Forward Plus")
@@ -39,6 +39,18 @@ textures/vram_compression/import_etc2_astc=false
 
 [shader_globals]
 
+g_words={
+"type": "ivec2",
+"value": Vector2i(4095, 4095)
+}
+g_wipe={
+"type": "float",
+"value": 0.0
+}
+g_noise={
+"type": "sampler2D",
+"value": ""
+}
 g_ink={
 "type": "vec4",
 "value": Vector4(0.5, 0, 0, 0)
