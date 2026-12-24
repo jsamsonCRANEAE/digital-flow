@@ -104,8 +104,8 @@
    "sizes": [],
    "material": "steel",
    "about": "Bumps pass the sensor so the computer knows the cam angle.",
-   "look": "Ring on the intake cam just ahead of the controller with three bumps spaced 120 degrees apart.",
-   "src": "DR012N EG-41; DR012N EG-12"
+   "look": "Ring on the transmission end of the intake cam, behind the controller and under its lock nut, with three bumps spaced 120 degrees apart.",
+   "src": "DR012N EG-41; DR012N EG-12; RM1088E 14-28"
   },
   {
    "id": "vvt_sensor",
@@ -534,7 +534,8 @@
   "Controller diameter, width, gear teeth and vane count are not printed. Three chambers are read from the oil flow drawing (DR012N EG-55).",
   "Vane seal count assumes one per arm.",
   "Rear cover shape and material are not drawn in the pages we have.",
-  "DR012N EG-13 warns that valves can touch pistons on the VVT-i engine: the crank is set 60 degrees before top dead center before the cams go in. RM917E does not mention this for the engine without VVT-i."
+  "DR012N EG-13 warns that valves can touch pistons on the VVT-i engine: the crank is set 60 degrees before top dead center before the cams go in. RM917E does not mention this for the engine without VVT-i.",
+  "Place of the timing rotor: the text on DR012N EG-12 and EG-41 puts it in front of the controller. RM1088E 14-28 warns that a wrong tool on the lock nut bends it, which only fits if it sits at the nut, behind the controller. The model follows that page. All of these are 3MZ-FE pages."
  ],
  "rule": "3MZ-FE source throughout"
 }

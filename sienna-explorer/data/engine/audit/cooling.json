@@ -136,30 +136,30 @@
   },
   {
    "id": "pump_shaft",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "End of the shaft against the front edge of the pulley",
      "book": "10 to 17 in front",
-     "measured": "6 behind",
+     "measured": "14 in front",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "Three Toyota pictures: RM915E 16-33 (A36739), RM917E 16-1 (P12487) and 14-2 view (A05052). Scale: from the pulley’s own rim, so only the proportion is used. Error about 4"
     }
    ],
-   "shape": "Shaft and bearing in one, the usual build. Only its outer end can be compared with Toyota, and that end is wrong.",
+   "shape": "Shaft and bearing in one, the usual build. Only its outer end can be compared with Toyota, and it now stands in front of the edge as drawn.",
    "eye": [
     "Length",
     "Bearing",
     "Diameters"
    ],
-   "fix": "Lengthen the outer end so that the hub stands about 14 mm in front of the pulley’s edge; see the pulley.",
-   "sign": "204022/929963/-15000/-15000/-9700/15000/15000/57500"
+   "fix": "",
+   "sign": "243692/1029110/-15000/-15000/-9700/15000/15000/77300"
   },
   {
    "id": "pump_pulley",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Track of the belt, across",
@@ -173,29 +173,38 @@
     {
      "what": "Edge, across",
      "book": 72,
-     "measured": 68.4,
+     "measured": 72.0,
      "unit": "mm",
      "class": "drawing",
-     "ok": null,
+     "ok": true,
      "src": "RM915E 16-33 (picture A36739). Scale: from the six fasteners of the pump, whose places come from the block page. Error about 3, taken in proportion to a 60 mm track (measured directly: 75)"
     },
     {
      "what": "Hub against the outer edge",
      "book": "10 to 17 in front",
-     "measured": "6 behind",
+     "measured": "14 in front",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 16-33, RM917E 16-1, and the pump on picture A05052. Scale: from the pulley’s own rim. Error about 4"
+    },
+    {
+     "what": "Width of the hub that bulges forward",
+     "book": "31 +/-3",
+     "measured": 33,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 16-33 (A36739), RM917E 16-1 (P12487) and 14-2 (A05052). Scale: from the pulley’s own rim, so only the proportion is used. Error about 4"
     }
    ],
-   "shape": "Smooth drum with an edge at its outer end, as drawn. But the model shows an open dish with the shaft hidden inside. Toyota draws the opposite three times: the middle bulges forward, and the hub stands in front of the edge.",
+   "shape": "Smooth drum with an edge at its outer end, closed by a face that bulges forward to the hub, as Toyota draws it three times. The upper engine mount bracket passes close by; that bracket is still being moved and gets tested with the brackets.",
    "eye": [
-    "Depth of the dish",
-    "Thickness"
+    "Curve of the front face",
+    "Thickness of the sheet"
    ],
-   "fix": "Close the outer side with a face that bulges forward to a hub about 31 mm wide, standing about 14 mm in front of the edge. Then look at the upper engine mount bracket and the belt covers: the bracket already passes only 0.65 mm from the edge of the pulley, and it is drawn by eye.",
-   "sign": "290415/1998525/-34200/-34200/27200/34200/34200/63600"
+   "fix": "",
+   "sign": "311461/2295495/-36000/-36000/27200/36000/36000/77600"
   },
   {
    "id": "pump_bolt",
@@ -351,7 +360,7 @@
     "Shape inside"
    ],
    "fix": "",
-   "sign": "2680037/10719913/-31985/-289000/196/57500/166359/96841"
+   "sign": "2678835/10720611/-31985/-289000/196/57500/166359/96841"
   },
   {
    "id": "inlet_housing_bolt",
@@ -425,7 +434,7 @@
   },
   {
    "id": "thermostat",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Starts to open at",
@@ -439,19 +448,19 @@
     {
      "what": "Lift of the valve at 95 °C",
      "book": "10 or more",
-     "measured": 8.5,
+     "measured": 10.0,
      "unit": "mm",
      "class": "toyota",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 16-26 and 03-21"
     },
     {
      "what": "Fully closed below",
      "book": "77",
-     "measured": "not named",
+     "measured": "closed when cold",
      "unit": "°C",
      "class": "toyota",
-     "ok": null,
+     "ok": true,
      "src": "RM915E 16-26"
     },
     {
@@ -471,16 +480,79 @@
      "class": "derived",
      "ok": true,
      "src": "Right: this pin really is loose, that is how it lets air out"
+    },
+    {
+     "what": "Top of the bridge over the flange",
+     "book": "19.5 +/-0.5",
+     "measured": 19.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 16-26 (picture A51911), seen square from the side. Scale: the flange, 52 mm, which comes from the three studs of the water inlet on RM915E 16-35. Error about 0.5"
+    },
+    {
+     "what": "Underside of the small disc below the flange",
+     "book": "37.4 +/-0.5",
+     "measured": 37.1,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 16-26 (picture A51911), seen square from the side. Scale: the flange, 52 mm, which comes from the three studs of the water inlet on RM915E 16-35. Error about 0.5"
+    },
+    {
+     "what": "End of the stem below the flange",
+     "book": "39.7 +/-0.5",
+     "measured": 39.9,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 16-26 (picture A51911), seen square from the side. Scale: the flange, 52 mm, which comes from the three studs of the water inlet on RM915E 16-35. Error about 0.5"
+    },
+    {
+     "what": "Small disc, across",
+     "book": "30.7 +/-0.5",
+     "measured": 30.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 16-26 (picture A51911), seen square from the side. Scale: the flange, 52 mm, which comes from the three studs of the water inlet on RM915E 16-35. Error about 0.5"
+    },
+    {
+     "what": "Frame, across",
+     "book": "44.4 +/-0.5",
+     "measured": 44.3,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 16-26 (picture A51911), seen square from the side. Scale: the flange, 52 mm, which comes from the three studs of the water inlet on RM915E 16-35. Error about 0.5"
+    },
+    {
+     "what": "Opened by 10 mm: valve, capsule and stem against frame and housing",
+     "book": "free",
+     "measured": "free",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale. The moving parts were pushed 10 mm in the model"
+    },
+    {
+     "what": "Small disc shuts the bypass after",
+     "book": "before the valve is fully open",
+     "measured": "4.2 of 10",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Flange, bridge, large valve and jiggle valve match Toyota’s square-on view within 1 mm, and the jiggle valve points the right way. Length, spring and capsule are the usual build. It opens too little.",
+   "shape": "Bridge, frame, springs, stem and both discs lie on Toyota’s side view within half a millimeter, and the view into the seat fits within 1 mm. It now opens 10 mm. The small disc closes the bypass on the way and slides on its stem against a spring, as Toyota draws it.",
    "eye": [
-    "Length",
-    "Spring",
-    "Capsule"
+    "Inside of the capsule",
+    "Thickness of the sheet",
+    "How far the small disc moves before it shuts"
    ],
-   "fix": "Open it by 10 mm or more. Then make room at the other end: the small disc stands only 7.3 mm from the bypass opening it closes, so its stem needs a spring that gives way, as in real thermostats, or the disc has to start further back.",
-   "sign": "93682/1180767/-26000/-26000/-33800/26000/26000/16400"
+   "fix": "",
+   "sign": "181831/1923091/-26000/-26000/-39900/26000/26000/19500"
   },
   {
    "id": "thermostat_gasket",
@@ -533,7 +605,7 @@
     "Length of the socket"
    ],
    "fix": "",
-   "sign": "711919/3164835/-58335/-50614/-5/44462/36355/82133"
+   "sign": "712179/3164376/-59652/-51991/-7/44462/36362/82145"
   },
   {
    "id": "inlet_part",
@@ -600,7 +672,7 @@
   },
   {
    "id": "inlet_pipe",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Length",
@@ -621,24 +693,6 @@
      "src": "NCF209E EG-60 gives 28, RM915E 14-155 against the gasket ring 38. Both slanted views. A caliper on the hose end settles it"
     },
     {
-     "what": "Lean of the bracket",
-     "book": 0,
-     "measured": 39,
-     "unit": "degrees",
-     "class": "drawing",
-     "ok": false,
-     "src": "RM915E 14-155, NCF209E EG-60 and DR012N EG-41, no scale needed"
-    },
-    {
-     "what": "Upper hole over the middle of the pipe",
-     "book": "41 to 59, or up to 75 on EG-60",
-     "measured": 53,
-     "unit": "mm",
-     "class": "drawing",
-     "ok": true,
-     "src": "RM915E 14-155 (picture A62389), a slanted view. Scale: from the width of the pipe, taken as 30 mm, which is not published. Error about 6"
-    },
-    {
      "what": "Lower hole over the middle of the pipe",
      "book": 34,
      "measured": "about 30",
@@ -646,15 +700,33 @@
      "class": "drawing",
      "ok": true,
      "src": "RM915E 14-155 (picture A62389), a slanted view. Scale: from the width of the pipe, taken as 30 mm, which is not published. Error about 6"
+    },
+    {
+     "what": "Bracket stands square on the pipe",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-60: the line through both holes is drawn 16 degrees off the vertical, square on the pipe would give 20 and upright 5. Corrects my first note, which asked for an upright bracket"
+    },
+    {
+     "what": "Upper hole: in front of the socket; over the middle of the pipe",
+     "book": "55 to 71; 34 to 49",
+     "measured": "68; 40",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-60, a slanted view. Angle from six parts of the engine whose places are known, scale from the pipe itself. Error about 12"
     }
    ],
-   "shape": "Straight pipe with beads and a bracket with two holes, as drawn. The bracket is wrong: it stands upright in all three Toyota pictures, the model’s leans 39 degrees outward.",
+   "shape": "Straight pipe with beads and a bracket with two holes, on the side and at the angle that Toyota draws.",
    "eye": [
-    "Slope",
-    "Thickness of the pipe wall"
+    "Thickness of the pipe wall",
+    "Folded edge of the bracket"
    ],
-   "fix": "Stand the bracket upright, foot at x −161, and take the bolt to about (−161, −58, 238), 60 mm over the pipe. The boss on the front head must then come out to about y −65. The head is solid there; at 53 mm over the pipe the hole would break into the pocket of the cam sensor.",
-   "sign": "237812/3015955/-16700/-61780/0/16700/16700/157480"
+   "fix": "",
+   "sign": "272565/3202107/-17200/-51744/0/17200/17200/156000"
   },
   {
    "id": "inlet_pipe_oring",
@@ -700,18 +772,18 @@
      "src": "RM915E 16-35 and 03-22"
     }
    ],
-   "shape": "Holds in the front head, as Toyota says. The bolt sits flat, with 4.8 to 5.7 mm of metal all round its thread. Its place moves with the bracket.",
+   "shape": "Holds the bracket to the front cylinder head, as Toyota says. Bracket and bolt fit NCF209E EG-60. The lug on the head that it meets is by eye; that lug is being changed and gets tested with the head.",
    "eye": [
     "Length",
     "Hexagon",
     "Place"
    ],
    "fix": "",
-   "sign": "18667/135191/-8950/-8950/-18000/8950/8950/7440"
+   "sign": "19439/142422/-8950/-8950/-20000/8950/8950/7440"
   },
   {
    "id": "water_outlet",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Bolts and nuts",
@@ -734,10 +806,10 @@
     {
      "what": "End of the hose neck, in front of the filler neck",
      "book": "85 to 120",
-     "measured": 47,
+     "measured": 90,
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 14-154 (picture A60469) and 14-203 (picture P20049), two slanted views. Scale: from the bolt holes, whose places come from RM917E 14-43. Error about 20"
     },
     {
@@ -759,15 +831,16 @@
      "src": "Tried on the model as a grid of 0.8 mm"
     }
    ],
-   "shape": "The two pads, their openings and the four bolt places are right, and the coolant of both heads reaches the radiator hose and the bypass, tight to the outside. Above that the shape is by eye, and the hose neck ends too far back: both Toyota pictures put its end 40 to 75 mm further to the front. A small post and a tab with a hole beside the sensor are missing.",
+   "shape": "The two pads, their openings and the four bolt places are right. The coolant of both heads reaches the radiator hose and the bypass, and nothing leaks out. Filler neck, hose neck, the small post and the tab with a hole look like Toyota’s two pictures. Those show a Camry of 2002: a photo of the van’s own outlet still has to confirm the neck.",
    "eye": [
     "Height of the filler neck",
-    "Hose neck",
+    "Exact end of the hose neck",
     "Walls",
-    "Shape between the pads"
+    "Shape between the pads",
+    "What post and tab hold"
    ],
-   "fix": "Take the hose neck about 40 mm further to the front, same slope, same width. Check it on the owner’s engine bay photo first: that is the van, the two drawings are of the 2002 Camry. Add the small post and the tab with a hole beside the sensor (RM915E 14-154).",
-   "sign": "1440274/7299741/-72450/-37725/-61225/104150/42521/114004"
+   "fix": "",
+   "sign": "1624867/8339480/-97102/-37725/-61214/104143/42520/114011"
   },
   {
    "id": "bypass_pipe",
@@ -987,7 +1060,6 @@
  ],
  "book_errors": [
   "The book gives the pump pulley as 56 mm (RM917E 14-2). The parts listing says 60 and RM915E 16-33 gives about 63. The model uses 60.",
-  "The book does not name two printed values of the thermostat: lift of 10 mm or more at 95 °C, and fully closed below 77 °C (RM915E 16-26).",
   "RM915E 16-35 says bolts for the water inlet, its picture shows nuts on studs. The model follows the picture."
  ],
  "open": [

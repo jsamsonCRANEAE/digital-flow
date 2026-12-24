@@ -1,0 +1,277 @@
+{
+ "id": "controller",
+ "date": "2026-12-23",
+ "pieces": [
+  {
+   "id": "ctl_gear",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Teeth",
+     "book": 40,
+     "measured": 40,
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Turns as fast as the exhaust camshaft, so it has the same number"
+    },
+    {
+     "what": "Play between the gears",
+     "book": "0.020 to 0.200",
+     "measured": 0.149,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-40"
+    },
+    {
+     "what": "Distance to the exhaust camshaft",
+     "book": "about 82",
+     "measured": 81.2,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-41. Scale: the bore distance. Error about 1.5"
+    }
+   ],
+   "shape": "Front rim with 40 teeth, joined to the drum by three bolts, as drawn.",
+   "eye": [
+    "Width",
+    "Hub"
+   ],
+   "fix": "",
+   "sign": "608913/2133436/-42467/-42467/400/42467/42467/19000"
+  },
+  {
+   "id": "ctl_housing",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Chambers",
+     "book": 3,
+     "measured": 3,
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-55, counted"
+    },
+    {
+     "what": "Length of the drum",
+     "book": 45,
+     "measured": 42.8,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-12. Scale: the printed journal diameter. Error about 4"
+    }
+   ],
+   "shape": "Drum with three inner walls that make three chambers, as in Toyota’s cut drawing. The rim clears the head by 1.8 mm.",
+   "eye": [
+    "Diameter",
+    "Width",
+    "Walls"
+   ],
+   "fix": "",
+   "sign": "700314/2380932/-44500/-44500/19000/44500/44500/43200"
+  },
+  {
+   "id": "ctl_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 3,
+     "measured": 3,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM1088E 14-14"
+    }
+   ],
+   "shape": "Three bolts in the face of the gear; all hold.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "8749/89197/-4500/-4500/-24500/4500/4500/5500"
+  },
+  {
+   "id": "ctl_vane",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Turning range",
+     "book": "about 30",
+     "measured": 30.0,
+     "unit": "degrees",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM1088E 14-14, 3.3 liter engine"
+    },
+    {
+     "what": "Grooves in the hub over the oil holes of the shaft",
+     "book": "over them",
+     "measured": "7 to 28 beside them",
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale; RM1088E 14-28 draws the holes right behind the shoulder"
+    }
+   ],
+   "shape": "Hub with three arms. It turns 30.0 degrees, in the direction that opens the valves earlier, and stops on the walls. It is shown on its late stop, locked, as Toyota wants it for fitting.",
+   "eye": [
+    "Diameter",
+    "Width of the arms",
+    "Oil grooves"
+   ],
+   "fix": "The two oil grooves in the hub (1.3 and 14.3 mm on the engine’s length) do not lie over the two holes in the camshaft (21.8 and 28.8). Put the grooves over the holes, and lead one to the early side and one to the late side of the chambers. Together with the passages in the camshaft this lets oil through.",
+   "sign": "485249/1799920/-35394/-35394/2700/38003/38003/43400"
+  },
+  {
+   "id": "ctl_seal",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Small bar at the end of each arm. It stands 0.13 mm off the drum here; the real one is pressed against it by its spring.",
+   "eye": [
+    "Size",
+    "Number: Toyota draws one, three are assumed"
+   ],
+   "fix": "",
+   "sign": "509/11751/-600/-950/-9500/1000/950/9500"
+  },
+  {
+   "id": "ctl_seal_spring",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Bent leaf behind the bar.",
+   "eye": [
+    "Size",
+    "Number"
+   ],
+   "fix": "",
+   "sign": "73/6818/-1710/-850/-8500/-90/850/8500"
+  },
+  {
+   "id": "ctl_lock_pin",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Play in its hole",
+     "book": "free",
+     "measured": 0.127,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Stepped, hollow pin that stands in the housing in the late position, so the controller is locked as Toyota describes.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "6630/75073/-4750/-4750/0/4750/4750/16000"
+  },
+  {
+   "id": "ctl_lock_spring",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Coil spring behind the pin.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "356/23044/-2850/-2778/-2700/2848/2779/8800"
+  },
+  {
+   "id": "vvt_rotor",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Points",
+     "book": 3,
+     "measured": 3,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "DR012N EG-41"
+    },
+    {
+     "what": "Distance of the points",
+     "book": 120,
+     "measured": 120,
+     "unit": "degrees",
+     "class": "toyota",
+     "ok": true,
+     "src": "DR012N EG-41"
+    },
+    {
+     "what": "Gap to the sensor",
+     "book": "not printed",
+     "measured": 0.41,
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    }
+   ],
+   "shape": "Ring with three points behind the drum, held by the lock nut. This place is right: RM1088E 14-28 draws it there and warns that a wrong tool on the nut bends it. It clears the sensor by 0.41 mm all the way round.",
+   "eye": [
+    "Diameter",
+    "Shape of the points"
+   ],
+   "fix": "",
+   "sign": "26542/397823/-26200/-41437/43400/46200/41437/45000"
+  },
+  {
+   "id": "lock_nut",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Across the flats",
+     "book": 46,
+     "measured": 46,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM1088E 14-14, 3.3 liter engine"
+    },
+    {
+     "what": "Thread",
+     "book": "left-hand",
+     "measured": "left-hand",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM1088E 14-28, 3.3 liter engine"
+    },
+    {
+     "what": "Torque",
+     "book": 150,
+     "measured": 150,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM1088E 14-28, 3.3 liter engine"
+    }
+   ],
+   "shape": "Thin hexagon nut with a left-hand thread; it holds rotor and controller against the shoulder.",
+   "eye": [
+    "Thread",
+    "Height"
+   ],
+   "fix": "",
+   "sign": "90281/475192/-23000/-26558/0/23000/26558/9000"
+  }
+ ],
+ "steps": [
+  "Order and torque agree with RM1088E 14-14 and 14-28: locked in the late position, new nut, tightened counterclockwise."
+ ],
+ "book_errors": [
+  "The book puts the sensor’s ring “just ahead of the controller”. It sits behind it, on the gearbox side, under the lock nut (picture on RM1088E 14-28 and its warning about bending the ring; DR012N EG-41 draws it on the smooth side of the drum). Only two sentences in DR012N say “in front”. Correct the book, not the model."
+ ],
+ "open": [
+  "No page for the 3.0 liter engine with variable timing is on hand. All of this comes from the 3.3 liter engine.",
+  "To settle it in the van’s own manual (RM954U): Volume 2, Engine Mechanical, “Cylinder head”: controller, lock nut and torque."
+ ]
+}

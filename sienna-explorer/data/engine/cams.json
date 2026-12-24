@@ -17,7 +17,7 @@
      "src": "RM917E 14-12"
     },
     {
-     "label": "Runout",
+     "label": "Runout, largest allowed",
      "value": "0.06",
      "unit": "mm",
      "kind": "limit",
@@ -31,7 +31,7 @@
      "src": "RM917E 14-40"
     },
     {
-     "label": "End play",
+     "label": "End play, largest allowed",
      "value": "0.12",
      "unit": "mm",
      "kind": "limit",
@@ -45,7 +45,7 @@
      "src": "RM917E 14-12"
     },
     {
-     "label": "Lobe height, 1MZ-FE without VVT-i",
+     "label": "Lobe height, smallest allowed, 1MZ-FE without VVT-i",
      "value": "41.96",
      "unit": "mm",
      "kind": "limit",
@@ -92,7 +92,7 @@
      "src": "RM917E 14-12"
     },
     {
-     "label": "Runout",
+     "label": "Runout, largest allowed",
      "value": "0.06",
      "unit": "mm",
      "kind": "limit",
@@ -106,7 +106,7 @@
      "src": "RM917E 14-40"
     },
     {
-     "label": "End play",
+     "label": "End play, largest allowed",
      "value": "0.12",
      "unit": "mm",
      "kind": "limit",
@@ -120,7 +120,7 @@
      "src": "RM917E 14-12"
     },
     {
-     "label": "Lobe height, 1MZ-FE without VVT-i",
+     "label": "Lobe height, smallest allowed, 1MZ-FE without VVT-i",
      "value": "41.81",
      "unit": "mm",
      "kind": "limit",
@@ -160,7 +160,7 @@
      "src": "RM917E 14-12"
     },
     {
-     "label": "Runout",
+     "label": "Runout, largest allowed",
      "value": "0.06",
      "unit": "mm",
      "kind": "limit",
@@ -174,7 +174,7 @@
      "src": "RM917E 14-40"
     },
     {
-     "label": "End play",
+     "label": "End play, largest allowed",
      "value": "0.12",
      "unit": "mm",
      "kind": "limit",
@@ -188,7 +188,7 @@
      "src": "RM917E 14-12"
     },
     {
-     "label": "Lobe height, 1MZ-FE without VVT-i",
+     "label": "Lobe height, smallest allowed, 1MZ-FE without VVT-i",
      "value": "41.96",
      "unit": "mm",
      "kind": "limit",
@@ -214,7 +214,7 @@
      "src": "RM917E 14-12"
     },
     {
-     "label": "Runout",
+     "label": "Runout, largest allowed",
      "value": "0.06",
      "unit": "mm",
      "kind": "limit",
@@ -228,7 +228,7 @@
      "src": "RM917E 14-40"
     },
     {
-     "label": "End play",
+     "label": "End play, largest allowed",
      "value": "0.12",
      "unit": "mm",
      "kind": "limit",
@@ -242,7 +242,7 @@
      "src": "RM917E 14-12"
     },
     {
-     "label": "Lobe height, 1MZ-FE without VVT-i",
+     "label": "Lobe height, smallest allowed, 1MZ-FE without VVT-i",
      "value": "41.81",
      "unit": "mm",
      "kind": "limit",
@@ -275,7 +275,7 @@
      "src": "RM917E 14-40"
     },
     {
-     "label": "Gear backlash",
+     "label": "Gear backlash, largest allowed",
      "value": "0.30",
      "unit": "mm",
      "kind": "limit",
@@ -537,8 +537,8 @@
    },
    "order": "Two bolts of each cap, several passes: cap 3, cap 2, cap 4, front cap, rear cap",
    "seal": "Grease the seal lip, slide the seal on until it stops; sealant (08826-00080) on the two corners of the front cap, fit within 5 minutes",
-   "care": "The cams have very little end play. Keep each cam level or the head can crack",
-   "src": "RM917E 14-19, 14-20"
+   "care": "First turn the crankshaft counterclockwise until the No. 1 piston is 60 degrees before top dead center: with VVT-i the valves can hit the pistons (3MZ-FE rule, DR012N EG-13). The cams have very little end play. Keep each cam level or the head can crack",
+   "src": "RM917E 14-19, 14-20; DR012N EG-13"
   },
   {
    "do": "Lay in the right intake cam so the two-dot marks meet, fit caps I1 to I5",
@@ -656,6 +656,7 @@
   "Gear tooth counts, gear diameters and lobe widths are not given. Because the pair turns at equal speed the two gears have the same tooth count, so each pitch diameter equals the cam center distance (about 82 mm scaled).",
   "No camshaft housing plug is shown in either manual; the rear openings are closed by the half-moon plugs (see heads) and, with VVT-i, a rear cover (see vvt).",
   "Cam oil seal size not found.",
-  "The journal spacing marked scaled comes from the head top view for the engine without VVT-i. With the wider VVT-i controller the last two intake journals are probably spaced differently."
+  "The journal spacing marked scaled comes from the head top view for the engine without VVT-i. With the wider VVT-i controller the last two intake journals are probably spaced differently.",
+  "Marks on the left exhaust cam: RM917E 14-22 writes 2 dots, RM917E 14-6 and 14-23 write 1. The pictures show one, so one is used."
  ]
 }

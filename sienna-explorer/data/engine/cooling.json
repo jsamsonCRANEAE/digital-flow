@@ -21,16 +21,16 @@
    "qty": 1,
    "sizes": [
     {
-     "label": "Outside diameter (scaled from a drawing)",
-     "value": "56",
+     "label": "Belt track diameter",
+     "value": "60",
      "unit": "mm",
      "kind": "nominal",
-     "src": "RM917E 14-2"
+     "src": "seller's listing for the pump that replaces Toyota 16100-29085. Not from Toyota; scaled from RM915E 16-33 it comes to about 63, from the small view on RM917E 14-2 to about 56"
     }
    ],
    "material": "steel",
    "about": "The smooth back of the timing belt turns it.",
-   "look": "Smooth drum with no teeth, open front face with a stepped dish and a small flange at the rear edge. Seen from the front its center is about 19 mm to the right of the crank center and 160 mm above it (scaled).",
+   "look": "Smooth drum with no teeth and a rim at its front edge. The front is closed and bulges forward to a hub in the middle. Seen from the front its center is about 19 mm to the right of the crank center and 160 mm above it (scaled).",
    "src": "RM915E 16-33; RM917E 16-1; RM917E 14-2"
   },
   {

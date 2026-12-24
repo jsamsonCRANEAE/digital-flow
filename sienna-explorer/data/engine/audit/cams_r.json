@@ -1,0 +1,473 @@
+{
+ "id": "cams_r",
+ "date": "2026-12-23",
+ "pieces": [
+  {
+   "id": "cam_in",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Journal",
+     "book": "26.959 to 26.975",
+     "measured": 26.967,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-12"
+    },
+    {
+     "what": "Play in the bearing",
+     "book": "0.025 to 0.062, and to 0.057 at the last two",
+     "measured": "0.022 to 0.033",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-41. The low value lies at the edges of the drawn polygon; bore and journal by themselves give 0.033"
+    },
+    {
+     "what": "End play",
+     "book": "0.040 to 0.090",
+     "measured": 0.059,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-40"
+    },
+    {
+     "what": "Lobe height",
+     "book": "42.11 to 42.21",
+     "measured": 42.157,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-12, engine without variable timing. The height for the engine with variable timing is not printed anywhere we could read"
+    },
+    {
+     "what": "Valve clearance, cold",
+     "book": "0.15 to 0.25",
+     "measured": 0.2,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-30"
+    },
+    {
+     "what": "Shape of the lobe, height over width",
+     "book": 1.235,
+     "measured": 1.233,
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "Drawing 208EG64, DR012N EG-12. A ratio, so it needs no scale"
+    },
+    {
+     "what": "Valve lift",
+     "book": "7.85 (listing)",
+     "measured": 7.76,
+     "unit": "mm",
+     "class": "listing",
+     "ok": true,
+     "src": "motorreviewer.com, engine without variable timing. Toyota prints no lift"
+    },
+    {
+     "what": "Places of bearings and lobes along the shaft",
+     "book": "within 5",
+     "measured": "4 to 5 off at most",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-12. Scale: the printed journal diameter. Error about 5"
+    },
+    {
+     "what": "Room round the hexagon when it turns",
+     "book": "free",
+     "measured": -0.76,
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Journals, lobes and end play agree with Toyota. The valves it moves open and shut in the firing order 1-2-3-4-5-6, 5 degrees after the top and 51 after the bottom, which is its late rest position. Order of lobes, bearings and hexagon as drawn. It is shown turned 61.5 degrees away from the belt marks; see the exhaust camshaft.",
+   "eye": [
+    "Diameter of the shaft between the lobes",
+    "Rear end for the controller",
+    "Oil passages"
+   ],
+   "fix": "Two corrections. First, the four oil holes in its tail end blind in the middle of the shaft, so no oil can reach the timing controller. Join each ring groove of the wide bearing (43.1 and 55.1 mm on the engine’s length) to one of the two holes behind the shoulder (21.8 and 28.8) by a passage along the shaft. Second, its hexagon strikes the head when the shaft turns: the corners reach 15.0 mm from the axis, the pocket in the head begins at 14.25. Deepen the pocket in the head so that it clears about 16.5 mm (that is a change to the head).",
+   "sign": "2713981/5332953/-21500/-42400/-21500/23662/368800/24821"
+  },
+  {
+   "id": "cam_ex",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Journal",
+     "book": "26.959 to 26.975",
+     "measured": 26.967,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-12"
+    },
+    {
+     "what": "Play in the bearing",
+     "book": "0.025 to 0.062",
+     "measured": "0.022 to 0.033",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-41. The low value lies at the edges of the drawn polygon; bore and journal by themselves give 0.033"
+    },
+    {
+     "what": "End play",
+     "book": "0.040 to 0.090",
+     "measured": 0.059,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-40"
+    },
+    {
+     "what": "Lobe height",
+     "book": "41.96 to 42.06",
+     "measured": 42.007,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-12, engine without variable timing"
+    },
+    {
+     "what": "Valve clearance, cold",
+     "book": "0.25 to 0.35",
+     "measured": 0.3,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-30"
+    },
+    {
+     "what": "Opens before the bottom; closes after the top",
+     "book": "46; 2",
+     "measured": "45; 1",
+     "unit": "degrees",
+     "class": "toyota",
+     "ok": true,
+     "src": "NCF209E EG-47, engine without variable timing. The last degree is the first hundredth of a millimeter of lift"
+    },
+    {
+     "what": "Valve lift",
+     "book": "7.60 (listing)",
+     "measured": 7.51,
+     "unit": "mm",
+     "class": "listing",
+     "ok": true,
+     "src": "motorreviewer.com, engine without variable timing"
+    },
+    {
+     "what": "Teeth of the gear",
+     "book": 40,
+     "measured": 40,
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "Counted on RM917E 14-7"
+    },
+    {
+     "what": "Play between the gears",
+     "book": "0.020 to 0.200",
+     "measured": 0.149,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-40"
+    },
+    {
+     "what": "Dots on the gears",
+     "book": "2 dots, meeting",
+     "measured": "2 dots, meeting",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-4"
+    },
+    {
+     "what": "Turned to the belt mark",
+     "book": "at the mark",
+     "measured": "61.5 away",
+     "unit": "degrees",
+     "class": "toyota",
+     "ok": false,
+     "src": "RM917E 14-2"
+    }
+   ],
+   "shape": "Journals, lobes, end play and gear agree with Toyota. Its valves open 45 degrees before the bottom and close 1 after the top; Toyota prints 46 and 2. But the shaft does not stand where the marks on its own pulley say.",
+   "eye": [
+    "Diameter of the shaft between the lobes",
+    "Nose for the pulley"
+   ],
+   "fix": "Say in the notes of the camshafts, pulley and belt that the rear camshafts are shown in the bench position, 61.5 degrees (123 of the crankshaft) away from where the belt marks put them, so that all valves are shut. Or turn both shafts to the mark and open the valves that belong open.",
+   "sign": "3274087/7058930/-42467/-3200/-42467/42467/448500/42467"
+  },
+  {
+   "id": "gear_spring",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Open ring with bent ends that press on a pin of each gear, as drawn.",
+   "eye": [
+    "Wire",
+    "Width"
+   ],
+   "fix": "",
+   "sign": "22100/256370/-26947/-30000/9300/30000/30000/11700"
+  },
+  {
+   "id": "sub_gear",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Teeth",
+     "book": 40,
+     "measured": 40,
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "Counted on RM917E 14-7"
+    },
+    {
+     "what": "Play against the controller’s gear",
+     "book": "0.020 to 0.200",
+     "measured": 0.158,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-40. In the engine the spring turns this gear until the play is gone; it is shown held by the service bolt"
+    },
+    {
+     "what": "Service bolt",
+     "book": "M6 x 1.0",
+     "measured": "hole suits it",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-5"
+    }
+   ],
+   "shape": "Thin gear beside the drive gear with holes for the turning tool and the service bolt, as drawn.",
+   "eye": [
+    "Width",
+    "Hub"
+   ],
+   "fix": "",
+   "sign": "213959/1193708/-42467/-42467/9600/42467/42467/18400"
+  },
+  {
+   "id": "cam_wave_washer",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Wavy ring between gear and snap ring.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "3405/150206/-24600/-24600/0/24600/24600/1200"
+  },
+  {
+   "id": "cam_snap_ring",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Open ring in its groove.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "4721/114737/-21750/-21750/0/23108/21750/1100"
+  },
+  {
+   "id": "cap_front_ex",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Bore",
+     "book": "27.000 to 27.021",
+     "measured": 27.0,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "From the printed journal and the printed play, RM917E 14-12 and 14-41"
+    },
+    {
+     "what": "Mark",
+     "book": "E",
+     "measured": "E",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-20"
+    }
+   ],
+   "shape": "Bridge with a step for the oil seal, marked E, on the front of the head.",
+   "eye": [
+    "Outside",
+    "Depth of the step"
+   ],
+   "fix": "",
+   "sign": "158347/757280/-30622/-9500/20/30590/19000/30411"
+  },
+  {
+   "id": "cap_ex",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Bore",
+     "book": "27.000 to 27.021",
+     "measured": 27.0,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "From the printed journal and the printed play, RM917E 14-12 and 14-41"
+    },
+    {
+     "what": "Number",
+     "book": 4,
+     "measured": 4,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-20"
+    }
+   ],
+   "shape": "Four bridges with two bolts each. The bore sits on the axis to 0.001 mm. Toyota marks them E2 to E5; here one shape stands for all four, and the note says so.",
+   "eye": [
+    "Outside"
+   ],
+   "fix": "",
+   "sign": "72655/403476/-27519/-9201/20/27524/9190/21100"
+  },
+  {
+   "id": "cap_in",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Bore",
+     "book": "27.000 to 27.021",
+     "measured": 27.0,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "From the printed journal and the printed play, RM917E 14-12 and 14-41"
+    },
+    {
+     "what": "Number, with the wide one",
+     "book": 5,
+     "measured": 5,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-21"
+    }
+   ],
+   "shape": "Four bridges with two bolts each. Toyota marks them I1 to I5; here one shape stands for four of them, and the note says so.",
+   "eye": [
+    "Outside"
+   ],
+   "fix": "",
+   "sign": "72635/402966/-27519/-9201/20/27524/9190/21100"
+  },
+  {
+   "id": "cap_in_4",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Bore",
+     "book": "27.000 to 27.021",
+     "measured": 27.0,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "From the printed journal and the printed play, RM917E 14-12 and 14-41"
+    },
+    {
+     "what": "Width",
+     "book": "24 +/-2",
+     "measured": 23.8,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM1088E 14-44. Scale: the bore distance. Error about 2"
+    }
+   ],
+   "shape": "Wide bridge beside the controller. It holds the shaft lengthwise and has two ring grooves for the oil of the controller.",
+   "eye": [
+    "Outside",
+    "Grooves"
+   ],
+   "fix": "",
+   "sign": "98520/478826/-27502/-11811/20/27523/11809/21100"
+  },
+  {
+   "id": "cam_seal",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Lip faces",
+     "book": "inward",
+     "measured": "inward",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-20"
+    }
+   ],
+   "shape": "Ring with its lip and its spring toward the engine, as Toyota’s section shows it.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "30295/536926/-24950/-24950/200/24950/24950/8000"
+  },
+  {
+   "id": "cap_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 20,
+     "measured": 20,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-5"
+    },
+    {
+     "what": "Torque",
+     "book": 16,
+     "measured": 16,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-20"
+    }
+   ],
+   "shape": "Twenty bolts. The thread reaches 15 mm into the head, and every bolt stands in the middle of its hole.",
+   "eye": [
+    "Thread",
+    "Length"
+   ],
+   "fix": "",
+   "sign": "17098/137492/-7100/-7100/-32000/7100/7100/6200"
+  }
+ ],
+ "steps": [
+  "The order of all four cap patterns was compared with the numbers in Toyota’s pictures (RM917E 14-5, 14-6, 14-20 to 14-23): off with the rear cap first, then front, 4, 2 and 3; on with 3 first, then 2, 4, front and rear. The book agrees.",
+  "The service bolt goes in before a shaft comes out and leaves after both are in. The seal goes on before the front cap. Right.",
+  "Missing: the crankshaft must stand 60 degrees before the top before the camshafts go in, because valves can touch pistons on the engine with variable timing (DR012N EG-13)."
+ ],
+ "book_errors": [
+  "cam_rh: the end play limit 0.12 and the wear limits stand in the same list as the sizes for new parts, under the same name; mark them as limits."
+ ],
+ "open": [
+  "Lobe heights and lift of the camshafts with variable timing: not printed in any page on hand. Heights used are those of the 3.0 liter engine without it.",
+  "To settle it in the van’s own manual (RM954U): Volume 2, Engine Mechanical, “Cylinder head”, inspection of the camshafts (lobe height, end play), and Volume 1, service specifications."
+ ]
+}
