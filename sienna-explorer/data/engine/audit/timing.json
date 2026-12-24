@@ -1,0 +1,866 @@
+{
+ "id": "timing",
+ "date": "2026-12-23",
+ "pieces": [
+  {
+   "id": "timing_belt",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Teeth",
+     "book": 211,
+     "measured": 211,
+     "unit": "",
+     "class": "listing",
+     "ok": true,
+     "src": "Parts catalogs; no Toyota page prints it"
+    },
+    {
+     "what": "Width",
+     "book": 32,
+     "measured": 32.0,
+     "unit": "mm",
+     "class": "listing",
+     "ok": true,
+     "src": "Parts catalogs; no Toyota page prints it"
+    },
+    {
+     "what": "Teeth from the crankshaft mark to the front camshaft mark, to the rear one, and back",
+     "book": "whole: 82, 59, 70",
+     "measured": "82.4, 58.8, 69.9",
+     "unit": "",
+     "class": "derived",
+     "ok": false,
+     "src": "Derived from the belt itself: Toyota draws a tooth at all three marks (RM917E 14-28; RM1088E 14-8 for the crankshaft), so the number of teeth between two marks must be whole. Pitch 8 mm"
+    },
+    {
+     "what": "Gap to the rollers",
+     "book": "touches",
+     "measured": "0.04 to 0.09",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Closed belt with teeth on the inside, laid round the six rollers the way Toyota draws it. It touches every roller and cuts none. Between the marks it has 82.4, 58.8 and 69.9 teeth; it must have whole ones.",
+   "eye": [
+    "Shape of the teeth",
+    "Thickness"
+   ],
+   "fix": "Draw it again after the rollers are moved: with the No. 2 idler 2.1 mm lower, the water pump’s track 56.4 mm across and the No. 1 idler 1.1 mm nearer the middle, it has exactly 82, 59 and 70 teeth, 211 in all. The note that says the drawn places would need 211.6 teeth then falls away.",
+   "sign": "2210320/15073055/-273648/428200/-32344/273645/460200/341272"
+  },
+  {
+   "id": "crank_sprocket",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Teeth for the belt",
+     "book": 24,
+     "measured": 24,
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "Counted on RM917E 14-24 (A52818)"
+    },
+    {
+     "what": "Teeth of the sensor wheel",
+     "book": "34, with a gap of 2",
+     "measured": "34, with a gap of 2",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-57"
+    },
+    {
+     "what": "At the timing mark",
+     "book": "a tooth of the sprocket and a tooth of the sensor wheel",
+     "measured": "a groove of both",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 14-28 (A05051) and RM1088E 14-8 (A78326). Read directly, no scale needed"
+    }
+   ],
+   "shape": "Toothed wheel with the thin sensor wheel behind it and a ring of small holes, as drawn.",
+   "eye": [
+    "Thickness of the sensor wheel",
+    "Holes"
+   ],
+   "fix": "Turn the sprocket’s teeth by half a tooth (7.5 degrees), so that a tooth stands at the mark, and the sensor wheel’s teeth by about 3 degrees the same way. Both are drawn so in two pictures, for the 3.0 and for the 3.3 liter engine. The gap in the sensor wheel stays where it is.",
+   "sign": "514617/2682524/-41199/427000/-41199/41199/460000/41199"
+  },
+  {
+   "id": "belt_guide",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Way it faces",
+     "book": "cup side to the front",
+     "measured": "cup side to the front",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-29"
+    },
+    {
+     "what": "Small holes",
+     "book": "about 24",
+     "measured": "none",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 14-29 (A36239). Counted, no scale needed"
+    }
+   ],
+   "shape": "Thin disc in front of the sprocket, the bent edge facing forward, as Toyota asks. Toyota draws a ring of about 24 small holes near its edge; the model has none.",
+   "eye": [
+    "Width",
+    "Thickness"
+   ],
+   "fix": "Add the ring of small holes. They are not the holes of the sprocket behind: that has 12 larger ones, close to the middle.",
+   "sign": "36954/667212/-35000/460200/-35000/35000/463200/35000"
+  },
+  {
+   "id": "cam_pulley_rh",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Teeth",
+     "book": 48,
+     "measured": 48,
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "Counted on RM917E 14-26"
+    },
+    {
+     "what": "Spokes",
+     "book": 5,
+     "measured": 5,
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-26"
+    },
+    {
+     "what": "Side of the flange",
+     "book": "front",
+     "measured": "front",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-26"
+    },
+    {
+     "what": "Across the flange",
+     "book": "129 to 130",
+     "measured": 130.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-57, picture 198EG40. Scale: the two camshafts, 421.7 mm apart; error about 1. Only widths and places above the pulleys are read there: the crankshaft is drawn about 73 mm too low"
+    },
+    {
+     "what": "Tooth against the mark",
+     "book": "0",
+     "measured": "2.1",
+     "unit": "degrees",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 14-28 (A05052), read directly; the model counts as right within 1 degree"
+    }
+   ],
+   "shape": "Five spokes, 48 teeth and one flange on the front edge, as drawn. The mark stands straight up.",
+   "eye": [
+    "Hub",
+    "Shape of the spokes"
+   ],
+   "fix": "A tooth must stand at the mark; it is 2.1 degrees beside it. That comes from the height of the No. 2 idler: lower the idler by 2.1 mm and the tooth meets the mark by itself.",
+   "sign": "1002911/5347744/145836/428198/213378/275836/461500/343378"
+  },
+  {
+   "id": "cam_pulley_lh",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Teeth",
+     "book": 48,
+     "measured": 48,
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "Counted on RM917E 14-26"
+    },
+    {
+     "what": "Spokes",
+     "book": 5,
+     "measured": 5,
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-26"
+    },
+    {
+     "what": "Side of the flange",
+     "book": "rear",
+     "measured": "rear",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-26"
+    },
+    {
+     "what": "Across the flange",
+     "book": "129 to 130",
+     "measured": 130.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-57, picture 198EG40. Scale: the two camshafts, 421.7 mm apart; error about 1. Only widths and places above the pulleys are read there: the crankshaft is drawn about 73 mm too low"
+    },
+    {
+     "what": "Tooth against the mark",
+     "book": "0",
+     "measured": "0.5",
+     "unit": "degrees",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-28 (A05052), read directly; the model counts as right within 1 degree"
+    }
+   ],
+   "shape": "Five spokes, 48 teeth and one flange on the rear edge, as drawn. The mark stands straight up.",
+   "eye": [
+    "Hub",
+    "Shape of the spokes"
+   ],
+   "fix": "",
+   "sign": "997698/5340751/-275836/427000/213378/-145836/460201/343378"
+  },
+  {
+   "id": "cam_pulley_bolt",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 125,
+     "measured": 125,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-26"
+    },
+    {
+     "what": "Overlap with the thread of the shaft",
+     "book": "none",
+     "measured": 46,
+     "unit": "cubic mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Bolt in the end of each exhaust camshaft. It holds over 23 mm. The last 5 mm of the hole are threaded too, but the bolt is smooth there.",
+   "eye": [
+    "Thread",
+    "Size"
+   ],
+   "fix": "Make the thread of the bolt 5 mm longer (28 instead of 23), or drill the first 5 mm of the hole smooth and 12.5 mm wide. As drawn, the smooth part runs 5 mm into the thread of the shaft and would jam.",
+   "sign": "75994/345192/-13000/-13000/-33000/13000/13000/11780"
+  },
+  {
+   "id": "timing_idler_1",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Across",
+     "book": "63.0",
+     "measured": 63.3,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-57, picture 198EG40. Scale: the two camshafts, 421.7 mm apart; error about 1. Only widths and places above the pulleys are read there: the crankshaft is drawn about 73 mm too low"
+    },
+    {
+     "what": "From the middle of the engine",
+     "book": "54 (RM917E 14-2), 57.6 (EG-57), 57.2 (whole teeth)",
+     "measured": 58.3,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-57, picture 198EG40. Scale: the two camshafts, 421.7 mm apart; error about 1. Only widths and places above the pulleys are read there: the crankshaft is drawn about 73 mm too low; the roller moves to tighten the belt"
+    },
+    {
+     "what": "Air to its arm",
+     "book": "turns freely",
+     "measured": 1.2,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Smooth roller on the tensioner’s arm. Its place agrees with both of Toyota’s belt drawings.",
+   "eye": [
+    "Inside"
+   ],
+   "fix": "",
+   "sign": "437179/1290153/-31650/-31650/-15200/31650/31650/15200"
+  },
+  {
+   "id": "idler_1_bearing",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Two rings and a row of balls. It consists of separate bodies because balls and rings really are separate.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "197363/1548948/-23200/-23200/-9200/23200/23200/9200"
+  },
+  {
+   "id": "idler_1_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Bolt with a hexagon in the middle of the roller, as drawn.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "77740/311707/-12200/-12200/-28400/12200/12200/7600"
+  },
+  {
+   "id": "timing_idler_2",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Across",
+     "book": "60.4 to 63",
+     "measured": 63.3,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-57, picture 198EG40. Scale: the two camshafts, 421.7 mm apart; error about 1. Only widths and places above the pulleys are read there: the crankshaft is drawn about 73 mm too low; RM917E 14-28 (A05052) gives 63"
+    },
+    {
+     "what": "Height over the crankshaft",
+     "book": "272.1 (EG-57); 271.1 (whole teeth)",
+     "measured": 273.2,
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Derived from the belt itself: Toyota draws a tooth at all three marks (RM917E 14-28; RM1088E 14-8 for the crankshaft), so the number of teeth between two marks must be whole. Pitch 8 mm; NCF209E EG-57, picture 198EG40. Scale: the two camshafts, 421.7 mm apart; error about 1. Only widths and places above the pulleys are read there: the crankshaft is drawn about 73 mm too low"
+    }
+   ],
+   "shape": "Smooth roller between the camshafts. Its place is right within about 3 mm: the hole in the rear cover, the second belt drawing and the count of the teeth all put it near.",
+   "eye": [
+    "Inside"
+   ],
+   "fix": "Lower it by 2.1 mm, to 271.1 mm over the crankshaft. Then 59 whole teeth lie between the two camshaft marks (now 58.75), and it comes nearer to Toyota’s second drawing. The note’s reasoning holds: the slanted view on EG-60 is rightly left out.",
+   "sign": "437179/1290153/-31650/-31650/-15200/31650/31650/15200"
+  },
+  {
+   "id": "idler_2_bearing",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Two rings and a row of balls, separate bodies as in reality.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "197363/1548948/-23200/-23200/-9200/23200/23200/9200"
+  },
+  {
+   "id": "idler_2_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 43,
+     "measured": 43,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-26"
+    }
+   ],
+   "shape": "Bolt through the roller into its bracket.",
+   "eye": [
+    "Thread",
+    "Size"
+   ],
+   "fix": "",
+   "sign": "82974/350915/-12200/-12200/-36400/12200/12200/7600"
+  },
+  {
+   "id": "idler_1_arm",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Pivot to the middle of the roller",
+     "book": 48.6,
+     "measured": 49.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-57, picture 198EG40. Scale: the two camshafts, 421.7 mm apart; error about 1. Only widths and places above the pulleys are read there: the crankshaft is drawn about 73 mm too low"
+    }
+   ],
+   "shape": "Lever with the pivot below the roller and a pad for the tensioner beside it, as on EG-57. The rod of the tensioner meets the pad.",
+   "eye": [
+    "Thickness",
+    "Pad"
+   ],
+   "fix": "",
+   "sign": "142124/746818/37376/423200/27876/101455/439200/117950"
+  },
+  {
+   "id": "idler_1_pivot",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 34,
+     "measured": 34,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-26"
+    },
+    {
+     "what": "Key",
+     "book": 10,
+     "measured": 10,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-3"
+    }
+   ],
+   "shape": "Bolt with a hexagon socket. A gap of 0.2 mm under its head lets the arm swing, as Toyota asks.",
+   "eye": [
+    "Thread",
+    "Length"
+   ],
+   "fix": "",
+   "sign": "52100/280134/-11800/-11800/-24000/11800/11800/8200"
+  },
+  {
+   "id": "idler_1_washer",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 1,
+     "measured": 1,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-26"
+    }
+   ],
+   "shape": "Plate washer between arm and oil pump.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "4379/88649/-13200/-13200/0/13200/13200/1200"
+  },
+  {
+   "id": "idler_bracket",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 28,
+     "measured": 28,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-24"
+    }
+   ],
+   "shape": "Toyota only names it. The shape is free.",
+   "eye": [
+    "Whole shape"
+   ],
+   "fix": "",
+   "sign": "329380/1021417/-35235/406030/197592/32422/435000/288410"
+  },
+  {
+   "id": "idler_bracket_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 28,
+     "measured": 28,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-24"
+    }
+   ],
+   "shape": "Two bolts through the water pump into the block; both hold over 16 mm and stand in the middle of their holes.",
+   "eye": [
+    "Number",
+    "Size"
+   ],
+   "fix": "",
+   "sign": "25352/176037/-8950/-8950/-32000/8950/8950/7440"
+  },
+  {
+   "id": "timing_cover_3",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Outline against the front view",
+     "book": "0",
+     "measured": "1 to 3",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-26, picture A52833 (square on). Scale: the two camshafts, 421.7 mm apart; error 1 to 3"
+    },
+    {
+     "what": "Strip along the lower edge",
+     "book": 335,
+     "measured": 320,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": null,
+     "src": "RM917E 14-25. The strip follows the drawn edge; the two views disagree by 8 to 10 mm there, which explains the difference"
+    },
+    {
+     "what": "Strips round the camshafts, the idler, and the arc",
+     "book": "180, 133, 72",
+     "measured": "180, 133, 72",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-25"
+    }
+   ],
+   "shape": "Outline, both large openings, the opening for the idler and the five screw places of the upper cover lie on Toyota’s front view. Two small things are missing: the wire clamps’ tabs at the outer end of the front bank and a tab below it. Toyota’s front and rear views differ from each other by 8 to 10 mm at the lower edge; the model follows the front one.",
+   "eye": [
+    "Depth",
+    "Wall"
+   ],
+   "fix": "",
+   "sign": "1879976/17405800/-300515/423030/131584/297396/434000/356090"
+  },
+  {
+   "id": "timing_cover_3_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 6,
+     "measured": 6,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM1088E 14-10, 3.3 liter engine"
+    },
+    {
+     "what": "Torque",
+     "book": 8.5,
+     "measured": 8.5,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-25"
+    },
+    {
+     "what": "Places against the picture",
+     "book": "0",
+     "measured": "5 to 11",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "RM1088E 14-10 (A05077), 3.3 liter engine. Camera fitted on the camshaft ends; the reading itself is good to 2 to 12 mm"
+    }
+   ],
+   "shape": "Six bolts, all in the heads over 12 mm.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "9701/87402/-7100/-7100/-15000/7100/7100/6200"
+  },
+  {
+   "id": "timing_cover_2",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Screws",
+     "book": 5,
+     "measured": 5,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM1088E 14-8, 3.3 liter engine"
+    },
+    {
+     "what": "Least air to a turning pulley",
+     "book": "turns freely",
+     "measured": 1.1,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Two round bulges, the dip for the engine mount and five screw places, as on the picture. The belt runs 2.4 mm behind it and the rear pulley 1.1 mm.",
+   "eye": [
+    "Depth",
+    "Wall"
+   ],
+   "fix": "",
+   "sign": "3583308/27243169/-300362/429300/130151/297243/470619/355329"
+  },
+  {
+   "id": "timing_cover_2_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 8.5,
+     "measured": 8.5,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-29"
+    }
+   ],
+   "shape": "Five bolts into the nuts of the rear cover.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "8972/80430/-7100/-7100/-12000/7100/7100/6200"
+  },
+  {
+   "id": "timing_cover_1",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Least air to a turning part",
+     "book": "turns freely",
+     "measured": 1.8,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Covers the belt round the crankshaft. Its edge follows the wall on the oil pump. The crankshaft pulley stands 2.1 mm in front of it.",
+   "eye": [
+    "Depth",
+    "Outline outside the wall"
+   ],
+   "fix": "",
+   "sign": "737196/6886720/-58400/421550/-55300/120461/467909/129703"
+  },
+  {
+   "id": "timing_cover_1_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 8.5,
+     "measured": 8.5,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-29"
+    }
+   ],
+   "shape": "Two bolts; Toyota does not give the number.",
+   "eye": [
+    "Number",
+    "Size"
+   ],
+   "fix": "",
+   "sign": "11051/96719/-7100/-7100/-20000/7100/7100/6200"
+  },
+  {
+   "id": "belt_plate",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Thin plate behind the belt. Toyota only names it.",
+   "eye": [
+    "Whole shape"
+   ],
+   "fix": "",
+   "sign": "5397/94826/-40983/421550/-55783/-8430/427500/-28000"
+  },
+  {
+   "id": "belt_plate_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 8,
+     "measured": 8,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-24"
+    }
+   ],
+   "shape": "One bolt.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "6500/67054/-7100/-7100/-9500/7100/7100/4000"
+  },
+  {
+   "id": "crank_pulley",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Wide track, across the ribs",
+     "book": "149.5 +/-1",
+     "measured": 149.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-53, picture 187EG14. Scale: the ribs, 3.56 mm apart (standard for this belt type); error about 1"
+    },
+    {
+     "what": "Narrow track, across the ribs",
+     "book": "134.3 +/-1",
+     "measured": 134.3,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-53, picture 187EG14. Scale: the ribs, 3.56 mm apart (standard for this belt type); error about 1"
+    },
+    {
+     "what": "Grooves",
+     "book": "6 and 4",
+     "measured": "6 and 4",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-53, picture 187EG14. Scale: the ribs, 3.56 mm apart (standard for this belt type); error about 1"
+    },
+    {
+     "what": "Steering belt on it",
+     "book": "880 to 883",
+     "measured": 882.7,
+     "unit": "mm",
+     "class": "listing",
+     "ok": true,
+     "src": "Gates K040347, Dayco 5040347 for this van"
+    },
+    {
+     "what": "Middle of the wide track against the alternator and the compressor",
+     "book": "in line",
+     "measured": "0.2 and 0.1",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Aluminum hub, steel sleeve, rubber ring and iron rim with two rib tracks, as in Toyota’s section. The corrected tracks agree with it, and the steering belt now comes out at the length sellers list.",
+   "eye": [
+    "Holes in the web"
+   ],
+   "fix": "",
+   "sign": "4719253/9113864/-78400/461400/-78400/78400/514338/78400"
+  },
+  {
+   "id": "crank_pulley_bolt",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 215,
+     "measured": 215,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-29"
+    },
+    {
+     "what": "Overlap of the threads",
+     "book": "none",
+     "measured": 305,
+     "unit": "cubic mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Bolt with a wide flange that now bears on the hub all round. It holds over 27 mm. Its thread is not in step with the thread in the crankshaft.",
+   "eye": [
+    "Thread",
+    "Flange",
+    "Size"
+   ],
+   "fix": "Turn the bolt by a quarter turn about its axis, counted as 270 degrees about the axis that points to the belt end. The overlap then falls from 305 to 28 cubic mm, and that rest is only the corners of the drawn circle. It went out of step when the flange was changed.",
+   "sign": "181387/702485/-21500/-21500/-48000/21500/21500/16000"
+  },
+  {
+   "id": "tensioner_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 27,
+     "measured": 27,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-28"
+    }
+   ],
+   "shape": "Bolt through the lower eye into the oil pump, over 15 mm.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "22968/162926/-8950/-8950/-27000/8950/8950/7440"
+  },
+  {
+   "id": "tensioner_bolt_long",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 27,
+     "measured": 27,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-28"
+    }
+   ],
+   "shape": "Bolt through eye and oil pump into the block, over 15 mm.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "30910/209836/-8950/-8950/-44000/8950/8950/7440"
+  }
+ ],
+ "steps": [
+  "The order agrees with RM917E 14-1 to 14-4 and 14-24 to 14-29. The engine mounting bracket comes off between the upper cover and the belt guide; it belongs to the brackets.",
+  "All torques agree with Toyota.",
+  "The belt goes on in Toyota’s order: crankshaft, water pump, front camshaft, No. 2 idler, rear camshaft, No. 1 idler."
+ ],
+ "book_errors": [
+  "The note of the assembly says that with the marks lined up the real camshafts stand “a little further round”. For the front bank that is right (1.5 degrees), for the rear bank it is 61.5 degrees. Please write the number."
+ ],
+ "open": [
+  "BELT AND MARKS. If the rear camshafts were drawn turned to their marks, belt and pulleys would not have to change: pin and pulley already stand at the mark, only the lobes and gears are drawn 61.5 degrees off.",
+  "WATER PUMP PULLEY. The belt asks for a track of 56.4 mm; the listing says 60. A caliper settles it.",
+  "CLAMP TABS on the rear cover: a photo of the cover’s front end shows them.",
+  "To settle it in the van’s own manual (RM954U): Volume 2, Engine Mechanical, “Timing belt”: covers, number of bolts, engine mounting bracket."
+ ]
+}

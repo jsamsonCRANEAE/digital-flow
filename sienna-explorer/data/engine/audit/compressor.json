@@ -272,16 +272,17 @@
   },
   {
    "id": "ac_rotor",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Across",
-     "book": "120.65, or 120",
+     "book": "about 126 over the rims",
      "measured": 120.6,
      "unit": "mm",
      "class": "listing",
-     "ok": true,
-     "src": "Sellers’ listings for this type of compressor (4.75 in at finditparts.com for Four Seasons 78318, 120 mm at UAC); seen only as a search summary. The belt ribs on Toyota’s drawing would give up to 130 mm"
+     "ok": false,
+     "src": "RM915E 14-141, picture A62387, square on from the belt end: 125.6, scaled on the rim of the crankshaft pulley, 156.8 mm (itself scaled by the ribs on NCF209E EG-53); error about 1.5. The ribs drawn on RM915E 55-43 (E58517) ask for 129, error about 4. Sellers list 120.65 and 120 without saying where they measure; over the ribs instead of the rims 120.65 gives exactly 126",
+     "cls": "drawing"
     },
     {
      "what": "Grooves",
@@ -309,13 +310,22 @@
      "class": "drawing",
      "ok": true,
      "src": "RM915E 55-41"
+    },
+    {
+     "what": "Belt line: middle of the grooves against the crankshaft pulley and the alternator",
+     "book": "in line",
+     "measured": "0.1 and 0.2",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Outside follows Toyota’s side views.",
+   "shape": "Shape follows Toyota’s side views. The width over the rims is about 5 mm too small.",
    "eye": [
     "Inside"
    ],
-   "fix": "",
+   "fix": "Take the listed 120.65 mm as the width over the ribs, not over the rims. The rims then measure 126 mm, as on Toyota’s own view from the belt end. Because every other size of this compressor was scaled from its pulley, all of it grows by 4.4 percent: the housing from 97.4 to 101.7 mm, the upper lugs from 80 to 83.3 mm apart and from 69.8 to 72.9 mm behind the belt.",
    "sign": "1065362/5335565/-60300/-60300/-13300/60300/60300/13300"
   },
   {
@@ -913,10 +923,10 @@
  ],
  "open": [
   "WHICH COMPRESSOR. The drawings show the one of the 2002 Camry with this engine. Listings give a Denso 10PA17C for this van. The label on the real one settles it.",
-  "SCALE. No Toyota size exists. Everything rests on the listed pulley of 120.65 mm. A caliper on the pulley settles it.",
   "ELBOW AGAINST ALTERNATOR. The head of the suction elbow and its stud reach into the rear cover of the alternator and one of its bolts, about 330 cubic mm in all. Both stand where Toyota’s pictures put them. Toyota gives no length for the alternator. A photo between the two from the front, with a ruler, settles it.",
   "DO THE LOWER BOLTS GO INTO THE OIL PAN? Not decided by the pages. For the bracket: it has four holes for the compressor and only two bolts of its own, at the top (RM915E 17-14); the lower bolts, as drawn on 55-47, are about 80 mm long and reach only about 21 mm behind the ears, little more than the thread needs. For the pan: it has two tapped bosses about as far apart as the ears, right behind them, and Toyota names no other part for them. Against the pan: the bosses lie 22 mm lower and 10 to 12 mm nearer the transaxle, and their height, worked out again from Toyota’s picture of the 3.3 pan, agrees with the model to about 2 mm, with an error of up to 8 mm. A photo from below of the lower bolts settles it.",
   "Place on the engine: 198 mm from the crankshaft in the model, 190 to 198 mm on Toyota’s front view (picture A62387). It stands upright with the engine; the bracket for the adjusting bar fits that within about 9 mm.",
-  "Place along the engine: Toyota’s pictures of the bracket ask for the compressor to stand 12 to 20 mm further toward the gearbox, or for its upper lugs to be further apart. The belt line speaks for the present place. See the brackets."
+  "SCALE. No Toyota size is printed. The listed 120.65 mm was used over the rims; Toyota’s view from the belt end speaks for the ribs (see the pulley). A caliper on the pulley, once over the rims and once over the ribs, settles it.",
+  "PLACE ALONG THE ENGINE. The belt settles it: the grooves of the crankshaft pulley, the alternator and the compressor lie in one line within 0.2 mm, so the pulley must stay. Moving the compressor 12 to 20 mm would put the belt 3 to 6 ribs off. With the compressor drawn 4.4 percent larger, its upper lugs reach 3 to 6 mm further toward the gearbox and both bolts of the bracket stand between them, as in all three pictures. The remaining 8 to 16 mm lie in the pictures, which are drawn at an angle: they show the two block bolts 36 mm apart that are really 42.5 apart."
  ]
 }

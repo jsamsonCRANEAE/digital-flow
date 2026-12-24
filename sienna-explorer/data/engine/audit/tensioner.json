@@ -1,0 +1,244 @@
+{
+ "id": "tensioner",
+ "date": "2026-12-23",
+ "pieces": [
+  {
+   "id": "tens_body",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Length",
+     "book": 91.6,
+     "measured": 91.6,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-57, picture 198EG41 (a true section). Scale: the two eyes, 47.2 mm apart on the traced oil pump; error about 0.5, plus what the oil pump itself is off"
+    },
+    {
+     "what": "Bore for the spring",
+     "book": 25.6,
+     "measured": 25.8,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-57, picture 198EG41 (a true section). Scale: the two eyes, 47.2 mm apart on the traced oil pump; error about 0.5, plus what the oil pump itself is off"
+    },
+    {
+     "what": "Bore of the sleeve",
+     "book": 14.7,
+     "measured": 14.8,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-57, picture 198EG41 (a true section). Scale: the two eyes, 47.2 mm apart on the traced oil pump; error about 0.5, plus what the oil pump itself is off"
+    },
+    {
+     "what": "Pin hole",
+     "book": "from the belt end, along the bolts",
+     "measured": "from above, across the bolts",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 14-28 (A36238) and the dot on the body in NCF209E EG-57, picture 198EG40"
+    }
+   ],
+   "shape": "Outline, bores, mouth and the cut corner lie on Toyota’s section within half a millimeter. Toyota draws the inner sleeve as a separate cup with a plug behind it; here it is one with the body.",
+   "eye": [
+    "Depth of the eyes",
+    "Height of the body across the section"
+   ],
+   "fix": "Turn the pin hole by 90 degrees about the rod, in body and rod: it must face the belt end, in the direction of the two bolts. There the mechanic pulls the pin. As drawn it comes out upward.",
+   "sign": "384193/2055257/-28602/-16970/-18/35596/15656/91602"
+  },
+  {
+   "id": "tens_rod",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Across",
+     "book": 7.0,
+     "measured": 7.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-57, picture 198EG41 (a true section). Scale: the two eyes, 47.2 mm apart on the traced oil pump; error about 0.5, plus what the oil pump itself is off"
+    },
+    {
+     "what": "Reach beyond the body, long side",
+     "book": 3.9,
+     "measured": 3.9,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-57, picture 198EG41 (a true section). Scale: the two eyes, 47.2 mm apart on the traced oil pump; error about 0.5, plus what the oil pump itself is off"
+    },
+    {
+     "what": "Play in the body, at the collar",
+     "book": "slides",
+     "measured": 0.28,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Pin hole",
+     "book": "along the bolts",
+     "measured": "across the bolts",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 14-28 (A36238)"
+    }
+   ],
+   "shape": "Rod with a collar and a cone at the inner end, on Toyota’s lines within half a millimeter. It slides out freely by more than 10 mm.",
+   "eye": [
+    "Holes in the collar"
+   ],
+   "fix": "Turn the pin hole with that of the body (see there).",
+   "sign": "40258/270934/-12600/-12600/29200/12600/12600/95500"
+  },
+  {
+   "id": "tens_return_spring",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Turns",
+     "book": "about 10",
+     "measured": "about 6",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "NCF209E EG-57, counted in the section"
+    },
+    {
+     "what": "Wire",
+     "book": 1.7,
+     "measured": 1.9,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-57, picture 198EG41 (a true section). Scale: the two eyes, 47.2 mm apart on the traced oil pump; error about 0.5, plus what the oil pump itself is off"
+    }
+   ],
+   "shape": "Coil spring round the sleeve, in the right place and of the right width, but with too few turns.",
+   "eye": [
+    "Wire"
+   ],
+   "fix": "Draw about 10 turns, 3.6 mm apart, wire 1.7 mm.",
+   "sign": "13619/293660/-11197/-11199/22200/11199/11196/57800"
+  },
+  {
+   "id": "tens_plunger_spring",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Turns",
+     "book": "about 6",
+     "measured": "about 4",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "NCF209E EG-57, counted in the section"
+    }
+   ],
+   "shape": "Coil spring behind the check ball. Toyota draws it with 6 turns, a little narrower toward the ball; the model has about 4 and is straight.",
+   "eye": [
+    "Wire"
+   ],
+   "fix": "Draw about 6 turns that narrow toward the plunger.",
+   "sign": "1216/61066/-6450/-6450/5600/6450/6450/24400"
+  },
+  {
+   "id": "tens_plunger",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Across",
+     "book": 14.7,
+     "measured": 14.8,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-57, picture 198EG41 (a true section). Scale: the two eyes, 47.2 mm apart on the traced oil pump; error about 0.5, plus what the oil pump itself is off"
+    },
+    {
+     "what": "Play in the sleeve",
+     "book": "slides",
+     "measured": 0.04,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Lies on the drawn outline. Toyota makes it of thin parts nested in each other; here it is one solid piece.",
+   "eye": [
+    "Inside"
+   ],
+   "fix": "",
+   "sign": "17933/117475/-7350/-7350/22000/7350/7350/36800"
+  },
+  {
+   "id": "tens_ball",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Across",
+     "book": 4.0,
+     "measured": 3.8,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-57, picture 198EG41 (a true section). Scale: the two eyes, 47.2 mm apart on the traced oil pump; error about 0.5, plus what the oil pump itself is off"
+    },
+    {
+     "what": "Play in the plunger",
+     "book": "moves",
+     "measured": 0.2,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "In the drawn place, 0.2 mm smaller than drawn.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "279/4465/-1900/-1900/22000/1900/1900/25800"
+  },
+  {
+   "id": "tens_seal",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Place, from the closed end",
+     "book": "70 to 77.5",
+     "measured": "70.0 to 77.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-57, picture 198EG41 (a true section). Scale: the two eyes, 47.2 mm apart on the traced oil pump; error about 0.5, plus what the oil pump itself is off"
+    }
+   ],
+   "shape": "Seal in the mouth. Toyota draws a sheet metal cup with a lip and a small ring spring, held by a snap ring. The model has cup and lip only.",
+   "eye": [
+    "Lip",
+    "No ring spring, no snap ring"
+   ],
+   "fix": "",
+   "sign": "15485/226318/-12850/-12850/70000/12850/12850/77400"
+  }
+ ],
+ "steps": [
+  "Not a workshop step: Toyota replaces the tensioner whole, and the steps say so."
+ ],
+ "book_errors": [],
+ "open": [
+  "The sleeve inside the body and the snap ring in front of the seal are separate parts on Toyota’s section. The model joins the one and leaves the other out. Please add them or name it in the note.",
+  "How far the rod stands out when free is not printed in RM917E; the van’s own manual (RM954U), Volume 2, Engine Mechanical, “Timing belt”, should give it."
+ ]
+}

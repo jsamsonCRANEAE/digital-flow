@@ -113,6 +113,24 @@
      "class": "derived",
      "ok": null,
      "src": "Fit only: model part against model part, no outside scale. At the bolt (112, 72); everywhere else 2.8 or more"
+    },
+    {
+     "what": "Opening in the rear end, behind its cover",
+     "book": "none, about 12 small holes",
+     "measured": "one of 34 by 24",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM1088E 14-15 (A05275) and 14-27 (A05418), 3.3 liter engine. Counted, no scale needed"
+    },
+    {
+     "what": "Room round the hexagon of the intake camshaft",
+     "book": "turns freely",
+     "measured": "cuts in by 0.5 to 0.8",
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Lifter bores, bearings, bolt holes and outline follow Toyota’s views closely, and the gearbox end follows the sister engine with variable timing. One lug is not where Toyota draws it.",
@@ -121,7 +139,7 @@
     "Height of the walls",
     "The oil way up from the block"
    ],
-   "fix": "Move the lug for lifting hook No. 1 about 12 mm toward the belts and 8 mm up; the hook and its bolt go with it. Worth doing at the same time: give the wall between the water and the head bolt hole at (112, 72) at least 3 mm.",
+   "fix": "Move the lug for lifting hook No. 1 about 12 mm toward the belts and 8 mm up; the hook and its bolt go with it. Worth doing at the same time: give the wall between the water and the head bolt hole at (112, 72) at least 3 mm. Four more points came up with the camshafts and the variable timing: (a) the hexagon of the intake camshaft cuts 0.5 to 0.8 mm into the head when it turns; cut it a pocket. (b) The oil hole from the filter to the control valve is centered at 27.3 mm depth and opens into two grooves of the valve at once; it belongs at 24.7 mm. (c) The two oil ways from the control valve to the fourth intake camshaft bearing are missing. (d) The square opening of about 34 by 24 mm at the gearbox end does not exist on Toyota’s two pictures of the bare rear end (RM1088E 14-15 and 14-27); draw about a dozen small round holes instead.",
    "sign": "39159823/94757451/-110400/-60655/222492/101840/423002/346511"
   },
   {

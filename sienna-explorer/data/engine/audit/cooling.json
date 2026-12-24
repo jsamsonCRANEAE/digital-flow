@@ -163,21 +163,21 @@
    "sizes": [
     {
      "what": "Track of the belt, across",
-     "book": 60,
+     "book": "60 (listing); 55 to 58.5 (three views of Toyota); 56.4 (whole teeth on the timing belt)",
      "measured": 60.0,
      "unit": "mm",
      "class": "listing",
-     "ok": true,
-     "src": "Aftermarket listing for the pump that replaces Toyota 16100-29085. RM915E 16-33 (picture A36739). Scale: from the six fasteners of the pump, whose places come from the block page. Error about 3 gives 62.8. The book says 56 (RM917E 14-2, small in a large picture)"
+     "ok": null,
+     "src": "Aftermarket listing for the pump that replaces Toyota 16100-29085. Toyota: RM917E 14-26 (A52833) gives 55.4 and NCF209E EG-57 gives 58.5, scaled on the two camshafts, 421.7 mm apart; RM917E 14-28 (A05052) gives 54.6, scaled on the camshaft pulley; error about 1.5. RM915E 16-33 (A36739) gives 62.8 with an error of 3. The teeth: between the crankshaft mark and the front camshaft mark the belt must have 82 whole teeth; with 60 it has 82.4"
     },
     {
      "what": "Edge, across",
-     "book": 72,
+     "book": "56 to 72",
      "measured": 72.0,
      "unit": "mm",
      "class": "drawing",
-     "ok": true,
-     "src": "RM915E 16-33 (picture A36739). Scale: from the six fasteners of the pump, whose places come from the block page. Error about 3, taken in proportion to a 60 mm track (measured directly: 75)"
+     "ok": null,
+     "src": "RM915E 16-33 (A36739) shows the edge 18 percent wider than the track, RM917E 16-1 (P12487) 3 percent, RM1088E 14-10 (A05077) none. In both square front views of the 3.0 liter engine nothing wider than 55 to 56 mm is drawn, so the edge cannot be much wider than 60 to 62"
     },
     {
      "what": "Hub against the outer edge",
@@ -198,7 +198,7 @@
      "src": "RM915E 16-33 (A36739), RM917E 16-1 (P12487) and 14-2 (A05052). Scale: from the pulley’s own rim, so only the proportion is used. Error about 4"
     }
    ],
-   "shape": "Smooth drum with an edge at its outer end, closed by a face that bulges forward to the hub, as Toyota draws it three times. The upper engine mount bracket passes close by; that bracket is still being moved and gets tested with the brackets.",
+   "shape": "Smooth drum with an edge at its outer end, closed by a face that bulges forward to the hub, as Toyota draws it. Track and edge are most likely too wide: the evidence speaks for a track of about 56.4 mm and an edge of 60 to 62. The listed 60 mm may have been measured over the edge.",
    "eye": [
     "Curve of the front face",
     "Thickness of the sheet"

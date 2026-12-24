@@ -1,0 +1,418 @@
+{
+ "id": "valve_covers",
+ "date": "2026-12-23",
+ "pieces": [
+  {
+   "id": "cover_rh",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Bolts",
+     "book": 9,
+     "measured": 9,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-33"
+    },
+    {
+     "what": "Places of the bolts, off by",
+     "book": "0",
+     "measured": "0 to 1.7 and up to 3.7",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-33 (A59558, A59559), seen square on, engine without variable valve timing. Scale: fitted on the bolts themselves, 2.64 and 2.48 dots to the mm, so only the pattern is tested; error about 1; gearbox end: RM1088E 14-15 and 14-27 (A78716, A78718), the bare heads square on, 3.3 liter engine. Scale: the bearing caps, 105.5 mm apart (printed); error 2 to 3"
+    },
+    {
+     "what": "Height of the rim round the plug holes, over the face of the head",
+     "book": "about 29",
+     "measured": 41,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "NCF209E EG-49, slanted view, engine without variable valve timing. Camera fitted on five bolts and three plug holes; error 5 to 15. The height in the model may be about 10 too much"
+    },
+    {
+     "what": "Gap to the head",
+     "book": 0.8,
+     "measured": 0.79,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-49, section A-A. Scale: the thread, taken as 6 mm; no size is printed, error about 1"
+    },
+    {
+     "what": "Least air to a turning camshaft",
+     "book": "turns freely",
+     "measured": 1.6,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Cover of the rear head. The rim and all nine bolts lie on Toyota’s views from above: the long part on the view for the 3.0 liter engine, the longer gearbox end on that for the engine with variable timing. The ribs, the humps and the height are free.",
+   "eye": [
+    "Height",
+    "Hump at the gearbox end",
+    "Ribs",
+    "Walls",
+    "Place of the vent valve"
+   ],
+   "fix": "",
+   "sign": "4276571/26569997/-91492/-60195/347288/104236/422706/407700"
+  },
+  {
+   "id": "cover_lh",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Bolts",
+     "book": 9,
+     "measured": 9,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-33"
+    },
+    {
+     "what": "Places of the bolts, off by",
+     "book": "0",
+     "measured": "0.2 to 0.5 and up to 3.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-33 (A59558, A59559), seen square on, engine without variable valve timing. Scale: fitted on the bolts themselves, 2.64 and 2.48 dots to the mm, so only the pattern is tested; error about 1; gearbox end: RM1088E 14-15 and 14-27 (A78716, A78718), the bare heads square on, 3.3 liter engine. Scale: the bearing caps, 105.5 mm apart (printed); error 2 to 3"
+    },
+    {
+     "what": "Height of the rim round the plug holes, over the face of the head",
+     "book": "about 29",
+     "measured": 41,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "NCF209E EG-49, slanted view, engine without variable valve timing. Camera fitted on five bolts and three plug holes; error 5 to 15. The height in the model may be about 10 too much"
+    },
+    {
+     "what": "Gap to the head",
+     "book": 0.8,
+     "measured": 0.79,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-49, section A-A. Scale: the thread, taken as 6 mm; no size is printed, error about 1"
+    },
+    {
+     "what": "Least air to a turning camshaft",
+     "book": "turns freely",
+     "measured": 1.6,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Oil filler: place across and along",
+     "book": "within 15",
+     "measured": "on the drawn line of sight within 17",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "NCF209E EG-49, slanted view, engine without variable valve timing. Camera fitted on five bolts and three plug holes; error 5 to 15"
+    }
+   ],
+   "shape": "Cover of the front head. The rim and all nine bolts lie on Toyota’s views from above: the long part on the view for the 3.0 liter engine, the longer gearbox end on that for the engine with variable timing. The ribs, the humps and the height are free. The oil filler’s neck stands about 16 mm higher in the slanted view than Toyota’s, which may be right, because the hump had to grow for the variable timing.",
+   "eye": [
+    "Height",
+    "Hump at the gearbox end",
+    "Ribs",
+    "Walls",
+    "Height of the filler"
+   ],
+   "fix": "",
+   "sign": "4792173/28439757/-100088/-97783/347288/91887/422711/426503"
+  },
+  {
+   "id": "cover_gasket_rh",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Pieces to each cover",
+     "book": 1,
+     "measured": 1,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "NCF209E EG-49"
+    },
+    {
+     "what": "Gap to head and cap",
+     "book": "touches",
+     "measured": "touches",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "One closed rubber ring that follows the groove and climbs over the front bearing cap in an arch, as drawn. It is pressed on by a hair and touches all round.",
+   "eye": [
+    "Foot",
+    "Width"
+   ],
+   "fix": "",
+   "sign": "143068/1808109/-90106/-55238/346492/95919/419300/380960"
+  },
+  {
+   "id": "cover_gasket_lh",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Pieces to each cover",
+     "book": 1,
+     "measured": 1,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "NCF209E EG-49"
+    },
+    {
+     "what": "Gap to head and cap",
+     "book": "touches",
+     "measured": "touches",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "One closed rubber ring that follows the groove and climbs over the front bearing cap in an arch, as drawn. It is pressed on by a hair and touches all round.",
+   "eye": [
+    "Foot",
+    "Width"
+   ],
+   "fix": "",
+   "sign": "148315/1874234/-95516/-91910/346492/90504/418076/380960"
+  },
+  {
+   "id": "baffle_rh",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Plate inside the cover with three plug holes and the tabs that hold the seals. Toyota shows only the part round one plug hole.",
+   "eye": [
+    "Outline",
+    "Slots",
+    "Pins"
+   ],
+   "fix": "",
+   "sign": "179528/4558361/-66000/67800/372700/21500/376800/376300"
+  },
+  {
+   "id": "baffle_lh",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Plate inside the cover with three plug holes and the tabs that hold the seals. Toyota shows only the part round one plug hole.",
+   "eye": [
+    "Outline",
+    "Slots",
+    "Pins"
+   ],
+   "fix": "",
+   "sign": "180099/4572590/-21500/31200/372700/66000/340200/376300"
+  },
+  {
+   "id": "plug_seal",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 6,
+     "measured": 6,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-11"
+    },
+    {
+     "what": "Lip on the tube",
+     "book": "touches",
+     "measured": "touches",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Ring in the underside of the cover, flush with it, its lip on the plug tube.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "29470/271661/-18540/-18540/0/18540/18540/8000"
+  },
+  {
+   "id": "cover_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 18,
+     "measured": 18,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-33"
+    },
+    {
+     "what": "Torque",
+     "book": 8,
+     "measured": 8,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-33"
+    },
+    {
+     "what": "Shoulder, across",
+     "book": "7.6 to 9.5",
+     "measured": 8.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-49, section A-A. Scale: the thread, taken as 6 mm; no size is printed, error about 1"
+    },
+    {
+     "what": "Shoulder, length",
+     "book": "18 to 23",
+     "measured": 17.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "NCF209E EG-49, section A-A. Scale: the thread, taken as 6 mm; no size is printed, error about 1. Whether the thread or the hexagon is taken as scale makes 25 percent difference"
+    }
+   ],
+   "shape": "Shoulder bolt with a flange. Its proportions agree with Toyota’s section within about 1 mm. All 18 hold over 10 mm and stand in the middle of their holes.",
+   "eye": [
+    "Real size"
+   ],
+   "fix": "",
+   "sign": "16724/116113/-7100/-7100/-26400/7100/7100/6200"
+  },
+  {
+   "id": "cover_bolt_washer",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Layers",
+     "book": "4 aluminum, 3 rubber",
+     "measured": "4 and 3",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-49, counted"
+    },
+    {
+     "what": "Across",
+     "book": 14.8,
+     "measured": 14.8,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-49, section A-A. Scale: the thread, taken as 6 mm; no size is printed, error about 1"
+    }
+   ],
+   "shape": "Washer of seven layers under each bolt, as in the section.",
+   "eye": [
+    "Thickness of the layers"
+   ],
+   "fix": "",
+   "sign": "3836/54349/-7400/-7400/0/7400/7400/3480"
+  },
+  {
+   "id": "sealant",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Number to each head",
+     "book": 6,
+     "measured": 6,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-33 and RM1088E 14-44"
+    },
+    {
+     "what": "The two rear ones, from the cap bolts toward the gearbox",
+     "book": "4 to 5",
+     "measured": "13 to 17",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM1088E 14-44, 3.3 liter engine. Scale: the bearing caps, 105.5 mm apart (printed); measured from the nearest cap bolts, error about 3"
+    }
+   ],
+   "shape": "Six dabs on each head. Four are where Toyota puts them. The two beside the last intake camshaft bearing sit too far toward the gearbox: Toyota puts them 4 to 5 mm behind the bolts of that bearing cap, the model 13 to 17.",
+   "eye": [
+    "Size of the dab"
+   ],
+   "fix": "Move the dabs beside the last intake bearing (numbers 5, 6, 11 and 12) about 10 mm toward the belt end, to both ends of the half-round pocket behind the cap.",
+   "sign": "311/10659/-4600/-3450/0/4600/3450/800"
+  },
+  {
+   "id": "pcv_valve",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 19,
+     "measured": 19,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM1088E 14-44, 3.3 liter engine"
+    }
+   ],
+   "shape": "Screw-in valve with a loose plunger and a spring inside; that is why it has three bodies. Toyota names it and prints its torque, but does not show its shape for this engine.",
+   "eye": [
+    "Whole shape",
+    "Thread",
+    "Place"
+   ],
+   "fix": "",
+   "sign": "60125/553414/-11200/-11200/-14000/11200/11200/33000"
+  },
+  {
+   "id": "filler_cap",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Round cap with a grip. Nothing is printed.",
+   "eye": [
+    "Whole shape",
+    "Size"
+   ],
+   "fix": "",
+   "sign": "226835/624431/-22785/-22788/-8800/22788/22788/21179"
+  },
+  {
+   "id": "filler_gasket",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Ring under the cap; 0.2 mm of air is left to the cap.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "13055/163051/-21000/-21000/0/21000/21000/2200"
+  }
+ ],
+ "steps": [
+  "Order and torques agree with RM917E 14-1, 14-11, 14-12 and 14-33. Toyota takes the left cover off first, as the steps do."
+ ],
+ "book_errors": [],
+ "open": [
+  "HEIGHT. The rim round the plug holes measures about 12 mm higher than in Toyota’s slanted view; the reading is good to 5 to 8 mm. A photo of a front coil with a ruler beside it settles it.",
+  "OIL FILLER. Its place cannot be confirmed closer than about 15 mm from Toyota’s drawing. A photo of the engine from above with the plastic cover off settles filler, vent valve and humps.",
+  "To settle it in the van’s own manual (RM954U): Volume 2, Engine Mechanical, “Valve clearance” and “Cylinder head”: components pictures of both covers."
+ ]
+}

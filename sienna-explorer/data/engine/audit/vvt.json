@@ -1,0 +1,382 @@
+{
+ "id": "vvt",
+ "date": "2026-12-23",
+ "pieces": [
+  {
+   "id": "ocv_sleeve",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Length to its width",
+     "book": 3.29,
+     "measured": 3.34,
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-54, 3.3 liter engine. Scale: the sleeve’s own width, taken as 16 mm; no size is printed, so only the proportions are tested. Error about 1"
+    },
+    {
+     "what": "Order of the grooves",
+     "book": "drain, early side, pressure, late side, drain",
+     "measured": "the same",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-54, 3.3 liter engine"
+    }
+   ],
+   "shape": "Slim tube with five ring grooves and an end that is a little narrower. Every groove lies within 1 mm of Toyota’s section when the widths are set equal.",
+   "eye": [
+    "Real width"
+   ],
+   "fix": "",
+   "sign": "60681/553519/-10800/-10800/-53500/10800/10800/2400"
+  },
+  {
+   "id": "ocv_spool",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "At rest",
+     "book": "late side fed",
+     "measured": "late side fed",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "DR012N EG-54, 3.3 liter engine"
+    },
+    {
+     "what": "Play in the sleeve",
+     "book": "slides",
+     "measured": 0.03,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Length to its width",
+     "book": 6.6,
+     "measured": 6.6,
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-54, 3.3 liter engine. Scale: the sleeve’s own width, taken as 16 mm; no size is printed, so only the proportions are tested. Error about 1"
+    }
+   ],
+   "shape": "Rod with four thick parts. At rest it leads the pressure to the late side and lets the early side drain, as Toyota describes for a stopped engine. It can slide 6 mm without touching.",
+   "eye": [
+    "Real width"
+   ],
+   "fix": "",
+   "sign": "18280/131290/-4270/-4270/-51000/4270/4270/5000"
+  },
+  {
+   "id": "ocv_spring",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Small coil spring at the tip.",
+   "eye": [
+    "Wire",
+    "Number of turns"
+   ],
+   "fix": "",
+   "sign": "322/18262/-3400/-3314/-51900/3400/3297/-41100"
+  },
+  {
+   "id": "ocv_plunger",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Play in the coil",
+     "book": "slides",
+     "measured": 0.39,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Steel core that pushes the spool; it stands 0.2 mm off it.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "8869/59445/-4200/-4200/5200/4200/4200/30600"
+  },
+  {
+   "id": "ocv_coil",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Wound bobbin in the housing, in the drawn place.",
+   "eye": [
+    "Turns",
+    "Wire"
+   ],
+   "fix": "",
+   "sign": "82501/410501/-11200/-11200/6200/11200/11200/34000"
+  },
+  {
+   "id": "ocv_body",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Length to the width of the sleeve",
+     "book": 2.38,
+     "measured": 2.42,
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-54, 3.3 liter engine. Scale: the sleeve’s own width, taken as 16 mm; no size is printed, so only the proportions are tested. Error about 1"
+    }
+   ],
+   "shape": "Round coil housing with one ear and an upright connector. Width and length agree with the section within 1 mm. The connector points another way than in the section, where it is turned into the drawing plane.",
+   "eye": [
+    "Ear",
+    "Connector"
+   ],
+   "fix": "",
+   "sign": "86741/931538/-12200/-12200/100/37800/34440/38800"
+  },
+  {
+   "id": "ocv_oring",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Ring at the shoulder, about 1 mm further toward the tip than drawn.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "1087/25447/-8200/-8200/-6256/8200/8200/-4544"
+  },
+  {
+   "id": "ocv_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 8,
+     "measured": 8,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM1088E 14-38, 3.3 liter engine"
+    }
+   ],
+   "shape": "One bolt holds each valve; it holds in the head over 8 mm.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "9026/85041/-7100/-7100/-12500/7100/7100/6200"
+  },
+  {
+   "id": "vvt_sensor",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Gap to the ring",
+     "book": "not printed",
+     "measured": 0.41,
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    },
+    {
+     "what": "Lean away from the plugs’ direction",
+     "book": "about 30",
+     "measured": "15",
+     "unit": "degrees",
+     "class": "drawing",
+     "ok": null,
+     "src": "DR012N EG-41, 3.3 liter engine. Camera fitted on camshaft ends, cap bolts and drum; it leaves up to 10 mm, so the reading is good to about 15 degrees"
+    }
+   ],
+   "shape": "Round nose with a thin tip, a wide collar and a connector, as drawn. It points straight at the ring and stands in its plane.",
+   "eye": [
+    "Size",
+    "Ear for the bolt",
+    "Exact place"
+   ],
+   "fix": "",
+   "sign": "105472/504297/-10800/-10800/-36400/23700/10800/30000"
+  },
+  {
+   "id": "vvt_sensor_oring",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Ring on the sensor.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "1071/25084/-8100/-8100/-9256/8100/8100/-7544"
+  },
+  {
+   "id": "vvt_sensor_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 8,
+     "measured": 8,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM1088E 14-38, 3.3 liter engine"
+    }
+   ],
+   "shape": "One bolt; it holds over 12 mm.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "9701/87402/-7100/-7100/-15000/7100/7100/6200"
+  },
+  {
+   "id": "ocv_filter_plug",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 45,
+     "measured": 45,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM1088E 14-27, 3.3 liter engine"
+    },
+    {
+     "what": "Distance from the drawn place",
+     "book": 0,
+     "measured": "about 30",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "RM1088E 14-15 and 14-27 (A05275, A05418), 3.3 liter engine. Scale: the places of three cap bolts, 83 and 39 mm apart; the camera then gives the plug tube 25 mm, as it should. Error about 10"
+    }
+   ],
+   "shape": "Plug with a hexagon at the lower corner of the head, on the intake side. The two pictures put it further out toward the intake side and higher.",
+   "eye": [
+    "Thread",
+    "Size"
+   ],
+   "fix": "",
+   "sign": "60474/311129/-12600/-12600/-12500/12600/12600/11700"
+  },
+  {
+   "id": "ocv_filter_gasket",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Flat ring under the plug.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "3248/63648/-12400/-12400/0/12400/12400/1500"
+  },
+  {
+   "id": "ocv_filter",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Mesh tube that pushes into the plug, as drawn. The oil reaches it and passes on to the valve.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "17618/248257/-6400/-6400/-37500/6400/6400/-6000"
+  },
+  {
+   "id": "head_rear_cover",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Number to each head",
+     "book": 1,
+     "measured": 1,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM1088E 14-27, 3.3 liter engine"
+    },
+    {
+     "what": "Opening behind it",
+     "book": "none, about 12 small holes",
+     "measured": "one of 34 by 24",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM1088E 14-15 and 14-27, 3.3 liter engine. Counted, no scale needed"
+    }
+   ],
+   "shape": "Plate with four bolts. Toyota does not draw its shape.",
+   "eye": [
+    "Whole shape"
+   ],
+   "fix": "The rear end of the head has a square opening of about 34 by 24 mm behind this cover. Both pictures that show the bare rear end (RM1088E 14-15 and 14-27, taken with the cover off) show none there, only about a dozen small round holes. Close the opening and draw the small holes; the cover then closes oil ways, as its gasket and four bolts suggest. That is a change to the head.",
+   "sign": "78589/499248/-30143/-20143/800/30143/20143/7500"
+  },
+  {
+   "id": "head_rear_gasket",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "New one each time",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM1088E 14-27, 3.3 liter engine"
+    }
+   ],
+   "shape": "Follows the cover.",
+   "eye": [
+    "Whole shape"
+   ],
+   "fix": "",
+   "sign": "6116/227343/-30143/-20143/100/30143/20143/700"
+  },
+  {
+   "id": "head_rear_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number to each cover",
+     "book": 4,
+     "measured": 4,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM1088E 14-27, 3.3 liter engine"
+    },
+    {
+     "what": "Torque",
+     "book": 10,
+     "measured": 10,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM1088E 14-27, 3.3 liter engine"
+    }
+   ],
+   "shape": "Four to each cover; all hold over 11 mm and stand in the middle of their holes.",
+   "eye": [
+    "Size",
+    "Places"
+   ],
+   "fix": "",
+   "sign": "10511/92992/-7100/-7100/-18000/7100/7100/6200"
+  }
+ ],
+ "steps": [
+  "Order and torques agree with RM1088E 14-7, 14-15, 14-27 and 14-38."
+ ],
+ "book_errors": [],
+ "open": [
+  "Oil ways in the head: the hole from the filter to the valve is 6 mm wide and sits 2.6 mm too deep. It opens into the pressure groove and also into the early-side groove, so the valve cannot steer. It belongs at 24.7 mm depth, now 27.3. The two ways from the valve to the camshaft bearing are missing altogether. No page shows where they run.",
+  "No page for the 3.0 liter engine with variable timing is on hand; everything here comes from the 3.3 liter engine.",
+  "To settle it in the van’s own manual (RM954U): Volume 2, Sequential Multiport Fuel Injection, “Variable valve timing”, for valve and sensor; Engine Mechanical, “Cylinder head”, for filter and rear cover."
+ ]
+}
