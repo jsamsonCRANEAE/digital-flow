@@ -3,7 +3,7 @@
     python labtool.py list [assembly]                       what is registered: copies, triangles, size in mm
     python labtool.py each out.png piece piece@40,20 ...    each piece on its own (a sheet; default two views each, or around,up)
     python labtool.py asm out.png assembly [40,20 ...]      the assembly put together, then moved apart, from each angle. Add =open or =closed for one of them, #id,id to leave pieces out
-    python labtool.py check [assembly ...]                  solids, step coverage, pieces that overlap, pieces that hit something on the way out, and threads with no metal round them
+    python labtool.py check [assembly ...]                  solids, pieces that fall into loose bits, step coverage, pieces that overlap, pieces that hit something on the way out, and threads with no metal round them
     python labtool.py fit [assembly ...]                    the assemblies in the engine together: what runs into what between one and the next
     python labtool.py sign [assembly ...]                   a mark of each piece's shape, written into the inspector's report
 
@@ -40,6 +40,11 @@ class _One(dict):
 
 
 ONE = _One()
+
+
+def bits(i):
+    """Volumes in mm3 of the bodies a piece consists of, largest first. A real piece is one; crumbs under .01 mm3 are left out."""
+    return sorted((v for m in ONE[i].decompose() if (v := m.volume() * 1e9) > .01), reverse=True)
 
 
 def tris(i):
@@ -184,6 +189,13 @@ def held(id, T, around):
     return good * 1000, (thin - lip if lip < .6 * d else thin) * 1000      # a hole that enters a sloping face is open at the lower side of its mouth
 
 
+def carrier(p):
+    """The piece whose thread this one turns with, for a piece that has none of its own: it names that piece in fits, and both have the same thread in the same place."""
+    for q in map(kit.PIECE.get, p['fits']):
+        if q and q['thread'] == p['thread'] and q['asm'] == p['asm'] and len(q['at']) == len(p['at']) and all(np.allclose(x, y) for x, y in zip(q['at'], p['at'])):
+            return q['id']
+
+
 def loose(a):
     """Threads of an assembly that are not screwed into anything, or whose hole breaks out through the side of its boss."""
     out = {}
@@ -199,6 +211,9 @@ def loose(a):
             if good > .7 * p['thread'][2] * 1000 and thin < 1.5:
                 del out[p['id'], n]
     for (i, n), (good, thin) in out.items():
+        c = carrier(kit.PIECE[i])
+        if good < .5 and c and (c, n) not in out:               # no thread of its own, and the piece it is part of holds
+            continue
         yield f"{i} {n}: of {kit.PIECE[i]['thread'][2] * 1000:.1f} mm of thread {good:.1f} sit in solid metal" + (f', and over {thin:.1f} mm the hole breaks out through the side' if thin >= 1.5 else '')
 
 
@@ -213,6 +228,12 @@ def check(args):
                 if m.status().name != 'NoError' or m.is_empty():
                     print('  EMPTY OR BROKEN', p['id'], mt)
                     bad += 1
+            v, why = bits(p['id']), getattr(sys.modules.get(p['mod']), 'APART', {}).get(p['id'])
+            if len(v) > 1 and why:
+                print(f"  in {len(v)} parts on purpose: {p['id']}, {why}")
+            elif len(v) > 1:
+                print(f"  LOOSE {p['id']} is {len(v)} separate bodies: " + ', '.join(f'{x:.2f}' for x in v[:6]) + ' mm3. Join them, or name the piece with the reason in APART of its module')
+                bad += 1
         left = {(p['id'], n) for p in P for n in range(len(p['at']))}
         for s in kit.STEP[a]:
             for i, N in s['p']:

@@ -581,7 +581,7 @@
   },
   {
    "id": "ps_rear",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Depth from the joint to the rear bracket",
@@ -591,6 +591,15 @@
      "class": "drawing",
      "ok": true,
      "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    },
+    {
+     "what": "Clear of the engine block",
+     "book": "yes",
+     "measured": "no, it cuts 278 cubic mm into it",
+     "unit": "",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale. Block as of 24 December"
     }
    ],
    "shape": "Cup with bolt bosses and a tower for the second long bolt, as drawn.",
@@ -598,7 +607,7 @@
     "Outer ribs",
     "Inside"
    ],
-   "fix": "",
+   "fix": "The whole pump stands too close to the engine: its rear housing cuts into the block. Move the pump with its plate and brackets straight outward by about 10 mm, from 244 to about 254 mm from the crankshaft. There it clears the block, the heads and the rear exhaust manifold, and the listed belt of 880 mm still fits (245 to 255 mm).",
    "sign": "956647/3276124/-49572/-49171/-37850/49572/44499/-398"
   },
   {

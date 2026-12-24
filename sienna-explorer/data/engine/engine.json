@@ -1319,7 +1319,7 @@
     }
    ],
    "tool": "socket",
-   "care": "They overlap the oil pans. Bolt C holds the slotted plate. That is read from the drawings; the text does not say it",
+   "care": "They overlap the oil pans. Bolt C also holds the slotted plate, Toyota's PS pump bracket (RM915E 03-24)",
    "src": "RM915E 17-14, 17-15"
   },
   {
@@ -1884,7 +1884,7 @@
     "nm": 95,
     "note": "largest of several; see bolts"
    },
-   "care": "Bolt C holds the slotted plate. That is read from the drawings; the text does not say it",
+   "care": "Bolt C also holds the slotted plate, Toyota's PS pump bracket (RM915E 03-24)",
    "src": "RM915E 17-19"
   },
   {

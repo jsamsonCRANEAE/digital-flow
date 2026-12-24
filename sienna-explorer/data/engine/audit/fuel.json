@@ -149,6 +149,15 @@
      "class": "drawing",
      "ok": true,
      "src": "RM915E 14-203, view from above. Scale and viewpoint fitted on the 6 openings and 8 manifold bolts, whose places rest on the printed 105.5 mm between cylinders; those 14 points miss by 1 to 8 pixels, 3 mm at most"
+    },
+    {
+     "what": "Way of the spray from the injectors into the ports",
+     "book": "free",
+     "measured": "free, for a spray up to 24 degrees wide",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Laid over Toyota’s view from above (RM915E 14-203) and the side view of the heads (RM917E 14-43): six openings in a zigzag, nine bolts, two nuts and both flanges fall on the drawn lines. The coolant passage at the transmission end now follows Toyota’s section. One thing is off: the boss for the fuel pipe’s bracket stands about 40 mm from where Toyota draws a bolt.",
@@ -157,7 +166,7 @@
     "Length of the runners"
    ],
    "fix": "",
-   "sign": "7923994/30559441/-100614/-224126/-94263/100646/188233/0"
+   "sign": "7931563/30588884/-100614/-224126/-94263/100646/188233/0"
   },
   {
    "id": "intake_nipple",
@@ -211,6 +220,15 @@
      "class": "drawing",
      "ok": true,
      "src": "RM915E 14-154 and NCF209E EG-64"
+    },
+    {
+     "what": "Metal under the rubber, all round each port",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Laid over Toyota’s side view of the rear head (RM917E 14-43), edge, ports, coolant windows and bolt holes agree within about 3 mm. At the timing belt end it sticks out about 44 mm beyond the manifold with one more coolant window. That is right: the water outlet stands on that end (RM915E 14-154 and 14-203).",
@@ -218,7 +236,7 @@
     "Thickness"
    ],
    "fix": "",
-   "sign": "88562/3202136/-47000/-209800/5/36003/193200/995"
+   "sign": "88419/3197562/-47000/-209800/5/36003/193200/995"
   },
   {
    "id": "intake_gasket_f",
@@ -250,6 +268,15 @@
      "class": "drawing",
      "ok": true,
      "src": "RM915E 14-154 and NCF209E EG-64"
+    },
+    {
+     "what": "Metal under the rubber, all round each port",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Laid over Toyota’s side view of the front head (RM917E 14-43), edge, ports, coolant windows and bolt holes agree within about 3 mm. At the timing belt end it sticks out about 60 mm beyond the manifold with one more coolant window. That is right: the water outlet stands on that end (RM915E 14-154 and 14-203).",
@@ -257,7 +284,7 @@
     "Thickness"
    ],
    "fix": "",
-   "sign": "89565/3238332/-38700/-217495/3/35623/209200/994"
+   "sign": "89400/3232334/-38700/-217495/3/35623/209200/994"
   },
   {
    "id": "intake_bolt_long",
