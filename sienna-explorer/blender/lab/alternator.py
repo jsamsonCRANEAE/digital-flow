@@ -72,7 +72,7 @@ down = lambda d, L, p, z: place(drilled(d, L, d * .5), (*p, z), rot('y', 180))
 back = faced(g, 'alu_rough', cyl((0, 0, .0430), (0, 0, .060), .06165, n=96), box((0, 0, JOINT + .0100), (.2, .2, .0200)) - ext(outline([(0, 0)] + [polar(.12, q) for q in (14, 35, 50, 65, 84)]), .0, .1, 'xy') + cyl((0, 0, JOINT), (0, 0, .08), .0738, n=96), cyl((0, 0, .0232), (0, 0, .05), .01751, n=64), cyl((0, 0, 0), (0, 0, .05), .0122, n=48),
               z_((0, 0), .0100, .0172, .0205, 56), box((0, 0, .0400), (.05, .05, .0080)) ^ cyl((0, 0, .0362), (0, 0, .05), .023), [z_(p, .010, .0135, .0050) for p in POST], [z_(p, .0, .0082, .0037) for p in RS], z_(CB, -.02, -.0056, .0042),
               [z_(p, .0150, .0244, .0070) for p in STUDS], [z_(p, 0, .06, .0029, 20) for p in STUDS], z_(LUG[0], .01, .05, .0070), z_(LUG[0], .01, e2 + .0002, .0118), z_(LUG[0], e3 - .0002, .05, .0118),
-              n=8500, holes=[down(.005, .0110, p, .0135) for p in POST] + [down(.004, .0090, p, .0082) for p in RS] + [down(.005, .0140, CB, -.0056)])
+              n=8500, holes=[down(.005, .0110, p, .0135) for p in POST] + [down(.004, .0090, p, .0082) for p in RS] + [place(drilled(.005, .0140, .0120, n=16), (*CB, -.0056), rot('y', 180))])
 
 # stator: stacked sheets, 36 slots, three windings laid as waves; each end turn is a bundle of enamelled wire
 Z0, Z1 = .0440, .0840
@@ -182,7 +182,7 @@ block = merge(arc(.0190, .0400, 124, 354), ear(BS[0], polar(.026, 140), .0044, .
 block = plate(block, .0040, .0068, .0005) + U([z_(p, -.0028, .0111, .0051, 20) for p in POST], z_(BS[0], .0026, .0110, .0044), [turn([(.0012, .0060), (.0032, .0060), (.0026, .0080), (.0012, .0080)], (*p, 0), n=14) for p in DN])
 tb = lambda a, m: place(m, (*polar(RL, a), 0), rot('z', a))                                                # x points outward here, the screw is at 0
 block += U([tb(a, rbox((-.0043, .0006, .0075), (.0158, .0114, .0066), .0007, 4)) for a in LEAD])
-block -= U([tb(a, box((.0030, -.0025, .0), (.0150, .0150, .0164))) for a in LEAD] + [z_(p, -.01, .03, .0025, 16) + z_(p, .0081, .03, .00344, 20) for p in SCR] + [z_(p, -.01, .03, .0037, 20) for p in POST] + [z_(BS[0], .0, .0100, .0030, 20)])
+block -= U([tb(a, box((.0030, -.0025, .0), (.0150, .0150, .0164))) for a in LEAD] + [z_(p, -.01, .03, .0025, 16) + z_(p, .0081, .03, .00344, 20) for p in SCR] + [z_(p, -.01, .03, .0037, 20) for p in POST] + [z_(BS[0], .0, .0100, .0030, 20), z_(BS[0], .0, .0200, .0022, 20)])
 clip = U([tb(a, place(plate([(-.0044, -.0047), (.0032, -.0047), (.0032, .0048), (-.0044, .0048)], .0064, .0082, .0002), (0, 0, 0)) + z_((0, 0), .0080, .0106, .0034, 20) - place(thread(.004, .0007, .005, .0120, 12, inner=True), (0, 0, 0))) for a in LEAD], z_(BS[0], .0026, .0100, .00298, 20) - z_(BS[0], 0, .02, .0016, 12) - place(thread(.004, .0007, .0, .0101, 12, inner=True), (*BS[0], 0)))
 bars = U([plate(merge(ear(polar(.0415, q), a, .0017, .0017, 10), ear(polar(.0415, q), b, .0017, .0017, 10)), .0034, .0041, .0001) for q, a, b in zip(LEAD, DN, DP)])
 bars = bars + U([tb(q, box((-.0063, 0, .0058), (.0052, .0030, .0048))) for q in LEAD]) - U([z_(p, 0, .01, .00078, 12) for p in DN + DP]) - U([z_(p, -.01, .02, .0053, 24) for p in POST])
@@ -203,7 +203,7 @@ PLUG = np.column_stack([np.append(polar(1, 170), 0), [0, 0, 1.], np.append(polar
 tub = lambda w, t, r: soft(outline([(-w, -t), (w, -t), (w, t), (-w, t)]), r)
 shell_ = ext(tub(.0118, .0060, .0018), .0500, .0735, 'xy') - ext(tub(.0102, .0044, .0012), .0590, .09, 'xy') + U([box((x, .0062, .0635), (.0010, .0014, .0170)) for x in (-.0060, .0060)], box((0, .0067, .0685), (.0040, .0016, .0030)))
 body += shell_.transform(PLUG)
-body -= U([z3(p, -.02, .02, .0024, 20) for p in RS], [z3(p, -.02, .0020, .0047, 28) for p in RS[:2]], z3(BS[1], 0, .0105, .0030))
+body -= U([z3(p, -.02, .02, .0024, 20) for p in RS], [z3(p, -.02, .0020, .0047, 28) for p in RS[:2]], z3(BS[1], 0, .0105, .0030), z3(BS[1], 0, .0200, .0022))
 pins = U([box((x, 0, .0610), (.0018, .0006, .0160)) for x in (-.0066, -.0022, .0022, .0066)]).transform(PLUG)
 pins += U(z3(BS[1], .0026, .0104, .00298) - z3(BS[1], 0, .02, .0016, 12) - place(thread(.004, .0007, .0, .0105, 12, inner=True), (*BS[1], 0)), plate(merge(disc(.0036, BS[0], 24), ear(BS[0] + V(.0004, .003), END, .0022, .0022, 12), ear(V(CS_[0] + .0059, .0330), END, .0016, .0022, 12)) - disc(.0023, BS[0], 18), .0010, .0018, .0002))
 sink = plate(soft(rg([(.0290, -.0310), (.0378, -.0320), (.0512, -.0172), (.0512, .0172), (.0378, .0320), (.0290, .0310)]) ^ disc(.0509, n=96), .0012), -.0078, -.0060, .0003)
@@ -243,7 +243,7 @@ boot = boot ^ z_((-RL, LT), -.01, .01, .0560, 96)                # clear of the 
 seal = plate(disc(.0200, n=72) - disc(.0080, n=56) - merge([disc(.0030, polar(.0205, a), 20) for a in (75, 255)]), 0, .0009, .0002)
 bush = U(place(hexnut(.010, .00125, .017, .0080, flange=False, n=12), (0, 0, -.0080)), turn([(.0050, -.0002), (.0069, -.0002), (.0069, .0110), (.0065, .0114), (.0050, .0114)], n=36)) - z_((0, 0), -.01, .02, .0044, 20) - thread(.010, .00125, -.009, .0125, 12, inner=True)       # its nut end is a full hexagon
 retain = plate(fillet(merge(disc(.0245, n=64), [ear(polar(.0275, a), (0, 0), .0050, .0100) for a in FOUR]), .003) - disc(.0172, n=56) - merge([disc(.0022, polar(.0275, a), 18) for a in FOUR]), .0997, .1009, .0002)
-m4 = lambda L_: screwbolt(.004, L_, head='pan', n=12)
+m4 = lambda L_: screwbolt(.004, L_, threaded=L_, head='pan', n=12)          # threaded up to the head, as small screws are
 n5 = hexnut(.005, n=14)
 
 a, SC = 'alternator', 'Scaled from Toyota’s drawings: '
@@ -287,12 +287,12 @@ L('alt_reg_screw', 'Regulator screw', a, (m4(.0120), 'steel'), [rear((*p, .0020)
 L('alt_brush_holder', 'Brush holder', a, [(hold, 'black'), (pads, 'brass')], A, out=ax(-0.440), src='der', fits='alt_regulator', fn='Guides the two brushes onto the slip rings.', note=SC + 'hole 20.7 mm, ring 26 mm outside, 28 mm long. Lugs and the brass straps from the brushes to the screws are by eye.')
 L('alt_brush', 'Brush', a, [(brush, 'friction'), (tail, 'copper')], [A @ xf((0, 0, z), z=(*bd, 0), x=(*bn, 0)) for z in BZ], out=ax(-.440, *(bd * .036)), src='der', fits='alt_brush_holder alt_brush_spring alt_slip', fn='A block of soft carbon that feeds current to a slip ring. It wears down over the years.', note='Toyota wants 9.5 to 11.5 mm to stand out when new, 1.5 mm at the least. That is with the holder off the alternator, when the springs push the brushes all the way out. Fitted, as here, 3.2 mm shows. Width, thickness and the path of the lead are by eye.')
 L('alt_brush_spring', 'Brush spring', a, (bspring, 'steel'), [A @ xf((*(bd * .0250), z), z=(*bd, 0), x=(*bn, 0)) for z in BZ], out=ax(-.440, *(bd * .052)), fits='alt_brush_holder alt_brush', fn='Presses the brush onto its ring.', note='By eye.')
-L('alt_brush_screw', 'Brush holder screw', a, None, [rear((*BS[0], .0010)), rear((*BS[1], .0018))], same='alt_reg_screw', out=ax(-0.462), thread=(.004, .0007, .0080), fits='alt_regulator alt_rect_block', fn='Two screws hold the brush holder. They also join its two brushes to the regulator and the rectifier.', note='Torque from Toyota.')
+L('alt_brush_screw', 'Brush holder screw', a, None, [rear((*BS[0], .0010)) @ xf(R=rot('z', 240)), rear((*BS[1], .0018)) @ xf(R=rot('z', 183))], same='alt_reg_screw', out=ax(-0.462), thread=(.004, .0007, .0080), fits='alt_regulator alt_rect_block', fn='Two screws hold the brush holder. They also join its two brushes to the regulator and the rectifier.', note='Torque from Toyota.')
 L('alt_brush_cover', 'Brush holder cover', a, (cap, 'rubber'), A, out=ax(-0.482), fn='Keeps water and dust off the brushes.', note='Toyota’s steps take it off, but its drawing does not show it: the name there points at the sleeve of the charge terminal. By eye.')
 L('alt_cover', 'Rear end cover', a, (cover, 'alu'), A, out=ax(-0.530), src='der', fn='Covers the electrical parts. Its slots let cooling air in.', note=SC + '35 mm deep, 119 mm across, with sunk pockets for the nuts. Slots and rim openings by eye.')
 L('alt_plate_terminal', 'Plate terminal', a, (link, 'steel'), A, out=ax(-0.548), fn='A small grounding tab under the cover bolt.', note='Named in Toyota’s procedure. Shape by eye.')
 L('alt_cover_nut', 'Cover nut', a, None, [rear((*p, z)) for p, z in zip(POST, (-.0068, -.0068, -.0080))], same='alt_stud_nut', out=ax(-0.566), thread=(.005, .0008, .0040), fits='alt_post', fn='Three nuts hold the rear cover.', note='Torque from Toyota.')
-L('alt_cover_bolt', 'Cover bolt', a, (screwbolt(.005, .0140, n=16), 'steel'), rear((*CB, -.0080)), out=ax(-0.584), thread=(.005, .0008, .010), fits='alt_frame_rear', fn='The one bolt among the three nuts of the cover.', note='Torque from Toyota. Size by eye.')
+L('alt_cover_bolt', 'Cover bolt', a, (screwbolt(.005, .0140, threaded=.0140, n=16), 'steel'), rear((*CB, -.0080)) @ xf(R=rot('z', 90)), out=ax(-0.584), thread=(.005, .0008, .010), fits='alt_frame_rear', fn='The one bolt among the three nuts of the cover.', note='Torque from Toyota. Size by eye.')
 L('alt_terminal_insulator', 'Terminal insulator', a, (insul, 'black'), A @ xf((CS_[0], .0330, CS_[1]), z=(0, 1, 0)), out=ax(-.348, 0, .046), via=[ax(0, 0, .046)], src='der', fn='A sleeve that keeps the live charge terminal off the cover.', note=SC + '20 mm across, 24 at the flange, 30 mm tall. It ends 63 mm above the shaft, as on RM915E 14-141, with a cup for the nut. Toyota’s drawing calls it the brush holder cover; its steps call it the terminal insulator.')
 L('alt_terminal_nut', 'Terminal nut', a, (hexnut(.006, flange=False, n=18), 'steel'), A @ xf((CS_[0], .0558, CS_[1]), z=(0, 1, 0)), out=ax(-.348, 0, .072), via=[ax(0, 0, .072)], thread=(.006, .001, .0054), fits='alt_rect_pos', fn='Holds the insulator on the charge terminal.', note='Torque from Toyota.')
 

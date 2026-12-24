@@ -38,8 +38,8 @@ f -= U(z_((0, 0), .0054, .06, .0113, 48), turn([(0, .0034), (.0068, .0034), (.01
        cyl((-.0050, .0136, .0516), (-.0050, .0290, .0160), .0011, n=14),                                       # what passes the bushing drains from the seal
        [z_(p, -.002, .0062, .00205, 18) for p in PIN])
 fr = faced(f, 'alu_rough', box((0, 0, -.01), (.2, .2, .02)), z_((0, 0), .0587, .08, .0260, 56), z_((0, 0), .0507, .08, .0175, 56), z_((0, 0), -.01, .04, .0068, 40), turn([(.0189, .0591), (.0210, .0570), (.0210, .0591)], n=72), z_(H[1], .0277, .05, .0122), z_(H[3], .0277, .05, .0122), z_(H[5], TOP_, .05, .0118), [z_(p, -.01, .05, .0053, 24) for p in LONG],
-           x_(.0465, .06, .0185), x_(.0280, .0298, .0105), x_(.0445, .06, .0121), box((-.0075, .0615, .0134), (.07, .0200, .05)), y_(SU[0], .0395, .06, .0086), n=9500,
-           holes=[*rear_, place(drilled(.010, .0300, .0215), (*OWN, STOP)), place(thread(.022, .0015, -.0150, .0004, 24, inner=True), (.0447 + DX, *FV), frame((1, 0, 0))), place(drilled(.006, .0110, .0070), (SU[0] - .0205, .0515, SU[1]), frame((0, 1, 0)))])
+           x_(.0465, .06, .0185), x_(.0280, .0298, .0105), x_(.0264, .0290, .00885), x_(.0445, .06, .0121), box((-.0075, .0615, .0134), (.07, .0200, .05)), y_(SU[0], .0395, .06, .0086), n=9500,
+           holes=[*rear_, place(drilled(.010, .0300, .0215), (*OWN, STOP)), place(thread(.022, .0015, -.0150, .0004, 26, inner=True), (.0447 + DX, *FV), frame((1, 0, 0))), place(drilled(.006, .0110, .0070), (SU[0] - .0205, .0515, SU[1]), frame((0, 1, 0)))])
 fr += [(ball((.0233, *SENSE), .0015, 16), 'steel')]
 
 bush = turn([(.00875, .0081), (.0092, .0076), (.0108, .0076), (.0113, .0081), (.0113, .0495), (.0108, .0500), (.0092, .0500), (.00875, .0495)], n=56)
@@ -94,16 +94,16 @@ rguide -= U([place(box((.0027, 0, .0134), (.0022, .01, .0018)), (0, 0, 0), rot('
 nut_ = lambda af, z0, z1: cyl((0, 0, z0), (0, 0, z1), af / math.sqrt(3), n=6)
 round_ = lambda af, z0, z1: turn([(0, z0), (af * .49, z0), (af * .585, z0 + af * .055), (af * .585, z1 - af * .055), (af * .49, z1), (0, z1)], n=48)      # chamfers both ends of a hexagon
 union = U(thread(.022, .0015, .0320, .0446, 26), turn([(0, .0265), (.0080, .0265), (.0088, .0273), (.0088, .0322), (0, .0322)], n=40), turn([(0, .0440), (.0097, .0440), (.0097, .0470), (0, .0470)], n=40), nut_(.024, .0466, .0690) ^ round_(.024, .0466, .0690))
-union -= U(place(drilled(.016, .0150, .0130), (0, 0, .0690)), z_((0, 0), .02, .06, .0022, 24), z_((0, 0), .02, .0330, .0050, 28), z_((0, 0), .0445, .06, .0036, 28), cyl((0, -.012, .0289), (0, .012, .0289), .0010, n=12))
+union -= U(place(drilled(.016, .0150, .0135, n=26), (0, 0, .0690)), z_((0, 0), .02, .06, .0022, 24), z_((0, 0), .02, .0330, .0050, 28), z_((0, 0), .0445, .06, .0036, 28), cyl((0, -.012, .0289), (0, .012, .0289), .0010, n=12))
 eye = U(turn([(.0085, .0704), (.0155, .0704), (.0160, .0709), (.0160, .0839), (.0155, .0844), (.0085, .0844)], n=56), cyl((0, -.0060, .0774), (0, -.0230, .0774), .0066, .0070, n=28), pipe([(0, -.0200, .0774), (0, -.0400, .0774), (0, -.0520, .0790), (0, -.0640, .0850)], .0058, 16, 5)) - turn([(.0080, .0720), (.0112, .0720), (.0112, .0828), (.0080, .0828)], n=40) - z_((0, 0), .06, .09, .0086, 40) - cyl((0, 0, .0774), (0, -.0400, .0774), .0036, n=16)
 eye = place(eye, (0, 0, 0), rot('z', -14))
 # its bent stop, read from F41567 (RM915E 51-24), which looks along the port: a strip welded under the ring, with a foot that lies against the back of the front bracket; and a square tab on the far side of the ring
 strip = lambda q, x0, x1: ext(soft(outline([(y - FV[0], z - FV[1]) for z, y in q]), .0004), x0 - DX, x1 - DX, 'xy')
 eye += (strip([(.0402, .0198), (.0381, .0229), (STOP - .0026, .0180), (STOP - .0026, .0048), (STOP, .0048), (STOP, .0157)], .0616, .0700) + strip([(STOP - .0026, .0178), (STOP - .0026, .0048), (STOP, .0048), (STOP, .0157), (STOP + .0004, .0160)], .0535, .0700)
         + strip([(.0411, .0480), (.0317, .0529), (.0286, .0463), (.0385, .0432)], .0640, .0730)) - z_((0, 0), .06, .09, .0110, 40)
-hbolt = U(screwbolt(.016, .0300, threaded=.0130, head='hex', af=.024, h=.0100, n=26, waist=.0142), turn([(0, 0), (.0118, 0), (.0118, .0012), (0, .0012)], n=36)) - U(place(drilled(.010, .0125, .0060), (0, 0, .0100)), z_((0, 0), -.04, -.0050, .0040, 20), cyl((-.01, 0, -.0085), (.01, 0, -.0085), .0028, n=16))
+hbolt = U(screwbolt(.016, .0300, threaded=.0130, head='hex', af=.024, h=.0100, n=26, waist=.0142), turn([(0, 0), (.0118, 0), (.0118, .0012), (0, .0012)], n=36)) - U(place(drilled(.010, .0125, .0100, n=18), (0, 0, .0100)), z_((0, 0), -.04, -.0050, .0040, 20), cyl((-.01, 0, -.0085), (.01, 0, -.0085), .0028, n=16))
 wash = turn([(.0083, 0), (.0118, 0), (.0118, .0014), (.0083, .0014)], n=48)
-sw = [(U(thread(.010, .00125, -.0095, 0, 18), turn([(0, -.0004), (.0068, -.0004), (.0068, .0010), (0, .0010)], n=28), nut_(.017, .0010, .0085) ^ round_(.017, .0010, .0085)), 'brass'),
+sw = [(U(thread(.010, .00125, -.0095, 0, 18).rotate([0, 0, 48]), turn([(0, -.0004), (.0068, -.0004), (.0068, .0010), (0, .0010)], n=28), nut_(.017, .0010, .0085) ^ round_(.017, .0010, .0085)), 'brass'),
       (U(turn([(0, .0080), (.0072, .0080), (.0072, .0130), (.0060, .0142), (0, .0142)], n=32), plate(soft(outline([(-.0062, -.0052), (.0062, -.0052), (.0062, .0052), (-.0062, .0052)]), .0014), .0135, .0290, .0004), box((0, .0060, .0230), (.0050, .0024, .0040))) - ext(soft(outline([(-.0048, -.0039), (.0048, -.0039), (.0048, .0039), (-.0048, .0039)]), .0008), .0170, .04, 'xy'), 'black'), (box((0, 0, .0210), (.0050, .0008, .0120)), 'brass')]
 
 # suction side, drawn with z = y of the pump measured from the pad
@@ -167,10 +167,10 @@ L('ps_rear_bracket', 'Rear bracket', a, rb + [(U([wnut(p, -.0380 - BT) for p in 
 L('ps_long_bolt', 'Bracket long bolt', a, (screwbolt(.010, .0855, threaded=.022, head='flange', n=20), 'steel'), [at((*p, TOP_), rot('z', 270)) for p in LONG], out=mv(.136), thread=(.010, .00125, .0080), fits='ps_rear_bracket', src='der', fn='Two long bolts run through both housings into the rear bracket.', note='Torque from Toyota. Its length, 86 mm, is what the drawn housings call for.')
 # flow valve and pressure hose
 L('ps_switch', 'Pressure switch', a, sw, FL @ xf((0, 0, .0958)), out=mv(0, .2135), thread=(.010, .00125, .0095), fits='ps_hose_bolt', fn='Tells the engine computer when the steering works hard, so the idle speed can be raised.', note='Torque from Toyota. Shape by eye.')
-L('ps_hose_bolt', 'Pressure hose bolt', a, (hbolt, 'steel'), FL @ xf((0, 0, .0858)), out=mv(0, .1915), thread=(.016, .0015, .0130), fits='ps_union', fn='Hollow bolt. The fluid leaves the pump through it.', note='Torque from Toyota. Size by eye.')
+L('ps_hose_bolt', 'Pressure hose bolt', a, (hbolt, 'steel'), FL @ xf((0, 0, .0858)) @ xf(R=rot('z', 267)), out=mv(0, .1915), thread=(.016, .0015, .0130), fits='ps_union', fn='Hollow bolt. The fluid leaves the pump through it.', note='Torque from Toyota. Size by eye.')
 L('ps_hose_gasket', 'Pressure hose gasket', a, (wash, 'copper'), [FL @ xf((0, 0, .0844)), FL @ xf((0, 0, .0690))], out=[mv(0, .1535), mv(0, .1415)], fn='A new one goes on each side of the hose end.', note='By eye.')
 L('ps_hose_end', 'End of the pressure hose', a, (eye, 'steel'), FL, out=mv(0, .1475), fn='Carries the fluid to the steering gear. Only its end is drawn here.', note='Ring 32 mm across, bent stop, tab and direction of the pipe follow Toyota’s view along the port (RM915E 51-24). How far the stop reaches toward the pump is by eye: just enough to touch the bracket.')
-L('ps_union', 'Pressure port union', a, (union, 'steel'), FL, out=mv(0, .1325), thread=(.022, .0015, .0110), fits='ps_front', src='der', fn='Closes the flow valve bore and takes the pressure hose.', note='The 24 mm hexagon is Toyota’s. The rest is scaled from its drawings or by eye.')
+L('ps_union', 'Pressure port union', a, (union, 'steel'), FL @ xf(R=rot('z', 195)), out=mv(0, .1325), thread=(.022, .0015, .0110), fits='ps_front', src='der', fn='Closes the flow valve bore and takes the pressure hose.', note='The 24 mm hexagon is Toyota’s. The rest is scaled from its drawings or by eye.')
 L('ps_oring_union', 'Pressure port O-ring', a, (oring(.0109, .00117, .94, n=48, k=16).translate([0, 0, .04445]), 'rubber'), FL, out=mv(0, .110), flex='ps_union ps_front', fits='ps_union ps_front', fn='Seals the union.', note='By eye. Drawn squeezed: 2.2 mm high in a room of 2.1 mm.')
 RV = 'Scaled from Toyota’s section of the valve to fit the bore. '
 OUTV = [mv(0, .080), mv(0, .110)]                               # the valve leaves the bore whole, then steps off its inner pieces, which line up beside it
