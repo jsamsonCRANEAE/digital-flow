@@ -33,7 +33,7 @@ more = [splate(COV, LID - .0025, .4175, 'xz', .0030), scyl((0, .40, 0), (0, .427
 more += [scyl(at(p, FACE - .003), at(p, SEAT), r) for q, r in ((PUMP_10, .0095), (PUMP_12, .0112), (PUMP_14, .0150), ([f0], .0110), ([f1], .0112)) for p in q]
 more += [srod(at(a, .4075), at(c, .4075), .0042) for a, c in ((PUMP_12[0], PUMP_14[0]), (PUMP_14[0], f0), (PUMP_14[0], f1), ((.0790, .0470), (.1230, .0850)))]
 more += [srod(at(a, .4060), at(c, .4060), .0034) for a, c in zip(B([(690, 480), (640, 500), (395, 712), (983, 400), (1005, 395), (1245, 625), (1330, 990)]), B([(742, 575), (575, 690), (550, 745), (968, 495), (1095, 495), (1385, 770), (1420, 1040)]))]
-more += [scyl(at(PIVOT, .4000), at(PIVOT, PIVOT_Y + .0010), .0137)] + [scyl(at(p, .4080), at(p, .4225), .0068) for p in COVER1] + [scyl((-.0564, .4080, -.0428), (-.0564, .4260, -.0428), .0072)]
+more += [scyl(at(PIVOT, .4000), at(PIVOT, PIVOT_Y + .0010), .0137)] + [scyl(at(p, .4080), at(p, .4225), .0068) for p in COVER1] + [scyl((-.05577, .4080, -.04416), (-.05577, .4260, -.04416), .0072)]
 more += [srod((PORT[0] + .008, .4100, PORT[1] - .003), (-.0700, .4095, -.0060), .0112), scyl((PORT[0], FACE - .003, PORT[1]), (PORT[0], .4180, PORT[1]), .0165)]                                # delivery passage to the block
 more += [splate([(x, y) for x, y in SHELF], RAIL - .0020, -.0620, 'xy', .0025)] + [scyl((x, y, RAIL - .002), (x, y, -.0485 if d > .007 else -.0540), .0092 if d > .007 else .0072) for x, y, d in PAN_F]
 more += [splate([(.4080, -.0660), (y - .0040, -.0660), (.4100, z)], x - .0024, x + .0024, 'yz', .0012) for x, y, z in ((-.1020, .4470, -.0420), (.0575, .4570, -.0420), (.1030, .4300, -.0420))]
@@ -62,10 +62,10 @@ cuts = [fit_(RO + .0000825, .30, FLOOR, (0, E_), 128), fit_(.0236, FLOOR - .001,
 cuts += [fit_(.05, .4265, .50)]
 top = [(p, r, SEAT) for q, r in ((PUMP_10, .0088), (PUMP_12, .0104), (TENS_B, .0106)) for p in q] + [(PUMP_14[0], .0120, SEAT14)]
 under = ext(CS.batch_hull([CS.circle(r, 32).translate([float(x), float(z)]) for x, z, r in ((*f0, .0130), (*f1, .0125), (.1320, .0800, .0070), (.1420, .0980, .0090))]), SEAT - .0003, .44)      # room for the body of the tensioner
-cuts += [under] + [cyl(at(p, y), at(p, .44), r, n=36) for p, r, y in top] + [cyl(at(PIVOT, PIVOT_Y), at(PIVOT, .44), .0145, n=40)] + [cyl(at(p, .4215), at(p, .44), .0076, n=32) for p in COVER1] + [cyl((-.0564, .42567, -.0428), (-.0564, .44, -.0428), .0080, n=32)]
+cuts += [under] + [cyl(at(p, y), at(p, .44), r, n=36) for p, r, y in top] + [cyl(at(PIVOT, PIVOT_Y), at(PIVOT, .44), .0145, n=40)] + [cyl(at(p, .4215), at(p, .44), .0076, n=32) for p in COVER1] + [cyl((-.05577, .42567, -.04416), (-.05577, .44, -.04416), .0080, n=32)]
 cuts += [cyl(at(p, .38), at(p, .44), r, n=20) for q, r in ((PUMP_10, .0034), (PUMP_12, .0045), (PUMP_14, .0057), (TENS_B[1:], .0046)) for p in q] + [cyl(at(p, FACE - .001), at(p, FACE + .0004), r + .0010, r - .0002, 20) for q, r in ((PUMP_10, .0034), (PUMP_12, .0045), (PUMP_14, .0057)) for p in q]
 # tapped holes: mouth, way out, thread, depth. The pivot bolt's goes right through, as Toyota draws it from behind
-TAPS = [(at(TENS_B[0], SEAT), (0, 1, 0), .008, .0170), (at(PIVOT, PIVOT_Y), (0, 1, 0), .010, .0240), ((-.0564, .42567, -.0428), (0, 1, 0), .006, .0096)] + [(at(p, .4215), (0, 1, 0), .006, .0095) for p in COVER1]
+TAPS = [(at(TENS_B[0], SEAT), (0, 1, 0), .008, .0170), (at(PIVOT, PIVOT_Y), (0, 1, 0), .010, .0240), ((-.05577, .42567, -.04416), (0, 1, 0), .006, .0096)] + [(at(p, .4215), (0, 1, 0), .006, .0095) for p in COVER1]
 TAPS += [(at(p, LID), (0, -1, 0), .005, .0110) for p in SCREWS] + [((x, y, RAIL), (0, 0, -1), d, .0170 if d > .007 else .0130) for x, y, d in PAN_F] + [((x, y, RAIL), (0, 0, -1), .006, .0095) for x, y in STRAIN]
 cuts += [screwhole(p, w, d, l) for p, w, d, l in TAPS] + [screwhole((*RELIEF, RAIL), (0, 0, -1), .018, .0120)]
 oilway = [cyl((*RELIEF, -.0600), (*RELIEF, VTOP), VR, n=40), cyl((*RELIEF, -.0230), (*RELIEF, -.0080), .0048, n=20)]
@@ -78,7 +78,7 @@ cuts += [cyl(TENS_O + TENS_U * .0600, TENS_O + TENS_U * .0935, .0166, n=48)]    
 cuts += [box((.1120, .4340, .1330), (.0240, .0100, .0140))]            # the upper end of that wall stays 0.3 mm under the rim of the upper timing cover
 body = (body - U(cuts)).simplify(3e-5)
 skin = [box((0, FACE - .0495, 0), (.5, .1, .5)) - ext(off(outline(COV), .0004), .3, .5), box((0, LID - .0496, 0), (.5, .1, .5)), box((0, .43, RAIL - .0496), (.5, .5, .1)), fit_(RO + .0005, .30, FLOOR + .0004, (0, E_), 96) - fit_(.0212, .3, .5), fit_(.0279, .4181, .5), fit_(.0400, .4261, .45)]
-skin += [under.translate([0, -.0004, 0])] + [cyl(at(p, y - .0004), at(p, .44), r, n=36) for p, r, y in top] + [cyl(at(PIVOT, PIVOT_Y - .0004), at(PIVOT, .44), .0145, n=40)] + [cyl(at(p, .4211), at(p, .44), .0076, n=32) for p in COVER1] + [cyl((-.0564, .4253, -.0428), (-.0564, .44, -.0428), .0080, n=32), cyl((*RELIEF, -.09), (*RELIEF, VTOP + .001), VR + .0004, n=40)]
+skin += [under.translate([0, -.0004, 0])] + [cyl(at(p, y - .0004), at(p, .44), r, n=36) for p, r, y in top] + [cyl(at(PIVOT, PIVOT_Y - .0004), at(PIVOT, .44), .0145, n=40)] + [cyl(at(p, .4211), at(p, .44), .0076, n=32) for p in COVER1] + [cyl((-.05577, .4253, -.04416), (-.05577, .44, -.04416), .0080, n=32), cyl((*RELIEF, -.09), (*RELIEF, VTOP + .001), VR + .0004, n=40)]
 fin, rough = split(body.simplify(4e-5), U(skin))
 
 asm('oil_pump', 'Oil pump', 'Two lobed rotors, one inside the other, turned by flats on the crankshaft. They draw oil from the pan and press it through the filter to every bearing. The casting also closes the front of the block and carries the belt tensioner.', unit=True)
@@ -122,7 +122,7 @@ co = ext(off(outline(COV), -.0008), LID - CT, LID) - fit_(.0233, .3, .5, n=64) -
 co -= turn([(.0200, LID - CT - .001), (.0243, LID - CT - .001), (.0233, LID - CT + .0006), (.0200, LID - CT + .0006)], (0, 0, 0), (0, 1, 0), 64)
 L('oil_pump_cover', 'Oil pump cover', 'oil_pump', [(co, 'steel')], at=ENG @ xf((0, -.00004, 0)), out=(0, -.1000, 0), book='oil_pump/cover', src='der', fn='Flat plate that closes the rotor pocket and the oil passages.', note='Outline, hole and the ten screw places are Toyota’s. Thickness by eye.')
 sk = CS.batch_boolean([CS.square([.0038, .0011], True), CS.square([.0011, .0038], True)], m3.OpType.Add)
-scr = U(turn([(0, -.0040), (.00235, -.0040), (.0025, -.0029), (.0050, -.0004), (.0050, 0), (0, 0)], n=28), thread(.005, .0008, -.0135, -.0034, 12)) - sk.extrude(.01).translate([0, 0, -.0022])
+scr = U(turn([(0, -.0040), (.0019, -.0040), (.0019, -.0034), (.0025, -.0028), (.0050, -.0004), (.0050, 0), (0, 0)], n=28), thread(.005, .0008, -.0135, -.0034, 12)) - sk.extrude(.01).translate([0, 0, -.0022])
 L('oil_pump_screw', 'Oil pump cover screw', 'oil_pump', [(scr, 'steel')], at=[sit(at(p, LID - CT), z=(0, -1, 0)) for p in SCREWS], out=.1300, thread=(.005, .0008, .0100), book='oil_pump/cover_screw', fits='oil_pump_body', src='est', fn='Ten countersunk screws hold the cover.', note='Count and torque are Toyota’s. Size by eye.')
 
 # ---- relief valve: own +z points down, the way it comes out ----

@@ -10,7 +10,7 @@ asm('vvt', 'Valve timing oil valves and sensors', 'On each head: a valve that se
 # ---- controller. z runs to the rear from the front face of the gears, x points at the exhaust camshaft ----
 G = HF[1] @ GEAR_AT(1, -1)
 Z1, Z2, Z3 = .0190, .0390, .0432                               # end of the gear, of the oil chambers, and of the housing
-RC, RD, RH_, RV = .0381, .0445, .0213, .0238                   # chamber, outside of the drum, ends of the vane hub, hub in the chambers
+RC, RD, RH_, RV = .0381, .0445, .0220, .0238                   # chamber, outside of the drum, ends of the vane hub, hub in the chambers
 WALL, ARM_ = 19.9, 25                                            # half the angle of the housing's three inward walls and of the vane's three arms: leaves the 30 degrees of travel
 W3 = [30 + 120 * i for i in range(3)]                          # the walls
 A3 = [a - WALL - ARM_ - .1 for a in W3]                        # the arms, at rest on the late side
@@ -24,9 +24,9 @@ g = gear(.0004, Z1, -1, half=True) - turn([(0, 0), (.0226, 0), (.0226, .0029), (
 g -= U(hole3(.0056, -.001, .0075), hole3(.0032, 0, .03), [cyl((x, y, -.001), (x, y, .0010), .0010, n=14) for x, y in ((.0374, .0017), (.0374, -.0017), (-.0374, 0))])
 L('ctl_gear', 'Controller driven gear', 'controller', [(g, 'steel')], G, out=-.0450, book='vvt/ctl_housing', fits='ctl_bolt', src='der', fn='The exhaust camshaft’s gear turns it, and the housing with it.', note='40 teeth, equal to the drive gear, on the distance between the camshafts. The play between the teeth is 0.15 mm (book 0.020 to 0.200). The marks and three bolts are as Toyota draws them. The rest is by eye.')
 
-h = turn([(0, Z1), (RD - .0006, Z1), (RD, Z1 + .0006), (RD, Z3 - .0012), (RD - .0012, Z3), (0, Z3)], n=96) - turn([(0, Z2 - .001), (RH_ + .0002, Z2 - .001), (RH_ + .0002, .05), (0, .05)], n=72)
+h = turn([(0, Z1), (RD - .0006, Z1), (RD, Z1 + .0006), (RD, Z3 - .0012), (RD - .0012, Z3), (0, Z3)], n=96) - turn([(0, Z2 - .001), (RH_ + .00005, Z2 - .001), (RH_ + .00005, .05), (0, .05)], n=72)
 h -= ext(soft(add(CS.circle(RC, 96) - add([wedge(.001, .05, WALL).rotate(q) for q in W3]), CS.circle(RV + .00005, 72)), .0012), Z1 - .001, Z2, 'xy')
-h -= U([screwhole((*polar(BOLT_R, a), Z1), (0, 0, -1), .006, .0150, G) for a in W3], rbox((RD + .0004, 0, Z1 + .0052), (.0040, .0086, .0090), .0016, 6).rotate([0, 0, 75]), cyl((*polar(PIN_X, A3[0]), Z2 - .001), (*polar(PIN_X, A3[0]), Z2 + .0024), .0040, n=28))
+h -= U([screwhole((*polar(BOLT_R, a), Z1), (0, 0, -1), .006, .0150, G) for a in W3], rbox((RD + .0004, 0, Z1 + .0052), (.0040, .0086, .0090), .0016, 6).rotate([0, 0, 75]), cyl((*polar(PIN_X, A3[0]), Z2 - .001), (*polar(PIN_X, A3[0]), Z2 + .0024), .0040, n=28), ext([polar(r, a) for r, s in ((PIN_X + .0010, 1), (PIN_X - .0010, -1)) for a in np.linspace(A3[0] + ARM_ / 2 - s * ARM_ / 2, A3[0] + ARM_ / 2 + s * ARM_ / 2, 7)], Z2 - .001, Z2 + .0013, 'xy'))      # with a shallow groove that brings oil from the early side to the lock pin
 L('ctl_housing', 'Controller housing', 'controller', [(h, 'steel')], G, out=.0830, fits='ctl_bolt', src='est', fn='Three walls reach inward and make three oil chambers. One arm of the vane sits in each.', note='Drum, three walls and the flat window outside follow Toyota’s cut drawing. All sizes are by eye.')
 L('ctl_bolt', 'Controller bolt', 'controller', [(screwbolt(.006, .0245, threaded=.0135, head='cap', h=.0055, n=14), 'dark_steel')], [G @ xf((*polar(BOLT_R, a), .0075), z=(0, 0, -1)) for a in W3], out=.0850, thread=(.006, .001, .0135), fits='ctl_gear ctl_housing', src='est', fn='Three hold the gear and the housing together.', note='Toyota shows three on the gear face and says never to undo them. Sizes by eye.')
 
@@ -34,8 +34,11 @@ v = turn([(0, .0027), (RH_ - .0004, .0027), (RH_, .0031), (RH_, Z1 + .0002), (0,
 SA = [a + (16 if i == 0 else 0) for i, a in enumerate(A3)]      # the seals; the first stands beside the lock pin
 pn = polar(PIN_X, A3[0])
 v -= U(cyl((0, 0, 0), (0, 0, .06), NOSE_R + .00002, n=64), box((*polar(PIN_R, PIN_A(1)), .0040), (.0030, .0042, .0032)), [box((RC - .0015, 0, (Z1 + Z2) / 2), (.0050, .0022, .03)).rotate([0, 0, a]) for a in SA], cyl((*pn, Z1 + .0022), (*pn, Z2 + .001), .0048, n=32), cyl((*pn, Z1 - .001), (*pn, Z1 + .003), .0012, n=12))
-v -= U([cyl((*polar(.010, a + q * (ARM_ + 2)), z), (*polar(RV + .004, a + q * (ARM_ + 2)), z), .0011, n=12) for a in A3 for q, z in ((1, .0225), (-1, .0355))], [turn([(NOSE_R - .001, z - .0012), (NOSE_R + .0010, z - .0009), (NOSE_R + .0010, z + .0009), (NOSE_R - .001, z + .0012)], n=64) for z in (.0225, .0355)])
-L('ctl_vane', 'Controller vane', 'controller', [(v, 'machined')], G, out=.0250, fits='ctl_lock_pin', src='est', fn='Three arms on a hub that is fixed to the camshaft. Oil on one side or the other turns it in the housing.', note='Shape from Toyota’s cut drawing. The arms are as wide as they must be to leave the 30 degrees of turn that Toyota’s book gives. Sizes are by eye.')
+for q, z0, z1, z2 in ((1, NOSE_Z[0], .0240, Z2 + .001), (-1, NOSE_Z[1], .0340, .0355)):      # early and late side: groove round the camshaft, three ways along the hub from its front face, which the shoulder of the camshaft shuts, a hole out of each beside an arm, and a slot in the arm that lets the oil in when it lies against the wall
+    way_ = lambda r, a, z: V(*polar(r, a + q * (ARM_ + 2)), z)
+    v -= U(turn([(NOSE_R - .001, z0 - .0012), (NOSE_R + .0012, z0 - .0012), (NOSE_R + .0012, z0 + .0012), (NOSE_R - .001, z0 + .0012)], n=64),
+           [m for a in A3 for m in (cyl(way_(.0202, a, 0), way_(.0202, a, z1 + .0008), .0011, n=16), cyl(way_(.0172, a, z0), way_(.0202, a, z0), .0011, n=16), cyl(way_(.0202, a, z1), way_(RV + .004, a, z1), .0012, n=16), box((.0282, 0, (z1 - .0014 + z2) / 2), (.0096, .0022, z2 - z1 + .0014)).rotate([0, 0, a + q * ARM_]))])
+L('ctl_vane', 'Controller vane', 'controller', [(v, 'machined')], G, out=.0250, fits='ctl_lock_pin', src='est', fn='Three arms on a hub that is fixed to the camshaft. Oil on one side or the other turns it in the housing.', note='Shape from Toyota’s cut drawing. The arms are as wide as they must be to leave the 30 degrees of turn that Toyota’s book gives. Two grooves in the hub lie over the two holes of the camshaft, and three ways lead from each to one side of the arms, as the scheme on DR012N EG-55 has it; where they run is by eye. Sizes are by eye.')
 side3 = lambda d: [G[:3, 2] * .0250 + G[:3, :3] @ V(*polar(d, a), 0) for a in SA]
 L('ctl_seal', 'Vane seal', 'controller', [(rbox((.0002, 0, 0), (.0016, .0019, Z2 - Z1 - .0010), .0004, 4), 'black')], [G @ xf((*polar(RC - .00115, a), (Z1 + Z2) / 2), R=rot('z', a)) for a in SA], out=side3(.0250), via=[side3(0)], fits='ctl_vane ctl_seal_spring', src='est', fn='Keeps oil from slipping past the tip of a vane arm.', note='Toyota draws one. One for each arm is assumed. Sizes by eye.')
 bow_ = lambda z: -.0002 - .0014 * (1 - (z / .0084) ** 2)
@@ -102,17 +105,17 @@ plug_ = thread(.018, .0015, 0, .0125, 24).translate([0, 0, -.0125]) + turn([(0, 
 L('ocv_filter_plug', 'Oil filter plug', 'vvt', [(plug_, 'steel')], FP, out=.0420, thread=(.018, .0015, .0125), fits='ocv_filter_gasket ocv_filter', src='est', fn='Closes the bore of the small oil filter.', note='45 N·m is Toyota’s, for the 3.3 liter engine. Thread and size by eye.')
 L('ocv_filter_gasket', 'Filter plug gasket', 'vvt', [(washer(.0092, .0124, .0015, n=48), 'alu_rough')], FP, out=.0260, flex='ocv_filter_plug', src='est', fn='Seals the plug.', note='By eye.')
 mesh = turn([(.0046, -.0320), (.0058, -.0320), (.0058, -.0145), (.0046, -.0145)], n=40) - U([box((.0052, 0, z), (.0040, .0010, .0010)).rotate([0, 0, a]) for z in np.arange(-.0305, -.0155, .0019) for a in np.arange(0, 360, 22.5)])
-ends = turn([(0, -.0375), (.0050, -.0375), (.0064, -.0365), (.0064, -.0318), (0, -.0318)], n=36) + turn([(.0030, -.0147), (.0062, -.0147), (.0062, -.0128), (.0051, -.0124), (.0051, -.0060), (.0030, -.0060)], n=36)
-L('ocv_filter', 'Oil valve filter', 'vvt', [(mesh, 'machined'), (ends, 'plastic')], FP, out=.0800, fits='ocv_filter_plug', flex='ocv_filter_plug', src='est', fn='Fine mesh that keeps dirt out of the oil control valve.', note='A small mesh tube that pushes into the plug, as RM1088E 14-27 draws it. Sizes by eye.')
+ends = turn([(.0034, -.0375), (.0050, -.0375), (.0065, -.0365), (.0065, -.0318), (.0034, -.0318)], n=40) + turn([(.0030, -.0147), (.0062, -.0147), (.0062, -.0128), (.0051, -.0124), (.0051, -.0060), (.0030, -.0060)], n=36)      # the inner end is open: the oil comes in round the mesh and goes on from the middle
+L('ocv_filter', 'Oil valve filter', 'vvt', [(mesh, 'machined'), (ends, 'plastic')], FP, out=.0800, fits='ocv_filter_plug', flex='ocv_filter_plug', src='est', fn='Fine mesh that keeps dirt out of the oil control valve.', note='A small mesh tube that pushes into the plug, as RM1088E 14-27 draws it. Which way the oil goes through it is not shown; here from outside in. Sizes by eye.')
 wx, wy = (RCOV[0][1] - RCOV[0][0]) / 2, (RCOV[1][1] - RCOV[1][0]) / 2
 Q4 = [(-wx, -wy), (wx, -wy), (wx, wy), (-wx, wy)]
 RC4 = both_(lambda b: xf(h_(b, sum(RCOV[0]) / 2, YR(b), sum(RCOV[1]) / 2), z=(0, -1, 0), x=(b, 0, 0)))
-rim4 = soft(add(outline(Q4), [CS.circle(.0072, 28).translate(p) for p in Q4]), .003)
+rim4 = soft(add(outline(Q4).offset(.0056, m3.JoinType.Round, 2., 24), [CS.circle(.0072, 28).translate(p) for p in Q4]), .003)
 holes4 = lambda z0, z1, r: U([cyl((*p, z0), (*p, z1), r, n=24) for p in Q4])
 cover_ = ext(rim4, .0008, .0040, 'xy') + ext(off(rim4, -.0008), .0039, .0048, 'xy') + holes4(.0010, .0070, .0070) + rbox((0, 0, .0045), (.0280, .0110, .0060), .002, 6) - holes4(-.01, .02, .0034)
 sk, co = split(cover_, holes4(.0067, .0080, .0072) + box((0, 0, 0), (.2, .1, .0022)))
-L('head_rear_cover', 'Head rear cover', 'vvt', [(co, 'alu_rough'), (sk, 'machined')], RC4, out=.0600, book='vvt/rear_cover', src='est', fn='Closes the opening at the rear of the head.', note='Four bolts are Toyota’s, for the 3.3 liter engine. Its shape is not drawn in the pages we have and is by eye.')
-L('head_rear_gasket', 'Rear cover gasket', 'vvt', [(ext(rim4 - rnd([(x * .74, y * .62) for x, y in Q4], .005), .0001, .0007, 'xy') - holes4(-.01, .02, .0034), 'gasket')], RC4, out=.0350, book='vvt/rear_cover_gasket', src='est', fn='Seals the rear cover.', note='Follows the outline of the cover, which is by eye.')
+L('head_rear_cover', 'Head rear cover', 'vvt', [(co, 'alu_rough'), (sk, 'machined')], RC4, out=.0600, book='vvt/rear_cover', src='est', fn='Closes the small holes at the rear of the head.', note='Four bolts are Toyota’s, for the 3.3 liter engine. Its shape is not drawn in the pages we have and is by eye.')
+L('head_rear_gasket', 'Rear cover gasket', 'vvt', [(ext(rim4 - soft(add(CS.square([.0290, .0260], True), CS.square([.0490, .0100], True)), .002), .0001, .0007, 'xy') - holes4(-.01, .02, .0034), 'gasket')], RC4, out=.0350, book='vvt/rear_cover_gasket', src='est', fn='Seals the rear cover.', note='Follows the outline of the cover, which is by eye, and leaves the small holes of the head free.')
 L('head_rear_bolt', 'Rear cover bolt', 'vvt', [(screwbolt(.006, .0180, n=12), 'dark_steel')], [T @ xf((*p, .0070)) for T in RC4 for p in Q4], out=.0900, thread=(.006, .001, .0110), book='vvt/rear_cover_bolt', src='est', fn='Four hold each rear cover.', note='The count and 10 N·m are Toyota’s, for the 3.3 liter engine. Size by eye.')
 
 z3 = ' (3.3 liter engine)'
@@ -149,6 +152,45 @@ def moves():
         bad += [f'oil valve, pushed in {push * 1000:.0f} mm: {nm[i]} is shut off from {nm[k]}' for i, k in joined if not at_(i) & at_(k)] + [f'oil valve, pushed in {push * 1000:.0f} mm: {nm[i]} runs into {nm[k]}' for i, k in apart if at_(i) & at_(k)]
     if (one('ocv_spool').translate([0, 0, -STROKE_]) ^ one('ocv_sleeve')).volume() > 2e-10 or 6.5 * .0008 > .0108 - STROKE_:
         bad.append('the spool cannot move its whole way')
+    # oil from the filter through the valve, the bearing and the camshaft into the chambers, and back out of the others
+    for b, x, p in ((1, '', np.eye(4)), (-1, '_f', kit.ASM['controller']['places'][1])):
+        T, Q = np.linalg.inv(HF[b]), np.linalg.inv(HF[b]) @ p @ G
+        own = lambda i, c=0, to=np.eye(4): put(one(i), T @ kit.PIECE[i]['at'][c] @ to)
+        inner = lambda i, to=np.eye(4), c=0: put(one(i), Q @ to @ np.linalg.inv(G) @ kit.PIECE[i]['at'][c])
+        bank = (b < 0) * 1
+        at_ = lambda r, a, z_: (Q @ [*polar(r, a), z_, 1.])[:3]
+        film = [cam_bore(b, CIN, JIN[b][3] + u, JIN[b][3] + v_, JR_ + .0002) - cam_bore(b, CIN, -.2, .4, RJ - .0002) for u, v_ in ((-.0118, PORTS[1] - .0018), (PORTS[1] + .0018, PORTS[0] - .0018), (PORTS[0] + .0018, .0118))]      # the film of oil in the bearing, 0.016 mm thick, counts as shut
+        rings = U([cam_bore(b, CIN, JIN[b][3] + q - .0014, JIN[b][3] + q + .0014, JR_ + .0011) for q in PORTS])      # beside the sleeves of the cap the two grooves are thinner than two cubes of the grid; so they are tried on a finer one here, and drawn wider below
+        c = h_(b, FILT_[0], YR(b) + .0250, FILT_[1])
+        dense = turn([(.0046, -.0325), (.0058, -.0325), (.0058, -.0140), (.0046, -.0140)], n=40)      # the filter with its mesh stopped up
+        near = Space([own('head' + x), own('ocv_filter_plug', bank), own('ocv_filter_gasket', bank)], c - V(.0120, .0300, .0120), c + V(.0120, .0300, .0120), .0003, [own('ocv_filter', bank), put(dense, T @ kit.PIECE['ocv_filter']['at'][bank])])
+        if near.at(c + V(0, .0010, -.0068)) == near.at(c + V(0, .0160, 0)):
+            bad.append(f'{"rear" if b > 0 else "front"} bank: oil slips past the filter')
+        c = h_(b, CIN, JIN[b][3] + .0035, S1)
+        near = Space([own(i) for i in ('head' + x, 'cap_in_4' + x, 'cam_in' + x)] + film, c - V(.0152, .0070, .0152), c + V(.0152, .0070, .0152), .00016)
+        turn_ = [{near.at(V(b * CIN + .0138 * math.cos(a), JIN[b][3] + q, S1 + .0138 * math.sin(a))) for a in np.radians(np.arange(0, 360, 5))} for q in PORTS]
+        if any(len(q) > 1 or 0 in q for q in turn_) or turn_[0] & turn_[1]:
+            bad.append(f'{"rear" if b > 0 else "front"} bank: the two grooves round the camshaft are not open all round, or run together')
+        for push, early, w in ((0., 0., 'the oil valve at rest'), (STROKE_, 15., 'the oil valve pushed in and the vane halfway')):
+            to = xf(R=rot('z', -early))
+            turned = Q @ to @ np.linalg.inv(Q)
+            fixed = [own(i) - rings for i in ('head' + x, 'cap_in_4' + x)] + [own('cap_in' + x, 3)] + [own(i, bank) for i in ('ocv_filter', 'ocv_filter_plug', 'ocv_filter_gasket')]
+            fixed += [own(i, c) for i in ('cap_bolt' + x, 'cam_dowel' + x) for c, q in enumerate(kit.PIECE[i]['at']) if abs((T @ q)[1, 3] - JIN[b][3]) < .002]
+            fixed += film
+            fixed += [inner(i) for i in ('ctl_gear', 'ctl_housing')] + [inner('lock_nut', to), inner('ctl_lock_pin', to @ xf((0, 0, -.0026 * (early > 0))))]
+            vane, core_ = inner('ctl_vane', to), put(cyl((0, 0, -.01), (0, 0, .06), .0206, n=48), Q)
+            fixed += [put(own('cam_in' + x), turned), vane ^ core_]
+            slide = [vane - core_, own('ocv_sleeve', bank), own('ocv_spool', bank, xf((0, 0, -push)))] + [inner('ctl_seal', to, c) for c in range(3)]
+            room = Space(fixed, (min(-b * .0900, b * .0120), YR(b) + .0040, .2480), (max(-b * .0900, b * .0120), JIN[b][3] + .0160, .3950), .00032, slide)
+            oil, air = room.at(h_(b, FILT_[0], YR(b) + .0200, FILT_[1] + .0068)), room.at(h_(b, CIN, LAST[b] - .1440, S1 + .0400))
+            gaps = {'early': [at_(.0290, a - early + (ARM_ - 1 if not early else ARM_ + 7), .0240) for a in A3], 'late': [at_(.0310, a - early - ARM_ - 15 + early / 2, .0290) for a in A3]}
+            fed, let = ('early', 'late') if push else ('late', 'early')
+            if not oil or oil == air:
+                bad.append(f'{"rear" if b > 0 else "front"} bank, {w}: the oil ' + ('runs out' if oil else 'does not get in'))
+            bad += [f'{"rear" if b > 0 else "front"} bank, {w}: chamber {i + 1} on the {s} side ' + ('gets no oil' if s == fed else 'cannot let its oil go') for s, r in ((fed, oil), (let, air)) for i, q in enumerate(gaps[s]) if room.at(q) != r]
+            beside = V(*polar(PIN_X, A3[0]))
+            if not early and room.at(gaps['early'][0]) not in {room.at((Q @ [*(beside + polar(.0044, c)), Z2 - .0010, 1.])[:3]) for c in range(0, 360, 20)}:
+                bad.append(f'{"rear" if b > 0 else "front"} bank: no oil from the early side reaches the lock pin')
     # driving and driven gear, over one tooth
     for b, k, p in ((1, '', np.eye(4)), (-1, '_f', kit.ASM['controller']['places'][1])):
         P, Q = HF[b] @ GEAR_AT(b, 1), p @ G

@@ -252,7 +252,7 @@ FOOT_, NF_ = V(*J.STAYT['p']), V(*J.STAYT['z'])                                 
 UA = V(.5, 0, math.sqrt(3) / 2)                                                     # up along the bores of the rear bank
 st_ = lambda s, t: V(XC, 0, float(EN.ZC)) + UA * s + NF_ * t                        # s up the bore from the crank, t out toward the exhaust
 FS, FT = float((FOOT_ - V(XC, 0, float(EN.ZC))) @ UA), float((FOOT_ - V(XC, 0, float(EN.ZC))) @ NF_)
-bow = lambda h, d: [st_(FS - d, FT + h), st_(FS + .0170, FT + h), st_(FS + .0480, FT + .0110 + h), st_(FS + .0780, FT + .0040 + h)]      # flat on the head, then out round the edge of the valve cover, as in Toyota's section of the 3.3 liter engine (DR012N EG-2)
+bow = lambda h, d, up=0: [st_(FS + up - d, FT + h), st_(FS + up * .3 + .0170, FT + h), st_(FS + .0480, FT + .0110 + h), st_(FS + .0780, FT + .0040 + h)]      # flat on the head, then out round the edge of the valve cover, as in Toyota's section of the 3.3 liter engine (DR012N EG-2)
 LINE = bent([*bow(.0015, .0100), V(STAY[0] + .0015, 0, STAY[2] - .0150), V(STAY[0] + .0015, 0, STAY[2])], [.018, .030, .030, .022])
 sy_ = lambda z: STAY[1] + (FOOT_[1] - STAY[1]) * (STAY[2] - z) / (STAY[2] - FOOT_[2])
 rod_ = lambda p, w=.0190: cyl(V(p[0], sy_(p[2]) - w / 2, p[2]), V(p[0], sy_(p[2]) + w / 2, p[2]), .0015, n=12)
@@ -269,9 +269,9 @@ L('stay_1', 'Plenum stay', 'intake_upper', own([(sy.simplify(1e-5), 'steel')], T
 L('stay_bolt', 'Stay bolt', 'intake_upper', [(screwbolt(.008, .0140, threaded=.0125, n=18), 'dark_steel')], [xf(STAY + V(.0030, 0, 0), XP), xf(FOOT_ + NF_ * .0030, z=NF_, x=UA)], out=[V(.075, 0, 0), V(.045, 0, 0) + NF_ * .030], via=[[V(.030, 0, 0), NF_ * .030]], thread=(.008, .00125, .0110), fn='One at each end of the stay.', note='Published: two bolts, 20 N·m (RM915E 14-149). Size by eye.')
 
 # ---- lifting hook No. 1: a folded strip between the rear head and the plenum -----------------------------------------------
-LOW = V(FOOT_[0], .2330, FOOT_[2])                                                  # M10 hole in the rear head, beside the one of the stay
+LOW = V(FOOT_[0] + .0045, .2390, FOOT_[2] + .0078)                                  # M10 hole in the rear head, beside the one of the stay and 9 mm higher up: read from the picture of the rear head on RM915E 14-166, good to about 5 mm
 HT, HWD = .0035, .0300                                                              # sheet, width
-HL = [*bow(HT / 2, .0103), V(HANG[0] + HT / 2, 0, HANG[2] - .0140), V(HANG[0] + HT / 2, 0, HANG[2] + .0130), V(HANG[0] + .0078, 0, CZ + .0130), V(HANG[0] + .0168, 0, CZ + .0260), V(HANG[0] + .0278, 0, CZ + .0290), V(HANG[0] + .0358, 0, CZ + .0220)]
+HL = [*bow(HT / 2, .0103, .0090), V(HANG[0] + HT / 2, 0, HANG[2] - .0140), V(HANG[0] + HT / 2, 0, HANG[2] + .0130), V(HANG[0] + .0078, 0, CZ + .0130), V(HANG[0] + .0168, 0, CZ + .0260), V(HANG[0] + .0278, 0, CZ + .0290), V(HANG[0] + .0358, 0, CZ + .0220)]
 HP = np.array([(p[0], p[2]) for p in bent(HL[:6], [.018, .030, .030, .022], 20)] + [(p[0], p[2]) for p in HL[6:]])      # middle of the sheet, x and z
 hy_ = lambda z: LOW[1] + (HANG[1] - LOW[1]) * min(max((z - LOW[2]) / (HANG[2] - LOW[2]), 0), 1)
 ln = lambda p, w: cyl((p[0], hy_(p[1]) - w / 2, p[1]), (p[0], hy_(p[1]) + w / 2, p[1]), HT / 2, n=12)
@@ -295,7 +295,7 @@ for z, x in ((CZ - .0320, HANG[0]), (.7900, at_z(.7900))):                      
 hk -= U([cyl(p - n * .01, p + n * .01, .0055, n=28) + cyl(p + n * HT, p + n * .02, .0113, n=32) for p, n in ((LOW, NF_), (HANG, X1))])
 hk -= put(box((-.0165, 0, 0), (.0400, .0600, .0400)) - cyl((.0035, 0, -.03), (.0035, 0, .03), HWD / 2, n=72), xf(LOW, z=NF_, x=UA))      # the lower end is round, so it stays clear of the edge of the exhaust manifold
 TH1 = xf(HANG, XP)
-L('hanger_1', 'Lifting hook No. 1', 'intake_upper', own([(hk.simplify(1e-5), 'dark_steel')], TH1), [TH1], out=V(.060, 0, 0), book='block/hanger_1', fn='The hoist hooks in at its top to lift the engine out. In the van it also props the plenum.', note='A folded strip with a curled top, two small ears and one bolt at each end (RM915E 14-154). Its place at the timing end behind the engine, and both bolts going in from behind, are from RM915E 14-149. How far it bows out, its size and the round lower end, which keeps it off the exhaust manifold, are by eye.')
+L('hanger_1', 'Lifting hook No. 1', 'intake_upper', own([(hk.simplify(1e-5), 'dark_steel')], TH1), [TH1], out=V(.060, 0, 0), book='block/hanger_1', fn='The hoist hooks in at its top to lift the engine out. In the van it also props the plenum.', note='A folded strip with a curled top, two small ears and one bolt at each end (RM915E 14-154). Its place at the timing end behind the engine, and both bolts going in from behind, are from RM915E 14-149. The lower bolt hole stands where RM915E 14-166 shows it, measured from that slanted view, good to 5 mm; how the strip bends from there to the upper bolt is by eye. How far it bows out, its size and the round lower end, which keeps it off the exhaust manifold, are by eye.')
 L('hanger_1_bolt', 'Lifting hook bolt', 'intake_upper', [(screwbolt(.010, .0205, threaded=.0180, n=16), 'dark_steel')], [xf(LOW + NF_ * HT, z=NF_, x=UA), xf(HANG + V(HT, 0, 0), XP)], out=[V(.060, 0, 0) + NF_ * .040, V(.100, 0, 0)], via=[[NF_ * .040, V(.040, 0, 0)]], thread=(.010, .00125, .0165), book='block/hanger_1_bolt', fn='One in the rear head, one in the plenum.', note='Published: two bolts, 39 N·m (RM915E 14-149, 14-154). M10 is worked out from the torque; length by eye.')
 
 # ---- engine cover --------------------------------------------------------------------------------------------------
