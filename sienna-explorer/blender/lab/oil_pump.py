@@ -21,7 +21,7 @@ arc_ = lambda a0, a1, n: [(.0478 * math.cos(a), .0478 * math.sin(a)) for a in np
 
 def fence(p, y1=.4300, w=.0015):
     """A thin upright wall along points p, up to y1, with its top edges broken."""
-    q = [turn([(0, WEB - .003), (w, WEB - .003), (w, y1 - .0005), (w - .0005, y1), (0, y1)], (x, 0, z), (0, 1, 0), 10) for x, z in p]
+    q = [turn([(0, WEB - .003), (w, WEB - .003), (w, y1 - .0005), (w - .0005, y1), (0, y1)], (x, 0, z), (0, 1, 0), 16) for x, z in p]
     return U([M.batch_hull([a, b]) for a, b in zip(q, q[1:])])
 
 
@@ -30,16 +30,17 @@ shell = join(splate(OUT, FACE - .0030, WEB, 'xz', .0030), splate(ARM, .4095, WEB
 shell = cut(shell, splate(OUT, .38, .4100, 'xz', .0040, -.0052), k=.0020)
 f0, f1 = np.array(TENS_B)
 more = [splate(COV, LID - .0025, .4175, 'xz', .0030), scyl((0, .40, 0), (0, .4275, 0), .0312, .0306, e=.0015)]
-more += [scyl(at(p, FACE - .003), at(p, SEAT), r) for q, r in ((PUMP_10, .0095), (PUMP_12, .0112), (PUMP_14, .0150), ([f0], .0110), ([f1], .0112)) for p in q]
+STAND = [(p, FACE, SEAT, r) for q, r in ((PUMP_10, .0095), (PUMP_12, .0112), (PUMP_14, .0150), ([f0], .0110), ([f1], .0112)) for p in q] + [(PIVOT, FACE, PIVOT_Y + .0010, .0137)] + [(p, .4100, .4225, .0068) for p in COVER1] + [((-.05577, -.04416), .4100, .4260, .0072)]      # round bosses: cast a hair thinner here, and added below as true cylinders
+more += [scyl(at(p, a - .003 * (a == FACE)), at(p, c), r - .0003) for p, a, c, r in STAND]
 more += [srod(at(a, .4075), at(c, .4075), .0042) for a, c in ((PUMP_12[0], PUMP_14[0]), (PUMP_14[0], f0), (PUMP_14[0], f1), ((.0790, .0470), (.1230, .0850)))]
 more += [srod(at(a, .4060), at(c, .4060), .0034) for a, c in zip(B([(690, 480), (640, 500), (395, 712), (983, 400), (1005, 395), (1245, 625), (1330, 990)]), B([(742, 575), (575, 690), (550, 745), (968, 495), (1095, 495), (1385, 770), (1420, 1040)]))]
-more += [scyl(at(PIVOT, .4000), at(PIVOT, PIVOT_Y + .0010), .0137)] + [scyl(at(p, .4080), at(p, .4225), .0068) for p in COVER1] + [scyl((-.05577, .4080, -.04416), (-.05577, .4260, -.04416), .0072)]
 more += [srod((PORT[0] + .008, .4100, PORT[1] - .003), (-.0700, .4095, -.0060), .0112), scyl((PORT[0], FACE - .003, PORT[1]), (PORT[0], .4180, PORT[1]), .0165)]                                # delivery passage to the block
-more += [splate([(x, y) for x, y in SHELF], RAIL - .0020, -.0620, 'xy', .0025)] + [scyl((x, y, RAIL - .002), (x, y, -.0485 if d > .007 else -.0540), .0092 if d > .007 else .0072) for x, y, d in PAN_F]
+FEET = [(x, y, *((-.0485, .0092) if d > .007 else (-.0540, .0072))) for x, y, d in PAN_F] + [(x, y, -.0560, .0085) for x, y in STRAIN]      # the same on the flange for the pan
+more += [splate([(x, y) for x, y in SHELF], RAIL - .0020, -.0620, 'xy', .0025)] + [scyl((x, y, RAIL - .002), (x, y, z), r - .0003) for x, y, z, r in FEET]
 more += [splate([(.4080, -.0660), (y - .0040, -.0660), (.4100, z)], x - .0024, x + .0024, 'yz', .0012) for x, y, z in ((-.1020, .4470, -.0420), (.0575, .4570, -.0420), (.1030, .4300, -.0420))]
 more += [splate([(.4080, -.0600), (y, -.0640), (y, z), (.4100, z + .004)], x - w, x + w, 'yz', .0020) for x, y, z, w in ((.0820, .4430, -.0500, .0070), (-.0814, .4547, -.0500, .0070), (.0022, .4536, -.0555, .0055))]
-more += [scyl((*RELIEF, RAIL - .002), (*RELIEF, -.0130), .0150), scyl((.0572, .4110, RAIL - .002), (.0572, .4110, -.0120), .0148)] + [scyl((x, y, RAIL - .002), (x, y, -.0560), .0085) for x, y in STRAIN]
-BELT = [arc_(143, 187, 10), arc_(233, 262, 7), arc_(280, 375, 18), F([(727, 610), (714, 540), (722, 505), (762, 424)]), [(.0462, .0124), *F([(375, 556)])], F([(284, 497), (290, 425), (250, 345), (288, 294)]), [(-.0067, -.0473), *F([(596, 850), (545, 838)]), (.0083, -.0471)]]      # walls that keep dirt off the belt
+more += [scyl((*RELIEF, RAIL - .002), (*RELIEF, -.0130), .0150), scyl((.0572, .4110, RAIL - .002), (.0572, .4110, -.0120), .0148)]
+BELT = [arc_(143, 187, 10), arc_(233, 274, 10), arc_(298, 375, 15), F([(727, 610), (714, 540), (722, 505), (762, 424)]), [(.0462, .0124), *F([(375, 556)])], F([(284, 497), (290, 425), (250, 345), (288, 294)]), [*arc_(274, 274, 1), *F([(596, 850), (545, 838)]), *arc_(298, 298, 1)]]      # walls that keep dirt off the belt; the one round the crankshaft has a small step outward at the bottom (RM915E 17-10)
 more += [splate(B([(236, 838), (258, 800), (345, 768), (362, 800), (320, 848), (302, 885), (304, 915), (352, 990), (330, 1000)]), FACE - .0030, WEB, 'xz', .0015)]      # flat round the left pin
 foot = [stube([(x, WEB, z) for x, z in p], .0026) for p in BELT]
 form = join(shell, *more, k=.0045)
@@ -48,12 +49,12 @@ kidney = lambda a0, a1, y1: stube([(.0305 * math.cos(a), .4080, .0013 + .0305 * 
 suck = join(kidney(-62, 65, 0), splate([(x / 1000, z / 1000) for x, z in ((26, -20), (34, -6), (63, -12), (69, -22), (66, -31), (50, -34), (30, -37), (18, -30))], .38, .4120, 'xz', .003), scyl((.0572, .4110, -.0900), (.0572, .4110, -.0240), .0088), k=.003)
 push = join(kidney(115, 242, 0), splate([(x / 1000, z / 1000) for x, z in ((-26, -18), (-32, -4), (-50, 0), (-57, 2), (-72, -8), (-70, -20), (-46, -23), (-28, -26))], .38, .4120, 'xz', .003), k=.003)
 form = cut(form, suck, push, k=.0015)
-raw = cast(form, h=.00145, tol=.00020)
+raw = poured(form, .00145, 14000)
 
 # ---- machining ----
 fit_ = lambda r, y0, y1, c=(0, 0), n=64: cyl(at(c, y0), at(c, y1), r, n=n)
 low = ext(off(outline(COV), .0004), .30, FACE + .0001)
-raw = e.thin(raw, 9000) + U([fence(p) for p in BELT]) + fence(F([(512, 512), (512, 442), (538, 442)]), .4230)
+raw += U([cyl(at(p, a), at(p, c), r, n=48) for p, a, c, r in STAND] + [cyl((x, y, RAIL), (x, y, z), r, n=40) for x, y, z, r in FEET]) + U([fence(p) for p in BELT]) + fence(F([(512, 512), (512, 442), (538, 442)]), .4230)
 low += box((RELIEF[0], (LID + FACE) / 2 - .001, -.0660), (.0260, FACE - LID + .002, .0100))
 body = raw - box((0, FACE - .04998, 0), (.5, .1, .5)) + (raw ^ low)
 body = body.trim_by_plane([0, 1, 0], LID).trim_by_plane([0, 0, 1], RAIL)

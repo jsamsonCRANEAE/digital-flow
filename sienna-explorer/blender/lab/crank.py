@@ -60,7 +60,7 @@ FB_, FF, FR = .0384, .0129, .0467                              # flange bolt cir
 fl = spin([(0, .0042), (.0205, .0042), (.0211, .0048), (.0211, FF), (FR - .0008, FF), (FR, FF + .0008), (FR, .0256), (FR - .0010, .0266), (0, .0266)], N) - spin([(0, -.0100), (.0157, -.0100), (.0157, .0152), (.0122, .0184), (.0122, .0287), (.0, .0322)], 40)
 circle = lambda r, k, a0=0.: [V(r * math.cos(a), 0, r * math.sin(a)) for a in a0 + np.arange(k) * 2 * np.pi / k]
 F8 = circle(FB_, 8)
-fl -= U([put(tapped(.010, .0165, n=8), xf(p + V(0, FF, 0), z=(0, -1, 0))) for p in F8])
+fl -= U([put(tap(.010, .0165, 14, .00125), in_step(xf(p + V(0, FF, 0), z=(0, -1, 0)), .00125)) for p in F8])
 mouth = lambda p, d, r=.0028: turn([(0, -.0120), (r, -.0120), (r, -.0016), (r * 1.9, .0004), (0, .0004)], p, d, 20)
 oil, core_ = [], [V(0, y, 0) for y in MID]                     # each journal has a hole to its middle; a slanting passage runs on from there to every crank pin beside it
 for m_, q in zip(core_, (-32, 90, -90, -32)):
@@ -157,6 +157,7 @@ ear = M.batch_hull([rbox((-.0020, .0060, .0270), (.0030, .0100, .0120), .0006, 5
 L('crank_sensor', 'Crankshaft position sensor', 'crank', [(cap_ - ear, 'plastic'), (cyl((0, 0, 0), (0, 0, .004), .0024, n=20) - cap_, 'steel'), (ear, 'steel'), (oring(.0052, .0009, n=32).translate([0, 0, .0110]) - cap_, 'rubber'), (U([rbox((.0010, y, .0405), (.0008, .0024, .0100), .0003, 4) for y in (-.0055, .0015)]) - cap_, 'brass')],
   at=ENG @ CK, out=CKS * .0700 + V(0, .0500, 0), via=[CKS * .0060], src='est', fn='A coil and magnet that send one pulse for every tooth of the wheel on the timing sprocket, so the computer knows where the crankshaft is.', note='Pick-up coil type with one ear, as Toyota shows. Size, angle and place are by eye. It bolts to the oil pump body.')
 L('crank_sensor_bolt', 'Crank sensor bolt', 'crank', [(screwbolt(.006, .0120, n=12), 'dark_steel')], at=sit((CK @ [-.0005, .0165, .0270, 1])[:3], z=(0, 1, 0)), out=CKS * .0700 + V(0, .0800, 0), via=[(0, .0600, 0)], thread=(.006, .001, .0080), src='est', fn='Holds the crank sensor.', note='Torque is Toyota’s; the thread is by eye. The length, 12 mm, is on no page: it follows from the oil passage of the pump behind the hole, which a longer bolt would enter.')
+mesh_up(__name__, only='crank_sensor_bolt flex_bolt')
 
 step('crank', ['crank_sensor_bolt'], 'Undo the bolt of the crank sensor.', back='Tighten the sensor bolt.', tool='10 mm socket', torque=(8, ''), src='RM917E 14-14')
 step('crank', 'crank_sensor', 'Pull the crank sensor straight out of the oil pump body.', back='Oil its O-ring and push the sensor in.', care='Its tip is magnetic: keep it away from metal dust.', src='RM917E 14-3, 14-14')

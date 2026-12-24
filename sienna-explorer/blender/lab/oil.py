@@ -47,18 +47,30 @@ def loft(a, b, za, zb, lo, hi, ga=0., gb=0., floor=None, k=.02):
 
 # ---- upper pan ----
 DOWN = lambda p, z0, z1, r: scyl((p[0], p[1], z0), (p[0], p[1], z1), r)
+STAND = []                                                    # round bosses: cast a hair thinner here, and added below as true cylinders
+
+
+def stand(p, q, r):
+    STAND.append((p, q, r))
+    return scyl(p, q, r - .0003)
+
+
+POST = lambda p, z0, z1, r: stand((p[0], p[1], z0), (p[0], p[1], z1), r)
 g = [splate(RIM, -.0800, -.0680, 'xy', .0022), splate(TRAY, -.1003, -.0720, 'xy', .0060), loft(BOWL, HOLLOW, -.0860, -.1220, LOW - .002, -.0730, 0, .0045), splate(EDGE, LOW - .002, -.1220, 'xy', .0020)]
-g += [DOWN(p, LOW - .002, -.1130, .0088) for p in LOWER] + [DOWN(p, -.1240, -.0750, .0146) for p in IN]
-g += [DOWN(p, -.1090, PLATE + .001, .0066) for p in POSTS] + [DOWN(p, -.1030, PLATE + .001, .0080) for p in EARS] + [sbox((np.sign(x) * .1150, y, -.0950), (.0280, .0070, .0120), .002) for x, y in EARS]
+g += [POST(p, LOW - .002, -.1130, .0088) for p in LOWER] + [DOWN(p, -.1240, -.0750, .0146) for p in IN]
+g += [DOWN(p, -.1090, PLATE + .001, .0063) for p in POSTS] + [DOWN(p, -.1030, PLATE + .001, .0080) for p in EARS]
+STAND += [((*p, z0), (*p, z1), r) for q, z0, z1, r in ((POSTS, -.1090, FLOOR - .001, .0066), (POSTS, FLOOR - .001, PLATE + .001, .0060), (EARS, FLOOR - .001, PLATE + .001, .0078)) for p in q]      # above the floor as the hollow leaves them
+g += [sbox((np.sign(x) * .1150, y, -.0950), (.0280, .0070, .0120), .002) for x, y in EARS]
 g += [splate([(-.163, -.0700), (.166, -.0700), (.150, -.0930), (.105, -.1050), (-.105, -.1050), (-.150, -.0930)], REAR - .002, .0264, 'xz', .0015)]                      # wall that bolts to the transaxle
 for x in (-.0893, .0752):                                     # its two bolts lie in these channels
     g.append(scyl((x, REAR - .002, -.0900), (x, .0800, -.0900), .0150))
 for a, c in (((-.1262, .1280), (-.0780, .1220)), ((.1150, .1280), (.0640, .1510))):                       # bosses for the braces to the transaxle
-    g += [DOWN(a, -.1120, -.0760, .0100), DOWN(c, -.1120, -.0960, .0100), srod((*a, -.1040), (*c, -.1040), .0032)]
+    STAND.append(((*a, -.1120), (*a, -.0960), .0100))
+    g += [DOWN(a, -.1120, -.0760, .0097), POST(c, -.1120, -.0960, .0100), srod((*a, -.1040), (*c, -.1040), .0032)]
 g += [splate([(y, z) for y, z in ((.2600, -.0990), (.2500, -.1260), (.1850, -.1090), (.1760, -.0990))], x - .0017, x + .0017, 'yz', .0012) for x in (-.0879, -.0485, -.0063, .0299, .0671)]      # ribs under the floor
 g += [splate([(-.1040, -.0990), (.1040, -.0990), (.1000, -.1085), (-.1000, -.1085)], y - .0017, y + .0017, 'xz', .0012) for y in (.1850, .2130)]
 for y, w in ((.3450, .3385), (.4200, .4200)):                 # two bosses for the compressor bracket, on a shelf, each with a rib; the rear rib stands beside its boss to leave room for the lower rear bolt of the compressor
-    g += [scyl((-.1180, y, -.1080), (-.1610, y, -.1080), .0112), splate([(-.1200, -.0745), (-.1290, -.0745), (-.1590, -.1000), (-.1590, -.1120), (-.1200, -.1200)], w - .0022, w + .0022, 'xz', .0015)]
+    g += [stand((-.1240, y, -.1080), (-.1610, y, -.1080), .0112), splate([(-.1200, -.0745), (-.1290, -.0745), (-.1590, -.1000), (-.1590, -.1120), (-.1200, -.1200)], w - .0022, w + .0022, 'xz', .0015)]
 g += [splate([(-.1590, .3450), (-.1590, .4200), (-.1200, .4200), (-.1200, .3450)], z - .0018, z + .0018, 'xy', .0012) for z in (-.0990, -.1172)]
 g += [sbox((x, .4740, -.1200), (.0165, .0300, .0190), .0025) for x in (.0158, -.0630)]                     # two lugs on the front edge
 form = join(g, k=.0045)
@@ -66,7 +78,7 @@ near = [p for p in SIDE + RET_PAN if p not in IN and abs(p[0]) < .13]
 hollow = cut(splate(MOUTH, FLOOR, .0, 'xy', .0050), [DOWN(p, -.2, .01, .0150) for p in near], [DOWN(p, -.2, .01, .0104) for p in BOSSED], [scyl((x, .0100, -.0900), (x, .0780, -.0900), .0146) for x in (-.0893, .0752)], [DOWN(p, -.2, PLATE + .001, .0060) for p in POSTS], [DOWN(p, -.1030, PLATE + .001, .0078) for p in EARS], [sbox((np.sign(x) * .1200, y, -.0950), (.0380, .0066, .0120), .002) for x, y in EARS], k=.004)
 bowl = cut(loft(BOWL, HOLLOW, -.0860, -.1220, -.2, SEAT, -.0045, 0), [DOWN(p, -.1030, PLATE + .001, .0078) for p in EARS], [sbox((np.sign(x) * .1200, y, -.0950), (.0380, .0066, .0120), .002) for x, y in EARS], k=.004)
 form = cut(form, hollow, bowl, k=.0025)
-raw = e.thin(cast(form, h=.0019, tol=.00026), 14000).trim_by_plane([0, 0, -1], -RAIL + .00003).trim_by_plane([0, 0, 1], LOW).trim_by_plane([0, 1, 0], .0125) + U([cyl((x, y, SEAT), (x, y, -.0740), .0102, n=40) for x, y in BOSSED])
+raw = (poured(form, .0019, 18600) + U([cyl(p, q, r, n=48) for p, q, r in STAND])).trim_by_plane([0, 0, -1], -RAIL + .00003).trim_by_plane([0, 0, 1], LOW).trim_by_plane([0, 1, 0], .0125) + U([cyl((x, y, SEAT), (x, y, -.0740), .0102, n=40) for x, y in BOSSED])
 raw -= ext(outline(PX([(991, 975), (984, 850), (869, 500), (796, 268), (750, 268), (820, 500), (930, 850), (939, 975)])), -.1010, -.0890, 'xy')      # clean edge where the floor ends
 raw -= box((.1300, .01, 0), (.0866, .02, .5)) + box((-.1302, .01, 0), (.0866, .02, .5))
 put_ = lambda c, p, d=(0, 0, 1): put(c, xf(p, z=d))

@@ -106,6 +106,8 @@ PIPE_, PIPE_UP = (HI[-1] @ ENG @ [-.1290, -.0650, .2165, 1.])[:3], (HI[-1] @ ENG
 DUCT = {b: [catmull([h_(b, *p) for p in q], 5) for q in w] for b, w in (      # coolant ways (t, y, s) from the openings in the intake side into the water space, round the outer head bolts
     (1, [[(-.0862, .4027, .2708), (-.0640, .4038, .2640), (-.0460, .4042, .2600), (-.0295, .3945, .2580), (-.0220, .3800, .2560)], [(-.0850, .0543, .2775), (-.0680, .0555, .2790), (-.0520, .0575, .2800), (-.0400, .0615, .2800), (-.0300, .0672, .2780), (-.0220, .0760, .2740)]]),
     (-1, [[(-.0830, .3735, .2750), (-.0640, .3680, .2680), (-.0470, .3675, .2640), (-.0295, .3575, .2600), (-.0220, .3440, .2580)], [(-.0830, .0180, .2750), (-.0640, .0183, .2680), (-.0470, .0181, .2640), (-.0295, .0285, .2600), (-.0220, .0420, .2580)]]))}
+SLIM = J.PORT.offset(-.0014, m3.JoinType.Round, 2., 32).simplify(6e-5).to_polygons()[0]      # an intake port as cast, 7 mm behind its mouth
+round_ = lambda c, r: c.offset(-r, m3.JoinType.Round, 2., 32).offset(r, m3.JoinType.Round, 2., 32)
 DUCTR = {1: (.0060, .0032), -1: (.0060, .0060)}               # their radius; the second one of the rear head has to pass between a head bolt and the hollow at the rear end
 
 
@@ -121,14 +123,25 @@ def near(s, m=.022):
     return SD(f, s.lo, s.hi)
 
 
+STAND = {}                                                    # round bosses of each head: the casting is worked out a hair thinner there, and head() adds them as true cylinders
+
+
+def stand(b, p, q, r, r1=None, i=0., j=1.):
+    """i, j: from where to where along the boss, in meters from p, the cylinder is added; behind that the head is hollow."""
+    r1, n = r if r1 is None else r1, float(np.linalg.norm(q - p))
+    i, j = i / n, min(j / n, 1.)
+    STAND.setdefault(b, []).append((p + (q - p) * i, p + (q - p) * j, r + (r1 - r) * i, r + (r1 - r) * j))
+    return scyl(p, q, r - .0004, r1 - .0004)
+
+
 def form(b):
     pl = lambda q, a, c, r=.002, g=0.: splate(flip_(b, q), a, c, 'xy', r, g)
     c = CYL[b]
     foot = poly(opened(flip_(b, GASK[b]), .0085))
     g = [splate(foot, S0 - .002, .2580, 'xy', .0015, .0008), splate(foot, .2300, FL + .0040, 'xy', .004, -.0050), pl(RAIL_[b], S1 - .0095, S1 + .002, .001), pl(RAIL_[b], .2990, S1 - .002, .003, -.0014)]
-    g += [splate(poly(outline(flip_(b, [p for p in CAV[b] if p[1] < LAST[b] - .0850])).hull()), .2660, .3080, 'xy', .004, .0050)]
-    # exhaust side
     ex = [vp(b, (J.EXFR[b] @ np.array([x, 0, 0, 1.]))[:3]) for x in J.EXPORT]
+    g += [splate(poly(round_(outline(flip_(b, [p for p in CAV[b] if p[1] < LAST[b] - .0850])).hull() ^ outline(flip_(b, rect(-.2, ex[0][0] * b - .0085, -.2, .5))), .0050)), .2660, .3080, 'xy', .004, .0050)]      # behind the plane of the exhaust joint
+    # exhaust side
     st = [vp(b, (J.EXFR[b] @ np.array([x, y, 0, 1.]))[:3]) for x, y in J.EXSTUD]
     te, se = ex[0][0] * b, ex[0][2]
     fl = sum_([CS.batch_hull([disc(p[1:], .0292, 40), *[disc(q[1:], .0112) for q in st if abs(q[1] - p[1]) < .040]]) for p in ex] + [CS.batch_hull([disc((ex[0][1], se), .0100), disc((ex[2][1], se), .0100)])])
@@ -149,32 +162,33 @@ def form(b):
         g += [scyl(p - N * .0050, h_(b, -.0420, np.clip(p[1], LAST[b] - .0550, .4000), .2660), .0165, .0190)]
     g += [stube(q[:-3], r_ + .0050, smooth=False) for q, r_ in zip(DUCT[b], DUCTR[b])]
     z = vd(b, (0, 0, 1))
-    g += [scyl(p + z * .0080, p - z * .0235, .0100) for p in FAST(b)]
+    g += [scyl(p + z * .0080, p - z * .0235, .0100, e=.0040) for p in FAST(b)]
     # oil control valve: a boss through the inner wall under the bay, and two lugs below it
     yo = LAST[b] - .1460
-    g += [scyl(h_(b, -.0860, yo, S1 - .0600), h_(b, -.0200, yo, S1 - .0600), .0165, .0150), scyl(h_(b, -.0860, yo, S1 - .0300), h_(b, -.0600, yo, S1 - .0300), .0080)]
-    g += [scyl(h_(b, -.0840, yo + s, S1 - .0880), h_(b, -.0560, yo + s, S1 - .0850), .0098) for s in (.0260, -.0060)] + [sbox(h_(b, -.0610, yo + .0100, S1 - .0750), (.0220, .0480, .0300), .005)]
+    g += [stand(b, h_(b, -.0860, yo, S1 - .0600), h_(b, -.0560, yo, S1 - .0600), .0165, .0158), scyl(h_(b, -.0600, yo, S1 - .0600), h_(b, -.0200, yo, S1 - .0600), .0158, .0150), stand(b, h_(b, -.0860, yo, S1 - .0300), h_(b, -.0600, yo, S1 - .0300), .0080, j=.0038)]
+    g += [stand(b, h_(b, -.0840, yo + s, S1 - .0880), h_(b, -.0560, yo + s, S1 - .0850), .0098) for s in (.0260, -.0060)] + [sbox(h_(b, -.0610, yo + .0100, S1 - .0750), (.0220, .0480, .0300), .005)]
     f = vvt_ways(b)['oil to the filter']                       # metal round the oil lines of the valve timing
     g += [sbox(h_(b, -.0580, JIN[b][3], .2945), (.0360, .0290, .0170), .002), scyl(*f[:2], .0062), sbox((f[0] * .45 + f[1] * .55) + V(0, 0, .0080), (.0060, abs(f[1][1] - f[0][1]) * .9, .0170), .001)]
     g += [scyl(h_(b, *SENS(b, .052)), h_(b, *SENS(b, .084)), .0135), scyl(h_(b, *SENS(b, .052, .0165)), h_(b, *SENS(b, .084, .0165)), .0075)]
-    g += [scyl(h_(b, FILT_[0], LAST[b] - .1250, FILT_[1]), h_(b, FILT_[0], YR(b) - .0020, FILT_[1]), .0130), sbox(h_(b, FILT_[0], LAST[b] - .1540, FILT_[1] + .0140), (.0200, .0480, .0200), .004)]
+    g += [stand(b, h_(b, FILT_[0], LAST[b] - .1250, FILT_[1]), h_(b, FILT_[0], YR(b), FILT_[1]), .0130), sbox(h_(b, FILT_[0], LAST[b] - .1540, FILT_[1] + .0140), (.0200, .0480, .0200), .004)]
     g += [splate(flip_(b, rect(*RCOV[0], *RCOV[1])), YR(b) - .0020, YR(b) + .0200, 'xz', .0015, .0060)]
-    g += [scyl(h_(b, COV3[b][2][0], .3860, COV3[b][2][1]), h_(b, COV3[b][2][0], YF + .0020, COV3[b][2][1]), .0085, .0100)]
+    g += [stand(b, h_(b, COV3[b][2][0], .3860, COV3[b][2][1]), h_(b, COV3[b][2][0], YF + .0020, COV3[b][2][1]), .0085, .0100, i=.0115)]
     if b < 0:                                                  # metal for two screws of the rear timing cover
-        g += [scyl(h_(b, t, YF - .0150, z_), h_(b, t, YF + .0020, z_), .0080) for t, z_ in COV3[b][:2]]
+        g += [stand(b, h_(b, t, YF - .0150, z_), h_(b, t, YF + .0020, z_), .0080, i=.0015) for t, z_ in COV3[b][:2]]
     s = cut(join(g, k=.005), sbox(h_(b, te + .0390, .0220, .3158), (.0800, .7000, .0200), .003), k=.0015)      # over the ports the wall stands back behind the folded edge of the manifold's flange
-    s = join(s, [scyl(p + d * .002, p - d * .0300, .0095) for p, d, _, _ in LUGS[b]], [scyl(p + d * .002, p - d * .0260, .0110) for p, d, _, _ in PADS[b]] + ([] if b > 0 else [scyl(h_(b, *HEXB[b], .2340), h_(b, *HEXB[b], FL - .0010), .0135), scyl(h_(b, .0852, .0547, .3290), h_(b, .0852, .0547, .3420), .0078), scyl(PIPE_ - V(0, .0010, 0), PIPE_ + V(0, .0225, 0), .0095), sbox(PIPE_ + V(0, .0108, 0) + PIPE_UP * .0098, (.0190, .0236, .0196), .001, np.column_stack([np.cross(V(0, 1, 0), PIPE_UP), V(0, 1, 0), PIPE_UP]))]), k=.005)      # the last ones: a round boss up to the floor of the oil bath for the recessed bolt, whose hole would otherwise open to the outside; the end of a cap bolt's hole; and what carries the bolt of the water inlet pipe: a lug and the web it hangs from
+    s = join(s, [stand(b, p + d * .002, p - d * .0300, .0095, j=.0235 if b > 0 else .0140) for p, d, _, _ in LUGS[b]], [stand(b, p + d * .002, p - d * .0260, .0110) for p, d, _, _ in PADS[b]] + ([] if b > 0 else [scyl(h_(b, *HEXB[b], .2340), h_(b, *HEXB[b], FL - .0010), .0135), scyl(h_(b, .0852, .0547, .3290), h_(b, .0852, .0547, .3420), .0078), scyl(PIPE_ - V(0, .0010, 0), PIPE_ + V(0, .0225, 0), .0092), sbox(PIPE_ + V(0, .0108, 0) + PIPE_UP * .0098, (.0190, .0236, .0196), .001, np.column_stack([np.cross(V(0, 1, 0), PIPE_UP), V(0, 1, 0), PIPE_UP]))]), k=.005)      # the last ones: a round boss up to the floor of the oil bath for the recessed bolt, whose hole would otherwise open to the outside; the end of a cap bolt's hole; and what carries the bolt of the water inlet pipe: a lug and the web it hangs from
     # what stands in the oil bath
     top = S1 + .015
     keep = [splate(flip_(b, rect(-.0850, .0900, Y[n] - .0050, Y[n] + .0050)), .28, top, 'xy', .0008) for n in c]
-    cap = lambda t, y, r=.0092: [scyl(h_(b, t + q * CAPB, y, .29), h_(b, t + q * CAPB, y, top), r) for q in (1, -1)]
+    cap = lambda t, y, r=.0092: [stand(b, h_(b, t + q * CAPB, y, FL - .0010), h_(b, t + q * CAPB, y, top), r) for q in (1, -1)]
     for t, js in ((CIN, JIN[b][:3]), (CEX, JEX[b][1:4])):
         for y in js:
             keep += cap(t, y)
     keep += [scyl(h_(b, -.0860, yo, S1 - .0300), h_(b, -.0764, yo, S1 - .0300), .0085)]      # metal for the screw of the oil control valve
     keep += [scyl(p, p - d * .0200, .0088) for p, d, _, _ in LUGS[b]] if b < 0 else [scyl(p, p - d * .0245, .0092) for p, d, _, _ in PADS[b][:2]]
-    keep += [sbox(h_(b, CIN, JIN[b][3], top - .04), (.0585, .0250, .08), .003)] + [scyl(h_(b, T0, Y[n], .28), h_(b, T0, Y[n], top), .0158) for n in c]
-    low = [scyl(h_(b, .0004, (Y[m] + Y[n]) / 2, .28), h_(b, .0004, (Y[m] + Y[n]) / 2, S1 - .0290), .0175) for m, n in zip(c, c[1:])] + [scyl(h_(b, t, y, .28), h_(b, t, y, SEAT_ + .001), .0125) for t, y in HB[b]] + [scyl(p - V(b * .0230, 0, 0), p, .0095) for p in st if p[2] > .28]
+    keep += [scyl(p + z * .0020, p - z * .0225, .0068) for p in FAST(b) if p[2] > .30]      # wall between the bath and two screw holes of the intake joint
+    keep += [sbox(h_(b, CIN, JIN[b][3], top - .04), (.0585, .0250, .08), .003)] + [stand(b, h_(b, T0, Y[n], FL - .0010), h_(b, T0, Y[n], top), .0158) for n in c]
+    low = [scyl(h_(b, .0004, (Y[m] + Y[n]) / 2, .28), h_(b, .0004, (Y[m] + Y[n]) / 2, S1 - .0290), .0175) for m, n in zip(c, c[1:])] + [scyl(h_(b, t, y, .28), h_(b, t, y, SEAT_), .0125) for t, y in HB[b]] + [scyl(p - V(b * .0230, 0, 0), p, .0095) for p in st if p[2] > .28]
     pocket = []
     for n in c:
         for k in (1, -1):
@@ -183,10 +197,10 @@ def form(b):
             if k < 0:
                 q += [CS.batch_hull([disc((b * x, Y[n] + u * .0290), .0040, 16) for x in (-.0150, -.0300) for u in (1, -1)])]
             q = off(off(sum_(q), .0050), -.0050)
-            low += [splate(poly(off(q, .0043)), .28, RIDGE, 'xy', .0012)]
+            low += [splate(poly(off(q, .0043)), .28, RIDGE, 'xy', .0020)]
             pocket += [splate(poly(q), PK, .37, 'xy', .0015)]
     walls = pl(CAV[b], FL, .37, .003)
-    keep += [scyl(h_(b, .0004, (Y[p] + Y[q]) / 2, S1 - .0480), h_(b, .0004, (Y[p] + Y[q]) / 2, S1 - .0300), .0142) for p, q in zip(c, c[1:])]      # bosses for the two screw plugs
+    keep += [scyl(h_(b, .0004, (Y[p] + Y[q]) / 2, S1 - .0480), h_(b, .0004, (Y[p] + Y[q]) / 2, S1 - .0290), .0170) for p, q in zip(c, c[1:])]      # bosses for the two screw plugs
     keep += [scyl(h_(b, *COVER[b][5], S1 - .0300), h_(b, *COVER[b][5], S1 + .004), .0126)] if b > 0 else []      # the cover gasket runs round this screw on the inside
     s = cut(s, cut(walls, *map(near, keep + low), k=.0025), k=.0012)
     s = cut(s, *[near(cut(meet(p, walls, k=.001), *map(near, keep), k=.0020)) for p in pocket], k=.0012)
@@ -204,12 +218,12 @@ def form(b):
         for q in (1, -1):
             y = Y[n] + q * VP
             f, a = on(b, -1, y, FACE_[-1]), up(b, -1)
-            pin += [stube([f + a * .0040, f + a * .0140, (f + a * .0300) * .5 + (pj + V(0, q * .0120, 0) - N * .030 - U_ * .0040) * .5, pj + V(0, q * .0108, 0) - N * .0140 - U_ * .0052, pj + V(0, q * .0105, 0) + N * .0060 - U_ * .0052], .0137)]
+            pin += [stube([f + a * .0040, f + a * .0140, (f + a * .0300) * .5 + (pj + V(0, q * .0120, 0) - N * .030 - U_ * .0040) * .5, pj + V(0, q * .0107, 0) - N * .0200 - U_ * .0052], .0137)]
             f, a = on(b, 1, y, FACE_[1]), up(b, 1)
             pex += [stube([f + a * .0040, f + a * .0130, h_(b, .0430, Y[n] * .75 + pe[1] * .25 + q * .0140, se + .0040), pe + V(-b * .0220, q * .0065, 0), pe + V(b * .0060, q * .0050, 0)], .0122)]
-        pin += [scyl(pj + N * .0060 + U_ * .0100, pj - N * .0220 + U_ * .0060, .0090, .0080), scyl(pj + N * .006 - U_ * .0030, pj - N * .0240 - U_ * .0040, .0125, .0110)]
-        pex += [scyl(pe + V(b * .006, 0, 0), pe - V(b * .0260, 0, 0), J.EXR, .0150)]
-        s = cut(s, near(join(pin, k=.006)), near(join(pex, k=.006)), k=.0010)
+        pin += [scyl(pj - N * .0060 + U_ * .0090, pj - N * .0220 + U_ * .0060, .0084, .0076), scyl(pj - N * .0060 - U_ * .0030, pj - N * .0240 - U_ * .0040, .0120, .0110), splate(SLIM, -.0140, .0100, 'xy', 0.).at(pj, F[:3, :3])]
+        pex += [scyl(pe + V(b * .006, 0, 0), pe - V(b * .0260, 0, 0), J.EXR + .0002, .0150)]
+        s = cut(s, near(join(pin, k=.008)), near(join(pex, k=.006)), k=.0010)
     return s, ex, st
 
 
@@ -280,9 +294,9 @@ def water(b, s):
     return max(cast(cut(q, join(dry, k=0), k=.003), h=.0026, tol=.0004).decompose(), key=lambda m: m.volume())
 
 
-def head(b, h, tol, keep):
+def head(b, h, keep):
     s, ex, STUDS[b] = form(b)
-    m = e.thin(cast(s, h=h, tol=tol), keep) - WATER.setdefault(b, e.thin(water(b, s), 7000))
+    m = poured(s, h, keep) + U([cyl(p, q, r, r1, 48) for p, q, r, r1 in STAND[b]] + [cyl(h_(b, t, y, SEAT_ - .0060), h_(b, t, y, SEAT_), .0125, n=48) for t, y in HB[b]]) - WATER.setdefault(b, e.thin(water(b, s), 5000))
     te = ex[0][0] * b
     JF = HI[b] @ J.frame_(b)
     N = vd(b, J.FN(b))
@@ -345,7 +359,9 @@ def head(b, h, tol, keep):
     cuts += [bolt(p, (b, 0, 0), .010, .0165) for p in STUDS[b]]
     cuts += [q for p in FAST(b) for q in (bolt(p - z * .0006, z, .008, .0203), cyl(p, p + z * .06, .0046, n=16))]
     cuts += [cyl(p, p + z * .06, .0118, n=36) for p in ROOM(b)]
-    cuts += [put(ext(J.window(b, e_), -.0085, .01, 'xy'), JF) for e_ in ('timing', 'clutch')] + [put(ext(J.cs(b, q), -.0080, .01, 'xy'), JF) for q in J.POCKET[b]]
+    cuts += [put(ext(J.window(b, e_), -.0085, .01, 'xy'), JF) for e_ in ('timing', 'clutch')] + [put(ext(round_(J.cs(b, q), .0030), -.0080, .01, 'xy'), JF) for q in J.POCKET[b]]
+    funnel = lambda c, g: M.batch_hull([ext(c, -.0003, .01, 'xy'), ext(c.offset(-g, m3.JoinType.Round, 2., 32), -.0070, -.0069, 'xy')])      # the last 7 mm of a port, cut to the opening of the gasket and drawn in to the cast passage
+    cuts += [put(funnel(J.PORT, .0020), xf(vp(b, J.spot(b, CY[n])), JF[:3, :3])) for n in CYL[b]] + [put(funnel(CS.circle(J.EXR, 72), .0026), xf(p, z=(b, 0, 0))) for p in ex]
     yo = LAST[b] - .1460
     p, q = h_(b, -.0856, yo, S1 - .0600), h_(b, -.0856, yo, S1 - .0300)
     cuts += [cyl(p, p - V(b * .04, 0, 0), .0140, n=40), cyl(p - V(b * .04, 0, 0), h_(b, -.0160, yo, S1 - .0600), .00805, n=48), cyl(p - V(b * .04, 0, 0), h_(b, -.0778, yo, S1 - .0600), .0082, n=48), bolt(q, (-b, 0, 0), .006, .0085), cyl(q, q - V(b * .04, 0, 0), .0085, n=24), M.batch_hull([cyl(u - V(b * .0020, 0, 0), u - V(b * .04, 0, 0), r, n=36) for u, r in ((p, .0140), (q, .0085))])]
@@ -358,7 +374,7 @@ def head(b, h, tol, keep):
         cuts += [bolt(p, d, size, deep), cyl(p, p + d * .05, r, n=28)]
         skin += [cyl(p - d * .0003, p + d * .02, r + .0002, n=28)]
     if b < 0:
-        cuts += [bolt(PIPE_, V(0, -1, 0), .008, .0170), put(box((0, .0095, .0038), (.0200, .0210, .0076)), xf(PIPE_, z=(0, -1, 0), x=np.cross(PIPE_UP, V(0, -1, 0)))), cyl(PIPE_, PIPE_ - V(0, .02, 0), .0095, n=36)]
+        cuts += [bolt(PIPE_, V(0, -1, 0), .008, .0170), put(box((0, .0095, .0038), (.0240, .0210, .0076)), xf(PIPE_, z=(0, -1, 0), x=np.cross(PIPE_UP, V(0, -1, 0)))), cyl(PIPE_, PIPE_ - V(0, .02, 0), .0095, n=36)]
         skin += [cyl(PIPE_ + V(0, .0003, 0), PIPE_ - V(0, .02, 0), .0097, n=36)]
     H = xf(MOON(b)[0], z=MOON(b)[1], x=(0, 0, 1))
     cuts += [put(cyl((0, 0, -.0120), (0, 0, .0120), .0136, n=48) + cyl((0, 0, -.0120), (0, 0, -.0018), .0156, n=48) + cyl((0, 0, .0018), (0, 0, .0120), .0156, n=48), H)]
@@ -379,7 +395,7 @@ def head(b, h, tol, keep):
 
 asm('heads_r', 'Rear cylinder head', 'The head over cylinders 1, 3 and 5, with its valves, springs, lifters and shims.', unit=True)
 asm('heads_f', 'Front cylinder head', 'The head over cylinders 2, 4 and 6, with its valves, springs, lifters and shims.', unit=True)
-QH = dict(h=.0032, tol=.0005, keep=20000)
+QH = dict(h=.0024, keep=42000)
 
 # ---- small pieces ----
 

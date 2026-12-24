@@ -111,7 +111,7 @@ rodm = rodf ^ (slab(0, .0215, 2 * RW) + slab(.0215, .20, 2 * RW, .06))
 rodm += letters('T8', .0058, .0010).transform(np.column_stack([[0, 0, 1], [1, 0, 0], [0, 1, 0], [-.0029, .0023, q0(.0505)]]))      # the mould mark that faces the timing end
 rodm -= U(big, cbore((0, -.0102, 0), (0, .0102, 0), .0123, .0005, 56), turn([(0, .008), (.0015, .008), (.0015, .0150), (.0026, .0164), (.0026, .0180), (0, .0180)], n=20), notch(1), [cyl((s * BX, KY, q0(-.001)), (s * BX, KY, q0(.0066)), .00208, n=20) for s in (-1, 1)],
           rhull([(.0100, RW, q0(.0240)), (.0130, RW, q0(.0310))], .0014, 8),                                              # slot that lets oil spray toward the bore
-          [tapped(.009, .0160, .001, 14).rotate([180, 0, 0]).translate([s * BX, 0, q0(.0076)]) + cyl((s * BX, 0, q0(-.001)), (s * BX, 0, q0(.0078)), .0046, n=28) for s in (-1, 1)])
+          [tap(.009, .0160, 14, .001).rotate([180, 0, 0]).translate([s * BX, 0, q0(.0076)]) + cyl((s * BX, 0, q0(-.001)), (s * BX, 0, q0(.0078)), .0046, n=28) for s in (-1, 1)])
 ring_ = lambda z, r: cyl((0, -.05, q0(z)), (0, .05, q0(z)), r, n=72)
 raw, cutm = split(rodm, slab(.0004, .1300, 2 * RW - .0007, .0410) + slab(.1300, .20, .0200) - ring_(0, RB + .0006) - ring_(ROD, .0129))
 rod = [(raw, 'oiled_dark'), (cutm, 'machined')]
@@ -164,7 +164,7 @@ def fill(a, x, n1):
     part('rod_bearing_upper', 'Rod bearing, upper half', SHELL_, at=U1((0, 0, q0(0))), out=D(0, 0, -.0850), fits='rod', **k, fn='Thin aluminum-faced shell. An oil film keeps it from touching the crank pin.',
          note='Wall thickness 1.49 mm is Toyota’s (four sizes, 1.484 to 1.496). It has no groove. Width is by eye.')
     L('rod_bearing_lower' + x, 'Rod bearing, lower half', a, same='rod_bearing_upper', book='pistons/rod_bearing_lower', at=U1((0, 0, q0(0)), rot('x', 180)), out=D(0, 0, -.0930), fits='rod_cap' + x, src='der', **k, fn='The same shell as the upper half, seated in the cap.', note='Wall thickness 1.49 mm is Toyota’s. Width is by eye.')
-    part('rod_bolt', 'Rod cap bolt', bolt, 'dark_steel', at=[U1((s * BX, 0, q0(-BZ)), z=(0, 0, -1), q=(1, 0, 0)) for s in (-1, 1)], out=.1720, thread=(.009, .001, .0120), fits='rod', **k,
+    part('rod_bolt', 'Rod cap bolt', bolt, 'dark_steel', at=[U1((s * BX, 0, q0(-BZ)), z=(0, 0, -1), q=(-1, 0, 0)) for s in (-1, 1)], out=.1720, thread=(.009, .001, .0120), fits='rod', **k,
          fn='Stretches slightly when tightened, which keeps the clamp force even.', note='The narrow part is 7.25 mm (book 7.2 to 7.3, limit 7.0). Length, twelve-point head and the 12 mm of thread are scaled from Toyota’s section drawing (NCF209E EG-52, good to about 1.5 mm); no page prints them. The 1.0 mm pitch is by eye.')
 
     s = lambda p, *q, **k: step(a, [(i + x) if isinstance(i, str) else (i[0] + x, i[1]) for i in ([p] if isinstance(p, str) else p)], *q, **k)

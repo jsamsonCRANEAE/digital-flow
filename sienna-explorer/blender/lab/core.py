@@ -2,6 +2,9 @@
 import kit
 from kit import *
 import engine as e
+import hashlib
+import os
+from cast import _DIR as CASTS
 
 ENG = xf((float(e.XC), float(e.SHIFT[1]), float(e.ZC)))      # origin on the crank axis; y runs from the clutch end (about 0) to the timing end (about .44)
 bank_of, A, O = e.bank_of, e.A, e.O                          # rear bank +1 (1-3-5), front bank -1 (2-4-6); A along the bore, O toward the exhaust side
@@ -133,6 +136,36 @@ STRAP = (.0200, .2634, -.0628)                                # face of a small 
 PORT = (-.1243, .0202)                                        # oil passage from the pump into the block, with the O-ring round it
 CKS = V(math.cos(math.radians(205)), 0, math.sin(math.radians(205)))      # crank sensor: the way it points away from the crank
 CKS_Y, WHEEL = .4130 + TDY, .0412                                   # its plane, and the radius of the toothed wheel it reads
+
+
+def poured(s, h, n):
+    """The casting s, worked out on a grid of size h, with about n triangles. Points near an edge are moved onto it, so edges run straight instead of in steps. The result is kept on disk."""
+    m = cast(s, h=h, tol=2e-5)
+    w = m.to_mesh64()
+    v, t = np.array(w.vert_properties)[:, :3], np.array(w.tri_verts)
+    path = os.path.join(CASTS, hashlib.sha1(b'poured1' + v.tobytes() + t.tobytes()).hexdigest()[:16] + '.npz')
+    if os.path.exists(path):
+        q = np.load(path)
+        return e.thin(solid(q['v'], q['t']), n)
+    E = np.vstack([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]])
+    slope = lambda v, d: np.column_stack([s(v + a) - s(v - a) for a in np.eye(3) * d]) / (2 * d)
+    for _ in range(2):
+        E = E[np.linalg.norm(v[E[:, 0]] - v[E[:, 1]], axis=1) < 1.7 * h]
+        g = slope(v, h * .1)
+        g /= np.maximum(np.linalg.norm(g, axis=1), 1e-12)[:, None]
+        a, b = np.einsum('ni,nj->nij', g, g), g * np.einsum('ni,ni->n', g, v)[:, None]      # the plane of the surface at each point
+        a_, b_ = a.copy(), b.copy()
+        np.add.at(a_, E[:, 0], a[E[:, 1]])
+        np.add.at(b_, E[:, 0], b[E[:, 1]])
+        c = 1. + np.bincount(E[:, 0], minlength=len(v))
+        d = np.linalg.solve(a_ / c[:, None, None] + np.eye(3) * .08, (b_ / c[:, None] + .08 * v)[..., None])[..., 0] - v      # where the planes round it meet
+        v = v + d * np.minimum(1, .5 * h / np.maximum(np.linalg.norm(d, axis=1), 1e-12))[:, None]
+    f, g = s(v), slope(v, h * .1)
+    v = v - np.clip(f, -h * .2, h * .2)[:, None] * g / np.maximum(np.einsum('ij,ij->i', g, g), .25)[:, None]
+    tmp = f'{path}.{os.getpid()}.npz'
+    np.savez(tmp, v=v, t=t)
+    os.replace(tmp, path)
+    return e.thin(solid(v, t), n)
 
 
 def tap(d, deep, n=None, p=None):
