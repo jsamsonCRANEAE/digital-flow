@@ -145,7 +145,7 @@ def smooth(pts, n=3, lim=.0080):
     return outline(p)
 
 
-def pan(cs, back, front, *more, keep=5000):
+def pan(cs, back, front, *more, keep=40000):
     """A molded cover: front plate with rounded edges and a wall 2.2 mm thick behind its rim. more: raised parts of the front."""
     f = join(splate(poly(cs), back - .010, front, 'xz', .0036), *more, k=.0016)
     m = e.thin(cast(f, h=.0019, tol=.00025), keep).trim_by_plane([0, 1, 0], back)
@@ -162,14 +162,15 @@ P0, P1 = .4240, .4262                                          # rear cover plat
 WALLY, TOP = .4303, .4650                                      # where the upper cover stands on the rear one, and the back of its front plate
 EDGE = smooth(OUT3)
 out3 = soft(add(EDGE, [circ(x, z, .0080, 28) for x, z in EAR2]), .0025)
-holes3 = [circ(*CAMC[b], .0262, 72) for b in (1, -1)] + [circ(*ID2[:2], .0215, 56)]
+OVAL = hull2((ID2[0], ID2[1] + .0029, .0193), (ID2[0], ID2[1] - .0029, .0193))      # middle line of the rubber strip round the idler: 133 mm long, a little higher than wide
+holes3 = [circ(*CAMC[b], .0262, 72) for b in (1, -1)] + [off(OVAL, -.0023)]
 slot = lambda y0=BY0 - .0006, y1=BY1 + .0024: ext(off(core_, .0050) - off(core_, -.0075), y0, y1)      # way through for the belt
 c3bolts = [vp3[[0, 2]] for b in (1, -1) for t, s in COV3[b] for vp3 in [bk(b, s, t, 0)]]
 rib = lambda q, h, w=.0012: ext(soft(outline(PX_(q)), .002) - off(soft(outline(PX_(q)), .002), -w), P1 - .0002, P1 + h)
 plate_ = add(out3, [soft(add(CS.square([.0130, .0420], True).translate([x, z - .0140]), circ(x, z, .0065)), .002) for x, z in TABS]) - add(holes3)
 wall3 = out3 - off(out3, -.0022)
 rings = add([circ(*CAMC[b], r + .0014, 96) - circ(*CAMC[b], r, 96) for b in (1, -1) for r in (.0445, .0690)]) ^ off(out3, -.0010)       # the round steps about each camshaft
-c3 = ext(plate_, P0, P1) + ext(wall3, P0, WALLY - .0010) + ext(add([circ(*CAMC[b], .0284, 72) for b in (1, -1)], circ(*ID2[:2], .0235, 56)) - add(holes3), P0, P1 + .0014) + U([cy(x, z, P0, .4338, .0078, 28) for x, z in EAR2]) + ext(rings, P0, P1 + .0009)
+c3 = ext(plate_, P0, P1) + ext(wall3, P0, WALLY - .0010) + ext(add([circ(*CAMC[b], .0284, 72) for b in (1, -1)], off(OVAL, -.0003)) - add(holes3), P0, P1 + .0014) + U([cy(x, z, P0, .4338, .0078, 28) for x, z in EAR2]) + ext(rings, P0, P1 + .0009)
 c3 += U([rib(q, .0016) for q in ([(290, 1300), (298, 1278), (420, 1345), (428, 1360), (418, 1374), (295, 1312)], [(275, 1345), (285, 1328), (378, 1378), (385, 1390), (372, 1398), (280, 1352)], [(250, 1385), (262, 1370), (312, 1395), (335, 1402), (350, 1420), (340, 1437), (322, 1435), (305, 1418)], [(650, 1277), (722, 1277), (738, 1340), (722, 1385), (728, 1430), (664, 1424), (620, 1404), (606, 1330)])])
 c3 += U([cy(x, z, .42303, P1 + .0004, .0088, 32) for x, z in c3bolts])
 c3 -= U(slot(BY0 - .0017), [cy(x, z, .42, .44, .0034, 18) for x, z in c3bolts], [cy(x, z, P1 + .0004, .4268 + .0010, .0092, 32) for x, z in c3bolts], [cy(x, z, .42, .44, .0040, 20) for x, z in EAR2], [cy(x, z, .42, .44, .0033, 18) for x, z in TABS])
@@ -181,20 +182,24 @@ PF, PB = .4288, .4272                                          # front and back 
 panel, tab_ = soft(PANEL, .0015), soft(add(CS.square([.0130, .0420], True).translate([TABS[1][0], TABS[1][1] - .0140]), circ(*TABS[1], .0065)), .002)
 c3 = c3 - ext(add(panel, tab_), .42, PB) + ext(add(panel ^ out3, tab_ - circ(*TABS[1], .0033, 18)), PB, PF) + ext((off(panel, .0016) - panel) ^ out3, P0, PF) + cy(*EAR2[1], P0, PF, .0078, 28) - cy(*EAR2[1], .42, .44, .0040, 20)
 nuts = U([cy(x, z, P0 + .0004, .4340, .0040, 20) - screwhole((x, .4340, z), (0, 1, 0), .006, .0090) for x, z in EAR2])
-lowe = soft(outline(PX_([(704, 1474), (668, 1450), (658, 1433), (575, 1390), (563, 1370), (547, 1361), (488, 1361), (474, 1382), (465, 1395), (407, 1425), (391, 1441), (364, 1461), (357, 1497), (365, 1501), (372, 1467), (398, 1448), (412, 1434), (471, 1403), (481, 1387), (492, 1370), (543, 1370), (557, 1379), (569, 1398), (652, 1441), (662, 1458), (699, 1481)])), .0004)
-pads = U(ext(add([circ(*CAMC[b], .0290, 72) - circ(*CAMC[b], .0264, 72) for b in (1, -1)]), .4231, P0))
+# Toyota's four kinds of rubber strip on the back (RM917E 14-25): D along the lower edge, E round each camshaft, F round the idler, G an arc beside the right camshaft
+way_d = PX_([(720, 1474), (704, 1474), (668, 1450), (658, 1433), (575, 1390), (563, 1370), (547, 1361), (488, 1361), (474, 1382), (465, 1395), (407, 1425), (391, 1441), (364, 1461), (357, 1497), (345, 1524)])
+strip = {'D': add([hull2((*a, .0105), (*c, .0105)) for a, c in zip(way_d, way_d[1:])]) ^ (off(out3, -.0006) - off(out3, -.0080)), 'E': add([circ(*CAMC[b], .0311, 72) - circ(*CAMC[b], .02625, 72) for b in (1, -1)]),
+         'F': off(OVAL, .0023) - off(OVAL, -.0023), 'G': (circ(*CAMC[1], .0614, 96) - circ(*CAMC[1], .0554, 96)) ^ CS([[tuple(np.add(CAMC[1], q)) for q in ((0, 0), *[(.1 * math.cos(math.radians(a)), .1 * math.sin(math.radians(a))) for a in (162.4, 198, 232.9)])]])}
+strip = {q: (c ^ plate_) - add([circ(x, z, .0050) for x, z in c3bolts]) for q, c in strip.items()}
+pads = U([ext(c, .4231, P0) for c in strip.values()]) - slot(.42) - TIP_
 L('timing_cover_3', 'Rear timing cover', 'timing', [(c3.simplify(3e-5), 'plastic'), (nuts, 'steel'), (pads, 'rubber')], ENG, out=(0, .0420, 0), book='timing/cover_3', src='der', fn='Closes the belt drive toward the engine and keeps oil and grit off the belt. A notch over each camshaft pulley is the timing mark.',
-  note='Outline, openings, five screw places of the upper cover and the raised frames are traced from Toyota’s front view (RM917E 14-26), scaled on the distance between the camshafts. The panel at the top that steps forward is traced from Toyota’s rear view (RM917E 14-25). The places of its own six bolts come from RM1088E 14-10, good to about 7 mm. All depths and the rings round the camshafts are by eye.')
+  note='Outline, openings, five screw places of the upper cover and the raised frames are traced from Toyota’s front view (RM917E 14-26), scaled on the distance between the camshafts. The panel at the top that steps forward is traced from Toyota’s rear view (RM917E 14-25). The places of its own six bolts come from RM1088E 14-10, good to about 7 mm. The rubber strips have Toyota’s lengths (14-25): 180 mm round each camshaft, 133 mm round the idler and the 72 mm arc; the one along the lower edge, 335 mm in the book, comes out about 320 mm on the traced edge. All depths and the rings round the camshafts are by eye.')
 L('timing_cover_3_bolt', 'Rear cover bolt', 'timing', [(screwbolt(.006, .0150, n=12), 'dark_steel')], [to_front(x, z, P1 + .0004) for x, z in c3bolts], out=.0560, thread=(.006, .001, .0115), book='timing/cover_3_bolt', src='est', fn='Six hold the rear cover to the heads.', note='The count and 8.5 N·m are Toyota’s; the places come from RM1088E 14-10, good to about 7 mm. Size by eye.')
 
 dip = [hull2((x, z, .0098), (x + q * .004, z + .034, .0170)) for (x, z), q in zip(EAR2[1:3], (1, -1))]      # the upper cover dips round its two middle screws
 face2 = soft(off(smooth(OUT3[1:12] + PX_([(970, 1250), (970, 1290)]) + OUT3[18:44] + PX_([(62, 1262), (62, 1240)]) + OUT3[-1:]), -.0004) - add(dip, [circ(*EAR2[i], .0098) for i in (0, 3, 4)]), .0030)
 ears2 = (add([hull2((x, z, .0078), (x + dx, z + dz, .0100)) for (x, z), (dx, dz) in zip(EAR2, ((-.012, 0), (0, -.012), (0, -.012), (.012, 0), (-.006, .012)))], [d ^ off(EDGE, -.0004) for d in dip])) - off(face2, -.0010)
-c2 = pan(face2, WALLY, TOP + .0022, splate(poly(max((CS([p]) for p in off(face2, -.0085).to_polygons()), key=lambda c: c.area())), TOP - .004, TOP + .0034, 'xz', .0014), *[disk(*CAMC[b], .0575, TOP - .004, TOP + .0056) for b in (1, -1)], keep=9000)
+c2 = pan(face2, WALLY, TOP + .0022, splate(poly(max((CS([p]) for p in off(face2, -.0085).to_polygons()), key=lambda c: c.area())), TOP - .004, TOP + .0034, 'xz', .0014), *[disk(*CAMC[b], .0575, TOP - .004, TOP + .0056) for b in (1, -1)], keep=60000)
 c2 -= U([fy([(0, .4), (.0530, .4), (.0530, TOP + .0030), (0, TOP + .0030)], *CAMC[b], 72) for b in (1, -1)])
 c2 += ext(ears2, .4343, .4371) + ext((off(face2, .0014) - off(face2, -.0010)) - add([circ(x, z, .0082, 28) for x, z in EAR2]), WALLY, WALLY + .0026)
 c2 -= U(slot(), TIP_, [cy(x, z, .42, .45, .0034, 18) for x, z in EAR2])
-L('timing_cover_2', 'Upper timing cover', 'timing', [(c2.simplify(3e-5), 'plastic'), (ext(face2 - off(face2, -.0022), WALLY - .0010, WALLY) - slot(), 'rubber')], ENG, out=(0, .2500, 0), book='timing/cover_2', src='der', fn='Keeps dirt and water off the belt and the camshaft pulleys.',
+L('timing_cover_2', 'Upper timing cover', 'timing', [(c2.simplify(3e-5).refine_to_length(.012), 'plastic'), (ext(face2 - off(face2, -.0022), WALLY - .0010, WALLY) - slot(), 'rubber')], ENG, out=(0, .2500, 0), book='timing/cover_2', src='der', fn='Keeps dirt and water off the belt and the camshaft pulleys.',
   note='Follows the outline and the five screws that Toyota draws on the rear cover, and the two round bulges and dips of RM1088E 14-8. The space between it and the lower cover is filled by the engine mounting bracket. Depth and wall are by eye.')
 L('timing_cover_2_bolt', 'Upper cover bolt', 'timing', [(screwbolt(.006, .0120, threaded=.0105, n=12), 'dark_steel')], [to_front(x, z, .4371) for x, z in EAR2], out=.2900, thread=(.006, .001, .0090), book='timing/cover_2_bolt', src='est', fn='Five hold the upper cover.', note='The count is from the 3.3 liter engine, 8.5 N·m from the 3.0 liter one. Size by eye.')
 OUT1 = [(.0495 * math.cos(a), .0495 * math.sin(a)) for a in np.radians(np.linspace(140, 372, 40))] + [(.0797, .0470), (.1109, .0673), (.1089, .0920), (.1226, .1195), (.1095, .1300), (.0560, .1300), (.0200, .1240), (-.0480, .1240), (-.0540, .1100), (-.0532, .0924), (-.0400, .0646), (-.0372, .0525)]
@@ -206,7 +211,7 @@ c1 = pan(face1, .4303, TOP + .0022, disk(0, 0, .0345, TOP - .004, TOP + .0027), 
 c1 += U([box((r * math.sin(q), TOP + .0023, r * math.cos(q)), (.0008, .0010, .0060 if i % 2 == 0 else .0036), rot('y', math.degrees(q))) for r in (.0375,) for i, q in enumerate(np.radians([-15, -10, -5, 0, 5, 10, 15]))])
 c1 -= U(cy(0, 0, .4, .5, .0300, 72), box((-.0450, .4250, -.0205), (.0220, .0300, .0240)),       # hole for the crank, room for its sensor
          [cy(x, z, .42, .44, .0034, 18) for x, z in EAR1], put(cyl((0, 0, .05), (0, 0, .11), .0172, n=40), TC), ext(CS.square([.30, .05]).translate([-.15, .1190]), .42, TOP - .0001), slot())
-L('timing_cover_1', 'Lower timing cover', 'timing', [(c1.simplify(3e-5), 'plastic')], ENG, out=(0, .2500, 0), book='timing/cover_1', src='der', fn='Shallow pan round the crankshaft. Its scale shows the ignition timing.', note='Its edge follows the wall round the belt on the oil pump, traced from RM1088E 14-23. Depth, bolt count and the scale are by eye.')
+L('timing_cover_1', 'Lower timing cover', 'timing', [(c1.simplify(3e-5).refine_to_length(.012), 'plastic')], ENG, out=(0, .2500, 0), book='timing/cover_1', src='der', fn='Shallow pan round the crankshaft. Its scale shows the ignition timing.', note='Its edge follows the wall round the belt on the oil pump, traced from RM1088E 14-23. Depth, bolt count and the scale are by eye.')
 L('timing_cover_1_bolt', 'Lower cover bolt', 'timing', [(screwbolt(.006, .0200, threaded=.0120, n=12), 'dark_steel')], [to_front(x, z, .4333) for x, z in EAR1], out=.2900, thread=(.006, .001, .0085), book='timing/cover_1', src='est', fn='Holds the lower cover to the oil pump.', note='8.5 N·m is Toyota’s. The count is not in the book; two are shown.')
 bx, bz = COVER1[1]
 an = math.degrees(math.atan2(bz, bx))

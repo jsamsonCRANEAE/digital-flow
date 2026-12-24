@@ -40,7 +40,7 @@ def gear_outline(shrink):
     return CS([[(r * math.cos(a + 2 * math.pi * i / NT), r * math.sin(a + 2 * math.pi * i / NT)) for i in range(NT) for r, a in tooth]])
 
 
-def gear(z0, z1, hand, half=False, shrink=.00004):
+def gear(z0, z1, hand, half=False, shrink=.000025):
     """Helical gear from z0 to z1; the teeth line up with +x at z = 0."""
     turned = lambda z: math.degrees(hand * HELIX * z)
     m = gear_outline(shrink).extrude(z1 - z0, 6, turned(z1 - z0)).rotate([0, 0, turned(z0) + (180 / NT if half else 0)]).translate([0, 0, z0])
@@ -112,7 +112,7 @@ def cam(b, k):
         cuts = [turn([(0, a - .0200), (.0052, a - .0200), (.0052, a - .0016), (.0066, a + .0002), (0, a + .0002)], n=28, **YY)] + [q for s in (-.0060, .0060) for q in (groove_(js[3] + s), cyl((0, js[3] + s, 0), (0, js[3] + s, .02), .0022, n=16))] + oil_in(b)
         js = js[:3] + js[4:]
     else:
-        z, pn = js[4] - .0095, vd(b, (0, 0, .0148))            # the pin of the pulley stands straight up
+        z, pn = js[4] - .0088, vd(b, (0, 0, .0148))            # the rear end stays 0.7 mm off the closed end of its bore; the pin of the pulley stands straight up
         rough += [bar((GY(b) - .0040, y0 - .0025, SHAFT_)), cyl((0, js[4] + .0088, 0), (0, js[4] + .0106, 0), .0125, n=40)]      # and the neck between the last journal and the gear
         mach += [jour(z, js[4] + .0092), bar((y0 - .0030, y0 - p, .0160)), cyl((pn[0], NOSE - .010, pn[2]), (pn[0], NOSE + .0045, pn[2]), .0030, n=20)]
         mach += [turn([(0, y1 + p), (LAND - .0004, y1 + p), (LAND, y1 + p + .0004), (LAND, NOSE - .0010), (LAND - .0010, NOSE), (.0105, NOSE), (.0105, NOSE + .0025), (.0099, NOSE + .0031), (0, NOSE + .0031)], n=72, **YY)]
@@ -171,7 +171,7 @@ def front_cap(b):
     f = join(meet(scyl((0, y0, 0), (0, .0110, 0), JR_ + .0075, e=.0014), slab, k=.0005), meet(scyl((0, y1 - .0040, 0), (0, yf + .002, 0), .0304, e=.0010), slab, k=.0005),
              [scyl((s * CAPB, 0, -.002), (s * CAPB, 0, .0135), .0090, e=.001) for s in (1, -1)], [sbox((s * .0190, .0015, .0035), (.0200, .0200, .0110), .002) for s in (1, -1)], k=.0030)
     f = cut(f, [scyl((s * CAPB, 0, .0135), (s * CAPB, 0, .05), .0092) for s in (1, -1)], k=.0010)
-    m = e.thin(cast(f, h=.0012, tol=.00015), 2600).trim_by_plane([0, 0, 1], .00002).trim_by_plane([0, -1, 0], -yf + .0002)
+    m = e.thin(cast(f, h=.0012, tol=.00015), 2600).trim_by_plane([0, 0, 1], .00002).trim_by_plane([0, -1, 0], -yf + .0002).trim_by_plane([0, 1, 0], THRUST(b, CEX)[0] - JEX[b][0])      # the rear face takes the thrust of the camshaft
     m += letters('E', .0052, .0008).transform(np.column_stack([[0, 1, 0], [-1, 0, 0], [0, 0, 1], [.0026, -.0040, JR_ + .0069]]))
     return finish(m, .0120, [cyl((0, y1, 0), (0, .03, 0), .0250, n=72)], [cyl((0, y1 - .0004, 0), (0, .03, 0), .0254, n=72), box((0, yf + .0045, .02), (.1, .01, .06))])
 
@@ -204,7 +204,7 @@ def fill_cams(b):
     part('cam_ex', f'{w} bank exhaust camshaft', lambda: cam(b, 1), ctr(1), book='cam_ex_' + sd, fits='cap_ex cap_front_ex sub_gear gear_spring', shared=False, out=.0400, fn='Opens the exhaust valves of three cylinders. The timing belt drives it at half the speed of the crankshaft.',
          note=jn + '42.01 mm (book 41.96 to 42.06)' + end + 'front end are by eye. The 40 teeth of the gear are counted on Toyota’s drawing. Valve timing, measured on this camshaft: the valves open 45.5 degrees before the bottom and close 1.5 after the top; Toyota prints 46 and 2 (NCF209E EG-47, engine without VVT-i). The half degree left over is the first 0.01 mm of lift, the least that was measured. The lift of 7.51 mm follows from the lobe height and a round part of 17.1 mm radius, which is by eye.')
     part('gear_spring', 'Sub-gear spring', [(RING, 'steel')], G, out=back_(.0350), flex='cam_ex', src='est', fits='cam_ex sub_gear', fn='An open ring between the two gears. It pushes the sub-gear round until no play is left.', note='Shape from Toyota’s drawing, sizes by eye.')
-    part('sub_gear', 'Camshaft sub-gear', [(SUB, 'steel')], G, out=back_(.0550), fits='cam_ex', fn='Second half of a gear cut in two. Pushed by its spring, it keeps the teeth from rattling.', note='40 teeth, three holes for the turning tool and one for the service bolt, as in Toyota’s drawing. The size follows from the distance between the camshafts; width and hub are by eye.')
+    part('sub_gear', 'Camshaft sub-gear', [(SUB, 'steel')], G, out=back_(.0550), fits='cam_ex', fn='Second half of a gear cut in two. Pushed by its spring, it keeps the teeth from rattling.', note='40 teeth, three holes for the turning tool and one for the service bolt, as in Toyota’s drawing. The size follows from the distance between the camshafts; width and hub are by eye. The play between the teeth is 0.15 mm (book 0.020 to 0.200).')
     part('cam_wave_washer', 'Wave washer', [(WAVE, 'steel')], G @ xf((0, 0, .01645)), book='wave_washer', out=back_(.0800), fits='cam_ex sub_gear', src='est', fn='Presses the sub-gear lightly against the main gear.', note='Shape from Toyota’s drawing, sizes by eye.')
     part('cam_snap_ring', 'Sub-gear snap ring', [(CLIP, 'oiled_dark')], G @ xf((0, 0, .0187)), book='snap_ring', out=back_(.0950), flex='cam_ex', fits='cam_ex', src='est', fn='Holds the sub-gear on its hub.', note='Shape from Toyota’s drawing, sizes by eye.')
     part('cap_front_ex', 'Front bearing cap, exhaust', lambda: front_cap(b), ctr(1, JEX[b][0]), shared=False, out=.0850, fits='cam_ex cam_seal', fn='Holds the front end of the exhaust camshaft and half of its oil seal.', note='Stepped for the oil seal and marked E, as Toyota shows it. Its corners are sealed with sealant. Bore 27.000 mm for 0.033 mm clearance (book 0.025 to 0.062). The outside is by eye.')
@@ -278,7 +278,7 @@ mesh_up(__name__)
 
 
 def moves():
-    """Do the camshafts do their work? Each lobe opens its valve as far and as long as Toyota says, in the firing order, stays on the shim, and through two full turns no valve meets the piston or the valve beside it. Returns what is wrong."""
+    """Do the camshafts do their work? Each lobe opens its valve as far and as long as Toyota says, in the firing order, stays on the shim, and through two full turns no valve meets the piston or the valve beside it; every shaft lies free in its bearings with Toyota's end play. Returns what is wrong."""
     bad, phi = [], np.arange(0, 720, 1.)
     for b in (1, -1):
         for k, w, a0, a1 in ((1, 'exhaust', 134, 362), (-1, 'intake', 364, 592)):
@@ -296,4 +296,12 @@ def moves():
             for what, (g, p) in clear(n, late).items():
                 if g < .0004:
                     bad.append(f'cylinder {n}, intake {w}: only {g * 1000:.2f} mm between {what}, {p - 360:+.0f} degrees from the top')
+        x, one = '' if b > 0 else '_f', lambda i: U([m for m, _ in kit.geo_of(i)])
+        for i, caps in (('cam_ex', ('cap_ex', 'cap_front_ex')), ('cam_in', ('cap_in', 'cap_in_4'))):
+            T = np.linalg.inv(HF[b])
+            still = U([put(one(c + x), T @ q) for c in ('head', *caps) for q in kit.PIECE[c + x]['at']])
+            m = put(one(i + x), T @ kit.PIECE[i + x]['at'][0])
+            hits = {q: (m.translate([0, q, 0]) ^ still).volume() * 1e9 for q in (-.00005, -.00002, 0, .00002, .00005)}
+            if max(hits[q] for q in (-.00002, 0, .00002)) > .2 or min(hits[-.00005], hits[.00005]) < .2:
+                bad.append(f'{i + x}: no end play of 0.04 to 0.09 mm; metal shared when moved along: ' + ', '.join(f'{q * 1000:+.2f} mm {v:.1f} mm3' for q, v in hits.items()))
     return bad
