@@ -1,0 +1,1149 @@
+{
+ "steps": [
+  {
+   "id": "rive",
+   "name": "Split the board",
+   "kanji": "割",
+   "lead": "A split follows the fibres. A saw does not. That is why some of the finest tops start with a wedge instead of a blade. If you buy your wood sawn, read this anyway: it shows you what to look for.",
+   "books": [
+    {
+     "img": "split",
+     "cap": "Set the blade along a ray, on the middle. Strike, let the crack run, then halve the half.",
+     "alt": "A splitting knife is driven into an upright spruce bolt until it opens into two halves"
+    }
+   ],
+   "tools": [
+    "Bamboo-splitting nata or a froe, about 220 mm",
+    "Wooden maul, about 0.9 kg",
+    "A stump to work on",
+    "Kanna or jack plane, to flatten the split faces"
+   ],
+   "method": [
+    {
+     "do": "Choose a straight spruce bolt, 560 mm long and at least 210 mm from bark side to heart side. No knots, no twist in the bark.",
+     "why": "",
+     "check": "You can see straight, even rings on both ends",
+     "b": "E",
+     "s": []
+    },
+    {
+     "do": "Read the end. The arcs are year rings. The fine pale lines that cross them are rays, and they point at the heart of the tree.",
+     "why": "Split along a ray and the rings stand upright in the board. That is quartersawn.",
+     "check": "You can lay a ruler along one ray from edge to edge",
+     "b": "E",
+     "s": []
+    },
+    {
+     "do": "Lay the blade along a ray, on the middle of the piece.",
+     "why": "Two equal halves bend equally, so the crack has no reason to run off to one side.",
+     "check": "Equal thickness on both sides of the blade",
+     "b": "E",
+     "s": []
+    },
+    {
+     "do": "Strike the back of the blade with the wooden maul. Follow the crack down, then lever it open.",
+     "why": "Frank Ford uses this same Japanese knife and a carver's mallet.",
+     "check": "The two halves come apart end to end",
+     "b": "S",
+     "s": [
+      "frank"
+     ]
+    },
+    {
+     "do": "Halve the half, always through its own middle, until you have boards a little over 12 mm.",
+     "why": "Two leaves of 5.4 mm and a 1.2 mm saw cut make 12 mm.",
+     "check": "At least 12 mm is left after both faces are planed flat",
+     "b": "C",
+     "s": []
+    },
+    {
+     "do": "Pencil a mark on the bark edge of every board.",
+     "why": "That edge will be the centre of the guitar, where straight fibres matter most.",
+     "check": "Marked before you plane anything",
+     "b": "S",
+     "s": [
+      "frank",
+      "billet"
+     ]
+    },
+    {
+     "do": "Stack the boards on sticks in the shop, and wait until their weight stops changing.",
+     "why": "",
+     "check": "Weight steady for 3 days, about 8.5% moisture at 45% humidity",
+     "b": "E",
+     "s": []
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Strength left when fibres slope 1 in 25",
+     "v": "96%",
+     "b": "S",
+     "s": [
+      "usda"
+     ]
+    },
+    {
+     "k": "1 in 15",
+     "v": "89%",
+     "b": "S",
+     "s": [
+      "usda"
+     ]
+    },
+    {
+     "k": "1 in 10",
+     "v": "81%",
+     "b": "S",
+     "s": [
+      "usda"
+     ]
+    },
+    {
+     "k": "Stiffness across the top, rings 5° off upright",
+     "v": "85%",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "10° off",
+     "v": "60%",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "20° off",
+     "v": "29%",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Best test for sloping fibres",
+     "v": "split a sample along a ray",
+     "b": "S",
+     "s": [
+      "usda"
+     ]
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The split runs out to one side.",
+     "fix": "It started off the middle, and the thin side bent more. Go back to the middle of whatever is left.",
+     "s": []
+    },
+    {
+     "see": "One half of a finished top looks darker, and they swap when you turn the guitar.",
+     "fix": "That is runout. The fibres dive through the plate. Split a sample from the offcut before you use the rest.",
+     "s": [
+      "frank"
+     ]
+    },
+    {
+     "see": "A sawn board shows no split face.",
+     "fix": "Split a small piece off its end and see how far the split drifts from the sawn face.",
+     "s": [
+      "reading",
+      "usda"
+     ]
+    }
+   ],
+   "care": "Stand the bolt on a stump, never between your feet. Keep your free hand on the handle, not near the blade. Wear eye protection."
+  },
+  {
+   "id": "resaw",
+   "name": "Saw it into leaves",
+   "kanji": "挽",
+   "lead": "One board becomes two thin leaves that mirror each other. We found no page on how guitar shops in Japan did this by hand, so this is the method Japanese carpenters use on any board. The top and the sides are sawn the same way.",
+   "books": [
+    {
+     "img": "gauge",
+     "cap": "Scribe the middle on all four edges, always from the same face. The V tells you later which way the leaves go.",
+     "alt": "A marking gauge scribes a line along the edge of a board"
+    },
+    {
+     "img": "resaw",
+     "cap": "Saw down from one corner, turn the board, saw from the other. Dark is sawn.",
+     "alt": "A wide saw cuts down through an upright board from alternate corners"
+    }
+   ],
+   "tools": [
+    "Ryoba saw, 300 mm blade, using the rip teeth",
+    "Marking gauge",
+    "Vice",
+    "Thin hardwood wedges",
+    "Dust mask"
+   ],
+   "method": [
+    {
+     "do": "Plane one face flat and both edges square to it.",
+     "why": "",
+     "check": "Straightedge and square show no light",
+     "b": "E",
+     "s": []
+    },
+    {
+     "do": "Gauge the middle on both edges and both ends, always from that one face.",
+     "why": "Two faces would give you two different middles.",
+     "check": "The line meets itself at every corner",
+     "b": "E",
+     "s": []
+    },
+    {
+     "do": "Draw a V across the end.",
+     "why": "",
+     "check": "You can put the leaves back in order without thinking",
+     "b": "S",
+     "s": [
+      "reading"
+     ]
+    },
+    {
+     "do": "Stand the board in the vice. Start at the near corner with your thumb as a guide, handle low, and saw the end and the near edge together.",
+     "why": "Both ends of the teeth are then on lines you can see.",
+     "check": "The cut sits on the waste side of the line on both",
+     "b": "S",
+     "s": [
+      "fww"
+     ]
+    },
+    {
+     "do": "When the teeth reach the far corner, stop. Turn the board round and saw from the other side.",
+     "why": "",
+     "check": "You are always sawing down a line in front of you",
+     "b": "S",
+     "s": [
+      "fww",
+      "km"
+     ]
+    },
+    {
+     "do": "Take long, light strokes. If the saw drifts, press its side gently. Do not twist it.",
+     "why": "A saw 100 mm wide in its own cut cannot turn tighter than a 2.5 m curve.",
+     "check": "Sawdust comes out along the whole stroke",
+     "b": "S",
+     "s": [
+      "fww"
+     ]
+    },
+    {
+     "do": "When the cut starts to grip the saw, tap a thin wedge into the top.",
+     "why": "",
+     "check": "The saw runs free again",
+     "b": "S",
+     "s": [
+      "fww"
+     ]
+    },
+    {
+     "do": "About half way, turn the board end for end and saw back to meet the first cut.",
+     "why": "",
+     "check": "The cuts meet, or pass each other and the leaves pull apart",
+     "b": "S",
+     "s": [
+      "km",
+      "fww"
+     ]
+    },
+    {
+     "do": "Keep the two leaves in the order they came off the saw. Stack them on sticks for a few days.",
+     "why": "Fresh leaves often cup as they let go of old stress.",
+     "check": "They have stopped moving",
+     "b": "S",
+     "s": [
+      "km"
+     ]
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Blade",
+     "v": "300 mm long, 95 to 105 mm deep",
+     "b": "S",
+     "s": [
+      "saw"
+     ]
+    },
+    {
+     "k": "Saw cut",
+     "v": "1.2 mm: 0.7 mm steel, 0.25 mm set each side",
+     "b": "S",
+     "s": [
+      "saw"
+     ]
+    },
+    {
+     "k": "Rip teeth",
+     "v": "3.5 to 6 mm apart",
+     "b": "S",
+     "s": [
+      "saw"
+     ]
+    },
+    {
+     "k": "Top: from a 12 mm board",
+     "v": "two leaves of 5.4 mm, before planing",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Sides: from an 8.5 mm board",
+     "v": "two leaves of 3.6 mm, before planing",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Sides, rough thickness builders use",
+     "v": "3 to 4 mm",
+     "b": "S",
+     "s": [
+      "rough"
+     ]
+    },
+    {
+     "k": "Side blank",
+     "v": "5 x 32 inches (127 x 813 mm)",
+     "b": "S",
+     "s": [
+      "sloane"
+     ]
+    },
+    {
+     "k": "Strokes for a spruce top board",
+     "v": "about 600, or 15 minutes of sawing",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Strokes for a rosewood side board",
+     "v": "about 1,000, or 25 minutes",
+     "b": "E",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "One leaf is thick at the far edge and thin near you.",
+     "fix": "You sawed past the far corner. Turn the board sooner.",
+     "s": [
+      "fww"
+     ]
+    },
+    {
+     "see": "There is a step where the cuts met.",
+     "fix": "Normal. Leave enough thickness to plane it out.",
+     "s": [
+      "fww"
+     ]
+    },
+    {
+     "see": "The saw sticks.",
+     "fix": "Wedge the cut. Do not force it.",
+     "s": [
+      "fww"
+     ]
+    }
+   ],
+   "care": "Clamp the board firmly and keep your free hand above the teeth. Rosewood dust can set off allergies: wear a mask and sweep up damp."
+  },
+  {
+   "id": "shoot",
+   "name": "Plane the seam",
+   "kanji": "削",
+   "lead": "The seam runs down the middle of the top, under the strings. It has to close by itself, with no clamp and no light. This is the most satisfying joint in the guitar.",
+   "books": [
+    {
+     "img": "book",
+     "cap": "Open the leaves like a book. The figure mirrors across the middle.",
+     "alt": "Two leaves open on a bench like the pages of a book"
+    },
+    {
+     "img": "shoot",
+     "cap": "Fold them shut and plane both edges at once. The plane lies on its side and is pulled toward you.",
+     "alt": "A Japanese plane on its side runs along a shooting board"
+    },
+    {
+     "img": "light_test",
+     "cap": "Hold the seam to the window. The gap here is drawn larger than life.",
+     "alt": "Two leaves held edge to edge against a paper window while the light between them closes"
+    }
+   ],
+   "tools": [
+    "Kanna with a long sole, very sharp",
+    "Shooting board: two flat boards, one on the other",
+    "Straightedge",
+    "A window",
+    "Low-tack tape"
+   ],
+   "method": [
+    {
+     "do": "Open the leaves like a book and put the marked bark edges together in the middle.",
+     "why": "",
+     "check": "The grain mirrors across the seam",
+     "b": "S",
+     "s": [
+      "frank",
+      "reading"
+     ]
+    },
+    {
+     "do": "Fold them shut again with those two edges side by side, just over the step of the shooting board. Hold them down with a batten.",
+     "why": "If the plane leans a little, one edge leans left and the other right. Opened out, the errors cancel.",
+     "check": "Nothing slides when you push the edge",
+     "b": "S",
+     "s": [
+      "join"
+     ]
+    },
+    {
+     "do": "Lay the plane on its side. Set the iron very fine.",
+     "why": "",
+     "check": "A shaving you can see through",
+     "b": "S",
+     "s": [
+      "join",
+      "edge"
+     ]
+    },
+    {
+     "do": "First take short strokes that stop a few inches before each end. Go on until the plane stops cutting.",
+     "why": "This leaves a tiny hollow, so the ends are sure to touch.",
+     "check": "It cuts nothing, though the iron is still set",
+     "b": "S",
+     "s": [
+      "edge"
+     ]
+    },
+    {
+     "do": "Then take full strokes from end to end. Press on the front of the plane as it starts, and on the back as it leaves.",
+     "why": "Press at the wrong end and the plane tips over the edge and rounds it.",
+     "check": "One unbroken shaving, the full length",
+     "b": "S",
+     "s": [
+      "edge"
+     ]
+    },
+    {
+     "do": "Tape the edges together at the top, middle and bottom. Hold the seam to the window.",
+     "why": "",
+     "check": "No light anywhere",
+     "b": "S",
+     "s": [
+      "edge"
+     ]
+    },
+    {
+     "do": "Lay a straightedge across both leaves.",
+     "why": "",
+     "check": "The faces lie flat, with no peak or valley at the seam",
+     "b": "S",
+     "s": [
+      "join"
+     ]
+    }
+   ],
+   "numbers": [
+    {
+     "k": "First shavings",
+     "v": "0.05 mm",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Last shavings",
+     "v": "0.02 mm",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Strongest glue lines are",
+     "v": "0.08 to 0.15 mm thick",
+     "b": "S",
+     "s": [
+      "usda"
+     ]
+    },
+    {
+     "k": "One edge at a time, plane leaning 1° each time",
+     "v": "the seam opens 0.16 mm on one face",
+     "b": "C",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "Light shows at both ends.",
+     "fix": "The edges are humped. Go back to short strokes in the middle.",
+     "s": [
+      "edge"
+     ]
+    },
+    {
+     "see": "Light shows in the middle only.",
+     "fix": "A few more full strokes. Some makers leave a very slight hollow on purpose. Others do not.",
+     "s": [
+      "edge"
+     ]
+    },
+    {
+     "see": "The edge tears.",
+     "fix": "Sharpen, close the mouth of the plane, or plane from the other end.",
+     "s": [
+      "edge"
+     ]
+    }
+   ],
+   "care": "Pull with both hands on the plane, and keep fingers off the edge being planed."
+  },
+  {
+   "id": "join",
+   "name": "Glue the seam",
+   "kanji": "矧",
+   "lead": "No wide clamps are needed. Two rows of tacks, a thin strip and a few weights do it. Lift the seam a little, trap the outer edges, then press the seam flat, and it squeezes itself shut.",
+   "books": [
+    {
+     "img": "press",
+     "cap": "The strip makes a low tent. Pull it out, press flat, add weight. The tent is drawn three times too tall.",
+     "alt": "Two leaves are pressed flat between two rows of tacks and weighted along the seam"
+    }
+   ],
+   "tools": [
+    "Flat backing board",
+    "Two rows of tacks or small nails",
+    "Strip, 6 mm thick",
+    "Greaseproof paper",
+    "Straight batten and weights",
+    "Hide glue or white wood glue"
+   ],
+   "method": [
+    {
+     "do": "Lay the leaves on the board with greaseproof paper under the seam. Drive a row of tacks along each outer edge.",
+     "why": "",
+     "check": "The leaves cannot slide outward",
+     "b": "S",
+     "s": [
+      "join"
+     ]
+    },
+    {
+     "do": "Lift the seam onto a 6 mm strip, and press the outer edges snug against the tacks.",
+     "why": "",
+     "check": "The leaves stand like a low tent",
+     "b": "S",
+     "s": [
+      "join"
+     ]
+    },
+    {
+     "do": "Rehearse with no glue. Pull the strip out and press the seam flat.",
+     "why": "",
+     "check": "It closes firmly. Too loose: use a thicker strip. Too tight: a thinner one",
+     "b": "S",
+     "s": [
+      "join"
+     ]
+    },
+    {
+     "do": "Open it, spread glue on one edge, and close it again.",
+     "why": "",
+     "check": "A thin, even bead along the whole seam",
+     "b": "S",
+     "s": [
+      "join"
+     ]
+    },
+    {
+     "do": "Cover the seam with paper, lay a batten on it, and add weights.",
+     "why": "Thin plates under this squeeze want to pop up. The weight stops them.",
+     "check": "The two faces are level at the seam",
+     "b": "S",
+     "s": [
+      "join"
+     ]
+    },
+    {
+     "do": "After about two hours pull one row of tacks. Leave it overnight.",
+     "why": "The wood can then shrink without pulling on the seam.",
+     "check": "Dry, and flat when lifted",
+     "b": "S",
+     "s": [
+      "join"
+     ]
+    },
+    {
+     "do": "Scrape off the glue. Then plane the plate to thickness before you cut any shape.",
+     "why": "",
+     "check": "Seam flush, and gone when you wet it",
+     "b": "S",
+     "s": [
+      "join"
+     ]
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Strip under the seam",
+     "v": "6 mm",
+     "b": "S",
+     "s": [
+      "join"
+     ]
+    },
+    {
+     "k": "Squeeze it gives",
+     "v": "about 0.2 MPa",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Loose plates pop up above",
+     "v": "about 0.1 MPa",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "To force shut a hollow of 0.1 mm",
+     "v": "about 0.1 MPa",
+     "b": "C",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The seam pops up when you press.",
+     "fix": "Put weight on the seam before you let go, or use a thinner strip.",
+     "s": [
+      "join"
+     ]
+    },
+    {
+     "see": "A line of light is still there when pressed.",
+     "fix": "Do not glue it. Go back to the plane.",
+     "s": []
+    },
+    {
+     "see": "The top is stuck to the board.",
+     "fix": "Paper goes under the seam and over it.",
+     "s": [
+      "join"
+     ]
+    }
+   ],
+   "care": "Count the tacks out when you pull them. One left in the board will scar the next top."
+  },
+  {
+   "id": "hole",
+   "name": "Cut the soundhole",
+   "kanji": "穴",
+   "lead": "Between the seam and this cut comes stage 3: inlay the rosette, then plane the plate to about 3 mm. Now a small knife on an arm walks round a pin. We found no page that describes cutting from both faces, so that advice is our own reasoning.",
+   "books": [
+    {
+     "img": "hole",
+     "cap": "Score the show face, turn the plate over on the same pin, and finish from the inside.",
+     "alt": "A circle cutter scores a soundhole, the plate turns over, and the cut is finished from the other face"
+    }
+   ],
+   "tools": [
+    "Circle cutter with a sharp blade, bought or home-made",
+    "Pin that fits its hole exactly",
+    "Flat board under the plate",
+    "Fine sandpaper on a round block"
+   ],
+   "method": [
+    {
+     "do": "Drill the pin hole on the centreline, 147.2 mm from the body edge.",
+     "why": "That is where our drawing puts the centre. Use your own plan if you follow another.",
+     "check": "The pin has no play at all",
+     "b": "E",
+     "s": []
+    },
+    {
+     "do": "Set the blade to a radius of 50 to 51 mm. Try it on scrap.",
+     "why": "A blade on an arm around a nail is all this tool is. Some builders make their own.",
+     "check": "100 to 102 mm across",
+     "b": "S",
+     "s": [
+      "cutter",
+      "cump"
+     ]
+    },
+    {
+     "do": "Score the show face with light turns.",
+     "why": "",
+     "check": "A clean groove at least 0.5 mm deep all round",
+     "b": "E",
+     "s": []
+    },
+    {
+     "do": "Turn the plate over onto the same pin and cut from the inside.",
+     "why": "The last fibres now break into a groove, not out of the surface you will look at.",
+     "check": "The two cuts meet and the plug drops",
+     "b": "E",
+     "s": []
+    },
+    {
+     "do": "Smooth the edge with fine paper on a round block.",
+     "why": "",
+     "check": "No fibres catch a fingertip",
+     "b": "E",
+     "s": []
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Depth of one light turn",
+     "v": "0.3 mm",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Plate at this point",
+     "v": "about 3 mm",
+     "b": "E",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "Splinters lift at the top and bottom of the hole.",
+     "fix": "There the blade crosses the grain. Take lighter turns, and always score both faces.",
+     "s": []
+    },
+    {
+     "see": "The two cuts do not meet.",
+     "fix": "The pin was loose, or the arm moved. Sand to the larger circle.",
+     "s": []
+    }
+   ],
+   "care": "The blade points down where you cannot see it. Keep your other hand outside the circle."
+  },
+  {
+   "id": "rim",
+   "name": "Saw the outline",
+   "kanji": "廻",
+   "lead": "A 3 mm spruce plate is strong along the grain and weak across it. The whole skill here is support: hold up both sides of the cut and it is easy. How to hold the plate is our own reasoning, because no page we could open describes it.",
+   "books": [
+    {
+     "img": "outline",
+     "cap": "The saw stands still in the notch with its handle below. You feed and turn the plate.",
+     "alt": "A plate turns in the notch of a board while a narrow saw cuts around a guitar outline"
+    }
+   ],
+   "tools": [
+    "Mawashibiki (keyhole saw) or a fret saw",
+    "Board with a V notch, clamped over the bench edge",
+    "Half template and a sharp pencil"
+   ],
+   "method": [
+    {
+     "do": "Trace the half template from the centreline, flip it, and trace the other half.",
+     "why": "",
+     "check": "Both halves meet at the neck and the tail",
+     "b": "E",
+     "s": []
+    },
+    {
+     "do": "Draw a second line outside the first, about 4 mm away.",
+     "why": "Sloane also draws a second line outside the outline and saws to that.",
+     "check": "It runs all the way round",
+     "b": "S",
+     "s": [
+      "sloane"
+     ]
+    },
+    {
+     "do": "Clamp the notched board so the notch hangs over the bench edge. Hold the saw upright in the notch, handle below.",
+     "why": "A pull saw cuts as you pull it down, and that presses the plate onto the board. From above, it would lift it.",
+     "check": "Wood supports the plate on both sides of the blade",
+     "b": "E",
+     "s": []
+    },
+    {
+     "do": "Feed the plate into the saw and turn it as you go. Keep the saw still.",
+     "why": "",
+     "check": "The cut follows the outer line",
+     "b": "E",
+     "s": []
+    },
+    {
+     "do": "Saw from the wide places toward the narrow ones. Stop, and come back from the other side.",
+     "why": "The fibres then run out into the waste.",
+     "check": "No fibres lifting ahead of the saw",
+     "b": "E",
+     "s": []
+    },
+    {
+     "do": "Hold up the waste for the last few centimetres.",
+     "why": "",
+     "check": "It comes away without tearing",
+     "b": "E",
+     "s": []
+    },
+    {
+     "do": "Leave the extra. Trim it flush after the plate is glued to the sides.",
+     "why": "",
+     "check": "3 to 5 mm of overhang all round",
+     "b": "E",
+     "s": []
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Outside the line",
+     "v": "3 to 5 mm",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Tightest curve in this outline",
+     "v": "56 mm radius",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Tightest curve a wide ryoba can saw",
+     "v": "2.5 m radius",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "An unsupported plate splits at the saw under",
+     "v": "about 8 newtons, less than the weight of a litre of milk",
+     "b": "C",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "A split runs in along the grain.",
+     "fix": "The plate was hanging. If it stops outside the line, carry on with support. If not, glue it at once and tape it flat.",
+     "s": []
+    },
+    {
+     "see": "The cut is inside the line.",
+     "fix": "Stop. A gap at the rim cannot be hidden by the binding if it is wider than the binding.",
+     "s": []
+    }
+   ],
+   "care": "Your feeding hand is close to a moving blade. Keep it to the side of the cut, never in front."
+  },
+  {
+   "id": "pair",
+   "name": "Shape the two sides",
+   "kanji": "側",
+   "lead": "The front of the guitar is nearly flat and the back is a dome, so one long edge of each side is straight and the other is curved. A straight taper is the common mistake. On this guitar it would leave the waist 4.5 mm too shallow.",
+   "books": [
+    {
+     "img": "pair",
+     "cap": "Turn one leaf over about its long edge. Now they are a left and a right.",
+     "alt": "Two rosewood leaves open like a book so their figure mirrors"
+    },
+    {
+     "img": "side_saw",
+     "cap": "Tape them together and saw outside the curved line in short straight cuts. The top edge is never sawn.",
+     "alt": "A wide saw cuts along a gently curved line on a long rosewood blank"
+    },
+    {
+     "img": "bend",
+     "cap": "Bent to shape, that curved edge meets the domed back all the way round.",
+     "alt": "A flat strip bends into the shape of half a guitar body"
+    }
+   ],
+   "tools": [
+    "Ryoba saw",
+    "Kanna or block plane",
+    "Low-tack tape",
+    "White pencil",
+    "Card or thin plywood for a template"
+   ],
+   "method": [
+    {
+     "do": "Open the two leaves like a book. Mark both: outside, top edge, neck end.",
+     "why": "It is easy to make two left sides.",
+     "check": "The figure mirrors, and the marks mirror",
+     "b": "S",
+     "s": [
+      "pair"
+     ]
+    },
+    {
+     "do": "Plane both leaves to bending thickness while they are still flat and parallel.",
+     "why": "",
+     "check": "2.0 to 2.2 mm, even within 0.1 mm",
+     "b": "S",
+     "s": [
+      "pair"
+     ]
+    },
+    {
+     "do": "Plane the top edge of each one straight.",
+     "why": "",
+     "check": "No light when the two edges are held together",
+     "b": "S",
+     "s": [
+      "side",
+      "cump"
+     ]
+    },
+    {
+     "do": "Check the length with a tape round the half template. Leave 13 to 19 mm spare at each end.",
+     "why": "",
+     "check": "At least 780 mm long for this body",
+     "b": "S",
+     "s": [
+      "pair"
+     ]
+    },
+    {
+     "do": "Make a template from the table below. Lay it along the straight edge and trace the curve on the back edge only.",
+     "why": "\"Not a straight taper. Higher at the waist due to the back radius,\" as one builder puts it.",
+     "check": "Deepest at the tail, and still high at the waist",
+     "b": "S",
+     "s": [
+      "side"
+     ]
+    },
+    {
+     "do": "Close the book, tape the pair together, and saw about 1 mm outside the line in six to ten straight cuts.",
+     "why": "A wide saw cannot turn, but the curve is so gentle that short straight cuts follow it.",
+     "check": "The line is still there from end to end",
+     "b": "E",
+     "s": []
+    },
+    {
+     "do": "Plane down to the line, from the high places toward the low ones.",
+     "why": "",
+     "check": "Smooth to a fingertip, line just showing",
+     "b": "S",
+     "s": [
+      "dish"
+     ]
+    },
+    {
+     "do": "Mark the waist on both, 309 mm from the neck end, and take them to the bending iron.",
+     "why": "The waist is bent first, so this is the mark everything else hangs on. The 309 mm is for this body only.",
+     "check": "The marks line up when the book is closed",
+     "b": "S",
+     "s": [
+      "pair"
+     ]
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Rosewood, thickness for bending",
+     "v": "0.080 to 0.085 inches (2.0 to 2.2 mm)",
+     "b": "S",
+     "s": [
+      "pair"
+     ]
+    },
+    {
+     "k": "Spare depth in the table",
+     "v": "2 mm",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Spare depth other builders leave",
+     "v": "3 to 6 mm (1/8 to 1/4 inch)",
+     "b": "S",
+     "s": [
+      "side"
+     ]
+    },
+    {
+     "k": "Spare depth we suggest for a first guitar",
+     "v": "5 mm",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Back dome in our drawing",
+     "v": "4.57 m radius (15 feet)",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Straight taper, 84 to 104 mm",
+     "v": "4.5 mm too shallow, 340 mm from the neck",
+     "b": "C",
+     "s": []
+    }
+   ],
+   "table": {
+    "name": "The template for this guitar",
+    "head": [
+     "From the neck end",
+     "Finished depth",
+     "Saw line"
+    ],
+    "rows": [
+     [
+      "Neck end",
+      "83.5 mm",
+      "85.5 mm"
+     ],
+     [
+      "50 mm",
+      "83.4 mm",
+      "85.4 mm"
+     ],
+     [
+      "100 mm",
+      "84.1 mm",
+      "86.1 mm"
+     ],
+     [
+      "150 mm",
+      "86.4 mm",
+      "88.4 mm"
+     ],
+     [
+      "200 mm",
+      "89.6 mm",
+      "91.6 mm"
+     ],
+     [
+      "250 mm",
+      "93.0 mm",
+      "95.0 mm"
+     ],
+     [
+      "309 mm, waist",
+      "96.5 mm",
+      "98.5 mm"
+     ],
+     [
+      "350 mm",
+      "97.8 mm",
+      "99.8 mm"
+     ],
+     [
+      "400 mm",
+      "98.2 mm",
+      "100.2 mm"
+     ],
+     [
+      "500 mm",
+      "98.9 mm",
+      "100.9 mm"
+     ],
+     [
+      "600 mm",
+      "100.4 mm",
+      "102.4 mm"
+     ],
+     [
+      "700 mm",
+      "102.2 mm",
+      "104.2 mm"
+     ],
+     [
+      "Tail end",
+      "102.5 mm",
+      "104.5 mm"
+     ]
+    ],
+    "note": "Measured along the side, down from the straight top edge. It fits only this body and its two domes. Keep the top edge straight for now: later the 7.6 m dish takes up to 3.6 mm off its ends, and the table allows for that. A full-size drawing is in the project as plan/side_template.svg. Other builders do it differently. Many bend the sides at full width, then plane the edge to the dome afterwards. For a first guitar that is the safer way."
+   },
+   "wrong": [
+    {
+     "see": "Two left sides.",
+     "fix": "The leaves were stacked the same way up. Open the book again before you cut.",
+     "s": [
+      "pair"
+     ]
+    },
+    {
+     "see": "A gap under the back at the waist.",
+     "fix": "The edge was tapered straight. If the ends are still deep, plane them down to match. If not, glue a strip on.",
+     "s": [
+      "side"
+     ]
+    },
+    {
+     "see": "The edge chips.",
+     "fix": "Rosewood grain turns often. Plane from the other end, with a finer cut.",
+     "s": []
+    }
+   ],
+   "care": "Rosewood dust can set off allergies. Wear a mask, and wash your hands before you touch your face."
+  }
+ ],
+ "sources": {
+  "frank": [
+   "Frank Ford on runout",
+   "https://lutherie.net/frankford.runout.html"
+  ],
+  "reading": [
+   "Luthiers Forum on reading runout",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=622883"
+  ],
+  "billet": [
+   "John Arnold on sawing billets",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=652813"
+  ],
+  "taylor": [
+   "Taylor Guitars on cutting spruce",
+   "https://woodandsteel.taylorguitars.com/issue/2023-issue-2/feature-story/making-the-cut/"
+  ],
+  "usda": [
+   "USDA Wood Handbook",
+   "https://research.fs.usda.gov/download/treesearch/62200.pdf"
+  ],
+  "fww": [
+   "Fine Woodworking on resawing by hand",
+   "https://www.finewoodworking.com/project-guides/hand-tools/handwork-resawing-by-hand-pavlak"
+  ],
+  "km": [
+   "KM Tools on Japanese resawing",
+   "https://kmtools.com/blogs/news/how-to-resaw-lumber"
+  ],
+  "saw": [
+   "Gyokucho 616 saw, maker's figures",
+   "https://workshopheaven.com/gyokucho-616-ryoba-seiun-saku-re-saw-saw-300mm/"
+  ],
+  "rough": [
+   "Luthiers Forum on rough thickness",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=706199"
+  ],
+  "edge": [
+   "Luthiers Forum on planing the joint",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=569144"
+  ],
+  "join": [
+   "How to join soundboards (PDF)",
+   "https://cdn.shopify.com/s/files/1/0786/5047/4824/files/How_to_Join_Soundboards_and_Guitar_Backs.pdf"
+  ],
+  "cutter": [
+   "Luthiers Forum on a home-made cutter",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=243382"
+  ],
+  "sloane": [
+   "Sloane 1975, snippet only",
+   "https://archive.org/details/steelstringguita0000sloa"
+  ],
+  "cump": [
+   "Cumpiano and Natelson, snippet only",
+   "https://archive.org/details/guitarmakingtrad0000cump"
+  ],
+  "huttig": [
+   "Huttig 1965, snippet only",
+   "https://archive.org/details/guitarconstructi0000heii"
+  ],
+  "side": [
+   "Luthiers Forum on side profiles",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=671599"
+  ],
+  "pair": [
+   "Luthiers Forum on templates and thickness",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=714414"
+  ],
+  "dish": [
+   "Luthiers Forum on trimming to the dish",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=587437"
+  ]
+ },
+ "note": "Three of these are books we could only see as search snippets. No working luthier has checked this page yet, so try every cut on scrap first."
+}

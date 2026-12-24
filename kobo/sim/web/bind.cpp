@@ -1,12 +1,13 @@
 // The simulation core for a web page. Same headers the tests and Unreal use; this file only hands over pointers.
 #include "kobo/Bend.h"
 #include "kobo/Body.h"
+#include "kobo/Cut.h"
 #include "kobo/Neck.h"
 #include "kobo/Shop.h"
 #include <memory>
 using namespace kobo;
 #define API extern "C" __attribute__((visibility("default")))
-static std::unique_ptr<Bench> B, V; static std::unique_ptr<Strip> S; static std::string text; static std::vector<float> buf; static std::vector<double> inb;
+static std::unique_ptr<Bench> B, V; static std::unique_ptr<Cut> C; static std::unique_ptr<Strip> S; static std::string text; static std::vector<float> buf; static std::vector<double> inb;
 static int emit(std::ostringstream& o) { text = o.str(); return (int)text.size(); }
 static std::string q(const std::string& s) { std::string r = "\""; for (char c : s) { if (c == '"' || c == '\\') r += '\\'; r += c; } return r + "\""; }
 API const char* text_ptr() { return text.data(); }
@@ -125,9 +126,39 @@ API int neck_frets() { buf.clear(); for (int i = 0; i <= Neck::FR; ++i) { buf.pu
 API int neck_state() { auto& k = *K; int in = 0, cut = 0, at = 0; for (int i = 1; i <= Neck::FR; ++i) { in += k.seated(i); cut += k.slot[i] >= 0 && k.deep[i] >= Neck::slotGoal(i) - 1e-4; } const double rk = k.allIn() ? k.worstRock(&at) : 0; std::ostringstream o; o << "{\"gap\":" << k.saddleGap() * 1e3 << ",\"side\":" << k.sideways() * 1e3 << ",\"setback\":" << k.setback() * 1e3 << ",\"heel\":[" << k.heel[0] * 1e3 << "," << k.heel[1] * 1e3 << "," << k.heel[2] * 1e3 << "," << k.heel[3] * 1e3 << "],\"cut\":" << cut << ",\"in\":" << in << ",\"allIn\":" << (k.allIn() ? "true" : "false") << ",\"ink\":" << k.inkLeft() << ",\"rock\":" << rk * 1e3 << ",\"rockAt\":" << at << ",\"trued\":" << (k.trued ? "true" : "false") << ",\"crowned\":" << (k.crowned ? "true" : "false") << ",\"broke\":" << (k.broke ? "true" : "false") << ",\"t1\":" << k.thick(Neck::fretAt(1)) * 1e3 << ",\"t10\":" << k.thick(Neck::fretAt(10)) * 1e3 << ",\"hi\":" << k.shapeError()[0] * 1e3 << ",\"low\":" << k.shapeError()[1] * 1e3 << ",\"rod\":" << k.rod << ",\"min\":" << k.shopMin << "}"; return emit(o); }
 // Strings on. For each string and fret: cents, room in mm, the fret it would hit
 API int neck_string() { NS_ = K->stringUp(); std::ostringstream o; auto row = [&](const char* n, const std::array<double, 6>& a) { o << ",\"" << n << "\":["; for (int i = 0; i < 6; ++i) o << (i ? "," : "") << a[i] * 1e3; o << "]"; }; o << "{\"relief\":" << NS_.relief * 1e3; row("action", NS_.action); { auto z = NS_.nut; for (double& v : z) v -= NS_.low; row("nut", z); } row("stand", NS_.stand); row("saddle", NS_.saddle); row("comp", NS_.comp); o << "}"; buf.clear(); for (int i = 0; i < 6; ++i) for (int n = 0; n <= Neck::FR; ++n) { int w = 0; buf.push_back(float(K->cents(NS_, i, n))); buf.push_back(n == Neck::FR ? 1.f : float(K->room(NS_, i, n, &w) * 1e3)); buf.push_back(float(w)); } return emit(o); }
-API int advice_of(int which) { std::ostringstream o; o << "["; bool c = false; for (auto& a : which ? K->mentor() : Y->mentor()) { o << (c ? "," : "") << "{\"s\":" << a.severity << ",\"what\":" << q(a.what) << ",\"why\":" << q(a.why) << ",\"fix\":" << q(a.fix) << "}"; c = true; } o << "]"; return emit(o); }
-API int grade_of(int which) { return which ? stamp(K->grade()) : stamp(Y->grade(voStage == 2 ? &vo : nullptr)); }
+API int advice_of(int which) { std::ostringstream o; o << "["; bool c = false; for (auto& a : which == 2 ? C->mentor() : which ? K->mentor() : Y->mentor()) { o << (c ? "," : "") << "{\"s\":" << a.severity << ",\"what\":" << q(a.what) << ",\"why\":" << q(a.why) << ",\"fix\":" << q(a.fix) << "}"; c = true; } o << "]"; return emit(o); }
+API int grade_of(int which) { return which == 2 ? stamp(C->grade()) : which ? stamp(K->grade()) : stamp(Y->grade(voStage == 2 ? &vo : nullptr)); }
 
 // ---------- the whole build ----------
 API int build() { std::ostringstream o; o << "["; for (size_t i = 0; i < stages().size(); ++i) { auto& s = stages()[i]; o << (i ? "," : "") << "{\"kanji\":" << q(s.kanji) << ",\"romaji\":" << q(s.romaji) << ",\"name\":" << q(s.name) << ",\"goal\":" << q(s.goal) << ",\"ops\":["; bool c = false; for (auto& p : ops()) if (p.stage == (int)i) { o << (c ? "," : "") << "{\"do\":" << q(p.text) << ",\"tools\":" << q(p.tools) << ",\"lo\":" << p.minLo << ",\"hi\":" << p.minHi << ",\"wait\":" << p.waitH << ",\"sourced\":" << (p.sourced ? "true" : "false") << ",\"check\":" << q(p.check) << ",\"hazard\":" << q(p.hazard) << ",\"why\":" << q(p.why) << "}"; c = true; } o << "]}"; } o << "]"; return emit(o); }
 int main() { return 0; }
+
+// ---------- cutting the top and the sides ----------
+API void cut_new(int seed) { C = std::make_unique<Cut>(unsigned(seed)); }
+API int cut_rive(double a, double at) { return C->rive(a, at); }
+API void cut_sawbolt() { C->sawBolt(); }
+API void cut_board(int p, double mm) { C->board(p, mm / 1e3); }
+API void cut_gauge(int p) { C->gauge(p); }
+API void cut_wedge(int p) { C->wedge(p); }
+API void cut_pull(int p, int near, int end, int level, int press, int n) { C->pull(p, near, end, level, press, n); }
+API int cut_far(int p, int near, int end, int level) { return C->farEnd(p, near, end, level); }
+API double cut_shoot(int who, double y0, double y1, double mm, int weight, int n) { return C->shoot(who, y0, y1, mm / 1e3, weight, n) * 1e3; }
+API void cut_press(double mm, int paper, int weight, int glue) { C->press(mm / 1e3, paper, weight, glue); }
+API void cut_reopen() { C->reopen(); }
+API double cut_rim(int i, double mm, int dir, int held, int press) { return C->sawRim(i, mm / 1e3, dir, held, press) * 1e3; }
+API void cut_turn(int f, int n) { C->turn(f, n); }
+API void cut_lay(int f) { C->lay(f); }
+API void cut_side(double s0, double d0, double s1, double d1) { C->sawSide(s0, d0, s1, d1); }
+API void cut_trim(double s, double mm, int n) { for (int i = 0; i < n; ++i) C->planeSide(s, mm / 1e3); }
+API void cut_copy() { C->copySide(); }
+API int cut_kerf(int p) { buf.clear(); const auto& q = C->piece[p]; for (float v : q.e) buf.push_back(std::isnan(v) ? 99.f : v * 1e3f); for (int g = 0; g < 2; ++g) for (int v = 0; v < Cut::V; ++v) buf.push_back(float(q.D[g][v])); return Cut::U * Cut::V; }
+API int cut_edges() { const Vec g = C->light(); buf.clear(); for (int i = 0; i < Cut::NE; ++i) buf.insert(buf.end(), {float(C->edge[0][i] * 1e3), float(C->edge[1][i] * 1e3), float(g[i] * 1e3), C->seam.left.empty() ? 0.f : float(C->seam.left[i] * 1e3)}); return Cut::NE; }
+API int cut_margin() { buf.clear(); for (int i = 0; i < Cut::RIM; ++i) buf.insert(buf.end(), {float(C->margin[i] < -.5 ? 99 : C->margin[i] * 1e3), float(Cut::downhill(i)), float(Cut::crossing(i))}); return Cut::RIM; }
+API int cut_sides() { buf.clear(); for (int i = 0; i < C->NP; ++i) buf.insert(buf.end(), {float(Cut::sAt(i)), float(C->prof[0][i]), float(C->prof[1][i]), float(Cut::doneAt(i)), float(Cut::lineAt(i))}); return C->NP; }
+API int cut_state() { auto& c = *C; std::ostringstream o; auto b = [](bool v) { return v ? "true" : "false"; }; double gap = 0; for (double v : c.light()) gap = std::max(gap, v);
+    o << "{\"min\":" << c.shopMin << ",\"crack\":" << c.crack / Cut::TOP_L << ",\"rounds\":" << c.rounds << ",\"blows\":" << c.blows << ",\"riven\":" << b(c.riven) << ",\"sawn\":" << b(c.sawnBolt) << ",\"thick\":" << c.thick * 1e3 << ",\"room\":" << c.room() * 1e3 << ",\"ring\":" << c.ring * 57.2958 << ",\"lost\":" << c.lost * 1e3 << ",\"place\":" << c.place
+      << ",\"across\":" << 100 * Cut::across(Cut::spruce(), c.ring) << ",\"bark\":" << c.runout(0) << ",\"heart\":" << c.runout(1) << ",\"keeps\":" << Cut::keeps(c.runout(0)) << ",\"piece\":[";
+    for (int p = 0; p < 2; ++p) { const auto& q = c.piece[p]; o << (p ? "," : "") << "{\"T\":" << q.T * 1e3 << ",\"L\":" << q.L << ",\"W\":" << q.W << ",\"gauged\":" << b(q.gauged) << ",\"wedged\":" << b(q.wedged) << ",\"pinched\":" << b(q.pinched) << ",\"strokes\":" << q.strokes << ",\"sawn\":" << q.sawn() << ",\"apart\":" << b(q.apart()) << ",\"drift\":" << c.worstDrift(p) * 1e3 << ",\"clean\":[" << c.clean(p, 0) * 1e3 << "," << c.clean(p, 1) * 1e3 << "],\"need\":" << Cut::NEED[p] * 1e3 << ",\"low\":" << q.low << ",\"side\":" << q.side << ",\"end\":" << q.end << "}"; }
+    const auto& s = c.seam; o << "],\"gap\":" << gap * 1e3 << ",\"shots\":" << c.shots << ",\"square\":" << c.wedgeGap() * 1e3 << ",\"seam\":{\"tried\":" << b(s.tried) << ",\"glued\":" << b(s.glued) << ",\"popped\":" << b(s.popped) << ",\"stuck\":" << b(s.stuck) << ",\"crushed\":" << b(s.crushed) << ",\"squeeze\":" << s.squeeze / 1e6 << ",\"bond\":" << s.bond << "}"
+      << ",\"freed\":" << b(c.freed()) << ",\"tore\":" << b(c.tore) << ",\"toreAt\":" << c.toreAt << ",\"least\":" << c.least() * 1e3 << ",\"most\":" << c.most() * 1e3 << ",\"hole\":[" << c.hole[0] * 1e3 << "," << c.hole[1] * 1e3 << "],\"out\":" << b(c.out) << ",\"burst\":" << c.burst * 1e3
+      << ",\"flipped\":" << b(c.flipped) << ",\"turned\":" << b(c.turned) << ",\"taped\":" << b(c.taped) << ",\"marked\":" << b(c.marked) << ",\"mirrored\":" << b(c.mirrored()) << ",\"sided\":" << b(c.sided()) << ",\"spare\":[" << c.spare(0, true) * 1e3 << "," << c.spare(0, false) * 1e3 << "," << c.spare(1, true) * 1e3 << "," << c.spare(1, false) * 1e3 << "]}"; return emit(o); }

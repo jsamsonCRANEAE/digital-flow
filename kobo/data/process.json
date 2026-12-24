@@ -81,9 +81,44 @@
  {
   "kanji": "選木",
   "romaji": "senboku",
-  "name": "Choose the wood",
+  "name": "Choose and cut the wood",
   "goal": "A dry, quartersawn, matched set, settled to the shop.",
   "ops": [
+   {
+    "do": "Choose your way in. Buy the top, back and sides already sawn and matched, or split and saw them yourself. Every cut is shown step by step in CUTTING.md, and under How it is done on the cutting bench.",
+    "tools": [
+     "pencil"
+    ],
+    "minutes": [
+     5,
+     15
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Decided",
+    "hazard": "",
+    "why": "For a first guitar, buy them. Sawing your own costs more in tools than the wood is worth. What it buys you is knowing exactly how the fibres run.",
+    "fail": ""
+   },
+   {
+    "do": "Only if you cut your own wood: split a spruce bolt along a ray, always through its middle, into boards that plane flat at 12 mm. Mark the bark edge on each one.",
+    "tools": [
+     "nata",
+     "kizuchi",
+     "kanna",
+     "pencil"
+    ],
+    "minutes": [
+     45,
+     90
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "At least 12 mm thick with both faces flat",
+    "hazard": "Stand the bolt on a stump, never between your feet. Wear eye protection.",
+    "why": "A split follows the fibres. That is the best way to be sure the top has no runout.",
+    "fail": "It ran off to one side: start the next split on the middle of whatever is left. Thin pieces make braces."
+   },
    {
     "do": "Hold the shop at 45% relative humidity, within 40-50%, for the whole build.",
     "tools": [
@@ -134,6 +169,24 @@
     "fail": "Too much runout: use it for practice."
    },
    {
+    "do": "Only if you cut your own wood: when the boards are dry, gauge the middle of each one, always from the same face, and draw a V on the end. Saw it into two leaves with the wide ryoba. Start from a corner, and turn the board each time the teeth reach the far corner. A 12 mm board makes the top. An 8.5 mm board makes the two sides.",
+    "tools": [
+     "kebiki",
+     "ryoba_300",
+     "wedges"
+    ],
+    "minutes": [
+     150,
+     300
+    ],
+    "basis": "E",
+    "wait_h": 72,
+    "check": "Leaves clean up to 3.4 mm or more for the top, 2.4 mm or more for the sides",
+    "hazard": "Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator. Clamp the work. Keep both hands behind the cutting edge.",
+    "why": "You can only saw straight down a line you can see. The leaves may cup in the first days, so let them rest on sticks.",
+    "fail": "The cut drifts on the far side: turn the board sooner. The saw sticks: tap a thin wedge into the cut."
+   },
+   {
     "do": "Weigh and measure the dry blank for density, then tap it. Hold at a node, tap at an antinode.",
     "tools": [
      "digital_caliper",
@@ -160,7 +213,7 @@
   "goal": "Two mirrored leaves become one plate with an invisible seam.",
   "ops": [
    {
-    "do": "Open the top leaves like a book and put the tighter grain at the centre.",
+    "do": "Open the top leaves like a book. If you split your own, the marked bark edge goes in the middle. If you bought a set, join the edge with the straighter, more upright grain.",
     "tools": [
      "pencil"
     ],
@@ -176,7 +229,7 @@
     "fail": ""
    },
    {
-    "do": "Plane both edges together on the shooting board, pulling the kanna.",
+    "do": "Fold the leaves shut and plane both edges together on the shooting board, pulling the kanna. Take short strokes in the middle until it stops cutting, then a few full strokes.",
     "tools": [
      "kanna",
      "shooting_board"
@@ -189,14 +242,13 @@
     "wait_h": 0,
     "check": "No light through the closed joint held to a window",
     "hazard": "Clamp the work. Keep both hands behind the cutting edge.",
-    "why": "",
-    "fail": ""
+    "why": "Planed together, a leaning plane makes two errors that cancel when the book opens.",
+    "fail": "Light at both ends: the edges are humped. Go back to short strokes."
    },
    {
-    "do": "Glue the seam and wedge it flat. Dry-clamp everything first, with every clamp set out. Then spread the glue.",
+    "do": "Lay the leaves on greaseproof paper between two rows of tacks, with the seam lifted on a 6 mm strip. Rehearse it dry: pull out the strip and press the seam flat. Then glue one edge, press it flat, cover it with paper, and weight a straight batten along the seam.",
     "tools": [
-     "glue_brush",
-     "wedges"
+     "glue_brush"
     ],
     "minutes": [
      30,
@@ -204,10 +256,10 @@
     ],
     "basis": "E",
     "wait_h": 24,
-    "check": "Even squeeze-out; 30-60 min clamped, 24 h before planing",
+    "check": "Even squeeze-out and no step at the seam. Pull one row of tacks after about 2 h, and wait 24 h before planing",
     "hazard": "",
-    "why": "Titebond Original, cold, from a brush. Have everything clamped within 10 minutes.",
-    "fail": "A gap or a step: saw down the seam and plane it again."
+    "why": "Titebond Original, cold, from a brush. Have everything clamped within 10 minutes. Pressing the low tent flat squeezes the seam without wide clamps.",
+    "fail": "Too loose: a thicker strip. Too tight, or it pops up: a thinner one, and more weight. A gap after drying: saw down the seam and plane it again."
    },
    {
     "do": "Join the back the same way.",
@@ -323,22 +375,37 @@
     "fail": ""
    },
    {
-    "do": "Score the soundhole from both faces around the centre pin, cut half way from each side, and smooth it on a drum. Saw the outline 3-5 mm outside the line.",
+    "do": "Score the soundhole from the show face around the centre pin. Turn the top over on the same pin and finish the cut from the inside. Smooth it on a drum.",
     "tools": [
      "circle_cutter",
-     "mawashibiki",
      "sandpaper"
     ],
     "minutes": [
-     45,
-     100
+     20,
+     45
     ],
     "basis": "E",
     "wait_h": 0,
-    "check": "Hole 100-102 mm across, clear of the rosette; line visible all round",
-    "hazard": "",
-    "why": "",
+    "check": "Hole 100-102 mm across, clear of the rosette",
+    "hazard": "The blade points down where you cannot see it. Keep your other hand outside the circle.",
+    "why": "The last fibres then break into a groove, not out of the face you will look at.",
     "fail": ""
+   },
+   {
+    "do": "Saw the outline 3-5 mm outside the line, with the top lying on a notched board so both sides of the cut are held up. Work from the wide places toward the narrow ones.",
+    "tools": [
+     "mawashibiki"
+    ],
+    "minutes": [
+     25,
+     60
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "Line visible all round, 3-5 mm to spare",
+    "hazard": "Keep your feeding hand beside the cut, never in front of it.",
+    "why": "A 3 mm spruce plate is weak across the grain. Left hanging, the waste splits it.",
+    "fail": "A split that stops outside the line: carry on with support. One that crosses it: glue and tape it flat at once."
    },
    {
     "do": "Plane the back to about 2.6 mm and the sides to 2.0-2.2 mm.",
@@ -578,21 +645,22 @@
   "goal": "Two flat strips take the shape of the mould.",
   "ops": [
    {
-    "do": "Lay the sides as a book. Mark outside, top edge and neck end on both, and check they mirror each other. Saw the back edge to taper from 84 mm at the neck to 104 mm at the tail. Mark the waist and bouts from the mould.",
+    "do": "Lay the two sides open like a book and mark outside, top edge and neck end on both. Plane the top edges straight. Trace the side template from PLAN.md on the back edge: about 85 mm deep at the neck, 98 at the waist, 104 at the tail. Then close the book, tape the pair together, saw just outside the line and plane down to it. Mark the waist 309 mm from the neck end.",
     "tools": [
      "pencil",
-     "ryoba"
+     "ryoba",
+     "kanna"
     ],
     "minutes": [
-     30,
-     60
+     45,
+     90
     ],
     "basis": "E",
     "wait_h": 0,
-    "check": "Two mirror images, each at least 800 mm long",
-    "hazard": "",
-    "why": "Two left sides is a classic first-build mistake.",
-    "fail": ""
+    "check": "Two mirror images, each at least 780 mm long, both on the line",
+    "hazard": "Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.",
+    "why": "The back is a dome, so this edge is curved. A straight taper leaves the waist about 4.5 mm too shallow. Two left sides is the other classic first-build mistake.",
+    "fail": "Not sure of the curve: leave the sides 110 mm deep, bend them, and plane the back edge to the dish afterwards. Many builders do."
    },
    {
     "do": "Mist or briefly soak the wood. Heat the iron to 175-200 C. Bend the waist first, then the lower and upper bouts. Clamp each side into the mould while it is still warm.",
@@ -641,7 +709,7 @@
     "fail": ""
    },
    {
-    "do": "Trim the sides to 80.5 mm deep at the neck and 99.5 mm at the tail.",
+    "do": "Trim the sides, both edges to their dishes, until they are 80.5 mm deep at the neck, 96.4 mm at the waist and 99.5 mm at the tail. Do not plane straight between the ends.",
     "tools": [
      "small_kanna",
      "radius_dish"

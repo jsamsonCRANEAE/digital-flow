@@ -23,6 +23,9 @@ for p in ('ladder', 'x', 'fan'):
 L.append('if (p=="ladder") return b_ladder; if (p=="x") return b_x; if (p=="fan") return b_fan; return none; }')
 o = G.outline(240) / 1000
 L.append('inline const std::vector<double>& outline() { static const std::vector<double> o = {' + ','.join(f(v) for v in o.ravel()) + '}; return o; }')
+SP = G.side_profile(61) / 1000
+L.append('// Flat side, neck to tail: along it, fall of the finished top edge, depth of the finished back edge, depth of the saw line')
+L.append('inline const std::vector<double>& sideProfile() { static const std::vector<double> o = {' + ','.join(f(v) for v in SP.ravel()) + '}; return o; }')
 y = -o[:121, 1]; x = o[:121, 0]
 area = 2 * float(np.sum((x[1:] + x[:-1]) / 2 * np.diff(y)))
 L.append(f'constexpr double HOLE_Y={f(G.HOLE_Y/1000)}, HOLE_R={f(G.HOLE_R/1000)}, SADDLE_Y={f(G.SADDLE_Y/1000)}, SCALE={f(G.SCALE/1000)}, BOX_VOLUME={f(area*.0955)};')

@@ -161,3 +161,9 @@ The workbook `shopping/garage_and_first_guitar.xlsx` recalculates when you mark 
 | Cyclone separator | Oneida Dust Deputy Deluxe | 1 | $119.95 | [Oneida Air](https://www.oneida-air.com/dust-deputy/wet-dry-vacuum-kits/dust-deputy-deluxe-cyclone-separator-kit-b) | nice, not in total |
 | Wall-mount dust collector | Dust Right 650 CFM | 1 | $399.99 | [Rockler](https://www.rockler.com/dust-right-reg-wall-mount-dust-collector-650-cfm) | nice, not in total |
 | Side-bending machine | StewMac; blanket and controller extra | 1 | $1029.80 | [StewMac](https://www.stewmac.com/luthier-tools-and-supplies/tools-by-job/tools-for-bending-sides/stewmac-acoustic-guitar-side-bending-machine/) | nice, not in total |
+| Bamboo hatchet (nata), oak handle | For splitting a spruce bolt. 180 to 220 mm blade | 1 | $55.90–66.90 | [Hida Tool, Berkeley (iron handle $55.90, oak handle $66.90)](https://hidatool.com/item/1799) | nice, not in total |
+| Ryoba for resawing, 300 mm | Gyokucho 616, 0.7 mm plate | 1 | $53.01–58.90 | [Hida Tool, Berkeley](https://hidatool.com/item/2104) | nice, not in total |
+| Wooden mallet for splitting | Carver or froe mallet, about 0.9 kg | 1 | $29.00–55.50 | [Lee Valley (GreenWood carver from $29.00, froe mallet $55.50)](https://www.leevalley.com/en-us/shop/tools/hand-tools/mallets/30003-carvers-mallet) | nice, not in total |
+| Marking gauge | Veritas standard wheel gauge | 1 | $42.50 | [Lee Valley](https://leevalley.com/en-us/shop/tools/hand-tools/page-11) | nice, not in total |
+
+The four optional tools for splitting and sawing your own wood come to about $180 to $224 before tax. A sawn top set can cost as little as $15. Cut your own to learn the wood, not to save money.

@@ -6,6 +6,7 @@ basis: S = figure from data/craft.json (search-extract sourced), E = our estimat
 Every length comes from game/core/geometry.py, so the drawing, the simulator and this text agree.
 """
 import json, os, sys
+import numpy as np
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); sys.path.insert(0, R)
 from game.core import geometry as G
 S, E = 'S', 'E'
@@ -13,8 +14,12 @@ def op(do, tools, mins, basis, wait=0, check='', hazard='', why='', fail=''):
     return dict(do=do, tools=tools.split(), minutes=list(mins), basis=basis, wait_h=wait, check=check, hazard=hazard, why=why, fail=fail)
 
 GLOSSARY = dict(kanna='Japanese plane, cuts on the pull', small_kanna='small finger plane', nomi_6='chisel, 6 mm', nomi_12='chisel, 12 mm', nomi_24='chisel, 24 mm', ryoba='double-edged pull saw', dozuki='fine back saw',
-    mawashibiki='keyhole saw for curves', sashigane='steel square', sumitsubo='ink line, for rough stock only', kiridashi='marking knife', tampo='polishing pad', loupe='hand magnifier')
+    mawashibiki='keyhole saw for curves', sashigane='steel square', sumitsubo='ink line, for rough stock only', kiridashi='marking knife', tampo='polishing pad', loupe='hand magnifier', nata='splitting knife, struck on the back', kizuchi='wooden mallet', kebiki='marking gauge', ryoba_300='wide pull saw for sawing boards into leaves')
 hole, sad = -G.HOLE_Y, -G.SADDLE_Y
+SIDE = G.side_profile(754); at = lambda s, k: SIDE[min(len(SIDE) - 1, round(s / SIDE[-1, 0] * (len(SIDE) - 1))), k]          # flat pattern of a side: k 1 top edge, 2 finished back edge, 3 saw line
+_o = G.outline(2880)[:1441]; _s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(_o, axis=0), axis=1))]; _on = lambda a, b: np.where((_o[:, 1] < a) & (_o[:, 1] > b))[0]
+_u, _w, _l = _on(-40, -160), _on(-150, -270), _on(-280, -450); UPPER, WAIST, LOWER = (float(_s[i]) for i in (_u[_o[_u, 0].argmax()], _w[_o[_w, 0].argmin()], _l[_o[_l, 0].argmax()]))          # where they fall along the side, from the neck end
+OWN = 'Only if you cut your own wood: '
 hx = lambda y: G.half_width(y) * 2
 GUARD = 'Clamp the work. Keep both hands behind the cutting edge.'
 DUST = 'Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.'
@@ -29,16 +34,19 @@ STAGES = [
   op('Bend two scrap strips of the same wood as your sides on the iron.', 'bending_iron bucket thermometer', (45, 90), E, 24, 'One strip bent to the waist curve with no crack and no scorch', 'Burn hazard. Mains iron and wet wood: use a GFCI socket and dry hands.', 'It gives when it is ready. Learn that feeling here.', 'Cracks: hotter, damper, slower. Scorches: keep it moving. Still failing: buy bent sides.'),
   op('Slot a scrap of fretboard and fit three frets.', 'fret_saw fret_hammer', (30, 60), E, 0, 'Frets sit flat with no gap, and the scrap has not bowed', DUST + ' Fret ends fly: wear eye protection.', '', 'It bows: the slot is too tight. It lifts: too loose.'),
  ]),
- dict(kanji='選木', romaji='senboku', name='Choose the wood', goal='A dry, quartersawn, matched set, settled to the shop.', ops=[
+ dict(kanji='選木', romaji='senboku', name='Choose and cut the wood', goal='A dry, quartersawn, matched set, settled to the shop.', ops=[
+  op('Choose your way in. Buy the top, back and sides already sawn and matched, or split and saw them yourself. Every cut is shown step by step in CUTTING.md, and under How it is done on the cutting bench.', 'pencil', (5, 15), E, 0, 'Decided', '', 'For a first guitar, buy them. Sawing your own costs more in tools than the wood is worth. What it buys you is knowing exactly how the fibres run.'),
+  op(OWN + 'split a spruce bolt along a ray, always through its middle, into boards that plane flat at 12 mm. Mark the bark edge on each one.', 'nata kizuchi kanna pencil', (45, 90), E, 0, 'At least 12 mm thick with both faces flat', 'Stand the bolt on a stump, never between your feet. Wear eye protection.', 'A split follows the fibres. That is the best way to be sure the top has no runout.', 'It ran off to one side: start the next split on the middle of whatever is left. Thin pieces make braces.'),
   op('Hold the shop at 45% relative humidity, within 40-50%, for the whole build.', 'hygrometer', (5, 10), E, 0, '40-50% RH on a checked hygrometer', '', 'Wood glued up damp shrinks later and cracks.', 'Outside the range: stop gluing, run a humidifier or dehumidifier, wait a week.'),
   op('Stack the boards on sticks in the shop until their weight stops changing. Include the neck, fretboard, bridge and brace stock.', 'scale', (10, 20), E, 168, 'Weight change under 0.5% over 3 days. That is about 8.5% moisture at 45% RH'),
   op('Read the ring angle on the end grain with a bevel gauge. Read runout on a split offcut: the split should stay within 3 mm of the sawn face over 300 mm.', 'loupe bevel_gauge', (15, 30), E, 0, 'Rings within about 10 degrees of vertical; runout under 3 mm in 300 mm', '', 'Cross-grain stiffness collapses when the rings lean.', 'Too much runout: use it for practice.'),
+  op(OWN + 'when the boards are dry, gauge the middle of each one, always from the same face, and draw a V on the end. Saw it into two leaves with the wide ryoba. Start from a corner, and turn the board each time the teeth reach the far corner. A 12 mm board makes the top. An 8.5 mm board makes the two sides.', 'kebiki ryoba_300 wedges', (150, 300), E, 72, 'Leaves clean up to 3.4 mm or more for the top, 2.4 mm or more for the sides', DUST + ' ' + GUARD, 'You can only saw straight down a line you can see. The leaves may cup in the first days, so let them rest on sticks.', 'The cut drifts on the far side: turn the board sooner. The saw sticks: tap a thin wedge into the cut.'),
   op('Weigh and measure the dry blank for density, then tap it. Hold at a node, tap at an antinode.', 'digital_caliper scale tuning_fork', (15, 30), E, 0, 'Density and tap tone written in the log', '', 'You are choosing stiffness for weight, not a species name.'),
  ]),
  dict(kanji='矧ぎ', romaji='hagi', name='Join the bookmatch', goal='Two mirrored leaves become one plate with an invisible seam.', ops=[
-  op('Open the top leaves like a book and put the tighter grain at the centre.', 'pencil', (5, 15), E, 0, 'Grain mirrors across the seam'),
-  op('Plane both edges together on the shooting board, pulling the kanna.', 'kanna shooting_board', (15, 45), S, 0, 'No light through the closed joint held to a window', GUARD),
-  op('Glue the seam and wedge it flat. ' + DRY, 'glue_brush wedges', (30, 60), E, 24, 'Even squeeze-out; 30-60 min clamped, 24 h before planing', '', T_OPEN, 'A gap or a step: saw down the seam and plane it again.'),
+  op('Open the top leaves like a book. If you split your own, the marked bark edge goes in the middle. If you bought a set, join the edge with the straighter, more upright grain.', 'pencil', (5, 15), E, 0, 'Grain mirrors across the seam'),
+  op('Fold the leaves shut and plane both edges together on the shooting board, pulling the kanna. Take short strokes in the middle until it stops cutting, then a few full strokes.', 'kanna shooting_board', (15, 45), S, 0, 'No light through the closed joint held to a window', GUARD, 'Planed together, a leaning plane makes two errors that cancel when the book opens.', 'Light at both ends: the edges are humped. Go back to short strokes.'),
+  op('Lay the leaves on greaseproof paper between two rows of tacks, with the seam lifted on a 6 mm strip. Rehearse it dry: pull out the strip and press the seam flat. Then glue one edge, press it flat, cover it with paper, and weight a straight batten along the seam.', 'glue_brush', (30, 60), E, 24, 'Even squeeze-out and no step at the seam. Pull one row of tacks after about 2 h, and wait 24 h before planing', '', T_OPEN + ' Pressing the low tent flat squeezes the seam without wide clamps.', 'Too loose: a thicker strip. Too tight, or it pops up: a thinner one, and more weight. A gap after drying: saw down the seam and plane it again.'),
   op('Join the back the same way.', 'kanna shooting_board glue_brush wedges', (60, 120), S, 24, 'No light through the joint', DUST),
  ]),
  dict(kanji='鉋', romaji='kanna', name='Rosette, then thickness', goal='The rosette is flush and the top is as thin as its own stiffness allows.', ops=[
@@ -47,7 +55,8 @@ STAGES = [
   op('Cut the rosette channel 1.5 mm deep around a 6 mm centre pin. Inlay the rosette and level it.', 'circle_cutter nomi_6 scraper', (60, 180), S, 24, 'Flush to the touch', DUST, 'Doing this before final thickness keeps the levelling from thinning the top.'),
   op('Plane the inside face down in stages. Stop at 3.2 mm. First guitar: finish between 2.9 and 3.1 mm.', 'kanna thickness_caliper', (45, 120), E, 0, 'Even within 0.1 mm. Do not go under 2.8 mm', '', 'Bending stiffness goes with the cube of thickness: 10% thinner is 27% less stiff.', 'Under 2.8 mm: keep it for a nylon-string guitar and start another top.'),
   op('Test stiffness: rest the top on two rods 400 mm apart, grain running rod to rod. Put 1 kg at mid-span and read the dip in mm. E in GPa = 157,000 / (width x thickness^3 x dip).', 'deflection_jig dial_gauge', (15, 30), E, 0, 'A 400 mm wide, 2.9 mm Sitka plate dips about 1.5 mm. Over 2.0 mm: stop planing', '', 'This is your first real number for this piece of wood. Log it.'),
-  op('Score the soundhole from both faces around the centre pin, cut half way from each side, and smooth it on a drum. Saw the outline 3-5 mm outside the line.', 'circle_cutter mawashibiki sandpaper', (45, 100), E, 0, f'Hole {2 * G.HOLE_R:.0f}-{2 * G.HOLE_R + 2:.0f} mm across, clear of the rosette; line visible all round'),
+  op('Score the soundhole from the show face around the centre pin. Turn the top over on the same pin and finish the cut from the inside. Smooth it on a drum.', 'circle_cutter sandpaper', (20, 45), E, 0, f'Hole {2 * G.HOLE_R:.0f}-{2 * G.HOLE_R + 2:.0f} mm across, clear of the rosette', 'The blade points down where you cannot see it. Keep your other hand outside the circle.', 'The last fibres then break into a groove, not out of the face you will look at.'),
+  op('Saw the outline 3-5 mm outside the line, with the top lying on a notched board so both sides of the cut are held up. Work from the wide places toward the narrow ones.', 'mawashibiki', (25, 60), E, 0, 'Line visible all round, 3-5 mm to spare', 'Keep your feeding hand beside the cut, never in front of it.', 'A 3 mm spruce plate is weak across the grain. Left hanging, the waste splits it.', 'A split that stops outside the line: carry on with support. One that crosses it: glue and tape it flat at once.'),
   op('Plane the back to about 2.6 mm and the sides to 2.0-2.2 mm.', 'kanna thickness_caliper', (60, 150), E, 0, 'Even within 0.1 mm', DUST),
  ]),
  dict(kanji='力木', romaji='chikaragi', name='Brace the top and back', goal='Quartersawn spruce braces, curved to the dome and glued.', ops=[
@@ -66,12 +75,12 @@ STAGES = [
   op('Carve the back braces: round the tops and taper the last 40 mm to 2.5 mm.', 'nomi_24 small_kanna', (60, 60), S, 0, 'Ends 2.5 mm', GUARD),
  ]),
  dict(kanji='曲げ', romaji='mage', name='Bend the sides', goal='Two flat strips take the shape of the mould.', ops=[
-  op('Lay the sides as a book. Mark outside, top edge and neck end on both, and check they mirror each other. Saw the back edge to taper from 84 mm at the neck to 104 mm at the tail. Mark the waist and bouts from the mould.', 'pencil ryoba', (30, 60), E, 0, 'Two mirror images, each at least 800 mm long', '', 'Two left sides is a classic first-build mistake.'),
+  op(f'Lay the two sides open like a book and mark outside, top edge and neck end on both. Plane the top edges straight. Trace the side template from PLAN.md on the back edge: about {at(0, 3):.0f} mm deep at the neck, {at(WAIST, 3):.0f} at the waist, {at(753, 3):.0f} at the tail. Then close the book, tape the pair together, saw just outside the line and plane down to it. Mark the waist {WAIST:.0f} mm from the neck end.', 'pencil ryoba kanna', (45, 90), E, 0, 'Two mirror images, each at least 780 mm long, both on the line', DUST, 'The back is a dome, so this edge is curved. A straight taper leaves the waist about 4.5 mm too shallow. Two left sides is the other classic first-build mistake.', 'Not sure of the curve: leave the sides 110 mm deep, bend them, and plane the back edge to the dish afterwards. Many builders do.'),
   op('Mist or briefly soak the wood. Heat the iron to 175-200 C. Bend the waist first, then the lower and upper bouts. Clamp each side into the mould while it is still warm.', 'bending_iron bucket thermometer mould cam_clamp', (60, 150), E, 48, 'After 48 h it goes back into the mould with light finger pressure, gap under 2 mm', 'Burn hazard. Mains iron and wet wood: use a GFCI socket and dry hands.', 'Damp lignin softens near 80-100 C and sets again as the wood cools and dries.', 'A gap: touch it up on the iron. A crack: bend a new side. Do not hide it.'),
  ]),
  dict(kanji='箱', romaji='hako', name='Close the box', goal='Blocks, linings, top and back become one body.', ops=[
   op('Shape the neck block and tail block to the curve of the sides and glue them in. Cut the slot for the truss rod in the neck block.', 'glue_brush cam_clamp nomi_12', (120, 240), S, 12, 'Square to the centreline'),
-  op(f'Trim the sides to {G.DEPTH_NECK - 5.5:.1f} mm deep at the neck and {G.DEPTH_TAIL - 5.5:.1f} mm at the tail.', 'small_kanna radius_dish', (60, 60), S, 0, f'{G.DEPTH_NECK:.0f} and {G.DEPTH_TAIL:.0f} mm once the top and back are on', GUARD),
+  op(f'Trim the sides, both edges to their dishes, until they are {at(0, 2) - at(0, 1):.1f} mm deep at the neck, {at(WAIST, 2) - at(WAIST, 1):.1f} mm at the waist and {at(753, 2) - at(753, 1):.1f} mm at the tail. Do not plane straight between the ends.', 'small_kanna radius_dish', (60, 60), S, 0, f'{G.DEPTH_NECK:.0f} and {G.DEPTH_TAIL:.0f} mm once the top and back are on', GUARD),
   op('Glue in the kerfed linings and side supports, a little proud.', 'spool_clamp glue_brush', (120, 240), S, 12, 'No gaps against the sides'),
   op('Chalk the linings. Sand rim and linings together in the 7.6 m dish on the top edge and the 4.6 m dish on the back edge. The back edge can also wait until the top is glued on.', 'radius_dish sandpaper', (60, 60), E, 0, 'Chalk gone all round', DUST),
   op('Dry-fit the top. Mark the X and transverse brace ends on the linings and cut pockets 2.5 mm deep, stopping 0.8 mm short of the side. Do the same for the back braces.', 'nomi_6 pencil', (60, 90), E, 0, 'Plate touches the lining all round with no force', GUARD),
@@ -118,7 +127,6 @@ STAGES = [
 ]
 
 if __name__ == '__main__':
-    import numpy as np
     ops = [o for s in STAGES for o in s['ops']]
     lo, hi = (sum(o['minutes'][k] for o in ops) / 60 for k in (0, 1)); wait = sum(o['wait_h'] for o in ops) / 24
     json.dump(STAGES, open(f'{R}/data/process.json', 'w'), ensure_ascii=False, indent=1)
@@ -143,7 +151,18 @@ if __name__ == '__main__':
          '## Top braces, X pattern', '', 'x is across, treble side positive, seen from the front. y is the distance down from the body edge.', '', '| Brace | From x, y | To x, y | Width | Height | Profile |', '|---|---|---|---|---|---|',
          *[f'| {n} | {a[0]:.0f}, {-a[1]:.0f} | {b[0]:.0f}, {-b[1]:.0f} | {w:.1f} | {h:.1f} | {p} |' for n, a, b, w, h, p in G.braces('x')], '', 'Bridge plate, 2.4 mm maple: corners at ' + '; '.join(f'{x:.0f}, {-y:.1f}' for x, y in G.BRIDGE_PLATE) + '.', '',
          '## Outline, right half', '', '| y from body edge | Half width | y | Half width |', '|---|---|---|---|', *[f'| {y} | {G.half_width(-y):.1f} | {y + 245} | {G.half_width(-y - 245):.1f} |' for y in range(5, 250, 15)], '']
+    P += ['## Side template', '', f'Depth down from the straight top edge, before bending. The saw line leaves {G.SIDE_SPARE:.0f} mm to plane away in the dish. Neck end to tail end is {SIDE[-1, 0]:.1f} mm along the side; leave 13 to 19 mm more at each end. Mark the upper bout at {UPPER:.0f}, the waist at {WAIST:.0f} and the lower bout at {LOWER:.0f} mm from the neck end. Full-size drawing: `plan/side_template.svg` and `plan/side_template.dxf`.', '',
+          '| From neck end | Finished back edge | Saw line | Later comes off the top edge |', '|---|---|---|---|', *[f'| {k} | {at(k, 2):.1f} | {at(k, 3):.1f} | {at(k, 1):.1f} |' for k in [*range(0, 751, 50), 753]], '']
     open(f'{R}/docs/PLAN.md', 'w').write('\n'.join(P))
+    X = 20; tt = lambda q: (X + q[0], 14 + q[1]); ends = lambda k: [(-19, at(0, k)), *[(a[0], a[k]) for a in SIDE[::6]], (float(SIDE[-1, 0]), at(753, k)), (float(SIDE[-1, 0]) + 19, at(753, k))]
+    pp = lambda q: 'M' + 'L'.join(f'{x:.2f} {y:.2f}' for x, y in map(tt, q)); full = float(SIDE[-1, 0])
+    w = [(pp([(-19, 0), (full + 19, 0)]), '#000', .4, ''), (pp(ends(3)), '#c00', .4, ''), (pp(ends(2)), '#07a', .3, '4 2'), (pp(ends(1)), '#07a', .3, '4 2'), *[(pp([(x, 0), (x, at(x, 3))]), '#999', .25, '') for x in (0, UPPER, WAIST, LOWER, full)], (pp([(20, 118), (120, 118)]), '#000', .8, '')]
+    tx2 = [((2, 8), 'NECK END'), ((full - 28, 8), 'TAIL END'), ((UPPER + 2, 8), 'upper bout'), ((WAIST + 2, 8), 'waist'), ((LOWER + 2, 8), 'lower bout'), ((330, -4), 'top edge: straight, never sawn'), ((560, 113), 'red: saw line. dashed blue: finished edges'), ((124, 119.5), '100 mm check bar')]
+    open(f'{R}/plan/side_template.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="800mm" height="138mm" viewBox="0 0 800 138" fill="none"><rect width="800" height="138" fill="#fff"/>' + ''.join(f'<path d="{d}" stroke="{k}" stroke-width="{v}"' + (f' stroke-dasharray="{g}"' if g else '') + '/>' for d, k, v, g in w) + ''.join(f'<text x="{tt(q)[0]:.1f}" y="{tt(q)[1]:.1f}" font-size="4" font-family="sans-serif" fill="#000">{t}</text>' for q, t in tx2) + '</svg>\n')
+    D = ['0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES']
+    def seg(q, l): [D.extend(['0', 'LINE', '8', l, '10', f'{a[0]:.3f}', '20', f'{-a[1]:.3f}', '11', f'{b[0]:.3f}', '21', f'{-b[1]:.3f}']) for a, b in zip(q, q[1:])]
+    seg([(-19, 0), (full + 19, 0)], 'TOP_EDGE'); seg(ends(3), 'SAW_LINE'); seg(ends(2), 'FINISHED_BACK'); seg(ends(1), 'FINISHED_TOP'); [seg([(x, 0), (x, at(x, 3))], 'MARKS') for x in (0, UPPER, WAIST, LOWER, full)]
+    open(f'{R}/plan/side_template.dxf', 'w').write('\n'.join(D + ['0', 'ENDSEC', '0', 'EOF']) + '\n')
     os.makedirs(f'{R}/plan', exist_ok=True)
     o = G.outline(720); W, H = 420, 560; tx = lambda p: (p[0] + W / 2, -p[1] + 30)
     path = lambda p, c=True: 'M' + 'L'.join(f'{x:.2f} {y:.2f}' for x, y in map(tx, p)) + ('Z' if c else '')

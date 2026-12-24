@@ -83,6 +83,54 @@ def ryoba():
 
 
 @tool
+def ryoba_300():
+    """The big one, for sawing leaves out of a board. Maker's figures for a Gyokucho 616: 300 mm blade 95 to 105 mm wide, 0.7 mm thick, rip pitch opening from 3.5 to 6 mm, crosscut 3 mm. The rip teeth are on +x."""
+    r, y = [], 0.
+    while y < 294:
+        p = 3.5 + 2.5 * y / 300; r += [(45 + 5 * y / 300, y), (45 + 5 * y / 300 + 2.9, y + p * .28)]; y += p
+    l = [(x - 5 * y / 300, y) for x, y in _teeth(-46, 0, 300, 3, 1.8, -1)][::-1]
+    blade = slab('bl', np.array([(-8, -70), (8, -70), (12, -34)] + r + [(50, 300)] + l + [(-12, -34)]), -.35, .35, 'blade', uv=None)
+    return join('ryoba_300', [blade] + _handle('h', 330, 14, -66))
+
+
+@tool
+def nata():
+    """Bamboo-splitting nata, used as a froe. The edge lies along x at z = 0, the handle runs on in line."""
+    sec = np.array([(0, 0), (1.6, 5), (3.4, 16), (3.6, 46), (-3.6, 46), (-3.4, 16), (-1.6, 5)])
+    blade = sweep('b', [(-112, 0, 0), (112, 0, 0)], None, 'steel_dark', prof=np.c_[sec[:, 0], sec[:, 1]], up=(0, 0, 1))
+    edge = sweep('e', [(-112, 0, 0), (112, 0, 0)], None, 'blade', prof=np.c_[sec[[0, 1, 6], 0] * 1.05, sec[[0, 1, 6], 1] - .1], up=(0, 0, 1))
+    y = np.linspace(0, 1, 20); hd = sweep('h', np.c_[118 + y * 165, np.zeros(20), 25 - 5 * y], 14.5 * (1 + .12 * np.sin(y * 3)), 'wood:oak', uv='x', prof=np.c_[.8 * np.cos(q := np.linspace(0, 2 * math.pi, 18, endpoint=False)), 1.15 * np.sin(q)])
+    return join('nata', [blade, edge, hd, box('f', (10, 17, 40), (117, 0, 24), 'copper', 1.5)])
+
+
+@tool
+def kizuchi():
+    """Wooden maul. The striking face is at the origin, the handle comes toward you."""
+    y = np.linspace(0, 1, 20)
+    return join('kizuchi', [lathe('hd', [(0, 0), (36, 0), (41, 4), (44, 40), (45, 78), (44, 116), (41, 152), (36, 156), (0, 156)], material='wood:oak'), cyl('r', 44.6, 7, (0, 0, 17), 'iron', 1), cyl('r2', 44.6, 7, (0, 0, 139), 'iron', 1),
+                            sweep('s', np.c_[np.zeros(20), 30 - y * 330, np.full(20, 78)], 12.5 * (1 + .2 * np.sin(y * 2.9)), 'wood:hinoki', uv='y')])
+
+
+@tool
+def kebiki():
+    """Marking gauge. The knife point is at the origin, the fence face is at y = -6, the beam runs along y."""
+    return join('kebiki', [box('beam', (13, 170, 13), (0, 40, 14), 'wood:oak', 1.2), box('fence', (78, 22, 46), (0, -17, 14), 'wood:keyaki', 5), box('knife', (1.2, 5, 26), (0, 0, 12), 'blade', .2), box('key', (24, 9, 9), (0, -17, 25), 'vermilion', 1.5)])
+
+
+@tool
+def hole_cutter():
+    """Soundhole cutter: 6 mm pin at the origin, blade 51 mm out along x, a grip over the pin."""
+    return join('hole_cutter', [cyl('pin', 3, 40, (0, 0, 8), 'steel', .5), box('arm', (86, 15, 9), (26, 0, 20), 'brass', 1.5), box('blade', (1.1, 6, 34), (51, 0, 15), 'blade', .2), box('dog', (15, 19, 17), (51, 0, 21), 'steel_dark', 1.5), cyl('screw', 4.5, 11, (51, 13, 21), 'brass', .8, rot=(90, 0, 0)),
+                                lathe('grip', [(0, 26), (13, 26), (17, 34), (16, 58), (21, 74), (18, 86), (0, 90)], material='wood:oak')])
+
+
+@tool
+def shooting_board():
+    """Two boards one on the other. The leaves lie on the upper one with their edges just over the step at x = 0; the plane runs on its side along the lower one."""
+    return join('shooting_board', [box('low', (330, 640, 18), (-55, 0, 9), 'wood:hinoki', 1.2, uv='y'), box('up', (218, 640, 18), (-111, 0, 27), 'wood:hinoki', 1.2, uv='y'), box('stop', (200, 16, 12), (-108, -300, 42), 'wood:oak', 1)])
+
+
+@tool
 def dozuki():
     r = _teeth(24, 0, 240, 1.6, 1.1)
     blade = slab('bl', np.array([(-26, -18), (12, -18)] + r + [(-26, 240)]), -.2, .2, 'blade', uv=None)

@@ -2377,6 +2377,82 @@
    "kit_route": false,
    "line_total_low": 1029.8,
    "line_total_high": 1029.8
+  },
+  {
+   "group": "Cutting your own wood (optional)",
+   "item": "Bamboo hatchet (nata), oak handle",
+   "spec": "For splitting a spruce bolt. 180 to 220 mm blade",
+   "qty": 1,
+   "unit_price_low": 55.9,
+   "unit_price_high": 66.9,
+   "basis": "range",
+   "vendor": "Hida Tool, Berkeley (iron handle $55.90, oak handle $66.90)",
+   "url": "https://hidatool.com/item/1799",
+   "where": "online",
+   "needed": "nice",
+   "note": "Other pages of the same shop showed $50.90 and $61.90. A small froe does the same job.",
+   "listing_date": "undated search snapshot, 2026-12-24",
+   "in_totals": false,
+   "kit_route": false,
+   "line_total_low": 55.9,
+   "line_total_high": 66.9
+  },
+  {
+   "group": "Cutting your own wood (optional)",
+   "item": "Ryoba for resawing, 300 mm",
+   "spec": "Gyokucho 616, 0.7 mm plate",
+   "qty": 1,
+   "unit_price_low": 53.01,
+   "unit_price_high": 58.9,
+   "basis": "range",
+   "vendor": "Hida Tool, Berkeley",
+   "url": "https://hidatool.com/item/2104",
+   "where": "online",
+   "needed": "nice",
+   "note": "The 240 mm ryoba already on this list saws the sides, but it is short for a 210 mm wide top.",
+   "listing_date": "undated search snapshot, 2026-12-24",
+   "in_totals": false,
+   "kit_route": false,
+   "line_total_low": 53.01,
+   "line_total_high": 58.9
+  },
+  {
+   "group": "Cutting your own wood (optional)",
+   "item": "Wooden mallet for splitting",
+   "spec": "Carver or froe mallet, about 0.9 kg",
+   "qty": 1,
+   "unit_price_low": 29.0,
+   "unit_price_high": 55.5,
+   "basis": "range",
+   "vendor": "Lee Valley (GreenWood carver from $29.00, froe mallet $55.50)",
+   "url": "https://www.leevalley.com/en-us/shop/tools/hand-tools/mallets/30003-carvers-mallet",
+   "where": "online",
+   "needed": "nice",
+   "note": "Any heavy wooden club works. Never strike the blade with steel.",
+   "listing_date": "undated search snapshot, 2026-12-24",
+   "in_totals": false,
+   "kit_route": false,
+   "line_total_low": 29.0,
+   "line_total_high": 55.5
+  },
+  {
+   "group": "Cutting your own wood (optional)",
+   "item": "Marking gauge",
+   "spec": "Veritas standard wheel gauge",
+   "qty": 1,
+   "unit_price_low": 42.5,
+   "unit_price_high": 42.5,
+   "basis": "listed",
+   "vendor": "Lee Valley",
+   "url": "https://leevalley.com/en-us/shop/tools/hand-tools/page-11",
+   "where": "online",
+   "needed": "nice",
+   "note": "A Japanese kebiki does the same job. No US price for one turned up.",
+   "listing_date": "undated search snapshot, 2026-12-24",
+   "in_totals": false,
+   "kit_route": false,
+   "line_total_low": 42.5,
+   "line_total_high": 42.5
   }
  ],
  "shops": [
@@ -2690,8 +2766,8 @@
   },
   "price_basis_counts": {
    "all_rows": {
-    "listed": 51,
-    "range": 58,
+    "listed": 52,
+    "range": 61,
     "estimate": 13
    },
    "rows_in_totals": {
@@ -2699,7 +2775,7 @@
     "range": 47,
     "estimate": 9
    },
-   "total_rows": 122
+   "total_rows": 126
   },
   "spend_share_by_where_mid": {
    "materials_budget": {
@@ -2732,8 +2808,10 @@
    "Sound Guitar Workshop, Seattle: its page says closed",
    "Luthiers Mercantile (LMI): closed in 2024; StewMac carries some of its products",
    "Marlee Guitar, Cheney WA: offers a one-to-one build course, but not near Seattle and no 2026 dates or price found",
-   "American School of Lutherie, Portland OR: founder has retired from the hands-on classes; current dates not confirmed"
+   "American School of Lutherie, Portland OR: founder has retired from the hands-on classes; current dates not confirmed",
+   "One split Sitka billet for a guitar top: no current price found. Orcas Island Tonewoods, Washington, listed a hand-split pallet lot at $5,000, scaled as 75 tops, in a listing about a year old (http://www.radiofreeolga.com/tonewoods/palletized-lots.html). Alaska Specialty Woods lists sawn OM tops from $15 (https://alaskawoods.com/product/a-grade-sitka-spruce-non-figured-om-000-top/). Ask either yard for a single billet."
   ],
-  "lutherie_school": "No lutherie school near Seattle was confirmed. Regional events: La Conner Guitar Festival, 14-16 May 2027 (https://www.laconnerguitarfestival.com/tickets.html); Timber to Tunes, La Conner, last held 3-7 August 2026 (https://lutherieacademy.com/timber-to-tunes)."
+  "lutherie_school": "No lutherie school near Seattle was confirmed. Regional events: La Conner Guitar Festival, 14-16 May 2027 (https://www.laconnerguitarfestival.com/tickets.html); Timber to Tunes, La Conner, last held 3-7 August 2026 (https://lutherieacademy.com/timber-to-tunes).",
+  "cutting_your_own": "The four optional tools for splitting and sawing your own wood come to about $180 to $224 before tax. A sawn top set can cost as little as $15. Cut your own to learn the wood, not to save money."
  }
 }

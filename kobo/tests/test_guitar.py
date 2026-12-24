@@ -64,3 +64,10 @@ def test_strings_clear_the_other_posts(world):
             if i == j: continue
             px, py = K.post(j); c = world[f'string_{i + 1}']; q = np.array(K.tilt(K.head_pt(px, py, 4)))
             assert np.min(np.hypot(c[:, 0] - q[0], c[:, 1] - q[1])) > 3 + 1.0
+
+
+def test_side_template_fits_the_domed_back():
+    P = G.side_profile(754); s, top, done, saw = P.T
+    straight = np.interp(s, (0, s[-1]), (84, 104)); assert 4 < (done - straight).max() < 5          # the old straight taper was this much too shallow
+    assert abs(done[0] - top[0] - (G.DEPTH_NECK - G.T_TOP - G.T_BACK)) < .1 and abs(done[-1] - top[-1] - (G.DEPTH_TAIL - G.T_TOP - G.T_BACK)) < .1
+    assert np.allclose(saw - done, G.SIDE_SPARE) and top.min() >= 0

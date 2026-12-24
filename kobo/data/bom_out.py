@@ -62,4 +62,5 @@ L += ['', 'The workbook `shopping/garage_and_first_guitar.xlsx` recalculates whe
 for t, k in (('Wood and parts', 'materials'), ('Tools', 'tools')):
     L += ['', f'## {t}', '', '| Item | Spec | Qty | Each | Seller | |', '|---|---|---:|---:|---|---|']
     for x in B[k]: L.append(f"| {x['item']} | {x['spec']} | {x['qty']} | {'$%.2f' % x['unit_price_low'] + ('' if x['unit_price_low'] == x['unit_price_high'] else '–%.2f' % x['unit_price_high'])} | " + (f"[{x['vendor']}]({x['url']})" if x['url'] else x['vendor'] or 'our estimate') + f" | {x['needed']}{'' if x['in_totals'] else ', not in total'} |")
+L += ['', B['notes']['cutting_your_own']]
 open(f'{R}/docs/BOM.md', 'w').write('\n'.join(L) + '\n')

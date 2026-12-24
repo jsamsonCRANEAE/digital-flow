@@ -24,6 +24,13 @@ def thumb(o, path, az=30, el=25, roll=0, res=(240, 420), rot=(0, 0, 0)):
     c.location = c.matrix_world @ Vector((mx, my, 0)); c.data.ortho_scale = max(h, w * res[1] / res[0]) * 1.06; s.render.resolution_x, s.render.resolution_y = res; s.render.filepath = path; bpy.ops.render.render(write_still=True)
 
 
+CUTTING = (tools.nata, tools.kizuchi, tools.kebiki, tools.ryoba_300, tools.mawashibiki, tools.hole_cutter, tools.shooting_board)
+
+
+def cutting_icons(out):
+    O = bpy.data.objects; thumb(O['nata'], f'{out}/t_rive.png', 20, 25, rot=(0, 58, 0)); thumb(O['ryoba_300'], f'{out}/t_resaw.png', 12, 65); thumb(O['mawashibiki'], f'{out}/t_rim.png', 15, 60); thumb(O['hole_cutter'], f'{out}/t_hole.png', 25, 35); thumb(O['kebiki'], f'{out}/t_pair.png', 35, 35)
+
+
 if __name__ == '__main__':
     what, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True); collection('Export')
@@ -31,7 +38,7 @@ if __name__ == '__main__':
         k, n, b = tools.kanna(), tools._nomi(24), tools.bending_iron()
         for o in (k, n, b): glb(f'{out}/{o.name}.glb', [o], False)
         small = lambda *a: [bpy.data.objects.remove(o) for o in a]
-        for f in (tools.spool_clamp, tools.fret_hammer, tools.dozuki, tools.straightedge, tools.fret_rocker, tools.levelling_beam, tools.radius_dish, tools.mould): o = f(); glb(f'{out}/{o.name}.glb', [o], False)
+        for f in (tools.spool_clamp, tools.fret_hammer, tools.dozuki, tools.straightedge, tools.fret_rocker, tools.levelling_beam, tools.radius_dish, tools.mould, *CUTTING): o = f(); glb(f'{out}/{o.name}.glb', [o], False)
         was = set(bpy.data.objects); guitar.box_parts(); keep = [o for o in bpy.data.objects if o not in was and not o.name.startswith('binding')]; glb(f'{out}/box_inside.glb', keep, False)
         was = set(bpy.data.objects); guitar.neck(ends=True); new = [o for o in bpy.data.objects if o not in was]; glb(f'{out}/neck_ends.glb', [o for o in new if o.name.startswith(('neck', 'nut'))], False); glb(f'{out}/tuners.glb', [o for o in new if o.name.startswith('tuner')], False)
         was = set(bpy.data.objects); guitar.bridge(); glb(f'{out}/bridge.glb', [o for o in bpy.data.objects if o not in was and not o.name.startswith('end_pin')], False)
@@ -41,7 +48,7 @@ if __name__ == '__main__':
         l = bpy.data.lights.new('l', 'SUN'); l.energy = 4; l.angle = .3; lo = bpy.data.objects.new('l', l); s.collection.objects.link(lo); lo.rotation_euler = (math.radians(40), math.radians(-30), 0)
         thumb(k, f'{out}/t_plane.png', 35, 45, rot=(90, 0, 0)); thumb(n, f'{out}/t_carve.png', 10, 5, rot=(180, 0, 0)); thumb(b, f'{out}/t_bend.png', 30, 20)
         O = bpy.data.objects; thumb(O['radius_dish'], f'{out}/t_dish.png', 20, 72); thumb(O['spool_clamp'], f'{out}/t_clamp.png', 25, 15); thumb(O['straightedge'], f'{out}/t_set.png', 25, 30, rot=(0, 62, 0)); thumb(O['dozuki'], f'{out}/t_saw.png', 15, 60); thumb(O['fret_hammer'], f'{out}/t_fret.png', 70, 20, rot=(-72, 0, 0)); thumb(O['levelling_beam'], f'{out}/t_level.png', 25, 30, rot=(0, -62, 0))
-        thumb(tools.tuning_fork(), f'{out}/t_tap.png', 15, 60); thumb(tools.hygrometer(), f'{out}/t_air.png', 0, 85)
+        cutting_icons(out); thumb(tools.tuning_fork(), f'{out}/t_tap.png', 15, 60); thumb(tools.hygrometer(), f'{out}/t_air.png', 0, 85)
         guitar.brace_set('x'); bs = [o for o in bpy.data.objects if o.name.startswith('brace_x')]
         for o in bs: o.data.shape_keys.key_blocks['carved'].value = 1
         top = slab('bt', guitar.OUT, -2.9, 0, 'wood:sitka', holes=[circle(50, 60, (0, guitar.G.HOLE_Y))], mirror=True)

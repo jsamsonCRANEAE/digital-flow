@@ -98,7 +98,25 @@ Truss rod strength, how far a hammer blow drives the wire, saw wander, the cores
 
 An independent AI luthier review of both benches found ten faults on 24 December 2026, among them slots too shallow for a rounded board, missing brace pockets and no warning on the truss rod. All ten are fixed, and most now have a test. It was not a human luthier.
 
-## 6. The wood figures
+## 6. Cutting the wood
+
+Splitting, resawing, shooting and pressing the seam, the outline, the soundhole and the pair of sides are in `sim/include/kobo/Cut.h`, tests in `test_cut.cpp`. The method, with its sources, is in `docs/CUTTING.md`.
+
+| Behaviour | Model | Compare with |
+|---|---|---|
+| Work to split spruce along a ray | 176 J/m² | from the Wood Handbook's toughness for red spruce. It lists none for Sitka |
+| Bending strength when fibres slope 1 in 25, 1 in 10 | 96%, 81% | Wood Handbook table 5-12, used directly |
+| Stiffness across the top, rings 10° off upright | 60% | standard formula with Wood Handbook ratios |
+| Saw path, board turned at each corner | drifts 0.4 mm | no published figure found |
+| Same, sawn from one side only | drifts 6 mm | the reason hand sawyers turn the board |
+| Squeeze from a 6 mm strip under the seam | 0.21 MPa | plate formula, less half for tacks that lean. The half is ours |
+| Straight side taper, 84 to 104 mm | 4.5 mm too shallow near the waist | geometry. A builder on the Luthiers Forum says the same in words |
+
+Mallet energy, saw speed, how far a hidden saw drifts, how far fibres lift and how deep one turn of the cutter goes are **our estimates**, marked ESTIMATE in the code. The earlier procedure told you to taper the sides in a straight line. That was wrong for a domed back, and it is fixed.
+
+We found no page that describes how guitar plates were traditionally resawn by hand in Japan or Spain, how to hold a top while sawing its outline, or cutting the soundhole from both faces. The guide says so where it matters.
+
+## 7. The wood figures
 
 On 24 December 2026 we opened the sources and compared them figure by figure:
 
@@ -109,6 +127,6 @@ On 24 December 2026 we opened the sources and compared them figure by figure:
 
 Boards of one species vary a lot, so even a confirmed average is only a starting point. Weigh and flex your own board.
 
-## 7. Would a beginner succeed?
+## 8. Would a beginner succeed?
 
-With the first procedure, **no**: 20 of its 54 steps could not be done as written. The rewritten one (`docs/PROCESS.md`, 66 steps) fixes each of those, but nobody has built a guitar from it. The honest test is a person at a bench, with a luthier checking at the three points the procedure names.
+With the first procedure, **no**: 20 of its 54 steps could not be done as written. The rewritten one (`docs/PROCESS.md`, 70 steps) fixes each of those, but nobody has built a guitar from it. The honest test is a person at a bench, with a luthier checking at the three points the procedure names.

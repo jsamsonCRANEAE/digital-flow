@@ -65,6 +65,26 @@ def half_width(y):
     return np.interp(y, o[i, 1], np.abs(o[i, 0]))
 
 
+T_TOP, T_BACK = 2.9, 2.6
+R_TOP, R_BACK = 7620.0, 4570.0   # dome radii
+SIDE_SPARE = 2.0                 # wood left on the back edge for the dish
+
+
+def side_profile(n=61):
+    """Flat pattern of one side, neck centreline to tail centreline, with the top edge kept dead straight. Rows of
+    s along the side, how far the finished top edge falls below that straight edge, depth to the finished back edge, depth to the saw line.
+    The back edge is curved because the side sits closer to the middle of the domes at the waist, where they stand highest."""
+    o = outline(2880)[:1441]
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(o, axis=0), axis=1))]
+    r2 = o[:, 0] ** 2 + (o[:, 1] + LENGTH / 2) ** 2
+    rise = lambda R: (r2[0] - r2) / (2 * R)
+    top, back = rise(R_TOP), rise(R_BACK)
+    taper = DEPTH_NECK + (DEPTH_TAIL - DEPTH_NECK) * -o[:, 1] / LENGTH - T_TOP - T_BACK
+    done = top.max() + taper + back
+    t = np.linspace(0, s[-1], n)
+    return np.c_[t, np.interp(t, s, top.max() - top), np.interp(t, s, done), np.interp(t, s, done) + SIDE_SPARE]
+
+
 def inside(px, py, poly):
     """Even-odd test for arrays of points."""
     r = np.zeros(np.shape(px), bool)
