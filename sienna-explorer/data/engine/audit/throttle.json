@@ -567,8 +567,7 @@
      "unit": "mm",
      "class": "derived",
      "ok": true,
-     "src": "Fit only: model part against model part, no outside scale. If the shaft turns by one degree, the rotor has to follow",
-     "cls": "derived"
+     "src": "Fit only: model part against model part, no outside scale. If the shaft turns by one degree, the rotor has to follow"
     },
     {
      "what": "Rotor free of the housing",
@@ -577,8 +576,7 @@
      "unit": "mm",
      "class": "derived",
      "ok": true,
-     "src": "Fit only: model part against model part, no outside scale",
-     "cls": "derived"
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Round housing, two ears with slots above and below, plug toward the air hose: as Toyota draws the Camry sensor. The proportions agree well. The turning part inside is driven by the shaft and touches nothing over the whole way.",

@@ -26,21 +26,12 @@
     },
     {
      "what": "Gap to the head",
-     "book": 0.8,
-     "measured": 0.79,
+     "book": "1.2 +/-0.3",
+     "measured": "0.79",
      "unit": "mm",
      "class": "drawing",
-     "ok": true,
-     "src": "NCF209E EG-49, section A-A. Scale: the thread, taken as 6 mm; no size is printed, error about 1"
-    },
-    {
-     "what": "Least air to a turning camshaft",
-     "book": "turns freely",
-     "measured": 1.6,
-     "unit": "mm",
-     "class": "derived",
-     "ok": true,
-     "src": "Fit only: model part against model part, no outside scale"
+     "ok": null,
+     "src": "NCF209E EG-49, section A-A. Scale: the thread, taken as 6 mm; no size is printed, error about 1. Measured again: 33 dots, not 22; the earlier 0.8 was read wrongly"
     },
     {
      "what": "Height of the rim round the plug holes, over the face of the head",
@@ -68,6 +59,33 @@
      "class": "drawing",
      "ok": null,
      "src": "DR012N EG-2, three square sections of the 3.3 liter sister engine. Scale: the 105.5 mm between cylinders and the two camshafts, 81.2 mm apart; error about 1.5. Another engine: a hint, not proof"
+    },
+    {
+     "what": "Least air to what turns with the camshafts, one full turn",
+     "book": "turns freely",
+     "measured": "1.6 at the timing control, 2.6 or more at the camshafts",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Air to the bearing caps",
+     "book": "clear",
+     "measured": "0.74",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale, measured in two ways"
+    },
+    {
+     "what": "Pads under the bolts, above the face of the head",
+     "book": "18.3 to 18.9",
+     "measured": "18.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-49, section A-A. Scale: the thread, taken as 6 mm; no size is printed, error about 1"
     }
    ],
    "shape": "Cover of the rear head. The rim and all nine bolts lie on Toyota’s views from above: the long part on the view for the 3.0 liter engine, the longer gearbox end on that for the engine with variable timing. The rim round the plug holes has the height of the sister engine’s. The ribs, the humps and the roof are free: over the camshafts the roof differs from the sister engine’s by 8 mm at the rear and 16 mm at the front, and no page shows this engine’s own.",
@@ -79,11 +97,11 @@
     "Height of the roof"
    ],
    "fix": "",
-   "sign": "4350940/26905809/-91492/-60195/347288/104236/422706/407700"
+   "sign": "4419246/27233476/-91405/-60280/347284/104175/422707/407700"
   },
   {
    "id": "cover_lh",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Bolts",
@@ -105,21 +123,12 @@
     },
     {
      "what": "Gap to the head",
-     "book": 0.8,
-     "measured": 0.79,
+     "book": "1.2 +/-0.3",
+     "measured": "0.79",
      "unit": "mm",
      "class": "drawing",
-     "ok": true,
-     "src": "NCF209E EG-49, section A-A. Scale: the thread, taken as 6 mm; no size is printed, error about 1"
-    },
-    {
-     "what": "Least air to a turning camshaft",
-     "book": "turns freely",
-     "measured": 1.6,
-     "unit": "mm",
-     "class": "derived",
-     "ok": true,
-     "src": "Fit only: model part against model part, no outside scale"
+     "ok": null,
+     "src": "NCF209E EG-49, section A-A. Scale: the thread, taken as 6 mm; no size is printed, error about 1. Measured again: 33 dots, not 22; the earlier 0.8 was read wrongly"
     },
     {
      "what": "Height of the rim round the plug holes, over the face of the head",
@@ -142,29 +151,20 @@
     {
      "what": "Roof over the intake camshaft at the oil filler, above the shaft’s axis",
      "book": 33,
-     "measured": 49.5,
+     "measured": "61.8 to 65.3",
      "unit": "mm",
      "class": "drawing",
      "ok": null,
-     "src": "DR012N EG-2, three square sections of the 3.3 liter sister engine. Scale: the 105.5 mm between cylinders and the two camshafts, 81.2 mm apart; error about 1.5. Another engine: a hint, not proof"
+     "src": "DR012N EG-2 shows the 3.3 liter sister engine, which has no such hump there; Toyota’s side view of this engine (RM915E 14-162) counts more"
     },
     {
      "what": "Middle of the oil filler along the engine, from the middle of the engine’s length mark (+ is toward the timing belt)",
-     "book": "-7 +/-4",
-     "measured": "4.0",
+     "book": "-2 +/-4",
+     "measured": "-5.0",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
-     "src": "RM915E 14-162, picture A36439: the front cover of this engine, with variable timing, seen square from the side. Scale: the 105.5 mm between coils; the camera stands about 0.75 to 0.9 m away"
-    },
-    {
-     "what": "Roof of the hump at the gearbox end above the face of the head",
-     "book": "65 to 74",
-     "measured": "51",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": false,
-     "src": "RM915E 14-162, picture A36439: the front cover of this engine, with variable timing, seen square from the side. Scale: the 105.5 mm between coils; the camera stands about 0.75 to 0.9 m away"
+     "ok": true,
+     "src": "RM915E 14-162, picture A36439: the front of this engine, with variable timing, seen from the side. The camera was worked out from the coils, the cover bolts and the rim, distance 0.7 to 3 m. Error about 3 mm"
     },
     {
      "what": "Foot of the coil above the face of the head, set by the rim of the plug holes",
@@ -177,22 +177,58 @@
     },
     {
      "what": "Underside of the cap’s plate above the face of the head",
-     "book": "68 +/-3",
-     "measured": "82.2",
+     "book": "62 to 66",
+     "measured": "67.5",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
-     "src": "RM915E 14-162, picture A36439: the front cover of this engine, with variable timing, seen square from the side. Scale: the 105.5 mm between coils; the camera stands about 0.75 to 0.9 m away"
+     "ok": true,
+     "src": "RM915E 14-162, picture A36439: the front of this engine, with variable timing, seen from the side. The camera was worked out from the coils, the cover bolts and the rim, distance 0.7 to 3 m. Error about 3 mm; the plate looks 1.5 to 3.5 mm too high"
+    },
+    {
+     "what": "Roof of the hump at the gearbox end, seen through the same camera as in Toyota’s picture",
+     "book": "0",
+     "measured": "0 to 2.5 lower than drawn; the roof stands 61.8 above the face of the head",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-162, picture A36439: the front of this engine, with variable timing, seen from the side. The camera was worked out from the coils, the cover bolts and the rim, distance 0.7 to 3 m. Error about 3 mm"
+    },
+    {
+     "what": "Least air to what turns with the camshafts, one full turn",
+     "book": "turns freely",
+     "measured": "2.0 at the timing control, 3.1 or more at the camshafts",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Air to the bearing caps",
+     "book": "clear",
+     "measured": "0.75",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale, measured in two ways"
+    },
+    {
+     "what": "Pads under the bolts, above the face of the head",
+     "book": "18.3 to 18.9",
+     "measured": "18.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-49, section A-A. Scale: the thread, taken as 6 mm; no size is printed, error about 1"
     }
    ],
-   "shape": "Cover of the front head. Rim, flange and all nine bolts agree with Toyota’s views, now also with a square side view of this very engine (RM915E 14-162). The same view shows that the end toward the gearbox is wrong: Toyota’s hump is 15 to 20 mm higher and ends in a nearly upright wall, and the oil filler sits lower and further toward the gearbox. The last change moved the filler 5 mm the right way; about 11 mm are missing.",
+   "shape": "Cover of the front head. Rim, flange and all nine bolts agree with Toyota’s views. The hump at the gearbox end, its steep end wall and the oil filler now follow the side view of this very engine (RM915E 14-162) within about 4 mm.",
    "eye": [
     "Ribs",
     "Walls",
     "Rounding of the hump"
    ],
-   "fix": "Raise the hump at the gearbox end by about 15 to 20 mm, with a nearly upright end wall. Move the oil filler about 11 mm toward the gearbox and lower its seat by about 14 mm, so that the neck barely stands out of the roof. Source: RM915E 14-162, picture A36439. The plastic cover above must follow.",
-   "sign": "4863779/28769512/-100088/-97783/347288/91887/422711/426507"
+   "fix": "",
+   "sign": "4861606/29758979/-100031/-97727/347287/91828/422710/411810"
   },
   {
    "id": "cover_gasket_rh",
@@ -260,27 +296,27 @@
    "id": "baffle_rh",
    "verdict": "unconfirmed",
    "sizes": [],
-   "shape": "Plate inside the cover with three plug holes and the tabs that hold the seals. Toyota shows only the part round one plug hole.",
+   "shape": "Plate inside the cover with three plug holes and the tabs that hold the seals. Toyota shows only the part round one plug hole. Clear of everything that turns.",
    "eye": [
     "Outline",
     "Slots",
     "Pins"
    ],
    "fix": "",
-   "sign": "179528/4558361/-66000/67800/372700/21500/376800/376300"
+   "sign": "179131/4547961/-66000/67800/372700/21500/376800/376300"
   },
   {
    "id": "baffle_lh",
    "verdict": "unconfirmed",
    "sizes": [],
-   "shape": "Plate inside the cover with three plug holes and the tabs that hold the seals. Toyota shows only the part round one plug hole.",
+   "shape": "Plate inside the cover with three plug holes and the tabs that hold the seals. Toyota shows only the part round one plug hole. Clear of everything that turns.",
    "eye": [
     "Outline",
     "Slots",
     "Pins"
    ],
    "fix": "",
-   "sign": "180099/4572590/-21500/31200/372700/66000/340200/376300"
+   "sign": "179701/4561177/-21500/31200/372700/66000/340200/376300"
   },
   {
    "id": "plug_seal",
@@ -336,8 +372,8 @@
     },
     {
      "what": "Shoulder, across",
-     "book": "7.6 to 9.5",
-     "measured": 8.0,
+     "book": "9.6 +/-0.5",
+     "measured": "9.4",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
@@ -345,20 +381,47 @@
     },
     {
      "what": "Shoulder, length",
-     "book": "18 to 23",
-     "measured": 17.0,
+     "book": "23.6 +/-1",
+     "measured": "23.2",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-49, section A-A. Scale: the thread, taken as 6 mm; no size is printed, error about 1"
+    },
+    {
+     "what": "Top of the head above the face of the cylinder head",
+     "book": "29.6 +/-1; 25 to 29",
+     "measured": "29.1",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-49, section A-A. Scale: the thread, taken as 6 mm; no size is printed, error about 1; second value: RM915E 14-162, picture A36439: the front of this engine, with variable timing, seen from the side. The camera was worked out from the coils, the cover bolts and the rim, distance 0.7 to 3 m. Error about 3 mm"
+    },
+    {
+     "what": "Hexagon across the flats; flange",
+     "book": "12.3 and 18.4; 9.5 and 15.5",
+     "measured": "10; 16.0",
      "unit": "mm",
      "class": "drawing",
      "ok": null,
-     "src": "NCF209E EG-49, section A-A. Scale: the thread, taken as 6 mm; no size is printed, error about 1. Whether the thread or the hexagon is taken as scale makes 25 percent difference"
+     "src": "NCF209E EG-49, section A-A. Scale: the thread, taken as 6 mm; no size is printed, error about 1. Second pair: RM915E 14-162, picture A36439: the front of this engine, with variable timing, seen from the side. The camera was worked out from the coils, the cover bolts and the rim, distance 0.7 to 3 m. Error about 3 mm. The two Toyota pictures disagree; the model follows the second"
+    },
+    {
+     "what": "Thread below the joint",
+     "book": "10.7 +/-1",
+     "measured": "10 or more in solid metal",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-49, section A-A. Scale: the thread, taken as 6 mm; no size is printed, error about 1"
     }
    ],
-   "shape": "Shoulder bolt with a flange. Its proportions agree with Toyota’s section within about 1 mm. All 18 hold over 10 mm and stand in the middle of their holes.",
+   "shape": "Shoulder bolt with a flange, now with the height and shoulder of Toyota’s section. All 18 hold over 10 mm and stand in the middle of their holes.",
    "eye": [
-    "Real size"
+    "Hexagon and flange"
    ],
    "fix": "",
-   "sign": "16616/116247/-7100/-7100/-26400/7100/7100/6200"
+   "sign": "25071/156018/-8000/-8000/-33900/8000/8000/5900"
   },
   {
    "id": "cover_bolt_washer",
@@ -375,20 +438,29 @@
     },
     {
      "what": "Across",
-     "book": 14.8,
-     "measured": 14.8,
+     "book": "18.5 +/-1; 15.5 +/-1",
+     "measured": "16.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "NCF209E EG-49, section A-A. Scale: the thread, taken as 6 mm; no size is printed, error about 1; second value: RM915E 14-162, picture A36439: the front of this engine, with variable timing, seen from the side. The camera was worked out from the coils, the cover bolts and the rim, distance 0.7 to 3 m. Error about 3 mm. The earlier 14.8 was read wrongly"
+    },
+    {
+     "what": "Height of the stack",
+     "book": "4.9 +/-0.3",
+     "measured": "4.8",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
      "src": "NCF209E EG-49, section A-A. Scale: the thread, taken as 6 mm; no size is printed, error about 1"
     }
    ],
-   "shape": "Washer of seven layers under each bolt, as in the section.",
+   "shape": "Washer of seven layers under each bolt, as in the section, now with its height.",
    "eye": [
     "Thickness of the layers"
    ],
    "fix": "",
-   "sign": "3836/54349/-7400/-7400/0/7400/7400/3480"
+   "sign": "5787/68694/-8000/-8000/0/8000/8000/4800"
   },
   {
    "id": "sealant",
@@ -454,58 +526,58 @@
   },
   {
    "id": "filler_cap",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Width of the round plate",
-     "book": "62 +/-2",
-     "measured": "52.8",
+     "book": "58 to 62; 52 to 56",
+     "measured": "52.9",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
-     "src": "RM915E 14-162, picture A36439: the front cover of this engine, with variable timing, seen square from the side. Scale: the 105.5 mm between coils; the camera stands about 0.75 to 0.9 m away. A second, slanted view (RM915E 14-153) gives 65 to 69. The photo of the van gives 52 to 56"
+     "ok": null,
+     "src": "RM915E 14-162, picture A36439: the front of this engine, with variable timing, seen from the side. The camera was worked out from the coils, the cover bolts and the rim, distance 0.7 to 3 m. Error about 3 mm (2002 Camry). Second value: photo of the engine bay of a van of this kind, which the model follows. The two may have different caps"
     },
     {
      "what": "Length of the grip",
-     "book": "46 +/-3",
-     "measured": "43",
+     "book": "44 to 47",
+     "measured": "43.0",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 14-162, picture A36439: the front cover of this engine, with variable timing, seen square from the side. Scale: the 105.5 mm between coils; the camera stands about 0.75 to 0.9 m away"
+     "src": "RM915E 14-162, picture A36439: the front of this engine, with variable timing, seen from the side. The camera was worked out from the coils, the cover bolts and the rim, distance 0.7 to 3 m. Error about 3 mm"
     },
     {
      "what": "Direction of the grip when closed",
      "book": "along the engine",
-     "measured": "across the engine",
+     "measured": "along the engine",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 14-162 and 14-153; the photo of the van shows the same"
     },
     {
      "what": "Air to the plastic cover round it",
      "book": null,
-     "measured": "4.1",
+     "measured": "6.7",
      "unit": "mm",
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Round cap with a grip. Toyota draws it twice for this engine in the 2002 Camry, and both pictures disagree with the model in size, place and direction of the grip. The photo of the van agrees with Toyota on the direction, but shows a narrower cap, 52 to 56 mm. The Camry and the van may have different caps; a caliper on the van’s cap settles it.",
+   "shape": "Round cap with a grip. Place, height and direction now agree with Toyota’s side view within about 4 mm. Its width follows the photo of the van, 53 mm; Toyota draws about 60 for the 2002 Camry. A caliper on the van’s cap settles it.",
    "eye": [
     "Shape of the grip",
     "Edge"
    ],
-   "fix": "Turn the closed cap a quarter turn, so that the grip lies along the engine. Make the plate about 62 mm wide instead of 53. Move it with the filler neck: about 11 mm toward the gearbox, about 14 mm lower.",
-   "sign": "282288/773024/-26394/-26394/-8800/26397/26393/21202"
+   "fix": "",
+   "sign": "282683/774245/-26398/-26400/-8800/26394/26399/21217"
   },
   {
    "id": "filler_gasket",
    "verdict": "unconfirmed",
    "sizes": [],
-   "shape": "Ring under the cap; 0.2 mm of air is left to the cap. It must move with the filler neck and the cap, which are not yet in the right place.",
+   "shape": "Ring under the cap; 0.2 mm of air is left to the cap. It has moved with the filler neck. No page shows it by itself.",
    "eye": [
     "Whole piece"
    ],
@@ -518,8 +590,8 @@
  ],
  "book_errors": [],
  "open": [
-  "HEIGHT OF THE COVERS. One square side view of the front cover is now on hand (RM915E 14-162). It confirms the rim round the plug holes and puts the roof at the gearbox end 65 to 74 mm above the face of the head; the model has 51. Three square sections of the 3.3 liter engine put the roof 46 over the rear exhaust side and about 33 over the front intake side; the model has 38 and 49.5. One photo of the van’s covers from the side, with a ruler, settles the roof.",
-  "OIL FILLER. Toyota’s side view gives its place along the engine and its height within about 4 mm. Its place across the engine is good to about 15 mm only. Toyota’s cap is 62 mm wide, the one in the photo of the van looks 52 to 56: a caliper on the van’s cap settles it.",
+  "HEIGHT OF THE COVERS. The hump at the gearbox end of the front cover now follows a side view of this engine (RM915E 14-162). The rest of the roof is free: three square sections of the 3.3 liter engine put it 46 over the rear exhaust side; the model has 38. One photo of the van’s covers from the side, with a ruler, settles it.",
+  "OIL FILLER. Its place across the engine is good to about 15 mm only. Toyota’s cap is about 60 mm wide, the one in the photo of the van looks 52 to 56: a caliper on the van’s cap settles it.",
   "To settle it in the van’s own manual (RM954U): Volume 2, Engine Mechanical, “Valve clearance” and “Cylinder head”: components pictures of both covers."
  ]
 }

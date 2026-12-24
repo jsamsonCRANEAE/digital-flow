@@ -189,8 +189,7 @@
      "unit": "degrees",
      "class": "toyota",
      "ok": true,
-     "src": "NCF209E EG-47, engine without variable timing. The last degree is the first hundredth of a millimeter of lift",
-     "cls": "toyota"
+     "src": "NCF209E EG-47, engine without variable timing. The last degree is the first hundredth of a millimeter of lift"
     },
     {
      "what": "Valve lift",

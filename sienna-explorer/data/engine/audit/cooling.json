@@ -166,10 +166,9 @@
      "book": "60 (listing); 55 to 58.5 (three views of Toyota); 56.4 (whole teeth on the timing belt)",
      "measured": 56.3,
      "unit": "mm",
-     "class": "listing",
+     "class": "drawing",
      "ok": true,
-     "src": "RM917E 14-26 (A52833), 14-28, NCF209E EG-57: 54.6 to 58.5; the belt’s whole teeth ask for 56.4 (RM917E 14-27). An aftermarket listing says 60, perhaps over the edge",
-     "cls": "drawing"
+     "src": "RM917E 14-26 (A52833), 14-28, NCF209E EG-57: 54.6 to 58.5; the belt’s whole teeth ask for 56.4 (RM917E 14-27). An aftermarket listing says 60, perhaps over the edge"
     },
     {
      "what": "Edge, across",

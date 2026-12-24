@@ -49,8 +49,7 @@
      "unit": "",
      "class": "derived",
      "ok": true,
-     "src": "Tested again on the changed model: with the flap shut and the throttle end blocked the two chambers are parted, three runners each. That there are an upper and a lower section with the flap between them: NCF209E EG-63",
-     "cls": "derived"
+     "src": "Tested again on the changed model: with the flap shut and the throttle end blocked the two chambers are parted, three runners each. That there are an upper and a lower section with the flap between them: NCF209E EG-63"
     },
     {
      "what": "Height of the lower joint over the crank center",
@@ -104,8 +103,7 @@
      "unit": "",
      "class": "derived",
      "ok": true,
-     "src": "Tried on the model as a grid of 1.2 mm",
-     "cls": "derived"
+     "src": "Tried on the model as a grid of 1.2 mm"
     }
    ],
    "shape": "A ribbed box at the back with two chambers, six curved runners to the front, throttle at the transmission end, flap valve at the timing belt end and a wavy lower flange with two posts: all as in Toyota’s picture (NCF209E EG-63). On the 2002 Camry only the half toward the timing belt has ribs, and the throttle flange is turned about 35 to 40 degrees toward the front. In this kind of van only the runners can be seen in the photo, so that is a difference, not a proven fault.",
@@ -318,8 +316,7 @@
      "unit": "of the length",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-63, RM915E 13-4 and 14-154, three Toyota pictures. Scale: the width of the cover plate itself, so only the proportion is used",
-     "cls": "drawing"
+     "src": "NCF209E EG-63, RM915E 13-4 and 14-154, three Toyota pictures. Scale: the width of the cover plate itself, so only the proportion is used"
     },
     {
      "what": "Upper nut to lower nut, against the height of the plate",
@@ -328,8 +325,7 @@
      "unit": "of the height",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-63, RM915E 13-4 and 14-154, three Toyota pictures. Scale: the width of the cover plate itself, so only the proportion is used",
-     "cls": "drawing"
+     "src": "NCF209E EG-63, RM915E 13-4 and 14-154, three Toyota pictures. Scale: the width of the cover plate itself, so only the proportion is used"
     }
    ],
    "shape": "A flat frame with a round hole, a cover plate with four nuts and an adjusting screw, all in Toyota’s proportions. The nuts now stand well inside the plate, as in all three pictures.",
@@ -504,8 +500,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-63, RM915E 13-4 and 14-154, three Toyota pictures. Scale: the width of the cover plate itself, so only the proportion is used and the plate of the model",
-     "cls": "drawing"
+     "src": "NCF209E EG-63, RM915E 13-4 and 14-154, three Toyota pictures. Scale: the width of the cover plate itself, so only the proportion is used and the plate of the model"
     }
    ],
    "shape": "Four nuts, as drawn.",
@@ -817,8 +812,7 @@
      "unit": "mm",
      "class": "derived",
      "ok": true,
-     "src": "Fit only: model part against model part, no outside scale",
-     "cls": "derived"
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "A folded strip with a curled top and two small ears at the timing belt end, both bolts from behind: as on RM915E 14-149 and 14-154.",
@@ -886,7 +880,7 @@
     {
      "what": "Air to the plug of the front coil next to the timing belt",
      "book": null,
-     "measured": "1.3",
+     "measured": "2.45",
      "unit": "mm",
      "class": "eye",
      "ok": null,
@@ -895,32 +889,50 @@
     {
      "what": "Corners, steps, badge, cap hole and round places against the photo, all moved together",
      "book": "0",
-     "measured": "1 to 2.5 dots, about 3 to 6",
+     "measured": "up to 7 dots, about 15 mm; the front edge comes out 3 to 5 % shorter than in the photo",
      "unit": "mm",
      "class": "drawing",
-     "ok": true,
-     "src": "Engine bay photo of a van of this kind. To compare them, everything was moved by the same 9 and 13 dots. The cover was traced from this photo"
+     "ok": null,
+     "src": "Engine bay photo of a van of this kind. The cover now sits 12 mm lower than before, set by the oil filler cap"
     },
     {
      "what": "Whole size and height",
      "book": "not published",
-     "measured": "good to about 9 % and 30",
+     "measured": "good to about 5 % and 15 mm",
      "unit": "mm",
      "class": "drawing",
      "ok": null,
-     "src": "Engine bay photo of a van of this kind. Tested on three nuts of the exhaust manifold, whose places are known: they stand 9 % closer together in the photo than the model’s, while the top of the engine is about 20 to 35 mm off"
+     "src": "Engine bay photo of a van of this kind. The camera was worked out from three nuts of the exhaust manifold, the oil filler cap and the radiator cap. With the ports 193 mm apart all five fit within 1 to 3 dots; with 211 the nuts missed by up to 8"
     },
     {
      "what": "Air to the dipstick’s handle on its way out",
      "book": null,
-     "measured": "4.2",
+     "measured": "14.7",
      "unit": "mm",
      "class": "eye",
      "ok": null,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Air to the front valve cover and its bolts",
+     "book": "clear",
+     "measured": "3.1; 3.3",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Lifting hook No. 2",
+     "book": "never on together",
+     "measured": "would cut into the cover; the order of work keeps them apart",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "RM915E 14-162: the hook is put on for lifting"
     }
    ],
-   "shape": "Outline, steps, ribs, badge and cap hole follow the engine bay photo of this kind of van closely. No Toyota page on hand shows this cover; the 2002 Camry has another one, held by two nuts and two clips (RM915E 14-157). The photo gives the shape well, the size and the height only roughly. Over the plug of one front coil just 1.3 mm of air is left, less than before; a real cover shakes. If the oil filler is corrected, the hole must follow.",
+   "shape": "Outline, steps, ribs, badge and cap hole follow the engine bay photo of this kind of van. No Toyota page on hand shows this cover; the 2002 Camry has another one, held by two nuts and two clips (RM915E 14-157). It has moved with the oil filler cap, and the plug of the front coil has more room. The photo gives the shape well, size and height only to about 15 mm.",
    "eye": [
     "Depth",
     "Height",
@@ -928,7 +940,7 @@
     "How it is held"
    ],
    "fix": "",
-   "sign": "6115851/44332630/-146469/-211609/-158880/124573/229123/40956"
+   "sign": "6016015/43454963/-131175/-215584/-164269/124447/225042/39595"
   },
   {
    "id": "cover_grommet",
@@ -956,32 +968,32 @@
   },
   {
    "id": "engine_cover_bolt",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Depth to which the flange of the head sinks into the cover",
      "book": "0",
-     "measured": "0.8, 0.8 and 1.5",
+     "measured": "0",
      "unit": "mm",
      "class": "derived",
-     "ok": false,
+     "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
     },
     {
      "what": "Angle between the head and the face it should rest on",
      "book": "0",
-     "measured": "5.5",
+     "measured": "0",
      "unit": "degrees",
      "class": "derived",
-     "ok": false,
+     "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Guess. The photo shows three round places; what sits in them cannot be seen.",
+   "shape": "Guess. The photo shows three round places; what sits in them cannot be seen. All three heads now lie flat on the cover, all round.",
    "eye": [
     "Whole piece"
    ],
-   "fix": "Tilt all three by 5.5 degrees, so that the heads lie flat on the sloping edge of the new cover. Then raise the two at the timing belt end by 0.2 mm and the one nearest the gearbox by 0.9 mm. Before the change nothing was sunk in.",
+   "fix": "",
    "sign": "10926/97370/-7100/-7100/-22000/7100/7100/5500"
   }
  ],

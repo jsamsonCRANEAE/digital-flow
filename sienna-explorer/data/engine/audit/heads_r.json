@@ -4,7 +4,7 @@
  "pieces": [
   {
    "id": "head",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Bores of the valve lifters",
@@ -153,21 +153,93 @@
     {
      "what": "Water, oil and gas spaces of the finished engine against each other",
      "book": "closed",
-     "measured": "closed; thinnest metal round the water 2.3 mm to the outside, 3.2 to the ports",
+     "measured": "closed against each other; thinnest metal round the water 2.7 mm to the outside, 3.3 to the ports",
      "unit": "",
      "class": "derived",
      "ok": true,
-     "src": "Fit only: model part against model part, no outside scale, in steps of 0.6 mm"
+     "src": "Fit only: model part against model part, no outside scale, in steps of 0.8 mm"
+    },
+    {
+     "what": "Outer exhaust ports apart",
+     "book": "193 +/-5",
+     "measured": "193.1",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "Three pictures, no printed size: RM917E 14-35 (A52197, scale from the head bolts) gives 192 to 198, RM915E 14-162 (A36439, scale from the coils) 186 to 189, the photo of the engine bay about 196. A caliper on an old gasket settles it"
+    },
+    {
+     "what": "Middle exhaust port between the outer ones, share of the way",
+     "book": "0.534 to 0.537",
+     "measured": "0.537",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-35 and NCF209E EG-64, compared inside each picture, so no scale is needed"
+    },
+    {
+     "what": "Upper exhaust studs under the joint with the cover",
+     "book": "47; 52 to 58",
+     "measured": "52.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-35, picture A52197: the head seen square on its exhaust side. Scale: the head bolts in the picture below it, 105.5 mm apart. Error about 5 mm. Second value: RM915E 14-162, picture A36439: the front of this engine, with variable timing, seen from the side. The camera was worked out from the coils, the cover bolts and the rim, distance 0.7 to 3 m. Error about 3 mm"
+    },
+    {
+     "what": "Six exhaust studs, pattern against three Toyota pictures",
+     "book": "0",
+     "measured": "0.2 at most on EG-64, 1.7 on 14-35, 1.9 on 14-166",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-64, RM917E 14-35 (A52197), RM915E 14-166 (A59572); each picture turned and scaled on the studs themselves"
+    },
+    {
+     "what": "Metal round the holes of the exhaust studs, to the port, the water, the oil drain and the outside",
+     "book": "not published",
+     "measured": "3.1 or more at the lower studs, 4.1 or more at the upper ones",
+     "unit": "mm",
+     "class": "derived",
+     "ok": null,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Mouth of the two intake stud holes",
+     "book": "not published",
+     "measured": "the lower side is open over the first 2.9 mm, because the casting falls away at 30 degrees there; below that metal all round",
+     "unit": "",
+     "class": "derived",
+     "ok": null,
+     "src": "Fit only: model part against model part, no outside scale. The same at all four studs"
+    },
+    {
+     "what": "Oil space against the outside",
+     "book": "closed",
+     "measured": "open in three places: the two leaning oil drains, each 7 mm wide and 12 mm high, on the exhaust side; a slit 16 mm long and 3 mm high toward the V",
+     "unit": "",
+     "class": "derived",
+     "ok": false,
+     "src": "Whole engine as a grid of 1.25 mm, flooded from the outside; then measured on the piece itself"
+    },
+    {
+     "what": "Oil drain beside exhaust stud 1: lean; width; least wall apart from the opening",
+     "book": "not published",
+     "measured": "3.2 over 127; 19.6 all the way; 3.4",
+     "unit": "mm",
+     "class": "derived",
+     "ok": null,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Lifter bores, bearings, bolt holes, outline and the lug for the lifting hook follow Toyota’s views. The gearbox end, with its small holes, follows the sister engine with variable timing. The oil way to the timing control is there.",
+   "shape": "Lifter bores, bearings, bolt holes, outline and the lug for the lifting hook follow Toyota’s views. The exhaust ports and studs have moved closer together and now agree with three Toyota pictures; every stud has metal all round, and the oil drain turned aside for stud 1 is open all the way. Three openings let oil out of the finished engine. They are older than this change and were missed at the earlier inspections.",
    "eye": [
     "The passages inside",
     "Height of the walls",
     "The oil way up from the block"
    ],
-   "fix": "",
-   "sign": "39378024/95801208/-110347/-60715/222487/101920/423006/346509"
+   "fix": "Close three openings. First and second: the two oil drains that lean outward (y 270 and y 186) break through the outer wall on the exhaust side, 48 to 61 mm under the joint with the cover, 7 mm wide and 12 mm high each; oil would run onto the hot manifold. Give them a wall of their own, at least 3 mm; between the drain and the face of the manifold there are 12 mm of room. Third: a slit toward the V, y 18 to 34, 40 to 43 mm under the joint with the cover, up to 3 mm high, where the pocket for the end of the intake manifold cuts into the space of the timing control gear.",
+   "sign": "39292015/95872543/-110355/-60722/222490/101909/423006/346510"
   },
   {
    "id": "head_gasket",
@@ -1005,9 +1077,18 @@
      "class": "toyota",
      "ok": true,
      "src": "RM915E 14-155"
+    },
+    {
+     "what": "Place of the six studs against each other",
+     "book": "0",
+     "measured": "0.2 at most on EG-64, 1.9 on 14-166",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-64 and RM915E 14-166 (A59572), scaled on the studs themselves"
     }
    ],
-   "shape": "Six studs, two beside each port. All of them hold and stand in the middle of the manifold’s holes.",
+   "shape": "Six studs, two beside each port. All of them hold, with metal all round, and stand in the middle of the manifold’s holes. The pattern is Toyota’s; its size rests on pictures, good to about 5 mm over the whole length.",
    "eye": [
     "Length",
     "Thread"

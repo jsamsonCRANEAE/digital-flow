@@ -4,7 +4,7 @@
  "pieces": [
   {
    "id": "head_f",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Bores of the valve lifters",
@@ -153,22 +153,94 @@
     {
      "what": "Water, oil and gas spaces of the finished engine against each other",
      "book": "closed",
-     "measured": "closed; thinnest metal round the water 2.7 mm to the outside, 3.3 to the ports",
+     "measured": "closed against each other; thinnest metal round the water 2.5 mm to the outside, 3.2 to the ports",
      "unit": "",
      "class": "derived",
      "ok": true,
-     "src": "Fit only: model part against model part, no outside scale, in steps of 0.6 mm"
+     "src": "Fit only: model part against model part, no outside scale, in steps of 0.8 mm"
+    },
+    {
+     "what": "Outer exhaust ports apart",
+     "book": "193 +/-5",
+     "measured": "193.1",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "Three pictures, no printed size: RM917E 14-35 (A52197, scale from the head bolts) gives 192 to 198, RM915E 14-162 (A36439, scale from the coils) 186 to 189, the photo of the engine bay about 196. A caliper on an old gasket settles it"
+    },
+    {
+     "what": "Middle exhaust port between the outer ones, share of the way",
+     "book": "0.534 to 0.537",
+     "measured": "0.537",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-35 and NCF209E EG-64, compared inside each picture, so no scale is needed"
+    },
+    {
+     "what": "Upper exhaust studs under the joint with the cover",
+     "book": "47; 52 to 58",
+     "measured": "52.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-35, picture A52197: the head seen square on its exhaust side. Scale: the head bolts in the picture below it, 105.5 mm apart. Error about 5 mm. Second value: RM915E 14-162, picture A36439: the front of this engine, with variable timing, seen from the side. The camera was worked out from the coils, the cover bolts and the rim, distance 0.7 to 3 m. Error about 3 mm"
+    },
+    {
+     "what": "Six exhaust studs, pattern against three Toyota pictures",
+     "book": "0",
+     "measured": "0.2 at most on EG-64, 1.7 on 14-35, 1.9 on 14-166",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-64, RM917E 14-35 (A52197), RM915E 14-166 (A59572); each picture turned and scaled on the studs themselves"
+    },
+    {
+     "what": "Metal round the holes of the exhaust studs, to the port, the water, the oil drain and the outside",
+     "book": "not published",
+     "measured": "3.1 or more at the lower studs, 3.5 or more at the upper ones",
+     "unit": "mm",
+     "class": "derived",
+     "ok": null,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Mouth of the two intake stud holes",
+     "book": "not published",
+     "measured": "the lower side is open over the first 2.9 mm, because the casting falls away at 30 degrees there; below that metal all round",
+     "unit": "",
+     "class": "derived",
+     "ok": null,
+     "src": "Fit only: model part against model part, no outside scale. The same at all four studs"
+    },
+    {
+     "what": "Oil space against the outside",
+     "book": "closed",
+     "measured": "open: a slit 14 mm long and up to 3.5 mm high in the wall toward the V",
+     "unit": "",
+     "class": "derived",
+     "ok": false,
+     "src": "Whole engine as a grid of 1.25 mm, flooded from the outside; then measured on the piece itself"
+    },
+    {
+     "what": "Lugs for lifting hook No. 2: middle along the engine; under the joint of the cover",
+     "book": "93.5 +/-3; 25 to 30",
+     "measured": "93.6; 25.7",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-162, picture A36439: the front of this engine, with variable timing, seen from the side. The camera was worked out from the coils, the cover bolts and the rim, distance 0.7 to 3 m. Error about 3 mm"
     }
    ],
-   "shape": "Lifter bores, bearings, bolt holes and outline follow Toyota’s views closely. The gearbox end, with its small holes, follows the sister engine with variable timing. The seat of the recessed bolt is a full ring now, and the oil way to the timing control is there.",
+   "shape": "Lifter bores, bearings, bolt holes and outline follow Toyota’s views closely. The exhaust ports and studs have moved closer together and now agree with three Toyota pictures and with the photo; every stud has metal all round. One fault, older than this change and missed at the earlier inspections: a slit in the wall toward the V, through which oil would run out.",
    "eye": [
     "The passages inside",
     "Height of the walls",
     "The oil way up from the block",
     "The lug for the water inlet pipe"
    ],
-   "fix": "",
-   "sign": "40090317/96190982/-100161/-98524/222490/106232/423008/346508"
+   "fix": "Close the slit in the wall between the V and the space of the timing control gear, near the gearbox end: 3 to 17 mm toward the gearbox from the middle of the engine’s length mark (y -17 to -3), 39 to 43 mm under the joint with the cover. It is where the pocket for the end of the intake manifold cuts into the wall. Leave at least 3 mm of metal there.",
+   "sign": "39890418/96363141/-100143/-98521/222490/106222/423005/346509"
   },
   {
    "id": "head_gasket_f",
@@ -988,9 +1060,27 @@
      "class": "toyota",
      "ok": true,
      "src": "RM915E 14-155"
+    },
+    {
+     "what": "Upper studs near the gearbox and in the middle: along the engine",
+     "book": "84.5 and 214.5, +/-4",
+     "measured": "82.4 and 217.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-162, picture A36439: the front of this engine, with variable timing, seen from the side. The camera was worked out from the coils, the cover bolts and the rim, distance 0.7 to 3 m. Error about 3 mm"
+    },
+    {
+     "what": "Place of the six studs against each other",
+     "book": "0",
+     "measured": "0.2 at most on EG-64, 1.9 on 14-166",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-64 and RM915E 14-166 (A59572), scaled on the studs themselves"
     }
    ],
-   "shape": "Six studs, two beside each port. All of them hold and stand in the middle of the manifold’s holes.",
+   "shape": "Six studs, two beside each port. All of them hold, with metal all round, and stand in the middle of the manifold’s holes. The pattern is Toyota’s; its size rests on pictures, good to about 5 mm over the whole length.",
    "eye": [
     "Length",
     "Thread"
@@ -1001,18 +1091,74 @@
   {
    "id": "hanger_2",
    "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Lifting hook on two bolts.",
+   "sizes": [
+    {
+     "what": "Between the two bolts",
+     "book": "36.4 +/-2",
+     "measured": "36.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-162, picture A36439: the front of this engine, with variable timing, seen from the side. The camera was worked out from the coils, the cover bolts and the rim, distance 0.7 to 3 m. Error about 3 mm"
+    },
+    {
+     "what": "Width at the bolts",
+     "book": "60 +/-2",
+     "measured": "61.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-162, picture A36439: the front of this engine, with variable timing, seen from the side. The camera was worked out from the coils, the cover bolts and the rim, distance 0.7 to 3 m. Error about 3 mm"
+    },
+    {
+     "what": "Width at the neck",
+     "book": "32 +/-2",
+     "measured": "31.8",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-162, picture A36439: the front of this engine, with variable timing, seen from the side. The camera was worked out from the coils, the cover bolts and the rim, distance 0.7 to 3 m. Error about 3 mm"
+    },
+    {
+     "what": "From the bolts to the top of the fold",
+     "book": "101 +/-3",
+     "measured": "104.6",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "RM915E 14-162, picture A36439: the front of this engine, with variable timing, seen from the side. The camera was worked out from the coils, the cover bolts and the rim, distance 0.7 to 3 m. Error about 3 mm. It depends on how far the hook leans out, which the picture does not show"
+    },
+    {
+     "what": "From the bolts to the lower edge",
+     "book": "13 +/-2",
+     "measured": "15.2",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "RM915E 14-162, picture A36439: the front of this engine, with variable timing, seen from the side. The camera was worked out from the coils, the cover bolts and the rim, distance 0.7 to 3 m. Error about 3 mm"
+    },
+    {
+     "what": "Room to the front exhaust manifold and its nuts",
+     "book": "clear",
+     "measured": "2.4; 6.0",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Lifting hook on two bolts. Outline and place now follow Toyota’s side view within about 3 mm. It is a workshop part: it goes on only for lifting, and never together with the plastic engine cover, which would stand in its way.",
    "eye": [
-    "Shape",
-    "Size"
+    "Thickness of the sheet",
+    "How far it leans out",
+    "Fold at the top"
    ],
    "fix": "",
-   "sign": "115598/850646/-29819/-11000/-3/29819/85779/12574"
+   "sign": "255152/1457172/-30700/-15200/-66/30700/104593/46738"
   },
   {
    "id": "hanger_2_bolt",
-   "verdict": "unconfirmed",
+   "verdict": "right",
    "sizes": [
     {
      "what": "Number",
@@ -1031,15 +1177,23 @@
      "class": "toyota",
      "ok": true,
      "src": "RM915E 14-162 and RM917E 03-6"
+    },
+    {
+     "what": "Thread and length",
+     "book": "M8, 22",
+     "measured": "M8, 22.0",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-162, part number 91621-60822: the last four digits are thread and length"
     }
    ],
-   "shape": "Two bolts in lugs under the edge of the cover; both hold, with metal all round.",
+   "shape": "Two bolts in lugs under the edge of the cover. Thread, length, number and torque are Toyota’s; both hold, with 4 mm of metal all round.",
    "eye": [
-    "Size",
-    "Length"
+    "Hexagon and flange"
    ],
    "fix": "",
-   "sign": "18140/132865/-8950/-8950/-16500/8950/8950/7440"
+   "sign": "20310/153710/-8950/-8950/-22000/8950/8950/7440"
   },
   {
    "id": "valve_spring_ex_f",
