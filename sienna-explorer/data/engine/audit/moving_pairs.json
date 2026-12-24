@@ -1,0 +1,5162 @@
+{
+ "id": "moving_pairs",
+ "date": "2026-12-24",
+ "what": "Pairs of pieces that move against each other, and the play between them in the finished geometry. Measured by the inspector on frozen copies.",
+ "frame": "mm. Origin: middle of the crankshaft at the gearbox end of the engine data. x toward the back of the van, y along the crankshaft toward the timing belt, z up. To get van coordinates add x -107, y -67, z 470.",
+ "fields": {
+  "moves": "piece that moves; the other one stays or moves differently",
+  "motion": "turns = round and round, tilts = to and fro through an angle, slides = along the axis, runs = belt",
+  "axis": "a point on the axis and its direction",
+  "range": "how far it moves; endless = full turns; null = not measured",
+  "play": "room between both, where and in which unit",
+  "how": "how the play was measured. Move these parts by axis and range, not by letting the drawn meshes push each other: the play is smaller than the steps of the drawn polygons",
+  "printed": "what Toyota prints, with the page; null = no Toyota number known, so the play is the modeler’s choice",
+  "ok": "true = inside Toyota’s range or as it should be; false = fault; null = no outside number to judge it by",
+  "touches": "both parts are meant to touch, or do touch",
+  "as_drawn": "shortest distance and shared metal in the drawn position, measured again for this list. Round parts are drawn as polygons, so this can be a few hundredths less than the play",
+  "copy": "time (UTC) of the older of the two frozen copies",
+  "recheck": "true = measure again, because a piece still changes"
+ },
+ "pairs": [
+  {
+   "a": "piston",
+   "b": "liner",
+   "asm_a": "pistons_r",
+   "asm_b": "block",
+   "moves": "piston",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     0.0,
+     334.8,
+     0.0
+    ],
+    "direction": [
+     0.5,
+     0.0,
+     0.866
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 83.0,
+    "unit": "mm",
+    "about": "stroke, NCF209E EG-47"
+   },
+   "play": {
+    "least": 0.089,
+    "most": 0.089,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.084 to 0.106",
+    "page": "RM917E 14-52, bore minus piston"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.025,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-23T22:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Axis given for the piston at the belt end; the others stand 105.5 mm apart along the engine"
+  },
+  {
+   "a": "ring_top",
+   "b": "piston",
+   "asm_a": "pistons_r",
+   "asm_b": "pistons_r",
+   "moves": "ring_top",
+   "motion": "slides",
+   "axis": "with the piston, a little up and down in its groove",
+   "range": {
+    "from": 0,
+    "to": 0.044,
+    "unit": "mm",
+    "about": ""
+   },
+   "play": {
+    "least": 0.044,
+    "most": 0.044,
+    "unit": "mm",
+    "where": "height of the groove minus ring"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.02 to 0.07",
+    "page": "RM917E 14-55"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.023,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-23T22:23Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "ring_second",
+   "b": "piston",
+   "asm_a": "pistons_r",
+   "asm_b": "pistons_r",
+   "moves": "ring_second",
+   "motion": "slides",
+   "axis": "with the piston, a little up and down in its groove",
+   "range": {
+    "from": 0,
+    "to": 0.04,
+    "unit": "mm",
+    "about": ""
+   },
+   "play": {
+    "least": 0.04,
+    "most": 0.04,
+    "unit": "mm",
+    "where": "height of the groove minus ring"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.02 to 0.06",
+    "page": "RM917E 14-55"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.02,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-23T22:23Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "oil_rail",
+   "b": "piston",
+   "asm_a": "pistons_r",
+   "asm_b": "pistons_r",
+   "moves": "oil_rail",
+   "motion": "slides",
+   "axis": "with the piston, a little up and down in its groove",
+   "range": {
+    "from": 0,
+    "to": 0.07,
+    "unit": "mm",
+    "about": ""
+   },
+   "play": {
+    "least": 0.07,
+    "most": 0.07,
+    "unit": "mm",
+    "where": "height of the groove minus ring"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.03 to 0.11",
+    "page": "RM917E 14-55"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.035,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-23T22:23Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "rod_bush",
+   "b": "piston_pin",
+   "asm_a": "pistons_r",
+   "asm_b": "pistons_r",
+   "moves": "rod_bush",
+   "motion": "tilts",
+   "axis": {
+    "through": [
+     96.29,
+     0.0,
+     164.37
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": {
+    "from": -16.2,
+    "to": 16.2,
+    "unit": "degrees",
+    "about": "worked out from 41.5 mm throw and 149 mm rod"
+   },
+   "play": {
+    "least": 0.008,
+    "most": 0.008,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.005 to 0.011",
+    "page": "RM917E 14-53"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 1.98
+   },
+   "copy": "2026-12-23T22:23Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": "The pin axis travels with the piston"
+  },
+  {
+   "a": "piston_pin",
+   "b": "piston",
+   "asm_a": "pistons_r",
+   "asm_b": "pistons_r",
+   "moves": "piston_pin",
+   "motion": "tilts",
+   "axis": {
+    "through": [
+     96.29,
+     0.0,
+     164.37
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": null,
+   "how": "not measured",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.007,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-23T22:23Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "rod_bearing_upper",
+   "b": "crankshaft",
+   "asm_a": "pistons_r",
+   "asm_b": "crank",
+   "moves": "rod_bearing_upper",
+   "motion": "turns",
+   "axis": "about the crank pin, which circles the crankshaft at 41.5 mm",
+   "range": "endless",
+   "play": {
+    "least": 0.048,
+    "most": 0.052,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.038 to 0.066",
+    "page": "RM917E 14-48 and 14-56"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.006,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-23T22:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "rod_bearing_lower",
+   "b": "crankshaft",
+   "asm_a": "pistons_r",
+   "asm_b": "crank",
+   "moves": "rod_bearing_lower",
+   "motion": "turns",
+   "axis": "about the crank pin, which circles the crankshaft at 41.5 mm",
+   "range": "endless",
+   "play": {
+    "least": 0.048,
+    "most": 0.052,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.038 to 0.066",
+    "page": "RM917E 14-48 and 14-56"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.006,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-23T22:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "rod",
+   "b": "crankshaft",
+   "asm_a": "pistons_r",
+   "asm_b": "crank",
+   "moves": "rod",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 0.23,
+    "unit": "mm",
+    "about": ""
+   },
+   "play": {
+    "least": 0.23,
+    "most": 0.23,
+    "unit": "mm",
+    "where": "sideways on the crank pin"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.15 to 0.30",
+    "page": "RM917E 14-47"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.115,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-23T22:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "rod",
+   "b": "oil_baffle",
+   "asm_a": "pistons_r",
+   "asm_b": "oil",
+   "moves": "rod",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 1.2,
+    "most": 1.2,
+    "unit": "mm",
+    "where": "smallest over a full turn"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": null,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-23T22:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "valve_in",
+   "b": "guide_in",
+   "asm_a": "heads_r",
+   "asm_b": "heads_r",
+   "moves": "valve_in",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     133.35,
+     354.6,
+     297.86
+    ],
+    "direction": [
+     -0.3214,
+     0.0,
+     -0.9469
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 7.56,
+    "unit": "mm",
+    "about": "lift of the lobe minus the valve clearance; 9 mm free before anything touches"
+   },
+   "play": {
+    "least": 0.043,
+    "most": 0.043,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.025 to 0.060",
+    "page": "RM917E 14-37"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 0.06
+   },
+   "copy": "2026-12-24T03:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Direction points from the lifter to the combustion chamber. No Toyota page gives the lift"
+  },
+  {
+   "a": "valve_ex",
+   "b": "guide_ex",
+   "asm_a": "heads_r",
+   "asm_b": "heads_r",
+   "moves": "valve_ex",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     196.07,
+     354.6,
+     261.54
+    ],
+    "direction": [
+     -0.6593,
+     0.0,
+     -0.7518
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 7.21,
+    "unit": "mm",
+    "about": "lift of the lobe minus the valve clearance; 9 mm free before anything touches"
+   },
+   "play": {
+    "least": 0.048,
+    "most": 0.048,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.030 to 0.065",
+    "page": "RM917E 14-37"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Direction points from the lifter to the combustion chamber. No Toyota page gives the lift"
+  },
+  {
+   "a": "lifter",
+   "b": "head",
+   "asm_a": "heads_r",
+   "asm_b": "heads_r",
+   "moves": "lifter",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     133.35,
+     354.6,
+     297.86
+    ],
+    "direction": [
+     0.3214,
+     0.0,
+     0.9469
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 7.56,
+    "unit": "mm",
+    "about": "intake; exhaust 7.21"
+   },
+   "play": {
+    "least": 0.037,
+    "most": 0.037,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.024 to 0.050",
+    "page": "RM917E 14-40"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Axis given for the first intake lifter"
+  },
+  {
+   "a": "cam_in",
+   "b": "head",
+   "asm_a": "cams_r",
+   "asm_b": "heads_r",
+   "moves": "cam_in",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     140.51,
+     0.0,
+     318.98
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.022,
+    "most": 0.033,
+    "unit": "mm",
+    "where": "in its bearings, on the diameter; end play 0.059"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.025 to 0.062; end play 0.040 to 0.090",
+    "page": "RM917E 14-41 and 14-40"
+   },
+   "ok": false,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 0.01
+   },
+   "copy": "2026-12-24T03:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Half as fast as the crankshaft. FAULT, being corrected: the hexagon of the shaft turns 0.76 mm into the head."
+  },
+  {
+   "a": "cam_in",
+   "b": "shim",
+   "asm_a": "cams_r",
+   "asm_b": "heads_r",
+   "moves": "cam_in",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     140.51,
+     0.0,
+     318.98
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.2,
+    "most": 0.2,
+    "unit": "mm",
+    "where": "under the round of the lobe, cold"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.15 to 0.25",
+    "page": "RM917E 14-30"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.035,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "cam_in",
+   "b": "baffle_rh",
+   "asm_a": "cams_r",
+   "asm_b": "valve_covers",
+   "moves": "cam_in",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     140.51,
+     0.0,
+     318.98
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 3.2,
+    "most": 3.2,
+    "unit": "mm",
+    "where": "smallest over a full turn"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 3.379,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T02:22Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "cam_ex",
+   "b": "head",
+   "asm_a": "cams_r",
+   "asm_b": "heads_r",
+   "moves": "cam_ex",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     210.84,
+     0.0,
+     278.38
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.022,
+    "most": 0.033,
+    "unit": "mm",
+    "where": "in its bearings, on the diameter; end play 0.059"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.025 to 0.062; end play 0.040 to 0.090",
+    "page": "RM917E 14-41 and 14-40"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.001,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Half as fast as the crankshaft. Bore and journal by themselves give 0.033; the lower value lies at the flats of the drawn polygon"
+  },
+  {
+   "a": "cam_ex",
+   "b": "shim",
+   "asm_a": "cams_r",
+   "asm_b": "heads_r",
+   "moves": "cam_ex",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     210.84,
+     0.0,
+     278.38
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.3,
+    "most": 0.3,
+    "unit": "mm",
+    "where": "under the round of the lobe, cold"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.25 to 0.35",
+    "page": "RM917E 14-30"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.038,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "cam_ex",
+   "b": "cover_rh",
+   "asm_a": "cams_r",
+   "asm_b": "valve_covers",
+   "moves": "cam_ex",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     210.84,
+     0.0,
+     278.38
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 1.6,
+    "most": 1.6,
+    "unit": "mm",
+    "where": "smallest over a full turn"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 2.52,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T02:22Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "cam_ex",
+   "b": "cam_seal",
+   "asm_a": "cams_r",
+   "asm_b": "cams_r",
+   "moves": "cam_ex",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     210.84,
+     0.0,
+     278.38
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0,
+    "most": 0,
+    "unit": "mm",
+    "where": "the lip rubs, as it should"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": true,
+   "touches": true,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 1.44
+   },
+   "copy": "2026-12-24T03:52Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "piston_f",
+   "b": "liner",
+   "asm_a": "pistons_f",
+   "asm_b": "block",
+   "moves": "piston_f",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     0.0,
+     298.2,
+     0.0
+    ],
+    "direction": [
+     -0.5,
+     0.0,
+     0.866
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 83.0,
+    "unit": "mm",
+    "about": "stroke, NCF209E EG-47"
+   },
+   "play": {
+    "least": 0.089,
+    "most": 0.089,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.084 to 0.106",
+    "page": "RM917E 14-52, bore minus piston"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.025,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-23T22:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Axis given for the piston at the belt end; the others stand 105.5 mm apart along the engine"
+  },
+  {
+   "a": "ring_top_f",
+   "b": "piston_f",
+   "asm_a": "pistons_f",
+   "asm_b": "pistons_f",
+   "moves": "ring_top_f",
+   "motion": "slides",
+   "axis": "with the piston, a little up and down in its groove",
+   "range": {
+    "from": 0,
+    "to": 0.044,
+    "unit": "mm",
+    "about": ""
+   },
+   "play": {
+    "least": 0.044,
+    "most": 0.044,
+    "unit": "mm",
+    "where": "height of the groove minus ring"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.02 to 0.07",
+    "page": "RM917E 14-55"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.023,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-23T22:23Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "ring_second_f",
+   "b": "piston_f",
+   "asm_a": "pistons_f",
+   "asm_b": "pistons_f",
+   "moves": "ring_second_f",
+   "motion": "slides",
+   "axis": "with the piston, a little up and down in its groove",
+   "range": {
+    "from": 0,
+    "to": 0.04,
+    "unit": "mm",
+    "about": ""
+   },
+   "play": {
+    "least": 0.04,
+    "most": 0.04,
+    "unit": "mm",
+    "where": "height of the groove minus ring"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.02 to 0.06",
+    "page": "RM917E 14-55"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.02,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-23T22:23Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "oil_rail_f",
+   "b": "piston_f",
+   "asm_a": "pistons_f",
+   "asm_b": "pistons_f",
+   "moves": "oil_rail_f",
+   "motion": "slides",
+   "axis": "with the piston, a little up and down in its groove",
+   "range": {
+    "from": 0,
+    "to": 0.07,
+    "unit": "mm",
+    "about": ""
+   },
+   "play": {
+    "least": 0.07,
+    "most": 0.07,
+    "unit": "mm",
+    "where": "height of the groove minus ring"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.03 to 0.11",
+    "page": "RM917E 14-55"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.035,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-23T22:23Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "rod_bush_f",
+   "b": "piston_pin_f",
+   "asm_a": "pistons_f",
+   "asm_b": "pistons_f",
+   "moves": "rod_bush_f",
+   "motion": "tilts",
+   "axis": {
+    "through": [
+     -62.81,
+     0.0,
+     106.39
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": {
+    "from": -16.2,
+    "to": 16.2,
+    "unit": "degrees",
+    "about": "worked out from 41.5 mm throw and 149 mm rod"
+   },
+   "play": {
+    "least": 0.008,
+    "most": 0.008,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.005 to 0.011",
+    "page": "RM917E 14-53"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 1.98
+   },
+   "copy": "2026-12-23T22:23Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": "The pin axis travels with the piston"
+  },
+  {
+   "a": "piston_pin_f",
+   "b": "piston_f",
+   "asm_a": "pistons_f",
+   "asm_b": "pistons_f",
+   "moves": "piston_pin_f",
+   "motion": "tilts",
+   "axis": {
+    "through": [
+     -62.81,
+     0.0,
+     106.39
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": null,
+   "how": "not measured",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.007,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-23T22:23Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "rod_bearing_upper_f",
+   "b": "crankshaft",
+   "asm_a": "pistons_f",
+   "asm_b": "crank",
+   "moves": "rod_bearing_upper_f",
+   "motion": "turns",
+   "axis": "about the crank pin, which circles the crankshaft at 41.5 mm",
+   "range": "endless",
+   "play": {
+    "least": 0.048,
+    "most": 0.052,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.038 to 0.066",
+    "page": "RM917E 14-48 and 14-56"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.006,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-23T22:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "rod_bearing_lower_f",
+   "b": "crankshaft",
+   "asm_a": "pistons_f",
+   "asm_b": "crank",
+   "moves": "rod_bearing_lower_f",
+   "motion": "turns",
+   "axis": "about the crank pin, which circles the crankshaft at 41.5 mm",
+   "range": "endless",
+   "play": {
+    "least": 0.048,
+    "most": 0.052,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.038 to 0.066",
+    "page": "RM917E 14-48 and 14-56"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.006,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-23T22:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "rod_f",
+   "b": "crankshaft",
+   "asm_a": "pistons_f",
+   "asm_b": "crank",
+   "moves": "rod_f",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 0.23,
+    "unit": "mm",
+    "about": ""
+   },
+   "play": {
+    "least": 0.23,
+    "most": 0.23,
+    "unit": "mm",
+    "where": "sideways on the crank pin"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.15 to 0.30",
+    "page": "RM917E 14-47"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.115,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-23T22:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "rod_f",
+   "b": "oil_baffle",
+   "asm_a": "pistons_f",
+   "asm_b": "oil",
+   "moves": "rod_f",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 1.2,
+    "most": 1.2,
+    "unit": "mm",
+    "where": "smallest over a full turn"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": null,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-23T22:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "valve_in_f",
+   "b": "guide_in_f",
+   "asm_a": "heads_f",
+   "asm_b": "heads_f",
+   "moves": "valve_in_f",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     -133.35,
+     318.0,
+     297.86
+    ],
+    "direction": [
+     0.3214,
+     0.0,
+     -0.9469
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 7.56,
+    "unit": "mm",
+    "about": "lift of the lobe minus the valve clearance; 9 mm free before anything touches"
+   },
+   "play": {
+    "least": 0.043,
+    "most": 0.043,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.025 to 0.060",
+    "page": "RM917E 14-37"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 0.06
+   },
+   "copy": "2026-12-24T03:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Direction points from the lifter to the combustion chamber. No Toyota page gives the lift"
+  },
+  {
+   "a": "valve_ex_f",
+   "b": "guide_ex_f",
+   "asm_a": "heads_f",
+   "asm_b": "heads_f",
+   "moves": "valve_ex_f",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     -196.07,
+     318.0,
+     261.54
+    ],
+    "direction": [
+     0.6593,
+     0.0,
+     -0.7518
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 7.21,
+    "unit": "mm",
+    "about": "lift of the lobe minus the valve clearance; 9 mm free before anything touches"
+   },
+   "play": {
+    "least": 0.048,
+    "most": 0.048,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.030 to 0.065",
+    "page": "RM917E 14-37"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Direction points from the lifter to the combustion chamber. No Toyota page gives the lift"
+  },
+  {
+   "a": "lifter_f",
+   "b": "head_f",
+   "asm_a": "heads_f",
+   "asm_b": "heads_f",
+   "moves": "lifter_f",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     -133.35,
+     318.0,
+     297.86
+    ],
+    "direction": [
+     -0.3214,
+     0.0,
+     0.9469
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 7.56,
+    "unit": "mm",
+    "about": "intake; exhaust 7.21"
+   },
+   "play": {
+    "least": 0.037,
+    "most": 0.037,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.024 to 0.050",
+    "page": "RM917E 14-40"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Axis given for the first intake lifter"
+  },
+  {
+   "a": "cam_in_f",
+   "b": "head_f",
+   "asm_a": "cams_f",
+   "asm_b": "heads_f",
+   "moves": "cam_in_f",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -140.51,
+     0.0,
+     318.98
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.022,
+    "most": 0.033,
+    "unit": "mm",
+    "where": "in its bearings, on the diameter; end play 0.059"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.025 to 0.062; end play 0.040 to 0.090",
+    "page": "RM917E 14-41 and 14-40"
+   },
+   "ok": false,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Half as fast as the crankshaft. FAULT, being corrected: the hexagon of the shaft turns 0.51 mm into the head."
+  },
+  {
+   "a": "cam_in_f",
+   "b": "shim_f",
+   "asm_a": "cams_f",
+   "asm_b": "heads_f",
+   "moves": "cam_in_f",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -140.51,
+     0.0,
+     318.98
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.2,
+    "most": 0.2,
+    "unit": "mm",
+    "where": "under the round of the lobe, cold"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.15 to 0.25",
+    "page": "RM917E 14-30"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.035,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "cam_in_f",
+   "b": "baffle_lh",
+   "asm_a": "cams_f",
+   "asm_b": "valve_covers",
+   "moves": "cam_in_f",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -140.51,
+     0.0,
+     318.98
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 3.2,
+    "most": 3.2,
+    "unit": "mm",
+    "where": "smallest over a full turn"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 3.729,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T02:22Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "cam_ex_f",
+   "b": "head_f",
+   "asm_a": "cams_f",
+   "asm_b": "heads_f",
+   "moves": "cam_ex_f",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -210.84,
+     0.0,
+     278.38
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.022,
+    "most": 0.033,
+    "unit": "mm",
+    "where": "in its bearings, on the diameter; end play 0.059"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.025 to 0.062; end play 0.040 to 0.090",
+    "page": "RM917E 14-41 and 14-40"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.011,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Half as fast as the crankshaft. Bore and journal by themselves give 0.033; the lower value lies at the flats of the drawn polygon"
+  },
+  {
+   "a": "cam_ex_f",
+   "b": "shim_f",
+   "asm_a": "cams_f",
+   "asm_b": "heads_f",
+   "moves": "cam_ex_f",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -210.84,
+     0.0,
+     278.38
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.3,
+    "most": 0.3,
+    "unit": "mm",
+    "where": "under the round of the lobe, cold"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.25 to 0.35",
+    "page": "RM917E 14-30"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.038,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:23Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "cam_ex_f",
+   "b": "cover_lh",
+   "asm_a": "cams_f",
+   "asm_b": "valve_covers",
+   "moves": "cam_ex_f",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -210.84,
+     0.0,
+     278.38
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 1.6,
+    "most": 1.6,
+    "unit": "mm",
+    "where": "smallest over a full turn"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 1.804,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T02:22Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "cam_ex_f",
+   "b": "cam_seal_f",
+   "asm_a": "cams_f",
+   "asm_b": "cams_f",
+   "moves": "cam_ex_f",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -210.84,
+     0.0,
+     278.38
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0,
+    "most": 0,
+    "unit": "mm",
+    "where": "the lip rubs, as it should"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": true,
+   "touches": true,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 1.44
+   },
+   "copy": "2026-12-24T03:52Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "cam_ex",
+   "b": "ctl_gear",
+   "asm_a": "cams_r",
+   "asm_b": "controller",
+   "moves": "cam_ex",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     210.84,
+     0.0,
+     278.38
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.149,
+    "most": 0.149,
+    "unit": "mm",
+    "where": "between the teeth"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": {
+    "range": "0.020 to 0.200",
+    "page": "RM917E 14-40"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.054,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:52Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Same pair on the front bank"
+  },
+  {
+   "a": "sub_gear",
+   "b": "ctl_gear",
+   "asm_a": "cams_r",
+   "asm_b": "controller",
+   "moves": "sub_gear",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     210.84,
+     0.0,
+     278.38
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.158,
+    "most": 0.158,
+    "unit": "mm",
+    "where": "between the teeth"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": {
+    "range": "0.020 to 0.200",
+    "page": "RM917E 14-40"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.056,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:52Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "In the engine a spring turns this gear until the play is gone. Same pair on the front bank"
+  },
+  {
+   "a": "crankshaft",
+   "b": "main_bearing_upper_14",
+   "asm_a": "crank",
+   "asm_b": "crank",
+   "moves": "crankshaft",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.019,
+    "most": 0.019,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.014 to 0.034",
+    "page": "RM917E 14-58"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.009,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:39Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "crankshaft",
+   "b": "main_bearing_lower_14",
+   "asm_a": "crank",
+   "asm_b": "crank",
+   "moves": "crankshaft",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.019,
+    "most": 0.019,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.014 to 0.034",
+    "page": "RM917E 14-58"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.009,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:39Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "crankshaft",
+   "b": "main_bearing_upper_23",
+   "asm_a": "crank",
+   "asm_b": "crank",
+   "moves": "crankshaft",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.031,
+    "most": 0.031,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.026 to 0.046",
+    "page": "RM917E 14-58"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.015,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:39Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "crankshaft",
+   "b": "main_bearing_lower_23",
+   "asm_a": "crank",
+   "asm_b": "crank",
+   "moves": "crankshaft",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.031,
+    "most": 0.031,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.026 to 0.046",
+    "page": "RM917E 14-58"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.015,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:39Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "crankshaft",
+   "b": "thrust_washer_upper",
+   "asm_a": "crank",
+   "asm_b": "crank",
+   "moves": "crankshaft",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": {
+    "from": -0.06,
+    "to": 0.06,
+    "unit": "mm",
+    "about": ""
+   },
+   "play": {
+    "least": 0.14,
+    "most": 0.14,
+    "unit": "mm",
+    "where": "end play, all washers fitted"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.04 to 0.24",
+    "page": "RM917E 14-50"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.07,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:39Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "crankshaft",
+   "b": "thrust_washer_lower",
+   "asm_a": "crank",
+   "asm_b": "crank",
+   "moves": "crankshaft",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": {
+    "from": -0.06,
+    "to": 0.06,
+    "unit": "mm",
+    "about": ""
+   },
+   "play": {
+    "least": 0.14,
+    "most": 0.14,
+    "unit": "mm",
+    "where": "end play, all washers fitted"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.04 to 0.24",
+    "page": "RM917E 14-50"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.07,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:39Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "crankshaft",
+   "b": "main_cap_2",
+   "asm_a": "crank",
+   "asm_b": "block",
+   "moves": "crankshaft",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.45,
+    "most": 0.45,
+    "unit": "mm",
+    "where": "webs to the caps, smallest"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.478,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T02:07Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "crankshaft",
+   "b": "oil_baffle",
+   "asm_a": "crank",
+   "asm_b": "oil",
+   "moves": "crankshaft",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 2.46,
+    "most": 2.46,
+    "unit": "mm",
+    "where": "smallest over a full turn"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 2.458,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:17Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "crankshaft",
+   "b": "rear_seal",
+   "asm_a": "crank",
+   "asm_b": "crank",
+   "moves": "crankshaft",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0,
+    "most": 0,
+    "unit": "mm",
+    "where": "the lip rubs, as it should"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": true,
+   "touches": true,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 13.26
+   },
+   "copy": "2026-12-24T03:39Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "flex_plate",
+   "b": "sta_pinion",
+   "asm_a": "crank",
+   "asm_b": "starter",
+   "moves": "flex_plate",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.09,
+    "most": 0.17,
+    "unit": "mm",
+    "where": "between the teeth when the starter has pushed its pinion in; at rest 2.8 apart"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 2.8,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:39Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "rotor_drive",
+   "b": "rotor_driven",
+   "asm_a": "oil_pump",
+   "asm_b": "oil_pump",
+   "moves": "rotor_drive",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     0.0,
+     407.99,
+     0.0
+    ],
+    "direction": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.176,
+    "most": 0.176,
+    "unit": "mm",
+    "where": "between the lobe tips"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.11 to 0.24",
+    "page": "RM917E 17-1"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.098,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:17Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Ten lobes on the inner rotor"
+  },
+  {
+   "a": "rotor_driven",
+   "b": "oil_pump_body",
+   "asm_a": "oil_pump",
+   "asm_b": "oil_pump",
+   "moves": "rotor_driven",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     0.0,
+     407.99,
+     2.54
+    ],
+    "direction": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.14,
+    "most": 0.15,
+    "unit": "mm",
+    "where": "round it"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.125 to 0.162",
+    "page": "RM917E 17-2"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.001,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:17Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "rotor_drive",
+   "b": "oil_pump_cover",
+   "asm_a": "oil_pump",
+   "asm_b": "oil_pump",
+   "moves": "rotor_drive",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     0.0,
+     407.99,
+     0.0
+    ],
+    "direction": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.09,
+    "most": 0.09,
+    "unit": "mm",
+    "where": "at its side, up to the cover; 0.05 up to the face of the body, which is where Toyota measures"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.03 to 0.09",
+    "page": "RM917E 17-2"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.09,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:17Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "rotor_driven",
+   "b": "oil_pump_cover",
+   "asm_a": "oil_pump",
+   "asm_b": "oil_pump",
+   "moves": "rotor_driven",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     0.0,
+     407.99,
+     2.54
+    ],
+    "direction": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.09,
+    "most": 0.09,
+    "unit": "mm",
+    "where": "at its side, up to the cover; 0.05 up to the face of the body, which is where Toyota measures"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.03 to 0.09",
+    "page": "RM917E 17-2"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.09,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:17Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "relief_valve",
+   "b": "oil_pump_body",
+   "asm_a": "oil_pump",
+   "asm_b": "oil_pump",
+   "moves": "relief_valve",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     -56.2,
+     405.5,
+     -19.8
+    ],
+    "direction": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 10.9,
+    "unit": "mm",
+    "about": "opens after about 8"
+   },
+   "play": {
+    "least": 0.03,
+    "most": 0.03,
+    "unit": "mm",
+    "where": "on the diameter, by the round sizes 15.96 and 15.99; the flats of the drawn polygons touch"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "falls into its hole by its own weight",
+    "page": "RM917E 17-1"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 0.07
+   },
+   "copy": "2026-12-24T03:17Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "ctl_vane",
+   "b": "ctl_housing",
+   "asm_a": "controller",
+   "asm_b": "controller",
+   "moves": "ctl_vane",
+   "motion": "tilts",
+   "axis": {
+    "through": [
+     140.51,
+     0.0,
+     318.98
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 30,
+    "unit": "degrees",
+    "about": ""
+   },
+   "play": {
+    "least": 0.13,
+    "most": 0.13,
+    "unit": "mm",
+    "where": "at the vane seals"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": {
+    "range": "about 30 degrees",
+    "page": "RM1088E 14-14, 3.3 liter engine"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.018,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Also turns with the camshaft. Same on the front bank"
+  },
+  {
+   "a": "ctl_lock_pin",
+   "b": "ctl_vane",
+   "asm_a": "controller",
+   "asm_b": "controller",
+   "moves": "ctl_lock_pin",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     162.58,
+     11.8,
+     296.92
+    ],
+    "direction": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   },
+   "range": null,
+   "play": {
+    "least": 0.127,
+    "most": 0.127,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.05,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "vvt_rotor",
+   "b": "vvt_sensor",
+   "asm_a": "controller",
+   "asm_b": "vvt",
+   "moves": "vvt_rotor",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     140.51,
+     0.0,
+     318.98
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.41,
+    "most": 0.41,
+    "unit": "mm",
+    "where": "points to sensor"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 3.976,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "ocv_spool",
+   "b": "ocv_sleeve",
+   "asm_a": "vvt",
+   "asm_b": "vvt",
+   "moves": "ocv_spool",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     69.12,
+     -22.2,
+     290.92
+    ],
+    "direction": [
+     -0.866,
+     0.0,
+     0.5
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 6,
+    "unit": "mm",
+    "about": ""
+   },
+   "play": {
+    "least": 0.03,
+    "most": 0.03,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.03,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "ocv_plunger",
+   "b": "ocv_coil",
+   "asm_a": "vvt",
+   "asm_b": "vvt",
+   "moves": "ocv_plunger",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     69.12,
+     -22.2,
+     290.92
+    ],
+    "direction": [
+     -0.866,
+     0.0,
+     0.5
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 6,
+    "unit": "mm",
+    "about": ""
+   },
+   "play": {
+    "least": 0.39,
+    "most": 0.39,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.39,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "crank_sprocket",
+   "b": "oil_pump_body",
+   "asm_a": "timing",
+   "asm_b": "oil_pump",
+   "moves": "crank_sprocket",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.49,
+    "most": 0.49,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.493,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:17Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "belt_guide",
+   "b": "timing_cover_1",
+   "asm_a": "timing",
+   "asm_b": "timing",
+   "moves": "belt_guide",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 1.8,
+    "most": 1.8,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 1.798,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "cam_pulley_rh",
+   "b": "timing_cover_2",
+   "asm_a": "timing",
+   "asm_b": "timing",
+   "moves": "cam_pulley_rh",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     210.84,
+     0.0,
+     278.38
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 1.1,
+    "most": 1.1,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 1.104,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Half as fast as the crankshaft"
+  },
+  {
+   "a": "cam_pulley_rh",
+   "b": "timing_cover_3",
+   "asm_a": "timing",
+   "asm_b": "timing",
+   "moves": "cam_pulley_rh",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     210.84,
+     0.0,
+     278.38
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 2.0,
+    "most": 2.0,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 1.996,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Half as fast as the crankshaft"
+  },
+  {
+   "a": "cam_pulley_lh",
+   "b": "timing_cover_2",
+   "asm_a": "timing",
+   "asm_b": "timing",
+   "moves": "cam_pulley_lh",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -210.84,
+     0.0,
+     278.38
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 2.42,
+    "most": 2.42,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 2.421,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Half as fast as the crankshaft"
+  },
+  {
+   "a": "cam_pulley_lh",
+   "b": "timing_cover_3",
+   "asm_a": "timing",
+   "asm_b": "timing",
+   "moves": "cam_pulley_lh",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -210.84,
+     0.0,
+     278.38
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.8,
+    "most": 0.8,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.8,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Half as fast as the crankshaft"
+  },
+  {
+   "a": "crank_pulley",
+   "b": "timing_cover_1",
+   "asm_a": "timing",
+   "asm_b": "timing",
+   "moves": "crank_pulley",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 2.08,
+    "most": 2.08,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 2.079,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "crank_pulley",
+   "b": "oil_pump_body",
+   "asm_a": "timing",
+   "asm_b": "oil_pump",
+   "moves": "crank_pulley",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 6.0,
+    "most": 6.0,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 6.008,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:17Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "timing_idler_1",
+   "b": "idler_1_arm",
+   "asm_a": "timing",
+   "asm_b": "timing",
+   "moves": "timing_idler_1",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     58.3,
+     444.2,
+     88.87
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 1.2,
+    "most": 1.2,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 1.2,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "timing_idler_1",
+   "b": "timing_cover_1",
+   "asm_a": "timing",
+   "asm_b": "timing",
+   "moves": "timing_idler_1",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     58.3,
+     444.2,
+     88.87
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 5.6,
+    "most": 5.6,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 5.6,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "timing_idler_2",
+   "b": "timing_cover_2",
+   "asm_a": "timing",
+   "asm_b": "timing",
+   "moves": "timing_idler_2",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -20.0,
+     444.2,
+     273.2
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 5.6,
+    "most": 5.6,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 5.597,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "timing_idler_2",
+   "b": "timing_cover_3",
+   "asm_a": "timing",
+   "asm_b": "timing",
+   "moves": "timing_idler_2",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -20.0,
+     444.2,
+     273.2
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 2.8,
+    "most": 2.8,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 2.796,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "timing_idler_1",
+   "b": "idler_1_bearing",
+   "asm_a": "timing",
+   "asm_b": "timing",
+   "moves": "timing_idler_1",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     58.3,
+     444.2,
+     88.87
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0,
+    "most": 0,
+    "unit": "mm",
+    "where": "balls and rings touch"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": true,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 1.45
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "The roller is pressed on the outer ring. Balls and rings need a few hundredths of play; with the bay modeler"
+  },
+  {
+   "a": "timing_idler_2",
+   "b": "idler_2_bearing",
+   "asm_a": "timing",
+   "asm_b": "timing",
+   "moves": "timing_idler_2",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -20.0,
+     444.2,
+     273.2
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0,
+    "most": 0,
+    "unit": "mm",
+    "where": "balls and rings touch"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": true,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 1.45
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "The roller is pressed on the outer ring. Balls and rings need a few hundredths of play; with the bay modeler"
+  },
+  {
+   "a": "idler_1_arm",
+   "b": "idler_1_pivot",
+   "asm_a": "timing",
+   "asm_b": "timing",
+   "moves": "idler_1_arm",
+   "motion": "tilts",
+   "axis": {
+    "through": [
+     50.1,
+     428.0,
+     40.6
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": null,
+   "play": {
+    "least": 0.04,
+    "most": 0.04,
+    "unit": "mm",
+    "where": "on the pivot"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.04,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Range set by the tensioner rod, more than 10 mm of it; angle not measured"
+  },
+  {
+   "a": "timing_belt",
+   "b": "timing_cover_1",
+   "asm_a": "timing",
+   "asm_b": "timing",
+   "moves": "timing_belt",
+   "motion": "runs",
+   "axis": "round its pulleys",
+   "range": "endless",
+   "play": {
+    "least": 4.7,
+    "most": 4.7,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 4.699,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "timing_belt",
+   "b": "timing_cover_2",
+   "asm_a": "timing",
+   "asm_b": "timing",
+   "moves": "timing_belt",
+   "motion": "runs",
+   "axis": "round its pulleys",
+   "range": "endless",
+   "play": {
+    "least": 2.4,
+    "most": 2.4,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 2.398,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "timing_belt",
+   "b": "timing_cover_3",
+   "asm_a": "timing",
+   "asm_b": "timing",
+   "moves": "timing_belt",
+   "motion": "runs",
+   "axis": "round its pulleys",
+   "range": "endless",
+   "play": {
+    "least": 1.7,
+    "most": 1.7,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 1.7,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "timing_belt",
+   "b": "crank_sprocket",
+   "asm_a": "timing",
+   "asm_b": "timing",
+   "moves": "timing_belt",
+   "motion": "runs",
+   "axis": "round its pulleys",
+   "range": "endless",
+   "play": {
+    "least": 0.04,
+    "most": 0.09,
+    "unit": "mm",
+    "where": "on the teeth"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.087,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Drives; the tensioner takes the play out"
+  },
+  {
+   "a": "tens_rod",
+   "b": "tens_body",
+   "asm_a": "tensioner",
+   "asm_b": "tensioner",
+   "moves": "tens_rod",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     179.3,
+     433.0,
+     54.2
+    ],
+    "direction": [
+     -0.8291,
+     0.0,
+     0.5591
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 10.8,
+    "unit": "mm",
+    "about": "out, free before it meets the body"
+   },
+   "play": {
+    "least": 0.28,
+    "most": 0.28,
+    "unit": "mm",
+    "where": "at the collar"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.28,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "tens_plunger",
+   "b": "tens_body",
+   "asm_a": "tensioner",
+   "asm_b": "tensioner",
+   "moves": "tens_plunger",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     179.3,
+     433.0,
+     54.2
+    ],
+    "direction": [
+     -0.8291,
+     0.0,
+     0.5591
+    ]
+   },
+   "range": null,
+   "play": {
+    "least": 0.038,
+    "most": 0.038,
+    "unit": "mm",
+    "where": "in the sleeve"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.038,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "tens_ball",
+   "b": "tens_plunger",
+   "asm_a": "tensioner",
+   "asm_b": "tensioner",
+   "moves": "tens_ball",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     179.3,
+     433.0,
+     54.2
+    ],
+    "direction": [
+     -0.8291,
+     0.0,
+     0.5591
+    ]
+   },
+   "range": null,
+   "play": {
+    "least": 0.196,
+    "most": 0.196,
+    "unit": "mm",
+    "where": "round it"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.196,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "tens_rod",
+   "b": "idler_1_arm",
+   "asm_a": "tensioner",
+   "asm_b": "timing",
+   "moves": "tens_rod",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     179.3,
+     433.0,
+     54.2
+    ],
+    "direction": [
+     -0.8291,
+     0.0,
+     0.5591
+    ]
+   },
+   "range": null,
+   "play": {
+    "least": 0,
+    "most": 0,
+    "unit": "mm",
+    "where": "pushes on the pad"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": true,
+   "touches": true,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "pump_impeller",
+   "b": "block",
+   "asm_a": "cooling",
+   "asm_b": "block",
+   "moves": "pump_impeller",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -14.0,
+     399.0,
+     164.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 1.1,
+    "most": 1.1,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 1.093,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T02:07Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "pump_impeller",
+   "b": "pump_body",
+   "asm_a": "cooling",
+   "asm_b": "cooling",
+   "moves": "pump_impeller",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -14.0,
+     399.0,
+     164.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 3.7,
+    "most": 3.7,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 3.7,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:25Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "pump_shaft",
+   "b": "pump_body",
+   "asm_a": "cooling",
+   "asm_b": "cooling",
+   "moves": "pump_shaft",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -14.0,
+     399.0,
+     164.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0,
+    "most": 0,
+    "unit": "mm",
+    "where": "none modeled"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": true,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:25Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "Shaft and bearing are one solid piece here: the outer part stays still, the shaft inside it turns. To animate it, split the piece or let only pulley, impeller and shaft end turn"
+  },
+  {
+   "a": "pump_shaft",
+   "b": "pump_seal",
+   "asm_a": "cooling",
+   "asm_b": "cooling",
+   "moves": "pump_shaft",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -14.0,
+     399.0,
+     164.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0,
+    "most": 0,
+    "unit": "mm",
+    "where": "rubs, as it should"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": true,
+   "touches": true,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 12.22
+   },
+   "copy": "2026-12-24T03:25Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "thermostat",
+   "b": "water_inlet",
+   "asm_a": "cooling",
+   "asm_b": "cooling",
+   "moves": "thermostat",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     1.6,
+     9.9,
+     232.2
+    ],
+    "direction": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 10,
+    "unit": "mm",
+    "about": "opens at 95 °C; RM915E 16-26 asks for 10 or more"
+   },
+   "play": null,
+   "how": "not measured",
+   "printed": {
+    "range": "10 or more of lift",
+    "page": "RM915E 16-26"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 1.095,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:25Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": "The thermostat is one piece; its valve plate moves, its frame stays"
+  },
+  {
+   "a": "throttle_shaft",
+   "b": "throttle_bushing",
+   "asm_a": "throttle",
+   "asm_b": "throttle",
+   "moves": "throttle_shaft",
+   "motion": "tilts",
+   "axis": {
+    "through": [
+     121.0,
+     -5.0,
+     445.0
+    ],
+    "direction": [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 81,
+    "unit": "degrees",
+    "about": ""
+   },
+   "play": {
+    "least": 0.03,
+    "most": 0.03,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.014,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T01:23Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "throttle_plate",
+   "b": "throttle_body",
+   "asm_a": "throttle",
+   "asm_b": "throttle",
+   "moves": "throttle_plate",
+   "motion": "tilts",
+   "axis": {
+    "through": [
+     121.0,
+     -5.0,
+     445.0
+    ],
+    "direction": [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 81,
+    "unit": "degrees",
+    "about": "stands 9 degrees from square when closed"
+   },
+   "play": {
+    "least": 0.02,
+    "most": 0.02,
+    "unit": "mm",
+    "where": "round it when closed"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.02,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T01:23Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "throttle_drum",
+   "b": "throttle_body",
+   "asm_a": "throttle",
+   "asm_b": "throttle",
+   "moves": "throttle_drum",
+   "motion": "tilts",
+   "axis": {
+    "through": [
+     121.0,
+     -5.0,
+     445.0
+    ],
+    "direction": [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 81,
+    "unit": "degrees",
+    "about": "from closed to its stop"
+   },
+   "play": null,
+   "how": "not measured",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 2.253,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T01:23Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "idle_rotor",
+   "b": "throttle_body",
+   "asm_a": "throttle",
+   "asm_b": "throttle",
+   "moves": "idle_rotor",
+   "motion": "tilts",
+   "axis": {
+    "through": [
+     169.0,
+     -5.0,
+     491.2
+    ],
+    "direction": [
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 30,
+    "unit": "degrees",
+    "about": ""
+   },
+   "play": {
+    "least": 0.1,
+    "most": 0.1,
+    "unit": "mm",
+    "where": "below it; 0.38 round it"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.093,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T01:23Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "acis_flap",
+   "b": "acis_frame",
+   "asm_a": "intake_upper",
+   "asm_b": "intake_upper",
+   "moves": "acis_flap",
+   "motion": "tilts",
+   "axis": {
+    "through": [
+     189.0,
+     352.7,
+     465.0
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": null,
+   "play": {
+    "least": 0.36,
+    "most": 0.36,
+    "unit": "mm",
+    "where": "round it when shut"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.606,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T01:23Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": "Opening angle not measured"
+  },
+  {
+   "a": "acis_rod",
+   "b": "acis_actuator",
+   "asm_a": "intake_upper",
+   "asm_b": "intake_upper",
+   "moves": "acis_rod",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     136.49,
+     378.7,
+     461.91
+    ],
+    "direction": [
+     -0.9816,
+     0.0,
+     -0.1909
+    ]
+   },
+   "range": null,
+   "play": null,
+   "how": "not measured",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.6,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T01:23Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "alt_pole",
+   "b": "alt_stator",
+   "asm_a": "alternator",
+   "asm_b": "alternator",
+   "moves": "alt_pole",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -273.4,
+     364.0,
+     129.6
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.35,
+    "most": 0.35,
+    "unit": "mm",
+    "where": "all round, one side"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.354,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "alt_field",
+   "b": "alt_frame_rear",
+   "asm_a": "alternator",
+   "asm_b": "alternator",
+   "moves": "alt_field",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -273.4,
+     364.0,
+     129.6
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.16,
+    "most": 0.16,
+    "unit": "mm",
+    "where": "a lead of the coil, smallest over a turn"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.161,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "alt_fan_front",
+   "b": "alt_retainer",
+   "asm_a": "alternator",
+   "asm_b": "alternator",
+   "moves": "alt_fan_front",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -273.4,
+     364.0,
+     129.6
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.84,
+    "most": 0.84,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.835,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "alt_slip",
+   "b": "alt_brush",
+   "asm_a": "alternator",
+   "asm_b": "alternator",
+   "moves": "alt_slip",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -273.4,
+     364.0,
+     129.6
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0,
+    "most": 0,
+    "unit": "mm",
+    "where": "rubs, as it should"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": true,
+   "touches": true,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "alt_shaft",
+   "b": "alt_bearing_front",
+   "asm_a": "alternator",
+   "asm_b": "alternator",
+   "moves": "alt_shaft",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -273.4,
+     364.0,
+     129.6
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.13,
+    "most": 0.13,
+    "unit": "mm",
+    "where": "inner ring on the shaft, on the diameter; a real one has about 0.01"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.034,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": "Closed bearing: rings and shields, no balls inside. The inner ring turns with the shaft, clamped by the pulley nut; the outer ring stays"
+  },
+  {
+   "a": "alt_shaft",
+   "b": "alt_bearing_rear",
+   "asm_a": "alternator",
+   "asm_b": "alternator",
+   "moves": "alt_shaft",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -273.4,
+     364.0,
+     129.6
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0,
+    "most": 0,
+    "unit": "mm",
+    "where": "inner ring pressed on the shaft"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": true,
+   "touches": true,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 1.23
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": "Closed bearing: rings and shields, no balls inside. The inner ring turns, the outer ring stays"
+  },
+  {
+   "a": "sta_armature",
+   "b": "sta_pole",
+   "asm_a": "starter",
+   "asm_b": "starter",
+   "moves": "sta_armature",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -212.38,
+     -76.3,
+     61.88
+    ],
+    "direction": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.59,
+    "most": 0.59,
+    "unit": "mm",
+    "where": "all round, one side"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.59,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "sta_armature",
+   "b": "sta_idler",
+   "asm_a": "starter",
+   "asm_b": "starter",
+   "moves": "sta_armature",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -212.38,
+     -76.3,
+     61.88
+    ],
+    "direction": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.2,
+    "most": 0.2,
+    "unit": "mm",
+    "where": "between the teeth"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": null,
+   "ok": false,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 0.21
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": true,
+   "recheck_why": "The armature is being corrected",
+   "note": "FAULT, with the accessories modeler: the ends of the gear’s teeth rub on the run-out of the shaft’s teeth, 0.2 mm3"
+  },
+  {
+   "a": "sta_idler",
+   "b": "sta_clutch_gear",
+   "asm_a": "starter",
+   "asm_b": "starter",
+   "moves": "sta_idler",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -200.33,
+     -76.3,
+     44.02
+    ],
+    "direction": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.1,
+    "most": 0.14,
+    "unit": "mm",
+    "where": "between the teeth"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.008,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "sta_idler",
+   "b": "sta_idler_roller",
+   "asm_a": "starter",
+   "asm_b": "starter",
+   "moves": "sta_idler",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -200.33,
+     -76.3,
+     44.02
+    ],
+    "direction": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.07,
+    "most": 0.09,
+    "unit": "mm",
+    "where": "gear to rollers"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.069,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "sta_clutch_gear",
+   "b": "sta_roller",
+   "asm_a": "starter",
+   "asm_b": "starter",
+   "moves": "sta_clutch_gear",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -177.6,
+     -76.3,
+     10.32
+    ],
+    "direction": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.12,
+    "most": 0.12,
+    "unit": "mm",
+    "where": "rollers free; they wedge after 2 degrees"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.117,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "sta_armature",
+   "b": "sta_brush",
+   "asm_a": "starter",
+   "asm_b": "starter",
+   "moves": "sta_armature",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -212.38,
+     -76.3,
+     61.88
+    ],
+    "direction": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0,
+    "most": 0,
+    "unit": "mm",
+    "where": "rubs, as it should"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": true,
+   "touches": true,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "sta_pinion_shaft",
+   "b": "sta_clutch_sleeve",
+   "asm_a": "starter",
+   "asm_b": "starter",
+   "moves": "sta_pinion_shaft",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     -177.6,
+     -76.3,
+     10.32
+    ],
+    "direction": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   },
+   "range": null,
+   "play": {
+    "least": 0.1,
+    "most": 0.1,
+    "unit": "mm",
+    "where": "in the spline; about half a degree of turn"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": null,
+   "ok": null,
+   "touches": true,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 0.03
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": "Turns with the sleeve and slides out through it; travel not measured in this list"
+  },
+  {
+   "a": "sta_plunger",
+   "b": "sta_switch_coil",
+   "asm_a": "starter",
+   "asm_b": "starter",
+   "moves": "sta_plunger",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     -177.6,
+     -76.3,
+     10.32
+    ],
+    "direction": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 1.5,
+    "unit": "mm",
+    "about": "left after the contacts meet"
+   },
+   "play": {
+    "least": 0.99,
+    "most": 0.99,
+    "unit": "mm",
+    "where": "round it"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.989,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "sta_contact_disc",
+   "b": "sta_contact_battery",
+   "asm_a": "starter",
+   "asm_b": "starter",
+   "moves": "sta_contact_disc",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     -177.6,
+     -76.3,
+     10.32
+    ],
+    "direction": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   },
+   "range": null,
+   "play": {
+    "least": 0,
+    "most": 0,
+    "unit": "mm",
+    "where": "drawn touching, starter switched on"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": true,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 0.03
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": "At rest it stands clear"
+  },
+  {
+   "a": "ps_shaft",
+   "b": "ps_bushing",
+   "asm_a": "ps_pump",
+   "asm_b": "ps_pump",
+   "moves": "ps_shaft",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     224.6,
+     404.6,
+     116.4
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.04,
+    "most": 0.04,
+    "unit": "mm",
+    "where": "on the diameter, by the round sizes 17.46 and 17.50; 0.027 to 0.035 between the flats of the drawn polygons"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.027 to 0.054",
+    "page": "RM915E 51-19"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.02,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "ps_pulley",
+   "b": "ps_front",
+   "asm_a": "ps_pump",
+   "asm_b": "ps_pump",
+   "moves": "ps_pulley",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     224.6,
+     404.6,
+     116.4
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 5.0,
+    "most": 5.0,
+    "unit": "mm",
+    "where": "smallest; the rim stands 6 in front of the housing"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 4.987,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "ps_rotor",
+   "b": "ps_front",
+   "asm_a": "ps_pump",
+   "asm_b": "ps_pump",
+   "moves": "ps_rotor",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     224.6,
+     404.6,
+     116.4
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.009,
+    "most": 0.009,
+    "unit": "mm",
+    "where": "at its front side"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.009,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "ps_rotor",
+   "b": "ps_side",
+   "asm_a": "ps_pump",
+   "asm_b": "ps_pump",
+   "moves": "ps_rotor",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     224.6,
+     404.6,
+     116.4
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.02,
+    "most": 0.02,
+    "unit": "mm",
+    "where": "at its rear side"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.02,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "ps_vane",
+   "b": "ps_rotor",
+   "asm_a": "ps_pump",
+   "asm_b": "ps_pump",
+   "moves": "ps_vane",
+   "motion": "slides",
+   "axis": "out from the shaft, in its slot",
+   "range": null,
+   "play": {
+    "least": 0.02,
+    "most": 0.02,
+    "unit": "mm",
+    "where": "in its slot"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "at most 0.03",
+    "page": "RM915E 51-20"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.01,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "ps_vane",
+   "b": "ps_cam",
+   "asm_a": "ps_pump",
+   "asm_b": "ps_pump",
+   "moves": "ps_vane",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     224.6,
+     404.6,
+     116.4
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0,
+    "most": 0.02,
+    "unit": "mm",
+    "where": "tips run on the ring, as they should"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": true,
+   "touches": true,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 0.04
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "ps_valve",
+   "b": "ps_front",
+   "asm_a": "ps_pump",
+   "asm_b": "ps_pump",
+   "moves": "ps_valve",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     240.92,
+     431.6,
+     81.82
+    ],
+    "direction": [
+     0.6088,
+     0.0,
+     0.7934
+    ]
+   },
+   "range": {
+    "from": 0,
+    "to": 5.2,
+    "unit": "mm",
+    "about": "until it meets the union, against its spring the other way"
+   },
+   "play": {
+    "least": 0.012,
+    "most": 0.036,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "ps_shaft",
+   "b": "ps_seal",
+   "asm_a": "ps_pump",
+   "asm_b": "ps_pump",
+   "moves": "ps_shaft",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     224.6,
+     404.6,
+     116.4
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0,
+    "most": 0,
+    "unit": "mm",
+    "where": "the lip rubs, as it should"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": true,
+   "touches": true,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 0.42
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "ps_front_bracket",
+   "b": "br_pump_bracket",
+   "asm_a": "ps_pump",
+   "asm_b": "brackets",
+   "moves": "ps_front_bracket",
+   "motion": "tilts",
+   "axis": {
+    "through": [
+     237.4,
+     404.6,
+     185.3
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": {
+    "from": -7.2,
+    "to": 7.2,
+    "unit": "degrees",
+    "about": "to set the belt"
+   },
+   "play": {
+    "least": 0.76,
+    "most": 0.76,
+    "unit": "mm",
+    "where": "on the diameter, pivot bolt in the bracket; it is gone once the bolt is tight"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": null,
+   "ok": null,
+   "touches": true,
+   "as_drawn": {
+    "shortest_mm": 0.004,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": true,
+   "recheck_why": "Waits for the corner of the block",
+   "note": "The pump swings as a whole, round br_pump_bolt_a. Toward the loose end the rear housing still meets the old corner of the block"
+  },
+  {
+   "a": "ac_shaft",
+   "b": "ac_needle",
+   "asm_a": "compressor",
+   "asm_b": "compressor",
+   "moves": "ac_shaft",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -196.3,
+     499.7,
+     -26.4
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.17,
+    "most": 0.17,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.063,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:31Z",
+   "recheck": true,
+   "recheck_why": "The compressor is being drawn 4.4 percent larger",
+   "note": ""
+  },
+  {
+   "a": "ac_piston",
+   "b": "ac_front_cylinder",
+   "asm_a": "compressor",
+   "asm_b": "compressor",
+   "moves": "ac_piston",
+   "motion": "slides",
+   "axis": {
+    "through": [
+     -198.88,
+     417.06,
+     3.09
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": null,
+   "play": {
+    "least": 0.09,
+    "most": 0.11,
+    "unit": "mm",
+    "where": "on the diameter"
+   },
+   "how": "one part moved or turned until it met the other",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.023,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:31Z",
+   "recheck": true,
+   "recheck_why": "The compressor is being drawn 4.4 percent larger",
+   "note": "Five pistons; the swash plate moves them, 0.4 mm short of the valve sheets. Length of the stroke not listed"
+  },
+  {
+   "a": "ac_swash",
+   "b": "ac_shoe",
+   "asm_a": "compressor",
+   "asm_b": "compressor",
+   "moves": "ac_swash",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -196.3,
+     499.7,
+     -26.4
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0,
+    "most": 0,
+    "unit": "mm",
+    "where": "slides on the shoes, as it should"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": true,
+   "touches": true,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:31Z",
+   "recheck": true,
+   "recheck_why": "The compressor is being drawn 4.4 percent larger",
+   "note": ""
+  },
+  {
+   "a": "ac_rotor",
+   "b": "ac_hub",
+   "asm_a": "compressor",
+   "asm_b": "compressor",
+   "moves": "ac_rotor",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -196.3,
+     499.7,
+     -26.4
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.5,
+    "most": 0.5,
+    "unit": "mm",
+    "where": "clutch open"
+   },
+   "how": "sizes read on slices through both parts",
+   "printed": {
+    "range": "0.35 to 0.60",
+    "page": "RM915E 55-45"
+   },
+   "ok": true,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.5,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:31Z",
+   "recheck": true,
+   "recheck_why": "The compressor is being drawn 4.4 percent larger",
+   "note": ""
+  },
+  {
+   "a": "ac_rotor",
+   "b": "ac_coil",
+   "asm_a": "compressor",
+   "asm_b": "compressor",
+   "moves": "ac_rotor",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -196.3,
+     499.7,
+     -26.4
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": {
+    "least": 0.25,
+    "most": 0.25,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 0.248,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:31Z",
+   "recheck": true,
+   "recheck_why": "The compressor is being drawn 4.4 percent larger",
+   "note": ""
+  },
+  {
+   "a": "ac_rotor_bearing",
+   "b": "ac_front_housing",
+   "asm_a": "compressor",
+   "asm_b": "compressor",
+   "moves": "ac_rotor_bearing",
+   "motion": "turns",
+   "axis": {
+    "through": [
+     -196.3,
+     499.7,
+     -26.4
+    ],
+    "direction": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "range": "endless",
+   "play": null,
+   "how": "not measured",
+   "printed": null,
+   "ok": null,
+   "touches": true,
+   "as_drawn": {
+    "shortest_mm": 0.0,
+    "shared_mm3": 45.9
+   },
+   "copy": "2026-12-24T04:31Z",
+   "recheck": true,
+   "recheck_why": "The compressor is being drawn 4.4 percent larger",
+   "note": "Closed bearing: rings and shields, no balls inside. The outer ring turns with the pulley, the inner ring stays"
+  },
+  {
+   "a": "br_belt_ps",
+   "b": "oil_pump_body",
+   "asm_a": "brackets",
+   "asm_b": "oil_pump",
+   "moves": "br_belt_ps",
+   "motion": "runs",
+   "axis": "round its pulleys",
+   "range": "endless",
+   "play": {
+    "least": 8.33,
+    "most": 8.33,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 8.331,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:17Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "br_belt_ps",
+   "b": "timing_cover_1",
+   "asm_a": "brackets",
+   "asm_b": "timing",
+   "moves": "br_belt_ps",
+   "motion": "runs",
+   "axis": "round its pulleys",
+   "range": "endless",
+   "play": {
+    "least": 4.43,
+    "most": 4.43,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 4.431,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  },
+  {
+   "a": "br_belt_ps",
+   "b": "br_pump_plate",
+   "asm_a": "brackets",
+   "asm_b": "brackets",
+   "moves": "br_belt_ps",
+   "motion": "runs",
+   "axis": "round its pulleys",
+   "range": "endless",
+   "play": {
+    "least": 3.62,
+    "most": 3.62,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": 3.622,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T04:30Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": ""
+  },
+  {
+   "a": "br_belt_gen",
+   "b": "timing_cover_1",
+   "asm_a": "brackets",
+   "asm_b": "timing",
+   "moves": "br_belt_gen",
+   "motion": "runs",
+   "axis": "round its pulleys",
+   "range": "endless",
+   "play": {
+    "least": 22.07,
+    "most": 22.07,
+    "unit": "mm",
+    "where": "smallest"
+   },
+   "how": "shortest distance between both parts",
+   "printed": null,
+   "ok": null,
+   "touches": false,
+   "as_drawn": {
+    "shortest_mm": null,
+    "shared_mm3": 0
+   },
+   "copy": "2026-12-24T03:53Z",
+   "recheck": true,
+   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "note": ""
+  }
+ ]
+}

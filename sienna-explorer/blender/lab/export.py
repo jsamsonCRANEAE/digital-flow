@@ -234,6 +234,8 @@ def inspected():
     out = []
     for f in sorted((BOOK / 'audit').glob('*.json')):
         a = json.loads(f.read_text())
+        if 'pieces' not in a:                                                        # the list of moving pairs belongs to no assembly
+            continue
         bad = [p['id'] for p in a['pieces'] if p.get('verdict') == 'fix']
         print(f"{a['id']}: " + (f'waits for {len(bad)} corrections' if bad else 'ready'))
         out += [] if bad else [a['id']]
