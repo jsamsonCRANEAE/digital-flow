@@ -79,5 +79,5 @@ test('findings: inverted sensor, late channel, clipping, dead channel, rattle', 
 });
 test('series: a softened resonance is reported with its size', async () => {
   const fs = 4096, mk = async (fn, Q) => { const x = Float64Array.from({ length: 1 << 17 }, gauss), T = blankT([x, D.sdof(x, fn, Q, fs)], fs); return A.run(T, A.defaults(T)); }, c = A.compare([await mk(142, 18), await mk(141.9, 18), await mk(126, 24)]);
-  const f = c.findings.find(f => /resonance moved/.test(f.title)); assert.ok(f && f.sev === 'act' && /−11%/.test(f.title), JSON.stringify(c.findings)); const s = A.compare([await mk(142, 18), await mk(142, 18)]); assert.ok(!s.findings.some(f => /moved/.test(f.title)));
+  const f = c.findings.find(f => /resonance fell/.test(f.title)); assert.ok(f && f.sev === 'act' && /fell 11%/.test(f.title), JSON.stringify(c.findings)); const s = A.compare([await mk(142, 18), await mk(142, 18)]); assert.ok(!s.findings.some(f => /resonance (fell|rose)/.test(f.title)));
 });

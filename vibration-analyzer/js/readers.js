@@ -120,7 +120,7 @@ const NATIVE = {
 NATIVE.T = NATIVE.K;
 R.native = (buf, name) => {
   const c = R.chunks(buf); if (!c) return null;
-  const hint = 'Export it from VibrationVIEW instead (File › Export to MATLAB, or the batch script in “Open files”) and open the .mat file.';
+  const hint = 'Export it from VibrationVIEW instead (as a MATLAB file) and open the .mat. Setup has a command that converts a whole folder.';
   const M = NATIVE[c.kind]; if (!M) throw new Error(`Unknown VibrationVIEW test type “${c.kind}”. ${hint}`);
   if (c.bad || !c.complete) throw new Error(`${c.bad} of ${c.list.length} data blocks failed their checksum${c.complete ? '' : ', and the file ends early'}. It may be damaged, or written by a version whose layout this reader does not know. ${hint}`);
   const V = {}, by = new Map(); for (const k of c.list) { if (!by.has(k.tag)) by.set(k.tag, []); by.get(k.tag).push(k); }
@@ -198,11 +198,19 @@ R.wav = (buf, name) => {
   return T;
 };
 
+/* What a refused file looks like inside: block tags and sizes only, never its data or text. */
+R.layout = (buf, name) => {
+  const u = new Uint8Array(buf), out = [`Extension ${(name.match(/\.[^.]+$/) || [''])[0]}, ${u.length} bytes`, 'First 16 bytes: ' + [...u.subarray(0, 16)].map(b => b.toString(16).padStart(2, '0')).join(' ')]; let c = null; try { c = R.chunks(buf); } catch { /* not that layout */ }
+  if (c) { const m = new Map(); for (const k of c.list) { const id = k.tag.toString(16).padStart(8, '0'); if (!m.has(id)) m.set(id, []); m.get(id).push(k.len); } out.push(`Kind ${c.kind}, ${c.list.length} blocks, ${c.bad} failed checksums, ${c.complete ? 'complete' : 'stops early'}`); for (const [id, l] of m) out.push(`${id} ×${l.length} ${[...new Set(l)].slice(0, 4).join('/')}`); }
+  return out.join('\n');
+};
+
 /* ---------- dispatch ---------- */
 R.open = async (buf, name, opt) => {
   const u = new Uint8Array(buf, 0, Math.min(512, buf.byteLength)), head = latin(u), ext = (name.match(/\.([^.]+)$/) || [])[1]?.toLowerCase() || '';
   let T = null;
-  if (head.slice(4, 7) === 'Dat' && u[8] === 0xff) T = R.native(buf, name);
+  if (head.slice(4, 7) === 'Dat') T = R.native(buf, name);
+  else if (/^v[rskfyt]d$/.test(ext)) throw new Error('This VibrationVIEW file does not start the way the versions this reader was checked against do. Export it from VibrationVIEW as a MATLAB file and open the .mat. Setup has a command that converts a whole folder.');
   else if (/^\x89HDF|^MATLAB 7\.3/.test(head)) throw new Error('This is a MATLAB v7.3 (HDF5) file. Save it again with “-v7” and reopen it.');
   else if (/^MATLAB 5/.test(head)) T = R.fromVars(await R.mat5(buf), name, 'MATLAB 5 file');
   else if (ext === 'vfw' || ext === 'mat') T = R.fromVars(R.mat4(buf), name, ext === 'vfw' ? 'VibrationVIEW recording (VFW)' : 'VibrationVIEW MATLAB export');
