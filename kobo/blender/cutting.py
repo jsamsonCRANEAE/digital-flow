@@ -169,7 +169,10 @@ def light_test():
     """Hold the closed joint against the window. Light means a gap. The gap is drawn eight times life size."""
     x0, y0, z0 = -1130, 1500, 1000; a = bars('A', 205, 540, 4.7, 'wood:sitka', n=(1, 60)); b = bars('B', 205, 540, 4.7, 'wood:sitka', n=(1, 60)); up = Matrix.Rotation(math.radians(90), 4, 'X')
     for s, o in ((1, a), (-1, b)): o.data.transform(Matrix.Scale(s, 4, (1, 0, 0))); o.data.transform(up); o.data.transform(Matrix.Translation(Vector((0, y0, z0)) * MM)); uv_wood(o, 'z', (12, 0), True); o.location.x = x0 * MM; o.data.flip_normals() if s < 0 else None
-    look((x0 + 90, 330, z0 + 330), (x0, y0, z0 + 268), 60, 8)
+    # paper lit by the sun, close behind the leaves, and an exposure set for the window: the leaves fall into shade and any gap glows
+    m = bpy.data.materials.new('sunlit paper'); m.use_nodes = True; n = m.node_tree; n.nodes.clear(); e = n.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = (1, .86, .62, 1); e.inputs[1].default_value = 26; n.links.new(e.outputs[0], n.nodes.new('ShaderNodeOutputMaterial').inputs[0])
+    lit = box('lit', (404, 1, 536), (x0, y0 + 14, z0 + 270), 'washi', 0); lit.data.materials.clear(); lit.data.materials.append(m); bpy.context.scene.view_settings.exposure -= 1.5
+    look((x0 + 70, 560, z0 + 330), (x0, y0, z0 + 268), 60, 8)
     def pose(u):
         g = 2.6 * (1 - ease(part(u, .1, .9)))
         def f(p, s): t = (p[:, 2] - z0) / 540; h = g * (4 * t * (1 - t)) * (.8 + .2 * np.sin(9 * t)); p[:, 0] += s * np.where(np.abs(p[:, 0]) < 1, h / 1 * 1.0, 0); return p

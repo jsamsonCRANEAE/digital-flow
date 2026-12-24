@@ -240,7 +240,7 @@ A 3 mm spruce plate is strong along the grain and weak across it. The whole skil
 |---|---|
 | Outside the line | 3 to 5 mm *(our estimate)* |
 | Tightest curve in this outline | 56 mm radius *(calculated)* |
-| Tightest curve a wide ryoba can saw | 2.5 m radius *(calculated)* |
+| Tightest curve a wide ryoba can saw | about 2.5 to 3.5 m radius *(calculated)* |
 | An unsupported plate splits at the saw under | about 8 newtons, less than the weight of a litre of milk *(calculated)* |
 
 ### When it goes wrong
