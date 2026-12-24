@@ -5,7 +5,7 @@
   "quartersawn_plate": "A quartersawn soundboard lies in the L-R plane: use E_L, E_R, G_LR and nu_LR.",
   "consistency_warning": "The handbook says nu_RL and nu_TL are small and less precisely determined. For both spruces the printed values break nu_LR/E_L = nu_RL/E_R (Sitka: 0.372 x 0.078 = 0.029, printed 0.040); mahogany and walnut agree. Derive nu_RL as nu_LR x E_R/E_L in the solver so the stiffness matrix stays symmetric.",
   "species_without_data": "No row was found for red, Norway or Ezo spruce, the rosewoods, sapele, koa, African blackwood, ebony, Spanish cedar, paulownia, keyaki or hinoki. Borrowing a neighbour's ratios is a modelling assumption and should be labelled as one.",
-  "provenance": "Read from web-search extracts of the PDFs below (direct download was blocked). Column order was cross-checked across several extracts; verify against the printed table.",
+  "provenance": "Opened 2026-12-24: USDA Wood Handbook FPL-GTR-282, tables 5-1 and 5-2 (https://research.fs.usda.gov/treesearch/62200). All six species here match both tables.",
   "species": [
     {
       "id": "sitka_spruce",

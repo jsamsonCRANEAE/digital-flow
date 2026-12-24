@@ -61,7 +61,7 @@
    "value": "5/16 in (7.9 mm)",
    "source_url": "https://www.martinguitar.com/1000015SM.html",
    "confidence": "high",
-   "note": "Manufacturer spec for the 000-15SM; also listed for the D-X2E and 000-X2E. [Read as a search-tool extract; page itself not opened.]"
+   "note": "Manufacturer spec for the 000-15SM; also listed for the D-X2E and 000-X2E. [Opened and matched 2026-12-24.]"
   },
   {
    "fact": "Brace width on the 1843 De Goni replica (gut-string guitar)",
@@ -850,14 +850,14 @@
    "value": "0.003-0.005 in (0.08-0.13 mm), max 0.008 in (0.20 mm), at the 5th fret",
    "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dwafd01159/SC-Service-Kit-2024.pdf",
    "confidence": "high",
-   "note": "Measured tuned to pitch, playing position, capo at fret 1, high E lightly held at fret 12. [Read as a search-tool extract; page itself not opened.]"
+   "note": "Measured tuned to pitch, playing position, capo at fret 1, high E lightly held at fret 12. [Opened and matched 2026-12-24.]"
   },
   {
    "fact": "Neck relief, Martin factory stringing station",
    "value": "about 0.004 in (0.10 mm)",
    "source_url": "https://www.martinguitar.com/blog-categories/from-the-factory/blog-080724-stringing-and-setup-at-the-martin-factory.html",
    "confidence": "high",
-   "note": "SC-28E example. [Read as a search-tool extract; page itself not opened.]"
+   "note": "SC-28E example. [Opened and matched 2026-12-24.]"
   },
   {
    "fact": "Neck relief, StewMac acoustic guidance",
@@ -871,14 +871,14 @@
    "value": "0.055-0.065 in (1.40-1.65 mm), max 0.065 in",
    "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dwafd01159/SC-Service-Kit-2024.pdf",
    "confidence": "high",
-   "note": "Top of fret to bottom of string. [Read as a search-tool extract; page itself not opened.]"
+   "note": "Top of fret to bottom of string. [Opened and matched 2026-12-24.]"
   },
   {
    "fact": "Action at 12th fret, Martin SC: bass E",
    "value": "0.080-0.090 in (2.03-2.29 mm), max 0.090 in",
    "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dwafd01159/SC-Service-Kit-2024.pdf",
    "confidence": "high",
-   "note": "[Read as a search-tool extract; page itself not opened.]"
+   "note": "[Opened and matched 2026-12-24.]"
   },
   {
    "fact": "Action at 12th fret, traditional Martins per owners",
@@ -899,7 +899,7 @@
    "value": "0.140-0.200 in (3.6-5.1 mm)",
    "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/pdf/sc13e-setup-adjustment.pdf",
    "confidence": "high",
-   "note": "SC-13E sheet. [Read as a search-tool extract; page itself not opened.]"
+   "note": "SC-13E sheet. [Opened and matched 2026-12-24.]"
   },
   {
    "fact": "First-fret clearance (open string over fret 1), StewMac nut guide",
@@ -948,14 +948,14 @@
    "value": "always tuned to pitch before measuring",
    "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dwafd01159/SC-Service-Kit-2024.pdf",
    "confidence": "high",
-   "note": "'Tune guitar to pitch before taking measurements.' [Read as a search-tool extract; page itself not opened.]"
+   "note": "'Tune guitar to pitch before taking measurements.' [Opened and matched 2026-12-24.]"
   },
   {
    "fact": "Order of setup, Martin service sheet",
    "value": "1 tune; 2 relief; 3 saddle height/action; 4 intonation; 5 retune and recheck on a strobe tuner",
    "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dwafd01159/SC-Service-Kit-2024.pdf",
    "confidence": "high",
-   "note": "[Read as a search-tool extract; page itself not opened.]"
+   "note": "[Opened and matched 2026-12-24.]"
   },
   {
    "fact": "Order of setup including the nut",
@@ -969,7 +969,7 @@
    "value": "inspect > saddle flat and nut slots checked/filed > string > tune > check relief",
    "source_url": "https://www.martinguitar.com/blog-categories/from-the-factory/blog-080724-stringing-and-setup-at-the-martin-factory.html",
    "confidence": "high",
-   "note": "Factory order differs from repair order because parts are pre-made. [Read as a search-tool extract; page itself not opened.]"
+   "note": "Factory order differs from repair order because parts are pre-made. [Opened and matched 2026-12-24.]"
   },
   {
    "fact": "To lower 12th-fret action by X, remove 2X from the saddle bottom",
@@ -983,7 +983,7 @@
    "value": "45-55% RH, 72-77 F (22-25 C)",
    "source_url": "https://www.martinguitar.com/faqs.html",
    "confidence": "high",
-   "note": "[Read as a search-tool extract; page itself not opened.]"
+   "note": "[Opened and matched 2026-12-24.]"
   },
   {
    "fact": "Storage humidity, Taylor",
@@ -1013,7 +1013,7 @@
    "value": "0.003 and 0.005 in blades (0.08 / 0.13 mm); stacked = 0.008 in",
    "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dwafd01159/SC-Service-Kit-2024.pdf",
    "confidence": "high",
-   "note": "Martin's kit. Full blade-size range of a typical set: not found. [Read as a search-tool extract; page itself not opened.]"
+   "note": "Martin's kit. Full blade-size range of a typical set: not found. [Opened and matched 2026-12-24.]"
   },
   {
    "fact": "Dial neck-relief gauge: measures bow in the neck, feet resting on fret tops",
@@ -2292,7 +2292,7 @@
    "value": "tuned to pitch before any measuring",
    "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dwafd01159/SC-Service-Kit-2024.pdf",
    "confidence": "high",
-   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "note": "[Opened and matched 2026-12-24.]",
    "stage": 11,
    "kind": "check"
   },
@@ -2301,7 +2301,7 @@
    "value": "ops order as listed",
    "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dwafd01159/SC-Service-Kit-2024.pdf",
    "confidence": "high",
-   "note": "Martin's order plus fret and nut steps from StewMac and Japanese guides. [Read as a search-tool extract; page itself not opened.]",
+   "note": "Martin's order plus fret and nut steps from StewMac and Japanese guides. [Opened and matched 2026-12-24.]",
    "stage": 12,
    "kind": "step"
   },
@@ -2337,7 +2337,7 @@
    "value": "0.08-0.13 mm at the 5th fret, max 0.20 mm",
    "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dwafd01159/SC-Service-Kit-2024.pdf",
    "confidence": "high",
-   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "note": "[Opened and matched 2026-12-24.]",
    "stage": 12,
    "kind": "check"
   },
@@ -2346,7 +2346,7 @@
    "value": "treble 1.40-1.65 mm; bass 2.03-2.29 mm",
    "source_url": "https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dwafd01159/SC-Service-Kit-2024.pdf",
    "confidence": "high",
-   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "note": "[Opened and matched 2026-12-24.]",
    "stage": 12,
    "kind": "check"
   },
@@ -2373,7 +2373,7 @@
    "value": "45-55% RH",
    "source_url": "https://www.martinguitar.com/faqs.html",
    "confidence": "high",
-   "note": "[Read as a search-tool extract; page itself not opened.]",
+   "note": "[Opened and matched 2026-12-24.]",
    "stage": 12,
    "kind": "check"
   }

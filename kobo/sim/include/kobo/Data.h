@@ -7,8 +7,8 @@ struct Wood { const char* id; const char* name; const char* borrowed; double rho
 // -1 means no published value was found. Pa, kg/m3, percent.
 inline const std::vector<Wood>& woods() { static const std::vector<Wood> w = {
 {"sitka_spruce","Sitka spruce","",425,1.2133e+10,9.46374e+08,5.21719e+08,7.76512e+08,7.40113e+08,36399000,0.372,4.3,7.5,70300000,2600000,38700000},
-{"engelmann_spruce","Engelmann spruce","",385,1.0384e+10,1.329152e+09,6.12656e+08,1.287616e+09,1.24608e+09,1.0384e+08,0.422,3.8,7.1,62200000,2400000,30900000},
-{"red_spruce","Adirondack / red spruce","sitka_spruce",435,1.1836e+10,9.23208e+08,5.08948e+08,7.57504e+08,7.21996e+08,35508000,0.372,3.8,7.8,66000000,-1,38200000},
+{"engelmann_spruce","Engelmann spruce","",385,1.0384e+10,1.329152e+09,6.12656e+08,1.287616e+09,1.24608e+09,1.0384e+08,0.422,3.8,7.1,64000000,2400000,30900000},
+{"red_spruce","Adirondack / red spruce","sitka_spruce",435,1.1836e+10,9.23208e+08,5.08948e+08,7.57504e+08,7.21996e+08,35508000,0.372,3.8,7.8,74000000,2400000,38200000},
 {"norway_spruce","European / Norway spruce","sitka_spruce",405,1.067e+10,8.3226e+08,4.5881e+08,6.8288e+08,6.5087e+08,32010000,0.372,3.9,8.2,63000000,2800000,35500000},
 {"western_red_cedar","Western red cedar","",370,8.47e+09,6.8607e+08,4.6585e+08,7.3689e+08,7.2842e+08,42350000,0.378,2.4,5,51700000,1520000,31400000},
 {"ezo_spruce","Ezo / Yezo spruce","sitka_spruce",410,1.0384e+10,8.09952e+08,4.46512e+08,6.64576e+08,6.33424e+08,31152000,0.372,-1,-1,69000000,-1,34000000},
@@ -19,7 +19,7 @@ inline const std::vector<Wood>& woods() { static const std::vector<Wood> w = {
 {"hard_maple","Hard maple (sugar maple)","",705,1.3882e+10,1.832424e+09,9.0233e+08,1.540902e+09,8.74566e+08,1.860188e+08,0.424,4.8,9.9,1.089e+08,-1,54000000},
 {"koa","Koa","honduran_mahogany",610,1.1407e+10,1.220549e+09,7.30048e+08,7.52862e+08,9.81002e+08,3.19396e+08,0.314,5.5,6.2,87000000,-1,48700000},
 {"black_walnut","Black walnut","",610,1.2749e+10,1.351394e+09,7.13944e+08,1.083665e+09,7.90438e+08,2.67729e+08,0.495,5.5,7.8,1.007e+08,4800000,52300000},
-{"african_blackwood","African blackwood","honduran_mahogany",1270,1.9745e+10,2.112715e+09,1.26368e+09,1.30317e+09,1.69807e+09,5.5286e+08,0.314,2.9,4.8,2.136e+08,-1,74500000},
+{"african_blackwood","African blackwood","honduran_mahogany",1270,1.9745e+10,2.112715e+09,1.26368e+09,1.30317e+09,1.69807e+09,5.5286e+08,0.314,2.9,4.8,2.136e+08,-1,72900000},
 {"gaboon_ebony","Gaboon ebony","honduran_mahogany",955,1.8579e+10,1.987953e+09,1.189056e+09,1.226214e+09,1.597794e+09,5.20212e+08,0.314,8.3,11.2,1.581e+08,-1,76300000},
 {"spanish_cedar","Spanish cedar (cedro)","honduran_mahogany",470,1.0032e+10,1.073424e+09,6.42048e+08,6.62112e+08,8.62752e+08,2.80896e+08,0.314,4.1,6.2,79300000,-1,42800000},
 {"paulownia_kiri","Paulownia (kiri)","honduran_mahogany",280,4.818e+09,5.15526e+08,3.08352e+08,3.17988e+08,4.14348e+08,1.34904e+08,0.314,2.4,3.9,37800000,-1,20700000},
@@ -64,7 +64,7 @@ inline const std::vector<Op>& ops() { static const std::vector<Op> o = {
 {4,"Glue the bridge plate between the X legs, then the transverse brace, tone bars, finger braces and the flat strips beside the soundhole, all in the dish.","glue_brush radius_dish go_bar_deck go_bar",90,120,24,true,"24 h before carving","Go-bars are springs. Wear eye protection.","The plate is cut to fit the braces. Never cut a brace to fit the plate."},
 {4,"Glue a cross-grain spruce strip, 18 x 2.5 mm, over the back seam. Next day cut it away where each brace crosses, and glue the four back braces in the 4.6 m dish.","glue_brush radius_dish go_bar_deck go_bar nomi_12",120,180,48,true,"Back holds its arch","Go-bars are springs. Wear eye protection.",""},
 {5,"Carve the top braces to the drawn profile. Taper the ends to 2.5 mm. Scallop only the lower X legs and the tone bars.","nomi_24 small_kanna",90,180,0,true,"Ends 2.5 mm; X still 15.5 mm high within 40 mm of the crossing","Clamp the work. Keep both hands behind the cutting edge.",""},
-{5,"Glue a patch over the open side of the X crossing: a spruce cap about 2 mm thick, or tight cotton cloth about 40 mm square.","glue_brush",15,30,12,false,"No lifted edge when you run a fingernail round it","","The slot leaves only half the brace here. Our stress runs put this spot closest to its limit of any wood in the top, at about 1.1 to 1.3 times the load."},
+{5,"Glue a patch over the open side of the X crossing: a spruce cap about 2 mm thick, or tight cotton cloth about 40 mm square.","glue_brush",15,30,12,false,"No lifted edge when you run a fingernail round it","","The slot leaves only half the brace here. Our stress runs put this spot closest to its limit of any wood in the top. Wood held under load for ten years keeps only about 60% of its short-test strength, so without the patch there may be no margin left."},
 {5,"Shave, tap, listen, write it down. First guitar: stop at the drawn profile.","small_kanna microphone",60,120,0,false,"Stop at the first of these: the ring mode closes; the X legs reach 8 mm at the scallop; the tone bars reach 6 mm","","Stiffness goes with the cube of height, so each equal shaving does more than the last. A stiff top still makes a guitar. An over-carved one caves in."},
 {5,"Optional: support the top at its nodes, drive it near 250 Hz and watch the sand settle.","tone_generator sand",30,60,0,false,"Sand draws a closed ring in the lower bout","",""},
 {5,"Carve the back braces: round the tops and taper the last 40 mm to 2.5 mm.","nomi_24 small_kanna",60,60,0,true,"Ends 2.5 mm","Clamp the work. Keep both hands behind the cutting edge.",""},

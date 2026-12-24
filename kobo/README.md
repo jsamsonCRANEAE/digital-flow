@@ -38,4 +38,4 @@ Needs a computer with Unreal 5 and a graphics card. Open `unreal/Kobo.uproject`,
 
 ## Read this before cutting wood
 
-Numbers come from published tables, our own calculation, or our estimates, and each file says which. Nothing has been measured on a real guitar. See `docs/VERIFICATION.md`.
+Numbers come from published tables (most checked at the source), our own calculation, or our estimates, and each file says which. Nothing has been measured on a real guitar. See `docs/VERIFICATION.md`.

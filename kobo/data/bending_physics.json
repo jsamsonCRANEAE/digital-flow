@@ -31,9 +31,9 @@
   ],
   "units": "%",
   "conditions": "Steamed, microwaved or boiled wood",
-  "source_url": "https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr282/chapter_19_fpl_gtr282.pdf",
-  "confidence": "medium",
-  "note": "Search extract only, page not opened. USDA Wood Handbook ch. 19. Independent support for the 1.5-2% figure."
+  "source_url": "https://research.fs.usda.gov/treesearch/62200",
+  "confidence": "high",
+  "note": "Opened 2026-12-24. Wood Handbook ch. 19, p. 19-3: steamed or boiled wood \"can be stretched only 1% to 2%\"."
  },
  {
   "quantity": "tensile_failure_strain_parallel",
@@ -1036,5 +1036,14 @@
   "source_url": null,
   "confidence": "low",
   "note": "Derived by me, not printed in a source. R = t/(2 x strain). Tighter bends rely on compression yielding or a backing strap."
+ },
+ {
+  "quantity": "long_term_strength_fraction",
+  "value": 0.6,
+  "units": "of short-test strength",
+  "conditions": "Continuous bending stress for 10 years",
+  "source_url": "https://research.fs.usda.gov/treesearch/62200",
+  "confidence": "high",
+  "note": "Opened 2026-12-24. Wood Handbook ch. 5, p. 5-40: may carry only 60% (or perhaps less)."
  }
 ]

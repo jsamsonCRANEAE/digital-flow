@@ -200,7 +200,7 @@ Take away only the wood that is holding the sound back, and stop in time.
    - Tools: glue brush
    - Time: 15-30 min (est.), then wait 12 h
    - Move on when: No lifted edge when you run a fingernail round it
-   - Why: The slot leaves only half the brace here. Our stress runs put this spot closest to its limit of any wood in the top, at about 1.1 to 1.3 times the load.
+   - Why: The slot leaves only half the brace here. Our stress runs put this spot closest to its limit of any wood in the top. Wood held under load for ten years keeps only about 60% of its short-test strength, so without the patch there may be no margin left.
    - If not: Lifted edge: peel it, scrape clean and glue a new one.
 3. Shave, tap, listen, write it down. First guitar: stop at the drawn profile.
    - Tools: small kanna, microphone

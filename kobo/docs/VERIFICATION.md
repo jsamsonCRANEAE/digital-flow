@@ -27,14 +27,14 @@ Medium pull: 714 N at a saddle 13.2 mm above the top, edges glued down. Safety f
 
 | Top | Bracing | mm | Bridge tilt | Belly | Top, pull | Top, squeeze | Braces, bending | Braces, worst pull across the grain |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| Engelmann spruce | X | 2.9 | 0.63° | 0.56 mm | 5.1 MPa (×12.3) | 3.6 MPa (×8.6) | 8.9 MPa (×7.9) | 2.0 MPa (×1.3) |
+| Engelmann spruce | X | 2.9 | 0.63° | 0.56 mm | 5.1 MPa (×12.6) | 3.6 MPa (×8.6) | 8.9 MPa (×7.9) | 2.0 MPa (×1.3) |
 | Ezo / Yezo spruce | X | 2.9 | 0.72° | 0.65 mm | 5.5 MPa (×12.5) | 3.8 MPa (×8.9) | 10.2 MPa (×6.9) | 2.3 MPa (×1.1) |
 | Hinoki (Japanese cypress) | X | 2.9 | 0.75° | 0.68 mm | 5.4 MPa (×13.8) | 3.7 MPa (×10.5) | 10.4 MPa (×6.8) | 2.4 MPa (×1.1) |
 | Honduran mahogany | X | 2.9 | 0.62° | 0.56 mm | 5.2 MPa (×15.2) | 3.6 MPa (×13.0) | 9.1 MPa (×7.7) | 2.1 MPa (×1.2) |
 | Koa | X | 2.9 | 0.61° | 0.56 mm | 5.2 MPa (×16.6) | 3.6 MPa (×13.5) | 9.1 MPa (×7.8) | 2.1 MPa (×1.3) |
 | European / Norway spruce | X | 2.9 | 0.71° | 0.64 mm | 5.5 MPa (×11.4) | 3.8 MPa (×9.2) | 10.1 MPa (×7.0) | 2.3 MPa (×1.1) |
 | Paulownia (kiri) | X | 2.9 | 0.89° | 0.84 mm | 3.8 MPa (×9.8) | 2.5 MPa (×8.1) | 11.5 MPa (×6.1) | 2.6 MPa (×1.0) |
-| Adirondack / red spruce | X | 2.9 | 0.68° | 0.61 mm | 5.8 MPa (×11.5) | 4.0 MPa (×9.5) | 9.8 MPa (×7.2) | 2.2 MPa (×1.2) |
+| Adirondack / red spruce | X | 2.9 | 0.68° | 0.61 mm | 5.8 MPa (×12.8) | 4.0 MPa (×9.5) | 9.8 MPa (×7.2) | 2.2 MPa (×1.2) |
 | Sapele | X | 2.9 | 0.56° | 0.51 mm | 5.6 MPa (×18.9) | 3.9 MPa (×14.5) | 8.6 MPa (×8.2) | 2.0 MPa (×1.3) |
 | Sitka spruce | X | 2.4 | 0.82° | 0.75 mm | 6.3 MPa (×11.1) | 4.5 MPa (×8.7) | 8.0 MPa (×8.8) | 2.3 MPa (×1.1) |
 | Sitka spruce | X | 2.9 | 0.67° | 0.60 mm | 5.8 MPa (×12.1) | 4.1 MPa (×9.5) | 9.7 MPa (×7.2) | 2.2 MPa (×1.2) |
@@ -49,7 +49,9 @@ Medium pull: 714 N at a saddle 13.2 mm above the top, edges glued down. Safety f
 - **The X joint.** Wood there is pulled across the grain to roughly 1.9–2.4 MPa, against about 2.6 MPa for Sitka. The stress sits at a sharp inside corner, so no mesh gives one true value, but the margin is thin on every mesh tried. It is the spot where builders commonly glue a cap or a cloth patch. Our procedure had left that step out; this check is why it is now there.
 - **Bridge tilt.** It passes 0.8° at 2.4 mm in Sitka. Of the two, tilt is the one that shows up long before anything breaks.
 
-**What it leaves out.** Creep: wood under steady load for decades holds only part of its short-term strength, and the sag grows. Also glue-line faults, humidity swings on top of string load, runout, knots, and spread between boards of one species, which is large.
+**Held for years, it gets worse.** The Wood Handbook (chapter 5) says wood under constant bending load for 10 years may carry only 60% of its short-test strength, or less. Most of that data is for bending. If the same rule holds across the grain, Sitka drops to about 1.6 MPa, below what the open X joint carries here. **So treat the patch as required, not optional.** We have not modelled the patched joint. The stress also sits at one small corner and wood relaxes, which this model does not show, so real joints may do better.
+
+**What it leaves out.** Slow sag under load, glue-line faults, humidity swings on top of string load, runout, knots, and spread between boards of one species, which is large.
 
 ## 3. Bending a side
 
@@ -58,7 +60,7 @@ A strip is modelled as 121 stations by 12 layers, with heat, moisture, softening
 | Behaviour | Model | Published range |
 |---|---|---|
 | Cold strip cracks at | radius 78–101 mm, 1.0–1.35% stretch | 0.75–1% stretch, radius 35–45 times thickness |
-| Hot, damp strip cracks at | radius 48–64 mm, 1.6–2.2% stretch | 1.5–2% stretch |
+| Hot, damp strip cracks at | radius 48–64 mm, 1.6–2.2% stretch | 1–2% stretch (Wood Handbook, chapter 19) |
 | 25 N on cold wood | springs straight back | expected |
 | 25 N on hot wood | keeps about 60% of the curve | no published figure found |
 | Scorch, standing still | 145 s at 185 °C, 54 s at 205 °C, 12 s at 250 °C | no published figure found |
@@ -67,7 +69,14 @@ Scorch time, relaxation time, heat transfer from the iron and drying set are **o
 
 ## 4. The wood figures
 
-26 of the 95 strength values have no published figure we could find, so they are left empty and shown as such. All sourced figures were read as search extracts because the source sites are blocked from this workspace. They need opening and checking at the source.
+On 24 December 2026 we opened the sources and compared them figure by figure:
+
+- **Density, stiffness, hardness, shrinkage:** 17 of 19 woods match [The Wood Database](https://www.wood-database.com/). Ezo spruce and hinoki have no page there and stay unconfirmed.
+- **Strength:** 52 values matched the USDA [Wood Handbook](https://research.fs.usda.gov/treesearch/62200) (FPL-GTR-282) or The Wood Database, 3 were corrected and 1 gap was filled (red spruce splits at 2.4 MPa across the grain). 14 values still rest on search extracts, and 25 of 95 have no published figure we could find, so they are left empty.
+- **Bending:** the handbook says steamed wood "can be stretched only 1% to 2%". Our hot strips crack at 1.6–2.2%.
+- **Setup targets:** a Martin [service sheet](https://www.martinguitar.com/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dwafd01159/SC-Service-Kit-2024.pdf) confirms relief, action and saddle height. It is written for their SC series.
+
+Boards of one species vary a lot, so even a confirmed average is only a starting point. Weigh and flex your own board.
 
 ## 5. Would a beginner succeed?
 

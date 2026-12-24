@@ -515,7 +515,7 @@
     "wait_h": 12,
     "check": "No lifted edge when you run a fingernail round it",
     "hazard": "",
-    "why": "The slot leaves only half the brace here. Our stress runs put this spot closest to its limit of any wood in the top, at about 1.1 to 1.3 times the load.",
+    "why": "The slot leaves only half the brace here. Our stress runs put this spot closest to its limit of any wood in the top. Wood held under load for ten years keeps only about 60% of its short-test strength, so without the patch there may be no margin left.",
     "fail": "Lifted edge: peel it, scrape clean and glue a new one."
    },
    {

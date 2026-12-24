@@ -9,7 +9,7 @@ subprocess.run([sys.executable, '-m', 'ziglang', 'c++', '-target', 'wasm32-wasi'
 b = lambda p: base64.b64encode(open(p, 'rb').read()).decode()
 TEX = dict(sitka_spruce='sitka', engelmann_spruce='engelmann', red_spruce='adirondack', norway_spruce='norway', western_red_cedar='cedar', ezo_spruce='ezo', east_indian_rosewood='rosewood', brazilian_rosewood='brazilian', honduran_mahogany='mahogany',
            hard_maple='maple', black_walnut='walnut', african_blackwood='blackwood', gaboon_ebony='ebony', spanish_cedar='cedrela', paulownia_kiri='kiri')
-st = json.load(open(f'{R}/data/strength.json')); keep = ('id', 'name', 'latin', 'role', 'density_kg_m3', 'E_L_GPa', 'janka_N', 'shrink_radial_pct', 'shrink_tangential_pct', 'cites_status', 'origin', 'grain_look', 'working', 'luthier_use', 'reputation', 'measured', 'sources')
+st = json.load(open(f'{R}/data/strength.json')); keep = ('id', 'name', 'latin', 'role', 'density_kg_m3', 'E_L_GPa', 'janka_N', 'shrink_radial_pct', 'shrink_tangential_pct', 'cites_status', 'origin', 'grain_look', 'working', 'luthier_use', 'reputation', 'measured', 'sources', 'opened')
 woods = []
 for x in json.load(open(f'{R}/data/woods.json')):
     r = {k: x.get(k) for k in keep}; r['ja'] = (x.get('ja') or '').split('(')[0].strip(); r['tex'] = TEX.get(x['id'], x['id']); r['sources'] = r['sources'][:3]
