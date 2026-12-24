@@ -36,6 +36,12 @@ func _shots(names: PackedStringArray) -> void:
 func s_title() -> void: await wait(2.5)
 func s_wardrobe() -> void: G.ui.show_wardrobe(); await wait(2.5)
 func play() -> void: G.fight.leave(); G.main.photo = false; G.main._guide = 0; G.main.start_play(); G.main._guide = 0
+## A brand-new game, whatever the test before this one left behind.
+func fresh() -> void:
+	var d := G.days; d.restore({"n": 1, "sow": 7, "today": [], "got": {}, "good": false, "log": {}, "book": [], "left": {}, "gifts": [], "gift": "", "gift_at": Vector2.INF, "found": false, "finds": [], "told": false, "tod": Days.MORNING, "hurry": -1.0})
+	d.place(true); G.world.air = d.sky(); G.main.done = {}; G.main.bot = true; G.main.drive = false; G.cfg.time = 0
+	for q: Builds.Pile in G.builds.piles.duplicate(): G.world.dyn.erase(q.col); G.builds.piles.erase(q); q.queue_free()
+	play(); G.ui.refresh_list()
 func s_green() -> void: play(); at(5.5, 7.0, 0.65); await wait(1.5)
 func s_face() -> void:
 	play(); at(3.0, 6.0, 0.7); G.main.photo = true; await wait(1.0)
@@ -107,6 +113,48 @@ func s_padtitle() -> void: G.main.using_pad = true; G.ui.show_title(); await wai
 func s_padlost() -> void: play(); at(5.5, 7.0, 0.65); await wait(0.5); G.main.using_pad = true; G.ui.show_pause("Lost touch with your controller. Switch it back on,\nor carry on with the keyboard and mouse."); G.main.state = "pause"; await frames(3)
 func s_padprompt() -> void:
 	G.cfg.buttons = 2; G.pad.refresh(); play(); G.main.using_pad = true; var b := G.world.bell.position; at(b.x + 1.2, b.z, 0.9); G.dog.position = G.world.at(0, 20); await wait(0.8); G.main.using_pad = true; await frames(2)
+func _day(n: int, sky: String, tod := 0.0, gift := "") -> void: # any day, any weather
+	var d := G.days; play(); d.turn(); d.n = n; if gift != "": d.gift = gift; d.gift_at = Vector2.INF
+	G.main._morning(); G.world.air = Days.SKY[sky]; G.world.set_time(tod if tod > 0.0 else Days.MORNING); G.ui.refresh_list(); await wait(0.6)
+func s_wake() -> void: await _day(2, "soft", 0.92, "tracks"); await wait(1.0)
+func s_wakehome() -> void: await _day(2, "clear", 0.94, "snowman"); var c := G.days.home * Vector3(0.6, 0, 11.5); at(c.x, c.z, G.days.out_yaw() + PI, -0.1); await wait(1.0)
+func s_wsoft() -> void: await _day(6, "soft", 0.06); at(5.5, 7.0, 0.65); await wait(1.2)
+func s_wclear() -> void: await _day(3, "clear", 0.06); at(5.5, 7.0, 0.65); await wait(1.2)
+func s_wthick() -> void: await _day(4, "thick", 0.06); at(5.5, 7.0, 0.65); await wait(1.2)
+func s_wmist() -> void: await _day(5, "mist", 0.96); at(5.5, 7.0, 0.65); await wait(1.2)
+func s_wwind() -> void: await _day(6, "wind", 0.06); at(5.5, 7.0, 0.65); await wait(1.2)
+func s_gift(k: String, back := 3.4) -> void: # seen from the green, looking home
+	await _day(3, "clear", 0.06, k); var g := G.days.gift_at; var f := -g.normalized() * back; at(g.x + f.x, g.y + f.y, G.yaw_of(Vector3(-f.x, 0, -f.y)), -0.28); await wait(0.9)
+func s_gtracks() -> void: await _day(3, "clear", 0.06, "tracks"); var a: Vector3 = G.days.steps[1]; var b: Vector3 = G.days.steps[6]; at(a.x, a.z, G.yaw_of(b - a), -0.35); await wait(0.9)
+func _pressed(q: Array[Vector3]) -> float: # how deep the prints at these places are, read back from the canvas
+	await frames(3); var im := G.trails.get_texture().get_image(); var o := 0.0
+	for s in q: var u := G.trails._uv(s); o += im.get_pixelv(Vector2i(u)).r / q.size()
+	return o
+func s_ftrail() -> void: # `f` = no picture, only numbers
+	await _day(3, "clear", 0.06, "tracks"); await wait(0.6); var q := G.days.steps.duplicate(); var a := await _pressed(q); G.days.found = true; G.trails.fresh(); await frames(4); var b := await _pressed(q); G.trails.dab(q[4], 0.2, 1.0); var c := await _pressed([q[4]] as Array[Vector3])
+	print("    shot trail: %d prints %.2f deep, %.2f after a night of snow, a new one %.2f" % [q.size(), a, b, c])
+func s_gsteps() -> void: # the trail from above and behind, no writing in the way
+	await _day(3, "clear", 0.06, "tracks"); G.main.photo = true; var q := G.days.steps; var a: Vector3 = q[1]; var b: Vector3 = q[7]; print("    shot steps from %s to %s, player %s" % [a, b, G.player.position]); G.player.position = G.world.at(a.x, a.z); await wait(0.8)
+	G.main.state = "x"; G.cam.global_transform = Transform3D(Basis(), G.world.at(a.x, a.z, 3.2) + (a - b).normalized() * 2.0).looking_at(G.world.at(b.x, b.z)); await frames(3)
+func s_gparcel() -> void: await s_gift("tracks", 2.2)
+func s_gangels() -> void: await s_gift("angels", 5.0); G.player.cam_pitch = -0.6; await wait(0.3)
+func s_gheap() -> void: await s_gift("heap", 2.4)
+func s_gcocoa() -> void: await s_gift("cocoa", 2.0)
+func s_gfort() -> void: await s_gift("fort", 5.0)
+func s_gstars() -> void:
+	await _day(3, "clear", 0.64, "stars"); at(-14.0, 3.5, -0.9, 0.16); await wait(0.6); for i in 3: G.days.shoot()
+	await wait(0.35)
+func s_bed() -> void:
+	play(); var c := G.days.door(); at(c.x, c.z, 0); await wait(0.5); var m := G.main; for k in ["cocoa", "dog", "snowman", "sled"]: m.done[k] = 1
+	G.days.log = {"by": {"Wren": 4.0}, "near": {"Bram": 90.0}, "sled": 12.6, "pets": 3.0, "walked": 1240.0}; m.stats = {"fights": 2, "wins": 1, "hits": 31}; m.using_pad = true; m.state = "pause"; G.ui.show_bed(m.resume); await frames(4)
+func s_diary() -> void:
+	await s_bed(); G.days.good = true; G.days.turn(); G.days.found = true; G.days.gift = "tracks"; G.days.log = {"trinket": "a button shaped like a star", "fight": [10, 7], "skated": 260.0}; for k: String in G.days.today.slice(0, 4): G.days.got[k] = 9
+	G.days.finds = ["a button shaped like a star"]; G.days.good = true; G.ui.show_diary(G.ui.show_title); await frames(4)
+func s_night2() -> void: play(); G.ui.night_text(4, "Big, fat flakes"); G.ui.dim(1.0, 0.2); await wait(1.2)
+func s_title2() -> void: G.days.turn(); G.world.air = G.days.sky(); G.main.using_pad = true; G.ui.show_title(); await wait(1.5)
+func s_goodday() -> void:
+	await _day(3, "clear", 0.06); at(5.5, 7.0, 0.65); for k: String in G.days.today.slice(0, 3): G.main.task(Days.item(k)[1], 9)
+	await wait(1.0)
 func s_counter() -> void: play(); at(5.5, 7.0, 0.65); G.cfg.fps = true; get_viewport().disable_3d = false; await wait(1.3)
 func s_controls() -> void: G.ui.show_controls(G.ui.show_title); await wait(0.6)
 func s_fightmenu() -> void: G.ui.show_fight(G.ui.show_title); await wait(0.6)
@@ -331,15 +379,24 @@ func t_dog() -> void: # Biscuit's whole job
 	at(4.9, -52.4, PI); d.position = p.position + Vector3(0.5, 0, 0.5); await sim(0.05); var o: Array = G.main.options(); ok(o.size() > 1 and o[1] == "Climb on the sled", "and never takes the E key from the sled")
 	at(8, 42, 0); d.position = p.position + Vector3(0.6, 0, 0.6); await sim(0.05); o = G.main.options(); ok(o.size() > 1 and o[1] == "Pet Biscuit", "but can be petted anywhere else")
 	G.fight.begin(); await sim(12.0); var w := G.flat(d.position - Vector3(World.ARENA.x - 18.5, 0, 2.5)).length(); ok(w < 2.0, "watches snowball fights from the bell (%.1f m)" % w); G.fight.leave()
+func t_dogdig() -> void: # and digs as near as he can when something stands where the ball came down
+	fresh(); var d := G.dog; G.builds.restore([[10.0, 34.0, 0.6, 0.5, 0.4, 0.3]]); at(6, 38, 0); await sim(0.2)
+	var hw := G.days.home * Vector3(-2.0, 0, 3.0); var spots := {"a snowman": Vector2(10, 34), "the big pine": World.BIG_PINE, "a cabin": Vector2(hw.x, hw.z), "open snow": Vector2(9, 40)}
+	for k: String in spots:
+		var q := G.world.at(spots[k].x, spots[k].y)
+		for a: float in [0.4, 2.5, 4.6]:
+			var r := 9.0; var s := G.world.push_out(G.world.at(q.x + sin(a) * r, q.z + cos(a) * r), 0.3); at(s.x, s.z + 1.5, 0); d.position = s; d.vel = Vector3.ZERO; d.mode = "follow"; d.pet = 0.0; d.ball_landed(q); var got := [false, 0.0, 0.0]
+			await sim(7.0, func() -> void: if not got[0]: got[1] += 1.0 / 60.0; if d.mode == "dig": got[0] = true; got[2] = G.flat(d.position - q).length())
+			ok(got[0], "%s: digs after %.1f s, %.1f m from it" % [k, got[1], got[2]])
 func t_dogroute() -> void: # from anywhere in the village he finds his way to the bell, and back to you
 	play(); var d := G.dog; G.fight.begin(); var bell := Vector3(World.ARENA.x - 18.5, 0, 2.5); var late := []; var n := 0; var longest := 0.0; seed(7)
 	for i in 24:
 		var q := G.world.at(randf_range(-26, 14), randf_range(-26, 44))
 		if G.world.on_ice(q.x, q.z) or not G.world.touch(q + Vector3.UP * 0.3, 0.4).is_empty(): continue
-		n += 1; d.mode = "follow"; d.vel = Vector3.ZERO; d.position = q; d._stuck = 0.0; var t := 0.0; G.fight.time = 100.0
+		n += 1; d.mode = "follow"; d.vel = Vector3.ZERO; d.position = q; d._stuck = 0.0; var t := 0.0; G.fight.time = 100.0; G.fight.score = [0, 0]      # once a fight is won he rightly comes back to you
 		while t < 25.0 and G.flat(d.position - bell).length() > 1.6: await sim(0.25); t += 0.25
 		longest = maxf(longest, t); if t >= 25.0: late.append([q.snapped(Vector3.ONE * 0.1), d.position.snapped(Vector3.ONE * 0.1)])
-	ok(n > 10 and late.is_empty(), "Biscuit finds the bell from %d places (slowest %.0f s) %s" % [n, longest, late])
+	ok(G.fight.state == "play", "the fight went on all the while"); ok(n > 10 and late.is_empty(), "Biscuit finds the bell from %d places (slowest %.0f s) %s" % [n, longest, late])
 # ---- a pretend controller: raw events, exactly as the engine hands them on from a real one
 var dev := 3
 func _jb(b: int, down: bool) -> void: var e := InputEventJoypadButton.new(); e.device = dev; e.button_index = b as JoyButton; e.pressed = down; e.pressure = 1.0 if down else 0.0; Input.parse_input_event(e)
@@ -391,7 +448,7 @@ func t_pad() -> void: # somebody on the sofa: nothing but a controller, and not 
 	G.cfg.rumble = 0; Input.stop_joy_vibration(dev); G.pad.buzz(1, 1, 0.2); ok(Input.get_joy_vibration_strength(dev) == Vector2.ZERO, "Rumble: Off is off"); G.cfg.rumble = 1; m.bot = true; m.drive = false
 func t_padreach() -> void: # no button in any menu may be out of reach of a d-pad
 	G.main.using_pad = true; play()
-	for q: Array in [["title", G.ui.show_title], ["pause", G.ui.show_pause], ["fight", G.ui.show_fight.bind(G.ui.show_title)], ["controls", G.ui.show_controls.bind(G.ui.show_title)], ["settings", G.ui.show_settings.bind(G.ui.show_title)], ["wardrobe", G.ui.show_wardrobe]]:
+	for q: Array in [["title", G.ui.show_title], ["pause", G.ui.show_pause], ["fight", G.ui.show_fight.bind(G.ui.show_title)], ["controls", G.ui.show_controls.bind(G.ui.show_title)], ["settings", G.ui.show_settings.bind(G.ui.show_title)], ["wardrobe", G.ui.show_wardrobe], ["bed", G.ui.show_bed.bind(G.ui.show_title)], ["diary", G.ui.show_diary.bind(G.ui.show_title)]]:
 		(q[1] as Callable).call(); await frames(5); var all: Array[Control] = []
 		for c: Control in G.ui.menu.find_children("*", "Control", true, false): if c.focus_mode == Control.FOCUS_ALL and c.is_visible_in_tree() and not c.is_queued_for_deletion(): all.append(c)
 		var first := get_viewport().gui_get_focus_owner(); var seen := {first: 1}; var todo := [first]
@@ -406,10 +463,82 @@ func _balls_down() -> int:
 	var n := 0
 	for q in G.builds.piles: n += q.radii.size()
 	return n
+func _list() -> String: return " ".join(G.ui.list_box.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text))
 func _texts() -> String:
 	var o := ""
 	for l in G.ui.menu.find_children("*", "Label", true, false): if not l.is_queued_for_deletion(): o += (l as Label).text + " "
 	return o
+# ---------------------------------------------------------------- tomorrow
+func t_days() -> void: # go to bed, wake up, and find a different day
+	var m := G.main; var d := G.days; var p := G.player; var w := G.world; fresh(); ok(d.n == 1 and d.sky_of(1) == "soft", "the first day is the one we know")
+	await frames(3); ok(_list().contains("Sip cocoa by the fire") and G.ui.list_p.size.y > 200.0, "its list is on the screen")
+	m.task("dog"); G.ui._toast = -1.0; m.task("dog"); m.task("ding"); m.task("hello"); ok(m.count("dog") == 1 and G.ui._toast < 0.0 and not m.done.has("ding") and not m.done.has("hello"), "nothing is ticked off twice")
+	at(8, 40, 0); await sim(0.2); m.task("cocoa"); m.task("sled"); p.start_pack(); G.builds.place_wall(p); var small := func() -> int: return G.builds.walls.filter(func(x: Builds.Wall) -> bool: return not x.fort).size()
+	var own: int = small.call(); G.builds.restore([[10.0, 34.0, 0.4, 0.5, 0.4, 0.3]])
+	var q := Builds.Pile.new(); q.position = w.at(12, 36); G.builds.add_child(q); q.radii.append(0.4); q.col = w.dyn_circle(12, 36, 0.4, 0.8, "snowman", q); G.builds.piles.append(q); var solid := w.dyn.size()
+	w.trees[0].snow = 0.0; w._busy_trees.append(w.trees[0]); m.npcs[1].bonk(Vector3.FORWARD); m.sled.position = w.at(3, -20)
+	var c := d.door(); at(c.x, c.z, 0); await sim(0.3); var o := m.options(); ok(not o.is_empty() and o[1] == "Go to bed", "the door offers a bed"); o[2].call(); await frames(3); ok(G.ui._menu_name == "bed" and "Cocoa" not in _texts() and "Sip cocoa by the fire" in _texts(), "bedtime shows the day so far")
+	var said := _texts(); var ahead: String = Days.FORECAST[d.sky_of(2)]; ok(ahead in said, "and tomorrow's weather"); m.sleep(); await sim(0.6); ok(m.state == "sleep" and G.ui.veil.color.a > 0.3, "eyes close"); await sim(5.2)
+	ok(m.state == "play" and d.n == 2 and G.ui.veil.color.a < 0.01, "and open on day 2"); ok(Days.FORECAST[d.sky_of(d.n)] == ahead, "the forecast was right"); ok(absf(w.tod - Days.MORNING) < 0.01 and w.night < 0.5, "it is morning (%.3f)" % w.tod)
+	ok(p.position.distance_to(d.door()) < 3.5 and p.mode == "free", "you stand outside your door"); ok(w.push_out(p.position, 0.27).distance_to(p.position) < 0.01, "not stuck in it"); ok(p.position.distance_to(G.dog.position) < 4.0, "Biscuit waited for you")
+	ok(d.book.size() == 1 and "Sled down Big Hill" in d.book[0].did, "yesterday is in the diary"); ok(d.today.size() == 5 and d.got.is_empty(), "five new ideas %s" % [d.today]); ok(d.today.all(func(k: String) -> bool: return Days.item(k)[2] in _list()), "all on the screen"); ok(m.is_done("cocoa"), "the first list is not forgotten")
+	ok(G.builds.piles.size() >= 1 and G.builds.piles[0].done and G.builds.piles.all(func(x: Builds.Pile) -> bool: return x.done) and w.dyn.size() < solid + 1, "snowmen stay, half ones melt"); ok(own == 1 and small.call() == (4 if d.gift == "fort" else 0), "small walls are gone"); ok(w.trees[0].snow == 1.0 and m.sled.position.distance_to(m.sled.home) < 0.1, "trees are white and the sled is back on the hill")
+	# a good day
+	await sim(6.0); for k: String in d.today.slice(0, 3): var it := Days.item(k); m.task(it[1], it[3]); await sim(0.2)
+	ok(d.ticks() >= 3 and d.good, "three things make a good day"); ok(G.ui.ban_a.text == "A good day", "and it says so"); m.sleep(); await sim(6.0); ok(d.n == 3 and d.book[1].good and d.book[1].did.size() >= 3, "the diary agrees")
+	# night waits
+	w.set_time(Days.LATE - 0.001); await sim(6.0); var t0 := w.tod; await sim(3.0); ok(is_equal_approx(w.tod, t0) and w.night > 0.95, "the night waits for you (%.4f)" % w.tod); ok(d.told, "somebody mentions the bed")
+	w.set_time(0.2); t0 = w.tod; await sim(1.0); ok(w.tod > t0, "by day the clock runs"); m.pause(); t0 = w.tod; await sim(1.0); ok(w.tod == t0, "but not behind a menu"); m.resume()
+func t_reload() -> void: # close the game with a surprise still out there, and open it again
+	var d := G.days; fresh(); d.turn()
+	for k: String in Days.GIFTS:
+		d.gift = k; d.found = false; d.gift_at = Vector2.INF; G.main._morning(); var was := d.dump().duplicate(true); var at0 := d.gift_at; var men := G.builds.dump(); var n := men.size(); var t0 := Time.get_ticks_usec(); d.gift_at = Vector2.ZERO
+		G.builds.night(); await frames(2); for q: Builds.Pile in G.builds.piles.duplicate(): G.world.dyn.erase(q.col); G.builds.piles.erase(q); q.queue_free()
+		d.restore(was); G.builds.restore(men); d.place(true); await frames(2)
+		ok(d.gift_at == at0 and G.builds.piles.size() == n and d.props.size() == (1 if k in ["tracks", "heap", "cocoa"] else 0), "%s is back where it was, once (%d snowmen, %.0f ms)" % [k, n, (Time.get_ticks_usec() - t0) / 1000.0])
+func t_bedtime() -> void: # leaves a real save behind: run it, then the game itself, with XDG_DATA_HOME somewhere else
+	var m := G.main; m.bot = false; play(); G.days.sow = 5; for i in 2: G.days.turn()
+	m._morning(); m.sleep(true); await sim(12.0); ok(false, "still awake")
+func t_months() -> void: # sixty days in a row: variety, fairness, and nothing in the way
+	var m := G.main; var d := G.days; var w := G.world; fresh(); var seen := {}; var skies: Array = [d.sky_of(1)]; var where := {}; var lists := {}; var bad: Array = []; var same := 0; var trinkets := {}
+	for i in 60:
+		var was := d.today.duplicate(); d.turn(); m._morning(); await frames(2)
+		skies.append(d.sky_of(d.n)); lists[str(d.today)] = 1
+		for k: String in d.today: seen[k] = int(seen.get(k, 0)) + 1; if k in was: same += 1
+		if d.today.size() != 5 or d.today.any(func(k: String) -> bool: return Days.item(k).is_empty()): bad.append(d.today)
+		where[d.gift] = int(where.get(d.gift, 0)) + 1
+		if d.gift in ["lanterns", "stars"]: d.found = true; d.gifts.erase(d.gift); continue
+		var g := Vector3(d.gift_at.x, 0, d.gift_at.y); if d.gift_at == Vector2.INF or w.on_ice(g.x, g.z) or g.distance_to(Vector3(World.HOME.x, 0, World.HOME.y)) > 58.0 or g.length() < 5.0: bad.append([d.gift, d.gift_at])
+		if d.gift == "tracks": if d.steps.size() < 10: bad.append(["few steps", d.steps.size()])
+		at(d.gift_at.x, d.gift_at.y + 0.5, 0); await sim(0.4); if not d.found: bad.append(["not found", d.gift, d.gift_at])
+		if d.log.has("trinket"): trinkets[d.log.trinket] = 1
+	ok(bad.is_empty(), "nothing broken in 60 days %s" % [bad.slice(0, 4)]); ok(where.size() == 8, "every surprise turns up %s" % where); ok(seen.size() >= 21, "so does every idea (%d of %d)" % [seen.size(), Days.POOL.size()]); ok(lists.size() >= 55, "%d different lists" % lists.size()); ok(same == 0, "nothing two days running (%d)" % same)
+	var twice := 0; for i in skies.size() - 1: if skies[i] == skies[i + 1]: twice += 1
+	ok(twice == 0, "never the same weather twice in a row"); for k: String in Days.SKY: if skies.slice(0, 5).count(k) != 1: bad.append(k)
+	ok(bad.is_empty(), "all five kinds in the first five days %s" % [skies.slice(0, 6)]); ok(d.finds.size() == trinkets.size() and d.finds.size() >= 6, "%d different trinkets" % d.finds.size()); ok(d.book.size() == 60, "sixty pages"); ok(G.builds.piles.size() <= 13, "snowmen do not pile up (%d)" % G.builds.piles.size())
+func t_ideas() -> void: # each idea on a short list can really be done, by doing it
+	var m := G.main; var d := G.days; var p := G.player; var w := G.world; fresh(); d.n = 2; var all := Days.POOL.map(func(q: Array) -> String: return q[0]); d.today = all; m.save_path = "user://probe_test.cfg"
+	var toss := func(to: Vector3, sp := 15.0) -> void: p.ammo = 3; p.throw_at(Balls.solve(p.hand(), to, sp)); await sim(1.3)
+	at(3, 4, 0); for x: Npc in m.npcs: x.act = "idle"; x.act_t = 999; x.goal = x.position; x.hello = 99.0
+	for i in 5: var x: Npc = m.npcs[i]; at(0, 28, 0); x.position = w.at(1.5, 27.0); x.goal = x.position; x.hello = 0.0; await sim(0.2); x.position = w.at(-14 + i * 2, 30); x.goal = x.position
+	ok(d.done("hello"), "say hello"); for i in 3: var x: Npc = m.npcs[i]; at(8, 34, 0); x.position = w.at(8, 28); x.goal = x.position; x.rascal = 0.0; await sim(0.1); await toss.call(x.chest()); x.position = w.at(-14 + i * 2, 30); x.goal = x.position; x.rascal = 0.0; x.burst = 0
+	ok(d.done("bonk"), "bonk three friends (%s)" % [d.log.get("by")]); var b := w.bell.position; at(b.x - 5.0, b.z, 0); await sim(0.1); await toss.call(b + Vector3.DOWN * 0.2); ok(d.done("ding"), "ring the bell with a snowball"); var bp := w.at(World.BIG_PINE.x, World.BIG_PINE.y, 1.4); at(bp.x + 7.0, bp.z, 0); await sim(0.1); await toss.call(bp); ok(d.done("bigpine"), "hit the big pine")
+	at(0, 5.5, 0); await sim(0.1); await toss.call(w.at(0, 0, 0.3), 11.0); ok(d.done("hiss"), "make the fire hiss"); for i in 5: m.task("trees")
+	ok(d.done("trees"), "five pines"); at(8, 42, 0); for i in 3: p.ammo = 3; p.cam_yaw = i * 1.4; await sim(0.1); G.builds.place_wall(p)
+	ok(d.done("fort"), "three walls"); at(6, 38, 0); G.builds.start_roll(p); p.roll.r = 0.61; G.builds.set_down(p); ok(d.done("bigball"), "a very big snowball"); at(6, 38, 0); G.dog.position = w.at(7, 38); for i in 3: G.dog.mode = "follow"; G.dog.pet = 0.0; G.dog.ball_landed(w.at(9 + i, 34)); await sim(4.5)
+	ok(d.done("fetch"), "three for Biscuit"); at(World.HILL_TOP.x + 1.5, World.HILL_TOP.y + 1.0, 0); await sim(0.5); ok(d.done("view"), "the view"); at(-27.8, -32.6, 0); await sim(0.5); ok(d.done("bench"), "the quiet bench is there")
+	var s := w.seats[5]; m.npcs[0].mode = "free"; m.npcs[0].act = "fire"; m.npcs[0].seat = 2; m.npcs[0].goal = w.seats[2]; m.npcs[0].position = w.seats[2] * 1.2; m.npcs[0].act_t = 99; p.sit_at(s, -s); await sim(5.0); ok(d.done("company"), "company by the fire"); p.stand_up()
+	w.set_time(0.6); at(-3, 28, 0); await sim(0.2); p.lie_down(); await sim(2.6); ok(d.done("stars"), "under the stars"); p.get_up(); w.set_time(0.1); at(-30, 2, 0); m.drive = true; m.bot = true
+	for i in 5: p.skated = 61.0; p.skating = true; p.after(0.016)
+	ok(d.done("skate") and d.done("glide"), "a long, long skate"); var rest := d.today.filter(func(k: String) -> bool: return not d.done(k)); rest.sort(); ok(rest == ["angel", "cocoa", "dog", "family", "fight", "sled", "snowman"], "all but those with tests of their own %s" % [rest])
+func t_dayspad() -> void: # to bed and through the diary with nothing but a controller
+	fresh(); var m := G.main; m.save_path = "user://probe_test.cfg"; m.bot = false; m.drive = true; m.using_pad = true; G.cfg.met = true; m.start_play(); var c := G.days.door(); at(c.x, c.z, 0); G.dog.position = G.world.at(0, 8); await sim(0.4)
+	await press(JOY_BUTTON_X); ok(G.ui._menu_name == "bed" and _lit() == "Sleep until morning", "X at the door opens bedtime"); await press(JOY_BUTTON_B); ok(m.state == "play", "B: not yet"); await sim(0.3); await press(JOY_BUTTON_X); await press(JOY_BUTTON_A); await press(JOY_BUTTON_A); await press(JOY_BUTTON_START); await sim(6.5); ok(m.state == "play" and G.days.n == 2, "A sleeps, once (day %d)" % G.days.n)
+	await press(JOY_BUTTON_START); await press(JOY_BUTTON_DPAD_DOWN); await press(JOY_BUTTON_A); ok(G.ui._menu_name == "diary", "the diary opens from the pause menu (%s)" % _lit()); await press(JOY_BUTTON_DPAD_UP); await press(JOY_BUTTON_A); ok("Day 1" in _texts() and _lit() == "Later", "an earlier page (%s)" % _lit()); await press(JOY_BUTTON_A); ok("Day 2" in _texts(), "and back"); await press(JOY_BUTTON_B); ok(G.ui._menu_name == "pause", "B closes it"); await press(JOY_BUTTON_B)
+	# the save knows what day it is
+	var d := G.days; m.task("snowman"); var was := d.dump().duplicate(true); m.save_game(); m._load(); d.n = 9; d.today = []; d.book = []; d.got = {}; d.sow = 1; d.restore(m._saved_day); ok(d.n == 2 and d.today == was.today and d.book.size() == 1 and d.sow == was.sow and d.got == was.got and d.gift == was.gift and d.gift_at == was.gift_at and d.left == was.left, "the save remembers the day"); ok(absf(G.world.tod - was.tod) < 0.001, "and the hour")
+	var f := FileAccess.open("user://probe_test.cfg", FileAccess.WRITE); f.store_string("[settings]\ncoat=1\ntime=3\n[day]\ndone={\"dog\": 1}\nfinale=true\n"); f.close(); d.n = 1; m._load(); d.gift_at = Vector2.INF; m.save_game(); d.gift_at = Vector2.ZERO; var o2 := ConfigFile.new(); o2.load(m.save_path); ok(o2.get_value("day", "days").gift_at == Vector2.INF, "even a surprise without a place"); f = FileAccess.open("user://probe_test.cfg", FileAccess.WRITE); f.store_string("[settings]\ntime=3\n[day]\nfinale=true\n"); f.close(); m._load()
+	ok(G.cfg.time == 0 and m._saved_day.tod == 0.64, "a finished 3.1 game is freed from its endless night"); G.cfg.time = 0; m.bot = true; m.drive = false; DirAccess.remove_absolute("user://probe_test.cfg")
 func t_stride() -> void: # the print lands where and when the boot does
 	play(); var p := G.player
 	for run: bool in [false, true]:
@@ -421,13 +550,13 @@ func t_stride() -> void: # the print lands where and when the boot does
 		var ahead := 0; for x: float in off: if x > 0.15: ahead += 1
 		print("    %s: %d steps in %.1f m" % ["run" if run else "walk", last[1], z0[0] - p.position.z]); ok(last[1] >= 4 and ahead == off.size(), "%s: at every footprint that boot is the one in front (%d of %d)" % ["run" if run else "walk", ahead, off.size()])
 	# weaving about at changing speeds: every half stride must put down the other boot
-	at(8, 42, 0); var half := [floori(p._phase * 2.0), p._foot, 0, 0]; var k := [0]
+	at(8, 42, 0); p.vel = Vector3.ZERO; p.crouch = false; p.run = false; p.wish = Vector3.ZERO; await sim(0.3); var half := [floori(p._phase * 2.0), p._foot, 0, 0, 0]; var k := [0]
 	await sim(6.0, func() -> void:
 		k[0] += 1; p.run = k[0] % 120 < 60; p.wish = Vector3(sin(k[0] * 0.05), 0, cos(k[0] * 0.017)).normalized() * (0.6 + 0.4 * sin(k[0] * 0.09))
 		var h := floori(p._phase * 2.0)
 		if h != half[0]:
-			if half[3] > 0 and p._foot == half[1]: half[2] += 1
-			half[0] = h; half[1] = p._foot; half[3] += 1)
+			var way := signi(h - half[0]); if half[3] > 0 and p._foot == half[1] and way == half[4]: half[2] += 1      # back over the same print is the same boot
+			half[4] = way; half[0] = h; half[1] = p._foot; half[3] += 1)
 	ok(half[3] > 15 and half[2] == 0, "boots alternate left and right, weaving about (%d steps, %d wrong)" % [half[3], half[2]])
 func t_smooth() -> void: # run with --fixed-fps 240: four pictures per simulation step, and every one of them must move
 	play(); var p := G.player; at(5, 40, 0); p.wish = Vector3.FORWARD; await wait(0.8); var was := p.shown(); var small := INF; var big := 0.0; var n := 0

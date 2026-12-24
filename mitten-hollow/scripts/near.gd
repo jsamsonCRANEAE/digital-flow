@@ -30,7 +30,7 @@ func setup() -> void:
 	focus = CameraAttributesPractical.new(); focus.dof_blur_near_enabled = true; focus.dof_blur_far_enabled = true; if G.rays.fancy: G.cam.attributes = focus
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; var q := QuadMesh.new(); q.size = Vector2.ONE; mm.mesh = q; mm.instance_count = 46
 	for i in 46: mm.set_instance_transform(i, Transform3D()); mm.set_instance_custom_data(i, Color(randf(), randf(), randf(), randf()))
-	var m: ShaderMaterial = G.world.flake_mat.duplicate(); m.set_shader_parameter("box", Vector3(5.0, 3.6, 5.0)); m.set_shader_parameter("close", 1.0); m.set_shader_parameter("amount", 1.0); m.render_priority = 4
+	var m: ShaderMaterial = G.world.flake_mat.duplicate(); G.world.flakes.append(m); m.set_shader_parameter("box", Vector3(5.0, 3.6, 5.0)); m.set_shader_parameter("close", 1.0); m.set_shader_parameter("amount", 1.0); m.render_priority = 4
 	flakes = MultiMeshInstance3D.new(); flakes.multimesh = mm; flakes.material_override = m; flakes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; flakes.custom_aabb = AABB(Vector3(-300, -100, -300), Vector3(600, 300, 600)); add_child(flakes)
 	process_priority = 60; top_level = true
 

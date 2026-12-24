@@ -55,7 +55,19 @@ Pair the controller with Windows once; after that the game finds it by itself, a
 If the controller falls asleep or its battery runs out, the game pauses until you switch it back on. You can change between controller and
 mouse at any time. In Settings: Look speed, Controller rumble (Off, Soft, Full), and Controller buttons if the names shown are wrong.
 
-Finish all nine things on the list for a small surprise.
+Finish all nine things on the first list for a small surprise.
+
+### Tomorrow
+
+Your cabin is the one with the red mailbox. Go to bed there whenever you like: the snow covers every footprint, and you wake to a new day.
+
+- **Weather:** soft snow, bright and still, big fat flakes, frosty mist, or wind. Bedtime tells you what tomorrow brings.
+- **A short list:** five ideas a day. Any three make a good day, and nothing happens if you do none.
+- **A small surprise:** when the flag on your mailbox is up, somebody left something nearby. Some surprises only come after dark.
+- **The diary:** one page a day, in the pause menu.
+
+Night falls about twenty minutes after breakfast, and then waits for you. Nothing expires, no days are counted against you, and a surprise you
+did not find comes back another day. Your snowmen stay (the twelve newest); small snow walls melt overnight.
 
 ## Build
 
@@ -78,6 +90,7 @@ python3 tools/make_audio.py                                                 # re
 | `scripts/kid.gd`, `player.gd`, `npc.gd`, `dog.gd` | Characters, camera, friends and rivals |
 | `blender/` + `scripts/moves.gd` | Every movement, key-framed in Blender, and the player that blends them |
 | `scripts/ink.gd` + `shaders/rt.gdshaderinc`, `hull.gdshader` | Pixel hatching, outlines, impact stars, speed lines |
+| `scripts/days.gd` | A new day: weather, short list, surprises, diary |
 | `scripts/pad.gd` | Controllers: button names, rumble, reconnecting |
 | `scripts/balls.gd`, `fight.gd`, `builds.gd`, `sled.gd` | Snowballs, match rules, snowmen and walls, sledding |
 | `scripts/vox.gd` | Turns smooth shapes into voxel meshes |

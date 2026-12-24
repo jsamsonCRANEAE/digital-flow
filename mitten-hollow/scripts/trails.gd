@@ -78,7 +78,7 @@ func _process(_dt: float) -> void:
 	_fader.queue_redraw()
 
 func _draw_stamps() -> void:
-	if _first > 0: return
+	if _first > 0 or _wipe > 0: return      # wait until the canvas is clean
 	var k := px / RECT.size.x
 	for s: Array in _stamps:
 		var sz: float = s[2] * k
@@ -87,8 +87,13 @@ func _draw_stamps() -> void:
 	_canvas.draw_set_transform(Vector2.ZERO)
 	_stamps.clear()
 
+## A night of snow: every print is gone.
+func fresh() -> void: _stamps.clear(); _wipe = 2
+var _wipe := 0
+
 func _draw_fade() -> void:
 	if _first > 0: return
+	if _wipe > 0: _wipe -= 1; _fader.draw_rect(Rect2(0, 0, px, px), Color.WHITE); return
 	# one tile of an 12x12 grid per frame: a full pass every ~2.4s, so prints last ten minutes or so
 	_tile = (_tile + 1) % 144
 	var t := px / 12.0

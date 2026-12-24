@@ -5,7 +5,7 @@ extends Kid
 var act := "idle"; var act_t := 0.0; var goal := Vector3.ZERO; var seat := -1
 var hello := 0.0; var stuck := 0.0; var _last := Vector3.ZERO; var _side := 1.0
 var foe: Kid; var burst := 0; var rascal := 0.0; var cover: Dictionary = {}; var _dodge := 0.0; var _dodge_dir := Vector3.ZERO; var _seen := {}
-var lines: Array = []
+var lines: Array = []; var _hailed := false      # said hello today
 var skate_a := 0.0
 
 # error (m), hide min, hide max, windup, dodge chance, throws per peek
@@ -73,7 +73,8 @@ func _greet() -> void:
 		look_at_p = G.player.position + Vector3.UP
 		if hello <= 0.0 and mode != "angel":
 			hello = randf_range(35, 60); wave = 1.4
-			say(pick(lines)); G.sfx.play(pick(["hum", "hehe0"]), position, -8.0, look.pitch)
+			say(G.days.SAY[G.days.sky_of(G.days.n)][kname] if G.days.n > 1 and not _hailed else pick(lines)); if not _hailed: _hailed = true; G.main.task("hello")
+			G.sfx.play(pick(["hum", "hehe0"]), position, -8.0, look.pitch)
 
 ## Walk toward g; nudge sideways when something is in the way. True on arrival.
 func _go(g: Vector3, near := 0.6, hurry := false) -> bool:

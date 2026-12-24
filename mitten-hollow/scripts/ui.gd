@@ -81,7 +81,17 @@ func setup() -> void:
 	_dock(ban, Control.PRESET_CENTER_TOP, Vector2(0, 110)); ban.visible = false
 	menu = Control.new(); menu.set_anchors_preset(Control.PRESET_FULL_RECT); menu.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(menu)
 	fps_l = label("", 17, Color.WHITE, 500); fps_l.add_theme_color_override("font_outline_color", INK); fps_l.add_theme_constant_override("outline_size", 6); fps_l.set_anchors_preset(Control.PRESET_TOP_RIGHT); fps_l.grow_horizontal = Control.GROW_DIRECTION_BEGIN; fps_l.offset_right = -16; fps_l.offset_top = 10; fps_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; root.add_child(fps_l)
-	refresh_list()
+	veil = ColorRect.new(); veil.color = Color(Color("141a3c"), 0.0); veil.set_anchors_preset(Control.PRESET_FULL_RECT); veil.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(veil)
+	var nv := VBoxContainer.new(); nv.set_anchors_preset(Control.PRESET_CENTER); nv.grow_horizontal = Control.GROW_DIRECTION_BOTH; nv.grow_vertical = Control.GROW_DIRECTION_BOTH; root.add_child(nv); night_v = nv; nv.modulate.a = 0.0
+	night_a = label("", 64, Color("fff3df"), 700); night_b = label("", 24, Color("b9c6ee"), 500)
+	for l: Label in [night_a, night_b]: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; nv.add_child(l)
+
+var veil: ColorRect; var night_v: VBoxContainer; var night_a: Label; var night_b: Label
+## Eyes closed (1) or open (0). Await it.
+func dim(to: float, secs: float) -> void:
+	var tw := create_tween().set_parallel(); tw.tween_property(veil, "color:a", to, secs); if to < 1.0: tw.tween_property(night_v, "modulate:a", 0.0, secs * 0.5)
+	await tw.finished
+func night_text(n: int, sky: String) -> void: night_a.text = "Day %d" % n; night_b.text = sky; create_tween().tween_property(night_v, "modulate:a", 1.0, 0.9)
 
 func _dock(c: Control, preset: int, off: Vector2) -> void:
 	hud.add_child(c); c.set_anchors_preset(preset); c.grow_horizontal = Control.GROW_DIRECTION_BOTH; c.grow_vertical = Control.GROW_DIRECTION_BEGIN if preset == Control.PRESET_CENTER_BOTTOM else (Control.GROW_DIRECTION_END if preset == Control.PRESET_CENTER_TOP else Control.GROW_DIRECTION_BOTH)
@@ -104,20 +114,23 @@ func pad_mode() -> bool: return G.main.using_pad
 
 func refresh_list() -> void:
 	for c in list_box.get_children(): list_box.remove_child(c); c.queue_free()
-	var done := 0
-	for t: Array in Main.TASKS: if G.main.is_done(t[0]): done += 1
-	var head := label("A Perfect Snow Day   %d/%d" % [done, Main.TASKS.size()], 19, ROSE, 700); list_box.add_child(head)
-	if not list_open: return
-	for t: Array in Main.TASKS:
-		var ok := G.main.is_done(t[0]); var n: int = t[2]
-		var s: String = t[1] + ("" if n <= 1 or ok else "  %d/%d" % [G.main.count(t[0]), n])
-		var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 8)
-		var ic := Control.new(); ic.custom_minimum_size = Vector2(16, 22); ic.draw.connect(func() -> void:
-			ic.draw_rect(Rect2(1, 5, 14, 14), PINE if ok else Color(MUTE, 0.75))
-			if not ok: ic.draw_rect(Rect2(3, 7, 10, 10), PAPER)
-			else: for q: Vector2 in [Vector2(3, 11), Vector2(5, 13), Vector2(7, 11), Vector2(9, 9), Vector2(11, 7)]: ic.draw_rect(Rect2(q, Vector2(2, 3)), Color.WHITE))
-		row.add_child(ic); row.add_child(label(s, 17, MUTE if ok else INK, 500)); list_box.add_child(row)
+	var d := G.days; var rows: Array = []; var done := 0      # [text, how many so far, how many, done]
+	if d == null or d.n == 1: for t: Array in Main.TASKS: rows.append([t[1], G.main.count(t[0]), t[2], G.main.is_done(t[0])])
+	else: for k: String in d.today: var it := Days.item(k); rows.append([it[2], int(d.got.get(k, 0)), it[3], d.done(k)])
+	for r: Array in rows: if r[3]: done += 1
+	list_box.add_child(label("A Perfect Snow Day   %d/%d" % [done, rows.size()] if d == null or d.n == 1 else "Day %d   %d/%d" % [d.n, done, rows.size()], 19, ROSE, 700))
+	if not list_open: list_p.reset_size.call_deferred(); return
+	if d and d.n > 1: list_box.add_child(label("A good day. The rest is a bonus." if d.good else "Any three make a good day", 15, PINE if d.good else MUTE.darkened(0.1), 500))
+	for r: Array in rows: list_box.add_child(tick_row(r[0] + ("" if r[2] <= 1 or r[3] else "  %d/%d" % [r[1], r[2]]), r[3]))
+	if d and d.n > 1 and G.main.count("mittens") < 8: list_box.add_child(label("Lost mittens  %d/8" % G.main.count("mittens"), 15, MUTE.darkened(0.1), 500))
 	list_p.reset_size.call_deferred()
+func tick_row(s: String, ok: bool, faded := true) -> HBoxContainer:
+	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 8)
+	var ic := Control.new(); ic.custom_minimum_size = Vector2(16, 22); ic.draw.connect(func() -> void:
+		ic.draw_rect(Rect2(1, 5, 14, 14), PINE if ok else Color(MUTE, 0.75))
+		if not ok: ic.draw_rect(Rect2(3, 7, 10, 10), PAPER)
+		else: for q: Vector2 in [Vector2(3, 11), Vector2(5, 13), Vector2(7, 11), Vector2(9, 9), Vector2(11, 7)]: ic.draw_rect(Rect2(q, Vector2(2, 3)), Color.WHITE))
+	row.add_child(ic); row.add_child(label(s, 17, MUTE if ok and faded else INK, 500)); return row
 
 func _draw_dot() -> void:
 	var on := G.player.charge >= 0.0
@@ -193,10 +206,11 @@ func focus_first() -> void:
 func show_title() -> void:
 	var v := _open("title", Control.PRESET_CENTER_LEFT, Vector2(78, 0), 300)
 	var a := label("Mitten\nHollow", 96, Color.WHITE, 900); a.add_theme_constant_override("line_spacing", -34); a.add_theme_color_override("font_outline_color", Color("3a3150")); a.add_theme_constant_override("outline_size", 20); a.add_theme_color_override("font_shadow_color", Color(INK, 0.5)); a.add_theme_constant_override("shadow_outline_size", 20); a.add_theme_constant_override("shadow_offset_y", 7); a.add_theme_constant_override("shadow_offset_x", 0); v.add_child(a)
-	var s := label("A snow day with nowhere to be.", 22, Color.WHITE, 500); s.add_theme_color_override("font_outline_color", Color(INK, 0.55)); s.add_theme_constant_override("outline_size", 7); v.add_child(s)
+	var s := label("A snow day with nowhere to be." if G.days.n == 1 else G.days.title(), 22, Color.WHITE, 500); s.add_theme_color_override("font_outline_color", Color(INK, 0.55)); s.add_theme_constant_override("outline_size", 7); v.add_child(s)
 	var g := Control.new(); g.custom_minimum_size.y = 8; v.add_child(g)
 	var b := button("Go outside", G.main.start_play, true, 26); v.add_child(b)
-	v.add_child(button("Snowball fight", func() -> void: show_fight(show_title))); v.add_child(button("Wardrobe", func() -> void: show_wardrobe())); v.add_child(button("Settings", func() -> void: show_settings(show_title))); v.add_child(button("Quit", G.main.quit)); _focus(b)
+	v.add_child(button("Snowball fight", func() -> void: show_fight(show_title))); v.add_child(button("Wardrobe", func() -> void: show_wardrobe())); if G.days.n > 1: v.add_child(button("Diary", func() -> void: show_diary(show_title)))
+	v.add_child(button("Settings", func() -> void: show_settings(show_title))); v.add_child(button("Quit", G.main.quit)); _focus(b)
 	pad_l = label("", 16, Color.WHITE, 500); pad_l.add_theme_color_override("font_outline_color", Color(INK, 0.55)); pad_l.add_theme_constant_override("outline_size", 6); v.add_child(pad_l); pad_note()
 
 var pad_l: Label
@@ -207,7 +221,7 @@ func show_pause(note := "") -> void:
 	if note != "": var l := label(note, 17, INK, 500); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
 	var b := button("Back to the snow", G.main.resume, true); v.add_child(b)
 	if G.fight.state != "off": v.add_child(button("Leave the fight", func() -> void: G.fight.leave(); G.main.resume()))
-	v.add_child(button("Controls", func() -> void: show_controls(show_pause))); v.add_child(button("Settings", func() -> void: show_settings(show_pause)))
+	v.add_child(button("Diary", func() -> void: show_diary(show_pause))); v.add_child(button("Controls", func() -> void: show_controls(show_pause))); v.add_child(button("Settings", func() -> void: show_settings(show_pause)))
 	v.add_child(button("Title screen", G.main.to_title)); v.add_child(button("Quit", G.main.quit)); _focus(b)
 
 func show_fight(back: Callable) -> void:
@@ -218,6 +232,31 @@ func show_fight(back: Callable) -> void:
 		var i: int = ["Gentle", "Playful", "Rascally"].find(q[0]); var b := button(q[0], func() -> void: G.cfg.difficulty = i; G.main.save_cfg(); G.main.start_fight(), i == G.cfg.difficulty); v.add_child(b); if i == G.cfg.difficulty: first = b
 		var l := label(q[1], 15, MUTE.darkened(0.12), 500); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
 	v.add_child(button("Not now", back)); _back = back; _focus(first)
+
+## One page of the diary, as a column of labels.
+func _page(v: Control, p: Dictionary) -> void:
+	var h := HBoxContainer.new(); v.add_child(h); var a := label("Day %d" % p.n, 34, ROSE, 700); a.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(a)
+	var b := label((Days.SKY[p.sky].name if Days.SKY.has(p.sky) else "") + ("   ·   a good day" if p.good else ""), 18, PINE if p.good else MUTE.darkened(0.1), 500); b.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(b)
+	for s: String in p.lines: var l := label(s, 20, INK, 500); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 520; v.add_child(l)
+	if not p.did.is_empty():
+		var g := GridContainer.new(); g.columns = 2 if p.did.size() > 5 else 1; g.add_theme_constant_override("h_separation", 26); g.add_theme_constant_override("v_separation", 1); v.add_child(g)
+		for s: String in p.did: g.add_child(tick_row(s, true, false))
+
+func show_bed(back: Callable) -> void:
+	var v := _open("bed", Control.PRESET_CENTER, Vector2.ZERO, 560); _page(v, G.days.page())
+	v.add_child(label(Days.FORECAST[G.days.sky_of(G.days.n + 1)], 18, SKY.darkened(0.15), 500))
+	var b := button("Sleep until morning", G.main.sleep, true); v.add_child(b); v.add_child(button("Sleep, and stop for today", G.main.sleep.bind(true))); v.add_child(button("Not yet", back)); _back = back; _focus(b)
+
+func show_diary(back: Callable, i := -1, held := 0) -> void:
+	var all := G.days.book + [G.days.page()]; if i < 0: i = all.size() - 1
+	var v := _open("diary", Control.PRESET_CENTER, Vector2.ZERO, 560); _page(v, all[i])
+	if i == all.size() - 1: v.add_child(label(G.days.sums(), 16, MUTE.darkened(0.1), 500))
+	var b := button("Close", back, true); var e: Button; var l: Button
+	if all.size() > 1: # turn the pages; the button you hold keeps its place
+		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h)
+		if i > 0: e = button("Earlier", func() -> void: show_diary(back, i - 1, -1)); e.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(e)
+		if i < all.size() - 1: l = button("Later", func() -> void: show_diary(back, i + 1, 1)); l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(l)
+	v.add_child(b); _back = back; _focus(b if held == 0 else (e if e and (held < 0 or not l) else l))
 
 func show_controls(back: Callable) -> void:
 	var v := _open("controls", Control.PRESET_CENTER, Vector2.ZERO, 660); v.add_theme_constant_override("separation", 5); v.add_child(label("Controls", 30, INK, 700))

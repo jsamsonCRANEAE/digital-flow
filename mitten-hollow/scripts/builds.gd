@@ -65,7 +65,7 @@ func place_wall(k: Kid) -> void:
 	if mine.size() >= 14: mine[0].hp = 1; mine[0].hurt()
 	k.ammo -= 3
 	var w := _wall(p.x, p.z, G.player.cam_yaw, 0.82, false); w.scale.y = 0.05
-	G.sfx.play("pack", p, 0.0, 0.7); G.fx.burst(p + Vector3.UP * 0.2, Vector3.UP, 1.4)
+	G.sfx.play("pack", p, 0.0, 0.7); G.fx.burst(p + Vector3.UP * 0.2, Vector3.UP, 1.4); if k == G.player: G.main.task("wall")
 
 # ---------------------------------------------------------------- rolling & snowmen
 func _new_ball(r: float) -> Node3D:
@@ -100,6 +100,7 @@ func set_down(k: Player) -> void:
 	var o := k.roll; k.roll = {}; k.mode = "free"
 	if o.is_empty(): return
 	var n: Node3D = o.node; var p := n.position; n.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_INHERIT
+	if o.r >= 0.6: G.main.task("bigball")
 	if o.r < 0.24: G.fx.burst(p, Vector3.UP, 1.0); n.queue_free(); G.ui.toast("Roll it a bit further so it grows", 1.8); return
 	var q := pile_near(p)
 	if q == null:
@@ -139,8 +140,16 @@ func _finish(q: Pile, yaw: float, style: int, quiet := false) -> void:
 	q.bob = 2.2; q.wob = 1.0
 	var tp := q.position + Vector3.UP * (q.top() + 0.3)
 	G.fx.sparkle(tp, 26); G.fx.hearts(tp, 4); G.sfx.play("pickup", q.position, -2.0)
-	G.main.task("snowman"); G.main.save_game()
+	G.days.tally("snowmen"); G.main.task("snowman"); G.main.save_game()
 	for k in G.kids: if k != G.player and k.position.distance_to(q.position) < 14.0 and not k.in_fight and k.mode == "free": k.cheer = 1.6
+
+## Overnight: the forts are mended, small walls and half-built snowmen are gone, and only the twelve newest snowmen stay.
+func night() -> void:
+	for w: Wall in walls.duplicate():
+		if w.fort: w.restore()
+		else: G.world.boxes.erase(w.box); walls.erase(w); w.queue_free()
+	var whole := piles.filter(func(q: Pile) -> bool: return q.done); var keep := whole.slice(maxi(0, whole.size() - 12))
+	for q: Pile in piles.duplicate(): if not q in keep: G.world.dyn.erase(q.col); piles.erase(q); q.queue_free()
 
 func dump() -> Array:
 	var o := []

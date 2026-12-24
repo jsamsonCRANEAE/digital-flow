@@ -28,6 +28,8 @@ var tod := 0.19                  # time of day, 0..1
 var night := 0.0
 var aurora := 0.0
 var finale := 0.0
+var hurry := -1.0               # a time of day the sky is on its way to, whatever the settings say
+var air: Dictionary = Days.SKY.soft: set = _set_air
 var sun: DirectionalLight3D
 var env: Environment
 var wenv: WorldEnvironment
@@ -685,7 +687,7 @@ func _build_snowfall() -> void:
 	var q := QuadMesh.new(); q.size = Vector2.ONE; mm.mesh = q; mm.instance_count = 2600
 	for i in mm.instance_count:
 		mm.set_instance_transform(i, Transform3D()); mm.set_instance_custom_data(i, Color(randf(), randf(), randf(), randf()))
-	flake_mat = ShaderMaterial.new(); flake_mat.shader = preload("res://shaders/snowfall.gdshader"); flake_mat.render_priority = 3
+	flake_mat = ShaderMaterial.new(); flake_mat.shader = preload("res://shaders/snowfall.gdshader"); flake_mat.render_priority = 3; flakes.append(flake_mat)
 	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = flake_mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.custom_aabb = AABB(Vector3(-300, -100, -300), Vector3(600, 300, 600))
 	add_child(mi)
@@ -727,8 +729,11 @@ func set_time(t: float) -> void:
 		if tod >= KEYS[i][0] and tod <= KEYS[i + 1][0]: a = KEYS[i]; b = KEYS[i + 1]; break
 	var k: float = smoothstep(0.0, 1.0, (tod - a[0]) / (b[0] - a[0]))
 	var mixc := func(i: int) -> Color: return Color(a[i]).lerp(Color(b[i]), k)
-	night = lerpf(a[9], b[9], k)
+	night = lerpf(a[9], b[9], k); var dull: float = air.cloud * (1.0 - night)      # whatever the day was like, the nights are clear
 	var top: Color = mixc.call(1); var mid: Color = mixc.call(2); var low: Color = mixc.call(3); var lc: Color = mixc.call(4); var amb: Color = mixc.call(6); var fog: Color = mixc.call(8)
+	var blue: float = air.get("blue", 0.0) * (1.0 - night); if blue > 0.0: low = low.lerp(mid, blue); mid = mid.lerp(top, blue * 0.8); fog = fog.lerp(mid, blue * 0.7); lc = lc.lerp(Color(1.0, 0.95, 0.88), blue * 0.6)
+	if dull > 0.0: # overcast: less blue, softer and cooler light, and more of it from everywhere
+		var grey := fog.lerp(Color(fog.get_luminance(), fog.get_luminance(), fog.get_luminance() * 1.05), 0.55); fog = fog.lerp(grey, dull); top = top.lerp(grey.darkened(0.16), dull); mid = mid.lerp(grey.darkened(0.05), dull); low = low.lerp(grey, dull); lc = lc.lerp(Color(0.92, 0.94, 1.0), dull * 0.7); amb = amb.lerp(Color(0.72, 0.76, 0.90), dull * 0.6)
 	var moon := tod > 0.44 and tod < 0.86
 	var el: float; var az: float
 	if moon: el = lerpf(26, 40, sin((tod - 0.44) / 0.42 * PI)); az = lerpf(-60, 30, (tod - 0.44) / 0.42)
@@ -737,9 +742,9 @@ func set_time(t: float) -> void:
 		el = lerpf(12, 31, sin(clampf(dt / 0.58, 0, 1) * PI)); az = lerpf(40, -62, dt / 0.58)
 	sun.rotation_degrees = Vector3(-el, az + 160.0, 0)
 	var dir := sun.basis.z
-	sun.light_color = lc; sun.light_energy = lerpf(a[5], b[5], k) * lerpf(2.6, 1.7, night)
-	env.ambient_light_color = amb; env.ambient_light_energy = lerpf(a[7], b[7], k) * 1.05
-	env.fog_light_color = fog; env.fog_light_energy = 1.0
+	sun.light_color = lc; sun.light_energy = lerpf(a[5], b[5], k) * lerpf(2.6, 1.7, night) * (1.0 - 0.62 * dull)
+	env.ambient_light_color = amb; env.ambient_light_energy = lerpf(a[7], b[7], k) * 1.05 * (1.0 + 0.35 * dull)
+	env.fog_light_color = fog; env.fog_light_energy = 1.0; env.fog_depth_begin = lerpf(air.near, 40.0, night * 0.6); env.fog_depth_end = lerpf(air.far, 330.0, night * 0.6)
 	aurora = clampf(maxf(smoothstep(0.9, 1.0, night), finale), 0, 1) * (1.0 if night > 0.5 else 0.0)
 	for p: Array in [["top", top], ["mid", mid], ["low", low], ["orb", Color("eaf0ff") if moon else lc.lightened(0.25)], ["orb_dir", dir], ["night", night], ["aurora", aurora]]: sky_mat.set_shader_parameter(p[0], p[1])
 	Rays.put("g_sun_dir", dir); var dim := lerpf(0.80, 0.95, night); Rays.put("g_sky_top", top.lerp(mid, 0.12) * dim); Rays.put("g_sky_low", low.lerp(mid, 0.5) * dim)
@@ -767,9 +772,10 @@ func _veil(m: Material) -> Material:
 func _process(dt: float) -> void:
 	_t += dt
 	var mode: int = G.cfg.time
-	if mode == 0: set_time(tod + dt / 960.0)
+	if mode == 0 and hurry < 0.0: # twenty minutes from breakfast to starlight; then the night waits for you
+		var waits := tod >= Days.LATE and tod < 0.86 or G.main.state != "play"; set_time(tod + (0.0 if waits else dt / 1950.0))
 	else:
-		var goal: float = [0.0, 0.19, 0.37, 0.64][mode]
+		var goal: float = hurry if hurry >= 0.0 else [0.0, 0.19, 0.37, 0.64][mode]
 		var d := goal - tod
 		if d < -0.002: d += 1.0
 		if absf(d) > 0.002: set_time(tod + minf(d, dt * 0.09))
@@ -781,12 +787,14 @@ func _process(dt: float) -> void:
 			_look = (_look + 1) % trees.size(); var t: Dictionary = trees[_look]; var fine: bool = eye.distance_to(t.pos) < (33.0 if t.fine else 30.0)
 			if fine != t.fine: t.fine = fine; (t.node as MeshInstance3D).mesh = t.lods[0 if fine else 1]
 		_clear_view(eye)
-	flake_mat.set_shader_parameter("amount", 0.45 + 0.3 * sin(_t * 0.03) + 0.25 * finale)
+	flake_mat.set_shader_parameter("amount", air.flakes + air.swell * sin(_t * 0.03) + 0.25 * finale)
 	if absf(bell_swing) > 0.001: bell_swing *= exp(-1.1 * dt); bell.rotation.z = sin(_t * 9.0) * bell_swing
 	_smoke_t -= dt
 	if _smoke_t <= 0.0:
 		_smoke_t = 0.35
 		for c in chimneys: G.fx.emit(Fx.SMOKE, c, Vector3(0.25 + randf() * 0.2, 0.75, 0.1), 5.0, 0.35, -0.02, 0.12, 1.7, Color(0.92, 0.92, 0.96, 0.42))
+	if air.wind > 0.0 and G.cam and randf() < dt * 16.0: # loose snow races along the ground
+		var c := G.cam.global_position + G.fwd(G.cam.global_rotation.y) * randf_range(3.0, 13.0) + Fx.rnd(6.0); G.fx.emit(Fx.POWDER, at(c.x, c.z, 0.12), Vector3(5.5, 0.12, 0.6), 1.5, randf_range(0.18, 0.4), 0.0, 0.1, 0.5, Color(1, 1, 1, 0.42))
 	_spark_t -= dt
 	if _spark_t <= 0.0:
 		_spark_t = randf_range(0.08, 0.3)
@@ -802,6 +810,16 @@ func _process(dt: float) -> void:
 		n.position += Vector3(sin(_t * 0.4 + l.ph) * 0.12, 0.62 + 0.2 * sin(l.ph), cos(_t * 0.3 + l.ph) * 0.12) * dt * smoothstep(0.0, 3.0, l.t)
 		if n.position.y > 75: n.queue_free(); l.gone = true
 	lanterns = lanterns.filter(func(l: Dictionary) -> bool: return not l.has("gone"))
+
+var flakes: Array[ShaderMaterial] = []       # also the soft ones right by the lens
+func _set_air(a: Dictionary) -> void:
+	air = a; for m in flakes: m.set_shader_parameter("wind", a.wind); m.set_shader_parameter("big", a.big)
+func night_over() -> void:
+	hurry = -1.0; finale = 0.0
+	for l: Dictionary in lanterns: (l.node as Node3D).queue_free()
+	lanterns.clear()
+	for t: Dictionary in _busy_trees: t.snow = 1.0; t.shake = 0.0; _tree_look(t)
+	_busy_trees.clear()
 
 func release_lanterns(n := 36) -> void:
 	var mk := MK.new().lathe([Vector2(0.19, 0), Vector2(0.26, 0.18), Vector2(0.27, 0.42), Vector2(0.16, 0.58), Vector2(0.001, 0.62)], Transform3D(), Color("ffb35c"), 12, 1.5)

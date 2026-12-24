@@ -54,7 +54,7 @@ func _process(dt: float) -> void:
 	var goal := {"music_fight": 1.0 if fighting else 0.0, "music_day": 0.0 if fighting else 1.0 - night, "music_night": 0.0 if fighting else night}
 	for k: String in music:
 		var p: AudioStreamPlayer = music[k]; level[k] = move_toward(level.get(k, 0.0), goal[k], dt * (0.9 if fighting else 0.28)); _vol(p, level[k])
-	want.wind = 0.22 + clampf((pl.position.y - 3.0) * 0.045, 0.0, 0.5)
+	want.wind = 0.22 + 0.12 * G.world.air.wind + clampf((pl.position.y - 3.0) * 0.045, 0.0, 0.5)
 	want.slide = clampf(absf(pl.sled.vel) / 15.0, 0.0, 1.0) * (0.15 if pl.sled.air else 0.9) if pl.mode == "sled" and pl.sled else 0.0
 	want.roll = clampf(pl.vel.length() / 3.0, 0, 1) * 0.6 if pl.mode == "roll" else 0.0
 	want.skate = clampf((pl.vel.length() - 0.5) / 5.0, 0, 1) * 0.8 if pl.skating else 0.0

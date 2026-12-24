@@ -29,14 +29,15 @@ func _ready() -> void:
 		var l := Node3D.new(); l.position = p; body.add_child(l); legs.append(l)
 		l.add_child(MK.new().cyl(Vector3(0, -0.23, 0), Vector3(0, 0.03, 0), 0.04, 0.062, tan, 9).ball(Vector3(0, -0.235, -0.015), Vector3(0.05, 0.038, 0.06), cream, 9).cubes(0.025, m, true, true))
 
+var _best := INF; var _since := 0.0 # how close he has come to the ball, and how long ago that was
 func ball_landed(p: Vector3) -> void:
 	if mode in ["follow", "chase"] and pet <= 0.0 and not G.player.in_fight and position.distance_to(p) < 34.0 and Vector2(p.x - World.HOME.x, p.z - World.HOME.y).length() < World.REACH - 1.0:
-		mode = "chase"; goal = p; t = 6.0; happy = 1.0
+		mode = "chase"; goal = p; t = 6.0; happy = 1.0; _best = INF; _since = 0.0
 
 func do_pet() -> void:
 	pet = 2.6; mode = "follow"; vel = Vector3.ZERO; happy = 4.0
 	G.fx.hearts(position + Vector3.UP * 0.7, 7); G.sfx.play("pant", position, -2.0); G.sfx.play("bark", position, -9.0, 1.2)
-	G.main.task("dog")
+	G.days.tally("pets"); G.main.task("dog")
 
 func _process(dt: float) -> void:
 	_t += dt; happy = maxf(0.0, happy - dt * 0.6); pet = maxf(0.0, pet - dt); t -= dt; _bark -= dt
@@ -48,13 +49,16 @@ func _process(dt: float) -> void:
 		if randf() < dt * 3.0: G.fx.hearts(position + Vector3.UP * 0.65, 1)
 	elif mode == "chase":
 		var d := G.flat(goal - position)
-		if d.length() < 0.5: mode = "dig"; _dig = 1.5; vel = Vector3.ZERO
+		if d.length() < _best - 0.04: _best = d.length(); _since = 0.0
+		else: _since += dt
+		# a snowman, a wall or a pine may stand where it landed: then he digs as close as he can get
+		if d.length() < 0.5 or (_since > 0.4 and d.length() < minf(4.0, _best + 0.9)): mode = "dig"; _dig = 1.5; vel = Vector3.ZERO
 		elif t < 0.0: mode = "follow"
 		else: want = d.normalized(); sp = 7.4
 	elif mode == "dig":
-		_dig -= dt
+		_dig -= dt; if G.flat(goal - position).length() > 0.3: yaw = G.damp_ang(yaw, G.yaw_of(goal - position), 9.0, dt)
 		if randf() < dt * 15.0: G.fx.kick(position + G.fwd(yaw) * 0.4 + Vector3.UP * 0.1, -G.fwd(yaw) * 6.0, 2, 0.18)
-		if _dig < 0.0: mode = "follow"; G.trails.dab(position + G.fwd(yaw) * 0.4, 0.25, 0.8); happy = 1.5; act_out("shake"); if randf() < 0.6: _woof()
+		if _dig < 0.0: mode = "follow"; G.trails.dab(position + G.fwd(yaw) * 0.4, 0.25, 0.8); happy = 1.5; act_out("shake"); G.main.task("fetch"); if randf() < 0.6: _woof()
 	else:
 		if G.player.in_fight: # watches from the bell
 			var d := G.flat(Vector3(World.ARENA.x - 18.5, 0, 2.5) - position)

@@ -11,7 +11,7 @@ const FRIENDS := [
 	["Otis", "8a5aa8", "a873c4", 3, "1f1a1c", 0, 2, "6b4a3a", 1.04, 0.92, ["The pond hums a little when it's cold.", "Look up tonight. Trust me on this one.", "I lost a mitten. Then I lost seven more.", "There's a quiet bench up past the pines."]],
 	["Pip", "e58ca0", "d9534a", 0, "6b3f2a", 2, 1, "ece2cf", 0.84, 1.34, ["I made an angel! And another! And ANOTHER!", "Can Biscuit wear a hat? He should.", "I'm not small. The snow is just tall.", "Watch this! ...okay, watch THIS!"]],
 ]
-var state := "boot"; var npcs: Array[Npc] = []; var sled: Sled; var done := {}; var stats := {"fights": 0, "wins": 0, "hits": 0}; var mitts: Array = []
+var state := "boot"; var npcs: Array[Npc] = []; var _saved_day := {}; var sled: Sled; var done := {}; var stats := {"fights": 0, "wins": 0, "hits": 0}; var mitts: Array = []
 var photo := false; var using_pad := false: set = _hands
 var _focused := true; var _nudge := 0.0; var _nudged := 0; var bot := false; var drive := false; var bot_steer := 0.0; var _cool := 0.0; var _title_t := 0.0; var _ward := 0.0; var _ward_on := false; var finale := false; var _t := 0.0; var _guide := 0; var headless := false
 var probe: Node
@@ -38,10 +38,8 @@ func _ready() -> void:
 		var n := Npc.new(); n.kname = f[0]; n.size = f[8]; add_child(n); n.lines = f[10]
 		n.dress({"coat": Color(f[1]), "scarf": Color(f[2]), "skin": f[3], "hair": Color(f[4]), "hair_style": f[5], "hat": f[6], "hat_col": Color(f[7]), "mitt": Color(f[2]).darkened(0.12), "pants": Color("4b4a63"), "boots": Color("5d4236"), "pitch": f[9]})
 		npcs.append(n); G.kids.append(n)
-	for i in 5: var a := i * 1.25 + 2.2; npcs[i].position = G.world.at(cos(a) * 5.0, sin(a) * 5.0); npcs[i].hello = 6.0 + i * 3.0
 	for k in G.kids: k.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
-	npcs[0].act = "fire"; npcs[0].goal = G.world.seats[0]; npcs[0].seat = 0; npcs[0].act_t = 60.0; npcs[1].act = "fire"; npcs[1].goal = G.world.seats[2]; npcs[1].seat = 2; npcs[1].act_t = 45.0
-	npcs[2].act = "skate"; npcs[2].act_t = 40.0; npcs[4].act = "chat"; npcs[4].foe = npcs[3]; npcs[4].act_t = 14.0; npcs[3].act = "stroll"; npcs[3].goal = Vector3(-5, 0, 4.5); npcs[3].act_t = 18.0
+	_posts()
 	G.dog = Dog.new(); G.dog.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(G.dog); G.dog.position = G.world.at(4.8, 3.0)
 	sled = Sled.new(); sled.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; add_child(sled); sled.setup(G.world.at(World.HILL_TOP.x, World.HILL_TOP.y))
 	G.near = Near.new(); add_child(G.near); G.near.setup.call_deferred(); G.pace = Pace.new(); add_child(G.pace)
@@ -50,7 +48,11 @@ func _ready() -> void:
 	G.ui = UI.new(); add_child(G.ui); G.ui.setup()
 	G.ink = Ink.new(); add_child(G.ink); G.ink.setup()
 	if not bot: G.builds.restore(_saved_men)
-	_paths(); apply_cfg()
+	G.days = Days.new(); add_child(G.days); G.days.sow = 7 if bot else randi() | 1
+	if not bot: G.days.restore(_saved_day)
+	G.world.air = G.days.sky(); G.world.set_time(G.world.tod); G.ui.refresh_list()
+	if G.days.n == 1: _paths()
+	G.days.place(true); apply_cfg()
 	if not bot and not Input.get_connected_joypads().filter(Pad.real).is_empty(): using_pad = true      # a controller is already on: light up the first button
 	to_title()
 	if bot: # tests and screenshots
@@ -66,6 +68,12 @@ func _noise() -> Texture2D:
 	var im := Image.create(256, 256, true, Image.FORMAT_RGB8)
 	for y in 256: for x in 256: im.set_pixel(x, y, Color(chans[0].get_pixel(x, y).r, chans[1].get_pixel(x, y).r, 0))
 	im.generate_mipmaps(); return ImageTexture.create_from_image(im)
+
+## Where everybody is when a day begins.
+func _posts() -> void:
+	for i in 5: var a := i * 1.25 + 2.2; npcs[i].position = G.world.at(cos(a) * 5.0, sin(a) * 5.0); npcs[i].hello = 6.0 + i * 3.0
+	npcs[0].act = "fire"; npcs[0].goal = G.world.seats[0]; npcs[0].seat = 0; npcs[0].act_t = 60.0; npcs[1].act = "fire"; npcs[1].goal = G.world.seats[2]; npcs[1].seat = 2; npcs[1].act_t = 45.0
+	npcs[2].act = "skate"; npcs[2].act_t = 40.0; npcs[4].act = "chat"; npcs[4].foe = npcs[3]; npcs[4].act_t = 14.0; npcs[3].act = "stroll"; npcs[3].goal = Vector3(-5, 0, 4.5); npcs[3].act_t = 18.0
 
 func _paths() -> void: # the hollow has been lived in all morning
 	await get_tree().create_timer(0.45).timeout
@@ -91,17 +99,21 @@ func is_done(id: String) -> bool:
 	for t: Array in TASKS: if t[0] == id: return count(id) >= t[2]
 	return false
 func task(id: String, n := 1) -> void:
-	if is_done(id) or state == "title": return
+	if state == "title": return
+	var ticked := G.days.mark(id, n)      # today's short list, from the second day on
+	if is_done(id) or not TASKS.any(func(t: Array) -> bool: return t[0] == id):
+		if ticked: save_game()
+		return
 	done[id] = count(id) + n
-	if is_done(id):
-		for t: Array in TASKS: if t[0] == id: G.ui.toast("Done!  " + t[1], 3.0)
+	if is_done(id) and not ticked:
+		for t: Array in TASKS: if t[0] == id: G.ui.toast(("Done!  " if G.days.n == 1 else "From your very first list:  ") + t[1], 3.0)
 		G.sfx.ui("done", -1.0); G.fx.sparkle(G.player.position + Vector3.UP * 1.6, 22)
-	elif id == "trees" or id == "mittens": G.sfx.ui("point", -8.0, 0.9 + count(id) * 0.04)
+	elif id == "mittens" or id == "trees" and G.days.n == 1: G.sfx.ui("point", -8.0, 0.9 + count(id) * 0.04)
 	G.ui.refresh_list(); save_game()
 	if not finale and TASKS.all(func(t: Array) -> bool: return is_done(t[0])): _finale()
 
 func _finale() -> void:
-	finale = true; G.cfg.time = 3
+	finale = true; G.world.hurry = 0.64; save_game()      # night falls, and stays until you go to bed
 	await get_tree().create_timer(3.5, false).timeout
 	G.ui.banner("A perfect snow day", "Everything on the list. Come sit by the fire and look up.", 9.0); G.sfx.ui("win")
 	for i in 5: npcs[i].mode = "free"; npcs[i].act = "stroll"; npcs[i].goal = Vector3(cos(i * 1.25) * 4.4, 0, sin(i * 1.25) * 4.4); npcs[i].act_t = 40.0
@@ -111,7 +123,8 @@ func _finale() -> void:
 	var tw := create_tween(); tw.tween_property(G.world, "finale", 1.0, 8.0)
 
 func on_hit(a: Kid, b: Kid) -> void:
-	if a == G.player: G.pad.buzz(0.5, 0.25, 0.12); stats.hits += 1; if G.fight.state == "off": G.ui.hitmark()
+	if a == G.player: G.pad.buzz(0.5, 0.25, 0.12); stats.hits += 1; G.days.about("by", b.kname); if G.days.log.get("by", {}).get(b.kname, 0) == 1: task("bonk")
+	if a == G.player: if G.fight.state == "off": G.ui.hitmark()
 	if G.fight.state == "off": # a bonk is everybody's joke
 		for n in npcs: if n != b and n.mode in ["free", "sit"] and n.position.distance_to(b.position) < 8.0 and randf() < 0.7: n.giggle = randf_range(1.2, 2.2); n.look_at_p = b.chest()
 	G.fight.on_hit(a, b)
@@ -126,8 +139,31 @@ func to_title() -> void:
 	state = "title"; get_tree().paused = false; _pointer(); G.ui.show_title()
 func start_play() -> void:
 	state = "play"; G.ui.close(); _grab(); _ward_on = false
+	if G.days.n > 1: G.ui.toast(G.days.title(), 4.0)
 	if not G.cfg.has("met"): G.cfg.met = true; _guide = 1; save_cfg()
 	_t = 0.0
+## Good night. The snow covers every footprint, and the morning is a new one.
+func sleep(stop := false) -> void:
+	if state == "sleep": return
+	state = "sleep"; get_tree().paused = false; G.fight.leave(); G.ui.close(); G.pad.hush(); await G.ui.dim(1.0, 1.0)
+	G.days.turn(); _morning(); save_game(); G.ui.night_text(G.days.n, G.days.sky().name); await get_tree().create_timer(2.4).timeout
+	if stop: quit(); return
+	await G.ui.dim(0.0, 1.4); state = "play"; _grab(); _t = 0.0
+	var waiting := "  The flag on your mailbox is up." if G.days.gift not in ["lanterns", "stars"] else ""
+	G.ui.banner("Good morning", "%s.%s%s" % [G.days.sky().name, waiting, "\nAny three things on the list make a good day." if G.days.n <= 3 else ""], 6.5)
+func _morning() -> void:
+	var p := G.player; var w := G.world
+	if p.mode == "sled": p.sled.dismount()
+	if p.mode == "roll": G.builds.set_down(p)
+	G.balls.clear(); G.builds.night(); G.trails.fresh(); w.night_over(); w.air = G.days.sky(); w.set_time(Days.MORNING if G.cfg.time == 0 else [0.0, 0.19, 0.37, 0.64][G.cfg.time])
+	sled.position = sled.home; sled.yaw = PI; sled.vel = 0.0; sled.idle = 0.0
+	for k in G.kids: if k.mode == "angel": k.get_up()
+	for k in G.kids: k.mode = "free"; k.vel = Vector3.ZERO; k.vy = 0.0; k.charge = -1.0; k.pack_t = -1.0; k.stun = 0.0; k.plop = 0.0; k.mug = 0.0; k.warm = 0.0; k.ammo = 3; k.crouch = false; k.cheer = 0.0; k.giggle = 0.0
+	for x in npcs: x.rascal = 0.0; x.burst = 0; x.stuck = 0.0; x.seat = -1; x.foe = null; x._hailed = false
+	_posts(); p.position = G.days.step_out(); p.yaw = G.days.out_yaw(); p.cam_yaw = p.yaw; p.cam_pitch = -0.12; p._focus = Vector3.ZERO; p.skated = 0.0; p.wave = 0.0
+	var by := G.days.home * Vector3(-1.5, 0, 7.6); G.dog.position = w.at(by.x, by.z); G.dog.mode = "follow"; G.dog.pet = 0.0; G.dog.vel = Vector3.ZERO
+	for k in G.kids: k.reset_physics_interpolation()
+	sled.reset_physics_interpolation(); G.days.place(); G.ui.refresh_list(); p.after(0.016)
 func start_fight() -> void: start_play(); _guide = 0; get_tree().paused = false; G.fight.begin()
 func pause() -> void:
 	if state != "play": return
@@ -215,6 +251,7 @@ func options() -> Array:
 	var hut := Vector3(World.COCOA.x, 0, World.COCOA.y) + Basis(Vector3.UP, 0.93) * Vector3(0, 0, 1.7)
 	if G.flat(pos - hut).length() < 1.7 and p.mug <= 0.0: return ["interact", "Take a mug of cocoa", func() -> void: p.mug = 90.0; p.warm = 90.0; G.sfx.ui("pickup", -8.0, 0.8); G.ui.toast("Warm mittens! You pack and wind up faster for a while", 3.5)]
 	if G.flat(pos - G.world.bell.position).length() < 1.9: return ["interact", "Ring the bell for a snowball fight", func() -> void: ring_bell(); state = "pause"; get_tree().paused = true; _pointer(); G.ui.show_fight(resume)]
+	if G.flat(pos - G.days.door()).length() < 1.7: return ["interact", "Go to bed", func() -> void: state = "pause"; get_tree().paused = true; _pointer(); G.ui.show_bed(resume)]
 	for i in G.world.seats.size():
 		var s := G.world.seats[i]
 		if s.distance_to(pos) < 1.0 and not npcs.any(func(n: Npc) -> bool: return n.act == "fire" and n.seat == i): return ["interact", "Sit by the fire", func() -> void: p.sit_at(s, -s)]
@@ -290,11 +327,12 @@ func _write() -> void:
 	if bot: return
 	var c := ConfigFile.new()
 	for k: String in G.cfg: c.set_value("settings", k, G.cfg[k])
-	c.set_value("day", "done", done); c.set_value("day", "stats", stats); c.set_value("day", "finale", finale); c.set_value("day", "men", G.builds.dump() if G.builds else _saved_men); c.save(save_path)
+	c.set_value("day", "done", done); c.set_value("day", "stats", stats); c.set_value("day", "finale", finale); c.set_value("day", "men", G.builds.dump() if G.builds else _saved_men); c.set_value("day", "days", G.days.dump() if G.days else _saved_day); c.save(save_path)
 func _load() -> void:
 	var c := ConfigFile.new()
 	if c.load(save_path) != OK: # first snow day: guess a sensible picture setting from the kind of graphics card
 		var kind := RenderingServer.get_video_adapter_type(); G.cfg.quality = 1 if kind == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU else (0 if kind == RenderingDevice.DEVICE_TYPE_CPU or RenderingServer.get_rendering_device() == null else 2)
 		return
 	if c.has_section("settings"): for k in c.get_section_keys("settings"): G.cfg[k] = c.get_value("settings", k)
-	done = c.get_value("day", "done", {}); stats = c.get_value("day", "stats", stats); finale = c.get_value("day", "finale", false); _saved_men = c.get_value("day", "men", [])
+	done = c.get_value("day", "done", {}); stats = c.get_value("day", "stats", stats); finale = c.get_value("day", "finale", false); _saved_men = c.get_value("day", "men", []); _saved_day = c.get_value("day", "days", {})
+	if finale and _saved_day.is_empty() and G.cfg.get("time", 0) == 3: G.cfg.time = 0; _saved_day = {"tod": 0.64}      # up to 3.1 the finale left the clock stuck on night

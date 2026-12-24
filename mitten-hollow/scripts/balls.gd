@@ -64,6 +64,9 @@ func _check(b: Ball) -> bool:
 			return true
 	if G.dog.position.distance_to(b.p + Vector3.DOWN * 0.35) < 0.36 and b.who == G.player:
 		G.fx.burst(b.p, -b.v.normalized(), 1.0); G.sfx.play("hit1", b.p); G.dog.happy = 3.0; G.dog._woof(); return true
+	if b.p.distance_squared_to(G.world.bell.position + Vector3.DOWN * 0.24) < 0.31 * 0.31: # ding!
+		G.fx.burst(b.p, -b.v.normalized(), 0.8); G.main.ring_bell(); if b.who == G.player: G.main.task("ding")
+		return true
 	var g := G.world.ground(b.p.x, b.p.z)
 	if b.p.y < g + 0.03:
 		G.fx.burst(Vector3(b.p.x, g + 0.05, b.p.z), G.world.normal(b.p.x, b.p.z), 0.9)
@@ -78,7 +81,9 @@ func _check(b: Ball) -> bool:
 				if G.world.shake_tree(o.ref) and b.who == G.player: G.main.task("trees", 1)
 			"wall": o.ref.hurt()
 			"snowman": o.ref.wob = 1.0
-			"fire": G.sfx.play("sip", b.p, 0.0, 1.4); for i in 8: G.fx.emit(Fx.SMOKE, b.p, Vector3(0, 1.2, 0) + Fx.rnd(0.3), 1.6, 0.3, -0.2, 0.6, 0.8, Color(1, 1, 1, 0.5))
-			"bell": G.main.ring_bell()
+			"fire":
+				if b.who == G.player: G.main.task("hiss")
+				G.sfx.play("sip", b.p, 0.0, 1.4); for i in 8: G.fx.emit(Fx.SMOKE, b.p, Vector3(0, 1.2, 0) + Fx.rnd(0.3), 1.6, 0.3, -0.2, 0.6, 0.8, Color(1, 1, 1, 0.5))
+			"bigpine": if b.who == G.player: G.main.task("bigpine")
 		return true
 	return false

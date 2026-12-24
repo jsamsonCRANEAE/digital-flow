@@ -73,7 +73,7 @@ func _finish() -> void:
 	G.sfx.ui("win" if win == 0 else "done", 0.0); G.sfx.play("yay", G.player.position, -2.0)
 	for i in 60: G.fx.emit(Fx.SPARK, G.player.position + Vector3(randf_range(-6, 6), randf_range(3, 6), randf_range(-6, 6)), Fx.rnd(0.6), randf_range(1.5, 3.5), randf_range(0.1, 0.24), 0.9, 0.8, 0.0, [G.WARM.lightened(0.3), Color("ffd36b"), Color("8fc4ff"), Color("9fe0b0")][i % 4])
 	G.ui.banner(["The Mittens win!", "The Snowcaps win!", "A perfect tie!"][win if win >= 0 else 2], "%d - %d   ·   you landed %d" % [score[0], score[1], mine] + ("" if win == 0 else "\nWarm hands, cold noses. Cocoa's on us."), 6.5)
-	G.main.task("fight"); G.main.stats.fights += 1; if win == 0: G.main.stats.wins += 1
+	G.days.log.fight = [score[0], score[1]]; G.main.task("fight"); G.main.stats.fights += 1; if win == 0: G.main.stats.wins += 1
 	G.main.save_game()
 
 func leave() -> void:

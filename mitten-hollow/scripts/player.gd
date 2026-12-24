@@ -109,7 +109,7 @@ func sit_at(p: Vector3, look_dir: Vector3) -> void:
 func stand_up() -> void: mode = "free"; position = G.world.push_out(position + Basis(Vector3.UP, yaw) * Vector3(0, 0, -0.55), 0.27); _sqv += 3.0
 
 func after(dt: float) -> void:
-	if skating: skated += vel.length() * dt; if skated > 60.0: G.main.task("skate")
+	if skating: skated += vel.length() * dt; G.days.tally("skated", vel.length() * dt); if skated > 60.0: skated = 0.0; G.main.task("skate")
 	idle += dt
 	if mode == "sit": cozy += dt
 	# dotted arc
