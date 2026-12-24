@@ -1,4 +1,4 @@
-"""Where the intake side of the heads meets what is bolted to it: the lower manifold (fuel.py) and the water outlet. At the end: where the plenum (intake_upper.py) stands on the lower manifold. Plain numbers and outlines, van coordinates, quick to import. At the very end: the exhaust side of the heads (exhaust.py). Registers nothing.
+"""Where the intake side of the heads meets what is bolted to it: the lower manifold (fuel.py) and the water outlet. At the end: where the plenum (intake_upper.py) stands on the lower manifold. Plain numbers and outlines, van coordinates, quick to import. At the very end: the exhaust side of the heads (exhaust.py). Between the two: where the throttle body (throttle.py) stands on the plenum. Registers nothing.
 
 Source. The joint slopes 30 degrees from horizontal (NCF209E EG-64, section A-A). Ports, coolant windows, holes and the edge of the gasket are scaled from the side view of both heads on RM917E 14-43 (A51802, A51803) with the published 105.5 mm between cylinders, good to about 2 mm. Which hole is which, and that all fastenings stand upright, comes from RM915E 14-203 (A52348, P20049).
 How high the joint sits and how far from the middle of the V is scaled from Toyota's drawings of the head with the head's own scale: the ports' center line lies 86 mm from the bores toward the V and 64 mm above the deck (inspector's reading, +/-2 mm sideways, +/-4 mm in height, on top of the deck height, which is scaled too).
@@ -8,7 +8,7 @@ import math
 import numpy as np
 from core import CY, DECK
 import shared as _e
-from kit import CS, M, m3, xf
+from kit import CS, M, m3, rot, xf
 
 XC = float(_e.XC)
 SIN, COS = .5, math.sqrt(3) / 2
@@ -78,6 +78,20 @@ def top_edge(*more):
     """Edge of the joint between plenum and lower manifold. more: extra lobes."""
     c = CS.batch_boolean([_p(TOPC(n), .0272, 36) for n in range(1, 7)] + [CS.batch_hull([_p(p, .0105), _p((XC + (p[0] - XC) * .35, p[1] + (TOPY[1] / 2 + TOPY[6] / 2 - p[1]) * k), .0170)]) for p, k in zip(PLB, (.13, 0, 0, .13))] + list(more), m3.OpType.Add)
     return _o(_o(c, .006), -.006)                                                   # round the inside corners between the lobes
+
+# ---- throttle body on the plenum -----------------------------------------------------------------------------------------------------------------
+TURN = 35.                                                                          # degrees the flange faces toward the front of the engine, +/-5. Three readings: 33 to 39 from the gearbox-side view of the body (ACRM033V2 10-9), 35 to 50 from the plenum on NCF209E EG-63, at least 30 from the engine bay photo of another Sienna
+THR = xf((.0560, -.1000, .9220), rot('z', -TURN))                                   # middle of the flange face. x along the throttle shaft toward the position sensor, y into the plenum, z up. Good to 15 mm: height from NCF209E EG-63, distance from the end of the plenum from that drawing's long neck, from the photo and from the room the idle valve needs beside the rear valve cover
+TCO, TCR = .03325, .0110                                                            # half the distance of the corner holes, corner radius. The gasket's drawing (B02364) gives 1.085 times the big hole of 61.4 mm: 66.5 mm
+EAR = (.0120, .0450)                                                                # fifth hole, in an ear on top
+
+
+def throttle_edge(grow=0.):
+    """Edge of the joint between throttle body and plenum, x and z of THR: square with round corners, an ear on top and a lobe below, scaled from the gasket on ACRM033V2 10-9."""
+    c = _o(CS([[(a * TCO, e * TCO) for a, e in ((-1, -1), (1, -1), (1, 1), (-1, 1))]]), TCR)
+    c += CS.batch_hull([_p(EAR, .0088), _p((-.0040, .0360), .0070), _p((.0270, .0360), .0070)]) + CS.batch_hull([_p((-.0110, -.0470), .0070), _p((-.0240, -.0380), .0060), _p((.0040, -.0380), .0060)])
+    c = _o(_o(c, .003), -.003)
+    return _o(c, grow) if grow else c
 
 # ---- exhaust side of the heads: scaled from the two square-on views on NCF209E EG-64, which agree with the gasket drawings on RM915E 14-155 -------------------
 # Drawn as you see it standing in front of the flange: X to the right, Y up along the bore, Z out of the head, zero at the middle of the leftmost port (cylinder 5 behind, cylinder 2 in front).

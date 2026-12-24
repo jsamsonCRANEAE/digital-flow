@@ -4,7 +4,7 @@ import joints as J
 from kit import *
 from fittings import *
 from core import split, mesh_up
-from joints import XC, FZ, GT, TOPR, TOPY, TOPC, PLB
+from joints import XC, FZ, GT, TOPR, TOPY, TOPC, PLB, THR, TCO as CO, EAR, throttle_edge
 from valve_covers import NK                             # the oil filler: its seat, z out of the neck
 thread, screwbolt, hexnut = light.thread, light.screwbolt, light.hexnut
 
@@ -23,8 +23,10 @@ CX, CZ = .0820, .9350                                                           
 HW, HH, RC = .0520, .0360, .0240                                                    # half width, half height and corner radius outside
 Y0, Y1 = -.0150, .2850                                                              # ends of the chambers; the timing end is open and closed by the flap valve
 WT, DV = .0040, .0050                                                               # wall, and the wall between the two chambers
-TX_, TZ_, TY_ = .0620, .9150, -.0405                                                # throttle flange: center and face, from throttle.py
-CO, BR = .0355, .0300
+BR = .0300                                                                          # opening for the throttle
+THF = THR @ xf((0, .0007, 0))                                                       # the face for the throttle stands back by the thickness of its gasket
+t_ = lambda e, d, z: (THR @ [e, d, z, 1])[:3]                                       # a point at the throttle flange: along the throttle shaft, into the plenum, up
+NECK = [t_(0, .0220, 0), V(.0772, -.0620, THR[2, 3] + .0020), V(.0815, -.0380, THR[2, 3] + .0050)]      # the way from the turned flange to the end of the chambers
 POST = [(XC - .0405, .2206), (XC - .0405, .0190)]                                   # posts that carry the engine cover's back edge
 PTOP = SEAT + .0250                                                                 # 23 to 28 mm on NCF209E EG-63
 CM = (TOPY[1] + TOPY[6]) / 2                                                        # middle of the row of openings
@@ -60,9 +62,11 @@ def way(n, s, grow=0., low=0.):
 
 SHELL = sbox((CX, (Y0 + Y1) / 2 + .010, CZ), (2 * HW, Y1 - Y0 + .020, 2 * HH), RC)
 c = join(SHELL, [way(n, s, .0036) for n in TOPY for s in (1, -1)], k=.0045)
-c = join(c, stube([(TX_, TY_ + .001, TZ_), (TX_, -.0260, TZ_ + .0010), (TX_ + .0050, .0030, TZ_ + .0110), (CX - .0060, .0400, CZ)], [.0360, .0365, .0370, .0340], 5), k=.012)
-c = join(c, splate([(TX_ + a * CO, TZ_ + e * CO) for a, e in ((-1, -1), (1, -1), (1, 1), (-1, 1))], TY_, TY_ + .0125, 'xz', .0015, .0090), k=.005)
-c = join(c, [scyl((TX_ + a * CO, TY_, TZ_ + e * CO), (TX_ + a * CO, TY_ + .0190, TZ_ + e * CO), .0090, .0078, e=.0015) for a in (-1, 1) for e in (-1, 1)], k=.004)
+c = join(c, stube([t_(0, .001, 0), *NECK, (CX, -.0080, CZ - .0040), (CX - .0040, .0400, CZ)], [.0346, .0346, .0350, .0355, .0360, .0340], 5), k=.012)
+TED = max(throttle_edge().simplify(3e-5).to_polygons(), key=len)
+c = join(c, splate(TED, 0, .0125, 'xz', .0015).at(THR[:3, 3], THR[:3, :3]), k=.008)
+c = join(c, [scyl(t_(a * CO, 0, e * CO), t_(a * CO, .0205, e * CO), .0102, .0088, e=.0020) for a in (-1, 1) for e in (-1, 1)], k=.008)
+c = join(c, scyl(t_(-.0140, .0330, .0250), t_(-.0140, .0330, .0560), .0086, .0082, e=.0012), k=.005)                                             # post on the neck, right behind the flange
 QC = ((-1, -1), (1, -1), (1, 1), (-1, 1))
 PLC = [(CX + a * .0442, CZ + e * .0318) for a, e in QC]                              # corners of the flap valve's plate, 8.8 mm inside its edge
 STU = [(CX + a * .0295, CZ + e * .0215) for a, e in QC]                              # its four studs stand well inside: 53 to 62 mm apart along the plate and 41 to 46 across it, with the plate of 106 x 81 as the scale (RM915E 13-2 and 13-4, NCF209E EG-63)
@@ -79,27 +83,27 @@ c = join(c, scyl((BOO[0] - .004, *BOO[1:]), (BOO[0] + .0060, *BOO[1:]), .0122, .
 core = meet(sbox((CX, (Y0 + Y1) / 2 + .020, CZ), (2 * (HW - WT), Y1 - Y0 + .040 - 2 * WT, 2 * (HH - WT)), RC - WT), k=0)
 _w = [(-.0080, -.0095), (.0300, 0), (.3300, 0)]                                       # y, height over the middle of the chambers: behind the throttle, which sits lower, the wall runs down to the middle of the bore
 wall = splate([(y, CZ + z - DV / 2) for y, z in _w] + [(y, CZ + z + DV / 2) for y, z in _w[::-1]], CX - .1, CX + .1, 'yz', .0004, .0004)      # begins right behind the throttle, so that cylinder 6, the first one there, gets its air from the lower chamber only
-core = join(core, stube([(TX_, TY_ - .02, TZ_), (TX_, -.0260, TZ_ + .0010), (TX_ + .0050, .0030, TZ_ + .0110), (CX - .0040, .0340, CZ - .0010)], [BR, BR, .0310, .0290], 5), k=.004)
+core = join(core, stube([t_(0, -.02, 0), *NECK, (CX, -.0080, CZ - .0040), (CX - .0040, .0340, CZ - .0010)], [BR, BR, BR, .0304, .0310, .0290], 5), k=.004)
 core = cut(core, wall, k=.002)
 core = cut(core, [sbox((x, Y1 - .0010, z + np.sign(z - CZ) * .0070), (.0152, .0420, .0170), .0020) for x, z in STU], [scyl((x, Y1 - .0220, z), (x, Y1 + .02, z), .0078, e=.0015) for x, z in STU], k=.0025)
 core = join(core, [cut(way(n, s, low=.012), meet(wall, sbox((.0800, .16, CZ), (.0920, .40, .06), .0004), k=0), k=.002) for n in TOPY for s in (1, -1)], k=.0015)
 c = cut(c, core, k=.0015)
 box_ = cast(c, h=.0021, tol=.00017)
 box_ = EN.thin(box_, 14500)
-box_ = (box_ - box((-.140, .13, Z0 - .05), (.304, .8, .1))).trim_by_plane([0, 1, 0], TY_) - box((CX, Y1 + .05, CZ), (.150, .1, .090))      # the end face of the chambers; runner 1 and its stud lobe reach further
+box_ = (box_ - box((-.140, .13, Z0 - .05), (.304, .8, .1))) - put(box((0, -.03, 0), (.14, .06, .14)), THF) - box((CX, Y1 + .05, CZ), (.150, .1, .090))      # the end face of the chambers; runner 1 and its stud lobe reach further
 FW, FD = .0430, .0062                                                               # flap frame: half width at the plate, half height; the slot for it is a little bigger
 FN_, FL = .0380, .0920                                                              # half width near its end, length. Both widths and the length of the plate from RM915E 13-4, measured in flap diameters
 FRAME = [(.0080, FW), (-.0120, FW), (-.0800, FN_), (-FL + .0040, FN_ - .0006), (-FL, FN_ - .0050)]      # (along the shaft, half width)
 taper = lambda g: M.hull_points(np.array([[CX + s * (w + g), Y1 + .0007 + z - (.0010 if z < -.05 else 0), CZ + q * (FD + g)] for z, w in FRAME for s in (-1, 1) for q in (-1, 1)]))      # its shape with g of air all round
 box_ -= U([cyl(TOPC(n) + V(0, 0, FZ - .02), TOPC(n) + V(0, 0, Z0 + .0060), TOPR, n=56) for n in TOPY], [turn([(0, -.0002), (TOPR + .0008, -.0002), (TOPR, .0007), (0, .0007)], TOPC(n) + V(0, 0, Z0), n=56) for n in TOPY],
           [cyl((*p, SEAT), (*p, SEAT + h), r, n=32) for p, r, h in zip(PLB, (.0126, .0091, .0091, .0126), (.020, .090, .090, .020))], [cyl((*p, PTOP), (*p, PTOP + .02), .0100, n=16) for p in POST], [cyl((*p, FZ - .02), (*p, SEAT + .01), .0054, n=28) for p in PLB], [turn([(0, SEAT - .0005), (.0054, SEAT - .0005), (.0060, SEAT + .0002), (0, SEAT + .0002)], (*p, 0), n=28) for p in PLB],
-          taper(.0004), cyl((TX_, TY_ - .01, TZ_), (TX_, TY_ + .010, TZ_), BR, n=72), turn([(0, -.0002), (BR + .0007, -.0002), (BR, .0006), (0, .0006)], (TX_, TY_, TZ_), (0, 1, 0), 72))
+          taper(.0004), put(cyl((0, -.01, 0), (0, .010, 0), BR, n=72) + turn([(0, -.0002), (BR + .0007, -.0002), (BR, .0006), (0, .0006)], (0, 0, 0), (0, 1, 0), 72) + cyl((EAR[0], -.01, EAR[1]), (EAR[0], .0085, EAR[1]), .0030, n=20), THF))
 SM = (SMALL[0] + .0036, *SMALL[1:])
-TAP = U([stepped(xf((TX_ + a * CO, TY_, TZ_ + e * CO), YN), .008, .0170, n=16) for a in (-1, 1) for e in (-1, 1)], [stepped(xf((x, Y1, z), YP), .006, .0150) for x, z in STU], [stepped(xf((*p, PTOP)), .006, .0130) for p in POST], stepped(xf(STAY, XP), .008, .0150), stepped(xf(HANG, XP), .010, .0190),
+TAP = U([stepped(THR @ xf((a * CO, 0, e * CO), YN), .008, .0170, n=16) for a in (-1, 1) for e in (-1, 1)], [stepped(xf((x, Y1, z), YP), .006, .0150) for x, z in STU], [stepped(xf((*p, PTOP)), .006, .0130) for p in POST], stepped(xf(STAY, XP), .008, .0150), stepped(xf(HANG, XP), .010, .0190),
           [stepped(xf((x + .0040, y, z), XP), .006, .0060) for x, y, z in (TANK, VSV)])
 box_ -= U(cyl((BOO[0] - .008, *BOO[1:]), (BOO[0] + .02, *BOO[1:]), .0060, n=28), cyl((BOO[0] - .0026, *BOO[1:]), (BOO[0] + .02, *BOO[1:]), .0075, n=28), cyl(V(*PCV) - DP * .014, V(*PCV) + DP * .02, .0055, n=28), cyl(V(*PCV) - DP * .0032, V(*PCV) + DP * .02, .0070, n=28), cyl((SMALL[0] - .008, *SMALL[1:]), (SMALL[0] + .02, *SMALL[1:]), .0018, n=16), cyl((SMALL[0] - .0026, *SMALL[1:]), (SMALL[0] + .02, *SMALL[1:]), .0028, n=18))
 box_ -= U(cyl((BOO[0] + .0055, *BOO[1:]), (BOO[0] + .02, *BOO[1:]), .014, n=24), cyl(V(*PCV) + DP * .0040, V(*PCV) + DP * .02, .013, n=24), cyl(SM, (SMALL[0] + .02, *SMALL[1:]), .008, n=20), cyl(STAY, STAY + V(.01, 0, 0), .0125, n=24), cyl(HANG, HANG + V(.01, 0, 0), .0145, n=24), [cyl((x + .0040, y, z), (x + .02, y, z), .0095, n=24) for x, y, z in (TANK, VSV)])
-skin = [box((XC, CM, Z0), (.12, .42, .0010)), box((TX_, TY_, TZ_), (.1, .0010, .1)), box((CX, Y1, CZ), (.14, .0010, .1)), taper(.0007)]
+skin = [box((XC, CM, Z0), (.12, .42, .0010)), put(box((0, 0, 0), (.115, .0008, .115)), THF), box((CX, Y1, CZ), (.14, .0010, .1)), taper(.0007)]
 skin += [cyl((*p, SEAT - .0004), (*p, SEAT + .001), .0090, n=24) for p in PLB] + [box((*p, PTOP), (.0116, .0116, .0008)) for p in POST] + [cyl(STAY - V(.0004, 0, 0), STAY + V(.001, 0, 0), .0094, n=24), cyl(HANG - V(.0004, 0, 0), HANG + V(.001, 0, 0), .0116, n=28)] + [cyl((x + .0036, y, z), (x + .0050, y, z), .0073, n=24) for x, y, z in (TANK, VSV)]
 box_ = EN.thin(box_, int(box_.num_tri() * .82)) - TAP                                     # before it is divided into its two finishes: thinned one by one, they would no longer meet
 bright, rough = split(box_, U(skin))
@@ -107,7 +111,7 @@ TP = xf((CX, .1340, CZ))
 UPP = V(0, 0, .110)
 L('plenum', 'Plenum', 'intake_upper', own([(m - box((-.140, .13, Z0 - .05 + 2e-6), (.304, .8, .1)), t) for m, t in ((rough, 'plenum'), (bright, 'machined'))], TP), [TP], out=UPP, fits='booster_nipple pcv_nipple plenum_nipple cover_stud acis_stud throttle_stud throttle_bolt',
   fn='Shared air box for all six cylinders. A wall inside divides it into an upper and a lower chamber, three runners each. The flap valve sits in a slot in that wall.',
-  note='The ribbed box, six runners side by side, the square throttle flange, the open end for the flap valve and the wavy lower flange with its two posts follow Toyota’s drawings (NCF209E EG-63, RM915E 14-154). Openings and bolt places are scaled from RM915E 14-203. How high the box stands over the flange, 85 mm from seat to middle, is read from NCF209E EG-63 and good to about 15 mm only: that drawing gives 75 to 101 mm depending on how far back the box sits, about 91 at the distance used here, and the 3.3 liter engine has 117. Its size and how far back it sits come from the engine bay photo. How high the lower flange sits is a fit to Toyota’s two three-quarter views of the lower manifold. Which runner starts in which chamber and the walls are by eye. The four lugs for the studs of the flap valve inside the open end are an estimate: the plate’s nuts sit there, but no picture shows the plenum without the plate.')
+  note='The ribbed box, six runners side by side, the square throttle flange with its ear, on a neck of its own and turned toward the front, the open end for the flap valve and the wavy lower flange with its two posts follow Toyota’s drawings (NCF209E EG-63, RM915E 14-154). Openings and bolt places are scaled from RM915E 14-203. How high the box stands over the flange, 85 mm from seat to middle, is read from NCF209E EG-63 and good to about 15 mm only: that drawing gives 75 to 101 mm depending on how far back the box sits, about 91 at the distance used here, and the 3.3 liter engine has 117. Its size and how far back it sits come from the engine bay photo. How high the lower flange sits is a fit to Toyota’s two three-quarter views of the lower manifold. Which runner starts in which chamber and the walls are by eye. The flange is turned by 35 degrees, good to 5: that drawing gives 35 to 50, the view of the throttle body on ACRM033V2 10-9 33 to 39, and the engine bay photo, of another Sienna with this engine, at least 30. The post right behind the flange is drawn there too and shows in the photo; what it is for is not known. The EGR flange of that drawing is left out, as the photo does not show it. The four lugs for the studs of the flap valve inside the open end are an estimate: the plate’s nuts sit there, but no picture shows the plenum without the plate.')
 
 # gasket under it
 holes = CS.batch_boolean([pol2(TOPC(n), TOPR + .0008, 44) for n in TOPY] + [pol2(p, .0056, 28) for p in PLB], m3.OpType.Add)
@@ -433,7 +437,7 @@ def moves(say=print):
         bad.append(f'the rod meets the lid of the can before the flap is shut ({v:.1f} mm3)')
     # air: from the throttle into both chambers (the first lid stands for the lip of the shaft seal); three runners belong to each, and only the hole of the flap joins them further on
     man = [still[i] for i in ('plenum', 'acis_frame', 'acis_seal')] + [turning['acis_shaft']] + [still['acis_gasket'].translate([0, s * 6e-5, 0]) for s in (-1, 1)]      # the gasket is pressed into both faces
-    lids = [put(turn([(.0030, TH + .0040), (.0060, TH + .0040), (.0060, TH + .0050), (.0030, TH + .0050)], n=40), TA), cyl((TX_, TY_ - .0010, TZ_), (TX_, TY_ + .0010, TZ_), BR + .0040, n=48), cyl((BOO[0] + .0050, *BOO[1:]), (BOO[0] + .0070, *BOO[1:]), .0110, n=24), cyl(V(*PCV) + DP * .0035, V(*PCV) + DP * .0060, .0100, n=24), cyl((SMALL[0] + .0030, *SMALL[1:]), (SMALL[0] + .0060, *SMALL[1:]), .0055, n=20)]
+    lids = [put(turn([(.0030, TH + .0040), (.0060, TH + .0040), (.0060, TH + .0050), (.0030, TH + .0050)], n=40), TA), put(cyl((0, -.0010, 0), (0, .0010, 0), BR + .0040, n=48) + cyl((EAR[0], -.0010, EAR[1]), (EAR[0], .0002, EAR[1]), .0050, n=20), THF), cyl((BOO[0] + .0050, *BOO[1:]), (BOO[0] + .0070, *BOO[1:]), .0110, n=24), cyl(V(*PCV) + DP * .0035, V(*PCV) + DP * .0060, .0100, n=24), cyl((SMALL[0] + .0030, *SMALL[1:]), (SMALL[0] + .0060, *SMALL[1:]), .0055, n=20)]
     bb = np.array(U(man).bounding_box())
     lo, hi = np.array([bb[0] - .002, bb[1] - .002, Z0 + 5e-5]), bb[3:] + .002
     plug = put(cyl((0, 0, -.0050), (0, 0, .0050), FR + .0010, n=80), TA @ flat_((0, 0, FC)))
