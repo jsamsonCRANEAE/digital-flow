@@ -19,7 +19,8 @@ const TOOLS = [
 const BENCH = {}, mod = () => BENCH[S.bench];                               // the box and neck benches; the soundboard bench is the code in this file
 
 // ---------- scene ----------
-const view = $('view'), R = new THREE.WebGLRenderer({canvas: view, antialias: true, powerPreference: 'high-performance'}); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
+const view = $('view'), R = (() => { try { return new THREE.WebGLRenderer({canvas: view, antialias: true, powerPreference: 'high-performance'}); } catch (e) {
+  $('wait').querySelector('p').textContent = 'This browser cannot draw in 3D right now. Turn on hardware acceleration in its settings, or try another browser.'; $('bar').parentNode.hidden = true; throw e; } })(); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, .05, 60), EYE = [0, -.35, 1.52]; cam.position.set(EYE[0], EYE[2], -EYE[1]);
 const W = new THREE.Group(); W.rotation.x = -Math.PI / 2; scene.add(W);  // inside W the axes are the CAD ones: x right, y away, z up, metres
 const loadTex = new THREE.TextureLoader(); let got = 0; const need = 6, tick = () => { $('bar').style.width = 100 * Math.min(1, ++got / need) + '%'; };

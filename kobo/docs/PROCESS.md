@@ -252,7 +252,7 @@ Blocks, linings, top and back become one body.
    - Tools: spool clamp, glue brush
    - Time: 120-240 min, then wait 12 h
    - Move on when: No gaps against the sides
-4. Chalk the linings. Sand rim and linings together in the 7.6 m dish on the top edge and the 4.6 m dish on the back edge.
+4. Chalk the linings. Sand rim and linings together in the 7.6 m dish on the top edge and the 4.6 m dish on the back edge. The back edge can also wait until the top is glued on.
    - Tools: radius dish, sandpaper
    - Time: 60 min (est.)
    - Move on when: Chalk gone all round
@@ -301,7 +301,7 @@ A straight neck at the right angle, with twenty level frets.
    - Why: Bridge 9.0 less fretboard 6.4 less fret 1.15 leaves 1.45 mm, plus up to 0.5 mm in reserve.
    - If not: Gap too small: take wood off the heel at the cap end. Too large: take it off at the top edge. Equal strokes on both cheeks.
    - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
-4. Slot the fretboard from the table in docs/PLAN.md: slots 0.55-0.58 mm wide, 1.8 mm deep below the curved face. Radius it to 406 mm and glue it on.
+4. Slot the fretboard while it is flat, from the table in docs/PLAN.md: slots 0.55-0.58 mm wide, 2.4 mm deep at the nut rising to 2.9 mm at fret 20. Then radius it to 406 mm, which takes 0.6-1.1 mm off the edges and leaves the 1.8 mm the fret tang needs. Glue it on.
    - Tools: fret saw, radius block, steel rule, glue brush
    - Time: 240 min, then wait 12 h
    - Move on when: Each slot within 0.2 mm, always measured from the nut
@@ -313,7 +313,7 @@ A straight neck at the right angle, with twenty level frets.
    - Time: 60-180 min, then wait 168 h
    - Move on when: 21.0 mm thick at fret 1 and 23.4 mm at fret 10, with the fretboard; straight within 0.1 mm after a week
    - **Safety**: Clamp the work. Keep both hands behind the cutting edge. The truss rod slot is close underneath: measure often.
-6. Set the truss rod neutral and true the board with the radius block. Press or tap in the frets, then level, crown and polish.
+6. Set the truss rod neutral and true the board with the radius block. Bend the fretwire a little tighter than the board, to about 350 mm radius, so its ends press down first. Press or tap in the frets, ends before the middle, then level, crown and polish.
    - Tools: radius block, fret hammer, fret rocker, levelling beam, crowning file, fret nippers
    - Time: 180-300 min
    - Move on when: Fret rocker finds no high fret

@@ -23,7 +23,7 @@ Two mistakes were found and fixed on the way: the first 3D runs missed notes on 
 
 ## 2. String load
 
-Medium pull: 714 N at a saddle 13.2 mm above the top, edges glued down. Safety factor = published short-term strength / computed stress (99.5th percentile, to stay clear of mathematical corner spikes). Braces are Sitka in every row.
+Pull of a light .012-.053 set, 714 N, at a saddle 13.2 mm above the top, edges glued down. Safety factor = published short-term strength / computed stress (99.5th percentile, to stay clear of mathematical corner spikes). Braces are Sitka in every row.
 
 | Top | Bracing | mm | Bridge tilt | Belly | Top, pull | Top, squeeze | Braces, bending | Braces, worst pull across the grain |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -78,7 +78,9 @@ The rim is 240 springs on a radius dish, the glue line is a strip of plate on a 
 | Arched back, edge half held | 174 Hz | 139 Hz free to spread, 186 Hz fully held, 3D elements |
 | Air note of the closed box | 96 Hz | no measured figure we could confirm |
 
-How bumpy a hand-trimmed edge is, how fast the dish cuts, clamp force, how long the glue stays open and how firmly the rim holds an arched back are **our estimates**. The air note and the way the open top's note splits in two are what the physics predicts; we have not compared them with a real guitar.
+How bumpy a hand-trimmed edge is, how fast the dish cuts, clamp force, how long the glue stays open and how firmly the rim holds an arched back are **our estimates**. The air note is what the physics predicts; we have not compared it with a real guitar.
+
+With the back free to move, the closed box has several peaks between 160 and 270 Hz and the back carries more than half the motion in each. That is why the bench reports the top's own note with the back held still: 236 Hz bare, 214 Hz with the bridge on. How strongly a real back joins in is uncertain, so trust the direction of a change more than the number.
 
 ## 5. The neck and frets
 
@@ -88,9 +90,13 @@ Fret slots, heel, carved section, hammering, levelling, bow under string pull, t
 |---|---|---|
 | Stiffness of a square neck | 688 N m² | 688 N m² |
 | Bow under 714 N | 0.21 mm | 0.22 mm, constant-moment formula |
+| Setback of the saddle, first and sixth string | 2.4 and 5.9 mm | inside the drawn saddle slot, 1.2 to 4.4 and 3.6 to 6.8 mm |
+| Worst note up to fret 14 on six good necks | 1.1 to 1.5 cents | stage 12 asks for 2 cents at fret 12 |
 | Slot 0.2 mm out of place | 0.6 cents at fret 1, 1.7 at fret 20 | rises toward the body, as it should |
 
-Truss rod strength, how far a hammer blow drives the wire, saw wander and the cores of the wound strings are **our estimates**. The bench strings the guitar early so you can hear the neck. A real shop does that only after the finish.
+Truss rod strength, how far a hammer blow drives the wire, saw wander, the cores of the wound strings and how firmly a string is held at its ends are **our estimates**. The bench strings the guitar early so you can hear the neck. A real shop does that only after the finish.
+
+An independent AI luthier review of both benches found ten faults on 24 December 2026, among them slots too shallow for a rounded board, missing brace pockets and no warning on the truss rod. All ten are fixed, and most now have a test. It was not a human luthier.
 
 ## 6. The wood figures
 

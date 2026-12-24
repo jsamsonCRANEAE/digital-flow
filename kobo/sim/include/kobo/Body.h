@@ -38,7 +38,7 @@ public:
     struct Pt { double x, y, s, ds; };
     std::vector<Pt> pt; double around = 0, area = 0;
     struct Side {                                                          // one edge of the rim: 0 the top edge, 1 the back edge
-        Vec e; std::vector<char> chalk; std::vector<double> clamp; std::vector<double> when; bool pinned = false, dry = false, glued = false; double offset = 0, clock = -1; Vec gap; Vec bond;
+        Vec e; std::vector<char> chalk; std::vector<double> clamp; std::vector<double> when; std::vector<int> ends; bool pocket = false, pinned = false, dry = false, glued = false; double offset = 0, clock = -1; Vec gap; Vec bond;
     };
     Side side[2]; double trim = 0;                                         // trim: extra side depth over the plan, m
     double shopMin = 0; unsigned seed;
@@ -67,6 +67,10 @@ public:
     // ---------- clamps and glue ----------
     void clamp(int f, double s, double minutes = -1) { auto& S = side[f]; if (S.glued || S.clamp.size() >= 64) return; for (double c : S.clamp) if (apart(c, s) < .02) return; const bool wet = S.clock >= 0; if (wet) S.clock += minutes > 0 ? minutes : S.dry ? .115 : .23; shopMin += .23; S.clamp.push_back(s); S.when.push_back(wet ? S.clock : -1); }   // ESTIMATE: 7 s a clamp when rehearsed, 14 s when not
     void unclamp(int f, double s) { auto& S = side[f]; if (S.glued) return; for (size_t i = 0; i < S.clamp.size(); ++i) if (apart(S.clamp[i], s) < .02) { S.clamp.erase(S.clamp.begin() + i); S.when.erase(S.when.begin() + i); return; } }
+    // Braces run out onto the lining, where they are still STUB high. Until each has a pocket to drop into, it props the plate off the rim.
+    static constexpr double STUB = .0025;
+    void land(int f, const Plate& p) { auto& E = side[f].ends; E.clear(); for (const auto& b : p.braces) for (int e = 0; e < 2; ++e) { const int k = nearest(e ? b.x1 : b.x0, e ? b.y1 : b.y0); if (b.name != "bridge" && std::hypot(pt[k].x - (e ? b.x1 : b.x0), pt[k].y - (e ? b.y1 : b.y0)) < .014) E.push_back(k); } }
+    void cutPockets(int f) { auto& S = side[f]; if (!S.pocket && !S.glued) { S.pocket = true; shopMin += 38; } }        // docs/PROCESS.md: 60-90 min for both plates
     void pin(int f) { auto& S = side[f]; if (!S.pinned) { S.pinned = true; S.offset *= .12; shopMin += 12; } }
     // Take the clamps off again and spread glue. Rehearsed means every one was on once already.
     void spread(int f) { auto& S = side[f]; if (S.glued) return; S.dry = S.clamp.size() >= 16; S.clamp.clear(); S.when.clear(); S.clock = 1.4; shopMin += 1.4; }   // ESTIMATE: 1.4 min to brush a 1.5 m edge
@@ -75,7 +79,7 @@ public:
     // How far the plate stands off the rim at every station with the clamps now on. The plate edge is a beam on a one-sided bed.
     Vec press(int f, Vec* load = nullptr) const {
         const auto& S = side[f]; Vec F(N, 0); for (double c : S.clamp) { double w = 0; for (int i = 0; i < N; ++i) if (apart(pt[i].s, c) <= PAD) w += pt[i].ds; for (int i = 0; i < N; ++i) if (apart(pt[i].s, c) <= PAD) F[i] += CLAMP_N * pt[i].ds / w; }
-        const double weight = .6; for (int i = 0; i < N; ++i) F[i] += weight * pt[i].ds; Vec z; bed(S.e, F, z, load); Vec g(N); for (int i = 0; i < N; ++i) g[i] = std::max(0., z[i] - S.e[i]); return g;
+        const double weight = .6; for (int i = 0; i < N; ++i) F[i] += weight * pt[i].ds; Vec z, e = S.e; if (!S.pocket) for (int k : S.ends) for (int d = -1; d < 2; ++d) e[(k + d + N) % N] = S.e[(k + d + N) % N] + STUB; bed(e, F, z, load); Vec g(N); for (int i = 0; i < N; ++i) g[i] = std::max(0., z[i] - S.e[i]); return g;
     }
     // Leave it overnight. The bond at each station needs a thin line and glue that was still wet when the clamp came down.
     bool close(int f) { auto& S = side[f]; if (S.glued || S.clock < 0 || S.clamp.size() < 4) return false; S.gap = press(f); S.bond.assign(N, 1);
@@ -92,7 +96,8 @@ public:
         for (int i = 0; i < 4; ++i) { double hw = 0; const auto& o = outline(); for (size_t k = 0; k < o.size(); k += 2) if (std::fabs(o[k + 1] - ys[i]) < .004) hw = std::max(hw, std::fabs(o[k])); hw -= .009; Vec h(60); for (int k = 0; k < 60; ++k) h[k] = .013 * (std::pow(std::clamp((1 - std::fabs(2 * (k + .5) / 60 - 1)) / .2, 0., 1.), .8) * .84 + .16); p.braces.push_back({"back brace", -hw, ys[i], hw, ys[i], .008, h, .013}); }
         return p;
     }
-    struct Voice { Vec f, rad, loss, back; double air = 0, top = 0; };       // each note: pitch, how strongly it speaks when tapped at the bridge, loss factor, the back's share of the motion. top is the strongest one under 300 Hz
+    struct Voice { Vec f, rad, loss, back; double air = 0, top = 0; };       // each note: pitch, how strongly it speaks when tapped at the bridge, loss factor, the back's share of the motion.
+    // top: the top's own main note. With the box closed it is found with the back held still, because a free back shares the motion over several notes and none of them is the top's alone
     static constexpr int MT = 8, MB = 6;
     // An arched plate can only bow if its rim spreads. 3D FEA of the back: 139 Hz with the rim free to spread, 186 Hz with it held (data/fea/back.json).
     // ARCH turns the plate's membrane stiffness into that upper case; a real rim lies between, and HELD takes the middle. ESTIMATE
@@ -107,10 +112,11 @@ public:
         glueEdge(back, 1); back.arch = archOf(back, 4.57); auto b = back.solve(MB); Coupled c; Vec drive; const double S = PI * HOLE_R * HOLE_R, V = volume(); c.k = Air::RHO * Air::C * Air::C / V;
         for (int k = 0; k < MT; ++k) { c.w2.push_back(std::pow(2 * PI * m.freq[k], 2)); c.a.push_back(top.volume(m, k)); drive.push_back(at(top, m, k)); }
         for (int k = 0; k < MB; ++k) { c.w2.push_back(std::pow(2 * PI * b.freq[k], 2)); c.a.push_back(back.volume(b, k)); drive.push_back(0); }
-        c.w2.push_back(1.); c.a.push_back(S / std::sqrt(holeMass())); drive.push_back(0); c.solve(); const int A = MT + MB; double best = 0;
+        c.w2.push_back(1.); c.a.push_back(S / std::sqrt(holeMass())); drive.push_back(0); c.solve(); const int A = MT + MB; const double air2 = c.w2.back(), airA = c.a.back();
+        { Coupled t; for (int k = 0; k < MT; ++k) { t.w2.push_back(c.w2[k]); t.a.push_back(c.a[k]); } t.w2.push_back(air2); t.a.push_back(airA); t.k = c.k; t.solve(); double most = 0; for (size_t n = 1; n < t.x.size(); ++n) { const double q = t.shape((int)n)[0]; if (q * q > most) { most = q * q; v.top = std::sqrt(std::max(0., t.x[n])) / (2 * PI); } } }
         for (size_t n = 0; n < c.x.size(); ++n) { const double f = std::sqrt(std::max(0., c.x[n])) / (2 * PI); if (f < 20) continue; Vec q = c.shape((int)n); double push = 0, flow = 0, eb = 0; for (size_t i = 0; i < q.size(); ++i) { push += drive[i] * q[i]; flow += c.a[i] * q[i]; if ((int)i >= MT && (int)i < A) eb += q[i] * q[i]; }
             v.f.push_back(f); v.rad.push_back(std::fabs(push * flow) * std::pow(f / 200, 2)); v.loss.push_back(.022 + .02 * q[A] * q[A]); v.back.push_back(eb);
-            if (!v.air) v.air = f; else if (f < 300 && v.rad.back() > best) { best = v.rad.back(); v.top = f; } }
+            if (!v.air) v.air = f; }
         return v;
     }
     // Sound pressure against pitch for the same tap at every pitch, peak 1. rad already holds (f / 200)^2, so it is taken out again
@@ -130,9 +136,10 @@ public:
             if (S.glued && q.wave > 5e-4) { snprintf(t, sizeof t, "The %s was glued to an edge that waves by %.1f mm.", nm[f], q.wave * 1e3); r.push_back({1, t, "The clamps bent the plate to follow it, so it is under strain before a string goes on.", "The dish makes the edge fit the plate. Clamps only hide a bad fit.", -1}); }
             if (!S.glued) continue; int bad = 0; double worst = 0, late = 0; for (int i = 0; i < N; ++i) { bad += S.bond[i] < .5; worst = std::max(worst, S.gap[i]); } for (double w : S.when) late = std::max(late, w);
             if (std::fabs(S.offset) > .5e-3) { snprintf(t, sizeof t, "The %s slid %.1f mm off the centreline.", nm[f], std::fabs(S.offset) * 1e3); r.push_back({f ? 1 : 2, t, "Wet glue is slippery, and the first clamp pushes the plate sideways. A top glued off-line sends the strings toward one edge of the neck.", "Drill two small locating pins through the plate into the blocks before the glue goes on.", -1}); }
-            if (held(f) < .97 && bad && worst > GAP_OK) { snprintf(t, sizeof t, "There is a gap of %.2f mm under the %s, and %.0f%% of the edge is not holding.", worst * 1e3, nm[f], 100 * (1 - held(f))); r.push_back({2, t, "The rim was low there and no clamp was near enough to pull the plate down. Glue does not fill gaps with strength.", "Sand until the chalk is gone all round, then space the clamps closer.", -1}); }
+            const bool prop = !S.pocket && !S.ends.empty(); if (prop) { snprintf(t, sizeof t, "The %s sits on its brace ends, %.1f mm off the rim.", nm[f], worst * 1e3); r.push_back({2, t, "Each brace is still 2.5 mm high where it crosses the lining. It props the plate up, and clamping there bends or cracks it.", "Dry-fit the plate, mark every brace end on the lining, and cut a pocket for each with a 6 mm chisel.", -1}); }
+            if (!prop && held(f) < .97 && bad && worst > GAP_OK) { snprintf(t, sizeof t, "There is a gap of %.2f mm under the %s, and %.0f%% of the edge is not holding.", worst * 1e3, nm[f], 100 * (1 - held(f))); r.push_back({2, t, "The rim was low there and no clamp was near enough to pull the plate down. Glue does not fill gaps with strength.", "Sand until the chalk is gone all round, then space the clamps closer.", -1}); }
             if (bad && late > OPEN_MIN + 1) { snprintf(t, sizeof t, "The last clamp went on after %.0f minutes.", late); r.push_back({2, t, "The glue had already skinned over. It still squeezes out, but it no longer wets the wood on the other side.", "Rehearse dry: put every clamp on once, lay them out in order, and only then open the glue.", -1}); } }
-        std::sort(r.begin(), r.end(), [](const Advice& a, const Advice& b) { return a.severity > b.severity; }); return r;
+        std::stable_sort(r.begin(), r.end(), [](const Advice& a, const Advice& b) { return a.severity > b.severity; }); return r;
     }
     Bench::Grade grade(const Voice* v) const {
         std::vector<std::pair<std::string, bool>> c; const bool done = side[0].glued && side[1].glued; c.push_back({"Top and back both glued", done});

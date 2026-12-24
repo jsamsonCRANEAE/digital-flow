@@ -675,7 +675,7 @@
     "fail": ""
    },
    {
-    "do": "Chalk the linings. Sand rim and linings together in the 7.6 m dish on the top edge and the 4.6 m dish on the back edge.",
+    "do": "Chalk the linings. Sand rim and linings together in the 7.6 m dish on the top edge and the 4.6 m dish on the back edge. The back edge can also wait until the top is glued on.",
     "tools": [
      "radius_dish",
      "sandpaper"
@@ -827,7 +827,7 @@
     "fail": "Gap too small: take wood off the heel at the cap end. Too large: take it off at the top edge. Equal strokes on both cheeks."
    },
    {
-    "do": "Slot the fretboard from the table in docs/PLAN.md: slots 0.55-0.58 mm wide, 1.8 mm deep below the curved face. Radius it to 406 mm and glue it on.",
+    "do": "Slot the fretboard while it is flat, from the table in docs/PLAN.md: slots 0.55-0.58 mm wide, 2.4 mm deep at the nut rising to 2.9 mm at fret 20. Then radius it to 406 mm, which takes 0.6-1.1 mm off the edges and leaves the 1.8 mm the fret tang needs. Glue it on.",
     "tools": [
      "fret_saw",
      "radius_block",
@@ -863,7 +863,7 @@
     "fail": ""
    },
    {
-    "do": "Set the truss rod neutral and true the board with the radius block. Press or tap in the frets, then level, crown and polish.",
+    "do": "Set the truss rod neutral and true the board with the radius block. Bend the fretwire a little tighter than the board, to about 350 mm radius, so its ends press down first. Press or tap in the frets, ends before the middle, then level, crown and polish.",
     "tools": [
      "radius_block",
      "fret_hammer",

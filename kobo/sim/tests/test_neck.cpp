@@ -43,5 +43,12 @@ int main() {
         Neck c = k; c.slot[3] += 1e-3; const double d = c.cents(c.stringUp(), 4, 3) - k.cents(o, 4, 3); printf("slot 3 off by 1 mm: %.1f cents\n", d); CHECK(std::fabs(d - 3.2) < .4);
         Neck lo = k; lo.gap0 -= .004; const auto p = lo.stringUp(); printf("neck angle 4 mm low: action %.1f mm on the sixth with the saddle at its limit\n", p.action[0] * 1e3); CHECK(p.action[0] > .0034); CHECK(p.stand[0] < .00251); Neck fl = k; for (int i = 0; i < 12; ++i) fl.level(1, 1e-5); CHECK(std::fabs(fl.cents(fl.stringUp(), 2, 5)) > std::fabs(k.cents(o, 2, 5)) + .5);
     }
+    {   // found by the luthier review: slot depth on a flat board, the saddle inside its slot, nut clearance, rod limits, how low a fret may go
+        const double d1 = Neck::slotGoal(1) * 1e3, d20 = Neck::slotGoal(20) * 1e3; printf("saw %.2f mm deep at fret 1, %.2f at fret 20\n", d1, d20); CHECK(d1 > 2.38 && d1 < 2.5); CHECK(d20 > 2.8 && d20 < 2.92);
+        Neck k = good(2); k.rod = .5; const auto o = k.stringUp(); for (int i = 0; i < 6; ++i) { const double front = 3.6 - .48 * i, c = o.comp[i] * 1e3, room1 = o.nut[i] + (o.saddle[i] - o.nut[i]) * Neck::fretAt(1) / SCALE - o.z[3 + (i < 2 ? 0 : i < 4 ? 1 : 2)]; printf("string %d: saddle %.2f mm behind the scale line, slot %.1f to %.1f, clears fret 1 by %.2f mm, fret 12 %.1f cents\n", 6 - i, c, front, front + 3.2, room1 * 1e3, k.cents(o, i, 12)); CHECK(c > front && c < front + 3.2); CHECK(std::fabs(k.cents(o, i, 12)) < 2); CHECK(std::fabs(room1 * 1e3 - (.5 - .05 * i)) < .05); }
+        CHECK(o.comp[4] > o.comp[3]);                                       // the plain second string needs more setback than the wound third, as on every compensated saddle
+        CHECK(!says(k, "truss rod") && !says(k, "backwards")); Neck t = k; t.rod = 1.5; CHECK(says(t, "truss rod")); CHECK(t.grade().level < 3); Neck b = k; b.rod = 2; CHECK(b.stringUp().relief < 0);
+        int hit = 0; for (unsigned s = 1; s <= 12; ++s) { Neck q(s); q.sawRest(false); for (int i = 1; i <= 20; ++i) { q.start(i); for (double& v : q.proud[i]) v = 0; } q.ink(); for (int i = 0; i < 400 && q.inkLeft(); ++i) q.level(i % 3, 6e-6); hit += says(q, "crown left"); } printf("levelled until the ink was gone: %d of 12 untrued boards warned about a low fret\n", hit); CHECK(hit <= 2);
+    }
     printf("%d of %d checks passed\n", n - bad, n); return bad;
 }

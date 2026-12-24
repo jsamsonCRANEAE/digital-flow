@@ -35,14 +35,19 @@ int main() {
     {   // closing the box splits the top's one note in two, with the air below and the top pushed up
         Bench t("sitka_spruce"); t.plate.setThickness(.0029); t.brace("x"); Body b(7); for (int f = 0; f < 2; ++f) { for (int l = 0; l < 60 && b.chalkLeft(f) > 0; ++l) walk(b, f, 1); b.pin(f); ring(b, f, 30); b.spread(f); ring(b, f, 30); b.close(f); }
         Plate back = Body::backPlate(W("east_indian_rosewood")); const auto open = b.voice(t.plate, back, 1), shut = b.voice(t.plate, back, 2); const auto two = t.boxPeaks();
-        printf("open back: top %.0f Hz. Closed: air %.0f, top %.0f, strongest near the bridge (rigid-back sketch %.0f and %.0f). Volume %.1f l\n", open.top, shut.air, shut.top, two[0], two[1], b.volume() * 1e3);
+        printf("open back: top %.0f Hz. Closed: air %.0f, top with the back held still %.0f (one-note sketch %.0f and %.0f). Volume %.1f l\n", open.top, shut.air, shut.top, two[0], two[1], b.volume() * 1e3);
         CHECK(shut.air < helmholtz(b.volume())); CHECK(shut.air > 80 && shut.air < 120); CHECK(shut.top > open.top); CHECK(shut.top > 180 && shut.top < 300); CHECK(std::fabs(b.volume() - BOX_VOLUME) < .06 * BOX_VOLUME); CHECK(shut.air < two[0] && shut.air > .8 * two[0]);
         Body deep = b; deep.trim = .02; const auto low = deep.voice(t.plate, back, 2); printf("20 mm deeper: air %.0f Hz\n", low.air); CHECK(low.air < shut.air - 2);
         Body leak = b; for (int i = 0; i < 80; ++i) leak.side[0].bond[i] = 0; const auto lk = leak.voice(t.plate, back, 1); printf("a third of the top unglued: %.0f Hz on the rim\n", lk.top); CHECK(lk.top < open.top - 5);
         auto s = Body::knock(shut); float m = 0; for (float v : s) { CHECK(std::isfinite(v)); m = std::max(m, std::fabs(v)); if (!std::isfinite(v)) break; } CHECK(m > .8 && m < .9); auto g = b.grade(&shut); for (auto& c : g.checks) printf("  %s: %d\n", c.first.c_str(), c.second); CHECK(g.level >= 2);
         // the back's own notes against 3D finite elements (data/fea/back.json): flat on a firm edge, then arched with an edge that cannot spread
         Plate p = back; p.rim = 1e7; p.rimRot = 0; const double fe[4] = {139.8, 203.2, 245.4, 343.2}; auto m2 = p.solve(4); for (int i = 0; i < 4; ++i) { printf("  back %d: %.0f Hz, FEA %.0f\n", i + 1, m2.freq[i], fe[i]); CHECK(std::fabs(m2.freq[i] / fe[i] - 1) < .09); } p.arch = Body::archOf(p, 4.57, 1); printf("  arched, held: %.0f Hz, FEA 186\n", p.solve(1).freq[0]); CHECK(std::fabs(p.solve(1).freq[0] / 186.4 - 1) < .08);
-        Plate wb = t.plate; Body::addBridge(wb); const auto br = b.voice(wb, back, 2); printf("  with the bridge on: air %.0f, strongest %.0f Hz\n", br.air, br.top); CHECK(br.top < shut.top);
+        Plate wb = t.plate; Body::addBridge(wb); const auto br = b.voice(wb, back, 2); printf("  with the bridge on: air %.0f, top with the back held still %.0f Hz\n", br.air, br.top); CHECK(br.top < shut.top);
+        Plate thin = t.plate; for (auto& r : thin.braces) for (double& h : r.h) h *= .65; const auto lo = b.voice(thin, back, 2); printf("braces cut to 65%%: %.0f Hz, was %.0f\n", lo.top, shut.top); CHECK(lo.top < shut.top - 15);       // carving still matters once the box is closed
+    }
+    {   // brace ends hold the plate off the rim until each has its pocket
+        Bench t("sitka_spruce"); t.plate.setThickness(.0029); t.brace("x"); for (int f = 0; f < 2; ++f) { Body b(3), g(3); for (Body* q : {&b, &g}) { q->land(f, f ? Body::backPlate(W("east_indian_rosewood")) : t.plate); for (int l = 0; l < 60 && q->chalkLeft(f) > 0; ++l) walk(*q, f, 1); } g.cutPockets(f); printf("%s: %d brace ends land on the lining\n", f ? "back" : "top", (int)b.side[f].ends.size()); CHECK(b.side[f].ends.size() >= (f ? 8u : 4u));
+            for (Body* q : {&b, &g}) { q->pin(f); ring(*q, f, 28); q->spread(f); ring(*q, f, 28); q->close(f); } printf("  no pockets: holds %.0f%%. Pockets: %.0f%%\n", 100 * b.held(f), 100 * g.held(f)); CHECK(b.held(f) < .85); CHECK(g.held(f) > .97); bool said = false; for (auto& a : b.mentor()) said |= a.what.find("brace ends") != std::string::npos; CHECK(said); for (auto& a : g.mentor()) CHECK(a.what.find("brace ends") == std::string::npos); }
     }
     printf("%d of %d checks passed\n", n - bad, n); return bad;
 }

@@ -110,6 +110,7 @@ input[type=range] { accent-color: var(--shu); width: 150px; height: 28px; }
 
 @media (max-width: 1240px) { #tray { max-width: min(760px, calc(100vw - 260px)); } #mentor { bottom: calc(var(--tray, 180px) + 14px); } }
 @media (max-width: 1080px) { #slip { width: 220px; } }
+@media (min-width: 960px) and (max-height: 760px) { #slip { max-height: calc(100vh - 146px); } #tray { max-width: min(760px, calc(100vw - 510px)); } }
 @media (max-width: 800px) {
   #neck, #neck button { height: 62px; } #neck button { font-size: 18px; border-right-width: 2px; } #neck button span { margin-top: -24px; } #neck button small { display: none; } #neck span i { display: none; } #neck > b { top: 52px; width: 8px; height: 8px; margin: -4px; }
   #where { top: 60px; font-size: 14px; white-space: nowrap; } #where b { font-size: 16px; }
