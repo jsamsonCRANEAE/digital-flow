@@ -1,0 +1,426 @@
+{
+ "plant": "Toyota Motor Manufacturing, Kentucky (Georgetown)",
+ "as_of": "2002",
+ "classes": {
+  "documented": "a source says it",
+  "worked_out": "follows from measurements or sources; the reason is given",
+  "estimated": "not public; has to be designed"
+ },
+ "sources": {
+  "permit": {
+   "title": "Air quality permit V-20-026 R3 (proposed), Toyota Motor Manufacturing, Kentucky, Inc.",
+   "by": "Kentucky Division for Air Quality, hosted by the US EPA",
+   "date": "2025-02",
+   "url": "https://www.epa.gov/system/files/documents/2025-02/permit-v-20-026-r3-proposed.pdf"
+  },
+  "basis": {
+   "title": "Statement of basis for permit V-20-026 R3",
+   "by": "Kentucky Division for Air Quality, hosted by the US EPA",
+   "date": "2025-02-04",
+   "url": "https://www.epa.gov/system/files/documents/2025-02/statement-of-basis-and-summary.pdf"
+  },
+  "gardner": {
+   "title": "Painting with Water at Toyota",
+   "by": "Gardner Business Media",
+   "date": "2002-03-01",
+   "url": "https://www.gardnerweb.com/articles/painting-with-water-at-toyota"
+  },
+  "wards": {
+   "title": "Toyota adopts new flexible assembly system",
+   "by": "WardsAuto",
+   "date": "2002-11-01",
+   "url": "https://www.wardsauto.com/news/archive-wards-toyota-adopts-new-flexible-assembly-system/765829/"
+  },
+  "photo": {
+   "title": "Toyota Sienna minivan introduced, 1997 (photo by M. A. Pember)",
+   "by": "Kentucky Photo Archive / Lexington Herald-Leader",
+   "date": "1997-08-11",
+   "url": "https://www.kyphotoarchive.com/2017/10/12/toyota-sienna-minivan-introduced-1997/"
+  },
+  "build87": {
+   "title": "Toyota plant construction, 1987 (aerial photo)",
+   "by": "Kentucky Photo Archive / Lexington Herald-Leader",
+   "date": "1987-05-21",
+   "url": "https://www.kyphotoarchive.com/2016/06/13/toyota-plant-construction-1987/"
+  },
+  "scan": {
+   "title": "KyFromAbove Phase 1 laser scan, tiles N075-N077 E298-E299",
+   "by": "Commonwealth of Kentucky",
+   "date": "files made 2014-08; flight date not in the files",
+   "url": "https://kyfromabove.s3.us-west-2.amazonaws.com/elevation/PointCloud/Phase1/"
+  },
+  "aerial": {
+   "title": "KyFromAbove Phase 1 aerial photo, 1 ft per pixel",
+   "by": "Commonwealth of Kentucky",
+   "date": "2012",
+   "url": "https://kyfromabove.s3.us-west-2.amazonaws.com/imagery/orthos/Phase1/KY_KYAPED_2012_1FT/"
+  },
+  "landsat": {
+   "title": "Landsat 5 and 7 scenes, 1988-10 to 2002-08",
+   "by": "USGS / NASA, Google public archive",
+   "date": "1988-2002",
+   "url": "https://storage.googleapis.com/gcp-public-data-landsat/"
+  }
+ },
+ "buildings": {
+  "assembly2": {
+   "name": "Assembly 2 (Building 3000)",
+   "floor_area_m2": 92811,
+   "across_m": 273.0,
+   "along_m": 434.5,
+   "roof_height_m": 10.3,
+   "highest_part_m": 10.3,
+   "pieces": 7
+  },
+  "link": {
+   "name": "Link hall between Plant 2 and the body shop",
+   "floor_area_m2": 6173,
+   "across_m": 152.5,
+   "along_m": 81.0,
+   "roof_height_m": 11.4,
+   "highest_part_m": 14.9,
+   "pieces": 8
+  },
+  "paint2": {
+   "name": "Paint 2 (Building 2000)",
+   "floor_area_m2": 58430,
+   "across_m": 154.5,
+   "along_m": 481.0,
+   "roof_height_m": 11.4,
+   "highest_part_m": 20.5,
+   "pieces": 26
+  },
+  "plastics": {
+   "name": "Plastics (Buildings 400 and 400A)",
+   "floor_area_m2": 44831,
+   "across_m": 171.0,
+   "along_m": 367.5,
+   "roof_height_m": 11.5,
+   "highest_part_m": 21.1,
+   "pieces": 62
+  },
+  "paint1": {
+   "name": "Paint 1 of the time (since replaced)",
+   "floor_area_m2": 59843,
+   "across_m": 156.0,
+   "along_m": 457.0,
+   "roof_height_m": 11.3,
+   "highest_part_m": 20.4,
+   "pieces": 71
+  },
+  "assembly1": {
+   "name": "Assembly 1 (Building 300)",
+   "floor_area_m2": 110198,
+   "across_m": 222.0,
+   "along_m": 630.5,
+   "roof_height_m": 10.4,
+   "highest_part_m": 15.2,
+   "pieces": 29
+  },
+  "body": {
+   "name": "Body weld shop (Buildings 100 and 100A)",
+   "floor_area_m2": 97870,
+   "across_m": 418.5,
+   "along_m": 270.0,
+   "roof_height_m": 10.7,
+   "highest_part_m": 12.6,
+   "pieces": 61
+  },
+  "stamping": {
+   "name": "Stamping (tall south part of Buildings 100 and 100A)",
+   "floor_area_m2": 67326,
+   "across_m": 371.0,
+   "along_m": 214.0,
+   "roof_height_m": 18.0,
+   "highest_part_m": 18.0,
+   "pieces": 18
+  },
+  "powertrain": {
+   "name": "Powertrain (Building 800)",
+   "floor_area_m2": 108398,
+   "across_m": 248.5,
+   "along_m": 500.5,
+   "roof_height_m": 9.3,
+   "highest_part_m": 15.3,
+   "pieces": 67
+  }
+ },
+ "facts": [
+  {
+   "shop": "site",
+   "fact": "A new Sienna rolled down the Georgetown assembly line on 11 August 1997.",
+   "cls": "documented",
+   "src": [
+    "photo"
+   ]
+  },
+  {
+   "shop": "site",
+   "fact": "Assembly 1 is Building 300, begun 17 July 1986. Assembly 2 is Building 3000 and Paint 2 is Building 2000, both begun 22 March 1991. Body operations are in Buildings 100, 100A and 400, plastics in 400 and 400A, powertrain in 800.",
+   "cls": "documented",
+   "src": [
+    "permit"
+   ]
+  },
+  {
+   "shop": "site",
+   "fact": "The two western halls are Assembly 2 (north) and Paint 2 (south).",
+   "cls": "worked out",
+   "src": [
+    "landsat",
+    "permit",
+    "scan"
+   ],
+   "why": "Bare ground on 2 October 1990, building work in 1991 and 1992, roofs by 19 May 1993, matching the March 1991 start in the permit. The southern hall has the tall, stack-covered section of a paint shop; the northern one has the truck docks."
+  },
+  {
+   "shop": "site",
+   "fact": "In August 2002 every main hall stood as it does in the 2012 photo. The two large warehouses at the south end did not exist yet.",
+   "cls": "worked out",
+   "src": [
+    "landsat",
+    "aerial"
+   ],
+   "why": "Compared by eye at 15 m per pixel, so small additions between 2002 and 2012 could be missed."
+  },
+  {
+   "shop": "site",
+   "fact": "In August 2002 only the roofs of Assembly 1 and its paint shop were white. All others were grey.",
+   "cls": "worked out",
+   "src": [
+    "landsat"
+   ],
+   "why": "Brightness of the roofs on 8 August 2002."
+  },
+  {
+   "shop": "site",
+   "fact": "A third line was added to Assembly 2, Paint 2, body and plastics from March 2014, and Paint 1 was rebuilt as Building 250 in 2016. None of that belongs in a 2002 plant.",
+   "cls": "documented",
+   "src": [
+    "permit"
+   ]
+  },
+  {
+   "shop": "site",
+   "fact": "The mid-north building is plastics, and the building against Assembly 1 is the Paint 1 of 2002.",
+   "cls": "worked out",
+   "src": [
+    "permit",
+    "scan",
+    "build87"
+   ],
+   "why": "By elimination: the remaining buildings with booth sections on the roof."
+  },
+  {
+   "shop": "structure",
+   "fact": "Roof monitors on Assembly 2 repeat every 19.58 m (+/- 0.02) along the hall: all 39 of 39 fit. Paint 2 gives 19.59 m, the body shop 19.70 m across.",
+   "cls": "worked out",
+   "src": [
+    "scan"
+   ],
+   "why": "Best-fit spacing of the measured monitors. Taken as the column bay along the hall."
+  },
+  {
+   "shop": "structure",
+   "fact": "Column spacing across the halls.",
+   "cls": "estimated",
+   "src": [
+    "scan"
+   ],
+   "why": "Two rows of monitors stand about 101 m apart on Assembly 2, but the columns between them do not show on the roof."
+  },
+  {
+   "shop": "body",
+   "fact": "In 2002 the older flexible body line (in place since 1985) held each body on three pallets that gripped both sides and the roof from outside. Georgetown ran a rotation of 50 pallets.",
+   "cls": "documented",
+   "src": [
+    "wards"
+   ]
+  },
+  {
+   "shop": "body",
+   "fact": "The new global body line uses one pallet that holds the panels from inside. Plant 1 was fully converted by November 2002; Plant 2 was still being refitted.",
+   "cls": "documented",
+   "src": [
+    "wards"
+   ]
+  },
+  {
+   "shop": "body",
+   "fact": "A 2003 Sienna was most likely welded on the older line, among the last bodies made that way here.",
+   "cls": "worked out",
+   "src": [
+    "wards",
+    "gardner"
+   ],
+   "why": "Siennas went through Plant 2, and Wards does not list the Sienna among the models for the refitted Plant 2. No source says it outright."
+  },
+  {
+   "shop": "body",
+   "fact": "Robots in the body shop rose from about 250 to some 350 with the change.",
+   "cls": "documented",
+   "src": [
+    "wards"
+   ]
+  },
+  {
+   "shop": "body",
+   "fact": "The body shop used arc and spot welding, laser welding in stamping, brazing, grinding and finishing, and sealer with pre-cure ovens.",
+   "cls": "documented",
+   "src": [
+    "permit"
+   ]
+  },
+  {
+   "shop": "paint",
+   "fact": "Paint 2 ran Camrys and Siennas on the same line, about 500 per shift on two shifts, in March 2002.",
+   "cls": "documented",
+   "src": [
+    "gardner"
+   ]
+  },
+  {
+   "shop": "paint",
+   "fact": "Thirteen steps from bare body to painted body, about 10 hours in all, ending with cavity wax.",
+   "cls": "documented",
+   "src": [
+    "gardner"
+   ]
+  },
+  {
+   "shop": "paint",
+   "fact": "Order of the shop: phosphate, electrodeposition with rinse and dip tanks, dry sanding and oven, metal finishing, sealer and underbody coating with oven, primer with oven, wet sanding, masking, colour and clear coat with oven, inspection, blackout, wax, repair deck.",
+   "cls": "worked out",
+   "src": [
+    "permit",
+    "gardner"
+   ],
+   "why": "The permit lists units F01 to F18 in roughly this order; the article gives the ends and the masking step."
+  },
+  {
+   "shop": "paint",
+   "fact": "Primed and masked bodies roll on dollies into a staging area. A magnetic plate under each dolly tells the computer the colour, and the computer sends it down one of four tracks to the colour booths.",
+   "cls": "documented",
+   "src": [
+    "gardner"
+   ]
+  },
+  {
+   "shop": "paint",
+   "fact": "Three colour and clear coat lines; the Sienna used two. Colour takes 150 seconds on a Sienna and 118 on a Camry.",
+   "cls": "documented",
+   "src": [
+    "gardner"
+   ]
+  },
+  {
+   "shop": "paint",
+   "fact": "The current permit lists only colour lines A and B from 1991, and a line C from 2014. The third line of 2002 is not explained by it.",
+   "cls": "documented",
+   "src": [
+    "permit",
+    "gardner"
+   ],
+   "why": "The two sources disagree. The 2002 article is used for a 2002 plant."
+  },
+  {
+   "shop": "paint",
+   "fact": "Colour coat was water-based; primer and clear coat were solvent-based. Lines were flushed after two bodies of a colour, clear coat after 14.",
+   "cls": "documented",
+   "src": [
+    "gardner"
+   ]
+  },
+  {
+   "shop": "paint",
+   "fact": "Booth air was held at 72 percent humidity, within 3 percent.",
+   "cls": "documented",
+   "src": [
+    "gardner"
+   ]
+  },
+  {
+   "shop": "paint",
+   "fact": "The automatic wet sanding machine of 1994 had been switched off; bodies were sanded and wiped by hand.",
+   "cls": "documented",
+   "src": [
+    "gardner"
+   ]
+  },
+  {
+   "shop": "paint",
+   "fact": "A two-tone masking booth has been part of Paint 2 since 1991. A red over tan Sienna would have needed that step.",
+   "cls": "worked out",
+   "src": [
+    "permit"
+   ],
+   "why": "The booth is documented. That this van used it follows from its two colours."
+  },
+  {
+   "shop": "assembly",
+   "fact": "Siennas were assembled in Assembly 2.",
+   "cls": "worked out",
+   "src": [
+    "gardner",
+    "permit"
+   ],
+   "why": "Paint 2 painted them, and Paint 2 feeds the hall beside it. No source names the hall."
+  },
+  {
+   "shop": "assembly",
+   "fact": "Assembly work included glass with primer and sealer, engine and chassis fitting, trim, wax, adhesives, and filling of washer fluid, brake fluid, antifreeze, steering fluid, transmission fluid, refrigerant and fuel.",
+   "cls": "documented",
+   "src": [
+    "permit"
+   ]
+  },
+  {
+   "shop": "assembly",
+   "fact": "Tests at the end of Assembly 2: line-off, functional inspection, vibration, toe and steering, roller, brake and flutter, emissions, and underbody.",
+   "cls": "documented",
+   "src": [
+    "permit"
+   ]
+  },
+  {
+   "shop": "assembly",
+   "fact": "One body about every 58 seconds.",
+   "cls": "worked out",
+   "src": [
+    "gardner"
+   ],
+   "why": "500 bodies per shift over an 8-hour shift. The shift length is assumed."
+  },
+  {
+   "shop": "assembly",
+   "fact": "Look of the line in August 1997: grey tread-plate deck with a green centre strip, rows of tube lights along both sides and above, round white air ducts, light-painted roof trusses, yellow guards.",
+   "cls": "documented",
+   "src": [
+    "photo"
+   ]
+  },
+  {
+   "shop": "assembly",
+   "fact": "Number, spacing and tasks of the stations.",
+   "cls": "estimated",
+   "src": [],
+   "why": "Not public. Has to be designed from the hall size and the pace."
+  },
+  {
+   "shop": "powertrain",
+   "fact": "Building 800 machined and assembled four-cylinder and V6 engines: cutting, honing, grinding, quenching and washing lines dated 1988 to 1999, then test cells.",
+   "cls": "documented",
+   "src": [
+    "permit"
+   ]
+  },
+  {
+   "shop": "plastics",
+   "fact": "Plastics moulded parts, foamed parts and painted bumpers. Its intake manifold assembly dates from August 1999.",
+   "cls": "documented",
+   "src": [
+    "permit"
+   ]
+  }
+ ]
+}

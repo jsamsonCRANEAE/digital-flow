@@ -120,6 +120,8 @@ In the `.blend`, select the `CONTROLS` empty. Its custom properties (`explode`, 
 
 Everything on the line follows from one clock (`web/js/factory.js`), so it can be slowed, stopped or joined at any moment. The tests check that no part ever jumps, that vans never touch, that robots reach what they hold, and that the whole scene is drawn in fewer than 90 draw calls.
 
+**The real plant.** The full factory copies the plant that built this van: Toyota's in Georgetown, Kentucky, as it stood in late 2002. `data/factory/shell.json` holds its walls, roofs, rooftop units and fans, measured from Kentucky's public laser scan. `data/factory/plant.json` lists what is known about the shops, each fact with its source and marked documented, worked out or estimated. `data/factory/BUILD_SHEET.md` turns that into a plan and names what is not public. `python blender/plant.py OUT.png` draws the plant, `blender/plant_scan` holds the scripts that measured it, and `python3 -B tests/test_plant.py` checks the data.
+
 **The look for the full factory in Unreal** (owner's choice): the van, its inner parts and the machines in very subtle blocks, inside a realistic building. The garage workshop stays fully realistic. `python blender/blocks.py look OUT.png 0.01` draws one station with blocks of 1 cm; the last number sets the size.
 
 The stations follow the usual order in a car plant: pressing, welding, paint, assembly, testing. They are not a survey of the plant that built this van, and the machines are drawn freely.
