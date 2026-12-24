@@ -5,7 +5,7 @@ import lib from './lib.mo?raw';
 
 /** Loading and running Rumoca, the Modelica compiler and solver this page borrows. Nothing is fetched until it is asked for. */
 export interface PartList { version: string; engine: Piece; waves: Piece }
-interface Piece { bytes: number; sha256: string; parts: string[] }
+interface Piece { file: string; bytes: number; sha256: string }
 export type Progress = (done: number, total: number) => void;
 
 export const LIB = lib;
@@ -33,13 +33,11 @@ export const blocked = (): string | null => (typeof WebAssembly !== 'object' ? '
 let list: Promise<PartList> | null = null;
 const parts = () => (list ??= fetch('phys/parts.json').then(r => { if (!r.ok) throw new Error(`The engine's file list was not found (${r.status}).`); return r.json() as Promise<PartList>; }).catch(e => { list = null; throw e; }));
 
-/** Fetches one of the two files in parts, checks nothing went missing on the way, and compiles it. */
+/** Fetches one of the two files, checks nothing went missing on the way, and compiles it. */
 async function fetchModule(which: 'engine' | 'waves', on?: Progress): Promise<WebAssembly.Module> {
   const p = (await parts())[which], out = new Uint8Array(p.bytes); let at = 0;
-  for (const name of p.parts) {
-    const r = await fetch(`phys/${name}`); if (!r.ok || !r.body) throw new Error(`Part of the engine did not arrive (${name}, ${r.status}).`);
-    for (const rd = r.body.getReader(); ;) { const { done, value } = await rd.read(); if (done) break; if (at + value.length > out.length) throw new Error('The engine file is longer than it should be.'); out.set(value, at); at += value.length; on?.(at, p.bytes); }
-  }
+  const r = await fetch(`phys/${p.file}`); if (!r.ok || !r.body) throw new Error(`The engine did not arrive (${p.file}, ${r.status}).`);
+  for (const rd = r.body.getReader(); ;) { const { done, value } = await rd.read(); if (done) break; if (at + value.length > out.length) throw new Error('The engine file is longer than it should be.'); out.set(value, at); at += value.length; on?.(at, p.bytes); }
   if (at !== p.bytes) throw new Error(`The engine file is ${at} bytes and should be ${p.bytes}.`);
   if (globalThis.crypto?.subtle) { const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', out))].map(x => x.toString(16).padStart(2, '0')).join(''); if (h !== p.sha256) throw new Error('The engine file was damaged on the way.'); }
   return WebAssembly.compile(out);

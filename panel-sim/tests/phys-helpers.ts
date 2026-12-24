@@ -1,9 +1,9 @@
-import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { init as hook, initSync } from '@cognipilot/rumoca';
-import { strip } from '../scripts/phys-assets.mjs';
+import { file } from '../scripts/phys-assets.mjs';
 import { maker } from '../src/phys/engine';
 
-/** The engine for tests: the same stripped file the page gets, read from disk. */
-const read = (f: string) => strip(fs.readFileSync(new URL(`../node_modules/@cognipilot/rumoca/${f}`, import.meta.url))) as Uint8Array<ArrayBuffer>;
-export const wavesFile = () => read('rumoca_bind_wasm_diffsol_bg.wasm');
-export function start() { initSync({ module: read('rumoca_bind_wasm_bg.wasm') }); hook(); return maker(); }
+/** The engine for tests: the very files the page gets. */
+const root = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, ''), get = (w: 'engine' | 'waves') => file(root, w) as Uint8Array<ArrayBuffer>;
+export const wavesFile = () => get('waves');
+export function start() { initSync({ module: get('engine') }); hook(); return maker(); }

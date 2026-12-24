@@ -77,7 +77,7 @@ What it does not do: a match says the model was right about these numbers on thi
 
 ### Physics: join machines to the panel
 
-Open the **Physics** tab and load the engine (about 47 MB, once). The panel then drives real machines instead of numbers that stand in for them.
+Open the **Physics** tab and load the engine (about 31 MB, once). The panel then drives real machines instead of numbers that stand in for them.
 
 - **Machines.** A belt conveyor, a pump with its pipe and tank, an air cylinder, a pressure vessel and a heated block. They are picked from the parts in your panel, and every figure can be changed. They stand on the floor beside the bench and move only as the physics says. Try the example "Belt, pump and air cylinder".
 - **Both ways.** Every 5 ms the motor's torque, the valve's opening and the heater's watts go to the machine. Speed, position, pressure and temperature come back to the motor and the sensors. A jammed belt really stalls its motor, and the overload really trips.
@@ -95,7 +95,7 @@ Open the **Physics** tab and load the engine (about 47 MB, once). The panel then
 
 It has **not** been checked against a real machine.
 
-**One change to the engine.** Rumoca makes 20 or so small modules for each machine, and each declares a page of memory of its own. Chrome refuses more after about 120. Here they share one page as they are loaded (`src/phys/lean.ts`). The tests spoil that page before every call and want the same answers to the last bit.
+**Two changes to the engine.** It comes with an editor's language server and code writers. The functions this app does not call are taken out, which brings it from 55 MB to 31 (`scripts/phys-assets.mjs`); what stays is not altered, and the tests run on the very file that ships. Also, Rumoca makes 20 or so small modules for each machine, and each declares a page of memory of its own. Chrome refuses more after about 120. Here they share one page as they are loaded (`src/phys/lean.ts`). The tests spoil that page before every call and want the same answers to the last bit.
 
 **What it does not do**
 
