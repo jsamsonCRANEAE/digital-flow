@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DETAIL, KIND } from './detail.js';
+import { real, ROOF, THIN } from './real.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const A = 'assets/';
@@ -78,14 +79,41 @@ export function addPlace(mesh, M) {
 }
 const GLASS = new Set(['privacy', 'glass', 'lens']);
 
+// What the van hides from the ceiling lamps: under it, behind the bumper, deep in the engine bay. The sides still let light in, more so when it is up on the hoist
+const SHADE = `
+  float open=1.;
+  if(uShade>0.){vec3 wn=normalize(vW)*(gl_FrontFacing?1.:-1.);open=mix(1.,mix(mix(.34,.64,smoothstep(.1,1.0,vO.y)),1.,roof(vO,wn,.30)),uShade);}
+  #ifdef USE_ENVMAP
+  if(THIN>0.)iblIrradiance=iblIrradiance*(1.-THIN*.35)+THIN*.8*getIBLIrradiance(-geometryNormal)*sqrt(max(diffuseColor.rgb,0.));
+  #endif
+  iblIrradiance*=open;radiance*=mix(open,1.,.25);
+  #ifdef USE_CLEARCOAT
+  clearcoatRadiance*=mix(open,1.,.35);
+  #endif`;
+const FLOOR = `
+uniform float uMirror;uniform sampler2D tMirror,tMirrorD;uniform mat4 mMirror;uniform vec4 uMirrorK;`;
+const FLOOR_BAKE = `
+  {float R=.20+.42*uLift,s=roof(vO+vec3(0.,.01,0.),vec3(0.,1.,0.),R);totalEmissiveRadiance*=mix(1.,mix(.34,1.,s),uShade);
+  float a=fb(vP*.7+5.),b=fb(vP*9.);totalEmissiveRadiance*=(.90+.20*a)*(.965+.07*b);}`;
+const FLOOR_SHINE = `
+  if(uMirror>.5){vec4 q=mMirror*vec4(vO,1.);vec2 c=q.xy/q.w,A=vec2(float(textureSize(tMirror,0).y)/float(textureSize(tMirror,0).x),1.);
+    float t=interleavedGradientNoise(gl_FragCoord.xy)*6.2832,ro=material.roughness*material.roughness*.9,far=0.;
+    vec3 wn=normalize((vec4(geometryNormal,0.)*viewMatrix).xyz);c+=vec2(wn.x,wn.z)*.35/max(q.w,.6);
+    for(int i=0;i<5;i++){float a=float(i)*2.39996+t;float z=texture2D(tMirrorD,c+vec2(cos(a),sin(a))*A*ro*.10*sqrt(float(i)/4.)).x;
+      far+=min(uMirrorK.x*uMirrorK.y/(uMirrorK.y-z*(uMirrorK.y-uMirrorK.x))-q.w,6.);}
+    far=max(far/5.,0.);float px=ro*far/(q.w+far)*uMirrorK.z,lod=max(log2(max(px,1.))-1.7,0.);vec3 m=vec3(0.);
+    for(int i=0;i<18;i++){float a=float(i)*2.39996+t*1.7,r=sqrt((float(i)+.5)/18.)*px/float(textureSize(tMirror,0).y);m+=min(textureLod(tMirror,c+vec2(cos(a),sin(a))*A*r,lod).rgb,vec3(9.));}
+    radiance=m/18.;}`;
+
 function weathered(m, k, floor) {
-  const clear = GLASS.has(m.name);
+  const clear = GLASS.has(m.name), thin = THIN[m.name] ?? 0;
   m.userData.kind = k;
   m.onBeforeCompile = s => {
     s.uniforms.uWear = wear;
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${floor ? '' : 'attribute vec3 vp;\n'}varying vec3 vP;\nvarying vec3 vW;`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${floor ? 'vec4 vq=modelMatrix*vec4(position,1.);vP=vec3(vq.x,-vq.z,vq.y);' : 'vP=vp;'}\nvW=mat3(modelMatrix)*normal;`);
-    let f = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;\nvarying vec3 vW;\nuniform float uWear;\n' + (quality.low ? '#define LOW\n' : '') + DETAIL)
+    Object.assign(s.uniforms, real);
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${floor ? '' : 'attribute vec3 vp;\n'}varying vec3 vP;\nvarying vec3 vW;\nvarying vec3 vO;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${floor ? 'vec4 vq=modelMatrix*vec4(position,1.);vP=vec3(vq.x,-vq.z,vq.y);' : 'vP=vp;'}\nvW=mat3(modelMatrix)*normal;\nvO=(modelMatrix*vec4(position,1.)).xyz;`);
+    let f = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;\nvarying vec3 vW;\nvarying vec3 vO;\nuniform float uWear;\n' + (quality.low ? '#define LOW\n' : '') + DETAIL)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat wC=1.;')
       .replace('#include <metalnessmap_fragment>', clear
         ? `#include <metalnessmap_fragment>
@@ -100,9 +128,12 @@ function weathered(m, k, floor) {
     if (!clear && !quality.low) f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           {vec3 g=surfaceSlope(${k}.,vP,length(fwidth(vP))*.7);g=(viewMatrix*vec4(g.x,g.z,-g.y,0.)).xyz;normal=normalize(normal-(g-dot(g,normal)*normal));}`)
       .replace('#include <clearcoat_normal_fragment_begin>', '#ifdef USE_CLEARCOAT\nvec3 clearcoatNormal=normal;\n#endif');
+    if (!quality.low) f = f.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + ROOF + (floor ? FLOOR : ''))
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (floor ? FLOOR_BAKE : ''))
+      .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n' + (floor ? FLOOR_SHINE : SHADE.replace(/THIN/g, thin.toFixed(2))));
     s.fragmentShader = f;
   };
-  m.customProgramCacheKey = () => 'detail-' + k + clear + !!floor;
+  m.customProgramCacheKey = () => 'detail-' + k + clear + !!floor + thin;
   return m;
 }
 
@@ -115,10 +146,30 @@ export function makeMaterials(defs, clean) {
     if (d.coat) { m.clearcoat = 1; m.clearcoatRoughness = .04; }
     if (d.alpha !== undefined) { m.transparent = true; m.opacity = d.alpha; m.depthWrite = d.alpha > .6; }
     if (k === 'orange' || k === 'bulb') { m.emissive.setRGB(...d.c); m.emissiveIntensity = .35; }
-    if (!clean && (KIND[k] || GLASS.has(k))) weathered(m, KIND[k] ?? 0);
+    if (!clean && (KIND[k] || GLASS.has(k) || THIN[k])) weathered(m, KIND[k] ?? 0);
     out[k] = m;
   }
   return out;
+}
+
+// Walls, benches, cabinets and the hoist: the baked picture has their light, this adds what a hand would feel. grain per meter, depth of the grain, blotches, how much the shine varies, bare metal
+const ROOM = { g_wall: [420, .10, .08, .1, 0], g_dado: [420, .08, .12, .3, 0], g_door: [60, .05, .10, .3, 0], g_ceil: [150, .2, .1, .1, 0], g_steel: [420, .05, .16, .5, .8], g_white: [420, .03, .10, .5, 0], g_blue: [160, .035, .14, .6, 0], g_red: [160, .03, .12, .6, 0], g_wood: [90, .14, .30, .4, 0], g_box: [240, .10, .16, .1, 0], g_rubber: [300, .16, .16, .2, 0], g_dark: [420, .08, .16, .4, 0], g_truss: [200, .06, .16, .3, 0], g_yellow: [160, .06, .20, .4, 0] };
+function surface(m, f, deep, blot, shine, metal) {
+  if (metal) { m.metalness = 1; m.color.setScalar(.5 * metal); m.emissiveIntensity *= 1 - .55 * metal; }
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=(modelMatrix*vec4(position,1.)).xyz;');
+    const G = f.toFixed(1), n = v => v.toFixed(3);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;\n' + DETAIL)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        float rA=fb(vO*1.3+2.),rB=fb(vO*14.);roughnessFactor=clamp(roughnessFactor*(1.+${n(shine)}*(rB*.7+rA*.6-.65)*2.),.12,1.);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        float px=length(fwidth(vO));vec3 rg=vg(vO*${G})*${n(deep)}*smoothstep(.9,.2,px*${G})+vg(vO*${n(f * .13)})*${n(deep * .5)}*smoothstep(.9,.2,px*${n(f * .13)});
+        rg=(viewMatrix*vec4(rg,0.)).xyz;vec3 rN=normal;normal=normalize(normal-(rg-dot(rg,normal)*normal));`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        {vec3 sky=normalize((viewMatrix*vec4(.25,.9,.35,0.)).xyz);
+        totalEmissiveRadiance*=(1.-${n(blot)}*.5+${n(blot)}*(rA*.6+rB*.4))*(1.+1.6*dot(normal-rN,sky))*mix(.80,1.,smoothstep(0.,.45,vO.y+rA*.4-.12));}`);
+  };
+  m.customProgramCacheKey = () => 'room' + [f, deep, blot, shine];
 }
 
 // ---- workshop --------------------------------------------------------------------------------------------------
@@ -139,6 +190,7 @@ export async function buildRoom(gltf, jpg) {
       const r = { g_floor: .30, g_dado: .55, g_red: .35, g_blue: .4, g_steel: .45 }[n] ?? .8;
       o.material = new THREE.MeshStandardMaterial({ name: n, color: 0, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 1.5, roughness: r, metalness: 0, envMapIntensity: n === 'g_floor' ? .55 : .35 });
       if (n === 'g_floor') weathered(o.material, KIND.g_floor, true);
+      else if (ROOM[n] && !quality.low) surface(o.material, ...ROOM[n]);
     }
   });
   return g;

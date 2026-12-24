@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { B, fetchBytes, environment, parseModel, buildRoom, wear, quality } from './world.js';
+import { B, Ba, fetchBytes, environment, parseModel, buildRoom, wear, quality } from './world.js';
 import { Van } from './van.js';
 import { Mover } from './move.js';
 import { Look } from './look.js';
@@ -10,6 +10,7 @@ import { Lab } from './lab.js';
 import { Factory } from './factory.js';
 import { STORIES, VIEWS } from './stories.js';
 import SIZES from './sizes.js';
+import { real } from './real.js';
 
 // What stays solid while the timing belt story runs, besides the engine itself
 const BAY = new Set(['alternator', 'ac_compressor', 'ps_pump', 'belt_alt', 'belt_ps', 'starter', 'trans_case', 'battery', 'battery_tray', 'battery_clamp', 'battery_cables', 'fuse_box', 'fuse_box_2', 'airbox', 'intake_hose', 'breather_hose', 'resonator', 'radiator', 'radiator_mounts', 'radiator_cap', 'fan_shroud', 'fan_l', 'fan_r', 'hose_upper', 'hose_lower', 'hose_clamps', 'mount_right', 'mount_bracket', 'mount_upper', 'mount_left', 'bell_cover', 'shaft_bracket', 'mount_front', 'mount_rear', 'water_pump', 'thermostat', 'water_outlet', 'ps_reservoir', 'overflow', 'washer', 'cruise_actuator', 'throttle_cables', 'heater_hoses', 'slim_hose', 'bypass_hose', 'inlet_housing', 'fuel_rail', 'injectors', 'exhaust_manifold_r', 'exhaust_manifold_f', 'af_sensors', 'knock_sensors', 'crank_sensor', 'cam_valves', 'coil_1', 'coil_2', 'coil_3', 'coil_4', 'coil_5', 'coil_6']);
@@ -23,8 +24,8 @@ async function boot() {
   const canvas = $('#view');
   canvas.classList.add('photo');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.toneMapping = THREE.AgXToneMapping;
-  renderer.toneMappingExposure = 1.5;
+  renderer.toneMapping = THREE.CustomToneMapping;
+  renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -69,9 +70,14 @@ async function boot() {
   lamp.position.set(.25, -.2, 0);
   scene.add(camera);
   const mover = new Mover(camera, canvas, van);
-  const look = new Look(renderer, scene, camera, van);
+  const LAMPS = [-2.4, .3, 3, 5.7].flatMap(x => [-2.55, 0, 2.55].map(y => [x, y, 4.665]));
+  const WINDOWS = [...[-4.4, -1.6, 1.2, 4].map(x => [[x + .95, 5.15, 4], 1.9, 1.3, [0, -1, 0]]), ...[1.5, 2.1].map(z => [[-5.56, 0, z], 4.5, .52, [1, 0, 0]])];
+  const slab = [];                                                 // the shop floor itself. It mirrors, so it must not be in its own mirror picture
+  room.traverse(o => { if (o.isMesh && o.material.name === 'g_floor') { o.receiveShadow = true; slab.push(o); } });
+  const look = new Look(renderer, scene, camera, van, { lamps: LAMPS.map(Ba), windows: WINDOWS.map(w => Ba(w[0])), floors: [...slab, floor] });
   look.stage = [room, floor];
-  look.ao = !phone.matches && !touch;
+  look.ao = look.shine = look.glow = !phone.matches && !touch;
+  if (!quality.low) floor.material.opacity = .30;                  // the rest of the shadow is the soft one the floor works out by itself
 
   const app = { van, mover, look, room, floor, sun, renderer, scene, camera, story: null, step: 0, solo: null, wear: 0, paint: 0 };
   let dirty = 3, frames = 0, slow = 0, pr = Math.min(devicePixelRatio || 1, phone.matches ? 1.6 : 2);
@@ -82,8 +88,8 @@ async function boot() {
   const trace = app.trace = new Trace(app);
   app.stage = look.stage;
   const lab = app.lab = new Lab(app), factory = app.factory = new Factory(app);
-  app.lamps = [-2.4, .3, 3, 5.7].flatMap(x => [-2.55, 0, 2.55].map(y => [x, y, 4.665]));
-  app.windows = [...[-4.4, -1.6, 1.2, 4].map(x => [[x + .95, 5.15, 4], 1.9, 1.3, [0, -1, 0]]), ...[1.5, 2.1].map(z => [[-5.56, 0, z], 4.5, .52, [1, 0, 0]])];
+  app.lamps = LAMPS;
+  app.windows = WINDOWS;
   Object.defineProperty(app, 'version', { get: () => `${van.rev} ${shop.rev} ${shop.on} ${app.wear} ${app.paint}` });
 
   app.resize = () => {
@@ -314,8 +320,9 @@ async function boot() {
     if (work || a || b) shop.place();
     if (app.after) app.after();
     if (waiting !== null && !mover.fly && !mover.underVan()) { van.set('lift', waiting); waiting = null; ui.sync(); }
-    if (a || work) renderer.shadowMap.needsUpdate = true;
-    const glow = mover.underVan() ? 2.6 : mover.sit ? .5 : 0;
+    if (a || work) { renderer.shadowMap.needsUpdate = true; real.uLift.value = van.now.lift; sun.shadow.radius = 5 + 2 * van.now.lift; }
+    const p = camera.position, overBay = van.now.hood > .5 && van.now.explode < .1 && p.x < .6 && p.x > -2.4 && Math.abs(p.z) < 1.3 && p.y < 2.6 + van.now.lift;
+    const glow = mover.underVan() ? 2.6 : mover.sit ? .5 : overBay ? .9 : 0;
     if (Math.abs(glow - lamp.intensity) > .01) { lamp.intensity += (glow - lamp.intensity) * Math.min(1, dt * 5); dirty = Math.max(dirty, 2); }
     if (a || b || work || van.running) dirty = Math.max(dirty, 2);
     if (trace.on) { if (trace.frame(dirty > 0 || !!mover.fly, dt)) return; }
@@ -325,7 +332,7 @@ async function boot() {
     app.calls = renderer.info.render.calls;
     frames++;
     // drop resolution if the device cannot keep up
-    if (a || b) { slow = slow * .92 + dt * .08; if (frames > 50 && slow > .042 && pr > .8) { if (look.ao && pr <= 1.2) { look.ao = false; if (ui.tab === 'look') ui.draw(); } else { pr = Math.max(.8, pr * .8); app.resize(); } frames = 0; slow = 0; } }
+    if (a || b) { slow = slow * .92 + dt * .08; if (frames > 50 && slow > .042 && pr > .8) { if (look.shine) { look.shine = false; if (ui.tab === 'look') ui.draw(); } else if (look.ao && pr <= 1.2) { look.ao = false; if (ui.tab === 'look') ui.draw(); } else { pr = Math.max(.8, pr * .8); app.resize(); } frames = 0; slow = 0; } }
   };
   renderer.setAnimationLoop(app.frame);
   $('#load').classList.add('done');

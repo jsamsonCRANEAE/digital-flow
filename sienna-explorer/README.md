@@ -125,6 +125,8 @@ Everything on the line follows from one clock (`web/js/factory.js`), so it can b
 
 **The real plant.** The full factory copies the plant that built this van: Toyota's in Georgetown, Kentucky, as it stood in late 2002. `data/factory/shell.json` holds its walls, roofs, rooftop units and fans, measured from Kentucky's public laser scan. `data/factory/plant.json` lists what is known about the shops, each fact with its source and marked documented, worked out or estimated. `data/factory/BUILD_SHEET.md` turns that into a plan and names what is not public. `python blender/plant.py OUT.png` draws the plant, `blender/plant_scan` holds the scripts that measured it, and `python3 -B tests/test_plant.py` checks the data.
 
+**Realism, by name.** `data/look/REALISM.md` lists twelve light and surface techniques, what each does, and where it is used: the page, the Unreal garage or the factory. In the page they live in `web/js/real.js` (floor mirror, ceiling light blocked by the van, haze) and `web/js/world.js` (surfaces). No effect may hide a part or change its size or place.
+
 **The look for the full factory in Unreal** (owner's choice): the van, its inner parts and the machines in very subtle blocks, inside a realistic building. The garage workshop stays fully realistic. `python blender/blocks.py look OUT.png 0.01` draws one station with blocks of 1 cm; the last number sets the size.
 
 The stations follow the usual order in a car plant: pressing, welding, paint, assembly, testing. They are not a survey of the plant that built this van, and the machines are drawn freely.

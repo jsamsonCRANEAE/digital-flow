@@ -4,6 +4,7 @@ import { STORIES, VIEWS } from './stories.js';
 import { FLUID } from './shop.js';
 import { Trace } from './trace.js';
 import { sound } from './sound.js';
+import { quality } from './world.js';
 
 export const $ = s => document.querySelector(s);
 export function h(tag, at = {}, ...kids) {
@@ -270,7 +271,9 @@ export class UI {
         !lab.on && sw(van.truth, 'Truth colors', 'Shows where each size came from', v => { van.truth = v; van.look(); this.draw(); }),
         look.style === 'photo' && Trace.able(this.app.renderer) ? sw(this.app.trace.on, 'Ray tracing', 'Real light, bounce by bounce. Hold still and it sharpens. Needs a strong graphics chip', v => this.rays(v)) : null,
         this.app.trace.on ? sw(this.app.trace.blur, 'Camera blur', 'Keeps the middle sharp, like a photo lens', v => { this.app.trace.blur = v; this.app.trace.state = 'wait'; }) : null,
-        look.style === 'photo' ? sw(look.ao, 'Soft corner shadows', 'Looks better, runs slower', v => { look.ao = v; this.app.touch(); }) : null),
+        look.style === 'photo' ? sw(look.ao, 'Soft corner shadows', 'Looks better, runs slower', v => { look.ao = v; this.app.touch(); }) : null,
+        look.style === 'photo' && !lab.on && !quality.low ? sw(look.shine, 'Floor reflections', 'The sealed floor mirrors the van. Draws everything twice', v => { look.shine = v; this.app.touch(); }) : null,
+        look.style === 'photo' && !lab.on ? sw(look.glow, 'Lamp glow and haze', 'Bright lamps bloom and the air near them shows. Needs soft corner shadows', v => { look.glow = v; this.app.touch(); }) : null),
       van.truth && !lab.on ? h('div', { class: 'stack' }, h('div', { class: 'key' }, Object.keys(SRC).filter(k => count[k]).flatMap(k => [h('i', { style: 'background:' + SRC_COL[k] }), h('span', {}, SRC[k]), h('b', {}, String(count[k]))])),
         h('p', { class: 'sub' }, 'Measure a part on your own van and enter it on the Parts tab. It turns green here.'),
         h('ul', { class: 'src' }, SOURCES.map(([t, u, n]) => h('li', {}, t + ': ', h('a', { href: u, target: '_blank', rel: 'noopener' }, n))))) : null,

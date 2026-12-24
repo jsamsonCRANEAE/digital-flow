@@ -278,8 +278,12 @@ export class Van {
     const key = amber ? base.uuid + 'n' : base;
     if (!this.hot.has(key)) {
       const m = base.clone();
-      m.onBeforeCompile = base.onBeforeCompile;
-      m.customProgramCacheKey = base.customProgramCacheKey;
+      // the glow follows the edges, where you look along the surface, so the part keeps its own color in the middle
+      m.onBeforeCompile = (s, r) => {
+        base.onBeforeCompile(s, r);
+        s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', 'totalEmissiveRadiance*=.55+6.5*pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.4);\n#include <lights_physical_fragment>');
+      };
+      m.customProgramCacheKey = () => 'rim' + base.customProgramCacheKey();
       m.emissive = new THREE.Color(amber ? '#ff9a1f' : '#ff3b20');
       m.emissiveIntensity = amber ? .16 : .24;
       if (m.transparent) m.opacity = Math.max(m.opacity, .55);

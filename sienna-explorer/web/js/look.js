@@ -4,7 +4,10 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { real, Mirror, Haze } from './real.js';
+import { quality } from './world.js';
 
 const LINES = {
   vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
@@ -53,9 +56,12 @@ void main(){
 }`
 };
 
+export const SEALED = .13;                                          // roughness of the sealed shop floor
+
 export class Look {
-  constructor(renderer, scene, camera, van) {
-    Object.assign(this, { renderer, scene, camera, van, style: 'photo', ao: true, stage: [] });
+  constructor(renderer, scene, camera, van, { lamps, windows, floors }) {
+    Object.assign(this, { renderer, scene, camera, van, style: 'photo', ao: true, shine: true, glow: true, home: scene, floors, stage: [] });
+    this.mirror = new Mirror(renderer);
     this.composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
     this.composer.addPass(this.pass = new RenderPass(scene, camera));
     this.gtao = new GTAOPass(scene, camera, 4, 4);
@@ -67,7 +73,10 @@ export class Look {
       self.scene.traverse(o => { if (o.isMesh && o.visible && o.userData.clear) { o.visible = false; this._visibilityCache.push(o); } });
     };
     this.composer.addPass(this.gtao);
+    this.composer.addPass(this.haze = new Haze(this.gtao.depthTexture, lamps, windows));
+    this.composer.addPass(this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .055, .45, 2.4));
     this.composer.addPass(new OutputPass());
+    this.haze.camera = camera;
     this.idMat = new THREE.ShaderMaterial({
       side: THREE.DoubleSide, uniforms: { id: { value: 0 } },
       vertexShader: 'varying vec3 n;void main(){mat4 m=modelViewMatrix;\n#ifdef USE_INSTANCING\nm=m*instanceMatrix;\n#endif\nn=mat3(m)*normal;gl_Position=projectionMatrix*m*vec4(position,1.);}',
@@ -95,7 +104,7 @@ export class Look {
   aim({ scene, camera, van, stage }) {
     Object.assign(this, { scene, camera, van, stage });
     this.pass.scene = this.gtao.scene = scene;
-    this.pass.camera = this.gtao.camera = camera;
+    this.pass.camera = this.gtao.camera = this.haze.camera = camera;
   }
 
   resize(w, h, pr) {
@@ -103,6 +112,7 @@ export class Look {
     this.renderer.setSize(w, h, false);
     this.composer.setPixelRatio(pr);
     this.composer.setSize(w, h);
+    this.mirror.resize(w * pr, h * pr);
     this.rt.setSize(Math.round(w * pr), Math.round(h * pr));
     this.rtC.setSize(Math.round(w * pr), Math.round(h * pr));
     const u = this.lines.material.uniforms;
@@ -133,8 +143,13 @@ export class Look {
   }
 
   render() {
-    const r = this.renderer;
+    const r = this.renderer, home = this.scene === this.home && this.style === 'photo';
+    real.uShade.value = home ? 1 : 0;                              // the engine bench and the drawing styles get none of the garage's light
+    if (!home) real.uMirror.value = 0;
     if (this.style === 'photo') {
+      if (home && this.shine && !quality.low) this.mirror.render(this.scene, this.camera, this.floors); else real.uMirror.value = 0;
+      for (const f of this.floors) if (f.material.name === 'g_floor') f.material.roughness = real.uMirror.value ? SEALED : .30;      // without the mirror the room is only a coarse picture, so the floor hides it behind a softer sheen
+      this.haze.enabled = this.bloom.enabled = home && this.glow;
       if (this.ao) this.composer.render();
       else r.render(this.scene, this.camera);
       return;

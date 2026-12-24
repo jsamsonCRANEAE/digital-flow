@@ -35,6 +35,22 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     const ht = await p.evaluate(() => sienna.van.box(['roof_rail_l']).max.y);
     ok(Math.abs(ht - 1.71) < .01, 'overall height with rack is the published 1,710 mm', String(ht));
 
+    // the floor mirrors the van where a mirror would: the same spot of the van, seen in the floor, lies on the straight line to its mirror image
+    const mir = await p.evaluate(async () => {
+      const { real } = await import('./js/real.js'), a = sienna, V = a.camera.position.clone().constructor, c = a.look.mirror.cam;
+      a.look.render();
+      const on = real.uMirror.value, q = a.van.box(['grille', 'bumper_f']).getCenter(new V()), m = q.clone().setY(-q.y);
+      const eye = a.camera.getWorldPosition(new V()), t = eye.y / (eye.y - m.y), onFloor = eye.clone().lerp(m, t);
+      const A = onFloor.clone().applyMatrix4(c.matrixWorldInverse).applyMatrix4(c.projectionMatrix), B = q.clone().applyMatrix4(c.matrixWorldInverse).applyMatrix4(c.projectionMatrix);
+      const floor = a.look.floors[0].material, dull = [floor.roughness], gl = a.renderer.getContext(), shot = () => { const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, d = new Uint8Array(w * (h >> 2) * 4); a.look.render(); gl.readPixels(0, 0, w, h >> 2, gl.RGBA, gl.UNSIGNED_BYTE, d); return d; }, lit = shot(); a.look.shine = false; a.look.render(); const off = real.uMirror.value; dull.push(floor.roughness); const dim = shot(); a.look.shine = true;
+      let seen = 0; for (let i = 0; i < lit.length; i += 4) if (Math.abs(lit[i] - dim[i]) + Math.abs(lit[i + 1] - dim[i + 1]) + Math.abs(lit[i + 2] - dim[i + 2]) > 24) seen++;
+      seen = +(seen / (lit.length / 4)).toFixed(3);
+      return { seen, on, off, dull, gap: Math.hypot(A.x - B.x, A.y - B.y) };
+    });
+    const plain = await p.evaluate(async () => { const { real } = await import('./js/real.js'), l = sienna.look; sienna.style('cad'); l.render(); const c = [real.uShade.value, real.uMirror.value]; sienna.style('photo'); l.render(); return [...c, real.uShade.value, real.uMirror.value]; });
+    ok(plain.join() === '0,0,1,1', 'the CAD view gets none of the garage light', plain.join());
+    ok(mir.on === 1 && mir.off === 0 && mir.dull[0] < mir.dull[1] && mir.seen > .01 && mir.gap < 1e-4, 'the floor on screen mirrors the van in the right place, and the switch turns it off', JSON.stringify(mir));
+
     // walk mode: the hood opens when clicked
     await p.click('#mode [data-k=walk]'); await run(3);
     ok(await p.evaluate(() => sienna.mover.mode) === 'walk', 'walk mode starts');

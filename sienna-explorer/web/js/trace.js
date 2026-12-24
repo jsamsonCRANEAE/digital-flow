@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { DETAIL, KIND } from './detail.js';
+import { SEALED } from './look.js';
 import { wear } from './world.js';
 
 const LAMP = 11, SKY = 5.5;                                    // same light strengths as the Cycles workshop
@@ -82,7 +83,7 @@ export class Trace {
       if (ghost) r = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(.93, .955, .97), roughness: .02, transmission: 1, ior: 1.2 });
       else if (m.name === 'g_lamp') { r = new THREE.MeshStandardMaterial({ color: 0, emissive: new THREE.Color(1, .98, .94), emissiveIntensity: LAMP }); k = 100; }
       else if (m.name === 'g_sky') { r = new THREE.MeshStandardMaterial({ color: 0, emissive: new THREE.Color(.70, .84, 1), emissiveIntensity: SKY }); k = 100; }
-      else if (m.name === 'g_floor') { r = new THREE.MeshStandardMaterial({ map: m.emissiveMap, color: new THREE.Color().setScalar(this.floorGain ??= this.paintOf(o, m.emissiveMap.image)), roughness: m.roughness }); k = KIND.g_floor; }
+      else if (m.name === 'g_floor') { r = new THREE.MeshStandardMaterial({ map: m.emissiveMap, color: new THREE.Color().setScalar(this.floorGain ??= this.paintOf(o, m.emissiveMap.image)), roughness: SEALED }); k = KIND.g_floor; }
       else if (['glass', 'privacy', 'lens'].includes(m.name)) r = new THREE.MeshPhysicalMaterial({ color: m.name === 'privacy' ? new THREE.Color(.30, .32, .33) : m.name === 'lens' ? new THREE.Color(.985, .985, .985) : new THREE.Color(.90, .94, .925), roughness: 0, transmission: 1, ior: 1.5 });
       else { r = m.clone(); r.onBeforeCompile = () => {}; k = m.userData.kind ?? 0; }
       if (m.name === 'chrome' || m.name === 'mirror') r.roughness = .03;

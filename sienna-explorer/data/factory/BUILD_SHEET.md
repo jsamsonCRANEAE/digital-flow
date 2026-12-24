@@ -58,3 +58,11 @@ A press photo from 11 August 1997 shows a Sienna on the line: grey tread-plate d
 ## Style
 
 The van, its parts and the machines are made of fine 1 cm blocks. The building, light, floors and weather stay realistic. All vans are red over tan.
+
+## Light and surface
+
+`data/look/REALISM.md` lists twelve named techniques and where each one goes. Three belong to the plant more than to the garage:
+
+- **Water caustics**: moving ripples of light over the dip tanks of the paint shop and under the water leak test. The garage has no water, so the technique starts here.
+- **Volumetric fog**: weld smoke and sun through the roof lights, thin enough that no part is hidden.
+- **Emissive bloom**: weld sparks and oven openings only.
