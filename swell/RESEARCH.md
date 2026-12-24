@@ -1,0 +1,98 @@
+# Swell: a song as one shape
+
+*Research and design notes, 24 December 2026. "Swell" is a working title. One web search found no music software with that name; no trademark search was done.*
+
+## The idea
+
+Every mainstream arrangement view shows a song as a grid of clips, one row per track. Swell shows it as **one shape**.
+
+- Your loops are stacked as coloured bands, and every note sits at a height inside its band.
+- Two edges, top and bottom, run the length of the song.
+- **If a note is inside the shape, you hear it.** That is the only rule.
+
+What follows from that rule:
+
+| Gesture | Result |
+|---|---|
+| Raise the top edge | Bass, chords, lead, then bells arrive |
+| Lower the bottom edge | Kick, hats, clap, then percussion arrive |
+| Lift the bottom edge above the spine | Drums vanish: a breakdown |
+| Slope an edge through a band | The loop fills in note by note and gets louder: a build |
+| **Flip** a spot | Breaks the rule on purpose: a hole or an island |
+| **Ride** while playing | You perform the arrangement with one or two fingers |
+| Move a band up or down | The sound changes role in the whole song at once |
+| Raise a sound's loudness | Its band gets thicker, so the picture is also the mixer |
+
+Sections (Intro, Build, Full, Break) are read from the shape. You never have to label them.
+
+## Why the arrangement view is the thing to change
+
+- In Ableton Live, a track plays either a Session clip or an Arrangement clip, never both, and you return with a Back to Arrangement button ([Live manual](https://www.ableton.com/en/live-manual/12/live-concepts/)). Improvising and arranging happen in two places.
+- Getting stuck in a short loop is a common enough complaint that production sites run guides on escaping it ([EDMProd](https://www.edmprod.com/how-to-avoid-the-8-bar-loop-trap/), [MusicRadar](https://www.musicradar.com/how-to/4-bar-loop-to-complete-track)).
+- Ableton's own advice includes *Arranging as a Subtractive Process*: fill the timeline, then carve ([Ableton classroom](https://www.ableton.com/en/classroom/support/first-steps-ableton-live/lesson-arrangement-view)). Swell makes carving the interface.
+
+## What already exists, and what is new here
+
+| Prior work | What it does | Difference |
+|---|---|---|
+| [Hyperscore](https://opera.media.mit.edu/projects/hyperscore.html) (MIT, 2001) | Draw motives; a central line shapes harmonic tension | The line shapes harmony. As far as the abstracts say, it does not decide which layers sound |
+| Vertical layering in [game audio](https://en.wikipedia.org/wiki/Adaptive_music) (FMOD, Wwise) | A game value fades layers in and out | Live and one-dimensional, not a composing surface |
+| SCAPE and [OpenBand](https://github.com/iltempe/openband/releases/tag/v0.6.21) | Build a song from **one** energy curve | Closest relatives. One curve; see the measurement below |
+| [Blockhead](https://www.musicradar.com/news/experimental-daw-blockhead) | Empty canvas, blocks before tempo | Rethinks tracks, still places blocks |
+
+**An energy curve that arranges a song is not new.** The combination I found no example of is: two independent edges around a central spine, notes revealed one at a time by musical importance, and exceptions as a main tool. That is a finding from about a dozen searches, not a patent search.
+
+## The test: can two lines hold a real song?
+
+Two lines can only describe an arrangement if the layers playing at any moment sit next to each other in the stack. Mathematicians call this the [consecutive-ones property](https://mathworld.wolfram.com/ConsecutiveOnesProperty.html). I measured how close real songs come.
+
+**Data.** 338 multitrack songs (4 to 14 layers, median 10) from the test and validation parts of [Slakh2100](https://zenodo.org/record/4599666), which is drawn from the Lakh MIDI collection. Each song became a grid of layers by two-bar blocks, marked playing or silent. 24 of 273 source files were truncated in the public bucket and were left out, as were 9 duplicates and 22 songs outside the size limits.
+
+**Measure.** Start with every loop playing all the way through. What share of the song's silences do the lines carve out correctly, after subtracting mistakes?
+
+| Model | Silences explained |
+|---|---|
+| **Two edges** | **94%** |
+| Two edges on scrambled songs (each layer shifted in time at random) | 87% |
+| One curve | 82% |
+
+What this supports, and what it does not:
+
+1. **Two edges beat one curve.** They leave about a third of the errors (6% against 18%).
+2. **Part of that is flexibility, not musical truth.** Scrambled songs also fit fairly well. Real songs beat their scrambled twin 89% of the time.
+3. **It does not save edits.** Rebuilding a real song exactly took a median of 24 edits (12 edge moves and 12 exceptions) against 22 clips. The case for Swell has to rest on speed of *exploring*, which only user tests can show.
+4. **Exceptions are essential.** Only 17% of songs fit two edges perfectly. That is why Flip is one of three main tools and not a hidden option.
+
+### The finding that changed the design
+
+I first planned to stack sounds from heavy to airy: drums at the bottom, pads on top.
+
+| Stacking order | Silences explained |
+|---|---|
+| Best order found by search | 94% |
+| **Most-played in the middle, guests at both ends** | **86%** |
+| Most-played at one end | 81% |
+| Heavy to airy (my first plan) | 54% |
+| Random | 52% |
+
+Heavy to airy was barely better than chance. In the best stacks, bass and drums sat nearest the middle; choir and brass sat nearest the ends. So Swell has a **spine**: bass and kick in the centre, melody growing upward, rhythm growing downward.
+
+**Limits.** These are mostly pop and rock MIDI transcriptions, not electronic productions. They show which instruments play, not automation, effects or volume. The best order is found with hindsight.
+
+## Why notes vanish in a musical order
+
+Each note is ranked by its place in the bar: downbeats first, then beats, then off-beats. Strong notes sit nearest the spine, so a thinning edge removes ornaments first and leaves the skeleton. Palmer and Krumhansl (1990) report that how often notes fall on each position in compositions, and how well listeners feel they fit, both follow this hierarchy ([abstract](https://scilit.com/publications/d528df96c8371aec9f6daba31b81e889)).
+
+## What the prototype does not do yet
+
+- Record or import audio, load plugins, or add more than the eight built-in sounds
+- Hold more than one loop per sound. This is the biggest musical gap: a chorus often needs a different bassline, not just more layers
+- Prove it is easier. Nobody has been tested on it
+
+## The next experiment
+
+Give five people who own a half-finished loop ten minutes in Swell and ten in their usual DAW, swapping the order. Measure whether they reach a full-length song, how many different arrangements they try, and which one they would keep. If Swell does not win on the second measure, the central claim is wrong.
+
+## How far to trust the sources
+
+Most of the linked pages could not be opened from the build environment, so claims about them rest on search summaries. Check the originals before quoting them. The measurements were run here and can be repeated with the scripts in `research/`.
