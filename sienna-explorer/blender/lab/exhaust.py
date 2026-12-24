@@ -1,4 +1,4 @@
-"""Exhaust manifolds with their converters, gaskets, shield, stay and air-fuel sensors. Everything on a head is drawn square on to its flange, as on NCF209E EG-64: X right, Y up along the bore, Z out of the head (joints.EXFR). Straight down is then (0, -.866, +.5)."""
+"""Exhaust manifolds with their converters, gaskets, stay and air-fuel sensors. Everything on a head is drawn square on to its flange, as on NCF209E EG-64: X right, Y up along the bore, Z out of the head (joints.EXFR). Straight down is then (0, -.866, +.5)."""
 import shared as EN
 import joints as J
 from kit import *
@@ -8,7 +8,7 @@ from core import mesh_up, spin_, tap, zeroed
 thread, screwbolt, hexnut = light.thread, light.screwbolt, light.hexnut
 
 asm('exhaust', 'Exhaust manifolds and converters', 'Each manifold gathers the hot exhaust of three cylinders and leads it straight into a converter, which turns the harmful gases into harmless ones. A sensor ahead of each converter tells the engine computer whether the mix is rich or lean.',
-    note='Both manifolds, gaskets, shield and stay follow Toyota’s drawings for this engine in the 2002 Camry (NCF209E EG-64, RM915E 14-155). That the van has these manifolds rests on parts lists alone: they name a left manifold with converter and a right manifold for the Sienna, but no Toyota page at hand shows them. The engine bay photo shows no shield in front of the front manifold. Toyota prints no outside sizes: all are scaled from the drawings, with the places of the studs as the scale, and depths are by eye. The Camry’s pad for the exhaust gas pipe is left out. Toyota shows no shield and no stay on the rear manifold of this engine.')
+    note='Both manifolds, gaskets and stay follow Toyota’s drawings for this engine in the 2002 Camry (NCF209E EG-64, RM915E 14-155); how far the front one stands off the head follows a photo of the van. That the van has these manifolds rests on parts lists alone: they name a left manifold with converter and a right manifold for the Sienna, but no Toyota page at hand shows them. The Camry has a heat shield over the front log, held by two tabs. It is left out: the photo shows the log bare and no tab where Toyota draws the upper one. Toyota prints no outside sizes: all are scaled from the drawings, with the places of the studs as the scale, and the other depths are by eye. The Camry’s pad for the exhaust gas pipe is left out. Toyota shows no shield and no stay on the rear manifold.')
 
 F = lambda b, p: (EXFR[b] @ [*p, 1])[:3]                                            # from the flange's frame to the engine
 D = lambda b, v: EXFR[b][:3, :3] @ np.asarray(v, float)
@@ -21,7 +21,7 @@ def unit(*v):
 
 
 RU = lambda u, v, z=0.: V((u - 486.5) / 2681, (276 - v) / 2681, z)                  # from the pixels of the drawing, rear manifold
-LU = lambda u, v, z=0.: V((u - 1351.5) / 2681, (269 - v) / 2681, z)                 # front manifold
+LU2 = lambda u, v: ((u - 312.5) / 6216, (365.5 - v) / 6180)                         # front manifold, from the enlarged picture
 GX, FT = .0010, .0034                                                               # thickness of the gasket and of the pressed flange
 NS = GX + FT                                                                        # seat of the nuts
 SHELL_, RCAN = .0018, .0517                                                         # sheet of the converter, its radius
@@ -42,9 +42,13 @@ SEAM = [sring((x, 0, NS + .0004), (0, 0, 1), .0218, .0022) for x in EXPORT]     
 WALL = .0021
 
 
-def pressed(paths, more=(), k=.006):
-    """Flange, pipes and welds as one hollow sheet part. paths: (points, radii) of the pipes; the last one runs on into the converter."""
-    full = join(join(FLANGE, [stube(p, r, 5) for p, r in paths], k=k), SEAM, list(more), k=.0022)
+melt = lambda log, pipes: join(join(log, pipes[:-1], k=.006), pipes[-1], k=.011)       # the last pipe is the neck, with a wide fillet to the log
+
+
+def pressed(paths, more=(), k=.006, log=None):
+    """Flange, pipes and welds as one hollow sheet part. paths: (points, radii) of the pipes; the last one runs on into the converter. log: a wide pressing they open into, outside and inside."""
+    pipes = [stube(p, r, 5) for p, r in paths]
+    full = join(melt(join(FLANGE, log[0], k=k), pipes) if log else join(FLANGE, pipes, k=k), SEAM, list(more), k=.0022)
     bore = []
     for i, (p, r) in enumerate(paths):
         p, r = [V(*q) for q in p], [q - WALL for q in r]
@@ -53,7 +57,7 @@ def pressed(paths, more=(), k=.006):
         if i == len(paths) - 1:
             p, r = p + [p[-1] + unit(*(p[-1] - p[-2])) * .030], r + [r[-1]]
         bore.append(stube(p, r, 5))
-    m = EN.thin(cast(cut(full, join(bore, k=k), k=0), h=.0014, tol=.00012), 13000).trim_by_plane([0, 0, 1], GX)
+    m = EN.thin(cast(cut(full, melt(log[1], bore) if log else join(bore, k=k), k=0), h=.0011 if log else .0014, tol=.00006 if log else .00012), 20000 if log else 13000).trim_by_plane([0, 0, 1], GX)
     return m - U([cyl((x, 0, -.01), (x, 0, NS + .004), EXR - .0008, n=44) for x in EXPORT], [cyl((x, y, -.01), (x, y, .02), .0055, n=24) for x, y in EXSTUD], [cyl((x, y, NS), (x, y, .0140), .0112, n=28) for x, y in EXSTUD])
 
 
@@ -88,8 +92,8 @@ def sheet_tab(p, q, w, up, t=.0022):
 
 SOCKET = lambda deep: cyl((0, 0, -deep), (0, 0, .001), .0082, n=28) + tap(.018, .0120, p=.0015) + turn([(0, -.0012), (.0090, -.0012), (.0101, .0003), (0, .0003)], n=28)      # M18 x 1.5 for the sensor
 FACES = [box((.0965, 0, GX), (.40, .20, .0004))] + [cyl((x, y, NS - .0002), (x, y, NS + .0010), .0111, n=24) for x, y in EXSTUD]
-def two(m):
-    m = max(EN.thin(m, int(m.num_tri() * .78)).decompose(), key=lambda c: c.volume())      # before it is divided, so that the two finishes still meet; crumbs left over inside from joining the tubes go
+def two(m, k=.78):
+    m = max(EN.thin(m, int(m.num_tri() * k)).decompose(), key=lambda c: c.volume())      # before it is divided, so that the two finishes still meet; crumbs left over inside from joining the tubes go
     return [(m - U(FACES), 'steel'), (m ^ U(FACES), 'machined')]
 
 
@@ -117,21 +121,63 @@ cone_r = [(cr + put(fr_, TFR), 'steel')]
 LD = unit(-.0305, -.1188, .0261)
 LC1, LEND, LNECK = V(.2069, -.0882, .1116) - LD * .0287, .1464, .0240
 SL, SLD = V(.2608, -.0705, .1107), unit(.905, .277, .100)
-PL_ = [([(0, 0, 0), (0, 0, .0183), (.0092, 0, .0384), (.0384, 0, .0535)], [.0207, .0207, .0214, .0215]),
-       ([(.1037, 0, 0), (.1037, 0, .0201), (.1080, -.0005, .0403), (.1235, -.0009, .0586)], [.0207, .0207, .0210, .0214]),
-       ([(.1931, 0, 0), (.1931, 0, .0238), (.1940, -.0018, .0476), (.1986, -.0073, .0750)], [.0207, .0207, .0212, .0220]),
-       ([(.0092, 0, .0384), (.0384, 0, .0535), (.1007, 0, .0595), (.1510, 0, .0659), (.1793, -.0009, .0746), (.1995, -.0101, .0856), (.2079, -.0284, .0942), (.2098, -.0439, .1020), (.2105, -.0586, .1084)], [.0214, .0215, .0215, .0216, .0220, .0227, .0231, LNECK, LNECK])]
+# The log is two pressed half shells with a seam lip all round, as on EG-64 (the double line along its middle) and 14-155. LIP is the outer edge of that lip seen along the bore, X and Z: how far it stands off the head is read from the owner's photo.
+LIP = [((-.0235, .0050), (-.0262, .0280), (-.0278, .0440), (-.0232, .0605), (-.0102, .0758), (.0057, .0865), (.0232, .0936), (.0413, .0979), (.0594, .1008), (.0775, .1034), (.0953, .1066), (.1128, .1099), (.1350, .1135), (.1560, .1155), (.1760, .1155), (.1950, .1115), (.2090, .1010), (.2180, .0870), (.2215, .0700), (.2217, .0480), (.2212, .0270), (.2180, .0050)),
+       ((.1682, .0050), (.1680, .0190), (.1626, .0291), (.1559, .0338), (.1484, .0350), (.1406, .0342), (.1334, .0294), (.1287, .0190), (.1285, .0050)), ((.0789, .0050), (.0785, .0170), (.0702, .0291), (.0631, .0338), (.0555, .0359), (.0470, .0363), (.0389, .0345), (.0305, .0295), (.0245, .0170), (.0240, .0050))]
+LIPW, LIPH, EDGE = .0030, .0030, .0213                                              # how far the lip stands out, half its height, and the rounding of the shells
+half = lambda x: np.interp(x, [0, .17], [.0209, .0230])                             # half the height of the log
+_lip = np.vstack([catmull(q, 6) for q in LIP])
+PLAN = max((CS([_lip]) if CS([_lip]).area() > 0 else CS([_lip[::-1]])).offset(-LIPW - EDGE, JR, 2., 48).simplify(4e-5).to_polygons(), key=len)
+SEAMX, SEAMY = zip(*[LU2(u, v) for u, v in ((960, 365), (1060, 376), (1200, 405), (1300, 444), (1400, 500), (1450, 552), (1480, 605))])      # where the seam runs in front
+
+
+front = lambda x: np.interp(x, SEAMX, SEAMY, left=0.)
+
+
+def pressing(t=0.):
+    """The log without its runners: the plan with rounded edges. Toward the outlet the seam sinks in front, so the upper shell gets a wide shoulder there and the lower one runs flat. t: how far inside, for the hollow."""
+    g = splate(PLAN, -1, 1, 'xz', 0.)
+
+    def f(p):
+        x, y, z = p.T
+        d, h = g(p * [1, 0, 1]), half(x)
+        w = np.clip((z - .050) / .050, 0, 1)
+        m = np.maximum(front(x), -.0160) * w * w * (3 - 2 * w)                      # height of the seam
+        r = np.where(y > m, h - m, h + m)                                           # height of the shell above or below it
+        return np.hypot(np.maximum(d - EDGE + r, 0), y - m) - r + t
+    q = np.array(PLAN)
+    return SD(f, [q[:, 0].min() - .024, -.024, q[:, 1].min() - .024], [q[:, 0].max() + .024, .024, q[:, 1].max() + .024])
+
+
+def seam_lip(body, k=.0030, r=.0010):
+    """Lip along the line where the two shells meet, with the fillet that leads up to it: level with the ports along the log, then down the neck, on its left side in front and on its right side behind (the photo loses it there). Moulded by itself on a finer grid."""
+    down = catmull([(.0900, .0002), *zip(SEAMX, SEAMY), (.1890, -.0480), (.1893, -.0600)], 4)
+    low = splate([(-.2, .0002), *down, (.1893, -.3), (-.2, -.3)], -1, 1, 'xy', 0.)     # everything below the seam, seen square on to the flange
+
+    def f(p):
+        x, y, z = p.T
+        w = np.clip((z - .060) / .030, 0, 1)
+        a, b = y + .025, z - .060
+        s = np.where(x < .2, (1 - w) * y + w * low(p * [1, 1, 0]), np.hypot(np.maximum(a, 0), np.maximum(b, 0)) + np.minimum(np.maximum(a, b), 0) - .025)
+        d = body(p)
+        a, b = d - LIPW + r, np.max([np.abs(s) - LIPH, .0160 - z, -.0375 - y], 0) + r
+        q = np.hypot(np.maximum(a, 0), np.maximum(b, 0)) + np.minimum(np.maximum(a, b), 0) - r
+        m = np.minimum(d, q) - (np.maximum(k - np.abs(d - q), 0) / k) ** 2 * k / 4
+        return np.max([m + .00015, np.abs(s) - LIPH - k, -d - .0013, .0130 - z, -.0400 - y], 0)      # at its edge it dips under the shell
+    return EN.thin(cast(SD(f, body.lo - LIPW, body.hi + LIPW), h=.0007, tol=.00004), 17000)
+
+
+PL_ = [([(0, 0, 0), (0, 0, .0183), (-.0024, 0, .0380), (.0010, 0, .0560), (.0170, 0, .0680)], [.0207, .0207, .0212, .0207, .0180]),
+       ([(.1037, 0, 0), (.1037, 0, .0200), (.1037, 0, .0400), (.1037, 0, .0620)], [.0207, .0207, .0210, .0180]),
+       ([(.1931, 0, 0), (.1931, 0, .0238), (.1945, 0, .0476), (.1965, 0, .0700)], [.0207, .0207, .0213, .0200]),
+       ([(.1850, 0, .0780), (.1985, -.0060, .0850), (.2070, -.0260, .0950), (.2098, -.0439, .1020), (.2105, -.0586, .1084)], [.0195, .0215, .0219, .0230, LNECK])]
 PN, PD = V(.2098, -.0439, .1020), unit(.0007, -.0160, .0070)                       # where the neck enters the converter, and its direction: 9 mm beside the converter's axis, collar 43 mm below the ports (NCF209E EG-64)
 DO = [(0, -.0156), (.0275, -.0139), (.0366, -.0084), (.0458, .0007), (.0513, .0083), (.0536, .0160), (.0536, .0287)]      # its dome is lower than the rear one, outside and inside
 DI = [(0, -.0138), (.0269, -.0122), (.0354, -.0070), (.0444, .0019), (.0497, .0094), (.0518, .0168), (.0518, .0287)]
 room = put(turn(DI, n=72), xf(LC1, z=LD))
-TAB1, TAB2 = V(*LU(1708, 128)[:2], .0439), V(*LU(1390, 311)[:2], .0787)             # shield bolts: on top of the flange, and low near cylinder 2
-tabs = [sheet_tab((TAB1[0], .0329, .0050), (TAB1[0], TAB1[1], .0050), .0200, (0, 0, 1)), sheet_tab((TAB1[0], TAB1[1], .0040), (TAB1[0], TAB1[1], .0539), .0200, (0, 1, 0)), sheet_tab((TAB2[0] - .0120, TAB2[1], TAB2[2]), (TAB2[0] + .0240, TAB2[1], TAB2[2]), .0190, (0, 0, 1)),
-        M.batch_hull([box((TAB2[0] + .0220, TAB2[1], TAB2[2]), (.0040, .0190, .0022)), box((TAB2[0] + .0330, TAB2[1] + .0060, .0707), (.0040, .0190, .0022))])]
-B1, B2 = xf(TAB1 + V(0, .0011, 0), z=(0, 1, 0)), xf(TAB2 + V(0, 0, .0011))
-weld_nut = U(cyl((0, 0, -.0062), (0, 0, -.0010), .0055, n=6), cyl((0, 0, -.0024), (0, 0, -.0010), .0066, n=24))
-ml = U(pressed(PL_, [sring(PN, PD, LNECK + .0002, .0024)]) - room, can(LC1, LD, LNECK, LEND, dome=(DO, DI)) - cyl(PN, PN + PD * .03, LNECK - WALL, n=48), put(cyl((0, 0, -.0140), (0, 0, .0003), .0142, .0138, 36), xf(SL, z=SLD)), tabs, put(weld_nut, B1), put(weld_nut, B2))
-ml -= U([stepped(T, .006, .0100, EXFR[-1]) for T in (B1, B2)], cyl(SL, SL + SLD * .02, .0160, n=36), put(SOCKET(.0275), xf(SL, z=SLD, x=(0, 0, 1))))
+ml = U(pressed(PL_, log=(pressing(), pressing(WALL))) - room, can(LC1, LD, LNECK, LEND, dome=(DO, DI)) - cyl(PN, PN + PD * .03, LNECK - WALL, n=48), put(cyl((0, 0, -.0140), (0, 0, .0003), .0142, .0138, 36), xf(SL, z=SLD)))
+ml += put(oring(LNECK + .0008, .0026, n=72, k=12), xf(PN, z=PD)) + seam_lip(melt(pressing(), [stube(p, r, 5) for p, r in PL_]))
+ml -= U(cyl(SL, SL + SLD * .02, .0160, n=36), put(SOCKET(.0275), xf(SL, z=SLD, x=(0, 0, 1))))
 
 LF, LA = V(.1785, -.2671, .1319), unit(-.064, -.938, -.341)
 LL = unit(*(V(.998, -.068, 0) - LA * (V(.998, -.068, 0) @ LA)))
@@ -154,8 +200,8 @@ TC = {1: EXFR[1] @ xf(RC1 + RD * REND, z=RD), -1: EXFR[-1] @ xf(LC1 + LD * LEND,
 HOW = 'Shape scaled from Toyota’s view square on to the flange (NCF209E EG-64, RM915E 14-155); how far it stands off the head is by eye.'
 L('manifold_rh', 'Rear exhaust manifold with converter housing', 'exhaust', back(two(mr), 1, TM[1]), [TM[1]], out=OFF[1] + V(0, 0, .020), via=[OFF[1]], fits='af_shell', fn='Gathers the exhaust of cylinders 1, 3 and 5 and leads it down into its converter.',
   note=HOW + ' Toyota also draws a small two-hole flange on this manifold, where some engines take exhaust for the intake (EGR). Whether the van’s engine has that is open, so it is left out. The two loose tabs are in the drawing; nothing is bolted to them on the pages for this engine. The lower cone is welded on in reality and only drawn as its own piece so you can look inside.')
-L('manifold_lh', 'Front exhaust manifold with converter housing', 'exhaust', back(two(ml), -1, TM[-1]), [TM[-1]], out=OFF[-1] + V(0, 0, .020), via=[OFF[-1]], fits='af_shell shield_bolt', fn='Gathers the exhaust of cylinders 2, 4 and 6 in one log, which turns down into its converter at the transmission end.',
-  note=HOW + ' The lower cone is welded on in reality and only drawn as its own piece so you can look inside.')
+L('manifold_lh', 'Front exhaust manifold with converter housing', 'exhaust', back(two(ml, 1), -1, TM[-1]), [TM[-1]], out=OFF[-1] + V(0, 0, .020), via=[OFF[-1]], fits='af_shell', fn='Gathers the exhaust of cylinders 2, 4 and 6 in one log, which turns down into its converter at the transmission end.',
+  note='Two pressed half shells with a seam lip all round. Height, seam and outlet are scaled from Toyota’s view square on to the flange (NCF209E EG-64). How deep the log is and how far it stands off the head are read from a photo of the van: the front edge of the lip about 100 to 110 mm from the head, the gaps between the pipes 35 mm, give or take 5 mm. The Camry in RM915E 14-155 has the same shells, but about 20 mm less deep. The front edge next to the outlet is hidden in the photo and by eye, like the sheet and the lip. A straight 14 mm socket does not fit past the seam to the lower right nut, just as in Toyota’s view: it takes a joint or a ring wrench. The lower cone is welded on in reality and only drawn as its own piece so you can look inside.')
 L('cone_rh', 'Rear converter outlet', 'exhaust', back(slim(cone_r, .8, 5000), 1, TC[1]), [TC[1]], out=OFF[1] + AX[1] * .2100, via=[OFF[1]], fits='manifold_rh', book='exhaust/manifold_rh', fn='Narrows the converter to the flange of the front pipe.', note='Scaled from NCF209E EG-64: strongly bent, opening forward under the engine. Depth by eye. The front pipe bolts on with 62 N·m (RM915E 15-9).')
 L('cone_lh', 'Front converter outlet', 'exhaust', back([(m - U([put(stepped(xf((s * .0387, 0, .0100)), .010, .0120, EXFR[-1] @ TFL), TFL) for s in (-1, 1)]), t) for m, t in slim(cone_l, .8, 5000)], -1, TC[-1]), [TC[-1]], out=OFF[-1] + AX[-1] * .2100, via=[OFF[-1]], fits='manifold_lh', book='exhaust/manifold_lh', fn='Narrows the converter to the flange of the front pipe. The arm with the stud takes the stay.', note='Scaled from NCF209E EG-64. Depth by eye. The front pipe bolts on with 62 N·m (RM915E 15-9).')
 
@@ -194,42 +240,10 @@ for b, i, nm, g in ((1, 'gasket_rh', 'Rear', gk), (-1, 'gasket_lh', 'Front', gk 
       note='Outline and holes scaled from RM915E 14-155 and NCF209E EG-64: the ports are not evenly spaced, the middle one stands 7 mm off center. No page prints a size. The scale comes from Toyota’s pictures that show the studs next to parts of known place: with 193 mm between the outer ports, and the port nearest the first cylinder of the bank right over it, all of them are met within 4 mm along the engine (RM915E 14-162 and 14-166, RM917E 14-35, and a photo of the van). In height they differ by 7 mm: the upper studs stand 46 to 53 mm under the top face of the head, here 52. The same scale holds for every piece of the exhaust. Thickness by eye.' + (' The small folded tongues at its upper edge are in the drawing.' if b < 0 else ''))
 
 NUTG = hexnut(.010, af=.0140, h=.0100, n=14, flange=False) + (turn([(0, 0), (.0104, 0), (.0104, .0014), (.0086, .0028), (0, .0028)], n=32) - cyl((0, 0, -.01), (0, 0, .02), .0053, n=20))
-L('manifold_nut', 'Exhaust manifold nut', 'exhaust', [(NUTG, 'dark_steel')], [EXFR[b] @ xf((x, y, NS)) for b in (1, -1) for x, y in EXSTUD], out=[OZ[b] * d + V(0, 0, .030) for b, d in ((1, .1750), (-1, .1850)) for _ in EXSTUD], via=[[OZ[b] * d for b, d in ((1, .1750), (-1, .1850)) for _ in EXSTUD]], thread=(.010, .00125, .0100), fn='Six to a manifold, on studs in the head.',
+NUTS = [(b, d, n) for b, d in ((1, .1750), (-1, .1850)) for n in range(6)]
+aside = lambda b, n: D(-1, (-.0060, -.0060, 0)) if (b, n) == (-1, 2) else V(0, 0, 0)      # the seam of the front log passes close over the lower right stud: once free of it, that nut goes round
+L('manifold_nut', 'Exhaust manifold nut', 'exhaust', [(NUTG, 'dark_steel')], [EXFR[b] @ xf((x, y, NS)) for b in (1, -1) for x, y in EXSTUD], out=[OZ[b] * d + V(0, 0, .030) for b, d, n in NUTS], via=[[OZ[b] * .0300 for b, d, n in NUTS], [OZ[b] * .0400 + aside(b, n) for b, d, n in NUTS], [OZ[b] * d + aside(b, n) for b, d, n in NUTS]], thread=(.010, .00125, .0100), fn='Six to a manifold, on studs in the head.',
   note='Published: six each, 49 N·m, 14 mm socket (RM915E 14-164, 14-166). The thread, M10 with 1.25 mm pitch, is worked out from that; the rest is by eye.')
-
-# ---- shield on the front manifold -----------------------------------------------------------------------------------------
-ST = .0011
-XS = -.0270                                                                         # where it ends beside the dipstick's tube
-YB = TAB1[1] + .0012                                                                # its back lies on the upper tab
-logz = lambda x: float(np.interp(x, [0, .037, .101, .151, .183, .210, .247], [.0458, .0540, .0595, .0659, .0778, .0901, .0942])) + .0357      # how far the front of the shield stands out
-
-
-def prof(x):
-    """Section through the shield at x: from the back edge over the log and down in front. The ends curve in toward the head."""
-    q = min(max((.0027 - x) * .0329 / (.0027 - XS), x - .2086, 0) / .0329, 1)
-    f = 1 - math.sqrt(max(1 - q * q, 0))
-    z, low = logz(x), float(np.interp(x, [-.030, .174, .188, .242], [-.0366, -.0366, -.0064, -.0064]))
-    p = [(YB, -.0586), (YB, -.0476), (YB, -.0274), (.0494, -.0128), (.0384, -.0037), (.0247, 0), (.0092, .0009), (low * .35, .0004), (low * .75, -.0022), (low, -.0064)]
-    return [(x, y - .011 * f * (y > 0), z - .0586 + (w + .0586) * (1 - .62 * f)) for y, w in p]
-
-
-grid = np.array([catmull(prof(x), 4) for x in np.r_[np.linspace(XS, -.0055, 8), np.linspace(.0018, .2105, 20), np.linspace(.2169, .2416, 7)]])
-sh = EN.sheet(grid, ST)
-sh += U([pipe(q, .0013, 6, 1, smooth=False) for q in (grid[:, 0], grid[:, -1], grid[0], grid[-1])])      # rolled edge
-S1, S2 = B1 @ xf((0, 0, .0001)), B2 @ xf((0, 0, .0001))                             # flat place on top, and a deep dish down to the lower tab
-deep = logz(TAB2[0]) - float(S2[2, 3]) - .0008
-sh -= U(put(cyl((0, 0, -.0060), (0, 0, .03), .0140, n=36), S2), put(cyl((0, 0, -.0120), (0, 0, .02), .0112, n=36), S1))
-sh += put(turn([(.0034, 0), (.0100, 0), (.0150, deep), (.0138, deep), (.0092, ST), (.0034, ST)], n=36), S2) + (M.batch_hull([cyl((TAB1[0], YB, z), (TAB1[0], YB + ST, z), .0122, n=36) for z in (TAB1[2], TAB1[2] + .0080)]) - cyl((TAB1[0], 0, TAB1[2]), (TAB1[0], .1, TAB1[2]), .0034, n=28))
-for x, y in ((.0659, -.0174), (.0659, -.0261), (.1427, -.0151)):                    # three pressed slots with a raised lip
-    z = float(np.interp(-y, -grid[17, :, 1][grid[17, :, 1] < .02], grid[17, :, 2][grid[17, :, 1] < .02])) - logz(float(grid[17, 0, 0])) + logz(x)
-    sh -= M.batch_hull([cyl((x + s * .0128, y, z - .02), (x + s * .0128, y, z + .02), .0021, n=14) for s in (-1, 1)])
-    sh += M.batch_hull([ball((x + s * .0128, y + .0032, z + (logz(x + s * .0128) - logz(x))), .0016, 10) for s in (-1, 1)])
-TS = EXFR[-1] @ xf((.1007, 0, .0824))
-SHO = OZ[-1] * .2300 + V(0, 0, .035)                                               # exploded view: in front of the manifold, which stands off the head by then
-L('shield_lh', 'Front manifold heat shield', 'exhaust', back([(sh, 'shield')], -1, TS), [TS], out=SHO, fn='Keeps the heat of the log off the radiator side of the engine bay.',
-  note='Domed sheet with three pressed slots, after RM915E 14-155; size and curve by eye. Whether the van has it is open: the engine bay photo shows no shield here, and the parts lists we found name shields of this kind without saying which cars they fit.')
-L('shield_bolt', 'Heat shield bolt', 'exhaust', [(screwbolt(.006, .0120, threaded=.0110, h=.0052, n=18), 'dark_steel')], [EXFR[-1] @ T @ xf((0, 0, ST)) for T in (S1, S2)], out=[SHO + D(-1, (0, .040, 0)), SHO + OZ[-1] * .0400], via=[[D(-1, (0, .030, 0)), OZ[-1] * .0400]], thread=(.006, .001, .0062), fn='Holds the shield on the tabs of the manifold.',
-  note='Published torque 8.5 N·m (RM915E 14-166). Two bolts as in the 3MZ-FE text; the drawing of this engine’s shield shows a third hole at its lower right corner. Size by eye.')
 
 # ---- stay -------------------------------------------------------------------------------------------------------------------
 B0 = V(*J.STAYB['p'])                                                               # tapped boss on the block, facing the front of the van
@@ -295,15 +309,13 @@ A_('af_lead', 'Sensor lead and plug', [(U([pipe([(x * 1.4, y * 1.4, .0400), (x, 
 # ---- order -----------------------------------------------------------------------------------------------------------------------
 S_ = lambda *a, **k: step('exhaust', *a, **k)
 AF = ['af_shell', 'af_gasket', 'af_cover_outer', 'af_cover_inner', 'af_element', 'af_heater', 'af_insulator', 'af_sleeve', 'af_grommet', 'af_lead']
-mesh_up(__name__, only='manifold_nut stay_bolt_ex shield_bolt')      # the angle of the sensors matters, so their holes follow them
+mesh_up(__name__, only='manifold_nut stay_bolt_ex')      # the angle of the sensors matters, so their holes follow them
 S_(AF, 'Unplug both air-fuel sensors and unscrew them. Here each one also opens to show its inside; a real sensor is crimped shut.', back='Screw both sensors in and plug them in.', tool='22 mm sensor socket', care='The exhaust must be cold. Do not drop a sensor: its ceramic breaks.', src='RM915E 14-159')
 S_([('manifold_nut', range(6))], 'Undo the six nuts of the rear manifold a little at a time.', back='Tighten the six nuts in several rounds: upper middle, the two at the lower right, upper left, lower left, upper right.', tool='14 mm socket', torque=(49, ''), src='RM915E 14-164, 14-166')
 S_(['manifold_rh', 'cone_rh', ('catalyst_core', [0])], 'Draw the rear manifold off its studs. Its converter is part of it; here it opens to show the core.', back='Slide the rear manifold on its studs.', care='Heavy: hold it with both hands.', src='RM915E 14-164')
 S_(['gasket_rh'], 'Take off the rear gasket.', back='Hang a new gasket on the studs.', src='RM915E 14-164')
 S_(['stay_nut', 'stay_bolt_ex'], 'Undo the nut and the bolt of the front manifold’s stay.', back='Tighten the nut and the bolt of the stay.', tool='14 mm socket', torque=(34, ''), src='RM915E 14-164, 14-166')
 S_(['stay_lh'], 'Take the stay off its stud.', back='Hang the stay on its stud.', src='RM915E 14-164')
-S_(['shield_bolt'], 'Unscrew the bolts of the heat shield.', back='Tighten the bolts of the heat shield.', tool='10 mm socket', torque=(8.5, ''), src='RM915E 14-164, 14-166')
-S_(['shield_lh'], 'Lift the heat shield off the front manifold.', back='Set the heat shield over the log.', care='Its edges are sharp: wear gloves.', src='RM915E 14-164')
 S_([('manifold_nut', range(6, 12))], 'Undo the six nuts of the front manifold a little at a time.', back='Tighten the six nuts evenly, in several rounds.', tool='14 mm socket', torque=(49, ''), src='RM915E 14-164, 14-166')
 S_(['manifold_lh', 'cone_lh', ('catalyst_core', [1])], 'Draw the front manifold off its studs. Here it opens to show the core.', back='Slide the front manifold on its studs.', care='Heavy: hold it with both hands.', src='RM915E 14-164')
 S_(['gasket_lh'], 'Take off the front gasket.', back='Hang a new gasket on the studs.', src='RM915E 14-164')

@@ -22,7 +22,7 @@
    "sizes": [],
    "material": "stainless steel",
    "about": "Same job for the front bank (cylinders 2, 4, 6).",
-   "look": "Same flange with 6 nut holes. One curved log runs to the rear end and turns down into a slightly tilted can, with a cone and a two-hole flange at the bottom. A small arm for the stay sticks out by the flange. Sensor on the side of the can, near the top.",
+   "look": "Same flange with 6 nut holes. Three short pipes open into one broad, flat log of two pressed half shells, with a seam lip all round and two half-moon gaps under the flange. It runs to the transmission end and turns down into a slightly tilted can, with a cone and a two-hole flange at the bottom. A small arm for the stay sticks out by the flange. Sensor on the side of the can, near the top.",
    "src": "RM915E 14-155; NCF209E EG-64"
   },
   {
@@ -87,7 +87,7 @@
    "qty": 1,
    "sizes": [],
    "material": "pressed aluminized steel",
-   "about": "Keeps heat off the radiator side.",
+   "about": "Keeps heat off the radiator side. Camry part: the van’s photo shows none, so it is not on the engine bench.",
    "look": "Domed curved sheet cover, about twice as long as it is tall, with three pressed slots near the lower edge, a bolt hole on top and bolt dimples at both lower corners.",
    "src": "RM915E 14-155"
   },
@@ -98,7 +98,7 @@
    "qty": 2,
    "sizes": [],
    "material": "steel",
-   "about": "Hold the shield.",
+   "about": "Hold the shield. Camry part, like the shield.",
    "look": "Small flange bolts with wide heads, one on top.",
    "src": "RM915E 14-155; count from RM1087E 14-35 (3MZ-FE)"
   },
@@ -175,7 +175,7 @@
     "shield_lh"
    ],
    "tool": "socket",
-   "care": "",
+   "care": "Camry part; the photo of the van shows none",
    "src": "RM915E 14-164"
   },
   {
@@ -233,7 +233,7 @@
    "torque": {
     "nm": 8.5
    },
-   "care": "",
+   "care": "Camry part; the photo of the van shows none",
    "src": "RM915E 14-166"
   },
   {
@@ -292,6 +292,9 @@
  ],
  "doubts": [
   "Via search: Sienna numbers 17104-20030 (right) and 25052-20110, 25052-20020 or 25052-20100 (left, depends on year and seller).",
+  "Depth of the front manifold’s log: read from a photo of the van, because no page prints it. Height from NCF209E EG-64, where the double line along the log is the seam of its two half shells; camera set by the three upper nuts. The lip’s front edge then stands 98 mm (between the first two pipes) to 110 mm (before the third) off the head, the gaps 35 mm. Four possible cameras differ by 2 to 5 mm. Second source: the slanted view in RM915E 14-155 (Camry) shows the same shells, 75 to 90 mm off the head, itself good to about 5 mm. The photo of this van goes first. By eye: the front edge beside the outlet, which the hood latch hides, the thickness of the sheet and the lip.",
+  "The straight edge across the log between the first two pipes in the photo is no weld: it lies on the 16 pixel blocks of the picture file, like the ones 36 pixels left and right of it.",
+  "Heat shield of the front manifold: RM915E 14-155, 14-164 and 14-166 (Camry) show it with two bolts, NCF209E EG-64 the two tabs for it. The van’s photo shows the log bare, and where the upper tab should cover the gap between the second and third pipe, the end of the seam lip and the dark gap are in plain view. The lower tab would sit under the log, out of sight. So shield, bolts and tabs are not on the bench. Via search, pages not opened: sellers list a log shield 17168-20050 for the Sienna 1998 to 2001, and an insulator for the converter, 25586-20010, for the Sienna up to 2003 (some say California only). If the van has that one, it sits below what the photo shows.",
   "Shield bolt count (2) is from the 3MZ-FE text; the 1MZ-FE text gives no count and its shield drawing shows three hole positions.",
   "The Camry drawing shows no separate shield for the right manifold. The 3MZ-FE has one (No. 1, 3 bolts, 9.0 N·m) and a right stay (34 N·m). Not confirmed for the Sienna.",
   "The pad for the EGR pipe on the right manifold belongs to the Camry; see intake_upper for the open EGR question.",
