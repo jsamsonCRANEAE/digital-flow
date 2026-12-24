@@ -83,7 +83,7 @@
   },
   {
    "id": "cover_lh",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Bolts",
@@ -122,15 +122,6 @@
      "src": "Fit only: model part against model part, no outside scale"
     },
     {
-     "what": "Oil filler: place across and along",
-     "book": "within 15",
-     "measured": "on the drawn line of sight within 17",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": null,
-     "src": "NCF209E EG-49, slanted view, engine without variable valve timing. Camera fitted on five bolts and three plug holes; error 5 to 15"
-    },
-    {
      "what": "Height of the rim round the plug holes, over the face of the head",
      "book": "46.5 +/-1.5",
      "measured": 46.5,
@@ -156,18 +147,52 @@
      "class": "drawing",
      "ok": null,
      "src": "DR012N EG-2, three square sections of the 3.3 liter sister engine. Scale: the 105.5 mm between cylinders and the two camshafts, 81.2 mm apart; error about 1.5. Another engine: a hint, not proof"
+    },
+    {
+     "what": "Middle of the oil filler along the engine, from the middle of the engine’s length mark (+ is toward the timing belt)",
+     "book": "-7 +/-4",
+     "measured": "4.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 14-162, picture A36439: the front cover of this engine, with variable timing, seen square from the side. Scale: the 105.5 mm between coils; the camera stands about 0.75 to 0.9 m away"
+    },
+    {
+     "what": "Roof of the hump at the gearbox end above the face of the head",
+     "book": "65 to 74",
+     "measured": "51",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 14-162, picture A36439: the front cover of this engine, with variable timing, seen square from the side. Scale: the 105.5 mm between coils; the camera stands about 0.75 to 0.9 m away"
+    },
+    {
+     "what": "Foot of the coil above the face of the head, set by the rim of the plug holes",
+     "book": "46 to 52",
+     "measured": "46.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-162, picture A36439: the front cover of this engine, with variable timing, seen square from the side. Scale: the 105.5 mm between coils; the camera stands about 0.75 to 0.9 m away"
+    },
+    {
+     "what": "Underside of the cap’s plate above the face of the head",
+     "book": "68 +/-3",
+     "measured": "82.2",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 14-162, picture A36439: the front cover of this engine, with variable timing, seen square from the side. Scale: the 105.5 mm between coils; the camera stands about 0.75 to 0.9 m away"
     }
    ],
-   "shape": "Cover of the front head. The rim and all nine bolts lie on Toyota’s views from above: the long part on the view for the 3.0 liter engine, the longer gearbox end on that for the engine with variable timing. The rim round the plug holes has the height of the sister engine’s. The ribs, the humps and the roof are free: over the camshafts the roof differs from the sister engine’s by 8 mm at the rear and 16 mm at the front, and no page shows this engine’s own. The oil filler’s neck stands about 16 mm higher in the slanted view than Toyota’s, which may be right, because the hump had to grow for the variable timing.",
+   "shape": "Cover of the front head. Rim, flange and all nine bolts agree with Toyota’s views, now also with a square side view of this very engine (RM915E 14-162). The same view shows that the end toward the gearbox is wrong: Toyota’s hump is 15 to 20 mm higher and ends in a nearly upright wall, and the oil filler sits lower and further toward the gearbox. The last change moved the filler 5 mm the right way; about 11 mm are missing.",
    "eye": [
-    "Hump at the gearbox end",
     "Ribs",
     "Walls",
-    "Height of the filler",
-    "Height of the roof"
+    "Rounding of the hump"
    ],
-   "fix": "",
-   "sign": "4867628/28775537/-100088/-97783/347288/91887/422711/426503"
+   "fix": "Raise the hump at the gearbox end by about 15 to 20 mm, with a nearly upright end wall. Move the oil filler about 11 mm toward the gearbox and lower its seat by about 14 mm, so that the neck barely stands out of the roof. Source: RM915E 14-162, picture A36439. The plastic cover above must follow.",
+   "sign": "4863779/28769512/-100088/-97783/347288/91887/422711/426507"
   },
   {
    "id": "cover_gasket_rh",
@@ -429,21 +454,58 @@
   },
   {
    "id": "filler_cap",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Round cap with a grip. Nothing is printed.",
-   "eye": [
-    "Whole shape",
-    "Size"
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Width of the round plate",
+     "book": "62 +/-2",
+     "measured": "52.8",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 14-162, picture A36439: the front cover of this engine, with variable timing, seen square from the side. Scale: the 105.5 mm between coils; the camera stands about 0.75 to 0.9 m away. A second, slanted view (RM915E 14-153) gives 65 to 69. The photo of the van gives 52 to 56"
+    },
+    {
+     "what": "Length of the grip",
+     "book": "46 +/-3",
+     "measured": "43",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-162, picture A36439: the front cover of this engine, with variable timing, seen square from the side. Scale: the 105.5 mm between coils; the camera stands about 0.75 to 0.9 m away"
+    },
+    {
+     "what": "Direction of the grip when closed",
+     "book": "along the engine",
+     "measured": "across the engine",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 14-162 and 14-153; the photo of the van shows the same"
+    },
+    {
+     "what": "Air to the plastic cover round it",
+     "book": null,
+     "measured": "4.1",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
    ],
-   "fix": "",
-   "sign": "225692/633946/-22785/-22788/-8800/22788/22788/21179"
+   "shape": "Round cap with a grip. Toyota draws it twice for this engine in the 2002 Camry, and both pictures disagree with the model in size, place and direction of the grip. The photo of the van agrees with Toyota on the direction, but shows a narrower cap, 52 to 56 mm. The Camry and the van may have different caps; a caliper on the van’s cap settles it.",
+   "eye": [
+    "Shape of the grip",
+    "Edge"
+   ],
+   "fix": "Turn the closed cap a quarter turn, so that the grip lies along the engine. Make the plate about 62 mm wide instead of 53. Move it with the filler neck: about 11 mm toward the gearbox, about 14 mm lower.",
+   "sign": "282288/773024/-26394/-26394/-8800/26397/26393/21202"
   },
   {
    "id": "filler_gasket",
    "verdict": "unconfirmed",
    "sizes": [],
-   "shape": "Ring under the cap; 0.2 mm of air is left to the cap.",
+   "shape": "Ring under the cap; 0.2 mm of air is left to the cap. It must move with the filler neck and the cap, which are not yet in the right place.",
    "eye": [
     "Whole piece"
    ],
@@ -456,8 +518,8 @@
  ],
  "book_errors": [],
  "open": [
-  "HEIGHT OF THE COVERS. No square view of the 3.0’s covers is on hand. Three square sections of the 3.3 liter engine put the rim 46 to 47 mm above the face of the head and the roof 46 over the rear exhaust side and about 33 over the front intake side; the model has 46.5, 38 and 49.5. A photo of a front coil with a ruler beside it proves the rim, one of the covers from the side settles the roof.",
-  "OIL FILLER. Its place cannot be confirmed closer than about 15 mm from Toyota’s drawing. A photo of the engine from above with the plastic cover off settles filler, vent valve and humps.",
+  "HEIGHT OF THE COVERS. One square side view of the front cover is now on hand (RM915E 14-162). It confirms the rim round the plug holes and puts the roof at the gearbox end 65 to 74 mm above the face of the head; the model has 51. Three square sections of the 3.3 liter engine put the roof 46 over the rear exhaust side and about 33 over the front intake side; the model has 38 and 49.5. One photo of the van’s covers from the side, with a ruler, settles the roof.",
+  "OIL FILLER. Toyota’s side view gives its place along the engine and its height within about 4 mm. Its place across the engine is good to about 15 mm only. Toyota’s cap is 62 mm wide, the one in the photo of the van looks 52 to 56: a caliper on the van’s cap settles it.",
   "To settle it in the van’s own manual (RM954U): Volume 2, Engine Mechanical, “Valve clearance” and “Cylinder head”: components pictures of both covers."
  ]
 }

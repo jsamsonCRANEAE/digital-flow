@@ -60,7 +60,7 @@
     "shortest_mm": 0.025,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Axis given for the piston at the belt end; the others stand 105.5 mm apart along the engine"
@@ -96,7 +96,7 @@
     "shortest_mm": 0.023,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -132,7 +132,7 @@
     "shortest_mm": 0.02,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -168,7 +168,7 @@
     "shortest_mm": 0.035,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -215,7 +215,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 1.98
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "The pin axis travels with the piston"
@@ -249,7 +249,7 @@
     "shortest_mm": 0.007,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -280,7 +280,7 @@
     "shortest_mm": 0.006,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -311,7 +311,7 @@
     "shortest_mm": 0.006,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -358,7 +358,7 @@
     "shortest_mm": 0.115,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -397,7 +397,7 @@
     "shortest_mm": null,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -444,7 +444,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0.06
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Direction points from the lifter to the combustion chamber. No Toyota page gives the lift"
@@ -491,7 +491,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Direction points from the lifter to the combustion chamber. No Toyota page gives the lift"
@@ -538,7 +538,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Axis given for the first intake lifter"
@@ -580,7 +580,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Half as fast as the crankshaft. Its hexagon passes the head at 3.9 mm or more"
@@ -622,7 +622,7 @@
     "shortest_mm": 0.001,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -661,7 +661,7 @@
     "shortest_mm": 10.048,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -703,7 +703,7 @@
     "shortest_mm": 0.003,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Half as fast as the crankshaft. Bore and journal by themselves give 0.033; the lower value lies at the flats of the drawn polygon"
@@ -745,7 +745,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -784,7 +784,7 @@
     "shortest_mm": 2.518,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -823,7 +823,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 1.44
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -870,7 +870,7 @@
     "shortest_mm": 0.025,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Axis given for the piston at the belt end; the others stand 105.5 mm apart along the engine"
@@ -906,7 +906,7 @@
     "shortest_mm": 0.023,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -942,7 +942,7 @@
     "shortest_mm": 0.02,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -978,7 +978,7 @@
     "shortest_mm": 0.035,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -1025,7 +1025,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 1.98
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "The pin axis travels with the piston"
@@ -1059,7 +1059,7 @@
     "shortest_mm": 0.007,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -1090,7 +1090,7 @@
     "shortest_mm": 0.006,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -1121,7 +1121,7 @@
     "shortest_mm": 0.006,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -1168,7 +1168,7 @@
     "shortest_mm": 0.115,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -1207,7 +1207,7 @@
     "shortest_mm": null,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -1254,7 +1254,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0.06
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Direction points from the lifter to the combustion chamber. No Toyota page gives the lift"
@@ -1301,7 +1301,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Direction points from the lifter to the combustion chamber. No Toyota page gives the lift"
@@ -1348,7 +1348,7 @@
     "shortest_mm": 0.003,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Axis given for the first intake lifter"
@@ -1390,7 +1390,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Half as fast as the crankshaft. Its hexagon passes the head at 3.9 mm or more"
@@ -1432,7 +1432,7 @@
     "shortest_mm": 0.12,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -1471,7 +1471,7 @@
     "shortest_mm": 3.608,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -1513,7 +1513,7 @@
     "shortest_mm": 0.006,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Half as fast as the crankshaft. Bore and journal by themselves give 0.033; the lower value lies at the flats of the drawn polygon"
@@ -1555,7 +1555,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -1591,10 +1591,10 @@
    "ok": null,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 1.807,
+    "shortest_mm": 1.808,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -1633,7 +1633,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 1.44
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -1675,7 +1675,7 @@
     "shortest_mm": 0.054,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Same pair on the front bank"
@@ -1717,7 +1717,7 @@
     "shortest_mm": 0.057,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "In the engine a spring turns this gear until the play is gone. Same pair on the front bank"
@@ -1759,7 +1759,7 @@
     "shortest_mm": 0.009,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -1801,7 +1801,7 @@
     "shortest_mm": 0.009,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -1843,7 +1843,7 @@
     "shortest_mm": 0.015,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -1885,7 +1885,7 @@
     "shortest_mm": 0.015,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -1932,7 +1932,7 @@
     "shortest_mm": 0.07,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -1979,7 +1979,7 @@
     "shortest_mm": 0.07,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -2018,7 +2018,7 @@
     "shortest_mm": 0.478,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -2057,7 +2057,7 @@
     "shortest_mm": 2.458,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -2096,7 +2096,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 13.26
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -2135,7 +2135,7 @@
     "shortest_mm": 2.8,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -2177,7 +2177,7 @@
     "shortest_mm": 0.098,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Ten lobes on the inner rotor"
@@ -2219,7 +2219,7 @@
     "shortest_mm": 0.004,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -2261,7 +2261,7 @@
     "shortest_mm": 0.09,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -2303,7 +2303,7 @@
     "shortest_mm": 0.09,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -2350,7 +2350,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0.07
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -2397,7 +2397,7 @@
     "shortest_mm": 0.018,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Also turns with the camshaft. Same on the front bank"
@@ -2436,7 +2436,7 @@
     "shortest_mm": 0.05,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -2475,7 +2475,7 @@
     "shortest_mm": 2.935,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -2519,7 +2519,7 @@
     "shortest_mm": 0.03,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -2563,7 +2563,7 @@
     "shortest_mm": 0.39,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -2602,7 +2602,7 @@
     "shortest_mm": 0.495,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -2641,7 +2641,7 @@
     "shortest_mm": 1.798,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -2680,7 +2680,7 @@
     "shortest_mm": 1.104,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Half as fast as the crankshaft"
@@ -2719,7 +2719,7 @@
     "shortest_mm": 1.993,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Half as fast as the crankshaft"
@@ -2758,7 +2758,7 @@
     "shortest_mm": 2.421,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Half as fast as the crankshaft"
@@ -2797,7 +2797,7 @@
     "shortest_mm": 0.8,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Half as fast as the crankshaft"
@@ -2836,7 +2836,7 @@
     "shortest_mm": 2.079,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -2875,7 +2875,7 @@
     "shortest_mm": 6.034,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -2914,7 +2914,7 @@
     "shortest_mm": 1.2,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -2953,7 +2953,7 @@
     "shortest_mm": 5.6,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -2992,7 +2992,7 @@
     "shortest_mm": 5.595,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3031,7 +3031,7 @@
     "shortest_mm": 2.796,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3070,7 +3070,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 1.68
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "The roller is pressed on the outer ring; the play lies inside the bearing"
@@ -3109,7 +3109,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 1.68
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "The roller is pressed on the outer ring; the play lies inside the bearing"
@@ -3148,7 +3148,7 @@
     "shortest_mm": 0.04,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Range set by the tensioner rod, more than 10 mm of it; angle not measured"
@@ -3176,7 +3176,7 @@
     "shortest_mm": 4.699,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3204,7 +3204,7 @@
     "shortest_mm": 2.399,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3232,7 +3232,7 @@
     "shortest_mm": 1.7,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3260,7 +3260,7 @@
     "shortest_mm": 0.089,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Drives; the tensioner takes the play out"
@@ -3304,7 +3304,7 @@
     "shortest_mm": 0.288,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3343,7 +3343,7 @@
     "shortest_mm": 4.558,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3382,7 +3382,7 @@
     "shortest_mm": 0.009,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3421,7 +3421,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3460,7 +3460,7 @@
     "shortest_mm": 0.912,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3499,7 +3499,7 @@
     "shortest_mm": 3.7,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:58Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3538,7 +3538,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:58Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Shaft and bearing are one solid piece here: the outer part stays still, the shaft inside it turns. To animate it, split the piece or let only pulley, impeller and shaft end turn"
@@ -3577,7 +3577,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 12.22
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:58Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3619,7 +3619,7 @@
     "shortest_mm": 1.095,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:58Z",
    "recheck": false,
    "recheck_why": "",
    "note": "The thermostat is one piece; its valve plate moves, its frame stays"
@@ -3663,7 +3663,7 @@
     "shortest_mm": 0.014,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3707,7 +3707,7 @@
     "shortest_mm": 0.02,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3746,7 +3746,7 @@
     "shortest_mm": 2.254,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3790,7 +3790,7 @@
     "shortest_mm": 0.093,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3829,7 +3829,7 @@
     "shortest_mm": 0.606,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Opening angle not measured"
@@ -3863,7 +3863,7 @@
     "shortest_mm": 0.6,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3902,7 +3902,7 @@
     "shortest_mm": 0.354,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3941,7 +3941,7 @@
     "shortest_mm": 0.161,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3980,7 +3980,7 @@
     "shortest_mm": 0.835,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4019,7 +4019,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4058,7 +4058,7 @@
     "shortest_mm": 0.007,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Closed bearing: rings and shields, no balls inside. The inner ring turns with the shaft, clamped by the pulley nut; the outer ring stays"
@@ -4097,7 +4097,7 @@
     "shortest_mm": 0.01,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Closed bearing: rings and shields, no balls inside. The inner ring turns, the outer ring stays"
@@ -4136,7 +4136,7 @@
     "shortest_mm": 0.59,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4175,7 +4175,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Turned through a whole tooth without meeting; about 2 degrees of play"
@@ -4214,7 +4214,7 @@
     "shortest_mm": 0.008,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4253,7 +4253,7 @@
     "shortest_mm": 0.069,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4292,7 +4292,7 @@
     "shortest_mm": 0.117,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4331,7 +4331,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4370,7 +4370,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0.03
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Turns with the sleeve and slides out through it; travel not measured in this list"
@@ -4414,7 +4414,7 @@
     "shortest_mm": 0.989,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4453,7 +4453,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0.03
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "At rest it stands clear"
@@ -4495,7 +4495,7 @@
     "shortest_mm": 0.02,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4534,7 +4534,7 @@
     "shortest_mm": 4.987,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4573,7 +4573,7 @@
     "shortest_mm": 0.009,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4612,7 +4612,7 @@
     "shortest_mm": 0.02,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4643,7 +4643,7 @@
     "shortest_mm": 0.01,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4682,7 +4682,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0.04
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4726,7 +4726,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4765,7 +4765,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0.42
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4809,7 +4809,7 @@
     "shortest_mm": 0.005,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "The pump swings as a whole, round br_pump_bolt_a. It clears block, head, exhaust and belt covers over the whole slot; closest are 0.3 mm from the front bracket to the lower belt cover and 1.27 mm from a housing bolt to the rear exhaust manifold"
@@ -4848,7 +4848,7 @@
     "shortest_mm": 0.063,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4887,7 +4887,7 @@
     "shortest_mm": 0.023,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Five pistons; the swash plate moves them, 0.4 mm short of the valve sheets. Length of the stroke not listed"
@@ -4926,7 +4926,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4968,7 +4968,7 @@
     "shortest_mm": 0.522,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -5007,7 +5007,7 @@
     "shortest_mm": 0.209,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -5041,7 +5041,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 45.91
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Closed bearing: rings and shields, no balls inside. The outer ring turns with the pulley, the inner ring stays"
@@ -5069,7 +5069,7 @@
     "shortest_mm": 8.366,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -5097,7 +5097,7 @@
     "shortest_mm": 4.431,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -5125,7 +5125,7 @@
     "shortest_mm": 3.622,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -5153,7 +5153,7 @@
     "shortest_mm": null,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -5197,7 +5197,7 @@
     "shortest_mm": 1.59,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "The alternator swings as a whole, round br_gen_bolt_a. With the slot more than 2 degrees looser than drawn, that is with a belt shorter than about 1026 mm, its rear cover meets the hose elbow. The listed belt, 1036 mm, stands 2 degrees tighter than drawn, with 3.4 mm of room. The place of the elbow is good to about 10 mm only"
@@ -5241,7 +5241,7 @@
     "shortest_mm": 0.118,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T09:47Z",
+   "copy": "2026-12-24T11:52Z",
    "recheck": false,
    "recheck_why": "",
    "note": "The lower ear slides along the slot of the bar; bolt and washer clamp it"

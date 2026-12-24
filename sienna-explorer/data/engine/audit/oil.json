@@ -86,15 +86,79 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Rear ear to the gearbox, from the crank center: toward the rear, down",
+     "book": "79.6, 147.8 +/-2",
+     "measured": "79.0, 148.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM836U 40-26, picture D25608: the U140E and U140F gearboxes seen square on their face. Scale: nine bolt holes shared with the engine block, matched within 1.5 mm. The van’s own gearbox, A541E, is not on this page"
+    },
+    {
+     "what": "Front ear to the gearbox, from the crank center: toward the front, down",
+     "book": "70.9, 151.7 +/-3",
+     "measured": "72.0, 152.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM836U 40-26, picture D25608: the U140E and U140F gearboxes seen square on their face. Scale: nine bolt holes shared with the engine block, matched within 1.5 mm. The van’s own gearbox, A541E, is not on this page"
+    },
+    {
+     "what": "Distance between the two ears",
+     "book": "153 +/-4",
+     "measured": "151.1",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 17-15, picture A36754, view from below. Scale: the other bolts of the pan"
+    },
+    {
+     "what": "Bolts into the gearbox",
+     "book": "2, 37 N·m",
+     "measured": "2 holes",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-153 and 17-15"
+    },
+    {
+     "what": "Diameter of these two holes",
+     "book": "not published",
+     "measured": "11.0",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    },
+    {
+     "what": "Room round these two holes for a bolt head and a socket",
+     "book": "more than 10",
+     "measured": "11 or more; the ears are 14 thick",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Air to the flex plate",
+     "book": "clear",
+     "measured": "8.7",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Outline, baffle posts and all 17 fastenings follow Toyota’s view from above within about 3 mm, 5 mm at worst. The two arms for the baffle plate reach it. One rib beside the boss of the compressor bracket was moved aside for the lower compressor bolt, which passes it at 3.6 mm; that rib is by eye. All 17 bolts and nuts now rest on a full round boss, as Toyota draws them (RM917E 14-15, RM915E 17-15).",
+   "shape": "Outline, baffle posts and all 17 fastenings follow Toyota’s view from above within about 3 mm, 5 mm at worst. The two arms for the baffle plate reach it. One rib beside the boss of the compressor bracket was moved aside for the lower compressor bolt, which passes it at 3.6 mm; that rib is by eye. All 17 bolts and nuts now rest on a full round boss, as Toyota draws them (RM917E 14-15, RM915E 17-15). New are two ears at the gearbox end, for the two bolts that go sideways into the gearbox. Their places agree with Toyota’s drawing of the gearbox face within about 2 mm. The pan is still one piece, holds its oil and lies tight everywhere else.",
    "eye": [
     "Ribs and bosses on the outside",
-    "Wall thickness"
+    "Wall thickness",
+    "Shape and thickness of the two ears"
    ],
    "fix": "",
-   "sign": "10638383/37467284/-164576/12756/-130009/170180/489211/-70016"
+   "sign": "11829774/39130115/-164522/12724/-165984/170166/489160/-70018"
   },
   {
    "id": "oil_baffle",
@@ -815,15 +879,33 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Least air to the alternator over its whole swing",
+     "book": "clear",
+     "measured": "3.8",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Air to the heat shield of the exhaust",
+     "book": "clear",
+     "measured": "4.0",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Foot in the block and top end lie close to Toyota’s section. In between, the drawn tube follows the block and head; the model’s runs straighter, up to about 34 mm further out. The Sienna’s own tube is not shown anywhere.",
+   "shape": "Foot in the block and bracket are where they were; the upper end now leans 24 mm further forward, after the photo of the van. Foot and top end lie close to Toyota’s section. In between, the drawn tube follows the block and head; the model’s runs straighter, further out. The van’s own tube is not shown on any page.",
    "eye": [
     "Run of the tube",
     "Bracket"
    ],
    "fix": "",
-   "sign": "109639/2137999/-275854/275500/-51357/-108009/344714/260638"
+   "sign": "110919/2161268/-299554/275500/-51357/-108009/343140/254138"
   },
   {
    "id": "guide_oring",
@@ -873,20 +955,56 @@
     },
     {
      "what": "Oil in the pans at the full mark, engine leaning back",
-     "book": "somewhat less than 4.5",
-     "measured": "3.9",
+     "book": "4.5",
+     "measured": "4.4",
      "unit": "liters",
      "class": "derived",
      "ok": true,
-     "src": "RM915E 17-10 and 17-22; volume counted in 1 mm steps inside the finished pans"
+     "src": "RM915E 17-22 prints 4.5 liters for draining and refilling without a new filter; volume counted in steps of 1.25 mm inside the finished pans"
+    },
+    {
+     "what": "Oil in the pans at the low mark",
+     "book": "not published",
+     "measured": "3.5",
+     "unit": "liters",
+     "class": "derived",
+     "ok": null,
+     "src": "Same count"
+    },
+    {
+     "what": "Marks above the tip, low and full",
+     "book": "not published",
+     "measured": "23 and 43",
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
+    },
+    {
+     "what": "Handle against the photo, seen from the round places of the engine cover",
+     "book": "0",
+     "measured": "about 6",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "Engine bay photo of a van of this kind. The handle was placed after this photo"
+    },
+    {
+     "what": "Air to the engine cover on the way out",
+     "book": "clear",
+     "measured": "4.2",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Yellow loop as in the photo of the van. The tip ends where Toyota’s section shows it, within about 12 mm. At the full mark the pans hold 3.9 liters, at the low mark 3.0; a fill of 4.5 with some oil still up in the engine five minutes after stopping fits that.",
+   "shape": "Yellow loop as in the photo of the van. The tip ends where Toyota’s section shows it, within about 12 mm, and did not change. Both marks stand 11 mm higher than before: at the full mark the pans now hold 4.4 liters, at the low mark 3.5. Toyota prints 4.5 liters for a refill without a new filter. The stick comes out freely past the new engine cover.",
    "eye": [
     "Places of the marks"
    ],
    "fix": "",
-   "sign": "82457/894785/-292870/304254/-165717/-21169/344234/306437"
+   "sign": "82962/901140/-316570/304515/-165717/-21169/351034/299937"
   }
  ],
  "steps": [
@@ -895,7 +1013,7 @@
  "book_errors": [],
  "open": [
   "Whether the van’s pans are the ones drawn. The views from above and below show the Camry’s 1MZ-FE, the sections the 3MZ-FE. The Sienna’s own pan was not found.",
-  "RM915E counts 17 bolts for the upper pan instead of 15. The two more go sideways into the transaxle and are not in the model; their holes in the pan have no source.",
+  "The two bolts that go sideways through the pan into the gearbox (RM915E 17-15, 37 N·m) are not in the model; their holes now are. The holes come from the gearbox of the Camry and its sisters, U140E and U140F. The van’s A541E should have them in the same place, because it bolts to the same block, but no page on hand shows it.",
   "To settle it in the van’s own manual (RM954U): Volume 2, Lubrication, “Oil pump” and “Oil and filter”, and Engine Mechanical, “Cylinder block”: components picture with both pans, strainer and baffle, bolt counts and oil amount."
  ]
 }

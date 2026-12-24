@@ -153,7 +153,7 @@
     {
      "what": "Clear of the air box and of the engine cover",
      "book": "more than 0",
-     "measured": "more than 25; 5.8 at cylinder 2",
+     "measured": "more than 25; 7.6 at the front coil next to the timing belt",
      "unit": "mm",
      "class": "derived",
      "ok": true,
@@ -167,9 +167,27 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Length of the head along the engine, on this engine’s own picture",
+     "book": "39 +/-2",
+     "measured": "37.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-162, picture A36439: the front cover of this engine, with variable timing, seen square from the side. Scale: the 105.5 mm between coils; the camera stands about 0.75 to 0.9 m away"
+    },
+    {
+     "what": "Top of the head above the face of the cylinder head",
+     "book": "80 +/-4",
+     "measured": "83.7",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-162, picture A36439: the front cover of this engine, with variable timing, seen square from the side. Scale: the 105.5 mm between coils; the camera stands about 0.75 to 0.9 m away"
     }
    ],
-   "shape": "The head now lies on both of Toyota’s sections through the 3MZ-FE, the larger sister engine, within about 3 mm: a tall box on a square flange, ear level with its top, socket pointing up toward the timing belt. The stem agrees within half a millimeter. That our own engine has this head is likely, not proven. One Toyota picture of it (RM915E 14-199) shows a head about as wide; its height and the tilt of its socket are not shown, and parts sellers contradict each other on whether both engines use the same coil.",
+   "shape": "The head now lies on both of Toyota’s sections through the 3MZ-FE, the larger sister engine, within about 3 mm: a tall box on a square flange, ear level with its top, socket pointing up toward the timing belt. The stem agrees within half a millimeter. Toyota’s side view of our own engine (RM915E 14-162) shows a head of the same width and height, with the ear toward the gearbox and the socket pointing up toward the timing belt. That page is for the 2002 Camry; that the van has the same coil is likely, not proven.",
    "eye": [
     "Pin shape",
     "Rounded edges and the resin field on top",
@@ -753,7 +771,7 @@
  ],
  "book_errors": [],
  "open": [
-  "The height of the coil’s head and the tilt of its socket come from the 3.3 liter engine. A photo from the side of one front coil with a ruler beside it, and the part number on it, settles whether the van has the same coil.",
+  "The height of the coil’s head and the tilt of its socket come from the 3.3 liter engine; Toyota’s side view of the 3.0 (RM915E 14-162) agrees. A photo from the side of one front coil with a ruler beside it, and the part number on it, settles whether the van has the same coil.",
   "Whether the 2003 Sienna coil looks like the one in the Camry manual: the same part number rests on parts sellers only.",
   "Total length, ribs and terminal of the plug: a caliper on one Denso SK20R11.",
   "To settle it in the van’s own manual (RM954U): Volume 2, Ignition, the pages on the coil and the spark plug: plug type, gap, coil shape and sensors.",

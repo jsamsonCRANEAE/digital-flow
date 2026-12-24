@@ -816,16 +816,16 @@
     {
      "what": "End of the hose neck, in front of the filler neck",
      "book": "85 to 120",
-     "measured": 90,
+     "measured": "68",
      "unit": "mm",
      "class": "drawing",
-     "ok": true,
-     "src": "RM915E 14-154 (picture A60469) and 14-203 (picture P20049), two slanted views. Scale: from the bolt holes, whose places come from RM917E 14-43. Error about 20"
+     "ok": null,
+     "src": "RM915E 14-154 (picture A60469) and 14-203 (picture P20049), two slanted views. Scale: from the bolt holes, whose places come from RM917E 14-43. Error about 20, so 68 is just possible. The model now follows the photo of the van, where the hose begins about 40 mm in front of the filler neck and hides the end of the neck"
     },
     {
      "what": "Narrowest way from each head to the radiator hose",
      "book": "not published",
-     "measured": 15.9,
+     "measured": "15.9",
      "unit": "mm",
      "class": "derived",
      "ok": null,
@@ -841,7 +841,7 @@
      "src": "Tried on the model as a grid of 0.8 mm"
     }
    ],
-   "shape": "The two pads, their openings and the four bolt places are right. The coolant of both heads reaches the radiator hose and the bypass, and nothing leaks out. Filler neck, hose neck, the small post and the tab with a hole look like Toyota’s two pictures. Those show a Camry of 2002: a photo of the van’s own outlet still has to confirm the neck.",
+   "shape": "The two pads, their openings and the four bolt places are right and did not change. The coolant of both heads reaches the radiator hose and the bypass, and nothing leaks out. The hose neck is now 22 mm shorter, after the photo of the van; that is 17 mm below what Toyota’s two slanted views of the 2002 Camry give, but inside their error. The photo shows only the hose, not the end of the neck.",
    "eye": [
     "Height of the filler neck",
     "Exact end of the hose neck",
@@ -850,7 +850,7 @@
     "What post and tab hold"
    ],
    "fix": "",
-   "sign": "1623946/8355532/-97102/-37725/-61214/104143/42520/114011"
+   "sign": "1552173/7872562/-74624/-37725/-61205/104138/42503/114001"
   },
   {
    "id": "bypass_pipe",
