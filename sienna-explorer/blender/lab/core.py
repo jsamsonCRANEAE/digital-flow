@@ -1,7 +1,7 @@
 """Shared by the engine core modules: a frame on the crank axis and a few small tools. Registers nothing."""
 import kit
 from kit import *
-import engine as e
+import shared as e
 import hashlib
 import os
 from cast import _DIR as CASTS
@@ -108,7 +108,7 @@ def shell_profile(ro, wall, w):
     return [(ro - wall, -h + .0005), (ro - wall + .0005, -h), (ro - .0002, -h), (ro, -h + .0002), (ro, h - .0002), (ro - .0002, h), (ro - wall + .0005, h), (ro - wall, h - .0005)]
 
 
-# ---- how far the front of the real engine stands ahead of the van model (engine.py), along y toward the timing end ----
+# ---- how far the front of the real engine stands ahead of the first van model, along y toward the timing end ----
 # Scaled from Toyota's side view of the crankshaft (NCF209E EG-53), whose crank pin spacings come out at 36.6 and 105.4 mm against 36.6 and 105.5 published.
 TDY = .0162                                                   # timing belt plane: the sprocket seats on the shoulder at .4270 instead of .4108. Good to about 2 mm
 PDY = .0203                                                   # belt grooves of the crank pulley: its hub stands on the sprocket, grooves placed from the pulley section on the same page. Good to about 2.5 mm

@@ -1,5 +1,5 @@
 """Throttle body: the butterfly on its shaft, the cable drum and springs, the position sensor and the idle air valve."""
-import engine as EN
+import shared as EN
 from kit import *
 from fittings import *
 from core import split, mesh_up, in_step, zeroed

@@ -29,7 +29,7 @@ def seam_line(b):
 LINE = {b: seam_line(b) for b in (1, -1)}
 arch = lambda b, r, y0, y1, n=72: cyl(h_(b, CEX, y0, S1), h_(b, CEX, y1, S1), r, n=n)
 SIDE = {b: [(t, y) for t, y in COVER[b] if t < T0] for b in (1, -1)}      # screws on the intake side
-PCV_, NECK = (-.0500, .0730), (.0200, .0090)                  # (t, y) of the vent valve on the right cover and of the oil filler on the left one. The filler is where the line of sight of Toyota's view (NCF209E EG-49) meets the plane across the engine in which the photo of the van shows its cap; good to about 7 mm
+PCV_, NECK = (-.0500, .0730), (.0200, .0040)                  # (t, y) of the vent valve on the right cover and of the oil filler on the left one. The filler is where the line of sight of Toyota's view (NCF209E EG-49) meets the plane across the engine in which the photo of the van shows its cap; good to about 7 mm. Later 5 mm toward the gearbox, half of what the photo asks for with the camera that fits the engine's place in the van
 PCVZ, NECKZ, CAPZ = .4045, .4265, .0022                       # their seats, and the thickness of the cap's gasket
 PINS_ = {b: [(-.0560, Y[CYL[b][0]] + .0250), (.0160, (Y[CYL[b][0]] + Y[CYL[b][1]]) / 2 + .006), (-.0560, (Y[CYL[b][1]] + Y[CYL[b][2]]) / 2), (.0160, (Y[CYL[b][1]] + Y[CYL[b][2]]) / 2 + .006), (-.0560, LAST[b] - .0400)] for b in (1, -1)}      # pins that carry the baffle plate
 PLT = .3747, .3755                                            # baffle plate
@@ -170,11 +170,11 @@ plunger = turn([(0, -.0112), (.0050, -.0112), (.0050, -.0096), (.0030, -.0090), 
 from fittings import spring_wire
 L('pcv_valve', 'Crankcase vent valve', 'valve_covers', [(case, 'brass'), (plunger, 'steel'), (spring_wire(.0044, .00035, -.0092, .0080, 6, n=6, seg=14), 'machined')], at=HF[1] @ xf(h_(1, *PCV_, PCVZ)), out=.2500, thread=(.016, .0015, .0135), fits='cover_rh', src='est', fn='Lets the intake draw gas out of the crankcase, but nothing the other way. It rattles when shaken.', note='Thread, hexagon, hose end and the plunger inside are by eye. It screws into the right cover, as Toyota’s section of the 3.3 liter engine shows (DR012N EG-2). The adhesive and 19 N·m are Toyota’s, for that engine too.')
 NK = HF[-1] @ xf(h_(-1, *NECK, NECKZ))
-top_ = splate(poly(outline([(r * math.cos(a), r * math.sin(a)) for a in np.linspace(0, 2 * np.pi, 97)[:-1] for r in [.0222 + .0006 * math.cos(16 * a)]])), CAPZ, CAPZ + .0085, 'xy', .0016)
-top_ = join(top_, sbox((0, 0, CAPZ + .0125), (.0360, .0085, .0130), .0030), k=.0040)
+top_ = splate(poly(outline([(r * math.cos(a), r * math.sin(a)) for a in np.linspace(0, 2 * np.pi, 97)[:-1] for r in [.0258 + .0006 * math.cos(16 * a)]])), CAPZ, CAPZ + .0085, 'xy', .0016)
+top_ = join(top_, sbox((0, 0, CAPZ + .0125), (.0430, .0095, .0130), .0030), k=.0040)
 top_ = e.thin(cast(top_, h=.0009, tol=.00012), 5000) - turn([(0, 0), (.0215, 0), (.0215, CAPZ + .0002), (0, CAPZ + .0002)], n=48)
 plug_ = thread(.030, .0030, -.0088, -.0006, 40) + turn([(.0118, -.0088), (.0131, -.0088), (.0131, CAPZ + .0010), (0, CAPZ + .0010), (0, -.0010), (.0118, -.0010)], n=40)
-L('filler_cap', 'Oil filler cap', 'valve_covers', [(top_ + plug_, 'black')], at=NK, out=.2900, thread=(.030, .0030, .0088), fits='cover_lh filler_gasket', src='est', fn='Closes the oil filler.', note='Round black cap with a grip across the top, as the book describes it. The thread and all sizes are by eye.')
+L('filler_cap', 'Oil filler cap', 'valve_covers', [(top_ + plug_, 'black')], at=NK, out=.2900, thread=(.030, .0030, .0088), fits='cover_lh filler_gasket', src='est', fn='Closes the oil filler.', note='Round black cap with a grip across the top, as the book describes it. Its width, 53 mm, is read from the photo of the van, good to 3 mm. The thread and the other sizes are by eye.')
 L('filler_gasket', 'Filler cap gasket', 'valve_covers', [(turn([(.0158, 0), (.0206, 0), (.0210, CAPZ / 2), (.0206, CAPZ), (.0158, CAPZ), (.0154, CAPZ / 2)], n=56), 'rubber')], at=NK, out=.2450, fits='cover_lh filler_cap', src='est', fn='Seals the cap.', note='By eye.')
 
 nine = 'Undo the nine bolts a little at a time, all round, and take them out with their washers.'

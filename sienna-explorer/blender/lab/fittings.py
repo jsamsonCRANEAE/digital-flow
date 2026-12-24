@@ -172,7 +172,7 @@ class light:
 
 def slim(geo, f=.7, over=1500):
     """The same solids with about f times the triangles; ones that are light already stay as they are."""
-    import engine as EN
+    import shared as EN
     return [(EN.thin(m, int(m.num_tri() * f)) if m.num_tri() > over else m, t) for m, t in geo]
 
 

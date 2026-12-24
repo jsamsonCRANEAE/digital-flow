@@ -1,5 +1,5 @@
 """Exhaust manifolds with their converters, gaskets, shield, stay and air-fuel sensors. Everything on a head is drawn square on to its flange, as on NCF209E EG-64: X right, Y up along the bore, Z out of the head (joints.EXFR). Straight down is then (0, -.866, +.5)."""
-import engine as EN
+import shared as EN
 import joints as J
 from kit import *
 from fittings import *

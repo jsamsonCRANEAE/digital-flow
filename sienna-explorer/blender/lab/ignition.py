@@ -1,7 +1,7 @@
 """Ignition: six stick coils in the valve covers and six spark plugs, each plug opened into the pieces it is made from."""
 from kit import *
 from fittings import *
-import engine as EN
+import shared as EN
 from core import CY, T0, mesh_up
 
 asm('ignition', 'Ignition coils and spark plugs', 'Each cylinder has its own coil, standing on its own plug. The engine computer tells each coil when to fire; the coil turns 12 volts into tens of thousands, and the plug makes the spark that lights the mixture.',

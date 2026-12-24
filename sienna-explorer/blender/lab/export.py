@@ -51,7 +51,7 @@ def audits():
     return out
 
 
-# Steel that lives in oil never rusts, so pieces from inside the engine get the same oiled finish as in the van (engine.py)
+# Steel that lives in oil never rusts, so pieces from inside the engine get the same oiled finish as in the van
 WET = {'machined': 'oiled', 'steel': 'oiled', 'dark_steel': 'oiled_dark', 'iron': 'oiled_dark'}
 INSIDE = {'pistons', 'crank', 'cams', 'vvt', 'oil_pump', 'heads'}
 DRY = ('flex_', 'crank_sensor', 'retainer_', 'stud_', 'head_rh', 'head_lh', 'screw_plug', 'pcv_', 'rear_retainer', 'ocv', 'vvt_sensor', 'front_seal', 'bolt_')

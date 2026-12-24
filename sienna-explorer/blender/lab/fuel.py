@@ -1,7 +1,7 @@
 """Fuel: the lower intake manifold with its gaskets, the two fuel rails and what joins them, and six injectors opened up."""
 from kit import *
 from fittings import *
-import engine as EN
+import shared as EN
 from core import CY, ENG, split, mesh_up, screwhole, spin_, zeroed
 import joints as J
 from joints import spot, FN, FU, ZIG, TOPR, TOPY, TOPC, FZ, GT, PLB

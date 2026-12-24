@@ -7,7 +7,7 @@ b is the bank as everywhere (+1 rear, -1 front). e is the distance along the slo
 import math
 import numpy as np
 from core import CY, DECK
-import engine as _e
+import shared as _e
 from kit import CS, M, m3, xf
 
 XC = float(_e.XC)
