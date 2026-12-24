@@ -49,7 +49,8 @@
      "unit": "",
      "class": "derived",
      "ok": true,
-     "src": "Tested on the model: with the flap shut they meet only at the throttle end, as the control system needs. That there are an upper and a lower section with the flap between them: NCF209E EG-63"
+     "src": "Tested again on the changed model: with the flap shut and the throttle end blocked the two chambers are parted, three runners each. That there are an upper and a lower section with the flap between them: NCF209E EG-63",
+     "cls": "derived"
     },
     {
      "what": "Height of the lower joint over the crank center",
@@ -95,6 +96,16 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale. The 3MZ-FE section shows about 60"
+    },
+    {
+     "what": "Tight to the outside, with studs and pipes in place",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Tried on the model as a grid of 1.2 mm",
+     "cls": "derived"
     }
    ],
    "shape": "A ribbed box at the back with two chambers, six curved runners to the front, throttle at the transmission end, flap valve at the timing belt end and a wavy lower flange with two posts: all as in Toyota’s picture (NCF209E EG-63). On the 2002 Camry only the half toward the timing belt has ribs, and the throttle flange is turned about 35 to 40 degrees toward the front. In this kind of van only the runners can be seen in the photo, so that is a difference, not a proven fault.",
@@ -103,10 +114,11 @@
     "How far back it sits",
     "Which runner starts in which chamber",
     "Walls",
-    "Shape of the runners"
+    "Shape of the runners",
+    "The four lugs inside the open end that take the studs of the flap valve: no picture shows the plenum without the plate"
    ],
    "fix": "",
-   "sign": "13661252/58928003/-238055/-174513/-97998/72010/177084/41420"
+   "sign": "13801629/59273237/-238055/-174513/-97998/72010/177153/40461"
   },
   {
    "id": "plenum_gasket",
@@ -243,7 +255,7 @@
   },
   {
    "id": "acis_frame",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Width of the frame at the plate",
@@ -302,28 +314,30 @@
     {
      "what": "The two upper nuts, one from the other, against the length of the plate",
      "book": "0.49 to 0.58",
-     "measured": 0.82,
-     "unit": "times",
+     "measured": 0.55,
+     "unit": "of the length",
      "class": "drawing",
-     "ok": false,
-     "src": "NCF209E EG-63 and RM915E 13-4, pictures B04802 and A52841 (all 2002 Camry); compared inside each drawing along the same direction, so neither scale nor slant matters"
+     "ok": true,
+     "src": "NCF209E EG-63, RM915E 13-4 and 14-154, three Toyota pictures. Scale: the width of the cover plate itself, so only the proportion is used",
+     "cls": "drawing"
     },
     {
      "what": "Upper nut to lower nut, against the height of the plate",
      "book": "0.50 to 0.55",
-     "measured": 0.77,
-     "unit": "times",
+     "measured": 0.52,
+     "unit": "of the height",
      "class": "drawing",
-     "ok": false,
-     "src": "NCF209E EG-63 and RM915E 13-4, pictures B04802 and A52841 (all 2002 Camry); compared inside each drawing along the same direction, so neither scale nor slant matters"
+     "ok": true,
+     "src": "NCF209E EG-63, RM915E 13-4 and 14-154, three Toyota pictures. Scale: the width of the cover plate itself, so only the proportion is used",
+     "cls": "drawing"
     }
    ],
-   "shape": "A flat frame with a round hole, a cover plate with four fastenings and an adjusting screw, as Toyota draws it. Frame and plate now have Toyota’s proportions; the four nuts sit too far apart.",
+   "shape": "A flat frame with a round hole, a cover plate with four nuts and an adjusting screw, all in Toyota’s proportions. The nuts now stand well inside the plate, as in all three pictures.",
    "eye": [
     "Size in mm"
    ],
-   "fix": "The four nuts sit too far out toward the corners of the plate. In all three of Toyota’s pictures they stand well inside it. On the plate of the model that is about 59 mm apart along the plate (53 to 62), now 88.4, and about 43 mm in height (41 to 46), now 63.6. Studs, nuts and gasket holes go with them, and the plenum needs metal for the studs there: its end is open at those four places now. No picture shows the plenum with the plate taken off, so the shape of that metal stays by eye.",
-   "sign": "1249227/3731235/-41401/-53791/-92393/41385/53770/17501"
+   "fix": "",
+   "sign": "1227554/3818994/-40599/-53002/-92393/40599/52964/17501"
   },
   {
    "id": "acis_gasket",
@@ -344,7 +358,7 @@
     "Size"
    ],
    "fix": "",
-   "sign": "17420/548973/-40600/-53000/-700/40600/53000/0"
+   "sign": "24147/748952/-40600/-53000/-700/40600/53000/0"
   },
   {
    "id": "acis_shaft",
@@ -454,7 +468,7 @@
    "id": "acis_stud",
    "verdict": "unconfirmed",
    "sizes": [],
-   "shape": "Guess. The nuts are Toyota’s, the studs follow from them.",
+   "shape": "Guess. The nuts are Toyota’s, the studs follow from them. Their four holes in the plenum are closed at the bottom: no air gets past them.",
    "eye": [
     "Whole piece"
    ],
@@ -482,6 +496,16 @@
      "class": "toyota",
      "ok": true,
      "src": "RM915E 13-4"
+    },
+    {
+     "what": "Distance across and in height",
+     "book": "53 to 62 and 41 to 46",
+     "measured": "59.0 and 43.0",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-63, RM915E 13-4 and 14-154, three Toyota pictures. Scale: the width of the cover plate itself, so only the proportion is used and the plate of the model",
+     "cls": "drawing"
     }
    ],
    "shape": "Four nuts, as drawn.",
@@ -529,13 +553,13 @@
     "Inside"
    ],
    "fix": "",
-   "sign": "76262/901092/-26496/-26496/-30412/26496/26496/14400"
+   "sign": "64160/803319/-26496/-26496/-13779/26496/27648/14400"
   },
   {
    "id": "acis_actuator_screw",
    "verdict": "unconfirmed",
    "sizes": [],
-   "shape": "Guess.",
+   "shape": "Two screws at the end where the can sits. Guess.",
    "eye": [
     "Whole piece"
    ],
@@ -649,7 +673,7 @@
     "Whole piece"
    ],
    "fix": "",
-   "sign": "30715/305286/-7250/-8750/-10508/9550/8750/18506"
+   "sign": "30776/294347/-7250/-8750/-10508/9550/8750/18506"
   },
   {
    "id": "vacuum_tank",
@@ -785,6 +809,16 @@
      "class": "drawing",
      "ok": true,
      "src": "RM915E 14-149, scaled on the printed 105.5 mm between cylinders"
+    },
+    {
+     "what": "Room to the rear exhaust manifold",
+     "book": "clear of it",
+     "measured": 2.02,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale",
+     "cls": "derived"
     }
    ],
    "shape": "A folded strip with a curled top and two small ears at the timing belt end, both bolts from behind: as on RM915E 14-149 and 14-154.",
@@ -794,7 +828,7 @@
     "Height of its lower end"
    ],
    "fix": "",
-   "sign": "410856/2644067/-229777/-14734/-18460/51750/33075/40145"
+   "sign": "403093/2598993/-227073/-14734/-17110/51750/33075/40145"
   },
   {
    "id": "hanger_1_bolt",

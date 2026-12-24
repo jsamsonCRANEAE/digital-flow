@@ -61,31 +61,44 @@
      "src": "Fit only: model part against model part, no outside scale"
     },
     {
-     "what": "Height of the folded edge at the timing belt end",
-     "book": null,
-     "measured": 6,
-     "unit": "mm",
-     "class": "eye",
-     "ok": null,
-     "src": "No picture shows it. It was made 6 instead of 11 mm high to leave room for a nut of the steering pump"
-    },
-    {
      "what": "Lies on its gasket, not on the head",
      "book": "yes",
-     "measured": "yes, but it just touches a step of the head at the timing belt end",
+     "measured": "yes, 0.28 mm free of the head at the closest place",
      "unit": "",
      "class": "derived",
-     "ok": null,
-     "src": "Fit only: model part against model part, no outside scale. The step belongs to the head: it stands more than 0.5 mm above the joint face"
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale",
+     "cls": "derived"
     },
     {
      "what": "Room to the hanger of the upper intake",
      "book": "clear of it",
-     "measured": 0.06,
+     "measured": 2.02,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale",
+     "cls": "derived"
+    },
+    {
+     "what": "Folded edge at the timing belt end",
+     "book": "as high as the other edges",
+     "measured": "as high as the other edges, 11 mm",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "RM915E 14-155 draws one edge all round; the height itself is by eye",
+     "cls": "derived"
+    },
+    {
+     "what": "Room to the bracket of the steering pump",
+     "book": "clear of it",
+     "measured": "2.7 at the edge, 0.9 at a bolt",
      "unit": "mm",
      "class": "derived",
      "ok": null,
-     "src": "Fit only: model part against model part, no outside scale. The hanger is to be moved"
+     "src": "Fit only: model part against model part, no outside scale. The bracket is the less certain of the two, so the 0.9 says little",
+     "cls": "derived"
     }
    ],
    "shape": "Three pipes joined to one, sensor on top, converter hanging below: laid over Toyota’s front view the flange matches within 2 mm all round, the pipes and the can within 5 mm. The seam under the dome sits about 20 mm lower than drawn. Toyota draws a flange for an exhaust gas pipe on the front of it; it was left out, because it is not known whether the van has it.",
@@ -95,7 +108,7 @@
     "Inside of the can"
    ],
    "fix": "",
-   "sign": "3212916/27749978/-161764/-153528/-59002/153206/118167/162256"
+   "sign": "3220362/27797904/-161764/-153528/-59002/153185/118167/162256"
   },
   {
    "id": "manifold_lh",
@@ -444,11 +457,12 @@
     {
      "what": "Room to the tube of the dipstick",
      "book": "clear of it",
-     "measured": 0.0,
+     "measured": 2.34,
      "unit": "mm",
      "class": "derived",
-     "ok": null,
-     "src": "Fit only: model part against model part, no outside scale. Both shapes are by eye"
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale",
+     "cls": "derived"
     }
    ],
    "shape": "A domed sheet with three pressed slots, as on RM915E 14-155. Whether the van has one is open: the engine bay photo shows none.",
@@ -458,7 +472,7 @@
     "If the van has it"
    ],
    "fix": "",
-   "sign": "539514/9744236/-144126/-41300/-66127/155126/60109/49517"
+   "sign": "534974/9661619/-140626/-41300/-66127/155126/60109/49517"
   },
   {
    "id": "shield_bolt",

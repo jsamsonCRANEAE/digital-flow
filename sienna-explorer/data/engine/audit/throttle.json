@@ -559,6 +559,26 @@
      "class": "drawing",
      "ok": true,
      "src": "RM915E 10-18 (2002 Camry, electric throttle), side view; compared inside the drawing, so no scale is needed; error about .05, since the model’s plug also leans outward"
+    },
+    {
+     "what": "Turned by the shaft",
+     "book": "yes",
+     "measured": "yes: a slot in the rotor sits on the flat tongue of the shaft, 4.2 deep",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale. If the shaft turns by one degree, the rotor has to follow",
+     "cls": "derived"
+    },
+    {
+     "what": "Rotor free of the housing",
+     "book": "yes",
+     "measured": 0.1,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale",
+     "cls": "derived"
     }
    ],
    "shape": "Round housing, two ears with slots above and below, plug toward the air hose: as Toyota draws the Camry sensor. The proportions agree well. The turning part inside is driven by the shaft and touches nothing over the whole way.",
@@ -568,7 +588,7 @@
     "The inside"
    ],
    "fix": "",
-   "sign": "101834/755545/-35646/-25700/-1400/16000/25700/22049"
+   "sign": "101903/755340/-35646/-25700/-1400/16000/25700/22049"
   },
   {
    "id": "sensor_screw",
