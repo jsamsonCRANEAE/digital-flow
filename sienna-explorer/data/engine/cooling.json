@@ -21,11 +21,18 @@
    "qty": 1,
    "sizes": [
     {
-     "label": "Belt track diameter",
+     "label": "Belt track diameter (worked out from the belt’s teeth and scaled drawings)",
+     "value": "about 56.4",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM917E 14-28: a tooth stands at the marks of the crankshaft and the front camshaft, so the belt has whole teeth between them, and 82 teeth ask for 56.4. Scaled views agree: 54.6 (RM917E 14-28), 55.4 (14-26), 58.5 (NCF209E EG-57); RM915E 16-33 gives about 63"
+    },
+    {
+     "label": "Diameter in a seller’s listing, where it is measured is not said",
      "value": "60",
      "unit": "mm",
      "kind": "nominal",
-     "src": "seller's listing for the pump that replaces Toyota 16100-29085. Not from Toyota; scaled from RM915E 16-33 it comes to about 63, from the small view on RM917E 14-2 to about 56"
+     "src": "seller's listing for the pump that replaces Toyota 16100-29085. Not from Toyota; it may be the rim"
     }
    ],
    "material": "steel",

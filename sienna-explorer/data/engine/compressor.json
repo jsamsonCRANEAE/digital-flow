@@ -69,11 +69,18 @@
      "src": "via search: Four Seasons 77318 (10PA17C) listing on finditparts.com"
     },
     {
-     "label": "Outside diameter",
+     "label": "Diameter in sellers’ listings, probably over the ribs",
      "value": "120.65",
      "unit": "mm",
      "kind": "nominal",
-     "src": "seller's listing, via search: Four Seasons 77318 (10PA17C) on finditparts.com; an eBay listing gives 120. Not from Toyota. Our drawing is scaled by it."
+     "src": "seller's listing, via search: Four Seasons 77318 (10PA17C) on finditparts.com; an eBay listing gives 120. Not from Toyota, and no listing says where it is measured"
+    },
+    {
+     "label": "Diameter over the rims (scaled from a drawing)",
+     "value": "about 126",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM915E 14-141, scaled from the crankshaft pulley: 125.6, good to about 1.5"
     }
    ],
    "material": "steel with a ball bearing inside",
