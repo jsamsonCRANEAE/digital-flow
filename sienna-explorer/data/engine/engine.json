@@ -115,7 +115,27 @@
     "plunger",
     "plunger_spring",
     "solenoid_screw",
-    "lead_nut"
+    "lead_nut",
+    "snap_ring",
+    "stop_collar",
+    "pinion_spring",
+    "spring_retainer",
+    "clutch_spring",
+    "front_bearing",
+    "rear_bearing",
+    "o_ring",
+    "dust_protector",
+    "switch_cover",
+    "switch_cover_bolt",
+    "switch_gasket",
+    "terminal_bolt",
+    "contact_plate",
+    "terminal_nut",
+    "terminal_washer",
+    "terminal_insulator_in",
+    "terminal_insulator_out",
+    "terminal_o_ring",
+    "terminal_packing"
    ],
    "bolts": [
     {
@@ -126,8 +146,8 @@
     }
    ],
    "tool": "socket",
-   "care": "In the car it bolts to the gearbox housing",
-   "src": "RM915E 14-160, 19-17"
+   "care": "In the car it bolts to the gearbox housing. The battery cable comes off after the starter",
+   "src": "RM915E 14-160, 19-17; ACRM033V2 19-25"
   },
   {
    "step": 5,
@@ -157,7 +177,14 @@
     "plate_terminal",
     "plate_terminal_bolt",
     "terminal_insulator",
-    "terminal_nut"
+    "terminal_nut",
+    "bearing_retainer",
+    "retainer_screw",
+    "rear_bearing",
+    "bearing_cover_in",
+    "bearing_cover_out",
+    "cord_clip",
+    "wire_clamp"
    ],
    "bolts": [
     {
@@ -181,7 +208,7 @@
    ],
    "tool": "socket",
    "care": "",
-   "src": "RM915E 14-161, 19-21",
+   "src": "RM915E 14-161, 19-21; ACRM033V2 19-44",
    "also": [
     {
      "unit": "brackets",
@@ -371,7 +398,14 @@
     "body_bolt",
     "body_nut",
     "body_stud",
-    "accel_cable"
+    "accel_cable",
+    "throttle_cable",
+    "cable_nut",
+    "cable_bracket",
+    "opener",
+    "opener_hose",
+    "air_assist_hose",
+    "water_hose"
    ],
    "bolts": [
     {
@@ -389,7 +423,7 @@
    ],
    "tool": "12 mm socket",
    "care": "In the shop it often stays on the plenum",
-   "src": "RM915E 10-18"
+   "src": "ACRM033V2 10-13"
   },
   {
    "step": 11,
@@ -2892,7 +2926,14 @@
     "body_bolt",
     "body_nut",
     "body_stud",
-    "accel_cable"
+    "accel_cable",
+    "throttle_cable",
+    "cable_nut",
+    "cable_bracket",
+    "opener",
+    "opener_hose",
+    "air_assist_hose",
+    "water_hose"
    ],
    "bolts": [
     {
@@ -2912,8 +2953,8 @@
    "torque": {
     "nm": 20
    },
-   "care": "",
-   "src": "RM915E 10-19"
+   "care": "19.5 on the picture, 20 in the text",
+   "src": "ACRM033V2 10-14"
   },
   {
    "step": 41,
@@ -3119,7 +3160,14 @@
     "plate_terminal",
     "plate_terminal_bolt",
     "terminal_insulator",
-    "terminal_nut"
+    "terminal_nut",
+    "bearing_retainer",
+    "retainer_screw",
+    "rear_bearing",
+    "bearing_cover_in",
+    "bearing_cover_out",
+    "cord_clip",
+    "wire_clamp"
    ],
    "bolts": [
     {
@@ -3177,7 +3225,27 @@
     "plunger",
     "plunger_spring",
     "solenoid_screw",
-    "lead_nut"
+    "lead_nut",
+    "snap_ring",
+    "stop_collar",
+    "pinion_spring",
+    "spring_retainer",
+    "clutch_spring",
+    "front_bearing",
+    "rear_bearing",
+    "o_ring",
+    "dust_protector",
+    "switch_cover",
+    "switch_cover_bolt",
+    "switch_gasket",
+    "terminal_bolt",
+    "contact_plate",
+    "terminal_nut",
+    "terminal_washer",
+    "terminal_insulator_in",
+    "terminal_insulator_out",
+    "terminal_o_ring",
+    "terminal_packing"
    ],
    "bolts": [
     {
@@ -3192,7 +3260,7 @@
     "nm": 42
    },
    "care": "",
-   "src": "RM915E 19-17"
+   "src": "RM915E 19-17; ACRM033V2 19-39"
   },
   {
    "step": 47,
@@ -3354,12 +3422,12 @@
    63
   ],
   "alternator": [
-   24,
-   38
+   31,
+   48
   ],
   "starter": [
-   18,
-   24
+   38,
+   54
   ],
   "ps_pump": [
    29,
@@ -3370,8 +3438,8 @@
    13
   ],
   "throttle": [
-   17,
-   22
+   24,
+   33
   ],
   "fuel": [
    21,

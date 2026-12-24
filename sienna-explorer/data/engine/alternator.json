@@ -1,7 +1,7 @@
 {
  "id": "alternator",
  "name": "Alternator",
- "applies": "RM917E shows the alternator of the 2002 Camry 1MZ-FE. The 2003 Sienna unit is also a Denso, but its exact drawing was not found.",
+ "applies": "Toyota shows three alternators for this engine: the US Camry of 2002 (RM917E 19-7), another one on the engine (RM915E 14-141) and that of the Camry for Australia (ACRM033V2 19-43). They come apart in the same order with the same torques. Which one the 2003 Sienna has is not proven.",
  "pieces": [
   {
    "id": "pulley_nut",
@@ -63,8 +63,30 @@
    "sizes": [],
    "material": "steel, sealed ball bearing",
    "about": "Carries the front of the rotor.",
-   "look": "Sealed ball bearing held in the front frame by a plate. Not sold or removed separately in this manual.",
-   "src": "RM917E 19-7; DR012N EG-28"
+   "look": "Sealed ball bearing held in the front frame by a plate with four screws. Pressed in; new when taken out.",
+   "src": "RM917E 19-7; ACRM033V2 19-43, 19-50; DR012N EG-28"
+  },
+  {
+   "id": "bearing_retainer",
+   "name": "Bearing retainer",
+   "toyota": "Retainer",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Keeps the front bearing in the frame.",
+   "look": "Nearly full plate with cut corners, eight sides, a round hole and four screw holes.",
+   "src": "ACRM033V2 19-43, 19-50, pictures S06782 and P14225"
+  },
+  {
+   "id": "retainer_screw",
+   "name": "Retainer screw",
+   "toyota": "Screw",
+   "qty": 4,
+   "sizes": [],
+   "material": "steel",
+   "about": "Hold the retainer.",
+   "look": "Small cross-head screws.",
+   "src": "ACRM033V2 19-50"
   },
   {
    "id": "rotor",
@@ -93,6 +115,39 @@
    "src": "RM917E 19-7; RM917E 19-10"
   },
   {
+   "id": "rear_bearing",
+   "name": "Rear bearing",
+   "toyota": "Rear bearing",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Carries the rotor in the rear frame.",
+   "look": "Small ball bearing pressed on the rotor shaft. New each time.",
+   "src": "ACRM033V2 19-43, 19-50, 19-51; RM917E 19-10"
+  },
+  {
+   "id": "bearing_cover_in",
+   "name": "Inner bearing cover",
+   "toyota": "Bearing cover (inside)",
+   "qty": 1,
+   "sizes": [],
+   "material": "",
+   "about": "Keeps dirt away from the rear bearing.",
+   "look": "Thin ring between fan and bearing.",
+   "src": "ACRM033V2 19-43, 19-50, 19-51, picture P13567"
+  },
+  {
+   "id": "bearing_cover_out",
+   "name": "Outer bearing cover",
+   "toyota": "Bearing cover (outside)",
+   "qty": 1,
+   "sizes": [],
+   "material": "",
+   "about": "Keeps dirt away from the rear bearing.",
+   "look": "Thin ring with a lip, pressed on outside the bearing.",
+   "src": "ACRM033V2 19-43, 19-50, 19-51, picture P00074"
+  },
+  {
    "id": "washer",
    "name": "Bearing washer",
    "toyota": "Alternator washer",
@@ -100,8 +155,8 @@
    "sizes": [],
    "material": "thin spring steel",
    "about": "Takes up play at the rear bearing.",
-   "look": "Thin wavy oval-looking ring.",
-   "src": "RM917E 19-7"
+   "look": "Thin square ring with round corners; the hole is square with round corners too.",
+   "src": "RM917E 19-7; ACRM033V2 19-43, 19-52, pictures S06782 and P00427"
   },
   {
    "id": "rect_frame",
@@ -126,6 +181,28 @@
    "src": "RM917E 19-9, 19-11"
   },
   {
+   "id": "cord_clip",
+   "name": "Cord clip",
+   "toyota": "Cord clip",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Holds the wire at the rear frame.",
+   "look": "Bent metal strip under one of the four nuts.",
+   "src": "ACRM033V2 19-43, 19-46, 19-52, picture P19942; named on RM917E 19-11"
+  },
+  {
+   "id": "wire_clamp",
+   "name": "Wire clamp",
+   "toyota": "Wire clamp",
+   "qty": 1,
+   "sizes": [],
+   "material": "plastic",
+   "about": "Holds the wire at the rear frame.",
+   "look": "Small plastic clamp pushed on.",
+   "src": "ACRM033V2 19-46, 19-52, picture P19942"
+  },
+  {
    "id": "seal_plate",
    "name": "Seal plate",
    "toyota": "Seal plate",
@@ -133,8 +210,8 @@
    "sizes": [],
    "material": "thin sheet",
    "about": "Keeps dirt out of the rear bearing.",
-   "look": "Thin plate on the rear face. Shape is not drawn.",
-   "src": "RM917E 19-9, 19-11"
+   "look": "Thin ring with a straight, stepped tab on one side.",
+   "src": "RM917E 19-9, 19-11; ACRM033V2 19-43, 19-53, pictures S06782 and P00428"
   },
   {
    "id": "lead_insulator",
@@ -189,7 +266,7 @@
    "material": "steel",
    "about": "Holds the regulator.",
    "look": "Small screw with washer. The exploded view draws only two.",
-   "src": "RM917E 19-9, 19-11"
+   "src": "RM917E 19-9, 19-11; ACRM033V2 19-45, 19-54 (5 screws together with the brush holder)"
   },
   {
    "id": "brush_holder",
@@ -226,7 +303,7 @@
    "material": "steel",
    "about": "Holds the brush holder.",
    "look": "Small screw. The exploded view draws only one.",
-   "src": "RM917E 19-9, 19-12"
+   "src": "RM917E 19-9, 19-12; ACRM033V2 19-45, 19-54"
   },
   {
    "id": "brush_cover",
@@ -236,8 +313,8 @@
    "sizes": [],
    "material": "rubber or plastic",
    "about": "Covers the brushes against dust.",
-   "look": "Named in the drawing next to a small stepped bushing with a flange and a center hole, drawn right above the output stud.",
-   "src": "RM917E 19-7; RM917E 19-9"
+   "look": "Round closed cap with a block at the side and a hooked arm. It sits on the brush holder.",
+   "src": "RM917E 19-9; ACRM033V2 19-43, 19-54, pictures S06782 and P14235"
   },
   {
    "id": "rear_cover",
@@ -269,8 +346,8 @@
    "sizes": [],
    "material": "plated steel strip",
    "about": "Joins the output stud to the rear cover side.",
-   "look": "Small bent strip with a bolt hole.",
-   "src": "RM917E 19-9, 19-12"
+   "look": "Strip with a hole at each end and a step in the middle, one end round, the other squarish.",
+   "src": "RM917E 19-9, 19-12; ACRM033V2 19-43, 19-45, pictures S06782 and P14233"
   },
   {
    "id": "plate_terminal_bolt",
@@ -280,8 +357,8 @@
    "sizes": [],
    "material": "steel",
    "about": "Holds the plate terminal.",
-   "look": "Small bolt.",
-   "src": "RM917E 19-9, 19-12"
+   "look": "Small bolt. Toyota’s table names a cross-head screw instead for cars with the wheel on the right.",
+   "src": "RM917E 19-9, 19-12; ACRM033V2 03-31, 19-45"
   },
   {
    "id": "terminal_insulator",
@@ -292,7 +369,7 @@
    "material": "plastic",
    "about": "Keeps the live output stud away from the case.",
    "look": "Stepped plastic sleeve on the output stud.",
-   "src": "RM917E 19-9, 19-12"
+   "src": "RM917E 19-9, 19-12; ACRM033V2 19-43, 19-55, pictures S06782 and P20102"
   },
   {
    "id": "terminal_nut",
@@ -383,7 +460,9 @@
   {
    "do": "Undo 4 nuts and pull off the rear frame",
    "pieces": [
+    "wire_clamp",
     "rect_frame_nut",
+    "cord_clip",
     "rect_frame"
    ],
    "tool": "bearing puller, wooden blocks",
@@ -401,28 +480,57 @@
    "src": "RM917E 19-9"
   },
   {
-   "do": "Look at the stator and front bearing (teaching view)",
+   "do": "Pull the outer cover and the rear bearing off the rotor, then the inner cover",
    "pieces": [
-    "stator",
+    "bearing_cover_out",
+    "rear_bearing",
+    "bearing_cover_in"
+   ],
+   "tool": "puller 09820-00021",
+   "care": "Only to renew the bearing; do not bend the fan",
+   "src": "ACRM033V2 19-50"
+  },
+  {
+   "do": "Undo 4 screws, take off the retainer and press out the front bearing; the stator stays in the front frame",
+   "pieces": [
+    "retainer_screw",
+    "bearing_retainer",
     "front_bearing",
+    "stator",
     "drive_frame"
    ],
-   "tool": "",
-   "care": "Not a workshop step; both stay in the front frame",
-   "src": "RM917E 19-7"
+   "tool": "press",
+   "care": "Only to renew the bearing",
+   "src": "ACRM033V2 19-50; RM917E 19-7"
   }
  ],
  "put_together": [
   {
-   "do": "Stator and front bearing sit in the front frame",
+   "do": "Press in a new front bearing and fit the retainer with 4 screws; the stator sits in the front frame",
    "pieces": [
     "drive_frame",
     "stator",
-    "front_bearing"
+    "front_bearing",
+    "bearing_retainer",
+    "retainer_screw"
    ],
-   "tool": "",
+   "tool": "press, torque wrench",
    "care": "",
-   "src": "RM917E 19-7"
+   "src": "ACRM033V2 19-50; RM917E 19-7",
+   "torque": {
+    "nm": 3.0
+   }
+  },
+  {
+   "do": "Lay on the inner cover, press on a new rear bearing, push on the outer cover",
+   "pieces": [
+    "bearing_cover_in",
+    "rear_bearing",
+    "bearing_cover_out"
+   ],
+   "tool": "press",
+   "care": "",
+   "src": "ACRM033V2 19-51"
   },
   {
    "do": "Slide the rotor into the front frame and lay on the washer",
@@ -438,7 +546,9 @@
    "do": "Press on the rear frame and fit the 4 nuts",
    "pieces": [
     "rect_frame",
-    "rect_frame_nut"
+    "rect_frame_nut",
+    "cord_clip",
+    "wire_clamp"
    ],
    "tool": "press, 17 mm socket, torque wrench",
    "torque": {
@@ -537,18 +647,26 @@
    "torque": {
     "nm": 111
    },
-   "care": "",
+   "care": "110.5 in ACRM033V2 19-53",
    "src": "RM917E 19-12, 19-13"
   }
  ],
  "checks": [
   {
-   "what": "Rotor coil",
+   "what": "Rotor coil, US Camry",
    "how": "Ohmmeter across the two slip rings at 20 C",
    "standard": "2.7-3.1",
    "limit": "",
    "unit": "ohm",
    "src": "RM917E 19-10"
+  },
+  {
+   "what": "Rotor coil, Camry for Australia",
+   "how": "Ohmmeter across the two slip rings at 20 C",
+   "standard": "2.1-2.5",
+   "limit": "",
+   "unit": "ohm",
+   "src": "ACRM033V2 19-48, 03-30"
   },
   {
    "what": "Rotor to ground",
@@ -564,7 +682,7 @@
    "standard": "14.2-14.4",
    "limit": "12.8",
    "unit": "mm",
-   "src": "RM917E 19-10"
+   "src": "RM917E 19-10; ACRM033V2 19-48, 03-30"
   },
   {
    "what": "Brush length",
@@ -572,7 +690,7 @@
    "standard": "9.5-11.5",
    "limit": "1.5",
    "unit": "mm",
-   "src": "RM917E 19-11"
+   "src": "RM917E 19-11; ACRM033V2 19-49 and 03-30 give 10.5"
   },
   {
    "what": "Rectifier",
@@ -581,18 +699,37 @@
    "limit": "",
    "unit": "",
    "src": "RM917E 19-10"
+  },
+  {
+   "what": "Charging without load",
+   "how": "Idle to 2,000 rpm, voltmeter and ammeter at terminal B",
+   "standard": "13.2-15.0 V, 10 A or less",
+   "limit": "",
+   "unit": "",
+   "src": "ACRM033V2 19-42"
+  },
+  {
+   "what": "Charging with load",
+   "how": "2,000 rpm, high beam on and heater fan at HI",
+   "standard": "30 A or more",
+   "limit": "",
+   "unit": "",
+   "src": "ACRM033V2 19-42"
   }
  ],
  "drawings": [
   "RM917E 19-7 to 19-13",
-  "DR012N EG-28 to EG-30 (3MZ-FE)",
-  "RM915E 14-137, 17-19"
+  "ACRM033V2 19-43 to 19-55",
+  "RM915E 14-137, 14-141, 14-151, 17-19",
+  "DR012N EG-28 to EG-30 (3MZ-FE)"
  ],
  "doubts": [
+  "IMPORTANT: which alternator the van has is open. 1: body about 134 mm, pulley 59 (RM915E 14-141, on the engine; the same picture again on ACRM033V2 14-127). 2: body about 120, pulley about 65 (RM917E 19-7, US Camry, rotor coil 2.7-3.1 ohm). 3: body about 122, cover with a flat top (ACRM033V2 19-43, Camry for Australia with the wheel on the right, rotor coil 2.1-2.5 ohm). A caliper on pulley and body settles it. The bolt distance is about the same on all.",
   "No outside size is printed. Slip ring diameter is the only size to scale from (rotor drawing on RM917E 19-10).",
   "Via search: 2003 Sienna listings give 100 A, Toyota numbers 27060-20080 and 27060-20090, 6 groove pulley, clockwise. The Camry unit may differ in the position of its ears.",
   "The number of claw fingers, stator slots and pulley diameter are not stated.",
-  "The brush cover label in the drawing points at a part that looks like the output stud insulator; the text treats brush cover and terminal insulator as two parts.",
-  "Later type differs: the 3MZ-FE alternator has no separate rectifier screws in this form and uses pulley 110, coil 5.8, brush holder 1.8, rear cover 4.6 N·m (RM1088E 03-12)."
+  "Later type differs: the 3MZ-FE alternator has no separate rectifier screws in this form and uses pulley 110, coil 5.8, brush holder 1.8, rear cover 4.6 N·m (RM1088E 03-12).",
+  "Settled: brush cover and terminal insulator are two parts. ACRM033V2 19-43 draws and names both; the label on RM917E 19-7 points at the wrong one.",
+  "The pages of ACRM033V2 stand under the title “2AZ-FE (RHD) and 1MZ-FE”: one set of pictures for two engines."
  ]
 }

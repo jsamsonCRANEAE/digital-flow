@@ -545,7 +545,7 @@
   "DR012N EG-21, EG-56 to EG-58 (3MZ-FE)"
  ],
  "doubts": [
-  "EGR on the 2003 Sienna is NOT settled. For: parts listings (via search) offer an EGR vacuum solenoid for the 1998-2003 Sienna 3.0L. Against: no listing for an EGR valve on a 2003 Sienna was found, the valve listing 25620-20020 names Camry, Avalon and Solara only, and the 3MZ-FE with VVT-i has none. Suggest building the EGR parts as an extra group that can be switched off.",
+  "EGR on the 2003 Sienna is NOT settled. For: parts listings (via search) offer an EGR vacuum solenoid for the 1998-2003 Sienna 3.0L. Against: no listing for an EGR valve on a 2003 Sienna was found, the valve listing 25620-20020 names Camry, Avalon and Solara only, and the 3MZ-FE with VVT-i has none. Suggest building the EGR parts as an extra group that can be switched off. New: Toyota’s Camry for Australia of 2002 has the same engine with cable throttle and A541E gearbox, and has EGR (ACRM033V2 14-139, 14-140, 12-7 to 12-10, 03-20). So a cable throttle does not speak against EGR; it does not prove it for the Sienna either.",
   "Flap valve (ACIS) on the 2003 Sienna is not confirmed by a Toyota page; all 1MZ-FE and 3MZ-FE manuals on hand show it.",
   "The Camry also has a third valve in the air cleaner (intake air control valve No. 3). It is not part of the engine and is left out.",
   "Plenum torque: 43 N·m on the 1MZ-FE (RM915E), 28 on the 3MZ-FE with its plastic plenum (RM1087E 03-14).",

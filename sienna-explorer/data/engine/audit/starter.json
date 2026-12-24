@@ -19,15 +19,15 @@
    "sizes": [
     {
      "what": "Torque",
-     "book": 5.9,
-     "measured": 5.9,
+     "book": "5.9",
+     "measured": "5.9",
      "unit": "N·m",
-     "class": "eye",
-     "ok": null,
-     "src": "the step gives “Toyota’s manual”, but no page or excerpt found shows this nut; the 2002 Camry starter has 6.5 (RM917E 03-10)"
+     "class": "toyota",
+     "ok": true,
+     "src": "ACRM033V2 19-26 and 03-31 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     }
    ],
-   "shape": "Toyota’s section does not show it, so the shape is by eye. Threads fully onto its stud.",
+   "shape": "Nut on terminal C over the ring of the motor’s lead, as Toyota draws it. Threads fully onto its stud. Its torque is now confirmed on a Toyota page.",
    "eye": [
     "Size, height"
    ],
@@ -36,7 +36,7 @@
   },
   {
    "id": "sta_through_bolt",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Head, height",
@@ -67,45 +67,79 @@
     },
     {
      "what": "Torque",
-     "book": 5.9,
-     "measured": 5.9,
+     "book": "5.9",
+     "measured": "5.9",
      "unit": "N·m",
      "class": "toyota",
      "ok": true,
-     "src": "Toyota Camry repair manual, section “STARTING (1MZ-FE)”, page SS-38, 52 in·lbf (read only as a search excerpt; the page itself could not be opened here)"
+     "src": "ACRM033V2 19-23, 19-26 and 03-31 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    },
+    {
+     "what": "Number",
+     "book": "2, on opposite sides of the motor",
+     "measured": "2, on opposite sides",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 19-26, picture B01156 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    },
+    {
+     "what": "Thread, share of the length",
+     "book": "about 0.29",
+     "measured": "0.14",
+     "unit": "times",
+     "class": "drawing",
+     "ok": false,
+     "src": "ACRM033V2 19-23, picture B01154 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna); compared along the bolt in the drawing, good to 0.04"
     }
    ],
-   "shape": "Lies where Toyota draws it, with head height and hexagon as drawn, and its thread end sits in the switch casting all the way round. The head clears the end cover.",
-   "eye": [
-    "Place of the second bolt"
-   ],
-   "fix": "",
+   "shape": "Two long thin bolts on opposite sides of the motor: number, places, head and torque are Toyota’s.",
+   "eye": [],
+   "fix": "Thread over about 32 mm of the 110 mm (0.29 of the length) instead of 15 mm. Toyota also draws a short smooth tip.",
    "sign": "33104/250291/-5004/-5774/-110002/5004/5774/4400"
   },
   {
    "id": "sta_end_screw",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Torque",
-     "book": 1.5,
-     "measured": 1.5,
+     "book": "1.5",
+     "measured": "1.5",
      "unit": "N·m",
      "class": "toyota",
      "ok": true,
-     "src": "Toyota Camry repair manual, section “STARTING (1MZ-FE)”, page SS-38 and the brush holder step (read only as a search excerpt; the page itself could not be opened here)"
+     "src": "ACRM033V2 19-23, 19-27 and 03-31 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    },
+    {
+     "what": "Number",
+     "book": "2",
+     "measured": "2",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "ACRM033V2 19-27 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    },
+    {
+     "what": "Place, seen from the end with the switch below",
+     "book": "both in the lower half, side by side",
+     "measured": "one above, one below the middle",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "ACRM033V2 19-23 and 19-27, pictures B01154 and B01161 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     }
    ],
-   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. Finds its thread in the brush holder.",
+   "shape": "Two cross-head screws through the end cover into the brush holder: number and torque are Toyota’s. The places are wrong.",
    "eye": [
     "Thread size"
    ],
-   "fix": "",
+   "fix": "Both screws belong side by side in the lower half of the end cover, each in a pocket. Seen from the middle of the motor they stand about 90 degrees apart (+/-10), near the rim, at about 0.87 of the radius of the brush holder’s plate. Head: cross-head with a washer.",
    "sign": "2070/33166/-3800/-3800/-12003/3800/3800/2410"
   },
   {
    "id": "sta_end_cover",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Rear face behind the mounting face",
@@ -124,14 +158,23 @@
      "class": "drawing",
      "ok": true,
      "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Pockets for the two screws",
+     "book": "two, side by side in the lower half",
+     "measured": "one above, one below the middle",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "ACRM033V2 19-23 and 19-27, pictures B01154 and B01161 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     }
    ],
-   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
+   "shape": "Outline and depth lie on Toyota’s section of this type within about 0.5 mm. The two screw places do not agree with Toyota’s opened-up drawing.",
    "eye": [
     "Inside",
     "Flat for the drain"
    ],
-   "fix": "",
+   "fix": "Move the two screw pockets into the lower half, side by side (see the screws). The slanted flat on top, the width and the depth stay as they are.",
    "sign": "505973/2679323/-48994/25755/105499/48994/97505/143301"
   },
   {
@@ -146,6 +189,15 @@
      "class": "drawing",
      "ok": true,
      "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Kind",
+     "book": "dust protector of rubber, renewed each time",
+     "measured": "yes",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "ACRM033V2 19-23, picture B01154 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     }
    ],
    "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
@@ -176,6 +228,15 @@
      "class": "drawing",
      "ok": true,
      "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Pressed on the end of the armature",
+     "book": "yes, renewed when removed",
+     "measured": "yes",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "ACRM033V2 19-23, 19-33 and 19-34 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     }
    ],
    "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
@@ -187,7 +248,7 @@
   },
   {
    "id": "sta_brush_holder",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Coil brushes kept off the grounded steel",
@@ -197,30 +258,67 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Brush guides; springs in round cups",
+     "book": "4; 4",
+     "measured": "4; 4",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 19-27 and 19-29, pictures P13528 and Z10079 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    },
+    {
+     "what": "Holes for the two end cover screws",
+     "book": "near the rim, about 90 degrees apart",
+     "measured": "opposite each other, 18.9 mm from the middle",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "ACRM033V2 19-29, picture Z10079, straightened with the round hole in its middle; good to 10 degrees (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     }
    ],
-   "shape": "The plate, the screw bosses and the insulated boxes work: the two coil brushes keep 0.54 mm away from the grounded steel and the two ground brushes touch it. Toyota’s section shows one brush box and its spring at this place, not the shape of the plate.",
+   "shape": "Four guides, four spiral springs in cups, two sides kept apart: as Toyota draws it. Outline and screw holes of the plate are not.",
    "eye": [
     "Shape of the plate",
     "Boxes"
    ],
-   "fix": "",
+   "fix": "Plate after Toyota’s picture Z10079 (19-29): a ring with one flattened side, several round holes, and the two screw holes at the rim about 90 degrees apart. The four guides and four spiral springs stay.",
    "sign": "50606/957505/-31201/-31201/111100/31201/31201/131200"
   },
   {
    "id": "sta_brush_spring",
    "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Toyota’s section does not show it, so the shape is by eye. Each presses on its brush and touches no metal of the other side.",
+   "sizes": [
+    {
+     "what": "Number and kind",
+     "book": "4 flat spiral springs",
+     "measured": "4 flat spiral springs",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 19-29 and 19-30, pictures Z10079 and ST0019 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    },
+    {
+     "what": "Pull on the brush, new; lowest allowed",
+     "book": "17.6-23.5; 11.8",
+     "measured": "a model has no force",
+     "unit": "N",
+     "class": "toyota",
+     "ok": null,
+     "src": "ACRM033V2 19-30 and 03-30 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
+   "shape": "Flat spiral spring in a cup beside each guide, as Toyota draws it. Each presses on its brush and touches no metal of the other side.",
    "eye": [
-    "Whole piece"
+    "Size, number of turns"
    ],
    "fix": "",
    "sign": "2004/98845/15669/-17242/117200/32168/1717/121800"
   },
   {
    "id": "sta_brush",
-   "verdict": "unconfirmed",
+   "verdict": "right",
    "sizes": [
     {
      "what": "Brush length, new",
@@ -229,10 +327,28 @@
      "unit": "mm",
      "class": "toyota",
      "ok": true,
-     "src": "Toyota Camry repair manual, section “STARTING (1MZ-FE)”, page SS-37 (read only as a search excerpt; the page itself could not be opened here)"
+     "src": "ACRM033V2 19-29 and 03-30, page opened and read (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    },
+    {
+     "what": "Shortest length allowed",
+     "book": "10",
+     "measured": "new brush: 15.5",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "ACRM033V2 19-29 and 03-30 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    },
+    {
+     "what": "Number on this side",
+     "book": "2 of 4",
+     "measured": "2 of 4",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 19-29, picture Z10079: one shown on each side, four guides (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     }
    ],
-   "shape": "Rests on the commutator and is grounded through the holder.",
+   "shape": "Two brushes on the plate, grounded. A flat, nearly square block with the lead in its end, as Toyota draws it, and the printed length. Rests on the commutator.",
    "eye": [
     "Width and thickness",
     "Lead"
@@ -242,7 +358,7 @@
   },
   {
    "id": "sta_brush_field",
-   "verdict": "unconfirmed",
+   "verdict": "right",
    "sizes": [
     {
      "what": "Brush length, new",
@@ -251,10 +367,28 @@
      "unit": "mm",
      "class": "toyota",
      "ok": true,
-     "src": "Toyota Camry repair manual, section “STARTING (1MZ-FE)”, page SS-37 (read only as a search excerpt; the page itself could not be opened here)"
+     "src": "ACRM033V2 19-29 and 03-30, page opened and read (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    },
+    {
+     "what": "Shortest length allowed",
+     "book": "10",
+     "measured": "new brush: 15.5",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "ACRM033V2 19-29 and 03-30 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    },
+    {
+     "what": "Number on this side",
+     "book": "2 of 4",
+     "measured": "2 of 4",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 19-29, picture Z10079: one shown on each side, four guides (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     }
    ],
-   "shape": "Rests on the commutator and is fed by the coils.",
+   "shape": "Two brushes on the leads of the field coils. A flat, nearly square block with the lead in its end, as Toyota draws it, and the printed length. Rests on the commutator.",
    "eye": [
     "Width and thickness",
     "Lead"
@@ -265,10 +399,20 @@
   {
    "id": "sta_end_ring",
    "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Toyota’s section does not show it, so the shape is by eye. Lies in its groove and is pressed 0.4 mm by the end cover.",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": "2: one at each end of the yoke",
+     "measured": "2",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "ACRM033V2 19-23, picture B01154 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
+   "shape": "One O-ring at each end of the yoke, as Toyota draws them; new ones each time. Lies in its groove and is pressed 0.4 mm by the end cover.",
    "eye": [
-    "Whole piece"
+    "Thickness"
    ],
    "fix": "",
    "sign": "3892/102769/-33400/-33400/35/33400/33400/1405"
@@ -284,7 +428,7 @@
      "unit": "mm",
      "class": "toyota",
      "ok": true,
-     "src": "Toyota Camry repair manual, section “STARTING (1MZ-FE)”, service data (read only as a search excerpt; the page itself could not be opened here)"
+     "src": "ACRM033V2 19-28 and 03-30, page opened and read (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     },
     {
      "what": "Front end behind the mounting face",
@@ -312,13 +456,30 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Smallest commutator allowed; runout; undercut new, smallest",
+     "book": "29.0; 0.05; 0.6, 0.2",
+     "measured": "new part",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": null,
+     "src": "ACRM033V2 19-28, 19-29 and 03-30 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    },
+    {
+     "what": "Teeth of its gear",
+     "book": "8 or 9",
+     "measured": "9",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 19-23, picture B01154 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna); counted on a small oblique picture"
     }
    ],
    "shape": "Lies on Toyota’s section of this type within about 0.5 mm. Turns a full turn without touching; the smallest gap to the pole shoes is 0.59 mm. Its teeth now run out steeper, so the first gear turns free.",
    "eye": [
     "Winding",
-    "Number of bars",
-    "Teeth of the gear (9)"
+    "Number of bars"
    ],
    "fix": "",
    "sign": "1180031/7736896/-23578/-23578/12000/23578/23578/140200"
@@ -344,6 +505,15 @@
      "class": "drawing",
      "ok": true,
      "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Pressed on the armature, toward the gears",
+     "book": "yes, renewed when removed",
+     "measured": "yes",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "ACRM033V2 19-23 and 19-33 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     }
    ],
    "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
@@ -356,10 +526,20 @@
   {
    "id": "sta_field_lead",
    "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Toyota’s section does not show it, so the shape is by eye. Joins the copper link at one end and is clamped by its nut at the other.",
+   "sizes": [
+    {
+     "what": "Ring at its end, rubber sleeve where it leaves the yoke",
+     "book": "drawn",
+     "measured": "both",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 19-23 and 19-29, pictures B01154 and Z10079 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
+   "shape": "Lead with a ring for terminal C and a rubber sleeve, as Toyota draws it. Joins the copper link at one end and is clamped by its nut at the other.",
    "eye": [
-    "Whole piece"
+    "Path, thickness"
    ],
    "fix": "",
    "sign": "16401/290092/-45464/-7200/83300/-26745/53593/105838"
@@ -445,12 +625,12 @@
    "sizes": [
     {
      "what": "Torque",
-     "book": 5.9,
-     "measured": 5.9,
+     "book": "5.9",
+     "measured": "5.9",
      "unit": "N·m",
      "class": "toyota",
      "ok": true,
-     "src": "Toyota Camry repair manual, section “STARTING (1MZ-FE)”, page SS-38, 52 in·lbf (read only as a search excerpt; the page itself could not be opened here)"
+     "src": "ACRM033V2 19-23, 19-26 and 03-31 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     },
     {
      "what": "Flange under the head, across",
@@ -469,6 +649,15 @@
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale",
      "class": "derived"
+    },
+    {
+     "what": "Number",
+     "book": "2",
+     "measured": "2",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "ACRM033V2 19-26 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     }
    ],
    "shape": "Toyota’s section does not show it, so the shape is by eye. Finds its thread for 10 mm.",
@@ -482,29 +671,67 @@
   {
    "id": "sta_return_spring",
    "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Toyota’s section does not show it, so the shape is by eye. It has room: 15 mm when solid, and 22.9 mm are left when the plunger is right in.",
+   "sizes": [
+    {
+     "what": "Place",
+     "book": "long spring in the hole of the switch, toward the ball",
+     "measured": "yes",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 19-23 and 19-26, pictures B01154 and B01160 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
+   "shape": "Coil spring between switch and clutch, where Toyota draws it. It has room: 15 mm when solid, and 22.9 mm are left when the plunger is right in.",
    "eye": [
-    "Whole piece"
+    "Wire, turns, length"
    ],
    "fix": "",
    "sign": "2549/120317/-5077/-4946/103/5076/4955/37499"
   },
   {
    "id": "sta_cover_screw",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. All three find thread.",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": "3",
+     "measured": "3",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "ACRM033V2 19-34 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    },
+    {
+     "what": "Torque",
+     "book": "2.5",
+     "measured": "2.5",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "ACRM033V2 19-36 and 03-31 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    },
+    {
+     "what": "Places",
+     "book": "two at the upper corners, toward the motor, one at the bottom",
+     "measured": "on a round cover",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "ACRM033V2 19-24 and 19-34, pictures B06429 and B01234 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
+   "shape": "Three small bolts, number as Toyota says. The places follow a cover that is round in the model and five-sided in reality.",
    "eye": [
     "Thread size",
     "The other two places"
    ],
-   "fix": "",
+   "fix": "Move with the new shape of the cover: two at the two upper corners, on the motor’s side, one at the point below. The bolts have a flange and a hexagon.",
    "sign": "3664/45045/-4003/-4619/-10003/4003/4619/4000"
   },
   {
    "id": "sta_switch_cover",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Rear end behind the mounting face",
@@ -523,19 +750,28 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Outline",
+     "book": "five-sided plate: straight top, two upright sides, two slanted ones to a point below; round dome in the middle",
+     "measured": "round, with three ears",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "ACRM033V2 19-24 and 19-34, pictures B06429 and B01234 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     }
    ],
-   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. The groove for the sealing ring runs all the way round, past the three screw lugs.",
+   "shape": "Dome and depth follow Toyota’s section. The outline does not.",
    "eye": [
     "Inside",
-    "Lugs"
+    "Thickness of the rim"
    ],
-   "fix": "",
+   "fix": "Five-sided flat plate instead of a round one: straight edge toward the motor, two upright sides, two slanted sides that meet at a rounded point away from the motor; a bolt at each upper corner and one at the point; a round dome in the middle, which keeps the depth of 119.5 mm. It lies on a flat gasket, so the groove for a ring goes away.",
    "sign": "125442/868329/-27000/-31400/99200/27000/27701/119500"
   },
   {
    "id": "sta_cover_ring",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Middle of the ring from the middle of its groove",
@@ -545,13 +781,22 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Kind of seal under the cover",
+     "book": "flat gasket in the outline of the cover, with three bolt holes, renewed each time",
+     "measured": "round O-ring",
+     "unit": "",
+     "class": "toyota",
+     "ok": false,
+     "src": "ACRM033V2 19-24 and 19-36, picture B06429, “Gasket” (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     }
    ],
    "shape": "Toyota’s section does not show it, so the size is by eye. It lies in its groove, which runs all the way round.",
    "eye": [
     "Whole piece"
    ],
-   "fix": "",
+   "fix": "This ring does not exist. Replace it by a flat gasket with the outline of the cover, open in the middle, with three bolt holes.",
    "sign": "2166/61590/-22190/-22190/36/22190/22190/1444"
   },
   {
@@ -575,6 +820,15 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Contact end",
+     "book": "wide copper disc, spring and star-shaped clip behind it",
+     "measured": "copper ring, spring and clip",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 19-24, picture B06429 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     }
    ],
    "shape": "Works: it travels 14.5 mm, its copper ring meets both contacts after about 13 mm and the last 1.5 mm press the spring; nothing is in its way. One solid now, with a clip that is by eye. Rod and boss follow Toyota’s section; the rest is by eye.",
@@ -589,28 +843,57 @@
   {
    "id": "sta_plunger_spring",
    "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Toyota’s section does not show it, so the shape is by eye. Can give 1.5 mm: it is 3.3 mm long and 1.7 mm when solid.",
+   "sizes": [
+    {
+     "what": "Drawn behind the disc",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 19-24, picture B06429 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
+   "shape": "A coil spring behind the copper disc, as Toyota draws it. Can give 1.5 mm: it is 3.3 mm long and 1.7 mm when solid.",
    "eye": [
-    "Whole piece"
+    "Wire, turns, length"
    ],
    "fix": "",
    "sign": "293/19881/-6549/-6385/70/6541/6386/3330"
   },
   {
    "id": "sta_terminal_nut",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Toyota’s section does not show it, so the shape is by eye. Threads fully onto its stud.",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Torque of the cable’s nut",
+     "book": "9.8",
+     "measured": "no figure in the step",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": null,
+     "src": "ACRM033V2 03-31, “Starter x Engine, Nut” (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna). Page 19-25 prints 39 for the same nut, which is the figure for the starter’s bolts in the table for the other engine; 9.8 is the likely one"
+    },
+    {
+     "what": "Place",
+     "book": "on the right side, seen from the end cover with the motor on top",
+     "measured": "at the bottom",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "ACRM033V2 19-24 and 19-38, pictures B06429 and B01245 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
+   "shape": "A nut for the battery cable is right. Its place is not.",
    "eye": [
     "Whole piece"
    ],
-   "fix": "",
+   "fix": "Moves with terminal 30 to the right side, opposite terminal C.",
    "sign": "4039/54687/-6000/-6928/0/6000/6928/5000"
   },
   {
    "id": "sta_terminal_block",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Rear end behind the mounting face",
@@ -629,41 +912,97 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "What the outline in the section is",
+     "book": "the plug of terminal 50, at the lower left",
+     "measured": "a shield round the battery terminal, with a plug in it",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "ACRM033V2 19-30 and 19-38, pictures B01163, B01164, B01242 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna), against DR012N EG-31, lower drawing"
     }
    ],
-   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. Sits in its own seat on the switch casting.",
+   "shape": "Outline and place lie on Toyota’s section within about 0.5 mm. What it stands for was guessed wrong: it is the plug for the wire from the ignition switch only.",
    "eye": [
     "Width",
     "Inside, plug"
    ],
-   "fix": "",
+   "fix": "Toyota’s pictures show no shield round a battery terminal there. What the section draws below the switch, 35 mm long and 20 mm tall, is the plug of terminal 50: a square socket that opens to the rear, on a short arm at the lower left corner of the switch. Make it that and take the battery terminal out of it.",
    "sign": "42863/519739/-15000/-48600/83000/15000/-29000/119200"
   },
   {
    "id": "sta_contact_battery",
-   "verdict": "unconfirmed",
-   "sizes": [],
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Built from",
+     "book": "bolt with square head, L-shaped contact plate, wave washer, nut 17 N·m",
+     "measured": "one piece, without nut and washer",
+     "unit": "",
+     "class": "toyota",
+     "ok": false,
+     "src": "ACRM033V2 19-24, 19-35 and 19-36, picture B06429 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    },
+    {
+     "what": "Wear allowed on the contact plate",
+     "book": "0.9",
+     "measured": "new part",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": null,
+     "src": "ACRM033V2 19-34 and 03-30 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    },
+    {
+     "what": "Place",
+     "book": "opposite terminal C",
+     "measured": "90 degrees from it",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "ACRM033V2 19-24 and 19-34, pictures B06429 and B01235 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
    "shape": "Toyota’s section does not show it, so the shape is by eye. Works: both contacts are open at rest and closed by the copper ring.",
    "eye": [
     "Whole piece"
    ],
-   "fix": "",
+   "fix": "Move terminal 30 to the side opposite terminal C (right, seen from the end cover with the motor on top). Split it into Toyota’s pieces: bolt with a square head, L-shaped contact plate with a long hole, wave washer with two flat sides, nut 17 N·m, one O-ring and one packing ring.",
    "sign": "16938/145589/10731/-7581/79095/41807/7581/98100"
   },
   {
    "id": "sta_contact_motor",
-   "verdict": "unconfirmed",
-   "sizes": [],
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Built from",
+     "book": "bolt with square head, L-shaped contact plate, wave washer, nut 17 N·m",
+     "measured": "one piece, without nut and washer",
+     "unit": "",
+     "class": "toyota",
+     "ok": false,
+     "src": "ACRM033V2 19-24, 19-35 and 19-36, picture B06429 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    },
+    {
+     "what": "Wear allowed on the contact plate",
+     "book": "0.9",
+     "measured": "new part",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": null,
+     "src": "ACRM033V2 19-34 and 03-30 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
    "shape": "Toyota’s section does not show it, so the shape is by eye. Works: both contacts are open at rest and closed by the copper ring.",
    "eye": [
     "Whole piece"
    ],
-   "fix": "",
+   "fix": "Place is right. Split it into Toyota’s pieces: bolt with a square head, L-shaped contact plate with a long hole, wave washer with two flat sides, nut 17 N·m, one O-ring.",
    "sign": "18121/151606/10731/-7581/79095/44207/7581/98100"
   },
   {
    "id": "sta_contact_bush",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Shared with the casting",
@@ -673,13 +1012,22 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Insulators at each terminal",
+     "book": "2: a square one inside, a round one outside",
+     "measured": "1",
+     "unit": "",
+     "class": "toyota",
+     "ok": false,
+     "src": "ACRM033V2 19-24 and 19-35 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     }
    ],
    "shape": "Toyota’s section does not show it, so the shape is by eye. Its collar now lies on a flat seat.",
    "eye": [
     "Whole piece"
    ],
-   "fix": "",
+   "fix": "Two insulators at each terminal instead of one: inside a flat plate with a short collar, outside a round one; the outer one of terminal 30 has a guard with claws round the nut and an ear that fits a dent in the casting. The one of terminal 30 moves to the right side.",
    "sign": "10611/118077/-8800/-8800/-800/8800/8800/11000"
   },
   {
@@ -728,7 +1076,7 @@
   },
   {
    "id": "sta_switch_body",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Bottom of the barrel below the pinion shaft center",
@@ -747,15 +1095,33 @@
      "class": "drawing",
      "ok": true,
      "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Shape behind the motor plate",
+     "book": "five-sided box with an open five-sided end, ribs on top",
+     "measured": "round barrel",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "ACRM033V2 19-24, 19-34 and 19-35, pictures B06429, B01234, B01235 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    },
+    {
+     "what": "Holes for the two power terminals",
+     "book": "in the two upright sides, opposite each other",
+     "measured": "90 degrees apart",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "ACRM033V2 19-24, picture B06429 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     }
    ],
-   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
+   "shape": "Front end, motor plate and distances lie on Toyota’s section of this type within about 0.5 mm. Rear end and terminals do not agree with Toyota’s opened-up drawing.",
    "eye": [
     "Inside",
     "Lugs",
     "Turn of the motor round the pinion shaft"
    ],
-   "fix": "",
+   "fix": "The rear end, where the contacts sit, is a five-sided box like the cover, not a round barrel. Terminal C goes through the left upright side and terminal 30 through the right one, seen from the end cover with the motor on top; the model has terminal 30 at the bottom. The plug of terminal 50 leaves at the lower left. The barrel’s lowest line, 32.4 mm under the shaft, stays.",
    "sign": "1259953/4714019/-48398/-33315/26199/48398/99262/102001"
   },
   {
@@ -791,7 +1157,17 @@
   {
    "id": "sta_idler_cage",
    "verdict": "unconfirmed",
-   "sizes": [],
+   "sizes": [
+    {
+     "what": "Kind",
+     "book": "one “bearing”: rollers in a cage",
+     "measured": "cage with 5 rollers",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "ACRM033V2 19-23 and 19-26, pictures B01154 and B01160 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
    "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
    "eye": [
     "Windows"
@@ -811,12 +1187,19 @@
      "class": "drawing",
      "ok": true,
      "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Number",
+     "book": "5",
+     "measured": "5",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 19-23, picture B01154 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     }
    ],
    "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
-   "eye": [
-    "Number"
-   ],
+   "eye": [],
    "fix": "",
    "sign": "2275/20338/-2879/-2900/0/2879/2900/8800"
   },
@@ -841,9 +1224,18 @@
      "class": "drawing",
      "ok": true,
      "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Teeth",
+     "book": "18 in the opened-up drawing",
+     "measured": "25",
+     "unit": "",
+     "class": "drawing",
+     "ok": null,
+     "src": "ACRM033V2 19-23, picture B01154 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna), the whole rim counted. The three wheels on Toyota’s section (DR012N EG-31) overlap so little that they ask for finer teeth, 21 to 30 on this gear: the two drawings do not agree"
     }
    ],
-   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. Turns with both neighbors without catching.",
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. Turns with both neighbors without catching. The number of teeth is open: Toyota’s opened-up drawing shows 18 coarse ones, but the widths and distances on its section fit teeth as fine as the model’s.",
    "eye": [
     "Teeth (25)"
    ],
@@ -853,10 +1245,20 @@
   {
    "id": "sta_pinion_ring",
    "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Toyota’s section does not show it, so the shape is by eye. ",
+   "sizes": [
+    {
+     "what": "Kind",
+     "book": "snap ring in a groove of the clutch shaft, renewed each time",
+     "measured": "yes",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "ACRM033V2 19-23, 19-32 and 19-33 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
+   "shape": "Snap ring in front of the pinion, covered by the stop collar, as Toyota draws it.",
    "eye": [
-    "Whole piece"
+    "Size"
    ],
    "fix": "",
    "sign": "364/15788/-7800/-7800/0/6755/7800/700"
@@ -864,10 +1266,20 @@
   {
    "id": "sta_stop",
    "verdict": "unconfirmed",
-   "sizes": [],
+   "sizes": [
+    {
+     "what": "Kind",
+     "book": "stop collar tapped over the snap ring",
+     "measured": "yes",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "ACRM033V2 19-23 and 19-33 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
    "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
    "eye": [
-    "Whole piece"
+    "Inside"
    ],
    "fix": "",
    "sign": "2531/57192/-9000/-9000/-70600/9000/9000/-66500"
@@ -965,6 +1377,15 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Pieces between pinion and housing",
+     "book": "compression spring and spring retainer",
+     "measured": "none",
+     "unit": "",
+     "class": "toyota",
+     "ok": null,
+     "src": "ACRM033V2 19-23 and 19-31 to 19-32, pictures B01154, B01227, B01231 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna). Listed as missing pieces"
     }
    ],
    "shape": "Thirteen teeth: the teeth on Toyota’s drawing are spaced for 13.06, and sellers list 13. Diameter, place and the form of the teeth follow the drawing. Turned together with the modeled ring gear it runs free, with play on every position tried.",
@@ -1043,6 +1464,15 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Teeth",
+     "book": "20 to 28 in the opened-up drawing",
+     "measured": "40",
+     "unit": "",
+     "class": "drawing",
+     "ok": null,
+     "src": "ACRM033V2 19-23, picture B01154 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna), partly hidden; from the spacing of 16 teeth. The same question as at the first gear: the section asks for finer teeth"
     }
    ],
    "shape": "Lies on Toyota’s section of this type within about 0.5 mm. It turns the right way round and the pockets narrow on the right side, so it drives the pinion and lets it run ahead. Each roller wedges after about 2 degrees; the end wall of the pocket comes only 4 degrees later.",
@@ -1110,6 +1540,15 @@
      "class": "drawing",
      "ok": true,
      "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Way it locks, seen from the pinion",
+     "book": "pinion turns freely anticlockwise, locks clockwise",
+     "measured": "drives the ring gear, lets the pinion run ahead",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "ACRM033V2 19-30, picture B01162 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     }
    ],
    "shape": "Lies on Toyota’s section of this type within about 0.5 mm. Its spiral grooves lean the right way: load pulls the pinion further out into the ring gear.",
@@ -1131,22 +1570,39 @@
      "class": "drawing",
      "ok": true,
      "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Place",
+     "book": "in the hole of the clutch shaft, before the return spring",
+     "measured": "yes",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "ACRM033V2 19-23 and 19-27, picture B01159 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     }
    ],
    "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
-   "eye": [
-    "Whole piece"
-   ],
+   "eye": [],
    "fix": "",
    "sign": "3059/21994/-4200/-4200/-4200/4200/4200/4200"
   },
   {
    "id": "sta_shaft_spring",
    "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Toyota’s section does not show it, so the shape is by eye. Has room for the full throw: 25.5 mm at rest, 11.0 mm thrown out, 8.3 mm when solid.",
+   "sizes": [
+    {
+     "what": "Place",
+     "book": "long spring round the clutch shaft, inside the clutch",
+     "measured": "yes",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 19-23 and 19-32, pictures B01154 and B01229 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
+   "shape": "Coil spring round the clutch shaft, where Toyota draws it. Has room for the full throw: 25.5 mm at rest, 11.0 mm thrown out, 8.3 mm when solid.",
    "eye": [
-    "Whole piece"
+    "Wire, turns"
    ],
    "fix": "",
    "sign": "3015/114365/-8387/-8254/113/8334/8259/25611"
@@ -1243,12 +1699,30 @@
      "class": "drawing",
      "ok": true,
      "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Distance between the two mounting holes",
+     "book": "111.7 +/-4.5",
+     "measured": "113.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 19-26, picture B01158, scaled with the parts of the starter whose sizes come from DR012N; an oblique view (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    },
+    {
+     "what": "Second mounting hole, turned from the direction of the motor",
+     "book": "61 +/-10",
+     "measured": "75",
+     "unit": "degrees",
+     "class": "drawing",
+     "ok": null,
+     "src": "ACRM033V2 19-26, picture B01158 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna). The first hole agrees, 117 and 117. An oblique view, so this is a hint, no proof"
     }
    ],
    "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
    "eye": [
-    "Distance between the two mounting holes",
     "Screw lugs",
+    "Ribs",
     "Back side"
    ],
    "fix": "",
@@ -1256,16 +1730,18 @@
   }
  ],
  "steps": [
-  "The order works in the model: every screw finds its thread, the switch closes after the pinion is 10 mm deep in the ring gear, and the current has an unbroken way from the battery stud through coils and brushes to ground.",
-  "Opening the clutch and the switch goes beyond Toyota’s pages; Toyota renews both whole.",
-  "Torques: 5.9 N·m for the through bolts and housing screws and 1.5 N·m for the end cover screws come from a Toyota Camry manual for the 1MZ-FE (section “STARTING (1MZ-FE)”, pages SS-37 and SS-38), read as excerpts only. The steps now name that book. The 5.9 N·m for the motor lead’s nut was not found in it; the step says so."
+  "Toyota’s own pages for the offset starter of this engine are now at hand (ACRM033V2 19-21 to 19-39, Camry for Australia, 2002). The order agrees with them.",
+  "All torques are now read on the page: lead nut, through bolts and housing screws 5.9 N·m, end cover screws 1.5. New ones: the three bolts of the switch cover 2.5, the two terminal nuts 17.",
+  "Toyota opens the switch only for the terminal kit (3 bolts, cover, gasket, plunger) and takes the pinion off the clutch shaft on a brass bar (stop collar, snap ring, pinion, spring, spring retainer). Opening the clutch itself goes beyond Toyota’s pages.",
+  "Grease: bearings, springs, ball and gears get high temperature grease when put together (19-37)."
  ],
  "book_errors": [],
  "open": [
-  "THE TYPE ITSELF. Sellers (Denso, ACDelco) list this offset 1.4 kW starter with 13 teeth for the 2003 Sienna, and the model now shows it. Some lists show a 1.6 kW planetary one. No piece is graded “right” until the number on the owner’s starter settles it.",
-  "How far the motor is turned round the pinion shaft (124 degrees in the model) and the distance between the two mounting holes: no drawing found. A photo of the starter in the van would settle both.",
-  "Tooth counts inside (9, 25 and 40) and the pinion’s throw of 14.5 mm: by eye, they work together.",
-  "To settle it in the van’s own manual (RM954U): Volume 2, Starting, “Starter”: the components picture shows at once which of the two starter types the van has.",
-  "The distance from the starter pinion to the crankshaft (177.9 mm) follows from the two gears in the model; Toyota prints it nowhere. Counting the ring gear’s teeth through the starter hole would confirm the 128 in the model."
+  "THE TYPE. Toyota fitted this offset type, with idler gear, to this engine with the A541E gearbox in the 2002 Camry for Australia. The US Camry of 2002 had the planetary type (RM917E 19-1). Sellers list the offset 1.4 kW type for the 2003 Sienna. The number on the label of the van’s own starter settles it.",
+  "MISSING PIECES that Toyota names: short compression spring and spring retainer behind the pinion; at the switch a flat gasket, two terminal nuts (17 N·m), two wave washers, two O-rings, one packing ring, and separate inner and outer insulators.",
+  "TOOTH NUMBERS. Toyota’s opened-up drawing shows coarser teeth than the model: 18 on the first gear (model 25), 20 to 28 on the clutch (model 40), 8 or 9 on the motor (model 9). Its section of the same type fits the model’s finer teeth. No page prints a number. A photo of the opened starter would settle it. If 18 is right, 18, 31 and 8 teeth fit the two shaft distances exactly.",
+  "Direction on the van: terminal 30 opposite terminal C means that it points toward the engine. That fits Toyota’s order, which takes the starter off first and then the battery cable (19-25). Room for stud and cable has to be tried on the finished engine.",
+  "The nut of the battery cable: 9.8 N·m in the table, 39 on page 19-25. The 39 is probably a printing mix-up.",
+  "Outside sizes are still scaled from DR012N EG-31; this manual prints none."
  ]
 }

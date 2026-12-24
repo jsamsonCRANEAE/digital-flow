@@ -1017,11 +1017,12 @@
   "Two different parts share one Toyota name. The UPPER bracket (28 N·m, off before the timing belt) and the LOWER right bracket (54 and 43 N·m, off before the oil pan) both read \"transverse engine engine mounting bracket\" in RM915E.",
   "Upper bracket: no Toyota page we have draws it or says how many bolts hold it. 2 bolts and 1 nut come from a web search excerpt of 1MZ-FE Camry and Highlander manuals, so they are not proven. Toyota gives only the torque, 28 N·m (RM915E 03-18, RM917E 14-29).",
   "Alternator bracket No. 1: count of 3 nuts is from its three holes and the three M10 studs on that side of the block; the text gives no count. The 3MZ-FE torque is 43, the 1MZ-FE is 58.",
-  "Alternator pivot bolt: 58 N·m on RM915E 14-141 and 19-21, 56 on the drawing 14-151.",
-  "Adjusting bar bracket nut: 26 N·m on 14-168, 25 on 55-47.",
+  "Alternator pivot bolt: 58 N·m on RM915E 14-141 and 19-21 and on ACRM033V2 14-127 and 03-31, 56 on the drawings RM915E 14-151 and ACRM033V2 14-136 and in the text ACRM033V2 19-44.",
+  "Adjusting bar bracket nut: 26 N·m on RM915E 14-168 and ACRM033V2 14-152, 25 on RM915E 55-47 and ACRM033V2 55-58. The bolt E of those last two pages, 18 N·m, is bolt B of the adjusting bar.",
   "Via search: 2003 Sienna belt numbers seen are 90080-91088 and 90080-91147. Gates K060374 is listed for the 1998-2000 Sienna alternator belt. Rib counts and lengths were not confirmed.",
   "Via search: Sienna mounts use other numbers than the Camry (12361-0A070 front, 12371-0A020 rear, 12362-0A020 side) and the set has four mounts. The rubber mount drawn here is the Camry one.",
   "Drive shaft bearing bracket: shown for the Camry; not confirmed for the Sienna.",
-  "Slotted plate of the pump: Toyota calls it PS pump bracket (RM915E 03-24, 43 N·m to the engine mounting bracket; RM1087E 03-20 calls the same joint bolt C). RM915E 03-19 lists the pump against an \"adjusting strut\", also 43 N·m; that is probably a second name for the plate. RM915E 03-18 lists the pump against an \"engine mounting bracket\", again 43 N·m, without saying upper or lower; by the picture on 17-19 it is the lower one. The thickness of the plate is not published."
+  "Slotted plate of the pump: Toyota calls it PS pump bracket (RM915E 03-24, 43 N·m to the engine mounting bracket; RM1087E 03-20 calls the same joint bolt C). RM915E 03-19 lists the pump against an \"adjusting strut\", also 43 N·m; that is probably a second name for the plate. RM915E 03-18 lists the pump against an \"engine mounting bracket\", again 43 N·m, without saying upper or lower; by the picture on 17-19 it is the lower one. The thickness of the plate is not published.",
+  "Moving control rod, stay No. 2 and their bolts: ACRM033V2 14-136, 14-141 and 14-156 (Camry for Australia, cable throttle, A541E) repeat pictures and torques of RM915E. They say nothing about the Sienna, whose mounts have other numbers."
  ]
 }

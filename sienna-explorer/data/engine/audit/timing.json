@@ -197,6 +197,24 @@
      "class": "drawing",
      "ok": true,
      "src": "RM917E 14-27 (A05063), read directly; the model counts as right within 1 degree"
+    },
+    {
+     "what": "Beside and above the crankshaft",
+     "book": "210 and 278, +/-3",
+     "measured": "210.8 and 278.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-2, picture A31602, a square-on view of the belt. Circles fitted to all six wheels, the lean of 1.6 degrees taken out on the two camshafts; scale so that the belt is 211 teeth of 8 mm long. Good to about 3 mm. Check: the same scale gives 82.0, 58.6 and 70.4 teeth between the marks, where 82, 59 and 70 are wanted"
+    },
+    {
+     "what": "Camshaft over the crankshaft, along the cylinders",
+     "book": "345 +/-3",
+     "measured": "346.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-2, picture A31602, a square-on view of the belt. Circles fitted to all six wheels, the lean of 1.6 degrees taken out on the two camshafts; scale so that the belt is 211 teeth of 8 mm long. Good to about 3 mm. Check: the same scale gives 82.0, 58.6 and 70.4 teeth between the marks, where 82, 59 and 70 are wanted"
     }
    ],
    "shape": "Five spokes, 48 teeth and one flange on the front edge, as drawn. The mark stands straight up.",
@@ -255,6 +273,24 @@
      "class": "drawing",
      "ok": true,
      "src": "RM917E 14-27 (A05063), read directly; the model counts as right within 1 degree"
+    },
+    {
+     "what": "Beside and above the crankshaft",
+     "book": "210 and 278, +/-3",
+     "measured": "210.8 and 278.4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-2, picture A31602, a square-on view of the belt. Circles fitted to all six wheels, the lean of 1.6 degrees taken out on the two camshafts; scale so that the belt is 211 teeth of 8 mm long. Good to about 3 mm. Check: the same scale gives 82.0, 58.6 and 70.4 teeth between the marks, where 82, 59 and 70 are wanted"
+    },
+    {
+     "what": "Camshaft over the crankshaft, along the cylinders",
+     "book": "345 +/-3",
+     "measured": "346.5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-2, picture A31602, a square-on view of the belt. Circles fitted to all six wheels, the lean of 1.6 degrees taken out on the two camshafts; scale so that the belt is 211 teeth of 8 mm long. Good to about 3 mm. Check: the same scale gives 82.0, 58.6 and 70.4 teeth between the marks, where 82, 59 and 70 are wanted"
     }
    ],
    "shape": "Five spokes, 48 teeth and one flange on the rear edge, as drawn. The mark stands straight up.",
@@ -311,7 +347,7 @@
     },
     {
      "what": "From the middle of the engine",
-     "book": "54 (RM917E 14-2), 57.6 (EG-57), 57.2 (whole teeth)",
+     "book": "53.5 (RM917E 14-2), 57.6 (EG-57), 57.2 (whole teeth)",
      "measured": 57.2,
      "unit": "mm",
      "class": "drawing",
@@ -382,7 +418,7 @@
     },
     {
      "what": "Height over the crankshaft",
-     "book": "272.1 (EG-57); 271.1 (whole teeth)",
+     "book": "271.6 (RM917E 14-2), 272.1 (EG-57), 271.1 (whole teeth)",
      "measured": 271.1,
      "unit": "mm",
      "class": "derived",
