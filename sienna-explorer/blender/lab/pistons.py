@@ -164,8 +164,8 @@ def fill(a, x, n1):
     part('rod_bearing_upper', 'Rod bearing, upper half', SHELL_, at=U1((0, 0, q0(0))), out=D(0, 0, -.0850), fits='rod', **k, fn='Thin aluminum-faced shell. An oil film keeps it from touching the crank pin.',
          note='Wall thickness 1.49 mm is Toyota’s (four sizes, 1.484 to 1.496). It has no groove. Width is by eye.')
     L('rod_bearing_lower' + x, 'Rod bearing, lower half', a, same='rod_bearing_upper', book='pistons/rod_bearing_lower', at=U1((0, 0, q0(0)), rot('x', 180)), out=D(0, 0, -.0930), fits='rod_cap' + x, src='der', **k, fn='The same shell as the upper half, seated in the cap.', note='Wall thickness 1.49 mm is Toyota’s. Width is by eye.')
-    part('rod_bolt', 'Rod cap bolt', bolt, 'dark_steel', at=[U1((s * BX, 0, q0(-BZ)), z=(0, 0, -1), q=(1, 0, 0)) for s in (-1, 1)], out=.1720, thread=(.009, .001, .0200), fits='rod', **k,
-         fn='Stretches slightly when tightened, which keeps the clamp force even.', note='The narrow part is 7.25 mm (book 7.2 to 7.3, limit 7.0). Length, twelve-point head and the short thread are scaled from Toyota’s section drawing; the 1.0 mm pitch is by eye.')
+    part('rod_bolt', 'Rod cap bolt', bolt, 'dark_steel', at=[U1((s * BX, 0, q0(-BZ)), z=(0, 0, -1), q=(1, 0, 0)) for s in (-1, 1)], out=.1720, thread=(.009, .001, .0120), fits='rod', **k,
+         fn='Stretches slightly when tightened, which keeps the clamp force even.', note='The narrow part is 7.25 mm (book 7.2 to 7.3, limit 7.0). Length, twelve-point head and the 12 mm of thread are scaled from Toyota’s section drawing (NCF209E EG-52, good to about 1.5 mm); no page prints them. The 1.0 mm pitch is by eye.')
 
     s = lambda p, *q, **k: step(a, [(i + x) if isinstance(i, str) else (i[0] + x, i[1]) for i in ([p] if isinstance(p, str) else p)], *q, **k)
     s('rod_bolt', 'Undo the two cap bolts a little at a time.', back='Oil the threads and under the heads, tighten both evenly, then mark them and turn each another quarter turn.', tool='Twelve-point socket, torque wrench', torque=(25, 'then 90 degrees more'), care='Measure the narrow part of each bolt. Below 7.0 mm it must be replaced.', src='RM917E 14-48')
