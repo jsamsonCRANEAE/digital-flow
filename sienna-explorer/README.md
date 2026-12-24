@@ -110,6 +110,7 @@ node kling/capture.js blueprint             # motion clips from the viewer
 node tests/viewer.test.js                   # both need Playwright; add desktop, panels, engine, factory or phone to run one group
 python blender/export_unreal.py             # the package for Unreal, from the finished van and bench
 python3 -B tests/test_unreal.py             # checks that package and its editor scripts without Unreal
+python3 -B tests/test_engine_book.py         # checks that the order of work names every engine piece
 ```
 
 In the `.blend`, select the `CONTROLS` empty. Its custom properties (`explode`, `hood`, `hatch`, `doors`, `slides`, `lift`) drive the whole van and can be keyframed.

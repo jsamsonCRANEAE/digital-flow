@@ -100,14 +100,16 @@
    "pieces": [
     "drive_housing",
     "pinion",
-    "drive_lever",
-    "planet_gears",
+    "pinion_shaft",
+    "clutch",
+    "steel_ball",
+    "idler",
     "armature",
     "yoke",
+    "brush",
+    "brush_holder",
     "end_frame",
-    "end_cap",
-    "snap_ring",
-    "plate_washer",
+    "end_frame_screw",
     "through_bolt",
     "solenoid",
     "plunger",
@@ -209,6 +211,12 @@
      "piece": "adjusting_bar_nut",
      "qty": 2,
      "nm": 43
+    },
+    {
+     "unit": "brackets",
+     "piece": "adjusting_bar_bolt_b",
+     "qty": 1,
+     "nm": 18
     },
     {
      "unit": "brackets",
@@ -484,7 +492,8 @@
     "crossover_bolt",
     "damper",
     "union_bolt",
-    "union_gasket"
+    "union_gasket",
+    "passage_part"
    ],
    "bolts": [
     {
@@ -1271,9 +1280,10 @@
   {
    "step": 42,
    "unit": "brackets",
-   "do": "Take off the right rubber mount and the lower mount bracket",
+   "do": "Take off the right rubber mount, the slotted plate of the pump and the lower mount bracket",
    "pieces": [
     "mount_rubber_rh",
+    "pump_plate",
     "mount_bracket_lower"
    ],
    "bolts": [
@@ -1309,7 +1319,7 @@
     }
    ],
    "tool": "socket",
-   "care": "They overlap the oil pans",
+   "care": "They overlap the oil pans. Bolt C holds the slotted plate. That is read from the drawings; the text does not say it",
    "src": "RM915E 17-14, 17-15"
   },
   {
@@ -1831,9 +1841,10 @@
   {
    "step": 9,
    "unit": "brackets",
-   "do": "Fit the lower mount bracket and the right rubber mount",
+   "do": "Fit the lower mount bracket, the slotted plate of the pump and the right rubber mount",
    "pieces": [
     "mount_rubber_rh",
+    "pump_plate",
     "mount_bracket_lower"
    ],
    "bolts": [
@@ -1873,7 +1884,7 @@
     "nm": 95,
     "note": "largest of several; see bolts"
    },
-   "care": "",
+   "care": "Bolt C holds the slotted plate. That is read from the drawings; the text does not say it",
    "src": "RM915E 17-19"
   },
   {
@@ -2738,7 +2749,8 @@
     "crossover_bolt",
     "damper",
     "union_bolt",
-    "union_gasket"
+    "union_gasket",
+    "passage_part"
    ],
    "bolts": [
     {
@@ -3048,6 +3060,12 @@
     },
     {
      "unit": "brackets",
+     "piece": "adjusting_bar_bolt_b",
+     "qty": 1,
+     "nm": 18
+    },
+    {
+     "unit": "brackets",
      "piece": "adjusting_bar_bolt_c",
      "qty": 1,
      "nm": 8.0
@@ -3132,14 +3150,16 @@
    "pieces": [
     "drive_housing",
     "pinion",
-    "drive_lever",
-    "planet_gears",
+    "pinion_shaft",
+    "clutch",
+    "steel_ball",
+    "idler",
     "armature",
     "yoke",
+    "brush",
+    "brush_holder",
     "end_frame",
-    "end_cap",
-    "snap_ring",
-    "plate_washer",
+    "end_frame_screw",
     "through_bolt",
     "solenoid",
     "plunger",
@@ -3341,8 +3361,8 @@
    22
   ],
   "fuel": [
-   20,
-   60
+   21,
+   61
   ],
   "intake_upper": [
    25,
@@ -3361,8 +3381,8 @@
    26
   ],
   "brackets": [
-   42,
-   60
+   44,
+   62
   ]
  }
 }

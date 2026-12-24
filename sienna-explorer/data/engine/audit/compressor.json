@@ -1,6 +1,6 @@
 {
  "id": "compressor",
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "pieces": [
   {
    "id": "ac_wire_screw",
@@ -32,11 +32,11 @@
     "All sizes"
    ],
    "fix": "",
-   "sign": "2837/53032/-22939/65700/-73701/5193/70007/-47049"
+   "sign": "2691/50596/-21117/65700/-73701/5193/71084/-49578"
   },
   {
    "id": "ac_wire_bracket",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Outline, seen from above",
@@ -50,23 +50,23 @@
     {
      "what": "Tab at the hose side hangs down by",
      "book": "25 to 33",
-     "measured": 12.5,
+     "measured": 28,
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 55-41, exploded view I31774; viewing angle and scale worked out from the four ears, the nose and the screw hole, good to about 3 mm"
     }
    ],
-   "shape": "The outline from above is right, but the piece is almost flat. Toyota’s is bent: the arm toward the pulley steps down, and the tab at the hose side hangs far down.",
+   "shape": "Outline, stepped arm and hanging tab follow both of Toyota’s views.",
    "eye": [
     "Thickness"
    ],
-   "fix": "Let the tab at the hose side hang down about 28 mm, and step the arm toward the pulley down as on 55-41.",
-   "sign": "20040/381819/-26794/52950/-94915/30600/65701/-20672"
+   "fix": "",
+   "sign": "30995/561005/-26233/36600/-95134/50616/76900/-20000"
   },
   {
    "id": "ac_plug_bolt",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Place, seen from below",
@@ -80,19 +80,19 @@
     {
      "what": "Hexagon across the flats",
      "book": "7.7 to 8.7",
-     "measured": 10.0,
+     "measured": 8.0,
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 55-44, picture I30363 (square on, from below); 0.154 mm to a dot, from the pulley of 120.65 mm that sellers list"
     }
    ],
-   "shape": "Toyota draws two small plain hexagon bolts without a flange. The model has larger flange bolts.",
+   "shape": "Two small plain hexagon bolts without a flange, as drawn.",
    "eye": [
     "Thread and length"
    ],
-   "fix": "Make the hexagon 8 mm and leave out the flange.",
-   "sign": "8969/82759/-7100/-7100/-12003/7100/7100/6200"
+   "fix": "",
+   "sign": "5305/57523/-4003/-4619/-12003/4003/4619/4961"
   },
   {
    "id": "ac_plug_bracket",
@@ -118,7 +118,7 @@
   },
   {
    "id": "ac_harness",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Pins in the plug",
@@ -132,23 +132,23 @@
     {
      "what": "Way of the cable",
      "book": "over the top of the front ear",
-     "measured": "in front of the ear, about 20 mm lower",
+     "measured": "over the top of the front ear",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 55-41, exploded view I31774; viewing angle and scale worked out from the four ears, the nose and the screw hole, good to about 3 mm"
     }
    ],
-   "shape": "Toyota leads the cable from the clutch over the top of the front upper ear, where the wire bracket holds it. In the model it runs below, held by nothing. The plug is a rounded triangle on Toyota’s page, a box in the model.",
+   "shape": "The cable runs from the clutch over the front upper ear, held by the wire bracket, to a rounded three-cornered plug, as drawn.",
    "eye": [
     "Thickness of the cable"
    ],
-   "fix": "Lead the cable over the front upper ear, under the wire bracket. Round the plug housing as on 55-45. Its clip also cuts 53 cubic mm into the plug bracket.",
-   "sign": "127928/691672/-818/-65121/-105043/69000/71955/-13000"
+   "fix": "",
+   "sign": "166064/1047896/-26893/-65121/-106270/80604/73059/-13000"
   },
   {
    "id": "ac_sensor",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Place, seen from below",
@@ -162,10 +162,10 @@
     {
      "what": "Its flange lies on the casting",
      "book": "yes",
-     "measured": "sunk into it by up to 1.7 mm",
+     "measured": "yes, 0.4 mm into its seat",
      "unit": "",
      "class": "derived",
-     "ok": false,
+     "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
@@ -173,8 +173,8 @@
    "eye": [
     "All sizes"
    ],
-   "fix": "Move the sensor out or cut the seat, so that the flange lies on the casting.",
-   "sign": "16880/101214/-9200/-61000/-9200/9200/-47400/9200"
+   "fix": "",
+   "sign": "16049/92367/-8500/-61000/-8500/8500/-47400/8500"
   },
   {
    "id": "ac_hub_bolt",
@@ -200,12 +200,12 @@
   },
   {
    "id": "ac_hub",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Across",
      "book": "89 to 92",
-     "measured": 90.4,
+     "measured": 91.4,
      "unit": "mm",
      "class": "drawing",
      "ok": true,
@@ -223,20 +223,20 @@
     {
      "what": "Rivets",
      "book": 4,
-     "measured": 3,
+     "measured": 4,
      "unit": "pieces",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 55-41, and 55-43 (E58517), which shows two of them exactly opposite each other"
     }
    ],
-   "shape": "Plate, stepped cup and rubber follow Toyota’s views, but Toyota draws four rivets a quarter turn apart.",
+   "shape": "Plate, stepped cup, rubber and four rivets follow Toyota’s views.",
    "eye": [
     "Rubber",
     "Inside"
    ],
-   "fix": "Four rivets with four ears on the ring, a quarter turn apart, instead of three.",
-   "sign": "361452/2666120/-45203/-45203/3900/45203/45683/23900"
+   "fix": "",
+   "sign": "364520/2546391/-45682/-45682/3900/45683/45683/23900"
   },
   {
    "id": "ac_washer",
@@ -399,19 +399,28 @@
     {
      "what": "Outline of the head against Toyota’s view",
      "book": "",
-     "measured": "up to 9 mm too far at the top and 14 mm too short at the lower end",
+     "measured": "on the lines within about 3 mm",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 55-41, exploded view I31774; viewing angle and scale worked out from the four ears, the nose and the screw hole, good to about 3 mm"
+    },
+    {
+     "what": "Head, seen square on from above: face and tip of its stud, toward the front of the engine from the middle of the shaft",
+     "book": "24 and 46 (+/-3)",
+     "measured": "34.5 and 56",
      "unit": "mm",
      "class": "drawing",
      "ok": false,
-     "src": "RM915E 55-41, exploded view I31774; viewing angle and scale worked out from the four ears, the nose and the screw hole, good to about 3 mm"
+     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list"
     }
    ],
-   "shape": "Flange and pipe follow Toyota. The head at the top does not: Toyota’s is a longer block that slopes down toward the pipe.",
+   "shape": "Flange, pipe and the long sloping head now have Toyota’s shape. The head reaches too far toward the front of the engine.",
    "eye": [
     "Inside"
    ],
-   "fix": "Give the head the long sloping shape of 55-41. It now also cuts 422 cubic mm into the rear cover of the alternator, see the open questions.",
-   "sign": "365423/1473821/-4957/49498/-164618/47827/134405/-87820"
+   "fix": "Move the whole head with its stud 10 mm back toward the middle of the shaft (stud tip 46, face 24), keep its height. The picture from above is drawn square on, so this place can be read straight off it; in the slanted view the head then sits about 8 mm to the side, which is that view’s own error so far from the body. Do not move it further just to clear the alternator: about 200 cubic mm of the clash remain and stay open for the photo.",
+   "sign": "363510/1452518/-5223/51041/-164728/47606/138325/-87808"
   },
   {
    "id": "ac_elbow_oring",
@@ -436,33 +445,33 @@
   },
   {
    "id": "ac_port_stud",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Length outside, with the smooth nose",
      "book": "20 to 26",
-     "measured": 17,
+     "measured": 23.4,
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 55-41, exploded view I31774; viewing angle and scale worked out from the four ears, the nose and the screw hole, good to about 3 mm"
     },
     {
      "what": "Place on the pressure port",
      "book": "16 to 22 mm below the opening",
-     "measured": "15 mm above the opening",
+     "measured": "below the opening",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 55-41, exploded view I31774; viewing angle and scale worked out from the four ears, the nose and the screw hole, good to about 3 mm; RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger"
     }
    ],
-   "shape": "Toyota draws longer studs with a smooth nose.",
+   "shape": "Two studs with a smooth nose, as drawn. The one on the elbow stands with the elbow’s head, see there.",
    "eye": [
     "Thread"
    ],
-   "fix": "Make them about 23 mm long outside, with a smooth nose. On the pressure port the stud belongs below the opening.",
-   "sign": "6048/75272/-3011/-3011/-10005/3008/3013/17003"
+   "fix": "",
+   "sign": "6588/77387/-3011/-3011/-8403/3008/3013/23002"
   },
   {
    "id": "ac_relief",
@@ -480,11 +489,20 @@
     {
      "what": "Place, seen from below",
      "book": "on the drawn valve",
-     "measured": "within 1 mm",
+     "measured": "within 0.5 mm",
      "unit": "",
      "class": "drawing",
      "ok": true,
      "src": "RM915E 55-44, picture I30363 (square on, from below); 0.154 mm to a dot, from the pulley of 120.65 mm that sellers list"
+    },
+    {
+     "what": "Clear of the lower rear housing bolt",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Hexagon with a round cap, as drawn. Toyota does not name it.",
@@ -593,7 +611,7 @@
     "Inside"
    ],
    "fix": "",
-   "sign": "1148452/4261109/-48704/-69990/-161545/48689/63991/-133690"
+   "sign": "1185802/4373442/-48701/-70000/-163785/48702/64000/-133693"
   },
   {
    "id": "ac_housing_oring",
@@ -663,7 +681,7 @@
   },
   {
    "id": "ac_rear_cylinder",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Across",
@@ -677,38 +695,38 @@
     {
      "what": "Pressure port: opening and stud",
      "book": "opening above, stud below",
-     "measured": "stud above, opening below",
+     "measured": "opening above, stud below",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 55-41, exploded view I31774; viewing angle and scale worked out from the four ears, the nose and the screw hole, good to about 3 mm; RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger"
     },
     {
      "what": "Direction the pressure port faces, above the level",
      "book": "about 40",
-     "measured": 25,
+     "measured": "about 40",
      "unit": "degrees",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 55-41, exploded view I31774; viewing angle and scale worked out from the four ears, the nose and the screw hole, good to about 3 mm"
     },
     {
      "what": "Raised block on top, height over the shaft",
      "book": "65 to 70",
-     "measured": "missing, 48",
+     "measured": 67.0,
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 55-41, exploded view I31774; viewing angle and scale worked out from the four ears, the nose and the screw hole, good to about 3 mm; RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger"
     }
    ],
-   "shape": "Length, thickness and suction flange follow Toyota. Two things do not: the face of the pressure port is upside down, and the raised block on top, between front ear and elbow, is missing.",
+   "shape": "Length, thickness, both port faces and the raised block on top follow Toyota’s views.",
    "eye": [
     "Inside",
     "Ribs"
    ],
-   "fix": "Turn the face of the pressure port over, so that the opening lies above the stud, and let it face about 40 degrees up. Its outer end is only about 16 mm wide, on the pulley side; the part with the small hole ends 12 mm further in. Add the raised block: from 90 to 130 mm behind the belt, from 20 mm behind the shaft to 4 mm in front of it, top about 67 mm over the shaft.",
-   "sign": "1330525/5292239/-48703/-56500/-135002/58572/61876/-88949"
+   "fix": "",
+   "sign": "1470251/5470666/-48701/-56501/-135001/56907/67000/-88949"
   },
   {
    "id": "ac_block_oring",
@@ -833,7 +851,7 @@
     "Inside"
    ],
    "fix": "",
-   "sign": "1376316/5450191/-49005/-69995/-88952/49001/64000/-42898"
+   "sign": "1376318/5453867/-49007/-70000/-88951/49001/64000/-42898"
   },
   {
    "id": "ac_front_housing",
@@ -882,12 +900,12 @@
   "Small difference: Toyota plugs the coil in before the pulley goes on (55-45), the model at the end."
  ],
  "book_errors": [
-  "The book does not hold the two sellers’ sizes on which the whole scale rests: pulley 120.65 mm, and 57.15 mm from the belt to the ear. They stand only in the notes of the model. They belong in the book, marked as listing."
+  "The pulley of 120.65 mm, on which the whole scale rests, now stands in the book as a seller’s listing. The other one, 57.15 mm from the belt to the ear, is still only in the notes of the model."
  ],
  "open": [
   "WHICH COMPRESSOR. The drawings show the one of the 2002 Camry with this engine. Listings give a Denso 10PA17C for this van. The label on the real one settles it.",
   "SCALE. No Toyota size exists. Everything rests on the listed pulley of 120.65 mm. A caliper on the pulley settles it.",
-  "ELBOW AGAINST ALTERNATOR. The head of the suction elbow and its stud reach about 20 mm into the rear cover of the alternator. Both pieces lie where Toyota’s views put them. Toyota gives no length for the alternator, so it may be too long, or the elbow stands differently on this van. A photo from the front between the two settles it. Until then neither should be moved.",
+  "ELBOW AGAINST ALTERNATOR. The head of the suction elbow and its stud reach about 20 mm into the rear cover of the alternator. The picture from above asks for the head to stand 10 mm further back than now; then the overlap falls from 508 to about 200 cubic mm. Toyota gives no length for the alternator, so it may be too long, or the elbow stands differently on this van. A photo from the front between the two settles it. Until then neither should be moved.",
   "DO THE LOWER BOLTS GO INTO THE OIL PAN? Not decided by the pages. For the bracket: it has four holes for the compressor and only two bolts of its own, at the top (RM915E 17-14); the lower bolts, as drawn on 55-47, are about 80 mm long and reach only about 21 mm behind the ears, little more than the thread needs. For the pan: it has two tapped bosses about as far apart as the ears, right behind them, and Toyota names no other part for them. Against the pan: the bosses lie 22 mm lower and 10 to 12 mm nearer the transaxle, and their height, worked out again from Toyota’s picture of the 3.3 pan, agrees with the model to about 2 mm, with an error of up to 8 mm. A photo from below of the lower bolts settles it.",
   "Place on the engine: 198 mm from the crankshaft in the model, 190 to 198 mm on Toyota’s front view (picture A62387). It stands upright with the engine; the bracket for the adjusting bar fits that within about 9 mm.",
   "Behind the rear cylinder only 4.8 mm are left to the block. The cast bracket has to fit there; look again when it is drawn."

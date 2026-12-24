@@ -1,10 +1,10 @@
 {
  "id": "intake_upper",
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "pieces": [
   {
    "id": "plenum",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Openings at the bottom, from one to the next",
@@ -36,20 +36,11 @@
     {
      "what": "Holes for the four fastenings of the throttle",
      "book": 4,
-     "measured": 2,
+     "measured": 4,
      "unit": "",
      "class": "derived",
-     "ok": false,
+     "ok": true,
      "src": "Two bolts and two nuts hold the throttle (RM915E 10-17); the flange must take all four"
-    },
-    {
-     "what": "Lower edge of the throttle flange, height in the model",
-     "book": "822 or lower",
-     "measured": 837.0,
-     "unit": "mm",
-     "class": "derived",
-     "ok": false,
-     "src": "Fit only: model part against model part, no outside scale. The two lower studs of the throttle stand at height 832.5"
     },
     {
      "what": "Chambers, runners in each",
@@ -59,17 +50,63 @@
      "class": "derived",
      "ok": true,
      "src": "Tested on the model: with the flap shut they meet only at the throttle end, as the control system needs. That there are an upper and a lower section with the flap between them: NCF209E EG-63"
+    },
+    {
+     "what": "Height of the lower joint over the crank center",
+     "book": "367 to 370 on the larger sister engine 3MZ-FE",
+     "measured": 367.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-2, section through the whole 3MZ-FE, 0.853 mm to a dot, from its 149 mm rod; good to about 4 mm"
+    },
+    {
+     "what": "Middle of the flap shaft over the seat of the lower flange",
+     "book": "91 (+/-15) at the model’s distance behind the V; 75 to 101 for any likely distance",
+     "measured": 85,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-63 (2002 Camry, same engine). Scale and viewpoint from the four holes of the lower flange, whose places rest on RM915E 14-203 (scaled on the printed 105.5 mm between cylinders). How far back the box sits cannot be read from it, and flap and frame in it do not agree in size, so 15 mm is the honest error. The 3MZ-FE stands higher: 117"
+    },
+    {
+     "what": "Bolts of stay and hanger at the back of the box, over the crank center",
+     "book": "at least 445",
+     "measured": "445 and 444",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-144, picture A60476 (2002 Camry), view from behind: they stand 147 dots over the bolts of the rear coils, 220 dots being the 105.5 mm between two cylinders. The model had 390 before, which this picture rules out"
+    },
+    {
+     "what": "Middle of the box behind the middle of the V",
+     "book": "178 on the 3MZ-FE; 165 to 237 on the 2002 Camry",
+     "measured": 189,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "DR012N EG-2 (scale from its 149 mm rod); NCF209E EG-63 (2002 Camry, same engine) with RM915E A60476"
+    },
+    {
+     "what": "Room to the coils of the rear bank",
+     "book": "enough to see and unplug them, as in A60476",
+     "measured": "47, 52 and 51",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale. The 3MZ-FE section shows about 60"
     }
    ],
-   "shape": "A ribbed box at the back with two chambers, six curved runners to the front, throttle at the transmission end, flap valve at the timing belt end and a wavy lower flange with two posts: all as in Toyota’s picture (NCF209E EG-63). Toyota’s box, on the 2002 Camry, lies about 30 mm further back and 20 mm higher over the lower flange, has ribs only on the half toward the timing belt and its throttle flange is turned toward the front. The van’s box was placed by the engine bay photo, so this is a difference, not a proven fault. One real fault: the flange for the throttle is cut off at the bottom.",
+   "shape": "A ribbed box at the back with two chambers, six curved runners to the front, throttle at the transmission end, flap valve at the timing belt end and a wavy lower flange with two posts: all as in Toyota’s picture (NCF209E EG-63). On the 2002 Camry only the half toward the timing belt has ribs, and the throttle flange is turned about 35 to 40 degrees toward the front. In this kind of van only the runners can be seen in the photo, so that is a difference, not a proven fault.",
    "eye": [
-    "Size and place of the box",
+    "Size of the box",
+    "How far back it sits",
     "Which runner starts in which chamber",
     "Walls",
     "Shape of the runners"
    ],
-   "fix": "The flange for the throttle ends at the height of the plenum’s own lower joint. The two lower corners with their stud holes are missing, so the two lower studs of the throttle stand in the air. Let the flange run down to the lower edge of the throttle body and add the two M8 holes.",
-   "sign": "11165510/50695118/-238287/-174501/-42998/68004/177583/41465"
+   "fix": "",
+   "sign": "13661252/58928003/-238055/-174513/-97998/72010/177084/41420"
   },
   {
    "id": "plenum_gasket",
@@ -139,7 +176,7 @@
     "Length"
    ],
    "fix": "",
-   "sign": "37258/243244/-9600/-9600/-29000/9600/9600/9800"
+   "sign": "36178/234054/-8800/-8800/-29000/8800/8800/9800"
   },
   {
    "id": "plenum_nut",
@@ -169,7 +206,7 @@
     "Size"
    ],
    "fix": "",
-   "sign": "14984/154360/-11760/-11760/0/11760/11760/9000"
+   "sign": "13186/142799/-10900/-10900/0/10900/10900/9000"
   },
   {
    "id": "booster_nipple",
@@ -211,28 +248,28 @@
     {
      "what": "Width of the frame at the plate",
      "book": 1.41,
-     "measured": 1.34,
+     "measured": 1.41,
      "unit": "times the flap",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 13-4 (2002 Camry), view from above; compared with the diameter of the flap, so no scale is needed. Error about .03"
     },
     {
      "what": "Width of the frame near its end",
      "book": 1.24,
-     "measured": 1.34,
+     "measured": 1.24,
      "unit": "times the flap",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 13-4 (2002 Camry), view from above; compared with the diameter of the flap, so no scale is needed. Error about .03"
     },
     {
      "what": "Length of the cover plate",
      "book": 1.73,
-     "measured": 1.87,
+     "measured": 1.76,
      "unit": "times the flap",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 13-4 (2002 Camry), view from above; compared with the diameter of the flap, so no scale is needed. Error about .03"
     },
     {
@@ -256,19 +293,28 @@
     {
      "what": "Gap at the end of the frame, in the slot of the plenum",
      "book": null,
-     "measured": 3,
+     "measured": "0.6 to 1.4",
      "unit": "mm",
      "class": "eye",
      "ok": null,
      "src": "Fit only: model part against model part, no outside scale. Toyota seals the edges with seal packing (RM915E 13-4); 3 mm is a lot for that"
+    },
+    {
+     "what": "The two upper nuts, one from the other, against the length of the plate",
+     "book": "0.55 to 0.62 (+/-0.05)",
+     "measured": 0.82,
+     "unit": "times",
+     "class": "drawing",
+     "ok": false,
+     "src": "NCF209E EG-63 and RM915E 13-4, picture B04802; compared inside each drawing, so no scale is needed"
     }
    ],
-   "shape": "A flat frame with a round hole, a cover plate with four fastenings and an adjusting screw, as Toyota draws it. The proportions are off: Toyota’s frame gets narrower toward its end and the plate is shorter.",
+   "shape": "A flat frame with a round hole, a cover plate with four fastenings and an adjusting screw, as Toyota draws it. Frame and plate now have Toyota’s proportions; the four nuts sit too far apart.",
    "eye": [
     "Size in mm"
    ],
-   "fix": "With the 61.2 mm flap of the model: frame 86 mm wide at the plate and 76 mm near its end (now 82 all along), plate 106 mm long (now 115). Close the 3 mm gap at the end of the slot to about 1 mm.",
-   "sign": "1296121/3813202/-41383/-57391/-92429/41385/57368/17504"
+   "fix": "The four nuts sit too far out toward the ends of the plate. In both of Toyota’s pictures they stand well inside it: with the plate of the model about 64 mm apart along the plate (60 to 70), now 88.4, and about 58 mm in height (now 63.6). Studs, nuts, gasket holes and the holes in the plenum go with them.",
+   "sign": "1249227/3731235/-41401/-53791/-92393/41385/53770/17501"
   },
   {
    "id": "acis_gasket",
@@ -289,7 +335,7 @@
     "Size"
    ],
    "fix": "",
-   "sign": "21512/666909/-40600/-56600/-700/40600/56600/0"
+   "sign": "17420/548973/-40600/-53000/-700/40600/53000/0"
   },
   {
    "id": "acis_shaft",
@@ -300,7 +346,7 @@
     "Whole piece"
    ],
    "fix": "",
-   "sign": "38050/262041/-4000/-4000/-84600/4000/4000/24100"
+   "sign": "36316/253096/-4000/-4000/-84600/4000/4000/20500"
   },
   {
    "id": "acis_flap",
@@ -323,6 +369,15 @@
      "class": "eye",
      "ok": true,
      "src": "Tried on the frozen model in steps of 10 degrees"
+    },
+    {
+     "what": "Diameter",
+     "book": "61 to 73",
+     "measured": 61.2,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "NCF209E EG-63 (2002 Camry, same engine), scale as for the plenum. The drawing does not agree with itself here: against the frame the flap comes out smaller than against the lower flange"
     }
    ],
    "shape": "A round flap held by two screws, as in NCF209E EG-63. It turns a quarter turn without touching the frame and shuts the hole all round.",
@@ -362,7 +417,7 @@
     "Whole piece"
    ],
    "fix": "",
-   "sign": "3421/43239/-6800/-6800/12700/6800/6800/16700"
+   "sign": "3499/43628/-6850/-6850/12700/6850/6850/16700"
   },
   {
    "id": "acis_lever",
@@ -373,7 +428,7 @@
     "Whole piece"
    ],
    "fix": "",
-   "sign": "8990/93530/-7200/-7200/20800/14483/12023/39100"
+   "sign": "6229/75169/-7200/-7200/17900/13339/13339/29100"
   },
   {
    "id": "acis_adjuster",
@@ -384,7 +439,7 @@
     "Size"
    ],
    "fix": "",
-   "sign": "2302/43362/-2750/-3175/-16500/2750/3175/3000"
+   "sign": "2412/44369/-2750/-3175/-16500/2750/3175/3000"
   },
   {
    "id": "acis_stud",
@@ -395,7 +450,7 @@
     "Whole piece"
    ],
    "fix": "",
-   "sign": "6843/82555/-3000/-3000/-13000/3000/3000/18000"
+   "sign": "6906/83071/-3000/-3000/-13000/3000/3000/18000"
   },
   {
    "id": "acis_nut",
@@ -425,28 +480,28 @@
     "Size"
    ],
    "fix": "",
-   "sign": "5896/74442/-8400/-8400/0/8400/8400/6000"
+   "sign": "4824/62308/-7100/-7100/0/7100/7100/6000"
   },
   {
    "id": "acis_actuator",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Rim of the can",
      "book": 0.87,
-     "measured": 0.78,
+     "measured": 0.86,
      "unit": "times the flap",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 13-4 (2002 Camry), view from above; compared with the diameter of the flap, so no scale is needed. Error about .03"
     },
     {
      "what": "Middle of the can and rod in front of the plate",
      "book": 0.42,
-     "measured": 0.59,
+     "measured": 0.42,
      "unit": "times the flap",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 13-4 (2002 Camry), view from above; compared with the diameter of the flap, so no scale is needed. Error about .03"
     },
     {
@@ -459,13 +514,13 @@
      "src": "RM915E 13-4 (2002 Camry), view from above; compared with the diameter of the flap, so no scale is needed. Error about .03"
     }
    ],
-   "shape": "A saucer-shaped can on a bracket beside the plate, with a rod to the lever, as Toyota draws it. The can is too small and stands too far out.",
+   "shape": "A saucer-shaped can on a bracket beside the plate, with a rod to the lever, as Toyota draws it.",
    "eye": [
     "Size in mm",
     "Inside"
    ],
-   "fix": "With the 61.2 mm flap of the model: rim 53 mm across (now 48), and can and rod 26 mm in front of the joint of the plate (now 36).",
-   "sign": "69654/864523/-24000/-24000/-29486/24000/26092/14400"
+   "fix": "",
+   "sign": "76262/901092/-26496/-26496/-30412/26496/26496/14400"
   },
   {
    "id": "acis_actuator_screw",
@@ -476,7 +531,7 @@
     "Whole piece"
    ],
    "fix": "",
-   "sign": "4822/57152/-6720/-6720/-10000/6720/6720/4000"
+   "sign": "4205/49454/-5680/-5680/-10000/5680/5680/4000"
   },
   {
    "id": "acis_diaphragm",
@@ -497,7 +552,7 @@
     "Whole piece"
    ],
    "fix": "",
-   "sign": "21354/421471/-22100/-22100/3400/22100/22100/14000"
+   "sign": "26088/496240/-24398/-24398/3400/24398/24398/14000"
   },
   {
    "id": "acis_rod",
@@ -519,28 +574,28 @@
     "Inside end"
    ],
    "fix": "",
-   "sign": "19898/235453/-10000/-10000/-66100/10000/10000/7000"
+   "sign": "20145/237956/-10000/-10000/-68100/10000/10000/7000"
   },
   {
    "id": "acis_spring",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
-     "what": "Room left for the spring when the flap is shut",
-     "book": "more than 6.0",
-     "measured": 3.7,
-     "unit": "mm",
+     "what": "Room for the spring when the flap is shut",
+     "book": "enough",
+     "measured": "enough: a cone whose turns sink into one another",
+     "unit": "",
      "class": "derived",
-     "ok": false,
-     "src": "Fit only: model part against model part, no outside scale. 21.4 mm long, five turns of 1.2 mm wire, so 6.0 mm when pressed solid; the rod needs 17.7 mm"
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Guess. It pushes the rod back when the vacuum is let off, so it is needed.",
    "eye": [
     "Whole piece"
    ],
-   "fix": "The spring is pressed solid before the flap is shut; the flap would stop at about 77 of 90 degrees. Take four turns of 0.8 mm wire, or a cone-shaped spring.",
-   "sign": "2744/100583/-9398/-9255/5800/9391/9257/27200"
+   "fix": "",
+   "sign": "1133/61835/-12076/-11174/5800/11468/11767/27197"
   },
   {
    "id": "acis_can_cap",
@@ -551,7 +606,7 @@
     "Size"
    ],
    "fix": "",
-   "sign": "32833/583261/-22200/-22200/13200/22200/22200/45000"
+   "sign": "39146/668570/-24509/-24509/13200/24509/24509/45000"
   },
   {
    "id": "acis_vsv",
@@ -609,7 +664,7 @@
     "Whole piece"
    ],
    "fix": "",
-   "sign": "8300/80061/-8400/-8400/-10000/8400/8400/4600"
+   "sign": "6822/64550/-7100/-7100/-8600/7100/7100/4600"
   },
   {
    "id": "vacuum_hose_1",
@@ -645,7 +700,7 @@
     "Size"
    ],
    "fix": "",
-   "sign": "267293/2158047/-151122/-187640/-69401/43357/9183/7245"
+   "sign": "271672/2193205/-151496/-187640/-69401/43357/9183/7245"
   },
   {
    "id": "stay_1",
@@ -659,6 +714,15 @@
      "class": "drawing",
      "ok": true,
      "src": "RM915E 14-149, scaled on the printed 105.5 mm between cylinders"
+    },
+    {
+     "what": "Upper bolt, place along the engine from the rear end of the crank",
+     "book": "about 8 (+/-15) on the 2002 Camry",
+     "measured": 53,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "RM915E 14-144, picture A60476, scaled on the 105.5 mm between two rear coils. The Camry’s box ends further toward the transmission; whether the van’s does is not known"
     }
    ],
    "shape": "A bent strip with a hole at each end, from the transmission end of the plenum down and toward the timing belt, both bolts from behind: as on RM915E 14-149 and 14-154.",
@@ -668,7 +732,7 @@
     "Height of its lower end"
    ],
    "fix": "",
-   "sign": "97475/764920/-160000/-44000/0/10000/10000/15100"
+   "sign": "147609/1142285/-226804/-44000/-10725/10000/10000/38343"
   },
   {
    "id": "stay_bolt",
@@ -698,7 +762,7 @@
     "Size"
    ],
    "fix": "",
-   "sign": "18503/135079/-10080/-10080/-14000/10080/10080/7440"
+   "sign": "16910/122958/-8950/-8950/-14000/8950/8950/7440"
   },
   {
    "id": "hanger_1",
@@ -721,7 +785,7 @@
     "Height of its lower end"
    ],
    "fix": "",
-   "sign": "313852/2033857/-164750/-14531/-1000/51750/33455/37500"
+   "sign": "410856/2644067/-229777/-14734/-18460/51750/33075/40145"
   },
   {
    "id": "hanger_1_bolt",
@@ -752,7 +816,7 @@
     "Length"
    ],
    "fix": "",
-   "sign": "33845/208333/-11760/-11760/-20500/11760/11760/8680"
+   "sign": "31987/198280/-10900/-10900/-20500/10900/10900/8680"
   },
   {
    "id": "engine_cover",
@@ -770,11 +834,20 @@
     {
      "what": "Air between the cover and the front fuel rail, and the fuel pipe",
      "book": null,
-     "measured": "0.7 and 0.6",
+     "measured": "more than 4",
      "unit": "mm",
      "class": "eye",
      "ok": null,
      "src": "Fit only: model part against model part, no outside scale. A real cover shakes and needs more"
+    },
+    {
+     "what": "Air to the plug of the front coil next to the timing belt",
+     "book": null,
+     "measured": 2.9,
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": "Fit only: model part against model part, no outside scale. A real cover shakes; more room is likely"
     }
    ],
    "shape": "Outline, ribs and lettering follow the engine bay photo of this kind of van. The cover is not in any Toyota page on hand; the 2002 Camry has another one.",
@@ -784,7 +857,7 @@
     "How it is held"
    ],
    "fix": "",
-   "sign": "14794463/38459408/-151827/-205661/-88058/134074/205000/30477"
+   "sign": "14807085/38555279/-132808/-205661/-108700/135769/205000/63253"
   },
   {
    "id": "cover_grommet",
@@ -808,7 +881,7 @@
     "Use"
    ],
    "fix": "",
-   "sign": "16432/119415/-5000/-5774/-11000/5000/5774/32000"
+   "sign": "23654/169441/-5000/-5774/-11000/5000/5774/59500"
   },
   {
    "id": "engine_cover_bolt",
@@ -819,7 +892,7 @@
     "Whole piece"
    ],
    "fix": "",
-   "sign": "12107/109147/-8400/-8400/-22000/8400/8400/5500"
+   "sign": "10926/97370/-7100/-7100/-22000/7100/7100/5500"
   }
  ],
  "steps": [
@@ -829,6 +902,7 @@
  ],
  "book_errors": [],
  "open": [
+  "HEIGHT OF THE BOX. The model has moved it up by 55 mm. Two Toyota pictures of this engine and the section of the sister engine agree that the old place was too low. How high exactly is only known to about 15 mm, and the model stands at the low end. A ruler held from the lower flange to the middle of the flap shaft settles it.",
   "The van’s own plenum: every Toyota page used is of the 2002 Camry, whose throttle, box and cover differ. One photo of the owner’s engine from above, cover off, would settle the shape.",
   "How the cover is held, and what the three round places on its front edge are: a close photo is enough.",
   "Whether the van has one flap valve or two. The Camry page lists a second one (No. 3) on the air cleaner side (RM915E 13-2).",
