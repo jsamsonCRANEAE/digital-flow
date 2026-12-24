@@ -152,7 +152,7 @@ SPOT = {'coil': ('coil_connector', (0, 0, .0221), (0, 0, 1)), 'injector': ('inje
         'af_sensor': ('af_lead', (0, .0690 + .965 * .0180 / .99939, .1243 - .26 * .0180 / .99939), (0, .965, -.26)), 'alternator': ('alt_regulator', (.0735 * c_(80), .0735 * s_(80), -.0015), (c_(80), s_(80), 0)), 'compressor': ('ac_harness', (.0690, -.0040, AC_Z), (0, 1, 0)),
         'starter': ('sta_terminal_block', (-.0050, -.0463, .1192), (0, 0, 1)), 'charge': ('alt_terminal_nut', (0, 0, 0), (0, 0, 1)), 'battery': ('sta_terminal_nut', (0, 0, 0), (0, 0, 1)),
         # and three places for a wrench on something that is not a bolt of its own, with the ears of the starter
-        'oil_filter': ('oil_filter', (0, 0, None), (0, 0, 1)), 'knock_hex': ('knock_sensor', (0, 0, .0018), (0, 0, 1)), 'af_hex': ('af_shell', (0, 0, .0060), (0, 0, 1)), 'starter_ear': ('sta_housing', [(.05613, .01462, .0124), (-.05007, -.02507, .0124)], (0, 0, 1))}
+        'oil_filter': ('oil_filter', (0, 0, None), (0, 0, 1)), 'knock_hex': ('knock_sensor', (0, 0, .0018), (0, 0, 1)), 'af_hex': ('af_shell', (0, 0, .0060), (0, 0, 1)), 'starter_ear': ('sta_housing', [(.06378, .02085, .0124), (-.04940, -.02463, .0124)], (0, 0, 1))}
 
 
 def spots(name, at, tops={}):
@@ -422,7 +422,7 @@ PART = {
     'oil_filter': ('Oil filter', 'Engine', 'est', (-0.32, 0.0, -0.14), 'Spin-on filter. Replaced at every oil change.',
         'Its place on the block is traced from Toyota’s side view, and the photo shows something blue there. Size of the can by eye.'),
     'flexplate': ('Flex plate and ring gear', 'Engine', 'est', (0.0, -0.16, 0.0), 'Bolts the crankshaft to the torque converter. The starter engages its rim.',
-        'Eight crank bolts with a spacer on each side, six large round holes and six converter bolts between them, placed as in Toyota’s drawing (RM915E 14-154). The 128 teeth are worked out from the starter pinion and the size of the plate, not printed anywhere.'),
+        'Eight crank bolts with a spacer on each side, six large round holes and six converter bolts between them, placed as in Toyota’s drawing (RM915E 14-154). The 122 teeth are worked out from the starter pinion and from Toyota’s square view of the gearbox’s bell (A541E book 40-14), not printed anywhere.'),
     'gasket_r': ('Head gasket, rear bank', 'Engine', 'der', (0.155, 0.0, 0.269), 'Seals combustion pressure, oil and coolant from each other.',
         'Outline and openings are traced from Toyota’s drawing. The thickness of 1.0 mm is by eye.'),
     'gasket_f': ('Head gasket, front bank', 'Engine', 'der', (-0.155, 0.0, 0.269), 'Seals combustion pressure, oil and coolant from each other.',
@@ -482,7 +482,7 @@ PART = {
     'belt_ps': ('Power steering belt', 'Engine', 'der', (0.14, 0.96, 0.0), 'Second ribbed belt off the crank pulley.',
         'Four ribs and about 883 mm around; shops list 880 mm.'),
     'starter': ('Starter motor', 'Electrical', 'der', (-0.4, -0.12, 0.02), 'Electric motor that spins the engine through the flex plate.',
-        'Scaled from Toyota’s section of a starter of this type (RM917E). The spacing of its two mounting holes is by eye.'),
+        'Scaled from Toyota’s section of a starter of this type (RM917E). It stands where the A541E gearbox has its opening (40-14), 48 degrees above the front of the crankshaft; which way it is turned is good to 10 degrees. Its two mounting holes are 122 mm apart, as sellers list.'),
     'plenum': ('Upper intake plenum', 'Engine', 'est', (0.0, 0.0, 1.16), 'Shared air chamber. On many of these jobs it comes off first, to reach the rear spark plugs.',
         'Ribbed box, six runners and the lower flange follow Toyota’s drawings (NCF209E EG-63, RM915E 14-154). How high the box stands over the flange is good to about 15 mm only.'),
     'intake_flap': ('Intake flap valve and vacuum tank', 'Engine', 'est', (0, 0.18, 1.16), 'A flap between the two chambers of the plenum. It opens at high speed, when short intake paths breathe better, moved by vacuum from the small tank.',

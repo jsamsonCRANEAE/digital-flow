@@ -5,9 +5,11 @@ Lengths, diameters and the stepped section follow Toyota's drawing of this type 
 Drawn along the pinion shaft: z = 0 is the mounting face, growing toward the end cover; +y points from the pinion shaft to the motor."""
 from acc_tools import *
 
-TURN = 124.                                                     # which way the motor sits from the pinion, seen from the end cover. 124 puts the lower mounting ear where the drawing has it
-PMOD, PN, FAR = .0025, 13, .1779                                # the pinion: module, teeth, and how far its shaft stands from the crank. These three go with the ring gear in crank.py (128 teeth) and change together
-S = xf((-.107 - FAR * math.cos(math.radians(3.325)), -.1433, .470 + FAR * math.sin(math.radians(3.325))), R=FB @ rot('z', TURN - 90))      # x rearward, y up, z away from the engine, then turned. The pinion rests about 3 mm behind the flex plate's teeth
+# Place: the A541E gearbox, not the U140E of the 2002 US Camry. Its bell is drawn square on from the engine side (Australian Camry book 40-14, D27652); laid over eight known bolts (mean error 1.6 mm)
+# the starter's opening stands 171.8 mm from the crank, 48.1 degrees above the front. With a 13-tooth pinion that leaves a ring gear of 122 to 124 teeth, and only 122 pass through the 156 mm radius of the bell.
+PMOD, PN, FAR, RISE = .0025, 13, .1704, 48.1                    # the pinion: module, teeth, how far its shaft stands from the crank, and how high above the front. The first three go with the ring gear in crank.py (122 teeth) and change together
+TURN = 81.                                                      # which way the motor sits from the pinion, seen from the end cover: puts the front ear where the same book shows the bell from the driver's end (40-20, Q05417). 19-22, B01274, has the motor above the pinion too. Good to 10 degrees
+S = xf((-.107 - FAR * math.cos(math.radians(RISE)), -.1433, .470 + FAR * math.sin(math.radians(RISE))), R=FB @ rot('z', TURN - 90))      # x rearward, y up, z away from the engine, then turned. The pinion rests about 3 mm behind the flex plate's teeth
 at = lambda p=(0, 0, 0), a=0., R=None: S @ xf(p, R=rot('z', a) if R is None else R)
 nose = lambda p, x=None: S @ xf(p, z=(0, 0, -1), x=x)           # for what comes off toward the flex plate
 mv = lambda dz, dx=0., dy=0.: S[:3, :3] @ V(dx, dy, dz)
@@ -16,7 +18,7 @@ asm(a, 'Starter motor', 'Spins the engine until it fires. The magnetic switch pu
     note='Sellers list this offset type for the 2003 Sienna; the number on the van’s own starter settles it. Outside and section are scaled from Toyota’s drawing of the type (DR012N EG-31); no page that opens it up was at hand, so the inside of the switch, the coils and the brush gear are by eye.')
 
 YM, YI = .0622, .04065                                          # motor shaft and idler gear, measured from the pinion shaft
-EYES = [polar(.058, 48.6 + 90 - TURN), polar(.056, 240.6 + 90 - TURN)]       # mounting holes of the gearbox, seen in this frame
+EYES = [polar(.0671, 18.1), polar(.0552, 206.5)]                # mounting holes. 122 mm apart, as sellers list for this starter (OEX DXS460, for the Camry MCV20 and MCV36 with this engine); the front one from Q05417 (55 mm from the opening), and the other then falls on the boss drawn there, 68 +/-6 mm on the other side: 122 +/-6. An oblique view of the starter (19-26, B01158) gives 112 +/-5. The engine-side view of the bell (D27652) shows neither hole
 TIE = [V(s * .0410, .0637) for s in (-1, 1)]                    # through bolts, beside the yoke
 SCR = [polar(.0395, -38), polar(.0395, 152)]                    # screws between the housing and the switch
 LID = [polar(.0258, q) for q in (60, 120, 270)]                 # screws of the switch cover
@@ -292,7 +294,7 @@ L('sta_shaft_spring', 'Pinion return spring', a, (spring(.0077, .00065, .0257, 6
 L('sta_pinion_shaft', 'Pinion shaft', a, (pshaft, 'steel'), S, **C(.099), flex='sta_shaft_spring', src='der', fn='Slides out through the clutch sleeve and carries the pinion on its splines.', note=SC + '82.7 mm long, with a hole for the ball from the rear. Splines by eye.')
 L('sta_bearing', 'Front clutch bearing', a, bearing(.0100, .0210, .0120), S @ xf((0, 0, -.0323)), **C(.076), fits='sta_housing', src='der', fn='Carries the clutch in the nose of the housing.', note=SC + '20 mm bore, 42 mm outside, 12 mm wide, a standard ball bearing size.')
 L('sta_seal', 'Nose seal', a, [(turn([(.0118, -.0442), (.0160, -.0442), (.0162, -.0440), (.0162, -.0397), (.0154, -.0397), (.0154, -.0432), (.0118, -.0432)], n=60), 'steel'), (turn([(.0105, -.0420), (.0119, -.0441), (.0152, -.0431), (.0152, -.0422), (.0124, -.0425), (.0114, -.0408), (.0105, -.0414)], n=60), 'rubber')], S, out=mv(-.016), fits='sta_housing sta_pinion', src='der', fn='Keeps dust and water out of the nose.', note=SC + '32 mm across, 4.5 mm deep. Lip by eye.')
-L('sta_housing', 'Drive housing', a, h, S, out=mv(0), src='der', fn='Bolts the starter to the transmission case and carries the pinion.', note=SC + 'nose 44.5 mm long and 48 mm across, gear case 65 mm across, 12.8 mm thick at the lower mounting ear. The spacing of the two mounting holes and the screw lugs are by eye.')
+L('sta_housing', 'Drive housing', a, h, S, out=mv(0), src='der', fn='Bolts the starter to the transmission case and carries the pinion.', note=SC + 'nose 44.5 mm long and 48 mm across, gear case 65 mm across, 12.8 mm thick at the lower mounting ear. The two mounting holes stand 122 mm apart, as sellers list; Toyota’s view of the gearbox from its end gives 122 +/-6 (40-20), an oblique view of the starter 112 +/-5 (19-26). Which way they point is scaled from the gearbox. The screw lugs are by eye.')
 
 # ---- steps -----------------------------------------------------------------------------------------------------------
 q = 'Toyota Camry manual, Starting (1MZ-FE), SS-37 and SS-38, read as excerpts'
@@ -327,7 +329,7 @@ linked(a, 'housing=drive_housing pinion pinion_shaft clutch_gear=clutch ball=ste
 
 def moves(say=print):
     """Turn the gears, throw the pinion into the ring gear, wedge the rollers and follow the current. Returns what does not work."""
-    import crank                                                 # the ring gear the pinion has to fit
+    from crank import K                                          # the ring gear the pinion has to fit
     bad = grip('starter')
     ids = [i for i, p in PIECE.items() if p['asm'] == a]
     F = np.linalg.inv(S)
@@ -358,7 +360,7 @@ def moves(say=print):
         own = spin(pin, d)
         phase = np.arange(-1.41, 1.41, .02)
         full = flat(ring, (b[2] + b[5]) / 2)
-        play.append(sum((spin(full, -d * PN / 128 + f, c) ^ own).area() < 2e-10 for f in phase) * math.radians(.02) * 160)
+        play.append(sum((spin(full, -d * PN / K + f, c) ^ own).area() < 2e-10 for f in phase) * math.radians(.02) * K * PMOD * 500)
     if min(play) < .05 or max(play) > .8:
         bad.append('pinion and ring gear: play %.2f to %.2f mm over one tooth' % (min(play), max(play)))
     if (rim ^ pin).is_empty() is True:
@@ -390,5 +392,5 @@ def moves(say=print):
     bars_ = part('sta_armature', 3)
     touch = [('a brush', m, 'the commutator', bars_) for i in ('sta_brush', 'sta_brush_field') for m in q_[i]] + [('the motor lead', part('sta_field_lead', 0), 'the field coils', q_['sta_coil_link'][0])]
     bad += ['%s does not touch %s, %.2f mm apart' % (i, j, v) for i, m, j, n in touch for v in [1000 * m.min_gap(n, .01)] if v > .06]
-    say('  starter: gears turn free, pinion runs in the 128-tooth ring gear with %.2f to %.2f mm of play over one tooth, rollers wedge after %.1f degrees, the switch closes at 13 mm' % (min(play), max(play), max(grab, default=0)))
+    say('  starter: gears turn free, pinion runs in the %d-tooth ring gear with %.2f to %.2f mm of play over one tooth, rollers wedge after %.1f degrees, the switch closes at 13 mm' % (K, min(play), max(play), max(grab, default=0)))
     return bad
