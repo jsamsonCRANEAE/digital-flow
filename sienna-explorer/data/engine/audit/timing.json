@@ -31,7 +31,7 @@
      "unit": "",
      "class": "derived",
      "ok": false,
-     "src": "Derived from the belt itself: Toyota draws a tooth at all three marks (RM917E 14-28; RM1088E 14-8 for the crankshaft), so the number of teeth between two marks must be whole. Pitch 8 mm"
+     "src": "Derived from the belt itself: Toyota draws a tooth at all three marks: crankshaft on RM917E 14-27 (A05062), both camshaft pulleys on RM917E 14-27 (A05063), where the teeth of the rear one show behind its flange. So the number of teeth between two marks must be whole. Pitch 8 mm"
     },
     {
      "what": "Gap to the rollers",
@@ -80,7 +80,7 @@
      "unit": "",
      "class": "drawing",
      "ok": false,
-     "src": "RM917E 14-28 (A05051) and RM1088E 14-8 (A78326). Read directly, no scale needed"
+     "src": "RM917E 14-27 (A05062), 14-28 (A05051) and RM1088E 14-8 (A78326). Read directly, no scale needed"
     }
    ],
    "shape": "Toothed wheel with the thin sensor wheel behind it and a ring of small holes, as drawn.",
@@ -169,7 +169,7 @@
      "unit": "degrees",
      "class": "drawing",
      "ok": false,
-     "src": "RM917E 14-28 (A05052), read directly; the model counts as right within 1 degree"
+     "src": "RM917E 14-27 (A05063), read directly; the model counts as right within 1 degree"
     }
    ],
    "shape": "Five spokes, 48 teeth and one flange on the front edge, as drawn. The mark stands straight up.",
@@ -227,7 +227,7 @@
      "unit": "degrees",
      "class": "drawing",
      "ok": true,
-     "src": "RM917E 14-28 (A05052), read directly; the model counts as right within 1 degree"
+     "src": "RM917E 14-27 (A05063), read directly; the model counts as right within 1 degree"
     }
    ],
    "shape": "Five spokes, 48 teeth and one flange on the rear edge, as drawn. The mark stands straight up.",
@@ -350,7 +350,7 @@
      "unit": "mm",
      "class": "derived",
      "ok": false,
-     "src": "Derived from the belt itself: Toyota draws a tooth at all three marks (RM917E 14-28; RM1088E 14-8 for the crankshaft), so the number of teeth between two marks must be whole. Pitch 8 mm; NCF209E EG-57, picture 198EG40. Scale: the two camshafts, 421.7 mm apart; error about 1. Only widths and places above the pulleys are read there: the crankshaft is drawn about 73 mm too low"
+     "src": "Derived from the belt itself: Toyota draws a tooth at all three marks: crankshaft on RM917E 14-27 (A05062), both camshaft pulleys on RM917E 14-27 (A05063), where the teeth of the rear one show behind its flange. So the number of teeth between two marks must be whole. Pitch 8 mm; NCF209E EG-57, picture 198EG40. Scale: the two camshafts, 421.7 mm apart; error about 1. Only widths and places above the pulleys are read there: the crankshaft is drawn about 73 mm too low"
     }
    ],
    "shape": "Smooth roller between the camshafts. Its place is right within about 3 mm: the hole in the rear cover, the second belt drawing and the count of the teeth all put it near.",
