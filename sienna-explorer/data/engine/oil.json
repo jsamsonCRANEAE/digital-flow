@@ -11,8 +11,8 @@
    "sizes": [],
    "material": "cast aluminum alloy",
    "about": "Upper half of the sump; also bolts to the transaxle and stiffens the engine.",
-   "look": "Deep-ribbed aluminum frame the length and width of the block, open in the middle. Upper flange follows the block, oil pump and rear retainer; the rear end is wider with ears for the transaxle bolts. Lower flange is smaller and set toward the front for the No. 2 pan. Two bridge ribs with bolt eyes on one side, tall posts inside for the baffle and strainer strap. The 3MZ-FE pan drawn in DR012N also has a round four-bolt flange on its front corner; the 1MZ-FE outline in RM917E does not show one clearly.",
-   "src": "RM917E 14-15; DR012N EG-15"
+   "look": "Deep-ribbed aluminum frame the length and width of the block, open in the middle. Upper flange follows the block, oil pump and rear retainer; the rear end is wider and carries two legs, each with one plain hole for a bolt into the transaxle housing (37 N·m). Lower flange is smaller and set toward the front for the No. 2 pan. Two bridge ribs with bolt eyes on one side, tall posts inside for the baffle and strainer strap. The 3MZ-FE pan drawn in DR012N also has a round four-bolt flange on its front corner; the 1MZ-FE outline in RM917E does not show one clearly.",
+   "src": "RM917E 14-15; RM915E 14-153, 17-15; RM836U 40-26; DR012N EG-2, EG-15"
   },
   {
    "id": "pan_2",
@@ -478,7 +478,7 @@
   "DR012N EG-15 (3MZ-FE)"
  ],
  "doubts": [
-  "No. 1 pan bolt count: RM917E 14-15 (engine on a stand) gives 15 bolts and 2 nuts; RM915E 17-18 (engine in the car) gives 17 bolts and 2 nuts. The extra two are probably the ones into the transaxle.",
+  "No. 1 pan bolt count: RM917E 14-15 (engine on a stand) gives 15 bolts and 2 nuts; RM915E 17-18 (engine in the car) gives 17 bolts and 2 nuts. The extra two go through the legs of the pan into the transaxle housing with 37 N·m (RM915E 14-153, 17-15).",
   "The number of 12 mm head bolts among the 15 is not stated.",
   "Baffle plate bolt count is not stated anywhere found (qty 0 here means unknown).",
   "No engine oil cooler appears in the Camry 1MZ-FE manual. Some Sienna versions with the tow package may have one; not confirmed, so not listed.",

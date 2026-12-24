@@ -24,6 +24,12 @@ IN = [p for p in SIDE + SIDE_NUT + [q[:2] for q in PAN_F] if p[1] > (.27 if p[0]
 BOSSED = [p for p in IN if p not in SMALL]                    # the opening runs round these, so that a full boss stays under each head
 EARS = PX([(482, 310), (557, 1006)])                          # baffle bolts on arms from the side walls
 POSTS = PX([(971, 405), (1423, 410), (1423, 892), (1083, 892)])      # and on posts from the floor
+LEGB = [(.0790, -.1480), (-.0720, -.1520)]                    # bolts into the transaxle housing, x and z: measured on Toyota's two face-on views of that housing (RM836U 40-26), where the ten bell places of the block fall within 1.7 mm; good to about 4 mm
+smooth = lambda q, r: off(off(off(outline(q), r), -2 * r), r).to_polygons()[0]      # rounds every corner
+WALL = smooth([(-.1640, -.0500), (-.1630, -.0700), (-.1560, -.0830), (-.1490, -.0950), (-.1380, -.1100), (-.1180, -.1300), (-.1000, -.1460), (-.0880, -.1560), (-.0800, -.1630), (-.0700, -.1665), (-.0610, -.1630), (-.0540, -.1540), (-.0480, -.1420), (-.0470, -.1050),
+        (.0520, -.1050), (.0540, -.1460), (.0610, -.1560), (.0700, -.1615), (.0790, -.1635), (.0870, -.1610), (.0950, -.1550), (.1080, -.1450), (.1260, -.1290), (.1400, -.1130), (.1480, -.1050), (.1600, -.0970), (.1615, -.0760), (.1660, -.0700), (.1660, -.0500)], .0070)      # face on the transaxle with its two legs (RM915E 14-153 and the edge of the housing in RM836U agree to about 5 mm)
+DISH = [smooth(q, .0040) for q in ([(-.1360, -.0830), (-.1240, -.0955), (-.1080, -.1150), (-.0920, -.1335), (-.0840, -.1385), (-.0660, -.1395), (-.0595, -.1315), (-.0555, -.1200), (-.0555, -.0880), (-.0600, -.0830)],
+        [(.0650, -.0830), (.0605, -.0880), (.0605, -.1200), (.0640, -.1300), (.0710, -.1345), (.0870, -.1350), (.0950, -.1320), (.1100, -.1180), (.1260, -.1000), (.1370, -.0830)])]      # shallow pocket in each leg; Toyota draws the front one
 
 
 def loft(a, b, za, zb, lo, hi, ga=0., gb=0., floor=None, k=.02):
@@ -61,9 +67,9 @@ g += [POST(p, LOW - .002, -.1130, .0088) for p in LOWER] + [DOWN(p, -.1240, -.07
 g += [DOWN(p, -.1090, PLATE + .001, .0063) for p in POSTS] + [DOWN(p, -.1030, PLATE + .001, .0080) for p in EARS]
 STAND += [((*p, z0), (*p, z1), r) for q, z0, z1, r in ((POSTS, -.1090, FLOOR - .001, .0066), (POSTS, FLOOR - .001, PLATE + .001, .0060), (EARS, FLOOR - .001, PLATE + .001, .0078)) for p in q]      # above the floor as the hollow leaves them
 g += [sbox((np.sign(x) * .1150, y, -.0950), (.0280, .0070, .0120), .002) for x, y in EARS]
-g += [splate([(-.163, -.0700), (.166, -.0700), (.150, -.0930), (.105, -.1050), (-.105, -.1050), (-.150, -.0930)], REAR - .002, .0264, 'xz', .0015)]                      # wall that bolts to the transaxle
-for x in (-.0893, .0752):                                     # its two bolts lie in these channels
-    g.append(scyl((x, REAR - .002, -.0900), (x, .0800, -.0900), .0150))
+g += [splate(WALL, REAR - .002, .0345, 'xz', .0015)]           # wall that bolts to the transaxle
+g += [meet(cut(splate(WALL, .0300, .0420, 'xz', .0012), splate(WALL, .0200, .0600, 'xz', 0., -.0050), k=.002), splate(q, -.2, 0, 'xy'), k=.002) for q in ([(-.1210, .0300), (-.1110, .0440), (-.1010, .0440), (-.0890, .0300)], [(.0950, .0300), (.1060, .0440), (.1115, .0440), (.1215, .0300)])]      # deeper along the outer edge of the legs, up to where the socket passes to the bolt above
+g += [splate([(.0300, -.0900), (.1000, -.0980), (.1000, -.1030), (.0360, -.1330), (.0300, -.1330)], x - .0055, x + .0055, 'yz', .0025) for x in (.0770, -.0710)]      # a gusset over each bolt (DR012N EG-2)
 for a, c in (((-.1262, .1280), (-.0780, .1220)), ((.1150, .1280), (.0640, .1510))):                       # bosses for the braces to the transaxle
     STAND.append(((*a, -.1120), (*a, -.0960), .0100))
     g += [DOWN(a, -.1120, -.0760, .0097), POST(c, -.1120, -.0960, .0100), srod((*a, -.1040), (*c, -.1040), .0032)]
@@ -74,11 +80,12 @@ for y, w in ((.3450, .3385), (.4200, .4200)):                 # two bosses for t
 g += [splate([(-.1590, .3450), (-.1590, .4200), (-.1200, .4200), (-.1200, .3450)], z - .0018, z + .0018, 'xy', .0012) for z in (-.0990, -.1172)]
 g += [sbox((x, .4740, -.1200), (.0165, .0300, .0190), .0025) for x in (.0158, -.0630)]                     # two lugs on the front edge
 form = join(g, k=.0045)
+form = cut(form, *[splate(q, 0, REAR + .0035, 'xz', .0025) for q in DISH], k=.0020)
 near = [p for p in SIDE + RET_PAN if p not in IN and abs(p[0]) < .13]
-hollow = cut(splate(MOUTH, FLOOR, .0, 'xy', .0050), [DOWN(p, -.2, .01, .0150) for p in near], [DOWN(p, -.2, .01, .0104) for p in BOSSED], [scyl((x, .0100, -.0900), (x, .0780, -.0900), .0146) for x in (-.0893, .0752)], [DOWN(p, -.2, PLATE + .001, .0060) for p in POSTS], [DOWN(p, -.1030, PLATE + .001, .0078) for p in EARS], [sbox((np.sign(x) * .1200, y, -.0950), (.0380, .0066, .0120), .002) for x, y in EARS], k=.004)
+hollow = cut(splate(MOUTH, FLOOR, .0, 'xy', .0050), [DOWN(p, -.2, .01, .0150) for p in near], [DOWN(p, -.2, .01, .0104) for p in BOSSED], [DOWN(p, -.2, PLATE + .001, .0060) for p in POSTS], [DOWN(p, -.1030, PLATE + .001, .0078) for p in EARS], [sbox((np.sign(x) * .1200, y, -.0950), (.0380, .0066, .0120), .002) for x, y in EARS], k=.004)
 bowl = cut(loft(BOWL, HOLLOW, -.0860, -.1220, -.2, SEAT, -.0045, 0), [DOWN(p, -.1030, PLATE + .001, .0078) for p in EARS], [sbox((np.sign(x) * .1200, y, -.0950), (.0380, .0066, .0120), .002) for x, y in EARS], k=.004)
 form = cut(form, hollow, bowl, k=.0025)
-raw = (poured(form, .0019, 18600) + U([cyl(p, q, r, n=48) for p, q, r in STAND])).trim_by_plane([0, 0, -1], -RAIL + .00003).trim_by_plane([0, 0, 1], LOW).trim_by_plane([0, 1, 0], .0125) + U([cyl((x, y, SEAT), (x, y, -.0740), .0102, n=40) for x, y in BOSSED])
+raw = (poured(form, .0019, 21000) + U([cyl(p, q, r, n=48) for p, q, r in STAND])).trim_by_plane([0, 0, -1], -RAIL + .00003).trim_by_plane([0, 1, 0], .0125) - box((0, .4, LOW - .1), (.6, .6, .2)) - box((0, .01, -.1810), (.6, .02, .2)) + U([cyl((x, y, SEAT), (x, y, -.0740), .0102, n=40) for x, y in BOSSED])
 raw -= ext(outline(PX([(991, 975), (984, 850), (869, 500), (796, 268), (750, 268), (820, 500), (930, 850), (939, 975)])), -.1010, -.0890, 'xy')      # clean edge where the floor ends
 raw -= box((.1300, .01, 0), (.0866, .02, .5)) + box((-.1302, .01, 0), (.0866, .02, .5))
 put_ = lambda c, p, d=(0, 0, 1): put(c, xf(p, z=d))
@@ -89,17 +96,17 @@ cuts += [cyl((x, y, PLATE), (x, y, RAIL), .0125, n=24) for x, y in POSTS + EARS]
 cuts += [box((x, .0110, (SEAT - .2) / 2), (.0184, .0276, .2 + SEAT)) for x, y in RET_PAN]
 cuts += [screwhole((x, y, -.1120), (0, 0, -1), .010, .0110) for x, y in ((-.1262, .1280), (-.0780, .1220), (.1150, .1280), (.0640, .1510))]
 cuts += [screwhole((-.1610, y, -.1080), (-1, 0, 0), .010, .0240) for y in (.3450, .4200)] + [screwhole((x, .4890, -.1200), (0, 1, 0), .008, .0180) for x in (.0158, -.0630)]
-for x in (-.0893, .0752):
-    cuts += [cyl((x, 0, -.0900), (x, .05, -.0900), .0055, n=20), cyl((x, REAR + .0100, -.0900), (x, .0700, -.0900), .0112, n=28), box((x, (REAR + .0800) / 2, -.1100), (.0224, .0400, .0400))]
+SPOT = REAR + .0140                                           # seat of the bolt heads
+cuts += [cyl((x, a, z), (x, c, z), r, r_, n=n) for x, z in LEGB for a, c, r, r_, n in ((0, .06, .0055, .0055, 28), (SPOT, .06, .0120, .0120, 40), (REAR - .0002, REAR + .0006, .0063, .0055, 28), (SPOT - .0006, SPOT + .0002, .0055, .0063, 28))]
 cuts += [cyl((x, y, RAIL - .0070), (x, y, RAIL + .01), .00205, n=16) for x, y in ((.1431, .0330), (-.1073, .3736))]
 pan = (raw - U(cuts)).simplify(3e-5)
-skin = [box((0, .25, RAIL + .0046), (.6, .7, .01)), box((0, .25, LOW - .0046), (.6, .7, .01)), box((0, REAR - .0046, 0), (.6, .01, .6))] + [cyl((x, y, -.2), (x, y, SEAT + .0003), r, n=28) for q, r in ((BIG, .0116), (SIDE_NUT, .0109), (SMALL, .0094)) for x, y in q]
+skin = [box((0, .25, RAIL + .0046), (.6, .7, .01)), box((0, .4, LOW - .0046), (.6, .5, .01)), box((0, REAR - .0046, 0), (.6, .01, .6))] + [cyl((x, 0, z), (x, .06, z), .0057, n=28) + cyl((x, SPOT - .0003, z), (x, .06, z), .0122, n=40) for x, z in LEGB] + [cyl((x, y, -.2), (x, y, SEAT + .0003), r, n=28) for q, r in ((BIG, .0116), (SIDE_NUT, .0109), (SMALL, .0094)) for x, y in q]
 skin += [cyl((-.1606, y, -.1080), (-.17, y, -.1080), .0125, n=20) for y in (.3450, .4200)] + [cyl((x, y, -.1116), (x, y, -.12), .0112, n=20) for x, y in ((-.1262, .1280), (-.0780, .1220), (.1150, .1280), (.0640, .1510))] + [box((x, .4934, -.1200), (.02, .01, .03)) for x in (.0158, -.0630)]
 fin, rough = split(pan.simplify(4e-5), U(skin))
 asm('oil', 'Oil pans, strainer and filter', 'Oil collects in two pans under the engine. The strainer hands it to the pump, the filter cleans it, the switch warns when there is no pressure and the dipstick shows how much there is.',
     note='Taken off from below, the lower pan first.')
 L('oil_pan_1', 'Upper oil pan', 'oil', [(rough, 'alu_rough'), (fin, 'machined')], at=ENG, out=(0, 0, -.1700), book='oil/pan_1', src='der', fn='Aluminum frame that closes the bottom of the block and stiffens the joint with the transaxle. The lower pan hangs on it.',
-  note='Seen from above and below, its outline, opening, 17 fastenings, ribs and bosses follow Toyota’s drawings to about 2 mm. No side view exists: height, wall thickness, the slope of the walls and the two ribs beside the bosses of the compressor bracket are by eye.')
+  note='Seen from above and below, its outline, opening, 17 fastenings, ribs and bosses follow Toyota’s drawings to about 2 mm. The two legs at the rear take the bolts into the transaxle housing (RM915E 14-153). Their plain holes are measured on Toyota’s views of the housing of the Camry’s transaxle (RM836U 40-26), good to about 4 mm, and their outline to about 5 mm. Thickness and gusset of the legs come from a section of the 3.3 liter engine (DR012N EG-2). Size of the holes, the pockets in the legs, height, wall thickness, the slope of the walls and the two ribs beside the bosses of the compressor bracket are by eye.')
 
 # ---- baffle plate: bent sheet, lower between the two bend lines ----
 BT = .0016                                                    # sheet
@@ -252,26 +259,39 @@ L('oil_pressure_switch', 'Oil pressure switch', 'oil', [(sw, 'steel'), (top_ - s
 
 # ---- dipstick and its guide tube ----
 GM, GD_ = V(-.1290, .3072, -.0262), V(-.61, 0, .79) / np.linalg.norm([.61, .79])      # mouth of the socket in the block, and the way it points
-TOP, TD = V(-.2698, .3297, .2580), V(-.40, -.05, .92) / np.linalg.norm([.40, .05, .92])
-way = [GM - GD_ * .0280, GM - GD_ * .0100, GM + GD_ * .0060, GM + GD_ * .0220, V(-.1590, .3120, .0240), V(-.1780, .3230, .0600), V(-.2000, .3360, .1050), V(-.2335, .3396, .1730), TOP - TD * .0250, TOP]
-gt = pipe(way, .0049, 16, 5) - pipe([way[0] * 2 - way[1], *way, TOP + TD * .01], .0040, 12, 5)
+TOP, TD = V(-.2935, .3365, .2515), V(-.40, -.05, .92) / np.linalg.norm([.40, .05, .92])      # from the photo of the van; the loop of the 3.3 liter engine stands 12 mm further back, it too in front of the cover (DR012N EG-2)
+
+
+def even(p, n):
+    """Smooth line through points of any spacing, as n evenly spaced points."""
+    p = np.array(p)
+    t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+    m, s = np.gradient(p, t, axis=0), np.linspace(0, t[-1], n)
+    i = np.clip(np.searchsorted(t, s, 'right') - 1, 0, len(t) - 2)
+    h = (t[i + 1] - t[i])[:, None]
+    u = (s - t[i])[:, None] / h
+    return list(p[i] * (1 + 2 * u) * (1 - u) ** 2 + m[i] * h * u * (1 - u) ** 2 + p[i + 1] * u * u * (3 - 2 * u) - m[i + 1] * h * u * u * (1 - u))
+
+
+way = even([GM - GD_ * .0280, GM - GD_ * .0100, GM + GD_ * .0060, GM + GD_ * .0220, V(-.1590, .3120, .0240), V(-.1810, .3205, .0630), V(-.2099, .3298, .1120), V(-.2422, .3354, .1660), TOP - TD * .0250, TOP - TD * .0100, TOP], 31)
+gt = pipe(way, .0049, 16, 2) - pipe([way[0] * 2 - way[1], *way, TOP + TD * .01], .0040, 12, 2)
 gt += turn([(.0042, -.0012), (.0072, -.0012), (.0080, .0002), (.0072, .0016), (.0042, .0016)], GM + GD_ * .0016, GD_, 32) + turn([(.0042, -.0100), (.0048, -.0100), (.0066, -.0010), (.0066, 0), (.0042, 0)], TOP, TD, 28)
 gb = V(-.1320, .2840, .0380)                                  # tapped boss on the block
 bar = [gb + V(-.0011, -.0060, 0), gb + V(-.0011, .0086, 0), V(-.1385, .2988, .0375), V(-.1560, .3125, .0360), V(-.1630, .3190, .0360)]
-lug = U([M.batch_hull([cyl(a - V(0, 0, .0060), a + V(0, 0, .0060), .0011, n=12), cyl(c - V(0, 0, .0060), c + V(0, 0, .0060), .0011, n=12)]) for a, c in zip(bar, bar[1:])]) + cyl(gb, gb + V(-.0022, 0, 0), .0085, n=32) - cyl(gb + V(.01, 0, 0), gb - V(.01, 0, 0), .0034, n=18) - pipe(way, .0044, 14, 5)
-L('dipstick_guide', 'Dipstick guide tube', 'oil', [(gt, 'steel'), (lug - gt, 'dark_steel')], at=ENG, via=[GD_ * .0600], out=GD_ * .1200, fits='block', book='oil/guide', src='est', fn='Leads the dipstick into the pan.', note='Foot and bolt place are traced from the block. The run of the tube is by eye; Toyota does not show the one on the Sienna.')
+lug = U([M.batch_hull([cyl(a - V(0, 0, .0060), a + V(0, 0, .0060), .0011, n=12), cyl(c - V(0, 0, .0060), c + V(0, 0, .0060), .0011, n=12)]) for a, c in zip(bar, bar[1:])]) + cyl(gb, gb + V(-.0022, 0, 0), .0085, n=32) - cyl(gb + V(.01, 0, 0), gb - V(.01, 0, 0), .0034, n=18) - pipe(way, .0044, 14, 2)
+L('dipstick_guide', 'Dipstick guide tube', 'oil', [(gt, 'steel'), (lug - gt, 'dark_steel')], at=ENG, via=[GD_ * .0600], out=GD_ * .1200, fits='block', book='oil/guide', src='est', fn='Leads the dipstick into the pan.', note='Foot and bolt place are traced from the block. The upper end stands where the photo of the van shows the yellow loop, in front of the lip of the engine cover, and the first 70 mm of tube below it follow the photo. Further down it runs by eye between alternator and heat shield, up to 25 mm nearer to the gearbox than the photo suggests; Toyota does not show the one on the Sienna.')
 L('guide_oring', 'Guide tube O-ring', 'oil', [(oring(.0059, .0010, n=36), 'rubber')], at=ENG @ xf(GM - GD_ * .0130, z=GD_), out=.0550, fits='dipstick_guide block', flex='dipstick_guide', src='est', fn='Seals the foot of the tube in the block. Always new. It stretches over the end of the tube.', note='Size by eye.')
 L('guide_bolt', 'Guide tube bolt', 'oil', [(screwbolt(.006, .0140, n=12), 'dark_steel')], at=ENG @ xf(gb + V(-.0022, 0, 0), z=(-1, 0, 0)), out=.0900, thread=(.006, .001, .0110), fits='block', src='est', fn='Holds the bracket of the guide tube.', note='Torque is Toyota’s; size by eye.')
-line = catmull(way, 5)[::-1]
+line = catmull(way, 2)[::-1]
 line = [TOP + TD * .0060, *line, GM - GD_ * .1000, GM - GD_ * .1757]
 bw = lambda p, r=.00045: cyl(p - V(0, .0026, 0), p + V(0, .0026, 0), r, n=8)
 blade = U([M.batch_hull([bw(a), bw(c)]) for a, c in zip(line, line[1:])])
-END = line[-1]
-blade -= U([cyl(END + GD_ * h + V(-.01, s * .0030, -.01), END + GD_ * h + V(.01, s * .0030, .01), .0011, n=12) for h in (.0120, .0320) for s in (1, -1)])
+END, FULL = line[-1], .0430                                   # tip, and the full mark above it, at the level of 4.5 liters (see moves)
+blade -= U([cyl(END + GD_ * h + V(-.01, s * .0030, -.01), END + GD_ * h + V(.01, s * .0030, .01), .0011, n=12) for h in (FULL - .0200, FULL) for s in (1, -1)])
 grip = turn([(0, -.0060), (.0037, -.0060), (.0038, .0004), (.0080, .0006), (.0084, .0020), (.0084, .0070), (.0070, .0090), (.0045, .0130), (0, .0130)], TOP, TD, 28)
 u_ = np.cross(TD, V(0, 1, 0))
 loop = pipe([TOP + TD * (.0300 - .0190 * math.cos(t)) + V(0, 1, 0) * .0125 * math.sin(t) for t in np.linspace(0, 2 * np.pi, 25)[:-1]], .0036, 12, smooth=False, closed=True)
-L('dipstick', 'Dipstick', 'oil', [(blade - grip, 'steel'), (grip + loop, 'yellow')], at=ENG, via=[TD * .0600], out=TD * .2600, flex='dipstick_guide block guide_oring oil_pan_1 oil_baffle', src='pho', fn='Shows how much oil is in the pan: it should wet the blade between the two marks. The springy blade bends as it slides through the tube.', note='The yellow loop is seen in the photo of the van. The two marks are as Toyota describes; their places and the length are by eye.')
+L('dipstick', 'Dipstick', 'oil', [(blade - grip, 'steel'), (grip + loop, 'yellow')], at=ENG, via=[TD * .0600], out=TD * .2600, flex='dipstick_guide block guide_oring oil_pan_1 oil_baffle', src='pho', fn='Shows how much oil is in the pan: it should wet the blade between the two marks. The springy blade bends as it slides through the tube.', note='The place of the yellow loop is measured in the photo of the van, good to about 10 mm; on the 3.3 liter engine it stands 12 mm further back, there too in front of the engine cover (DR012N EG-2). The upper mark lies where 4.5 liters of oil stand in these pans; its distance to the lower one and the length are by eye.')
 
 step('oil', ['drain_plug', 'drain_gasket'], 'Set a pan underneath, take out the drain plug and let the oil run out.', back='Fit a new gasket and tighten the drain plug.', tool='14 mm socket', torque=(45, ''), src='RM917E 14-9, 14-16')
 step('oil', 'dipstick', 'Pull out the dipstick.', back='Push the dipstick back in.', src='RM917E 14-1')
@@ -294,7 +314,7 @@ mesh_up(__name__, 'oil_pressure_switch')
 
 
 def moves():
-    """Does the oil get where it must? With 4.5 liters in the pans (RM915E 17-22) and the engine leaned back 16 degrees, the oil stays below the baffle plate, the strainer's mouth stays covered and all but a small rest runs out of the drain hole. The way from the screen to the pump, and through filter and union into the block, is open. Returns what is wrong."""
+    """Does the oil get where it must? With 4.5 liters in the pans (RM915E 17-22) and the engine leaned back 16 degrees, the oil stays below the baffle plate, the strainer's mouth stays covered, the dipstick shows full and all but a small rest runs out of the drain hole. The way from the screen to the pump, and through filter and union into the block, is open. Returns what is wrong."""
     import block, oil_pump
     bad, one = [], lambda i: U([m for m, _ in kit.geo_of(i)])
     up = V(-math.sin(math.radians(16)), 0, math.cos(math.radians(16)))
@@ -309,9 +329,11 @@ def moves():
         return ['the pans hold less than 4.5 liters' if k else 'the mouth of the strainer lies in metal']
     level = z[int(.0045 / room.h ** 3)]
     over, rim = min(np.asarray(one('oil_baffle').to_mesh().vert_properties)[:, :3] @ up) - level, level - max((BELL + UP * 0 + np.cross(UP, V(0, 1, 0)) * s * .0355) @ up for s in (1, -1))
+    mark = (END + GD_ * FULL) @ up - level
     rest = (z < (DP - DD * .0076) @ up - .0060 * abs(np.cross(up, DD)[1])).sum() * room.h ** 3 * 1000      # Toyota's section, too, has the drain hole a good 20 mm over the floor
-    print(f'oil: level {-level * 1000:.0f} mm below the crankshaft, baffle {over * 1000:.1f} mm above it, mouth {rim * 1000:.1f} mm under it, {rest:.2f} liters stay below the drain hole')
+    print(f'oil: level {-level * 1000:.0f} mm below the crankshaft, baffle {over * 1000:.1f} mm above it, mouth {rim * 1000:.1f} mm under it, full mark {mark * 1000:+.1f} mm from it, {rest:.2f} liters stay below the drain hole')
     bad += ['4.5 liters of oil reach the baffle plate'] * bool(over < 0) + ['the mouth of the strainer is not covered by 4.5 liters of oil'] * bool(rim < .010)
+    bad += [f'the full mark of the dipstick is {mark * 1000:.1f} mm off the level of 4.5 liters'] * bool(abs(mark) > .003)
     bad += [f'{rest:.2f} liters of oil stay below the drain hole'] * bool(rest > .45)
     metal = U([one('oil_strainer') - mesh, put(one('strainer_gasket'), np.linalg.inv(ENG) @ kit.PIECE['strainer_gasket']['at'][0]), U([m for m, _ in kit.geo_of('oil_pump_body')])])
     if (v := (pipe([V(*tb[0]) + V(0, 0, .0080)] + tb + [BELL + UP * .004], .0070, 12, 5) ^ metal).volume()) > 1e-9:
