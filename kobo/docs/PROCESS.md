@@ -1,6 +1,6 @@
 # Build procedure: steel-string acoustic guitar
 
-70 operations. Hands-on 86-156 hours for a careful first or second build, plus 68 days of waiting if nothing overlaps. Lengths and slot positions are in `PLAN.md`.
+71 operations. Hands-on 87-158 hours for a careful first or second build, plus 68 days of waiting if nothing overlaps. Lengths and slot positions are in `PLAN.md`.
 
 **Read this first.** Two AI audits found that the earlier version could not be followed to a finished guitar. This version fixes what they found. No luthier has built from it yet, so treat it as a draft plan, not a proven one. Times marked (est.) are estimates. The rest come from `data/craft.json`, read as search extracts and not as opened pages.
 
@@ -69,10 +69,10 @@ A dry, quartersawn, matched set, settled to the shop.
    - Time: 5-15 min (est.)
    - Move on when: Decided
    - Why: For a first guitar, buy them. Sawing your own costs more in tools than the wood is worth. What it buys you is knowing exactly how the fibres run.
-2. Only if you cut your own wood: split a spruce bolt along a ray, always through its middle, into boards that plane flat at 12 mm. Mark the bark edge on each one.
-   - Tools: nata, kizuchi, kanna, pencil
+2. Only if you cut your own wood: split a spruce bolt along a ray, always through its middle, into boards about 15 mm thick at the thin edge, by the heart. If the wood is fresh, first take off the bark and seal both ends. Mark the bark edge on each board. Do not plane them yet.
+   - Tools: nata, kizuchi, pencil
    - Time: 45-90 min (est.)
-   - Move on when: At least 12 mm thick with both faces flat
+   - Move on when: About 15 mm at the thin edge, bark edge marked
    - Why: A split follows the fibres. That is the best way to be sure the top has no runout.
    - If not: It ran off to one side: start the next split on the middle of whatever is left. Thin pieces make braces.
    - **Safety**: Stand the bolt on a stump, never between your feet. Wear eye protection.
@@ -82,23 +82,24 @@ A dry, quartersawn, matched set, settled to the shop.
    - Move on when: 40-50% RH on a checked hygrometer
    - Why: Wood glued up damp shrinks later and cracks.
    - If not: Outside the range: stop gluing, run a humidifier or dehumidifier, wait a week.
-4. Stack the boards on sticks in the shop until their weight stops changing. Include the neck, fretboard, bridge and brace stock.
+4. Stack the boards on sticks in the shop until their weight stops changing. Include the neck, fretboard, bridge and brace stock. The week allowed here is for wood you bought dry. Fresh boards you split yourself take weeks to months.
    - Tools: scale
    - Time: 10-20 min (est.), then wait 168 h
    - Move on when: Weight change under 0.5% over 3 days. That is about 8.5% moisture at 45% RH
+   - Why: Wood planed to size before it is dry shrinks and cups afterwards.
 5. Read the ring angle on the end grain with a bevel gauge. Read runout on a split offcut: the split should stay within 3 mm of the sawn face over 300 mm.
    - Tools: loupe, bevel gauge
    - Time: 15-30 min (est.)
    - Move on when: Rings within about 10 degrees of vertical; runout under 3 mm in 300 mm
    - Why: Cross-grain stiffness collapses when the rings lean.
    - If not: Too much runout: use it for practice.
-6. Only if you cut your own wood: when the boards are dry, gauge the middle of each one, always from the same face, and draw a V on the end. Saw it into two leaves with the wide ryoba. Start from a corner, and turn the board each time the teeth reach the far corner. A 12 mm board makes the top. An 8.5 mm board makes the two sides.
-   - Tools: kebiki, ryoba 300, wedges
-   - Time: 150-300 min (est.), then wait 72 h
+6. Only if you cut your own wood: when the boards are dry, plane both faces flat, following the split at the bark edge. Gauge the middle of each one, always from the same face, and draw a V on the end. Saw it into two leaves with the wide ryoba, with the cut centred on the line. Start from a corner, and turn the board each time the teeth reach the far corner. A 12 mm board makes the top, a 10 mm board the back, and an 8.5 mm board the two sides.
+   - Tools: kanna, kebiki, ryoba 300, wedges
+   - Time: 180-360 min (est.), then wait 72 h
    - Move on when: Leaves clean up to 3.4 mm or more for the top, 2.4 mm or more for the sides
    - Why: You can only saw straight down a line you can see. The leaves may cup in the first days, so let them rest on sticks.
    - If not: The cut drifts on the far side: turn the board sooner. The saw sticks: tap a thin wedge into the cut.
-   - **Safety**: Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator. Clamp the work. Keep both hands behind the cutting edge.
+   - **Safety**: Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator. A pull saw and a pull plane cut toward you. Clamp the work, keep both hands on the tool and your body out of its path. A ryoba has teeth on both edges.
 7. Weigh and measure the dry blank for density, then tap it. Hold at a node, tap at an antinode.
    - Tools: digital caliper, scale, tuning fork
    - Time: 15-30 min (est.)
@@ -113,20 +114,26 @@ Two mirrored leaves become one plate with an invisible seam.
    - Tools: pencil
    - Time: 5-15 min (est.)
    - Move on when: Grain mirrors across the seam
-2. Fold the leaves shut and plane both edges together on the shooting board, pulling the kanna. Take short strokes in the middle until it stops cutting, then a few full strokes.
+2. Plane both faces of each leaf flat and bring each pair to one thickness, about 4.5 mm for the top. A bought set often comes flat already: check it with a straightedge.
+   - Tools: kanna, straightedge, thickness caliper
+   - Time: 30-60 min (est.)
+   - Move on when: No rocking on a flat bench, and the pair is even within 0.2 mm
+   - Why: Cupped leaves rock when you fold them together, and then the edges cannot come out square.
+   - **Safety**: A pull saw and a pull plane cut toward you. Clamp the work, keep both hands on the tool and your body out of its path.
+3. Fold the leaves shut and plane both edges together on the shooting board, pulling the kanna. Take short strokes in the middle until it stops cutting, then a few full strokes.
    - Tools: kanna, shooting board
    - Time: 15-45 min
    - Move on when: No light through the closed joint held to a window
    - Why: Planed together, a leaning plane makes two errors that cancel when the book opens.
    - If not: Light at both ends: the edges are humped. Go back to short strokes.
-   - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
-3. Lay the leaves on greaseproof paper between two rows of tacks, with the seam lifted on a 6 mm strip. Rehearse it dry: pull out the strip and press the seam flat. Then glue one edge, press it flat, cover it with paper, and weight a straight batten along the seam.
+   - **Safety**: A pull saw and a pull plane cut toward you. Clamp the work, keep both hands on the tool and your body out of its path.
+4. Drive one row of tacks into a flat board. Lay down greaseproof paper and a 6 mm strip. Stand the leaves on the strip like a low tent, one outer edge tight to the tacks. With the seam still raised, drive the second row tight against the other edge. Rehearse it dry: pull out the strip and press the seam flat. Then glue one edge, press it flat, cover it with paper, and weight a straight batten along the seam.
    - Tools: glue brush
    - Time: 30-60 min (est.), then wait 24 h
    - Move on when: Even squeeze-out and no step at the seam. Pull one row of tacks after about 2 h, and wait 24 h before planing
-   - Why: Titebond Original, cold, from a brush. Have everything clamped within 10 minutes. Pressing the low tent flat squeezes the seam without wide clamps.
+   - Why: Titebond Original, cold, from a brush. Have everything clamped within 10 minutes. Raised, the pair is a hair narrower than when flat, and that hair becomes the squeeze. Tacks driven round flat leaves give none.
    - If not: Too loose: a thicker strip. Too tight, or it pops up: a thinner one, and more weight. A gap after drying: saw down the seam and plane it again.
-4. Join the back the same way.
+5. Join the back the same way.
    - Tools: kanna, shooting board, glue brush, wedges
    - Time: 60-120 min, then wait 24 h
    - Move on when: No light through the joint
@@ -140,7 +147,7 @@ The rosette is flush and the top is as thin as its own stiffness allows.
    - Tools: kanna, planing stop
    - Time: 30-60 min (est.)
    - Move on when: Straightedge shows no light
-   - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
+   - **Safety**: A pull saw and a pull plane cut toward you. Clamp the work, keep both hands on the tool and your body out of its path.
 2. On the inside face, in pencil, mark: the centreline; the body edge (fret 14); the soundhole centre 147.2 mm from it; the saddle scale line 287.4 mm from it.
    - Tools: pencil, sashigane
    - Time: 20-40 min (est.)
@@ -163,19 +170,19 @@ The rosette is flush and the top is as thin as its own stiffness allows.
    - Time: 15-30 min (est.)
    - Move on when: A 400 mm wide, 2.9 mm Sitka plate dips about 1.5 mm. Over 2.0 mm: stop planing
    - Why: This is your first real number for this piece of wood. Log it.
-6. Score the soundhole from the show face around the centre pin. Turn the top over on the same pin and finish the cut from the inside. Smooth it on a drum.
+6. Score the soundhole from the show face, on the same centre pin hole as the rosette. Turn the top over on the same pin and finish the cut from the inside. Smooth it on a drum.
    - Tools: circle cutter, sandpaper
    - Time: 20-45 min (est.)
    - Move on when: Hole 100-102 mm across, clear of the rosette
    - Why: The last fibres then break into a groove, not out of the face you will look at.
    - **Safety**: The blade points down where you cannot see it. Keep your other hand outside the circle.
-7. Saw the outline 3-5 mm outside the line, with the top lying on a notched board so both sides of the cut are held up. Work from the wide places toward the narrow ones.
+7. Line the half template up with the centreline and the soundhole, and trace it. Saw the outline 3-5 mm outside the line, with the top lying on a notched board so both sides of the cut are held up. Work from the wide places toward the narrow ones.
    - Tools: mawashibiki
    - Time: 25-60 min (est.)
    - Move on when: Line visible all round, 3-5 mm to spare
    - Why: A 3 mm spruce plate is weak across the grain. Left hanging, the waste splits it.
    - If not: A split that stops outside the line: carry on with support. One that crosses it: glue and tape it flat at once.
-   - **Safety**: Keep your feeding hand beside the cut, never in front of it.
+   - **Safety**: The tip of the saw comes up through the plate: do not lean over it, and wear eye protection. Keep your feeding hand beside the cut, never in front of it.
 8. Plane the back to about 2.6 mm and the sides to 2.0-2.2 mm.
    - Tools: kanna, thickness caliper
    - Time: 60-150 min (est.)
@@ -190,7 +197,7 @@ Quartersawn spruce braces, curved to the dome and glued.
    - Tools: nomi 24, ryoba, kanna
    - Time: 60-120 min
    - Move on when: No runout; rings vertical
-   - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
+   - **Safety**: Clamp the work. Keep both hands behind the cutting edge. A pull saw and a pull plane cut toward you. Clamp the work, keep both hands on the tool and your body out of its path.
 2. Shape the undersides to the dome: 7.6 m radius for the top, 4.6 m for the back.
    - Tools: kanna, radius dish
    - Time: 45-90 min (est.)
@@ -256,13 +263,13 @@ Take away only the wood that is holding the sound back, and stop in time.
 
 Two flat strips take the shape of the mould.
 
-1. Lay the two sides open like a book and mark outside, top edge and neck end on both. Plane the top edges straight. Trace the side template from PLAN.md on the back edge: about 85 mm deep at the neck, 98 at the waist, 104 at the tail. Then close the book, tape the pair together, saw just outside the line and plane down to it. Mark the waist 309 mm from the neck end.
+1. Lay the two sides open like a book and mark outside, top edge and neck end on both. Plane the top edges straight. Square a pencil line across, 13 to 19 mm in from the neck end: this is the neck line, and every length starts from it. Trace the side template from PLAN.md on the back edge: about 88 mm deep at the neck line, 101 at the waist, 107 at the tail. That leaves 5 mm to spare. Then close the book, tape the pair together, saw just outside the line and plane down to it. Mark the waist 309 mm from the neck line.
    - Tools: pencil, ryoba, kanna
    - Time: 45-90 min (est.)
    - Move on when: Two mirror images, each at least 780 mm long, both on the line
    - Why: The back is a dome, so this edge is curved. A straight taper leaves the waist about 4.5 mm too shallow. Two left sides is the other classic first-build mistake.
-   - If not: Not sure of the curve: leave the sides 110 mm deep, bend them, and plane the back edge to the dish afterwards. Many builders do.
-   - **Safety**: Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.
+   - If not: First guitar, or not sure of the curve: leave the sides at full width, at least 115 mm, bend them, and plane the back edge to the dish afterwards. Many builders do.
+   - **Safety**: Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator. A pull saw and a pull plane cut toward you. Clamp the work, keep both hands on the tool and your body out of its path.
 2. Mist or briefly soak the wood. Heat the iron to 175-200 C. Bend the waist first, then the lower and upper bouts. Clamp each side into the mould while it is still warm.
    - Tools: bending iron, bucket, thermometer, mould, cam clamp
    - Time: 60-150 min (est.), then wait 48 h

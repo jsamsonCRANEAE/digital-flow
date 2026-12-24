@@ -107,12 +107,15 @@ Splitting, resawing, shooting and pressing the seam, the outline, the soundhole 
 | Work to split spruce along a ray | 176 J/m² | from the Wood Handbook's toughness for red spruce. It lists none for Sitka |
 | Bending strength when fibres slope 1 in 25, 1 in 10 | 96%, 81% | Wood Handbook table 5-12, used directly |
 | Stiffness across the top, rings 10° off upright | 60% | standard formula with Wood Handbook ratios |
-| Saw path, board turned at each corner | drifts 0.4 mm | no published figure found |
-| Same, sawn from one side only | drifts 6 mm | the reason hand sawyers turn the board |
-| Squeeze from a 6 mm strip under the seam | 0.21 MPa | plate formula, less half for tacks that lean. The half is ours |
+| Saw path, board turned at each corner | drifts about 0.5 mm | no published figure found |
+| Same, sawn from one side only | drifts 4 mm or more | the reason hand sawyers turn the board |
+| Stroke left across a 210 mm board | about 90 mm | geometry of a 300 mm blade. So about 1,500 strokes for a top, not the 600 first given |
+| Squeeze from a 6 mm strip under the seam | 0.21 MPa, a rough guess | thin-line formula, less half for tacks that lean. With leaves 4.5 mm thick and perfectly upright tacks, geometry gives none. The cited source uses 6 mm and tells you to test it dry, so the guide does too |
 | Straight side taper, 84 to 104 mm | 4.5 mm too shallow near the waist | geometry. A builder on the Luthiers Forum says the same in words |
 
 Mallet energy, saw speed, how far a hidden saw drifts, how far fibres lift and how deep one turn of the cutter goes are **our estimates**, marked ESTIMATE in the code. The earlier procedure told you to taper the sides in a straight line. That was wrong for a domed back, and it is fixed.
+
+An AI reviewer in the role of a luthier then checked the guide against its sources and raised 15 points. We checked them and changed the text for all of them. The ones that would have cost someone wood or skin: the second row of tacks goes in while the seam is raised, not before; boards are dried before they are planed to 12 mm; the free hand stays away from both edges of a double-edged saw; side lengths start at a pencilled neck line, not at the end of the wood; and the sides now carry 5 mm to spare instead of 2 mm. **No working luthier has checked it yet.** Three pages it wanted to re-read refused to open, so the plane-stroke advice, the 3 to 4 mm rough sides and the trim to the dish rest on our earlier reading alone.
 
 We found no page that describes how guitar plates were traditionally resawn by hand in Japan or Spain, how to hold a top while sawing its outline, or cutting the soundhole from both faces. The guide says so where it matters.
 

@@ -75,24 +75,24 @@ Bridge plate, 2.4 mm maple: corners at -44, 273.4; 44, 273.4; 88, 311.4; -88, 31
 
 ## Side template
 
-Depth down from the straight top edge, before bending. The saw line leaves 2 mm to plane away in the dish. Neck end to tail end is 753.3 mm along the side; leave 13 to 19 mm more at each end. Mark the upper bout at 204, the waist at 309 and the lower bout at 500 mm from the neck end. Full-size drawing: `plan/side_template.svg` and `plan/side_template.dxf`.
+Depth down from the straight top edge, before bending. The saw line leaves 5 mm to plane away in the dish. Every length starts at the neck line, a pencil line 13 to 19 mm in from the end of the wood. Neck line to tail line is 753.3 mm along the side, and the wood runs on 13 to 19 mm past both. Mark the upper bout at 204, the waist at 309 and the lower bout at 500 mm from the neck line. Full-size drawing: `plan/side_template.svg` and `plan/side_template.dxf`. It is 800 mm long: print it at 100% on a roll printer or in tiles, and check the 100 mm bar.
 
-| From neck end | Finished back edge | Saw line | Later comes off the top edge |
+| From neck line | Finished back edge | Saw line | Later comes off the top edge |
 |---|---|---|---|
-| 0 | 83.5 | 85.5 | 3.0 |
-| 50 | 83.4 | 85.4 | 3.1 |
-| 100 | 84.1 | 86.1 | 3.1 |
-| 150 | 86.4 | 88.4 | 2.5 |
-| 200 | 89.6 | 91.6 | 1.7 |
-| 250 | 93.0 | 95.0 | 0.8 |
-| 300 | 96.0 | 98.0 | 0.1 |
-| 350 | 97.8 | 99.8 | 0.1 |
-| 400 | 98.2 | 100.2 | 0.8 |
-| 450 | 98.5 | 100.5 | 1.7 |
-| 500 | 98.9 | 100.9 | 2.6 |
-| 550 | 99.5 | 101.5 | 3.4 |
-| 600 | 100.4 | 102.4 | 3.6 |
-| 650 | 101.5 | 103.5 | 3.4 |
-| 700 | 102.2 | 104.2 | 3.1 |
-| 750 | 102.5 | 104.5 | 3.0 |
-| 753 | 102.5 | 104.5 | 3.0 |
+| 0 | 83.5 | 88.5 | 3.0 |
+| 50 | 83.4 | 88.4 | 3.1 |
+| 100 | 84.1 | 89.1 | 3.1 |
+| 150 | 86.4 | 91.4 | 2.5 |
+| 200 | 89.6 | 94.6 | 1.7 |
+| 250 | 93.0 | 98.0 | 0.8 |
+| 300 | 96.0 | 101.0 | 0.1 |
+| 350 | 97.8 | 102.8 | 0.1 |
+| 400 | 98.2 | 103.2 | 0.8 |
+| 450 | 98.5 | 103.5 | 1.7 |
+| 500 | 98.9 | 103.9 | 2.6 |
+| 550 | 99.5 | 104.5 | 3.4 |
+| 600 | 100.4 | 105.4 | 3.6 |
+| 650 | 101.5 | 106.5 | 3.4 |
+| 700 | 102.2 | 107.2 | 3.1 |
+| 750 | 102.5 | 107.5 | 3.0 |
+| 753 | 102.5 | 107.5 | 3.0 |

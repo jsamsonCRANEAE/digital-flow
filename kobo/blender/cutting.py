@@ -250,8 +250,9 @@ def pair():
 
 
 def side_saw():
-    """Saw the back edge to the curved line in a few straight cuts, from the wide tail toward the narrow neck. The top edge stays straight."""
-    P = G.side_profile(61); L = P[-1, 0]; y0 = 60; z = Z + 30; box('bed', (900, 190, 28), (0, y0 + 90, Z + 14), 'wood:hinoki', 1.5, uv='x'); x = lambda s: L / 2 - s; keep = np.array([(x(s), 125 - d) for s, d in zip(P[:, 0], P[:, 3])]); full = [(400, 125), (-400, 125), (-400, 125 - P[-1, 3]), *keep[::-1], (400, 125 - P[0, 3])]
+    """Saw the back edge to the curved line in a few straight cuts, from the wide tail toward the narrow neck. The top edge stays straight.
+    The line hangs just past the front of the bench, so the saw meets nothing but the sides."""
+    P = G.side_profile(61); L = P[-1, 0]; y0 = -74; z = Z + 30; box('bed', (900, 190, 28), (0, 67, Z + 14), 'wood:hinoki', 1.5, uv='x'); x = lambda s: L / 2 - s; keep = np.array([(x(s), 125 - d) for s, d in zip(P[:, 0], P[:, 3])]); full = [(400, 125), (-400, 125), (-400, 125 - P[-1, 3]), *keep[::-1], (400, 125 - P[0, 3])]
     good = slab('good', full, 0, 6.8, 'wood:rosewood', uv='x'); wl = [(-400, 0), (400, 0), (400, 125 - P[0, 3] - 1.2), *[(a, b - 1.2) for a, b in keep], (-400, 125 - P[-1, 3] - 1.2)]; bad = slab('bad', wl, 0, 6.8, 'wood:rosewood', uv='x')
     for q in (good, bad): move(q, (0, y0, z))
     ln = line('l', np.c_[keep[:, 0], keep[:, 1] + .6, np.full(61, 6.9)], .8, 'plastic_white'); move(ln, (0, y0, z)); tape = [box('tape', (18, 130, .5), (q, y0 + 62, z + 7), 'washi', 0) for q in (300, 0, -300)]; hold = [box('h', (90, 40, 26), (q, y0 + 100, z + 20), 'wood:oak', 3) for q in (-190, 190)]
@@ -262,7 +263,7 @@ def side_saw():
         if i < 58: q = keep[i:][:, :]; kf['k'] = sweep('kerf', np.r_[np.c_[q[:, 0], q[:, 1] - .6, np.full(len(q), 6.6)], [(-400, q[-1, 1] - .6, 6.6)]], .8, 'ink', 6); move(kf['k'], (0, y0, z))
         st = (-1) ** int(round(u * (FRAMES - 1))) * 30; d = Vector((t[0] * .62, t[1] * .62, .78)).normalized(); n = Vector((t[0], t[1], 0)) - d * (Vector((t[0], t[1], 0)).dot(d)); n.normalize()
         # blade stands up out of the work, leaning back; it is pulled down and toward the body
-        frame(s, Vector((p[0], y0 + p[1], z + 4)) - n * 48 - d * (120 + st), n, d); s.hide_render = u > .86; e = ease(part(u, .86, 1)); bad.location = Vector((0, y0 - 60 * e, z - 90 * e)) * MM; bad.rotation_euler = (.6 * e, 0, 0)
+        frame(s, Vector((p[0], y0 + p[1], z + 4)) - n * 48 - d * (120 + st), n, d); s.hide_render = u > .86; e = ease(part(u, .86, 1)); bad.location = Vector((0, y0 - 70 * e, z - 190 * e)) * MM; bad.rotation_euler = (.6 * e, 0, 0)
     return pose
 
 

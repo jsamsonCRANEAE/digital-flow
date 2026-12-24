@@ -29,7 +29,8 @@ public:
 
     // ---------- 1. splitting the bolt ----------
     // The fibres of a trunk spiral a little. Nobody can see it on a sawn face; the USDA Wood Handbook says the best test is to split a sample on a radius.
-    static constexpr double TOP_L = .560, TOP_W = .210, BOLT = .054;       // the bolt: length, bark to heart, thickness
+    static constexpr double TOP_L = .560, TOP_W = .210, BOLT = .060;       // the bolt: length, bark to heart, thickness. Drawn with parallel faces; a real one is a wedge, and this is its thin edge
+    static constexpr double DRIED = .7;                                    // share of the green-to-bone-dry shrinkage gone by 8.5% moisture, starting from 28%. The rings stand upright, so the board loses thickness the tangential way
     static constexpr double KIC = 4.2e5;                                   // Pa m^.5, red spruce, TL: the split lies on a ray and runs along the grain (Wood Handbook table 5-10; it has no figure for Sitka)
     static constexpr double BLOW = 7, INTO = .4;                           // ESTIMATE: joules in one swing of a 0.9 kg maul, and the share that opens the crack
     static constexpr double WANDER = .04;                                  // ESTIMATE: radians the split runs toward the thin side when it is started off centre
@@ -44,7 +45,7 @@ public:
         const double keep = std::min(place, 1 - place), off = std::fabs(place - .5) * 2, gone = WANDER * off * TOP_L; lost = gone; ring = std::max(std::fabs(ring), std::fabs(froe)); thick = std::max(.004, keep * thick - gone - TOP_W * .12 * std::fabs(std::sin(froe))); crack = 0; ++rounds; riven = rounds >= 2; shopMin += 4; if (riven) piece[0].T = std::min(piece[0].T, room()); return true;
     }
     void sawBolt() { if (rounds || crack > 0) return; sawnBolt = riven = true; rounds = 2; thick = .0155; ring = .02; shopMin += 20; }   // the sawmill's way: straight through, whatever the fibres do
-    double room() const { return thick - .0015; }                          // thickest flat board left after both split faces are planed
+    double room() const { return thick * (1 - spruce().shrinkT / 100 * DRIED) - .0015; }   // thickest flat board left once it has dried and both faces are planed
     // Angle between fibre and face. A split starts true at the bark edge; the spiral changes toward the heart, and a flat plate cannot follow it
     double runout(double v) const { return (sawnBolt ? slope : .002) + twist * v; }
     static double keeps(double a) {                                        // bending strength left at that slope, percent (Wood Handbook table 5-12)
@@ -57,11 +58,13 @@ public:
     static constexpr int U = 56, V = 22;
     static constexpr double PLATE = .0007, SET = .00025, KERF = PLATE + 2 * SET;                                    // Gyokucho 616 ryoba, maker's figures: 0.7 mm plate, 0.25 mm set each side
     static constexpr double WIDE = .100, TURN = WIDE * WIDE / (8 * 2 * SET);                                        // tightest curve a saw this wide can follow inside its own kerf: 2.5 m
-    static constexpr double WORK = 10, EATS = 30e6;                        // ESTIMATE: joules in one 250 mm pull; joules to turn a cubic metre of spruce to sawdust, scaled by density for others
+    static constexpr double PULL = 40, EATS = 30e6;                        // ESTIMATE: newtons along the saw; joules to turn a cubic metre of spruce to sawdust, scaled by density for others
+    static constexpr double BLADE = .300;                                  // the teeth must leave the wood to drop their dust, so what the cut covers is lost from the stroke
+    static double stroke(double cut) { return std::clamp(BLADE - cut, .09, .25); }                                   // ESTIMATE: the two limits. Right across a wide board only short strokes are left
     static constexpr double LEAN = .012;                                   // ESTIMATE: radians a saw drifts on a face nobody can see, with a light hand
     static constexpr double WATCHED = .6;                                  // ESTIMATE: share of that lean that stays even while you watch the line
-    static constexpr double RATE = 40;                                     // ESTIMATE: strokes a minute
-    struct Piece { double L = 0, W = 0, T = 0, hard = 1, pinchAt = 1, lean = 0; bool gauged = false, wedged = false, pinched = false; int strokes = 0; double blind = 0; double D[2][V]; std::vector<float> e; double en = 0, ef = 0, an = 0, af = 0, known = 0, low = 0; int side = -1, end = -1;
+    static double beat(double len) { return (.7 + 3.2 * len) / 60; }       // ESTIMATE: minutes for one stroke, there and back: 40 a minute when long, 60 when short
+    struct Piece { double L = 0, W = 0, T = 0, hard = 1, pinchAt = 1, lean = 0; bool gauged = false, wedged = false, pinched = false; int strokes = 0; double blind = 0, work = 0, min = 0; double D[2][V]; std::vector<float> e; double en = 0, ef = 0, an = 0, af = 0, known = 0, low = 0; int side = -1, end = -1;
         Piece() {} Piece(double l, double w, double t, double h) : L(l), W(w), T(t), hard(h), e(U * V, NAN) { for (auto& a : D) for (double& d : a) d = 0; }
         double sawn() const { double a = 0; for (int v = 0; v < V; ++v) a += std::min(L, D[0][v] + D[1][v]); return a / (V * L); }
         bool apart() const { for (int v = 0; v < V; ++v) if (D[0][v] + D[1][v] < L - 1e-6) return false; return true; }
@@ -70,13 +73,13 @@ public:
     void board(int p, double T) { auto& q = piece[p]; if (q.strokes) return; q.T = p ? std::clamp(T, .006, .012) : std::clamp(T, .006, room()); }
     void gauge(int p) { if (p == 0 && !riven) return; piece[p].gauged = true; shopMin += 8; }
     void wedge(int p) { if (piece[p].wedged) return; piece[p].wedged = true; piece[p].pinched = false; shopMin += .5; }
-    double bite(int p) const { return WORK / (EATS * piece[p].hard * KERF); }                                       // square metres per stroke
+    double bite(int p, double len) const { return PULL * len / (EATS * piece[p].hard * KERF); }                      // square metres sawn by a pull of that length
     // near: which edge faces you. end: which end is up. level: the teeth held square across instead of handle-low from the corner
     void pull(int p, int near, int end, bool level, int press, int n = 1) {
         auto& q = piece[p]; if (!q.gauged || q.apart()) return; const double dv = 1. / V;
         for (int k = 0; k < n && !q.apart(); ++k) {
             auto D = q.D[end]; auto at = [&](double t) { return near ? 1 - t : t; };                                 // t runs from your edge to the far one
-            const double k1 = level ? 0 : q.W; double area = bite(p) * (press == 0 ? .7 : press == 1 ? 1 : 1.45); if (q.sawn() > q.pinchAt && !q.wedged) { q.pinched = true; area *= .25; }
+            const double k1 = level ? 0 : q.W, from = q.side == near && q.end == end ? q.low : D[near ? V - 1 : 0], cut = level ? q.W : std::min(1., from / q.W) * q.W * std::sqrt(2.), len = stroke(cut); double area = bite(p, len) * (press == 0 ? .7 : press == 1 ? 1 : 1.45); if (q.sawn() > q.pinchAt && !q.wedged) { q.pinched = true; area *= .25; }
             const int vn = near ? V - 1 : 0, vf = near ? 0 : V - 1; const double other = q.D[1 - end][vf];
             if (q.side != near || q.end != end) {                          // the saw starts afresh: in the old kerf if there is one, on the line if not
                 q.side = near; q.end = end; q.known = D[vf]; q.low = D[vn]; const int u = int(D[vn] / q.L * U) - 1; q.en = u >= 0 && !std::isnan(q.at(end, std::min(u, U - 1), vn)) ? q.at(end, std::min(u, U - 1), vn) : 1.5e-4 * bell(); q.ef = 1.5e-4 * bell(); q.an = q.af = 0; }
@@ -94,7 +97,7 @@ public:
             const double reach = open ? std::clamp(a / k1, .02, 1.) : 1;
             for (int v = 0; v < V; ++v) { const int w = near ? V - 1 - v : v; const double t = (v + .5) * dv, d = std::min(line(a, t), q.L - q.D[1 - end][w]); if (d <= D[w]) continue; const double err = q.en + (q.ef - q.en) * std::min(1., t / reach);
                 for (int u = std::max(0, int(D[w] / q.L * U)); u < std::min(U, int(std::ceil(d / q.L * U))); ++u) q.at(end, u, w) = float(err); D[w] = d; }
-            q.low = a; ++q.strokes; shopMin += 1 / RATE;
+            q.low = a; ++q.strokes; q.work += area; q.min += beat(len); shopMin += beat(len);
         }
     }
     // Where the far end of the teeth will come out next: 0 on the end grain, 1 in a kerf already sawn from the other side, 2 on a face you cannot see
@@ -132,8 +135,11 @@ public:
 
     // ---------- 4. pressing the seam shut ----------
     // The two leaves lie edge to edge between two rows of tacks with a strip under the seam, like a low tent. Pressing the tent flat squeezes the seam.
+    // Drive the second row while the tent is up. Driven with the leaves flat, the tacks give no squeeze at all.
+    // The figure is only a guide. It takes each leaf as a thin line. A tilted leaf of real thickness meets an upright tack with its top corner, and then a low strip gains little (slack() below), so the dry rehearsal decides.
     static constexpr double GIVE = .5;                                     // ESTIMATE: share of the squeeze that is left after the tacks lean
-    static constexpr double GLUE_OK = 1.5e-4;                              // Wood Handbook ch. 10: strongest gluelines are 0.08 to 0.15 mm
+    static double slack(double strip, double t, double w = .200) { return strip * strip / (2 * w) - t * strip / w; }  // metres each leaf is pushed in by a perfectly upright, rigid tack. Below zero it is loose
+    static constexpr double GLUE_OK = 1e-4;                                // ESTIMATE: widest gap a wood glue still bridges. The Wood Handbook's 0.08 to 0.15 mm is for stiff structural adhesives, not for these
     struct Seam { bool tried = false, glued = false, popped = false, stuck = false, crushed = false; double squeeze = 0, gap = 0, bond = 0, step = 0; Vec left; } seam;
     static double tent(double strip, double w = .200) { return spruce().ER * strip * strip / (2 * w * w) * GIVE; }                                                          // pressure on the seam, Pa
     static double buckles(double t, double w = .200, bool held = true) { const double k = held ? 2.046 : 1, span = held ? w : 2 * w; return k * PI * PI * spruce().ER * t * t / (12 * span * span); }   // Euler: the plates pop up above this. Held down at the seam, each leaf is half the span and fixed at one end
@@ -194,7 +200,7 @@ public:
             if (worstDrift(p) > .0013 && !q.apart()) { snprintf(t, sizeof t, "The cut has wandered %.1f mm on the side you cannot see.", worstDrift(p) * 1e3); say(1, "You sawed past the far corner, and the hidden end of the saw went its own way.", "Turn the board round. Saw only down a line you can see."); }
             if (q.apart() && std::min(clean(p, 0), clean(p, 1)) < NEED[p]) { snprintf(t, sizeof t, "One leaf cleans up to only %.1f mm.", std::max(0., std::min(clean(p, 0), clean(p, 1))) * 1e3); say(2, p ? "A side needs about 2.1 mm after planing." : "A steel-string top needs about 3 mm after planing.", "Undo, turn the board more often, or start from a thicker board."); } }
         if (seam.tried) { if (seam.popped) { snprintf(t, sizeof t, "The seam popped up like a tent."); say(2, "The squeeze is stronger than the plates can hold flat by themselves.", "Lay paper and a straight caul over the seam, and put weight on it."); } if (seam.stuck) { snprintf(t, sizeof t, "The top is glued to the board."); say(2, "Glue squeezed out below the seam.", "Undo, and put greaseproof paper under the seam and over it."); }
-            if (seam.crushed) { snprintf(t, sizeof t, "That strip is too thick."); say(1, "The squeeze grows with the square of the strip. This much bends the tacks over.", "About 6 mm is enough."); } if (seam.bond < .97 && !seam.popped) { snprintf(t, sizeof t, "%.0f%% of the seam touches.", seam.bond * 100); say(seam.glued ? 2 : 1, "Clamping does not close a badly shot joint. The leaves are far too stiff edgewise.", "Go back to the plane and the window."); } }
+            if (seam.crushed) { snprintf(t, sizeof t, "That is a tall tent."); say(1, "The builders we read use about 6 mm. A taller tent squeezes harder until the tacks lean over, and we cannot calculate when that happens.", "Rehearse it dry. If the tacks stay upright and the seam lies flat, keep it."); } if (seam.bond < .97 && !seam.popped) { snprintf(t, sizeof t, "%.0f%% of the seam touches.", seam.bond * 100); say(seam.glued ? 2 : 1, "Clamping does not close a badly shot joint. The leaves are far too stiff edgewise.", "Go back to the plane and the window."); } }
         if (tore) { snprintf(t, sizeof t, "The plate split %.0f mm in from the edge.", toreIn * 1e3); say(2, "Hanging in the air, the waste bent the plate across the grain, and thin spruce has little strength that way.", "Keep both sides of the cut on a board, and saw lightly."); } else if (least() < 0) { snprintf(t, sizeof t, "The saw is %.1f mm inside the guitar.", -least() * 1e3); say(2, "What you saw off here cannot be put back.", "Undo. Stay 3 to 5 mm outside the line."); } else if (freed() && least() < .0015) { snprintf(t, sizeof t, "Only %.1f mm is left outside the line in one place.", least() * 1e3); say(1, "The rim never lands exactly on the drawing. The overhang is what forgives it.", "Leave 3 to 5 mm."); }
         if (out && burst > 0) { snprintf(t, sizeof t, "The far face of the soundhole tore out."); say(2, "The last fibres had nothing behind them where the cutter runs across the grain.", "Score one face, turn the plate over, and finish from the other."); }
         if (laid && taped && !mirrored()) { snprintf(t, sizeof t, "You are about to make two of the same side."); say(2, turned ? "The second leaf has its tail where the first has its neck, so the figure does not mirror and the taper runs backwards." : "Both leaves lie the same way up. Shaped together like this they are both left sides.", "Fold them like a closed book: turn one leaf over about its long edge, keeping the neck ends together."); }
@@ -204,8 +210,8 @@ public:
     Bench::Grade grade() const {
         std::vector<std::pair<std::string, bool>> c; double g = 0; for (double v : light()) g = std::max(g, v);
         c.push_back({"Split on the quarter, runout under 1 in 57 at the seam", riven && ring <= .175 && std::fabs(runout(0)) < .0175}); c.push_back({"Both leaves of the top clean up to 3.4 mm", piece[0].apart() && std::min(clean(0, 0), clean(0, 1)) >= NEED[0]});
-        c.push_back({"Seam closed along its whole length", seam.glued && !seam.popped && !seam.stuck && !seam.crushed && seam.bond >= .97}); c.push_back({"Clean soundhole", out && burst == 0}); c.push_back({"Outline 1.5 to 7 mm outside the line, nothing torn", freed() && !tore && least() >= .0015 && most() <= .007});
-        c.push_back({"A true pair of sides, 1 to 4 mm to spare", piece[1].apart() && std::min(clean(1, 0), clean(1, 1)) >= NEED[1] && mirrored() && sided() && std::min(spare(0, true), spare(1, true)) >= .001 && std::max(spare(0, false), spare(1, false)) <= .004});
+        c.push_back({"Seam closed along its whole length", seam.glued && !seam.popped && !seam.stuck && seam.bond >= .97}); c.push_back({"Clean soundhole", out && burst == 0}); c.push_back({"Outline 1.5 to 7 mm outside the line, nothing torn", freed() && !tore && least() >= .0015 && most() <= .007});
+        c.push_back({"A true pair of sides, 3 to 7 mm to spare", piece[1].apart() && std::min(clean(1, 0), clean(1, 1)) >= NEED[1] && mirrored() && sided() && std::min(spare(0, true), spare(1, true)) >= .003 && std::max(spare(0, false), spare(1, false)) <= .007});
         int n = 0; while (n < (int)c.size() && c[n].second) ++n; static const char* K[4][3] = {{"見習い", "minarai", "Apprentice"}, {"弟子", "deshi", "Pupil"}, {"職人", "shokunin", "Craftsperson"}, {"匠", "takumi", "Master"}}; const int l = n >= 6 ? 3 : n >= 5 ? 2 : n >= 3 ? 1 : 0; return {l, K[l][0], K[l][1], K[l][2], c};
     }
 };

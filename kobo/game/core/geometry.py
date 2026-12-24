@@ -67,7 +67,7 @@ def half_width(y):
 
 T_TOP, T_BACK = 2.9, 2.6
 R_TOP, R_BACK = 7620.0, 4570.0   # dome radii
-SIDE_SPARE = 2.0                 # wood left on the back edge for the dish
+SIDE_SPARE = 5.0                 # wood left on the back edge for the dish. Builders on the Luthiers Forum leave 3 to 6 mm
 
 
 def side_profile(n=61):
