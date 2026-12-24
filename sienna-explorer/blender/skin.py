@@ -53,7 +53,7 @@ _x, _z, _d = _side_field()
 
 def half_width(x, z):
     r1, r2 = np.hypot(x, z - .334), np.hypot(x - WHEELBASE, z - .334)
-    flare = .010 * (np.exp(-((r1 - .385) / .030)**2) + np.exp(-((r2 - .385) / .030)**2)) * (z > .2)
+    flare = .0128 * (np.exp(-((r1 - .385) / .030)**2) + np.exp(-((r2 - .385) / .030)**2)) * (z > .2)
     crease = .0045 * np.exp(-((z - .915) / .020)**2) * np.clip((x + .5) / .4, 0, 1)
     return HALF - .010 + _p(np.clip(x, -.96, 3.98)) + _s(np.clip(z, .15, 1.72)) + flare + crease
 

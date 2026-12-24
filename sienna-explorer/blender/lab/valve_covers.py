@@ -5,7 +5,7 @@ from heads import *
 import ignition as IG
 
 GAP, PAD, STACK, WALL_ = .0008, .0135, .0035, .0030           # cover off the head, top of the screw bosses, height of the washers, wall
-ROOF, BOX_, HUMP, LIPZ = .3847, .3960, .4005, IG.EAR          # outside heights: over the camshafts, box on the intake side, over the valve timing, rim of the plug wells
+ROOF, BOX_, HUMP, LIPZ = .3847, .3960, .4005, IG.EAR + IG.RIM          # outside heights: over the camshafts, box on the intake side, over the valve timing, rim of the plug wells: 46.5 mm above the face of the head
 RA = .0304                                                    # outside of the front camshaft cap that the arch closes on
 GW, GH = .0015, .0033                                         # half the gasket's width, depth of its groove
 SEALZ = .3735, .3815                                          # plug seal, bottom and top
@@ -124,7 +124,7 @@ def baffle(b):
 
 
 asm('valve_covers', 'Valve covers', 'Two aluminum covers close the tops of the heads and keep the oil in. The left one has the oil filler, the right one the valve that lets crankcase gas out.')
-CB_ = screwbolt(.006, PAD + STACK + .0094, threaded=.0094, waist=.0080, af=.010, n=18)
+CB_ = screwbolt(.006, PAD + STACK + .0094, threaded=.0098, waist=.0080, af=.010, n=18)
 al, ru = [turn([(.0043, z), (.0074, z), (.0074, z + .0006), (.0043, z + .0006)], n=36) for z in (0, .00096, .00192, .00288)], [turn([(.0045, z), (.0073, z), (.0073, z + .00036), (.0045, z + .00036)], n=36) for z in (.0006, .00156, .00252)]
 PS = [(turn([(.0162, .0004), (.0166, 0), (.01854, 0), (.01854, .0076), (.0182, .0080), (.0176, .0080), (.0176, .0010), (.0162, .0010)], n=56), 'steel'),
       (turn([(.0162, .0010), (.0176, .0010), (.0176, .0080), (.0160, .0080), (.0150, .0062), (.0130, .0052), (.0122, .0042), (.0124, .0034), (.0138, .0040), (.0154, .0044), (.0156, .0014)], n=56), 'rubber')]
@@ -132,7 +132,7 @@ UPB = {b: HF[b][:3, 2] for b in (1, -1)}
 for b, x, side_, no in ((1, 'rh', 'Right', ''), (-1, 'lh', 'Left', '')):
     H = HF[b]
     L('cover_' + x, f'{side_} valve cover', 'valve_covers', cover(b), at=H, out=tuple(UPB[b] * .1900), fits=f'cover_gasket_{x} plug_seal baffle_{x}', src='der', fn='Closes the top of the rear head, over cylinders 1, 3 and 5.' if b > 0 else 'Closes the top of the front head, over cylinders 2, 4 and 6. Fresh oil goes in here.',
-      note='The rim and its nine screws follow Toyota’s view of the heads from above. The gap of 0.8 mm to the head, the groove and the screw bosses are scaled from Toyota’s section (NCF209E EG-49). Toyota prints no size. The rim round the plug holes stands 41 mm above the face of the head: two square sections through the 3.3 liter engine, which has variable timing like this one, put it 42 to 46 mm up (DR012N EG-2); the slanted drawing of the engine without it reads about 29, but only to 5 to 15 mm. That drawing shows the engine without variable valve timing; the hump at the rear is made high enough for the valve timing by eye, and so are the ribs, the walls and ' + ('the place of the vent valve, which Toyota’s section of the 3.3 liter engine shows on this side.' if b > 0 else 'the oil filler’s neck. Its place is worked out from two views that agree: the line of sight of Toyota’s drawing, and the photo of the van. It is good to about 7 mm; how high it stands follows from that.'))
+      note='The rim and its nine screws follow Toyota’s view of the heads from above. The gap of 0.8 mm to the head, the groove and the screw bosses are scaled from Toyota’s section (NCF209E EG-49). Toyota prints no size of the cover. The rim round the plug holes stands 46.5 mm above the face of the head, good to about 1.5 mm: scaled from three square sections through the 3.3 liter engine (DR012N EG-2), not from the 3.0. It fits the 3.0: Toyota prints how far the spark plug tube stands out of its head, 42.4 to 43.4 mm (RM917E 14-42), and the tube has to end below the rim. The slanted drawing on NCF209E EG-49 reads only about 29, but is no better than 5 to 15 mm. It shows the engine without variable valve timing; the hump at the rear is made high enough for the valve timing by eye, and so are the ribs, the walls and ' + ('the place of the vent valve, which Toyota’s section of the 3.3 liter engine shows on this side.' if b > 0 else 'the oil filler’s neck. Its place is worked out from two views that agree: the line of sight of Toyota’s drawing, and the photo of the van. It is good to about 7 mm; how high it stands follows from that.'))
     L('cover_gasket_' + x, f'{side_} cover gasket', 'valve_covers', [(rubber_loop(b), 'rubber')], at=H, out=tuple(UPB[b] * .0700), book='valve_covers/gasket_' + x, fits=f'cover_{x} sealant cap_front_ex cap_front_ex_f head head_f', src='der', fn='One loop of rubber cord that seals the rim. At the front it climbs over the cap of the exhaust camshaft.', note='Course from Toyota’s views, width and height scaled from its section (NCF209E EG-49). The narrow foot is by eye.')
     L('baffle_' + x, f'{side_} baffle plate', 'valve_covers', [(baffle(b) - U([m for m, _ in kit.geo_of('cover_' + x)]), 'steel')], at=H, out=tuple(UPB[b] * .1400), fits=f'cover_{x} plug_seal', src='est', fn='Holds back oil drops, so that only gas reaches the hose. Its bent tabs keep the plug seals in.', note='Toyota’s drawing shows the plate only round one plug well, with its tab (RM917E 14-11). The outline, the slots and the pins it is pressed on are by eye.')
 WELLS = [(b, n) for b in (1, -1) for n in CYL[b]]
@@ -173,7 +173,7 @@ NK = HF[-1] @ xf(h_(-1, *NECK, NECKZ))
 top_ = splate(poly(outline([(r * math.cos(a), r * math.sin(a)) for a in np.linspace(0, 2 * np.pi, 97)[:-1] for r in [.0222 + .0006 * math.cos(16 * a)]])), CAPZ, CAPZ + .0085, 'xy', .0016)
 top_ = join(top_, sbox((0, 0, CAPZ + .0125), (.0360, .0085, .0130), .0030), k=.0040)
 top_ = e.thin(cast(top_, h=.0009, tol=.00012), 5000) - turn([(0, 0), (.0215, 0), (.0215, CAPZ + .0002), (0, CAPZ + .0002)], n=48)
-plug_ = thread(.030, .0030, -.0088, -.0006, 40) + turn([(.0118, -.0088), (.0134, -.0088), (.0134, CAPZ + .0010), (0, CAPZ + .0010), (0, -.0010), (.0118, -.0010)], n=40)
+plug_ = thread(.030, .0030, -.0088, -.0006, 40) + turn([(.0118, -.0088), (.0131, -.0088), (.0131, CAPZ + .0010), (0, CAPZ + .0010), (0, -.0010), (.0118, -.0010)], n=40)
 L('filler_cap', 'Oil filler cap', 'valve_covers', [(top_ + plug_, 'black')], at=NK, out=.2900, thread=(.030, .0030, .0088), fits='cover_lh filler_gasket', src='est', fn='Closes the oil filler.', note='Round black cap with a grip across the top, as the book describes it. The thread and all sizes are by eye.')
 L('filler_gasket', 'Filler cap gasket', 'valve_covers', [(turn([(.0158, 0), (.0206, 0), (.0210, CAPZ / 2), (.0206, CAPZ), (.0158, CAPZ), (.0154, CAPZ / 2)], n=56), 'rubber')], at=NK, out=.2450, fits='cover_lh filler_cap', src='est', fn='Seals the cap.', note='By eye.')
 

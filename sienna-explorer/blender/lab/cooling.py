@@ -46,7 +46,8 @@ cut_y = lambda cs, a, b: ext(cs, a, b, 'xz')
 def screw_stud(d, down, up, pitch=None, n=20):
     """Stud on z = 0: `down` in the metal, `up` for the nut."""
     p = pitch or kit.PITCH[round(d * 1000)]
-    return U(thread(d, p, -down, -.0006, n), turn([(0, -.0010), (d / 2 * .86, -.0010), (d / 2 * .97, -.0004), (d / 2 * .97, .0020), (d / 2 * .86, .0026), (0, .0026)], n=n), thread(d, p, .0018, up, n))
+    r = d / 2 - .6134 * p                                                           # the plain middle starts at the mouth of the hole; both threads are cut in step
+    return U(zeroed(thread(d, p, -down, -.0002, n), d, p), turn([(0, -.0010), (r, -.0010), (r, -.0002), (d / 2 * .97, .0006), (d / 2 * .97, .0020), (d / 2 * .86, .0026), (0, .0026)], n=n), zeroed(thread(d, p, .0018, up, n), d, p))
 
 
 # ---- water pump --------------------------------------------------------------------------------------------------------
@@ -72,10 +73,10 @@ bod = cast(b_, h=.0014, tol=.00012)
 bod = e.thin(bod, 15000).trim_by_plane([0, 1, 0], Y0)
 flat_ = lambda q, r, y0, y1, n=36: cyl((q[0], y0, q[1]), (q[0], y1, q[1]), r, n=n)
 bod -= U([flat_(q, .0084, YE, YE + .02) for q in (*BOLT_P.values(), *NUT_P.values())], [flat_(q, .0127, YE, YE + .02) for q in EAR8], [flat_(q, .0100, YE + .0006, YE + .02) for q in STUD8], [flat_(q, .0045, .39, .43) for q in STUD8], [flat_(q, .0033, .39, .43, 24) for q in (*BOLT_P.values(), *NUT_P.values())],
-         [flat_(q, .0044, .39, .43) for q in EAR8], [flat_(q, .00206, .39, .43, 20) for q in PIN4], put(taphole(.006, .0120, n=14), xf((TAIL[0], .4180, TAIL[1]), TO_T)),
+         [flat_(q, .0044, .39, .43) for q in EAR8], [flat_(q, .00206, .39, .43, 20) for q in PIN4],
          turn([(0, Y0 - .002), (.0180, Y0 - .002), (.0180, .4095), (.0098, .4095), (.0098, .4119), (.0150, .4119), (.0150, .4398), (.0156, .4406), (0, .4406)], (PX, 0, PZW), (0, 1, 0), 60),
          cyl((PX, .4107, PZW - .0050), (PX, .4180, PZW - .0400), .0016, n=20))      # drain hole under the nose: water that gets past the seal shows here
-bod = e.thin(bod, int(bod.num_tri() * .8))
+bod = e.thin(bod, int(bod.num_tri() * .8)) - stepped(xf((TAIL[0], .4180, TAIL[1]), TO_T), .006, .0120, ENG)
 bright, rough = split(bod, U([box((0, Y0, .165), (.3, .0012, .3))], [flat_(q, .0086, YE - .0004, YE + .001, 28) for q in (*BOLT_P.values(), *NUT_P.values())], [flat_(q, .0120, YE - .0004, YE + .001) for q in EAR8], [flat_(q, .0098, YE + .0002, YE + .0016, 28) for q in STUD8], flat_(TAIL, .0068, .4176, .4190, 28),
                               turn([(0, Y0), (.0184, Y0), (.0184, .4099), (.0102, .4099), (.0102, .4115), (.0154, .4115), (.0154, .4400), (.0210, .4400), (.0210, .4410), (0, .4410)], (PX, 0, PZW), (0, 1, 0), 60)))
 TB = xf(PB + V(0, FACE_, 0), TO_T)
@@ -283,7 +284,7 @@ TPI = xf(SOCK, z=SD, x=(0, 1, 0))
 PIO = V(-.0600, -.1000, 0)
 P('inlet_pipe', 'Water inlet pipe', [(U(tb_, bkt).simplify(3e-5), 'steel')], TPI, out=PIO, via=[SD * .0260], fits='inlet_pipe_oring', fn='Carries coolant from the lower radiator hose to the thermostat, along the end of the front cylinder head.', note='A straight pipe with a ring, a widened end for the hose and a bracket with two holes that stands square on it, on the side toward the transmission, with its outer edge folded over the pipe: RM915E 14-155, NCF209E EG-60. EG-60 gives 14 to 18 degrees of slope, about 28 mm of width and about 155 mm of length outside the socket, RM915E 14-155 about 120; 18 degrees, 30 and 137 mm are used. In both drawings the bolt sits about 82 mm in front of the socket and 40 to 54 mm over the middle of the pipe; here it is 77 and 40. Toyota says the bolt goes into the cylinder head, but no page shows where on this engine; the lug it meets is by eye. On the 3.3 liter engine (DR012N EG-41) the bolt sits further out, on the other side of the camshaft sensor.')
 P('inlet_pipe_oring', 'Inlet pipe O-ring', [(put(oring(.01610, .0012, 1., 56), xf(SOCK + SD * (.0079 - .0012), z=SD)), 'rubber')], TPI, out=PIO + SD * -.0300, via=[SD * .0260], fits='water_inlet inlet_pipe', flex='inlet_pipe water_inlet', fn='Seals the pipe in its socket. New each time, with soapy water so it slides in.', note='RM915E 14-155, 16-35. Size by eye.')
-L('inlet_pipe_bolt', 'Inlet pipe bolt', 'cooling', [(screwbolt(.008, .0200, threaded=.0165, n=18), 'dark_steel')], [ENG @ xf((BKB[0], BKY - .0030, BKB[1]), TO_C)], out=PIO + V(0, -.0500, 0), via=[V(0, -.0300, 0)], thread=(.008, .00125, .0140), fits='inlet_pipe', fn='Holds the pipe’s bracket to the end of the front cylinder head.', note='20 N·m is Toyota’s (RM915E 16-35); M8 suits it. Length, about 20 mm, from RM915E 14-155. For the place see the pipe.')
+L('inlet_pipe_bolt', 'Inlet pipe bolt', 'cooling', [(screwbolt(.008, .0200, threaded=.0178, n=18), 'dark_steel')], [ENG @ xf((BKB[0], BKY - .0030, BKB[1]), TO_C)], out=PIO + V(0, -.0500, 0), via=[V(0, -.0300, 0)], thread=(.008, .00125, .0140), fits='inlet_pipe', fn='Holds the pipe’s bracket to the end of the front cylinder head.', note='20 N·m is Toyota’s (RM915E 16-35); M8 suits it. Length, about 20 mm, from RM915E 14-155. For the place see the pipe.')
 
 # ---- water outlet: a bridge between the timing ends of the two heads, drawn in the van's frame ----------------------------------------------------------------------
 CX_, CY_ = -.0140, .3870                                                            # axis of the filler neck
@@ -319,9 +320,9 @@ wo = wo.trim_by_plane([0, 0, -1], -float(nk[2])) + lipc
 wo -= U([put(J.window(b, 'timing').extrude(.0120).translate([0, 0, -.004]), J.frame_(b)) for b in (1, -1)], [cyl(p - V(0, 0, .05), p + V(0, 0, .01), .0044, n=28) for p, _, _ in OB.values()], [cyl(p, p + V(0, 0, .02), .0104, n=36) for p, _, _ in OB.values()],
          turn([(0, -.0290), (.0112, -.0290), (.0112, -.0205), (.0152, -.0205), (.0152, -.0010), (.0160, .0004), (0, .0004)], nk, n=64), [box(nk + V(s * .0212, 0, -.0015), (.0040, .0120, .0040)) for s in (-1, 1)],
          screwhole(SNS, (0, 0, 1), .012, .0125, p=.0015, x=(0, 1, 0)), cyl(SNS - V(0, 0, .0200), SNS - V(0, 0, .0120), .0052, n=24), turn([(0, -.0008), (.0060, -.0008), (.0069, .0002), (0, .0002)], SNS, n=28), cyl(SNS, SNS + V(0, 0, .02), .0125, n=32),
-         cyl(W(CX_ - .0025 * .001 / .197, .3700, BYZ), W(CX_ + .0025 * .019 / .197, .35, BYZ), .0124, n=48), cyl(W(CX_, .3955, .4030), W(CX_, .4235, .4030), .00343, n=24), put(taphole(.006, .0120, n=16), xf(POST)), cyl(TAB - V(0, 0, .02), TAB + V(0, 0, .01), .0034, n=28), cyl(HO1, HO1 + HOD * .02, .022, n=40), cyl(HO1 - HOD * .02, HO1 + HOD * .02, .0139, n=48))
+         cyl(W(CX_ - .0025 * .001 / .197, .3700, BYZ), W(CX_ + .0025 * .019 / .197, .35, BYZ), .0124, n=48), cyl(W(CX_, .3955, .4030), W(CX_, .4235, .4030), .00343, n=24), cyl(TAB - V(0, 0, .02), TAB + V(0, 0, .01), .0034, n=28), cyl(HO1, HO1 + HOD * .02, .022, n=40), cyl(HO1 - HOD * .02, HO1 + HOD * .02, .0139, n=48))
 wo += turn([(.0160, -.0090), (.0176, -.0076), (.0179, -.0068), (.0179, -.0058), (.0176, -.0050), (.0160, -.0036)], HO1, HOD, 56) - cyl(HO1 - HOD * .02, HO1 + HOD * .02, .0139, n=48)
-wo = e.thin(wo, int(wo.num_tri() * .75))
+wo = e.thin(wo, int(wo.num_tri() * .75)) - stepped(xf(POST), .006, .0120, ENG, n=16)
 sk = [put(box((0, .1, J.GT), (.2, .8, .0010)), J.frame_(b)) for b in (1, -1)] + [cyl(p - V(0, 0, .0004), p + V(0, 0, .001), .0102, n=32) for p, _, _ in OB.values()] + [turn([(0, -.0210), (.0155, -.0210), (.0155, -.0032), (.03, -.0032), (.03, .001), (0, .001)], nk, n=64), cyl(SNS - V(0, 0, .0004), SNS + V(0, 0, .001), .0104, n=28), cyl(POST - V(0, 0, .0004), POST + V(0, 0, .001), .0062, n=28), cyl(TAB - V(0, 0, .0004), TAB + V(0, 0, .001), .0076, n=28), cyl(HO1 - HOD * .0010, HO1 + HOD * .001, .02, n=48)]
 bright, rough = split(wo, U(sk))
 nip_ = turn(beads(.0035, .0230, (.0195,), .0009), W(CX_, .3965, .4030), (0, 1, 0), 28)

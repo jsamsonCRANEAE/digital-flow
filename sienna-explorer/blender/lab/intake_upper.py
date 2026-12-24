@@ -94,13 +94,13 @@ box_ -= U([cyl(TOPC(n) + V(0, 0, FZ - .02), TOPC(n) + V(0, 0, Z0 + .0060), TOPR,
           [cyl((*p, SEAT), (*p, SEAT + h), r, n=32) for p, r, h in zip(PLB, (.0126, .0091, .0091, .0126), (.020, .090, .090, .020))], [cyl((*p, PTOP), (*p, PTOP + .02), .0100, n=16) for p in POST], [cyl((*p, FZ - .02), (*p, SEAT + .01), .0054, n=28) for p in PLB], [turn([(0, SEAT - .0005), (.0054, SEAT - .0005), (.0060, SEAT + .0002), (0, SEAT + .0002)], (*p, 0), n=28) for p in PLB],
           taper(.0004), cyl((TX_, TY_ - .01, TZ_), (TX_, TY_ + .010, TZ_), BR, n=72), turn([(0, -.0002), (BR + .0007, -.0002), (BR, .0006), (0, .0006)], (TX_, TY_, TZ_), (0, 1, 0), 72))
 SM = (SMALL[0] + .0036, *SMALL[1:])
-box_ -= U([put(taphole(.008, .0170, n=16), xf((TX_ + a * CO, TY_, TZ_ + e * CO), YN)) for a in (-1, 1) for e in (-1, 1)], [put(taphole(.006, .0150, n=14), xf((x, Y1, z), YP)) for x, z in STU], [put(taphole(.006, .0130, n=14), xf((*p, PTOP))) for p in POST], put(taphole(.008, .0150, n=14), xf(STAY, XP)), put(taphole(.010, .0190, n=14), xf(HANG, XP)),
-          [put(taphole(.006, .0060, n=14), xf((x + .0040, y, z), XP)) for x, y, z in (TANK, VSV)],
-          cyl((BOO[0] - .008, *BOO[1:]), (BOO[0] + .02, *BOO[1:]), .0060, n=28), cyl((BOO[0] - .0026, *BOO[1:]), (BOO[0] + .02, *BOO[1:]), .0075, n=28), cyl(V(*PCV) - DP * .014, V(*PCV) + DP * .02, .0055, n=28), cyl(V(*PCV) - DP * .0032, V(*PCV) + DP * .02, .0070, n=28), cyl((SMALL[0] - .008, *SMALL[1:]), (SMALL[0] + .02, *SMALL[1:]), .0018, n=16), cyl((SMALL[0] - .0026, *SMALL[1:]), (SMALL[0] + .02, *SMALL[1:]), .0028, n=18))
+TAP = U([stepped(xf((TX_ + a * CO, TY_, TZ_ + e * CO), YN), .008, .0170, n=16) for a in (-1, 1) for e in (-1, 1)], [stepped(xf((x, Y1, z), YP), .006, .0150) for x, z in STU], [stepped(xf((*p, PTOP)), .006, .0130) for p in POST], stepped(xf(STAY, XP), .008, .0150), stepped(xf(HANG, XP), .010, .0190),
+          [stepped(xf((x + .0040, y, z), XP), .006, .0060) for x, y, z in (TANK, VSV)])
+box_ -= U(cyl((BOO[0] - .008, *BOO[1:]), (BOO[0] + .02, *BOO[1:]), .0060, n=28), cyl((BOO[0] - .0026, *BOO[1:]), (BOO[0] + .02, *BOO[1:]), .0075, n=28), cyl(V(*PCV) - DP * .014, V(*PCV) + DP * .02, .0055, n=28), cyl(V(*PCV) - DP * .0032, V(*PCV) + DP * .02, .0070, n=28), cyl((SMALL[0] - .008, *SMALL[1:]), (SMALL[0] + .02, *SMALL[1:]), .0018, n=16), cyl((SMALL[0] - .0026, *SMALL[1:]), (SMALL[0] + .02, *SMALL[1:]), .0028, n=18))
 box_ -= U(cyl((BOO[0] + .0055, *BOO[1:]), (BOO[0] + .02, *BOO[1:]), .014, n=24), cyl(V(*PCV) + DP * .0040, V(*PCV) + DP * .02, .013, n=24), cyl(SM, (SMALL[0] + .02, *SMALL[1:]), .008, n=20), cyl(STAY, STAY + V(.01, 0, 0), .0125, n=24), cyl(HANG, HANG + V(.01, 0, 0), .0145, n=24), [cyl((x + .0040, y, z), (x + .02, y, z), .0095, n=24) for x, y, z in (TANK, VSV)])
 skin = [box((XC, CM, Z0), (.12, .42, .0010)), box((TX_, TY_, TZ_), (.1, .0010, .1)), box((CX, Y1, CZ), (.14, .0010, .1)), taper(.0007)]
 skin += [cyl((*p, SEAT - .0004), (*p, SEAT + .001), .0090, n=24) for p in PLB] + [box((*p, PTOP), (.0116, .0116, .0008)) for p in POST] + [cyl(STAY - V(.0004, 0, 0), STAY + V(.001, 0, 0), .0094, n=24), cyl(HANG - V(.0004, 0, 0), HANG + V(.001, 0, 0), .0116, n=28)] + [cyl((x + .0036, y, z), (x + .0050, y, z), .0073, n=24) for x, y, z in (TANK, VSV)]
-box_ = EN.thin(box_, int(box_.num_tri() * .72))                                     # before it is divided into its two finishes: thinned one by one, they would no longer meet
+box_ = EN.thin(box_, int(box_.num_tri() * .82)) - TAP                                     # before it is divided into its two finishes: thinned one by one, they would no longer meet
 bright, rough = split(box_, U(skin))
 TP = xf((CX, .1340, CZ))
 UPP = V(0, 0, .110)
@@ -116,7 +116,7 @@ TG = xf((XC, CM, FZ))
 L('plenum_gasket', 'Plenum gasket', 'intake_upper', own([((gs - bd).extrude(GT * .6).translate([0, 0, FZ + GT * .2]).simplify(5e-5), 'steel'), (bd.extrude(GT).translate([0, 0, FZ]), 'rubber')], TG), [TG], out=(0, 0, .035), src='der', fn='Seals the six round openings between plenum and lower manifold. Always fitted new.',
   note='Six round holes in a zigzag row, scaled from RM915E 14-203; its look follows RM915E 14-154. Thickness by eye.')
 pb = screwbolt(.010, .0290, threaded=.0230, head='stud', n=20) + (turn([(0, 0), (.0086, 0), (.0088, .0004), (.0088, .0016), (.0082, .0024), (.0080, .0092), (.0074, .0098), (0, .0098)], n=48) - cyl((0, 0, .0030), (0, 0, .02), .008 / math.sqrt(3), n=6) - turn([(0, .0094), (.0046, .0094), (.0051, .0100), (0, .0100)], n=24))
-L('plenum_bolt', 'Plenum bolt', 'intake_upper', [(pb, 'dark_steel')], [xf((*PLB[i], SEAT)) for i in (1, 2)], out=(0, 0, .245), thread=(.010, .00125, .0150), fn='Two of the four fastenings of the plenum.', note='Published: two bolts with an 8 mm hex key, 43 N·m (RM915E 14-144, 14-149). Places scaled from RM915E 14-203. Thread size and length by eye.')
+L('plenum_bolt', 'Plenum bolt', 'intake_upper', [(pb, 'dark_steel')], [xf((*PLB[i], SEAT)) for i in (1, 2)], out=(0, 0, .245), thread=(.010, .00125, .0150), fits='intake_manifold', fn='Two of the four fastenings of the plenum.', note='Published: two bolts with an 8 mm hex key, 43 N·m (RM915E 14-144, 14-149). Places scaled from RM915E 14-203. Thread size and length by eye.')
 L('plenum_nut', 'Plenum nut', 'intake_upper', [(hexnut(.010, af=.014, h=.0090, n=22), 'dark_steel')], [xf((*PLB[i], SEAT)) for i in (0, 3)], out=(0, 0, .245), thread=(.010, .00125, .0090), fn='The other two fastenings are nuts on studs in the lower manifold.', note='Published: two nuts, 43 N·m (RM915E 14-149). Size by eye.')
 
 # press-in nipples
@@ -145,7 +145,7 @@ fr = fr.trim_by_plane([0, 0, -1], -(TH + .0080)) - (box((0, 0, -.0030), (.2, .2,
 flat_ = lambda p: xf(p, z=(1, 0, 0), x=(0, 0, 1))                                   # +z up, out of the closed flap's plane
 HOLE = lambda r: put(cyl((0, 0, -.02), (0, 0, .02), r, n=80), flat_((0, 0, FC)))
 fr -= U(HOLE(FR + .0004), cyl((0, 0, -.0850), (0, 0, .03), SR + .00006, n=32), turn([(0, TH + .0030), (.0068, TH + .0030), (.0068, TH + .0076), (.0073, TH + .0082), (0, TH + .0082)], n=32), [cyl((x, y, -.001), (x, y, .02), .0034, n=24) for x, y in SQ], [cyl((x, y, TH - .0004), (x, y, .03), .0078, n=24) for x, y in SQ],
-        [cyl((x, y, TH + .0040), (x, y, .03), .0064, n=20) for x, y in FEET], [put(taphole(.005, .0085, n=14), xf((x, y, TH + .0040))) for x, y in FEET], put(tapped(.0035, .0400, .0006, n=20), xf((.0200, *ADJ), z=(1, 0, 0), x=(0, 0, 1))))
+        [cyl((x, y, TH + .0040), (x, y, .03), .0064, n=20) for x, y in FEET], [stepped(xf((x, y, TH + .0040)), .005, .0085, TA) for x, y in FEET], stepped(xf((.0200, *ADJ), z=(1, 0, 0), x=(0, 0, 1)), .0035, .0400, TA, n=20, p=.0006))
 b1, r1 = split(fr, U([HOLE(FR + .0008), box((0, 0, -.0005), (.12, .14, .0010))], [cyl((x, y, TH - .0008), (x, y, TH + .001), .0076, n=24) for x, y in SQ], [cyl((x, y, TH + .0036), (x, y, TH + .005), .0054, n=20) for x, y in FEET]))
 OUTA = lambda y, *q: V(*(q or (0, 0, 0))) + V(0, y, 0)
 SLIDE = [V(0, .115, 0)]
@@ -159,12 +159,12 @@ TS = TA @ xf((0, 0, 0), RO)                                                     
 LZ = TH + .0084                                                                     # underside of the lever
 SF = U([box((s * .0052, 0, LZ + .0050), (.0044, .0100, .0100)) for s in (-1, 1)])   # two flats where the lever sits
 sh = turn([(0, -.0846), (.0034, -.0846), (SR, -.0840), (SR, LZ + .0022), (.0036, LZ + .0026), (0, LZ + .0026)], n=32) - box((.0050, 0, FC), (.0100, .0100, 2 * FR + .0010)) - SF
-sh -= U([cyl((-.006, 0, FC + s * .0165), (.006, 0, FC + s * .0165), .0013, n=14) for s in (-1, 1)])
+sh -= U([stepped(flat_((0, 0, FC + s * .0165)), .003, .0060, TS, p=.0005) for s in (-1, 1)])      # threaded right through
 L('acis_shaft', 'Flap shaft', 'intake_upper', [(sh, 'steel')], [TS], out=OUTA(.262), via=SLIDE, fits='acis_flap_screw', book='acis_valve', fn='Turns in the frame. The flap is screwed to its flat side.', note='By eye.')
-fl = put(turn([(0, 0), (FR - .0003, 0), (FR, .0003), (FR, .0013), (FR - .0003, .0016), (0, .0016)], n=80), flat_((0, 0, FC))) - U([cyl((-.006, 0, FC + s * .0165), (.006, 0, FC + s * .0165), .0017, n=16) for s in (-1, 1)])
+fl = put(turn([(0, 0), (FR - .0003, 0), (FR, .0003), (FR, .0013), (FR - .0003, .0016), (0, .0016)], n=80), flat_((0, 0, FC))) - U([cyl((-.006, 0, FC + s * .0165), (.006, 0, FC + s * .0165), .0017, n=16) + turn([(0, .0011), (.0017, .0011), (.0021, .0017), (0, .0017)], (0, 0, FC + s * .0165), (1, 0, 0), 16) for s in (-1, 1)])
 NF = RA @ RO @ V(1, 0, 0)                                                           # square to the open flap, away from the shaft
 L('acis_flap', 'Flap', 'intake_upper', [(fl, 'brass')], [TS], out=OUTA(.130) + V(0, 0, .055), via=SLIDE, book='acis_valve', fn='Closed, it makes the air path long for pull at low speed. Open, the path is short for high speed.', note='A round flap held by two screws: NCF209E EG-63. Size by eye.')
-L('acis_flap_screw', 'Flap screw', 'intake_upper', [(screwbolt(.003, .0052, pitch=.0005, threaded=.0046, head='pan', h=.0018, n=14), 'steel')], [TS @ flat_((.0016, 0, FC + s * .0165)) for s in (-1, 1)], out=OUTA(.130) + V(0, 0, .055) + NF * .020, via=SLIDE, thread=(.003, .0005, .0046), book='acis_valve', fn='Holds the flap on its shaft.', note='By eye.')
+L('acis_flap_screw', 'Flap screw', 'intake_upper', [(screwbolt(.003, .0052, pitch=.0005, threaded=.0046, head='pan', h=.0018, n=14), 'steel')], [TS @ flat_((.0016, 0, FC + s * .0165)) for s in (-1, 1)], out=OUTA(.130) + V(0, 0, .055) + NF * .020, via=SLIDE, thread=(.003, .0005, .0032), book='acis_valve', fn='Holds the flap on its shaft.', note='By eye.')
 sl = turn([(SR + .00006, TH + .0032), (.0067, TH + .0032), (.00685, TH + .0036), (.00685, TH + .0070), (.0050, TH + .0072), (.0046, TH + .0064), (SR + .00006, TH + .0056)], n=36)                                   # pressed into its bore
 L('acis_seal', 'Shaft seal', 'intake_upper', [(sl, 'rubber')], [TA], out=OUTA(.152), via=SLIDE, book='acis_valve', fn='Keeps outside air from leaking in along the shaft.', note='By eye.')
 LV, ZR = .0125, .0260                                                               # length of the lever, plane the rod moves in
@@ -175,7 +175,7 @@ lv += turn([(0, LZ), (.0030, LZ), (.0030, LZ + .0026), (.0020, LZ + .0034), (.00
 L('acis_lever', 'Flap lever', 'intake_upper', [(lv, 'steel')], [TA], out=OUTA(.290), via=SLIDE, book='acis_valve', fn='Riveted on the shaft. The actuator’s rod snaps on its ball.', note='By eye.')
 aj = U(thread(.0035, .0006, -.0165, 0, 18), hexnut(.0035, pitch=.0006, af=.0055, h=.0024, flange=False, n=12).translate([0, 0, -.0050]), turn([(0, -.0010), (.00175, -.0010), (.00175, 0), (0, 0)], n=14), cyl((0, 0, 0), (0, 0, .0030), .0055 / math.sqrt(3), n=6))
 L('acis_adjuster', 'Adjusting screw', 'intake_upper', [(aj, 'steel')], [TA @ xf((.0002, *ADJ), z=(1, 0, 0), x=(0, 0, 1))], out=OUTA(.130) + V(0, 0, .055), via=SLIDE, thread=(.0035, .0006, .012), book='acis_valve', fn='Sets where the flap stops. Set at the factory.', note='Toyota draws it on the plate (NCF209E EG-63) and says not to touch it (RM915E 13-4). Size by eye.')
-st = lambda d, a, b, n=20: U(thread(d, PITCH[round(d * 1000)], -a, -.0010, n), turn([(0, -.0015), (d * .42, -.0015), (d / 2, -.0005), (d / 2, .0030), (d * .42, .0040), (0, .0040)], n=n), thread(d, PITCH[round(d * 1000)], .0030, b, n))
+st = lambda d, a, b, n=20: U(thread(d, PITCH[round(d * 1000)], -a, -.0010, n), turn([(0, -.0015), (d * .395, -.0015), (d * .395, -.0003), (d / 2, .0004), (d / 2, .0030), (d * .42, .0040), (0, .0040)], n=n), thread(d, PITCH[round(d * 1000)], .0030, b, n))
 L('acis_stud', 'Flap valve stud', 'intake_upper', [(st(.006, .0130, .0180), 'steel')], [xf((x, Y1, z), YP) for x, z in STU], out=UPP + V(0, .035, 0), thread=(.006, .001, .013), fits='plenum', fn='Stays in the plenum.', note='The four stand 59 mm apart along the plate and 43 mm across it, scaled from three of Toyota’s pictures (RM915E 13-2, 13-4; NCF209E EG-63), which give 53 to 62 and 41 to 46. Size by eye.')
 L('acis_nut', 'Flap valve nut', 'intake_upper', [(hexnut(.006, af=.010, h=.0060, n=18), 'dark_steel')], [TA @ xf((x, y, TH - .0004)) for x, y in SQ], out=OUTA(.050), thread=(.006, .001, .0060), fn='Four nuts hold the flap valve.', note='Published: four nuts, 15 N·m (RM915E 13-4). Size by eye.')
 
@@ -316,7 +316,7 @@ lid -= put(U([box((.0400, y, -.0730), (.0200, .0045, .0450)) for y in (-.1203, .
 L('engine_cover', 'Engine cover', 'intake_upper', own([(lid, 'plastic')] + [(put(m, MV), t) for m, t in slim(skinc[1:], .75, 800)], TE), [TE], out=(0, 0, .330), src='pho', fits='cover_grommet', fn='Plastic lid over the front bank and the valley. It hides the wiring and quiets the injectors.', note='Outline, ribs, badge and lettering traced from the engine bay photo. It slopes with the front bank, as the cover in Toyota’s section of the 3.3 liter engine does (DR012N EG-2); the slope follows from the photo and the lean of the engine in the car, less 4 degrees so that it clears the valve cover. The two cups under its back edge are a guess. So is how far down its back lip goes, and how far back the two end pieces of its front lip reach: the photo does not show them.')
 gm = turn([(.0030, -.0094), (.0062, -.0100), (.0104, -.0100), (.0104, -.0085), (.0091, -.0082), (.0091, .0050), (.0084, .0058), (.0044, .0058), (.0046, .0036), (.0050, 0), (.0044, -.0028), (.0032, -.0044)], n=40)
 L('cover_grommet', 'Engine cover grommet', 'intake_upper', [(gm, 'rubber')], [xf((*p, GZ)) for p in POST], out=(0, 0, .265), fits='cover_stud', flex='cover_stud engine_cover', fn='Rubber cup that snaps over a ball and holds the back of the cover without rattling.', note='A guess. Toyota’s page for the 2002 Camry speaks of two hidden clips (RM915E 14-157); how the van’s cover is held at the back is not confirmed.')
-bs = U(thread(.006, .001, -.0110, -.0004, 16), turn([(0, -.0010), (.0030, -.0010), (.0030, 0), (0, 0)], n=16), cyl((0, 0, 0), (0, 0, .0050), .010 / math.sqrt(3), n=6), turn([(0, .0040), (.0048, .0040), (.0030, .0062), *((x, z + GZ - .0300 - PTOP) for x, z in ((.0028, .0262), (.0036, .0270), (.0046, .0288), (.0049, .0302), (.0046, .0322), (.0034, .0342), (.0020, .0350), (0, .0350)))], n=32))
+bs = U(thread(.006, .001, -.0110, -.0004, 16), turn([(0, -.0010), (.00237, -.0010), (.00237, -.0004), (.0028, 0), (0, 0)], n=16), cyl((0, 0, 0), (0, 0, .0050), .010 / math.sqrt(3), n=6), turn([(0, .0040), (.0048, .0040), (.0030, .0062), *((x, z + GZ - .0300 - PTOP) for x, z in ((.0028, .0262), (.0036, .0270), (.0046, .0288), (.0049, .0302), (.0046, .0322), (.0034, .0342), (.0020, .0350), (0, .0350)))], n=32))
 L('cover_stud', 'Engine cover ball stud', 'intake_upper', [(bs, 'steel')], [xf((*p, PTOP)) for p in POST], out=UPP + V(0, 0, .055), thread=(.006, .001, .011), fits='plenum', fn='Screwed into a post of the plenum. The cover snaps on it.', note='The two posts are in Toyota’s drawing of the plenum (NCF209E EG-63). That they carry the cover, and the ball, are a guess.')
 XM = np.column_stack([[0, 0, 1], [0, 1, 0], [-1, 0, 0]]).astype(float)              # +z toward the front of the van
 fronts = (.205, .066, -.110)
@@ -350,8 +350,8 @@ for p_ in PIECE.values():                                                       
     if p_['asm'] == 'intake_upper' and p_['book'] and '/' not in p_['book']:
         p_['book'] = 'intake_upper/' + p_['book']
 
-# These screws are turned about their own axis until their thread runs in step with the hole or stud they sit on, which belongs to another module.
-mesh_up(__name__, only='hanger_1_bolt stay_bolt plenum_nut')
+# Every screw and nut is turned about its own axis until its thread runs in step with its hole or stud.
+mesh_up(__name__)
 
 
 def moves(say=print):

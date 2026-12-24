@@ -123,13 +123,15 @@ def band(r, w=.0100, t=.0009, n=48):
     return m
 
 
-def taphole(d, deep, turns=5, n=14):
-    """Cutter for a tapped hole like kit.tapped, but only the first turns, the ones you can see into, get a real thread. Below them it is the drilled hole."""
-    p = PITCH[round(d * 1000)]
-    if deep < (turns + 1.5) * p:
-        return tapped(d, deep, n=n)
-    r = d / 2 - .5 * p
-    return tapped(d, turns * p, n=n) + turn([(0, -deep - d * .25), (r, -deep), (r, -turns * p + .001), (0, -turns * p + .001)], n=n)
+def stepped(T, d, deep, W=None, n=14, p=None):
+    """Cutter for a tapped hole in its place T, mouth at z = 0 with a chamfer: threaded all the way down, in step with every screw core.mesh_up turns. W: from T's frame to the van's."""
+    import core
+    p = p or PITCH[round(d * 1000)]
+    r = d / 2 - .6134 * p
+    m = kit.thread(d, p, -p * math.ceil(deep / p), .0006, n, inner=True).trim_by_plane([0, 0, 1], -deep)
+    m += turn([(0, -d * .06), (d * .5, -d * .06), (d * .57, .0004), (0, .0004)], n=n) + turn([(0, -deep - d * .25), (r, -deep), (r, -deep + .0004), (0, -deep + .0004)], n=n)
+    w = 1 / math.cos(math.pi / n)                             # the flats of the many-sided hole, not its corners, keep clear of the screw
+    return put(m.scale([w, w, 1]), core.in_step(np.asarray(T, float), p, np.eye(4) if W is None else W))
 
 
 # ---- the same shapes with fewer triangles --------------------------------------------------------------------------

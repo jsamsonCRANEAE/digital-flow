@@ -8,15 +8,15 @@ asm('ignition', 'Ignition coils and spark plugs', 'Each cylinder has its own coi
     note='Two banks of three. The rear three sit against the firewall, under the intake plenum. A spark plug is made in one and is never taken apart in service; it is opened here to show what is inside.')
 
 N = [1, 3, 5, 2, 4, 6]                                                              # copies in this order: rear bank from the timing end, then front bank
-SEAT, EAR = .2540, .3877                                                            # along the bore from the crank: plug seat in the head (the same as heads.PLUG), coil seat on the valve cover. The plugs stand T0 off the bore toward the exhaust side (NCF209E EG-50)
+SEAT, EAR = .2540, .3877                                                            # along the bore from the crank: plug seat in the head (the same as heads.PLUG), origin of the coil, 41.2 mm above the face of the head. The plugs stand T0 off the bore toward the exhaust side (NCF209E EG-50)
 GK = .0015                                                                          # crushed gasket
 Yv = V(0, 1, 0)
 up = lambda n, s, y=0.: xf(EN.bk(EN.bank_of(n), s, T0, CY[n] + y), z=EN.A(EN.bank_of(n)), x=Yv)      # +z out of the well, +x toward the timing end
 PLUG = [up(n, SEAT + GK) for n in N]
 COIL = [up(n, EAR) for n in N]
-EARX, POSTH = -.0290, .0200                                                         # bolt hole from the well's middle, toward the transmission; height of its post above the lip of the well
+EARX, POSTH = -.0290, .0200                                                         # bolt hole from the well's middle, toward the transmission; height of its post above EAR
 POSTS = {n: (EN.bk(EN.bank_of(n), EAR + POSTH, T0, CY[n] + EARX), EN.A(EN.bank_of(n))) for n in N}      # for the valve covers: top of each coil post (M6, 16 mm of thread) and its direction
-WELL = .0148                                                                        # for the valve covers: inner radius of the well's lip, at height EAR
+WELL, RIM = .0148, .0053                                                            # for the valve covers: inner radius of the well's lip, and its top above EAR, 46.5 mm above the face of the head (DR012N EG-2, three sections of the 3.3)
 TILT = math.radians(31)                                                             # the coil's socket points this much up from level
 CD = V(math.cos(TILT), 0, math.sin(TILT))                                           # the way the connector comes off
 P = xf((.0355, -.0077, .0360), z=CD, x=(-math.sin(TILT), 0, math.cos(TILT)))        # mouth of the socket, off the middle to one side
@@ -34,15 +34,16 @@ head = join(head, splate(rnd(-.0203, .0209, .0205, .0090), Z0_, ZF_, 'xy', .0007
 head = join(head, scyl((EARX, 0, POSTH), (EARX, 0, Z1_), .0082, e=.0006), splate([(EARX, -.0080), (-.0150, -.0090), (-.0150, .0090), (EARX, .0080)], POSTH, Z1_, 'xy', .0006), k=.0012)
 back_ = sbox((P @ [0, 0, -DEEP - .0100, 1])[:3], (T_ - .0006, W_ - .0006, .0130), .0020, P[:3, :3])                                 # the socket grows out of the box
 head = join(head, back_, k=.0008)
-head = join(head, scyl((0, 0, .0026), (0, 0, .0100), .0152, e=.0008), scyl((0, 0, -.0660), (0, 0, .0040), .01075, e=.0004), k=.0012)
+head = join(head, scyl((0, 0, -.0660), (0, 0, .0100), .01075, e=.0004), k=.0008)
 b_ = cast(head, h=.0008, tol=.0001)
 b_ = b_.trim_by_plane([0, 0, 1], -.0655) - cyl((EARX, 0, 0), (EARX, 0, .05), .0046, n=32) - turn([(0, -.0700), (.0043, -.0700), (.0043, -.0640), (0, -.0640)], n=36)
 b_ = b_ - (box((EARX, 0, Z1_ + .01), (.0200, .03, .02)))                             # the ear's top is flat, for the bolt
 b_ -= turn([(.01035, -.0066), (.0120, -.0068), (.0120, -.0056), (.01035, -.0058)], n=56)                                             # where the mould halves meet the sleeve
+collar = turn([(.0100, RIM + .0011), (.0149, RIM + .0011), (.0152, RIM + .0014), (.0152, ZF_ - .0040), (.0100, ZF_ - .0040)], n=64)                      # low step under the flange, on the seal
 tower = turn([(.0043, -.0758), (.0066, -.0758), (.0073, -.0750), (.0073, -.0716), (.0067, -.0710), (.0067, -.0668), (.0104, -.0668), (.0107, -.0665), (.01075, -.0655), (.0043, -.0655)], n=64)      # high-voltage tower the boot snaps over
 shell_, pins = socket_(4, W_, T_, back=.0060, deep=DEEP)
 clear = put(bar(rr(T_ + .0001, W_ + .0001, .0030), -DEEP - .0002, .02), P)
-body = U(b_ - clear, tower, put(shell_, P))
+body = U(b_, collar) - clear + U(tower, put(shell_, P))
 pot = ext(outline([(-.0120, -.0140), (.0060, -.0140), (.0060, .0140), (-.0120, .0140)], .0015), Z1_ - .0004, Z1_ + .0001, 'xy')       # resin the inside is cast in, flush with the top
 body -= pot
 sleeve = turn([(.01075, -.0592), (.0111, -.0592), (.0113, -.0588), (.0113, -.0068), (.01075, -.0068)], n=64) - box((-.0113, 0, -.0362), (.0040, .0011, .0500))
@@ -52,8 +53,8 @@ L('coil_body', 'Ignition coil', 'ignition', [(body, 'plastic'), (pot, 'black'), 
   fn='Two windings on an iron core, sealed in resin, with a small switching circuit in the head. When the engine computer cuts the current in the first winding, the second one makes the high voltage.',
   note='The head follows Toyota’s two sections through the 3.3 liter engine (DR012N EG-2): a box about 38 mm across and 32 mm tall on a square flange, the ear level with its top, the socket pointing up by about 30 degrees toward the timing belt. A picture of our own engine shows a head about as wide (RM915E 14-199); its height is not confirmed for the 3.0, and parts sellers disagree on whether both engines use the same coil. A side view of one front coil on the van settles it. Bolt hole 29 mm behind the well (NCF209E EG-49), four pins (EG-68). Stem 22.6 mm; the sections give 22 to 23. Everything else is by eye.')
 
-seal = turn([(.0110, .0026), (.0170, .0026), (.0176, .0020), (.0176, .0006), (.0170, 0), (.0150, 0), (.0144, -.0006), (.0146, -.0018), (.0142, -.0026), (.0145, -.0038), (.0140, -.0050), (.0131, -.0050), (.0127, -.0044), (.0127, .0019), (.0109, .0019), (.01078, .0021)], n=64)      # its groove goes over the end of the plug tube
-L('coil_seal', 'Coil seal', 'ignition', [(seal, 'rubber')], COIL, out=OUT['coil_seal'], via=[.170], fits='coil_body', fn='Closes the top of the plug well so water and dirt stay out.', note='By eye. Toyota draws a round step under the head but not the seal itself.')
+seal = turn([(.0110, RIM + .0011), (.0168, RIM + .0011), (.0170, RIM + .0009), (.0170, RIM + .0002), (.0168, RIM), (.0149, RIM), (.0144, RIM - .0006), (.0144, .0004), (.0147, -.0004), (.0147, -.0010), (.0142, -.0020), (.0145, -.0032), (.0140, -.0050), (.0131, -.0050), (.0127, -.0044), (.0127, .0017), (.0110, .0017)], n=64)      # flat ring on the rim of the well; its skirt reaches down and its groove goes over the end of the plug tube, 3.6 mm below the rim
+L('coil_seal', 'Coil seal', 'ignition', [(seal, 'rubber')], COIL, out=OUT['coil_seal'], via=[.170], fits='coil_body', fn='Closes the top of the plug well so water and dirt stay out.', note='By eye. Toyota draws a round step under the head but not the seal itself. The drawn seal lies on the rim of the well and reaches down over the end of the spark plug tube.')
 
 z = lambda s: s - .2519 + SEAT - EAR                                                # heights first drawn with the plug's seat at .2519
 boot = turn([(.0054, z(.2704)), (.0082, z(.2704)), (.0086, z(.2709)), (.0084, z(.2917)), (.0100, z(.2927)), (.0108, z(.2935)), (.0108, z(.3183)), (.0103, z(.3188)), (.0068, z(.3188)), (.0068, z(.3150)), (.0074, z(.3144)), (.0074, z(.3093)), (.0040, z(.3085)), (.0040, z(.3060)), (.0036, z(.3049)), (.0036, z(.2959)),

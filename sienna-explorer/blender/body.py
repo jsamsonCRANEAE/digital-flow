@@ -118,7 +118,7 @@ P('hood_prop', 'Hood support rod', 'Body', [(slim(rod, 460), 'steel'), (slim(U(g
 
 cover_f = ((band(-.006, .012) ^ bumper_f_zone) - ext(off(skin.level(0).slice(.30), -.10), 0, .32, 'xy') - frontv(INTAKE, *FX, .015) - both(frontv(FOG, *FX, .015)))
 grid = U([box((-.9, 0, z), (1, 2, .008)) for z in (.322, .345, .366)], [box((-.9, y, .345), (1, .010, .2)) for y in np.linspace(-.48, .48, 9)])
-plate_f = rbox((-.957, 0, .458), (.012, .320, .092), .003)
+plate_f = rbox((-.9506, 0, .458), (.012, .320, .092), .003)                            # flat pad for the plate; its face ends the van's published length of 4,930
 P('bumper_f', 'Front bumper cover', 'Body', [(cover_f, 'tan'), (band(.014, .024) ^ frontv(INTAKE, *FX, .015, .01) ^ grid, 'black'), (plate_f, 'tan')],
   ex=(-1.35, 0, 0), src='der', fn='Flexible outer skin. It shapes the airflow; the metal bar behind it takes the load.', note='Overall length matches the published figure; shape and color follow the owner’s reference photo.')
 def beam(front, back, z0, z1, wall=.0026):
