@@ -2,14 +2,14 @@
  "what": "Where the finished engine of the engine bench sits in the van. The bench draws it upright around its crankshaft; this turns and moves it into the engine bay.",
  "bench_crank": [-0.107, 0.0, 0.470],
  "lean_deg": 15.8,
- "move": [-0.053, 0.024, -0.036],
+ "move": [-0.053, -0.002, -0.036],
  "how": "Van meters: x to the rear, y to the passenger side, z up, zero on the floor under the front axle. First turn about the crankshaft (an axis along y through bench_crank) by lean_deg so that the top goes to the rear, then add move.",
- "result": "Crankshaft 160 mm in front of the front axle and 434 mm above the floor, engine 24 mm further to the passenger side than on the bench.",
+ "result": "Crankshaft 160 mm in front of the front axle and 434 mm above the floor, engine 2 mm further to the driver side than on the bench.",
  "why": [
   {"what": "Lean 15.8 degrees, +/-1", "src": "RM915E 14-141, a square front view of the engine as it sits in the car, measured twice (Camry 2002, same engine)"},
   {"what": "Front to rear -53 mm, +/-16", "src": "The right driveshaft has to pass between the oil pan with its mount and the rear converter: 150 to 180 mm behind the crankshaft. The engine bay photo (another Sienna with this engine) agrees"},
-  {"what": "Sideways +24 mm, +/-13", "src": "The engine bay photo: nuts and ports of the front manifold, filler neck, alternator, dipstick"},
-  {"what": "Height -36 mm, +/-25", "src": "Three limits that agree: the engine bay photo with radiator, battery and engine cover all under the closed hood (best near -35 to -55 mm); the driveshaft at wheel height in the middle of its free lane, 100 mm below the crankshaft; 38 mm of air between engine cover and hood"}
+  {"what": "Sideways -2 mm, +/-8", "src": "The engine bay photo, of another Sienna with this engine, with the camera of data/photo/bay_camera.json. One camera fits the body (windshield corners, hood seal, wiper shafts, front support, radiator) and the engine (manifold nuts, cover bolts, emblem, oil cap) only when the engine stands here; the fit itself is good to 3 mm, the rest is for the body's own shape. Agrees with it: the crank pulley then has the room to the right frame rail that it needs to come off. An earlier camera gave +24 mm"},
+  {"what": "Height -36 mm, +/-25", "src": "Three limits that agree: the engine bay photo with radiator, battery and engine cover all under the closed hood (the camera of data/photo/bay_camera.json gives -42 +/-5 mm; 6 mm are not worth moving everything); the driveshaft at wheel height in the middle of its free lane, 100 mm below the crankshaft; 38 mm of air between engine cover and hood. One doubt stays: the differential in Toyota's A541E book stands 186 mm behind and 80 mm below the crankshaft (scaled from the drawings, 40-5 and 40-20). With this pose the inner ends of the driveshafts lie about 20 mm above the middle of the wheels, so the shafts fall 3 degrees outward; by that the engine could sit up to 19 mm lower. The photo's camera asks for 6 +/-5 mm lower. The pose stays until a better source is found"}
  ],
  "not_fitted": ["hanger_2", "hanger_2_bolt"],
  "not_fitted_why": "Lifting hook No. 2 (hanger_2) is a workshop part: Toyota installs it once the engine is out, to hang it on the hoist (RM915E 14-162 e, RM1087E 14-29). The heat shield of the Camry is not on the engine bench: the engine bay photo, of another Sienna with this engine, shows the front manifold bare and without its tabs. A look at the owner's engine settles it.",

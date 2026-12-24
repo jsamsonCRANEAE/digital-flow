@@ -19,6 +19,7 @@ LEAN = POSE['lean_deg']
 JOINT = .0200 - .067 + POSE['move'][1]                                               # face between block and gearbox: REAR in lab/core.py, whose y starts 67 mm toward the driver side
 DX, DZ = .008, .334                                                                  # differential
 SINK = float(CRANK[2]) - .454                                                        # the mounts and the front frame were drawn for a crankshaft at .454; they follow the engine by this much
+SLIP = float(POSE['move'][1]) - .024                                                  # and with the engine 24 mm to the passenger side of where the bench has it; what hangs on it goes sideways by this much
 
 # ---- helpers ----------------------------------------------------------------------------------------------------
 disc = lambda r, c=(0, 0), n=24: CS.circle(r, n).translate([float(c[0]), float(c[1])])
@@ -107,7 +108,7 @@ DOWEL = [of_(*p) for p in ((-.1685, .0173), (.0488, .1608))]
 BELL = [of_(x * .001, z * .001) for x, z in ((169, -74), (169, -54), (161, -46), (159, -38), (160, 6), (156, 36), (150, 56), (150, 79), (155, 90), (149, 102), (148, 110), (139, 120), (127, 119), (95, 146), (94, 160), (86, 168), (55, 168), (38, 170), (13, 174), (6, 183), (-14, 182), (-29, 188), (-42, 179), (-64, 174), (-88, 161), (-108, 166), (-130, 166),
                                                  (-153, 154), (-167, 136), (-167, 88), (-171, 78), (-168, 68), (-183, -9), (-173, -24), (-173, -48), (-163, -74))]
 SA, SM, eyes, SFACE = of_(-.1776, .0103), of_(-.2124, .0619), [of_(-.1392, .0538), of_(-.2051, -.0385)], -.0883      # SFACE: the starter's mounting face
-OWN, BACK = [0, 1, 2, 3, 5, 7], {4: .0127, 6: .0110}                               # six bolts go in from the gearbox; two only fit from the engine: one hides behind the differential, one lies in the starter's pocket. y of their heads on the block's flange, in the van
+OWN, BACK = [0, 1, 2, 3, 5, 7], {4: JOINT + .0357, 6: JOINT + .0340}                               # six bolts go in from the gearbox; two only fit from the engine: one hides behind the differential, one lies in the starter's pocket. y of their heads on the block's flange, in the van
 SEAT = -.0275                                                                         # the bolt heads sit behind the ring gear: only there is room for them this close to it
 LUG = [of_(-.0722, -.1524), of_(.0792, -.1484)]                                       # the two bolts through the oil pan's legs, as in lab/oil.py (RM836U 40-26 shows this joint face-on twice, good to about 4 mm) but 0.4 mm further out, within the play of the pan's holes: the threads keep a wall to the bell
 PANW = [of_(x * .001, z * .001) for x, z in ((-164, -50), (-163, -70), (-156, -83), (-149, -95), (-138, -110), (-118, -130), (-100, -146), (-88, -156), (-80, -163), (-70, -166.5), (-61, -163), (-54, -154), (-48, -142), (-47, -105),
@@ -339,7 +340,7 @@ E('mount_left', 'Engine mount, gearbox side', [(lb, 'alu_rough'), (U(can[0][0], 
   seats={0: [(*LMC, LTOP + .0120)], 1: [(q[0], YE - .0100, q[1]) for q in (at_e(*b) for b in BM)], 2: [(*(LMC + q), .2554 + SINK) for q in LEG]})
 
 # front: a cast ear on the bell housing sits on a can that two bent feet hold behind the front cross member
-FMC, FTOP, XB = V(-.458, -.047), .398 + SINK, .2990 + SINK                                           # middle and top of the can, top of the cross member (chassis.py)
+FMC, FTOP, XB = V(-.458, FY_(-.016)), .398 + SINK, .2990 + SINK                                           # middle and top of the can, top of the cross member (chassis.py)
 XF, fb = FX + float(MOVE[0]), [(FY_(y), CZ + z) for y, z in FM]
 fa = join(splate(big(CS.batch_hull([disc(.0125, p) for p in fb])), XF - .0100, XF, 'yz', .0015), splate(big(CS.batch_hull([disc(.0230, FMC), CS.square((.004, .058), True).translate((XF - .0060, FY_(-.028)))])), FTOP, FTOP + .0110, 'xy', .002), k=.004)
 fa = join(fa, [splate([(XF - .003, FTOP + .008), (XF - .003, FTOP + .034), (XF - .0140, FTOP + .034), (FMC[0] + .034, FTOP + .014), (FMC[0] + .034, FTOP + .005)], y - .0035, y + .0035, 'xz', .0012) for y in (FY_(-.050), FY_(-.006))], splate([(XF - .003, FTOP + .008), (XF - .003, FTOP - .018), (FMC[0] + .052, FTOP + .008)], FY_(-.0280) - .0040, FY_(-.0280) + .0040, 'xz', .0012), scyl((*FMC, FTOP), (*FMC, FTOP + .0130), .0180), k=.005)
@@ -377,20 +378,21 @@ def low_mount(c, seats, foot_z):
 
 
 XR = RX + float(MOVE[0])
-low_b, at_b = low_mount((.108, -.0445, .3015), [(XR + .0100, FY_(y), CZ + z) for y, z in RM], .2620)
+RMY = FY_(-.0135)                                                                     # middle of the rear mount, y
+low_b, at_b = low_mount((.108, RMY, .3015), [(XR + .0100, FY_(y), CZ + z) for y, z in RM], .2620)
 E('mount_rear', 'Engine mount, rear', low_b, (.36, 0, -.24), fn='Controls how far the engine rocks under power.',
   note='Doubtful. Toyota’s mount picture for this engine in the Camry (RM915E 14-152) shows none here; the later 3.3 liter engine has one (DR012N EG-33). It stays until someone looks under a 1998 to 2003 Sienna. Place and shape are estimated.', seats=at_b)
 
 # link at the timing end: a stay on the bench's upper mount bracket, a pressed bracket on it, and a bar with a rubber bush in each eye out to the body
-a_, b_ = V(-.004, .418, .842 + SINK), V(.030, .520, .826)
-STY, stb = .4476, [V(-.1480, .6003), V(-.1200, .5890)]                                 # front of the bench's bracket, and the stay's two bolts
+a_, b_ = V(-.004, .418 + SLIP, .842 + SINK), V(.030, .520, .826)
+STY, stb = .4476 + SLIP, [V(-.1480, .6003), V(-.1200, .5890)]                                 # front of the bench's bracket, and the stay's two bolts
 rod_d = (b_ - a_) / np.linalg.norm(b_ - a_)
 rod = join([scyl(c - [0, 0, .0120], c + [0, 0, .0120], .0190) for c in (a_, b_)], srod(a_ + rod_d * .014, b_ - rod_d * .014, .0075), [srod(a_ + rod_d * .016 + V(s * .0110, 0, 0), b_ - rod_d * .016 + V(s * .0110, 0, 0), .0040) for s in (-1, 1)], k=.004)
 rod = thin(cast(rod, .0018, .0003), 1500) - U([cyl(c - [0, 0, .03], c + [0, 0, .03], .0152, n=36) for c in (a_, b_)])
-tb = [V(-.0830, .4360), V(-.0470, .4400)]                                             # bolts of the pressed bracket
-sy = join(splate([(-.1660, .5960), (-.1080, .5720), (-.0960, .6040), (-.0380, .7950), (-.0380, .8168), (-.0980, .8168), (-.1040, .7700), (-.1540, .6240)], STY, STY + .0100, 'xz', .002, 0), splate([(-.0980, .4270), (-.0380, .4270), (-.0380, .4540), (-.0980, .4540)], .8050, .8168, 'xy', .002), k=.004)
+tb = [V(-.0830, .4360 + SLIP), V(-.0470, .4400 + SLIP)]                                # bolts of the pressed bracket
+sy = join(splate([(-.1660, .5960), (-.1080, .5720), (-.0960, .6040), (-.0380, .7950), (-.0380, .8168), (-.0980, .8168), (-.1040, .7700), (-.1540, .6240)], STY, STY + .0100, 'xz', .002, 0), splate([(x, y + SLIP) for x, y in ((-.0980, .4270), (-.0380, .4270), (-.0380, .4540), (-.0980, .4540))], .8050, .8168, 'xy', .002), k=.004)
 sy = join(sy, [srod(p, q, .0050) for p, q in (((-.1560, STY + .010, .6080), (-.0930, STY + .010, .8060)), ((-.1040, STY + .010, .5880), (-.0430, STY + .010, .8060)))], k=.004)
-sy = thin(cast(sy, .0020, .0003), 1600) - U(box((0, STY - .1, .60), (2, .2, .33)), box((0, 0, .8168 + .05), (2, 2, .1)), [cyl((p[0], .40, p[1]), (p[0], .50, p[1]), .0053, n=20) for p in stb], [cyl((p[0], STY + .0100, p[1]), (p[0], .50, p[1]), .0118, n=24) for p in stb], [cyl((*p, .79), (*p, .83), .0042, n=16) for p in tb])
+sy = thin(cast(sy, .0020, .0003), 1600) - U(box((0, STY - .1, .60), (2, .2, .33)), box((0, 0, .8168 + .05), (2, 2, .1)), [cyl((p[0], STY - .05, p[1]), (p[0], STY + .05, p[1]), .0053, n=20) for p in stb], [cyl((p[0], STY + .0100, p[1]), (p[0], STY + .05, p[1]), .0118, n=24) for p in stb], [cyl((*p, .79), (*p, .83), .0042, n=16) for p in tb])
 sy = sy.translate([0, 0, SINK])
 br = plan(CS.batch_hull([disc(.0210, a_[:2], 36), *[disc(.0110, p) for p in tb]]), .8170, .8210) + rev([(0, .8180), (.0120, .8210), (.0100, .8270), (0, .8270)], (*a_[:2], 0), n=28)
 br -= U([cyl((*p, .80), (*p, .83), .0053, n=20) for p in tb], cyl((*a_[:2], .80), (*a_[:2], .83), .0052, n=20))
@@ -408,7 +410,7 @@ E('control_rod', 'Upper engine stay and link', [(rod, 'rust'), (sy, 'alu_rough')
 RAKE = np.column_stack([[0, 1, 0], [LS, 0, LC], [LC, 0, -LS]])                          # y, up along the engine, away from the block
 put_b = lambda m: place(m, CRANK * [1, 0, 1] + [0, JOINT - .0200, 0], RAKE)              # numbers as in lab/core.py: its y of the joint is .0200
 BF, BO, BT = .1345, [(.328, -.047), (.212, .035), (.184, -.047)], (.0055, .0110, .0110)                      # the bosses' face, distance from the crankshaft; holes
-SB_Y = (.2260, .2500)                                                                   # the ring, along the shaft
+SB_Y = (.2260 + SLIP, .2500 + SLIP)                                                     # the ring, along the shaft
 face_b = [(.3438, -.038), (.3438, -.0596), (.3373, -.0644), (.1919, -.0586), (.174, -.048), (.1683, -.038), (.1704, -.0288), (.2098, -.0206), (.2148, -.0076), (.2098, -.0028), (.1919, 0), (.1826, .017), (.194, .022), (.194, .050), (.206, .053), (.2170, .0520), (.2170, .0690), (.2235, .0780), (.2380, .0780), (.2440, .0690), (.2440, .0450), (.303, .027), (.3173, .022), (.3173, -.025)]
 sb = join(splate(face_b, BF + .0040, BF + .0110, 'xy', .0015, 0), [scyl((*p, BF - .0010), (*p, BF + t), .0115) for p, t in zip(BO, BT)], k=.004)
 ring_y = [q - (JOINT - .0200) for q in SB_Y]
@@ -420,7 +422,7 @@ snap_y = SB_Y[1] - .0030
 sb = sb + U(cyl((DX, sum(SB_Y) / 2 + .001, DZ - .036), (DX, sum(SB_Y) / 2 + .001, DZ - .0480), .0095, n=28))
 Yc = lambda y0, y1, r, n=56: cyl((DX, y0, DZ), (DX, y1, DZ), r, n=n)
 sb -= U(Yc(SB_Y[0] - .02, SB_Y[1] + .02, .0325), Yc(SB_Y[0] + .0035, SB_Y[1] + .02, .0360), Yc(snap_y - .0009, snap_y + .0009, .0382), cyl((DX, sum(SB_Y) / 2 + .001, DZ - .060), (DX, sum(SB_Y) / 2 + .001, DZ - .030), .0040, n=16),
-        rev([(0, SB_Y[1]), (.0445, SB_Y[1]), (.0445, .2950), (.0365, .3120), (.0300, .3300), (.0300, .36), (0, .36)], (DX, 0, DZ), (0, 1, 0), 56), Yc(SB_Y[0] - .04, SB_Y[0], .0445))
+        rev([(0, 0), (.0445, 0), (.0445, .0450), (.0365, .0620), (.0300, .0800), (.0300, .1100), (0, .1100)], (DX, SB_Y[1], DZ), (0, 1, 0), 56), Yc(SB_Y[0] - .04, SB_Y[0], .0445))
 sb -= put_b(U([cyl((*p, 0), (*p, .3), .0053, n=20) for p in BO], [cyl((*p, BF + t), (*p, .3), .0125, n=28) for p, t in zip(BO, BT)], cyl((.2306, .0695, 0), (.2306, .0695, .3), .0045, n=18), [cyl((y, .0028, 0), (y, .0028, .3), .0026, n=14) for y in (.201, .321)], cyl((.2634, -.0400, 0), (.2634, -.0400, BF + .0065), .0115, n=24), box((.25, 0, BF - .05), (.4, .4, .1))))
 clip_ = (Yc(snap_y - .0007, snap_y + .0007, .0378) - Yc(snap_y - .01, snap_y + .01, .0335)) - box((DX, snap_y, DZ - .0360), (.0140, .01, .0100))
 bs = [CRANK * [1, 0, 1] + [0, JOINT - .0200, 0] + RAKE @ V(*p, BF + t) for p, t in zip(BO, BT)]

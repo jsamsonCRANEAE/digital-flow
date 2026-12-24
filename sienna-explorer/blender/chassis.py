@@ -2,7 +2,7 @@
 from registry import *
 from cast import *
 from hardware import *
-from gearbox import DX, DZ, LEG, LMC, SINK
+from gearbox import DX, DZ, FMC, LEG, LMC, RMY, SINK, SLIP
 from engine_van import outlet, port as eport
 
 TRF, TRR, WB = 1.565 / 2, 1.610 / 2, 2.900    # published track widths and wheelbase
@@ -366,7 +366,7 @@ LR('tie_rod', 'Tie rod and boot', S_, [(U(tboot, ruff(TE - V(0, 0, .0105), TE - 
 beam = lambda *n: [M.batch_hull([rbox(c, s, .009, 6) for c, s in q]) for q in zip(n[:-1], n[1:])]
 fr0, rr0, h_ = .272 + SINK, .26175, .0495                                                   # front and rear cross member. The front one and the side rails go up and down with the engine, the rear one carries the steering rack and stays
 PADZ = .25865 + SINK                                                                                 # top of the sheet the two big engine mounts stand on
-R_NUT = [(-.1036, .4194), (-.0172, .4354), (-.0593, .4872)]                                    # studs of the bench's right mount; the left ones come from gearbox.py
+R_NUT = [(x, y + SLIP) for x, y in ((-.1036, .4194), (-.0172, .4354), (-.0593, .4872))]          # studs of the bench's right mount; the left ones come from gearbox.py
 
 
 def rail_side(pad, pocket, nuts):
@@ -385,13 +385,13 @@ def rail_side(pad, pocket, nuts):
 
 PAD_R = [(-.1240, .4995), (-.1240, .4280), (-.1190, .4110), (-.1100, .4055), (-.0980, .4005), (-.0420, .4005), (.0010, .4120), (.0010, .5070), (-.0060, .5125), (-.1160, .5125)]
 POCK_R = [(-.1200, .4950), (-.1200, .4300), (-.1100, .4100), (-.0980, .4045), (-.0420, .4045), (-.0020, .4150), (-.0020, .5040), (-.0080, .5085), (-.1130, .5085)]
-shove = lambda pts, dx, dy: [(x + dx, y + dy * (y > .43)) for x, y in pts]
-sfr = rail_side(PAD_R, POCK_R, R_NUT), mirror(rail_side(shove(PAD_R, -.0160, .0030), shove(POCK_R, -.0160, .0030), [(x, -y) for x, y in (LMC + q for q in LEG)]))
+shove = lambda pts, dx, di, do: [(x + dx, y + (do if y > .43 else di)) for x, y in pts]            # di: the pad's inner edge, do: its outer one
+sfr = rail_side(shove(PAD_R, 0, SLIP, 0), shove(POCK_R, 0, SLIP, 0), R_NUT), mirror(rail_side(shove(PAD_R, -.0160, 0, .0030), shove(POCK_R, -.0160, 0, .0030), [(x, -y) for x, y in (LMC + q for q in LEG)]))
 post = lambda y: rbox((.1730, y, .3180), (.0230, .046, .150), .005, 6) - box((.1650, y, .3300), (.0230, .0390, .1200)) - U([cyl((.15, y, z), (.21, y, z), .0050, n=10) for z in (.3035, .3865)])
-sf = U(sfr, post(.280), post(-.262), rbox((.143, -.0445, .2510), (.150, .066, .022), .005, 6))
+sf = U(sfr, post(.280), post(-.262), rbox((.143, RMY, .2510), (.150, .066, .022), .005, 6))
 ovals = [M.batch_hull([cyl((x, y + w, .1), (x, y + w, .4), r, n=10), cyl((x, y - w, .1), (x, y - w, .4), r, n=10)]) for x, y, w, r in ((-.545, 0, .030, .014), (-.545, .200, .030, .014), (-.545, -.200, .030, .014), (.265, .150, .035, .018), (.265, -.150, .035, .018))]
 ovals += [cyl((x, s * y, .1), (x, s * y, .4), .0100, n=10) for s in q2 for x, y in ((-.470, .4595), (-.260, .4745), (.060, .3350))]
-sf -= U(ovals, [cyl((-.5420, -.047 + q * .064, fr0 + .008), (-.5420, -.047 + q * .064, fr0 + .05), .0042, n=14) for q in q2], [cyl((.162, -.0445 + q * .014, .2500), (.162, -.0445 + q * .014, .28), .0042, n=14) for q in q2], [cyl((.285 + q * .0345, s * .330, .2), (.285 + q * .0345, s * .330, .4), .0039, n=12) for q in q2 for s in q2])
+sf -= U(ovals, [cyl((-.5420, FMC[1] + q * .064, fr0 + .008), (-.5420, FMC[1] + q * .064, fr0 + .05), .0042, n=14) for q in q2], [cyl((.162, RMY + q * .014, .2500), (.162, RMY + q * .014, .28), .0042, n=14) for q in q2], [cyl((.285 + q * .0345, s * .330, .2), (.285 + q * .0345, s * .330, .4), .0039, n=12) for q in q2 for s in q2])
 bm = [(-.545, .462, .2450 + SINK), (.145, .446, .2480)]
 sleeve = lambda p, h: (turn([(0, -.0030), (.0220, -.0030), (.0220, 0), (.0120, 0), (.0120, h - .0030), (.0260, h - .0030), (.0260, h), (0, h)], p, n=12))
 P('subframe', 'Front subframe', S_, [(sf.simplify(.0002), 'dark_steel'), (both(U([sleeve(p, .4115 - p[2]) for p in bm])), 'steel'), (both(U([turn([(.0115, a), (.0250, a), (.0275, a + .012), (.0275, a + .035), (.0240, a + .046), (.0115, a + .046)], p, n=12) for p, a in zip(bm, (.0530, .0310))])), 'rubber')], ex=(-.10, 0, -.13), fn='Cradle that carries the engine mounts, steering rack and control arms.', note='Toyota’s Camry picture (RM915E 14-152) shows this cradle with a mount on each side rail and one on the front cross member. The side rails go round the oil pan here; sections and outline are estimated on this model’s own mounting points.',
@@ -401,7 +401,7 @@ P('subframe', 'Front subframe', S_, [(sf.simplify(.0002), 'dark_steel'), (both(U
 three = lambda c, r, d: CS.batch_boolean([CS.circle(c, 40)] + [CS.circle(r, 20).translate([d * math.cos(a), d * math.sin(a)]) for a in (0, 2 * math.pi / 3, 4 * math.pi / 3)], m3.OpType.Add)
 lobes, track = three(.0288, .0120, .0245), three(.0225, .0088, .0245)                          # inner joint: housing outline, and the three tracks its rollers run in
 along = lambda cs, a, b: ext(cs, a, b, 'xz').translate([DX, 0, DZ])
-YR, YL = .2900, .3520                                                                          # where the two inner joints' housings end
+YR, YL = .2900 + SLIP, .3520                                                                          # where the two inner joints' housings end
 inner = lambda y0, y1: U(turn([(0, y0), (.0215, y0), (.0310, y0 + .0060), (.0310, y0 + .0090), (0, y0 + .0090)], (DX, 0, DZ), Y, 40), along(lobes, y0 + .0050, y1)) - along(track, y0 + .0110, y1 + .01)
 tripod = lambda y: U(cyl((DX, y - .0100, DZ), (DX, y + .0100, DZ), .0160, n=28), [place(M.sphere(.0085, 20) ^ box((0, 0, 0), (.0110, .03, .03)), V(DX + .0245 * math.cos(a), y, DZ + .0245 * math.sin(a)), rot('y', -math.degrees(a))) + cyl((DX, y, DZ), (DX + .0280 * math.cos(a), y, DZ + .0280 * math.sin(a)), .0055, n=14) for a in (0, 2 * math.pi / 3, 4 * math.pi / 3)])
 for sd_, s, ye in (('r', 1, YR), ('l', -1, YL)):
@@ -417,11 +417,11 @@ for sd_, s, ye in (('r', 1, YR), ('l', -1, YL)):
     P(f'axle_{sd_}', f'CV axle, {"right" if s > 0 else "left"}', 'Transmission', [(m if s > 0 else mirror(m), t) for m, t in g], ex=(.0, .62 * s, -.12), tag='spin', fn='Joints at both ends pass power to a wheel that is steering and bouncing at the same time.',
       note='Three rollers in the inner joint, six balls in the outer one. Lengths follow from where gearbox and hub stand in this model.' + (' It passes about 5 mm behind the right engine mount, whose own shape is good to about 10.' if s > 0 else ' Toyota draws a rubber damper on this shaft.'), seats={0: [(0, s * (TRF + NUT), WZ)]})
 # the right joint's housing and the long stub are one forging (RM915E 30-10). A ball bearing in shaft_bracket (gearbox.py) carries it beside the engine
-race = lambda *g: U([turn(q, (DX, 0, DZ), Y, 48) for q in g])
+race = lambda *g: U([turn(q, (DX, SLIP, DZ), Y, 48) for q in g])
 P('inter_shaft', 'Intermediate shaft', 'Transmission', [
-    (U(turn([(0, -.1840), (.0122, -.1840), (.0122, -.1690), (.0130, -.1670), (.0130, .2060), (.0170, .2100), (.0170, .2284), (.0205, .2284), (.0205, .2298), (.0170, .2298), (.0170, .2458), (.0215, .2462), (.0215, .2500), (0, .2500)], (DX, 0, DZ), Y, 40), star(.0122, .0140, 24, -.1830, -.1690).translate([DX, 0, DZ]), inner(.2490, YR),
+    (U(turn([(0, -.1840), (.0122, -.1840), (.0122, -.1690), (.0130, -.1670), (.0130, .2060), (.0170, .2100), (.0170, .2284), (.0205, .2284), (.0205, .2298), (.0170, .2298), (.0170, .2458), (.0215, .2462), (.0215, .2500), (0, .2500)], (DX, SLIP, DZ), Y, 40), star(.0122, .0140, 24, -.1830, -.1690).translate([DX, SLIP, DZ]), inner(.2490 + SLIP, YR),
        race([(.0172, .2300), (.0226, .2300), (.0226, .2456), (.0172, .2456)], [(.0306, .2300), (.0359, .2300), (.0359, .2456), (.0306, .2456)])), 'steel'), (race([(.0224, .2306), (.0308, .2306), (.0308, .2450), (.0224, .2450)]), 'rubber')],
-  ex=(.15, .34, -.20), tag='spin', fn='Extends the right output past the engine so both axles are nearly equal in length.', note='Bearing size estimated. Its bolt (32 N·m, always a new one) and the snap ring sit in the bearing bracket.', seats={0: [(DX, .2390, DZ - .0480)], 1: [(DX, .2477, DZ + .0360)]})
+  ex=(.15, .34, -.20), tag='spin', fn='Extends the right output past the engine so both axles are nearly equal in length.', note='Bearing size estimated. Its bolt (32 N·m, always a new one) and the snap ring sit in the bearing bracket.', seats={0: [(DX, .2390 + SLIP, DZ - .0480)], 1: [(DX, .2477 + SLIP, DZ + .0360)]})
 PARTS['inter_shaft']['ways'] = [V(0, 0, -1), V(0, 1, 0), V(0, 0, -1)]
 
 # open-bottomed pressed beam with a torsion bar inside, boxed trailing arms, spring pans and spindle plates; swings on two big front bushings
@@ -501,16 +501,16 @@ J1, J2, J3 = V(.505, .012, .290), V(.846, .004, .318), V(2.400, -.060, .325)    
 j3 = V(.2, -.06, 0) / np.linalg.norm((.2, -.06, 0))
 jbolt = lambda p, d, u, w, e=.0455: U([cyl(V(*p) - V(*d) * (w - .003) + V(*u) * s * e, V(*p) - V(*d) * (w + .008) + V(*u) * s * e, .0081, n=6) for s in q2])
 FJ, _ = ears(J1, (-1, 0, 0), Y)
-stay = U(box((.265, .028, .2351), (.032, .140, .0036)), [box((.265, .028 + s * .0275, .2215), (.032, .0036, .0270)) for s in q2]) - U([cyl((.265, .028 + s * .053, .2), (.265, .028 + s * .053, .3), .0039, n=12) for s in q2])
-pf = [CF + GF * .004, CF + GF * .030, (-.3390, .0770, .300), (-.3185, .0745, .254), (-.283, .0700, .214), (-.225, .0625, .1925), (-.150, .0530, .1870), (-.080, .0470, .1860), (0, .0420, .1860), (.10, .034, .1885), (.27, .028, .1950), (.345, .0250, .2015), (.395, .0215, .2290), (.436, .0175, .2690), (.475, .013, .2885), (.503, .012, .290)]
-pr = [CR_ + GR * .004, CR_ + GR * .030, (-.0480, .1815, .2110), (-.0745, .1740, .2020), (-.0900, .1500, .1950), (-.0890, .1180, .1900), (-.0700, .0850, .1870), (-.0350, .0610, .1862), (.0100, .0450, .1860)]
-FLX = [V(x, np.interp(x, [0, .10], [.0420, .0340]), np.interp(x, [0, .10, .27], [.1860, .1885, .1950])) for x in (.0420, .1480)]      # the flexible piece, behind the junction
+stay = U(box((.265, .014, .2351), (.032, .140, .0036)), [box((.265, .014 + s * .0275, .2215), (.032, .0036, .0270)) for s in q2]) - U([cyl((.265, .014 + s * .053, .2), (.265, .014 + s * .053, .3), .0039, n=12) for s in q2])
+pf = [CF + GF * .004, CF + GF * .030, (-.3390, .0510, .300), (-.3185, .0485, .254), (-.283, .0440, .214), (-.225, .0365, .1925), (-.150, .0270, .1870), (-.080, .0210, .1860), (0, .0170, .1860), (.10, .015, .1885), (.27, .014, .1950), (.345, .0135, .2015), (.395, .0130, .2290), (.436, .0125, .2690), (.475, .012, .2885), (.503, .012, .290)]
+pr = [CR_ + GR * .004, CR_ + GR * .030, (-.0480, .1555, .2110), (-.0745, .1480, .2020), (-.0900, .1240, .1950), (-.0890, .0920, .1900), (-.0700, .0590, .1870), (-.0350, .0350, .1862), (.0100, .0190, .1860)]
+FLX = [V(x, np.interp(x, [0, .10], [.0170, .0150]), np.interp(x, [0, .10, .27], [.1860, .1885, .1950])) for x in (.0420, .1480)]      # the flexible piece, behind the junction
 fd_ = unit(FLX[1] - FLX[0])
 ringf = lambda c, g, r: turn([(r, -.0029), (r + .0060, -.0029), (r + .0060, 0), (r, 0)], c, g, 40)                                                  # the gasket ring in the converter's recess
 fp = U(pipe(pf, .0240, 20, 4), pipe(pr, .0240, 20, 4), F1, F2, FJ, jbolt(J1, (1, 0, 0), V(*Y), .009), stay, [turn([(0, .0090), (.0275, .0090), (.0262, .0170), (0, .0170)], c, g, 28) for c, g in ((CF, GF), (CR_, GR))],
        turn([(.0225, 0), (.0290, .0020), (.0320, .0020), (.0320, .0140), (.0225, .0140)], FLX[0], fd_, 28), turn([(.0225, 0), (.0320, 0), (.0320, .0120), (.0290, .0120), (.0225, .0140)], FLX[1] - fd_ * .014, fd_, 28))
 O2D = unit((-.86, -.12, .50))
-O2 = V(-.0895, .1300, .1920) + O2D * .0290                                                    # the heated sensor behind the rear converter
+O2 = V(-.0895, .1040, .1920) + O2D * .0290                                                    # the heated sensor behind the rear converter
 bung = cyl(O2 - O2D * .009, O2, .0118, n=12)                                                # threaded boss it screws into
 port = cyl(O2 - O2D * .024, O2 + O2D * .001, .0066, n=10)
 fp = U(fp, bung) - U(port, bore(CF, GF, .0215), bore(CR_, GR, .0215), bore(J1, (-1, 0, 0)))
@@ -518,7 +518,7 @@ fp = fp.simplify(.0005)
 braid = ruff(FLX[0] + fd_ * .008, FLX[1] - fd_ * .008, .0302, .0302, 6, 28, .05)
 X('front_pipe', 'Front exhaust pipe', [(fp, 'rust'), (braid, 'steel'), (U(ringf(CF, GF, .0243), ringf(CR_, GR, .0252)), 'black')], (-.05, 0, -.17), fn='Joins both banks into a single pipe under the engine.',
   note='Both flanges fit the outlets of the engine’s own two converters. As in Toyota’s picture (RM915E 15-7) the rear pipe joins ahead of the flexible piece. The route in between is by eye round the oil pan and the driveshaft.',
-  seats={0: [V(*b) + GF * .0100 for b in B1], 1: [V(*b) + GR * .0100 for b in B2], 2: [(.265, .028 + s * .053, .2333) for s in q2]})
+  seats={0: [V(*b) + GF * .0100 for b in B1], 1: [V(*b) + GR * .0100 for b in B2], 2: [(.265, .014 + s * .053, .2333) for s in q2]})
 PARTS['front_pipe']['ways'] = [GF, GR, dn]                                                     # which way the bolt heads of each group look
 # converter: two pressed half shells welded round the edge, cones to the pipes, a dimpled heat shield under it
 K = V(.680, .008, .312)
@@ -649,7 +649,7 @@ X('fuel_filler', 'Fuel filler neck', [
     (U(turn([(0, 0), (.0290, 0), (.0290, .0110), (.0265, .0135), (0, .0135)], FM, fd, 18), place(rbox((0, 0, .0190), (.046, .010, .013), .003, 6), FM, frame(fd))), 'plastic')], (.10, .60, .10), fn='Runs from the filler door to the tank.',
   seats={0: [cp[i] + V(.004, .0280, .003) for i in (18, 22)], 1: mouth})
 FEED_ = eport('fuel_connector', (.0105, -.0004, .0942))[0]                 # open end of the connector on the engine's own fuel pipe (blender/lab/fuel.py)
-X('fuel_lines', 'Fuel lines', [(U(pipe([(1.785, .36, .372), (1.71, .21, .374), (1.60, .147, .373), (.62, .147, .381), (.533, .110, .383), (.492, .045, .410), (.455, -.08, .428), (.392, -.150, .462), (.336, -.20, .52), (.3292, -.19, .585), (.312, -.17, .6954), (.28, -.18, .7363), (.21, -.19, .7578), (.12, -.205, .76), (.02, -.21, .765), (-.03, -.195, .7665), FEED_ + (0, -.024, 0), FEED_], .0042, 7, 3), pipe([(1.795, .35, .372), (1.73, .195, .374), (1.60, .135, .373), (.63, .135, .381), (.562, .094, .383), (.508, .040, .416), (.470, -.08, .452), (.398, -.135, .497), (.337, -.180, .541), (.3285, -.177, .585), (.305, -.145, .72)], .0034, 6, 3)), 'steel')], (0, 0, .25), fn='Carry fuel forward to the injectors and vapor back.', note='Routing is estimated.')
+X('fuel_lines', 'Fuel lines', [(U(pipe([(1.785, .36, .372), (1.71, .21, .374), (1.60, .147, .373), (.62, .147, .381), (.533, .110, .383), (.492, .045, .410), (.455, -.08, .428), (.392, -.150, .462), (.336, -.20, .52), (.3292, -.19, .585), (.312, -.17, .6954), *[(x, y + SLIP * w, z) for x, y, z, w in ((.28, -.18, .7363, .2), (.21, -.19, .7578, .5), (.12, -.205, .76, .8), (.02, -.21, .765, 1), (-.03, -.195, .7665, 1))], FEED_ + (0, -.024, 0), FEED_], .0042, 7, 3), pipe([(1.795, .35, .372), (1.73, .195, .374), (1.60, .135, .373), (.63, .135, .381), (.562, .094, .383), (.508, .040, .416), (.470, -.08, .452), (.398, -.135, .497), (.337, -.180, .541), (.3285, -.177, .585), (.305, -.145, .72)], .0034, 6, 3)), 'steel')], (0, 0, .25), fn='Carry fuel forward to the injectors and vapor back.', note='Routing is estimated.')
 # canister: ribbed plastic box with a lid seam, three hose ports, held in a steel bracket
 KC = V(2.98, -.02, .415)
 kb = [KC + V(x, y, -.0415) for x, y in ((-.070, -.0890), (.070, -.0890), (0, .0890))]

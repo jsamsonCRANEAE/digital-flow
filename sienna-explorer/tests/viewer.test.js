@@ -67,7 +67,8 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     // the mechanic simulator: right tool, right order, and everything goes back
     await p.click('#tab-wrench'); await run(.2);
     ok(await p.evaluate(() => { const S = sienna.shop.data.parts; return [...sienna.van.parts.keys()].every(k => S[k].fx.length && S[k].v && S[k].fx.every(f => sienna.shop.tools[f.t])); }), 'every part has fasteners, a tool from the shop and a place to stand');
-    ok(await p.evaluate(() => [['oil_filter', 1], ['air_filter', 1], ['battery', 3], ['starter', 2], ['alternator', 3]].every(([k, n]) => sienna.shop.chain([k]).length <= n)), 'everyday jobs do not ask for half the van');
+    // Toyota takes the battery and its tray out before the starter (ACRM033, 19-25), so that job is a chain of five
+    ok(await p.evaluate(() => [['oil_filter', 1], ['air_filter', 1], ['battery', 3], ['starter', 5], ['alternator', 3]].every(([k, n]) => sienna.shop.chain([k]).length <= n)), 'everyday jobs do not ask for half the van');
     await p.evaluate(() => sienna.select('wheel_fr', true)); await run(3);
     await p.evaluate(() => sienna.shop.doOne('wheel_fr'));
     ok(await p.evaluate(() => !sienna.shop.task && /Lug nuts/.test(document.querySelector('#toast').textContent)), 'the wheel will not come off before its nuts');
