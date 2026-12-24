@@ -2,7 +2,8 @@
 loaded when that assembly is opened; and cache/lab.raw.glb for the view of the whole engine, with only what can be seen from outside, in coarser steps.
 
     python export.py [assembly ...]      all assemblies, or only these while working
-    python export.py --inspected         the assemblies whose inspection left nothing to correct (what the page gets)"""
+    python export.py --inspected         the assemblies whose inspection left nothing to correct (what the page gets)
+    python export.py --words             only lab.json again, after the book or the inspector's records changed but no shape did"""
 import json, sys
 from multiprocessing import get_context
 from pathlib import Path
@@ -85,10 +86,11 @@ def of(t, own):
 
 
 def light(p):
-    """A piece as the whole-engine view needs it: nothing moves more than .8 millimeters, on small pieces less."""
+    """A piece as the whole-engine view needs it: nothing moves more than .8 millimeters, on small pieces and thin sheets less."""
     b = np.array(labtool.ONE[p].bounding_box())
     t, own = fuse(kit.geo_of(p))
-    s = t.simplify(min(.0008, .016 * float(np.linalg.norm(b[3:] - b[:3]))))
+    thick = 2 * t.volume() / t.surface_area()                                   # how thick it is on average: a gasket would tear at .8 millimeters
+    s = t.simplify(min(.0008, .02 * float(np.linalg.norm(b[3:] - b[:3])), .3 * thick))
     return s if s.num_tri() > 3 else t, own
 
 
@@ -206,15 +208,9 @@ def daylight(a):
     return outside(a, THIN), lit(a, THIN)
 
 
-def main(only):
+def shapes(A, P, need):
     import bpy
-    sys.path.insert(0, str(ROOT / 'blender'))
     from garage import mesh_obj
-    labtool.load({a for a in only} | {a.rsplit('_', 1)[0] for a in only})
-    import whole
-    A = [a for a in kit.ASM if not only or a in only]
-    P = [p for p in kit.PIECE.values() if p['asm'] in A]
-    need = list(dict.fromkeys(p['same'] or p['id'] for p in P))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     c = bpy.data.collections.new('lab')
     bpy.context.scene.collection.children.link(c)
@@ -250,6 +246,18 @@ def main(only):
     shown, on = set().union(*(s for s, _ in found)), {k: v for _, q in found for k, v in q.items()}
     seen = [i for i in need if any(q in shown for q in [i, *(p['id'] for p in P if p['same'] == i)])]
     count['whole engine'] = write('lab.raw.glb', {i: thin[i] for i in seen}, {i: shading(thin[i][0], fuse(kit.geo_of(i))[0]) for i in seen}, on)
+    return count, shown
+
+
+def main(only, words=False):
+    """words: write only lab.json"""
+    sys.path.insert(0, str(ROOT / 'blender'))
+    labtool.load({a for a in only} | {a.rsplit('_', 1)[0] for a in only})
+    import whole
+    A = [a for a in kit.ASM if not only or a in only]
+    P = [p for p in kit.PIECE.values() if p['asm'] in A]
+    need = list(dict.fromkeys(p['same'] or p['id'] for p in P))
+    count, shown = ({}, []) if words else shapes(A, P, need)
     B, C = book(), audits()
     pieces, lost = [], []
     for p in P:
@@ -292,4 +300,4 @@ def inspected():
 
 
 if __name__ == '__main__':
-    main(inspected() if '--inspected' in sys.argv else sys.argv[1:])
+    main(inspected() if '--inspected' in sys.argv else [a for a in sys.argv[1:] if a != '--words'], '--words' in sys.argv)

@@ -274,7 +274,7 @@ def tip(r, z0, z1, w, rows, k, hr):
     return m - U([cyl((0, 0, z), ((r + .002) * math.cos(a), (r + .002) * math.sin(a), z), hr, n=10) for j, z in enumerate(rows) for a in (np.arange(k) + .5 * (j % 2)) * 2 * np.pi / k], cyl((0, 0, z0 - .002), (0, 0, z0 + .002), hr * 1.2, n=12))
 
 
-A_('af_cover_outer', 'Outer tip cover', [(tip(.0061, -.0270, -.0098, .0004, (-.0225, -.0160), 6, .0011), 'steel')], -.0660, fits='af_shell', fn='Lets exhaust in through small holes but keeps the hot stream and water drops off the tip.', note='By eye.')
+A_('af_cover_outer', 'Outer tip cover', [(tip(.0061, -.0270, -.0098, .0004, (-.0225, -.0160), 6, .0011), 'steel')], -.0610, fits='af_shell', fn='Lets exhaust in through small holes but keeps the hot stream and water drops off the tip.', note='By eye.')
 A_('af_cover_inner', 'Inner tip cover', [(tip(.0047, -.0250, -.0100, .0004, (-.0195, -.0140), 6, .0009), 'steel')], -.0440, fits='af_shell', fn='A second cage. Its holes are turned against those of the outer one, so the gas has to go round a corner.', note='By eye.')
 el = turn([(0, -.0225), (.0014, -.0223), (.0023, -.0214), (.0026, -.0200), (.0033, -.0060), (.0060, -.0040), (.0072, -.0020), (.0072, .0060), (.0046, .0085), (.0042, .0220), (.0025, .0220), (.0022, -.0190), (.0014, -.0204), (0, -.0208)], n=36)
 A_('af_element', 'Sensing element', [(el, 'ceramic'), (turn([(.0025, -.0198), (.00275, -.0198), (.00318, -.0110), (.0029, -.0110)], n=36) - el, 'dark_steel')], .0450, fits='af_shell af_heater', fn='A thimble of special ceramic, exhaust outside and clean air inside. The current it lets through shows how much oxygen is left.', note='By eye.')
