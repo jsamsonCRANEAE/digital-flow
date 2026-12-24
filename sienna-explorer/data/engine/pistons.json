@@ -135,8 +135,8 @@
      "label": "Thickness (height)",
      "value": "1.2",
      "unit": "mm",
-     "kind": "nominal",
-     "src": "via search: ring set listings for 1MZ-FE give 1.2 x 1.2 x 3; drawing NCF209E EG-52 scales to 1.2"
+     "kind": "drawing",
+     "src": "drawing NCF209E EG-52 scales to 1.2; parts listings (seller not noted, so no proof) say the same"
     }
    ],
    "material": "steel or cast iron, face coating not stated in the manual",
@@ -175,8 +175,8 @@
      "label": "Thickness (height)",
      "value": "1.2",
      "unit": "mm",
-     "kind": "nominal",
-     "src": "via search: ring set listings for 1MZ-FE give 1.2 x 1.2 x 3; drawing NCF209E EG-52 scales to 1.2"
+     "kind": "drawing",
+     "src": "drawing NCF209E EG-52 scales to 1.2; parts listings (seller not noted, so no proof) say the same"
     }
    ],
    "material": "cast iron (typical; not stated)",

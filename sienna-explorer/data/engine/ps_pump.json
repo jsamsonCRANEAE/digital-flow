@@ -10,11 +10,18 @@
    "qty": 1,
    "sizes": [
     {
-     "label": "Diameter x diameter x depth of a listed replacement pulley (package size, so slightly large)",
+     "label": "Diameter, scaled from Toyota's drawings",
+     "value": "106 to 115",
+     "unit": "mm",
+     "kind": "drawing",
+     "src": "measured by the inspector on Toyota's drawings of the pump on the engine, see data/engine/audit/ps_pump.json"
+    },
+    {
+     "label": "Box of a listed replacement pulley, not the pulley itself",
      "value": "147 x 147 x 41 (5.8 x 5.8 x 1.6 in)",
      "unit": "mm",
      "kind": "nominal",
-     "src": "via search: autobarn.net, Dorman 300-401, listed for Sienna 2000-2003"
+     "src": "via search: autobarn.net, Dorman 300-401, listed for Sienna 2000-2003. The box is about a third larger than the pulley"
     }
    ],
    "material": "pressed or cast steel, black",

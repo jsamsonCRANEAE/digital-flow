@@ -497,7 +497,7 @@ export class Lab {
   proof(p) {
     const c = p.check, li = (b, v, s, bad) => h('li', { class: 'size' + (bad ? ' off' : '') }, h('b', {}, b), h('span', {}, v), h('small', {}, s));
     if (!c || c.verdict === 'changed') return [h('p', { class: 'warn' }, c ? 'Corrected after its last inspection. Not measured again yet.' : 'Not inspected yet. Treat its shape as a draft.'), p.sizes?.length && h('div', {}, h('h3', {}, 'Published sizes'), h('ul', { class: 'fx' }, p.sizes.map(([l, v, u, k, s]) => li(l, `${v} ${u}${k === 'limit' ? ' limit' : ''}`, cite(s)))))];
-    const say = { right: 'Inspected: the sizes that could be checked are right.', fix: 'Inspected: something is off and will be corrected.', unconfirmed: 'Inspected: there is no published size to prove this one.' }, part = (k, t) => {
+    const say = { right: 'Inspected: the sizes that could be checked are right.', fix: 'Inspected: something is off and will be corrected.', unconfirmed: 'Inspected: no fault found, but its shape or a main size is not published anywhere. Only the real part can prove it.' }, part = (k, t) => {
       const z = c.sizes.filter(s => k.includes(s[4]));
       return z.length ? h('div', {}, h('h3', {}, t), h('ul', { class: 'fx' }, z.map(([w, b, m, u, , ok, s]) => li(w, `${m} ${u}`.trim(), [b && `should be ${b} ${u}`.trim(), cite(s)].filter(Boolean).join(', '), ok === false)))) : null;
     };
