@@ -36,8 +36,11 @@ def shapes(L):
     return N, D
 
 
-def solve(pattern, wood, t, size=7., n=14):
+def solve(pattern, wood, t, size=7., n=14, dome=0., edge=None, bh=None):
+    """dome: radius in mm the plate is arched to. edge: (up-down, sideways) spring along the outline in N/mm per mm, for a plate glued to a rim."""
+    if bh: G.BACK_BRACE_H = bh
     X, els = F.make(pattern, t, None, False, size)
+    if dome: X[:, 2] += (247.5 ** 2 - X[:, 0] ** 2 - (X[:, 1] + 247.5) ** 2) / (2 * dome)
     used = np.unique(np.concatenate([e[:, 1:].ravel() for e in els.values()])); ix = np.full(len(X), -1); ix[used] = np.arange(len(used)); P = X[used]; nd = 3 * len(used)
     a, b = (5 + 3 * 5 ** .5) / 20, (5 - 5 ** .5) / 20; q4 = [np.where(np.arange(4) == i, a, b) for i in range(4)]
     g1, g2 = .0927352503108912, .3108859192633005; r = .4544962958743506; q14 = [(np.where(np.arange(4) == i, 1 - 3 * g, g), v) for g, v in ((g1, .07349304311636194), (g2, .11268792571801585)) for i in range(4)]
@@ -56,7 +59,13 @@ def solve(pattern, wood, t, size=7., n=14):
         for L, v in q14: N, D = shapes(L); _, dj = jac(D); mm += np.einsum('i,j,m->mij', N, N, np.abs(dj) * v / 6 * w['rho'] * 1e-12)
         dof = (3 * c[:, :, None] + np.arange(3)).reshape(m, 30); I.append(np.repeat(dof, 30, 1).ravel()); J.append(np.tile(dof, (1, 30)).ravel()); K.append(k.ravel()); M.append(np.kron(mm, np.eye(3)).ravel()); mass += mm.sum()
     I, J = np.concatenate(I), np.concatenate(J); K = sp.csc_matrix((np.concatenate(K), (I, J)), (nd, nd)); M = sp.csc_matrix((np.concatenate(M), (I, J)), (nd, nd)); K = (K + K.T) / 2
+    if edge:                                                                # lump the rim springs on the inner edge of the plate
+        o = G.outline(960); flat = P[:, 2] - ((247.5 ** 2 - P[:, 0] ** 2 - (P[:, 1] + 247.5) ** 2) / (2 * dome) if dome else 0); near = np.where(np.abs(flat + t) < .01)[0]
+        d = np.min(np.hypot(P[near, None, 0] - o[None, :, 0], P[near, None, 1] - o[None, :, 1]), 1); e = near[d < 1.]; a = np.argsort(np.argmin(np.hypot(P[e, None, 0] - o[None, :, 0], P[e, None, 1] - o[None, :, 1]), 1)); e = e[a]
+        q = P[e, :2]; l = (np.hypot(*(np.roll(q, -1, 0) - q).T) + np.hypot(*(q - np.roll(q, 1, 0)).T)) / 2; s = np.zeros(nd)
+        s[3 * e + 2] = l * edge[0]; s[3 * e] = s[3 * e + 1] = l * edge[1]; K = K + sp.diags(s)
     lam = sl.eigsh(K, k=n + 6, M=M, sigma=-(2 * np.pi * 25) ** 2, which='LM', return_eigenvectors=False); f = np.sqrt(np.abs(np.sort(lam))) / 2 / np.pi
+    if edge: return dict(pattern=pattern, wood=wood, t=t, dome=dome, edge=edge, brace=bh, mesh=size, dof=int(nd), freq=[round(float(v), 1) for v in f[:9]])
     return dict(pattern=pattern, wood=wood, t=t, mesh=size, elements=int(sum(map(len, els.values()))), dof=int(nd), mass_g=round(float(mass) * 1e6, 1), rigid=[round(float(v), 2) for v in f[:6]], freq=[round(float(v), 1) for v in f[6:15]])
 
 

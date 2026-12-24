@@ -1,0 +1,62 @@
+{
+ "what": "Rosewood back, 2.6 mm, four 8 x 13 mm spruce braces, solved with fea/modal.py (66,000 unknowns). Three swaying motions of the unheld plate are left out.",
+ "edge": "Springs along the glue line, N/mm per mm: up-down, sideways",
+ "runs": [
+  {
+   "name": "flat, edge held up and down only",
+   "edge": [
+    10000.0,
+    0.001
+   ],
+   "dome_mm": 0,
+   "Hz": [
+    139.8,
+    203.2,
+    245.4,
+    343.2
+   ]
+  },
+  {
+   "name": "arched 4570 mm, edge free to spread",
+   "edge": [
+    10000.0,
+    0.001
+   ],
+   "dome_mm": 4570,
+   "Hz": [
+    138.7,
+    203.5,
+    241.0,
+    347.7
+   ]
+  },
+  {
+   "name": "arched 4570 mm, edge cannot spread",
+   "edge": [
+    10000.0,
+    10000.0
+   ],
+   "dome_mm": 4570,
+   "Hz": [
+    186.4,
+    218.2,
+    278.3,
+    366.0
+   ]
+  },
+  {
+   "name": "flat, springy rim",
+   "edge": [
+    3,
+    0.001
+   ],
+   "dome_mm": 0,
+   "Hz": [
+    131.4,
+    181.3,
+    232.8,
+    301.6
+   ]
+  }
+ ]
+}

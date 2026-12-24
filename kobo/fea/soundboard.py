@@ -20,7 +20,7 @@ def make(pattern, t, step, with_bridge, size=8.0):
     pts = [o.addPoint(x, y, 0) for x, y in G.outline(96)]
     wire = o.addCurveLoop([o.addBSpline(pts + pts[:1])])
     hole = o.addCurveLoop([o.addCircle(0, G.HOLE_Y, 0, G.HOLE_R)])
-    top = [(3, o.extrude([(2, o.addPlaneSurface([wire, hole]))], 0, 0, -t)[1][1])]
+    top = [(3, o.extrude([(2, o.addPlaneSurface([wire] if pattern == 'back' else [wire, hole]))], 0, 0, -t)[1][1])]
     parts, names = [top[0]], ['top']
     for k, (n, p0, p1, w, h, prof) in enumerate(G.braces(pattern)):
         p0, p1 = np.array(p0, float), np.array(p1, float)

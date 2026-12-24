@@ -18,14 +18,15 @@ namespace kobo {
 constexpr double PI = 3.14159265358979323846;
 using Vec = std::vector<double>;
 
-struct Brace { std::string name; double x0, y0, x1, y1, w; std::vector<double> h; double blank; bool glued = true; };  // h: metres at equal stations
+// E and rho default to Sitka spruce, woods.json plus the 10% shear correction
+struct Brace { std::string name; double x0, y0, x1, y1, w; std::vector<double> h; double blank; bool glued = true; double E = 12.133e9, rho = 425; };  // h: metres at equal stations
 
 class Plate {
 public:
     static constexpr int ORDER = 13, N = (ORDER + 1) * (ORDER + 2) / 2, NX = 56, NY = 72;
     struct Modes { Vec freq; Vec vec; int n = 0; };                      // vec[m*N + i], unit modal mass
 
-    explicit Plate(const Wood& w) : wood(w) {
+    explicit Plate(const Wood& w, bool soundhole = true) : wood(w), hole(soundhole) {
         const auto& o = outline();
         x0 = y0 = 1e9; double x1 = -1e9, y1 = -1e9;
         for (size_t i = 0; i < o.size(); i += 2) { x0 = std::min(x0, o[i]); x1 = std::max(x1, o[i]); y0 = std::min(y0, o[i + 1]); y1 = std::max(y1, o[i + 1]); }
@@ -33,7 +34,7 @@ public:
         for (int j = 0; j < NY; ++j) for (int i = 0; i < NX; ++i) {
             // share of the cell that is wood, from a 4 x 4 sub-sample
             int in = 0;
-            for (int b = 0; b < 4; ++b) for (int a = 0; a < 4; ++a) in += onWood(cx + sx * (2 * (i + (a + .5) / 4) / NX - 1), cy + sy * (2 * (j + (b + .5) / 4) / NY - 1));
+            for (int b = 0; b < 4; ++b) for (int a = 0; a < 4; ++a) in += onWood(cx + sx * (2 * (i + (a + .5) / 4) / NX - 1), cy + sy * (2 * (j + (b + .5) / 4) / NY - 1), hole);
             if (!in) continue;
             double x = cx + sx * (2 * (i + .5) / NX - 1), y = cy + sy * (2 * (j + .5) / NY - 1);
             cells.push_back({x, y, 4 * sx * sy / (NX * NY) * in / 16.0, .0029});
@@ -47,10 +48,13 @@ public:
     std::vector<int> index;
     std::vector<Brace> braces;
     Wood wood;
+    bool hole;                                                            // the back has none
+    Vec rimAt;                                                            // optional: share of the edge spring at each outline point, for a poor glue joint
+    double arch = 0;                                                      // N/m3: push-back of an arched plate whose rim cannot spread
     double rim = 0, rimRot = 0;                                          // springs along the edge: 0 free, large glued
 
-    static bool onWood(double x, double y) {
-        if (std::hypot(x, y - HOLE_Y) < HOLE_R) return false;
+    static bool onWood(double x, double y, bool hole = true) {
+        if (hole && std::hypot(x, y - HOLE_Y) < HOLE_R) return false;
         const auto& o = outline(); bool r = false; size_t n = o.size() / 2;
         for (size_t i = 0, j = n - 1; i < n; j = i++)
             if ((o[2 * i + 1] > y) != (o[2 * j + 1] > y) && x < (o[2 * j] - o[2 * i]) * (y - o[2 * i + 1]) / (o[2 * j + 1] - o[2 * i + 1]) + o[2 * i]) r = !r;
@@ -63,7 +67,7 @@ public:
         for (size_t i = 0; i < cells.size(); ++i) { double q = std::hypot(cells[i].x - x, cells[i].y - y); if (q < d) { d = q; k = i; } }
         return k;
     }
-    double mass() const { double m = 0; for (auto& c : cells) m += c.h * c.dA * wood.rho; for (auto& b : braces) for (double h : b.h) m += BRACE_RHO * b.w * h * len(b) / b.h.size(); return m; }
+    double mass() const { double m = 0; for (auto& c : cells) m += c.h * c.dA * wood.rho; for (auto& b : braces) for (double h : b.h) m += b.rho * b.w * h * len(b) / b.h.size(); return m; }
 
     void eval(double x, double y, Shape& s) const {
         double P[ORDER + 1], D[ORDER + 1], S[ORDER + 1], Q[ORDER + 1], E[ORDER + 1], T[ORDER + 1];
@@ -85,7 +89,8 @@ public:
             const double d11 = wood.ER * h3 * q * dA, d12 = wood.nuLR * d11, d22 = wood.EL * h3 * q * dA, d66 = 4 * wood.GLR * h3 / 12 * dA, m = wood.rho * cells[p].h * dA;
             for (int i = 0; i < N; ++i) { a[i] = d11 * s.xx[i] + d12 * s.yy[i]; b[i] = d12 * s.xx[i] + d22 * s.yy[i]; c[i] = d66 * s.xy[i]; }
             for (int i = 0; i < N; ++i) { double *k = &K[i * N], *mm = &M[i * N]; const double X = s.xx[i], Y = s.yy[i], Z = s.xy[i], W = m * s.w[i];
-                for (int j = 0; j <= i; ++j) { k[j] += X * a[j] + Y * b[j] + Z * c[j]; mm[j] += W * s.w[j]; } }
+                const double A = arch * dA * s.w[i];
+                for (int j = 0; j <= i; ++j) { k[j] += X * a[j] + Y * b[j] + Z * c[j] + A * s.w[j]; mm[j] += W * s.w[j]; } }
         }
         Shape s; std::array<double, N> cu, tw;
         for (auto& br : braces) {
@@ -94,9 +99,9 @@ public:
                 const double t = (e + .5) / n, x = br.x0 + (br.x1 - br.x0) * t, y = br.y0 + (br.y1 - br.y0) * t, h = std::max(br.h[e], 1e-6), hp = thicknessAt(x, y);
                 eval(x, y, s);
                 const double Ep = wood.ER * tx * tx * tx * tx + wood.EL * ty * ty * ty * ty + (4 * wood.GLR + 2 * wood.nuLR * wood.ER) * tx * tx * ty * ty;
-                const double Ab = BRACE_E * br.w * h, Ap = Ep * .05 * hp, z = Ab * (h + hp) / 2 / (Ab + Ap);
-                const double EI = BRACE_E * br.w * h * h * h / 12 + Ab * std::pow((h + hp) / 2 - z, 2) + Ap * z * z;
-                const double A = std::max(br.w, h), Bm = std::min(br.w, h), J = A * Bm * Bm * Bm * (1. / 3 - .21 * Bm / A * (1 - std::pow(Bm / A, 4) / 12)), GJ = .0625 * BRACE_E * J, m = BRACE_RHO * br.w * h * ds;
+                const double Ab = br.E * br.w * h, Ap = Ep * .05 * hp, z = Ab * (h + hp) / 2 / (Ab + Ap);
+                const double EI = br.E * br.w * h * h * h / 12 + Ab * std::pow((h + hp) / 2 - z, 2) + Ap * z * z;
+                const double A = std::max(br.w, h), Bm = std::min(br.w, h), J = A * Bm * Bm * Bm * (1. / 3 - .21 * Bm / A * (1 - std::pow(Bm / A, 4) / 12)), GJ = .0625 * br.E * J, m = br.rho * br.w * h * ds;
                 for (int i = 0; i < N; ++i) { cu[i] = tx * tx * s.xx[i] + 2 * tx * ty * s.xy[i] + ty * ty * s.yy[i]; tw[i] = tx * ty * (s.yy[i] - s.xx[i]) + (tx * tx - ty * ty) * s.xy[i]; }
                 for (int i = 0; i < N; ++i) for (int j = 0; j <= i; ++j) { K[i * N + j] += ds * (EI * cu[i] * cu[j] + GJ * tw[i] * tw[j]); M[i * N + j] += m * s.w[i] * s.w[j]; }
             }
@@ -105,7 +110,7 @@ public:
             const auto& o = outline(); size_t n = o.size() / 2;
             for (size_t p = 0; p < n; ++p) { size_t r = (p + 1) % n; double ex = o[2 * r] - o[2 * p], ey = o[2 * r + 1] - o[2 * p + 1], l = std::hypot(ex, ey); eval(o[2 * p] + ex / 2, o[2 * p + 1] + ey / 2, s);
                 for (int i = 0; i < N; ++i) cu[i] = (s.dx[i] * ey - s.dy[i] * ex) / l;
-                for (int i = 0; i < N; ++i) for (int j = 0; j <= i; ++j) K[i * N + j] += l * (rim * s.w[i] * s.w[j] + rimRot * cu[i] * cu[j]); }
+                for (int i = 0; i < N; ++i) for (int j = 0; j <= i; ++j) K[i * N + j] += l * (rimAt.empty() ? 1 : rimAt[p]) * (rim * s.w[i] * s.w[j] + rimRot * cu[i] * cu[j]); }
         }
         for (int i = 0; i < N; ++i) for (int j = 0; j < i; ++j) { K[j * N + i] = K[i * N + j]; M[j * N + i] = M[i * N + j]; }
     }
@@ -127,7 +132,7 @@ public:
     // Dip in metres under a force at the bridge with the board resting on two rods across the grain, `span` apart: the deflection jig
     double deflection(double force, double span = .4) const {
         Vec K, M; assemble(K, M); Shape s; const double c = SADDLE_Y;
-        for (double y : {c + span / 2, c - span / 2}) { y = std::clamp(y, cy - sy * .97, cy + sy * .97); for (int e = -10; e <= 10; ++e) { double x = e * .013; if (!onWood(x, y)) continue; eval(x, y, s); for (int i = 0; i < N; ++i) for (int j = 0; j < N; ++j) K[i * N + j] += 1e7 * s.w[i] * s.w[j]; } }
+        for (double y : {c + span / 2, c - span / 2}) { y = std::clamp(y, cy - sy * .97, cy + sy * .97); for (int e = -10; e <= 10; ++e) { double x = e * .013; if (!onWood(x, y, hole)) continue; eval(x, y, s); for (int i = 0; i < N; ++i) for (int j = 0; j < N; ++j) K[i * N + j] += 1e7 * s.w[i] * s.w[j]; } }
         for (int i = 0; i < N; ++i) K[i * N + i] += 1e-6;
         chol(K); eval(0, c, s); Vec b(N); for (int i = 0; i < N; ++i) b[i] = s.w[i] * force;
         for (int i = 0; i < N; ++i) { for (int k = 0; k < i; ++k) b[i] -= K[i * N + k] * b[k]; b[i] /= K[i * N + i]; }
@@ -135,7 +140,6 @@ public:
         double w = 0; for (int i = 0; i < N; ++i) w += b[i] * s.w[i]; return w;
     }
     static double len(const Brace& b) { return std::hypot(b.x1 - b.x0, b.y1 - b.y0); }
-    static constexpr double BRACE_E = 12.133e9, BRACE_RHO = 425;         // Sitka spruce, woods.json plus 10% shear correction
     double x0, y0, sx, sy, cx, cy;
 private:
     std::vector<Shape> B;
