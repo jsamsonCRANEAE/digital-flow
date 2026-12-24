@@ -254,6 +254,13 @@ def hake():
 
 
 @tool
+def bridge_clamp():
+    """Deep-throat clamp for the bridge: the frame goes down through the soundhole, 140 mm away. Origin on top of the bridge, frame toward +y."""
+    return join('bridge_clamp', [cyl('pad', 12, 5, (0, 0, 2.5), 'felt', 1), cyl('shoe', 11, 6, (0, 0, 8), 'steel', 1.5), cyl('screw', 5, 74, (0, 0, 47), 'steel', .5), cyl('bar', 3, 52, (0, 0, 78), 'steel_dark', .8, rot=(0, 90, 0)),
+        sweep('frame', [(0, -11, 40), (0, 0, 41), (0, 40, 47), (0, 95, 46), (0, 128, 36), (0, 140, 14), (0, 141, -30), (0, 130, -52)], None, 'iron', prof=[(-6, -9), (6, -9), (6, 9), (-6, 9)], up=(1, 0, 0)), cyl('boss', 12, 24, (0, 0, 42), 'iron', 2)])
+
+
+@tool
 def tampo():
     return lathe('tampo', [(0, 0), (22, 0), (30, 5), (32, 16), (24, 28), (9, 36), (7, 42), (13, 54), (10, 60), (0, 62)], material='cotton', smooth=80)
 
@@ -321,10 +328,9 @@ def feeler_gauges():
 @tool
 def action_gauge():
     p = [slab('c', rounded(86, 54, 3), -.4, .4, 'steel', uv=None)]
-    for i in range(12):
-        z = 2 + i * 3.6
-        p.append(box('l', (30, .25 + i * .05, .06), (-22, -25 + z, .43), 'ink', 0))
-        p.append(box('m', (4, .7, .06), (3, -25 + z, .43), 'vermilion', 0))
+    for i in range(1, 17):      # true heights above the foot, every half millimetre; the whole ones are longer
+        p.append(box('l', (34 if i % 2 else 52, .12, .04), (-4 if i % 2 else 0, i / 2 - 27, .42), 'ink', 0))
+    for k, y in enumerate((12, 17, 22, 27, 32, 37)): p.append(box('m', (6 + 6 * k, .8, .04), (-20 + 3 * k, y - 27, .42), 'vermilion', 0))
     o = join('action_gauge', p)
     o.data.transform(Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Translation((0, 27 * MM, 0)))
     return o

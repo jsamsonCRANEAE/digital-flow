@@ -4,6 +4,7 @@
 #include "Shop.h"
 namespace kobo {
 class Neck {
+    friend class Setup;
 public:
     static constexpr int FR = 20, NS = 48, NA = 25, ST = 6, LANES = 3;
     static constexpr double NUT_W = .0445, W14 = .056, FB_T = .0064, CROWN = .00115, JOINT = .35780, SPAN = .29;     // SPAN: nut to where the heel begins to swell
@@ -112,13 +113,20 @@ public:
         add(-E_NECK, .0056, -ROD_DEEP, -.00065); add(E_BOARD, 2 * hw, 0, FB_T); const double c = ES / EA; return {EI - EA * c * c, c};
     }
     struct Set { Vec z; double relief = 0; std::array<double, ST> nut{}, saddle{}, action{}, comp{}, stand{}; double low = 0; };   // low: the bare nut end, curled up by the strings. z: crown heights by fret and lane, body frame; stand: bone showing above the bridge
-    // String it up. The neck is a beam held at the body: strings curl it up, the rod curls it back.
-    Set stringUp() const {
-        Set o; const int n = 60; const double h = JOINT / n; Vec k(n), curve(FR + 1, 0); double T = 0; for (auto& q : strings()) T += q.pull;
-        for (int i = 0; i < n; ++i) { const auto e = stiffness((i + .5) * h); k[i] = (T * (FB_T + CROWN + .0012 - e[1]) - rod * ROD_NM) / e[0]; }                  // strings run about 1.2 mm over the frets along the neck
+    // The neck as a beam held at the body, under a total string pull T and a turned rod: strings curl it up, the rod curls it back.
+    Set bow(double T, double turns) const {
+        Set o; const int n = 60; const double h = JOINT / n; Vec k(n), curve(FR + 1, 0);
+        for (int i = 0; i < n; ++i) { const auto e = stiffness((i + .5) * h); k[i] = (T * (FB_T + CROWN + .0012 - e[1]) - turns * ROD_NM) / e[0]; }                  // strings run about 1.2 mm over the frets along the neck
         auto up = [&](double x) { double z = 0; for (int i = 0; i < n; ++i) { const double t = (i + .5) * h; if (t > x) z += (t - x) * k[i] * h; } return z; };
         for (int i = 0; i <= FR; ++i) curve[i] = fretAt(i) < JOINT ? up(fretAt(i)) : 0; o.z.resize((FR + 1) * LANES); for (int i = 0; i <= FR; ++i) for (int l = 0; l < LANES; ++l) o.z[i * LANES + l] = curve[i] + (i ? crown(i, l) : 0);
         const double t7 = (fretAt(7) - fretAt(1)) / (fretAt(14) - fretAt(1)); o.relief = curve[1] * (1 - t7) + curve[14] * t7 - curve[7]; o.low = curve[0];
+        return o;
+    }
+    // How much closer the two ends of a string come, metres: per newton of total pull, and per turn of the rod (which moves them apart again)
+    std::array<double, 2> yields() const { const int n = 60; const double h = JOINT / n; double a = 0, b = 0; for (int i = 0; i < n; ++i) { const auto e = stiffness((i + .5) * h); const double arm = FB_T + CROWN + .0012 - e[1]; a += arm * arm / e[0] * h; b += ROD_NM * arm / e[0] * h; } return {a, b}; }
+    // String it up, with the nut, the saddle and its crown all made to suit.
+    Set stringUp() const {
+        double T = 0; for (auto& q : strings()) T += q.pull; Set o = bow(T, rod);
         const double over = saddleGap() - NEED;                             // fret plane over the bridge top at the saddle
         for (int i = 0; i < ST; ++i) { const auto& s = strings()[i]; const double x12 = slotOr(12), z12 = at(o, 12, i);
             const double part = slotOr(1) / x12, clear = (.5 - .05 * i) * 1e-3; o.nut[i] = (at(o, 1, i) + clear - (z12 + s.action) * part) / (1 - part);      // the nut slot is filed until the open string clears fret 1 by 0.50 mm on the sixth to 0.25 on the first (docs/PROCESS.md)
