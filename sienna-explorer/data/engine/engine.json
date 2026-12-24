@@ -3297,7 +3297,8 @@
   "Fastener counts marked with a note come from the 3MZ-FE or from search. Counts not stated in any manual are left out: lower timing cover bolts, idler bracket bolts, baffle plate bolts, EGR cooler fasteners.",
   "RM917E fits the exhaust cam of each bank before the intake cam, and takes the intake cam out first.",
   "The also field lists single pieces that belong to another unit file but move in the same step.",
-  "The bolts field repeats fasteners from the brackets file where one bolt serves two steps (alternator and power steering pump bolts are loosened for the belt and removed later)."
+  "The bolts field repeats fasteners from the brackets file where one bolt serves two steps (alternator and power steering pump bolts are loosened for the belt and removed later).",
+  "One hole in the front of the block, below the rear bank and about 128 mm to the rear of and 92.5 mm above the crank center: RM917E 14-61 marks an M10 stud there, while the oil pump bolts of RM1088E 14-23 (the 3MZ-FE) put its one 14 mm bolt there. The model has the bolt. The van settles it."
  ],
  "units": {
   "pistons": [
