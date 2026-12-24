@@ -1,11 +1,11 @@
 """Timing belt drive: covers, belt, pulleys, idlers with their bearings, the tensioner opened up, crankshaft sprocket with its sensor wheel, belt guide and crankshaft pulley.
-Belt path and pulley places from RM917E 14-2, the rear cover traced from RM917E 14-26, the tensioner from the section on NCF209E EG-57, the crankshaft pulley from the section on EG-53.
+Belt path and pulley places from RM917E 14-2, the rear cover traced from RM917E 14-26, the tensioner from the section on NCF209E EG-57, the crankshaft pulley from the section on EG-53, all marks from RM917E 14-27.
 Drawn with cylinder 1 at the top of its compression stroke, so the marks of the three sprockets stand straight up. Frame: the crank frame; seen from the front, +x is on the left."""
 from heads import *
 from fittings import spring_wire
 
 asm('timing', 'Timing drive', 'A toothed belt turns both exhaust camshafts at half the speed of the crankshaft and runs the water pump. Two idlers guide it and an oil-filled tensioner keeps it tight.',
-    note='The camshafts are drawn as Toyota fits them, with every valve shut. With all three timing marks lined up, as the pulleys are drawn here, the real camshafts stand a little further round.')
+    note='Drawn with cylinder 1 at the top of its compression stroke and the marks of all three toothed wheels in line (RM917E 14-2, 14-27).')
 asm('tensioner', 'Timing belt tensioner', 'A spring pushes the rod out and oil behind a small check valve keeps it from being pushed back. The rod presses the No. 1 idler against the belt.', unit=True)
 
 BY0, BY1, PITCH = .4120 + TDY, .4440 + TDY, .008               # belt faces, 32 mm apart, and tooth pitch
@@ -33,7 +33,21 @@ assert abs(LONG / PITCH - 211) < .1, LONG / PITCH
 far = np.concatenate([[0], np.cumsum(np.linalg.norm(np.roll(line_, -1, 0) - line_, axis=1))])
 loop = np.vstack([line_, line_[:1]])
 along = lambda s: np.array([np.interp(s % far[-1], far, loop[:, i]) for i in (0, 1)])
-S_ = far[np.argmin(np.hypot(line_[:, 0], line_[:, 1] + RCR))] + np.arange(211) * LONG / 211      # a belt tooth sits at the very bottom of the crank sprocket
+STEP = LONG / 211
+
+
+def over(x, z, r, up):
+    """Length along the belt where it passes right over (up = 1) or right under (-1) the middle of a wheel."""
+    i = np.argmin(np.hypot(line_[:, 0] - x, line_[:, 1] - z - up * r))
+    return far[i] + (x - line_[i, 0]) * np.sign(line_[(i + 1) % len(line_), 0] - line_[i - 1, 0])
+
+
+# A tooth of each toothed wheel stands at its mark, and between two teeth of a wheel lies one of the belt: so the marks lie between two belt teeth. The crankshaft's mark is at the top, 12 teeth from the bottom, where the belt lies
+LOW = over(0, 0, RCR, -1)
+MARKS = {-1: LOW + 82 * STEP, 1: LOW + 141 * STEP}             # the solid lines over the front and the rear camshaft
+OFF_ = {b: math.degrees((over(*CAMC[b], RCAM, 1) - MARKS[b]) / RCAM) for b in (1, -1)}      # what is left between line and mark, degrees at the pulley
+assert max(map(abs, OFF_.values())) < .2, OFF_
+S_ = LOW + (np.arange(211) + .5) * STEP
 SPOTS = [along(s) for s in S_]
 
 
@@ -54,12 +68,23 @@ def mark(s, w, y0, y1, n=1):
 teeth = [outline([tuple(p + tn(s)[1] * d + tn(s)[0] * w) for d, w in ((.0004, .0027), (.0004, -.0027), (.0030, -.0021), (.0038, -.0012), (.0038, .0012), (.0030, .0021))]) for s, p in zip(S_, SPOTS)]
 core_ = outline(line_)
 band = ext(add(off(core_, BACK_B) - off(core_, -.0007), teeth).simplify(2.5e-5), BY0, BY1)
-near_s = lambda x, z: S_[np.argmin([np.hypot(p[0] - x, p[1] - z) for p in SPOTS])]
-tops, low_ = [near_s(CAMC[b][0], CAMC[b][1] + RCAM) for b in (1, -1)], near_s(0, -RCR)
-ink = [mark(s, .0014, BY0 + .0010, BY1 - .0010) for s in tops] + [mark(low_, .0014, BY0 + .0010, BY1 - .0010, 6), mark(tops[0] + .034, .0016, BY0 + .0070, BY1 - .0080)]
-ink += [mark(tops[0] + .034 + q * .0010 * i, .0011, BY1 - .0090 - .0010 * i, BY1 - .0072 - .0010 * i) for q in (1, -1) for i in range(4)]
+# letters and arrow stand between the water pump and the front camshaft
+bar = lambda a, b, w: CS.batch_hull([CS.circle(w / 2, 12).translate(q) for q in (a, b)])
+glyph = {'F': [((0, 0), (0, 4)), ((0, 4), (2.4, 4)), ((0, 2.1), (1.9, 2.1))], 'R': [((0, 0), (0, 4)), ((0, 4), (1.7, 4)), ((1.7, 4), (2.5, 3.4)), ((2.5, 3.4), (2.5, 2.7)), ((2.5, 2.7), (1.7, 2.1)), ((1.7, 2.1), (0, 2.1)), ((1.4, 2.1), (2.6, 0))]}
+sign_ = add([bar((-(y0 / 1e3 + .0035), (x0 + dx) / 1e3), (-(y1 / 1e3 + .0035), (x1 + dx) / 1e3), .0007) for c, dx in (('F', -5.0), ('R', 0)) for (x0, y0), (x1, y1) in glyph[c]], CS.square([.0018, .0070], True).translate([.0008, -.0020]), CS([[(-.0020, .0012), (.0036, .0012), (.0008, .0052)]]))
+
+
+def ink_on(s, cs):
+    """An outline printed on the back of the belt at length s: x along the belt, y toward its front edge."""
+    t, q = tn(s)
+    c = along(s) - q * BACK_B
+    return put(cs.extrude(.00016).translate([0, 0, -.00008]), xf((c[0], (BY0 + BY1) / 2, c[1]), R=np.array([[t[0], 0, -q[0]], [0, 1, 0], [t[1], 0, -q[1]]])))
+
+
+DOT = LOW + 8 * STEP                                           # over the sprocket's own mark, see DOT_A
+ink = [mark(s, .0014, BY0 + .0010, BY1 - .0010) for s in MARKS.values()] + [mark(DOT, .0014, BY0 + .0010, BY1 - .0010, 8), ink_on(LOW + 37 * STEP, sign_)]
 L('timing_belt', 'Timing belt', 'timing', [(band, 'belt'), (U(ink) - band, 'ceramic')], ENG, out=(0, .1500, 0), book='timing/belt', flex='cam_pulley_rh cam_pulley_lh crank_sprocket timing_idler_1 timing_idler_2', src='der', fn='Toothed rubber belt that keeps the crankshaft and the camshafts in step.',
-  note='211 teeth and 32 mm width come from parts catalogs, the 8 mm tooth pitch is assumed. The path is scaled from Toyota’s drawing (RM917E 14-2), which fits the two camshafts and the crankshaft within 0.5 mm. The idlers and the water pump pulley stand where 82, 59 and 70 whole teeth lie between the marks. Two solid lines, a dotted one and an arrow are printed on it, as Toyota shows. It lies as with cylinder 1 at the top and all marks in line.')
+  note='211 teeth and 32 mm width come from parts catalogs, the 8 mm tooth pitch is assumed. The path is scaled from Toyota’s drawing (RM917E 14-2), which fits the two camshafts and the crankshaft within 0.5 mm. 82 teeth lie between the marks of the crankshaft and the front camshaft, 59 between the two camshafts and 70 from the rear one back. That whole numbers belong there follows from Toyota’s drawings: on all three toothed wheels a tooth stands at the mark (RM917E 14-27). What is worked out and not printed is that the No. 2 idler, the No. 1 idler and the track of the water pump take up the whole correction between them. Printed on it are a solid line for each camshaft, a dotted line for the mark of the crankshaft sprocket and FR with an arrow to the front, as on that page. The maker’s name that stands there too is left out. The size of the letters is by eye.')
 
 
 def cog(x, z, r, n):
@@ -70,14 +95,15 @@ def cog(x, z, r, n):
 
 
 # ---- crankshaft sprocket with the sensor wheel, belt guide ----
-GAP = 318                                                      # middle of the gap in the sensor wheel, from +x: low on the right bank's side with the mark up (NCF209E EG-57)
-sp = prism(cog(0, 0, RCR, 24), BY0 + .0004, BY1 - .0002, .0003) + fy([(0, .4270), (.0288, .4270), (.0288, .4281), (.0262, .4281), (.0262, .4300), (0, .4300)])
-sp -= U(cy(0, 0, .42, .47, .01504, 64), box((0, .4450, .0150), (.0050, .06, .0056)), [cy(.0228 * math.cos(a), .0228 * math.sin(a), .42, .47, .0021, 16) for a in np.arange(12) * np.pi / 6 + np.pi / 12], cy(0, .0268, BY1 - .0010, .47, .0011, 16))
-wheel = prism(add(circ(0, 0, WHEEL - .0036, 96), [CS([[(r * math.cos(q), r * math.sin(q)) for r, q in ((WHEEL - .0060, -.050), (WHEEL, -.044), (WHEEL, .044), (WHEEL - .0060, .050))]]).rotate(GAP + 15 + 10 * i) for i in range(34)]), .4270, .4281, .0001) - cy(0, 0, .42, .44, .0288, 64)
+GAP = 315                                                      # middle of the gap in the sensor wheel, from +x: low on the rear bank's side with the mark up (NCF209E EG-57, read to a few degrees). It lies halfway between two teeth, and a tooth stands at the top
+DOT_A = math.radians(150)                                      # the sprocket's own mark, for the dotted line of the belt: on a tooth that has no hole, 60 degrees from the top toward the front bank (RM917E 14-27, A52834)
+sp = prism(cog(0, 0, RCR, 24), BY0 + .0004, BY1, .0003) + fy([(0, .4270), (.0288, .4270), (.0288, .4281), (.0262, .4281), (.0262, .4300), (0, .4300)])
+sp -= U(cy(0, 0, .42, .47, .01504, 64), box((0, .4450, .0150), (.0050, .06, .0056)), [cy(.0228 * math.cos(a), .0228 * math.sin(a), .42, .47, .0021, 16) for a in np.arange(12) * np.pi / 6 + np.pi / 12], cy(.0262 * math.cos(DOT_A), .0262 * math.sin(DOT_A), BY1 - .0012, .47, .0013, 20))
+wheel = prism(add(circ(0, 0, WHEEL - .0036, 96), [CS([[(r * math.cos(q), r * math.sin(q)) for r, q in ((WHEEL - .0060, -.050), (WHEEL, -.044), (WHEEL, .044), (WHEEL - .0060, .050))]]).rotate(GAP + 15 + 10 * i) for i in range(34)]), .4270, .4281, .0001) - U(cy(0, 0, .42, .44, .0288, 64), cy(0, .0347, .42, .44, .0015, 24))      # the round hole at the top is the timing mark
 L('crank_sprocket', 'Crankshaft timing sprocket', 'timing', [(sp, 'steel'), (wheel, 'dark_steel')], ENG, out=(0, .0700, 0), src='der', fn='Drives the timing belt. The thin wheel behind it tells the engine computer where the crankshaft is.',
-  note='24 belt teeth, 34 sensor teeth on 36 places and the ring of small holes are counted on Toyota’s drawings. The diameter follows from the 8 mm belt pitch. The thickness of the wheel is by eye.')
-L('belt_guide', 'Belt guide', 'timing', [(fy([(.01506, BY1), (.0290, BY1), (.0350, BY1 + .0020), (.0349, BY1 + .0030), (.0286, BY1 + .0012), (.01506, BY1 + .0012)], n=80) - box((0, BY1, .0150), (.0050, .01, .0056)), 'steel')], ENG, out=(0, .2100, 0), src='est',
-  fn='Dished washer that keeps the belt on the sprocket.', note='Its shape and the way it faces are Toyota’s (RM917E 14-29). Sizes by eye.')
+  note='24 belt teeth, 34 sensor teeth on 36 places and the ring of twelve holes are counted on Toyota’s drawings. The timing mark is the round hole in the sensor wheel, under a tooth of that wheel and in line with a tooth of the sprocket (RM917E 14-27, 14-28, RM1088E 14-8). It points straight up here, to the notch of the oil pump. The small dimple in the face of the sprocket is a second mark, only for laying on the belt: the dotted line of a new belt goes there. Toyota draws it on a tooth between two of the holes, about 60 degrees from the top toward the front bank; that angle is read from a slanted view and good to about 10 degrees. The diameter follows from the 8 mm belt pitch. The thickness of the wheel and the sizes of both marks are by eye.')
+L('belt_guide', 'Belt guide', 'timing', [(fy([(.01506, BY1), (.0290, BY1), (.0350, BY1 + .0020), (.0349, BY1 + .0030), (.0286, BY1 + .0012), (.01506, BY1 + .0012)], n=80) - box((0, BY1, .0150), (.0050, .01, .0056)) - U([cy(.0266 * math.cos(a), .0266 * math.sin(a), BY1 - .001, BY1 + .003, .0021, 18) for a in np.arange(24) * np.pi / 12]), 'steel')], ENG, out=(0, .2100, 0), src='est',
+  fn='Dished washer that keeps the belt on the sprocket.', note='Its shape, the way it faces and the ring of small holes are Toyota’s (RM917E 14-29). Eighteen holes can be seen there, 15 degrees apart, which makes 24. The place of the ring and the size of the holes are scaled from that picture against the outside of the guide; the other sizes are by eye.')
 
 # ---- camshaft pulleys ----
 HUB_ = .4520
@@ -87,10 +113,10 @@ for b, sd, w in ((1, 'rh', 'rear'), (-1, 'lh', 'front')):
     win = [soft(CS([[(r * math.cos(q0 + q), r * math.sin(q0 + q)) for r, q in ((.0225, -.20), (.0500, -.44), (.0508, -.22), (.0511, 0), (.0508, .22), (.0500, .44), (.0225, .20))]]), .0034).translate([x, z]) for q0 in np.pi / 2 + np.pi / 5 + np.arange(5) * 2 * np.pi / 5]
     g = prism(cog(x, z, RCAM, 48), BY0 - .0003 * (b < 0), BY1 + .0003 * (b > 0), .0002) - U(fy([(0, .42), (.0530, .42), (.0530, .4395), (.0520, .4412), (0, .4412)], x, z, 72), fy([(0, .47), (.0530, .47), (.0530, .4500), (.0520, .4484), (0, .4484)], x, z, 72), prism(add(win), .42, .47))
     g += fy([(0, .4400), (.0200, .4400), (.0212, .4412), (.0212, .4490), (.0195, HUB_), (0, HUB_)], x, z, 56) + fy([(.0505, f0), (.0646, f0), (.0650, f0 + .0004), (.0650, f1 - .0004), (.0646, f1), (.0505, f1)], x, z, 96)
-    g -= U(cy(x, z, .43, .4440, .0195, 56), cy(x, z, .43, .4473, .01055, 40), cy(x, z, .43, .46, .0063, 28), M.batch_hull([cy(x, z + r, .43, .4490, .00305, 24) for r in (.0146, .0156)]), box((x, f1 if b > 0 else BY1, z + (.0633 if b > 0 else .0560)), (.0014, .0016, .0060)))
+    g -= U(cy(x, z, .43, .4440, .0195, 56), cy(x, z, .43, .4473, .01055, 40), cy(x, z, .43, .46, .0063, 28), M.batch_hull([cy(x, z + r, .43, .4490, .00305, 24) for r in (.0146, .0156)]), box((x, f1 if b > 0 else BY1, z + (.0603 if b > 0 else .0568)), (.0020, .0016, .0075 if b > 0 else .0066)))      # the last one is the timing mark
     L(f'cam_pulley_{sd}', f'Camshaft pulley, {w} bank', 'timing', [(g.simplify(3e-5), 'steel')], ENG, out=(0, .0700, 0), src='der', fn='Twice as many teeth as the crankshaft sprocket, so the camshaft turns at half speed.',
-      note='48 teeth are counted on Toyota’s drawing and its center is scaled from the belt drawing. Five spokes and one flange, on the ' + ('front' if b > 0 else 'rear') + ' edge, follow RM917E 14-26. Hub, spokes and the slot for the pin are by eye.')
-L('cam_pulley_bolt', 'Camshaft pulley bolt', 'timing', [(screwbolt(.012, .0330, .00125, .0230, af=.019, n=18), 'dark_steel')], [to_front(*CAMC[b], HUB_) for b in (1, -1)], out=.0900, thread=(.012, .00125, .0230), src='est', fn='Clamps the pulley to the exhaust camshaft.', note='125 N·m is Toyota’s. Thread and size by eye.')
+      note='48 teeth are counted on Toyota’s drawing and its center is scaled from the belt drawing. Five spokes and one flange, on the ' + ('front' if b > 0 else 'rear') + ' edge, follow RM917E 14-26. The mark is the short groove in its face. It stands straight up here, in line with a spoke and with the middle of a tooth, as on RM917E 14-27. Hub, the width of the spokes, and the slot for the pin are by eye.')
+L('cam_pulley_bolt', 'Camshaft pulley bolt', 'timing', [(screwbolt(.012, .0330, .00125, .0280, af=.019, n=18), 'dark_steel')], [to_front(*CAMC[b], HUB_) for b in (1, -1)], out=.0900, thread=(.012, .00125, .0280), src='est', fn='Clamps the pulley to the exhaust camshaft.', note='125 N·m is Toyota’s. Thread and size by eye.')
 
 # ---- idlers: roller, bearing, bolt. z forward from the middle of the belt ----
 MID, BH, BRI, BRO = (BY0 + BY1) / 2, .0092, .0085, .0232        # middle of the belt, half width of the bearing, its bore and outside
@@ -107,10 +133,10 @@ def idler_bolt(deep):
 
 sizes = 'Diameter, 63 mm, and place are scaled from Toyota’s belt drawing. '
 L('timing_idler_1', 'No. 1 idler roller', 'timing', [(roll, 'machined')], to_front(*ID1[:2], MID), out=.0850, book='timing/idler_1', fits='idler_1_bearing', src='der', fn='Smooth roller that the tensioner presses against the back of the belt.', note=sizes + 'It stands where a whole number of teeth lies between the marks of the crankshaft and the rear camshaft, 57 mm beside the crankshaft; Toyota’s two drawings of the belt read 54 and 58 mm (RM917E 14-2, NCF209E EG-57). This is the roller that moves to tighten the belt. The inside is by eye.')
-L('idler_1_bearing', 'No. 1 idler bearing', 'timing', ball_, to_front(*ID1[:2], MID), out=.0550, book='timing/idler_1', fits='timing_idler_1 idler_1_bolt', src='est', fn='Sealed double-row ball bearing. The roller spins on it.', note='By eye. Toyota does not sell it apart from the idler.')
+L('idler_1_bearing', 'No. 1 idler bearing', 'timing', ball_, to_front(*ID1[:2], MID), out=.0550, book='timing/idler_1', fits='timing_idler_1 idler_1_bolt', src='est', fn='Sealed double-row ball bearing. The roller spins on it.', note='Bearing sizes and the play of the balls, 0.016 mm to each ring, are by eye. Toyota does not sell it apart from the idler.')
 L('idler_1_bolt', 'No. 1 idler bolt', 'timing', [(idler_bolt(.0100), 'dark_steel')], to_front(*ID1[:2], MID + BH), out=.1100, thread=(.010, .00125, .0100), book='timing/idler_1', src='est', fn='Holds the bearing on the arm.', note='By eye, from the hexagon in the middle of the roller on Toyota’s drawing.')
-L('timing_idler_2', 'No. 2 idler roller', 'timing', same='timing_idler_1', at=to_front(*ID2[:2], MID), out=.0850, book='timing/idler_2', fits='idler_2_bearing', src='der', fn='Smooth roller that leads the belt from one camshaft pulley to the other.', note=sizes + 'It is placed so that 59 whole teeth lie between the marks of the two camshafts, as Toyota draws them (RM917E 14-28); NCF209E EG-57 puts it 1 mm higher, RM917E 14-2 2 mm higher. The slanted view on NCF209E EG-60 shows it about 50 mm nearer the rear bank. That one was not used: it puts the No. 1 idler 15 mm off as well, so it is not to scale. The inside is by eye.')
-L('idler_2_bearing', 'No. 2 idler bearing', 'timing', same='idler_1_bearing', at=to_front(*ID2[:2], MID), out=.0550, book='timing/idler_2', fits='timing_idler_2 idler_2_bolt', src='est', fn='Sealed double-row ball bearing. The roller spins on it.', note='By eye. Toyota does not sell it apart from the idler.')
+L('timing_idler_2', 'No. 2 idler roller', 'timing', same='timing_idler_1', at=to_front(*ID2[:2], MID), out=.0850, book='timing/idler_2', fits='idler_2_bearing', src='der', fn='Smooth roller that leads the belt from one camshaft pulley to the other.', note=sizes + 'It is placed so that 59 whole teeth lie between the marks of the two camshafts, which stand on teeth in Toyota’s drawing (RM917E 14-27); NCF209E EG-57 puts it 1 mm higher, RM917E 14-2 2 mm higher. The slanted view on NCF209E EG-60 shows it about 50 mm nearer the rear bank. That one was not used: it puts the No. 1 idler 15 mm off as well, so it is not to scale. The inside is by eye.')
+L('idler_2_bearing', 'No. 2 idler bearing', 'timing', same='idler_1_bearing', at=to_front(*ID2[:2], MID), out=.0550, book='timing/idler_2', fits='timing_idler_2 idler_2_bolt', src='est', fn='Sealed double-row ball bearing. The roller spins on it.', note='Bearing sizes and the play of the balls, 0.016 mm to each ring, are by eye. Toyota does not sell it apart from the idler.')
 L('idler_2_bolt', 'No. 2 idler bolt', 'timing', [(idler_bolt(.0180), 'dark_steel')], to_front(*ID2[:2], MID + BH), out=.1100, thread=(.010, .00125, .0180), book='timing/idler_2', src='est', fn='Runs through the bearing into the idler bracket.', note='43 N·m is Toyota’s. The hexagon socket is taken over from the No. 1 idler, the only one for which the book names a 10 mm hexagon wrench (RM917E 14-3). Thread and size by eye.')
 xp, zp = PIVOT
 tip = TENS_O + TENS_U * .0955                                  # end of the tensioner's rod
@@ -176,6 +202,15 @@ c3 += U([cy(x, z, .42303, P1 + .0004, .0088, 32) for x, z in c3bolts])
 c3 -= U(slot(BY0 - .0017), [cy(x, z, .42, .44, .0034, 18) for x, z in c3bolts], [cy(x, z, P1 + .0004, .4268 + .0010, .0092, 32) for x, z in c3bolts], [cy(x, z, .42, .44, .0040, 20) for x, z in EAR2], [cy(x, z, .42, .44, .0033, 18) for x, z in TABS])
 TIP_ = box((.1120, .4270, .1340), (.0095, .0084, .0095))         # notch at the lower tip, where the wall of the oil pump comes in
 c3 -= TIP_
+# Toyota's two marks on the cover (RM917E 14-27, A05063; 14-26, A32937): over the rear pulley a diamond in the front edge of the wall, and above it a post with a triangle that points to it; over the front pulley a small V in the outside of the wall between two dips
+FW = WALLY - .0010                                             # front edge of the wall
+(xr, zr), (xf_, zf) = [(CAMC[b][0], (EDGE ^ CS.square([.0004, .2], True).translate([CAMC[b][0], CAMC[b][1] + .1])).bounds()[3]) for b in (1, -1)]
+zd = zr - .0022                                                # middle of the diamond
+post_ = soft(outline([(xr - .0110, zr - .0031), (xr + .0110, zr - .0031), (xr + .0047, zd + .0062), (xr + .0047, zd + .0150), (xr - .0047, zd + .0150), (xr - .0047, zd + .0062)]), .0010)
+c3 += U(ext(post_, P0, FW), ext(CS.square([.0084, .0044], True).translate([xr, zd - .0009]), P0, FW), ext(CS.square([.0180, .0034], True).translate([xf_, zf - .0026]) ^ EDGE, P0, FW))
+MARK3 = {1: outline([(xr - .0017, zd), (xr, zd - .0019), (xr + .0017, zd), (xr, zd + .0019)]), -1: outline([(xf_ - .0017, zf + .0004), (xf_, zf - .0017), (xf_ + .0017, zf + .0004)])}
+c3 -= U(ext(add(MARK3[1], outline([(xr - .0027, zd + .0133), (xr + .0027, zd + .0133), (xr, zd + .0086)], .0004)), FW - .0009, FW + .001),
+        ext(add(MARK3[-1], [CS.square([.0034, .0030], True).translate([xf_ + q * .0058, zf + .0007]) for q in (1, -1)]), P1, FW + .001))
 # Toyota's rear view of the cover (RM917E 14-25) shows a panel, open at the top, with one of the tabs and one of the ears in it. It steps forward here, which gives room to the head of the water outlet's rear bolt. Outline traced, depth by eye.
 PANEL = CS([[(a / 1000, c / 1000) for a, c in ((86.7, 325), (10, 325), (10, 318.6), (16.3, 315.1), (17.9, 310.7), (17.9, 282.2), (21, 278.2), (35.3, 279), (76.4, 305.9), (86.7, 318.6))]])
 PF, PB = .4288, .4272                                          # front and back of the panel
@@ -188,8 +223,8 @@ strip = {'D': add([hull2((*a, .0105), (*c, .0105)) for a, c in zip(way_d, way_d[
          'F': off(OVAL, .0023) - off(OVAL, -.0023), 'G': (circ(*CAMC[1], .0614, 96) - circ(*CAMC[1], .0554, 96)) ^ CS([[tuple(np.add(CAMC[1], q)) for q in ((0, 0), *[(.1 * math.cos(math.radians(a)), .1 * math.sin(math.radians(a))) for a in (162.4, 198, 232.9)])]])}
 strip = {q: (c ^ plate_) - add([circ(x, z, .0050) for x, z in c3bolts]) for q, c in strip.items()}
 pads = U([ext(c, .4231, P0) for c in strip.values()]) - slot(.42) - TIP_
-L('timing_cover_3', 'Rear timing cover', 'timing', [(c3.simplify(3e-5), 'plastic'), (nuts, 'steel'), (pads, 'rubber')], ENG, out=(0, .0420, 0), book='timing/cover_3', src='der', fn='Closes the belt drive toward the engine and keeps oil and grit off the belt. A notch over each camshaft pulley is the timing mark.',
-  note='Outline, openings, five screw places of the upper cover and the raised frames are traced from Toyota’s front view (RM917E 14-26), scaled on the distance between the camshafts. The panel at the top that steps forward is traced from Toyota’s rear view (RM917E 14-25). The places of its own six bolts come from RM1088E 14-10, good to about 7 mm. The rubber strips have Toyota’s lengths (14-25): 180 mm round each camshaft, 133 mm round the idler and the 72 mm arc; the one along the lower edge is 335 mm in the book but about 320 mm here, because the traced edge is some 15 mm short there: 320 is not a printed size. All depths and the rings round the camshafts are by eye.')
+L('timing_cover_3', 'Rear timing cover', 'timing', [(c3.simplify(3e-5), 'plastic'), (nuts, 'steel'), (pads, 'rubber')], ENG, out=(0, .0420, 0), book='timing/cover_3', src='der', fn='Closes the belt drive toward the engine and keeps oil and grit off the belt. A diamond over the rear pulley and a notch over the front one are the timing marks.',
+  note='Outline, openings, five screw places of the upper cover and the raised frames are traced from Toyota’s front view (RM917E 14-26), scaled on the distance between the camshafts. The panel at the top that steps forward is traced from Toyota’s rear view (RM917E 14-25). The places of its own six bolts come from RM1088E 14-10, good to about 7 mm. The two marks and the post with the triangle over the rear pulley are Toyota’s (RM917E 14-27, 14-26); they stand straight above the camshafts, and their size is good to about 1 mm. The rubber strips have Toyota’s lengths (14-25): 180 mm round each camshaft, 133 mm round the idler and the 72 mm arc; the one along the lower edge is 335 mm in the book but about 320 mm here, because the traced edge is some 15 mm short there: 320 is not a printed size. All depths and the rings round the camshafts are by eye.')
 L('timing_cover_3_bolt', 'Rear cover bolt', 'timing', [(screwbolt(.006, .0150, n=12), 'dark_steel')], [to_front(x, z, P1 + .0004) for x, z in c3bolts], out=.0560, thread=(.006, .001, .0115), book='timing/cover_3_bolt', src='est', fn='Six hold the rear cover to the heads.', note='The count and 8.5 N·m are Toyota’s; the places come from RM1088E 14-10, good to about 7 mm. Size by eye.')
 
 dip = [hull2((x, z, .0098), (x + q * .004, z + .034, .0170)) for (x, z), q in zip(EAR2[1:3], (1, -1))]      # the upper cover dips round its two middle screws
@@ -245,23 +280,46 @@ L('tensioner_bolt_long', 'Tensioner bolt, long', 'timing', [(screwbolt(.008, .04
 TF = sit(TC[:3, 3], R=TC[:3, :3])
 EYE = [np.linalg.inv(TC) @ np.array([x, .4160, z, 1.]) for x, z in TENS_B]
 YE = EYE[0][1]
-f = join([scyl((0, 0, 0), (0, 0, .0852), .01565, e=.0030)] + [scyl((p[0], YE - .002, p[2]), (p[0], YE + .0120, p[2]), .0089, e=.0010) for p in EYE] + [splate([(p[0], p[2] - .0080), (p[0], p[2] + .0080), (0, p[2] + .0120), (0, p[2] - .0120)], YE - .002, YE + .0110, 'xz', .002) for p in EYE], k=.0050)
-f = join(f, meet(scyl((0, 0, .0800), (0, 0, .0916), .01565, e=.001), sbox((.0130, 0, .0860), (.0140, .04, .02), .002), k=.001), k=.001)
-tb = e.thin(cast(f, h=.0014, tol=.00018), 3600).trim_by_plane([0, 1, 0], YE + .00003)
-tb -= U(turn([(0, .0035), (.0088, .0035), (.0088, .0219), (.0129, .0221), (.0129, .0775), (.0142, .0790), (.0142, .0850), (.0148, .10), (0, .10)], n=56), [cyl((p[0], YE - .01, p[2]), (p[0], YE + .03, p[2]), .0043, n=28) for p in EYE], [cyl((p[0], YE + .0120, p[2]), (p[0], YE + .03, p[2]), .0092, n=36) for p in EYE], cyl((0, 0, .0885), (.03, 0, .0885), .0009, n=12))
-a, c = split(tb, U(turn([(0, .003), (.0092, .003), (.0092, .0216), (.0133, .0218), (.0133, .0786), (.0146, .0788), (.0146, .10), (0, .10)], n=56), [cyl((p[0], YE - .01, p[2]), (p[0], YE + .0004, p[2]), .012, n=36) + cyl((p[0], YE + .0116, p[2]), (p[0], YE + .03, p[2]), .0092, n=36) for p in EYE]))
-cup = turn([(0, .0035), (.0088, .0035), (.0088, .0440), (.0074, .0440), (.0074, .0055), (0, .0055)], n=56)
+PIN_B, PIN_R = .0805, .0899                                    # the hole for the 1.5 mm pin in the body, and the one in the rod with the tensioner at work: pressed in by 9.4 mm they stand in line
+tube = scyl((0, 0, 0), (0, 0, .1000), .01565, e=.0030)
+
+
+def mouth(r=.01565, c=.0005, n=96):
+    """All that is left of the body when its mouth has been cut: at a slant, highest on the side of the upper eye, the outer edge broken."""
+    a = np.linspace(0, 2 * np.pi, n + 1)[:-1]
+    x, y, h = np.cos(a), np.sin(a), lambda q: np.interp(q, [.0007, .0109], [.0852, .0918])
+    ring = lambda k, z: np.column_stack([k * x, k * y, z])
+    v = np.vstack([ring(.04, np.full(n, -.01)), ring(.04, h((r - c) * x) - .04 + r - c), ring(r - c, h((r - c) * x)), [(0, 0, -.01), (0, 0, .12)]])
+    f, i, j = [], np.arange(n), np.roll(np.arange(n), -1)
+    for k in (0, n):
+        f += [np.column_stack([i + k, j + k, j + k + n]), np.column_stack([i + k, j + k + n, i + k + n])]
+    f += [np.column_stack([j, i, np.full(n, 3 * n)]), np.column_stack([i + 2 * n, j + 2 * n, np.full(n, 3 * n + 1)])]
+    return m3.Manifold(m3.Mesh64(v, np.vstack(f).astype(np.uint64))) ^ ext(outline([(-.05, -.02), (.05, -.02), (.05, .0918), (.0109, .0918), (.0007, .0852), (-.05, .0852)]), -.05, .05, 'xz')
+
+
+f = join([tube] + [scyl((p[0], YE - .002, p[2]), (p[0], YE + .0120, p[2]), .0089, e=.0010) for p in EYE] + [splate([(p[0], p[2] - .0080), (p[0], p[2] + .0080), (0, p[2] + .0120), (0, p[2] - .0120)], YE - .002, YE + .0110, 'xz', .002) for p in EYE], k=.0050)
+tb = e.thin(cast(f, h=.0014, tol=.00018), 3600).trim_by_plane([0, 1, 0], YE + .00003) ^ mouth()
+BORE_ = [(0, .00345), (.0061, .00345), (.0061, .00435), (.0090, .00435), (.0090, .0219), (.0129, .0221), (.0129, .0761), (.01345, .0761), (.01345, .0777), (.0129, .0777), (.0129, .0837), (.0142, .0851), (.0142, .10), (0, .10)]
+tb -= U(turn(BORE_, n=72), [cyl((p[0], YE - .01, p[2]), (p[0], YE + .03, p[2]), .0043, n=28) for p in EYE], [cyl((p[0], YE + .0120, p[2]), (p[0], YE + .03, p[2]), .0092, n=36) for p in EYE], cyl((0, .010, PIN_B), (0, .03, PIN_B), .0009, n=20), cyl((0, .0150, PIN_B), (0, .0165, PIN_B), .0009, .0024, n=20))
+a, c = split(tb, U(turn([(0, .0030), (.0065, .0030), (.0065, .0040), (.0094, .0040), (.0094, .0216), (.0133, .0218), (.0133, .0757), (.0139, .0757), (.0139, .0781), (.0133, .0781), (.0133, .0834), (.0146, .0848), (.0146, .10), (0, .10)], n=72), [cyl((p[0], YE - .01, p[2]), (p[0], YE + .0004, p[2]), .012, n=36) + cyl((p[0], YE + .0116, p[2]), (p[0], YE + .03, p[2]), .0092, n=36) for p in EYE]))
 TA = lambda s: TF @ xf((0, 0, s))
-L('tens_body', 'Tensioner body', 'tensioner', [(c, 'alu_rough'), (a, 'machined'), (cup, 'steel')], TF, out=0., src='der', fn='Oil-filled cylinder with two eyes.', note='Section, bores and the two eyes are Toyota’s drawing (NCF209E EG-57), scaled on the distance between the eyes on the oil pump. Depth of the eyes by eye.')
-L('tens_plunger_spring', 'Plunger spring', 'tensioner', [(spring_wire(.0060, .00045, .0056, .0244, 6, n=7, seg=16), 'machined')], TF, out=.0920, fits='tens_plunger', src='der', fn='Holds the plunger against the rod.', note='Place and size scaled from Toyota’s section.')
-L('tens_ball', 'Check ball', 'tensioner', [(ball((0, 0, .0239), .0019, 28), 'chrome')], TF, out=.0950, fits='tens_plunger', src='der', fn='Lets oil through to the spring side and stops it from flowing back.', note='Scaled from Toyota’s section.')
-pl_ = turn([(.0013, .0258), (.0021, .0246), (.0021, .0220), (.0048, .0220), (.0048, .0246), (.00735, .0248), (.00735, .0364), (.0070, .0368), (.0044, .0368), (.0044, .0318), (.0013, .0290)], n=48)
-L('tens_plunger', 'Plunger', 'tensioner', [(pl_, 'steel')], TF, out=.1010, fits='tens_rod tens_ball', src='der', fn='Small piston between the spring and the rod. The ball closes the hole in its middle.', note='Scaled from Toyota’s section, inside partly by eye.')
-L('tens_return_spring', 'Return spring', 'tensioner', [(spring_wire(.0102, .0010, .0222, .0578, 7.5, n=9, seg=20), 'machined')], TF, out=.1190, src='der', fn='Pushes the rod out against the arm.', note='Scaled from Toyota’s section.')
-rod_ = turn([(0, .0292), (.0014, .0292), (.0035, .0318), (.0035, .0580), (.0126, .0580), (.0126, .0615), (.0035, .0617), (.0035, .0949), (.0029, .0955), (0, .0955)], n=36) - U(cyl((-.01, 0, .0885), (.01, 0, .0885), .0009, n=12), [cyl((.0085 * math.cos(a), .0085 * math.sin(a), .05), (.0085 * math.cos(a), .0085 * math.sin(a), .07), .0014, n=12) for a in np.arange(4) * np.pi / 2])
-L('tens_rod', 'Tensioner push rod', 'tensioner', [(rod_, 'steel')], TF, out=.1500, fits='tens_plunger', src='der', fn='Pushes the arm of the No. 1 idler. A 1.5 mm pin through its small hole holds it in while the tensioner is off.', note='Diameter, 7 mm, collar and pin hole scaled from Toyota’s section.')
-seal_ = [(turn([(.0034, .0722), (.0050, .0712), (.0062, .0712), (.0075, .0750), (.0121, .0752), (.0121, .0767), (.0066, .0767), (.0052, .0738), (.0046, .0752), (.0036, .0748)], n=48), 'rubber'), (turn([(.0121, .0700), (.01285, .0700), (.01285, .0774), (.0076, .0774), (.0076, .0767), (.0121, .0767)], n=48), 'steel')]
-L('tens_seal', 'Tensioner rod seal', 'tensioner', seal_, TF, out=.1780, fits='tens_rod tens_body', src='der', fn='Rubber lip in a steel ring. It keeps the oil in and dirt out.', note='Place and outside from Toyota’s section, the lip by eye.')
+EG57 = 'Scaled from Toyota’s section (NCF209E EG-57), good to about 0.5 mm. '
+L('tens_body', 'Tensioner body', 'tensioner', [(c, 'alu_rough'), (a, 'machined')], TF, out=0., src='der', fn='Oil-filled cylinder with two eyes.', note='Section, bores, the slanted mouth and the two eyes are Toyota’s drawing (NCF209E EG-57), scaled on the distance between the eyes on the oil pump. The hole for the pin faces the belt end, the way the two bolts go in (RM917E 14-28, A36238); its height, 11 mm below the highest point of the mouth, is estimated from that slanted view and good to about 2 mm. Depth of the eyes by eye.')
+sleeve = turn([(0, .00347), (.0060, .00347), (.0060, .00437), (.0083, .00437), (.00895, .0050), (.00895, .0441), (.0074, .0441), (.0074, .0070), (.0064, .0060), (0, .0060)], n=64)
+L('tens_sleeve', 'Tensioner sleeve', 'tensioner', [(sleeve, 'steel')], TF, out=.0950, fits='tens_body', src='der', fn='Steel cup pressed into the bottom of the body. The plunger slides in it, and the oil under the plunger holds the rod.', note=EG57 + 'Toyota draws it as a part of its own, with a low plug under its floor.')
+L('tens_plunger_spring', 'Plunger spring', 'tensioner', [(spring_wire((.0064, .0049), .0005, .0061, .0259, 7, dead=.75, n=8, seg=22), 'machined')], TF, out=.1370, fits='tens_plunger tens_sleeve', src='der', fn='Holds the plunger against the rod.', note=EG57 + 'About six turns of 1 mm wire that narrow toward the plunger, as drawn there.')
+L('tens_ball', 'Check ball', 'tensioner', [(ball((0, 0, .0240), .00195, 28), 'chrome')], TF, out=.1440, fits='tens_plunger', src='der', fn='Lets oil through to the spring side and stops it from flowing back.', note=EG57)
+pl_ = turn([(.0017, .02498), (.0022, .02412), (.0022, .0236), (.0034, .0236), (.0034, .0219), (.0022, .0219), (.0022, .0215), (.0040, .0215), (.0040, .0256), (.0043, .0260), (.0070, .0260), (.00735, .0264), (.00735, .0364), (.0070, .0369), (.0055, .0369), (.0055, .0348), (.0042, .0336), (.0042, .03125), (.0036, .03125), (.0036, .03098), (.0021, .02938), (.0021, .0281), (.0017, .0281)], n=48)
+L('tens_plunger', 'Plunger', 'tensioner', [(pl_, 'steel')], TF, out=.1520, fits='tens_rod tens_ball tens_plunger_spring', src='der', fn='Small piston between the spring and the rod. The ball closes the hole in its middle.', note=EG57 + 'Toyota makes it of a few thin parts set into each other; here it is one piece, and the cage of the ball is left open so that the ball can be taken out.')
+L('tens_return_spring', 'Return spring', 'tensioner', [(spring_wire(.0102, .00085, .0222, .0578, 10.5, dead=.75, n=9, seg=24), 'machined')], TF, out=.1710, src='der', fn='Pushes the rod out against the arm.', note=EG57 + 'Ten turns, 3.6 mm apart, of 1.7 mm wire, as drawn there.')
+rod_ = turn([(0, .0294), (.0021, .0294), (.0035, .0309), (.0035, .0580), (.0126, .0580), (.0126, .0615), (.0035, .0617), (.0035, .0949), (.0029, .0955), (0, .0955)], n=48) - U(cyl((0, -.01, PIN_R), (0, .01, PIN_R), .0009, n=20), [cyl((0, s * .0029, PIN_R), (0, s * .0040, PIN_R), .0009, .0020, n=20) for s in (1, -1)], [cyl((.0085 * math.cos(a), .0085 * math.sin(a), .05), (.0085 * math.cos(a), .0085 * math.sin(a), .07), .0014, n=12) for a in np.arange(4) * np.pi / 2])
+L('tens_rod', 'Tensioner push rod', 'tensioner', [(rod_, 'steel')], TF, out=.2040, fits='tens_plunger tens_seal', src='der', fn='Pushes the arm of the No. 1 idler. A 1.5 mm pin through its small hole holds it in while the tensioner is off.', note=EG57 + 'Diameter 7 mm. The hole for the pin faces the belt end, like the one in the body (RM917E 14-28). At work the rod stands 10 mm out of the mouth and the two holes lie 9 mm apart; pressed in, they meet.')
+# seal: a steel cup with a second one inside it, rubber round both with the lip and a dust lip, and a ring spring that hugs the lip
+cups = turn([(.01115, .0705), (.01177, .0705), (.01177, .0739), (.0115, .0748), (.0044, .0748), (.0044, .0741), (.01115, .0741)], n=56) + turn([(.01066, .0705), (.01116, .0705), (.01116, .0742), (.0054, .0742), (.0054, .0735), (.01066, .0735)], n=56)
+hug = oring(.0053, .0008, 1., 40, 12).translate([0, 0, .0719 - .0008])
+gum = turn([(.0114, .0705), (.0122, .0704), (.01286, .0712), (.01286, .0748), (.0123, .0757), (.0118, .0762), (.0091, .0762), (.0091, .0754), (.0077, .0754), (.0077, .0762), (.0048, .0762), (.0044, .0771), (.0037, .0772), (.00346, .0768), (.0039, .0758), (.0042, .0748), (.0039, .0743), (.0041, .0737), (.00346, .0724), (.0037, .0714), (.0044, .0705), (.0054, .0705), (.0054, .0738), (.0060, .0744), (.0114, .0744)], n=56) - cups - hug
+L('tens_seal', 'Tensioner rod seal', 'tensioner', [(gum, 'rubber'), (cups, 'steel'), (hug, 'machined')], TF, out=.2340, fits='tens_rod tens_body', src='der', fn='Rubber lip on a steel ring, with a small ring spring round the lip. It keeps the oil in and dirt out.', note=EG57 + 'The rounding of the lips is by eye.')
+L('tens_snap_ring', 'Tensioner snap ring', 'tensioner', [(snapring(.0108, .0026, .0012, gap=44, ears=.0017, inner=True).rotate([0, 0, 225]).translate([0, 0, .0763]), 'steel')], TF, out=.2420, flex='tens_body', src='der', fn='Sits in a groove of the body in front of the seal and holds everything in.', note=EG57 + 'The section shows its thickness and width; the gap and the two eyes are the usual shape, by eye.')
 
 APART = {i: 'a bearing: balls and cages run free between its two rings' for i in ('idler_1_bearing', 'idler_2_bearing')}
 
@@ -286,11 +344,13 @@ s('belt_plate', 'Take off the belt plate.', back='Set the belt plate in place.',
 
 t = lambda p, *q, **o: step('tensioner', p, *q, **o)
 look = 'Not a workshop step: the tensioner is sealed and Toyota replaces it whole.'
-t('tens_seal', 'Pull the seal off the rod.', back='Slide a new seal over the rod.', care=look, src='NCF209E EG-57')
+t('tens_snap_ring', 'Squeeze the snap ring in the mouth of the body and take it out.', back='Set the snap ring in its groove.', tool='Snap ring pliers', care=look, src='NCF209E EG-57')
+t('tens_seal', 'Pull the seal off the rod.', back='Slide a new seal over the rod and press it in as far as the groove.', src='NCF209E EG-57')
 t('tens_rod', 'Draw out the push rod.', back='Push the rod in until it meets the plunger.', src='NCF209E EG-57')
 t('tens_return_spring', 'Lift out the return spring.', back='Set in the return spring.', src='NCF209E EG-57')
 t('tens_plunger', 'Slide the plunger out of its sleeve.', back='Slide in the plunger.', src='NCF209E EG-57')
 t(['tens_ball', 'tens_plunger_spring'], 'The check ball and the plunger spring follow.', back='Drop in the plunger spring and the check ball.', src='NCF209E EG-57', apart=True)
+t('tens_sleeve', 'Draw the sleeve out of the bottom of the body.', back='Press the sleeve into the bottom of the body.', src='NCF209E EG-57')
 t('tens_body', 'That leaves the body.', back='Start with the clean body.', src='NCF209E EG-57')
 
 
@@ -315,6 +375,8 @@ def turned_(m, x, z, dy=.0006, dr=.0004):
 
 
 mesh_up(__name__)
+for T in PIECE['crank_pulley_bolt']['at']:
+    T[:3, :3] = T[:3, :3] @ rot('z', 270)[:3, :3]              # the hole in the crankshaft is cut half a millimeter out of step with the others, so its bolt follows it
 
 
 def moves():
@@ -348,7 +410,21 @@ def moves():
     way = np.sign((turned(1).bounding_box()[0] - arm.bounding_box()[0]) * TENS_U[0]) or 1
     for a in (2, 4):                                          # out by about 2 and 4 degrees: a belt grown longer
         bad += [f'the arm, {a} degrees further out, runs into {k}' for k, q in still.items() if (turned(way * a) ^ q).volume() > 1e-9]
-    inside = put(one('tens_rod').translate([0, 0, .0080]), back @ TF)
-    if (inside ^ (still['tensioner'] + put(one('tens_seal'), back @ TF))).volume() > 3e-9:
+    case = [one(i) for i in ('tens_body', 'tens_sleeve', 'tens_seal', 'tens_snap_ring')]
+    if (one('tens_rod').translate([0, 0, .0080]) ^ U(case)).volume() > 3e-9:
         bad.append('the rod of the tensioner cannot come out by 8 mm')
+    # pressed in until the holes meet, and pinned: a 1.5 mm key goes through both from the belt end, past belt, roller and arm
+    down = one('tens_rod').translate([0, 0, PIN_B - PIN_R])
+    if (down ^ U(case)).volume() > 3e-9:
+        bad.append('the rod of the tensioner cannot be pressed in as far as its pin')
+    if (cyl((0, -.0060, PIN_B), (0, .0400, PIN_B), .00075, n=16) ^ (down + case[0])).volume() > 1e-12:
+        bad.append('the pin does not pass through the body and the rod of the tensioner')
+    key = put(cyl((0, .0160, PIN_B), (0, .0900, PIN_B), .0015, n=16), back @ TF)
+    bad += [f'the pin of the tensioner cannot be pulled out past {k}' for k, q in (('the belt', band), *((i, here(i)) for i in ('timing_idler_1', 'idler_1_arm', 'idler_1_pivot', 'tensioner_bolt', 'crank_sprocket'))) if (key ^ q).volume() > 1e-12]
+    # all marks in one line: mark of a pulley, tooth, mark of the cover
+    for i, (x, z), r in (('cam_pulley_rh', CAMC[1], RCAM), ('cam_pulley_lh', CAMC[-1], RCAM), ('crank_sprocket', (0, 0), RCR)):
+        n = round(2 * math.pi * r / PITCH)
+        a0, k = e.teeth_on((x, z, r), SPOTS)
+        if (g := abs(((math.pi / 2 - a0) / k) % 1 - .5) * 360 / n) > .2:
+            bad.append(f'the tooth of {i} stands {g:.2f} degrees beside its mark')
     return bad

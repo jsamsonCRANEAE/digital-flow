@@ -947,6 +947,8 @@
     "tens_plunger_spring",
     "tens_return_spring",
     "tens_seal",
+    "tens_sleeve",
+    "tens_snap_ring",
     "belt"
    ],
    "bolts": [
@@ -2238,6 +2240,8 @@
     "tens_plunger_spring",
     "tens_return_spring",
     "tens_seal",
+    "tens_sleeve",
+    "tens_snap_ring",
     "belt"
    ],
    "bolts": [
@@ -3334,8 +3338,8 @@
    58
   ],
   "timing": [
-   30,
-   42
+   32,
+   44
   ],
   "valve_covers": [
    13,

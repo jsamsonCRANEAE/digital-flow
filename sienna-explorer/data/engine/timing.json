@@ -136,7 +136,7 @@
    ],
    "material": "sintered steel",
    "about": "Drives the belt; its rear edge is the crank sensor wheel.",
-   "look": "Small toothed pulley with a keyway. A larger thin wheel with 34 square teeth and one wide gap sits at the back (toward the engine). The timing mark is a small hole in this thin wheel, under one of its teeth; it stands at the top, under the notch of the oil pump, when the No. 1 piston is at the top. The gap then sits low on the right-bank side. The sprocket itself has a ring of small round holes in its face; one of them, on the side toward the left bank, is marked and is there for the belt.",
+   "look": "Small toothed pulley with a keyway. A larger thin wheel with 34 square teeth and one wide gap sits at the back (toward the engine). The timing mark is a small hole in this thin wheel, under one of its teeth; it stands at the top, under the notch of the oil pump, when the No. 1 piston is at the top. The gap then sits low on the right-bank side. The sprocket itself has a ring of small round holes in its face and a separate small dot just outside them, on the side toward the left bank; that dot is there for the belt.",
    "src": "RM917E 14-4, 14-24, 14-27"
   },
   {
@@ -390,6 +390,28 @@
    "src": "NCF209E EG-57"
   },
   {
+   "id": "tens_sleeve",
+   "name": "Tensioner sleeve",
+   "toyota": "not named by Toyota",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "The plunger slides in it, and the oil under the plunger holds the push rod.",
+   "look": "Steel cup in the closed end of the body, open toward the rod, with the plunger and its spring inside.",
+   "src": "NCF209E EG-57"
+  },
+  {
+   "id": "tens_snap_ring",
+   "name": "Tensioner snap ring",
+   "toyota": "not named by Toyota",
+   "qty": 1,
+   "sizes": [],
+   "material": "spring steel",
+   "about": "Holds the seal and the inner parts in the body.",
+   "look": "Open ring in a groove at the mouth of the body, in front of the seal.",
+   "src": "NCF209E EG-57"
+  },
+  {
    "id": "tensioner_bolt",
    "name": "Tensioner bolt",
    "toyota": "Bolt",
@@ -567,13 +589,15 @@
   {
    "do": "Look inside the tensioner (teaching view)",
    "pieces": [
-    "tens_body",
+    "tens_snap_ring",
     "tens_seal",
     "tens_rod",
     "tens_return_spring",
-    "tens_ball",
     "tens_plunger",
-    "tens_plunger_spring"
+    "tens_ball",
+    "tens_plunger_spring",
+    "tens_sleeve",
+    "tens_body"
    ],
    "tool": "",
    "care": "Not a workshop step; the tensioner is sealed and replaced whole",
@@ -733,25 +757,27 @@
    "src": "RM917E 14-26"
   },
   {
-   "do": "Set all three timing marks, then fit the belt with its arrow to the front, its two solid lines on the marks of the cam pulleys and its dotted line at the marked hole in the crank sprocket",
+   "do": "Set all three timing marks, then fit the belt with its arrow to the front, its two solid lines on the marks of the cam pulleys and its dotted line at the small dot on the crank sprocket",
    "pieces": [
     "belt"
    ],
    "tool": "by hand",
    "order": "Crank sprocket, water pump, left cam pulley, No. 2 idler, right cam pulley, No. 1 idler",
-   "care": "Two marks at the crank, do not mix them up: the hole in the thin sensor wheel lines up with the oil pump, the marked hole in the sprocket is for the belt. Pulleys clean and dry",
+   "care": "Two marks at the crank, do not mix them up: the hole in the thin sensor wheel lines up with the oil pump, the small dot on the sprocket is for the belt. Pulleys clean and dry",
    "src": "RM917E 14-27, 14-28"
   },
   {
    "do": "Teaching view closes: the tensioner is whole again",
    "pieces": [
     "tens_body",
+    "tens_sleeve",
     "tens_plunger_spring",
-    "tens_plunger",
     "tens_ball",
+    "tens_plunger",
     "tens_return_spring",
     "tens_rod",
-    "tens_seal"
+    "tens_seal",
+    "tens_snap_ring"
    ],
    "tool": "",
    "care": "",

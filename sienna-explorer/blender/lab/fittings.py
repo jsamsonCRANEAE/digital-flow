@@ -68,13 +68,14 @@ def harness_plug(n=2, w=.0165, t=.0125, deep=.0135, wall=.0016, rows=1, blade=(.
 
 
 def spring_wire(r, wire, z0, z1, turns, dead=1.25, n=10, seg=20, ends=True):
-    """Compression spring about +z between z0 and z1 with `dead` closed turns at each end, ground flat."""
+    """Compression spring about +z between z0 and z1 with `dead` closed turns at each end, ground flat. r may be a pair: the radius at z0 and at z1."""
     if ends:
         z0, z1 = z0 - wire * .55, z1 + wire * .55                                   # so the ground ends lie exactly at the heights asked for
     k = int(turns * seg) + 1
     t = np.linspace(0, turns, k)
     f = np.clip((t - dead) / (turns - 2 * dead), 0, 1)
     f = f * f * (3 - 2 * f) * .30 + f * .70
+    r = r[0] + (r[1] - r[0]) * f if isinstance(r, tuple) else r
     lo, hi = z0 + wire * (1 + 1.90 * np.minimum(t, dead)), z1 - wire * (1 + 1.90 * np.minimum(turns - t, dead))
     z = lo * (1 - f) + hi * f
     a = 2 * np.pi * t

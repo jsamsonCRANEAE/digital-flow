@@ -237,11 +237,12 @@ def snapring(ri, w, t, gap=50, ears=0., inner=False, n=60):
 
 
 def bearing(ri, ro, w, balls=9, shield=False):
-    """Deep-groove ball bearing centred on z = 0: [(solid, material)] with races, balls and cage. Bore ri, outside ro, width w."""
+    """Deep-groove ball bearing centred on z = 0: [(solid, material)] with races, balls and cage. Bore ri, outside ro, width w. The open one has 0.016 mm of play between a ball and either race."""
     g, h = ro - ri, w / 2
     rm, rb = (ri + ro) / 2, min(g * .30, w * .36)
-    race = lambda a, b: turn([(a, -h + .0004), (a + .0004, -h), (b - .0004, -h), (b, -h + .0004), (b, h - .0004), (b - .0004, h), (a + .0004, h), (a, h - .0004)], n=56)
-    groove = oring(rm, rb * 1.03, n=56).translate([0, 0, -rb * 1.03])
+    n, rg = (56, rb * 1.03) if shield else (balls * (8 if balls % 2 else 6), (rb + .0000145) / math.cos(math.pi / 14))      # a corner of the ring at every ball, and the flats of the groove just clear of it
+    race = lambda a, b: turn([(a, -h + .0004), (a + .0004, -h), (b - .0004, -h), (b, -h + .0004), (b, h - .0004), (b - .0004, h), (a + .0004, h), (a, h - .0004)], n=n)
+    groove = oring(rm, rg, n=n).translate([0, 0, -rg])
     out = [(U(race(ri, ri + g * .30), race(ro - g * .30, ro)) - groove, 'machined')]
     if shield:
         return out + [(U([turn([(ri + g * .33, s * h * .84 - .0004), (ro - g * .32, s * h * .84 - .0004), (ro - g * .32, s * h * .84 + .0004), (ri + g * .33, s * h * .84 + .0004)], n=56) for s in (-1, 1)]), 'dark_steel')]
