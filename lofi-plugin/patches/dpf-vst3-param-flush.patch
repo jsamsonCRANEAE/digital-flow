@@ -1,0 +1,43 @@
+diff --git a/distrho/src/DistrhoPluginVST3.cpp b/distrho/src/DistrhoPluginVST3.cpp
+index 7295c89..6247c12 100644
+--- a/distrho/src/DistrhoPluginVST3.cpp
++++ b/distrho/src/DistrhoPluginVST3.cpp
+@@ -1457,6 +1457,27 @@ public:
+ 
+         if (data->nframes <= 0)
+         {
++            // hosts flush pending parameter changes with an empty block, they must not be dropped
++            if (v3_param_changes** const inparamsptr = data->input_params)
++            {
++                for (int32_t i = 0, count = v3_cpp_obj(inparamsptr)->get_param_count(inparamsptr); i < count; ++i)
++                {
++                    v3_param_value_queue** const queue = v3_cpp_obj(inparamsptr)->get_param_data(inparamsptr, i);
++                    DISTRHO_SAFE_ASSERT_BREAK(queue != nullptr);
++
++                    const v3_param_id rindex = v3_cpp_obj(queue)->get_param_id(queue);
++                    const int32_t pcount = v3_cpp_obj(queue)->get_point_count(queue);
++
++                    if (rindex < kVst3InternalParameterCount || rindex >= fVst3ParameterCount || pcount <= 0)
++                        continue;
++
++                    int32_t offset;
++                    double normalized;
++                    if (v3_cpp_obj(queue)->get_point(queue, pcount - 1, &offset, &normalized) == V3_OK)
++                        _setNormalizedPluginParameterValue(rindex - kVst3InternalParameterCount, normalized);
++                }
++            }
++
+             updateParametersFromProcessing(data->output_params, 0);
+             return V3_OK;
+         }
+@@ -2880,7 +2901,9 @@ private:
+ 
+     void updateParametersFromProcessing(v3_param_changes** const outparamsptr, const int32_t offset)
+     {
+-        DISTRHO_SAFE_ASSERT_RETURN(outparamsptr != nullptr,);
++        // optional in VST3, and this runs on the audio thread: no logging
++        if (outparamsptr == nullptr)
++            return;
+ 
+         float curValue, defValue;
+         double normalized;

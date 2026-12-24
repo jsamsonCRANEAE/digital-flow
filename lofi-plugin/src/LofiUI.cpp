@@ -1,0 +1,794 @@
+// Interface: every control is a pre-rendered Blender Cycles object moved by spring physics,
+// and touching one plays its own Cycles scene in the main window.
+#include "DistrhoUI.hpp"
+#include "Assets.hpp"
+#include "Params.hpp"
+#include "nanovg.h"
+
+#include <chrono>
+
+START_NAMESPACE_DISTRHO
+
+namespace {
+
+using lofi::clampf;
+using lofi::lerp;
+using Pix = std::shared_ptr<const assets::Pixels>;
+
+constexpr float kPi_ = 3.14159265f;
+constexpr float kArc0 = 0.75f * kPi_, kArcSpan = 1.5f * kPi_;      // knob sweep: 270 degrees
+
+double nowSec() {
+    using namespace std::chrono;
+    return duration<double>(steady_clock::now().time_since_epoch()).count();
+}
+float approach(float y, float target, float dt, float tau) { return target + (y - target) * std::exp(-dt / tau); }
+Color rgba(int r, int g, int b, int a) { return Color(r, g, b, float(a) / 255.f); }
+float smoothstep(float x) { x = clampf(x, 0.f, 1.f); return x * x * (3.f - 2.f * x); }
+
+struct Spring {
+    float x = 0, v = 0;
+    void step(float target, float dt, float k, float c) {
+        for (int i = 0; i < 4; ++i) {                              // sub-steps keep stiff springs stable
+            const float h = dt * 0.25f;
+            v += (k * (target - x) - c * v) * h;
+            x += v * h;
+        }
+    }
+    bool still(float target) const { return std::fabs(target - x) < 2e-4f && std::fabs(v) < 2e-3f; }
+};
+
+constexpr uint32_t kKnobParam[] = {pDrop, pSustain, pDrive, pTone, pOvertones, pBowed, pChorus, pSpace, pMix,
+                                   pLowpass, pWarmth, pRoom, pWow, pVinyl, pTape, pOutput};
+constexpr int kKnobSwitch[] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, pLowpassOn, pWarmthOn, pRoomOn, pWowOn, pVinylOn, -1, -1};
+enum Btn { bLowpass, bWarmth, bRoom, bWow, bVinyl, bPhone, bMode0, bMode1, bMode2, bPower, bPrev, bNext, bBig, kBtnTotal };
+static_assert(sizeof(kKnobParam) / sizeof(kKnobParam[0]) == layout::kKnobCount, "knob table out of step with art/layout.py");
+static_assert(bBig == layout::kButtonCount, "button table out of step with art/layout.py");
+
+float toNorm(uint32_t p, float v) {
+    const ParamDef& d = kParams[p];
+    if (d.kind == Kind::Hertz) return std::log(v / d.min) / std::log(d.max / d.min);
+    return (v - d.min) / (d.max - d.min);
+}
+float fromNorm(uint32_t p, float n) {
+    const ParamDef& d = kParams[p];
+    n = clampf(n, 0.f, 1.f);
+    if (d.kind == Kind::Hertz) return d.min * std::pow(d.max / d.min, n);
+    return d.min + n * (d.max - d.min);
+}
+float snapValue(uint32_t p, float v, bool fine) {
+    if (fine) return v;
+    switch (kParams[p].kind) {
+        case Kind::Percent: return std::round(v);
+        case Kind::Semis:   return p == pDrop ? std::round(v) : std::round(v * 20.f) / 20.f;
+        case Kind::Db:      return std::round(v * 2.f) / 2.f;
+        default:            return v;
+    }
+}
+
+} // namespace
+
+class LofiUI : public UI {
+public:
+    LofiUI() : UI(DISTRHO_UI_DEFAULT_WIDTH, DISTRHO_UI_DEFAULT_HEIGHT) {
+        const assets::Blob f = assets::find("font.ttf"), b = assets::find("bold.ttf");
+        createFontFromMemory("ui", f.data, uint(f.size), false);
+        createFontFromMemory("bold", b.data, uint(b.size), false);
+
+        upload(panel, *assets::decode("panel.jpg"), IMAGE_GENERATE_MIPMAPS);
+        for (int i = 0; i < 2; ++i) {
+            char a[24], c[24];
+            std::snprintf(a, sizeof a, "knob%d.jpg", i);
+            std::snprintf(c, sizeof c, "knob%d.a.jpg", i);
+            upload(knobSheet[i], *assets::decodeAlpha(a, c), IMAGE_GENERATE_MIPMAPS | IMAGE_PREMULTIPLIED);
+        }
+        upload(btnSheet, *assets::decodeAlpha("btn.jpg", "btn.a.jpg"), IMAGE_GENERATE_MIPMAPS | IMAGE_PREMULTIPLIED);
+        upload(bigSheet, *assets::decodeAlpha("big.jpg", "big.a.jpg"), IMAGE_GENERATE_MIPMAPS | IMAGE_PREMULTIPLIED);
+
+        for (uint32_t i = 0; i < kParamCount; ++i) values[i] = kParams[i].def;
+        for (int i = 0; i < layout::kKnobCount; ++i) {
+            knob[i].target = toNorm(kKnobParam[i], values[kKnobParam[i]]);
+            knob[i].s.x = 0;                                       // sweep up from zero when the window opens
+            knob[i].delay = 0.15f + 0.02f * float(i % 9);
+        }
+        findPreset();
+        scene = sceneWanted = idleScene();
+        last = nowSec();
+
+        setGeometryConstraints(uint(layout::W * 0.55), uint(layout::H * 0.55), true);
+        const double sf = getScaleFactor();
+        if (sf > 1.0) setSize(uint(layout::W * sf), uint(layout::H * sf));
+    }
+
+protected:
+    // ------------------------------------------------------------ host -> interface
+    void parameterChanged(uint32_t i, float v) override {
+        if (i >= kParamCount) return;
+        if (i >= pMeterIn) { values[i] = v; return; }
+        if (dragging >= 0 && kKnobParam[dragging] == i) return;     // the mouse wins while it holds the knob
+        if (values[i] == v) return;
+        values[i] = v;
+        syncKnob(i);
+        findPreset();
+        dirty = true;
+    }
+    void programLoaded(uint32_t n) override { if (n < kPresetCount) applyPreset(int(n), false); }
+
+    // ------------------------------------------------------------ animation clock
+    void uiIdle() override {
+        const double t = nowSec();
+        const float dt = float(std::min(t - last, 0.1));
+        if (dt < 0.010f) return;
+        last = t;
+        if (animate(dt, t) || dirty) { dirty = false; repaint(); }
+    }
+
+    // ------------------------------------------------------------ mouse
+    bool onMouse(const MouseEvent& ev) override {
+        const float x = float(ev.pos.getX()) / scale(), y = float(ev.pos.getY()) / scale();
+        if (ev.button != 1 && ev.button != 3) return false;
+        dirty = true;
+        if (!ev.press) return release();
+
+        if (menuOpen) {
+            const int row = menuRow(x, y);
+            menuOpen = false;
+            if (row >= 0) applyPreset(row, true);
+            return true;
+        }
+        if (inGrip(x, y)) { sizing = true; return true; }
+
+        const int b = buttonAt(x, y);
+        if (b >= 0) { pressButton(b); return true; }
+
+        const int k = knobAt(x, y);
+        if (k >= 0) {
+            const uint32_t p = kKnobParam[k];
+            const double t = nowSec();
+            const bool twice = k == lastKnob && t - lastPress < 0.35;
+            lastKnob = k; lastPress = t;
+            if (twice || ev.button == 3 || (ev.mod & kModifierControl)) {
+                editParameter(p, true);
+                setValue(p, kParams[p].def);
+                editParameter(p, false);
+                lastPress = 0;
+                touch(k, 1.f);
+                return true;
+            }
+            dragging = k;
+            dragNorm = toNorm(p, values[p]);
+            dragX = x; dragY = y;
+            editParameter(p, true);
+            touch(k, 0.35f);
+            return true;
+        }
+        if (inside(layout::kDisplay, x, y)) { menuOpen = true; hoverRow = -1; return true; }
+        if (inside(layout::kHero, x, y)) { kick(1.f); return true; }   // tap the picture: pluck it
+        return false;
+    }
+
+    bool onMotion(const MotionEvent& ev) override {
+        const float x = float(ev.pos.getX()) / scale(), y = float(ev.pos.getY()) / scale();
+        if (sizing) {
+            const float want = clampf(std::max(x / layout::W, y / layout::H) * scale(), 0.55f, 3.f);
+            pendingScale = want;
+            return true;
+        }
+        if (dragging >= 0) {
+            const bool fine = (ev.mod & kModifierShift) != 0;
+            const float d = ((dragY - y) + (x - dragX) * 0.6f) / (fine ? 1400.f : 190.f);
+            dragX = x; dragY = y;
+            const uint32_t p = kKnobParam[dragging];
+            const float before = toNorm(p, values[p]);
+            dragNorm = clampf(dragNorm + d, 0.f, 1.f);
+            setValue(p, snapValue(p, fromNorm(p, dragNorm), fine));
+            scrub += (toNorm(p, values[p]) - before) * 14.f;
+            touch(dragging, 0.f);
+            return true;
+        }
+        const int hk = menuOpen ? -1 : knobAt(x, y), hb = menuOpen ? -1 : buttonAt(x, y);
+        if (hk != hoverKnob || hb != hoverBtn) { hoverKnob = hk; hoverBtn = hb; dirty = true; }
+        if (menuOpen) { const int r = menuRow(x, y); if (r != hoverRow) { hoverRow = r; dirty = true; } }
+        const MouseCursor c = inGrip(x, y) ? kMouseCursorUpLeftDownRight : hk >= 0 ? kMouseCursorUpDown
+                            : (hb >= 0 || hoverRow >= 0 || inside(layout::kDisplay, x, y)) ? kMouseCursorHand : kMouseCursorArrow;
+        if (c != cursor) { cursor = c; setCursor(c); }
+        return false;
+    }
+
+    bool onScroll(const ScrollEvent& ev) override {
+        const float x = float(ev.pos.getX()) / scale(), y = float(ev.pos.getY()) / scale();
+        const float dy = float(ev.delta.getY());
+        if (dy == 0.f || menuOpen) return false;
+        const int k = knobAt(x, y);
+        if (k < 0) {
+            if (!inside(layout::kDisplay, x, y)) return false;
+            stepPreset(dy > 0 ? -1 : 1);
+            return true;
+        }
+        const uint32_t p = kKnobParam[k];
+        const bool fine = (ev.mod & kModifierShift) != 0;
+        const float before = values[p];
+        float step = p == pDrop && !fine ? 1.f / 12.f : fine ? 0.004f : 0.025f;
+        float v = snapValue(p, fromNorm(p, toNorm(p, before) + dy * step), fine);
+        editParameter(p, true);
+        setValue(p, v);
+        editParameter(p, false);
+        scrub += (toNorm(p, values[p]) - toNorm(p, before)) * 14.f;
+        touch(k, 0.25f);
+        return true;
+    }
+
+    // ------------------------------------------------------------ drawing
+    void onNanoDisplay() override {
+        const float s = scale();
+        NanoVG::scale(s, s);
+        drawImage(panel, 0, 0, layout::W, layout::H, 1.f);
+        drawHero();
+        drawMeter();
+        drawDisplay();
+        for (int i = 0; i < layout::kKnobCount; ++i) drawKnob(i);
+        for (int i = 0; i < kBtnTotal; ++i) drawButton(i);
+        if (menuFade > 0.01f) drawMenu();
+        drawGrip();
+    }
+
+private:
+    struct KnobState { Spring s; float target = 0, delay = 0, hover = 0, touch = 0, live = 1; };
+    struct BtnState { Spring press; float lamp = 0, hover = 0, ring = 1; bool down = false; };
+    struct Slot { NanoImage img; int scene = -1, frame = -1; };
+
+    float values[kParamCount] = {};
+    KnobState knob[layout::kKnobCount];
+    BtnState btn[kBtnTotal];
+    NanoImage panel, knobSheet[2], btnSheet, bigSheet, meterTex;
+    int meterFrame = -1;
+    Pix meterCache[layout::kMeterFrames];
+    Slot slot[5];                                                  // current a/b, previous a/b, strings at rest
+    assets::FrameBank bank;
+
+    int scene = 0, sceneWanted = 0, prevScene = -1;
+    float sceneFade = 1, phase = 0, prevPhase = 0, vib = 0, scrub = 0, speed = 0, zoom = 0;
+    Spring needle, zoomSpring;
+    float power = 0, rockLamp = 0, level = 0, inLevel = 0, flash = 0;
+    float caption = 0, menuFade = 0;
+    char capTitle[32] = "", capValue[32] = "";
+    double last = 0, lastTouch = -100, lastPress = 0, clock = 0;
+    int dragging = -1, lastKnob = -1, hoverKnob = -1, hoverBtn = -1, hoverRow = -1;
+    float dragNorm = 0, dragX = 0, dragY = 0, pendingScale = 0;
+    bool sizing = false, menuOpen = false, dirty = true;
+    int preset = -1;
+    bool presetEdited = false;
+    MouseCursor cursor = kMouseCursorArrow;
+
+    float scale() const { return float(getWidth()) / float(layout::W); }
+    static bool inside(const layout::Rect& r, float x, float y) { return x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h; }
+    static bool inGrip(float x, float y) { return x > layout::W - 24 && y > layout::H - 24; }
+
+    void upload(NanoImage& img, const assets::Pixels& p, int flags) {
+        img = createImageFromRawMemory(uint(p.w), uint(p.h), p.rgba.data(), flags, kImageFormatRGBA);
+    }
+
+    // ------------------------------------------------------------ hit testing
+    static void btnPos(int b, float& x, float& y, float& r) {
+        if (b == bBig) { x = layout::kBigX; y = layout::kBigY; r = layout::kBigD * 0.5f; }
+        else { x = layout::kButtons[b].x; y = layout::kButtons[b].y; r = layout::kBtnD * 0.5f; }
+    }
+    int buttonAt(float x, float y) const {
+        for (int b = 0; b < kBtnTotal; ++b) {
+            float bx, by, r;
+            btnPos(b, bx, by, r);
+            if (std::hypot(x - bx, y - by) < r + (b == bBig ? 2.f : 6.f)) return b;
+        }
+        return -1;
+    }
+    int knobAt(float x, float y) const {
+        for (int k = 0; k < layout::kKnobCount; ++k)
+            if (std::hypot(x - layout::kKnobs[k].x, y - layout::kKnobs[k].y) < layout::kKnobD * 0.5f + 7.f) return k;
+        return -1;
+    }
+
+    // ------------------------------------------------------------ state changes
+    void setValue(uint32_t p, float v) {
+        v = clampf(v, kParams[p].min, kParams[p].max);
+        if (values[p] == v) return;
+        values[p] = v;
+        setParameterValue(p, v);
+        syncKnob(p);
+        findPreset();
+        dirty = true;
+    }
+    void syncKnob(uint32_t p) {
+        for (int i = 0; i < layout::kKnobCount; ++i)
+            if (kKnobParam[i] == p) knob[i].target = clampf(toNorm(p, values[p]), 0.f, 1.f);
+    }
+    void toggle(uint32_t p) {
+        editParameter(p, true);
+        setValue(p, values[p] > 0.5f ? 0.f : 1.f);
+        editParameter(p, false);
+    }
+    bool on(uint32_t p) const { return values[p] > 0.5f; }
+
+    void say(const char* title, const char* value) {
+        std::snprintf(capTitle, sizeof capTitle, "%s", title);
+        std::snprintf(capValue, sizeof capValue, "%s", value);
+        caption = 1.6f;
+    }
+    void show(int s) { lastTouch = clock; sceneWanted = s; }
+    void kick(float a) { vib = std::min(1.2f, vib + a); scrub += a * 1.5f; zoomSpring.v += a * 0.5f; lastTouch = clock; dirty = true; }
+    void touch(int k, float a) {
+        char v[32];
+        formatValue(kKnobParam[k], values[kKnobParam[k]], v, sizeof v);
+        say(layout::kKnobs[k].label, v);
+        knob[k].touch = 1.f;
+        show(layout::kKnobs[k].hero);
+        kick(a);
+        vib = std::max(vib, 0.45f);
+    }
+    bool release() {
+        bool used = false;
+        if (sizing) { sizing = false; used = true; }
+        if (dragging >= 0) { editParameter(kKnobParam[dragging], false); dragging = -1; used = true; }
+        for (auto& b : btn) { used |= b.down; b.down = false; }
+        return used;
+    }
+    void pressButton(int b) {
+        btn[b].down = true;
+        btn[b].ring = 0;
+        const char* state = nullptr;
+        const char* title = "";
+        const auto flip = [&](uint32_t p, const char* n) { toggle(p); title = n; state = on(p) ? "ON" : "OFF"; };
+        switch (b) {
+            case bLowpass: flip(pLowpassOn, "LOW-PASS"); break;
+            case bWarmth:  flip(pWarmthOn, "WARMTH"); break;
+            case bRoom:    flip(pRoomOn, "ROOM"); break;
+            case bWow:     flip(pWowOn, "WOW / FLUTTER"); break;
+            case bVinyl:   flip(pVinylOn, "VINYL NOISE"); break;
+            case bPhone:   flip(pPhoneOn, "PHONE"); break;
+            case bPower:   toggle(pBypass); title = "POWER"; state = on(pBypass) ? "BYPASSED" : "ON"; break;
+            case bBig:     flip(pRockOn, "ROCKMAN"); flash = 1.f; break;
+            case bMode0: case bMode1: case bMode2: {
+                editParameter(pMode, true);
+                setValue(pMode, float(b - bMode0));
+                editParameter(pMode, false);
+                static const char* n[] = {"CLEAN", "EDGE", "DISTORTION"};
+                title = "ROCKMAN MODE"; state = n[b - bMode0];
+                break;
+            }
+            case bPrev: stepPreset(-1); return;
+            case bNext: stepPreset(1); return;
+        }
+        if (state) say(title, state);
+        show(b == bBig ? int(layout::kHero_strings) : int(layout::kButtons[b].hero));
+        kick(b == bBig ? 1.f : 0.6f);
+    }
+
+    // ------------------------------------------------------------ presets
+    void findPreset() {
+        int exact = -1;
+        for (uint32_t n = 0; n < kPresetCount && exact < 0; ++n) {
+            bool same = true;
+            for (uint32_t i = 0; i < kPresetParams && same; ++i)
+                same = std::fabs(values[i] - kPresets[n].v[i]) <= 1e-3f * (kParams[i].max - kParams[i].min);
+            if (same) exact = int(n);
+        }
+        if (exact >= 0) { preset = exact; presetEdited = false; }
+        else presetEdited = true;
+    }
+    void stepPreset(int d) {
+        const int n = int(kPresetCount);
+        applyPreset(((preset < 0 ? (d > 0 ? -1 : 0) : preset) + d + n) % n, true);
+    }
+    void applyPreset(int n, bool tellHost) {
+        const Preset& pr = kPresets[n];
+        for (uint32_t i = 0; i < kPresetParams; ++i) {
+            if (values[i] == pr.v[i]) continue;
+            values[i] = pr.v[i];
+            if (tellHost) { editParameter(i, true); setParameterValue(i, pr.v[i]); editParameter(i, false); }
+            syncKnob(i);
+        }
+        for (int k = 0; k < layout::kKnobCount; ++k)                // the knobs turn in a wave, left to right
+            knob[k].delay = 0.018f * float(k < 9 ? k : k - 9);
+        preset = n;
+        presetEdited = false;
+        say("PRESET", pr.name);
+        show(idleScene());
+        kick(0.8f);
+        dirty = true;
+    }
+    int idleScene() const {
+        if (on(pRockOn)) return values[pBowed] > 45.f ? layout::kHero_bow : layout::kHero_strings;
+        if (on(pVinylOn) && values[pVinyl] > 35.f) return layout::kHero_vinyl;
+        return layout::kHero_cassette;
+    }
+
+    // ------------------------------------------------------------ one animation step
+    bool animate(float dt, double t) {
+        clock = t;
+        bool moving = false;
+        const auto ease = [&](float& y, float target, float tau) {
+            if (std::fabs(y - target) > 0.002f) { y = approach(y, target, dt, tau); moving = true; } else y = target;
+        };
+        if (pendingScale > 0.f) {
+            const float ps = pendingScale;
+            pendingScale = 0;
+            if (std::fabs(ps - scale()) > 0.002f) setSize(uint(layout::W * ps + 0.5f), uint(layout::H * ps + 0.5f));
+        }
+
+        const float out = values[pMeterOut], in = values[pMeterIn];
+        level = out > level ? approach(level, out, dt, 0.012f) : approach(level, out, dt, 0.16f);
+        inLevel = in > inLevel ? approach(inLevel, in, dt, 0.012f) : approach(inLevel, in, dt, 0.16f);
+        const bool sound = level > 0.002f;
+        const bool powered = !on(pBypass);
+        ease(power, powered ? 1.f : 0.f, 0.16f);
+        ease(rockLamp, on(pRockOn) && powered ? 1.f : 0.f, 0.07f);
+        ease(flash, 0.f, 0.16f);
+        ease(menuFade, menuOpen ? 1.f : 0.f, 0.05f);
+        if (caption > 0.f) { caption -= dt; moving = true; }
+
+        for (int i = 0; i < layout::kKnobCount; ++i) {
+            KnobState& k = knob[i];
+            if (k.delay > 0.f) { k.delay -= dt; moving = true; }
+            else if (!k.s.still(k.target)) {
+                const bool held = dragging == i;
+                k.s.step(k.target, dt, held ? 3600.f : 520.f, held ? 105.f : 27.f);
+                if (k.s.x < 0.f) { k.s.x = 0.f; k.s.v *= -0.35f; }  // bounce off the end stops
+                if (k.s.x > 1.f) { k.s.x = 1.f; k.s.v *= -0.35f; }
+                moving = true;
+            } else { k.s.x = k.target; k.s.v = 0; }
+            ease(k.hover, hoverKnob == i || dragging == i ? 1.f : 0.f, 0.06f);
+            ease(k.touch, dragging == i ? 1.f : 0.f, 0.35f);
+            const bool active = i < 9 ? on(pRockOn) : (kKnobSwitch[i] < 0 || on(uint32_t(kKnobSwitch[i])));
+            ease(k.live, active && powered ? 1.f : 0.f, 0.10f);
+        }
+        for (int i = 0; i < kBtnTotal; ++i) {
+            BtnState& b = btn[i];
+            const float target = b.down ? 1.f : 0.f;
+            if (!b.press.still(target)) { b.press.step(target, dt, 2600.f, 52.f); moving = true; }
+            else { b.press.x = target; b.press.v = 0; }
+            ease(b.lamp, lampOn(i) ? 1.f : 0.f, lampOn(i) ? 0.035f : 0.11f);
+            ease(b.hover, hoverBtn == i ? 1.f : 0.f, 0.06f);
+            if (b.ring < 1.f) { b.ring = std::min(1.f, b.ring + dt * 2.2f); moving = true; }
+        }
+
+        // VU needle: -20..+3 on the scale, 0 VU = -18 dBFS RMS-ish, slightly under-damped like the real thing.
+        const float vu = 20.f * std::log10(std::max(level, 1e-4f)) + 9.f;
+        const float want = powered ? clampf(vuPosition(vu), 0.f, 1.f) : 0.f;
+        if (!needle.still(want)) { needle.step(want, dt, 230.f, 22.f); moving = true; }
+        needle.x = clampf(needle.x, 0.f, 1.f);
+
+        // Main window
+        const bool busy = dragging >= 0 || clock - lastTouch < 3.2;
+        if (!busy && sceneWanted != idleScene()) sceneWanted = idleScene();
+        if (sceneWanted != scene && (sceneFade >= 1.f || prevScene == sceneWanted)) {
+            if (prevScene == sceneWanted) { std::swap(scene, prevScene); std::swap(phase, prevPhase); sceneFade = 1.f - sceneFade; swapSlots(); }
+            else { prevScene = scene; prevPhase = phase; scene = sceneWanted; phase = 0; sceneFade = 0; swapSlots(); }
+        }
+        if (sceneFade < 1.f) { sceneFade = std::min(1.f, sceneFade + dt / 0.22f); moving = true; if (sceneFade >= 1.f) prevScene = -1; }
+
+        vib = approach(vib, clampf(level * 1.8f, 0.f, 1.f), dt, vib > level * 1.8f ? 0.55f : 0.03f);
+        const float runTarget = powered && (sound || busy || clock - lastTouch < 8.0) ? 1.f : 0.f;
+        ease(speed, runTarget, runTarget > speed ? 0.12f : 0.8f);
+        scrub = approach(scrub, 0.f, dt, 0.16f);
+        if (!zoomSpring.still(0.f)) { zoomSpring.step(0.f, dt, 160.f, 15.f); moving = true; }
+        advance(scene, phase, dt);
+        if (prevScene >= 0) advance(prevScene, prevPhase, dt);
+        if (speed > 0.01f || std::fabs(scrub) > 0.01f || vib > 0.01f) moving = true;
+
+        bank.want(scene, prevScene, int(phase));
+        return moving;
+    }
+
+    bool lampOn(int b) const {
+        if (on(pBypass)) return false;
+        switch (b) {
+            case bLowpass: return on(pLowpassOn);
+            case bWarmth:  return on(pWarmthOn);
+            case bRoom:    return on(pRoomOn);
+            case bWow:     return on(pWowOn);
+            case bVinyl:   return on(pVinylOn);
+            case bPhone:   return on(pPhoneOn);
+            case bMode0: case bMode1: case bMode2: return on(pRockOn) && int(values[pMode] + 0.5f) == b - bMode0;
+            case bPower:   return true;
+            case bBig:     return on(pRockOn);
+            default:       return btn[b].down;
+        }
+    }
+    static float vuPosition(float vu) {                             // printed scale: position of each mark, 0..1
+        static const float db[] = {-40, -20, -10, -7, -5, -3, -2, -1, 0, 1, 2, 3, 6}, at[] = {0, .045f, .20f, .29f, .365f, .465f, .525f, .595f, .67f, .75f, .84f, .945f, 1.f};
+        if (vu <= db[0]) return 0;
+        for (int i = 1; i < 13; ++i) if (vu <= db[i]) return lerp(at[i - 1], at[i], (vu - db[i - 1]) / (db[i] - db[i - 1]));
+        return 1;
+    }
+    void advance(int s, float& ph, float dt) {
+        const int n = layout::kHeroes[s].frames;
+        const float v01[] = {values[pDrop], values[pSustain] * .01f, values[pDrive] * .01f};
+        float fps = 0;
+        switch (s) {
+            case layout::kHero_strings:  fps = 34.f * std::pow(2.f, -v01[0] / 24.f) * clampf(vib * 4.f, 0.f, 1.f); break;
+            case layout::kHero_cassette: fps = 22.f * std::pow(2.f, values[pTape] / 6.f) * (1.f + (on(pWowOn) ? values[pWow] * 0.0035f : 0.f) * std::sin(float(std::fmod(clock, 1000.0)) * 4.2f)); break;
+            case layout::kHero_vinyl:    fps = 26.7f; break;        // 33 1/3 rpm at 48 frames a turn
+            case layout::kHero_springs:  fps = 30.f * clampf(0.12f + vib * 1.6f, 0.f, 1.f); break;
+            case layout::kHero_bow:      fps = 20.f; break;
+            case layout::kHero_ripple:   fps = 10.f + values[pChorus] * 0.16f; break;
+            case layout::kHero_leds: {                              // brightness follows the knobs, then the playing
+                const float set = std::max(v01[1] * 0.75f, v01[2]);
+                const float target = clampf(set * (0.55f + 0.45f * clampf(vib * 1.4f, 0.f, 1.f)) + inLevel * 0.5f, 0.f, 1.f) * float(n - 1) * power;
+                ph = approach(ph, target, dt, 0.05f);
+                return;
+            }
+            case layout::kHero_speaker: {                           // the cone pumps with the signal
+                const float w = 5.5f + 6.f * toNorm(pLowpass, values[pLowpass]);
+                const float amp = clampf(vib * 1.1f, 0.f, 1.f);
+                const float target = (0.5f + 0.5f * std::sin(float(std::fmod(clock, 1000.0)) * w * 2.f) * amp) * float(n - 1);
+                ph = approach(ph, target, dt, 0.02f);
+                return;
+            }
+        }
+        ph += (fps * speed + scrub * 26.f) * dt;
+        ph = std::fmod(ph, float(n));
+        if (ph < 0.f) ph += float(n);
+        if (ph >= float(n)) ph = 0.f;
+    }
+
+    // ------------------------------------------------------------ drawing helpers
+    void drawImage(const NanoImage& img, float x, float y, float w, float h, float a) {
+        beginPath();
+        rect(x, y, w, h);
+        fillPaint(imagePattern(x, y, w, h, 0.f, img, a));
+        fill();
+    }
+    void sheetCell(const NanoImage& img, int cols, int rows, int idx, float cx, float cy, float cell, float a, float discRadius = 0.f) {
+        const float x = cx - cell * 0.5f, y = cy - cell * 0.5f;
+        beginPath();
+        if (discRadius > 0.f) circle(cx, cy, discRadius); else rect(x, y, cell, cell);
+        fillPaint(imagePattern(x - float(idx % cols) * cell, y - float(idx / cols) * cell, cell * float(cols), cell * float(rows), 0.f, img, a));
+        fill();
+    }
+    void glow(float x, float y, float r0, float r1, const Color& c, float a) {
+        if (a <= 0.003f) return;
+        Color i(c), o(c);
+        i.alpha = clampf(a, 0.f, 1.f);
+        o.alpha = 0.f;
+        nvgGlobalCompositeOperation(getContext(), NVG_LIGHTER);
+        beginPath();
+        circle(x, y, r1);
+        fillPaint(radialGradient(x, y, r0, r1, i, o));
+        fill();
+        nvgGlobalCompositeOperation(getContext(), NVG_SOURCE_OVER);
+    }
+    void swapSlots() { std::swap(slot[0].scene, slot[2].scene); std::swap(slot[0].frame, slot[2].frame); std::swap(slot[1].scene, slot[3].scene); std::swap(slot[1].frame, slot[3].frame); for (auto& s : slot) s.scene = -1; }
+
+    bool fillSlot(Slot& s, int sc, int frame) {
+        if (s.scene == sc && s.frame == frame) return true;
+        int got = -1;
+        const Pix p = bank.get(sc, frame, got);
+        if (!p) return s.scene == sc;
+        if (s.scene == sc && s.frame == got) return true;
+        if (s.img.isValid() && s.img.getSize().getWidth() == uint(p->w) && s.img.getSize().getHeight() == uint(p->h)) s.img.update(p->rgba.data());
+        else upload(s.img, *p, 0);
+        s.scene = sc; s.frame = got;
+        return true;
+    }
+    void drawScene(int sc, float ph, int first, float alpha) {
+        const layout::Rect& r = layout::kHero;
+        const bool loop = layout::kHeroes[sc].loop;
+        const int n = layout::kHeroes[sc].frames;
+        const int a = clampi(int(ph), 0, n - 1), b = loop ? (a + 1) % n : std::min(a + 1, n - 1);
+        const float z = 1.f + 0.035f * zoomSpring.x, w = r.w * z, h = r.h * z, x = r.x - (w - r.w) * 0.5f, y = r.y - (h - r.h) * 0.5f;
+        float mix = 1.f;
+        if (sc == layout::kHero_strings && bank.count(sc) > n) {    // strings settle to a still frame as the note dies
+            mix = clampf(vib * 1.6f, 0.f, 1.f);
+            if (mix < 1.f && fillSlot(slot[4], sc, n)) drawImage(slot[4].img, x, y, w, h, alpha);
+            else if (mix < 1.f) mix = 1.f;
+        }
+        if (mix <= 0.01f) return;
+        if (fillSlot(slot[first], sc, a)) drawImage(slot[first].img, x, y, w, h, alpha * mix);
+        const float f = ph - float(a);
+        if (f > 0.02f && fillSlot(slot[first + 1], sc, b)) drawImage(slot[first + 1].img, x, y, w, h, alpha * mix * f);
+    }
+    static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+    void drawHero() {
+        const layout::Rect& r = layout::kHero;
+        save();
+        scissor(r.x, r.y, r.w, r.h);
+        if (prevScene >= 0) drawScene(prevScene, prevPhase, 2, 1.f);
+        drawScene(scene, phase, 0, prevScene >= 0 ? smoothstep(sceneFade) : 1.f);
+
+        if (flash > 0.01f) glow(r.x + r.w * 0.5f, r.y + r.h * 0.5f, 10.f, r.w * 0.7f, Color(255, 120, 50), flash * 0.45f);
+        if (power < 0.99f) { beginPath(); rect(r.x, r.y, r.w, r.h); fillColor(rgba(6, 5, 8, int(228 * (1.f - power)))); fill(); }
+
+        const float c = smoothstep(caption / 0.45f);
+        if (c > 0.01f) {
+            beginPath();
+            rect(r.x, r.y + r.h - 104, r.w, 104);
+            fillPaint(linearGradient(0, r.y + r.h - 104, 0, r.y + r.h, rgba(8, 6, 10, 0), rgba(8, 6, 10, int(215 * c))));
+            fill();
+            textAlign(ALIGN_LEFT | ALIGN_BASELINE);
+            fontFace("bold");
+            fontSize(12.5f);
+            textLetterSpacing(2.2f);
+            fillColor(rgba(255, 158, 104, int(255 * c)));
+            text(r.x + 20, r.y + r.h - 52, capTitle, nullptr);
+            textLetterSpacing(0.f);
+            fontSize(33.f);
+            fillColor(rgba(246, 236, 222, int(255 * c)));
+            text(r.x + 19, r.y + r.h - 19, capValue, nullptr);
+        }
+        glass(r);
+        restore();
+    }
+    void glass(const layout::Rect& r) {                             // seats the picture behind the frame
+        beginPath();
+        rect(r.x, r.y, r.w, r.h);
+        fillPaint(boxGradient(r.x + 1, r.y + 4, r.w - 2, r.h - 2, 5, 14, rgba(0, 0, 0, 0), rgba(0, 0, 0, 175)));
+        fill();
+        beginPath();
+        moveTo(r.x, r.y); lineTo(r.x + r.w * 0.44f, r.y); lineTo(r.x + r.w * 0.24f, r.y + r.h); lineTo(r.x, r.y + r.h);
+        closePath();
+        fillPaint(linearGradient(r.x, r.y, r.x + r.w * 0.22f, r.y + r.h, rgba(255, 248, 240, 15), rgba(255, 248, 240, 3)));
+        fill();
+    }
+
+    void drawMeter() {
+        const int f = clampi(int(needle.x * float(layout::kMeterFrames - 1) + 0.5f), 0, layout::kMeterFrames - 1);
+        if (f != meterFrame) {
+            if (!meterCache[f]) {
+                char nm[24];
+                std::snprintf(nm, sizeof nm, "meter_%03d.jpg", f);
+                meterCache[f] = assets::decode(nm);
+            }
+            if (meterTex.isValid()) meterTex.update(meterCache[f]->rgba.data()); else upload(meterTex, *meterCache[f], 0);
+            meterFrame = f;
+        }
+        const layout::Rect& r = layout::kMeter;
+        drawImage(meterTex, r.x, r.y, r.w, r.h, 1.f);
+        if (power < 0.99f) { beginPath(); rect(r.x, r.y, r.w, r.h); fillColor(rgba(10, 8, 10, int(170 * (1.f - power)))); fill(); }
+        if (level > 0.98f) glow(r.x + r.w - 26, r.y + 22, 1, 15, Color(255, 50, 24), 0.95f);     // clip lamp
+        glass(r);
+    }
+
+    void drawDisplay() {
+        const layout::Rect& r = layout::kDisplay;
+        char name[40];
+        std::snprintf(name, sizeof name, "%s%s", preset < 0 ? "Custom" : kPresets[preset].name, presetEdited && preset >= 0 ? " *" : "");
+        save();
+        scissor(r.x, r.y, r.w, r.h);
+        glow(r.x + r.w * 0.5f, r.y + r.h * 0.5f, 4, 90, Color(255, 130, 60), 0.10f * power);
+        fontFace("bold");
+        fontSize(16.f);
+        Rectangle<float> b;
+        textAlign(ALIGN_CENTER | ALIGN_MIDDLE);
+        const float w = textBounds(0, 0, name, nullptr, b);
+        if (w > r.w - 18) fontSize(16.f * (r.w - 18) / w);
+        const int a = int(70 + 185 * power);
+        fontBlur(5.f);
+        fillColor(rgba(255, 128, 56, a / 2));
+        text(r.x + r.w * 0.5f, r.y + r.h * 0.5f, name, nullptr);
+        fontBlur(0.f);
+        fillColor(rgba(255, 186, 128, a));
+        text(r.x + r.w * 0.5f, r.y + r.h * 0.5f, name, nullptr);
+        restore();
+    }
+
+    void drawKnob(int i) {
+        const layout::Knob& d = layout::kKnobs[i];
+        const KnobState& k = knob[i];
+        const uint32_t p = kKnobParam[i];
+        const float x = clampf(k.s.x, 0.f, 1.f), lit = k.live * power;
+        const Color hot = d.style == 0 ? Color(255, 112, 44) : Color(255, 190, 96);
+
+        // LED ring from the parameter's neutral point to its value
+        const float zero = p == pTape || p == pOutput ? toNorm(p, 0.f) : 0.f;
+        const float a0 = kArc0 + kArcSpan * std::min(x, zero), a1 = kArc0 + kArcSpan * std::max(x, zero);
+        const float R = layout::kKnobD * 0.5f + 5.2f;
+        beginPath(); arc(d.x, d.y, R, kArc0, kArc0 + kArcSpan, CW);
+        strokeColor(rgba(0, 0, 0, 120)); strokeWidth(2.6f); lineCap(ROUND); stroke();
+        if (a1 - a0 > 0.01f) {
+            const float e = 0.22f + 0.78f * lit, boost = 0.55f * k.touch + 0.25f * k.hover;
+            Color halo(hot), core(hot);
+            halo.alpha = (0.10f + 0.20f * boost) * e;
+            nvgGlobalCompositeOperation(getContext(), NVG_LIGHTER);
+            beginPath(); arc(d.x, d.y, R, a0, a1, CW); strokeColor(halo); strokeWidth(9.f); stroke();
+            beginPath(); arc(d.x, d.y, R, a0, a1, CW); strokeWidth(5.f); stroke();
+            nvgGlobalCompositeOperation(getContext(), NVG_SOURCE_OVER);
+            core.alpha = e;
+            beginPath(); arc(d.x, d.y, R, a0, a1, CW); strokeColor(core); strokeWidth(2.2f); stroke();
+        }
+
+        const float fr = x * float(layout::kKnobFrames - 1);
+        const int f = int(fr);
+        constexpr int cols = 16, rows = (layout::kKnobFrames + cols - 1) / cols;
+        sheetCell(knobSheet[d.style], cols, rows, f, d.x, d.y, layout::kKnobCell, 1.f);
+        if (fr - float(f) > 0.02f) sheetCell(knobSheet[d.style], cols, rows, std::min(f + 1, layout::kKnobFrames - 1), d.x, d.y, layout::kKnobCell, fr - float(f), layout::kKnobD * 0.5f - 1.f);
+        glow(d.x, d.y, 4, layout::kKnobD * 0.62f, Color(255, 220, 190), 0.10f * k.hover + 0.10f * k.touch);
+
+        const float show = std::max(k.hover, k.touch);
+        if (show > 0.02f) {
+            char v[32];
+            formatValue(p, values[p], v, sizeof v);
+            fontFace("bold");
+            fontSize(12.5f);
+            textAlign(ALIGN_CENTER | ALIGN_MIDDLE);
+            Color c(hot);
+            c.alpha = show;
+            fillColor(c);
+            text(d.x, d.y + 70.f, v, nullptr);
+        }
+    }
+
+    void drawButton(int i) {
+        float x, y, r;
+        btnPos(i, x, y, r);
+        const BtnState& b = btn[i];
+        const bool big = i == bBig;
+        const NanoImage& sheet = big ? bigSheet : btnSheet;
+        const int n = big ? layout::kBigFrames : layout::kBtnFrames;
+        const float cell = big ? layout::kBigCell : layout::kBtnCell;
+        const int f = clampi(int(clampf(b.press.x, 0.f, 1.f) * float(n - 1) + 0.5f), 0, n - 1);
+        const float l = b.lamp;
+        const Color c = big ? Color(255, 58, 30) : Color(255, 132, 52);
+        const float pulse = big ? 0.72f + 0.55f * clampf(vib, 0.f, 1.f) : 1.f;
+        glow(x, y, r * 0.7f, r * (big ? 1.75f : 2.3f), c, 0.42f * l * pulse);
+        if (l < 0.995f) sheetCell(sheet, n, 2, f, x, y, cell, 1.f - l * l * l * l);
+        if (l > 0.005f) sheetCell(sheet, n, 2, n + f, x, y, cell, l);
+        glow(x, y, r * 0.05f, r * 0.95f, c, (big ? 0.20f : 0.16f) * l * pulse + 0.10f * b.hover);
+        if (b.ring < 1.f) {                                         // a light ripple leaves the button when it is pressed
+            const float q = 1.f - (1.f - b.ring) * (1.f - b.ring);
+            Color rc(c);
+            rc.alpha = 0.55f * (1.f - b.ring);
+            nvgGlobalCompositeOperation(getContext(), NVG_LIGHTER);
+            beginPath();
+            circle(x, y, r + q * (big ? 46.f : 22.f));
+            strokeColor(rc);
+            strokeWidth((big ? 5.f : 3.f) * (1.f - b.ring) + 0.4f);
+            stroke();
+            nvgGlobalCompositeOperation(getContext(), NVG_SOURCE_OVER);
+        }
+    }
+
+    // ------------------------------------------------------------ preset menu
+    static constexpr float kRow = 25.f, kMenuW = 236.f, kMenuX = 72.f, kMenuY = 338.f;
+    int menuRow(float x, float y) const {
+        if (x < kMenuX || x > kMenuX + kMenuW) return -1;
+        const float r = std::floor((y - kMenuY - 8.f) / kRow);
+        return r < 0 || r >= float(kPresetCount) ? -1 : int(r);
+    }
+    void drawMenu() {
+        const float a = smoothstep(menuFade), h = kRow * float(kPresetCount) + 16.f, y0 = kMenuY - 8.f * (1.f - a);
+        save();
+        globalAlpha(a);
+        beginPath(); rect(kMenuX - 30, y0 - 30, kMenuW + 60, h + 70);
+        fillPaint(boxGradient(kMenuX, y0 + 8, kMenuW, h, 12, 30, rgba(0, 0, 0, 190), rgba(0, 0, 0, 0))); fill();
+        beginPath(); roundedRect(kMenuX, y0, kMenuW, h, 9); fillColor(Color(27, 22, 30)); fill();
+        beginPath(); roundedRect(kMenuX + .5f, y0 + .5f, kMenuW - 1, h - 1, 9); strokeColor(rgba(255, 214, 180, 38)); strokeWidth(1.f); stroke();
+        fontSize(14.f);
+        textAlign(ALIGN_LEFT | ALIGN_MIDDLE);
+        for (int i = 0; i < int(kPresetCount); ++i) {
+            const float y = y0 + 8 + kRow * float(i);
+            if (i == hoverRow) { beginPath(); roundedRect(kMenuX + 6, y + 1, kMenuW - 12, kRow - 2, 5); fillColor(rgba(255, 122, 52, 52)); fill(); }
+            const bool cur = i == preset;
+            fontFace(cur ? "bold" : "ui");
+            fillColor(cur ? Color(255, 160, 100) : Color(236, 226, 214));
+            text(kMenuX + 20, y + kRow * 0.5f, kPresets[i].name, nullptr);
+            if (kPresets[i].v[pRockOn] > 0.5f) { beginPath(); circle(kMenuX + kMenuW - 20, y + kRow * 0.5f, 3.2f); fillColor(Color(255, 74, 38)); fill(); }
+        }
+        restore();
+    }
+    void drawGrip() {
+        strokeColor(rgba(255, 235, 215, 80));
+        strokeWidth(1.2f);
+        for (int i = 1; i <= 3; ++i) {
+            beginPath();
+            moveTo(float(layout::W) - 3.f - 4.5f * float(i), float(layout::H) - 3.f);
+            lineTo(float(layout::W) - 3.f, float(layout::H) - 3.f - 4.5f * float(i));
+            stroke();
+        }
+    }
+
+    DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(LofiUI)
+};
+
+UI* createUI() { return new LofiUI(); }
+
+END_NAMESPACE_DISTRHO

@@ -1,0 +1,19 @@
+LOFI FILTER for Windows (64-bit)
+================================
+
+1. Close your DAW.
+2. Copy ONE of these (VST3 is the right one for almost every DAW):
+
+   VST3\LofiFilter.vst3  ->  C:\Program Files\Common Files\VST3\
+   CLAP\LofiFilter.clap  ->  C:\Program Files\Common Files\CLAP\
+   VST2\LofiFilter.dll   ->  your DAW's VST2 folder (older DAWs only)
+
+   LofiFilter.vst3 is a folder. Copy the whole folder.
+3. Open the DAW, rescan plugins, and look for "Lofi Filter" under effects.
+
+Works in FL Studio, Ableton Live, Cubase, Studio One, Reaper, Bitwig, Cakewalk
+and other hosts that load VST3, VST2 or CLAP. Pro Tools only loads AAX, so it
+cannot use this plugin.
+
+The plugin is not code-signed. If Windows blocks the download, right-click the
+zip, choose Properties, tick "Unblock", then extract it again.

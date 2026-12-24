@@ -1,0 +1,412 @@
+// The "Rockman" effect: a direct-recorded baritone guitar chain.
+//
+//   guitar -> baritone drop -> flatwound/single-coil voicing -> sympathetic strings
+//          -> compressor/sustainer -> pre EQ -> LED clipper -> post EQ
+//          -> cassette 4-track preamp (two op-amp stages + Baxandall EQ)      } "normal" path
+//          -> bowed-pad layer                                                 } parallel path
+//          -> BBD stereo chorus -> gated multi-tap BBD reverb
+//
+// Figures marked [S] come from published sources listed in the README.
+// Figures marked [E] are engineering estimates, voiced by measurement.
+#pragma once
+
+#include "Primitives.hpp"
+
+namespace lofi {
+
+struct RockmanParams {
+    bool on = false;
+    int mode = 1;            // 0 clean, 1 edge, 2 distortion
+    float drop = 5.f;        // semitones down, 0..12
+    float sustain = 0.55f;
+    float drive = 0.45f;
+    float tone = 0.5f;
+    float overtones = 0.4f;
+    float bowed = 0.0f;
+    float chorus = 0.5f;
+    float space = 0.3f;
+    float mix = 1.0f;
+};
+
+class Rockman {
+public:
+    float gainReductionDb = 0.f;   // for the UI
+
+    void prepare(double sampleRate) {
+        sr = sampleRate;
+        os = sr * 8;
+        buildLed();
+        drop.prepare(sr);
+        oct.prepare(sr);
+        over.prepare();
+
+        inHp.highpass(sr, 32, 0.707);
+        flat1.highshelf(sr, 3600, -7.0);                 // [E] flatwounds: short, dark upper partials
+        pickup.peak(sr, 2900, 1.3, 4.5);                 // [E] loaded single-coil resonance
+        body.peak(sr, 210, 0.7, -2.0);                   // [E] stops dropped chords turning to mud before the clipper
+
+        for (int i = 0; i < kStrings; ++i) sym[i].d.prepare(int(sr / 24));
+        updateStrings(true);
+
+        exBand.bandpass(sr, 520, 0.45);
+        exHp.highpass(sr, 900, 0.6);
+        exLp.lowpass(sr, 6500, 0.6);
+
+        e1Rel = coef(90); e2Att = coef(35); e2Rel = coef(520); e1Att = coef(2.2f);
+
+        postHp.highpass(os, 78, 0.7);
+        lp1.lowpass(os, 5200, 0.72);
+        lp2.lowpass(os, 8800, 0.6);
+        bax1.lowshelf(os, 100, 2.5);                      // [S] Baxandall bands at 100 Hz / 10 kHz
+        dcA = 1.f - float(std::exp(-2.0 * kPi * 12.0 / os));
+
+        for (int i = 0; i < 4; ++i) {
+            static const double f[4] = {140, 330, 780, 1750};
+            bowBand[i].bandpass(sr, f[i], 1.1);
+        }
+        form[0].peak(sr, 285, 2.2, 5.0);                  // [E] violin-family body: air, wood, bridge hill
+        form[1].peak(sr, 470, 2.4, 4.5);
+        form[2].peak(sr, 1150, 1.6, -3.5);
+        form[3].peak(sr, 2500, 1.4, 5.0);
+        bowHp.highpass(sr, 110, 0.7);
+        bowLp.lowpass(sr, 5200, 0.7);
+        bowNoiseBp.bandpass(sr, 2600, 0.8);
+        bowL.prepare(int(sr * 0.05)); bowR.prepare(int(sr * 0.05));
+        bowAtt = coef(230); onFast = coef(1.2f); onFastR = coef(14); onSlow = coef(38);
+        bowLevA = coef(6); bowLevR = coef(300);
+
+        chor.prepare(int(sr * 0.06));
+        chIn.lowpass(sr, 6800, 0.6); chOut.lowpass(sr, 6200, 0.7);
+        chHp.highpass(sr, 90, 0.7);
+        wobble.prepare(int(sr * 0.02));
+
+        rev.prepare(int(sr * 0.24));
+        revInLp.lowpass(sr, 4200, 0.7); revInHp.highpass(sr, 170, 0.7);
+        revFbLp.cutoff(sr, 2600);
+        difL[0].prepare(int(sr * 0.0047), 0.62f); difL[1].prepare(int(sr * 0.0113), 0.58f); difL[2].prepare(int(sr * 0.0231), 0.5f);
+        difR[0].prepare(int(sr * 0.0053), 0.62f); difR[1].prepare(int(sr * 0.0127), 0.58f); difR[2].prepare(int(sr * 0.0207), 0.5f);
+        gateA = coef(4); gateR = coef(55); gateEnvR = coef(45);
+
+        outHp.highpass(sr, 38, 0.7);
+        tiltL.prepare(sr); tiltR.prepare(sr);
+
+        for (Smooth* s : {&sSustain, &sDrive, &sTone, &sOver, &sBow, &sChorus, &sSpace, &sMix, &sOn,
+                          &m1, &m2, &m3, &m4, &m5, &mGain, &mBias, &sMake})
+            s->prepare(sr, 25.f);
+        reset();
+        apply(true);
+    }
+
+    void reset() {
+        drop.reset(); oct.reset(); over.reset();
+        for (Biquad* b : {&inHp, &flat1, &pickup, &body, &exBand, &exHp, &exLp, &preLs, &prePk, &preHs, &postLs, &postPk,
+                          &postHp, &lp1, &lp2, &bax1, &bax2, &bowHp, &bowLp, &bowNoiseBp, &chIn, &chOut, &chHp,
+                          &revInLp, &revInHp, &outHp})
+            b->reset();
+        for (auto& b : bowBand) b.reset();
+        for (auto& b : form) b.reset();
+        for (auto& s : sym) { s.d.reset(); s.lp = 0; }
+        for (auto& a : difL) a.reset();
+        for (auto& a : difR) a.reset();
+        chor.reset(); wobble.reset(); rev.reset(); bowL.reset(); bowR.reset();
+        revFbLp.reset(); tiltL.reset(); tiltR.reset();
+        dc1 = opamp(0.05f); dc2 = opamp(0.03f);           // start settled: no thump when switched on
+        e1 = e2 = -90.f; swell = 0; onF = onS = 0; bowLev = 0; gate = gateEnv = 0; gateHold = 0; onHold = 0;
+    }
+
+    void setParams(const RockmanParams& np) { p = np; apply(false); }
+    bool idle() const { return sOn.isZero(); }
+    void snap() {
+        for (Smooth* s : {&sSustain, &sDrive, &sTone, &sOver, &sBow, &sChorus, &sSpace, &sMix, &sOn,
+                          &m1, &m2, &m3, &m4, &m5, &mGain, &mBias, &sMake}) s->snap();
+        updateEq(); updateStrings(true); tick = 0;
+    }
+
+    void process(float& L, float& R) {
+        const float on = sOn.next();
+        if (--tick <= 0) { tick = 32; updateEq(); }
+
+        // ---- guitar ----
+        float x[1] = {inHp.process(0.5f * (L + R))};
+        drop.process(x);
+        float g = body.process(pickup.process(flat1.process(x[0])));
+
+        const float ov = sOver.next();
+        float ring = 0.f;
+        for (auto& s : sym) ring += s.process(g);
+        g += ring * ov * 0.55f;
+
+        // ---- sustainer: feed-forward, program-dependent release ----
+        const float sus = sSustain.next();
+        const float level = gainToDb(std::fabs(g));
+        e1 += (level > e1 ? e1Att : e1Rel) * (level - e1);
+        e2 += (level > e2 ? e2Att : e2Rel) * (level - e2);
+        const float env = std::max(e1, e2 - 2.f);
+        const float thr = -20.f - 28.f * sus, knee = 10.f, slope = 1.f - 1.f / 9.f;
+        const float o = env - thr;
+        float gr = o <= -knee * 0.5f ? 0.f : (o >= knee * 0.5f ? slope * o : slope * (o + knee * 0.5f) * (o + knee * 0.5f) / (2 * knee));
+        const float floorDb = env < -64.f ? (env + 64.f) * 1.2f : 0.f;       // keeps idle hiss down
+        gainReductionDb = gr;
+        float c = g * dbToGain(-gr + (-9.f - thr) * 0.86f + std::max(floorDb, -40.f));
+
+        // ---- played harmonics: 2nd..4th partials regenerated from the fundamental band ----
+        {
+            const float b = clampf(exBand.process(c) * 1.5f, -1.f, 1.f);
+            const float b2 = b * b;
+            const float h = 0.55f * (2.f * b2 - 1.f) + 0.40f * (4.f * b2 * b - 3.f * b) + 0.22f * (8.f * b2 * b2 - 8.f * b2 + 1.f) + 0.33f;   // + 0.33 keeps silence at zero
+            c += ov * 0.42f * exLp.process(exHp.process(h));
+        }
+
+        // ---- LED clipper -> cab voicing -> 4-track preamp, all 8x oversampled ----
+        float d = preHs.process(prePk.process(preLs.process(c)));
+        const float drv = sDrive.next();
+        const float gLed = mGain.next() * std::exp2(drv * 5.2f - 1.0f);
+        const float gPre = std::exp2(drv * 3.6f - 0.4f);
+        const float bias = mBias.next();
+        const float clean = over.process(d * gLed, [&](float v) {
+            v = led(v + bias) - led0;
+            v = postPk.process(postLs.process(postHp.process(v)));
+            v = lp2.process(lp1.process(v));
+            v = opamp(v * gPre + 0.05f);
+            dc1 += dcA * (v - dc1); v -= dc1;
+            v = bax2.process(bax1.process(v));
+            v = opamp(v * 1.25f + 0.03f);
+            dc2 += dcA * (v - dc2); v -= dc2;
+            return v;
+        });
+        const float comp = 0.62f / (0.55f + 0.45f * std::min(gPre, 4.f) * 0.5f);
+        float amp = limit(clean * comp * 0.72f * sMake.next());
+
+        // ---- bowed-pad layer ----
+        const float bow = sBow.next();
+        float bl = 0, br = 0;
+        if (bow > 1e-5f || sBow.target > 0) bowLayer(g, bl, br);
+
+        // ---- tape-ish instability, BBD chorus ----
+        lfo1 = wrap(lfo1 + 0.62 / sr); lfo2 = wrap(lfo2 + 6.7 / sr); lfo3 = wrap(lfo3 + 0.33 / sr);
+        wobble.push(amp * (1.f - 0.35f * bow));
+        amp = wobble.cubic(sr * (0.0016 + 0.00050 * sin1(lfo1) + 0.000035 * sin1(lfo2)));
+
+        const float ch = sChorus.next();
+        chor.push(chIn.process(amp));
+        const double tri = 4.0 * std::fabs(lfo3 - 0.5) - 1.0;
+        // [S] 17-23 ms sweep, a few seconds per cycle; left and right differ only by dry/wet offset
+        const float wet = chHp.process(chOut.process(softClip(chor.cubic(sr * (0.020 + 0.0030 * tri)) * 1.1f)));
+        float l = amp * (1.f - 0.10f * ch) + wet * ch * 0.38f;
+        float r = amp * (1.f - 0.55f * ch) + wet * ch * 0.88f;
+        l += bl * bow; r += br * bow;
+
+        // ---- gated, dirty, multi-tap BBD reverb ----
+        const float sp = sSpace.next();
+        reverb(0.5f * (l + r), l, r, sp);
+
+        l = tiltL.process(l); r = tiltR.process(r);
+        const float wm = sMix.next() * on;
+        L += wm * (l - L);
+        R += wm * (r - R);
+    }
+
+private:
+    static constexpr int kStrings = 12;
+
+    struct SymString {
+        Delay d;
+        float len = 100, fb = 0.9f, a = 0.5f, lp = 0, in = 1;
+        float process(float x) {
+            const float y = d.lin(len);
+            lp += a * (y - lp);
+            d.push(x * in + lp * fb);
+            return y;
+        }
+    };
+
+    struct Tilt {
+        Biquad lo, hi; double sr = 48000; float last = -1;
+        void prepare(double s) { sr = s; last = -1; set(0.5f); }
+        void reset() { lo.reset(); hi.reset(); }
+        void set(float t) {
+            if (std::fabs(t - last) < 1e-4f) return;
+            last = t;
+            const float k = (t - 0.5f) * 2.f;
+            lo.lowshelf(sr, 260, -5.0 * k);
+            hi.highshelf(sr, 2100, 9.0 * k);
+        }
+        float process(float x) { return hi.process(lo.process(x)); }
+    };
+
+    double sr = 48000, os = 384000;
+    RockmanParams p;
+    PitchShifter<1> drop, oct;
+    Oversampler8 over;
+    Biquad inHp, flat1, pickup, body, exBand, exHp, exLp, preLs, prePk, preHs, postLs, postPk, postHp, lp1, lp2, bax1, bax2;
+    Biquad bowBand[4], form[4], bowHp, bowLp, bowNoiseBp, chIn, chOut, chHp, revInLp, revInHp, outHp;
+    SymString sym[kStrings];
+    Delay chor, wobble, rev, bowL, bowR;
+    Allpass difL[3], difR[3];
+    OnePole revFbLp;
+    Tilt tiltL, tiltR;
+    Noise rng;
+    Smooth sSustain, sDrive, sTone, sOver, sBow, sChorus, sSpace, sMix, sOn, m1, m2, m3, m4, m5, mGain, mBias, sMake;
+    float e1 = -90, e2 = -90, e1Att = 0, e1Rel = 0, e2Att = 0, e2Rel = 0;
+    float dcA = 0, dc1 = 0, dc2 = 0, led0 = 0;
+    float swell = 0, bowAtt = 0, onF = 0, onS = 0, onFast = 0, onFastR = 0, onSlow = 0, bowLev = 0, bowLevA = 0, bowLevR = 0;
+    float gate = 0, gateEnv = 0, gateA = 0, gateR = 0, gateEnvR = 0;
+    int gateHold = 0, onHold = 0, tick = 0;
+    double lfo1 = 0, lfo2 = 0.3, lfo3 = 0.1, lb1 = 0, lb2 = 0.33, lb3 = 0.66, lv = 0;
+    float eqState[6] = {99, 99, 99, 99, 99, 99};
+    float stringsDrop = -1;
+
+    float coef(float ms) const { return 1.f - std::exp(-1.f / float(sr * ms * 0.001)); }
+    static double wrap(double v) { return v >= 1.0 ? v - 1.0 : v; }
+    static float sin1(double ph) { return std::sin(float(2.0 * kPi * ph)); }
+    static float limit(float x) { const float q = x * x * 1.6f; return x / std::sqrt(std::sqrt(1.f + q * q)); }   // only touches peaks
+    static float softClip(float x) { return x / std::sqrt(1.f + x * x * 0.6f); }
+
+    // Anti-parallel LEDs shunting a resistor: solves y + k*sinh(y/s) = x, tabulated
+    // over u = x/(1+x) so the knee and the slow log tail are both well sampled.
+    static constexpr int kLed = 2048;
+    float ledTab[kLed + 2] = {};
+    void buildLed() {
+        constexpr double s = 0.075;
+        const double k = 2.0 / std::sinh(1.0 / s);
+        for (int i = 0; i <= kLed + 1; ++i) {
+            const double u = std::min(double(i) / kLed, 0.9995), x = u / (1.0 - u);
+            double y = std::min(x, s * std::asinh(x / k));
+            for (int n = 0; n < 12; ++n) y -= (y + k * std::sinh(y / s) - x) / (1.0 + k / s * std::cosh(y / s));
+            ledTab[i] = float(y);
+        }
+    }
+    float led(float x) const {
+        const float ax = std::fabs(x), p = ax / (1.f + ax) * kLed;
+        const int i = std::min(int(p), kLed - 1);
+        const float y = ledTab[i] + (p - float(i)) * (ledTab[i + 1] - ledTab[i]);
+        return x < 0 ? -y : y;
+    }
+    // Op-amp running out of rail: linear, then a tight corner.
+    static float opamp(float x) {
+        const float q = x * x, t = 1.f + q * q * q;
+        return x / std::sqrt(std::cbrt(t));
+    }
+
+    void apply(bool force) {
+        sOn.set(p.on ? 1.f : 0.f);
+        sSustain.set(p.sustain); sDrive.set(p.drive); sTone.set(p.tone); sOver.set(p.overtones);
+        sBow.set(p.bowed); sChorus.set(p.chorus); sSpace.set(p.space); sMix.set(p.mix);
+        drop.setSemitones(-p.drop);
+        oct.setSemitones(12.f);
+        // Mode voicings. Clean is near flat [S]; edge cuts bass and lifts treble before the
+        // clipper [S]; distortion adds a large boost around 1 kHz [S]. Exact dB values are [E].
+        static const float V[3][7] = {
+            //  pre low, pre mid, pre high, post low, post mid, gain, bias
+            {-2.5f, 2.0f, 1.0f, 0.5f, 3.0f, 0.55f, 0.00f},
+            {-9.0f, 4.0f, 5.0f, 3.0f, 5.5f, 1.30f, 0.06f},
+            {-11.0f, 10.0f, -1.0f, 2.5f, 5.5f, 5.50f, 0.10f}};
+        const float* v = V[std::max(0, std::min(2, p.mode))];
+        m1.set(v[0]); m2.set(v[1]); m3.set(v[2]); m4.set(v[3]); m5.set(v[4]); mGain.set(v[5]); mBias.set(v[6]);
+        // Loudness match: measured LUFS of a guitar loop at drive 0, .25, .5, .75, 1 per mode,
+        // so changing mode or drive changes the tone and not the volume.
+        static const float LU[3][5] = {{-29.2f, -17.9f, -10.4f, -9.7f, -8.9f}, {-21.8f, -11.6f, -8.4f, -9.0f, -8.7f}, {-9.2f, -5.9f, -6.9f, -8.6f, -8.5f}};
+        const float dp = clampf(p.drive, 0.f, 1.f) * 4.f;
+        const int di = std::min(3, int(dp));
+        const float* lu = LU[std::max(0, std::min(2, p.mode))];
+        sMake.set(dbToGain(-21.f - lerp(lu[di], lu[di + 1], dp - float(di))));
+        updateStrings(false);
+        if (force) snap();
+    }
+
+    void updateEq() {
+        for (int i = 0; i < 31 && tick == 32; ++i) { m1.next(); m2.next(); m3.next(); m4.next(); m5.next(); }
+        const float v[5] = {m1.y, m2.y, m3.y, m4.y, m5.y};
+        bool ch = false;
+        for (int i = 0; i < 5; ++i) if (std::fabs(v[i] - eqState[i]) > 1e-3f) { eqState[i] = v[i]; ch = true; }
+        if (ch) {
+            preLs.lowshelf(sr, 240, v[0]);
+            prePk.peak(sr, 1000, 0.6, v[1]);
+            preHs.highshelf(sr, 2800, v[2]);
+            postLs.lowshelf(os, 150, v[3]);
+            postPk.peak(os, 760, 0.8, v[4]);
+        }
+        led0 = led(mBias.y);
+        for (int i = 0; i < 32; ++i) sTone.next();
+        const float t = sTone.y;
+        if (std::fabs(t - eqState[5]) > 1e-3f) { eqState[5] = t; bax2.highshelf(os, 10000, -4.0 + 8.0 * t); }
+        tiltL.set(t); tiltR.set(t);
+    }
+
+    // Six open strings of the instrument you hear after the drop, plus the short
+    // string lengths behind an offset guitar's bridge [E], which ring on their own.
+    void updateStrings(bool force) {
+        if (!force && std::fabs(p.drop - stringsDrop) < 0.01f) return;
+        stringsDrop = p.drop;
+        static const float open[6] = {82.41f, 110.f, 146.83f, 196.f, 246.94f, 329.63f};
+        static const float behind[6] = {1174.f, 1327.f, 1492.f, 1689.f, 1911.f, 2143.f};
+        const float r = std::exp2(-p.drop / 12.f);
+        for (int i = 0; i < kStrings; ++i) {
+            const bool o = i < 6;
+            const float f = o ? open[i] * r : behind[i - 6];
+            const float t60 = o ? 2.6f - 0.18f * float(i) : 0.42f;
+            const float fc = o ? 2600.f : 6500.f;
+            auto& s = sym[i];
+            s.a = 1.f - std::exp(-2.f * float(kPi) * fc / float(sr));
+            const float lpDelay = (1.f - s.a) / s.a;
+            s.len = std::max(2.f, float(sr) / f - lpDelay - 1.f);
+            s.fb = std::pow(10.f, -3.f / (t60 * f));
+            s.in = (o ? 0.030f : 0.055f);
+        }
+    }
+
+    void bowLayer(float g, float& outL, float& outR) {
+        const float a = std::fabs(g);
+        onF += (a > onF ? onFast : onFastR) * (a - onF);
+        onS += onSlow * (onF - onS);
+        if (onHold > 0) --onHold;
+        else if (onF > 0.006f && onF > onS * 1.9f) { swell *= 0.12f; onHold = int(sr * 0.09); }
+        swell += bowAtt * (1.f - swell);
+        bowLev += (a > bowLev ? bowLevA : bowLevR) * (a - bowLev);
+
+        float o[1] = {g};
+        oct.process(o);
+        const float n = 1.f / (bowLev + 0.004f);
+        const float src = (g + 0.55f * o[0]) * n;
+        float s = 0;
+        for (auto& b : bowBand) {
+            const float v = b.process(src) * 2.4f;
+            s += std::tanh(v + 0.35f) - 0.33638f;       // per-band stick-slip buzz without chord mud
+        }
+        s += bowNoiseBp.process(rng.bi()) * 0.06f;
+        s = bowLp.process(bowHp.process(s));
+        for (auto& f : form) s = f.process(s);
+        const float amp = swell * std::min(1.f, std::sqrt(bowLev * 9.f)) * clampf((bowLev - 0.0008f) * 400.f, 0.f, 1.f) * 0.21f;
+        s *= amp * swell;
+
+        lb1 = wrap(lb1 + 0.41 / sr); lb2 = wrap(lb2 + 0.57 / sr); lb3 = wrap(lb3 + 0.73 / sr); lv = wrap(lv + 5.1 / sr);
+        const double vib = 0.00016 * sin1(lv);
+        bowL.push(s);
+        outL = 0.62f * bowL.cubic(sr * (0.0070 + 0.0018 * sin1(lb1) + vib)) + 0.48f * bowL.cubic(sr * (0.0125 + 0.0023 * sin1(lb2) + vib));
+        outR = 0.62f * bowL.cubic(sr * (0.0085 + 0.0018 * sin1(lb1 + 0.5) + vib)) + 0.48f * bowL.cubic(sr * (0.0145 + 0.0021 * sin1(lb3) + vib));
+    }
+
+    void reverb(float in, float& l, float& r, float amt) {
+        const float a = std::fabs(in);
+        gateEnv = std::max(a, gateEnv + gateEnvR * (a - gateEnv));
+        if (gateEnv > 0.035f) gateHold = int(sr * 0.21);
+        else if (gateHold > 0) --gateHold;
+        const float open = gateHold > 0 ? 1.f : 0.f;
+        gate += (open > gate ? gateA : gateR) * (open - gate);
+
+        // [S] MN3011 tap positions 396/662/1194/1726/2790/3328 at a 10 kHz clock; every other tap per side
+        static const double tap[6] = {0.0198, 0.0331, 0.0597, 0.0863, 0.1395, 0.1664};
+        float t[6];
+        for (int i = 0; i < 6; ++i) t[i] = rev.lin(float(tap[i] * sr));
+        const float fb = revFbLp.lp(t[5]) * 0.52f;
+        rev.push(softClip((revInLp.process(revInHp.process(in)) * 1.6f + fb)));
+        float wl = 0.62f * t[0] + 0.54f * t[2] + 0.44f * t[4];
+        float wr = 0.60f * t[1] + 0.50f * t[3] + 0.42f * t[5];
+        for (auto& d : difL) wl = d.process(wl);
+        for (auto& d : difR) wr = d.process(wr);
+        l += wl * gate * amt * 0.95f;
+        r += wr * gate * amt * 0.95f;
+    }
+};
+
+} // namespace lofi
