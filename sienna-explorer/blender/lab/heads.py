@@ -109,6 +109,7 @@ DUCT = {b: [catmull([h_(b, *p) for p in q], 5) for q in w] for b, w in (      # 
     (-1, [[(-.0830, .3735, .2750), (-.0640, .3680, .2680), (-.0470, .3675, .2640), (-.0295, .3575, .2600), (-.0220, .3440, .2580)], [(-.0830, .0180, .2750), (-.0640, .0183, .2680), (-.0470, .0181, .2640), (-.0295, .0285, .2600), (-.0220, .0420, .2580)]]))}
 SLIM = J.PORT.offset(-.0014, m3.JoinType.Round, 2., 32).simplify(6e-5).to_polygons()[0]      # an intake port as cast, 7 mm behind its mouth
 round_ = lambda c, r: c.offset(-r, m3.JoinType.Round, 2., 32).offset(r, m3.JoinType.Round, 2., 32)
+DRAIN_ = [(.2694, .2704), (.1882, .1850)]                      # the two oil drains of the rear head that lean outward: y at the bottom and at the top, the second one turned aside from an exhaust stud
 DUCTR = {1: (.0060, .0032), -1: (.0060, .0060)}               # their radius; the second one of the rear head has to pass between a head bolt and the hollow at the rear end
 
 
@@ -145,10 +146,10 @@ def form(b):
     # exhaust side
     st = [vp(b, (J.EXFR[b] @ np.array([x, y, 0, 1.]))[:3]) for x, y in J.EXSTUD]
     te, se = ex[0][0] * b, ex[0][2]
-    fl = sum_([CS.batch_hull([disc(p[1:], .0292, 40), *[disc(q[1:], .0112) for q in st if abs(q[1] - p[1]) < .040]]) for p in ex] + [CS.batch_hull([disc((ex[0][1], se), .0100), disc((ex[2][1], se), .0100)])])
+    fl = sum_([CS.batch_hull([disc(p[1:], .0267, 40), *[disc(q[1:], .0103) for q in st if abs(q[1] - p[1]) < .040]]) for p in ex] + [CS.batch_hull([disc((ex[0][1], se), .0100), disc((ex[2][1], se), .0100)])])
     g += [splate(poly(off(off(fl, .006), -.006)), b * (te - .0220), b * (te + .002), 'yz', .0015)]
     for p, n in zip(sorted(ex, key=lambda p: -p[1]), c):
-        g += [scyl(h_(b, .0420, Y[n] + q * .0125, se + .0050), h_(b, te - .002, p[1] + q * .0060, se), .0205, .0215) for q in (1, -1)]
+        g += [scyl(h_(b, .0420, Y[n] + q * .0125, se + .0050), h_(b, te - .002, p[1] + q * .0060, se), .0205, .0205) for q in (1, -1)]
     # intake side
     F = HI[b] @ J.frame_(b)
     g += [splate(poly(J.edge(b)), -.0125, .002, 'xy', .0015).at(F[:3, 3], F[:3, :3])]
@@ -221,9 +222,9 @@ def form(b):
             f, a = on(b, -1, y, FACE_[-1]), up(b, -1)
             pin += [stube([f + a * .0040, f + a * .0140, (f + a * .0300) * .5 + (pj + V(0, q * .0120, 0) - N * .030 - U_ * .0040) * .5, pj + V(0, q * .0107, 0) - N * .0200 - U_ * .0052], .0137)]
             f, a = on(b, 1, y, FACE_[1]), up(b, 1)
-            pex += [stube([f + a * .0040, f + a * .0130, h_(b, .0430, Y[n] * .75 + pe[1] * .25 + q * .0140, se + .0040), pe + V(-b * .0220, q * .0065, 0), pe + V(b * .0060, q * .0050, 0)], .0122)]
+            pex += [stube([f + a * .0040, f + a * .0130, h_(b, .0430, Y[n] * .65 + pe[1] * .35 + q * .0130, se + .0040), pe + V(-b * .0220, q * .0065, 0), pe + V(b * .0060, q * .0050, 0)], .0122)]
         pin += [scyl(pj - N * .0060 + U_ * .0090, pj - N * .0220 + U_ * .0060, .0084, .0076), scyl(pj - N * .0060 - U_ * .0030, pj - N * .0240 - U_ * .0040, .0120, .0110), splate(SLIM, -.0140, .0100, 'xy', 0.).at(pj, F[:3, :3])]
-        pex += [scyl(pe + V(b * .006, 0, 0), pe - V(b * .0260, 0, 0), J.EXR + .0002, .0150)]
+        pex += [scyl(pe + V(b * .006, 0, 0), pe - V(b * .0260, 0, 0), J.EXR + .0002, .0145)]
         s = cut(s, near(join(pin, k=.008)), near(join(pex, k=.006)), k=.0010)
     return s, ex, st
 
@@ -285,7 +286,7 @@ def water(b, s):
     dry += [scyl(p + d * .002, p - d * (l + .0020), .0050 + wall) for p, d, _, l in PADS[b]]
     slot = poly(openings(b)[2])                              # the long slot belongs to the oil bath: the gasket seals it apart from the coolant (NCF209E EG-49), and Toyota's view from above shows it open (RM917E 14-41)
     dry += [splate(slot, .2, .34 if b > 0 else .2480 + wall, 'xy', .0005, wall)] + [scyl(h_(b, t, y, .2), h_(b, t, y, .34), .0100 + wall) for t, y in (SLOT_UP if b < 0 else [])]
-    dry += [scyl(h_(b, .0623, y, .2125), h_(b, .0734, y, .34), .0098 + wall) for y in (.2694, .1882)] if b > 0 else []
+    dry += [scyl(h_(b, .0623, y, .2125), h_(b, .0734, y1_, .34), .0098 + wall) for y, y1_ in DRAIN_] if b > 0 else []
     JF, te = HI[b] @ J.frame_(b), max(abs(p[0]) for p in STUDS[b])      # and clear of the machined faces for the manifolds
     dry += [splate(c.to_polygons()[0], z0, .03, 'xy', 0, g_).at(JF[:3, 3], JF[:3, :3]) for c, z0, g_ in [(CS([poly(J.edge(b))]), -wall, .008)] + [(J.cs(b, q), -.0080 - wall, wall) for q in J.POCKET[b]]] + [sbox((b * (te + .0200 - wall), .17, .27), (.04, .7, .16), 0)]
     span = [sbox((0, (y0 + y1) / 2, (S0 + .0085 + .2900) / 2), (.24, y1 - y0, .2900 - S0 - .0085), .003)]
@@ -350,7 +351,7 @@ def head(b, h, keep):
     w, oil, slot = openings(b)
     cuts += [ext(q, .20, S0 + .0200, 'xy') for q in w] + [ext(q, .20, .2520 if i_ < (1 if b > 0 else 2) else S0 + .003, 'xy') for i_, q in enumerate(oil)] + [ext(slot, .20, .33 if b > 0 else .2480, 'xy')]
     cuts += [cyl((*np.mean(q.to_polygons()[0], 0), .2500), (*np.mean(q.to_polygons()[0], 0), .3100), .0080, n=24) for q in oil[:1 if b > 0 else 2]]      # up into the oil bath
-    cuts += [cyl(h_(b, .0623, y - .0010, .2125), h_(b, .0734, y + .0010, .34), .0098, n=28).trim_by_plane([0, 0, 1], S0) for y in (.2694, .1882)] if b > 0 else [cyl(h_(b, t, y, .2400), h_(b, t, y, .33), .0100, n=28) for t, y in SLOT_UP]
+    cuts += [cyl(h_(b, .0623, y, .2125), h_(b, .0734, y1_, .34), .0098, n=28).trim_by_plane([0, 0, 1], S0) for y, y1_ in DRAIN_] if b > 0 else [cyl(h_(b, t, y, .2400), h_(b, t, y, .33), .0100, n=28) for t, y in SLOT_UP]
     # oil from the block
     way = oil_way(b)
     cuts += lines(b) + [ball(p, .00185, 10) for w in (way, *vvt_ways(b).values()) for p in w[1:-1]] + [ring_(b, JIN[b][3] + q) for q in PORTS]
@@ -385,7 +386,7 @@ def head(b, h, keep):
     cuts += [cyl(q, p + d * .05, .0081, n=36), M.batch_hull([cyl(p, p + d * .05, .0135, n=36), cyl(u, u + d * .05, .0085, n=24)]), bolt(u, d, .006, .0140)]
     skin += [cyl(p - d * .0003, p + d * .02, .0137, n=36), cyl(u - d * .0003, u + d * .02, .0087, n=24)]
     p, d = h_(b, FILT_[0], YR(b), FILT_[1]), V(0, -1, 0)
-    cuts += [put(box((.2250, -.0009, .0098), (.0700, .0982, .0200)), HI[b] @ J.EXFR[b])] if b > 0 else []      # the lower corner of the middle boss for the steering pump would stand over the exhaust joint: gasket and folded edge of the manifold need it flat here
+    cuts += [put(box((.2200, -.0015, .0098), (.0700, .0970, .0200)), HI[b] @ J.EXFR[b])] if b > 0 else []      # the lower corner of the middle boss for the steering pump would stand over the exhaust joint: gasket and folded edge of the manifold need it flat here
     cuts += [bolt(p, d, .018, .0140), cyl(p, p - d * .0335, .0078, n=40), cyl(p, p - d * .0440, .0066, n=40), cyl(p, p + d * .05, .0130, n=32)]
     cuts += [box((b * (RCOV[0][0] + RCOV[0][1]) / 2, YR(b) - .02, (RCOV[1][0] + RCOV[1][1]) / 2), (.08, .04, .05))] + [turn([(0, -.001), (r + .0011, -.001), (r, .0004), (r, .0100), (0, .0100 + .6 * r)], h_(b, t, YR(b), z_), (0, 1, 0), 20) for t, z_, r in REAR]
     cuts += [bolt(h_(b, t, YR(b), z_), d, .006, .0130) for t in RCOV[0] for z_ in RCOV[1]]
@@ -481,7 +482,7 @@ def gasket(b):
 def hook():
     """Pressed plate, wide at two bolts, leaning out above them and folded over at the top. Own frame: z out of the head, x along the engine, y up. Drawn flat, y along the strip, then bent."""
     d, r, out_, top = .0040, .0159, math.radians(8), .0897    # thickness, radius of the fold in the middle of the sheet, lean, where the fold begins
-    c = off(off(outline([(-.0307, -.0152), (.0184, -.0152), (.0307, -.0056), (.0307, .0106), (.0159, .0701), (.0159, .1343), (.0103, .1436), (-.0103, .1436), (-.0159, .1343), (-.0159, .0701), (-.0307, .0106)]), -.005), .005)
+    c = off(off(outline([(-.0307, -.0152), (.0307, -.0152), (.0307, .0106), (.0159, .0701), (.0159, .1343), (.0103, .1436), (-.0103, .1436), (-.0159, .1343), (-.0159, .0701), (-.0307, .0106)]), -.005), .005)
     m = (poured(splate(max(c.to_polygons(), key=len), 0, d, 'xy', .0007), .0010, 3000) - U([cyl((x, 0, -.01), (x, 0, .01), .0046, n=36) for x in HOOK])).refine_to_length(.0030)
     s = np.linspace(-.02, .15, 3401)
     a = np.interp(s, [.0094, .0106, top, top + r * (math.pi - out_)], [0, out_, out_, math.pi])
@@ -550,7 +551,7 @@ def fill(b):
     part('half_moon', 'Half-moon plug', MOON_, 'rubber', H @ xf(M_[0], z=M_[1], x=(0, 0, 1)), out=tuple(U_ * .0550), fits='head', src='der', fn='Fills the half hole that cutting the camshaft bearings leaves in the end wall.', note='Shape from Toyota’s drawing, sizes by eye.')
     z = vd(b, (0, 0, 1))
     part('stud_in', 'Intake side stud', S_IN, 'steel', [H @ xf(vp(b, p), z=z) for p, kind, k in [*J.HEADBOLTS.values(), *J.OUTLETBOLTS.values()] if k == b and kind == 'stud'], out=.0550, thread=(.008, .00125, .0185), fits='head', src='der', fn='Takes a nut of the intake manifold or of the water outlet.', note='M8 and 49 mm long, Toyota’s sizes. How deep it sits and its star-shaped end are by eye.')
-    part('stud_ex', 'Exhaust side stud', S_EX, 'dark_steel', [H @ xf(p, z=(b, 0, 0)) for p in STUDS[b]], out=.0550, thread=(.010, .00125, .014), fits='head', src='der', fn='Takes a nut of the exhaust manifold.', note='Six on each head, placed from Toyota’s drawing of the gasket. Thread and length are by eye.')
+    part('stud_ex', 'Exhaust side stud', S_EX, 'dark_steel', [H @ xf(p, z=(b, 0, 0)) for p in STUDS[b]], out=.0550, thread=(.010, .00125, .014), fits='head', src='der', fn='Takes a nut of the exhaust manifold.', note='Six on each head. The pattern is Toyota’s (NCF209E EG-64, RM915E 14-166, RM917E 14-35, all within 2 mm of each other); its scale, which no page prints, is chosen so that the studs stand within 4 mm of their places along the engine in RM915E 14-162 and 14-166 and in a photo of the van. The height is less sure: the upper row stands 53 mm under the top face of the head in RM915E, 46 mm in RM917E 14-35, here 52. Thread and length are by eye.')
     more = []
     if own:
         part('pcv_pipe', 'Breather tube', turn([(.0042, -.0100), (.0050, -.0100), (.00549, -.0092), (.00549, -.0005), (.0051, 0), (.0042, 0)], n=24), 'steel', H @ xf((b * BLIND[b][0][0], BLIND[b][0][1], S1)), out=.0400, fits='head', src='est', fn='Lines a small breather hole in the edge of the head.', note='Toyota says it ends flush with the edge of the head, and shows it at the front corner. Its size is by eye, and so is the choice of this head.')
@@ -558,7 +559,7 @@ def fill(b):
     else:
         c = np.mean([p for p, *_ in LUGS[b]], axis=0)
         T = H @ xf(c, np.column_stack([[0, 1, 0], [0, 0, 1], [1, 0, 0]])) if b > 0 else H @ xf(c, np.column_stack([[0, -1, 0], [0, 0, 1], [-1, 0, 0]]))
-        L('hanger_2', 'Lifting hook No. 2', a, [(hook(), 'dark_steel')], at=T, out=.0700, book='block/hanger_2', src='der', fits='head_f', fn='The hoist hooks in here to lift the engine out. A workshop part: it goes on only for lifting and never together with the engine cover.', note='Toyota has it bolted on just before the engine is hung on the hoist (RM915E 14-162). Outline and place are measured in the picture there, scaled on the rim of the cover, the coils and the bell housing holes: bolts 36.4 mm apart, 61 mm wide at the bolts and 32 mm at the neck, top about 104 mm above the bolts, good to 2 mm. How far it leans out and how deep the fold is come from the same picture, good to about 10 mm. The lower corner at the gearbox end is round in the picture; here it is cut off, to clear the ear of the exhaust joint. The thickness is by eye.')
+        L('hanger_2', 'Lifting hook No. 2', a, [(hook(), 'dark_steel')], at=T, out=.0700, book='block/hanger_2', src='der', fits='head_f', fn='The hoist hooks in here to lift the engine out. A workshop part: it goes on only for lifting and never together with the engine cover.', note='Toyota has it bolted on just before the engine is hung on the hoist (RM915E 14-162). Outline and place are measured in the picture there, scaled on the rim of the cover, the coils and the bell housing holes: bolts 36.4 mm apart, 61 mm wide at the bolts and 32 mm at the neck, top about 104 mm above the bolts, good to 2 mm. How far it leans out and how deep the fold is come from the same picture, good to about 10 mm. The thickness is by eye.')
         L('hanger_2_bolt', 'Lifting hook bolt', a, [(screwbolt(.008, .0220, threaded=.0190, n=14), 'steel')], at=[T @ xf((q, 0, .0040)) for q in HOOK], out=.1050, thread=(.008, .00125, .0178), fits='head_f hanger_2', book='block/hanger_2_bolt', src='der', fn='Holds the lifting hook.', note='M8, 22 mm long, as Toyota’s part number reads (91621-60822, RM915E 14-162); 20 N·m agrees with M8. The length of its thread is by eye.')
         step(a, ['hanger_2_bolt', 'hanger_2'], 'Unbolt the lifting hook.', back='Bolt on the lifting hook, its fold pointing away from the engine.', tool='12 mm socket', torque=(20, ''), src='RM915E 14-162')
 

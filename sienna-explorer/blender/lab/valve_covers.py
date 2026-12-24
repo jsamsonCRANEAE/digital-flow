@@ -4,7 +4,7 @@ Frame of a head, as in heads.py: x across the bank, y along the crank, z up the 
 from heads import *
 import ignition as IG
 
-GAP, PAD, STACK, WALL_ = .0008, .0135, .0035, .0030           # cover off the head, top of the screw bosses, height of the washers, wall
+GAP, PAD, STACK, WALL_ = .0008, .0184, .0048, .0030           # cover off the head, top of the screw bosses, height of the washers, wall
 ROOF, BOX_, LIPZ = .3847, .3960, IG.EAR + IG.RIM              # outside heights: over the camshafts, box on the intake side, rim of the plug wells: 46.5 mm above the face of the head
 HUMP = {1: .4005, -1: S1 + .0635}                             # over the valve timing. Left cover: 63.5 mm above the face of the head, its rounded rear edge 62.5, from RM915E 14-162 and 14-153, good to 2 mm
 RA = .0304                                                    # outside of the front camshaft cap that the arch closes on
@@ -80,12 +80,12 @@ def cover(b):
         more += [scyl(h_(b, *PCV_, .3895), h_(b, *PCV_, PCVZ + .0008), .0145, .0128, e=.0008)]
     more += [scyl(h_(b, t, y, PLT[1] - .0010), h_(b, t, y, (BOX_ if t < 0 else ROOF) - .0015), .0032, .0040, e=.0004) for t, y in PINS_[b]]
     s = join(s, *more, k=.0025)
-    m = (poured(s, .0015, 30000) if b < 0 else e.thin(cast(s, h=.0018, tol=.00022), 21000)).trim_by_plane([0, 0, 1], S1 + GAP).trim_by_plane([0, -1, 0], -YF + .0003)
+    m = poured(s, .0015, 30000).trim_by_plane([0, 0, 1], S1 + GAP).trim_by_plane([0, -1, 0], -YF + .0003)
     flat = lambda t, y, z, r, up=.03: cyl(h_(b, t, y, z), h_(b, t, y, z + up), r, n=40)
     cuts = [arch(b, RA + GAP, YA[b] - .0100, .44, 96), arch(b, RA + .0014, YA[b] - .0100, YA[b] - GW + .0002, 96), arch(b, RA + .0041, YA[b] - GW - .0001, YA[b] + GW + .0001, 96), ext(band(g, GW + .0001), S1 - .01, S1 + GAP + GH, 'xy')]
     skin = [box((0, .17, S1), (.4, .7, 2 * GAP + .0006)), arch(b, RA + GAP + .0003, YA[b] - .0100, .44, 96), arch(b, RA + .0044, YA[b] - GW - .0004, YA[b] + GW + .0004, 96) - arch(b, RA + .0044, -.1, YA[b] - GW - .0008), box((0, YF + .0097, .36), (.4, .02, .2))]
     for t, y in COVER[b]:
-        cuts += [cyl(h_(b, t, y, S1 - .01), h_(b, t, y, .40), .0046, n=28), flat(t, y, S1 + PAD, .0086)]
+        cuts += [cyl(h_(b, t, y, S1 - .01), h_(b, t, y, .40), .0050, n=28), flat(t, y, S1 + PAD, .0086)]
         skin += [flat(t, y, S1 + PAD - .0003, .0088, .0008)]
     for n in c:
         cuts += [turn([(0, .36), (.0222, .36), (.0222, SEALZ[0]), (.0190, SEALZ[0]), (.0185, SEALZ[0] + .0005), (.0185, SEALZ[1]), (IG.WELL, SEALZ[1]), (IG.WELL, LIPZ - .0004), (IG.WELL + .0004, LIPZ), (.0198, LIPZ), (.0198, LIPZ + .003), (0, LIPZ + .003)], h_(b, T0, Y[n], 0), n=56)]
@@ -132,8 +132,8 @@ def baffle(b):
 
 
 asm('valve_covers', 'Valve covers', 'Two aluminum covers close the tops of the heads and keep the oil in. The left one has the oil filler, the right one the valve that lets crankcase gas out.')
-CB_ = screwbolt(.006, PAD + STACK + .0094, threaded=.0098, waist=.0080, af=.010, n=18)
-al, ru = [turn([(.0043, z), (.0074, z), (.0074, z + .0006), (.0043, z + .0006)], n=36) for z in (0, .00096, .00192, .00288)], [turn([(.0045, z), (.0073, z), (.0073, z + .00036), (.0045, z + .00036)], n=36) for z in (.0006, .00156, .00252)]
+CB_ = screwbolt(.006, PAD + STACK + .0107, threaded=.0111, waist=.0094, head='hex', af=.010, h=.0059, n=18) + turn([(0, 0), (.0077, 0), (.0080, .0003), (.0080, .0017), (.0077, .0020), (0, .0020)], n=36)
+al, ru = [turn([(.0049, z), (.0080, z), (.0080, z + .00054), (.0049, z + .00054)], n=36) for z in (0, .00142, .00284, .00426)], [turn([(.0050, z), (.0079, z), (.0079, z + .00088), (.0050, z + .00088)], n=36) for z in (.00054, .00196, .00338)]
 PS = [(turn([(.0162, .0004), (.0166, 0), (.01854, 0), (.01854, .0076), (.0182, .0080), (.0176, .0080), (.0176, .0010), (.0162, .0010)], n=56), 'steel'),
       (turn([(.0162, .0010), (.0176, .0010), (.0176, .0080), (.0160, .0080), (.0150, .0062), (.0130, .0052), (.0122, .0042), (.0124, .0034), (.0138, .0040), (.0154, .0044), (.0156, .0014)], n=56), 'rubber')]
 UPB = {b: HF[b][:3, 2] for b in (1, -1)}
@@ -146,8 +146,8 @@ for b, x, side_, no in ((1, 'rh', 'Right', ''), (-1, 'lh', 'Left', '')):
 WELLS = [(b, n) for b in (1, -1) for n in CYL[b]]
 L('plug_seal', 'Plug well seal', 'valve_covers', PS, at=[HF[b] @ xf(h_(b, T0, Y[n], SEALZ[0])) for b, n in WELLS], out=.1050, fits='plug_tube plug_tube_f cover_rh cover_lh', src='est', fn='Keeps oil out of the well. Its lip hugs the spark plug tube.', note='Ring in the underside of the cover, flush with its boss, as Toyota draws it (RM917E 14-11, 14-12). Sizes by eye, to suit the tube.')
 SCREW = [HF[b] @ xf(h_(b, t, y, S1 + PAD)) for b in (1, -1) for t, y in COVER[b]]
-L('cover_bolt', 'Cover bolt', 'valve_covers', [(CB_, 'steel')], at=[T @ xf((0, 0, STACK)) for T in SCREW], out=.2900, thread=(.006, .001, .0094), book='valve_covers/bolt', fits='head head_f cover_bolt_washer', src='der', fn='Nine hold each cover. The thick part stops on the head, so the rubber is always squeezed by the same amount.', note='Count, 8.0 N·m and the shape with a shoulder are Toyota’s. Its proportions are scaled from Toyota’s section (NCF209E EG-49); the thread M6 is worked out from the torque and the holes of the head.')
-L('cover_bolt_washer', 'Laminated washer', 'valve_covers', [(U(al), 'alu'), (U(ru), 'rubber')], at=SCREW, out=.2500, book='valve_covers/bolt_washer', src='der', fn='Thin rings of aluminum and rubber in turn. They keep the cover from ringing.', note='Four aluminum and three rubber layers are counted in Toyota’s section (NCF209E EG-49), and its size is scaled from there. The thickness of each layer is by eye.')
+L('cover_bolt', 'Cover bolt', 'valve_covers', [(CB_, 'steel')], at=[T @ xf((0, 0, STACK)) for T in SCREW], out=.2900, thread=(.006, .001, .0107), book='valve_covers/bolt', fits='head head_f cover_bolt_washer', src='der', fn='Nine hold each cover. The thick part stops on the head, so the rubber is always squeezed by the same amount.', note='Count, 8.0 N·m and the shape with a shoulder are Toyota’s. Its heights are scaled from Toyota’s section (NCF209E EG-49), with the thread as the scale: M6, worked out from the torque and the holes of the head. The top of the head comes out 29 mm above the face of the cylinder head, and Toyota’s view of the engine from the front, a separate picture (RM915E 14-162), gives 29 to 30. The hexagon and the 16 mm flange are read from that view; the section draws both about 2 mm wider.')
+L('cover_bolt_washer', 'Laminated washer', 'valve_covers', [(U(al), 'alu'), (U(ru), 'rubber')], at=SCREW, out=.2500, book='valve_covers/bolt_washer', src='der', fn='Thin rings of aluminum and rubber in turn. They keep the cover from ringing.', note='Four aluminum and three rubber layers are counted in Toyota’s section (NCF209E EG-49). Their thickness, 4.8 mm together, is scaled from there with the M6 thread of the bolt as the scale; the outer diameter is that of the bolt’s flange.')
 
 
 def on_line(b, t, y):
@@ -223,8 +223,9 @@ def moves():
             if (g := sweep.min_gap(still, .01)) < .0012:
                 bad.append(f'only {g * 1000:.2f} mm of air between the {nm} cover and what turns with the {"intake" if t == CIN else "exhaust"} camshaft')
         caps = U([here(i, n) for i in ('cap_in' + k, 'cap_in_4' + k, 'cap_ex' + k, 'cap_front_ex' + k, 'cap_bolt' + k) for n in range(len(kit.PIECE[i]['at']))])
-        if (g := caps.min_gap(still, .01)) < .0006:
-            bad.append(f'only {g * 1000:.2f} mm of air between the {nm} cover and the bearing caps')
+        ways = [unit(np.array(v) - 1.) for v in np.ndindex(3, 3, 3) if v != (1, 1, 1)]
+        if any((caps.translate((v * .0006).tolist()) ^ still).volume() > 1e-13 for v in ways):      # moved instead of measured: min_gap reads .25 mm too little on long thin triangles
+            bad.append(f'less than 0.6 mm of air between the {nm} cover and the bearing caps')
         for i, (q, n) in enumerate(WELLS):
             if q == b:
                 v = (here('plug_seal', i) ^ here('plug_tube' + k, CYL[b].index(n))).volume() * 1e9

@@ -52,7 +52,22 @@
    "name": "Cover bolt",
    "toyota": "Shoulder bolt",
    "qty": 18,
-   "sizes": [],
+   "sizes": [
+    {
+     "label": "Thread",
+     "value": "M6",
+     "unit": "",
+     "kind": "nominal",
+     "src": "RM917E 14-33, from the torque of 8.0 N·m"
+    },
+    {
+     "label": "Top of the head above the face of the cylinder head",
+     "value": "29",
+     "unit": "mm",
+     "kind": "drawing",
+     "src": "NCF209E EG-49, section A-A, scaled with the M6 thread; RM915E 14-162, picture A36439, gives 29 to 30"
+    }
+   ],
    "material": "steel",
    "about": "Holds the covers. The shoulder bottoms out so the rubber is squeezed by a set amount.",
    "look": "Hex head bolt with a thick smooth shoulder and a thinner threaded end. 9 per cover.",
@@ -63,7 +78,15 @@
    "name": "Laminated washer",
    "toyota": "Seal washer",
    "qty": 18,
-   "sizes": [],
+   "sizes": [
+    {
+     "label": "Height of the stack",
+     "value": "4.8",
+     "unit": "mm",
+     "kind": "drawing",
+     "src": "NCF209E EG-49, section A-A, scaled with the M6 thread"
+    }
+   ],
    "material": "aluminum sheets with thin rubber between them",
    "about": "Stops the cover from ringing.",
    "look": "Short stack of thin rings, aluminum and rubber in turn, under each bolt head.",

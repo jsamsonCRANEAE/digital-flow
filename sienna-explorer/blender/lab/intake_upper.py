@@ -312,7 +312,7 @@ CAPD = turn_.T @ NK[:3, 2]                                                      
 GZ = PTOP + .0300                                                                   # height of the ball that holds each back corner
 WALL = .0026
 EC = lambda pts, r=.004, n=None: max(outline(pts, r).to_polygons(), key=len)        # an outline with round corners
-RISE = [(-.0230, -.0300), (-.0230, -.0355), (-.0240, -.0620), (-.0390, -.0785), (-.0390, -.1500), (.2520, -.1500)]      # front below the stairs, upright, then a sloping ledge for the fasteners and an upright lip
+RISE = [(-.0230, -.0300), (-.0230, -.0355), (-.0240, -.0620), (-.0415, -.0813), (-.0415, -.1500), (.2520, -.1500)]      # front below the stairs, upright, then a sloping ledge for the fasteners and an upright lip, which passes 3 mm in front of the bolts of the valve cover
 deck = meet(splate([(.2520, -.0010), (.0050, -.0010), (.0045, -.0095), (-.0067, -.0095), (-.0067, -.0208), (-.0152, -.0208), (-.0152, -.0300), *RISE], -.2000, .4000, 'xz', .001),
             splate([(-.0105, -.0010), (.2590, -.0010), (.2720, -.0360), (.2856, -.0620), (.2866, -.1500), (-.1413, -.1500), (-.1390, -.0620), (-.1385, -.0360), (-.0182, -.0360)], -.1000, .2520, 'yz', .002), k=.004)      # the lid with three stairs in front of it
 low_ = meet(splate([(.2520, -.0013), (-.0205, -.0357), (-.0205, -.1500), (.2520, -.1500)], -.2000, .4000, 'xz', .001), splate(EC([(-.0800, -.1405), (.1980, -.1550), (.2367, -.0412), (.2520, -.0080), (.2520, .0600), (-.0800, .0600)], .010), -.2000, .0500, 'xy', .002), k=.004)      # beside it the lower part, which falls toward the front
