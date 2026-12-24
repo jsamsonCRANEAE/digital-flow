@@ -73,7 +73,7 @@ def placed():
     check('engine: every vertex of every copy stands where the bench has it', n == sum(len(p['at']) for p in E.values()) and worst < .01, f'{n} copies of {len(E)} parts, largest difference {worst:.5f} mm')
     check('every box in the table is the box of the shape', all(twin_math.off(p['box'], [*(g := F[p['file']][p['mesh']][0][:, [0, 2, 1]] * 100).min(0), *g.max(0)]) < 1e-4 for p in t['parts']))
     check('van: all parts are closed solids and none is inside out', all(p['open'] == 0 and p['vol'] > 0 for p in parts.values()))
-    check('engine: no part is inside out', all(p['vol'] > 0 for p in E.values()), f"{sum(p['open'] > 0 for p in E.values())} of {len(E)} are not one closed solid")
+    check('engine: all parts are closed solids and none is inside out', all(p['open'] == 0 and p['vol'] > 0 for p in E.values()))
     check('every part says what backs its size', all(p['source'] for p in t['parts']) and all(p['verdict'] for p in E.values()))
     n = sum(f['at'] != [] for p in t['parts'] for f in p.get('fasteners', []))
     m = sum(len(f['at']) for p in t['parts'] for f in p.get('fasteners', []))

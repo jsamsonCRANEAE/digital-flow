@@ -99,7 +99,7 @@ def shading(coarse, full):
     from mathutils.bvhtree import BVHTree
     v0, f0 = arrays(full)
     v, f = arrays(coarse)
-    n0, out = corner_normals(v0, f0, 38), corner_normals(v, f, 38).copy()
+    n0, out = corner_normals(v0, f0, 38, True), corner_normals(v, f, 38, True).copy()
     tri = v[f] * 1000
     fn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
     fn /= np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-12)
@@ -227,7 +227,7 @@ def shapes(A, P, need):
             w, mt = of(t, own), [m for _, m in kit.geo_of(i)]
             if i in on:
                 w[~on[i]] = -1
-            n = normals[i] if i in normals else corner_normals(*arrays(t), 38)
+            n = normals[i] if i in normals else corner_normals(*arrays(t), 38, True)
             k = [k for k in range(len(mt)) if (w == k).any()]
             assert len(k) == len(mt) or i in normals, f'{i}: nothing is left of ' + ', '.join(m for q, m in enumerate(mt) if q not in k)        # the coarse view may lose a speck
             objs.append(mesh_obj(i, [(finish(i, mt[q]), t) for q in k], mat, c, 38, [n] * len(k), [w == q for q in k]))

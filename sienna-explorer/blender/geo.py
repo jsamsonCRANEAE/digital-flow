@@ -209,8 +209,22 @@ def arrays(m):
     return np.asarray(g.vert_properties)[:, :3].astype(float), np.asarray(g.tri_verts).astype(int)
 
 
-def corner_normals(v, f, angle=38.0):
-    """Per-corner normals, smoothed across edges shallower than angle."""
+def facet_area(f, un, area):
+    """For every triangle the area of the flat face it belongs to. Weighing by it keeps a machined face flat to the eye right up to its rounded edge, however thin its triangles are."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    e = np.sort(np.stack([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]], 1).reshape(-1, 2), 1)
+    k = e[:, 0] * (int(f.max()) + 1) + e[:, 1]
+    o = np.argsort(k, kind='stable')
+    p = np.flatnonzero(k[o][1:] == k[o][:-1])
+    a, b = o[p] // 3, o[p + 1] // 3
+    ok = np.einsum('ij,ij->i', un[a], un[b]) > .9999                                   # less than a degree
+    n = connected_components(coo_matrix((np.ones(ok.sum()), (a[ok], b[ok])), (len(f), len(f))), directed=False)[1]
+    return np.bincount(n, area)[n]
+
+
+def corner_normals(v, f, angle=38.0, machined=False):
+    """Per-corner normals, smoothed across edges shallower than angle. machined: for parts of metal in meters, where flat faces have to look flat and meet in clean edges."""
     e1, e2 = v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]
     fn = np.cross(e1, e2)
     area = np.linalg.norm(fn, axis=1)
@@ -221,6 +235,9 @@ def corner_normals(v, f, angle=38.0):
         a, b = v[f[:, (i + 1) % 3]] - v[f[:, i]], v[f[:, (i + 2) % 3]] - v[f[:, i]]
         c = np.einsum('ij,ij->i', a, b) / np.maximum(np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1), 1e-20)
         w[:, i] = np.arccos(np.clip(c, -1, 1))
+    face = facet_area(f, un, area) if machined else area
+    if machined:
+        w *= face[:, None]
     flat = f.ravel()
     order = np.argsort(flat, kind='stable')
     s = flat[order]
@@ -231,7 +248,9 @@ def corner_normals(v, f, angle=38.0):
     ofs = np.arange(deg.sum()) - np.repeat(np.cumsum(deg) - deg, deg)
     other = order[np.repeat(start[flat], deg) + ofs]
     fa, fb = rep // 3, other // 3
-    ok = np.einsum('ij,ij->i', un[fa], un[fb]) > math.cos(math.radians(angle))
+    ok = np.einsum('ij,ij->i', un[fa], un[fb])
+    big = machined & (np.minimum(face[fa], face[fb]) > 2e-4)                             # two faces of a square centimeter meet in an edge sooner
+    ok = ok > np.where(big, math.cos(math.radians(min(angle, 20))), math.cos(math.radians(angle)))
     acc = np.zeros((len(flat), 3))
     ww = w.ravel()[other] * ok
     for k in range(3):
@@ -240,7 +259,20 @@ def corner_normals(v, f, angle=38.0):
     bad = ln < 1e-9
     acc[bad] = un[np.nonzero(bad)[0] // 3]
     ln[bad] = 1
-    return (acc / ln[:, None]).reshape(-1, 3, 3)
+    n = acc / ln[:, None]
+    if machined:                                                                             # corners of one point that all but agree share one direction, or every triangle would need points of its own
+        left, rank = np.ones(len(flat), bool), np.argsort(-np.repeat(face, 3), kind='stable')
+        while left.any():
+            o = rank[left[rank]]
+            p, i = np.unique(flat[o], return_index=True)                                     # the corner on the largest face leads
+            lead = np.full(len(v), -1)
+            lead[p] = o[i]
+            j = np.flatnonzero(left)
+            m = lead[flat[j]]
+            near = (np.einsum('ij,ij->i', n[j], n[m]) > .9903) | (j == m)                    # 8 degrees
+            n[j[near]] = n[m[near]]
+            left[j[near]] = False
+    return n.reshape(-1, 3, 3)
 
 
 def text2d(s):
