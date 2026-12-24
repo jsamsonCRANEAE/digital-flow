@@ -97,11 +97,11 @@
     "Thickness"
    ],
    "fix": "",
-   "sign": "324680/2738905/-84908/391900/-68115/83381/394500/55355"
+   "sign": "323317/2743296/-84908/391900/-68115/83381/394500/55355"
   },
   {
    "id": "oil_pump_screw",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Torque",
@@ -124,10 +124,10 @@
     {
      "what": "Head against its seat in the cover",
      "book": "0",
-     "measured": "0.2 too deep",
+     "measured": "0.04 mm of room, nothing cut",
      "unit": "mm",
      "class": "derived",
-     "ok": false,
+     "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
@@ -136,7 +136,7 @@
     "Thread size",
     "Length"
    ],
-   "fix": "The heads sink 0.2 mm into the metal of the cover (10.5 cubic mm each). Make the seats 0.2 mm deeper.",
+   "fix": "",
    "sign": "2918/45592/-5000/-5000/-13500/5000/5000/0"
   },
   {
@@ -276,14 +276,14 @@
     {
      "what": "Flange against the pump",
      "book": "0",
-     "measured": "0.4 mm of air",
-     "unit": "",
+     "measured": "0.0",
+     "unit": "mm",
      "class": "derived",
-     "ok": null,
-     "src": "Fit only: model part against model part, no outside scale. Toyota does not name a gasket here; if there is none, the flange should sit on the metal"
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Place, width and height follow Toyota’s rear view.",
+   "shape": "Place, width and height follow Toyota’s rear view. The flange lies flat on the pump, all the way round next to the thread; on the gearbox side its outer edge stands about 4 mm over the edge of the pump.",
    "eye": [
     "Thread"
    ],

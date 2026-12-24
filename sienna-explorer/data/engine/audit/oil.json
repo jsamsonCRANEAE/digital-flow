@@ -4,7 +4,7 @@
  "pieces": [
   {
    "id": "oil_pan_1",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Fastenings",
@@ -63,20 +63,29 @@
     {
      "what": "Bolts and nuts whose head rests on the pan all round",
      "book": "17",
-     "measured": "15",
+     "measured": "17",
      "unit": "",
      "class": "derived",
-     "ok": false,
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Room beside the heads for a socket, from the middle of the bolt",
+     "book": "more than the flange of the head, 9.0 and 7.1",
+     "measured": "10.6 or more at the large ones, 9.1 at the small ones",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Outline, baffle posts and all 17 fastenings follow Toyota’s view from above within about 3 mm, 5 mm at worst. The two arms for the baffle plate now reach it. But two of the seventeen bolts lack their boss, see below.",
+   "shape": "Outline, baffle posts and all 17 fastenings follow Toyota’s view from above within about 3 mm, 5 mm at worst. The two arms for the baffle plate reach it. All 17 bolts and nuts now rest on a full round boss, as Toyota draws them (RM917E 14-15, RM915E 17-15).",
    "eye": [
     "Ribs and bosses on the outside",
     "Wall thickness"
    ],
-   "fix": "Two bolts have nothing proper to hold. At (-107.8, 249.9) from the crank center the pan has no flange at all: the bolt hangs in the open corner of the large opening and its head touches nothing. At (110.1, 387.6) the rim ends halfway under the head. Toyota draws a full boss round both holes (RM917E 14-15, RM915E 17-15). Add a boss of about 18 mm across and 10 mm thick at each, joined to the rim. The first inspection missed this; the fault was already there.",
-   "sign": "10579854/36952311/-164466/12778/-130008/170369/489248/-70020"
+   "fix": "",
+   "sign": "10665098/37235864/-164466/12778/-130008/170409/489157/-70018"
   },
   {
    "id": "oil_baffle",
@@ -134,7 +143,7 @@
     "Height of the bends"
    ],
    "fix": "",
-   "sign": "709035/9636714/-104700/100307/-93521/103875/382422/-82688"
+   "sign": "707279/9625189/-104700/100307/-93500/103875/381892/-82700"
   },
   {
    "id": "oil_baffle_bolt",
@@ -439,7 +448,7 @@
   },
   {
    "id": "oil_pan_2",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Fastenings",
@@ -498,10 +507,10 @@
     {
      "what": "Heads of the fastenings standing in the pan’s wall",
      "book": "0",
-     "measured": "2, and 1 touching",
+     "measured": "0",
      "unit": "",
      "class": "derived",
-     "ok": false,
+     "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
     },
     {
@@ -521,15 +530,25 @@
      "class": "derived",
      "ok": true,
      "src": "4.5 liters is Toyota’s fill without a new filter (RM915E 17-22, 03-23); with filter it is 4.7, and the 0.2 more go into the filter. A dry engine takes 5.5. Volume counted in 1 mm steps inside the finished pans"
+    },
+    {
+     "what": "Room beside the heads for a socket, from the middle of the bolt",
+     "book": "more than the flange of the head, 7.1",
+     "measured": "7.7 at the narrowest three, 8.4 or more at the rest",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Flange, floor channels, drain plug, depth and width follow Toyota, and the pan is closed all round. The floor is up to 3.5 mm deeper than the middle of the reading, which is inside its error of 4 mm.",
+   "shape": "The outline follows Toyota’s views from above and below, the depth its sections. The rim stands clear of all twelve heads; for that its folded lip is left open at three of them.",
    "eye": [
     "Sheet thickness",
-    "Slopes of the walls"
+    "Slopes of the walls",
+    "The lip left open at three fastenings"
    ],
-   "fix": "Depth and width are right now. What is left: the wall still stands in the heads of two fastenings. The bolt at (149.5, 413.1) goes 4.9 mm deep into the curved wall (59 cubic mm), the nut at (100.2, 455.8) likewise (15 cubic mm); the bolt at (129.7, 277.3) just touches it. Give the wall room for head and socket there, or bring the holes out to the flat of the flange.",
-   "sign": "2318862/26996732/-145028/202980/-234724/169990/486999/-130192"
+   "fix": "",
+   "sign": "2322601/27044705/-145690/203197/-234724/169777/486999/-130192"
   },
   {
    "id": "pan2_bolt",
