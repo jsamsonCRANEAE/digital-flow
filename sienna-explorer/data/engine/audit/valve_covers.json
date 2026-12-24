@@ -553,7 +553,7 @@
      "unit": "",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 14-162 and 14-153; the photo of the van shows the same"
+     "src": "RM915E 14-162 and 14-153; the engine bay photo shows the same"
     },
     {
      "what": "Air to the plastic cover round it",
@@ -565,7 +565,7 @@
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Round cap with a grip. Place, height and direction now agree with Toyota’s side view within about 4 mm. Its width follows the photo of the van, 53 mm; Toyota draws about 60 for the 2002 Camry. A caliper on the van’s cap settles it.",
+   "shape": "Round cap with a grip. Place, height and direction now agree with Toyota’s side view within about 4 mm. Its width follows the engine bay photo, 53 mm; Toyota draws about 60 for the 2002 Camry. A caliper on the van’s cap settles it.",
    "eye": [
     "Shape of the grip",
     "Edge"
@@ -591,7 +591,7 @@
  "book_errors": [],
  "open": [
   "HEIGHT OF THE COVERS. The hump at the gearbox end of the front cover now follows a side view of this engine (RM915E 14-162). The rest of the roof is free: three square sections of the 3.3 liter engine put it 46 over the rear exhaust side; the model has 38. One photo of the van’s covers from the side, with a ruler, settles it.",
-  "OIL FILLER. Its place across the engine is good to about 15 mm only. Toyota’s cap is about 60 mm wide, the one in the photo of the van looks 52 to 56: a caliper on the van’s cap settles it.",
+  "OIL FILLER. Its place across the engine is good to about 15 mm only. Toyota’s cap is about 60 mm wide, the one in the engine bay photo looks 52 to 56: a caliper on the van’s cap settles it.",
   "To settle it in the van’s own manual (RM954U): Volume 2, Engine Mechanical, “Valve clearance” and “Cylinder head”: components pictures of both covers."
  ]
 }

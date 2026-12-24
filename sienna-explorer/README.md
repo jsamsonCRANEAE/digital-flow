@@ -82,6 +82,7 @@ No page on hand settles these. Each one settles several parts at once.
 | Alternator seen from the pulley end (a photo), and the outside diameter of its pulley | Which of two Toyota units the van has: 59 or 65 mm pulley, about 134 or 124 mm body, and where the mounting ears sit |
 | Throttle opening behind the air hose, and the distance between the two top bolts | Throttle body and its joint to the plenum |
 | One front coil pulled out: a photo from the side with a ruler beside it, the part number printed on it, the thickness of its stem, and the top of the tube it came from | Coil head (its height and its tilted socket come from the 3.3-liter engine), plug tubes, wells and cover seals |
+| Front of the engine: a metal shield over the front exhaust manifold, or none (a photo) | Whether this van has the heat shield. The engine bay photo, of another Sienna, shows none, so the model has none |
 | With the timing cover and water pump exposed: is there a stud end with a nut at the hole behind the pump's arm? | Three or four long studs; Toyota's own pages disagree |
 | With the transmission off: number of teeth on the ring gear | Flex plate, starter pinion and where the starter sits |
 | One fuel injector out: its length end to end, and the length of one bolt of the fuel rail | Size of all six injectors (the drawings give 77 mm, give or take 3), rail height |

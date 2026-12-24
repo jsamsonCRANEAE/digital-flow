@@ -1,6 +1,6 @@
 """Everything bolted around the engine: cooling, brakes, air intake, fluids, electrical, cowl and wipers.
 
-Positions come from the owner's engine bay photo. Its camera was solved from the published radiator and battery sizes and the body
+Positions come from the engine bay photo (another Sienna with the same engine, sent by the owner). Its camera was solved from the published radiator and battery sizes and the body
 model, then each part was traced to a point in van coordinates. The engine compartment drawing in Toyota's 2003 owner's manual
 (OM45410U) names the parts it labels. Anything neither source identifies says so in its note. Every hose, pipe and wire that goes to the engine ends on the
 finished engine from the bench (engine_van.py: port, socket), so it follows when the engine moves. How a part is built up (shells, flanges,

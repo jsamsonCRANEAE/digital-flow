@@ -819,7 +819,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": null,
-     "src": "RM915E 14-154 (picture A60469) and 14-203 (picture P20049), two slanted views. Scale: from the bolt holes, whose places come from RM917E 14-43. Error about 20, so 68 is just possible. The model now follows the photo of the van, where the hose begins about 40 mm in front of the filler neck and hides the end of the neck"
+     "src": "RM915E 14-154 (picture A60469) and 14-203 (picture P20049), two slanted views. Scale: from the bolt holes, whose places come from RM917E 14-43. Error about 20, so 68 is just possible. The model now follows the engine bay photo, where the hose begins about 40 mm in front of the filler neck and hides the end of the neck"
     },
     {
      "what": "Narrowest way from each head to the radiator hose",
@@ -840,7 +840,7 @@
      "src": "Tried on the model as a grid of 0.8 mm"
     }
    ],
-   "shape": "The two pads, their openings and the four bolt places are right and did not change. The coolant of both heads reaches the radiator hose and the bypass, and nothing leaks out. The hose neck is now 22 mm shorter, after the photo of the van; that is 17 mm below what Toyota’s two slanted views of the 2002 Camry give, but inside their error. The photo shows only the hose, not the end of the neck.",
+   "shape": "The two pads, their openings and the four bolt places are right and did not change. The coolant of both heads reaches the radiator hose and the bypass, and nothing leaks out. The hose neck is now 22 mm shorter, after the engine bay photo; that is 17 mm below what Toyota’s two slanted views of the 2002 Camry give, but inside their error. The photo shows only the hose, not the end of the neck.",
    "eye": [
     "Height of the filler neck",
     "Exact end of the hose neck",

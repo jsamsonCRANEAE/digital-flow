@@ -313,7 +313,7 @@ def _ecoat(t, c, me, r, x, rust=1.):
 
 
 def _rust(t, c, me, r, x, scale=1., dark=.5):
-    """Bare or hot steel after twenty years, as in the owner's photo: gray-brown scale, some bare gray still showing, orange only where it is
+    """Bare or hot steel after twenty years, as in the engine bay photo: gray-brown scale, some bare gray still showing, orange only where it is
     fresh, which is on edges and in small spots. dark: how much bare gray."""
     a, b, f = t.noise(17 * scale, 4, .66, warp=.3), t.noise(58 * scale, 3, .68), t.noise(480, 2, .65)
     m = t.add(t.mul(a, .6), t.mul(b, .4))

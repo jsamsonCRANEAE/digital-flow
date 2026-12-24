@@ -899,7 +899,7 @@
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Foot in the block and bracket are where they were; the upper end now leans 24 mm further forward, after the photo of the van. Foot and top end lie close to Toyota’s section. In between, the drawn tube follows the block and head; the model’s runs straighter, further out. The van’s own tube is not shown on any page.",
+   "shape": "Foot in the block and bracket are where they were; the upper end now leans 24 mm further forward, after the engine bay photo. Foot and top end lie close to Toyota’s section. In between, the drawn tube follows the block and head; the model’s runs straighter, further out. The van’s own tube is not shown on any page.",
    "eye": [
     "Run of the tube",
     "Bracket"
@@ -987,7 +987,7 @@
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "Engine bay photo of a van of this kind. The handle was placed after this photo"
+     "src": "Engine bay photo of another Sienna of this kind. The handle was placed after this photo"
     },
     {
      "what": "Air to the engine cover on the way out",
@@ -999,7 +999,7 @@
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Yellow loop as in the photo of the van. The tip ends where Toyota’s section shows it, within about 12 mm, and did not change. Both marks stand 11 mm higher than before: at the full mark the pans now hold 4.4 liters, at the low mark 3.5. Toyota prints 4.5 liters for a refill without a new filter. The stick comes out freely past the new engine cover.",
+   "shape": "Yellow loop as in the engine bay photo. The tip ends where Toyota’s section shows it, within about 12 mm, and did not change. Both marks stand 11 mm higher than before: at the full mark the pans now hold 4.4 liters, at the low mark 3.5. Toyota prints 4.5 liters for a refill without a new filter. The stick comes out freely past the new engine cover.",
    "eye": [
     "Places of the marks"
    ],

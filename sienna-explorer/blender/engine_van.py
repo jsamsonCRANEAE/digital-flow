@@ -498,7 +498,7 @@ PART = {
     'exhaust_manifold_r': ('Exhaust manifold, rear bank', 'Fuel & exhaust', 'est', (0.42, 0.0, 0.02), 'Collects hot exhaust from the three rear cylinders.',
         'Scaled from Toyota’s view square on to the flange (NCF209E EG-64, RM915E 14-155). How far it stands off the head is by eye. A first small converter sits inside its lower end.'),
     'exhaust_manifold_f': ('Exhaust manifold, front bank', 'Fuel & exhaust', 'est', (-0.42, 0.0, 0.02), 'Collects hot exhaust from the three front cylinders.',
-        'Height and outline scaled from Toyota’s view square on to the flange (NCF209E EG-64, RM915E 14-155), depth and the brown color from a photo of this van. A first small converter sits inside its lower end.'),
+        'Height and outline scaled from Toyota’s view square on to the flange (NCF209E EG-64, RM915E 14-155), depth and the brown color from the engine bay photo. A first small converter sits inside its lower end.'),
     'af_sensors': ('Air-fuel sensors', 'Fuel & exhaust', 'est', (-0.1, 0, -0.1), 'One ahead of each converter in the manifolds. They tell the computer how much fuel to add.',
         'That a sensor sits there is Toyota’s (NCF209E EG-64); its shape is typical for this kind.'),
     'mount_right': ('Engine mount, timing side', 'Engine', 'est', (0.1, 0.62, 0.34), 'Holds the timing end of the engine. It has to come off for a timing belt change.',
