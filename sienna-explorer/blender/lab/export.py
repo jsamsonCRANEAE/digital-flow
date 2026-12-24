@@ -4,6 +4,7 @@ loaded when that assembly is opened; and cache/lab.raw.glb for the view of the w
     python export.py [assembly ...]      all assemblies, or only these while working
     python export.py --inspected         the assemblies whose inspection left nothing to correct (what the page gets)"""
 import json, sys
+from multiprocessing import get_context
 from pathlib import Path
 import numpy as np
 import labtool, kit
@@ -64,11 +65,31 @@ def finish(i, m):
     return WET.get(m, m)
 
 
+def fuse(solids):
+    """The solids of one piece, say the rough and the machined part of a casting, as one closed body, and which of them each surface came from. Nothing inside, no gap where two finishes meet."""
+    t, own = None, {}
+    for k, (m, _) in enumerate(solids):
+        q = m.as_original()
+        own[q.original_id()] = k
+        t = q if t is None else t + q
+    return t, own
+
+
+def of(t, own):
+    """For every triangle of a fused body the number of the solid it came from"""
+    g = t.to_mesh()
+    n, w = np.asarray(g.run_index) // 3, np.empty(t.num_tri(), int)
+    for k, o in enumerate(g.run_original_id):
+        w[n[k]:n[k + 1]] = own[int(o)]
+    return w
+
+
 def light(p):
-    """A piece as the whole-engine view needs it: nothing moves more than .7 millimeters, on small pieces much less."""
+    """A piece as the whole-engine view needs it: nothing moves more than .8 millimeters, on small pieces less."""
     b = np.array(labtool.ONE[p].bounding_box())
-    t = min(.0007, .010 * float(np.linalg.norm(b[3:] - b[:3])))
-    return [(s if (s := m.simplify(t)).num_tri() > 3 else m, mt) for m, mt in kit.geo_of(p)]
+    t, own = fuse(kit.geo_of(p))
+    s = t.simplify(min(.0008, .016 * float(np.linalg.norm(b[3:] - b[:3]))))
+    return s if s.num_tri() > 3 else t, own
 
 
 def shading(coarse, full):
@@ -109,45 +130,17 @@ def shading(coarse, full):
     return flat.reshape(-1, 3, 3)
 
 
-def visible(solids, tol=2e-6):
-    """Which triangles of the solids of one piece to keep: not those on a face that two of them share, like the inside of the cut between the rough and the machined part of a casting. Nobody can ever see those."""
-    from mathutils.bvhtree import BVHTree
-    A = [arrays(m) for m, _ in solids]
-    keep = [np.ones(len(f), bool) for _, f in A]
-    opaque = ['alpha' not in MATS[mt][3] for _, mt in solids]
-    for j, (w, g) in enumerate(A):
-        near = [i for i in range(len(A)) if i != j and opaque[i] and opaque[j]]
-        lo, hi, tree = w.min(0) - tol, w.max(0) + tol, None
-        for i in near:
-            v, f = A[i]
-            t = v[f]
-            c = t.mean(1)
-            at = np.flatnonzero(keep[i] & np.all((c > lo) & (c < hi), 1))
-            if len(at) and tree is None:
-                tree = BVHTree.FromPolygons((w * 1000).tolist(), g.tolist())
-            for k in (None, 0, 1, 2):                                       # the middle of the triangle, then a point close to each corner
-                if not len(at):
-                    break
-                q, n = c[at] if k is None else c[at] * .1 + t[at, k] * .9, np.cross(t[at, 1] - t[at, 0], t[at, 2] - t[at, 0])
-                n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-18)
-                hit = [tree.find_nearest(x, tol * 1000)[1] for x in (q * 1000).tolist()]
-                at = at[[h is not None and d @ h < -.95 for h, d in zip(hit, n)]]
-            keep[i][at] = False
-    return keep
-
-
 def outside(a, thin):
     """The pieces of an assembly that can be seen from outside while it is together: rays from 26 sides, a grid of 130 x 130 from each."""
     from mathutils.bvhtree import BVHTree
     V, F, who, o = [], [], [], 0
     for p in (p for p in kit.PIECE.values() if p['asm'] == a):
         for T in p['at']:
-            for m, _ in thin[p['same'] or p['id']]:
-                v, f = arrays(m)
-                V.append(v @ T[:3, :3].T + T[:3, 3])
-                F.append(f + o)
-                who += [p['id']] * len(f)
-                o += len(v)
+            v, f = arrays(thin[p['same'] or p['id']][0])
+            V.append(v @ T[:3, :3].T + T[:3, 3])
+            F.append(f + o)
+            who += [p['id']] * len(f)
+            o += len(v)
     V, F = np.vstack(V), np.vstack(F)
     tree = BVHTree.FromPolygons(V.tolist(), F.tolist())
     c, r, seen = (V.min(0) + V.max(0)) / 2, float(np.linalg.norm(V.max(0) - V.min(0))) / 2, {}
@@ -167,6 +160,52 @@ def outside(a, thin):
     return {i for i, n in seen.items() if n > 2}
 
 
+def sky():
+    """90 directions, spread evenly, with the 26 main ones among them"""
+    g = np.arange(64) + .5
+    a, b = np.arccos(1 - g / 32), np.pi * (1 + 5 ** .5) * g
+    d = np.vstack([np.c_[np.cos(b) * np.sin(a), np.sin(b) * np.sin(a), np.cos(a)], [(x, y, z) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1) if x or y or z]])
+    return d / np.linalg.norm(d, axis=1)[:, None]
+
+
+def lit(a, thin):
+    """The triangles of each shape that see daylight while the assembly is together, from their middle or near a corner, and their neighbors. The rest, water jackets, oil ways and the
+    inside of covers, is left out of the view of the whole engine; the assembly's own file has everything."""
+    from mathutils.bvhtree import BVHTree
+    D, V, F, own, o = sky(), [], [], [], 0
+    for p in (p for p in kit.PIECE.values() if p['asm'] == a):
+        k = p['same'] or p['id']
+        v, f = arrays(thin[k][0])
+        for T in p['at']:
+            V.append(v @ T[:3, :3].T + T[:3, 3])
+            F.append(f + o)
+            own.append((k, len(f)))
+            o += len(v)
+    V, F, o, keep = np.vstack(V) * 1000, np.vstack(F), 0, {}
+    tree = BVHTree.FromPolygons(V.tolist(), F.tolist())
+    for k, n in own:
+        on, f = keep.setdefault(k, np.zeros(n, bool)), F[o:o + n]
+        o += n
+        t = V[f]
+        m = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+        m /= np.maximum(np.linalg.norm(m, axis=1), 1e-15)[:, None]
+        c = t.mean(1)
+        P = np.stack([c] + [c * .12 + t[:, q] * .88 for q in range(3)], 1) + m[:, None] * .004
+        for i in np.flatnonzero(~on):
+            way = [tuple(d) for d in D[D @ m[i] > .08]]
+            on[i] = any(tree.ray_cast(tuple(q), d)[0] is None for q in P[i] for d in way)
+    for k, on in keep.items():
+        f = arrays(thin[k][0])[1]
+        near = np.zeros(f.max() + 1, bool)
+        near[f[on]] = True
+        keep[k] = near[f].any(1)
+    return keep
+
+
+def daylight(a):
+    return outside(a, THIN), lit(a, THIN)
+
+
 def main(only):
     import bpy
     sys.path.insert(0, str(ROOT / 'blender'))
@@ -184,23 +223,33 @@ def main(only):
     for f in cache.glob('lab*.glb'):
         f.unlink()
 
-    def write(name, sets, normals={}, tol=2e-6):
-        """One GLB of the pieces in sets: {id: [(solid, material)]}. The objects are gone again afterwards."""
+    def write(name, sets, normals={}, on={}):
+        """One GLB of the pieces in sets: {id: fused body}; on: which triangles of it, if not all. The objects are gone again afterwards."""
         bpy.ops.object.select_all(action='DESELECT')
-        keep = {i: visible(s, tol) if len(s) > 1 else None for i, s in sets.items()}
-        objs = [mesh_obj(i, [(finish(i, m), g) for g, m in s], mat, c, 38, normals.get(i), keep[i]) for i, s in sets.items()]
-        for o in objs:
-            o.select_set(True)
+        objs = []
+        for i, (t, own) in sets.items():
+            w, mt = of(t, own), [m for _, m in kit.geo_of(i)]
+            if i in on:
+                w[~on[i]] = -1
+            n = normals[i] if i in normals else corner_normals(*arrays(t), 38)
+            k = [k for k in range(len(mt)) if (w == k).any()]
+            assert len(k) == len(mt) or i in normals, f'{i}: nothing is left of ' + ', '.join(m for q, m in enumerate(mt) if q not in k)        # the coarse view may lose a speck
+            objs.append(mesh_obj(i, [(finish(i, mt[q]), t) for q in k], mat, c, 38, [n] * len(k), [w == q for q in k]))
+            objs[-1].select_set(True)
         bpy.ops.export_scene.gltf(filepath=str(cache / name), export_format='GLB', use_selection=True, export_yup=True, export_normals=True, export_texcoords=False, export_materials='EXPORT', export_animations=False)
         for o in objs:
             bpy.data.meshes.remove(o.data)
-        return sum(sum(int(k.sum()) for k in keep[i]) if keep[i] else s[0][0].num_tri() for i, s in sets.items())
+        return sum(int(on[i].sum()) if i in on else t.num_tri() for i, (t, _) in sets.items())
 
-    count = {a: write(f'lab_{a}.raw.glb', {i: kit.geo_of(i) for i in dict.fromkeys(p['same'] or p['id'] for p in P if p['asm'] == a)}) for a in A}
+    count = {a: write(f'lab_{a}.raw.glb', {i: fuse(kit.geo_of(i)) for i in dict.fromkeys(p['same'] or p['id'] for p in P if p['asm'] == a)}) for a in A}
     thin = {i: light(i) for i in need}
-    shown = set().union(*(outside(a, thin) for a in A))
+    global THIN
+    THIN = thin                                                             # solids cannot be sent to another process, so the workers inherit them
+    with get_context('fork').Pool(3) as pool:
+        found = pool.map(daylight, A, 1)
+    shown, on = set().union(*(s for s, _ in found)), {k: v for _, q in found for k, v in q.items()}
     seen = [i for i in need if any(q in shown for q in [i, *(p['id'] for p in P if p['same'] == i)])]
-    count['whole engine'] = write('lab.raw.glb', {i: thin[i] for i in seen}, {i: [shading(a, b) for (a, _), (b, _) in zip(thin[i], kit.geo_of(i))] for i in seen}, 3e-4)
+    count['whole engine'] = write('lab.raw.glb', {i: thin[i] for i in seen}, {i: shading(thin[i][0], fuse(kit.geo_of(i))[0]) for i in seen}, on)
     B, C = book(), audits()
     pieces, lost = [], []
     for p in P:
