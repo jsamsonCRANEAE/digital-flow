@@ -99,8 +99,9 @@ COV3 = {b: [(.0110, .3270), (.0745, .3265), q] for b, q in ((1, (0, .2375)), (-1
 SENS = lambda b, r, e=0.: (CIN + r * .70711, LAST[b] - .1312 + e, CAMS - r * .70711)      # along the sensor's axis, r from the middle of the intake camshaft; e: its screw, beside it
 MOON = lambda b: (h_(b, CEX, LAST[b] - .1440, S1), V(b * .280, -.960, 0))      # half-moon plug: middle of the wall it closes, and square to that wall
 ROOM = lambda b: [vp(b, J.HEADBOLTS[k][0]) for k in (2, 3, 5, 8) if J.HEADBOLTS[k][2] == b]      # manifold fasteners right under the edge of the cover rail: room for their heads
+HOOK = .0182, -.0182                                          # its two bolts, 36.4 mm apart
 LUGS = {1: [(vp(1, J.STAYT['p']), vd(1, J.STAYT['z']), J.STAYT['d'], J.STAYT['deep']), (vp(1, (J.STAYT['p'][0] + .0045, .2390, J.STAYT['p'][2] + .0078)), vd(1, J.STAYT['z']), .010, .0180)],
-        -1: [(h_(-1, .0850, .1050 + q, S1 - .0237), V(-1, 0, 0), .008, .0145) for q in (.0190, -.0190)]}      # tapped lugs under the edge of the cover: plenum stay and lifting hook No. 1 behind, lifting hook No. 2 in front
+        -1: [(h_(-1, .0850, .0936 + q, S1 - .0257), V(-1, 0, 0), .008, .0190) for q in HOOK]}      # tapped lugs under the edge of the cover: plenum stay and lifting hook No. 1 behind; in front lifting hook No. 2, along the engine and in height from RM915E 14-162, scaled on the rim of the cover, the coils and the bell housing holes, good to 2 mm
 PADS = {1: [(vp(1, (x, y, z)), vd(1, (1, 0, 0)), .010, d) for x, y, z, d in ((.1360, .3380, .7020, .0200), (.1290, .2790, .7015, .0200), (.0810, .3300, .6450, .0170))], -1: []}      # van coordinates: three bosses for the bracket of the power steering pump behind the rear head, facing the rear of the car; the two upper ones agree within 4 mm with the picture of the bracket on the head, RM915E 14-166, when its camera is worked out from the cover bolts, the rim and the lower edge of the head; no page shows the bare holes. The low one is drawn below the eye of the pump's pivot: measured from that eye it stands at 175 mm, which is used here, but the same camera puts it at 182 to 184 mm above the crank, and at 405 to 415 mm along the engine instead of 397. Good to 5 to 8 mm
 PIPE_, PIPE_UP = (HI[-1] @ ENG @ [-.1290, -.0650, .2165, 1.])[:3], (HI[-1] @ ENG)[:3, :3] @ V(0, 0, 1)      # lug for the bolt of the water inlet pipe, low on the rear end of the front head, facing the transmission: middle of its face, and straight up. By eye: Toyota says the bolt goes into the head (RM915E 16-35), but no page shows the lug on this engine; across, it fits the pipe as drawn on RM915E 14-155 and NCF209E EG-60. The 3.3 liter engine (DR012N EG-41) has the bolt 85 mm further out
 DUCT = {b: [catmull([h_(b, *p) for p in q], 5) for q in w] for b, w in (      # coolant ways (t, y, s) from the openings in the intake side into the water space, round the outer head bolts
@@ -478,18 +479,19 @@ def gasket(b):
 
 
 def hook():
-    """Pressed plate, wide at two bolts, folded over at the top. Own frame: z out of the head, x along the engine, y up."""
-    c = off(off(outline([(-.0300, -.0110), (.0300, -.0110), (.0290, .0120), (.0150, .0400), (.0125, .0780), (-.0125, .0780), (-.0150, .0400), (-.0290, .0120)]), -.004), .004) - disc((.0190, 0), .0046) - disc((-.0190, 0), .0046) - rnd([(-.0085, .0590), (.0085, .0590), (.0085, .0730), (-.0085, .0730)], .004)
-    m = ext(c + CS.square([.0250, .0220]).translate([-.0125, .0700]), 0, .0032, 'xy').refine_to_length(.0040)
+    """Pressed plate, wide at two bolts, leaning out above them and folded over at the top. Own frame: z out of the head, x along the engine, y up. Drawn flat, y along the strip, then bent."""
+    d, r, out_, top = .0040, .0159, math.radians(8), .0897    # thickness, radius of the fold in the middle of the sheet, lean, where the fold begins
+    c = off(off(outline([(-.0307, -.0152), (.0184, -.0152), (.0307, -.0056), (.0307, .0106), (.0159, .0701), (.0159, .1343), (.0103, .1436), (-.0103, .1436), (-.0159, .1343), (-.0159, .0701), (-.0307, .0106)]), -.005), .005)
+    m = (poured(splate(max(c.to_polygons(), key=len), 0, d, 'xy', .0007), .0010, 3000) - U([cyl((x, 0, -.01), (x, 0, .01), .0046, n=36) for x in HOOK])).refine_to_length(.0030)
+    s = np.linspace(-.02, .15, 3401)
+    a = np.interp(s, [.0094, .0106, top, top + r * (math.pi - out_)], [0, out_, out_, math.pi])
+    y, z = (np.r_[0, np.cumsum((f(a[1:]) + f(a[:-1])) / 2 * np.diff(s))] for f in (np.cos, np.sin))
+    y, z = y - np.interp(0, s, y), z - np.interp(0, s, z) + d / 2
 
     def bend(p):
-        p = p.copy()
-        a = np.clip((p[:, 1] - .0740) / .0110, 0, 1.25)
-        far = np.maximum(p[:, 1] - .0740 - .0110 * 1.25, 0)
-        k = p[:, 1] > .0740
-        q = .0110 - p[:, 2]
-        p[k, 1], p[k, 2] = (.0740 + q * np.sin(a) + far * np.cos(a))[k], (.0110 - q * np.cos(a) + far * np.sin(a))[k]
-        return p
+        q, a_, w = p.copy(), np.interp(p[:, 1], s, a), p[:, 2] - d / 2
+        q[:, 1], q[:, 2] = np.interp(p[:, 1], s, y) - w * np.sin(a_), np.interp(p[:, 1], s, z) + w * np.cos(a_)
+        return q
     return m.warp_batch(bend).simplify(3e-5)
 
 
@@ -556,8 +558,8 @@ def fill(b):
     else:
         c = np.mean([p for p, *_ in LUGS[b]], axis=0)
         T = H @ xf(c, np.column_stack([[0, 1, 0], [0, 0, 1], [1, 0, 0]])) if b > 0 else H @ xf(c, np.column_stack([[0, -1, 0], [0, 0, 1], [-1, 0, 0]]))
-        L('hanger_2', 'Lifting hook No. 2', a, [(hook(), 'dark_steel')], at=T, out=.0700, book='block/hanger_2', src='der', fits='head_f', fn='The hoist hooks in here to lift the engine out.', note='Shape and place are read from Toyota’s picture (RM915E 14-162): two bolts side by side just above the front exhaust manifold, the plate over the edge of the cover. The picture has no scale, so the exact height comes from the room above the folded edge of the manifold. Sizes by eye.')
-        L('hanger_2_bolt', 'Lifting hook bolt', a, [(screwbolt(.008, .0165, threaded=.0135, n=14), 'steel')], at=[T @ xf((q, 0, .0032)) for q in (.0190, -.0190)], out=.1050, thread=(.008, .00125, .0130), fits='head_f hanger_2', book='block/hanger_2_bolt', src='est', fn='Holds the lifting hook.', note='M8 is worked out from Toyota’s 20 N·m; the length is by eye.')
+        L('hanger_2', 'Lifting hook No. 2', a, [(hook(), 'dark_steel')], at=T, out=.0700, book='block/hanger_2', src='der', fits='head_f', fn='The hoist hooks in here to lift the engine out. A workshop part: it goes on only for lifting and never together with the engine cover.', note='Toyota has it bolted on just before the engine is hung on the hoist (RM915E 14-162). Outline and place are measured in the picture there, scaled on the rim of the cover, the coils and the bell housing holes: bolts 36.4 mm apart, 61 mm wide at the bolts and 32 mm at the neck, top about 104 mm above the bolts, good to 2 mm. How far it leans out and how deep the fold is come from the same picture, good to about 10 mm. The lower corner at the gearbox end is round in the picture; here it is cut off, to clear the ear of the exhaust joint. The thickness is by eye.')
+        L('hanger_2_bolt', 'Lifting hook bolt', a, [(screwbolt(.008, .0220, threaded=.0190, n=14), 'steel')], at=[T @ xf((q, 0, .0040)) for q in HOOK], out=.1050, thread=(.008, .00125, .0178), fits='head_f hanger_2', book='block/hanger_2_bolt', src='der', fn='Holds the lifting hook.', note='M8, 22 mm long, as Toyota’s part number reads (91621-60822, RM915E 14-162); 20 N·m agrees with M8. The length of its thread is by eye.')
         step(a, ['hanger_2_bolt', 'hanger_2'], 'Unbolt the lifting hook.', back='Bolt on the lifting hook, its fold pointing away from the engine.', tool='12 mm socket', torque=(20, ''), src='RM915E 14-162')
 
     s = lambda p, *q, **k: step(a, [i if i in more or i.startswith('hanger') else i + x for i in ([p] if isinstance(p, str) else p)], *q, **k)

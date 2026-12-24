@@ -605,10 +605,39 @@
    "name": "Engine hanger, rear",
    "toyota": "No. 2 engine hanger 12282-20020",
    "qty": 1,
-   "sizes": [],
+   "sizes": [
+    {
+     "label": "Between the two bolts",
+     "value": "36.4",
+     "unit": "mm",
+     "kind": "drawing",
+     "src": "RM915E 14-162, picture A36439, scaled, good to 2 mm"
+    },
+    {
+     "label": "Width at the bolts",
+     "value": "61",
+     "unit": "mm",
+     "kind": "drawing",
+     "src": "RM915E 14-162, picture A36439, scaled, good to 2 mm"
+    },
+    {
+     "label": "Width at the neck",
+     "value": "32",
+     "unit": "mm",
+     "kind": "drawing",
+     "src": "RM915E 14-162, picture A36439, scaled, good to 2 mm"
+    },
+    {
+     "label": "Bolts to the top of the fold",
+     "value": "104",
+     "unit": "mm",
+     "kind": "drawing",
+     "src": "RM915E 14-162, picture A36439, scaled, good to 2 mm"
+    }
+   ],
    "material": "pressed steel",
-   "about": "Hook point for the hoist, on the exhaust side of a head above the manifold.",
-   "look": "Flat plate shaped like a tall bell: wide at the bottom with two bolts side by side, narrow at the top where it folds over into a hook.",
+   "about": "Hook point for the hoist, on the exhaust side of the front head above the manifold. A workshop part: it goes on only for lifting and never together with the engine cover.",
+   "look": "Flat plate shaped like a tall bell: wide at the bottom with two bolts side by side, narrower at the top, where it folds outward and down into a hook. Its lower corners are round, the end of the fold is cut off at both corners.",
    "src": "RM915E 14-162; RM917E 14-29"
   },
   {
@@ -616,7 +645,22 @@
    "name": "Rear hanger bolt",
    "toyota": "Bolt 91621-60822",
    "qty": 2,
-   "sizes": [],
+   "sizes": [
+    {
+     "label": "Thread",
+     "value": "M8",
+     "unit": "",
+     "kind": "nominal",
+     "src": "RM915E 14-162, from the part number and the torque of 20 N·m"
+    },
+    {
+     "label": "Length under the head",
+     "value": "22",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "RM915E 14-162, from the part number"
+    }
+   ],
    "material": "steel",
    "about": "Hold the hanger.",
    "look": "Hex flange bolts.",

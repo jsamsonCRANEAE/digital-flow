@@ -1,11 +1,12 @@
 """Both valve covers with gaskets, baffle plates, plug seals, screws, crankcase vent valve and oil cap. The rim follows the top plane of the heads (heads.py) and its eighteen screws; the profile of rim, groove, screw and washer
-follows section A-A of NCF209E EG-49, the covers' shape that page's view of the engine without VVT-i, with a rear hump high enough for the valve timing. Coil seats and posts come from ignition.py.
+follows section A-A of NCF209E EG-49, the covers' shape that page's view of the engine without VVT-i. The tall end of the left cover and the oil filler follow RM915E 14-162 and 14-153, engine with VVT-i; the right cover's is by eye, high enough for the valve timing. Coil seats and posts come from ignition.py.
 Frame of a head, as in heads.py: x across the bank, y along the crank, z up the bore."""
 from heads import *
 import ignition as IG
 
 GAP, PAD, STACK, WALL_ = .0008, .0135, .0035, .0030           # cover off the head, top of the screw bosses, height of the washers, wall
-ROOF, BOX_, HUMP, LIPZ = .3847, .3960, .4005, IG.EAR + IG.RIM          # outside heights: over the camshafts, box on the intake side, over the valve timing, rim of the plug wells: 46.5 mm above the face of the head
+ROOF, BOX_, LIPZ = .3847, .3960, IG.EAR + IG.RIM              # outside heights: over the camshafts, box on the intake side, rim of the plug wells: 46.5 mm above the face of the head
+HUMP = {1: .4005, -1: S1 + .0635}                             # over the valve timing. Left cover: 63.5 mm above the face of the head, its rounded rear edge 62.5, from RM915E 14-162 and 14-153, good to 2 mm
 RA = .0304                                                    # outside of the front camshaft cap that the arch closes on
 GW, GH = .0015, .0033                                         # half the gasket's width, depth of its groove
 SEALZ = .3735, .3815                                          # plug seal, bottom and top
@@ -29,8 +30,9 @@ def seam_line(b):
 LINE = {b: seam_line(b) for b in (1, -1)}
 arch = lambda b, r, y0, y1, n=72: cyl(h_(b, CEX, y0, S1), h_(b, CEX, y1, S1), r, n=n)
 SIDE = {b: [(t, y) for t, y in COVER[b] if t < T0] for b in (1, -1)}      # screws on the intake side
-PCV_, NECK = (-.0500, .0730), (.0200, .0040)                  # (t, y) of the vent valve on the right cover and of the oil filler on the left one. The filler is where the line of sight of Toyota's view (NCF209E EG-49) meets the plane across the engine in which the photo of the van shows its cap; good to about 7 mm. Later 5 mm toward the gearbox, half of what the photo asks for with the camera that fits the engine's place in the van
-PCVZ, NECKZ, CAPZ = .4045, .4265, .0022                       # their seats, and the thickness of the cap's gasket
+PCV_, NECK = (-.0500, .0730), (.0100, -.0050)                 # (t, y) of the vent valve on the right cover and of the oil filler on the left one. The filler is where the lines of sight of two Toyota pictures of this engine meet: RM915E 14-162 from the front and 14-153 from the gearbox end. Good to 2 mm along the engine and in height, 5 mm across. The photo of the van gives the same place within 3 mm
+CAPZ = .0022                                                  # thickness of the cap's gasket
+PCVZ, NECKZ = .4045, S1 + .0675 - CAPZ                        # their seats. The underside of the cap's plate is 67.5 mm above the face of the head
 PINS_ = {b: [(-.0560, Y[CYL[b][0]] + .0250), (.0160, (Y[CYL[b][0]] + Y[CYL[b][1]]) / 2 + .006), (-.0560, (Y[CYL[b][1]] + Y[CYL[b][2]]) / 2), (.0160, (Y[CYL[b][1]] + Y[CYL[b][2]]) / 2 + .006), (-.0560, LAST[b] - .0400)] for b in (1, -1)}      # pins that carry the baffle plate
 PLT = .3747, .3755                                            # baffle plate
 
@@ -56,9 +58,15 @@ def cover(b):
     y0, y1 = L_ - .0660, Y[c[0]] + (.0400 if b > 0 else .0300)
     lumps = [(y0, y1)] if b > 0 else [(y0, L_ + .0420), (L_ + .0500, Y[c[1]] + .0480), (Y[c[1]] + .0560, y1)]      # one long box on the right cover, three on the left
     boxes = [splate(flip_(b, rect(-.13, T0 - .0236, p, q)), .35, BOX_, 'xy', .004) for p, q in lumps]
-    hump = meet(xz([(-.13, .33), (-.13, .3650), (-.0940, .3727), (-.0600, HUMP), (.0480, HUMP), (.0960, .3700), (.13, .3500), (.13, .33)]), yz([(yb - .02, .33), (yb - .02, .3600), (yb, .3740), (L_ - .1480, HUMP), (L_ - .0780, HUMP), (L_ - .0630, .3780), (L_ - .0630, .33)]), k=.012)
+    top = HUMP[b]
+    if b > 0:
+        hump = meet(xz([(-.13, .33), (-.13, .3650), (-.0940, .3727), (-.0600, top), (.0480, top), (.0960, .3700), (.13, .3500), (.13, .33)]), yz([(yb - .02, .33), (yb - .02, .3600), (yb, .3740), (L_ - .1480, top), (L_ - .0780, top), (L_ - .0630, .3780), (L_ - .0630, .33)]), k=.012)
+    else:                                                      # a tall box with upright walls; the step toward the coil of cylinder 6 is upright too, with its edge taken off
+        hump = meet(xz([(-.13, .33), (-.13, .3650), (-.0960, .3720), (-.0850, .3900), (-.0660, .4050), (-.0480, top), (.0600, top), (.0690, .4040), (.0770, .3930), (.0880, .3750), (.0960, .3660), (.13, .3500), (.13, .33)]), yz([(yb - .02, .33), (yb - .02, top), (L_ - .0590, top), (L_ - .0520, .4030), (L_ - .0515, .33)]), k=.007)
+        n = unit(V(-.905, -.428, .36))                         # the corner between front and end is swept back, more so toward the rim, and leaves room for the screw
+        hump = meet(hump, sbox(h_(b, .0750, -.0410, S1 + .0465) - n * .2, (.4, .8, .8), .001, frame(n)[:, [2, 0, 1]]), k=.012)
     front = scyl(h_(b, CEX, YA[b] - .0180, S1), h_(b, CEX, YF - .0002, S1), RA + .0085, e=.0025)
-    outer = once(join(meet(join(main, *boxes, hump, k=.006), splate(ln(g), .33, HUMP + .01, 'xy', .001), k=.008), front, k=.006))
+    outer = once(join(meet(join(main, *boxes, hump, k=.006), splate(ln(g), .33, top + .01, 'xy', .001), k=.008), front, k=.006))
     inner = meet(grow(outer, -WALL_), splate(rect(-.2, .2, -.2, YA[b] - WALL_), .32, .42, 'xy', .001), k=.002)
     rim = [splate(ln(off(outline(flip_(b, RAIL_[b])), -.0004)), S1 - .004, S1 + .0072, 'xy', .0015)] + [scyl(h_(b, t, y, S1 - .004), h_(b, t, y, S1 + PAD + .0010), .0096) for t, y in COVER[b]]
     s = cut(join(outer, *rim, k=.0035), inner, k=.002)
@@ -67,11 +75,12 @@ def cover(b):
         p, d = vp(b, IG.POSTS[n][0]), vd(b, IG.POSTS[n][1])
         more += [scyl(p - d * .0290, p + d * .0006, .0072, .0062, e=.0005), splate([(p[1] - .0040, ROOF - .0020), (p[1] - .0170, ROOF - .0020), (p[1] - .0165, ROOF + .0010), (p[1] - .0040, p[2] - .0050)], p[0] - .0013, p[0] + .0013, 'yz', .0008)]
     if b < 0:
-        more += [scyl(h_(b, *HPOST, ROOF - .0020), h_(b, *HPOST, HPOSTZ + .0006), .0062, .0056, e=.0005), scyl(h_(b, *NECK, .3790), h_(b, *NECK, NECKZ - .0060), .0245, .0205, e=.0030), scyl(h_(b, *NECK, NECKZ - .0070), h_(b, *NECK, NECKZ + .0008), .0218, .0212, e=.0008)]
+        more += [scyl(h_(b, *HPOST, ROOF - .0020), h_(b, *HPOST, HPOSTZ + .0006), .0062, .0056, e=.0005), scyl(h_(b, *NECK, NECKZ - .0175), h_(b, *NECK, NECKZ - .0060), .0205, .0225, e=.0020), scyl(h_(b, *NECK, NECKZ - .0070), h_(b, *NECK, NECKZ + .0008), .0218, .0212, e=.0008)]
     else:
         more += [scyl(h_(b, *PCV_, .3895), h_(b, *PCV_, PCVZ + .0008), .0145, .0128, e=.0008)]
     more += [scyl(h_(b, t, y, PLT[1] - .0010), h_(b, t, y, (BOX_ if t < 0 else ROOF) - .0015), .0032, .0040, e=.0004) for t, y in PINS_[b]]
-    m = e.thin(cast(join(s, *more, k=.0025), h=.0018, tol=.00022), 21000).trim_by_plane([0, 0, 1], S1 + GAP).trim_by_plane([0, -1, 0], -YF + .0003)
+    s = join(s, *more, k=.0025)
+    m = (poured(s, .0015, 30000) if b < 0 else e.thin(cast(s, h=.0018, tol=.00022), 21000)).trim_by_plane([0, 0, 1], S1 + GAP).trim_by_plane([0, -1, 0], -YF + .0003)
     flat = lambda t, y, z, r, up=.03: cyl(h_(b, t, y, z), h_(b, t, y, z + up), r, n=40)
     cuts = [arch(b, RA + GAP, YA[b] - .0100, .44, 96), arch(b, RA + .0014, YA[b] - .0100, YA[b] - GW + .0002, 96), arch(b, RA + .0041, YA[b] - GW - .0001, YA[b] + GW + .0001, 96), ext(band(g, GW + .0001), S1 - .01, S1 + GAP + GH, 'xy')]
     skin = [box((0, .17, S1), (.4, .7, 2 * GAP + .0006)), arch(b, RA + GAP + .0003, YA[b] - .0100, .44, 96), arch(b, RA + .0044, YA[b] - GW - .0004, YA[b] + GW + .0004, 96) - arch(b, RA + .0044, -.1, YA[b] - GW - .0008), box((0, YF + .0097, .36), (.4, .02, .2))]
@@ -85,7 +94,6 @@ def cover(b):
         cuts += [screwhole(p, d, .006, .0160, HF[b]), cyl(p, p + d * .02, .0080, n=24), cyl(p - d * .0005, p + d * .001, .0080, n=24) - cyl(p - d * .001, p + d * .002, .0045, n=24)]      # the coil's steel bush stands on a raised ring
         skin += [cyl(p - d * .0008, p + d * .01, .0082, n=24)]
     if b < 0:
-        cuts += [cyl(h_(b, CEX, L_ - .1110, S1), h_(b, CEX, L_ - .0735, S1), .0443, n=96)]      # room for the gear of the exhaust camshaft under the foot of the filler
         cuts += [screwhole(h_(b, *HPOST, HPOSTZ), (0, 0, 1), .006, .0110, HF[b]), flat(*HPOST, HPOSTZ, .0080, .02), put(thread(.030, .0030, -.0148, .0010, 40, inner=True).scale([1.008, 1.008, 1]) + turn([(0, -.0004), (.0150, -.0004), (.0156, .0004), (0, .0004)], n=40) + turn([(0, .3700 - NECKZ), (.0140, .3700 - NECKZ), (.0140, -.0135), (0, -.0135)], n=40), xf(h_(b, *NECK, NECKZ))), flat(*NECK, NECKZ, .0225)]
         skin += [flat(*HPOST, HPOSTZ - .0003, .0082, .02), flat(*NECK, NECKZ - .0003, .0230), cyl(h_(b, *NECK, NECKZ - .0145), h_(b, *NECK, NECKZ), .0154, n=40)]
     else:
@@ -132,7 +140,7 @@ UPB = {b: HF[b][:3, 2] for b in (1, -1)}
 for b, x, side_, no in ((1, 'rh', 'Right', ''), (-1, 'lh', 'Left', '')):
     H = HF[b]
     L('cover_' + x, f'{side_} valve cover', 'valve_covers', cover(b), at=H, out=tuple(UPB[b] * .1900), fits=f'cover_gasket_{x} plug_seal baffle_{x}', src='der', fn='Closes the top of the rear head, over cylinders 1, 3 and 5.' if b > 0 else 'Closes the top of the front head, over cylinders 2, 4 and 6. Fresh oil goes in here.',
-      note='The rim and its nine screws follow Toyota’s view of the heads from above. The gap of 0.8 mm to the head, the groove and the screw bosses are scaled from Toyota’s section (NCF209E EG-49). Toyota prints no size of the cover. The rim round the plug holes stands 46.5 mm above the face of the head, good to about 1.5 mm: scaled from three square sections through the 3.3 liter engine (DR012N EG-2), not from the 3.0. It fits the 3.0: Toyota prints how far the spark plug tube stands out of its head, 42.4 to 43.4 mm (RM917E 14-42), and the tube has to end below the rim. The slanted drawing on NCF209E EG-49 reads only about 29, but is no better than 5 to 15 mm. It shows the engine without variable valve timing; the hump at the rear is made high enough for the valve timing by eye, and so are the ribs, the walls and ' + ('the place of the vent valve, which Toyota’s section of the 3.3 liter engine shows on this side.' if b > 0 else 'the oil filler’s neck. Its place is worked out from two views that agree: the line of sight of Toyota’s drawing, and the photo of the van. It is good to about 7 mm; how high it stands follows from that.'))
+      note='The rim and its nine screws follow Toyota’s view of the heads from above. The gap of 0.8 mm to the head, the groove and the screw bosses are scaled from Toyota’s section (NCF209E EG-49). Toyota prints no size of the cover. The rim round the plug holes stands 46.5 mm above the face of the head, good to about 1.5 mm: scaled from three square sections through the 3.3 liter engine (DR012N EG-2), not from the 3.0. It fits the 3.0: Toyota prints how far the spark plug tube stands out of its head, 42.4 to 43.4 mm (RM917E 14-42), and the tube has to end below the rim. The slanted drawing on NCF209E EG-49 reads only about 29, but is no better than 5 to 15 mm. It shows the engine without variable valve timing. ' + ('The hump at the rear is made high enough for the valve timing by eye, and so are the ribs, the walls and the place of the vent valve, which Toyota’s section of the 3.3 liter engine shows on this side.' if b > 0 else 'The tall end over the valve timing is measured in two Toyota pictures of the engine that has it (2002 Camry, RM915E 14-162 and 14-153), scaled on the rim, the coils and the bell housing holes: 63.5 mm above the face of the head with an upright end wall, good to 2 mm. The oil filler stands where the lines of sight of both pictures meet, good to 2 mm along the engine and in height, 5 mm across; the photo of the van gives the same place within 3 mm. Ribs and walls are by eye.'))
     L('cover_gasket_' + x, f'{side_} cover gasket', 'valve_covers', [(rubber_loop(b), 'rubber')], at=H, out=tuple(UPB[b] * .0700), book='valve_covers/gasket_' + x, fits=f'cover_{x} sealant cap_front_ex cap_front_ex_f head head_f', src='der', fn='One loop of rubber cord that seals the rim. At the front it climbs over the cap of the exhaust camshaft.', note='Course from Toyota’s views, width and height scaled from its section (NCF209E EG-49). The narrow foot is by eye.')
     L('baffle_' + x, f'{side_} baffle plate', 'valve_covers', [(baffle(b) - U([m for m, _ in kit.geo_of('cover_' + x)]), 'steel')], at=H, out=tuple(UPB[b] * .1400), fits=f'cover_{x} plug_seal', src='est', fn='Holds back oil drops, so that only gas reaches the hose. Its bent tabs keep the plug seals in.', note='Toyota’s drawing shows the plate only round one plug well, with its tab (RM917E 14-11). The outline, the slots and the pins it is pressed on are by eye.')
 WELLS = [(b, n) for b in (1, -1) for n in CYL[b]]
@@ -171,10 +179,10 @@ from fittings import spring_wire
 L('pcv_valve', 'Crankcase vent valve', 'valve_covers', [(case, 'brass'), (plunger, 'steel'), (spring_wire(.0044, .00035, -.0092, .0080, 6, n=6, seg=14), 'machined')], at=HF[1] @ xf(h_(1, *PCV_, PCVZ)), out=.2500, thread=(.016, .0015, .0135), fits='cover_rh', src='est', fn='Lets the intake draw gas out of the crankcase, but nothing the other way. It rattles when shaken.', note='Thread, hexagon, hose end and the plunger inside are by eye. It screws into the right cover, as Toyota’s section of the 3.3 liter engine shows (DR012N EG-2). The adhesive and 19 N·m are Toyota’s, for that engine too.')
 NK = HF[-1] @ xf(h_(-1, *NECK, NECKZ))
 top_ = splate(poly(outline([(r * math.cos(a), r * math.sin(a)) for a in np.linspace(0, 2 * np.pi, 97)[:-1] for r in [.0258 + .0006 * math.cos(16 * a)]])), CAPZ, CAPZ + .0085, 'xy', .0016)
-top_ = join(top_, sbox((0, 0, CAPZ + .0125), (.0430, .0095, .0130), .0030), k=.0040)
-top_ = e.thin(cast(top_, h=.0009, tol=.00012), 5000) - turn([(0, 0), (.0215, 0), (.0215, CAPZ + .0002), (0, CAPZ + .0002)], n=48)
+top_ = join(top_, sbox((0, 0, CAPZ + .0125), (.0095, .0430, .0130), .0030), k=.0040)
+top_ = poured(top_, .0009, 6000) - turn([(0, 0), (.0215, 0), (.0215, CAPZ + .0002), (0, CAPZ + .0002)], n=48)
 plug_ = thread(.030, .0030, -.0088, -.0006, 40) + turn([(.0118, -.0088), (.0131, -.0088), (.0131, CAPZ + .0010), (0, CAPZ + .0010), (0, -.0010), (.0118, -.0010)], n=40)
-L('filler_cap', 'Oil filler cap', 'valve_covers', [(top_ + plug_, 'black')], at=NK, out=.2900, thread=(.030, .0030, .0088), fits='cover_lh filler_gasket', src='est', fn='Closes the oil filler.', note='Round black cap with a grip across the top, as the book describes it. Its width, 53 mm, is read from the photo of the van, good to 3 mm. The thread and the other sizes are by eye.')
+L('filler_cap', 'Oil filler cap', 'valve_covers', [(top_ + plug_, 'black')], at=NK, out=.2900, thread=(.030, .0030, .0088), fits='cover_lh filler_gasket', src='est', fn='Closes the oil filler.', note='Round black cap with a grip along the engine, as in the photo of the van and in two Toyota pictures (RM915E 14-162, 14-153). Its width, 53 mm, is read from the photo, good to 3 mm. Toyota’s pictures show the cap of a 2002 Camry: the first reads 60 to 62 mm, the second 54. A caliper on the van’s cap settles it. The thread and the other sizes are by eye.')
 L('filler_gasket', 'Filler cap gasket', 'valve_covers', [(turn([(.0158, 0), (.0206, 0), (.0210, CAPZ / 2), (.0206, CAPZ), (.0158, CAPZ), (.0154, CAPZ / 2)], n=56), 'rubber')], at=NK, out=.2450, fits='cover_lh filler_cap', src='est', fn='Seals the cap.', note='By eye.')
 
 nine = 'Undo the nine bolts a little at a time, all round, and take them out with their washers.'

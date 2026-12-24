@@ -5,6 +5,7 @@ from kit import *
 from fittings import *
 from core import split, mesh_up
 from joints import XC, FZ, GT, TOPR, TOPY, TOPC, PLB
+from valve_covers import NK                             # the oil filler: its seat, z out of the neck
 thread, screwbolt, hexnut = light.thread, light.screwbolt, light.hexnut
 
 asm('intake_upper', 'Plenum, flap valve and engine cover', 'The plenum is the air box on top of the engine. Air comes in through the throttle, and six curved runners take it down to the lower manifold. A flap in the wall between its two chambers changes how the air swings back and forth, which adds pull at low and at high speed.',
@@ -299,33 +300,38 @@ L('hanger_1', 'Lifting hook No. 1', 'intake_upper', own([(hk.simplify(1e-5), 'da
 L('hanger_1_bolt', 'Lifting hook bolt', 'intake_upper', [(screwbolt(.010, .0205, threaded=.0180, n=16), 'dark_steel')], [xf(LOW + NF_ * HT, z=NF_, x=UA), xf(HANG + V(HT, 0, 0), XP)], out=[V(.060, 0, 0) + NF_ * .040, V(.100, 0, 0)], via=[[NF_ * .040, V(.040, 0, 0)]], thread=(.010, .00125, .0165), book='block/hanger_1_bolt', fn='One in the rear head, one in the plenum.', note='Published: two bolts, 39 N·m (RM915E 14-149, 14-154). M10 is worked out from the torque; length by eye.')
 
 # ---- engine cover --------------------------------------------------------------------------------------------------
-# Read from the engine bay photo with the camera that fits the engine's place in the van. The cover's own frame: x to the rear along the lid, y as on the bench, z out of the lid, origin at the lid's front top edge.
+# Its shape is read from the engine bay photo. Its place comes from the oil filler: Toyota's pictures give that, and in the photo the cap fills its hole. The cover's own frame: x to the rear along the lid, y along the engine, z out of the lid, origin at the lid's front top edge.
 TE = xf((-.2600, .0570, .9000))
-LID, SLOPE = V(-.3956, 0, .8562), math.radians(19.8)                                # 4 degrees up to the rear in the van; the engine leans back 15.8 degrees there and stands upright here. The photo leaves the height open by about 10 mm: it is set so that the oil filler cap fills its hole
-topc = xf(LID, rot('y', -math.degrees(SLOPE)))
+SLOPE = math.radians(22.0)                                                          # 6 degrees up to the rear in the van; the engine leans back 15.8 degrees there and stands upright here. With the camera tied to the cap and to three nuts of the front manifold (their places from RM915E 14-162) the photo gives 21 to 26 and the size of the cover within 3 percent. More than 22 would press the front lip against the valve cover
+CAPX = V(.0437, -.0680, -.0275)                                                     # middle of the hole for the filler cap, on top of the lid
+CAPUP = .0185                                                                       # and its height above the seat of the filler neck: the rim of the hole stands 9 mm above the cap's plate, and the grip 2 mm above the rim. The photo gives 6 to 9
+turn_ = rot('y', -math.degrees(SLOPE))
+LID = (NK @ [0, 0, CAPUP, 1])[:3] - turn_ @ CAPX
+topc = xf(LID, turn_)
+CAPD = turn_.T @ NK[:3, 2]                                                          # way of the cap's axis, seen from the lid
 GZ = PTOP + .0300                                                                   # height of the ball that holds each back corner
 WALL = .0026
 EC = lambda pts, r=.004, n=None: max(outline(pts, r).to_polygons(), key=len)        # an outline with round corners
 RISE = [(-.0230, -.0300), (-.0230, -.0355), (-.0240, -.0620), (-.0390, -.0785), (-.0390, -.1500), (.2520, -.1500)]      # front below the stairs, upright, then a sloping ledge for the fasteners and an upright lip
 deck = meet(splate([(.2520, -.0010), (.0050, -.0010), (.0045, -.0095), (-.0067, -.0095), (-.0067, -.0208), (-.0152, -.0208), (-.0152, -.0300), *RISE], -.2000, .4000, 'xz', .001),
             splate([(-.0105, -.0010), (.2590, -.0010), (.2720, -.0360), (.2856, -.0620), (.2866, -.1500), (-.1413, -.1500), (-.1390, -.0620), (-.1385, -.0360), (-.0182, -.0360)], -.1000, .2520, 'yz', .002), k=.004)      # the lid with three stairs in front of it
-low_ = meet(splate([(.2520, -.0013), (-.0232, -.0360), *RISE[2:]], -.2000, .4000, 'xz', .001), splate(EC([(-.0800, -.1405), (.1980, -.1550), (.2367, -.0412), (.2520, -.0080), (.2520, .0600), (-.0800, .0600)], .010), -.2000, .0500, 'xy', .002), k=.004)      # beside it the lower part, which falls toward the front
-CAPX, CAPD = V(.0417, -.0630, -.0277), V(-math.sin(math.radians(10.2)), 0, math.cos(math.radians(10.2)))      # where the axis of the filler cap comes through, and its way
+low_ = meet(splate([(.2520, -.0013), (-.0205, -.0357), (-.0205, -.1500), (.2520, -.1500)], -.2000, .4000, 'xz', .001), splate(EC([(-.0800, -.1405), (.1980, -.1550), (.2367, -.0412), (.2520, -.0080), (.2520, .0600), (-.0800, .0600)], .010), -.2000, .0500, 'xy', .002), k=.004)      # beside it the lower part, which falls toward the front
 full_ = join(deck, low_, k=.003)
-RING = [scyl(CAPX - CAPD * .0060, CAPX + CAPD * .0014, .0318, .0312, e=.0012)]
+RING = [scyl(CAPX - CAPD * .0060, CAPX + CAPD * .0014, .0332, .0325, e=.0012)]
 skin_ = cut(join(full_, *RING, k=.003), join(grow(full_, -WALL), k=0), k=.0012)
 lid = cast(skin_, h=.0018, tol=.00015)
-keep = ext([(-.0800, -.1080), (-.0240, -.1080), (.0350, -.0290), (.3000, -.0290), (.3000, .0500), (-.0800, .0500)], -.3000, .4000, 'xz')      # how far down the edges reach: free of the coil plugs at the timing end and of the runners behind
+keep = ext([(-.0800, -.1030), (-.0240, -.1030), (.0350, -.0290), (.3000, -.0290), (.3000, .0500), (-.0800, .0500)], -.3000, .4000, 'xz')      # how far down the edges reach: free of the runners behind
+keep -= ext(EC([(-.0350, -.1200), (-.0350, -.0790), (.0360, -.0480), (.0360, -.0140), (.0800, -.0140), (.0800, -.1200)], .0060), .2300, .3200, 'xz')      # the wall at the timing end stops above the corner screw of the valve cover and leaves an arch for the plug of the coil there
 lid = EN.thin(lid ^ keep, 9000)
 fall = math.degrees(math.atan2(.0347, .2752))
 low_f = xf((-.0232, 0, -.0360), rot('y', -fall))                                    # on top of the lower part: x up the slope
-lid += put(U([rbox((.1130, y, .0004), (.1900, .0036, .0040), .0017, 6) for y in np.linspace(-.0400, -.1210, 8)]), low_f) ^ ext(EC([(-.0100, -.1340), (.1870, -.1460), (.2230, -.0420), (.2230, -.0300), (-.0100, -.0300)], .003), -.1, .1, 'xy') - cyl(CAPX - CAPD * .1, CAPX + CAPD * .1, .0350, n=64)
+lid += put(U([rbox((.1130, y, .0004), (.1900, .0036, .0040), .0017, 6) for y in np.linspace(-.0400, -.1210, 8)]), low_f) ^ ext(EC([(-.0100, -.1340), (.1870, -.1460), (.2230, -.0420), (.2230, -.0300), (-.0100, -.0300)], .003), -.1, .1, 'xy') - cyl(CAPX - CAPD * .1, CAPX + CAPD * .1, .0364, n=64)
 lid += U([rbox((x + .0030, .1270 + dy, z - .0021), (.0080, .2720 + 2 * dy, .0042), .0018, 6) for x, z, dy in ((-.0050, -.0085, 0), (-.0135, -.0198, .0025), (-.0215, -.0290, .0050))])      # rounded noses of the stairs
-lid -= cyl(CAPX - CAPD * .1, CAPX + CAPD * .1, .0290, n=96)
-LEDGE = V(-math.sin(math.radians(42.3)), 0, math.cos(math.radians(42.3)))          # way out of the ledge
-hx = lambda y: V(-.0313, y, -.0703)
+lid -= cyl(CAPX - CAPD * .1, CAPX + CAPD * .1, .0302, n=96)
+LEDGE = V(RISE[3][1] - RISE[2][1], 0, RISE[2][0] - RISE[3][0]) / math.dist(RISE[2], RISE[3])      # way out of the ledge
+hx = lambda y: V((RISE[2][0] + RISE[3][0]) / 2, y, (RISE[2][1] + RISE[3][1]) / 2) - LEDGE * .0003      # a flat spot .3 mm deep, on which the head of a fastener lies
 fronts = (.2144, .0727, -.1278)
-lid -= U([cyl(hx(y) - LEDGE * .02, hx(y) + LEDGE * .02, .0034, n=28) for y in fronts])
+lid -= U([cyl(hx(y) - LEDGE * .02, hx(y) + LEDGE * .02, .0034, n=28) + cyl(hx(y), hx(y) + LEDGE * .02, .0084, n=40) for y in fronts])
 panel_ = off(outline([(.0098, .2510), (.0085, -.0022), (.2395, -.0050), (.2440, .2520)], .0050), 0)
 lid -= ext(panel_, -.0022, .02, 'xy')
 silver = splate(max(panel_.to_polygons(), key=len), -.0022, .0002, 'xy', .0010)
@@ -357,7 +363,7 @@ under = put(U([box((q[0], q[1], q[2] - .05), (.1, .1, .1)) for q in tops_]), top
 roofs = put(U([cyl(q - V(0, 0, .0012), q + V(0, 0, .0012), .0124, n=40) for q in tops_]), topc)
 webs = put(U([box((q[0] - .0110, q[1] + s * .0100, q[2] / 2 - .0010), (.0300, .0022, -q[2] + .0010)) for q in tops_ for s in (-1, 1)]) ^ box((.12, 0, 0), (.2632, 2, .2)), topc)
 lid = lid - U([cyl((*p, GZ - .1), (*p, GZ + .0130), .0112, n=40) for p in POST]) + (cups ^ under) + roofs + webs
-L('engine_cover', 'Engine cover', 'intake_upper', own([(lid, 'plastic')] + [(put(m, topc), t) for m, t in marks], TE), [TE], out=(0, 0, .330), src='pho', fits='cover_grommet', fn='Plastic lid over the front bank and the valley. It hides the wiring and quiets the injectors.', note='Outline, stairs, ledge, ribs, badge, lettering and the hole for the oil filler cap are read from the engine bay photo, good to about 5 mm across and 10 mm in height. How far its edges reach down inside, its walls and the two cups at the back are by eye. No Toyota page on hand shows this cover.')
+L('engine_cover', 'Engine cover', 'intake_upper', own([(lid, 'plastic')] + [(put(m, topc), t) for m, t in marks], TE), [TE], out=(0, 0, .330), src='pho', fits='cover_grommet', fn='Plastic lid over the front bank and the valley. It hides the wiring and quiets the injectors.', note='Outline, stairs, ledge, ribs, badge, lettering and the hole for the oil filler cap are read from the engine bay photo, good to about 5 mm. The cover sits where the oil filler cap fills its hole, as in the photo; the cap’s place comes from Toyota’s pictures (RM915E 14-162, 14-153). Its slope is read from the photo too, good to 3 degrees. How far its edges reach down inside, its walls and the two cups at the back are by eye. No Toyota page on hand shows this cover.')
 gm = turn([(.0030, -.0094), (.0062, -.0100), (.0104, -.0100), (.0104, -.0085), (.0091, -.0082), (.0091, .0050), (.0084, .0058), (.0044, .0058), (.0046, .0036), (.0050, 0), (.0044, -.0028), (.0032, -.0044)], n=40)
 L('cover_grommet', 'Engine cover grommet', 'intake_upper', [(gm, 'rubber')], [xf((*p, GZ)) for p in POST], out=(0, 0, .265), fits='cover_stud', flex='cover_stud engine_cover', fn='Rubber cup that snaps over a ball and holds the back of the cover without rattling.', note='A guess. Toyota’s page for the 2002 Camry speaks of two hidden clips (RM915E 14-157); how the van’s cover is held at the back is not confirmed.')
 bs = U(thread(.006, .001, -.0110, -.0004, 16), turn([(0, -.0010), (.00237, -.0010), (.00237, -.0004), (.0028, 0), (0, 0)], n=16), cyl((0, 0, 0), (0, 0, .0050), .010 / math.sqrt(3), n=6), turn([(0, .0040), (.0048, .0040), (.0030, .0062), *((x, z + GZ - .0300 - PTOP) for x, z in ((.0028, .0262), (.0036, .0270), (.0046, .0288), (.0049, .0302), (.0046, .0322), (.0034, .0342), (.0020, .0350), (0, .0350)))], n=32))
