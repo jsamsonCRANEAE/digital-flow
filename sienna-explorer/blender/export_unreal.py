@@ -139,6 +139,8 @@ def in_van(V, E):
     if not table:
         return dict(EngineBench=bench, Van=[row(i, p) for i, p in enumerate(V)])
     assert not {p['id'] for p in E} ^ set(home), 'a bench piece without a place in the van'
+    twice = {p['id'] for p in V if p['id'] not in table} & set(home)
+    assert not twice, f'would stand in the van twice: {twice}'
     name = {p['id']: p['name'] for p in V}
     return dict(EngineBench=bench, Van=[row(i, p) for i, p in enumerate(V) if p['id'] not in table] + [row(n + i, p, [join(pose, a) for a in p['at']], f"Engine/{name.get(home[p['id']], p['group'])}") for i, p in enumerate(E)])
 
