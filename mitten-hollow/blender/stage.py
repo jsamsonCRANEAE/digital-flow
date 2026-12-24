@@ -5,7 +5,7 @@ import json, math, os
 import bpy
 import numpy as np
 
-from core import CH, HERE, load_rig
+from core import CH, HERE, load_rig, rot
 
 RIG = load_rig()
 BL = lambda p: (p[0], -p[2], p[1])                     # Godot metres -> Blender metres
@@ -91,8 +91,13 @@ class Puppet:
             self.show("ball_mi", ball > .02); self.o["ball_mi"].scale = [max(ball, .02)] * 3; self.show("mug_mi", mug)
         else:
             for i in ("fl", "fr", "bl", "br"): self.set("leg_" + i, p("leg_" + i) + [0, g(i + "y"), 0], (g(i), 0, 0))
-            self.set("tail", p("tail"), (g("tx"), 0, g("tz"))); self.set("ear_l", p("ear_l"), (g("el"), 0, 0)); self.set("ear_r", p("ear_r"), (g("er"), 0, 0))
-            self.show("tongue", tongue)
+            if self.who == "cat":
+                R = rot(-g("tx"), 0, 0) @ rot(0, g("tz"), 0); x = -math.asin(R[1, 2]); self.set("tail0", p("tail0"), (x, math.atan2(R[0, 2], R[2, 2]), math.atan2(R[1, 0], R[1, 1])))
+                for k in range(1, 5): self.set("tail%d" % k, p("tail%d" % k), (-g("tc"), g("ts"), 0))
+                self.o["eyes"].scale[2] = 1 - .9 * min(1, 1.25 * max(shut, g("bk")))
+            else: self.set("tail", p("tail"), (g("tx"), 0, g("tz")))
+            self.set("ear_l", p("ear_l"), (g("el"), 0, 0)); self.set("ear_r", p("ear_r"), (g("er"), 0, 0))
+            if self.who == "dog": self.show("tongue", tongue)
 
 
 def moves():

@@ -2,7 +2,7 @@
 
     python3 make_rig.py /path/to/rig.json
 
-Keeps the player ("You"), the dog and the sled. Every mesh is made of axis-aligned voxel quads, so it is stored as
+Keeps the player ("You"), the dog, the cat and the sled. Every mesh is made of axis-aligned voxel quads, so it is stored as
 quad corners in millimetres plus an index into one palette.
 """
 import gzip, json, os, sys
@@ -33,7 +33,7 @@ def pack(nodes):
 
 
 kid = next(k for k in src["kids"] if k["name"] == "You")
-rig = {"kid": pack(kid["nodes"]), "dog": pack(src["dog"]), "sled": pack(src["sled"]), "palette": palette}
+rig = {"kid": pack(kid["nodes"]), "dog": pack(src["dog"]), "cat": pack(src["cat"]), "sled": pack(src["sled"]), "palette": palette}
 rig["sled"][0]["pos"] = [0, 0, 0]
 path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rig.json.gz")
 with gzip.GzipFile(path, "wb", 9, mtime=0) as f:

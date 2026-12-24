@@ -371,3 +371,39 @@ def link(by_name):
         join(by_name["plop"], leg, 1.15, rest, False)
     coil["bx"] = coil["bx"] * .5      # the snap has already begun
     join(by_name["throw"], "r", 0.0, coil, False); join(by_name["throw"], "r", .5, rest, False)
+
+# ------------------------------------------------------------------ and the cat
+KNEEL = dict(STAND, y=-.225, z=.05, bx=-.30, sq=-.02, hx=.10, hy=.05, al=.75, alz=.06, ar=1.18, arz=-.10, lpx=-.150, lpz=-.110, rpx=.150, rpz=.10)
+shot("reach", 3.0, dict(         # down you go, hold out a mitten, wait... there. Then a slow scratch, and another
+    y=[.18, .012, .46, -.245, .62, -.220, 2.45, -.225, 2.62, -.235, 2.86, .012], z=[.40, .05, 2.5, .05], bx=[.42, -.34, .64, -.29, 1.5, -.31, 2.45, -.30, 2.8, .0], sq=[.14, .03, .44, -.07, .62, .01, 1.5, .015, 2.55, -.02, 2.82, .035],
+    hx=[.42, .16, .9, .10, 1.5, .06, 2.4, .10], hz=[.6, .0, 1.15, .11, 1.9, .06, 2.45, .02], hy=[.6, .02, 1.3, -.05, 2.4, -.04], hyo=[.46, -.02, .66, .004, 1.3, .010, 2.5, 0],
+    ar=[.34, .70, .62, 1.24, 1.0, 1.20, 1.22, 1.34, 1.44, 1.14, 1.66, 1.34, 1.88, 1.14, 2.10, 1.34, 2.36, 1.18, 2.66, .60], arz=[.34, .16, .62, -.10, 1.22, -.16, 1.44, -.02, 1.66, -.16, 1.88, -.02, 2.10, -.16, 2.36, -.06, 2.66, .20], ars=[.5, .0, .66, .10, 2.30, .08, 2.6, 0],
+    al=[.40, .62, .66, .80, 2.40, .76, 2.7, .30], alz=[.40, -.10, .66, .10, 2.40, .08, 2.7, -.25],
+    lpx=[.10, -.105, .36, -.150, 2.55, -.150, 2.80, -.105], lpz=[.10, .018, .36, -.110, 2.55, -.110, 2.80, .018], lc=[.10, 0, .22, .035, .36, 0, 'in', 2.55, 0, 2.68, .03, 2.80, 0, 'in'],
+    rpx=[.14, .108, .42, .150, 2.60, .150, 2.86, .108], rpz=[.14, -.018, .42, .10, 2.60, .10, 2.86, -.018], rc=[.14, 0, .28, .035, .42, 0, 'in', 2.60, 0, 2.73, .03, 2.86, 0, 'in']))
+shot("reach_up", 3.0, dict(      # the same for a cat on a counter
+    bx=[.4, -.10, 2.5, -.09], hx=[.4, .10, 1.4, .14, 2.5, .10], hz=[.6, 0, 1.2, .08, 2.4, .03], sq=[.3, -.02, .5, .02, 2.5, .01],
+    ar=[.45, 1.72, 1.0, 1.66, 1.22, 1.82, 1.44, 1.62, 1.66, 1.82, 1.88, 1.62, 2.10, 1.80, 2.36, 1.66, 2.7, .5], arz=[.45, -.05, 1.22, -.16, 1.44, .02, 1.66, -.16, 1.88, .02, 2.10, -.14, 2.4, -.02, 2.7, .28], ars=[.5, .08, 2.3, .08, 2.6, 0]))
+
+LAP = dict(SIT, bx=.02, by=.03, hx=-.20, hy=.16, hz=.03, al=1.17, alz=.13, als=.12, ar=1.50, arz=-.45, ars=-.12, ll=1.44, lr=1.45, llz=-.04, lrz=.04)
+lap = dict(                      # one mitten stays; the other goes from the ears to the tail, and back through the air. Don't move
+    sq=[0, 0, 'a', 1.6, .020, 3.4, -.004], y=[0, .06, 1.7, .062], bx=[0, .02, 1.6, .035, 3.2, .015], by=[0, .05, 1.7, -.03, 3.2, .05], bz=[0, .02, 1.7, -.015],
+    hx=[0, -.22, 1.7, -.17, 2.8, -.21], hy=[0, .24, 1.7, .02, 3.0, .24], hz=[0, .07, 1.8, .0, 3.2, .07], hyo=[0, -.002, 1.7, .004],
+    ar=[0, 1.47, .25, 1.46, 1.0, 1.52, 1.75, 1.47, 2.10, 1.66, 2.75, 1.74, 3.25, 1.60], arz=[0, -.62, .25, -.60, 1.0, -.20, 1.75, .26, 2.10, .28, 2.75, -.30, 3.25, -.60], ary=[0, 0], ars=[0, -.12, 2.4, -.08],
+    al=[0, 1.17, 1.2, 1.15, 2.2, 1.19], alz=[0, .13, 1.4, .16, 2.6, .10], als=[0, .12], ll=[0, 1.44, 2, 1.45], lr=[0, 1.45, 2, 1.44], llz=[0, -.04], lrz=[0, .04])
+def mirrored(keys):              # the same pose for a cat that lies the other way round
+    twin = {"al": "ar", "ar": "al", "aly": "ary", "ary": "aly", "alz": "arz", "arz": "alz", "als": "ars", "ars": "als", "ll": "lr", "lr": "ll", "lly": "lry", "lry": "lly", "llz": "lrz", "lrz": "llz"}; odd = {"by", "bz", "x", "hy", "hz", "aly", "ary", "alz", "arz", "llz", "lrz"}
+    out = {}
+    for ch, v in keys.items():
+        if ch not in odd: out[twin.get(ch, ch)] = v
+        elif isinstance(v, list):
+            w, value = list(v), False      # time, value, time, value, with an 'a' or 'in' here and there
+            for j, i in enumerate(v):
+                if isinstance(i, str): continue
+                if value: w[j] = -i
+                value = not value
+            out[twin.get(ch, ch)] = w
+        else: out[twin.get(ch, ch)] = -v
+    return out
+add("lap", "time", 3.6, lap, loop=True, base=LAP, legs="free", show={"seat": "log"})
+add("lap_r", "time", 3.6, mirrored(lap), loop=True, base=mirrored(LAP), legs="free", show={"seat": "log"})

@@ -75,35 +75,40 @@ const MEM := {
 	"Juniper": {
 		"me": ["You got me {x} yesterday. I found snow in my sock at bedtime.", "{x} yesterday! My hat has forgiven you. I'm still thinking."], "me1": ["That snowball yesterday! I've still got a cold ear."],
 		"won": ["We won yesterday! I told Biscuit. He told everyone."], "lost": ["We lost yesterday, and I laughed the whole way home."], "with": ["Yesterday was nice. Even the bits where nobody said anything."],
+		"cat": ["{cat} let you pet it yesterday. I'd call that a good reference."], "lap": ["{cat} fell asleep on you yesterday? That's better than a medal."],
 		"snowman": ["Your snowman made it through the night. I checked."], "fetch": ["Biscuit slept like a log. All that running yesterday!"], "pets": ["Biscuit came home happy yesterday. You petted him {x}!"],
 		"angel": ["Your angel got snowed over in the night. It was a good one."], "bench": ["You found the quiet bench yesterday! I go there when it's loud."], "trinket": ["You found {x}? Keep it somewhere you'll forget. Then you find it twice."],
 		"gift:snowman": ["A snowman by your door? How very mysterious."], "gift:lanterns": ["All those lanterns last night. I made a wish for each of us."]},
 	"Bram": {
 		"me": ["You got me {x} yesterday. My scarf is still drying.", "{x} yesterday. I'm not counting. The scarf is counting."], "me1": ["One snowball yesterday. Right in the cocoa hand."],
 		"won": ["We won yesterday. I've told three people. Two were snowmen."], "lost": ["We lost yesterday. The cocoa afterwards was excellent, though."], "with": ["Good sitting about yesterday. Top five."],
+		"cat": ["You petted {cat} yesterday. I've been offering cream since autumn. Nothing."], "lap": ["{cat} asleep on your lap yesterday. I hope you didn't have plans."],
 		"cocoa": ["You had a proper cocoa yesterday. I noticed. I approve."], "sled": ["{x} km/h on that sled? I'd have spilled everything."], "hiss": ["Somebody threw a snowball in the fire yesterday. It went psssh. I know it was you."],
 		"snowman": ["I met your snowman. Good listener."], "bigball": ["That snowball you rolled yesterday. I considered moving in."], "walked": ["You walked {x} km yesterday. I walked to the cocoa. And back!"],
 		"gift:cocoa": ["A warm mug by your door? Couldn't say. Was it hot enough?"]},
 	"Wren": {
 		"me": ["You got me {x} yesterday. I've been planning ALL NIGHT.", "{x} yesterday! I let you have the first one."], "me1": ["You got me once yesterday. ONCE. Enjoy it."],
 		"won": ["You won yesterday. Enjoy it. It's temporary."], "lost": ["We beat you yesterday! I'm being very modest about it!"], "with": ["You stuck around yesterday. Not everyone can keep up."],
+		"cat": ["You petted {cat} yesterday?! I'm the FASTEST here and I can't get near {cat}!"],
 		"ding": ["You rang the bell with a snowball yesterday. I heard it from HOME."], "bigpine": ["You hit the big pine yesterday. Okay. Okay! Not bad."], "sled": ["{x} km/h down Big Hill yesterday? Did you even steer?"],
 		"trees": ["Every pine you met yesterday lost its snow. Respect."], "wall": ["I saw the fort you built yesterday. Good corners."], "walked": ["{x} km on foot yesterday! That's how you get quick."],
 		"gift:fort": ["A fort by your door? Never seen it. Lovely corners, though."]},
 	"Otis": {
 		"me": ["Snow down my neck {x} yesterday. It felt like being invited.", "{x} yesterday. The last one was beautiful, on its way over."], "me1": ["That snowball yesterday. I watched it all the way in."],
 		"won": ["You won yesterday. The clouds looked lovely from down there."], "lost": ["They tell me we won yesterday. I was watching a cloud."], "with": ["Thank you for yesterday. You're good company for a quiet person."],
+		"lap": ["{cat} slept on you yesterday. You must be quiet on the inside, too."],
 		"skate": ["You skated {x} metres yesterday. The pond was humming all night."], "stars": ["You were looking up last night. Did you see it blink?"], "view": ["You went up Big Hill for the view yesterday. Most people only go up to come down."],
 		"bench": ["You found the bench yesterday. It's shy. It must like you."], "angel": ["There was an angel in the snow last night. The moon was using it."], "mittens": ["You found a mitten yesterday. Good. That's where it was going."],
 		"gift:tracks": ["Something hopped past my window with a parcel. I waved."], "gift:stars": ["All those shooting stars last night. I ran out of wishes and just watched."]},
 	"Pip": {
 		"me": ["You bonked me {x} yesterday! I told EVERYBODY!", "{x}! You got me {x}! My hat went BOING!"], "me1": ["You bonked me yesterday! Do it again! No, don't! Do!"],
 		"won": ["You only won yesterday because I LET you!"], "lost": ["We beat you yesterday! I did a dance about it! Want to see?"], "with": ["We did EVERYTHING yesterday! What are we doing today?"],
+		"cat": ["You petted {cat} yesterday! {cat} ran away from ME! I only screamed a LITTLE!"],
 		"angel": ["You made an angel yesterday! It had really good feet!"], "snowman": ["Your snowman is taller than me. That's RUDE."], "sled": ["You went {x} km/h yesterday! That's faster than ANYTHING!"],
 		"pets": ["You petted Biscuit {x} yesterday! He can't count, but I can!"], "fetch": ["You threw for Biscuit yesterday! He thinks he caught one!"], "hiss": ["You made the fire go PSSSH yesterday! Do it again!"],
 		"gift:heap": ["Did you use my snowballs? Did you? DID YOU?"], "gift:angels": ["A ring of angels? By YOUR door? I don't know ANYTHING about that."]},
 }
-const WORTH := {"me": 5.0, "me1": 3.5, "won": 6.0, "lost": 6.0, "with": 4.5, "trinket": 5.0, "sled": 4.0, "skate": 4.2, "snowman": 4.2, "pets": 3.2, "walked": 2.2, "ding": 5.0, "bigpine": 4.0, "hiss": 4.7, "trees": 3.0, "angel": 3.8, "stars": 4.8, "view": 4.3, "bench": 4.6, "fetch": 3.3, "wall": 3.6, "bigball": 4.4, "cocoa": 2.4, "mittens": 4.6}
+const WORTH := {"me": 5.0, "me1": 3.5, "won": 6.0, "lost": 6.0, "with": 4.5, "trinket": 5.0, "sled": 4.0, "skate": 4.2, "snowman": 4.2, "pets": 3.2, "walked": 2.2, "ding": 5.0, "bigpine": 4.0, "hiss": 4.7, "trees": 3.0, "angel": 3.8, "stars": 4.8, "view": 4.3, "bench": 4.6, "fetch": 3.3, "wall": 3.6, "bigball": 4.4, "cocoa": 2.4, "mittens": 4.6, "cat": 5.1, "lap": 5.6}
 ## The best day of a kind, a few days back or more.
 const OLD := {"Juniper": ["snowmen", "I still think about day {d}. {x} snowmen! It was like a meeting."], "Bram": ["pets", "Day {d}. You petted Biscuit {x} times. He's never been the same."], "Wren": ["Wren", "Day {d}. You got me {x} times in one day. I have it written down."],
 	"Otis": ["skated", "Do you remember day {d}? {x} metres on the ice. The pond does."], "Pip": ["sled", "Remember day {d}? {x} KILOMETRES AN HOUR! I drew a picture!"]}
@@ -114,6 +119,14 @@ const CHAT := {
 	"Otis": ["If you stand still long enough, the birds forget about you.", "Bram's cocoa steam goes up like a thought.", "Every snowflake falls just once. They seem fine with it.", "Pip told me a long story yesterday. I think I was in it.", "The ice is thickest where it's quietest."],
 	"Pip": ["Juniper says I snore. I DON'T. I'm practising for a bear.", "I can hold my breath for a HUNDRED! Almost!", "Wren lets me be on the team because I'm hard to hit!", "I put snow in Otis's hat. Otis said thank you!", "Did you know Biscuit has FOUR elbows?"],
 }
+## About the cat: before it has a name of its own, and after.
+const CAT := {"Juniper": ["I call the cat {cat}. Nobody else does. Least of all the cat.", "Don't run at the cat. Sit down, and let it be the cat's idea."], "Bram": ["There's a cat about. I call it {cat}. It turned up when I was making some.", "The cat sat with me once. For one whole sip."],
+	"Wren": ["That cat outran me. OUTRAN me. So I call it {cat}.", "You can't catch the cat. I've checked. Eleven times."], "Otis": ["The cat only comes once you stop wanting it to. I call it {cat}.", "Four white mittens, that cat. Has never lost one. I don't know how."], "Pip": ["There's a TIGER! It's a SMALL one! But it's a TIGER!", "I sat still for the cat for a whole MINUTE! Then I sneezed."]}
+const CAT_NAMED := {"Juniper": ["{cat}. Yes. It goes well with the mittens."], "Bram": ["{cat}, is it? I still say Soup when nobody's listening."], "Wren": ["{cat} still owes me a race."], "Otis": ["I told the cat it's called {cat} now. It already knew."], "Pip": ["{cat} is a tiger's name too, if you say it LOUD!"]}
+const CAT_MINE := {"Juniper": ["{cat}. I said it first, you know. I'm being very calm about it."], "Bram": ["Everybody says Soup now. I've never been so proud of a soup."], "Wren": ["Captain! At ease!"], "Otis": ["Dusk came by at dusk. I thought you'd like to know."], "Pip": ["I TOLD everybody it was Tiger! NOW they listen!"]}      # when it is theirs you picked
+## What they may say about the cat, with the name in it.
+func about_cat(n: String) -> Array:
+	var c := G.cat; var l: Array = CAT[n] if c.title == "" else (CAT_MINE[n] if c.title == Cat.CALLS[n] else CAT_NAMED[n]); return l.map(func(q: String) -> String: return q.replace("{cat}", c.called(n)))
 ## Once their story is told.
 const AFTER := {
 	"Juniper": ["Thank you for listening. It's rarer than you'd think.", "I walked past the snowman. The hat's still on."], "Bram": ["Serves two. I had it framed.", "There's a mug with your name on it. Well. There's a mug."],
@@ -168,7 +181,7 @@ func remember(log: Dictionary) -> void:
 	for q: Array in all:
 		var key: String = q[2]; if recall.has(q[1]) or used.get(key, 0) >= (2 if key in ["won", "lost"] else (5 if key.begins_with("me") else 1)): continue
 		used[key] = int(used.get(key, 0)) + 1; var v: Array = MEM[q[1]][key]; var line: String = v[r.randi() % v.size()]
-		recall[q[1]] = _cap(line.replace("{x}", str(q[3]))); last[q[1]] = ([key] + last.get(q[1], [])).slice(0, 2)
+		recall[q[1]] = _cap(line.replace("{x}", str(q[3])).replace("{cat}", G.cat.called(q[1]))); last[q[1]] = ([key] + last.get(q[1], [])).slice(0, 2)
 static func _times(x: float) -> String:
 	var n := roundi(x); return "twice" if n == 2 else ("%s times" % (["", "", "", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][n] if n < 13 else str(n)))
 static func _cap(s: String) -> String: return s.substr(0, 1).to_upper() + s.substr(1)
@@ -187,7 +200,7 @@ static func facts(log: Dictionary, n: String) -> Dictionary:
 	if log.get("pets", 0.0) >= 1.5: o.pets = _times(log.pets)
 	if log.has("trinket"): o.trinket = log.trinket
 	if log.has("gift"): o["gift:" + str(log.gift)] = 1
-	for q: Array in [["ding", 1], ["bigpine", 1], ["hiss", 1], ["trees", 5], ["angel", 1], ["stars", 1], ["view", 1], ["bench", 1], ["fetch", 2], ["wall", 3], ["bigball", 1], ["cocoa", 1], ["mittens", 1]]: if int(did.get(q[0], 0)) >= q[1]: o[q[0]] = int(did[q[0]])
+	for q: Array in [["ding", 1], ["bigpine", 1], ["hiss", 1], ["trees", 5], ["angel", 1], ["stars", 1], ["view", 1], ["bench", 1], ["fetch", 2], ["wall", 3], ["bigball", 1], ["cocoa", 1], ["mittens", 1], ["cat", 1], ["lap", 1]]: if int(did.get(q[0], 0)) >= q[1]: o[q[0]] = int(did[q[0]])
 	return o
 
 ## The first hello of the day: yesterday if there is something to say about it, the weather if not.
@@ -249,8 +262,7 @@ func _told() -> void:
 			_heard(n, c)
 func _heard(n: String, c: Dictionary) -> void:
 	var s: Dictionary = st[n]; kind = "chat"; s.i += 1; s.day = G.days.n; s.s = "want" if c.has("want") else ("rest" if s.i < STORY[n].size() else "end")
-	var d: String = _by_choice(c.diary); if not G.days.log.has("heard"): G.days.log.heard = []
-	G.days.log.heard.append(d); G.sfx.ui("point", -10.0, 0.8); G.ui.refresh_list(); G.main.save_game()
+	G.days.note(_by_choice(c.diary)); G.sfx.ui("point", -10.0, 0.8); G.ui.refresh_list(); G.main.save_game()
 	if c.has("want"): var x := npc(n); x.act_t = minf(x.act_t, 2.5)
 	if n == "Otis" and s.i == 3: G.days.shoot()
 func _by_choice(x: Variant) -> String: return x if x is String else x.get(choice, x.kept)
@@ -265,8 +277,12 @@ func answer(i: int) -> void:
 func _chat(n: Npc) -> String:
 	var name := n.kname; var o := old(name)
 	if o != "" and _old != G.days.n * 10 + G.main.npcs.find(n) and randf() < 0.3: _old = G.days.n * 10 + G.main.npcs.find(n); return o
-	if (_bag.get(name, []) as Array).is_empty(): _bag[name] = Days._shuffled(n.lines + CHAT[name] + (AFTER[name] + AFTER[name] if finished(name) else []), randi())
+	if (_bag.get(name, []) as Array).is_empty(): _bag[name] = Days._shuffled(n.lines + CHAT[name] + about_cat(name) + (AFTER[name] + AFTER[name] if finished(name) else []), randi())
 	return _bag[name].pop_back()
+## You have decided what it is called. One of them may be very pleased.
+func cat_named(name: String) -> void:
+	_bag = {}; for n: String in recall: if last.get(n, []).slice(0, 1) in [["cat"], ["lap"]]: recall[n] = recall[n].replace(G.cat.called(n), name)      # this morning's lines, too
+	for n: String in Cat.CALLS: if Cat.CALLS[n] == name: recall[n] = {"Juniper": "You picked Clover! That was my name for it. I may cry a little.", "Bram": "Soup. You went with Soup. I'm not emotional. It's the steam.", "Wren": "CAPTAIN! You picked MY name! I KNEW it!", "Otis": "You chose Dusk. The cat told me you would.", "Pip": "TIGER! YOU SAID TIGER! IT'S OFFICIAL! IT'S A TIGER!"}[n]; aired.erase(n)
 func old(name: String) -> String:
 	var q: Array = OLD[name]; var best := 0.0; var day := 0
 	for p: Dictionary in G.days.book:

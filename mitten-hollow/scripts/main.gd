@@ -41,6 +41,7 @@ func _ready() -> void:
 	for k in G.kids: k.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
 	_posts()
 	G.dog = Dog.new(); G.dog.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(G.dog); G.dog.position = G.world.at(4.8, 3.0)
+	G.cat = Cat.new(); G.cat.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(G.cat)
 	sled = Sled.new(); sled.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; add_child(sled); sled.setup(G.world.at(World.HILL_TOP.x, World.HILL_TOP.y))
 	G.near = Near.new(); add_child(G.near); G.near.setup.call_deferred(); G.pace = Pace.new(); add_child(G.pace)
 	_mittens()
@@ -50,7 +51,7 @@ func _ready() -> void:
 	if not bot: G.builds.restore(_saved_men)
 	G.friends = Friends.new(); add_child(G.friends)
 	G.days = Days.new(); add_child(G.days); G.days.sow = 7 if bot else randi() | 1
-	if not bot: G.days.restore(_saved_day); G.friends.restore(_saved_friends)
+	if not bot: G.days.restore(_saved_day); G.friends.restore(_saved_friends); G.cat.restore(_saved_cat)
 	G.world.air = G.days.sky(); G.world.set_time(G.world.tod); G.ui.refresh_list()
 	if G.days.n == 1: _paths()
 	G.days.place(true); apply_cfg()
@@ -165,7 +166,7 @@ func _morning() -> void:
 	_posts(); p.position = G.days.step_out(); G.friends.near = null
 	for x in npcs: if G.friends.plan(x) and x.act == "post" and x.seat < 0: x.position = w.at(x.goal.x, x.goal.z)
 	p.yaw = G.days.out_yaw(); p.cam_yaw = p.yaw; p.cam_pitch = -0.12; p._focus = Vector3.ZERO; p.skated = 0.0; p.wave = 0.0
-	var by := G.days.home * Vector3(-1.5, 0, 7.6); G.dog.position = w.at(by.x, by.z); G.dog.mode = "follow"; G.dog.pet = 0.0; G.dog.vel = Vector3.ZERO
+	var by := G.days.home * Vector3(-1.5, 0, 7.6); G.dog.position = w.at(by.x, by.z); G.dog.mode = "follow"; G.dog.pet = 0.0; G.dog.vel = Vector3.ZERO; G.cat.morning()
 	for k in G.kids: k.reset_physics_interpolation()
 	sled.reset_physics_interpolation(); G.days.place(); G.ui.refresh_list(); p.after(0.016)
 func start_fight() -> void: start_play(); _guide = 0; get_tree().paused = false; G.fight.begin()
@@ -245,7 +246,9 @@ func options() -> Array:
 	var p := G.player; var pos := p.position; var fr := G.friends; fr.near = null
 	if fr.asking: var a := fr.options(); return ["interact", "\"%s\"" % a[0][0], fr.answer.bind(0), "roll", "\"%s\"" % a[1][0], fr.answer.bind(1)]
 	if fr.more() and fr._up > 0.35: return ["interact", "Go on", fr.next]
+	if p.mode == "sit" and G.cat.act == "lap" and G.cat.can_pet() and G.cat.title == "" and not G.cat.offered: return ["interact", "Give the cat a name", _name_cat, "jump", "Stand up", Callable()]
 	if p.mode == "sit" and fr.close_by(true): return _talk(fr.close_by(true))
+	if p.mode == "sit" and G.cat.can_pet(): return (["interact", "Give the cat a name", _name_cat] if G.cat.act == "lap" and G.cat.title == "" and G.cat.pet <= 0.0 else ["interact", G.cat.ask(), G.cat.do_pet]) + ["jump", "Stand up", Callable()]
 	if p.mode == "sit": return ["jump", "Stand up", p.stand_up] if p.cozy > 1.5 else []
 	if p.mode == "sled": return ["interact", "Hop off", Callable()] if absf(p.sled.vel) < 2.0 else []
 	if p.mode == "angel": return ["jump", "Get up carefully", Callable()] if p._air > 2.2 else []
@@ -263,6 +266,7 @@ func options() -> Array:
 	for i in G.world.seats.size():
 		var s := G.world.seats[i]
 		if s.distance_to(pos) < 1.0 and not npcs.any(func(n: Npc) -> bool: return n.act in ["fire", "post"] and n.seat == i): return ["interact", "Sit by the fire", func() -> void: p.sit_at(s, -s)]
+	if G.cat.can_pet(): return ["interact", G.cat.ask(), G.cat.do_pet]
 	if fr.close_by(): return _talk(fr.close_by())
 	# last, because Biscuit is always close by and must not take the key from anything else
 	if G.dog.position.distance_to(pos) < 1.35 and G.dog.pet <= 0.0 and G.dog.mode == "follow": return ["interact", "Pet Biscuit", func() -> void: G.dog.do_pet(); p.pack_t = -1.0]
@@ -270,13 +274,15 @@ func options() -> Array:
 
 func _talk(n: Npc) -> Array: G.friends.near = n; return ["interact", "Talk to %s" % n.kname, G.friends.talk.bind(n)]
 
+func _name_cat() -> void: G.cat.offered = true; state = "pause"; get_tree().paused = true; _pointer(); G.ui.show_names(resume)
+
 func _interact() -> void:
 	var o := options()
 	if o.is_empty(): G.ui.set_prompt("", "")
 	else:
 		G.ui.set_prompt(key(o[0]), o[1], key(o[3]) if o.size() > 3 else "", o[4] if o.size() > 3 else "")
 		if o[0] == "interact" and o[2].is_valid() and (not bot or drive) and tap("interact"): o[2].call()
-		elif o.size() > 3 and (not bot or drive) and tap("roll"): o[5].call()
+		elif o.size() > 3 and o[5].is_valid() and (not bot or drive) and tap(o[3]): o[5].call()
 	var p := G.player
 	if p.mode == "sit" and p.mug > 0.0 and p.cozy > 2.5: task("cocoa")
 	if p.mode == "sit" and p.cozy > 1.0: p.warm = maxf(p.warm, 45.0)
@@ -331,7 +337,7 @@ func _actions() -> void:
 	for a: String in map: InputMap.add_action(a, 0.25); for e: InputEvent in map[a]: InputMap.action_add_event(a, e)
 
 # ---------------------------------------------------------------- remembering
-var _saved_men: Array = []; var _saved_friends := {}
+var _saved_men: Array = []; var _saved_friends := {}; var _saved_cat := {}
 var save_path := "user://hollow.cfg"
 func save_cfg() -> void: _write()
 func save_game() -> void: _write()
@@ -339,12 +345,12 @@ func _write() -> void:
 	if bot: return
 	var c := ConfigFile.new()
 	for k: String in G.cfg: c.set_value("settings", k, G.cfg[k])
-	c.set_value("day", "done", done); c.set_value("day", "stats", stats); c.set_value("day", "finale", finale); c.set_value("day", "men", G.builds.dump() if G.builds else _saved_men); c.set_value("day", "days", G.days.dump() if G.days else _saved_day); c.set_value("day", "friends", G.friends.dump() if G.friends else _saved_friends); c.save(save_path)
+	c.set_value("day", "done", done); c.set_value("day", "stats", stats); c.set_value("day", "finale", finale); c.set_value("day", "men", G.builds.dump() if G.builds else _saved_men); c.set_value("day", "days", G.days.dump() if G.days else _saved_day); c.set_value("day", "friends", G.friends.dump() if G.friends else _saved_friends); c.set_value("day", "cat", G.cat.dump() if G.cat else _saved_cat); c.save(save_path)
 func _load() -> void:
 	var c := ConfigFile.new()
 	if c.load(save_path) != OK: # first snow day: guess a sensible picture setting from the kind of graphics card
 		var kind := RenderingServer.get_video_adapter_type(); G.cfg.quality = 1 if kind == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU else (0 if kind == RenderingDevice.DEVICE_TYPE_CPU or RenderingServer.get_rendering_device() == null else 2)
 		return
 	if c.has_section("settings"): for k in c.get_section_keys("settings"): G.cfg[k] = c.get_value("settings", k)
-	done = c.get_value("day", "done", {}); stats = c.get_value("day", "stats", stats); finale = c.get_value("day", "finale", false); _saved_men = c.get_value("day", "men", []); _saved_day = c.get_value("day", "days", {}); _saved_friends = c.get_value("day", "friends", {})
+	done = c.get_value("day", "done", {}); stats = c.get_value("day", "stats", stats); finale = c.get_value("day", "finale", false); _saved_men = c.get_value("day", "men", []); _saved_day = c.get_value("day", "days", {}); _saved_friends = c.get_value("day", "friends", {}); _saved_cat = c.get_value("day", "cat", {})
 	if finale and _saved_day.is_empty() and G.cfg.get("time", 0) == 3: G.cfg.time = 0; _saved_day = {"tod": 0.64}      # up to 3.1 the finale left the clock stuck on night

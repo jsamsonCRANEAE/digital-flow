@@ -188,6 +188,15 @@ def sfx():
     save('hehe0', norm(voice([(74,72,.10,'e',.05),(75,72,.10,'e',.05),(73,69,.13,'e',.02)], 1), .4)); save('hehe1', norm(voice([(77,75,.09,'i',.05),(78,75,.09,'i',.05),(77,74,.09,'i',.05),(75,71,.12,'i',.02)], 2), .36)); save('hehe2', norm(voice([(70,69,.11,'a',.06),(71,68,.11,'a',.06),(69,64,.15,'a',.02)], 3), .4))
     save('oof0', norm(voice([(74,66,.20,'o',.02)], 4), .4)); save('oof1', norm(voice([(78,70,.17,'u',.02)], 5), .38)); save('yay', norm(voice([(70,78,.16,'e',.0),(78,76,.32,'a',.02)], 6), .42)); save('hum', norm(voice([(69,72,.16,'u',.03),(72,71,.22,'o',.02)], 7, .5), .32))
     for i, (m, w) in enumerate([((71, 69), 'a'), ((72, 73), 'e'), ((69, 70), 'o'), ((74, 72), 'i'), ((70, 67), 'u'), ((73, 71), 'a')]): save(f'say{i}', norm(voice([(*m, .095, w, .015)], 20+i, .7), .26))      # one murmured syllable each
+    # the cat: a purr is a small thump some 26 times a second, a little lower breathing in than out; a chirp; a meow that opens and closes
+    n = 4; t = t_(n); br = .5 + .5*np.sin(2*np.pi*t/2); rate = 25 + 3*np.round(br); ph = np.cumsum(rate)/SR; saw = ph % 1; thump = np.exp(-saw*9)
+    y = lp(rng.normal(size=len(t)), 420)*thump*2.2 + np.sin(2*np.pi*74*t)*thump*.5 + bp(rng.normal(size=len(t)), 300, 1400)*thump*.35; save('purr', norm(loopify(y*(.55 + .45*np.abs(np.sin(np.pi*t/1))**.5), .4), .34))
+    def mew(d, pitch, f1, f2, am=0.0):
+        t = t_(d); k = t/d; fr = np.interp(k, *pitch); ph = 2*np.pi*np.cumsum(fr)/SR; a1 = np.interp(k, *f1); a2 = np.interp(k, *f2); y = np.zeros_like(t)
+        for h in range(1, 14): q = fr*h; y += np.sin(ph*h)*(np.exp(-((q-a1)/260)**2) + .6*np.exp(-((q-a2)/380)**2) + .04/h)/h**.3
+        return fade(lp(y*np.sin(np.pi*np.clip(k, 0, 1)**.55)**.9*(1 - am*(.5 + .5*np.sin(2*np.pi*27*t))), 6000), .01, .05)
+    save('mrrp', norm(mew(.30, ([0, .6, 1], [430, 560, 760]), ([0, 1], [500, 800]), ([0, 1], [1500, 2300]), .75), .34))
+    save('meow', norm(mew(.72, ([0, .25, .6, 1], [560, 760, 700, 470]), ([0, .35, .7, 1], [420, 950, 850, 420]), ([0, .35, .7, 1], [2400, 1900, 1400, 900])), .36))
     t = t_(.17); g = np.exp(-((t-.05)/.04)**2); y = sum(np.sin(2*np.pi*np.cumsum(430*(1+.35*np.exp(-t*20)))/SR*h)/h**.9 for h in range(1, 9))
     save('bark', norm(fade(bp(y + rng.normal(size=len(t))*.35, 350, 2300)*g, .003, .03), .4))
     y = np.concatenate([bp(rng.normal(size=int(.13*SR)), 900, 3000)*np.hanning(int(.13*SR))*(1 if i % 2 == 0 else .6) if j == 0 else np.zeros(int(.07*SR)) for i in range(5) for j in (0, 1)]); save('pant', norm(y, .16))

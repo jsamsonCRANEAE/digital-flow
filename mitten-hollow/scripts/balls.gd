@@ -62,6 +62,7 @@ func _check(b: Ball) -> bool:
 				k.bonk(b.v, b.v.length() > 17.0); G.ink.hit(b.p, b.v.normalized(), b.team, b.v.length() > 17.0)
 				G.main.on_hit(b.who, k)
 			return true
+	G.cat.dodge(b.p, b.v)
 	if G.dog.position.distance_to(b.p + Vector3.DOWN * 0.35) < 0.36 and b.who == G.player:
 		G.fx.burst(b.p, -b.v.normalized(), 1.0); G.sfx.play("hit1", b.p); G.dog.happy = 3.0; G.dog._woof(); return true
 	if b.p.distance_squared_to(G.world.bell.position + Vector3.DOWN * 0.24) < 0.31 * 0.31: # ding!
@@ -72,7 +73,7 @@ func _check(b: Ball) -> bool:
 	if b.p.y < g + 0.03:
 		G.fx.burst(Vector3(b.p.x, g + 0.05, b.p.z), G.world.normal(b.p.x, b.p.z), 0.9)
 		G.sfx.play("splat_far", b.p, -5.0, randf_range(0.85, 1.15)); G.trails.dab(b.p, 0.17, 0.6)
-		if b.who == G.player: G.dog.ball_landed(b.p)
+		if b.who == G.player: G.dog.ball_landed(b.p); G.cat.ball_landed(b.p)
 		return true
 	var o := G.world.touch(b.p, b.r)
 	if not o.is_empty():

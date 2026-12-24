@@ -20,6 +20,7 @@ static var days: Days
 static var friends: Friends
 static var player: Player
 static var dog: Dog
+static var cat: Cat
 static var kids: Array[Kid] = []
 static var cam: Camera3D
 static var noise_tex: Texture2D

@@ -7,7 +7,7 @@ GODOT="${GODOT:-godot}"; LOG="$(mktemp -d)"
 timeout -s KILL 40 "$GODOT" --headless --path . --quit-after 3 > "$LOG/compile.log" 2>&1 < /dev/null
 if grep -qE 'SCRIPT ERROR|Parse Error|SHADER ERROR' "$LOG/compile.log"; then grep -A2 -E 'SCRIPT ERROR|SHADER ERROR' "$LOG/compile.log" | awk '!s[$0]++' | head -40; echo "did not compile"; exit 1; fi
 bad=0
-T=("$@"); [ ${#T[@]} -eq 0 ] && T=(soak solve,world,plants,menus input pad,padreach days,reload,dayspad ideas months tasks moves,motion,stride,ink,outfit talk,talkpad stories memory,seasons,sledview dog,dogdig,feet dogroute smooth snowman,pace sled,cost,save skate,finale,alone fight0 fight1 fight2 roam save,input,pace,tasks,snowman)
+T=("$@"); [ ${#T[@]} -eq 0 ] && T=(soak solve,world,plants,menus input pad,padreach days,reload,dayspad ideas months tasks moves,motion,stride,ink,outfit talk,talkpad stories memory,seasons,sledview dog,dogdig,feet dogroute smooth snowman,pace cat,catpad catways catview,catnames sled,cost,save skate,finale,alone fight0 fight1 fight2 roam save,input,pace,tasks,snowman)
 printf '%s\n' "${T[@]}" | xargs -P "${JOBS:-$(nproc)}" -I{} sh -c 'P="--fixed-fps 60"; [ "$2" = soak ] && P=""; [ "$2" = smooth ] && P="--fixed-fps 240"; timeout -s KILL 100 "$1" --headless $P --path . -- --test="$2" > "$3/$2.log" 2>&1 < /dev/null; echo "exit $?" >> "$3/$2.log"' _ "$GODOT" {} "$LOG"
 for t in "${T[@]}"; do
   grep -vE '^Godot Engine|^\s*$|^exit 0' "$LOG/$t.log" | awk '!s[$0]++' | head -${LINES_MAX:-70}

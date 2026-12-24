@@ -2,7 +2,7 @@
 
 A cozy snow-day game for Windows. Pack snowballs, start fights with your friends, build snowmen,
 sled down Big Hill, skate the pond, sit by the fire with cocoa, and pet Biscuit the dog,
-who follows you everywhere and digs for every snowball you throw.
+who follows you everywhere and digs for every snowball you throw. There is a cat, too. It does not follow anybody.
 
 The whole hollow is made of small voxels and lit by rays traced through them: sun shadows, light bouncing off
 coats and cabins, lamplight, sunbeams and reflections in the ice. Shade is drawn in pixel ink: light hatching on quiet
@@ -57,6 +57,17 @@ mouse at any time. In Settings: Look speed, Controller rumble (Off, Soft, Full),
 
 Finish all nine things on the first list for a small surprise.
 
+### The cat
+
+Somewhere in the hollow lives a cat with four white mittens. It suns itself on porches, on the cocoa hut's counter and on the logs by the fire.
+
+- **Don't run at it.** It leaves. Stand still nearby instead: it looks at you, blinks slowly, and comes over when it feels like it.
+- **Hold out a mitten** (E, or X on an Xbox controller) once it is at your feet.
+- **Sit by the fire** after that, and one day it falls asleep on your lap, purring. It stays for as long as you sit.
+- **Its name is up to you.** Your friends each call it something else, until you decide. You can change it on the Friends page.
+
+Trust only ever grows. Nothing you do loses it, and no snowball ever hits the cat.
+
 ### Friends who remember
 
 Juniper, Bram, Wren, Otis and Pip listen now. Walk up to one of them and press E (X on an Xbox controller).
@@ -99,6 +110,7 @@ python3 tools/make_audio.py                                                 # re
 | `scripts/main.gd` | Start-up, the day's list, prompts, saving, input map |
 | `scripts/world.gd` | Terrain, village, trees, day and night, collisions |
 | `scripts/kid.gd`, `player.gd`, `npc.gd`, `dog.gd` | Characters, camera, friends and rivals |
+| `scripts/cat.gd` | The cat: where it sits, when it comes over, what it is called |
 | `blender/` + `scripts/moves.gd` | Every movement, key-framed in Blender, and the player that blends them |
 | `scripts/ink.gd` + `shaders/rt.gdshaderinc`, `hull.gdshader` | Pixel hatching, outlines, impact stars, speed lines |
 | `scripts/days.gd` | A new day: weather, short list, surprises, diary |

@@ -39,10 +39,29 @@ func play() -> void: G.fight.leave(); G.main.photo = false; G.main._guide = 0; G
 ## A brand-new game, whatever the test before this one left behind.
 func fresh() -> void:
 	var d := G.days; d.restore({"n": 1, "sow": 7, "today": [], "got": {}, "good": false, "log": {}, "book": [], "left": {}, "gifts": [], "gift": "", "gift_at": Vector2.INF, "found": false, "finds": [], "told": false, "tod": Days.MORNING, "hurry": -1.0})
-	G.friends.reset(); for x: Npc in G.main.npcs: x.rascal = 0.0; x._hailed = false; x.stun = 0.0; x.plop = 0.0; x.get_up()
+	G.cat.restore({}); G.cat.met = true; G.friends.reset(); for x: Npc in G.main.npcs: x.rascal = 0.0; x._hailed = false; x.stun = 0.0; x.plop = 0.0; x.get_up()
 	d.place(true); G.world.air = d.sky(); G.main.done = {}; G.main.bot = true; G.main.drive = false; G.cfg.time = 0
 	for q: Builds.Pile in G.builds.piles.duplicate(): G.world.dyn.erase(q.col); G.builds.piles.erase(q); q.queue_free()
 	play(); G.ui.refresh_list()
+## The cat, from close by: the camera at `off` from it, in its own directions.
+func _cat_cam(off: Vector3, up := 0.25) -> void: var c := G.cat; c.set_process(false); G.main.state = "x"; G.cam.fov = 45.0; G.cam.global_transform = Transform3D(Basis(), c.position + Basis(Vector3.UP, c.yaw) * off).looking_at(c.position + Vector3.UP * up); await frames(2)
+func _cat_spot(n: String, how: String) -> void:
+	fresh(); var c := G.cat; c.met = true; c.spot = c.spots.filter(func(s: Dictionary) -> bool: return s.name == n)[0]; c.leap = {}; c.act = "rest"; c._perch(); c.how = how; c.t = 99.0
+func s_kwalk() -> void: fresh(); G.cat.met = true; at(12, 46, 0); _cat_at(8, 40); var c := G.cat; c.spot = c.spots[4]; c.act = "go"; c.t = 60.0; await wait(2.2); await _cat_cam(Vector3(-1.5, 0.55, -1.1))
+func s_ksit() -> void: fresh(); _cat_at(8, 34); at(8, 38.5, 0); G.cat.yaw = PI; await wait(1.2); await _cat_cam(Vector3(0.5, 0.5, -1.5))
+func s_kblink() -> void: fresh(); G.cat.met = true; _cat_at(8, 35.5); at(8.6, 39, 0.1, -0.3); G.cat.yaw = PI; await wait(3.1)
+func s_khut() -> void: await _cat_spot("hut", "loaf"); at(G.cat.spot.foot.x + 1.2, G.cat.spot.foot.z + 3.0, 0.3); await wait(1.0); await _cat_cam(Vector3(1.2, 0.5, -2.6))
+func s_kporch() -> void: await _cat_spot("porch", "groom"); at(G.cat.spot.foot.x + 5.0, G.cat.spot.foot.z - 5.0, 0.3); await wait(1.3); await _cat_cam(Vector3(0.9, 0.5, -1.9))
+func s_klog() -> void: await _cat_spot("log", "nap"); G.world.set_time(0.64); G.cfg.time = 3; at(8, 8, 0.6); await wait(1.3); await _cat_cam(Vector3(1.3, 0.9, 1.2))
+func s_kask() -> void: fresh(); G.dog.position = G.world.at(2, 44); _cat_at(8, 37.9); at(8, 39.2, 0.0, -0.3); G.player.idle = 9.0; G.cat.act = "visit"; G.cat.t = 20.0; await wait(3.6)
+func s_kpet() -> void: await s_kask(); G.cat.do_pet(); await wait(1.5)
+func _on_lap(named := "") -> void: fresh(); var c := G.cat; c.trust = 1; c.title = named; G.world.set_time(0.64); G.cfg.time = 3; var s := G.world.seats[7]; at(s.x * 1.2, s.z * 1.2, 0); G.player.sit_at(s, -s); G.player.cam_yaw = G.yaw_of(-s) + 2.4; G.player.cam_pitch = -0.25; await wait(0.3); c.perched = false; c._onto(G.player)
+func s_klap() -> void: await _on_lap(); await wait(6.5)
+func s_klap2() -> void: await _on_lap("Soup"); await wait(6.5); var p := G.player; G.main.state = "x"; G.cam.fov = 40.0; G.cam.global_transform = Transform3D(Basis(), p.position + Basis(Vector3.UP, p.yaw) * Vector3(-1.1, 1.0, -1.5)).looking_at(p.position + Vector3.UP * 0.5); await frames(2)
+func s_knames() -> void: await _on_lap(); await wait(5.0); G.main.using_pad = true; G.main._name_cat(); await wait(0.6)
+func s_kfriends() -> void: await s_pfriends(); G.cat.met = true; G.cat.trust = 2; G.cat.title = ""; G.ui.show_friends(G.ui.show_pause); await wait(0.6)
+func s_kdog() -> void: fresh(); G.cat.met = true; at(12, 46, 0); _cat_at(8.6, 38); G.dog.mode = "x"; G.dog.position = G.world.at(8, 38); G.cat.act = "buddy"; G.cat.how = "sit"; G.cat.t = 40.0; await wait(3.0); await _cat_cam(Vector3(-0.2, 0.6, -2.0))
+func s_kpounce() -> void: fresh(); G.cat.met = true; at(12, 46, 0); _cat_at(8, 38); G.cat.act = "hunt"; G.cat.goal = G.world.at(8, 36.9); G.cat.t = 9.0; await wait(0.5); await _cat_cam(Vector3(-1.6, 0.5, -0.8))
 func s_green() -> void: play(); at(5.5, 7.0, 0.65); await wait(1.5)
 func s_face() -> void:
 	play(); at(3.0, 6.0, 0.7); G.main.photo = true; await wait(1.0)
@@ -305,10 +324,11 @@ func t_finale() -> void:
 	for t: Array in Main.TASKS: G.main.task(t[0], t[2])
 	ok(G.main.finale, "finishing the list starts the finale"); await sim(26.0); ok(G.world.lanterns.size() > 20, "lanterns rise (%d)" % G.world.lanterns.size()); ok(G.world.night > 0.9, "and night has fallen (%.2f)" % G.world.night)
 # ---------------------------------------------------------------- motion and ink
-const KID_CLIPS := "idle idle_cold idle_look idle_kick walk run sneak crouch skate push pack windup aim throw hit plop duck jump land sit sip hold sled sled_whee angel wave cheer point laugh"
+const KID_CLIPS := "idle idle_cold idle_look idle_kick walk run sneak crouch skate push pack windup aim throw hit plop duck jump land sit sip hold sled sled_whee angel wave cheer point laugh reach reach_up lap lap_r"
 const DOG_CLIPS := "idle trot gallop sit dig hop petted shake bark beg"
+const CAT_CLIPS := "idle walk trot run sit loaf nap groom stretch rub petted knead stalk flick leap"
 func t_moves() -> void: # the Blender data itself
-	for q: Array in [["kid", Moves.kid, KID_CLIPS, Moves.KID], ["dog", Moves.dog, DOG_CLIPS, Moves.DOG]]:
+	for q: Array in [["kid", Moves.kid, KID_CLIPS, Moves.KID], ["dog", Moves.dog, DOG_CLIPS, Moves.DOG], ["cat", Moves.cat, CAT_CLIPS, Moves.CAT]]:
 		var lost := []; var rough := []; var wild := []
 		for n: String in q[2].split(" "):
 			if not q[1].has(n): lost.append(n); continue
@@ -473,7 +493,8 @@ func t_pad() -> void: # somebody on the sofa: nothing but a controller, and not 
 	G.cfg.rumble = 0; Input.stop_joy_vibration(dev); G.pad.buzz(1, 1, 0.2); ok(Input.get_joy_vibration_strength(dev) == Vector2.ZERO, "Rumble: Off is off"); G.cfg.rumble = 1; m.bot = true; m.drive = false
 func t_padreach() -> void: # no button in any menu may be out of reach of a d-pad
 	G.main.using_pad = true; play()
-	for q: Array in [["title", G.ui.show_title], ["pause", G.ui.show_pause], ["fight", G.ui.show_fight.bind(G.ui.show_title)], ["controls", G.ui.show_controls.bind(G.ui.show_title)], ["settings", G.ui.show_settings.bind(G.ui.show_title)], ["wardrobe", G.ui.show_wardrobe], ["bed", G.ui.show_bed.bind(G.ui.show_title)], ["diary", G.ui.show_diary.bind(G.ui.show_title)]]:
+	for q: Array in [["title", G.ui.show_title], ["pause", G.ui.show_pause], ["fight", G.ui.show_fight.bind(G.ui.show_title)], ["controls", G.ui.show_controls.bind(G.ui.show_title)], ["settings", G.ui.show_settings.bind(G.ui.show_title)], ["wardrobe", G.ui.show_wardrobe], ["bed", G.ui.show_bed.bind(G.ui.show_title)], ["diary", G.ui.show_diary.bind(G.ui.show_title)], ["friends", G.ui.show_friends.bind(G.ui.show_title)], ["names", G.ui.show_names.bind(G.ui.show_title)]]:
+		G.cat.met = true; G.cat.trust = 2
 		(q[1] as Callable).call(); await frames(5); var all: Array[Control] = []
 		for c: Control in G.ui.menu.find_children("*", "Control", true, false): if c.focus_mode == Control.FOCUS_ALL and c.is_visible_in_tree() and not c.is_queued_for_deletion(): all.append(c)
 		var first := get_viewport().gui_get_focus_owner(); var seen := {first: 1}; var todo := [first]
@@ -544,6 +565,7 @@ func t_months() -> void: # sixty days in a row: variety, fairness, and nothing i
 func t_ideas() -> void: # each idea on a short list can really be done, by doing it
 	var m := G.main; var d := G.days; var p := G.player; var w := G.world; fresh(); d.n = 2; var all := Days.POOL.map(func(q: Array) -> String: return q[0]); d.today = all; m.save_path = "user://probe_test.cfg"
 	var toss := func(to: Vector3, sp := 15.0) -> void: p.ammo = 3; p.throw_at(Balls.solve(p.hand(), to, sp)); await sim(1.3)
+	_cat_at(8, 40); at(8, 44, 0); await sim(9.0); G.cat.do_pet(); ok(d.done("cat"), "the cat comes to you (%s)" % G.cat.act); G.cat.restore({})
 	at(3, 4, 0); for x: Npc in m.npcs: x.act = "idle"; x.act_t = 999; x.goal = x.position; x.hello = 99.0
 	for i in 5: var x: Npc = m.npcs[i]; at(0, 28, 0); x.position = w.at(1.5, 27.0); x.goal = x.position; x.hello = 0.0; await sim(0.2); x.position = w.at(-14 + i * 2, 30); x.goal = x.position
 	ok(d.done("hello"), "say hello"); for i in 3: var x: Npc = m.npcs[i]; at(8, 34, 0); x.position = w.at(8, 28); x.goal = x.position; x.rascal = 0.0; await sim(0.1); await toss.call(x.chest()); x.position = w.at(-14 + i * 2, 30); x.goal = x.position; x.rascal = 0.0; x.burst = 0
@@ -687,6 +709,101 @@ func t_sledview() -> void: # going down, Biscuit keeps out of the picture
 		var blocks := near.distance_to(q) < 0.55 and near.distance_to(c) > 0.3 and near.distance_to(to) > 0.6; hid[0] += int(blocks); row += "#" if blocks else "."
 	if s.rider: s.dismount()
 	ok(hid[1] > 10 and hid[0] <= 2, "Biscuit is in the way in %d of %d looks  %s" % [hid[0], hid[1], row])
+# ---- the cat
+func _cat_at(x: float, z: float) -> void: var c := G.cat; c.act = "rest"; c.how = "sit"; c.leap = {}; c.perched = false; c.position = G.world.at(x, z); c.vel = Vector3.ZERO; c.t = 99.0; c.calm = 0.0; c.pet = 0.0; c._stuck = 0.0
+func t_cat() -> void: # it does not come when called
+	fresh(); var c := G.cat; var p := G.player; var m := G.main; var w := G.world; for x: Npc in m.npcs: x.act = "idle"; x.act_t = 999.0; x.position = w.at(-14 + m.npcs.find(x) * 2, 30); x.goal = x.position
+	_cat_at(8, 34); at(8, 40, 0); await sim(0.2); p.vel = Vector3(0, 0, -5.6); var away := [0.0]; await sim(1.2, func() -> void: p.vel = Vector3(0, 0, -5.6); away[0] = maxf(away[0], G.flat(c.position - p.position).length())); ok(c.act == "go", "run at it, and it goes (%s)" % c.act); ok(c.trust == 0, "but nothing is ever lost by that")
+	_cat_at(8, 34); at(8, 39.5, 0); await sim(1.0); ok(c.act == "rest" and not c.can_pet(), "stand still. It looks at you"); var shut := [1.0]; await sim(3.4, func() -> void: shut[0] = minf(shut[0], c.eyes.scale.y)); ok(c.blinked and shut[0] < 0.25, "and blinks, slowly (%.2f)" % shut[0])
+	var t := 0.0; while t < 12.0 and c.act != "here": await sim(0.25); t += 0.25
+	ok(c.act == "here" and c.position.distance_to(p.position) < 1.0, "then it comes over by itself (%.1f s, %.2f m)" % [t, c.position.distance_to(p.position)]); G.dog.position = w.at(20, 44); p.cam_yaw = c.yaw + PI; var o: Array = m.options(); ok(o.size() > 1 and o[1] == "Hold out a mitten", "the prompt: %s" % [o.slice(0, 2)])
+	o[2].call(); await sim(1.2); ok(c.trust == 1 and c.purr > 0.5, "it lets you pet it, and purrs (%.2f)" % c.purr); ok("the cat let me pet it" in G.days.story()[0].to_lower(), "that goes in the diary: %s" % G.days.story()[0]); await sim(3.0)
+	# sit by the fire
+	var s := w.seats[1]; at(s.x * 1.2, s.z * 1.2, 0); _cat_at(s.x * 1.6, s.z * 1.6); p.sit_at(s, -s); t = 0.0; while t < 25.0 and c.act != "lap": await sim(0.25); t += 0.25
+	ok(c.act == "lap", "sit, and it climbs onto your lap (%.1f s, %s)" % [t, c.act]); await sim(4.0); ok(c.trust == 2 and G.days.log.did.has("lap"), "that is a promotion"); o = m.options(); ok(o.size() == 6 and o[1] == "Give the cat a name" and o[4] == "Stand up", "time for a name: %s" % [o.slice(0, 2)]); await sim(3.0); await frames(2); ok(c.eyes.scale.y < 0.2, "fast asleep")
+	var gone := [0]; await sim(40.0, func() -> void: gone[0] += int(c.act != "lap")); ok(gone[0] == 0, "it stays as long as you do"); var lap := c.position - p.position; ok(lap.length() < 0.6 and lap.y > 0.2, "on your lap, not in it %s" % lap)
+	c.christen("Dusk"); ok(m.options()[1] == "Pet Dusk" and "Dusk" in G.friends.recall.Otis and "Named the cat Dusk." in G.days.story(), "Dusk. Otis is told first: %s" % G.friends.recall.Otis); p.stand_up(); await sim(1.5); ok(c.act == "here" and absf(c.position.y - w.ground(c.position.x, c.position.z)) < 0.05, "you get up, so it gets down (%s)" % c.act); await sim(2.0); await frames(2); ok(c.purr < 0.05, "and stops purring")
+	# nobody ever hits the cat
+	var hits := 0; var near := [9.0]; for i in 8:
+		_cat_at(8, 34); c.yaw = i * 0.8; at(8, 39, 0); await sim(0.05); p.ammo = 3; near[0] = 9.0; p.throw_at(Balls.solve(p.hand(), c.position + Vector3.UP * 0.2, 14.0)); await sim(0.9, func() -> void: near[0] = G.balls.live.reduce(func(q: float, b: Balls.Ball) -> float: return minf(q, b.p.distance_to(c.position + Vector3.UP * 0.2)), near[0])); hits += int(near[0] < 0.22)
+	ok(hits == 0, "eight snowballs, and none lands on it"); ok(c.trust == 2, "it holds no grudge")
+	# and what it says to Biscuit
+	_cat_at(8, 34); at(8, 44, 0); G.dog.mode = "follow"; G.dog.position = w.at(8, 41.5); G.dog.vel = Vector3.ZERO; _cat_at(8, 37); c.act = "buddy"; c.how = "sit"; c.t = 30.0; await sim(7.0, func() -> void: c.calm = 0.0); ok(c.act == "buddy" and c.how == "by" and c.position.distance_to(G.dog.position) < 0.8, "it sits down against Biscuit (%.2f m, %s)" % [c.position.distance_to(G.dog.position), c.act])
+	var hunts := 0; for i in 12: _cat_at(8, 34); c.ball_landed(w.at(10.5, 32.5)); if c.act == "hunt": hunts += 1; await sim(4.0); ok(c.act == "here" and c.position.distance_to(w.at(10.5, 32.5)) < 0.8, "pounces on a snowball that fell (%s)" % c.act); break
+	ok(hunts == 1, "it feels like hunting now and then"); G.fight.begin(); await sim(0.3); _cat_at(4, 8); c.t = 0.0; await sim(14.0); ok(c.spot.name == "hut", "fights are watched from the cocoa hut"); G.fight.leave()
+func t_catways() -> void: # from every place to every other
+	play(); var c := G.cat; at(0, 60, PI); for x: Npc in G.main.npcs: x.act = "idle"; x.act_t = 9999.0; x.position = G.world.at(-14 + G.main.npcs.find(x) * 2, 33); x.goal = x.position
+	var late := []; var n := 0; var longest := 0.0; var jump := 0.0; seed(5)
+	for a: Dictionary in c.spots: for b: Dictionary in c.spots:
+		if a == b: continue
+		n += 1; c.spot = a; c._perch(); c.spot = b; c._down("go"); c.t = 40.0; c._lost = 0.0; c._stuck = 0.0; var t := 0.0; var slipped := [false]; var was := [c.position]; var hop := [0.0]
+		while t < 60.0 and not (c.act == "rest" and c.perched):
+			await sim(0.25, func() -> void: slipped[0] = slipped[0] or was[0].distance_to(c.position) > 0.6; was[0] = c.position; hop[0] = maxf(hop[0], 0.0 if c.leap.is_empty() else G.flat(c.leap.to - c.leap.from).length())); t += 0.25
+		jump = maxf(jump, hop[0])
+		longest = maxf(longest, t); if t >= 60.0 or slipped[0] or c.spot != b: late.append([a.name, b.name, t, c.spot.name, c.position.snapped(Vector3.ONE * 0.1)])
+	ok(n == 30 and late.is_empty(), "%d ways, all on its own feet (slowest %.0f s) %s" % [n, longest, late]); ok(jump < 1.6, "and no jump longer than a cat can jump (%.1f m)" % jump); for s: Dictionary in c.spots: ok(G.world.touch(G.world.at(s.foot.x, s.foot.z, 0.2), 0.16).is_empty(), "there is room below the %s" % s.name)
+	# three minutes of cat, alone
+	var acts := {}; var hows := {}; var bad := [0]; c.morning(); await sim(180.0, func() -> void: acts[c.act] = 1; hows[c.how] = 1; bad[0] += int(not c.position.is_finite() or c.position.y < G.world.ground(c.position.x, c.position.z) - 0.1)); ok(bad[0] == 0 and hows.size() >= 3 and acts.has("go"), "three minutes alone: %s %s" % [acts.keys(), hows.keys()])
+## How much of the cat you can see: five points on it, and whoever sits or stands in between.
+func _cat_seen(ignore_legs := false) -> int:
+	var c := G.cat; var from := G.cam.global_position; var n := 0; var b := Basis(Vector3.UP, c.yaw); var low := 0.25 if ignore_legs else 0.0
+	for q: Vector3 in [Vector3(0, 0.36, -0.22), Vector3(0, 0.27, 0), Vector3(0, 0.3, 0.16), Vector3(0.05, 0.42, -0.2), Vector3(-0.05, 0.42, -0.2)]:
+		var at_ := c.position + b * (q - Vector3(0, 0.13 if c.act == "lap" else 0.0, 0)); if not G.cam.is_position_in_frustum(at_) or G.world.blocked(from, at_): continue
+		var free := true
+		for k: Kid in G.kids:
+			var foot := k.position + Vector3.UP * (0.1 + low); var two := Geometry3D.get_closest_points_between_segments(from, at_, foot, k.position + Vector3.UP * (0.95 if k.mode == "sit" or k == G.player and c.pet > 0.0 else 1.1)); if two[0].distance_to(two[1]) < 0.17: free = false
+		n += int(free)
+	return n
+func t_catview() -> void: # your own back is never in the way of the cat
+	fresh(); var c := G.cat; var p := G.player; var w := G.world; for x: Npc in G.main.npcs: x.act = "idle"; x.act_t = 999.0; x.position = w.at(-14 + G.main.npcs.find(x) * 2, 33); x.goal = x.position
+	G.dog.mode = "x"; G.dog.position = w.at(-10, 44); var poor := []; var before := 0
+	for i in 8:
+		_cat_at(8 + sin(i * PI / 4) * 1.6, 38 + cos(i * PI / 4) * 1.6); at(8, 38, 0.0, -0.3); p.idle = 9.0; await sim(0.05); c.act = "visit"; c.t = 20.0; await sim(3.4); await frames(1); if _cat_seen() < 3: before += 1
+		c.do_pet(); await sim(1.6); await frames(1); if _cat_seen() < 4: poor.append([i, _cat_seen(), snappedf(p.cam_yaw, 0.1), c.act])
+	ok(before == 0, "it comes to your feet from eight sides, and you can see it each time (%d hidden)" % before); ok(poor.is_empty(), "and while you pet it %s" % [poor]); poor = []
+	for i in 8: # every seat by the fire, a friend next to you each time
+		var s := w.seats[i]; var o := -1; var near := 9.0; for j in 8: if j != i and w.seats[j].distance_to(s) < near: near = w.seats[j].distance_to(s); o = j
+		var x: Npc = G.main.npcs[0]; x.mode = "sit"; x.position = w.seats[o]; x.yaw = G.yaw_of(-x.position); x.act = "fire"; x.act_t = 999.0; x.goal = x.position; x.seat = o
+		c.trust = 2; at(s.x * 1.2, s.z * 1.2, 0); p.sit_at(s, -s); c.leap = {}; c.perched = false; c.pet = 0.0; c.position = w.at(s.x * 1.4, s.z * 1.4); c._onto(p); await sim(5.5); await frames(1)
+		if _cat_seen(true) < 4 or p.lap == 0: poor.append([i, _cat_seen(true), p.lap, c.lap_side])
+		p.stand_up(); await sim(0.6)
+	ok(poor.is_empty(), "and on your lap, on all eight seats, with a friend beside you %s" % [poor]); ok(p.lap == 0, "up again, and the lap is gone")
+	p.sit_at(w.seats[1], -w.seats[1]); c._onto(p); await sim(0.3); ok(p._swing > 0.0, "the camera comes round by itself"); p.look_input(Vector2(3.0, 0)); ok(p._swing == 0.0, "until you touch it"); p.stand_up(); await sim(0.5); G.dog.mode = "follow"; c.restore({})
+func t_catnames() -> void: # one cat, eight names, five opinions
+	fresh(); var c := G.cat; var f := G.friends; var bad := []; var all: Array = Cat.CALLS.values() + Cat.OWN
+	for n: String in Cat.CALLS: if not f.about_cat(n).any(func(l: String) -> bool: return Cat.CALLS[n] in l or n == "Pip" and "TIGER" in l): bad.append(n)
+	ok(bad.is_empty(), "before it has a name, each of them uses their own %s" % [bad]); f.remember({"did": {"cat": 1, "lap": 1}}); var said: Array = f.recall.values(); ok(said.size() >= 2 and not str(said).contains("{"), "and remembers with it: %s" % [said])
+	for name: String in all:
+		c.restore({"trust": 2, "met": true}); f.reset(); f.remember({"did": {"cat": 1, "lap": 1}}); c.christen(name); var lines: Array = f.recall.values(); for n: String in Cat.CALLS: lines.append_array(f.about_cat(n))
+		for l: String in lines:
+			if l.contains("{"): bad.append(l)
+			for other: String in all: if other != name and l.contains(other) and not (other == "Soup" and l.contains("I still say Soup")): bad.append([name, l])
+		if Cat.CALLS.values().has(name) and not name.to_lower() in f.recall[Cat.CALLS.find_key(name)].to_lower(): bad.append([name, "its author is silent"])
+	ok(bad.is_empty(), "once it is named, all of them use that name %s" % [bad.slice(0, 3)])
+	var bag := {}; c.restore({"trust": 2, "title": "Dusk", "met": true}); for x: Npc in G.main.npcs: for i in 60: bag[f._chat(x)] = 1
+	var cats := bag.keys().filter(func(l: Variant) -> bool: return "Dusk" in str(l)); ok(cats.size() >= 4 and not str(bag.keys()).contains("{"), "it comes up in conversation (%d lines)" % cats.size())
+	# a page with everything on it still fits the screen
+	c.title = ""; c.trust = 2
+	for n: String in f.STORY: # everybody with the longest thing they ever ask of you
+		var most := -1; var pick := {"i": 1, "s": "rest", "day": 1, "v": 0}
+		for i in (f.STORY[n] as Array).size():
+			if not f.STORY[n][i].has("want"): continue
+			f.st[n] = {"i": i + 1, "s": "want", "day": 1, "v": 0}; var l: int = f.note(n).length() + str(f.STORY[n][i].get("ask", "")).length()
+			if l > most: most = l; pick = f.st[n].duplicate()
+		f.st[n] = pick
+	G.ui.show_friends(G.ui.show_title); await frames(4); var panel: Control = G.ui.menu.get_child(0); var tall := 0.0; for q: Control in G.ui.menu.find_children("*", "PanelContainer", true, false): tall = maxf(tall, q.size.y); ok(tall > 200.0 and tall <= 700.0, "the Friends page is %.0f of 720 high at its fullest" % tall)
+	# a save from before there was a cat
+	var m := G.main; m.save_path = "user://probe_test.cfg"; var file := FileAccess.open(m.save_path, FileAccess.WRITE); file.store_string("[day]\ndone={\"dog\": 1}\ndays={\"n\": 4, \"sow\": 7}\n"); file.close(); c.restore({"trust": 2, "title": "Dusk"}); m.bot = false; m._load(); m.bot = true; c.restore(m._saved_cat); ok(c.trust == 0 and c.title == "" and m.done.get("dog") == 1, "a save from before the cat opens, and the cat is a stranger"); DirAccess.remove_absolute(m.save_path); m.resume(); fresh()
+func t_catpad() -> void: # the same with nothing but a controller, and through the save
+	fresh(); var m := G.main; var c := G.cat; var p := G.player; var w := G.world; m.save_path = "user://probe_test.cfg"; m.bot = false; m.drive = true; m.using_pad = true; G.cfg.met = true; m.start_play(); for x: Npc in m.npcs: x.act = "idle"; x.act_t = 999.0; x.position = w.at(-14 + m.npcs.find(x) * 2, 33); x.goal = x.position; x.hello = 99.0
+	G.dog.position = w.at(-10, 40); _cat_at(8, 34); at(8, 38, 0); await sim(10.0); await frames(2); ok(G.ui.prompt_l.text == "Hold out a mitten", "a prompt on the pad: %s %s" % [G.ui.prompt_k.text, G.ui.prompt_l.text]); await press(JOY_BUTTON_X); ok(c.trust == 1, "X holds out a mitten"); await sim(3.5)
+	var s := w.seats[1]; _cat_at(s.x * 1.7, s.z * 1.7); p.sit_at(s, -s); await sim(20.0); await frames(2); ok(c.act == "lap" and G.ui.prompt_l.text == "Give the cat a name" and G.ui.prompt_l2.text == "Stand up" and G.ui.prompt_k2.text == "A", "on your lap: %s, %s %s" % [G.ui.prompt_l.text, G.ui.prompt_k2.text, G.ui.prompt_l2.text]); await press(JOY_BUTTON_X); ok(G.ui._menu_name == "names" and _lit() == "Clover", "the names (%s)" % _lit())
+	var seen := [_lit()]; for b: int in [JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN]: await press(b); seen.append(_lit())
+	ok(Cat.CALLS.values().all(func(n: String) -> bool: return n in seen) and "Kitty" in seen or "Mitten" in seen, "all within reach %s" % [seen]); while _lit() != "Soup": await press(JOY_BUTTON_DPAD_UP); if _lit() == "Clover": await press(JOY_BUTTON_DPAD_RIGHT)
+	await press(JOY_BUTTON_A); ok(c.title == "Soup" and m.state == "play" and p.mode == "sit" and c.act == "lap", "A: Soup. Still asleep"); await sim(0.4); await frames(2); ok(G.ui.prompt_l.text == "Pet Soup", "and now: %s" % G.ui.prompt_l.text); await press(JOY_BUTTON_A); await sim(1.5); ok(p.mode == "free" and c.act != "lap", "A gets up")
+	await press(JOY_BUTTON_START); G.ui.show_friends(G.ui.show_pause); await frames(2); ok("Soup" in _texts() and "Has slept on my lap." in _texts(), "it has a place on the Friends page"); await press(JOY_BUTTON_B); await press(JOY_BUTTON_B)
+	var was := c.dump(); m.save_game(); c.restore({}); ok(c.trust == 0 and c.title == "", "forgotten"); m._load(); c.restore(m._saved_cat); ok(c.dump() == was, "and remembered from disk"); c.restore({"trust": 77, "title": "x".repeat(400)}); ok(c.trust == 2 and c.title.length() <= 14, "an odd save does no harm")
+	c.restore({}); m.bot = true; m.drive = false; m.using_pad = false; DirAccess.remove_absolute("user://probe_test.cfg")
 func t_stride() -> void: # the print lands where and when the boot does
 	play(); var p := G.player
 	for run: bool in [false, true]:
@@ -806,14 +923,15 @@ func t_alone() -> void: # everyone else is sitting down: wanting to chat must tu
 	print("    ", seen); ok(not seen.has("chat"), "nobody chats with thin air"); ok(int(seen.get("stroll", 0)) > 50, "they go for a stroll instead")
 	for k: Kid in was: k.mode = was[k]
 func t_rig() -> void: # write the real models out for Blender (blender/rig.json)
-	play(); var o := {"unit": "metres, Godot axes: +Y up, -Z forward, +X the character's right", "kids": [], "dog": [], "sled": []}
+	play(); var o := {"unit": "metres, Godot axes: +Y up, -Z forward, +X the character's right", "kids": [], "dog": [], "cat": [], "sled": []}
 	for k in G.kids: o.kids.append({"name": k.kname, "size": k.size, "nodes": _dump(k.body, k)})
-	o.dog = _dump(G.dog.body, G.dog); o.sled = _dump(G.main.sled, null)
+	G.cat.set_process(false); G.cat.eyes.scale = Vector3.ONE; o.dog = _dump(G.dog.body, G.dog); o.cat = _dump(G.cat.body, G.cat); o.sled = _dump(G.main.sled, null)
 	var f := FileAccess.open(out.path_join("rig.json"), FileAccess.WRITE); f.store_string(JSON.stringify(o)); f.close(); ok(o.kids.size() == G.kids.size(), "rig written: %d kids" % o.kids.size())
 func _dump(n: Node3D, owner_: Node, path := "", at_ := []) -> Array:
 	var names := {}; if owner_: for q in ["body", "head", "arm_l", "arm_r", "leg_l", "leg_r", "eyes", "cap", "ball_mi", "mug_mi", "tail1", "tail2", "tail", "tongue"]: if q in owner_ and owner_.get(q) is Node: names[owner_.get(q)] = q
-	if owner_ is Dog: for i in 4: names[owner_.legs[i]] = ["leg_fl", "leg_fr", "leg_bl", "leg_br"][i]
-	if owner_ is Dog: for i in 2: names[owner_.ears[i]] = ["ear_l", "ear_r"][i]
+	if owner_ is Cat: for i in 5: names[owner_.tail[i]] = "tail%d" % i
+	if owner_ is Dog or owner_ is Cat: for i in 4: names[owner_.legs[i]] = ["leg_fl", "leg_fr", "leg_bl", "leg_br"][i]
+	if owner_ is Dog or owner_ is Cat: for i in 2: names[owner_.ears[i]] = ["ear_l", "ear_r"][i]
 	var id: String = names.get(n, path + "/%d" % at_.size()); var xf := n.transform if n != (owner_.get("body") if owner_ else null) else Transform3D()
 	var e := {"id": id, "parent": path, "pos": [xf.origin.x, xf.origin.y, xf.origin.z], "rot_yxz": [n.rotation.x, n.rotation.y, n.rotation.z] if n is MeshInstance3D else [0, 0, 0], "visible": n.visible}
 	if n is MeshInstance3D and n.mesh:

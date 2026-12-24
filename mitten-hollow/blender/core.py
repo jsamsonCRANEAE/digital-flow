@@ -15,20 +15,24 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FPS = 60
 KID = "y x z bx by bz sq hx hy hz hyo al aly alz als ar ary arz ars ll lly llz lr lry lrz".split()
 DOG = "y bx by bz sq hx hy hz hyo fl fly fr fry bl bly br bry tx tz el er".split()
-CH = {"kid": KID, "dog": DOG}
+CAT = DOG + ["tc", "ts", "bk"]
+CH = {"kid": KID, "dog": DOG, "cat": CAT}
 
 # leg name -> (swing, lift, spread or None, control prefix, pivot)
 LEGS = {
     "kid": {"l": ("ll", "lly", "llz", (-0.098, 0.34, 0.0)), "r": ("lr", "lry", "lrz", (0.098, 0.34, 0.0))},
     "dog": {"fl": ("fl", "fly", None, (-0.09, 0.27, -0.13)), "fr": ("fr", "fry", None, (0.09, 0.27, -0.13)),
             "bl": ("bl", "bly", None, (-0.09, 0.27, 0.17)), "br": ("br", "bry", None, (0.09, 0.27, 0.17))},
+    "cat": {"fl": ("fl", "fly", None, (-0.058, 0.20, -0.12)), "fr": ("fr", "fry", None, (0.058, 0.20, -0.12)),
+            "bl": ("bl", "bly", None, (-0.062, 0.20, 0.13)), "br": ("br", "bry", None, (0.062, 0.20, 0.13))},
 }
 # a boot and a paw as rockers: the few points that can touch the ground
 SOLE = {
     "kid": np.array([[-.07, -.35, .10], [.07, -.35, .10], [-.07, -.35, -.115], [.07, -.35, -.115], [-.06, -.325, -.15], [.06, -.325, -.15], [-.1, -.35, 0], [.1, -.35, 0], [0, -.325, .1], [0, -.17, .1], [0, -.25, -.15]]),
     "dog": np.array([[-.05, -.275, .05], [.05, -.275, .05], [-.05, -.275, -.075], [.05, -.275, -.075], [0, -.2, .05], [0, -.2, -.075]]),
+    "cat": np.array([[-.04, -.20, .04], [.04, -.20, .04], [-.04, -.20, -.06], [.04, -.20, -.06], [0, -.14, .04], [0, -.14, -.06]]),
 }
-SOLE_MID = {"kid": np.array([0, -.35, -.01]), "dog": np.array([0, -.275, -.012])}
+SOLE_MID = {"kid": np.array([0, -.35, -.01]), "dog": np.array([0, -.275, -.012]), "cat": np.array([0, -.20, -.01])}
 REST = -0.008          # a boot presses this far into the snow when it carries weight
 TAU = 0.003            # softness of the heel-to-toe roll
 
@@ -168,7 +172,7 @@ class Clip:
                     row[cy] = solve_lift(self.who, A, p, piv, row[cx], row[cz] if cz else 0.0, get(leg + "c"))
                 else:
                     lx, lz = last.get(leg, (-row["bx"], 0.0))
-                    lx, lz, ly = solve_pin(self.who, A, p, piv, get(leg + "px", piv[0]), get(leg + "pz", piv[2] if self.who == "dog" else 0.0), get(leg + "c"), lx, lz, cz is not None)
+                    lx, lz, ly = solve_pin(self.who, A, p, piv, get(leg + "px", piv[0]), get(leg + "pz", piv[2] if self.who != "kid" else 0.0), get(leg + "c"), lx, lz, cz is not None)
                     row[cx] = lx; row[cy] = ly; last[leg] = (lx, lz)
                     if cz: row[cz] = lz
             rows.append([round(float(row[c]), 4) + 0.0 for c in CH[self.who]])

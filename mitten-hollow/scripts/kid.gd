@@ -17,6 +17,7 @@ var crouch := false
 var face := NAN                  # yaw to face regardless of walking direction
 var look_at_p := Vector3.INF
 # state
+var lap := 0; var _lap_was := 1      # 1 or -1: the cat is on it, head to the left or to the right
 var mode := "free"               # free, sit, sled, angel, roll
 var vel := Vector3.ZERO
 var vy := 0.0
@@ -327,6 +328,9 @@ func _animate(dt: float) -> void:
 	var gl := _w("skate", skating, 0.35, dt); if gl > 0.0: p.mix(C.skate, _glide, gl * smoothstep(0.4, 1.8, sp))
 	var pu := _w("push", mode == "roll", 0.25, dt); if pu > 0.0: p.mix(C.push, u, pu)
 	var si := _w("sit", mode == "sit", 0.35, dt); if si > 0.0: p.mix(C.sit, _clock / C.sit.secs, si)
+	if mode != "sit" or self == G.player and G.cat and G.cat.act != "lap": lap = 0
+	if lap != 0: _lap_was = lap
+	var lp := _w("lap", lap != 0, 0.7, dt, 0.3); if lp > 0.0: p.mix(C.lap if _lap_was > 0 else C.lap_r, _clock / C.lap.secs, lp)      # somebody is asleep on it
 	var sl := _w("sled", mode == "sled", 0.3, dt)
 	if sl > 0.0: p.mix(C.sled, _clock / C.sled.secs, sl); p.mix(C.sled_whee, _clock / C.sled_whee.secs, sl * _w("whee", mode == "sled" and vel.length() > 11.5, 0.45, dt, 0.7))
 	var seated := maxf(si, sl); var legs := still * (1.0 - seated)
@@ -338,6 +342,7 @@ func _animate(dt: float) -> void:
 		_sip = fposmod(_sip + dt, 4.2); if _sip < dt and mug > 1.0: G.sfx.play("sip", position, -8.0 if self == G.player else -16.0)
 		p.mix(C.hold, _clock / C.hold.secs, mg, Moves.ARMS); p.mix(C.hold, _clock / C.hold.secs, mg * 0.6, Moves.HEAD)
 		var k := mg * smoothstep(0.0, 0.12, _sip) * smoothstep(C.sip.secs, C.sip.secs - 0.2, _sip); p.mix(C.sip, _sip / C.sip.secs, k, Moves.ARMS); p.mix(C.sip, _sip / C.sip.secs, k, Moves.HEAD); p.mix(C.sip, _sip / C.sip.secs, k * 0.7 * (1.0 - seated), Moves.BODY)
+	if mg > 0.0 and lp > 0.0: p.v[Moves.AL] += 0.30 * mg * lp; p.v[Moves.AR] += 0.30 * mg * lp      # the mug goes over the cat
 	if charge >= 0.0: _wind_u = charge
 	var wi := _w("wind", charge >= 0.0, 0.16, dt, 0.06)
 	if wi > 0.0:
@@ -359,7 +364,7 @@ func _animate(dt: float) -> void:
 	# one-offs: landing, ducking, a snowball to the hat, a look around
 	if _shot == null and mode == "free" and go < 0.02 and low <= 0.0 and mg + wv + ch + pk + wi + la <= 0.0 and not in_fight:
 		_fidget -= dt; if _fidget < 0.0: _fidget = randf_range(6.0, 15.0); act_out(["idle_cold", "idle_look", "idle_kick"][randi() % 3])
-	elif _shot != null and _shot.name.begins_with("idle_") and (go > 0.05 or low + mg + wv + ch + pk + wi + la > 0.05): _shot_cut = true
+	elif _shot != null and (_shot.name.begins_with("idle_") or _shot.name.begins_with("reach")) and (go > 0.05 or low + mg + wv + ch + pk + wi + la > 0.05): _shot_cut = true
 	if _shot != null:
 		_shot_t += dt; _shot_k = move_toward(_shot_k, 0.0 if _shot_cut else 1.0, dt / (0.07 if not _shot.name.begins_with("idle_") else 0.18)); var k := _shot_k * smoothstep(_shot.secs, _shot.secs - minf(0.12, _shot.secs * 0.35), _shot_t); var q := _shot_t / _shot.secs
 		var top := k * (1.0 - 0.9 * busy) if _shot.name in ["land", "duck", "point"] else k

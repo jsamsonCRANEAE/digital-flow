@@ -9,6 +9,8 @@ const BODY := Vector2i(0, 7); const HEAD := Vector2i(7, 11); const ARM_L := Vect
 const KID_ORDER := ["y", "x", "z", "bx", "by", "bz", "sq", "hx", "hy", "hz", "hyo", "al", "aly", "alz", "als", "ar", "ary", "arz", "ars", "ll", "lly", "llz", "lr", "lry", "lrz"]
 # and in Biscuit's
 enum { DY, DBX, DBY, DBZ, DSQ, DHX, DHY, DHZ, DHYO, FL, FLY, FR, FRY, BL, BLY, BR, BRY, TX, TZ, EL, ER, DOG }
+## The cat has the same bones as Biscuit, and more tail: TC and TS bend it up and sideways, BK shuts the eyes.
+enum { TC = DOG, TS, BK, CAT }
 const DOG_ORDER := ["y", "bx", "by", "bz", "sq", "hx", "hy", "hz", "hyo", "fl", "fly", "fr", "fry", "bl", "bly", "br", "bry", "tx", "tz", "el", "er"]
 
 class Clip:
@@ -29,12 +31,12 @@ class Pose:
 		var d := c.d
 		for ch in range(part.x, mini(part.y, c.w)): var a := d[i + ch]; v[ch] = lerpf(v[ch], a + (d[j + ch] - a) * f, k)
 
-static var kid := {}; static var dog := {}
+static var kid := {}; static var dog := {}; static var cat := {}
 
 static func read(path := "res://baked/moves.json") -> bool:
 	var o: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not o is Dictionary: push_error("no motion data"); return false
-	kid = _set_of(o.kid, KID_ORDER); dog = _set_of(o.dog, DOG_ORDER); return true
+	kid = _set_of(o.kid, KID_ORDER); dog = _set_of(o.dog, DOG_ORDER); cat = _set_of(o.cat, DOG_ORDER + ["tc", "ts", "bk"]); return true
 
 static func _set_of(o: Dictionary, order: Array) -> Dictionary:
 	var out := {}; var from: Array = o.channels; var ix := []

@@ -348,6 +348,16 @@ func show_friends(back: Callable) -> void:
 		var c := VBoxContainer.new(); c.add_theme_constant_override("separation", -2); v.add_child(c); c.add_child(label(n.kname, 20, (n.look.coat as Color).darkened(0.18), 700))
 		for q: Array in [[G.friends.note(n.kname), INK], ["" if G.friends.wants(n.kname) == "" else Friends.STORY[n.kname][G.friends.heard(n.kname) - 1].ask, SKY.darkened(0.1)]]:
 			if q[0] != "": var l := label(q[0], 18, q[1], 500); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 560; c.add_child(l)
+	if G.cat.met: # and somebody else who lives here
+		var c := VBoxContainer.new(); c.add_theme_constant_override("separation", -2); v.add_child(c); c.add_child(label(Friends._cap(G.cat.called()), 20, Cat.FUR, 700)); c.add_child(label(G.cat.note(), 18, INK, 500))
+	if G.cat.trust > 1: v.add_child(button("Name the cat" if G.cat.title == "" else "Another name for %s" % G.cat.title, func() -> void: show_names(func() -> void: show_friends(back)), false, 18))
 	var b := button("Back", back, true); v.add_child(b); _back = back; _focus(b)
+## Everybody has a name for the cat. You decide.
+func show_names(back: Callable) -> void:
+	var v := _open("names", Control.PRESET_CENTER, Vector2.ZERO, 460); v.add_child(label("What is the cat called?", 30, ROSE, 700)); var first: Button; var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 12); g.add_theme_constant_override("v_separation", 10); v.add_child(g)
+	for n: String in Cat.CALLS.values() + Cat.OWN:
+		var by: Variant = Cat.CALLS.find_key(n); var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 0); c.size_flags_horizontal = Control.SIZE_EXPAND_FILL; g.add_child(c)
+		var b := button(n, func() -> void: G.cat.christen(n); back.call()); c.add_child(b); c.add_child(label("says %s" % by if by else "says nobody yet", 15, MUTE.darkened(0.1), 500)); if first == null: first = b
+	var z := button("Let me think about it", back, true); v.add_child(z); _back = back; _focus(first)
 
 func back() -> void: if _menu_name not in ["", "title", "pause"] and _back.is_valid(): _back.call()

@@ -137,20 +137,28 @@ func swing_to(k: Kid) -> void:
 		for q: float in [1.6, 2.4, 3.2, 4.0]: if _cam_hit(position + Vector3.UP * 1.28 + back * q): free = false
 		if free: break
 		s = -s
-	_swing = 1.6
+	_swing = 1.6; _swing_k = 4.0; _swing_p = NAN
+var _swing_k := 4.0; var _swing_p := NAN
+## The same for the cat, who is small and sits at your feet or on your lap. Touch the camera and it is yours again.
+func look_in(y: float, pitch: float, secs: float, k: float) -> void: _swing_to = y; _swing_p = pitch; _swing = secs; _swing_k = k
+func clear_view(y: float, pitch: float) -> bool:
+	var back := Basis(Vector3.UP, y) * Basis(Vector3.RIGHT, pitch) * Vector3(0, 0, 1)
+	return [1.0, 1.7, 2.4, 2.9].all(func(q: float) -> bool: var p := position + Vector3.UP * 1.1 + back * q; return not _cam_hit(p) and G.world.ground(p.x, p.z) + 0.3 < p.y)
 func _camera(dt: float) -> void:
 	var seated := mode == "sit"
-	if _swing > 0.0: _swing -= dt; cam_yaw = G.damp_ang(cam_yaw, _swing_to, 4.0, dt); cam_pitch = G.damp(cam_pitch, clampf(cam_pitch, -0.30, -0.06), 4.0, dt)
+	if _swing > 0.0: _swing -= dt; cam_yaw = G.damp_ang(cam_yaw, _swing_to, _swing_k, dt); cam_pitch = G.damp(cam_pitch, clampf(cam_pitch, -0.30, -0.06) if is_nan(_swing_p) else _swing_p, _swing_k, dt)
 	var want := 4.1 if mode != "sled" else 5.2
 	if charge >= 0.0: want = 2.9
 	elif mode == "roll": want = 4.7
-	elif seated: want = 5.0
+	elif seated: want = 5.0 if lap == 0 else 2.9
+	elif G.cat and mode == "free" and (G.cat.pet > 0.0 or G.cat.act == "here" and vel.length() < 0.6 and G.flat(G.cat.position - position).length() < 1.3): want = 2.9
 	elif crouch: want = 3.4
 	var eye_h := 1.28 if not crouch else 0.98
-	if seated or mode == "sled": eye_h = 1.0
+	if seated or mode == "sled": eye_h = 1.0 if lap == 0 else 0.86
+	if want == 2.9 and mode == "free" and charge < 0.0: eye_h = 0.72      # down where the cat is
 	if mode == "angel": eye_h = 0.5; want = 3.6
 	_side = G.damp(_side, 0.62 if charge >= 0.0 else (0.0 if seated or mode in ["sled", "angel"] else 0.38), 7.0, dt)
-	if seated and idle > 5.0: cam_yaw += dt * 0.05; cam_pitch = G.damp(cam_pitch, -0.14, 0.4, dt)
+	if seated and idle > 5.0 and lap == 0: cam_yaw += dt * 0.05; cam_pitch = G.damp(cam_pitch, -0.14, 0.4, dt)
 	if mode == "angel": cam_pitch = G.damp(cam_pitch, -1.0, 2.0, dt)
 	var b := Basis(Vector3.UP, cam_yaw) * Basis(Vector3.RIGHT, cam_pitch)
 	var tgt := shown() + Vector3.UP * eye_h

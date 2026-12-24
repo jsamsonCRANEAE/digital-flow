@@ -63,6 +63,7 @@ func _process(dt: float) -> void:
 		if q.mode == "angel": S.append([b + Vector3(0, 0.12 + up, 0), 0.22, c]); n += 1; continue
 		var hy := q.height_now(); S.append([b + Vector3(0, hy * 0.36 + up, 0), 0.23 * q.size, c]); S.append([b + Vector3(0, hy * 0.80 + up, 0), 0.24 * q.size, h]); n += 2
 	if G.dog: S.append([G.dog.position + Vector3(0, 0.27, 0), 0.2, Color("d9a066")]); n += 1
+	if G.cat: S.append([G.cat.position + Vector3(0, 0.17, 0), 0.14, Cat.FUR]); n += 1
 	if G.player and not G.player.roll.is_empty(): S.append([G.player.roll.node.position, G.player.roll.r, G.SNOW]); n += 1
 	for p in G.builds.piles if G.builds else []:
 		if n >= 18: break

@@ -27,7 +27,7 @@ const POOL := [
 	["snowman", "snowman", "Build a snowman", 1, "make"], ["bigball", "bigball", "Roll the biggest snowball you can", 1, "make"], ["fort", "wall", "Build a fort out of snow walls", 3, "make"], ["family", "angel", "Make a family of snow angels", 3, "make"],
 	["fight", "fight", "Play a snowball fight", 1, "play"], ["bonk", "bonk", "Bonk three different friends", 3, "play"], ["ding", "ding", "Ring the bell with a snowball", 1, "play"], ["bigpine", "bigpine", "Hit the big pine with a snowball", 1, "play"], ["hiss", "hiss", "Make the campfire go psssh", 1, "play"], ["trees", "trees", "Shake snow off pines with snowballs", 5, "play"],
 	["sled", "sled", "Sled down Big Hill", 1, "roam"], ["skate", "skate", "Skate a while on the pond", 1, "roam"], ["glide", "skate", "Skate a long, long way", 4, "roam"], ["view", "view", "See the view from the top of Big Hill", 1, "roam"], ["bench", "bench", "Find the quiet bench past the pines", 1, "roam"],
-	["hello", "hello", "Say hello to all five friends", 5, "friends"], ["fetch", "fetch", "Throw snowballs for Biscuit", 3, "friends"], ["dog", "dog", "Pet Biscuit", 1, "friends"],
+	["hello", "hello", "Say hello to all five friends", 5, "friends"], ["fetch", "fetch", "Throw snowballs for Biscuit", 3, "friends"], ["dog", "dog", "Pet Biscuit", 1, "friends"], ["cat", "cat", "Let the cat come to you", 1, "friends"],
 ]
 const PARTS := ["calm", "make", "play", "roam", "friends"]
 const ENOUGH := 3
@@ -112,6 +112,10 @@ static func _most(d: Dictionary) -> String:
 	return o
 static func _times(x: float) -> String: return "once" if x < 1.5 else ("twice" if x < 2.5 else "%d times" % roundi(x))
 
+func note(s: String) -> void:
+	if not log.has("heard"): log.heard = []
+	log.heard.append(s)
+
 func page() -> Dictionary:
 	var did: Array = []
 	if n == 1: for t: Array in Main.TASKS: if G.main.is_done(t[0]): did.append(t[1])
@@ -120,6 +124,9 @@ func page() -> Dictionary:
 
 func story() -> Array:
 	var o: Array = log.get("heard", []).duplicate()
+	var did: Dictionary = log.get("did", {}); var it := G.cat.title if G.cat.title != "" else "the cat"
+	if did.has("lap"): o.append("%s fell asleep on my lap. I didn't dare move." % Friends._cap(it))
+	elif did.has("cat"): o.append("%s let me pet it." % Friends._cap(it))
 	if found: o.append(GIFTS[gift] % log.get("trinket", "something small") if gift == "tracks" else GIFTS[gift])
 	if log.has("fight"): var f: Array = log.fight; o.append("%s, %d to %d." % ["The Mittens won the snowball fight" if f[0] > f[1] else ("The Snowcaps won the snowball fight" if f[1] > f[0] else "The snowball fight was a tie"), maxi(f[0], f[1]), mini(f[0], f[1])])
 	if log.has("by"): var w := _most(log.by); o.append("Bonked %s %s." % [w, _times(log.by[w])])
