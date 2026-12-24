@@ -108,6 +108,7 @@ private:
 
 class LofiEngine {
 public:
+    RockmanVoice& rockmanVoice() { return rock.voice; }      // for tests/render; set before prepare()
     // Block meters for the UI, linear peak values.
     float inPeak = 0, outPeak = 0, grDb = 0;
 

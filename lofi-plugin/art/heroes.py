@@ -394,8 +394,8 @@ def bow(n):
         keep(tube([(-13, y, zb + rnd.uniform(-0.006, 0.012)), (13, y, zb + rnd.uniform(-0.006, 0.012))], 0.0048, hair, res=1), g)
     keep(tube([(-13, -0.02, zb + 0.80), (-4, -0.02, zb + 0.40), (4, -0.02, zb + 0.40), (13, -0.02, zb + 0.80)], 0.105, stick), g)
     for k in range(9):       # silver wrap gives the stick visible motion
-        keep(lathe([(0.112, -0.03), (0.125, 0), (0.112, 0.03)], steel, 32), g)
-        o = g.children[-1]
+        o = lathe([(0.112, -0.03), (0.125, 0), (0.112, 0.03)], steel, 32)
+        keep(o, g)
         o.location, o.rotation_euler = (-1.6 + 0.10 * k, -0.02, zb + 0.40), (0, math.pi / 2, 0)
     dust = mat("dust", "#ffe6c0", rough=0.9, emit=("#ffcf96", 0.6))
     motes = []

@@ -35,13 +35,13 @@ constexpr ParamDef kParams[kParamCount] = {
     {"rockOn", "Rockman On", Kind::Toggle, 0, 1, 0},
     {"mode", "Rockman Mode", Kind::Mode, 0, 2, 1},
     {"drop", "Baritone Drop", Kind::Semis, 0, 12, 5},
-    {"sustain", "Sustain", Kind::Percent, 0, 100, 55},
-    {"drive", "Drive", Kind::Percent, 0, 100, 45},
-    {"tone", "Tone", Kind::Percent, 0, 100, 50},
-    {"overtones", "Overtones", Kind::Percent, 0, 100, 40},
+    {"sustain", "Sustain", Kind::Percent, 0, 100, 75},
+    {"drive", "Drive", Kind::Percent, 0, 100, 55},
+    {"tone", "Tone", Kind::Percent, 0, 100, 60},
+    {"overtones", "Overtones", Kind::Percent, 0, 100, 45},
     {"bowed", "Bowed Pad", Kind::Percent, 0, 100, 0},
-    {"chorus", "Chorus", Kind::Percent, 0, 100, 50},
-    {"space", "Space", Kind::Percent, 0, 100, 30},
+    {"chorus", "Chorus", Kind::Percent, 0, 100, 5},
+    {"space", "Space", Kind::Percent, 0, 100, 10},
     {"mix", "Rockman Mix", Kind::Percent, 0, 100, 100},
     {"bypass", "Bypass", Kind::Toggle, 0, 1, 0},
     {"meterIn", "Input Level", Kind::Meter, 0, 2, 0},
@@ -51,17 +51,20 @@ constexpr ParamDef kParams[kParamCount] = {
 
 struct Preset { const char* name; float v[kPresetParams]; };
 
-// The first six match the original web app; the rest use the Rockman chain.
+// The first six match the original web app; the rest use the Rockman chain. The four named
+// after songs were set by measuring against those songs (see the README).
 constexpr Preset kPresets[] = {
     //                    LPon  LP     Ph Won  W   Ron  R   WFon WF  Von  V   Tape  Out | Rk Md Drop Sus Drv Ton Ovr Bow Cho Spc Mix
-    {"Classic Lofi",     {1, 3000,  0, 1, 40, 1, 25, 1, 20, 1, 20,   0,     0,   0, 1, 5, 55, 45, 50, 40,  0, 50, 30, 100}},
-    {"Study Beats",      {1, 4500,  0, 1, 20, 1, 15, 0, 10, 1, 10,   0,     0,   0, 1, 5, 55, 45, 50, 40,  0, 50, 30, 100}},
-    {"Rainy Day",        {1, 2000,  0, 1, 55, 1, 40, 1, 14, 1, 38,  -0.53f, 0,   0, 1, 5, 55, 45, 50, 40,  0, 50, 30, 100}},
-    {"Old Radio",        {1, 2500,  1, 1, 65, 1,  8, 1, 35, 1, 32,   0,     0,   0, 1, 5, 55, 45, 50, 40,  0, 50, 30, 100}},
-    {"Vinyl",            {1, 5500,  0, 1, 30, 0, 18, 1, 14, 1, 45,   0,     0,   0, 1, 5, 55, 45, 50, 40,  0, 50, 30, 100}},
-    {"Clean",            {0, 15000, 0, 0,  0, 0,  0, 0,  0, 0,  0,   0,     0,   0, 1, 0, 55, 45, 50, 40,  0, 50, 30, 100}},
-    {"Rockman Edge",     {0, 6000,  0, 1, 15, 0, 20, 1, 12, 0, 10,   0,     0,   1, 1, 5, 55, 45, 50, 45,  0, 50, 30, 100}},
-    {"Baritone Clean",   {0, 7000,  0, 1, 10, 0, 20, 1, 10, 0, 10,   0,     0,   1, 0, 5, 60, 25, 55, 50,  0, 60, 25, 100}},
+    {"Classic Lofi",     {1, 3000,  0, 1, 40, 1, 25, 1, 20, 1, 20,   0,     0,   0, 1, 5, 75, 55, 60, 45,  0,  5, 10, 100}},
+    {"Study Beats",      {1, 4500,  0, 1, 20, 1, 15, 0, 10, 1, 10,   0,     0,   0, 1, 5, 75, 55, 60, 45,  0,  5, 10, 100}},
+    {"Rainy Day",        {1, 2000,  0, 1, 55, 1, 40, 1, 14, 1, 38,  -0.53f, 0,   0, 1, 5, 75, 55, 60, 45,  0,  5, 10, 100}},
+    {"Old Radio",        {1, 2500,  1, 1, 65, 1,  8, 1, 35, 1, 32,   0,     0,   0, 1, 5, 75, 55, 60, 45,  0,  5, 10, 100}},
+    {"Vinyl",            {1, 5500,  0, 1, 30, 0, 18, 1, 14, 1, 45,   0,     0,   0, 1, 5, 75, 55, 60, 45,  0,  5, 10, 100}},
+    {"Clean",            {0, 15000, 0, 0,  0, 0,  0, 0,  0, 0,  0,   0,     0,   0, 1, 0, 75, 55, 60, 45,  0,  5, 10, 100}},
+    {"ROCKMAN Riff",     {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 1, 5, 75, 55, 60, 45,  0,  5, 10, 100}},
+    {"Dream Police",     {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 0, 5, 85, 45, 60, 30,  0, 50, 50, 100}},
+    {"Lonely Fight",     {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 0, 5, 80,  5, 45, 60,  0,  0, 15, 100}},
+    {"You Got It",       {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 0, 5, 65,  5, 50, 40,  0, 75, 45, 100}},
     {"Blown Preamp",     {1, 5200,  0, 1, 25, 0, 20, 1, 16, 0, 10,   0,     0,   1, 1, 7, 65, 85, 45, 35,  0, 35, 35, 100}},
     {"Dream Lead",       {0, 6000,  0, 1, 15, 1, 12, 1, 14, 0, 10,   0,     0,   1, 2, 5, 70, 40, 45, 60, 15, 60, 45, 100}},
     {"Bowed Pad",        {0, 6000,  0, 1, 12, 1, 25, 1, 14, 0, 10,   0,     0,   1, 0, 5, 65, 30, 50, 45, 80, 55, 45, 100}},

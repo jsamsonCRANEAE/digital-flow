@@ -117,6 +117,8 @@ protected:
     // ------------------------------------------------------------ animation clock
     void uiIdle() override {
         const double t = nowSec();
+        if (drawStart > 0) { drawCost = std::min(t - drawStart, 0.25); drawEnd = t; drawStart = 0; }
+        if (drawCost > 0.025 && t - drawEnd < drawCost * 0.7) return;   // slow or missing GPU: leave the host some time
         const float dt = float(std::min(t - last, 0.1));
         if (dt < 0.010f) return;
         last = t;
@@ -220,6 +222,7 @@ protected:
 
     // ------------------------------------------------------------ drawing
     void onNanoDisplay() override {
+        drawStart = nowSec();
         const float s = scale();
         NanoVG::scale(s, s);
         drawImage(panel, 0, 0, layout::W, layout::H, 1.f);
@@ -252,6 +255,7 @@ private:
     float power = 0, rockLamp = 0, level = 0, inLevel = 0, flash = 0;
     float caption = 0, menuFade = 0;
     char capTitle[32] = "", capValue[32] = "";
+    double drawStart = 0, drawEnd = 0, drawCost = 0;
     double last = 0, lastTouch = -100, lastPress = 0, clock = 0;
     int dragging = -1, lastKnob = -1, hoverKnob = -1, hoverBtn = -1, hoverRow = -1;
     float dragNorm = 0, dragX = 0, dragY = 0, pendingScale = 0;

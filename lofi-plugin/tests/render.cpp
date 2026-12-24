@@ -47,10 +47,10 @@ int main(int argc, char** argv) {
     p.warmthOn = p.roomOn = p.wowOn = p.vinylOn = true;
     p.warmth = get("warmth", 0); p.room = get("room", 0); p.wow = get("wow", 0); p.vinyl = get("vinyl", 0);
     p.tapeSemis = get("tape", 0); p.outputDb = get("out", 0); p.bypass = get("bypass", 0) > 0;
-    p.rock.on = get("rock", 0) > 0; p.rock.mode = int(get("mode", 1)); p.rock.drop = get("drop", 5);
-    p.rock.sustain = get("sustain", .55f); p.rock.drive = get("drive", .45f); p.rock.tone = get("tone", .5f);
-    p.rock.overtones = get("over", .4f); p.rock.bowed = get("bowed", 0); p.rock.chorus = get("chorus", .5f);
-    p.rock.space = get("space", .3f); p.rock.mix = get("mix", 1);
+    p.rock.on = get("rock", 0) > 0; p.rock.mode = int(get("mode", 1)); p.rock.drop = get("drop", p.rock.drop);
+    p.rock.sustain = get("sustain", p.rock.sustain); p.rock.drive = get("drive", p.rock.drive); p.rock.tone = get("tone", p.rock.tone);
+    p.rock.overtones = get("over", p.rock.overtones); p.rock.bowed = get("bowed", p.rock.bowed); p.rock.chorus = get("chorus", p.rock.chorus);
+    p.rock.space = get("space", p.rock.space); p.rock.mix = get("mix", p.rock.mix);
     if (a.count("preset")) {                        // factory preset instead of single settings
         float v[kParamCount] = {};
         const int n = std::max(0, std::min(int(kPresetCount) - 1, int(a["preset"])));
@@ -58,7 +58,12 @@ int main(int argc, char** argv) {
         p = toEngine(v);
         std::printf("%-16s ", kPresets[n].name);
     }
-    LofiEngine e; e.setParams(p); e.prepare(sr);
+    LofiEngine e;
+    RockmanVoice& w = e.rockmanVoice();             // v.name=value overrides a voicing constant
+    for (auto& [k, dst] : std::map<std::string, float*>{{"flat", &w.flat}, {"pick", &w.pick}, {"body", &w.body}, {"darkLo", &w.darkLo}, {"darkHi", &w.darkHi},
+             {"darkMs", &w.darkMs}, {"pluck", &w.pluck}, {"low", &w.low}, {"lowMid", &w.lowMid}, {"mid", &w.mid}, {"high", &w.high}, {"push", &w.push}, {"hold", &w.hold}})
+        *dst = get(("v." + k).c_str(), *dst);
+    e.setParams(p); e.prepare(sr);
     const size_t tail = size_t(get("tail", 1) * sr); l.resize(l.size() + tail); r.resize(l.size());
     std::vector<float> ol(l.size()), orr(l.size());
     const uint32_t bs = uint32_t(get("block", 256));
