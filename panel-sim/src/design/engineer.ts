@@ -208,7 +208,7 @@ export function engineer(n: Need, t: number): Engineered {
       if (isClick) { b.w(18, 'BU', plus.take(), `${id}:A1`); b.w(18, 'BU', `${id}:A2`, s); } else { b.w(18, 'BU', s, `${id}:A1`); b.w(18, 'WH/BU', `${id}:A2`, zero.take()); }
     } else b.w(18, 'BU', at(v.id).t.a, `${d}:K`);
     b.w(18, 'BU', `${d}:K2`, pi); b.w(18, 'WH/BU', zero.take(), `${d}:A`);
-    b.dev(v.id, i.rest === 'no' ? 'valve-no' : 'valve-nc', v.name, { coilW: i.watts }); b.w(18, 'BU', po, `${v.id}:1`); b.w(18, 'WH/BU', `${v.id}:2`, zero.take());
+    b.dev(v.id, i.rest === 'air' ? 'valve-air' : i.rest === 'no' ? 'valve-no' : 'valve-nc', v.name, { coilW: i.watts }); b.w(18, 'BU', po, `${v.id}:1`); b.w(18, 'WH/BU', `${v.id}:2`, zero.take());
   });
   const slimWhy = (v: PointU[]) => v.length && P.list.push({ key: 'slim', role: 'Valve driver', serves: v.map(x => x.name).join(', '), devs: b.devs.filter(d => d.part === 'ssr-slim').map(d => d.id), part: 'ssr-slim', why: 'These valves draw more than a controller output should switch, so each gets a small DC solid state relay.', options: [], mine: false, best: '' }); slimWhy(slimValves);
 

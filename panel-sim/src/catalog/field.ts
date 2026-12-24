@@ -43,6 +43,11 @@ export const FIELD_PARTS: PartDef[] = [
     note: `Flow coefficient Cv 4.3. It is worked by the line pressure, so it needs at least ${pMin} psi across it to move, and takes 150 psi at most. The sheet gives 38 to 150 ms to respond without saying which way, so the middle is used both ways. Coil inductance, pull-in and drop-out are typical.`,
   })),
   part({
+    id: 'valve-air', mfr: 'NITRA', mpn: 'AVS-5211-24D', name: 'Air valve for a cylinder, 5-port 2-position, spring return, 24 VDC 3 W', cat: 'Loads', vendor: 'AutomationDirect', model: 'valve', mount: 'field', look: 'valve', size: [22, 117.1, 66.7],
+    terms: row(['1', '2'], 11, 40, 26, 'up', { awg: [22, 16], maxWires: 1 }), p: { coil: 'dc', coilV: 24, coilW: 3, coilTau: 0.015, tOn: 50, tOff: 50, pick: 0.7, drop: 0.12, no: false, cv: 0.78, pMin: 20, pMax: 115, air: true }, tMax: 60, prov: 'datasheet', src: CUT('AVS-5211-24D'),
+    note: 'Sends air to one end of a cylinder and lets it out of the other. Without power a spring puts it back. Flow coefficient Cv 0.78, 20 to 115 psi. Check it is still sold: its cut sheet is from June 2026, but the current family sheet leaves it out and marks its 1/4 in sister as retired. The 50 ms is that sister\'s "min response". The size was read off the drawing. Coil inductance, pull-in and drop-out are typical.',
+  }),
+  part({
     id: 'load-24', mfr: 'Generic', mpn: 'Panel load, 24 VDC 12 W', name: 'Generic 24 VDC load (HMI, switch, camera)', cat: 'Loads', vendor: '-', model: 'load', mount: 'din', look: 'box', size: [50, 90, 60],
     terms: row(['+', '-'], 14, -38, 4, 'down', T), p: { volts: 24, wattsIn: 12, polarised: true }, tMax: 50, prov: 'typical', note: 'Stands for whatever else hangs on 24 V. Set its watts to match. As a real example, the C-more EA9-RHMI is 12 W, 42.5 x 135 x 109.5 mm on a DIN rail, and good to 50 °C.',
   }),

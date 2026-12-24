@@ -16,6 +16,8 @@ export abstract class Model {
   temp = 25;
   /** degC per W to ambient and thermal time constant in s. */
   rth = 2; tau = 300;
+  /** What a machine's physics says this sensor sees. Used in place of the simple process model when it is set. */
+  sense: number | null = null;
   protected brs: Branch[] = [];
   constructor(readonly sim: Sim, readonly dev: Dev, readonly part: PartDef) {
     this.p = { ...part.p, ...dev.props };

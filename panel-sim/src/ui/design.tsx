@@ -24,7 +24,7 @@ function ItemRow({ i, n, set, remove }: { i: Item; n: Need; set: (p: Partial<Ite
     {i.k === 'heater' && <>{num('watts', 'Power, W', i.watts, 100, 12000)}<Field l="Voltage" id={id('volts')}><Sel id={id('volts')} v={i.volts} set={v => set({ volts: v })} opts={S.heat.map(h => [h, `${h} V`])} /></Field>{num('sp', 'Setpoint, °C', i.sp, 30, 600)}{num('limit', 'High limit, °C', i.limit, 40, 800)}</>}
     {(i.k === 'heater' || i.k === 'temp') && <Field l="Sensor" id={id('sensor')}><Sel id={id('sensor')} v={i.sensor} set={v => set({ sensor: v })} opts={[['tc', 'Thermocouple K'], ['rtd', 'Pt100 RTD']]} /></Field>}
     {(i.k === 'valve' || i.k === 'load') && num('watts', 'Power each, W', i.watts, 1, 200)}
-    {i.k === 'valve' && <Field l="Without power" id={id('rest')}><Sel id={id('rest')} v={i.rest} set={v => set({ rest: v })} opts={[['nc', 'Closed'], ['no', 'Open']]} /></Field>}
+    {i.k === 'valve' && <Field l="Kind" id={id('rest')}><Sel id={id('rest')} v={i.rest} set={v => set({ rest: v, ...(v === 'air' ? { watts: 3 } : i.rest === 'air' ? { watts: 9 } : {}) })} opts={[['nc', 'Water, shut without power'], ['no', 'Water, open without power'], ['air', 'Air, moves a cylinder']]} /></Field>}
     {i.k === 'prox' && <Field l="Output" id={id('out')}><Sel id={id('out')} v={i.out} set={v => set({ out: v })} opts={[['pnp', 'PNP (sourcing)'], ['npn', 'NPN (sinking)']]} /></Field>}
     {i.k === 'xmtr' && <>{num('lo', 'Reads at 4 mA', i.lo, -1e5, 1e5)}{num('hi', 'Reads at 20 mA', i.hi, -1e5, 1e6)}<Field l="Unit" id={id('unit')}><Txt id={id('unit')} v={i.unit} set={v => set({ unit: v })} w={78} /></Field></>}
   </div></fieldset>;

@@ -28,7 +28,7 @@ function spec(d: Dev, p: PartDef): string | null {
   switch (p.model) {
     case 'motor': return `Three-phase motor, ${q.hp} hp, ${q.volts} V, ${q.fla} A full load`;
     case 'heater': return `Heater, ${q.wattsIn} W at ${q.volts} V`;
-    case 'valve': return `${p.id === 'valve-no' ? 'Normally open' : 'Normally closed'} solenoid valve, 24 VDC, ${q.coilW} W coil`;
+    case 'valve': return p.p.air ? `Air valve, 5-port 2-position, spring return, 24 VDC, ${q.coilW} W coil` : `${p.id === 'valve-no' ? 'Normally open' : 'Normally closed'} solenoid valve, 24 VDC, ${q.coilW} W coil`;
     case 'xmtr': return `Two-wire transmitter, 4 to 20 mA, ${q.lo ?? 0} to ${q.hi ?? 100} ${q.unit ?? ''}`.trim();
     case 'procsw': return `High-limit switch, opens at ${q.trip} °C`;
     case 'load': return `${d.desc ?? 'Device'}, 24 VDC, ${q.wattsIn} W`;

@@ -3,7 +3,7 @@ export type SupplyId = '120' | '208' | '480';
 export type Item =
   | { k: 'heater'; id: number; name: string; watts: number; volts: number; sensor: 'tc' | 'rtd'; sp: number; limit: number }
   | { k: 'motor'; id: number; name: string; hp: number }
-  | { k: 'valve'; id: number; name: string; watts: number; rest: 'nc' | 'no'; qty: number }
+  | { k: 'valve'; id: number; name: string; watts: number; rest: 'nc' | 'no' | 'air'; qty: number }
   | { k: 'load'; id: number; name: string; watts: number; qty: number }
   | { k: 'prox'; id: number; name: string; out: 'pnp' | 'npn'; qty: number }
   | { k: 'switch'; id: number; name: string; qty: number }

@@ -47,8 +47,8 @@ export class StepRunner {
 export const newSim = (pr: Project, wireLen?: (w: Wire) => number, dt = 0.001) => new Sim(pr, getPart, { dt, wireLen });
 const breathe = () => new Promise<void>(r => setTimeout(r));
 
-export async function runTest(pr: Project, t: TestDef, o: { wireLen?: (w: Wire) => number; dt?: number; onProgress?: (i: number) => void } = {}): Promise<TestResult> {
-  const sim = newSim(pr, o.wireLen, o.dt), r = new StepRunner(sim, t.steps), t0 = Date.now();
+export async function runTest(pr: Project, t: TestDef, o: { wireLen?: (w: Wire) => number; dt?: number; onProgress?: (i: number) => void; /** Joins machines to the simulation before it starts. */ prepare?: (s: Sim) => void } = {}): Promise<TestResult> {
+  const sim = newSim(pr, o.wireLen, o.dt); o.prepare?.(sim); const r = new StepRunner(sim, t.steps), t0 = Date.now();
   let last = Date.now();
   while (!r.done && sim.t < 3600) {
     sim.step(); r.tick();

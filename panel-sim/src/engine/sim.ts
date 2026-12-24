@@ -15,11 +15,12 @@ const KINDS: Record<string, new (s: Sim, d: any, p: PartDef) => Model> = {
 };
 
 export class Proc {
+  /** Set when a machine's physics works out the value. */ ext = false;
   v: number; q = 0; fill = 0; vent = 0; pump = 0; peak: number; extra = 0;
   constructor(readonly d: ProcDef, amb: number) { this.v = d.p.v0 ?? (d.kind === 'thermal' ? amb : 0); this.peak = this.v; }
   step(dt: number, amb: number) {
     const p = this.d.p;
-    if (this.d.kind === 'thermal') this.v += ((this.q - p.ua * (this.v - amb)) / p.c) * dt;
+    if (this.ext) { /* the machine sets it */ } else if (this.d.kind === 'thermal') this.v += ((this.q - p.ua * (this.v - amb)) / p.c) * dt;
     else if (this.d.kind === 'pressure') this.v += (p.kf * this.fill * Math.max(0, p.supply - this.v) - (p.kv * this.vent + (p.leak ?? 0)) * this.v) * dt;
     else this.v = Math.max(0, Math.min(p.max ?? 100, this.v + (p.rate * this.pump - p.drain * Math.sqrt(Math.max(0, this.v) / 100)) * dt));
     this.peak = Math.max(this.peak, this.v);
@@ -49,6 +50,8 @@ export class Sim {
   private lastLog = new Map<string, number>();
   readonly enc: PartDef;
   private list: Model[] = [];
+  /** Machines run by the Modelica engine. See src/phys/rig.ts. */
+  rigs = new Map<string, { tick(dt: number): void; out: Record<string, number> }>();
 
   constructor(public project: Project, readonly catalog: (id: string) => PartDef, opt: SimOptions = {}) {
     this.dt = opt.dt ?? 0.001;
@@ -126,6 +129,7 @@ export class Sim {
     this.pEnc = p;
     const e = this.enc.p;
     this.tEnc += ((p - (this.project.fit?.k ?? e.k) * e.area * (this.tEnc - this.ambient)) / e.heatCap) * dt * this.thermalSpeed;
+    for (const r of this.rigs.values()) r.tick(dt);
     for (const x of this.procs.values()) x.step(dt, this.ambient);
     const vc = this.net.Vdc[this.chassis], va = Math.hypot(this.net.Vr[this.chassis], this.net.Vi[this.chassis]);
     if (va > 30 || Math.abs(vc) > 60) this.log('error', `Shock hazard: the enclosure is at ${Math.max(va, Math.abs(vc)).toFixed(0)} V to earth`, undefined, 'shock');
@@ -183,6 +187,7 @@ export class Sim {
         case 'dead': return +!!mdl().dead;
         case 'tag': return this.ctrl(s).tags.get(String(a[1])) ?? NaN;
         case 'proc': { const p = this.procs.get(s); if (!p) throw new Error(`No process ${s}`); return p.v; }
+        case 'rig': { const v = this.rigs.get(s)?.out[String(a[1])]; if (v === undefined) throw new Error(`No machine ${s} with "${a[1]}", or its physics is not running`); return v; }
       }
       throw new Error(`Unknown function ${f}`);
     },

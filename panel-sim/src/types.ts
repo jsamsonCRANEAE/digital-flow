@@ -79,6 +79,9 @@ export interface ProcDef {
   p: Record<string, number>;
 }
 
+/** One machine: which kind, its figures in the units shown on screen, and which of the panel's parts it is joined to. */
+export interface RigDef { id: string; name: string; kind: 'conveyor' | 'pump' | 'cylinder' | 'vessel' | 'block'; p: Record<string, number>; on: Record<string, string> }
+
 /* ---- PLC ladder ---- */
 export type LNode =
   | { k: 'ser' | 'par'; c: LNode[] }
@@ -151,6 +154,8 @@ export interface Project {
   devs: Dev[];
   wires: Wire[];
   procs: ProcDef[];
+  /** Machines worked out by the Modelica engine, when it is loaded, in place of the simple models above. */
+  rigs?: RigDef[];
   ladder: Record<string, Rung[]>;
   diagrams: Record<string, Diagram[]>;
   tests: TestDef[];

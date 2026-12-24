@@ -431,7 +431,7 @@ export class ProcSwitch extends Model {
   c: Contact; tripped = false;
   constructor(...a: ConstructorParameters<typeof Model>) { super(...a); this.c = new Contact(this, this.br('1', '2'), this.p.ct ?? 'nc', { amps: this.p.amps ?? 10 }); }
   override pre() {
-    const v = this.sim.procs.get(this.p.proc)?.v ?? 25;
+    const v = this.sense ?? this.sim.procs.get(this.p.proc)?.v ?? 25;
     if (v >= this.p.trip) { if (!this.tripped) this.log('warn', `Limit switch opened at ${v.toFixed(0)}`, 'trip'); this.tripped = true; }
     else if (!this.p.manual && v < this.p.trip - (this.p.hyst ?? 5)) this.tripped = false;
     this.c.drive(this.tripped);
@@ -575,7 +575,7 @@ export class Heater extends Model {
   override post() {
     this.watts = this.b.watts;
     const pr = this.sim.procs.get(this.p.proc);
-    if (pr) { pr.q += this.watts; this.temp = pr.v + this.watts * (this.p.sheath ?? 0.06); }
+    if (pr) { pr.q += this.watts; this.temp = this.sense ?? pr.v + this.watts * (this.p.sheath ?? 0.06); }
     if (this.temp > (this.p.tBurn ?? 760)) this.kill('burnt', `Heater sheath reached ${this.temp.toFixed(0)} °C and burnt out`);
   }
   get energised() { return this.watts > 0.05 * this.p.wattsIn; }
@@ -586,6 +586,7 @@ export class Heater extends Model {
 /** Three-phase induction motor: per-phase equivalent circuit, torque from sequence voltages. */
 export class Motor extends Model {
   ph: Branch[]; w = 0; private star: number; dir = 1;
+  /** Set when a machine's physics works out the speed. The motor then only makes torque. */ shaft: { w: number } | null = null; private v1 = 0; private v2 = 0;
   private z: { r1: number; x1: number; r2: number; x2: number; xm: number }; private ws: number;
   constructor(...a: ConstructorParameters<typeof Model>) {
     super(...a);
@@ -598,7 +599,7 @@ export class Motor extends Model {
     this.tau = 900;
   }
   private zin(s: number) {
-    const { r1, x1, r2, x2, xm } = this.z, a = r2 / Math.max(Math.abs(s), 1e-3);
+    const { r1, x1, r2, x2, xm } = this.z, a = r2 / Math.max(Math.abs(s), 1e-7);
     // (a + jx2) || jxm
     const d = a * a + (x2 + xm) ** 2, zr = (a * xm * xm) / d, zi = (xm * (a * a + x2 * (x2 + xm))) / d;
     return { r: r1 + zr, x: x1 + zi, rag: zr };
@@ -618,21 +619,24 @@ export class Motor extends Model {
       (A.vr + (-0.5 * B.vr - s * h * B.vi) + (-0.5 * C.vr + s * h * C.vi)) / 3,
       (A.vi + (-0.5 * B.vi + s * h * B.vr) + (-0.5 * C.vi - s * h * C.vr)) / 3];
     const v1 = Math.hypot(...(rot(1) as [number, number])), v2 = Math.hypot(...(rot(-1) as [number, number]));
-    const torque = (v: number, s: number) => { const z = this.zin(s); return ((3 * v * v) / (z.r * z.r + z.x * z.x)) * z.rag / this.ws; };
-    const sF = 1 - this.w / this.ws, sR = 1 + this.w / this.ws;
-    const te = this.dead ? 0 : Math.sign(sF || 1) * torque(v1, sF) - Math.sign(sR || 1) * torque(v2, sR);
+    this.v1 = v1; this.v2 = v2; const te = this.torque(this.w);
     const wr = this.ws * 0.965, tr = (this.p.hp * 746) / wr, x = this.w / wr;
     const jam = this.fault === 'jam';
     const tl = jam ? 0 : tr * (this.p.load ?? 0.7) * (0.15 * Math.tanh(x * 20) + 0.85 * x * Math.abs(x));
     const J = this.p.inertia ?? (tr * 0.35) / wr;
-    this.w = jam ? 0 : this.w + ((te - tl) / J) * dt;
-    if (Math.abs(this.w) < 0.5 && Math.abs(te) < 0.01 * tr) this.w = 0;
+    this.w = this.shaft ? this.shaft.w : jam ? 0 : this.w + ((te - tl) / J) * dt;
+    if (!this.shaft && Math.abs(this.w) < 0.5 && Math.abs(te) < 0.01 * tr) this.w = 0;
     this.dir = Math.sign(this.w) || this.dir;
     const pin = this.ph.reduce((s, b) => s + b.watts, 0);
     this.watts = Math.max(0, pin - te * this.w);
     this.rth = 100 / (this.p.hp * 746 * 0.25); this.heat(dt);
     if (this.temp > 200) this.kill('burnt', `Winding passed 200 °C: motor burnt out (${this.amps.toFixed(1)} A, ${this.p.fla} A nameplate)`);
     const pr = this.sim.procs.get(this.p.proc); if (pr) pr.pump += Math.max(0, this.w / wr);
+  }
+  /** Shaft torque at any speed, with the voltage it has now. */
+  torque(w: number) {
+    if (this.dead || this.fault === 'open') return 0; const part = (v: number, s: number) => { const z = this.zin(s); return (Math.sign(s || 1) * ((3 * v * v) / (z.r * z.r + z.x * z.x)) * z.rag) / this.ws; };
+    return part(this.v1, 1 - w / this.ws) - part(this.v2, 1 + w / this.ws);
   }
   get amps() { return Math.max(...this.ph.map(b => b.irms)); }
   get energised() { return this.amps > 0.1 * this.p.fla; }
@@ -661,7 +665,7 @@ export class Valve extends Model {
 
 /** A probe takes time to warm through. `tau` is how long it takes to follow 63 % of a step, from its sheet. */
 class Probe extends Model {
-  protected feel(dt: number) { const v = this.sim.procs.get(this.p.proc)?.v ?? this.sim.ambient; this.temp = this.sim.t < 0.05 || !this.p.tau ? v : this.temp + (v - this.temp) * (1 - Math.exp(-dt / this.p.tau)); return this.temp; }
+  protected feel(dt: number) { const v = this.sense ?? this.sim.procs.get(this.p.proc)?.v ?? this.sim.ambient; this.temp = this.sim.t < 0.05 || !this.p.tau ? v : this.temp + (v - this.temp) * (1 - Math.exp(-dt / this.p.tau)); return this.temp; }
   override get state() { return { t: this.temp }; }
 }
 
@@ -694,7 +698,7 @@ export class Xmtr extends Model {
     this.b.yr = 1e-7;
   }
   override pre() {
-    const v = this.sim.procs.get(this.p.proc)?.v ?? 0;
+    const v = this.sense ?? this.sim.procs.get(this.p.proc)?.v ?? 0;
     this.ma = this.fault === 'low' ? 3.5 : this.fault === 'high' ? 21.5 : Math.max(3.8, Math.min(20.5, 4 + (16 * (v - this.p.lo)) / (this.p.hi - this.p.lo)));
     if (this.fault === 'open') this.b.open(); else this.set();
   }
