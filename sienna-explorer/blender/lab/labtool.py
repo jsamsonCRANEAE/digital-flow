@@ -15,6 +15,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent)]
 import numpy as np
 import kit
 from geo import arrays, corner_normals, U
+from materials import MATS
 from manifold3d import CrossSection as CS, OpType
 
 NOT = {'kit', 'labtool', 'export', 'films'}
@@ -227,6 +228,9 @@ def check(args):
             for m, mt in kit.geo_of(p['id']):
                 if m.status().name != 'NoError' or m.is_empty():
                     print('  EMPTY OR BROKEN', p['id'], mt)
+                    bad += 1
+                if mt not in MATS:                                                  # the export would stop at it
+                    print(f"  NO SUCH FINISH {mt} on {p['id']}: take one from materials.py")
                     bad += 1
             v, why = bits(p['id']), getattr(sys.modules.get(p['mod']), 'APART', {}).get(p['id'])
             if len(v) > 1 and why:
