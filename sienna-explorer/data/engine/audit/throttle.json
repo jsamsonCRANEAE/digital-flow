@@ -1,10 +1,10 @@
 {
  "id": "throttle",
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "pieces": [
   {
    "id": "throttle_body",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Bore",
@@ -36,22 +36,40 @@
     {
      "what": "Metal beside the two upper bolt holes, at the top edge",
      "book": "enough to carry the whole bolt head, about 9 mm from the middle of the hole",
-     "measured": "0.9 mm of metal; the edge lies 5.3 mm from the middle of the hole",
+     "measured": "10.1 mm from the middle of the hole at all four corners",
      "unit": "",
-     "ok": false,
-     "src": "RM915E 10-18, picture A60482 (Camry) shows metal all round both bolts; the size follows from the bolt head",
+     "ok": true,
+     "src": "RM915E 10-18, picture A60482 (Camry) shows metal all round both bolts; the size follows from the bolt head. Fit only: model part against model part, no outside scale",
      "class": "derived"
+    },
+    {
+     "what": "Bolts and nuts rest on metal all round",
+     "book": "all four",
+     "measured": "all four",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Middle of the bore over the seat of the plenum’s lower flange",
+     "book": "46 to 61 (+/-15) on the 2002 Camry",
+     "measured": 65,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "NCF209E EG-63. Scale and viewpoint from the four holes of the lower flange, whose places rest on RM915E 14-203 (scaled on the printed 105.5 mm between cylinders). The van has another throttle, so this is only a neighbor’s size"
     }
    ],
-   "shape": "To correct: the upper edge of the model’s flange is cut off so close to the two bolt holes that the bolt heads hang over it, which cannot be so. No Toyota picture of the van’s throttle was found. Square flange with four corner fastenings, round inlet and coolant pipes below agree in kind with the Camry body. The Camry body has a motor and is laid out differently: there the shaft sits closer to the plenum.",
+   "shape": "Square flange with four corner fastenings and metal all round them, round inlet and coolant pipes below, in kind as on the Camry body. No Toyota picture of the van’s cable throttle was found. The Camry body has a motor, and its flange is turned about 35 to 40 degrees toward the front (NCF209E EG-63); whether the van’s is turned too is not known.",
    "eye": [
     "Bore 59 mm",
     "All outer shapes",
     "Idle valve tower on top",
     "Place of the coolant and vacuum pipes"
    ],
-   "fix": "Round the two upper corners the way the lower two are, with metal to about 9 mm round each hole. Idle valve and its seat must stay clear of it.",
-   "sign": "1575849/6631037/-69740/-44839/-2/44812/40805/64202"
+   "fix": "",
+   "sign": "1770791/6915990/-69776/-45653/-2/45656/46206/64202"
   },
   {
    "id": "throttle_gasket",
@@ -82,7 +100,7 @@
     "That the van uses the same gasket shape"
    ],
    "fix": "",
-   "sign": "22709/908864/-43500/-43500/-700/43500/48000/0"
+   "sign": "24395/976590/-44500/-44500/-700/44500/49000/0"
   },
   {
    "id": "throttle_bolt",
@@ -118,14 +136,14 @@
     {
      "what": "Flange covers the hole and rests on its seat",
      "book": "all round",
-     "measured": "open over a quarter, the body ends there",
+     "measured": "all round",
      "unit": "",
-     "ok": false,
+     "ok": true,
      "src": "Fit only: model part against model part, no outside scale",
      "class": "derived"
     }
    ],
-   "shape": "Two long flange bolts at the top, as Toyota draws them for the Camry. Now hangs over the upper edge of the throttle body; that is a fault of the body, not of the bolt.",
+   "shape": "Two long flange bolts at the top, as Toyota draws them for the Camry.",
    "eye": [
     "M8",
     "Length 50 mm"
@@ -202,7 +220,7 @@
     "Length"
    ],
    "fix": "",
-   "sign": "17047/146693/-4000/-4000/-15000/4000/4000/27000"
+   "sign": "17255/148222/-4000/-4000/-15000/4000/4000/27000"
   },
   {
    "id": "cable_bracket",
@@ -718,6 +736,7 @@
   "Corner fastenings: measure from the middle of one bolt to the middle of the other at the top. The model now has 71 mm, worked out from Toyota’s Camry gasket and a guessed bore.",
   "A real drum or body has a second stop at full throttle. The model has one by eye; where it sits on the van is not known.",
   "Number of idle valve screws, and whether the valve sits on top or below.",
-  "To settle it in the van’s own manual (RM954U): Volume 2, Sequential Multiport Fuel Injection, “Throttle body” and “Idle air control valve”: components pictures, torques and number of screws. These are the most useful pages to save, because nothing on hand shows this throttle."
+  "To settle it in the van’s own manual (RM954U): Volume 2, Sequential Multiport Fuel Injection, “Throttle body” and “Idle air control valve”: components pictures, torques and number of screws. These are the most useful pages to save, because nothing on hand shows this throttle.",
+  "Direction and height: the throttle moved 47 mm up with the plenum. The height is good to about 15 mm. Whether its mouth points straight to the driver’s side, as in the model, or partly to the front, as on the 2002 Camry, one photo from above with the cover off would show."
  ]
 }

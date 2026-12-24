@@ -1,10 +1,10 @@
 {
  "id": "ps_pump",
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "pieces": [
   {
    "id": "ps_nut",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Tightening torque",
@@ -17,29 +17,38 @@
     },
     {
      "what": "Hexagon, compared with the pulley across",
-     "book": "0.163 to 0.167",
-     "measured": "0.147",
+     "book": "0.163 to 0.167 (+/-0.008)",
+     "measured": "0.170",
      "unit": "times",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 14-141 (A62382) and 51-24 (F41567); compared inside each drawing, so no scale is needed. With a pulley of 110 to 115 mm that is a 19 mm hexagon"
+    },
+    {
+     "what": "Hexagon across the flats",
+     "book": "19 (+/-1)",
+     "measured": 19.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
     }
    ],
-   "shape": "Flange nut on the end of the shaft, as drawn, but one size too small.",
+   "shape": "Flange nut on the end of the shaft, as drawn.",
    "eye": [
     "Thread"
    ],
-   "fix": "Use a 19 mm hexagon, and move it out with the pulley.",
-   "sign": "21762/195026/-13000/-13000/-2/13000/13000/10000"
+   "fix": "",
+   "sign": "27332/201232/-13000/-13000/-2/13000/13000/10000"
   },
   {
    "id": "ps_pulley",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Belt track, across",
      "book": "102 to 112",
-     "measured": 106.2,
+     "measured": 105.0,
      "unit": "mm",
      "class": "drawing",
      "ok": true,
@@ -48,10 +57,10 @@
     {
      "what": "Rims, across",
      "book": "both alike, 106 to 115",
-     "measured": "116.0 behind and 109.6 in front",
+     "measured": "111.6 behind and in front",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
     },
     {
@@ -66,19 +75,19 @@
     {
      "what": "Gap between the pulley and the front of the housing",
      "book": "5.9 to 6.4 mm in front of it",
-     "measured": "1.8 mm behind it",
+     "measured": "about 6 mm in front of it",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
     },
     {
      "what": "Width of the rim",
      "book": "16 to 18",
-     "measured": 18.4,
+     "measured": 17.0,
      "unit": "mm",
      "class": "drawing",
-     "ok": null,
+     "ok": true,
      "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
     },
     {
@@ -89,18 +98,36 @@
      "class": "drawing",
      "ok": true,
      "src": "RM915E 14-141, picture A62382; compared inside the drawing, so no scale is needed"
+    },
+    {
+     "what": "Collar behind it: across, and long",
+     "book": "28 and 4",
+     "measured": "28 and 4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    },
+    {
+     "what": "Belt line against the crank pulley",
+     "book": "unchanged",
+     "measured": "the same as before within 0.1 mm",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "A flat wheel with four grooves and four holes, as drawn. But it sits as on Toyota’s other pump, whose pulley reaches back over the housing. On this pump it stands clear of the housing, with a short collar behind it.",
+   "shape": "A flat wheel with four grooves, four holes and a short collar behind it, standing clear of the housing: it lies on Toyota’s lines in the side view.",
    "eye": [
     "Shape of the web"
    ],
-   "fix": "Move the pulley about 8 mm away from the pump, so that its rear rim stands 6 mm in front of the housing, and give both rims the same width across, about 110 to 112 mm. Add a collar of about 28 mm across and 4 mm long behind it. The rim should be about 17 mm wide. The belt line must stay where it is, so housing and brackets move back by about 7 mm.",
-   "sign": "561897/3573350/-58000/-58000/56900/58000/58000/76000"
+   "fix": "",
+   "sign": "489838/3391748/-55800/-55800/61800/55800/55800/82400"
   },
   {
    "id": "ps_shaft",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Play in the bushing",
@@ -123,20 +150,20 @@
     {
      "what": "End of shaft and nut in front of the housing",
      "book": "32 to 35",
-     "measured": 27.8,
+     "measured": "34.3 and 33.3",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
     }
    ],
-   "shape": "Smooth in the bushing, fine teeth at both ends, thread for the nut and a groove for the snap ring, as drawn. It ends too short for a pulley that stands clear of the housing.",
+   "shape": "Smooth in the bushing, fine teeth at both ends, thread for the nut and a groove for the snap ring, as drawn.",
    "eye": [
     "Teeth",
     "Thread"
    ],
-   "fix": "Lengthen the front end by about 6 mm, so that it still ends level with the nut.",
-   "sign": "182701/638172/-8730/-8730/-18500/8730/8730/86502"
+   "fix": "",
+   "sign": "197072/674887/-8730/-8730/-18500/8730/8730/93001"
   },
   {
    "id": "ps_seal",
@@ -157,7 +184,7 @@
     "All sizes"
    ],
    "fix": "",
-   "sign": "26725/490574/-17500/-17500/51000/17500/17500/58600"
+   "sign": "26717/491670/-17500/-17500/51000/17500/17500/58600"
   },
   {
    "id": "ps_front_bolt",
@@ -217,7 +244,7 @@
      "measured": 4.0,
      "unit": "mm",
      "class": "drawing",
-     "ok": true,
+     "ok": null,
      "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
     }
    ],
@@ -227,7 +254,7 @@
     "Thickness of the eye"
    ],
    "fix": "",
-   "sign": "323777/1363754/-92646/-71684/27695/74148/14755/46706"
+   "sign": "279711/1418132/-92648/-71681/27693/74148/14755/71899"
   },
   {
    "id": "ps_bushing",
@@ -252,7 +279,7 @@
   },
   {
    "id": "ps_front",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Height over the joint",
@@ -302,10 +329,10 @@
     {
      "what": "Hole for the bolt of the suction port",
      "book": "on the side away from the pressure port",
-     "measured": "on the side of the pressure port",
+     "measured": "on the side away from the pressure port",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 51-15 and 51-17 (picture F41598)"
     },
     {
@@ -323,8 +350,8 @@
     "Course of the passages",
     "Outer ribs"
    ],
-   "fix": "Move the bolt hole of the suction port to the other side of the port.",
-   "sign": "1683014/4851329/-45901/-50334/-2/49351/51500/58700"
+   "fix": "",
+   "sign": "1682887/4847464/-45901/-50334/-1/49351/51500/58700"
   },
   {
    "id": "ps_pin",
@@ -479,15 +506,15 @@
   },
   {
    "id": "ps_oring_large",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Middle of the ring against the middle of its groove",
      "book": 0,
-     "measured": 1.2,
+     "measured": 0.0,
      "unit": "mm",
      "class": "derived",
-     "ok": false,
+     "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
@@ -495,8 +522,8 @@
    "eye": [
     "Size"
    ],
-   "fix": "Lower the ring by 1.18 mm, half its own thickness.",
-   "sign": "7139/125333/-28380/-28380/-19200/28380/28380/-16840"
+   "fix": "",
+   "sign": "7139/125333/-28380/-28380/-20380/28380/28380/-18020"
   },
   {
    "id": "ps_wave",
@@ -522,15 +549,15 @@
   },
   {
    "id": "ps_oring_small",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Middle of the ring against the middle of its groove",
      "book": 0,
-     "measured": 0.95,
+     "measured": 0.0,
      "unit": "mm",
      "class": "derived",
-     "ok": false,
+     "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
@@ -538,8 +565,8 @@
    "eye": [
     "Size"
    ],
-   "fix": "Lower the ring by 0.95 mm, half its own thickness.",
-   "sign": "1628/35531/-10550/-10550/-27850/10550/10550/-25950"
+   "fix": "",
+   "sign": "1628/35531/-10550/-10550/-28800/10550/10550/-26900"
   },
   {
    "id": "ps_gasket",
@@ -554,25 +581,25 @@
   },
   {
    "id": "ps_rear",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Depth from the joint to the rear bracket",
      "book": "37 to 40.8",
-     "measured": 35.0,
+     "measured": 37.9,
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
     }
    ],
-   "shape": "Cup with bolt bosses and a tower for the second long bolt, as drawn, but too shallow.",
+   "shape": "Cup with bolt bosses and a tower for the second long bolt, as drawn.",
    "eye": [
     "Outer ribs",
     "Inside"
    ],
-   "fix": "Make it about 38 mm deep; the rear bracket, its nuts and the long bolts move with it.",
-   "sign": "837563/3177241/-49578/-49160/-34850/49578/44497/-399"
+   "fix": "",
+   "sign": "956647/3276124/-49572/-49171/-37850/49572/44499/-398"
   },
   {
    "id": "ps_housing_bolt",
@@ -635,8 +662,17 @@
      "measured": 4.0,
      "unit": "mm",
      "class": "drawing",
-     "ok": true,
+     "ok": null,
      "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    },
+    {
+     "what": "Room to the hot rear exhaust manifold",
+     "book": "clear of it",
+     "measured": 1.05,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale. The room was made by thinning a rib of the manifold that no picture shows"
     }
    ],
    "shape": "Narrow plate with welded nuts, as drawn. Toyota’s nuts have a thin flange; the model’s do not.",
@@ -645,7 +681,7 @@
     "Nuts"
    ],
    "fix": "",
-   "sign": "145621/1017769/-50981/-44281/-47001/74981/11991/-35000"
+   "sign": "142457/1025180/-50980/-40460/-50001/73677/11987/-31996"
   },
   {
    "id": "ps_long_bolt",
@@ -684,7 +720,7 @@
     "Thread and length"
    ],
    "fix": "",
-   "sign": "78813/399003/-10900/-10900/-81502/10900/10900/8681"
+   "sign": "81131/408389/-10900/-10900/-84502/10900/10900/8681"
   },
   {
    "id": "ps_switch",
@@ -718,7 +754,7 @@
   },
   {
    "id": "ps_hose_bolt",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Tightening torque",
@@ -732,10 +768,10 @@
     {
      "what": "Hexagon across the flats",
      "book": "24 to 26",
-     "measured": 21.0,
+     "measured": 24.0,
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
     }
    ],
@@ -745,8 +781,8 @@
     "Length",
     "Bores inside"
    ],
-   "fix": "Make the hexagon 24 mm across the flats.",
-   "sign": "65389/443023/-11810/-12124/-30001/11810/12124/10001"
+   "fix": "",
+   "sign": "76044/464241/-12000/-13856/-30001/12000/13856/10001"
   },
   {
    "id": "ps_hose_gasket",
@@ -771,33 +807,33 @@
   },
   {
    "id": "ps_hose_end",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Ring across",
      "book": "31 to 34",
-     "measured": 30.0,
+     "measured": 32.0,
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
     },
     {
      "what": "Stop that rests on the front bracket",
      "book": "a bent strip behind the bracket",
-     "measured": "only a small block on the ring, 30 mm away from the bracket",
+     "measured": "a bent strip that touches the back of the bracket",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 51-24: the hose stopper must touch the front bracket; picture F41567"
     }
    ],
-   "shape": "Ring and pipe lie as Toyota draws them. The bent stop is missing, though it is what Toyota’s picture is about.",
+   "shape": "Ring, pipe and bent stop lie as Toyota draws them.",
    "eye": [
     "Pipe behind the ring"
    ],
-   "fix": "Make the ring about 32 mm across. Add the stop: a strip 2 to 3 mm thick from the lower edge of the ring, bent down so that about 13 mm of it lies flat against the back of the front bracket.",
-   "sign": "95785/618478/-15000/-66703/70400/15000/15000/90144"
+   "fix": "",
+   "sign": "116266/701224/-29192/-65059/62500/18766/15997/90126"
   },
   {
    "id": "ps_union",
@@ -836,12 +872,12 @@
    "sizes": [
     {
      "what": "Middle of the ring against the middle of its groove",
-     "book": 0,
-     "measured": 0.3,
-     "unit": "mm",
+     "book": "pressed between union and housing",
+     "measured": "0.16 mm of air on the housing side",
+     "unit": "",
      "class": "derived",
      "ok": null,
-     "src": "Fit only: model part against model part, no outside scale"
+     "src": "Fit only: model part against model part, no outside scale. The room is 2.1 mm high and the ring 1.76; too little to see, but a ring drawn 2.1 to 2.3 mm high would seal"
     }
    ],
    "shape": "Thin ring under the hexagon of the union.",
@@ -849,7 +885,7 @@
     "Size"
    ],
    "fix": "",
-   "sign": "1965/41777/-11900/-11900/45000/11900/11900/46760"
+   "sign": "1965/41777/-11900/-11900/44800/11900/11900/46560"
   },
   {
    "id": "ps_valve",
@@ -940,7 +976,7 @@
   },
   {
    "id": "ps_suction_bolt",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Tightening torque",
@@ -954,10 +990,10 @@
     {
      "what": "Side of the port on which it sits",
      "book": "away from the pressure port",
-     "measured": "toward the pressure port",
+     "measured": "away from the pressure port",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 51-15 and 51-17 (picture F41598)"
     }
    ],
@@ -965,29 +1001,29 @@
    "eye": [
     "Thread and length"
    ],
-   "fix": "Put it on the other side of the suction port.",
+   "fix": "",
    "sign": "9979/88909/-7100/-7100/-16002/7100/7100/6200"
   },
   {
    "id": "ps_suction",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Direction of the pipe",
      "book": "nearly the same way as the pressure port, 20 to 30 degrees off it",
-     "measured": "63 degrees off it",
+     "measured": "27 degrees off it",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 51-17 (picture F41598) and 51-24 (picture F41567)"
     },
     {
      "what": "Middle of the pipe’s mouth, over the shaft",
      "book": "72 to 78",
-     "measured": 92.7,
+     "measured": 74.1,
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
     },
     {
@@ -1002,31 +1038,40 @@
     {
      "what": "Block, across",
      "book": "24 to 26.4",
-     "measured": 23.6,
+     "measured": 24.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    },
+    {
+     "what": "Middle of the pipe’s mouth, in front of the joint",
+     "book": "24 (+/-1.5)",
+     "measured": 23.0,
      "unit": "mm",
      "class": "drawing",
      "ok": true,
      "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
     }
    ],
-   "shape": "Block with pipe and one-bolt flange, as drawn, but the pipe points the wrong way and the flange ear is on the wrong side.",
+   "shape": "Block, pipe and one-bolt flange lie on Toyota’s lines in the side view.",
    "eye": [
     "Length of the pipe"
    ],
-   "fix": "Turn the pipe so that it runs nearly the same way as the pressure port, about 25 degrees off it, a little outward and a little toward the pulley. The middle of its mouth should be about 75 mm over the shaft and 24 mm in front of the joint. Put the flange ear with its bolt on the side away from the pressure port. The top of the block should be about 74 mm from the shaft; now it is 78.",
-   "sign": "158353/846776/-14152/-24771/-9800/28100/14152/47023"
+   "fix": "",
+   "sign": "139772/796169/-28100/-18660/-9800/36070/14200/31775"
   },
   {
    "id": "ps_oring_suction",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Middle of the ring against the middle of its groove",
      "book": 0,
-     "measured": 1.0,
+     "measured": 0.0,
      "unit": "mm",
      "class": "derived",
-     "ok": false,
+     "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
@@ -1034,8 +1079,8 @@
    "eye": [
     "Size"
    ],
-   "fix": "Lower the ring by 1.0 mm, half its own thickness.",
-   "sign": "1464/30364/-8800/-8800/-5700/8800/8800/-3700"
+   "fix": "",
+   "sign": "1464/30364/-8800/-8800/-6700/8800/8800/-4700"
   }
  ],
  "steps": [
@@ -1050,7 +1095,8 @@
   "WHICH PUMP. Toyota shows two for this engine. Parts lists give the one with a nut on the pulley for this van; a look at the middle of the pulley settles it.",
   "Pulley across the rims: 106 to 115 mm from Toyota’s drawings. A caliper on the real one would settle it, and with it the scale of the whole pump.",
   "Place on the engine: 244 mm from the crankshaft in the model. The listed belt of 880 mm and the two belt tracks as Toyota draws them give 245 to 255 mm. In Toyota’s picture of the fitted pump the two sides of the belt run almost parallel, which does not suit those two pulleys; the picture is probably simplified.",
-  "The rear bracket cuts into the rear exhaust manifold by about 120 cubic mm. The places of both parts are only good to several millimeters, and the pump still moves; look again then.",
-  "The inside (cam ring, side plate, passages) is by eye. It works, but no Toyota size was found for it."
+  "The inside (cam ring, side plate, passages) is by eye. It works, but no Toyota size was found for it.",
+  "Room between the rear bracket and the rear exhaust manifold: 1 mm in the model. Both places are only good to several millimeters, so the real gap is not known.",
+  "Two sizes at the edge of the reading: front bracket about 2 mm further from the pulley than drawn, and both brackets 4.0 mm thick where the drawing gives 4.2 to 5."
  ]
 }

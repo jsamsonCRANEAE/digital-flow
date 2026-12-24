@@ -70,6 +70,17 @@
    "src": "RM915E 14-152, 14-141"
   },
   {
+   "id": "pump_plate",
+   "name": "Slotted plate of the pump",
+   "toyota": "",
+   "qty": 1,
+   "sizes": [],
+   "material": "pressed steel",
+   "about": "The lock bolt of the pump slides in its slot, so the pump can be swung to set the belt.",
+   "look": "Flat plate with a long curved slot, a folded edge and one round hole at its foot.",
+   "src": "RM915E 14-168, 14-155"
+  },
+  {
    "id": "gen_bracket_1",
    "name": "Alternator bracket No. 1",
    "toyota": "Generator bracket No. 1",
@@ -167,6 +178,17 @@
    "about": "Hold the wide end of the bar.",
    "look": "Flange nuts.",
    "src": "RM915E 14-151, 14-168"
+  },
+  {
+   "id": "adjusting_bar_bolt_b",
+   "name": "Adjusting bar bolt B",
+   "toyota": "Bolt B",
+   "qty": 1,
+   "sizes": [],
+   "material": "steel",
+   "about": "Ties the front end of the bar to the adjusting bar bracket.",
+   "look": "Short flange bolt.",
+   "src": "RM915E 14-151, 14-168, 14-141"
   },
   {
    "id": "adjusting_bar_bolt_c",
@@ -545,6 +567,7 @@
    "do": "Undo 2 bolts and 2 nuts and take off the adjusting bar",
    "pieces": [
     "adjusting_bar_nut",
+    "adjusting_bar_bolt_b",
     "adjusting_bar_bolt_c",
     "adjusting_bar",
     "adjusting_screw",
@@ -575,6 +598,16 @@
    "tool": "socket",
    "care": "",
    "src": "RM915E 14-163"
+  },
+  {
+   "do": "Undo bolt C of the lower mount and take off the slotted plate of the pump",
+   "pieces": [
+    "mount_lower_bolt_c",
+    "pump_plate"
+   ],
+   "tool": "socket",
+   "care": "That bolt C of the lower mount holds the plate is read from the drawings; the text does not say it",
+   "src": "RM915E 14-168, 17-19"
   },
   {
    "do": "Undo the drive shaft bearing bracket",
@@ -639,11 +672,10 @@
    "src": "RM915E 17-19"
   },
   {
-   "do": "Undo 4 bolts and 1 nut and take off the lower mount bracket",
+   "do": "Undo 3 bolts and 1 nut and take off the lower mount bracket (bolt C came out with the slotted plate)",
    "pieces": [
     "mount_lower_bolt_a",
     "mount_lower_nut_b",
-    "mount_lower_bolt_c",
     "mount_bracket_lower"
    ],
    "tool": "socket",
@@ -657,14 +689,13 @@
    "pieces": [
     "mount_bracket_lower",
     "mount_lower_bolt_a",
-    "mount_lower_nut_b",
-    "mount_lower_bolt_c"
+    "mount_lower_nut_b"
    ],
    "tool": "torque wrench",
    "torque": {
     "nm": 54
    },
-   "care": "Bolts A and nut B 54, bolt C 43",
+   "care": "Three bolts A and nut B 54. Bolt C comes with the slotted plate",
    "src": "RM915E 17-19"
   },
   {
@@ -748,6 +779,19 @@
    "src": "RM915E 14-166"
   },
   {
+   "do": "Stand the slotted plate of the pump on the lower mount and fit bolt C",
+   "pieces": [
+    "pump_plate",
+    "mount_lower_bolt_c"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 43
+   },
+   "care": "That bolt C of the lower mount holds the plate is read from the drawings; the text does not say it",
+   "src": "RM915E 14-168, 17-19"
+  },
+  {
    "do": "Fit the power steering pump loosely with 2 bolts",
    "pieces": [
     "pump_bolt_a",
@@ -793,13 +837,14 @@
     "adjusting_screw",
     "adjusting_block",
     "adjusting_bar_nut",
+    "adjusting_bar_bolt_b",
     "adjusting_bar_bolt_c"
    ],
    "tool": "torque wrench",
    "torque": {
     "nm": 43
    },
-   "care": "Two nuts A 43, small bolt C 8.0",
+   "care": "Two nuts A 43, bolt B 18, small bolt C 8.0",
    "src": "RM915E 14-168"
   },
   {
@@ -976,6 +1021,7 @@
   "Adjusting bar bracket nut: 26 N·m on 14-168, 25 on 55-47.",
   "Via search: 2003 Sienna belt numbers seen are 90080-91088 and 90080-91147. Gates K060374 is listed for the 1998-2000 Sienna alternator belt. Rib counts and lengths were not confirmed.",
   "Via search: Sienna mounts use other numbers than the Camry (12361-0A070 front, 12371-0A020 rear, 12362-0A020 side) and the set has four mounts. The rubber mount drawn here is the Camry one.",
-  "Drive shaft bearing bracket: shown for the Camry; not confirmed for the Sienna."
+  "Drive shaft bearing bracket: shown for the Camry; not confirmed for the Sienna.",
+  "Slotted plate of the pump: drawn on RM915E 14-168 and 14-155 but without a name in the text. Its thickness is not published."
  ]
 }

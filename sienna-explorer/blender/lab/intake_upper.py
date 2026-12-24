@@ -149,7 +149,7 @@ SLIDE = [V(0, .115, 0)]
 L('acis_frame', 'Flap valve frame', 'intake_upper', [(r1.simplify(4e-5), 'alu_rough'), (b1.simplify(4e-5), 'machined')], [TA], out=OUTA(.130), via=SLIDE, fits='acis_seal acis_adjuster', book='acis_valve',
   fn='Slides into a slot in the wall between the two chambers. Its hole joins them when the flap is open, and its plate closes the end of the plenum.', note='Frame with a round flap, cover plate with four fastenings, bosses and an adjusting screw follow Toyota’s drawing (NCF209E EG-63). Sizes by eye.')
 gk = off(outline(SQ), .0088) - off(outline([(a * (HH - RC), b * (HW - RC)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]), RC - WT + .0004) - CS.batch_boolean([CS.circle(.0034, 24).translate(list(q)) for q in SQ], m3.OpType.Add)
-L('acis_gasket', 'Flap valve gasket', 'intake_upper', [(gk.extrude(GA).translate([0, 0, -GA]), 'gasket')], [TA], out=OUTA(.018), fn='Seals the flap valve against the plenum. Always fitted new.', note='Thin frame, as RM915E 13-4 shows. Size by eye.')
+L('acis_gasket', 'Flap valve gasket', 'intake_upper', [(gk.extrude(GA).translate([0, 0, -GA]), 'gasket')], [TA], out=OUTA(.018), fits='plenum acis_frame', fn='Seals the flap valve against the plenum. Always fitted new.', note='Thin frame, as RM915E 13-4 shows. Size by eye.')
 OPEN = math.radians(90)                                                             # at rest the flap stands open
 RO = np.array([[math.cos(OPEN), -math.sin(OPEN), 0], [math.sin(OPEN), math.cos(OPEN), 0], [0, 0, 1]])
 TS = TA @ xf((0, 0, 0), RO)                                                         # turns with the shaft: x square to the flap
@@ -381,7 +381,7 @@ def moves(say=print):
     lids = [put(turn([(.0030, TH + .0040), (.0060, TH + .0040), (.0060, TH + .0050), (.0030, TH + .0050)], n=40), TA), cyl((TX_, TY_ - .0010, TZ_), (TX_, TY_ + .0010, TZ_), BR + .0040, n=48), cyl((BOO[0] + .0050, *BOO[1:]), (BOO[0] + .0070, *BOO[1:]), .0110, n=24), cyl(V(*PCV) + DP * .0035, V(*PCV) + DP * .0060, .0100, n=24), cyl((SMALL[0] + .0030, *SMALL[1:]), (SMALL[0] + .0060, *SMALL[1:]), .0055, n=20)]
     bb = np.array(U(man).bounding_box())
     lo, hi = np.array([bb[0] - .002, bb[1] - .002, Z0 + 5e-5]), bb[3:] + .002
-    plug = put(cyl((0, 0, -.0050), (0, 0, .0050), FR + .0006, n=80), TA @ flat_((0, 0, FC)))
+    plug = put(cyl((0, 0, -.0050), (0, 0, .0050), FR + .0010, n=80), TA @ flat_((0, 0, FC)))
     throat = box((CX, -.0075, CZ), (.2, .0020, .2))                                 # a lid across the way in, where the wall between the chambers begins
     at = lambda n: TOPC(n) + V(0, 0, Z0 + .0040)
     r_ = rooms(U(man, lids), lo, hi)
@@ -392,6 +392,7 @@ def moves(say=print):
         bad.append('the plenum leaks')
     paste = taper(.0011) - taper(-.0030) - put(HOLE(FR + .0020), TA)                   # the sealant Toyota has put on the edges of the frame, where it slides into its slot (RM915E 13-4)
     paste += U([box((CX + s * (FW + HW - WT) / 2, Y1 + GA / 2 - .0002, CZ), (HW - WT - FW + .0024, GA + .0006, DV + .0010)) for s in (-1, 1)])      # and where it ends, between the wall and the plate, as thick as the gasket
+    paste += box((CX, Y1 - FL - .0003, CZ), (2 * FN_, .0040, DV + .0010))              # and across its front end, where it meets the wall
     r_ = rooms(U(man, lids, plug, throat, paste), lo, hi)
     way_ = {n: r_.of(at(n)) for n in TOPY}
     if not way_[1] == way_[3] == way_[5] != way_[2] == way_[4] == way_[6]:

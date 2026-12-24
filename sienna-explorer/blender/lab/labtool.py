@@ -166,7 +166,7 @@ def held(id, T, around):
     z0, z1 = own.bounding_box()[2], own.bounding_box()[5]
     box = CS.square([d + .004] * 2, True).extrude(z1 - z0).translate([0, 0, z0])
     near = [q for m, W in around if not (q := kit.put(m, np.linalg.inv(T) @ W) ^ box).is_empty()]
-    good = thin = 0
+    good = thin = lip = 0                                      # lip: open at the side since the last slice that was closed all round
     n = max(6, round((z1 - z0) / .001))
     for z in z0 + (np.arange(n) + .5) * (z1 - z0) / n:
         me = own.slice(float(z))
@@ -177,9 +177,11 @@ def held(id, T, around):
         if part(c, inner) > .3:
             if male and part(c, wall) < .9:
                 thin += (z1 - z0) / n
+                lip += (z1 - z0) / n
             else:
                 good += (z1 - z0) / n
-    return good * 1000, thin * 1000
+                lip = 0
+    return good * 1000, (thin - lip if lip < .6 * d else thin) * 1000      # a hole that enters a sloping face is open at the lower side of its mouth
 
 
 def loose(a):

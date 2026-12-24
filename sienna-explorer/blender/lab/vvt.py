@@ -11,7 +11,7 @@ asm('vvt', 'Valve timing oil valves and sensors', 'On each head: a valve that se
 G = HF[1] @ GEAR_AT(1, -1)
 Z1, Z2, Z3 = .0190, .0390, .0432                               # end of the gear, of the oil chambers, and of the housing
 RC, RD, RH_, RV = .0381, .0445, .0213, .0238                   # chamber, outside of the drum, ends of the vane hub, hub in the chambers
-WALL, ARM_ = 20, 25                                            # half the angle of the housing's three inward walls and of the vane's three arms: leaves the 30 degrees of travel
+WALL, ARM_ = 19.9, 25                                            # half the angle of the housing's three inward walls and of the vane's three arms: leaves the 30 degrees of travel
 W3 = [30 + 120 * i for i in range(3)]                          # the walls
 A3 = [a - WALL - ARM_ - .1 for a in W3]                        # the arms, at rest on the late side
 BOLT_R, PIN_X = .0300, .0312
@@ -129,10 +129,10 @@ def moves():
     """Does the valve timing do its work? The vane swings 30 degrees between the walls of its housing and no further, its lock pin finds its hole, the gears mesh, and the oil valve feeds one side while it empties the other. Returns what is wrong."""
     bad, one = [], lambda i: U([m for m, _ in kit.geo_of(i)])
     vane, house = one('ctl_vane'), one('ctl_housing')
-    hit = lambda a: (vane.rotate([0, 0, a]) ^ house).volume() * 1e9
+    hit = lambda a: (vane.rotate([0, 0, -a]) ^ house).volume() * 1e9      # seen from the drum's end the intake camshaft turns clockwise: that way is earlier
     bad += [f'the vane, turned {a} degrees, rubs in its housing: {v:.1f} mm3' for a in (0, 10, 20, 30) if (v := hit(a)) > .3] + [f'nothing stops the vane at {a} degrees' for a in (-1.5, 31.5) if hit(a) < 1]
     pin = put(one('ctl_lock_pin'), np.linalg.inv(G) @ kit.PIECE['ctl_lock_pin']['at'][0])
-    if (pin ^ house).volume() > 1e-11 or (pin.rotate([0, 0, 6]) ^ house).volume() < 1e-9:
+    if (pin ^ house).volume() > 1e-11 or (pin.rotate([0, 0, -6]) ^ house).volume() < 1e-9:
         bad.append('the lock pin does not reach into its hole in the housing')
     # which ring grooves the spool joins, at rest and pushed in
     z = np.arange(-.0400, -.0100, .0001)

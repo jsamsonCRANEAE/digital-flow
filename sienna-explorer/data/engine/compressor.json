@@ -8,7 +8,15 @@
    "name": "Compressor",
    "toyota": "Cooler compressor assy",
    "qty": 1,
-   "sizes": [],
+   "sizes": [
+    {
+     "label": "Clutch to mounting flange",
+     "value": "57.15",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "seller's listing, via search: Four Seasons 78318 (10PA17C, 1998-2003 Sienna) on finditparts.com, printed as 2.250 in. Not from Toyota."
+    }
+   ],
    "material": "cast aluminum",
    "about": "Squeezes the refrigerant. Not opened in service.",
    "look": "Fat ribbed aluminum cylinder in three sections, four mounting ears (two on top, two below), thick shaft nose at the front with a toothed-looking raised ring round it, and through bolts in the front face. A cast elbow with a flange and stud sits on top for the hose.",
@@ -59,6 +67,13 @@
      "unit": "",
      "kind": "nominal",
      "src": "via search: Four Seasons 77318 (10PA17C) listing on finditparts.com"
+    },
+    {
+     "label": "Outside diameter",
+     "value": "120.65",
+     "unit": "mm",
+     "kind": "nominal",
+     "src": "seller's listing, via search: Four Seasons 77318 (10PA17C) on finditparts.com; an eBay listing gives 120. Not from Toyota. Our drawing is scaled by it."
     }
    ],
    "material": "steel with a ball bearing inside",
@@ -241,7 +256,7 @@
  ],
  "doubts": [
   "No outside size is printed. Toyota does not open the compressor, so there is no drawing of the parts inside.",
-  "Via search: listings for the 1998-2003 Sienna give a Denso 10PA17C (10 cylinder) with a 6 groove pulley; later Siennas use a 10S17C. Pulley diameter was not found.",
+  "Via search: listings for the 1998-2003 Sienna give a Denso 10PA17C (10 cylinder) with a 6 groove pulley; later Siennas use a 10S17C. The pulley diameter, 120.65 mm, comes from a seller only.",
   "Washer count of 3 is what the drawing shows and also the most allowed; a real compressor may have fewer.",
   "The two snap ring shapes in the drawing look different; the wavy one is drawn next to the hub, which means it is the pulley ring."
  ]

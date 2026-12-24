@@ -82,8 +82,8 @@ def cover(b):
         cuts += [turn([(0, .36), (.0222, .36), (.0222, SEALZ[0]), (.0190, SEALZ[0]), (.0185, SEALZ[0] + .0005), (.0185, SEALZ[1]), (IG.WELL, SEALZ[1]), (IG.WELL, LIPZ - .0004), (IG.WELL + .0004, LIPZ), (.0198, LIPZ), (.0198, LIPZ + .003), (0, LIPZ + .003)], h_(b, T0, Y[n], 0), n=56)]
         skin += [turn([(0, .36), (.0225, .36), (.0225, SEALZ[0] + .0003), (.0188, SEALZ[0] + .0008), (.0188, SEALZ[1] + .0003), (IG.WELL + .0003, SEALZ[1] + .0003), (IG.WELL + .0003, LIPZ - .0003), (.0201, LIPZ - .0003), (.0201, LIPZ + .004), (0, LIPZ + .004)], h_(b, T0, Y[n], 0), n=56)]
         p, d = vp(b, IG.POSTS[n][0]), vd(b, IG.POSTS[n][1])
-        cuts += [put(tap(.006, .0160), xf(p, z=d)), cyl(p, p + d * .02, .0080, n=24)]
-        skin += [cyl(p - d * .0003, p + d * .01, .0082, n=24)]
+        cuts += [put(tap(.006, .0160), xf(p, z=d)), cyl(p, p + d * .02, .0080, n=24), cyl(p - d * .0005, p + d * .001, .0080, n=24) - cyl(p - d * .001, p + d * .002, .0049, n=24)]      # the coil's steel bush stands on a raised ring
+        skin += [cyl(p - d * .0008, p + d * .01, .0082, n=24)]
     if b < 0:
         cuts += [put(tap(.006, .0110), xf(h_(b, *HPOST, HPOSTZ))), flat(*HPOST, HPOSTZ, .0080, .02), put(thread(.030, .0030, -.0140, .0010, 40, inner=True) + turn([(0, -.0004), (.0150, -.0004), (.0156, .0004), (0, .0004)], n=40), xf(h_(b, *NECK, NECKZ))), flat(*NECK, NECKZ, .0225)]
         skin += [flat(*HPOST, HPOSTZ - .0003, .0082, .02), flat(*NECK, NECKZ - .0003, .0230), cyl(h_(b, *NECK, .39), h_(b, *NECK, .41), .0154, n=40)]

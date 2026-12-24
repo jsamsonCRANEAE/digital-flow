@@ -1,6 +1,6 @@
 {
  "id": "crank",
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "pieces": [
   {
    "id": "crankshaft",
@@ -941,7 +941,7 @@
     {
      "what": "Thread and length",
      "book": "",
-     "measured": "M6 x 1.0, 16",
+     "measured": "M6 x 1.0, 12",
      "unit": "mm",
      "class": "eye",
      "ok": null,
@@ -964,14 +964,32 @@
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale",
      "class": "derived"
+    },
+    {
+     "what": "Thread that holds in the oil pump body",
+     "book": "about 9 (1.5 times the thread)",
+     "measured": 9.0,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "General rule for a steel bolt in aluminum; Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Metal between the end of the hole and the oil bore behind it",
+     "book": "closed",
+     "measured": 2.2,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale. The 16 mm bolt drawn before broke through into that bore"
     }
    ],
-   "shape": "Small flange bolt.",
+   "shape": "Small flange bolt. Its length is chosen so that it ends before the oil bore; Toyota prints none.",
    "eye": [
     "Thread, length and head"
    ],
    "fix": "",
-   "sign": "9971/89265/-7100/-7100/-16000/7100/7100/6200"
+   "sign": "8918/83649/-7100/-7100/-12000/7100/7100/6200"
   }
  ],
  "steps": [

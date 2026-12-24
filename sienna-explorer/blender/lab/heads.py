@@ -97,7 +97,7 @@ SENS = lambda b, r, e=0.: (CIN + r * .70711, LAST[b] - .1312 + e, CAMS - r * .70
 MOON = lambda b: (h_(b, CEX, LAST[b] - .1440, S1), V(b * .280, -.960, 0))      # half-moon plug: middle of the wall it closes, and square to that wall
 ROOM = lambda b: [vp(b, J.HEADBOLTS[k][0]) for k in (2, 3, 5, 8) if J.HEADBOLTS[k][2] == b]      # manifold fasteners right under the edge of the cover rail: room for their heads
 LUGS = {1: [(vp(1, J.STAYT['p']), vd(1, J.STAYT['z']), J.STAYT['d'], J.STAYT['deep']), (vp(1, (J.STAYT['p'][0], .2330, J.STAYT['p'][2])), vd(1, J.STAYT['z']), .010, .0180)],
-        -1: [(h_(-1, .0850, .1050 + q, S1 - .0290), V(-1, 0, 0), .008, .0160) for q in (.0190, -.0190)]}      # tapped lugs under the edge of the cover: plenum stay and lifting hook No. 1 behind, lifting hook No. 2 in front
+        -1: [(h_(-1, .0850, .1050 + q, S1 - .0237), V(-1, 0, 0), .008, .0145) for q in (.0190, -.0190)]}      # tapped lugs under the edge of the cover: plenum stay and lifting hook No. 1 behind, lifting hook No. 2 in front
 PADS = {1: [(vp(1, (x, y, z)), vd(1, (1, 0, 0)), .010, d) for x, y, z, d in ((.1360, .3380, .7020, .0200), (.1290, .2790, .7015, .0200), (.0890, .3220, .6330, .0140))], -1: []}      # van coordinates: three bosses for the bracket of the power steering pump behind the rear head, facing the rear of the car; read from RM915E 14-156, good to about 4 mm
 DUCT = {b: [catmull([h_(b, *p) for p in q], 5) for q in w] for b, w in (      # coolant ways (t, y, s) from the openings in the intake side into the water space, round the outer head bolts; the fourth one runs straight in
     (1, [[(-.0862, .4027, .2708), (-.0640, .4038, .2640), (-.0460, .4042, .2600), (-.0295, .3945, .2580), (-.0220, .3800, .2560)]]),
@@ -153,14 +153,10 @@ def form(b):
     g += [scyl(h_(b, FILT_[0], LAST[b] - .1250, FILT_[1]), h_(b, FILT_[0], YR(b) - .0020, FILT_[1]), .0130), sbox(h_(b, FILT_[0], LAST[b] - .1540, FILT_[1] + .0140), (.0200, .0480, .0200), .004)]
     g += [splate(flip_(b, rect(*RCOV[0], *RCOV[1])), YR(b) - .0020, YR(b) + .0200, 'xz', .0015, .0060)]
     g += [scyl(h_(b, COV3[b][2][0], .3860, COV3[b][2][1]), h_(b, COV3[b][2][0], YF + .0020, COV3[b][2][1]), .0085, .0100)]
-    for p, d, _, _ in LUGS[b]:
-        g += [scyl(p + d * .002, p - d * .0300, .0095)]
-    g += [scyl(p + d * .002, p - d * .0260, .0110) for p, d, _, _ in PADS[b]]
     if b < 0:                                                  # metal for two screws of the rear timing cover
         g += [scyl(h_(b, t, YF - .0150, z_), h_(b, t, YF + .0020, z_), .0080) for t, z_ in COV3[b][:2]]
-    s = join(g, k=.005)
-    if b > 0:                                                  # the edge of the cover thickens here over the exhaust gear; under it, room for the top of the manifold flange
-        s = cut(s, sbox(h_(b, .1108, .2302, .3042), (.0400, .0460, .0205), .003), k=.0015)
+    s = cut(join(g, k=.005), sbox(h_(b, te + .0390, .0220, .3158), (.0800, .7000, .0200), .003), k=.0015)      # over the ports the wall stands back behind the folded edge of the manifold's flange
+    s = join(s, [scyl(p + d * .002, p - d * .0300, .0095) for p, d, _, _ in LUGS[b]], [scyl(p + d * .002, p - d * .0260, .0110) for p, d, _, _ in PADS[b]] + ([] if b > 0 else [scyl(h_(b, .0852, .0547, .3290), h_(b, .0852, .0547, .3420), .0078)]), k=.005)      # the last one closes the end of a cap bolt's hole
     # what stands in the oil bath
     top = S1 + .015
     keep = [splate(flip_(b, rect(-.0850, .0900, Y[n] - .0050, Y[n] + .0050)), .28, top, 'xy', .0008) for n in c]
@@ -183,6 +179,7 @@ def form(b):
             low += [splate(poly(off(q, .0043)), .28, RIDGE, 'xy', .0012)]
             pocket += [splate(poly(q), PK, .37, 'xy', .0015)]
     walls = pl(CAV[b], FL, .37, .003)
+    keep += [scyl(h_(b, .0004, (Y[p] + Y[q]) / 2, S1 - .0480), h_(b, .0004, (Y[p] + Y[q]) / 2, S1 - .0300), .0142) for p, q in zip(c, c[1:])]      # bosses for the two screw plugs
     keep += [scyl(h_(b, *COVER[b][5], S1 - .0300), h_(b, *COVER[b][5], S1 + .004), .0126)] if b > 0 else []      # the cover gasket runs round this screw on the inside
     s = cut(s, cut(walls, *map(near, keep + low), k=.0025), k=.0012)
     s = cut(s, *[near(cut(meet(p, walls, k=.001), *map(near, keep), k=.0020)) for p in pocket], k=.0012)
@@ -394,7 +391,7 @@ HBOLT = screwbolt(.011, LB, .00125, .0420, '12pt', af=.0140, h=.0105, waist=.009
 HEX_ = screwbolt(.008, .2700 - DECK + .0150, .00125, .0220, 'cap', af=.0080, h=.0080, n=16)
 TUBE_L = .0202 + .0429
 TUBE = turn([(.0117, .0002), (.0119, 0), (.0121, 0), (TUBE_R - .00002, .0006), (TUBE_R - .00002, TUBE_L - .0004), (.0123, TUBE_L), (.0119, TUBE_L), (.0117, TUBE_L - .0003)], n=36)
-SPLUG = thread(.018, .0015, -.0135, -.0003, 24) + turn([(0, -.0004), (.0110, -.0004), (.0110, .0024), (.0104, .0030), (0, .0030)], n=40) - cyl((0, 0, -.0060), (0, 0, .004), .0140 / math.sqrt(3), n=6) - turn([(0, .0024), (.0081, .0024), (.0086, .0031), (0, .0031)], n=24)
+SPLUG = thread(.018, .0015, -.0105, -.0003, 24) + turn([(0, -.0004), (.0110, -.0004), (.0110, .0024), (.0104, .0030), (0, .0030)], n=40) - cyl((0, 0, -.0055), (0, 0, .004), .0140 / math.sqrt(3), n=6) - turn([(0, .0024), (.0081, .0024), (.0086, .0031), (0, .0031)], n=24)
 SLEEVE = turn([(.0043, -.0050), (.0046, -.0050), (.0050, -.0044), (.0050, .0024), (.0046, .0030), (.0043, .0030)], n=20)
 MOON_ = turn([(0, -.0042), (.0150, -.0042), (.0155, -.0037), (.0155, -.0021), (.0135, -.0017), (.0135, .0017), (.0155, .0021), (.0155, .0037), (.0150, .0042), (0, .0042)], n=48).trim_by_plane([-1, 0, 0], .00005)
 MOON_ -= U([ext(rnd([(-.0020, y * .0014), (-.0020, y * .0095), (-.0070, y * .0085), (-.0100, y * .0014)][::y], .0008), a, a + .0040, 'xy') for y in (1, -1) for a in (.0018, -.0058)])
@@ -460,11 +457,11 @@ def fill(b):
     side_ = 'rear' if b > 0 else 'front'
     bk_, nm = ('head_rh', 'gasket_rh') if b > 0 else ('head_lh', 'gasket_lh')
     L('head' + x, f'Cylinder head, {side_} bank', a, head(b, **QH), at=H, out=0., book='heads/' + bk_, src='der', fn='Closes the top of three cylinders. Air comes in from the middle of the V, exhaust leaves on the outer side.',
-      note='The distance between spark plugs, the lifter bores (31.008 mm, book 31.000 to 31.016) and the angle between the valves (22.5 degrees) are Toyota’s. The outline, the chambers, all bores, bearings, bolt holes and the passages on the underside are traced from Toyota’s views, good to about 1 mm. The rear end with the hollow for the valve timing comes from the 3.3 liter engine, the only one Toyota’s book shows with it. Its height and the ports inside are by eye. The coolant space inside follows the walls of the casting at about 5 mm; Toyota’s section of the 3.3 liter engine (DR012N EG-2) shows where it lies. The oil comes up through a drilled line that is worked out from two openings facing each other, one in the head gasket and one in the block; Toyota does not draw it, and its way on to the camshaft is by eye.' + (' The three M10 bosses on the exhaust side for the bracket of the power steering pump are read from Toyota’s drawing (RM915E 14-156), not printed; their places are good to about 4 mm.' if b > 0 else ''))
+      note='The distance between spark plugs, the lifter bores (31.008 mm, book 31.000 to 31.016) and the angle between the valves (22.5 degrees) are Toyota’s. The outline, the chambers, all bores, bearings, bolt holes and the passages on the underside are traced from Toyota’s views, good to about 1 mm. The rear end with the hollow for the valve timing comes from the 3.3 liter engine, the only one Toyota’s book shows with it. Its height and the ports inside are by eye. The coolant space inside follows the walls of the casting at about 5 mm; Toyota’s section of the 3.3 liter engine (DR012N EG-2) shows where it lies. The oil comes up through a drilled line that is worked out from two openings facing each other, one in the head gasket and one in the block; Toyota does not draw it, and its way on to the camshaft is by eye. Over the exhaust ports the outer wall runs on in line with the machined face, as in Toyota’s section (DR012N EG-2); it stands 1 mm behind it to leave room for the folded edge of the manifold.' + (' The three M10 bosses on the exhaust side for the bracket of the power steering pump are read from Toyota’s drawing (RM915E 14-156), not printed; their places are good to about 4 mm.' if b > 0 else ''))
     L('head_gasket' + x, f'Head gasket, {side_} bank', a, [(gasket(b), 'steel')], at=H, out=tuple(-U_ * .0300), book='heads/' + nm, src='der', fits='head' + x, fn='Seals the burning gas, the coolant and the oil between block and head.', note='Outline and openings are traced from Toyota’s drawing. The thickness of 1.0 mm and the beads round the bores are by eye.')
     part('head_bolt', 'Head bolt', HBOLT, 'dark_steel', [H @ xf((b * t, y, SEAT_ + .0028)) for t, y in HB[b]], out=.2150, thread=(.011, .00125, .023), fits='head head_gasket head_bolt_washer', fn='Eight of these clamp the head to the block.', note='The narrow part is 9.0 mm, Toyota’s size (8.95 to 9.05). The thread, the length and the head are by eye.')
     part('head_bolt_washer', 'Head bolt washer', turn([(.0064, 0), (.0104, 0), (.0108, .0004), (.0108, .0024), (.0104, .0028), (.0068, .0028), (.0064, .0024)], n=36), 'dark_steel', [H @ xf((b * t, y, SEAT_)) for t, y in HB[b]], out=.0650, fits='head', src='est', fn='Lets the bolt turn without digging into the soft head.', note='By eye.')
-    part('head_bolt_hex', 'Recessed head bolt', HEX_, 'dark_steel', H @ xf((b * HEXB[b][0], HEXB[b][1], .2700)), out=.1250, thread=(.008, .00125, .015), fits='head head_gasket', fn='A small extra bolt at one end of each head. Easy to miss: it sits deep in a hole.', note='The 8 mm hex key and its place, behind on the right head and in front on the left one, are Toyota’s. Thread and length are by eye.')
+    part('head_bolt_hex', 'Recessed head bolt', HEX_, 'dark_steel', H @ xf((b * HEXB[b][0], HEXB[b][1], .2700)), out=.1250, thread=(.008, .00125, .015), fits='head head_gasket block', fn='A small extra bolt at one end of each head. Easy to miss: it sits deep in a hole.', note='The 8 mm hex key and its place, behind on the right head and in front on the left one, are Toyota’s. Thread and length are by eye.')
     for k, e_, nm_ in ((-1, 'in', 'Intake'), (1, 'ex', 'Exhaust')):
         own_ = K(k)
         w = {-1: ('95.45', '5.477', '5.470 to 5.485', '34.0'), 1: ('95.40', '5.472', '5.465 to 5.480', '27.3')}[k]
@@ -482,7 +479,7 @@ def fill(b):
     part('shim', 'Adjusting shim', SHIM_, 'machined', [T @ xf((0, 0, CROWN_)) for T in all_], out=.2560, fits='lifter', src='der', fn='Its thickness sets the valve clearance. There are 17 sizes.', note='2.80 mm thick, one of Toyota’s 17 sizes from 2.50 to 3.30 mm, with its number facing down as Toyota asks. It leaves 0.20 mm clearance at the intake cams and 0.30 mm at the exhaust cams (book 0.15 to 0.25 and 0.25 to 0.35). Its diameter is by eye.')
     part('plug_tube', 'Spark plug tube', TUBE, 'steel', [H @ xf((b * T0, Y[n], S1 - .0202)) for n in CYL[b]], out=.0900, fits='head', src='der', fn='Keeps oil away from the spark plug and guides the coil.', note='Stands 42.9 mm out of the head, Toyota’s size (42.4 to 43.4). No diameter is published. The outside, 25.0 mm give or take 2, is scaled from Toyota’s view of the bare head from above. The wall is by eye, and so is the 22.2 mm well below the tube, wide enough for a 16 mm plug socket.')
     mid = [H @ xf((b * .0004, (Y[p] + Y[q]) / 2, S1 - .0320)) for p, q in zip(CYL[b], CYL[b][1:])]
-    part('screw_plug', 'Head screw plug', SPLUG, 'steel', [T @ xf((0, 0, .0015)) for T in mid], out=.0850, thread=(.018, .0015, .012), fits='head screw_plug_gasket', src='est', fn='Closes a hole left over from casting the head.', note='The 14 mm hex key is Toyota’s. The other sizes are by eye.')
+    part('screw_plug', 'Head screw plug', SPLUG, 'steel', [T @ xf((0, 0, .0015)) for T in mid], out=.0850, thread=(.018, .0015, .0090), fits='head screw_plug_gasket', src='est', fn='Closes a hole left over from casting the head.', note='The 14 mm hex key is Toyota’s. The other sizes are by eye.')
     part('screw_plug_gasket', 'Screw plug gasket', washer(.0093, .0118, .0011, n=36), 'copper', mid, out=.0550, fits='head screw_plug', src='est', fn='Seals the screw plug. Always new.', note='By eye.')
     sl = [(c + q, y) for c, js in ((CIN, JIN[b]), (CEX, JEX[b])) for i, y in enumerate(js) for q in (CAPB, -CAPB) if not (c + q < CIN and i == 1)]
     part('cam_dowel', 'Bearing cap sleeve', SLEEVE, 'steel', [H @ xf((b * t, y, S1)) for t, y in sl], out=.0300, fits='head', src='pub', fn='Hollow pin round a cap bolt that puts each camshaft bearing cap in its place.', note='10 mm across, 8 mm long, standing out 3 mm: Toyota’s sizes. So is the count: every cap bolt hole but one. They stand where Toyota’s view of the head from above has the cap bolt holes (RM917E 14-41); those beside the spark plug wells are 21.1 mm from the middle of the tube.')
@@ -498,8 +495,8 @@ def fill(b):
     else:
         c = np.mean([p for p, *_ in LUGS[b]], axis=0)
         T = H @ xf(c, np.column_stack([[0, 1, 0], [0, 0, 1], [1, 0, 0]])) if b > 0 else H @ xf(c, np.column_stack([[0, -1, 0], [0, 0, 1], [-1, 0, 0]]))
-        L('hanger_2', 'Lifting hook No. 2', a, [(hook(), 'dark_steel')], at=T, out=.0700, book='block/hanger_2', src='der', fits='head_f', fn='The hoist hooks in here to lift the engine out.', note='Shape and place are from Toyota’s picture of the engine in the van, sizes by eye.')
-        L('hanger_2_bolt', 'Lifting hook bolt', a, [(screwbolt(.008, .0180, threaded=.0150, n=14), 'steel')], at=[T @ xf((q, 0, .0032)) for q in (.0190, -.0190)], out=.1050, thread=(.008, .00125, .0145), fits='head_f hanger_2', book='block/hanger_2_bolt', src='est', fn='Holds the lifting hook.', note='M8 is worked out from Toyota’s 20 N·m; the length is by eye.')
+        L('hanger_2', 'Lifting hook No. 2', a, [(hook(), 'dark_steel')], at=T, out=.0700, book='block/hanger_2', src='der', fits='head_f', fn='The hoist hooks in here to lift the engine out.', note='Shape and place are read from Toyota’s picture (RM915E 14-162): two bolts side by side just above the front exhaust manifold, the plate over the edge of the cover. The picture has no scale, so the exact height comes from the room above the folded edge of the manifold. Sizes by eye.')
+        L('hanger_2_bolt', 'Lifting hook bolt', a, [(screwbolt(.008, .0165, threaded=.0135, n=14), 'steel')], at=[T @ xf((q, 0, .0032)) for q in (.0190, -.0190)], out=.1050, thread=(.008, .00125, .0130), fits='head_f hanger_2', book='block/hanger_2_bolt', src='est', fn='Holds the lifting hook.', note='M8 is worked out from Toyota’s 20 N·m; the length is by eye.')
         step(a, ['hanger_2_bolt', 'hanger_2'], 'Unbolt the lifting hook.', back='Bolt on the lifting hook, its fold pointing away from the engine.', tool='12 mm socket', torque=(20, ''), src='RM915E 14-162')
 
     s = lambda p, *q, **k: step(a, [i if i in more or i.startswith('hanger') else i + x for i in ([p] if isinstance(p, str) else p)], *q, **k)

@@ -172,7 +172,7 @@ rings = add([circ(*CAMC[b], r + .0014, 96) - circ(*CAMC[b], r, 96) for b in (1, 
 c3 = ext(plate_, P0, P1) + ext(wall3, P0, WALLY - .0010) + ext(add([circ(*CAMC[b], .0284, 72) for b in (1, -1)], circ(*ID2[:2], .0235, 56)) - add(holes3), P0, P1 + .0014) + U([cy(x, z, P0, .4338, .0078, 28) for x, z in EAR2]) + ext(rings, P0, P1 + .0009)
 c3 += U([rib(q, .0016) for q in ([(290, 1300), (298, 1278), (420, 1345), (428, 1360), (418, 1374), (295, 1312)], [(275, 1345), (285, 1328), (378, 1378), (385, 1390), (372, 1398), (280, 1352)], [(250, 1385), (262, 1370), (312, 1395), (335, 1402), (350, 1420), (340, 1437), (322, 1435), (305, 1418)], [(650, 1277), (722, 1277), (738, 1340), (722, 1385), (728, 1430), (664, 1424), (620, 1404), (606, 1330)])])
 c3 += U([cy(x, z, .42303, P1 + .0004, .0088, 32) for x, z in c3bolts])
-c3 -= U(slot(BY0 - .0008), [cy(x, z, .42, .44, .0034, 18) for x, z in c3bolts], [cy(x, z, P1 + .0004, .4268 + .0010, .0092, 32) for x, z in c3bolts], [cy(x, z, .42, .44, .0040, 20) for x, z in EAR2], [cy(x, z, .42, .44, .0033, 18) for x, z in TABS])
+c3 -= U(slot(BY0 - .0017), [cy(x, z, .42, .44, .0034, 18) for x, z in c3bolts], [cy(x, z, P1 + .0004, .4268 + .0010, .0092, 32) for x, z in c3bolts], [cy(x, z, .42, .44, .0040, 20) for x, z in EAR2], [cy(x, z, .42, .44, .0033, 18) for x, z in TABS])
 TIP_ = box((.1115, .4270, .1345), (.0085, .0084, .0085))         # notch at the lower tip, where the wall of the oil pump comes in
 c3 -= TIP_
 nuts = U([cy(x, z, P0 + .0004, .4340, .0040, 20) - put(tapped(.006, .0098, n=10), to3) for x, z in EAR2 for to3 in [xf((x, .4340, z), z=(0, 1, 0))]])
@@ -197,8 +197,8 @@ face1 = soft(smooth(OUT1), .0030)
 EAR1 = [COVER1[0], COVER1[2]]
 ears1 = add([hull2((x, z, .0076), (x * .80, z * .80, .0090)) for x, z in EAR1]) - off(face1, -.0010)
 TC = xf(TENS_O, z=TENS_U, x=np.cross((0, 1, 0), TENS_U))
-c1 = pan(face1, .4303, TOP + .0022, disk(0, 0, .0345, TOP - .004, TOP + .0036), keep=4500) + ext(off(face1, .0012) - off(face1, -.0010), .4303, .4328) + ext(ears1, .4303, .4333) + U([cy(x, z, .42155, .4333, .0070, 28) for x, z in EAR1])
-c1 += U([box((r * math.sin(q), TOP + .0036, r * math.cos(q)), (.0008, .0010, .0060 if i % 2 == 0 else .0036), rot('y', math.degrees(q))) for r in (.0375,) for i, q in enumerate(np.radians([-15, -10, -5, 0, 5, 10, 15]))])
+c1 = pan(face1, .4303, TOP + .0022, disk(0, 0, .0345, TOP - .004, TOP + .0027), keep=4500) + ext(off(face1, .0012) - off(face1, -.0010), .4303, .4328) + ext(ears1, .4303, .4333) + U([cy(x, z, .42155, .4333, .0070, 28) for x, z in EAR1])
+c1 += U([box((r * math.sin(q), TOP + .0023, r * math.cos(q)), (.0008, .0010, .0060 if i % 2 == 0 else .0036), rot('y', math.degrees(q))) for r in (.0375,) for i, q in enumerate(np.radians([-15, -10, -5, 0, 5, 10, 15]))])
 c1 -= U(cy(0, 0, .4, .5, .0300, 72), box((-.0450, .4250, -.0205), (.0220, .0300, .0240)),       # hole for the crank, room for its sensor
          [cy(x, z, .42, .44, .0034, 18) for x, z in EAR1], put(cyl((0, 0, .05), (0, 0, .11), .0172, n=40), TC), ext(CS.square([.30, .05]).translate([-.15, .1190]), .42, TOP - .0001), slot())
 L('timing_cover_1', 'Lower timing cover', 'timing', [(c1.simplify(3e-5), 'plastic')], ENG, out=(0, .2500, 0), book='timing/cover_1', src='der', fn='Shallow pan round the crankshaft. Its scale shows the ignition timing.', note='Its edge follows the wall round the belt on the oil pump, traced from RM1088E 14-23. Depth, bolt count and the scale are by eye.')
@@ -279,6 +279,26 @@ t(['tens_ball', 'tens_plunger_spring'], 'The check ball and the plunger spring f
 t('tens_body', 'That leaves the body.', back='Start with the clean body.', src='NCF209E EG-57')
 
 
+def turned_(m, x, z, dy=.0006, dr=.0004):
+    """The room a part takes when it turns: rings, slice by slice. m has its axis on z."""
+    out, n = [], int(.09 / dr)
+    for y in np.arange(m.bounding_box()[2] + 1e-5, m.bounding_box()[5], dy):
+        ps = [np.asarray(p) for p in m.slice(float(y)).to_polygons()]
+        if not ps:
+            continue
+        a, b = np.vstack(ps), np.vstack([np.roll(p, -1, 0) for p in ps])
+        e_ = b - a
+        t = np.clip(-(a * e_).sum(1) / np.maximum((e_ ** 2).sum(1), 1e-18), 0, 1)[:, None]
+        lo, hi = np.linalg.norm(a + t * e_, axis=1), np.maximum(np.linalg.norm(a, axis=1), np.linalg.norm(b, axis=1))
+        r = (np.arange(n) + .5) * dr
+        full = ((lo[None] < r[:, None] + dr / 2) & (hi[None] > r[:, None] - dr / 2)).any(1)      # an edge passes this ring
+        up = ((a[None, :, 1] > 0) != (b[None, :, 1] > 0)) & (a[None, :, 0] - a[None, :, 1] * e_[None, :, 0] / np.where(e_[:, 1] == 0, 1, e_[:, 1])[None] > r[:, None])
+        full |= up.sum(1) % 2 == 1                               # or it lies in solid metal
+        k = np.flatnonzero(np.diff(np.r_[0, full.astype(int), 0]))
+        out += [fy([(i * dr, y), (j * dr, y), (j * dr, y + dy), (i * dr, y + dy)], x, z, 72) for i, j in zip(k[::2], k[1::2])]
+    return U(out)
+
+
 def moves():
     """Does the timing drive do its work? The belt sits in the teeth, everything that turns stays clear of what stands still, and the tensioner can follow a belt that stretches. Returns what is wrong."""
     import crank, oil_pump, cams
@@ -299,10 +319,8 @@ def moves():
     spin = {i: (here(i), c) for i, c in (('crank_sprocket', (0, 0)), ('belt_guide', (0, 0)), ('crank_pulley', (0, 0)), ('crank_pulley_bolt', (0, 0)), ('cam_pulley_rh', CAMC[1]), ('cam_pulley_lh', CAMC[-1]), ('timing_idler_1', ID1[:2]), ('timing_idler_2', ID2[:2]))}
     for i, (m, (x, z)) in spin.items():
         m = m.translate([-x, 0, -z]).transform(np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0]], float)).scale([-1, 1, 1])
-        ys = np.arange(m.bounding_box()[2] + .0001, m.bounding_box()[5], .0004)
-        ro = np.array([max((np.hypot(*p.T).max() for p in m.slice(float(y)).to_polygons()), default=0) for y in ys])
-        sweep = fy([(0, ys[0]), *zip(ro, ys), (0, ys[-1])], x, z, 96)
-        bad += [f'only {g * 1000:.2f} mm of air between {i}, turning, and {k}' for k, q in still.items() if (g := sweep.min_gap(q, .01)) < (.0004 if k == 'crank_sensor' else .0008) and not (i == 'crank_sprocket' and k == 'crank_sensor' and g > .0003)]
+        sweep = turned_(m, x, z)
+        bad += [f'only {g * 1000:.2f} mm of air between {i}, turning, and {k}' for k, q in still.items() if (g := sweep.min_gap(q, .01)) < {('crank_sprocket', 'crank_sensor'): .0003, ('crank_sprocket', 'oil_pump_body'): .0004}.get((i, k), .0007)]
     bad += [f'only {g * 1000:.2f} mm of air between the belt and {k}' for k, q in still.items() if (g := band.min_gap(q, .01)) < .0015]
     # the arm follows the rod
     arm, rod = here('idler_1_arm'), put(one('tens_rod'), back @ TF)

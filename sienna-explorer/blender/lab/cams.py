@@ -50,7 +50,7 @@ def gear(z0, z1, hand, half=False, shrink=.00004):
 
 def flat(k, a):
     """Distance from the camshaft's axis to a flat face that rests on the lobe, and how it changes with the angle; the point of the lobe has turned a (radians) past the face. Round nose, then a full flank that runs into the round part: valves open and close at Toyota's angles, and the line of contact stays on the shim."""
-    nose, off_ = .0045, {-1: .0140, 1: .0136}[k]
+    nose, off_ = .0045, {-1: .0135, 1: .0135}[k]
     d = LOBE[k] - RB - nose
     a1 = math.asin(off_ / d)
     rest = nose + d * math.cos(a1) - RB
@@ -64,7 +64,7 @@ def lobe(k, w=.0146):
     """Cam lobe about y, its point toward +z."""
     a = np.radians(np.concatenate([np.arange(-70, 70.1, 3.5), np.arange(77, 284, 7.5)]))
     h, t = flat(k, (a + np.pi) % (2 * np.pi) - np.pi)
-    t = np.where(np.arange(len(a)) < 41, np.sign(a) * t, 0)
+    t = np.where(np.arange(len(a)) < 41, -np.sign(a) * t, 0)      # where the flat face touches: off the middle toward the point of the lobe
     c = CS([np.column_stack([h * np.sin(a) + t * np.cos(a), h * np.cos(a) - t * np.sin(a)])[::-1]])
     return M.batch_hull([ext(off(c, -.0005), -w / 2, w / 2, 'xz'), ext(c, -w / 2 + .0005, w / 2 - .0005, 'xz')])
 
