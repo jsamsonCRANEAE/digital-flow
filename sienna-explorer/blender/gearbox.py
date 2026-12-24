@@ -109,8 +109,11 @@ BELL = [of_(x * .001, z * .001) for x, z in ((169, -74), (169, -54), (161, -46),
 SA, SM, eyes, SFACE = of_(-.1776, .0103), of_(-.2124, .0619), [of_(-.1392, .0538), of_(-.2051, -.0385)], -.0883      # SFACE: the starter's mounting face
 OWN, BACK = [0, 1, 2, 3, 5, 7], {4: .0127, 6: .0110}                               # six bolts go in from the gearbox; two only fit from the engine: one hides behind the differential, one lies in the starter's pocket. y of their heads on the block's flange, in the van
 SEAT = -.0275                                                                         # the bolt heads sit behind the ring gear: only there is room for them this close to it
-LUG = [of_(-.079, -.197), of_(.068, -.185)]                                           # two lugs for the oil pan
-UC = [of_(s * .1080, -.1300) for s in (-1, 1)]                                         # screws of the under cover
+LUG = [of_(-.0722, -.1524), of_(.0792, -.1484)]                                       # the two bolts through the oil pan's legs, as in lab/oil.py (RM836U 40-26 shows this joint face-on twice, good to about 4 mm) but 0.4 mm further out, within the play of the pan's holes: the threads keep a wall to the bell
+PANW = [of_(x * .001, z * .001) for x, z in ((-164, -50), (-163, -70), (-156, -83), (-149, -95), (-138, -110), (-118, -130), (-100, -146), (-88, -156), (-80, -163), (-70, -166.5), (-61, -163), (-54, -154), (-48, -142), (-47, -105),
+                                                 (52, -105), (54, -146), (61, -156), (70, -161.5), (79, -163.5), (87, -161), (95, -155), (108, -145), (126, -129), (140, -113), (148, -105), (160, -97), (161.5, -76), (166, -70), (166, -50))]      # outline of the pan's face on this joint (WALL in lab/oil.py): the case is as wide there
+LAND = .1632                                                                          # so near the crankshaft the bell may reach in at those bolts and still slide off over the ring gear (162.5 mm)
+UC = [of_(-.0190, -.1655), of_(.0420, -.1625)]                                        # screws of the under cover: the two small holes between those bolts in RM836U, the front one moved out 1.5 mm to clear the ring gear
 BM = [(a, .1235) for a in (-150, -127, -104, -79, -36, -4)]                              # bolts of the gearbox mount on the driver's end, as angle and radius round the crankshaft
 FM = [(-.012, -.034), (-.044, -.034), (-.028, -.068)]                                  # bolts of the front mount: y, height from the crankshaft
 RM = [(-.015, .008), (-.043, .008), (-.029, -.026)]                                    # and of the rear mount
@@ -118,13 +121,13 @@ FX, RX = XC - .1765, XC + .1790                                                 
 
 # case: bellhousing, gear case and differential bulge in one casting, open below where the pan bolts on
 rail = [(XC - .1235, -.386), (XC + .0635, -.386), (XC + .0635, -.232), (XC + .0220, -.165), (XC + .0220, -.134), (XC - .1235, -.134)]
-rim = fillet(merge(disc(.1725, CK, 72), [outline(BELL)] + [disc(.0125, p) for p in BELT] + [ear(p, (V(*CK) + (p - CK) * .72), .0125, .0260) for p in LUG]), .008, 8)
+rim = fillet(merge(disc(.1725, CK, 72), [outline(BELL), outline(PANW), disc(.0140, DOWEL[0])] + [disc(.0125, p) for p in BELT] + [disc(.0145, p) for p in LUG] + [disc(.0080, p) for p in UC]), .008, 8)
 pad = merge(ear(eyes[0], SA, .0125, .0320), [ear(eyes[1], SA, .0125, .0320)])
 tcs = join(splate(big(rim.simplify(3e-4)), -.0045, .0100, 'xz', .003), ys_(CK, .010, SEAT - .0010, .1725), ys_(CK, SEAT + .0010, -.052, .1585, .1450), ys_(CK, -.050, -.126, .1450, .1330), ys_(CK, -.110, -.394, .1130, .1105, .003),
            ys_(DF, -.004, -.050, .040), ys_(DF, -.040, -.162, .0915, .0915, .006), ys_(DF, -.155, -.232, .0780, .0510), ys_(DF, -.210, -.280, .0385, .0350), ys_(KS, -.100, -.300, .0560, .0560, .004), ys_(KS, -.300, -.364, .0650, .0645, .004), k=.012)
 tcs = join(tcs, ys_(SA, .010, SFACE - .003, .0330), splate(big(pad.simplify(2e-4)), SFACE + .0190, SFACE - .003, 'xz', .002), [srod((*q[:1], SFACE + .012, q[1]), cr(math.degrees(math.atan2(*(q - CK)[::-1])), .1440, -.030), .0060) for q in map(np.asarray, eyes)], splate(rail, .2840, .340, 'xy', .003, -.0070), k=.010)
 tcs = join(tcs, splate(rail, .2840, .2930, 'xy', .002), k=.004)
-tcs = join(tcs, [ys_(p, .010, SEAT - .0020, .0125) for p in BELT], [ys_(p, .010, -.0160, .0125) for p in LUG], [ys_(p, .010, -.0080, .0080) for p in UC], sbox((FX + .0190, -.028, ZC - .0530), (.040, .060, .062), .004), sbox((RX - .0190, -.029, ZC - .0060), (.040, .058, .060), .004), k=.007)
+tcs = join(tcs, [ys_(p, .010, SEAT - .0020, .0125) for p in BELT], [ys_(p, .010, -.0170, .0130) for p in LUG], [ys_(p, .010, -.0070, .0080) for p in UC], sbox((FX + .0190, -.028, ZC - .0530), (.040, .060, .062), .004), sbox((RX - .0190, -.029, ZC - .0060), (.040, .058, .060), .004), k=.007)
 tcs = join(tcs, [ys_(cr(a, r, 0)[[0, 2]], -.3500, -.3960, .0118) for a, r in BM], k=.008)
 tcs = join(tcs, [ys_(CK, y - .003, y + .003, .1190) for y in (-.165, -.225, -.285, -.345)], [srod(cr(a, .1140, -.125), cr(a, .1120, -.392), .0044) for a in range(48, 230, 26)], [srod(cr(a, .1500, -.036), cr(a, .1160, -.150), .0052) for a in (32, 62, 92, 120, 205, 240)],
            [srod(cr(a, .0910, -.050, DF), cr(a, .0720, -.185, DF), .0045) for a in (15, -20, -55, -90)], [srod(cr(a, .0545, -.110, KS), cr(a, .0550, -.310, KS), .0042) for a in (-25, 15, 50)], [ys_(KS, y - .003, y + .003, .0600) for y in (-.165, -.225, -.285)], k=.006)
@@ -135,7 +138,8 @@ tcs = thin(cast(tcs, .0030, .0004), 6000) ^ box((XC, -.1935, .40), (.7, .403, .8
 tcs -= box((FX - .0200, -.028, ZC - .0530), (.0400, .0640, .0660)) + box((RX + .0200, -.029, ZC - .0060), (.0400, .0620, .0640))      # the two mounts' faces, cut flat
 tcs -= U(rev([(0, -.02), (.1645, -.02), (.1645, .0225), (.1500, .0240), (.1370, .042), (.1360, .070), (.1310, .080), (.1235, .094), (.1110, .108), (.0900, .1155), (.0420, .1170), (.032, .145), (0, .145)], (XC, 0, ZC), (0, -1, 0), 72), yc(CK, -.142, -.390, .1045, n=56), yc(KS, -.121, -.3320, .0480), yc(KS, -.3312, -.359, .0595), yc(DF, -.100, -.120, .0370), yc(DF, -.116, -.159, .0878, n=48), yc(DF, -.150, -.215, .0600, .0520), yc(DF, -.210, -.230, .0370), yc(DF, .02, -.300, .0215, n=28), yc(DF, -.2730, -.30, .0290),
          yc(SA, -.0040, -.0460, .0262), yc(SA, -.0440, SFACE - .01, .0262), yc(SA, -.0720, SFACE - .01, .0300), ext(outline([(XC - .1125, -.377), (XC + .0525, -.377), (XC + .0525, -.143), (XC - .1125, -.143)], .010), .2370, .3234, 'xy'), box((XC - .030, -.260, .2745), (.20, .262, .0200)))
-tcs -= U([yc(of_(-.0277, .2372), .02, -.07, .0500, n=64)], [yc(BELT[i], .02, -.05, .0065, n=16) for i in OWN], [yc(BELT[i], SEAT, -.0700, .0142, n=20) for i in OWN], [yc(BELT[i], .02, y, .0051, n=16) for i, y in ((4, -.0140), (6, -.0035))], [yc(p, .02, -.0040, .00508, n=16) for p in DOWEL], [yc(p, .02, -.0110, .0042, n=14) for p in LUG], [yc(p, .02, -.0050, .0025, n=12) for p in UC], [yc(p, SFACE + .0165, SFACE - .01, .0042, n=14) for p in eyes],
+tcs += U([yc(p, MATE, y, r) for q, y, r in ((LUG, -.0150, .0110), (UC, -.0060, .0065)) for p in q]) - yc(CK, .02, -.05, LAND, n=180)      # the bell is bored to 164.5 mm; it reaches in to LAND round the four threads
+tcs -= U([yc(of_(-.0277, .2372), .02, -.07, .0500, n=64)], [yc(BELT[i], .02, -.05, .0065, n=16) for i in OWN], [yc(BELT[i], SEAT, -.0700, .0142, n=20) for i in OWN], [yc(BELT[i], .02, y, .0051, n=16) for i, y in ((4, -.0140), (6, -.0035))], [yc(p, .02, -.0040, .00508, n=16) for p in DOWEL], [yc(p, .02, -.0110, .0042, n=20) for p in LUG], [yc(p, .02, -.0050, .0025, n=12) for p in UC], [yc(p, SFACE + .0165, SFACE - .01, .0042, n=14) for p in eyes],
          ext(grow2(pad, .0015), -.1300, SFACE, 'xz'), yc(SA, -.0860, -.2000, .0350), yc(SM, SFACE, -.2350, .0410), yc(of_(-.1371, .0077), -.0925, -.1280, .0092), [cyl((FX - .01, y, ZC + z), (FX + .0150, y, ZC + z), .0042, n=14) for y, z in FM], [cyl((RX - .0150, y, ZC + z), (RX + .01, y, ZC + z), .0042, n=14) for y, z in RM],
          [yc(cr(a, r, 0)[[0, 2]], -.3780, -.41, .0042, n=14) for a, r in BM], [cyl(q, q - [0, 0, .02], .0030, n=10) for q in [V(XC + x, y, ZC + .1225) for x, y in ((-.045, -.372), (.012, -.372), (-.016, -.330))]], [cyl(cr(a, .1200, y), cr(a, .1400, y), .0036, n=10) for a, y in ((104, -.155), (104, -.212), (76, -.155), (76, -.212))])
 tcs -= rev([(0, .2800), (.0465, .2800), (.0465, .3480), (.0340, .3800), (.0340, .41), (0, .41)], (DX_, 0, DZ_), (0, -1, 0), 40)      # room for the left driveshaft's inner joint
@@ -149,8 +153,8 @@ bits = [(endc, 'alu_rough'), (U([hexhead(cr(a, .1035, -.3978), (0, -1, 0), .009)
         (U(rev([(.0216, 0), (.0290, 0), (.0290, .0065), (.0250, .0075), (.0216, .0050)], (DX_, -.2735, DZ_), (0, -1, 0), 40), rev([(.0152, 0), (.0216, 0), (.0216, .0070), (.0152, .0050)], (DX_, -.0050, DZ_), (0, -1, 0), 40)), 'rubber'), (U(rev([(0, 0), (.0235, 0), (.0235, .0020), (.0205, .0020), (.0195, .0012), (0, .0012)], (XC - .1265, -.195, ZC - .024), (-1, 0, -.12), 24), cyl((DX_, -.135, DZ_ - .0880), (DX_, -.135, DZ_ - .0935), .0088, n=20), cyl((DX_, -.135, DZ_ - .0935), (DX_, -.135, DZ_ - .0995), .0115, n=6)), 'dark_steel')]
 bits += socket((XC + .0515, -.315, ZC + .1200), (.26, 0, .966), (0, 1, 0), .024, .018, .020, 5) + socket((KX + .0178, -.342, KZ + .0765), (.18, 0, .98), (0, 1, 0), .014, .011, .017, 2)
 T('trans_case', 'Transaxle case', [(tcs, 'alu_rough')] + bits, (0, -.34, 0), fn='Houses the four-speed automatic and the differential in one aluminum case.',
-  note='A Toyota bulletin for 2003 covers the A541E; other listings say A540E. Check the code on a real van. Bolts, dowels and starter seat fit the finished engine, and the case leans back with it. Two of the eight bolts go in from the engine side; Toyota’s picture shows one of them there, with 46 instead of 64 N·m. Its outside follows Toyota’s picture (RM915E 14-153) by eye. That the fluid pan hangs level, and how the two shafts behind the crankshaft are spaced, are assumptions. The real bell also takes two bolts from the oil pan: their lugs are here, the ears on the pan are not.',
-  seats={0: [(*BELT[i][:1], SEAT, BELT[i][1]) for i in OWN], 1: [(BELT[i][0], y - MOVE[1], BELT[i][1]) for i, y in BACK.items()], 2: [(DX_, -.135, DZ_ - .0935)]})
+  note='A Toyota bulletin for 2003 covers the A541E; other listings say A540E. Check the code on a real van. Bolts, dowels and starter seat fit the finished engine, and the case leans back with it. Two of the eight bolts go in from the engine side; Toyota’s picture shows one of them there, with 46 instead of 64 N·m. Its outside follows Toyota’s picture (RM915E 14-153) by eye. That the fluid pan hangs level, and how the two shafts behind the crankshaft are spaced, are assumptions. Two more bolts come through the legs of the oil pan from the engine side, with 37 N·m (RM915E 14-153). Their places are read off Toyota’s two face-on views of the U140E’s housing (RM836U 40-26), good to about 4 mm; M10 x 30 is by eye. There the bell comes within 1 mm of the ring gear. The U140E’s reaches further in; its starter stands nearer to the crankshaft, so its ring gear is probably smaller.',
+  seats={0: [(*BELT[i][:1], SEAT, BELT[i][1]) for i in OWN], 1: [(BELT[i][0], y - MOVE[1], BELT[i][1]) for i, y in BACK.items()], 2: [(p[0], MATE + .0140, p[1]) for p in LUG], 3: [(DX_, -.135, DZ_ - .0935)]})      # 2: in the pan's legs, 14 mm thick
 
 
 def cog(c, y0, y1, rp, n, bore=.010, twist=0., phase=0., inner=False):
@@ -174,13 +178,16 @@ def rollers(c, y0, y1, r0, r1, n=12):
     return U(race(0, .28), race(.76, 1), [yc(q[[0, 2]], y0 + w * .12, y1 - w * .12, k * .29, n=6) for q in (cr(a, r0 + k * .52, 0, c) for a in np.linspace(0, 360, n + 1)[:-1])])
 
 
-hull_ = lambda p, q: M.batch_hull([cyl((*of_(*a)[:1], MATE + .0007, of_(*a)[1]), (*of_(*a)[:1], MATE + .0044, of_(*a)[1]), .0055, .0030, 12) for a in (p, q)])
-# under cover: a ribbed sheet that closes the bell below the oil pan. The converter's bolts are reached behind it
-ucs = grow2(disc(.1700, CK, 72), -.0005) ^ outline([of_(x, z) for x, z in ((-.150, -.0945), (-.1055, -.1065), (.1055, -.1065), (.150, -.0945), (.150, -.20), (-.150, -.20))])
-uc = ext(ucs, MATE, MATE + .0014, 'xz') + U([hull_(p, q) for p, q in [((x, -.1130), (x, -math.sqrt(.1600 ** 2 - x * x))) for x in (-.056, -.0185, .0185, .056)]])
-uc += (ext(ucs - grow2(disc(.1700, CK, 72), -.0020), MATE, MATE + .0105, 'xz') ^ ext([of_(-.085, -.20), of_(.085, -.20), of_(.085, -.10), of_(-.085, -.10)], 0, .1, 'xz'))
+# under cover (RM915E 14-153): a sheet between the two legs of the oil pan. Three ribs, side edges turned up, a foot with two screws, and a lip under the rim of the bell. The converter's bolts are reached behind it
+flat = lambda q, y0, y1: ext(outline([of_(x * .001, z * .001) for x, z in q]), y0, y1, 'xz')
+bar = lambda x, z0, z1, w, h: M.batch_hull([cyl((of_(x, z)[0], MATE + .0020, of_(x, z)[1]), (of_(x, z)[0], MATE + h, of_(x, z)[1]), w, w * .55, 12) for z in (z0, z1)])
+foot = tcs.trim_by_plane([0, 1, 0], MATE - .0085).transform([[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0]]).project().simplify(2e-4)
+foot = CS([max(foot.to_polygons(), key=lambda q: CS([q]).area())])                             # outline of the rim as it is cast, seen along the crankshaft
+span = outline([of_(x, z) for x, z in ((-.0370, -.1490), (.0470, -.1490), (.0530, -.1560), (.0530, -.2), (-.0370, -.2))])
+uc = flat(((-39, -107), (44, -107), (49, -113), (49, -148), (47, -150.5), (-37, -150.5), (-44, -148), (-44, -113)), MATE + .0012, MATE + .0026) + ext(grow2(foot, .0010, 8) ^ span, MATE, MATE + .0014, 'xz') + ext((grow2(foot, .0024, 8) - grow2(foot, .0010, 8)) ^ span, MATE - .0070, MATE + .0014, 'xz')
+uc += U([bar(x, -.1165, -.1455, .0032, .0058) for x in (-.0215, .0035, .0265)] + [bar(x, -.1155, -.1455, .0022, .0050) for x in (-.0416, .0466)] + [flat(((-33, -108.5), (38, -108.5), (38, -112.5), (-33, -112.5)), MATE + .0020, MATE + .0040)])
 uc -= U([yc(p, 0, .1, .0033, n=14) for p in UC])
-T('bell_cover', 'Bell housing under cover', [(uc.simplify(5e-5), 'dark_steel')], (0, -.10, -.30), fn='Closes the bell housing from below. The bolts of the torque converter are reached through this opening.', note='Toyota calls it the flywheel housing under cover and gives two bolts with 7.8 N·m (RM915E 14-153, 14-162). Outline follows the opening left between this case and the oil pan.', seats={0: [(p[0], MATE + .0014, p[1]) for p in UC]})
+T('bell_cover', 'Bell housing under cover', [(uc.simplify(5e-5), 'dark_steel')], (0, -.10, -.30), fn='Closes the bell housing from below. The bolts of the torque converter are reached through this opening.', note='Toyota calls it the flywheel housing under cover and gives two bolts with 7.8 N·m. Ribs, turned edges, foot and screws follow the picture in RM915E 14-153. The screws stand where RM836U 40-26 shows two small holes in the U140E’s housing, good to about 4 mm. The size follows the gap between the legs of the oil pan. The lip under the bell and the thickness are by eye.', seats={0: [(p[0], MATE + .0014, p[1]) for p in UC]})
 
 # torque converter: two pressed shells welded at the rim, six drive lugs in front, pump drive hub behind. The lugs touch the pads of the bench's flex plate
 CY = -.0160
@@ -423,5 +430,5 @@ T_('shaft_bracket', 'Drive shaft bearing bracket', [(sb, 'alu_rough'), (clip_, '
   seats={0: bs})
 # which way the bolt heads of each group in seats look (service.py: *)
 z_, y_, x_ = V(0, 0, 1), V(0, 1, 0), V(1, 0, 0)
-for k_, w_ in dict(mount_left=(z_, -y_, -z_), mount_front=(-x_, z_, z_), control_rod=(y_, z_, -y_), bell_cover=(y_,), shaft_bracket=(RAKE[:, 2],)).items():
+for k_, w_ in dict(mount_left=(z_, -y_, -z_), mount_front=(-x_, z_, z_), control_rod=(y_, z_, -y_), bell_cover=(y_, -RAKE[:, 1]), shaft_bracket=(RAKE[:, 2],)).items():
     PARTS[k_]['ways'] = list(w_)
