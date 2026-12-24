@@ -113,8 +113,8 @@ public:
             if (!v.air) v.air = f; else if (f < 300 && v.rad.back() > best) { best = v.rad.back(); v.top = f; } }
         return v;
     }
-    // Loudness against pitch, peak 1: what a spectrum app draws after one tap
-    static Vec curve(const Voice& v, double f0, double f1, int n) { Vec r(n); double top = 1e-12; for (int i = 0; i < n; ++i) { const double f = f0 + (f1 - f0) * i / (n - 1); std::complex<double> s = 0; for (size_t k = 0; k < v.f.size(); ++k) { const double u = f / v.f[k]; s += v.rad[k] / v.f[k] * u / std::complex<double>(1 - u * u, u * (v.loss[k] + 1.3 / v.f[k])); } r[i] = std::abs(s); top = std::max(top, r[i]); } for (auto& q : r) q /= top; return r; }
+    // Sound pressure against pitch for the same tap at every pitch, peak 1. rad already holds (f / 200)^2, so it is taken out again
+    static Vec curve(const Voice& v, double f0, double f1, int n) { Vec r(n); double top = 1e-12; for (int i = 0; i < n; ++i) { const double f = f0 + (f1 - f0) * i / (n - 1); std::complex<double> s = 0; for (size_t k = 0; k < v.f.size(); ++k) { const double u = f / v.f[k]; s += v.rad[k] / (v.f[k] * v.f[k]) * u * u / std::complex<double>(1 - u * u, u * (v.loss[k] + 1.3 / v.f[k])); } r[i] = std::abs(s); top = std::max(top, r[i]); } for (auto& q : r) q /= top; return r; }
     static std::vector<float> knock(const Voice& v, double seconds = 1.5, int rate = 44100) {
         std::vector<float> out(size_t(seconds * rate), 0.f); Vec s(out.size(), 0); double top = 1e-12;
         for (size_t k = 0; k < v.f.size(); ++k) { const double w = 2 * PI * v.f[k], d = w * v.loss[k] / 2 + 4, a = v.rad[k] / v.f[k] * std::exp(-std::pow(v.f[k] / 900, 2)); for (size_t i = 0; i < s.size(); ++i) { const double t = double(i) / rate; s[i] += a * std::exp(-d * t) * std::sin(w * t); } }
@@ -130,7 +130,7 @@ public:
             if (S.glued && q.wave > 5e-4) { snprintf(t, sizeof t, "The %s was glued to an edge that waves by %.1f mm.", nm[f], q.wave * 1e3); r.push_back({1, t, "The clamps bent the plate to follow it, so it is under strain before a string goes on.", "The dish makes the edge fit the plate. Clamps only hide a bad fit.", -1}); }
             if (!S.glued) continue; int bad = 0; double worst = 0, late = 0; for (int i = 0; i < N; ++i) { bad += S.bond[i] < .5; worst = std::max(worst, S.gap[i]); } for (double w : S.when) late = std::max(late, w);
             if (std::fabs(S.offset) > .5e-3) { snprintf(t, sizeof t, "The %s slid %.1f mm off the centreline.", nm[f], std::fabs(S.offset) * 1e3); r.push_back({f ? 1 : 2, t, "Wet glue is slippery, and the first clamp pushes the plate sideways. A top glued off-line sends the strings toward one edge of the neck.", "Drill two small locating pins through the plate into the blocks before the glue goes on.", -1}); }
-            if (bad && worst > GAP_OK) { snprintf(t, sizeof t, "There is a gap of %.2f mm under the %s, and %.0f%% of the edge is not holding.", worst * 1e3, nm[f], 100 * (1 - held(f))); r.push_back({2, t, "The rim was low there and no clamp was near enough to pull the plate down. Glue does not fill gaps with strength.", "Sand until the chalk is gone all round, then space the clamps closer.", -1}); }
+            if (held(f) < .97 && bad && worst > GAP_OK) { snprintf(t, sizeof t, "There is a gap of %.2f mm under the %s, and %.0f%% of the edge is not holding.", worst * 1e3, nm[f], 100 * (1 - held(f))); r.push_back({2, t, "The rim was low there and no clamp was near enough to pull the plate down. Glue does not fill gaps with strength.", "Sand until the chalk is gone all round, then space the clamps closer.", -1}); }
             if (bad && late > OPEN_MIN + 1) { snprintf(t, sizeof t, "The last clamp went on after %.0f minutes.", late); r.push_back({2, t, "The glue had already skinned over. It still squeezes out, but it no longer wets the wood on the other side.", "Rehearse dry: put every clamp on once, lay them out in order, and only then open the glue.", -1}); } }
         std::sort(r.begin(), r.end(), [](const Advice& a, const Advice& b) { return a.severity > b.severity; }); return r;
     }
@@ -155,9 +155,9 @@ public:
             bool same = true; for (int i = 0; i < N; ++i) { const char o = z[i] <= e[i]; if (o != on[i]) { on[i] = o; same = false; } } if (same) break; }
         if (load) { load->assign(N, 0); for (int i = 0; i < N; ++i) if (on[i]) (*load)[i] = std::max(0., (e[i] - z[i]) * SEAT); }
     }
+    void plane(const Vec& e, double q[3]) const { double A[3][4] = {}; for (int i = 0; i < N; ++i) { const double v[3] = {1, pt[i].x, pt[i].y + .2475}; for (int a = 0; a < 3; ++a) { for (int b = 0; b < 3; ++b) A[a][b] += v[a] * v[b]; A[a][3] += v[a] * e[i]; } } solve3(A, q); }
 private:
     void glueEdge(Plate& p, int f) const { p.rim = 3e6; p.rimRot = 20; if (side[f].glued) { const int n = (int)outline().size() / 2; p.rimAt.resize(n); for (int i = 0; i < n; ++i) p.rimAt[i] = std::max(.002, side[f].bond[i * N / n]); } }
-    void plane(const Vec& e, double q[3]) const { double A[3][4] = {}; for (int i = 0; i < N; ++i) { const double v[3] = {1, pt[i].x, pt[i].y + .2475}; for (int a = 0; a < 3; ++a) { for (int b = 0; b < 3; ++b) A[a][b] += v[a] * v[b]; A[a][3] += v[a] * e[i]; } } solve3(A, q); }
     static void solve3(double A[3][4], double q[3]) { for (int c = 0; c < 3; ++c) { int p = c; for (int r = c + 1; r < 3; ++r) if (std::fabs(A[r][c]) > std::fabs(A[p][c])) p = r; for (int k = 0; k < 4; ++k) std::swap(A[c][k], A[p][k]); for (int r = 0; r < 3; ++r) if (r != c) { const double m = A[r][c] / A[c][c]; for (int k = c; k < 4; ++k) A[r][k] -= m * A[c][k]; } } for (int c = 0; c < 3; ++c) q[c] = A[c][3] / A[c][c]; }
     // Height and two tilts of the dish so that the springy edge carries `newton` centred on (px, py). Newton's method on three balances.
     void settle(const Vec& e, double px, double py, double newton, double q[3], Vec& load) const {

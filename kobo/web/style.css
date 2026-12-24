@@ -18,20 +18,24 @@ button { cursor: pointer; min-height: 44px; border: 0; }
 #neck button small { display: block; font: 500 14px/1 "Zen Kaku Gothic New", sans-serif; margin-top: 5px; }
 #neck button:hover { background: #ffffff12; }
 #neck button.now { background: linear-gradient(#c9341f, #8f2010); color: #fff; }
-#neck button.done { color: #8d8474; }
+#neck button.done { color: #a79d8a; }
+#neck button:not([data-open]) { opacity: .5; }
 #neck span i { font-style: normal; }
 #neck > b { position: absolute; width: 11px; height: 11px; margin: -5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #cfe0dc 45%, #a9b8c9); top: 72px; }
 #neck svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#where { position: fixed; top: 86px; left: 0; right: 0; padding: 7px var(--pad); font-size: 15px; text-align: center; pointer-events: none; text-shadow: 0 0 8px #000, 0 1px 3px #000; }
+#where { position: fixed; top: 86px; left: 50%; transform: translateX(-50%); max-width: 100vw; background: none; color: var(--washi); padding: 0 14px; font-size: 15px; text-align: center; text-shadow: 0 0 8px #000, 0 1px 3px #000; }
+#where u { margin-left: .8em; text-underline-offset: 3px; }
 #where b { font: 700 18px "Shippori Mincho", serif; margin-right: .5em; }
 
 /* Tool roll: indigo cloth, stitched pockets */
 #roll { position: fixed; left: 0; top: 50%; transform: translateY(-50%); width: 92px; padding: 10px 0; background: var(--ai); border-radius: 0 12px 12px 0; box-shadow: 0 6px 24px #0008; display: grid; gap: 2px; }
 #roll::before { content: ""; position: absolute; inset: 5px 5px 5px -2px; border: 2px dashed var(--thread); border-left: 0; border-radius: 0 9px 9px 0; opacity: .45; pointer-events: none; }
-#roll button { position: relative; height: clamp(50px, 9vh, 76px); min-height: 48px; padding: 0; background: none; overflow: hidden; color: var(--washi); }
+#roll button { position: relative; height: clamp(48px, calc((100vh - 200px) / var(--n, 9)), 76px); min-height: 44px; padding: 0; background: none; overflow: hidden; color: var(--washi); }
 #roll img { position: absolute; left: 50%; bottom: 0; max-height: 96%; max-width: 60px; transform: translate(-50%, 4%); transition: transform .28s cubic-bezier(.2, 1.4, .4, 1); filter: drop-shadow(0 2px 3px #0009); }
 #roll button::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 25px; background: var(--ai2); border-top: 2px dashed #8fa0cf99; }
 #roll span { position: absolute; z-index: 1; left: 0; right: 0; bottom: 2px; font-size: 13px; line-height: 20px; }
+#roll .door b { position: absolute; inset: 0 0 25px; display: grid; place-items: center; font: 700 28px/1 "Shippori Mincho", serif; color: #c9d3f2; }
+#roll .door:hover b { color: #fff; }
 #roll button:hover img { transform: translate(-50%, -4%); }
 #roll button[aria-pressed=true] img { transform: translate(-50%, -12%); }
 #roll button[aria-pressed=true]::after { background: var(--shu); border-top-color: #ffd9c9; }
@@ -68,6 +72,8 @@ button { cursor: pointer; min-height: 44px; border: 0; }
 #tray button[aria-pressed=true] { background: var(--washi); color: var(--sumi); font-weight: 700; }
 #tray .set { display: flex; gap: 4px; align-items: center; }
 #tray p { margin: 0; align-self: center; flex: 1 1 220px; }
+#tray #loupe { height: 75px; border-radius: 6px; }
+#tray button:disabled { opacity: .4; cursor: default; }
 #tray canvas { width: 100%; height: 64px; flex: 1 1 100%; cursor: ew-resize; touch-action: none; }
 input[type=range] { accent-color: var(--shu); width: 150px; height: 28px; }
 .sticks { display: flex; gap: 2px; }
@@ -106,7 +112,7 @@ input[type=range] { accent-color: var(--shu); width: 150px; height: 28px; }
 @media (max-width: 1080px) { #slip { width: 220px; } }
 @media (max-width: 800px) {
   #neck, #neck button { height: 62px; } #neck button { font-size: 18px; border-right-width: 2px; } #neck button span { margin-top: -24px; } #neck button small { display: none; } #neck span i { display: none; } #neck > b { top: 52px; width: 8px; height: 8px; margin: -4px; }
-  #where { top: 62px; font-size: 14px; } #where b { font-size: 16px; }
+  #where { top: 60px; font-size: 14px; white-space: nowrap; } #where b { font-size: 16px; }
   #roll { top: auto; bottom: 0; left: 0; right: 0; width: auto; transform: none; border-radius: 0; padding: 0; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; } #roll::before { display: none; } #roll button { height: 66px; } #roll button::after { left: 1px; right: 1px; } #roll span { font-size: 13px; }
   #tray { bottom: 74px; max-width: none; left: 0; right: 0; transform: none; border-radius: 0; padding: 8px 10px; gap: 6px 10px; } #tray p { flex-basis: 100%; font-size: 14px; } input[type=range] { width: 116px; }
   #where .more, #slip .more, #slip::before { display: none !important; }

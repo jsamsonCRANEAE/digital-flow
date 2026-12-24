@@ -8,5 +8,7 @@ export const x = instance.exports; mem = x.memory; x._initialize();
 export const text = n => new TextDecoder().decode(new Uint8Array(mem.buffer, x.text_ptr(), n));
 export const json = n => JSON.parse(text(n));
 export const floats = n => new Float32Array(mem.buffer, x.buf_ptr(), n).slice();
+export const doubles = n => new Float64Array(mem.buffer, x.pack_ptr(), n).slice();
+export const poke = a => { const p = x.in_ptr(a.length); new Float64Array(mem.buffer, p, a.length).set(a); };
 export const NX = 56, NY = 72, NS = 121;
 export const grid = fn => { fn(); return floats(NX * NY); };

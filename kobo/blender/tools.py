@@ -302,6 +302,19 @@ def radius_block():
 
 
 @tool
+def radius_dish():
+    """25 inch dish, hollowed to the 7.62 m sphere of the top and lined with 80 grit."""
+    r = np.linspace(0, 317, 14); z = r * r / 2 / 7620.
+    return join('radius_dish', [lathe('d', [(0, 0), (317, 0), (317, z[-1] + 14)] + [(a, b + 14) for a, b in zip(r[::-1], z[::-1])], material='wood:maple', segs=96), lathe('g', [(a, b + 14.4) for a, b in zip(r[::-1] * .985, z[::-1])], material='felt', segs=96)])
+
+
+@tool
+def levelling_beam():
+    """Straight aluminium box, 400 mm long, with 400 grit on its flat face."""
+    return join('levelling_beam', [slab('b', [(-200, 0), (200, 0), (200, 40), (-200, 40)], -12, 12, 'steel', bevel=1, uv=None, rot=(90, 0, 0)), box('g', (398, 22, .5), (0, 0, -.25), 'vermilion', 0), *[slab('h', [(x - 60, 40), (x + 60, 40), (x + 48, 52), (x - 48, 52)], -9, 9, 'wood:oak', bevel=2, rot=(90, 0, 0)) for x in (0,)]])
+
+
+@tool
 def strobe_tuner():
     p = [box('c', (240, 120, 150), (0, 0, 75), 'wood:keyaki', 5, uv='x'), box('fp', (216, 3, 126), (0, -60.5, 75), 'steel_dark', 1.2), cyl('bz', 46, 7, (-48, -63, 80), 'brass', 1.5, rot=(90, 0, 0), segs=64),
          *[cyl('k', 9, 14, (58 + 30 * (k % 2), -67, 112 - 34 * (k // 2)), 'wood:ebony', 1.5, rot=(90, 0, 0)) for k in range(4)], box('slot', (74, 1, 12), (70, -62.3, 32), 'dial', 0)]

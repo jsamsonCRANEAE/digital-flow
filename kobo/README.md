@@ -2,12 +2,12 @@
 
 A first-person luthier's workshop: build a steel-string acoustic guitar from raw wood, with the real sizes, order, times and physics.
 
-**Where it stands.** The soundboard and side-bending benches are playable in a browser. The other stages exist as a written procedure, CAD and data, not yet as play. The Unreal project is written but has never been compiled or run.
+**Where it stands.** Three benches are playable in a browser: the soundboard and side bending, closing the box, and the neck and frets. Joining plates, fitting, finishing, stringing and setup exist as a written procedure, CAD and data, not yet as play. The Unreal project is written but has never been compiled or run.
 
 | Folder | What is in it |
 |---|---|
 | `web/` | The playable bench. Serve the folder (`python3 -m http.server`) and open it. |
-| `sim/` | The C++ core: plate vibration, tapping, carving, humidity and splitting, hot bending, mentor, replay, timeline. No engine needed. |
+| `sim/` | The C++ core: plate vibration, tapping, carving, humidity and splitting, hot bending, the closed box, the neck and frets, mentor, replay, timeline. No engine needed. |
 | `blender/` | CAD of the guitar, about 40 tools and the workshop, built by script. |
 | `cad/` | Exports: `guitar.glb`, `tools.glb`, and `soundboard_x.step` for any CAD program. |
 | `fea/` | 3D finite element checks: natural notes and string load. |
@@ -21,6 +21,8 @@ A first-person luthier's workshop: build a steel-string acoustic guitar from raw
 
     g++ -std=c++17 -O2 -Isim/include sim/tests/test_sim.cpp -o /tmp/t && /tmp/t
     g++ -std=c++17 -O2 -Isim/include sim/tests/test_bend.cpp -o /tmp/b && /tmp/b
+    g++ -std=c++17 -O2 -Isim/include sim/tests/test_body.cpp -o /tmp/c && /tmp/c
+    g++ -std=c++17 -O2 -Isim/include sim/tests/test_neck.cpp -o /tmp/n && /tmp/n
     python -m pytest tests            # needs numpy, scipy and Blender's bpy
     python fea/compare.py             # fast solver against 3D FEA
 

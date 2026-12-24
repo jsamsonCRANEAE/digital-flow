@@ -67,7 +67,32 @@ A strip is modelled as 121 stations by 12 layers, with heat, moisture, softening
 
 Scorch time, relaxation time, heat transfer from the iron and drying set are **our estimates**. They are marked ESTIMATE in `sim/include/kobo/Bend.h`. Bend a few scraps on a real iron and we can fit them.
 
-## 4. The wood figures
+## 4. Closing the box
+
+The rim is 240 springs on a radius dish, the glue line is a strip of plate on a bed that can push but not pull, and the closed body is the top, the back and the air in the soundhole moving together (`sim/include/kobo/Body.h`, tests in `test_body.cpp`).
+
+| Check | Model | Compared with |
+|---|---|---|
+| Point load on a glued edge | 3.36 µm | 3.31 µm, Hetényi's textbook formula |
+| Rosewood back, lowest four notes, edge held | 135, 209, 242, 362 Hz | 140, 203, 245, 343 Hz, 3D elements |
+| Arched back, edge half held | 174 Hz | 139 Hz free to spread, 186 Hz fully held, 3D elements |
+| Air note of the closed box | 96 Hz | no measured figure we could confirm |
+
+How bumpy a hand-trimmed edge is, how fast the dish cuts, clamp force, how long the glue stays open and how firmly the rim holds an arched back are **our estimates**. The air note and the way the open top's note splits in two are what the physics predicts; we have not compared them with a real guitar.
+
+## 5. The neck and frets
+
+Fret slots, heel, carved section, hammering, levelling, bow under string pull, tuning and buzz are in `sim/include/kobo/Neck.h`, tests in `test_neck.cpp`.
+
+| Check | Model | By hand |
+|---|---|---|
+| Stiffness of a square neck | 688 N m² | 688 N m² |
+| Bow under 714 N | 0.21 mm | 0.22 mm, constant-moment formula |
+| Slot 0.2 mm out of place | 0.6 cents at fret 1, 1.7 at fret 20 | rises toward the body, as it should |
+
+Truss rod strength, how far a hammer blow drives the wire, saw wander and the cores of the wound strings are **our estimates**. The bench strings the guitar early so you can hear the neck. A real shop does that only after the finish.
+
+## 6. The wood figures
 
 On 24 December 2026 we opened the sources and compared them figure by figure:
 
@@ -78,6 +103,6 @@ On 24 December 2026 we opened the sources and compared them figure by figure:
 
 Boards of one species vary a lot, so even a confirmed average is only a starting point. Weigh and flex your own board.
 
-## 5. Would a beginner succeed?
+## 7. Would a beginner succeed?
 
 With the first procedure, **no**: 20 of its 54 steps could not be done as written. The rewritten one (`docs/PROCESS.md`, 66 steps) fixes each of those, but nobody has built a guitar from it. The honest test is a person at a bench, with a luthier checking at the three points the procedure names.

@@ -272,7 +272,8 @@ def post(i):
     return s * (hw - (12 if i in (0, 5) else 14)), y                    # E posts sit further out so the A and B strings clear them
 
 
-def neck(wood='mahogany', fb='ebony'):
+def neck(wood='mahogany', fb='ebony', ends=False):
+    """ends: leave out the carved shaft, for the bench where you carve it yourself."""
     a = np.linspace(0, math.pi, 25)
     secs = []
     ys = np.r_[np.linspace(G.NUT_Y + 40, G.NUT_Y, 10), np.linspace(G.NUT_Y - 12, 70, 20), np.linspace(62, .2, 22)]
@@ -304,7 +305,8 @@ def neck(wood='mahogany', fb='ebony'):
     mark = [head_xf(cyl('m', r, .1, (0, 158, .24 + k * .01), m, 0, segs=64)) for k, (r, m) in enumerate(((13, 'pearl'), (12, 'wood:ebony'), (8.6, 'pearl'), (7.6, 'wood:ebony'), (4.4, 'pearl'), (3.4, 'wood:ebony')))]
     cap = slab('heelcap', [(-14.2, .3), (14.2, .3), (13, 7), (8, 13), (0, 15.5), (-8, 13), (-13, 7)], -G.DEPTH_NECK - .6, -G.DEPTH_NECK + 1.2, f'wood:{fb}', bevel=.4)
     ten = box('tenon', (19, 26, 58), (0, -12, -38), f'wood:{wood}', .5, uv='y')
-    join('neck', [shaft, hs, fp, *mark, cap, ten])
+    if ends: bpy.data.objects.remove(shaft)
+    join('neck', ([] if ends else [shaft]) + [hs, fp, *mark, cap, ten])
     box('truss_rod', (5.6, 392, 9.5), (0, G.NUT_Y - 200, -5.4), 'steel_dark', 1)     # ends 38 mm inside the body, in the neck block
     # Fretboard, radiused, with real slots at each fret
     n = 17
