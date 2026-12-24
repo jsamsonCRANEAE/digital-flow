@@ -72,13 +72,13 @@
   {
    "id": "pump_plate",
    "name": "Slotted plate of the pump",
-   "toyota": "",
+   "toyota": "PS pump bracket",
    "qty": 1,
    "sizes": [],
    "material": "pressed steel",
-   "about": "The lock bolt of the pump slides in its slot, so the pump can be swung to set the belt.",
+   "about": "The lock bolt of the pump slides in its slot, so the pump can be swung to set the belt. It stands on the lower engine mount bracket under bolt C.",
    "look": "Flat plate with a long curved slot, a folded edge and one round hole at its foot.",
-   "src": "RM915E 14-168, 14-155"
+   "src": "RM915E 14-168, 14-155 (drawn), 03-24 (name and torque); RM1087E 03-20"
   },
   {
    "id": "gen_bracket_1",
@@ -296,8 +296,8 @@
    "qty": 1,
    "sizes": [],
    "material": "cast aluminum",
-   "about": "Sits at the front of the engine over the timing belt area. The pump, stay and alternator bracket bolt to it. It must come off to change the timing belt.",
-   "look": "Sturdy casting across the front face between the two banks. Its own drawing was not found; needs an estimate label.",
+   "about": "Sits at the front of the engine over the timing belt area. The stay of the control rod and alternator bracket No. 2 bolt to it. The pump does not: that joint is on the lower bracket. It must come off to change the timing belt.",
+   "look": "Sturdy casting across the front face between the two banks. No Toyota page we have draws it; needs an estimate label.",
    "src": "RM917E 14-2, 14-29; RM915E 03-18"
   },
   {
@@ -329,7 +329,7 @@
    "qty": 1,
    "sizes": [],
    "material": "cast aluminum or iron",
-   "about": "Carries the weight of the engine on the right rubber mount.",
+   "about": "Carries the weight of the engine on the right rubber mount. The slotted plate of the pump stands on its upper corner.",
    "look": "Upright plate with five fastener holes and a flat shelf with one big hole sticking out near the bottom, with side ribs.",
    "src": "RM915E 17-19"
   },
@@ -362,9 +362,9 @@
    "qty": 1,
    "sizes": [],
    "material": "steel",
-   "about": "Holds the upper corner of the lower bracket.",
+   "about": "Goes into the upper corner of the lower bracket and holds the slotted plate of the pump on it.",
    "look": "Flange bolt.",
-   "src": "RM915E 17-19"
+   "src": "RM915E 17-19, 03-24; RM1087E 03-20"
   },
   {
    "id": "mount_rubber_rh",
@@ -606,8 +606,8 @@
     "pump_plate"
    ],
    "tool": "socket",
-   "care": "That bolt C of the lower mount holds the plate is read from the drawings; the text does not say it",
-   "src": "RM915E 14-168, 17-19"
+   "care": "Toyota lists this joint as engine mounting bracket x PS pump bracket",
+   "src": "RM915E 14-168, 17-19, 03-24; RM1087E 03-20"
   },
   {
    "do": "Undo the drive shaft bearing bracket",
@@ -788,8 +788,8 @@
    "torque": {
     "nm": 43
    },
-   "care": "That bolt C of the lower mount holds the plate is read from the drawings; the text does not say it",
-   "src": "RM915E 14-168, 17-19"
+   "care": "Toyota lists this joint as engine mounting bracket x PS pump bracket",
+   "src": "RM915E 14-168, 17-19, 03-24; RM1087E 03-20"
   },
   {
    "do": "Fit the power steering pump loosely with 2 bolts",
@@ -938,7 +938,7 @@
     "nm": 58
    },
    "order": "A 58, then B 18",
-   "care": "",
+   "care": "The picture on 14-151 prints 56 for bolt A; 14-141 and the table on 03-19 say 58",
    "src": "RM915E 14-141"
   }
  ],
@@ -1015,13 +1015,13 @@
  ],
  "doubts": [
   "Two different parts share one Toyota name. The UPPER bracket (28 N·m, off before the timing belt) and the LOWER right bracket (54 and 43 N·m, off before the oil pan) both read \"transverse engine engine mounting bracket\" in RM915E.",
-  "Upper bracket: no drawing of it alone was found. 2 bolts and 1 nut come from search summaries of 1MZ-FE Camry and Highlander manuals.",
+  "Upper bracket: no Toyota page we have draws it or says how many bolts hold it. 2 bolts and 1 nut come from a web search excerpt of 1MZ-FE Camry and Highlander manuals, so they are not proven. Toyota gives only the torque, 28 N·m (RM915E 03-18, RM917E 14-29).",
   "Alternator bracket No. 1: count of 3 nuts is from its three holes and the three M10 studs on that side of the block; the text gives no count. The 3MZ-FE torque is 43, the 1MZ-FE is 58.",
   "Alternator pivot bolt: 58 N·m on RM915E 14-141 and 19-21, 56 on the drawing 14-151.",
   "Adjusting bar bracket nut: 26 N·m on 14-168, 25 on 55-47.",
   "Via search: 2003 Sienna belt numbers seen are 90080-91088 and 90080-91147. Gates K060374 is listed for the 1998-2000 Sienna alternator belt. Rib counts and lengths were not confirmed.",
   "Via search: Sienna mounts use other numbers than the Camry (12361-0A070 front, 12371-0A020 rear, 12362-0A020 side) and the set has four mounts. The rubber mount drawn here is the Camry one.",
   "Drive shaft bearing bracket: shown for the Camry; not confirmed for the Sienna.",
-  "Slotted plate of the pump: drawn on RM915E 14-168 and 14-155 but without a name in the text. Its thickness is not published."
+  "Slotted plate of the pump: Toyota calls it PS pump bracket (RM915E 03-24, 43 N·m to the engine mounting bracket; RM1087E 03-20 calls the same joint bolt C). RM915E 03-19 lists the pump against an \"adjusting strut\", also 43 N·m; that is probably a second name for the plate. RM915E 03-18 lists the pump against an \"engine mounting bracket\", again 43 N·m, without saying upper or lower; by the picture on 17-19 it is the lower one. The thickness of the plate is not published."
  ]
 }

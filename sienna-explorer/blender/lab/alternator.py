@@ -52,7 +52,7 @@ f = thin(cast(f, .0010, .00004), 9000) - turn([(0, .0838), (.0610, .0838), (.061
 f -= U([ext(soft(sector(.0318, .0538, a - 2.8, a + 2.8), .0011, 10), .0980, .1200, 'xy') for a in angs] + [z_(polar(.0430, a), .1040, .12, .0016, 14) for a in FOUR])
 front = faced(f, 'alu_rough', cyl((0, 0, .040), (0, 0, .0842), .06172, n=120), box((0, 0, .0380), (.24, .24, .0200)), cyl((0, 0, .080), (0, 0, .1131), .02101, n=64), cyl((0, 0, .1), (0, 0, .13), .0185, n=56), box((0, 0, .1249), (.06, .06, .0200)) ^ cyl((0, 0, .1), (0, 0, .14), .03), turn([(.0232, .1153), (.0262, .1123), (.0262, .1153)], n=64),
               z_(LUG[0], e1 - .0002, .12, .0118), z_(LUG[0], .0700, e0 + .0002, .0118), z_(LUG[1], e5 - .0002, .0990, .0110), z_(LUG[0], .06, .12, .0053), [z_(polar(.0275, a), .085, .1010, .0062) for a in FOUR], z_((0, 0), .085, .1010, .0275, 64), [z_(p, .1036, .12, .0098) for p in STUDS],
-              n=8000, holes=[z_(p, JOINT + .0135, .12, .0030, 24) for p in STUDS] + [place(drilled(.005, .0130, .0025), (*p, JOINT), rot('x', 180)) for p in STUDS] + [place(drilled(.004, .0080, .0022), (*polar(.0275, a), .1010), rot('x', 180)) for a in FOUR] + [place(drilled(.008, e5 - e4 + .0010, .0085), (*LUG[1], e5))])
+              n=8000, holes=[z_(p, JOINT + .0135, .12, .0030, 24) for p in STUDS] + [place(drilled(.005, .0130, .0025), (*p, JOINT), rot('x', 180)) for p in STUDS] + [place(drilled(.004, .0080, .0022), (*polar(.0275, a), .1010), rot('x', 180)) for a in FOUR] + [place(drilled(.008, e5 - e4 + .0010, .0235), (*LUG[1], e5))])
 
 # rear frame: the rectifier side. Windows for the winding ends, posts for everything that sits under the cover, a cradle for the charge stud, and a plate beside the body that reaches forward over the front half
 wall = slathe([(R0, JOINT + .0020), (R0, .0320), (.0648, .0255), (.0600, .0200), (.0540, .0170), (.0110, .0170), (.0110, .0205), (.0530, .0205), (.0573, .0235), (.0606, .0300), (.0610, .0340), (.0610, JOINT + .0020)], r=.0012)
@@ -201,7 +201,7 @@ END = polar(.0395, 104)                                         # end of the arm
 body += rbox((*END, .0040), (.0070, .0080, .0075), .0008, 6)
 PLUG = np.column_stack([np.append(polar(1, 170), 0), [0, 0, 1.], np.append(polar(1, 80), 0), [0, 0, -.0015]])     # x across the plug, z out of it
 tub = lambda w, t, r: soft(outline([(-w, -t), (w, -t), (w, t), (-w, t)]), r)
-shell_ = ext(tub(.0118, .0060, .0018), .0500, .0735, 'xy') - ext(tub(.0102, .0044, .0012), .0590, .09, 'xy') + U([box((x, .0062, .0635), (.0010, .0014, .0170)) for x in (-.0060, .0060)], box((0, .0068, .0685), (.0040, .0014, .0030)))
+shell_ = ext(tub(.0118, .0060, .0018), .0500, .0735, 'xy') - ext(tub(.0102, .0044, .0012), .0590, .09, 'xy') + U([box((x, .0062, .0635), (.0010, .0014, .0170)) for x in (-.0060, .0060)], box((0, .0067, .0685), (.0040, .0016, .0030)))
 body += shell_.transform(PLUG)
 body -= U([z3(p, -.02, .02, .0024, 20) for p in RS], [z3(p, -.02, .0020, .0047, 28) for p in RS[:2]], z3(BS[1], 0, .0105, .0030))
 pins = U([box((x, 0, .0610), (.0018, .0006, .0160)) for x in (-.0066, -.0022, .0022, .0066)]).transform(PLUG)
@@ -327,6 +327,7 @@ step(a, ['alt_bearing_front'], 'Press the front bearing out of the frame.', back
 step(a, ['alt_frame_front'], 'What is left is the drive end frame.', back='Start with the bare drive end frame.')
 
 slim(a, .60, alt_nut=1, alt_bearing_front=.9, alt_bearing_rear=.9, alt_pulley=.8, alt_stator=[1, .6, .6, .5, .5, .6], alt_field=[1, .55, 1], alt_frame_front=1, alt_frame_rear=1)
+APART = {i: 'rings, balls and shields' for i in ('alt_bearing_front', 'alt_bearing_rear')}
 linked(a, 'nut=pulley_nut pulley frame_front=drive_frame stud=drive_frame bearing_front=front_bearing retainer=front_bearing retainer_screw=front_bearing stator shaft=rotor fan_front=rotor pole=rotor field=rotor fan_rear=rotor slip=rotor bearing_rear=rotor wave=washer frame_rear=rect_frame bush=rect_frame post=rect_frame stud_nut=rect_frame_nut seal=seal_plate lead_boot=lead_insulator rect_neg=rectifier diode_neg=rectifier rect_block=rectifier diode_pos=rectifier rect_pos=rectifier rect_screw=rectifier_screw regulator reg_screw=regulator_screw brush_holder brush=brush_holder brush_spring=brush_holder brush_screw brush_cover cover=rear_cover cover_nut=rear_cover_nut plate_terminal cover_bolt=plate_terminal_bolt terminal_insulator terminal_nut')
 
 

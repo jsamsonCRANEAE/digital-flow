@@ -3,7 +3,7 @@
 Drawn along the shaft: z = 0 is the joint between the two housings, the pulley is at +z. x points out of the flow valve bore, y out of the suction port. Toyota prints no outside size. The scale comes from the vanes, whose length is printed: that makes the shaft in Toyota's drawing 17.5 mm thick, and the rest is measured from the drawings with it."""
 from acc_tools import *
 
-S = xf((.1125, .3173 + PDY, .577), R=FY @ rot('z', 137 - LEAN))        # turned as in A62382, RM915E 14-141, less the lean of the engine in the car; 244 mm from the crankshaft, which suits the listed belt
+S = xf((.1234, .3173 + PDY, .5745), R=FY @ rot('z', 143.5 - LEAN))      # turned as in A52337, RM915E 14-168, where the lock bolt stands in the middle of its slot, less the lean of the engine in the car (A62382 on 14-141 shows it at the tight end, 6 to 9 degrees on). 253 mm from the crankshaft: the listed belt allows 245 to 255, and here the pump stays clear of the block at both ends of the slot
 mv = lambda dz=0., dx=0., dy=0.: S[:3, :3] @ V(dx, dy, dz)
 a = 'ps_pump'
 asm(a, 'Power steering pump', 'Driven by its own belt, it presses fluid into the steering gear so the wheel turns lightly.', unit=True, note='Toyota’s manual shows two pumps for this engine. This is the one whose pulley is held by a nut, which is what parts lists give for the 1998 to 2003 Sienna. Toyota prints sizes only for the vanes, the shaft clearance and the valve spring. The rest is scaled from its drawings and good to a few millimeters.')

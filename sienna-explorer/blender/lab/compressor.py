@@ -143,7 +143,7 @@ thrust = [(turn([(.0078, 0), (.0132, 0), (.0132, .0012), (.0078, .0012)], n=48) 
 
 # suction elbow
 NH = V(.040, .020, -.006) / np.linalg.norm([.040, .020, -.006])                                      # which way its head faces
-E2, LH = V(.0420, .1155, -.1536), V(.64, .74, -.22) / np.linalg.norm([.64, .74, -.22])               # middle of the opening, and the slope of the long head. Both from I31774 (seen askew) and the top view E58517
+E2, LH = V(.0320, .1155, -.1536), V(.64, .74, -.22) / np.linalg.norm([.64, .74, -.22])               # middle of the opening, and the slope of the long head. Both from I31774 (seen askew) and the top view E58517; how far forward it stands is read off the top view, which is square on
 OS = V(-.0075, .0140, .0075) - NH * (V(-.0075, .0140, .0075) @ NH)                                   # from the opening to the stud
 P0, JN = W2 * .0700 + V(0, 0, -.1130), V(.0090, .0930, -.1410)
 HD, BX = xf(E2, z=NH, x=OS), xf(E2, z=LH, x=OS)
@@ -186,7 +186,7 @@ wbr += slope(.0176, .0651, .0278, .0651, -.0767, -.0880) + slope(.0278, .0651, .
 ew = [(place(plate(merge(disc(.0052, n=28), CS.square([.0042, .0090], True).translate([0, -.0070])) - disc(.0028, n=20), 0, .0009, .0002), (0, .0657, -.0685), np.column_stack([(0, 0, 1), (1, 0, 0), (0, 1, 0)])), 'steel'), (cyl((-.0095, .0679, -.0685), (-.0155, .0679, -.0685), .0021, n=16), 'steel'), (pipe(catmull([(-.0150, .0679, -.0685), (-.0186, .0680, -.0682), (-.0196, .0682, -.0650), (-.0148, .0690, -.0565), (-.0088, .0698, -.0505)], 5), .0013, 8), 'black')]
 relief = [(U(thread(.010, .00125, 0, .0090, 20), cyl((0, 0, .0085), (0, 0, .0150), .0070 / math.cos(math.pi / 6), n=6) ^ turn([(0, .0085), (.0082, .0085), (.0082, .0143), (.0070, .0150), (0, .0150)], n=36)) + turn([(0, .0145), (.0055, .0145), (.0055, .0195), (.0048, .0202), (0, .0202)], n=32) - turn([(0, .0185), (.0036, .0185), (.0036, .03), (0, .03)], n=24), 'aged'), (oring(.0062, .0009, n=36, k=10).translate([0, 0, .0072]), 'rubber')]
 
-OPEN = 'Open point: as drawn from Toyota’s views it reaches about 20 mm into the rear cover of the alternator above. Toyota gives no length for the alternator, so neither was moved to make it fit. A photo of the engine would settle it.'
+OPEN = 'Open point: as drawn from Toyota’s views it reaches about 12 mm into the rear cover of the alternator above. Toyota gives no length for the alternator, so neither was moved to make it fit. A photo of the engine would settle it.'
 E58, I30 = 'Scaled from Toyota’s side views: ', 'Not shown by Toyota. Drawn as this type is built, sizes by eye.'
 M = lambda dz, dx=0., dy=0.: dict(out=mv(dz, dx, dy))
 L('ac_wire_screw', 'Bracket screw', a, (screwbolt(.005, .0075, head='pan', n=18), 'steel'), S @ xf((0, .0666, -.0685), z=(0, 1, 0)), out=mv(-.040, 0, .066), via=[mv(0, 0, .066)], thread=(.005, .0008, .0053), fits='ac_front_cylinder', fn='Holds the bracket and the earth wire.', note='Place read from Toyota’s view. Size by eye.')
@@ -260,6 +260,7 @@ step(a, [('ac_suction_reed', [0]), ('ac_valve_plate', [0]), ('ac_discharge_reed'
 step(a, ['ac_front_housing'], 'What is left is the front housing.', back='Start with the bare front housing.')
 
 slim(a, .55, ac_rear_housing=1, ac_rear_cylinder=1, ac_front_cylinder=1, ac_front_housing=1, ac_elbow=1, ac_valve_gasket=.8, ac_suction_reed=1, ac_discharge_reed=1, ac_valve_plate=.55, ac_rotor_bearing=.8, ac_shoe=1, ac_piston=.8, ac_shaft=1, ac_swash=1, ac_needle=1, ac_thrust=1, ac_elbow_bolt=.7, ac_hub_bolt=.6, ac_harness=[.8, 1, .4, .8, .4], ac_port_stud=.5)
+APART = {'ac_rotor_bearing': 'rings, balls and shields', 'ac_needle': 'a shell and its needles', 'ac_thrust': 'two washers and the needles between them'}
 linked(a, 'wire_screw wire_bracket earth_wire hub_bolt=clutch_bolt hub=clutch_hub washer=clutch_washer rotor=clutch_rotor rotor_bearing=clutch_rotor rotor_ring=rotor_snap_ring coil coil_ring=coil_snap_ring front_housing=compressor_body front_cylinder=compressor_body rear_cylinder=compressor_body rear_housing=compressor_body through_bolt=compressor_body elbow=compressor_body')
 
 

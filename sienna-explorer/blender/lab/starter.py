@@ -107,8 +107,9 @@ spole = turn([(.0112, .0763), (.0219, .0763), (.0219, .0780), (.0112, .0780)], n
 sdisc = plate(disc(.0219, n=72) - disc(.0112, n=56) - disc(.0014, polar(.0186, WA[0]), 16) - disc(.0014, polar(.0198, WA[2]), 16), .0781, .0791, .0002)
 plunger = turn([(0, .0750), (.0100, .0750), (.0108, .0760), (.0108, .0888), (.0100, .0896), (.0046, .0896), (.0046, .0990), (.0040, .0996), (0, .0996)], n=56) + turn([(0, -.0096), (.0018, -.0096), (.0022, -.0090), (.0022, .0760), (0, .0760)], n=28)
 plunger -= turn([(.0040, .0972), (.0060, .0972), (.0060, .0980), (.0040, .0980)], n=36)
-moving = plate(disc(.0150, n=56) - disc(.0072, n=36), .0945, .0961, .0003)
-minsul = turn([(.0048, .0931), (.0098, .0931), (.0098, .0944), (.0071, .0944), (.0071, .0966), (.0048, .0966)], n=44)
+plunger += turn([(.0038, .0972), (.0066, .0972), (.0066, .0979), (.0038, .0979)], n=40) - box((.0070, 0, .0976), (.0060, .0062, .0030))    # clip in the groove; the spring presses the insulator with the ring against it
+moving = plate(disc(.0150, n=56) - disc(.00705, n=44), .0944, .0961, .0003)
+minsul = turn([(.0048, .0931), (.0098, .0931), (.0098, .0944), (.0071, .0944), (.0071, .09722), (.0048, .09722)], n=44)
 mspring = spring(.0062, .00035, .0034, 2.5, 6, 14, .5)
 rspring = spring(.0045, .00055, .0376, 13, 7, 14)
 
@@ -259,7 +260,7 @@ L('sta_return_spring', 'Return spring', a, (rspring, 'steel'), S @ xf((0, 0, .03
 L('sta_cover_screw', 'Switch cover screw', a, (screwbolt(.005, .0100, head='hex', af=.008, h=.0040, n=16), 'steel'), [S @ xf((*p, .1074)) for p in LID], **W(.304), thread=(.005, .0008, .0046), fits='sta_switch_body', src='der', fn='Three screws hold the cover of the switch.', note=SC + 'the heads of two show, 4 mm tall and 8 mm wide. The third is by eye.')
 L('sta_switch_cover', 'Switch cover', a, (scover, 'steel'), S, **W(.272), src='der', fn='Closes the switch. With it off, the plunger and the contacts can be renewed.', note=SC + '54 mm across, its boss reaching 119.5 mm behind the mounting face.')
 L('sta_cover_ring', 'Switch cover O-ring', a, (lidseal, 'rubber'), S @ xf((0, 0, .10001)), **W(.264), fits='sta_switch_cover sta_switch_body', flex='sta_switch_body', fn='Seals the cover against water.', note=EYE)
-L('sta_plunger', 'Plunger', a, [(plunger, 'steel'), (moving, 'copper'), (minsul, 'black')], S, **W(.256), fits='sta_plunger_spring', src='der', fn='The coils pull it forward. Its rod pushes the ball and the pinion out, and its copper ring joins the two contacts.', note=SC + 'the rod, 4.4 mm thick, which ends at the ball. The rest is by eye. It travels 14.5 mm, enough to throw the pinion into mesh. The ring meets the contacts 1.5 mm before the end, and its spring takes up the rest.')
+L('sta_plunger', 'Plunger', a, [(plunger, 'steel'), (moving, 'copper'), (minsul, 'black')], S, **W(.256), fits='sta_plunger_spring', src='der', fn='The coils pull it forward. Its rod pushes the ball and the pinion out, and its copper ring joins the two contacts.', note=SC + 'the rod, 4.4 mm thick, which ends at the ball. The rest is by eye. It travels 14.5 mm, enough to throw the pinion into mesh. The ring meets the contacts 1.5 mm before the end, and its spring takes up the rest. The ring sits on its insulator, which slides on the end of the plunger between the spring and a clip.')
 L('sta_plunger_spring', 'Contact spring', a, (mspring, 'steel'), S @ xf((0, 0, .0897)), **W(.256), fits='sta_plunger', fn='Lets the copper ring give a little, so it presses firmly on both contacts.', note=EYE)
 L('sta_terminal_nut', 'Battery terminal nut', a, (tnut, 'steel'), S @ xf((0, -.0344, ZT), z=(0, -1, 0)), out=mv(0, 0, -.232), thread=(.008, .00125, .0050), fits='sta_contact_battery sta_terminal_block', fn='Clamps the battery cable on its stud.', note='By eye.')
 L('sta_terminal_block', 'Terminal block', a, [(block, 'black'), (blade, 'brass')], S, out=mv(0, 0, -.196), via=[mv(0, 0, -.022)], src='der', flex='sta_contact_battery', fits='sta_switch_body', fn='Shields the battery terminal. In its lower corner is the plug for the wire from the ignition switch.', note=SC + 'the outline, 35 mm long and 20 mm tall, with two bays that open to the rear. Width and the inside are by eye.')
@@ -317,6 +318,8 @@ step(a, ['sta_bearing', 'sta_seal'], 'Press the bearing and the seal out of the 
 step(a, ['sta_housing'], 'What is left is the drive housing.', back='Start with the bare drive housing.')
 
 slim(a, .60, sta_armature=[.95, .48, .6, .7, .7, 1], sta_brush=1, sta_brush_field=1, sta_brush_spring=1, sta_through_bolt=.85, sta_housing_screw=.85, sta_bearing=1, sta_bearing_clutch=1, sta_switch_coil=[1, .5, .5], sta_pinion=1, sta_clutch_gear=1, sta_switch_body=1, sta_housing=1, sta_end_cover=1, sta_idler_pin=1)
+APART = {'sta_coil_link': 'four bars, each welded to the ends of the field coils; the coils hold them in place',
+         **{'sta_bearing' + i: 'rings, balls and shields' for i in ('_rear', '_motor')}, **{'sta_bearing' + i: 'rings and balls' for i in ('', '_clutch')}}
 linked(a, 'housing=drive_housing pinion pinion_shaft clutch_gear=clutch ball=steel_ball idler armature yoke brush brush_holder end_cover=end_frame end_screw=end_frame_screw through_bolt switch_body=solenoid housing_screw=solenoid_screw plunger return_spring=plunger_spring lead_nut')
 
 
