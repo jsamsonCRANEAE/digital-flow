@@ -1,4 +1,4 @@
-// Run: node swell/test/swell.test.js [gestures|ride|layout|audio|files|pad|fx|loops|instruments]   (needs playwright; `files` also needs python3 with mido)
+// Run: node swell/test/swell.test.js [gestures|ride|layout|audio|files|pad|fx|loops|instruments|font]   (needs playwright; `files` also needs python3 with mido)
 const {chromium}=require('playwright'),assert=require('assert'),path=require('path'),fs=require('fs'),os=require('os'),cp=require('child_process');
 const url='file://'+path.resolve(__dirname,'../index.html'),T={};let b;
 const open=async(o={})=>{const p=await b.newPage({viewport:{width:1280,height:860},acceptDownloads:true,...o});p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(url);await p.waitForTimeout(300);
@@ -151,5 +151,25 @@ step('instruments',async()=>{let p=await open();const w=ms=>p.waitForTimeout(ms)
   p=await open();await p.route('**/instruments.webp',r=>r.abort());await p.reload();await p.waitForTimeout(400);await p.keyboard.press('Space');await p.waitForTimeout(900);assert(await p.evaluate(()=>swell.playing&&swell.pos>3));assert(!(await p.locator('#play').evaluate(e=>e.classList.contains('dial'))));assert.deepEqual(p.errs,[]);
   // A song saved with the earlier colours opens in the current ones
   assert.equal(await p.evaluate(()=>{const s=swell.starter();s.layers[0].c='#d38cf5';swell.S=s;return swell.S.layers[0].c}),'#b99ad9');await p.close()});
+
+step('font',async()=>{let p=await open();await p.evaluate(()=>document.fonts.ready);
+  // It travels inside the page, and every character the page can show is drawn in it (one that is missing would take its width from the fallback)
+  assert.deepEqual(await p.evaluate(()=>[document.fonts.check('15px Skywater'),[...document.fonts].map(f=>f.status)]),[true,['loaded']]);
+  const src=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8').replace(/base64,[^)]*/,''),chars=[...new Set(src+'♯♭ÀÉÎÖÑÅÇàéîöñåçøßØÿ')].filter(c=>c>' ');
+  const lost=await p.evaluate(cs=>{const g=document.createElement('canvas').getContext('2d'),w=(c,f)=>{g.font='200px Skywater,'+f;return g.measureText(c).width};return cs.filter(c=>w(c,'monospace')!==w(c,'serif'))},chars);assert.deepEqual(lost,[]);
+  // Figures share one width, and no letter changes width with weight, so nothing on the page shifts when the music moves it
+  const W=await p.evaluate(()=>{const e=document.createElement('span');e.style.cssText='position:absolute;font-size:100px;white-space:nowrap';document.body.append(e);const w=(t,m,r)=>{e.textContent=t;e.style.setProperty('--m',m);e.style.setProperty('--r',r);return +e.getBoundingClientRect().width.toFixed(2)};
+    const o={fig:[...'0123456789'].map(d=>w(d+d,30,30)),axes:[[30,30],[0,0],[100,100],[100,0],[0,100]].map(a=>w('Swell Chords AV To 128',...a))};e.remove();return o});assert.equal(new Set(W.fig).size,1,W.fig.join());assert.equal(new Set(W.axes).size,1,W.axes.join());
+  // Both axes really change the drawing, each on its own side of the horizon
+  const ink=await p.evaluate(async()=>{const e=document.createElement('canvas');e.style.cssText='position:fixed;left:0;top:0';e.width=300;e.height=100;document.body.append(e);const g=e.getContext('2d'),read=(m,r)=>{e.style.fontVariationSettings=`"MELO" ${m},"RHYT" ${r}`;g.fillStyle='#fff';g.fillRect(0,0,300,100);g.fillStyle='#000';g.font='100px Skywater';g.fillText('HIH',5,80);const d=g.getImageData(0,0,300,100).data,sum=(a,b)=>{let n=0;for(let y=a;y<b;y++)for(let x=0;x<300;x++)n+=255-d[(y*300+x)*4];return n};return[sum(12,27),sum(69,79)]};const o=[read(30,30),read(100,30),read(30,100)];e.remove();return o});
+  const same=(a,b)=>Math.abs(a/b-1)<.03;assert(ink[1][0]>ink[0][0]*1.3&&same(ink[1][1],ink[0][1]),ink.join(' '));assert(ink[2][1]>ink[0][1]*1.3&&same(ink[2][0],ink[0][0]),ink.join(' '));
+  // Names move with their own sound, above the horizon for melody and below it for rhythm; the wordmark follows both and rests again after
+  await p.evaluate(()=>swell.seek(42*16));await p.keyboard.press('Space');await p.waitForTimeout(300);
+  const seen=await p.evaluate(()=>new Promise(r=>{const o={u:new Set,d:new Set,u2:new Set,w:new Set},a=document.querySelector('.lab[data-id=chords]'),k=document.querySelector('.lab[data-id=kick]'),h=document.querySelector('#mark span');let n=0;const f=()=>{o.u.add(a.style.getPropertyValue('--u'));o.u2.add(a.style.getPropertyValue('--d'));o.d.add(k.style.getPropertyValue('--d'));o.w.add(h.getBoundingClientRect().width.toFixed(2)+'');++n<150?requestAnimationFrame(f):r(Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v.size])))};f()}));
+  assert(seen.u>2&&seen.d>2);assert.equal(seen.u2,1);assert.equal(seen.w,1);
+  await p.keyboard.press('Space');await p.waitForTimeout(400);assert.equal(await p.evaluate(()=>document.querySelector('#mark').style.getPropertyValue('--m')),'');
+  // Motion off: the names hold still
+  await p.evaluate(()=>{localStorage.clear()});await p.close();p=await open({reducedMotion:'reduce'});await p.evaluate(()=>swell.seek(42*16));await p.keyboard.press('Space');await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(()=>new Promise(r=>{const s=new Set,k=document.querySelector('.lab[data-id=kick]');let n=0;const f=()=>{s.add(k.style.getPropertyValue('--d'));++n<60?requestAnimationFrame(f):r(s.size)};f()})),1);assert.deepEqual(p.errs,[]);await p.close()});
 
 (async()=>{const pick=process.argv.slice(2),run=Object.keys(T).filter(n=>!pick.length||pick.includes(n));b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});let bad=0;for(const n of run)try{await T[n]();console.log('ok   '+n)}catch(e){bad++;console.log('FAIL '+n+'\n'+(e.stack||e).toString().split('\n').slice(0,9).join('\n'))}await b.close();process.exit(bad?1:0)})();

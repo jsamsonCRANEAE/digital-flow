@@ -2,7 +2,7 @@
 
 A music workstation prototype where the arrangement is one shape. If a note is inside the shape, you hear it.
 
-Open `index.html` in a browser, and keep the `art` folder beside it. There is no build step; only the fonts load from the web.
+Open `index.html` in a browser, and keep the `art` folder beside it. There is no build step and nothing loads from the web.
 
 Melody sits above a horizon and rhythm below it. Time runs along the horizon.
 
@@ -57,7 +57,7 @@ Browsers do not use ASIO drivers, so monitor through the interface's direct moni
 
     node test/record.test.js 96000           # also 44100, playing and timing; Linux with PulseAudio
 
-Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops instruments`.
+Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops instruments font`.
 
 ## The instruments
 
@@ -66,6 +66,15 @@ Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gest
     pip install bpy==5.3.1 pillow                  # Python 3.13
     python art/instruments.py render drum          # one, or none named for all of them
     python art/instruments.py sheet                # pack the frames into instruments.webp
+
+## The typeface
+
+Skywater was drawn for Swell. Every crossbar and joint sits on one horizon, and the parts of a letter above and below it have separate weights: `MELO` for melody, `RHYT` for rhythm, each 0 to 100. Letters never change width, so names can move with their sound without anything shifting.
+
+    pip install fonttools brotli
+    python font/build.py                           # writes the font files and updates index.html
+
+To use it elsewhere, install `font/Skywater.ttf`. It has six named styles: Light, Regular, Medium, Bold, Melody and Rhythm.
 
 ## Repeating the measurements
 
