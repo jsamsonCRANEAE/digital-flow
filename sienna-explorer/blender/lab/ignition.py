@@ -66,7 +66,7 @@ L('coil_connector', 'Coil connector', 'ignition', harness_plug(4, W_, T_, DEEP, 
 # ---- the spark plug: z = 0 is the shoulder that presses on the gasket ----------------------------------------------
 R14 = .0190                                                                         # reach
 TOP = .0505                                                                         # shoulder to the top of the terminal
-core = turn([(.0040, -R14), (.0062, -R14), (.0066, -R14 + .0005), (.0062, -.0040), (.0061, -.0022), (.0061, 0), (.0100, 0), (.0103, .0003), (.0103, .0025), (.0099, .0029), (.0084, .0032), (.0078, .0040), (.0078, .0118),
+core = turn([(.0040, -R14), (.0058, -R14), (.0062, -R14 + .0004), (.0062, -.0040), (.0061, -.0022), (.0061, 0), (.0100, 0), (.0103, .0003), (.0103, .0025), (.0099, .0029), (.0084, .0032), (.0078, .0040), (.0078, .0118),
              (.0078, .0121), (.0079, .0124), (.0079, .0132), (.0072, .0143), (.0063, .0145), (.0058, .0142), (.0056, .0136), (.0062, .0128), (.0070, .0122), (.0070, .0014), (.0051, .0002), (.0051, -.0086), (.0036, -.0096), (.0036, -.0104), (.0041, -.0112)], n=60)
 hexa = cyl((0, 0, .0042), (0, 0, .0121), .008 / math.cos(math.pi / 6), n=6) ^ turn([(0, .0030), (.0082, .0040), (.0094, .0050), (.0094, .0112), (.0080, .0122), (0, .0122)], n=48)
 hexa -= cyl((0, 0, 0), (0, 0, .02), .0072, n=48)
@@ -79,7 +79,7 @@ GAP, TIP = .0011, -.0230                                                        
 g0 = TIP - GAP
 HT = .0008                                                                          # half the strap's thickness
 mid_, bend_ = g0 - HT, .0031                                                      # middle of the strap's flat, radius of its bend
-way = np.array([(.00540, -R14 + .0010), (.00540, mid_ + bend_)] + [(.00540 - bend_ + bend_ * math.cos(a), mid_ + bend_ - bend_ * math.sin(a)) for a in np.linspace(.15, math.pi / 2, 9)] + [(-.0015, mid_)])
+way = np.array([(.00520, -R14 + .0010), (.00520, mid_ + bend_)] + [(.00520 - bend_ + bend_ * math.cos(a), mid_ + bend_ - bend_ * math.sin(a)) for a in np.linspace(.15, math.pi / 2, 9)] + [(-.0015, mid_)])
 tan_ = np.gradient(way, axis=0)
 nor = np.column_stack([-tan_[:, 1], tan_[:, 0]]) / np.linalg.norm(tan_, axis=1)[:, None] * HT
 strap = ext([tuple(q) for q in np.vstack([way + nor, (way - nor)[::-1]])], -.0013, .0013, 'xz')

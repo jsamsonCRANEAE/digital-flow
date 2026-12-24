@@ -58,11 +58,13 @@ def tn(s):
     return t, V(t[1], -t[0])
 
 
-def mark(s, w, y0, y1, n=1):
-    """A printed line on the back of the belt at length s, whole or in n dashes."""
+def mark(s, w, y0, y1, n=0):
+    """A printed line on the back of the belt at length s, w wide; with n it is a row of n round dots of that width."""
     t, q = tn(s)
-    c, d = along(s) - q * BACK_B, (y1 - y0) / n
-    return U([box((c[0], y0 + (i + .5) * d, c[1]), (w, d * (.55 if n > 1 else 1), .00016), np.array([[t[0], 0, q[0]], [0, 1, 0], [t[1], 0, q[1]]])) for i in range(n)])
+    c, T = along(s) - q * BACK_B, np.array([[t[0], 0, q[0]], [0, 1, 0], [t[1], 0, q[1]]])
+    if not n:
+        return box((c[0], (y0 + y1) / 2, c[1]), (w, y1 - y0, .00016), T)
+    return U([cyl((c[0] - q[0] * .00008, y, c[1] - q[1] * .00008), (c[0] + q[0] * .00008, y, c[1] + q[1] * .00008), w / 2, n=24) for y in np.linspace(y0 + w / 2, y1 - w / 2, n)])
 
 
 teeth = [outline([tuple(p + tn(s)[1] * d + tn(s)[0] * w) for d, w in ((.0004, .0027), (.0004, -.0027), (.0030, -.0021), (.0038, -.0012), (.0038, .0012), (.0030, .0021))]) for s, p in zip(S_, SPOTS)]
@@ -82,9 +84,9 @@ def ink_on(s, cs):
 
 
 DOT = LOW + 8 * STEP                                           # over the sprocket's own mark, see DOT_A
-ink = [mark(s, .0014, BY0 + .0010, BY1 - .0010) for s in MARKS.values()] + [mark(DOT, .0014, BY0 + .0010, BY1 - .0010, 8), ink_on(LOW + 37 * STEP, sign_)]
+ink = [mark(s, .0014, BY0 + .0010, BY1 - .0010) for s in MARKS.values()] + [mark(DOT, .0026, BY0 + .0010, BY1 - .0010, 7), ink_on(LOW + 37 * STEP, sign_)]
 L('timing_belt', 'Timing belt', 'timing', [(band, 'belt'), (U(ink) - band, 'ceramic')], ENG, out=(0, .1500, 0), book='timing/belt', flex='cam_pulley_rh cam_pulley_lh crank_sprocket timing_idler_1 timing_idler_2', src='der', fn='Toothed rubber belt that keeps the crankshaft and the camshafts in step.',
-  note='211 teeth and 32 mm width come from parts catalogs, the 8 mm tooth pitch is assumed. The path is scaled from Toyota’s drawing (RM917E 14-2), which fits the two camshafts and the crankshaft within 0.5 mm. 82 teeth lie between the marks of the crankshaft and the front camshaft, 59 between the two camshafts and 70 from the rear one back. That whole numbers belong there follows from Toyota’s drawings: on all three toothed wheels a tooth stands at the mark (RM917E 14-27). What is worked out and not printed is that the No. 2 idler, the No. 1 idler and the track of the water pump take up the whole correction between them. Printed on it are a solid line for each camshaft, a dotted line for the mark of the crankshaft sprocket and FR with an arrow to the front, as on that page. The maker’s name that stands there too is left out. The size of the letters is by eye.')
+  note='211 teeth and 32 mm width come from parts catalogs, the 8 mm tooth pitch is assumed. The path is scaled from Toyota’s drawing (RM917E 14-2), which fits the two camshafts and the crankshaft within 0.5 mm. 82 teeth lie between the marks of the crankshaft and the front camshaft, 59 between the two camshafts and 70 from the rear one back. That whole numbers belong there follows from Toyota’s drawings: on all three toothed wheels a tooth stands at the mark (RM917E 14-27). What is worked out and not printed is that the No. 2 idler, the No. 1 idler and the track of the water pump take up the whole correction between them. Printed on it are a solid line for each camshaft, a line of seven dots for the mark of the crankshaft sprocket and FR with an arrow to the front, as on that page. The maker’s name that stands there too is left out. The size of the letters and dots is by eye.')
 
 
 def cog(x, z, r, n):
@@ -304,7 +306,7 @@ tb -= U(turn(BORE_, n=72), [cyl((p[0], YE - .01, p[2]), (p[0], YE + .03, p[2]), 
 a, c = split(tb, U(turn([(0, .0030), (.0065, .0030), (.0065, .0040), (.0094, .0040), (.0094, .0216), (.0133, .0218), (.0133, .0757), (.0139, .0757), (.0139, .0781), (.0133, .0781), (.0133, .0834), (.0146, .0848), (.0146, .10), (0, .10)], n=72), [cyl((p[0], YE - .01, p[2]), (p[0], YE + .0004, p[2]), .012, n=36) + cyl((p[0], YE + .0116, p[2]), (p[0], YE + .03, p[2]), .0092, n=36) for p in EYE]))
 TA = lambda s: TF @ xf((0, 0, s))
 EG57 = 'Scaled from Toyota’s section (NCF209E EG-57), good to about 0.5 mm. '
-L('tens_body', 'Tensioner body', 'tensioner', [(c, 'alu_rough'), (a, 'machined')], TF, out=0., src='der', fn='Oil-filled cylinder with two eyes.', note='Section, bores, the slanted mouth and the two eyes are Toyota’s drawing (NCF209E EG-57), scaled on the distance between the eyes on the oil pump. The hole for the pin faces the belt end, the way the two bolts go in (RM917E 14-28, A36238); its height, 11 mm below the highest point of the mouth, is estimated from that slanted view and good to about 2 mm. Depth of the eyes by eye.')
+L('tens_body', 'Tensioner body', 'tensioner', [(U([q for q in m.decompose() if q.volume() > 1e-12]), t) for m, t in ((c, 'alu_rough'), (a, 'machined'))], TF, out=0., src='der', fn='Oil-filled cylinder with two eyes.', note='Section, bores, the slanted mouth and the two eyes are Toyota’s drawing (NCF209E EG-57), scaled on the distance between the eyes on the oil pump. The hole for the pin faces the belt end, the way the two bolts go in (RM917E 14-28, A36238); its height, 11 mm below the highest point of the mouth, is estimated from that slanted view and good to about 2 mm. Depth of the eyes by eye.')
 sleeve = turn([(0, .00347), (.0060, .00347), (.0060, .00437), (.0083, .00437), (.00895, .0050), (.00895, .0441), (.0074, .0441), (.0074, .0070), (.0064, .0060), (0, .0060)], n=64)
 L('tens_sleeve', 'Tensioner sleeve', 'tensioner', [(sleeve, 'steel')], TF, out=.0950, fits='tens_body', src='der', fn='Steel cup pressed into the bottom of the body. The plunger slides in it, and the oil under the plunger holds the rod.', note=EG57 + 'Toyota draws it as a part of its own, with a low plug under its floor.')
 L('tens_plunger_spring', 'Plunger spring', 'tensioner', [(spring_wire((.0064, .0049), .0005, .0061, .0259, 7, dead=.75, n=8, seg=22), 'machined')], TF, out=.1370, fits='tens_plunger tens_sleeve', src='der', fn='Holds the plunger against the rod.', note=EG57 + 'About six turns of 1 mm wire that narrow toward the plunger, as drawn there.')
@@ -375,8 +377,6 @@ def turned_(m, x, z, dy=.0006, dr=.0004):
 
 
 mesh_up(__name__)
-for T in PIECE['crank_pulley_bolt']['at']:
-    T[:3, :3] = T[:3, :3] @ rot('z', 270)[:3, :3]              # the hole in the crankshaft is cut half a millimeter out of step with the others, so its bolt follows it
 
 
 def moves():

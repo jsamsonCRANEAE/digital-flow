@@ -57,8 +57,8 @@ for a, c in (((-.1262, .1280), (-.0780, .1220)), ((.1150, .1280), (.0640, .1510)
     g += [DOWN(a, -.1120, -.0760, .0100), DOWN(c, -.1120, -.0960, .0100), srod((*a, -.1040), (*c, -.1040), .0032)]
 g += [splate([(y, z) for y, z in ((.2600, -.0990), (.2500, -.1260), (.1850, -.1090), (.1760, -.0990))], x - .0017, x + .0017, 'yz', .0012) for x in (-.0879, -.0485, -.0063, .0299, .0671)]      # ribs under the floor
 g += [splate([(-.1040, -.0990), (.1040, -.0990), (.1000, -.1085), (-.1000, -.1085)], y - .0017, y + .0017, 'xz', .0012) for y in (.1850, .2130)]
-for y in (.3450, .4200):                                      # two bosses for the compressor bracket, on a shelf
-    g += [scyl((-.1180, y, -.1080), (-.1610, y, -.1080), .0112), splate([(-.1200, -.0745), (-.1290, -.0745), (-.1590, -.1000), (-.1590, -.1120), (-.1200, -.1200)], y - .0022, y + .0022, 'xz', .0015)]
+for y, w in ((.3450, .3385), (.4200, .4200)):                 # two bosses for the compressor bracket, on a shelf, each with a rib; the rear rib stands beside its boss to leave room for the lower rear bolt of the compressor
+    g += [scyl((-.1180, y, -.1080), (-.1610, y, -.1080), .0112), splate([(-.1200, -.0745), (-.1290, -.0745), (-.1590, -.1000), (-.1590, -.1120), (-.1200, -.1200)], w - .0022, w + .0022, 'xz', .0015)]
 g += [splate([(-.1590, .3450), (-.1590, .4200), (-.1200, .4200), (-.1200, .3450)], z - .0018, z + .0018, 'xy', .0012) for z in (-.0990, -.1172)]
 g += [sbox((x, .4740, -.1200), (.0165, .0300, .0190), .0025) for x in (.0158, -.0630)]                     # two lugs on the front edge
 form = join(g, k=.0045)
@@ -87,7 +87,7 @@ fin, rough = split(pan.simplify(4e-5), U(skin))
 asm('oil', 'Oil pans, strainer and filter', 'Oil collects in two pans under the engine. The strainer hands it to the pump, the filter cleans it, the switch warns when there is no pressure and the dipstick shows how much there is.',
     note='Taken off from below, the lower pan first.')
 L('oil_pan_1', 'Upper oil pan', 'oil', [(rough, 'alu_rough'), (fin, 'machined')], at=ENG, out=(0, 0, -.1700), book='oil/pan_1', src='der', fn='Aluminum frame that closes the bottom of the block and stiffens the joint with the transaxle. The lower pan hangs on it.',
-  note='Seen from above and below, its outline, opening, 17 fastenings, ribs and bosses follow Toyota’s drawings to about 2 mm. No side view exists: height, wall thickness and the slope of the walls are by eye.')
+  note='Seen from above and below, its outline, opening, 17 fastenings, ribs and bosses follow Toyota’s drawings to about 2 mm. No side view exists: height, wall thickness, the slope of the walls and the two ribs beside the bosses of the compressor bracket are by eye.')
 
 # ---- baffle plate: bent sheet, lower between the two bend lines ----
 BT = .0016                                                    # sheet
