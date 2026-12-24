@@ -41,9 +41,9 @@ SEAM = [sring((x, 0, NS + .0004), (0, 0, 1), .0238, .0024) for x in EXPORT]     
 WALL = .0021
 
 
-def pressed(paths, more=(), k=.006, low=None):
-    """Flange, pipes and welds as one hollow sheet part. paths: (points, radii) of the pipes; the last one runs on into the converter. low: where the folded edge is kept lower."""
-    full = join(join(cut(FLANGE, low, k=.0020) if low else FLANGE, [stube(p, r, 5) for p, r in paths], k=k), SEAM, list(more), k=.0022)
+def pressed(paths, more=(), k=.006):
+    """Flange, pipes and welds as one hollow sheet part. paths: (points, radii) of the pipes; the last one runs on into the converter."""
+    full = join(join(FLANGE, [stube(p, r, 5) for p, r in paths], k=k), SEAM, list(more), k=.0022)
     bore = []
     for i, (p, r) in enumerate(paths):
         p, r = [V(*q) for q in p], [q - WALL for q in r]
@@ -101,8 +101,7 @@ SR, SRD = V(.0569, .0218, .0560), unit(0, .978, .208)                           
 PR = [([(0, 0, 0), (0, 0, .0180), (.0120, -.0020, .0360), (.0360, -.0085, .0520), (.0520, -.0250, .0740)], [.0226, .0226, .0236, .0250, .0270]),
       ([(.2110, 0, 0), (.2110, 0, .0190), (.1990, -.0005, .0370), (.1600, -.0010, .0475), (.1050, -.0050, .0530), (.0700, -.0140, .0600), (.0560, -.0280, .0760)], [.0226, .0226, .0236, .0238, .0245, .0262, .0285]),
       ([(.1133, 0, 0), (.1133, 0, .0200), (.1050, -.0050, .0420), (.0800, -.0120, .0560), (.0600, -.0250, .0740), tuple(RC1 - RD * .0420), tuple(RC1 - RD * .0300)], [.0226, .0226, .0236, .0250, .0285, RNECK, RNECK])]
-DIP = sbox((.2620, 0, .0260), (.0400, .0560, .0400), .0100)                         # at its belt end the edge stands only 6 mm high, between Y -.018 and .018. This leaves 2.2 mm to the web of the steering pump's bracket; 6.5 would leave 1.9 and 11 only 0.4. The pump itself stays 4.1 mm away over its whole swing, whatever the edge
-mr = pressed(PR, [scyl(SR - SRD * .0300, SR + SRD * .0004, .0150, .0138, e=.0010)], low=DIP)
+mr = pressed(PR, [scyl(SR - SRD * .0300, SR + SRD * .0004, .0150, .0138, e=.0010)])
 up_ = lambda p, h=.01: cyl(p - V(0, h, 0), p + V(0, h, 0), .0033, n=20)
 mr = U(mr, can(RC1, RD, RNECK, REND), sheet_tab(RU(352, 306, .0700), RU(500, 306, .0580), .0200, (0, 1, 0)) - up_(RU(376, 306, .068)), sheet_tab(RU(938, 302, .0600), RU(1024, 302, .0640), .0200, (0, 1, 0)) - up_(RU(1000, 302, .063)))
 mr -= U(cyl(SR, SR + SRD * .02, .0160, n=36), put(SOCKET(.045), xf(SR, z=SRD)))
@@ -153,7 +152,7 @@ OFF = {1: OZ[1] * .1400 + V(0, 0, .010), -1: OZ[-1] * .1500 + V(0, 0, .010)}
 TC = {1: EXFR[1] @ xf(RC1 + RD * REND, z=RD), -1: EXFR[-1] @ xf(LC1 + LD * LEND, z=LD)}
 HOW = 'Shape scaled from Toyota’s view square on to the flange (NCF209E EG-64, RM915E 14-155); how far it stands off the head is by eye.'
 L('manifold_rh', 'Rear exhaust manifold with converter housing', 'exhaust', back(two(mr), 1, TM[1]), [TM[1]], out=OFF[1] + V(0, 0, .020), via=[OFF[1]], fits='af_shell', fn='Gathers the exhaust of cylinders 1, 3 and 5 and leads it down into its converter.',
-  note=HOW + ' At the belt end the folded edge is 6 mm high instead of 11: that size follows from the room beside the bracket of the steering pump, 2 mm, and not from a picture. Toyota also draws a small two-hole flange on this manifold, where some engines take exhaust for the intake (EGR). Whether the van’s engine has that is open, so it is left out. The two loose tabs are in the drawing; nothing is bolted to them on the pages for this engine. The lower cone is welded on in reality and only drawn as its own piece so you can look inside.')
+  note=HOW + ' Toyota also draws a small two-hole flange on this manifold, where some engines take exhaust for the intake (EGR). Whether the van’s engine has that is open, so it is left out. The two loose tabs are in the drawing; nothing is bolted to them on the pages for this engine. The lower cone is welded on in reality and only drawn as its own piece so you can look inside.')
 L('manifold_lh', 'Front exhaust manifold with converter housing', 'exhaust', back(two(ml), -1, TM[-1]), [TM[-1]], out=OFF[-1] + V(0, 0, .020), via=[OFF[-1]], fits='af_shell shield_bolt', fn='Gathers the exhaust of cylinders 2, 4 and 6 in one log, which turns down into its converter at the transmission end.',
   note=HOW + ' The lower cone is welded on in reality and only drawn as its own piece so you can look inside.')
 L('cone_rh', 'Rear converter outlet', 'exhaust', back(slim(cone_r, .8, 5000), 1, TC[1]), [TC[1]], out=OFF[1] + AX[1] * .2100, via=[OFF[1]], fits='manifold_rh', book='exhaust/manifold_rh', fn='Narrows the converter to the flange of the front pipe.', note='Scaled from NCF209E EG-64: strongly bent, opening forward under the engine. Depth by eye. The front pipe bolts on with 62 N·m (RM915E 15-9).')

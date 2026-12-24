@@ -164,7 +164,7 @@ def others(a):
 def held(id, T, around):
     """How a thread sits: millimeters of its length that engage in metal with a wall round it, and millimeters where the wall is missing. around: [(solid, 4x4)]"""
     p, own = kit.PIECE[id], ONE[id]
-    d, pitch, _ = p['thread']
+    d, pitch = p['thread'][0], abs(p['thread'][1])             # a left-hand thread has a negative pitch
     ring = lambda r0, r1: CS.circle(r1, 48) - CS.circle(max(r0, 1e-5), 48)
     inner, wall, core, rim = ring(d / 2 - .45 * pitch, d / 2 - .1 * pitch), ring(d / 2 + .0003, d / 2 + .0011), ring(d / 2 - .65 * pitch - .0006, d / 2 - .65 * pitch), ring(d / 2 + .0002, d / 2 + .0008)
     part = lambda c, k: (c ^ k).area() / k.area()
