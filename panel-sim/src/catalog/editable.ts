@@ -1,7 +1,7 @@
 import type { Provenance } from '../types';
 
 /** How each kind of data source is described to the user. */
-export const PROV: Record<Provenance, string> = { datasheet: 'Datasheet', search: 'Read through web search', typical: 'Typical values' };
+export const PROV: Record<Provenance, string> = { datasheet: 'Datasheet', search: 'Read through web search', typical: 'Typical values', site: 'Set by your site' };
 
 /** Settings the inspector offers for each kind of part. Every numeric key must exist in the catalog entry, because that is what the engine reads. */
 export type Setting = [key: string, label: string, type: 'n' | 'b' | 'diode' | 'proc' | 'dev', unit?: string];

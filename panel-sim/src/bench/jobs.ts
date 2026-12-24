@@ -14,12 +14,12 @@ export function firstPanel(): Project {
   const devs: Dev[] = [
     dev('PWR', 'mains', 'Incoming 120 V'), dev('CB1', 'mcb-c5-1p', '24 V supply'), dev('PS1', 'psa-24-75', '24 VDC supply'), dev('F1', 'fuse-glass-1', 'Controller and inputs'), dev('F2', 'fuse-glass-1', 'Lamp, relay and station light'),
     dev('CR1', 'relay-slim', 'Station light relay'), dev('PLC1', 'c0-11dd1e-d', 'Controller'),
-    dev('TB1', 'tb-6', '+24 V', { jumpers: [[1, 2, 3], [5, 6]] }), dev('TB2', 'tb-5', '0 V', { jumpers: [[1, 2, 3, 4, 5]] }), dev('TB3', 'tb-2', 'Field signals'), dev('GB1', 'gnd-5', 'Ground bar'),
+    dev('TB1', 'tb-6', '+24 V', { jumpers: [[1, 2, 3], [5, 6]] }), dev('TB2', 'tb-5', '0 V', { jumpers: [[1, 2, 3, 4, 5]] }), dev('TB3', 'tb-3', 'Field signals'), dev('GB1', 'gnd-5', 'Ground bar'),
     dev('PB1', 'pb-green', 'Start'), dev('PB2', 'pb-red', 'Stop'), dev('PL1', 'pilot-green', 'Running'), dev('B1', 'prox-pnp', 'Part sensor'), dev('LT1', 'stack-3', 'Station light'),
   ];
   let n = 100; const wires: Wire[] = [], w = (spec: string, ...runs: string[]) => { const [g, color] = spec.split(' '); for (const r of runs) { const t = r.split('>').map(x => x.trim()); for (let i = 1; i < t.length; i++) wires.push({ id: `W${n++}`, a: t[i - 1], b: t[i], awg: +g, color }); } };
   w('14 GN/YE', 'PWR:G > GB1:1', 'GB1:2 > PS1:PE'); w('14 BK', 'PWR:L1 > CB1:1', 'CB1:2 > PS1:L'); w('14 WH', 'PWR:N > PS1:N');
-  w('16 BU', 'PS1:+ > F1:1', 'F1:1 > F2:1', 'F1:2 > TB1:1A', 'F2:2 > TB1:5A'); w('16 WH/BU', 'PS1:- > TB2:1A'); w('14 GN/YE', 'GB1:3 > TB2:5A');
+  w('16 BU', 'PS1:+ > F1:1', 'PS1:+ > F2:1', 'F1:2 > TB1:1A', 'F2:2 > TB1:5A'); w('16 WH/BU', 'PS1:- > TB2:1A'); w('14 GN/YE', 'GB1:3 > TB2:5A', 'GB1:4 > TB3:3A'); w('16 GN/YE', 'TB3:3B > PLC1:PE');
   w('18 BU', 'TB1:1B > PLC1:V+', 'TB1:2B > PLC1:V'); w('18 WH/BU', 'TB2:1B > PLC1:V-', 'TB2:2A > PLC1:C1', 'TB2:2B > PLC1:C3');
   w('18 BU', 'TB1:2A > PB1:3', 'PB1:4 > PLC1:X1', 'TB1:3A > PB2:1', 'PB2:2 > PLC1:X2', 'TB1:5B > PL1:X1', 'PL1:X2 > PLC1:Y1', 'TB1:6A > CR1:A1', 'CR1:A2 > PLC1:Y2', 'TB1:6B > CR1:11', 'CR1:14 > TB3:2A');
   w('18 BU', 'TB1:3B > B1:BN', 'B1:BK > TB3:1B', 'TB3:1A > PLC1:X3', 'TB3:2B > LT1:Y'); w('18 WH/BU', 'B1:BU > TB2:3B', 'LT1:C > TB2:4B');

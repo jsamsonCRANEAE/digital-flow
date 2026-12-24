@@ -108,7 +108,7 @@ describe('coils', () => {
     // i(t) from 1 to 0.12 of nominal against a reverse voltage vr: t = tau ln((1 + vr/V) / (0.12 + vr/V))
     const tau = 0.025, t = (vr: number) => tau * Math.log((1 + vr / 24) / (0.12 + vr / 24));
     expect(Math.abs(rel(true) - t(0.8))).toBeLessThan(0.004);
-    expect(Math.abs(rel(false) - t(33 * 1.15 - 24))).toBeLessThan(0.004);
+    expect(Math.abs(rel(false) - t(48 * 1.15 - 24))).toBeLessThan(0.004);
   });
   it('burns a 24 V coil on 120 VAC', () => {
     const s = mk([dev('PWR', 'mains'), dev('K1', 'relay-ice')], [w('PWR:L1', 'K1:A1'), w('PWR:N', 'K1:A2')]); s.run(0.2);
@@ -122,7 +122,8 @@ describe('motor', () => {
   const rig = () => mk([dev('PWR', 'mains'), dev('CB1', 'mcb-c15-3p'), dev('OL1', 'overload', { fla: 3.6 }), dev('M1', 'motor-1hp')],
     [w('PWR:L1', 'CB1:1'), w('PWR:L2', 'CB1:3'), w('PWR:L3', 'CB1:5'), w('CB1:2', 'OL1:1'), w('CB1:4', 'OL1:3'), w('CB1:6', 'OL1:5'), w('OL1:2', 'M1:T1'), w('OL1:4', 'M1:T2'), w('OL1:6', 'M1:T3')]);
   it('starts at locked-rotor current and settles near nameplate', () => {
-    const s = rig(); s.run(0.01); const i0 = s.models.get('M1')!.state.amps as number; expect(i0).toBeGreaterThan(17); expect(i0).toBeLessThan(26);
+    const s = rig(); s.run(0.01); const i0 = s.models.get('M1')!.state.amps as number; expect(i0).toBeGreaterThan(24); expect(i0).toBeLessThan(30); // 28 A worked out from the maker's 31 A at 230 V
+   
     s.run(3); const m = s.models.get('M1')!.state; expect(m.rpm).toBeGreaterThan(1650); expect(m.rpm).toBeLessThan(1800); expect(m.amps).toBeGreaterThan(2); expect(m.amps).toBeLessThan(4);
     expect(s.models.get('OL1')!.state.tripped).toBe(false);
   });
@@ -146,7 +147,8 @@ describe('controllers and I/O', () => {
     expect(s.controllers[0].tags.get('Mod1/TC0')!).toBeCloseTo(180, 0);
     const r = mk([...d.devs, mod('M1', 'ni-9211', 1), dev('TC', 'tc-k', { proc: 'P' })], [...d.wires, w('TC:-', 'M1:TC0+', 20), w('TC:+', 'M1:TC0-', 20)], { procs: P }); r.run(3);
     expect(r.controllers[0].tags.get('Mod1/TC0')!).toBeLessThan(-100);
-    s.setFault('TC', 'open'); s.run(0.1); expect(s.controllers[0].tags.get('Mod1/TC0')!).toBeNaN();
+    s.setFault('TC', 'open'); s.run(0.45); // one conversion of all its channels takes 420 ms
+     expect(s.controllers[0].tags.get('Mod1/TC0')!).toBeNaN();
   });
   it('reads 12 mA from a loop transmitter at mid-scale', () => {
     const d = crio();

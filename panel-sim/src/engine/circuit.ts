@@ -19,6 +19,8 @@ export class Circuit {
       for (let k = 1; k <= q.poles; k++) out.push([`${k}A`, `${k}B`]);
       for (const g of (q.jumpers ?? []) as number[][]) for (let i = 1; i < g.length; i++) out.push([`${g[i - 1]}A`, `${g[i]}A`]);
     }
+    if (p.model === 'pdb') for (const t of p.terms) if (t.id.length > 1) out.push([t.id[0], t.id]);
+    if (p.model === 'diode') for (const x of ['A', 'K']) if (p.terms.some(t => t.id === `${x}2`)) out.push([x, `${x}2`]);
     if (p.model === 'gnd') for (const t of p.terms.slice(1)) out.push([p.terms[0].id, t.id]);
     if (mode === 'closed') {
       if (p.model === 'ocpd') for (let k = 0; k < q.poles; k++) out.push([`${2 * k + 1}`, `${2 * k + 2}`]);

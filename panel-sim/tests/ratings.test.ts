@@ -12,7 +12,7 @@ describe('catalog', () => {
     for (const p of PARTS) expect(new Set(p.terms.map(t => t.id)).size, p.id).toBe(p.terms.length);
   });
   it('names a source wherever it claims one, and says what is still typical', () => {
-    for (const p of PARTS) if (p.prov !== 'typical') { expect(p.src, p.id).toMatch(/^https:\/\//); if (!['c0-08nd3'].includes(p.id)) expect(p.note, p.id).toBeTruthy(); }
+    for (const p of PARTS) if (!['typical', 'site'].includes(p.prov)) { expect(p.src, p.id).toMatch(/^https:\/\//); if (!['c0-08nd3'].includes(p.id)) expect(p.note, p.id).toBeTruthy(); }
   });
   it('offers only settings the engine reads', () => {
     for (const p of PARTS) for (const [k, , t] of EDIT[p.model] ?? []) if (t === 'n') expect(typeof (p.p[k] ?? (k === 'heatsink' ? p.p.rBare : undefined)), `${p.id}.${k}`).toBe('number');
@@ -67,7 +67,7 @@ describe('ratings that bite in the field', () => {
     const s = click([w('PS1:+', 'PLC1:V', 16), w('PS1:+', 'PLC1:Y1', 16)]); s.run(2.5); s.apply({ op: 'force', dev: 'PLC1', tag: 'Y001', v: 1 }); s.run(0.3); expect(s.models.get('PLC1')!.dead).toMatch(/output/);
   });
   it('the safety relay opens 50 ms after the button and refuses to restart by itself', () => {
-    const d = dc24(), s = mk([...d.devs, dev('SR1', 'safety'), dev('ES1', 'estop'), dev('PB1', 'pb-blue')], [...d.wires, w('PS1:+', 'SR1:A1'), w('PS1:-', 'SR1:A2'), w('SR1:S11', 'ES1:1'), w('ES1:2', 'SR1:S12'), w('SR1:S21', 'ES1:3'), w('ES1:4', 'SR1:S22'), w('SR1:S33', 'PB1:3'), w('PB1:4', 'SR1:S34')]), on = () => s.models.get('SR1')!.state.on;
+    const d = dc24(), s = mk([...d.devs, dev('SR1', 'safety'), dev('ES1', 'estop'), dev('PB1', 'pb-blue')], [...d.wires, w('PS1:+', 'SR1:A1'), w('PS1:-', 'SR1:A2'), w('SR1:S11', 'ES1:1'), w('ES1:2', 'SR1:S12'), w('SR1:S21', 'ES1:1b'), w('ES1:2b', 'SR1:S22'), w('SR1:S33', 'PB1:3'), w('PB1:4', 'SR1:S34')]), on = () => s.models.get('SR1')!.state.on;
     s.run(1); expect(on()).toBe(false); s.apply({ op: 'act', dev: 'PB1', v: true }); s.run(0.2); expect(on()).toBe(false); s.apply({ op: 'act', dev: 'PB1', v: false }); s.run(0.1); expect(on()).toBe(true);
     s.apply({ op: 'act', dev: 'ES1', v: true }); s.run(0.03); expect(on()).toBe(true); s.run(0.04); expect(on()).toBe(false);
     s.apply({ op: 'act', dev: 'ES1', v: false }); s.run(0.5); expect(on()).toBe(false);

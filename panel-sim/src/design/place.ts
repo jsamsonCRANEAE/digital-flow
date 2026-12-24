@@ -9,9 +9,9 @@ export interface BoxOption { part: string; usd: number; ok: boolean; why: string
 const DUCT = 30, EDGE = 6, VDUCT = 36;
 /** Room between a part's terminals and the nearest duct, so a hand and a bend of wire fit. */
 export const FINGER = 14;
-interface Block { ids: string[]; w: number; h: number; side: number; ends: number; heat: number; kind: string; depth: number }
-/** `half` is the room a row needs above and below its rail. */
-interface Row { blocks: Block[]; half: number; used: number }
+interface Block { ids: string[]; w: number; h: number; side: number; above: number; below: number; heat: number; kind: string; depth: number }
+/** `up` and `dn` are the room a row needs above and below its rail. */
+interface Row { blocks: Block[]; up: number; dn: number; used: number }
 /** Parts that warm their neighbours. */
 export const HOT = ['psu', 'dinssr', 'puck', 'xfmr'];
 const heat = (a: Block, b: Block) => Math.max(HOT.includes(b.kind) ? a.heat : 0, HOT.includes(a.kind) ? b.heat : 0), apart = (a: Block, b: Block) => Math.max(a.side, b.side, heat(a, b));
@@ -22,15 +22,17 @@ const fill = (bs: Block[], from = 0) => { const out: { b: Block; x0: number; x1:
 export const between = (p: PartDef, q: PartDef) => { const heat = Math.max(HOT.includes(q.look) ? p.gap?.[2] ?? 0 : 0, HOT.includes(p.look) ? q.gap?.[2] ?? 0 : 0), side = Math.max(sideOf(p), sideOf(q)); return { mm: Math.max(side, heat), maker: heat >= side ? (p.gap?.[2] && HOT.includes(q.look) ? p : q) : p.gap && p.gap[0] >= side && p.gap[0] > 8 ? p : q.gap && q.gap[0] >= side && q.gap[0] > 8 ? q : null }; };
 
 /** What goes near what. Heat goes to the top so it leaves without cooking anything; field wiring lands at the bottom. */
-const zoneOf = (d: Dev, p: PartDef) => (p.look === 'dinssr' ? 0 : ['disc', 'mcb', 'psu', 'fusetb', 'fusecc'].includes(p.look) && p.model !== 'diode' ? 1 : ['plc', 'crio', 'box'].includes(p.look) ? 3 : p.look === 'strip' || p.look === 'gnd' ? 4 : 2);
+const zoneOf = (d: Dev, p: PartDef) => (p.look === 'dinssr' ? 0 : ['disc', 'pdb', 'mcb', 'psu', 'fusetb', 'fusecc'].includes(p.look) && p.model !== 'diode' ? 1 : ['plc', 'crio', 'box'].includes(p.look) ? 3 : p.look === 'strip' || p.look === 'gnd' ? 4 : 2);
 export const sideOf = (p: PartDef) => p.gap?.[0] ?? (p.look === 'psu' ? 10 : p.look === 'contactor' || p.look === 'plc' || p.look === 'crio' || p.look === 'disc' ? 8 : p.look === 'strip' || p.look === 'gnd' ? 8 : p.look === 'safety' || p.look === 'overload' ? 4 : 0.6);
 
+/** How far a part and its wires stand off the plate. cRIO modules stand 30 mm proud of the chassis, and their screw plugs another 19. CLICK asks for 51 mm of air in front. */
+export const depthOf = (p: PartDef) => p.size[2] + (p.look === 'crio' ? 30 + 19 : Math.max(0, (p.p.air ?? 15) - 15));
 function blocks(devs: Dev[]): Block[][] {
-  const zones: Block[][] = [[], [], [], [], []], order = ['disc', 'mcb', 'fusecc', 'fusetb', 'psu'];
+  const zones: Block[][] = [[], [], [], [], []], order = ['disc', 'pdb', 'mcb', 'fusecc', 'fusetb', 'psu'];
   const main = devs.filter(d => d.zone === 'panel' && !d.parent);
   for (const d of main) {
     const p = getPart(d.part), kids = devs.filter(x => x.parent === d.id), side = p.look === 'plc' ? kids.reduce((a, x) => a + getPart(x.part).size[0], 0) : 0;
-    zones[zoneOf(d, p)].push({ ids: [d.id], w: p.size[0] + side, h: p.size[1], side: sideOf(p), ends: Math.max(p.gap?.[1] ?? 0, FINGER), heat: p.gap?.[2] ?? 0, kind: p.look, depth: p.size[2] + (p.look === 'crio' ? 12 : 0) });
+    zones[zoneOf(d, p)].push({ ids: [d.id], w: p.size[0] + side, h: p.size[1], side: sideOf(p), above: Math.max(p.gap?.[1] ?? 0, FINGER), below: Math.max(p.gap?.[3] ?? p.gap?.[1] ?? 0, FINGER), heat: p.gap?.[2] ?? 0, kind: p.look, depth: depthOf(p) });
   }
   zones[1].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
   return zones;
@@ -46,8 +48,8 @@ function rows(zs: Block[][], usable: number): Row[] | null {
       if (b.w > usable) return null;
       const upTo = (r: Row, more: Block[]) => fill([...r.blocks, ...more]).at(-1)!.x1, fits = (r: Row) => upTo(r, [b]) <= usable;
       if (!row && join && upTo(prev, bs) + bs.reduce((a, x) => a + (x.side > 1 ? 2 : 0), 0) <= usable) row = prev;
-      if (!row || !fits(row)) { row = { blocks: [], half: 0, used: 0 }; out.push(row); }
-      row.used = upTo(row, [b]); row.blocks.push(b); row.half = Math.max(row.half, b.h / 2 + b.ends);
+      if (!row || !fits(row)) { row = { blocks: [], up: 0, dn: 0, used: 0 }; out.push(row); }
+      row.used = upTo(row, [b]); row.blocks.push(b); row.up = Math.max(row.up, b.h / 2 + b.above); row.dn = Math.max(row.dn, b.h / 2 + b.below);
     }
   }
   return out;
@@ -62,21 +64,21 @@ export function doorGrid(devs: Dev[]): { id: string; col: number; row: number }[
 }
 
 export function place(devs: Dev[], box: PartDef): Placed | string {
-  const [iw, ih] = box.p.inner as [number, number], [bw, bh, bd] = box.size, usable = iw - 2 * VDUCT, zs = blocks(devs), rs = rows(zs, usable);
+  const [iw, ih] = box.p.inner as [number, number], [bw, bh] = box.size, room = box.p.clear as number, usable = iw - 2 * VDUCT, zs = blocks(devs), rs = rows(zs, usable);
   if (!rs) return 'The controller is wider than the backplate';
-  const need = rs.reduce((a, r) => a + 2 * r.half, 0) + DUCT * (rs.length + 1) + 2 * EDGE;
+  const need = rs.reduce((a, r) => a + r.up + r.dn, 0) + DUCT * (rs.length + 1) + 2 * EDGE;
   if (need > ih) return `Needs ${Math.ceil(need / 25.4)} in of height for ${rs.length} rails; the plate has ${Math.floor(ih / 25.4)} in`;
   const deepest = Math.max(...rs.flatMap(r => r.blocks.map(b => b.depth))) + 15;
-  if (deepest > bd - 25) return `Too shallow: the deepest part stands ${deepest.toFixed(0)} mm off the plate`;
+  if (deepest > room) return `Too shallow: the deepest part and its wires need ${deepest.toFixed(0)} mm, and the door closes ${room} mm off the plate`;
   // Surplus height becomes empty rails first (room to grow), then finger room.
   const SPARE = 90 + 2 * FINGER, extra = Math.min(2, Math.floor((ih - need) / (SPARE + DUCT)));
-  for (let i = 0; i < extra; i++) rs.splice(rs.length - 1, 0, { blocks: [], half: 45 + FINGER, used: 0 });
+  for (let i = 0; i < extra; i++) rs.splice(rs.length - 1, 0, { blocks: [], up: 45 + FINGER, dn: 45 + FINGER, used: 0 });
   const slack = Math.min(16, (ih - need - extra * (SPARE + DUCT)) / (2 * rs.length)), rails: number[] = [], ducts: number[] = [], pos = new Map<string, { x: number; y: number }>();
   let y = ih / 2 - EDGE - Math.max(0, (ih - need - extra * (SPARE + DUCT) - slack * 2 * rs.length) / 2);
   ducts.push(y - DUCT / 2); y -= DUCT;
   const solid: { x0: number; x1: number; y0: number; y1: number; z: number }[] = [];
   for (const r of rs) {
-    const ry = y - slack - r.half; rails.push(ry);
+    const ry = y - slack - r.up; rails.push(ry);
     // Spread the row a little when there is room, but keep breakers and terminals tight together.
     const loose = r.blocks.filter((b, i) => i && apart(r.blocks[i - 1], b) > 1).length, air = loose ? Math.min(14, (usable - r.used) / loose) : 0, set: { b: Block; x1: number }[] = [];
     for (const b of r.blocks) {
@@ -84,7 +86,7 @@ export function place(devs: Dev[], box: PartDef): Placed | string {
       const dev = devs.find(d => d.id === b.ids[0])!, own = getPart(dev.part).size[0];
       pos.set(b.ids[0], { x: +(x + own / 2).toFixed(1), y: +(ry - (b.kind === 'gnd' ? 6 : 0)).toFixed(1) }); solid.push({ x0: x, x1: x + b.w, y0: ry - b.h / 2, y1: ry + b.h / 2, z: b.depth + 15 }); set.push({ b, x1: x + b.w });
     }
-    y -= 2 * (r.half + slack); ducts.push(y - DUCT / 2); y -= DUCT;
+    y -= r.up + r.dn + 2 * slack; ducts.push(y - DUCT / 2); y -= DUCT;
   }
 
   /* ---- door ---- */
@@ -92,9 +94,9 @@ export function place(devs: Dev[], box: PartDef): Placed | string {
   let spot: { x: number; y: number } | null = null;
   const clear = (cx: number, cy: number) => {
     for (const g of grid) {
-      const gx = cx + (g.col - (cols - 1) / 2) * COL, gy = cy + H / 2 - ROW * (g.row + 0.5), p = getPart(devs.find(d => d.id === g.id)!.part), hw = p.size[0] / 2 + 6, deep = (p.look === 'estop' ? 70 : 60) + 12;
+      const gx = cx + (g.col - (cols - 1) / 2) * COL, gy = cy + H / 2 - ROW * (g.row + 0.5), p = getPart(devs.find(d => d.id === g.id)!.part), hw = p.size[0] / 2 + 6, deep = (p.p.behind ?? 45) + 12;
       if (handle && Math.hypot(gx - handle.x, gy - handle.y) < 85) return false;
-      if (solid.some(s => gx + hw > s.x0 && gx - hw < s.x1 && gy + hw > s.y0 && gy - hw < s.y1 && s.z + deep > bd)) return false;
+      if (solid.some(s => gx + hw > s.x0 && gx - hw < s.x1 && gy + hw > s.y0 && gy - hw < s.y1 && s.z + deep > room)) return false;
     }
     return true;
   };

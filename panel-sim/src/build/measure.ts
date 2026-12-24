@@ -81,7 +81,7 @@ export function coolingFor(h: Warm, rise: number): number | null {
 
 /* ---------------------------------------------------------------- the plan */
 const A = (x: number) => (x < 0.0995 ? `${(x * 1000).toFixed(0)} mA` : `${x.toFixed(2)} A`);
-const PROVE: Record<PartDef['prov'], string> = { datasheet: 'data sheet', search: 'web listing', typical: 'typical figure' };
+const PROVE: Record<PartDef['prov'], string> = { datasheet: 'data sheet', search: 'web listing', typical: 'typical figure', site: 'your site' };
 const list = (x: string[]) => (x.length < 2 ? x.join('') : `${x.slice(0, -1).join(', ')} and ${x.at(-1)}`);
 const breathe = () => new Promise<void>(r => setTimeout(r));
 const pick = <T,>(x: T[], n: number) => (x.length <= n ? x : Array.from({ length: n }, (_, i) => x[Math.round((i * (x.length - 1)) / (n - 1))]));

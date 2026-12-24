@@ -11,6 +11,8 @@ export interface TermDef {
   /** Accepted conductor range, [largest AWG number i.e. thinnest, thickest]. */
   awg?: [number, number];
   maxWires?: number;
+  /** The sizes the maker allows when two wires share the screw, thinnest first. Left out: the same as for one. */
+  two?: [number, number];
   /** Safe to leave unwired. */
   opt?: boolean;
   /** Marked on the 3D part; falls back to id. */
@@ -18,7 +20,7 @@ export interface TermDef {
 }
 
 /** How a part's numbers were obtained. Shown in the UI for every part. */
-export type Provenance = 'datasheet' | 'search' | 'typical';
+export type Provenance = 'datasheet' | 'search' | 'typical' | 'site';
 
 export interface PartDef {
   id: string;
@@ -42,8 +44,8 @@ export interface PartDef {
   note?: string;
   /** What to order for one of these, as [part number, quantity]. Falls back to `mpn`. */
   buy?: [string, number][];
-  /** Free air this part needs in mm: at each side, above and below, and from any part that makes a lot of heat. */
-  gap?: [side: number, ends: number, heat?: number];
+  /** Free air this part needs in mm: at each side, above, from any part that makes a lot of heat, and below where that differs from above. */
+  gap?: [side: number, above: number, heat?: number, below?: number];
   /** Set when the maker or the shop no longer sells it. */
   retired?: { on: string; use?: string; src?: string };
 }

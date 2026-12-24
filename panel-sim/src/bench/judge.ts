@@ -158,7 +158,7 @@ export function judgeEnd(w: Work, ref: string, e: End, awg = 14): Diff {
 /** Screws that are the same point: both sides of a terminal, a jumpered group, a bar. */
 export function samePoint(p: Project): (a: string, b: string) => boolean {
   const up = new Map<string, string>(), find = (x: string): string => { const u = up.get(x); return !u || u === x ? x : find(u); }, join = (a: string, b: string) => up.set(find(a), find(b));
-  for (const d of p.devs) { const q = getPart(d.part); if (q.look === 'strip') { for (let i = 1; i <= q.p.poles; i++) join(`${d.id}:${i}A`, `${d.id}:${i}B`); for (const g of (d.props.jumpers ?? []) as number[][]) for (const i of g.slice(1)) join(`${d.id}:${g[0]}A`, `${d.id}:${i}A`); } else if (q.look === 'gnd') for (const t of q.terms) join(`${d.id}:${t.id}`, 'ENC:PE'); }
+  for (const d of p.devs) { const q = getPart(d.part); if (q.model === 'pdb') { for (const x of q.terms) if (x.id.length > 1) join(`${d.id}:${x.id[0]}`, `${d.id}:${x.id}`); } else if (q.look === 'strip') { for (let i = 1; i <= q.p.poles; i++) join(`${d.id}:${i}A`, `${d.id}:${i}B`); for (const g of (d.props.jumpers ?? []) as number[][]) for (const i of g.slice(1)) join(`${d.id}:${g[0]}A`, `${d.id}:${i}A`); } else if (q.look === 'gnd') for (const t of q.terms) join(`${d.id}:${t.id}`, 'ENC:PE'); }
   return (a, b) => a === b || find(a) === find(b);
 }
 /** Which of the wires you ran the breaker or fuse feeding them would not protect, by the design check's own rule. */

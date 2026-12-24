@@ -47,7 +47,8 @@ export function order(pr: Project): Order {
     const p = getPart(d.part); if (p.model === 'mains') continue;
     const sp = spec(d, p);
     if (d.zone === 'field' || p.model === 'load') { const k = sp ?? d.part, x = field.get(k) ?? { group: 'Field devices', mfr: p.mfr, mpn: sp ?? p.mpn, name: sp ? '' : p.name, need: 0, unit: 'each', order: 0, pack: 1, usd: null, refs: [] } satisfies Line; x.need++; x.refs.push(d.id); if (sp && d.desc && p.model !== 'load') x.name += (x.name ? ', ' : '') + d.desc; field.set(k, x); continue; }
-    const list = buyList(d.part);
+    // A 200 mm shaft does not reach the door of a 12 in deep box.
+    const deep = (getPart(pr.enclosure.part).p.clear ?? 0) - p.size[2] > 200, list = buyList(d.part).map(([m, q]): [string, number] => [m === '14070520' && deep ? '14070532' : m, q]);
     for (const [mpn, q] of list) { const l = add('Parts', mpn, q, { mfr: p.mfr, name: list.length > 1 && mpn !== p.mpn ? `Part of ${p.name}` : p.name }, d.id); if (p.retired) l.retired = p.retired; }
   }
 

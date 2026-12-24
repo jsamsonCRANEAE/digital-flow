@@ -15,14 +15,14 @@ export type DesignResult = { ok: true; design: Design } | { ok: false; problems:
 export function heat(E: Engineered): number {
   let w = 0; const amps = new Map(E.units.heaters.map(h => [h.ssr, h.amps]));
   // Power contacts and breaker poles warm up with the square of the current, on every pole that carries it.
-  const through = (ks: string[], cb: string | undefined, a: number, poles: number) => { w += ks.length * poles * a * a * 0.01; const p = cb && getPart(cb).p; if (p) w += poles * a * a * (0.12 / p.amps); };
+  const through = (ks: string[], cb: string | undefined, a: number, poles: number) => { w += ks.length * poles * a * a * 0.01; const p = cb && getPart(cb).p; if (p) w += poles * a * a * (p.r ?? 0.12 / p.amps); };
   const cbOf = (dev: string) => E.picks.find(p => p.key === `cb:${dev}`)?.part;
   for (const h of E.units.heaters) { const cb = cbOf(h.dev); through(h.ks, cb, h.amps, cb?.endsWith('2p') ? 2 : 1); }
   for (const m of E.units.motors) through(m.ks, cbOf(m.dev), m.flc, 3);
   for (const d of E.devs) {
     if (d.zone !== 'panel' && !d.parent) continue;
     const p = getPart(d.part), q: Record<string, any> = { ...p.p, ...d.props };
-    if (p.model === 'psu') w += E.dc.amps * 24 * (1 / q.eff - 1) + 1.5;
+    if (p.model === 'psu') { const all = q.vout * q.iout * (1 / q.eff - 1), idle = Math.min(q.idleW ?? 1.5, 0.4 * all); w += idle + (all - idle) * (E.dc.amps / q.iout); }
     else if (p.model === 'ssrac') w += q.vf * (amps.get(d.id) ?? 0);
     else if (p.model === 'relay') w += q.coilW;
     else if (p.model === 'safety') w += q.coilW;
@@ -30,7 +30,7 @@ export function heat(E: Engineered): number {
     else if (p.model === 'load') w += q.wattsIn;
     else if (p.model === 'io') w += q.idleW ?? 0.5;
     else if (p.model === 'ocpd' && q.fuse) w += 0.3;
-    else if (p.model === 'overload') w += 0.5;
+    else if (p.model === 'overload') w += 5.1; // 1.7 VA on each of three poles at the setting
   }
   return w * 1.05;
 }

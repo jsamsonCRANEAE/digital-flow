@@ -144,6 +144,11 @@ const LOOKS: Record<string, Look> = {
     const [w, h, dp] = p.size; k.box(w - 0.5, h, dp - 16, MAT.dark, 0, 0, 0, 1.6); k.box(w - 6, h - 26, 8, MAT.dark, 0, 0, dp - 16, 1.2); k.cyl(8, 8, MAT.steel, 0, 0, dp - 4).userData.act = 'toggle';
     k.face(w - 8, 10, 0, h / 2 - 20, dp - 7.7, '#eceeef', c => text(c, `${P.amps} A 600 VAC`, (w - 8) / 2, 5, 3.6, '#111', 700, 'center')); tag(k, d.id, 0, -h / 2 + 18, dp - 7.6, 4.6);
   },
+  pdb(k, p, d) {
+    const [w, h, dp] = p.size, n = 3, pw = w / n; k.box(w, h, 16, MAT.dark, 0, 0, 0, 2);
+    for (let i = 0; i < n; i++) { const x = (i - 1) * pw; k.box(pw - 6, h - 24, dp - 30, MAT.alu, x, 0, 16, 1); k.cyl(6.5, 2, MAT.steel, x, h / 2 - 26, dp - 13); for (let j = 0; j < 4; j++) k.cyl(2.8, 2, MAT.steel, x + (j % 2 ? 6 : -6), -h / 2 + 34 + (j > 1 ? 14 : 0), dp - 13); if (i) k.box(3, h - 4, dp - 14, MAT.dark, x - pw / 2, 0, 14, 0.6); }
+    const lid = k.box(w - 2, h - 18, 2, M('#dfeaf0', 0.15, 0, { transparent: true, opacity: 0.28 }), 0, 0, dp - 3, 1); lid.castShadow = false; tag(k, d.id, 0, -h / 2 + 7, 16.6, 5);
+  },
   strip(k, p, d, P) { const n = P.poles, h = p.size[1], w0 = P.pitch ?? 6.2; for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * w0; k.box(w0 - 0.3, h, 34, MAT.light, x, 0, 0, 0.6); k.box(w0 - 0.3, 20, 11, MAT.light, x, 0, 34, 0.6); } k.box(1.6, h, 38, MAT.grey, (n / 2) * w0 + 0.9, 0, 0, 0.4); k.face(n * w0, 5, 0, 0, 45.3, '#fdfdfb', c => { for (let i = 0; i < n; i++) text(c, String(i + 1), (i + 0.5) * w0, 2.7, 3, '#111', 700, 'center'); }); for (const g of (P.jumpers ?? []) as number[][]) k.box((g.length - 1) * w0 + 3, 3, 2, MAT.red, ((g[0] + g.at(-1)!) / 2 - 1 - (n - 1) / 2) * w0, 6.5, 44.6, 0.6); const w = d.id.length * 3.6 + 3; k.face(w, 6.4, -(n / 2) * w0 + w / 2, -7, 45.4, '#fbfbf8', c => text(c, d.id, w / 2, 3.4, 4.6, '#111', 800, 'center')); },
   gnd(k, p, d) { k.box(p.size[0], 12, 8, MAT.copper, 0, 0, 0, 0.6); tag(k, `${d.id} ⏚`, 0, -12, 1, 4.4); },
   box(k, p, d) { const [w, h, dp] = p.size; k.box(w, h, dp, MAT.light, 0, 0, 0, 2); k.face(w - 6, 30, 0, 8, dp + 0.2, '#e9ebec', c => { text(c, '24 VDC LOAD', (w - 6) / 2, 8, 4, '#111', 700, 'center'); text(c, d.desc ?? '', (w - 6) / 2, 15, 2.8, '#333', 500, 'center', w - 10); }); k.led('on', '#27e06b', 0, -14, dp + 0.4, 1.6); tag(k, d.id, 0, 32, dp + 0.4, 5); },

@@ -32,11 +32,11 @@ function heater(): Project {
     .d('HTR1', 'heater-500', -120, 0, 'Load block heater', { proc: 'P1' }).d('TC1', 'tc-k', 60, 0, 'Block temperature', { proc: 'P1' }).d('TS1', 'tstat', 180, 0, 'Independent high limit', { proc: 'P1', trip: 120 });
   b.w('14 BK', 'PWR:L1 > CB1:1 > CB2:1', 'CB1:2 > K1:1', 'K1:2 > SSR1:L1', 'SSR1:T1 > TB3:1A', 'TB3:1B > HTR1:1', 'CB2:2 > PS1:L')
     .w('14 WH', 'PWR:N > TB3:2A', 'TB3:2B > HTR1:2', 'PWR:N > PS1:N')
-    .w('14 GN/YE', 'PWR:G > GB1:1', 'GB1:2 > PS1:PE', 'GB1:3 > HTR1:PE', 'GB1:4 > TB2:10B')
-    .w('16 BU', 'PS1:+ > F1:1 > F2:1', 'F1:2 > TB1:1A', 'F2:2 > TB1:5A')
+    .w('14 GN/YE', 'PWR:G > GB1:1', 'GB1:2 > PS1:PE', 'GB1:3 > HTR1:PE', 'GB1:4 > TB2:10B', 'GB1:5 > NI1:PE')
+    .w('16 BU', 'PS1:+ > F1:1', 'PS1:+ > F2:1', 'F1:2 > TB1:1A', 'F2:2 > TB1:5A')
     .w('16 WH/BU', 'PS1:- > TB2:1A')
-    .w('18 BU', 'TB1:1B > NI1:V+', 'TB1:2B > M3:Vsup', 'TB1:3B > K1:13', 'K1:14 > M2:DI0', 'TB1:5B > SR1:A1', 'TB1:6B > SR1:13', 'SR1:14 > K1:A1', 'K1:A1 > D1:K',
-      'SR1:S11 > TB3:5A', 'TB3:5B > TS1:1', 'TS1:2 > TB3:6B', 'TB3:6A > ES1:1', 'ES1:2 > SR1:S12', 'SR1:S21 > ES1:3', 'ES1:4 > SR1:S22', 'SR1:S33 > PB1:3', 'PB1:4 > SR1:S34', 'M3:DO0 > SSR1:A1', 'M3:DO1 > PL1:X1', 'M3:DO2 > PL2:X1')
+    .w('18 BU', 'TB1:1B > NI1:V+', 'TB1:2B > M3:Vsup', 'TB1:3B > K1:53', 'K1:54 > M2:DI0', 'TB1:5B > SR1:A1', 'TB1:6B > SR1:13', 'SR1:14 > K1:A1', 'K1:A1 > D1:K',
+      'SR1:S11 > TB3:5A', 'TB3:5B > TS1:1', 'TS1:2 > TB3:6B', 'TB3:6A > ES1:1', 'ES1:2 > SR1:S12', 'SR1:S21 > ES1:1b', 'ES1:2b > SR1:S22', 'SR1:S33 > PB1:3', 'PB1:4 > SR1:S34', 'M3:DO0 > SSR1:A1', 'M3:DO1 > PL1:X1', 'M3:DO2 > PL2:X1')
     .w('18 WH/BU', 'TB2:1B > NI1:V-', 'TB2:2B > M3:COM', 'TB2:3B > M2:COM', 'TB2:4B > SR1:A2', 'TB2:5B > K1:A2', 'K1:A2 > D1:A', 'TB2:6B > SSR1:A2', 'TB2:7B > PL1:X2', 'TB2:8B > PL2:X2')
     .w('20 YE', 'TC1:+ > TB3:8B', 'TB3:8A > M1:TC0+').w('20 RD', 'TC1:- > TB3:9B', 'TB3:9A > M1:TC0-');
   const setup = [{ op: 'until', e: 'on("NI1")', s: 5, note: 'cRIO has booted' }, { op: 'act', dev: 'PB1', v: true }, { op: 'wait', s: 0.2 }, { op: 'act', dev: 'PB1', v: false }, { op: 'until', e: 'on("K1")', s: 1, note: 'Safety contactor pulls in' }, { op: 'tag', dev: 'NI1', tag: 'Setpoint °C', v: 80 }, { op: 'tag', dev: 'NI1', tag: 'Enable', v: true }] as Project['tests'][0]['steps'];
@@ -75,9 +75,9 @@ function motor(): Project {
     .d('ES1', 'estop', 110, 150, 'Emergency stop').d('PB1', 'pb-green', -30, 150, 'Start').d('PB2', 'pb-red', 40, 150, 'Stop').d('PL1', 'pilot-green', -30, 70, 'Running').d('PL2', 'pilot-red', 40, 70, 'Fault')
     .d('M1', 'motor-1hp', -150, 0, 'Conveyor motor').d('B1', 'prox-pnp', 120, 0, 'Shaft rotation sensor', { link: 'M1', ppr: 1 });
   b.w('14 BK', 'PWR:L1 > CB1:1 > CB2:1', 'PWR:L2 > CB1:3', 'PWR:L3 > CB1:5', 'CB1:2 > K1:1', 'CB1:4 > K1:3', 'CB1:6 > K1:5', 'K1:2 > OL1:1', 'K1:4 > OL1:3', 'K1:6 > OL1:5', 'OL1:2 > TB3:1A', 'OL1:4 > TB3:2A', 'OL1:6 > TB3:3A', 'TB3:1B > M1:T1', 'TB3:2B > M1:T2', 'TB3:3B > M1:T3', 'CB2:2 > PS1:L')
-    .w('14 WH', 'PWR:N > PS1:N').w('14 GN/YE', 'PWR:G > GB1:1', 'GB1:2 > PS1:PE', 'GB1:3 > M1:PE', 'GB1:4 > TB2:10B')
-    .w('16 BU', 'PS1:+ > F1:1 > F2:1', 'F1:2 > TB1:1A', 'F2:2 > ES1:1', 'ES1:2 > TB3:8A').w('16 WH/BU', 'PS1:- > TB2:1A')
-    .w('18 BU', 'TB1:1B > PLC1:V+', 'TB1:3B > PB1:3', 'PB1:4 > PLC1:X1', 'TB1:4B > PB2:1', 'PB2:2 > PLC1:X2', 'TB1:5B > ES1:3', 'ES1:4 > PLC1:X3', 'TB1:6B > OL1:97', 'OL1:98 > PLC1:X4', 'TB1:7B > K1:13', 'K1:14 > PLC1:X5', 'TB1:8B > B1:BN', 'B1:BK > PLC1:X6', 'TB1:9B > CR1:A1', 'CR1:A2 > PLC1:Y1', 'TB1:10B > PL1:X1 > PL2:X1', 'PL1:X2 > PLC1:Y2', 'PL2:X2 > PLC1:Y3', 'TB1:2B > PLC1:V', 'TB3:8B > OL1:95', 'OL1:96 > CR1:11', 'CR1:14 > K1:A1', 'K1:A1 > D1:K')
+    .w('14 WH', 'PWR:N > PS1:N').w('14 GN/YE', 'PWR:G > GB1:1', 'GB1:2 > PS1:PE', 'GB1:3 > M1:PE', 'GB1:4 > TB2:10B', 'GB1:5 > TB3:4A').w('16 GN/YE', 'TB3:4B > PLC1:PE')
+    .w('16 BU', 'PS1:+ > F1:1', 'PS1:+ > F2:1', 'F1:2 > TB1:1A', 'F2:2 > ES1:1', 'ES1:2 > TB3:8A').w('16 WH/BU', 'PS1:- > TB2:1A')
+    .w('18 BU', 'TB1:1B > PLC1:V+', 'TB1:3B > PB1:3', 'PB1:4 > PLC1:X1', 'TB1:4B > PB2:1', 'PB2:2 > PLC1:X2', 'TB1:5B > ES1:1b', 'ES1:2b > PLC1:X3', 'TB1:6B > OL1:97', 'OL1:98 > PLC1:X4', 'TB1:7B > K1:53', 'K1:54 > PLC1:X5', 'TB1:8B > B1:BN', 'B1:BK > PLC1:X6', 'TB1:9B > CR1:A1', 'CR1:A2 > PLC1:Y1', 'TB1:10B > PL1:X1 > PL2:X1', 'PL1:X2 > PLC1:Y2', 'PL2:X2 > PLC1:Y3', 'TB1:2B > PLC1:V', 'TB3:8B > OL1:95', 'OL1:96 > CR1:11', 'CR1:14 > K1:A1', 'K1:A1 > D1:K')
     .w('18 WH/BU', 'TB2:1B > PLC1:V-', 'TB2:2B > PLC1:C1', 'TB2:3B > PLC1:C2', 'TB2:4B > PLC1:C3', 'TB2:5B > B1:BU', 'TB2:6B > K1:A2', 'K1:A2 > D1:A');
   const no = (t: string) => ({ k: 'no' as const, t }), nc = (t: string) => ({ k: 'nc' as const, t });
   const boot = [{ op: 'until', e: 'on("PLC1")', s: 5, note: 'PLC is running' }, { op: 'wait', s: 0.2 }] as Project['tests'][0]['steps'];
@@ -116,9 +116,9 @@ function pressure(): Project {
     .d('TB1', 'tb-10', -190, -160, '+24 V distribution', { jumpers: [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]] }).d('TB2', 'tb-16', -90, -160, '0 V distribution', { jumpers: [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]] }).d('TB3', 'tb-10', 10, -160, 'Field terminals').d('GB1', 'gnd-bar', 110, -165, 'Ground bar')
     .d('ES1', 'estop', 110, 150, 'Emergency stop').d('PB1', 'pb-blue', 0, 150, 'Safety reset').d('PL1', 'pilot-green', 0, 60, 'Safe to approach').d('PL2', 'pilot-red', 110, 60, 'Pressurised')
     .d('SV1', 'valve-nc', -180, 0, 'Fill, fails shut', { proc: 'P1', role: 'fill' }).d('SV2', 'valve-no', -60, 0, 'Vent, fails open', { proc: 'P1', role: 'vent' }).d('PT1', 'xmtr-p', 60, 0, 'Vessel pressure', { proc: 'P1' });
-  b.w('14 BK', 'PWR:L1 > CB1:1', 'CB1:2 > PS1:L').w('14 WH', 'PWR:N > PS1:N').w('14 GN/YE', 'PWR:G > GB1:1', 'GB1:2 > PS1:PE', 'GB1:3 > TB2:16B')
-    .w('16 BU', 'PS1:+ > F1:1 > F2:1', 'F1:2 > TB1:1A', 'F2:2 > SR1:13', 'SR1:14 > SR1:23', 'SR1:24 > SSR1:+ > SSR2:+').w('16 WH/BU', 'PS1:- > TB2:1A')
-    .w('18 BU', 'TB1:1B > NI1:V+', 'TB1:2B > M3:Vsup', 'TB1:3B > SR1:A1', 'TB1:4B > PT1:+', 'SR1:S11 > ES1:1', 'ES1:2 > SR1:S12', 'SR1:S21 > ES1:3', 'ES1:4 > SR1:S22', 'SR1:S33 > PB1:3', 'PB1:4 > SR1:S34', 'M3:DO0 > SSR1:A1', 'M3:DO1 > SSR2:A1', 'M3:DO2 > PL1:X1', 'M3:DO3 > PL2:X1', 'SSR1:- > TB3:1A', 'TB3:1B > SV1:1', 'SSR2:- > TB3:3A', 'TB3:3B > SV2:1', 'TB3:1A > D1:K', 'TB3:3A > D2:K', 'TB3:5B > PT1:-', 'TB3:5A > M1:AI0', 'SSR2:+ > M2:DI0')
+  b.w('14 BK', 'PWR:L1 > CB1:1', 'CB1:2 > PS1:L').w('14 WH', 'PWR:N > PS1:N').w('14 GN/YE', 'PWR:G > GB1:1', 'GB1:2 > PS1:PE', 'GB1:3 > TB2:16B', 'GB1:4 > NI1:PE')
+    .w('16 BU', 'PS1:+ > F1:1', 'PS1:+ > F2:1', 'F1:2 > TB1:1A', 'F2:2 > SR1:13', 'SR1:14 > SR1:23', 'SR1:24 > SSR1:+ > SSR2:+').w('16 WH/BU', 'PS1:- > TB2:1A')
+    .w('18 BU', 'TB1:1B > NI1:V+', 'TB1:2B > M3:Vsup', 'TB1:3B > SR1:A1', 'TB1:4B > PT1:+', 'SR1:S11 > ES1:1', 'ES1:2 > SR1:S12', 'SR1:S21 > ES1:1b', 'ES1:2b > SR1:S22', 'SR1:S33 > PB1:3', 'PB1:4 > SR1:S34', 'M3:DO0 > SSR1:A1', 'M3:DO1 > SSR2:A1', 'M3:DO2 > PL1:X1', 'M3:DO3 > PL2:X1', 'SSR1:- > D1:K', 'D1:K2 > TB3:1A', 'TB3:1B > SV1:1', 'SSR2:- > D2:K', 'D2:K2 > TB3:3A', 'TB3:3B > SV2:1', 'TB3:5B > PT1:-', 'TB3:5A > M1:AI0', 'SSR2:+ > M2:DI0')
     .w('18 WH/BU', 'TB2:1B > NI1:V-', 'TB2:2B > M3:COM', 'TB2:3B > M2:COM', 'TB2:4B > M1:COM', 'TB2:5B > SR1:A2', 'TB2:6B > SSR1:A2', 'TB2:7B > SSR2:A2', 'TB2:8B > PL1:X2', 'TB2:9B > PL2:X2', 'TB2:10B > SV1:2', 'TB2:11B > SV2:2', 'TB2:12B > D1:A', 'TB2:13B > D2:A');
   const setup = [{ op: 'until', e: 'on("NI1")', s: 5, note: 'cRIO has booted' }, { op: 'act', dev: 'PB1', v: true }, { op: 'wait', s: 0.2 }, { op: 'act', dev: 'PB1', v: false }, { op: 'until', e: 'on("SR1")', s: 1, note: 'Safety relay resets' }, { op: 'tag', dev: 'NI1', tag: 'Target psi', v: 60 }, { op: 'tag', dev: 'NI1', tag: 'Run', v: true }] as Project['tests'][0]['steps'];
   return {

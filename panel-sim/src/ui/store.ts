@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { Dev, Measured, Project, Step, TestDef, Wire, Zone } from '../types';
-import { getPart } from '../catalog';
+import { getPart, refresh } from '../catalog';
 import { Sim } from '../engine/sim';
 import { describeStep, StepRunner, type FmeaRow, type TestResult } from '../engine/runner';
 import type { Review } from '../engine/review';
@@ -39,7 +39,7 @@ class Store {
 
   constructor() {
     let pr: Project | null = null;
-    try { const s = localStorage.getItem(KEY); if (s) { pr = JSON.parse(s); pr!.devs.forEach(d => getPart(d.part)); } } catch { pr = null; }
+    try { const s = localStorage.getItem(KEY); if (s) { pr = refresh(JSON.parse(s)); pr!.devs.forEach(d => getPart(d.part)); } } catch { pr = null; }
     this.open(pr ?? EXAMPLES[0].make(), true);
     if (!this.pr.need) try { const s = localStorage.getItem(BRIEF); if (s) { const n = JSON.parse(s) as Need; if (Array.isArray(n.items) && n.over) this.brief = n; } } catch { /* start from the preset */ }
   }

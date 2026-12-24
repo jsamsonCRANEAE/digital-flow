@@ -3,6 +3,7 @@ import { EARTH } from './network';
 import { CoilEl, DiodeEl, SwitchEl } from './elements';
 import { Model, type FaultMode } from './model';
 import { pt100, tcEmf } from './sensors';
+import { curveAt } from '../catalog/curve';
 
 const TAU = 2 * Math.PI;
 
@@ -83,21 +84,21 @@ export class Psu extends Model {
   dcok = false; iout = 0; vout = 0;
   constructor(...a: ConstructorParameters<typeof Model>) {
     super(...a);
-    // A three-phase supply is a delta load here, and is taken to stop when any phase is lost.
+    // A three-phase supply is a delta load here. On two phases it carries on, at whatever share of full output its maker allows.
     this.inp = this.p.three ? [this.br('L1', 'L2'), this.br('L2', 'L3'), this.br('L3', 'L1')] : [this.br('L', 'N')]; this.out = this.br('+', '-');
     this.br('PE', this.p.three ? 'L1' : 'L').open(1e-9);
     if (this.p.outs2) { this.br('+', '+2').ohm(5e-4); this.br('-', '-2').ohm(5e-4); }
   }
   override pre(dt: number) {
-    const vin = Math.min(...this.inp.map(b => b.vac)), vHi = Math.max(...this.inp.map(b => b.vac)), ok = !this.dead && this.fault !== 'dead' && vin > this.p.vinMin * 0.95;
+    const vHi = Math.max(...this.inp.map(b => b.vac)), low = Math.min(...this.inp.map(b => b.vac)), lost = this.inp.length > 1 && low < 0.7 * vHi, vin = lost && this.p.twoPhase ? vHi : low, ok = !this.dead && this.fault !== 'dead' && vin > this.p.vinMin * 0.95;
     if (vHi > this.p.vinMax * 1.25) this.kill('overvoltage', `Input saw ${vHi.toFixed(0)} VAC; rated ${this.p.vinMin}-${this.p.vinMax} VAC`);
     if (ok) { this.tUp += dt; this.hold = this.p.holdMs / 1000; } else { this.hold -= dt; if (this.hold <= 0) this.tUp = 0; }
-    this.hic = Math.max(0, this.hic - dt);
+    this.lost = lost && ok; this.hic = Math.max(0, this.hic - dt);
     const run = this.tUp > (this.p.startMs ?? 500) / 1000 && this.hold > 0 && this.hic <= 0 && !this.dead;
     if (!run) this.mode = 'off'; else if (this.mode === 'off') this.mode = 'cv';
     this.setOut();
-    const pin = ok ? this.vout * this.iout / this.p.eff + 1.5 : 0;
-    const y = ok ? Math.max(pin / this.inp.length / (vin * vin), 1e-6) : 1e-8;
+    const pout = this.vout * this.iout, pin = ok ? pout + this.loss(pout) : 0;
+    const y = ok ? Math.max(pin / this.inp.reduce((s, b) => s + b.vac ** 2, 1), 1e-6) : 1e-8;
     for (const b of this.inp) {
       if (Math.abs(y - b.yr) > 0.02 * b.yr || !ok) { b.yr = y; b.yi = -y * Math.tan(Math.acos(this.p.pf ?? 0.95)); }
       b.g = 1e-8;
@@ -110,7 +111,10 @@ export class Psu extends Model {
     else if (this.mode === 'cc') { o.g = this.p.droop ?? 1e-4; o.j = -(this.ilim + o.g * E); }
     else { o.g = 1e-6; o.j = 0; }
   }
-  get ilim() { return this.p.iout * (this.p.limit ?? 1.1); }
+  /** Heat at an output power: a small part that is always there, and the rest in step with the load, adding up to the maker's efficiency at full load. */
+  private loss(pout: number) { const full = this.p.vout * this.p.iout, all = full * (1 / this.p.eff - 1), idle = Math.min(this.p.idleW ?? 1.5, 0.4 * all); return idle + (all - idle) * Math.min(2, pout / full); }
+  private lost = false;
+  get ilim() { return this.p.iout * (this.p.limit ?? 1.1) * (this.lost ? this.p.twoPhase ?? 1 : 1); }
   override iter() {
     const o = this.out, E = this.p.vset ?? this.p.vout, m = this.mode;
     if (m === 'cv' && -o.i > this.ilim) this.mode = 'cc';
@@ -124,12 +128,12 @@ export class Psu extends Model {
   override post(dt: number) {
     this.vout = Math.max(0, this.out.v); this.iout = this.mode === 'off' ? 0 : Math.max(0, -this.out.i);
     this.dcok = this.vout > 0.9 * this.p.vout && this.mode !== 'off';
-    this.watts = this.mode === 'off' ? 0 : this.vout * this.iout * (1 / this.p.eff - 1) + 1.5;
+    this.watts = this.mode === 'off' ? 0 : this.loss(this.vout * this.iout);
     this.heat(dt);
     if (this.mode === 'cc') {
       this.tCc += dt;
       this.log('warn', `Output in current limit at ${this.iout.toFixed(1)} A, voltage pulled down to ${this.vout.toFixed(1)} V`, 'cc');
-      if (this.p.ocp === 'hiccup' && this.tCc > 0.1) { this.hic = 1.5; this.tCc = 0; }
+      if ((this.p.ocp === 'hiccup' || (this.p.ocp === 'fold' && this.vout < 0.8 * this.p.vout)) && this.tCc > 0.1) { this.hic = 1.5; this.tCc = 0; }
     } else this.tCc = 0;
   }
   override get state() { return { on: this.dcok, volts: this.vout, amps: this.iout, limiting: this.mode === 'cc' }; }
@@ -170,6 +174,12 @@ export class Strip extends Model {
   override post(dt: number) { this.watts = this.brs.reduce((s, b) => s + Math.abs(b.watts), 0); this.heat(dt); }
 }
 
+/** Distribution block: every hole on a pole is one lump of metal. */
+export class Pdb extends Model {
+  constructor(...a: ConstructorParameters<typeof Model>) { super(...a); for (const t of this.part.terms) if (t.id.length > 1) this.br(t.id[0], t.id).ohm(1e-4); }
+  override post(dt: number) { this.watts = this.brs.reduce((s, b) => s + Math.abs(b.watts), 0); this.heat(dt); }
+}
+
 /** Ground bar bolted to the backplate: every terminal is the enclosure. */
 export class GroundBar extends Model {
   constructor(...a: ConstructorParameters<typeof Model>) {
@@ -181,7 +191,7 @@ export class GroundBar extends Model {
 /** Flyback diode. A junction cooked by overcurrent fuses into a short first, so whatever protects the supply has to clear it. */
 export class DiodePart extends Model {
   private d: DiodeEl; private tHot = 0;
-  constructor(...a: ConstructorParameters<typeof Model>) { super(...a); this.d = new DiodeEl(this.br('A', 'K'), 0.8, 0.03); }
+  constructor(...a: ConstructorParameters<typeof Model>) { super(...a); this.d = new DiodeEl(this.br('A', 'K'), 0.8, 0.03); for (const x of ['A', 'K']) if (this.part.terms.some(t => t.id === `${x}2`)) this.br(x, `${x}2`).ohm(5e-4); }
   override iter() { return this.dead || this.fault === 'open' ? false : this.d.iter(); }
   override pre() { if (this.dead) this.d.br.ohm(0.03); else if (this.fault === 'open') this.d.br.open(); }
   override post(dt: number) {
@@ -213,8 +223,8 @@ export class Load extends Model {
 export class Contact {
   sw: SwitchEl;
   ops = 0; private tClose = 1;
-  constructor(private m: Model, br: Branch, readonly type: 'no' | 'nc', readonly o: { amps: number; weld?: number; dcBreak?: number }) {
-    this.sw = new SwitchEl(br, 0.01, { vClamp: 350 });
+  constructor(private m: Model, br: Branch, readonly type: 'no' | 'nc', readonly o: { amps: number; weld?: number; dcBreak?: number; r?: number; leakG?: number }) {
+    this.sw = new SwitchEl(br, o.r ?? 0.01, { vClamp: 350, ...(o.leakG ? { leakG: o.leakG } : {}) });
     this.sw.closed = type === 'nc'; this.sw.apply();
   }
   drive(energised: boolean) {
@@ -283,8 +293,8 @@ export class Relay extends Model {
     super(...a);
     const sup = this.p.supp === 'diode';
     this.mag = new Magnet(this, this.br('A1', 'A2'), sup ? this.br('A2', 'A1') : null);
-    this.contacts = (this.p.contacts as { a: string; b: string; t: 'no' | 'nc'; amps?: number }[]).map(c =>
-      new Contact(this, this.br(c.a, c.b), c.t, { amps: c.amps ?? this.p.amps, weld: this.p.weld, dcBreak: this.p.dcBreak }));
+    this.contacts = (this.p.contacts as { a: string; b: string; t: 'no' | 'nc'; amps?: number; dcBreak?: number }[]).map(c =>
+      new Contact(this, this.br(c.a, c.b), c.t, { amps: c.amps ?? this.p.amps, weld: this.p.weld, dcBreak: c.dcBreak ?? this.p.dcBreak, r: this.p.rContact }));
     this.tau = 600;
   }
   override pre(dt: number) {
@@ -317,12 +327,12 @@ export class Relay extends Model {
   }
 }
 
-/** Motor overload relay, trip class 10. */
+/** Motor overload relay, trip class 10A. Fuji gives the loss as volt-amps per pole at the dial setting; the time constant fits the cold curve in its catalogue. */
 export class Overload extends Model {
   heaters: Branch[]; nc: Contact; no: Contact; theta = 0; tripped = false;
   constructor(...a: ConstructorParameters<typeof Model>) {
     super(...a);
-    this.heaters = [['1', '2'], ['3', '4'], ['5', '6']].map(([x, y]) => this.br(x, y).ohm(0.02 / Math.max(0.5, this.p.fla ** 2 / 4)));
+    this.heaters = [['1', '2'], ['3', '4'], ['5', '6']].map(([x, y]) => this.br(x, y).ohm((this.p.va ?? 1.7) / Math.max(0.5, this.p.fla ** 2)));
     this.nc = new Contact(this, this.br('95', '96'), 'nc', { amps: 5 });
     this.no = new Contact(this, this.br('97', '98'), 'no', { amps: 5 });
   }
@@ -331,7 +341,7 @@ export class Overload extends Model {
   override post(dt: number) {
     const i = this.heaters.map(b => b.irms), hi = Math.max(...i), lo = Math.min(...i), x = hi / this.p.fla;
     const loss = hi > 0.3 * this.p.fla && lo < 0.3 * hi;
-    this.theta += ((x * x * (loss ? 1.6 : 1) - this.theta) * dt) / 200;
+    this.theta += ((x * x * (loss ? 1.6 : 1) - this.theta) * dt) / (this.p.tripTau ?? 145);
     if (!this.tripped && this.theta > 1.32) { this.tripped = true; this.log('error', `Overload tripped at ${hi.toFixed(1)} A (set to ${this.p.fla} A)${loss ? ', phase loss' : ''}`); }
     this.watts = this.heaters.reduce((s, b) => s + b.watts, 0); this.heat(dt);
   }
@@ -359,7 +369,7 @@ export class SafetyRelay extends Model {
     for (const c of this.outs) c.post(dt);
     // 24 V nominal, 0.9 to run; each channel needs about 20 V at the relay, so a long or corroded E-stop loop really does drop it out.
     const pw = this.sup.v > 0.9 * 24;
-    this.ch1 = pw && this.s12.v > 19.5; this.ch2 = pw && this.s22.v > 19.5;
+    this.ch1 = pw && this.s12.v > this.vMin; this.ch2 = pw && this.s22.v > this.vMin;
     const r = pw && this.s34.v > 11, edge = this.p.reset === 'auto' ? r : this.rst && !r;
     this.rst = r;
     if (!this.ch1 && !this.ch2) this.mustCycle = false;
@@ -370,8 +380,10 @@ export class SafetyRelay extends Model {
     }
     this.tMove = this.armed === this.on ? 0 : this.tMove + dt * 1000;
     if (this.tMove >= (this.armed ? this.p.tOn : this.p.tOff)) { this.on = this.armed; this.tMove = 0; }
+    if (this.p.i2) { const sq = this.outs.filter(c => c.type === 'no').reduce((s, c) => s + c.sw.br.irms ** 2, 0), lim = curveAt(this.p.i2, this.tAmb); if (sq > lim) this.log('warn', `Its contacts carry too much together: the squares add up to ${sq.toFixed(0)} A², and ${lim.toFixed(0)} A² is the limit at ${this.tAmb.toFixed(0)} °C`, 'i2'); }
     this.watts = this.sup.watts; this.heat(dt);
   }
+  private get vMin() { return this.p.vCh ?? 20; }
   // Each output is two force-guided contacts in series, so one weld cannot hold it closed. It is caught at the next reset instead.
   override get state() { return { on: this.on, ch1: this.ch1, ch2: this.ch2, lockout: this.mustCycle }; }
   override get faults(): FaultMode[] { return [{ id: 'weld', label: 'One internal contact welded' }]; }
@@ -404,7 +416,9 @@ export class Disconnect extends Model {
   override pre() { this.poles.forEach((b, i) => (this.on && !(this.fault === 'pole' && i === 0) ? b.ohm(0.001) : b.open(1e-10))); }
   override post(dt: number) {
     const i = Math.max(...this.poles.map(b => b.irms));
-    if (i > this.p.amps * 1.05) this.log('warn', `Disconnect carries ${i.toFixed(0)} A; it is rated ${this.p.amps} A`, 'oc');
+    // Both Socomec sheets take 1 % off for each degree above 40.
+    const lim = this.p.amps * (1 - 0.01 * Math.max(0, this.tAmb - 40));
+    if (i > lim * 1.05) this.log('warn', `Disconnect carries ${i.toFixed(0)} A; it is good for ${lim.toFixed(0)} A at ${this.tAmb.toFixed(0)} °C`, 'oc');
     this.watts = this.poles.reduce((s, b) => s + b.irms ** 2 * 0.001, 0); this.heat(dt);
   }
   override act(v: any) { this.on = v === 'toggle' ? !this.on : !!v; }
@@ -454,7 +468,7 @@ class SsrInput {
 
 export class SsrAc extends Model {
   private inp: SsrInput; out: Branch;
-  on = false; private tPend = 0; private ron = 0.05;
+  on = false; hot = false; private tPend = 0; private ron = 0.05;
   constructor(...a: ConstructorParameters<typeof Model>) {
     super(...a);
     this.inp = new SsrInput(this.br('A1', 'A2'), this.p);
@@ -464,7 +478,7 @@ export class SsrAc extends Model {
   }
   override pre(dt: number) {
     const b = this.out;
-    const want = this.fault === 'short' || this.dead === 'shorted' ? true : this.fault === 'open' || this.dead === 'open' ? false : this.inp.drive;
+    const want = this.fault === 'short' || this.dead === 'shorted' ? true : this.fault === 'open' || this.dead === 'open' || this.hot ? false : this.inp.drive;
     if (want !== this.on) {
       // Zero-cross parts turn on at the next voltage zero; every thyristor turns off at the next current zero.
       this.tPend += dt;
@@ -493,6 +507,8 @@ export class SsrAc extends Model {
     if (this.inp.br.v > this.p.vinMax * 1.3 || this.inp.br.vac > this.p.vinMax * 1.3) this.kill('open', `Control input saw ${this.inp.br.vrms.toFixed(0)} V; rated ${this.p.vinMin}-${this.p.vinMax} VDC`);
     this.watts = this.on ? Math.min(v * i, (this.p.vf + this.p.ront * i) * i) : 0;
     this.heat(dt);
+    // Some units watch their own temperature: they switch off when too hot and come back once cool. The 15 °C between is typical.
+    if (this.p.selfGuard) { if (!this.hot && this.temp > 125) { this.hot = true; this.log('error', `Too hot at ${i.toFixed(1)} A: its own thermal guard switched the output off`, 'hot'); } else if (this.hot && this.temp < 110) this.hot = false; }
     if (!this.dead) {
       if (this.temp > 130) this.kill('shorted', `Junction passed 130 °C at ${i.toFixed(1)} A: failed shorted, the load is now permanently on`);
       else if (i > this.p.itsm) this.kill('shorted', `Surge of ${i.toFixed(0)} A exceeded the ${this.p.itsm} A one-cycle rating: failed shorted`);
@@ -643,24 +659,28 @@ export class Valve extends Model {
 
 /* ------------------------------------------------------------------ Sensors */
 
-export class Thermocouple extends Model {
+/** A probe takes time to warm through. `tau` is how long it takes to follow 63 % of a step, from its sheet. */
+class Probe extends Model {
+  protected feel(dt: number) { const v = this.sim.procs.get(this.p.proc)?.v ?? this.sim.ambient; this.temp = this.sim.t < 0.05 || !this.p.tau ? v : this.temp + (v - this.temp) * (1 - Math.exp(-dt / this.p.tau)); return this.temp; }
+  override get state() { return { t: this.temp }; }
+}
+
+export class Thermocouple extends Probe {
   private b: Branch;
   constructor(...a: ConstructorParameters<typeof Model>) { super(...a); this.b = this.br('+', '-'); }
-  override pre() {
-    const t = this.sim.procs.get(this.p.proc)?.v ?? this.sim.ambient, r = 12;
+  override pre(dt: number) {
+    const t = this.feel(dt), r = 12;
     if (this.fault === 'open') { this.b.open(1e-10); return; }
     const e = this.fault === 'short' ? 0 : (tcEmf(this.p.tc, t) - tcEmf(this.p.tc, this.sim.tEnc)) / 1000;
-    this.b.g = this.b.yr = 1 / r; this.b.j = -e / r; this.temp = t;
+    this.b.g = this.b.yr = 1 / r; this.b.j = -e / r;
   }
-  override get state() { return { t: this.temp }; }
   override get faults(): FaultMode[] { return [{ id: 'open', label: 'Junction open' }, { id: 'short', label: 'Leads pinched short' }]; }
 }
 
-export class Rtd extends Model {
+export class Rtd extends Probe {
   private b: Branch;
   constructor(...a: ConstructorParameters<typeof Model>) { super(...a); this.b = this.br('A', 'B'); this.br('B', 'B2').ohm(0.01); if (this.part.terms.some(t => t.id === 'A2')) this.br('A', 'A2').ohm(0.01); }
-  override pre() { this.temp = this.sim.procs.get(this.p.proc)?.v ?? this.sim.ambient; this.fault === 'open' ? this.b.open() : this.b.ohm(pt100(this.temp)); }
-  override get state() { return { t: this.temp }; }
+  override pre(dt: number) { this.feel(dt); this.fault === 'open' ? this.b.open() : this.b.ohm(pt100(this.temp)); }
   override get faults(): FaultMode[] { return [{ id: 'open', label: 'Element open' }]; }
 }
 

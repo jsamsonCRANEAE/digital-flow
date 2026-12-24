@@ -1,5 +1,6 @@
 import { getPart } from '../catalog';
 import { curveAt, OL_RANGES } from '../catalog/sourced';
+import { derateAt } from '../catalog/curve';
 import { costOf } from './price';
 
 export interface Option { part: string; usd: number | null; ok: boolean; why: string }
@@ -27,7 +28,7 @@ export class Picker {
 }
 const f = (n: number) => (n >= 10 ? n.toFixed(0) : n.toFixed(1).replace(/\.0$/, ''));
 
-export const derate = (d: [number, number, number] | undefined, t: number) => (!d || t <= d[0] ? 1 : t >= d[1] ? (t > d[1] ? 0 : d[2]) : 1 - ((1 - d[2]) * (t - d[0])) / (d[1] - d[0]));
+export const derate = derateAt;
 export function pickSupply(P: Picker, three: boolean, amps: number, t: number): string {
   const ids = three ? ['psr-24-120-3', 'psr-24-240-3', 'psr-24-480-3'] : ['psa-24-75', 'psa-24-120', 'psa-24-240', 'psa-24-480'];
   return P.add('ps', '24 V supply', 'Everything on 24 V', ['PS1'], `The 24 V loads add up to ${f(amps)} A. This one carries that at 80 % or less with the box at ${t.toFixed(0)} °C.${three ? ' It runs straight from three-phase 480 V, so there is no control transformer to buy or cool.' : ''}`,
@@ -55,6 +56,6 @@ export function pickMotorBreaker(P: Picker, key: string, serves: string, dev: st
   return P.add(key, 'Breaker', serves, [dev], `Curve D rides through starting current. NEC 430.52 allows up to 2.5 times the ${f(flc)} A full-load current; the overload relay, not this breaker, protects the motor.`,
     D.map(a => [`mcb-d${a}-3p`, a >= lo && (a <= hi || a === best), a < lo ? 'Would trip on starting' : a > hi && a !== best ? `Above 2.5 times full load` : `${a} A`]), id => getPart(id).p.amps);
 }
-export const pickDisconnect = (P: Picker, feeder: number): string =>
-  P.add('disc', 'Main disconnect', 'The whole panel', ['DS1'], `The panel wants a ${feeder} A feeder. The handle comes through the door and takes a padlock, so whoever works inside controls the power.`,
-    [40, 63].map(a => [`disc-${a}`, a >= feeder, a >= feeder ? `${a} A, 600 VAC, UL 508` : `Below the ${feeder} A feeder`]));
+export const pickDisconnect = (P: Picker, feeder: number, load: number, t: number): string =>
+  P.add('disc', 'Main disconnect', 'The whole panel', ['DS1'], `The panel wants a ${feeder} A feeder. The handle comes through the door and takes a padlock, so whoever works inside controls the power. A switch at the head of a panel has to be a UL 98 one; the cheaper UL 508 kind is only for a single motor.`,
+    [30, 60].map(a => { const id = `main-${a}`, can = a * (1 - 0.01 * Math.max(0, t - 40)); return [id, a >= feeder && can >= load, a < feeder ? `Below the ${feeder} A feeder` : can < load ? `Only ${f(can)} A at ${t.toFixed(0)} °C` : `${a} A, 600 VAC, UL 98`]; }));

@@ -21,11 +21,21 @@ add('Fuji Electric', 'fujimc9150', '3 Dec 2026', [
   ['SC-E02PG-24VDC', 'Contactor, 9 A AC-3, 24 VDC coil', 33.5], ['SC-E03PG-24VDC', 'Contactor, 12 A AC-3, 24 VDC coil', 53], ['SC-E04PG-24VDC', 'Contactor, 18 A AC-3, 24 VDC coil', 65], ['SC-E05PG-24VDC', 'Contactor, 25 A AC-3, 24 VDC coil', 76],
   ['SC-E03P-110VAC', 'Contactor, 12 A AC-3, 110 VAC coil', 36.5], ['SZ-A11T', 'Front auxiliary block, 1 NO + 1 NC', 18], ['SZ-A20T', 'Front auxiliary block, 2 NO', 18],
 ]);
+add('Fuji Electric', 'fujimcor', '3 Dec 2026', [['SZ-HCE', 'Separate-mounting base for TK-E02', 11.75]]);
+add('Socomec', 'sircomul98compactnf', 'Dec 2026', [['22013003', 'Main disconnect, UL 98, 3-pole 30 A', 75], ['22013006', 'Main disconnect, UL 98, 3-pole 60 A', 87]]);
+add('Edison', 'edisonpb', 'Dec 2026', [['PB1043', 'Power distribution block, 3-pole 175 A', 65], ['PBC23', 'Clear cover for a 3-pole block', 8.5]]);
+add('Penn-Union', 'cutsheet/NA-411-1_cutsheet', '17 Jul 2026', [['NA-411-1', 'Ground bar, 10 positions', 3.5]]);
+add('RHINO', 'rhinopsr', '3 Dec 2026', [['PSR-24-240', '24 VDC supply, 10 A', 94]]);
+add('RHINO', 'rhinopsv', 'Dec 2026', [['PSV5-15S', '5 VDC supply, 3 A', 36]]);
+add('BLOCK', 'cutsheet/CT-015-048-12-0_cutsheet', '17 Aug 2026', [['CT-015-048-12-0', 'Control transformer, 150 VA', 85]]);
+add('Murrelektronik', 'mesliminterfacerelays', 'Dec 2026', [['52000', 'Slim interface relay, 6 A', 12]]);
+add('Murrelektronik', 'optocouplerrelays', 'Dec 2026', [['52519', 'Slim DC solid state relay, 6 A', 35.5]]);
+add('Gefran', 'gqrelays', 'Dec 2026', [['GQ-15-24-D-1-3', 'Panel-mount solid state relay, 15 A', 24], ['GQ-25-24-D-1-3', 'Panel-mount solid state relay, 25 A', 25]]);
 add('Fuji Electric', 'fujimcor', '3 Dec 2026', ['145', '220', '260', '340', '420', '600', '800', '900', '1100', '1300', '1800', '2200', '2500'].map(x => [`TK-E02-${x}`, 'Thermal overload relay, class 10A', 46]));
 add('AchieVe', 'psaswitchingpowersupplies', '3 Dec 2026', [['PSA-24-75', '24 VDC supply, 3.125 A', 26], ['PSA-24-120', '24 VDC supply, 5 A', 30], ['PSA-24-240', '24 VDC supply, 10 A', 60], ['PSA-24-480', '24 VDC supply, 20 A', 120]]);
 add('RHINO', 'rhinopsr', '3 Dec 2026', [['PSR-24-120-3', '24 VDC supply, 5 A, three-phase input', 105], ['PSR-24-240-3', '24 VDC supply, 10 A, three-phase input', 156], ['PSR-24-480-3', '24 VDC supply, 20 A, three-phase input', 267]]);
 add('Gefran', 'grshrelays', '4 Nov 2026', [['GRSH-15-48-D-0-0', 'Solid state relay with heat sink, 15 A', 49.5], ['GRSH-25-48-D-0-0', 'Solid state relay with heat sink, 25 A', 65], ['GRSH-30-48-D-0-0', 'Solid state relay with heat sink, 30 A', 78], ['GRSH-40-48-D-0-0', 'Solid state relay with heat sink, 40 A', 90], ['GRSH-50-48-D-0-0', 'Solid state relay with heat sink, 50 A', 113]]);
-add('Socomec', 'sircomul508nf', '4 Dec 2026', [['22003004', 'Disconnect switch, 3-pole 40 A', 35], ['22003006', 'Disconnect switch, 3-pole 63 A', 47], ['14841111', 'External handle, red/yellow, lockable', 29], ['14070520', 'Shaft, 200 mm', 8], ['14070532', 'Shaft, 320 mm', 9]]);
+add('Socomec', 'sircomul508nf', '4 Dec 2026', [['22003004', 'Disconnect switch, 3-pole 40 A', 35], ['22003006', 'Disconnect switch, 3-pole 63 A', 47], ['14841111', 'External handle, red/yellow, lockable', 29], ['14070520', 'Shaft, 200 mm', 8], ['14070532', 'Shaft, 320 mm', 9], ['14070532', 'Shaft, 320 mm', 9]]);
 for (const [sheet, mpn, name, usd] of [['c011dd1ed', 'C0-11DD1E-D', 'CLICK Ethernet PLC, 8 in, 6 sinking out', 238], ['c008nd3', 'C0-08ND3', 'CLICK 8-point DC input', 55], ['c016nd3', 'C0-16ND3', 'CLICK 16-point DC input', 73], ['c008tr', 'C0-08TR', 'CLICK 8-point relay output', 65], ['c008td1', 'C0-08TD1', 'CLICK 8-point sinking output', 57], ['c008td2', 'C0-08TD2', 'CLICK 8-point sourcing output', 59],
   ['c004ad1', 'C0-04AD-1', 'CLICK 4-channel 0-20 mA input', 128], ['c004thm', 'C0-04THM', 'CLICK 4-channel thermocouple input', 217], ['c004rtd', 'C0-04RTD', 'CLICK 4-channel RTD input', 217]] as [string, string, string, number][]) add('AutomationDirect', sheet, '4 Dec 2026', [[mpn, name, usd]]);
 add('AutomationDirect', '78relays', '4 Nov 2026', [['782-2C-24D', 'DPDT relay, 24 VDC coil', 7.25], ['782-2C-SKT', 'Relay socket', 5]]);
@@ -34,11 +44,12 @@ add('AutomationDirect', 'cents22mmpb', '3 Dec 2026', [['GCX1101', 'Pushbutton, r
 add('AutomationDirect', 'https://www.automationdirect.com/adc/shopping/catalog/pushbuttons_-z-_switches_-z-_indicators', 'web search, Dec 2026', [['GCX1300', 'Selector switch, 2-position', 12]], true);
 add('Konnect-It', 'konnectfuse', '12 Oct 2026', [['KN-F10-10', 'Fused terminal block, 5x20 mm', 35, 10]]);
 add('Konnect-It', 'konnectsingle', '27 Mar 2026', [['KN-10J12', 'Jumper bar, 10-pole, for KN-T12', 13.5, 5], ['KN-EB3-10', 'End bracket', 7.5, 10]]);
-add('Konnect-It', 'konnectdbl', '12 Oct 2026', [['KN-D12DR1', 'Terminal block with 1N4007 diode', 70, 20]]);
+add('Konnect-It', 'konnectdbl', '12 Oct 2026', [['KN-D12DR1', 'Terminal block with 1N4007 diode', 70, 20], ['KN-ECDGRY', 'End cover for double-level blocks', 16, 25]]);
+add('Konnect-It', 'konnectsingle', '27 Mar 2026', [['KN-ECT6GRY-25', 'End cover for single-level blocks', 6.75, 25]]);
 add('Konnect-It', 'https://www.automationdirect.com/adc/shopping/catalog/wire_-a-_cable_termination/terminal_blocks', 'web search, Dec 2026', [['KN-T12GRY-25', 'Terminal block, 26-12 AWG, gray', 9.75, 25]], true);
 add('Konnect-It', 'https://www.automationdirect.com/adc/shopping/catalog/wire_-a-_cable_termination/terminal_blocks/single-level_feedthrough_terminal_blocks/kn-t8gry-20', 'web search, Dec 2026', [['KN-T8GRY-20', 'Terminal block, 26-8 AWG, gray', 17.5, 20]], true);
 add('Konnect-It', 'konnectsingle', '27 Mar 2026', [['KN-10J8', 'Jumper bar, 10-pole, for KN-T8', 20.5, 5]]);
-add('Edison', 'efusegma', '4 Dec 2026', [1, 2, 4, 6].map(x => [`GMA${x}`, `Fuse, fast, 5x20 mm glass, ${x} A`, 9, 5]));
+add('Bussmann', 'efusegma', '4 Dec 2026', [1, 2, 4, 6].map(x => [`GMA${x}`, `Fuse, fast, 5x20 mm glass, ${x} A`, 9, 5]));
 add('AutomationDirect', 'dinrailscb', '12 Oct 2026', [['DN-R35S1-2', 'DIN rail, 35 mm slotted, 1 m', 9.25, 2]]);
 add('Iboco', 'wireductt1', '8 Dec 2026', [['T1-1022G-1', 'Slotted wire duct with cover, 1 x 2.25 in, 2 m', 24.5]]);
 /* Wiegmann single-door wall-mount boxes, and the subpanel that fits each one. */

@@ -80,4 +80,4 @@ export const labPart = (id: string) => { const p = byId.get(id); if (!p) throw n
 /** The part with this copy's own overrides applied. */
 export const eq = (d: LabDev): LabPart => { const p = labPart(d.part); return Object.keys(d.props).length ? { ...p, ...d.props } : p; };
 export const kva = (e?: { v: number; ph: 1 | 3; a: number }) => (e ? (e.v * e.a * (e.ph === 3 ? Math.sqrt(3) : 1)) / 1000 : 0);
-export const LAB_PROV: Record<Provenance, string> = { datasheet: 'Datasheet', search: 'Read through web search', typical: 'Typical values' };
+export const LAB_PROV: Record<Provenance, string> = { datasheet: 'Datasheet', search: 'Read through web search', typical: 'Typical values', site: 'Set by your site' };

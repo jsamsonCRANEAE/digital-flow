@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PartDef, Severity, Step, TestDef, Wire } from '../types';
+import { CHECKED } from '../catalog/checked';
 import { fullName, getPart, PARTS } from '../catalog';
 import { AWG, COLORS } from '../engine/wiredata';
 import { describeStep, faultList, outputCheckout, ringOut, type Verdict } from '../engine/runner';
@@ -56,7 +57,12 @@ function DevInsp({ id }: { id: string }) {
     {io && !!(m as IoModule).points.length && <><h3>Channels</h3><Points m={m as IoModule} /></>}
     <h3>Terminals</h3><Terms id={id} />
     {!!m.faults.length && <><h3>Break it</h3><div className="row wrap">{m.faults.map(x => <button key={x.id} type="button" aria-pressed={m.fault === x.id} onClick={() => a.do(m.fault === x.id ? { op: 'clear', target: id } : { op: 'fault', target: id, mode: x.id })}>{x.label}</button>)}</div></>}
-    <h3>Part data</h3><p><Prov p={p} />{p.src && <> <a href={p.src} target="_blank" rel="noreferrer">Source</a></>}</p>{p.note && <p className="muted">{p.note}</p>}{p.prov === 'search' && <p className="muted">These ratings were quoted by a web search of the linked page. Confirm them there before you buy.</p>}{p.prov === 'typical' && <p className="muted">These numbers are typical for this class of part. Check the datasheet before you rely on a margin.</p>}<dl>{Object.entries(SPEC).filter(([k]) => typeof p.p[k] === 'number').map(([k, [l, u]]) => <div key={k} className="dl"><dt>{l}</dt><dd>{k === 'leak' && p.p[k] < 0.1 ? `${+(p.p[k] * 1000).toPrecision(3)} mA` : `${p.p[k]} ${u}`}</dd></div>)}{p.tMax && <div className="dl"><dt>Maximum ambient</dt><dd>{p.tMax} °C</dd></div>}<div className="dl"><dt>Size W × H × D</dt><dd>{p.size.map(v => f(v, 0)).join(' × ')} mm</dd></div><div className="dl"><dt>Usual source</dt><dd>{p.vendor}</dd></div></dl></div>;
+    <h3>Part data</h3><p><Prov p={p} />{p.src && <> <a href={p.src} target="_blank" rel="noreferrer">Source</a></>}</p>{p.note && <p className="muted">{p.note}</p>}{p.prov === 'search' && <p className="muted">These ratings were quoted by a web search of the linked page. Confirm them there before you buy.</p>}{p.prov === 'typical' && <p className="muted">These numbers are typical for this class of part. Check the datasheet before you rely on a margin.</p>}<CheckedBox id={d.part} /><dl>{Object.entries(SPEC).filter(([k]) => typeof p.p[k] === 'number').map(([k, [l, u]]) => <div key={k} className="dl"><dt>{l}</dt><dd>{k === 'leak' && p.p[k] < 0.1 ? `${+(p.p[k] * 1000).toPrecision(3)} mA` : `${p.p[k]} ${u}`}</dd></div>)}{p.tMax && <div className="dl"><dt>Maximum ambient</dt><dd>{p.tMax} °C</dd></div>}<div className="dl"><dt>Size W × H × D</dt><dd>{p.size.map(v => f(v, 0)).join(' × ')} mm</dd></div><div className="dl"><dt>Usual source</dt><dd>{p.vendor}</dd></div></dl></div>;
+}
+/** What was compared with the maker's sheet, what that changed, and what the sheet does not say. */
+function CheckedBox({ id }: { id: string }) {
+  const c = CHECKED[id]; if (!c) return null; const list = (t: string, x?: string[]) => !!x?.length && <><h4>{t}</h4><ul className="chk">{x.map(q => <li key={q}>{q}</li>)}</ul></>;
+  return <details className="chkbox"><summary>Checked against its sheet{c.n ? `: ${c.n} values` : ''}{c.was?.length ? `, ${c.was.length} change${c.was.length > 1 ? 's' : ''}` : ''}</summary>{list('Changed in the check', c.was)}{list(c.ok?.[0]?.startsWith('“') ? 'What the sheet says' : 'Agreed', c.ok)}{list('Not settled by the sheet, so this is a judgement', c.open)}</details>;
 }
 const Points = ({ m }: { m: IoModule }) => <table className="t"><tbody>{m.points.map(p => <tr key={p.s.tag}><td>{m.tagOf(p.s)}</td><td>{p.isOut ? 'output' : 'input'}</td><td className="num">{val(p.s.t, p.val)}</td></tr>)}</tbody></table>;
 const val = (t: string, v: number) => (Number.isNaN(v) ? 'open' : ['di', 'dosrc', 'dosink', 'rly', 'ttl'].includes(t) ? (v ? 'ON' : 'off') : `${v.toFixed(2)} ${{ aiv: 'V', aov: 'V', aii: 'mA', aoi: 'mA', tc: '°C', rtd: '°C' }[t] ?? ''}`);

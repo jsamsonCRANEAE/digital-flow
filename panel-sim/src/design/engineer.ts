@@ -17,6 +17,7 @@ export interface Engineered {
 }
 
 /** Smallest wire whose ampacity covers `amps`, never thinner than `min` AWG. */
+/** What a fuse, breaker or lug takes decides more than ampacity does. */
 export const wireFor = (amps: number, min = 14) => Object.keys(AWG).map(Number).filter(g => g <= min).sort((a, b) => b - a).find(g => AWG[g].amps >= amps - 1e-9)!;
 const fuseFor = (a: number) => [['fuse-glass-1', 1], ['fuse-glass-2', 2], ['fuse-glass-4', 4], ['fuse-glass-6', 6]].find(([, r]) => (r as number) >= a * 1.3)?.[0] as string ?? 'fuse-glass-6';
 const FEEDERS = [20, 25, 30, 35, 40, 45, 50, 60];
@@ -117,12 +118,24 @@ export function engineer(n: Need, t: number): Engineered {
   neutral = Math.max(...lnPh);
   const load = Math.max(...ph), want = Math.max(load * 1.25, 1), feederA = FEEDERS.find(a => a >= want);
   if (!feederA) throw new TooBig(`The busiest phase carries ${load.toFixed(0)} A, which needs a feeder above 60 A. That is past the disconnect and wire sizes covered here. Split the loads across two panels.`);
-  const fa = wireFor(feederA), na8 = Math.max(8, wireFor(Math.max(20, neutral * 1.25)));
+  // The UL 98 switch only takes stranded wire from 10 AWG up. Above 10 AWG a breaker screw takes one wire, so the feeder has to fan out from a block.
+  const fa = wireFor(feederA, 10), fan = fa < 10, na8 = Math.max(8, wireFor(Math.max(20, neutral * 1.25)));
   if (AWG[na8].amps < neutral * 1.25) throw new TooBig(`The neutral carries ${neutral.toFixed(0)} A, more than the terminals here take. Move some heaters to line-to-line voltage or split the panel.`);
 
-  const DS = b.dev('DS1', pickDisconnect(P, feederA), 'Main disconnect'), last = [`${DS}:2`, `${DS}:4`, `${DS}:6`], pe = feederA <= 20 ? 12 : feederA <= 60 ? 10 : 8;
+  const DS = b.dev('DS1', pickDisconnect(P, feederA, load, t), 'Main disconnect'), last = [`${DS}:2`, `${DS}:4`, `${DS}:6`], pe = feederA <= 20 ? 12 : feederA <= 60 ? 10 : 8;
   for (let q = 0; q < (S.phases === 3 ? 3 : 1); q++) b.w(fa, 'BK', `PWR:L${q + 1}`, `${DS}:${2 * q + 1}`);
-  const feed = (cb: string, on: number[]) => on.forEach((q, i) => { const to = `${cb}:${2 * i + 1}`; b.w(fa, 'BK', last[q], to); last[q] = to; });
+  let blocks = 0, holes = [0, 0, 0], left = 0; const phases = S.phases === 3 ? 3 : 1;
+  const block = () => { const id = b.dev(`PD${++blocks}`, 'pdb-175', blocks > 1 ? `Power distribution ${blocks}` : 'Power distribution'); for (let q = 0; q < phases; q++) { b.w(fa, 'BK', last[q], `${id}:${q + 1}`); last[q] = `${id}:${q + 1}d`; } holes = [0, 0, 0]; };
+  const feed = (cb: string, on: number[]) => {
+    left--;
+    if (!fan) { on.forEach((q, i) => { const to = `${cb}:${2 * i + 1}`; b.w(fa, 'BK', last[q], to); last[q] = to; }); return; }
+    // The fourth hole is kept for a link to another block, unless this is the last breaker.
+    if (!blocks || on.some(q => holes[q] >= (left ? 3 : 4))) block();
+    const g = Math.max(6, wireFor(getPart(b.devs.find(d => d.id === cb)!.part).p.amps));
+    on.forEach((q, i) => b.w(g, 'BK', `PD${blocks}:${q + 1}${'abcd'[holes[q]++]}`, `${cb}:${2 * i + 1}`));
+  };
+  left = 1 + U.heaters.length + U.motors.length;
+  if (fan) P.list.push({ key: 'pdb', role: 'Distribution block', serves: 'Every breaker', devs: [], part: 'pdb-175', why: `The feeder is ${fa} AWG. A breaker screw takes only one wire that thick, so the feeder cannot hop from breaker to breaker. It lands on a block, and each breaker gets its own wire.`, options: [], mine: false, best: '' });
   const GB: string[] = [], gnd = (awg: number, to: string) => { GB.push(to); b.w(awg, 'GN/YE', `GB1:${GB.length}`, to); };
   b.w(pe, 'GN/YE', 'PWR:G', 'GB1:1'); GB.push('PWR:G');
 
@@ -136,8 +149,10 @@ export function engineer(n: Need, t: number): Engineered {
   if (three480) { feed(cb1, [0, 1, 2]);['L1', 'L2', 'L3'].forEach((q, i) => b.w(pw, 'BK', `${cb1}:${2 * i + 2}`, `${PS}:${q}`)); } else { feed(cb1, [psuPh]); b.w(pw, 'BK', `${cb1}:2`, `${PS}:L`); b.w(pw, 'WH', NB!.take(), `${PS}:N`); }
 
   /* fuses and 24 V buses */
-  let fN = 0, fLast = `${PS}:+`; const spareT = Math.max(1, Math.round(n.spareIo / 10));
-  const fused = (a: number, desc: string) => { const f = b.dev(`F${++fN}`, fuseFor(a), desc); b.w(dcw, 'BU', fLast, `${f}:1`); fLast = `${f}:1`; return `${f}:2`; };
+  let fN = 0; const spareT = Math.max(1, Math.round(n.spareIo / 10));
+  // Each fuse block takes one wire a side, so the supply feeds them from a jumpered strip.
+  const raw = new Bus(b, '+24 V before the fuses', [dcw, 'BU']); b.w(dcw, 'BU', `${PS}:+`, raw.take());
+  const fused = (a: number, desc: string) => { const f = b.dev(`F${++fN}`, fuseFor(a), desc); b.w(dcw, 'BU', raw.take(), `${f}:1`); return `${f}:2`; };
   const zero = new Bus(b, '0 V', [dcw, 'WH/BU']); b.w(dcw, 'WH/BU', `${PS}:-`, zero.take());
   const plus = new Bus(b, '+24 V control', [18, 'BU']); b.w(18, 'BU', fused(ctlAmps, 'Controller, lights, buttons'), plus.take());
   const safeBus: Bus[] = [];
@@ -147,10 +162,10 @@ export function engineer(n: Need, t: number): Engineered {
   if (safe) {
     const SR = b.dev('SR1', 'safety', 'E-stop and guard safety relay'), fuse = fused(safeLoads.filter(x => groupOf(x.key) === 0).reduce((a, x) => a + x.amps, 0) + 0.1, 'Safety relay and switched bus');
     b.w(18, 'BU', fuse, `${SR}:A1`); b.w(18, 'WH/BU', zero.take(), `${SR}:A2`);
-    sg.forEach((g, i) => { const bus = new Bus(b, `+24 V switched by the safety relay${sg.length > 1 ? ` (${i + 1})` : ''}`, [18, 'BU']); safeBus.push(bus); const [x, y] = [['13', '14'], ['23', '24']][i]; b.w(18, 'BU', i ? fused(g.reduce((a, q) => a + q.amps, 0), 'Second switched bus') : fuse, `${SR}:${x}`); b.w(18, 'BU', `${SR}:${y}`, bus.take()); });
-    for (const [s, a, z] of [['S11', '1', '2'], ['S21', '3', '4']]) {
+    sg.forEach((g, i) => { const bus = new Bus(b, `+24 V switched by the safety relay${sg.length > 1 ? ` (${i + 1})` : ''}`, [18, 'BU']); safeBus.push(bus); const [x, y] = [['13', '14'], ['23', '24']][i]; b.w(18, 'BU', i ? fused(g.reduce((a, q) => a + q.amps, 0), 'Second switched bus') : `${SR}:A1`, `${SR}:${x}`); b.w(18, 'BU', `${SR}:${y}`, bus.take()); });
+    for (const [s, a, z, ea, ez] of [['S11', '1', '2', '1', '2'], ['S21', '3', '4', '1b', '2b']]) {
       let from = `${SR}:${s}`;
-      for (const e of U.estops) { b.w(18, 'BU', from, `${e}:${a}`); from = `${e}:${z}`; }
+      for (const e of U.estops) { b.w(18, 'BU', from, `${e}:${ea}`); from = `${e}:${ez}`; }
       for (const g of U.guards) { const [i1, o1] = sigT.pass(), [i2, o2] = sigT.pass(); b.w(18, 'BU', from, i1); b.w(18, 'BU', o1, `${g}:${a}`); b.w(18, 'BU', `${g}:${z}`, o2); from = i2; }
       b.w(18, 'BU', from, `${SR}:${s === 'S11' ? 'S12' : 'S22'}`);
     }
@@ -159,8 +174,8 @@ export function engineer(n: Need, t: number): Engineered {
   }
 
   /* one contactor with its flyback diode and its place in the reset loop */
-  const coil = (id: string, part: string, desc: string, from: string) => { b.dev(id, part, desc); const d = b.dev(b.next('D'), 'diode-tb', `${id} flyback diode`); b.w(18, 'BU', from, `${id}:A1`, `${d}:K`); b.w(18, 'WH/BU', zero.take(), `${id}:A2`, `${d}:A`); reset.push(id); return `${d}:K`; };
-  const feedback = (ks: string[], key: string) => { b.w(18, 'BU', plus.take(), `${ks[0]}:13`); ks.forEach((q, i) => i && b.w(18, 'BU', `${ks[i - 1]}:14`, `${q}:13`)); b.w(18, 'BU', `${ks.at(-1)!}:14`, at(key).t.a); };
+  const coil = (id: string, part: string, desc: string, from: string) => { b.dev(id, part, desc); const d = b.dev(b.next('D'), 'diode-tb', `${id} flyback diode`); b.w(18, 'BU', from, `${id}:A1`, `${d}:K`); b.w(18, 'WH/BU', zero.take(), `${id}:A2`, `${d}:A`); reset.push(id); return `${d}:K2`; };
+  const feedback = (ks: string[], key: string) => { b.w(18, 'BU', plus.take(), `${ks[0]}:53`); ks.forEach((q, i) => i && b.w(18, 'BU', `${ks[i - 1]}:54`, `${q}:53`)); b.w(18, 'BU', `${ks.at(-1)!}:54`, at(key).t.a); };
   /** Runs poles through each contactor in series. */
   const through = (awg: number, from: string[], ks: string[]) => ks.reduce((f, q) => f.map((x, i) => { b.w(awg, 'BK', x, `${q}:${2 * i + 1}`); return `${q}:${2 * i + 2}`; }), from);
 
@@ -168,7 +183,7 @@ export function engineer(n: Need, t: number): Engineered {
     const poles = legs[j].length, name = h.i.name, bp = pickHeaterBreaker(P, `cb:${h.dev}`, name, `CB${cbN + 1}`, h.amps, poles), cb = b.dev(`CB${++cbN}`, bp, name), awg = wireFor(getPart(bp).p.amps);
     feed(cb, legs[j]);
     const kp = pickContactor(P, `k:${h.dev}`, name, h.ks, h.amps, false), bus = safeBus[groupOf(h.dev)], out = through(awg, legs[j].map((_, i) => `${cb}:${2 * i + 2}`), h.ks);
-    const sp = pickSsr(P, `ssr:${h.dev}`, name, h.ssr, h.amps, t); b.dev(h.ssr, sp, name);
+    const sp = pickSsr(P, `ssr:${h.dev}`, name, h.ssr, h.amps, t); b.dev(h.ssr, sp, name); gnd(Math.max(10, Math.min(14, awg)), `${h.ssr}:PE`);
     const [pi, po] = powT.pass(), [ri, ro] = powT.pass();
     b.w(awg, 'BK', out[0], `${h.ssr}:L1`); b.w(awg, 'BK', `${h.ssr}:T1`, pi); b.w(awg, 'BK', po, `${h.dev}:1`);
     b.w(awg, poles === 2 ? 'BK' : 'WH', poles === 2 ? out[1] : NB!.take(), ri); b.w(awg, poles === 2 ? 'BK' : 'WH', ro, `${h.dev}:2`);
@@ -182,17 +197,17 @@ export function engineer(n: Need, t: number): Engineered {
     const name = m.i.name, bp = pickMotorBreaker(P, `cb:${m.dev}`, name, `CB${cbN + 1}`, m.flc), cb = b.dev(`CB${++cbN}`, bp, name), awg = wireFor(getPart(bp).p.amps), kp = pickContactor(P, `k:${m.dev}`, name, m.ks, m.flc, true), op = pickOverload(P, `ol:${m.dev}`, name, m.ol, m.flc), bus = safeBus[groupOf(m.dev)];
     feed(cb, [0, 1, 2]);
     const out = through(awg, ['2', '4', '6'].map(x => `${cb}:${x}`), m.ks); b.dev(m.ol, op, `${name} overload`, { fla: m.flc });
-    b.dev(m.dev, 'motor-1hp', name, { hp: m.i.hp, volts: three480 ? 460 : 208, fla: m.flc });
+    b.dev(m.dev, 'motor-1hp', name, { hp: m.i.hp, volts: three480 ? 460 : 208, fla: m.flc, inertia: +(0.00451 * m.i.hp).toFixed(5) });
     out.forEach((x, i) => { const [pi, po] = powT.pass(); b.w(awg, 'BK', x, `${m.ol}:${2 * i + 1}`); b.w(awg, 'BK', `${m.ol}:${2 * i + 2}`, pi); b.w(awg, 'BK', po, `${m.dev}:T${i + 1}`); }); gnd(awg, `${m.dev}:PE`);
     b.w(18, 'BU', at(`run:${m.dev}`).t.a, `${m.ol}:95`); m.ks.reduce((from, q, i) => coil(q, kp, `${name} contactor${i ? ' 2' : ''}`, from), `${m.ol}:96`); feedback(m.ks, `fb:${m.dev}`); void bus;
   });
   U.valves.forEach(v => {
     const [pi, po] = sigT.pass(), d = b.next('D'), i = v.i as Extract<Item, { k: 'valve' }>, slim = io.at.has(`slim:${v.id}`); b.dev(d, 'diode-tb', `${v.id} flyback diode`);
     if (slim) {
-      const id = b.dev(b.next('CR'), 'ssr-slim', `${v.name} driver`), s = at(`slim:${v.id}`).t.a; b.w(18, 'BU', safeBus[groupOf(v.id)].take(), `${id}:+`); b.w(18, 'BU', `${id}:-`, pi);
+      const id = b.dev(b.next('CR'), 'ssr-slim', `${v.name} driver`), s = at(`slim:${v.id}`).t.a; b.w(18, 'BU', safeBus[groupOf(v.id)].take(), `${id}:+`); b.w(18, 'BU', `${id}:-`, `${d}:K`);
       if (isClick) { b.w(18, 'BU', plus.take(), `${id}:A1`); b.w(18, 'BU', `${id}:A2`, s); } else { b.w(18, 'BU', s, `${id}:A1`); b.w(18, 'WH/BU', `${id}:A2`, zero.take()); }
-    } else b.w(18, 'BU', at(v.id).t.a, pi);
-    b.w(18, 'BU', pi, `${d}:K`); b.w(18, 'WH/BU', zero.take(), `${d}:A`);
+    } else b.w(18, 'BU', at(v.id).t.a, `${d}:K`);
+    b.w(18, 'BU', `${d}:K2`, pi); b.w(18, 'WH/BU', zero.take(), `${d}:A`);
     b.dev(v.id, i.rest === 'no' ? 'valve-no' : 'valve-nc', v.name, { coilW: i.watts }); b.w(18, 'BU', po, `${v.id}:1`); b.w(18, 'WH/BU', `${v.id}:2`, zero.take());
   });
   const slimWhy = (v: PointU[]) => v.length && P.list.push({ key: 'slim', role: 'Valve driver', serves: v.map(x => x.name).join(', '), devs: b.devs.filter(d => d.part === 'ssr-slim').map(d => d.id), part: 'ssr-slim', why: 'These valves draw more than a controller output should switch, so each gets a small DC solid state relay.', options: [], mine: false, best: '' }); slimWhy(slimValves);
@@ -200,13 +215,15 @@ export function engineer(n: Need, t: number): Engineered {
   /* ---- controller, buttons, lights ---- */
   const cpu = b.dev(io.id, io.part, 'Controller'); io.mods.forEach(m => b.dev(m.id, m.part, m.desc, {}, { parent: cpu, slot: m.slot, zone: 'panel' }));
   b.w(18, 'BU', plus.take(), `${cpu}:V+`); b.w(18, 'WH/BU', zero.take(), `${cpu}:V-`);
+  // CLICK's plug takes nothing thicker than 16 AWG and the ground bar nothing thinner than 14, so a terminal goes between.
+  if (isClick) { const [gi, go] = sigT.pass(); gnd(14, gi); b.w(16, 'GN/YE', go, `${cpu}:PE`); } else gnd(14, `${cpu}:PE`);
   for (const c of io.commons) b.w(18, c.to === '0' ? 'WH/BU' : 'BU', c.to === '0' ? zero.take() : c.to === '24' ? plus.take() : safeBus[c.to === 'safe1' ? 1 : 0].take(), c.ref);
   b.dev('PB1', 'pb-green', 'Start'); b.w(18, 'BU', plus.take(), 'PB1:3'); b.w(18, 'BU', 'PB1:4', at('start').t.a);
   b.dev('PB2', 'pb-red', 'Stop'); b.w(18, 'BU', plus.take(), 'PB2:1'); b.w(18, 'BU', 'PB2:2', at('stop').t.a);
   if (safe) {
     b.dev('PB3', 'pb-blue', 'Safety reset'); let from = 'SR1:S33';
     // Every contactor's normally closed contact is in the reset loop: one that welded shut keeps the panel from resetting.
-    for (const q of reset) { b.w(18, 'BU', from, `${q}:21`); from = `${q}:22`; }
+    for (const q of reset) { b.w(18, 'BU', from, `${q}:61`); from = `${q}:62`; }
     b.w(18, 'BU', from, 'PB3:3'); b.w(18, 'BU', 'PB3:4', 'SR1:S34');
   }
   for (const [id, part, desc, key] of [['PL1', 'pilot-green', 'Running', 'run'], ['PL2', 'pilot-red', 'Fault', 'fault']]) { b.dev(id, part, desc); const s = at(key).t.a; if (isClick) { b.w(18, 'BU', plus.take(), `${id}:X1`); b.w(18, 'BU', `${id}:X2`, s); } else { b.w(18, 'BU', s, `${id}:X1`); b.w(18, 'WH/BU', `${id}:X2`, zero.take()); } }
@@ -234,6 +251,6 @@ export function engineer(n: Need, t: number): Engineered {
 
   gnd(pw, `${PS}:PE`); gnd(Math.min(14, dcw), zero.take());
   b.dev('GB1', `gnd-${GB.length + 2}`, 'Ground bar');
-  for (const x of [zero, plus, ...safeBus, ...fieldBus]) x.close(spareT); NB?.close(1); sigT.close(spareT); powT.close(1);
+  for (const x of [raw, zero, plus, ...safeBus, ...fieldBus]) x.close(spareT); NB?.close(1); sigT.close(spareT); powT.close(1);
   return { devs: b.devs, wires: b.wires, procs, units: U, io, other, picks: P.list, safe, feeder: { amps: feederA, awg: fa, load }, dc: { amps: dcAmps, part: psuPart }, notes };
 }

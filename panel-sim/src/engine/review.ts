@@ -1,5 +1,6 @@
 import type { Dev, Finding, PartDef, Project, Severity, Wire } from '../types';
 import { devPos, getPart } from '../catalog';
+import { derateAt } from '../catalog/curve';
 import { syntaxError } from '../logic/expr';
 import { ladderTags } from '../logic/ladder';
 import { BLOCKS, schedule } from '../logic/diagram';
@@ -59,11 +60,12 @@ export function review(pr: Project, wireLen?: (w: Wire) => number): Review {
       const a = (avgW.get(id) ?? 0) + (m.watts - (avgW.get(id) ?? 0)) * 0.004; avgW.set(id, a);
       if (settled) maxW.set(id, Math.max(maxW.get(id) ?? 0, a));
       if (m instanceof Relay) for (const [k, c] of m.contacts.entries()) { const key = `${id}#${k}`; conI.set(key, Math.max(conI.get(key) ?? 0, sim.t > 1 ? ((conI.get(key + '~') ?? 0)) : 0)); conI.set(key + '~', (conI.get(key + '~') ?? 0) * 0.996 + c.sw.br.irms * 0.004); }
-      if (m instanceof Xmtr && sim.t > 1) loopV.set(id, Math.min(loopV.get(id) ?? 99, m.state.volts));
+      if (m instanceof Xmtr && settled && sim.t > 4) loopV.set(id, Math.min(loopV.get(id) ?? 99, m.state.volts));
     }
   };
   while (!runner.done && sim.t < 120) { tick(); runner.tick(); }
-  for (let k = 0; k < 2500; k++) { settled = k > 800; tick(); }
+  // Some supplies wait 3 s before they turn on.
+  for (let k = 0, n = pr.safety ? 2500 : 3500; k < n; k++) { settled = k > n - 1700; tick(); }
   if (pr.safety && !runner.pass) add('RUN-UP', 'error', 'The machine does not reach its running state', runner.results.filter(r => r.ok === false).map(r => r.msg).join('; '), 'Run the start-up test in the Dry-run tests tab and follow the first failing step.', []);
   const seen = new Set<string>();
   for (const e of sim.events) if (e.sev === 'error' && !seen.has(e.dev + e.msg)) { seen.add(e.dev + e.msg); add('SIM', 'error', `${e.dev ?? 'Wiring'} fails when energised`, e.msg, 'Fix the wiring or rating before power-up, then re-run the review.', e.dev ? [e.dev] : [], 'Simulation at the operating point'); }
@@ -77,9 +79,10 @@ export function review(pr: Project, wireLen?: (w: Wire) => number): Review {
     if (!pp.fuse && pp.kaic * 1000 < pr.supply.isc) add('AIC', 'error', `${d.id} cannot safely interrupt the available fault current`, `The supply can deliver ${(pr.supply.isc / 1000).toFixed(1)} kA; ${d.id} is rated ${pp.kaic} kA.`, 'Use a higher interrupting rating or current-limiting fuses upstream.', [d.id], 'NEC 110.9');
   }
   if (mains) {
-    const r = region(phases.map(x => `${mains}:${x}`)), bad = new Set([...r.terms].map(t => t.split(':')[0]).filter(id => { const x = C.parts.get(id); return x && !['mains', 'ocpd', 'disc', 'strip'].includes(x.p.model); }));
+    const r = region(phases.map(x => `${mains}:${x}`)), bad = new Set([...r.terms].map(t => t.split(':')[0]).filter(id => { const x = C.parts.get(id); return x && !['mains', 'ocpd', 'disc', 'strip', 'pdb'].includes(x.p.model); }));
     if (bad.size) add('NO-OCPD', 'error', 'Equipment is fed from the mains with no breaker or fuse', `${[...bad].join(', ')} can be traced straight back to the incoming supply.`, 'Put a breaker or fuse ahead of it, sized to the wire.', [...bad], 'NEC 240.4, UL 508A');
   }
+  if (mains) for (const { d, p } of C.of('disc')) if (p.p.ul508 && C.region(phases.map(x => `${mains}:${x}`)).terms.has(`${d.id}:1`)) add('DISC-UL508', 'error', `${d.id} may not be the main switch of a panel`, `${p.mfr} ${p.mpn} is a UL 508 switch, meant for one motor behind a breaker. Its maker says not to use it as a main disconnect.`, 'Use a UL 98 switch, such as the Socomec 22013003 (30 A) or 22013006 (60 A).', [d.id], 'Maker\'s sheet, UL 508A');
   for (const x of sim.wires.values()) {
     const a = AWG[x.w.awg].amps, v = x.b.vac > x.b.v ? 120 : 24;
     if (x.peak > a * 1.001) add('WIRE-AMP', 'error', `${x.w.id} is overloaded`, `${x.w.a} to ${x.w.b} carries ${x.peak.toFixed(1)} A on ${x.w.awg} AWG, good for ${a} A.`, 'Use a larger conductor.', [x.w.id], 'Simulated current');
@@ -93,6 +96,7 @@ export function review(pr: Project, wireLen?: (w: Wire) => number): Review {
   for (const [t, ws] of C.byTerm) {
     const [id, tid] = t.split(/:(.*)/s), td = C.parts.get(id)?.p.terms.find(x => x.id === tid), mx = td?.maxWires ?? 8;
     if (td && ws.length > mx) add('TERM-FULL', 'warn', `${ws.length} wires under one screw at ${t}`, `Limit is ${mx}: ${ws.map(w => w.id).join(', ')}.`, 'Spread them across a jumpered terminal strip.', [id, ...ws.map(w => w.id)]);
+    else if (td?.two && ws.length > 1 && ws.some(w => w.awg > td.two![0] || w.awg < td.two![1])) add('TERM-TWO', 'warn', `Two wires do not fit ${t} at that size`, `The screw takes one wire from ${td.awg![0]} to ${td.awg![1]} AWG, but two only from ${td.two[0]} to ${td.two[1]} AWG. It has ${ws.map(w => `${w.id} at ${w.awg}`).join(' and ')}.`, 'Give each wire its own screw, from a distribution block or a terminal strip.', [id, ...ws.map(w => w.id)], 'Maker\'s sheet');
   }
 
   /* ---- grounding ---- */
@@ -205,6 +209,7 @@ export function review(pr: Project, wireLen?: (w: Wire) => number): Review {
   for (const { d, p } of devs) if ((d.zone === 'panel' || d.parent) && p.tMax && p.tMax < limit) { limit = p.tMax; limitedBy = d.id; }
   if (tEnc > limit) add('ENC-HOT', 'error', `The enclosure settles at ${tEnc.toFixed(0)} °C`, `${watts.toFixed(0)} W inside at ${pr.ambient} °C ambient. ${limitedBy} is only rated to ${limit} °C.`, 'Use a larger enclosure, a filter fan, or move heat sinks outside.', [limitedBy], cool);
   else if (tEnc > limit - 5) add('ENC-HOT', 'warn', `The enclosure runs within 5 °C of a limit`, `Predicted ${tEnc.toFixed(0)} °C; ${limitedBy} is rated to ${limit} °C.`, 'Add margin before the summer finds it for you.', [limitedBy], cool);
+  for (const x of psus) { const { d, p } = C.parts.get(x.id)!, pp = q(d, p), k = pp.derate ? derateAt(pp.derate, tEnc) : 1; if (k < 1 && x.amps <= x.rated && x.amps > x.rated * k) add('PSU-DERATE', 'error', `${d.id} cannot give that much at ${tEnc.toFixed(0)} °C`, `Its maker allows only ${(x.rated * k).toFixed(1)} A at that temperature, and ${x.amps.toFixed(1)} A is connected.`, 'Use a larger supply, or keep the box cooler.', [d.id], 'Maker\'s derating curve'); }
   for (const { d, p } of [...C.of('ssrac'), ...C.of('ssrdc')]) {
     const s = q(d, p), rth = s.rjc + (s.heatsink ?? s.rBare), W = maxW.get(d.id) ?? 0, tj = tEnc + W * rth;
     if (tj > 125) add('SSR-HOT', 'error', `${d.id} will overheat`, `${W.toFixed(1)} W through ${rth.toFixed(1)} °C/W puts the junction at ${tj.toFixed(0)} °C with the load fully on.`, 'Fit a larger heat sink or a higher-rated relay.', [d.id], 'Tj = Tenc + P·Rθ');
@@ -227,11 +232,12 @@ export function review(pr: Project, wireLen?: (w: Wire) => number): Review {
   }
   // The free air a maker asks for, against the wire duct above and below.
   for (const { d, p } of devs) if (p.gap && d.zone === 'panel' && !d.parent) {
-    const ds = pr.enclosure.ducts ?? [], up = Math.min(...ds.filter(y => y > d.y).map(y => y - 15 - d.y - p.size[1] / 2)), dn = Math.min(...ds.filter(y => y < d.y).map(y => d.y - p.size[1] / 2 - y - 15)), room = Math.min(up, dn);
-    if (room < p.gap[1] - 1) add('AIR-GAP', 'info', `${d.id} is ${Math.max(0, room).toFixed(0)} mm from the wire duct`, `Its maker asks for ${p.gap[1]} mm of clear space above and below, so air can rise through it.`, 'Move the duct or the rail, or check the temperature inside once it runs.', [d.id], p.src);
+    const ds = pr.enclosure.ducts ?? [], up = Math.min(...ds.filter(y => y > d.y).map(y => y - 15 - d.y - p.size[1] / 2)), dn = Math.min(...ds.filter(y => y < d.y).map(y => d.y - p.size[1] / 2 - y - 15)), low = p.gap[3] ?? p.gap[1];
+    if (up < p.gap[1] - 1 || dn < low - 1) add('AIR-GAP', 'info', `${d.id} is ${Math.max(0, up < p.gap[1] - 1 ? up : dn).toFixed(0)} mm from the wire duct`, `Its maker asks for ${low === p.gap[1] ? `${low} mm of clear space above and below` : `${p.gap[1]} mm of clear space above and ${low} mm below`}, so air can rise through it.`, 'Move the duct or the rail, or check the temperature inside once it runs.', [d.id], p.src);
   }
-  const dm = Math.max(...devs.filter(x => x.d.zone === 'panel').map(x => x.p.size[2] + 15), 0), depth = getPart(pr.enclosure.part).size[2];
-  if (dm > depth - 25) add('DEPTH', 'error', 'The door will not close', `The deepest part stands ${dm.toFixed(0)} mm off the plate in a ${depth} mm enclosure.`, 'Use a deeper enclosure.', []);
+  const reach = (p: PartDef) => p.size[2] + (p.look === 'crio' ? 49 : 0) + (p.p.air ?? 15), dm = Math.max(...devs.filter(x => x.d.zone === 'panel').map(x => reach(x.p)), 0), room = e.clear as number;
+  for (const { d, p } of devs) if (d.zone === 'door') for (const x of devs) if (x.d.zone === 'panel' && !x.d.parent) { const c = devPos(pr, x.d), z = reach(x.p) + (p.p.behind ?? 45); if (z > room && Math.abs(c.x - d.x) < (x.p.size[0] + p.size[0]) / 2 && Math.abs(c.y - d.y) < (x.p.size[1] + p.size[1]) / 2) add('DOOR-HIT', 'error', `${d.id} on the door meets ${x.d.id} behind it`, `Together with room for wires they need ${z.toFixed(0)} mm, and there are ${room} mm between the plate and the door.`, 'Move the button or light, or use a deeper box.', [d.id, x.d.id]); }
+  if (dm > room) add('DEPTH', 'error', 'The door will not close', `The deepest part and its wires need ${dm.toFixed(0)} mm. The door closes ${room} mm off the plate.`, 'Use a deeper enclosure.', []);
 
   /* ---- logic against wiring ---- */
   for (const c of sim.controllers) {
