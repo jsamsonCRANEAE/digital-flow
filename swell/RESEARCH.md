@@ -31,13 +31,14 @@ Sections (Intro, Build, Full, Break) are read from the shape. You never have to 
 
 | Usual studio software | Swell |
 |---|---|
-| Track list down the side | Names sit inside their own bands and act as the level meters |
+| Tracks are separate lanes of blocks | The whole song is one body of colour, and each row lines up with its band |
 | Ruler along the top | Time runs through the middle, between melody and rhythm |
 | Transport bar | The playhead is the play button |
 | A separate editor panel | A band opens in place and the rest of the song stays in view |
-| Meters and flashing lights | A toy per sound that jumps to each note's height |
+| Coloured clips on a coloured interface | The interface is neutral, so the only colour is the music |
+| Meters and flashing lights | An instrument per sound that plays each note as it passes |
 
-The motion carries information: which sounds are in, how hard they hit, and how high each note sits in its band, which is also how soon it disappears when the shape thins. It follows the system's reduced-motion setting and can be switched off.
+The motion carries information: which sounds are in, when they hit, and how high each note sits in its band, which is also how soon it disappears when the shape thins. It follows the system's reduced-motion setting and can be switched off.
 
 ## Why the arrangement view is the thing to change
 

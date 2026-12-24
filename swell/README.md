@@ -6,11 +6,11 @@ Open `index.html` in a browser, and keep the `art` folder beside it. There is no
 
 Melody sits above a horizon and rhythm below it. Time runs along the horizon.
 
-- **Play**: the sun is both the play button and the playhead. Tap it, drag it, or drag along the horizon
+- **Play**: the dial is both the play button and the playhead. Tap it, drag it, or drag along the horizon
 - **Shape**: pull the upper edge for melody, the lower edge for rhythm. While it plays, take hold of a handle on the moving line to perform that edge
 - **Draw, Step, Flip**: sculpt freely, cut two-bar blocks, or make exceptions
-- **Names**: each is a meter, wide when loud and narrow when silent. Tap one to open its loop in place, drag it to reorder
-- **Toys**: each sound has one. It hops to the height of every note, and you can poke it to play it. Turn them off under the tempo button
+- **Rows**: each sound has its name, level and mute beside its band. Tap a name to open its loop in place, drag it to reorder
+- **Instruments**: each sound has one on the playhead. It plays every note, and you can tap it to play it yourself. Turn the motion off under the tempo button
 - **Sections**: tap a name on the horizon to loop, duplicate, delete or reshape it
 - **Controller**: pair an Xbox, PlayStation or similar game controller over Bluetooth and press a button on it
 - **Loops**: drop in audio files, or record from an audio interface
@@ -55,17 +55,17 @@ Browsers do not use ASIO drivers, so monitor through the interface's direct moni
     node test/swell.test.js                  # all
     node test/swell.test.js gestures layout  # some
 
-    node test/record.test.js 96000           # also 44100 and timing; Linux with PulseAudio
+    node test/record.test.js 96000           # also 44100, playing and timing; Linux with PulseAudio
 
-Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops toys`.
+Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops instruments`.
 
-## The toys
+## The instruments
 
-`art/toys.py` models and animates them in Blender and renders them with Cycles. `art/toys.blend` is the finished scene: open it in Blender and press Play.
+`art/instruments.py` models and animates them in Blender and renders them with Cycles. `art/instruments.blend` is the finished scene: open it in Blender and press Play.
 
-    pip install bpy==5.3.1 pillow            # Python 3.13
-    python art/toys.py render whale          # one toy, or none named for all of them
-    python art/toys.py sheet                 # pack the frames into toys.webp
+    pip install bpy==5.3.1 pillow                  # Python 3.13
+    python art/instruments.py render drum          # one, or none named for all of them
+    python art/instruments.py sheet                # pack the frames into instruments.webp
 
 ## Repeating the measurements
 
