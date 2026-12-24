@@ -1,6 +1,6 @@
 {
  "id": "starter",
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "pieces": [
   {
    "id": "sta_boot",
@@ -359,7 +359,7 @@
    "id": "sta_coil_link",
    "verdict": "unconfirmed",
    "sizes": [],
-   "shape": "Toyota’s section does not show it, so the shape is by eye. Added so that current reaches all four coils and two brushes; it touches them all and stays 2 mm off the yoke. Toyota shows only a short piece of such a bar.",
+   "shape": "Toyota’s section does not show it, so the shape is by eye. Four separate bars on purpose: each one touches the two coils it joins, so the current reaches all four coils and two brushes. Toyota shows only a short piece of such a bar.",
    "eye": [
     "Whole piece"
    ],
@@ -568,14 +568,14 @@
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Works: it travels 14.5 mm, its copper ring meets both contacts after 13.0 mm and the last 1.5 mm press the spring. Rod and boss follow Toyota’s section; the rest is by eye.",
+   "shape": "Works: it travels 14.5 mm, its copper ring meets both contacts after about 13 mm and the last 1.5 mm press the spring; nothing is in its way. One solid now, with a clip that is by eye. Rod and boss follow Toyota’s section; the rest is by eye.",
    "eye": [
     "Copper ring",
     "Rear part",
     "Travel"
    ],
    "fix": "",
-   "sign": "85435/512192/-15002/-15002/-9600/15002/15002/99600"
+   "sign": "87050/509567/-15002/-15002/-9600/15002/15002/99600"
   },
   {
    "id": "sta_plunger_spring",

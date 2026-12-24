@@ -1,0 +1,1326 @@
+{
+ "id": "brackets",
+ "date": "2026-12-23",
+ "pieces": [
+  {
+   "id": "br_belt_gen",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Ribs",
+     "book": "6",
+     "measured": "6",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-53, counted on the wide track of the pulley"
+    },
+    {
+     "what": "Length at the drawn setting; over the whole slot",
+     "book": "1016 to 1023 (drawing); 1036 (Camry), 1040 (Sienna 3.3) in listings",
+     "measured": "1020; 1006 to 1038",
+     "unit": "mm",
+     "class": "listing",
+     "ok": null,
+     "src": "RM915E 14-141, picture A62381 (from the belt end); scale from the three pulley centers, checked with the 156.8 mm rim of the crankshaft pulley, whose size comes from the listed rib spacing of 3.56 mm on NCF209E EG-53. Gates K060407 and K060408, listings seen in search summaries. With the crankshaft pulley corrected: 1014; 1000 to 1032"
+    }
+   ],
+   "shape": "Six ribs over the three pulleys, as Toyota draws the run. Which belt the van has is not proven, so the length stays open.",
+   "eye": [
+    "Thickness and rib shape"
+   ],
+   "fix": "",
+   "sign": "742497/6320516/-79699/-86662/488820/304293/160497/510580"
+  },
+  {
+   "id": "br_belt_ps",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Ribs",
+     "book": "4",
+     "measured": "4",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-53, counted on the narrow track of the pulley"
+    },
+    {
+     "what": "Length on the line of the pulley crests",
+     "book": "880 to 883",
+     "measured": "890.1",
+     "unit": "mm",
+     "class": "listing",
+     "ok": false,
+     "src": "Gates K040347 (34.75 in), Dayco 5040347 (880.11 mm), Goodyear 1040347 (34.7 in), all for the 1998 to 2006 Sienna 3.0"
+    },
+    {
+     "what": "Room to the rubber engine mount",
+     "book": "10 or more; Toyota lets this belt give 7 to 12 mm when pressed",
+     "measured": "0.5",
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale; how far the belt gives: RM915E 14-137"
+    }
+   ],
+   "shape": "Four ribs, right pulleys, clear of everything but the rubber mount. As drawn it is 7 to 10 mm longer than the belt sellers list.",
+   "eye": [
+    "Thickness and rib shape"
+   ],
+   "fix": "The fault is not in the belt but in the crankshaft pulley: its narrow track must be 134.3 mm across the ribs instead of 138.8 (see timing). Then the belt comes out at 882.7 mm in the middle of the slot, and the listed 880 mm belt fits with 10 to 12 mm of slack to slip it on. Draw the belt again after that, and give it at least 10 mm of room to the rubber mount.",
+   "sign": "433169/3807653/-285672/-72164/471180/72161/159769/485820"
+  },
+  {
+   "id": "br_gen_1",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Studs that hold it",
+     "book": "3",
+     "measured": "3",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-155; RM917E 14-61"
+    },
+    {
+     "what": "Pivot eye, distance from its place in Toyota’s view",
+     "book": "0 +/-2",
+     "measured": "within 2",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-141, picture A62381 (from the belt end); scale from the three pulley centers, checked with the 156.8 mm rim of the crankshaft pulley, whose size comes from the listed rib spacing of 3.56 mm on NCF209E EG-53"
+    }
+   ],
+   "shape": "Three bosses on the block’s studs and a long eye for the pivot bolt, as Toyota draws it. Toyota’s casting is a fuller plate with one straight side; here thin webs join the bosses.",
+   "eye": [
+    "Webs and thickness"
+   ],
+   "fix": "",
+   "sign": "1023830/2506156/109801/74900/397999/210012/173689/447901"
+  },
+  {
+   "id": "br_gen_1_nut",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "58",
+     "measured": "58",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-155 and 03-17"
+    },
+    {
+     "what": "Number",
+     "book": "3",
+     "measured": "3",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-155"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; full nut",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Three flange nuts, each full on its stud.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "12096/133496/-10900/-10900/0/10900/10900/8000"
+  },
+  {
+   "id": "br_gen_2",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Holes, distance from their place in Toyota’s view",
+     "book": "0 +/-2",
+     "measured": "within 2",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-141, picture A62381 (from the belt end); scale from the three pulley centers, checked with the 156.8 mm rim of the crankshaft pulley, whose size comes from the listed rib spacing of 3.56 mm on NCF209E EG-53"
+    },
+    {
+     "what": "Fold above the pivot bolt: length; height over the bolt",
+     "book": "50; 17 (+/-3), level",
+     "measured": "31; 7, sloping",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 14-141, picture A62381 (from the belt end); scale from the three pulley centers, checked with the 156.8 mm rim of the crankshaft pulley, whose size comes from the listed rib spacing of 3.56 mm on NCF209E EG-53"
+    }
+   ],
+   "shape": "Both ends are in the right place. The upper edge is not as Toyota draws it.",
+   "eye": [
+    "Width and thickness"
+   ],
+   "fix": "Raise the upper edge: beside the pivot bolt it rises in an S-shaped curve to a level fold 50 mm long, 17 mm above the middle of the bolt, with a bolt hanging under it (RM915E 14-141; a tab with a hole is also drawn on 14-151).",
+   "sign": "114335/713851/86048/135248/464000/211397/175158/478000"
+  },
+  {
+   "id": "br_gen_2_nut",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "28",
+     "measured": "28",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 03-18, 03-24 and 14-151"
+    },
+    {
+     "what": "Number",
+     "book": "1",
+     "measured": "1",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-151"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; full nut",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "One flange nut on the block’s stud, over the engine mount bracket. Toyota’s table names just these two pieces as joined here.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "8771/102163/-8950/-8950/0/8950/8950/8000"
+  },
+  {
+   "id": "br_gen_washer",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": "1",
+     "measured": "1",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-151"
+    }
+   ],
+   "shape": "A plain washer under the pivot bolt, as drawn.",
+   "eye": [
+    "All sizes"
+   ],
+   "fix": "",
+   "sign": "11929/113231/-12500/-12500/0/12500/12500/3000"
+  },
+  {
+   "id": "br_gen_bolt_a",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "58",
+     "measured": "58",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-141 and 03-19; the picture on 14-151 prints 56"
+    },
+    {
+     "what": "Number",
+     "book": "1",
+     "measured": "1",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-151"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; 20",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Long pivot bolt through bracket and both ears. It ends in the thread of the rear ear’s bush.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "90599/457310/-10900/-10900/-97000/10900/10900/8680"
+  },
+  {
+   "id": "br_bar",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Outline, distance from Toyota’s lines",
+     "book": "0 +/-3",
+     "measured": "1 to 4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-141, picture A62381 (from the belt end); scale from the three pulley centers, checked with the 156.8 mm rim of the crankshaft pulley, whose size comes from the listed rib spacing of 3.56 mm on NCF209E EG-53"
+    }
+   ],
+   "shape": "Outline, window, bent end and all holes lie close to Toyota’s lines. Only 0.1 mm is left to the alternator’s front half and 0.35 mm to the compressor bracket.",
+   "eye": [
+    "Thickness",
+    "Length of the slot, hidden in every view"
+   ],
+   "fix": "",
+   "sign": "468501/2461161/112028/-2243/434600/330076/144726/467100"
+  },
+  {
+   "id": "br_bar_nut",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "43",
+     "measured": "43",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-168 and 03-18"
+    },
+    {
+     "what": "Number",
+     "book": "2",
+     "measured": "2",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-168"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; full nut",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Two flange nuts, both full.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "13943/151309/-10900/-10900/0/10900/10900/9800"
+  },
+  {
+   "id": "br_bar_bolt_c",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "8.0",
+     "measured": "8.0",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-151 and 03-18"
+    },
+    {
+     "what": "Number",
+     "book": "1",
+     "measured": "1",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-151"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; full",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Small bolt, in Toyota’s place.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "9196/84699/-7100/-7100/-13000/7100/7100/6200"
+  },
+  {
+   "id": "br_bar_bolt_b",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "18",
+     "measured": "18",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-141 and 03-18"
+    },
+    {
+     "what": "Number",
+     "book": "1",
+     "measured": "1",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-141"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; full",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Lock bolt of the bar, on Toyota’s place within 1 mm.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "18430/135250/-8950/-8950/-17000/8950/8950/7440"
+  },
+  {
+   "id": "br_block",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Small block that carries the long screw, as drawn.",
+   "eye": [
+    "All sizes"
+   ],
+   "fix": "",
+   "sign": "52060/307524/279746/24965/445600/306980/53620/461600"
+  },
+  {
+   "id": "br_screw",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Place against Toyota’s view",
+     "book": "0 +/-3",
+     "measured": "3 further out",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-141, picture A62381 (from the belt end); scale from the three pulley centers, checked with the 156.8 mm rim of the crankshaft pulley, whose size comes from the listed rib spacing of 3.56 mm on NCF209E EG-53"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; 19",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "The long adjusting screw has Toyota’s direction and length. It stands 3 mm further out than drawn, because in the picture it would touch the lock bolt.",
+   "eye": [
+    "Thread size"
+   ],
+   "fix": "",
+   "sign": "44762/369509/-8950/-8950/-81000/8950/8950/7440"
+  },
+  {
+   "id": "br_gen_bolt_b",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "18",
+     "measured": "18",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-141 and 03-19"
+    },
+    {
+     "what": "Number",
+     "book": "1",
+     "measured": "1",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-141"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; 19",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Lock bolt of the alternator, 19 mm deep in the ear.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "31172/210717/-8950/-8950/-44000/8950/8950/7440"
+  },
+  {
+   "id": "br_gen_bolt_b_washer",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Toyota draws a round face under the head. Whether it is a loose washer cannot be seen.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "3689/53332/-8800/-8800/0/8800/8800/2000"
+  },
+  {
+   "id": "br_comp",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Bolts in the block",
+     "book": "2",
+     "measured": "2",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 17-14"
+    },
+    {
+     "what": "Threads for the compressor",
+     "book": "4",
+     "measured": "4",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-155 and 14-162"
+    },
+    {
+     "what": "Block bolts, measured sideways from the upper lug at the belt end",
+     "book": "27 and 61 (1MZ-FE pictures, +/-5); 5 and 53 (3MZ-FE picture)",
+     "measured": "41 and 84",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 17-14, picture A36749 (from the front), and 14-155, picture A62389; RM1087E 14-23, picture A91371 (3MZ-FE); scale from the upper lugs of the compressor, 80 mm apart on RM915E 55-43 by the listed pulley of 120.65 mm"
+    }
+   ],
+   "shape": "Its four threads meet the compressor and its two holes meet the block. The plate itself is not Toyota’s shape, and one of the two block bolts sits outside the lug it should sit inside.",
+   "eye": [
+    "Thickness",
+    "Ribs"
+   ],
+   "fix": "Two things. (1) Shape, on RM915E 14-155 and 17-14: a rounded top; one casting that is closed around both block bolts; below the lugs a curved shell with a window in the middle and a slot at each side, not two separate legs with one large opening. (2) In all three pictures both block bolts lie between the upper lugs; here the one toward the gearbox lies 3.5 mm outside. The holes in the block agree with Toyota (42 mm apart). So either the compressor belongs about 12 to 20 mm further toward the gearbox, or its lugs are further apart than 80 mm. Do not move it before the belt line has been checked on the crankshaft pulley.",
+   "sign": "1590633/4388999/136250/-94501/337436/169501/88803/441994"
+  },
+  {
+   "id": "br_comp_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "25",
+     "measured": "25",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-155 and 03-17"
+    },
+    {
+     "what": "Number",
+     "book": "2",
+     "measured": "2",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 17-14"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; 16",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Two bolts into the block. Their heads have full contact all round.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "22492/163058/-8950/-8950/-26000/8950/8950/7440"
+  },
+  {
+   "id": "br_comp_stud_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "25",
+     "measured": "25",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-151 and 03-18"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; 14",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Bolts with a stud on the head, as Toyota draws one of them.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "51869/342573/-8950/-8950/-68800/8950/8950/26800"
+  },
+  {
+   "id": "br_comp_low_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "25",
+     "measured": "25",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-151 and 03-18"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; 14",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Lower bolt of the compressor. It passes the pressure relief valve at 0.3 mm.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "45732/279256/-8950/-8950/-73000/8950/8950/7440"
+  },
+  {
+   "id": "br_link",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Held by",
+     "book": "1 bolt, 1 nut",
+     "measured": "1 bolt, 1 nut",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-162"
+    }
+   ],
+   "shape": "A folded plate between two compressor bolts and the adjusting bar, used as Toyota uses it. Outline and folds are free.",
+   "eye": [
+    "Outline",
+    "Folds",
+    "Thickness"
+   ],
+   "fix": "",
+   "sign": "151794/1190358/217500/-95000/422650/311206/39000/445300"
+  },
+  {
+   "id": "br_link_nut",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "26",
+     "measured": "26",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-151 and 03-18"
+    },
+    {
+     "what": "Number",
+     "book": "1",
+     "measured": "1",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-162"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; full nut",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Nut on the stud of the compressor bolt.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "8355/98107/-8950/-8950/0/8950/8950/7500"
+  },
+  {
+   "id": "br_link_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "25",
+     "measured": "25",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-151 and 03-18"
+    },
+    {
+     "what": "Number",
+     "book": "1",
+     "measured": "1",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-162"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; 15",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Long bolt through plate and compressor.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "47210/286757/-8950/-8950/-76000/8950/8950/7440"
+  },
+  {
+   "id": "br_pump_bracket",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Bolts in the head",
+     "book": "3",
+     "measured": "3",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-164 and 14-166"
+    },
+    {
+     "what": "Height of the two upper bolts over the pivot of the pump",
+     "book": "37 (+/-6)",
+     "measured": "58",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 14-166, picture A05189, and 14-155, picture A62389, two views at an angle; scale and viewing angle worked out from the bracket’s own bolts and, in the first, two points of the head; good to about 6 mm"
+    }
+   ],
+   "shape": "It joins head and pump, and all its bolts hold. But it is too tall, and its middle is not Toyota’s shape.",
+   "eye": [
+    "Thickness",
+    "Ribs"
+   ],
+   "fix": "Bring the two upper bolts and the pivot eye about 20 mm closer in height: with this one change the error in Toyota’s two pictures falls from 7.5 to 3.2 mm. The place of the pivot follows from the front views of the pump, so the upper bolts, and with them the two threads in the rear head, are the likelier ones to move down (from 232 to about 211 mm above the crankshaft). Then the shape: a full plate from both upper bosses down to eye and lower boss, with a three-cornered window right under the bar between the bosses and a pocket at the belt end. The web that now runs down on one side only is not Toyota’s.",
+   "sign": "649732/1995903/-257905/152179/333503/-195999/244164/432301"
+  },
+  {
+   "id": "br_pump_bracket_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "32",
+     "measured": "32",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-166 and 03-17"
+    },
+    {
+     "what": "Number",
+     "book": "2 of 3",
+     "measured": "2 of 3",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-164"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; 18",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "The two upper bolts. They follow the bracket if it moves.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "38539/237471/-10900/-10900/-29000/10900/10900/8680"
+  },
+  {
+   "id": "br_pump_bracket_bolt_low",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "32",
+     "measured": "32",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-166 and 03-17"
+    },
+    {
+     "what": "Number",
+     "book": "1 of 3",
+     "measured": "1 of 3",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-164"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; 12",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "The lower bolt. Its place is good to about 15 mm only.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "28553/167389/-7000/-8083/-21000/7000/8083/8680"
+  },
+  {
+   "id": "br_pump_bolt_a",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "43",
+     "measured": "43",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-168 and 03-18"
+    },
+    {
+     "what": "Number",
+     "book": "1",
+     "measured": "1",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-168"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; 7",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Pivot bolt of the pump, held by the welded nut of the rear bracket.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "75503/389420/-10900/-10900/-77000/10900/10900/8680"
+  },
+  {
+   "id": "br_pump_plate",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Setting shown on 14-168: how far along the slot the lock bolt stands, from the slack end",
+     "book": "49",
+     "measured": "50",
+     "unit": "%",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-168, picture A52337; a share of the slot, so it needs no scale"
+    }
+   ],
+   "shape": "Plate with a curved slot, a folded edge and one foot. The lock bolt runs the whole slot without touching.",
+   "eye": [
+    "Thickness"
+   ],
+   "fix": "",
+   "sign": "119267/780776/-170487/26731/476500/-102285/109599/489000"
+  },
+  {
+   "id": "br_pump_washer",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Across",
+     "book": "28 to 30",
+     "measured": "29",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-168, picture A52337; scale from the pump pulley and the bolts of the lower mount"
+    }
+   ],
+   "shape": "Wide washer under the lock bolt. At the tight end it passes the mount’s bolt at 2.2 mm.",
+   "eye": [
+    "Thickness"
+   ],
+   "fix": "",
+   "sign": "17098/151268/-14500/-14500/0/14500/14500/3000"
+  },
+  {
+   "id": "br_pump_bolt_b",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "43",
+     "measured": "43",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-168 and 03-18"
+    },
+    {
+     "what": "Number",
+     "book": "1",
+     "measured": "1",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-168"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; 8, a full welded nut",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Lock bolt of the pump, in the welded nut of its front bracket.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "29056/181055/-10900/-10900/-15500/10900/10900/8680"
+  },
+  {
+   "id": "br_mount_lower",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Fasteners",
+     "book": "3 bolts A, 1 nut B, 1 bolt C",
+     "measured": "3, 1, 1",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 17-19"
+    },
+    {
+     "what": "Their places against Toyota’s view",
+     "book": "0 +/-4",
+     "measured": "within 4",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 17-19, picture A52939; scale and viewing angle worked out from its five fasteners, good to about 4 mm"
+    },
+    {
+     "what": "Shelf: how far its edge reaches from the line of the three bolts toward the crankshaft",
+     "book": "35 to 40",
+     "measured": "21",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 17-19, picture A52939; scale and viewing angle worked out from its five fasteners, good to about 4 mm"
+    }
+   ],
+   "shape": "Its three bolts, its nut and bolt C meet Toyota’s picture within 4 mm. The shelf below does not.",
+   "eye": [
+    "Thickness",
+    "Ribs"
+   ],
+   "fix": "Move the shelf with its hole 15 to 20 mm toward the crankshaft, so that its edge is flush with the plate, and let the plate run straight down from nut B to the shelf; now it is waisted there. In Toyota’s picture the front of the shelf hides the upper part of the lowest bolt. The rubber mount below has to follow, see there.",
+   "sign": "1961466/4080938/-164837/-64907/398999/-85747/51556/500004"
+  },
+  {
+   "id": "br_mount_lower_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "54",
+     "measured": "54",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 17-19 and 03-24"
+    },
+    {
+     "what": "Number",
+     "book": "3",
+     "measured": "3",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 17-19"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; 16",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Three bolts into the block.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "43443/259579/-10900/-10900/-35500/10900/10900/8680"
+  },
+  {
+   "id": "br_mount_lower_stud",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; 16",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Nut B needs a stud, so there is one. The page of the block studs (RM917E 14-61) does not mark one here.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "33550/213113/-5000/-5000/-16000/5000/5000/32000"
+  },
+  {
+   "id": "br_mount_lower_nut",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "54",
+     "measured": "54",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 17-19"
+    },
+    {
+     "what": "Number",
+     "book": "1",
+     "measured": "1",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 17-19"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; full nut",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Flange nut B, full on the stud.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "13943/151309/-10900/-10900/0/10900/10900/9800"
+  },
+  {
+   "id": "br_mount_lower_bolt_c",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "43",
+     "measured": "43",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 17-19 and 03-18"
+    },
+    {
+     "what": "Number",
+     "book": "1",
+     "measured": "1",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 17-19"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; 19",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Bolt C holds the slotted plate to the mount.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "34259/213382/-10900/-10900/-23000/10900/10900/8680"
+  },
+  {
+   "id": "br_rubber",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Studs",
+     "book": "1 above, 3 below",
+     "measured": "1 above, 3 below",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 17-19"
+    },
+    {
+     "what": "Room to the steering belt",
+     "book": "10 or more",
+     "measured": "0.5",
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale; Toyota lets the belt give 7 to 12 mm (RM915E 14-137), and rubber moves"
+    }
+   ],
+   "shape": "Two drums, one stud above, a foot with three studs below, as Toyota draws them. Every size is by eye, and the belt of the steering pump passes its neck with only half a millimeter to spare.",
+   "eye": [
+    "All sizes",
+    "The inside, drawn as solid rubber"
+   ],
+   "fix": "Give the belt at least 10 mm of room. If the mount follows the shelf 15 to 20 mm toward the crankshaft, its neck cuts the belt, so shelf, neck and belt have to be settled together: a shorter neck, or a mount that stands clear of the belt along the engine.",
+   "sign": "3069028/3890083/-51764/-62702/-149000/60446/45601/18500"
+  },
+  {
+   "id": "br_rubber_nut_a",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "95",
+     "measured": "95",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 17-19 and 03-24"
+    },
+    {
+     "what": "Number",
+     "book": "1",
+     "measured": "1",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 17-19"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; full nut",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Nut on the upper stud.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "23136/208553/-13000/-13000/0/13000/13000/11000"
+  },
+  {
+   "id": "br_rubber_nut_b",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "87",
+     "measured": "87",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 17-19 and 03-24"
+    },
+    {
+     "what": "Number",
+     "book": "3",
+     "measured": "3",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 17-19"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; full nuts",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Three nuts on the lower studs.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "13943/151309/-10900/-10900/0/10900/10900/9800"
+  },
+  {
+   "id": "br_mount_upper",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Room to water pump pulley and lower belt cover",
+     "book": "more than 0",
+     "measured": "0.6 and 0.7",
+     "unit": "mm",
+     "class": "derived",
+     "ok": null,
+     "src": "Fit only: model part against model part, no outside scale. The hub of the water pump still has to move 14 mm; look at this again after that"
+    }
+   ],
+   "shape": "An estimate from end to end. No page on hand draws this bracket. Toyota’s tables name it three times: it is bolted to the block, bracket No. 2 of the alternator is bolted to it, and so is stay No. 2 of the engine mount. The model has nothing for the stay.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "636521/2265867/-42979/126191/405999/107201/159322/478007"
+  },
+  {
+   "id": "br_mount_upper_nut",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "28",
+     "measured": "28",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 03-18 and 03-22"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; full nut",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Toyota gives the torque. That it sits on this stud is by eye.",
+   "eye": [
+    "The size of head, shank and thread"
+   ],
+   "fix": "",
+   "sign": "8771/102163/-8950/-8950/0/8950/8950/8000"
+  }
+ ],
+ "steps": [
+  "The order works: belts first, then alternator, bar, compressor, pump, mounts. All torques agree with Toyota’s tables.",
+  "Alternator pivot bolt: Toyota’s text and table say 58 N·m, the picture on 14-151 says 56. The model uses 58.",
+  "To slip the steering belt on, it needs a few millimeters of slack at the loose end of the slot. With the present crankshaft pulley there are 2.3 mm, too few; with the corrected one 10 to 12 mm.",
+  "All bolts and nuts stand centered in their holes. All 40 pieces are one solid each. Nothing cuts into anything else apart from threads."
+ ],
+ "book_errors": [
+  "For the engine mount bracket the book names two more bolts and cites only a web search for them. Toyota’s table gives 28 N·m for the joint, not the number of bolts.",
+  "Missing in the book: stay No. 2 of the engine mount is bolted to this bracket with 64 N·m, RM915E 03-18."
+ ],
+ "open": [
+  "BELTS. Please read the numbers printed on the backs of both belts (for example 4PK880). They settle the crankshaft pulley, the pump and the alternator at once.",
+  "COMPRESSOR ALONG THE ENGINE. Toyota’s pictures of the bracket and the compressor’s own lugs do not agree by 12 to 20 mm. A photo from the front with a ruler, from the belt to the two upper bolts of the bracket, settles it.",
+  "UPPER MOUNT BRACKET. Not drawn on any page on hand. The van’s own manual (RM954U), Volume 2, Engine Mechanical, “Timing belt”, should show it. Or a photo of that corner of the engine.",
+  "These pages show the 2002 Camry. Brackets and mounts can differ in the van."
+ ]
+}

@@ -1,6 +1,6 @@
 {
  "id": "alternator",
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "pieces": [
   {
    "id": "alt_nut",
@@ -176,12 +176,12 @@
      "src": "RM915E 14-141, picture A62387, a square-on front view. The page prints no size; scale and lean (0.310 mm per dot, 15.8 degrees) come from the crank center and four holes in the front of the block, good to about 2 %"
     },
     {
-     "what": "Thread for the adjusting bolt",
-     "book": "",
-     "measured": "M8, 8 mm long, in the ear at 5:30",
+     "what": "Thread for the adjusting bolt: bolt inside it",
+     "book": "about 1.5 times the thread’s width, 12 or more",
+     "measured": 19.0,
      "unit": "mm",
-     "class": "eye",
-     "ok": null,
+     "class": "derived",
+     "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
@@ -192,7 +192,7 @@
     "Ear hole sizes"
    ],
    "fix": "",
-   "sign": "2027004/8774809/-94732/-83514/47999/76928/67035/114900"
+   "sign": "2026286/8800983/-94732/-83514/47999/76928/67035/114900"
   },
   {
    "id": "alt_stud",
@@ -824,6 +824,15 @@
      "class": "drawing",
      "ok": true,
      "src": "RM917E 19-10"
+    },
+    {
+     "what": "In one piece, clear of its neighbors",
+     "book": "yes",
+     "measured": "yes; only a screw thread shares metal with it",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "A block under a comb of thin fins, with a curved arm that ends in the plug: as Toyota draws it on RM917E 19-7 and 19-10. Real units of this kind also feel the voltage of one stator winding; the model has no lead for that, because no drawing on hand shows it.",
@@ -832,7 +841,7 @@
     "The three brass terminals and where they lead"
    ],
    "fix": "",
-   "sign": "260868/1377846/-19200/-9130/-14500/51063/74427/11001"
+   "sign": "260878/1375581/-19200/-9130/-14500/51063/74427/11001"
   },
   {
    "id": "alt_reg_screw",

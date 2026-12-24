@@ -394,7 +394,7 @@
   },
   {
    "id": "ac_elbow",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Outline of the head against Toyota’s view",
@@ -408,19 +408,28 @@
     {
      "what": "Head, seen square on from above: face and tip of its stud, toward the front of the engine from the middle of the shaft",
      "book": "24 and 46 (+/-3)",
-     "measured": "34.5 and 56",
+     "measured": "24.4 and 46.8",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list"
+    },
+    {
+     "what": "Shared with the alternator above",
+     "book": 0,
+     "measured": "228 with the rear cover; its stud and nut place another 48 with the cover and 56 with a cover bolt",
+     "unit": "cubic mm",
+     "class": "derived",
+     "ok": null,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Flange, pipe and the long sloping head now have Toyota’s shape. The head reaches too far toward the front of the engine.",
+   "shape": "Flange, pipe and the long sloping head have Toyota’s shape, and the head now stands where the picture from above shows it. It still cuts into the rear cover of the alternator; that stays open until a photo of the engine settles it.",
    "eye": [
     "Inside"
    ],
-   "fix": "Move the whole head with its stud 10 mm back toward the middle of the shaft (stud tip 46, face 24), keep its height. The picture from above is drawn square on, so this place can be read straight off it; in the slanted view the head then sits about 8 mm to the side, which is that view’s own error so far from the body. Do not move it further just to clear the alternator: about 200 cubic mm of the clash remain and stay open for the photo.",
-   "sign": "363510/1452518/-5223/51041/-164728/47606/138325/-87808"
+   "fix": "",
+   "sign": "378556/1445448/-15223/51032/-164728/44487/138325/-87809"
   },
   {
    "id": "ac_elbow_oring",
@@ -905,9 +914,9 @@
  "open": [
   "WHICH COMPRESSOR. The drawings show the one of the 2002 Camry with this engine. Listings give a Denso 10PA17C for this van. The label on the real one settles it.",
   "SCALE. No Toyota size exists. Everything rests on the listed pulley of 120.65 mm. A caliper on the pulley settles it.",
-  "ELBOW AGAINST ALTERNATOR. The head of the suction elbow and its stud reach about 20 mm into the rear cover of the alternator. The picture from above asks for the head to stand 10 mm further back than now; then the overlap falls from 508 to about 200 cubic mm. Toyota gives no length for the alternator, so it may be too long, or the elbow stands differently on this van. A photo from the front between the two settles it. Until then neither should be moved.",
+  "ELBOW AGAINST ALTERNATOR. The head of the suction elbow and its stud reach into the rear cover of the alternator and one of its bolts, about 330 cubic mm in all. Both stand where Toyota’s pictures put them. Toyota gives no length for the alternator. A photo between the two from the front, with a ruler, settles it.",
   "DO THE LOWER BOLTS GO INTO THE OIL PAN? Not decided by the pages. For the bracket: it has four holes for the compressor and only two bolts of its own, at the top (RM915E 17-14); the lower bolts, as drawn on 55-47, are about 80 mm long and reach only about 21 mm behind the ears, little more than the thread needs. For the pan: it has two tapped bosses about as far apart as the ears, right behind them, and Toyota names no other part for them. Against the pan: the bosses lie 22 mm lower and 10 to 12 mm nearer the transaxle, and their height, worked out again from Toyota’s picture of the 3.3 pan, agrees with the model to about 2 mm, with an error of up to 8 mm. A photo from below of the lower bolts settles it.",
   "Place on the engine: 198 mm from the crankshaft in the model, 190 to 198 mm on Toyota’s front view (picture A62387). It stands upright with the engine; the bracket for the adjusting bar fits that within about 9 mm.",
-  "Behind the rear cylinder only 4.8 mm are left to the block. The cast bracket has to fit there; look again when it is drawn."
+  "Place along the engine: Toyota’s pictures of the bracket ask for the compressor to stand 12 to 20 mm further toward the gearbox, or for its upper lugs to be further apart. The belt line speaks for the present place. See the brackets."
  ]
 }
