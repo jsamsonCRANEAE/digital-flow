@@ -77,15 +77,24 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Room to the lower compressor bolt; to the compressor",
+     "book": "clear",
+     "measured": "3.4; 0.6",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Outline, baffle posts and all 17 fastenings follow Toyota’s view from above within about 3 mm, 5 mm at worst. The two arms for the baffle plate reach it. All 17 bolts and nuts now rest on a full round boss, as Toyota draws them (RM917E 14-15, RM915E 17-15).",
+   "shape": "Outline, baffle posts and all 17 fastenings follow Toyota’s view from above within about 3 mm, 5 mm at worst. The two arms for the baffle plate reach it. One rib beside the boss of the compressor bracket was moved aside for the lower compressor bolt, which passes it at 3.4 mm; that rib is by eye. All 17 bolts and nuts now rest on a full round boss, as Toyota draws them (RM917E 14-15, RM915E 17-15).",
    "eye": [
     "Ribs and bosses on the outside",
     "Wall thickness"
    ],
    "fix": "",
-   "sign": "10665098/37235864/-164466/12778/-130008/170409/489157/-70018"
+   "sign": "10672248/37234772/-164466/12778/-130008/170409/489157/-70018"
   },
   {
    "id": "oil_baffle",
@@ -199,7 +208,7 @@
      "src": "RM915E 17-15; counted"
     }
    ],
-   "shape": "Twelve bolts with 12 mm heads in the drawn places, each with 15 mm of thread. Two of them lack the boss under the head; that is a fault of the pan.",
+   "shape": "Twelve bolts with 12 mm heads in the drawn places, each with 15 mm of thread and a full boss under its head.",
    "eye": [
     "Thread size",
     "Length"
@@ -573,7 +582,7 @@
      "src": "RM917E 14-15"
     }
    ],
-   "shape": "Ten bolts in the drawn places, each with 12 mm of thread in the upper pan. One head stands in the wall of the lower pan; that is a fault of the pan.",
+   "shape": "Ten bolts in the drawn places, each with 12 mm of thread in the upper pan. All heads stand clear of the pan’s wall.",
    "eye": [
     "Thread size",
     "Length"
@@ -616,7 +625,7 @@
      "src": "RM917E 14-15"
     }
    ],
-   "shape": "Two nuts at opposite corners, as drawn in RM915E 17-15. One stands in the wall of the lower pan; that is a fault of the pan.",
+   "shape": "Two nuts at opposite corners, as drawn in RM915E 17-15, clear of the pan’s wall.",
    "eye": [
     "Thread size"
    ],
@@ -712,7 +721,7 @@
     "Length"
    ],
    "fix": "",
-   "sign": "43339/448777/-9980/-9907/-17000/9980/9907/15000"
+   "sign": "42375/466917/-9980/-9907/-17000/9980/9907/15000"
   },
   {
    "id": "oil_filter",
@@ -744,6 +753,15 @@
      "class": "drawing",
      "ok": true,
      "src": "DR012N EG-2, sections through the whole engine, 3MZ-FE, the larger sister engine. No size is printed; the scale comes from the 105.5 mm cylinder pitch lengthwise and from the 149 mm rod across, good to about 2 %. The van’s own pan may differ"
+    },
+    {
+     "what": "Rubber ring against the block",
+     "book": "pressed",
+     "measured": "pressed 0.2",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Place, tilt, length and diameter lie on Toyota’s section within about 2 mm. Fluted end, inlet holes and rubber ring as drawn. The can is empty in the model; the paper that does the filtering is missing.",
@@ -752,7 +770,7 @@
     "Number of flutes"
    ],
    "fix": "",
-   "sign": "322744/4799180/-34900/-34900/-1000/34900/34900/74000"
+   "sign": "322272/4800088/-34900/-34900/-1000/34900/34900/74000"
   },
   {
    "id": "oil_pressure_switch",

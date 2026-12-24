@@ -1333,9 +1333,7 @@
   "Toyota takes the water outlet off before the manifold and tightens it again after the manifold is on (RM915E 14-199, 14-203). It stands on the free ends of the same two gaskets. Add that when the water outlet exists.",
   "Tested again: rails, pipe and tail form one closed space for the fuel, the six air passages stay apart and the coolant passage is tight."
  ],
- "book_errors": [
-  "The four temperatures under “Temperature switch” are Toyota’s (RM915E 16-29, 16-30), but they belong to the two fan switches, wherever those sit. They must not stand at a part Toyota does not name. The model no longer shows them there."
- ],
+ "book_errors": [],
  "open": [
   "All drawings used are of the 2002 Camry with the same engine, and of the 3MZ-FE. The Camry’s injector has another part number than the van’s, so length, shape and number of spray holes of the van’s injector are not confirmed. One injector measured end to end settles it.",
   "What sits in the threaded opening of the coolant passage, 28 mm in front of the middle of the V at the transmission end: a photo from above with the engine cover off, or the van’s own wiring book, would show it.",

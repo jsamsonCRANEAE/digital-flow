@@ -1,6 +1,6 @@
 {
  "id": "controller",
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "pieces": [
   {
    "id": "ctl_gear",
@@ -40,7 +40,7 @@
     "Hub"
    ],
    "fix": "",
-   "sign": "608913/2133436/-42467/-42467/400/42467/42467/19000"
+   "sign": "593573/2121460/-42467/-42467/400/42467/42467/19000"
   },
   {
    "id": "ctl_housing",
@@ -72,7 +72,7 @@
     "Walls"
    ],
    "fix": "",
-   "sign": "700314/2380932/-44500/-44500/19000/44500/44500/43200"
+   "sign": "696906/2369883/-44500/-44500/19000/44500/44500/43200"
   },
   {
    "id": "ctl_bolt",
@@ -97,7 +97,7 @@
   },
   {
    "id": "ctl_vane",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Turning range",
@@ -109,23 +109,23 @@
      "src": "RM1088E 14-14, 3.3 liter engine"
     },
     {
-     "what": "Grooves in the hub over the oil holes of the shaft",
-     "book": "over them",
-     "measured": "7 to 28 beside them",
-     "unit": "mm",
+     "what": "Oil to the chambers",
+     "book": "one way to the early side of all three arms, one to the late side",
+     "measured": "both open, not joined; three ways each",
+     "unit": "",
      "class": "derived",
-     "ok": false,
-     "src": "Fit only: model part against model part, no outside scale; RM1088E 14-28 draws the holes right behind the shoulder"
+     "ok": true,
+     "src": "Tried on the model as a grid of 0.22 mm; the scheme is Toyota’s (DR012N EG-55)"
     }
    ],
-   "shape": "Hub with three arms. It turns 30.0 degrees, in the direction that opens the valves earlier, and stops on the walls. It is shown on its late stop, locked, as Toyota wants it for fitting.",
+   "shape": "Hub with three arms. It turns 30.0 degrees, in the direction that opens the valves earlier, and stops on the walls. It is shown on its late stop, locked, as Toyota wants it for fitting. Oil now reaches both sides of every arm.",
    "eye": [
     "Diameter",
     "Width of the arms",
     "Oil grooves"
    ],
-   "fix": "The two oil grooves in the hub (1.3 and 14.3 mm on the engine’s length) do not lie over the two holes in the camshaft (21.8 and 28.8). Put the grooves over the holes, and lead one to the early side and one to the late side of the chambers. Together with the passages in the camshaft this lets oil through.",
-   "sign": "485249/1799920/-35394/-35394/2700/38003/38003/43400"
+   "fix": "",
+   "sign": "490880/1948131/-35394/-35394/2700/38003/38003/43400"
   },
   {
    "id": "ctl_seal",
@@ -163,6 +163,15 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Oil of the early side reaches the pin and lifts it",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Tried on the model as a grid of 0.22 mm; RM1088E 14-13 says air on the early side frees the pin"
     }
    ],
    "shape": "Stepped, hollow pin that stands in the housing in the late position, so the controller is locked as Toyota describes.",
@@ -267,9 +276,7 @@
  "steps": [
   "Order and torque agree with RM1088E 14-14 and 14-28: locked in the late position, new nut, tightened counterclockwise."
  ],
- "book_errors": [
-  "The book puts the sensor’s ring “just ahead of the controller”. It sits behind it, on the gearbox side, under the lock nut (picture on RM1088E 14-28 and its warning about bending the ring; DR012N EG-41 draws it on the smooth side of the drum). Only two sentences in DR012N say “in front”. Correct the book, not the model."
- ],
+ "book_errors": [],
  "open": [
   "No page for the 3.0 liter engine with variable timing is on hand. All of this comes from the 3.3 liter engine.",
   "To settle it in the van’s own manual (RM954U): Volume 2, Engine Mechanical, “Cylinder head”: controller, lock nut and torque."

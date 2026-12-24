@@ -1,10 +1,10 @@
 {
  "id": "cams_f",
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "pieces": [
   {
    "id": "cam_in_f",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Journal",
@@ -81,25 +81,61 @@
     {
      "what": "Room round the hexagon when it turns",
      "book": "free",
-     "measured": -0.51,
+     "measured": "3.9 or more",
      "unit": "mm",
      "class": "derived",
-     "ok": false,
+     "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Opens after the top; closes after the bottom, at rest (late)",
+     "book": "4; about 52",
+     "measured": "5; 51",
+     "unit": "degrees",
+     "class": "drawing",
+     "ok": true,
+     "src": "DR012N EG-3, 3.3 liter engine; the closing point from the 228 degrees that NCF209E EG-47 prints for the 3.0 without variable timing"
+    },
+    {
+     "what": "Oil ways to the controller",
+     "book": "two, one for each side",
+     "measured": "two; no link between them",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Tried on the model as a grid of 0.22 mm; the scheme is Toyota’s (DR012N EG-55, RM1088E 14-13)"
+    },
+    {
+     "what": "Ring grooves for this oil",
+     "book": "in the bearing, none on the shaft",
+     "measured": "in the bearing, none on the shaft",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM1088E 14-13 (A78714): the shaft is smooth round the holes"
+    },
+    {
+     "what": "Oil holes in the bearing journal",
+     "book": "at least 3 to be seen, in two rows",
+     "measured": "2, one in each row",
+     "unit": "",
+     "class": "drawing",
+     "ok": null,
+     "src": "RM1088E 14-13 (A78714), 3.3 liter engine. Counted, no scale needed"
     }
    ],
-   "shape": "Journals, lobes and end play agree with Toyota. The valves it moves open and shut in the firing order 1-2-3-4-5-6, 5 degrees after the top and 51 after the bottom, which is its late rest position. Order of lobes, bearings and hexagon as drawn.",
+   "shape": "Journals, lobes and end play agree with Toyota. The valves it moves open and shut in the firing order 1-2-3-4-5-6, 5 degrees after the top and 51 after the bottom, which is its late rest position. Order of lobes, bearings and hexagon as drawn. It stands where the belt marks put it: all shut.",
    "eye": [
     "Diameter of the shaft between the lobes",
     "Rear end for the controller",
     "Oil passages"
    ],
-   "fix": "Two corrections. First, the four oil holes in its tail end blind in the middle of the shaft, so no oil can reach the timing controller. Join each ring groove of the wide bearing (43.1 and 55.1 mm on the engine’s length) to one of the two holes behind the shoulder (21.8 and 28.8) by a passage along the shaft. Second, its hexagon strikes the head when the shaft turns: the corners reach 15.0 mm from the axis, the pocket in the head begins at 14.5. Deepen the pocket in the head so that it clears about 16.5 mm (that is a change to the head).",
-   "sign": "2713981/5332953/-24238/-79000/-21500/21500/332200/24471"
+   "fix": "",
+   "sign": "2648392/5671033/-24238/-79000/-21500/21500/332200/24471"
   },
   {
    "id": "cam_ex_f",
-   "verdict": "right",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Journal",
@@ -153,7 +189,8 @@
      "unit": "degrees",
      "class": "toyota",
      "ok": true,
-     "src": "NCF209E EG-47, engine without variable timing. The last degree is the first hundredth of a millimeter of lift"
+     "src": "NCF209E EG-47, engine without variable timing. The last degree is the first hundredth of a millimeter of lift",
+     "cls": "toyota"
     },
     {
      "what": "Valve lift",
@@ -192,7 +229,7 @@
      "src": "RM917E 14-6"
     }
    ],
-   "shape": "Journals, lobes, end play and gear agree with Toyota. Its valves open 45 degrees before the bottom and close 1 after the top; Toyota prints 46 and 2. It stands at the belt mark within 1.5 degrees.",
+   "shape": "Journals, lobes, end play and gear agree with Toyota. Its valves open 45 degrees before the bottom and close 1 after the top; Toyota prints 46 and 2. It stands where the belt marks put it.",
    "eye": [
     "Diameter of the shaft between the lobes",
     "Nose for the pulley"
@@ -395,6 +432,15 @@
      "class": "drawing",
      "ok": true,
      "src": "RM1088E 14-44. Scale: the bore distance. Error about 2"
+    },
+    {
+     "what": "Two ring grooves inside",
+     "book": "one for the early, one for the late side",
+     "measured": "6 mm apart, not joined",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale. RM1088E 14-13 draws the two rows of holes about 5 mm apart"
     }
    ],
    "shape": "Wide bridge beside the controller. It holds the shaft lengthwise and has two ring grooves for the oil of the controller.",
@@ -403,7 +449,7 @@
     "Grooves"
    ],
    "fix": "",
-   "sign": "98520/478826/-27502/-11811/20/27523/11809/21100"
+   "sign": "95614/496609/-27502/-11811/20/27523/11809/21100"
   },
   {
    "id": "cam_seal_f",
@@ -461,12 +507,9 @@
  "steps": [
   "The order of all four cap patterns was compared with the numbers in Toyota’s pictures (RM917E 14-5, 14-6, 14-20 to 14-23): off with the rear cap first, then front, 4, 2 and 3; on with 3 first, then 2, 4, front and rear. The book agrees.",
   "The service bolt goes in before a shaft comes out and leaves after both are in. The seal goes on before the front cap. Right.",
-  "Missing: the crankshaft must stand 60 degrees before the top before the camshafts go in, because valves can touch pistons on the engine with variable timing (DR012N EG-13)."
+  "The crankshaft stands 60 degrees before the top before the camshafts go in (DR012N EG-13). The step says so."
  ],
- "book_errors": [
-  "cam_lh: the end play limit 0.12 and the wear limits stand in the same list as the sizes for new parts, under the same name; mark them as limits.",
-  "RM917E 14-22 says “2 dot marks” for the front exhaust camshaft and “1 dot marks” on 14-6 and 14-23. The pictures show one dot, so the book’s single dot is right; say that Toyota’s text contradicts itself here."
- ],
+ "book_errors": [],
  "open": [
   "Lobe heights and lift of the camshafts with variable timing: not printed in any page on hand. Heights used are those of the 3.0 liter engine without it.",
   "To settle it in the van’s own manual (RM954U): Volume 2, Engine Mechanical, “Cylinder head”, inspection of the camshafts (lobe height, end play), and Volume 1, service specifications."

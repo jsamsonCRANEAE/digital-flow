@@ -60,9 +60,9 @@
     "shortest_mm": 0.025,
     "shared_mm3": 0
    },
-   "copy": "2026-12-23T22:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:45Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Axis given for the piston at the belt end; the others stand 105.5 mm apart along the engine"
   },
   {
@@ -96,7 +96,7 @@
     "shortest_mm": 0.023,
     "shared_mm3": 0
    },
-   "copy": "2026-12-23T22:23Z",
+   "copy": "2026-12-24T06:48Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -132,7 +132,7 @@
     "shortest_mm": 0.02,
     "shared_mm3": 0
    },
-   "copy": "2026-12-23T22:23Z",
+   "copy": "2026-12-24T06:48Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -168,7 +168,7 @@
     "shortest_mm": 0.035,
     "shared_mm3": 0
    },
-   "copy": "2026-12-23T22:23Z",
+   "copy": "2026-12-24T06:48Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -215,7 +215,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 1.98
    },
-   "copy": "2026-12-23T22:23Z",
+   "copy": "2026-12-24T06:48Z",
    "recheck": false,
    "recheck_why": "",
    "note": "The pin axis travels with the piston"
@@ -249,7 +249,7 @@
     "shortest_mm": 0.007,
     "shared_mm3": 0
    },
-   "copy": "2026-12-23T22:23Z",
+   "copy": "2026-12-24T06:48Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -280,9 +280,9 @@
     "shortest_mm": 0.006,
     "shared_mm3": 0
    },
-   "copy": "2026-12-23T22:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:17Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -311,9 +311,9 @@
     "shortest_mm": 0.006,
     "shared_mm3": 0
    },
-   "copy": "2026-12-23T22:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:17Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -358,9 +358,9 @@
     "shortest_mm": 0.115,
     "shared_mm3": 0
    },
-   "copy": "2026-12-23T22:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:17Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -397,9 +397,9 @@
     "shortest_mm": null,
     "shared_mm3": 0
    },
-   "copy": "2026-12-23T22:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:19Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -444,9 +444,9 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0.06
    },
-   "copy": "2026-12-24T03:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:37Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Direction points from the lifter to the combustion chamber. No Toyota page gives the lift"
   },
   {
@@ -491,9 +491,9 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:37Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Direction points from the lifter to the combustion chamber. No Toyota page gives the lift"
   },
   {
@@ -538,9 +538,9 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:37Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Axis given for the first intake lifter"
   },
   {
@@ -574,16 +574,16 @@
     "range": "0.025 to 0.062; end play 0.040 to 0.090",
     "page": "RM917E 14-41 and 14-40"
    },
-   "ok": false,
+   "ok": true,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 0.0,
-    "shared_mm3": 0.01
+    "shortest_mm": 0.001,
+    "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
-   "note": "Half as fast as the crankshaft. FAULT, being corrected: the hexagon of the shaft turns 0.76 mm into the head."
+   "copy": "2026-12-24T05:37Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": "Half as fast as the crankshaft. Its hexagon passes the head at 3.9 mm or more"
   },
   {
    "a": "cam_in",
@@ -619,12 +619,12 @@
    "ok": true,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 0.035,
+    "shortest_mm": 0.001,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:37Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -658,12 +658,12 @@
    "ok": null,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 3.379,
+    "shortest_mm": 10.048,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T02:22Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:45Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -700,12 +700,12 @@
    "ok": true,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 0.001,
+    "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:37Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Half as fast as the crankshaft. Bore and journal by themselves give 0.033; the lower value lies at the flats of the drawn polygon"
   },
   {
@@ -742,12 +742,12 @@
    "ok": true,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 0.038,
+    "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:37Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -781,12 +781,12 @@
    "ok": null,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 2.52,
+    "shortest_mm": 2.518,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T02:22Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:45Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -823,9 +823,9 @@
     "shortest_mm": 0.0,
     "shared_mm3": 1.44
    },
-   "copy": "2026-12-24T03:52Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:45Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -870,9 +870,9 @@
     "shortest_mm": 0.025,
     "shared_mm3": 0
    },
-   "copy": "2026-12-23T22:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:45Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Axis given for the piston at the belt end; the others stand 105.5 mm apart along the engine"
   },
   {
@@ -906,7 +906,7 @@
     "shortest_mm": 0.023,
     "shared_mm3": 0
    },
-   "copy": "2026-12-23T22:23Z",
+   "copy": "2026-12-24T06:48Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -942,7 +942,7 @@
     "shortest_mm": 0.02,
     "shared_mm3": 0
    },
-   "copy": "2026-12-23T22:23Z",
+   "copy": "2026-12-24T06:48Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -978,7 +978,7 @@
     "shortest_mm": 0.035,
     "shared_mm3": 0
    },
-   "copy": "2026-12-23T22:23Z",
+   "copy": "2026-12-24T06:48Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -1025,7 +1025,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 1.98
    },
-   "copy": "2026-12-23T22:23Z",
+   "copy": "2026-12-24T06:48Z",
    "recheck": false,
    "recheck_why": "",
    "note": "The pin axis travels with the piston"
@@ -1059,7 +1059,7 @@
     "shortest_mm": 0.007,
     "shared_mm3": 0
    },
-   "copy": "2026-12-23T22:23Z",
+   "copy": "2026-12-24T06:48Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -1090,9 +1090,9 @@
     "shortest_mm": 0.006,
     "shared_mm3": 0
    },
-   "copy": "2026-12-23T22:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:17Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -1121,9 +1121,9 @@
     "shortest_mm": 0.006,
     "shared_mm3": 0
    },
-   "copy": "2026-12-23T22:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:17Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -1168,9 +1168,9 @@
     "shortest_mm": 0.115,
     "shared_mm3": 0
    },
-   "copy": "2026-12-23T22:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:17Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -1207,9 +1207,9 @@
     "shortest_mm": null,
     "shared_mm3": 0
    },
-   "copy": "2026-12-23T22:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:19Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -1254,9 +1254,9 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0.06
    },
-   "copy": "2026-12-24T03:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:38Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Direction points from the lifter to the combustion chamber. No Toyota page gives the lift"
   },
   {
@@ -1301,9 +1301,9 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:38Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Direction points from the lifter to the combustion chamber. No Toyota page gives the lift"
   },
   {
@@ -1348,9 +1348,9 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:38Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Axis given for the first intake lifter"
   },
   {
@@ -1384,16 +1384,16 @@
     "range": "0.025 to 0.062; end play 0.040 to 0.090",
     "page": "RM917E 14-41 and 14-40"
    },
-   "ok": false,
+   "ok": true,
    "touches": false,
    "as_drawn": {
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
-   "note": "Half as fast as the crankshaft. FAULT, being corrected: the hexagon of the shaft turns 0.51 mm into the head."
+   "copy": "2026-12-24T05:38Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": "Half as fast as the crankshaft. Its hexagon passes the head at 3.9 mm or more"
   },
   {
    "a": "cam_in_f",
@@ -1429,12 +1429,12 @@
    "ok": true,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 0.035,
+    "shortest_mm": 0.12,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:38Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -1468,12 +1468,12 @@
    "ok": null,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 3.729,
+    "shortest_mm": 3.608,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T02:22Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:45Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -1513,9 +1513,9 @@
     "shortest_mm": 0.011,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:38Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Half as fast as the crankshaft. Bore and journal by themselves give 0.033; the lower value lies at the flats of the drawn polygon"
   },
   {
@@ -1552,12 +1552,12 @@
    "ok": true,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 0.038,
+    "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:23Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:38Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -1591,12 +1591,12 @@
    "ok": null,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 1.804,
+    "shortest_mm": 1.807,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T02:22Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:45Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -1633,9 +1633,9 @@
     "shortest_mm": 0.0,
     "shared_mm3": 1.44
    },
-   "copy": "2026-12-24T03:52Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:45Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -1675,9 +1675,9 @@
     "shortest_mm": 0.054,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:52Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:45Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Same pair on the front bank"
   },
   {
@@ -1714,12 +1714,12 @@
    "ok": true,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 0.056,
+    "shortest_mm": 0.057,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:52Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:45Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "In the engine a spring turns this gear until the play is gone. Same pair on the front bank"
   },
   {
@@ -1759,9 +1759,9 @@
     "shortest_mm": 0.009,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:39Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:17Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -1801,9 +1801,9 @@
     "shortest_mm": 0.009,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:39Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:17Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -1843,9 +1843,9 @@
     "shortest_mm": 0.015,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:39Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:17Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -1885,9 +1885,9 @@
     "shortest_mm": 0.015,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:39Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:17Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -1932,9 +1932,9 @@
     "shortest_mm": 0.07,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:39Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:17Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -1979,9 +1979,9 @@
     "shortest_mm": 0.07,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:39Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:17Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -2018,9 +2018,9 @@
     "shortest_mm": 0.478,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T02:07Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:45Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -2057,9 +2057,9 @@
     "shortest_mm": 2.458,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:17Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:17Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -2096,9 +2096,9 @@
     "shortest_mm": 0.0,
     "shared_mm3": 13.26
    },
-   "copy": "2026-12-24T03:39Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:17Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -2135,9 +2135,9 @@
     "shortest_mm": 2.8,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:39Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:17Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -2177,9 +2177,9 @@
     "shortest_mm": 0.098,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:17Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:48Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Ten lobes on the inner rotor"
   },
   {
@@ -2219,9 +2219,9 @@
     "shortest_mm": 0.001,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:17Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:48Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -2261,9 +2261,9 @@
     "shortest_mm": 0.09,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:17Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:48Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -2303,9 +2303,9 @@
     "shortest_mm": 0.09,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:17Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:48Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -2350,9 +2350,9 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0.07
    },
-   "copy": "2026-12-24T03:17Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:48Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -2397,9 +2397,9 @@
     "shortest_mm": 0.018,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:52Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Also turns with the camshaft. Same on the front bank"
   },
   {
@@ -2411,9 +2411,9 @@
    "motion": "slides",
    "axis": {
     "through": [
-     162.58,
+     170.43,
      11.8,
-     296.92
+     327.84
     ],
     "direction": [
      0.0,
@@ -2436,9 +2436,9 @@
     "shortest_mm": 0.05,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:52Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -2472,12 +2472,12 @@
    "ok": null,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 3.976,
+    "shortest_mm": 2.935,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:52Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -2519,9 +2519,9 @@
     "shortest_mm": 0.03,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:52Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -2563,9 +2563,9 @@
     "shortest_mm": 0.39,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:52Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -2602,9 +2602,9 @@
     "shortest_mm": 0.493,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:17Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:48Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -2641,9 +2641,9 @@
     "shortest_mm": 1.798,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -2680,9 +2680,9 @@
     "shortest_mm": 1.104,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Half as fast as the crankshaft"
   },
   {
@@ -2716,12 +2716,12 @@
    "ok": null,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 1.996,
+    "shortest_mm": 1.993,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Half as fast as the crankshaft"
   },
   {
@@ -2758,9 +2758,9 @@
     "shortest_mm": 2.421,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Half as fast as the crankshaft"
   },
   {
@@ -2797,9 +2797,9 @@
     "shortest_mm": 0.8,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Half as fast as the crankshaft"
   },
   {
@@ -2836,9 +2836,9 @@
     "shortest_mm": 2.079,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -2875,9 +2875,9 @@
     "shortest_mm": 6.008,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:17Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:48Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -2889,7 +2889,7 @@
    "motion": "turns",
    "axis": {
     "through": [
-     58.3,
+     57.2,
      444.2,
      88.87
     ],
@@ -2914,9 +2914,9 @@
     "shortest_mm": 1.2,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -2928,7 +2928,7 @@
    "motion": "turns",
    "axis": {
     "through": [
-     58.3,
+     57.2,
      444.2,
      88.87
     ],
@@ -2953,9 +2953,9 @@
     "shortest_mm": 5.6,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -2969,7 +2969,7 @@
     "through": [
      -20.0,
      444.2,
-     273.2
+     271.1
     ],
     "direction": [
      0.0,
@@ -2989,12 +2989,12 @@
    "ok": null,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 5.597,
+    "shortest_mm": 5.595,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -3008,7 +3008,7 @@
     "through": [
      -20.0,
      444.2,
-     273.2
+     271.1
     ],
     "direction": [
      0.0,
@@ -3031,9 +3031,9 @@
     "shortest_mm": 2.796,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -3045,7 +3045,7 @@
    "motion": "turns",
    "axis": {
     "through": [
-     58.3,
+     57.2,
      444.2,
      88.87
     ],
@@ -3057,10 +3057,10 @@
    },
    "range": "endless",
    "play": {
-    "least": 0,
-    "most": 0,
+    "least": 0.016,
+    "most": 0.016,
     "unit": "mm",
-    "where": "balls and rings touch"
+    "where": "between balls and rings"
    },
    "how": "shortest distance between both parts",
    "printed": null,
@@ -3068,12 +3068,12 @@
    "touches": true,
    "as_drawn": {
     "shortest_mm": 0.0,
-    "shared_mm3": 1.45
+    "shared_mm3": 1.68
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
-   "note": "The roller is pressed on the outer ring. Balls and rings need a few hundredths of play; with the bay modeler"
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": "The roller is pressed on the outer ring; the play lies inside the bearing"
   },
   {
    "a": "timing_idler_2",
@@ -3086,7 +3086,7 @@
     "through": [
      -20.0,
      444.2,
-     273.2
+     271.1
     ],
     "direction": [
      0.0,
@@ -3096,10 +3096,10 @@
    },
    "range": "endless",
    "play": {
-    "least": 0,
-    "most": 0,
+    "least": 0.016,
+    "most": 0.016,
     "unit": "mm",
-    "where": "balls and rings touch"
+    "where": "between balls and rings"
    },
    "how": "shortest distance between both parts",
    "printed": null,
@@ -3107,12 +3107,12 @@
    "touches": true,
    "as_drawn": {
     "shortest_mm": 0.0,
-    "shared_mm3": 1.45
+    "shared_mm3": 1.68
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
-   "note": "The roller is pressed on the outer ring. Balls and rings need a few hundredths of play; with the bay modeler"
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": "The roller is pressed on the outer ring; the play lies inside the bearing"
   },
   {
    "a": "idler_1_arm",
@@ -3148,9 +3148,9 @@
     "shortest_mm": 0.04,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Range set by the tensioner rod, more than 10 mm of it; angle not measured"
   },
   {
@@ -3176,9 +3176,9 @@
     "shortest_mm": 4.699,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -3201,12 +3201,12 @@
    "ok": null,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 2.398,
+    "shortest_mm": 2.399,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -3232,9 +3232,9 @@
     "shortest_mm": 1.7,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -3257,12 +3257,12 @@
    "ok": true,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 0.087,
+    "shortest_mm": 0.089,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Drives; the tensioner takes the play out"
   },
   {
@@ -3286,7 +3286,7 @@
    },
    "range": {
     "from": 0,
-    "to": 10.8,
+    "to": 10.3,
     "unit": "mm",
     "about": "out, free before it meets the body"
    },
@@ -3301,12 +3301,12 @@
    "ok": null,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 0.28,
+    "shortest_mm": 0.288,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -3340,12 +3340,12 @@
    "ok": null,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 0.038,
+    "shortest_mm": 4.558,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -3379,12 +3379,12 @@
    "ok": null,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 0.196,
+    "shortest_mm": 0.009,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -3421,9 +3421,9 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -3447,8 +3447,8 @@
    },
    "range": "endless",
    "play": {
-    "least": 1.1,
-    "most": 1.1,
+    "least": 0.98,
+    "most": 0.98,
     "unit": "mm",
     "where": "smallest"
    },
@@ -3457,12 +3457,12 @@
    "ok": null,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 1.093,
+    "shortest_mm": 0.979,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T02:07Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:45Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -3499,9 +3499,9 @@
     "shortest_mm": 3.7,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:25Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:15Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -3538,9 +3538,9 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:25Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:15Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Shaft and bearing are one solid piece here: the outer part stays still, the shaft inside it turns. To animate it, split the piece or let only pulley, impeller and shaft end turn"
   },
   {
@@ -3577,9 +3577,9 @@
     "shortest_mm": 0.0,
     "shared_mm3": 12.22
    },
-   "copy": "2026-12-24T03:25Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:15Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -3619,9 +3619,9 @@
     "shortest_mm": 1.095,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:25Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:15Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "The thermostat is one piece; its valve plate moves, its frame stays"
   },
   {
@@ -3663,7 +3663,7 @@
     "shortest_mm": 0.014,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T01:23Z",
+   "copy": "2026-12-24T06:48Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3707,7 +3707,7 @@
     "shortest_mm": 0.02,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T01:23Z",
+   "copy": "2026-12-24T06:48Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3746,7 +3746,7 @@
     "shortest_mm": 2.253,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T01:23Z",
+   "copy": "2026-12-24T06:48Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3790,7 +3790,7 @@
     "shortest_mm": 0.093,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T01:23Z",
+   "copy": "2026-12-24T06:48Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3829,7 +3829,7 @@
     "shortest_mm": 0.606,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T01:23Z",
+   "copy": "2026-12-24T05:57Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Opening angle not measured"
@@ -3863,7 +3863,7 @@
     "shortest_mm": 0.6,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T01:23Z",
+   "copy": "2026-12-24T05:57Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3902,7 +3902,7 @@
     "shortest_mm": 0.354,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3941,7 +3941,7 @@
     "shortest_mm": 0.161,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -3980,7 +3980,7 @@
     "shortest_mm": 0.835,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4019,7 +4019,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4045,20 +4045,20 @@
    },
    "range": "endless",
    "play": {
-    "least": 0.13,
-    "most": 0.13,
+    "least": 0.015,
+    "most": 0.015,
     "unit": "mm",
-    "where": "inner ring on the shaft, on the diameter; a real one has about 0.01"
+    "where": "inner ring on the shaft, on the diameter"
    },
    "how": "sizes read on slices through both parts",
    "printed": null,
    "ok": null,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 0.034,
+    "shortest_mm": 0.007,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Closed bearing: rings and shields, no balls inside. The inner ring turns with the shaft, clamped by the pulley nut; the outer ring stays"
@@ -4094,10 +4094,10 @@
    "ok": true,
    "touches": true,
    "as_drawn": {
-    "shortest_mm": 0.0,
-    "shared_mm3": 1.23
+    "shortest_mm": 0.01,
+    "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Closed bearing: rings and shields, no balls inside. The inner ring turns, the outer ring stays"
@@ -4136,7 +4136,7 @@
     "shortest_mm": 0.59,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4169,16 +4169,16 @@
    },
    "how": "one part moved or turned until it met the other",
    "printed": null,
-   "ok": false,
-   "touches": false,
+   "ok": null,
+   "touches": true,
    "as_drawn": {
     "shortest_mm": 0.0,
-    "shared_mm3": 0.21
+    "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:30Z",
-   "recheck": true,
-   "recheck_why": "The armature is being corrected",
-   "note": "FAULT, with the accessories modeler: the ends of the gear’s teeth rub on the run-out of the shaft’s teeth, 0.2 mm3"
+   "copy": "2026-12-24T06:27Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": "Turned through a whole tooth without meeting; about 2 degrees of play"
   },
   {
    "a": "sta_idler",
@@ -4214,7 +4214,7 @@
     "shortest_mm": 0.008,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4253,7 +4253,7 @@
     "shortest_mm": 0.069,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4292,7 +4292,7 @@
     "shortest_mm": 0.117,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4331,7 +4331,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4370,7 +4370,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0.03
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": "Turns with the sleeve and slides out through it; travel not measured in this list"
@@ -4414,7 +4414,7 @@
     "shortest_mm": 0.989,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4453,7 +4453,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0.03
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": "At rest it stands clear"
@@ -4495,7 +4495,7 @@
     "shortest_mm": 0.02,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4534,7 +4534,7 @@
     "shortest_mm": 4.987,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4573,7 +4573,7 @@
     "shortest_mm": 0.009,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4612,7 +4612,7 @@
     "shortest_mm": 0.02,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4643,7 +4643,7 @@
     "shortest_mm": 0.01,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4682,7 +4682,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0.04
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4726,7 +4726,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4765,7 +4765,7 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0.42
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -4806,13 +4806,13 @@
    "ok": null,
    "touches": true,
    "as_drawn": {
-    "shortest_mm": 0.004,
+    "shortest_mm": 0.005,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:30Z",
-   "recheck": true,
-   "recheck_why": "Waits for the corner of the block",
-   "note": "The pump swings as a whole, round br_pump_bolt_a. Toward the loose end the rear housing still meets the old corner of the block"
+   "copy": "2026-12-24T06:27Z",
+   "recheck": false,
+   "recheck_why": "",
+   "note": "The pump swings as a whole, round br_pump_bolt_a. It clears block, head, exhaust and belt covers over the whole slot; closest are 0.3 mm from the front bracket to the lower belt cover and 1.27 mm from a housing bolt to the rear exhaust manifold"
   },
   {
    "a": "ac_shaft",
@@ -4848,9 +4848,9 @@
     "shortest_mm": 0.063,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:31Z",
-   "recheck": true,
-   "recheck_why": "The compressor is being drawn 4.4 percent larger",
+   "copy": "2026-12-24T06:27Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -4862,9 +4862,9 @@
    "motion": "slides",
    "axis": {
     "through": [
-     -198.88,
-     417.06,
-     3.09
+     -198.99,
+     413.15,
+     4.38
     ],
     "direction": [
      0.0,
@@ -4887,9 +4887,9 @@
     "shortest_mm": 0.023,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:31Z",
-   "recheck": true,
-   "recheck_why": "The compressor is being drawn 4.4 percent larger",
+   "copy": "2026-12-24T06:27Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Five pistons; the swash plate moves them, 0.4 mm short of the valve sheets. Length of the stroke not listed"
   },
   {
@@ -4926,9 +4926,9 @@
     "shortest_mm": 0.0,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:31Z",
-   "recheck": true,
-   "recheck_why": "The compressor is being drawn 4.4 percent larger",
+   "copy": "2026-12-24T06:27Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -4965,12 +4965,12 @@
    "ok": true,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 0.5,
+    "shortest_mm": 0.522,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:31Z",
-   "recheck": true,
-   "recheck_why": "The compressor is being drawn 4.4 percent larger",
+   "copy": "2026-12-24T06:27Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -4994,8 +4994,8 @@
    },
    "range": "endless",
    "play": {
-    "least": 0.25,
-    "most": 0.25,
+    "least": 0.21,
+    "most": 0.21,
     "unit": "mm",
     "where": "smallest"
    },
@@ -5004,12 +5004,12 @@
    "ok": null,
    "touches": false,
    "as_drawn": {
-    "shortest_mm": 0.248,
+    "shortest_mm": 0.209,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:31Z",
-   "recheck": true,
-   "recheck_why": "The compressor is being drawn 4.4 percent larger",
+   "copy": "2026-12-24T06:27Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -5039,11 +5039,11 @@
    "touches": true,
    "as_drawn": {
     "shortest_mm": 0.0,
-    "shared_mm3": 45.9
+    "shared_mm3": 45.91
    },
-   "copy": "2026-12-24T04:31Z",
-   "recheck": true,
-   "recheck_why": "The compressor is being drawn 4.4 percent larger",
+   "copy": "2026-12-24T06:27Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": "Closed bearing: rings and shields, no balls inside. The outer ring turns with the pulley, the inner ring stays"
   },
   {
@@ -5069,9 +5069,9 @@
     "shortest_mm": 8.331,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:17Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T05:48Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -5097,9 +5097,9 @@
     "shortest_mm": 4.431,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   },
   {
@@ -5125,7 +5125,7 @@
     "shortest_mm": 3.622,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T04:30Z",
+   "copy": "2026-12-24T06:27Z",
    "recheck": false,
    "recheck_why": "",
    "note": ""
@@ -5153,9 +5153,9 @@
     "shortest_mm": null,
     "shared_mm3": 0
    },
-   "copy": "2026-12-24T03:53Z",
-   "recheck": true,
-   "recheck_why": "The core (block, heads, crank, camshafts, timing) is still being edited",
+   "copy": "2026-12-24T06:16Z",
+   "recheck": false,
+   "recheck_why": "",
    "note": ""
   }
  ]

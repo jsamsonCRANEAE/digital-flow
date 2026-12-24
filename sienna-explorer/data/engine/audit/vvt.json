@@ -1,6 +1,6 @@
 {
  "id": "vvt",
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "pieces": [
   {
    "id": "ocv_sleeve",
@@ -62,6 +62,15 @@
      "class": "drawing",
      "ok": true,
      "src": "DR012N EG-54, 3.3 liter engine. Scale: the sleeve’s own width, taken as 16 mm; no size is printed, so only the proportions are tested. Error about 1"
+    },
+    {
+     "what": "Pushed in by 4 mm",
+     "book": "early side fed, late side drains",
+     "measured": "early side fed, late side drains",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "DR012N EG-54, 3.3 liter engine"
     }
    ],
    "shape": "Rod with four thick parts. At rest it leads the pressure to the late side and lets the early side drain, as Toyota describes for a stopped engine. It can slide 6 mm without touching.",
@@ -285,11 +294,11 @@
     "Size"
    ],
    "fix": "",
-   "sign": "17618/248257/-6400/-6400/-37500/6400/6400/-6000"
+   "sign": "15772/254265/-6500/-6500/-37500/6500/6500/-6000"
   },
   {
    "id": "head_rear_cover",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Number to each head",
@@ -303,19 +312,19 @@
     {
      "what": "Opening behind it",
      "book": "none, about 12 small holes",
-     "measured": "one of 34 by 24",
+     "measured": "10 small holes",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM1088E 14-15 and 14-27, 3.3 liter engine. Counted, no scale needed"
     }
    ],
-   "shape": "Plate with four bolts. Toyota does not draw its shape.",
+   "shape": "Plate with four bolts over ten small holes in the end of the head. Toyota does not draw its shape.",
    "eye": [
     "Whole shape"
    ],
-   "fix": "The rear end of the head has a square opening of about 34 by 24 mm behind this cover. Both pictures that show the bare rear end (RM1088E 14-15 and 14-27, taken with the cover off) show none there, only about a dozen small round holes. Close the opening and draw the small holes; the cover then closes oil ways, as its gasket and four bolts suggest. That is a change to the head.",
-   "sign": "78589/499248/-30143/-20143/800/30143/20143/7500"
+   "fix": "",
+   "sign": "99095/592391/-30143/-20143/800/30143/20143/7500"
   },
   {
    "id": "head_rear_gasket",
@@ -336,7 +345,7 @@
     "Whole shape"
    ],
    "fix": "",
-   "sign": "6116/227343/-30143/-20143/100/30143/20143/700"
+   "sign": "6650/246626/-30143/-20143/100/30143/20143/700"
   },
   {
    "id": "head_rear_bolt",
@@ -375,7 +384,7 @@
  ],
  "book_errors": [],
  "open": [
-  "Oil ways in the head: the hole from the filter to the valve is 6 mm wide and sits 2.6 mm too deep. It opens into the pressure groove and also into the early-side groove, so the valve cannot steer. It belongs at 24.7 mm depth, now 27.3. The two ways from the valve to the camshaft bearing are missing altogether. No page shows where they run.",
+  "Where the oil runs inside the head, from the filter to the valve and on to the camshaft bearing: no page shows it. In the model the ways are open and separate.",
   "No page for the 3.0 liter engine with variable timing is on hand; everything here comes from the 3.3 liter engine.",
   "To settle it in the van’s own manual (RM954U): Volume 2, Sequential Multiport Fuel Injection, “Variable valve timing”, for valve and sensor; Engine Mechanical, “Cylinder head”, for filter and rear cover."
  ]

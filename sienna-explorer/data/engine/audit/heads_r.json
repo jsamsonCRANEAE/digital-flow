@@ -4,7 +4,7 @@
  "pieces": [
   {
    "id": "head",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Bores of the valve lifters",
@@ -99,48 +99,57 @@
     {
      "what": "Lug of lifting hook No. 1: along the engine from the gearbox end of the crank; height",
      "book": "312 +/-6; 234 +/-6",
-     "measured": "300; 227",
+     "measured": "306; 234",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 14-166, picture A05189, a slanted view; scale and angle from the pump bracket’s own bolts and the edge of the head"
-    },
-    {
-     "what": "Thinnest wall between a head bolt’s hole and the water",
-     "book": "not published",
-     "measured": 1.5,
-     "unit": "mm",
-     "class": "derived",
-     "ok": null,
-     "src": "Fit only: model part against model part, no outside scale. At the bolt (112, 72); everywhere else 2.8 or more"
     },
     {
      "what": "Opening in the rear end, behind its cover",
      "book": "none, about 12 small holes",
-     "measured": "one of 34 by 24",
+     "measured": "none, 10 small holes of 5 to 7",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM1088E 14-15 (A05275) and 14-27 (A05418), 3.3 liter engine. Counted, no scale needed"
     },
     {
      "what": "Room round the hexagon of the intake camshaft",
      "book": "turns freely",
-     "measured": "cuts in by 0.5 to 0.8",
+     "measured": "3.9 or more through a full turn",
      "unit": "mm",
      "class": "derived",
-     "ok": false,
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Oil from the filter to the control valve and from there to the fourth intake bearing",
+     "book": "one way in, two ways on, none joined to another",
+     "measured": "as it should be",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Tried on the model as a grid of 0.25 mm, with the valve at rest and pushed in; the scheme is Toyota’s (DR012N EG-54, 3.3 liter engine), where the ways run is by eye"
+    },
+    {
+     "what": "Thinnest wall between a head bolt’s hole and a hollow inside the head",
+     "book": "not published",
+     "measured": "2.4; at the bolt (112, 72) now 4.2",
+     "unit": "mm",
+     "class": "derived",
+     "ok": null,
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Lifter bores, bearings, bolt holes and outline follow Toyota’s views closely, and the gearbox end follows the sister engine with variable timing. One lug is not where Toyota draws it.",
+   "shape": "Lifter bores, bearings, bolt holes, outline and the lug for the lifting hook follow Toyota’s views. The gearbox end, with its small holes, follows the sister engine with variable timing. The oil way to the timing control is there.",
    "eye": [
     "The passages inside",
     "Height of the walls",
     "The oil way up from the block"
    ],
-   "fix": "Move the lug for lifting hook No. 1 about 12 mm toward the belts and 8 mm up; the hook and its bolt go with it. Worth doing at the same time: give the wall between the water and the head bolt hole at (112, 72) at least 3 mm. Four more points came up with the camshafts and the variable timing: (a) the hexagon of the intake camshaft cuts 0.5 to 0.8 mm into the head when it turns; cut it a pocket. (b) The oil hole from the filter to the control valve is centered at 27.3 mm depth and opens into two grooves of the valve at once; it belongs at 24.7 mm. (c) The two oil ways from the control valve to the fourth intake camshaft bearing are missing. (d) The square opening of about 34 by 24 mm at the gearbox end does not exist on Toyota’s two pictures of the bare rear end (RM1088E 14-15 and 14-27); draw about a dozen small round holes instead.",
-   "sign": "39159823/94757451/-110400/-60655/222492/101840/423002/346511"
+   "fix": "",
+   "sign": "39490056/95226553/-110287/-60679/222490/101700/423002/346515"
   },
   {
    "id": "head_gasket",
@@ -158,10 +167,10 @@
     {
      "what": "Round drain hole at the belt end, along the engine",
      "book": "374 +/-1",
-     "measured": "378",
+     "measured": 374.5,
      "unit": "mm",
      "class": "drawing",
-     "ok": null,
+     "ok": true,
      "src": "NCF209E EG-49, the gasket seen square on, 1MZ-FE. Scale: the printed 105.5 mm between cylinders. Error about 1. It follows the hole in the model’s block"
     },
     {
@@ -174,7 +183,7 @@
      "src": "NCF209E EG-49 and RM917E 14-16"
     }
    ],
-   "shape": "Outline, bores and all openings lie on Toyota’s drawing almost line on line. One drain hole at the belt end is 4 mm off.",
+   "shape": "Outline, bores and all openings lie on Toyota’s drawing almost line on line.",
    "eye": [
     "Height of the beads"
    ],
@@ -348,6 +357,15 @@
      "class": "toyota",
      "ok": true,
      "src": "RM917E 14-37"
+    },
+    {
+     "what": "Stands as the camshaft holds it, cylinder 1 at its firing point",
+     "book": "3 open",
+     "measured": "7.76",
+     "unit": "mm open",
+     "class": "derived",
+     "ok": true,
+     "src": "Firing order and valve timing NCF209E EG-47; for the intake side the rest position of the 3.3 liter engine, DR012N EG-3"
     }
    ],
    "shape": "It closes on its seat to 0.01 mm, meets it in the middle of its face, and opens 9 mm without touching head, seat or guide.",
@@ -505,6 +523,15 @@
      "class": "toyota",
      "ok": true,
      "src": "RM917E 14-37"
+    },
+    {
+     "what": "Stands as the camshaft holds it, cylinder 1 at its firing point",
+     "book": "5 open",
+     "measured": "7.46",
+     "unit": "mm open",
+     "class": "derived",
+     "ok": true,
+     "src": "Firing order and valve timing NCF209E EG-47; for the intake side the rest position of the 3.3 liter engine, DR012N EG-3"
     }
    ],
    "shape": "It closes on its seat to 0.01 mm, meets it in the middle of its face, and opens 9 mm without touching head, seat or guide.",
@@ -637,16 +664,33 @@
      "class": "toyota",
      "ok": true,
      "src": "RM917E 14-37"
+    },
+    {
+     "what": "Wire",
+     "book": "3.07 to 3.15",
+     "measured": 3.1,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Worked out from Toyota’s printed force and lengths (RM917E 14-36 and 14-37: 45.5 free, 186 to 206 N at 33.8) with the usual formula for a steel coil spring; the width of the coil is by eye"
+    },
+    {
+     "what": "Turns",
+     "book": null,
+     "measured": "7.5, of which 5.5 work",
+     "unit": "",
+     "class": "eye",
+     "ok": null,
+     "src": ""
     }
    ],
-   "shape": "One spring to each valve, drawn at its fitted length.",
+   "shape": "One spring to each closed valve, drawn at its fitted length. Wire and turns together give Toyota’s printed force.",
    "eye": [
-    "Wire",
     "Width",
     "Number of turns"
    ],
    "fix": "",
-   "sign": "41875/509393/-12232/-12300/0/12333/12321/33800"
+   "sign": "34051/480643/-12316/-12342/0/12335/12313/33800"
   },
   {
    "id": "retainer",
@@ -973,6 +1017,86 @@
    ],
    "fix": "",
    "sign": "3785/66297/-5490/-5490/-10000/5490/5490/0"
+  },
+  {
+   "id": "valve_spring_in",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Length, valve open by 7.76 mm",
+     "book": 26.04,
+     "measured": 26.04,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fitted length RM917E 14-37, less the lift of the lobe"
+    },
+    {
+     "what": "Air between two turns, least",
+     "book": "more than 0",
+     "measured": "0.2, at the closed ends 0.1",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Wire",
+     "book": "3.07 to 3.15",
+     "measured": 3.1,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Worked out from Toyota’s printed force and lengths (RM917E 14-36 and 14-37: 45.5 free, 186 to 206 N at 33.8) with the usual formula for a steel coil spring; the width of the coil is by eye"
+    }
+   ],
+   "shape": "The same spring as at the closed valves, pressed together by the open valve. The turns do not touch.",
+   "eye": [
+    "Width",
+    "Number of turns"
+   ],
+   "fix": "",
+   "sign": "34036/480198/-12300/-12346/0/12335/12313/26043"
+  },
+  {
+   "id": "valve_spring_ex",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Length, valve open by 7.46 mm",
+     "book": 26.34,
+     "measured": 26.34,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fitted length RM917E 14-37, less the lift of the lobe"
+    },
+    {
+     "what": "Air between two turns, least",
+     "book": "more than 0",
+     "measured": "0.2, at the closed ends 0.1",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Wire",
+     "book": "3.07 to 3.15",
+     "measured": 3.1,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Worked out from Toyota’s printed force and lengths (RM917E 14-36 and 14-37: 45.5 free, 186 to 206 N at 33.8) with the usual formula for a steel coil spring; the width of the coil is by eye"
+    }
+   ],
+   "shape": "The same spring as at the closed valves, pressed together by the open valve. The turns do not touch.",
+   "eye": [
+    "Width",
+    "Number of turns"
+   ],
+   "fix": "",
+   "sign": "34037/480212/-12299/-12346/0/12335/12313/26340"
   }
  ],
  "steps": [

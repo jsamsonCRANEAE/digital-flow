@@ -73,7 +73,7 @@
     {
      "what": "Room to the hanger of the upper intake",
      "book": "clear of it",
-     "measured": 2.02,
+     "measured": 7.9,
      "unit": "mm",
      "class": "derived",
      "ok": true,
@@ -93,11 +93,11 @@
     {
      "what": "Room to the bracket of the steering pump",
      "book": "clear of it",
-     "measured": "0.95 at a bolt; 1.27 to the bolt of the pump housing at the loose end of the slot",
+     "measured": "1.29; 1.27 to the bolt of the pump housing at the end of the slot",
      "unit": "mm",
      "class": "derived",
-     "ok": null,
-     "src": "Fit only: model part against model part, no outside scale. The bracket is the less certain of the two, so the 0.9 says little",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale",
      "cls": "derived"
     }
    ],
@@ -263,7 +263,7 @@
     "Depth"
    ],
    "fix": "",
-   "sign": "931187/6592281/-84581/-58700/-6200/75979/58700/98932"
+   "sign": "930732/6596813/-84581/-58700/-6200/75979/58700/98932"
   },
   {
    "id": "catalyst",
@@ -440,6 +440,15 @@
      "class": "toyota",
      "ok": true,
      "src": "RM915E 14-166, numbers in the picture"
+    },
+    {
+     "what": "Turns on its stud",
+     "book": "in step",
+     "measured": "in step; the rest is the edge of the flange, under 2 cubic mm",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Flange nuts, as drawn on RM915E 14-155.",
@@ -540,6 +549,15 @@
      "class": "derived",
      "ok": true,
      "src": "One time the thread size is the least; fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Turns in the block",
+     "book": "in step",
+     "measured": "in step",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "One bolt, as drawn.",
@@ -561,6 +579,15 @@
      "class": "toyota",
      "ok": true,
      "src": "RM915E 14-166 and 03-18"
+    },
+    {
+     "what": "Turns on its stud",
+     "book": "in step",
+     "measured": "in step",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "One nut on the ear of the front cone, as drawn.",
@@ -698,16 +725,14 @@
   "Torques 49, 34 and 8.5 agree with the text and with the table on 03-17 to 03-19.",
   "Toyota gives a tightening order only for the rear manifold."
  ],
- "book_errors": [
-  "RM915E 03-18 says the stay of the front manifold is bolted to the automatic transaxle; the steps on 14-164 and 14-166 only work if it is bolted to the engine. We follow the steps."
- ],
+ "book_errors": [],
  "open": [
   "Distance of the outer ports: a caliper on an old gasket, or on the head, settles the scale of every exhaust part.",
   "Whether the van has the flange and pipe that feed exhaust gas back to the intake; the 2002 Camry has them.",
   "Whether the front manifold of the van carries a heat shield.",
   "How far both manifolds stand off the head: no view from the side was found.",
   "To settle it in the van’s own manual (RM954U): Volume 2, Engine Mechanical, “Cylinder head”, and the pages on the exhaust pipe: components pictures with both manifolds, shields, stays and torques.",
-  "The front heat shield touches the tube of the oil dipstick. Both are by eye; the real engine shows which one has to give way, if the van has this shield at all.",
+  "The front heat shield passes the tube of the oil dipstick at 2.3 mm. Both are by eye; the real engine shows how they lie, if the van has this shield at all.",
   "The folded edge of the rear manifold beside the steering pump: height by room, not by a picture."
  ]
 }

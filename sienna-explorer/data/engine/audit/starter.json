@@ -275,7 +275,7 @@
   },
   {
    "id": "sta_armature",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Commutator diameter, new",
@@ -305,23 +305,23 @@
      "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
     },
     {
-     "what": "Teeth of the armature shaft against the first gear",
-     "book": "free all round, with some play",
-     "measured": "0.2 mm of play between the teeth, but the ends of the gear’s teeth rub on the run-out of the shaft’s teeth over the last 1.2 mm",
+     "what": "Teeth of its shaft against the first gear, turned through a whole tooth",
+     "book": "free, with some play",
+     "measured": "free, about 2 degrees of play",
      "unit": "",
      "class": "derived",
-     "ok": false,
-     "src": "Fit only: model part against model part, no outside scale; the shaft was turned in steps"
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. Turns a full turn without touching; the smallest gap to the pole shoes is 0.59 mm. The gear and the idler run without catching.",
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. Turns a full turn without touching; the smallest gap to the pole shoes is 0.59 mm. Its teeth now run out steeper, so the first gear turns free.",
    "eye": [
     "Winding",
     "Number of bars",
     "Teeth of the gear (9)"
    ],
-   "fix": "Let the teeth of the shaft end 1.5 mm later (or make their run-out steeper), so that the end of the first gear runs free. It is a very small rub, 0.2 cubic millimeters.",
-   "sign": "1180534/7732536/-23578/-23578/12000/23578/23578/140200"
+   "fix": "",
+   "sign": "1180031/7736896/-23578/-23578/12000/23578/23578/140200"
   },
   {
    "id": "sta_bearing_motor",
@@ -494,7 +494,7 @@
    "id": "sta_cover_screw",
    "verdict": "unconfirmed",
    "sizes": [],
-   "shape": "Lies on Toyota’s section of this type wthe one drawnhin about 0.5 mm. All three find thread.",
+   "shape": "Lies on Toyota’s section of this type within about 0.5 mm. All three find thread.",
    "eye": [
     "Thread size",
     "The other two places"
@@ -995,6 +995,15 @@
      "class": "drawing",
      "ok": true,
      "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Play between balls and rings",
+     "book": "a little",
+     "measured": "0.016",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
@@ -1002,7 +1011,7 @@
     "Balls and races"
    ],
    "fix": "",
-   "sign": "44159/526656/-18500/-18500/-4500/18500/18500/4500"
+   "sign": "44128/526665/-18500/-18500/-4500/18500/18500/4500"
   },
   {
    "id": "sta_clutch_gear",
@@ -1184,6 +1193,15 @@
      "class": "drawing",
      "ok": true,
      "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Play between balls and rings",
+     "book": "a little",
+     "measured": "0.017",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Lies on Toyota’s section of this type within about 0.5 mm. ",
@@ -1191,7 +1209,7 @@
     "Balls and races"
    ],
    "fix": "",
-   "sign": "84416/771970/-21000/-21000/-6000/21000/21000/6000"
+   "sign": "84520/772292/-21000/-21000/-6000/21000/21000/6000"
   },
   {
    "id": "sta_seal",

@@ -13,7 +13,7 @@
      "unit": "",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger"
+     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.148 mm to a dot. Scale: 126 mm over the rims of the pulley, read on RM915E 14-141 (picture A62387), good to about 1 percent"
     }
    ],
    "shape": "Cross-head screw through earth wire and bracket, as drawn.",
@@ -32,7 +32,7 @@
     "All sizes"
    ],
    "fix": "",
-   "sign": "2691/50596/-21117/65700/-73701/5193/71084/-49578"
+   "sign": "2622/48143/-21844/68590/-76936/5430/73080/-57783"
   },
   {
    "id": "ac_wire_bracket",
@@ -45,12 +45,12 @@
      "unit": "",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger"
+     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.148 mm to a dot. Scale: 126 mm over the rims of the pulley, read on RM915E 14-141 (picture A62387), good to about 1 percent"
     },
     {
      "what": "Tab at the hose side hangs down by",
-     "book": "25 to 33",
-     "measured": 28,
+     "book": "26 to 34",
+     "measured": 29.2,
      "unit": "mm",
      "class": "drawing",
      "ok": true,
@@ -62,7 +62,7 @@
     "Thickness"
    ],
    "fix": "",
-   "sign": "30995/561005/-26233/36600/-95134/50616/76900/-20000"
+   "sign": "35268/611463/-27387/38210/-99320/52843/80284/-20880"
   },
   {
    "id": "ac_plug_bolt",
@@ -75,16 +75,16 @@
      "unit": "",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-44, picture I30363 (square on, from below); 0.154 mm to a dot, from the pulley of 120.65 mm that sellers list"
+     "src": "RM915E 55-44, picture I30363 (square on, from below); 0.160 mm to a dot. Scale: 126 mm over the rims of the pulley, read on RM915E 14-141 (picture A62387), good to about 1 percent"
     },
     {
      "what": "Hexagon across the flats",
-     "book": "7.7 to 8.7",
+     "book": "8.0 to 9.1",
      "measured": 8.0,
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-44, picture I30363 (square on, from below); 0.154 mm to a dot, from the pulley of 120.65 mm that sellers list"
+     "src": "RM915E 55-44, picture I30363 (square on, from below); 0.160 mm to a dot. Scale: 126 mm over the rims of the pulley, read on RM915E 14-141 (picture A62387), good to about 1 percent"
     }
    ],
    "shape": "Two small plain hexagon bolts without a flange, as drawn.",
@@ -105,7 +105,7 @@
      "unit": "",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-44, picture I30363 (square on, from below); 0.154 mm to a dot, from the pulley of 120.65 mm that sellers list"
+     "src": "RM915E 55-44, picture I30363 (square on, from below); 0.160 mm to a dot. Scale: 126 mm over the rims of the pulley, read on RM915E 14-141 (picture A62387), good to about 1 percent"
     }
    ],
    "shape": "Outline from below as drawn.",
@@ -114,7 +114,7 @@
     "Upright part"
    ],
    "fix": "",
-   "sign": "20647/302511/-19689/-58100/-116426/48600/-32100/-86071"
+   "sign": "23495/329717/-20555/-60656/-121548/50738/-33512/-89858"
   },
   {
    "id": "ac_harness",
@@ -144,7 +144,7 @@
     "Thickness of the cable"
    ],
    "fix": "",
-   "sign": "166064/1047896/-26893/-65121/-106270/80604/73059/-13000"
+   "sign": "188973/1142122/-28076/-67986/-110946/84150/76273/-13572"
   },
   {
    "id": "ac_sensor",
@@ -157,7 +157,7 @@
      "unit": "",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-44, picture I30363 (square on, from below); 0.154 mm to a dot, from the pulley of 120.65 mm that sellers list"
+     "src": "RM915E 55-44, picture I30363 (square on, from below); 0.160 mm to a dot. Scale: 126 mm over the rims of the pulley, read on RM915E 14-141 (picture A62387), good to about 1 percent"
     },
     {
      "what": "Its flange lies on the casting",
@@ -174,7 +174,7 @@
     "All sizes"
    ],
    "fix": "",
-   "sign": "16049/92367/-8500/-61000/-8500/8500/-47400/8500"
+   "sign": "18262/100674/-8874/-63684/-8874/8874/-49486/8874"
   },
   {
    "id": "ac_hub_bolt",
@@ -204,12 +204,12 @@
    "sizes": [
     {
      "what": "Across",
-     "book": "89 to 92",
-     "measured": 91.4,
+     "book": "93 to 96",
+     "measured": 95.4,
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger"
+     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.148 mm to a dot. Scale: 126 mm over the rims of the pulley, read on RM915E 14-141 (picture A62387), good to about 1 percent"
     },
     {
      "what": "Gap to the pulley",
@@ -236,7 +236,7 @@
     "Inside"
    ],
    "fix": "",
-   "sign": "364520/2546391/-45682/-45682/3900/45683/45683/23900"
+   "sign": "415802/2786143/-47692/-47692/4072/47693/47693/24952"
   },
   {
    "id": "ac_washer",
@@ -257,7 +257,7 @@
     "All sizes"
    ],
    "fix": "",
-   "sign": "373/29303/-9000/-9000/0/9000/9000/280"
+   "sign": "424/31938/-9396/-9396/0/9396/9396/292"
   },
   {
    "id": "ac_rotor_ring",
@@ -272,18 +272,8 @@
   },
   {
    "id": "ac_rotor",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
-    {
-     "what": "Across",
-     "book": "about 126 over the rims",
-     "measured": 120.6,
-     "unit": "mm",
-     "class": "listing",
-     "ok": false,
-     "src": "RM915E 14-141, picture A62387, square on from the belt end: 125.6, scaled on the rim of the crankshaft pulley, 156.8 mm (itself scaled by the ribs on NCF209E EG-53); error about 1.5. The ribs drawn on RM915E 55-43 (E58517) ask for 129, error about 4. Sellers list 120.65 and 120 without saying where they measure; over the ribs instead of the rims 120.65 gives exactly 126",
-     "cls": "drawing"
-    },
     {
      "what": "Grooves",
      "book": 6,
@@ -295,12 +285,12 @@
     },
     {
      "what": "Width",
-     "book": "26 to 28.5",
-     "measured": 26.6,
+     "book": "27 to 29.8",
+     "measured": 27.8,
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger; RM915E 55-44, picture I30363 (square on, from below); 0.154 mm to a dot, from the pulley of 120.65 mm that sellers list"
+     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.148 mm to a dot. Scale: 126 mm over the rims of the pulley, read on RM915E 14-141 (picture A62387), good to about 1 percent"
     },
     {
      "what": "Small holes in the face",
@@ -319,14 +309,41 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Across, over the rims",
+     "book": "124.5 to 127",
+     "measured": 126.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-141, picture A62387, square on from the belt end. Three ways to set the scale (block holes, crankshaft pulley, both listed belts) give 124.5, 125.6 and 127.0"
+    },
+    {
+     "what": "Across, over the ribs",
+     "book": 120.65,
+     "measured": 120.7,
+     "unit": "mm",
+     "class": "listing",
+     "ok": true,
+     "src": "Seller’s listing (Four Seasons 77318 at finditparts.com, read as a search excerpt). It does not say where it was measured; Toyota’s view from above puts the ribs at 0.954 of the rims, which gives 120.2"
+    },
+    {
+     "what": "Rims against the rear cover, across",
+     "book": 1.265,
+     "measured": 1.24,
+     "unit": "times",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-151, picture A62388; compared inside the drawing, so no scale is needed"
     }
    ],
-   "shape": "Shape follows Toyota’s side views. The width over the rims is about 5 mm too small.",
+   "shape": "Follows Toyota’s side views, and is now 126 mm across the rims, as on Toyota’s own view from the belt end.",
    "eye": [
     "Inside"
    ],
-   "fix": "Take the listed 120.65 mm as the width over the ribs, not over the rims. The rims then measure 126 mm, as on Toyota’s own view from the belt end. Because every other size of this compressor was scaled from its pulley, all of it grows by 4.4 percent: the housing from 97.4 to 101.7 mm, the upper lugs from 80 to 83.3 mm apart and from 69.8 to 72.9 mm behind the belt.",
-   "sign": "1065362/5335565/-60300/-60300/-13300/60300/60300/13300"
+   "fix": "",
+   "sign": "1296202/5757942/-62960/-62960/-13885/62960/62960/13885"
   },
   {
    "id": "ac_rotor_bearing",
@@ -348,7 +365,7 @@
     "All sizes"
    ],
    "fix": "",
-   "sign": "5060/108970/-22100/-22100/0/22948/22100/1400"
+   "sign": "5758/118770/-23072/-23072/0/23958/23072/1462"
   },
   {
    "id": "ac_coil",
@@ -356,12 +373,12 @@
    "sizes": [
     {
      "what": "Across",
-     "book": "95 to 98",
-     "measured": 96.8,
+     "book": "99 to 102",
+     "measured": 101.1,
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger"
+     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.148 mm to a dot. Scale: 126 mm over the rims of the pulley, read on RM915E 14-141 (picture A62387), good to about 1 percent"
     }
    ],
    "shape": "Ring with a punched back plate and a pin, as drawn.",
@@ -370,7 +387,7 @@
     "Plug"
    ],
    "fix": "",
-   "sign": "946698/3521117/-48400/-48400/-19700/48400/61955/5800"
+   "sign": "1077796/3744483/-50530/-50530/-20567/50530/64681/6055"
   },
   {
    "id": "ac_elbow_bolt",
@@ -378,21 +395,21 @@
    "sizes": [
     {
      "what": "Distance between the two",
-     "book": "33 to 35",
-     "measured": 34.4,
+     "book": "34.5 to 36.5",
+     "measured": 35.9,
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger"
+     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.148 mm to a dot. Scale: 126 mm over the rims of the pulley, read on RM915E 14-141 (picture A62387), good to about 1 percent"
     },
     {
      "what": "How far to the front of the shaft",
-     "book": "29 (from above), 34 to 36 (exploded view)",
-     "measured": 36.2,
+     "book": "30 (from above), 35.5 to 37.5 (exploded view)",
+     "measured": 34.6,
      "unit": "mm",
      "class": "drawing",
      "ok": null,
-     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger; RM915E 55-41, exploded view I31774; viewing angle and scale worked out from the four ears, the nose and the screw hole, good to about 3 mm"
+     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.148 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger; RM915E 55-41, exploded view I31774; viewing angle and scale worked out from the four ears, the nose and the screw hole, good to about 3 mm"
     }
    ],
    "shape": "Two socket-head screws, as drawn. Toyota’s two views differ by about 6 mm on their place; the model agrees with one of them.",
@@ -404,42 +421,51 @@
   },
   {
    "id": "ac_elbow",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
-     "what": "Outline of the head against Toyota’s view",
-     "book": "",
-     "measured": "on the lines within about 3 mm",
+     "what": "Head, seen square on from above: tip of its stud, toward the front of the engine from the middle of the shaft",
+     "book": "48.2 +/-3",
+     "measured": 48.8,
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-41, exploded view I31774; viewing angle and scale worked out from the four ears, the nose and the screw hole, good to about 3 mm"
+     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.148 mm to a dot. Scale: 126 mm over the rims of the pulley, read on RM915E 14-141 (picture A62387), good to about 1 percent"
     },
     {
-     "what": "Head, seen square on from above: face and tip of its stud, toward the front of the engine from the middle of the shaft",
-     "book": "24 and 46 (+/-3)",
-     "measured": "24.4 and 46.8",
+     "what": "Head on Toyota’s exploded view, where the elbow sits on the compressor",
+     "book": "on the drawn lines, +/-4",
+     "measured": "10 to 12 too far to the left, 3 to 4 too high",
      "unit": "mm",
      "class": "drawing",
-     "ok": true,
-     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list"
+     "ok": false,
+     "src": "RM915E 55-41, picture I31774, at an angle; laid over the finished model by its four ears, nose and screw hole, good to about 4 mm"
     },
     {
-     "what": "Shared with the alternator above",
+     "what": "Height of the head on two pictures of the fitted compressor",
+     "book": "20 +/-10 and 27 +/-15 lower",
+     "measured": "too high on both",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 55-47, picture I31562, and 14-151, picture A62388, both at an angle, the first in perspective: rough"
+    },
+    {
+     "what": "Shares metal with the rear cover of the alternator",
      "book": 0,
-     "measured": "228 with the rear cover; its stud and nut place another 48 with the cover and 56 with a cover bolt",
+     "measured": "250, and the stud on it another 104",
      "unit": "cubic mm",
      "class": "derived",
-     "ok": null,
+     "ok": false,
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Flange, pipe and the long sloping head have Toyota’s shape, and the head now stands where the picture from above shows it. It still cuts into the rear cover of the alternator; that stays open until a photo of the engine settles it.",
+   "shape": "Flange, pipe and the long sloping head have Toyota’s shape. The head stands too high and too far toward the belts, so it cuts into the rear cover of the alternator.",
    "eye": [
     "Inside"
    ],
-   "fix": "",
-   "sign": "378556/1445448/-15223/51032/-164728/44487/138325/-87809"
+   "fix": "Lower the head by about 10 mm and move it 4 mm to the front and 5 mm toward the gearbox; its stud goes with it. Toyota’s pictures put it 3 to 11 mm lower, best guess 7. In the steps tried, 10 is the least that clears, and only with the alternator 6 mm further from the crankshaft (see its belt): then 1.5 mm is left between the two. Now they stand in each other. A photo of the van between hose elbow and alternator, with a ruler, should decide the final place.",
+   "sign": "430570/1574458/-15892/53277/-171976/46444/144411/-91672"
   },
   {
    "id": "ac_elbow_oring",
@@ -460,7 +486,7 @@
     "Size"
    ],
    "fix": "",
-   "sign": "1561/34051/-10150/-10150/-200/10150/10150/1700"
+   "sign": "1776/37113/-10597/-10597/-209/10597/10597/1775"
   },
   {
    "id": "ac_port_stud",
@@ -468,8 +494,8 @@
    "sizes": [
     {
      "what": "Length outside, with the smooth nose",
-     "book": "20 to 26",
-     "measured": 23.4,
+     "book": "21 to 27",
+     "measured": 24.0,
      "unit": "mm",
      "class": "drawing",
      "ok": true,
@@ -477,20 +503,20 @@
     },
     {
      "what": "Place on the pressure port",
-     "book": "16 to 22 mm below the opening",
+     "book": "17 to 23 mm below the opening",
      "measured": "below the opening",
      "unit": "",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-41, exploded view I31774; viewing angle and scale worked out from the four ears, the nose and the screw hole, good to about 3 mm; RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger"
+     "src": "RM915E 55-41, exploded view I31774; viewing angle and scale worked out from the four ears, the nose and the screw hole, good to about 3 mm; RM915E 55-43, picture E58517 (square on, from above); 0.148 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger"
     }
    ],
-   "shape": "Two studs with a smooth nose, as drawn. The one on the elbow stands with the elbow’s head, see there.",
+   "shape": "Two studs with a smooth nose, as drawn. The one on the elbow stands with the elbow’s head and moves with it, see there.",
    "eye": [
     "Thread"
    ],
    "fix": "",
-   "sign": "6588/77387/-3011/-3011/-8403/3008/3013/23002"
+   "sign": "6809/80116/-3011/-3011/-8403/3008/3013/24002"
   },
   {
    "id": "ac_relief",
@@ -498,12 +524,12 @@
    "sizes": [
     {
      "what": "Hexagon across the flats",
-     "book": "13.3 to 14",
+     "book": "13.9 to 14.6",
      "measured": 14.0,
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-44, picture I30363 (square on, from below); 0.154 mm to a dot, from the pulley of 120.65 mm that sellers list"
+     "src": "RM915E 55-44, picture I30363 (square on, from below); 0.160 mm to a dot. Scale: 126 mm over the rims of the pulley, read on RM915E 14-141 (picture A62387), good to about 1 percent"
     },
     {
      "what": "Place, seen from below",
@@ -512,7 +538,7 @@
      "unit": "",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-44, picture I30363 (square on, from below); 0.154 mm to a dot, from the pulley of 120.65 mm that sellers list"
+     "src": "RM915E 55-44, picture I30363 (square on, from below); 0.160 mm to a dot. Scale: 126 mm over the rims of the pulley, read on RM915E 14-141 (picture A62387), good to about 1 percent"
     },
     {
      "what": "Clear of the lower rear housing bolt",
@@ -541,7 +567,7 @@
     "All sizes"
    ],
    "fix": "",
-   "sign": "1775/50764/-13300/-13300/0/12483/13300/1000"
+   "sign": "2019/55329/-13885/-13885/0/13032/13885/1044"
   },
   {
    "id": "ac_seal",
@@ -552,7 +578,7 @@
     "All sizes"
    ],
    "fix": "",
-   "sign": "20525/256712/-12394/-12394/-9900/12394/12394/-2000"
+   "sign": "23912/284787/-12946/-12946/-10336/12946/12946/-2088"
   },
   {
    "id": "ac_through_bolt",
@@ -569,12 +595,12 @@
     },
     {
      "what": "Hexagon across the flats",
-     "book": "8 to 10",
+     "book": "8.4 to 10.4",
      "measured": 10.0,
      "unit": "mm",
      "class": "drawing",
-     "ok": null,
-     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger; RM915E 55-41, exploded view I31774; viewing angle and scale worked out from the four ears, the nose and the screw hole, good to about 3 mm"
+     "ok": true,
+     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.148 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger; RM915E 55-41, exploded view I31774; viewing angle and scale worked out from the four ears, the nose and the screw hole, good to about 3 mm"
     },
     {
      "what": "Place of the heads",
@@ -591,7 +617,7 @@
     "Thread and length"
    ],
    "fix": "",
-   "sign": "39957/306641/-7098/-7100/-127003/7100/7100/6200"
+   "sign": "41335/316003/-7098/-7100/-132003/7100/7100/6200"
   },
   {
    "id": "ac_rear_housing",
@@ -599,30 +625,39 @@
    "sizes": [
     {
      "what": "Across",
-     "book": "96 to 98",
-     "measured": 97.4,
+     "book": "100 to 102.3",
+     "measured": 101.7,
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger; RM915E 55-44, picture I30363 (square on, from below); 0.154 mm to a dot, from the pulley of 120.65 mm that sellers list"
+     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.148 mm to a dot. Scale: 126 mm over the rims of the pulley, read on RM915E 14-141 (picture A62387), good to about 1 percent"
     },
     {
      "what": "Rear end, from the middle of the belt",
-     "book": "158 to 160",
-     "measured": 159.5,
+     "book": "165 to 167",
+     "measured": 166.5,
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger"
+     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.148 mm to a dot. Scale: 126 mm over the rims of the pulley, read on RM915E 14-141 (picture A62387), good to about 1 percent"
     },
     {
      "what": "Ears: from ear to ear, above and below",
-     "book": "79 to 81 and 74 to 76",
-     "measured": "79.8 and 75.0",
+     "book": "82.5 to 84.5 and 77 to 79.5",
+     "measured": "83.3 and 78.3",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger; RM915E 55-44, picture I30363 (square on, from below); 0.154 mm to a dot, from the pulley of 120.65 mm that sellers list"
+     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.148 mm to a dot. Scale: 126 mm over the rims of the pulley, read on RM915E 14-141 (picture A62387), good to about 1 percent"
+    },
+    {
+     "what": "Lower ears on Toyota’s exploded view",
+     "book": "on the drawn lines, +/-4",
+     "measured": "within 2 to 3",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 55-41, picture I31774, at an angle; laid over the finished model by its four ears, nose and screw hole, good to about 4 mm"
     }
    ],
    "shape": "Outside, window and ears follow Toyota’s views.",
@@ -630,7 +665,7 @@
     "Inside"
    ],
    "fix": "",
-   "sign": "1185802/4373442/-48701/-70000/-163785/48702/64000/-133693"
+   "sign": "1320838/4688493/-50843/-69113/-170992/50848/66816/-139576"
   },
   {
    "id": "ac_housing_oring",
@@ -641,7 +676,7 @@
     "All sizes"
    ],
    "fix": "",
-   "sign": "6255/155303/-47650/-47650/42/47650/47650/1658"
+   "sign": "7128/169006/-49747/-49747/43/49747/49747/1731"
   },
   {
    "id": "ac_valve_gasket",
@@ -652,7 +687,7 @@
     "All sizes"
    ],
    "fix": "",
-   "sign": "17968/944202/-48400/-48400/2200/48400/48400/2600"
+   "sign": "20446/1029115/-50530/-50530/2297/50530/50530/2714"
   },
   {
    "id": "ac_discharge_reed",
@@ -663,7 +698,7 @@
     "All sizes"
    ],
    "fix": "",
-   "sign": "18788/1283192/-48400/-48400/1900/48400/48400/2200"
+   "sign": "21379/1398597/-50530/-50530/1984/50530/50530/2297"
   },
   {
    "id": "ac_valve_plate",
@@ -674,7 +709,7 @@
     "All sizes"
    ],
    "fix": "",
-   "sign": "100903/1389534/-48402/-48402/300/48402/48402/1900"
+   "sign": "114768/1516583/-50525/-50525/313/50525/50525/1984"
   },
   {
    "id": "ac_suction_reed",
@@ -685,7 +720,7 @@
     "All sizes"
    ],
    "fix": "",
-   "sign": "19039/1303715/-48400/-48400/0/48400/48400/300"
+   "sign": "21664/1420966/-50530/-50530/0/50530/50530/313"
   },
   {
    "id": "ac_needle",
@@ -704,12 +739,12 @@
    "sizes": [
     {
      "what": "Across",
-     "book": "96 to 98",
-     "measured": 97.4,
+     "book": "100 to 102.3",
+     "measured": 101.7,
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger; RM915E 55-44, picture I30363 (square on, from below); 0.154 mm to a dot, from the pulley of 120.65 mm that sellers list"
+     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.148 mm to a dot. Scale: 126 mm over the rims of the pulley, read on RM915E 14-141 (picture A62387), good to about 1 percent"
     },
     {
      "what": "Pressure port: opening and stud",
@@ -718,7 +753,7 @@
      "unit": "",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-41, exploded view I31774; viewing angle and scale worked out from the four ears, the nose and the screw hole, good to about 3 mm; RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger"
+     "src": "RM915E 55-41, exploded view I31774; viewing angle and scale worked out from the four ears, the nose and the screw hole, good to about 3 mm; RM915E 55-43, picture E58517 (square on, from above); 0.148 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger"
     },
     {
      "what": "Direction the pressure port faces, above the level",
@@ -731,12 +766,12 @@
     },
     {
      "what": "Raised block on top, height over the shaft",
-     "book": "65 to 70",
-     "measured": 67.0,
+     "book": "68 to 73",
+     "measured": 70.0,
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-41, exploded view I31774; viewing angle and scale worked out from the four ears, the nose and the screw hole, good to about 3 mm; RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger"
+     "src": "RM915E 55-41, exploded view I31774; viewing angle and scale worked out from the four ears, the nose and the screw hole, good to about 3 mm; RM915E 55-43, picture E58517 (square on, from above); 0.148 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger"
     }
    ],
    "shape": "Length, thickness, both port faces and the raised block on top follow Toyota’s views.",
@@ -745,7 +780,7 @@
     "Ribs"
    ],
    "fix": "",
-   "sign": "1470251/5470666/-48701/-56501/-135001/56907/67000/-88949"
+   "sign": "1801916/5951161/-50844/-58987/-140942/59410/69948/-92863"
   },
   {
    "id": "ac_block_oring",
@@ -756,7 +791,7 @@
     "All sizes"
    ],
    "fix": "",
-   "sign": "6255/155303/-47650/-47650/42/47650/47650/1658"
+   "sign": "7128/169006/-49747/-49747/43/49747/49747/1731"
   },
   {
    "id": "ac_thrust",
@@ -797,7 +832,7 @@
     "All sizes"
    ],
    "fix": "",
-   "sign": "416593/930445/-15930/-15930/-34650/15930/15930/34650"
+   "sign": "448630/970857/-15930/-15930/-36676/15930/15930/36676"
   },
   {
    "id": "ac_shoe",
@@ -817,7 +852,7 @@
     {
      "what": "Slant",
      "book": "",
-     "measured": 20.4,
+     "measured": 19.6,
      "unit": "degrees",
      "class": "derived",
      "ok": null,
@@ -829,7 +864,7 @@
     "All sizes"
    ],
    "fix": "",
-   "sign": "493862/1349403/-36438/-37200/-17471/36438/37200/17471"
+   "sign": "550509/1467617/-38097/-38837/-17559/38097/38837/17559"
   },
   {
    "id": "ac_shaft",
@@ -840,7 +875,7 @@
     "All sizes"
    ],
    "fix": "",
-   "sign": "218547/740494/-7000/-7000/-134000/7000/7000/15000"
+   "sign": "228325/769885/-7000/-7000/-139896/7000/7000/15660"
   },
   {
    "id": "ac_front_cylinder",
@@ -848,21 +883,30 @@
    "sizes": [
     {
      "what": "Across",
-     "book": "96 to 98",
-     "measured": 98.0,
+     "book": "100 to 102.3",
+     "measured": 102.3,
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger; RM915E 55-44, picture I30363 (square on, from below); 0.154 mm to a dot, from the pulley of 120.65 mm that sellers list"
+     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.148 mm to a dot. Scale: 126 mm over the rims of the pulley, read on RM915E 14-141 (picture A62387), good to about 1 percent"
     },
     {
-     "what": "Front edge of the lower ear, from the middle of the belt",
-     "book": "57.15 (listing), 58 to 60 (drawing)",
-     "measured": 58.3,
+     "what": "Lower ears on Toyota’s exploded view",
+     "book": "on the drawn lines, +/-4",
+     "measured": "within 2 to 3",
      "unit": "mm",
-     "class": "listing",
+     "class": "drawing",
      "ok": true,
-     "src": "Seller’s listing, not found again by the inspector; RM915E 55-44, picture I30363 (square on, from below); 0.154 mm to a dot, from the pulley of 120.65 mm that sellers list"
+     "src": "RM915E 55-41, picture I31774, at an angle; laid over the finished model by its four ears, nose and screw hole, good to about 4 mm"
+    },
+    {
+     "what": "Front face of the lower ear, from the middle of the belt",
+     "book": "61.1 (drawing); 57.15 (listing)",
+     "measured": 60.9,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 55-44, picture I30363 (square on, from below); 0.160 mm to a dot. Scale: 126 mm over the rims of the pulley, read on RM915E 14-141 (picture A62387), good to about 1 percent. The listing (Four Seasons 78318, search excerpt) calls it “clutch to mounting flange” and does not say between which faces. 57.15 at this place would need a pulley of about 118 mm, against the front view and both belts"
     }
    ],
    "shape": "Outside and ears follow Toyota’s views.",
@@ -870,7 +914,7 @@
     "Inside"
    ],
    "fix": "",
-   "sign": "1376318/5453867/-49007/-70000/-88951/49001/64000/-42898"
+   "sign": "1653751/5877771/-51163/-69113/-92865/51161/66816/-44786"
   },
   {
    "id": "ac_front_housing",
@@ -878,17 +922,17 @@
    "sizes": [
     {
      "what": "Front face, from the middle of the belt",
-     "book": "19.5 to 20.5",
-     "measured": 20.0,
+     "book": "20.4 to 21.4",
+     "measured": 20.9,
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.142 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger"
+     "src": "RM915E 55-43, picture E58517 (square on, from above); 0.148 mm to a dot. Scale: 126 mm over the rims of the pulley, read on RM915E 14-141 (picture A62387), good to about 1 percent"
     },
     {
      "what": "Nose, across",
-     "book": "26 (55-41) or 39 (55-44)",
-     "measured": 35.4,
+     "book": "27 (55-41) or 41 (55-44)",
+     "measured": 35.0,
      "unit": "mm",
      "class": "drawing",
      "ok": null,
@@ -909,7 +953,7 @@
     "Inside"
    ],
    "fix": "",
-   "sign": "1091966/3914364/-49011/-49001/-40301/49003/49005/12500"
+   "sign": "1224074/4255108/-51157/-51157/-42074/51159/51162/13050"
   }
  ],
  "steps": [
@@ -918,15 +962,12 @@
   "The compressor works in the model: turned by hand through a whole turn, pistons, disc, cylinders and valve sheets never touch where they should not.",
   "Small difference: Toyota plugs the coil in before the pulley goes on (55-45), the model at the end."
  ],
- "book_errors": [
-  "The pulley of 120.65 mm, on which the whole scale rests, now stands in the book as a seller’s listing. The other one, 57.15 mm from the belt to the ear, is still only in the notes of the model."
- ],
+ "book_errors": [],
  "open": [
   "WHICH COMPRESSOR. The drawings show the one of the 2002 Camry with this engine. Listings give a Denso 10PA17C for this van. The label on the real one settles it.",
-  "ELBOW AGAINST ALTERNATOR. The head of the suction elbow and its stud reach into the rear cover of the alternator and one of its bolts, about 330 cubic mm in all. Both stand where Toyota’s pictures put them. Toyota gives no length for the alternator. A photo between the two from the front, with a ruler, settles it.",
-  "DO THE LOWER BOLTS GO INTO THE OIL PAN? Not decided by the pages. For the bracket: it has four holes for the compressor and only two bolts of its own, at the top (RM915E 17-14); the lower bolts, as drawn on 55-47, are about 80 mm long and reach only about 21 mm behind the ears, little more than the thread needs. For the pan: it has two tapped bosses about as far apart as the ears, right behind them, and Toyota names no other part for them. Against the pan: the bosses lie 22 mm lower and 10 to 12 mm nearer the transaxle, and their height, worked out again from Toyota’s picture of the 3.3 pan, agrees with the model to about 2 mm, with an error of up to 8 mm. A photo from below of the lower bolts settles it.",
-  "Place on the engine: 198 mm from the crankshaft in the model, 190 to 198 mm on Toyota’s front view (picture A62387). It stands upright with the engine; the bracket for the adjusting bar fits that within about 9 mm.",
-  "SCALE. No Toyota size is printed. The listed 120.65 mm was used over the rims; Toyota’s view from the belt end speaks for the ribs (see the pulley). A caliper on the pulley, once over the rims and once over the ribs, settles it.",
-  "PLACE ALONG THE ENGINE. The belt settles it: the grooves of the crankshaft pulley, the alternator and the compressor lie in one line within 0.2 mm, so the pulley must stay. Moving the compressor 12 to 20 mm would put the belt 3 to 6 ribs off. With the compressor drawn 4.4 percent larger, its upper lugs reach 3 to 6 mm further toward the gearbox and both bolts of the bracket stand between them, as in all three pictures. The remaining 8 to 16 mm lie in the pictures, which are drawn at an angle: they show the two block bolts 36 mm apart that are really 42.5 apart."
+  "SUCTION ELBOW. Its place comes from slanted pictures of the Camry. A photo between alternator and hose elbow from the front, with a ruler, settles it for the van.",
+  "SCALE. No Toyota size is printed. The rims of the pulley measure 124.5 to 127 mm on Toyota’s view from the belt end. A caliper over the rims and over the ribs settles it, and with it the size of the whole compressor.",
+  "DO THE LOWER BOLTS GO INTO THE OIL PAN? In the model they end in the bracket. The pages do not decide it. A photo from below of the lower bolts settles it.",
+  "PLACE ON THE ENGINE: 198 mm from the crankshaft in the model, 196 to 200 mm on Toyota’s front view. Along the engine the belt settles it: all three pulleys lie in one line within 0.2 mm."
  ]
 }

@@ -164,19 +164,20 @@
     {
      "what": "Track of the belt, across",
      "book": "60 (listing); 55 to 58.5 (three views of Toyota); 56.4 (whole teeth on the timing belt)",
-     "measured": 60.0,
+     "measured": 56.3,
      "unit": "mm",
      "class": "listing",
-     "ok": null,
-     "src": "Aftermarket listing for the pump that replaces Toyota 16100-29085. Toyota: RM917E 14-26 (A52833) gives 55.4 and NCF209E EG-57 gives 58.5, scaled on the two camshafts, 421.7 mm apart; RM917E 14-28 (A05052) gives 54.6, scaled on the camshaft pulley; error about 1.5. RM915E 16-33 (A36739) gives 62.8 with an error of 3. The teeth: between the crankshaft mark and the front camshaft mark the belt must have 82 whole teeth; with 60 it has 82.4"
+     "ok": true,
+     "src": "RM917E 14-26 (A52833), 14-28, NCF209E EG-57: 54.6 to 58.5; the belt’s whole teeth ask for 56.4 (RM917E 14-27). An aftermarket listing says 60, perhaps over the edge",
+     "cls": "drawing"
     },
     {
      "what": "Edge, across",
-     "book": "56 to 72",
-     "measured": 72.0,
+     "book": "3 to 18 percent wider than the track, so 58 to 66",
+     "measured": 61.0,
      "unit": "mm",
      "class": "drawing",
-     "ok": null,
+     "ok": true,
      "src": "RM915E 16-33 (A36739) shows the edge 18 percent wider than the track, RM917E 16-1 (P12487) 3 percent, RM1088E 14-10 (A05077) none. In both square front views of the 3.0 liter engine nothing wider than 55 to 56 mm is drawn, so the edge cannot be much wider than 60 to 62"
     },
     {
@@ -198,13 +199,13 @@
      "src": "RM915E 16-33 (A36739), RM917E 16-1 (P12487) and 14-2 (A05052). Scale: from the pulley’s own rim, so only the proportion is used. Error about 4"
     }
    ],
-   "shape": "Smooth drum with an edge at its outer end, closed by a face that bulges forward to the hub, as Toyota draws it. Track and edge are most likely too wide: the evidence speaks for a track of about 56.4 mm and an edge of 60 to 62. The listed 60 mm may have been measured over the edge.",
+   "shape": "Smooth drum with an edge at its outer end, closed by a face that bulges forward to the hub, as Toyota draws it. With this track the timing belt has whole teeth between its marks.",
    "eye": [
     "Curve of the front face",
     "Thickness of the sheet"
    ],
    "fix": "",
-   "sign": "311461/2295495/-36000/-36000/27200/36000/36000/77600"
+   "sign": "271530/1987352/-30500/-30500/27200/30500/30500/77600"
   },
   {
    "id": "pump_bolt",
@@ -360,7 +361,7 @@
     "Shape inside"
    ],
    "fix": "",
-   "sign": "2678835/10720611/-31985/-289000/196/57500/166359/96841"
+   "sign": "2677896/10749994/-31985/-289000/196/57500/166359/96841"
   },
   {
    "id": "inlet_housing_bolt",
@@ -392,6 +393,15 @@
      "class": "toyota",
      "ok": true,
      "src": "RM917E 14-16"
+    },
+    {
+     "what": "Thread against the block and the pump body",
+     "book": "in step",
+     "measured": "in step, nothing cut",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Eight bolts, in the numbered order of the page.",
@@ -400,7 +410,7 @@
     "Hexagon"
    ],
    "fix": "",
-   "sign": "10879/97794/-7100/-7100/-20000/7100/7100/6200"
+   "sign": "10665/95117/-7100/-7100/-19000/7100/7100/6200"
   },
   {
    "id": "inlet_housing_nut",
@@ -605,7 +615,7 @@
     "Length of the socket"
    ],
    "fix": "",
-   "sign": "712179/3164376/-59652/-51991/-7/44462/36362/82145"
+   "sign": "711862/3165734/-59652/-51991/-7/44462/36362/82145"
   },
   {
    "id": "inlet_part",
@@ -616,7 +626,7 @@
     "Whole piece"
    ],
    "fix": "",
-   "sign": "18702/118214/-7000/-8083/-9400/7000/8083/16200"
+   "sign": "18693/118799/-7000/-8083/-9400/7000/8083/16200"
   },
   {
    "id": "water_inlet_stud",
@@ -772,7 +782,7 @@
      "src": "RM915E 16-35 and 03-22"
     }
    ],
-   "shape": "Holds the bracket to the front cylinder head, as Toyota says. Bracket and bolt fit NCF209E EG-60. The lug on the head that it meets is by eye; that lug is being changed and gets tested with the head.",
+   "shape": "Holds the bracket to the front cylinder head, as Toyota says. Bracket and bolt fit NCF209E EG-60, and the lug on the head stands where that picture shows it, within its error. Full thread in the lug.",
    "eye": [
     "Length",
     "Hexagon",
@@ -840,7 +850,7 @@
     "What post and tab hold"
    ],
    "fix": "",
-   "sign": "1624867/8339480/-97102/-37725/-61214/104143/42520/114011"
+   "sign": "1624325/8341684/-97102/-37725/-61214/104143/42520/114011"
   },
   {
    "id": "bypass_pipe",
@@ -1030,6 +1040,15 @@
      "class": "drawing",
      "ok": null,
      "src": "RM915E 14-154 (picture A60469) and 14-203 (picture P20049), two slanted views. Scale: from the bolt holes, whose places come from RM917E 14-43. Error about 20"
+    },
+    {
+     "what": "Screws in without cutting its hole",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Upright in the water outlet with a square plug on top, as drawn. Toyota prints 20 N·m only for its four-cylinder engines, so the model is right to name no torque.",
@@ -1038,7 +1057,7 @@
     "Thread"
    ],
    "fix": "",
-   "sign": "62988/370711/-9800/-10970/-24000/9800/10970/26800"
+   "sign": "62750/374161/-9800/-10970/-24000/9800/10970/26800"
   },
   {
    "id": "radiator_cap",
@@ -1058,15 +1077,13 @@
   "Sealant: a bead of 3 to 5 mm, parts together within 3 minutes, no coolant for 2 hours. The model says the same.",
   "Toyota tightens the water outlet twice: once with the outlet, once more after the intake manifold. The model says the same."
  ],
- "book_errors": [
-  "The book gives the pump pulley as 56 mm (RM917E 14-2). The parts listing says 60 and RM915E 16-33 gives about 63. The model uses 60.",
-  "RM915E 16-35 says bolts for the water inlet, its picture shows nuts on studs. The model follows the picture."
- ],
+ "book_errors": [],
  "open": [
-  "Pump pulley: a photo from the belt end with the covers off, or a caliper on a spare pump: belt track, edge, and how far the hub stands in front.",
+  "Pump pulley: a photo from the belt end with the covers off, or a caliper on a spare pump, confirms track and edge.",
   "Inlet pipe: its width at the hose end, with a caliper.",
   "Water outlet: a photo from the front with a ruler, showing cap, hose neck and sensor.",
   "What the hexagon with a post on the water inlet is.",
-  "To settle it in the van’s own manual (RM954U): Volume 2, Cooling, “Water pump” and “Thermostat”, and Engine Mechanical, “Cylinder head” (components pictures with the water outlet and the inlet pipe)."
+  "To settle it in the van’s own manual (RM954U): Volume 2, Cooling, “Water pump” and “Thermostat”, and Engine Mechanical, “Cylinder head” (components pictures with the water outlet and the inlet pipe).",
+  "Toyota’s text (RM915E 16-35) says bolts for the water inlet, its picture shows nuts on studs. The model follows the picture; the van shows which it has."
  ]
 }

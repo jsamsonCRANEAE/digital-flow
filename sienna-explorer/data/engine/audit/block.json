@@ -176,6 +176,15 @@
      "class": "derived",
      "ok": null,
      "src": "Fit only: model part against model part, no outside scale. Drain cocks, oil plugs and the oil filter’s thread are left out: they are meant to open into the coolant or the oil"
+    },
+    {
+     "what": "Outer edge of the rear bank’s deck, across the bank from the bores’ line",
+     "book": "72 +/-3; at the three oil drains 82 +/-3",
+     "measured": "74; 85",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-61 and 14-62, NCF209E EG-51; scale from the printed cylinder spacing, 105.5 mm"
     }
    ],
    "shape": "The outside follows Toyota’s front, rear, left, right, top and bottom views (RM917E 14-13, 14-61, 14-62): outline, pockets, bosses and holes lie on the drawn lines within 1 to 3 mm. The three stubby lugs, the threaded boss in the front pocket and the kidney-shaped opening at the back, missing at the first inspection, are there. All five faults of the first inspection are gone. The way of oil and coolant inside works, but only its course is Toyota’s (NCF209E EG-58); how wide the passages are and where exactly they run is by eye.",
@@ -185,7 +194,7 @@
     "Everything inside: water space, oil passages"
    ],
    "fix": "",
-   "sign": "98106096/180117234/-184020/19991/-70008/185418/399012/227400"
+   "sign": "98469257/180008250/-184236/19990/-70009/184223/399014/227400"
   },
   {
    "id": "liner",
@@ -793,7 +802,7 @@
   },
   {
    "id": "knock_sensor",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Number",
@@ -821,6 +830,15 @@
      "class": "toyota",
      "ok": true,
      "src": "RM915E 14-155 (2002 Camry)"
+    },
+    {
+     "what": "Hexagon against the block",
+     "book": "free",
+     "measured": "corners cut in by up to 1.4",
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Screw-in type with a hexagon and a plug at the side, as in the Camry manual. The van’s type is not confirmed.",
@@ -828,7 +846,7 @@
     "Whole size",
     "That the van has this type"
    ],
-   "fix": "",
+   "fix": "Give the block a flat round seat of at least 32 mm across for each knock sensor (or make the sensor’s hexagon smaller). As drawn, the corners of the hexagon stand up to 1.4 mm deep in the wall of the block, at three places each.",
    "sign": "168735/531997/-13500/-15588/-14000/26913/15588/26800"
   },
   {
@@ -1216,6 +1234,99 @@
    "eye": [],
    "fix": "",
    "sign": "16720/81641/-5000/-5000/-11000/5000/5000/11000"
+  },
+  {
+   "id": "coolant_cover",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Covers the opening all round and seals on the gasket",
+     "book": "all round",
+     "measured": "all round",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Closes the square opening on the right side of the block, with coolant behind it. A plain cover is an assumption: the Camry has the exhaust gas cooler No. 1 here, and no page shows what this van has.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "405422/1943073/-55188/-51188/800/50400/50388/6400"
+  },
+  {
+   "id": "coolant_cover_gasket",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Follows the face on the block. A square gasket at this place is Toyota’s for the Camry.",
+   "eye": [
+    "Thickness"
+   ],
+   "fix": "",
+   "sign": "27442/746143/-55388/-51388/0/50400/50588/800"
+  },
+  {
+   "id": "coolant_cover_nut",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 9.0,
+     "measured": 9,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-155 and 14-166, the 2002 Camry’s exhaust gas cooler at this place"
+    },
+    {
+     "what": "Number",
+     "book": 2,
+     "measured": 2,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-155; studs and holes on RM917E 14-61"
+    }
+   ],
+   "shape": "Two nuts on the two studs.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "4431/58706/-7100/-7100/0/7100/7100/5400"
+  },
+  {
+   "id": "coolant_cover_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": 9.0,
+     "measured": 9,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-155 and 14-166, the 2002 Camry’s exhaust gas cooler at this place"
+    },
+    {
+     "what": "Number",
+     "book": 2,
+     "measured": 2,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-155; studs and holes on RM917E 14-61"
+    }
+   ],
+   "shape": "Two bolts in the two threaded holes that Toyota’s side views show.",
+   "eye": [
+    "Size",
+    "Length"
+   ],
+   "fix": "",
+   "sign": "9990/90697/-7100/-7100/-16000/7100/7100/6200"
   }
  ],
  "steps": [
@@ -1223,11 +1334,9 @@
   "Torques for the studs are printed for the 3.3-liter engine only (RM1088E 14-75): M10 21, M8 front 15, M6 front 6.0, M8 left 7.0, M6 on the tray 4.0 N·m. They could be added with that remark.",
   "Tried: the crank turns a full turn with no shared metal, at least 0.75 mm from the bearing walls, 0.45 from the caps, 4.4 from the cap bolts. The rods swing through a full turn and stay 2.3 mm from the block and 7.9 mm from the liners."
  ],
- "book_errors": [
-  "Front studs M10: the book says 4, the model has 3 studs and one bolt. Toyota’s own pages disagree here; the book should name both counts."
- ],
+ "book_errors": [],
  "open": [
-  "A PART IS MISSING. The square opening in the right side of the block (seen from the driver’s seat: toward the firewall, on the gearbox side) stands open in the model, and coolant is right behind it: a real engine would run dry. Toyota’s Camry page for this engine closes it with the exhaust gas cooler No. 1, a gasket, 2 nuts and bolts, 9.0 N·m (RM915E 14-155 and 14-156). Whether this van has that cooler or a plain cover is not known: a photo from below, behind the rear exhaust manifold, settles it. Until then a plain cover, named as an assumption, would be better than an open hole.",
+  "What closes the square opening on the right side of the block (seen from the driver’s seat: toward the firewall, on the gearbox side). The model has a plain cover as an assumption; the Camry has the exhaust gas cooler No. 1 there (RM915E 14-155). A photo from below, behind the rear exhaust manifold, settles it.",
   "Exact places and widths of the oil and coolant passages. Toyota’s picture on NCF209E EG-58 shows the course of the oil only; the rest needs a block that is cut open or the core drawing.",
   "Type of the knock sensors: visible in the V under the intake once it is off.",
   "Thread and length of the cap bolts and side bolts: a caliper on one of each.",

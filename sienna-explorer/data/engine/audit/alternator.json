@@ -192,7 +192,7 @@
     "Ear hole sizes"
    ],
    "fix": "",
-   "sign": "2026286/8800983/-94732/-83514/47999/76928/67035/114900"
+   "sign": "2026025/8819527/-94732/-83514/47999/76928/67035/114900"
   },
   {
    "id": "alt_stud",
@@ -236,13 +236,23 @@
   {
    "id": "alt_bearing_front",
    "verdict": "unconfirmed",
-   "sizes": [],
+   "sizes": [
+    {
+     "what": "Rings and shields",
+     "book": "turn free of each other",
+     "measured": "0.25 apart",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale. The balls inside are not modeled"
+    }
+   ],
    "shape": "Sealed ball bearing in the front half.",
    "eye": [
     "Whole piece: Toyota prints no size and shows it only small or not at all"
    ],
    "fix": "",
-   "sign": "79717/772771/-21000/-21000/-6000/21000/21000/6000"
+   "sign": "79658/772704/-21000/-21000/-6000/21000/21000/6000"
   },
   {
    "id": "alt_retainer",
@@ -258,7 +268,17 @@
   {
    "id": "alt_retainer_screw",
    "verdict": "unconfirmed",
-   "sizes": [],
+   "sizes": [
+    {
+     "what": "Thread in its hole",
+     "book": "in step",
+     "measured": "in step",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
    "shape": "Four, as the four screw ends on RM917E 19-7.",
    "eye": [
     "Whole piece: Toyota prints no size and shows it only small or not at all"
@@ -333,7 +353,7 @@
     "The grooves for the two leads"
    ],
    "fix": "",
-   "sign": "333344/1114199/-16800/-16800/-12500/16800/16800/151031"
+   "sign": "334967/1117072/-16800/-16800/-12500/16800/16800/151000"
   },
   {
    "id": "alt_pole",
@@ -433,13 +453,23 @@
   {
    "id": "alt_bearing_rear",
    "verdict": "unconfirmed",
-   "sizes": [],
+   "sizes": [
+    {
+     "what": "Rings and shields",
+     "book": "turn free of each other",
+     "measured": "0.20 apart",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale. The balls inside are not modeled"
+    }
+   ],
    "shape": "Small bearing behind the rotor, as drawn on RM917E 19-10.",
    "eye": [
     "Whole piece: Toyota prints no size and shows it only small or not at all"
    ],
    "fix": "",
-   "sign": "50520/569967/-17500/-17500/-5500/17500/17500/5500"
+   "sign": "50490/569919/-17500/-17500/-5500/17500/17500/5500"
   },
   {
    "id": "alt_slip",
@@ -546,7 +576,7 @@
     "Windows, posts, wall thickness"
    ],
    "fix": "",
-   "sign": "1252633/6343339/-94451/-66995/-10136/67058/72862/69012"
+   "sign": "1252189/6368683/-94451/-66995/-10136/67058/72862/69012"
   },
   {
    "id": "alt_bush",
@@ -732,7 +762,7 @@
     "Shape and size"
    ],
    "fix": "",
-   "sign": "119001/1167359/-53186/-55262/-2800/51279/32537/11100"
+   "sign": "118853/1166664/-53186/-55262/-2800/51279/32537/11100"
   },
   {
    "id": "alt_rect_pos",
@@ -803,6 +833,15 @@
      "class": "drawing",
      "ok": true,
      "src": "RM917E 19-7"
+    },
+    {
+     "what": "Head above its seat",
+     "book": 0,
+     "measured": "0.2 to 0.3",
+     "unit": "mm",
+     "class": "derived",
+     "ok": null,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Small screw.",
@@ -841,7 +880,7 @@
     "The three brass terminals and where they lead"
    ],
    "fix": "",
-   "sign": "260878/1375581/-19200/-9130/-14500/51063/74427/11001"
+   "sign": "260801/1373309/-19200/-9130/-14500/51063/74427/11001"
   },
   {
    "id": "alt_reg_screw",
@@ -864,6 +903,15 @@
      "class": "toyota",
      "ok": true,
      "src": "RM917E 19-11"
+    },
+    {
+     "what": "Thread in its hole",
+     "book": "in step",
+     "measured": "in step",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Small screw.",
@@ -871,7 +919,7 @@
     "Size"
    ],
    "fix": "",
-   "sign": "2045/32974/-3800/-3800/-12000/3800/3800/2410"
+   "sign": "1952/36341/-3800/-3800/-12000/3800/3800/2410"
   },
   {
    "id": "alt_brush_holder",
@@ -975,6 +1023,15 @@
      "class": "toyota",
      "ok": true,
      "src": "RM917E 19-12"
+    },
+    {
+     "what": "Thread in its hole",
+     "book": "in step",
+     "measured": "in step",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Small screw.",
@@ -982,7 +1039,7 @@
     "Size"
    ],
    "fix": "",
-   "sign": "2045/32974/-3800/-3800/-12000/3800/3800/2410"
+   "sign": "1952/36341/-3800/-3800/-12000/3800/3800/2410"
   },
   {
    "id": "alt_brush_cover",
@@ -997,15 +1054,33 @@
   },
   {
    "id": "alt_cover",
-   "verdict": "unconfirmed",
-   "sizes": [],
-   "shape": "Round cap with cooling slots, as drawn. Toyota’s cap also has flat ribs round its side and a square window for the plug.",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Width, compared with the body",
+     "book": "0.99 +/-0.04",
+     "measured": 0.9,
+     "unit": "times",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 14-151, picture A62388, the same unit from behind; compared inside the drawing, so no scale is needed; error about 5 percent"
+    },
+    {
+     "what": "From the front edge of the body to the end of the cover, compared with the width of the body",
+     "book": "1.13 +/-0.06",
+     "measured": 0.95,
+     "unit": "times",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 14-151, picture A62388, the same unit from behind; compared inside the drawing, so no scale is needed; error about 5 percent. With a body of 134 mm that is 151 +/-8 mm; the model has 127"
+    }
+   ],
+   "shape": "Round cap with cooling slots, as drawn, but narrower and shorter than on the only page that shows it. Toyota’s cap also has flat ribs round its side and a square window for the plug.",
    "eye": [
-    "All sizes",
     "Slots",
     "Openings"
    ],
-   "fix": "",
+   "fix": "Toyota draws the cover as wide as the body, 134 instead of 120 mm, and the whole unit about 24 mm longer toward the gearbox. Do not change it alone: the longer cover would run further into the hose elbow of the compressor as that is drawn on 55-41. The pages contradict each other there. Settle cover and elbow together, from a photo of the van between the two.",
    "sign": "258047/4481561/-60069/-59658/-19600/60222/59440/16800"
   },
   {
@@ -1070,6 +1145,15 @@
      "class": "toyota",
      "ok": true,
      "src": "RM917E 19-12"
+    },
+    {
+     "what": "Thread in its hole",
+     "book": "in step",
+     "measured": "in step",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Small bolt.",
@@ -1077,7 +1161,7 @@
     "Size"
    ],
    "fix": "",
-   "sign": "5492/59643/-5678/-5678/-14003/5678/5678/4960"
+   "sign": "5356/64066/-5678/-5678/-14003/5678/5678/4960"
   },
   {
    "id": "alt_terminal_insulator",
@@ -1177,6 +1261,7 @@
   "How the regulator is joined to the windings, the battery terminal and the plug: no drawing on hand shows it, so its three brass terminals are guesses.",
   "These pages show the 2002 Camry alternator. The 2003 Sienna unit (27060-20080 or 27060-20090 in the listings) may differ in its ears. The owner’s own alternator, seen from the pulley end, settles it.",
   "To settle it in the van’s own manual (RM954U): Volume 2, Charging, “Generator”: the components picture shows the ears and the connector of this unit; brush length and slip ring size are in the same pages.",
-  "The rear cover and the head of the compressor’s suction elbow cut into each other by up to about 20 mm in the model. Toyota gives no length for the alternator, so it may be too long, or the elbow stands differently on this van. A photo from the front between the two settles it."
+  "PLACE. Two listed belts ask for the alternator about 6 mm further from the crankshaft than drawn. That is inside the error of the picture. The number on the van’s belt settles it.",
+  "LENGTH AND ELBOW. Toyota’s picture from behind shows a longer and wider unit than the model. With the hose elbow of the compressor as drawn it would not fit. A photo from the front between the two, with a ruler, settles both."
  ]
 }

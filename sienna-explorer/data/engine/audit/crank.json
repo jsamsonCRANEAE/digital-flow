@@ -187,7 +187,7 @@
     "Keyway size"
    ],
    "fix": "",
-   "sign": "23608464/31193090/-86920/4200/-86977/86905/488500/86949"
+   "sign": "23606824/31199944/-86920/4200/-86977/86905/488500/86949"
   },
   {
    "id": "crank_key",
@@ -915,7 +915,7 @@
   },
   {
    "id": "crank_sensor",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Torque of its bolt",
@@ -928,20 +928,20 @@
     },
     {
      "what": "Room for the bolt beside the sensor’s body, from the middle of the bolt",
-     "book": "at least 7.5 (half of the bolt’s flange is 7.1, half of a 10 mm socket about 7.5)",
-     "measured": 6.5,
+     "book": "at least 7.5 (half of a 10 mm socket)",
+     "measured": 8.25,
      "unit": "mm",
      "class": "derived",
-     "ok": false,
+     "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Pick-up coil type (NCF209E EG-69). No page shows it large enough to compare its shape. The first look missed that the bolt’s rim touches the body.",
+   "shape": "Pick-up coil type (NCF209E EG-69). No page shows it large enough to compare its shape. Its bolt now has room for a socket.",
    "eye": [
     "The whole piece, its angle and its place"
    ],
-   "fix": "Move the ear and its bolt about 1.5 mm away from the sensor’s body. Now the body stands 6.5 mm from the middle of the bolt, so the rim of the bolt cuts 0.6 mm into it and a socket does not go on.",
-   "sign": "67806/370573/-7500/-11500/0/9500/21800/46830"
+   "fix": "",
+   "sign": "68385/375284/-7500/-11500/0/9500/23300/46830"
   },
   {
    "id": "crank_sensor_bolt",
@@ -1000,6 +1000,15 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale. The 16 mm bolt drawn before broke through into that bore"
+    },
+    {
+     "what": "Turned so that its thread follows the thread of the hole",
+     "book": "yes",
+     "measured": "no: a sixth of a turn off. Hidden inside the hole; no size is wrong",
+     "unit": "",
+     "class": "derived",
+     "ok": null,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Small flange bolt. Its length is chosen so that it ends before the oil bore; Toyota prints none.",
@@ -1014,11 +1023,7 @@
   "Order, counts and torques agree with the manuals: flex plate bolts 83 N·m (RM915E 14-154), retainer bolts 8 N·m (RM917E 14-13), sensor bolt 8 N·m (RM917E 14-14), end play 0.04 to 0.24 mm (RM917E 14-50).",
   "Bearings and washers go in as Toyota says: wide shells at journals 1 and 4, grooved halves in the block, washers at journal 2 with grooves outward (RM917E 14-65, 14-66)."
  ],
- "book_errors": [
-  "Stroke 83.0 mm is cited to NCF209E EG-48; it stands on EG-47.",
-  "The book calls the rear spacer smaller than the front one in the drawing. Measured on RM915E 14-154 they are the same size (322 and 320 dots high).",
-  "Overall length “about 475 mm” scaled from EG-53: measured again it is 485 mm."
- ],
+ "book_errors": [],
  "open": [
   "Ring gear tooth count: 120 to 130 fits all evidence, 128 fits best. Counting the teeth on the real plate through the starter hole settles it; paint one tooth and turn the engine.",
   "Rear flange diameter: 93.4 +/-0.8 scaled, 92 suggested by the seal’s part number. A caliper settles it.",

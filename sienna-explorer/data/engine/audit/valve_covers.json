@@ -1,10 +1,10 @@
 {
  "id": "valve_covers",
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "pieces": [
   {
    "id": "cover_rh",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Bolts",
@@ -25,15 +25,6 @@
      "src": "RM917E 14-33 (A59558, A59559), seen square on, engine without variable valve timing. Scale: fitted on the bolts themselves, 2.64 and 2.48 dots to the mm, so only the pattern is tested; error about 1; gearbox end: RM1088E 14-15 and 14-27 (A78716, A78718), the bare heads square on, 3.3 liter engine. Scale: the bearing caps, 105.5 mm apart (printed); error 2 to 3"
     },
     {
-     "what": "Height of the rim round the plug holes, over the face of the head",
-     "book": "about 29",
-     "measured": 41,
-     "unit": "mm",
-     "class": "drawing",
-     "ok": null,
-     "src": "NCF209E EG-49, slanted view, engine without variable valve timing. Camera fitted on five bolts and three plug holes; error 5 to 15. The height in the model may be about 10 too much"
-    },
-    {
      "what": "Gap to the head",
      "book": 0.8,
      "measured": 0.79,
@@ -50,6 +41,33 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Height of the rim round the plug holes, over the face of the head",
+     "book": "46.5 +/-1.5",
+     "measured": 41.2,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, three square sections of the 3.3 liter sister engine. Scale: the 105.5 mm between cylinders and the two camshafts, 81.2 mm apart; error about 1.5"
+    },
+    {
+     "what": "Rim against the end of the spark plug tube",
+     "book": "above it",
+     "measured": "1.7 below it",
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "RM917E 14-42 for the 3.0 and RM1088E 14-54 for the 3.3 print the same height of the tube, 42.4 to 43.4; on the sister engine’s section the rim stands about 3 above the tube"
+    },
+    {
+     "what": "Roof over the exhaust camshaft, above the shaft’s axis",
+     "book": 46.4,
+     "measured": 38.2,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "DR012N EG-2, three square sections of the 3.3 liter sister engine. Scale: the 105.5 mm between cylinders and the two camshafts, 81.2 mm apart; error about 1.5. Another engine: a hint, not proof"
     }
    ],
    "shape": "Cover of the rear head. The rim and all nine bolts lie on Toyota’s views from above: the long part on the view for the 3.0 liter engine, the longer gearbox end on that for the engine with variable timing. The ribs, the humps and the height are free.",
@@ -60,12 +78,12 @@
     "Walls",
     "Place of the vent valve"
    ],
-   "fix": "",
+   "fix": "Raise the rim round the three plug holes by about 5 mm, to 46.5 mm above the face of the head. The spark plug tube, whose height Toyota prints, now ends 1.7 mm above the rim, and the flange of the coil hangs 7 mm over it. The coils stay where they are; only the collar under their flange gets shorter.",
    "sign": "4276571/26569997/-91492/-60195/347288/104236/422706/407700"
   },
   {
    "id": "cover_lh",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Bolts",
@@ -84,15 +102,6 @@
      "class": "drawing",
      "ok": true,
      "src": "RM917E 14-33 (A59558, A59559), seen square on, engine without variable valve timing. Scale: fitted on the bolts themselves, 2.64 and 2.48 dots to the mm, so only the pattern is tested; error about 1; gearbox end: RM1088E 14-15 and 14-27 (A78716, A78718), the bare heads square on, 3.3 liter engine. Scale: the bearing caps, 105.5 mm apart (printed); error 2 to 3"
-    },
-    {
-     "what": "Height of the rim round the plug holes, over the face of the head",
-     "book": "about 29",
-     "measured": 41,
-     "unit": "mm",
-     "class": "drawing",
-     "ok": null,
-     "src": "NCF209E EG-49, slanted view, engine without variable valve timing. Camera fitted on five bolts and three plug holes; error 5 to 15. The height in the model may be about 10 too much"
     },
     {
      "what": "Gap to the head",
@@ -120,6 +129,33 @@
      "class": "drawing",
      "ok": null,
      "src": "NCF209E EG-49, slanted view, engine without variable valve timing. Camera fitted on five bolts and three plug holes; error 5 to 15"
+    },
+    {
+     "what": "Height of the rim round the plug holes, over the face of the head",
+     "book": "46.5 +/-1.5",
+     "measured": 41.2,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "DR012N EG-2, three square sections of the 3.3 liter sister engine. Scale: the 105.5 mm between cylinders and the two camshafts, 81.2 mm apart; error about 1.5"
+    },
+    {
+     "what": "Rim against the end of the spark plug tube",
+     "book": "above it",
+     "measured": "1.7 below it",
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "RM917E 14-42 for the 3.0 and RM1088E 14-54 for the 3.3 print the same height of the tube, 42.4 to 43.4; on the sister engine’s section the rim stands about 3 above the tube"
+    },
+    {
+     "what": "Roof over the intake camshaft at the oil filler, above the shaft’s axis",
+     "book": 33,
+     "measured": 49.5,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "DR012N EG-2, three square sections of the 3.3 liter sister engine. Scale: the 105.5 mm between cylinders and the two camshafts, 81.2 mm apart; error about 1.5. Another engine: a hint, not proof"
     }
    ],
    "shape": "Cover of the front head. The rim and all nine bolts lie on Toyota’s views from above: the long part on the view for the 3.0 liter engine, the longer gearbox end on that for the engine with variable timing. The ribs, the humps and the height are free. The oil filler’s neck stands about 16 mm higher in the slanted view than Toyota’s, which may be right, because the hump had to grow for the variable timing.",
@@ -130,7 +166,7 @@
     "Walls",
     "Height of the filler"
    ],
-   "fix": "",
+   "fix": "Raise the rim round the three plug holes by about 5 mm, to 46.5 mm above the face of the head. The spark plug tube, whose height Toyota prints, now ends 1.7 mm above the rim, and the flange of the coil hangs 7 mm over it. The coils stay where they are; only the collar under their flange gets shorter.",
    "sign": "4792173/28439757/-100088/-97783/347288/91887/422711/426503"
   },
   {
@@ -331,7 +367,7 @@
   },
   {
    "id": "sealant",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Number to each head",
@@ -345,18 +381,18 @@
     {
      "what": "The two rear ones, from the cap bolts toward the gearbox",
      "book": "4 to 5",
-     "measured": "13 to 17",
+     "measured": "6.9 and 7.1",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM1088E 14-44, 3.3 liter engine. Scale: the bearing caps, 105.5 mm apart (printed); measured from the nearest cap bolts, error about 3"
     }
    ],
-   "shape": "Six dabs on each head. Four are where Toyota puts them. The two beside the last intake camshaft bearing sit too far toward the gearbox: Toyota puts them 4 to 5 mm behind the bolts of that bearing cap, the model 13 to 17.",
+   "shape": "Six dabs on each head, where Toyota puts them. The two beside the last intake bearing now lie within the reading error of 3 mm; the four on the exhaust side lie 5 to 9 mm further back than drawn, at the half-round plug.",
    "eye": [
     "Size of the dab"
    ],
-   "fix": "Move the dabs beside the last intake bearing (numbers 5, 6, 11 and 12) about 10 mm toward the belt end, to both ends of the half-round pocket behind the cap.",
+   "fix": "",
    "sign": "311/10659/-4600/-3450/0/4600/3450/800"
   },
   {
@@ -371,6 +407,15 @@
      "class": "toyota",
      "ok": true,
      "src": "RM1088E 14-44, 3.3 liter engine"
+    },
+    {
+     "what": "Screws in without cutting its hole",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Screw-in valve with a loose plunger and a spring inside; that is why it has three bodies. Toyota names it and prints its torque, but does not show its shape for this engine.",
@@ -380,7 +425,7 @@
     "Place"
    ],
    "fix": "",
-   "sign": "60125/553414/-11200/-11200/-14000/11200/11200/33000"
+   "sign": "59776/549774/-11200/-11200/-14000/11200/11200/33000"
   },
   {
    "id": "filler_cap",
@@ -411,7 +456,7 @@
  ],
  "book_errors": [],
  "open": [
-  "HEIGHT. The rim round the plug holes measures about 12 mm higher than in Toyota’s slanted view; the reading is good to 5 to 8 mm. A photo of a front coil with a ruler beside it settles it.",
+  "HEIGHT OF THE COVERS. No square view of the 3.0’s covers is on hand. Three square sections of the 3.3 liter engine put the rim 46 to 47 mm above the face of the head and the roof 46 over the rear exhaust side and about 33 over the front intake side; the model has 41, 38 and 49.5. A photo of a front coil with a ruler beside it settles the rim, one of the covers from the side the roof.",
   "OIL FILLER. Its place cannot be confirmed closer than about 15 mm from Toyota’s drawing. A photo of the engine from above with the plastic cover off settles filler, vent valve and humps.",
   "To settle it in the van’s own manual (RM954U): Volume 2, Engine Mechanical, “Valve clearance” and “Cylinder head”: components pictures of both covers."
  ]

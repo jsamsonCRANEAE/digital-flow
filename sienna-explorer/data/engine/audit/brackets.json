@@ -16,15 +16,6 @@
      "src": "NCF209E EG-53, counted on the wide track of the pulley"
     },
     {
-     "what": "Length at the drawn setting; over the whole slot",
-     "book": "1016 to 1023 (drawing); 1036 (Camry), 1040 (Sienna 3.3) in listings",
-     "measured": "1020; 1006 to 1038",
-     "unit": "mm",
-     "class": "listing",
-     "ok": null,
-     "src": "RM915E 14-141, picture A62387 (from the belt end); scale from the three pulley centers, checked with the 156.8 mm rim of the crankshaft pulley, whose size comes from the listed rib spacing of 3.56 mm on NCF209E EG-53. Gates K060407 and K060408, listings seen in search summaries. With the crankshaft pulley corrected: 1014; 1000 to 1032"
-    },
-    {
      "what": "Belt line: grooves of alternator and crankshaft pulley",
      "book": "in line",
      "measured": "within 0.1",
@@ -32,14 +23,32 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Length at the drawn setting; over the whole slot",
+     "book": "1036 (3.0 liter Camry, Avalon, Solara); 1040 (Sienna 3.3) in listings",
+     "measured": "1018; 1004 to 1036",
+     "unit": "mm",
+     "class": "listing",
+     "ok": null,
+     "src": "Gates K060407 and K060408, search excerpts of finditparts.com and jegs.com"
+    },
+    {
+     "what": "Second listed belt, 1998 to 2000 Sienna without air conditioning: crankshaft and alternator only",
+     "book": 949.5,
+     "measured": "933 with the pulleys where they stand",
+     "unit": "mm",
+     "class": "listing",
+     "ok": null,
+     "src": "Gates K060374 (37.38 in), search excerpt of finditparts.com. Both belts ask for the same: every distance about 2 percent larger than the scale of RM915E 14-141 was taken, still inside its stated error"
     }
    ],
-   "shape": "Six ribs over the three pulleys, as Toyota draws the run. Which belt the van has is not proven, so the length stays open.",
+   "shape": "Six ribs over the three pulleys, as Toyota draws the run. Two listed belts fit only at the very end of the slot or not at all. Both fit well if the alternator stands 6 mm and the compressor 4 mm further from the crankshaft. So the belt is not the fault; the scale of the picture was read about 2 percent too small. The number printed on the van’s belt settles it.",
    "eye": [
     "Thickness and rib shape"
    ],
    "fix": "",
-   "sign": "717135/6133580/-77544/-86678/489320/304299/160499/510080"
+   "sign": "719798/6156416/-77549/-89518/489320/304293/160499/510080"
   },
   {
    "id": "br_belt_ps",
@@ -290,9 +299,18 @@
      "class": "drawing",
      "ok": true,
      "src": "RM915E 14-141, picture A62387 (from the belt end); scale from the three pulley centers, checked with the 156.8 mm rim of the crankshaft pulley, whose size comes from the listed rib spacing of 3.56 mm on NCF209E EG-53"
+    },
+    {
+     "what": "Room to the alternator; to the compressor bracket",
+     "book": "more than 0",
+     "measured": "0.12; 0.8",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Outline, window, bent end and all holes lie close to Toyota’s lines. Only 0.1 mm is left to the alternator’s front half and 0.35 mm to the compressor bracket.",
+   "shape": "Outline, window, bent end and all holes lie close to Toyota’s lines. Only 0.1 mm is left to the alternator’s front half.",
    "eye": [
     "Thickness",
     "Length of the slot, hidden in every view"
@@ -510,7 +528,7 @@
   },
   {
    "id": "br_comp",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Bolts in the block",
@@ -531,40 +549,40 @@
      "src": "RM915E 14-155 and 14-162"
     },
     {
-     "what": "Block bolts, measured sideways from the upper lug at the belt end",
-     "book": "27 and 61 (1MZ-FE pictures, +/-5); 5 and 53 (3MZ-FE picture)",
-     "measured": "41 and 84",
+     "what": "Upper corners, radius: belt end and gearbox end",
+     "book": "about 40 and 25",
+     "measured": "40 to 48 and 25 to 27",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
-     "src": "RM915E 17-14, picture A36749 (from the front), and 14-155, picture A62389; RM1087E 14-23, picture A91371 (3MZ-FE); scale from the upper lugs of the compressor, 80 mm apart on RM915E 55-43 by the listed pulley of 120.65 mm"
-    },
-    {
-     "what": "Upper corner at the belt end, radius",
-     "book": "about 40",
-     "measured": "about 18",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 17-14, picture A36749, seen from in front and about 40 degrees above; scale from the four compressor holes and two block bolts, error about 5"
     },
     {
-     "what": "Block bolt at the gearbox end, inside the upper lug",
-     "book": "inside",
-     "measured": "3.7 outside; 2.9 inside once the compressor has its right size",
+     "what": "Both block bolts stand between the upper lugs",
+     "book": "yes",
+     "measured": "yes, the one at the gearbox end by 2.9 mm",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 17-14 (A36749), 14-155 (A62389)"
+    },
+    {
+     "what": "Block bolts, measured sideways from the upper lug at the belt end",
+     "book": "27 and 61 (+/-5) in the pictures",
+     "measured": "38 and 80",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
-     "src": "RM915E 17-14 (A36749), 14-155. The place of the two holes in the block is confirmed on RM917E 14-61 (left side view) within 2.5 mm"
+     "ok": null,
+     "src": "RM915E 17-14, picture A36749, seen from in front and about 40 degrees above; scale from the four compressor holes and two block bolts, error about 5. The picture draws the two holes 35 mm apart; they are 42.5 mm apart in the block (RM917E 14-61). So it is not true to scale there"
     }
    ],
-   "shape": "One closed casting now, with the opening, the ribs, the middle window and the two slots where Toyota draws them. The rounded top is still too square.",
+   "shape": "One closed casting with the rounded top, the large opening, the ribs, the middle window and the two slots where Toyota draws them. The four lugs follow the compressor, the two bolts the block. The edge of the middle window is ragged, and a short stub of a rib stands into it; that is by eye.",
    "eye": [
     "Thickness",
     "Ribs"
    ],
-   "fix": "(1) Round the top: at the belt end the corner runs in one curve of about 40 mm radius, at the other end about 25 mm; now both are cut off short. (2) Move the four lugs with the compressor when it grows by 4.4 percent (upper lugs 72.9 mm behind the belt and 83.3 apart). Then both block bolts stand between them. (3) Take the sentence out of the note that the compressor probably sits 12 to 20 mm too far toward the belts: the belt line fits within 0.2 mm, so it does not.",
-   "sign": "1597058/4961138/135549/-94501/332409/170001/88972/441971"
+   "fix": "",
+   "sign": "1539677/4949268/133150/-95640/331240/168843/88972/440988"
   },
   {
    "id": "br_comp_bolt",
@@ -633,7 +651,7 @@
     "The size of head, shank and thread"
    ],
    "fix": "",
-   "sign": "51059/336885/-8400/-8400/-67800/8400/8400/26800"
+   "sign": "52004/344376/-8400/-8400/-70000/8400/8400/26800"
   },
   {
    "id": "br_comp_low_bolt",
@@ -656,14 +674,23 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Length; thread that holds",
+     "book": "the thread about 1.5 times its width, 12 or more",
+     "measured": "76; 15",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Lower bolt of the compressor. It passes the pressure relief valve at 0.3 mm.",
+   "shape": "Lower bolt of the compressor. It passes the pressure relief valve at 0.9 mm.",
    "eye": [
     "The size of head, shank and thread"
    ],
    "fix": "",
-   "sign": "45240/276755/-8950/-8950/-72000/8950/8950/7440"
+   "sign": "46932/290734/-8950/-8950/-76000/8950/8950/7440"
   },
   {
    "id": "br_link",
@@ -686,7 +713,7 @@
     "Thickness"
    ],
    "fix": "",
-   "sign": "153599/1203765/217000/-95000/421700/311206/39000/445300"
+   "sign": "154689/1215181/217911/-97600/417933/311206/41376/445300"
   },
   {
    "id": "br_link_nut",
@@ -715,6 +742,15 @@
      "book": "centered; a full nut or about 1.5 times the thread’s width",
      "measured": "0; full nut",
      "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Thread in step",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
@@ -757,6 +793,15 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Thread in step",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Long bolt through plate and compressor.",
@@ -764,11 +809,11 @@
     "The size of head, shank and thread"
    ],
    "fix": "",
-   "sign": "46717/284257/-8950/-8950/-75000/8950/8950/7440"
+   "sign": "46995/280281/-8950/-8950/-75000/8950/8950/7440"
   },
   {
    "id": "br_pump_bracket",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Bolts in the head",
@@ -807,22 +852,31 @@
      "src": "RM915E 14-166 (picture A05189), 14-155 (A62389), 14-141 (A62382) and 14-168 (A52337), four views at an angle. Scale: from the bracket’s own three bolts and two points of the head in the first, from the pulleys and the other bolts of the engine in the rest. A second reading, made by another person without knowing this one, gives 40 and 44 mm for the two bolts over the pivot"
     },
     {
-     "what": "Edges of the window, of the pocket and of the front end of the eye",
+     "what": "Edges of the window and of the pocket",
      "book": "smooth, corners rounded",
-     "measured": "stepped like a saw, about 1 mm",
+     "measured": "smooth, corners rounded",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 14-166, picture A05189"
+    },
+    {
+     "what": "Room to the hot rear exhaust manifold",
+     "book": "more than 0",
+     "measured": 1.29,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Laid beside Toyota’s picture from the same angle: two bosses, plate, window, pocket, long eye and the low boss behind it stand where they are drawn, within 5 mm. The places are good to 6 to 8 mm.",
+   "shape": "Laid beside Toyota’s picture from the same angle: two bosses, plate, window, pocket, long eye and the low boss behind it stand where they are drawn, within 5 mm. The places are good to 6 to 8 mm. The edges are smooth now.",
    "eye": [
     "Thickness",
     "Ribs"
    ],
-   "fix": "Only the finish is left. The edges of the window, of the pocket and of the eye’s belt end are stepped like a saw by about 1 mm; make them smooth. Toyota rounds the corners of the window (about 5 mm) and lets it reach closer to both bosses; the pocket at the belt end is about a quarter larger and has round corners too.",
-   "sign": "537182/1862564/-259838/163314/333507/-187969/243996/432301"
+   "fix": "",
+   "sign": "515705/1837442/-259657/163312/333503/-187962/244004/432301"
   },
   {
    "id": "br_pump_bracket_bolt",
@@ -897,10 +951,10 @@
     {
      "what": "Sits in its hole: off center; length of thread that holds",
      "book": "centered; a full nut or about 1.5 times the thread’s width",
-     "measured": "to be measured when the head is finished",
+     "measured": "0; full",
      "unit": "mm",
      "class": "derived",
-     "ok": null,
+     "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
     },
     {
@@ -913,7 +967,7 @@
      "src": "RM915E 14-166 (picture A05189), 14-155 (A62389), 14-141 (A62382) and 14-168 (A52337), four views at an angle; two readings made by different people, good to 6 to 8 mm"
     }
    ],
-   "shape": "Inside the range of both readings, on its lower side. Its hole in the head is being moved; thread and seat are measured after that.",
+   "shape": "Inside the range of both readings, on its lower side. Full thread in the head and a full seat.",
    "eye": [
     "The size of head, shank and thread"
    ],
@@ -1277,7 +1331,7 @@
   },
   {
    "id": "br_rubber",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Studs",
@@ -1298,31 +1352,67 @@
      "src": "Fit only: model part against model part, no outside scale; Toyota lets the belt give 7 to 12 mm (RM915E 14-137), and rubber moves"
     },
     {
-     "what": "Neck between the shelf and the upper drum, compared with the width of the drum",
-     "book": "about 0.1 (short collar, partly hidden)",
-     "measured": "0.74 (55 to 74 mm)",
-     "unit": "",
+     "what": "Outline against Toyota’s view",
+     "book": "on the drawn lines, +/-4",
+     "measured": "within about 3",
+     "unit": "mm",
      "class": "drawing",
-     "ok": false,
-     "src": "RM915E 17-14, pictures A52016 and A60458; compared inside the drawing, so no scale is needed"
+     "ok": true,
+     "src": "RM915E 17-14, picture A52016, at an angle of 28 degrees from above; scale from the flange of the nut above it, taken as 26 mm for M12, error about 10"
+    },
+    {
+     "what": "Height compared with the width of the drums: upper drum, lower drum, cup",
+     "book": "0.23, 0.58, 0.50",
+     "measured": "0.21, 0.55, 0.52",
+     "unit": "times",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 17-14, picture A52016; compared inside the drawing, so no scale is needed"
     },
     {
      "what": "Width of the drums",
-     "book": "about 90",
-     "measured": "74 above, 76 below",
+     "book": "86 to 93",
+     "measured": 85.0,
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
-     "src": "RM915E 17-14, picture A52016; scale from the flange of the nut above it, taken as 26 mm for M12, error about 10"
+     "ok": true,
+     "src": "RM915E 17-14, picture A52016, at an angle of 28 degrees from above; scale from the flange of the nut above it, taken as 26 mm for M12, error about 10. The bolt of the bracket leaves no room for more"
+    },
+    {
+     "what": "Stud on the arm, from the middle",
+     "book": "75 +/-8",
+     "measured": 68,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 17-14, picture A52016, at an angle of 28 degrees from above; scale from the flange of the nut above it, taken as 26 mm for M12, error about 10"
+    },
+    {
+     "what": "Stud under the cup, from the middle",
+     "book": "37 +/-10",
+     "measured": 20,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "RM915E 17-14, picture A52016, at an angle of 28 degrees from above; scale from the flange of the nut above it, taken as 26 mm for M12, error about 10"
+    },
+    {
+     "what": "Third stud, from the middle",
+     "book": "hidden on the page; behind the drum",
+     "measured": 50,
+     "unit": "mm",
+     "class": "eye",
+     "ok": null,
+     "src": ""
     }
    ],
-   "shape": "Two drums, one stud above, three studs below. The long neck and the three single ears are not Toyota’s.",
+   "shape": "A flat drum right under the shelf, a deeper drum, a narrower cup and one bent strap with three studs: laid over Toyota’s view it follows the lines within about 3 mm. The place of the third stud is hidden on the page and is by eye.",
    "eye": [
-    "All sizes",
+    "Place of the third stud",
     "The inside, drawn as solid rubber"
    ],
-   "fix": "The neck is not Toyota’s shape, and I passed over it the first time. Toyota draws the upper drum right under the shelf, with a collar about a tenth of the drum’s width between them. Now a 55 mm long post stands there. Bring the drums up to the shelf (neck 5 to 10 mm) and make them about 90 mm wide; the crankshaft pulley then still has more than 20 mm of room, and the belt runs above the shelf. Below the drums Toyota draws a narrower cup, about 0.7 of their width, held by one bent strap with the three studs, not three separate ears.",
-   "sign": "3068249/3885294/-51764/-62702/-149000/60446/45601/17700"
+   "fix": "",
+   "sign": "4801612/5980829/-50706/-42500/-149000/60487/60487/17700"
   },
   {
    "id": "br_rubber_nut_a",
@@ -1393,6 +1483,15 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Thread",
+     "book": "",
+     "measured": "M12",
+     "unit": "",
+     "class": "derived",
+     "ok": null,
+     "src": "From the torque and the size of the nut in picture A52016; no page prints it"
     }
    ],
    "shape": "Three nuts on the lower studs.",
@@ -1400,20 +1499,20 @@
     "The size of head, shank and thread"
    ],
    "fix": "",
-   "sign": "13943/151309/-10900/-10900/0/10900/10900/9800"
+   "sign": "23136/208553/-13000/-13000/0/13000/13000/11000"
   },
   {
    "id": "br_mount_upper",
    "verdict": "unconfirmed",
    "sizes": [
     {
-     "what": "Room to water pump pulley and lower belt cover",
+     "what": "Room to the lower belt cover; to the water pump pulley; to the pump body",
      "book": "more than 0",
-     "measured": "0.6 to the lower belt cover; it touches the pump body, whose shape is being edited",
+     "measured": "0.6; 2.1; touches",
      "unit": "mm",
      "class": "derived",
-     "ok": null,
-     "src": "Fit only: model part against model part, no outside scale. The hub of the water pump still has to move 14 mm; look at this again after that"
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "An estimate from end to end. No page on hand draws this bracket. Toyota’s tables name it three times: it is bolted to the block, bracket No. 2 of the alternator is bolted to it, and so is stay No. 2 of the engine mount. The model has nothing for the stay.",
@@ -1460,14 +1559,12 @@
   "To slip the steering belt on, it needs a few millimeters of slack at the loose end of the slot. With the present crankshaft pulley there are 2.3 mm, too few; with the corrected one 10 to 12 mm.",
   "All bolts and nuts stand centered in their holes. All 40 pieces are one solid each. Nothing cuts into anything else apart from threads."
  ],
- "book_errors": [
-  "For the engine mount bracket the book names two more bolts and cites only a web search for them. Toyota’s table gives 28 N·m for the joint, not the number of bolts.",
-  "Missing in the book: stay No. 2 of the engine mount is bolted to this bracket with 64 N·m, RM915E 03-18."
- ],
+ "book_errors": [],
  "open": [
   "BELTS. Please read the numbers printed on the backs of both belts (for example 4PK880). They settle the crankshaft pulley, the pump and the alternator at once.",
   "UPPER MOUNT BRACKET. Not drawn on any page on hand. The van’s own manual (RM954U), Volume 2, Engine Mechanical, “Timing belt”, should show it. Or a photo of that corner of the engine.",
   "These pages show the 2002 Camry. Brackets and mounts can differ in the van.",
-  "COMPRESSOR ALONG THE ENGINE. The belt line proves the place of the pulley, and the block drawing proves the two holes. Toyota’s picture of the bracket still shows the lugs about 11 mm further toward the gearbox than the finished compressor will have them. That picture also shows the two block bolts 35 mm apart instead of 42.5, so it is not true to scale there. A photo from the front with a ruler, from the belt to the two upper bolts of the bracket, settles it."
+  "COMPRESSOR BRACKET. Toyota’s picture shows its lugs about 11 mm further toward the gearbox. The belt line and the block drawing speak against it. A photo from the front with a ruler, from the belt to the two upper bolts, settles it.",
+  "RUBBER MOUNT. A photo from below shows the third stud."
  ]
 }

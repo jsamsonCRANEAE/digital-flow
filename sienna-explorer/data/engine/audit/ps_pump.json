@@ -256,6 +256,15 @@
      "class": "drawing",
      "ok": true,
      "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    },
+    {
+     "what": "Smallest room over the whole slot, to the lower belt cover",
+     "book": "more than 0",
+     "measured": 0.3,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Outline, hook, arm and the round eye for the lock bolt lie on Toyota’s lines.",
@@ -361,7 +370,7 @@
     "Outer ribs"
    ],
    "fix": "",
-   "sign": "1682745/4878167/-45902/-50334/-1/49351/51500/58700"
+   "sign": "1681358/4879923/-45902/-50334/-1/49351/51500/58700"
   },
   {
    "id": "ps_pin",
@@ -528,7 +537,7 @@
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Sits half beside its groove and cuts into the side plate.",
+   "shape": "Sealing ring in the middle of its groove, pressed a little on both sides, as a ring must be.",
    "eye": [
     "Size"
    ],
@@ -571,7 +580,7 @@
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Sits half beside its groove and cuts into the rear housing.",
+   "shape": "Sealing ring in the middle of its groove, pressed a little on both sides, as a ring must be.",
    "eye": [
     "Size"
    ],
@@ -591,7 +600,7 @@
   },
   {
    "id": "ps_rear",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Depth from the joint to the rear bracket",
@@ -603,22 +612,21 @@
      "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
     },
     {
-     "what": "Clear of the engine block",
-     "book": "yes",
-     "measured": "no: 0.4 mm of room in the middle of the slot, and at its loose end the housing stands up to 10 mm deep in the outer corner of the rear bank (sideways 169 to 184, height 127 to 141, 380 to 399 along the engine)",
-     "unit": "",
+     "what": "Clear of block, head and exhaust over the whole slot, 7.2 degrees to either side",
+     "book": "more than 0",
+     "measured": "more than 2",
+     "unit": "mm",
      "class": "derived",
-     "ok": false,
-     "src": "Fit only: model part against model part, no outside scale",
-     "cls": "derived"
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Cup with bolt bosses and a tower for the second long bolt, as drawn. At its new place it clears the engine over the whole swing of the pump.",
+   "shape": "Cup with bolt bosses and a tower for the second long bolt, as drawn. The corner of the block that stood in its way was no part of Toyota’s drawing and is gone; the pump now swings through its whole slot without touching anything.",
    "eye": [
     "Outer ribs",
     "Inside"
    ],
-   "fix": "The pump is not at fault; the corner of the block is. Toyota draws no metal there: the edge of the deck is only 7 mm high at that place (RM917E 14-61, right side view). It is being corrected in the block and gets measured again after that.",
+   "fix": "",
    "sign": "957156/3212266/-49574/-40495/-37850/49574/44499/-398"
   },
   {
@@ -663,6 +671,15 @@
      "class": "toyota",
      "ok": true,
      "src": "RM915E 51-23"
+    },
+    {
+     "what": "Room to the hot rear exhaust manifold at the tight end of the slot",
+     "book": "more than 0",
+     "measured": 1.27,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale. Close; both are by eye there"
     }
    ],
    "shape": "Longer pair of the four flange bolts, as drawn.",
@@ -772,6 +789,15 @@
      "class": "drawing",
      "ok": true,
      "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    },
+    {
+     "what": "Thread in its hole",
+     "book": "in step",
+     "measured": "in step",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "A small switch with a plug, screwed into the end of the hose bolt, as the steps say. Toyota shows only its hexagon.",
@@ -779,7 +805,7 @@
     "Body and plug"
    ],
    "fix": "",
-   "sign": "45928/280816/-8502/-9815/-9500/8502/9815/29000"
+   "sign": "45929/280818/-8502/-9815/-9500/8502/9815/29000"
   },
   {
    "id": "ps_hose_bolt",
@@ -802,16 +828,25 @@
      "class": "drawing",
      "ok": true,
      "src": "RM915E 51-24, picture F41567; about 0.114 mm to a dot, from the height of the housing, the spacing of the belt ribs (3.56 mm, a standard) and the bolt heads, which agree within 5 percent"
+    },
+    {
+     "what": "Thread in its hole",
+     "book": "in step",
+     "measured": "in step",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Hollow bolt that clamps the ring of the pressure hose. Its hexagon is drawn clearly bigger than the model’s.",
+   "shape": "Hollow bolt that clamps the ring of the pressure hose. Its hexagon, 24 mm, is as big as Toyota draws it.",
    "eye": [
     "Thread",
     "Length",
     "Bores inside"
    ],
    "fix": "",
-   "sign": "76044/464241/-12000/-13856/-30001/12000/13856/10001"
+   "sign": "75543/474021/-12000/-13856/-30001/12000/13856/10001"
   },
   {
    "id": "ps_hose_gasket",
@@ -885,6 +920,15 @@
      "class": "toyota",
      "ok": true,
      "src": "RM915E 51-17"
+    },
+    {
+     "what": "Thread in its hole",
+     "book": "in step",
+     "measured": "in step",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Tall hexagon, thread, thin neck and stepped nose, as drawn.",
@@ -893,7 +937,7 @@
     "Inside"
    ],
    "fix": "",
-   "sign": "136308/626272/-12002/-13856/26499/12002/13856/69000"
+   "sign": "134726/630471/-12002/-13856/26499/12002/13856/69000"
   },
   {
    "id": "ps_oring_union",
@@ -1104,7 +1148,7 @@
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Sits half beside its groove and cuts into the suction port.",
+   "shape": "Sealing ring in the middle of its groove, pressed a little on both sides, as a ring must be.",
    "eye": [
     "Size"
    ],
@@ -1118,7 +1162,7 @@
   "Could be added: before the pulley goes on, Toyota checks that the pump turns easily, with 0.27 N·m or less (RM915E 51-23)."
  ],
  "book_errors": [
-  "The book gives 147 x 147 x 41 mm for the pulley, from a parts seller. That is the box, not the pulley: Toyota’s own drawings give 106 to 115 mm across. The note says package size, but it should not be read as a size."
+  "The book gives 147 x 147 x 41 mm for the pulley, from a parts seller, and calls it “slightly large” because it is the size of the box. It is about a third too large: Toyota’s own drawings give 106 to 115 mm across. It should not be read as a size."
  ],
  "open": [
   "WHICH PUMP. Toyota shows two for this engine. Parts lists give the one with a nut on the pulley for this van; a look at the middle of the pulley settles it.",
