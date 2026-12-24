@@ -29,7 +29,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
 
   if (!only || only === 'desktop') {
     const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 } });
-    ok(await p.evaluate(() => sienna.van.parts.size === 291 && !sienna.van.missing.length), 'all 291 parts load');
+    ok(await p.evaluate(() => sienna.van.parts.size === 305 && !sienna.van.missing.length), 'all 305 parts load');
     const len = await p.evaluate(() => { const b = sienna.van.box(['bumper_f', 'bumper_r']); return b.max.x - b.min.x; });
     ok(Math.abs(len - 4.93) < .01, 'overall length is within 10 mm of the published 4,930 mm', String(len));
     const ht = await p.evaluate(() => sienna.van.box(['roof_rail_l']).max.y);

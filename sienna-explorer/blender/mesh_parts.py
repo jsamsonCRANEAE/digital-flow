@@ -33,8 +33,8 @@ def run(mod):
     for p in PARTS.values():
         if p['mod'] != mod:
             continue
-        meshes = []
-        for m, mat in p['geo']:
+        meshes = list(p.pop('meshes', []))                      # engine_van.py brings its own
+        for m, mat in [] if meshes else p['geo']:
             v, f = arrays(m)
             assert len(f), f"{p['id']} has an empty piece ({mat})"
             n = corner_normals(v, f)

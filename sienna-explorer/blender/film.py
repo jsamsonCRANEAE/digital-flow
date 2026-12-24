@@ -716,17 +716,25 @@ def brackets(st, rig):
         st.solid('eye_' + i, [(geo.U([geo.pipe([P(q) for q in a], .0038, 10, closed=True), geo.pipe([P(e + d * .013), P(h + d * .006)], .0065, 12), geo.cyl(P(h - d * .001), P(h - d * .006), .012, n=20)]), 'steel')], rig, .3)
 
 
+FRAME = ('subframe', 'steering_rack', 'stab_bar', 'mount_right', 'mount_left', 'mount_front', 'mount_rear')
+
+
+def powertrain():
+    """What has to be off, and what hangs on the crane. The simulator lowers the engine out with the front frame; here it goes up through the hood, so the frame and its mounts stay behind and hood, radiator and the panel under the cowl are off as well."""
+    E = SV['engine']
+    need = [*E['needs'], *FRAME, 'hood', 'radiator', 'cowl_shield', 'ps_pump']
+    return need, [i for i in E['parts'] if i not in need]
+
+
 def engine_out(st, extra=()):
     """Everything the service order wants gone before the engine lifts, and the engine on its own rig."""
-    E = SV['engine']
-    gone = set(E['needs'])
-    gone |= closure(list(E['needs']), ())
-    gone = riders(gone | set(extra), set(E['parts']))
+    need, parts = powertrain()
+    gone = riders(set(need) | closure(need, ()) | set(extra), set(parts))
     st.off(gone)
     rig = bpy.data.objects.new('ENGINE', None)
     rig.rotation_mode = 'QUATERNION'
     st.sc.collection.objects.link(rig)
-    ids = [i for i in E['parts'] if i not in gone]
+    ids = [i for i in parts if i not in gone]
     for i in ids:
         o = st.free(i, rig)
         o.location = st.org(i) - HOOK
@@ -912,8 +920,8 @@ BELT_ON = ('cam_pulley_f', 'cam_pulley_r', 'crank_sprocket', 'water_pump', 'idle
 
 
 # ------------------------------------------------------------------------------------------------------------ assembly
-TRANS = ('trans_case', 'planetary', 'clutches', 'countershaft', 'differential', 'torque_converter', 'valve_body', 'trans_pan', 'flexplate', 'starter')    # the block hangs on a stand by its bellhousing face, so these wait
-DRIVEN = ('alternator', 'ac_compressor', 'ps_pump', 'belt_ps', 'belt_alt')                  # off before the engine lifts, but part of a finished engine
+TRANS = ('trans_case', 'planetary', 'clutches', 'countershaft', 'differential', 'torque_converter', 'valve_body', 'trans_pan', 'bell_cover', 'flexplate', 'starter')    # the block hangs on a stand by its bellhousing face, so these wait
+DRIVEN = ('alternator', 'ac_compressor', 'ps_pump', 'bypass_hose', 'belt_ps', 'belt_alt')                  # off before the engine lifts, but part of a finished engine
 CAMS = {'cam_pulley_f': .5, 'cam_pulley_r': .5}
 
 
@@ -942,9 +950,9 @@ class Build:
 
     def __init__(s, st, have=(), roll=lambda f: 0., turn=lambda f: 0., yaw=0.):
         s.st, s.roll, s.turn, s.home, s.bolt = st, roll, turn, {}, {}
-        E = SV['engine']
-        gone = riders(set(E['needs']) | closure(list(E['needs']), ()))
-        s.ids = [i for i in dict.fromkeys(list(E['parts']) + list(DRIVEN)) if i not in TRANS and i in st.info]
+        need, parts = powertrain()
+        gone = riders(set(need) | closure(need, ()))
+        s.ids = [i for i in dict.fromkeys(parts + list(DRIVEN)) if i not in TRANS and i in st.info]
         st.off((gone | set(TRANS)) - set(s.ids))
         b = st.org('block')
         s.ax = V((b.x, 0, b.z + .02))                                                       # the roll axis, through the middle of the block
@@ -980,7 +988,7 @@ class Build:
             return lambda f: (lambda q: (c + q @ (o - c), q))(spin((0, 1, 0), -s.turn(f) * w))
         if k in ('piston', 'rod'):
             c, b, ps, r, L = s.R(t['c']), t['bank'], t['psi'], t['r'], t['L']
-            A = V((b * .5, 0, math.sqrt(3) / 2))
+            A = V((math.sin(math.radians(30 * b)), 0, math.cos(math.radians(30 * b))))
             pin = lambda a: c + V((math.sin(a), 0, math.cos(a))) * r
 
             def up(a):
@@ -1041,14 +1049,9 @@ class Build:
         return t0 + max(0, len(L) - 1) * gap + T
 
     def rigged(s, skip=()):
-        """Everything already on the engine has its bolts in. The crank turns inside its main bolts, so those hang on the block."""
+        """Everything already on the engine has its bolts in."""
         for j in [i for i, t in s.home.items() if t < -1e8 and i not in skip]:
-            s.bolts(j, -99, 0, 1, par=s.rig if j == 'crankshaft' else None, only=s.main if j == 'crankshaft' else None)
-
-    def main(s, p, d=None):
-        """True for a seat that lies between the two ends of the block."""
-        y = [c[1] + s.st.org('block').y for c in bpy.data.objects['block'].bound_box]
-        return min(y) + .02 < p.y < max(y) - .02
+            s.bolts(j, -99, 0, 1)
 
     def rest_of(s, home):
         """Any part of the engine no shot has asked for by name goes on the way it comes off."""
@@ -1148,35 +1151,19 @@ def rod_cap(st, i):
     return split(st, i, [g]) if g else []
 
 
-def bottom_end(st):
-    """What the block carries as loose pieces but cannot be there before the crank: the main bearing caps with their lower shells (one group per
-    bearing, front to back), the bolts that enter each cap from the side, and the seal round the back of the crank. Returns three lists of objects."""
-    o, c = bpy.data.objects['block'], V(st.info['rod_1']['tag']['c']) - st.org('block')
-    P = pieces(o.data)
-    big = max(P, key=lambda q: len(q[0]))
-    back = min(v[1] for v in o.bound_box)
-    Y = sorted({round(p.y - st.org('block').y, 2) for i in ('crankshaft', 'block') for _, _, x, p in fasteners(st, i) if x['d'][2] < -.7}, reverse=True)
-    caps, side, seal = {y: [] for y in Y}, [], []
-    for isl, m, size in P:
-        d = m - c
-        near = [y for y in Y if abs(m.y - y) < .02]
-        if isl is big[0]:
-            continue
-        if m.y - size.y / 2 < back + .02 and size.y < .03 and abs(d.x) < .09 and abs(d.z) < .09:
-            seal.append(isl)
-        elif near and abs(d.x) < .02 and -.10 < d.z < -.004 and size.y < .06:
-            caps[near[0]].append(isl)
-        elif near and .05 < abs(d.x) < .13 and -.06 < d.z < 0 and max(size) < .05:
-            side.append(isl)
-    caps = [g for g in caps.values() if g]
-    out = split(st, 'block', caps + [[q] for q in side] + ([seal] if seal else []))
-    n, k = len(caps), len(side)
-    return out[:n], out[n:n + k], out[n + k:]
+def bearing_caps(st):
+    """The four main bearing caps with their lower shells, front to back, as objects of their own"""
+    Y = sorted({round(p.y - st.org('main_caps').y, 2) for g, _, x, p in fasteners(st, 'main_caps') if g == 0}, reverse=True)
+    groups = {}
+    for isl, m, _ in pieces(bpy.data.objects['main_caps'].data):
+        groups.setdefault(min(Y, key=lambda y: abs(m.y - y)), []).append(isl)
+    keep = [groups[y] for y in sorted(groups, reverse=True)]
+    return [*split(st, 'main_caps', keep[1:]), bpy.data.objects['main_caps']]
 
 
 # what is on the engine when each shot opens
-SHORT = ['crankshaft'] + [f'{a}_{n}' for a in ('rod', 'piston') for n in range(1, 7)]
-LONG = SHORT + ['oil_pump', 'oil_pickup', 'oil_pan', 'gasket_f', 'gasket_r', 'head_f', 'head_r', 'valves_f', 'valves_r', 'cams_f', 'cams_r', 'valve_cover_f', 'valve_cover_r', 'intake_lower']
+SHORT = ['crankshaft', 'main_caps', 'rear_seal'] + [f'{a}_{n}' for a in ('rod', 'piston') for n in range(1, 7)]
+LONG = SHORT + ['oil_pump', 'oil_pickup', 'oil_pan', 'crank_sensor', 'knock_sensors', 'gasket_f', 'gasket_r', 'head_f', 'head_r', 'valves_f', 'valves_r', 'cams_f', 'cams_r', 'cam_valves', 'valve_cover_f', 'valve_cover_r', 'inlet_housing', 'intake_lower']
 FRONT = LONG + ['timing_cover_i', 'water_pump', 'crank_sprocket', 'cam_pulley_f', 'cam_pulley_r', 'idler', 'timing_belt', 'tensioner', 'timing_cover_l', 'timing_cover_u', 'crank_pulley']
 
 
@@ -1211,23 +1198,20 @@ def shot_short(st):
     turn = lambda f: path(f, *keys)
     B = Build(st, (), roll, turn)
     B.put('crankshaft', 12, (-.10, .10, -.55), T=26, r=.12, turn=spin((0, 1, 0), 70))
-    caps, side, seal = bottom_end(st)
-    for n, o in enumerate(caps):
-        B.put('block', 18 + 2 * n, (-.10, .05, -.42), T=13, r=.13, d=(0, 0, -1), ob=o, turn=spin((0, 0, 1), 30))
-    for n, o in enumerate(side):                                                            # each cap is also pinned from both sides
-        k = 1 if sum(v.co.x for v in o.data.vertices) / len(o.data.vertices) + st.org('block').x > B.ax.x else -1
-        B.put('block', 37 + n, (k * .16, 0, 0), T=8, r=.05, d=(k, 0, 0), ob=o, turn=spin((1, 0, 0), 720), slide=.7)
-    for o in seal:
-        B.put('block', 28, (0, -.08, -.36), T=14, r=.05, d=(0, -1, 0), ob=o)
-    # Main bolts, run down in a wave. The torque wrench gives the last one its final quarter turn.
-    host = max(('crankshaft', 'block'), key=lambda i: len(fasteners(st, i, B.main)))
-    x = max((q for q in fasteners(st, host, B.main) if q[2]['d'][2] < -.7), key=lambda q: (round(q[3].y, 2), q[3].x))
-    B.bolts(host, 21, 1.4, 8, .07, par=B.rig, skip=[x[:2]], only=B.main)
+    for n, o in enumerate(bearing_caps(st)):
+        B.put('main_caps', 18 + 2 * n, (-.10, .05, -.42), T=13, r=.13, ob=o, turn=spin((0, 0, 1), 30))
+    B.put('rear_seal', 28, (0, -.08, -.36), T=14, r=.05)
+    B.bolts('rear_seal', 29, .7, 6, .04)
+    # Main bolts, run down in a wave, then the ones that pin each cap from both sides. The torque wrench gives the last main bolt its final quarter turn.
+    L = fasteners(st, 'main_caps')
+    x = max((q for q in L if q[0] == 0), key=lambda q: (round(q[3].y, 2), q[3].x))
+    B.bolts('main_caps', 21, 1.4, 8, .07, par=B.rig, skip=[x[:2]] + [q[:2] for q in L if q[0]])
+    B.bolts('main_caps', 37, 1, 7, .05, par=B.rig, skip=[q[:2] for q in L if not q[0]])
     fasten(st, 'torque', num(x[2]['s']), 'hex', B.R(x[3]), V(x[2]['d']), (-.55, .80, 0), (18, 26, 28, 41, 49), B.R(x[3]) + V((-.40, .20, -.42)), B.R(x[3]) + V((-.50, .25, -.40)), swing=90, parent=B.rig, sock=1.6)
-    A = {1: V((.5, 0, .866)), -1: V((-.5, 0, .866))}
+    A = {b: V(PARTS[f'piston_{n}']['d']) for n, b in ((1, 1), (2, -1))}
     for n, t in zip(cyl, home):
         i, j = f'piston_{n}', f'rod_{n}'
-        b = st.info[i]['tag']['bank']
+        b = 1 if n % 2 else -1
         cap = rod_cap(st, j)
         B.put(i, t, A[b] * .50 + V((b * .06, .04, 0)), T=20, r=.26, d=A[b], turn=spin(A[b], 80 * b), slide=.62, also=(j,))
         for o in cap:
@@ -1251,9 +1235,14 @@ def shot_long(st):
     end = 88
     B = Build(st, SHORT)
     B.rigged()
-    A = {'r': V((.5, 0, .866)), 'f': V((-.5, 0, .866))}
+    A = {k: V(PARTS[f'head_{k}']['d']) for k in 'rf'}
     B.put('oil_pump', 9, (-.10, .50, -.10), T=16, r=.10)
     B.bolts('oil_pump', 8, .6, 7)
+    B.put('crank_sensor', 20, V(PARTS['crank_sensor']['d']) * .30, T=12, r=.05)
+    B.put('knock_sensors', 9, (0, .10, .42), T=14, r=.09)
+    B.put('inlet_housing', 58, (0, .10, .48), T=16, r=.11)
+    B.bolts('inlet_housing', 58, .6, 6, .05)
+    B.put('cam_valves', 70, (0, .06, .42), T=14, r=.06)
     B.put('oil_pickup', 17, (.0, .30, -.42), T=16, r=.12)
     B.put('oil_pan', 31, (-.10, .10, -.50), T=20, r=.14, turn=spin((0, 1, 0), -25))
     B.bolts('oil_pan', 30, .7, 7, .06)
@@ -1335,7 +1324,7 @@ def shot_dress(st):
     turn = lambda f: 420 * seg(f, 74, 110, 'io')
     B = Build(st, FRONT, turn=turn)
     B.rigged()
-    up, sd = V((0, 0, 1)), {'f': V((-.5, 0, .866)), 'r': V((.5, 0, .866))}
+    sd = {k: V(PARTS[f'head_{k}']['d']) for k in 'fr'}
     for k, n in enumerate((1, 3, 5, 2, 4, 6)):                                               # plugs, then coils; the rear three before the plenum hides them
         b = sd['r' if n % 2 else 'f']
         B.put(f'plug_{n}', 2 + 1.5 * k, b * .36, T=12, r=.22, d=b, turn=spin(b, 300), slide=.75)
@@ -1352,13 +1341,17 @@ def shot_dress(st):
         B.put('injectors', 14, (0, 0, .30), T=13, r=.085, d=(np.polyfit(Z, X, 1)[0], 0, 1), ob=o)
     B.put('fuel_rail', 20, (0, .10, .36), T=14, r=.07)
     B.bolts('fuel_rail', 20, .7, 6, .04)
-    B.put('plenum', 33, (.12, 0, .50), T=19, r=.10, turn=spin((.2, 1, 0), 28), also=('throttle_body',))
+    B.put('plenum', 33, (.12, 0, .50), T=19, r=.10, turn=spin((.2, 1, 0), 28), also=('throttle_body', 'intake_flap'))
     B.bolts('plenum', 33, .7, 6, .05)
     B.put('exhaust_manifold_f', 24, (-.46, .06, -.08), T=17, r=.09, turn=spin((0, 0, 1), 22))
     B.bolts('exhaust_manifold_f', 24, .8, 7, .05)
     B.put('exhaust_manifold_r', 26, (.25, .06, -.45), T=17, r=.10)
-    B.put('manifold_shield_f', 34, (-.36, 0, .16), T=13, r=.06)
-    B.put('manifold_shield_r', 36, (.40, .04, .02), T=13, r=.045)
+    B.put('af_sensors', 38, (0, 0, .34), T=13, r=.05)
+    B.put('bypass_hose', 22, (0, .12, .34), T=13, r=.05)
+    B.put('bracket_ps', 24, (.30, .30, .05), T=15, r=.07)
+    B.bolts('bracket_ps', 24, 1, 6, .05)
+    B.put('bracket_alt', 27, (-.40, .22, .10), T=15, r=.08)
+    B.bolts('bracket_alt', 27, .7, 6, .05)
     B.put('oil_filter', 30, (-.32, .06, -.30), T=14, r=.06, turn=spin(PARTS['oil_filter']['d'], 300), slide=.6)
     d = V(PARTS['dipstick']['d'])
     B.put('dipstick', 32, d * .62 + V((-.10, -.06, 0)), T=17, r=.40, slide=.62)                # before the alternator, which stands in its way

@@ -8,7 +8,7 @@ from mathutils import Vector
 import materials
 
 ROOT = Path(__file__).resolve().parent.parent
-MODS = ['body', 'engine', 'chassis', 'bay', 'interior', 'spare']
+MODS = ['body', 'gearbox', 'engine_van', 'chassis', 'bay', 'interior', 'spare']
 HINGE = {  # pivot, axis, full travel (degrees) or slide vector
     'hood': dict(p=(.19, 0, 1.03), axis=1, deg=48), 'hatch': dict(p=(3.49, 0, 1.585), axis=1, deg=-84),
     'door_r': dict(p=(.42, .90, .9), axis=2, deg=52), 'door_l': dict(p=(.42, -.90, .9), axis=2, deg=-52),

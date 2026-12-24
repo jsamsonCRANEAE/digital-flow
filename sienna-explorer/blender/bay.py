@@ -2,21 +2,26 @@
 
 Positions come from the owner's engine bay photo. Its camera was solved from the published radiator and battery sizes and the body
 model, then each part was traced to a point in van coordinates. The engine compartment drawing in Toyota's 2003 owner's manual
-(OM45410U) names the parts it labels. Anything neither source identifies says so in its note. How a part is built up (shells, flanges,
+(OM45410U) names the parts it labels. Anything neither source identifies says so in its note. Every hose, pipe and wire that goes to the engine ends on the
+finished engine from the bench (engine_van.py: port, socket), so it follows when the engine moves. How a part is built up (shells, flanges,
 clamps, grommets) follows the drawings Toyota publishes for the same V6 in the Camry; none of their sizes are used here.
 """
 from registry import *
 from cast import *
 from hardware import bellows, bolt, knurl, nut, screw, turn
-from engine import AC_, CYL_Y, PS, PHO, SHIFT, bank_of, bk
+from engine_van import port as eport, socket
 from skin import value
 
+PHO = 'Traced from the engine bay photo.'
 C_, B_, F_, L_, S_ = 'Cooling', 'Brakes', 'Fuel & exhaust', 'Electrical', 'Suspension & steering'
 OWNER = 'Traced from the engine bay photo. Name confirmed by the owner’s manual drawing.'
 put = lambda pid, name, sys_, geo, tol=.0005, **k: P(pid, name, sys_, [(s.simplify(tol), m) for s, m in geo], **k)      # drops triangles that move the surface less than tol
 K = lambda pid, name, geo, ex, src='pho', note=PHO, sys_=C_, **k: put(pid, name, sys_, geo, ex=ex, src=src, note=note, **k)
 Q = lambda pid, name, geo, ex, src='pho', note=PHO, sys_=L_, **k: put(pid, name, sys_, geo, ex=ex, src=src, note=note, **k)
 aim = lambda d, up: (lambda z, u: np.column_stack([u, np.cross(z, u), z]))(V(*d) / np.linalg.norm(d), (lambda a, z: (a - z * (a @ z)) / np.linalg.norm(a - z * (a @ z)))(V(*up), V(*d) / np.linalg.norm(d)))
+
+
+unit = lambda v: V(*v) / np.linalg.norm(v)
 
 
 def conn(p, d, up=(0, 0, 1), w=.020, t=.014, L=.018, pins=2, wire=.012):
@@ -208,41 +213,41 @@ put('fan_l', 'Radiator fan, left', C_, [(f1[0], 'black'), (f1[1], 'dark_steel')]
 put('fan_r', 'Radiator fan, right', C_, [(f2[0], 'black'), (f2[1], 'dark_steel')], ex=(-.27, .06, .03), tag=dict(anim='fan', c=[FX_, .180, float(fz_)]), fn='Second fan, mainly for the air conditioning.', note='The owner’s manual drawing shows two. Size is estimated.', seats={0: [(FX_ + .0150, .180, fz_)]}, tol=.0007)
 
 # ---- coolant ----------------------------------------------------------------------------------------------------
-NK = V(-.110, .300, .872)                                # filler neck
-wseats = [(-.0855, .2770, .8155), (-.1370, .2770, .8155), (-.0855, .3130, .8155)]
-wo = join(splate([(-.0800, .2700), (-.1425, .2700), (-.1440, .2840), (-.1220, .3130), (-.0800, .3205)], .8050, .8150, 'xy', .002), scyl((-.112, .293, .808), (-.111, .298, .840), .0205, .0190), stube([(-.111, .298, .838), NK], [.0185, .0170]), scyl(NK - [0, 0, .010], NK + [0, 0, .003], .0165, .0185),
-          stube([(-.113, .300, .834), (-.132, .3080, .840), (-.150, .3112, .8437)], [.0185, .0178]), srod(NK + [.001, .010, -.012], NK + [.004, .021, -.0105], .0065), *[scyl((x, y, .806), (x, y, .8155), .0098, .0090) for x, y, _ in wseats], srod((-.1010, .2860, .814), (-.1050, .2920, .838), .0035), k=.007)
-wo = cast(wo, .002, .0008) - cyl(NK - [.0004, 0, .048], NK + [0, 0, .04], .0138, n=28) - cyl(NK, NK + [0, 0, .04], .04, n=12) - cyl((-.120, .3040, .8380), (-.200, .3176, .8505), .0138, n=28) - U([cyl(V(*q) - V(0, 0, .02), V(*q) + V(0, 0, .0001), .0034, n=14) for q in wseats]) - U([cyl(V(*q), V(*q) + V(0, 0, .02), .0092, n=24) for q in wseats])
-hd_ = V(-.165, .3125, .8455) - V(-.140, .3096, .8420)
-nk_ = lambda a: V(-.140, .3096, .8420) + hd_ * a
-wo += turn([(.0140, -.003), (.0168, -.003), (.0168, .0100), (.0186, .0130), (.0172, .0165), (.0165, .0240), (.0140, .0240)], nk_(.05), hd_, 28)
-lip = turn([(.0138, -.004), (.0180, -.004), (.0180, .0010), (.0196, .0030), (.0196, .0060), (.0162, .0060), (.0150, .0046), (.0138, .0046)], NK, (0, 0, 1), 40)
-lip -= U([box(NK + V(math.cos(a) * .0195, math.sin(a) * .0195, .0045), (.0060, .0100, .0040), rot('z', math.degrees(a))) for a in (math.radians(20), math.radians(200))])
-K('water_outlet', 'Water outlet and filler neck', [(U(wo, lip, turn([(0, -.003), (.0045, -.003), (.0045, .0080), (.0057, .0100), (.0046, .0130), (0, .0130)], NK + [.004, .024, -.0104], (0, 1, .04), 14)), 'alu')], (.02, .20, 1.20),
-  fn='Hot coolant leaves the engine here on its way to the radiator.', note='Position traced from the photo. On this engine the pressure cap sits here, not on the radiator. Flange with three fasteners and a filler neck beside the hose neck, as Toyota draws it.', seats={0: wseats})
-CZ = rot('z', 20)
-ears_ = U([M.batch_hull([place(rbox((s * .0170, 0, .0030), (.0040, .0230, .0052), .0012, 4), NK + [0, 0, .005], CZ), place(rbox((s * .0218, 0, .0026), (.0030, .0150, .0044), .0012, 4), NK + [0, 0, .005], CZ)]) for s in (-1, 1)])
-cap_ = turn([(.0170, .0010), (.0205, .0010), (.0205, .0060), (.0190, .0085), (.0150, .0095), (0, .0095), (0, .0070), (.0140, .0070), (.0170, .0055)], NK + [0, 0, .005], (0, 0, 1), 40)
-K('radiator_cap', 'Radiator cap', [(U(cap_, ears_), 'steel'), (U(turn([(0, .0092), (.0178, .0092), (.0184, .0100), (.0176, .0116), (0, .0120)], NK + [0, 0, .005], (0, 0, 1), 40), place(rbox((0, 0, .0130), (.0110, .0310, .0050), .0020, 6), NK + [0, 0, .005], CZ)), 'yellow'),
-  (U(turn([(0, .0080), (.0040, .0080), (.0040, -.0130), (.0110, -.0135), (.0110, -.0150), (0, -.0150)], NK + [0, 0, .005], (0, 0, 1), 24), coil(NK + [0, 0, .0122], NK + [0, 0, -.0070], .0088, .0009, 3.7, 5, 12)), 'steel'),
-  (U(turn([(.0100, .0012), (.0168, .0012), (.0172, .0060), (.0100, .0074)], NK + [0, 0, .005], (0, 0, 1), 32), turn([(0, -.0175), (.0070, -.0175), (.0122, -.0168), (.0122, -.0145), (0, -.0145)], NK + [0, 0, .005], (0, 0, 1), 28)), 'rubber')], (.02, .20, 1.38), fn='Holds the cooling system under pressure so the coolant boils later.', note='Traced from the photo. Never open it on a hot engine.', seats={0: [NK + [0, 0, .0205]]}, tol=.0003)
-up = [IN + [.026, 0, 0], (-.538, .264, .820), (-.492, .278, .818), (-.442, .322, .824), (-.392, .336, .838), (-.300, .334, .847), (-.215, .322, .850), (-.150, .3115, .844)]
-K('hose_upper', 'Upper radiator hose', [(tubing(up, [.0205, .0205, .0212, .0218, .0222, .0238, .0238, .0236, .0214, .0205, .0205], .0172, .030, 20, 5), 'rubber')], (-.30, .14, .85), fn='Hot coolant from engine to radiator.', note='Traced from the photo, with the thicker sleeve behind the S-bend. Port size from a published replacement radiator.', seats={0: [(-.5545, .2632, .8420), (-.158, .3125, .8665)]})
-hcl = [((-.548, .2630, .820), (1, 0, 0), .0207), ((-.166, .3135, .8455), (-.9, .16, .03), .0207), ((-.342, -.0990, .6675), (-1, -.2, .05), .0207), (OUT + [.042, 0, 0], (1, 0, 0), .0207)]
-K('hose_clamps', 'Hose clamps', [(U([clamp(*c, .0095, (0, s, 1)) for c, s in zip(hcl, (-.5, .3, .6, .5))]), 'steel')], (-.34, .04, 1.02), fn='Spring clamps that keep squeezing as the hoses heat, cool and age.', seats={0: [ctop(p, d, r) for p, d, r in hcl]})
-lo = [OUT + [.026, 0, 0], (-.540, -.270, .325), (-.500, -.268, .385), (-.480, -.255, .495), (-.460, -.226, .585), (-.425, -.170, .645), (-.382, -.118, .669), (-.325, -.096, .667)]
-K('hose_lower', 'Lower radiator hose', [(tubing(lo, [.0205, .0205, .0215, .0218, .0218, .0218, .0218, .0215, .0205, .0205], .0172, .030, 20, 5), 'rubber')], (-.42, -.20, .16), fn='Cooled coolant back to the engine.', note='The top half is traced from the photo. The run down to the radiator is hidden.', seats={0: [(-.553, -.270, .3445), (-.332, -.0975, .6875)]})
-TC = V(-.262, -.0975, .672)                                            # joint between water inlet and housing
-t3 = [TC + V(-.0100, .0315 * math.cos(a), .0315 * math.sin(a)) for a in (math.radians(100), math.radians(215), math.radians(335))]
-wi = cast(join(scyl(TC, TC - [.0090, 0, 0], .0285), *[scyl(q + [.0100, 0, 0], q, .0088, .0082) for q in t3], slathe([(0, 0), (.0275, 0), (.0265, .010), (.0215, .020), (.0190, .030), (0, .030)], TC, (-1, 0, 0), .002), stube([TC - [.022, 0, 0], (-.300, -.0985, .669), (-.322, -.0990, .6675)], .0180), srod(TC + V(-.006, .010, .022), TC + V(-.032, .004, .014), .0030), k=.005), .002, .0008)
-wi = wi - U([cyl(q - [.03, 0, 0], q - [.0001, 0, 0], .0092, n=22) for q in t3], [cyl(q - [.01, 0, 0], q + [.02, 0, 0], .0033, n=12) for q in t3], cyl(TC + [.01, 0, 0], TC - [.018, 0, 0], .0190, n=28), cyl(TC, (-.360, -.0990, .6660), .0138, n=26))
-wi += turn([(.0140, -.0060), (.0172, -.0060), (.0172, .0080), (.0187, .0110), (.0170, .0145), (.0165, .0200), (.0140, .0200)], (-.3250, -.0990, .6675), (-1, -.03, -.03), 26)
-wh = cast(join(scyl(TC + [.0020, 0, 0], TC + [.0300, 0, 0], .0300, .0290), *[scyl(q + [.0120, 0, 0], q + [.0300, 0, 0], .0085, .0070) for q in t3], sbox((-.2150, -.0945, .672), (.0360, .0500, .0540), .006), sbox((-.2010, -.0935, .672), (.0080, .0570, .0640), .002), k=.007), .0022, .0009)
-wh -= U(cyl(TC - [.01, 0, 0], TC + [.024, 0, 0], .0235, n=32), cyl(TC + [.02, 0, 0], TC + [.10, 0, 0], .0165, n=28))
-ths = U(turn([(.0100, 0), (.0225, 0), (.0225, .0016), (.0160, .0016), (.0150, .0060), (.0100, .0060)], TC + [.0020, 0, 0], (-1, 0, 0), 32), turn([(0, 0), (.0150, 0), (.0150, .0014), (0, .0014)], TC + [.0016, 0, 0], (1, 0, 0), 28), coil(TC + [.0036, 0, 0], TC + [.0298, 0, 0], .0125, .0011, 4, 5, 14), [rbox(TC + V(.0170, s * .0148, 0), (.0290, .0014, .0070), .0006, 4) for s in (-1, 1)], rbox(TC + [.0312, 0, 0], (.0016, .0310, .0070), .0006, 4))
-K('thermostat', 'Water inlet and thermostat housing', [(wi, 'alu'), (wh, 'alu_rough'), (turn([(.0180, -.0010), (.0288, -.0010), (.0288, .0022), (.0180, .0022)], TC, (1, 0, 0), 36), 'rubber'), (ths, 'steel'), (turn([(0, 0), (.0062, 0), (.0062, .0200), (.0045, .0220), (.0030, .0300), (0, .0300)], TC + [.0040, 0, 0], (1, 0, 0), 18), 'copper')], (-.24, -.20, .62),
-  fn='Stays shut until the engine warms, then lets coolant circulate through the radiator.', note='The photo shows the lower hose ending here. The housing shape is estimated; a three-eared inlet over a rubber ring and the thermostat follows Toyota’s 1MZ-FE drawing.', seats={0: [q for q in t3]})
-h1, h2 = [(-.040, -.0308, .731), (-.030, -.072, .732), (.05, -.105, .735), (.18, -.10, .74), (.33, -.05, .72)], [(-.040, -.0308, .701), (-.030, -.080, .698), (.05, -.130, .690), (.18, -.135, .69), (.33, -.09, .68)]
+def dent(m, i, by=.0008):
+    """Where hose m would run into engine part i, it lies on it instead"""
+    from registry import PARTS
+    for q, _ in PARTS[i]['geo']:
+        m = m - U(q, q.translate([0, 0, by]), q.translate([0, by, 0]), q.translate([-by, 0, 0]))
+    return max(m.decompose(), key=lambda q: q.volume())
+
+
+def clear(m, *ids):
+    """m without the scraps that reach into these engine parts"""
+    from registry import PARTS
+    for i in ids:
+        a = np.array(m.bounding_box())
+        for q, _ in PARTS[i]['geo']:
+            for c in q.decompose():
+                b = np.array(c.bounding_box())
+                if (a[:3] < b[3:]).all() and (b[:3] < a[3:]).all():
+                    m = m - c
+    return U([c for c in m.decompose() if c.volume() > 2e-9])
+
+
+N0, ND = eport('water_outlet', (0, .0060, .0850), (-.0900, 0, -.0420))  # the hose neck of the water outlet, the way it points,
+N0 = N0 + ND * .0395                                                    # and where its smooth part begins
+up = [N0 + ND * q for q in (0, .018, .035)] + [(-.1720, .3470, .7985), (-.2070, .3560, .8175), (-.2468, .3597, .8355), (-.2891, .3531, .8375), (-.333, .3447, .837), (-.3781, .3325, .8345), (-.4232, .3158, .8304), (-.468, .296, .8255), (-.515, .27, .8209)] + [IN + [.026, 0, 0]]
+hu = pipe(up, [.0202] * 5 + [.0232] * 3 + [.0225, .0215, .0208, .0205, .0205], 20, 5) - cyl(N0 - ND * .002, N0 + ND * .0345, .0172, n=48) - cyl(N0 + ND * .0212, N0 + ND * .0358, .0181, n=48) - cyl(IN - [.002, 0, 0], IN + [.056, 0, 0], .0172, n=20)
+K('hose_upper', 'Upper radiator hose', [(clear(dent(dent(hu, 'valve_cover_f'), 'timing_cover_i'), 'water_outlet'), 'rubber')], (-.30, .14, .85), fn='Hot coolant from engine to radiator.', note='Traced from the photo, with the thicker sleeve behind the S-bend. Port size from a published replacement radiator. It starts on the water outlet where the photo shows it.', seats={0: [(-.5545, .2632, .8420), N0 + ND * .028 + V(0, 0, .0215)]})
+P0, PD = eport('inlet_pipe', (0, 0, .156), (0, 0, 1))                   # open end of the pipe to the thermostat
+hcl = [((-.548, .2630, .820), (1, 0, 0), .0207), (N0 + ND * .012, ND, .0204), (P0 - PD * .018, PD, .0204), (OUT + [.042, 0, 0], (1, 0, 0), .0207)]
+K('hose_clamps', 'Hose clamps', [(U([clamp(*c, .0095, (0, s, 1)) for c, s in zip(hcl, (-.5, .3, -1, .5))]), 'steel')], (-.34, .04, 1.02), fn='Spring clamps that keep squeezing as the hoses heat, cool and age.', seats={0: [ctop(p, d, r) for p, d, r in hcl]})
+lo = [OUT + [.026, 0, 0]] + [(-.54, -.27, .325), (-.5074, -.2522, .3985), (-.4738, -.2323, .4688), (-.4371, -.2112, .5323), (-.403, -.1763, .5794), (-.3691, -.1344, .6112)] + [P0 + PD * .038, P0, P0 - PD * .033]
+K('hose_lower', 'Lower radiator hose', [(pipe(lo, [.0205, .0205, .0215, .0218, .0218, .0218, .0214, .0205, .0202, .0202], 20, 5) - cyl(OUT - [.002, 0, 0], OUT + [.056, 0, 0], .0172, n=20) - cyl(P0 + PD * .002, P0 - PD * .036, .0153, n=48) - cyl(P0 - PD * .0100, P0 + PD * .0010, .0174, n=48), 'rubber')], (-.42, -.20, .16), fn='Cooled coolant back to the engine.', note='The top half is traced from the photo and ends on the pipe to the thermostat. The run down to the radiator is hidden.', seats={0: [(-.553, -.270, .3445), P0 - PD * .012 + V(0, 0, .0215)]})
+G0, GD = eport('intake_nipple')                                         # hot coolant leaves the intake manifold here
+B0, BD = eport('inlet_housing', (-.0058, -.2890, .0844), (0, -1, 0))   # and comes back from the heater on this pipe of the water inlet housing
+h1 = [G0 + GD * .0045, G0 + GD * .0262] + [(-.062, -.128, .732), (-.03, -.15, .727), (.04, -.155, .723), (.12, -.15, .7259), (.2, -.12, .726), (.33, -.05, .72)]
+h2 = [B0 - BD * .026, B0] + [(-.083, -.158, .697), (-.045, -.178, .689), (.04, -.18, .6821), (.12, -.175, .6847), (.2, -.145, .6817), (.33, -.09, .68)]
 
 
 def endclamps(pts, r, w=.008, up=(0, 0, 1), s=.014, sub=6, which=(0, 1)):
@@ -255,14 +260,15 @@ def endclamps(pts, r, w=.008, up=(0, 0, 1), s=.014, sub=6, which=(0, 1)):
     return [o[0] for o in out], [o[1] for o in out]
 
 
-k1, k2 = endclamps(h1, .0100, up=(0, .5, 1)), endclamps(h2, .0100, up=(0, -.5, 1))
-K('heater_hoses', 'Heater hoses', [(U(tubing(h1, .010, .0076, n=12), tubing(h2, .010, .0076, n=12), rbox((.115, -.1165, .714), (.012, .030, .062), .003, 4)), 'rubber'), (U(k1[0], k2[0]), 'steel')], (.12, 0, .98), src='est', fn='Send hot coolant to the heater core behind the dash.', note='Routing is estimated.', seats={0: k1[1] + k2[1]})
-hb = [(-.150, .405, .772), (-.208, .432, .800), (-.258, .428, .812), (-.345, .402, .811), (-.428, .361, .790), (-.471, .338, .752), (-.480, .326, .690)]
+k1, k2 = endclamps(h1, .0118, up=(0, .5, 1)), endclamps(h2, .0118, up=(0, -.5, 1))
+K('heater_hoses', 'Heater hoses', [(U(tubing(h1, .0120, .0096, .024, n=18), tubing(h2, .0118, .0094, .028, n=18), rbox((.120, -.1640, .719), (.012, .034, .070), .003, 4)), 'rubber'), (U(k1[0], k2[0]), 'steel')], (.12, 0, .98), src='est', fn='Send hot coolant to the heater core behind the dash.', note='One comes from the intake manifold, the other goes back to the water inlet housing. Routing is estimated.', seats={0: k1[1] + k2[1]})
+hb = [(-.105, .425, .775), (-.1585, .4318, .7775), (-.2129, .4372, .778), (-.2688, .4419, .7754), (-.3257, .4516, .7746), (-.3699, .4296, .763), (-.4084, .3949, .7435), (-.4589, .3629, .7097), (-.499, .334, .672)]
 kb = endclamps(hb, .0082, .007)
-K('bypass_hose', 'Slim hose beside the upper hose', [(U(tubing(hb, .0082, .0060, n=14), bands(hb, .0082, (.30, .62), 6, .010, 14, .0012)), 'rubber'), (U(kb[0]), 'steel')], (-.12, .30, .92), note='Traced from the photo. Where each end goes is hidden, so its job is not identified.', seats={0: kb[1]})
-ho = [NK + [.004, .034, -.010], (-.112, .390, .884), (-.146, .462, .882), (-.196, .522, .872), (-.243, .566, .856), (-.272, .588, .838)]
-ko = endclamps(ho, .0062, .006, s=.008)
-K('overflow_hose', 'Overflow hose', [(tubing(ho, .0062, .0044, .014, 12), 'rubber'), (U(ko[0]), 'steel')], (-.10, .34, 1.12), fn='When hot coolant expands past the cap, it travels through this hose and is drawn back later.', seats={0: ko[1]})
+K('slim_hose', 'Slim hose beside the upper hose', [(U(tubing(hb, .0082, .0060, n=14), bands(hb, .0082, (.30, .62), 6, .010, 14, .0012)), 'rubber'), (U(kb[0]), 'steel')], (-.12, .30, .92), note='Traced from the photo. Where each end goes is hidden, so its job is not identified.', seats={0: kb[1]})
+O0, OD = eport('water_outlet', (0, .0165, .1030), (0, 1, 0))           # small nipple under the cap
+ho = [O0 + OD * .0112, O0 + OD * .0230] + [(-.0948, .4195, .8356), (-.1306, .4628, .8431), (-.1729, .5057, .8461), (-.2209, .5475, .8439), (-.272, .588, .838)]
+ko = endclamps(ho, .0058, .006, s=.008)
+K('overflow_hose', 'Overflow hose', [(clear(tubing(ho, .0060, .0046, .014, 14), 'water_outlet', 'radiator_cap'), 'rubber'), (clear(U(ko[0]), 'water_outlet'), 'steel')], (-.10, .34, 1.12), fn='When hot coolant expands past the cap, it travels through this hose and is drawn back later.', seats={0: ko[1]})
 
 
 def sloft(z0, c0, s0, z1, c1, s1, r=.010):
@@ -324,9 +330,11 @@ btop = V(-.158, .628, .848) + bax * .0440
 cr_ = btop + bax * .0290
 K('ps_boot', 'Corrugated boot and clamp', [(turn(bo_, (-.158, .628, .848), bax, 20), 'rubber'), (U(turn([(.0150, 0), (.0172, 0), (.0172, .0060), (.0185, .0075), (.0185, .0370), (.0172, .0385), (.0150, .0385)], btop, bax, 30), turn([(.0180, -.0040), (.0200, -.0040), (.0200, .0040), (.0180, .0040)], cr_, bax, 30), rbox(cr_ + [0, -.0215, 0], (.0050, .0090, .0080), .0010, 4), rbox(cr_ + [.0068, -.0215, 0], (.0022, .0090, .0080), .0008, 4), cyl(cr_ + [-.0060, -.0220, 0], cr_ + [.0100, -.0220, 0], .0022, n=8)), 'alu')],
   (.10, .60, 1.30), sys_=S_, note='Clear in the photo above the power steering cap, but neither source says what it does.', seats={0: [cr_ + [0, -.0215, .0040]]})
-pt_ = V(PS[0] + .010, .353, PS[1] + .064)                               # tip of the pump's inlet neck, wherever engine.py puts it
-ph = [(-.170, .568, .772), (-.186, .540, .776), (-.208, .520, .764), (-.231, .533, .735), (-.234, .556, .690), (-.201, .564, .662), (-.130, .562, .648), (-.030, .545, .650), (.060, .465, pt_[2] + .027), pt_ + [-.0170, .0520, .0235], pt_ + [-.0025, .0170, .0210], pt_ + [0, 0, .0070], pt_ - [0, 0, .0150]]
-pq_ = [(PS[0] + .0661, .3450, PS[1] - .0346), (PS[0] + .092, .330, PS[1] - .058), (.245, .270, .465), (.268, .150, .430), (.262, .060, .422), (.232, -.100, .420), (.212, -.215, .412), (.1995, -.3060, .3985)]      # from the pump's union, under the oxygen sensor, to the rack's valve housing
+S0, SD_ = eport('ps_suction', (.0321, -.0098, .0235), (.8910, -.2724, .3632))      # mouth of the pump's suction pipe
+ph = [(-.17, .568, .772), (-.186, .54, .776), (-.208, .52, .764), (-.231, .533, .735), (-.234, .556, .69), (-.201, .564, .662), (-.13, .562, .648), (-.03, .548, .65), (.06, .54, .6386), (.14, .505, .6002), (.2, .46, .5439), (.212, .42, .485), (.196, .3965, .454)] + [S0, S0 - SD_ * .0215]
+H0, HD = eport('ps_hose_bolt')                                         # the hollow bolt that holds it there
+E0, ED = eport('ps_hose_end', (-.0155, -.0621, .0850), (-.2164, -.8678, .4470))   # the pressure pipe ends here on the bench
+pq_ = [E0 - ED * .004] + [(.166, .3035, .527), (.19, .27, .525), (.23, .23, .4963), (.262, .17, .4506), (.268, .12, .4236), (.262, .05, .4143), (.232, -.1, .42), (.212, -.215, .412), (.1995, -.306, .3985)]      # from the end of the pump's pipe, under the air-fuel sensor, to the rack's valve housing
 
 
 def crimp(p, d, r, L=.024):
@@ -338,22 +346,23 @@ def crimp(p, d, r, L=.024):
     return turn(pts + [(r + .0020, L * .84), (r * .78, L), (0, L)], p, d, 12)
 
 
-kp = [clamp(ph[0] + V(-.0066, -.0130, .0010), (-.45, -.88, .08), .0088, .007), clamp(pt_ - [0, 0, .0070], (0, 0, 1), .0112, .007, (.8, -.6, 0))]
+kp = [clamp(ph[0] + V(-.0066, -.0130, .0010), (-.45, -.88, .08), .0088, .007), clamp(S0 - SD_ * .012, SD_, .0120, .007)]
 bj = lambda p, d: turn([(0, -.0065), (.0100, -.0065), (.0100, .0050), (0, .0050)], p, d, 20)
 be = V(*pq_[-1])
-ba_ = V(*pq_[0])
-K('ps_hoses', 'Power steering hoses', [(U(tubing(ph, .0085, .0062, .016, 12) + cyl(pt_ - [0, 0, .0150], pt_ + [0, 0, .0030], .0112, n=14) - cyl(pt_ - [0, 0, .0160], pt_ + [0, 0, .0010], .0094, n=14), line(pq_, .0070, 12)), 'rubber'),
-  (U(kp, crimp(catmull(pq_, 6)[3], catmull(pq_, 6)[2] - catmull(pq_, 6)[4], .0070, .020), crimp(catmull(pq_, 6)[-4], catmull(pq_, 6)[-3] - catmull(pq_, 6)[-5], .0070, .020), cyl(ba_, catmull(pq_, 6)[1], .0050, n=12), bj(ba_, (0, 0, 1)), bj(be, (0, 0, 1)), bands(pq_, .0070, (.35, .60), 6, .010, 12, .0014)), 'steel')], (.16, .42, .80), sys_=S_,
-  fn='Return fluid to the pump and send pressure to the rack.', note='The top of the return hose is traced from the photo; the rest is estimated.', seats={0: [ba_ + [0, 0, .0050], be + [0, 0, .0050]], 1: [ctop(ph[0] + V(-.0066, -.0130, .0010), (-.45, -.88, .08), .0088), ctop(pt_ - [0, 0, .0070], (0, 0, 1), .0112, (.8, -.6, 0))]})
+K('ps_hoses', 'Power steering hoses', [(U(pipe(ph, [.0085] * 8 + [.0095, .0110, .0118, .0118, .0118, .0118, .0118], 14, 5) - cyl(V(*ph[0]) - unit(V(*ph[1]) - V(*ph[0])) * .002, V(*ph[0]) + unit(V(*ph[1]) - V(*ph[0])) * .016, .0062, n=12) - cyl(S0 + SD_ * .002, S0 - SD_ * .040, .0103, n=24), line(pq_, .0070, 12) - cyl(E0 - ED * .02, E0, .0063, n=24)), 'rubber'),
+  (U(kp, clear(crimp(catmull(pq_, 6)[3], catmull(pq_, 6)[2] - catmull(pq_, 6)[4], .0070, .020), 'ps_pump'), crimp(catmull(pq_, 6)[-4], catmull(pq_, 6)[-3] - catmull(pq_, 6)[-5], .0070, .020), bj(be, (0, 0, 1)), bands(pq_, .0070, (.35, .60), 6, .010, 12, .0014)), 'steel')], (.16, .42, .80), sys_=S_,
+  fn='Return fluid to the pump and send pressure to the rack.', note='The top of the return hose is traced from the photo; the rest is estimated. Where both meet the pump follows the pump from the bench. The bolt at the pump end is part of the pump.', seats={0: [be + [0, 0, .0050]], 1: [H0], 2: [ctop(ph[0] + V(-.0066, -.0130, .0010), (-.45, -.88, .08), .0088), ctop(S0 - SD_ * .012, SD_, .0120)]})
 
 # ---- air conditioning lines -------------------------------------------------------------------------------------
-sd_ = V(-.79, .52, .325)                                               # the way the compressor's suction port faces
-sp_ = V(AC_[0] - .020, .300, AC_[1] + .050)
-t1 = [sp_, sp_ + sd_ * .040, (-.470, .350, .510), (-.495, .425, .590), (-.450, .468, .690), (-.370, .473, .724), (-.315, .494, .716), (-.243, .5140, .7095)]
+sp_, sd_ = eport('ac_port_stud', (-.01750, 0, 0), n=1)                  # suction port on the head of the compressor's elbow, and the way it faces
+ss_ = eport('ac_port_stud', n=1)[0]                                     # the stud beside it
+dp_, dd_ = eport('ac_port_stud', (.0018, -.0174, 0))                    # discharge port and its stud
+ds_ = eport('ac_port_stud')[0]
+t1 = [sp_ + sd_ * .0040] + [(-.3702, .2816, .6041), (-.3882, .2838, .6162), (-.4103, .2852, .6294), (-.4375, .2868, .6434), (-.4575, .3042, .6561), (-.4677, .3363, .6687), (-.4661, .3725, .685), (-.4485, .4093, .6998), (-.4067, .4406, .706), (-.3566, .4668, .7079), (-.3013, .4911, .7092), (-.243, .514, .7095)]
 t2 = [(-.385, .508, .705), (-.440, .488, .700), (-.480, .468, .694), (-.560, .440, .690), (-.630, .405, .690), (CX, .362, .680)]
 t3_ = [(.33, .30, .82), (.24, .42, .80), (.13, .50, .74), (-.03, .535, .712), (-.17, .530, .712), (-.270, .508, .708), (-.330, .508, .703), (-.385, .508, .705)]
 r1 = [(-.300, .488, .748), (-.360, .494, .750), (-.430, .493, .756), (-.495, .494, .762), (-.545, .486, .735), (-.555, .470, .690), (-.545, .450, .640)]
-r2 = [(-.300, .468, .718), (-.330, .455, .722), (-.372, .440, .730), (-.408, .416, .729), (-.468, .388, .712), (-.503, .358, .656)]
+r2 = [(-.3, .468, .718), (-.33, .457, .726), (-.372, .442, .738), (-.41, .42, .741), (-.468, .388, .722), (-.503, .358, .656)]
 
 
 def ferrules(pts, r, L=.024, sub=6, tail=.020):
@@ -373,27 +382,30 @@ def tails(pts, s=.018):
 
 
 # discharge side: a block bolted over the compressor's upper port, a pipe up to the first hose, a bend into the second hose, a pipe on to the condenser
-dp_ = V(AC_[0] + .007, .300, AC_[1] + .068)
 a1, b1, c1_, e1 = tails(r1)
 a2, b2, c2_, e2 = tails(r2)
-t4 = [dp_ + [0, -.004, .0105], dp_ + [-.001, -.024, .0165], (-.392, .2700, .528), (-.432, .276, .537), (-.474, .298, .550), (-.505, .326, .588), e2, c2_]
+t4 = [dp_ + dd_ * .0060, dp_ + dd_ * .0200] + [(-.43, .352, .542), (-.468, .342, .5549), (-.495, .34, .5831)] + [e2, c2_]
 t5 = [a2, b2, (-.262, .4840, .7220), (-.260, .4880, .7360), b1, a1]
 t6 = [c1_, e1, (-.560, .424, .598), (-.620, .398, .595), (-.662, .374, .600), (CX, .346, .600)]
-dis_ = U(rbox(dp_ + [0, .0040, .0098], (.0240, .0370, .0200), .0022, 4), cyl(dp_ + [0, -.0140, .0105], dp_ + [-.001, -.0200, .0125], .0105, n=14))
+def flange(p, q, d):
+    """Block on a port of the compressor at p, held by the stud at q. Returns it and the face for its nut."""
+    x = unit(q - p)
+    w = np.linalg.norm(q - p)
+    F = np.column_stack([x, np.cross(d, x), d])
+    return place(ext(CS.batch_hull([CS.circle(.0102, 28), CS.circle(.0085, 24).translate([w, 0])]), .0002, .0140, 'xy') - cyl((w, 0, -.01), (w, 0, .03), .0034, n=14), p, F), q + d * .0140
+
+
 hexj = lambda p, d, r=.0100: U(cyl(V(*p) - V(*d) * .0130, V(*p) + V(*d) * .0130, r, n=14), cyl(V(*p) - V(*d) * .0070, V(*p) + V(*d) * .0010, r * 1.28, n=6), cyl(V(*p) + V(*d) * .0022, V(*p) + V(*d) * .0100, r * 1.20, n=6))
-unit = lambda v: V(*v) / np.linalg.norm(v)
 pv = V(-.4440, .4870, .7020)                                           # charging port on the liquid line
 abk = [((CX + .0020, .3605, .6800), (.0220, .0190, .0240), (0, 0)), ((-.0300, .5350, .7120), (.0200, .0280, .0180), (0, .0060)), ((.2400, .4200, .8000), (.0240, .0280, .0200), (0, .0050))]
 aseat = [V(*c) + V(x, y, s[2] / 2) for c, s, (x, y) in abk]
-ch_ = V(AC_[0] - .021, .300, AC_[1] + .0710)                             # hold-down plate on the compressor's top, joined to a collar on the port face
-aseat.insert(1, ch_ + [0, 0, .0044])
-aseat.append(dp_ + [0, .0125, .0198])
-fit_ = U(turn([(.0070, .0254), (.0132, .0254), (.0132, .0310), (.0100, .0350), (.0070, .0350)], sp_, sd_, 12), M.batch_hull([box(ch_, (.0210, .0220, .0088)), box(sp_ + sd_ * .0290 + [0, 0, .0105], (.0080, .0120, .0060))]), cyl(ch_ - [0, 0, .0046], ch_, .0090, n=10))
-K('ac_lines', 'A/C refrigerant lines', [(U(line(t1, .0085, 12), line(t2, .0075, 12), line(t3_, .0065, 12), line(t4, .0076, 10, .0006), line(t5, .0080, 10, .0006), line(t6, .0080, 10, .0006), turn([(0, -.004), (.0062, -.004), (.0062, .0060), (.0074, .0070), (.0074, .0120), (0, .0120)], pv, (-.15, 0, 1), 16)), 'alu'), (tubing(r1, .0125, .0095, .010, 16), 'rubber'), (tubing(r2, .0115, .0086, .010, 16), 'rubber'),
-  (U(ferrules(r1, .0125), ferrules(r2, .0115), hexj((-.3850, .5080, .7050), unit((-1, -.12, -.02))), hexj((-.2300, .5170, .7100), unit((-1, -.30, -.03)), .0092), [rbox(c, s, .0022, 4) for c, s, _ in abk], fit_, dis_, hexj((CX, .3590, .600), (0, 1, 0), .0098)), 'alu_rough'),
+(fs_, n1_), (fd_, n2_) = flange(sp_, ss_, sd_), flange(dp_, ds_, dd_)
+fit_ = clear(U(fs_, fd_), 'ac_compressor', 'alternator')
+K('ac_lines', 'A/C refrigerant lines', [(U(clear(line(t1, .0080, 12), 'alternator', 'ac_compressor'), line(t2, .0075, 12), line(t3_, .0065, 12), clear(line(t4, .0076, 10, .0006), 'ac_compressor'), line(t5, .0080, 10, .0006), line(t6, .0080, 10, .0006), turn([(0, -.004), (.0062, -.004), (.0062, .0060), (.0074, .0070), (.0074, .0120), (0, .0120)], pv, (-.15, 0, 1), 16)), 'alu'), (tubing(r1, .0125, .0095, .010, 16), 'rubber'), (tubing(r2, .0115, .0086, .010, 16), 'rubber'),
+  (U(ferrules(r1, .0125), ferrules(r2, .0115), hexj((-.3850, .5080, .7050), unit((-1, -.12, -.02))), hexj((-.2300, .5170, .7100), unit((-1, -.30, -.03)), .0092), [rbox(c, s, .0022, 4) for c, s, _ in abk], fit_, hexj((CX, .3590, .600), (0, 1, 0), .0098)), 'alu_rough'),
   (knurl(turn([(0, .0080), (.0085, .0080), (.0090, .0095), (.0090, .0230), (.0078, .0250), (0, .0250)], pv, (-.15, 0, 1), 20), pv + unit((-.15, 0, 1)) * .008, (-.15, 0, 1), .0092, .0140, 10, .0010), 'purple'),
   (U([turn([(.0065, -.0030), (.0100, -.0030), (.0100, .0030), (.0065, .0030)], p, d, 16) for p, d in (((-.1700, .5300, .7120), (1, .06, 0)), ((.1300, .5000, .7400), (.75, -.5, .35)))]), 'rubber')], (-.22, .44, .72), fn='Carry refrigerant between compressor, condenser and evaporator.',
-  note='The hoses, fittings and purple service cap near the front are traced from the photo. The rest is hidden: the pipes that join the hoses to the compressor and the condenser follow an estimated route.', seats={0: aseat})
+  note='The hoses, fittings and purple service cap near the front are traced from the photo. The rest is hidden: the pipes that join the hoses to the compressor and the condenser follow an estimated route. The two blocks sit on the ports of the compressor from the bench, each held by a nut on a stud.', seats={0: aseat, 1: [n1_], 2: [n2_]})
 
 # ---- brake booster, master cylinder, ABS ------------------------------------------------------------------------
 BX, BY, BZ = .240, -.450, .795
@@ -481,7 +493,8 @@ zz = [(y, .8125 if i % 2 else .7925) for i, y in enumerate(py_)]
 put('air_filter', 'Engine air filter', F_, [(ext(zz + [(y, z - .0022) for y, z in zz[::-1]], ax0 + .013, ax1 - .017, 'yz'), 'filter'),
   (U(ext(outline([(ax0 + .006, ay0 + .010), (ax0 + .006, ay1 - .010), (ax1 - .007, ay1 - .010), (ax1 - .007, ay0 + .010)], .008) - outline([(ax0 + .015, ay0 + .024), (ax0 + .015, ay1 - .024), (ax1 - .015, ay1 - .024), (ax1 - .015, ay0 + .024)], .003), .7960, .8060, 'xy'), ext(off(outline([(ax0 + .010, ay0 + .015), (ax0 + .010, ay1 - .015), (ax1 - .0140, ay1 - .015), (ax1 - .0140, ay0 + .015)], .006), 0) - outline([(ax0 + .014, ay0 + .020), (ax0 + .014, ay1 - .020), (ax1 - .018, ay1 - .020), (ax1 - .018, ay0 + .020)], .003), .7900, .8130, 'xy'), [box((x, aym, .7909), (.0050, .264, .0022)) for x in (axm - .022, axm + .022)]), 'rubber')],
   ex=(-.10, -.45, 1.24), fn='Pleated paper that stops grit reaching the cylinders. A wear item.', note='Inside the box, so its size is estimated.')
-ih = [(.062, -.106, .868), (.064, -.170, .864), (.054, -.240, .858), (.044, -.310, .854), (.026, -.360, .852), (-.004, -.384, .852), (-.030, -.388, .852)]
+TB, TD = eport('throttle_body')                                         # middle of the throttle bore at the plenum, and the way it opens
+ih = [TB + TD * .0488, TB + TD * .0928, (.118, -.17, .8221), (.098, -.24, .8328), (.066, -.31, .8449), (.028, -.362, .852), (-.004, -.385, .852), (-.03, -.388, .852)]
 iq = catmull(ih, 24)
 is_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(iq, axis=0), axis=1))]) / np.linalg.norm(np.diff(iq, axis=0), axis=1).sum()
 bel = [(0, .0345), (.055, .0345), (.075, .0362), (.115, .0362), (.135, .0335)]
@@ -501,11 +514,11 @@ def worm(p, d, r, up=(0, 0, 1), w=.010):
 
 
 w1, w2 = worm(at_(.095), at_(.11) - at_(.08), .0362), worm(at_(.925), at_(.94) - at_(.91), .0350)
-put('intake_hose', 'Intake hose and air flow meter', F_, [(pipe(ihp, ir, 20, smooth=False) - cyl(ihp[0] - (ihp[1] - ihp[0]) * .1, ihp[1], .0310, n=24), 'rubber'), (U(w1[0], w2[0]), 'steel'),
+put('intake_hose', 'Intake hose and air flow meter', F_, [(pipe(ihp, ir, 20, smooth=False) - cyl(TB + TD * .0428, TB + TD * .0643, .0363, n=36) - cyl(TB + TD * .0428, TB + TD * .0828, .0310, n=24), 'rubber'), (U(w1[0], w2[0]), 'steel'),
   (U(cyl((-.046, -.392, .8900), (-.046, -.392, .9070), .0195, n=26), ext([(-.0660, -.4130), (-.0290, -.4130), (-.0290, -.3660), (-.0390, -.3560), (-.0560, -.3560), (-.0660, -.3660)], .9040, .9090, 'xy', .003), rbox((-.0470, -.3900, .9150), (.0250, .0300, .0140), .0030, 6), [box((-.0470, -.3900 + e, .9222), (.0200, .0020, .0020)) for e in (-.008, 0, .008)]), 'plastic'),
   (U([screw((-.0475 + s * .0135, -.392 - s * .0165, .9090), (0, 0, 1), .0036) for s in (-1, 1)]), 'steel'), (U(rbox((-.0470, -.3620, .9150), (.0190, .0270, .0130), .0016, 4), rbox((-.0470, -.3540, .9150), (.0215, .0060, .0155), .0014, 4), box((-.0470, -.3610, .9225), (.0080, .0160, .0030))), 'white')], ex=(-.02, -.30, 1.12), src='pho', fn='The meter measures incoming air so the computer can match it with fuel.',
   note='The ribbed hose and the plug in the air cleaner notch are traced from the photo. That the plug is the air flow meter is likely, not confirmed.', seats={0: [w1[1], w2[1]], 1: [(-.0470, -.3610, .9240)]})
-bh = [(-.052, -.292, .884), (-.062, -.262, .888), (-.098, -.218, .892), (-.150, -.182, .884), (-.194, -.166, .850), (-.212, -.162, .790), (-.214, -.160, .725)]
+bh = [(-.0520, -.2920, .8840), (-.0620, -.2620, .8880), (-.0980, -.2180, .8920), (-.1500, -.1860, .8840), (-.1920, -.1775, .8500), (-.2110, -.1705, .7900), (-.2140, -.1705, .7320)]
 kh = endclamps(bh, .0205, .0085, s=.013)
 put('breather_hose', 'Large hose from the air cleaner', F_, [(tubing(bh, [.0205, .0205, .0198, .0198, .0205, .0205, .0205, .0205], .0165, .030, 18, 6), 'rubber'), (U(kh[0]), 'steel')], ex=(-.10, -.34, 1.36), src='pho', note='Traced from the photo down to where it passes behind the engine cover. Its lower end is hidden, so its job is not identified.', seats={0: kh[1]})
 rpl = [(-.0610, -.1660), (-.0610, -.2360), (-.0445, -.2820), (.0360, -.2860), (.0360, -.1165), (.0070, -.1165)]
@@ -515,7 +528,7 @@ rs_ = U(rs_, [box((x, -.2020 - .004 * i, .9530), (.0022, .122 - .012 * i, .0040)
 rse = [(.0250, -.1290, .9545), (.0250, -.2700, .9545)]
 rs_ = U(rs_, [cyl(V(*q) - V(0, 0, .010), q, .0092, n=20) for q in rse])
 put('resonator', 'Black box behind the throttle', F_, [(rs_, 'plastic'), (U([turn([(0, 0), (.0034, 0), (.0034, .0014), (.0022, .0024), (0, .0024)], ((.0220, .0030)[i % 2], -.150 - (i // 2) * .0260, .9546), (0, 0, 1), 10) for i in range(8)]), 'steel'), (rbox((-.004, -.318, .9470), (.0340, .0560, .0030), .0010, 4, R=rot('y', -14)), 'yellow'),
-  (U(sheet([(-.2650, .9250), (-.2850, .9300), (-.3000, .9400), (-.3460, .9430)], .0024, -.0110, .0180, 'yz'), box((-.0060, -.3180, .9420), (.0300, .0560, .0024), rot('y', -14)), ribbon([(.0370, -.1260, .9240), (.0370, -.1080, .9240), (.0370, -.1010, .9170), (.0370, -.0985, .9000), (.0370, -.0960, .8968), (.0370, -.0900, .8968)], (1, 0, 0), .0140, .0022)), 'dark_steel')], ex=(.06, -.20, 1.52), src='pho', note='Traced from the photo with the yellow label beside it. Probably an intake silencer; not confirmed. Its bracket is estimated.', seats={0: rse}, tol=.0003)
+  (U(sheet([(-.2650, .9250), (-.2850, .9300), (-.3000, .9400), (-.3460, .9430)], .0024, -.0110, .0180, 'yz'), box((-.0060, -.3180, .9420), (.0300, .0560, .0024), rot('y', -14)), ribbon([(.0370, -.1260, .9240), (.0370, -.0400, .9240), (.0370, -.0250, .9220), (.0370, -.0185, .9130), (.0370, -.0180, .8900)], (1, 0, 0), .0140, .0022)), 'dark_steel')], ex=(.06, -.20, 1.52), src='pho', note='Traced from the photo with the yellow label beside it. Probably an intake silencer; not confirmed. Its bracket is estimated.', seats={0: rse}, tol=.0003)
 rb0 = U(M.batch_hull([rbox((-.0960, .5450, .8380), (.0680, .0900, .0060), .003, 4), rbox((-.0940, .5450, .8060), (.0600, .0800, .0080), .004, 4)]), rbox((-.0960, .5450, .8420), (.0710, .0930, .0040), .0014, 4), rbox((-.0930, .4900, .8300), (.0740, .0230, .0140), .003, 4), [rbox((-.1285, y, .8250), (.0050, .0030, .0270), .0010, 4) for y in (.5100, .5250, .5650, .5800)])
 rb1 = cast(join(splate([(-.1290, .8430), (-.1270, .8590), (-.1210, .8640), (-.0670, .8640), (-.0630, .8430)], .5010, .5890, 'xz', .003), splate([(-.1310, .8490), (-.1290, .8700), (-.1230, .8755), (-.0650, .8755), (-.0610, .8490)], .5010, .5560, 'xz', .003), k=.0015), .0018, .0005)
 rb1 = U(rb1, [box((-.0950, y, .8758), (.0520, .0020, .0016)) for y in (.5120, .5280, .5440)], [snap_((-.1300, y, .8430), (-1, 0, 0), .013, .015) for y in (.5170, .5740)], [box((-.0960, .5000, .8540 + i * .0060), (.0500, .0030, .0020)) for i in range(3)])
@@ -579,19 +592,21 @@ def term(c, a, b, r=.0088):
     return U(s, M.batch_hull([rbox(c + B_ * .0170, (.0100, .0170, .0110), .0020, 4, R=rot('z', b)), cyl(c + B_ * .0260, c + B_ * .0270, .0078, n=12)]), cyl(c + B_ * .0260, c + B_ * .0400, .0082, n=14)), e + [0, 0, .0070]
 
 
-def lug(p, d, up, r, hole=.0042):
-    """Crimped ring terminal on the end of a cable at p, pointing along d."""
+def lug(p, d, up, r, hole=.0042, rise=0):
+    """Crimped ring terminal on the end of a cable at p, pointing along d. rise: how far the cable lies above the ring"""
     F = np.column_stack([d / np.linalg.norm(d), np.cross(up, d / np.linalg.norm(d)), up])
-    return place(U(cyl((-.0160, 0, 0), (.0020, 0, 0), r + .0011, n=12), box((.0060, 0, 0), (.0120, r * 1.7, .0030)), cyl((.0180, 0, -.0015), (.0180, 0, .0015), .0092, n=20)) - cyl((.0180, 0, -.01), (.0180, 0, .01), hole, n=12), p, F)
+    return place(U(cyl((-.0160, 0, rise), (.0020, 0, rise), r + .0011, n=12), box((.0010, 0, rise / 2), (.0020, r * 1.7, rise + .0020)), box((.0060, 0, .0001), (.0120, r * 1.7, .0018)), cyl((.0180, 0, -.0008), (.0180, 0, .0010), hole * 1.85, n=20)) - cyl((.0180, 0, -.01), (.0180, 0, .01), hole, n=12), p, F)
 
 
 tp_, tn_ = term(pp, 200, 95), term(pn, 215, 20)
-c1 = [pp + [-.0030, .0350, 0], (-.303, -.300, .806), (-.262, -.2945, .757), (-.2545, -.2925, .695), (-.2570, -.2890, .635), (-.290, -.255, .565), (-.315, -.235, .538)]
+T0, TD_ = eport('sta_terminal_nut')                                     # the starter's battery terminal; the end of the cable lies under its nut,
+LD = unit((.9500, 0, .3123))                                                        # pointing this way
+c1 = [pp + [-.0030, .0350, 0], (-.3030, -.3000, .8060), (-.262, -.2945, .756), (-.2545, -.2925, .6889), (-.3, -.285, .59), (-.34, -.282, .5), (-.372, -.25, .452), (-.3483, -.2098, .4384), T0 + TD_ * .0085 - LD * .0180]
 c2 = [pp + [.0060, .0300, 0], (-.330, -.299, .823), (-.400, -.284, .802), (-.455, -.300, .768)]
 c3 = [pn + [.0310, .0113, 0], (-.2680, -.5480, .8160), (-.2520, -.5780, .7900), (-.2500, -.5960, .7000), (-.262, -.585, .600)]
 c4 = [pn + [.0310, .0113, -.001], (-.2760, -.5600, .8185), (-.3000, -.5960, .8160), (-.3480, -.5985, .7700), (-.356, -.600, .690), (-.360, -.660, .630)]
 flap = place(rbox((0, 0, 0), (.0360, .0340, .0170), .0030, 4) - rbox((0, 0, -.0040), (.0320, .0300, .0170), .0020, 4), pp + [.0330, .0060, .0080], rot('z', 8) @ rot('y', 62))      # terminal cover, swung open
-Q('battery_cables', 'Battery cables', [(tp_[0], 'alu_rough'), (U(cab(c1), flap, rbox(pp + [.0135, .0180, -.0010], (.0160, .0080, .0060), .0012, 4)), 'red_plastic'), (cab(c2, .0050, 8), 'loom'), (U(tn_[0], lug(V(*c1[-1]), V(-.025, .020, -.027), unit((-.6, .3, .75)), .0065), lug(V(*c3[-1]), V(-.05, .05, -1), unit((1, 0, -.05)), .0065), lug(V(*c4[-1]), V(0, -.7, -.7), unit((0, -.7, .7)), .0050)), 'copper'), (U(cab(c3), cab(c4, .0050, 8), bands(c3, .0065, (.45, .75), 8), bands(c1, .0065, (.40, .70), 8)), 'loom')], (-.45, -.30, 1.02), fn='Heavy cables to the starter, the fuse box and the body ground.', note='The terminals are placed from the photo; the hidden runs are estimated.', seats={0: [tp_[1], tn_[1]]})
+Q('battery_cables', 'Battery cables', [(tp_[0], 'alu_rough'), (U(cab(c1), flap, rbox(pp + [.0135, .0180, -.0010], (.0160, .0080, .0060), .0012, 4)), 'red_plastic'), (cab(c2, .0050, 8), 'loom'), (U(tn_[0], clear(lug(V(*c1[-1]) - TD_ * .0095, LD, TD_, .0065, .0043, .0095), 'starter'), lug(V(*c3[-1]), V(-.05, .05, -1), unit((1, 0, -.05)), .0065), lug(V(*c4[-1]), V(0, -.7, -.7), unit((0, -.7, .7)), .0050)), 'copper'), (U(cab(c3), cab(c4, .0050, 8), bands(c3, .0065, (.45, .75), 8), bands(c1, .0065, (.40, .70), 8)), 'loom')], (-.45, -.30, 1.02), fn='Heavy cables to the starter, the fuse box and the body ground.', note='The terminals are placed from the photo; the hidden runs are estimated.', seats={0: [tp_[1], tn_[1]]})
 
 # ---- fuse boxes, computer ---------------------------------------------------------------------------------------
 fb = join(splate([(-.549, -.262), (-.470, -.262), (-.470, -.398), (-.549, -.398)], .738, .7665, 'xy', .004), splate([(-.541, -.264), (-.470, -.264), (-.470, -.398), (-.549, -.398), (-.549, -.326), (-.541, -.322)], .745, .7785, 'xy', .005), k=.002)
@@ -666,20 +681,17 @@ def header(y, w):
 hd = [header(y, w) for y, w, _ in CN]
 Q('ecu', 'Engine computer', [(U(eh, ears, [box((.5342, y, .8060), (.0030, .0160, .0230)) for y in (.555, .690)]), 'alu')] + [(U([h[0] for h, c in zip(hd, CN) if c[2] == m]), m) for m in ('white', 'dial')] + [(U([h[1] for h in hd]), 'brass')], (.0, .30, 1.10), src='est', fn='Reads the sensors and sets spark and fuel for every combustion event.', note='Position is estimated: behind the glovebox.',
   seats={0: eb, 1: [(.5170, y, .6663) for y, *_ in CN]})
-tc = [[(.004, -.120, .887), (-.050, -.190, .872), (-.100, -.222, .846), (-.190, -.236, .820), (-.240, -.2400, .795), (-.280, -.2395, .7845)],
-      [(.008, -.116, .880), (-.060, -.180, .858), (-.140, -.206, .822), (-.215, -.197, .796), (-.285, -.174, .778), (-.330, -.170, .767), (-.405, -.166, .722), (-.456, -.164, .670), (-.470, -.168, .600), (-.466, -.172, .530)],
-      [(-.110, -.200, .790), (-.200, -.193, .777), (-.262, -.172, .769), (-.330, -.158, .757), (-.402, -.154, .716), (-.454, -.152, .664), (-.468, -.155, .600), (-.464, -.159, .530)],
-      [(.012, -.098, .894), (.030, -.115, .910), (.085, -.200, .914), (.200, -.300, .895), (.332, -.345, .845)]]
-td = V(-.60, -.795, -.06) / np.linalg.norm([.60, .795, .06])            # the way the two throttle cables leave their bracket
-tu = V(.798, -.602, 0)
-tb0 = V(-.004, -.129, .8835)
-FT = np.column_stack([tu, np.cross((0, 0, 1), tu), (0, 0, 1)])
-tbk = U(box(tb0 + [0, 0, -.0085], (.034, .0022, .034), FT), box(tb0 + [0, 0, -.0245] + td * [.008, .008, 0], (.056, .0190, .0024), FT)) + U([ext([(0, 0), (.0130, 0), (0, .0130)], -.0011, .0011, 'xz').transform(np.column_stack([np.column_stack([td * [1, 1, 0], np.cross((0, 0, 1), td * [1, 1, 0]), (0, 0, 1)]), tb0 + [0, 0, -.0245] + tu * s * .0155])) for s in (-1, 1)])
-tseat = [tb0 + [0, 0, -.0233] + td * [.0085, .0085, 0] + tu * s * .0215 for s in (-1, 1)]
-ends = [(V(*tc[0][0]), td), (V(*tc[1][0]), td)]
-fer = U([U(cyl(p - d * .006, p + d * .030, .0034, n=10), [cyl(p + d * a, p + d * (a + .0045), .0072, n=6) for a in (.0055, .0130)], cyl(p + d * .024, p + d * .044, .0060, .0050, 12)) for p, d in ends], cyl(V(*tc[3][0]) - V(.012, -.012, .010), V(*tc[3][0]) + V(.0072, -.0068, .0064), .0056, n=12), *bands(tc[1], .0048, (.64, .665), 5, .014, 12, .0009), *bands(tc[2], .0048, (.55, .58), 5, .014, 12, .0009))
+C1, CD = eport('cable_bracket', (-.0214, .0200, -.0012))                # the two slots of the cable bracket on the throttle body, and the hole below them
+C2, C3 = eport('cable_bracket', (-.0282, .0200, -.0012))[0], eport('cable_bracket', (-.0145, .0010, -.0012))[0]
+tc = [[C3 + CD * .012, (.0702, -.1, .8324), (.045, -.14, .834), (0, -.178, .8376), (-.05, -.205, .839), (-.1, -.222, .836), (-.19, -.236, .82), (-.24, -.24, .795), (-.28, -.2395, .7845)],
+      [C2 + CD * .012, (.0622, -.1, .8544), (.04, -.135, .8579), (0, -.165, .8587), (-.06, -.18, .8489), (-.140, -.206, .822), (-.215, -.197, .796), (-.285, -.174, .778), (-.330, -.170, .767), (-.405, -.166, .722), (-.456, -.164, .670), (-.470, -.168, .600), (-.466, -.172, .530)],
+      [(-.110, -.204, .790), (-.200, -.202, .777), (-.262, -.182, .769), (-.330, -.158, .757), (-.402, -.154, .716), (-.454, -.152, .664), (-.468, -.155, .600), (-.464, -.159, .530)],
+      [C1 + CD * .012, (.0687, -.1, .8545), (.074, -.145, .8742), (.115, -.215, .8951), (.2, -.3, .895), (.332, -.345, .845)]]
+slack = lambda c: line([c - CD * .0238, c + CD * .0130], .0008, 6)      # the bare wire from the slot to the drum
+fer = U([U(cyl(c - CD * .0060, c + CD * .0300, .0030, n=10), [cyl(c + CD * a, c + CD * (a + .0045), .0066, n=6) for a in (.0020, .0085)], cyl(c + CD * .0240, c + CD * .0440, .0060, .0050, 12)) for c in (C1, C2)], cyl(C3 - CD * .0040, C3 + CD * .0220, .0042, n=12), cyl(C3 + CD * .0016, C3 + CD * .0060, .0070, n=6), slack(C1), slack(C2), *bands(tc[1], .0048, (.64, .665), 5, .014, 12, .0009), *bands(tc[2], .0048, (.55, .58), 5, .014, 12, .0009))
+tseat = [c + CD * .0060 for c in (C1, C2)]
 Q('throttle_cables', 'Throttle and cruise cables', [(U(cab(tc[0], .0045), cab(tc[1], .0048), cab(tc[2], .0048), cab(tc[3], .0045), bellows(V(-.2820, -.2395, .7845), V(-.2540, -.2400, .7900), .0068, .0052, 3, n=16), turn([(0, 0), (.0150, 0), (.0150, .003), (.0105, .004), (.0105, .008), (.0135, .009), (.0080, .022), (0, .022)], (.3270, -.3433, .8480), (-.93, .31, .33), 20)), 'rubber'),
-  (fer, 'steel'), (tbk, 'dark_steel'), (U([rbox(np.array([np.interp(t, np.linspace(0, 1, len(tc[i])), np.array(tc[i])[:, k]) for k in range(3)]) + o, (.010, .024, .015), .002, 4) for i, t, o in ((1, .667, V(-.002, .005, -.003)),)]), 'black')], (-.18, -.32, 1.16), fn='Steel wires in sleeves. One runs from the pedal, one from the cruise control.', note='The three cables beside the engine cover are traced from the photo. Where two of them end is hidden.', seats={0: tseat})
+  (clear(fer, 'throttle_body'), 'steel'), (U([rbox(np.array([np.interp(t, np.linspace(0, 1, len(tc[i])), np.array(tc[i])[:, k]) for k in range(3)]) + o, (.010, .024, .015), .002, 4) for i, t, o in ((1, .667, V(-.002, .005, -.003)),)]), 'black')], (-.18, -.32, 1.16), fn='Steel wires in sleeves. One runs from the pedal, one from the cruise control.', note='The three cables beside the engine cover are traced from the photo. Where two of them end is hidden. The pedal cable and the one for the transmission hang on the drum of the throttle body; that the third one ends in the hole below them is a guess.', seats={0: tseat})
 def loom(pts, r, a, b, sub=6, n=7):
     """Split corrugated conduit over part of a wire run, between fractions a and b of its length."""
     q = catmull(pts, sub)
@@ -697,35 +709,67 @@ def strap(p, d, r, u, reach, up=(0, 0, 1)):
     return U(turn([(r, -.006), (r + .0014, -.006), (r + .0014, .006), (r, .006)], p, d, 16), box(p + u * (r + reach) / 2 - [0, 0, r + .0006], (r + reach, .012, .0016), R), cyl(q - [0, 0, .0008], q + [0, 0, .0008], .0095, n=20) - cyl(q - [0, 0, .01], q + [0, 0, .01], .0033, n=12)), q + [0, 0, .0008]
 
 
-hr = [([(.327, .20, .80), (.20, .330, .78), (.13, .310, .825), (.02, .288, .840), (-.045, .2660, .8405)], .0080, (.14, .34), (.06, .45, .78)),
-      ([(-.045, .2660, .8405), (-.200, .2660, .8395), (-.250, .250, .8370), (-.262, .165, .838), (-.264, .045, .840), (-.264, -.030, .8475), (-.262, -.072, .8440), (-.259, -.110, .806), (-.250, -.165, .720), (-.255, -.270, .660)], .0075, (.74, .92), (.03, .22, .30, .45, .66)),
-      ([(.327, .18, .80), (.182, .27, .76), (.172, .05, .80), (.10, -.150, .757), (-.16, -.240, .690), (-.255, -.270, .660)], .008, (.58, .76), (.10, .24, .40, .83)),
+# the trunks: radius, where they wear a split conduit, where they are taped
+rear = [(.327, .2, .8), (.285, .195, .7857), (.2441, .1506, .7678), (.21, .0995, .7582), (.1851, .0402, .7533), (.1635, -.0222, .7511), (.136, -.0781, .7508), (.0964, -.1189, .7531), (.045, -.1421, .7602), (-.008, -.1442, .7771), (-.0593, -.1252, .7981), (-.1022, -.093, .8179), (-.1366, -.0469, .8384), (-.164, .0083, .8529), (-.1825, .077, .8605), (-.1925, .1628, .8634), (-.198, .262, .864)]
+timing_end = [(.327, .18, .8), (.285, .185, .7757), (.24, .215, .7557), (.182, .25, .75), (.18, .3, .748), (.172, .338, .748)]
+hr = [(rear, .0078, (.07, .26), (.03, .30, .42, .55, .78, .95)),
+      (timing_end, .0070, (.15, .55), (.70, .95)),
+      ([(-.02, -.16, .756), (-.0805, -.1732, .7475), (-.1493, -.2147, .7146), (-.2002, -.2494, .6758), (-.255, -.27, .66)], .0070, (.30, .70), (.20, .85)),
       ([(-.505, -.400, .690), (-.560, -.470, .680), (-.690, -.500, .690), (-.728, -.40, .722), (-.728, .40, .722), (-.690, .50, .690), (-.560, .665, .700)], .0070, (.08, .15), (.05, .18, .34, .50, .66, .92)),
-      ([(-.259, -.110, .806), (-.300, -.100, .745), (-.345, -.076, .700), (-.352, -.040, .660)], .0045, None, (.5,)),
-      ([(-.262, .165, .838), (-.300, .257, .834), (-.350, .292, .790), (-.395, .300, .722)], .0045, None, (.45,)),
+      ([(-.2, -.25, .6754), (-.24, -.18, .688), (-.275, -.15, .69), (-.31, -.13, .698), (-.345, -.076, .7), (-.352, -.04, .66)], .0045, None, (.5,)),
+      ([(-.03, -.166, .756), (-.01, -.11, .772), (.02, -.04, .78), (.05, .02, .786), (.05, .15, .786), (.05, .27, .786)], .0040, None, (.4, .8)),
       ([(-.257, -.278, .648), (-.277, -.262, .632), (-.375, -.262, .632), (-.415, -.288, .638), (-.450, -.310, .648), (-.462, -.385, .657), (-.500, -.402, .686)], .0055, None, (.3, .7)),
       ([(-.218, .497, .728), (-.242, .492, .698), (-.262, .512, .678), (-.300, .540, .676), (-.360, .590, .666), (-.422, .642, .658), (-.478, .644, .660), (-.560, .665, .700)], .0045, None, (.3, .6))]
+# single wires from a trunk to a plug on the engine: for each socket the way to it
+leads = {'temp_sensor': [[(.172, .338, .748), (.13, .358, .765), (.075, .364, .78), (.03, .366, .78)]],
+         'ps_switch': [[(.172, .338, .748), (.215, .36, .68), (.232, .385, .6)]],
+         'af_sensor': [[(.18, .12, .75), (.183, .135, .71)], [(-.255, -.27, .66), (-.2958, -.2748, .6018), (-.3363, -.2803, .5429), (-.3663, -.2567, .5125), (-.3873, -.2133, .5053)]],
+         'starter': [[(-.255, -.27, .66), (-.262, -.3, .585), (-.3, -.305, .48)]],
+         'cam_sensor': [[(.05, -.1405, .758), (.0572, -.1273, .7161), (.0649, -.115, .6665), (.0658, -.0899, .6166)], [(-.24, -.18, .668), (-.256, -.146, .6765), (-.27, -.112, .676)]],
+         'oil_valve': [[(-.03, -.166, .756), (-.022, -.11, .76), (-.008, -.05, .765)], [(-.07, -.132, .78), (-.1, -.158, .786)]],
+         'throttle_sensor': [[(.16, -.11, .748), (.178, -.122, .765)]],
+         'idle_valve': [[(.06, -.16, .752), (.044, -.1366, .8102), (.0461, -.1042, .8659), (.0654, -.068, .897)]],
+         'flap_valve': [[(.24, .215, .7557), (.232, .225, .78)]],
+         'knock': [[(-.03, -.166, .756), (-.0454, -.1113, .7366), (-.0539, -.0574, .7166), (-.0561, .0075, .6966), (-.0636, .0625, .6791), (-.0721, .0865, .6569)], [(-.06, .07, .68), (-.0884, .091, .6866), (-.1165, .112, .6773)]],
+         'crank_sensor': [[(-.335, .25, .795), (-.3385, .285, .735), (-.329, .315, .6844), (-.314, .323, .6354), (-.2855, .3377, .5928), (-.2739, .3598, .5504), (-.2713, .378, .5069), (-.2688, .3891, .4632)]],
+         'oil_switch': [[(-.262, .402, .525), (-.246, .415, .528)]],
+         'alternator': [[(-.198, .225, .866), (-.2511, .2289, .8597), (-.2963, .237, .8384), (-.3240, .2460, .8020), (-.3360, .2510, .7740), (-.3480, .2545, .7560), (-.3650, .2610, .7490), (-.3860, .2760, .7480), (-.3981, .2956, .748)]],
+         'compressor': [[(-.375, .28, .748), (-.421, .2911, .7079), (-.4654, .2997, .6655), (-.4814, .3191, .6131), (-.4543, .3563, .5551)]]}
 run, tape_, lm = [], [], []
 for q, r, c, ts in hr:
     run.append(line(q, r, 7, .0015))
     lm += [loom(q, r, *c)] if c else []
     tape_ += bands(q, r, ts, 4, .012, 7)
-plugs = []
-trunk = {-1: catmull(np.array(hr[1][0]), 12), 1: catmull(np.array(hr[2][0]), 12)}
-for n, y in CYL_Y.items():      # a plug in the mouth of every coil, facing the timing end; its wire comes off the nearest trunk
-    s, d = bank_of(n), V(0, 1, 0)
-    p, up = bk(s, .3945, 0, y + .0393), V(s * .5, 0, .866)
-    t = trunk[s][np.linalg.norm(trunk[s] - (p + d * .030), axis=1).argmin()]
-    run.append(pipe([t, (t + p + d * .0125 + up * .018) / 2 + V(0, 0, .003), p + d * .0125 + up * .012, p + d * .0118 + up * .004, p + d * .0085], .0030, 5))
-    plugs.append((p, d, .013, .0080, .0095))
-plugs += [((-.395, .300, .7170), (.12, 0, 1), .016, .013, .016), ((-.5600, .665, .7000), (0, -.6, .5), .024, .016, .020), ((-.5050, -.400, .690), (-.6, -.7, -.1), .020, .014, .016), ((-.2550, -.2700, .660), (.1, .9, .3), .022, .016, .020), ((.3190, .1980, .8000), (-.8, .8, 0), .030, .022, .018), ((.3190, .1700, .8000), (-.8, .3, 0), .024, .022, .018)]
+size = {'coil': (.0190, .0140, .0180), 'injector': (.0170, .0130, .0170)}
+plugs, trunk = [], np.vstack([catmull(np.array(t, float), 12) for t in (rear, timing_end, hr[5][0])])
+for i in ('coil', 'injector', *leads):                                 # a plug on every socket of the engine
+    w, t, L = size.get(i, (.0160, .0130, .0170))
+    for n, (p, d) in enumerate(socket(i)):
+        if i == 'coil' and n > 2:
+            t, L = .0116, .0148
+        if i == 'flap_valve':
+            run.append(line([leads[i][n][0], (leads[i][n][0] + p + d * .012 + V(0, 0, .022)) / 2, p + d * .012 + V(0, 0, .014), p + d * .0085 + V(0, 0, .0065)], .0030, 6, .0008))
+        elif i in leads:
+            run.append(line([*leads[i][n], p + d * (L + (.009 if (i, n) != ('cam_sensor', 1) else .0035)), p + d * L], .0032 if i not in ('temp_sensor', 'alternator') else .0040, 6, .0008))
+        else:                                                          # its wire comes off the nearest trunk
+            a = trunk[np.linalg.norm(trunk - (p + d * .040), axis=1).argmin()]
+            e = .010 if n < 3 else .0062                                   # flatter on the front bank, where the engine cover lies close above
+            way_ = [a, (a + p + d * (L + .014)) / 2 + V(0, 0, .004 if n < 3 else 0)] if (i, n) != ('coil', 3) else [(-.198, .245, .865), (-.208, .284, .846), (-.222, .318, .850), (-.246, .340, .865)]      # that one goes out under the edge of the engine cover
+            run.append(line([*way_, p + d * (L + e), p + d * L], .0030, 6, .0008))
+        plugs.append((p, d, w, t, L))
+fv = next(i for i, q in enumerate(plugs) if np.allclose(q[0], socket('flap_valve')[0][0]))
+plugs[fv] = (plugs[fv][0] + V(0, 0, .0030), plugs[fv][1], .014, .009, .0115)                          # a flat one: a vacuum hose passes right in front of it
+q0, qd = eport('alt_terminal_nut')                                      # charging cable on the alternator
+run.append(line([leads['alternator'][0][-1], q0 + V(-.0185, -.0270, .0300), q0 + V(-.0110, -.0255, .0110), q0 + qd * .0032 + V(0, -.018, 0)], .0036, 7, .0008))      # down in front of the dipstick tube
+charge = clear(lug(q0 - qd * .0010 + V(0, -.018, 0), V(0, 1, 0), qd, .0036, .0032, .0042), 'alternator')
+plugs += [((-.5600, .665, .7000), (0, -.6, .5), .024, .016, .020), ((-.5050, -.400, .690), (-.6, -.7, -.1), .020, .014, .016), ((-.2550, -.2700, .660), (.1, .9, .3), .022, .016, .020), ((.3190, .1980, .8000), (-.8, .8, 0), .030, .022, .018), ((.3190, .1700, .8000), (-.8, .3, 0), .024, .022, .018)]
 pg = [conn(p, d, (0, 0, 1), w, t, L, wire=.001)[0] for p, d, w, t, L in plugs]
 hseat = [V(*p) + V(*d) / np.linalg.norm(d) * L * .62 + V(0, 0, t / 2) for p, d, w, t, L in plugs]
-s1, s2 = strap((.10, -.150, .7570), (-.6, -.65, -.35), .0080, (.5, -.5, 0), .013), strap((-.728, .235, .722), (0, 1, 0), .0070, (1, 0, 0), .013)
+s1, s2 = strap((.0964, -.1189, .7531), (-.95, -.25, .02), .0078, (.2, -1, 0), .013), strap((-.728, .235, .722), (0, 1, 0), .0070, (1, 0, 0), .013)
 bx = rot('z', 30)
 Q('harness_engine', 'Engine wiring harness', [(U(run), 'loom'), (U(lm), 'loom'), (U(tape_), 'black'), (U(rbox((-.350, -.034, .645), (.026, .030, .016), .003, 6), rbox((-.352, -.024, .628), (.022, .010, .020), .0025, 6), rbox((-.352, -.044, .628), (.022, .010, .020), .0025, 6), box((-.3645, -.034, .648), (.0030, .012, .014)), rbox((-.350, -.034, .6535), (.0290, .0330, .0045), .0015, 6)), 'orange'),
-  (U(pg, rbox((-.206, .487, .742), (.050, .032, .022), .004, 6, R=bx), rbox((-.206, .487, .7535), (.046, .028, .0040), .0015, 6, R=bx), [box(V(-.206, .487, .742) + bx @ V(x, -.0165, 0), (.008, .0024, .014), bx) for x in (-.014, .014)]), 'plastic'), (U(s1[0], s2[0]), 'steel')], (-.10, 0, 1.30), src='est',
-  fn='Connects the engine computer to every sensor, coil and injector.', note='The orange plug under the engine cover is traced from the photo. Routing is estimated.', seats={0: hseat + [V(-.206, .487, .7555), V(-.350, -.034, .6558)], 1: [s1[1], s2[1]]})
+  (U(pg, rbox((-.206, .487, .742), (.050, .032, .022), .004, 6, R=bx), rbox((-.206, .487, .7535), (.046, .028, .0040), .0015, 6, R=bx), [box(V(-.206, .487, .742) + bx @ V(x, -.0165, 0), (.008, .0024, .014), bx) for x in (-.014, .014)]), 'plastic'), (U(s1[0], s2[0], charge), 'steel')], (-.10, 0, 1.30), src='est',
+  fn='Connects the engine computer to every sensor, coil and injector.', note='The orange plug under the engine cover is traced from the photo. The plugs sit on the sockets of the engine from the bench; the way of the wires between them is estimated.', seats={0: hseat + [V(-.206, .487, .7555), V(-.350, -.034, .6558)], 1: [s1[1], s2[1]]})
 fl, fm, ft, fp, fs_ = [], [], [], [], []
 for s in (-1, 1):
     q = [(.405, s * .700, .660), (.425, s * .745, .600), (.455, s * .785, .540), (.500, s * .792, .490), (.575, s * .7915, .456), (.67, s * .791, .446), (1.5, s * .791, .445), (2.2, s * .788, .445), (2.26, s * .780, .495), (2.34, s * .745, .545), (2.46, s * .745, .552), (2.645, s * .745, .722), (2.79, s * .745, .784), (3.2, s * .745, .790), (3.35, s * .745, .815), (3.705, s * .740, .820)]
@@ -850,3 +894,7 @@ def wiper(y0, y1):
 
 wl, wr = wiper(-.600, -.250), wiper(-.115, .250)
 Q('wipers', 'Windshield wipers', [(U(wl[0], wr[0]), 'black')], (-.52, 0, 2.02), fn='Sweep the windshield. The rubber edges are a wear item.', note='Pivots at the center and the driver side, as in the photo.', seats={0: [wl[1], wr[1]]})
+
+# the way the wrench goes on where the bolts do not stand upright (service.py: *)
+for i, w in dict(ac_lines={1: sd_, 2: dd_}, ps_hoses={1: HD}, throttle_cables={0: CD}).items():
+    PARTS[i]['ways'] = {g: tuple(map(float, d)) for g, d in w.items()}

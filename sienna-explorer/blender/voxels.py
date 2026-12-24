@@ -10,6 +10,7 @@ CELL = .06
 OUT, CACHE = HERE.parent / 'web' / 'assets', HERE / 'cache'
 data = json.loads((OUT / 'parts.json').read_text())
 PART, MATS = {p['id']: p for p in data['parts']}, data['materials']
+ENGINE = json.loads((HERE.parent / 'data' / 'engine' / 'in_van.json').read_text())['parts']                                     # the parts the engine bench brings
 SHELL = set('fender_r fender_l roof side_r side_l fuel_door cowl body_shell floor rails wheelhouses firewall apron_r apron_l rad_support rockers'.split())
 
 
@@ -30,8 +31,7 @@ def group(p):
         return 'trim'
     if s == 'Interior' or i in ('ecu',):
         return 'cabin'
-    if s in ('Engine', 'Transmission') or i.startswith('coil_') or i in ('alternator', 'starter', 'water_pump', 'ac_compressor', 'water_outlet', 'injectors', 'fuel_rail', 'exhaust_manifold_f', 'exhaust_manifold_r', 'manifold_shield_f', 'manifold_shield_r', 'ps_pump', 'subframe',
-                                             'steering_rack', 'throttle_cables', 'harness_engine') or i[-3:] in ('_fr', '_fl') or i in ('lca_r', 'lca_l', 'strut_f_r', 'strut_f_l', 'spring_f_r', 'spring_f_l', 'stab_bar'):
+    if s in ('Engine', 'Transmission') or i in ENGINE or i in ('subframe', 'steering_rack', 'throttle_cables', 'harness_engine') or i[-3:] in ('_fr', '_fl') or i in ('lca_r', 'lca_l', 'strut_f_r', 'strut_f_l', 'spring_f_r', 'spring_f_l', 'stab_bar'):
         return 'power'
     if s in ('Suspension & steering', 'Fuel & exhaust', 'Brakes') and i not in ('airbox', 'air_filter', 'intake_hose', 'breather_hose', 'resonator', 'booster', 'master_cyl', 'abs', 'ps_reservoir'):
         return 'under'

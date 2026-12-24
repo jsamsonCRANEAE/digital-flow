@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Rebuild the web model from the Blender source. Needs Python with requirements.txt installed, and Node for npx.
-#   ./build.sh          geometry only (about a minute, including the removal order)
+#   ./build.sh          geometry only (about a minute, including the removal order; the first time, or when the engine bench changed, up to half an hour more)
 #   ./build.sh views    also works out again where to stand for each part (about ten minutes, needed after moving parts)
 #   ./build.sh lab      also rebuilds the engine bench from every assembly that passed inspection
 #   ./build.sh factory  also refills the van with blocks and re-bakes the factory hall in Cycles (longer than the workshop)
@@ -9,9 +9,11 @@ set -euo pipefail
 cd "$(dirname "$0")"
 PY=${PYTHON:-python3}
 $PY blender/skin.py
+$PY blender/engine_van.py
 pids=()
-for m in body interior engine chassis bay spare; do $PY blender/mesh_parts.py $m & pids+=($!); done
+for m in body interior gearbox engine_van chassis bay spare; do $PY blender/mesh_parts.py $m & pids+=($!); done
 for p in "${pids[@]}"; do wait "$p"; done
+$PY blender/meets.py
 $PY blender/export_web.py
 [ "${1:-}" = views ] && $PY blender/views.py
 $PY blender/service.py

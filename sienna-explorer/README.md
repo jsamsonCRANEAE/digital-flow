@@ -1,9 +1,9 @@
 # Sienna Explorer
 
-A 2003 Toyota Sienna you can walk around, open, lift, repair and take apart, built as 291 separate parts at full scale. The body shape, glass, two-tone paint, lights and wheels were matched to the owner's photo, and the engine bay was laid out from a photo of the same engine in a first-generation Sienna.
+A 2003 Toyota Sienna you can walk around, open, lift, repair and take apart, built as 305 separate parts at full scale. The body shape, glass, two-tone paint, lights and wheels were matched to the owner's photo, and the engine bay was laid out from a photo of the same engine in a first-generation Sienna.
 
 - **Viewer** (`web/`): walk or orbit, open the hood and doors, raise the lift and walk underneath, pull the van or engine apart, run the engine, follow five guided stories, and switch between photo, CAD, ink and blueprint styles. **Look > CAD** shows every part clean, in plain colors with crisp edges, and leaves out dirt, grain and shadows.
-- **Mechanic simulator** (Wrench tab): 24 shop tools and 1,344 fasteners. Every part comes off with a tool, in an order worked out from the geometry, and goes back on. 17 jobs run from an oil filter to pulling the engine or stripping the whole van. Turn **Real shop rules** off and any tool takes off any part.
+- **Mechanic simulator** (Wrench tab): 24 shop tools and 1,477 fasteners. Every part comes off with a tool, in an order worked out from the geometry, and goes back on. 17 jobs run from an oil filter to pulling the engine or stripping the whole van. Turn **Real shop rules** off and any tool takes off any part.
 - **Engine bench** (Engine tab): the V6 as single pieces. Take each assembly apart and put it back step by step, turn any piece by itself, and read its inspection report. Assemblies are added as they pass inspection.
 - **Factory** (a sketch, hidden for now: run `./build.sh factory`, then add `#factory` to the address; the full one comes in Unreal): the same van as 6 cm blocks, built on a moving line of eleven stations, in a hall that is modeled in full and lit in Cycles. Glide down the hall, stand at a station or ride with one van.
 - **Ray tracing**: hold still and the picture is traced live on your graphics chip, bounce by bounce. Needs a strong graphics chip.
@@ -26,12 +26,12 @@ Every part carries a source, which you can see with **Look > Truth colors**.
 
 | Source | Parts | Meaning |
 |---|---|---|
-| Published | 50 | At least one key size comes from a repair manual, owner's manual or parts catalog. The rest of the shape can still be by eye |
-| Placed from a photo | 70 | Outline or position projected from one of the two photos |
-| Worked out | 19 | Calculated from published numbers |
-| Estimated | 152 | Right kind of part in a plausible place, sized by eye |
+| Published | 48 | At least one key size comes from a repair manual, owner's manual or parts catalog. The rest of the shape can still be by eye |
+| Placed from a photo | 60 | Outline or position projected from one of the two photos |
+| Worked out | 34 | Calculated from published numbers |
+| Estimated | 163 | Right kind of part in a plausible place, sized by eye |
 
-Height (1,710 mm), wheelbase (2,900 mm), track widths, tire size, bore and stroke match published figures. End to end the van is 4,936 mm, 6 mm more than Toyota's 4,930, because both bumpers stand 3 mm out; without mirrors it is 1,859 mm wide, 6 mm less than 1,865. **Most internal parts are not measured**, so do not use this model to order or make parts.
+Height (1,710 mm), wheelbase (2,900 mm), track widths, tire size, bore and stroke match published figures. End to end the van is 4,930 mm long, and without mirrors it is 1,865 mm wide, both as published. **Most internal parts are not measured**, so do not use this model to order or make parts.
 
 The body photo shows the front and driver side. The passenger side mirrors it, and the rear is estimated. At 500 x 315 pixels, one pixel covers about 9 mm on the van, so traced lines are good to a few centimeters.
 
@@ -47,13 +47,15 @@ The engine bay photo is of another first-generation Sienna with the same V6. The
 
 `blender/specs.py` measures the finished 3D shapes, not the numbers that went into them, and compares each with a published figure. The results are on the **Parts** tab, with a link to every source. They cover the main engine sizes, engine bolt counts, brakes, wheelbase and track widths.
 
+`blender/meets.py` stops the build when the gearbox, a pipe, a hose or a plug no longer meets the engine, or when two parts round the engine stand inside each other.
+
 - Engine sizes are from Toyota's RM917E. It describes the Camry version of the 1MZ-FE without variable valve timing, so anything specific to the VVT-i heads is drawn by eye.
 - Timing belt, brake and wheel bearing sizes are from parts catalogs, not Toyota.
 - The outside shapes of castings, the engine bay parts, the suspension arms, the cabin and the body are drawn from photos, from the look of Toyota's drawings, or by eye. They look like the real parts, but they were not measured on a Sienna.
 
 ### The engine bench and its inspection
 
-The engine on the **Engine** tab is a separate, finer model (`blender/lab/`), with every piece as its own part. It has 657 different pieces in 26 assemblies, 1,692 with their copies.
+The engine on the **Engine** tab is a separate, finer model (`blender/lab/`), with every piece as its own part. It has 655 different pieces in 26 assemblies, 1,689 with their copies. The engine in the van is made from the same pieces: `blender/engine_van.py` puts them in place with `data/engine/in_van.json`, joins them into 85 parts and thins them out. One lifting hook stays on the bench: it is a workshop part.
 
 - **The book** (`data/engine/`): 449 kinds of pieces in 21 groups, with count, size, torque, order and the page each came from. The Sienna's own manual has not been read yet (see below), so it joins the 2002 Camry 1MZ-FE (RM917E, RM915E, NCF209E) with the 3.3-liter 3MZ-FE for variable valve timing (RM1088E, DR012N).
 - **The inspection** (`data/engine/audit/`): a second AI agent that did not build the parts measures each finished shape and compares it with the manual pages. **No licensed engineer or Toyota technician has checked this model.**
@@ -80,12 +82,11 @@ No page on hand settles these. Each one settles several parts at once.
 | Alternator seen from the pulley end (a photo), and the outside diameter of its pulley | Which of two Toyota units the van has: 59 or 65 mm pulley, about 134 or 124 mm body, and where the mounting ears sit |
 | Throttle opening behind the air hose, and the distance between the two top bolts | Throttle body and its joint to the plenum |
 | One front coil pulled out: a photo from the side with a ruler beside it, the part number printed on it, the thickness of its stem, and the top of the tube it came from | Coil head (its height and its tilted socket come from the 3.3-liter engine), plug tubes, wells and cover seals |
-| Front of the engine: a metal shield over the front exhaust manifold, or none (a photo) | Whether the van has the front heat shield |
 | With the timing cover and water pump exposed: is there a stud end with a nut at the hole behind the pump's arm? | Three or four long studs; Toyota's own pages disagree |
 | With the transmission off: number of teeth on the ring gear | Flex plate, starter pinion and where the starter sits |
 | One fuel injector out: its length end to end, and the length of one bolt of the fuel rail | Size of all six injectors (the drawings give 77 mm, give or take 3), rail height |
 | Photo from above of the transmission end of the intake manifold, engine cover off | Where the fuel pipe is clamped, and what is screwed into the coolant passage beside it |
-| Exhaust manifold gasket 17173-20010: center to center of the outer two holes | Exhaust ports, manifolds and studs (now assumed to be 211 mm) |
+| Exhaust manifold gasket 17173-20010: center to center of the outer two holes | Exhaust ports, manifolds and studs (now taken as 193 mm, from Toyota's drawings) |
 
 Work on a cold engine, with the battery disconnected for the starter and alternator.
 

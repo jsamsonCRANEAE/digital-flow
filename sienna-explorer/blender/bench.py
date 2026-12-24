@@ -13,7 +13,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-MODS = ['engine', 'chassis', 'bay', 'interior', 'body', 'spare']
+MODS = ['gearbox', 'engine_van', 'chassis', 'bay', 'interior', 'body', 'spare']
 BASE = HERE / 'cache' / 'base.pkl'
 
 

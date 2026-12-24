@@ -155,12 +155,12 @@ export class UI {
     step: (id, n, of) => { this.at = { id, n, of }; if (this.tab === 'wrench') this.draw(); }
   };
   wrench() {
-    const { shop, van } = this.app, name = id => id === '@engine' ? 'Lift the engine out' : van.get(id).name;
+    const { shop, van } = this.app, name = id => id === '@engine' ? 'Lower the engine out' : van.get(id).name;
     const list = (ids, max = 6) => h('div', { class: 'list' }, ids.slice(0, max).map(id => h('button', { type: 'button', onclick: () => this.app.select(id, true) }, name(id))), ids.length > max ? h('p', { class: 'sub', style: 'padding:8px' }, `and ${ids.length - max} more`) : null);
     const count = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
     if (shop.task) {
       const a = this.at;
-      return [h('div', { class: 'stack' }, h('p', { class: 'sub', role: 'status' }, a ? `${a.n} of ${a.of}` : 'Working'), h('h2', {}, a ? name(a.id) : shop.lifting ? 'Lift the engine out' : van.selected ? name(van.selected) : 'Working'),
+      return [h('div', { class: 'stack' }, h('p', { class: 'sub', role: 'status' }, a ? `${a.n} of ${a.of}` : 'Working'), h('h2', {}, a ? name(a.id) : shop.lifting ? 'Lower the engine out' : van.selected ? name(van.selected) : 'Working'),
         a ? h('div', { class: 'prog solid' }, h('i', { style: `width:${100 * a.n / a.of}%` })) : null,
         h('button', { type: 'button', class: 'btn', onclick: e => { shop.stop(); e.currentTarget.disabled = true; } }, 'Stop after this part'))];
     }
@@ -188,7 +188,7 @@ export class UI {
   jobCard(j, name) {
     const { shop, van } = this.app, left = shop.jobLeft(j), nxt = left[0];
     const leave = h('button', { type: 'button', class: 'btn', style: 'align-self:flex-start', onclick: () => { shop.job = null; this.draw(); } }, 'All jobs');
-    if (!nxt) return [h('div', { class: 'stack' }, leave, h('h2', {}, j.name), h('p', {}, j.id === 'engine' ? 'The engine is on the crane. Keep going if you like: every part on it still comes off.' : 'It is off. Put everything back on when you have had a look.'))];
+    if (!nxt) return [h('div', { class: 'stack' }, leave, h('h2', {}, j.name), h('p', {}, j.id === 'engine' ? 'Engine, gearbox and front frame stand on the jack. Keep going if you like: every part on them still comes off.' : 'It is off. Put everything back on when you have had a look.'))];
     return [h('div', { class: 'stack' }, leave, h('h2', {}, j.name), h('p', { class: 'sub' }, `${left.length} step${left.length > 1 ? 's' : ''} left`)),
       h('ol', { class: 'steps' }, left.slice(0, 7).map((id, i) => h('li', { class: i ? '' : 'on' }, h('button', { type: 'button', onclick: () => id === '@engine' ? shop.goSee(id) : this.app.select(id, true) }, name(id), id === '@engine' ? null : h('small', {}, this.holds(id)))))),
       left.length > 7 ? h('p', { class: 'sub' }, `Then ${left.length - 7} more.`) : null,

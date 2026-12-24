@@ -35,6 +35,33 @@ def points(path):
     return out
 
 
+def solids(path):
+    """{shape: (edges without a partner that runs the other way, volume in cm3, positive when the faces look outward)}, counted from the triangles in the file"""
+    j, blob = U.glb(path)
+    out = {}
+    for n in j['nodes']:
+        V, F, o = [], [], 0
+        for p in j['meshes'][n['mesh']]['primitives']:
+            for k, i in (('v', p['attributes']['POSITION']), ('f', p['indices'])):
+                a = j['accessors'][i]
+                b, t = j['bufferViews'][a['bufferView']], {5126: 'f4', 5125: 'u4', 5123: 'u2'}[a['componentType']]
+                x = np.frombuffer(blob, t, a['count'] * (3 if k == 'v' else 1), b.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, 3)
+                V.append(x.astype('f8')) if k == 'v' else F.append(x.astype('i8') + o)
+            o += len(V[-1])
+        out[n['name']] = whole(np.concatenate(V), np.concatenate(F))
+    return out
+
+
+def whole(v, f):
+    _, at = np.unique(np.round(v * 1e6).astype('i8'), axis=0, return_inverse=True)           # corners less than a thousandth of a millimetre apart are one
+    g = at.ravel()[f]
+    g = g[(g[:, 0] != g[:, 1]) & (g[:, 1] != g[:, 2]) & (g[:, 0] != g[:, 2])]
+    e, n = np.concatenate([g[:, [0, 1]], g[:, [1, 2]], g[:, [2, 0]]]), int(g.max()) + 1
+    _, i = np.unique(e.min(1) * n + e.max(1), return_inverse=True)
+    left = np.bincount(i.ravel(), np.where(e[:, 0] < e[:, 1], 1, -1))
+    return int(np.abs(left).sum()), float(np.einsum('ij,ij->i', v[f[:, 0]], np.cross(v[f[:, 1]], v[f[:, 2]])).sum() / 6 * 1e6)
+
+
 def rot(q, v):
     q = np.array(q, 'f8') / np.linalg.norm(q)
     x, y, z, w = q
@@ -56,7 +83,7 @@ def placed():
     for i, (g, node) in raw.items():
         a, b = to_ue(van(g + node.get('translation', [0, 0, 0]))), ue(parts[i], parts[i]['at'][0])
         worst, n = max(worst, np.abs(a - b).max() * 10), n + 1
-    check('van: every vertex stands where the browser has it', n == 291 and worst < .005, f'{n} parts, largest difference {worst:.5f} mm')
+    check('van: every vertex stands where the browser has it', n == 305 and worst < .005, f'{n} parts, largest difference {worst:.5f} mm')
     lab, worst, n = json.loads((W / 'lab.json').read_text()), 0, 0
     E = {p['id']: p for p in t['parts'] if p['set'] == 'engine'}
     asm = {a['id']: a for a in lab['asm']}
@@ -85,7 +112,13 @@ def placed():
         check('no simplified engine part is left beside it', not {t['parts'][r['part']]['id'] for r in V if t['parts'][r['part']]['set'] == 'van'} & set(d['parts']))
     check('workshop parts that wait for another one to come off are not on the bench yet', [p['id'] for p in t['parts'] if p.get('waits')] == [p['id'] for p in lab['pieces'] if p.get('waits')] and not any(t['parts'][r['part']].get('waits') for r in t['levels']['EngineBench']))
     check('every box in the table is the box of the shape', all(twin_math.off(p['box'], [*(g := F[p['file']][p['mesh']][0][:, [0, 2, 1]] * 100).min(0), *g.max(0)]) < 1e-4 for p in t['parts']))
-    check('van: all parts are closed solids and none is inside out', all(p['open'] == 0 and p['vol'] > 0 for p in parts.values()))
+    shapes = {f: solids(P / 'Import' / f) for f in t['files']}
+    for level in ('Van', 'EngineBench'):                                                 # the browser's engine leaves out faces nobody can see; it stands in neither level
+        there = {(t['parts'][r['part']]['file'], t['parts'][r['part']]['mesh']) for r in t['levels'][level]}
+        bad = [m for f, m in there if shapes[f][m][0] or shapes[f][m][1] <= 0]
+        check(f'{level}: every shape that stands there is a closed solid with its faces outward, counted from the files', len(there) > 600 and not bad, f'{len(there)} shapes' + (f', not closed: {sorted(bad)[:8]}' if bad else ''))
+    box = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], 'f8') / 100, np.array([[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]])
+    check('that count notices a missing face, a face turned round and a shape turned inside out', whole(*box)[0] == 0 < whole(*box)[1] and whole(box[0], box[1][:3])[0] == 3 and whole(box[0], np.concatenate([box[1][:3], box[1][3:, ::-1]]))[0] == 6 and whole(box[0], box[1][:, ::-1])[1] < 0)
     check('engine: all parts are closed solids and none is inside out', all(p['open'] == 0 and p['vol'] > 0 for p in E.values()))
     check('every part says what backs its size', all(p['source'] for p in t['parts']) and all(p['verdict'] for p in E.values()))
     n = sum(f['at'] != [] for p in t['parts'] for f in p.get('fasteners', []))

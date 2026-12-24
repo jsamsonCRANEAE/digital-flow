@@ -3,7 +3,8 @@
     python specs.py            measure, print the table, write the file (needs cache/*.pkl and web/assets/service.json)
     python specs.py CACHEDIR   the same table for another cache, without writing
 
-Every value is measured on the mesh itself (slices, fitted circles, extents), not read back from the code that drew it."""
+Every value is measured on the mesh itself (slices, fitted circles, extents), not read back from the code that drew it. The viewer shows the engine with fewer triangles;
+what this file measures on it is the same piece before that (cache/engine_pieces, written by engine_van.py), which stands upright round the crankshaft."""
 import json, math, pickle, sys
 from pathlib import Path
 import numpy as np
@@ -13,7 +14,7 @@ OUT = HERE.parent / 'web' / 'assets' / 'specs.json'
 S30, C30 = .5, math.sqrt(3) / 2
 SRC = {
     'eng': ('Toyota 1MZ-FE repair manual, RM917E (copy on GitLab)', 'https://gitlab.com/ToyotaManuals/camryjun2004'),
-    'dia': ('Worked out from the belt diagram in Toyota RM917E', 'https://gitlab.com/ToyotaManuals/camryjun2004'),
+    'dia': ('Scaled from the belt diagram in Toyota RM917E, page 14-2 (A31602), so that the belt round its six wheels is 1,688 mm long; good to about 3 mm', 'https://gitlab.com/ToyotaManuals/camryjun2004'),
     'om': ('Toyota 2003 Sienna owner’s manual', 'https://assets.sia.toyota.com/publications/en/om-s/OM45410U/pdf/OM45410U.pdf'),
     'belt': ('Parts catalog', 'https://partsfinder.bilsteingroup.com/article/febi/173348'),
     'rot': ('Parts catalog', 'https://www.partcatalog.com/products/advics-a6f060-disc-brake-rotor-front'),
@@ -22,10 +23,24 @@ SRC = {
 }
 
 
+FULL = {'block': 'liner', 'crankshaft': 'crankshaft', 'timing_belt': 'timing_belt', **{f'piston_{n}': 'piston' if n % 2 else 'piston_f' for n in range(1, 7)}, 'cams_r': 'cam_in cam_ex', 'cams_f': 'cam_in_f cam_ex_f',
+        'valves_r': 'valve_in valve_ex', 'valves_f': 'valve_in_f valve_ex_f'}
+
+
 class Model:
     def __init__(s, cache):
-        s.p = {q['id']: q for f in ('engine', 'chassis', 'body') for q in pickle.load(open(Path(cache) / f'{f}.pkl', 'rb'))}
-        s.crank = np.array(s.p['crankshaft']['tag']['c'], float)
+        s.p = {q['id']: q for f in ('engine_van', 'chassis', 'body') for q in pickle.load(open(Path(cache) / f'{f}.pkl', 'rb'))}
+        pose, S, W = json.loads((HERE.parent / 'data' / 'engine' / 'in_van.json').read_text()), {}, {}
+        for f in sorted((Path(cache) / 'engine_pieces').glob('*.pkl')):
+            _, a, b = pickle.loads(f.read_bytes())
+            S.update(a), W.update(b)
+        s.crank, a = np.array(pose['bench_crank'], float), math.radians(pose['lean_deg'])
+        up = lambda d: np.array([[math.cos(a), 0, -math.sin(a)], [0, 1, 0], [math.sin(a), 0, math.cos(a)]]) @ d      # undo the lean
+        s.axis = {i: up(np.array(s.p[i]['tag']['c'], float) - s.p['crankshaft']['tag']['c']) for i in ('cam_pulley_r', 'cam_pulley_f')}
+        for v, L in FULL.items():
+            own = [(i, T) for i in L.split() for n, T in enumerate(W[i]['at']) if pose['copies'].get(i, [v] * 99)[n] == v]
+            assert own, v
+            s.p[v] = dict(s.p[v], meshes=[(S[W[i]['shape']][0] @ T[:3, :3].T + T[:3, 3], S[W[i]['shape']][1], None, '') for i, T in own])
 
     def meshes(s, pid, mat=None):
         return [(v.astype(float), f) for v, f, _, m in s.p[pid]['meshes'] if mat is None or m == mat]
@@ -76,9 +91,9 @@ def loops(v, f, o, d):
         yield np.array([pt[q] for q in ring])
 
 
-def circles(m, pid, o, d, lo, hi, mat=None, tol=.012, hole=False):
-    """(center, radius) of every round outline of radius lo..hi where the plane cuts the part. Rounds are drawn with flat facets:
-    a shaft is measured across its corners, a hole by its open area, which averages corners and flats."""
+def circles(m, pid, o, d, lo, hi, mat=None, tol=.012):
+    """(center, radius) of every round outline of radius lo..hi where the plane cuts the part. Rounds are drawn with flat facets
+    whose corners lie on the true circle, so they are measured across the corners."""
     d = np.asarray(d, float) / np.linalg.norm(d)
     u = np.cross(d, [0, 0, 1.0] if abs(d[2]) < .9 else [1.0, 0, 0])
     u /= np.linalg.norm(u)
@@ -95,8 +110,7 @@ def circles(m, pid, o, d, lo, hi, mat=None, tol=.012, hole=False):
             a, b, c = np.linalg.lstsq(np.column_stack([2 * x[k], 2 * y[k], np.ones(k.sum())]), x[k] ** 2 + y[k] ** 2, rcond=None)[0]
             r = np.hypot(x - a, y - b)
             if lo < r.max() < hi and np.ptp(r) < tol * r.max():
-                g = math.sqrt(abs(np.dot(x, np.roll(y, 1)) - np.dot(y, np.roll(x, 1))) / 2 / math.pi)
-                yield np.asarray(o) + a * u + b * w, float(g if hole else np.median(r[k]))
+                yield np.asarray(o) + a * u + b * w, float(np.median(r[k]))
 
 
 def bank(m, b):
@@ -123,7 +137,7 @@ def bores(m):
     hole = {}
     for b in (1, -1):
         A, _ = bank(m, b)
-        for c, r in circles(m, 'block', m.crank + A * .17, A, .040, .047, hole=True):
+        for c, r in circles(m, 'block', m.crank + A * .17, A, .040, .047):
             k = (b, round(c[1] * 50))
             hole[k] = min(r, hole.get(k, 9))
     return list(hole.values())
@@ -199,7 +213,7 @@ def table(m):
     K = list(scan(m, 'crankshaft', .0245, .0285, (.036, .046)))
     C = cams(m)
     ex, inn = [c for c in C if c[1] > 0], [c for c in C if c[1] <= 0]
-    pul = [np.array(m.p[f'cam_pulley_{n}']['tag']['c']) - m.crank for n in 'rf']
+    pul = [m.axis[f'cam_pulley_{n}'] for n in 'rf']
     y = m.verts('timing_belt')[:, 1]
     rot, drum = m.verts('rotor_fr'), m.verts('drum_rr')
     cr, cd = (rot.max(0) + rot.min(0)) / 2, (drum.max(0) + drum.min(0)) / 2
@@ -215,15 +229,15 @@ def table(m):
         ('crankshaft', 'Main journal diameter', 60.988, 61.000, 'eng', 2 * mm(mid([j[2] for j in J])) if J else None, .0005, 3),
         ('crankshaft', 'Crankpin diameter', 52.992, 53.000, 'eng', 2 * mm(mid([k[2] for k in K])) if K else None, .0005, 3),
         ('cams_r cams_f', 'Camshaft journal diameter', 26.959, 26.975, 'eng', 2 * mm(mid([c[2] for c in C])) if C else None, .0005, 3),
-        ('cams_r cams_f head_r head_f', 'Camshaft height above the crankshaft, along the bore', 343, 343, 'dia', mm(mid([c[0] for c in C])) if C else None, 3, 0),
+        ('cams_r cams_f head_r head_f', 'Camshaft height above the crankshaft, along the bore', 346, 346, 'dia', mm(mid([c[0] for c in C])) if C else None, 3, 0),
         ('valves_r valves_f', 'Intake valve length', 95.45, 95.45, 'eng', valves(m, 'in_l'), .1, 2),
         ('valves_r valves_f', 'Exhaust valve length', 95.40, 95.40, 'eng', valves(m, 'ex_l'), .1, 2),
         ('valves_r valves_f', 'Number of valves', 24, 24, 'eng', valves(m, 'n'), 0, 0),
         ('timing_belt', 'Timing belt teeth', 211, 211, 'belt', belt(m, 'n'), 0, 0),
         ('timing_belt', 'Timing belt length', 1688, 1688, 'belt', belt(m, 'len'), 4, 0),
         ('timing_belt', 'Timing belt width', 32, 32, 'belt', mm(np.ptp(y)), .1, 1),
-        ('cam_pulley_r', 'Rear camshaft pulley, behind and above the crankshaft', (208, 276), (208, 276), 'dia', (mm(pul[0][0]), mm(pul[0][2])), 3, 0),
-        ('cam_pulley_f', 'Front camshaft pulley, ahead of and above the crankshaft', (208, 276), (208, 276), 'dia', (-mm(pul[1][0]), mm(pul[1][2])), 3, 0),
+        ('cam_pulley_r', 'Rear camshaft pulley, behind and above the crankshaft', (210, 278), (210, 278), 'dia', (mm(pul[0][0]), mm(pul[0][2])), 3, 0),
+        ('cam_pulley_f', 'Front camshaft pulley, ahead of and above the crankshaft', (210, 278), (210, 278), 'dia', (-mm(pul[1][0]), mm(pul[1][2])), 3, 0),
         ('rotor_fr rotor_fl', 'Brake rotor diameter', 275, 275, 'rot', 2 * mm(rr.max()), .3, 1),
         ('rotor_fr rotor_fl', 'Brake rotor thickness', 28, 28, 'rot', mm(np.ptp(band[:, 1])), .1, 1),
         ('drum_rr drum_rl', 'Brake drum inside diameter', 250, 250, 'drum', 2 * mm(mid(dr)) if dr else None, .3, 1),
@@ -236,12 +250,13 @@ def table(m):
 
 
 def counts(svc):
-    """Fasteners you undo in the viewer against Toyota's own removal steps. part, what, number, source"""
+    """Fasteners you undo in the viewer against Toyota's own removal steps. part, what, number, and how many of the part's groups of bolts belong to it
+    (the rest hold a bracket that comes off along with it)"""
     want = [('head_r head_f', 'Head bolts, each bank', 9), ('cams_r cams_f', 'Camshaft cap bolts, each bank', 20), ('valve_cover_r valve_cover_f', 'Valve cover bolts', 9), ('oil_pump', 'Oil pump bolts', 9),
-            ('oil_pan', 'Upper oil pan bolts and nuts', 17), ('oil_pickup', 'Oil strainer bolt and nuts', 3), ('water_pump', 'Water pump bolts and nuts', 6), ('timing_cover_i', 'Inner belt cover bolts', 6),
-            ('tensioner', 'Belt tensioner bolts', 2), ('rod_1 rod_2 rod_3 rod_4 rod_5 rod_6', 'Rod cap bolts', 2), ('crankshaft', 'Main bearing cap bolts, from below', 16), ('intake_lower', 'Intake manifold bolts and nuts', 11), ('ac_compressor', 'Compressor bolts', 3)]
-    for ids, what, n in want:
-        got = {sum(x['n'] if 'n' in x else len(x.get('at', x.get('p', []))) for x in svc[i]['fx'] if x.get('k') != 'plug') for i in ids.split() if i in svc}
+            ('oil_pan', 'Bolts and nuts of the two oil pans, 17 and 12', 29), ('oil_pickup', 'Oil strainer bolt and nuts', 3), ('water_pump', 'Water pump bolts and nuts', 6), ('timing_cover_i', 'Inner belt cover bolts', 6, 1),
+            ('tensioner', 'Two belt tensioner bolts and the pivot bolt of the pulley', 3), ('rod_1 rod_2 rod_3 rod_4 rod_5 rod_6', 'Rod cap bolts', 2), ('main_caps', 'Main bearing cap bolts, 16 from below and 8 from the sides', 24), ('intake_lower', 'Intake manifold bolts and nuts', 11), ('ac_compressor', 'Compressor bolts', 3, 2)]
+    for ids, what, n, *g in want:
+        got = {sum(x['n'] if 'n' in x else len(x.get('at', x.get('p', []))) for x in svc[i]['fx'][:g[0] if g else None] if x.get('k') in ('hex', 'nut')) for i in ids.split() if i in svc}
         yield ids, what, n, n, 'eng', got.pop() if len(got) == 1 else None, 0, 0
 
 
@@ -251,7 +266,7 @@ def judge(row):
     los, his, vs = (lo, hi, val) if many else ((lo,), (hi,), (val,))
     ok = val is not None and all(a - tol <= v <= b + tol for a, b, v in zip(los, his, vs))
     show = lambda t: ' and '.join(f'{x:.{dec}f}' for x in t)
-    want = show(los) if los == his else f'{lo:.3f} to {hi:.3f}'
+    want = show(los) if los == his else f'{lo:.{dec}f} to {hi:.{dec}f}'
     return dict(ids=ids.split(), what=what, unit='' if ids and (what.startswith('Number') or 'teeth' in what or 'bolt' in what.lower()) else 'mm', want=want, got=None if val is None else show(vs), ok=bool(ok), src=src)
 
 
