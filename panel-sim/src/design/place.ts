@@ -107,10 +107,10 @@ export function place(devs: Dev[], box: PartDef): Placed | string {
 }
 
 /** Tries every box and keeps the reason each one passes or fails. */
-export function chooseBox(devs: Dev[], watts: number, ambient: number, spareRoom: number, tMax: number, limitedBy: string, mine?: string): { list: BoxOption[]; best: string; use: string; placed: Placed } | { list: BoxOption[] } {
+export function chooseBox(devs: Dev[], watts: number, ambient: number, spareRoom: number, tMax: number, limitedBy: string, mine?: string, k?: number): { list: BoxOption[]; best: string; use: string; placed: Placed } | { list: BoxOption[] } {
   const got = new Map<string, Placed>();
   const list = ENCLOSURES.map((b): BoxOption => {
-    const tEnc = ambient + watts / (b.p.k * b.p.area), usd = costOf(b.id) ?? 1e9, r = place(devs, b), base = { part: b.id, usd, tEnc };
+    const tEnc = ambient + watts / ((k ?? b.p.k) * b.p.area), usd = costOf(b.id) ?? 1e9, r = place(devs, b), base = { part: b.id, usd, tEnc };
     if (typeof r === 'string') return { ...base, ok: false, why: r, free: 0 };
     got.set(b.id, r);
     if (tEnc > tMax - 6) return { ...base, ok: false, free: r.free, why: `Too hot: about ${tEnc.toFixed(0)} °C inside, and ${limitedBy} is limited to ${tMax} °C` };

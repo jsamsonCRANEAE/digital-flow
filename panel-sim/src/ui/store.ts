@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { Dev, Project, Step, TestDef, Wire, Zone } from '../types';
+import type { Dev, Measured, Project, Step, TestDef, Wire, Zone } from '../types';
 import { getPart } from '../catalog';
 import { Sim } from '../engine/sim';
 import { describeStep, StepRunner, type FmeaRow, type TestResult } from '../engine/runner';
@@ -10,8 +10,9 @@ import { frame, lengthFn } from '../scene/geometry';
 import type { Hover, Mode, PanelScene, ViewMode } from '../scene/scene';
 import { type Need, PRESETS } from '../design/need';
 import { quiet } from '../quiet/state';
+import { stamp } from '../build/measure';
 
-export type Tab = 'design' | 'layout' | 'logic' | 'operate' | 'scope' | 'review' | 'dryrun' | 'faults' | 'wiring' | 'bom' | 'log' | 'parts' | 'inspect';
+export type Tab = 'measure' | 'design' | 'layout' | 'logic' | 'operate' | 'scope' | 'review' | 'dryrun' | 'faults' | 'wiring' | 'bom' | 'log' | 'parts' | 'inspect';
 export interface Channel { e: string; label: string; unit: string }
 export const SCOPE_DT = 0.02, SCOPE_N = 6000;
 const KEY = 'dryrun.project.v1', BRIEF = 'dryrun.brief.v1';
@@ -56,7 +57,7 @@ class Store {
     this.scene?.setProject(this.pr, true); this.syncScene(); this.save(); this.emit();
   }
   /** Runs the panel up to its working state, so it opens alive. */
-  private prime() { if (!this.pr.safety) return; const r = new StepRunner(this.sim, this.pr.safety.setup); while (!r.done && this.sim.t < 30) { this.sim.step(); this.sample(); r.tick(); } }
+  private prime() { const go = this.pr.safety?.setup ?? this.pr.run; if (!go) return; const r = new StepRunner(this.sim, go); while (!r.done && this.sim.t < 30) { this.sim.step(); this.sample(); r.tick(); } }
   setBrief(n: Need) { this.brief = n; try { localStorage.setItem(BRIEF, JSON.stringify(n)); } catch { /* storage may be unavailable */ } this.emit(); }
   /** Swaps in a designed panel. Undo brings the old one back. */
   build(p: Project) { this.push(); this.sel = null; this.probes = [null, null]; this.sim.mains.on = true; this.mode = 'select'; this.apply(structuredClone(p)); this.defaultScope(); this.prime(); this.scene?.setProject(this.pr, true); this.syncScene(); this.emit(); void this.doReview(); }
@@ -73,6 +74,18 @@ class Store {
   }
   /** Program or notes edit: hot-loads into the running controllers. */
   editSoft(f: (p: Project) => void) { this.push(); const p = structuredClone(this.pr); f(p); this.pr = p; this.sim.project = p; for (const c of this.sim.controllers) c.load(); this.review = null; this.save(); this.emit(); }
+  /** Notes about the real panel. Nothing in the simulation depends on them, so it runs on undisturbed. */
+  record(f: (m: Measured) => void) { this.push(); const p = structuredClone(this.pr), m = (p.measured = p.measured?.vals ? p.measured : { vals: {} }); f(m); if (!Object.keys(m.vals).length) delete m.of; else m.of ??= stamp(p); this.pr = p; this.sim.project = p; this.save(); this.emit(); }
+  /** Puts a figure measured on this panel in place of a standard one, or takes it out again. The next panel designed starts from it too. */
+  correct(key: 'k' | 'wire', v: number | null) {
+    this.edit(p => {
+      const m = (p.measured ??= { vals: {} }), base = m.base === undefined ? p.fit ?? null : m.base, f = { ...(p.fit ?? {}), from: p.name } as NonNullable<Project['fit']>;
+      if (v !== null) f[key] = v; else if (base?.[key] !== undefined) f[key] = base[key]; else delete f[key];
+      const own = f.k !== base?.k || f.wire !== base?.wire; if (own) { m.base = base; p.fit = f; } else { delete m.base; if (base) p.fit = base; else delete p.fit; }
+      if (p.need) { if (p.fit) p.need.fit = p.fit; else delete p.need.fit; }
+    });
+    const n = structuredClone(this.brief); if (this.pr.fit) n.fit = structuredClone(this.pr.fit); else delete n.fit; this.setBrief(n); void this.doReview();
+  }
   private push() { this.undoS.push(JSON.stringify(this.pr)); if (this.undoS.length > 60) this.undoS.shift(); this.redoS = []; }
   undo() { const s = this.undoS.pop(); if (s) { this.redoS.push(JSON.stringify(this.pr)); this.apply(JSON.parse(s)); } }
   redo() { const s = this.redoS.pop(); if (s) { this.undoS.push(JSON.stringify(this.pr)); this.apply(JSON.parse(s)); } }

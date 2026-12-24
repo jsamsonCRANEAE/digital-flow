@@ -125,7 +125,7 @@ export class Sim {
     }
     this.pEnc = p;
     const e = this.enc.p;
-    this.tEnc += ((p - e.k * e.area * (this.tEnc - this.ambient)) / e.heatCap) * dt * this.thermalSpeed;
+    this.tEnc += ((p - (this.project.fit?.k ?? e.k) * e.area * (this.tEnc - this.ambient)) / e.heatCap) * dt * this.thermalSpeed;
     for (const x of this.procs.values()) x.step(dt, this.ambient);
     const vc = this.net.Vdc[this.chassis], va = Math.hypot(this.net.Vr[this.chassis], this.net.Vi[this.chassis]);
     if (va > 30 || Math.abs(vc) > 60) this.log('error', `Shock hazard: the enclosure is at ${Math.max(va, Math.abs(vc)).toFixed(0)} V to earth`, undefined, 'shock');

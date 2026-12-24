@@ -38,8 +38,10 @@ npm test
 | Practise troubleshooting on a hidden fault | Faults |
 | Ring out every wire, check which load each output drives | Wiring |
 | Export order list, wire list, I/O list and an HTML test report | Order list, Wiring, Dry-run tests |
+| Print a build sheet: cut and strip for every wire, torque for every screw, boxes to initial | Build and measure, Wiring |
+| Type in what the real panel measured, beside what the model said | Build and measure |
 
-Five starting projects: a cRIO heater zone with an SSR, a three-phase conveyor starter with a CLICK PLC, a pressure test stand, a deliberately broken panel, and an almost empty one.
+Six starting projects: the small first panel from the Workbench, a cRIO heater zone with an SSR, a three-phase conveyor starter with a CLICK PLC, a pressure test stand, a deliberately broken panel, and an almost empty one.
 
 ### Design a panel from a brief
 
@@ -57,6 +59,20 @@ It covers 120 V single-phase, 208Y/120 V and 480Y/277 V three-phase supplies, mo
 **Prices** come from AutomationDirect's own price sheets, with the date of each; ten, mostly CompactRIO, came from web searches and are marked. They are a budget, not a quote.
 
 **Assumptions to check:** the 24 V supply derates to half output between 50 and 70 °C; terminal temperature limits; contactor auxiliaries that stay open when a main contact welds (ask Fuji for the mirror-contact statement); and heater tuning, which suits the simulated zone only.
+
+### Build it, then measure it
+
+**The build sheet** is one HTML file to print. It lists every wire with its size, colour, strip length at each end and length to cut; every screw with its torque and the document that figure came from; checks with the power off; the readings to take with it on; and the job's own tests by hand. There are boxes for your driver's setting, your readings, initials, and a second person to check. Figures that are usual for the size, and not the maker's own, are marked. If the design check has faults, the sheet opens with them and says not to build yet.
+
+**The Build and measure tab** takes those readings back under the same numbers, M1 onwards.
+
+- **The day counts.** Type the supply voltage and the room temperature you had and the model is run again for them, so a high supply is not mistaken for an error. A supply more than 12 % away from the drawing gets a warning to stop instead.
+- **A gap has to be bigger than your meter.** A reading is called "agrees" or "differs" only if that would still be true with the instrument at the end of its range. Otherwise it is "too close to call". The starting accuracy figures are round numbers, not your meter's. Change them.
+- **Some wires have no length on the sheet.** They are the ones to compare. Told the length, you would cut to it, and the model would look right every time.
+- **What it can learn.** Three or more wire lengths give a correction to the route. The box temperature gives how well the box really cools. Press "Use" and both go into this design, its checks and order list, and the next panel you design. The table keeps showing the first prediction, because a reading that set a figure cannot also prove it.
+- **A small panel makes too little heat to test.** The first panel gives off about 6 W, and its box should warm by under 2 °C. The page says when a reading could not settle the matter, and how much known heat to add so that it can. A box also needs hours, not one hour: the page works out how long.
+
+What it does not do: a match says the model was right about these numbers on this day. It does not say the panel is safe. The cooling figure stands for a box of the same sort in the same sort of place, and it soaks up any error in the heat, so read the supply current as well. It has been tested against made-up readings from a second simulation with different figures hidden in it, and not yet against a real panel.
 
 ## What you can do in Workbench
 
@@ -203,7 +219,7 @@ Then open **Operate > External code > Connect**. The bridge serves Modbus TCP on
 - **Circuit.** Nodal analysis of every terminal, wire and part each millisecond, solved separately for DC and for the mains frequency (as RMS phasors), with switch states iterated until they settle. Wire resistance comes from gauge and the length of the 3D route.
 - **Parts.** SSRs have leakage, on-state drop, zero-cross turn-on, heat, and fail shorted when they overheat. Coils have inductance and kick back. Contacts arc, wear and weld. Breakers and fuses trip on time and current. Supplies limit. Motors draw starting current and lose phases. Inputs have thresholds and destruction limits.
 - **Sensors.** Thermocouples use the NIST ITS-90 polynomials with cold-junction compensation; Pt100 uses IEC 60751; 4-20 mA loops have compliance limits.
-- **Heat.** The enclosure settles at the temperature where its painted-steel surface, at 5.5 W/m²K, sheds the heat inside.
+- **Heat.** The enclosure settles at the temperature where its painted-steel surface, at 5.5 W/m²K, sheds the heat inside. A measured figure replaces the 5.5 once you have one.
 
 ### What it does not model
 
@@ -238,6 +254,7 @@ src/lab/       lab floor, flow simulation, chamber and shaker physics, checks, i
 src/ui/        panel application and shared pieces
 src/lux/       lamp files, light in a room, lux at each bench
 src/rt/        ray tracing: scene gathering, shader, engine, room light
+src/build/     build sheet, what each reading should be, measured beside predicted
 src/bench/     Workbench: the shop in first person, the job, the comparison, makers' joint figures
 src/quiet/     Quiet mode: the porcelain look, films and pauses
 art/           Blender scenes for Quiet mode and for the Workbench films

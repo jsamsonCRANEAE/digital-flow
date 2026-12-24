@@ -95,5 +95,7 @@ export function route(pr: Project, f: Frame, w: Wire, door = 0): V[] {
 }
 export const pathLen = (p: V[]) => p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1], q[2] - p[i][2]), 0);
 /** Metres of wire including 8 % slack and two 40 mm tails. */
-export function wireLength(pr: Project, w: Wire): number { return (pathLen(route(pr, frame(pr), w)) * 1.08 + 80) / 1000; }
-export const lengthFn = (pr: Project) => { const f = frame(pr); return (w: Wire) => (pathLen(route(pr, f, w)) * 1.08 + 80) / 1000; };
+/** Slack left in every run, and what each end needs to reach into its terminal, mm. */
+export const SLACK = 0.08, TAIL = 40;
+export const lengthFn = (pr: Project) => { const f = frame(pr), k = pr.fit?.wire ?? 1; return (w: Wire) => ((pathLen(route(pr, f, w)) * (1 + SLACK) + 2 * TAIL) * k) / 1000; };
+export const wireLength = (pr: Project, w: Wire): number => lengthFn(pr)(w);

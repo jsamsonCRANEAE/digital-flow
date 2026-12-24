@@ -120,6 +120,24 @@ export interface Safety {
   within: number;
 }
 
+/** Corrections taken from readings on a real panel. They stand in for the standard figures. */
+export interface Fit {
+  /** Heat the box loses, W per m² per °C. */ k?: number;
+  /** Real wire length over the length of the drawn route. */ wire?: number;
+  /** The panel they were measured on. */ from: string;
+}
+/** What somebody read on the real panel, kept as typed because the number of digits says how finely it was read. */
+export interface Measured {
+  vals: Record<string, string>;
+  /** How good each instrument is, and how big a gap is worth flagging. Missing ones use the starting figures. */
+  acc?: Record<string, number>; flag?: Record<string, number>;
+  by?: string; on?: string; meter?: string;
+  /** The corrections in force when the readings were taken, set once these readings have been used to correct. Null means the standard figures. */
+  base?: Fit | null;
+  /** Marks the design the readings belong to. */
+  of?: string;
+}
+
 export interface Project {
   v: 1;
   name: string;
@@ -135,8 +153,12 @@ export interface Project {
   diagrams: Record<string, Diagram[]>;
   tests: TestDef[];
   safety?: Safety;
+  /** How to bring it to its working state, for a panel with no hazard to define one. */
+  run?: Step[];
   /** The brief this panel was designed from. */
   need?: import('./design/need').Need;
+  fit?: Fit;
+  measured?: Measured;
 }
 
 export type Severity = 'error' | 'warn' | 'info';

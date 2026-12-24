@@ -43,12 +43,12 @@ export function design(n: Need): DesignResult {
     for (let pass = 0; pass < 8; pass++) {
       const E = engineer(n, t), watts = heat(E); let tMax = 999, by = '';
       for (const d of E.devs) { const p: PartDef = getPart(d.part); if ((d.zone === 'panel' || d.parent) && p.tMax && p.tMax < tMax) { tMax = p.tMax; by = `${d.id} (${p.mpn.split(' ')[0]})`; } }
-      const c = chooseBox(E.devs, watts, n.ambient, n.spareRoom, tMax, by, n.over.box);
+      const c = chooseBox(E.devs, watts, n.ambient, n.spareRoom, tMax, by, n.over.box, n.fit?.k);
       if (!('best' in c)) {
         const hot = c.list.every(b => !b.ok && !b.why.startsWith('Needs') && !b.why.startsWith('The controller')) || c.list.at(-1)!.why.startsWith('Too hot');
         return { ok: false, boxes: c.list, problems: [hot ? `No sealed box here sheds ${watts.toFixed(0)} W at ${n.ambient} °C ambient. Use a cooler room, a fan or air conditioner, or mount the heat sinks outside. None of those is modelled here.` : 'The parts do not fit the largest box here with the spare room you asked for. Ask for less spare room, or split the job into two panels.'] };
       }
-      const tEnc = n.ambient + watts / (getPart(c.use).p.k * getPart(c.use).p.area);
+      const tEnc = n.ambient + watts / ((n.fit?.k ?? getPart(c.use).p.k) * getPart(c.use).p.area);
       if (tEnc > t + 0.5 && pass < 7) { t = Math.ceil(tEnc + 0.5); continue; }
       return { ok: true, design: finish(n, E, c, tEnc, watts) };
     }
@@ -69,7 +69,7 @@ function finish(n: Need, E: Engineered, c: { list: BoxOption[]; best: string; us
   const project: Project = {
     v: 1, name: n.name || 'New panel', desc: `Designed from a brief: ${[count(U.motors, 'motor'), count(U.heaters, 'heater zone'), count(U.valves, 'valve'), count([...U.prox, ...U.switches], 'switch input'), count([...U.xmtrs, ...U.temps], 'analog reading'), count(U.loads, '24 V device')].filter(Boolean).join(', ')} on ${S.label}.`,
     enclosure: { part: c.use, rails: c.placed.rails.map(r => +r.toFixed(1)), ducts: c.placed.ducts.map(r => +r.toFixed(1)) }, supply: { vll: S.vll, hz: 60, isc: n.isc, phases: S.phases }, ambient: n.ambient,
-    devs, wires: E.wires, procs: E.procs, ladder: prog.ladder, diagrams: prog.diagrams, tests: t.tests, ...(t.safety ? { safety: t.safety } : {}), need: structuredClone(n),
+    devs, wires: E.wires, procs: E.procs, ladder: prog.ladder, diagrams: prog.diagrams, tests: t.tests, ...(t.safety ? { safety: t.safety } : {}), need: structuredClone(n), ...(n.fit ? { fit: { ...n.fit } } : {}),
   };
   return { project, eng: E, prog, boxes: c.list, box: c.use, bestBox: c.best, placed: c.placed, tEnc, watts, notes };
 }

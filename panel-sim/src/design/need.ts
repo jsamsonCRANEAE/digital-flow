@@ -27,6 +27,8 @@ export interface Need {
   items: Item[];
   /** Parts the user picked over the designer's choice, by pick key. */
   over: Record<string, string>;
+  /** Corrections measured on an earlier panel, used here instead of the standard figures. */
+  fit?: import('../types').Fit;
 }
 
 export const SUPPLY: Record<SupplyId, { label: string; vll: number; vln: number; phases: 1 | 3; heat: number[]; hp: number[] }> = {

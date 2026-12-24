@@ -38,7 +38,8 @@ export function nominalAmps(p: PartDef, q: Record<string, any>): number {
   if (p.model === 'xmtr') return 0.02;
   return 0;
 }
-const supplyTerms: Record<string, [string, string]> = { relay: ['A1', 'A2'], valve: ['1', '2'], load: ['+', '-'], ctrl: ['V+', 'V-'], safety: ['A1', 'A2'], ssrac: ['A1', 'A2'], ssrdc: ['A1', 'A2'], prox: ['BN', 'BU'], xmtr: ['+', '-'] };
+/** The two terminals a part takes its control power from. */
+export const supplyTerms: Record<string, [string, string]> = { relay: ['A1', 'A2'], valve: ['1', '2'], load: ['+', '-'], ctrl: ['V+', 'V-'], safety: ['A1', 'A2'], ssrac: ['A1', 'A2'], ssrdc: ['A1', 'A2'], prox: ['BN', 'BU'], xmtr: ['+', '-'] };
 
 export function review(pr: Project, wireLen?: (w: Wire) => number): Review {
   const t0 = Date.now(), F: Finding[] = [];
@@ -68,17 +69,7 @@ export function review(pr: Project, wireLen?: (w: Wire) => number): Review {
   for (const e of sim.events) if (e.sev === 'error' && !seen.has(e.dev + e.msg)) { seen.add(e.dev + e.msg); add('SIM', 'error', `${e.dev ?? 'Wiring'} fails when energised`, e.msg, 'Fix the wiring or rating before power-up, then re-run the review.', e.dev ? [e.dev] : [], 'Simulation at the operating point'); }
 
   /* ---- protection and conductors ---- */
-  /** Everything reachable from `start` with contacts closed. Stops at breakers and fuses unless told to look past them. */
-  const region = (start: string[], past = false) => {
-    const terms = new Set(start), wires = new Set<Wire>(), stack = [...start];
-    while (stack.length) {
-      const t = stack.pop()!, [id, tid] = t.split(/:(.*)/s), x = C.parts.get(id);
-      for (const w of C.byTerm.get(t) ?? []) { wires.add(w); const o = w.a === t ? w.b : w.a; if (!terms.has(o)) { terms.add(o); stack.push(o); } }
-      if (!x || (x.p.model === 'ocpd' && !past) || x.p.model === 'mains') continue;
-      for (const [a, b] of CL.links(x.d, x.p, 'closed')) for (const [m, n] of [[a, b], [b, a]]) if (m === tid && !terms.has(`${id}:${n}`)) { terms.add(`${id}:${n}`); stack.push(`${id}:${n}`); }
-    }
-    return { terms, wires };
-  };
+  const region = (start: string[], past = false) => C.region(start, past);
   for (const { d, p } of C.of('ocpd')) {
     const pp = q(d, p), bad = new Set<Wire>();
     for (let k = 1; k <= pp.poles; k++) for (const w of region([`${d.id}:${2 * k}`]).wires) if (AWG[w.awg].amps < pp.amps) bad.add(w);
@@ -209,11 +200,11 @@ export function review(pr: Project, wireLen?: (w: Wire) => number): Review {
     return { id: d.id, amps: i, rated: pp.iout as number };
   });
   let watts = 0; for (const { d } of devs) if (d.zone === 'panel' || d.parent) watts += maxW.get(d.id) ?? 0;
-  const e = getPart(pr.enclosure.part).p, tEnc = pr.ambient + watts / (e.k * e.area);
+  const e = getPart(pr.enclosure.part).p, k = pr.fit?.k ?? e.k, cool = `P = k·A·ΔT, k = ${+k.toFixed(1)} W/m²K${pr.fit?.k ? `, measured on ${pr.fit.from}` : ''}`, tEnc = pr.ambient + watts / (k * e.area);
   let limit = 999, limitedBy = '-';
   for (const { d, p } of devs) if ((d.zone === 'panel' || d.parent) && p.tMax && p.tMax < limit) { limit = p.tMax; limitedBy = d.id; }
-  if (tEnc > limit) add('ENC-HOT', 'error', `The enclosure settles at ${tEnc.toFixed(0)} °C`, `${watts.toFixed(0)} W inside at ${pr.ambient} °C ambient. ${limitedBy} is only rated to ${limit} °C.`, 'Use a larger enclosure, a filter fan, or move heat sinks outside.', [limitedBy], 'P = k·A·ΔT, k = 5.5 W/m²K');
-  else if (tEnc > limit - 5) add('ENC-HOT', 'warn', `The enclosure runs within 5 °C of a limit`, `Predicted ${tEnc.toFixed(0)} °C; ${limitedBy} is rated to ${limit} °C.`, 'Add margin before the summer finds it for you.', [limitedBy], 'P = k·A·ΔT, k = 5.5 W/m²K');
+  if (tEnc > limit) add('ENC-HOT', 'error', `The enclosure settles at ${tEnc.toFixed(0)} °C`, `${watts.toFixed(0)} W inside at ${pr.ambient} °C ambient. ${limitedBy} is only rated to ${limit} °C.`, 'Use a larger enclosure, a filter fan, or move heat sinks outside.', [limitedBy], cool);
+  else if (tEnc > limit - 5) add('ENC-HOT', 'warn', `The enclosure runs within 5 °C of a limit`, `Predicted ${tEnc.toFixed(0)} °C; ${limitedBy} is rated to ${limit} °C.`, 'Add margin before the summer finds it for you.', [limitedBy], cool);
   for (const { d, p } of [...C.of('ssrac'), ...C.of('ssrdc')]) {
     const s = q(d, p), rth = s.rjc + (s.heatsink ?? s.rBare), W = maxW.get(d.id) ?? 0, tj = tEnc + W * rth;
     if (tj > 125) add('SSR-HOT', 'error', `${d.id} will overheat`, `${W.toFixed(1)} W through ${rth.toFixed(1)} °C/W puts the junction at ${tj.toFixed(0)} °C with the load fully on.`, 'Fit a larger heat sink or a higher-rated relay.', [d.id], 'Tj = Tenc + P·Rθ');

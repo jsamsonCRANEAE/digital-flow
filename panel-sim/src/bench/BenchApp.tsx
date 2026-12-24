@@ -3,6 +3,7 @@ import { getPart } from '../catalog';
 import { AWG, COLORS } from '../engine/wiredata';
 import { DUCT_W, frame } from '../scene/geometry';
 import { Field, Icon, Num, offer, Seg, TextDialog } from '../ui/bits';
+import { SheetButton } from '../build/Measure';
 import { slug } from '../ui/exports';
 import { Menu } from '../ui/shell';
 import { SpaceSwitch } from '../ui/space';
@@ -95,7 +96,8 @@ function Power() {
       {c.loose.filter(l => l.mode === 'loose').length > 0 && <p><b>{c.loose.filter(l => l.mode === 'loose').length} loose {c.loose.filter(l => l.mode === 'loose').length === 1 ? 'joint' : 'joints'}{pass === c.tests.length ? ', and every test still passed.' : '.'}</b> A meter and a test cannot see a loose screw. Only a torque driver and a tug can.</p>}</div>}
     {a.on && s && <><h4>Live</h4><div className="row wrap">{acts.map(d => { const lk = getPart(d.part).look; return lk === 'pb' ? <button key={d.id} type="button" className="act" aria-pressed={a.pressed === d.id} {...press(d.id)}>{name(d.id)}</button> : <button key={d.id} type="button" className="act" aria-pressed={!!s.models.get(d.id)?.state.on} onClick={() => a.touch(d.id, 'toggle')}>{name(d.id)}</button>; })}</div><ul className="log">{s.events.slice(-5).reverse().map((e, i) => <li key={i}><small>{e.t.toFixed(1)} s</small> {e.msg}</li>)}</ul></>}
     <h4>Your work beside the drawing</h4><table className="t score"><tbody>{STEPS.slice(1, 7).map(([k, n]) => { const q = tally(compare(a.w, k)); return <tr key={k}><td><button type="button" className="ref" onClick={() => { a.step(k); a.seeAll(k); }}>{n}</button></td><td className="num">{q.right + q.note} good</td><td className="num">{q.wrong + q.danger ? <Mark s={q.danger ? 'danger' : 'wrong'} text={`${q.wrong + q.danger} to fix`} /> : ''}</td></tr>; })}</tbody></table>
-    <button type="button" onClick={() => a.toPanel()}>Open what I built in Panel</button></>;
+    <button type="button" onClick={() => a.toPanel()}>Open what I built in Panel</button>
+    <h4>Ready to build the real one?</h4><p>The build sheet has the strip length, torque and source for every screw, with boxes to fill in as you go. Then the Build and measure tab in Panel shows where the model was wrong.</p><SheetButton pr={() => t} shot={() => null} /></>;
 }
 const BODY: Record<StepId, () => ReactNode> = { choose: () => <Choose />, rails: () => <Rails />, mount: () => <Mount />, holes: () => <Holes />, fit: () => <Fit />, wire: () => <Wires />, field: () => <Wires />, power: () => <Power /> };
 

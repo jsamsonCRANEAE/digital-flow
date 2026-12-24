@@ -36,6 +36,7 @@ export function firstPanel(): Project {
       { note: 'Running lamp', in: { k: 'ser', c: [no('C1')] }, out: out('Y001') },
       { note: 'Amber while a part is in place. The PLC output sinks current and the light needs it sourced, so a small relay stands between them.', in: { k: 'ser', c: [no('C1'), no('X003')] }, out: out('Y002') },
     ] },
+    run: [...start, { op: 'act', dev: 'B1', v: true }, { op: 'until', e: 'state("LT1","amber")', s: 1, note: 'The amber light comes on with a part in place' }],
     tests: [
       { id: 'b1', name: 'Power-up leaves everything off', steps: [...boot, { op: 'check', e: 'V("PS1:+","PS1:-") > 23', note: 'The 24 V supply is up' }, { op: 'check', e: '!on("PL1") && !state("LT1","amber")', note: 'Both lights are off' }] },
       { id: 'b2', name: 'Start holds in, Stop drops it out', steps: [...start, { op: 'act', dev: 'PB2', v: true }, { op: 'wait', s: 0.2 }, { op: 'act', dev: 'PB2', v: false }, { op: 'wait', s: 0.2 }, { op: 'check', e: '!on("PL1")', note: 'Still off after Stop is let go' }] },

@@ -20,7 +20,7 @@ export function stock(cuts: number[], len: number): number {
   for (const c of [...cuts].sort((a, b) => b - a)) { let r = c; while (r > len) { left.push(0); r -= len; } const i = left.findIndex(x => x >= r); if (i >= 0) left[i] -= r; else left.push(len - r); }
   return left.length;
 }
-const isField = (pr: Project, ref: string) => pr.devs.find(d => d.id === ref.split(':')[0])?.zone === 'field';
+export const isField = (pr: Project, ref: string) => pr.devs.find(d => d.id === ref.split(':')[0])?.zone === 'field';
 
 /** What a device has to be, from the ratings it was given, so that two different motors never share a line. */
 function spec(d: Dev, p: PartDef): string | null {

@@ -41,6 +41,17 @@ export class Circuit {
     for (const { d, p } of this.parts.values()) for (const x of p.terms) if (this.root(`${d.id}:${x.id}`) === r) out.push(`${d.id}:${x.id}`);
     return out;
   }
+  /** Everything reachable from `start` with contacts closed. Stops at breakers and fuses unless told to look past them, and at any terminal `wall` turns away. */
+  region(start: string[], past = false, wall: (t: string) => boolean = () => false) {
+    const terms = new Set(start), wires = new Set<Wire>(), stack = [...start];
+    while (stack.length) {
+      const t = stack.pop()!, [id, tid] = t.split(/:(.*)/s), x = this.parts.get(id);
+      for (const w of this.byTerm.get(t) ?? []) { wires.add(w); const o = w.a === t ? w.b : w.a; if (!terms.has(o) && !wall(o)) { terms.add(o); stack.push(o); } }
+      if (!x || (x.p.model === 'ocpd' && !past) || x.p.model === 'mains') continue;
+      for (const [a, b] of this.links(x.d, x.p, 'closed')) for (const [m, n] of [[a, b], [b, a]]) if (m === tid && !terms.has(`${id}:${n}`) && !wall(`${id}:${n}`)) { terms.add(`${id}:${n}`); stack.push(`${id}:${n}`); }
+    }
+    return { terms, wires };
+  }
   wired(t: string) { return this.byTerm.has(t); }
   of(model: string) { return [...this.parts.values()].filter(x => x.p.model === model); }
 }
