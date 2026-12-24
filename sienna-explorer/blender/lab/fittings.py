@@ -61,7 +61,7 @@ def harness_plug(n=2, w=.0165, t=.0125, deep=.0135, wall=.0016, rows=1, blade=(.
     arm += U([box((t / 2 + .0040, 0, z), (.0006, .0064, .0007)) for z in (.0010, .0026, .0042)])
     arm -= box((t / 2 + .003, 0, -.0066), (.010, .0056, .0036))
     seal = U([bar(rr(tt + q, tw + q, max(r - wall, .0008)), z, z + .0008, .0002, .0002) for q, z in ((.0004, -.0050), (.0004, -.0040))]) + bar(rr(tt - .0002, tw - .0002, .0008), -.0051, -.0031)
-    seal -= bar(rr(tt - .0010, tw - .0010, .0008), -.01, 0)
+    seal -= bar(rr(tt - .0014, tw - .0014, .0008), -.01, 0)
     boots = U([cyl((x, y, body - .0002), (x, y, body + .0024), wire + .0006, n=16) for x, y in at])
     wires = U([pipe([(x, y, body - .001), (x, y, body + min(.006, lead * .3)), (x * .8 + bend * .35, y * .75, body + lead * .62), (x * .55 + bend, y * .45, body + lead)], wire, 10, 4) for x, y in at])
     return [(U(tongue, hood, rear, arm).simplify(5e-5), 'black'), (U(seal.simplify(7e-5), boots), 'orange'), (wires, 'loom')]

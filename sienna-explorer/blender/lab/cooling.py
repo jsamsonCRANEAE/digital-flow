@@ -51,17 +51,17 @@ def screw_stud(d, down, up, pitch=None, n=20):
 
 # ---- water pump --------------------------------------------------------------------------------------------------------
 PX, PZW = -.0140, .1640                                                             # axis, the same as the belt's in timing.py
-GPK, EARF = .0008, .0070                                                            # gasket; front face of the ears over the block (timing.py puts the idler bracket on one)
+GPK, EARF = .0008, .0070                                                            # gasket; front face of the ears over the block (timing.py stands the idler bracket on them)
 PB = V(PX, 0, PZW)
 Y0, YE = FACE_ + GPK, FACE_ + EARF                                                  # back and front of the plate
 BOLT_P = {'C': (.0649, .1787), 'D': (-.0160, .2150), 'R': (-.0602, .1805), 'E': (-.0364, .1108)}
 NUT_P = {'A': (.0845, .1542), 'B': (.0667, .1171)}
-EAR8, STUD8, PIN4, TAIL = IDLE_B[0], [(.0316, .1366), (-.0955, .1447)], [(.0240, .2006), (-.0642, .1224)], (-.0630, .1096)
+EAR8, STUD8, PIN4, TAIL = IDLE_B, [(.0316, .1366), (-.0955, .1447)], [(.0240, .2006), (-.0642, .1224)], (-.0630, .1096)
 VOL = mm([(-23, 124), (-2, 126), (13, 134), (20, 142), (24, 152), (34, 158), (44, 147), (52, 159), (65, 162), (58, 172), (46, 183), (37, 190), (20, 199), (1, 203), (-21, 203), (-38, 195), (-51, 177), (-51, 159), (-55, 158), (-55, 153), (-57, 147), (-62, 142), (-70, 140), (-47, 129)])      # the hollow in the block's face the impeller turns in (block.py)
 OUT_P = [(.0604, .1464), (-.0702, .1554)]                                           # from there into the two banks
 wet_ = ring(face2(VOL), pol(PX, PZW, .0372, 60), *[pol(x, z, .0150, 40) for x, z in OUT_P])
 P_OUT = mm([(39, 205), (39, 217.5), (19, 230), (-2, 230), (-24, 223), (-30.5, 216.5), (-51, 205.5), (-63, 198), (-86, 183), (-99.5, 167), (-107, 161), (-106, 144.5), (-103, 136), (-94, 133), (-86, 135), (-79, 127), (-72, 118), (-60, 115), (-49, 112.5), (-44, 106), (-30, 106), (-24.5, 115), (-11, 115.5), (8, 121), (22, 127), (46, 128), (60, 122), (76, 128), (84, 142), (84, 165), (72, 178), (62, 187), (50, 192), (40, 199)])
-ears = [pol(x, z, .0088) for x, z in (*BOLT_P.values(), *NUT_P.values())] + [pol(*EAR8, .0118), pol(*STUD8[0], .0105), pol(*STUD8[1], .0110), pol(*PIN4[1], .0062), CS.batch_hull([pol(*TAIL, .0078), pol(-.0540, .1200, .0080), pol(-.0660, .1220, .0070)])] + [off(wet_, .0052)]
+ears = [pol(x, z, .0088) for x, z in (*BOLT_P.values(), *NUT_P.values())] + [*[pol(*q, .0118) for q in EAR8], pol(*STUD8[0], .0105), pol(*STUD8[1], .0110), pol(*PIN4[1], .0062), CS.batch_hull([pol(*TAIL, .0078), pol(-.0540, .1200, .0080), pol(-.0660, .1220, .0070)])] + [off(wet_, .0052)]
 plate = big_(round_(ring(face2(P_OUT), *ears), .0030))
 b_ = splate(plate, Y0 - .0010, YE, 'xz', .0016)
 b_ = join(b_, slathe([(0, Y0), (.0400, Y0), (.0400, .4082), (.0352, .4100), (.0240, .4132), (.0206, .4170), (.0201, .4405), (0, .4405)], (PX, 0, PZW), (0, 1, 0), .0010), k=.003)
@@ -71,19 +71,19 @@ b_ = cut(b_, scyl((PX, Y0 - .01, PZW), (PX, .4096, PZW), .0176, e=.0002), k=.000
 bod = cast(b_, h=.0014, tol=.00012)
 bod = e.thin(bod, 15000).trim_by_plane([0, 1, 0], Y0)
 flat_ = lambda q, r, y0, y1, n=36: cyl((q[0], y0, q[1]), (q[0], y1, q[1]), r, n=n)
-bod -= U([flat_(q, .0084, YE, YE + .02) for q in (*BOLT_P.values(), *NUT_P.values())], flat_(EAR8, .0127, YE, YE + .02), [flat_(q, .0100, YE + .0006, YE + .02) for q in STUD8], [flat_(q, .0045, .39, .43) for q in STUD8], [flat_(q, .0033, .39, .43, 24) for q in (*BOLT_P.values(), *NUT_P.values())],
-         flat_(EAR8, .0044, .39, .43), [flat_(q, .00206, .39, .43, 20) for q in PIN4], put(taphole(.006, .0120, n=14), xf((TAIL[0], .4180, TAIL[1]), TO_T)),
+bod -= U([flat_(q, .0084, YE, YE + .02) for q in (*BOLT_P.values(), *NUT_P.values())], [flat_(q, .0127, YE, YE + .02) for q in EAR8], [flat_(q, .0100, YE + .0006, YE + .02) for q in STUD8], [flat_(q, .0045, .39, .43) for q in STUD8], [flat_(q, .0033, .39, .43, 24) for q in (*BOLT_P.values(), *NUT_P.values())],
+         [flat_(q, .0044, .39, .43) for q in EAR8], [flat_(q, .00206, .39, .43, 20) for q in PIN4], put(taphole(.006, .0120, n=14), xf((TAIL[0], .4180, TAIL[1]), TO_T)),
          turn([(0, Y0 - .002), (.0180, Y0 - .002), (.0180, .4095), (.0098, .4095), (.0098, .4119), (.0150, .4119), (.0150, .4398), (.0156, .4406), (0, .4406)], (PX, 0, PZW), (0, 1, 0), 60),
          cyl((PX, .4107, PZW - .0050), (PX, .4180, PZW - .0400), .0016, n=20))      # drain hole under the nose: water that gets past the seal shows here
 bod = e.thin(bod, int(bod.num_tri() * .8))
-bright, rough = split(bod, U([box((0, Y0, .165), (.3, .0012, .3))], [flat_(q, .0086, YE - .0004, YE + .001, 28) for q in (*BOLT_P.values(), *NUT_P.values())], flat_(EAR8, .0120, YE - .0004, YE + .001), [flat_(q, .0098, YE + .0002, YE + .0016, 28) for q in STUD8], flat_(TAIL, .0068, .4176, .4190, 28),
+bright, rough = split(bod, U([box((0, Y0, .165), (.3, .0012, .3))], [flat_(q, .0086, YE - .0004, YE + .001, 28) for q in (*BOLT_P.values(), *NUT_P.values())], [flat_(q, .0120, YE - .0004, YE + .001) for q in EAR8], [flat_(q, .0098, YE + .0002, YE + .0016, 28) for q in STUD8], flat_(TAIL, .0068, .4176, .4190, 28),
                               turn([(0, Y0), (.0184, Y0), (.0184, .4099), (.0102, .4099), (.0102, .4115), (.0154, .4115), (.0154, .4400), (.0210, .4400), (.0210, .4410), (0, .4410)], (PX, 0, PZW), (0, 1, 0), 60)))
 TB = xf(PB + V(0, FACE_, 0), TO_T)
 BIG = V(0, .090, 0)
 P('pump_body', 'Water pump body', [(rough, 'alu_rough'), (bright, 'machined')], TB, out=BIG, fits='pump_shaft pump_seal pin_4x12', flex='pin_4x12',
   fn='Closes the pump chamber in the block and carries the bearing of the shaft. The small hole under the nose lets out water that gets past the seal, so a leak shows before the bearing is ruined.',
-  note='Outline, ears, and the places of its bolts, nuts, studs and pins are scaled from Toyota’s views of the pump on the engine (RM915E 16-33) and of the block’s face (RM917E 14-61, 14-62), good to about 2 mm. Toyota shows the outside only: thickness, ribs, the nose and everything inside are by eye. The open ear at the top takes a bolt of the idler bracket.')
-gk = (off(face2(plate), -.0004) - off(wet_, .0008) - ring(*[pol(*q, .0036, 20) for q in (*BOLT_P.values(), *NUT_P.values())], *[pol(*q, .0048, 24) for q in (EAR8, *STUD8)], *[pol(*q, .0024, 16) for q in PIN4]))
+  note='Outline, ears, and the places of its bolts, nuts, studs and pins are scaled from Toyota’s views of the pump on the engine (RM915E 16-33) and of the block’s face (RM917E 14-61, 14-62), good to about 2 mm. Toyota shows the outside only: thickness, ribs, the nose and everything inside are by eye. The open ear at the top takes one bolt of the idler bracket. The hole for its second bolt, 26 mm beside it, is an estimate: Toyota’s views do not show it, its place follows the holes in the block (RM917E 14-61).')
+gk = (off(face2(plate), -.0004) - off(wet_, .0008) - ring(*[pol(*q, .0036, 20) for q in (*BOLT_P.values(), *NUT_P.values())], *[pol(*q, .0048, 24) for q in (*EAR8, *STUD8)], *[pol(*q, .0024, 16) for q in PIN4]))
 gk = face2(big_(gk)) ^ gk
 P('pump_gasket', 'Water pump gasket', [(cut_y(gk, FACE_ + .00002, Y0 - .00002).simplify(3e-5), 'gasket')], TB, out=V(0, .0150, 0), fits='pin_4x12', flex='pin_4x12', fn='Seals the pump to the block. New each time.', note='RM915E 16-33 asks for a new one. Its shape follows the pump’s outline and the hollow in the block; thickness by eye.')
 
@@ -127,14 +127,15 @@ TRAY_ = [(24.2, 343.1), (24.2, 253.6), (24.2, 166.0), (24.2, 77.0), (-24.4, 334.
 TRAY_ = mm(TRAY_)
 hp = lambda q: [((-24.4 + (v - 78) * .2627) / 1000, (77 - (u - 1110) * .281) / 1000) for u, v in q]                                                                   # RM917E 14-16, the housing from below
 HOUT = hp([(80, 185), (83, 135), (95, 108), (130, 84), (168, 78), (185, 66), (700, 57), (1270, 50), (1296, 62), (1306, 90), (1306, 300), (1298, 326), (1284, 339), (1266, 340), (1250, 328), (1236, 308), (1200, 302), (1165, 290), (700, 297), (200, 303), (163, 292), (138, 268), (124, 250), (96, 232)])
-HCS = round_(ring(face2(HOUT), *[pol(x, y, .0076) for x, y in TRAY_]), .0020)
+HCS = round_(ring(face2(HOUT), *[pol(x, y, .0076) for x, y in TRAY_]), .0020) - CS.square([.0200, .0700], True).translate([.0443, .3300])      # beside its front end the block's wall stands close
+KS = lambda r: pol(.0385, .1880, r, 56)                                             # the raised part gives way to the foot of the rear knock sensor
 HB0, HF_ = RIM_ + .0002, .1970                                                      # underside with a film of sealant, top of the flange
 TCX, TCZ, YT = .0016, .2322, .0082                                                  # thermostat: axis, and the face the water inlet sits on
 STI = mm([(-18.7, 260.6), (38.1, 231.8), (-16.4, 202.3)])                           # three studs round it (RM915E 16-35)
 HRX, HRZ = -.0058, .2751                                                            # pipe from the heater
 lobes = lambda r, d: ring(*[CS.batch_hull([pol(x, y, r), pol(x - np.sign(x) * d, y, r * .55)]) for x, y in TRAY_])
-inner = lambda g: off(HCS, -.0088 - g) - lobes(.0134 + g, .0070)
-top_ = big_(round_(off(HCS, -.0058) - lobes(.0104, .0040), .0015))
+inner = lambda g: off(HCS, -.0088 - g) - lobes(.0134 + g, .0070) - KS(.0188 + g)
+top_ = big_(round_(off(HCS, -.0058) - lobes(.0104, .0040) - KS(.0160), .0015))
 hol_ = big_(round_(inner(0) ^ CS.square([.2, .2920]).translate([-.1, .0670]), .0015))
 flp = big_(round_(ring(pol(TCX, TCZ, .0295, 72), *[CS.batch_hull([pol(x, z, .0080), pol(TCX + (x - TCX) * .55, TCZ + (z - TCZ) * .55, .0120)]) for x, z in STI]), .0050))
 hs = splate(big_(HCS), RIM_ - .0010, HF_, 'xy', .0014)
@@ -195,7 +196,7 @@ def thermostat(lift=0.):
     stem = turn([(0, SHUTZ + LIFT - .0012), (.0032, SHUTZ + LIFT - .0012), (.0032, SHUTZ + LIFT), (.0018, SHUTZ + LIFT + .0004), (.0018, -.0236), (0, -.0236)], n=20)
     by = turn([(.0017, SHUTZ + LIFT), (.0126, SHUTZ + LIFT), (.0130, SHUTZ + LIFT + .0004), (.0130, SHUTZ + LIFT + .0008), (.0090, SHUTZ + LIFT + .0014), (.0017, SHUTZ + LIFT + .0014)], n=48)
     spring = spring_wire(.0112, .0008, -.0212, -.0008 - lift, 5, n=8, seg=18)
-    jig = turn([(0, -.0034), (.0016, -.0034), (.0024, -.0028), (.0024, -.0020), (.0009, -.0014), (.0009, .0022), (.0026, .0026), (.0026, .0032), (.0010, .0036), (0, .0036)], (*pol_(125, .0205), 0), n=20)
+    jig = turn([(0, -.0034), (.0016, -.0034), (.0024, -.0028), (.0024, -.0020), (.0009, -.0014), (.0009, .0022), (.0026, .0026), (.0026, .0032), (.0010, .0036), (0, .0036)], (*pol_(125, .0205), 0), n=20).translate((TT[:3, :3].T @ V(0, 0, -.00077)).tolist())      # loose in its hole, so it hangs on the lower edge
     down = lambda m: m.translate([0, 0, -lift])
     return still + [(pin, 'machined'), (down(U(disc, stem, by)), 'steel'), (down(seat), 'rubber'), (down(wax), 'copper'), (spring, 'spring'), (jig, 'brass')]
 
@@ -224,7 +225,7 @@ bright, rough = split(win, U([box((0, YT, .23), (.2, .0010, .2))], [cyl((x, YI +
 TI = xf((TCX, YT, TCZ), TO_C)
 IOUT = V(0, -.1000, 0)
 P('water_inlet', 'Water inlet', [(rough, 'alu_rough'), (bright, 'machined')], TI, out=IOUT, via=[V(0, -.0500, 0)], fits='thermostat_gasket water_inlet_stud inlet_pipe_oring', fn='Cover over the thermostat. The pipe from the radiator plugs into its side.', note='Flange with three ears as on the seat it covers (RM915E 16-35); cup, bend and socket after RM915E 14-155 and NCF209E EG-60, by eye. It bends toward the front of the van, under the end of the front cylinder head.')
-ip_ = U(thread(.010, .00125, -.0084, -.0008, 20), turn([(0, -.0094), (.0036, -.0094), (.0042, -.0082), (.0042, -.0002), (0, -.0002)], n=28), cyl((0, 0, 0), (0, 0, .0062), .0070 / math.cos(math.pi / 6), n=6) ^ turn([(0, 0), (.0072, 0), (.0081, .0008), (.0081, .0054), (.0070, .0062), (0, .0062)], n=40),
+ip_ = U(thread(.010, .00125, -.0084, -.0008, 20), turn([(0, -.0094), (.0036, -.0094), (.0042, -.0082), (.0042, .0010), (0, .0010)], n=28), cyl((0, 0, 0), (0, 0, .0062), .0070 / math.cos(math.pi / 6), n=6) ^ turn([(0, 0), (.0072, 0), (.0081, .0008), (.0081, .0054), (.0070, .0062), (0, .0062)], n=40),
         turn([(0, .0060), (.0044, .0060), (.0044, .0074), (.0024, .0078), (.0024, .0132), (.0029, .0140), (.0029, .0152), (.0022, .0162), (0, .0162)], n=28))
 P('inlet_part', 'Screw-in part in the water inlet', [(put(ip_, xf(SPX)), 'steel')], xf(SPX), out=IOUT + V(0, 0, .040), via=[V(0, 0, .0140), V(0, -.0500, .0140)], thread=(.010, .00125, .0070), fits='water_inlet', fn='Screwed into the water inlet beside the pipe from the radiator.', note='Toyota draws a hexagon with one post on it at this place (NCF209E EG-60) but does not name it, and no step mentions it. All sizes by eye. What it is for is not known.')
 L('water_inlet_stud', 'Water inlet stud', 'cooling', [(screw_stud(.006, .0104, .0180), 'steel')], [ENG @ xf((x, YT, z), TO_C) for x, z in STI], out=V(0, -.0300, 0), thread=(.006, .001, .0100), fits='inlet_housing', fn='Stays in the housing and carries the water inlet.', note='Places scaled from RM915E 16-35, whose drawing shows nuts on studs. Size by eye; M6 suits the torque.')
@@ -237,17 +238,18 @@ hole_ = pipe(np.vstack([[path[0] - SD * .002], path, [path[-1] + (path[-1] - pat
 end = unit(path[-1] - path[-2])
 tb_ += turn([(PR - .0008, .0035), (.0162, .0042), (.0167, .0050), (.0167, .0060), (PR - .0008, .0062)], SOCK, SD, 56) + turn([(PR - .0008, .0096), (.0167, .0098), (.0167, .0108), (.0162, .0116), (PR - .0008, .0122)], SOCK, SD, 56) + turn([(PR - .0008, -.0070), (PR + .0008, -.0060), (PR + .0015, -.0050), (PR + .0008, -.0040), (PR - .0008, -.0030)], path[-1], end, 48)
 tb_ -= hole_
-BKX, BKY = -.1620, -.0645                                                            # its bracket: place along it, and the face of the boss on the front head
+BKX, BKY = -.1610, -.0580                                                            # its bracket: where it stands on the pipe, and the face of the boss on the front head
 zp = lambda x: SOCK[2] + (x - SOCK[0]) * SD[2] / SD[0]                              # middle of the pipe
-BKB, BKH2 = (BKX, .2230), (BKX, .2060)
-bkt = cut_y(CS.batch_hull([pol(*BKB, .0092), pol(BKX - .0082, zp(BKX) + .0010, .0010), pol(BKX + .0082, zp(BKX) + .0010, .0010)]) - pol(*BKB, .0045, 28) - pol(*BKH2, .0030, 24), BKY - .0030, BKY)
-bkt += M.batch_hull([ball((BKX - .0077, y, z), .0015, 10) for y, z in ((BKY - .0015, .2080), (BKY - .0015, zp(BKX) + .0040), (S0_[1] - .0040, zp(BKX) + PR))])      # one edge folded over onto the pipe stiffens it
+BKB = (-.1900, .2240)                                                               # its bolt: beside the pocket of the camshaft sensor, where the end of the head is solid
+bf = [(BKX + s * .0085, zp(BKX + s * .0085) + .0060) for s in (1, -1)]
+bkt = cut_y(CS.batch_hull([pol(*BKB, .0092), *[pol(*q, .0010) for q in bf]]) - pol(*BKB, .0045, 28) - pol(BKX * .52 + BKB[0] * .48, bf[0][1] * .52 + BKB[1] * .48 - .0015, .0030, 24), BKY - .0030, BKY)
+bkt += M.batch_hull([ball((x, y, z), .0015, 10) for x, y, z in ((bf[0][0] - .0118, BKY - .0015, .2020), (bf[0][0], BKY - .0015, bf[0][1]), (bf[0][0], S0_[1] + .0040, zp(BKX) + PR))])      # one edge folded over onto the pipe stiffens it
 bkt -= hole_
 TPI = xf(SOCK, z=SD, x=(0, 1, 0))
 PIO = V(-.0600, -.1000, 0)
-P('inlet_pipe', 'Water inlet pipe', [(U(tb_, bkt).simplify(3e-5), 'steel')], TPI, out=PIO, via=[SD * .0260], fits='inlet_pipe_oring', fn='Carries coolant from the lower radiator hose to the thermostat, along the end of the front cylinder head.', note='A straight pipe with beads and an upright bracket with two holes: RM915E 14-155. It runs down toward the front of the van under the overhanging end of the front cylinder head: NCF209E EG-60, whose drawing gives a length of about 155 mm and a slope of 18 degrees, RM915E 14-155 about 10; 13 is used, which clears the head. Width and bracket are by eye. Both drawings put the bracket near the outer end, its hole 41 and 59 mm over the middle of the pipe; 46 is used, where the front head has room for a boss.')
+P('inlet_pipe', 'Water inlet pipe', [(U(tb_, bkt).simplify(3e-5), 'steel')], TPI, out=PIO, via=[SD * .0260], fits='inlet_pipe_oring', fn='Carries coolant from the lower radiator hose to the thermostat, along the end of the front cylinder head.', note='A straight pipe with beads and an upright bracket with two holes: RM915E 14-155. It runs down toward the front of the van under the overhanging end of the front cylinder head: NCF209E EG-60, whose drawing gives a length of about 155 mm and a slope of 18 degrees, RM915E 14-155 about 10; 13 is used, which clears the head. Width and bracket are by eye. Both drawings put the bracket near the outer end, its hole 41 and 59 mm over the middle of the pipe; here it is 53. Its eye sits on the end of the head beside the camshaft sensor, on the exhaust side, as on the 3.3 liter engine (DR012N EG-41); the exact spot is by eye. Here it leans outward to get there; Toyota draws it upright.')
 P('inlet_pipe_oring', 'Inlet pipe O-ring', [(put(oring(.01610, .0012, 1., 56), xf(SOCK + SD * (.0079 - .0012), z=SD)), 'rubber')], TPI, out=PIO + SD * -.0300, via=[SD * .0260], fits='water_inlet inlet_pipe', flex='inlet_pipe water_inlet', fn='Seals the pipe in its socket. New each time, with soapy water so it slides in.', note='RM915E 14-155, 16-35. Size by eye.')
-L('inlet_pipe_bolt', 'Inlet pipe bolt', 'cooling', [(screwbolt(.008, .0200, threaded=.0150, n=18), 'dark_steel')], [ENG @ xf((BKB[0], BKY - .0030, BKB[1]), TO_C)], out=PIO + V(0, -.0500, 0), via=[V(0, -.0300, 0)], thread=(.008, .00125, .0140), fits='inlet_pipe', fn='Holds the pipe’s bracket to the end of the front cylinder head.', note='20 N·m is Toyota’s (RM915E 16-35); M8 suits it. Place and length by eye.')
+L('inlet_pipe_bolt', 'Inlet pipe bolt', 'cooling', [(screwbolt(.008, .0180, threaded=.0145, n=18), 'dark_steel')], [ENG @ xf((BKB[0], BKY - .0030, BKB[1]), TO_C)], out=PIO + V(0, -.0500, 0), via=[V(0, -.0300, 0)], thread=(.008, .00125, .0140), fits='inlet_pipe', fn='Holds the pipe’s bracket to the end of the front cylinder head.', note='20 N·m is Toyota’s (RM915E 16-35); M8 suits it. Place and length by eye.')
 
 # ---- water outlet: a bridge between the timing ends of the two heads, drawn in the van's frame ----------------------------------------------------------------------
 CX_, CY_ = -.0140, .3870                                                            # axis of the filler neck
@@ -312,7 +314,7 @@ L('water_outlet_washer', 'Plate washer', 'cooling', [(washer(.0043, .0092, .0018
 L('water_outlet_nut', 'Water outlet nut', 'cooling', [(hexnut(.008, af=.012, h=.0072, n=20), 'dark_steel')], [xf(S_[k] + V(0, 0, .0018)) for k in ('rear stud', 'front stud')], out=OUTB, thread=(.008, .00125, .0072), fits='stud_in_r stud_in_f', fn='Two nuts, on the studs of the heads.', src='der', note='Two nuts on M8 studs, 15 N·m (RM915E 14-203; RM917E 14-43). Hexagon and height by eye.')
 # sensor
 hx = cyl((0, 0, .0010), (0, 0, .0085), .0095 / math.cos(math.pi / 6), n=6) ^ turn([(0, 0), (.0097, 0), (.0110, .0018), (.0110, .0076), (.0096, .0085), (0, .0085)], n=44)
-br_ = U(thread(.012, .0015, -.0118, -.0008, 24), turn([(0, -.0130), (.0050, -.0130), (.0052, -.0116), (.0052, -.0004), (0, -.0004)], n=32), turn([(0, -.0240), (.0024, -.0240), (.0036, -.0226), (.0036, -.0125), (0, -.0125)], n=28), hx, turn([(0, 0), (.0098, 0), (.0098, .0012), (0, .0012)], n=40))
+br_ = U(thread(.012, .0015, -.0118, -.0008, 24), turn([(0, -.0130), (.0050, -.0130), (.0052, -.0116), (.0052, .0010), (0, .0010)], n=32), turn([(0, -.0240), (.0024, -.0240), (.0036, -.0226), (.0036, -.0125), (0, -.0125)], n=28), hx, turn([(0, 0), (.0098, 0), (.0098, .0012), (0, .0012)], n=40))
 sk_, pn_ = socket_(2, .0160, .0125, back=.0060, deep=.0130)
 L('temp_sensor', 'Coolant temperature sensor', 'cooling', [(br_, 'brass'), (sk_.translate([0, 0, .0268]) + turn([(0, .0080), (.0068, .0080), (.0068, .0092), (.0060, .0100), (0, .0100)], n=36), 'black'), (pn_.translate([0, 0, .0268]), 'brass')], [xf(SNS, rot('z', 90))], out=OOUT + V(0, 0, .060), via=[V(0, 0, .0400)], thread=(.012, .0015, .0110), fits='water_outlet',
   fn='Its resistance falls as the coolant gets warmer. The engine computer reads it to set the fuel and to switch on the fans.', note='Upright in the water outlet with a square plug on top: RM915E 14-154. Size by eye. Its torque for this engine was not found.')
@@ -348,6 +350,9 @@ s(['pump_body', 'pump_pulley', 'pump_shaft', 'pump_seal', 'pump_impeller', 'pump
 s(['inlet_housing_bolt', 'inlet_housing_nut'], 'With the cylinder heads off, undo eight bolts and two nuts of the inlet housing.', back='Tighten bolts and nuts in several passes, from the middle outward.', tool='10 mm socket', torque=(8, ''), src='RM917E 14-8, 14-16')
 s('water_inlet_stud', 'Turn the three studs out of the housing, only if it is being replaced.', back='Turn in the studs.', tool='Stud puller', src='')
 s('inlet_housing', 'Pry the housing loose and lift it off. It is glued down with sealant.', back='Clean both faces, run a bead of sealant 3 to 5 mm wide inside the bolt holes and set the housing down within 3 minutes. Keep coolant away from it for 2 hours.', tool='Flat pry tool', src='RM917E 14-8, 14-16')
+
+
+APART = {'thermostat': 'the jiggle valve is a loose pin with a head at each end, held in its hole in the flange'}      # pieces of more than one body, and why
 
 
 def moves(say=print):

@@ -18,7 +18,7 @@ YN = np.column_stack([[1, 0, 0], [0, 0, 1], [0, -1, 0]]).astype(float)          
 XP = np.column_stack([[0, 0, 1], [0, -1, 0], [1, 0, 0]]).astype(float)              # +z rearward, x up, y toward the transmission
 Z0, TF = FZ + GT, .0130                                                             # underside of the flange, its thickness
 SEAT = Z0 + TF                                                                      # what the bolts and nuts press on
-CX, CZ = .0820, .9350                                                               # middle of the chambers. Height: 86 mm over the seat of the flange, measured on NCF209E EG-63 (80 to 90 with every camera that fits the flange). The bay photo gives 410 mm over the crank in the car, where the engine leans back by 16 degrees: 450 to 465 in the engine's own axes, the same place
+CX, CZ = .0820, .9350                                                               # middle of the chambers. Height: 85 mm over the seat of the flange, read from NCF209E EG-63, which gives 75 to 101, about 91 at the distance used here; good to 15 mm. The bay photo gives 410 mm over the crank in the car, where the engine leans back by 16 degrees: 450 to 465 in the engine's own axes, the same place
 HW, HH, RC = .0520, .0360, .0240                                                    # half width, half height and corner radius outside
 Y0, Y1 = -.0150, .2850                                                              # ends of the chambers; the timing end is open and closed by the flap valve
 WT, DV = .0040, .0050                                                               # wall, and the wall between the two chambers
@@ -62,8 +62,10 @@ c = join(SHELL, [way(n, s, .0036) for n in TOPY for s in (1, -1)], k=.0045)
 c = join(c, stube([(TX_, TY_ + .001, TZ_), (TX_, -.0260, TZ_ + .0010), (TX_ + .0050, .0030, TZ_ + .0110), (CX - .0060, .0400, CZ)], [.0360, .0365, .0370, .0340], 5), k=.012)
 c = join(c, splate([(TX_ + a * CO, TZ_ + e * CO) for a, e in ((-1, -1), (1, -1), (1, 1), (-1, 1))], TY_, TY_ + .0125, 'xz', .0015, .0090), k=.005)
 c = join(c, [scyl((TX_ + a * CO, TY_, TZ_ + e * CO), (TX_ + a * CO, TY_ + .0190, TZ_ + e * CO), .0090, .0078, e=.0015) for a in (-1, 1) for e in (-1, 1)], k=.004)
-STU = [(CX + a * .0442, CZ + e * .0318) for a, e in ((-1, -1), (1, -1), (1, 1), (-1, 1))]                                                             # four studs of the flap valve
-c = join(c, splate(STU, Y1 - .0100, Y1, 'xz', .0012, .0088), [scyl((x, Y1 - .0230, z), (x, Y1, z), .0070, .0084, e=.0015) for x, z in STU], k=.004)
+QC = ((-1, -1), (1, -1), (1, 1), (-1, 1))
+PLC = [(CX + a * .0442, CZ + e * .0318) for a, e in QC]                              # corners of the flap valve's plate, 8.8 mm inside its edge
+STU = [(CX + a * .0295, CZ + e * .0215) for a, e in QC]                              # its four studs stand well inside: 53 to 62 mm apart along the plate and 41 to 46 across it, with the plate of 106 x 81 as the scale (RM915E 13-2 and 13-4, NCF209E EG-63)
+c = join(c, splate(PLC, Y1 - .0100, Y1, 'xz', .0012, .0088), k=.004)
 c = join(c, [srod((CX + x, .1450, CZ + HH - .0003), (CX + x, .2700, CZ + HH - .0003), .0020) for x in (-.026, -.013, 0, .013, .026)], [srod((x, .1400, CZ + d), (x, .2600, CZ + d), .0018) for x, d in ((CX + HW - .0003, .008), (CX + HW - .0003, -.008))], k=.0025)      # ribs on the half toward the timing belt
 c = join(c, splate(EP, Z0 - .0010, SEAT, 'xy', .0014), k=.0050)
 c = join(c, [scyl((*p, SEAT - .003), (*p, SEAT + .0010), .0100, .0092, e=.0008) for p in PLB], [sbox((*p, (Z0 + PTOP) / 2 + .002), (.0125, .0125, PTOP - Z0 - .002), .0020) for p in POST], k=.0035)
@@ -78,6 +80,7 @@ _w = [(-.0080, -.0095), (.0300, 0), (.3300, 0)]                                 
 wall = splate([(y, CZ + z - DV / 2) for y, z in _w] + [(y, CZ + z + DV / 2) for y, z in _w[::-1]], CX - .1, CX + .1, 'yz', .0004, .0004)      # begins right behind the throttle, so that cylinder 6, the first one there, gets its air from the lower chamber only
 core = join(core, stube([(TX_, TY_ - .02, TZ_), (TX_, -.0260, TZ_ + .0010), (TX_ + .0050, .0030, TZ_ + .0110), (CX - .0040, .0340, CZ - .0010)], [BR, BR, .0310, .0290], 5), k=.004)
 core = cut(core, wall, k=.002)
+core = cut(core, [sbox((x, Y1 - .0010, z + np.sign(z - CZ) * .0070), (.0152, .0420, .0170), .0020) for x, z in STU], [scyl((x, Y1 - .0220, z), (x, Y1 + .02, z), .0078, e=.0015) for x, z in STU], k=.0025)
 core = join(core, [cut(way(n, s, low=.012), meet(wall, sbox((.0800, .16, CZ), (.0920, .40, .06), .0004), k=0), k=.002) for n in TOPY for s in (1, -1)], k=.0015)
 c = cut(c, core, k=.0015)
 box_ = cast(c, h=.0021, tol=.00017)
@@ -103,7 +106,7 @@ TP = xf((CX, .1340, CZ))
 UPP = V(0, 0, .110)
 L('plenum', 'Plenum', 'intake_upper', own([(m - box((-.140, .13, Z0 - .05 + 2e-6), (.304, .8, .1)), t) for m, t in ((rough, 'plenum'), (bright, 'machined'))], TP), [TP], out=UPP, fits='booster_nipple pcv_nipple plenum_nipple cover_stud acis_stud throttle_stud throttle_bolt',
   fn='Shared air box for all six cylinders. A wall inside divides it into an upper and a lower chamber, three runners each. The flap valve sits in a slot in that wall.',
-  note='The ribbed box, six runners side by side, the square throttle flange, the open end for the flap valve and the wavy lower flange with its two posts follow Toyota’s drawings (NCF209E EG-63, RM915E 14-154). Openings and bolt places are scaled from RM915E 14-203. How high the box stands over the flange, 85 mm from seat to middle, is measured on NCF209E EG-63 and good to about 5 mm; its size and how far back it sits come from the engine bay photo. How high the lower flange sits is a fit to Toyota’s two three-quarter views of the lower manifold. Which runner starts in which chamber and the walls are by eye.')
+  note='The ribbed box, six runners side by side, the square throttle flange, the open end for the flap valve and the wavy lower flange with its two posts follow Toyota’s drawings (NCF209E EG-63, RM915E 14-154). Openings and bolt places are scaled from RM915E 14-203. How high the box stands over the flange, 85 mm from seat to middle, is read from NCF209E EG-63 and good to about 15 mm only: that drawing gives 75 to 101 mm depending on how far back the box sits, about 91 at the distance used here, and the 3.3 liter engine has 117. Its size and how far back it sits come from the engine bay photo. How high the lower flange sits is a fit to Toyota’s two three-quarter views of the lower manifold. Which runner starts in which chamber and the walls are by eye. The four lugs for the studs of the flap valve inside the open end are an estimate: the plate’s nuts sit there, but no picture shows the plenum without the plate.')
 
 # gasket under it
 holes = CS.batch_boolean([pol2(TOPC(n), TOPR + .0008, 44) for n in TOPY] + [pol2(p, .0056, 28) for p in PLB], m3.OpType.Add)
@@ -125,14 +128,14 @@ L('plenum_nipple', 'Vacuum nipple', 'intake_upper', [(turn([(.0014, -.0060), (.0
 GA = .0007
 TA = xf((CX, Y1 + GA, CZ), YP)
 RA = TA[:3, :3]
-SQ = [(z - CZ, x - CX) for x, z in STU]
+PLQ, SQ = ([(z - CZ, x - CX) for x, z in q] for q in (PLC, STU))                  # corners of the plate, and the four nuts
 TH, FR, FC = .0095, .0306, -.0465                                                   # plate thickness, flap radius, middle of the flap
 SR = .0040
-FEET = [(-.0180, -.0290), (.0060, -.0290)]                                          # where the actuator's bracket is screwed on
+FEET = [(-.0240, -.0445), (-.0040, -.0440)]                                         # where the actuator's bracket is screwed on
 ADJ = (.0150, TH + .0045)                                                           # line of the adjusting screw
-f = splate(SQ, 0, TH * .62, 'xy', .0014, .0088)
+f = splate(PLQ, 0, TH * .62, 'xy', .0014, .0088)
 f = join(f, splate([(-.020, -.034), (.020, -.034), (.026, -.018), (.026, .018), (.020, .034), (-.020, .034), (-.026, .018), (-.026, -.018)], .001, TH, 'xy', .0030, .0040), [scyl((x, y, 0), (x, y, TH), .0084, .0078, e=.0010) for x, y in SQ], k=.004)
-f = join(f, scyl((0, 0, 0), (0, 0, TH + .0080), .0105, .0095, e=.0010), scyl((.0190, .0200, 0), (.0190, .0200, TH + .0030), .0060, e=.0008), srod((0, -.030, TH - .0010), (0, .030, TH - .0010), .0022), srod((-.024, 0, TH - .0010), (.024, 0, TH - .0010), .0022), k=.003)
+f = join(f, scyl((0, 0, 0), (0, 0, TH + .0080), .0105, .0095, e=.0010), scyl((.0150, .0150, 0), (.0150, .0150, TH + .0030), .0060, e=.0008), srod((0, -.030, TH - .0010), (0, .030, TH - .0010), .0022), srod((-.024, 0, TH - .0010), (.024, 0, TH - .0010), .0022), k=.003)
 f = join(f, splate([(s * w, z) for s, q in ((1, FRAME), (-1, FRAME[::-1])) for z, w in q if z < .001] + [(-FW, .0010), (FW, .0010)], -FD, FD, 'yz', .0022), k=.003)
 f = join(f, scyl((0, 0, -.0905), (0, 0, .004), .0078, e=.0010), k=.004)
 f = join(f, [scyl((x, y, .001), (x, y, TH + .0045), .0056, e=.0008) for x, y in FEET], sbox((-.0100, ADJ[0], TH + .0020), (.0100, .0092, .0118), .0010), k=.0025)
@@ -147,8 +150,8 @@ b1, r1 = split(fr, U([HOLE(FR + .0008), box((0, 0, -.0005), (.12, .14, .0010))],
 OUTA = lambda y, *q: V(*(q or (0, 0, 0))) + V(0, y, 0)
 SLIDE = [V(0, .115, 0)]
 L('acis_frame', 'Flap valve frame', 'intake_upper', [(r1.simplify(4e-5), 'alu_rough'), (b1.simplify(4e-5), 'machined')], [TA], out=OUTA(.130), via=SLIDE, fits='acis_seal acis_adjuster', book='acis_valve',
-  fn='Slides into a slot in the wall between the two chambers. Its hole joins them when the flap is open, and its plate closes the end of the plenum.', note='Frame with a round flap, cover plate with four fastenings, bosses and an adjusting screw follow Toyota’s drawing (NCF209E EG-63). Sizes by eye.')
-gk = off(outline(SQ), .0088) - off(outline([(a * (HH - RC), b * (HW - RC)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]), RC - WT + .0004) - CS.batch_boolean([CS.circle(.0034, 24).translate(list(q)) for q in SQ], m3.OpType.Add)
+  fn='Slides into a slot in the wall between the two chambers. Its hole joins them when the flap is open, and its plate closes the end of the plenum.', note='Frame with a round flap, cover plate with four fastenings, bosses and an adjusting screw follow Toyota’s drawings (NCF209E EG-63, RM915E 13-4), and so do the proportions of frame and plate and the places of the four nuts. Sizes in millimeters, the small bosses and the two screws of the bracket by eye.')
+gk = off(outline(PLQ), .0088) - (off(outline([(a * (HH - RC), b * (HW - RC)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]), RC - WT + .0004) - CS.batch_boolean([CS.batch_hull([CS.circle(.0074, 32).translate(list(q)), CS.square([.0010, .0148], True).translate([q[0] + math.copysign(.0125, q[0]), q[1]])]) for q in SQ], m3.OpType.Add)) - CS.batch_boolean([CS.circle(.0034, 24).translate(list(q)) for q in SQ], m3.OpType.Add)
 L('acis_gasket', 'Flap valve gasket', 'intake_upper', [(gk.extrude(GA).translate([0, 0, -GA]), 'gasket')], [TA], out=OUTA(.018), fits='plenum acis_frame', fn='Seals the flap valve against the plenum. Always fitted new.', note='Thin frame, as RM915E 13-4 shows. Size by eye.')
 OPEN = math.radians(90)                                                             # at rest the flap stands open
 RO = np.array([[math.cos(OPEN), -math.sin(OPEN), 0], [math.sin(OPEN), math.cos(OPEN), 0], [0, 0, 1]])
@@ -173,7 +176,7 @@ L('acis_lever', 'Flap lever', 'intake_upper', [(lv, 'steel')], [TA], out=OUTA(.2
 aj = U(thread(.0035, .0006, -.0165, 0, 18), hexnut(.0035, pitch=.0006, af=.0055, h=.0024, flange=False, n=12).translate([0, 0, -.0050]), turn([(0, -.0010), (.00175, -.0010), (.00175, 0), (0, 0)], n=14), cyl((0, 0, 0), (0, 0, .0030), .0055 / math.sqrt(3), n=6))
 L('acis_adjuster', 'Adjusting screw', 'intake_upper', [(aj, 'steel')], [TA @ xf((.0002, *ADJ), z=(1, 0, 0), x=(0, 0, 1))], out=OUTA(.130) + V(0, 0, .055), via=SLIDE, thread=(.0035, .0006, .012), book='acis_valve', fn='Sets where the flap stops. Set at the factory.', note='Toyota draws it on the plate (NCF209E EG-63) and says not to touch it (RM915E 13-4). Size by eye.')
 st = lambda d, a, b, n=20: U(thread(d, PITCH[round(d * 1000)], -a, -.0010, n), turn([(0, -.0015), (d * .42, -.0015), (d / 2, -.0005), (d / 2, .0030), (d * .42, .0040), (0, .0040)], n=n), thread(d, PITCH[round(d * 1000)], .0030, b, n))
-L('acis_stud', 'Flap valve stud', 'intake_upper', [(st(.006, .0130, .0180), 'steel')], [xf((x, Y1, z), YP) for x, z in STU], out=UPP + V(0, .035, 0), thread=(.006, .001, .013), fits='plenum', fn='Stays in the plenum.', note='By eye.')
+L('acis_stud', 'Flap valve stud', 'intake_upper', [(st(.006, .0130, .0180), 'steel')], [xf((x, Y1, z), YP) for x, z in STU], out=UPP + V(0, .035, 0), thread=(.006, .001, .013), fits='plenum', fn='Stays in the plenum.', note='The four stand 59 mm apart along the plate and 43 mm across it, scaled from three of Toyota’s pictures (RM915E 13-2, 13-4; NCF209E EG-63), which give 53 to 62 and 41 to 46. Size by eye.')
 L('acis_nut', 'Flap valve nut', 'intake_upper', [(hexnut(.006, af=.010, h=.0060, n=18), 'dark_steel')], [TA @ xf((x, y, TH - .0004)) for x, y in SQ], out=OUTA(.050), thread=(.006, .001, .0060), fn='Four nuts hold the flap valve.', note='Published: four nuts, 15 N·m (RM915E 13-4). Size by eye.')
 
 # actuator: a vacuum can that pulls the lever through a rod
@@ -186,8 +189,8 @@ OUTC = lambda k, y=.062: V(0, y, 0) + DV_ * k
 edge_ = box((-.0150, 0, -.0011), (.0022, .0260, .0022))
 wallp = M.batch_hull([edge_, box((-.0040, 0, -.0011), (.0060, .0300, .0022)), cyl((0, 0, -.0022), (0, 0, 0), .0165, n=40)])
 t0 = inv(TC) @ TA
-foot = put(M.batch_hull([cyl((x, y, TH + .0040), (x, y, TH + .0062), .0056, n=28) for x, y in FEET] + [box((-.0060, -.0350, TH + .0051), (.0250, .0040, .0022))]), t0)
-web = M.batch_hull([put(box((-.0060, -.0350, TH + .0051), (.0250, .0040, .0022)), t0), edge_])
+foot = put(M.batch_hull([cyl((x, y, TH + .0040), (x, y, TH + .0062), .0056, n=28) for x, y in FEET] + [box((-.0100, -.0505, TH + .0051), (.0220, .0026, .0022))]), t0)
+web = M.batch_hull([put(box((-.0100, -.0505, TH + .0051), (.0220, .0026, .0022)), t0), edge_])
 low_ = turn(wide([(.0042, -.0002), (.0150, -.0002), (.0190, .0026), (.0202, .0100), (.0212, .0112), (.0236, .0116), (.0240, .0122), (.0240, .0138), (.0234, .0144), (.0222, .0144), (.0222, .0128), (.0206, .0124), (.0194, .0112), (.0182, .0034), (.0147, .0008), (.0042, .0008)]), n=64)
 can = U(wallp, foot, web, low_) - U([put(cyl((x, y, 0), (x, y, TH + .00401), .0068, n=28), t0) for x, y in FEET], cyl((0, 0, -.01), (0, 0, .002), .0042, n=28), [put(cyl((x, y, 0), (x, y, .03), .0028, n=20), t0) for x, y in FEET])
 L('acis_actuator', 'Actuator can and bracket', 'intake_upper', [(can, 'steel')], [TC], out=OUTC(.030), via=[V(0, .050, 0)], fits='acis_can_cap acis_diaphragm', fn='Front half of the vacuum can, with the bracket that holds it on the flap valve.', note='A saucer-shaped can on a bracket, with a rod to the lever, follows Toyota’s drawing (NCF209E EG-63, RM915E 14-154). It is crimped shut and opened here to show the inside. Sizes by eye.')
@@ -268,7 +271,7 @@ L('stay_bolt', 'Stay bolt', 'intake_upper', [(screwbolt(.008, .0140, threaded=.0
 # ---- lifting hook No. 1: a folded strip between the rear head and the plenum -----------------------------------------------
 LOW = V(FOOT_[0], .2330, FOOT_[2])                                                  # M10 hole in the rear head, beside the one of the stay
 HT, HWD = .0035, .0300                                                              # sheet, width
-HL = [*bow(HT / 2, .0130), V(HANG[0] + HT / 2, 0, HANG[2] - .0140), V(HANG[0] + HT / 2, 0, HANG[2] + .0130), V(HANG[0] + .0078, 0, CZ + .0130), V(HANG[0] + .0168, 0, CZ + .0260), V(HANG[0] + .0278, 0, CZ + .0290), V(HANG[0] + .0358, 0, CZ + .0220)]
+HL = [*bow(HT / 2, .0103), V(HANG[0] + HT / 2, 0, HANG[2] - .0140), V(HANG[0] + HT / 2, 0, HANG[2] + .0130), V(HANG[0] + .0078, 0, CZ + .0130), V(HANG[0] + .0168, 0, CZ + .0260), V(HANG[0] + .0278, 0, CZ + .0290), V(HANG[0] + .0358, 0, CZ + .0220)]
 HP = np.array([(p[0], p[2]) for p in bent(HL[:6], [.018, .030, .030, .022], 20)] + [(p[0], p[2]) for p in HL[6:]])      # middle of the sheet, x and z
 hy_ = lambda z: LOW[1] + (HANG[1] - LOW[1]) * min(max((z - LOW[2]) / (HANG[2] - LOW[2]), 0), 1)
 ln = lambda p, w: cyl((p[0], hy_(p[1]) - w / 2, p[1]), (p[0], hy_(p[1]) + w / 2, p[1]), HT / 2, n=12)
@@ -290,8 +293,9 @@ for z, x in ((CZ - .0320, HANG[0]), (.7900, at_z(.7900))):                      
     ear = M.batch_hull([cyl((x, y - .0090, z), (x + .0025, y - .0090, z), .0062, n=24), box((x + .00125, y + .0010, z), (.0025, .0020, .0130))])
     hk += ear - cyl((x - .01, y - .0090, z), (x + .01, y - .0090, z), .0033, n=20)
 hk -= U([cyl(p - n * .01, p + n * .01, .0055, n=28) + cyl(p + n * HT, p + n * .02, .0113, n=32) for p, n in ((LOW, NF_), (HANG, X1))])
+hk -= put(box((-.0165, 0, 0), (.0400, .0600, .0400)) - cyl((.0035, 0, -.03), (.0035, 0, .03), HWD / 2, n=72), xf(LOW, z=NF_, x=UA))      # the lower end is round, so it stays clear of the edge of the exhaust manifold
 TH1 = xf(HANG, XP)
-L('hanger_1', 'Lifting hook No. 1', 'intake_upper', own([(hk.simplify(1e-5), 'dark_steel')], TH1), [TH1], out=V(.060, 0, 0), book='block/hanger_1', fn='The hoist hooks in at its top to lift the engine out. In the van it also props the plenum.', note='A folded strip with a curled top, two small ears and one bolt at each end (RM915E 14-154). Its place at the timing end behind the engine, and both bolts going in from behind, are from RM915E 14-149. How far it bows out and its size are by eye.')
+L('hanger_1', 'Lifting hook No. 1', 'intake_upper', own([(hk.simplify(1e-5), 'dark_steel')], TH1), [TH1], out=V(.060, 0, 0), book='block/hanger_1', fn='The hoist hooks in at its top to lift the engine out. In the van it also props the plenum.', note='A folded strip with a curled top, two small ears and one bolt at each end (RM915E 14-154). Its place at the timing end behind the engine, and both bolts going in from behind, are from RM915E 14-149. How far it bows out, its size and the round lower end, which keeps it off the exhaust manifold, are by eye.')
 L('hanger_1_bolt', 'Lifting hook bolt', 'intake_upper', [(screwbolt(.010, .0205, threaded=.0180, n=16), 'dark_steel')], [xf(LOW + NF_ * HT, z=NF_, x=UA), xf(HANG + V(HT, 0, 0), XP)], out=[V(.060, 0, 0) + NF_ * .040, V(.100, 0, 0)], via=[[NF_ * .040, V(.040, 0, 0)]], thread=(.010, .00125, .0165), book='block/hanger_1_bolt', fn='One in the rear head, one in the plenum.', note='Published: two bolts, 39 N·m (RM915E 14-149, 14-154). M10 is worked out from the torque; length by eye.')
 
 # ---- engine cover --------------------------------------------------------------------------------------------------

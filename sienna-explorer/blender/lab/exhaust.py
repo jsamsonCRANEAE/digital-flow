@@ -88,7 +88,7 @@ def sheet_tab(p, q, w, up, t=.0022):
 SOCKET = lambda deep: cyl((0, 0, -deep), (0, 0, .001), .0082, n=28) + thread(.018, .0015, -.0120, .0006, 14, inner=True) + turn([(0, -.0012), (.0090, -.0012), (.0101, .0003), (0, .0003)], n=28)      # M18 x 1.5 for the sensor
 FACES = [box((.1055, 0, GX), (.40, .20, .0004))] + [cyl((x, y, NS - .0002), (x, y, NS + .0010), .0111, n=24) for x, y in EXSTUD]
 def two(m):
-    m = EN.thin(m, int(m.num_tri() * .78))                                          # before it is divided, so that the two finishes still meet
+    m = max(EN.thin(m, int(m.num_tri() * .78)).decompose(), key=lambda c: c.volume())      # before it is divided, so that the two finishes still meet; crumbs left over inside from joining the tubes go
     return [(m - U(FACES), 'steel'), (m ^ U(FACES), 'machined')]
 
 
@@ -191,7 +191,7 @@ GT_ = xf((.1055, 0, 0))
 for b, i, nm, g in ((1, 'gasket_rh', 'Rear', gk), (-1, 'gasket_lh', 'Front', gk + clip)):
     T = EXFR[b] @ GT_
     L(i, f'{nm} exhaust manifold gasket', 'exhaust', back([(g, 'gasket')], b, T), [T], out=OZ[b] * .0480, src='der', fn='Seals three ports against hot exhaust. New each time.',
-      note='Outline and holes scaled from RM915E 14-155 and NCF209E EG-64: the outer ports are 211 mm apart and the middle one stands 7.8 mm off center. Thickness by eye.' + (' The small folded tongues at its upper edge are in the drawing.' if b < 0 else ''))
+      note='Outline and holes scaled from RM915E 14-155 and NCF209E EG-64: the outer ports stand 211 mm apart and the middle one 7.8 mm off center. The 211 mm is an assumption, not a printed size: twice the 105.5 mm between two cylinders of a bank, which Toyota gives. It sets the scale of every piece of the exhaust. Thickness by eye.' + (' The small folded tongues at its upper edge are in the drawing.' if b < 0 else ''))
 
 NUTG = hexnut(.010, af=.0140, h=.0100, n=14, flange=False) + (turn([(0, 0), (.0104, 0), (.0104, .0014), (.0086, .0028), (0, .0028)], n=32) - cyl((0, 0, -.01), (0, 0, .02), .0053, n=20))
 L('manifold_nut', 'Exhaust manifold nut', 'exhaust', [(NUTG, 'dark_steel')], [EXFR[b] @ xf((x, y, NS)) for b in (1, -1) for x, y in EXSTUD], out=[OZ[b] * d + V(0, 0, .030) for b, d in ((1, .1750), (-1, .1850)) for _ in EXSTUD], via=[[OZ[b] * d for b, d in ((1, .1750), (-1, .1850)) for _ in EXSTUD]], thread=(.010, .00125, .0100), fn='Six to a manifold, on studs in the head.',
@@ -199,25 +199,27 @@ L('manifold_nut', 'Exhaust manifold nut', 'exhaust', [(NUTG, 'dark_steel')], [EX
 
 # ---- shield on the front manifold -----------------------------------------------------------------------------------------
 ST = .0011
+XS = -.0295                                                                         # where it ends beside the dipstick's tube
+YB = TAB1[1] + .0012                                                                # its back lies on the upper tab
 logz = lambda x: float(np.interp(x, [0, .04, .11, .165, .20, .23, .27], [.050, .0590, .0650, .0720, .0850, .0985, .1030])) + .0390      # how far the front of the shield stands out
 
 
 def prof(x):
     """Section through the shield at x: from the back edge over the log and down in front. The ends curve in toward the head."""
-    q = min(max(.0030 - x, x - .2280, 0) / .0360, 1)
+    q = min(max((.0030 - x) * .0360 / (.0030 - XS), x - .2280, 0) / .0360, 1)
     f = 1 - math.sqrt(max(1 - q * q, 0))
     z, low = logz(x), float(np.interp(x, [-.033, .19, .205, .265], [-.0400, -.0400, -.0070, -.0070]))
-    p = [(.0470, -.0640), (.0520, -.0520), (.0520, -.0300), (.0485, -.0140), (.0390, -.0040), (.0260, 0), (.0100, .0010), (low * .35, .0004), (low * .75, -.0024), (low, -.0070)]
+    p = [(YB, -.0640), (YB, -.0520), (YB, -.0300), (.0540, -.0140), (.0420, -.0040), (.0270, 0), (.0100, .0010), (low * .35, .0004), (low * .75, -.0024), (low, -.0070)]
     return [(x, y - .012 * f * (y > 0), z - .0640 + (w + .0640) * (1 - .62 * f)) for y, w in p]
 
 
-grid = np.array([catmull(prof(x), 4) for x in np.r_[np.linspace(-.0330, -.0060, 8), np.linspace(.0020, .2300, 20), np.linspace(.2370, .2640, 7)]])
+grid = np.array([catmull(prof(x), 4) for x in np.r_[np.linspace(XS, -.0060, 8), np.linspace(.0020, .2300, 20), np.linspace(.2370, .2640, 7)]])
 sh = EN.sheet(grid, ST)
 sh += U([pipe(q, .0013, 6, 1, smooth=False) for q in (grid[:, 0], grid[:, -1], grid[0], grid[-1])])      # rolled edge
 S1, S2 = B1 @ xf((0, 0, .0001)), B2 @ xf((0, 0, .0001))                             # flat place on top, and a deep dish down to the lower tab
 deep = logz(TAB2[0]) - float(S2[2, 3]) - .0008
 sh -= U(put(cyl((0, 0, -.0060), (0, 0, .03), .0140, n=36), S2), put(cyl((0, 0, -.0120), (0, 0, .02), .0112, n=36), S1))
-sh += put(turn([(.0034, 0), (.0100, 0), (.0150, deep), (.0138, deep), (.0092, ST), (.0034, ST)], n=36), S2) + put(turn([(.0034, 0), (.0118, 0), (.0122, ST), (.0034, ST)], n=36), S1)
+sh += put(turn([(.0034, 0), (.0100, 0), (.0150, deep), (.0138, deep), (.0092, ST), (.0034, ST)], n=36), S2) + (M.batch_hull([cyl((TAB1[0], YB, z), (TAB1[0], YB + ST, z), .0122, n=36) for z in (TAB1[2], TAB1[2] + .0080)]) - cyl((TAB1[0], 0, TAB1[2]), (TAB1[0], .1, TAB1[2]), .0034, n=28))
 for x, y in ((.0720, -.0190), (.0720, -.0285), (.1560, -.0165)):                    # three pressed slots with a raised lip
     z = float(np.interp(-y, -grid[17, :, 1][grid[17, :, 1] < .02], grid[17, :, 2][grid[17, :, 1] < .02])) - logz(float(grid[17, 0, 0])) + logz(x)
     sh -= M.batch_hull([cyl((x + s * .0140, y, z - .02), (x + s * .0140, y, z + .02), .0021, n=14) for s in (-1, 1)])
@@ -259,7 +261,7 @@ A_ = lambda id, nm, geo, d, **k: L(id, nm, 'exhaust', geo, SEN, out=[o + s * d f
 gt = .0018                                                                          # crush ring
 QUAD = [math.pi / 4 + k * math.pi / 2 for k in range(4)]
 sh_ = U(cyl((0, 0, gt + .0030), (0, 0, gt + .0125), .022 / math.sqrt(3), n=6) ^ turn([(0, gt), (.0129, gt + .0020), (.0129, gt + .0108), (.0112, gt + .0125), (0, gt + .0125)], n=36), turn([(0, gt), (.0112, gt), (.0122, gt + .0008), (.0122, gt + .0024), (.0112, gt + .0034), (0, gt + .0034)], n=40),
-        thread(.018, .0015, -.0085, gt - .0002, 20), turn([(0, -.0120), (.0071, -.0120), (.0076, -.0114), (.0076, -.0080), (0, -.0080)], n=32), turn([(0, gt + .0120), (.0098, gt + .0120), (.0098, .0190), (.0090, .0200), (0, .0200)], n=36))
+        thread(.018, .0015, -.0085, gt - .0002, 20), turn([(0, -.0120), (.0071, -.0120), (.0076, -.0114), (.0076, -.0080), (.0079, -.0078), (.0079, gt + .0010), (0, gt + .0010)], n=32), turn([(0, gt + .0120), (.0098, gt + .0120), (.0098, .0190), (.0090, .0200), (0, .0200)], n=36))
 sh_ -= turn([(0, -.02), (.0062, -.02), (.0062, -.0050), (.0074, -.0030), (.0074, .0090), (.0084, .0105), (.0084, .03), (0, .03)], n=32)
 A_('af_shell', 'Air-fuel sensor body', [(sh_, 'steel')], 0., thread=(.018, .0015, .0080), fits='af_cover_outer af_cover_inner af_element af_sleeve af_gasket', fn='Screws into the manifold and holds everything else.',
    note='That a sensor sits ahead of each converter is from Toyota (NCF209E EG-64). Its inside follows sensors of this kind in general, sizes by eye. No torque was found for these two; Toyota gives 44 N·m for the oxygen sensors in the front pipe (RM915E 15-9).')

@@ -158,10 +158,10 @@ case = case + put(sk, CT) - U([M.batch_hull([cyl((q * .0016, s * .0195, -.01), (
 case -= U([cyl((0, s * .0195, .0044), (0, s * .0195, .02), .0045, n=40) for s in (-1, 1)])                                                    # room for the screw heads
 case += turn([(.0102, -.0014), (.0125, -.0014), (.0130, -.0010), (.0130, .0010), (.0102, .0010)], n=48)
 bushes = U([M.batch_hull([cyl((q * .0016, s * .0195, .0002), (q * .0016, s * .0195, .0044), .0030, n=20) for q in (-1, 1)]) - M.batch_hull([cyl((q * .0016, s * .0195, -.01), (q * .0016, s * .0195, .02), .00225, n=20) for q in (-1, 1)]) for s in (-1, 1)])
-rotor = turn([(0, .0030), (.0056, .0030), (.0058, .0032), (.0058, .0052), (.0110, .0052), (.0110, .0064), (.0058, .0064), (.0058, .0069), (.0039, .0070), (.0039, .0088), (0, .0088)], n=48) - box((0, 0, .0050), (.0021, .0084, .0048))      # the end of the shaft reaches into its slot
-wip = U([place(M.batch_hull([box((.0075 + e, 0, .0050), (.0010, .0070, .0003)), box((.0075 + e, .0050, .0044), (.0010, .0010, .0003))]), (0, 0, 0), rot('z', a)) for a in (40,) for e in (0, .0018)])
+rotor = turn([(0, .0030), (.0056, .0030), (.0058, .0032), (.0058, .0052), (.0110, .0052), (.0110, .0064), (.0058, .0064), (.0058, .0069), (.0039, .0070), (.0039, .0088), (0, .0088)], n=48) - box((0, 0, .0050), (.0020, .0080, .0048))      # it sits with its slot on the tongue at the end of the shaft, which carries and turns it
+wip = U([place(M.batch_hull([box((.0075 + e, 0, .0051), (.0010, .0070, .0003)), box((.0075 + e, .0050, .0044), (.0010, .0010, .0003))]), (0, 0, 0), rot('z', a)) for a in (40,) for e in (0, .0018)])
 L('throttle_sensor', 'Throttle position sensor', 'throttle', [(case - bushes, 'black'), (rotor, 'white'), (U(bushes, put(pn, CT)), 'steel'), (wip, 'copper')], [TX], out=V(.082, 0, 0), fits='throttle_shaft', fn='A turning contact slides over a resistor track. The engine computer reads from it how far the plate is open.',
-  note='Round housing with two slotted ears and a four-pin socket at the side follows Toyota’s drawing (RM915E 10-17). Published: 1.2 to 3.2 kilo-ohms between its end terminals (RM915E 10-15). Sizes by eye.')
+  note='Round housing with two slotted ears and a four-pin socket at the side follows Toyota’s drawing (RM915E 10-17). Published: 1.2 to 3.2 kilo-ohms between its end terminals (RM915E 10-15). Sizes by eye. The white part inside is the rotor: it sits with a slot on the tongue of the throttle shaft and turns with it, free of the housing by a tenth of a millimeter all round.')
 L('sensor_screw', 'Sensor screw', 'throttle', [(screwbolt(.004, .0130, threaded=.0110, head='hex', af=.007, h=.0032, n=16), 'steel')], [TX @ xf((0, s * .0195, .0044), rot('z', 30)) for s in (-1, 1)], out=V(.110, 0, 0), thread=(.004, .0007, .0085), fits='throttle_sensor', fn='The slotted ears let the sensor be turned a little to set it.', note='Published: two bolts, 2.0 N·m (RM915E 10-17). Size by eye.')
 
 # ---- idle air control valve ----------------------------------------------------------------------------------------------
@@ -176,7 +176,7 @@ si, pi_ = socket_(3, .0150, .0105, back=.0070, deep=.0120, wall=.0014, r=.0024)
 can = turn([(.0098, .0060), (.0166, .0060), (.0166, .0195), (.0152, .0210), (.0098, .0210), (.0098, .0200), (.0135, .0195), (.0135, .0062)], n=56) + turn([(0, .0196), (.0140, .0196), (.0140, .0210), (.0060, .0210), (.0054, .0216), (0, .0216)], n=48)
 can += M.batch_hull([put(bar(rr(.0105, .0150, .0024), -.0190, -.0125), CI), box((-.0145, 0, .0130), (.0030, .0150, .0105))]) - cyl((0, 0, 0), (0, 0, .0205), .0140, n=48)
 can = can - put(bar(rr(.0070, .0115, .001), -.0121, .01), CI) + put(si, CI)
-wind = U([turn([(.0112, z), (.0132, z), (.0132, z + .0046), (.0112, z + .0046)], n=40) for z in (.0076, .0134)])
+wind = U([turn([(.0112, z), (.01355, z), (.01355, z + .0046), (.0112, z + .0046)], n=40) for z in (.0076, .0134)])
 L('idle_valve', 'Idle air control valve', 'throttle', [(fl, 'alu'), (can - fl, 'black'), (wind, 'copper'), (put(pi_, CI), 'brass')], [UPZ], out=V(0, 0, .046), fits='idle_rotor', fn='Two coils in the cap turn a small valve. The engine computer uses it to hold the idle speed, also when the air conditioner or steering pump loads the engine.', note='By eye. Place from the bay photo.')
 rt = U(turn([(0, -.0087), (.0113, -.0087), (.0114, -.0086), (.0114, -.0012), (.0110, -.0008), (.0030, -.0008), (.0030, .0056), (0, .0056)], n=56), turn([(0, .0050), (.0018, .0050), (.0018, .0192), (0, .0192)], n=20))
 rt -= cyl((0, 0, -.0100), (0, 0, -.0050), .0110, n=56) ^ box((0, 0, -.0080), (.0062, .04, .0064))      # channel across its flat underside: in line with the two holes it lets air by, turned 45 degrees it covers both
@@ -216,6 +216,9 @@ step('throttle', ['throttle_body'], 'What is left is the bare casting.', back='S
 for i_, b_ in dict(throttle_body='body', throttle_gasket='body_gasket', throttle_bolt='body_bolt', throttle_nut='body_nut', throttle_stud='body_stud', throttle_shaft='shaft', throttle_plate='plate', throttle_plate_screw='plate_screw',
                    throttle_drum='cable_lever', throttle_sensor='tps', sensor_screw='tps_screw', idle_valve='isc_valve', idle_gasket='isc_gasket').items():
     PIECE[i_]['book'] = 'throttle/' + b_                                                # the same piece under its name in data/engine/throttle.json
+
+
+APART = {'throttle_sensor': 'its rotor turns inside the housing: it sits on the tongue of the throttle shaft and turns with it'}      # pieces of more than one body, and why
 
 
 def moves(say=print):

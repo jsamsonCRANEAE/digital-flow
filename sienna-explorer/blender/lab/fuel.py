@@ -2,7 +2,7 @@
 from kit import *
 from fittings import *
 import engine as EN
-from core import CY, split
+from core import CY, ENG, split
 import joints as J
 from joints import spot, FN, FU, ZIG, TOPR, TOPY, TOPC, FZ, GT, PLB
 thread, screwbolt, hexnut = light.thread, light.screwbolt, light.hexnut
@@ -90,7 +90,8 @@ for b in (1, -1):                                                               
     lip = (off(J.side(b, 'manifold'), .030) - off(J.side(b, 'manifold'), .0033)) ^ CS.square([.2, .6]).translate([.0120, -.30])
     low -= prism(b, lip, .0010, .06) - U([cyl((x, y, .70), (x, y, .84), .0130, n=36) for x, y, z in LONG + SHORT + STUDS])
 HB_ = [cyl((x, y, .70), (x, y, .84), .0043, n=28) for x, y, z in LONG + SHORT + STUDS] + [turn([(0, z - .0005), (.0043, z - .0005), (.0050, z + .0002), (0, z + .0002)], (x, y, 0), n=28) for x, y, z in LONG + SHORT + STUDS]
-bored = [turn([(0, up(-.0058)), (.0082, up(-.0058)), (.0082, up(-.0004)), (.0091, .0032), (.0091, .0060), (.0097, .0068), (.0097, .03), (0, .03)], ip(bank(n), CY[n]), IU(bank(n)), 40) + turn([(0, -.030), (.0054, -.030), (.0054, up(-.0062)), (.0059, up(-.0057)), (0, up(-.0057))], ip(bank(n), CY[n]), IU(bank(n)), 28) for n in N]
+bored = [turn([(0, up(-.0058)), (.0082, up(-.0058)), (.0082, up(-.0004)), (.0091, .0032), (.0091, .0060), (.0097, .0068), (.0097, .03), (0, .03)], ip(bank(n), CY[n]), IU(bank(n)), 40) + (turn([(0, -.030), (.0054, -.030), (.0054, up(-.0062)), (.0059, up(-.0057)), (0, up(-.0057))], ip(bank(n), CY[n]), IU(bank(n)), 28)
+         - prism(bank(n), CS.square([.2, .8], True) - J.port(bank(n), n), -.02, .0045)) for n in N]      # the way of the spray ends inside the port: the metal under the rubber of the gasket stays whole
 TAP = [put(taphole(.010, .0170, n=14), xf((*p, FZ))) for p in PLB] + [put(taphole(.006, .0125, n=14), PT(y, b, PL - NECK)) for y, b in POST] + [put(taphole(.008, .0120, n=12), xf((*CLIP, CLZ))), put(thread(.016, .0015, -.0150, .0006, 18, inner=True) + turn([(0, -.0010), (.0080, -.0010), (.0080, -.0012), (.0097, .0004), (0, .0004)], n=32), xf(SW))]
 low -= U(HB_, bored, TAP, [cyl(ip(bank(n), CY[n], .0070), ip(bank(n), CY[n], .06), .0108, n=32) for n in N])
 skin = [box((XC, .13, FZ), (.2, .5, .0010))] + [prism(b, CS.square([.2, .6], True), GT - .0005, GT + .0005) for b in (1, -1)]
@@ -105,7 +106,7 @@ L('intake_manifold', 'Lower intake manifold', 'fuel', own([(m.trim_by_plane([0, 
   note='From Toyota’s drawings: round openings, bolt places and rail posts scaled from the view from above (RM915E 14-203); the 30 degree slope of its two faces and the coolant passage from the section (NCF209E EG-64): its middle lies 21 mm above the ports and it is 16 mm high; the branch for the heater hose from the view from above; the shape of the ports and windows from the heads’ side view (RM917E 14-43). The injectors’ lean of 12.5 degrees and where they enter come from RM915E 11-50. The ports lie 86 mm from the bores and 64 mm above the deck, scaled from the heads. The height of the round openings is a fit: laid over Toyota’s two three-quarter views it comes out 70 to 100 mm above the ports; 76 is drawn, because the plenum must still fit under the engine cover. Wall thickness is by eye.')
 nip = turn([(.0064, -.0095), (.0072, -.0095), (.0073, 0), (.0085, .0002), (.0085, .0190), (.0095, .0200), (.0095, .0215), (.0088, .0230), (.0085, .0250), (.0080, .0262), (.0064, .0262)], n=40)
 L('intake_nipple', 'Heater hose nipple', 'fuel', [(nip, 'steel')], [xf(NIP, P_)], out=M_ + V(0, -.040, 0), fits='intake_manifold', fn='Hot coolant leaves here for the heater in the cabin.', note='Drawn on NCF209E EG-64 and EG-60. Sizes by eye.')
-ps_ = U(thread(.016, .0015, -.0105, -.0010, 24), turn([(0, -.0120), (.0062, -.0120), (.0070, -.0110), (.0070, -.0002), (0, -.0002)], n=36), cyl((0, 0, 0), (0, 0, .0080), .0120 / math.cos(math.pi / 6), n=6) ^ turn([(0, 0), (.0122, 0), (.0139, .0010), (.0139, .0066), (.0121, .0080), (0, .0080)], n=48))
+ps_ = U(thread(.016, .0015, -.0105, -.0010, 24), turn([(0, -.0120), (.0062, -.0120), (.0070, -.0110), (.0070, .0010), (0, .0010)], n=36), cyl((0, 0, 0), (0, 0, .0080), .0120 / math.cos(math.pi / 6), n=6) ^ turn([(0, 0), (.0122, 0), (.0139, .0010), (.0139, .0066), (.0121, .0080), (0, .0080)], n=48))
 L('passage_part', 'Screw-in part in the coolant passage', 'fuel', [(ps_, 'steel')], [xf(SW, rot('z', 90))], out=M_ + V(0, 0, .055), thread=(.016, .0015, .0095), fits='intake_manifold', fn='Closes the threaded opening on top of the coolant passage.',
   note='Toyota draws it but does not name it: a threaded opening (NCF209E EG-64) and in it a hexagon of about 24 mm (RM915E 14-203). Place and widths are scaled from there, the rest is by eye. What it is for is not known.')
 
@@ -113,9 +114,11 @@ L('passage_part', 'Screw-in part in the coolant passage', 'fuel', [(ps_, 'steel'
 for b, tag, nm in ((1, 'r', 'rear'), (-1, 'f', 'front')):
     grow = lambda c_, d: c_.offset(d, m3.JoinType.Round, 2., 40)
     open_ = [J.port(b, n) for n in ROW[b]] + [J.window(b, 'timing'), J.window(b, 'clutch')]
-    holes = [pol2((np.linalg.inv(J.frame_(b)) @ [*p, 1])[:2], .0046, 24) for D in (J.HEADBOLTS, J.OUTLETBOLTS) for p, kind, q in D.values() if q == b]
-    sheet = J.edge(b) - CS.batch_boolean([grow(o, .0008) for o in open_] + holes, m3.OpType.Add)
-    bead = (CS.batch_boolean([grow(o, .0032) - grow(o, .0014) for o in open_], m3.OpType.Add) ^ J.edge(b)) - CS.batch_boolean(holes, m3.OpType.Add)
+    holes = [CS.circle(.0046, 28).scale([1.05, 1]).translate((np.linalg.inv(J.frame_(b)) @ [*p, 1])[:2].tolist()) for D in (J.HEADBOLTS, J.OUTLETBOLTS) for p, kind, q in D.values() if q == b]      # longer up the slope: the bolts stand upright
+    end = b * (.4225 + ENG[1, 3] - J.MID[b])                                        # the rear head ends at 423.0 and the rear timing cover starts there: the gasket stops half a millimeter before
+    edge_ = J.edge(b) ^ CS.square([.4, 2.], True).translate([0, end - b * 1.])
+    sheet = edge_ - CS.batch_boolean([grow(o, .0008) for o in open_] + holes, m3.OpType.Add)
+    bead = (CS.batch_boolean([grow(o, .0032) - grow(o, .0014) for o in open_], m3.OpType.Add) ^ edge_) - CS.batch_boolean(holes, m3.OpType.Add)
     g = sheet.extrude(GT * .60).translate([0, 0, GT * .20])
     TG = J.frame_(b)
     L(f'intake_gasket_{tag}', f'Intake manifold gasket, {nm} bank', 'fuel', [(m.scale([1, 1, .96]).translate([0, 0, .00002]), t) for m, t in (((g - bead.extrude(GT)).simplify(5e-5), 'steel'), (bead.extrude(GT).simplify(5e-5), 'rubber'))], [TG], out=V(0, 0, .040), fn='Seals the three ports and the coolant windows between manifold and head. Its timing end also seals the water outlet.', src='der',
@@ -310,7 +313,8 @@ def moves(say=print):
     man = stands('intake_manifold')[0]
     shut = [cyl(ip(bank(n), CY[n], up(-.0045)), ip(bank(n), CY[n], up(-.0012)), .0090, n=32) for n in N] + [cyl(SW - V(0, 0, .0020), SW + V(0, 0, .0020), .0120, n=32), cyl(V(*NIP) + V(0, .0005, 0), V(*NIP) - V(0, .0018, 0), .0125, n=32)]      # the insulators under the injectors, the screw-in part, the nipple
     bb = np.array(man.bounding_box())
-    hall = U(man, shut, *[prism(b, CS.square([.3, .8], True), -.20, GT + .00004) for b in (1, -1)])
+    ring_ = lambda b: CS.batch_boolean([o.offset(.0032, m3.JoinType.Round, 2., 40) - o.offset(.0014, m3.JoinType.Round, 2., 40) for o in [J.port(b, n) for n in ROW[b]] + [J.window(b, 'clutch')]], m3.OpType.Add)
+    hall = U(man, shut, *[prism(b, CS.square([.3, .8], True), -.20, GT - .0004) + prism(b, ring_(b), GT - .0005, GT + .00004) for b in (1, -1)])      # closed below, and only the rubber of the gaskets touches the manifold
     air = rooms(hall, bb[:3] - .002, [*(bb[3:5] + .002), FZ - 5e-5])
     ducts = [air.of(TOPC(n) + V(0, 0, FZ - .010)) for n in N]
     if None in ducts or len(set(ducts)) < 6:

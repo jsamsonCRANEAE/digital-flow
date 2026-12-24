@@ -46,7 +46,7 @@ body = U(b_ - clear, tower, put(shell_, P))
 pot = ext(outline([(-.0120, -.0140), (.0060, -.0140), (.0060, .0140), (-.0120, .0140)], .0015), Z1_ - .0004, Z1_ + .0001, 'xy')       # resin the inside is cast in, flush with the top
 body -= pot
 sleeve = turn([(.01075, -.0592), (.0111, -.0592), (.0113, -.0588), (.0113, -.0068), (.01075, -.0068)], n=64) - box((-.0113, 0, -.0362), (.0040, .0011, .0500))
-bush = turn([(.0033, POSTH), (.0045, POSTH), (.0045, Z1_), (.0033, Z1_)], (EARX, 0, 0), Z, 32)
+bush = turn([(.0033, POSTH), (.0046, POSTH), (.0046, Z1_), (.0033, Z1_)], (EARX, 0, 0), Z, 32)
 cup = turn([(0, -.0640), (.0042, -.0640), (.0042, -.0686), (.0038, -.0686), (.0036, -.0644), (0, -.0644)][::-1], n=28)
 L('coil_body', 'Ignition coil', 'ignition', [(body, 'plastic'), (pot, 'black'), (sleeve, 'dark_steel'), (bush, 'steel'), (put(pins, P), 'brass'), (cup, 'brass')], COIL, out=OUT['coil_body'], via=[.170], fits='coil_boot coil_seal coil_spring',
   fn='Two windings on an iron core, sealed in resin, with a small switching circuit in the head. When the engine computer cuts the current in the first winding, the second one makes the high voltage.',
@@ -92,7 +92,7 @@ ins = turn([(.0013, -.0214), (.0022, -.0214), (.0027, -.0209), (.0032, -.0112), 
             (.0048, .0385), (.0048, .0412), (.0044, .0418), (.0021, .0418), (.0021, -.0060), (.00135, -.0070), (.0013, -.0206)], n=48)
 L('plug_insulator', 'Insulator', 'ignition', [(ins, 'ceramic')], PLUG, out=OUT['plug_insulator'], via=[.170], fits='plug_shell plug_center plug_resistor plug_stud plug_packing plug_nut', fn='Alumina ceramic. It keeps the high voltage inside, and the ribs make the path along its surface longer. Its nose burns itself clean.', note='By eye, fitted to the thread, reach and hexagon. How far the nose shows is scaled from a sketch (DR012N EG-27).')
 cen = turn([(0, -.0220), (.00115, -.0220), (.00125, -.0215), (.00125, -.0069), (.0019, -.0058), (.0019, -.0046), (.0013, -.0042), (.0013, -.0030), (0, -.0030)], n=32)
-L('plug_center', 'Center electrode', 'ignition', [(cen, 'machined'), (turn([(0, -.0221), (.0007, -.0221), (.00035, -.0224), (.00035, TIP), (0, TIP)][::-1], n=24), 'chrome'), (turn([(0, -.0031), (.0007, -.0031), (.0007, -.0024), (0, -.0024)], n=20), 'copper')], PLUG, out=OUT['plug_center'], via=[.170],
+L('plug_center', 'Center electrode', 'ignition', [(cen, 'machined'), (turn([(0, -.0218), (.0007, -.0218), (.0007, -.0221), (.00035, -.0224), (.00035, TIP), (0, TIP)][::-1], n=24), 'chrome'), (turn([(0, -.0031), (.0007, -.0031), (.0007, -.0024), (0, -.0024)], n=20), 'copper')], PLUG, out=OUT['plug_center'], via=[.170],
   fits='plug_insulator plug_resistor', fn='Nickel rod with a copper core that carries heat away, and a fine tip of hard iridium alloy where the spark starts.', note='The iridium tip is published (NCF209E EG-68); its 0.7 mm comes from parts sellers’ listings. The rod is by eye.')
 res = turn([(0, -.0018), (.00205, -.0018), (.00205, .0098), (0, .0098)], n=32)
 glass = [turn([(0, a), (.0021, a), (.0021, b), (0, b)], n=32) for a, b in ((-.0040, -.0018), (.0098, .0118))]
