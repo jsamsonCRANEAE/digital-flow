@@ -1,0 +1,984 @@
+{
+ "id": "heads_f",
+ "date": "2026-12-24",
+ "pieces": [
+  {
+   "id": "head_f",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Bores of the valve lifters",
+     "book": "31.000 to 31.016",
+     "measured": 31.008,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-40"
+    },
+    {
+     "what": "Angle between intake and exhaust valves",
+     "book": 22.5,
+     "measured": 22.5,
+     "unit": "degrees",
+     "class": "toyota",
+     "ok": true,
+     "src": "NCF209E EG-50"
+    },
+    {
+     "what": "Distance between cylinders",
+     "book": 105.5,
+     "measured": 105.5,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "NCF209E EG-51"
+    },
+    {
+     "what": "Holes for the valve guides",
+     "book": "10.295 to 10.313",
+     "measured": 10.34,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": null,
+     "src": "RM917E 14-38. The model’s hole is a hair wider than the guide, so that the two do not cut each other; in the engine the guide is pressed in 0.02 to 0.05 tight"
+    },
+    {
+     "what": "Bearings, bolt holes and lifters, seen from above",
+     "book": "0 +/-2",
+     "measured": "within 2",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-41, left head from above, 1MZ-FE. Scale: the printed 105.5 mm between cylinders. Error about 2"
+    },
+    {
+     "what": "Sides and belt end, seen from above",
+     "book": "0 +/-3",
+     "measured": "within 3",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM1088E 14-44, the open head of the 3.3 liter sister engine with variable timing, seen from above. Scale: the printed 105.5 mm between cylinders. Error about 3"
+    },
+    {
+     "what": "Bearing behind the camshaft gear, distance from the last cylinder",
+     "book": "147 +/-4",
+     "measured": 158,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "RM1088E 14-44, the open head of the 3.3 liter sister engine with variable timing, seen from above. Scale: the printed 105.5 mm between cylinders. Error about 3. The picture shows this head 8 mm shorter at that end than the other one; the model has both alike. The camshafts decide it"
+    },
+    {
+     "what": "Bolt and stud holes of the intake side",
+     "book": "0 +/-3",
+     "measured": "1.9 on average, 5 at worst",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-43, the head from the intake side. The picture is in perspective, so its own seven or eight holes set the scale; each was also left out once and found again. Error about 3"
+    },
+    {
+     "what": "Metal round every tapped hole",
+     "book": "all round",
+     "measured": "all round",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale; every screw that ends in this head was tried"
+    },
+    {
+     "what": "Water, oil and drain openings against gasket and block",
+     "book": "open",
+     "measured": "open",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Lug for the bolt of the water inlet pipe: in front of the socket; over the pipe",
+     "book": "55 to 71; 34 to 49",
+     "measured": "68; 40",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-60, a slanted view; angle from six parts of the engine whose places are known, scale from the pipe itself. Error about 12. No page shows the lug itself"
+    },
+    {
+     "what": "Seat of the recessed bolt",
+     "book": "a full ring, 16.4 across",
+     "measured": "only half a ring",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM917E 14-41, left head from above, 1MZ-FE. Scale: the printed 105.5 mm between cylinders. Error about 2"
+    }
+   ],
+   "shape": "Lifter bores, bearings, bolt holes and outline follow Toyota’s views closely, and the gearbox end follows the sister engine with variable timing. The seat of one bolt is only half there.",
+   "eye": [
+    "The passages inside",
+    "Height of the walls",
+    "The oil way up from the block",
+    "The lug for the water inlet pipe"
+   ],
+   "fix": "Carry the boss of the recessed bolt at (-139.5, 392.5) up to its seat all the way round. Now the outer half of the ring opens onto a drop of 7 to 12 mm. Toyota draws a full ring 16.4 mm across.",
+   "sign": "39810177/94912869/-100213/-98356/222488/106173/423011/346513"
+  },
+  {
+   "id": "head_gasket_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Outline and openings",
+     "book": "0 +/-1",
+     "measured": "within 1",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-49, the gasket seen square on, 1MZ-FE. Scale: the printed 105.5 mm between cylinders. Error about 1"
+    },
+    {
+     "what": "Mark",
+     "book": "L",
+     "measured": "L",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "NCF209E EG-49 and RM917E 14-16"
+    }
+   ],
+   "shape": "Outline, bores and all openings lie on Toyota’s drawing almost line on line.",
+   "eye": [
+    "Height of the beads"
+   ],
+   "fix": "",
+   "sign": "225782/6112815/-84016/20892/221520/79060/400380/222480"
+  },
+  {
+   "id": "head_bolt_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 8,
+     "measured": 8,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-17"
+    },
+    {
+     "what": "Neck",
+     "book": "8.95 to 9.05",
+     "measured": 9.0,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-12"
+    },
+    {
+     "what": "Torque",
+     "book": "54, then 90 degrees more",
+     "measured": "54, then 90 degrees more",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-17"
+    },
+    {
+     "what": "Length of thread that holds in the block",
+     "book": "not published",
+     "measured": 22,
+     "unit": "mm",
+     "class": "derived",
+     "ok": null,
+     "src": "Fit only: model part against model part, no outside scale. Twice the thread’s width, enough"
+    },
+    {
+     "what": "Rests on its washer all round",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Eight long bolts with a neck, as drawn.",
+   "eye": [
+    "Length",
+    "Thread",
+    "Head"
+   ],
+   "fix": "",
+   "sign": "115930/599819/-9538/-9538/-133800/9538/9538/10500"
+  },
+  {
+   "id": "head_bolt_washer_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 8,
+     "measured": 8,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-16"
+    }
+   ],
+   "shape": "Flat thick washers under the eight bolts.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "6484/73401/-10800/-10800/0/10800/10800/2800"
+  },
+  {
+   "id": "head_bolt_hex_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 1,
+     "measured": 1,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-8"
+    },
+    {
+     "what": "Torque",
+     "book": 19,
+     "measured": 19,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-17 and 03-6"
+    },
+    {
+     "what": "Place",
+     "book": "0 +/-2",
+     "measured": "within 1",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-49, the gasket seen square on, 1MZ-FE. Scale: the printed 105.5 mm between cylinders. Error about 1"
+    }
+   ],
+   "shape": "One recessed bolt at the belt end, as drawn. It has only half a seat to rest on; the fault is in the head, see there.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "36350/246384/-6000/-6000/-63500/6000/6000/8000"
+  },
+  {
+   "id": "valve_in_f",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Length",
+     "book": 95.45,
+     "measured": 95.45,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-35"
+    },
+    {
+     "what": "Stem",
+     "book": "5.470 to 5.485",
+     "measured": 5.477,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-35"
+    },
+    {
+     "what": "Edge of the head",
+     "book": 1.0,
+     "measured": 1.0,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-36"
+    },
+    {
+     "what": "Head, across",
+     "book": 34.0,
+     "measured": 34.0,
+     "unit": "mm",
+     "class": "listing",
+     "ok": true,
+     "src": "Listings of the 1MZ-FE seen in search summaries, not on a Toyota page"
+    },
+    {
+     "what": "Play in the guide",
+     "book": "0.025 to 0.060",
+     "measured": 0.043,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-37"
+    }
+   ],
+   "shape": "It closes on its seat to 0.01 mm, meets it in the middle of its face, and opens 9 mm without touching head, seat or guide.",
+   "eye": [
+    "Shape under the head",
+    "Groove for the keepers"
+   ],
+   "fix": "",
+   "sign": "64905/358473/-17000/-17000/0/17000/17000/95450"
+  },
+  {
+   "id": "valve_seat_in_f",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Contact face",
+     "book": "45 degrees, 1.0 to 1.4 wide",
+     "measured": "45 degrees, 1.2 wide",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-39"
+    },
+    {
+     "what": "Cones beside it",
+     "book": "30 and 60",
+     "measured": "30 and 60",
+     "unit": "degrees",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-39"
+    }
+   ],
+   "shape": "Hard ring with three cones, as Toyota has them cut.",
+   "eye": [
+    "Outer size"
+   ],
+   "fix": "",
+   "sign": "15428/168329/-18180/-18180/89350/18180/18180/94804"
+  },
+  {
+   "id": "guide_in_f",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Length",
+     "book": 34.5,
+     "measured": 34.5,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-38"
+    },
+    {
+     "what": "Bore",
+     "book": "5.510 to 5.530",
+     "measured": 5.52,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-37"
+    },
+    {
+     "what": "Outside",
+     "book": "10.333 to 10.344",
+     "measured": 10.332,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-38. Short by a thousandth, a matter of rounding"
+    },
+    {
+     "what": "Stands out of the head",
+     "book": "11.1 to 11.5",
+     "measured": 11.3,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-38"
+    }
+   ],
+   "shape": "Intake valve guide, as drawn.",
+   "eye": [
+    "Groove for the seal"
+   ],
+   "fix": "",
+   "sign": "20051/180564/-5166/-5166/-34500/5166/5166/0"
+  },
+  {
+   "id": "stem_seal_in_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Color",
+     "book": "light brown",
+     "measured": "light brown",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-43"
+    }
+   ],
+   "shape": "Small cap on top of the guide, in Toyota’s color.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "7643/96588/-6700/-6700/-5600/6700/6700/6200"
+  },
+  {
+   "id": "valve_ex_f",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Length",
+     "book": 95.4,
+     "measured": 95.4,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-36"
+    },
+    {
+     "what": "Stem",
+     "book": "5.465 to 5.480",
+     "measured": 5.472,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-36"
+    },
+    {
+     "what": "Edge of the head",
+     "book": 1.0,
+     "measured": 1.0,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-36"
+    },
+    {
+     "what": "Head, across",
+     "book": 27.3,
+     "measured": 27.3,
+     "unit": "mm",
+     "class": "listing",
+     "ok": true,
+     "src": "Listings of the 1MZ-FE seen in search summaries, not on a Toyota page"
+    },
+    {
+     "what": "Play in the guide",
+     "book": "0.030 to 0.065",
+     "measured": 0.048,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-37"
+    }
+   ],
+   "shape": "It closes on its seat to 0.01 mm, meets it in the middle of its face, and opens 9 mm without touching head, seat or guide.",
+   "eye": [
+    "Shape under the head",
+    "Groove for the keepers"
+   ],
+   "fix": "",
+   "sign": "48264/290505/-13650/-13650/0/13650/13650/95400"
+  },
+  {
+   "id": "valve_seat_ex_f",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Contact face",
+     "book": "45 degrees, 1.0 to 1.4 wide",
+     "measured": "45 degrees, 1.2 wide",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-39"
+    },
+    {
+     "what": "Cones beside it",
+     "book": "30 and 60",
+     "measured": "30 and 60",
+     "unit": "degrees",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-39"
+    }
+   ],
+   "shape": "Hard ring with three cones, as Toyota has them cut.",
+   "eye": [
+    "Outer size"
+   ],
+   "fix": "",
+   "sign": "12322/134612/-14830/-14830/89300/14830/14830/94754"
+  },
+  {
+   "id": "guide_ex_f",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Length",
+     "book": 40.5,
+     "measured": 40.5,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-38"
+    },
+    {
+     "what": "Bore",
+     "book": "5.510 to 5.530",
+     "measured": 5.52,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-37"
+    },
+    {
+     "what": "Outside",
+     "book": "10.333 to 10.344",
+     "measured": 10.332,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-38. Short by a thousandth, a matter of rounding"
+    },
+    {
+     "what": "Stands out of the head",
+     "book": "8.9 to 9.3",
+     "measured": 9.1,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-38"
+    }
+   ],
+   "shape": "Exhaust valve guide, as drawn.",
+   "eye": [
+    "Groove for the seal"
+   ],
+   "fix": "",
+   "sign": "23604/210359/-5166/-5166/-40500/5166/5166/0"
+  },
+  {
+   "id": "stem_seal_ex_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Color",
+     "book": "gray",
+     "measured": "gray",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-43"
+    }
+   ],
+   "shape": "Small cap on top of the guide, in Toyota’s color.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "7643/96588/-6700/-6700/-5600/6700/6700/6200"
+  },
+  {
+   "id": "spring_seat_f",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Thin washer under each spring.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "4751/106943/-13500/-13500/0/13500/13500/1000"
+  },
+  {
+   "id": "valve_spring_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Length when fitted",
+     "book": 33.8,
+     "measured": 33.8,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-37"
+    }
+   ],
+   "shape": "One spring to each valve, drawn at its fitted length.",
+   "eye": [
+    "Wire",
+    "Width",
+    "Number of turns"
+   ],
+   "fix": "",
+   "sign": "41875/509393/-12232/-12300/0/12333/12321/33800"
+  },
+  {
+   "id": "retainer_f",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Stepped dish with a tapered hole, as drawn.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "13927/127296/-12200/-12200/-4000/12200/12200/2900"
+  },
+  {
+   "id": "keeper_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 24,
+     "measured": 24,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM1088E 14-45"
+    }
+   ],
+   "shape": "Two half cones to each valve, in the groove of the stem.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "1357/20771/250/-5067/-7400/5083/5067/-900"
+  },
+  {
+   "id": "lifter_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Across",
+     "book": "30.966 to 30.976",
+     "measured": 30.971,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-39"
+    },
+    {
+     "what": "Play in its bore",
+     "book": "0.024 to 0.050",
+     "measured": 0.037,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-40"
+    }
+   ],
+   "shape": "Bucket with a recess on top for the shim.",
+   "eye": [
+    "Height",
+    "Wall"
+   ],
+   "fix": "",
+   "sign": "49026/589291/-15486/-15486/-21900/15486/15486/3400"
+  },
+  {
+   "id": "shim_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Thickness",
+     "book": "2.50 to 3.30, in steps of 0.05",
+     "measured": 2.8,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-32"
+    }
+   ],
+   "shape": "Round plate on top of the lifter.",
+   "eye": [
+    "Width"
+   ],
+   "fix": "",
+   "sign": "17014/144468/-14000/-14000/0/14000/14000/2800"
+  },
+  {
+   "id": "plug_tube_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Stands out of the head",
+     "book": "42.4 to 43.4",
+     "measured": 43.0,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-42"
+    },
+    {
+     "what": "Outside",
+     "book": "24 +/-1.5",
+     "measured": 25.0,
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-43. Scale: the distance of the three tubes from each other, 105.5 mm. Error about 1.5"
+    }
+   ],
+   "shape": "Three straight tubes in the middle of the head.",
+   "eye": [
+    "Wall"
+   ],
+   "fix": "",
+   "sign": "37046/964106/-12480/-12480/0/12480/12480/63100"
+  },
+  {
+   "id": "screw_plug_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 2,
+     "measured": 2,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM1088E 14-45, 3.3 liter engine"
+    },
+    {
+     "what": "Torque",
+     "book": 44,
+     "measured": 44,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-46"
+    },
+    {
+     "what": "Key",
+     "book": 14,
+     "measured": 14,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-34. Page 14-46 names 10 mm for the same plug; the book contradicts itself"
+    }
+   ],
+   "shape": "Two large plugs between the tubes, where Toyota draws them. Their tips do stand in the water space, so they close it, as the name says.",
+   "eye": [
+    "Thread"
+   ],
+   "fix": "",
+   "sign": "29284/254691/-12200/-12200/-10500/12200/12200/3000"
+  },
+  {
+   "id": "screw_plug_gasket_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "New one each time",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM1088E 14-45, 3.3 liter engine"
+    }
+   ],
+   "shape": "Flat ring under the plug.",
+   "eye": [
+    "Size",
+    "Material"
+   ],
+   "fix": "",
+   "sign": "2074/53722/-12900/-12900/0/12900/12900/1100"
+  },
+  {
+   "id": "cam_dowel_f",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Across; length",
+     "book": "10; 8",
+     "measured": "10; 8",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-41"
+    },
+    {
+     "what": "Stands out",
+     "book": 3,
+     "measured": 3.0,
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-41"
+    },
+    {
+     "what": "Number",
+     "book": 19,
+     "measured": 19,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-41, counted"
+    },
+    {
+     "what": "Places",
+     "book": "0 +/-2",
+     "measured": "within 2",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-41, left head from above, 1MZ-FE. Scale: the printed 105.5 mm between cylinders. Error about 2"
+    }
+   ],
+   "shape": "Hollow pins round the bolts of the bearing caps, every one but one, as drawn.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "1537/48766/-5000/-5000/-5000/5000/5000/3000"
+  },
+  {
+   "id": "half_moon_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 1,
+     "measured": 1,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM1088E 14-45, 3.3 liter engine"
+    },
+    {
+     "what": "Flush with the top of the head",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-45"
+    }
+   ],
+   "shape": "Half disc that closes the end wall, flush with the top. One to each head on the engine with variable timing.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "23309/175814/-15500/-15497/-4200/-50/15497/4200"
+  },
+  {
+   "id": "stud_in_f",
+   "verdict": "right",
+   "sizes": [
+    {
+     "what": "Length; thread",
+     "book": "49; M8",
+     "measured": "49; M8",
+     "unit": "mm",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 14-43"
+    },
+    {
+     "what": "Places along the head",
+     "book": "349 and -4 +/-2",
+     "measured": "351 and -5",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM917E 14-43, the head from the intake side. The picture is in perspective, so its own seven or eight holes set the scale; each was also left out once and found again. Error about 3"
+    }
+   ],
+   "shape": "Two studs on the intake side, in the drawn places.",
+   "eye": [
+    "Length of each thread"
+   ],
+   "fix": "",
+   "sign": "18628/169414/-3980/-3880/-18500/3980/3880/30500"
+  },
+  {
+   "id": "stud_ex_f",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 6,
+     "measured": 6,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-155"
+    }
+   ],
+   "shape": "Six studs, two beside each port. All of them hold and stand in the middle of the manifold’s holes.",
+   "eye": [
+    "Length",
+    "Thread"
+   ],
+   "fix": "",
+   "sign": "23689/180919/-4980/-4855/-15000/4980/4855/23500"
+  },
+  {
+   "id": "hanger_2",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Lifting hook on two bolts.",
+   "eye": [
+    "Shape",
+    "Size"
+   ],
+   "fix": "",
+   "sign": "115598/850646/-29819/-11000/-3/29819/85779/12574"
+  },
+  {
+   "id": "hanger_2_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": 2,
+     "measured": 2,
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-162"
+    },
+    {
+     "what": "Torque",
+     "book": 20,
+     "measured": 20,
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-162 and RM917E 03-6"
+    }
+   ],
+   "shape": "Two bolts in lugs under the edge of the cover; both hold, with metal all round.",
+   "eye": [
+    "Size",
+    "Length"
+   ],
+   "fix": "",
+   "sign": "18140/132865/-8950/-8950/-16500/8950/8950/7440"
+  }
+ ],
+ "steps": [
+  "The order works: camshafts out, then lifters and shims, then the recessed bolt first and the eight bolts in Toyota’s order (RM917E 14-8). Back in: eight bolts at 54 N·m, 90 degrees more, then the recessed bolt at 19 N·m (RM917E 14-17).",
+  "Every piece is one connected solid. Nothing cuts into anything else apart from threads and rubber."
+ ],
+ "book_errors": [],
+ "open": [
+  "Water and oil ways inside the head, and the oil way up from the block: no page shows them.",
+  "Head bolt length and thread: a caliper on one new bolt from the parts counter settles both.",
+  "To settle it in the van’s own manual (RM954U): Volume 2, Engine Mechanical, “Cylinder head”: components picture, valve and guide sizes, and the open head from above with the variable timing."
+ ]
+}

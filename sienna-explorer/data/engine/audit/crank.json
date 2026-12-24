@@ -567,6 +567,15 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale. That there are two pins, and where, is on RM917E 14-13 and 14-62"
+    },
+    {
+     "what": "Threads for two bolts of the upper oil pan",
+     "book": "bolt M6, at least 9 of thread",
+     "measured": 11,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale. Changed since the first look: the threads are now cut with a proper mouth, nothing else moved"
     }
    ],
    "shape": "Outline, six bolts, two small pins, the ledges at the bottom and now also the depth follow RM917E 14-13. The two oil pan bolt holes were moved to 50 mm on each side. All of it is scaled from drawings; Toyota prints no size for this part, so it stays unconfirmed.",
@@ -576,7 +585,7 @@
     "Size of the bolt and pin holes"
    ],
    "fix": "",
-   "sign": "887770/4148858/-106958/510/-70000/106964/13570/70000"
+   "sign": "886865/4160947/-106958/510/-70000/106964/13570/70000"
   },
   {
    "id": "rear_seal",
@@ -906,7 +915,7 @@
   },
   {
    "id": "crank_sensor",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Torque of its bolt",
@@ -916,13 +925,22 @@
      "class": "toyota",
      "ok": true,
      "src": "RM917E 14-14"
+    },
+    {
+     "what": "Room for the bolt beside the sensor’s body, from the middle of the bolt",
+     "book": "at least 7.5 (half of the bolt’s flange is 7.1, half of a 10 mm socket about 7.5)",
+     "measured": 6.5,
+     "unit": "mm",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Pick-up coil type (NCF209E EG-69). No page shows it large enough to compare its shape.",
+   "shape": "Pick-up coil type (NCF209E EG-69). No page shows it large enough to compare its shape. The first look missed that the bolt’s rim touches the body.",
    "eye": [
     "The whole piece, its angle and its place"
    ],
-   "fix": "",
+   "fix": "Move the ear and its bolt about 1.5 mm away from the sensor’s body. Now the body stands 6.5 mm from the middle of the bolt, so the rim of the bolt cuts 0.6 mm into it and a socket does not go on.",
    "sign": "67806/370573/-7500/-11500/0/9500/21800/46830"
   },
   {
