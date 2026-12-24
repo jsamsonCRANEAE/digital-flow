@@ -405,6 +405,66 @@
    "src": "RM917E 14-61"
   },
   {
+   "id": "coolant_cover",
+   "name": "Cover of the square coolant opening",
+   "toyota": "not known for this van; EGR cooler No. 1 on the Camry",
+   "qty": 1,
+   "sizes": [],
+   "material": "aluminum (assumed)",
+   "about": "Closes the coolant opening on the right side of the block. Assumed. The Camry closes this opening with EGR cooler No. 1 and a gasket (RM915E 14-155); no page shows what this van has.",
+   "look": "Plain square plate on two studs and two bolts.",
+   "src": "assumption; place from RM917E 14-61, 14-62"
+  },
+  {
+   "id": "coolant_cover_gasket",
+   "name": "Gasket of the square cover",
+   "toyota": "EGR cooler gasket No. 1 (Camry)",
+   "qty": 1,
+   "sizes": [],
+   "material": "gasket sheet",
+   "about": "Seals the coolant behind the cover. Always new.",
+   "look": "Square ring with four holes.",
+   "src": "RM915E 14-155, 14-166 (Camry)"
+  },
+  {
+   "id": "coolant_cover_nut",
+   "name": "Nut of the square cover",
+   "toyota": "Nut",
+   "qty": 2,
+   "sizes": [
+    {
+     "label": "Torque",
+     "value": "9.0",
+     "unit": "N·m",
+     "kind": "nominal",
+     "src": "RM915E 14-155 (EGR cooler No. 1 on the Camry)"
+    }
+   ],
+   "material": "steel",
+   "about": "On the two M6 studs.",
+   "look": "Small nut.",
+   "src": "RM915E 14-155"
+  },
+  {
+   "id": "coolant_cover_bolt",
+   "name": "Bolt of the square cover",
+   "toyota": "Bolt",
+   "qty": 2,
+   "sizes": [
+    {
+     "label": "Torque",
+     "value": "9.0",
+     "unit": "N·m",
+     "kind": "nominal",
+     "src": "RM915E 14-155 (EGR cooler No. 1 on the Camry)"
+    }
+   ],
+   "material": "steel",
+   "about": "Beside the two studs. The side views of the block show two threaded holes there.",
+   "look": "Small hexagon bolt.",
+   "src": "RM915E 14-155; RM917E 14-61, 14-62"
+  },
+  {
    "id": "stud_m8_left",
    "name": "Left side stud M8",
    "toyota": "Stud bolt",
@@ -605,6 +665,18 @@
    "src": "RM917E 14-69"
   },
   {
+   "do": "Undo 2 nuts and 2 bolts and take off the square cover and its gasket",
+   "pieces": [
+    "coolant_cover_nut",
+    "coolant_cover_bolt",
+    "coolant_cover",
+    "coolant_cover_gasket"
+   ],
+   "tool": "10 mm socket",
+   "care": "Drain the coolant first. The rear exhaust manifold has to be off",
+   "src": "RM915E 14-164"
+  },
+  {
    "do": "Remove the three screw plugs and their gaskets",
    "pieces": [
     "plug_1",
@@ -785,6 +857,21 @@
    "src": "RM917E 14-69"
   },
   {
+   "do": "Fit the square cover with a new gasket",
+   "pieces": [
+    "coolant_cover_gasket",
+    "coolant_cover",
+    "coolant_cover_nut",
+    "coolant_cover_bolt"
+   ],
+   "tool": "torque wrench",
+   "torque": {
+    "nm": 9.0
+   },
+   "care": "Before the rear exhaust manifold goes on",
+   "src": "RM915E 14-166"
+  },
+  {
    "do": "Fit the drain cock with thread sealant",
    "pieces": [
     "drain_cock"
@@ -878,6 +965,7 @@
   "NCF209E EG-58 lists oil jets that spray the pistons in its oil flow chart, but no page shows one or gives a count, so no piece is listed.",
   "Side bolt length, cap bolt thread size and length were not found.",
   "Outline sizes marked scaled were taken from small line views, checked against the 105.5 mm bore pitch; good to about 5 percent.",
-  "Studs M10 on the front of the block: this list says 4. Only 3 could be placed from the drawings, so the model has 3. The van settles it, behind the arm of the water pump."
+  "Studs M10 on the front of the block: this list says 4. Only 3 could be placed from the drawings, so the model has 3. The van settles it, behind the arm of the water pump.",
+  "What closes the square coolant opening on the right side of the block. The Camry has EGR cooler No. 1 there (RM915E 14-155). Whether this van has it or a plain cover is not known, so the plain cover is an assumption. A photo from below, behind the rear exhaust manifold, settles it."
  ]
 }

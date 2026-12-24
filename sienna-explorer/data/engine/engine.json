@@ -1545,6 +1545,10 @@
     "stud_m6_front",
     "stud_m6_upper",
     "stud_m6_right",
+    "coolant_cover",
+    "coolant_cover_gasket",
+    "coolant_cover_nut",
+    "coolant_cover_bolt",
     "stud_m8_left",
     "water_seal_plate",
     "water_seal_nut",
@@ -1577,6 +1581,10 @@
     "stud_m6_front",
     "stud_m6_upper",
     "stud_m6_right",
+    "coolant_cover",
+    "coolant_cover_gasket",
+    "coolant_cover_nut",
+    "coolant_cover_bolt",
     "stud_m8_left",
     "water_seal_plate",
     "water_seal_nut",
@@ -3314,8 +3322,8 @@
    34
   ],
   "block": [
-   28,
-   94
+   32,
+   100
   ],
   "oil_pump": [
    13,

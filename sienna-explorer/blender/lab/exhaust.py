@@ -4,6 +4,7 @@ import joints as J
 from kit import *
 from fittings import *
 from joints import EXFR, EXPORT, EXR, EXSTUD
+from core import mesh_up, spin_
 thread, screwbolt, hexnut = light.thread, light.screwbolt, light.hexnut
 
 asm('exhaust', 'Exhaust manifolds and converters', 'Each manifold gathers the hot exhaust of three cylinders and leads it straight into a converter, which turns the harmful gases into harmless ones. A sensor ahead of each converter tells the engine computer whether the mix is rich or lean.',
@@ -140,7 +141,7 @@ SX = -.0856                                                                     
 arm = CS.batch_hull([_c(SX - .0060, 0, .0135), _c(-.0400, 0, .0150)]).extrude(.0042).translate([0, 0, .0010]) + M.batch_hull([box((SX + .0020, .0125, .0060), (.0200, .0022, .0098)), box((-.0450, .0140, .0060), (.0040, .0022, .0098))])      # with a rib along one side
 cone_l = [(cl + put(U(fl_, arm), TFL), 'steel')]
 SB_ = TFL @ xf((SX, 0, .0010), z=(0, 0, -1), x=(1, 0, 0))                           # where the stay sits on the arm, +z along the stud
-cone_l.append((put(turn([(0, -.0060), (.0078, -.0060), (.0078, -.0043), (.0050, -.0043), (.0050, .0058), (0, .0058)], n=28) + thread(.010, .00125, .0048, .0240, 20), SB_), 'dark_steel'))
+cone_l.append((put(turn([(0, -.0060), (.0078, -.0060), (.0078, -.0043), (.0050, -.0043), (.0050, .0026), (0, .0026)], n=28) + thread(.010, .00125, .0016, .0240, 20), SB_), 'dark_steel'))
 cone_l[0] = (cone_l[0][0] - cone_l[1][0], 'steel')
 
 # ---- both manifolds ------------------------------------------------------------------------------------------------------
@@ -250,7 +251,7 @@ STO = sn * .0280 + V(-.045, 0, 0)
 L('stay_lh', 'Front manifold stay', 'exhaust', [(put(st, inv(TW)), 'dark_steel')], [TW], out=STO, via=[sn * .0280], fn='Props the lower end of the front converter on the engine, so its weight does not hang on the studs.',
   note='Simplified: Toyota’s stay is a pressed box with the same two holes (RM915E 14-155). The boss on the block is in Toyota’s left view of the block (RM917E 14-62); that the stay goes to this one, and its size, are by eye. The manual is not of one mind: its steps bolt the stay to the engine (RM915E 14-164, 14-166), which is followed here, while its torque table names the transaxle (RM915E 03-18).')
 L('stay_bolt_ex', 'Stay bolt', 'exhaust', [(screwbolt(.010, .0220, threaded=.0190, n=20), 'dark_steel')], [xf(B0 - V(t_, 0, 0), z=(-1, 0, 0), x=(0, 0, 1))], out=STO + V(-.040, 0, 0), via=[V(-.040, 0, 0)], thread=(.010, .00125, .0180), fits='block', book='exhaust/stay_bolt', fn='Holds the stay on the block.', note='Published torque 34 N·m (RM915E 14-166). Size by eye.')
-L('stay_nut', 'Stay nut', 'exhaust', same='manifold_nut', at=[xf(sp + sn * t_, z=sn)], out=STO + sn * .0300, via=[sn * .0400], thread=(.010, .00125, .0100), fn='Holds the stay on the stud of the converter.', note='Published torque 34 N·m (RM915E 14-166). Size by eye.')
+L('stay_nut', 'Stay nut', 'exhaust', same='manifold_nut', at=[xf(sp + sn * t_, z=sn) @ spin_(math.radians(195))], out=STO + sn * .0300, via=[sn * .0400], thread=(.010, .00125, .0100), fn='Holds the stay on the stud of the converter.', note='Published torque 34 N·m (RM915E 14-166). Size by eye.')
 
 # ---- air-fuel sensor: drawn once, +z along its axis with the seat of its gasket at zero ------------------------------------------
 SEN = [EXFR[1] @ xf(SR, z=SRD, x=(1, 0, 0)), EXFR[-1] @ xf(SL, z=SLD, x=(0, 0, 1))]
@@ -294,6 +295,7 @@ A_('af_lead', 'Sensor lead and plug', [(U([pipe([(x * 1.4, y * 1.4, .0400), (x, 
 # ---- order -----------------------------------------------------------------------------------------------------------------------
 S_ = lambda *a, **k: step('exhaust', *a, **k)
 AF = ['af_shell', 'af_gasket', 'af_cover_outer', 'af_cover_inner', 'af_element', 'af_heater', 'af_insulator', 'af_sleeve', 'af_grommet', 'af_lead']
+mesh_up(__name__, only='manifold_nut stay_bolt_ex')
 S_(AF, 'Unplug both air-fuel sensors and unscrew them. Here each one also opens to show its inside; a real sensor is crimped shut.', back='Screw both sensors in and plug them in.', tool='22 mm sensor socket', care='The exhaust must be cold. Do not drop a sensor: its ceramic breaks.', src='RM915E 14-159')
 S_([('manifold_nut', range(6))], 'Undo the six nuts of the rear manifold a little at a time.', back='Tighten the six nuts in several rounds: upper middle, the two at the lower right, upper left, lower left, upper right.', tool='14 mm socket', torque=(49, ''), src='RM915E 14-164, 14-166')
 S_(['manifold_rh', 'cone_rh', ('catalyst', [0])], 'Draw the rear manifold off its studs. Its converter is part of it; here it opens to show the core.', back='Slide the rear manifold on its studs.', care='Heavy: hold it with both hands.', src='RM915E 14-164')
