@@ -66,7 +66,7 @@
    "sizes": [],
    "material": "steel",
    "about": "Locks the pump when the belt is tight.",
-   "look": "Short flange bolt that sits in the curved slot of the pump arm.",
+   "look": "Short flange bolt that sits in the curved slot of the slotted plate and screws into the arm of the pump.",
    "src": "RM915E 14-152, 14-141"
   },
   {
