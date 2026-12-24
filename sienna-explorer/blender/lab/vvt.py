@@ -26,7 +26,7 @@ L('ctl_gear', 'Controller driven gear', 'controller', [(g, 'steel')], G, out=-.0
 
 h = turn([(0, Z1), (RD - .0006, Z1), (RD, Z1 + .0006), (RD, Z3 - .0012), (RD - .0012, Z3), (0, Z3)], n=96) - turn([(0, Z2 - .001), (RH_ + .0002, Z2 - .001), (RH_ + .0002, .05), (0, .05)], n=72)
 h -= ext(soft(add(CS.circle(RC, 96) - add([wedge(.001, .05, WALL).rotate(q) for q in W3]), CS.circle(RV + .00005, 72)), .0012), Z1 - .001, Z2, 'xy')
-h -= U([put(tapped(.006, .0160, n=12), xf((*polar(BOLT_R, a), Z1), z=(0, 0, -1))) for a in W3], rbox((RD + .0004, 0, Z1 + .0052), (.0040, .0086, .0090), .0016, 6).rotate([0, 0, 75]), cyl((*polar(PIN_X, A3[0]), Z2 - .001), (*polar(PIN_X, A3[0]), Z2 + .0024), .0040, n=28))
+h -= U([screwhole((*polar(BOLT_R, a), Z1), (0, 0, -1), .006, .0150, G) for a in W3], rbox((RD + .0004, 0, Z1 + .0052), (.0040, .0086, .0090), .0016, 6).rotate([0, 0, 75]), cyl((*polar(PIN_X, A3[0]), Z2 - .001), (*polar(PIN_X, A3[0]), Z2 + .0024), .0040, n=28))
 L('ctl_housing', 'Controller housing', 'controller', [(h, 'steel')], G, out=.0830, fits='ctl_bolt', src='est', fn='Three walls reach inward and make three oil chambers. One arm of the vane sits in each.', note='Drum, three walls and the flat window outside follow Toyota’s cut drawing. All sizes are by eye.')
 L('ctl_bolt', 'Controller bolt', 'controller', [(screwbolt(.006, .0245, threaded=.0135, head='cap', h=.0055, n=14), 'dark_steel')], [G @ xf((*polar(BOLT_R, a), .0075), z=(0, 0, -1)) for a in W3], out=.0850, thread=(.006, .001, .0135), fits='ctl_gear ctl_housing', src='est', fn='Three hold the gear and the housing together.', note='Toyota shows three on the gear face and says never to undo them. Sizes by eye.')
 
@@ -73,7 +73,7 @@ L('ocv_spool', 'Spool valve', 'vvt', [(turn(SPOOL, n=36), 'steel')], OV, out=.14
 L('ocv_spring', 'Spool spring', 'vvt', [(spring_wire(.0030, .0004, -.0519, -.0411, 4, n=7, seg=14), 'machined')], OV, out=.1270, fits='ocv_sleeve ocv_spool', src='est', fn='Pushes the spool to the late position when no current flows.', note='By eye, from Toyota’s section.')
 L('ocv_plunger', 'Oil valve plunger', 'vvt', [(turn([(0, .0052), (.0019, .0052), (.0019, .0165), (.0042, .0170), (.0042, .0300), (.0036, .0306), (0, .0306)], n=32), 'steel')], OV, out=.1500, fits='ocv_coil', src='est', fn='Steel core that the coil pulls against the spool.', note='Shape from Toyota’s section. Sizes by eye.')
 bob = turn([(.0046, .0062), (.0112, .0062), (.0112, .0074), (.0064, .0076), (.0064, .0326), (.0112, .0328), (.0112, .0340), (.0046, .0340)], n=48)
-wind = turn([(.0065, .0077)] + [(.0106 + .0003 * (i % 2), .0077 + i * .0248 / 36) for i in range(37)] + [(.0065, .0325)], n=48)
+wind = turn([(.0064, .0074)] + [(.0106 + .0003 * (i % 2), .0077 + i * .0248 / 36) for i in range(37)] + [(.0064, .0328)], n=48) - bob
 L('ocv_coil', 'Oil valve coil', 'vvt', [(bob, 'black'), (wind, 'copper')], OV, out=.1820, fits='ocv_body', src='est', fn='Current from the engine computer turns it into a magnet that moves the plunger.', note='From Toyota’s section. Sizes by eye.')
 u_ = V(*polar(1, 50), 0)
 can = turn([(0, .0026), (.0119, .0026), (.0122, .0030), (.0122, .0378), (.0112, .0388), (0, .0388)], n=56) - turn([(0, .0020), (.0114, .0020), (.0114, .0344), (.0050, .0346), (.0050, .0360), (0, .0360)], n=48)
@@ -123,6 +123,9 @@ step('vvt', ['head_rear_bolt'], 'Undo the four bolts of each rear cover.', back=
 step('vvt', ['head_rear_cover', 'head_rear_gasket'], 'Take off the rear covers and gaskets.', back='Fit new gaskets and the rear covers.', src='RM1088E 14-15, 14-27' + z3, apart=True)
 step('vvt', 'ocv_filter_plug', 'Unscrew the filter plugs.', back='Tighten the plugs.', tool='19 mm socket', torque=(45, ''), src='RM1088E 14-15, 14-27' + z3)
 step('vvt', ['ocv_filter_gasket', 'ocv_filter'], 'Take off the gaskets and pull out the filters.', back='Check that the mesh is clean, push each filter into its plug and add a gasket.', src='RM1088E 14-15, 14-27' + z3, apart=True)
+
+
+mesh_up(__name__, 'lock_nut')
 
 
 def moves():

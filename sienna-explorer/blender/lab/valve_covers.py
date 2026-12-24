@@ -29,8 +29,8 @@ def seam_line(b):
 LINE = {b: seam_line(b) for b in (1, -1)}
 arch = lambda b, r, y0, y1, n=72: cyl(h_(b, CEX, y0, S1), h_(b, CEX, y1, S1), r, n=n)
 SIDE = {b: [(t, y) for t, y in COVER[b] if t < T0] for b in (1, -1)}      # screws on the intake side
-PCV_, NECK = (-.0500, .0730), (.0360, LAST[-1] - .1112)       # (t, y) of the vent valve on the right cover and of the oil filler on the left one
-PCVZ, NECKZ, CAPZ = .4045, .4055, .0022                       # their seats, and the thickness of the cap's gasket
+PCV_, NECK = (-.0500, .0730), (.0200, .0090)                  # (t, y) of the vent valve on the right cover and of the oil filler on the left one. The filler is where the line of sight of Toyota's view (NCF209E EG-49) meets the plane across the engine in which the photo of the van shows its cap; good to about 7 mm
+PCVZ, NECKZ, CAPZ = .4045, .4265, .0022                       # their seats, and the thickness of the cap's gasket
 PINS_ = {b: [(-.0560, Y[CYL[b][0]] + .0250), (.0160, (Y[CYL[b][0]] + Y[CYL[b][1]]) / 2 + .006), (-.0560, (Y[CYL[b][1]] + Y[CYL[b][2]]) / 2), (.0160, (Y[CYL[b][1]] + Y[CYL[b][2]]) / 2 + .006), (-.0560, LAST[b] - .0400)] for b in (1, -1)}      # pins that carry the baffle plate
 PLT = .3747, .3755                                            # baffle plate
 
@@ -67,7 +67,7 @@ def cover(b):
         p, d = vp(b, IG.POSTS[n][0]), vd(b, IG.POSTS[n][1])
         more += [scyl(p - d * .0290, p + d * .0006, .0072, .0062, e=.0005), splate([(p[1] - .0040, ROOF - .0020), (p[1] - .0170, ROOF - .0020), (p[1] - .0165, ROOF + .0010), (p[1] - .0040, p[2] - .0050)], p[0] - .0013, p[0] + .0013, 'yz', .0008)]
     if b < 0:
-        more += [scyl(h_(b, *HPOST, ROOF - .0020), h_(b, *HPOST, HPOSTZ + .0006), .0062, .0056, e=.0005), scyl(h_(b, *NECK, .3945), h_(b, *NECK, NECKZ + .0008), .0218, .0212, e=.0008)]
+        more += [scyl(h_(b, *HPOST, ROOF - .0020), h_(b, *HPOST, HPOSTZ + .0006), .0062, .0056, e=.0005), scyl(h_(b, *NECK, .3790), h_(b, *NECK, NECKZ - .0060), .0245, .0205, e=.0030), scyl(h_(b, *NECK, NECKZ - .0070), h_(b, *NECK, NECKZ + .0008), .0218, .0212, e=.0008)]
     else:
         more += [scyl(h_(b, *PCV_, .3895), h_(b, *PCV_, PCVZ + .0008), .0145, .0128, e=.0008)]
     more += [scyl(h_(b, t, y, PLT[1] - .0010), h_(b, t, y, (BOX_ if t < 0 else ROOF) - .0015), .0032, .0040, e=.0004) for t, y in PINS_[b]]
@@ -82,11 +82,12 @@ def cover(b):
         cuts += [turn([(0, .36), (.0222, .36), (.0222, SEALZ[0]), (.0190, SEALZ[0]), (.0185, SEALZ[0] + .0005), (.0185, SEALZ[1]), (IG.WELL, SEALZ[1]), (IG.WELL, LIPZ - .0004), (IG.WELL + .0004, LIPZ), (.0198, LIPZ), (.0198, LIPZ + .003), (0, LIPZ + .003)], h_(b, T0, Y[n], 0), n=56)]
         skin += [turn([(0, .36), (.0225, .36), (.0225, SEALZ[0] + .0003), (.0188, SEALZ[0] + .0008), (.0188, SEALZ[1] + .0003), (IG.WELL + .0003, SEALZ[1] + .0003), (IG.WELL + .0003, LIPZ - .0003), (.0201, LIPZ - .0003), (.0201, LIPZ + .004), (0, LIPZ + .004)], h_(b, T0, Y[n], 0), n=56)]
         p, d = vp(b, IG.POSTS[n][0]), vd(b, IG.POSTS[n][1])
-        cuts += [put(tap(.006, .0160), xf(p, z=d)), cyl(p, p + d * .02, .0080, n=24), cyl(p - d * .0005, p + d * .001, .0080, n=24) - cyl(p - d * .001, p + d * .002, .0049, n=24)]      # the coil's steel bush stands on a raised ring
+        cuts += [screwhole(p, d, .006, .0160, HF[b]), cyl(p, p + d * .02, .0080, n=24), cyl(p - d * .0005, p + d * .001, .0080, n=24) - cyl(p - d * .001, p + d * .002, .0045, n=24)]      # the coil's steel bush stands on a raised ring
         skin += [cyl(p - d * .0008, p + d * .01, .0082, n=24)]
     if b < 0:
-        cuts += [put(tap(.006, .0110), xf(h_(b, *HPOST, HPOSTZ))), flat(*HPOST, HPOSTZ, .0080, .02), put(thread(.030, .0030, -.0140, .0010, 40, inner=True) + turn([(0, -.0004), (.0150, -.0004), (.0156, .0004), (0, .0004)], n=40), xf(h_(b, *NECK, NECKZ))), flat(*NECK, NECKZ, .0225)]
-        skin += [flat(*HPOST, HPOSTZ - .0003, .0082, .02), flat(*NECK, NECKZ - .0003, .0230), cyl(h_(b, *NECK, .39), h_(b, *NECK, .41), .0154, n=40)]
+        cuts += [cyl(h_(b, CEX, L_ - .1110, S1), h_(b, CEX, L_ - .0735, S1), .0443, n=96)]      # room for the gear of the exhaust camshaft under the foot of the filler
+        cuts += [screwhole(h_(b, *HPOST, HPOSTZ), (0, 0, 1), .006, .0110, HF[b]), flat(*HPOST, HPOSTZ, .0080, .02), put(thread(.030, .0030, -.0148, .0010, 40, inner=True) + turn([(0, -.0004), (.0150, -.0004), (.0156, .0004), (0, .0004)], n=40) + turn([(0, .3700 - NECKZ), (.0140, .3700 - NECKZ), (.0140, -.0135), (0, -.0135)], n=40), xf(h_(b, *NECK, NECKZ))), flat(*NECK, NECKZ, .0225)]
+        skin += [flat(*HPOST, HPOSTZ - .0003, .0082, .02), flat(*NECK, NECKZ - .0003, .0230), cyl(h_(b, *NECK, NECKZ - .0145), h_(b, *NECK, NECKZ), .0154, n=40)]
     else:
         cuts += [put(thread(.016, .0015, -.0180, .0006, 30, inner=True) + turn([(0, -.0010), (.0080, -.0010), (.0090, .0004), (0, .0004)], n=30), xf(h_(b, *PCV_, PCVZ))), flat(*PCV_, PCVZ, .0136)]
         skin += [flat(*PCV_, PCVZ - .0003, .0138), cyl(h_(b, *PCV_, .385), h_(b, *PCV_, PCVZ), .0084, n=30)]
@@ -124,15 +125,15 @@ def baffle(b):
 
 asm('valve_covers', 'Valve covers', 'Two aluminum covers close the tops of the heads and keep the oil in. The left one has the oil filler, the right one the valve that lets crankcase gas out.')
 CB_ = screwbolt(.006, PAD + STACK + .0094, threaded=.0094, waist=.0080, af=.010, n=18)
-al, ru = [turn([(.0043, z), (.0074, z), (.0074, z + .0006), (.0043, z + .0006)], n=36) for z in (0, .00097, .00194, .0029)], [turn([(.0045, z), (.0073, z), (.0073, z + .00036), (.0045, z + .00036)], n=36) for z in (.000605, .001575, .002535)]
+al, ru = [turn([(.0043, z), (.0074, z), (.0074, z + .0006), (.0043, z + .0006)], n=36) for z in (0, .00096, .00192, .00288)], [turn([(.0045, z), (.0073, z), (.0073, z + .00036), (.0045, z + .00036)], n=36) for z in (.0006, .00156, .00252)]
 PS = [(turn([(.0162, .0004), (.0166, 0), (.01854, 0), (.01854, .0076), (.0182, .0080), (.0176, .0080), (.0176, .0010), (.0162, .0010)], n=56), 'steel'),
       (turn([(.0162, .0010), (.0176, .0010), (.0176, .0080), (.0160, .0080), (.0150, .0062), (.0130, .0052), (.0122, .0042), (.0124, .0034), (.0138, .0040), (.0154, .0044), (.0156, .0014)], n=56), 'rubber')]
 UPB = {b: HF[b][:3, 2] for b in (1, -1)}
 for b, x, side_, no in ((1, 'rh', 'Right', ''), (-1, 'lh', 'Left', '')):
     H = HF[b]
     L('cover_' + x, f'{side_} valve cover', 'valve_covers', cover(b), at=H, out=tuple(UPB[b] * .1900), fits=f'cover_gasket_{x} plug_seal baffle_{x}', src='der', fn='Closes the top of the rear head, over cylinders 1, 3 and 5.' if b > 0 else 'Closes the top of the front head, over cylinders 2, 4 and 6. Fresh oil goes in here.',
-      note='The rim and its nine screws follow Toyota’s view of the heads from above. The gap of 0.8 mm to the head, the groove and the screw bosses are scaled from Toyota’s section (NCF209E EG-49). Toyota prints no size. Its drawing shows the engine without variable valve timing; the hump at the rear is made high enough for the valve timing by eye, and so are the ribs, the walls and ' + ('the place of the vent valve, which Toyota’s section of the 3.3 liter engine shows on this side.' if b > 0 else 'the exact place of the oil filler. Toyota’s drawing puts it on the hump; on the photo of the van the cap sits higher and further forward.'))
-    L('cover_gasket_' + x, f'{side_} cover gasket', 'valve_covers', [(rubber_loop(b), 'rubber')], at=H, out=tuple(UPB[b] * .0700), book='valve_covers/gasket_' + x, fits=f'cover_{x} sealant cap_front_ex cap_front_ex_f', src='der', fn='One loop of rubber cord that seals the rim. At the front it climbs over the cap of the exhaust camshaft.', note='Course from Toyota’s views, width and height scaled from its section (NCF209E EG-49). The narrow foot is by eye.')
+      note='The rim and its nine screws follow Toyota’s view of the heads from above. The gap of 0.8 mm to the head, the groove and the screw bosses are scaled from Toyota’s section (NCF209E EG-49). Toyota prints no size. Its drawing shows the engine without variable valve timing; the hump at the rear is made high enough for the valve timing by eye, and so are the ribs, the walls and ' + ('the place of the vent valve, which Toyota’s section of the 3.3 liter engine shows on this side.' if b > 0 else 'the oil filler’s neck. Its place is worked out from two views that agree: the line of sight of Toyota’s drawing, and the photo of the van. It is good to about 7 mm; how high it stands follows from that.'))
+    L('cover_gasket_' + x, f'{side_} cover gasket', 'valve_covers', [(rubber_loop(b), 'rubber')], at=H, out=tuple(UPB[b] * .0700), book='valve_covers/gasket_' + x, fits=f'cover_{x} sealant cap_front_ex cap_front_ex_f head head_f', src='der', fn='One loop of rubber cord that seals the rim. At the front it climbs over the cap of the exhaust camshaft.', note='Course from Toyota’s views, width and height scaled from its section (NCF209E EG-49). The narrow foot is by eye.')
     L('baffle_' + x, f'{side_} baffle plate', 'valve_covers', [(baffle(b), 'steel')], at=H, out=tuple(UPB[b] * .1400), fits=f'cover_{x} plug_seal', src='est', fn='Holds back oil drops, so that only gas reaches the hose. Its bent tabs keep the plug seals in.', note='Toyota’s drawing shows the plate only round one plug well, with its tab (RM917E 14-11). The outline, the slots and the pins it is pressed on are by eye.')
 WELLS = [(b, n) for b in (1, -1) for n in CYL[b]]
 L('plug_seal', 'Plug well seal', 'valve_covers', PS, at=[HF[b] @ xf(h_(b, T0, Y[n], SEALZ[0])) for b, n in WELLS], out=.1050, fits='plug_tube plug_tube_f cover_rh cover_lh', src='est', fn='Keeps oil out of the well. Its lip hugs the spark plug tube.', note='Ring in the underside of the cover, flush with its boss, as Toyota draws it (RM917E 14-11, 14-12). Sizes by eye, to suit the tube.')
@@ -159,7 +160,7 @@ for b in (1, -1):
     for t, y in spots:
         c, d = on_line(b, t, y)
         DABS.append(HF[b] @ xf((*c, S1), x=(*d, 0)))
-L('sealant', 'Sealant spot', 'valve_covers', [(turn([(0, 0), (.0046, 0), (.0043, .0005), (.0030, .0010), (0, .0013)], n=24).scale([1, .75, 1]), 'black')], at=DABS, out=.0350, fits='cover_gasket_rh cover_gasket_lh cap_front_ex cap_front_ex_f', src='der', fn='Fills the corners where a bearing cap or a plug meets the rim.', note='Six on each head, at the places of Toyota’s drawing (RM917E 14-33, RM1088E 14-44): two beside the front cap of the exhaust camshaft, two beside the half-moon plug, two beside the rear end of the intake camshaft. The size is by eye.')
+L('sealant', 'Sealant spot', 'valve_covers', [(turn([(0, 0), (.0046, 0), (.0044, .0004), (.0036, .0007), (0, .0008)], n=24).scale([1, .75, 1]), 'black')], at=DABS, out=.0350, fits='cover_gasket_rh cover_gasket_lh cap_front_ex cap_front_ex_f', src='der', fn='Fills the corners where a bearing cap or a plug meets the rim.', note='Six on each head, at the places of Toyota’s drawing (RM917E 14-33, RM1088E 14-44): two beside the front cap of the exhaust camshaft, two beside the half-moon plug, two beside the rear end of the intake camshaft. The size is by eye.')
 
 # vent valve: z out of the cover; a plunger on a soft spring lets gas go to the intake only
 case = turn([(0, -.0140), (.0076, -.0140), (.0076, -.0130), (.0066, -.0118), (.0066, 0), (.0112, 0), (.0112, .0012), (.0096, .0016), (.0096, .0100), (.0074, .0112), (.0074, .0150), (.0050, .0162), (.0050, .0260), (.0062, .0276), (.0062, .0290), (.0050, .0330), (0, .0330)], n=44) + thread(.016, .0015, -.0135, -.0002, 30)
@@ -187,6 +188,10 @@ step('valve_covers', ['cover_lh', 'cover_gasket_lh', 'baffle_lh', ('plug_seal', 
 step('valve_covers', [('cover_bolt', list(range(9))), ('cover_bolt_washer', list(range(9)))], nine, back=nine_, tool='10 mm socket', torque=(8, ''), src='RM917E 14-1, 14-33')
 step('valve_covers', ['cover_rh', 'cover_gasket_rh', 'baffle_rh', ('plug_seal', [0, 1, 2])], lift.format('right'), back=set_, tool='Screwdriver, pliers and hammer for the seals', care='The sealant spots hold it a little.', src='RM917E 14-1, 14-11, 14-12, 14-33')
 step('valve_covers', 'sealant', 'Scrape off the old sealant, six spots on each head.', back='Clean both rims and put on six spots of sealant on each head.', tool='Plastic scraper', care='Keep crumbs out of the engine.', src='RM917E 14-33, RM1088E 14-44')
+
+
+mesh_up(__name__, 'pcv_valve', 'filler_cap')
+APART = {'pcv_valve': 'a sealed valve: the plunger and its spring move inside the body'}
 
 
 def moves():
@@ -217,13 +222,13 @@ def moves():
                 v = (here('plug_seal', i) ^ here('plug_tube' + k, CYL[b].index(n))).volume() * 1e9
                 bad += [f'the seal of plug well {n} does not hug its tube'] if not .6 < v < 60 else []
                 p, d = vp(b, IG.POSTS[n][0]), vd(b, IG.POSTS[n][1])
-                if (cyl(p - d * .0159, p - d * .0010, .0020, n=12) ^ cov).volume() > 1e-10 or (cyl(p - d * .0010, p - d * .0002, .0055, n=24) - cyl(p - d * .002, p, .0034, n=24) - cov).volume() > 1e-9:
+                if (cyl(p - d * .0159, p - d * .0010, .0020, n=12) ^ cov).volume() > 1e-10 or (cyl(p - d * .0010, p - d * .0002, .0043, n=24) - cyl(p - d * .002, p, .0034, n=24) - cov).volume() > 1e-9:
                     bad.append(f'the post for coil screw {n} is not where the coil needs it')
         # the way of the gas: under the cover, through the baffle, to the vent valve
         lids = [box((0, .17, S1 - .0010), (.3, .7, .0040)), arch(b, RA, YA[b] - .0060, .43)] + [here('plug_seal', i) for i, (q, _) in enumerate(WELLS) if q == b] + [here('plug_tube' + k, j) for j in range(3)] + [cyl(h_(b, T0, Y[n], .33), h_(b, T0, Y[n], .388), .0132, n=24) for n in CYL[b]]
-        lids += [here('cover_bolt', n) for n in range(18) if (n < 9) == (b > 0)] + [one('cover_gasket_' + x)] + ([here('filler_cap'), here('filler_gasket')] if b < 0 else [here('pcv_valve')])
-        room = Space([cov, one('baffle_' + x)] + lids, (-.11, L_ - .200, S1 - .002), (.11, .440, .4300), .0011)
-        out = room.at((0, L_ - .1980, .4280))
+        lids += [here('cover_bolt', n) for n in range(18) if (n < 9) == (b > 0)] + [one('cover_gasket_' + x)] + ([here('filler_cap'), here('filler_gasket')] if b < 0 else [here('pcv_valve'), cyl(h_(1, *PCV_, PCVZ + .0280), h_(1, *PCV_, PCVZ + .0340), .0060, n=20)])      # with the hose on the valve
+        room = Space([cov, one('baffle_' + x)] + lids, (-.11, L_ - .200, S1 - .002), (.11, .440, .4420), .0011)
+        out = room.at((0, L_ - .1980, .4400))
         low, high = room.at(h_(b, CEX, (Y[CYL[b][0]] + Y[CYL[b][1]]) / 2, .3640)), room.at(h_(b, -.0400, Y[CYL[b][1]] + .0180, .3830))
         if low == out or high == out:
             bad.append(f'the {nm} cover leaks: its inside is open to the air')

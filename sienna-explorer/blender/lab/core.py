@@ -135,23 +135,82 @@ CKS = V(math.cos(math.radians(205)), 0, math.sin(math.radians(205)))      # cran
 CKS_Y, WHEEL = .4130 + TDY, .0412                                   # its plane, and the radius of the toothed wheel it reads
 
 
-def tap(d, deep, n=8, see=1.7):
-    """Light cutter for a tapped hole in a casting: a helical thread in the first `see` turns, as deep as one can look in, and plain below. Mouth at z = 0, going down."""
-    p = PITCH.get(round(d * 1000), .0015)
-    r, R, rows = d / 2 - .56 * p, d / 2 + .00005, (math.ceil(see) + 2) * 2 + 1
-    v = [((R if i % 2 else r) * math.cos(a), (R if i % 2 else r) * math.sin(a), p * (i / 2 - see - 1.5 + j / n)) for i in range(rows) for j, a in enumerate(np.arange(n) * 2 * np.pi / n)]
-    at = lambda i, j: i * n + j if j < n else (i + 2) * n + j - n
-    f = [t for i in range(rows - 1) for j in range(n) if j < n - 1 or i + 3 <= rows - 1 for a, b, c, e_ in [(at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j))] for t in ((a, b, c), (a, c, e_))]
-    low = [at(0, j) for j in range(n)] + [n * 2, n]
-    k = len(v)
-    f += [(k, low[(m + 1) % len(low)], low[m]) for m in range(len(low))]
-    f += kit._cap(np.asarray(f), k + 1)
-    m = solid(v + [(0, 0, -p * (see + 2.5)), (0, 0, p * 2.6)], f).trim_by_plane([0, 0, 1], -p * see).trim_by_plane([0, 0, -1], -.0003)
-    return m + turn([(0, -deep), (r * .985, -deep), (r * .985, -d * .05), (d * .56, .0004), (0, .0004)], n=n)
+def tap(d, deep, n=None, p=None):
+    """Cutter for a tapped blind hole: chamfer, full thread down to -deep, and below it the end of the drilled hole with the cone of the drill. Mouth at z = 0; a crest crosses z = 0 at angle 0."""
+    p = p or PITCH.get(round(d * 1000), .0015)
+    n, r = n or (14 if d < .007 else 18 if d < .009 else 20 if d < .013 else 28), d / 2 - .6134 * p + .00005
+    m = thread(d, p, -p * math.ceil(deep / p), .0006, n, inner=True).trim_by_plane([0, 0, 1], -deep)
+    w = 1 / math.cos(math.pi / n)                             # the flats of the many-sided hole, not its corners, keep clear of the screw
+    return (m + turn([(0, -deep - .3 * p - .35 * r), (r, -deep - .3 * p), (r, -deep + .0002), (0, -deep + .0002)], n=n) + turn([(0, -d * .06), (r, -d * .06), (d * .57, .0004), (0, .0004)], n=n)).scale([w, w, 1])
+
+
+def screwhole(at, z, d, deep, W=ENG, p=None, x=None):
+    """A tapped hole in its place, for cutting: mouth at `at`, z the way out. W: from this frame to the van's. x: x axis of a piece that is made with zeroed() and may not be turned; the thread of the hole then follows the piece."""
+    T, p = xf(at, z=unit(z), x=x), p or PITCH.get(round(d * 1000), .0015)
+    return put(tap(d, deep, p=p), T if x is not None else in_step(T, p, W))
+
+
+def zeroed(m, d, p):
+    """Turns a thread so that its crest crosses z = 0 at angle 0."""
+    return m.rotate([0, 0, -math.degrees(crest(m, d, p))])
+
+
+def in_step(T, p, W=ENG):
+    """The placement T of a thread with pitch p, turned about its own axis so that it runs in step with all others on that axis: hole, screw and nut then fit into each other without sharing metal. A crest crosses z = 0 of the piece at angle 0. W: from T's frame to the van's."""
+    M = W @ T
+    u = M[:3, 2]
+    x = np.eye(3)[int(np.argmin(np.round(np.abs(u), 3) + [0, .002, .004]))]
+    x = unit(x - u * (x @ u))
+    a = 2 * np.pi * (M[:3, 3] @ u / p % 1) - math.atan2(M[:3, 0] @ np.cross(u, x), M[:3, 0] @ x)
+    return T @ spin_(a)
+
+
+def spin_(a):
+    R = np.eye(4)
+    R[:2, :2] = [[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]]
+    return R
+
+
+def crest(m, d, p):
+    """Angle at which a crest of the lowest thread on a finished piece crosses its z = 0, or None. Cut across, a thread is a circle a little off the middle, toward the crest."""
+    q = []
+    for z in np.arange(m.bounding_box()[2] + .3 * p, m.bounding_box()[5], p / 4):
+        got = 0
+        for g in m.slice(float(z)).to_polygons():
+            h = np.roll(g, -1, 0)
+            w = g[:, 0] * h[:, 1] - h[:, 0] * g[:, 1]
+            c, r = ((g + h) * w[:, None]).sum(0) / 3 / w.sum(), math.sqrt(abs(w.sum()) / 2 / np.pi)
+            if d / 2 - .75 * p < r < d / 2 + .1 * p and .06 * p < np.hypot(*c) < .6 * p:
+                got = np.exp(1j * (math.atan2(c[1], c[0]) - 2 * np.pi * z / p))
+        q.append(got)
+        if len(q) > 7 and abs(s := np.mean(q[-8:])) > .9:
+            return float(np.angle(s))
+
+
+def mesh_up(mod, *but):
+    """Turns every copy of the screwed pieces of a module about its own axis, so that the thread runs in step with the hole or the nut (see in_step). `but`: pieces whose angle matters; their hole follows them."""
+    for q in kit.PIECE.values():
+        if q['mod'] == mod and q['thread'] and q['id'] not in but:
+            d, p = q['thread'][:2]
+            a = crest(U([m for m, _ in kit.geo_of(q['id'])]), d, p)
+            if a is None:
+                print('mesh_up finds no thread on', q['id'])
+            else:
+                q['at'] = [in_step(T @ spin_(a), p, np.eye(4)) @ spin_(-a) for T in q['at']]
 
 
 # ---- function tests, used by the moves() of the modules ----
 unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
+
+
+def close_by(holes, spaces, least=.0038):
+    """Screwed holes whose drilled end comes closer than `least` to water or oil. holes: (mouth, way out, thread size, depth); spaces: {name: solid}."""
+    out = []
+    for p, z, d, l in holes:
+        r = d / 2 - .0004
+        h = turn([(0, -l - .0006 - .35 * r), (r, -l - .0006), (r, 0), (0, 0)], V(*p), unit(z), 24)
+        out += [f'M{d * 1000:g} hole at {np.round(V(*p) * 1000, 1).tolist()}: only {g * 1000:.1f} mm of metal to {n}' for n, s in spaces.items() if (g := h.min_gap(s, .01)) < least]
+    return out
 
 
 def bare(m, holes, wall=.0012):
