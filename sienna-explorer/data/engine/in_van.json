@@ -13,5 +13,5 @@
  ],
  "not_fitted": ["shield_lh", "shield_bolt"],
  "not_fitted_why": "The owner's photo shows the three bare pipes of the front exhaust manifold, without the heat shield of Toyota's drawing for the Camry. The shield stays on the engine bench.",
- "doubt": "No Toyota page gives the engine's place in a Sienna. The place of the differential behind the crankshaft is worked out from the free space, not read from a drawing of the A541E gearbox."
+ "doubt": "No Toyota page gives the engine's place in a Sienna. The place of the differential behind the crankshaft is worked out from the free space, not read from a drawing of the A541E gearbox: 168 mm behind the crankshaft and 100 mm below it, so the driveshafts lean about 1 degree to the wheels."
 }
