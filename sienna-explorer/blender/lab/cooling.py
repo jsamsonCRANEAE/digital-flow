@@ -287,24 +287,30 @@ P('inlet_pipe_oring', 'Inlet pipe O-ring', [(put(oring(.01610, .0012, 1., 56), x
 L('inlet_pipe_bolt', 'Inlet pipe bolt', 'cooling', [(screwbolt(.008, .0200, threaded=.0178, n=18), 'dark_steel')], [ENG @ xf((BKB[0], BKY - .0030, BKB[1]), TO_C)], out=PIO + V(0, -.0500, 0), via=[V(0, -.0300, 0)], thread=(.008, .00125, .0140), fits='inlet_pipe', fn='Holds the pipe’s bracket to the end of the front cylinder head.', note='20 N·m is Toyota’s (RM915E 16-35); M8 suits it. Length, about 20 mm, from RM915E 14-155. For the place see the pipe.')
 
 # ---- water outlet: a bridge between the timing ends of the two heads, drawn in the van's frame ----------------------------------------------------------------------
-CX_, CY_ = -.0140, .3870                                                            # axis of the filler neck
-CAPZ = .4140                                                                        # its top
+CX_ = -.0140                                                                        # middle of the column between the two pads
+NK, NU = W(-.0331, .3750, .4527), unit(V(-math.sin(math.radians(15.8)), 0, math.cos(math.radians(15.8))))      # top of the filler neck, and the way it points: straight up in the van, where the engine leans back by 15.8 degrees
+KC = .82                                                                            # neck and cap are of the small kind, 41 mm across the cap: this much of the shapes below
 mid_w = {b: (J.frame_(b) @ [*np.mean(big_(J.window(b, 'timing')), 0), 0, 1])[:3] for b in (1, -1)}
 SEATW = {'rear stud': .0195, 'rear bolt': .0330, 'front stud': .0195, 'front bolt': .0195}
 OB = {k: (V(*p) + V(0, 0, SEATW[k]), kind, b) for k, (p, kind, b) in J.OUTLETBOLTS.items()}
 SNS = W(.0530, .3985, .3205)                                                        # seat of the temperature sensor
-HO0, HOD = W(CX_, .3860, .3850), unit(V(-.0900, 0, -.0420))                          # hose neck: middle, and the way it points: straight to the front of the van and 25 degrees down, which the engine bay photo and both of Toyota's views give within a few degrees
-HO1 = HO0 + HOD * .0745                                                             # its end stands 68 mm in front of the filler neck. Toyota's views of the 2002 Camry give 85 to 120, good to 20; in the engine bay photo (another Sienna with this engine) the hose starts 40 mm in front of it, which leaves room for no more than this
+HO1 = W(-.1100, .3915, .3850)                                                       # end of the hose neck. Cap and neck stand where the lines of sight of the engine bay photo (another Sienna with this engine) and of Toyota's picture P20049 meet
+HOD = unit(HO1 - W(-.0840, .3877, .3960))                                           # the way it points: to the front of the van, 23 degrees down here and 7 degrees down there, a little toward the belt side
+HO0 = HO1 - HOD * .0370
+NIP = NK - NU * .0112                                                               # height of the overflow pipe
 POST, TAB = W(-.0040, .4040, .3440), W(-.0260, .4100, .3550)                        # small post with a tapped hole, and a tab with a hole
 BYZ = .2560                                                                         # height of the bypass pipe where it leaves
 fl_ = [splate([(p, q) for p, q in big_(J.side(b, 'outlet'))], -.0010, .0105, 'xy', .0018).at(spot(b, J.MID[b]), J.frame_(b)[:3, :3]) for b in (1, -1)]
 arm = lambda g: [stube([mid_w[1] + FN(1) * .0030, mid_w[1] + FN(1) * .0080, W(.0400, .3868, .3030), W(.0180, .3830, .3050), W(CX_, .3815, .3040)], [.0142 + g, .0136 + g, .0135 + g, .0135 + g, .0140 + g], 5), stube([mid_w[-1] + FN(-1) * .0030, mid_w[-1] + FN(-1) * .0100, W(-.0420, .3745, .3040), W(-.0270, .3780, .3050), W(CX_, .3815, .3040)], [.0142 + g, .0138 + g, .0136 + g, .0136 + g, .0140 + g], 5)]
-col = lambda g: [stube([W(CX_, .3795, .2560), W(CX_, .3800, .2850), W(CX_, .3820, .3150), W(CX_, .3835, .3400), W(CX_, .3860, .3680), W(CX_, CY_, .3900)], [.0165 + g, .0165 + g, .0155 + g, .0155 + g, .0170 + g, .0190 + g], 5)]
+col = lambda g: [stube([W(CX_, .3795, .2560), W(CX_, .3800, .2850), W(CX_, .3820, .3150), W(-.0150, .3830, .3420), W(-.0165, .3815, .3750), W(-.0200, .3790, .4050), NK - NU * .0220], [.0165 + g, .0165 + g, .0165 + g, .0170 + g, .0155 + g, .0118 + g, .0112 + g], 5),      # up from the bridge to the filler neck
+                 stube([W(-.0160, .3825, .3560), W(-.0400, .3835, .3830), HO0 + HOD * .0100], [.0150 + g, .0150 + g, .0155 + g], 6),      # over into the hose neck
+                 stube([NK - NU * .0150, NK - NU * .0220, W(-.0430, .3752, .4193), W(-.0640, .3806, .4040), HO0 + HOD * .0160 - V(0, .0050, 0)], [.0112 + g] * 5, 5),      # the slim pipe that shows in the photo, from the hose neck up to the filler neck
+                 stube([W(-.0190, .3795, .3930), W(-.0500, .3795, .4035)], [.0108 + g] * 2, 2)]      # and the corner between them, closed on 14-203
 o_ = join(fl_, arm(0), k=.0040)
-o_ = join(o_, col(0), scyl(W(CX_, CY_, .3850), W(CX_, CY_, CAPZ), .0190, e=.0004), scyl(HO0, HO1 + HOD * .0030, .0170, .0168, e=.0008), scyl(W(CX_, .3795, BYZ), W(CX_, .3580, BYZ), .0156, e=.0012), k=.0045)
-o_ = join(o_, [scyl(p - V(0, 0, .0240), p + V(0, 0, .0004), *((.0098, .0095) if "stud" in k else (.0112, .0100)), e=.0008) for k, (p, _, _) in OB.items()], scyl(SNS - V(0, 0, .0310), SNS, .0118, .0104, e=.0008), scyl(W(CX_, CY_, .4030), W(CX_, .4100, .4030), .0062, .0054, e=.0008),
+o_ = join(o_, col(0), scyl(NK - NU * .0190, NK, .0154, e=.0004), scyl(HO0, HO1 - HOD * .0270, .0178, e=.0050), scyl(HO0, HO1 + HOD * .0030, .0168, e=.0008), scyl(W(CX_, .3795, BYZ), W(CX_, .3580, BYZ), .0156, e=.0012), k=.0045)
+o_ = join(o_, [scyl(p - V(0, 0, .0240), p + V(0, 0, .0004), *((.0098, .0095) if "stud" in k else (.0112, .0100)), e=.0008) for k, (p, _, _) in OB.items()], scyl(SNS - V(0, 0, .0310), SNS, .0118, .0104, e=.0008), scyl(NIP, NIP + V(0, .0190, 0), .0056, .0052, e=.0008),
           scyl(POST - V(0, 0, .0270), POST, .0070, .0066, e=.0006), splate([tuple(q) for q in CS.batch_hull([CS.circle(.0082, 28).translate(TAB[:2].tolist()), CS.circle(.0090, 28).translate(W(-.0180, .3950, 0)[:2].tolist())]).to_polygons()[0]], TAB[2] - .0090, TAB[2], 'xy', .0008), k=.0035)
-o_ = cut(o_, join(arm(-.0034), col(-.0036), scyl(HO0, HO1 + HOD * .01, .0138, .0140, e=.0004), scyl(W(CX_, .3795, BYZ), W(CX_, .3600, BYZ), .0112, e=.0010), k=.0030), k=.0010)
+o_ = cut(o_, join(arm(-.0034), col(-.0036), scyl(HO0 + HOD * .0040, HO1 + HOD * .01, .0138, .0140, e=.0004), scyl(W(CX_, .3795, BYZ), W(CX_, .3600, BYZ), .0112, e=.0010), k=.0030), k=.0010)
 o_ = cut(o_, [scyl(p, p + V(0, 0, .03), .0104, e=.0004) for p, _, _ in OB.values()], k=.0006)
 wo = cast(o_, h=.0016, tol=.00014)
 wo = e.thin(wo, 21000)
@@ -314,22 +320,22 @@ for k, side_ in (('rear stud', (.0150, 0)), ('front stud', (0, .0150))):        
     b = OB[k][2]
     foot_ = (np.linalg.inv(J.frame_(b)) @ [*J.OUTLETBOLTS[k][0], 1])[:2]
     wo -= put((CS.square([.0300, .0300], True).translate(foot_ + np.array(side_)) - J.side(b, 'outlet')).extrude(.0500).translate([0, 0, J.GT - .0005]), J.frame_(b))
-nk = W(CX_, CY_, CAPZ)
-lipc = turn([(.0180, -.0030), (.0208, -.0030), (.0214, -.0024), (.0214, -.0006), (.0208, 0), (.0164, 0), (.0160, -.0006), (.0160, -.0030)], nk, n=72)
-wo = wo.trim_by_plane([0, 0, -1], -float(nk[2])) + lipc
+small = lambda m: put(m, xf(NK, z=NU, x=(1, 0, 0)) @ np.diag([KC, KC, KC, 1.]))      # the mouth of the filler neck and the cap are drawn upright around the middle of the mouth
+lipc = small(turn([(.0180, -.0030), (.0208, -.0030), (.0214, -.0024), (.0214, -.0006), (.0208, 0), (.0164, 0), (.0160, -.0006), (.0160, -.0030)], n=72))
+wo = wo.trim_by_plane((-NU).tolist(), -float(NK @ NU)) + lipc
 wo -= U([put(J.window(b, 'timing').extrude(.0120).translate([0, 0, -.004]), J.frame_(b)) for b in (1, -1)], [cyl(p - V(0, 0, .05), p + V(0, 0, .01), .0044, n=28) for p, _, _ in OB.values()], [cyl(p, p + V(0, 0, .02), .0104, n=36) for p, _, _ in OB.values()],
-         turn([(0, -.0290), (.0112, -.0290), (.0112, -.0205), (.0152, -.0205), (.0152, -.0010), (.0160, .0004), (0, .0004)], nk, n=64), [box(nk + V(s * .0212, 0, -.0015), (.0040, .0120, .0040)) for s in (-1, 1)],
+         small(turn([(0, -.0260), (.0112, -.0260), (.0112, -.0205), (.0152, -.0205), (.0152, -.0010), (.0160, .0004), (0, .0004)], n=64)), [small(box((s * .0212, 0, -.0015), (.0040, .0120, .0040))) for s in (-1, 1)],
          screwhole(SNS, (0, 0, 1), .012, .0125, p=.0015, x=(0, 1, 0)), cyl(SNS - V(0, 0, .0200), SNS - V(0, 0, .0120), .0052, n=24), turn([(0, -.0008), (.0060, -.0008), (.0069, .0002), (0, .0002)], SNS, n=28), cyl(SNS, SNS + V(0, 0, .02), .0125, n=32),
-         cyl(W(CX_ - .0025 * .001 / .197, .3700, BYZ), W(CX_ + .0025 * .019 / .197, .35, BYZ), .0124, n=48), cyl(W(CX_, .3955, .4030), W(CX_, .4235, .4030), .00343, n=24), cyl(TAB - V(0, 0, .02), TAB + V(0, 0, .01), .0034, n=28), cyl(HO1, HO1 + HOD * .02, .022, n=40), cyl(HO1 - HOD * .02, HO1 + HOD * .02, .0139, n=48))
+         cyl(W(CX_ - .0025 * .001 / .197, .3700, BYZ), W(CX_ + .0025 * .019 / .197, .35, BYZ), .0124, n=48), cyl(NIP + V(0, .0085, 0), NIP + V(0, .0365, 0), .00343, n=24), cyl(TAB - V(0, 0, .02), TAB + V(0, 0, .01), .0034, n=28), cyl(HO1, HO1 + HOD * .02, .022, n=40), cyl(HO1 - HOD * .02, HO1 + HOD * .02, .0139, n=48))
 wo += turn([(.0160, -.0090), (.0176, -.0076), (.0179, -.0068), (.0179, -.0058), (.0176, -.0050), (.0160, -.0036)], HO1, HOD, 56) - cyl(HO1 - HOD * .02, HO1 + HOD * .02, .0139, n=48)
 wo = e.thin(wo, int(wo.num_tri() * .75)) - stepped(xf(POST), .006, .0120, ENG, n=16)
-sk = [put(box((0, .1, J.GT), (.2, .8, .0010)), J.frame_(b)) for b in (1, -1)] + [cyl(p - V(0, 0, .0004), p + V(0, 0, .001), .0102, n=32) for p, _, _ in OB.values()] + [turn([(0, -.0210), (.0155, -.0210), (.0155, -.0032), (.03, -.0032), (.03, .001), (0, .001)], nk, n=64), cyl(SNS - V(0, 0, .0004), SNS + V(0, 0, .001), .0104, n=28), cyl(POST - V(0, 0, .0004), POST + V(0, 0, .001), .0062, n=28), cyl(TAB - V(0, 0, .0004), TAB + V(0, 0, .001), .0076, n=28), cyl(HO1 - HOD * .0010, HO1 + HOD * .001, .02, n=48)]
+sk = [put(box((0, .1, J.GT), (.2, .8, .0010)), J.frame_(b)) for b in (1, -1)] + [cyl(p - V(0, 0, .0004), p + V(0, 0, .001), .0102, n=32) for p, _, _ in OB.values()] + [small(turn([(0, -.0210), (.0155, -.0210), (.0155, -.0032), (.03, -.0032), (.03, .001), (0, .001)], n=64)), cyl(SNS - V(0, 0, .0004), SNS + V(0, 0, .001), .0104, n=28), cyl(POST - V(0, 0, .0004), POST + V(0, 0, .001), .0062, n=28), cyl(TAB - V(0, 0, .0004), TAB + V(0, 0, .001), .0076, n=28), turn([(0, -.0010), (.0160, -.0010), (.0160, -.0275), (.0200, -.0275), (.0200, .0010), (0, .0010)], HO1, HOD, 48)]
 bright, rough = split(wo, U(sk))
-nip_ = turn(beads(.0035, .0230, (.0195,), .0009), W(CX_, .3965, .4030), (0, 1, 0), 28)
+nip_ = turn(beads(.0035, .0230, (.0195,), .0009), NIP + V(0, .0095, 0), (0, 1, 0), 28)
 TO_ = np.linalg.inv(ENG) @ xf(W(CX_, .3800, .3000))
 OOUT = V(0, 0, .1500)
 P('water_outlet', 'Water outlet', [(put(m, np.linalg.inv(ENG)), t) for m, t in ((rough, 'alu_rough'), (bright, 'machined'), (nip_, 'steel'))], TO_, out=OOUT, fits='intake_gasket_r intake_gasket_f bypass_pipe stud_in_r stud_in_f', fn='Collects the hot coolant from the timing ends of both heads. From here it goes down to the radiator, or back through the bypass pipe while the engine is cold. The filler neck of the system stands on top.',
-  note='Bridge with a pad on each head, filler neck on top, a wide hose neck, a boss for the sensor, and beside it a small post with a tapped hole and a tab with a hole: RM915E 14-154 and 14-203, NCF209E EG-60. What the post and the tab hold is not named there; their places are good to about 8 mm. The pads, their openings and bolts are scaled from the heads’ side view (RM917E 14-43), good to 1 or 2 mm. That the filler neck stands here on a Sienna too, with its hose neck straight to the front and the thin overflow pipe toward the belt side, is from the engine bay photo, of another Sienna with this engine. The hose hides the end of the neck there; Toyota’s two views of the 2002 Camry put it 85 and 120 mm in front of the filler neck, good to 20. In the photo the hose already starts 40 mm in front of it, so the neck is drawn 68 mm long here. Heights and the shape between are by eye.')
+  note='Bridge with a pad on each head, filler neck on top, a wide hose neck, a boss for the sensor, and beside it a small post with a tapped hole and a tab with a hole: RM915E 14-154 and 14-203, NCF209E EG-60. What the post and the tab hold is not named there; their places are good to about 8 mm. The pads, their openings and bolts are scaled from the heads’ side view (RM917E 14-43), good to 1 or 2 mm. The engine bay photo, of another Sienna with this engine, shows the same outlet: a small cap, level in the van (so it leans to the front on the engine bench, where the engine stands upright), a slim pipe below it that slopes to the front into the hose neck, and the thin overflow pipe toward the belt side. Cap and hose neck stand where the lines of sight of the photo and of Toyota’s view on 14-203 meet; at the cap they pass 1 mm from each other, at the end of the neck 2 to 5 mm. That end lies under the hose in the photo; it stands 77 mm in front of the top of the filler neck and 68 mm lower, good to about 8 mm. The slanted view on 14-154 misses the cap by 8 and the neck’s end by 20 mm, but it misses the bolts by up to 17 mm as well. The shape between the pads and the inside are by eye.')
 byp = bent([W(CX_, .3690, BYZ), W(-.0115, .1720, BYZ), W(.0010, .1360, .2338), W(TCX, .1100, TCZ)], [.0300, .0300])
 bt = pipe(byp, .0125, 40, smooth=False)
 e0, e1 = unit(byp[0] - byp[1]), unit(byp[-1] - byp[-2])
@@ -366,9 +372,9 @@ leaf = turn([(.0030, .0006), (.0200, .0000), (.0204, .0004), (.0150, .0012), (.0
 cage = U(turn([(0, .0008), (.0036, .0008), (.0036, .0044), (0, .0044)], n=32), turn([(0, -.0180), (.0018, -.0180), (.0018, .0010), (0, .0010)], n=20), turn([(.0018, -.0186), (.0140, -.0186), (.0140, -.0162), (.0132, -.0162), (.0132, -.0176), (.0018, -.0176)], n=56))
 pad = turn([(.0060, -.0205), (.0136, -.0205), (.0138, -.0200), (.0138, -.0186), (.0060, -.0186)], n=56)
 vac = U(turn([(0, -.0212), (.0068, -.0212), (.0072, -.0208), (.0072, -.0205), (0, -.0205)], n=36), turn([(0, -.0206), (.0014, -.0206), (.0014, -.0170), (0, -.0170)], n=16))
-TCAP = np.linalg.inv(ENG) @ xf(nk, rot('z', 0))
-P('radiator_cap', 'Radiator cap', [(put(m, TCAP), t) for m, t in ((U(cp, cage), 'steel'), (leaf, 'steel'), (spring_wire(.0095, .0008, -.0176, .0020, 5, n=8, seg=18), 'steel'), (pad, 'rubber'), (vac, 'brass'))], TCAP, out=OOUT + V(0, 0, .055), flex='water_outlet', fits='water_outlet', fn='Keeps the system under pressure, so the coolant boils later. Its spring lets coolant out into the reserve tank when the pressure gets too high; the small brass valve in the middle lets it back in as the engine cools.',
-  note='Round cap with two ears on the filler neck of the water outlet (RM915E 14-203, NCF209E EG-60); the engine bay photo shows it there. Everything inside is the usual build, by eye.')
+TCAP = np.linalg.inv(ENG) @ xf(NK, z=NU, x=(1, 0, 0))
+P('radiator_cap', 'Radiator cap', [(put(small(m), np.linalg.inv(ENG)), t) for m, t in ((U(cp, cage), 'steel'), (leaf, 'steel'), (spring_wire(.0095, .0008, -.0176, .0020, 5, n=8, seg=18), 'steel'), (pad, 'rubber'), (vac, 'brass'))], TCAP, out=OOUT + NU * .0550, flex='water_outlet', fits='water_outlet', fn='Keeps the system under pressure, so the coolant boils later. Its spring lets coolant out into the reserve tank when the pressure gets too high; the small brass valve in the middle lets it back in as the engine cools.',
+  note='Round cap with two ears on the filler neck of the water outlet (RM915E 14-203, NCF209E EG-60); the engine bay photo shows it there, 41 mm across. Everything inside is the usual build, by eye.')
 
 # ---- order ---------------------------------------------------------------------------------------------------------------
 s = lambda p, do, back='', **k: step('cooling', p if isinstance(p, list) else [p], do, back=back, **k)
@@ -418,7 +424,7 @@ def moves(say=print):
             bad.append(f'{nm}: the way round through the bypass pipe is ' + ('open' if lift else 'shut') + f' {k}')
     # outlet: both heads, the radiator hose and the bypass belong together, and nothing gets out
     seat_ = lambda b_: put(CS([big_(J.side(b_, 'outlet'))]).offset(.0010, m3.JoinType.Round, 2., 24).extrude(.0020).translate([0, 0, J.GT - .0019]), J.frame_(b_))
-    out_ = U(one('water_outlet'), one('bypass_pipe'), one('bypass_hose'), one('temp_sensor'), one('temp_sensor').translate([0, 0, -6e-5]), one('radiator_cap'), one('radiator_cap').translate([0, 0, -6e-5]), [seat_(b_) for b_ in (1, -1)], lid(HO1, HOD, .0158), lid(W(CX_, .4195, .4030), YV, .0034), lid(W(TCX, .0790, TCZ), YV, .0130))
+    out_ = U(one('water_outlet'), one('bypass_pipe'), one('bypass_hose'), one('temp_sensor'), one('temp_sensor').translate([0, 0, -6e-5]), one('radiator_cap'), one('radiator_cap').translate([0, 0, -6e-5]), [seat_(b_) for b_ in (1, -1)], lid(HO1, HOD, .0158), lid(NIP + V(0, .0325, 0), YV, .0034), lid(W(TCX, .0790, TCZ), YV, .0130))
     a, b = np.array(out_.bounding_box())[:3] - .002, np.array(out_.bounding_box())[3:] + .002
     r_ = rooms(out_, a, b)
     k = [r_.of(q) for q in (mid_w[1] + FN(1) * .0060, mid_w[-1] + FN(-1) * .0060, HO1 - HOD * .0060, W(TCX, .0850, TCZ), b - .001)]

@@ -44,7 +44,7 @@ def piston_pin(n):
 HB = {b: [(t, y + q) for t in (-.0480, .0480) for y, q in ((Y[c[0]], .0517), (Y[c[0]], -.05275), (Y[c[1]], -.05275), (Y[c[2]], -.0517))] for b, c in ((1, (1, 3, 5)), (-1, (2, 4, 6)))}          # eight head bolts per bank, (t across the bank, y): NCF209E EG-49 and EG-50
 HEXB = {1: (.0054, .0293), -1: (.0052, .3925)}                  # the recessed bolt of each head: behind on the right one, in front on the left one (RM917E 14-41)
 FEED = {1: (-.0585, .0864), -1: (-.0585, .1273)}                # oil hole of each head, (t, y): the only small hole of the gasket with a sealing ring of its own (EG-49). Straight down the bore direction from there lies the main oil hole of the block
-T0, CAMT, CAMS, LEAN = .0028, .0406, .3465, math.radians(11.25)  # the spark plugs and the plane between the two camshafts lie 2.8 mm off the bores toward the exhaust side (EG-50); camshafts either side of it (RM917E 14-41); their height, between .343 on EG-57 and .349 on 14-2, gives the published compression; half the angle between the valves (EG-50)
+T0, CAMT, CAMS, LEAN = .0028, .0406, .3465, math.radians(11.25)  # the spark plugs and the plane between the two camshafts lie 2.8 mm off the bores toward the exhaust side (EG-50); camshafts either side of it (RM917E 14-41); their height is 345 to 346 mm on RM917E 14-2 (A31602), scaled by the belt of 211 teeth x 8 mm, and this one gives the published compression; half the angle between the valves (EG-50)
 
 
 GLYPH = dict(R=[[(0, 0), (0, 1), (.36, 1), (.55, .9), (.6, .75), (.55, .6), (.36, .5), (0, .5)], [(.3, .5), (.62, 0)]], L=[[(0, 1), (0, 0), (.55, 0)]], T=[[(0, 1), (.7, 1)], [(.35, 1), (.35, 0)]],
