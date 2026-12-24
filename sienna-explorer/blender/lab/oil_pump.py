@@ -118,7 +118,7 @@ L('rotor_driven', 'Driven rotor', 'oil_pump', [(dn, 'machined')], at=ENG @ xf((0
 
 # ---- cover and screws ----
 CT = .0026
-co = ext(off(outline(COV), -.0008), LID - CT, LID) - fit_(.0233, .3, .5, n=64) - U([turn([(0, -.01), (.0028, -.01), (.0028, .0001), (.0052, CT), (.0052, .01), (0, .01)], at(p, LID), (0, -1, 0), 24) for p in SCREWS])
+co = ext(off(outline(COV), -.0008), LID - CT, LID) - fit_(.0233, .3, .5, n=64) - U([turn([(0, -.01), (.0029, -.01), (.0029, CT - .00260), (.00504, CT - .00046), (.00504, .01), (0, .01)], at(p, LID), (0, -1, 0), 28) for p in SCREWS])
 co -= turn([(.0200, LID - CT - .001), (.0243, LID - CT - .001), (.0233, LID - CT + .0006), (.0200, LID - CT + .0006)], (0, 0, 0), (0, 1, 0), 64)
 L('oil_pump_cover', 'Oil pump cover', 'oil_pump', [(co, 'steel')], at=ENG @ xf((0, -.00004, 0)), out=(0, -.1000, 0), book='oil_pump/cover', src='der', fn='Flat plate that closes the rotor pocket and the oil passages.', note='Outline, hole and the ten screw places are Toyota’s. Thickness by eye.')
 sk = CS.batch_boolean([CS.square([.0038, .0011], True), CS.square([.0011, .0038], True)], m3.OpType.Add)

@@ -53,7 +53,7 @@ L('lock_nut', 'Controller lock nut', 'controller', [(nut_.translate([0, 0, -.045
 
 step('controller', 'lock_nut', 'Clamp the camshaft by its hexagon and undo the lock nut clockwise: it has a left-hand thread.', back='Oil the threads and tighten a new lock nut counterclockwise.', tool='46 mm socket, vise', torque=(150, ''), care='Use a socket only. Other tools bend the timing rotor.', src='RM1088E 14-14, 14-28 (3.3 liter engine)')
 step('controller', 'vvt_rotor', 'Lift off the timing rotor.', back='Lay the timing rotor on the controller.', src='RM1088E 14-28')
-step('controller', 'ctl_bolt', 'Slide the controller off the camshaft. To look inside, undo the three bolts on the gear face.', back='With the lock pin in its hole, tighten the three bolts, then slide the controller on with its groove over the pin of the camshaft.', care='For learning only. Toyota says never to undo these bolts and replaces the controller whole.', src='RM1088E 14-14')
+step('controller', 'ctl_bolt', 'Slide the controller off the camshaft. To look inside, undo the three bolts on the gear face.', back='With the lock pin in its hole, tighten the three bolts, then slide the controller on with its groove over the pin of the camshaft.', care='For learning only. Toyota says never to undo these bolts and replaces the controller whole.', src='RM1088E 14-14, 14-28')
 step('controller', 'ctl_gear', 'Lift the driven gear off the housing.', back='Set the driven gear on the housing.')
 step('controller', 'ctl_housing', 'Lift the housing off the vane.', back='Slip the housing over the vane and press the seals in.')
 step('controller', ['ctl_seal', 'ctl_seal_spring'], 'Lift the seals and their springs out of the arms.', back='Set springs and seals into the grooves of the arms.')
@@ -92,7 +92,7 @@ c_, p_ = socket_(2, .0150, .0120, back=.0070)
 S_ = xf((-.0020, 0, .0300))
 sb = U(turn([(0, -.0360), (.0050, -.0360), (.0056, -.0354), (.0056, -.0180), (.0078, -.0174), (.0078, -.0100), (.0064, -.0098), (.0064, -.0070), (.0078, -.0068), (.0078, .0002), (.0100, .0004), (.0100, .0080), (0, .0080)], n=40), put(c_, S_), rbox((-.0020, 0, .0090), (.0120, .0150, .0060), .002, 6))
 pl_ = M.batch_hull([cyl((0, 0, .0002), (0, 0, .0030), .0108, n=36), cyl((.0165, 0, .0002), (.0165, 0, .0030), .0072, n=32)]) - cyl((.0165, 0, -.01), (.0165, 0, .01), .0033, n=24)
-L('vvt_sensor', 'Camshaft position sensor', 'vvt', [(sb - pl_, 'plastic'), (cyl((0, 0, -.0364), (0, 0, -.0300), .0028, n=24) - sb, 'steel'), (pl_, 'steel'), (put(p_, S_), 'brass')], SN, out=.0700, fn='A coil and magnet that send three pulses for each turn of the intake camshaft.', note='Short round nose, one ear and a molded connector, as Toyota draws it (RM1088E 14-38). Sizes and exact place are by eye.')
+L('vvt_sensor', 'Camshaft position sensor', 'vvt', [(sb - pl_, 'plastic'), (cyl((0, 0, -.0364), (0, 0, -.0300), .0028, n=24) - sb, 'steel'), (pl_, 'steel'), (put(p_, S_), 'brass')], SN, out=.0700, fn='A coil and magnet that send three pulses for each turn of the intake camshaft.', note='Round nose with a thin tip, a wide collar and a molded connector, as Toyota draws the sensor of the 3.3 liter engine (DR012N EG-41). The ear for the bolt is not seen there; it, the sizes and the exact place are by eye.')
 L('vvt_sensor_oring', 'Camshaft sensor O-ring', 'vvt', [(oring(.0072, .0009, n=36, k=10).translate([0, 0, -.0093]), 'rubber')], SN, out=.0400, book='vvt/vvt_sensor', fits='vvt_sensor', flex='vvt_sensor', src='est', fn='Seals the sensor in the head.', note='By eye.')
 L('vvt_sensor_bolt', 'Camshaft sensor bolt', 'vvt', [(screwbolt(.006, .0150, n=12), 'dark_steel')], [T @ xf((.0165, 0, .0030)) for T in SN], out=.1000, thread=(.006, .001, .0110), src='est', fn='Holds the camshaft position sensor.', note='8 N·m is Toyota’s, for the 3.3 liter engine. Size by eye.')
 
@@ -116,9 +116,9 @@ L('head_rear_gasket', 'Rear cover gasket', 'vvt', [(ext(rim4 - rnd([(x * .74, y 
 L('head_rear_bolt', 'Rear cover bolt', 'vvt', [(screwbolt(.006, .0180, n=12), 'dark_steel')], [T @ xf((*p, .0070)) for T in RC4 for p in Q4], out=.0900, thread=(.006, .001, .0110), book='vvt/rear_cover_bolt', src='est', fn='Four hold each rear cover.', note='The count and 10 N·m are Toyota’s, for the 3.3 liter engine. Size by eye.')
 
 z3 = ' (3.3 liter engine)'
-step('vvt', 'ocv_bolt', 'Undo the bolt of each oil control valve.', back='Tighten the valve bolts.', tool='10 mm socket', torque=(8, ''), src='RM1088E 14-7' + z3)
+step('vvt', 'ocv_bolt', 'Undo the bolt of each oil control valve.', back='Tighten the valve bolts.', tool='10 mm socket', torque=(8, ''), src='RM1088E 14-7, 14-38' + z3)
 step('vvt', ['ocv_body', 'ocv_coil', 'ocv_plunger', 'ocv_spool', 'ocv_spring', 'ocv_oring', 'ocv_sleeve'], 'Pull each valve straight out. Opened up, it holds a coil, a plunger, a sleeve with an O-ring, a spool and a spring.', back='Oil a new O-ring and push the valve in.', care='Do not drop the valve or let dirt in. Toyota replaces it whole; the inside is shown for learning.', src='RM1088E 14-7; DR012N EG-54' + z3, apart=True)
-step('vvt', 'vvt_sensor_bolt', 'Undo the bolt of each camshaft sensor.', back='Tighten the sensor bolts.', tool='10 mm socket', torque=(8, ''), src='RM1088E 14-7' + z3)
+step('vvt', 'vvt_sensor_bolt', 'Undo the bolt of each camshaft sensor.', back='Tighten the sensor bolts.', tool='10 mm socket', torque=(8, ''), src='RM1088E 14-7, 14-38' + z3)
 step('vvt', ['vvt_sensor', 'vvt_sensor_oring'], 'Pull out the camshaft sensors.', back='Oil the O-rings and push the sensors in.', src='RM1088E 14-7' + z3)
 step('vvt', ['head_rear_bolt'], 'Undo the four bolts of each rear cover.', back='Tighten the four bolts of each rear cover evenly.', tool='10 mm socket', torque=(10, ''), src='RM1088E 14-15, 14-27' + z3)
 step('vvt', ['head_rear_cover', 'head_rear_gasket'], 'Take off the rear covers and gaskets.', back='Fit new gaskets and the rear covers.', src='RM1088E 14-15, 14-27' + z3, apart=True)

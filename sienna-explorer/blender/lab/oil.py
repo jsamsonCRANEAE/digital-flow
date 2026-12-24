@@ -12,14 +12,16 @@ RIM = PX([(135, 440), (145, 390), (160, 330), (215, 290), (310, 205), (350, 194)
 MOUTH = PX([(178, 900), (185, 670), (192, 640), (190, 440), (210, 395), (240, 350), (310, 285), (345, 265), (430, 258), (470, 245), (650, 245), (695, 262), (740, 247), (1510, 250), (1600, 270), (1680, 320), (1722, 385), (1722, 935), (1700, 970), (1640, 1010), (1510, 1072), (1345, 1075), (950, 1075), (680, 1078), (633, 1052), (595, 1075), (470, 1068), (430, 1040), (384, 1032), (345, 1060), (310, 1063), (250, 1035), (195, 965)])
 TRAY = PX([(700, 229), (1512, 233), (1608, 254), (1693, 309), (1739, 380), (1739, 940), (1713, 981), (1648, 1025), (1514, 1088), (700, 1092)])
 BOWL = PX([(785, 199), (350, 199), (312, 211), (218, 296), (166, 335), (150, 395), (138, 440), (127, 640), (125, 700), (121, 950), (136, 990), (194, 1062), (260, 1120), (940, 1118), (1010, 1110), (995, 850), (880, 500)])
-EDGE = QX([(62, 560), (75, 520), (180, 350), (290, 220), (420, 110), (520, 70), (690, 52), (850, 60), (960, 95), (1040, 165), (1095, 270), (1140, 310), (1190, 500), (1245, 650), (1245, 690), (1275, 740), (1315, 860), (1350, 960), (1380, 1060), (1380, 1120), (1350, 1210), (1250, 1365), (1240, 1400), (1180, 1440), (1100, 1452), (960, 1440), (880, 1455), (800, 1480), (320, 1482), (260, 1460), (210, 1410), (150, 1350), (85, 1230), (66, 1180)])
+EDGE = QX([(62, 600), (63, 575), (67, 551), (80, 517), (104, 475), (141, 414), (188, 342), (252, 250), (319, 168), (348, 140), (391, 108), (426, 88), (451, 78), (477, 71), (517, 64), (609, 57), (701, 53), (818, 57), (857, 61), (895, 71), (932, 85), (955, 97), (988, 121), (1017, 148), (1044, 178), (1067, 212), (1081, 234), (1104, 281), (1112, 290), (1137, 312), (1143, 322), (1147, 334), (1167, 419), (1194, 510), (1240, 638), (1242, 647), (1241, 677), (1244, 696), (1254, 713), (1274, 740), (1293, 789), (1309, 840), (1320, 895), (1354, 994), (1373, 1052), (1377, 1066), (1379, 1095), (1375, 1136), (1369, 1162), (1360, 1187), (1343, 1223), (1324, 1258), (1287, 1315), (1263, 1348), (1244, 1388), (1237, 1400), (1227, 1410), (1217, 1419), (1180, 1440), (1152, 1449), (1107, 1453), (1046, 1450), (974, 1442), (948, 1443), (890, 1455), (832, 1473), (797, 1479), (773, 1481), (422, 1485), (333, 1484), (303, 1482), (274, 1475), (248, 1462), (226, 1446), (206, 1425), (182, 1389), (141, 1352), (124, 1329), (97, 1280), (86, 1255), (77, 1228), (71, 1201), (67, 1172), (69, 1113), (69, 996), (66, 937), (66, 833)])
 HOLLOW = QX([(152, 650), (152, 570), (175, 500), (205, 440), (270, 360), (320, 280), (390, 212), (480, 160), (560, 145), (700, 140), (830, 135), (900, 165), (985, 255), (1010, 330), (1055, 430), (1075, 520), (1110, 600), (1150, 680), (1180, 760), (1195, 840), (1228, 945), (1265, 1010), (1272, 1060), (1262, 1120), (1225, 1200), (1160, 1290), (1130, 1335), (1060, 1348), (830, 1352), (340, 1368), (250, 1325), (200, 1265), (168, 1180), (158, 1100), (158, 900)])
 LOWER = QX([(405, 145), (737, 97), (1035, 235), (1156, 543), (1270, 865), (1296, 1213), (953, 1395), (594, 1412), (246, 1373), (112, 1041), (107, 694), (207, 369)])      # fastenings of the lower pan
+TIGHT = (0, 2, 11)                                            # these three sit so close to the edge that a socket needs the turned lip open there
 LOWER_NUT = (5, 11)                                            # these two are studs with nuts (RM915E 17-15)
 SIDE = [(.1338, .0462), (.1212, .1002), (.1078, .1487), (.1207, .2302), (.1101, .3876), (-.1333, .0483), (-.1207, .1020), (-.1078, .1487), (-.1078, .2499), (-.1124, .3900)]
 SIDE_NUT = [(.1207, .3082), (-.1207, .3222)]                  # studs in the block
 BIG, SMALL = SIDE + [p[:2] for p in PAN_F if p[2] > .007], [p[:2] for p in PAN_F if p[2] < .007] + RET_PAN
 IN = [p for p in SIDE + SIDE_NUT + [q[:2] for q in PAN_F] if p[1] > (.27 if p[0] > 0 else .23)]                    # reached through the lower opening; the others sit outside the wall
+BOSSED = [p for p in IN if p not in SMALL]                    # the opening runs round these, so that a full boss stays under each head
 EARS = PX([(482, 310), (557, 1006)])                          # baffle bolts on arms from the side walls
 POSTS = PX([(971, 405), (1423, 410), (1423, 892), (1083, 892)])      # and on posts from the floor
 
@@ -61,10 +63,10 @@ g += [splate([(-.1590, .3450), (-.1590, .4200), (-.1200, .4200), (-.1200, .3450)
 g += [sbox((x, .4740, -.1200), (.0165, .0300, .0190), .0025) for x in (.0158, -.0630)]                     # two lugs on the front edge
 form = join(g, k=.0045)
 near = [p for p in SIDE + RET_PAN if p not in IN and abs(p[0]) < .13]
-hollow = cut(splate(MOUTH, FLOOR, .0, 'xy', .0050), [DOWN(p, -.2, .01, .0150) for p in near], [scyl((x, .0100, -.0900), (x, .0780, -.0900), .0146) for x in (-.0893, .0752)], [DOWN(p, -.2, PLATE + .001, .0060) for p in POSTS], [DOWN(p, -.1030, PLATE + .001, .0078) for p in EARS], [sbox((np.sign(x) * .1200, y, -.0950), (.0380, .0066, .0120), .002) for x, y in EARS], k=.004)
+hollow = cut(splate(MOUTH, FLOOR, .0, 'xy', .0050), [DOWN(p, -.2, .01, .0150) for p in near], [DOWN(p, -.2, .01, .0104) for p in BOSSED], [scyl((x, .0100, -.0900), (x, .0780, -.0900), .0146) for x in (-.0893, .0752)], [DOWN(p, -.2, PLATE + .001, .0060) for p in POSTS], [DOWN(p, -.1030, PLATE + .001, .0078) for p in EARS], [sbox((np.sign(x) * .1200, y, -.0950), (.0380, .0066, .0120), .002) for x, y in EARS], k=.004)
 bowl = cut(loft(BOWL, HOLLOW, -.0860, -.1220, -.2, SEAT, -.0045, 0), [DOWN(p, -.1030, PLATE + .001, .0078) for p in EARS], [sbox((np.sign(x) * .1200, y, -.0950), (.0380, .0066, .0120), .002) for x, y in EARS], k=.004)
 form = cut(form, hollow, bowl, k=.0025)
-raw = e.thin(cast(form, h=.0019, tol=.00026), 14000).trim_by_plane([0, 0, -1], -RAIL + .00003).trim_by_plane([0, 0, 1], LOW).trim_by_plane([0, 1, 0], .0125)
+raw = e.thin(cast(form, h=.0019, tol=.00026), 14000).trim_by_plane([0, 0, -1], -RAIL + .00003).trim_by_plane([0, 0, 1], LOW).trim_by_plane([0, 1, 0], .0125) + U([cyl((x, y, SEAT), (x, y, -.0740), .0102, n=40) for x, y in BOSSED])
 raw -= ext(outline(PX([(991, 975), (984, 850), (869, 500), (796, 268), (750, 268), (820, 500), (930, 850), (939, 975)])), -.1010, -.0890, 'xy')      # clean edge where the floor ends
 raw -= box((.1300, .01, 0), (.0866, .02, .5)) + box((-.1302, .01, 0), (.0866, .02, .5))
 put_ = lambda c, p, d=(0, 0, 1): put(c, xf(p, z=d))
@@ -89,7 +91,7 @@ L('oil_pan_1', 'Upper oil pan', 'oil', [(rough, 'alu_rough'), (fin, 'machined')]
 
 # ---- baffle plate: bent sheet, lower between the two bend lines ----
 BT = .0016                                                    # sheet
-BF = PX([(418, 283), (506, 283), (520, 298), (537, 326), (563, 334), (590, 326), (620, 292), (650, 283), (930, 283), (960, 298), (1010, 362), (1040, 388), (1068, 396), (1100, 390), (1262, 341), (1432, 341), (1446, 352), (1448, 372), (1454, 384), (1456, 432), (1446, 440), (1446, 453), (1410, 457), (1376, 480), (1366, 510), (1366, 588), (1380, 590), (1380, 735), (1364, 738), (1364, 805), (1378, 840), (1396, 853),
+BF = PX([(420, 303), (423, 296), (429, 291), (438, 289), (505, 289), (519, 300), (537, 326), (563, 334), (590, 326), (620, 292), (650, 283), (930, 283), (960, 298), (1010, 362), (1040, 388), (1068, 396), (1100, 390), (1262, 341), (1432, 341), (1446, 352), (1448, 372), (1454, 384), (1456, 432), (1446, 440), (1446, 453), (1410, 457), (1376, 480), (1366, 510), (1366, 588), (1380, 590), (1380, 735), (1364, 738), (1364, 805), (1378, 840), (1396, 853),
          (1444, 853), (1444, 868), (1456, 880), (1456, 905), (1443, 925), (1443, 985), (1150, 987), (1100, 1005), (1062, 1030), (1035, 1036), (985, 1034), (950, 1018), (720, 930), (683, 922), (645, 930), (610, 958), (596, 990), (596, 1026), (470, 1028), (435, 1008), (420, 975)])
 ZL, ZH = PLATE - .0062, PLATE                                 # underside of the low middle and of the raised sides
 
@@ -113,8 +115,11 @@ def press(v):
     return np.column_stack([p, v[:, 2] + ZL + (ZH - ZL) * ease((np.abs(p[:, 0]) - .0530) / .0055) + .0030 * ease((.0092 - d) / .0040)])
 
 
-bf = plate_.extrude(BT).refine_to_length(.0024).warp_batch(press)
-L('oil_baffle', 'Baffle plate', 'oil', [(bf.simplify(8e-5), 'steel')], at=ENG, out=(0, 0, -.0800), book='oil/baffle', src='der', fn='Keeps the turning crankshaft from whipping up the oil in the pan.', note='Outline, openings, ribs and six bolt places follow Toyota’s view from above. Sheet thickness and the height of its bends are by eye.')
+lo_, hi_ = np.array(plate_.bounds()).reshape(2, 2)
+gx, gy = [np.linspace(a - .001, c + .001, int((c - a) / .0014)) for a, c in zip(lo_, hi_)]
+sheet = CS([[(x, 0.) for x in gx] + [(x, BT) for x in gx[::-1]]]).extrude(gy[-1] - gy[0], len(gy) - 2).warp_batch(lambda v: press(np.column_stack([v[:, 0], gy[-1] - v[:, 2], v[:, 1]])))      # pressed first and then cut out, so that the bends lie in an even net
+bf = sheet ^ plate_.extrude(.06).translate([0, 0, ZL - .02])
+L('oil_baffle', 'Baffle plate', 'oil', [(bf.simplify(5e-7), 'steel')], at=ENG, out=(0, 0, -.0800), book='oil/baffle', src='der', fn='Keeps the turning crankshaft from whipping up the oil in the pan.', note='Outline, openings, ribs and six bolt places follow Toyota’s view from above. Sheet thickness and the height of its bends are by eye; Toyota’s section of the 3.3 liter engine shows the middle about 5 mm lower.')
 L('oil_baffle_bolt', 'Baffle plate bolt', 'oil', [(screwbolt(.006, .0120, n=12), 'steel')], at=[ENG @ xf((x, y, PLATE + BT)) for x, y in EARS + POSTS], out=(0, 0, -.0450), thread=(.006, .001, .0100), fits='oil_pan_1', book='oil/baffle_bolt', src='est', fn='Holds the baffle plate to the upper pan.', note='Six holes are drawn in the plate. Toyota gives no bolt count or size.')
 
 # ---- fastenings of the upper pan ----
@@ -183,7 +188,8 @@ bowl_, inner = side(tub), side(grow(tub, -ST))
 tub_, hollow_ = bowl_ - inner, inner.slice(LT - .0010)
 edge_ = outline(EDGE)
 edge_ = off(off(edge_, .0040), -.0040)
-fl2 = ext(edge_ - hollow_, LT - ST, LT, 'xy') + ext(edge_ - off(edge_, -ST), LT - .0065, LT - ST + .0002, 'xy')
+lip = ext(edge_ - off(edge_, -ST), LT - .0065, LT - ST + .0002, 'xy') - U([turn([(0, LT - .0070), (.0130, LT - .0070), (.0098, LT - ST), (.0098, LT), (0, LT)], (*LOWER[i], 0), n=48) for i in TIGHT])
+fl2 = ext(edge_ - hollow_, LT - ST, LT, 'xy') + lip
 q = catmull([V(x, y, 0) for x, y in LOWER], 24, True)
 for p in IN:                                                  # the groove goes round the sockets of the upper pan's bolts
     w = q[:, :2] - p
@@ -193,7 +199,7 @@ fl2 = fl2 + U([b.translate([0, 0, -ST]) for b in bead]).trim_by_plane([0, 0, -1]
 IN_ = xf(DP - DD * ST, z=-DD)                                 # on the inside of the slanted flat
 boss = put(turn([(.0052, -.0006), (.0125, -.0006), (.0125, .0078), (.0117, .0086), (.0052, .0086)], n=36), IN_)
 pan2 = tub_ + fl2 + boss - screwhole(DP, DD, .012, .0150) - put(cyl((0, 0, -.004), (0, 0, .0008), .0062, n=28), IN_)
-L('oil_pan_2', 'Lower oil pan', 'oil', [(pan2.simplify(3e-5), 'dark_steel')], at=ENG, out=(0, 0, -.3500), book='oil/pan_2', src='der', fn='Pressed steel bowl at the lowest point, with the drain plug in it.', note='Outline, flange, twelve bolt places, floor channels and the place of the drain plug are traced from Toyota’s view from above. Depth, slope and width come from Toyota’s sections of the 3.3 liter engine, good to about 4 mm; there the strainer hangs so close to the transaxle side that the deep part reaches up to 19 mm further that way than the 3.0 liter’s view shows. Sheet thickness and the shape of the walls are by eye.')
+L('oil_pan_2', 'Lower oil pan', 'oil', [(pan2.simplify(3e-5), 'dark_steel')], at=ENG, out=(0, 0, -.3500), book='oil/pan_2', src='der', fn='Pressed steel bowl at the lowest point, with the drain plug in it.', note='Outline, flange, twelve bolt places, floor channels and the place of the drain plug are traced from Toyota’s view from above. Depth, slope and width come from Toyota’s sections of the 3.3 liter engine, good to about 4 mm; there the strainer hangs so close to the transaxle side that the deep part reaches up to 19 mm further that way than the 3.0 liter’s view shows. The edge is turned down all round (RM917E 14-15). At the three fastenings nearest to it the turned lip is left open for the socket; that is by eye, and so are the sheet thickness and the shape of the walls.')
 L('pan2_bolt', 'Lower pan bolt', 'oil', [(screwbolt(.006, .0140, n=12), 'dark_steel')], at=[ENG @ xf((x, y, LT - ST), z=(0, 0, -1)) for i, (x, y) in enumerate(LOWER) if i not in LOWER_NUT], out=.4000, thread=(.006, .001, .0120), src='der', fn='Ten of them hold the lower pan.', note='Count, places and torque are Toyota’s. Size by eye.')
 L('pan2_stud', 'Lower pan stud', 'oil', [(sd_(.006, .001, .0115, .0022, .0125), 'steel')], at=[ENG @ xf((*LOWER[i], LOW), z=(0, 0, -1)) for i in LOWER_NUT], out=(0, 0, -.2100), thread=(.006, .001, .0115), book='oil/pan2_nut', src='est', fn='Stays in the upper pan and takes a nut. It comes away with that pan.', note='Its place follows from the two nuts Toyota draws. Size by eye.')
 L('pan2_nut', 'Lower pan nut', 'oil', [(hexnut(.006, .001, .010, .0060, n=14), 'dark_steel')], at=[ENG @ xf((*LOWER[i], LT - ST), z=(0, 0, -1)) for i in LOWER_NUT], out=.4000, thread=(.006, .001, .0060), fits='pan2_stud', src='der', fn='Two nuts sit at opposite corners of the lower pan.', note='Count, places and torque are Toyota’s. Size by eye.')
@@ -230,7 +236,7 @@ sw = hx + thread(.010, .001, -.0100, -.0010, 18) + turn([(0, -.0110), (.0036, -.
 top_ = turn([(0, .0093), (.0112, .0093), (.0112, .0150), (.0096, .0168), (0, .0168)], n=48) + rbox((0, 0, .0230), (.0112, .0140, .0150), .0012, 6) + rbox((.0060, 0, .0240), (.0030, .0050, .0050), .0006, 4) - rbox((0, 0, .0290), (.0084, .0112, .0130), .0008, 6)
 pin_ = rbox((0, 0, .0250), (.0008, .0063, .0080), .0003, 4)
 L('oil_pressure_switch', 'Oil pressure switch', 'oil', [(sw, 'steel'), (top_ - sw, 'plastic'), (pin_ - top_, 'brass')], at=ENG @ xf((-.0945, FACE, .0715), z=(0, 1, 0), x=(0, 0, 1)), out=.0700, thread=(.010, .001, .0100), fits='block', book='oil/pressure_switch', src='est', fn='Lights the oil lamp when the pressure is too low.',
-  note='Hexagon body with one terminal, as Toyota draws it; torque is Toyota’s. RM915E 17-10 shows it screwed in from the timing end, to the left of the crank pulley, but no page says which hole. The place is a judgment: this post has a 10 mm hole, no other use and room for the hexagon. Measured in perspective, that drawing points about 30 mm further up and out, at a hole that sits 16 mm above an M10 stud (RM917E 14-61), where the hexagon does not fit. The passage behind it and the sizes are by eye.')
+  note='Hexagon body with one terminal, as Toyota draws it; torque is Toyota’s. RM915E 17-10 shows it screwed in from the timing end, to the left of the crank pulley, but no page says which hole. The place is a judgment: this post has a 10 mm hole, no other use and room for the hexagon. The dashed line on the drawing of the 3.3 liter engine (RM1087E 14-23) leads to it within 10 mm. Measured in perspective, the first drawing points about 30 mm further up and out, at a hole that sits 16 mm above an M10 stud (RM917E 14-61), where the hexagon does not fit. The passage behind it and the sizes are by eye.')
 
 # ---- dipstick and its guide tube ----
 GM, GD_ = V(-.1290, .3072, -.0262), V(-.61, 0, .79) / np.linalg.norm([.61, .79])      # mouth of the socket in the block, and the way it points
@@ -256,13 +262,13 @@ loop = pipe([TOP + TD * (.0300 - .0190 * math.cos(t)) + V(0, 1, 0) * .0125 * mat
 L('dipstick', 'Dipstick', 'oil', [(blade - grip, 'steel'), (grip + loop, 'yellow')], at=ENG, via=[TD * .0600], out=TD * .2600, flex='dipstick_guide block guide_oring oil_pan_1 oil_baffle', src='pho', fn='Shows how much oil is in the pan: it should wet the blade between the two marks. The springy blade bends as it slides through the tube.', note='The yellow loop is seen in the photo of the van. The two marks are as Toyota describes; their places and the length are by eye.')
 
 step('oil', ['drain_plug', 'drain_gasket'], 'Set a pan underneath, take out the drain plug and let the oil run out.', back='Fit a new gasket and tighten the drain plug.', tool='14 mm socket', torque=(45, ''), src='RM917E 14-9, 14-16')
-step('oil', 'dipstick', 'Pull out the dipstick.', back='Push the dipstick back in.', src='RM915E 17-14')
+step('oil', 'dipstick', 'Pull out the dipstick.', back='Push the dipstick back in.', src='RM917E 14-1')
 step('oil', 'guide_bolt', 'Undo the bolt of the guide tube.', back='Tighten the bolt of the guide tube.', tool='10 mm socket', torque=(8, ''), src='RM915E 17-14, 17-19')
-step('oil', ['dipstick_guide', 'guide_oring'], 'Pull the guide tube out of the block.', back='Put a new O-ring on the tube, oil it and push the tube in.', src='RM915E 17-14, 17-19')
+step('oil', ['dipstick_guide', 'guide_oring'], 'Pull the guide tube out of the block.', back='Put a new O-ring on the tube, oil it and push the tube in.', src='RM915E 17-14, 17-19; RM917E 14-24')
 step('oil', 'oil_filter', 'Unscrew the oil filter.', back='Oil the rubber ring of the new filter, turn it by hand until the ring touches, then three quarters of a turn more.', tool='Filter wrench', care='Hot oil runs out.', src='RM917E 14-9; RM915E 17-22')
 step('oil', 'filter_union', 'Unscrew the filter union with a hexagon wrench.', back='Tighten the filter union.', tool='12 mm hexagon wrench', torque=(30, ''), src='RM917E 14-9, 14-24')
 step('oil', 'oil_pressure_switch', 'Unscrew the oil pressure switch.', back='Put thread adhesive on two or three threads and screw the switch in.', tool='Deep socket', torque=(15, ''), src='RM915E 17-10, 17-11')
-step('oil', ['pan2_bolt', 'pan2_nut'], 'Undo the ten bolts and two nuts of the lower pan.', back='Tighten the bolts and nuts evenly in several passes.', tool='10 mm socket', torque=(8, ''), src='RM917E 14-9, 14-15')
+step('oil', ['pan2_bolt', 'pan2_nut'], 'Undo the ten bolts and two nuts of the lower pan.', back='Tighten the ten bolts and two nuts.', tool='10 mm socket', torque=(8, ''), src='RM917E 14-9, 14-15')
 step('oil', 'oil_pan_2', 'Drive the pan cutter through the sealant and take the lower pan off.', back='Clean both faces, lay a 4 to 5 mm bead of sealant in the groove, inside the bolt holes, and fit the pan within three minutes.', tool='Pan cutter', care='Do not bend the flange.', src='RM917E 14-9, 14-15')
 step('oil', ['strainer_bolt', 'strainer_nut'], 'Undo one bolt and two nuts of the strainer.', back='Tighten the bolt and the two nuts.', tool='10 mm socket', torque=(8, ''), src='RM917E 14-9, 14-15')
 step('oil', ['oil_strainer', 'strainer_gasket'], 'Lower the strainer out through the opening.', back='Fit the strainer with a new gasket.', src='RM917E 14-9, 14-15')

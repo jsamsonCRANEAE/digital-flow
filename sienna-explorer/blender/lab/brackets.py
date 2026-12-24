@@ -3,7 +3,7 @@
 Drawn in the frame F: the crankshaft is the origin, x points to the front of the van, y up, z along the crank toward the belts, so F is what Toyota's front views show, less the lean of the engine.
 No size of these pieces is printed. Outlines come from Toyota's pictures in RM915E (14-141, 14-151, 14-155, 14-156, 14-168, 17-12 to 17-19) where a piece is drawn square on, and are by eye where it is not; every note says which."""
 from acc_tools import *
-import alternator as AL, compressor as CO, ps_pump as PS
+import alternator as AL, compressor as CO, ps_pump as PS, timing as TI
 
 F = xf((-.107, -.067, .470), R=FY)
 Fi = np.linalg.inv(F)
@@ -30,12 +30,12 @@ ALT = into(AL.A, (0, 0, 0))[:2]
 PUMP, PP, PL = into(PS.S, (0, 0, 0))[:2], into(PS.S, (*PS.SLOT, 0))[:2], into(PS.S, (*PS.LOCK, 0))[:2]       # pump: shaft, pivot bolt, lock bolt
 COMP = into(CO.S, (0, 0, 0))[:2]
 EAR = {k: (*into(CO.S, (0, y, z))[1:], into(CO.S, (x0, 0, 0))[0], into(CO.S, (x1, 0, 0))[0]) for k, (y, z, x0, x1) in CO.EARS.items()}       # y, z and both faces of each ear of the compressor
-WIDE, SMALL = .4997, .4785                                       # middle of the two belts
+(RW, WIDE, NW), (RN, SMALL, NN) = TI.TRACKS['wide'], TI.TRACKS['narrow']          # tracks of the two belts on the crank pulley: radius over the ribs, middle along the shaft, number of grooves
 
 # ---- belts ----
 
 
-def loop(circles, step_=7.):
+def loop(circles, step_=4.):
     """Line of a belt round pulleys given in order against the clock: points, outward normals, length."""
     n = len(circles)
     c = [np.array(q, float) for q in circles]
@@ -57,7 +57,7 @@ def ribbed(circles, z, n, p=.00356):
     P, N, _ = loop(circles)
     w = n * p / 2
     ribs = [q for i in range(n) for q in ((-w + i * p + .0004, .0004), (-w + (i + .5) * p - .00035, -.0016), (-w + (i + .5) * p + .00035, -.0016), (-w + (i + 1) * p - .0004, .0004))]
-    prof = ribs + [(w + .0002, .0010), (w + .0002, .0024), (w - .0004, .0028), (-w + .0004, .0028), (-w - .0002, .0024), (-w - .0002, .0010)]
+    prof = ribs + [(w - .0003, .0010), (w - .0003, .0024), (w - .0009, .0028), (-w + .0009, .0028), (-w + .0003, .0024), (-w + .0003, .0010)]
     k = len(prof)
     v = np.array([(*(q + m * h), z + s) for q, m in zip(P, N) for s, h in prof])
     f = []
@@ -69,11 +69,11 @@ def ribbed(circles, z, n, p=.00356):
     return m if m.volume() > 0 else solid(v, np.array(f)[:, ::-1])
 
 
-GEN = [(0, 0, .0769), (*COMP, .0575), (*ALT, .0281)]
-STE = [(0, 0, .0694), (*PUMP, .0525)]
+GEN = [(0, 0, RW), (*COMP, .0575), (*ALT, .0281)]
+STE = [(0, 0, RN), (*PUMP, .0525)]
 PULL = 'crank_pulley alt_pulley ac_rotor'
-L('br_belt_gen', 'Alternator and compressor belt', a, (ribbed(GEN, WIDE, 6), 'belt'), F, out=mv(0, 0, .30), fits=PULL, flex=PULL, src='der', fn='Runs from the crankshaft round the compressor and the alternator.', note='Six ribs, 3.56 mm apart, the standard spacing of this kind of belt. It is %.0f mm long on the line of the pulley crests, as the three pulleys stand on RM915E 14-141. Shops list a 1036 mm belt for the Camry, Avalon and Solara with this engine; that is not proven for the Sienna and was not used to place anything.' % (loop(GEN)[2] * 1000))
-L('br_belt_ps', 'Power steering belt', a, (ribbed(STE, SMALL, 4), 'belt'), F, out=mv(0, 0, .22), fits='crank_pulley ps_pulley', flex='crank_pulley ps_pulley', src='der', fn='Runs from the crankshaft to the power steering pump.', note='Four ribs, 3.56 mm apart. %.0f mm long on the line of the pulley crests.' % (loop(STE)[2] * 1000))
+L('br_belt_gen', 'Alternator and compressor belt', a, (ribbed(GEN, WIDE, NW), 'belt'), F, out=mv(0, 0, .30), fits=PULL, flex=PULL, src='der', fn='Runs from the crankshaft round the compressor and the alternator.', note='Six ribs, 3.56 mm apart, the standard spacing of this kind of belt. It is %.0f mm long on the line of the pulley crests, as the three pulleys stand on RM915E 14-141. Shops list a 1036 mm belt for the Camry, Avalon and Solara with this engine; that is not proven for the Sienna and was not used to place anything.' % (loop(GEN)[2] * 1000))
+L('br_belt_ps', 'Power steering belt', a, (ribbed(STE, SMALL, NN), 'belt'), F, out=mv(0, 0, .22), fits='crank_pulley ps_pulley', flex='crank_pulley ps_pulley', src='der', fn='Runs from the crankshaft to the power steering pump.', note='Four ribs, 3.56 mm apart. %.0f mm long on the line of the pulley crests; shops list 880 mm for this belt.' % (loop(STE)[2] * 1000))
 
 # ---- alternator: bracket No. 1, the pivot, bracket No. 2 ----
 B1 = .4321                                                       # where the nuts of bracket No. 1 sit
@@ -88,9 +88,24 @@ L('br_gen_1', 'Alternator bracket No. 1', a, one, F, out=0, fits='block stud_m10
 m10 = hexnut(.010, h=.0098, n=20)
 L('br_gen_1_nut', 'Bracket nut', a, (hexnut(.010, h=.0080, n=20), 'steel'), [at((*p, B1), x=polar(1, 180, 0)) for p in (S1, S2, S3)], out=.050, thread=(.010, .00125, .0065), fits='stud_m10 br_gen_1', book='brackets/gen_bracket_1_nut', fn='Three nuts hold bracket No. 1.', note='Torque from Toyota, RM915E 14-155. Count from the three bosses and the three studs of the block.')
 P2 = .4640                                                       # front face of the alternator's front ear
-two = plate(soft(fillet(merge(CS.batch_hull([disc(.0095, M8S[0], 32), disc(.0125, PA + V(-.030, -.0030), 32)]), CS.batch_hull([disc(.0140, PA, 40), disc(.0125, PA + V(-.030, -.0030), 32)])), .010), .0015) - disc(.0046, M8S[0], 28) - CS.batch_hull([disc(.0054, PA, 28), disc(.0054, PA + V(.02, -.0060), 28)]), P2, P2 + .0040, .0005, 2)
-lip = place(rbox((0, 0, 0), (.0300, .0030, .0140), .0010, 6), (*(PA + V(-.030, .0098)), P2 + .0070), rot('z', 9.2))
-L('br_gen_2', 'Alternator bracket No. 2', a, (two + lip, 'dark_steel'), F, out=mv(0, .030, .070), fits='br_mount_upper stud_m8_front alt_frame_front', book='brackets/gen_bracket_2', fn='A flat brace from the front ear of the alternator to a stud of the block. Its forked end slips behind the head of the pivot bolt.', note='A bent plate with a hole, a fork and a turned-up edge, as on RM915E 14-151. Its length comes from the stud and the ear; width and thickness by eye.')
+# Dots of the front view on RM915E 14-141 (A62387), laid on the two holes; `up2` is upright in the car on that picture.
+d2 = complex(*(PA - M8S[0])) / complex(108.9, 53.7)
+A87 = lambda *q: [PA + V((w := d2 * complex(x / 6 - 149.17, 78.83 - y / 6)).real, w.imag) for x, y in q]
+up2 = core.unit(A87((895, 373))[0] - PA)
+fold = np.array(A87((120, 730), (290, 636), (500, 535), (540, 508), (558, 470), (572, 420), (596, 375), (640, 352), (740, 350), (992, 350)))
+fold = np.vstack([fold[:2], catmull([(*q, 0) for q in fold[2:8]], 6)[:, :2], fold[8:]])                      # upper edge: slope, S-curve, level part 49 mm long and 17 mm above the bolt
+low2 = A87((992, 380), (1006, 440), (1003, 500), (980, 545), (940, 575), (895, 583), (820, 583), (740, 603), (590, 672), (440, 752), (350, 835), (300, 878), (245, 892), (190, 870), (160, 820))
+T2, TAB2 = .0040, .0285                                          # thickness, and how far the level part stands out toward the belts
+sheet = lambda q: outline(np.vstack([q, (q - T2 * np.column_stack([-(e := np.gradient(q, axis=0))[:, 1], e[:, 0]]) / np.linalg.norm(e, axis=1)[:, None])[::-1]]))
+lev = np.array(A87((650, 350), (992, 350)))                      # the level part from the end of its curve on
+N2 = PA + up2 * (up2 @ (fold[-1] - PA) - T2) - .0231 * V(up2[1], -up2[0])      # middle of the hole in the level part, on its lower side
+two = plate(soft(outline(np.vstack([fold, low2])), .0015) - disc(.0046, M8S[0], 28) - CS.batch_hull([disc(.0054, PA, 28), disc(.0054, PA + V(.02, -.0060), 28)]), P2, P2 + T2, .0005, 2)
+two += plate(sheet(fold), P2, P2 + .0095, .0005, 2) + plate(sheet(lev), P2, P2 + TAB2, .0005, 2)
+z2 = P2 + T2 + .0132
+two += M.hull_points([(x, *q) for x, e in ((.1000, .0030), (.1050, 0), (.1330, 0), (.1380, .0030)) for q in ((.1565 + e, .4675), (.1625, .4675), (.1625, .4722 - e))])          # keeps the bend as thick as the sheet there
+two -= ext(outline([(.1588, .4634), (.1616, .4678), (.1700, .4678), (.1700, .4600), (.1588, .4600)]), .1050, .1330, 'yz') + ext(outline([(.1838, .4634), (.1885, .4679), (.1885, .4600), (.1838, .4600)]), .1540, .1730, 'yz')          # bevels behind the upper edge, where the timing cover comes close
+two -= cyl((*(N2 - up2 * .01), z2), (*(N2 + up2 * .01), z2), .0066, n=32)
+L('br_gen_2', 'Alternator bracket No. 2', a, [(two, 'dark_steel'), (put(hexnut(.012, af=.017, h=.0105, n=24), xf((*N2, z2), z=(*-up2, 0))), 'steel')], F, out=mv(0, .030, .070), fits='br_mount_upper stud_m8_front alt_frame_front', book='brackets/gen_bracket_2', fn='A flat brace from the front ear of the alternator to a stud of the block. Its forked end slips behind the head of the pivot bolt.', note='Outline, folded upper edge and the hole in its level part are measured on Toyota’s front view, RM915E 14-141, good to about 2 mm: the fold is level in the car, 49 mm long and 17 mm above the pivot bolt. The fork and the hole are drawn on 14-151. The nut under the fold is drawn on 14-141 with nothing in it; no page says what is screwed in. On 14-156 the strap of engine mounting stay No. 2 is bolted down close beside the alternator, so it is probably that; the stay is not modeled here. Thickness, thread of the nut and how far the fold stands out are by eye.')
 L('br_gen_2_nut', 'Bracket No. 2 nut', a, (hexnut(.008, h=.0080, n=18), 'steel'), at((*M8S[0], P2 + .0040), x=polar(1, -60, 0)), out=.110, thread=(.008, .00125, .0065), fits='stud_m8_front br_gen_2', book='brackets/gen_bracket_2_nut', fn='Holds bracket No. 2 on its stud.', note='Torque from Toyota.')
 L('br_gen_washer', 'Pivot washer', a, (washer(.0054, .0125, .0030), 'steel'), at((*PA, P2 + .0040)), out=.110, fits='br_gen_2 br_gen_bolt_a', book='brackets/gen_washer', fn='Thick washer under the head of the pivot bolt.', note='Shown on RM915E 14-151. Size by eye.')
 L('br_gen_bolt_a', 'Alternator pivot bolt', a, (screwbolt(.010, .0970, threaded=.0260, n=20), 'steel'), at((*PA, P2 + .0070), x=polar(1, 60, 0)), out=.190, thread=(.010, .00125, .0110), fits='alt_bush br_gen_1 br_gen_2 alt_frame_front alt_frame_rear', src='der', book='brackets/gen_bolt_a', fn='The alternator swings about it while the belt is set.', note='Torque from Toyota: 58 N·m on RM915E 14-141 and 03-19; the picture on 14-151 prints 56. Its length, 97 mm, is what the ears and the bracket call for. Thread by eye.')
@@ -102,6 +117,7 @@ R_ = lambda *q: A62(*[(x / 2 + 880, y / 2 + 300) for x, y in q])
 edge = L_((380, 140), (355, 200), (325, 330), (300, 365), (240, 390), (212, 440), (210, 500)) + [V(.1155, .1010), V(.1120, .0915), V(.1125, .0840), V(.1165, .0772)] + L_((820, 895), (1300, 966)) + R_((440, 850), (835, 880), (893, 855), (915, 795), (900, 740), (868, 690), (860, 640), (880, 580), (930, 520), (820, 395), (745, 520), (605, 655), (520, 680), (420, 665)) + L_((1400, 670), (1130, 520), (690, 245), (650, 215), (560, 150), (520, 115), (465, 105))
 field = L_((670, 330), (1080, 590), (1530, 800), (1600, 870), (1590, 940), (1520, 970), (620, 765), (540, 700), (415, 490))
 window = L_((725, 480), (790, 510), (1165, 740), (1165, 780), (1130, 795), (1000, 790), (680, 705), (625, 650), (625, 610), (675, 500))
+weldnut = lambda d, p, h, q, n: put(core.zeroed(hexnut(d, h=h, flange=False, n=n), d, p), core.in_step(xf(q, z=(0, 0, -1)), p, F))          # nut under a sheet, its thread in step
 END_B, BOLT_C = R_((829, 793))[0], V(.1246, .1136)               # end bolt and small bolt
 RL, now = np.linalg.norm(LB - PA), math.degrees(math.atan2(*(LB - PA)[::-1]))
 SLOW, FAST = now - 6.0, now + 8.0                                # ends of the slot, in degrees round the pivot; the drawn setting is `now`
@@ -117,7 +133,7 @@ flat = plate(soft(fillet(outline(edge), .004), .002) - merge(slot, disc(.0054, S
 RT = np.column_stack([np.append(u_, 0), np.append(n_, 0), (0, 0, 1)])                                       # x along the screw, y to the left of it
 bent = place(rbox((0, 0, .0135), (.0040, .0270, .0270), .0018, 12), (*TAB, BAR), RT)
 flat = flat + bent - cyl((*(head_ - u_ * .01), ON), (*(head_ + u_ * .01), ON), .0048, n=28)
-L('br_bar', 'Alternator adjusting bar', a, [(flat, 'dark_steel'), (place(hexnut(.006, h=.0055, flange=False, n=14), (*BOLT_C, BAR), rot('x', 180)), 'steel')], F, out=mv(.010, 0, .100), src='der', fits='br_gen_1_nut alt_frame_front stud_m10 br_link', book='brackets/adjusting_bar', fn='The lower ear of the alternator slides along its curved slot. A screw at its bent end pulls the belt tight.', note='Outline, window, sunk field, bent end and holes are measured on Toyota’s front view (RM915E 14-141), good to about 3 mm; the edge beside the lower nut is moved out 3 mm so that the nut sits on metal. The slot is hidden there: it is an arc round the pivot bolt, and its length, %.0f mm, is by eye. Thickness by eye.' % (math.radians(FAST - SLOW) * RL * 1000))
+L('br_bar', 'Alternator adjusting bar', a, [(flat, 'dark_steel'), (weldnut(.006, .001, .0055, (*BOLT_C, BAR), 14), 'steel')], F, out=mv(.010, 0, .100), src='der', fits='br_gen_1_nut alt_frame_front stud_m10 br_link', book='brackets/adjusting_bar', fn='The lower ear of the alternator slides along its curved slot. A screw at its bent end pulls the belt tight.', note='Outline, window, sunk field, bent end and holes are measured on Toyota’s front view (RM915E 14-141), good to about 3 mm; the edge beside the lower nut is moved out 3 mm so that the nut sits on metal. The slot is hidden there: it is an arc round the pivot bolt, and its length, %.0f mm, is by eye. Thickness by eye.' % (math.radians(FAST - SLOW) * RL * 1000))
 L('br_bar_nut', 'Adjusting bar nut', a, (m10, 'steel'), [at((*p, BAR + THK), x=polar(1, 90, 0)) for p in (S2, S3)], out=.150, thread=(.010, .00125, .0080), fits='stud_m10 br_bar', book='brackets/adjusting_bar_nut', fn='Two nuts hold the wide end of the bar.', note='Count and torque from Toyota, RM915E 14-168.')
 L('br_bar_bolt_c', 'Bar bolt C', a, (screwbolt(.006, .0130, n=14), 'steel'), at((*BOLT_C, BAR + THK)), out=.150, thread=(.006, .001, .0055), fits='br_bar', book='brackets/adjusting_bar_bolt_c', fn='Small bolt that holds the wiring clamp on the bar. The clamp belongs to the wiring and is not shown.', note='Place and torque from Toyota, RM915E 14-151 and 14-168.')
 L('br_bar_bolt_b', 'Bar bolt B', a, (screwbolt(.008, .0170, threaded=.0140, n=18), 'steel'), at((*END_B, BAR + THK)), out=.150, thread=(.008, .00125, .0060), fits='br_bar br_link', book='brackets/adjusting_bar_bolt_b', fn='Joins the front end of the bar to the bar bracket on the compressor.', note='Place and torque from Toyota, RM915E 14-141 and 14-168.')
@@ -131,21 +147,33 @@ L('br_gen_bolt_b_washer', 'Lock bolt washer', a, (washer(.0043, .0088, .0020), '
 # ---- compressor bracket ----
 FT = {k: EAR[k][2] for k in EAR}                                  # face of the bracket at each ear
 HOLES = (V(.0690, .3890), .1500), (V(.0710, .3465), .1360)       # its two bolts in the block: y, z and the face
-shape = [(.1600, .0880), (.1605, .0480), (.1590, .0300), (.1580, .0130), (.1525, 0.), (.1470, -.0150), (.1452, -.0264), (.1470, -.0400), (.1525, -.0550), (.1575, -.0660), (.1583, -.0720), (.1583, -.0946), (.1435, -.0946), (.1425, -.0700), (.1385, -.0520), (.1372, -.0264), (.1385, -.0050), (.1430, .0150), (.1450, .0450), (.1450, .0880)]
-shape = [tuple(q[:2]) for side in (shape[:11], shape[12:]) for q in catmull([(*q, 0) for q in side], 6)]
-legs = [splate(shape, *q, 'xy', .0016) for q in ((.3385, .3625), (.4168, .4393))]
-rail = lambda y, h, x0, x1: sbox(((x0 + x1) / 2, y, .3885), (x1 - x0, h, .1000), .002)
-g = join(legs, sbox((.1555, .0670, .4040), (.0110, .0420, .0690), .003), sbox((.1430, .0670, .3525), (.0135, .0420, .0290), .003), rail(.0060, .0120, .1475, .1560), rail(-.0855, .0170, .1440, .1560), rail(.0420, .0080, .1520, .1600),
-         [SX(EAR[k][0], EAR[k][1], FT[k] - .0200, FT[k] + .0012, .0108) for k in ('top_front', 'top_rear')], [sbox((FT[k] - .0070, EAR[k][0] + .0010, EAR[k][1]), (.0160, .0180, .0200), .002) for k in ('low_front', 'low_rear')], k=.0032)
-g = cut(g, SZ((.1353, 0), .39, .4245, .0088), [splate([(.1300, -.0705), (.1425, -.0828), (.1555, -.0925), (.1640, -.0943), (.1640, -.1000), (.1300, -.1000)], *q, 'xy', .0008) for q in ((.3300, .3522), (.4105, .4240))])      # room for a bolt of the oil pump and for two bosses of the oil pan
-cuts = [box((x - .0100, .0660, z), (.0200, .0480, w)) for x, z, w in ((.1500, .3947, .0645), (.1360, .3455, .0340))]
+zf, zr = EAR['top_front'][1], EAR['top_rear'][1]
+slab = lambda q, z0, z1, r=.0014: splate(q, z0, z1, 'xy', r)       # side view of the bracket, z0 to z1 along the crank
+face_ = catmull([(*q, 0) for q in ((.1600, .0300), (.1580, .0130), (.1525, 0.), (.1470, -.0150), (.1452, -.0264), (.1470, -.0400), (.1525, -.0550), (.1545, -.0640), (.1545, -.0946))], 5)[:, :2]      # toward the compressor, 2.5 mm off its body
+back_y = catmull([(*q, 0) for q in ((.1472, -.0946), (.1465, -.0700), (.1430, -.0570), (.1385, -.0450), (.1372, -.0264), (.1385, -.0050), (.1430, .0150), (.1440, .0300))], 5)[:, :2]
+full, sheet_ = np.vstack([face_, back_y]), np.vstack([face_ - V(.0036, 0) * np.clip((face_[:, 1:] + .0750) / .0080, 0, 1), back_y])        # the ribs reach out to `full`, the shell between them does not
+part = lambda y0, y1: [tuple(q) for q in (outline(full) ^ CS([np.array([(.1, y0), (.2, y0), (.2, y1), (.1, y1)])])).to_polygons()[0]]
+LEFT, RIGHT, WAIST = .4393, .3335, .3440                           # edges of the casting: belt end, gearbox end above and below the lugs. The belt end lies close behind the adjusting bar
+shoulder = [(.0100, WAIST), (.0230, RIGHT), (.0700, RIGHT), (.0800, .3353), (.0862, .3405), (.0880, .3490), (.0880, .4210), (.0868, .4295), (.0828, .4356), (.0760, LEFT), (.0100, LEFT)]
+rim = lambda t: [(y - t if y > .08 else y, min(max(z, RIGHT + t), LEFT - t)) for y, z in shoulder if y > .06]
+g = join(slab(sheet_, WAIST, LEFT), [slab(full, *q) for q in ((WAIST, .3482), (.3700, .3768), (.4160, .4192), (.4342, LEFT))], [slab(part(*q), WAIST, LEFT) for q in ((-.0085, .0300), (-.0560, -.0460))], slab(part(-.0380, -.0335), WAIST, .3740), slab(part(-.0190, 0.), .4030, .4225),
+         cut(join(splate(shoulder, .1500, .1570, 'yz', .0016), splate(shoulder, .1360, .1435, 'yz', .0016), slab([(.1360, .0605), (.1570, .0605), (.1570, .0880), (.1360, .0880)], .3630, .3690), k=.0020), sbox((.1430, .0400, .4060), (.0140, .1200, .0760), .0010), sbox((.1400, .0100, .3900), (.0090, .0600, .1200), .0010), sbox((.1400, .0460, .3630), (.0090, .0200, .0100), .0010), sbox((.1540, .0400, .3480), (.0190, .1200, .0310), .0010), k=.0015),
+         cut(splate(shoulder, .1440, .1600, 'yz', .0016), splate(rim(.0044) + [(.0200, LEFT - .0044), (.0200, RIGHT + .0044)], .10, .20, 'yz', .0010), k=.0010),
+         [slab([(.1440, .0100), (.1590, .0150), (.1600, .0560), (.1570, .0650), (.1500, .0650), (.1440, .0480)], *q, .0020) for q in ((RIGHT, zr + .0115), (zf - .0115, LEFT))],
+         splate([(.0320, .3600), (.0060, .3600), (.0060, .3960)], .1495, .1552, 'yz', .0015),
+         [SX(*p, x, x + .0112, .0102) for p, x in HOLES], [SX(EAR[k][0], EAR[k][1], FT[k] - .0200, FT[k] + .0012, .0108) for k in ('top_front', 'top_rear')], [sbox((FT[k] - .0070, EAR[k][0] + .0010, EAR[k][1]), (.0160, .0180, .0200), .002) for k in ('low_front', 'low_rear')], k=.0028)
+g = cut(g, SZ((.1353, 0), .39, .4245, .0088), [slab(q, *z, .0008) for q, *z in (([(.1300, -.0705), (.1425, -.0828), (.1555, -.0925), (.1640, -.0943), (.1640, -.1000), (.1300, -.1000)], .3300, .3522), ([(.1300, -.0705), (.1425, -.0828), (.1555, -.0925), (.1640, -.0943), (.1640, -.1000), (.1300, -.1000)], .4105, .4240),
+        ([(.1200, .0320), (.1472, .0320), (.1472, -.0060), (.1450, -.0090), (.1450, -.0660), (.1200, -.0660)], .3768, .3970), ([(.1200, .0320), (.1472, .0320), (.1472, -.0100), (.1440, -.0130), (.1200, -.0130)], .3950, .4215), ([(.1200, -.0160), (.1396, -.0190), (.1396, -.0380), (.1200, -.0420)], .3690, .3790))])      # room for a bolt of the oil pump, two bosses of the oil pan, the block and the oil pump
+hole_ = lambda q, r: ext(soft(outline(q), r), .12, .18, 'yz')
+window = hole_([(.0560, zr + .0125), (.0560, zf - .0125), (.0125, zf - .0125), (.0125, .3960), (.0320, .3635)], .0030)      # large opening under the two bolts; a gusset fills its lower corner
+vent = [box((.15, .0720, .4493), (.06, .0560, .0200)), window, hole_([(-.0105, .3785), (-.0105, .4025), (-.0455, .4025), (-.0455, .3785)], .0030)] + [hole_([(-.0490, z - w), (-.0490, z + w), (-.0690, z + w), (-.0690, z - w)], .0015) for z, w in ((EAR['low_rear'][1] + .0010, .0046), (EAR['low_front'][1] - .0030, .0046))]      # window in the middle, slots over the two lower threads
 face = [box((FT[k] + .0100, EAR[k][0], EAR[k][1]), (.0200, .024, .024)) for k in EAR] + [X(p[0], p[1], x + .0100, x + .04, .0100) for p, x in HOLES] + [box((.15, -.1000, .39), (.06, .0110, .12))]
-vent = [ext(soft(outline([(-.0550, z - .0050), (-.0550, z + .0050), (-.0690, z + .0050), (-.0690, z - .0050)]), .0015), .13, .17, 'yz') for z in (.3505, .4305)]
-seat = [put(tapped(.008, .0150, n=18), xf((FT[k], *EAR[k][:2]), z=(1, 0, 0))) for k in EAR]
-L('br_comp', 'Compressor bracket', a, faced(cast(g, .0011, .00004) - U(vent), 'alu_rough', cuts, face, [X(*p, .12, .18, .0044) for p, _ in HOLES], holes=seat, n=40000), F, out=mv(.020, -.090, 0), fits='block', book='brackets/comp_bracket_1', fn='Carries the compressor on the front of the block.', note='Its shape follows RM915E 14-155 and 17-14, drawn at an angle: a tall curved plate with a step between its two bolts, two windows, two round bosses above and two pads below. Place and the four threads follow from the block and the ears of the compressor. Thickness and windows by eye.')
+back = [box((x - .0100, .0660, z), (.0200, .0480, w)) for x, z, w in ((.1500, .4035, .0790), (.1360, .3455, .0340))]
+seat = [core.screwhole((FT[k], *EAR[k][:2]), (1, 0, 0), .008, .0150, W=F) for k in EAR]
+L('br_comp', 'Compressor bracket', a, faced(cast(g, .0011, .00004) - U(vent), 'alu_rough', back, face, [X(*p, .12, .18, .0044) for p, _ in HOLES], holes=seat, n=40000), F, out=mv(.020, -.090, 0), fits='block', book='brackets/comp_bracket_1', fn='Carries the compressor on the front of the block.', note='One closed casting, as on RM915E 14-155 and 17-14, both drawn at an angle: a plate with a rim round its two bolts and a step between them, a large opening below, then a curved shell with ribs, a window in the middle and a slot over each lower thread. The two bolts follow from the block, the four threads from the ears of the compressor. On Toyota’s pictures both bolts stand between the two upper bosses; here the one at the gearbox end stands 4 mm outside, because the compressor probably sits 12 to 20 mm too far toward the belts. Thickness, ribs and the size of the openings are read by eye.')
 L('br_comp_bolt', 'Compressor bracket bolt', a, (screwbolt(.008, .0260, threaded=.0180, n=18), 'steel'), [at((x + .0100, *p), z=(1, 0, 0)) for p, x in HOLES], out=mv(.080, -.090, 0), via=[mv(.060)], thread=(.008, .00125, .0150), fits='block br_comp', book='brackets/comp_bracket_1_bolt', fn='Two bolts hold the bracket to the block.', note='Count and place from RM915E 17-14, torque from 14-155.')
 HH = .0078
-long_ = U(screwbolt(.008, .0688, threaded=.0170, h=HH, grade=False, n=18), thread(.008, .00125, HH - .0004, HH + .0190, 18), cyl((0, 0, HH - .002), (0, 0, HH), .0034, n=18))
+long_ = U(core.zeroed(screwbolt(.008, .0688, threaded=.0170, h=HH, grade=False, n=18), .008, .00125), core.zeroed(thread(.008, .00125, HH - .0004, HH + .0190, 18), .008, .00125), cyl((0, 0, HH - .002), (0, 0, HH), .0034, n=18))
 L('br_comp_stud_bolt', 'Compressor bolt with stud', a, (long_, 'steel'), [at((EAR[k][3], *EAR[k][:2]), z=(1, 0, 0)) for k in ('top_front', 'top_rear')], out=mv(.140, -.090, 0), via=[mv(.110)], thread=(.008, .00125, .0140), fits='br_comp ac_front_cylinder ac_rear_housing', book='brackets/comp_bolt', src='der', fn='The two upper bolts of the compressor. A stud grows out of each head; the front one carries the bar bracket.', note='Drawn with a stud on RM915E 14-151 and 17-13. Length as the ears of the compressor call for.')
 low = screwbolt(.008, .0730, threaded=.0170, n=18)
 L('br_comp_low_bolt', 'Lower compressor bolt', a, (low, 'steel'), at((EAR['low_rear'][3], *EAR['low_rear'][:2]), z=(1, 0, 0)), out=mv(.140, -.090, 0), via=[mv(.110)], thread=(.008, .00125, .0120), fits='br_comp ac_rear_housing', book='brackets/comp_bolt', src='der', fn='Holds the lower rear ear of the compressor.', note='Place from RM915E 17-13. Length as the ear calls for.')
@@ -160,7 +188,7 @@ g = plate(soft(upper, .002) - disc(.0046, END_B, 28), ZP, BAR, .0004) + plate(so
 g += place(rbox((0, 0, 0), (.0330, .0032, .0082), .0010, 6), (.2665, -.0185, BAR + .0011))
 g += rbox((XT + .0015, .0245, tf[1] + .0016), (.0030, .0290, .0166), .0012, 8) + rbox((XL + .0015, -.0835, lf[1] + .0015), (.0030, .0225, .0215), .0012, 8)
 g -= U(X(*tf[:2], XT - .01, XT + .01, .0046), X(*lf[:2], XL - .01, XL + .01, .0046), Z((.2800, -.0060), .42, .45, .0040), box((XT - .0200, 0, .43), (.0400, .2, .1)) ^ box((XT, .03, .43), (.09, .0410, .1)))
-L('br_link', 'Adjusting bar bracket', a, [(g, 'dark_steel'), (place(hexnut(.008, h=.0065, flange=False, n=18), (*END_B, ZP), rot('x', 180)), 'steel')], F, out=mv(.190, -.090, 0), fits='br_bar br_comp_stud_bolt ac_front_cylinder', src='der', book='brackets/adj_bar_bracket', fn='Ties the front end of the adjusting bar to the compressor, so the bar cannot shake.', note='A folded plate on two bolts of the compressor with a welded nut for the bar and one more hole, as on RM915E 17-12 and 14-168. Its three holes follow from what it joins; outline and folds by eye.')
+L('br_link', 'Adjusting bar bracket', a, [(g, 'dark_steel'), (weldnut(.008, .00125, .0065, (*END_B, ZP), 18), 'steel')], F, out=mv(.190, -.090, 0), fits='br_bar br_comp_stud_bolt ac_front_cylinder', src='der', book='brackets/adj_bar_bracket', fn='Ties the front end of the adjusting bar to the compressor, so the bar cannot shake.', note='A folded plate on two bolts of the compressor with a welded nut for the bar and one more hole, as on RM915E 17-12 and 14-168. Its three holes follow from what it joins; outline and folds by eye.')
 L('br_link_nut', 'Bar bracket nut', a, (hexnut(.008, h=.0075, n=18), 'steel'), at((XT + .0030, *tf[:2]), z=(1, 0, 0)), out=mv(.240, -.090, 0), via=[mv(.060)], thread=(.008, .00125, .0060), fits='br_comp_stud_bolt br_link', book='brackets/adj_bar_bracket_nut', fn='Holds the bar bracket on the stud of the front compressor bolt.', note='Torque from Toyota, RM915E 14-168.')
 L('br_link_bolt', 'Bar bracket bolt', a, (screwbolt(.008, .0760, threaded=.0170, n=18), 'steel'), at((XL + .0030, *lf[:2]), z=(1, 0, 0)), out=mv(.250, -.090, 0), via=[mv(.110)], thread=(.008, .00125, .0120), fits='br_comp br_link ac_front_cylinder', src='der', book='brackets/adj_bar_bracket_bolt', fn='Goes through the bar bracket and the lower front ear of the compressor into the compressor bracket.', note='Place and torque from Toyota, RM915E 14-168.')
 
@@ -204,45 +232,56 @@ L('br_pump_bolt_b', 'Pump lock bolt', a, (screwbolt(.010, .0155, threaded=.0140,
 SB_, A1, A2, A3 = V(-.0993, .0371), V(-.1291, .0399), V(-.1280, .0055), V(-.1270, -.0514)                    # stud and three holes of the block
 MT = .4185                                                       # where the heads sit
 MU, MW = V(math.cos(math.radians(LEAN)), -math.sin(math.radians(LEAN))), V(math.sin(math.radians(LEAN)), math.cos(math.radians(LEAN)))      # level and upright in the car
-M0, MZ = V(-.1340, -.0325), .4850                                # stud of the rubber mount
+M0, MZ, MT3 = V(-.1190, -.0385), .5105, .4585                   # stud of the rubber mount, in front of the steering belt; where the head of the lowest bolt sits
 MR = np.column_stack([np.append(MU, 0), (0, 0, -1), np.append(MW, 0)])                                       # x level, z upright
 RM = xf((*M0, MZ), R=MR)
 tilt = np.column_stack([np.append(MU, 0), np.append(MW, 0), (0, 0, 1)])
 base = [(-.0850, .0480), (-.0850, .0300), (-.1000, .0100), (-.1000, -.0400), (-.1080, -.0600), (-.1240, -.0645), (-.1340, -.0635), (-.1392, -.0540), (-.1388, -.0200), (-.1402, .0050), (-.1455, .0190), (-.1640, .0370), (-.1630, .0460), (-.1560, .0500), (-.1240, .0500), (-.0960, .0490)]
 OILP = [(-.0890, .0700), (-.0862, .0375), (-.0990, .0310), (-.1042, .0165), (-.1093, .0095), (-.1107, .0030), (-.1101, -.0015), (-.1071, -.0085), (-.1071, -.0330), (-.1087, -.0368), (-.1132, -.0415), (-.1147, -.0525), (-.1165, -.0580), (-.1220, -.0610), (-.1280, -.0650), (-.1280, -.0750), (-.0500, -.0750), (-.0500, .0700)]      # edge of the oil pump next to it, 1.5 mm off
 TH, SF = .0150, .0045                                            # thickness of the shelf; the floor its nut sits on
-g = join(splate(base, FACE - .0030, MT - .0020, 'xy', .0018), [SZ(p, FACE - .0030, MT + .0012, .0125) for p in (SB_, A1, A2, A3)], SZ(FOOT, .4040, EYEZ + .0012, .0110), splate([(-.1600, .0360), (-.1482, .0170), (-.1487, -.0200), (-.1412, -.0200), (-.1412, .0170), (-.1475, .0400)], .4030, .4640, 'xy', .0025),
-         sbox((-.0015, 0, (.4000 + MZ + .0150) / 2), (.0570, TH, MZ + .0150 - .4000), .0025).at((*M0, 0), tilt), splate([(-.1475, -.0330), (-.1400, -.0330), (-.1375, -.0520), (-.1425, -.0560)], .4030, .4350, 'xy', .0020), k=.0045)
-g = cut(g, splate(OILP, .38, .4160, 'xy', .0008), splate([p for p in OILP if p[1] < .02] + [(-.05, .0195)], .41, .4210, 'xy', .0015), SZ((-.1322, .0622), .38, .43, .0128))
-lm = faced(cast(g, .0010, .00003), 'iron', box((-.13, 0, FACE - .0100), (.12, .16, .0200)), [Z(p, MT, MT + .03, .0119, 40) for p in (SB_, A1, A2, A3)], Z(FOOT, EYEZ, EYEZ + .02, .0130, 40),
-           place(Z((0, 0), SF, .04, .0140, 44), (*M0, MZ), MR), place(Z((0, 0), -.04, -TH / 2, .0160, 44), (*M0, MZ), MR), place(Z((0, 0), -.02, .02, .0066, 32), (*M0, MZ), MR), [Z(p, .39, .43, .0054) for p in (SB_, A1, A2, A3)], holes=[put(tapped(.010, .0230, n=20), xf((*FOOT, EYEZ)))], n=40000)
+run = V(*PUMP) / math.hypot(*PUMP)                               # lower run of the steering belt: from the crankshaft to the pump, and the way its back faces
+nb = rot('z', 90 - math.degrees(math.asin((STE[0][2] - STE[1][2]) / math.hypot(*PUMP))))[:2, :2] @ run
+under = lambda gap: [nb * (STE[0][2] + .0028 + gap), PUMP + nb * (STE[1][2] + .0028 + gap)]      # a line that far below the back of the belt
+free = under(.0116) + [q - nb * .05 for q in under(.0116)[::-1]]      # what the shelf leaves open below the belt
+tilted = lambda q: q.at((*M0, 0), tilt)
+shelf = cut(splate([(-.0390, .4030), (-.0390, .4330), (-.0215, .5180), (-.0150, .5257), (.0125, .5257), (.0190, .5190), (.0215, .4700), (.0230, .4250), (.0230, .4030)], -TH / 2, .0205, 'xz', .0025),
+            splate([(TH / 2, .4640), (.0215, .4270), (.0400, .4270), (.0400, .5500), (TH / 2, .5500)], -.06, .05, 'yz', .0010), k=.0030)
+g = join(splate(base, FACE - .0030, MT - .0020, 'xy', .0018), [SZ(p, FACE - .0030, MT + .0012, .0125) for p in (SB_, A1, A2)], SZ(A3, FACE - .0030, MT3 + .0012, .0125), SZ(FOOT, .4040, EYEZ + .0012, .0110), splate([(-.1600, .0360), (-.1482, .0170), (-.1487, -.0290), (-.1412, -.0290), (-.1412, .0170), (-.1475, .0400)], .4030, .4640, 'xy', .0025),
+         splate([(-.1165, .0230), (-.1118, .0230), (-.1118, -.0500), (-.1165, -.0500)], .4080, .4310, 'xy', .0015), splate([(-.1165, .0225), (-.0930, .0250), (-.0930, -.0300), (-.0985, -.0525), (-.1165, -.0560)], .4250, .4315, 'xy', .0018),
+         cut(tilted(shelf), splate(free, SMALL - .0125, SMALL + .0130, 'xy', .0015), k=.0030), splate([(-.1475, -.0330), (-.1400, -.0330), (-.1375, -.0520), (-.1425, -.0560)], .4030, .4350, 'xy', .0020), k=.0045)
+g = cut(g, splate(OILP, .38, .4160, 'xy', .0008), splate([p for p in OILP if p[1] < .02] + [(-.05, .0195)], .41, .4240, 'xy', .0010), sbox((-.1100, -.0708, .4000), (.0560, .0200, .0340), .0010), SZ((-.1322, .0622), .38, .43, .0128), SZ(A3, MT3 + .0040, .56, .0112))
+lm = faced(cast(g, .0010, .00003), 'iron', box((-.13, 0, FACE - .0100), (.12, .16, .0200)), [Z(p, z, z + d, .0119, 40) for p, z, d in ((SB_, MT, .0070), (A1, MT, .03), (A2, MT, .03), (A3, MT3, .0060))], Z(FOOT, EYEZ, EYEZ + .02, .0130, 40),
+           place(Z((0, 0), SF, .04, .0140, 44), (*M0, MZ), MR), place(Z((0, 0), -.04, -TH / 2, .0160, 44), (*M0, MZ), MR), place(Z((0, 0), -.02, .02, .0066, 32), (*M0, MZ), MR), [Z(p, .39, .47, .0054) for p in (SB_, A1, A2, A3)], holes=[core.screwhole((*FOOT, EYEZ), (0, 0, 1), .010, .0230, W=F)], n=40000)
 SL = 'RM915E 17-19'
-L('br_mount_lower', 'Lower engine mount bracket', a, lm, F, out=mv(0, -.060, .080), via=[mv(0, 0, .045)], fits='block br_mount_lower_stud', book='brackets/mount_bracket_lower', fn='Carries this end of the engine: its shelf rests on the rubber mount.', note='Upright plate, shelf with one big hole and a long boss at the upper corner, as on ' + SL + ', drawn at an angle. Its four holes in the block and the place of the shelf over the rubber mount follow from the block; the shelf is level when the engine leans 16 degrees. Thickness, height of the boss and ribs by eye.')
-L('br_mount_lower_bolt', 'Lower mount bolt A', a, (screwbolt(.010, .0355, threaded=.0230, n=20), 'steel'), [at((*p, MT)) for p in (A1, A2, A3)], out=.080, thread=(.010, .00125, .0160), fits='block br_mount_lower', book='brackets/mount_lower_bolt_a', fn='Three bolts hold the bracket to the block.', note='Count and torque from Toyota, ' + SL + '. Length by eye.')
-L('br_mount_lower_stud', 'Lower mount stud', a, (stud(.010, .0160, MT - FACE - .0005, .0130, n=20), 'steel'), at((*SB_, FACE)), out=.120, thread=(.010, .00125, .0160), fits='block br_mount_lower', book='brackets/mount_lower_nut_b', fn='Stays in the block; nut B goes on it.', note='Nut B on ' + SL + ' turns on a stud end, so there is a stud here; its length is by eye. The page of the block studs, RM917E 14-61, does not mark one in this hole.')
+L('br_mount_lower', 'Lower engine mount bracket', a, lm, F, out=mv(0, -.060, .080), via=[mv(0, 0, .045)], fits='block br_mount_lower_stud', book='brackets/mount_bracket_lower', fn='Carries this end of the engine: its shelf rests on the rubber mount.', note='Plate, shelf with one big hole and a long boss at the upper corner, as on ' + SL + ' and, off the engine, on RM1087E 14-23. Its four holes follow from the block. Read from ' + SL + ', good to about 6 mm: the right edge of the plate, which runs straight down from nut B, the hole 9 mm nearer the crankshaft than the line of the three bolts, and the head of the lowest bolt, about 40 mm in front of the others. The hole lies in front of the steering belt, which passes over the shelf with 10 mm of air. The shelf is level when the engine leans 16 degrees. Thickness and ribs by eye.')
+L('br_mount_lower_bolt', 'Lower mount bolt A', a, (screwbolt(.010, .0355, threaded=.0230, n=20), 'steel'), [at((*p, MT)) for p in (A1, A2)], out=.080, thread=(.010, .00125, .0160), fits='block br_mount_lower', book='brackets/mount_lower_bolt_a', fn='The two short ones of the three bolts that hold the bracket to the block.', note='Count and torque from Toyota, ' + SL + '. Length by eye.')
+L('br_mount_lower_bolt_long', 'Lower mount bolt A, long', a, (screwbolt(.010, .0355 + MT3 - MT, threaded=.0260, n=20), 'steel'), at((*A3, MT3)), out=.110, thread=(.010, .00125, .0160), fits='block br_mount_lower', book='brackets/mount_lower_bolt_a', fn='The lowest of the three bolts. It passes through a long boss under the shelf.', note='Torque from Toyota, ' + SL + '. RM1087E 14-23 draws one of the three about two and a half times as long as the others. How far its head stands out is read from ' + SL + ', good to about 10 mm.')
+L('br_mount_lower_stud', 'Lower mount stud', a, (stud(.010, .0160, MT - FACE - .0005, .0135, n=20), 'steel'), at((*SB_, FACE)), out=.120, thread=(.010, .00125, .0160), fits='block br_mount_lower', book='brackets/mount_lower_nut_b', fn='Stays in the block; nut B goes on it.', note='Nut B on ' + SL + ' turns on a stud end, so there is a stud here; its length is by eye. The page of the block studs, RM917E 14-61, does not mark one in this hole.')
 L('br_mount_lower_nut', 'Lower mount nut B', a, (m10, 'steel'), at((*SB_, MT)), out=.080, thread=(.010, .00125, .0080), fits='br_mount_lower_stud br_mount_lower', book='brackets/mount_lower_nut_b', fn='The fourth fastening, on a stud of the block.', note='Torque from Toyota, ' + SL + '.')
 L('br_mount_lower_bolt_c', 'Lower mount bolt C', a, (screwbolt(.010, .0230, threaded=.0190, n=20), 'steel'), at((*FOOT, EYEZ + PT)), out=.140, thread=(.010, .00125, .0190), fits='br_mount_lower br_pump_plate', book='brackets/mount_lower_bolt_c', fn='Goes into the upper corner of the lower mount bracket. Here it also holds the foot of the slotted plate.', note='Torque from Toyota, ' + SL + '. The tables on RM915E 03-24 and RM1087E 03-20 name what it joins: the engine mounting bracket and the PS pump bracket, our slotted plate. Length and thread by eye.')
 
 # ---- rubber mount, drawn in its own frame: z is upright in the car, 0 the middle of the stud's hole ----
 DR = .0370
 can = turn([(0, -.0610), (.0120, -.0610), (.0120, -TH / 2 - .0015), (.0145, -TH / 2 - .0010), (.0145, -TH / 2), (0, -TH / 2)], n=64) + turn([(0, -.0600), (.0300, -.0600), (.0355, -.0610), (DR, -.0640), (DR, -.0790), (.0348, -.0790), (.0348, -.0650), (.0340, -.0632), (0, -.0632)][::-1], n=96)
-stud12 = thread(.012, .00125, -.0140, SF + .0140, 24)
+stud12 = put(core.zeroed(thread(.012, .00125, -.0140, SF + .0132, 24), .012, .00125), core.in_step(np.eye(4), .00125, F @ RM))
 low_ = turn([(DR + .0010, -.1190), (DR + .0010, -.0900), (DR - .0012, -.0900), (DR - .0012, -.1160), (0, -.1160), (0, -.1190)], n=96)
 foot_ = plate(soft(merge(disc(DR + .0010, n=96), [CS.batch_hull([disc(.0135, polar(.0500, q), 32), disc(.0160, polar(.0200, q), 32)]) for q in (20, 140, 260)]), .004), -.1220, -.1180, .0006, 3)
-sole = [thread(.010, .00125, -.0290, 0, 20).translate([*polar(.0500, q), -.1200]) for q in (20, 140, 260)] + [Z(polar(.0500, q), -.1180, -.1145, .0085, 32) for q in (20, 140, 260)]
+sole = [put(core.zeroed(thread(.010, .00125, -.0290, 0, 20), .010, .00125), core.in_step(xf((*polar(.0500, q), -.1200)), .00125, F @ RM)) for q in (20, 140, 260)] + [Z(polar(.0500, q), -.1180, -.1145, .0085, 32) for q in (20, 140, 260)]
 gum = turn([(0, -.1160), (.0358, -.1160), (.0358, -.0905), (.0325, -.0850), (.0348, -.0800), (.0348, -.0650), (.0340, -.0632), (0, -.0632)], n=96)
-L('br_rubber', 'Right rubber mount', a, [(can + stud12, 'steel'), (gum, 'rubber'), (U(low_, foot_, *sole), 'steel')], F @ RM, out=mv(0, -.170, .080), via=[mv(*(MW * -.110))], fits='br_mount_lower br_mount_lower_bolt', book='brackets/mount_rubber_rh', fn='A soft foot between the engine and the van. The rubber keeps the shake of the engine out of the cabin.', note='Two short drums one over the other, one stud on top and a foot with three studs below, as on RM915E 17-18. Sizes by eye. The inside is not shown by Toyota and is drawn as solid rubber.')
+L('br_rubber', 'Right rubber mount', a, [(can + stud12, 'steel'), (gum, 'rubber'), (U(low_, foot_, *sole), 'steel')], F @ RM, out=mv(0, -.170, .080), via=[mv(*(MW * -.110))], fits='br_mount_lower', book='brackets/mount_rubber_rh', fn='A soft foot between the engine and the van. The rubber keeps the shake of the engine out of the cabin.', note='Two short drums one over the other, one stud on top and a foot with three studs below, as on RM915E 17-18. It hangs from the hole in the shelf, so its place is as good as that. Sizes by eye. The inside is not shown by Toyota and is drawn as solid rubber.')
 L('br_rubber_nut_a', 'Rubber mount top nut', a, (hexnut(.012, h=.0110, n=24), 'steel'), F @ RM @ xf((0, 0, SF)), out=mv(*(MW * .060), .080), via=[mv(*(MW * .050))], thread=(.012, .00125, .0090), fits='br_rubber br_mount_lower', book='brackets/mount_rubber_nut_a', fn='Joins the rubber mount to the shelf of the lower bracket.', note='Torque from Toyota, ' + SL + '. Thread by eye.')
 L('br_rubber_nut_b', 'Rubber mount lower nut', a, (m10, 'steel'), [F @ RM @ xf((*polar(.0500, q), -.1290), z=(0, 0, -1)) for q in (20, 140, 260)], out=mv(0, -.240, .080), via=[mv(*(MW * -.040))], thread=(.010, .00125, .0080), fits='br_rubber', book='brackets/mount_rubber_nut_b', fn='Three nuts hold the mount to the front frame of the van, which is not part of the engine and not shown. The gap above the nuts is where it lies.', note='Count and torque from Toyota, ' + SL + '. Thread by eye.')
 
 # ---- upper engine mount ----
 UZ = .4640, .4710                                                # back and front of the beam, which passes in front of the timing belt
 ridge = lambda q: strap(q, .0025).to_polygons()[0]
-WP = .4060                                                       # front of the water pump's two ears, which sit on the same studs
+WP = .40601                                                      # front of the water pump's two ears, which sit on the same studs
 beam = [(.1075, .1355), (.1085, .1500), (.0820, .1575), (.0300, .1590), (-.0150, .1520), (-.0410, .1480), (-.0430, .1290), (-.0180, .1265), (.0350, .1310), (.0800, .1335)]
-g = join(splate(beam, *UZ, 'xy', .0016), [SZ(p, WP - .0012, UZ[0] + .002, .0098) for p in M8S], sbox((.0800, .1460, .4600), (.0420, .0200, .0110), .002), splate(ridge([(.0830, .1545), (.0300, .1555), (-.0150, .1485), (-.0330, .1455)]), UZ[0], .4780, 'xy', .0012), splate(ridge([(.0800, .1370), (.0350, .1345), (-.0180, .1300)]), UZ[0], .4780, 'xy', .0012), k=.0030)
-up = faced(cast(g, .0006, .00002), 'alu_rough', [Z(p, .38, WP, .0125, 40) for p in M8S], Z(M8S[0], P2, .50, .0165, 44), box((.1100, .1450, .4840), (.0450, .06, .0400)), Z(M8S[1], UZ[1] - .0003, .50, .0095, 40), [Z(p, .38, .50, .0046) for p in M8S], n=30000)
-L('br_mount_upper', 'Upper engine mount bracket', a, up, F, out=mv(0, .110, .080), fits='pump_body stud_m8_front', book='brackets/mount_bracket_upper', fn='Sits across the timing belt on the front of the block and carries the stay of the control rod. It must come off to change the timing belt.', note='Estimate. No Toyota page we have draws this bracket or says how many bolts hold it; “two bolts and one nut” comes from a web search excerpt. Toyota gives its torque, 28 N·m, on RM915E 03-18. It is placed on the two long studs of the block, in front of the ears of the water pump and between the timing covers. Shape and thickness by eye. Because neither their number nor their place is documented, no bolts are drawn.')
+HUB = .0140, .1640                                               # shaft of the water pump, whose pulley has a hub in front: the beam steps forward to pass it
+prof_ = lambda t: (lambda q: [*q, *[(x, z + t) for x, z in q[::-1]]])([(-.0600, UZ[0]), (-.0268, UZ[0]), (-.0085, .4795), (.0365, .4795), (.0548, UZ[0]), (.1300, UZ[0])])
+g = join(meet(splate(beam, .45, .50, 'xy', .0016), splate(prof_(.0070), .10, .18, 'xz', .0016), k=.0010), [SZ(p, WP - .0012, UZ[0] + .002, .0098) for p in M8S], sbox((.0800, .1460, .4600), (.0420, .0200, .0110), .002), [meet(splate(ridge(q), .45, .51, 'xy', .0012), splate(prof_(.0110), .10, .18, 'xz', .0012), k=.0008) for q in ([(.0720, .1548), (.0300, .1555), (-.0150, .1485), (-.0330, .1455)], [(.0700, .1364), (.0350, .1345), (-.0180, .1300)])], k=.0030)
+up = faced(cast(g, .0006, .00002), 'alu_rough', [Z(p, .38, WP, .0125, 40) for p in M8S], Z(M8S[0], P2, .50, .0165, 44), box((.1025, .1450, .4840), (.0600, .06, .0400)), Z(M8S[1], UZ[1] - .0003, .50, .0095, 40), [Z(p, .38, .50, .0046) for p in M8S], n=30000)
+L('br_mount_upper', 'Upper engine mount bracket', a, up, F, out=mv(0, .110, .080), fits='pump_body stud_m8_front', book='brackets/mount_bracket_upper', fn='Sits across the timing belt on the front of the block and carries the stay of the control rod. It must come off to change the timing belt.', note='Estimate. No Toyota page we have draws this bracket or says how many bolts hold it; “two bolts and one nut” comes from a web search excerpt. Toyota’s table on RM915E 03-18 gives three joints: 28 N·m to the block, 28 N·m with alternator bracket No. 2, and 64 N·m with engine mounting stay No. 2. The stay carries the control rod and is not modeled here, and where it is bolted on is not shown. The bracket is placed on the two long studs of the block, in front of the ears of the water pump and between the timing covers, and its beam steps 16 mm forward to pass the hub of the water pump pulley. Shape and thickness by eye. Because neither their number nor their place is documented, no bolts are drawn.')
 L('br_mount_upper_nut', 'Upper mount nut', a, (hexnut(.008, h=.0080, n=18), 'steel'), at((*M8S[1], UZ[1] - .0003), x=polar(1, 0, 0)), out=mv(0, .110, .150), via=[mv(0, 0, .040)], thread=(.008, .00125, .0065), fits='stud_m8_front br_mount_upper', book='brackets/mount_bracket_upper_nut', fn='Holds the upper bracket on a stud of the block.', note='Torque from Toyota. That it sits on this stud is by eye.')
 
 linked(a, 'belt_gen belt_ps pump_plate')
@@ -278,14 +317,14 @@ step(a, 'br_pump_bracket', 'Take the pump bracket off the rear head.', back='Hol
 step(a, 'br_rubber_nut_a', 'With the engine hanging from the hoist, undo the top nut of the rubber mount.', back='Tighten the top nut.', tool='17 mm socket', torque=(95,), src=Q + '17-19')
 step(a, 'br_rubber_nut_b', 'Undo the three nuts below.', back='Tighten the three nuts.', tool='14 mm socket', torque=(87,), src=Q + '17-19')
 step(a, 'br_rubber', 'Lower the rubber mount out of the bracket.', back='Push its stud up through the shelf of the bracket.', src=Q + '17-19')
-step(a, ['br_mount_lower_bolt', 'br_mount_lower_nut'], 'Undo the three bolts and the nut of the lower mount bracket.', back='Tighten the three bolts and the nut.', tool='14 mm socket', torque=(54,), src=Q + '17-19')
+step(a, ['br_mount_lower_bolt', 'br_mount_lower_bolt_long', 'br_mount_lower_nut'], 'Undo the three bolts and the nut of the lower mount bracket.', back='Tighten the three bolts and the nut.', tool='14 mm socket', torque=(54,), src=Q + '17-19')
 step(a, 'br_mount_lower', 'Take the lower mount bracket off the block.', back='Set the bracket on its stud.', src=Q + '17-19')
 step(a, 'br_mount_lower_stud', 'Turn the stud out of the block, only if the block is being changed.', back='Turn the stud into the block.', tool='Stud puller', src=SL)
 step(a, 'br_mount_upper_nut', 'Undo the nut of the upper mount bracket.', back='Tighten the nut.', tool='12 mm socket', torque=(28,), src=Q + '03-18')
 step(a, 'br_mount_upper', 'Take off the upper mount bracket. Now the timing belt can come off.', back='Set the bracket on its studs.', src=Q + '03-18')
 
-# These screws are turned about their own axis until their thread runs in step with the hole or stud they sit on, which belongs to another module.
-core.mesh_up(__name__, only='br_comp_bolt br_pump_bracket_bolt br_pump_bracket_bolt_low br_mount_lower_bolt br_mount_lower_stud br_gen_1_nut br_gen_2_nut br_bar_nut br_mount_upper_nut')
+# These screws are turned about their own axis until their thread runs in step with the hole or stud they sit on, which belongs to another module or is cut in step above.
+core.mesh_up(__name__, only='br_comp_bolt br_comp_stud_bolt br_comp_low_bolt br_link_bolt br_link_nut br_pump_bracket_bolt br_pump_bracket_bolt_low br_mount_lower_bolt br_mount_lower_bolt_long br_mount_lower_stud br_mount_lower_nut br_mount_lower_bolt_c br_rubber_nut_a br_rubber_nut_b br_bar_bolt_b br_bar_bolt_c br_gen_1_nut br_gen_2_nut br_bar_nut br_mount_upper_nut')
 
 
 def moves(say=print):
@@ -316,4 +355,4 @@ def moves(say=print):
             bad.append('%s: its belt is not tight inside the slot' % word)
         say('  %s swings %.0f degrees in its slot; its belt can be %.0f to %.0f mm long and is %.0f' % (word, ends_[1] - ends_[0], 1000 * min(l0, l1), 1000 * max(l0, l1), 1000 * ln))
     # what is screwed into the block or the head, or right through a piece, is looked at by the thread test of labtool
-    return bad + grip('brackets', skip=('br_comp_bolt', 'br_pump_bracket_bolt', 'br_pump_bracket_bolt_low', 'br_mount_lower_bolt', 'br_mount_lower_stud', 'br_rubber', 'br_screw'))
+    return bad + grip('brackets', skip=('br_comp_bolt', 'br_pump_bracket_bolt', 'br_pump_bracket_bolt_low', 'br_mount_lower_bolt', 'br_mount_lower_bolt_long', 'br_mount_lower_stud', 'br_rubber', 'br_screw'))

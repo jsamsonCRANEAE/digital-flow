@@ -386,6 +386,7 @@ s(['inlet_housing_bolt', 'inlet_housing_nut'], 'With the cylinder heads off, und
 s('water_inlet_stud', 'Turn the three studs out of the housing, only if it is being replaced.', back='Turn in the studs.', tool='Stud puller', src='')
 s('inlet_housing', 'Pry the housing loose and lift it off. It is glued down with sealant.', back='Clean both faces, run a bead of sealant 3 to 5 mm wide inside the bolt holes and set the housing down within 3 minutes. Keep coolant away from it for 2 hours.', tool='Flat pry tool', src='RM917E 14-8, 14-16')
 
+mesh_up(__name__, 'inlet_part', 'temp_sensor')      # turned like the others, these two would share more metal with their holes, not less
 
 APART = {'thermostat': 'the jiggle valve is a loose pin with a head at each end, held in its hole in the flange'}      # pieces of more than one body, and why
 
