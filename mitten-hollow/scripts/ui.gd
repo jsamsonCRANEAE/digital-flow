@@ -63,6 +63,8 @@ func setup() -> void:
 	ammo = Control.new(); ammo.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); ammo.mouse_filter = Control.MOUSE_FILTER_IGNORE; ammo.draw.connect(_draw_ammo); hud.add_child(ammo)
 	prompt = panel(PAPER, 20, 9); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); prompt.add_child(h)
 	prompt_k = label("E", 18, Color.WHITE, 700); prompt_k.add_theme_stylebox_override("normal", sb(ROSE, 9, 5, 0)); h.add_child(prompt_k); prompt_l = label("", 20, INK, 500); h.add_child(prompt_l)
+	prompt_2 = HBoxContainer.new(); prompt_2.add_theme_constant_override("separation", 10); h.add_child(prompt_2); var gap := Control.new(); gap.custom_minimum_size.x = 14; prompt_2.add_child(gap)
+	prompt_k2 = label("F", 18, Color.WHITE, 700); prompt_k2.add_theme_stylebox_override("normal", sb(SKY, 9, 5, 0)); prompt_2.add_child(prompt_k2); prompt_l2 = label("", 20, INK, 500); prompt_2.add_child(prompt_l2)
 	_dock(prompt, Control.PRESET_CENTER_BOTTOM, Vector2(0, -74)); prompt.visible = false
 	toast_p = panel(Color(INK, 0.86), 20, 10); toast_l = label("", 21, Color.WHITE, 500); toast_p.add_child(toast_l); _dock(toast_p, Control.PRESET_CENTER_BOTTOM, Vector2(0, -136)); toast_p.modulate.a = 0.0
 	list_p = panel(Color(PAPER, 0.93), 18, 13); list_box = VBoxContainer.new(); list_box.add_theme_constant_override("separation", 3); list_p.add_child(list_box); list_p.position = Vector2(22, 20); hud.add_child(list_p)
@@ -123,6 +125,7 @@ func refresh_list() -> void:
 	if d and d.n > 1: list_box.add_child(label("A good day. The rest is a bonus." if d.good else "Any three make a good day", 15, PINE if d.good else MUTE.darkened(0.1), 500))
 	for r: Array in rows: list_box.add_child(tick_row(r[0] + ("" if r[2] <= 1 or r[3] else "  %d/%d" % [r[1], r[2]]), r[3]))
 	if d and d.n > 1 and G.main.count("mittens") < 8: list_box.add_child(label("Lost mittens  %d/8" % G.main.count("mittens"), 15, MUTE.darkened(0.1), 500))
+	if G.friends: for f: String in G.friends.favours().slice(0, 4): list_box.add_child(label(f, 15, SKY.darkened(0.1), 500))
 	list_p.reset_size.call_deferred()
 func tick_row(s: String, ok: bool, faded := true) -> HBoxContainer:
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 8)
@@ -149,9 +152,17 @@ func _draw_ammo() -> void:
 		else: disc(ammo, c, 4, u, Color(1, 1, 1, 0.20))
 		if i == n and G.player.pack_t >= 0.0: disc(ammo, c, int(clampf(G.player.pack_t / 0.5, 0, 1) * 4.0), u, Color("ffd9a0"))
 
+## Long lines break where the halves come out even.
+static func fold(t: String, w := 42) -> String:
+	var n := ceili(t.length() / float(w)); if n < 2: return t
+	var o := ""; var row := ""; var goal := t.length() / float(n)
+	for q: String in t.split(" "):
+		if row != "" and row.length() + q.length() * 0.5 > goal and n > 1: o += row + "\n"; row = q; n -= 1
+		else: row = q if row == "" else row + " " + q
+	return o + row
 func say(k: Kid, t: String, d: float) -> void:
 	if bubbles.has(k): bubbles[k].p.queue_free()
-	var p := panel(PAPER, 16, 9); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", -3); v.add_child(label(k.kname, 13, (k.look.coat as Color).darkened(0.2), 700)); v.add_child(label(t, 17, INK, 500)); p.add_child(v); hud.add_child(p); hud.move_child(p, 0)
+	var p := panel(PAPER, 16, 9); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", -3); v.add_child(label(k.kname, 13, (k.look.coat as Color).darkened(0.2), 700)); v.add_child(label(fold(t), 17, INK, 500)); p.add_child(v); hud.add_child(p); hud.move_child(p, 0)
 	p.draw.connect(func() -> void: var c := Vector2(p.size.x / 2, p.size.y); for i in 3: p.draw_rect(Rect2(c + Vector2(-10 + i * 4, i * 4), Vector2(20 - i * 8, 4)), PAPER))
 	bubbles[k] = {"p": p, "t": d, "d": d}
 
@@ -174,6 +185,7 @@ func _process(dt: float) -> void:
 	if G.player.ammo != _last_ammo: if G.player.ammo > _last_ammo: _ammo_pop = 1.0
 	_last_ammo = G.player.ammo; _ammo_pop = maxf(0.0, _ammo_pop - dt * 4.0)
 	dot.queue_redraw(); ammo.queue_redraw(); ammo.visible = G.player.mode == "free"; dot.visible = G.player.mode == "free"
+	_wave += dt; _signs(playing and G.fight.state == "off")
 	list_p.visible = G.fight.state == "off"; hint.visible = G.cfg.get("hints", true)
 	if G.fight.state != "off": var s := ceili(G.fight.time); s_t.text = "%d:%02d" % [s / 60, s % 60]
 	for k: Kid in bubbles.keys():
@@ -183,9 +195,27 @@ func _process(dt: float) -> void:
 		p.visible = not G.cam.is_position_behind(w) and d < 18.0
 		if p.visible: p.position = (G.cam.unproject_position(w) - Vector2(p.size.x / 2, p.size.y)).clamp(Vector2(12, 12), hud.size - p.size - Vector2(12, 60)); p.modulate.a = clampf(minf((b.d - b.t) * 6.0, b.t * 3.0), 0, 1) * clampf((18.0 - d) / 4.0, 0, 1)
 
-func set_prompt(k: String, t: String) -> void:
+var prompt_2: HBoxContainer; var prompt_k2: Label; var prompt_l2: Label
+func set_prompt(k: String, t: String, k2 := "", t2 := "") -> void:
 	prompt.visible = t != ""
-	if t != "" and (prompt_l.text != t or prompt_k.text != k): prompt_l.text = t; prompt_k.text = k; _redock(prompt)
+	if t != "" and (prompt_l.text != t or prompt_k.text != k or prompt_l2.text != t2): prompt_l.text = t; prompt_k.text = k; prompt_l2.text = t2; prompt_k2.text = k2; prompt_2.visible = t2 != ""; _redock(prompt)
+
+## Three little dots over whoever has something to tell you; red ones when they are waiting for you somewhere.
+var signs := {}
+func _signs(on: bool) -> void:
+	for n: Npc in G.main.npcs:
+		var red := G.friends.posted(n); var show := on and (red or G.friends.ready(n)) and G.friends.who != n and not bubbles.has(n) and not n.in_fight and n.mode != "sled"
+		if show and not signs.has(n):
+			var c := Control.new(); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.size = Vector2(44, 32); hud.add_child(c); hud.move_child(c, 0); signs[n] = c
+			c.draw.connect(func() -> void:
+				c.draw_rect(Rect2(4, 0, 36, 24), PAPER); c.draw_rect(Rect2(0, 4, 44, 16), PAPER); c.draw_rect(Rect2(16, 24, 12, 4), PAPER); c.draw_rect(Rect2(20, 28, 4, 4), PAPER)
+				for i in 3: c.draw_rect(Rect2(9 + i * 10, 10 - (3 if int(_wave * 5.0) % 6 == i else 0), 6, 6), c.get_meta("col", INK)))
+		if not signs.has(n): continue
+		var s: Control = signs[n]; var w := n.head.get_global_transform_interpolated().origin + Vector3.UP * 0.62; var d := G.cam.global_position.distance_to(w); var far := 60.0 if red else 26.0
+		s.visible = show and not G.cam.is_position_behind(w) and d < far
+		if s.visible: s.set_meta("col", ROSE if red else INK); s.position = (G.cam.unproject_position(w) - Vector2(22, 32)).round(); s.modulate.a = clampf((far - d) / 5.0, 0.0, 1.0); s.queue_redraw()
+		for k: Kid in bubbles: if bubbles[k].p.visible and bubbles[k].p.get_rect().intersects(s.get_rect()): s.visible = false
+var _wave := 0.0
 
 # ---------------------------------------------------------------- menus
 func close() -> void:
@@ -256,7 +286,8 @@ func show_diary(back: Callable, i := -1, held := 0) -> void:
 		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h)
 		if i > 0: e = button("Earlier", func() -> void: show_diary(back, i - 1, -1)); e.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(e)
 		if i < all.size() - 1: l = button("Later", func() -> void: show_diary(back, i + 1, 1)); l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(l)
-	v.add_child(b); _back = back; _focus(b if held == 0 else (e if e and (held < 0 or not l) else l))
+	v.add_child(button("Friends", func() -> void: show_friends(func() -> void: show_diary(back, i, 2)))) ; if held == 2: _focus(v.get_child(-1))
+	v.add_child(b); _back = back; if held < 2: _focus(b if held == 0 else (e if e and (held < 0 or not l) else l))
 
 func show_controls(back: Callable) -> void:
 	var v := _open("controls", Control.PRESET_CENTER, Vector2.ZERO, 660); v.add_theme_constant_override("separation", 5); v.add_child(label("Controls", 30, INK, 700))
@@ -309,5 +340,14 @@ func show_wardrobe(at := "") -> void:
 	c.add_child(label("Hat", 18, MUTE.darkened(0.15), 600)); c.add_child(_cycle("hat", G.HATS, G.main.dress_player))
 	var bk := func() -> void: G.main.wardrobe(false); show_title()
 	var b := button("Looks warm", bk, true); c.add_child(b); _back = bk; _focus(here if here else b)
+
+## Everything they have told you so far.
+func show_friends(back: Callable) -> void:
+	var v := _open("friends", Control.PRESET_CENTER, Vector2.ZERO, 600); v.add_child(label("Friends", 34, ROSE, 700))
+	for n: Npc in G.main.npcs:
+		var c := VBoxContainer.new(); c.add_theme_constant_override("separation", -2); v.add_child(c); c.add_child(label(n.kname, 20, (n.look.coat as Color).darkened(0.18), 700))
+		for q: Array in [[G.friends.note(n.kname), INK], ["" if G.friends.wants(n.kname) == "" else Friends.STORY[n.kname][G.friends.heard(n.kname) - 1].ask, SKY.darkened(0.1)]]:
+			if q[0] != "": var l := label(q[0], 18, q[1], 500); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 560; c.add_child(l)
+	var b := button("Back", back, true); v.add_child(b); _back = back; _focus(b)
 
 func back() -> void: if _menu_name not in ["", "title", "pause"] and _back.is_valid(): _back.call()

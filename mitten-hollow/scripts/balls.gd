@@ -66,6 +66,7 @@ func _check(b: Ball) -> bool:
 		G.fx.burst(b.p, -b.v.normalized(), 1.0); G.sfx.play("hit1", b.p); G.dog.happy = 3.0; G.dog._woof(); return true
 	if b.p.distance_squared_to(G.world.bell.position + Vector3.DOWN * 0.24) < 0.31 * 0.31: # ding!
 		G.fx.burst(b.p, -b.v.normalized(), 0.8); G.main.ring_bell(); if b.who == G.player: G.main.task("ding")
+		elif b.who is Npc: G.friends.rang(b.who)
 		return true
 	var g := G.world.ground(b.p.x, b.p.z)
 	if b.p.y < g + 0.03:

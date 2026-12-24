@@ -35,7 +35,7 @@ Press F3 to see frames a second.
 | Throw (hold to wind up) | Left click | RT | R2 | ZR |
 | Pack snowballs | Right click or R | LT | L2 | ZL |
 | Duck / hop | Ctrl or C / Space | B / A | Circle / Cross | A / B |
-| Use, sit, pet, ring the bell | E | X | Square | Y |
+| Talk, use, sit, pet, ring the bell | E | X | Square | Y |
 | Roll a snowball / set it down | F | Y | Triangle | X |
 | Build a snow wall (3 balls) | Q | RB | R1 | R |
 | Snow angel / photo mode | X / H | D-pad down / right | D-pad down / right | D-pad down / right |
@@ -56,6 +56,17 @@ If the controller falls asleep or its battery runs out, the game pauses until yo
 mouse at any time. In Settings: Look speed, Controller rumble (Off, Soft, Full), and Controller buttons if the names shown are wrong.
 
 Finish all nine things on the first list for a small surprise.
+
+### Friends who remember
+
+Juniper, Bram, Wren, Otis and Pip listen now. Walk up to one of them and press E (X on an Xbox controller).
+
+- **Yesterday:** they mention things you really did the day before: a fight, a fast sled ride, a snowball down somebody's neck.
+- **Five stories:** three little dots over a friend mean that friend has something to tell you. Each story comes in a few parts, usually on
+  different days, and some parts ask you to do something together. Red dots: that friend is waiting for you there.
+- **The Friends page** in the diary keeps what they have told you and what they asked for. Favours are also in blue under your list.
+
+A story never runs out and nobody minds how long you take. One of them asks you to choose, and both answers are good ones.
 
 ### Tomorrow
 
@@ -91,6 +102,7 @@ python3 tools/make_audio.py                                                 # re
 | `blender/` + `scripts/moves.gd` | Every movement, key-framed in Blender, and the player that blends them |
 | `scripts/ink.gd` + `shaders/rt.gdshaderinc`, `hull.gdshader` | Pixel hatching, outlines, impact stars, speed lines |
 | `scripts/days.gd` | A new day: weather, short list, surprises, diary |
+| `scripts/friends.gd` | Talking, the five stories, and what they say about yesterday |
 | `scripts/pad.gd` | Controllers: button names, rumble, reconnecting |
 | `scripts/balls.gd`, `fight.gd`, `builds.gd`, `sled.gd` | Snowballs, match rules, snowmen and walls, sledding |
 | `scripts/vox.gd` | Turns smooth shapes into voxel meshes |

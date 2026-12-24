@@ -20,10 +20,27 @@ func think(dt: float) -> void:
 	wish = Vector3.ZERO; run = false; crouch = false; face = NAN; look_at_p = Vector3.INF
 	act_t -= dt; hello = maxf(0.0, hello - dt)
 	if in_fight: _fight(dt); return
+	if mode == "sled": return      # a passenger
 	if stun > 0.0 or plop > 0.0: return
 	if rascal > 0.0: _tease(dt); return
+	var pl := G.player; var fr := G.friends
+	if fr.who == self: act_t += dt; charge = -1.0; look_at_p = pl.position + Vector3.UP * pl.size; face = G.yaw_of(pl.position - position); return      # all yours
+	if fr._show > 0 and kname == "Wren": face = G.yaw_of(G.world.bell.position - position); look_at_p = G.world.bell.position; return
+	if mode == "free" and pl.mode != "sled" and (fr.near == self or fr.ready(self) and position.distance_to(pl.position) < 3.4): act_t += dt; charge = -1.0; face = G.yaw_of(pl.position - position); _greet(); return      # stops to hear you out
 	match act:
-		"fire":
+		"post" when seat < 0:
+			if mode == "angel": pass
+			elif _go(goal, 0.6, position.distance_to(goal) > 6.0 and kname in ["Pip", "Wren"]):
+				if fr.wants(kname) == "sky": lie_down()
+				elif position.distance_to(pl.position) < 14.0: face = G.yaw_of(pl.position - position); if hello <= 0.0 and randf() < dt * 0.3: wave = 1.2
+		"practice":
+			if _go(goal, 0.6):
+				face = G.yaw_of(G.world.bell.position - position); look_at_p = G.world.bell.position
+				if charge < 0.0: if randf() < dt * 0.45: charge = 0.0
+				else:
+					charge = minf(1.0, charge + dt / 0.9)
+					if charge >= 1.0: fr.lob(self, Vector3.ZERO if fr.finished(kname) and randf() < 0.35 else Vector3([-0.8, 0.8].pick_random(), randf_range(0.7, 1.4) * [-1, 1].pick_random(), randf_range(-1.2, 1.2)))
+		"fire", "post":
 			if mode != "sit":
 				if _go(goal, 0.75):
 					mode = "sit"; position = Vector3(goal.x, G.world.ground(goal.x, goal.z) + 0.02, goal.z); vel = Vector3.ZERO; yaw = G.yaw_of(-goal); face = NAN
@@ -48,11 +65,11 @@ func think(dt: float) -> void:
 func _new_plan() -> void:
 	if mode == "angel": get_up()
 	if mode == "sit": mode = "free"; position += G.flat(position).normalized() * 0.15; _sqv += 3.0
-	seat = -1
+	seat = -1; charge = -1.0; if G.friends.plan(self): return
 	var r := randf()
 	if r < 0.30:
 		var taken := []
-		for k in G.kids: if k is Npc and k != self and k.act == "fire": taken.append(k.seat)
+		for k in G.kids: if k is Npc and k != self and k.act in ["fire", "post"]: taken.append(k.seat)
 		var open := range(G.world.seats.size()).filter(func(i: int) -> bool: return not taken.has(i) and G.player.position.distance_to(G.world.seats[i]) > 0.8)
 		if not open.is_empty(): seat = pick(open); act = "fire"; goal = G.world.seats[seat]; act_t = randf_range(22, 45); return
 	if r < 0.46: act = "skate"; act_t = randf_range(25, 45); _side = 1.0 if randf() < 0.5 else -1.0; skate_a = randf() * TAU; return
@@ -69,12 +86,15 @@ func _small_talk() -> void:
 
 func _greet() -> void:
 	var d := G.player.position.distance_to(position)
-	if d < 4.0 and G.main.state == "play":
+	if d < 4.0 and G.main.state == "play" and G.friends.who == null:
 		look_at_p = G.player.position + Vector3.UP
 		if hello <= 0.0 and mode != "angel":
 			hello = randf_range(35, 60); wave = 1.4
-			say(G.days.SAY[G.days.sky_of(G.days.n)][kname] if G.days.n > 1 and not _hailed else pick(lines)); if not _hailed: _hailed = true; G.main.task("hello")
+			var y := G.friends.hello(kname); if y == "": y = G.days.SAY[G.days.sky_of(G.days.n)][kname] if G.days.n > 1 and not _hailed else G.friends._chat(self)
+			say(y, 2.4 + y.length() * 0.03); hail()
 			G.sfx.play(pick(["hum", "hehe0"]), position, -8.0, look.pitch)
+
+func hail() -> void: if not _hailed: _hailed = true; G.main.task("hello")
 
 ## Walk toward g; nudge sideways when something is in the way. True on arrival.
 func _go(g: Vector3, near := 0.6, hurry := false) -> bool:
@@ -96,7 +116,7 @@ func _go(g: Vector3, near := 0.6, hurry := false) -> bool:
 
 func bonk(dir: Vector3, big := false) -> void:
 	if mode == "sit" or mode == "angel": mode = "free"; seat = -1; act_t = 0.1
-	super.bonk(dir, big)
+	super.bonk(dir, big); if mode == "sled": giggle = 1.5; return
 	G.sfx.play(pick(["oof0", "oof1", "hehe0", "hehe1", "hehe2"]), position, -3.0, look.pitch)
 	if not in_fight:
 		rascal = randf_range(6.0, 10.0); burst = randi_range(2, 3); ammo = maxi(ammo, 2); act_t = 0.5

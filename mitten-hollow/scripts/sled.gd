@@ -2,7 +2,7 @@ class_name Sled
 extends Node3D
 ## A wooden sled that knows the way down.
 
-var rider: Player; var vel := 0.0; var yaw := PI; var home := Vector3.ZERO; var idle := 0.0; var top_y := 0.0; var slow := 0.0; var _tilt := Basis(); var vy := 0.0; var air := false
+var rider: Player; var guest: Npc; var vel := 0.0; var yaw := PI; var home := Vector3.ZERO; var idle := 0.0; var top_y := 0.0; var slow := 0.0; var _tilt := Basis(); var vy := 0.0; var air := false
 
 func setup(p: Vector3) -> void:
 	home = p; position = p; rotation.y = yaw
@@ -18,13 +18,16 @@ func setup(p: Vector3) -> void:
 
 func mount(p: Player) -> void:
 	rider = p; p.mode = "sled"; p.sled = self; p.charge = -1.0; vel = maxf(vel, 1.2); slow = 0.0; top_y = position.y; air = false; vy = 0.0
-	p.cam_yaw = yaw; G.sfx.play("scoop", position)
+	p.cam_yaw = yaw; G.sfx.play("scoop", position); guest = G.friends.board(self); if guest: guest.mode = "sled"; guest.vel = Vector3.ZERO; guest.mug = 0.0; guest.cheer = 0.0; guest.wave = 0.0; G.friends.stop(); guest.say("Okay okay okay okay okay!", 2.4)
 	if G.dog.position.distance_to(position) < 12.0: G.dog._woof()
 
 func dismount() -> void:
 	var p := rider; rider = null; p.sled = null; p.tip = 0.0; p.mode = "free"; p.vel = G.fwd(yaw) * vel * 0.4
 	p.position = G.world.push_out(position + Basis(Vector3.UP, yaw) * Vector3(0.6, 0, 0), 0.27); p.position.y = G.world.ground(p.position.x, p.position.z)
-	if top_y - position.y > 6.0: G.main.task("sled"); p.cheer = 1.2
+	var drop := top_y - position.y
+	if guest:
+		var q := guest; guest = null; q.mode = "free"; q.tip = 0.0; q.vel = Vector3.ZERO; q.position = G.world.push_out(position + Basis(Vector3.UP, yaw) * Vector3(-0.7, 0, 0.3), 0.27); q.position.y = G.world.ground(q.position.x, q.position.z); G.friends.landed(q, drop)
+	if drop > 6.0: G.main.task("sled"); p.cheer = 1.2
 	idle = 0.0
 
 func step(dt: float) -> void:
@@ -65,7 +68,10 @@ func step(dt: float) -> void:
 					var away := r * s * (9.0 + absf(steer) * 12.0)
 					if Engine.get_physics_frames() % 2 == 0: G.fx.kick(position + r * s * 1.3 + Vector3.UP * 0.04, G.fwd(yaw) * vel * 1.6 + away, 1, 0.07 + 0.006 * vel)
 					if randf() < vel * dt * 1.1: G.fx.emit(Fx.CLUMP, position + r * s * 1.4 + Vector3.UP * 0.05, G.fwd(yaw) * vel * 0.55 + away * 0.5 + Vector3.UP * randf_range(0.8, 1.9), 0.6, randf_range(0.03, 0.06), 9.0, 0.6)
-		rider.position = position + Vector3.UP * 0.16; rider.yaw = yaw; rider.vel = G.fwd(yaw) * vel; G.days.peak("sled", vel)
+		if guest: # holding on behind you
+			guest.position = position + Vector3.UP * 0.16 + basis.z * 0.40; guest.yaw = yaw; guest.vel = G.fwd(yaw) * vel; guest.tip = rider.tip * 0.8
+			if vel > 9.0 and randf() < dt * 0.5 and not G.ui.bubbles.has(guest): guest.say(["Aaaaaah!", "WHEEEEE!", "I can only see your hat!", "Is it over? Don't let it be over!"].pick_random(), 1.6); G.sfx.play("yay", position, -4.0, guest.look.pitch)
+		rider.position = position + Vector3.UP * 0.16 - (basis.z * 0.13 if guest else Vector3.ZERO); rider.yaw = yaw; rider.vel = G.fwd(yaw) * vel; G.days.peak("sled", vel)
 		rider.tip = G.damp(rider.tip, -steer * 0.30, 6.0, dt)
 		rider.cam_yaw = G.damp_ang(rider.cam_yaw, yaw, 2.6, dt); rider.cam_pitch = G.damp(rider.cam_pitch, -0.20, 1.6, dt)
 		slow = slow + dt if absf(vel) < 0.7 and push <= 0.0 else 0.0

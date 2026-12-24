@@ -5,7 +5,7 @@ extends Kid
 var cam_yaw := 0.6; var cam_pitch := -0.16; var cam: Camera3D
 var dist := 4.2; var shake := 0.0; var sled: Sled; var dots: MultiMeshInstance3D; var land: MeshInstance3D
 var roll: Dictionary = {}; var cozy := 0.0; var idle := 0.0; var skated := 0.0
-var _focus := Vector3.ZERO; var _fov := 58.0; var _hold := 0.0; var _want_throw := false; var _side := 0.5
+var _focus := Vector3.ZERO; var _fov := 58.0; var _hold := 0.0; var _want_throw := false; var _side := 0.5; var _swing := 0.0; var _swing_to := 0.0
 
 func _ready() -> void:
 	cam = Camera3D.new(); cam.fov = 58; cam.near = 0.08; cam.far = 420; get_parent().add_child.call_deferred(cam)
@@ -18,6 +18,7 @@ func _ready() -> void:
 	land = MeshInstance3D.new(); land.mesh = t; land.material_override = m; land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; land.top_level = true; land.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; land.visible = false; add_child(land)
 
 func look_input(d: Vector2) -> void:
+	if d.length_squared() > 0.000004: _swing = 0.0      # you know best where to look
 	cam_yaw -= d.x; cam_pitch = clampf(cam_pitch - d.y * (-1.0 if G.cfg.invert else 1.0), -1.15, 0.75)
 	idle = 0.0
 
@@ -36,7 +37,7 @@ func control(dt: float) -> void:
 	_ducked = _ducked and Input.is_action_pressed("crouch")
 	crouch = Input.is_action_pressed("crouch") and not _ducked and mode == "free"; if mv.length() < 0.3 or crouch: _dash = false
 	run = (_dash or Input.is_action_pressed("run")) and mode == "free"
-	face = NAN; look_at_p = Vector3.INF
+	face = NAN; look_at_p = G.friends.who.position + Vector3.UP * G.friends.who.size if G.friends.who else Vector3.INF
 	if mv.length() > 0.1 or charge >= 0.0: idle = 0.0
 	if mode == "sit":
 		if mv.length() > 0.4 or Input.is_action_just_pressed("jump"): stand_up()
@@ -52,7 +53,7 @@ func control(dt: float) -> void:
 		if G.main.tap("roll") or G.main.tap("interact"): G.builds.set_down(self)
 		return
 	if G.fight.state == "count": wish = Vector3.ZERO
-	if can_act() and grounded and not in_fight and G.main.tap("roll"): G.builds.start_roll(self)
+	if can_act() and grounded and not in_fight and not G.friends.asking and G.main.tap("roll"): G.builds.start_roll(self)
 	if Input.is_action_just_pressed("wall") and can_act() and grounded: G.builds.place_wall(self)
 	if Input.is_action_just_pressed("angel") and not in_fight: lie_down()
 	if Input.is_action_pressed("pack"): start_pack()
@@ -127,8 +128,19 @@ func after(dt: float) -> void:
 		land.visible = hit; land.position = p + Vector3.UP * 0.05
 	_camera(dt)
 
+## In a talk the camera steps aside, so that you see who you are talking to and not your own hat.
+func swing_to(k: Kid) -> void:
+	if mode != "free": return
+	var y := G.yaw_of(k.position - position); var s := 1.0 if wrapf(cam_yaw - y, -PI, PI) >= 0.0 else -1.0
+	for i in 2:
+		_swing_to = y + s * 0.62; var back := Basis(Vector3.UP, _swing_to) * Basis(Vector3.RIGHT, cam_pitch) * Vector3(0, 0, 1); var free := true
+		for q: float in [1.6, 2.4, 3.2, 4.0]: if _cam_hit(position + Vector3.UP * 1.28 + back * q): free = false
+		if free: break
+		s = -s
+	_swing = 1.6
 func _camera(dt: float) -> void:
 	var seated := mode == "sit"
+	if _swing > 0.0: _swing -= dt; cam_yaw = G.damp_ang(cam_yaw, _swing_to, 4.0, dt); cam_pitch = G.damp(cam_pitch, clampf(cam_pitch, -0.30, -0.06), 4.0, dt)
 	var want := 4.1 if mode != "sled" else 5.2
 	if charge >= 0.0: want = 2.9
 	elif mode == "roll": want = 4.7

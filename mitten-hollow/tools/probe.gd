@@ -39,6 +39,7 @@ func play() -> void: G.fight.leave(); G.main.photo = false; G.main._guide = 0; G
 ## A brand-new game, whatever the test before this one left behind.
 func fresh() -> void:
 	var d := G.days; d.restore({"n": 1, "sow": 7, "today": [], "got": {}, "good": false, "log": {}, "book": [], "left": {}, "gifts": [], "gift": "", "gift_at": Vector2.INF, "found": false, "finds": [], "told": false, "tod": Days.MORNING, "hurry": -1.0})
+	G.friends.reset(); for x: Npc in G.main.npcs: x.rascal = 0.0; x._hailed = false; x.stun = 0.0; x.plop = 0.0; x.get_up()
 	d.place(true); G.world.air = d.sky(); G.main.done = {}; G.main.bot = true; G.main.drive = false; G.cfg.time = 0
 	for q: Builds.Pile in G.builds.piles.duplicate(): G.world.dyn.erase(q.col); G.builds.piles.erase(q); q.queue_free()
 	play(); G.ui.refresh_list()
@@ -152,6 +153,30 @@ func s_diary() -> void:
 	G.days.finds = ["a button shaped like a star"]; G.days.good = true; G.ui.show_diary(G.ui.show_title); await frames(4)
 func s_night2() -> void: play(); G.ui.night_text(4, "Big, fat flakes"); G.ui.dim(1.0, 0.2); await wait(1.2)
 func s_title2() -> void: G.days.turn(); G.world.air = G.days.sky(); G.main.using_pad = true; G.ui.show_title(); await wait(1.5)
+# ---- 3.3
+func _meet(n: String, i: int, q := Vector2(3.0, 9.0), tod := 0.06) -> Npc: # one friend at a spot on the green, about to tell chapter i
+	for k: Kid in G.ui.bubbles.keys(): G.ui.bubbles[k].t = 0.0
+	G.friends.reset(); G.friends.recall = {}; await _day(6, "soft", tod); var x := G.friends.npc(n); G.friends.st[n] = {"i": i, "s": "open", "day": 4, "v": 47}
+	x.act = "idle"; x.act_t = 99.0; x.mode = "free"; x.position = G.world.at(q.x, q.y); x.goal = x.position; at(q.x + 0.3, q.y + 1.9, 0.12, -0.10); G.dog.position = G.world.at(q.x + 2.0, q.y + 1.0); await wait(0.9); return x
+func _go_on(x: Npc, k := 0) -> void: G.friends.talk(x); for i in k: G.friends.next()
+func s_ptalk() -> void: var x := await _meet("Pip", 3); await _go_on(x, 2); await wait(0.7)
+func s_pdots() -> void: var x := await _meet("Otis", 0, Vector2(-4, 8)); at(x.position.x - 1.0, x.position.z + 4.5, -0.2); G.friends.st.Bram.s = "open"; await wait(0.8)
+func s_pchoice() -> void: G.friends.reset(); var x := await _meet("Juniper", 2); await _go_on(x); G.main.using_pad = false; await wait(0.8)
+func s_pchoicep() -> void: G.friends.reset(); var x := await _meet("Juniper", 2); G.main.using_pad = true; await _go_on(x); await wait(0.8)
+func s_pmem() -> void: var x := await _meet("Wren", 0); G.friends.st.Wren.s = "rest"; G.friends.remember({"by": {"Wren": 4.0}}); await wait(0.2); x.hello = 0.0; await wait(1.0)
+func s_pride() -> void:
+	G.friends.reset(); await _day(6, "clear", 0.06); G.friends.st.Pip = {"i": 4, "s": "want", "day": 5, "v": 0}; var x := G.friends.npc("Pip"); at(4.0, -52.0, PI); x.position = G.world.at(5.5, -53.0); await wait(0.4); G.main.sled.mount(G.player); await wait(3.0)
+func s_pride2() -> void: await s_pride(); G.main.state = "x"; var q := G.main.sled.position; G.cam.global_transform = Transform3D(Basis(), q + Basis(Vector3.UP, G.main.sled.yaw) * Vector3(3.0, 1.5, -2.2)).looking_at(q + Vector3.UP * 0.7); await frames(2)
+func s_psky() -> void:
+	G.friends.reset(); await _day(6, "soft", 0.64); G.cfg.time = 3; G.friends.st.Otis = {"i": 2, "s": "want", "day": 5, "v": 0}; var x := G.friends.npc("Otis"); var q := Friends.SKY_SPOT; x.position = G.world.at(q.x, q.y); G.friends.plan(x); at(q.x + 1.7, q.y + 0.4, 0.2, -0.35); await wait(0.8); G.player.lie_down(); await wait(3.4)
+func s_ppine() -> void:
+	G.friends.reset(); await _day(6, "clear", 0.10); G.friends.st.Wren = {"i": 4, "s": "want", "day": 5, "v": 0}; var x := G.friends.npc("Wren"); var q := Friends.PINE_SPOT; x.position = G.world.at(q.x, q.y); G.friends.plan(x); at(q.x - 2.2, q.y - 1.6, -2.4, -0.10); await wait(3.2)
+func s_pfire() -> void:
+	G.friends.reset(); await _day(6, "thick", 0.30); G.friends.st.Bram = {"i": 2, "s": "want", "day": 5, "v": 0}; var x := G.friends.npc("Bram"); var s := G.world.seats; x.seat = 4; x.act = "fire"; x.goal = s[4]; x.act_t = 99.0; x.position = s[4] * 1.1; at(s[5].x, s[5].z, 0); await wait(1.0); G.player.sit_at(s[5], -s[5]); G.player.mug = 50.0; await wait(3.0)
+func s_pfriends() -> void: await _day(6, "soft", 0.06); G.friends.st = {"Pip": {"i": 4, "s": "want", "day": 5, "v": 0}, "Bram": {"i": 4, "s": "end", "day": 5, "v": 0}, "Wren": {"i": 3, "s": "rest", "day": 5, "v": 0}, "Otis": {"i": 2, "s": "want", "day": 5, "v": 0}, "Juniper": {"i": 0, "s": "rest", "day": 0, "v": 0}}; G.ui.refresh_list(); G.main.pause(); G.ui.show_friends(G.ui.show_pause); await wait(0.6)
+func s_plist() -> void: await s_pfriends(); G.main.resume(); G.main.state = "play"; at(5.5, 7.0, 0.65); await wait(0.8); print("list ", G.ui.list_p.size, G.ui.list_p.get_combined_minimum_size(), G.ui.list_box.size, G.ui.list_box.get_combined_minimum_size()); for c: Control in G.ui.list_box.get_children(): print("  ", c.position, c.size, c.get_combined_minimum_size())
+func s_pdiary() -> void: await s_pfriends(); G.days.log.heard = ["Pip told me a secret. I'm not writing it down here.", "Had cocoa with Bram. It came out right, and nobody knows why."]; G.main.using_pad = true; G.ui.show_diary(G.ui.show_pause); await wait(0.6)
+func s_psnowman() -> void: G.friends.reset(); await _day(6, "clear", 0.95); G.friends.choice = "told"; G.friends._gift_snowman(); var q: Builds.Pile = G.builds.piles[-1]; at(q.position.x, q.position.z + 9.0, 0); await wait(0.3); G.main.state = "x"; G.cam.global_transform = Transform3D(Basis(), q.position + G.fwd(q.rotation.y + 0.5) * 5.0 + Vector3.UP * 2.2).looking_at(q.position + Vector3.UP * 0.8); await frames(2)
 func s_goodday() -> void:
 	await _day(3, "clear", 0.06); at(5.5, 7.0, 0.65); for k: String in G.days.today.slice(0, 3): G.main.task(Days.item(k)[1], 9)
 	await wait(1.0)
@@ -534,11 +559,134 @@ func t_ideas() -> void: # each idea on a short list can really be done, by doing
 func t_dayspad() -> void: # to bed and through the diary with nothing but a controller
 	fresh(); var m := G.main; m.save_path = "user://probe_test.cfg"; m.bot = false; m.drive = true; m.using_pad = true; G.cfg.met = true; m.start_play(); var c := G.days.door(); at(c.x, c.z, 0); G.dog.position = G.world.at(0, 8); await sim(0.4)
 	await press(JOY_BUTTON_X); ok(G.ui._menu_name == "bed" and _lit() == "Sleep until morning", "X at the door opens bedtime"); await press(JOY_BUTTON_B); ok(m.state == "play", "B: not yet"); await sim(0.3); await press(JOY_BUTTON_X); await press(JOY_BUTTON_A); await press(JOY_BUTTON_A); await press(JOY_BUTTON_START); await sim(6.5); ok(m.state == "play" and G.days.n == 2, "A sleeps, once (day %d)" % G.days.n)
-	await press(JOY_BUTTON_START); await press(JOY_BUTTON_DPAD_DOWN); await press(JOY_BUTTON_A); ok(G.ui._menu_name == "diary", "the diary opens from the pause menu (%s)" % _lit()); await press(JOY_BUTTON_DPAD_UP); await press(JOY_BUTTON_A); ok("Day 1" in _texts() and _lit() == "Later", "an earlier page (%s)" % _lit()); await press(JOY_BUTTON_A); ok("Day 2" in _texts(), "and back"); await press(JOY_BUTTON_B); ok(G.ui._menu_name == "pause", "B closes it"); await press(JOY_BUTTON_B)
+	await press(JOY_BUTTON_START); await press(JOY_BUTTON_DPAD_DOWN); await press(JOY_BUTTON_A); ok(G.ui._menu_name == "diary", "the diary opens from the pause menu (%s)" % _lit()); await press(JOY_BUTTON_DPAD_UP); ok(_lit() == "Friends", "up: Friends"); await press(JOY_BUTTON_DPAD_UP); await press(JOY_BUTTON_A); ok("Day 1" in _texts() and _lit() == "Later", "an earlier page (%s)" % _lit()); await press(JOY_BUTTON_A); ok("Day 2" in _texts(), "and back"); await press(JOY_BUTTON_B); ok(G.ui._menu_name == "pause", "B closes it"); await press(JOY_BUTTON_B)
 	# the save knows what day it is
 	var d := G.days; m.task("snowman"); var was := d.dump().duplicate(true); m.save_game(); m._load(); d.n = 9; d.today = []; d.book = []; d.got = {}; d.sow = 1; d.restore(m._saved_day); ok(d.n == 2 and d.today == was.today and d.book.size() == 1 and d.sow == was.sow and d.got == was.got and d.gift == was.gift and d.gift_at == was.gift_at and d.left == was.left, "the save remembers the day"); ok(absf(G.world.tod - was.tod) < 0.001, "and the hour")
 	var f := FileAccess.open("user://probe_test.cfg", FileAccess.WRITE); f.store_string("[settings]\ncoat=1\ntime=3\n[day]\ndone={\"dog\": 1}\nfinale=true\n"); f.close(); d.n = 1; m._load(); d.gift_at = Vector2.INF; m.save_game(); d.gift_at = Vector2.ZERO; var o2 := ConfigFile.new(); o2.load(m.save_path); ok(o2.get_value("day", "days").gift_at == Vector2.INF, "even a surprise without a place"); f = FileAccess.open("user://probe_test.cfg", FileAccess.WRITE); f.store_string("[settings]\ntime=3\n[day]\nfinale=true\n"); f.close(); m._load()
 	ok(G.cfg.time == 0 and m._saved_day.tod == 0.64, "a finished 3.1 game is freed from its endless night"); G.cfg.time = 0; m.bot = true; m.drive = false; DirAccess.remove_absolute("user://probe_test.cfg")
+# ---- 3.3: friends
+func _by(x: Npc, far := 1.3) -> void: # stand by somebody and look at them
+	var out := G.flat(x.position).normalized() * far if x.mode == "sit" else Vector3(0, 0, far); var q := G.world.push_out(x.position + out, 0.3); at(q.x, q.z, G.yaw_of(x.position - q)); G.player.reset_physics_interpolation(); await sim(0.1); await frames(2)
+## Talk to somebody the way a player does, through the prompt, and return every line they said.
+func _hear(n: String, stand := true) -> Array:
+	var x := G.friends.npc(n); var said := []; if stand: await _by(x)
+	var o: Array = G.main.options(); if o.size() < 3 or o[1] != "Talk to " + n: return ["NO PROMPT: %s (%s, %s at %s, you at %s)" % [o.slice(1, 2), n, x.act, x.position, G.player.position]]
+	o[2].call(); return await _listen()
+func _listen() -> Array:
+	var said := []; var f := G.friends
+	for i in 12:
+		if f.who == null: break
+		said.append(f.lines[f.k]); if f.asking or not f.more(): break
+		await sim(0.5); await frames(2); var o: Array = G.main.options(); if o.size() > 2 and o[1] == "Go on": o[2].call()
+		else: said.append("STUCK at %s" % [o.slice(0, 2)]); break
+	return said
+func _said(a: Array, n: String, i: int, key := "say") -> bool: var w: Array = Friends.STORY[n][i][key]; return a == w
+func _tomorrow() -> void: G.friends.stop(); G.days.turn(); G.main._morning(); await sim(0.2)
+func _till(n: String, i: int) -> void: # days go by until this friend has chapter i to tell
+	for d in 12:
+		if G.friends.st[n].s == "open" and G.friends.heard(n) == i: return
+		await _tomorrow()
+func t_talk() -> void: # walk up, talk, walk off
+	fresh(); var m := G.main; var f := G.friends; var p := G.player; ok(f.ready(f.npc("Pip")) and f.ready(f.npc("Bram")) and not f.ready(f.npc("Wren")), "on the first day two of them have something to tell"); await sim(0.4); await frames(3)
+	ok(G.ui.signs.size() >= 2, "with three dots over their heads"); var pip := f.npc("Pip"); pip.act = "stroll"; pip.goal = Vector3(20, 0, 30); pip.act_t = 60.0; pip.position = G.world.at(5, 28); await _by(pip); var was := pip.position; await sim(1.0)
+	ok(pip.position.distance_to(was) < 0.4, "Pip stops when you walk up (%.2f m)" % pip.position.distance_to(was)); ok(absf(wrapf(pip.yaw - G.yaw_of(p.position - pip.position), -PI, PI)) < 0.3, "and turns to you"); var o: Array = m.options(); ok(o[1] == "Talk to Pip", "the prompt says %s" % [o.slice(0, 2)])
+	o[2].call(); ok(f.who == pip and G.ui.bubbles.has(pip), "Pip talks"); ok(f.st.Pip.i == 0, "one line in, nothing is settled"); at(5, 40, 0); await sim(0.3); await frames(3); ok(f.who == null and f.st.Pip.s == "open" and f.st.Pip.i == 0, "walk off, and the story waits")
+	var a := await _hear("Pip"); ok(_said(a, "Pip", 0), "come back, and it is told from the start (%d lines)" % a.size()); ok(f.st.Pip.i == 1 and f.wants("Pip") == "sled" and "Sled down Big Hill, then tell Pip" in _list(), "the favour is on your list"); ok(G.days.log.get("heard", []).size() == 1 and "Pip asked" in G.days.story()[0], "and in the diary")
+	await sim(8.0); await frames(3); ok(f.who == null, "the talk ends by itself"); a = await _hear("Pip"); ok(a.size() == 1 and "Big Hill" in a[0], "ask again: a reminder (%s)" % [a])
+	var seen := {}; for i in 9: f.stop(); await sim(0.1); a = await _hear("Pip"); seen[a[0]] = 1
+	ok(seen.size() == 9, "then small talk that does not repeat itself (%d of 9)" % seen.size()); f.stop()
+	# whoever is throwing at you, or gets hit, is not in the mood
+	await _hear("Bram"); f.npc("Bram").bonk(Vector3.FORWARD); await sim(0.1); await frames(2); ok(f.who == null and f.close_by() == null, "a snowball ends a talk"); f.npc("Bram").rascal = 0.0; await sim(1.0)
+	await _hear("Bram"); G.fight.begin(); await sim(0.2); await frames(2); ok(f.who == null and G.ui.signs.values().all(func(c: Control) -> bool: return not c.visible), "and so does the bell; no dots in a fight"); G.fight.leave()
+func t_stories() -> void: # all five, start to end, by doing what they ask for
+	fresh(); var m := G.main; var f := G.friends; var p := G.player; var w := G.world; var d := G.days
+	var a := await _hear("Pip"); ok(_said(a, "Pip", 0), "Pip 1"); p.position = w.at(4.0, -52.0); m.sled.mount(p); ok(m.sled.guest == null, "Pip does not get on yet"); await sim(9.0); if m.sled.rider: m.sled.dismount()
+	ok(f.st.Pip.s == "open" and f.st.Pip.v > 20, "back from Big Hill (%d km/h)" % f.st.Pip.v); f.npc("Pip").position = w.at(5, 28); f.npc("Pip").act = "idle"; a = await _hear("Pip"); ok(_said(a, "Pip", 1) and G.ui.bubbles.size() > 0, "Pip 2: hears all about it"); ok(f.st.Pip.s == "rest", "the next bit is for another day")
+	await _till("Pip", 2); a = await _hear("Pip"); ok(_said(a, "Pip", 2), "Pip 3, day %d" % d.n); await _till("Pip", 3); a = await _hear("Pip"); ok(_said(a, "Pip", 3) and f.wants("Pip") == "ride", "Pip 4, day %d" % d.n); f.stop()
+	var pip := f.npc("Pip"); at(8, 42, 0); pip.position = w.at(-12, 5); await sim(6.0); at(4.0, -51.0, PI); await sim(12.0); ok(pip.position.distance_to(m.sled.position) < 4.5 and f.posted(pip), "Pip waits by the sled (%.1f m)" % pip.position.distance_to(m.sled.position))
+	m.sled.mount(p); ok(m.sled.guest == pip, "Pip gets on"); var gap := [9.0, 0.0]; await sim(9.0, func() -> void: if m.sled.guest: var g := pip.position.distance_to(p.position); gap[0] = minf(gap[0], g); gap[1] = maxf(gap[1], g)); if m.sled.rider: m.sled.dismount()
+	ok(gap[0] > 0.4 and gap[1] < 0.7, "and stays right behind you (%.2f to %.2f m)" % gap); ok(pip.mode == "free" and pip.position.y < 3.0 and f.who == pip, "down at the bottom, Pip is off and talking"); a = await _listen(); ok(_said(a, "Pip", 4) and f.finished("Pip"), "Pip 5: the end, day %d" % d.n)
+	# Bram
+	await _till("Bram", 0); a = await _hear("Bram"); ok(_said(a, "Bram", 0), "Bram 1, day %d" % d.n); await _till("Bram", 1); a = await _hear("Bram"); ok(_said(a, "Bram", 1) and f.wants("Bram") == "mug", "Bram 2, day %d" % d.n); f.stop(); var bram := f.npc("Bram"); at(0, 9, 0); await sim(14.0); ok(bram.mode == "sit" and f.posted(bram), "Bram keeps a log warm (%s, %s)" % [bram.act, bram.mode])
+	var free := range(w.seats.size()).filter(func(i: int) -> bool: return not m.npcs.any(func(x: Npc) -> bool: return x.act in ["fire", "post"] and x.seat == i)); var s := w.seats[free[0]]; p.sit_at(s, -s); await sim(3.0); ok(f.st.Bram.i == 2, "no mug, no opinion"); p.mug = 60.0; await sim(1.0); await frames(2); ok(f.who == bram, "with a mug it comes by itself"); a = await _listen(); ok(_said(a, "Bram", 2), "Bram 3"); f.stop()
+	await _till("Bram", 3); a = await _hear("Bram"); ok(_said(a, "Bram", 3) and f.finished("Bram"), "Bram 4: the end, day %d" % d.n); f.stop(); bram.act = "fire"; bram.seat = free[0]; bram.goal = s; bram.act_t = 60.0; at(0, 6, 0); await sim(9.0); s = w.seats[free[1]]; p.stand_up(); p.mug = 0.0; p.sit_at(s, -s); await sim(3.5); ok(p.mug > 60.0, "from now on Bram pours (%s)" % bram.mode); p.stand_up()
+	# Wren
+	await _till("Wren", 0); a = await _hear("Wren"); ok(_said(a, "Wren", 0), "Wren 1, day %d" % d.n); f.stop(); var b := w.bell.position; at(b.x - 5.0, b.z, 0); p.ammo = 3; await sim(0.2); p.throw_at(Balls.solve(p.hand(), b + Vector3.DOWN * 0.24, 15.0)); await sim(1.0); ok(f.st.Wren.s == "open", "the bell rings"); a = await _hear("Wren"); ok(_said(a, "Wren", 1), "Wren 2"); f.stop()
+	await _till("Wren", 2); a = await _hear("Wren"); ok(_said(a, "Wren", 2), "Wren 3, day %d" % d.n); await _till("Wren", 3); a = await _hear("Wren"); ok(_said(a, "Wren", 3) and f.wants("Wren") == "watch", "Wren 4, day %d" % d.n); f.stop()
+	var wren := f.npc("Wren"); at(-14, 24, 0); await sim(20.0); ok(f.posted(wren), "Wren waits by the big pine"); at(6.4, -5.0, G.yaw_of(b - w.at(6.4, -5.0))); var rung := [0, 0.0]
+	for i in 900: await sim(1.0 / 60.0); rung[1] += 1.0 / 60.0; if f.who == wren: break
+	ok(f.who == wren and w.bell_swing > 0.0, "and rings the bell, third time (%.1f s)" % rung[1]); a = await _listen(); ok(_said(a, "Wren", 4) and f.finished("Wren"), "Wren 5: the end, day %d" % d.n); f.stop()
+	# Otis
+	await _till("Otis", 0); a = await _hear("Otis"); ok(_said(a, "Otis", 0), "Otis 1, day %d" % d.n); await _till("Otis", 1); a = await _hear("Otis"); ok(_said(a, "Otis", 1) and f.wants("Otis") == "sky", "Otis 2, day %d" % d.n); f.stop(); var otis := f.npc("Otis"); w.set_time(0.2); await sim(3.0); ok(otis.act != "post" or otis.seat >= 0, "by day Otis has other plans")
+	w.set_time(0.64); at(20, 5, 0); otis.act_t = 0.1; await sim(25.0); ok(otis.mode == "angel", "after dark Otis lies in the snow (%s %s)" % [otis.act, otis.position]); at(otis.position.x + 1.8, otis.position.z, 0); await sim(0.3); p.lie_down(); await sim(2.6); await frames(2); ok(f.who == otis, "lie down too, and Otis tells you"); a = await _listen(); ok(_said(a, "Otis", 2), "Otis 3"); f.stop(); p.get_up()
+	await _till("Otis", 3); a = await _hear("Otis"); ok(_said(a, "Otis", 3) and f.finished("Otis"), "Otis 4: the end, day %d" % d.n)
+	# Juniper, both ways
+	var kept := f.dump().duplicate(true)
+	for way: String in ["told", "kept"]:
+		if way == "kept": f.restore(kept.duplicate(true)); f.st.Juniper = {"i": 0, "s": "rest", "day": 0, "v": 0}; f.choice = ""
+		await _till("Juniper", 0); a = await _hear("Juniper"); ok(_said(a, "Juniper", 0), "Juniper 1, day %d" % d.n); await _till("Juniper", 1); a = await _hear("Juniper"); ok(_said(a, "Juniper", 1) and f.wants("Juniper") == "ask", "Juniper 2, day %d" % d.n); f.stop(); a = await _hear("Otis"); ok(a == Friends.ASKED, "Otis knows something"); f.stop()
+		a = await _hear("Juniper"); ok(f.asking, "Juniper asks"); await sim(0.4); await frames(2); var o: Array = m.options(); ok(o.size() == 6 and o[1] == "\"It was Otis.\"" and o[4] == "\"I can't say.\"", "two answers"); await sim(12.0); await frames(2); ok(f.asking and G.ui.bubbles.has(f.who), "and all the time in the world"); o[2 if way == "told" else 5].call(); a = await _listen(); ok(_said(a, "Juniper", 2, way) and f.choice == way, "Juniper 3, %s" % way)
+		var men := G.builds.piles.size(); await _tomorrow(); ok(G.builds.piles.size() >= mini(men + 1, 12) and f.st.Juniper.s == "open", "next morning there is a new snowman"); var q: Builds.Pile = G.builds.piles[-1] if d.gift != "snowman" else G.builds.piles[-2]; var near := G.flat(q.position - (Vector3(-16.5, 0, 9.5) if way == "told" else Vector3.ZERO)).length(); ok(near < 9.5, "%s (%.1f m)" % ["by Otis's door" if way == "told" else "by the fire", near]); a = await _hear("Juniper"); ok(_said(a, "Juniper", 3, way) and f.finished("Juniper"), "Juniper 4: the end, day %d" % d.n); f.stop()
+func t_memory() -> void: # what they say about yesterday is what you did yesterday
+	fresh(); var f := G.friends; var d := G.days
+	var cases := {"me": {"by": {"Wren": 4.0}}, "me1": {"by": {"Wren": 1.0}}, "won": {"fight": [12, 7]}, "lost": {"fight": [3, 12]}, "sled": {"sled": 15.0}, "skate": {"skated": 420.0}, "snowman": {"snowmen": 1.0}, "trinket": {"trinket": "a blue glass marble"}, "with": {"near": {"Bram": 200.0, "Pip": 12.0}}, "gift:heap": {"gift": "heap"}, "gift:tracks": {"gift": "tracks"}, "pets": {"pets": 3.0}, "ding": {"did": {"ding": 1}}, "mittens": {"did": {"mittens": 1}}}
+	for k: String in cases:
+		f.last = {}; f.remember(cases[k]); var hit := f.recall.values().filter(func(s: String) -> bool: return Friends.MEM.values().any(func(m: Dictionary) -> bool: return m.has(k) and (m[k] as Array).any(func(l: String) -> bool: return s.to_lower().begins_with(l.split("{x}")[0].to_lower()) and l.split("{x}")[-1].to_lower() == s.substr(maxi(0, s.length() - l.split("{x}")[-1].length())).to_lower())))
+		ok(hit.size() == f.recall.size() and hit.size() >= 1, "%s: %s" % [k, f.recall])
+	f.remember({}); ok(f.recall.is_empty(), "a day without anything: nobody makes anything up"); f.remember({"near": {"Pip": 20.0}, "walked": 200.0, "sled": 3.0, "did": {"trees": 2}}); ok(f.recall.is_empty(), "nor out of next to nothing")
+	# through a real day: bonk Wren three times, sleep, say hello
+	fresh(); var wren := f.npc("Wren"); for i in 3: G.main.on_hit(G.player, wren)
+	ok(int(d.log.by.Wren) == 3, "three bonks in the log"); await _tomorrow(); ok("three" in f.recall.get("Wren", "") or "3 times" in f.recall.get("Wren", ""), "Wren: %s" % f.recall.get("Wren")); f.st.Wren.s = "rest"; wren.hello = 0.0; wren.act = "idle"; wren.goal = wren.position; wren.act_t = 99.0; wren.position = G.world.at(6, 30); wren.goal = wren.position; for x: Npc in G.main.npcs: if x != wren: x.position = G.world.at(-14, 24); x.act = "idle"; x.goal = x.position; x.act_t = 99.0
+	at(6, 32, 0); await sim(0.4); await frames(2); ok(f.aired.has("Wren") and G.ui.bubbles.has(wren), "and says so when you meet"); wren.hello = 0.0; await sim(0.3); ok(f.hello("Wren") == "", "once")
+func t_seasons() -> void: # forty days of somebody who does this and that: stories go on, nothing repeats, nothing gets lost
+	fresh(); var f := G.friends; var d := G.days; var r := RandomNumberGenerator.new(); r.seed = 3; var bad := []; var ends := {}; var most := 0; var told := {}; var again := 0; var subj := {}; var idle := 0; var fav := []
+	for day in 40:
+		var open := Friends.STORY.keys().filter(func(n: String) -> bool: return f.st[n].s == "open"); most = maxi(most, open.size()); if open.is_empty() and ends.size() < 5 and f.favours().is_empty(): idle += 1
+		for n: String in open: # hears them all, and does the favours a day or so later
+			var c: Dictionary = Friends.STORY[n][f.heard(n)]; f.who = f.npc(n); if c.has("choice"): f.choice = "kept"; f.due = true
+			f._heard(n, c); f.stop(); told[n + str(f.heard(n))] = d.n
+		for n: String in Friends.STORY: if f.wants(n) != "" and r.randf() < 0.6: f.st[n].s = "open"
+		for n: String in Friends.STORY: if f.finished(n) and not ends.has(n): ends[n] = d.n
+		d.log.merge({"near": {["Pip", "Wren", "Otis"][r.randi() % 3]: 300.0}, "by": {"Pip": float(r.randi() % 4), "Bram": float(r.randi() % 3)}, "sled": r.randf() * 16.0, "skated": r.randf() * 400.0, "pets": float(r.randi() % 4), "did": {"angel": r.randi() % 2, "ding": r.randi() % 2, "hiss": r.randi() % 2, "cocoa": 1, "fetch": r.randi() % 4}}, true)
+		if r.randf() < 0.3: d.log.fight = [12, r.randi() % 12]
+		var before := subj.duplicate(); d.turn(); await frames(1)
+		for n: String in f.recall: if "{" in f.recall[n] or "null" in f.recall[n]: bad.append(f.recall[n])
+		for n: String in Friends.STORY:
+			subj[n] = f.last[n][0] if f.recall.has(n) else ""; if subj[n] != "" and subj[n] == before.get(n, ""): again += 1
+		for x: Npc in G.main.npcs: var line := f.old(x.kname); if "{" in line or "null" in line: bad.append(line)
+	ok(bad.is_empty(), "no half-filled lines %s" % [bad.slice(0, 3)]); ok(ends.size() == 5, "every story comes to its end: %s" % ends); ok(most <= 3, "never more than three at once (%d)" % most); ok(idle <= 6, "hardly a day without one before the last ends (%d)" % idle); ok(again == 0, "nobody brings up the same thing two days running (%d)" % again)
+	for n: String in Friends.STORY: ok(f.note(n) != "" and not "{" in f.note(n), "%s: %s" % [n, f.note(n)])
+	# and through the save
+	var was := f.dump().duplicate(true); var c := ConfigFile.new(); c.set_value("a", "b", was); c.save("user://probe_test.cfg"); f.reset(); ok(f.heard("Pip") == 0, "forgotten"); var e := ConfigFile.new(); e.load("user://probe_test.cfg"); f.restore(e.get_value("a", "b")); ok(f.dump() == was, "and remembered from disk"); DirAccess.remove_absolute("user://probe_test.cfg")
+	f.reset(); f.restore({}); ok(f.st.Pip.s == "open", "a 3.2 game starts the stories fresh"); f.restore({"st": {"Pip": {"i": 99, "s": "open"}, "Nobody": {"i": 2}, "Wren": {"i": 2, "s": "want"}}}); ok(f.finished("Pip") and f.wants("Wren") == "" and not f.st.has("Nobody"), "an odd save does no harm")
+	for n: String in Friends.STORY: for q: Dictionary in Friends.STORY[n]: for key: String in ["say", "told", "kept"]: for l: String in q.get(key, []): if l.length() > 76: bad.append(l)
+	ok(bad.is_empty(), "every line fits its bubble %s" % [bad])
+func t_talkpad() -> void: # friends, with nothing but a controller
+	fresh(); var m := G.main; var f := G.friends; var p := G.player; m.save_path = "user://probe_test.cfg"; m.bot = false; m.drive = true; m.using_pad = true; G.cfg.met = true; m.start_play(); var pip := f.npc("Pip"); pip.position = G.world.at(5, 28); pip.act = "idle"; pip.goal = pip.position; pip.act_t = 90.0; G.dog.position = G.world.at(9, 28); await _by(pip); await sim(0.3); await frames(3)
+	ok(G.ui.prompt.visible and G.ui.prompt_l.text == "Talk to Pip" and G.ui.prompt_k.text == m.key("interact"), "the prompt: %s %s" % [G.ui.prompt_k.text, G.ui.prompt_l.text]); await press(JOY_BUTTON_X); ok(f.who == pip and f.k == 0, "X talks"); await sim(0.6); ok(G.ui.prompt_l.text == "Go on", "then: %s" % G.ui.prompt_l.text); await press(JOY_BUTTON_X); await sim(0.6); await press(JOY_BUTTON_X); await sim(0.2); ok(f.wants("Pip") == "sled", "X goes on, to the end"); f.stop()
+	# a talk swings the camera, unless you hold the stick
+	await _by(pip); var y0 := p.cam_yaw; await sim(2.0); await frames(2); f.talk(pip); await sim(1.2); var turned := absf(wrapf(p.cam_yaw - y0, -PI, PI)); ok(turned > 0.4 and turned < 0.7, "the camera steps aside (%.2f)" % turned); f.stop(); await _by(pip); f.talk(pip); _ja(JOY_AXIS_RIGHT_X, 0.6); await sim(0.2); ok(p._swing <= 0.0, "but not against your thumb"); _ja(JOY_AXIS_RIGHT_X, 0.0); f.stop()
+	# two answers, two buttons
+	var ju := f.npc("Juniper"); pip.position = G.world.at(-14, 24); pip.goal = pip.position; ju.position = G.world.at(5, 28); ju.act = "idle"; ju.goal = ju.position; ju.act_t = 90.0; f.st.Juniper = {"i": 2, "s": "open", "day": 1, "v": 0}; await _by(ju); await sim(0.2); await frames(2); await press(JOY_BUTTON_X); await sim(0.3); await frames(2)
+	ok(f.asking and G.ui.prompt_2.visible and G.ui.prompt_k2.text == m.key("roll"), "Juniper asks: %s %s, %s %s" % [G.ui.prompt_k.text, G.ui.prompt_l.text, G.ui.prompt_k2.text, G.ui.prompt_l2.text]); var piles := G.builds.piles.size(); await press(JOY_BUTTON_Y); await sim(0.2); ok(f.choice == "kept" and p.mode == "free" and G.builds.piles.size() == piles, "Y keeps the secret, and rolls no snowball"); f.stop(); await frames(3); ok(not G.ui.prompt_2.visible, "one answer again afterwards")
+	# by the fire
+	var br := f.npc("Bram"); var s := G.world.seats; ju.position = G.world.at(-14, 26); f.st.Juniper.s = "rest"; ju.act = "idle"; ju.goal = ju.position; ju.act_t = 90.0; br.act = "fire"; br.seat = 4; br.goal = s[4]; br.act_t = 90.0; br.position = s[4] * 1.15; await sim(2.0); f.st.Bram.s = "open"; p.sit_at(s[5], -s[5]); await sim(2.0); await frames(2); ok(br.mode == "sit" and G.ui.prompt_l.text == "Talk to Bram", "sitting next to Bram: %s" % G.ui.prompt_l.text); await press(JOY_BUTTON_X); ok(f.who == br and p.mode == "sit", "talk without getting up"); await sim(0.5); await press(JOY_BUTTON_A); ok(p.mode == "free", "A gets up, talk or no talk"); f.stop()
+	# the Friends page
+	await sim(0.2); await press(JOY_BUTTON_START); await press(JOY_BUTTON_DPAD_DOWN); await press(JOY_BUTTON_A); ok(G.ui._menu_name == "diary", "diary"); var hops := 0
+	while _lit() != "Friends" and hops < 5: await press(JOY_BUTTON_DPAD_UP); hops += 1
+	ok(_lit() == "Friends", "the d-pad reaches Friends"); await press(JOY_BUTTON_A); ok(G.ui._menu_name == "friends" and "Sled down Big Hill" in _texts() and "Bram" in _texts(), "their page"); await press(JOY_BUTTON_B); ok(G.ui._menu_name == "diary", "B: back to the diary (%s)" % _lit()); await press(JOY_BUTTON_B); ok(G.ui._menu_name == "pause", "and out"); await press(JOY_BUTTON_B); ok(m.state == "play", "and on")
+	# the save remembers them; a save from 3.2 has no friends in it and no log in its pages
+	var was := f.dump().duplicate(true); m.save_game(); f.reset(); m._load(); f.restore(m._saved_friends); ok(f.dump() == was, "the save remembers who told you what")
+	var c := ConfigFile.new(); c.load(m.save_path); c.erase_section_key("day", "friends"); var dd: Dictionary = c.get_value("day", "days"); dd.n = 5; dd.book = [{"n": 4, "sky": "soft", "did": [], "story": ["x"]}]; c.set_value("day", "days", dd); c.save(m.save_path); f.reset(); m._load(); G.days.restore(m._saved_day); f.restore(m._saved_friends); ok(G.days.n == 5 and f.recall.is_empty() and f.st.Pip.s == "open" and f.st.Bram.s == "open", "a 3.2 save: day 5, two stories to hear, nothing made up"); for n: Npc in m.npcs: f.old(n.kname)
+	await _tomorrow(); ok(G.days.n == 6, "and it sleeps on"); m.bot = true; m.drive = false; m.using_pad = false; DirAccess.remove_absolute("user://probe_test.cfg")
+func t_sledview() -> void: # going down, Biscuit keeps out of the picture
+	fresh(); var s := G.main.sled; var p := G.player; at(4.0, -51.0, PI); G.dog.position = G.world.at(4.0, -55.5); G.dog.mode = "follow"; await sim(0.3); s.mount(p); var hid := [0, 0]; var row := ""
+	for i in 36:
+		if s.rider == null: break
+		await sim(0.25); await frames(1); var q := G.dog.position + Vector3.UP * 0.4; var c := G.cam.global_position; var to := p.position + Vector3.UP * 0.7; var near := Geometry3D.get_closest_point_to_segment(q, c, to); hid[1] += 1
+		var blocks := near.distance_to(q) < 0.55 and near.distance_to(c) > 0.3 and near.distance_to(to) > 0.6; hid[0] += int(blocks); row += "#" if blocks else "."
+	if s.rider: s.dismount()
+	ok(hid[1] > 10 and hid[0] <= 2, "Biscuit is in the way in %d of %d looks  %s" % [hid[0], hid[1], row])
 func t_stride() -> void: # the print lands where and when the boot does
 	play(); var p := G.player
 	for run: bool in [false, true]:

@@ -17,6 +17,7 @@ static var near: Near
 static var ink: Ink
 static var pad: Pad
 static var days: Days
+static var friends: Friends
 static var player: Player
 static var dog: Dog
 static var kids: Array[Kid] = []

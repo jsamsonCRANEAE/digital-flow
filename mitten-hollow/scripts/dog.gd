@@ -64,7 +64,10 @@ func _process(dt: float) -> void:
 			var d := G.flat(Vector3(World.ARENA.x - 18.5, 0, 2.5) - position)
 			if d.length() > 1.0: want = d.normalized(); sp = clampf(d.length(), 2.5, 6.4)
 			else: sit = true; yaw = G.damp_ang(yaw, -PI / 2, 5.0, dt)
-		elif pl.mode == "sled" and far > 3.0: want = dp.normalized(); sp = 9.5
+		elif pl.mode == "sled": # beside the sled, never behind it, where he would fill the picture
+			var l := Basis(Vector3.UP, -pl.yaw) * -dp; var d := Vector3((2.1 if l.x >= 0.0 else -2.1) - l.x, 0, -l.z)      # where he is, seen from the sled
+			if absf(d.x) > 0.7 and l.z > 0.5: d.z = -absf(d.x) * 0.5      # out to the side first
+			if d.length() > 0.5: want = Basis(Vector3.UP, pl.yaw) * d.normalized(); sp = clampf(maxf(d.length() * 2.5, pl.sled.vel + 1.0), 2.0, 9.5)
 		elif far > 34.0: position = G.world.at(pl.position.x - 9.0 * sin(pl.yaw + 0.7) * -1.0, pl.position.z + 9.0 * cos(pl.yaw + 0.7)); position = G.world.push_out(position, 0.3)
 		elif far > 7.0: want = dp.normalized(); sp = 7.4
 		elif far > 2.3 and (pl.vel.length() > 0.5 or far > 3.4): want = dp.normalized(); sp = clampf(maxf(far * 1.3, pl.vel.length() + (far - 2.6) * 1.2), 2.0, 7.4)     # keeps pace with a running child

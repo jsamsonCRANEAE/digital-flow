@@ -69,7 +69,7 @@ func title() -> String: return "Day %d.  %s." % [n, sky().name]
 
 ## Close the diary page, turn it, and think of something for tomorrow.
 func turn() -> void:
-	book.append(page()); if book.size() > 400: book.pop_front()
+	var pg := page(); pg.log = log; book.append(pg); if book.size() > 400: book.pop_front()
 	var was := today; n += 1; log = {}; got = {}; good = false; told = false; today = []; found = false; gift_at = Vector2.INF
 	for p: String in PARTS:
 		# through every idea of a kind once before any comes back; never the same two days running, and one kind of angel a day will do
@@ -77,11 +77,12 @@ func turn() -> void:
 		if not mine.any(fits): mine = mine + _shuffled(POOL.filter(func(q: Array) -> bool: return q[4] == p and not q[0] in mine).map(func(q: Array) -> String: return q[0]), hash([sow, n, p]))
 		var good_ones := mine.filter(fits); var k: String = good_ones[0] if not good_ones.is_empty() else mine[0]; mine.erase(k); today.append(k); left[p] = mine
 	if gifts.is_empty(): gifts = _shuffled(GIFTS.keys(), hash([sow, n]))
-	gift = gifts[0]
+	gift = gifts[0]; G.friends.morning(pg.log)
 
 ## Something happened. Does it tick anything on today's list? True when it just completed a line.
 func mark(what: String, k := 1) -> bool:
 	var ticked := false
+	if G.main.state == "play": var did: Dictionary = log.get("did", {}); did[what] = int(did.get(what, 0)) + k; log.did = did
 	for q: String in today:
 		var it := item(q); if it.is_empty() or it[1] != what or done(q): continue
 		got[q] = int(got.get(q, 0)) + k
@@ -118,7 +119,7 @@ func page() -> Dictionary:
 	return {"n": n, "sky": sky_of(n), "did": did, "of": Main.TASKS.size() if n == 1 else today.size(), "good": good or G.main.finale and n == 1, "lines": story()}
 
 func story() -> Array:
-	var o: Array = []
+	var o: Array = log.get("heard", []).duplicate()
 	if found: o.append(GIFTS[gift] % log.get("trinket", "something small") if gift == "tracks" else GIFTS[gift])
 	if log.has("fight"): var f: Array = log.fight; o.append("%s, %d to %d." % ["The Mittens won the snowball fight" if f[0] > f[1] else ("The Snowcaps won the snowball fight" if f[1] > f[0] else "The snowball fight was a tie"), maxi(f[0], f[1]), mini(f[0], f[1])])
 	if log.has("by"): var w := _most(log.by); o.append("Bonked %s %s." % [w, _times(log.by[w])])
@@ -129,7 +130,7 @@ func story() -> Array:
 	if log.get("skated", 0.0) > 60.0: o.append("Skated %d m on the pond." % roundi(log.skated))
 	if log.get("walked", 0.0) > 300.0: o.append("Walked %.1f km through the snow." % (log.walked / 1000.0))
 	if o.is_empty(): o.append("A quiet day. Some of the best ones are.")
-	return o.slice(0, 5)
+	return o.slice(0, 6)
 
 func sums() -> String:
 	var s := G.main.stats; var o := ["%d day%s" % [n, "" if n == 1 else "s"], "%d bonk%s" % [s.get("hits", 0), "" if s.get("hits", 0) == 1 else "s"], "%d fight%s, %d won" % [s.get("fights", 0), "" if s.get("fights", 0) == 1 else "s", s.get("wins", 0)]]
@@ -169,7 +170,7 @@ func _process(dt: float) -> void:
 			G.trails.dab(steps[i] - way * 0.28, 0.13, 0.9)
 
 func _find() -> void:
-	found = true; gifts.erase(gift); var at := G.world.at(gift_at.x, gift_at.y, 0.8); G.fx.sparkle(at, 24); G.sfx.ui("pickup"); var t: String = GIFTS[gift]
+	found = true; log.gift = gift; gifts.erase(gift); var at := G.world.at(gift_at.x, gift_at.y, 0.8); G.fx.sparkle(at, 24); G.sfx.ui("pickup"); var t: String = GIFTS[gift]
 	match gift:
 		"tracks":
 			var new := TRINKETS.filter(func(x: String) -> bool: return not x in finds); var it: String = _shuffled(new if not new.is_empty() else TRINKETS, hash([sow, n, 9]))[0]
@@ -189,7 +190,7 @@ func _night(dt: float) -> void:
 		told = true; if n <= 3: G.ui.toast("It's getting late. Your bed is in the cabin with the mailbox, whenever you like.", 7.0)
 	if n == 1 or w.night < 0.9 or gift not in ["lanterns", "stars"]: return
 	if not found:
-		found = true; gifts.erase(gift); G.main.save_game()
+		found = true; log.gift = gift; gifts.erase(gift); G.main.save_game()
 		if gift == "lanterns": w.release_lanterns(28); G.ui.toast("Look up! Everybody let a lantern go.", 5.0); for k: Kid in G.kids: if k != G.player and k.mode == "free" and not k.in_fight: k.cheer = 2.0
 		else: G.ui.toast("Look up! Shooting stars!", 5.0); _star = 0.3
 	if gift == "stars": _star -= dt; if _star < 0.0: _star = randf_range(5.0, 13.0); shoot()
