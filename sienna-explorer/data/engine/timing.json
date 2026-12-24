@@ -52,8 +52,8 @@
    ],
    "material": "black plastic or painted steel (not stated)",
    "about": "Plate behind the cam pulleys; keeps dirt out and carries the cam timing marks.",
-   "look": "Flat bat-shaped plate spanning both heads: large round hole at each end for the cam noses, small hole in the middle for the No. 2 idler, ribbed slots, ears along the top. Glued gasket strips ring each hole and run along the lower edge. A notch above each cam pulley is the timing mark.",
-   "src": "RM917E 14-25, 14-26"
+   "look": "Flat bat-shaped plate spanning both heads: large round hole at each end for the cam noses, small hole in the middle for the No. 2 idler, ribbed slots, ears along the top. Glued gasket strips ring each hole and run along the lower edge. Its timing marks: a diamond-shaped hole above the right cam pulley, a notch in the edge above the left one.",
+   "src": "RM917E 14-25, 14-26, 14-27"
   },
   {
    "id": "cover_3_bolt",
@@ -136,8 +136,8 @@
    ],
    "material": "sintered steel",
    "about": "Drives the belt; its rear edge is the crank sensor wheel.",
-   "look": "Small toothed pulley with a keyway. A larger thin wheel with 34 square teeth and one wide gap sits at the back (toward the engine). The gap sits low on the right-bank side when the timing mark (a small dot at the top) lines up. A ring of small round holes is drawn in the face.",
-   "src": "RM917E 14-4, 14-24"
+   "look": "Small toothed pulley with a keyway. A larger thin wheel with 34 square teeth and one wide gap sits at the back (toward the engine). The timing mark is a small hole in this thin wheel, under one of its teeth; it stands at the top, under the notch of the oil pump, when the No. 1 piston is at the top. The gap then sits low on the right-bank side. The sprocket itself has a ring of small round holes in its face; one of them, on the side toward the left bank, is marked and is there for the belt.",
+   "src": "RM917E 14-4, 14-24, 14-27"
   },
   {
    "id": "cam_pulley_rh",
@@ -733,13 +733,13 @@
    "src": "RM917E 14-26"
   },
   {
-   "do": "Set all three timing marks, then fit the belt with its arrow to the front and its lines on the marks",
+   "do": "Set all three timing marks, then fit the belt with its arrow to the front, its two solid lines on the marks of the cam pulleys and its dotted line at the marked hole in the crank sprocket",
    "pieces": [
     "belt"
    ],
    "tool": "by hand",
    "order": "Crank sprocket, water pump, left cam pulley, No. 2 idler, right cam pulley, No. 1 idler",
-   "care": "Pulleys clean and dry",
+   "care": "Two marks at the crank, do not mix them up: the hole in the thin sensor wheel lines up with the oil pump, the marked hole in the sprocket is for the belt. Pulleys clean and dry",
    "src": "RM917E 14-27, 14-28"
   },
   {
