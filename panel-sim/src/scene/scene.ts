@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import type { Dev, Project, Wire } from '../types';
+import type { Dev, Project, RigDef, Wire } from '../types';
 import { devPos, getPart } from '../catalog';
 import { AWG, COLORS } from '../engine/wiredata';
 import type { Sim } from '../engine/sim';
@@ -9,6 +9,7 @@ import { dress, garden, roomMap, tint } from '../quiet/skin';
 import { OVERLAY } from '../rt/gather';
 import { LIGHTS, Surround, type Around, type LightKey } from '../rt/light';
 import { Tracer, type Rig } from '../rt/tracer';
+import { Machines } from './machines';
 import { BENCH, DUCT_H, DUCT_W, frame, partFrontZ, route, termPos, toWorld, type Frame, type V } from './geometry';
 
 export type Mode = 'select' | 'wire' | 'probe';
@@ -47,9 +48,9 @@ export class PanelScene {
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap; this.r.toneMapping = THREE.NeutralToneMapping; this.r.toneMappingExposure = 0.86;
     this.r.setPixelRatio(Math.min(2, devicePixelRatio)); el.appendChild(this.r.domElement); this.r.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:none';
     this.cam = new THREE.PerspectiveCamera(34, 1, 0.1, 200); this.ctl = new OrbitControls(this.cam, this.r.domElement);
-    Object.assign(this.ctl, { enableDamping: true, dampingFactor: 0.12, minDistance: 1.2, maxDistance: 45, maxPolarAngle: 1.75, zoomToCursor: true });
+    Object.assign(this.ctl, { enableDamping: true, dampingFactor: 0.12, minDistance: 1.2, maxDistance: 75, maxPolarAngle: 1.75, zoomToCursor: true });
     this.sur = new Surround(this.r); this.tracer = new Tracer(this.r, this.scene, this.cam, () => this.rig);
-    this.root.scale.setScalar(0.01); this.scene.add(this.root); this.root.add(this.shell, this.panel, this.doorG, this.wireG);
+    this.root.scale.setScalar(0.01); this.scene.add(this.root); this.root.add(this.shell, this.panel, this.doorG, this.wireG, this.machines.g);
     const key = this.key; key.position.set(-5, 11, 13); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.02;
     Object.assign(key.shadow.camera, { left: -10, right: 13, top: 9, bottom: -9, near: 1, far: 45 }); this.scene.add(key); key.target.position.set(2, -1, 0); this.scene.add(key.target);
     const fill = this.fill; fill.position.set(12, 5, 9); this.scene.add(fill);
@@ -73,9 +74,9 @@ export class PanelScene {
   private key = new THREE.DirectionalLight('#fff6ea', 2.0); private fill = new THREE.DirectionalLight('#dfe9ff', 0.6);
   private mood() {
     const d = this.dark, q = this.quiet, k = this.light, l = LIGHTS[k], shop = k === 'shop', bg = new THREE.Color(q ? (d ? '#1b2036' : '#c9c0b4') : d ? '#1a1e22' : '#cdd3d8').multiplyScalar(k === 'dark' ? 0.05 : 1);
-    this.scene.background = bg; this.scene.fog = q ? new THREE.Fog(bg, 20, 62) : new THREE.Fog(bg, 26, 60); this.floorMat.color.set(d ? '#2a2f34' : '#aeb5bb');
+    this.scene.background = bg; this.scene.fog = q ? new THREE.Fog(bg, 20, 62) : new THREE.Fog(bg, 26, 60); this.haze = [this.scene.fog.near, this.scene.fog.far]; this.floorMat.color.set(d ? '#2a2f34' : '#aeb5bb');
     const e = q && k !== 'day' ? this.quietEnv : null, a = e ?? (k === 'day' ? this.sur.sky() : this.sur.room()); this.scene.environment = a.soft; this.scene.environmentIntensity = (shop ? (e ? (d ? 0.62 : 1.25) : l.env) : e ? l.env * 2.5 : l.env) / a.mean;
-    this.key.color.set(shop && q ? (d ? '#c3ceff' : '#ffeedd') : l.color); this.key.intensity = shop && q ? (d ? 2 : 2.5) : l.power; this.key.position.set(...(shop && q ? [-4.5, 8, 15] : l.dir) as V).setLength(18);
+    this.key.color.set(shop && q ? (d ? '#c3ceff' : '#ffeedd') : l.color); this.key.intensity = shop && q ? (d ? 2 : 2.5) : l.power; this.key.position.set(...(shop && q ? [-4.5, 8, 15] : l.dir) as V).setLength(18); this.keyAt.copy(this.key.position); this.shift = 0; this.key.target.position.x = 2;
     this.fill.color.set(q ? '#c9d6ff' : '#dfe9ff'); this.fill.intensity = shop && q ? 0.45 : l.fill;
     // The traced picture needs no fill light: it finds the bounced light for itself.
     this.rig = { dir: this.key.position.clone().sub(this.key.target.position), color: this.key.color, power: this.key.intensity, size: shop && q ? 2.5 : l.size, env: a.cube, chart: a.chart, gain: this.scene.environmentIntensity, glow: l.glow }; this.tracer.dirty();
@@ -85,6 +86,13 @@ export class PanelScene {
   private restoreBodies() { for (const v of this.views.values()) for (const b of v.body) if (b.userData.orig) { (b as THREE.Mesh).material = b.userData.orig; delete b.userData.orig; } }
   private floorMat = new THREE.MeshStandardMaterial({ color: '#aeb5bb', roughness: 0.75, metalness: 0.05 });
   private resize() { const w = this.el.clientWidth || 1, h = this.el.clientHeight || 1; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w / h < 0.9 ? 46 : 34; this.cam.updateProjectionMatrix(); }
+  /* ---------------------------------------------------------------- machines */
+  readonly machines = new Machines(); private rigs: RigDef[] = []; private keyAt = new THREE.Vector3(); private shift = 0;
+  /** Machines beside the bench. They must already be running in the simulation given. */
+  setMachines(d: RigDef[], sim?: Sim) { this.rigs = d; if (this.f) this.machines.set(d, sim ?? null, this.f.bench[0] + BENCH.w / 2 + 420, -this.f.h / 2 - 780, 0); this.tracer.dirty(); }
+  /** Shadows are only drawn in a box round the panel. The box goes along when you look at the machines. */
+  private follow() { const x = this.ctl.target.x, s = this.machines.any && x > 14 ? x - 2 : 0; if (Math.abs(s - this.shift) < (s ? 1.5 : 0.01)) return; this.shift = s; this.key.position.copy(this.keyAt); this.key.position.x += s; this.key.target.position.x = 2 + s; this.key.target.updateMatrixWorld(); const f = this.scene.fog as THREE.Fog; f.near = s ? 70 : this.haze[0]; f.far = s ? 160 : this.haze[1]; }
+  private haze = [26, 60];
   dispose() { this.ro.disconnect(); this.tracer.dispose(); this.ctl.dispose(); this.r.dispose(); this.r.domElement.remove(); }
 
   /* ---------------------------------------------------------------- building */
@@ -135,7 +143,7 @@ export class PanelScene {
     const fy = -h / 2 - 780; for (const x of [-w / 2 + 60, w / 2 - 60]) { box(41, h + 820, 41, MAT.din, x, -390, -40); } for (const y of [h / 2 - 60, -h / 2 + 60]) box(w + 60, 41, 20, MAT.din, 0, y, -30);
     const [bx, by, bz] = f.bench, top = new THREE.MeshStandardMaterial({ color: '#44606e', roughness: 0.8 }); box(BENCH.w, 24, BENCH.d, top, bx, by - 12, bz); box(BENCH.w + 6, 28, 6, MAT.dark, bx, by - 13, bz + BENCH.d / 2); for (const a of [-1, 1]) for (const b of [-1, 1]) box(45, by - 24 - fy, 45, MAT.dark, bx + a * (BENCH.w / 2 - 40), (by - 24 + fy) / 2, bz + b * (BENCH.d / 2 - 40));
     const tray = box(BENCH.w - 20, 3, 46, MAT.din, bx, by + 1.5, bz - BENCH.d / 2 + 36); tray.receiveShadow = true;
-    const fl = new THREE.Mesh(new THREE.PlaneGeometry(20000, 20000), this.floorMat); fl.rotation.x = -Math.PI / 2; fl.position.set(0, fy, 0); fl.receiveShadow = true; fl.userData.ground = true; g.add(fl); this.floor = fl;
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(48000, 48000), this.floorMat); fl.rotation.x = -Math.PI / 2; fl.position.set(0, fy, 0); fl.receiveShadow = true; fl.userData.ground = true; g.add(fl); this.floor = fl;
   }
   private termWorld(ref: string) { return termPos(this.pr, this.f, ref, this.door); }
   private buildTerms() {
@@ -180,12 +188,17 @@ export class PanelScene {
     if (v) { this.root.updateMatrixWorld(true); this.selBox.setFromObject(v.group); this.selBox.visible = true; } else this.selBox.visible = false;
     for (const [id, x] of this.wires) { const on = this.sel?.id === id || this.hi.has(id); x.mat.emissive.set(on ? '#ff4a1c' : '#000000'); x.mat.emissiveIntensity = on ? 0.75 : 0; }
   }
-  preset(k: 'iso' | 'front' | 'bench' | 'door' | 'wide', snap = false) {
+  preset(k: 'iso' | 'front' | 'bench' | 'door' | 'wide' | 'machines', snap = false) {
     const f = this.f, u = 0.01, asp = this.cam.aspect < 1 ? 1.55 : 1, H = f.h * u, W = f.w * u, bx = f.bench[0] * u, by = f.bench[1] * u, bz = f.bench[2] * u; let p: V, t: V;
-    if (k === 'front') { p = [0, 0, H * 1.95 * asp + 1]; t = [0, 0, 0]; } else if (k === 'bench') { p = [bx - 1, by + 7.5 * asp, bz + 10 * asp]; t = [bx, by, bz]; }
+    if (k === 'machines' && this.machines.any) { const m = this.machines, c = m.g.position, w = m.width * u, x = c.x * u + w / 2, y = c.y * u; p = this.frameUp(x, y + 8, w + 1.5, 17); t = [x, y + 7.6, 0]; }
+    else if (k === 'front') { p = [0, 0, H * 1.95 * asp + 1]; t = [0, 0, 0]; } else if (k === 'bench') { p = [bx - 1, by + 7.5 * asp, bz + 10 * asp]; t = [bx, by, bz]; }
     else if (k === 'door') { this.doorTarget = 0; p = [0, 0.3, H * 1.8 * asp + f.d * u + 1]; t = [0, 0, f.d * u]; } else if (k === 'wide') { p = [W * 0.9 + 3, 5.5, 23 * asp]; t = [bx * 0.42, -1.4, 0]; } else { p = [3.4, 1.6, H * 2.05 * asp + 1.5]; t = [0.9, -0.25, 0]; }
     if (snap) { this.cam.position.set(...p); this.ctl.target.set(...t); this.ctl.update(); this.fly = null; } else this.flyTo(p, t);
   }
+  /** Where to stand so that a width and a height both fit. */
+  private frameUp(x: number, y: number, w: number, h: number): V { const k = Math.tan((this.cam.fov * Math.PI) / 360), d = Math.max(w / 2 / (k * this.cam.aspect), h / 2 / k); return [x - d * 0.1, y + d * 0.12, d + 2.5]; }
+  /** Goes up to one machine. */
+  lookAt(id: string) { const m = this.machines.at(id); if (!m) return; const c = this.machines.g.position, x = (c.x + m.x) * 0.01, y = c.y * 0.01 + 8.2; this.flyTo(this.frameUp(x, y, m.w * 0.01 + 1, 17), [x, y, 0]); }
   focus(id: string) { const v = this.views.get(id); if (!v) return; const b = new THREE.Box3().setFromObject(v.group), c = b.getCenter(new THREE.Vector3()), s = Math.max(1.1, b.getSize(new THREE.Vector3()).length()), z = v.dev.zone; const d = z === 'field' ? new THREE.Vector3(-0.1, 0.9, 1) : z === 'door' && this.doorTarget > 0 ? new THREE.Vector3(1, 0.1, 0.2) : new THREE.Vector3(0.12, 0.12, 1); const p = c.clone().add(d.normalize().multiplyScalar(s * 2.6 + 0.8)); this.flyTo([p.x, p.y, p.z], [c.x, c.y, c.z]); }
   private flyTo(p: V, t: V) { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.cam.position.set(...p); this.ctl.target.set(...t); return; } this.fly = { p: new THREE.Vector3(...p), t: new THREE.Vector3(...t), k: 0, p0: this.cam.position.clone(), t0: this.ctl.target.clone() }; }
   snapshot() { if (!this.tracer.pass) this.r.render(this.scene, this.cam); return this.r.domElement.toDataURL('image/png'); }
@@ -249,7 +262,8 @@ export class PanelScene {
       for (const l of v.leds) { const q = st[l.key]; l.mat.emissiveIntensity = (typeof q === 'number' ? Math.max(0, Math.min(1, q)) : q ? 1 : 0) * l.gain * 0.5; }
       v.move?.(st, dt); this.puff(id, v, !!m.dead, dt);
     }
-    this.colourWires(sim, dt, running); this.placeLeads(); this.tracer.draw(this.rays && this.view === 'real' && this.mode === 'select', !!this.fly || !!this.down || Math.abs(this.door - this.doorTarget) > 1e-3);
+    const busy = this.machines.any && this.machines.update(sim, dt, running); this.follow();
+    this.colourWires(sim, dt, running); this.placeLeads(); this.tracer.draw(this.rays && this.view === 'real' && this.mode === 'select', busy || !!this.fly || !!this.down || Math.abs(this.door - this.doorTarget) > 1e-3);
   }
   private colourWires(sim: Sim, dt: number, running: boolean) {
     this.phase += running ? dt : 0; this.slow += dt; const upd = this.slow > 0.1; if (upd) this.slow = 0; let n = 0; const o = new THREE.Object3D(), col = new THREE.Color(), gnd = 'ENC:PE';

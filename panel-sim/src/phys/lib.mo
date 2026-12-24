@@ -47,6 +47,9 @@ package DryRun "Electrical, mechanical, liquid, air and heat models for control 
   equation n = der(f.phi)/w0; q = a.q; a.q + b.q = 0; head = H0*n*abs(n) - Hq*q*abs(q); b.p - a.p = rho*g*head; f.tau = (P0*n*abs(n) + Pq*q*abs(n))/w0; power = f.tau*n*w0; end Pump;
   model Pipe "With the inertia of the water in it, and a check valve that shuts against backflow" Port a, b; parameter Real L = 10; parameter Real D = 0.0266; parameter Real rough = 4.5e-5; parameter Real K = 2 "Bends and fittings"; parameter Real rise = 0 "b above a, m"; parameter Real rho = 998.2; parameter Real mu = 1.002e-3; parameter Boolean check = false; parameter Real A = pi*D*D/4; Real q(start = 0, fixed = true); Real v; Real loss;
   equation q = a.q; a.q + b.q = 0; v = q/A; loss = pipeDrop(v, L, D, rough, rho, mu) + K*rho*v*abs(v)/2 + (if check then 1e7*min(0, v) else 0); rho*L/A*der(q) = a.p - b.p - loss - rho*g*rise; end Pipe;
+  model Give "Water is squeezed and the pipe swells, so a sudden stop makes a surge and not an endless pressure. All of the pipe's give sits at its end: then an instant stop raises the pressure by rho*c*dv, as Joukowsky found, with the damping a few per cent less. The ringing is 2/pi of its real pitch"
+    Port a, b; parameter Real L = 10; parameter Real D = 0.0266; parameter Real c = 1400 "Speed of a pressure wave in the pipe, m/s"; parameter Real rho = 998.2; parameter Real z = 0.02 "Damping ratio of the ringing"; parameter Real p0 = pAtm; parameter Real A = pi*D*D/4; Real p(start = p0, fixed = true);
+  equation a.p = b.p; A*L/(rho*c^2)*der(p) = a.q + b.q; a.p = p + 2*z*rho*c/A*(a.q + b.q); end Give;
   model Valve "Flow factor Kv: m3/h of water at 1 bar" Port a, b; parameter Real Kv = 10; parameter Real rho = 998.2; input Real open; Real kv; equation kv = Kv*max(open, 5e-4); a.q + b.q = 0; a.p - b.p = rho/1000*1e5*(3600/kv)^2*a.q*sqrt(a.q*a.q + 1e-14); end Valve;
   model Tank Port a; parameter Real area = 0.1; parameter Real h0 = 0; parameter Real rho = 998.2; input Real out "Leaving, m3/s"; Real h(start = h0, fixed = true); equation area*der(h) = a.q - out; a.p = pAtm + rho*g*h; end Tank;
 
@@ -86,14 +89,15 @@ package DryRun "Electrical, mechanical, liquid, air and heat models for control 
   model PumpTank "Motor shaft, centrifugal pump, check valve, pipe, control valve and a tank that drains"
     input Real tau "Motor torque at speed wr"; input Real kd; input Real wr; input Real valve "0 shut, 1 open"; input Real drain "0 shut, 1 open"; input Real jam;
     parameter Real J = 0.004; parameter Real T0 = 0.05; parameter Real w0 = 180; parameter Real H0 = 20; parameter Real Hq = 1e6; parameter Real P0 = 200; parameter Real Pq = 1e5;
-    parameter Real L = 6; parameter Real D = 0.0266; parameter Real rough = 4.5e-5; parameter Real K = 4; parameter Real rise = 1.5; parameter Real Kv = 10; parameter Real area = 0.05; parameter Real hMax = 0.6; parameter Real h0 = 0.05; parameter Real hole = 1.2e-4 "Drain, m2 times its discharge coefficient"; parameter Real rho = 998.2; parameter Real mu = 1.002e-3;
-    Torque motor; Inertia rotor(J = J); Drag bearing(T0 = T0, b = 1e-4); Still sump(rho = rho); Pump pump(w0 = w0, H0 = H0, Hq = Hq, P0 = P0, Pq = Pq, rho = rho); Pipe pipe(L = L, D = D, rough = rough, K = K, rise = rise, rho = rho, mu = mu, check = true); Valve cv(Kv = Kv, rho = rho); Tank tank(area = area, h0 = h0, rho = rho);
-    Real w; Real level "%"; Real lpm "Flow into the tank, L/min"; Real bar "At the pump outlet, gauge"; Real head; Real Re; Real out; Real spill;
+    parameter Real L = 6; parameter Real D = 0.0266; parameter Real rough = 4.5e-5; parameter Real K = 4; parameter Real rise = 1.5; parameter Real Kv = 10; parameter Real area = 0.05; parameter Real hMax = 0.6; parameter Real h0 = 0.05; parameter Real hole = 1.2e-4 "Drain, m2 times its discharge coefficient"; parameter Real rho = 998.2; parameter Real mu = 1.002e-3; parameter Real c = 1400 "Speed of a pressure wave in the pipe, m/s";
+    Torque motor; Inertia rotor(J = J); Drag bearing(T0 = T0, b = 1e-4); Still sump(rho = rho); Pump pump(w0 = w0, H0 = H0, Hq = Hq, P0 = P0, Pq = Pq, rho = rho); Pipe pipe(L = L, D = D, rough = rough, K = K, rise = rise, rho = rho, mu = mu, check = true); Give give(L = L, D = D, c = c, rho = rho, p0 = pAtm + rho*g*h0); Valve cv(Kv = Kv, rho = rho); Tank tank(area = area, h0 = h0, rho = rho);
+    Real w; Real level "%"; Real lpm "Flow into the tank, L/min"; Real bar "At the pump outlet, gauge"; Real head; Real Re; Real out; Real spill; Real pv "At the valve, gauge, bar"; Real peak(start = 0, fixed = true) "The highest that has been, bar";
   equation
     motor.u = tau - kd*(rotor.w - wr) - 60*jam*tanh(rotor.w/0.2);
-    connect(motor.f, rotor.a); connect(bearing.f, rotor.a); connect(rotor.b, pump.f); connect(sump.a, pump.a); connect(pump.b, pipe.a); connect(pipe.b, cv.a); connect(cv.b, tank.a);
+    connect(motor.f, rotor.a); connect(bearing.f, rotor.a); connect(rotor.b, pump.f); connect(sump.a, pump.a); connect(pump.b, pipe.a); connect(pipe.b, give.a); connect(give.b, cv.a); connect(cv.b, tank.a);
     cv.open = valve; out = drain*hole*sqrt(2*g*max(tank.h, 0)); spill = area*10*max(0, tank.h - hMax); tank.out = out + spill;
     w = rotor.w; level = 100*tank.h/hMax; lpm = pipe.q*6e4; bar = (pump.b.p - pAtm)/1e5; head = pump.head; Re = rho*abs(pipe.v)*D/mu;
+    pv = (cv.a.p - pAtm)/1e5; der(peak) = 5000*max(0, pv - peak);
   end PumpTank;
 
   model Cylinder "Double-acting air cylinder on a 5/2 valve with speed controls on the exhaust"
@@ -132,9 +136,9 @@ package DryRun "Electrical, mechanical, liquid, air and heat models for control 
   // ================================================================ What a scope would show, inside one mains cycle
   model SsrWave "Two SCRs back to back with a snubber, feeding a load that may have inductance"
     parameter Real V = 120; parameter Real f = 60; parameter Real phase = 0; parameter Real R = 28.8; parameter Real L = 1e-5; parameter Real Rs = 47; parameter Real Cs = 1e-8; parameter Real Vt = 1.0; parameter Real rd = 0.02; parameter Real tOn = 0.02; parameter Real tOff = 0.07; parameter Boolean zero = true "Waits for the zero crossing"; parameter Real Roff = 1e7;
-    Real vs; Real i(start = 0, fixed = true); Real vc(start = 0, fixed = true); Real is; Real v; Real load; Boolean cmd; Boolean on(start = false, fixed = true); Boolean up; Boolean fwd;
+    Real vs; Real i(start = 0, fixed = true); Real vc(start = 0, fixed = true); Real is; Real v; Real load; Boolean cmd; Boolean on(start = false, fixed = true); Real made "1 while it conducts"; Boolean up; Boolean fwd;
   equation
-    vs = V*sqrt(2)*sin(2*pi*f*time + phase); cmd = time >= tOn and time < tOff; up = vs > 0; fwd = is > 0;
+    vs = V*sqrt(2)*sin(2*pi*f*time + phase); cmd = time >= tOn and time < tOff; up = vs > 0; fwd = is > 0; made = if on then 1 else 0;
     when {change(up), cmd and not zero, change(fwd) and not cmd} then on = if cmd then (pre(on) or not zero or change(up)) else (pre(on) and not change(fwd)); end when;
     v = if on then Vt*tanh(is/0.05) + rd*is else Roff*is; L*der(i) = vs - v - R*i; Cs*der(vc) = i - is; v = vc + Rs*(i - is); load = R*i + L*der(i);
   end SsrWave;

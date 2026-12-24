@@ -236,7 +236,7 @@ export function engineer(n: Need, t: number): Engineered {
   }
   for (const u of U.switches) { const [pi, po] = sigT.pass(); b.dev(u.id, 'switch-no', u.name); b.w(18, 'BU', plus.take(), `${u.id}:3`); b.w(18, 'BU', `${u.id}:4`, po); b.w(18, 'BU', pi, at(u.id).t.a); }
   const procs: Project['procs'] = [];
-  U.xmtrs.forEach((u, j) => { const i = u.i as Extract<Item, { k: 'xmtr' }>, id = `X${j + 1}`, [pi, po] = sigT.pass(); procs.push({ id, name: u.name, kind: 'pressure', p: { supply: 0, kf: 0, kv: 0, leak: 0, v0: (i.lo + i.hi) / 2 } }); b.dev(u.id, 'xmtr-p', u.name, { lo: i.lo, hi: i.hi, unit: i.unit, proc: id }); b.w(18, 'BU', busOf(u).take(), `${u.id}:+`); b.w(18, 'BU', `${u.id}:-`, po); b.w(18, 'BU', pi, at(u.id).t.a); });
+  U.xmtrs.forEach((u, j) => { const i = u.i as Extract<Item, { k: 'xmtr' }>, id = `X${j + 1}`, [pi, po] = sigT.pass(); procs.push({ id, name: u.name, kind: 'pressure', unit: i.unit, p: { supply: 0, kf: 0, kv: 0, leak: 0, v0: (i.lo + i.hi) / 2 } }); b.dev(u.id, 'xmtr-p', u.name, { lo: i.lo, hi: i.hi, unit: i.unit, proc: id }); b.w(18, 'BU', busOf(u).take(), `${u.id}:+`); b.w(18, 'BU', `${u.id}:-`, po); b.w(18, 'BU', pi, at(u.id).t.a); });
   const probe = (id: string, kind: 'tc' | 'rtd', desc: string, proc: string) => {
     const c = at(id).t; b.dev(id, kind === 'tc' ? 'tc-k' : c.x ? 'rtd-100' : 'rtd-100-3', desc, { proc });
     // Thermocouple and RTD leads run straight to the module. A plain copper terminal in the way adds error.

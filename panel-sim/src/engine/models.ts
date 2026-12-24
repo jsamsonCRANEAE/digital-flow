@@ -411,14 +411,16 @@ export class Operator extends Model {
 
 /** Main disconnect: load-break poles with no protection of their own. */
 export class Disconnect extends Model {
-  poles: Branch[]; on = true;
+  poles: Branch[]; on = true; private i2 = 0;
   constructor(...a: ConstructorParameters<typeof Model>) { super(...a); this.poles = [1, 3, 5].map(k => this.br(`${k}`, `${k + 1}`)); }
   override pre() { this.poles.forEach((b, i) => (this.on && !(this.fault === 'pole' && i === 0) ? b.ohm(0.001) : b.open(1e-10))); }
   override post(dt: number) {
     const i = Math.max(...this.poles.map(b => b.irms));
     // Both Socomec sheets take 1 % off for each degree above 40.
     const lim = this.p.amps * (1 - 0.01 * Math.max(0, this.tAmb - 40));
-    if (i > lim * 1.05) this.log('warn', `Disconnect carries ${i.toFixed(0)} A; it is good for ${lim.toFixed(0)} A at ${this.tAmb.toFixed(0)} °C`, 'oc');
+    // It is heat that harms it, so a motor starting does not count. The minute is a usual time for a switch this size, not from its sheet.
+    this.i2 += (i * i - this.i2) * (dt / 60); const hot = Math.sqrt(this.i2);
+    if (hot > lim * 1.05) this.log('warn', `Disconnect carries ${hot.toFixed(0)} A; it is good for ${lim.toFixed(0)} A at ${this.tAmb.toFixed(0)} °C`, 'oc');
     this.watts = this.poles.reduce((s, b) => s + b.irms ** 2 * 0.001, 0); this.heat(dt);
   }
   override act(v: any) { this.on = v === 'toggle' ? !this.on : !!v; }

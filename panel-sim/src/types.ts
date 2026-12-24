@@ -76,6 +76,8 @@ export interface ProcDef {
   id: string;
   name: string;
   kind: 'thermal' | 'pressure' | 'level';
+  /** What it is read in, when that is not the usual unit of its kind. */
+  unit?: string;
   p: Record<string, number>;
 }
 

@@ -51,6 +51,11 @@ describe('water', () => {
     const s = make('PumpTank', P, { tau: 3, kd: 5, wr: 180, valve: 0, drain: 0, jam: 0 }); run(s, 4);
     near(s.get('head')!, P.H0 * (s.get('w')! / P.w0) ** 2, 5e-3); expect(Math.abs(s.get('lpm')!)).toBeLessThan(0.3);
   });
+  it('shutting the valve at once raises the pressure by what Joukowsky found, and a slow one by far less', () => {
+    const shut = (ms: number) => { const i = { tau: 3, kd: 5, wr: 180, valve: 1, drain: 0, jam: 0 }, s = make('PumpTank', P, i); run(s, 2); const v = s.get('lpm')! / 6e4 / ((Math.PI / 4) * P.D ** 2), p0 = s.get('pv')!; for (let t = 5; t <= 2000; t += 5) { s.set_inputs(JSON.stringify(Object.entries({ ...i, valve: Math.max(0, 1 - t / ms) }))); s.step(5e-3); } return { v, rise: s.get('peak')! - p0, left: s.get('lpm')! }; };
+    const now = shut(1), full = (998.2 * 1400 * now.v) / 1e5; expect(now.rise).toBeGreaterThan(full * Math.exp((-Math.PI / 2) * 0.02) * 0.99); expect(now.rise).toBeLessThan(full); expect(Math.abs(now.left)).toBeLessThan(0.3);
+    const slow = shut(1000); expect(slow.rise).toBeLessThan(full / 20); expect(shut(100).rise).toBeGreaterThan(slow.rise);
+  });
   it('what goes in stays in: the level rises by the flow over the area', () => {
     const s = make('PumpTank', P, { tau: 3, kd: 5, wr: 180, valve: 1, drain: 0, jam: 0 }); run(s, 3); const a = s.get('level')!, q0 = s.get('lpm')!; run(s, 4); const q1 = s.get('lpm')!;
     near(((s.get('level')! - a) / 100) * 0.6 * P.area, ((q0 + q1) / 2 / 6e4) * 4, 3e-3);

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { Dev, Measured, Project, Step, TestDef, Wire, Zone } from '../types';
+import type { Dev, Measured, Project, RigDef, Step, TestDef, Wire, Zone } from '../types';
 import { getPart, refresh } from '../catalog';
 import { Sim } from '../engine/sim';
 import { describeStep, StepRunner, type FmeaRow, type TestResult } from '../engine/runner';
@@ -11,8 +11,9 @@ import type { Hover, Mode, PanelScene, ViewMode } from '../scene/scene';
 import { type Need, PRESETS } from '../design/need';
 import { quiet } from '../quiet/state';
 import { stamp } from '../build/measure';
+import { attach, detach, RIGS, suggest, type Make } from '../phys/rig';
 
-export type Tab = 'measure' | 'design' | 'layout' | 'logic' | 'operate' | 'scope' | 'review' | 'dryrun' | 'faults' | 'wiring' | 'bom' | 'log' | 'parts' | 'inspect';
+export type Tab = 'physics' | 'measure' | 'design' | 'layout' | 'logic' | 'operate' | 'scope' | 'review' | 'dryrun' | 'faults' | 'wiring' | 'bom' | 'log' | 'parts' | 'inspect';
 export interface Channel { e: string; label: string; unit: string }
 export const SCOPE_DT = 0.02, SCOPE_N = 6000;
 const KEY = 'dryrun.project.v1', BRIEF = 'dryrun.brief.v1';
@@ -33,6 +34,8 @@ class Store {
   scope: Channel[] = []; data: Float32Array[] = []; head = 0; count = 0; window = 30; scopeRun = true;
   bridge: { state: 'off' | 'connecting' | 'on' | 'error'; ws?: WebSocket; url: string } = { state: 'off', url: 'ws://localhost:8502' };
   undoS: string[] = []; redoS: string[] = [];
+  /** Set once the Modelica engine is loaded and wanted. Machines then run with every simulation shown on screen. */
+  phys: Make | null = null; rigBad: string[] = [];
   /** The job the designer is working from. */
   brief: Need = PRESETS[0].make();
   private subs = new Set<() => void>(); private liveSubs = new Set<() => void>(); ver = 0; liveVer = 0; private lastLive = 0; private acc = 0; private sAcc = 0; private len!: (w: Wire) => number;
@@ -54,22 +57,22 @@ class Store {
     this.pr = pr; this.sel = null; this.probes = [null, null]; this.review = null; this.results.clear(); this.fmea = null; this.live = null; this.mystery = null; this.undoS = []; this.redoS = []; this.mode = 'select';
     if (pr.need) this.brief = structuredClone(pr.need);
     this.restart(); this.defaultScope(); if (prime) this.prime();
-    this.scene?.setProject(this.pr, true); this.syncScene(); this.save(); this.emit();
+    this.scene?.setProject(this.pr, true); this.syncMachines(); this.syncScene(); this.save(); this.emit();
   }
   /** Runs the panel up to its working state, so it opens alive. */
   private prime() { const go = this.pr.safety?.setup ?? this.pr.run; if (!go) return; const r = new StepRunner(this.sim, go); while (!r.done && this.sim.t < 30) { this.sim.step(); this.sample(); r.tick(); } }
   setBrief(n: Need) { this.brief = n; try { localStorage.setItem(BRIEF, JSON.stringify(n)); } catch { /* storage may be unavailable */ } this.emit(); }
   /** Swaps in a designed panel. Undo brings the old one back. */
-  build(p: Project) { this.push(); this.sel = null; this.probes = [null, null]; this.sim.mains.on = true; this.mode = 'select'; this.apply(structuredClone(p)); this.defaultScope(); this.prime(); this.scene?.setProject(this.pr, true); this.syncScene(); this.emit(); void this.doReview(); }
+  build(p: Project) { this.push(); this.sel = null; this.probes = [null, null]; this.sim.mains.on = true; this.mode = 'select'; this.apply(structuredClone(p)); this.defaultScope(); this.prime(); this.scene?.setProject(this.pr, true); this.syncMachines(); this.syncScene(); this.emit(); void this.doReview(); }
   restart() {
-    this.len = lengthFn(this.pr); const on = this.sim?.mains.on ?? true;
-    this.sim = new Sim(this.pr, getPart, { wireLen: this.len }); this.sim.thermalSpeed = this.thermal; this.sim.mains.on = on; this.live = null; this.head = this.count = 0; this.mystery = null;
+    this.len = lengthFn(this.pr); const on = this.sim?.mains.on ?? true; if (this.sim) detach(this.sim);
+    this.sim = new Sim(this.pr, getPart, { wireLen: this.len }); this.sim.thermalSpeed = this.thermal; this.sim.mains.on = on; this.live = null; this.head = this.count = 0; this.mystery = null; if (this.phys) this.join();
   }
   private save() { try { localStorage.setItem(KEY, JSON.stringify(this.pr)); } catch { /* storage may be unavailable */ } }
   /** Structural edit: rebuilds the circuit and the scene. */
   edit(f: (p: Project) => void) { this.push(); const p = structuredClone(this.pr); f(p); this.apply(p); }
   private apply(p: Project) {
-    this.pr = p; this.review = null; this.results.clear(); this.fmea = null; this.restart(); this.scene?.setProject(p); if (this.sel && !(this.sel.kind === 'dev' ? p.devs : p.wires).some(x => x.id === this.sel!.id)) this.sel = null;
+    this.pr = p; this.review = null; this.results.clear(); this.fmea = null; this.restart(); this.scene?.setProject(p); this.syncMachines(); if (this.sel && !(this.sel.kind === 'dev' ? p.devs : p.wires).some(x => x.id === this.sel!.id)) this.sel = null;
     for (const i of [0, 1] as const) if (this.probes[i] && !this.sim.hasTerm(this.probes[i]!)) this.probes[i] = null; this.scene?.setProbes(this.probes); this.scene?.select(this.sel?.kind ?? null, this.sel?.id ?? null); this.save(); this.emit();
   }
   /** Program or notes edit: hot-loads into the running controllers. */
@@ -86,6 +89,16 @@ class Store {
     });
     const n = structuredClone(this.brief); if (this.pr.fit) n.fit = structuredClone(this.pr.fit); else delete n.fit; this.setBrief(n); void this.doReview();
   }
+  /* ------------------------------------------------------------ machines */
+  /** The machines of this panel: the ones set up by hand, or else those its parts suggest. */
+  get rigs(): RigDef[] { return this.pr.rigs ?? suggest(this.pr, getPart); }
+  private join() { detach(this.sim); this.rigBad = this.phys ? attach(this.sim, this.phys, this.rigs) : []; this.syncMachines(); }
+  syncMachines() { this.scene?.setMachines(this.phys ? this.rigs.filter(r => this.sim.rigs.has(r.id)) : [], this.sim); }
+  /** Switches the physics on or off, and starts the panel again so that everything begins at rest. */
+  setPhys(m: Make | null) { this.phys = m; this.restart(); this.prime(); this.defaultScope(); this.emit(); }
+  /** Changes the machines. Undo brings them back. */
+  editRigs(f: (r: RigDef[]) => void) { this.push(); const p = structuredClone(this.pr); p.rigs = structuredClone(this.rigs); f(p.rigs); this.pr = p; this.sim.project = p; this.join(); this.save(); this.emit(); }
+  chartRig(d: RigDef) { this.setScope(RIGS[d.kind].outs.slice(0, 6).map(([k, l, u]) => ({ e: `rig("${d.id}","${k}")`, label: `${d.name}: ${l.toLowerCase()}`, unit: u }))); this.set({ tab: 'scope', scopeRun: true }); }
   private push() { this.undoS.push(JSON.stringify(this.pr)); if (this.undoS.length > 60) this.undoS.shift(); this.redoS = []; }
   undo() { const s = this.undoS.pop(); if (s) { this.redoS.push(JSON.stringify(this.pr)); this.apply(JSON.parse(s)); } }
   redo() { const s = this.redoS.pop(); if (s) { this.undoS.push(JSON.stringify(this.pr)); this.apply(JSON.parse(s)); } }
@@ -157,22 +170,22 @@ class Store {
     await runFmea(this.pr, this.pr.safety, { wires, wireLen: this.len, stop: () => this.stopF, onRow: (r, k, n) => { this.fmea = { rows: [...this.fmea!.rows, r], done: k, total: n, running: true, wires }; this.emit(); } }); this.fmea = { ...this.fmea!, running: false }; this.running = true; this.emit();
   }
   async doReview() { this.reviewing = true; this.emit(); await new Promise(r => setTimeout(r, 30)); const { review } = await import('../engine/review'); try { this.review = review(this.pr, this.len); } catch (e) { this.say(`Review stopped: ${(e as Error).message}`); } this.reviewing = false; this.emit(); }
-  async doTests(list: TestDef[]) { const { runTest } = await import('../engine/runner'); const was = this.running; this.running = false; for (const t of list) { this.testing = t.id; this.results.delete(t.id); this.emit(); this.results.set(t.id, await runTest(this.pr, t, { wireLen: this.len })); } this.testing = null; this.running = was; this.emit();
+  async doTests(list: TestDef[], machines = false) { const { runTest } = await import('../engine/runner'); const was = this.running; this.running = false; for (const t of list) { this.testing = t.id; this.results.delete(t.id); this.emit(); this.results.set(t.id, await runTest(this.pr, t, { wireLen: this.len, ...(machines && this.phys ? { prepare: (s: Sim) => attach(s, this.phys!, this.rigs), done: detach } : {}) })); } this.testing = null; this.running = was; this.emit();
     if (quiet.on && list.length > 1) quiet.open({ k: 'result', open: id => this.set({ tab: 'dryrun', testSel: id }), list: list.map(t => { const r = this.results.get(t.id)!, s = r?.steps.find(x => x.ok === false); return { id: t.id, name: t.name, pass: !!r?.pass, at: s && `Step ${s.i + 1}, ${describeStep(t.steps[s.i])}: ${s.msg}` }; }) });
   }
   hideFault(all: { target: string; mode: string; label: string }[]) { const c = all.filter(f => !['nuisance', 'jam'].includes(f.mode)), f = c[Math.floor(Math.random() * c.length)]; this.restart(); if (this.pr.safety) { const r = new StepRunner(this.sim, this.pr.safety.setup); while (!r.done && this.sim.t < 30) { this.sim.step(); r.tick(); } } this.sim.setFault(f.target, f.mode); this.sim.events = []; this.mystery = { ...f, solved: null }; this.running = true; this.emit(); }
 
   /* --------------------------------------------------------------- scope */
   defaultScope() {
-    const c: Channel[] = []; for (const p of this.pr.procs) c.push({ e: `proc("${p.id}")`, label: p.name, unit: p.kind === 'thermal' ? '°C' : p.kind === 'pressure' ? 'psi' : '%' });
+    const c: Channel[] = []; for (const p of this.pr.procs) c.push({ e: `proc("${p.id}")`, label: p.name, unit: p.unit ?? (p.kind === 'thermal' ? '°C' : p.kind === 'pressure' ? 'psi' : '%') });
     for (const d of this.pr.devs) { const m = getPart(d.part).model; if (m === 'heater') c.push({ e: `W("${d.id}")`, label: `${d.id} power`, unit: 'W' }); if (m === 'motor') c.push({ e: `state("${d.id}","rpm")`, label: `${d.id} speed`, unit: 'rpm' }, { e: `state("${d.id}","amps")`, label: `${d.id} current`, unit: 'A' }); if (m === 'valve') c.push({ e: `state("${d.id}","x")`, label: `${d.id} opening`, unit: '0-1' }); }
-    const ps = this.pr.devs.find(d => getPart(d.part).model === 'psu'); if (ps) c.push({ e: `V("${ps.id}:+","${ps.id}:-")`, label: `${ps.id} output`, unit: 'V' }); this.setScope(c.slice(0, 5));
+    const ps = this.pr.devs.find(d => getPart(d.part).model === 'psu'); if (ps) c.push({ e: `V("${ps.id}:+","${ps.id}:-")`, label: `${ps.id} output`, unit: 'V' }); if (this.phys && c.length < 4) for (const d of this.rigs) for (const [k, l, u] of RIGS[d.kind].outs.slice(-2)) c.push({ e: `rig("${d.id}","${k}")`, label: `${d.name}: ${l.toLowerCase()}`, unit: u }); this.setScope(c.slice(0, 5));
   }
   setScope(c: Channel[]) { this.scope = c; this.data = c.map(() => new Float32Array(SCOPE_N).fill(NaN)); this.head = this.count = 0; this.emit(); }
   private sample() { this.sAcc += this.sim.dt; if (this.sAcc + 1e-9 < SCOPE_DT) return; this.sAcc = 0; if (!this.scopeRun) return; this.scope.forEach((c, i) => { let v = NaN; try { v = this.sim.eval(c.e); } catch { /* shown as a gap */ } this.data[i][this.head] = v; }); this.head = (this.head + 1) % SCOPE_N; this.count = Math.min(SCOPE_N, this.count + 1); }
 
   /* ---------------------------------------------------------------- loop */
-  private last = 0;
+  private last = 0; private drawn = 0;
   loop = (now: number) => {
     const dt = Math.min(0.1, (now - (this.last || now)) / 1000); this.last = now;
     if (this.running && !document.hidden) {
@@ -180,7 +193,8 @@ class Store {
       try { while (this.acc >= this.sim.dt) { this.sim.step(); this.acc -= this.sim.dt; this.sample(); if (this.live && !this.live.r.done) { this.live.r.tick(); if (this.live.r.done) this.emit(); } if ((this.sim.t * 1000 | 0) % 8 === 0 && performance.now() - t0 > 11) { this.acc = Math.min(this.acc, 0.05); break; } } } catch (e) { this.running = false; this.say(`Simulation stopped: ${(e as Error).message}`); }
       if (dt > 0) this.actual += ((this.sim.t - s0) / dt - this.actual) * 0.05;
     }
-    this.scene?.frame(this.sim, dt, this.running);
+    // While tests run nothing moves on screen, so it is drawn only four times a second and the tests get the rest.
+    if (!this.testing || now - this.drawn > 250) { this.drawn = now; this.scene?.frame(this.sim, dt, this.running); }
     if (now - this.lastLive > 110) { this.lastLive = now; this.liveVer++; for (const f of this.liveSubs) f(); this.pushBridge(); }
   };
 

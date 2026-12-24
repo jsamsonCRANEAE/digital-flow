@@ -1,3 +1,4 @@
+import { leanly } from './lean';
 import init, { init as hook, WasmSimulationSession } from '@cognipilot/rumoca';
 import type { Make, Session } from './rig';
 import lib from './lib.mo?raw';
@@ -11,13 +12,15 @@ export const LIB = lib;
 const TOL = 1e-6;
 
 /** Builds a model with some of its figures changed. Models already built are kept and started again, so a restart costs nothing. */
+const SPARES = 6;
 export function maker(): Make {
-  const spare = new Map<string, WasmSimulationSession[]>();
+  // Building a session takes a good part of a second, so the last few are kept, newest first.
+  const spare: { key: string; s: WasmSimulationSession }[] = [];
   return (model, params, inputs) => {
-    const mods = Object.entries(params).map(([k, v]) => { if (!Number.isFinite(v)) throw new Error(`${k} is not a number`); return `${k} = ${num(v)}`; }).join(', '), key = `${model}(${mods})`, list = spare.get(key) ?? []; spare.set(key, list);
-    const inp = JSON.stringify(Object.entries(inputs)); let s = list.pop();
-    if (s) { s.reset(); s.set_inputs(inp); } else s = WasmSimulationSession.withInteractiveOptions(`${lib}\nmodel Live extends DryRun.${model}(${mods}); end Live;`, 'Live', 1e-3, 'auto', TOL, TOL, inp);
-    let open = true; const it = s; return { step: dt => it.step(dt), set_inputs: j => it.set_inputs(j), get: n => it.get(n), free: () => { if (open) { open = false; if (list.length < 2) list.push(it); else it.free(); } } } satisfies Session;
+    const mods = Object.entries(params).map(([k, v]) => { if (!Number.isFinite(v)) throw new Error(`${k} is not a number`); return `${k} = ${num(v)}`; }).join(', '), key = `${model}(${mods})`;
+    const inp = JSON.stringify(Object.entries(inputs)); const i = spare.findIndex(x => x.key === key); let s = i < 0 ? undefined : spare.splice(i, 1)[0].s;
+    if (s) { s.reset(); s.set_inputs(inp); } else s = leanly(() => WasmSimulationSession.withInteractiveOptions(`${lib}\nmodel Live extends DryRun.${model}(${mods}); end Live;`, 'Live', 1e-3, 'auto', TOL, TOL, inp));
+    let open = true; const it = s; return { step: dt => it.step(dt), set_inputs: j => it.set_inputs(j), get: n => it.get(n), free: () => { if (open) { open = false; spare.unshift({ key, s: it }); while (spare.length > SPARES) spare.pop()!.s.free(); } } } satisfies Session;
   };
 }
 /** Modelica has no "1e-7" trouble, but it does want a dot or an exponent it knows. */

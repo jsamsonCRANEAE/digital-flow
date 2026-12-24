@@ -3,7 +3,7 @@ import { getPart } from '../catalog';
 import { Sim } from './sim';
 
 export interface StepResult { i: number; step: Step; t: number; ok: boolean | null; msg: string }
-export interface TestResult { id: string; name: string; pass: boolean; steps: StepResult[]; events: Sim['events']; simTime: number; wall: number }
+export interface TestResult { id: string; name: string; pass: boolean; steps: StepResult[]; events: Sim['events']; simTime: number; wall: number; /** Machines that did not start. The test then cannot pass: it was not the test that was asked for. */ bad?: string[] }
 
 export const describeStep = (s: Step): string => {
   switch (s.op) {
@@ -47,14 +47,15 @@ export class StepRunner {
 export const newSim = (pr: Project, wireLen?: (w: Wire) => number, dt = 0.001) => new Sim(pr, getPart, { dt, wireLen });
 const breathe = () => new Promise<void>(r => setTimeout(r));
 
-export async function runTest(pr: Project, t: TestDef, o: { wireLen?: (w: Wire) => number; dt?: number; onProgress?: (i: number) => void; /** Joins machines to the simulation before it starts. */ prepare?: (s: Sim) => void } = {}): Promise<TestResult> {
-  const sim = newSim(pr, o.wireLen, o.dt); o.prepare?.(sim); const r = new StepRunner(sim, t.steps), t0 = Date.now();
+export async function runTest(pr: Project, t: TestDef, o: { wireLen?: (w: Wire) => number; dt?: number; onProgress?: (i: number) => void; /** Joins machines to the simulation before it starts. */ prepare?: (s: Sim) => string[] | void; /** Lets them go again. */ done?: (s: Sim) => void } = {}): Promise<TestResult> {
+  const sim = newSim(pr, o.wireLen, o.dt), bad = o.prepare?.(sim) ?? [], r = new StepRunner(sim, t.steps), t0 = Date.now(), n = sim.rigs.size;
   let last = Date.now();
   while (!r.done && sim.t < 3600) {
     sim.step(); r.tick();
     if (Date.now() - last > 30) { o.onProgress?.(r.i); await breathe(); last = Date.now(); }
   }
-  return { id: t.id, name: t.name, pass: r.pass && r.done, steps: r.results, events: sim.events, simTime: sim.t, wall: Date.now() - t0 };
+  const kept = sim.rigs.size === n; o.done?.(sim);
+  return { id: t.id, name: t.name, pass: r.pass && r.done && !bad.length && kept, steps: r.results, events: sim.events, simTime: sim.t, wall: Date.now() - t0, ...(bad.length ? { bad } : {}) };
 }
 
 /* ------------------------------------------------------------------ FMEA */
