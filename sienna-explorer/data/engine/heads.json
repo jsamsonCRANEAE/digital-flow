@@ -1040,11 +1040,10 @@
   "Valve head diameters (34.0 and 27.3 mm) come from general 1MZ-FE web listings seen through search, not from Toyota.",
   "Gasket marking: RM917E 14-16 says the R mark faces up, while its drawing shows the letter upside down as read; RM1088E 14-25 (3MZ-FE) says the R mark is upside down as shown. Follow the position (R tab rear exhaust corner, L tab front exhaust corner).",
   "The two top views on RM917E 14-41 look swapped: the one titled LH has the recessed bolt hole at the rear, which RM917E 14-7 gives to the right head.",
-  "Screw plug count: RM1088E 14-46 (3MZ-FE) gives 2 per head. RM917E gives no count. RM917E also asks for a 14 mm hex key to remove them (14-34) and 10 mm to fit them (14-46).",
+  "Screw plug count: RM1088E 14-46 (3MZ-FE) gives 2 per head. RM917E gives no count. RM917E also asks for a 14 mm hex key to remove them (14-34) and 10 mm to fit them (14-46). The 3MZ-FE pages say 14 mm both times (RM1088E 14-46, 14-57), so the model has 14.",
   "Half-moon plugs: the 4 count is for the engine without VVT-i. With VVT-i a bolted rear cover may replace some of them; RM1088E 14-45 still shows one on the 3MZ-FE head.",
   "Head bolt length and thread, spring wire and coil diameters, retainer and keeper sizes, and shim diameter were not found.",
   "Exhaust stud count (6 per head) is read from drawings: RM915E 14-166 numbers six nuts on the right manifold and NCF209E EG-64 shows six holes on each manifold.",
-  "Breather tube count is not stated.",
-  "Key size of the four screw plugs: RM917E 14-34 says 14 mm for taking them out, 14-46 says 10 mm for putting them in. The 3MZ-FE pages say 14 both times (RM1088E 14-46, 14-57), so 14 is used here."
+  "Breather tube count is not stated."
  ]
 }

@@ -431,7 +431,8 @@ export class Lab {
       ...this.player(),
       film && h('button', { type: 'button', class: 'btn', onclick: () => this.app.ui.play(film) }, 'Watch the Blender film'),
       h('div', {}, h('h3', {}, 'Pieces'), h('div', { class: 'list' }, a.pieces.map(p => this.row(p)))),
-      a.note && h('p', { class: 'sub' }, a.note)
+      a.note && h('p', { class: 'sub' }, a.note),
+      h('p', { class: 'sub' }, 'Order and torques come from the Toyota pages named in the steps. Those pages name few ordinary tools, so most sockets and some of the advice are normal shop practice, not Toyota’s words.')
     ];
   }
   waiting(a) {
