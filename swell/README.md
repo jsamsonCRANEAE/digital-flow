@@ -7,8 +7,41 @@ Open `index.html` in a browser. It is one file with no build step; only the font
 - **Draw, Step, Flip**: sculpt the edges freely, cut two-bar blocks, or make exceptions
 - **Ride**: hold the shape while it plays to perform the arrangement
 - **Sections**: tap one to loop, duplicate, delete or reshape it
-- **Export**: a zip with a WAV mix and a MIDI file, one track per sound
+- **Controller**: pair an Xbox, PlayStation or similar game controller over Bluetooth and press a button on it
+- **Your loops**: drop in audio files, or record from an audio interface
+- **Export**: a zip with a 24-bit WAV mix, a MIDI file with one track per built-in sound, and your own loops as WAV at the rate they were stored
 - Keys: Space plays, Ctrl or Cmd+Z undoes; with the shape focused, arrows move by bar and nudge the top edge (Shift for the bottom edge)
+
+## Playing it with a controller
+
+The left hand is melody and the right hand is rhythm, as in the shape.
+
+| Control | Does |
+|---|---|
+| Left trigger, right trigger | Squeeze the melody side, squeeze the rhythm side. Let go and it swells back |
+| Right shoulder | Keep: write squeezes, notes and effects into the song. Press again to stop |
+| Left shoulder | Undo |
+| D-pad | Bells, lead, chords, bass |
+| Left stick | Notes around the rim, always in key. Flick harder for louder |
+| Face buttons | Kick, clap, hats, perc. Hold for a roll |
+| Right stick | Effects: left dark, right thin, up space, down grit |
+| View, Menu | Next shape, play or stop |
+| Click left stick, click right stick | Change sound, hold the effect |
+
+If a button does the wrong thing, use **Teach buttons**. Without a controller, play the one on screen.
+
+## Recording at 96 kHz on Windows
+
+Use Chrome or Edge. Browsers follow the rate Windows has set for the device, so set it first:
+
+1. Set the interface to 96 kHz in its own control panel.
+2. In Windows, open Settings, System, Sound, pick the interface's input, and set its format to 96000 Hz. Do the same for its output.
+3. In Swell, open **Your loops**, choose the input and press **Connect input**. The line under the meters shows the rate that really arrives.
+4. Press **Measure delay** once, with an output patched into the input or a headphone held to the mic.
+
+**Record** starts at the next bar if the song is playing, or after a one-bar count-in if it is not. **Keep what I just played** cuts the last bars from a 45-second memory.
+
+Browsers do not use ASIO drivers, so monitor through the interface's direct monitoring, not through Swell. Recordings stay in the browser you made them in; export to keep a copy.
 
 `RESEARCH.md` covers the idea, prior art and measurements.
 
@@ -17,7 +50,9 @@ Open `index.html` in a browser. It is one file with no build step; only the font
     node test/swell.test.js                  # all
     node test/swell.test.js gestures layout  # some
 
-Needs Playwright. The `files` test also needs Python 3 with `mido`.
+    node test/record.test.js 96000           # also 44100 and timing; Linux with PulseAudio
+
+Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops`.
 
 ## Repeating the measurements
 

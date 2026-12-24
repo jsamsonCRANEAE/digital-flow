@@ -22,6 +22,8 @@ What follows from that rule:
 | **Ride** while playing | You perform the arrangement with one or two fingers |
 | Move a band up or down | The sound changes role in the whole song at once |
 | Raise a sound's loudness | Its band gets thicker, so the picture is also the mixer |
+| **Squeeze** a controller's triggers | The shape thins in your hands; let go and it swells back |
+| Drop in your own audio | It becomes a band, cut into sixteenths that obey the same rule |
 
 Sections (Intro, Build, Full, Break) are read from the shape. You never have to label them.
 
@@ -83,9 +85,37 @@ Heavy to airy was barely better than chance. In the best stacks, bass and drums 
 
 Each note is ranked by its place in the bar: downbeats first, then beats, then off-beats. Strong notes sit nearest the spine, so a thinning edge removes ornaments first and leaves the skeleton. Palmer and Krumhansl (1990) report that how often notes fall on each position in compositions, and how well listeners feel they fit, both follow this hierarchy ([abstract](https://scilit.com/publications/d528df96c8371aec9f6daba31b81e889)).
 
+## The controller as an instrument
+
+Buttons that play notes are not new. [MIDIpad](https://bedroomproducersblog.com/2026/08/06/midipad-free/), [JoySynth](https://erpolley.itch.io/joysynth) and a line of academic instruments ([Ariza 2012](https://nime.org/proc/nime2012_ariza/)) already do that.
+
+What the search did not turn up is a controller that plays the **arrangement**. A trigger is a spring: it takes effort to hold and relief to release. Swell ties that to the shape, so tension in the fingers is tension in the song, and letting go is the drop. It is the same single rule, reached by hand.
+
+- Squeezing alone never changes the song. **Keep** writes it in, and one Undo removes the take.
+- Effects are drawn on the shape as its skin: dark shades it, thin bleaches it, space ripples outside the edge, grit makes the edge jagged.
+- The controller rumbles with the kick, and harder when a full squeeze is let go.
+
+## Your own audio
+
+Each loop is cut into sixteenths. Slices are ranked by their place in the bar and by how hard they are hit, so a thinning edge strips a recording the way it strips a pattern. Slices that touch play as one continuous stream, so an uncut loop is not chopped.
+
+**What 96 kHz means in a browser.** Browsers record through the operating system's shared audio path, not ASIO. The rate that arrives is the one set for the device. If that is 44.1 kHz, a 96 kHz page receives resampled 44.1 kHz audio and nothing says so, so Swell shows the true rate and checks each take for a hard ceiling.
+
+Measured here with a simulated interface on Linux:
+
+| Check | Result |
+|---|---|
+| 30 kHz tone, device set to 96 kHz | Kept, 3.5 dB below a 1 kHz tone that was played 3.5 dB louder |
+| 30 kHz tone, device set to 44.1 kHz | Gone, and Swell warned |
+| Takes recorded from a stop, after Measure delay | Within about 0.6 ms of the beat |
+| Takes recorded along with the song | About 2 ms, of which about 1.5 ms is the test kick's own attack |
+
+**Not tested:** Windows, a real interface, and a physical controller. The controller test uses a simulated one.
+
 ## What the prototype does not do yet
 
-- Record or import audio, load plugins, or add more than the eight built-in sounds
+- Load plugins, use ASIO drivers, or play from a Bluetooth MIDI keyboard
+- Hear your input through the effects while you play
 - Hold more than one loop per sound. This is the biggest musical gap: a chorus often needs a different bassline, not just more layers
 - Prove it is easier. Nobody has been tested on it
 
