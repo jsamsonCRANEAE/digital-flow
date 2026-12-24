@@ -591,7 +591,7 @@
   },
   {
    "id": "ps_rear",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Depth from the joint to the rear bracket",
@@ -605,10 +605,10 @@
     {
      "what": "Clear of the engine block",
      "book": "yes",
-     "measured": "yes, 1.7 mm at the loose end of the slot, more elsewhere",
+     "measured": "no: 0.4 mm of room in the middle of the slot, and at its loose end the housing stands up to 10 mm deep in the outer corner of the rear bank (sideways 169 to 184, height 127 to 141, 380 to 399 along the engine)",
      "unit": "",
      "class": "derived",
-     "ok": true,
+     "ok": false,
      "src": "Fit only: model part against model part, no outside scale",
      "cls": "derived"
     }
@@ -618,8 +618,8 @@
     "Outer ribs",
     "Inside"
    ],
-   "fix": "",
-   "sign": "956647/3276124/-49572/-49171/-37850/49572/44499/-398"
+   "fix": "The pump is not at fault; the corner of the block is. Toyota draws no metal there: the edge of the deck is only 7 mm high at that place (RM917E 14-61, right side view). It is being corrected in the block and gets measured again after that.",
+   "sign": "957156/3212266/-49574/-40495/-37850/49574/44499/-398"
   },
   {
    "id": "ps_housing_bolt",
@@ -1123,8 +1123,8 @@
  "open": [
   "WHICH PUMP. Toyota shows two for this engine. Parts lists give the one with a nut on the pulley for this van; a look at the middle of the pulley settles it.",
   "Pulley across the rims: 106 to 115 mm from Toyota’s drawings. A caliper on the real one would settle it, and with it the scale of the whole pump.",
-  "Place on the engine: 253 mm from the crankshaft at the middle of the slot, 247 to 260 mm over the whole slot. Toyota’s two pictures of the fitted pump give 239 to 253 mm; the place is good to about 8 mm. Two independent readings agree that the picture on RM915E 14-168 shows the lock bolt in the middle of its slot (49 %) and the one on 14-141 near the tight end (84 %), about 6.5 degrees apart. The angle has since been measured on four pictures: the pump belongs about 16 mm higher than it is drawn, at the same distance from the crankshaft (see the pump bracket).",
-  "Belt: the listed 880 mm belt fits this place once the narrow track of the crankshaft pulley has its right size (134 instead of 139 mm). The distance of the pump from the crankshaft can stay.",
+  "Place on the engine: 253 mm from the crankshaft at the middle of the slot. Toyota’s pictures of the fitted pump give 239 to 253 mm sideways and 116 to 120 mm for the height of its shaft; the place is good to 6 to 8 mm. The picture on RM915E 14-168 shows the lock bolt in the middle of its slot (49 %), the one on 14-141 near the tight end (84 %).",
+  "Belt: the listed 880 mm belt fits this place, 882.7 mm in the middle of the slot.",
   "The inside (cam ring, side plate, passages) is by eye. It works, but no Toyota size was found for it."
  ]
 }

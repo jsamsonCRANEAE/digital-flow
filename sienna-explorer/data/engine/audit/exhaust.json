@@ -82,18 +82,18 @@
     },
     {
      "what": "Folded edge at the timing belt end",
-     "book": "as high as the other edges",
-     "measured": "as high as the other edges, 11 mm",
-     "unit": "",
+     "book": "as high as the other edges, 11",
+     "measured": "8.5 round the last lug, 11 elsewhere",
+     "unit": "mm",
      "class": "derived",
-     "ok": true,
-     "src": "RM915E 14-155 draws one edge all round; the height itself is by eye",
-     "cls": "derived"
+     "ok": null,
+     "src": "By room for the steering pump, not by a picture",
+     "cls": "eye"
     },
     {
      "what": "Room to the bracket of the steering pump",
      "book": "clear of it",
-     "measured": "2.7 at the edge, 0.9 at a bolt",
+     "measured": "0.95 at a bolt; 1.27 to the bolt of the pump housing at the loose end of the slot",
      "unit": "mm",
      "class": "derived",
      "ok": null,
@@ -108,7 +108,7 @@
     "Inside of the can"
    ],
    "fix": "",
-   "sign": "3220362/27797904/-161764/-153528/-59002/153185/118167/162256"
+   "sign": "3209421/27714415/-161764/-153528/-59002/153208/118167/162256"
   },
   {
    "id": "manifold_lh",
@@ -185,7 +185,7 @@
     "Inside of the can"
    ],
    "fix": "",
-   "sign": "3519476/31208012/-154433/-178875/-59013/183772/118581/144591"
+   "sign": "3509302/31129460/-154433/-178875/-59013/183772/118581/144591"
   },
   {
    "id": "cone_rh",

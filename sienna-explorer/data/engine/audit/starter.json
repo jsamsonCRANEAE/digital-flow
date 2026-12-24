@@ -275,7 +275,7 @@
   },
   {
    "id": "sta_armature",
-   "verdict": "unconfirmed",
+   "verdict": "fix",
    "sizes": [
     {
      "what": "Commutator diameter, new",
@@ -303,6 +303,15 @@
      "class": "drawing",
      "ok": true,
      "src": "DR012N EG-31, lower drawing (1.4 kW type). Scale from the printed 128.1 mm length of the starter drawn above it; both share the same start line"
+    },
+    {
+     "what": "Teeth of the armature shaft against the first gear",
+     "book": "free all round, with some play",
+     "measured": "0.2 mm of play between the teeth, but the ends of the gear’s teeth rub on the run-out of the shaft’s teeth over the last 1.2 mm",
+     "unit": "",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale; the shaft was turned in steps"
     }
    ],
    "shape": "Lies on Toyota’s section of this type within about 0.5 mm. Turns a full turn without touching; the smallest gap to the pole shoes is 0.59 mm. The gear and the idler run without catching.",
@@ -311,7 +320,7 @@
     "Number of bars",
     "Teeth of the gear (9)"
    ],
-   "fix": "",
+   "fix": "Let the teeth of the shaft end 1.5 mm later (or make their run-out steeper), so that the end of the first gear runs free. It is a very small rub, 0.2 cubic millimeters.",
    "sign": "1180534/7732536/-23578/-23578/12000/23578/23578/140200"
   },
   {
@@ -1013,6 +1022,15 @@
      "book": "before it meets the end wall, at about 6",
      "measured": "2",
      "unit": "degrees",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Play between its teeth and the first gear",
+     "book": "some",
+     "measured": "0.1 to 0.14",
+     "unit": "mm",
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"

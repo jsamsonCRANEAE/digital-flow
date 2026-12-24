@@ -23,6 +23,15 @@
      "class": "listing",
      "ok": null,
      "src": "RM915E 14-141, picture A62387 (from the belt end); scale from the three pulley centers, checked with the 156.8 mm rim of the crankshaft pulley, whose size comes from the listed rib spacing of 3.56 mm on NCF209E EG-53. Gates K060407 and K060408, listings seen in search summaries. With the crankshaft pulley corrected: 1014; 1000 to 1032"
+    },
+    {
+     "what": "Belt line: grooves of alternator and crankshaft pulley",
+     "book": "in line",
+     "measured": "within 0.1",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Six ribs over the three pulleys, as Toyota draws the run. Which belt the van has is not proven, so the length stays open.",
@@ -30,11 +39,11 @@
     "Thickness and rib shape"
    ],
    "fix": "",
-   "sign": "742497/6320516/-79699/-86662/488820/304293/160497/510580"
+   "sign": "717135/6133580/-77544/-86678/489320/304299/160499/510080"
   },
   {
    "id": "br_belt_ps",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Ribs",
@@ -48,28 +57,28 @@
     {
      "what": "Length on the line of the pulley crests",
      "book": "880 to 883",
-     "measured": "890.1",
+     "measured": "882.7",
      "unit": "mm",
      "class": "listing",
-     "ok": false,
+     "ok": true,
      "src": "Gates K040347 (34.75 in), Dayco 5040347 (880.11 mm), Goodyear 1040347 (34.7 in), all for the 1998 to 2006 Sienna 3.0"
     },
     {
      "what": "Room to the rubber engine mount",
      "book": "10 or more; Toyota lets this belt give 7 to 12 mm when pressed",
-     "measured": "0.5",
+     "measured": "20.6",
      "unit": "mm",
      "class": "derived",
-     "ok": false,
+     "ok": true,
      "src": "Fit only: model part against model part, no outside scale; how far the belt gives: RM915E 14-137"
     }
    ],
-   "shape": "Four ribs, right pulleys, clear of everything but the rubber mount. As drawn it is 7 to 10 mm longer than the belt sellers list.",
+   "shape": "Four ribs over the right pulleys. With the lock bolt in the middle of its slot it is 882.7 mm long, 2.7 mm more than the listed belt; the slot takes that up. It clears every part by 3.6 mm or more.",
    "eye": [
     "Thickness and rib shape"
    ],
-   "fix": "The fault is not in the belt but in the crankshaft pulley: its narrow track must be 134.3 mm across the ribs instead of 138.8 (see timing). Then the belt comes out at 882.7 mm in the middle of the slot, and the listed 880 mm belt fits with 10 to 12 mm of slack to slip it on. Draw the belt again after that, and give it at least 10 mm of room to the rubber mount.",
-   "sign": "433169/3807653/-285672/-72164/471180/72161/159769/485820"
+   "fix": "",
+   "sign": "411215/3645430/-279881/-69920/471680/69948/171696/485320"
   },
   {
    "id": "br_gen_1",
@@ -142,7 +151,7 @@
   },
   {
    "id": "br_gen_2",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Holes, distance from their place in Toyota’s view",
@@ -156,19 +165,19 @@
     {
      "what": "Fold above the pivot bolt: length; height over the bolt",
      "book": "50; 17 (+/-3), level",
-     "measured": "31; 7, sloping",
+     "measured": "49; 17, level",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 14-141, picture A62387 (from the belt end); scale from the three pulley centers, checked with the 156.8 mm rim of the crankshaft pulley, whose size comes from the listed rib spacing of 3.56 mm on NCF209E EG-53"
     }
    ],
-   "shape": "Both ends are in the right place. The upper edge is not as Toyota draws it.",
+   "shape": "Laid over Toyota’s view from the belt end, outline, S-curve, fold, hanging bolt and holes lie on the drawn lines within about 2 mm.",
    "eye": [
     "Width and thickness"
    ],
-   "fix": "Raise the upper edge: beside the pivot bolt it rises in an S-shaped curve to a level fold 50 mm long, 17 mm above the middle of the bolt, with a bolt hanging under it (RM915E 14-141; a tab with a hole is also drawn on 14-151).",
-   "sign": "114335/713851/86048/135248/464000/211397/175158/478000"
+   "fix": "",
+   "sign": "225864/1407267/81722/131057/464000/215782/188210/494200"
   },
   {
    "id": "br_gen_2_nut",
@@ -529,15 +538,33 @@
      "class": "drawing",
      "ok": false,
      "src": "RM915E 17-14, picture A36749 (from the front), and 14-155, picture A62389; RM1087E 14-23, picture A91371 (3MZ-FE); scale from the upper lugs of the compressor, 80 mm apart on RM915E 55-43 by the listed pulley of 120.65 mm"
+    },
+    {
+     "what": "Upper corner at the belt end, radius",
+     "book": "about 40",
+     "measured": "about 18",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 17-14, picture A36749, seen from in front and about 40 degrees above; scale from the four compressor holes and two block bolts, error about 5"
+    },
+    {
+     "what": "Block bolt at the gearbox end, inside the upper lug",
+     "book": "inside",
+     "measured": "3.7 outside; 2.9 inside once the compressor has its right size",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 17-14 (A36749), 14-155. The place of the two holes in the block is confirmed on RM917E 14-61 (left side view) within 2.5 mm"
     }
    ],
-   "shape": "Its four threads meet the compressor and its two holes meet the block. The plate itself is not Toyota’s shape, and one of the two block bolts sits outside the lug it should sit inside.",
+   "shape": "One closed casting now, with the opening, the ribs, the middle window and the two slots where Toyota draws them. The rounded top is still too square.",
    "eye": [
     "Thickness",
     "Ribs"
    ],
-   "fix": "Two things. (1) Shape, on RM915E 14-155 and 17-14: a rounded top; one casting that is closed around both block bolts; below the lugs a curved shell with a window in the middle and a slot at each side, not two separate legs with one large opening. (2) In all three pictures both block bolts lie between the upper lugs; here the one toward the gearbox lies 3.5 mm outside. The holes in the block agree with Toyota (42 mm apart). So either the compressor belongs about 12 to 20 mm further toward the gearbox, or its lugs are further apart than 80 mm. Do not move it before the belt line has been checked on the crankshaft pulley.",
-   "sign": "1590633/4388999/136250/-94501/337436/169501/88803/441994"
+   "fix": "(1) Round the top: at the belt end the corner runs in one curve of about 40 mm radius, at the other end about 25 mm; now both are cut off short. (2) Move the four lugs with the compressor when it grows by 4.4 percent (upper lugs 72.9 mm behind the belt and 83.3 apart). Then both block bolts stand between them. (3) Take the sentence out of the note that the compressor probably sits 12 to 20 mm too far toward the belts: the belt line fits within 0.2 mm, so it does not.",
+   "sign": "1597058/4961138/135549/-94501/332409/170001/88972/441971"
   },
   {
    "id": "br_comp_bolt",
@@ -606,7 +633,7 @@
     "The size of head, shank and thread"
    ],
    "fix": "",
-   "sign": "51869/342573/-8950/-8950/-68800/8950/8950/26800"
+   "sign": "51059/336885/-8400/-8400/-67800/8400/8400/26800"
   },
   {
    "id": "br_comp_low_bolt",
@@ -636,7 +663,7 @@
     "The size of head, shank and thread"
    ],
    "fix": "",
-   "sign": "45732/279256/-8950/-8950/-73000/8950/8950/7440"
+   "sign": "45240/276755/-8950/-8950/-72000/8950/8950/7440"
   },
   {
    "id": "br_link",
@@ -659,7 +686,7 @@
     "Thickness"
    ],
    "fix": "",
-   "sign": "151794/1190358/217500/-95000/422650/311206/39000/445300"
+   "sign": "153599/1203765/217000/-95000/421700/311206/39000/445300"
   },
   {
    "id": "br_link_nut",
@@ -737,7 +764,7 @@
     "The size of head, shank and thread"
    ],
    "fix": "",
-   "sign": "47210/286757/-8950/-8950/-76000/8950/8950/7440"
+   "sign": "46717/284257/-8950/-8950/-75000/8950/8950/7440"
   },
   {
    "id": "br_pump_bracket",
@@ -755,20 +782,20 @@
     {
      "what": "Height of the two upper bolts over the pivot of the pump",
      "book": "43 +/-6",
-     "measured": "58",
+     "measured": "46.7",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
-     "src": "RM915E 14-166 (picture A05189), 14-155 (A62389), 14-141 (A62382) and 14-168 (A52337), four views at an angle. Scale: from the bracket’s own three bolts and two points of the head in the first, from the pulleys and the other bolts of the engine in the rest. A second reading, made by another person without knowing this one, gives 40 and 44 mm for the two bolts over the pivot"
+     "ok": true,
+     "src": "RM915E 14-166 (picture A05189), 14-155 (A62389), 14-141 (A62382) and 14-168 (A52337), four views at an angle; two readings made by different people, good to 6 to 8 mm"
     },
     {
      "what": "Pivot of the pump: sideways from the crankshaft; height over it",
      "book": "230 +/-8; 189 +/-6",
-     "measured": "243; 173",
+     "measured": "237.4; 185.3",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
-     "src": "RM915E 14-166 (picture A05189), 14-155 (A62389), 14-141 (A62382) and 14-168 (A52337), four views at an angle. Scale: from the bracket’s own three bolts and two points of the head in the first, from the pulleys and the other bolts of the engine in the rest. A second reading, made by another person without knowing this one, gives 40 and 44 mm for the two bolts over the pivot"
+     "ok": true,
+     "src": "RM915E 14-166 (picture A05189), 14-155 (A62389), 14-141 (A62382) and 14-168 (A52337), four views at an angle; two readings made by different people, good to 6 to 8 mm"
     },
     {
      "what": "Height of the two upper bolts over the crankshaft",
@@ -778,15 +805,24 @@
      "class": "drawing",
      "ok": true,
      "src": "RM915E 14-166 (picture A05189), 14-155 (A62389), 14-141 (A62382) and 14-168 (A52337), four views at an angle. Scale: from the bracket’s own three bolts and two points of the head in the first, from the pulleys and the other bolts of the engine in the rest. A second reading, made by another person without knowing this one, gives 40 and 44 mm for the two bolts over the pivot"
+    },
+    {
+     "what": "Edges of the window, of the pocket and of the front end of the eye",
+     "book": "smooth, corners rounded",
+     "measured": "stepped like a saw, about 1 mm",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 14-166, picture A05189"
     }
    ],
-   "shape": "It joins head and pump, and all its bolts hold. But the pump hangs too low on it, so it is too tall, and its middle is not Toyota’s shape.",
+   "shape": "Laid beside Toyota’s picture from the same angle: two bosses, plate, window, pocket, long eye and the low boss behind it stand where they are drawn, within 5 mm. The places are good to 6 to 8 mm.",
    "eye": [
     "Thickness",
     "Ribs"
    ],
-   "fix": "The two upper bolts are right and stay. The pivot of the pump sits about 16 mm too low and 13 mm too far out: it belongs 230 mm sideways of the crankshaft and 189 mm above it. The pump turns up with it: its shaft goes to 222 mm sideways and 120 mm high, still 253 mm from the crankshaft. Then the shape: a full plate from both upper bosses down to the eye and the lower boss, with a three-cornered window right under the bar between the bosses and a pocket at the belt end. The web that now runs down on one side only is not Toyota’s.",
-   "sign": "649732/1995903/-257905/152179/333503/-195999/244164/432301"
+   "fix": "Only the finish is left. The edges of the window, of the pocket and of the eye’s belt end are stepped like a saw by about 1 mm; make them smooth. Toyota rounds the corners of the window (about 5 mm) and lets it reach closer to both bosses; the pocket at the belt end is about a quarter larger and has round corners too.",
+   "sign": "537182/1862564/-259838/163314/333507/-187969/243996/432301"
   },
   {
    "id": "br_pump_bracket_bolt",
@@ -838,7 +874,7 @@
   },
   {
    "id": "br_pump_bracket_bolt_low",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Torque",
@@ -861,27 +897,27 @@
     {
      "what": "Sits in its hole: off center; length of thread that holds",
      "book": "centered; a full nut or about 1.5 times the thread’s width",
-     "measured": "0; 12",
+     "measured": "to be measured when the head is finished",
      "unit": "mm",
      "class": "derived",
-     "ok": true,
+     "ok": null,
      "src": "Fit only: model part against model part, no outside scale"
     },
     {
      "what": "Height over the crankshaft; distance along the engine from the gearbox end of the crank",
      "book": "181 +/-6; 405 +/-8",
-     "measured": "163; 389",
+     "measured": "175; 397",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
-     "src": "RM915E 14-166 (picture A05189), 14-155 (A62389), 14-141 (A62382) and 14-168 (A52337), four views at an angle. Scale: from the bracket’s own three bolts and two points of the head in the first, from the pulleys and the other bolts of the engine in the rest. A second reading, made by another person without knowing this one, gives 40 and 44 mm for the two bolts over the pivot"
+     "ok": true,
+     "src": "RM915E 14-166 (picture A05189), 14-155 (A62389), 14-141 (A62382) and 14-168 (A52337), four views at an angle; two readings made by different people, good to 6 to 8 mm"
     }
    ],
-   "shape": "The lower bolt of the pump bracket.",
+   "shape": "Inside the range of both readings, on its lower side. Its hole in the head is being moved; thread and seat are measured after that.",
    "eye": [
     "The size of head, shank and thread"
    ],
-   "fix": "The bolt and its thread in the rear head belong about 18 mm higher and 16 mm further toward the belts.",
+   "fix": "",
    "sign": "28553/167389/-7000/-8083/-21000/7000/8083/8680"
   },
   {
@@ -914,6 +950,15 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Seat under the head",
+     "book": "all round",
+     "measured": "two thirds; the ear is an open hook",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "RM915E 14-141 (A62382) for the place; Fit only: model part against model part, no outside scale"
     }
    ],
    "shape": "Pivot bolt of the pump, held by the welded nut of the rear bracket.",
@@ -925,7 +970,7 @@
   },
   {
    "id": "br_pump_plate",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Setting shown on 14-168: how far along the slot the lock bolt stands, from the slack end",
@@ -939,19 +984,19 @@
     {
      "what": "Bolt at its foot: sideways from the crankshaft; height over it",
      "book": "149 +/-4; 49 +/-6",
-     "measured": "152.5; 38.5",
+     "measured": "149.4; 49.0",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 14-166 (picture A05189), 14-155 (A62389), 14-141 (A62382) and 14-168 (A52337), four views at an angle. Scale: from the bracket’s own three bolts and two points of the head in the first, from the pulleys and the other bolts of the engine in the rest. A second reading, made by another person without knowing this one, gives 40 and 44 mm for the two bolts over the pivot"
     }
    ],
-   "shape": "Plate with a curved slot, a folded edge and one foot. The lock bolt runs the whole slot without touching.",
+   "shape": "Plate with a curved slot, a folded edge and one foot. The lock bolt runs the whole slot, 7.2 degrees to either side, with 0.5 mm of room.",
    "eye": [
     "Thickness"
    ],
-   "fix": "The foot, with its bolt, belongs about 10 mm higher and 3 mm toward the crankshaft. The shelf of the lower mount goes up with it.",
-   "sign": "119267/780776/-170487/26731/476500/-102285/109599/489000"
+   "fix": "",
+   "sign": "115792/759887/-164695/37229/476500/-96485/121499/489000"
   },
   {
    "id": "br_pump_washer",
@@ -1015,7 +1060,7 @@
   },
   {
    "id": "br_mount_lower",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Fasteners",
@@ -1029,7 +1074,7 @@
     {
      "what": "Their places against Toyota’s view",
      "book": "0 +/-4",
-     "measured": "within 4",
+     "measured": "within 4, most within 2",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
@@ -1038,20 +1083,20 @@
     {
      "what": "Shelf: how far its edge reaches from the line of the three bolts toward the crankshaft",
      "book": "35 to 40",
-     "measured": "21",
+     "measured": "37",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM915E 17-19, picture A52939; scale and viewing angle worked out from its five fasteners, good to about 4 mm"
     }
    ],
-   "shape": "Its three bolts, its nut and bolt C meet Toyota’s picture within 4 mm. The shelf below does not.",
+   "shape": "Laid over Toyota’s view of the fitted bracket, outline, shelf, flush edge and all five fasteners lie on the drawn lines within about 4 mm.",
    "eye": [
     "Thickness",
     "Ribs"
    ],
-   "fix": "Move the shelf with its hole 15 to 20 mm toward the crankshaft, so that its edge is flush with the plate, and let the plate run straight down from nut B to the shelf; now it is waisted there. In Toyota’s picture the front of the shelf hides the upper part of the lowest bolt. The rubber mount below has to follow, see there.",
-   "sign": "1961466/4080938/-164837/-64907/398999/-85747/51556/500004"
+   "fix": "",
+   "sign": "2486276/4790446/-161013/-63959/398998/-85748/59994/525703"
   },
   {
    "id": "br_mount_lower_bolt",
@@ -1068,8 +1113,8 @@
     },
     {
      "what": "Number",
-     "book": "3",
-     "measured": "3",
+     "book": "2 of 3",
+     "measured": "2 of 3",
      "unit": "",
      "class": "toyota",
      "ok": true,
@@ -1085,12 +1130,51 @@
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Three bolts into the block.",
+   "shape": "The two upper bolts of the three that hold the bracket to the block.",
    "eye": [
     "The size of head, shank and thread"
    ],
    "fix": "",
    "sign": "43443/259579/-10900/-10900/-35500/10900/10900/8680"
+  },
+  {
+   "id": "br_mount_lower_bolt_long",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "54",
+     "measured": "54",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 17-19 and 03-24"
+    },
+    {
+     "what": "Number",
+     "book": "1 of 3",
+     "measured": "1 of 3",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 17-19"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; a full nut or about 1.5 times the thread’s width",
+     "measured": "0; 16",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "The lowest of the three. It passes under the shelf and is longer, because the boss stands further out.",
+   "eye": [
+    "The size of head, shank and thread; Toyota does not say that one of the three is longer"
+   ],
+   "fix": "",
+   "sign": "73990/390044/-10900/-10900/-75500/10900/10900/8680"
   },
   {
    "id": "br_mount_lower_stud",
@@ -1111,7 +1195,7 @@
     "Whole piece"
    ],
    "fix": "",
-   "sign": "33550/213113/-5000/-5000/-16000/5000/5000/32000"
+   "sign": "33877/215563/-5000/-5000/-16000/5000/5000/32500"
   },
   {
    "id": "br_mount_lower_nut",
@@ -1184,7 +1268,7 @@
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Bolt C holds the slotted plate to the mount. It moves up about 10 mm together with the foot of the slotted plate.",
+   "shape": "Bolt C holds the slotted plate to the mount.",
    "eye": [
     "The size of head, shank and thread"
    ],
@@ -1207,20 +1291,38 @@
     {
      "what": "Room to the steering belt",
      "book": "10 or more",
-     "measured": "0.5",
+     "measured": "20.6",
      "unit": "mm",
      "class": "derived",
-     "ok": false,
+     "ok": true,
      "src": "Fit only: model part against model part, no outside scale; Toyota lets the belt give 7 to 12 mm (RM915E 14-137), and rubber moves"
+    },
+    {
+     "what": "Neck between the shelf and the upper drum, compared with the width of the drum",
+     "book": "about 0.1 (short collar, partly hidden)",
+     "measured": "0.74 (55 to 74 mm)",
+     "unit": "",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 17-14, pictures A52016 and A60458; compared inside the drawing, so no scale is needed"
+    },
+    {
+     "what": "Width of the drums",
+     "book": "about 90",
+     "measured": "74 above, 76 below",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "RM915E 17-14, picture A52016; scale from the flange of the nut above it, taken as 26 mm for M12, error about 10"
     }
    ],
-   "shape": "Two drums, one stud above, a foot with three studs below, as Toyota draws them. Every size is by eye, and the belt of the steering pump passes its neck with only half a millimeter to spare.",
+   "shape": "Two drums, one stud above, three studs below. The long neck and the three single ears are not Toyota’s.",
    "eye": [
     "All sizes",
     "The inside, drawn as solid rubber"
    ],
-   "fix": "Give the belt at least 10 mm of room. If the mount follows the shelf 15 to 20 mm toward the crankshaft, its neck cuts the belt, so shelf, neck and belt have to be settled together: a shorter neck, or a mount that stands clear of the belt along the engine.",
-   "sign": "3069028/3890083/-51764/-62702/-149000/60446/45601/18500"
+   "fix": "The neck is not Toyota’s shape, and I passed over it the first time. Toyota draws the upper drum right under the shelf, with a collar about a tenth of the drum’s width between them. Now a 55 mm long post stands there. Bring the drums up to the shelf (neck 5 to 10 mm) and make them about 90 mm wide; the crankshaft pulley then still has more than 20 mm of room, and the belt runs above the shelf. Below the drums Toyota draws a narrower cup, about 0.7 of their width, held by one bent strap with the three studs, not three separate ears.",
+   "sign": "3068249/3885294/-51764/-62702/-149000/60446/45601/17700"
   },
   {
    "id": "br_rubber_nut_a",
@@ -1307,7 +1409,7 @@
     {
      "what": "Room to water pump pulley and lower belt cover",
      "book": "more than 0",
-     "measured": "0.6 and 0.7",
+     "measured": "0.6 to the lower belt cover; it touches the pump body, whose shape is being edited",
      "unit": "mm",
      "class": "derived",
      "ok": null,
@@ -1319,7 +1421,7 @@
     "Whole piece"
    ],
    "fix": "",
-   "sign": "636521/2265867/-42979/126191/405999/107201/159322/478007"
+   "sign": "592516/2193394/-42979/126191/406009/107528/159322/490503"
   },
   {
    "id": "br_mount_upper_nut",
@@ -1364,8 +1466,8 @@
  ],
  "open": [
   "BELTS. Please read the numbers printed on the backs of both belts (for example 4PK880). They settle the crankshaft pulley, the pump and the alternator at once.",
-  "COMPRESSOR ALONG THE ENGINE. Toyota’s pictures of the bracket and the compressor’s own lugs do not agree by 12 to 20 mm. A photo from the front with a ruler, from the belt to the two upper bolts of the bracket, settles it.",
   "UPPER MOUNT BRACKET. Not drawn on any page on hand. The van’s own manual (RM954U), Volume 2, Engine Mechanical, “Timing belt”, should show it. Or a photo of that corner of the engine.",
-  "These pages show the 2002 Camry. Brackets and mounts can differ in the van."
+  "These pages show the 2002 Camry. Brackets and mounts can differ in the van.",
+  "COMPRESSOR ALONG THE ENGINE. The belt line proves the place of the pulley, and the block drawing proves the two holes. Toyota’s picture of the bracket still shows the lugs about 11 mm further toward the gearbox than the finished compressor will have them. That picture also shows the two block bolts 35 mm apart instead of 42.5, so it is not true to scale there. A photo from the front with a ruler, from the belt to the two upper bolts of the bracket, settles it."
  ]
 }
