@@ -301,19 +301,28 @@
     },
     {
      "what": "The two upper nuts, one from the other, against the length of the plate",
-     "book": "0.55 to 0.62 (+/-0.05)",
+     "book": "0.49 to 0.58",
      "measured": 0.82,
      "unit": "times",
      "class": "drawing",
      "ok": false,
-     "src": "NCF209E EG-63 and RM915E 13-4, picture B04802; compared inside each drawing, so no scale is needed"
+     "src": "NCF209E EG-63 and RM915E 13-4, pictures B04802 and A52841 (all 2002 Camry); compared inside each drawing along the same direction, so neither scale nor slant matters"
+    },
+    {
+     "what": "Upper nut to lower nut, against the height of the plate",
+     "book": "0.50 to 0.55",
+     "measured": 0.77,
+     "unit": "times",
+     "class": "drawing",
+     "ok": false,
+     "src": "NCF209E EG-63 and RM915E 13-4, pictures B04802 and A52841 (all 2002 Camry); compared inside each drawing along the same direction, so neither scale nor slant matters"
     }
    ],
    "shape": "A flat frame with a round hole, a cover plate with four fastenings and an adjusting screw, as Toyota draws it. Frame and plate now have Toyota’s proportions; the four nuts sit too far apart.",
    "eye": [
     "Size in mm"
    ],
-   "fix": "The four nuts sit too far out toward the ends of the plate. In both of Toyota’s pictures they stand well inside it: with the plate of the model about 64 mm apart along the plate (60 to 70), now 88.4, and about 58 mm in height (now 63.6). Studs, nuts, gasket holes and the holes in the plenum go with them.",
+   "fix": "The four nuts sit too far out toward the corners of the plate. In all three of Toyota’s pictures they stand well inside it. On the plate of the model that is about 59 mm apart along the plate (53 to 62), now 88.4, and about 43 mm in height (41 to 46), now 63.6. Studs, nuts and gasket holes go with them, and the plenum needs metal for the studs there: its end is open at those four places now. No picture shows the plenum with the plate taken off, so the shape of that metal stays by eye.",
    "sign": "1249227/3731235/-41401/-53791/-92393/41385/53770/17501"
   },
   {
