@@ -187,10 +187,10 @@ def crest(m, d, p):
             return float(np.angle(s))
 
 
-def mesh_up(mod, *but):
-    """Turns every copy of the screwed pieces of a module about its own axis, so that the thread runs in step with the hole or the nut (see in_step). `but`: pieces whose angle matters; their hole follows them."""
+def mesh_up(mod, *but, only=''):
+    """Turns every copy of the screwed pieces of a module about its own axis, so that the thread runs in step with the hole or the nut (see in_step). `but`: pieces whose angle matters; their hole follows them. `only`: turn no others than these."""
     for q in kit.PIECE.values():
-        if q['mod'] == mod and q['thread'] and q['id'] not in but:
+        if q['mod'] == mod and q['thread'] and q['id'] not in but and (not only or q['id'] in only.split()):
             d, p = q['thread'][:2]
             a = crest(U([m for m, _ in kit.geo_of(q['id'])]), d, p)
             if a is None:

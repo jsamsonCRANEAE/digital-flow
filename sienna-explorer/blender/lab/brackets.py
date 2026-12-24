@@ -284,6 +284,9 @@ step(a, 'br_mount_lower_stud', 'Turn the stud out of the block, only if the bloc
 step(a, 'br_mount_upper_nut', 'Undo the nut of the upper mount bracket.', back='Tighten the nut.', tool='12 mm socket', torque=(28,), src=Q + '03-18')
 step(a, 'br_mount_upper', 'Take off the upper mount bracket. Now the timing belt can come off.', back='Set the bracket on its studs.', src=Q + '03-18')
 
+# These screws are turned about their own axis until their thread runs in step with the hole or stud they sit on, which belongs to another module.
+core.mesh_up(__name__, only='br_comp_bolt br_pump_bracket_bolt br_pump_bracket_bolt_low br_mount_lower_bolt br_mount_lower_stud br_gen_1_nut br_gen_2_nut br_bar_nut br_mount_upper_nut')
+
 
 def moves(say=print):
     """Swing alternator and pump through their whole slots and see that bolts and pieces pass, that each belt is tight inside its slot, and that every bolt has metal round its thread. Returns what does not work."""
