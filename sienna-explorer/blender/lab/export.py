@@ -267,7 +267,7 @@ def main(only, words=False):
             lost.append(p['id'])
         bb = np.array(labtool.ONE[p['id']].bounding_box())
         q = dict(id=p['id'], name=p['name'], asm=p['asm'], src=p['src'], fn=p['fn'], note=p['note'], at=[pose(T) for T in p['at']], out=flat(p['out']), via=[flat(v) for v in p['via']],
-                 th=p['thread'] and [float(x) for x in p['thread']], mesh=p['same'], lean=1 if p['lean'] else None, size=[round(float(x) * 1000, 1) for x in bb[3:] - bb[:3]], box=[round(float(x), 5) for x in bb])
+                 th=p['thread'] and [float(x) for x in p['thread']], mesh=p['same'], lean=1 if p['lean'] else None, waits=kit.PIECE[kit.WAITS[p['id']]]['asm'] if p['id'] in kit.WAITS else None, size=[round(float(x) * 1000, 1) for x in bb[3:] - bb[:3]], box=[round(float(x), 5) for x in bb])
         if b:
             q['toyota'] = b.get('toyota', '')
             q['sizes'] = [[s.get('label', ''), str(s.get('value', '')), s.get('unit', ''), s.get('kind', ''), s.get('src', '')] for s in b.get('sizes', [])]

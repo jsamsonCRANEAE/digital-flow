@@ -121,6 +121,8 @@ def fit(args):
             if y <= x or (p['asm'] == r['asm'] and q == w):
                 continue
             i, j = p['id'], r['id']
+            if j in (kit.WAITS.get(i), *(b for b, o in kit.WAITS.items() if o == i)):         # never on together
+                continue
             soft = j in p['fits'] or i in r['fits']
             v = buried(m, k) if soft else _over(m, k, slack(i, j))
             if not v and not soft and (p['thread'] or r['thread']) and _over(m, k, .6):

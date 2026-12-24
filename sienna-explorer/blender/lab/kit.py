@@ -41,6 +41,7 @@ from hardware import *
 from cast import *
 
 ASM, PIECE, STEP = {}, {}, {}
+WAITS = {'hanger_2': 'engine_cover', 'hanger_2_bolt': 'engine_cover'}          # workshop parts that are only ever on while that other piece is off (RM915E 14-162: the hook goes on once the engine is out)
 
 
 def xf(p=(0, 0, 0), R=None, z=None, x=None):

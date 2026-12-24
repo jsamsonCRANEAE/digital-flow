@@ -241,6 +241,13 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
       return bad;
     });
     ok(!cut.length, 'no step text runs under the slider', cut.slice(0, 8).join());
+    const hook = await p.evaluate(() => {                       // a workshop part shows only while the piece it cannot live with is off
+      const L = sienna.lab, out = [], shown = (q, T) => { let k = 0; L.each(q, T, m => { if (m) k++; }); return k; };
+      L.show({ kind: 'engine' });
+      for (const q of L.piece.values()) if (q.waits) { const k = L.order.indexOf(q.waits); out.push(shown(q, 0) === 0 && shown(q, k + 1) === q.at.length); }
+      return out;
+    });
+    ok(hook.length === 2 && hook.every(Boolean), 'the lifting hook waits until the engine cover is off', JSON.stringify(hook));
     await p.evaluate(() => { const L = sienna.lab; L.show({ kind: 'engine' }); L.show({ kind: 'asm', asm: 'pistons_r' }); }); await run(2);
     const n = await p.evaluate(() => sienna.lab.steps().length);
     await p.getByRole('button', { name: 'Do this step' }).click(); await run(5);

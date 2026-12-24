@@ -277,6 +277,7 @@ export class Lab {
       for (let j = n; j < n * a.places.length; j++) f(null, j);
       return;
     }
+    if (p.waits && T < this.order.indexOf(p.waits) + .9) { for (let j = 0; j < n * a.places.length; j++) f(null, j); return; }   // a workshop part that goes on once the other is off
     const i = this.order.indexOf(a.id), t = i < 0 ? 0 : ease(clamp(T - i));
     a.places.forEach((pl, q) => {
       const d = a.off ? vec(a.off.out).applyMatrix4(new M4().extractRotation(pl)).multiplyScalar(t) : new V3();

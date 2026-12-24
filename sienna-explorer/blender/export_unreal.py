@@ -118,7 +118,7 @@ def engine(cache):
     for p in lab['pieces']:
         a, c = A[p['asm']], p.get('check') or {}
         at = [join(join(pl, a['lean'][k]) if p.get('lean') and a.get('lean') else pl, q) for k, pl in enumerate(a['places']) for q in p['at']]
-        out.append(dict(id=p['id'], name=p['name'], set='engine', group=a['name'], source=SRC[p['src']], about=p.get('fn', ''), note=p.get('note', ''), toyota=p.get('toyota', ''), torque=p.get('torque'),
+        out.append(dict(id=p['id'], name=p['name'], set='engine', group=a['name'], source=SRC[p['src']], about=p.get('fn', ''), note=p.get('note', ''), toyota=p.get('toyota', ''), torque=p.get('torque'), **({'waits': p['waits']} if p.get('waits') else {}),
                         at=[[round(x, 5) for x in (*u(q[:3]), *uq(q[3:]))] for q in at], verdict=c.get('verdict', 'not inspected'), by_eye=c.get('eye', []), to_fix=c.get('fix', ''),
                         sizes=[dict(what=s[0], book=s[1], model=s[2], unit=s[3], ok=s[5], source=s[6]) for s in c.get('sizes', [])], **geo[p['asm']][p.get('mesh') or p['id']]))
         seen.add((p['asm'], out[-1]['mesh']))
@@ -135,7 +135,7 @@ def in_van(V, E):
     home = {b: k for k, L in table.items() for b in L}
     row = lambda i, p, at=None, where=None: dict(part=i, at=[[round(float(x), 5) for x in a] for a in at or p['at']], group=where or p['group'])
     n = len(V)
-    bench = [row(n + i, p) for i, p in enumerate(E)]
+    bench = [row(n + i, p) for i, p in enumerate(E) if not p.get('waits')]                   # a workshop part that is only on while another one is off comes with the take-apart steps
     if not table:
         return dict(EngineBench=bench, Van=[row(i, p) for i, p in enumerate(V)])
     bare = set(d.get('not_fitted', []))                       # on the bench, but not on the owner's van
