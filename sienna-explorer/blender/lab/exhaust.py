@@ -132,12 +132,13 @@ def two(m, k=.78):
 
 # ---- rear manifold ----------------------------------------------------------------------------------------------------
 # The converter hangs straight down: the ellipses of its edges on the drawing are half as high as wide, just what a plumb can shows from square on to the 30 degree flange.
-RC1, RC2 = V(.0453, -.0761, .1048), V(.0572, -.1793, .1644)
+# No page shows how far it stands off the head. The right driveshaft runs past the front of it in the van, so it stands just far enough for 11 mm of air between the two.
+RC1, RC2 = V(.0453, -.0761, .1215), V(.0572, -.1793, .1811)
 RD, REND, RNECK = unit(*(RC2 - RC1)), .1080, .0279                                   # axis, length of the tube from RC1, neck
-SR, SRD = V(.0521, .0199, .0512), unit(0, .978, .208)                               # seat of the sensor and the way it points
-PR = [([(0, 0, 0), (0, 0, .0165), (.0110, -.0018, .0329), (.0329, -.0078, .0476), (.0476, -.0229, .0677)], [.0207, .0207, .0216, .0229, .0247]),
-      ([(.1931, 0, 0), (.1931, 0, .0174), (.1821, -.0005, .0339), (.1464, -.0009, .0435), (.0961, -.0046, .0485), (.0641, -.0128, .0549), (.0512, -.0256, .0695)], [.0207, .0207, .0216, .0218, .0224, .0240, .0261]),
-      ([(.1037, 0, 0), (.1037, 0, .0183), (.0961, -.0046, .0384), (.0732, -.0110, .0512), (.0549, -.0229, .0677), tuple(RC1 - RD * .0384), tuple(RC1 - RD * .0274)], [.0207, .0207, .0216, .0229, .0261, RNECK, RNECK])]
+SR, SRD = V(.0521, .0199, .0560), unit(0, .978, .208)                               # seat of the sensor and the way it points
+PR = [([(0, 0, 0), (0, 0, .0165), (.0110, -.0018, .0331), (.0329, -.0078, .0506), (.0476, -.0229, .0778)], [.0207, .0207, .0216, .0229, .0247]),
+      ([(.1931, 0, 0), (.1931, 0, .0174), (.1821, -.0005, .0339), (.1464, -.0009, .0440), (.0961, -.0046, .0512), (.0641, -.0128, .0602), (.0512, -.0256, .0798)], [.0207, .0207, .0216, .0218, .0224, .0240, .0261]),
+      ([(.1037, 0, 0), (.1037, 0, .0183), (.0961, -.0046, .0390), (.0732, -.0110, .0545), (.0549, -.0229, .0778), tuple(RC1 - RD * .0384), tuple(RC1 - RD * .0274)], [.0207, .0207, .0216, .0229, .0261, RNECK, RNECK])]
 mr = pressed(PR, [scyl(SR - SRD * .0300, SR + SRD * .0004, .0150, .0138, e=.0010)])
 up_ = lambda p, h=.01: cyl(p - V(0, h, 0), p + V(0, h, 0), .0033, n=20)
 mr = U(mr, can(RC1, RD, RNECK, REND), sheet_tab(RU(352, 306, .0641), RU(500, 306, .0531), .0200, (0, 1, 0)) - up_(RU(376, 306, .062)), sheet_tab(RU(938, 302, .0549), RU(1024, 302, .0586), .0200, (0, 1, 0)) - up_(RU(1000, 302, .058)))
@@ -145,7 +146,7 @@ mr -= U(cyl(SR, SR + SRD * .02, .0160, n=36), put(SOCKET(.036), xf(SR, z=SRD, x=
 
 RF, RA = V(.0767, -.2580, .1661), unit(.270, -.832, -.485)
 RL = unit(*(V(.951, .309, 0) - RA * (V(.951, .309, 0) @ RA)))
-cr, fr_, TFR = outlet(RC1, RD, REND, [(.0590, -.1903, .1720), (.0665, -.2105, .1766), (.0694, -.2306, .1757), (.0721, -.2461, .1711), tuple(RF)], [.0471, .0329, .0275, .0240, .0265, .0265], RF, RA, RL, .0467)
+cr, fr_, TFR = outlet(RC1, RD, REND, [(.0588, -.1890, .1869), (.0651, -.2072, .1899), (.0690, -.2297, .1828), (.0721, -.2439, .1744), tuple(RF)], [.0471, .0329, .0275, .0240, .0265, .0265], RF, RA, RL, .0467)
 fr_ = fr_ - U([cyl((s * .0467, 0, -.02), (s * .0467, 0, .02), .0054, n=20) for s in (-1, 1)]) + U([put(hexnut(.010, af=.0140, h=.0080, n=14), xf((s * .0467, 0, 0), z=(0, 0, -1))) for s in (-1, 1)])      # nuts welded on for the front pipe
 cone_r = [(cr + put(fr_, TFR), 'steel')]
 
@@ -258,12 +259,12 @@ OZ = {b: D(b, (0, 0, 1)) for b in (1, -1)}
 AX = {1: D(1, RD), -1: D(-1, LD)}
 OFF = {1: OZ[1] * .1400 + V(0, 0, .010), -1: OZ[-1] * .1500 + V(0, 0, .010)}
 TC = {1: EXFR[1] @ xf(RC1 + RD * REND, z=RD), -1: EXFR[-1] @ xf(LC1 + LD * LEND, z=LD)}
-HOW = 'Shape scaled from Toyota’s view square on to the flange (NCF209E EG-64, RM915E 14-155); how far it stands off the head is by eye.'
+HOW = 'Shape scaled from Toyota’s view square on to the flange (NCF209E EG-64, RM915E 14-155). How far it stands off the head is on no page and by eye: far enough for the right driveshaft, which runs past the front of the converter in the van, to have 11 mm of air.'
 L('manifold_rh', 'Rear exhaust manifold with converter housing', 'exhaust', back(two(mr), 1, TM[1]), [TM[1]], out=OFF[1] + V(0, 0, .020), via=[OFF[1]], fits='af_shell', fn='Gathers the exhaust of cylinders 1, 3 and 5 and leads it down into its converter.',
   note=HOW + ' Toyota also draws a small two-hole flange on this manifold, where some engines take exhaust for the intake (EGR). Whether the van’s engine has that is open, so it is left out. The two loose tabs are in the drawing; nothing is bolted to them on the pages for this engine. The lower cone is welded on in reality and only drawn as its own piece so you can look inside.')
 L('manifold_lh', 'Front exhaust manifold with converter housing', 'exhaust', back(two(ml, 1), -1, TM[-1]), [TM[-1]], out=OFF[-1] + V(0, 0, .020), via=[OFF[-1]], fits='af_shell', fn='Gathers the exhaust of cylinders 2, 4 and 6 in one log, which turns down into its converter at the transmission end.',
   note='Two pressed half shells with a seam lip all round. Height, seam and outlet are scaled from Toyota’s view square on to the flange (NCF209E EG-64). How deep the log is and how far it stands off the head are read from the engine bay photo, of another Sienna with this engine: the front edge of the lip about 95 to 110 mm from the head, the gaps between the pipes 31 mm, give or take 5 mm. The lip rounds off early at the end toward the belt side; there the photo is good to about 8 mm. The Camry in RM915E 14-155 has the same gaps and the same early round, but its front edge stands about 15 mm closer to the head. The front edge next to the outlet is hidden in the photo and by eye, like the sheet and the lip; the lip there runs up to 6 mm outside the seam in Toyota’s view. A straight 14 mm socket does not fit past the seam to the lower right nut, just as in Toyota’s view: it takes a joint or a ring wrench. The lower cone is welded on in reality and only drawn as its own piece so you can look inside.')
-L('cone_rh', 'Rear converter outlet', 'exhaust', back(slim(cone_r, .8, 5000), 1, TC[1]), [TC[1]], out=OFF[1] + AX[1] * .2100, via=[OFF[1]], fits='manifold_rh', book='exhaust/manifold_rh', fn='Narrows the converter to the flange of the front pipe.', note='Scaled from NCF209E EG-64: strongly bent, opening forward under the engine. Depth by eye. The front pipe bolts on with 62 N·m (RM915E 15-9).')
+L('cone_rh', 'Rear converter outlet', 'exhaust', back(slim(cone_r, .8, 5000), 1, TC[1]), [TC[1]], out=OFF[1] + AX[1] * .2100, via=[OFF[1]], fits='manifold_rh', book='exhaust/manifold_rh', fn='Narrows the converter to the flange of the front pipe.', note='Scaled from NCF209E EG-64: strongly bent, opening forward under the engine. How far it stands off the head is by eye. The front pipe bolts on with 62 N·m (RM915E 15-9).')
 L('cone_lh', 'Front converter outlet', 'exhaust', back([(m - U([put(stepped(xf((s * .0387, 0, .0100)), .010, .0120, EXFR[-1] @ TFL), TFL) for s in (-1, 1)]), t) for m, t in slim(cone_l, .8, 5000)], -1, TC[-1]), [TC[-1]], out=OFF[-1] + AX[-1] * .2100, via=[OFF[-1]], fits='manifold_lh', book='exhaust/manifold_lh', fn='Narrows the converter to the flange of the front pipe. The arm with the stud takes the stay.', note='Scaled from NCF209E EG-64. Depth by eye. The front pipe bolts on with 62 N·m (RM915E 15-9).')
 
 # converter core: foil, flat and corrugated in turn, wound into a roll inside its own steel sleeve

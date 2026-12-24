@@ -79,10 +79,10 @@
     },
     {
      "label": "Shaft to crankshaft",
-     "value": "177.9",
+     "value": "170.4",
      "unit": "mm",
      "kind": "nominal",
-     "src": "follows from the teeth of pinion and ring gear, not published"
+     "src": "A541E book 40-14, picture D27652, scaled: the starter's opening stands about 171 to 172 mm from the crankshaft; 170.4 fits the teeth of pinion and ring gear. Not published"
     }
    ],
    "material": "hardened steel",

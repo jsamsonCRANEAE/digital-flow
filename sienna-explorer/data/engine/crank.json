@@ -631,6 +631,6 @@
   "Flex plate diameter, tooth count, and spacer sizes were not found.",
   "Block length and journal lengths beyond No. 1 are not published; the drawing shows No. 1 and No. 4 wider than No. 2 and No. 3.",
   "The bearing width is quoted by RM917E 14-66 as 22.4 and 19.0 mm; widths of the crank journals themselves are not given.",
-  "Ring gear teeth are not published. The inspection worked out 120 to 130: the starter pinion on DR012N EG-31 only fits a tooth size (module) of 2.5 to 2.6, and the plate on RM915E 14-154 comes out at 325 +/-10 mm. The model has 128 teeth of module 2.5. Counting them on the van settles it."
+  "Ring gear teeth are not published. The inspection worked out 120 to 130: the starter pinion on DR012N EG-31 only fits a tooth size (module) of 2.5 to 2.6, the starter's opening in the bell of the A541E gearbox (book 40-14, D27652) stands about 171 to 172 mm from the crankshaft, and the ring gear has to pass through that bell. The model has 122 teeth of module 2.5, 310 mm across. The slanted picture on RM915E 14-154 had given 325 +/-10 mm. Counting the teeth on the van settles it."
  ]
 }

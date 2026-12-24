@@ -234,21 +234,22 @@ gm = turn([(.0230, -.0017), (.0271, -.0017), (.0273, -.0014), (.0273, .0014), (.
 P('thermostat_gasket', 'Thermostat gasket', [(put(gm, TT), 'rubber')], TT, out=V(0, -.0550, 0), fits='thermostat inlet_housing water_inlet', fn='A rubber ring that wraps the edge of the thermostat and is squeezed between housing and water inlet. New each time.', note='Shape from RM915E 14-155. Section by eye.')
 
 # ---- water inlet and the pipe from the radiator --------------------------------------------------------------------------------------------------
-S0_, SD = V(-.0290, -.0520, .2072), unit(V(-.9511, 0, -.3090))                      # socket of the pipe: start and direction. 18 degrees down toward the front of the van, as on NCF209E EG-60 (14 to 18); in the car, where the engine leans back, that is close to level
+S0_, SD = V(-.0316, -.0520, .2153), unit(V(-.9703, 0, -.2419))                      # socket of the pipe: start and direction. 14 degrees down toward the front of the van, as on NCF209E EG-60 (8 to 18); in the car, where the engine leans back, that is close to level. High enough for the hood of the gearbox bell to pass 3 mm below the pipe when the gearbox comes off
 S1_ = S0_ + SD * .0240
 YI = -.0014                                                                         # front of its flange
 wi = splate(flp, YI, YT, 'xz', .0016)
 wi = join(wi, scyl((TCX, YT - .002, TCZ), (TCX, -.0085, TCZ), .0272, .0240, e=.0060), k=.0030)
-wi = join(wi, stube([(TCX, -.0050, TCZ), (TCX, -.0230, .2320), (-.0035, -.0405, .2275), (-.0150, -.0505, .2160), S0_ - SD * .0030, S0_ + SD * .0060], [.0215, .0215, .0195, .0186, .0190, .0205], 5), scyl(S0_, S1_, .0208, .0210, e=.0010), k=.0050)
-SPX = V(-.0275, -.0520, .2360)                                                      # seat of the screw-in part
+wi = join(wi, stube([(TCX, -.0050, TCZ), (TCX, -.0230, .2320), (-.0035, -.0405, .2292), (-.0150, -.0505, .2230), S0_ - SD * .0030, S0_ + SD * .0060], [.0215, .0215, .0195, .0186, .0190, .0205], 5), scyl(S0_, S1_, .0208, .0210, e=.0010), k=.0050)
+SPX = V(-.0275, -.0520, .2446)                                                      # seat of the screw-in part
 wi = join(wi, scyl(SPX - V(0, 0, .0160), SPX, .0105, .0090, e=.0008), k=.0030)
-wi = cut(wi, join(scyl((TCX, .02, TCZ), (TCX, -.0060, TCZ), .0232, .0200, e=.0050), stube([(TCX, -.0020, TCZ), (TCX, -.0220, .2318), (-.0040, -.0398, .2270), (-.0152, -.0503, .2156), S0_ - SD * .0030, S0_ + SD * .0100], [.0180, .0170, .0150, .0143, .0143, .0143], 5), k=.0040), k=.0008)
+wi = cut(wi, join(scyl((TCX, .02, TCZ), (TCX, -.0060, TCZ), .0232, .0200, e=.0050), stube([(TCX, -.0020, TCZ), (TCX, -.0220, .2318), (-.0040, -.0398, .2287), (-.0152, -.0503, .2226), S0_ - SD * .0030, S0_ + SD * .0100], [.0180, .0170, .0150, .0143, .0143, .0143], 5), k=.0040), k=.0008)
 wi = cut(wi, [scyl((x, YI, z), (x, -.06, z), .0094, e=.0004) for x, z in STI[:2]] + [scyl((*[STI[2][0], YI, STI[2][1]],), (STI[2][0], -.0170, STI[2][1]), .0098, e=.0004), sbox((STI[2][0], -.0092, STI[2][1] - .0150), (.0196, .0156, .0300), .0008)], k=.0008)
 win = cast(wi, h=.0014, tol=.00012)
 win = e.thin(win, 14000).trim_by_plane([0, -1, 0], -YT)
 win -= U([cyl((x, YI, z), (x, -.0120, z), .0090, n=32) for x, z in STI], [cyl((x, -.0110, z), (x, .02, z), .0034, n=24) for x, z in STI], turn([(0, .0040), (.0170, .0040), (.0170, .0222), (.0182, .0238), (.0182, .03), (0, .03)], S0_, SD, 56), cyl(SPX, SPX + V(0, 0, .02), .0088, n=32), screwhole(SPX, (0, 0, 1), .010, .0165, p=.00125, x=(1, 0, 0)), turn([(0, -.0008), (.0050, -.0008), (.0058, .0002), (0, .0002)], SPX, n=24), turn([(0, .0010), (.0234, .0010), (.0234, .02), (0, .02)], (TCX, 0, TCZ), (0, 1, 0), 72))
 win = e.thin(win, int(win.num_tri() * .75))
-bright, rough = split(win, U([box((0, YT, .23), (.2, .0010, .2))], [cyl((x, YI + .0004, z), (x, YI - .001, z), .0086, n=28) for x, z in STI], turn([(0, .0036), (.0174, .0036), (.0174, .0218), (.0186, .0236), (.0300, .0238), (.0300, .03), (0, .03)], S0_, SD, 56), cyl(SPX - V(0, 0, .0004), SPX + V(0, 0, .001), .0094, n=28)))
+win -= turn([(0, .0042), (.01702, .0042), (.01702, .0222), (.0180, .0235), (.0300, .0235), (.0300, .0300), (0, .0300)], S0_, SD, 72)      # the socket's bore and end face again, crisp
+bright, rough = split(win, U([box((0, YT, .23), (.2, .0010, .2))], [cyl((x, YI + .0004, z), (x, YI - .001, z), .0086, n=28) for x, z in STI], turn([(0, .0036), (.0174, .0036), (.0174, .0218), (.0186, .02348), (.0300, .02348), (.0300, .03), (0, .03)], S0_, SD, 56), cyl(SPX - V(0, 0, .0004), SPX + V(0, 0, .001), .0094, n=28)))
 TI = xf((TCX, YT, TCZ), TO_C)
 IOUT = V(0, -.1000, 0)
 P('water_inlet', 'Water inlet', [(rough, 'alu_rough'), (bright, 'machined')], TI, out=IOUT, via=[V(0, -.0500, 0)], fits='thermostat_gasket water_inlet_stud inlet_pipe_oring', fn='Cover over the thermostat. The pipe from the radiator plugs into its side.', note='Flange with three ears as on the seat it covers (RM915E 16-35); cup, bend and socket after RM915E 14-155 and NCF209E EG-60, by eye. It bends toward the front of the van, under the end of the front cylinder head.')
@@ -259,30 +260,30 @@ L('water_inlet_stud', 'Water inlet stud', 'cooling', [(screw_stud(.006, .0104, .
 L('water_inlet_nut', 'Water inlet nut', 'cooling', [(hexnut(.006, n=20), 'dark_steel')], [ENG @ xf((x, YI, z), TO_C) for x, z in STI], out=IOUT + V(0, -.0550, 0), via=[V(0, -.0092, 0), [V(0, -.0092, 0)] * 2 + [V(0, -.0092, -.0300)], [V(0, -.0100, 0)] * 2 + [V(0, -.0700, -.0300)]], thread=(.006, .001, .0052), fits='water_inlet_stud', fn='Three nuts hold the water inlet.', src='der', note='Three, 8.0 N·m (RM915E 16-35). The text there says bolts, the drawing shows nuts. Hexagon by eye.')
 PR, SOCK = .0150, S0_ + SD * .0048                                                  # pipe: outside radius, and where its end stands in the socket
 p1 = S0_ + SD * .1300
-path = np.array([SOCK + SD * q for q in np.linspace(0, .1560, 12)])
+path = np.array([SOCK + SD * q for q in np.linspace(0, .1740, 13)])
 tb_ = pipe(path, PR, 44, smooth=False)
 hole_ = pipe(np.vstack([[path[0] - SD * .002], path, [path[-1] + (path[-1] - path[-2]) * .1]]), PR - .0015, 44, smooth=False)
 end = unit(path[-1] - path[-2])
 tb_ += turn([(PR - .0008, .0035), (.0162, .0042), (.0167, .0050), (.0167, .0060), (PR - .0008, .0062)], SOCK, SD, 56) + turn([(PR - .0008, .0096), (.0167, .0098), (.0167, .0108), (.0162, .0116), (PR - .0008, .0122)], SOCK, SD, 56) + turn([(PR - .0008, -.0104), (PR + .0004, -.0100), (PR + .0022, -.0084), (PR + .0022, -.0032), (PR + .0006, -.0012), (PR - .0008, -.0010)], path[-1], end, 56) + turn([(PR - .0008, -.0440), (PR + .0008, -.0432), (PR + .0013, -.0422), (PR + .0008, -.0412), (PR - .0008, -.0404)], path[-1], end, 56)      # the end the hose is pushed over, and the ring it comes to rest on
 tb_ -= hole_
 UP = V(SD[2], 0, -SD[0])                                                            # square to the pipe, away from the crankshaft
-BKB, BKY = (-.1290, .2165), -.0650                                                  # the bolt of its bracket (x, z), and the face of the boss on the front head
+BKB, BKY = (-.1125, .2262), -.0650                                                  # the bolt of its bracket (x, z), and the face of the boss on the front head
 bk_ = V(BKB[0], 0, BKB[1]) - V(SOCK[0], 0, SOCK[2])
 BKT, BKH = float(bk_ @ SD), float(bk_ @ UP)                                         # how far along the pipe the bracket stands, and how high its hole is over the middle of the pipe
 at_ = lambda t, h: SOCK + SD * t + UP * h
-q_ = [(BKT + .0120 * math.cos(a), BKH + .0120 * math.sin(a)) for a in np.linspace(0, math.pi, 25)] + [(BKT - .0120, -.0040), (BKT + .0180, -.0040), (BKT + .0180, .0110), (BKT + .0120, .0250)]
+q_ = [(BKT + .0120 * math.cos(a), BKH + .0120 * math.sin(a)) for a in np.linspace(0, math.pi, 25)] + [(BKT - .0120, -.0040), (BKT + .0180, -.0040), (BKT + .0180, .0090), (BKT + .0128, .0205)]
 flat = lambda p: face2([(at_(*q)[0], at_(*q)[2]) for q in p])
-slot = CS.batch_hull([pol(at_(BKT, .0235 + d)[0], at_(BKT, .0235 + d)[2], .0033, 24) for d in (-.0025, .0025)])
+slot = CS.batch_hull([pol(at_(BKT, .0135 + d)[0], at_(BKT, .0135 + d)[2], .0033, 24) for d in (-.0025, .0025)])
 bkt = cut_y(flat(q_) - pol(*BKB, .0045, 28) - slot, BKY - .0030, BKY)
-e0_, e1_ = at_(BKT + .0120, .0250), at_(BKT + .0180, .0110)                         # the slanted outer edge, folded over toward the pipe
+e0_, e1_ = at_(BKT + .0128, .0205), at_(BKT + .0180, .0090)                         # the slanted outer edge, folded over toward the pipe
 ed = unit(e1_ - e0_)
 en = np.cross(ed, V(0, 1, 0))
-fold = face2([(0, 0), (.0300, 0), (.0300, .0100), (.0135, .0270), (.0070, .0270)]) - pol(.0085, .0140, .0026, 24)
+fold = face2([(0, 0), (.0235, 0), (.0235, .0100), (.0120, .0270), (.0055, .0270)]) - pol(.0085, .0140, .0026, 24)
 bkt += put(ext(fold, -.0026 if en @ SD > 0 else 0, 0 if en @ SD > 0 else .0026, 'xy'), xf(V(e0_[0], BKY - .0030, e0_[2]), z=en, x=ed))
 bkt -= hole_
 TPI = xf(SOCK, z=SD, x=(0, 1, 0))
 PIO = V(-.0600, -.1000, 0)
-P('inlet_pipe', 'Water inlet pipe', [(U(tb_, bkt).simplify(3e-5), 'steel')], TPI, out=PIO, via=[SD * .0260], fits='inlet_pipe_oring', fn='Carries coolant from the lower radiator hose to the thermostat, along the end of the front cylinder head.', note='A straight pipe with a ring, a widened end for the hose and a bracket with two holes that stands square on it, on the side toward the transmission, with its outer edge folded over the pipe: RM915E 14-155, NCF209E EG-60. EG-60 gives 14 to 18 degrees of slope, about 28 mm of width and about 155 mm of length outside the socket, RM915E 14-155 about 120; 18 degrees, 30 and 137 mm are used. In both drawings the bolt sits about 82 mm in front of the socket and 40 to 54 mm over the middle of the pipe; here it is 77 and 40. Toyota says the bolt goes into the cylinder head, but no page shows where on this engine; the lug it meets is by eye. On the 3.3 liter engine (DR012N EG-41) the bolt sits further out, on the other side of the camshaft sensor.')
+P('inlet_pipe', 'Water inlet pipe', [(U(tb_, bkt).simplify(3e-5), 'steel')], TPI, out=PIO, via=[SD * .0260], fits='inlet_pipe_oring', fn='Carries coolant from the lower radiator hose to the thermostat, along the end of the front cylinder head.', note='A straight pipe with a ring, a widened end for the hose and a bracket with two holes that stands square on it, on the side toward the transmission, with its outer edge folded over the pipe: RM915E 14-155, NCF209E EG-60. EG-60 gives 8 to 18 degrees of slope, about 28 mm of width and about 155 mm of length outside the socket, RM915E 14-155 about 120; 14 degrees, 30 and 155 mm are used. How high it lies is by eye: just high enough for the gearbox to slide off below it. With the bracket beside the pipe as here, EG-60 puts the bolt 55 mm in front of the socket and 34 mm over the middle of the pipe, RM915E 14-155 up to 82 and 54; here it is 52 and 30, close under the end of the head. Toyota says the bolt goes into the cylinder head, but no page shows where on this engine; the lug it meets is by eye. On the 3.3 liter engine (DR012N EG-41) the bolt sits further out, on the other side of the camshaft sensor.')
 P('inlet_pipe_oring', 'Inlet pipe O-ring', [(put(oring(.01610, .0012, 1., 56), xf(SOCK + SD * (.0079 - .0012), z=SD)), 'rubber')], TPI, out=PIO + SD * -.0300, via=[SD * .0260], fits='water_inlet inlet_pipe', flex='inlet_pipe water_inlet', fn='Seals the pipe in its socket. New each time, with soapy water so it slides in.', note='RM915E 14-155, 16-35. Size by eye.')
 L('inlet_pipe_bolt', 'Inlet pipe bolt', 'cooling', [(screwbolt(.008, .0200, threaded=.0178, n=18), 'dark_steel')], [ENG @ xf((BKB[0], BKY - .0030, BKB[1]), TO_C)], out=PIO + V(0, -.0500, 0), via=[V(0, -.0300, 0)], thread=(.008, .00125, .0140), fits='inlet_pipe', fn='Holds the pipe’s bracket to the end of the front cylinder head.', note='20 N·m is Toyota’s (RM915E 16-35); M8 suits it. Length, about 20 mm, from RM915E 14-155. For the place see the pipe.')
 
