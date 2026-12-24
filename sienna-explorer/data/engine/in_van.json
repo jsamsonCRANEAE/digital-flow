@@ -2,14 +2,16 @@
  "what": "Where the finished engine of the engine bench sits in the van. The bench draws it upright around its crankshaft; this turns and moves it into the engine bay.",
  "bench_crank": [-0.107, 0.0, 0.470],
  "lean_deg": 15.8,
- "move": [-0.053, 0.024, -0.016],
+ "move": [-0.053, 0.024, -0.036],
  "how": "Van meters: x to the rear, y to the passenger side, z up, zero on the floor under the front axle. First turn about the crankshaft (an axis along y through bench_crank) by lean_deg so that the top goes to the rear, then add move.",
- "result": "Crankshaft 160 mm in front of the front axle and 454 mm above the floor, engine 24 mm further to the passenger side than on the bench.",
+ "result": "Crankshaft 160 mm in front of the front axle and 434 mm above the floor, engine 24 mm further to the passenger side than on the bench.",
  "why": [
   {"what": "Lean 15.8 degrees, +/-1", "src": "RM915E 14-141, a square front view of the engine as it sits in the car, measured twice (Camry 2002, same engine)"},
   {"what": "Front to rear -53 mm, +/-16", "src": "The right driveshaft has to pass between the oil pan with its mount and the rear converter: 150 to 180 mm behind the crankshaft. The owner's photo agrees"},
   {"what": "Sideways +24 mm, +/-13", "src": "The owner's engine bay photo: nuts and ports of the front manifold, filler neck, alternator, dipstick"},
-  {"what": "Height -16 mm, +/-22", "src": "The owner's photo together with the driveshaft at wheel height"}
+  {"what": "Height -36 mm, +/-25", "src": "Three limits that agree: the owner's photo with radiator, battery and engine cover all under the closed hood (best near -35 to -55 mm); the driveshaft at wheel height in the middle of its free lane, 100 mm below the crankshaft; 38 mm of air between engine cover and hood"}
  ],
+ "not_fitted": ["shield_lh", "shield_bolt"],
+ "not_fitted_why": "The owner's photo shows the three bare pipes of the front exhaust manifold, without the heat shield of Toyota's drawing for the Camry. The shield stays on the engine bench.",
  "doubt": "No Toyota page gives the engine's place in a Sienna. The place of the differential behind the crankshaft is worked out from the free space, not read from a drawing of the A541E gearbox."
 }

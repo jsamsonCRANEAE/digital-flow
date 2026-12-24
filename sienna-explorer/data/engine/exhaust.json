@@ -26,7 +26,7 @@
    "src": "RM915E 14-155; NCF209E EG-64"
   },
   {
-   "id": "catalyst",
+   "id": "catalyst_core",
    "name": "Converter honeycomb",
    "toyota": "Three-way catalytic converter core",
    "qty": 2,
@@ -192,7 +192,7 @@
   {
    "do": "Look inside the converters (teaching view)",
    "pieces": [
-    "catalyst"
+    "catalyst_core"
    ],
    "tool": "",
    "care": "The core never comes out in real life",
@@ -203,7 +203,7 @@
   {
    "do": "Teaching view closes",
    "pieces": [
-    "catalyst"
+    "catalyst_core"
    ],
    "tool": "",
    "care": "",

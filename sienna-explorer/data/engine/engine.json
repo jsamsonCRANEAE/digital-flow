@@ -579,7 +579,7 @@
     "manifold_rh",
     "gasket_rh",
     "af_sensor",
-    "catalyst"
+    "catalyst_core"
    ],
    "bolts": [
     {
@@ -616,7 +616,7 @@
     "manifold_lh",
     "gasket_lh",
     "af_sensor",
-    "catalyst"
+    "catalyst_core"
    ],
    "bolts": [
     {
@@ -2597,7 +2597,7 @@
     "manifold_lh",
     "gasket_lh",
     "af_sensor",
-    "catalyst"
+    "catalyst_core"
    ],
    "bolts": [
     {
@@ -2655,7 +2655,7 @@
     "manifold_rh",
     "gasket_rh",
     "af_sensor",
-    "catalyst"
+    "catalyst_core"
    ],
    "bolts": [
     {

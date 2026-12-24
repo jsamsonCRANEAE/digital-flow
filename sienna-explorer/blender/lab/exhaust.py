@@ -172,7 +172,7 @@ for r0, r1 in zip(LAY, LAY[1:]):                                                
 core_ = (CS.batch_boolean(foil, m3.OpType.Add) ^ CS.circle(RB, 80)).simplify(1e-5).extrude(HB - .0080).translate([0, 0, .0040])
 mat_ = (CS.circle(RB + .00025, 72) - CS.circle(RB - .0014, 72)).extrude(HB)                 # same corners as the can, so no gas slips past
 KP = [EXFR[1] @ xf(RC1 + RD * .0220, z=RD), EXFR[-1] @ xf(LC1 + LD * .0430, z=LD)]
-L('catalyst', 'Converter core', 'exhaust', [(core_ - mat_, 'steel'), (mat_, 'dark_steel')], KP, out=[OFF[b] + AX[b] * .1050 for b in (1, -1)], via=[[OFF[1], OFF[-1]]], fits='manifold_rh manifold_lh', fn='Exhaust passes through its channels. A thin coat of precious metal on the walls sets off the cleaning reaction.',
+L('catalyst_core', 'Converter core', 'exhaust', [(core_ - mat_, 'steel'), (mat_, 'dark_steel')], KP, out=[OFF[b] + AX[b] * .1050 for b in (1, -1)], via=[[OFF[1], OFF[-1]]], fits='manifold_rh manifold_lh', fn='Exhaust passes through its channels. A thin coat of precious metal on the walls sets off the cleaning reaction.',
   note='A roll of thin metal foil: Toyota calls it an ultra thin-wall, high-cell metal converter on the 2002 Camry (NCF209E EG-64). The core never comes out of a real one. Its channels are drawn several times too wide so you can see them, and its size is by eye.')
 
 # ---- gaskets --------------------------------------------------------------------------------------------------------------
@@ -298,14 +298,14 @@ AF = ['af_shell', 'af_gasket', 'af_cover_outer', 'af_cover_inner', 'af_element',
 mesh_up(__name__, only='manifold_nut stay_bolt_ex shield_bolt')      # the angle of the sensors matters, so their holes follow them
 S_(AF, 'Unplug both air-fuel sensors and unscrew them. Here each one also opens to show its inside; a real sensor is crimped shut.', back='Screw both sensors in and plug them in.', tool='22 mm sensor socket', care='The exhaust must be cold. Do not drop a sensor: its ceramic breaks.', src='RM915E 14-159')
 S_([('manifold_nut', range(6))], 'Undo the six nuts of the rear manifold a little at a time.', back='Tighten the six nuts in several rounds: upper middle, the two at the lower right, upper left, lower left, upper right.', tool='14 mm socket', torque=(49, ''), src='RM915E 14-164, 14-166')
-S_(['manifold_rh', 'cone_rh', ('catalyst', [0])], 'Draw the rear manifold off its studs. Its converter is part of it; here it opens to show the core.', back='Slide the rear manifold on its studs.', care='Heavy: hold it with both hands.', src='RM915E 14-164')
+S_(['manifold_rh', 'cone_rh', ('catalyst_core', [0])], 'Draw the rear manifold off its studs. Its converter is part of it; here it opens to show the core.', back='Slide the rear manifold on its studs.', care='Heavy: hold it with both hands.', src='RM915E 14-164')
 S_(['gasket_rh'], 'Take off the rear gasket.', back='Hang a new gasket on the studs.', src='RM915E 14-164')
 S_(['stay_nut', 'stay_bolt_ex'], 'Undo the nut and the bolt of the front manifold’s stay.', back='Tighten the nut and the bolt of the stay.', tool='14 mm socket', torque=(34, ''), src='RM915E 14-164, 14-166')
 S_(['stay_lh'], 'Take the stay off its stud.', back='Hang the stay on its stud.', src='RM915E 14-164')
 S_(['shield_bolt'], 'Unscrew the bolts of the heat shield.', back='Tighten the bolts of the heat shield.', tool='10 mm socket', torque=(8.5, ''), src='RM915E 14-164, 14-166')
 S_(['shield_lh'], 'Lift the heat shield off the front manifold.', back='Set the heat shield over the log.', care='Its edges are sharp: wear gloves.', src='RM915E 14-164')
 S_([('manifold_nut', range(6, 12))], 'Undo the six nuts of the front manifold a little at a time.', back='Tighten the six nuts evenly, in several rounds.', tool='14 mm socket', torque=(49, ''), src='RM915E 14-164, 14-166')
-S_(['manifold_lh', 'cone_lh', ('catalyst', [1])], 'Draw the front manifold off its studs. Here it opens to show the core.', back='Slide the front manifold on its studs.', care='Heavy: hold it with both hands.', src='RM915E 14-164')
+S_(['manifold_lh', 'cone_lh', ('catalyst_core', [1])], 'Draw the front manifold off its studs. Here it opens to show the core.', back='Slide the front manifold on its studs.', care='Heavy: hold it with both hands.', src='RM915E 14-164')
 S_(['gasket_lh'], 'Take off the front gasket.', back='Hang a new gasket on the studs.', src='RM915E 14-164')
 
 
@@ -315,7 +315,7 @@ def moves(say=print):
     for b, k, man, cone, gsk, nm in ((1, 0, 'manifold_rh', 'cone_rh', 'gasket_rh', 'rear'), (-1, 1, 'manifold_lh', 'cone_lh', 'gasket_lh', 'front')):
         I = inv(EXFR[b])
         own = lambda i, n=0: put(stands(i)[n], I)
-        core, shut = own('catalyst', k), put(cyl((0, 0, .0400), (0, 0, .0410), RB + .0004, n=72), I @ KP[k])
+        core, shut = own('catalyst_core', k), put(cyl((0, 0, .0400), (0, 0, .0410), RB + .0004, n=72), I @ KP[k])
         (C, d, end), (Fc, a, body), (S, sd) = ((RC1, RD, REND), (RF, RA, .0290), (SR, SRD)) if b > 0 else ((LC1, LD, LEND), (LF, LA, .0280), (SL, SLD))
         lids = [box((.1055, 0, .0004), (.40, .20, .0004)), cyl(V(*Fc) + a * .0040, V(*Fc) + a * .0050, body + .0010, n=48), cyl(S - sd * .0020, S - sd * .0010, .0096, n=28),      # head, front pipe, sensor
                 put(turn([(RCAN - .0020, end - .0020), (RCAN + .0021, end - .0020), (RCAN + .0021, end + .0020), (RCAN - .0020, end + .0020)], n=72), xf(C, z=d))]      # the weld between housing and cone, which are one part in reality
