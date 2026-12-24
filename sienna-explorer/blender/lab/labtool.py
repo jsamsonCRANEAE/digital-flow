@@ -4,7 +4,7 @@
     python labtool.py each out.png piece piece@40,20 ...    each piece on its own (a sheet; default two views each, or around,up)
     python labtool.py asm out.png assembly [40,20 ...]      the assembly put together, then moved apart, from each angle. Add =open or =closed for one of them, #id,id to leave pieces out
     python labtool.py check [assembly ...]                  solids, pieces that fall into loose bits, step coverage, pieces that overlap, pieces that hit something on the way out, and threads with no metal round them
-    python labtool.py fit [assembly ...]                    the assemblies in the engine together: what runs into what between one and the next
+    python labtool.py fit [assembly ...]                    the assemblies in the engine together: what runs into what between one and the next. Without a name, also whether oil can get out into the open (flood.py)
     python labtool.py sign [assembly ...]                   a mark of each piece's shape, written into the inspector's report
 
 Pictures are rendered in Cycles, one at a time on two threads. Around 0 looks from the front of the van, 90 from the timing end, 180 from the firewall."""
@@ -137,11 +137,19 @@ def fit(args):
     wet = [t for f, m in list(sys.modules.items()) if hasattr(m, 'passages') and (HERE / f'{f}.py').exists() for t in reach(m.passages(), getattr(m, 'OWN', ()))]      # a module names its oil and water passages in passages(), and the screws that belong there in OWN
     for t in wet:
         print('  WET ' + t)
+    out, on = [], [i for i, s in enumerate(S) if s[0]['id'] not in kit.WAITS]
+    if not args:
+        from flood import leaks, HOLDS
+        own = [i for i in on if S[i][0]['asm'] in HOLDS]
+        out = list(leaks([S[i][2] for i in on], lo[own].min(0), hi[own].max(0)))
+    for t, at in out:
+        w = [] if at is None else sorted((m.min_gap(kit.ball(tuple(at), .0005, 8), .03), p['id']) for p, _, m, b in (S[i] for i in on) if (b[:3] < at + .02).all() and (b[3:] > at - .02).all())
+        print('  OUT ' + t + ('' if at is None else f' near {at.round(4).tolist()}, at ' + ', '.join(dict.fromkeys(i for _, i in w[:3]))))
     for (i, j, soft), (c, v, at) in sorted(seen.items(), key=lambda q: -q[1][1]):
         print(f"  {kit.PIECE[i]['asm']}.{i} / {kit.PIECE[j]['asm']}.{j}: {c} places, " + (f'share solid metal {v:.1f} mm thick' if soft else f'overlap, worst {v:.1f} mm3') + f' near {at}')
     if thin:
         print('  taken for a thread in its hole, though neither piece names the other in fits: ' + ', '.join(f'{i} / {j}' for i, j in thin))
-    print(f'{len(seen) + len(wet)} things to look at' if seen or wet else 'the assemblies fit together')
+    print(f'{len(seen) + len(wet) + len(out)} things to look at' if seen or wet or out else 'the assemblies fit together')
 
 
 def standing(only=()):
@@ -174,22 +182,24 @@ def held(id, T, around):
     z0, z1 = own.bounding_box()[2], own.bounding_box()[5]
     box = CS.square([d + .004] * 2, True).extrude(z1 - z0).translate([0, 0, z0])
     near = [q for m, W in around if not (q := kit.put(m, np.linalg.inv(T) @ W) ^ box).is_empty()]
-    good = thin = lip = 0                                      # lip: open at the side since the last slice that was closed all round
+    good, thin, lip = 0, 0, {}                                 # lip: for each piece round the thread, how far its hole has been open at the side since the last slice that was closed all round
     n = max(6, round((z1 - z0) / .001))
     for z in z0 + (np.arange(n) + .5) * (z1 - z0) / n:
         me = own.slice(float(z))
         male = part(me, core) > .9
         if not male and part(me, rim) < .9:
             continue
-        c = CS.batch_boolean([q.slice(float(z)) for q in near], OpType.Add) if near else CS()
+        rings = [q.slice(float(z)) for q in near]
+        c = CS.batch_boolean(rings, OpType.Add) if near else CS()
         if part(c, inner) > .3:
+            k = max(range(len(rings)), key=lambda i: part(rings[i], inner))      # the piece that holds it here; a nut further up says nothing about the hole below
             if male and part(c, wall) < .9:
                 thin += (z1 - z0) / n
-                lip += (z1 - z0) / n
+                lip[k] = lip.get(k, 0) + (z1 - z0) / n
             else:
                 good += (z1 - z0) / n
-                lip = 0
-    return good * 1000, (thin - lip if lip < .6 * d else thin) * 1000      # a hole that enters a sloping face is open at the lower side of its mouth
+                lip[k] = 0
+    return good * 1000, (thin - sum(q for q in lip.values() if q < .6 * d)) * 1000      # a hole that enters a sloping face is open at the lower side of its mouth
 
 
 def carrier(p):

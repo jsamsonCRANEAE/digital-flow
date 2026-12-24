@@ -259,7 +259,7 @@ L('oil_pressure_switch', 'Oil pressure switch', 'oil', [(sw, 'steel'), (top_ - s
 
 # ---- dipstick and its guide tube ----
 GM, GD_ = V(-.1290, .3072, -.0262), V(-.61, 0, .79) / np.linalg.norm([.61, .79])      # mouth of the socket in the block, and the way it points
-TOP, TD = V(-.2935, .3365, .2515), V(-.40, -.05, .92) / np.linalg.norm([.40, .05, .92])      # from the photo of the van; the loop of the 3.3 liter engine stands 12 mm further back, it too in front of the cover (DR012N EG-2)
+TOP, TD = V(-.2935, .3365, .2515), V(-.40, -.05, .92) / np.linalg.norm([.40, .05, .92])      # from the engine bay photo (another Sienna with this engine); the loop of the 3.3 liter engine stands 12 mm further back, it too in front of the cover (DR012N EG-2)
 
 
 def even(p, n):
@@ -273,13 +273,13 @@ def even(p, n):
     return list(p[i] * (1 + 2 * u) * (1 - u) ** 2 + m[i] * h * u * (1 - u) ** 2 + p[i + 1] * u * u * (3 - 2 * u) - m[i + 1] * h * u * u * (1 - u))
 
 
-way = even([GM - GD_ * .0280, GM - GD_ * .0100, GM + GD_ * .0060, GM + GD_ * .0220, V(-.1590, .3120, .0240), V(-.1810, .3205, .0630), V(-.2099, .3298, .1120), V(-.2422, .3354, .1660), TOP - TD * .0250, TOP - TD * .0100, TOP], 31)
+way = even([GM - GD_ * .0280, GM - GD_ * .0100, GM + GD_ * .0060, GM + GD_ * .0220, V(-.1590, .3120, .0240), V(-.1760, .3232, .0624), V(-.2040, .3387, .1180), V(-.2229, .3369, .1594), V(-.2365, .3371, .1798), TOP - TD * .0250, TOP - TD * .0100, TOP], 31)
 gt = pipe(way, .0049, 16, 2) - pipe([way[0] * 2 - way[1], *way, TOP + TD * .01], .0040, 12, 2)
 gt += turn([(.0042, -.0012), (.0072, -.0012), (.0080, .0002), (.0072, .0016), (.0042, .0016)], GM + GD_ * .0016, GD_, 32) + turn([(.0042, -.0100), (.0048, -.0100), (.0066, -.0010), (.0066, 0), (.0042, 0)], TOP, TD, 28)
 gb = V(-.1320, .2840, .0380)                                  # tapped boss on the block
 bar = [gb + V(-.0011, -.0060, 0), gb + V(-.0011, .0086, 0), V(-.1385, .2988, .0375), V(-.1560, .3125, .0360), V(-.1630, .3190, .0360)]
 lug = U([M.batch_hull([cyl(a - V(0, 0, .0060), a + V(0, 0, .0060), .0011, n=12), cyl(c - V(0, 0, .0060), c + V(0, 0, .0060), .0011, n=12)]) for a, c in zip(bar, bar[1:])]) + cyl(gb, gb + V(-.0022, 0, 0), .0085, n=32) - cyl(gb + V(.01, 0, 0), gb - V(.01, 0, 0), .0034, n=18) - pipe(way, .0044, 14, 2)
-L('dipstick_guide', 'Dipstick guide tube', 'oil', [(gt, 'steel'), (lug - gt, 'dark_steel')], at=ENG, via=[GD_ * .0600], out=GD_ * .1200, fits='block', book='oil/guide', src='est', fn='Leads the dipstick into the pan.', note='Foot and bolt place are traced from the block. The upper end stands where the photo of the van shows the yellow loop, in front of the lip of the engine cover, and the first 70 mm of tube below it follow the photo. Further down it runs by eye between alternator and heat shield, up to 25 mm nearer to the gearbox than the photo suggests; Toyota does not show the one on the Sienna.')
+L('dipstick_guide', 'Dipstick guide tube', 'oil', [(gt, 'steel'), (lug - gt, 'dark_steel')], at=ENG, via=[GD_ * .0600], out=GD_ * .1200, fits='block', book='oil/guide', src='est', fn='Leads the dipstick into the pan.', note='Foot and bolt place are traced from the block. The upper end stands where the engine bay photo, of another Sienna with this engine, shows the yellow loop, in front of the lip of the engine cover, and like in the photo the tube goes under the left edge of the exhaust manifold. There it runs by eye midway between the manifold and the alternator, 7 mm from both; Toyota does not show the one on the Sienna. The photo also shows what looks like a clip from the tube, just below the loop, to a bolt on the cylinder head; it is not modeled.')
 L('guide_oring', 'Guide tube O-ring', 'oil', [(oring(.0059, .0010, n=36), 'rubber')], at=ENG @ xf(GM - GD_ * .0130, z=GD_), out=.0550, fits='dipstick_guide block', flex='dipstick_guide', src='est', fn='Seals the foot of the tube in the block. Always new. It stretches over the end of the tube.', note='Size by eye.')
 L('guide_bolt', 'Guide tube bolt', 'oil', [(screwbolt(.006, .0140, n=12), 'dark_steel')], at=ENG @ xf(gb + V(-.0022, 0, 0), z=(-1, 0, 0)), out=.0900, thread=(.006, .001, .0110), fits='block', src='est', fn='Holds the bracket of the guide tube.', note='Torque is Toyota’s; size by eye.')
 line = catmull(way, 2)[::-1]
@@ -291,7 +291,7 @@ blade -= U([cyl(END + GD_ * h + V(-.01, s * .0030, -.01), END + GD_ * h + V(.01,
 grip = turn([(0, -.0060), (.0037, -.0060), (.0038, .0004), (.0080, .0006), (.0084, .0020), (.0084, .0070), (.0070, .0090), (.0045, .0130), (0, .0130)], TOP, TD, 28)
 u_ = np.cross(TD, V(0, 1, 0))
 loop = pipe([TOP + TD * (.0300 - .0190 * math.cos(t)) + V(0, 1, 0) * .0125 * math.sin(t) for t in np.linspace(0, 2 * np.pi, 25)[:-1]], .0036, 12, smooth=False, closed=True)
-L('dipstick', 'Dipstick', 'oil', [(blade - grip, 'steel'), (grip + loop, 'yellow')], at=ENG, via=[TD * .0600], out=TD * .2600, flex='dipstick_guide block guide_oring oil_pan_1 oil_baffle', src='pho', fn='Shows how much oil is in the pan: it should wet the blade between the two marks. The springy blade bends as it slides through the tube.', note='The place of the yellow loop is measured in the photo of the van, good to about 10 mm; on the 3.3 liter engine it stands 12 mm further back, there too in front of the engine cover (DR012N EG-2). The upper mark lies where 4.5 liters of oil stand in these pans; its distance to the lower one and the length are by eye.')
+L('dipstick', 'Dipstick', 'oil', [(blade - grip, 'steel'), (grip + loop, 'yellow')], at=ENG, via=[TD * .0600], out=TD * .2600, flex='dipstick_guide block guide_oring oil_pan_1 oil_baffle', src='pho', fn='Shows how much oil is in the pan: it should wet the blade between the two marks. The springy blade bends as it slides through the tube.', note='The place of the yellow loop is measured in the engine bay photo, of another Sienna with this engine, good to about 10 mm; on the 3.3 liter engine it stands 12 mm further back, there too in front of the engine cover (DR012N EG-2). The upper mark lies where 4.5 liters of oil stand in these pans; its distance to the lower one and the length are by eye.')
 
 step('oil', ['drain_plug', 'drain_gasket'], 'Set a pan underneath, take out the drain plug and let the oil run out.', back='Fit a new gasket and tighten the drain plug.', tool='14 mm socket', torque=(45, ''), src='RM917E 14-9, 14-16')
 step('oil', 'dipstick', 'Pull out the dipstick.', back='Push the dipstick back in.', src='RM917E 14-1')

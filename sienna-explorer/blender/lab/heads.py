@@ -110,6 +110,8 @@ DUCT = {b: [catmull([h_(b, *p) for p in q], 5) for q in w] for b, w in (      # 
 SLIM = J.PORT.offset(-.0014, m3.JoinType.Round, 2., 32).simplify(6e-5).to_polygons()[0]      # an intake port as cast, 7 mm behind its mouth
 round_ = lambda c, r: c.offset(-r, m3.JoinType.Round, 2., 32).offset(r, m3.JoinType.Round, 2., 32)
 DRAIN_ = [(.2694, .2704), (.1882, .1850)]                      # the two oil drains of the rear head that lean outward: y at the bottom and at the top, the second one turned aside from an exhaust stud
+DRAINR, DWALL = .0098, .0045                                  # radius of these two, and the metal round them where they stand out of the wall over the exhaust ports
+leaning = lambda q, s: h_(1, .0623 + (s - .2125) * .0111 / .1275, q[0] + (s - .2125) * (q[1] - q[0]) / .1275, s)      # on the middle of such a drain, at height s
 DUCTR = {1: (.0060, .0032), -1: (.0060, .0060)}               # their radius; the second one of the rear head has to pass between a head bolt and the hollow at the rear end
 
 
@@ -150,6 +152,7 @@ def form(b):
     g += [splate(poly(off(off(fl, .006), -.006)), b * (te - .0220), b * (te + .002), 'yz', .0015)]
     for p, n in zip(sorted(ex, key=lambda p: -p[1]), c):
         g += [scyl(h_(b, .0420, Y[n] + q * .0125, se + .0050), h_(b, te - .002, p[1] + q * .0060, se), .0205, .0205) for q in (1, -1)]
+    g += [scyl(leaning(q, .2480), leaning(q, .3020), DRAINR + DWALL) for q in DRAIN_] if b > 0 else []
     # intake side
     F = HI[b] @ J.frame_(b)
     g += [splate(poly(J.edge(b)), -.0125, .002, 'xy', .0015).at(F[:3, 3], F[:3, :3])]
@@ -190,6 +193,8 @@ def form(b):
     keep += [scyl(p, p - d * .0200, .0088) for p, d, _, _ in LUGS[b]] if b < 0 else [scyl(p, p - d * .0245, .0092) for p, d, _, _ in PADS[b][:2]]
     keep += [scyl(p + z * .0020, p - z * .0225, .0068) for p in FAST(b) if p[2] > .30]      # wall between the bath and two screw holes of the intake joint
     keep += [sbox(h_(b, CIN, JIN[b][3], top - .04), (.0585, .0250, .08), .003)] + [stand(b, h_(b, T0, Y[n], FL - .0010), h_(b, T0, Y[n], top), .0158) for n in c]
+    keep += [splate(poly(off(CS([poly(J.edge(b))]), .004 + .0045)), -.0045, .0300, 'xy', .0020).at(F[:3, 3], F[:3, :3])]      # and between the bath with its room for the gears and the step that is cut round the intake manifold
+    keep += [scyl(p - z * .0045, p + z * .0200, .0118 + .0045) for p in ROOM(b)]      # and round the room for the heads of its fasteners
     low = [scyl(h_(b, .0004, (Y[m] + Y[n]) / 2, .28), h_(b, .0004, (Y[m] + Y[n]) / 2, S1 - .0290), .0175) for m, n in zip(c, c[1:])] + [scyl(h_(b, t, y, .28), h_(b, t, y, SEAT_), .0125) for t, y in HB[b]] + [scyl(p - V(b * .0230, 0, 0), p, .0095) for p in st if p[2] > .28]
     pocket = []
     for n in c:
@@ -286,7 +291,7 @@ def water(b, s):
     dry += [scyl(p + d * .002, p - d * (l + .0020), .0050 + wall) for p, d, _, l in PADS[b]]
     slot = poly(openings(b)[2])                              # the long slot belongs to the oil bath: the gasket seals it apart from the coolant (NCF209E EG-49), and Toyota's view from above shows it open (RM917E 14-41)
     dry += [splate(slot, .2, .34 if b > 0 else .2480 + wall, 'xy', .0005, wall)] + [scyl(h_(b, t, y, .2), h_(b, t, y, .34), .0100 + wall) for t, y in (SLOT_UP if b < 0 else [])]
-    dry += [scyl(h_(b, .0623, y, .2125), h_(b, .0734, y1_, .34), .0098 + wall) for y, y1_ in DRAIN_] if b > 0 else []
+    dry += [scyl(leaning(q, .2125), leaning(q, .34), DRAINR + wall) for q in DRAIN_] if b > 0 else []
     JF, te = HI[b] @ J.frame_(b), max(abs(p[0]) for p in STUDS[b])      # and clear of the machined faces for the manifolds
     dry += [splate(c.to_polygons()[0], z0, .03, 'xy', 0, g_).at(JF[:3, 3], JF[:3, :3]) for c, z0, g_ in [(CS([poly(J.edge(b))]), -wall, .008)] + [(J.cs(b, q), -.0080 - wall, wall) for q in J.POCKET[b]]] + [sbox((b * (te + .0200 - wall), .17, .27), (.04, .7, .16), 0)]
     span = [sbox((0, (y0 + y1) / 2, (S0 + .0085 + .2900) / 2), (.24, y1 - y0, .2900 - S0 - .0085), .003)]
@@ -351,7 +356,7 @@ def head(b, h, keep):
     w, oil, slot = openings(b)
     cuts += [ext(q, .20, S0 + .0200, 'xy') for q in w] + [ext(q, .20, .2520 if i_ < (1 if b > 0 else 2) else S0 + .003, 'xy') for i_, q in enumerate(oil)] + [ext(slot, .20, .33 if b > 0 else .2480, 'xy')]
     cuts += [cyl((*np.mean(q.to_polygons()[0], 0), .2500), (*np.mean(q.to_polygons()[0], 0), .3100), .0080, n=24) for q in oil[:1 if b > 0 else 2]]      # up into the oil bath
-    cuts += [cyl(h_(b, .0623, y, .2125), h_(b, .0734, y1_, .34), .0098, n=28).trim_by_plane([0, 0, 1], S0) for y, y1_ in DRAIN_] if b > 0 else [cyl(h_(b, t, y, .2400), h_(b, t, y, .33), .0100, n=28) for t, y in SLOT_UP]
+    cuts += [cyl(leaning(q, .2125), leaning(q, .34), DRAINR, n=28).trim_by_plane([0, 0, 1], S0) for q in DRAIN_] if b > 0 else [cyl(h_(b, t, y, .2400), h_(b, t, y, .33), .0100, n=28) for t, y in SLOT_UP]
     # oil from the block
     way = oil_way(b)
     cuts += lines(b) + [ball(p, .00185, 10) for w in (way, *vvt_ways(b).values()) for p in w[1:-1]] + [ring_(b, JIN[b][3] + q) for q in PORTS]
@@ -366,8 +371,8 @@ def head(b, h, keep):
     cuts += [put(funnel(J.PORT, .0020), xf(vp(b, J.spot(b, CY[n])), JF[:3, :3])) for n in CYL[b]] + [put(funnel(CS.circle(J.EXR, 72), .0026), xf(p, z=(b, 0, 0))) for p in ex]
     yo = LAST[b] - .1460
     p, q = h_(b, -.0856, yo, S1 - .0600), h_(b, -.0856, yo, S1 - .0300)
-    cuts += [cyl(p, p - V(b * .04, 0, 0), .0140, n=40), cyl(p - V(b * .04, 0, 0), h_(b, -.0160, yo, S1 - .0600), .00805, n=48), cyl(p - V(b * .04, 0, 0), h_(b, -.0778, yo, S1 - .0600), .0082, n=48), bolt(q, (-b, 0, 0), .006, .0085), cyl(q, q - V(b * .04, 0, 0), .0085, n=24), M.batch_hull([cyl(u - V(b * .0020, 0, 0), u - V(b * .04, 0, 0), r, n=36) for u, r in ((p, .0140), (q, .0085))])]
-    cuts += [cyl(h_(b, t, yo, S1 - .0540), h_(b, t, yo, S1 - .0380), .0020, n=16) for t in (-.0720, -.0502, -.0240)]      # what the valve lets go runs into the oil bath above it
+    cuts += [cyl(p, p - V(b * .04, 0, 0), .0140, n=40), cyl(p - V(b * .04, 0, 0), h_(b, -.0240, yo, S1 - .0600), .00805, n=48), cyl(p - V(b * .04, 0, 0), h_(b, -.0778, yo, S1 - .0600), .0082, n=48), bolt(q, (-b, 0, 0), .006, .0085), cyl(q, q - V(b * .04, 0, 0), .0085, n=24), M.batch_hull([cyl(u - V(b * .0020, 0, 0), u - V(b * .04, 0, 0), r, n=36) for u, r in ((p, .0140), (q, .0085))])]
+    cuts += [cyl(h_(b, t, yo, S1 - .0540), h_(b, t, yo, S1 - .0380), .0020, n=16) for t in (-.0720, -.0502, -.0275)]      # what the valve lets go runs into the oil bath above it. The bore ends 7 mm past the sleeve, 4 mm short of the hollow behind the wall
     for s_ in (.0260, -.0060):
         p = h_(b, -.0836, yo + s_, S1 - .0880)
         cuts += [bolt(p, (-b, 0, 0), .008, .0120), cyl(p, p - V(b * .04, 0, 0), .0102, n=28)]
@@ -551,7 +556,7 @@ def fill(b):
     part('half_moon', 'Half-moon plug', MOON_, 'rubber', H @ xf(M_[0], z=M_[1], x=(0, 0, 1)), out=tuple(U_ * .0550), fits='head', src='der', fn='Fills the half hole that cutting the camshaft bearings leaves in the end wall.', note='Shape from Toyota’s drawing, sizes by eye.')
     z = vd(b, (0, 0, 1))
     part('stud_in', 'Intake side stud', S_IN, 'steel', [H @ xf(vp(b, p), z=z) for p, kind, k in [*J.HEADBOLTS.values(), *J.OUTLETBOLTS.values()] if k == b and kind == 'stud'], out=.0550, thread=(.008, .00125, .0185), fits='head', src='der', fn='Takes a nut of the intake manifold or of the water outlet.', note='M8 and 49 mm long, Toyota’s sizes. How deep it sits and its star-shaped end are by eye.')
-    part('stud_ex', 'Exhaust side stud', S_EX, 'dark_steel', [H @ xf(p, z=(b, 0, 0)) for p in STUDS[b]], out=.0550, thread=(.010, .00125, .014), fits='head', src='der', fn='Takes a nut of the exhaust manifold.', note='Six on each head. The pattern is Toyota’s (NCF209E EG-64, RM915E 14-166, RM917E 14-35, all within 2 mm of each other); its scale, which no page prints, is chosen so that the studs stand within 4 mm of their places along the engine in RM915E 14-162 and 14-166 and in a photo of the van. The height is less sure: the upper row stands 53 mm under the top face of the head in RM915E, 46 mm in RM917E 14-35, here 52. Thread and length are by eye.')
+    part('stud_ex', 'Exhaust side stud', S_EX, 'dark_steel', [H @ xf(p, z=(b, 0, 0)) for p in STUDS[b]], out=.0550, thread=(.010, .00125, .014), fits='head', src='der', fn='Takes a nut of the exhaust manifold.', note='Six on each head. The pattern is Toyota’s (NCF209E EG-64, RM915E 14-166, RM917E 14-35, all within 2 mm of each other); its scale, which no page prints, is chosen so that the studs stand within 4 mm of their places along the engine in RM915E 14-162 and 14-166 and in the engine bay photo, of another Sienna with this engine. The height is less sure: the upper row stands 53 mm under the top face of the head in RM915E, 46 mm in RM917E 14-35, here 52. Thread and length are by eye.')
     more = []
     if own:
         part('pcv_pipe', 'Breather tube', turn([(.0042, -.0100), (.0050, -.0100), (.00549, -.0092), (.00549, -.0005), (.0051, 0), (.0042, 0)], n=24), 'steel', H @ xf((b * BLIND[b][0][0], BLIND[b][0][1], S1)), out=.0400, fits='head', src='est', fn='Lines a small breather hole in the edge of the head.', note='Toyota says it ends flush with the edge of the head, and shows it at the front corner. Its size is by eye, and so is the choice of this head.')
@@ -603,6 +608,10 @@ def moves():
         bad += [f'{nm} head: {w}' for w in close_by([h for h in HOLES[b] if h[2] not in (.018, .020)], {'the coolant': WATER[b], 'the oil line': U(lines(b))})]
         pipe_ = lambda z0, z1, r0, r1: cyl(h_(b, *HEXB[b], z0), h_(b, *HEXB[b], z1), r1, n=32) - cyl(h_(b, *HEXB[b], z0 - .01), h_(b, *HEXB[b], z1 + .01), r0, n=32)
         bad += [f'{nm} head: {w}' for w, q in (('the recessed bolt has no full seat', pipe_(.2680, .2699, .0047, .0065)), ('the hole over the recessed bolt lets oil out', pipe_(.2702, FL - .0040, .0092, .0110))) if (q ^ m).volume() < .99 * q.volume()]
+        down = [(leaning(q, S0 + .0020), leaning(q, FL - .0030), DRAINR) for q in DRAIN_] if b > 0 else []      # 3 mm of metal between every way down for the oil and the outside, the water or the bath; the screws' own holes beside it do not count
+        down += [(V(*c, z0), V(*c, z1), r_) for c, r in ((np.mean(q.to_polygons()[0], 0), math.sqrt(q.area() / math.pi)) for q in openings(b)[1][:1 if b > 0 else 2]) for z0, z1, r_ in ((S0 + .0005, .2505, r), (.2530, FL - .0030, .0080))]
+        full = m + U([cyl(V(*p) + V(*z) * .001, V(*p) - V(*z) * (l + .0060), d / 2 + .0010, n=16) for p, z, d, l in HOLES[b]] + [cyl(h_(b, t, y, S0), h_(b, t, y, SEAT_), .0066, n=20) for t, y in HB[b]])
+        bad += [f'{nm} head: the wall of the oil drain at y {p[1] * 1000:.0f} is less than 3 mm thick over {v:.0f} mm3' for p, q, r in down if (v := (cyl(p, q, r + .0030, n=36) - cyl(p, q, r + .0004, n=36) - full).volume() * 1e9) > 1]
         # openings on top of each other: head, gasket and deck cut a hair away from the joint
         deck = put(block.blk ^ block.deckcut(b, CS.square([.2, .6], True).translate([0, .2]), DECK - .004, DECK + .001), np.linalg.inv(HF[b]) @ ENG)
         head_, sheet, deck = m.slice(S0 + .0005), gk.slice((DECK + S0) / 2), deck.slice(DECK - .0005)
