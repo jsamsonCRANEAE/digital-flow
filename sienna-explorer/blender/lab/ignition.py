@@ -2,7 +2,7 @@
 from kit import *
 from fittings import *
 import engine as EN
-from core import CY, T0
+from core import CY, T0, mesh_up
 
 asm('ignition', 'Ignition coils and spark plugs', 'Each cylinder has its own coil, standing on its own plug. The engine computer tells each coil when to fire; the coil turns 12 volts into tens of thousands, and the plug makes the spark that lights the mixture.',
     note='Two banks of three. The rear three sit against the firewall, under the intake plenum. A spark plug is made in one and is never taken apart in service; it is opened here to show what is inside.')
@@ -112,3 +112,7 @@ step('ignition', ['coil_connector'], 'With the plenum off, press the lock and pu
 step('ignition', ['coil_bolt'], 'Unscrew the bolt of each coil.', back='Fit one bolt per coil.', tool='10 mm socket', torque=(8, ''), src='RM915E 14-154')
 step('ignition', ['coil_body', 'coil_seal', 'coil_spring', 'coil_boot'], 'Turn each coil a little to free its boot, then lift it straight out. The rubber boot, the contact spring and the seal slide off the coil.', back='Push each coil down until the boot seats on the plug.', care='A coil that has been dropped or knocked must be replaced.', src='RM915E 18-5')
 step('ignition', ['plug_nut', 'plug_stud', 'plug_resistor', 'plug_center', 'plug_insulator', 'plug_packing', 'plug_shell', 'plug_ground', 'plug_gasket'], 'Unscrew the six spark plugs and lift them out of their wells. Each is shown here opened into the pieces it is made from.', back='Start each plug by hand, then tighten it.', tool='16 mm plug wrench', torque=(18, ''), care='Work on a cold engine. Never set the gap of these plugs and do not scratch the fine tip.', src='RM915E 18-5')
+
+# Coil bolts and plugs are turned about their own axis until their thread runs in step with the hole in the cover or the head. The ground strap is welded to the shell and turns with it.
+mesh_up(__name__, only='coil_bolt plug_shell')
+PIECE['plug_ground']['at'] = [T @ np.linalg.inv(p) @ g for T, p, g in zip(PIECE['plug_shell']['at'], PLUG, PIECE['plug_ground']['at'])]

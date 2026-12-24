@@ -222,9 +222,12 @@ L('belt_plate_bolt', 'Belt plate bolt', 'timing', [(screwbolt(.006, .0095, threa
 
 # ---- crankshaft pulley, from the section on EG-53 ----
 yy = lambda px: .4614 + (1131 - px) * .346e-3
-vee = lambda r, mid, n: [q for i in range(n) for q in ((r, mid + (i - n / 2) * .00356 + .0004), (r - .0026, mid + (i - n / 2 + .5) * .00356))] + [(r, mid + n / 2 * .00356 - .0004)]
+# The two belt tracks: radius over the ribs, middle along the shaft, number of grooves. The brackets take them from here.
+TRACKS = dict(wide=(.07475, .4997, 6), narrow=(.06715, .4785, 4))
+(RW, YW, NW), (RN, YN, NN) = TRACKS['wide'], TRACKS['narrow']
+vee = lambda r, mid, n: [q for i in range(n) for q in ((r, mid + (i - n / 2) * .00356 + .0004), (r - .0023, mid + (i - n / 2 + .5) * .00356))] + [(r, mid + n / 2 * .00356 - .0004)]
 Y0, Y1 = yy(1108), yy(978)
-rim = fy([(.0597, Y0), (.0708, Y0), (.0708, Y0 + .0022), (.0694, .4785 - .0074)] + vee(.0694, .4785, 4) + [(.0694, .4785 + .0074), (.0782, .4785 + .0080), (.0784, .4785 + .0084), (.0784, .4997 - .0112)] + vee(.0769, .4997, 6) + [(.0784, .4997 + .0112), (.0784, Y1 - .0004), (.0780, Y1), (.0597, Y1)], n=120) - box((0, Y0, .0710), (.0016, .0050, .0050))
+rim = fy([(.0597, Y0), (.0708, Y0), (.0708, Y0 + .0022), (RN, YN - .0074)] + vee(RN, YN, NN) + [(RN, YN + .0074), (.0782, YN + .0080), (.0784, YN + .0084), (.0784, YW - .0112)] + vee(RW, YW, NW) + [(.0784, YW + .0112), (.0784, Y1 - .0004), (.0780, Y1), (.0597, Y1)], n=120) - box((0, Y0, .0710), (.0016, .0050, .0050))
 rub = fy([(.0567, Y0 + .0003), (.0597, Y0 + .0003), (.0597, Y1 - .0003), (.0567, Y1 - .0003)], n=120)      # vulcanized to rim and sleeve: the rings share their faces
 slv = fy([(.0542, Y0), (.0567, Y0), (.0567, Y1), (.0542, Y1)], n=120)
 hub = fy([(.0186, .4614), (.0239, .4614), (.0239, .4700), (.0258, .4712), (.0258, .4760), (.0275, .4803), (.0460, .4803), (.0486, .4790), (.0500, Y0), (.0542, Y0), (.0542, Y1), (.0500, Y1), (.0480, .4900), (.0466, .4882), (.0285, .4882), (.0252, .4923), (.0186, .4923)], n=120)
@@ -232,7 +235,7 @@ hub += U([cy(.0332 * math.cos(a), .0332 * math.sin(a), .4803, .4915, .0092, 32) 
 hub -= U([put(tapped(.008, .0200, n=12), xf((.0332 * math.cos(a), .4915, .0332 * math.sin(a)), z=(0, 1, 0))) for a in (np.pi / 2, -np.pi / 2)], [cy(.0375 * math.cos(a), .0375 * math.sin(a), .46, .50, .0052, 24) for a in np.radians((22, 68, 112, 158, 202, 248, 292, 338)) if abs(math.cos(a)) > .5])
 lin = fy([(.01506, .4614), (.0186, .4614), (.0186, .4923), (.0156, .4923), (.01506, .4917)], n=120) - box((0, .4760, .0156), (.0050, .06, .0062))
 L('crank_pulley', 'Crankshaft pulley', 'timing', [(rim, 'iron'), (rub, 'rubber'), (slv, 'steel'), (hub - box((0, .4760, .0156), (.0050, .06, .0062)), 'alu_rough'), (lin, 'machined')], ENG, out=(0, .3100, 0), src='der', fn='Drives the accessory belts. The rubber ring between hub and rim soaks up the crankshaft’s vibration.',
-  note='Aluminum hub, steel sleeve, rubber ring and iron rim with six grooves in front and four behind follow Toyota’s section (NCF209E EG-53), scaled to about 1 mm. The holes in the web are by eye.')
+  note='Aluminum hub, steel sleeve, rubber ring and iron rim with six grooves in front and four behind follow Toyota’s section (NCF209E EG-53). No size is printed: it is scaled by the ribs, which stand 3.56 mm apart, and is good to about 1 mm. Over the ribs the wide track is 149.5 mm and the narrow one 134.3. The holes in the web are by eye.')
 cb = screwbolt(.014, .0520, .002, .0300, head='hex', af=.022, h=.0120, n=24).translate([0, 0, .0040]) + turn([(0, 0), (.0165, 0), (.0170, .0005), (.0170, .0040), (.0160, .0050), (0, .0050)], n=56)
 L('crank_pulley_bolt', 'Crankshaft pulley bolt', 'timing', [(cb, 'dark_steel')], to_front(0, 0, .4923), out=.3650, thread=(.014, .002, .0300), src='est', fn='Clamps pulley, belt guide and sprocket to the crankshaft.', note='215 N·m is Toyota’s. Thread and size by eye, to suit the hole in the crankshaft.')
 L('tensioner_bolt', 'Tensioner bolt', 'timing', [(screwbolt(.008, .0270, threaded=.0165, n=14), 'dark_steel')], to_front(*TENS_B[0], .4280), out=.0800, thread=(.008, .00125, .0150), src='est', fn='Holds the tensioner to the oil pump.', note='Two bolts at 27 N·m are Toyota’s. Size by eye.')

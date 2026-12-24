@@ -271,9 +271,9 @@ def head(b, h, tol, keep):
     at_ = lambda p, d=(0, 0, 1): xf(p, z=d)
     HOLES[b] = []
 
-    def bolt(p, z, size, deep):
+    def bolt(p, z, size, deep, pitch=None):
         HOLES[b].append((p, z, size, deep))
-        return screwhole(p, z, size, deep, HF[b])
+        return screwhole(p, z, size, deep, HF[b], pitch)
 
     z = vd(b, (0, 0, 1))
     cuts, skin = [], [box((0, .17, S0 - .0096), (.4, .7, .02)), box((0, .17, S1 + .0096), (.4, .7, .02)), box((0, YF + .0096, .3), (.4, .02, .3)), box((b * (te + .0096), .022, .25), (.02, .7, .2)), put(ext(off(CS([poly(J.edge(b))]), .003), -.0004, .02, 'xy'), JF)]
@@ -297,7 +297,7 @@ def head(b, h, tol, keep):
     skin.append(cam_bore(b, CEX, y - .0003, .44, .0253, 72))
     # spark plug wells, screw plugs, bolts
     for n in CYL[b]:
-        cuts += [turn([(0, .22), (.0069, .22), (.0069, PLUG - .0186), (.0061, PLUG - .0178), (.0061, PLUG), (WELL, PLUG), (WELL, S1 - .0202), (TUBE_R, S1 - .0202), (TUBE_R, S1 - .0006), (TUBE_R + .0006, S1 + .0002), (0, S1 + .0002)], h_(b, T0, Y[n], 0), n=36), bolt(h_(b, T0, Y[n], PLUG), (0, 0, 1), .014, .0190)]
+        cuts += [turn([(0, .22), (.0069, .22), (.0069, PLUG - .0186), (.0061, PLUG - .0178), (.0061, PLUG), (WELL, PLUG), (WELL, S1 - .0202), (TUBE_R, S1 - .0202), (TUBE_R, S1 - .0006), (TUBE_R + .0006, S1 + .0002), (0, S1 + .0002)], h_(b, T0, Y[n], 0), n=36), bolt(h_(b, T0, Y[n], PLUG), (0, 0, 1), .014, .0190, .00125)]
         skin += [cyl(h_(b, T0, Y[n], .20), h_(b, T0, Y[n], PLUG + .0002), WELL + .0003, n=36)]
     for p, q in zip(CYL[b], CYL[b][1:]):
         p = h_(b, .0004, (Y[p] + Y[q]) / 2, S1 - .0320)

@@ -3,7 +3,7 @@ import engine as EN
 import joints as J
 from kit import *
 from fittings import *
-from core import split
+from core import split, mesh_up
 from joints import XC, FZ, GT, TOPR, TOPY, TOPC, PLB
 thread, screwbolt, hexnut = light.thread, light.screwbolt, light.hexnut
 
@@ -349,6 +349,9 @@ for i_, b_ in dict(engine_cover='engine_cover', plenum='plenum', plenum_gasket='
 for p_ in PIECE.values():                                                           # the same piece under its name in data/engine/intake_upper.json
     if p_['asm'] == 'intake_upper' and p_['book'] and '/' not in p_['book']:
         p_['book'] = 'intake_upper/' + p_['book']
+
+# These screws are turned about their own axis until their thread runs in step with the hole or stud they sit on, which belongs to another module.
+mesh_up(__name__, only='hanger_1_bolt stay_bolt plenum_nut')
 
 
 def moves(say=print):

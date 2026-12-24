@@ -2,7 +2,7 @@
 from kit import *
 from fittings import *
 import engine as EN
-from core import CY, ENG, split
+from core import CY, ENG, split, mesh_up
 import joints as J
 from joints import spot, FN, FU, ZIG, TOPR, TOPY, TOPC, FZ, GT, PLB
 thread, screwbolt, hexnut = light.thread, light.screwbolt, light.hexnut
@@ -286,6 +286,9 @@ step('fuel', ['intake_gasket_r', 'intake_gasket_f'], 'Take off both gaskets and 
 
 for i_, b_ in dict(intake_manifold='manifold', intake_gasket_r='gasket_1', intake_gasket_f='gasket_2', intake_bolt_long='manifold_bolt', intake_bolt_short='manifold_bolt', intake_washer='manifold_washer', intake_nut='manifold_nut', rail_r='rail_1', rail_f='rail_2', fuel_pipe='crossover', pulsation_damper='damper', fuel_pipe_bolt='crossover_bolt').items():
     PIECE[i_]['book'] = 'fuel/' + b_                                                # the same piece under its name in data/engine/fuel.json
+
+# These screws are turned about their own axis until their thread runs in step with the hole or stud they sit on, which belongs to another module.
+mesh_up(__name__, only='intake_bolt_short intake_nut plenum_stud')
 
 
 def moves(say=print):
