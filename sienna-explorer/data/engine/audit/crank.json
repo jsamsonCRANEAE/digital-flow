@@ -781,50 +781,50 @@
      "src": "RM915E 14-154"
     },
     {
-     "what": "Ring gear outer diameter",
-     "book": "325 +/-10",
-     "measured": "325.0",
+     "what": "Shaft of the starter pinion from the crankshaft, by the opening in the gearbox",
+     "book": "171.1 to 171.7 at 48.1 degrees; sister gearbox 167.2 to 169.5 at 48.5",
+     "measured": "170.4 at 48.1 degrees",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "RM915E 14-154, scaled on the crank’s bolt circle (76.6 mm, from NCF209E EG-53 and the printed cylinder spacing); rough, the picture is in perspective"
+     "src": "A541E book 40-14, picture D27652, the van’s kind of gearbox seen from the engine; RM836U 40-26, picture D25608, gearbox U140E. No size is printed; scaled on the bolt holes"
     },
     {
-     "what": "Outer diameter for each tooth",
-     "book": "2.5-2.6",
-     "measured": "2.54",
+     "what": "Ring gear, outside",
+     "book": "310 to 312 +/-3",
+     "measured": "310.0",
      "unit": "mm",
-     "class": "drawing",
+     "class": "derived",
      "ok": true,
-     "src": "DR012N EG-31: only this tooth size gives the starter pinion drawn there (13 teeth, 40.1 mm outside). Scale from the printed 128.1 mm. Other Toyota plates in the ATP list have 2.53 to 2.56"
+     "src": "Worked out from the place of the starter and the drawn pinion (DR012N EG-31). The slanted picture on RM915E 14-154 alone gave 325 +/-10; a ring of that size does not pass the bell, which is 157 mm in radius on D27652"
     },
     {
      "what": "Ring gear teeth",
-     "book": "120-130",
-     "measured": "128",
+     "book": "121 to 124",
+     "measured": "122",
      "unit": "",
      "class": "derived",
      "ok": true,
-     "src": "worked out, not published: 325 +/-10 mm divided by the tooth size. MR2 Owners Club posts give 120, 122 and 128 for flywheels of this engine family"
+     "src": "Worked out, printed nowhere: outside diameter divided by the tooth size that fits the drawn pinion, 2.5 to 2.54 mm for each tooth"
     },
     {
-     "what": "Fit only: turns with a 13-tooth pinion of the drawn size",
-     "book": "no shared metal",
-     "measured": "none from 177.7 mm between centers",
+     "what": "Meshes with the starter’s pinion",
+     "book": "free at rest; no shared metal when pushed out",
+     "measured": "2.8 mm free at rest; none at 5, 10 and 14.5 mm",
      "unit": "",
      "class": "derived",
      "ok": true,
-     "src": "pinion drawn by the inspector with the outside diameter in the model, not the modeler’s pinion; no outside scale"
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Follows RM915E 14-154: a nearly flat plate, six round holes as big as the center hole, six square pads with the converter bolts between them. The rim now has 128 teeth. That number is worked out from Toyota’s drawings of the starter pinion and of the plate; Toyota does not print it. Its pictures of the plate show only some 60 to 70 teeth, so they are a sketch and cannot be counted.",
+   "shape": "Follows RM915E 14-154: a nearly flat plate, six round holes as big as the center hole, six square pads with the converter bolts between them. The ring gear now has 122 teeth and is 310 mm across, so that it meets the starter where the A541E gearbox has its opening. Toyota prints neither number.",
    "eye": [
     "Step in the plate",
     "Thickness",
-    "Tooth count: worked out, could be off by a few"
+    "Tooth count: worked out, could be off by two"
    ],
    "fix": "",
-   "sign": "2777920/17190204/-162497/-162497/0/162497/162497/13600"
+   "sign": "2555512/15729372/-154997/-154972/0/154997/154972/13600"
   },
   {
    "id": "flex_rear_spacer",
@@ -1025,7 +1025,7 @@
  ],
  "book_errors": [],
  "open": [
-  "Ring gear tooth count: 120 to 130 fits all evidence, 128 fits best. Counting the teeth on the real plate through the starter hole settles it; paint one tooth and turn the engine.",
+  "Ring gear tooth count: 121 to 124 fits the place of the starter in the gearbox, 122 is used. Counting the teeth on the real plate through the starter hole settles it; paint one tooth and turn the engine.",
   "Rear flange diameter: 93.4 +/-0.8 scaled, 92 suggested by the seal’s part number. A caliper settles it.",
   "Rear seal and its housing: the seal’s real outer diameter and width. No seller’s page found gives them.",
   "Inner oil passages of the crank: no page shows them.",

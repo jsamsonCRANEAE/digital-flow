@@ -4,7 +4,7 @@
  "pieces": [
   {
    "id": "block",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Angle between the banks",
@@ -198,30 +198,30 @@
     {
      "what": "Oil space against the outside",
      "book": "closed",
-     "measured": "open: a hole in the underside, 14.5 wide, sticks out 5 mm past the oil pan",
-     "unit": "mm",
+     "measured": "closed",
+     "unit": "",
      "class": "derived",
-     "ok": false,
-     "src": "Whole engine as a grid of 1.25 mm, flooded from the outside; then measured on the piece itself"
+     "ok": true,
+     "src": "Own test, apart from the modeler’s: the whole engine with all its pieces as a grid of 1 mm, the crankcase again at 0.7 mm and both heads with covers at 0.5 mm, then a ball is sent through. From 1.6 mm up the ball stays inside. Below that only the gap of about 0.2 mm is left that the gaskets are drawn clear of their faces; in the engine they are squeezed"
     },
     {
      "what": "Two holes in the underside on the firewall side, 131 mm from the crank: distance from the line of sealant on the oil pan",
      "book": "outside it by 13 and 15",
-     "measured": "in the model they carry oil",
+     "measured": "they no longer carry oil",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM917E 14-15, the upper oil pan from above with the line of sealant; laid over the block by the 17 bolts and nuts, good to about 3 mm"
     }
    ],
-   "shape": "The outside follows Toyota’s front, rear, left, right, top and bottom views (RM917E 14-13, 14-61, 14-62): outline, pockets, bosses and holes lie on the drawn lines within 1 to 3 mm. The way of oil and coolant inside works, but only its course is Toyota’s (NCF209E EG-58). One fault, missed at the earlier inspections: two oil ways end outside the oil pan.",
+   "shape": "The outside follows Toyota’s front, rear, left, right, top and bottom views (RM917E 14-13, 14-61, 14-62): outline, pockets, bosses and holes lie on the drawn lines within 1 to 3 mm. The way of oil and coolant inside works, but only its course is Toyota’s (NCF209E EG-58). The two oil ways that ended outside the oil pan are closed.",
    "eye": [
     "Depth of all pockets",
     "Thread sizes of the bracket holes",
     "Everything inside: water space, oil passages"
    ],
-   "fix": "Two oil ways end outside the oil pan’s sealant: the holes in the underside at x 131, y 366 and x 131, y 81. The first one is half open to the air, the second is covered only by the edge of the pan. Toyota’s line of sealant (RM917E 14-15) passes 13 and 15 mm inside of both, so they cannot carry oil in the real engine. Make both holes short and blind, and lead the drain of the rear head at the belt end (y 374) into the crankcase inside the line of sealant. The two holes on the front side lie inside the line and are fine.",
-   "sign": "98023530/180060422/-184138/19985/-70012/184118/399014/227404"
+   "fix": "",
+   "sign": "98226116/179658896/-184138/19985/-70012/184118/399014/227404"
   },
   {
    "id": "liner",
@@ -788,6 +788,15 @@
      "class": "toyota",
      "ok": true,
      "src": "RM917E 14-69"
+    },
+    {
+     "what": "Tight on the block",
+     "book": "yes",
+     "measured": "yes, from a ball of 0.8 mm up",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Own test on a grid of 0.4 mm round the plate"
     }
    ],
    "shape": "Oval with two ears, bulging outward, with its edge bent outward, as on Toyota’s sections. Size and holes now follow the drawing. How far the middle bulges is by eye.",

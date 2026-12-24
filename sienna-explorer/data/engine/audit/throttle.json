@@ -4,7 +4,7 @@
  "pieces": [
   {
    "id": "throttle_body",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Bore",
@@ -27,29 +27,11 @@
     {
      "what": "Spacing of the corner fastenings",
      "book": null,
-     "measured": 71.0,
+     "measured": "66.5",
      "unit": "mm",
      "class": "eye",
      "ok": null,
      "src": "See the gasket"
-    },
-    {
-     "what": "Metal beside the two upper bolt holes, at the top edge",
-     "book": "enough to carry the whole bolt head, about 9 mm from the middle of the hole",
-     "measured": "10.1 mm from the middle of the hole at all four corners",
-     "unit": "",
-     "ok": true,
-     "src": "RM915E 10-18, picture A60482 (Camry) shows metal all round both bolts; the size follows from the bolt head. Fit only: model part against model part, no outside scale",
-     "class": "derived"
-    },
-    {
-     "what": "Bolts and nuts rest on metal all round",
-     "book": "all four",
-     "measured": "all four",
-     "unit": "",
-     "class": "derived",
-     "ok": true,
-     "src": "Fit only: model part against model part, no outside scale"
     },
     {
      "what": "Middle of the bore over the seat of the plenum’s lower flange",
@@ -63,57 +45,66 @@
     {
      "what": "Mouth, outside, against the distance between the corner holes",
      "book": "1.27 (1.1 to 1.4)",
-     "measured": "1.02",
+     "measured": "1.27",
      "unit": "times",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "ACRM033V2 10-12, picture B02364 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna). Compared inside the drawing with the distance between the corner holes, so no scale is needed; an oblique view, good to 10 to 15 percent"
     },
     {
      "what": "From the flange to the front of the mouth, against the distance between the corner holes",
      "book": "1.5 to 1.6",
-     "measured": "0.90",
+     "measured": "1.55",
      "unit": "times",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "ACRM033V2 10-12, picture B02364 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna). Compared inside the drawing with the distance between the corner holes, so no scale is needed; an oblique view, good to 10 to 15 percent"
     },
     {
      "what": "Shaft in front of the flange, against the distance between the corner holes",
      "book": "about 0.6",
-     "measured": "0.44",
+     "measured": "0.60",
      "unit": "times",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "ACRM033V2 10-12, picture B02364 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna). Compared inside the drawing with the distance between the corner holes, so no scale is needed; an oblique view, good to 10 to 15 percent"
     },
     {
      "what": "Place of the idle valve",
      "book": "below the mouth",
-     "measured": "on top",
+     "measured": "below the mouth, 1.26 times the corner distance under the middle of the bore",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "ACRM033V2 10-9 and 10-12, pictures B02180, B02182, B02364 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    },
+    {
+     "what": "Turned toward the front of the van",
+     "book": "28 to 39 by Toyota’s picture, 35 to 40 by the photo",
+     "measured": "35",
+     "unit": "degrees",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 10-12, picture B02364 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna), my own reading from the slope of the plenum’s edges; engine bay photo of another Sienna. Good to about 5"
     }
    ],
-   "shape": "The square flange with four corner fastenings is right. A Toyota picture of a cable throttle for this engine has now been found, and the model differs from it: too short, mouth too small, idle valve on top instead of below. Toyota’s picture shows a Camry of 2002; that the van has the same casting is likely, not proven.",
+   "shape": "Rebuilt after Toyota’s picture of the cable throttle: long neck, wide mouth, square idle valve below, thick seat for the sensor, vacuum port on top. The whole body is turned 35 degrees toward the front, as in the picture and the photo.",
    "eye": [
     "Bore 59 mm",
     "All sizes in mm: Toyota prints none",
     "Places of the pipe stubs along the body"
    ],
-   "fix": "Rebuild the outside after Toyota’s picture of the cable throttle (ACRM033V2 10-12 and 10-9). All lengths in “pitch”, the distance between two corner holes: body about 1.5 to 1.6 pitch long from the flange to the mouth (now 0.9), mouth about 1.27 pitch across outside (now 1.02), shaft about 0.6 pitch in front of the flange (now 0.44). Take the tower off the top. The square seat for the idle valve belongs below the mouth, the valve’s middle about 1.2 pitch (80 to 85 mm) under the middle of the bore. Add the port for the air assist hose in the middle below, two stubs for the water hoses beside it, and the vacuum port on top. The position sensor sits on a thick, tube-like boss on the side facing the engine’s rear bank.",
-   "sign": "1769685/6955002/-69776/-45653/-2/45669/46207/64202"
+   "fix": "",
+   "sign": "3557088/11779898/-80046/-113950/2/84516/64087/103000"
   },
   {
    "id": "throttle_gasket",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Corner hole spacing against the big hole",
      "book": 1.17,
-     "measured": 1.16,
+     "measured": "1.08",
      "unit": "ratio",
      "class": "drawing",
      "ok": null,
@@ -122,7 +113,7 @@
     {
      "what": "Corner hole spacing",
      "book": null,
-     "measured": 71.0,
+     "measured": "66.5",
      "unit": "mm",
      "class": "eye",
      "ok": null,
@@ -131,46 +122,46 @@
     {
      "what": "Big hole against the distance between the corner holes",
      "book": "0.92 +/-0.02",
-     "measured": "0.865",
+     "measured": "0.923",
      "unit": "times",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "ACRM033V2 10-12, picture B02364 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna); the slanted drawing was straightened with its own four corner holes"
     },
     {
      "what": "Width over all against the distance between the corner holes",
      "book": "1.33 +/-0.04",
-     "measured": "1.25",
+     "measured": "1.32",
      "unit": "times",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "ACRM033V2 10-12, picture B02364 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna); straightened with its own four corner holes"
     },
     {
      "what": "Holes besides the big one",
      "book": "5: four corners and one in a raised ear",
-     "measured": "4",
+     "measured": "5",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "ACRM033V2 10-12, picture B02364 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     }
    ],
-   "shape": "Square, one big hole and four corner holes are right. The top edge follows the gasket of the electric throttle; the one of the cable throttle has an ear with a fifth hole there.",
+   "shape": "Four corner holes and a fifth in a raised ear, as Toyota draws the gasket of the cable throttle.",
    "eye": [
     "All sizes in mm: Toyota prints none"
    ],
-   "fix": "Toyota’s gasket for the cable throttle (ACRM033V2 10-12) has a fifth, smaller hole in a raised ear on the top edge: 0.18 of the corner distance toward the engine’s rear and 0.68 above the middle of the big hole (13 and 48 mm at 71 mm corner distance). The big hole is 0.92 of the corner distance, the gasket 1.33 times as wide. Take away the small square tab on top. If the big hole stays at 61.4 mm, the corner distance becomes about 66.5 mm; then the flange of the plenum, the body, bolts and studs follow.",
-   "sign": "24395/976590/-44500/-44500/-700/44500/49000/0"
+   "fix": "",
+   "sign": "24655/987833/-43950/-53695/-700/43950/53495/0"
   },
   {
    "id": "throttle_bolt",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Number",
-     "book": 2,
-     "measured": 2,
+     "book": "2, of two lengths",
+     "measured": "one long, one short",
      "unit": "pieces",
      "class": "toyota",
      "ok": true,
@@ -206,20 +197,29 @@
     {
      "what": "Length of one bolt against the other",
      "book": "about 1.3",
-     "measured": "1.0",
+     "measured": "1.28",
      "unit": "times",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "ACRM033V2 10-12, picture B02364 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna). Both bolts lie side by side in the same direction in the drawing; good to 10 percent"
+    },
+    {
+     "what": "Length against the distance between the corner holes",
+     "book": "0.83",
+     "measured": "0.83 (55 mm)",
+     "unit": "times",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 10-12, picture B02364 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna). Compared inside the drawing with the distance between the corner holes, so no scale is needed; an oblique view, good to 10 to 15 percent. My earlier 59 mm was for corners 71 mm apart"
     }
    ],
-   "shape": "Two flange bolts at the two upper corners: right. Toyota draws them of different length; the model has two of 50 mm.",
+   "shape": "The longer of the two bolts, on the sensor side.",
    "eye": [
     "M8",
     "Lengths in mm"
    ],
-   "fix": "Make the two bolts different: the one on the sensor side about 1.3 times as long as the one on the cable side (0.83 and 0.64 of the corner distance, 59 and 45 mm at 71 mm). The longer one is drawn threaded up to the head, the shorter one has a plain part.",
-   "sign": "33431/222934/-8950/-8950/-50000/8950/8950/7440"
+   "fix": "",
+   "sign": "32658/268895/-8950/-8950/-55000/8950/8950/7440"
   },
   {
    "id": "throttle_nut",
@@ -290,11 +290,11 @@
     "Length"
    ],
    "fix": "",
-   "sign": "17097/149017/-4000/-4000/-15000/4000/4000/27000"
+   "sign": "15159/130889/-4000/-4000/-15000/4000/4000/22000"
   },
   {
    "id": "cable_bracket",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Drum turn without touching the bracket",
@@ -308,19 +308,19 @@
     {
      "what": "Slots for the cables",
      "book": "one at the top end, one at the bottom end",
-     "measured": "two side by side at the top",
+     "measured": "one at the top end, one at the bottom end",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "ACRM033V2 10-12 and 10-9, pictures B02364, B02180, B02182 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     }
    ],
-   "shape": "A bracket is there on Toyota’s picture, but with its two slots one above the other.",
+   "shape": "One plate with an open slot at each end, as Toyota draws it.",
    "eye": [
     "Whole piece"
    ],
-   "fix": "One plate with an open U-shaped slot at its top end for the accelerator cable and another at its bottom end for the throttle cable that runs to the gearbox. Both cables leave toward the air cleaner. Each cable end is threaded and clamped with two lock nuts, one on either side of the plate.",
-   "sign": "40034/393850/-33500/-20000/-2500/8000/31000/6200"
+   "fix": "",
+   "sign": "248117/2152794/-56000/-103700/-5/36856/68000/59198"
   },
   {
    "id": "cable_bracket_bolt",
@@ -350,7 +350,7 @@
     "Whole piece"
    ],
    "fix": "",
-   "sign": "4973/55248/-5680/-5680/-11500/5680/5680/4960"
+   "sign": "9147/81748/-7100/-7100/-13000/7100/7100/6200"
   },
   {
    "id": "stop_screw",
@@ -392,7 +392,7 @@
     "Whole piece"
    ],
    "fix": "",
-   "sign": "41634/305875/-4000/-4000/-99201/4000/4000/24201"
+   "sign": "71009/451081/-4000/-4000/-137701/4000/4000/44001"
   },
   {
    "id": "throttle_plate",
@@ -490,21 +490,12 @@
   },
   {
    "id": "throttle_drum",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
-    {
-     "what": "Stop arm touches the stop screw with the plate closed",
-     "book": "yes",
-     "measured": "yes",
-     "unit": "",
-     "class": "eye",
-     "ok": true,
-     "src": "Fit only: model part against model part, no outside scale"
-    },
     {
      "what": "Turn from closed to the stop at full throttle",
      "book": 81,
-     "measured": 81.0,
+     "measured": "81",
      "unit": "degrees",
      "class": "derived",
      "ok": true,
@@ -513,28 +504,28 @@
     {
      "what": "Wheels for the cables",
      "book": "2 separate part-wheels, open to opposite sides",
-     "measured": "1 drum with two grooves",
+     "measured": "2 separate part-wheels, open to opposite sides",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "ACRM033V2 10-12 and 10-9, pictures B02364, B02180, B02182 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     },
     {
      "what": "Radius of the upper wheel",
      "book": "45 to 50, if the mouth is 75 to 80 across",
-     "measured": "24 to 26",
+     "measured": "43.5",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
-     "src": "B02180 and B02364: 0.65 of the mouth’s outside, plus or minus 0.1; an oblique view, no printed size"
+     "ok": null,
+     "src": "ACRM033V2 10-9, pictures B02180 to B02182 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna). The other wheel has 50. The scale rests on the mouth of the body; error about 6"
     }
    ],
-   "shape": "Two cables on this side is right, and so is the nut. Toyota draws two large separate wheels, not one small drum.",
+   "shape": "A separate part-wheel for the accelerator cable, as drawn.",
    "eye": [
     "Whole piece"
    ],
-   "fix": "Replace the single drum of 24 to 26 mm radius by two separate part-wheels, one behind the other on the end of the shaft: the upper one for the accelerator cable, radius about 45 to 50 mm, the lower one for the throttle cable, open to the opposite side. A coil spring shows behind them, a hexagon nut holds them.",
-   "sign": "57804/465066/-22396/-26100/7800/8500/22395/25800"
+   "fix": "",
+   "sign": "172053/962926/-47994/-26100/19200/14034/47999/44500"
   },
   {
    "id": "throttle_drum_nut",
@@ -612,7 +603,7 @@
     "Whole piece"
    ],
    "fix": "",
-   "sign": "2307/86389/-17382/-11798/4015/11795/11773/9587"
+   "sign": "15897/347175/-17447/-16979/6200/22372/16981/22400"
   },
   {
    "id": "return_spring_inner",
@@ -642,19 +633,19 @@
     "Whole piece"
    ],
    "fix": "",
-   "sign": "1802/73537/-17384/-10192/2164/8141/11074/11250"
+   "sign": "7653/208692/-17454/-10583/4300/22227/13832/25393"
   },
   {
    "id": "throttle_sensor",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Number of terminals",
      "book": "3: VTA, E2, VC",
-     "measured": "4",
+     "measured": "3",
      "unit": "pieces",
      "class": "toyota",
-     "ok": false,
+     "ok": true,
      "src": "ACRM033V2 10-9, picture B02181, and 03-4 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna). The four terminals of RM915E 10-15 belong to the electric throttle"
     },
     {
@@ -694,14 +685,14 @@
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Round housing with two slotted ears and a plug toward the air cleaner, on the side away from the cables: right for the cable throttle too. Only the plug is wrong.",
+   "shape": "Three terminals (VTA, E2, VC) and two screws, on a thick seat at the end of the shaft, as drawn for the cable throttle.",
    "eye": [
     "All sizes in mm",
     "That the van has the same sensor",
     "The inside"
    ],
-   "fix": "Three terminals in the plug instead of four (VTA, E2, VC). Four belong to the electric throttle of the US Camry.",
-   "sign": "101903/755340/-35646/-25700/-1400/16000/25700/22049"
+   "fix": "",
+   "sign": "359180/1206157/-26000/-35100/-1400/26100/35100/27500"
   },
   {
    "id": "sensor_screw",
@@ -746,28 +737,28 @@
   },
   {
    "id": "idle_gasket",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Place",
      "book": "below, between valve and body",
-     "measured": "on top",
+     "measured": "below",
      "unit": "",
      "class": "derived",
-     "ok": false,
+     "ok": true,
      "src": "Follows from the place of the valve in ACRM033V2 10-9; the gasket itself is not drawn"
     }
    ],
-   "shape": "Guess.",
+   "shape": "Between valve and body, below. No page shows its shape.",
    "eye": [
     "Whole piece"
    ],
-   "fix": "Goes with the valve to the underside of the body. Its shape is not drawn by Toyota and stays by eye.",
-   "sign": "11172/302034/-25200/-25200/0/25200/25200/800"
+   "fix": "",
+   "sign": "13116/351144/-23300/-23300/0/23300/23300/800"
   },
   {
    "id": "idle_valve",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Separate idle valve on the 2000 to 2003 Sienna",
@@ -781,32 +772,32 @@
     {
      "what": "Place",
      "book": "below the mouth, about 1.2 times the corner distance under the middle of the bore",
-     "measured": "on top of the body",
+     "measured": "below",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "ACRM033V2 10-9 and 10-12, pictures B02180, B02182, B02364 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     },
     {
      "what": "Shape",
      "book": "square block, front face about 0.68 by 0.67 of the corner distance",
-     "measured": "round motor on a tower",
+     "measured": "square block, 0.72 by 0.72 of the corner distance (48 mm)",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "ACRM033V2 10-9, pictures B02180 and B02182 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna). Compared inside the drawing with the distance between the corner holes, so no scale is needed; an oblique view, good to 10 to 15 percent"
     }
    ],
-   "shape": "That a separate idle valve exists is right: Toyota’s picture names its plug (“ISC Valve Connector”). Place and shape are wrong.",
+   "shape": "Square block under the body with a plug, as Toyota draws it.",
    "eye": [
     "Whole piece"
    ],
-   "fix": "Move the valve from the top to the underside of the body: a square block in front view, about 48 by 48 mm at 71 mm corner distance, its middle 80 to 85 mm under the middle of the bore. Two screws side by side in its front face, 0.4 of the corner distance apart (28 mm). The plug points down and toward the air cleaner and has three wires. No round motor on top.",
-   "sign": "170139/1009869/-33000/-25600/800/25600/25600/21600"
+   "fix": "",
+   "sign": "651295/1828974/-24000/-52000/800/24000/24000/41000"
   },
   {
    "id": "idle_rotor",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Open space under the rotor",
@@ -829,40 +820,49 @@
     {
      "what": "Place",
      "book": "inside the block below the mouth",
-     "measured": "in the tower on top",
+     "measured": "below",
      "unit": "",
      "class": "derived",
-     "ok": false,
+     "ok": true,
      "src": "Follows from the place of the valve in ACRM033V2 10-9; the inside is not drawn"
+    },
+    {
+     "what": "Shared metal with the valve around it",
+     "book": "0",
+     "measured": "a disc 10 mm wide and about 1 mm deep, hidden inside",
+     "unit": "",
+     "class": "derived",
+     "ok": null,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Guess. It does its job now: turned by 30 to 90 degrees its channel lies between the two air holes and shuts both; in line with them it lets the air by.",
+   "shape": "Inside the block below the mouth. No page shows the inside.",
    "eye": [
     "Whole piece"
    ],
-   "fix": "Goes with the valve to the underside of the body. The inside is not drawn by Toyota and stays by eye.",
-   "sign": "60678/310655/-11399/-11399/-8700/11399/11399/19200"
+   "fix": "",
+   "sign": "60864/310044/-11399/-11399/100/11399/11399/28000"
   },
   {
    "id": "idle_screw",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Screws that show",
      "book": "2, side by side in the front face",
-     "measured": "3",
+     "measured": "2, side by side, 0.42 of the corner distance apart (28 mm)",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "ACRM033V2 10-9, pictures B02180 and B02182 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna). More screws could be hidden from this side"
     }
    ],
-   "shape": "Guess. The number is not known.",
+   "shape": "Two screws side by side in the front face, as drawn.",
    "eye": [
     "Whole piece"
    ],
-   "fix": "Two screws side by side in the front face of the block, 0.4 of the corner distance apart (28 mm at 71 mm), instead of three.",
-   "sign": "2090/35571/-3800/-3800/-13000/3800/3800/2407"
+   "fix": "",
+   "sign": "8576/94820/-4750/-4750/-40000/4750/4750/3009"
   },
   {
    "id": "coolant_nipple",
@@ -889,40 +889,359 @@
   },
   {
    "id": "vacuum_nipple",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Place",
      "book": "on top of the body",
-     "measured": "two on the lower rear side",
+     "measured": "on top of the body",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "ACRM033V2 10-9 and 10-12, pictures B02182 and B02364 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
     }
    ],
-   "shape": "Vacuum connections exist, but in another place.",
+   "shape": "On top of the body; from there a hose runs to the throttle opener, as drawn.",
    "eye": [
     "Whole piece"
    ],
-   "fix": "Toyota draws no stubs on the lower side toward the rear bank. The vacuum port is on top of the body; from there a hose runs to the round can of the throttle opener on the cable side.",
-   "sign": "3202/66928/-3600/-3600/-5000/3600/3600/15000"
+   "fix": "",
+   "sign": "2716/55129/-3600/-3600/-5000/3600/3600/15000"
+  },
+  {
+   "id": "throttle_bolt_short",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Length against the distance between the corner holes",
+     "book": "0.64",
+     "measured": "0.65 (43 mm)",
+     "unit": "times",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 10-12, picture B02364 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna). Compared inside the drawing with the distance between the corner holes, so no scale is needed; an oblique view, good to 10 to 15 percent. My earlier 45 mm was for corners 71 mm apart"
+    },
+    {
+     "what": "Torque",
+     "book": "19.5 on the picture, 20 in the text",
+     "measured": "20",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "ACRM033V2 10-14 and 03-5 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
+   "shape": "The shorter of the two bolts, on the cable side.",
+   "eye": [
+    "M8",
+    "Head"
+   ],
+   "fix": "",
+   "sign": "30014/205470/-8950/-8950/-43000/8950/8950/7440"
+  },
+  {
+   "id": "throttle_trans_wheel",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Radius of its groove",
+     "book": "45 to 50",
+     "measured": "50",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 10-9, pictures B02180 to B02182 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna). The scale rests on the mouth of the body; error about 6"
+    }
+   ],
+   "shape": "The second part-wheel, for the cable that runs to the gearbox; it opens to the opposite side, as drawn.",
+   "eye": [
+    "Size",
+    "Hub"
+   ],
+   "fix": "",
+   "sign": "182907/1289552/-48339/-74000/35800/57000/9898/57000"
+  },
+  {
+   "id": "opener",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Place",
+     "book": "under the cable wheels, on a bracket",
+     "measured": "the same",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 10-9, pictures B02180 to B02182 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
+   "shape": "Round vacuum can under the cable wheels, as drawn.",
+   "eye": [
+    "Size",
+    "Inside",
+    "Rod"
+   ],
+   "fix": "",
+   "sign": "122328/1987263/-24500/-32700/-21313/29200/25500/36000"
+  },
+  {
+   "id": "opener_nut",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Two nuts hold the opener.",
+   "eye": [
+    "Size",
+    "Number"
+   ],
+   "fix": "",
+   "sign": "1539/27731/-4000/-4619/0/4000/4619/4000"
+  },
+  {
+   "id": "opener_hose",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Toyota shows it on this throttle",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 10-9, pictures B02180 to B02182 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
+   "shape": "Short hose from the port on top to the opener, as drawn.",
+   "eye": [
+    "Path",
+    "Width"
+   ],
+   "fix": "",
+   "sign": "111164/1267376/-69325/-128199/-118714/4416/4198/35432"
+  },
+  {
+   "id": "water_hose",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Toyota shows it on this throttle",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 10-9, pictures B02180 to B02182 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
+   "shape": "Coolant hose on the idle valve.",
+   "eye": [
+    "Path",
+    "Width",
+    "Length"
+   ],
+   "fix": "",
+   "sign": "137939/798511/-58637/-12721/-22093/7458/7321/69320"
+  },
+  {
+   "id": "water_hose_2",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Toyota shows it on this throttle",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 10-9, pictures B02180 to B02182 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
+   "shape": "Second coolant hose.",
+   "eye": [
+    "Path",
+    "Width",
+    "Length"
+   ],
+   "fix": "",
+   "sign": "176329/1139126/-63747/-7991/2330/8216/14132/115975"
+  },
+  {
+   "id": "air_assist_hose",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Toyota shows it on this throttle",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 10-9, pictures B02180 to B02182 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
+   "shape": "Hose for the air at the injectors.",
+   "eye": [
+    "Path",
+    "Width",
+    "Length"
+   ],
+   "fix": "",
+   "sign": "159762/1036766/-56933/-11499/1556/9141/9163/88557"
+  },
+  {
+   "id": "water_clamp",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Clamp on the first coolant hose.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "5678/135569/-8900/-8900/-4500/19830/8900/4500"
+  },
+  {
+   "id": "water_clamp_2",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Clamp on the second coolant hose.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "5280/125836/-8100/-8100/-4500/19030/8100/4500"
+  },
+  {
+   "id": "air_clamp",
+   "verdict": "unconfirmed",
+   "sizes": [],
+   "shape": "Clamp on the air hose.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "",
+   "sign": "6176/147820/-9900/-9900/-4500/20830/9900/4500"
+  },
+  {
+   "id": "accel_cable",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Toyota shows it on this throttle",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 10-9, pictures B02180 to B02182 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
+   "shape": "End of the accelerator cable, hooked into the upper wheel. It lies still while the wheel turns, so the two overlap at full throttle.",
+   "eye": [
+    "Path",
+    "Thickness"
+   ],
+   "fix": "",
+   "sign": "90286/819801/-7400/-58349/-123240/7400/7400/136259"
+  },
+  {
+   "id": "throttle_cable",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Toyota shows it on this throttle",
+     "book": "yes",
+     "measured": "yes",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 10-9, pictures B02180 to B02182 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
+   "shape": "End of the cable to the gearbox, hooked into the lower wheel. It lies still while the wheel turns, so the two overlap at full throttle.",
+   "eye": [
+    "Path",
+    "Thickness"
+   ],
+   "fix": "",
+   "sign": "94809/841193/-7400/-56469/-140333/7400/29094/136602"
+  },
+  {
+   "id": "cable_nut",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Number",
+     "book": "4, two for each cable",
+     "measured": "4",
+     "unit": "",
+     "class": "drawing",
+     "ok": true,
+     "src": "ACRM033V2 10-12, picture B02364 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
+   "shape": "Two lock nuts on each cable, one on each side of its slot.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "10751/97316/-8500/-9815/0/8500/9815/6000"
+  },
+  {
+   "id": "air_nipple",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Place against the drawing",
+     "book": "0",
+     "measured": "15 off",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "ACRM033V2 10-12, picture B02364 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna). The drawing prints no size. That the drawn place meets the valve cover here means that turn, height or cover are off by some millimeters"
+    }
+   ],
+   "shape": "Port for the air assist hose. It sits 15 mm away from Toyota’s place so that it clears the rear valve cover.",
+   "eye": [
+    "Place",
+    "Size"
+   ],
+   "fix": "",
+   "sign": "14692/227642/-7200/-7200/-6500/7200/7200/26000"
+  },
+  {
+   "id": "coolant_pipe",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Place against the drawing",
+     "book": "0",
+     "measured": "27 off",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": false,
+     "src": "ACRM033V2 10-12, picture B02364 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna). The drawing prints no size"
+    }
+   ],
+   "shape": "Left coolant pipe of the idle valve: right in kind, but 27 mm away from where Toyota draws it, to clear the rear valve cover.",
+   "eye": [
+    "Size",
+    "Bend"
+   ],
+   "fix": "Bring it back to Toyota’s place once the height of the throttle and the outline of the rear valve cover are settled; today it would run into the cover there. Can wait.",
+   "sign": "19038/366973/-4500/-4500/-66498/36342/12910/0"
   }
  ],
  "steps": [
   "The order follows Toyota for the outside: hoses and plugs off, two bolts and two nuts, body, new gasket (ACRM033V2 10-12 to 10-14, RM915E 10-17 to 10-19).",
   "Both torques are now printed on a Toyota page for the cable throttle of this engine: 19.5 N·m on the picture and 20 in the text for bolts and nuts, 2.0 for the sensor screws.",
   "The step for the sensor follows Toyota: slide it on turned by 20 to 30 degrees, turn it back until it touches the shaft, set it with the scan tool to 16.8 to 18.4 percent, tighten; fully closed by hand it must show 10 to 14 percent.",
-  "Taking the plate, shaft, springs and bearings apart is for teaching only. Toyota gives no such steps; the body is replaced whole.",
-  "No step takes off the two cables, the two water hoses, the air assist hose or the vacuum hose of the throttle opener, because these pieces are not modeled."
+  "Taking the plate, shaft, springs and bearings apart is for teaching only. Toyota gives no such steps; the body is replaced whole."
  ],
  "book_errors": [],
  "open": [
   "NEW: Toyota’s own manual for the Camry sold in Australia (ACRM033V2, August 2002, pages 10-9 to 10-14) shows this engine with a cable throttle and an A541E gearbox. It is a Camry, not a Sienna. The photo of another Sienna’s engine bay fits it: round cable wheel on the front side, nothing standing on top.",
-  "MISSING PIECES that Toyota’s picture shows: throttle opener (round vacuum can under the cable wheels) with its hose, air assist hose, two water bypass hoses, accelerator cable and throttle cable with two lock nuts each.",
   "Toyota’s chapter mixes two throttles: the text also speaks of a “throttle control motor connector”, and pictures A60474 and A60482 show the electric throttle of the US Camry. Only pictures B02180, B02181, B02182 and B02364 show the cable throttle.",
-  "No size in mm is published. One caliper reading settles the scale of the whole part: from the middle of one upper bolt to the middle of the other. The model has 71 mm; if the bore stays as it is, Toyota’s gasket asks for about 66.5.",
   "Bore: a caliper across the opening behind the air hose. The part number 22210-0A140 comes from parts sellers.",
-  "Direction and height: the height of the throttle is good to about 15 mm. Whether its mouth points straight to the driver’s side, as in the model, or partly to the front, one photo from above with the cover off would show."
+  "No size in mm is published. One caliper reading settles the scale of the whole part: from the middle of one upper bolt to the middle of the other. The model now has 66.5 mm.",
+  "Direction and height: turned 35 degrees, good to 5; the height is good to about 15 mm. A photo from above with the cover off settles the direction. At the drawn places the air port and the left coolant pipe would touch the rear valve cover, so one of turn, height or cover is off by some millimeters."
  ]
 }

@@ -179,14 +179,42 @@
      "class": "drawing",
      "ok": true,
      "src": "RM915E 14-141, picture A62387 (from the belt end); scale from the three pulley centers, checked with the 156.8 mm rim of the crankshaft pulley, whose size comes from the listed rib spacing of 3.56 mm on NCF209E EG-53"
+    },
+    {
+     "what": "Nut under the level tab: across the flats; height with its flange",
+     "book": "17; 13",
+     "measured": "17; 13",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-141, picture A62387 (from the belt end), 0.31 mm to a dot; error about 3"
+    },
+    {
+     "what": "Nut, beside the pivot bolt",
+     "book": "22.5",
+     "measured": "22.9",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-141, picture A62387 (from the belt end), 0.31 mm to a dot; error about 3"
+    },
+    {
+     "what": "The stay of the engine mount (stay No. 2) is bolted to it",
+     "book": "yes",
+     "measured": "nut and hole are there; the stay itself is not modeled",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 14-156 step 13, 14-172 step 134 and the picture on 14-141"
     }
    ],
-   "shape": "Outline, S-curve, fold, hanging bolt and holes follow Toyota’s view from the belt end. Between the stud and the alternator it is stretched by 6 mm, because the alternator stands further out.",
+   "shape": "Outline, S-curve, level tab with the nut under it, hanging bolt and holes follow Toyota’s view from the belt end. Between the stud and the alternator it is stretched by 6 mm, because the alternator stands further out. The stay of the engine mount bolts to this tab.",
    "eye": [
-    "Width and thickness"
+    "Width and thickness",
+    "Thread of the nut, M12 after its size"
    ],
    "fix": "",
-   "sign": "231097/1450524/81722/131057/464000/221250/190802/494200"
+   "sign": "240647/1519212/81722/131057/464000/221250/190802/496700"
   },
   {
    "id": "br_gen_2_nut",
@@ -1515,7 +1543,7 @@
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "An estimate from end to end. No page on hand draws this bracket. Toyota’s tables name it three times: it is bolted to the block, bracket No. 2 of the alternator is bolted to it, and so is stay No. 2 of the engine mount. The model has nothing for the stay.",
+   "shape": "An estimate from end to end. No page on hand draws this bracket. Toyota’s tables name it: it is bolted to the block, and bracket No. 2 of the alternator is bolted to it. The table on 03-18 also bolts stay No. 2 to it, but three pictures show that stay at the alternator bracket, so there is no hole for it here.",
    "eye": [
     "Whole piece"
    ],

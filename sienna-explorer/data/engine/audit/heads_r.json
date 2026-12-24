@@ -4,7 +4,7 @@
  "pieces": [
   {
    "id": "head",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Bores of the valve lifters",
@@ -216,30 +216,30 @@
     {
      "what": "Oil space against the outside",
      "book": "closed",
-     "measured": "open in three places: the two leaning oil drains, each 7 mm wide and 12 mm high, on the exhaust side; a slit 16 mm long and 3 mm high toward the V",
+     "measured": "closed",
      "unit": "",
      "class": "derived",
-     "ok": false,
-     "src": "Whole engine as a grid of 1.25 mm, flooded from the outside; then measured on the piece itself"
+     "ok": true,
+     "src": "Own test, apart from the modeler’s: the whole engine with all its pieces as a grid of 1 mm, the crankcase again at 0.7 mm and both heads with covers at 0.5 mm, then a ball is sent through. From 1.2 mm up the ball stays inside. Below that only the gap of about 0.2 mm is left that gaskets and seals are drawn clear of their faces"
     },
     {
-     "what": "Oil drain beside exhaust stud 1: lean; width; least wall apart from the opening",
+     "what": "Three oil drains, from the timing belt to the gearbox: largest ball that falls through to the pan",
      "book": "not published",
-     "measured": "3.2 over 127; 19.6 all the way; 3.4",
+     "measured": "10; 12; 12",
      "unit": "mm",
      "class": "derived",
      "ok": null,
-     "src": "Fit only: model part against model part, no outside scale"
+     "src": "Own test, apart from the modeler’s: the whole engine with all its pieces as a grid of 1 mm, the crankcase again at 0.7 mm and both heads with covers at 0.5 mm, then a ball is sent through. Bores 15.2, 19.6 and 19.6 mm wide; thinnest wall 3.9, 4.1 and 3.5 mm"
     }
    ],
-   "shape": "Lifter bores, bearings, bolt holes, outline and the lug for the lifting hook follow Toyota’s views. The exhaust ports and studs have moved closer together and now agree with three Toyota pictures; every stud has metal all round, and the oil drain turned aside for stud 1 is open all the way. Three openings let oil out of the finished engine. They are older than this change and were missed at the earlier inspections.",
+   "shape": "Lifter bores, bearings, bolt holes, outline and the lug for the lifting hook follow Toyota’s views. The exhaust ports and studs agree with three Toyota pictures; every stud has metal all round. The three openings that let oil out are closed, and all three oil drains still drain.",
    "eye": [
     "The passages inside",
     "Height of the walls",
     "The oil way up from the block"
    ],
-   "fix": "Close three openings. First and second: the two oil drains that lean outward (y 270 and y 186) break through the outer wall on the exhaust side, 48 to 61 mm under the joint with the cover, 7 mm wide and 12 mm high each; oil would run onto the hot manifold. Give them a wall of their own, at least 3 mm; between the drain and the face of the manifold there are 12 mm of room. Third: a slit toward the V, y 18 to 34, 40 to 43 mm under the joint with the cover, up to 3 mm high, where the pocket for the end of the intake manifold cuts into the space of the timing control gear.",
-   "sign": "39292015/95872543/-110355/-60722/222490/101909/423006/346510"
+   "fix": "",
+   "sign": "39389366/95837924/-110355/-60722/222489/101909/423006/346510"
   },
   {
    "id": "head_gasket",

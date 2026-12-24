@@ -228,7 +228,7 @@
     "Ear hole sizes"
    ],
    "fix": "",
-   "sign": "2023723/8883093/-94732/-83514/47999/76928/67035/114900"
+   "sign": "2022650/8881659/-94732/-83514/47999/76928/67035/114900"
   },
   {
    "id": "alt_stud",
@@ -267,7 +267,7 @@
     "Thread and length"
    ],
    "fix": "",
-   "sign": "6779/82354/-2506/-2505/-12504/2505/2506/28500"
+   "sign": "7158/88561/-2505/-2505/-12503/2505/2502/30101"
   },
   {
    "id": "alt_bearing_front",
@@ -301,25 +301,25 @@
   },
   {
    "id": "alt_retainer",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Outline",
      "book": "nearly full plate with eight sides, the screws inside it, about 53 across; hole about 34",
-     "measured": "ring with four ears, 49 across; hole 34.4",
+     "measured": "nearly full plate, 54.4 by 53, the screws inside it; hole 34",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "ACRM033V2 19-50, picture P14225, seen square from inside; scale: the two mounting ears, 158.5 mm apart as on the model; good to 4 percent (Camry for Australia, 2002; chapter “2AZ-FE (RHD) and 1MZ-FE”; not a Sienna)"
     }
    ],
-   "shape": "A plate held by four screws over the front bearing: right in kind. Toyota does draw it (ACRM033V2 19-50); its outline is not a ring with ears.",
+   "shape": "Nearly full plate with cut corners, four cross-head screws inside the outline, as drawn.",
    "eye": [
     "Thickness",
     "Size, as long as the type is open"
    ],
-   "fix": "One nearly full plate instead of a ring with four ears: square with cut corners (eight sides), about 53 mm across the flats, round hole of about 34 mm, the four screws inside the outline on a square of about 37.5 mm. Small extra holes and notches as on picture P14225.",
-   "sign": "14201/276456/-24496/-24496/99700/24496/24496/100900"
+   "fix": "",
+   "sign": "17163/329525/-26893/-27485/99696/26094/26892/100904"
   },
   {
    "id": "alt_retainer_screw",
@@ -427,7 +427,7 @@
     "The grooves for the two leads"
    ],
    "fix": "",
-   "sign": "334967/1117072/-16800/-16800/-12500/16800/16800/151000"
+   "sign": "336447/1120889/-16800/-16800/-12500/16800/16800/151000"
   },
   {
    "id": "alt_pole",
@@ -595,24 +595,24 @@
   },
   {
    "id": "alt_wave",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Shape",
      "book": "square with round corners, inside and outside",
-     "measured": "round ring",
+     "measured": "square with round corners, inside and outside, 28 mm",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "RM917E 19-7 (A59147) and ACRM033V2 19-43 and 19-52 (S06782, P00427): three Toyota pictures agree"
     }
    ],
-   "shape": "Thin washer between rotor and rear half: right in kind.",
+   "shape": "Thin square ring with round corners, as in three Toyota pictures.",
    "eye": [
     "Size, waves"
    ],
-   "fix": "A thin square ring with well rounded corners, the hole square with round corners too, instead of a round one. Three Toyota pictures show it so.",
-   "sign": "1289/72136/-16800/-16800/-461/16800/16800/461"
+   "fix": "",
+   "sign": "1832/98819/-14200/-14200/-200/14200/14200/930"
   },
   {
    "id": "alt_frame_rear",
@@ -646,7 +646,7 @@
      "src": "Fit only: model part against model part, no outside scale"
     },
     {
-     "what": "Plate beside the body: length of its straight outer face",
+     "what": "Cord clip beside the body: length of its straight outer face",
      "book": "25.6 +/-1",
      "measured": "about 25.5",
      "unit": "mm",
@@ -655,7 +655,7 @@
      "src": "RM915E 14-141, picture A62387, a square-on front view. The page prints no size; scale and lean (0.310 mm per dot, 15.8 degrees) come from the crank center and four holes in the front of the block, good to about 2 %"
     },
     {
-     "what": "Plate beside the body: length along the shaft",
+     "what": "Cord clip beside the body: length along the shaft",
      "book": "",
      "measured": "44",
      "unit": "mm",
@@ -673,12 +673,12 @@
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Body, ear and the plate beside the body follow the front view RM915E 14-141.",
+   "shape": "Body and ear follow the front view RM915E 14-141. The plate beside the body is the cord clip, now its own piece.",
    "eye": [
     "Windows, posts, wall thickness"
    ],
    "fix": "",
-   "sign": "1250974/6410954/-94451/-66995/-10136/67058/72862/69012"
+   "sign": "1168719/6127221/-94462/-67029/-10042/67036/67068/48001"
   },
   {
    "id": "alt_bush",
@@ -733,24 +733,24 @@
   },
   {
    "id": "alt_seal",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Shape",
      "book": "ring with a straight, stepped tab on one side; hole 0.65 of the outside",
-     "measured": "round disc with two notches; hole 0.40 of the outside",
+     "measured": "ring with a straight, stepped tab; hole 24 of 38 mm, 0.63",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "ACRM033V2 19-43 and 19-53, pictures S06782 and P00428 (Camry for Australia, 2002; chapter “2AZ-FE (RHD) and 1MZ-FE”; not a Sienna). The only Toyota pictures of this plate; compared inside the drawing, good to 0.05"
     }
    ],
-   "shape": "Lies behind the rear bearing, where Toyota puts it. Now that Toyota’s picture is known, the shape is seen to be different.",
+   "shape": "Ring behind the rear bearing with a stepped tab on one side, as drawn.",
    "eye": [
     "Size in mm"
    ],
-   "fix": "A ring, about 38 mm outside with a hole of about 24 to 25, and on one side a straight tab with a step, as on pictures S06782 and P00428, instead of a 40 mm disc with a 16 mm hole and two notches.",
-   "sign": "9229/218716/-20000/-20000/0/20000/20000/900"
+   "fix": "",
+   "sign": "7216/176427/-24056/-18999/16300/18999/18999/17200"
   },
   {
    "id": "alt_lead_boot",
@@ -1232,28 +1232,28 @@
     "Openings"
    ],
    "fix": "Every Toyota view from behind draws the cover flush with the rear half; the step from 134 to 120 mm in the model is wrong in any case. Two solutions agree with Toyota. A: keep the body of 134 mm and make the cover 126 to 134 mm wide; it then touches the hose elbow of the compressor, where only 1.6 mm are free. B: the smaller unit that both opened-up Toyota pages show: body 122 (+/-4), cover 116 (+/-4), about 33 to 38 mm deep, pulley about 65 instead of 59, ears and bolt distance unchanged; it clears the elbow. Which one the van has is not known: measure pulley (59 or 65) and body (120 or 134) on the van with a caliper. Until then leave it.",
-   "sign": "258047/4481561/-60069/-59658/-19600/60222/59440/16800"
+   "sign": "258648/4493738/-60069/-59658/-19600/60222/59440/16800"
   },
   {
    "id": "alt_plate_terminal",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Shape",
      "book": "strip with a hole at each end and a step in the middle; one end round, one squarish",
-     "measured": "flat strip",
+     "measured": "strip with a step in the middle; one end round, one squarish",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "ACRM033V2 19-43 and 19-45, pictures S06782 and P14233 (Camry for Australia, 2002; chapter “2AZ-FE (RHD) and 1MZ-FE”; not a Sienna)"
     }
    ],
-   "shape": "A strip under the cover bolt: right in kind and place.",
+   "shape": "Stepped strip with a hole at each end, as drawn.",
    "eye": [
     "Size"
    ],
-   "fix": "Give the strip a step (two bends) between its two holes; one end round, the other squarish. Toyota draws it on ACRM033V2 19-43 and 19-45.",
-   "sign": "2164/48489/-26859/-40715/-8000/-9048/-18556/-6900"
+   "fix": "",
+   "sign": "2392/54402/-26859/-40715/-8000/-8352/-18047/-5700"
   },
   {
    "id": "alt_cover_nut",
@@ -1410,6 +1410,99 @@
    ],
    "fix": "",
    "sign": "3364/45759/-5000/-5774/0/5000/5774/5400"
+  },
+  {
+   "id": "alt_cover_in",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Named by Toyota",
+     "book": "bearing cover, inside",
+     "measured": "there",
+     "unit": "",
+     "class": "toyota",
+     "ok": true,
+     "src": "ACRM033V2 19-43, 19-50 and 19-53, pictures S06782, P14225 and P00428 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna)"
+    }
+   ],
+   "shape": "Cover on the inner side of the rear bearing.",
+   "eye": [
+    "Size: 27 mm across"
+   ],
+   "fix": "",
+   "sign": "3089/87355/-13500/-13500/0/13500/13500/800"
+  },
+  {
+   "id": "alt_cover_out",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Across",
+     "book": "about 24",
+     "measured": "21.6",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "ACRM033V2 19-43, 19-50 and 19-53, pictures S06782, P14225 and P00428 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna); compared with the seal beside it. Kept smaller so that it clears the wave washer"
+    }
+   ],
+   "shape": "Cover on the outer side of the rear bearing.",
+   "eye": [
+    "Thickness"
+   ],
+   "fix": "",
+   "sign": "2086/72880/-10800/-10800/-3800/10800/10800/0"
+  },
+  {
+   "id": "alt_cord_clip",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Direction",
+     "book": "two Toyota pictures differ",
+     "measured": "as on RM915E 14-141",
+     "unit": "",
+     "class": "drawing",
+     "ok": null,
+     "src": "RM915E 14-141 (A62387), the unit on the engine; ACRM033V2 19-52 shows it the other way on another unit"
+    },
+    {
+     "what": "Torque of its nut",
+     "book": "5.4",
+     "measured": "5.4",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM917E 19-11; ACRM033V2 19-52"
+    }
+   ],
+   "shape": "Clip for the wire under one of the rear nuts. My earlier note took it for part of the casting; that was wrong.",
+   "eye": [
+    "Size"
+   ],
+   "fix": "",
+   "sign": "5063/81213/35361/39527/22800/56659/72558/24400"
+  },
+  {
+   "id": "alt_wire_clamp",
+   "verdict": "fix",
+   "sizes": [
+    {
+     "what": "Shared metal with a rear stud nut",
+     "book": "0",
+     "measured": "15",
+     "unit": "mm³",
+     "class": "derived",
+     "ok": false,
+     "src": "Fit only: model part against model part, no outside scale"
+    }
+   ],
+   "shape": "Plastic clamp for the wire, named by Toyota. It cuts slightly into one stud nut.",
+   "eye": [
+    "Whole piece"
+   ],
+   "fix": "Move it 1 to 2 mm away from the stud nut that it now cuts into. Can wait: not visible from outside.",
+   "sign": "13888/121747/36812/48462/8200/54188/65538/26000"
   }
  ],
  "steps": [
@@ -1420,7 +1513,6 @@
  "open": [
   "THE TYPE. Toyota shows three different alternators for this engine. 1: on the engine (RM915E 14-141) a body of about 134 mm with a 59 mm pulley. 2: opened up, US Camry (RM917E 19-7), a body of about 120 mm with a 65 mm pulley. 3: Australian Camry (ACRM033V2 19-43), a body of about 122 mm, a cover with a flat top, a rotor coil of 2.1 to 2.5 instead of 2.7 to 3.1 ohm. The outside of the model follows the first, the inside the second. The Australian manual reprints the picture of the first one too (14-127). None of them is proven for the Sienna.",
   "A caliper settles it: pulley 59 or 65 mm, body 120 or 134 mm. A photo of the cover from behind shows whether its top is flat.",
-  "MISSING PIECES that Toyota names: two covers at the rear bearing (inside and outside), a cord clip under one of the rear nuts (5.4 N·m) and a plastic wire clamp.",
   "Two listed belts put the shaft about 308.6 mm from the crankshaft, the picture 302.6. With a 65 mm pulley the same belt would bring the shaft nearer to the picture.",
   "Pivot bolt: 56 N·m on 14-136 and 19-44, 58 on 14-127 and in the table 03-31. Both are Toyota’s; RM915E 14-141 says 58."
  ]

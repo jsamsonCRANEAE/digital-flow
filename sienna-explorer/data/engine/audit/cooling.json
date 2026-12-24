@@ -607,14 +607,14 @@
      "src": "RM915E 16-35 (picture A51994), the thermostat seat seen square on. Scale: from the three studs of the water inlet; the studs themselves lie within 0.2 mm. Error about 1"
     }
    ],
-   "shape": "Flange with three ears as on the seat it covers; cup, bend and socket look like RM915E 14-155 and NCF209E EG-60.",
+   "shape": "Flange with three ears as on the seat it covers; cup, bend and socket look like RM915E 14-155 and NCF209E EG-60. The socket moved up 8 mm with the pipe.",
    "eye": [
     "Bend",
     "Wall",
     "Length of the socket"
    ],
    "fix": "",
-   "sign": "711862/3165734/-59652/-51991/-7/44462/36362/82145"
+   "sign": "707245/3141482/-61005/-42801/-8/44449/36350/82138"
   },
   {
    "id": "inlet_part",
@@ -684,15 +684,6 @@
    "verdict": "unconfirmed",
    "sizes": [
     {
-     "what": "Length",
-     "book": "127 to 157",
-     "measured": 157,
-     "unit": "mm",
-     "class": "drawing",
-     "ok": true,
-     "src": "RM915E 14-155 (picture A62389), a slanted view. Scale: from the width of the pipe, taken as 30 mm, which is not published. Error about 6"
-    },
-    {
      "what": "Width of the pipe",
      "book": "28 to 38",
      "measured": 30.0,
@@ -700,15 +691,6 @@
      "class": "drawing",
      "ok": null,
      "src": "NCF209E EG-60 gives 28, RM915E 14-155 against the gasket ring 38. Both slanted views. A caliper on the hose end settles it"
-    },
-    {
-     "what": "Lower hole over the middle of the pipe",
-     "book": 34,
-     "measured": "about 30",
-     "unit": "mm",
-     "class": "drawing",
-     "ok": true,
-     "src": "RM915E 14-155 (picture A62389), a slanted view. Scale: from the width of the pipe, taken as 30 mm, which is not published. Error about 6"
     },
     {
      "what": "Bracket stands square on the pipe",
@@ -722,20 +704,39 @@
     {
      "what": "Upper hole: in front of the socket; over the middle of the pipe",
      "book": "55 to 71; 34 to 49",
-     "measured": "68; 40",
+     "measured": "52; 30",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-60, a slanted view. Angle from six parts of the engine whose places are known, scale from the pipe itself. Error about 12"
+     "src": "NCF209E EG-60, a slanted view. Angle from six parts of the engine whose places are known, scale from the pipe itself. Error about 12. Both 3 to 4 mm below the range, inside the error"
+    },
+    {
+     "what": "Length outside the socket",
+     "book": "about 155 to 160 on one picture, about 120 on the other",
+     "measured": "155",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "NCF209E EG-60 and RM915E 14-155 (picture A62389), two slanted views that do not agree. A tape measure on the van settles it"
+    },
+    {
+     "what": "Slope down toward the front of the van, engine upright",
+     "book": "17 +/-4",
+     "measured": "14.0",
+     "unit": "degrees",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-60: the pipe is drawn at 44.6 degrees in the picture, the model’s would show at 41.7"
     }
    ],
-   "shape": "Straight pipe with beads and a bracket with two holes, on the side and at the angle that Toyota draws.",
+   "shape": "Straight pipe with beads and a bracket with two holes, on the side that Toyota draws. It now lies higher and flatter, so that the gearbox can slide off below it. The slope and the bracket still fit Toyota’s picture within its error; the height itself is on no page.",
    "eye": [
+    "How high the pipe lies",
     "Thickness of the pipe wall",
     "Folded edge of the bracket"
    ],
    "fix": "",
-   "sign": "272565/3202107/-17200/-51744/0/17200/17200/156000"
+   "sign": "287274/3449376/-17200/-42146/0/17200/17200/174000"
   },
   {
    "id": "inlet_pipe_oring",
@@ -781,7 +782,7 @@
      "src": "RM915E 16-35 and 03-22"
     }
    ],
-   "shape": "Holds the bracket to the front cylinder head, as Toyota says. Bracket and bolt fit NCF209E EG-60, and the lug on the head stands where that picture shows it, within its error. Full thread in the lug.",
+   "shape": "Holds the bracket to the front cylinder head, as Toyota says. Full thread in the lug. The lug stands where NCF209E EG-60 shows it, within its error.",
    "eye": [
     "Length",
     "Hexagon",
@@ -815,20 +816,20 @@
     {
      "what": "End of the hose neck, in front of the filler neck",
      "book": "85 to 120",
-     "measured": "68",
+     "measured": "83",
      "unit": "mm",
      "class": "drawing",
-     "ok": null,
-     "src": "RM915E 14-154 (picture A60469) and 14-203 (picture P20049), two slanted views. Scale: from the bolt holes, whose places come from RM917E 14-43. Error about 20, so 68 is just possible. The model now follows the engine bay photo, where the hose begins about 40 mm in front of the filler neck and hides the end of the neck"
+     "ok": true,
+     "src": "RM915E 14-154 (picture A60469) and 14-203 (picture P20049), two slanted views. Scale: from the bolt holes, whose places come from RM917E 14-43. Error about 20"
     },
     {
      "what": "Narrowest way from each head to the radiator hose",
      "book": "not published",
-     "measured": "15.9",
+     "measured": "19 from the front head, 12 from the rear head",
      "unit": "mm",
      "class": "derived",
      "ok": null,
-     "src": "A ball of this size passes, tried on the model as a grid of 0.8 mm"
+     "src": "A ball of this size passes, tried on the model as a grid of 1 mm"
     },
     {
      "what": "Tight to the outside",
@@ -837,10 +838,19 @@
      "unit": "",
      "class": "derived",
      "ok": true,
-     "src": "Tried on the model as a grid of 0.8 mm"
+     "src": "Tried on the model as a grid of 1 mm, hose ends closed"
+    },
+    {
+     "what": "Height of the front bolt’s seat over the crank center",
+     "book": "310 to 316 by one picture, 302 by the other (+/-10)",
+     "measured": "298.3",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": null,
+     "src": "RM915E 14-203 (picture P20049) and 14-154 (picture A60469), cameras worked out from the bolt places. The first misses Toyota’s own holes by 2 to 6 mm, so this is a hint, no proof. No page prints the height"
     }
    ],
-   "shape": "The two pads, their openings and the four bolt places are right and did not change. The coolant of both heads reaches the radiator hose and the bypass, and nothing leaks out. The hose neck is now 22 mm shorter, after the engine bay photo; that is 17 mm below what Toyota’s two slanted views of the 2002 Camry give, but inside their error. The photo shows only the hose, not the end of the neck.",
+   "shape": "The two pads, their openings and the four bolt places are right. The coolant of both heads reaches the radiator hose and the bypass, and nothing leaks out. Filler neck and hose neck now stand where the photo of another Sienna and Toyota’s picture on 14-203 meet. One picture would put the front bolt’s seat about 10 mm higher, the other does not; that stays open.",
    "eye": [
     "Height of the filler neck",
     "Exact end of the hose neck",
@@ -849,7 +859,7 @@
     "What post and tab hold"
    ],
    "fix": "",
-   "sign": "1552173/7872562/-74624/-37725/-61205/104138/42503/114001"
+   "sign": "1793662/9020352/-102871/-37725/-61221/104161/42509/157142"
   },
   {
    "id": "bypass_pipe",
@@ -1061,14 +1071,24 @@
   {
    "id": "radiator_cap",
    "verdict": "unconfirmed",
-   "sizes": [],
+   "sizes": [
+    {
+     "what": "Place against the photo",
+     "book": "0",
+     "measured": "within a few",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "Engine bay photo of another Sienna with this engine. The cap was placed after this photo"
+    }
+   ],
    "shape": "Round cap with two ears on the filler neck, as in the picture and in the engine bay photo.",
    "eye": [
     "Size",
     "Inside"
    ],
    "fix": "",
-   "sign": "88594/1397082/-36500/-25600/-21200/36500/25600/6200"
+   "sign": "48848/939398/-29930/-20992/-17384/29930/20992/5084"
   }
  ],
  "steps": [

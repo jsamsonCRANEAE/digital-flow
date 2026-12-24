@@ -881,31 +881,32 @@
      "src": "Fit only: model part against model part, no outside scale"
     },
     {
-     "what": "Least air to the alternator over its whole swing",
+     "what": "Air to the front exhaust manifold; to the alternator as it stands",
      "book": "clear",
-     "measured": "3.8",
+     "measured": "5.8; 6.5",
      "unit": "mm",
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
     },
     {
-     "what": "Air to the heat shield of the exhaust",
-     "book": "clear",
-     "measured": "4.0",
+     "what": "Run past the corner of the front manifold, against the photo",
+     "book": "0",
+     "measured": "4 to 5 further to the timing belt side",
      "unit": "mm",
-     "class": "derived",
+     "class": "drawing",
      "ok": true,
-     "src": "Fit only: model part against model part, no outside scale"
+     "src": "Engine bay photo of another Sienna with this engine, laid on the nuts of the front manifold. Error about 8"
     }
    ],
-   "shape": "Foot in the block and bracket are where they were; the upper end now leans 24 mm further forward, after the engine bay photo. Foot and top end lie close to Toyota’s section. In between, the drawn tube follows the block and head; the model’s runs straighter, further out. The van’s own tube is not shown on any page.",
+   "shape": "Foot in the block and bracket are where they were. The upper end stands at the yellow loop of the engine bay photo, and as in that photo the tube goes under the left edge of the front manifold. The photo is of another Sienna; the tube of the owner’s van is not shown on any page.",
    "eye": [
-    "Run of the tube",
-    "Bracket"
+    "Run of the tube between manifold and alternator",
+    "Bracket",
+    "The clip near the top that the photo shows is not modeled"
    ],
    "fix": "",
-   "sign": "110919/2161268/-299554/275500/-51357/-108009/343140/254138"
+   "sign": "109138/2130970/-297154/275500/-51357/-108009/343311/245438"
   },
   {
    "id": "guide_oring",
@@ -983,28 +984,19 @@
     {
      "what": "Handle against the photo, seen from the round places of the engine cover",
      "book": "0",
-     "measured": "about 6",
+     "measured": "about 5",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "Engine bay photo of another Sienna of this kind. The handle was placed after this photo"
-    },
-    {
-     "what": "Air to the engine cover on the way out",
-     "book": "clear",
-     "measured": "4.2",
-     "unit": "mm",
-     "class": "derived",
-     "ok": true,
-     "src": "Fit only: model part against model part, no outside scale"
+     "src": "Engine bay photo of another Sienna of this kind, new camera. The handle was placed after this photo"
     }
    ],
-   "shape": "Yellow loop as in the engine bay photo. The tip ends where Toyota’s section shows it, within about 12 mm, and did not change. Both marks stand 11 mm higher than before: at the full mark the pans now hold 4.4 liters, at the low mark 3.5. Toyota prints 4.5 liters for a refill without a new filter. The stick comes out freely past the new engine cover.",
+   "shape": "Yellow loop where the engine bay photo of another Sienna shows it. The tip ends where Toyota’s section shows it, within about 12 mm. At the full mark the pans hold 4.4 liters, at the low mark 3.5; Toyota prints 4.5 liters for a refill without a new filter.",
    "eye": [
     "Places of the marks"
    ],
    "fix": "",
-   "sign": "82962/901140/-316570/304515/-165717/-21169/351034/299937"
+   "sign": "82642/894689/-314170/304517/-165717/-21169/344034/291237"
   }
  ],
  "steps": [

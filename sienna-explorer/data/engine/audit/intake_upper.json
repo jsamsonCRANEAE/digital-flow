@@ -103,10 +103,28 @@
      "unit": "",
      "class": "derived",
      "ok": true,
-     "src": "Tried on the model as a grid of 1.2 mm"
+     "src": "Tried on the model with the turned flange as a grid of 0.8 mm; throttle bore, hose ports and lower joint closed; a ball of 2 mm finds no way out"
+    },
+    {
+     "what": "Throttle flange turned toward the front",
+     "book": "35 to 40; 28 to 39; 35 to 40",
+     "measured": "35",
+     "unit": "degrees",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-63 (2002 Camry); ACRM033V2 10-12, picture B02364 (Camry for Australia, 2002); engine bay photo of another Sienna. Good to about 5"
+    },
+    {
+     "what": "Holes for the throttle, from corner to corner",
+     "book": "the same as the throttle",
+     "measured": "66.5, and bolts and studs stand in their threads",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "A ribbed box at the back with two chambers, six curved runners to the front, throttle at the transmission end, flap valve at the timing belt end and a wavy lower flange with two posts: all as in Toyota’s picture (NCF209E EG-63). On the 2002 Camry only the half toward the timing belt has ribs, and the throttle flange is turned about 35 to 40 degrees toward the front. In this kind of van only the runners can be seen in the photo, so that is a difference, not a proven fault.",
+   "shape": "A ribbed box at the back with two chambers, six curved runners to the front, throttle at the transmission end, flap valve at the timing belt end and a wavy lower flange with two posts: all as in Toyota’s picture (NCF209E EG-63). The throttle flange is now turned 35 degrees toward the front. On the 2002 Camry only the half toward the timing belt has ribs; in this kind of van only the runners can be seen in the photo, so that is a difference, not a proven fault.",
    "eye": [
     "Size of the box",
     "How far back it sits",
@@ -116,7 +134,7 @@
     "The four lugs inside the open end that take the studs of the flap valve: no picture shows the plenum without the plate"
    ],
    "fix": "",
-   "sign": "13791531/59505135/-238055/-174513/-97998/72002/177153/40461"
+   "sign": "14458580/62164896/-238136/-259700/-97998/72000/177435/43004"
   },
   {
    "id": "plenum_gasket",

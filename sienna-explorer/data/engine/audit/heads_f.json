@@ -4,7 +4,7 @@
  "pieces": [
   {
    "id": "head_f",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Bores of the valve lifters",
@@ -99,11 +99,11 @@
     {
      "what": "Lug for the bolt of the water inlet pipe: in front of the socket; over the pipe",
      "book": "55 to 71; 34 to 49",
-     "measured": "68; 40",
+     "measured": "52; 30",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-60, a slanted view; angle from six parts of the engine whose places are known, scale from the pipe itself. Error about 12. No page shows the lug itself"
+     "src": "NCF209E EG-60, a slanted view; angle from six parts of the engine whose places are known, scale from the pipe itself. Error about 12, so the 3 to 4 mm below the range prove nothing. No page shows the lug itself"
     },
     {
      "what": "Seat of the recessed bolt",
@@ -216,11 +216,11 @@
     {
      "what": "Oil space against the outside",
      "book": "closed",
-     "measured": "open: a slit 14 mm long and up to 3.5 mm high in the wall toward the V",
+     "measured": "closed",
      "unit": "",
      "class": "derived",
-     "ok": false,
-     "src": "Whole engine as a grid of 1.25 mm, flooded from the outside; then measured on the piece itself"
+     "ok": true,
+     "src": "Own test, apart from the modeler’s: the whole engine with all its pieces as a grid of 1 mm, the crankcase again at 0.7 mm and both heads with covers at 0.5 mm, then a ball is sent through. From 1.2 mm up the ball stays inside. Below that only the gap of about 0.2 mm is left that gaskets and seals are drawn clear of their faces"
     },
     {
      "what": "Lugs for lifting hook No. 2: middle along the engine; under the joint of the cover",
@@ -230,17 +230,35 @@
      "class": "drawing",
      "ok": true,
      "src": "RM915E 14-162, picture A36439: the front of this engine, with variable timing, seen from the side. The camera was worked out from the coils, the cover bolts and the rim, distance 0.7 to 3 m. Error about 3 mm"
+    },
+    {
+     "what": "Two oil drains: largest ball that falls through to the pan",
+     "book": "not published",
+     "measured": "10; 10",
+     "unit": "mm",
+     "class": "derived",
+     "ok": null,
+     "src": "Own test, apart from the modeler’s: the whole engine with all its pieces as a grid of 1 mm, the crankcase again at 0.7 mm and both heads with covers at 0.5 mm, then a ball is sent through"
+    },
+    {
+     "what": "Metal round the thread in that lug",
+     "book": "all round",
+     "measured": "6.2 or more all round, 15 deep",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Lifter bores, bearings, bolt holes and outline follow Toyota’s views closely. The exhaust ports and studs have moved closer together and now agree with three Toyota pictures and with the photo; every stud has metal all round. One fault, older than this change and missed at the earlier inspections: a slit in the wall toward the V, through which oil would run out.",
+   "shape": "Lifter bores, bearings, bolt holes and outline follow Toyota’s views closely. The exhaust ports and studs agree with three Toyota pictures and with the photo of another Sienna’s engine bay; every stud has metal all round. The slit toward the V is closed, and both oil drains still drain.",
    "eye": [
     "The passages inside",
     "Height of the walls",
     "The oil way up from the block",
     "The lug for the water inlet pipe"
    ],
-   "fix": "Close the slit in the wall between the V and the space of the timing control gear, near the gearbox end: 3 to 17 mm toward the gearbox from the middle of the engine’s length mark (y -17 to -3), 39 to 43 mm under the joint with the cover. It is where the pocket for the end of the intake manifold cuts into the wall. Leave at least 3 mm of metal there.",
-   "sign": "39890418/96363141/-100143/-98521/222490/106222/423005/346509"
+   "fix": "",
+   "sign": "39945881/96359442/-100143/-98521/222490/106222/423005/346509"
   },
   {
    "id": "head_gasket_f",

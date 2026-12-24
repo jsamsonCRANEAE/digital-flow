@@ -36,7 +36,7 @@
     {
      "what": "Width of the can, square on",
      "book": "105.4",
-     "measured": "103.9",
+     "measured": "105.9 and 103.9",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
@@ -49,7 +49,7 @@
      "unit": "",
      "class": "derived",
      "ok": true,
-     "src": "Tried on the frozen model with the sensor hole and both ends closed"
+     "src": "Tried again on the moved manifold as a grid of 0.6 mm, sensor hole and both ends closed; from every port a ball of 20 mm or more reaches the can"
     },
     {
      "what": "Thread that holds the sensor",
@@ -70,15 +70,6 @@
      "src": "Fit only: model part against model part, no outside scale"
     },
     {
-     "what": "Room to the hanger of the upper intake",
-     "book": "clear of it",
-     "measured": "14.2",
-     "unit": "mm",
-     "class": "derived",
-     "ok": true,
-     "src": "Fit only: model part against model part, no outside scale"
-    },
-    {
      "what": "Folded edge at the timing belt end",
      "book": "as high as the other edges, 11",
      "measured": "8.5 round the last lug, 11 elsewhere",
@@ -90,21 +81,30 @@
     {
      "what": "Room to the bracket of the steering pump",
      "book": "clear of it",
-     "measured": "7.6",
+     "measured": "6.6",
      "unit": "mm",
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "How far the can stands off the head",
+     "book": "not published",
+     "measured": "17 mm further than before",
+     "unit": "",
+     "class": "derived",
+     "ok": null,
+     "src": "Set by the room for the right driveshaft, about 11 mm, not by a page. Toyota’s section of the whole engine (DR012N EG-2) shows the 3MZ-FE, whose rear manifold has another shape"
     }
    ],
-   "shape": "Three pipes joined to one, sensor on top, converter hanging below: laid over Toyota’s front view at the new scale the flange matches within 2 mm all round, the pipes and the can within 5 mm. The seam under the dome sits about 20 mm lower than drawn. Toyota draws a flange for an exhaust gas pipe on the front of it; it was left out, because it is not known whether the van has it.",
+   "shape": "Three pipes joined to one, sensor on top, converter hanging below. The change moves it only away from the head; seen square on, it still lies on Toyota’s front view: flange within 2 mm, pipes and can within 5 mm. The seam under the dome sits about 20 mm lower than drawn. Toyota draws a flange for an exhaust gas pipe on the front of it; it was left out, because it is not known whether the van has it.",
    "eye": [
     "How far it stands off the head",
     "Sheet thickness",
     "Inside of the can"
    ],
    "fix": "",
-   "sign": "2699994/23339528/-148128/-140381/-54009/140175/108266/148388"
+   "sign": "2748796/23796817/-148128/-140381/-54011/140175/108284/165088"
   },
   {
    "id": "manifold_lh",
@@ -112,48 +112,57 @@
    "sizes": [
     {
      "what": "Outer ports apart",
-     "book": 211,
-     "measured": 211.0,
+     "book": "193 +/-5",
+     "measured": "193.1",
      "unit": "mm",
-     "class": "derived",
+     "class": "drawing",
+     "ok": true,
+     "src": "Three pictures, no printed size: RM917E 14-35 (A52197) gives 192 to 198, RM915E 14-162 (A36439) 186 to 189, the photo of the engine bay about 196. A caliper on an old gasket settles it"
+    },
+    {
+     "what": "Width of the can, 110 and 137 mm below the middle of the ports",
+     "book": "106.3; 106.1",
+     "measured": "106.7; 106.7",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "NCF209E EG-64 (2002 Camry, same engine), seen square on to the flange. Scale: the outer ports taken as 193.1 mm apart. Good to about 3 %"
+    },
+    {
+     "what": "Neck, 55 mm below the middle of the ports: left edge",
+     "book": "73.5",
+     "measured": "66.4",
+     "unit": "mm",
+     "class": "drawing",
      "ok": null,
-     "src": "Twice the distance between cylinders. Nothing printed says that the ports sit exactly over the cylinders; a caliper on an old gasket would settle it"
+     "src": "NCF209E EG-64 (2002 Camry, same engine), seen square on to the flange. Scale: the outer ports taken as 193.1 mm apart. Good to about 3 %. The rest of the outline lies within 3 mm"
     },
     {
-     "what": "Place of the middle port between the outer ones",
-     "book": 0.537,
-     "measured": 0.537,
-     "unit": "of the distance",
-     "class": "drawing",
-     "ok": true,
-     "src": "NCF209E EG-64 and RM915E 14-155, compared inside the drawing, so no scale is needed"
-    },
-    {
-     "what": "Studs above and below the line of the ports",
-     "book": 34.7,
-     "measured": 34.7,
+     "what": "Outlet cone, 206, 220 and 233 mm below the ports: left and right edge",
+     "book": "31 to 132; 38 to 133; 44 to 123",
+     "measured": "34 to 135; 39 to 130; 44 to 125",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-64 (2002 Camry, same engine), seen square on to the flange. Scale: the outer ports are taken as 211 mm apart, twice the printed 105.5 mm between cylinders (RM917E 14-43). That is an assumption, Toyota prints no size for the exhaust. Error about 3"
+     "src": "NCF209E EG-64 (2002 Camry, same engine), seen square on to the flange. Scale: the outer ports taken as 193.1 mm apart. Good to about 3 %"
     },
     {
-     "what": "Width of the can, square on",
-     "book": 118,
-     "measured": 116.7,
+     "what": "Outline against the photo: lower edge, both ends, gaps between the pipes",
+     "book": "0",
+     "measured": "5 at most",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
-     "src": "NCF209E EG-64 (2002 Camry, same engine), seen square on to the flange. Scale: the outer ports are taken as 211 mm apart, twice the printed 105.5 mm between cylinders (RM917E 14-43). That is an assumption, Toyota prints no size for the exhaust. Error about 3"
+     "src": "Engine bay photo of another Sienna with this engine, laid on the nuts of the manifold itself. Error about 5"
     },
     {
-     "what": "Neck, 60 mm below the middle of the ports, from left to right",
-     "book": "77 to 154",
-     "measured": "75 to 159",
+     "what": "Front edge of the seam lip from the head",
+     "book": "95 to 110 by the photo; about 15 less on the Camry",
+     "measured": "up to 118 at the outlet, 95 to 110 elsewhere",
      "unit": "mm",
      "class": "drawing",
-     "ok": true,
-     "src": "NCF209E EG-64 (2002 Camry, same engine), seen square on to the flange. Scale: the outer ports are taken as 211 mm apart, twice the printed 105.5 mm between cylinders (RM917E 14-43). That is an assumption, Toyota prints no size for the exhaust. Error about 3"
+     "ok": null,
+     "src": "Engine bay photo of another Sienna; RM915E 14-155 (2002 Camry). No page shows the manifold from the side"
     },
     {
      "what": "Way for the gas from all three ports to the core",
@@ -162,26 +171,27 @@
      "unit": "",
      "class": "derived",
      "ok": true,
-     "src": "Tried on the frozen model with the sensor hole and both ends closed"
+     "src": "Tried on the model with the sensor hole and both ends closed"
     },
     {
-     "what": "Thread that holds the sensor",
-     "book": "about 10 deep, all round",
-     "measured": "12 deep, all round",
+     "what": "Room to the tube of the dipstick; to the block; to lifting hook No. 2",
+     "book": "clear of them",
+     "measured": "5.8; 7.1; 2.5",
      "unit": "mm",
      "class": "derived",
      "ok": true,
-     "src": "Fit only: model part against model part, no outside scale. The rear manifold has 12 mm"
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "One long pipe along the head, bent down into the converter at the transmission end. Laid over Toyota’s front view, flange, pipe, neck and can lie within about 5 mm; the collar on the neck still sits about 5 mm higher than drawn. The sensor now screws into a boss, as drawn.",
+   "shape": "New shape: two pressed half shells with a seam lip all round, one log along the head, bent down into the converter at the transmission end. Laid over Toyota’s front view, flange, log, neck, can and outlet lie within about 3 mm, the left edge of the neck 7 mm off. At the transmission end the lip ends in a small curve that is not drawn. It agrees with the photo of another Sienna’s engine bay, which shows no heat shield.",
    "eye": [
-    "How far it stands off the head",
+    "How far it stands off the head: from the photo only",
+    "Front edge next to the outlet, hidden in the photo",
     "Sheet thickness",
     "Inside of the can"
    ],
    "fix": "",
-   "sign": "3508197/31140351/-154433/-178875/-59013/183772/118581/144591"
+   "sign": "3185139/28259940/-140700/-161254/-54000/168572/107592/131665"
   },
   {
    "id": "cone_rh",
@@ -190,7 +200,7 @@
     {
      "what": "Width 219.6 mm below the middle of the ports",
      "book": "74.4",
-     "measured": "76.5",
+     "measured": "74.1",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
@@ -199,7 +209,7 @@
     {
      "what": "Left edge at the same height",
      "book": "-72.6",
-     "measured": "-74.3",
+     "measured": "-73.3",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
@@ -208,7 +218,7 @@
     {
      "what": "Right edge at the same height",
      "book": "1.8",
-     "measured": "2.2",
+     "measured": "0.8",
      "unit": "mm",
      "class": "drawing",
      "ok": true,
@@ -217,7 +227,7 @@
     {
      "what": "Width 205.9 mm below the middle of the ports",
      "book": "95.9",
-     "measured": "88.8",
+     "measured": "87.8",
      "unit": "mm",
      "class": "drawing",
      "ok": null,
@@ -229,7 +239,7 @@
     "Depth"
    ],
    "fix": "",
-   "sign": "968341/7027028/-53900/-67117/-6200/71218/53900/120457"
+   "sign": "968445/7032074/-53900/-81602/-6200/71218/53900/112146"
   },
   {
    "id": "cone_lh",
@@ -456,51 +466,6 @@
    "sign": "14100/147324/-10400/-10400/0/10400/10400/10000"
   },
   {
-   "id": "shield_lh",
-   "verdict": "unconfirmed",
-   "sizes": [
-    {
-     "what": "Room to the tube of the dipstick",
-     "book": "clear of it",
-     "measured": "4.1",
-     "unit": "mm",
-     "class": "derived",
-     "ok": true,
-     "src": "Fit only: model part against model part, no outside scale"
-    }
-   ],
-   "shape": "A domed sheet with three pressed slots, as on RM915E 14-155, which shows the 2002 Camry. The engine bay photo, which is of another Sienna with this engine, shows none. Whether the owner’s van has one is open.",
-   "eye": [
-    "Size",
-    "Curve",
-    "If the van has it"
-   ],
-   "fix": "",
-   "sign": "450744/8137952/-128826/-37900/-60627/142026/55201/45384"
-  },
-  {
-   "id": "shield_bolt",
-   "verdict": "unconfirmed",
-   "sizes": [
-    {
-     "what": "Torque",
-     "book": 8.5,
-     "measured": 8.5,
-     "unit": "N·m",
-     "class": "toyota",
-     "ok": true,
-     "src": "RM915E 14-164, 14-166 and 03-19"
-    }
-   ],
-   "shape": "Screws down on the two tabs of the front manifold, which are in Toyota’s view.",
-   "eye": [
-    "Size",
-    "Number: the text gives none"
-   ],
-   "fix": "",
-   "sign": "8051/76870/-7100/-7100/-12000/7100/7100/5200"
-  },
-  {
    "id": "stay_lh",
    "verdict": "unconfirmed",
    "sizes": [
@@ -687,38 +652,38 @@
     "Whole piece"
    ],
    "fix": "",
-   "sign": "40689/283716/-8000/-8000/9500/8000/8000/40000"
+   "sign": "26238/251428/-8000/-8000/9500/8000/8000/40000"
   },
   {
    "id": "af_sleeve",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Tube above the hexagon, across",
      "book": "10 to 13",
-     "measured": "19.0",
+     "measured": "12.0",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "NCF209E EG-64 (2002 Camry, same engine), seen square on to the flange. Scale: the outer ports taken as 193.1 mm apart. Good to about 3 %. Both sensors are drawn: 10.2 on the rear manifold, 12.6 on the front one"
     },
     {
      "what": "Widest ring, across",
      "book": "about 19",
-     "measured": "21.4",
+     "measured": "16.6",
      "unit": "mm",
      "class": "drawing",
      "ok": null,
      "src": "NCF209E EG-64 (2002 Camry, same engine), seen square on to the flange. Scale: the outer ports taken as 193.1 mm apart. Good to about 3 %, front manifold"
     }
    ],
-   "shape": "The steel tube over the wires. Toyota draws it on both manifolds, much slimmer than the model. My earlier word that no drawing is on hand was wrong.",
+   "shape": "Slim steel tube over the wires, now as slim as Toyota draws it on both manifolds.",
    "eye": [
     "Length",
     "Crimps"
    ],
-   "fix": "Make the long tube of the sensor about 12 mm across instead of 19, with a wider ring only near the hexagon. The insulator, the grommet and what lies inside must follow. Source: NCF209E EG-64, both pictures.",
-   "sign": "13336/495527/-10700/-10700/15000/10700/10700/57000"
+   "fix": "",
+   "sign": "8078/337621/-8300/-8300/15000/8300/8300/56200"
   },
   {
    "id": "af_grommet",
@@ -729,7 +694,7 @@
     "Whole piece"
    ],
    "fix": "",
-   "sign": "13181/87952/-7700/-7700/51500/7700/7700/60000"
+   "sign": "5602/63539/-5400/-5400/51200/5400/5400/60800"
   },
   {
    "id": "af_lead",
@@ -741,12 +706,12 @@
     "Path"
    ],
    "fix": "",
-   "sign": "71041/551200/-8500/-4063/39877/8500/88097/133630"
+   "sign": "50986/474144/-8500/-3524/39941/8500/88097/132631"
   }
  ],
  "steps": [
-  "Order agrees with RM915E 14-164 and 14-166: rear manifold off first, then stay, shield and front manifold; back in the opposite order.",
-  "Torques 49, 34 and 8.5 agree with the text and with the table on 03-17 to 03-19.",
+  "Order agrees with RM915E 14-164 and 14-166: rear manifold off first, then stay and front manifold; back in the opposite order.",
+  "Torques 49 and 34 agree with the text and with the table on 03-17 to 03-19.",
   "Toyota gives a tightening order only for the rear manifold."
  ],
  "book_errors": [],
@@ -756,6 +721,6 @@
   "How far both manifolds stand off the head: no view from the side was found.",
   "To settle it in the van’s own manual (RM954U): Volume 2, Engine Mechanical, “Cylinder head”, and the pages on the exhaust pipe: components pictures with both manifolds, shields, stays and torques.",
   "The folded edge of the rear manifold beside the steering pump: height by room, not by a picture.",
-  "The front manifold was left out of this inspection: it is being corrected after the owner’s photo."
+  "Heat shield of the front manifold: RM915E 14-155 shows one on the 2002 Camry, the photo of another Sienna shows none, so the model has none. A look at the owner’s van settles it."
  ]
 }
