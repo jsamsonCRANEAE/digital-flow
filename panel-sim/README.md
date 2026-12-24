@@ -16,6 +16,7 @@ It is for control engineers, panel builders, test engineers and people learning 
 npm install
 npm run dev       # http://localhost:5173
 npm run build     # dist/index.html opens without a server; keep dist/quiet and dist/how beside it for the films
+                  # the Physics tab needs dist/phys beside it and any web server: a browser will not load an engine from a file
 npm test
 ```
 
@@ -58,7 +59,7 @@ It covers 120 V single-phase, 208Y/120 V and 480Y/277 V three-phase supplies, mo
 
 **Prices** come from AutomationDirect's own price sheets, with the date of each; ten, mostly CompactRIO, came from web searches and are marked. They are a budget, not a quote.
 
-**Assumptions to check:** the 24 V supply derates to half output between 50 and 70 °C; terminal temperature limits; contactor auxiliaries that stay open when a main contact welds (ask Fuji for the mirror-contact statement); and heater tuning, which suits the simulated zone only.
+**Assumptions to check:** terminal temperature limits; contactor auxiliaries that stay open when a main contact welds (ask Fuji for the mirror-contact statement); and heater tuning, which suits the simulated zone only.
 
 ### Build it, then measure it
 
@@ -73,6 +74,36 @@ It covers 120 V single-phase, 208Y/120 V and 480Y/277 V three-phase supplies, mo
 - **A small panel makes too little heat to test.** The first panel gives off about 6 W, and its box should warm by under 2 °C. The page says when a reading could not settle the matter, and how much known heat to add so that it can. A box also needs hours, not one hour: the page works out how long.
 
 What it does not do: a match says the model was right about these numbers on this day. It does not say the panel is safe. The cooling figure stands for a box of the same sort in the same sort of place, and it soaks up any error in the heat, so read the supply current as well. It has been tested against made-up readings from a second simulation with different figures hidden in it, and not yet against a real panel.
+
+### Physics: join machines to the panel
+
+Open the **Physics** tab and load the engine (about 47 MB, once). The panel then drives real machines instead of numbers that stand in for them.
+
+- **Machines.** A belt conveyor, a pump with its pipe and tank, an air cylinder, a pressure vessel and a heated block. They are picked from the parts in your panel, and every figure can be changed. They stand on the floor beside the bench and move only as the physics says. Try the example "Belt, pump and air cylinder".
+- **Both ways.** Every 5 ms the motor's torque, the valve's opening and the heater's watts go to the machine. Speed, position, pressure and temperature come back to the motor and the sensors. A jammed belt really stalls its motor, and the overload really trips.
+- **Dry-run tests with them.** The panel's own tests run with the machines joined. Tests that set a machine's sensors by hand are left out, and the button says so. If a machine cannot start, the test does not pass.
+- **Waveforms.** What happens inside a mains cycle: a solid state relay waiting for zero, the kick of a coil with and without a suppressor, the inrush of a power supply, and a motor starting. These run beside the page and need a browser with relaxed SIMD, such as current Chrome or Edge.
+- **Your own model.** Type a Modelica model and run it. It may use the parts in `src/phys/lib.mo`. The Modelica Standard Library is not included.
+
+**The engine** is [Rumoca](https://github.com/CogniPilot/rumoca) 0.11.1, a Modelica compiler and solver from CogniPilot, under the Apache 2.0 licence. Modelica is an open language for systems that mix electrical, mechanical, fluid and thermal parts. The equations of the machines are ours.
+
+**How it was checked**
+
+- *Against paper.* The filling of a vessel, choked flow, the force of a cylinder beside its maker's table, where a pump curve meets a pipe, heat balance, and more (`tests/phys/exact.test.ts`). A valve shut at once raises the pressure by what Joukowsky found, less the damping.
+- *Against another engine.* All nine models were run in OpenModelica 1.27.2, which shares no code with Rumoca. They agree within 0.2 % of each signal's range (`tests/phys/agree.test.ts`).
+- *Against the panel.* The power the motor gives is the power the machine takes, within 0.5 %.
+
+It has **not** been checked against a real machine.
+
+**One change to the engine.** Rumoca makes 20 or so small modules for each machine, and each declares a page of memory of its own. Chrome refuses more after about 120. Here they share one page as they are loaded (`src/phys/lean.ts`). The tests spoil that page before every call and want the same answers to the last bit.
+
+**What it does not do**
+
+- No bending, stress, wear or fatigue, and no parts that collide. It is not finite elements or a flow field: each machine is a handful of equations.
+- Water is one phase: no cavitation and no air in the pipe. All of the pipe's give sits at its end, so the height of a water hammer is right and its ringing is not (2/π of the real pitch).
+- Many starting figures are usual ones and not from a maker, such as the pump's curve, belt friction and heat loss. Each machine says which. Put in your own.
+- A motor's torque in the machines is averaged over the cycle. The swing at 60 Hz shows only in Waveforms.
+- Rumoca is young. Of 13 models tried from the Modelica Standard Library it ran 7, and not all of those agreed on every signal. The nine used here are checked one by one.
 
 ## What you can do in Workbench
 
@@ -223,7 +254,7 @@ Then open **Operate > External code > Connect**. The bridge serves Modbus TCP on
 
 ### What it does not model
 
-- Waveforms within a mains cycle: harmonics, EMC, noise, bounce and the exact firing angle of an SSR
+- In the panel itself, waveforms within a mains cycle. Four of them can be worked out in the Physics tab. EMC, noise and contact bounce are not modelled anywhere
 - Short-circuit current rating (SCCR), arc flash, or selective coordination between breakers
 - Creepage, clearance, wire bending space and duct fill
 - Listing or certification: UL 508A, IEC 61439, ISO 13849, IEC 62061
@@ -240,6 +271,16 @@ Every part shows its status in the inspector and the parts list:
 - **Read through web search**: ratings were quoted by a search of the maker's or a seller's page, but the page itself was not opened. Confirm them at the link.
 - **Typical values**: numbers are typical for that class of part. Check them before you rely on a margin.
 
+### The check of every part
+
+The catalogue was compared with the makers' drawings and data sheets: ratings, sizes, terminal numbers and order, torque, wire range. 151 of the 155 parts have a record of it, 1,803 values in all. 544 things were changed, over 147 parts. 188 points stay open, mostly because no document gives the figure. The inspector shows all of this for each part.
+
+- 149 parts come from a maker's document. 1 is your site's own supply. 4 stand for a class of part, have no document, and say so.
+- 1 part, the Crydom D1D40 relay, could not be checked: its document could not be opened. It is marked.
+- The worst of what was wrong is put right: a motor switch used as the panel's main disconnect, a feeder looped past the wires its terminals may hold, wrong terminal numbers on contactors, relays and stop buttons, overloads that tripped 30 to 45 % late, and a power supply that lost output from the wrong temperature.
+
+The documents were read once, by an AI, and no person has gone over them again. So read the figure your design rests on yourself, at the link on the part. A check like this also cannot find an error in the sheet, or a part changed since.
+
 Part data lives in `src/catalog/`, lab equipment in `src/lab/catalog.ts`. To add a part, copy a similar entry, change its numbers, and set `prov` and `src` honestly.
 
 ## Layout
@@ -254,10 +295,11 @@ src/lab/       lab floor, flow simulation, chamber and shaker physics, checks, i
 src/ui/        panel application and shared pieces
 src/lux/       lamp files, light in a room, lux at each bench
 src/rt/        ray tracing: scene gathering, shader, engine, room light
+src/phys/      machines, waveforms, the Modelica library and the engine's loading
 src/build/     build sheet, what each reading should be, measured beside predicted
 src/bench/     Workbench: the shop in first person, the job, the comparison, makers' joint figures
 src/quiet/     Quiet mode: the porcelain look, films and pauses
 art/           Blender scenes for Quiet mode and for the Workbench films
 bridge/        Modbus TCP and HTTP bridge
-tests/         closed-form circuit and queueing checks, example projects, fault sweep, bridge
+tests/         closed-form circuit, queueing and physics checks, OpenModelica reference runs, example projects, fault sweep, bridge
 ```
