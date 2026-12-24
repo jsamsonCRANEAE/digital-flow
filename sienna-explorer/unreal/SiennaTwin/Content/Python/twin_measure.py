@@ -40,15 +40,14 @@ def shapes(twin, out):
     return good and not short
 
 
-def places(twin, name, kind, out):
+def places(twin, name, out):
     unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).load_level(f'{T.ROOT}/Maps/{name}')
     here = {a.get_actor_label(): a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors() if 'Twin' in [str(t) for t in a.tags]}
     rows, all_ = [], []
-    for p in twin['parts']:
-        if p['set'] != kind:
-            continue
-        for i, at in enumerate(p['at']):
-            label = p['id'] if len(p['at']) == 1 else f"{p['id']}.{i + 1}"
+    for row in twin['levels'][name]:
+        p = twin['parts'][row['part']]
+        for i, at in enumerate(row['at']):
+            label = p['id'] if len(row['at']) == 1 else f"{p['id']}.{i + 1}"
             a = here.get(label)
             if not a:
                 rows.append((label, None))
@@ -63,7 +62,7 @@ def places(twin, name, kind, out):
             all_ += got
     text, good = M.report(rows, LIMIT)
     out += [name.upper(), text]
-    if kind == 'van' and all_:
+    if name == 'Van' and all_:
         r = M.reach(all_)
         out.append(f'Van in Unreal: {(r[3] - r[0]) * 10:.1f} mm long, {(r[5] - r[2]) * 10:.1f} mm high.')
         out += [f"Model against Toyota, {w['what']}: {w['model']:.1f} mm, published {w['book']} mm, off by {w['model'] - w['book']:+.1f} mm." for w in twin['vehicle']['whole']]
@@ -72,7 +71,7 @@ def places(twin, name, kind, out):
 
 def main():
     twin, out = T.load(), []
-    good = [shapes(twin, out), places(twin, 'EngineBench', 'engine', out), places(twin, 'Van', 'van', out)]
+    good = [shapes(twin, out), *(places(twin, name, out) for name in twin['levels'])]
     out.append('RESULT: ' + ('everything arrived, in size and in place.' if all(good) else 'NOT in order yet, see above.'))
     text = '\n'.join(out)
     d = os.path.join(T.HOME, 'Saved', 'Twin')

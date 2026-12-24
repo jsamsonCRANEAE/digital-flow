@@ -126,6 +126,23 @@ def engine(cache):
     return out
 
 
+def in_van(V, E):
+    """What stands where in each level: rows of part number, poses and folder. In the van the finished engine takes the place of the simplified parts it covers (table 'parts' in in_van.json)"""
+    d = json.loads((DATA / 'in_van.json').read_text())
+    C, h, table = np.array(d['bench_crank'], float), np.radians(d['lean_deg']) / 2, d.get('parts', {})
+    q = [0, np.sin(h), 0, np.cos(h)]
+    pose = [*u(C - turn(q, C) + d['move']), *uq(q)]
+    home = {b: k for k, L in table.items() for b in L}
+    row = lambda i, p, at=None, where=None: dict(part=i, at=[[round(float(x), 5) for x in a] for a in at or p['at']], group=where or p['group'])
+    n = len(V)
+    bench = [row(n + i, p) for i, p in enumerate(E)]
+    if not table:
+        return dict(EngineBench=bench, Van=[row(i, p) for i, p in enumerate(V)])
+    assert not {p['id'] for p in E} ^ set(home), 'a bench piece without a place in the van'
+    name = {p['id']: p['name'] for p in V}
+    return dict(EngineBench=bench, Van=[row(i, p) for i, p in enumerate(V) if p['id'] not in table] + [row(n + i, p, [join(pose, a) for a in p['at']], f"Engine/{name.get(home[p['id']], p['group'])}") for i, p in enumerate(E)])
+
+
 def whole(V):
     """The van from end to end, in mm: what Toyota publishes and what the parts add up to. Width without the mirrors"""
     ends = lambda a, L: max(p['box'][3 + a] + p['at'][0][a] for p in L) - min(p['box'][a] + p['at'][0][a] for p in L)
@@ -142,9 +159,9 @@ if __name__ == '__main__':
     files = {}
     for p in V + E:
         files.setdefault(p['file'], set()).add(p['mesh'])
-    twin = dict(format=1, axes='Unreal: centimetres, X to the rear, Y to the driver side, Z up; zero at the middle of the front axle, on the floor', vehicle=dict(model='2003 Toyota Sienna, 3.0 V6 (1MZ-FE)', whole=whole(V), vin=None, odometer=None),
-                files={f: len(m) for f, m in files.items()}, hinges=H, materials={k: M[k] for k in sorted(used)}, parts=V + E)
-    (OUT / 'twin.json').write_text(json.dumps(twin, ensure_ascii=False, separators=(',', ':')).replace('{"id"', '\n{"id"'))
+    twin = dict(format=2, axes='Unreal: centimetres, X to the rear, Y to the driver side, Z up; zero at the middle of the front axle, on the floor', vehicle=dict(model='2003 Toyota Sienna, 3.0 V6 (1MZ-FE)', whole=whole(V), vin=None, odometer=None),
+                files={f: len(m) for f, m in files.items()}, hinges=H, materials={k: M[k] for k in sorted(used)}, levels=in_van(V, E), parts=V + E)
+    (OUT / 'twin.json').write_text(json.dumps(twin, ensure_ascii=False, separators=(',', ':')).replace('{"id"', '\n{"id"').replace('{"part"', '\n{"part"'))
     for s, L in (('van', V), ('engine', E)):
         print(f"{s}: {len(L)} parts, {sum(len(p['at']) for p in L)} placed, {sum({p['file'] + p['mesh']: p['tri'] for p in L}.values()):,} triangles, {sum(p['open'] == 0 for p in L)} closed solids, inside out: {[p['id'] for p in L if p['vol'] <= 0][:8]}")
     print('  '.join(f"{w['what']} {w['model']:.0f} mm (published {w['book']})" for w in twin['vehicle']['whole']))

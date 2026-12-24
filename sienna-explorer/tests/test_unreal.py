@@ -71,6 +71,18 @@ def placed():
                 v = to_ue(rot(pl[3:], v) + pl[:3])
                 worst, n, k = max(worst, np.abs(v - ue(e, e['at'][k])).max() * 10), n + 1, k + 1
     check('engine: every vertex of every copy stands where the bench has it', n == sum(len(p['at']) for p in E.values()) and worst < .01, f'{n} copies of {len(E)} parts, largest difference {worst:.5f} mm')
+    d, V = json.loads((ROOT / 'data' / 'engine' / 'in_van.json').read_text()), t['levels']['Van']
+    if d.get('parts'):                                                                   # the finished engine in the van: turned about the crankshaft, then moved
+        th, C = np.radians(d['lean_deg']), np.array(d['bench_crank'])
+        L, worst, n = np.array([[np.cos(th), 0, np.sin(th)], [0, 1, 0], [-np.sin(th), 0, np.cos(th)]]), 0, 0
+        for r in V:
+            p = t['parts'][r['part']]
+            if p['set'] == 'engine':
+                for a, b in zip(p['at'], r['at']):
+                    v = (((ue(p, a) / [100, -100, 100]) - C) @ L.T + C + d['move']) * [100, -100, 100]
+                    worst, n = max(worst, np.abs(v - ue(p, b)).max() * 10), n + 1
+        check('the finished engine stands in the van where in_van.json puts it', n == sum(len(p['at']) for p in E.values()) and worst < .01, f'{n} pieces, largest difference {worst:.5f} mm')
+        check('no simplified engine part is left beside it', not {t['parts'][r['part']]['id'] for r in V if t['parts'][r['part']]['set'] == 'van'} & set(d['parts']))
     check('every box in the table is the box of the shape', all(twin_math.off(p['box'], [*(g := F[p['file']][p['mesh']][0][:, [0, 2, 1]] * 100).min(0), *g.max(0)]) < 1e-4 for p in t['parts']))
     check('van: all parts are closed solids and none is inside out', all(p['open'] == 0 and p['vol'] > 0 for p in parts.values()))
     check('engine: all parts are closed solids and none is inside out', all(p['open'] == 0 and p['vol'] > 0 for p in E.values()))

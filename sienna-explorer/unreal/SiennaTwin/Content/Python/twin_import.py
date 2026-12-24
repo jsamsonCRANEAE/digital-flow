@@ -157,11 +157,11 @@ def level(name, parts, have, floor):
         L.new_level(path)
     E = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     light(floor)
-    for p in parts:
-        for i, t in enumerate(p['at']):
-            a = E.spawn_actor_from_object(have[p['mesh']], unreal.Vector(*t[:3]), unreal.Quat(*t[3:]).rotator())
-            a.set_actor_label(p['id'] if len(p['at']) == 1 else f"{p['id']}.{i + 1}")
-            a.set_folder_path(p['group'])
+    for p, row in parts:
+        for i, t in enumerate(row['at']):
+            a = E.spawn_actor_from_object(have[(p['file'], p['mesh'])], unreal.Vector(*t[:3]), unreal.Quat(*t[3:]).rotator())
+            a.set_actor_label(p['id'] if len(row['at']) == 1 else f"{p['id']}.{i + 1}")
+            a.set_folder_path(row['group'])
             put(a, tags=['Twin', p['id']])
             a.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)
     L.save_current_level()
@@ -198,9 +198,8 @@ def main():
                     seen.setdefault(p['mesh'], p)
             dress(seen.values(), {m: have[(file, m)] for m in seen}, mats, clear)
         job.enter_progress_frame(1, 'Levels')
-        for name, kind, floor in (('EngineBench', 'engine', False), ('Van', 'van', True)):
-            ready = [p for p in parts if p['set'] == kind and (p['file'], p['mesh']) in have]
-            level(name, [dict(p, mesh=(p['file'], p['mesh'])) for p in ready], have, floor)
+        for name, rows in twin['levels'].items():
+            level(name, [(parts[r['part']], r) for r in rows if (parts[r['part']]['file'], parts[r['part']]['mesh']) in have], have, name == 'Van')
     unreal.log(f"Twin: {len(have)} of {sum(twin['files'].values())} shapes imported.")
     if lost:
         unreal.log_error('Twin: these shapes did not arrive: ' + ', '.join(lost[:60]))
