@@ -110,8 +110,8 @@
    "sizes": [],
    "material": "pressed steel",
    "about": "Ties the alternator pivot to the engine mount bracket.",
-   "look": "Flat bent plate with two holes and a forked end.",
-   "src": "RM915E 14-151"
+   "look": "Flat plate with a folded upper edge, two holes and a forked end. Over the pivot bolt the edge stands out as a level tab with a nut under it.",
+   "src": "RM915E 14-151, 14-141"
   },
   {
    "id": "gen_bracket_2_nut",
@@ -296,7 +296,7 @@
    "qty": 1,
    "sizes": [],
    "material": "cast aluminum",
-   "about": "Sits at the front of the engine over the timing belt area. The stay of the control rod and alternator bracket No. 2 bolt to it. The pump does not: that joint is on the lower bracket. It must come off to change the timing belt.",
+   "about": "Sits at the front of the engine over the timing belt area. Alternator bracket No. 2 (28 N·m) and engine mounting stay No. 2, which carries the control rod (64 N·m), bolt to it. The pump does not: that joint is on the lower bracket. It must come off to change the timing belt.",
    "look": "Sturdy casting across the front face between the two banks. No Toyota page we have draws it; needs an estimate label.",
    "src": "RM917E 14-2, 14-29; RM915E 03-18"
   },
@@ -439,9 +439,9 @@
    "qty": 1,
    "sizes": [],
    "material": "cast aluminum block, pressed steel strap",
-   "about": "Stands on the upper bracket and carries the control rod.",
+   "about": "Stands on the upper engine mount bracket, bolted to it with 64 N·m, and carries the control rod.",
    "look": "Tall narrow block with a triangular window and a bent steel strap at one side.",
-   "src": "RM915E 14-151, 14-156"
+   "src": "RM915E 14-151, 14-156, 03-18"
   },
   {
    "id": "mount_stay_2_bolt",
@@ -450,9 +450,9 @@
    "qty": 1,
    "sizes": [],
    "material": "steel",
-   "about": "Holds the stay.",
+   "about": "Holds stay No. 2 on the upper engine mount bracket, 64 N·m.",
    "look": "Large flange bolt.",
-   "src": "RM915E 14-156, 14-172"
+   "src": "RM915E 14-156, 14-172, 03-18"
   },
   {
    "id": "shaft_bracket",
@@ -893,8 +893,8 @@
    "torque": {
     "nm": 64
    },
-   "care": "",
-   "src": "RM915E 14-172"
+   "care": "It bolts to the upper engine mount bracket",
+   "src": "RM915E 14-172, 03-18"
   },
   {
    "do": "Fit the moving control rod",
