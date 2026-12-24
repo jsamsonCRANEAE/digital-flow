@@ -132,13 +132,20 @@
      "value": "80-84",
      "unit": "C",
      "kind": "standard",
-     "src": "NCF209E EG-61"
+     "src": "NCF209E EG-61; RM915E 16-26"
+    },
+    {
+     "label": "Lift at 95 C, at least",
+     "value": "10",
+     "unit": "mm",
+     "kind": "standard",
+     "src": "RM915E 16-26"
     }
    ],
    "material": "brass, copper and stainless steel",
    "about": "Stays shut until the engine is warm, then lets coolant in from the radiator.",
    "look": "Round flange with a domed bridge on one side, a coil spring round a wax capsule on the other and a small jiggle valve pin near the flange edge.",
-   "src": "RM915E 14-155, 16-35"
+   "src": "RM915E 14-155, 16-26, 16-35"
   },
   {
    "id": "thermostat_gasket",
@@ -494,7 +501,23 @@
    "standard": "80-84",
    "limit": "",
    "unit": "C",
-   "src": "NCF209E EG-61"
+   "src": "NCF209E EG-61; RM915E 16-26"
+  },
+  {
+   "what": "Thermostat, lift",
+   "how": "Heat to 95 C and measure how far the valve has opened",
+   "standard": "10 or more",
+   "limit": "",
+   "unit": "mm",
+   "src": "RM915E 16-26"
+  },
+  {
+   "what": "Thermostat, cold",
+   "how": "Below 77 C the valve is fully shut",
+   "standard": "shut",
+   "limit": "",
+   "unit": "",
+   "src": "RM915E 16-26"
   },
   {
    "what": "Coolant amount",
@@ -518,6 +541,7 @@
   "Coolant sensor torque for the 1MZ-FE was not found.",
   "Coolant amount for the Sienna differs (bigger heater); only the Camry figure was found.",
   "Via search: the thermostat 90916-03129 is rated 82 C; its size was not found.",
-  "On the Sienna the radiator cap may sit elsewhere; the Camry has it on the water outlet."
+  "On the Sienna the radiator cap may sit elsewhere; the Camry has it on the water outlet.",
+  "Inlet pipe bolt: RM915E 16-35 screws it into the cylinder head with 20 N·m, but no page on file shows the lug it goes into on this engine. On the 3MZ-FE (DR012N EG-41) it sits much further out than RM915E 14-155 and NCF209E EG-60 suggest for this one."
  ]
 }
