@@ -19,13 +19,25 @@ What follows from that rule:
 | Lift the bottom edge above the spine | Drums vanish: a breakdown |
 | Slope an edge through a band | The loop fills in note by note and gets louder: a build |
 | **Flip** a spot | Breaks the rule on purpose: a hole or an island |
-| **Ride** while playing | You perform the arrangement with one or two fingers |
+| Hold a handle on the moving line | You perform the arrangement with one or two fingers |
 | Move a band up or down | The sound changes role in the whole song at once |
 | Raise a sound's loudness | Its band gets thicker, so the picture is also the mixer |
 | **Squeeze** a controller's triggers | The shape thins in your hands; let go and it swells back |
 | Drop in your own audio | It becomes a band, cut into sixteenths that obey the same rule |
 
 Sections (Intro, Build, Full, Break) are read from the shape. You never have to label them.
+
+## How the interface follows from it
+
+| Usual studio software | Swell |
+|---|---|
+| Track list down the side | Names sit inside their own bands and act as the level meters |
+| Ruler along the top | Time runs through the middle, between melody and rhythm |
+| Transport bar | The playhead is the play button |
+| A separate editor panel | A band opens in place and the rest of the song stays in view |
+| Meters and flashing lights | A toy per sound that jumps to each note's height |
+
+The motion carries information: which sounds are in, how hard they hit, and how high each note sits in its band, which is also how soon it disappears when the shape thins. It follows the system's reduced-motion setting and can be switched off.
 
 ## Why the arrangement view is the thing to change
 

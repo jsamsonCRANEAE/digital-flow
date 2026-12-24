@@ -1,4 +1,4 @@
-// Run: node swell/test/swell.test.js [gestures|ride|layout|audio|files|pad|fx|loops]   (needs playwright; `files` also needs python3 with mido)
+// Run: node swell/test/swell.test.js [gestures|ride|layout|audio|files|pad|fx|loops|toys]   (needs playwright; `files` also needs python3 with mido)
 const {chromium}=require('playwright'),assert=require('assert'),path=require('path'),fs=require('fs'),os=require('os'),cp=require('child_process');
 const url='file://'+path.resolve(__dirname,'../index.html'),T={};let b;
 const open=async(o={})=>{const p=await b.newPage({viewport:{width:1280,height:860},acceptDownloads:true,...o});p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(url);await p.waitForTimeout(300);
@@ -43,7 +43,7 @@ step('gestures',async()=>{let p=await open();
 
 step('ride',async()=>{const p=await open();await p.click('#play');await p.waitForTimeout(900);assert(await p.evaluate(()=>swell.playing&&swell.pos>3));
   // The play button is the playhead: it sits on the horizon where the song is now
-  const at=async()=>p.evaluate(()=>{const r=document.querySelector('#play').getBoundingClientRect(),h=document.querySelector('#secs').getBoundingClientRect();return[r.x+r.width/2-Math.max(30,swell.X(swell.pos/16)),r.y+r.height/2-h.y-22]});let d=await at();assert(Math.abs(d[0])<4&&Math.abs(d[1])<2,'play button '+d);
+  const at=async()=>p.evaluate(()=>{const r=document.querySelector('#play').getBoundingClientRect(),h=document.querySelector('#secs').getBoundingClientRect();return[r.x+r.width/2-Math.max(34,swell.X(swell.pos/16)),r.y+r.height/2-h.y-22]});let d=await at();assert(Math.abs(d[0])<4&&Math.abs(d[1])<2,'play button '+d);
   // Take hold of the upper handle while it plays and lift it: the song is rewritten as it passes
   await p.evaluate(()=>swell.seek(10*16));await p.waitForTimeout(200);const x0=(await p.S()).top,h=async e=>{const[x,y]=await p.evaluate(e=>{const c=Math.floor(swell.pos/2);return[swell.X(swell.pos/16),swell.grip(e,c)]},e),r=await p.locator('#song').boundingBox();return[r.x+x,r.y+y]},g=await h('top');await p.mouse.move(...g);await p.mouse.down();await p.mouse.move(g[0],(await p.at(10,.02))[1],{steps:4});await p.waitForTimeout(1500);await p.mouse.up();const S=await p.S();const ch=S.top.filter((v,i)=>v!==x0[i]&&v===0).length;assert(ch>=3,'rode '+ch);
   await p.click('#undo');assert.deepEqual((await p.S()).top,x0);await p.keyboard.press('Space');assert.equal(await p.evaluate(()=>swell.playing),false);
@@ -136,5 +136,25 @@ step('loops',async()=>{const p=await open(),sr=96000,L=sr*4,t=Float64Array.from(
   // Unreadable files are refused politely; songs saved by the first version still open
   await p.click('.tabs [data-v=loops]');await p.setInputFiles('#files',[{name:'notes.wav',mimeType:'audio/wav',buffer:Buffer.from('not audio')}]);await p.waitForFunction(()=>/Couldn’t read/.test(document.querySelector('#say').textContent));
   await p.evaluate(()=>{const o=swell.starter();delete o.fx;delete o.spine;window.onbeforeunload=null;localStorage.setItem('swell.v1',JSON.stringify(o))});await p.reload();await p.waitForTimeout(300);assert.equal((await p.S()).fx.x.length,512);assert.deepEqual(p.errs,[]);await p.close()});
+
+step('toys',async()=>{let p=await open();const w=ms=>p.waitForTimeout(ms),size=id=>p.evaluate(id=>swell.toys[id]?.s??0,id);await p.waitForFunction(()=>document.querySelector('#play').classList.contains('toy'));
+  // Only the sounds under the playhead have a toy out, and moving the playhead changes the cast
+  await p.evaluate(()=>swell.seek(26*16));await w(700);assert(await size('chords')>.9&&await size('kick')<.1&&await size('hats')<.1);await p.evaluate(()=>swell.seek(39*16));await w(700);for(const id of['bells','lead','chords','bass','kick','hats','clap','perc'])assert(Math.abs(await size(id)-1)<.05,id);
+  // Poke one: it sounds, it moves, and the song does not change
+  const before=JSON.stringify(await p.S()),r=await p.locator('#song').boundingBox(),k=await p.evaluate(()=>[swell.toys.kick.px,swell.toys.kick.y]);assert.equal(await p.evaluate(([x,y])=>swell.toyAt(x,y),k),'kick');await p.mouse.move(r.x+k[0],r.y+k[1]);await p.mouse.down();await w(60);const heard=await p.evaluate(()=>{const f=new Float32Array(1024);let m=0;return new Promise(r=>{let n=0;const g=()=>{swell.G?.an.getFloatTimeDomainData(f);for(const v of f)m=Math.max(m,Math.abs(v));++n<45?requestAnimationFrame(g):r(m)};g()})}),t=await p.evaluate(()=>swell.toys.kick.t);await p.mouse.up();assert(heard>.05,'silent poke '+heard);assert(t<2);assert.equal(JSON.stringify(await p.S()),before);assert(await p.locator('#undo').isDisabled());
+  // While stopped, the names stand clear of the toys, so both can be tapped
+  for(const bar of[37,38,47]){await p.evaluate(b=>swell.seek(b*16),bar);await w(600);const q=await p.evaluate(()=>[...document.querySelectorAll('.lab')].map(e=>[e.dataset.id,swell.toyAt(e.offsetLeft+e.offsetWidth/2,e.offsetTop+e.offsetHeight/2),swell.toyAt(e.offsetLeft+4,e.offsetTop+e.offsetHeight/2)]));assert(q.every(x=>!x[1]&&!x[2]),bar+' '+q)}
+  // With no room to step aside, the clear end of a name still opens it
+  await p.evaluate(()=>swell.seek(42*16));await w(600);const e=await p.locator('.lab[data-id=chords]').boundingBox();await p.mouse.click(e.x+12,e.y+e.height/2);await w(400);assert(await p.locator('#edit').isVisible());await p.click('#done');await w(300);
+  await p.evaluate(()=>swell.seek(39*16));
+  // While it plays, toys hop to the height of each note
+  await p.keyboard.press('Space');const hop=await p.evaluate(()=>new Promise(r=>{const y=[],o=performance.now(),f=()=>{y.push(swell.toys.bells.y);performance.now()-o<1800?requestAnimationFrame(f):r([Math.min(...y),Math.max(...y),swell.bits.length])};f()}));assert(hop[1]-hop[0]>15,'hop '+hop);assert(hop[2]>0,'no splashes');
+  // The sun stays on the playhead even while it bounces with the kick
+  await p.evaluate(()=>swell.seek(41*16));const off=await p.evaluate(()=>new Promise(r=>{let m=0,big=0;const o=performance.now(),e=document.querySelector('#play'),f=()=>{const b=e.getBoundingClientRect(),q=document.querySelector('#stage').getBoundingClientRect();m=Math.max(m,Math.abs(b.x+b.width/2-q.x-swell.X(swell.pos/16)));big=Math.max(big,b.width);performance.now()-o<1500?requestAnimationFrame(f):r([m,big])};requestAnimationFrame(f)}));assert(off[0]<3,'sun off by '+off[0]);assert(off[1]>53,'sun never bounced');
+  // Switching motion off keeps the app working and brings back the plain button
+  await p.click('#setup');await p.click('#motion');await w(100);assert(!(await p.locator('#play').evaluate(e=>e.classList.contains('toy'))));assert.equal(await p.evaluate(()=>swell.toyAt(swell.toys.kick.px,swell.toys.kick.y)),null);assert.deepEqual(p.errs,[]);await p.close();
+  // Reduced motion: toys stay, nothing flies or bounces. Missing picture: everything else still works
+  p=await open({reducedMotion:'reduce'});await p.evaluate(()=>swell.seek(39*16));await p.keyboard.press('Space');await p.waitForTimeout(900);assert.equal(await p.evaluate(()=>swell.bits.length),0);assert.equal(await p.evaluate(()=>swell.toys.kick.vy),0);assert.deepEqual(p.errs,[]);await p.close();
+  p=await open();await p.route('**/toys.webp',r=>r.abort());await p.reload();await p.waitForTimeout(400);await p.keyboard.press('Space');await p.waitForTimeout(900);assert(await p.evaluate(()=>swell.playing&&swell.pos>3));assert(!(await p.locator('#play').evaluate(e=>e.classList.contains('toy'))));assert.deepEqual(p.errs,[]);await p.close()});
 
 (async()=>{const pick=process.argv.slice(2),run=Object.keys(T).filter(n=>!pick.length||pick.includes(n));b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});let bad=0;for(const n of run)try{await T[n]();console.log('ok   '+n)}catch(e){bad++;console.log('FAIL '+n+'\n'+(e.stack||e).toString().split('\n').slice(0,9).join('\n'))}await b.close();process.exit(bad?1:0)})();

@@ -2,15 +2,20 @@
 
 A music workstation prototype where the arrangement is one shape. If a note is inside the shape, you hear it.
 
-Open `index.html` in a browser. It is one file with no build step; only the font loads from the web.
+Open `index.html` in a browser, and keep the `art` folder beside it. There is no build step; only the fonts load from the web.
 
-- **Draw, Step, Flip**: sculpt the edges freely, cut two-bar blocks, or make exceptions
-- **Ride**: hold the shape while it plays to perform the arrangement
-- **Sections**: tap one to loop, duplicate, delete or reshape it
+Melody sits above a horizon and rhythm below it. Time runs along the horizon.
+
+- **Play**: the sun is both the play button and the playhead. Tap it, drag it, or drag along the horizon
+- **Shape**: pull the upper edge for melody, the lower edge for rhythm. While it plays, take hold of a handle on the moving line to perform that edge
+- **Draw, Step, Flip**: sculpt freely, cut two-bar blocks, or make exceptions
+- **Names**: each is a meter, wide when loud and narrow when silent. Tap one to open its loop in place, drag it to reorder
+- **Toys**: each sound has one. It hops to the height of every note, and you can poke it to play it. Turn them off under the tempo button
+- **Sections**: tap a name on the horizon to loop, duplicate, delete or reshape it
 - **Controller**: pair an Xbox, PlayStation or similar game controller over Bluetooth and press a button on it
-- **Your loops**: drop in audio files, or record from an audio interface
+- **Loops**: drop in audio files, or record from an audio interface
 - **Export**: a zip with a 24-bit WAV mix, a MIDI file with one track per built-in sound, and your own loops as WAV at the rate they were stored
-- Keys: Space plays, Ctrl or Cmd+Z undoes; with the shape focused, arrows move by bar and nudge the top edge (Shift for the bottom edge)
+- Keys: Space plays, Ctrl or Cmd+Z undoes, Esc closes; with the shape focused, arrows move by bar and nudge the upper edge (Shift for the lower edge). Ctrl or Cmd with the wheel zooms
 
 ## Playing it with a controller
 
@@ -36,7 +41,7 @@ Use Chrome or Edge. Browsers follow the rate Windows has set for the device, so 
 
 1. Set the interface to 96 kHz in its own control panel.
 2. In Windows, open Settings, System, Sound, pick the interface's input, and set its format to 96000 Hz. Do the same for its output.
-3. In Swell, open **Your loops**, choose the input and press **Connect input**. The line under the meters shows the rate that really arrives.
+3. In Swell, open **Loops**, choose the input and press **Connect input**. The line under the meters shows the rate that really arrives.
 4. Press **Measure delay** once, with an output patched into the input or a headphone held to the mic.
 
 **Record** starts at the next bar if the song is playing, or after a one-bar count-in if it is not. **Keep what I just played** cuts the last bars from a 45-second memory.
@@ -52,7 +57,15 @@ Browsers do not use ASIO drivers, so monitor through the interface's direct moni
 
     node test/record.test.js 96000           # also 44100 and timing; Linux with PulseAudio
 
-Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops`.
+Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops toys`.
+
+## The toys
+
+`art/toys.py` models and animates them in Blender and renders them with Cycles. `art/toys.blend` is the finished scene: open it in Blender and press Play.
+
+    pip install bpy==5.3.1 pillow            # Python 3.13
+    python art/toys.py render whale          # one toy, or none named for all of them
+    python art/toys.py sheet                 # pack the frames into toys.webp
 
 ## Repeating the measurements
 
