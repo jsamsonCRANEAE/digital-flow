@@ -4,7 +4,7 @@
  "pieces": [
   {
    "id": "cover_rh",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Bolts",
@@ -45,19 +45,19 @@
     {
      "what": "Height of the rim round the plug holes, over the face of the head",
      "book": "46.5 +/-1.5",
-     "measured": 41.2,
+     "measured": 46.5,
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "DR012N EG-2, three square sections of the 3.3 liter sister engine. Scale: the 105.5 mm between cylinders and the two camshafts, 81.2 mm apart; error about 1.5"
     },
     {
      "what": "Rim against the end of the spark plug tube",
      "book": "above it",
-     "measured": "1.7 below it",
+     "measured": "3.6 above it",
      "unit": "mm",
      "class": "derived",
-     "ok": false,
+     "ok": true,
      "src": "RM917E 14-42 for the 3.0 and RM1088E 14-54 for the 3.3 print the same height of the tube, 42.4 to 43.4; on the sister engine’s section the rim stands about 3 above the tube"
     },
     {
@@ -70,20 +70,20 @@
      "src": "DR012N EG-2, three square sections of the 3.3 liter sister engine. Scale: the 105.5 mm between cylinders and the two camshafts, 81.2 mm apart; error about 1.5. Another engine: a hint, not proof"
     }
    ],
-   "shape": "Cover of the rear head. The rim and all nine bolts lie on Toyota’s views from above: the long part on the view for the 3.0 liter engine, the longer gearbox end on that for the engine with variable timing. The ribs, the humps and the height are free.",
+   "shape": "Cover of the rear head. The rim and all nine bolts lie on Toyota’s views from above: the long part on the view for the 3.0 liter engine, the longer gearbox end on that for the engine with variable timing. The rim round the plug holes has the height of the sister engine’s. The ribs, the humps and the roof are free: over the camshafts the roof differs from the sister engine’s by 8 mm at the rear and 16 mm at the front, and no page shows this engine’s own.",
    "eye": [
-    "Height",
     "Hump at the gearbox end",
     "Ribs",
     "Walls",
-    "Place of the vent valve"
+    "Place of the vent valve",
+    "Height of the roof"
    ],
-   "fix": "Raise the rim round the three plug holes by about 5 mm, to 46.5 mm above the face of the head. The spark plug tube, whose height Toyota prints, now ends 1.7 mm above the rim, and the flange of the coil hangs 7 mm over it. The coils stay where they are; only the collar under their flange gets shorter.",
-   "sign": "4276571/26569997/-91492/-60195/347288/104236/422706/407700"
+   "fix": "",
+   "sign": "4350940/26905809/-91492/-60195/347288/104236/422706/407700"
   },
   {
    "id": "cover_lh",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Bolts",
@@ -133,19 +133,19 @@
     {
      "what": "Height of the rim round the plug holes, over the face of the head",
      "book": "46.5 +/-1.5",
-     "measured": 41.2,
+     "measured": 46.5,
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "DR012N EG-2, three square sections of the 3.3 liter sister engine. Scale: the 105.5 mm between cylinders and the two camshafts, 81.2 mm apart; error about 1.5"
     },
     {
      "what": "Rim against the end of the spark plug tube",
      "book": "above it",
-     "measured": "1.7 below it",
+     "measured": "3.6 above it",
      "unit": "mm",
      "class": "derived",
-     "ok": false,
+     "ok": true,
      "src": "RM917E 14-42 for the 3.0 and RM1088E 14-54 for the 3.3 print the same height of the tube, 42.4 to 43.4; on the sister engine’s section the rim stands about 3 above the tube"
     },
     {
@@ -158,16 +158,16 @@
      "src": "DR012N EG-2, three square sections of the 3.3 liter sister engine. Scale: the 105.5 mm between cylinders and the two camshafts, 81.2 mm apart; error about 1.5. Another engine: a hint, not proof"
     }
    ],
-   "shape": "Cover of the front head. The rim and all nine bolts lie on Toyota’s views from above: the long part on the view for the 3.0 liter engine, the longer gearbox end on that for the engine with variable timing. The ribs, the humps and the height are free. The oil filler’s neck stands about 16 mm higher in the slanted view than Toyota’s, which may be right, because the hump had to grow for the variable timing.",
+   "shape": "Cover of the front head. The rim and all nine bolts lie on Toyota’s views from above: the long part on the view for the 3.0 liter engine, the longer gearbox end on that for the engine with variable timing. The rim round the plug holes has the height of the sister engine’s. The ribs, the humps and the roof are free: over the camshafts the roof differs from the sister engine’s by 8 mm at the rear and 16 mm at the front, and no page shows this engine’s own. The oil filler’s neck stands about 16 mm higher in the slanted view than Toyota’s, which may be right, because the hump had to grow for the variable timing.",
    "eye": [
-    "Height",
     "Hump at the gearbox end",
     "Ribs",
     "Walls",
-    "Height of the filler"
+    "Height of the filler",
+    "Height of the roof"
    ],
-   "fix": "Raise the rim round the three plug holes by about 5 mm, to 46.5 mm above the face of the head. The spark plug tube, whose height Toyota prints, now ends 1.7 mm above the rim, and the flange of the coil hangs 7 mm over it. The coils stay where they are; only the collar under their flange gets shorter.",
-   "sign": "4792173/28439757/-100088/-97783/347288/91887/422711/426503"
+   "fix": "",
+   "sign": "4867628/28775537/-100088/-97783/347288/91887/422711/426503"
   },
   {
    "id": "cover_gasket_rh",
@@ -333,7 +333,7 @@
     "Real size"
    ],
    "fix": "",
-   "sign": "16724/116113/-7100/-7100/-26400/7100/7100/6200"
+   "sign": "16616/116247/-7100/-7100/-26400/7100/7100/6200"
   },
   {
    "id": "cover_bolt_washer",
@@ -437,7 +437,7 @@
     "Size"
    ],
    "fix": "",
-   "sign": "226835/624431/-22785/-22788/-8800/22788/22788/21179"
+   "sign": "225692/633946/-22785/-22788/-8800/22788/22788/21179"
   },
   {
    "id": "filler_gasket",
@@ -456,7 +456,7 @@
  ],
  "book_errors": [],
  "open": [
-  "HEIGHT OF THE COVERS. No square view of the 3.0’s covers is on hand. Three square sections of the 3.3 liter engine put the rim 46 to 47 mm above the face of the head and the roof 46 over the rear exhaust side and about 33 over the front intake side; the model has 41, 38 and 49.5. A photo of a front coil with a ruler beside it settles the rim, one of the covers from the side the roof.",
+  "HEIGHT OF THE COVERS. No square view of the 3.0’s covers is on hand. Three square sections of the 3.3 liter engine put the rim 46 to 47 mm above the face of the head and the roof 46 over the rear exhaust side and about 33 over the front intake side; the model has 46.5, 38 and 49.5. A photo of a front coil with a ruler beside it proves the rim, one of the covers from the side settles the roof.",
   "OIL FILLER. Its place cannot be confirmed closer than about 15 mm from Toyota’s drawing. A photo of the engine from above with the plastic cover off settles filler, vent valve and humps.",
   "To settle it in the van’s own manual (RM954U): Volume 2, Engine Mechanical, “Valve clearance” and “Cylinder head”: components pictures of both covers."
  ]

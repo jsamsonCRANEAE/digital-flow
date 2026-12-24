@@ -140,6 +140,24 @@
      "class": "derived",
      "ok": null,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Ports against the openings of the gaskets, all three cylinders",
+     "book": "open; the gasket a little wider than the port",
+     "measured": "open; port 0.8 mm inside the gasket on the intake side, 0.4 on the exhaust side",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Water, oil and gas spaces of the finished engine against each other",
+     "book": "closed",
+     "measured": "closed; thinnest metal round the water 2.3 mm to the outside, 3.2 to the ports",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale, in steps of 0.6 mm"
     }
    ],
    "shape": "Lifter bores, bearings, bolt holes, outline and the lug for the lifting hook follow Toyota’s views. The gearbox end, with its small holes, follows the sister engine with variable timing. The oil way to the timing control is there.",
@@ -149,7 +167,7 @@
     "The oil way up from the block"
    ],
    "fix": "",
-   "sign": "39490056/95226553/-110287/-60679/222490/101700/423002/346515"
+   "sign": "39378024/95801208/-110347/-60715/222487/101920/423006/346509"
   },
   {
    "id": "head_gasket",

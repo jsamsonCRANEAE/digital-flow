@@ -1,6 +1,6 @@
 {
  "id": "pistons_r",
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "pieces": [
   {
    "id": "piston",
@@ -522,7 +522,7 @@
     "Exact length: 149 is a scaled number, not a published one"
    ],
    "fix": "",
-   "sign": "559376/2282477/-41500/-10410/-149000/41500/10410/16897"
+   "sign": "558452/2291255/-41500/-10410/-149000/41500/10410/16897"
   },
   {
    "id": "rod_bush",
@@ -839,9 +839,7 @@
  "steps": [
   "The step list now agrees with Toyota: knock pins stay in the rod, one snap ring goes in before the pin and one after it, 25 N·m then 90 degrees more (RM917E 14-48, 14-63 to 14-68)."
  ],
- "book_errors": [
-  "Ring heights 1.2, 1.2 and 3 mm come from “ring set listings” with no seller named. Only the scaled drawing (NCF209E EG-52: 1.18, 1.19 and 2.8 mm) supports them."
- ],
+ "book_errors": [],
  "open": [
   "Whether the 2003 Sienna engine (with variable intake timing) has deeper valve pockets than the Camry engine in the manual.",
   "Rod length between centers, big-end width, bearing width, pin length and ring depth: a caliper on real parts would settle all of them.",

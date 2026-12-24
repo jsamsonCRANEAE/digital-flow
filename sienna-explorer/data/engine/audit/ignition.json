@@ -45,7 +45,7 @@
     {
      "what": "Length from the cover down to the end of the boot",
      "book": "",
-     "measured": "115.2",
+     "measured": 120.5,
      "unit": "mm",
      "class": "eye",
      "ok": null,
@@ -151,19 +151,19 @@
      "src": "RM915E 14-199, picture P20049, our own engine with a coil in place; compared inside the drawing, so no scale is needed. Rough, the picture is in perspective. The bolt’s flange in the model, 16.8 mm, is by eye and probably too wide"
     },
     {
-     "what": "Fit only: rear coils against the intake plenum of the model",
-     "book": "they must not touch",
-     "measured": "up to 9.5 mm into it",
-     "unit": "",
-     "class": "derived",
-     "ok": null,
-     "src": "Fit only: model part against model part, no outside scale. One of the two is wrong; see the open points"
-    },
-    {
      "what": "Clear of the air box and of the engine cover",
      "book": "more than 0",
      "measured": "more than 25; 5.8 at cylinder 2",
      "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Rests on its seal, and the seal on the rim of the cover and on the plug tube",
+     "book": "touches",
+     "measured": "touches at all six; 0.3 mm of air to the head",
+     "unit": "",
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
@@ -176,7 +176,7 @@
     "Collar under the flange"
    ],
    "fix": "",
-   "sign": "868567/2042836/-37212/-21200/-75800/38848/20503/42514"
+   "sign": "854317/2047291/-37202/-21200/-75800/38848/20525/42514"
   },
   {
    "id": "coil_seal",
@@ -185,19 +185,19 @@
     {
      "what": "Outer diameter",
      "book": "",
-     "measured": "35.2",
+     "measured": 34.0,
      "unit": "mm",
      "class": "eye",
      "ok": null,
      "src": ""
     }
    ],
-   "shape": "Toyota draws a round step under the coil head (RM915E 14-154) but no separate seal, so its shape cannot be checked.",
+   "shape": "Toyota draws a round step under the coil head (RM915E 14-154) but no separate seal, so its shape cannot be checked. In the model it is a flat ring on the rim of the cover with a skirt that reaches down over the end of the plug tube.",
    "eye": [
     "The whole piece"
    ],
    "fix": "",
-   "sign": "19847/238836/-17600/-17600/-5000/17600/17600/2600"
+   "sign": "25251/287624/-17000/-17000/-5000/17000/17000/6400"
   },
   {
    "id": "coil_boot",
@@ -757,7 +757,6 @@
   "Whether the 2003 Sienna coil looks like the one in the Camry manual: the same part number rests on parts sellers only.",
   "Total length, ribs and terminal of the plug: a caliper on one Denso SK20R11.",
   "To settle it in the van’s own manual (RM954U): Volume 2, Ignition, the pages on the coil and the spark plug: plug type, gap, coil shape and sensors.",
-  "The hole round the plug: one of Toyota’s sections gives 22 to 23 mm, the other 25 to 26; the model has 22.2.",
-  "The flange of the coil hangs 7 mm over the rim of the cover, because the cover is drawn too low there. The coil is not at fault; see the valve covers."
+  "The hole round the plug: one of Toyota’s sections gives 22 to 23 mm, the other 25 to 26; the model has 22.2."
  ]
 }

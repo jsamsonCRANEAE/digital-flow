@@ -183,6 +183,15 @@
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Shaft: distance from the crankshaft",
+     "book": "302.6 +/-6 (picture); about 308.6 (two listed belts)",
+     "measured": 308.6,
+     "unit": "mm",
+     "class": "listing",
+     "ok": true,
+     "src": "RM915E 14-141, picture A62387, 0.310 mm to a dot by the stud holes of the block, good to about 2 percent. Gates K060407 (1036 mm) and K060374 (949.5 mm), search excerpts of finditparts.com and jegs.com, both ask for 2 percent more"
     }
    ],
    "shape": "Body, both ears and the place on the engine follow the front view RM915E 14-141 within about 1 mm. The four round lobes that reach past the body, a quarter turn apart, and their holes are there as Toyota draws them. Toyota shows only the outer edge of each lobe, not a full circle.",
@@ -192,7 +201,7 @@
     "Ear hole sizes"
    ],
    "fix": "",
-   "sign": "2026025/8819527/-94732/-83514/47999/76928/67035/114900"
+   "sign": "2023723/8883093/-94732/-83514/47999/76928/67035/114900"
   },
   {
    "id": "alt_stud",
@@ -576,7 +585,7 @@
     "Windows, posts, wall thickness"
    ],
    "fix": "",
-   "sign": "1252189/6368683/-94451/-66995/-10136/67058/72862/69012"
+   "sign": "1250974/6410954/-94451/-66995/-10136/67058/72862/69012"
   },
   {
    "id": "alt_bush",
@@ -1073,14 +1082,23 @@
      "class": "drawing",
      "ok": false,
      "src": "RM915E 14-151, picture A62388, the same unit from behind; compared inside the drawing, so no scale is needed; error about 5 percent. With a body of 134 mm that is 151 +/-8 mm; the model has 127"
+    },
+    {
+     "what": "Room to the hose elbow of the compressor, as drawn",
+     "book": "more than 0",
+     "measured": 1.6,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Round cap with cooling slots, as drawn, but narrower and shorter than on the only page that shows it. Toyota’s cap also has flat ribs round its side and a square window for the plug.",
+   "shape": "Round cap with cooling slots, as drawn, but narrower and shorter than on the only page that shows it. Toyota’s cap also has flat ribs round its side and a square window for the plug. It is free of its neighbors now.",
    "eye": [
     "Slots",
     "Openings"
    ],
-   "fix": "Toyota draws the cover as wide as the body, 134 instead of 120 mm, and the whole unit about 24 mm longer toward the gearbox. Do not change it alone: the longer cover would run further into the hose elbow of the compressor as that is drawn on 55-41. The pages contradict each other there. Settle cover and elbow together, from a photo of the van between the two.",
+   "fix": "Toyota’s only view from behind draws the cover as wide as the body, 134 instead of 120 mm, and the whole unit about 24 mm longer. A cover of that size would stand in the hose elbow of the compressor, as another Toyota page draws that. So it is left as it is until a photo of the van, taken between alternator and hose elbow with a ruler, shows which of the two is right.",
    "sign": "258047/4481561/-60069/-59658/-19600/60222/59440/16800"
   },
   {
@@ -1261,7 +1279,7 @@
   "How the regulator is joined to the windings, the battery terminal and the plug: no drawing on hand shows it, so its three brass terminals are guesses.",
   "These pages show the 2002 Camry alternator. The 2003 Sienna unit (27060-20080 or 27060-20090 in the listings) may differ in its ears. The owner’s own alternator, seen from the pulley end, settles it.",
   "To settle it in the van’s own manual (RM954U): Volume 2, Charging, “Generator”: the components picture shows the ears and the connector of this unit; brush length and slip ring size are in the same pages.",
-  "PLACE. Two listed belts ask for the alternator about 6 mm further from the crankshaft than drawn. That is inside the error of the picture. The number on the van’s belt settles it.",
+  "PLACE. The alternator stands 308.6 mm from the crankshaft, 6 mm more than Toyota’s picture gives. Two listed belts ask for it, and it is just inside the error of the picture. The number printed on the van’s belt settles it.",
   "LENGTH AND ELBOW. Toyota’s picture from behind shows a longer and wider unit than the model. With the hose elbow of the compressor as drawn it would not fit. A photo from the front between the two, with a ruler, settles both."
  ]
 }

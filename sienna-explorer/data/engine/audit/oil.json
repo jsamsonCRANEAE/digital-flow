@@ -81,20 +81,20 @@
     {
      "what": "Room to the lower compressor bolt; to the compressor",
      "book": "clear",
-     "measured": "3.4; 0.6",
+     "measured": "3.6; 2.3",
      "unit": "mm",
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Outline, baffle posts and all 17 fastenings follow Toyota’s view from above within about 3 mm, 5 mm at worst. The two arms for the baffle plate reach it. One rib beside the boss of the compressor bracket was moved aside for the lower compressor bolt, which passes it at 3.4 mm; that rib is by eye. All 17 bolts and nuts now rest on a full round boss, as Toyota draws them (RM917E 14-15, RM915E 17-15).",
+   "shape": "Outline, baffle posts and all 17 fastenings follow Toyota’s view from above within about 3 mm, 5 mm at worst. The two arms for the baffle plate reach it. One rib beside the boss of the compressor bracket was moved aside for the lower compressor bolt, which passes it at 3.6 mm; that rib is by eye. All 17 bolts and nuts now rest on a full round boss, as Toyota draws them (RM917E 14-15, RM915E 17-15).",
    "eye": [
     "Ribs and bosses on the outside",
     "Wall thickness"
    ],
    "fix": "",
-   "sign": "10672248/37234772/-164466/12778/-130008/170409/489157/-70018"
+   "sign": "10638383/37467284/-164576/12756/-130009/170180/489211/-70016"
   },
   {
    "id": "oil_baffle",

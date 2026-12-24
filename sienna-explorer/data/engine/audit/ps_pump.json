@@ -370,7 +370,7 @@
     "Outer ribs"
    ],
    "fix": "",
-   "sign": "1681358/4879923/-45902/-50334/-1/49351/51500/58700"
+   "sign": "1675977/4980104/-45902/-50334/-1/49351/51500/58700"
   },
   {
    "id": "ps_pin",
@@ -1161,9 +1161,7 @@
   "The pump works in the model: rotor and vanes turn freely, both suction chambers are fed, both pressure chambers lead to the valve and the hose.",
   "Could be added: before the pulley goes on, Toyota checks that the pump turns easily, with 0.27 N·m or less (RM915E 51-23)."
  ],
- "book_errors": [
-  "The book gives 147 x 147 x 41 mm for the pulley, from a parts seller, and calls it “slightly large” because it is the size of the box. It is about a third too large: Toyota’s own drawings give 106 to 115 mm across. It should not be read as a size."
- ],
+ "book_errors": [],
  "open": [
   "WHICH PUMP. Toyota shows two for this engine. Parts lists give the one with a nut on the pulley for this van; a look at the middle of the pulley settles it.",
   "Pulley across the rims: 106 to 115 mm from Toyota’s drawings. A caliper on the real one would settle it, and with it the scale of the whole pump.",

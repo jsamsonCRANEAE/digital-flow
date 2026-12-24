@@ -27,28 +27,28 @@
     {
      "what": "Length at the drawn setting; over the whole slot",
      "book": "1036 (3.0 liter Camry, Avalon, Solara); 1040 (Sienna 3.3) in listings",
-     "measured": "1018; 1004 to 1036",
+     "measured": "1031; 1017 to 1049",
      "unit": "mm",
      "class": "listing",
-     "ok": null,
+     "ok": true,
      "src": "Gates K060407 and K060408, search excerpts of finditparts.com and jegs.com"
     },
     {
      "what": "Second listed belt, 1998 to 2000 Sienna without air conditioning: crankshaft and alternator only",
      "book": 949.5,
-     "measured": "933 with the pulleys where they stand",
+     "measured": 947.4,
      "unit": "mm",
      "class": "listing",
-     "ok": null,
-     "src": "Gates K060374 (37.38 in), search excerpt of finditparts.com. Both belts ask for the same: every distance about 2 percent larger than the scale of RM915E 14-141 was taken, still inside its stated error"
+     "ok": true,
+     "src": "Gates K060374 (37.38 in), search excerpt of finditparts.com"
     }
    ],
-   "shape": "Six ribs over the three pulleys, as Toyota draws the run. Two listed belts fit only at the very end of the slot or not at all. Both fit well if the alternator stands 6 mm and the compressor 4 mm further from the crankshaft. So the belt is not the fault; the scale of the picture was read about 2 percent too small. The number printed on the van’s belt settles it.",
+   "shape": "Six ribs over the three pulleys, as Toyota draws the run. Alternator and compressor were moved out by 2 percent of their distance from the crankshaft, which is inside the error of Toyota’s picture; now both listed belts fit within the slot. The lengths come from sellers, not from Toyota. The number printed on the van’s belt settles it.",
    "eye": [
     "Thickness and rib shape"
    ],
    "fix": "",
-   "sign": "719798/6156416/-77549/-89518/489320/304293/160499/510080"
+   "sign": "728836/6233857/-77512/-89517/489320/309763/163092/510080"
   },
   {
    "id": "br_belt_ps",
@@ -105,19 +105,19 @@
     {
      "what": "Pivot eye, distance from its place in Toyota’s view",
      "book": "0 +/-2",
-     "measured": "within 2",
+     "measured": "6, moved out with the alternator",
      "unit": "mm",
      "class": "drawing",
-     "ok": true,
-     "src": "RM915E 14-141, picture A62387 (from the belt end); scale from the three pulley centers, checked with the 156.8 mm rim of the crankshaft pulley, whose size comes from the listed rib spacing of 3.56 mm on NCF209E EG-53"
+     "ok": null,
+     "src": "RM915E 14-141, picture A62387 (from the belt end); scale from the three pulley centers, checked with the 156.8 mm rim of the crankshaft pulley, whose size comes from the listed rib spacing of 3.56 mm on NCF209E EG-53. The picture is read with the scale of the block’s stud holes; alternator and compressor stand 2 percent further out, because two listed belts ask for it"
     }
    ],
-   "shape": "Three bosses on the block’s studs and a long eye for the pivot bolt, as Toyota draws it. Toyota’s casting is a fuller plate with one straight side; here thin webs join the bosses.",
+   "shape": "Three bosses on the block’s studs and a long eye for the pivot bolt, as Toyota draws it, stretched by 6 mm toward the alternator. Toyota’s casting is a fuller plate with one straight side; here thin webs join the bosses.",
    "eye": [
     "Webs and thickness"
    ],
    "fix": "",
-   "sign": "1023830/2506156/109801/74900/397999/210012/173689/447901"
+   "sign": "1058221/2579373/109801/74900/397999/215479/176281/447901"
   },
   {
    "id": "br_gen_1_nut",
@@ -165,11 +165,11 @@
     {
      "what": "Holes, distance from their place in Toyota’s view",
      "book": "0 +/-2",
-     "measured": "within 2",
+     "measured": "within 2 at the block, 6 at the alternator, moved out with it",
      "unit": "mm",
      "class": "drawing",
-     "ok": true,
-     "src": "RM915E 14-141, picture A62387 (from the belt end); scale from the three pulley centers, checked with the 156.8 mm rim of the crankshaft pulley, whose size comes from the listed rib spacing of 3.56 mm on NCF209E EG-53"
+     "ok": null,
+     "src": "RM915E 14-141, picture A62387 (from the belt end); scale from the three pulley centers, checked with the 156.8 mm rim of the crankshaft pulley, whose size comes from the listed rib spacing of 3.56 mm on NCF209E EG-53. The picture is read with the scale of the block’s stud holes; alternator and compressor stand 2 percent further out, because two listed belts ask for it"
     },
     {
      "what": "Fold above the pivot bolt: length; height over the bolt",
@@ -181,12 +181,12 @@
      "src": "RM915E 14-141, picture A62387 (from the belt end); scale from the three pulley centers, checked with the 156.8 mm rim of the crankshaft pulley, whose size comes from the listed rib spacing of 3.56 mm on NCF209E EG-53"
     }
    ],
-   "shape": "Laid over Toyota’s view from the belt end, outline, S-curve, fold, hanging bolt and holes lie on the drawn lines within about 2 mm.",
+   "shape": "Outline, S-curve, fold, hanging bolt and holes follow Toyota’s view from the belt end. Between the stud and the alternator it is stretched by 6 mm, because the alternator stands further out.",
    "eye": [
     "Width and thickness"
    ],
    "fix": "",
-   "sign": "225864/1407267/81722/131057/464000/215782/188210/494200"
+   "sign": "231097/1450524/81722/131057/464000/221250/190802/494200"
   },
   {
    "id": "br_gen_2_nut",
@@ -294,11 +294,11 @@
     {
      "what": "Outline, distance from Toyota’s lines",
      "book": "0 +/-3",
-     "measured": "1 to 4",
+     "measured": "1 to 4 at the block, up to 6 more at the alternator, moved out with it",
      "unit": "mm",
      "class": "drawing",
-     "ok": true,
-     "src": "RM915E 14-141, picture A62387 (from the belt end); scale from the three pulley centers, checked with the 156.8 mm rim of the crankshaft pulley, whose size comes from the listed rib spacing of 3.56 mm on NCF209E EG-53"
+     "ok": null,
+     "src": "RM915E 14-141, picture A62387 (from the belt end); scale from the three pulley centers, checked with the 156.8 mm rim of the crankshaft pulley, whose size comes from the listed rib spacing of 3.56 mm on NCF209E EG-53. The picture is read with the scale of the block’s stud holes; alternator and compressor stand 2 percent further out, because two listed belts ask for it"
     },
     {
      "what": "Room to the alternator; to the compressor bracket",
@@ -310,13 +310,13 @@
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Outline, window, bent end and all holes lie close to Toyota’s lines. Only 0.1 mm is left to the alternator’s front half.",
+   "shape": "Outline, window, bent end and all holes follow Toyota’s lines, stretched by 6 mm toward the alternator. Only 0.1 mm is left to the alternator’s front half.",
    "eye": [
     "Thickness",
     "Length of the slot, hidden in every view"
    ],
    "fix": "",
-   "sign": "468501/2461161/112028/-2243/434600/330076/144726/467100"
+   "sign": "480043/2514088/112028/349/434600/335544/144726/467100"
   },
   {
    "id": "br_bar_nut",
@@ -444,7 +444,7 @@
     "All sizes"
    ],
    "fix": "",
-   "sign": "52060/307524/279746/24965/445600/306980/53620/461600"
+   "sign": "52060/307524/285214/27557/445600/312448/56212/461600"
   },
   {
    "id": "br_screw",
@@ -453,11 +453,11 @@
     {
      "what": "Place against Toyota’s view",
      "book": "0 +/-3",
-     "measured": "3 further out",
+     "measured": "up to 9 further out: 3 before, 6 with the alternator",
      "unit": "mm",
      "class": "drawing",
-     "ok": true,
-     "src": "RM915E 14-141, picture A62387 (from the belt end); scale from the three pulley centers, checked with the 156.8 mm rim of the crankshaft pulley, whose size comes from the listed rib spacing of 3.56 mm on NCF209E EG-53"
+     "ok": null,
+     "src": "RM915E 14-141, picture A62387 (from the belt end); scale from the three pulley centers, checked with the 156.8 mm rim of the crankshaft pulley, whose size comes from the listed rib spacing of 3.56 mm on NCF209E EG-53. The picture is read with the scale of the block’s stud holes; alternator and compressor stand 2 percent further out, because two listed belts ask for it"
     },
     {
      "what": "Sits in its hole: off center; length of thread that holds",
@@ -576,13 +576,13 @@
      "src": "RM915E 17-14, picture A36749, seen from in front and about 40 degrees above; scale from the four compressor holes and two block bolts, error about 5. The picture draws the two holes 35 mm apart; they are 42.5 mm apart in the block (RM917E 14-61). So it is not true to scale there"
     }
    ],
-   "shape": "One closed casting with the rounded top, the large opening, the ribs, the middle window and the two slots where Toyota draws them. The four lugs follow the compressor, the two bolts the block. The edge of the middle window is ragged, and a short stub of a rib stands into it; that is by eye.",
+   "shape": "One closed casting with the rounded top, the large opening, the ribs, the middle window and the two slots where Toyota draws them. The four lugs follow the compressor, the two bolts the block; between them it is 4 mm deeper now. The middle window has a clean edge.",
    "eye": [
     "Thickness",
     "Ribs"
    ],
    "fix": "",
-   "sign": "1539677/4949268/133150/-95640/331240/168843/88972/440988"
+   "sign": "1729795/5106672/135542/-95640/331230/172844/88972/440983"
   },
   {
    "id": "br_comp_bolt",
@@ -685,7 +685,7 @@
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Lower bolt of the compressor. It passes the pressure relief valve at 0.9 mm.",
+   "shape": "Lower bolt of the compressor. It passes the pressure relief valve at 1.0 mm.",
    "eye": [
     "The size of head, shank and thread"
    ],
@@ -713,7 +713,7 @@
     "Thickness"
    ],
    "fix": "",
-   "sign": "154689/1215181/217911/-97600/417933/311206/41376/445300"
+   "sign": "158008/1238295/221911/-97600/417933/316674/41376/445300"
   },
   {
    "id": "br_link_nut",

@@ -185,6 +185,15 @@
      "class": "drawing",
      "ok": true,
      "src": "RM917E 14-61 and 14-62, NCF209E EG-51; scale from the printed cylinder spacing, 105.5 mm"
+    },
+    {
+     "what": "Water, oil and gas spaces of the finished engine against each other",
+     "book": "closed",
+     "measured": "closed; about 3 mm between cylinder and water",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale, in steps of 1 mm"
     }
    ],
    "shape": "The outside follows Toyota’s front, rear, left, right, top and bottom views (RM917E 14-13, 14-61, 14-62): outline, pockets, bosses and holes lie on the drawn lines within 1 to 3 mm. The three stubby lugs, the threaded boss in the front pocket and the kidney-shaped opening at the back, missing at the first inspection, are there. All five faults of the first inspection are gone. The way of oil and coolant inside works, but only its course is Toyota’s (NCF209E EG-58); how wide the passages are and where exactly they run is by eye.",
@@ -194,7 +203,7 @@
     "Everything inside: water space, oil passages"
    ],
    "fix": "",
-   "sign": "98469257/180008250/-184236/19990/-70009/184223/399014/227400"
+   "sign": "98023530/180060422/-184138/19985/-70012/184118/399014/227404"
   },
   {
    "id": "liner",
@@ -802,7 +811,7 @@
   },
   {
    "id": "knock_sensor",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Number",
@@ -834,19 +843,29 @@
     {
      "what": "Hexagon against the block",
      "book": "free",
-     "measured": "corners cut in by up to 1.4",
+     "measured": "free, 0.5 mm of room at the corners",
      "unit": "mm",
      "class": "derived",
-     "ok": false,
+     "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Flat round seat in the block, across",
+     "book": "wider than the hexagon’s corners, 31.2",
+     "measured": 32.4,
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale. No page gives the width of the seat"
     }
    ],
-   "shape": "Screw-in type with a hexagon and a plug at the side, as in the Camry manual. The van’s type is not confirmed.",
+   "shape": "Screw-in type with a hexagon and a plug at the side, as in the Camry manual. The van’s type is not confirmed. It stands on a flat round seat now, with metal under it all round.",
    "eye": [
     "Whole size",
-    "That the van has this type"
+    "That the van has this type",
+    "Width of its seat"
    ],
-   "fix": "Give the block a flat round seat of at least 32 mm across for each knock sensor (or make the sensor’s hexagon smaller). As drawn, the corners of the hexagon stand up to 1.4 mm deep in the wall of the block, at three places each.",
+   "fix": "",
    "sign": "168735/531997/-13500/-15588/-14000/26913/15588/26800"
   },
   {

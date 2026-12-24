@@ -421,12 +421,12 @@
   },
   {
    "id": "ac_elbow",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Head, seen square on from above: tip of its stud, toward the front of the engine from the middle of the shaft",
      "book": "48.2 +/-3",
-     "measured": 48.8,
+     "measured": 50.8,
      "unit": "mm",
      "class": "drawing",
      "ok": true,
@@ -435,37 +435,47 @@
     {
      "what": "Head on Toyota’s exploded view, where the elbow sits on the compressor",
      "book": "on the drawn lines, +/-4",
-     "measured": "10 to 12 too far to the left, 3 to 4 too high",
+     "measured": "tip of the stud 4 to the left and 2 low, right edge 5, left end 8 to the left",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": null,
      "src": "RM915E 55-41, picture I31774, at an angle; laid over the finished model by its four ears, nose and screw hole, good to about 4 mm"
     },
     {
-     "what": "Height of the head on two pictures of the fitted compressor",
+     "what": "Height of the head on two pictures of the fitted compressor, against the first reading",
      "book": "20 +/-10 and 27 +/-15 lower",
-     "measured": "too high on both",
+     "measured": "10.5 lower",
      "unit": "mm",
      "class": "drawing",
-     "ok": false,
+     "ok": null,
      "src": "RM915E 55-47, picture I31562, and 14-151, picture A62388, both at an angle, the first in perspective: rough"
     },
     {
-     "what": "Shares metal with the rear cover of the alternator",
-     "book": 0,
-     "measured": "250, and the stud on it another 104",
-     "unit": "cubic mm",
+     "what": "Room to the rear cover of the alternator, as drawn",
+     "book": "more than 0",
+     "measured": 1.6,
+     "unit": "mm",
      "class": "derived",
-     "ok": false,
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "The same while the alternator swings to set the belt",
+     "book": "more than 0 over the whole slot",
+     "measured": "3.4 with the listed belt of 1036 mm; the two touch when the belt is shorter than about 1026 mm, over the loosest 4 of the slot’s 14 degrees",
+     "unit": "",
+     "class": "derived",
+     "ok": null,
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Flange, pipe and the long sloping head have Toyota’s shape. The head stands too high and too far toward the belts, so it cuts into the rear cover of the alternator.",
+   "shape": "Flange, pipe and the long sloping head have Toyota’s shape. The head now lies on Toyota’s exploded view within about 5 mm, its far end within 8, and is free of the alternator. Its height is still only good to about 10 mm.",
    "eye": [
-    "Inside"
+    "Inside",
+    "Place of the head, to about 10 mm"
    ],
-   "fix": "Lower the head by about 10 mm and move it 4 mm to the front and 5 mm toward the gearbox; its stud goes with it. Toyota’s pictures put it 3 to 11 mm lower, best guess 7. In the steps tried, 10 is the least that clears, and only with the alternator 6 mm further from the crankshaft (see its belt): then 1.5 mm is left between the two. Now they stand in each other. A photo of the van between hose elbow and alternator, with a ruler, should decide the final place.",
-   "sign": "430570/1574458/-15892/53277/-171976/46444/144411/-91672"
+   "fix": "",
+   "sign": "417794/1530683/-13112/53310/-179644/46402/133458/-91683"
   },
   {
    "id": "ac_elbow_oring",
@@ -511,7 +521,7 @@
      "src": "RM915E 55-41, exploded view I31774; viewing angle and scale worked out from the four ears, the nose and the screw hole, good to about 3 mm; RM915E 55-43, picture E58517 (square on, from above); 0.148 mm to a dot, from the pulley of 120.65 mm that sellers list. The belt ribs drawn on it would make every size up to 7 percent larger"
     }
    ],
-   "shape": "Two studs with a smooth nose, as drawn. The one on the elbow stands with the elbow’s head and moves with it, see there.",
+   "shape": "Two studs with a smooth nose, as drawn. The one on the elbow stands with the elbow’s head, see there. It is 4.3 mm clear of the alternator.",
    "eye": [
     "Thread"
    ],
@@ -665,7 +675,7 @@
     "Inside"
    ],
    "fix": "",
-   "sign": "1320838/4688493/-50843/-69113/-170992/50848/66816/-139576"
+   "sign": "1317215/4803024/-50843/-69113/-170992/50848/66816/-139576"
   },
   {
    "id": "ac_housing_oring",
@@ -780,7 +790,7 @@
     "Ribs"
    ],
    "fix": "",
-   "sign": "1801916/5951161/-50844/-58987/-140942/59410/69948/-92863"
+   "sign": "1799726/6024253/-50844/-58987/-140942/59410/69948/-92863"
   },
   {
    "id": "ac_block_oring",
@@ -875,7 +885,7 @@
     "All sizes"
    ],
    "fix": "",
-   "sign": "228325/769885/-7000/-7000/-139896/7000/7000/15660"
+   "sign": "228047/774747/-7000/-7000/-139896/7000/7000/15660"
   },
   {
    "id": "ac_front_cylinder",
@@ -914,7 +924,7 @@
     "Inside"
    ],
    "fix": "",
-   "sign": "1653751/5877771/-51163/-69113/-92865/51161/66816/-44786"
+   "sign": "1653644/5881504/-51163/-69113/-92865/51161/66816/-44786"
   },
   {
    "id": "ac_front_housing",
@@ -946,6 +956,15 @@
      "class": "drawing",
      "ok": true,
      "src": "RM915E 55-41"
+    },
+    {
+     "what": "Shaft: distance from the crankshaft",
+     "book": "196 to 200 (picture); 200 to 204 (two listed belts)",
+     "measured": 202.0,
+     "unit": "mm",
+     "class": "listing",
+     "ok": true,
+     "src": "RM915E 14-141, picture A62387, by the scale of the block’s stud holes; 2 percent more by Gates K060407 and K060374, search excerpts"
     }
    ],
    "shape": "Star of ribs and pockets for the bolt heads, as drawn.",
@@ -965,9 +984,9 @@
  "book_errors": [],
  "open": [
   "WHICH COMPRESSOR. The drawings show the one of the 2002 Camry with this engine. Listings give a Denso 10PA17C for this van. The label on the real one settles it.",
-  "SUCTION ELBOW. Its place comes from slanted pictures of the Camry. A photo between alternator and hose elbow from the front, with a ruler, settles it for the van.",
   "SCALE. No Toyota size is printed. The rims of the pulley measure 124.5 to 127 mm on Toyota’s view from the belt end. A caliper over the rims and over the ribs settles it, and with it the size of the whole compressor.",
   "DO THE LOWER BOLTS GO INTO THE OIL PAN? In the model they end in the bracket. The pages do not decide it. A photo from below of the lower bolts settles it.",
-  "PLACE ON THE ENGINE: 198 mm from the crankshaft in the model, 196 to 200 mm on Toyota’s front view. Along the engine the belt settles it: all three pulleys lie in one line within 0.2 mm."
+  "SUCTION ELBOW. The height of its head comes from slanted pictures of the Camry, good to about 10 mm, and it was set where it just clears the alternator. A photo of the van between alternator and hose elbow from the front, with a ruler, settles it.",
+  "PLACE ON THE ENGINE. 202 mm from the crankshaft in the model; Toyota’s front view gives 196 to 200, two listed belts ask for 2 percent more. Along the engine the belt settles it: all three pulleys lie in one line within 0.2 mm."
  ]
 }

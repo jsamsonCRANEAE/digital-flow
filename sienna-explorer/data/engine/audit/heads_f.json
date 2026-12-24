@@ -140,6 +140,24 @@
      "class": "derived",
      "ok": true,
      "src": "Tried on the model as a grid of 0.25 mm, with the valve at rest and pushed in; the scheme is Toyota’s (DR012N EG-54, 3.3 liter engine), where the ways run is by eye"
+    },
+    {
+     "what": "Ports against the openings of the gaskets, all three cylinders",
+     "book": "open; the gasket a little wider than the port",
+     "measured": "open; port 0.8 mm inside the gasket on the intake side, 0.4 on the exhaust side",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Water, oil and gas spaces of the finished engine against each other",
+     "book": "closed",
+     "measured": "closed; thinnest metal round the water 2.7 mm to the outside, 3.3 to the ports",
+     "unit": "",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale, in steps of 0.6 mm"
     }
    ],
    "shape": "Lifter bores, bearings, bolt holes and outline follow Toyota’s views closely. The gearbox end, with its small holes, follows the sister engine with variable timing. The seat of the recessed bolt is a full ring now, and the oil way to the timing control is there.",
@@ -150,7 +168,7 @@
     "The lug for the water inlet pipe"
    ],
    "fix": "",
-   "sign": "40285722/95633919/-100213/-98356/222488/106173/423011/346513"
+   "sign": "40090317/96190982/-100161/-98524/222490/106232/423008/346508"
   },
   {
    "id": "head_gasket_f",
