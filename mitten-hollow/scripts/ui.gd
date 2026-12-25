@@ -423,7 +423,7 @@ func show_settings(back: Callable, tab := 0) -> void: # two pages in one: both a
 	_row(v, "Calm picture", _cycle("calm", ["Off", "On"], func() -> void: still.call(); G.main.apply_cfg())); _row(v, "Motion blur", blur); _row(v, "Ink", _cycle("ink", ["Off", "Soft", "Bold"])); _row(v, "Lens and foreground", lens); still.call()
 	v.add_child(label("Calm: no shaking, zooming, blur, speed lines or boughs.", 15, MUTE.darkened(0.15), 500))
 	v = side[1]; _row(v, "Picture", _cycle("quality", ["Light", "High", "Ultra", "Extreme"], G.main.apply_cfg)); _row(v, "What makes it real", button("Twelve words", func() -> void: show_words(func() -> void: show_settings(back)), false, 18)); _row(v, "Screen", _cycle("fullscreen", ["Window", "Full screen"], G.main.apply_cfg))
-	_row(v, "Keep it smooth", _cycle("smooth", ["Off", "On"], G.main.apply_cfg)); _row(v, "Frame counter (F3)", _cycle("fps", ["Off", "On"]))
+	_row(v, "Keep it smooth", _cycle("smooth", ["Off", "On"], G.main.apply_cfg)); _row(v, "Frame counter (F3)", _cycle("fps", ["Off", "On"])); Awake.rows(v, show_settings.bind(back))
 	if not G.rays.fancy: v.add_child(label("This PC is using the simple renderer:\nno traced light or motion blur.", 15, MUTE.darkened(0.15), 500))
 	# playing
 	v = side[2]; _row(v, "Look speed", _slider("sens", 0.2, 2.5)); _row(v, "Flip up/down look", _cycle("invert", ["Off", "On"])); _row(v, "Aim help", _cycle("aim_help", ["Off", "On"])); _row(v, "Friends' words stay", _cycle("talk", ["Quick", "Comfortable", "Long", "Until I press"]))

@@ -210,7 +210,7 @@ func _notification(w: int) -> void:
 	if w == NOTIFICATION_WM_CLOSE_REQUEST: save_game(); save_cfg()
 	elif w == NOTIFICATION_APPLICATION_FOCUS_IN: _focused = true
 	elif w == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_focused = false; if state == "play" and not bot: G.party.by = Player.KEYS; pause()
+		_focused = false; if state == "play" and not bot and not Awake.goes_on(): G.party.by = Player.KEYS; pause()
 
 func apply_cfg() -> void:
 	if headless: return
@@ -239,6 +239,7 @@ func tap(a: String) -> bool: return G.player.tap(a)
 func _process(dt: float) -> void:
 	_t += dt; for p in G.players: p.cool = maxf(0.0, p.cool - dt)
 	if not G.cam or not G.cam.is_inside_tree(): return
+	if Bench.on: return      # "Measure this PC" has the camera
 	if G.words.showing >= 0 or state != "title": G.world.lend(-1.0)
 	if G.words.showing >= 0: G.cam.global_transform = G.words.view(); G.cam.fov = 48.0; return
 	if state == "title": _title_cam(dt); return

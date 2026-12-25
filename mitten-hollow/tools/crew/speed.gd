@@ -1,6 +1,6 @@
 extends RefCounted
 ## Speed: where the time goes, and what the frame-rate keeper does on cards nobody here owns.
-## groups: speed_pace,speed_stalls
+## groups: speed_pace,speed_stalls speed_away,speed_feet,speed_rows,speed_bench
 var T: Node
 
 # ---------------------------------------------------------------- who costs what on the processor
@@ -190,6 +190,54 @@ func t_speed_pace() -> void:
 	T.ok(G.pace.relief == 0 and G.pace.k == 1.0, "a 3.6 save that remembers a lowered picture starts fresh"); G.pace.k = 0.6; G.pace.relief = 1; m.save_cfg(); var c := ConfigFile.new(); c.load(m.save_path)
 	T.ok(not c.has_section_key("settings", "tuned") and c.get_value("settings", "quality") == 2, "and what the keeper does is never saved"); m.bot = true; G.pace.fresh() if G.pace.has_method("fresh") else null; G.pace.relief = 0; G.pace.k = 1.0; DirAccess.remove_absolute(ProjectSettings.globalize_path(m.save_path))
 
+# ---------------------------------------------------------------- nobody looks; the clock; Settings; "Measure this PC"
+func _push(d: int, v: float) -> void: var e := InputEventJoypadMotion.new(); e.device = d; e.axis = JOY_AXIS_LEFT_Y; e.axis_value = v; Input.parse_input_event(e)
+func t_speed_away() -> void:
+	var m := G.main; T.fresh(); T._hands(); G.cfg.limit = 0; m._notification(m.NOTIFICATION_APPLICATION_FOCUS_IN); await T.frames(3)
+	T.ok(Engine.max_fps >= 120, "in front: as many pictures as the screen wants (%d)" % Engine.max_fps)
+	m._notification(m.NOTIFICATION_APPLICATION_FOCUS_OUT); await T.frames(3); T.ok(m.state == "pause" and Engine.max_fps <= 10, "alone, another window in front: a pause, and %d pictures a second" % Engine.max_fps)
+	m._notification(m.NOTIFICATION_APPLICATION_FOCUS_IN); await T.frames(3); T.ok(m.state == "pause" and Engine.max_fps >= 120, "back again: the pause stays, the pictures come at once"); m.resume()
+	await T.crew(2); m.bot = false; m._notification(m.NOTIFICATION_APPLICATION_FOCUS_OUT); await T.frames(3); T.ok(m.state == "play" and not T.get_tree().paused and Engine.max_fps >= 120, "two of you, and something pops up: nobody's game stops")
+	var z := G.players[1].position; for i in 40: _push(3, -1.0 if i % 2 else -0.98); await T.sim(1.0)
+	T.ok(m.state == "play" and Engine.max_fps >= 120 and G.players[1].position.distance_to(z) > 3.0, "forty seconds later the other one is still walking about (%.0f m)" % G.players[1].position.distance_to(z)); T.ok(G.players[1].quiet < 5.0, "and is not taken for somebody who has left")
+	_push(3, 0.0); await T.sim(25.0); T.ok(m.state == "play" and Engine.max_fps <= 10, "nobody touches anything: few pictures, still no pause"); _push(3, -1.0); await T.frames(4); T.ok(Engine.max_fps >= 120, "one push, and it is all there"); _push(3, 0.0); await T.sim(185.0); T.ok(m.state == "pause", "three minutes later it is a pause after all")
+	m._notification(m.NOTIFICATION_APPLICATION_FOCUS_IN); m.resume(); await T.frames(3); T._hands_off(); T.tidy()
+	if "limit" in G.cfg: G.cfg.limit = 3; G.pace.get_child(0).apply(); T.ok(Engine.max_fps == 30 and is_equal_approx(G.pace.target, 30.0), "a limit of 30 is a limit of 30, and nothing is given up to be quicker than that"); G.cfg.limit = 0; G.pace.get_child(0).apply()
+func t_speed_feet() -> void: # footprints last as long on every screen
+	T.ok(G.trails.has_method("tiles"), "the snow fills up by the clock"); if not G.trails.has_method("tiles"): return
+	for hz in [10, 30, 60, 144, 240]:
+		var due := 0.0; var n := 0; for i in hz * 60: due += G.trails.tiles(1.0 / hz); n += int(due); due -= int(due)
+		T.ok(absi(n - 3600) <= 2, "%d pictures a second: %d squares of snow in a minute" % [hz, n])
+	T.play(); var a: int = G.trails._tile; await T.sim(1.0); var moved := posmod(G.trails._tile - a, 144); T.ok(absi(moved - 60) <= 3, "and in the game as well (%d in a second)" % moved); T.get_tree().paused = true; a = G.trails._tile; await T.frames(30); T.ok(G.trails._tile == a, "not while the game waits"); T.get_tree().paused = false
+func t_speed_rows() -> void: # the three rows in Settings
+	T.fresh(); G.ui.show_settings(G.ui.show_title); await T.frames(2); var keys := []; var go: Button = null
+	for b: Button in G.ui.menu.find_children("*", "Button", true, false): if b.has_meta("key"): keys.append(b.get_meta("key")) 
+	for b: Button in G.ui.menu.find_children("*", "Button", true, false): if b.text == "Measure this PC": go = b
+	T.ok("vsync" in keys and "limit" in keys and go != null, "vsync, a limit, and Measure this PC"); if go == null: return
+	var p: Control = G.ui.menu.get_child(0); T.ok(p.get_global_rect().size.y <= 712.0 and p.get_global_rect().position.y >= 0.0, "and the page still fits (%.0f high)" % p.get_global_rect().size.y)
+	go.pressed.emit(); await T.frames(2); T.ok(G.ui._menu_name == "measure" and "nothing is sent anywhere" in _all(), "it says what it will do first"); G.ui.back(); await T.frames(2); T.ok(G.ui._menu_name == "settings", "and Back leads back"); G.ui.close(); T.play()
+func _all() -> String:
+	var o := ""; for l: Node in G.ui.menu.find_children("*", "", true, false): if (l is Label or l is Button) and not l.is_queued_for_deletion() and l.is_visible_in_tree(): o += l.text + " "
+	return o
+func _like() -> Array: var g := G.main; var p := G.players[0]; return [g.state, T.get_tree().paused, p.position, p.mode, snappedf(G.world.tod, 0.0001), G.cfg.duplicate(true), G.pace.k, G.pace.relief, G.players.size(), Engine.max_fps, G.cam.global_transform, G.cam.fov, G.main.npcs.map(func(n: Npc) -> Vector3: return n.position), T.get_tree().root.disable_3d, G.split.on, G.rays.twins.size(), Performance.get_monitor(Performance.OBJECT_NODE_COUNT) - G.ui.menu.find_children("*", "", true, false).size()]
+func t_speed_bench() -> void:
+	if not ResourceLoader.exists("res://scripts/bench.gd"): T.ok(false, "Measure this PC"); return
+	var B: GDScript = load("res://scripts/bench.gd"); DirAccess.remove_absolute(ProjectSettings.globalize_path(B.FILE)); T.fresh(); T.at(3, 6, 0.6); G.pace.relief = 1; G.pace.k = 0.7
+	for many in [1, 3]:
+		await T.crew(many); await T.sim(0.5); G.main.pause(); await T.frames(4); var was := _like(); var back := [0]; var home := func() -> void: back[0] += 1; G.ui.show_pause()
+		var b: Node = B.start(home); b.speed = 0.02; await T.frames(12); T.ok(G.cam.global_position.distance_to((was[10] as Transform3D).origin) > 1.0 and G.ui._menu_name == "measuring", "off it goes, with %d of you" % many); G.ui.back(); await T.frames(6)
+		T.ok(back[0] == 1 and not B.on and not FileAccess.file_exists(B.FILE), "stopped halfway: back where you were, and no half a file"); var now := _like(); for i in was.size(): if now[i] != was[i]: T.ok(false, "still as it was: %d (%s, now %s)" % [i, was[i], now[i]])
+		b = B.start(home); b.speed = 0.02; b.patience = 1e9; await _until(func() -> bool: return not B.on, 60.0); await T.frames(4); T.ok(b == null or not is_instance_valid(b) or b.rows.size() == 24, "all the way round"); now = _like(); for i in was.size(): if now[i] != was[i]: T.ok(false, "still as it was: %d (%s, now %s)" % [i, was[i], now[i]])
+		T.ok(now == was, "the game is as it was"); T.ok(G.ui._menu_name == "measured" and "suits" in _all(), "an offer: " + _all().left(90))
+		var f := FileAccess.get_file_as_string(B.FILE); var lines := f.split("\r\n"); var n := Array(lines).filter(func(l: String) -> bool: return ["Light", "High", "Ultra", "Extreme"].any(func(q: String) -> bool: return l.begins_with(q))).size()
+		T.ok(n == 24 and "Graphics:" in f and "Processor:" in f and "Suits this PC:" in f, "a file with all %d lines" % n); var who := OS.get_environment("USER"); T.ok((who == "" or not who in f) and not OS.get_user_data_dir() in f and not "/home" in f, "and nobody's name in it")
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(B.FILE)); G.ui.back(); await T.frames(2); G.main.resume(); T.tidy(); T.play()
+	# it offers, you choose
+	var x: Node = B.new(); G.main.add_child(x); x._back = G.ui.show_pause; for q in 4: for i in 6: x.rows.append({"level": q, "place": i, "views": [1, 1, 1, 1, 2, 4][i], "middle": [3.0, 9.0, 14.0, 30.0][q] * [1, 1, 1, 1, 1.4, 2.5][i]})
+	T.ok(x.choose(1) == 2 and x.choose(4) == 0, "14 ms fits a 60 Hz screen, 30 does not; for four of you it is lighter"); G.cfg.quality = 3; x._done_page(2, 0); await T.frames(2); T.ok(G.cfg.quality == 3, "nothing changes by itself")
+	for q: Button in G.ui.menu.find_children("*", "Button", true, false): if q.text == "Use Ultra": q.pressed.emit(); break
+	T.ok(G.cfg.quality == 2, "until you press it"); x.queue_free(); G.pace.relief = 0; G.pace.k = 1.0; G.ui.close(); T.play()
+
 # ---------------------------------------------------------------- drawing: what each picture costs on whatever draws this (only the proportions mean anything)
 func _cpu() -> float: # processor seconds of this process so far, all threads: other programs on the machine do not disturb it
 	var f := FileAccess.open("/proc/self/stat", FileAccess.READ); if f == null: return 0.0
@@ -223,3 +271,14 @@ func s_speed_first() -> void:
 func s_speed_mem() -> void: # memory on the card, by picture size and setting; it does not depend on how fast the card is
 	G.cfg.smooth = false; T.play(); T.at(5.5, 7.0, 0.65); T._cap(false); var mb := func(k: int) -> float: return _info(k) / 1048576.0
 	for q in [0, 2, 3]: G.cfg.quality = q; G.pace.apply(); await T.frames(2); print("    level %d at %s: %.0f MB (textures %.0f, meshes %.0f), %d draws, %d triangles" % [q, DisplayServer.window_get_size(), mb.call(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED), mb.call(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED), mb.call(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED), _info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), _info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+func s_speed_bench() -> void: # the whole walk on whatever draws this; the file goes next to the pictures
+	G.cfg.smooth = false; T.play(); await T.wait(0.3); G.main.pause(); T._cap(false); var b := Bench.start(G.ui.show_pause); b.speed = 0.01; b.patience = 1e9; var t := Time.get_ticks_msec()
+	while Bench.on: await T.frames(1)
+	print("    measured in %.0f s" % ((Time.get_ticks_msec() - t) / 1000.0)); var f := FileAccess.open(T.out.path_join("speed.txt"), FileAccess.WRITE); f.store_string(FileAccess.get_file_as_string(Bench.FILE)); f.close(); await T.frames(2)
+func s_speed_walk() -> void: # what you see meanwhile, in the arena
+	T.play(); await T.wait(0.3); G.main.pause(); var b := Bench.start(G.ui.show_pause); T._cap(true); b.speed = 1e6; await T.frames(3); b._at = 3; b._tell.text = "Ultra, in a snowball fight\n16 of 24"; await T.frames(3)
+func s_speed_settings() -> void: T.play(); G.main.pause(); G.ui.show_settings(G.ui.show_pause); await T.wait(0.4)
+func s_speed_page() -> void: T.play(); G.main.pause(); Bench.open(G.ui.show_pause); await T.wait(0.4)
+func s_speed_offer() -> void:
+	T.play(); G.main.pause(); await T.frames(2); var x := Bench.new(); G.main.add_child(x); x._back = G.ui.show_pause; for q in 4: for i in 6: x.rows.append({"level": q, "place": i, "views": [1, 1, 1, 1, 2, 4][i], "middle": [3.0, 9.0, 14.0, 30.0][q] * [1, 1, 1, 1, 1.4, 2.5][i]})
+	x._done_page(1, 0); await T.wait(0.4)

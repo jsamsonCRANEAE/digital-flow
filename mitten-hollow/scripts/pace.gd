@@ -15,7 +15,9 @@ var only := -1                   # "Measure this PC" asks for one level after th
 # giving rays back: what the last step down saved, how long it has been calm, and how long to wait before trying (longer every time it was too early)
 var _share := 0.4; var _before := 0.0; var _calm := 0.0; var _wait := 8.0; var _since := INF; var _look := 0.0
 
-func _ready() -> void: process_mode = Node.PROCESS_MODE_ALWAYS
+func _ready() -> void: process_mode = Node.PROCESS_MODE_ALWAYS; add_child(Awake.new())
+## How often the screen shows a new picture. Without waiting for the screen, sixty a second is the aim.
+func screen() -> float: return DisplayServer.screen_get_refresh_rate(DisplayServer.window_get_current_screen()) if G.cfg.vsync and not G.main.headless else 60.0
 
 ## A picture has to be ready when the screen asks for one, or everybody waits for the next turn. So: every turn on a 60 or 75 Hz screen,
 ## every second turn at 120 or 144. Never fewer than about sixty a second, unless the player wants fewer.
@@ -52,6 +54,7 @@ func fresh() -> void: k = 1.0; relief = 0; _ema = -1.0; _hold = maxf(_hold, 1.0)
 ## Everything that is drawn in 3D: the window, and on a split screen the views in it.
 func ports() -> Array[Viewport]:
 	var o: Array[Viewport] = [get_viewport()]; if G.split and G.split.on: o.append_array(G.split.ports)
+	if Bench.on: o.append_array(Bench.me.ports)
 	return o
 
 ## How much of the window's width and height is drawn before it is made larger: no more pixels than a 16:9 picture `tall` lines high.
@@ -81,7 +84,7 @@ func busy() -> float:
 
 func _process(dt: float) -> void:
 	if G.main.headless or G.main.bot or only >= 0: return
-	_look -= dt; if _look <= 0.0: _look = 2.0; hz = DisplayServer.screen_get_refresh_rate(DisplayServer.window_get_current_screen())      # the window may have moved to another screen
+	_look -= dt; if _look <= 0.0: _look = 2.0; hz = screen()      # the window may have moved to another screen
 	if not G.cfg.smooth: return
 	if get_tree().paused or not G.main._focused: _hold = maxf(_hold, 1.0); _ema = -1.0; return      # a menu, or another window in front: that says nothing about the card
 	var ms := busy(); if ms <= 0.01: ms = dt * 1000.0 * 0.9
