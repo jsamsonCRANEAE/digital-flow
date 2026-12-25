@@ -65,6 +65,9 @@ The other way: when `waku` tells how wide its mortise is, call `own.x.kasagi_mor
 2. The slot in the top and in the neck block is 6.4 wide. The nut end of that rod is 9.5 wide over its last 54, which reach 31 into the body. Make it at least 10 there.
 3. The neck blank on the shopping list is one block of about 4 x 3 x 24 inches. This bench needs a board of 23 x 90 x 900, a 6.35 grooving plane or plough, a 6 chisel, a 4 mm key and a 12.7 maple dowel.
 
+4. On a phone a note from the master lies over the work until "I see" is touched. That is the shell's way on every bench. It is felt most while drilling and chiselling.
+5. "The shop did this for you" stays on the slip until the tool's whole job is done, also while the player is half way through. It reads a little wrong at the saw. The line comes from the shell.
+
 ## Not done, not known
 
 - Set by button, not by hand: planing the board to 23, sawing the back of the head down, stacking the heel, drilling for the dowel and the inserts, sawing the shaft to 60 wide, trimming the top and bottom of the tenon, shaping the headplate.
