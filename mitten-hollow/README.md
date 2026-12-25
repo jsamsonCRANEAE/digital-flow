@@ -12,8 +12,8 @@ days, and bold cross-hatching, ink outlines, speed lines and impact stars while 
 
 ## Play
 
-Run `MittenHollow.exe`. It is one file with nothing to install. Windows may show a blue "Windows protected your PC"
-box because the file is not code-signed: choose **More info**, then **Run anyway**.
+Run the installer, or unpack the zip and start `MittenHollow.exe`. (Unpack first: do not start it from inside the zip.) Windows may show a
+blue "Windows protected your PC" box because the files are not signed: choose **More info**, then **Run anyway**.
 
 It wants a graphics card with Vulkan (Direct3D 12 is the fallback). The rays are traced in ordinary shaders, so an RTX card
 is not needed. Without either, the game starts with a simpler picture and no rays.
@@ -47,6 +47,21 @@ Press F3 to see frames a second.
 | List / pause | Tab / Esc | D-pad up / Menu | D-pad up / Options | D-pad up / + |
 | Menus: choose / back | Mouse | A / B | Cross / Circle | A / B |
 | Full screen / frame counter | F11 / F3 | In settings | In settings | In settings |
+
+### Your save
+
+The game saves by itself every minute, when you pause, and whenever something happens. A save is written into a new file and checked before it takes the
+place of the old one, so if the power goes out you lose a minute at most. Everything is in `%APPDATA%\Godot\app_userdata\Mitten Hollow`:
+
+| File | What it is |
+|---|---|
+| `hollow.cfg` | Your save |
+| `hollow.before.cfg`, `hollow.morning.cfg` | The one before it, and the start of the day |
+| `hollow.damaged-....cfg` | One that could not be read. It is put aside, never deleted |
+| `hollow.second-....cfg` | What a second window kept, when the game was open twice |
+
+If your save is ever damaged, the game opens the best one that is left and tells you. To go back yourself, close the game, delete `hollow.cfg` and rename one of
+the others to `hollow.cfg`. To start over from day one, move all the `hollow` files somewhere else.
 
 ### Play together, one to four of you
 
@@ -194,11 +209,19 @@ GODOT=/path/to/godot tools/test.sh                                          # lo
 GODOT=/path/to/godot tools/bake.sh                                          # after changing the world: re-bake voxels and ray grid (numpy scipy)
 python3 blender/build.py                                                    # after changing a movement: rebuild baked/moves.json (Blender's bpy 5.3.1)
 python3 tools/make_audio.py                                                 # re-synthesise the sounds (numpy scipy soundfile)
+tools/release.sh                                                            # the zip and the installer people download, or nothing
 ```
+
+`tools/release.sh` builds what is committed, runs the checks on a Windows exe under Wine, proves that the exe for players is the same one without the
+test harness, starts it, installs and uninstalls it, and only then packs. `--from <branch>` does the same for another branch. `tools/release.sh --help` says what it needs and where it looks. The version is
+`config/version` in `project.godot` and nowhere else; what is new in it goes into `docs/whats-new.md`; publisher and copyright are the two lines below the version.
+`docs/first-start-test.md` is what to try on a real PC afterwards. Every licence we owe is in the game (**Settings > Made with**) and in `LICENSES.txt`.
 
 | Where | What |
 |---|---|
 | `scripts/main.gd` | Start-up, the day's list, prompts, saving, input map |
+| `scripts/store.gd` | The save file: written safely, read carefully, kept twice |
+| `scripts/knit.gd` + `shaders/knit.gdshader` | The title: the knitted name, the mittens and their washing line |
 | `scripts/world.gd` | Terrain, village, trees, day and night, collisions |
 | `scripts/kid.gd`, `player.gd`, `npc.gd`, `dog.gd` | Characters, camera, friends and rivals |
 | `scripts/lane.gd`, `keeper.gd` | Lantern Lane: twelve shops, the stable, and the animals behind the counters |
@@ -221,4 +244,6 @@ python3 tools/make_audio.py                                                 # re
 | `scripts/mirror.gd` + `shaders/ice.gdshader` | The pond: a second camera under the ice, stones, caustics and fish |
 | `scripts/near.gd`, `pace.gd` | Foreground and focus; the frame-rate keeper |
 | `scripts/trails.gd` + `shaders/snow.gdshader` | Footprints pressed into the snow |
-| `tools/probe.gd` | Test and screenshot harness (`-- --test=...`, `-- --shot=...`) |
+| `scripts/thanks.gd` | Settings > Made with: whose work the game stands on, and LICENSES.txt |
+| `tools/release.sh`, `release.py`, `installer.nsi` | From a commit to the zip and the installer |
+| `tools/probe.gd` | Test and screenshot harness (`-- --test=...`, `-- --shot=...`). Not in the exe for players |

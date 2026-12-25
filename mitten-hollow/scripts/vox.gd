@@ -9,7 +9,7 @@ var pos: Array[Vector3i] = []
 var col := PackedInt32Array(); var emi := PackedFloat32Array(); var sno := PackedFloat32Array(); var nrm := PackedVector3Array(); var knd := PackedInt32Array()
 
 func sample(mk: MK, s: float, xf := Transform3D.IDENTITY) -> Vox:
-	var v := mk.v; var ix := mk.ix; var inv := 1.0 / s; var step := s * 0.62; var ident := xf == Transform3D.IDENTITY
+	mk.work(); var v := mk.v; var ix := mk.ix; var inv := 1.0 / s; var step := s * 0.62; var ident := xf == Transform3D.IDENTITY
 	for t in range(0, ix.size(), 3):
 		var a := v[ix[t]]; var b := v[ix[t + 1]]; var d := v[ix[t + 2]]
 		if not ident: a = xf * a; b = xf * b; d = xf * d

@@ -78,6 +78,7 @@ func tick(dt: float) -> void:
 func _caught(dt: float) -> bool:
 	var see := false; var at := position + Vector3.UP * (1.15 if not crouch else 0.8)
 	for p in G.players:
+		if not p.cam.is_inside_tree(): continue      # somebody who has only just come in
 		var c := p.cam.global_position; var d := at - c; if d.length() > 17.0 or (-p.cam.global_basis.z).angle_to(d) > 0.30: continue
 		var free := true; for i in 12: var q := c + d * (0.08 + 0.84 * i / 12.0); if not G.world.touch(q, 0.02).is_empty() and q.distance_to(at) > 1.0: free = false; break
 		if free: see = true; who = p
@@ -95,7 +96,7 @@ func _swirl(dt: float) -> void:
 	if randf() < dt * 14.0: G.fx.emit(Fx.SPARK, position + Fx.rnd(0.5) + Vector3.UP * 0.8, Vector3.UP * 0.6, 0.9, 0.12, 0.0, 0.6, 0.0, Color("ffe08a"))
 func _vanish() -> void:
 	G.fx.burst(position + Vector3.UP * 0.7, Vector3.UP, 2.2); G.fx.sparkle(position + Vector3.UP * 0.9, 18); G.sfx.play("jingle", position, -5.0); G.sfx.play("shimmer", position, -9.0)
-	var m := _gift(); G.main.add_child(m); m.position = drop; m.rotation.y = randf() * TAU; m.scale = Vector3.ONE * 0.01; m.create_tween().tween_property(m, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.25); parcels.append(drop); _boxes.append(m); _gone(randf_range(80, 240))
+	var m: MeshInstance3D = MK.soon(_gift); G.main.add_child(m); m.position = drop; m.rotation.y = randf() * TAU; m.scale = Vector3.ONE * 0.01; m.create_tween().tween_property(m, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.25); parcels.append(drop); _boxes.append(m); _gone(randf_range(80, 240))
 	if sights == 1: G.ui.toast("Was that...? He left something.", 4.0)
 func _gone(wait: float) -> void: act = "away"; t = wait; visible = false; peeking = false; crouch = false; giggle = 0.0; if G.ui.bubbles.has(self): G.ui.bubbles[self].t = 0.0
 func _pick_up() -> void:

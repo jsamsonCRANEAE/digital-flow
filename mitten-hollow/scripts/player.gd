@@ -4,6 +4,7 @@ extends Kid
 
 enum {LOST = -3, ANY, KEYS}       # `dev`: a controller's number, or one of these. ANY = you play alone and everything in reach is yours; LOST = a controller fell asleep
 var dev := ANY; var brand := 0; var title := ""; var guid := ""; var seat := 0      # which place at the table, 0 to 3
+var was := LOST; var slept := 0.0; var quiet := 0.0      # the number their controller had before it went quiet, and when that was; how long nobody has touched it
 var peg := 0; var nap := 0.0      # whose clothes these are: 0 lives here, 1 to 3 are guests. And how long a controller that went quiet may still come back
 var outfit := [0, 0, 0, 0]; var bonks := 0; var streak := 0; var chain := 0.0; var cool := 0.0
 ## The name of one of your own buttons. Alone that is the plain action; together everyone has a set, "throw@2".
@@ -25,29 +26,30 @@ var roll: Dictionary = {}; var cozy := 0.0; var idle := 0.0; var skated := 0.0
 var full := -1.0; var soon := INF       # how long the wind-up has been complete, and when the next snowball reaches you
 var _aim_mat: StandardMaterial3D; var _focus := Vector3.ZERO; var _fov := 58.0; var _hold := 0.0; var _want_throw := false; var _side := 0.5; var _swing := 0.0; var _swing_to := 0.0
 
+static var _spot: ArrayMesh      # where your throw will land, the same for everybody
 func _ready() -> void:
 	cam = Camera3D.new(); cam.fov = 58; cam.near = 0.08; cam.far = 420; get_parent().add_child.call_deferred(cam)
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D
 	var sm := BoxMesh.new(); sm.size = Vector3.ONE * 0.055; mm.mesh = sm; mm.instance_count = 26
 	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color(1.0, 0.62, 0.35, 0.85); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.disable_fog = true
 	_aim_mat = m; dots = MultiMeshInstance3D.new(); dots.multimesh = mm; dots.material_override = m; dots.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; dots.top_level = true; dots.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; dots.visible = false; add_child(dots)
-	var t := Vox.new().sample(MK.new().torus(Vector3.ZERO, 0.24, 0.02, Color.WHITE, 24, 5), 0.05).mesh(0.05)
-	land = MeshInstance3D.new(); land.mesh = t; land.material_override = m; land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; land.top_level = true; land.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; land.visible = false; add_child(land); sit_down(seat)
+	if _spot == null: _spot = Vox.new().sample(MK.new().torus(Vector3.ZERO, 0.24, 0.02, Color.WHITE, 24, 5), 0.05).mesh(0.05)
+	land = MeshInstance3D.new(); land.mesh = _spot; land.material_override = m; land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; land.top_level = true; land.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; land.visible = false; add_child(land); sit_down(seat)
 
 func look_input(d: Vector2) -> void:
 	if d.length_squared() > 0.000004: _swing = 0.0      # you know best where to look
 	cam_yaw -= d.x; cam_pitch = clampf(cam_pitch - d.y * (-1.0 if G.cfg.invert else 1.0), -1.15, 0.75)
 	idle = 0.0
 
-var _dash := false; var _ducked := false
+var _dash := false; var _ducked := false; var turning := 0.0      # how long a key has been turning you: see Keys.ease_in
 ## Back from a menu: the button that closed it must not make you duck.
 func let_go() -> void: _ducked = on("crouch"); _dash = false; _want_throw = false
 
 func control(dt: float) -> void:
-	var stick := Input.get_vector(act("look_left"), act("look_right"), act("look_up"), act("look_down"))
+	var stick: Vector2 = Keys.ease_in(self, G.party.steer(self, "look_"), dt)
 	# slower up and down, and slower while you aim: a thumb is not a wrist
 	if stick.length() > 0.05: look_input(stick * stick.length() * Vector2(1.0, 0.75) * dt * (2.9 if charge < 0.0 else 1.7) * G.cfg.sens)
-	var mv := Input.get_vector(act("left"), act("right"), act("up"), act("down"))
+	var mv: Vector2 = G.party.steer(self)
 	wish = Basis(Vector3.UP, cam_yaw) * Vector3(mv.x, 0, mv.y)
 	# click the left stick to run until you stop, or hold the shoulder button
 	if hit("dash"): _dash = not _dash
@@ -202,10 +204,11 @@ func _camera(dt: float) -> void:
 	var cp := from + b.z * d
 	cp.y = maxf(cp.y, G.world.ground(cp.x, cp.z) + 0.25)
 	shake = maxf(0.0, shake - dt * 0.6)
-	cam.global_position = cp + b * Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * shake * 0.12
+	cam.global_position = cp + b * Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * (shake * 0.12 if not G.cfg.calm else 0.0)
 	cam.basis = b
 	var sp := vel.length()
 	_fov = G.damp(_fov, 58.0 + (6.0 if run and sp > 4 else 0.0) + (clampf(sp * 1.1, 0, 16) if mode == "sled" else 0.0) + (clampf(sp * 0.9 - 4.0, 0, 6) if mode == "ride" else 0.0) - (7.0 if charge >= 0.0 else 0.0) - (6.0 if seated else 0.0), 5.0, dt)
+	if G.cfg.calm: _fov = 58.0
 	cam.fov = _fov
 
 func _cam_hit(p: Vector3) -> bool:

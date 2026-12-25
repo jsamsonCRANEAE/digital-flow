@@ -35,12 +35,13 @@ func setup() -> void:
 	process_priority = 60; top_level = true
 
 func _process(dt: float) -> void:
-	_t += dt; var cam := G.cam; var on: bool = G.cfg.lens and G.cfg.quality > 0
+	_t += dt; var cam := G.cam; var on: bool = G.cfg.lens and G.pace.level > 0
 	if cam == null or not cam.is_inside_tree(): return
 	var st: String = G.main.state; var p := G.player
-	want = 0.0; if G.words.showing >= 0 or G.split.on: show = 0.0      # half a screen has no room for boughs
-	if G.words.showing >= 0 or G.split.on: pass
-	elif on and (st == "title" and not G.main._ward_on): want = 1.0
+	want = 0.0; if G.words.showing >= 0 or G.split.on or Bench.on: show = 0.0      # half a screen has no room for boughs
+	if G.words.showing >= 0 or G.split.on or Bench.on: pass
+	elif st == "title": pass      # the washing line hangs where the boughs would be
+	elif G.cfg.calm: show = 0.0
 	elif on and st == "play" and p.mode == "sit": want = smoothstep(1.5, 4.0, p.cozy)
 	elif on and st == "play" and (G.main.photo or p.idle > 9.0) and p.mode == "free" and not p.in_fight and p.vel.length() < 0.2: want = 0.8
 	show = G.damp(show, want, 2.2 if want > show else 5.0, dt)
@@ -58,7 +59,7 @@ func _process(dt: float) -> void:
 	flakes.visible = on and st in ["play", "title", "pause"]
 	# focus: never on you, always on what is nearer than you or far beyond
 	focus.dof_blur_near_enabled = on; focus.dof_blur_far_enabled = on
-	var title := st == "title"; var near := 1.5 if title else clampf(p.dist * 0.42, 0.3, 1.5)
+	var title := st == "title" and not Bench.on; var near := 1.5 if title else clampf(p.dist * 0.42, 0.3, 1.5)
 	focus.dof_blur_near_distance = near; focus.dof_blur_near_transition = near * 0.7
 	_far = G.damp(_far, 15.0 if title else (22.0 if p.mode == "sit" or G.main.photo else (30.0 if p.charge >= 0.0 else 48.0)), 2.0, dt)
 	focus.dof_blur_far_distance = _far; focus.dof_blur_far_transition = _far * 1.3; focus.dof_blur_amount = 0.045 if title else 0.03
