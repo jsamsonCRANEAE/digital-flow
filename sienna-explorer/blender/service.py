@@ -161,7 +161,7 @@ s('countershaft', 'breaker 30 x1 -y', d='-y', rides='trans_case', bench=1, needs
 s('differential', 'hand x1 +x', d='+x', rides='trans_case', bench=1, needs='diff_carrier')
 s('valve_body', 'ratchet 10 x10 *', d='-z', needs='trans_pan', rides='trans_case')
 s('trans_pan', 'ratchet 10 x17 *', first=('-1,0,-.1', .030), d='-z', prep='atf', rides='trans_case')
-s('trans_upper_cover', 'ratchet 10 x9 *', d='*', rides='trans_case', bench=1)
+s('trans_upper_cover', 'ratchet 10 x9 *', d='*', rides='trans_case', bench=1, note='Eight bolts take 9.8 N·m. The ninth, bolt A in Toyota’s drawing, takes 19.6 N·m.')
 s('trans_end_case', 'ratchet 12 x12 -y', d='-y', rides='trans_case', bench=1)
 s('overdrive', 'snapring x1 -y', d='-y', rides='trans_case', bench=1, needs='trans_end_case')
 s('trans_pump', 'ratchet 12 x7 *', d='+y', rides='trans_case', bench=1, needs='torque_converter', note='Toyota pulls it out of the case with a special puller.')
