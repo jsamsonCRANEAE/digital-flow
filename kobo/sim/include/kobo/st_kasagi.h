@@ -88,6 +88,8 @@ public:
     }
     // Light under a straightedge pressed at the middle of one slope: half 1 is the one that gets the glue, half 0 becomes the face of the head
     static double light(const double* a, int half) { double H[NH]; hull(a, H); const int m = half ? 15 : 5; const double s = (H[m + 1] - H[m - 1]) / 2; double big = 0; for (int i = m - 5; i <= m + 5; ++i) big = std::max(big, H[m] + s * (i - m) - a[i]); return big; }
+    int worstLane() const { int w = 1; double m = 0; for (int l = 0; l < LANES; ++l) { const double g = std::max(light(h[l], 0), light(h[l], 1)); if (g > m + 1e-9) { m = g; w = l; } } return w; }
+    void lightLine(int l, double* o) const { double H[NH]; hull(h[l], H); for (int i = 0; i < NH; ++i) o[i] = 0; for (int half = 0; half < 2; ++half) { const int m = half ? 15 : 5; const double s = (H[m + 1] - H[m - 1]) / 2; for (int i = m - 5; i <= m + 5; ++i) o[i] = std::max(o[i], H[m] + s * (i - m) - h[l][i]); } }      // what shows under the straightedge, to draw it
     double gap(int half = 1) const { if (!stacked) return 2e-5; double m = 0; for (auto& l : h) m = std::max(m, light(l, half)); return m; }      // not made yet: the shop's joint
     double light() const { return std::max(gap(0), gap(1)); }
     // How far the middle of the worst lane stands above a line from end to end (+) or lies below it (-). The sole rides over a hump and keeps it, so a hump has to be planed hollow first

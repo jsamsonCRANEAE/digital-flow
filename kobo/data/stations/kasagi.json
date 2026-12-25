@@ -5,7 +5,12 @@
    "name": "Cut the head slope",
    "kanji": "斜",
    "lead": "The head leans back 14 degrees, so that the strings press down on the nut. You could saw that shape out of one thick block, and some fine makers do. But our heel is 85 mm deep, so it would take a block that deep, and most of it would become waste. With one long, sloping cut a board 23 mm thick gives you the whole neck.",
-   "books": [],
+   "books": [
+    {
+     "img": "resaw",
+     "cap": "The same habit as in splitting a board: the saw follows two lines and you see one. Turn the wood often."
+    }
+   ],
    "tools": [
     "Mahogany board: 23 mm thick, 86 to 90 mm wide, 900 mm long",
     "Ryoba, 240 mm",
@@ -642,7 +647,12 @@
    "name": "Shape the head and drill for the tuners",
    "kanji": "巻",
    "lead": "Six holes decide how the strings run to the nut. They must stand square to the head, or the tuners sit crooked and turn stiffly. They must come out clean at the back, where the wood is thin and everyone will look.",
-   "books": [],
+   "books": [
+    {
+     "img": "outline",
+     "cap": "The turning saw goes round 1 mm outside the pencil line. The file does the rest."
+    }
+   ],
    "tools": [
     "Turning saw (mawashibiki)",
     "Chisel, scraper and files",
