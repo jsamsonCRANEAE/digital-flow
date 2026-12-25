@@ -98,7 +98,7 @@ func input(e: InputEvent) -> bool:
 # ---------------------------------------------------------------- a view that nobody holds any more
 ## Said in the pause menu when somebody seems to have gone home without switching off.
 func hint() -> String:
-	if G.party.together(): for p in G.players: if p != owner_() and p.quiet > STILL: return "%s has not moved for a while.\n\"Who is playing\" can close that view." % p.kname
+	if G.party.together(): for p in G.players: if p != owner_() and p.quiet > STILL: return "%s has not moved for a while." % p.kname
 	return ""
 func list(back: Callable, note := "") -> void:
 	_sure = null; var ui := G.ui; var v := ui._open("who", Control.PRESET_CENTER, Vector2.ZERO, 620); v.add_child(ui.label("Who is playing", 30, UI.ROSE, 700)); v.add_child(ui.label(note if note != "" else "Gone home, and the controller is still on? Close their view.", 17, UI.PINE if note != "" else UI.MUTE.darkened(0.2), 500))

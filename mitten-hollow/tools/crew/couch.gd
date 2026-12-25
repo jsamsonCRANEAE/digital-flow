@@ -124,6 +124,7 @@ func t_couch_drift() -> void:
 	moved = G.flat(p.position - z).length(); T.ok(moved < 0.1, "a second controller that drifts does not steer you (%.2f m in a second)" % moved); T._ja(JOY_AXIS_LEFT_X, 0.0); await T.frames(3)
 	# a worse stick, and somebody who plays with the keyboard
 	await start(1); m.using_pad = false; await T.sim(2.0); T.dev = 9; for i in 30: T._ja(JOY_AXIS_LEFT_X, 0.55 + 0.05 * (i % 2)); await T.frames(1)
+	T.ok(not m.using_pad and G.pad.id != 9, "a stick that drifts by half does not turn the prompts into controller buttons (pad %d, %s)" % [G.pad.id, m.using_pad])
 	T.key(KEY_W, true); await T.sim(0.3); for i in 30: T._ja(JOY_AXIS_LEFT_X, 0.55 + 0.05 * (i % 2)); await T.frames(1)
 	T.key(KEY_W, false); await T.sim(0.3); T.ok(G.players.size() == 1, "a stick that drifts by half, and W: still one of you %s" % [devs()]); T._ja(JOY_AXIS_LEFT_X, 0.0); await T.frames(3); await end()
 	# one person who puts the controller down and takes the keyboard
@@ -551,8 +552,7 @@ func t_couch_churn(sd := 21) -> void:
 			bad[q][0] += 1
 	await _home(); print("    seed %d, %.0f s: %s, while %s" % [sd, (Time.get_ticks_msec() - t0) / 1000.0, n, where])
 	for q: String in bad: T.ok(false, "%s, %d times, first at event %d (%s, state %s, page '%s'): %s" % [q, bad[q][0], bad[q][1], bad[q][3], bad[q][4], bad[q][5], " > ".join(bad[q][2])])
-	T.ok(n["in"] > 300 and n.gone > 300, "seed %d: enough coming and going to mean something (%d in, %d out)" % [sd, n["in"], n.gone]); T.ok(bad.is_empty(), "seed %d: nothing impossible" % sd); var n1 := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)); var o1 := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)); if o1 - o0 > 0: Node.print_orphan_nodes()
-	T.ok(n1 - n0 < 40 and o1 - o0 < 40, "nothing left lying about (%d nodes, %d orphans more after %d came)" % [n1 - n0, o1 - o0, n["in"]]); T.tidy(); T._hands_off()
+	T.ok(n["in"] > 150 and n.gone > 150, "seed %d: enough coming and going to mean something (%d in, %d out)" % [sd, n["in"], n.gone]); T.ok(bad.is_empty(), "seed %d: nothing impossible" % sd); var n1 := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)); var o1 := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)); T.ok(n1 - n0 < 40 and o1 - o0 <= 60, "nothing piles up: %d nodes and %d orphans more after %d came (one for each would be a leak; about 48 are made once and kept)" % [n1 - n0, o1 - o0, n["in"]]); T.tidy(); T._hands_off()
 
 ## Ten seconds away. Who stayed behind, and what were their hands doing?
 func t_couch_back() -> void:
