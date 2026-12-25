@@ -158,7 +158,7 @@ func stopped(b: Balls.Ball) -> bool:
 		return true
 	return false
 func _hits(q: Builds.Pile, at: Vector3, r: float) -> bool:
-	var y := at.y - q.position.y; return y < q.top() * q.scale.y + r and G.flat(at - q.position).length() < (0.68 if y < 1.25 * q.scale.y else 0.46) * q.scale.x + r
+	var y := at.y - q.position.y; return y < q.top() * q.scale.y + r and G.flat(at - q.position).length() < (q.radii[0] + 0.04 if y < q.radii[0] * 1.9 * q.scale.y else q.radii[1]) * q.scale.x + r
 func _chip(t: int, b: Balls.Ball) -> void:
 	var q: Builds.Pile = men[t]; var n := (3 if b.big else (2 if b.perfect else 1)) * (2 if b.back else 1); score[t] = maxi(0, score[t] - n)
 	q.wob = 1.0; q.scale = Vector3.ONE * lerpf(0.70, 1.0, float(score[t]) / SNOW); q.col.r = 0.57 * q.scale.x
@@ -251,7 +251,7 @@ func _finish() -> void:
 		G.ui.show_prizes(["The Mittens win!", "The Snowcaps win!", "A perfect tie!"][win if win >= 0 else 2], "%d - %d" % [wins[0], wins[1]] + ("" if win == 0 or even else "   ·   Warm hands, cold noses"), prizes); G.days.log.fight = [wins[0], wins[1]]
 		if warm_team.size() > 3 or fan: G.days.log.mixed = true      # not the usual teams: friends' lines about it would not be true
 		else: G.days.log.erase("mixed")
-	G.ui.fight_marks(); G.main.task("fight"); s.fights += 1; if win == 0 and kind != "waves": s.wins += 1
+	G.ui.fight_marks(); G.main.task("fight"); if kind != "waves": s.fights += 1; s.wins += int(win == 0)
 	G.main.save_game()
 
 ## Everybody is best at something. All of it counted, none of it made up: whoever stands out most in a thing gets it, players first.
@@ -307,8 +307,8 @@ func step(dt: float) -> void:
 			_end -= dt
 			if _end <= 0.0: _line(); G.ui.fight_hud(true)
 		"end":
-			_end -= dt; _over += dt
-			if _end <= 0.0: leave()
+			_end -= dt; _over += dt      # nobody has to press anything to stop: just wander off
+			if _end <= 0.0 or ready() and G.players.all(func(p: Player) -> bool: return G.flat(p.position - Vector3(World.ARENA.x, 0, World.ARENA.y)).length() > 18.5): leave()
 func _clock(dt: float) -> void:
 	time = maxf(0.0, time - dt); var before := time + dt
 	for s: float in [3.0, 2.0, 1.0]: if not last and before > s and time <= s: G.sfx.ui("count", -6.0, 1.3)
@@ -320,7 +320,13 @@ func _clock(dt: float) -> void:
 func behind() -> int:
 	if not G.cfg.close or kind == "waves": return -1
 	var d: int = score[0] - score[1]; var need := 2 if kind == "bonks" else 3; return 1 if d >= need else (0 if d <= -need else -1)
+## What else a throw may be meant for, besides people: [where, how it moves].
+func marks(p: Player) -> Array:
+	if state != "play" or not p.in_fight: return []
+	if kind == "waves": return waves.all.map(func(h: Waves.Hopper) -> Array: return [h.middle(), h.going * 0.8])
+	if kind == "guard" and men[1 - p.team]: return [[men[1 - p.team].position + Vector3.UP * 1.1, Vector3.ZERO]]
+	return []
 ## Where a friend throws in "Guard the snowman": as often at the snowman as at whoever stands in front of it.
 func mark(k: Kid) -> Vector3:
-	var h := behind(); if kind != "guard" or men[1 - k.team] == null or randf() > (0.6 if h < 0 else (0.9 if h == k.team else 0.25)): return Vector3.INF
+	var h := behind(); if kind != "guard" or men[1 - k.team] == null or randf() > (0.9 if h == k.team else ((0.6 if h < 0 else 0.3) if even else (0.35 if k.team == 0 else 0.85))): return Vector3.INF
 	return men[1 - k.team].position + Vector3.UP * 1.45

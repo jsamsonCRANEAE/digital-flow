@@ -93,7 +93,7 @@ Ring the bell and pick a game. A match takes two to four minutes, and one button
 | They want our cocoa! | Everybody on one side, alone or together. Snowmen come hopping for your five mugs, wave after wave, and more of them every time. One that gets a mug runs for it: hit it and the mug is yours again |
 
 - **Golden throw.** When your arm is all the way back the ring turns gold for a blink. Let go then, and the ball is faster and knocks a friend over for longer.
-- **Catch.** Blue squares close in around the middle of your view when a snowball is about to reach you. Press the packing button as they turn solid. The ball is yours, and thrown back it counts double.
+- **Catch.** Pale squares close in around the middle of your view when a snowball is about to reach you. Press the packing button as they turn blue. The ball is yours, and thrown back it counts double.
 - **Blizzard.** Three bonks in a row (eight against the snowmen) without being hit, and for five seconds you never run out of snow.
 - **The middle.** Now and then something comes down on a parachute: a giant snowball, three at once, or hot cocoa for quick feet. Your friends run for it too.
 - **Everybody fights like themselves.** Wren hides and aims, Pip never sits still, Otis is hard to hit and likes to catch, Bram goes for the big ones, Juniper just throws well.

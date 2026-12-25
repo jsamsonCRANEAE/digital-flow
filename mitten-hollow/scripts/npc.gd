@@ -9,7 +9,7 @@ var lines: Array = []; var _hailed := false      # said hello today
 var skate_a := 0.0
 
 # error (m), hide min, hide max, windup, dodge chance, throws per peek
-const LV := [[0.92, 1.7, 3.1, 0.98, 0.10, 1], [0.62, 1.2, 2.6, 0.78, 0.25, 2], [0.50, 0.9, 2.1, 0.60, 0.45, 3]]
+const LV := [[0.92, 1.7, 3.1, 0.98, 0.10, 1], [0.62, 1.2, 2.6, 0.78, 0.25, 2], [0.54, 0.9, 2.1, 0.60, 0.42, 3]]
 const ALLY := [0.60, 1.1, 2.5, 0.70, 0.35, 2]
 ## Everybody fights like themselves. Times the numbers above: error, hiding, wind-up; then extra dodge, extra throws, how often they
 ## run for what lands in the middle, and how often they catch.

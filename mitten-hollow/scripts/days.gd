@@ -151,6 +151,7 @@ func story() -> Array:
 
 func sums() -> String:
 	var s := G.main.stats; var o := ["%d day%s" % [n, "" if n == 1 else "s"], "%d bonk%s" % [s.get("hits", 0), "" if s.get("hits", 0) == 1 else "s"], "%d fight%s, %d won" % [s.get("fights", 0), "" if s.get("fights", 0) == 1 else "s", s.get("wins", 0)]]
+	if int(s.get("wave", 0)) > 0: o.append("cocoa kept until wave %d" % int(s.wave))
 	if not finds.is_empty(): o.append("%d little thing%s found" % [finds.size(), "" if finds.size() == 1 else "s"])
 	return "   ·   ".join(o)
 

@@ -157,6 +157,7 @@ func show_prizes(a: String, b: String, list: Array) -> void:
 	for r: Array in list:
 		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h); var c := ColorRect.new(); c.color = r[0].look.get("coat", ROSE); c.custom_minimum_size = Vector2(12, 12); c.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(c)
 		var n := label(r[0].kname, 18, INK, 600); n.custom_minimum_size.x = 96; h.add_child(n); var w := label(r[1], 18, PINE, 600); w.custom_minimum_size.x = 230; h.add_child(w); var k := label(r[2], 16, MUTE.darkened(0.12), 500); k.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; k.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(k)
+	var e := label("Once more? Or just wander off.", 14, MUTE.darkened(0.05), 500); e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(e)
 	_dock(prize_p, Control.PRESET_CENTER_TOP, Vector2(0, 108)); prize_p.modulate.a = 0.0; create_tween().tween_property(prize_p, "modulate:a", 1.0, 0.4)
 func pop_score(t: int) -> void:
 	var l := s_l if t == 0 else s_r; l.text = str(points(t)); l.pivot_offset = l.size / 2; l.scale = Vector2.ONE * 1.6; create_tween().tween_property(l, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -183,14 +184,21 @@ func tick_row(s: String, ok: bool, faded := true) -> HBoxContainer:
 		else: for q: Vector2 in [Vector2(3, 11), Vector2(5, 13), Vector2(7, 11), Vector2(9, 9), Vector2(11, 7)]: ic.draw_rect(Rect2(q, Vector2(2, 3)), Color.WHITE))
 	row.add_child(ic); row.add_child(label(s, 17, MUTE if ok and faded else INK, 500)); return row
 
+## A ring of squares with a dark edge, so that it shows on snow by day and by night.
+func _ring(ci: Control, n: int, r: float, u: float, c: Color, edge: float) -> void:
+	for i in n: var a := -PI / 2 + TAU * i / n; ci.draw_rect(Rect2((Vector2(cos(a), sin(a)) * r).snapped(Vector2(2, 2)) - Vector2.ONE * (u / 2 + 2), Vector2.ONE * (u + 4)), Color(INK, edge))
+	for i in n: var a := -PI / 2 + TAU * i / n; ci.draw_rect(Rect2((Vector2(cos(a), sin(a)) * r).snapped(Vector2(2, 2)) - Vector2.ONE * u / 2, Vector2.ONE * u), c)
 func draw_dot(dot: Control, who: Player, hit: float) -> void:
 	var on := who.charge >= 0.0
 	disc(dot, Vector2.ZERO, 1, 3.0 if on else 2.0, Color(INK, 0.35)); dot.draw_rect(Rect2(-2, -2, 4, 4) if on else Rect2(-1.5, -1.5, 3, 3), Color(1, 1, 1, 0.95 if on else 0.75))
-	if on: # sixteen little squares light up as you wind up
-		for i in 16: var a := -PI / 2 + TAU * i / 16.0; dot.draw_rect(Rect2((Vector2(cos(a), sin(a)) * 17).snapped(Vector2(2, 2)) - Vector2(2, 2), Vector2(4, 4)), (Color("fff06a") if who.golden() else Color("ffb35c")) if i < who.charge * 16.0 else Color(1, 1, 1, 0.22))
-	if on and who.golden(): for i in 8: var a := TAU * i / 8.0; dot.draw_rect(Rect2((Vector2(cos(a), sin(a)) * 27).snapped(Vector2(2, 2)) - Vector2(2, 2), Vector2(4, 4)), Color("fff06a"))
-	if who.soon < 0.75: # a snowball on its way: blue squares close in, and when they are solid it is time to catch
-		var now: bool = who.soon < Player.CATCH[G.cfg.difficulty]; for i in 12: var a := TAU * i / 12.0; dot.draw_rect(Rect2((Vector2(cos(a), sin(a)) * (24 + 70 * who.soon)).snapped(Vector2(2, 2)) - Vector2(3, 3), Vector2(6, 6)), Color("7fd0ff") if now else Color(0.5, 0.82, 1.0, 0.45))
+	var gold := on and who.golden()
+	if on: # sixteen little squares light up as you wind up, and all of them jump out in gold when the moment has come
+		if gold: _ring(dot, 16, 22.0, 6.0, Color("ffc21a"), 0.85)
+		else: for i in 16: var a := -PI / 2 + TAU * i / 16.0; dot.draw_rect(Rect2((Vector2(cos(a), sin(a)) * 17).snapped(Vector2(2, 2)) - Vector2(2, 2), Vector2(4, 4)), Color("ff8f3f") if i < who.charge * 16.0 else Color(1, 1, 1, 0.22))
+	if who.soon < 0.75: # a snowball on its way: squares close in, and when they turn solid blue it is time to catch
+		var now: bool = who.soon < Player.CATCH[G.cfg.difficulty]
+		if now: _ring(dot, 12, 30.0 + 44.0 * who.soon, 8.0, Color("38a6ff"), 0.85)
+		else: _ring(dot, 12, 30.0 + 70.0 * who.soon, 6.0, Color(0.72, 0.88, 1.0, 0.8), 0.35)
 	if hit > 0.0:
 		for a: float in [PI / 4, 3 * PI / 4, 5 * PI / 4, 7 * PI / 4]: for i in 3: dot.draw_rect(Rect2(Vector2(cos(a), sin(a)) * (13 + i * 5 + 10 * (1 - hit)) - Vector2(2, 2), Vector2(4, 4)), Color(ROSE, hit))
 

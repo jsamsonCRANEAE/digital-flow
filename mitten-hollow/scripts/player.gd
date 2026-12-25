@@ -117,12 +117,12 @@ func _release() -> void:
 ## If the throw would nearly brush a friend, bend it just enough to land. Kind, not magic.
 func _assist(v: Vector3) -> Vector3:
 	var best := 1.05; var out := v; var h := hand()
-	for k in G.kids:
-		if k == self or (in_fight and k.team == team): continue
-		var t := G.flat(k.chest() - h).length() / maxf(1.0, G.flat(v).length())
+	var who: Array = G.fight.marks(self); for k in G.kids: if k != self and not (in_fight and k.team == team): who.append([k.chest(), G.flat(k.vel)])
+	for q: Array in who:
+		var t: float = G.flat(q[0] - h).length() / maxf(1.0, G.flat(v).length())
 		if t > 2.0: continue
 		var p := h + v * t + Vector3.DOWN * 0.5 * Balls.GRAV * t * t
-		var tgt := k.chest() + G.flat(k.vel) * t * 0.6
+		var tgt: Vector3 = q[0] + q[1] * t * 0.6
 		var e := p.distance_to(tgt)
 		if e < best: best = e; out = v + (tgt - p) / maxf(t, 0.15) * 0.85
 	return out

@@ -103,7 +103,7 @@ func _throw(h: Hopper, dt: float) -> void:
 func stopped(b: Balls.Ball) -> bool:
 	if b.team != 0: return false
 	for h in all:
-		if not G.fight._hits(h.q, b.p, b.r + 0.05): continue
+		if not G.fight._hits(h.q, b.p, b.r + 0.10): continue
 		if not b.big: _hurt(h, b)
 		return true
 	return false
