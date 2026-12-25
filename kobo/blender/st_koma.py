@@ -147,7 +147,7 @@ def icons(out, thumb):
     O = bpy.data.objects; d = join('koma_drill_whole', [O['koma_drill'], O['koma_wheel'], O['koma_chuck'], set_down(bit('ib', 2.4, 40), -38)]); thumb(d, f'{out}/t_koma_trench.png', 20, 12)
     thumb(O['koma_file'], f'{out}/t_koma_wings.png', 25, 40, rot=(0, 62, 0)); thumb(O['koma_reamer'], f'{out}/t_koma_ream.png', 25, 15)
     x = np.linspace(-37, 37, 25); sd = slab('sd', np.vstack([np.c_[x, 10.5 - x * x / 812], [(37, 0), (-37, 0)]]), -1.6, 1.6, 'bone', bevel=.5, uv=None, rot=(0, 90, 90)); nt = box('nt', (5, 44, 9), (17, 0, 4), 'bone', .8)
-    thumb(join('koma_two_bones', [sd, nt]), f'{out}/t_koma_bonefit.png', 55, 35); thumb(O['koma_tuner'], f'{out}/t_koma_tuner.png', 20, 62, rot=(0, 0, 0))
+    thumb(join('koma_two_bones', [sd, nt]), f'{out}/t_koma_bonefit.png', 55, 35); thumb(O['koma_tuner'], f'{out}/t_koma_tuner.png', -52, 24, rot=(0, -90, 0))
 
 
 def set_down(o, z):
