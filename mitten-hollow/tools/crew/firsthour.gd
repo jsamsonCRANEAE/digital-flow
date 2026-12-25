@@ -258,7 +258,7 @@ func t_firsthour_newsviews() -> void: # on a split screen everybody reads in the
 	# somebody leaves in the middle of a sentence, and another comes back to the whole screen
 	T.tidy(); T.fresh(); await T.crew(2); await T.sim(0.3); G.ui.hush(); G.turn(G.players[0], func() -> void: G.ui.toast(A, 5.5)); await T.sim(1.0); G.party.leave(G.players[1]); await T.sim(0.4); T.ok(A == G.ui.toast_l.text and G.ui._toast > 2.0, "the words move along when the screen is whole again (%.1f)" % G.ui._toast); T.tidy(); G.ui.hush()
 func s_firsthour_views() -> void:
-	T.fresh(); await T.crew(2); T.spread(0, 30); G.ui.hush(); await T.wait(0.6); G.home(); G.ui.banner("Lantern Lane", "Twelve little shops, and somebody at the far end.", 6.0); await T.wait(1.0)
+	T.fresh(); await T.crew(2); T.spread(0, 30); G.ui.hush(); await T.wait(0.6); G.home(); G.ui.banner("Lantern Lane", "Twelve little shops, and somebody at the far end.", 6.0); await T.wait(1.0); await _keep("views")      # scenes that begin with an f take their own pictures
 
 # ---------------------------------------------------------------- the first page, and beginning again
 func t_firsthour_page() -> void: # three lines at first, the rest as you go, and nothing that was there is gone
@@ -296,6 +296,6 @@ func t_firsthour_anew() -> void: # start over: asked twice, nothing deleted, not
 	var keep: String = kept.filter(func(f: String) -> bool: return not "before" in f and not "morning" in f)[0]; o = Store.new(); d = o.open(dir + "/" + keep); T.ok(int(d.day.days.n) == 12 and int(d.day.goods.cones) == 322, "and the drawer can be opened: day 12 with 322 cones"); o.free()
 	m.start_play(); await next_("Walk with", 15.0); T.ok("Walk with" in m.lesson.card(G.players[0]), "the first lesson is there for whoever begins now"); m.to_title(); T._hands_off(); for f in DirAccess.get_files_at(dir): DirAccess.remove_absolute(dir + "/" + f)
 	G.cfg.met = true; G.cfg.erase("learned"); G.cfg.music = 0.7; G.cfg.quality = 2
-func s_firsthour_anew() -> void: await _full(); G.main.pause(); Anew.page(G.ui.show_pause); await T.wait(0.5)
-func s_firsthour_day1() -> void: await newcomer(); G.main.start_play(); await T.wait(6.0)
-func s_firsthour_friends() -> void: await _full(); G.main.pause(); G.ui.show_friends(G.ui.show_pause); await T.wait(0.5)
+func s_firsthour_anew() -> void: await _full(); G.main.pause(); Anew.page(G.ui.show_pause); await T.wait(0.5); await _keep("anew")
+func s_firsthour_day1() -> void: await newcomer(); G.main.start_play(); await T.wait(6.0); await _keep("day1")
+func s_firsthour_friends() -> void: await _full(); G.main.pause(); G.ui.show_friends(G.ui.show_pause); await T.wait(0.5); await _keep("friends")
