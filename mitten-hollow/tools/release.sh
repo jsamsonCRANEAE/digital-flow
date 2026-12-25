@@ -91,7 +91,8 @@ py compare "$R/check/MittenHollow.exe" "$R/player/MittenHollow.exe" | tee "$R/lo
 SUM="$(sha256sum < "$R/player/MittenHollow.exe")"
 
 # ---------------------------------------------------------------- a Windows of our own
-X=""; stop() { [ -n "$X" ] && kill "$X" 2>/dev/null; env WINEPREFIX="$WINEPREFIX" "$SERVER" -k 2>/dev/null; }; trap stop EXIT; trap 'exit 130' INT TERM
+# without its screen everything in there closes by itself; -k is for what does not (and falls over itself in Wine 9, which is why it is kept out of sight)
+X=""; stop() { [ -n "$X" ] && kill "$X"; WINEPREFIX="$WINEPREFIX" timeout 20 "$SERVER" -w || bash -c 'WINEPREFIX="$1" "$2" -k; true' _ "$WINEPREFIX" "$SERVER"; } 2>/dev/null; trap stop EXIT; trap 'exit 130' INT TERM
 Xvfb -displayfd 7 -screen 0 960x540x24 -fbdir "$R/screen" -nolisten tcp 7> "$R/display" > "$R/log/xvfb.txt" 2>&1 9>&- & X=$!; disown $X
 for i in $(seq 40); do [ -s "$R/display" ] && break; sleep 0.25; done; export DISPLAY=":$(cat "$R/display")"; [ "$DISPLAY" != ":" ] || die "Xvfb did not start"
 if [ ! -f "$WINEPREFIX/system.reg" ]; then
@@ -129,12 +130,13 @@ HOMES="$(ls -d "$WINEPREFIX"/drive_c/users/*/AppData | grep -v Public | head -1)
 rm -rf "$IN" "$SAVE" "$LINK"; mkdir -p "$SAVE" "$IN"; printf '[day]\n\ndone={"dog": 1}\n' > "$SAVE/hollow.cfg"; kept="$(sha256sum < "$SAVE/hollow.cfg")"; echo "not ours" > "$IN/my own notes.txt"
 for i in 1 2; do $RUN "$ME" _wine setup$i "$R/new" 240 "$SETUP" /S || die "installing (time $i) ended with an error"; done      # twice: an update goes over the old version
 cmp -s "$IN/MittenHollow.exe" "$R/player/MittenHollow.exe" && [ -s "$IN/LICENSES.txt" ] && [ -s "$IN/README.txt" ] && [ -f "$LINK" ] || die "the installed game is not whole: $(ls "$IN")"
-$RUN "$ME" _wine reg "$R" 60 reg query "\"$KEY\"" /v DisplayVersion; 
+listed() { env -i HOME="$WORK/home" USER="${USER:-player}" PATH="$PATH" DISPLAY="$DISPLAY" WINEDEBUG=-all WINEPREFIX="$WINEPREFIX" timeout 60 "$WINE" reg query "$KEY" /v DisplayVersion 2>/dev/null < /dev/null | tr -d '\r' | awk '/DisplayVersion/ {print $3}'; }
+[ "$(listed)" = "$VERSION" ] || die "Windows does not list the game under its installed apps"
 $RUN "$ME" _wine unsetup "$IN" 120 Uninstall.exe /S || die "uninstalling ended with an error"
 for i in $(seq 40); do [ -e "$IN/Uninstall.exe" ] || break; sleep 0.5; done
-[ "$(ls "$IN")" = "my own notes.txt" ] || die "uninstalling left or took the wrong files: $(ls "$IN")"; [ ! -e "$LINK" ] || die "uninstalling left the Start menu entry"
+[ "$(ls "$IN")" = "my own notes.txt" ] || die "uninstalling left or took the wrong files: $(ls "$IN")"; [ ! -e "$LINK" ] && [ -z "$(listed)" ] || die "uninstalling left the Start menu entry or the entry under installed apps"
 [ "$(sha256sum < "$SAVE/hollow.cfg")" = "$kept" ] || die "UNINSTALLING TOUCHED THE SAVE"
-echo "  installed, installed over itself, uninstalled: the save and a stranger's file are still there"
+echo "  installed, installed over itself, uninstalled: the save and somebody else's file in the folder are still there"
 
 # ---------------------------------------------------------------- the gate
 if [ ${#LEFT_OUT[@]} -gt 0 ]; then echo; for x in "${LEFT_OUT[@]}"; do echo "SKIPPED ON PURPOSE: $x"; done; echo "NOT PACKED. The exe to look at: $R/player/MittenHollow.exe"; exit 3; fi
