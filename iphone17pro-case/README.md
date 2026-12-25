@@ -2,7 +2,9 @@
 
 A boxy, lightly chamfered case in two 7075-T6 halves, held by four A286 socket head screws, with a lens cover that slides down off the cameras.
 
-![Lens cover shut](renders/hero.png)
+| Lens cover shut | Lens cover open |
+|---|---|
+| ![Lens cover shut](renders/hero.png) | ![Lens cover open](renders/open.png) |
 
 | | |
 |---|---|
