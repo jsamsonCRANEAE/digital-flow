@@ -10,7 +10,8 @@ MENU = [('Open and close', [('Hood', "go('hood')", 'Open or close the hood'), ('
         ('Know', [('What is the selected part?', 'card()', 'What it does and what backs its size'), ('Take six pictures', 'pictures()', 'For the report, into Saved/Twin')]),
         ('Age', [('As new', 'age(0)', 'Clean, lightly used'), ('Ten years', 'age(.43)', 'Dust, dull paint, first rust'), ('23 years of hard use', 'age(1)', 'Your van today, if nobody had looked after it')]),
         ('Order', [('Put everything back', 'back()', 'Closed, down and together')])]
-LEVELS = [('Open the van', 'Van'), ('Open the engine bench', 'EngineBench')]
+LEVELS = [('Open the van', 'Van'), ('Open the engine bench', 'EngineBench'), ('Open the paint shop', 'PaintShop')]
+PLANT = [('Walk through the paint shop', '', 'The whole shop at work: 570 bodies, one every 58 seconds. Esc ends it'), ('Ride along in the driver\'s seat', 'ride=True', 'From bare steel to red over tan, through every bath, booth and oven')]
 
 
 def entry(menu, section, name, label, tip, code):
@@ -27,6 +28,9 @@ def build():
     menu.add_section('SiennaWork', 'Work')
     for i, (label, how, tip) in enumerate(PLAY):
         entry(menu, 'SiennaWork', f'SiennaWork{i}', label, tip, f'import twin_play; twin_play.start({how})')
+    menu.add_section('SiennaPlant', 'Factory')
+    for i, (label, how, tip) in enumerate(PLANT):
+        entry(menu, 'SiennaPlant', f'SiennaPlant{i}', label, tip, f'import twin_visit; twin_visit.start({how})')
     for i, (title, rows) in enumerate(MENU):
         menu.add_section(f'Sienna{i}', title)
         for j, (label, code, tip) in enumerate(rows):

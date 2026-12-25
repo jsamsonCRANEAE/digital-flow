@@ -10,7 +10,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).res
 import building as H
 import layout as L
 import machines as M
-from geo import cyl, pipe
+from geo import ball, cyl, pipe
 from kit import Kit, Shape
 
 DECK, AIR, T = L.DECK, H.AIR, L.T
@@ -118,8 +118,54 @@ def conveyors(K, o, P, busy):
 
 
 # ---------------------------------------------------------------- pretreatment and electrodeposition
+def circuit(K, busy, lines, taken, u, y, v0, v1, paint, wet):
+    """Pumps beside a bath and what they feed. A bath must never stand still, or its solids settle. All pipes pass under the gangway. u: middle of the bath; y: half its width; v0, v1: where its floor is level"""
+    side, up, uf = u - y + .10, u - y - 2.0, u - y - 3.6                                      # wall of the tank, the row of pumps, the row of filters
+    n = 5 if paint else 4
+    V = [v0 + 1.3 + (v1 - v0 - 2.6) * i / (n - 1) for i in range(n)]
+    back = lambda p, v: lines.append(('h_pipe_s', .05, p + [(p[-1][0], v, 1.15), (side, v, 1.15)]))
+    for i, v in enumerate(V):
+        K.put('pump', up, v, 0, 90, 'wet')
+        busy.add(up - .4, up + .4, v - .8, v + .8, 0, 1)
+        q = v - .33                                                                          # here the pump sends its liquid up
+        lines.append(('h_pipe_s', .05, [(side, v - .80, .50), (up, v - .80, .50), (up, v - .80, .36), (up, v - .72, .36)]))
+        if i == 1:                                                                           # through the heat exchanger: warms the washing baths, cools the paint
+            e = v + 2.3
+            K.put('exchanger', up - .17, e, -.08, 90, 'wet')
+            busy.add(up - .55, up + .2, e - .8, e + .8, 0, 1.4)
+            taken.append((e - 1.3, e + .8))
+            lines += [('h_pipe_s', .05, [(up, q, .80), (up, q, 1.04), (up, e - .70, 1.04)]), ('h_pipe_s', .05, [(up, e - .70, .30), (up, e - .92, .30), (up, e - .92, .50), (side, e - .92, .50)]),
+                      ('h_pipe_s', .05, [(up - .34, e - .70, 1.04), (up - .34, e - .92, 1.04), (up - .34, e - .92, 3.55), (u - 3.0 - .66, e - .92, 3.55)]),
+                      ('h_pipe_s', .05, [(up - .34, e - .70, .30), (up - .34, e - 1.15, .30), (up - .34, e - 1.15, 4.05), (u - 3.0 - .44, e - 1.15, 4.05)])]
+        elif not paint and i in (0, 2):                                                      # through a filter
+            K.put('vessel', uf, q + .39, 0, 90, 'wet')
+            taken.append((q - .6, q + .2))
+            lines.append(('h_pipe_s', .05, [(up, q, .80), (up, q, 2.75), (uf + .39, q, 2.75), (uf + .39, q, 2.45)]))
+            back([(uf - .39, q, 2.45), (uf - .39, q, 2.75), (uf - .39, q - .62, 2.75)], q - .62)
+        elif paint and i == 2:                                                               # to the ultrafilters: paint goes round and back into the bath, the clear liquid on to the paint rinses
+            F = [q - 4.4 + 3.1 * k for k in range(4)]
+            f, c = uf - .16, uf - .26
+            taken.append((q - .2, q + .2))
+            lines.append(('h_pipe_s', .05, [(up, q, .80), (up, q, 2.62), (f - .25, q, 2.62)]))
+            lines.append(('h_pipe_s', .06, [(f - .25, F[0] - 1.075, 2.62), (f - .25, F[-1] - 1.075, 2.62)]))
+            for w in F:
+                K.put('ultrafilter', uf, w, 0, 90, 'wet')
+                busy.add(uf - .5, uf + .5, w - 1.3, w + 1.3, 0, 2.4)
+                lines += [('h_pipe_s', .05, [(f, w - 1.075, 2.30), (f, w - 1.075, 2.62), (f - .25, w - 1.075, 2.62)]), ('h_pipe_s', .05, [(f, w + 1.075, 2.30), (f, w + 1.075, 2.95)]),
+                          ('h_pipe_s', .03, [(c, w + .08, 2.30), (c, w + .08, 3.20)])]
+            z = F[-1] + 1.7
+            taken.append((z - .1, z + .1))
+            lines.append(('h_pipe_s', .06, [(f, F[0] + 1.075, 2.95), (f, z, 2.95), (f, z, 1.15), (side, z, 1.15)]))
+            for k in ('uf1', 'uf2'):
+                w = (wet[k]['start'] + wet[k]['end']) / 2
+                lines.append(('h_pipe_s', .03, [(c, F[0] + .08, 3.20), (c, w, 3.20), (u - 4.29, w, 3.20), (u - 4.29, w, 3.0)]))
+        else:
+            back([(up, q, .80)], q)
+
+
 def baths(K, o, P, busy):
     u = L.B6 + Q
+    lines, taken = [], []
     for q in P['wet']:
         t = o['wet'][q['id']]
         n = q['id']
@@ -141,42 +187,33 @@ def baths(K, o, P, busy):
             K.shape('walk_' + n, walk)
             K.put('walk_' + n, u, t['start'], 0, 90, 'wet')
             busy.add(u - y - 1.1, u + y + 1.1, t['start'] + x0 - 2.3, t['start'] + x1 + 2.3, 0, 2.6)
-            long = x1 - x0
-            for i in range(max(2, round(long / 7))):                                          # circulation: the bath must never stand still, or its solids settle
-                v = t['start'] + x0 + long * (i + .5) / max(2, round(long / 7))
-                K.put('pump', u - y - 2.0, v, 0, 90, 'wet')
-                busy.add(u - y - 2.4, u - y - 1.6, v - .8, v + .8, 0, 1)
-            K.put('exchanger', u - y - 2.1, t['start'] + x0 + 1.2, 0, 90, 'wet')
+            circuit(K, busy, lines, taken, u, y, t['start'] + box['flat'][0], t['start'] + box['flat'][1], n == 'ed', o['wet'])
             if n == 'ed':
-                for i in range(4):
-                    K.put('ultrafilter', u - y - 3.6, t['start'] + x0 + 4 + i * 3.1, 0, 90, 'wet')
                 K.put('cabinets8', u + y + 2.1, t['start'] + 9., 0, 90, 'wet', step='ed')       # rectifiers, on the east side, away from the water
                 busy.add(u + y + 1.7, u + y + 2.5, t['start'] + 9, t['start'] + 15.5, 0, 2.2)
-            else:
-                for i in range(2):
-                    K.put('vessel', u - y - 3.6, t['start'] + x0 + 3 + i * 1.6, 0, 90, 'wet')
         elif q['how'] == 'spray':
             long = round(t['end'] - t['start'] + 1.4, 2)
             K.shape(f"shower_{q['water']}_{long}", M.shower, long, q['water'])
             K.put(f"shower_{q['water']}_{long}", u, t['start'] - .7, 0, 90, 'wet', step=n)
             busy.add(u - 1.8, u + 1.8, t['start'] - .7, t['start'] + long - .7, 0, 6.3)
-            K.put('pump', u - 2.6, (t['start'] + t['end']) / 2, 0, 90, 'wet')
-            K.put('vessel', u - 3.9, (t['start'] + t['end']) / 2, 0, 90, 'wet')
+            v = (t['start'] + t['end']) / 2                                                   # out of the tank, through pump and filter, up and back to the spray pipes
+            K.put('pump', u - 2.6, v - .06, 0, 90, 'wet')
+            K.put('vessel', u - 3.9, v, 0, 90, 'wet')
+            taken.append((v - 1., v + .6))
+            lines += [('h_pipe_s', .05, [(u - 1.80, v - .80, .36), (u - 2.6, v - .80, .36), (u - 2.6, v - .74, .36)]),
+                      ('h_pipe_s', .04, [(u - 2.6, v - .39, .80), (u - 2.6, v - .39, 2.75), (u - 3.51, v - .39, 2.75), (u - 3.51, v - .39, 2.45)]),
+                      ('h_pipe_s', .04, [(u - 4.29, v - .39, 2.45), (u - 4.29, v - .39, 3.0), (u - 4.29, v, 3.0), (u - 1.75, v, 3.0)])]
 
     def pipes(s):
         x = u - 3.0
         for i, (m, z) in enumerate((('h_pipe_w', 3.55), ('h_pipe_a', 3.80), ('h_pipe_s', 4.05), ('h_pipe_s', 3.55))):
             y = x - .22 * (i // 1)
             s.smooth(m, cyl((y, -112, z), (y, 66, z), .075, n=14))
-        for v in np.arange(-110, 66, 4.9):
+        for v in np.arange(-110, 66, 4.9):                                                    # a post moves aside where a machine or a pipe stands in its way
+            v = next(v + d for d in sorted(np.arange(-2.4, 2.41, .1), key=abs) if all(not a - .12 < v + d < b + .12 for a, b in taken))
             s.box('h_steel', x - .9, x + .2, v - .04, v + .04, 3.36, 3.44).box('h_steel', x - .9, x - .82, v - .04, v + .04, 0, 3.44)
-        for q in P['wet']:
-            t = o['wet'][q['id']]
-            if q['how'] == 'open':
-                continue
-            v = (t['start'] + t['end']) / 2
-            m = 'h_pipe_w' if q['how'] == 'dip' else 'h_pipe_s'
-            s.smooth(m, cyl((x, v, .8), (x, v, 3.55), .05, n=12), cyl((x, v, 3.0), (u - 1.75, v, 3.0), .05, n=12))
+        for m, r, p in lines:
+            s.smooth(m, *[cyl(a, b, r, n=12) for a, b in zip(p, p[1:])], *[ball(q, r * 1.04, n=12) for q in p[1:-1]])
     K.shape('wet_pipes', pipes)
     K.put('wet_pipes', 0, 0, 0, 0, 'wet')
 
@@ -279,6 +316,7 @@ def robot(K, u, v, z, out, along, kind, water, on, hits):
         keys.append([round(t, 2)] + [round(x, 2) for x in reach(at, face, tip, aim)])
     keys.append([round(t0 + span + 3., 2)] + [round(x, 2) for x in rest])
     keys.append([round(t0 + T - 3., 2)] + [round(x, 2) for x in rest])
+    keys.append([round(t0 + T, 2)] + keys[0][1:])                                           # and reaches out for the next body
     return dict(at=[round(x, 3) for x in at], kind=kind, tool='bell' if water != 'seal' else 'nozzle', keys=keys, spray=None if water == 'seal' else [round(t0, 2), round(t0 + span, 2), water])
 
 
@@ -522,8 +560,8 @@ def rooms(K, o, busy):
     K.shape('trays', trays)
     K.put('trays', 0, 0, 0, 0, 'pipes')
     # cabinets, stores, fork trucks
-    for u, v, h in ((-300.4, -60., -90), (-300.4, -30., -90), (-300.4, 150., -90), (-300.4, 180., -90), (-300.4, 210, -90)):
-        K.put('cabinets8', u, v, 0, h, 'rooms')
+    for v in (-60., -30., 150., 180., 210.):                                                  # doors to the hall
+        K.put('cabinets8', -300.4, v - 6.4, 0, 90, 'rooms')
     for u, v in ((-226.8, -96.), (-226.8, -101.), (-222., -96.), (-222., -101.), (-217., -96.), (-217., -101.)):
         K.put('shelf', u, v, 0, 0, 'rooms')
         K.put('shelf', u, v + .75, 0, 180, 'rooms')
@@ -548,7 +586,43 @@ def lamps(K, busy):
         light.setdefault((i, j, round(z, 1), n), []).append((u, v, z))
     for (i, j, z, n), q in light.items():                                                   # one light source for every row of lamps in a bay
         v = [x[1] for x in q]
-        out.append([round(q[0][0], 2), round((min(v) + max(v)) / 2, 2), round(z - .06, 2), .5, round(max(v) - min(v) + 2.4, 2), len(q) * (5600 if n == 'lamp' else 22000)])
+        out.append([round(q[0][0], 2), round((min(v) + max(v)) / 2, 2), round(z - .06, 2), .5, round(max(v) - min(v) + 2.4, 2), len(q) * (5600 if n == 'lamp' else 22000), -90., 0.])
+    return out + near_lamps(K)
+
+
+TUBE = 2800.                                                                                 # light of one tube of 1.2 m, in lumens
+
+
+def near_lamps(K):
+    """The lamps close to the bodies: behind the slanting glass of the booths, on the light arches, under the roofs of the cabins. One light source for every stretch of up to 13 m, as large as the
+    field of tubes and as bright as all of them. [(u, v, z, wide, long, lumens, how far it looks down in degrees, to which side)]"""
+    out = []
+
+    def stretch(u, v0, v1, z, wide, lumens, pitch, side):
+        n = math.ceil(abs(v1 - v0) / 13.)
+        for i in range(n):
+            out.append([round(u, 2), round(v0 + (v1 - v0) * (i + .5) / n, 2), round(z, 2), wide, round(abs(v1 - v0) / n, 2), round(lumens / n), pitch, side])
+    for n, u, v, long, h, cuts in H.booths():
+        for e in (-1, 1):                                                                    # just inside the glass, square to it
+            stretch(u + e * 2.16, v, v + (1 if h > 0 else -1) * long, DECK + 2.79, .7, 3 * long / 1.2 * TUBE, -39.8, 180. if e > 0 else 0.)
+    runs = {}
+    for r in K.rows:
+        if r['shape'] in ('arch', 'arch_dense'):
+            runs.setdefault((r['shape'], round(r['at'][0], 2)), []).append(r['at'][1])
+        if r['shape'].startswith('cabin_'):
+            u, v, long = r['at'][0], r['at'][1], float(r['shape'].split('_')[1])
+            for e in (-1, 1):
+                stretch(u + e * 1.915, v, v + long, 3.08, .1, long / 1.2 * TUBE, -90., 0.)
+    for (n, u), V in runs.items():
+        V.sort()
+        part = [[V[0]]]
+        for a, b in zip(V, V[1:]):
+            part.append([b]) if b - a > 5. else part[-1].append(b)
+        for q in part:
+            tubes = len(q) * (2 if n == 'arch_dense' else 1)
+            for e in (-1, 1):
+                stretch(u + e * 1.94, q[0] - .4, q[-1] + .4, 1.45, 1.7, tubes * 1.7 / 1.2 * TUBE, 0., 180. if e > 0 else 0.)
+            stretch(u, q[0] - .4, q[-1] + .4, 2.64, 3.1, tubes * 2.8 / 1.2 * TUBE, -90., 0.)
     return out
 
 

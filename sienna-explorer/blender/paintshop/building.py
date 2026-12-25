@@ -157,6 +157,7 @@ def build(K, o):
     """Everything that is building, in plant coordinates, as rows of the kit"""
     R = roofs()
     H = holes(o)
+    up2 = [(u - .65, u + .65, v - 7., v) for u, v, h in UP2]
     way0 = [o['way'].pose(t) for t in range(0, int(o['way'].time), 6)]
     low = [(p[0], p[1]) for p in way0 if p[2] < 5]
     near = lambda u, v, d: any(abs(a - u) < d and abs(b - v) < d and math.hypot(a - u, b - v) < d for a, b in low)
@@ -190,7 +191,7 @@ def build(K, o):
         for d in DECKS:
             for a, b, c, e in cut(d, H):
                 s.box('h_deck', a, b, c, e, DECK - .20, DECK)
-        for a, b, c, e in cut((-281.3, -202.7, -92.3, 106.8), [(u - .65, u + .65, v - 7., v) for u, v, h in UP2] + [(u - .8, u + .8, v - .8, v + .8) for u, v, r in stacks()]):
+        for a, b, c, e in cut((-281.3, -202.7, -92.3, 106.8), up2 + [(u - .8, u + .8, v - .8, v + .8) for u, v, r in stacks()]):
             s.box('h_deck', a, b, c, e, AIR - .20, AIR)
     K.shape('slabs', slabs)
     K.put('slabs', 0, 0, 0, 0, 'deck')
@@ -207,7 +208,11 @@ def build(K, o):
         n = 40
         for i in range(n + 1):
             v = -92.2 + 198.9 * i / n
-            ibeam(s, 'h_steel', 0, -281.3, -202.7, v, AIR - .20, .36, .18)
+            for a, b, *_ in cut((-281.3, -202.7, v - .1, v + .1), up2):
+                ibeam(s, 'h_steel', 0, a, b, v, AIR - .20, .36, .18)
+        for u, _, w0, w1 in [(x, 0, a[2], a[3]) for a in up2 for x in (a[0] - .11, a[1] + .11)]:      # the beams cut for a stair rest on two short ones along its opening
+            p = 198.9 / n
+            ibeam(s, 'h_steel', 1, -92.2 + p * math.floor((w0 + 92.2) / p), -92.2 + p * math.ceil((w1 + 92.2) / p), u, AIR - .20, .36, .18)
         for u in LINES[1:6]:
             ibeam(s, 'h_steel', 1, -92.3, 106.8, min(max(u, -281.1), -202.9), AIR - .20, .60, .28, .025)
     K.shape('beams', beams)

@@ -1,0 +1,532 @@
+{
+ "note": "What the machines of the paint shop are, and where their features come from. Eight families were researched one by one; the others are our own design for now. documented, industry, worked_out, designed: as in paint.json.",
+ "machines": {
+  "dolly": {
+   "name": "Body dolly",
+   "about": "Carries a body through the shop. A pin in the chain below the floor pulls it.",
+   "shapes": [
+    "dolly"
+   ],
+   "facts": [
+    {
+     "what": "Bodies roll on dollies here, and a magnetic plate sits under each one.",
+     "class": "documented",
+     "source": "Gardner trade report, 2002",
+     "url": "https://www.gardnerweb.com/articles/painting-with-water-at-toyota"
+    },
+    {
+     "what": "A floor truck with a rigid base, four wheels under it and supports on top that carry the underbody.",
+     "class": "industry",
+     "source": "patent US10267562",
+     "url": "https://patents.google.com/patent/US10267562B2/en"
+    },
+    {
+     "what": "A tow pin that sticks out below the dolly and is pushed by a dog of the chain conveyor along the paint line.",
+     "class": "industry",
+     "source": "patent JPH0120327",
+     "url": "https://patents.google.com/patent/JPH0120327Y2/en"
+    },
+    {
+     "what": "Tow pin is fixed in its holder: the chain lets go of a waiting dolly by itself, no lifting handle on the dolly.",
+     "class": "industry",
+     "source": "patent JPH0120327",
+     "url": "https://patents.google.com/patent/JPH0120327Y2/en"
+    },
+    {
+     "what": "Look, size and place of that plate are our own drawing.",
+     "class": "designed"
+    },
+    {
+     "what": "No size of a paint dolly of the time is published. Wheels, frame and rests are our own design, fitted to the underside of our body.",
+     "class": "designed"
+    }
+   ]
+  },
+  "hanger": {
+   "name": "Body hanger",
+   "about": "Carries a body through the baths. The current for the electrodeposition bath reaches the body through it.",
+   "shapes": [
+    "hanger"
+   ],
+   "facts": [
+    {
+     "what": "The hanger is joined to the conveyor through an insulating piece. This is from a Toyota patent for a bath for car parts, not for this shop.",
+     "class": "documented",
+     "source": "Toyota patent JPH0660440",
+     "url": "https://patents.google.com/patent/JPH0660440B2/ja"
+    },
+    {
+     "what": "A current collector at the top touches a bus bar beside the rail. Same Toyota patent.",
+     "class": "documented",
+     "source": "Toyota patent JPH0660440",
+     "url": "https://patents.google.com/patent/JPH0660440B2/ja"
+    },
+    {
+     "what": "Carrier of a power-and-free overhead conveyor for body coating lines: a front and a rear free trolley with one hanger below them.",
+     "class": "industry",
+     "source": "patent US5364469",
+     "url": "https://patents.google.com/patent/US5364469A/en"
+    },
+    {
+     "what": "Gate shape: arms go down on both sides of the body and turn in under it. Gate and C shape are named as the two usual hangers for car bodies.",
+     "class": "industry",
+     "source": "patent US4904365",
+     "url": "https://patents.google.com/patent/US4904365A/en"
+    },
+    {
+     "what": "Reason for a pan: oil and dust from the rail and drops from the hanger fall on the body under gate and C hangers and spoil the coat.",
+     "class": "industry",
+     "source": "patent US4904365",
+     "url": "https://patents.google.com/patent/US4904365A/en"
+    },
+    {
+     "what": "The rests are bare steel, because the body gets its current through them.",
+     "class": "worked_out"
+    },
+    {
+     "what": "The drip pan under the load bar is our own drawing; it keeps oil and dust off the body.",
+     "class": "designed"
+    }
+   ]
+  },
+  "pump": {
+   "name": "Circulation pump",
+   "about": "Keeps a bath or a spray tunnel moving, or the solids would settle.",
+   "shapes": [
+    "pump"
+   ],
+   "facts": [
+    {
+     "what": "Recirculating pumps keep the electrodeposition bath stirred so that its solids do not settle.",
+     "class": "industry",
+     "source": "EPA study, 1979",
+     "url": "https://archive.org/stream/micro_IA41159417_0335/micro_IA41159417_0335_djvu.txt"
+    },
+    {
+     "what": "Centrifugal pumps circulate the electrodeposition paint, often several blocks side by side with filters behind them and a heat exchanger in one of them.",
+     "class": "industry",
+     "source": "patent DE102005042378",
+     "url": "https://patents.google.com/patent/DE102005042378A1/en"
+    },
+    {
+     "what": "Form of the pump: horizontal, suction at the end, discharge upwards on the middle line, volute on its own feet, open adapter, bearing frame with its own foot, spacer coupling, motor on one common base.",
+     "class": "industry",
+     "source": "process pump bulletin, 2017",
+     "url": "https://cdn.shopify.com/s/files/1/0017/8749/4463/files/3196_i_FRAME_brochure.pdf"
+    },
+    {
+     "what": "Pot with clean liquid for a double shaft seal, on a post, with two thin lines to the gland; form of the pot and its lines.",
+     "class": "industry",
+     "source": "process pump bulletin, 2017",
+     "url": "https://cdn.shopify.com/s/files/1/0017/8749/4463/files/3196_i_FRAME_brochure.pdf"
+    },
+    {
+     "what": "That every pump of this shop has a double seal with such a pot, also those for water.",
+     "class": "designed"
+    },
+    {
+     "what": "Blue pump and orange guard follow a maker’s photographs. Nothing is known about the pumps of this shop.",
+     "class": "designed"
+    },
+    {
+     "what": "The main pumps of a real bath of this size would be larger than this one, the smallest of its kind.",
+     "class": "designed"
+    }
+   ]
+  },
+  "vessel": {
+   "name": "Bag filter",
+   "about": "Catches metal dust and dirt from the washing liquid.",
+   "shapes": [
+    "vessel"
+   ],
+   "facts": [
+    {
+     "what": "A liquid filter stands in the circulation of the pretreatment bath, with pump and return nozzles, to take out dirt.",
+     "class": "industry",
+     "source": "patent JP4096922",
+     "url": "https://patents.google.com/patent/JP4096922B2/ja"
+    },
+    {
+     "what": "Circulating dip paint is pumped through filters behind the pumps; the source names the cloth of filter bags.",
+     "class": "industry",
+     "source": "EPA study, 1979",
+     "url": "https://patents.google.com/patent/DE102005042378A1/en"
+    },
+    {
+     "what": "Several bags hang in one upright shell from a tube sheet: dirty side above, clean side round the bags.",
+     "class": "industry",
+     "source": "patent US9192880",
+     "url": "https://patents.google.com/patent/US9192880B2/en"
+    },
+    {
+     "what": "Inlet high and outlet low on the side of the shell, as in the conventional vessel with nozzles at different elevations.",
+     "class": "industry",
+     "source": "patent US9192880",
+     "url": "https://patents.google.com/patent/US9192880B2/en"
+    },
+    {
+     "what": "Hinged lid held by swing bolts with round nuts.",
+     "class": "industry",
+     "source": "patent US20120125939",
+     "url": "https://patents.google.com/patent/US20120125939A1/en"
+    },
+    {
+     "what": "That this shop used bag vessels beside its pretreatment baths and showers, their number and their places.",
+     "class": "designed"
+    }
+   ]
+  },
+  "exchanger": {
+   "name": "Plate heat exchanger",
+   "about": "Warms the washing baths with hot water, or cools the paint.",
+   "shapes": [
+    "exchanger"
+   ],
+   "facts": [
+    {
+     "what": "A heat exchanger outside the electrodeposition tank takes the heat of the coating process out of the paint; the source holds the paint at 20 to 24 °C and does not say which type of exchanger.",
+     "class": "industry",
+     "source": "EPA study, 1979",
+     "url": "https://archive.org/stream/micro_IA41159417_0335/micro_IA41159417_0335_djvu.txt"
+    },
+    {
+     "what": "A heat exchanger outside the tank warms a zinc phosphate bath with hot water (80 °C water for a 50 °C bath in the example); the source does not say which type of exchanger.",
+     "class": "industry",
+     "source": "patent JPH09143754",
+     "url": "https://patents.google.com/patent/JPH09143754A/ja"
+    },
+    {
+     "what": "Pack of thin plates with rubber gaskets between a fixed and a movable end plate.",
+     "class": "industry",
+     "source": "patent US5056590",
+     "url": "https://patents.google.com/patent/US5056590A/en"
+    },
+    {
+     "what": "Movable end plate hangs on a roller that runs on top of the upper bar.",
+     "class": "industry",
+     "source": "patent US5056590",
+     "url": "https://patents.google.com/patent/US5056590A/en"
+    },
+    {
+     "what": "Bolts lie in open slots in the long edges of both end plates, heads at the fixed plate, nuts at the movable one.",
+     "class": "industry",
+     "source": "patent US5056590",
+     "url": "https://patents.google.com/patent/US5056590A/en"
+    },
+    {
+     "what": "That Paint 2 used the plate type, and one at each dip tank.",
+     "class": "designed"
+    }
+   ]
+  },
+  "cabinets": {
+   "name": "Rectifiers and control cabinets",
+   "about": "Direct current for the electrodeposition bath; along the west wall, the controls of the conveyors.",
+   "shapes": [
+    "cabinets8"
+   ],
+   "facts": [
+    {
+     "what": "Two separate rectifiers in the row. In Toyota's own patents a first rectifier runs the voltage up after the body is under (0 to 280 V in 30 s) and a second one holds 280 V, or about 300 V. Documented for Toyota's method, not for the Georgetown bath itself.",
+     "class": "documented",
+     "source": "Toyota patent JPH0660440",
+     "url": "https://patents.google.com/patent/JPH0660440B2/ja"
+    },
+    {
+     "what": "The transformer is not in the row: Toyota draws one common transformer with an earthed casing of its own for both rectifiers.",
+     "class": "documented",
+     "source": "Toyota patent US4486284",
+     "url": "https://patents.google.com/patent/US4486284A/en"
+    },
+    {
+     "what": "Smoothing chokes have cabinets of their own beside the thyristor cabinets: the thyristor supplies of the time needed very large, heavy chokes.",
+     "class": "industry",
+     "source": "patent CA2528414",
+     "url": "https://patents.google.com/patent/CA2528414A1/en"
+    },
+    {
+     "what": "Operator's panel with four instruments (volts, amperes, paint temperature, pH) and start and stop buttons.",
+     "class": "industry",
+     "source": "EPA study, 1979",
+     "url": "https://archive.org/stream/micro_IA41159417_0335/micro_IA41159417_0335_djvu.txt"
+    },
+    {
+     "what": "Panel of 16 ammeters in a left and a right block for the anodes on the two sides of the bath. That current to each group of anodes is measured has a source; the number, the size and the panel do not.",
+     "class": "designed"
+    },
+    {
+     "what": "Order of the eight cabinets: incoming switch, thyristors 1, choke 1, thyristors 2a, thyristors 2b, choke 2, anode ammeters, operator's panel.",
+     "class": "designed"
+    },
+    {
+     "what": "The rows along the west wall look like the rectifiers, although conveyor controls would look simpler.",
+     "class": "designed"
+    }
+   ]
+  },
+  "shower": {
+   "name": "Spray tunnel",
+   "about": "Rinses the body from all sides while it hangs.",
+   "shapes": [
+    "shower_"
+   ],
+   "facts": [
+    {
+     "what": "The phosphate and electrodeposition systems of this shop have rinse tanks, begun in 1991. The permit does not say what the rinse stages look like.",
+     "class": "documented",
+     "source": "Kentucky air permit, 2025",
+     "url": "https://www.epa.gov/system/files/documents/2025-02/permit-v-20-026-r3-proposed.pdf"
+    },
+    {
+     "what": "Tunnel of steel frame covered with sheet metal, with a central slot in the roof through which the hangers of an overhead conveyor carry car bodies; water collects in a sump tank below and a pump sends it round.",
+     "class": "industry",
+     "source": "patent US4532983",
+     "url": "https://patents.google.com/patent/US4532983A/en"
+    },
+    {
+     "what": "U-shaped spray pipes, open at the top, each branched off a supply pipe that runs along the tunnel under them.",
+     "class": "industry",
+     "source": "patent US4338958",
+     "url": "https://patents.google.com/patent/US4338958A/en"
+    },
+    {
+     "what": "Nozzles about one foot apart, clamped on to the pipes with a quick-release clamp, for sprays of 10 to 30 psi.",
+     "class": "industry",
+     "source": "patent US5257739",
+     "url": "https://patents.google.com/patent/US5257739A/en"
+    },
+    {
+     "what": "Tank under the floor of the tunnel; the spray runs through an open floor into it.",
+     "class": "industry",
+     "source": "patent US5257739",
+     "url": "https://patents.google.com/patent/US5257739A/en"
+    },
+    {
+     "what": "Large windows in rubber gaskets between the posts. No source for windows on this line; the model needs them to show the body.",
+     "class": "designed"
+    }
+   ]
+  },
+  "gangway": {
+   "name": "Gangway, stairs and railing",
+   "about": "",
+   "shapes": [
+    "walk_",
+    "stairs"
+   ],
+   "facts": [
+    {
+     "what": "Railing with a top rail and a middle rail halfway between it and the floor.",
+     "class": "industry",
+     "source": "patent US6681528",
+     "url": "https://patents.google.com/patent/US6681528B1/en"
+    },
+    {
+     "what": "Toe board under the railing of walks and landings, so that nothing is kicked over the edge.",
+     "class": "industry",
+     "source": "patent US5456451",
+     "url": "https://patents.google.com/patent/US5456451A/en"
+    },
+    {
+     "what": "Bar grating: narrow bearing bars on edge, tied by cross bars; the usual floor of platforms and stair treads.",
+     "class": "industry",
+     "source": "patent US3948013",
+     "url": "https://patents.google.com/patent/US3948013A/en"
+    },
+    {
+     "what": "Stair treads of bar grating with a nosing plate, two bolts at each end through the stringer.",
+     "class": "industry",
+     "source": "patent US8771544",
+     "url": "https://patents.google.com/patent/US8771544B2/en"
+    },
+    {
+     "what": "Railing of round pipe, posts welded in one piece with the rails; on the gangway the posts stand outside the edge beam and reach 16 cm down its back.",
+     "class": "designed"
+    }
+   ]
+  },
+  "ultrafilter": {
+   "name": "Ultrafilter",
+   "about": "Presses clear liquid out of the paint. It rinses the bodies after the bath, and the paint it washes off runs back.",
+   "shapes": [
+    "ultrafilter"
+   ],
+   "facts": [
+    {
+     "what": "Shape, size and number are our own design; nothing is published about those of this shop.",
+     "class": "designed"
+    }
+   ]
+  },
+  "bath": {
+   "name": "Dip bath",
+   "about": "The body goes in nose first, passes under the surface and comes out nose first, so that air can leave and liquid can run off.",
+   "shapes": [
+    "bath_"
+   ],
+   "facts": [
+    {
+     "what": "The size of the tank follows from our own pace and the length of the dip. The real sizes are not published.",
+     "class": "designed"
+    }
+   ]
+  },
+  "oven": {
+   "name": "Oven",
+   "about": "Hot walls and hot air bake the coat while the body rolls through.",
+   "shapes": [
+    "ed_oven",
+    "seal_oven",
+    "primer_oven",
+    "oven_a",
+    "oven_b",
+    "oven_c"
+   ],
+   "facts": [
+    {
+     "what": "Shape, size and number are our own design; nothing is published about those of this shop.",
+     "class": "designed"
+    }
+   ]
+  },
+  "tunnel": {
+   "name": "Tunnel",
+   "about": "Flash-off or cooling: warm or cool air passes the body between two steps.",
+   "shapes": [
+    "tunnel_"
+   ],
+   "facts": [
+    {
+     "what": "Shape, size and number are our own design; nothing is published about those of this shop.",
+     "class": "designed"
+    }
+   ]
+  },
+  "burner": {
+   "name": "Burner and fan",
+   "about": "Heats the air of an oven and keeps it moving.",
+   "shapes": [
+    "burner",
+    "small_oven"
+   ],
+   "facts": [
+    {
+     "what": "Shape, size and number are our own design; nothing is published about those of this shop.",
+     "class": "designed"
+    }
+   ]
+  },
+  "booth": {
+   "name": "Spray booth",
+   "about": "Air sinks from the filter ceiling to the grating and takes the paint mist along. Water under the floor washes it out.",
+   "shapes": [
+    "booth_"
+   ],
+   "facts": [
+    {
+     "what": "Length and glass walls are our own design. What is known about the booths stands in the panel of each step.",
+     "class": "designed"
+    }
+   ]
+  },
+  "ahu": {
+   "name": "Air supply",
+   "about": "Cleans the outside air and brings it to the right warmth and humidity for a booth.",
+   "shapes": [
+    "ahu",
+    "drop"
+   ],
+   "facts": [
+    {
+     "what": "Shape, size and number are our own design; nothing is published about those of this shop.",
+     "class": "designed"
+    }
+   ]
+  },
+  "arch": {
+   "name": "Light arch",
+   "about": "The glossy paint mirrors the tubes; a grain of dust bends their image.",
+   "shapes": [
+    "arch"
+   ],
+   "facts": [
+    {
+     "what": "Shape, size and number are our own design; nothing is published about those of this shop.",
+     "class": "designed"
+    }
+   ]
+  },
+  "robot": {
+   "name": "Robot",
+   "about": "Six joints. A spinning bell throws the paint as a fine mist, a nozzle lays down the sealer.",
+   "shapes": [
+    "bot_",
+    "pedestal"
+   ],
+   "facts": [
+    {
+     "what": "Number, make and places of the robots are our own choice.",
+     "class": "designed"
+    }
+   ]
+  },
+  "table": {
+   "name": "Body lift",
+   "about": "Carries a body between the floors, or turns it.",
+   "shapes": [
+    "lift",
+    "table"
+   ],
+   "facts": [
+    {
+     "what": "Shape, size and number are our own design; nothing is published about those of this shop.",
+     "class": "designed"
+    }
+   ]
+  },
+  "andon": {
+   "name": "Andon board",
+   "about": "Shows which station needs help. Anyone on the line may call for it.",
+   "shapes": [
+    "andon"
+   ],
+   "facts": [
+    {
+     "what": "Place and lights of these boards are our own design; they carry no writing.",
+     "class": "designed"
+    }
+   ]
+  },
+  "hall": {
+   "name": "Hall of Paint 2",
+   "about": "Outer shape, height and bays are measured from a laser scan taken from the air.",
+   "shapes": [
+    "column"
+   ],
+   "facts": [
+    {
+     "what": "Seven bays of 19.66 m under a roof measured from the air.",
+     "class": "worked_out"
+    },
+    {
+     "what": "Upper floors, stairs, lamps and pipes inside are our own drawing. No plan of the shop is published.",
+     "class": "designed"
+    }
+   ]
+  },
+  "old": {
+   "name": "Old sanding machine",
+   "about": "The shop shut it down: it made more sludge than its shower could wash off.",
+   "shapes": [
+    "old_"
+   ],
+   "facts": [
+    {
+     "what": "That it still stands here is our own choice. No source says whether it was taken out.",
+     "class": "designed"
+    }
+   ]
+  }
+ }
+}

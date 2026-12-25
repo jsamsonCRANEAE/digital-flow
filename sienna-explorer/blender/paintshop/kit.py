@@ -129,7 +129,7 @@ class Shape:
         """A side view [(x, z)] counter-clockwise, seen from the right side, from y0 to y1"""
         n = len(side)
         self.fan(m, [(x, y0, z) for x, z in side], [(x, y1, z) for x, z in side[::-1]])
-        return self.quads(m, [[(side[(i + 1) % n][0], y0, side[(i + 1) % n][1]), (side[i][0], y0, side[i][1]), (side[i][0], y1, side[i][1]), (side[(i + 1) % n][0], y1, side[(i + 1) % n][1])][::-1] for i in range(n)])
+        return self.quads(m, [[(side[(i + 1) % n][0], y0, side[(i + 1) % n][1]), (side[i][0], y0, side[i][1]), (side[i][0], y1, side[i][1]), (side[(i + 1) % n][0], y1, side[(i + 1) % n][1])] for i in range(n)])
 
     def sweep(self, parts, way, caps=True):
         """Bars drawn along a way: parts [(material, y0, y1, z0, z1)] seen in the direction of travel, way [(u, v, z, heading)]"""
@@ -141,7 +141,7 @@ class Shape:
             c = [W[:, :3] + left * y + up * z for y, z in ((y0, z0), (y1, z0), (y1, z1), (y0, z1))]
             for i in range(4):
                 p, q = c[i], c[(i + 1) % 4]
-                self.quads(m, np.stack([p[:-1], q[:-1], q[1:], p[1:]], 1)[:, ::-1])
+                self.quads(m, np.stack([p[:-1], q[:-1], q[1:], p[1:]], 1))
             if caps:
                 self.quads(m, [[k[0] for k in c[::-1]], [k[-1] for k in c]][::1])
         return self

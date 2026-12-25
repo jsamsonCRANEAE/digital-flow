@@ -13,7 +13,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'blender')]
 IMPORT = ROOT / 'unreal' / 'SiennaTwin' / 'Import'
-CODE = ['surface', 'paint', 'thin', 'glass', 'clear', 'glow', 'room']
+CODE = ['surface', 'paint', 'thin', 'glass', 'clear', 'glow', 'room', 'block', 'blockcoat', 'blockthin', 'hall', 'liquid', 'pool', 'mist']
+SECOND = 7.                                                                                  # the moment at which water and spray are drawn
 
 
 FONT = '/usr/share/fonts/opentype/inter/Inter-Medium.otf'
@@ -184,13 +185,17 @@ def script(out):
     f.write_text(surface.osl() + '''
 vector bend(vector n,vector g,vector r0,vector r1,vector r2){vector l=vector(r0[0]*g[0]+r1[0]*g[1]+r2[0]*g[2],r0[1]*g[0]+r1[1]*g[1]+r2[1]*g[2],r0[2]*g[0]+r1[2]*g[1]+r2[2]*g[2]);
  vector w=transform("object","common",l);return normalize(n-(w-dot(w,n)*n));}
-shader twin(int Look=0,float Kind=0,color Color=.5,float Roughness=.5,float Metallic=0,float Opacity=1,float Grain=0,float Depth=0,float Blotches=0,float Shine=0,float Fine=.001,
+shader twin(int Look=0,float Kind=0,color Color=.5,float Roughness=.5,float Metallic=0,float Opacity=1,float Grain=0,float Depth=0,float Blotches=0,float Shine=0,float Fine=.001,float Ripple=0,float Second=0,float Pick=0,
  vector L=0,vector R0=0,vector R1=0,vector R2=0,vector T=0,float Age=0,output color C=0,output float Rough=0,output float Metal=0,output float Coat=0,output float Cover=1,output vector Under=0,output vector Top=0){
  vector p=vector(dot(R0,L),dot(R1,L),dot(R2,L))+T,n=N,c=vector(Color[0],Color[1],Color[2]);float d=clamp(abs(dot(N,I)),0.,1.),s=1.,len=0.,r=Roughness,m=Metallic,o=1.;
  if(raytype("camera")){getattribute("path:ray_length",len);s=len*Fine*sqrt(.5+.5/max(d*d,.01));}
  Top=n;Under=n;Cover=Opacity;
  if(Look==6){vector a=vector(Grain,Depth,Blotches),q=vector(p[0],p[2],-p[1]);roomDetail(a,Shine,q,c,r);if(s<.5){vector g=roomSlope(a,Shine,q,s);Under=bend(n,vector(g[0],-g[2],g[1]),R0,R1,R2);}}
  else if(Look==3||Look==4){float w=glassDirt(p,Age);r=mix(r,.9,w);Cover=max(Look==4?0.:Opacity,w*.8);c=mix(c,vector(.115,.088,.062),w);}
+ else if(Look>=7&&Look<=9){vector q=normalize(transform("common","object",N));blockDetail(p,q,s,c,r);c*=1+Ripple*(caustic(p,Second)-1)*smoothstep(-3.5,-2.3,-p[2]);if(s<.5)Top=Under=bend(n,blockSlope(p,q,s),R0,R1,R2);}
+ else if(Look==10){hallDetail(Kind,p,n,c,r);if(s<.5)Top=Under=bend(n,hallSlope(Kind,p,n,s),R0,R1,R2);}
+ else if(Look==11||Look==12){Top=Under=bend(n,liquidSlope(p,Second,s),R0,R1,R2);}
+ else if(Look==13){Cover=Opacity*mist(p,d,Second);}
  else if(Look!=5){if(Look==1)c*=pearl(d);surfaceDetail(Kind,p,n[2],Age,c,r,m,o);if(s<.5){vector g=surfaceSlope(Kind,p,s);Top=bend(n,g,R0,R1,R2);Under=Look==1?bend(n,g+flakeSlope(p,s),R0,R1,R2):Top;}}
  C=color(c[0],c[1],c[2]);Rough=r;Metal=m;Coat=o;}
 ''')
@@ -214,7 +219,10 @@ def material(m, osl, fine):
     s.filepath = osl
     assert s.inputs, 'the surface code did not compile'
     s.inputs['Look'].default_value, s.inputs['Kind'].default_value, s.inputs['Fine'].default_value = CODE.index(m['look']), m['kind'], fine
-    for k in ('Roughness', 'Metallic', 'Opacity', 'Grain', 'Depth', 'Blotches', 'Shine'):
+    s.inputs['Second'].default_value = SECOND
+    if m['look'] == 'hall':
+        s.inputs['Kind'].default_value = m['Kind']
+    for k in ('Roughness', 'Metallic', 'Opacity', 'Grain', 'Depth', 'Blotches', 'Shine', 'Ripple'):
         if k in m:
             s.inputs[k].default_value = m[k]
     s.inputs['Color'].default_value = (*m['Color'], 1)
@@ -225,12 +233,20 @@ def material(m, osl, fine):
     b, o = N('BsdfPrincipled'), s.outputs
     for x, y in (('C', 'Base Color'), ('Rough', 'Roughness'), ('Metal', 'Metallic'), ('Under', 'Normal')):
         W(o[x], b.inputs[y])
+    if m['look'] == 'mist':
+        g, t, x = N('BsdfTranslucent'), N('BsdfTransparent'), N('MixShader')
+        for a, c in ((o['C'], g.inputs[0]), (o['Cover'], x.inputs[0]), (t.outputs[0], x.inputs[1]), (g.outputs[0], x.inputs[2]), (x.outputs[0], end.inputs[0])):
+            W(a, c)
+        return M
+    if m['look'] == 'blockcoat':
+        b.inputs['Coat Weight'].default_value, b.inputs['Coat Roughness'].default_value, b.inputs['Coat IOR'].default_value = m['Coat'], m['CoatRoughness'], 1.5
+        W(o['Top'], b.inputs['Coat Normal'])
     if m['look'] == 'paint':
         W(o['Coat'], b.inputs['Coat Weight'])
         W(o['Top'], b.inputs['Coat Normal'])
         b.inputs['Coat Roughness'].default_value, b.inputs['Coat IOR'].default_value = m['CoatRoughness'], 1.5
     shade = b.outputs[0]
-    if m['look'] == 'thin':                                                                    # light from behind, as the two-sided shading model does it
+    if m['look'] in ('thin', 'blockthin'):                                                                    # light from behind, as the two-sided shading model does it
         t, mix = N('BsdfTranslucent'), N('AddShader')
         k = N('MixRGB', blend_type='MULTIPLY')
         k.inputs[0].default_value, k.inputs[2].default_value = 1, (*[m['Thin']] * 3, 1)
@@ -239,7 +255,7 @@ def material(m, osl, fine):
         W(shade, mix.inputs[0])
         W(t.outputs[0], mix.inputs[1])
         shade = mix.outputs[0]
-    if m['look'] == 'glass':
+    if m['look'] in ('glass', 'pool'):
         W(o['Cover'], b.inputs['Alpha'])
     if m['look'] == 'clear':                                                                   # full reflection on top, a tinted view through it, dirt covers both
         t, g, f, one, two = N('BsdfTransparent'), N('BsdfGlossy'), N('Fresnel'), N('MixShader'), N('MixShader')
@@ -248,7 +264,7 @@ def material(m, osl, fine):
         for a, c in ((f.outputs[0], one.inputs[0]), (t.outputs[0], one.inputs[1]), (g.outputs[0], one.inputs[2]), (o['Cover'], two.inputs[0]), (one.outputs[0], two.inputs[1]), (shade, two.inputs[2])):
             W(a, c)
         shade = two.outputs[0]
-    if m['look'] in ('glass', 'clear'):                                                        # Unreal draws only the faces turned to the eye: the back of a pane must not count a second time
+    if m['look'] in ('glass', 'clear', 'pool'):                                                        # Unreal draws only the faces turned to the eye: the back of a pane must not count a second time
         back, side, none = N('NewGeometry'), N('MixShader'), N('BsdfTransparent')
         for a, c in ((back.outputs['Backfacing'], side.inputs[0]), (shade, side.inputs[1]), (none.outputs[0], side.inputs[2])):
             W(a, c)
@@ -313,11 +329,14 @@ def draw(out, name, width=960, spp=64, age=0.):
     for r in v['rows']:
         me = low[f"{r['file']}/{r['mesh']}".lower()]
         if not me.get('dressed'):
-            assert [m.name[4:].split('.')[0] for m in me.materials] == r['mats'], f"{r['id']}: {[m.name for m in me.materials]} but Unreal has {r['mats']}"
+            assert me.name.endswith('/bare') or [m.name[4:].split('.')[0] for m in me.materials] == r['mats'], f"{r['id']}: {[m.name for m in me.materials]} but Unreal has {r['mats']}"
             for i, k in enumerate(r['mats']):
                 me.materials[i] = M[k]
             me['dressed'] = 1
         o = bpy.data.objects.new(r['id'], me)
+        for i, k in enumerate(r['mats']):                                                      # bodies share one shape but not one coat
+            if me.materials[i] is not M[k]:
+                o.material_slots[i].link, o.material_slots[i].material = 'OBJECT', M[k]
         o.location, (o.rotation_mode, o.rotation_quaternion) = place(r['at'])[0], ('QUATERNION', place(r['at'])[1])
         R = np.array(r['data'][:12]).reshape(3, 4)
         for i in range(3):
@@ -349,7 +368,7 @@ def draw(out, name, width=960, spp=64, age=0.):
             o.rotation_quaternion = Matrix((X, Z.cross(X), Z)).transposed().to_quaternion()
         else:
             o.rotation_quaternion = aim(k['at']).to_track_quat('-Z', 'Y')
-        o.visible_camera = False
+        o.visible_camera, o.visible_glossy = False, k.get('mirror', True)
         sc.collection.objects.link(o)
     sc.world = bpy.data.worlds.new('dark')
     sc.world.use_nodes = True

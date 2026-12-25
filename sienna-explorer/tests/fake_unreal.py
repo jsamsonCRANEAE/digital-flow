@@ -250,7 +250,7 @@ def hang(a, parent, socket, *rules):
     return True
 
 
-HAS = dict(RectLight='RectLightComponent', DirectionalLight='DirectionalLightComponent', SkyLight='SkyLightComponent', ExponentialHeightFog='ExponentialHeightFogComponent', SpotLight='SpotLightComponent', CameraActor='CameraComponent')
+HAS = dict(LocalFogVolume='LocalFogVolumeComponent', RectLight='RectLightComponent', DirectionalLight='DirectionalLightComponent', SkyLight='SkyLightComponent', ExponentialHeightFog='ExponentialHeightFogComponent', SpotLight='SpotLightComponent', CameraActor='CameraComponent')
 
 
 def part(a, cls):
@@ -530,7 +530,8 @@ DO = {
     ('MaterialEditingLibrary', 'get_material_expression_input_names'): pins, ('MaterialEditingLibrary', 'get_material_expression_output_names'): outs, ('MaterialEditingLibrary', 'connect_material_expressions'): connect,
     ('MaterialEditingLibrary', 'connect_material_property'): finish, ('MaterialEditingLibrary', 'delete_all_material_expressions'): wipe,
     ('MaterialEditingLibrary', 'get_statistics'): lambda me, m: (lambda s: (s._v.update(num_pixel_shader_instructions=len(m._v.get('nodes', []))), s)[1])(CLASS['MaterialStatistics']()),
-    ('PrimitiveComponent', 'set_default_custom_primitive_data_float'): give, ('LightComponent', 'set_light_color'): lambda me, c, srgb=True: me._v.update(light_color=c),
+    ('PrimitiveComponent', 'set_default_custom_primitive_data_float'): give, ('PrimitiveComponent', 'set_custom_primitive_data_float'): give, ('PrimitiveComponent', 'set_material'): lambda me, i, m: me._v.update(own={**me._v.get('own', {}), i: m}),
+    ('LightComponent', 'set_light_color'): lambda me, c, srgb=True: me._v.update(light_color=c),
     ('EditorAssetLibrary', 'get_metadata_tag'): lambda me, o, k: WORLD['tags'].get(o._path, {}).get(k, ''),
     ('StaticMeshEditorSubsystem', 'get_nanite_settings'): lambda me, m: CLASS['MeshNaniteSettings'](), ('StaticMeshEditorSubsystem', 'set_nanite_settings'): lambda me, m, n, apply=True: m._v.update(nanite=n._v),
     ('StaticMesh', 'set_material'): lambda me, i, m: me._v['static_materials'][i]._v.update(material_interface=m), ('StaticMesh', 'get_bounding_box'): box,

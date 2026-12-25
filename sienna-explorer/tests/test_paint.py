@@ -19,12 +19,13 @@ def check(name, good, note=''):
 F = [f for s in P['steps'] for f in s['facts']]
 check('every fact has a known class', all(f['class'] in P['classes'] for f in F), f'{len(F)} facts')
 check('documented and industry facts name a listed source', all(f.get('source') in P['sources'] for f in F if f['class'] in ('documented', 'industry')))
-check('every source is used and has an address', {f.get('source') for f in F} >= set(P['sources']) - {'toyotamat', 'ap42', 'ria', 'fishman'} and all(s['url'].startswith('https://') for s in P['sources'].values()), str(set(P['sources']) - {f.get('source') for f in F}))
+check('every source is used and has an address', {f.get('source') for f in F} >= set(P['sources']) and all(s['url'].startswith('https://') for s in P['sources'].values()), str(set(P['sources']) - {f.get('source') for f in F}))
 check('the pace is the one of the plant sheet', any(f"every {P['pace']['seconds_per_body']} seconds" in f['fact'] for f in plant['facts']) and P['pace']['seconds_per_body'] == L.T)
 
 # ---- published numbers against the line as drawn
-h = w.time / 3600
-check('a body needs about the ten hours that were published', abs(h - P['pace']['hours_documented']) < 1, f'{h:.2f} h')
+at = {n: (a, b) for _, n, a, b in w.marks}
+h = (at['finish'][1] - at['ed'][0]) / 3600
+check('from electrodeposition to cavity wax the body needs no longer than the ten hours that were published, and the sheet says how long', 7 < h <= P['pace']['hours_documented'] and any(f'about {h:.1f} hours' in f['what'] for f in F), f'{h:.2f} h; {w.time / 3600:.2f} h for the whole way')
 v = [math.dist(a[1:4], b[1:4]) / (b[0] - a[0]) * 60 for a, b in zip(w.rows, w.rows[1:]) if b[0] > a[0] and a[3] == b[3] and a[1:3] != b[1:3]]
 v = [x for x in v if abs(x - L.FAST * 60) > .01]                                            # but for the quick run on and off a lift
 check('the conveyors run at 3 to 8 m/min, as in shops of the time', 3 <= min(v) and max(v) <= 8, f'{min(v):.1f} to {max(v):.1f}')

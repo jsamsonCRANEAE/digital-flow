@@ -118,10 +118,10 @@ try:
 
         @unreal.ufunction(override=True)
         def receive_draw_hud(self, size_x, size_y):
-            play = getattr(sys.modules.get('twin_play'), 'PLAY', None)
+            play = getattr(sys.modules.get('twin_play'), 'PLAY', None) or getattr(sys.modules.get('twin_visit'), 'PLAY', None)
             if play:
                 try:
-                    draw(Pen(self), float(size_x), float(size_y), play)
+                    getattr(play, 'draw', draw)(Pen(self), float(size_x), float(size_y), play)
                 except Exception as e:
                     if not Pen.trouble:
                         Pen.trouble = str(e)

@@ -18,9 +18,11 @@ import numpy as np
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 import bare
 import building as H
+import export_unreal
 import kit
 import layout as L
 import shop as S
+import surface
 
 T = L.T
 UP = np.array([0, 0, 1.])
@@ -217,12 +219,104 @@ def ground(K, move):
     return on_foot(heights(K, move))
 
 
+SEE = ('g_', 'w_')                                                                          # what one can see through, or water: Unreal draws it another way, so it becomes a mesh of its own
+FOCUS = dict(store=1200., wash=('degrease', .14), phosphate=('phosphate', .14), ed=('ed', .11), ed_oven=('ed_oven', -.01), ed_sand=('ed_sand', .35), seal=('seal', .40), seal_oven=('seal_oven', -.01), primer=('primer', .45),
+             primer_oven=('primer_oven', -.01), wet_sand=('wet_sand', .4), staging=('stage_a', .3), line_a=('line_a', .28), oven_a=('oven_a', -.01), mask=('mask', .5), line_b=('line_b', .3), oven_b=('oven_b', -.01), inspect=('inspect', .5),
+             finish=('finish', .35), out=('finish', .93))                                     # where on the line each step is best looked at: a stretch and how far along it
+
+
+plain = lambda n: n.replace('.', '_')                                                      # Unreal takes no dots in the name of an asset
+
+
+def apart(shapes):
+    out = {}
+    for n, s in shapes.items():
+        solid, clear = {m: q for m, q in s.items() if not m.startswith(SEE)}, {m: q for m, q in s.items() if m.startswith(SEE)}
+        n = plain(n)
+        out |= ({n: solid} if solid else {}) | ({n + '_see' if solid else n: clear} if clear else {})
+    return out
+
+
+def stations(K, w, walk):
+    """For every step: where to stand to see the most of the body in work, tried out with rays against the real shapes"""
+    JOB.update(K=K, w=w, walk=walk)
+    with multiprocessing.get_context('fork').Pool(3) as pool:
+        return pool.map(station, FOCUS.items(), 1)
+
+
+def station(job):
+    import bpy                                                                              # brings mathutils along
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    (step, f), K, w, walk = job, JOB['K'], JOB['w'], JOB['walk']
+    M = {n: (a, b) for _, n, a, b in w.marks}
+    s = f if isinstance(f, float) else M[f[0]][0] + (M[f[0]][1] - M[f[0]][0]) * f[1]
+    aim = [w.pose(s + d * T) for d in (0, -1)]
+    c = np.array(aim[0][:3])
+    V, F, k = [], [], 0
+    for r in K.rows:
+        if r['shape'] in ('floor', 'walkways', 'roof', 'truss', 'joist', 'lamp', 'sprinklers', 'trays'):
+            continue
+        a = math.radians(r['heading'])
+        R = np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]])
+        for m, q in K.shapes[r['shape']].items():
+            if m.startswith(('g_', 'w_mist')) or m == 'm_grate':
+                continue
+            p = q @ R.T + np.array(r['at'])
+            near = ((p.max(1) > c - 13) & (p.min(1) < c + 13)).all(1)
+            if near.any():
+                p = p[near]
+                V.append(p.reshape(-1, 3)), F.append(np.arange(len(p) * 4).reshape(-1, 4) + k)
+                k += len(p) * 4
+    tree = BVHTree.FromPolygons(np.concatenate(V).tolist(), np.concatenate(F).tolist())
+    goal = []
+    for p in aim:
+        a = math.radians(p[3])
+        goal += [np.array([p[0] + x * math.cos(a) - y * math.sin(a), p[1] + x * math.sin(a) + y * math.cos(a), p[2] + z]) for x in (-2.1, 0, 2.1) for y in (-.85, .85) for z in (.35, 1.3)]
+    line = np.array([p[:3] for p in (w.pose(x) for x in np.arange(0, w.time, 3.)) if abs(p[0] - c[0]) < 12 and abs(p[1] - c[1]) < 12])
+    i0, j0, n = int((c[0] - U0) / CELL), int((c[1] - V0) / CELL), round(8 / CELL)
+    best = None
+    for i in range(i0 - n, i0 + n + 1, 3):
+        for j in range(j0 - n, j0 + n + 1, 3):
+            if not (0 <= i < walk.shape[0] and 0 <= j < walk.shape[1]):
+                continue
+            for h in walk[i, j]:
+                z = (h - 1) * HIGH
+                e = np.array([U0 + (i + .5) * CELL, V0 + (j + .5) * CELL, z + 1.62])
+                d = math.hypot(*(e - c)[:2])
+                if h == 255 or abs(z + .62 - c[2]) > (4.5 if c[2] < 5 and aim[0][2] > 1 else 1.) or d < 1.6 or d > 8.:
+                    continue
+                if (np.hypot(line[:, 0] - e[0], line[:, 1] - e[1])[np.abs(line[:, 2] - z - .9) < 2.] < 1.42).any():                # not where the bodies pass
+                    continue
+                seen = 0
+                for g in goal:
+                    v = Vector(g - e)
+                    hit = tree.ray_cast(Vector(e), v.normalized(), v.length - .02)
+                    seen += hit[0] is None
+                score = seen - .5 * abs(d - 4.6) - .4 * abs(z + .9 - c[2])
+                if best is None or score > best[0]:
+                    best = score, e, seen
+    return dict(step=step, at=cm(best[1]), to=cm(c + [0, 0, .75]), second=round(s, 1), seen=f'{best[2]} of {len(goal)}')
+
+
+def cards(shapes):
+    """Name, purpose and sources of every machine, for the screen: {shape: name, about, facts}"""
+    out = {}
+    for c in json.loads((Path(__file__).resolve().parents[2] / 'data/factory/machines.json').read_text())['machines'].values():
+        for n in shapes:
+            if any(n.startswith(k) for k in c['shapes']) and not n.endswith('_see'):
+                out[n] = dict(name=c['name'], about=c['about'], facts=[[f['what'], f['class'], f.get('source', '')] for f in c['facts']])
+    return out
+
+
 def main(van, out):
     t0 = time.time()
     P, o, K, move = S.everything()
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    table = write(out / 'paint.glb', K.shapes)
+    shapes = apart(K.shapes)
+    table = write(out / 'paint.glb', shapes)
+    table |= {n + '_see': table[n + '_see'] | dict(of=n) for n in map(plain, K.shapes) if n + '_see' in table}
     b = bare.build(van)
     table |= write(out / 'paint_body.glb', {'bare': {m: q for m, (q, _) in b['body'].items()}, 'sealer': {'b_seal': b['sealer']['sealer'][0]}})
     print(f'{len(table)} shapes, {time.time() - t0:.0f} s')
@@ -238,16 +332,20 @@ def main(van, out):
     robots = [dict(at=cm(r['at']), tool=r['tool'], spray=r['spray'], keys=[[k[0], -k[1], k[2], k[3], -k[4], k[5]] for k in r['keys']]) for r in move['robots']]
     walk = ground(K, move)
     print(f'walk map, {time.time() - t0:.0f} s')
+    stand = stations(K, w, walk)
+    print('stations: ' + ', '.join(f"{q['step']} {q['seen'].split()[0]}" for q in stand) + f' of 24 points of the bodies in view, {time.time() - t0:.0f} s')
     marks = [dict(name=n, start=round(a, 2), end=round(b, 2)) for _, n, a, b in w.marks]
-    d = dict(format=1, axes='Unreal: centimeters, X across the plant to the east, Y along it to the south, Z up', beat=T, files={'paint.glb': len(K.shapes), 'paint_body.glb': 2}, materials={m: kit.finish(m) for m in sorted(used)}, shapes=table,
-             rows=[[r['shape'], *cm(r['at']), round(-r['heading'], 3), r['group']] for r in K.rows], skins={k: list(v) for k, v in L.SKINS.items()}, movers=[[round(m[0] * 100, 3), round(-m[1] * 100, 3)] for m in movers], bodies=B, seat=L.SEAT * 100,
-             robots=robots, arms={k: v * 100 for k, v in S.M.ARMS.items()}, tables=[dict(shape=t['shape'], at=[round(t['at'][0] * 100, 2), round(-t['at'][1] * 100, 2)], keys=[[a, round(z * 100, 2)] for a, z in t['keys']], spin=t['spin'] and [[a, round(-x, 3)] for a, x in t['spin']]) for t in move['tables']],
-             people=[dict(shape=p['shape'], at=cm(p['at']), yaw=round(-p['heading'], 2), phase=p['phase'], step=p['at_work']) for p in move['people']], hangers=[track(q) for q in move['hangers']], dollies=[track(q) for q in move['dollies']],
-             lights=[[*cm(l[:3]), round(l[3] * 100, 1), round(l[4] * 100, 1), l[5]] for l in move['lights']], way=[[round(r[0], 2), *pose(r[1:])] for r in w.rows], marks=marks, wet=[q['id'] for q in P['wet']],
-             states=[[round(a, 2), s] for a, s in st], steps=[dict(id=s['id'], name=s['name'], about=s['about'], facts=[[f['what'], f['class'], P['sources'][f['source']][0] if f.get('source') and isinstance(P['sources'][f['source']], list) else f.get('source', '')] for f in s['facts']]) for s in P['steps']],
-             classes=P['classes'], walk=dict(cell=CELL * 100, high=HIGH * 100, u0=U0 * 100, v0=V0 * 100, nu=walk.shape[0], nv=walk.shape[1], layers=3, data=base64.b64encode(zlib.compress(walk.tobytes(), 9)).decode()))
+    d = dict(format=1, axes='Unreal: centimeters, X across the plant to the east, Y along it to the south, Z up', beat=T, files={'paint.glb': len(shapes), 'paint_body.glb': 2}, materials={m: kit.finish(m) for m in sorted(used)}, shapes=table,
+             rows=[[n, *cm(r['at']), round(-r['heading'], 3), r['group']] for r in K.rows for n in (plain(r['shape']), plain(r['shape']) + '_see') if n in table], skins={k: list(v) for k, v in L.SKINS.items()}, movers=[[round(m[0] * 100, 3), round(-m[1] * 100, 3)] for m in movers], bodies=B, seat=L.SEAT * 100,
+             robots=robots, arms={k: v * 100 for k, v in S.M.ARMS.items()}, tables=[dict(shape=plain(t['shape']), at=[round(t['at'][0] * 100, 2), round(-t['at'][1] * 100, 2)], keys=[[a, round(z * 100, 2)] for a, z in t['keys']], spin=t['spin'] and [[a, round(-x, 3)] for a, x in t['spin']]) for t in move['tables']],
+             people=[dict(shape=plain(p['shape']), at=cm(p['at']), yaw=round(-p['heading'], 2), phase=p['phase'], step=p['at_work']) for p in move['people']], hangers=[track(q) for q in move['hangers']], dollies=[track(q) for q in move['dollies']],
+             lights=[[*cm(l[:3]), round(l[3] * 100, 1), round(l[4] * 100, 1), l[5], l[6], -l[7]] for l in move['lights']], way=[[round(r[0], 2), *pose(r[1:])] for r in w.rows], marks=marks,
+             states=[[round(a, 2), s] for a, s in st], steps=[dict(id=s['id'], name=s['name'], about=s['about'], facts=[[f['what'], f['class'], P['sources'][f['source']]['short'] if f.get('source') else f.get('source', '')] for f in s['facts']]) for s in P['steps']],
+             look=dict(ev=[7., 9.8], bias=0.),                                               # a booth has about four times the light of the hall around it
+             classes=P['classes'], cards=cards(shapes), stations=stand, wet={q['id']: [round(-x * 100, 1) for x in (o['wet'][q['id']]['start'], o['wet'][q['id']]['end'])] for q in P['wet']},
+             surface=dict(nodes=surface.nodes(), kinds=surface.kinds(), thin=surface.table('real.js', 'THIN'), room=export_unreal.ROOM), walk=dict(cell=CELL * 100, high=HIGH * 100, u0=U0 * 100, v0=V0 * 100, nu=walk.shape[0], nv=walk.shape[1], layers=3, data=base64.b64encode(zlib.compress(walk.tobytes(), 9)).decode()))
     (out / 'paint.json').write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')))
-    n = sum(table[r['shape']]['tri'] for r in K.rows) + len(bodies) * (table['bare']['tri'] + table['sealer']['tri'])
+    n = sum(table[k]['tri'] for r in d['rows'] for k in r[:1]) + len(bodies) * (table['bare']['tri'] + table['sealer']['tri'])
     print(f"{len(K.rows)} machines and pieces of the hall, {len(bodies)} bodies, {n:,} triangles on show; {(walk < 255).sum() * CELL ** 2:,.0f} m2 to walk on, by floor {[int((walk[(walk >= a) & (walk < b)] >= 0).sum() * CELL ** 2) for a, b in ((0, 10), (10, 50), (50, 70), (70, 255))]}; {time.time() - t0:.0f} s")
     for f in ('paint.glb', 'paint_body.glb', 'paint.json'):
         print(f'{(out / f).stat().st_size / 1e6:7.2f} MB  {f}')
