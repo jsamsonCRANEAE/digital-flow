@@ -151,7 +151,7 @@ Boards of one species vary a lot, so even a confirmed average is only a starting
 
 ## 9. Would a beginner succeed?
 
-With the first procedure, **no**: 20 of its 54 steps could not be done as written. The rewritten one (`docs/PROCESS.md`, 71 steps) fixes each of those, but nobody has built a guitar from it. The honest test is a person at a bench, with a luthier checking at the three points the procedure names.
+With the first procedure, **no**: 20 of its 54 steps could not be done as written. The rewritten one (`docs/PROCESS.md`, 74 steps) fixes each of those, but nobody has built a guitar from it. The honest test is a person at a bench, with a luthier checking at the three points the procedure names.
 
 ## 10. The game controller
 
@@ -177,3 +177,19 @@ Sixteen drawing techniques make the wood, metal, light and air look real (`web/p
 - The film curve works on brightness only, so wood keeps its hue.
 - With the thickness colours on, the shimmer and the fibres are turned down, so the colours can be read.
 - **Speed on a graphics card has not been measured.** We had only software drawing, at about 1.5 pictures a second with everything on. There the workshop left techniques out by itself, as it should.
+
+## 13. The seven hand benches
+
+Sharpening, rosette, braces, rim, binding, neck blank, and bridge with bone and tuners. Each has its own core with its own tests (`sim/tests/test_<bench>.cpp`), and `test_handover.cpp` holds what they pass to the older benches (`docs/stations/HANDOVER.md`). Five AI reviewers who had not built them then went over all seven, each with one question. **No working luthier, sharpener or engineer has.**
+
+What the reviews changed:
+
+- **The luthier** found every single job well taught, and the guitar impossible to finish: the neck joint fell between the benches. The rod key ran into a brace, the blocks were cut to finished height and could not meet the domed plates, no step opened the body for tenon and rod, the dowel was drilled into the steel of the rod, and the tenon was measured from nowhere. All of it is now in the steps. We checked the sums ourselves: the rod ends 31 mm inside the body, a flat block would stand 1.2 and 1.9 mm short of the domes at the neck, and the top stands 0.6 mm above the line of the neck where the fretboard ends.
+- **The physics** reviewer recalculated the main laws independently and found them right, with ten faults at the edges: glue that held without a clamp, a chisel that could never be sharpened again, a cracked iron handed on as sharp, the taper of the back left out of the slope of its edge. Each is fixed and has its own test.
+- **The source** checker took the 221 claims marked as sourced: 127 confirmed by opening the page, 42 more in a search extract, 9 only partly on the page, 5 contradicted, 38 not to be reached from here. The contradicted ones are corrected or now say that they are our estimate.
+
+Known and not hidden:
+
+- On the neck blank bench the slope of the head starts at the nut line, so that the picture stays simple. On real wood it starts 5 mm further, and the nut stands on that flat. The steps say so.
+- The shop does by itself: opening the body for the neck, flattening the top under the end of the fretboard, the hole for the strap pin, the sole of the plane, sawing out the back of the head.
+- How fast tools take wood, how far a split runs, how hard a hand presses: our estimates, marked E, and nobody has measured them.
