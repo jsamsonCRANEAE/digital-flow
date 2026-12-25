@@ -161,7 +161,7 @@ func ring_bell() -> void:
 func to_title() -> void:
 	if state != "boot": G.fight.leave(); save_game()
 	for p in G.players: _drop(p)
-	G.visit.leave(); G.ui.hush(); G.party.host_first(); state = "title"; get_tree().paused = false; _pointer(); G.ui.show_title()
+	G.visit.leave(); Desk.clear(); G.ui.hush(); G.party.host_first(); state = "title"; get_tree().paused = false; _pointer(); G.ui.show_title()
 func _drop(p: Player) -> void:
 	if p.mode == "sled": p.sled.dismount()
 	if p.mode == "ride": G.uni.dismount()
@@ -178,7 +178,7 @@ func start_play() -> void:
 ## Good night. The snow covers every footprint, and the morning is a new one.
 func sleep(stop := false) -> void:
 	if state == "sleep": return
-	state = "sleep"; get_tree().paused = false; G.fight.leave(); G.ui.close(); G.pad.hush(); await G.ui.dim(1.0, 1.0)
+	Desk.clear(); state = "sleep"; get_tree().paused = false; G.fight.leave(); G.ui.close(); G.pad.hush(); await G.ui.dim(1.0, 1.0)
 	G.days.turn(); _morning(); save_game(); G.ui.night_text(G.days.n, G.days.sky().name); await get_tree().create_timer(2.4).timeout
 	if stop: quit(); return
 	await G.ui.dim(0.0, 1.4); state = "play"; _grab(); _t = 0.0
@@ -201,12 +201,22 @@ func _morning() -> void:
 	for k in G.kids: k.reset_physics_interpolation()
 	for s in sleds: s.reset_physics_interpolation()
 	G.days.place(); G.goods.morning(); G.ui.refresh_list(); for q in G.players: q.after(0.016)
-func ask_fight() -> void: G.party.pages.open(G.player); state = "pause"; get_tree().paused = true; _pointer(); G.ui.show_fight(resume)
-func start_fight() -> void: start_play(); get_tree().paused = false; G.visit.land_now(); G.fight.begin()
+## p looks at a page. Together it lies in their own view, and the others play on; alone, the hollow waits.
+func hold(p: Player, show_: Callable) -> void: if not Desk.lay(p, show_): _stop(p); show_.call()
+func _stop(p: Player) -> void: G.party.pages.open(p); state = "pause"; get_tree().paused = true; G.pad.hush(); _pointer()
+## Something that is about all of you: everybody stops and looks. From somebody's own page, or from anywhere.
+func for_all(show_: Callable) -> void:
+	var d := Desk.now; var p := d.who if d else G.party.pages.owner_(); if d: d.shut(); Desk.now = null
+	if state == "play": _stop(p)
+	show_.call(); Desk.now = d if is_instance_valid(d) else null
+func ask_fight() -> void: _stop(G.player); G.ui.show_fight(resume)
+func start_fight() -> void: Desk.clear(); start_play(); get_tree().paused = false; G.visit.land_now(); G.fight.begin()
 func pause() -> void:
 	if state != "play": return
 	state = "pause"; get_tree().paused = true; G.pad.hush(); _pointer(); G.ui.show_pause(); save_game()
-func resume() -> void: state = "play"; get_tree().paused = false; G.ui.close(); _grab()
+func resume() -> void:
+	if Desk.now: Desk.now.shut(); return
+	state = "play"; get_tree().paused = false; G.ui.close(); _grab()
 ## Controller or mouse in hand? The pointer hides while a controller works the menus.
 func _hands(pad: bool) -> void:
 	if pad != using_pad: using_pad = pad; _nudge = 0.0; _pointer()
@@ -310,7 +320,7 @@ func options() -> Array:
 	if G.flat(pos - hut).length() < 1.7 and p.mug <= 0.0: return ["interact", "Take a mug of cocoa", func() -> void: p.mug = 90.0; p.warm = 90.0; G.sfx.ui("pickup", -8.0, 0.8); G.ui.toast(Nearby.mug(), 3.5)]
 	if G.fight.busy() and G.flat(pos - G.world.bell.position).length() < 1.9: return ["interact", "Ring the bell for them", func() -> void: ring_bell(); G.fight.cheer_on(p)]      # their match goes on
 	if G.flat(pos - G.world.bell.position).length() < 1.9: return ["interact", "Ring the bell for a snowball fight", func() -> void: ring_bell(); ask_fight()]
-	if G.flat(pos - G.days.door()).length() < 1.7: return ["interact", "Go to bed", func() -> void: G.party.pages.open(p); state = "pause"; get_tree().paused = true; _pointer(); G.ui.show_bed(resume)]
+	if G.flat(pos - G.days.door()).length() < 1.7: return ["interact", "Go to bed", hold.bind(p, G.ui.show_bed.bind(resume))]
 	for i in G.world.seats.size():
 		var s := G.world.seats[i]
 		if s.distance_to(pos) < 1.0 and not npcs.any(func(n: Npc) -> bool: return n.act in ["fire", "post"] and n.seat == i) and not G.players.any(func(o: Player) -> bool: return o != p and o.mode == "sit" and o.position.distance_to(s) < 0.5): return ["interact", "Sit by the fire", func() -> void: p.sit_at(s, -s)]
@@ -321,16 +331,17 @@ func options() -> Array:
 	if G.dog.position.distance_to(pos) < 1.35 and G.dog.pet <= 0.0 and G.dog.mode == "follow": return ["interact", "Pet Biscuit", func() -> void: G.dog.do_pet(); p.pack_t = -1.0] + Nearby.still(p)
 	return Nearby.still(p)
 
-func _shop(id: String) -> void: G.party.pages.open(G.player); Shelf.who = G.player; G.days.fact("lane", true); state = "pause"; get_tree().paused = true; _pointer(); G.sfx.ui("bell", -14.0, 1.5); Shelf.open(id)
+func _shop(id: String) -> void: Shelf.who = G.player; G.days.fact("lane", true); G.sfx.ui("bell", -14.0, 1.5); hold(G.player, Shelf.open.bind(id))
 
 func _talk(n: Npc) -> Array:
 	G.friends.near[n] = true; if G.goods.posies > 0 and not G.goods.given.has(n.kname): return ["interact", "Give %s a flower" % n.kname, func() -> void: n.hail(); G.player.swing_to(n); n.say(G.goods.give_posy(n), 4.0)]
 	return ["interact", "Talk to %s" % n.kname, G.friends.talk.bind(n)]
 
-func _name_uni() -> void: G.party.pages.open(G.player); G.uni.offered = true; state = "pause"; get_tree().paused = true; _pointer(); G.ui.show_names(resume, true)
-func _name_cat() -> void: G.party.pages.open(G.player); G.cat.offered = true; state = "pause"; get_tree().paused = true; _pointer(); G.ui.show_names(resume)
+func _name_uni() -> void: G.uni.offered = true; hold(G.player, G.ui.show_names.bind(resume, true))
+func _name_cat() -> void: G.cat.offered = true; hold(G.player, G.ui.show_names.bind(resume))
 
 func _interact() -> void:
+	if Desk.of(G.player): G.ui.set_prompt("", ""); return      # reading
 	var o := options()
 	if o.is_empty(): G.ui.set_prompt("", "")
 	else:
@@ -361,12 +372,15 @@ func _input(e: InputEvent) -> void:
 	elif e is InputEventMouseMotion and using_pad: # a real push, not a bumped table
 		var now := Time.get_ticks_msec(); _nudge = (_nudge if now - _nudged < 400 else 0.0) + e.screen_relative.length(); _nudged = now
 		if _nudge > 24.0: using_pad = false
+	if Desk.take(e): get_viewport().set_input_as_handled(); return
 	if bot: return
 	if G.party.input(e): get_viewport().set_input_as_handled(); return
 	if e is InputEventMouseMotion and state == "play" and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and G.party.mouse(): G.party.mouse().look_input(e.relative * 0.0026 * G.cfg.sens)
 	if e.is_action_pressed("menu"):
 		if state == "play" and photo: photo = false
-		elif state == "play": G.party.by = e.device if e is InputEventJoypadButton else Player.KEYS; pause()
+		elif state == "play":
+			var p := G.party.who(e.device if e is InputEventJoypadButton else Player.KEYS)
+			if not Desk.lay(p, Desk.pause): G.party.by = e.device if e is InputEventJoypadButton else Player.KEYS; pause()
 		elif G.ui._menu_name == "pause": resume()
 		else: G.ui.back()
 		get_viewport().set_input_as_handled()

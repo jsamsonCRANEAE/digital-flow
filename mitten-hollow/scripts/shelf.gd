@@ -2,7 +2,10 @@ class_name Shelf
 extends RefCounted
 ## The pages of the shops: what is on the shelf, what is already yours, and a small picture of each thing.
 
-static var who: Player           # whoever walked up to the counter; clothes and sweets are for them, the rest is for everybody
+static var _who: Player
+static var who: Player:          # whoever walked up to the counter; clothes and sweets are for them, the rest is for everybody
+	get: return Desk.now.who if Desk.now else _who
+	set(v): _who = v
 const HUES := {"r": "d9534a", "o": "f0903a", "y": "ffd257", "g": "5d9a5a", "t": "4fa08b", "b": "5f86d1", "p": "8a5aa8", "k": "ff9ec2", "w": "ffffff", "n": "8a5a3a", "N": "c98a5a", "d": "3b3350", "s": "9aa3b5", "c": "f5dfb4", "i": "bfe6f7"}
 ## Little pictures, a letter for each square; X is the colour of the thing itself, Z a darker one.
 const PIX := {
@@ -78,7 +81,7 @@ static func things(back: Callable, at := "", said := "") -> void:
 	var ui := G.ui; if who == null or not who in G.players: who = G.players[0]
 	var v := ui._open("things", Control.PRESET_CENTER, Vector2.ZERO, 640); var top := HBoxContainer.new(); v.add_child(top); var t := ui.label("Your things", 32, UI.ROSE, 700); t.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(t); top.add_child(purse(24))
 	var mine := (Goods.LIST + Goods.SANTA).filter(func(q: Array) -> bool: return G.goods.has(q[0])); var line := ui.label(said if said != "" else ("Nothing yet. Follow the lamps past the pines to Lantern Lane." if mine.is_empty() else "Pick something to put it on, or away."), 17, UI.MUTE.darkened(0.2) if said == "" else UI.PINE, 500); v.add_child(line)
-	if G.party.together(): v.add_child(ui.button("Clothes and sweets for %s" % who.kname, func() -> void: who = G.players[(who.seat + 1) % G.players.size()]; things(back), false, 17))
+	if G.party.together() and Desk.now == null: v.add_child(ui.button("Clothes and sweets for %s" % who.kname, func() -> void: who = G.players[(who.seat + 1) % G.players.size()]; things(back), false, 17))
 	var g := GridContainer.new(); g.columns = 9; g.add_theme_constant_override("h_separation", 6); g.add_theme_constant_override("v_separation", 6); v.add_child(g); var first: Button
 	for q: Array in mine:
 		var b := ui.button("", func() -> void:

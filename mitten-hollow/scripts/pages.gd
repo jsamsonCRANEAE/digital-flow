@@ -18,7 +18,7 @@ func _ready() -> void: process_mode = Node.PROCESS_MODE_ALWAYS
 func open(p: Player) -> void:
 	whose = p; if p == null or not G.party.together(): return
 	G.main.using_pad = p.dev >= 0; if p.dev >= 0: G.pad.touched(p.dev)
-func owner_() -> Player: return whose if is_instance_valid(whose) and whose in G.players else G.players[0]
+func owner_() -> Player: return Desk.now.who if Desk.now else whose if is_instance_valid(whose) and whose in G.players else G.players[0]
 func _hand(e: InputEvent) -> Player: return G.party.who(e.device if e is InputEventJoypadButton or e is InputEventJoypadMotion else Player.KEYS)
 
 ## Somebody else's button does nothing to a page. Only the pause menu may be closed by anybody, with their own pause button,
@@ -38,7 +38,7 @@ func foreign(e: InputEvent) -> bool:
 ## p goes in. Their page closes, and nobody waits for their answer.
 func gone(p: Player, his: bool) -> void:
 	if his and G.main.state == "pause" and G.ui._menu_name != "together": G.main.resume()
-	if whose == p: whose = null
+	Desk.forget(p); if whose == p: whose = null
 	if _sure == p: _sure = null; if G.ui._menu_name == "close": list(_sure_back)
 	if Shelf.who == p:
 		Shelf.who = owner_(); if G.ui._menu_name == "things": Shelf.things(G.ui._back)
@@ -63,6 +63,7 @@ func _sign(dt: float) -> void:
 # ---------------------------------------------------------------- "shall we?"
 ## Bed and the bell are about everybody. Whoever minds says so; if nobody does, off we go. `line` starts with a %s, for the name of whoever asks.
 func ask(line: String, go: Callable) -> void:
+	if Desk.now: G.main.for_all(ask.bind(line, go)); return
 	if not G.party.together() or G.main.state != "pause" or G.main.bot: go.call(); return
 	var p := owner_(); _q = {"line": line % p.kname, "go": go, "by": p, "yes": {p: true}, "t": 0.0}; _show()
 func _missing() -> Array: return G.players.filter(func(p: Player) -> bool: return p.dev != Player.LOST and not _q.yes.has(p))

@@ -144,8 +144,9 @@ func _take(p: Player, dev: int) -> void:
 	p.dev = dev; p.quiet = 0.0; p.guid = guid(dev) if dev >= 0 else ""; p.brand = G.pad.brand_for(dev) if dev >= 0 else 0; p.title = "Keyboard & mouse" if dev == Player.KEYS else Input.get_joy_name(dev)
 	if p.title == "": p.title = "Controller"
 ## Give everyone a full set of buttons that only their own controller can press.
-func claim() -> void:
-	for p in G.players:
+func claim() -> void: for p in G.players: claim_for(p)
+func claim_for(p: Player) -> void:
+	if p.seat >= 0:
 		p._dash = false; p._want_throw = false
 		for a: String in G.main.acts:
 			var q := "%s@%d" % [a, p.seat]
@@ -153,6 +154,7 @@ func claim() -> void:
 			else: InputMap.add_action(q, 0.25)
 			for e in InputMap.action_get_events(a):
 				var joy := e is InputEventJoypadButton or e is InputEventJoypadMotion
+				if Desk.of(p): continue      # their hands are full: the page has them
 				if joy and p.dev >= 0: var x: InputEvent = e.duplicate(); x.device = p.dev; InputMap.action_add_event(q, x)
 				elif not joy and p.dev == Player.KEYS: InputMap.action_add_event(q, e)
 

@@ -6,7 +6,23 @@ const INK := Color("3b3350"); const PAPER := Color("fff8ec"); const ROSE := Colo
 var root: Control; var panes: Control; var frost: ColorRect; var frost_mat: ShaderMaterial; var _frost := 0.0
 var fonts := {}; var hud: Control; var prompt: PanelContainer; var prompt_l: Label; var prompt_k: Label; var toast_p: PanelContainer; var toast_l: Label; var _toast := 0.0
 var list_p: PanelContainer; var list_box: VBoxContainer; var ammo: Control; var dot: Control; var score_p: Control; var s_l: Label; var s_r: Label; var s_t: Label; var s_n: Array[Label] = []; var _pips: Control; var prize_p: PanelContainer; var big_l: Label; var ban: PanelContainer; var ban_a: Label; var ban_b: Label; var _ban := 0.0
-var _hit := 0.0; var bubbles := {}; var title: Control; var menu: Control; var _menu_name := ""; var _back: Callable; var list_open := true; var _ammo_pop := 0.0; var _last_ammo := 0; var hint: Label
+var _hit := 0.0; var bubbles := {}; var title: Control; var desks: Control; var list_open := true; var _ammo_pop := 0.0; var _last_ammo := 0; var hint: Label
+
+## The page that is open, its name, and the way back: the one for everybody, or the one at the desk whose turn it is (desk.gd).
+var _all := [null, "", Callable()]
+var menu: Control:
+	get: return Desk.now.menu if Desk.now else _all[0]
+	set(v): _all[0] = v
+var _menu_name: String:
+	get: return Desk.now.page if Desk.now else _all[1]
+	set(v):
+		if Desk.now: Desk.now.page = v
+		else: _all[1] = v
+var _back: Callable:
+	get: return Desk.now.back if Desk.now else _all[2]
+	set(v):
+		if Desk.now: Desk.now.back = v
+		else: _all[2] = v
 
 func font(w: int) -> Font:       # one readable pixel face for everything; the chunky one is only for the name on the door
 	if w < 900: return preload("res://fonts/Jersey15.ttf")
@@ -58,6 +74,7 @@ func setup() -> void:
 	frost = ColorRect.new(); frost.set_anchors_preset(Control.PRESET_FULL_RECT); frost.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frost_mat = ShaderMaterial.new(); frost_mat.shader = preload("res://shaders/frost.gdshader"); frost_mat.set_shader_parameter("noise_tex", G.noise_tex); frost.material = frost_mat; root.add_child(frost)
 	panes = Control.new(); panes.set_anchors_preset(Control.PRESET_FULL_RECT); panes.mouse_filter = Control.MOUSE_FILTER_IGNORE; panes.visible = false; root.add_child(panes)      # one for each view of a split screen
+	desks = Control.new(); desks.set_anchors_preset(Control.PRESET_FULL_RECT); desks.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(desks)      # everybody's own pages
 	hud = Control.new(); hud.set_anchors_preset(Control.PRESET_FULL_RECT); hud.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(hud)
 	dot = Control.new(); dot.set_anchors_preset(Control.PRESET_CENTER); dot.mouse_filter = Control.MOUSE_FILTER_IGNORE; dot.draw.connect(func() -> void: draw_dot(dot, G.player, _hit)); hud.add_child(dot)
 	ammo = Control.new(); ammo.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); ammo.mouse_filter = Control.MOUSE_FILTER_IGNORE; ammo.draw.connect(func() -> void: draw_ammo(ammo, G.player, _ammo_pop)); hud.add_child(ammo)
@@ -330,7 +347,7 @@ var _wave := 0.0
 # ---------------------------------------------------------------- menus
 func close() -> void:
 	for c in menu.get_children(): c.queue_free()
-	_menu_name = ""; if G.words: G.words.close()
+	_menu_name = ""; _back = Callable() if Desk.now else _back; if G.words and Desk.now == null: G.words.close()
 func _open(n: String, anchor: int, off: Vector2, w := 0) -> VBoxContainer:
 	close(); _menu_name = n
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 11); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.custom_minimum_size.x = w; menu.add_child(v)
@@ -338,7 +355,7 @@ func _open(n: String, anchor: int, off: Vector2, w := 0) -> VBoxContainer:
 		menu.remove_child(v); var p := panel(Color("fdf1dd"), 30, 28); p.mouse_filter = Control.MOUSE_FILTER_STOP; p.add_child(v); menu.add_child(p); p.set_anchors_preset(anchor); p.grow_horizontal = Control.GROW_DIRECTION_BOTH; p.grow_vertical = Control.GROW_DIRECTION_BOTH; p.offset_left = off.x; p.offset_right = off.x; p.offset_top = off.y; p.offset_bottom = off.y
 	else: v.set_anchors_preset(anchor); v.grow_vertical = Control.GROW_DIRECTION_BOTH; v.offset_left = off.x; v.offset_top = off.y; v.offset_bottom = off.y
 	return v
-func _focus(c: Control) -> void: if pad_mode(): c.grab_focus.call_deferred()
+func _focus(c: Control) -> void: if c and (pad_mode() or Desk.now): c.grab_focus.call_deferred()
 
 func focus_first() -> void:
 	for b in menu.find_children("*", "BaseButton", true, false): if (b as Control).is_visible_in_tree(): (b as Control).grab_focus(); return
@@ -356,6 +373,7 @@ var pad_l: Label
 func pad_note() -> void: if is_instance_valid(pad_l): pad_l.text = G.pad.hello() if not G.party or not G.party.together() else "Playing: %s" % G.party.names()
 
 func show_pause(note := "") -> void:
+	if Desk.now: Desk.pause(note); return
 	var v := _open("pause", Control.PRESET_CENTER, Vector2.ZERO, 330); var t := label("Catching your breath", 30, INK, 700); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
 	if note == "": note = G.party.pages.hint()
 	if note != "": var l := label(note, 17, INK, 500); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)

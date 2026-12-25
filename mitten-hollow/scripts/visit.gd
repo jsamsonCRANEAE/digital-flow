@@ -47,7 +47,9 @@ func busy() -> bool: return act != "" or asked
 func box() -> Vector3: var p: Vector3 = G.days.home * Vector3(1.95, 0, 4.4); return G.world.at(p.x, p.z)
 
 func write(p: Player) -> void:
-	G.party.pages.open(p); G.main.state = "pause"; get_tree().paused = true; G.main._pointer(); var ui := G.ui; var first := letter(); var v := ui._open("letter", Control.PRESET_CENTER, Vector2.ZERO, 560)
+	G.main.hold(p, _letter)
+func _letter() -> void:
+	var ui := G.ui; var first := letter(); var v := ui._open("letter", Control.PRESET_CENTER, Vector2.ZERO, 560)
 	var say := func(s: String, sz: int, c: Color, w: int) -> void: var l := ui.label(s, sz, c, w); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 540; v.add_child(l)
 	if first:
 		say.call("A letter, with a hoof print on it", 28, UI.ROSE, 700); say.call("To everybody in the hollow,", 20, UI.INK, 600)
