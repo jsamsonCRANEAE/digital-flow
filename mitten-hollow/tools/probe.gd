@@ -544,7 +544,7 @@ func t_pad() -> void: # somebody on the sofa: nothing but a controller, and not 
 	await press(JOY_BUTTON_A); ok(G.ui._menu_name == "settings" and _lit() == "slider", "A opens Settings"); var vol: float = G.cfg.music; await press(JOY_BUTTON_DPAD_LEFT); ok(G.cfg.music < vol, "left turns the music down"); await press(JOY_BUTTON_DPAD_RIGHT)
 	await press(JOY_BUTTON_B); ok(G.ui._menu_name == "title", "B goes back")
 	_ja(JOY_AXIS_LEFT_Y, 1.0); await frames(3); _ja(JOY_AXIS_LEFT_Y, 0.0); await frames(3); ok(_lit() == "Play together", "the stick moves through menus too (%s)" % _lit())
-	G.ui.show_wardrobe(); await frames(4); for i in 3: await press(JOY_BUTTON_DPAD_UP)
+	G.ui.show_wardrobe(); await frames(4); for i in 4: await press(JOY_BUTTON_DPAD_UP)      # hair, skin, hat, scarf
 	var scarf: int = G.cfg.scarf; await press(JOY_BUTTON_DPAD_RIGHT); await press(JOY_BUTTON_A); ok(G.cfg.scarf != scarf, "a scarf can be picked"); var s2: int = G.cfg.scarf; await press(JOY_BUTTON_DPAD_RIGHT); await press(JOY_BUTTON_A); ok(G.cfg.scarf == s2 + 1, "and then the one next to it"); await press(JOY_BUTTON_B)
 	await press(JOY_BUTTON_DPAD_DOWN) if _lit() != "Go outside" else await frames(1); while _lit() != "Go outside": await press(JOY_BUTTON_DPAD_UP)
 	await press(JOY_BUTTON_A); ok(m.state == "play" and p.grounded, "A on Go outside starts the day, without a hop")
