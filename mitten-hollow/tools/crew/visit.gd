@@ -112,7 +112,7 @@ func t_visit_ride4() -> void:
 
 # ---------------------------------------------------------------- goodbye, and what stays
 func t_visit_bye() -> void:
-	evening(); var v := G.visit; var p := G.player; await landed(); await T.sim(1.8); p.position = G.world.at(6.2, -2.4); await T.sim(0.4); await gifts_out(); await T.sim(3.6); v.got["0"] = true; var o := v.offer(p); T.ok(o.size() > 1 and o[1] == "Wave Santa off", "only you say when he goes (%s)" % str(o.slice(0, 2))); v.got = {}; await T.sim(20.0); T.ok(v.act == "here", "he stays as long as you like")
+	evening(); var v := G.visit; var p := G.player; await landed(); await T.sim(1.8); p.position = G.world.at(6.2, -2.4); await T.sim(0.4); await gifts_out(); await T.sim(3.6); v.got["0"] = true; var o := v.offer(p); T.ok(not (o.size() > 1 and o[1] == "Wave Santa off"), "nobody waves him off by accident"); await T.sim(45.0); o = v.offer(p); T.ok(o.size() > 1 and o[1] == "Wave Santa off", "only you say when he goes (%s)" % str(o.slice(0, 2))); v.got = {}; await T.sim(20.0); T.ok(v.act == "here", "he stays as long as you like")
 	(o[2] as Callable).call(); T.ok(v.act == "bye" and v.owe.has("0"), "your present stays behind"); var t := 0.0
 	while v.act == "bye" and t < 60.0: await T.sim(0.25); t += 0.25
 	T.ok(v.act == "" and v.z == null and not G.santa.visible and t < 45.0, "gone after %.0f seconds" % t); T.ok(G.world.dyn.all(func(c: Dictionary) -> bool: return c.kind != "sleigh"), "nothing solid is left standing about"); await T.sim(9.0); T.ok(v.bits.size() == 8 and v.flights.is_empty(), "%d small parcels have come down on the green" % v.bits.size())
@@ -127,7 +127,9 @@ func t_visit_save() -> void:
 func t_visit_night() -> void:
 	evening(1); var v := G.visit; G.world.set_time(0.64); await T.sim(60.0); T.ok(v.act == "", "not by himself on the very first night"); evening(2); for i in 100: await T.sim(1.0); if v.act != "": break
 	T.ok(v.act != "", "but on the second, unasked, if you never read the letter"); gone(); evening(4); v.came = 1; await T.sim(60.0); T.ok(v.act == "", "after that he waits to be asked")
+	evening(5); v.read = true; await T.sim(60.0); T.ok(v.act == "", "and whoever said \"some other evening\" is left in peace"); gone(); evening(4); v.came = 1
 	v.asked = true; G.main.start_fight(); await T.sim(8.0); T.ok(v.act == "" and G.fight.state != "off", "never into the middle of a snowball fight"); G.fight.leave(); await T.sim(4.0); T.ok(v.act == "bells", "but right after"); gone()
+	evening(3); await landed(); v.board(G.player); await T.sim(0.8); v.go(G.player); await T.sim(9.0); T.ok(v.act == "up" and G.player.position.y > 5.0, "high up"); G.main.start_fight(); await T.sim(2.0); T.ok(v.act == "here" and G.player.in_fight and G.player.mode == "free" and G.flat(G.player.position - Vector3(World.ARENA.x, 0, World.ARENA.y)).length() < 20.0 and G.main.npcs.all(func(n: Npc) -> bool: return n.mode != "sleigh"), "somebody rings the bell: down at once, and into the snow"); T.ok(v.went.all(func(s: String) -> bool: return s != ""), "Santa sees to the other houses"); G.fight.leave(); await T.sim(1.0); gone()
 	G.friends.eve.s = "want"; evening(5); G.friends.eve.s = "want"; v.came = 0; T.ok(G.friends.eve.on(), "Juniper's evening"); await T.sim(50.0); T.ok(v.act == "", "is not interrupted"); v.send(); T.ok(not G.friends.eve.on(), "unless you ask him over: then the fire waits"); G.friends.eve.reset(); gone()
 
 ## What it costs, on the main thread, while everybody is looking.

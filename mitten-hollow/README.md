@@ -4,7 +4,7 @@ A cozy snow-day game for Windows. Pack snowballs, start fights with your friends
 sled down Big Hill, skate the pond, sit by the fire with cocoa, and pet Biscuit the dog,
 who follows you everywhere and digs for every snowball you throw. There is a cat, too. It does not follow anybody.
 Behind the pines is a street of twelve little shops, in a round stable at the end of it somebody with a horn is waiting for an apple,
-and now and then a red hat looks round a corner. Play alone, or up to four of you on one screen.
+now and then a red hat looks round a corner, and if you write to him, he comes himself, with a sleigh, four reindeer and something for everybody. Play alone, or up to four of you on one screen.
 
 The whole hollow is made of small voxels and lit by rays traced through them: sun shadows, light bouncing off
 coats and cabins, lamplight, sunbeams and reflections in the ice. Shade is drawn in pixel ink: light hatching on quiet
@@ -181,6 +181,16 @@ It lives in the round stable at the end of the lane. Hold out a star apple (E, o
 - **At its nose** you pet it, **at its side** you climb on. Run gallops, hop leaps, and you can throw snowballs from up there. E lets you down.
 - One at a time. It does not go to snowball fights.
 
+### Santa comes to town
+
+The flag on your mailbox is up: somebody has written to you. That happens on your first day, once half of the list is done, or right away if you have played before.
+
+- **Ask him over** at the mailbox (E, or X on an Xbox controller). It gets dark, you hear bells, and he lands on the green. If you never read the letter, he comes by himself on one of the next evenings, the first time.
+- **A present for each of you,** and something for everybody else. The first four are things no shop has. After that it is something from Lantern Lane that you don't have yet, and if you have everything, pine cones and a flower.
+- **Ride along:** climb in at the sleigh, up to four of you, and say when. Over each of the eight houses a ring appears round the chimney. When it turns golden and the button says **Now!**, let a parcel go (E or left click, X or RT). Early or late, it lands on the doorstep, and he looks after the houses you leave out. You can go round as often as you like.
+- **Goodbye:** he stays until you wave him off or go to bed. There is a hole in his sack.
+- **He comes once a day at most,** on any day of the year, whenever you write. Nothing is lost if you don't.
+
 ### Somebody else
 
 You did not see anybody. There was no red hat behind the bakery, and nobody put a finger to his lips. The parcel was there before.
@@ -254,6 +264,7 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `scripts/goods.gd`, `shelf.gd` | What the shops sell, the purse, what everything does, and the pages for it |
 | `scripts/unicorn.gd` | The unicorn: following, riding, its name |
 | `scripts/santa.gd` | Somebody else: where he hides, and what he leaves |
+| `scripts/visit.gd`, `sleigh.gd` | Santa in the open: the letter, the presents, the round of the chimneys; the sleigh and its four reindeer |
 | `scripts/cat.gd` | The cat: where it sits, when it comes over, what it is called |
 | `blender/` + `scripts/moves.gd` | Every movement, key-framed in Blender, and the player that blends them |
 | `scripts/ink.gd` + `shaders/rt.gdshaderinc`, `hull.gdshader` | Pixel hatching, outlines, impact stars, speed lines |

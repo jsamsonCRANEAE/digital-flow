@@ -10,7 +10,7 @@ static func parts() -> Array: # [name on the button, what it says]
 	return [["Thank you", hello()], ["Godot Engine", Engine.get_license_text().strip_edges()], ["The fonts", letters()], ["Inside Godot", others()]]
 static func hello() -> String:
 	var ver: String = ProjectSettings.get_setting("application/config/version", ""); var mine: String = ProjectSettings.get_setting("application/config/copyright", "")
-	return ("Mitten Hollow %s\n%s\nThis game is made with Godot, a free and open game engine (godotengine.org). Its shapes, pictures and sounds all come from the game's own code. The letters you are reading are two open fonts, Jersey 15 and Pixelify Sans.\n\n" % [ver, mine + "\n" if mine != "" else ""]
+	return ("Mitten Hollow %s\n%s\nThis game is made with Godot, a free and open game engine (godotengine.org). Its shapes, pictures and sounds all come from the game's own code. The letters you are reading are two open fonts, Jersey 15 and Pixelify Sans. The sleigh tune is \"One Horse Open Sleigh\" by James Lord Pierpont, from 1857.\n\n" % [ver, mine + "\n" if mine != "" else ""]
 		+ "Inside Godot is the work of many more people. All of them gave it away so that others can make things. Their names and their terms are on these pages.\n\n"
 		+ "Portions of this software are copyright © The FreeType Project (freetype.org). All rights reserved.\nThis software is based in part on the work of the Independent JPEG Group.")
 static func letters() -> String:

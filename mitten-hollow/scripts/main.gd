@@ -201,7 +201,7 @@ func _morning() -> void:
 	for s in sleds: s.reset_physics_interpolation()
 	G.days.place(); G.goods.morning(); G.ui.refresh_list(); for q in G.players: q.after(0.016)
 func ask_fight() -> void: G.party.pages.open(G.player); state = "pause"; get_tree().paused = true; _pointer(); G.ui.show_fight(resume)
-func start_fight() -> void: start_play(); get_tree().paused = false; G.fight.begin()
+func start_fight() -> void: start_play(); get_tree().paused = false; G.visit.land_now(); G.fight.begin()
 func pause() -> void:
 	if state != "play": return
 	state = "pause"; get_tree().paused = true; G.pad.hush(); _pointer(); G.ui.show_pause(); save_game()

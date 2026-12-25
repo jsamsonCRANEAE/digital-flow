@@ -89,7 +89,7 @@ func _maybe(dt: float) -> void:
 	if letter() and not _told and G.ui.quiet() and G.world.night < 0.95: _wait -= dt; if _wait < 0.0: _told = true; G.ui.toast("The flag on your mailbox is up. Somebody has written to you.", 6.0)
 	if asked and G.world.night > 0.8:
 		_late += dt; if _late > 3.0: begin()
-	elif came == 0 and not asked and G.days.n > 1 and G.world.night > 0.95 and open_to() and not G.friends.eve.on() and G.ui.quiet(): _late += dt; if _late > 45.0: begin()      # the first time he does not wait to be asked
+	elif came == 0 and not read and G.days.n > 1 and G.world.night > 0.95 and open_to() and not G.friends.eve.on() and G.ui.quiet(): _late += dt; if _late > 45.0: begin()      # the first time he does not wait to be asked
 ## You hear him long before you see him.
 func begin() -> void:
 	act = "bells"; t = 7.0; _late = 0.0; asked = false; got = {}; line = []; _said = {}; _bell = 0.0; G.santa._gone(999.0); z = MK.soon(Sleigh.make); add_child(z); z.visible = false; for d in z.deer: d.visible = false
@@ -127,6 +127,7 @@ func _shout(s: String, secs := 2.6) -> void: G.ui.say(G.santa, s, secs); _quiet 
 
 # ---------------------------------------------------------------- something for everybody
 func _hand_out() -> void:
+	if line.is_empty() and t < 0.0 and G.santa.mode == "free" and not _said.has("who") and seats.all(func(k: Variant) -> bool: return k == null): _said.who = true; _shout("That's everybody! Now, the chimneys. Who's coming?", 4.0)
 	if t > 0.0 or line.is_empty() or G.santa.mode != "free" or G.santa.stun > 0.0: return
 	if line[0].size() > 1 and line[0][0] is Npc and (line[0][0] == G.friends.who or aboard.has(line[0][0]) or G.flat(line[0][0].position - SPOT).length() > 6.0): # in the middle of something? Somebody else first
 		if line.any(func(q: Array) -> bool: return q.size() > 1 and not (q[0] is Npc and G.flat(q[0].position - SPOT).length() > 6.0) and q[0] != G.friends.who and not aboard.has(q[0])): line.append(line.pop_front())
@@ -194,7 +195,7 @@ func offer(p: Player) -> Array:
 	if near < 2.3 and s.mode == "free" and not got.has(str(p.peg)) and not (line.size() > 0 and line[0].size() == 1): return ["interact", "Open your present", open.bind(p)]
 	var d := z.near(p); if d: return ["interact", "Pet %s" % d.kname, _pet.bind(d, p)]
 	if G.flat(at - z.seat(Vector3(0, 0, 0.45))).length() < 2.1 and seats.has(null): return ["interact", "Climb in", board.bind(p)]
-	if near < 2.0 and s.mode == "free" and line.is_empty() and t < 1.0: return ["interact", "Wave Santa off", ask_bye.bind(p)]
+	if near < 2.0 and s.mode == "free" and line.is_empty() and t < (0.0 if _said.has("rode") else -45.0): return ["interact", "Wave Santa off", ask_bye.bind(p)]
 	return []
 func ride_offer(p: Player) -> Array:
 	if not aboard.has(p): return []
@@ -290,6 +291,13 @@ func drop(p: Player) -> void:
 	else: _shout((HIT if hit else PORCH).pick_random(), 2.0)
 func _let_go(a: Vector3, h: int, hit: bool) -> void:
 	var i: int = HOUSES[h][0]; flights.append({"n": _chute(), "a": a, "b": chimney(i) if hit else doorstep(i), "u": 0.0, "d": 1.45 if hit else 3.2, "how": "in" if hit else "door"})
+## Somebody down there wants a snowball fight, now. He sees to the rest of the chimneys later.
+func land_now() -> void:
+	if act == "here": for p in G.players: climb_out(p)
+	if act == "up": z.place(G.world.at(3.0, -4.9), PI / 2); for i in went.size(): if went[i] == "": went[i] = "santa"
+	if act == "up": _back()
+	for o: Dictionary in _out: if is_instance_valid(o.k): o.k.position = o.b; o.k.mode = "free"; o.k.tip = 0.0; o.k.vel = Vector3.ZERO; o.k.reset_physics_interpolation()
+	_out = []
 func _back() -> void:
 	z.rest(); act = "here"; t = 1.4; _solid(true); _step_out(G.santa, SPOT); _ring.visible = false; rides += 1; if G.dog.mode == "sleigh": G.dog.mode = "follow"; G.dog.position = G.world.at(4.6, -3.4); G.dog.happy = 5.0
 	var riders := []; for k: Variant in seats.duplicate():

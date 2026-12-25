@@ -16,6 +16,7 @@ Best is a PC that never had Mitten Hollow on it. You need the installer, the zip
 | 5 | Pair your controller with Windows and press a button on it. *3 minutes* | Does the game notice? Are the button names right? Does it rumble? What happens when you switch the controller off? Do you hear music and sounds? |
 | 6 | Ring the bell and play one snowball fight with F3 on. *2 minutes* | The lowest number you saw |
 | 7 | Build a snowman, quit, start again. *2 minutes* | Is it still there? |
+| 7b | Read the letter in the mailbox by your cabin, say **Come tonight!** and ride along in the sleigh, with F3 on. *4 minutes* | The lowest number you saw. Was the ring easy to hit? Did you ever feel dizzy? |
 | 8 | Start the game a second time while it is running. | What happens? |
 | 9 | Open the zip and double-click the game inside it, without unpacking. | What happens? |
 | 10 | Unpack the zip to the Desktop, into a new folder called `Spiele für Jörg`, and start it there. | Is it the same hollow, with your snowman? |

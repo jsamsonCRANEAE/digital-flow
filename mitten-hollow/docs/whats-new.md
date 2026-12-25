@@ -2,6 +2,24 @@
 
 The newest version first. tools/release.sh wants a part for the version it builds, and puts all of this into README.txt.
 
+## New in 4.1
+
+**Santa comes to town**
+- There is a letter in your mailbox. Say the word, and the same evening you hear bells: a sleigh and four reindeer come in over the hill and land on the green,
+  between the fire and the big pine.
+- He has something for everybody: your five friends, Biscuit, the cat, the unicorn, and a present for each of you. Four things in his sack are in no shop.
+- **Ride with him.** The sleigh has four seats. Fly over the hollow and Lantern Lane and drop parcels down eight chimneys. When the ring turns golden, let go. A parcel
+  that misses lands on the doorstep, and Santa sees to every house you leave out. After the last one he shows you all of it from high up.
+- Playing alone, your friends take the empty seats. Biscuit sits in front.
+- Thimble, Nutmeg, Bilberry and Noodle like to be petted.
+- He stays until you wave him off, and you can ask him over again on any other day, all year round. A present you did not open waits under the big pine.
+- The next day your friends know who flew.
+- A tune for the evening: "One Horse Open Sleigh" by James Lord Pierpont, from 1857. You know it as Jingle Bells.
+
+He still hides behind things on other days. He says that is not him.
+
+Your game from 4.0 carries on where it was.
+
 ## New in 4.0
 
 **Look at this**
