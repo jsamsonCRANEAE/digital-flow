@@ -586,7 +586,7 @@ def lamps(K, busy):
         light.setdefault((i, j, round(z, 1), n), []).append((u, v, z))
     for (i, j, z, n), q in light.items():                                                   # one light source for every row of lamps in a bay
         v = [x[1] for x in q]
-        out.append([round(q[0][0], 2), round((min(v) + max(v)) / 2, 2), round(z - .06, 2), .5, round(max(v) - min(v) + 2.4, 2), len(q) * (5600 if n == 'lamp' else 22000), -90., 0.])
+        out.append([round(q[0][0], 2), round((min(v) + max(v)) / 2, 2), round(z - .06, 2), .5, round(max(v) - min(v) + 2.4, 2), len(q) * (4 * TUBE if n == 'lamp' else 22000), -90., 0.])
     return out + near_lamps(K)
 
 

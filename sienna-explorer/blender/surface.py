@@ -175,7 +175,7 @@ def nodes():
         HallSlope=n('K P N S', 3, kit + 'return t.hallSlope(K,P,float3(N.x,-N.y,N.z),S);'),
         Liquid=n('P H S', 3, kit + 'return t.liquidSlope(P,H,S);'),
         Mist=n('P D H A', 1, kit + 'return A*t.mist(P,D,H);'),
-        Edge=n('D A C', 3, 'float r=1-saturate(D);return C*(A*(.04+r*r*r));'),                                                # the rim of light round what is chosen; its own color stays in the middle
+        Edge=n('D A C', 3, 'float r=1-saturate(D);return C*(A*r*r*r);'),                                                # the rim of light round what is chosen; its own color stays in the middle
         RoomSlope=n('A B F Q P S', 3, kit + 'float3 g=t.roomSlope(float4(A,B,F,Q),float3(P.x,P.z,-P.y),S);return float3(g.x,-g.z,g.y);'))
 
 

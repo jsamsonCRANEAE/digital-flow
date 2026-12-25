@@ -13,7 +13,7 @@ STEP = dict(store='store', down='store', wipe='wash', rinse0='wash', degrease='w
             cool_b='oven_b', inspect='inspect', finish='finish')                             # stretch of the line -> step of the process sheet
 COAT = dict(steel='bare steel', phosphate='zinc phosphate', ed='electrodeposition coat', sealed='electrodeposition coat, seams sealed', coated='underbody coated', primer='primer', sanded='primer, wet sanded', tan_base='tan base coat',
             tan='tan, with clear coat', masked='tan, masked', red_base='red base coat', red='red, with clear coat, still masked', done='red over tan', black='red over tan, front end blacked out')
-EYE = -11., 40., 90.                                                                        # the driver's eye, seen from the middle of the body's underside
+EYE = -11., 40., 106.                                                                       # the driver's eye, seen from the middle of the body's underside: 1.36 m above the road, our estimate for a van this high
 LONG, WIDE = 262., 98.                                                                      # half length and half width of a body
 
 

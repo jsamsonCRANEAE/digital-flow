@@ -67,7 +67,7 @@ if ONLY != 'level':
     reach = [p for p in D['people'] if not L.free(*p['at'], 200)]
     check('one can walk up to every person of the shop', not reach, f"{len(D['people'])} people")
     e = L.eye((0., 0., 0., 0., 0.))
-    check("the driver sits left of the middle and looks the way the van goes", e == (11., -40., 90.), e)
+    check("the driver sits left of the middle and looks the way the van goes", e == (11., -40., 106.), e)
     down = L.eye((0., 0., 0., 0., -30.))
     check('and dips with the nose of the van', down[0] > e[0] and abs(math.dist(down, (0, 0, 0)) - math.dist(e, (0, 0, 0))) < 1e-6, [round(v, 1) for v in down])
 
@@ -85,6 +85,8 @@ if ONLY != 'clock':
     E = U.WORLD['levels'][U.WORLD['level']]
     check('the level is built', f"{len(D['shapes'])} of {len(D['shapes'])} shapes" in said and 'did not arrive' not in said, f'{said} {time.time() - t0:.0f} s')
     check('every connection of the materials holds', not twin_look.TROUBLE, '; '.join(twin_look.TROUBLE[:3]) or f"{len(D['materials'])} materials, {len(twin_look.BUILT)} parents")
+    seen = sum(a * b for a, b in zip((.2126, .7152, .0722), twin_look.RIM)) * .3 ** 3 / (2 ** D['look']['ev'][0] * .18)
+    check('the glow round what one looks at leaves its own color alone', seen < .15, f'{seen:.0%} of middle gray where a face is turned 45 degrees away, in the darkest place')
     n = len(E)
     again = twin_paint.main()
     E = U.WORLD['levels'][U.WORLD['level']]
@@ -101,6 +103,9 @@ if ONLY != 'clock':
     # ---- the visit
     twin_visit.start()
     check('the visit begins in Play mode', U.WORLD.get('pie') and twin_visit.HANDLE is not None)
+    import twin_play
+    twin_play.start()
+    check('the garage does not open while someone is in the paint shop', twin_play.HANDLE is None and 'Press Esc' in U.WORLD['said'][-1][1], U.WORLD['said'][-1][1])
     pie, clock = U.WORLD['pie'], lambda: list(U.WORLD['clock'].values())[0]
 
     def go(sec, keys=(), hit=(), mouse=(0., 0.), dt=1 / 30):
@@ -131,6 +136,7 @@ if ONLY != 'clock':
                 wrong.append((want['step'], k, round(math.dist(p, L.body(k, V.t)[:3]))))
         go(.1, hit=['J'])
     check('J leads through all 20 stations, and the bodies there are where the clock says', not wrong and V.station == 0, wrong[:3])
+    check('a body keeps its color when one looks at it', not any((a._v['static_mesh_component']._v.get('data') or {}).get(twin_look.PICK) for a in pie['actors'] if a._v['label'].startswith('Body ') and a._v.get('static_mesh_component')))
     x, y = V.x, V.y
     go(2., keys=['W'])
     check('W walks', 100 < math.dist((x, y), (V.x, V.y)) < 320, f'{math.dist((x, y), (V.x, V.y)):.0f} cm in 2 s')
@@ -181,7 +187,7 @@ if ONLY != 'clock':
     check('and wear the right material', fine and own, f'{len(own)} checked')
     V.go(3)
     go(.1, hit=['T'])
-    check('T puts the person into the seat of the nearest body', V.riding and math.dist(V.at, L.ride(V.s)[:3]) < 110, L.step(V.s))
+    check('T puts the person into the seat of the nearest body', V.riding and math.dist(V.at, L.ride(V.s)[:3]) < 120, L.step(V.s))
     steps, lost, move = [], [], V.move
     V.move = lambda eye: move(eye) if len(steps) % 25 == 0 else None                           # nine hours of ride: the shop around it is redrawn at every 25th picture only, or this check would take minutes
     while V.riding and len(steps) < 40000:

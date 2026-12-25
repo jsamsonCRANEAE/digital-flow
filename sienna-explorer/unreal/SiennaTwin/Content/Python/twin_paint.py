@@ -78,9 +78,9 @@ class Stage:
         half = math.radians(yaw) / 2
         twin_look.rest(a, (*at, 0., 0., math.sin(half), math.cos(half)) if building else (0, 0, 0, 0, 0, 0, 1))                 # a wall's grain lies in the hall, a machine's blocks in the machine
         c.set_default_custom_primitive_data_float(twin_look.PICK, 0.)
-        if any('glow' in self.d['materials'].get(m, {}) for m in self.d['shapes'][shape]['mats']):                        # bright faces are for the eye; the light comes from real lamps and must not count twice
+        if shape.endswith('_lit') and not shape.startswith('arch') or shape in ('lamp', 'highbay'):                      # bright faces are for the eye; the light comes from real lamps and must not count twice
             T.put(c, affect_dynamic_indirect_lighting=False, affect_distance_field_lighting=False)
-        if shape.endswith('_see') or shape.startswith('spray'):
+        if shape.endswith(('_see', '_lit')) or shape.startswith('spray'):
             T.put(c, cast_shadow=False)
         self.n += 1
         return a
@@ -167,7 +167,7 @@ def lights(E, d):
         c.set_mobility(unreal.ComponentMobility.MOVABLE)
         T.put(c, intensity_units=unreal.LightUnits.LUMENS, intensity=float(lumens), source_width=float(long), source_height=float(wide), barn_door_angle=88., barn_door_length=0., attenuation_radius=1600.,
               max_draw_distance=FAR, max_distance_fade_range=1500., use_temperature=False,
-              specular_scale=1. if z > 900 or pitch == -90 and wide < 60 else 0.)               # near the bodies the paint must mirror the single tubes, not one bright field
+              specular_scale=0. if wide > 100 else 1.)                                      # on the light arches the paint must mirror the single tubes, not one bright field
         c.set_light_color(unreal.LinearColor(1, .97, .92, 1), True)
 
 

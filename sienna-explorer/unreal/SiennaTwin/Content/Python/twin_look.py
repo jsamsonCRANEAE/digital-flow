@@ -12,6 +12,7 @@ LIB, MEL = unreal.EditorAssetLibrary, unreal.MaterialEditingLibrary
 TOOLS = unreal.AssetToolsHelpers.get_asset_tools()
 MP = unreal.MaterialProperty
 AGE = 12                                                                                      # number 0 to 11: place on the van, number 12: age
+RIM = 5, 19, 35                                                                               # that glow at the very edge, in candela per square meter. More of it, and it paints over the part's own color
 PICK = 13                                                                                     # number 13: chosen in the factory, so its edges glow
 MASTERS = dict(surface='M_Twin', paint='M_TwinPaint', thin='M_TwinThin', glass='M_TwinGlass', clear='M_TwinClear', glow='M_TwinGlow', room='M_TwinRoom',
                block='M_TwinBlock', blockcoat='M_TwinBlockCoat', blockthin='M_TwinBlockThin', hall='M_TwinHall', liquid='M_TwinLiquid', pool='M_TwinPool', mist='M_TwinMist')
@@ -147,7 +148,7 @@ def factory(g, look, b, rest):
     a = dict(P=b['P'], N=own, S=b['S'], C=C, R=R, Q=g.number('Ripple', 0), H=g.node(unreal.MaterialExpressionTime))
     c = g.code('Block', **a)
     rough, top = g.result(c, 'Block', 'oRough', **a), bent(g, b, rest, g.code('BlockSlope', P=b['P'], N=own, S=b['S']))
-    edge = g.code('Edge', D=b['D'], A=g.number('Pick', 0, PICK), C=g.color('Rim', (90, 330, 600)))
+    edge = g.code('Edge', D=b['D'], A=g.number('Pick', 0, PICK), C=g.color('Rim', RIM))
     if look == 'blockcoat':
         put(g.m, use_material_attributes=True)
         e = g.node(unreal.MaterialExpressionMakeMaterialAttributes)

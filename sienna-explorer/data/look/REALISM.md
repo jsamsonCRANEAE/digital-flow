@@ -27,19 +27,21 @@ Rules for us
 
 ## Paint shop: what is in and what is not (December 25, 2026)
 
-Added one at a time, each with a picture before and after. A line moves to "in" only when it is in the Unreal scripts and seen in the preview.
+"In" means: written in the Unreal scripts, and seen in the ray-traced preview with and without it (`OFF=<name>` in front of `blender/preview_paint.py draw`). None of it has been seen in Unreal itself yet.
 
-| Technique | State | Where it belongs |
+| Technique | State | Where, and what the pair of pictures showed |
 |---|---|---|
-| Procedural noise | part | a shade per 1 cm block is in; concrete, steel and dust on ledges are not |
-| Normal mapping | part | block edges are in; the building's grain is not |
-| Roughness map | part | per block is in; wet and oily steel are not |
-| Ambient occlusion | open | Lumen, with the level |
-| Soft directional shadows | open | lamp rows with their real size |
-| Subsurface scattering | open | masking film, plastic, gloves |
-| Planar reflection | open | polished aisles, wet floor at the rinses |
-| Water caustics | open | above and inside the clear dip tanks and scrubber basins |
-| Fresnel rim light | open | selected body or station |
-| Volumetric fog | open | steam over the warm baths, very faint |
-| Emissive bloom | open | oven openings, light tunnels |
-| ACES filmic tone mapping | open | same curve as the garage |
+| Procedural noise | in | a shade per 1 cm block; concrete with joints, steel, dust on ledges. Subtle, most of all on the floor |
+| Normal mapping | in | edges of the blocks, wall sheets, roof ribs. Seen from two steps away, hardly from ten |
+| Roughness map | in | block by block; worn paint on the walkways |
+| Ambient occlusion | Unreal only | Lumen does it. The ray tracer always has it, so there is no pair |
+| Soft directional shadows | in | 900 rows of lamps, each as large as its tubes. As points, they give hard shadows and dark corners |
+| Subsurface scattering | in | masking film and overalls let light through |
+| Planar reflection | in | wet floor along the rinses and the wet sanding line |
+| Water caustics | in | ripples of light on the walls of the clear baths. The garage has no water, so this is their first place |
+| Fresnel rim light | in, corrected | edges of what you look at. The first two versions turned a whole body blue, because blocks have edges everywhere. Now bodies never glow, machines only faintly, and a test holds it there |
+| Volumetric fog | Unreal only | haze in the hall, steam over the two warm baths. The preview does not draw air |
+| Emissive bloom | Unreal only | tubes and oven walls glow through the post process volume |
+| ACES filmic tone mapping | in | same curve as the garage |
+
+What the preview found besides: the booths had tubes but no light of their own; ovens, tracks and trusses were turned inside out and would have been invisible in Unreal. Both are fixed, and `tests/test_solids.py` guards the second.

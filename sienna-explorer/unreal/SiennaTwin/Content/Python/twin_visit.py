@@ -9,6 +9,7 @@ import twin_line
 import twin_look
 import twin_moves as M
 import twin_paint
+import twin_play
 import twin_screen
 from twin_play import key, places
 
@@ -267,11 +268,11 @@ class Visit:
             a = next((x for x in (h.to_tuple() if h else ()) if isinstance(x, unreal.Actor)), None)
         name = a.get_actor_label() if a else ''
         shape = next((str(x) for x in list(a.tags)[2:3]), '') if a else ''
-        card = self.d.get('cards', {}).get(shape.replace('_see', ''))
+        card = self.d.get('cards', {}).get(shape.replace('_see', '').replace('_lit', ''))
         if name.startswith(('Body ', 'Sealer ')):
             k = int(name.split()[1])
             self.aimed = f'Sienna number {k + 1} of {len(self.line.bodies)}', f'{twin_line.COAT[self.line.coat(k, self.t)].capitalize()}. {twin_line.clock(k * self.line.beat + self.t)} after the weld shop.', []
-            a = self.bodies[k][0]
+            a = None                                                                          # built of small blocks, a body has edges everywhere: a glow would change its color
         elif card:
             self.aimed = card['name'], card['about'], card['facts']
         else:
@@ -399,6 +400,8 @@ def start(ride=False):
     path = f'{T.ROOT}/Maps/{twin_paint.NAME}'
     if HANDLE is not None:
         return
+    if twin_play.HANDLE is not None:
+        return M.say('Sienna', 'You are still in the garage. Press Esc there first.')
     if not T.LIB.does_asset_exist(path):
         return M.say('Sienna', 'The paint shop is not built yet. Run BUILD_TWIN.bat once more; it takes the van, the garage and the paint shop together.')
     RIDE = ride

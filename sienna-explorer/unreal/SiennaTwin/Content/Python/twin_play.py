@@ -5,6 +5,7 @@ person, shows what the shop does and draws the screen (twin_screen.py)."""
 import json
 import math
 import os
+import sys
 import unreal
 import twin_import as T
 import twin_moves as M
@@ -477,6 +478,8 @@ def stop():
 def start(fresh=False):
     """fresh: put everything back first"""
     global HANDLE
+    if getattr(sys.modules.get('twin_visit'), 'HANDLE', None) is not None:
+        return M.say('Sienna', 'You are still in the paint shop. Press Esc there first.')
     if HANDLE is not None or not M.rig():
         return
     M.home_now()                                                                                    # the van in the editor stays whole; Play works on a copy

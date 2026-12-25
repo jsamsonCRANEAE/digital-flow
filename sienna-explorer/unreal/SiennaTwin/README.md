@@ -2,6 +2,8 @@
 
 The whole van (314 parts) and the engine bench (685 different parts, 1,722 pieces) as separate solids, each in its place, each with its card: what it does, what backs its size, the published sizes with their source, and what the inspection said.
 
+The paint shop of the plant that built it is here too, as the first part of the factory.
+
 **Status: ready to import, not yet seen in Unreal.** There is no Unreal where this was made. The files were checked there, and the scripts were run against a stand-in that knows only the names in Epic's Python reference (5.8, the newest there is). The first run on a real PC decides.
 
 ## First run
@@ -21,6 +23,7 @@ The report holds the measurements, the names of graphics card, processor and Win
 It stands at the top of the Unreal editor. To move through the garage, hold the right mouse button and use W A S D.
 
 - **Work:** walk in the garage and repair with your own hands, as you left it or with the van whole again. See the next section
+- **Plant:** walk through the paint shop, or ride along in the driver's seat
 - **Open and close:** hood, front doors, sliding doors, rear hatch
 - **Hoist:** the van up 1.75 m, or down
 - **Take apart:** the whole van, or the selected part. In the order of the shop: it says what has to come off first
@@ -55,6 +58,26 @@ Choose **Sienna > Walk in the garage**. Aim at a part: the screen says what it i
 - **Sounds** are computed by `blender/sounds.py`, not recorded.
 - It runs inside the editor's Play mode, in Python, so nothing has to be compiled. A Windows app of its own (step 5 below) will need these rules once more, in Unreal's own language.
 
+## The paint shop
+
+Choose **Sienna > Walk through the paint shop** or **Ride along**. This is Paint 2 of the plant in Georgetown, Kentucky, in late 2002, with 570 Siennas in work in red over tan, one more every 58 seconds. It is the first part of the factory.
+
+| Key | What it does |
+|---|---|
+| W A S D, mouse | walk and look on both floors; Shift faster, C crouch |
+| Right button | look closer |
+| J / K | next or last of the 20 stations, from the weld shop to assembly |
+| T | into the driver's seat of the body beside you, through baths, ovens and booths; T again to get out |
+| X / Z | the shop faster or slower: a quarter, real time, 10 or 60 times |
+| P | stop the line, start it again |
+| I | next page of what is known about the place or the machine you look at; after the last page the panel goes away |
+| H, Esc | help; stop |
+
+- **What is real and what is ours.** The outside of the hall is measured from a public laser scan, about 0.5 m exact. The order of the steps, many settings and the wording on the screen come from 36 sources; every line on the screen says whether it is documented, usual at the time, worked out, or our own design. No plan of this shop is published: where each machine stands, the size of the baths, the number of robots and people, and the machines' shapes are our own design.
+- **How it was checked.** 24 readers compared every statement with its source. 29 of the first 58 were only partly right and 2 were wrong; all were rewritten. `data/factory/paint.json` holds the statements, `data/factory/machines.json` the cards of the machines.
+- **Simplified.** All bodies are Siennas in red over tan, so all of them go through line A and then line B. The real shop had three lines for all its colors. From electrodeposition to cavity wax our line takes 7.6 hours; the published 10 hours include waiting that we do not show.
+- **Style.** Bodies and machines are built of 1 cm blocks, the building is not. The garage stays fully realistic.
+
 ## What it does
 
 | File | Job |
@@ -66,6 +89,9 @@ Choose **Sienna > Walk in the garage**. Aim at a part: the screen says what it i
 | `Content/Python/twin_shop.py` | The rules of hands-on repair: order, tools, bolts, tables, jobs. Knows nothing of Unreal |
 | `Content/Python/twin_play.py`, `twin_screen.py` | The person in the garage, the keys, and the words on the screen |
 | `Content/Python/twin_look.py` | Builds the materials: red pearl under clear coat, cast and bare metal, plastic, rubber, cloth, glass, and the walls and floor of the garage. The code for grain, dust, wear and rust is the web page's own, translated by `blender/surface.py` |
+| `Content/Python/twin_paint.py`, `Import/paint*` | Builds the level `PaintShop`: hall, machines, 570 bodies, robots, lifts, people, lamps, steam |
+| `Content/Python/twin_line.py` | Where every body, robot, lift and carrier is at any second. Knows nothing of Unreal |
+| `Content/Python/twin_visit.py` | The visitor: walking, stations, riding along, the words on the screen |
 | `Preview/*.jpg` | The same six views and one moment of a repair, ray-traced from this package. The yardstick for the first pictures from Unreal |
 | `Content/Python/twin_measure.py` | Reads the sizes and places back out of Unreal and compares them with the table to 0.05 mm. Recognises a mirrored, turned or wrongly scaled import |
 
@@ -93,7 +119,7 @@ Unreal 5.9 has a built-in server for this, [Unreal MCP](https://dev.epicgames.co
 3. Hood, doors, lift, walking, wrench, taking apart. *(built: menu and hands-on repair; to be tried in the first run)*
 4. Engine bench with the cards on screen.
 5. A Windows app that starts with a double-click.
-6. The factory, with its own paint shop.
+6. The factory, starting with its paint shop. *(paint shop built and previewed; the other halls come next)*
 
 ## Limits
 

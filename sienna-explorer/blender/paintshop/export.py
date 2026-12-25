@@ -228,12 +228,20 @@ FOCUS = dict(store=1200., wash=('degrease', .14), phosphate=('phosphate', .14), 
 plain = lambda n: n.replace('.', '_')                                                      # Unreal takes no dots in the name of an asset
 
 
+PARTS = ('', '_see', '_lit')                                                               # solid, see-through, shining: Nanite cannot draw glass, and bright faces must not count as lamps a second time
+
+WHOLE = 'lamp', 'highbay', 'cabinets8', 'andon'                                             # lamps are nearly all light; pilot lamps are too small to matter
+
+
 def apart(shapes):
     out = {}
     for n, s in shapes.items():
-        solid, clear = {m: q for m, q in s.items() if not m.startswith(SEE)}, {m: q for m, q in s.items() if m.startswith(SEE)}
         n = plain(n)
-        out |= ({n: solid} if solid else {}) | ({n + '_see' if solid else n: clear} if clear else {})
+        kind = lambda m: '_see' if m.startswith(SEE) else '_lit' if m.startswith('l_') and n not in WHOLE else ''
+        parts = {k: {m: q for m, q in s.items() if kind(m) == k} for k in PARTS}
+        parts = {k: v for k, v in parts.items() if v}
+        first = next(iter(parts))                                                            # a shape that is nothing but glass keeps its own name
+        out |= {n + (k if k != first else ''): v for k, v in parts.items()}
     return out
 
 
@@ -304,7 +312,7 @@ def cards(shapes):
     out = {}
     for c in json.loads((Path(__file__).resolve().parents[2] / 'data/factory/machines.json').read_text())['machines'].values():
         for n in shapes:
-            if any(n.startswith(k) for k in c['shapes']) and not n.endswith('_see'):
+            if any(n.startswith(k) for k in c['shapes']) and not n.endswith(PARTS[1:]):
                 out[n] = dict(name=c['name'], about=c['about'], facts=[[f['what'], f['class'], f.get('source', '')] for f in c['facts']])
     return out
 
@@ -316,7 +324,7 @@ def main(van, out):
     out.mkdir(parents=True, exist_ok=True)
     shapes = apart(K.shapes)
     table = write(out / 'paint.glb', shapes)
-    table |= {n + '_see': table[n + '_see'] | dict(of=n) for n in map(plain, K.shapes) if n + '_see' in table}
+    table |= {n + k: table[n + k] | dict(of=n) for n in map(plain, K.shapes) for k in PARTS[1:] if n + k in table}
     b = bare.build(van)
     table |= write(out / 'paint_body.glb', {'bare': {m: q for m, (q, _) in b['body'].items()}, 'sealer': {'b_seal': b['sealer']['sealer'][0]}})
     print(f'{len(table)} shapes, {time.time() - t0:.0f} s')
@@ -336,12 +344,12 @@ def main(van, out):
     print('stations: ' + ', '.join(f"{q['step']} {q['seen'].split()[0]}" for q in stand) + f' of 24 points of the bodies in view, {time.time() - t0:.0f} s')
     marks = [dict(name=n, start=round(a, 2), end=round(b, 2)) for _, n, a, b in w.marks]
     d = dict(format=1, axes='Unreal: centimeters, X across the plant to the east, Y along it to the south, Z up', beat=T, files={'paint.glb': len(shapes), 'paint_body.glb': 2}, materials={m: kit.finish(m) for m in sorted(used)}, shapes=table,
-             rows=[[n, *cm(r['at']), round(-r['heading'], 3), r['group']] for r in K.rows for n in (plain(r['shape']), plain(r['shape']) + '_see') if n in table], skins={k: list(v) for k, v in L.SKINS.items()}, movers=[[round(m[0] * 100, 3), round(-m[1] * 100, 3)] for m in movers], bodies=B, seat=L.SEAT * 100,
+             rows=[[n, *cm(r['at']), round(-r['heading'], 3), r['group']] for r in K.rows for n in (plain(r['shape']) + k for k in PARTS) if n in table], skins={k: list(v) for k, v in L.SKINS.items()}, movers=[[round(m[0] * 100, 3), round(-m[1] * 100, 3)] for m in movers], bodies=B, seat=L.SEAT * 100,
              robots=robots, arms={k: v * 100 for k, v in S.M.ARMS.items()}, tables=[dict(shape=plain(t['shape']), at=[round(t['at'][0] * 100, 2), round(-t['at'][1] * 100, 2)], keys=[[a, round(z * 100, 2)] for a, z in t['keys']], spin=t['spin'] and [[a, round(-x, 3)] for a, x in t['spin']]) for t in move['tables']],
              people=[dict(shape=plain(p['shape']), at=cm(p['at']), yaw=round(-p['heading'], 2), phase=p['phase'], step=p['at_work']) for p in move['people']], hangers=[track(q) for q in move['hangers']], dollies=[track(q) for q in move['dollies']],
              lights=[[*cm(l[:3]), round(l[3] * 100, 1), round(l[4] * 100, 1), l[5], l[6], -l[7]] for l in move['lights']], way=[[round(r[0], 2), *pose(r[1:])] for r in w.rows], marks=marks,
              states=[[round(a, 2), s] for a, s in st], steps=[dict(id=s['id'], name=s['name'], about=s['about'], facts=[[f['what'], f['class'], P['sources'][f['source']]['short'] if f.get('source') else f.get('source', '')] for f in s['facts']]) for s in P['steps']],
-             look=dict(ev=[7., 9.8], bias=0.),                                               # a booth has about four times the light of the hall around it
+             look=dict(ev=[6., 9.8], bias=0.),                                               # a booth has about four times the light of the hall around it
              classes=P['classes'], cards=cards(shapes), stations=stand, wet={q['id']: [round(-x * 100, 1) for x in (o['wet'][q['id']]['start'], o['wet'][q['id']]['end'])] for q in P['wet']},
              surface=dict(nodes=surface.nodes(), kinds=surface.kinds(), thin=surface.table('real.js', 'THIN'), room=export_unreal.ROOM), walk=dict(cell=CELL * 100, high=HIGH * 100, u0=U0 * 100, v0=V0 * 100, nu=walk.shape[0], nv=walk.shape[1], layers=3, data=base64.b64encode(zlib.compress(walk.tobytes(), 9)).decode()))
     (out / 'paint.json').write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')))

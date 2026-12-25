@@ -353,11 +353,8 @@ def lamps():
                     for v in rows(c, d, 3):
                         P.append(('highbay', u, v, 8.9))
                 G.append(((a + b) / 2, m, 8.8, L.BAY * .7, L.LONG * .7, 6 * 22000))
-    for j in range(5):
-        v = 254. + j * 16
-        for u in (-178.6, -168.8):
+    for v in rows(248., 332., 14):                                                            # the way out to Assembly 2, as bright as the bays
+        for u in (-178.6, -173.7, -168.8):
             for z in (DECK - 1.35, 9.4):
                 P.append(('lamp', u, v, z))
-        for z in (DECK - 1.45, 9.3):
-            G.append((-173.7, v, z, 12., 9., 3 * 5600))
     return P, G

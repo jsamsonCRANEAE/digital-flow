@@ -298,7 +298,7 @@ if ONLY != 'import':
     check('the menu Sienna is made at the start', len(U.WORLD['menu']) > 15 and not [x for x in U.WORLD['log'] if 'could not be made' in x[1]], f"{len(U.WORLD['menu'])} lines")
     U.WORLD['chosen'] = [here()[some['alternator']]]
     for e in U.WORLD['menu']:
-        if 'load_level' not in e._v['code'] and 'twin_play' not in e._v['code']:                  # walking has its own tests: test_play.py
+        if 'load_level' not in e._v['code'] and 'twin_play' not in e._v['code'] and 'twin_visit' not in e._v['code']:      # walking has its own tests: test_play.py, test_visit.py
             exec(e._v['code'], {})
             run_clock(90 if 'pictures' in e._v['code'] else 12)
     twin_moves.back()

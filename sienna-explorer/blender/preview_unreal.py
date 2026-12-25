@@ -6,7 +6,7 @@
     python preview_unreal.py develop OUT              the pictures, developed at the brightness Unreal's automatic exposure would choose
 
 It is the yardstick for the real thing: where Unreal's picture differs from this one, Unreal's shortcuts are the reason. It is not a picture from Unreal."""
-import json, sys, tempfile
+import json, os, sys, tempfile
 from pathlib import Path
 import numpy as np
 
@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'blender')]
 IMPORT = ROOT / 'unreal' / 'SiennaTwin' / 'Import'
 CODE = ['surface', 'paint', 'thin', 'glass', 'clear', 'glow', 'room', 'block', 'blockcoat', 'blockthin', 'hall', 'liquid', 'pool', 'mist']
+OFF = os.environ.get('OFF', '')                                                            # leave out one technique, to see what it does: noise, bumps, rough, wet, caustics, thin, soft, rim
 SECOND = 7.                                                                                  # the moment at which water and spray are drawn
 
 
@@ -181,13 +182,18 @@ def script(out):
             self.parameters = [Param(x) for x in Path(path).read_text().split('\n') if x.startswith(('param', 'oparam'))]
     q.OSLQuery = OSLQuery
     sys.modules['oslquery'] = q
-    f = out / 'twin.osl'
-    f.write_text(surface.osl() + '''
+    f = out / f'twin{OFF}.osl'
+    code = surface.osl()
+    swap = dict(noise=('blockDetail(p,q,s,c,r);', 'blockDetail(p,q,s,none,r);', 'hallDetail(Kind,p,n,c,r);', 'hallDetail(Kind,p,n,none,r);'), rough=('blockDetail(p,q,s,c,r);', 'blockDetail(p,q,s,c,same);', 'hallDetail(Kind,p,n,c,r);', 'hallDetail(Kind,p,n,c,same);'),
+                bumps=('if(s<.5)Top=Under=bend(n,blockSlope', 'if(0)Top=Under=bend(n,blockSlope', 'if(s<.5)Top=Under=bend(n,hallSlope', 'if(0)Top=Under=bend(n,hallSlope'), caustics=('Ripple*(caustic', '0*(caustic')).get(OFF, ())
+    if OFF == 'wet':
+        code = code.replace('float wetFloor(', 'float wetFloor(vector p){return 0;}\nfloat wetBefore(', 1)
+    shader = '''
 vector bend(vector n,vector g,vector r0,vector r1,vector r2){vector l=vector(r0[0]*g[0]+r1[0]*g[1]+r2[0]*g[2],r0[1]*g[0]+r1[1]*g[1]+r2[1]*g[2],r0[2]*g[0]+r1[2]*g[1]+r2[2]*g[2]);
  vector w=transform("object","common",l);return normalize(n-(w-dot(w,n)*n));}
 shader twin(int Look=0,float Kind=0,color Color=.5,float Roughness=.5,float Metallic=0,float Opacity=1,float Grain=0,float Depth=0,float Blotches=0,float Shine=0,float Fine=.001,float Ripple=0,float Second=0,float Pick=0,
- vector L=0,vector R0=0,vector R1=0,vector R2=0,vector T=0,float Age=0,output color C=0,output float Rough=0,output float Metal=0,output float Coat=0,output float Cover=1,output vector Under=0,output vector Top=0){
- vector p=vector(dot(R0,L),dot(R1,L),dot(R2,L))+T,n=N,c=vector(Color[0],Color[1],Color[2]);float d=clamp(abs(dot(N,I)),0.,1.),s=1.,len=0.,r=Roughness,m=Metallic,o=1.;
+ vector L=0,vector R0=0,vector R1=0,vector R2=0,vector T=0,float Age=0,output color C=0,output float Rough=0,output float Metal=0,output float Coat=0,output float Cover=1,output float Edge=0,output vector Under=0,output vector Top=0){
+ vector p=vector(dot(R0,L),dot(R1,L),dot(R2,L))+T,n=N,c=vector(Color[0],Color[1],Color[2]);vector none=c;float d=clamp(abs(dot(N,I)),0.,1.),s=1.,len=0.,r=Roughness,same=Roughness,m=Metallic,o=1.;
  if(raytype("camera")){getattribute("path:ray_length",len);s=len*Fine*sqrt(.5+.5/max(d*d,.01));}
  Top=n;Under=n;Cover=Opacity;
  if(Look==6){vector a=vector(Grain,Depth,Blotches),q=vector(p[0],p[2],-p[1]);roomDetail(a,Shine,q,c,r);if(s<.5){vector g=roomSlope(a,Shine,q,s);Under=bend(n,vector(g[0],-g[2],g[1]),R0,R1,R2);}}
@@ -197,8 +203,13 @@ shader twin(int Look=0,float Kind=0,color Color=.5,float Roughness=.5,float Meta
  else if(Look==11||Look==12){Top=Under=bend(n,liquidSlope(p,Second,s),R0,R1,R2);}
  else if(Look==13){Cover=Opacity*mist(p,d,Second);}
  else if(Look!=5){if(Look==1)c*=pearl(d);surfaceDetail(Kind,p,n[2],Age,c,r,m,o);if(s<.5){vector g=surfaceSlope(Kind,p,s);Top=bend(n,g,R0,R1,R2);Under=Look==1?bend(n,g+flakeSlope(p,s),R0,R1,R2):Top;}}
+ Edge=Pick*pow(1-d,3);
  C=color(c[0],c[1],c[2]);Rough=r;Metal=m;Coat=o;}
-''')
+'''
+    for a, b in zip(swap[::2], swap[1::2]):
+        assert shader.count(a) == 1, a
+        shader = shader.replace(a, b)
+    f.write_text(code + shader)
     return str(f)
 
 
@@ -227,12 +238,18 @@ def material(m, osl, fine):
             s.inputs[k].default_value = m[k]
     s.inputs['Color'].default_value = (*m['Color'], 1)
     W(N('TexCoord').outputs['Object'], s.inputs['L'])
-    for k in ('R0', 'R1', 'R2', 'T', 'Age'):
+    for k in ('R0', 'R1', 'R2', 'T', 'Age', 'Pick'):
         a = N('Attribute', attribute_type='OBJECT', attribute_name=k)
-        W(a.outputs['Fac' if k == 'Age' else 'Vector'], s.inputs[k])
+        W(a.outputs['Fac' if k in ('Age', 'Pick') else 'Vector'], s.inputs[k])
     b, o = N('BsdfPrincipled'), s.outputs
     for x, y in (('C', 'Base Color'), ('Rough', 'Roughness'), ('Metal', 'Metallic'), ('Under', 'Normal')):
         W(o[x], b.inputs[y])
+    if OFF != 'rim':                                                                           # the thing one looks at glows along its edges
+        k = N('Math', operation='MULTIPLY')
+        k.inputs[1].default_value, b.inputs['Emission Color'].default_value = 100, (.15, .55, 1, 1)
+        W(o['Edge'], k.inputs[0])
+        W(k.outputs[0], b.inputs['Emission Strength'])
+        M.cycles.emission_sampling = 'NONE'                                                    # it is seen, but it is no lamp
     if m['look'] == 'mist':
         g, t, x = N('BsdfTranslucent'), N('BsdfTransparent'), N('MixShader')
         for a, c in ((o['C'], g.inputs[0]), (o['Cover'], x.inputs[0]), (t.outputs[0], x.inputs[1]), (g.outputs[0], x.inputs[2]), (x.outputs[0], end.inputs[0])):
@@ -246,7 +263,7 @@ def material(m, osl, fine):
         W(o['Top'], b.inputs['Coat Normal'])
         b.inputs['Coat Roughness'].default_value, b.inputs['Coat IOR'].default_value = m['CoatRoughness'], 1.5
     shade = b.outputs[0]
-    if m['look'] in ('thin', 'blockthin'):                                                                    # light from behind, as the two-sided shading model does it
+    if m['look'] in ('thin', 'blockthin') and OFF != 'thin':                                                                    # light from behind, as the two-sided shading model does it
         t, mix = N('BsdfTranslucent'), N('AddShader')
         k = N('MixRGB', blend_type='MULTIPLY')
         k.inputs[0].default_value, k.inputs[2].default_value = 1, (*[m['Thin']] * 3, 1)
@@ -325,7 +342,7 @@ def draw(out, name, width=960, spp=64, age=0.):
     sc.cycles.shading_system = True
     osl, fine = script(out), 2 * math.tan(math.radians(v['lens']) / 2) / w
     M = {k: material(m, osl, fine) for k, m in d['mats'].items()}
-    low = {me.name.lower(): me for me in bpy.data.meshes}
+    low, coats = {me.name.lower(): me for me in bpy.data.meshes}, {}
     for r in v['rows']:
         me = low[f"{r['file']}/{r['mesh']}".lower()]
         if not me.get('dressed'):
@@ -333,14 +350,19 @@ def draw(out, name, width=960, spp=64, age=0.):
             for i, k in enumerate(r['mats']):
                 me.materials[i] = M[k]
             me['dressed'] = 1
+        elif [m.name for m in me.materials] != r['mats']:                                      # bodies share one shape but not one coat: one copy of the shape for every coat
+            key = f"{me.name} {' '.join(r['mats'])}"
+            if key not in coats:
+                coats[key] = me.copy()
+                for i, k in enumerate(r['mats']):
+                    coats[key].materials[i] = M[k]
+            me = coats[key]
         o = bpy.data.objects.new(r['id'], me)
-        for i, k in enumerate(r['mats']):                                                      # bodies share one shape but not one coat
-            if me.materials[i] is not M[k]:
-                o.material_slots[i].link, o.material_slots[i].material = 'OBJECT', M[k]
         o.location, (o.rotation_mode, o.rotation_quaternion) = place(r['at'])[0], ('QUATERNION', place(r['at'])[1])
         R = np.array(r['data'][:12]).reshape(3, 4)
         for i in range(3):
             o[f'R{i}'] = [float(x) for x in R[i, :3] * [100, -100, 100]]
+        o['Pick'] = float(r['data'][13]) if len(r['data']) > 13 else 0.
         o['T'], o['Age'] = [float(x) for x in R[:, 3]], float(age if not r['id'].startswith('Garage') else 0)
         if r['face']:
             o.visible_diffuse = o.visible_glossy = o.visible_transmission = o.visible_shadow = o.visible_volume_scatter = False
@@ -353,7 +375,7 @@ def draw(out, name, width=960, spp=64, age=0.):
             L.shape, L.energy = 'RECTANGLE', k['power']                                          # as many watts as the lamp has lumens: then light in the picture comes out in candela per square meter
             q = Quaternion(place(k['at'])[1])
             side, up = q @ Vector((0, 1, 0)), q @ Vector((0, 0, 1))
-            L.size, L.size_y = k['wide'] / 100, k['high'] / 100
+            L.size, L.size_y = (.02, .02) if OFF == 'soft' else (k['wide'] / 100, k['high'] / 100)
         else:
             L = bpy.data.lights.new(f'lamp{i}', 'SUN')
             L.energy, L.angle = k['power'], math.radians(.53)
@@ -386,7 +408,7 @@ def draw(out, name, width=960, spp=64, age=0.):
     r.resolution_x, r.resolution_y, r.resolution_percentage, r.film_transparent = w, h, 100, False
     r.image_settings.file_format, r.image_settings.color_depth = 'OPEN_EXR', '32'
     sc.view_settings.view_transform = 'Raw' if 'Raw' in [x.name for x in type(sc.view_settings).bl_rna.properties['view_transform'].enum_items] else sc.view_settings.view_transform
-    stem = out / (name.replace(' ', '_') + (f'_{age:g}' if age else ''))
+    stem = out / (name.replace(' ', '_') + (f'_{age:g}' if age else '') + (f'_without_{OFF}' if OFF else ''))
     r.filepath = str(stem) + '.exr'
     t1 = time.time()
     bpy.ops.render.render(write_still=True)
