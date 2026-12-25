@@ -33,9 +33,9 @@ def board():
 
 def dish(name, R, rim='wood:maple'):
     # hollowed to a sphere and lined with 80 grit. The middle of the grit is at z = 0
-    r = np.linspace(0, 305, 22); z = r * r / 2 / R
-    return join(name, [lathe('d', [(0, -14), (302, -14), (305, -11), (305, z[-1] - .5), (303.6, z[-1])] + [(a, b - .4) for a, b in zip(r[::-1][1:], z[::-1][1:])], material=rim, segs=120),
-                       lathe('g', [(a, b) for a, b in zip(r[::-1] * .982, (r[::-1] * .982) ** 2 / 2 / R)] , material='whetstone', segs=120, smooth=80)])
+    r = np.linspace(0, 305, 18); z = r * r / 2 / R; g = r * .982; h = g * g / 2 / R
+    return join(name, [lathe('d', [(0, -14), (302, -14), (305, -11), (305, z[-1] - .5), (303.6, z[-1])] + [(a, b - .5) for a, b in zip(r[::-1][1:], z[::-1][1:])], material=rim, segs=96),
+                       lathe('g', [(a, b - .3) for a, b in zip(g, h)] + [(a, b) for a, b in zip(g[::-1], h[::-1])], material='whetstone', segs=96, smooth=80)])
 
 
 def mallet():
@@ -129,14 +129,14 @@ def icons(out, thumb):
     # a foot, its curve drawn stronger than it is, standing in a slice of the dish
     x = np.linspace(-90, 90, 40); f = lambda v: v * v / 520.
     b = prism('b', [(a, f(a) + 1) for a in x] + [(90, f(90) + 30), (-90, f(90) + 30)], -5, 5, S, uv='y'); d = prism('d', [(-104, -16), (104, -16)] + [(a, f(a)) for a in np.linspace(104, -104, 40)], -34, 34, 'wood:maple', uv='y'); g = prism('g', [(a, f(a) + .2) for a in np.linspace(-100, 100, 40)] + [(a, f(a) + .8) for a in np.linspace(100, -100, 40)], -33, 33, 'whetstone')
-    thumb(join('icon_foot', [b, d, g]), f'{out}/t_hari_foot.png', 66, 20)
+    thumb(join('icon_foot', [b, d, g]), f'{out}/t_hari_foot.png', 66, 22, rot=(52, 0, 0))
     # the crossing, half together
     leg = lambda k, z, open_: [box(f'{k}a', (54, 11, 22), (-33, 0, z + 11), S, .3, uv='x'), box(f'{k}b', (54, 11, 22), (33, 0, z + 11), S, .3, uv='x'), box(f'{k}c', (13, 11, 11), (0, 0, z + (5.5 if open_ else 16.5)), S, 0, uv='x')]
-    a = join('a', leg('p', 0, True)); c = at(join('c', leg('q', 0, False)), (0, 0, 9), (0, 0, 98)); thumb(join('icon_lap', [a, c]), f'{out}/t_hari_lap.png', 28, 36)
+    a = join('a', leg('p', 0, True)); c = at(join('c', leg('q', 0, False)), (0, 0, 9), (0, 0, 98)); thumb(join('icon_lap', [a, c]), f'{out}/t_hari_lap.png', 38, 66)
     # four rods on one brace
     t = np.linspace(0, 1, 26); p = [box('s', (150, 9, 14), (0, 0, 7), S, .5, uv='x'), box('t', (190, 90, 3), (0, 0, -1.5), S, .4, uv='y')]
     for i, X in enumerate((-60, -20, 20, 60)): bow = 17 * (1 if i % 2 else -1); p += [sweep(f'r{i}', np.c_[X + bow * np.sin(math.pi * t), np.zeros(26), 20 + 176 * t], 2.7, 'bone', 12), cyl(f'u{i}', 4.6, 9, (X, 0, 18), 'rubber', 1), cyl(f'v{i}', 4.6, 9, (X, 0, 198), 'rubber', 1)]
     p.append(box('l', (190, 60, 8), (0, 0, 206), 'wood:hinoki', 1, uv='x')); thumb(join('icon_gobar', p), f'{out}/t_hari_gobar.png', 24, 14)
     # rosewood, the strip along the seam, and a brace in its gap
     p = [box('b', (150, 130, 4), (0, 0, -2), 'wood:rosewood', .4, uv='y'), box('s1', (24, 42, 4), (0, -39, 2), S, .3, uv='x'), box('s2', (24, 42, 4), (0, 39, 2), S, .3, uv='x'), box('k', (138, 11, 17), (0, 0, 8.5), S, .5, uv='x')]
-    thumb(join('icon_backs', p), f'{out}/t_hari_backs.png', 24, 42)
+    thumb(join('icon_backs', p), f'{out}/t_hari_backs.png', 24, 72)
