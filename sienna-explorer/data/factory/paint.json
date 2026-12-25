@@ -1,0 +1,651 @@
+{
+ "note": "The process of Paint 2 in late 2002, for a van in red over tan. Nothing here is a Toyota document. documented: a source about this shop or about Toyota says it. industry: a source about other shops of the time says it. worked_out: follows from measurements or sources. designed: our own drawing, where nothing is published.",
+ "classes": {
+  "documented": "A source about this shop or about Toyota says it",
+  "industry": "A source about other paint shops of the time says it",
+  "worked_out": "Follows from measurements or sources",
+  "designed": "Our own drawing: nothing is published"
+ },
+ "sources": {
+  "gardner": {
+   "title": "Painting with Water at Toyota, Gardner Business Media, March 2002",
+   "url": "https://www.gardnerweb.com/articles/painting-with-water-at-toyota",
+   "about": "this very shop, read"
+  },
+  "permit": {
+   "title": "Kentucky air permit V-20-026 R3, Paint #2, 2000 Building, units F01 to F18 (2025; shows what was built in 1991)",
+   "url": "https://www.epa.gov/system/files/documents/2025-02/permit-v-20-026-r3-proposed.pdf",
+   "about": "this very shop, read"
+  },
+  "scan": {
+   "title": "Laser scan of the plant's roofs, State of Kentucky (KyFromAbove)",
+   "url": "https://kyfromabove.s3.us-west-2.amazonaws.com/elevation/PointCloud/Phase1/",
+   "about": "this very shop, measured"
+  },
+  "fishman": {
+   "title": "No Satisfaction at Toyota, Fast Company, December 2006",
+   "url": "https://www.fastcompany.com/58345/no-satisfaction-toyota",
+   "about": "this plant, seen only in a search summary"
+  },
+  "toyota75": {
+   "title": "Toyota, 75 Years: production engineering, painting",
+   "url": "https://www.toyota-global.com/company/history_of_toyota/75years/data/automotive_business/production/production_engineering/vehicles/painting/index.html",
+   "about": "Toyota as a whole, read"
+  },
+  "toyotamat": {
+   "title": "Toyota, 75 Years: materials, painting",
+   "url": "https://www.toyota-global.com/company/history_of_toyota/75years/data/automotive_business/products_technology/technology_development/materials/painting/index.html",
+   "about": "Toyota as a whole, read"
+  },
+  "autobody": {
+   "title": "Toyota Auto Body, two-tone painting of a van body, JP3052762B2, filed 1994",
+   "url": "https://patents.google.com/patent/JP3052762B2/ja",
+   "about": "Toyota group, patent"
+  },
+  "trinity": {
+   "title": "Trinity Industrial, Toyota Motor Manufacturing North America and University of Kentucky, wet scrubber under a booth, EP1258294A2, 2002",
+   "url": "https://patents.google.com/patent/EP1258294A2/en",
+   "about": "builder of Toyota's paint shops, patent"
+  },
+  "trinity90": {
+   "title": "Trinity Industrial and Toyota, spray booth, CA1265223A, 1990",
+   "url": "https://patents.google.com/patent/CA1265223A/en",
+   "about": "builder of Toyota's paint shops, patent"
+  },
+  "toyotaed": {
+   "title": "Toyota, electrodeposition tank, JPH0660440B2, 1986",
+   "url": "https://patents.google.com/patent/JPH0660440B2/ja",
+   "about": "Toyota, patent; a line for parts"
+  },
+  "taikisha": {
+   "title": "Taikisha and Nissan, electrodeposition line, JP3416122B2, 2001",
+   "url": "https://patents.google.com/patent/JP3416122B2/ja",
+   "about": "another maker, patent"
+  },
+  "taikisha2": {
+   "title": "Taikisha and Nissan, coating line, JP2005177632A, 2003",
+   "url": "https://patents.google.com/patent/JP2005177632A/ja",
+   "about": "another maker, patent"
+  },
+  "nippon": {
+   "title": "Nippon Paint, phosphating by dipping, US5039363A, 1991",
+   "url": "https://patents.google.com/patent/US5039363A/en",
+   "about": "paint maker, laboratory"
+  },
+  "nippon97": {
+   "title": "Nippon Paint, water-based base coat, AU681935B2, 1997",
+   "url": "https://patents.google.com/patent/AU681935B2/en",
+   "about": "paint maker, laboratory"
+  },
+  "honda": {
+   "title": "Honda, baking of body coats, US6062850A, 2000",
+   "url": "https://patents.google.com/patent/US6062850A/en",
+   "about": "another maker, patent"
+  },
+  "nissan": {
+   "title": "Nissan, underbody and sealer oven, JP2000070822A, 2000",
+   "url": "https://patents.google.com/patent/JP2000070822A/ja",
+   "about": "another maker, patent"
+  },
+  "epa79": {
+   "title": "EPA-450/3-79-030, Automobile and light-duty truck surface coating, 1979",
+   "url": "https://archive.org/stream/micro_IA41159417_0335/micro_IA41159417_0335_djvu.txt",
+   "about": "US industry of 1979, read"
+  },
+  "ap42": {
+   "title": "EPA AP-42, 4.2.2.8, Automobile and light-duty truck surface coating",
+   "url": "https://www.epa.gov/sites/default/files/2020-10/documents/c4s02_2h.pdf",
+   "about": "US industry of 1980, read"
+  },
+  "ria": {
+   "title": "EPA, regulatory impact analysis for automobile coating, 2004",
+   "url": "https://www.epa.gov/sites/default/files/2020-07/documents/transport-mfg_ria_final-neshap_2004-02.pdf",
+   "about": "US industry of the 1990s, read"
+  }
+ },
+ "pace": {
+  "seconds_per_body": 58,
+  "why": "About 500 bodies in a shift; worked out in plant.json",
+  "hours_documented": 10
+ },
+ "rail": {
+  "high": 6.4,
+  "low": 4.0,
+  "slope": 30,
+  "bend": 5.0
+ },
+ "wet": [
+  {
+   "id": "wipe",
+   "name": "Wipe by hand",
+   "how": "open",
+   "seconds": 60
+  },
+  {
+   "id": "rinse0",
+   "name": "Hot rinse",
+   "how": "spray",
+   "seconds": 30,
+   "drain": 30,
+   "water": "w_wash"
+  },
+  {
+   "id": "degrease",
+   "name": "Degreasing bath",
+   "how": "dip",
+   "seconds": 120,
+   "water": "w_wash",
+   "celsius": 40
+  },
+  {
+   "id": "rinse1",
+   "name": "Rinse 1",
+   "how": "spray",
+   "seconds": 30,
+   "drain": 30,
+   "water": "w_clear"
+  },
+  {
+   "id": "rinse2",
+   "name": "Rinse 2",
+   "how": "spray",
+   "seconds": 30,
+   "drain": 30,
+   "water": "w_clear"
+  },
+  {
+   "id": "condition",
+   "name": "Conditioning",
+   "how": "spray",
+   "seconds": 30,
+   "drain": 15,
+   "water": "w_wash"
+  },
+  {
+   "id": "phosphate",
+   "name": "Zinc phosphate bath",
+   "how": "dip",
+   "seconds": 120,
+   "water": "w_phos",
+   "celsius": 45
+  },
+  {
+   "id": "rinse3",
+   "name": "Rinse 3",
+   "how": "spray",
+   "seconds": 30,
+   "drain": 30,
+   "water": "w_clear"
+  },
+  {
+   "id": "rinse4",
+   "name": "De-ionized rinse",
+   "how": "spray",
+   "seconds": 30,
+   "drain": 60,
+   "water": "w_clear"
+  },
+  {
+   "id": "ed",
+   "name": "Electrodeposition bath",
+   "how": "dip",
+   "seconds": 180,
+   "water": "w_ed",
+   "celsius": 28,
+   "volts": 280
+  },
+  {
+   "id": "uf1",
+   "name": "Paint rinse 1",
+   "how": "spray",
+   "seconds": 30,
+   "drain": 30,
+   "water": "w_ed"
+  },
+  {
+   "id": "uf2",
+   "name": "Paint rinse 2",
+   "how": "spray",
+   "seconds": 30,
+   "drain": 30,
+   "water": "w_ed"
+  },
+  {
+   "id": "di",
+   "name": "De-ionized rinse",
+   "how": "spray",
+   "seconds": 30,
+   "drain": 30,
+   "water": "w_clear"
+  },
+  {
+   "id": "blow",
+   "name": "Blow-off",
+   "how": "open",
+   "seconds": 60
+  }
+ ],
+ "steps": [
+  {
+   "id": "store",
+   "name": "Bodies from the weld shop",
+   "about": "Bare steel bodies wait here. Doors, hood and hatch are already on; they stay on through the whole shop.",
+   "facts": [
+    {
+     "what": "The eastern bay is one hall, 470 m long, that joins this shop to the weld shop and to Assembly 2.",
+     "class": "worked_out",
+     "source": "scan"
+    },
+    {
+     "what": "That it holds the store, and how many bodies wait.",
+     "class": "designed"
+    }
+   ]
+  },
+  {
+   "id": "wash",
+   "name": "Wash and degrease",
+   "about": "Hung on the overhead conveyor. Oil from the presses comes off: hand wipe, hot rinse, then a dip in the degreasing bath and two spray rinses.",
+   "facts": [
+    {
+     "what": "Phosphate system with degreasing tank, rinse tanks and phosphate dip tank, built 1991.",
+     "class": "documented",
+     "source": "permit"
+    },
+    {
+     "what": "Degreasing 2 minutes at 40 °C.",
+     "class": "industry",
+     "source": "nippon"
+    },
+    {
+     "what": "Two rinses of 5 to 30 seconds.",
+     "class": "industry",
+     "source": "epa79"
+    },
+    {
+     "what": "Toyota has dipped whole bodies since 1978.",
+     "class": "documented",
+     "source": "toyota75"
+    }
+   ]
+  },
+  {
+   "id": "phosphate",
+   "name": "Zinc phosphate",
+   "about": "A bath grows fine zinc phosphate crystals on the steel. They keep rust away and give the first coat something to grip. The body leaves it dull gray.",
+   "facts": [
+    {
+     "what": "Phosphate dip tank.",
+     "class": "documented",
+     "source": "permit"
+    },
+    {
+     "what": "Conditioning rinse 15 seconds, then 30 to 120 seconds in the bath at 40 to 52 °C.",
+     "class": "industry",
+     "source": "nippon"
+    }
+   ]
+  },
+  {
+   "id": "ed",
+   "name": "Electrodeposition",
+   "about": "The body is one pole, the bath the other. For three minutes about 280 volts drive paint into every hollow, until it insulates itself. This is the coat that stops rust.",
+   "facts": [
+    {
+     "what": "Electrodeposition system with dip tank, rinse tanks, dry sanding and oven, built 1991.",
+     "class": "documented",
+     "source": "permit"
+    },
+    {
+     "what": "At least 3 minutes fully under, about 300 V, in and out at about 30 degrees.",
+     "class": "industry",
+     "source": "taikisha"
+    },
+    {
+     "what": "A Toyota tank for parts: 2.5 m wide, 28 m long, 26 to 28 °C, 280 V after 30 seconds.",
+     "class": "documented",
+     "source": "toyotaed"
+    },
+    {
+     "what": "The size of this tank.",
+     "class": "worked_out"
+    },
+    {
+     "what": "Gray as its color.",
+     "class": "designed"
+    }
+   ]
+  },
+  {
+   "id": "ed_oven",
+   "name": "Electrodeposition oven",
+   "about": "The coat melts and hardens. Without this heat it would wipe off.",
+   "facts": [
+    {
+     "what": "Oven with thermal oxidizer.",
+     "class": "documented",
+     "source": "permit"
+    },
+    {
+     "what": "Held at 170 °C for 20 minutes, after 8 to 13 minutes of heating up.",
+     "class": "industry",
+     "source": "honda"
+    }
+   ]
+  },
+  {
+   "id": "ed_sand",
+   "name": "Dry sanding and metal finishing",
+   "about": "People look for dirt and dents and sand them out by hand.",
+   "facts": [
+    {
+     "what": "Dry sanding after electrodeposition; a metal finishing line.",
+     "class": "documented",
+     "source": "permit"
+    },
+    {
+     "what": "How many people and benches.",
+     "class": "designed"
+    }
+   ]
+  },
+  {
+   "id": "seal",
+   "name": "Sealer and underbody",
+   "about": "Robots draw sealer along the seams, people finish the places a robot cannot reach, and the underside gets a thick PVC coat against stones.",
+   "facts": [
+    {
+     "what": "Seam sealer by robot and by hand; PVC booths for underbody and touch-up.",
+     "class": "documented",
+     "source": "permit"
+    },
+    {
+     "what": "A new air-assisted nozzle lays the bead flat, so nobody has to brush it; almost a pound saved for every car.",
+     "class": "documented",
+     "source": "gardner"
+    },
+    {
+     "what": "Number of robots.",
+     "class": "designed"
+    }
+   ]
+  },
+  {
+   "id": "seal_oven",
+   "name": "Sealer oven",
+   "about": "Sets the sealer, so primer can go on top.",
+   "facts": [
+    {
+     "what": "Bake oven on the sealer line.",
+     "class": "documented",
+     "source": "permit"
+    },
+    {
+     "what": "140 °C for 20 minutes.",
+     "class": "industry",
+     "source": "nissan"
+    },
+    {
+     "what": "Toyota began to drop this oven in new shops from 1999; this shop still lists it.",
+     "class": "documented",
+     "source": "toyota75"
+    }
+   ]
+  },
+  {
+   "id": "primer",
+   "name": "Primer booth",
+   "about": "First the edges and the inside, then stone guard on the front, then the outside. It fills the last scratches and carries the color.",
+   "facts": [
+    {
+     "what": "Wiping and blow-off, soft chip, exterior, interior, door sash and rocker.",
+     "class": "documented",
+     "source": "permit"
+    },
+    {
+     "what": "Primer here is solvent-borne.",
+     "class": "documented",
+     "source": "gardner"
+    },
+    {
+     "what": "Air sinks at 0.2 to 0.5 m/s; it takes the mist into a water-covered scrubber under the floor.",
+     "class": "documented",
+     "source": "trinity90"
+    },
+    {
+     "what": "Such a booth is about 85 m long at 55 cars an hour.",
+     "class": "industry",
+     "source": "epa79"
+    },
+    {
+     "what": "Light gray as its color.",
+     "class": "designed"
+    }
+   ]
+  },
+  {
+   "id": "primer_oven",
+   "name": "Primer oven",
+   "about": "",
+   "facts": [
+    {
+     "what": "Oven with thermal oxidizer.",
+     "class": "documented",
+     "source": "permit"
+    },
+    {
+     "what": "130 to 150 °C, 15 to 30 minutes; 15 to 35 micrometres of paint.",
+     "class": "industry",
+     "source": "taikisha2"
+    }
+   ]
+  },
+  {
+   "id": "wet_sand",
+   "name": "Wet sanding",
+   "about": "Sanded wet and by hand. The big sanding machine and its shower stand still: the people of this shop found they get fewer defects without them.",
+   "facts": [
+    {
+     "what": "Manual wet sanding stays; the automatic machine and the shower of de-ionized water are switched off.",
+     "class": "documented",
+     "source": "gardner"
+    },
+    {
+     "what": "Wet sand and dry sand booth.",
+     "class": "documented",
+     "source": "permit"
+    }
+   ]
+  },
+  {
+   "id": "staging",
+   "name": "Staging area",
+   "about": "A plate on every body tells the line which color it gets. Four tracks lead to the booths.",
+   "facts": [
+    {
+     "what": "Bodies roll on dollies into a large staging area; a magnetic plate is read; four tracks.",
+     "class": "documented",
+     "source": "gardner"
+    },
+    {
+     "what": "Its place, south of the tall block.",
+     "class": "designed"
+    }
+   ]
+  },
+  {
+   "id": "line_a",
+   "name": "Line A: tan",
+   "about": "The lower band first. Water-borne base coat from bells that spin the paint into mist, warm air to drive the water out, then clear coat.",
+   "facts": [
+    {
+     "what": "Two topcoat lines, A and B, are in the permit; the article of 2002 counts three, and a Sienna uses two of them.",
+     "class": "documented",
+     "source": "gardner"
+    },
+    {
+     "what": "The lower color first, then mask it, then the upper one: how Toyota Auto Body paints a van.",
+     "class": "documented",
+     "source": "autobody"
+    },
+    {
+     "what": "Water-borne base coat, solvent clear coat; the bells are flushed after two bodies, clear after 14.",
+     "class": "documented",
+     "source": "gardner"
+    },
+    {
+     "what": "Humidity held at 72 percent, 3 more or less.",
+     "class": "documented",
+     "source": "gardner"
+    },
+    {
+     "what": "Eight painting robots for one car (2006).",
+     "class": "documented",
+     "source": "fishman"
+    },
+    {
+     "what": "Two zones of warm air: 60 to 70 °C, then 40 to 50 °C.",
+     "class": "industry",
+     "source": "taikisha2"
+    },
+    {
+     "what": "That tan comes before red here.",
+     "class": "worked_out"
+    }
+   ]
+  },
+  {
+   "id": "oven_a",
+   "name": "Topcoat oven A",
+   "about": "",
+   "facts": [
+    {
+     "what": "Bake ovens A and B with thermal oxidizers.",
+     "class": "documented",
+     "source": "permit"
+    },
+    {
+     "what": "140 °C for 30 minutes.",
+     "class": "industry",
+     "source": "nippon97"
+    },
+    {
+     "what": "Toyota builds its ovens with a hump, which keeps the heat in, since 1979.",
+     "class": "documented",
+     "source": "toyota75"
+    }
+   ]
+  },
+  {
+   "id": "mask",
+   "name": "Two-tone masking booth",
+   "about": "Film and tape cover the tan band.",
+   "facts": [
+    {
+     "what": "Two Tone Masking Booth.",
+     "class": "documented",
+     "source": "permit"
+    },
+    {
+     "what": "Masking film goes on by hand.",
+     "class": "worked_out"
+    }
+   ]
+  },
+  {
+   "id": "line_b",
+   "name": "Line B: red",
+   "about": "The upper color: base coat in two passes, warm air, clear coat in two passes.",
+   "facts": [
+    {
+     "what": "The base coat of a Sienna takes 150 seconds, that of a Camry 118.",
+     "class": "documented",
+     "source": "gardner"
+    },
+    {
+     "what": "Base 10 to 20, clear 15 to 30 micrometres.",
+     "class": "industry",
+     "source": "taikisha2"
+    },
+    {
+     "what": "Under the grating: a scrubber with a water film every 1.5 to 3 m.",
+     "class": "documented",
+     "source": "trinity"
+    },
+    {
+     "what": "Four parallel booth lines: the tall block is exactly four bays wide and carries four rows of air units.",
+     "class": "worked_out",
+     "source": "scan"
+    }
+   ]
+  },
+  {
+   "id": "oven_b",
+   "name": "Topcoat oven B",
+   "about": "The same oven once more, for the red. Seven large houses stand on the roof above it, in one straight row of 133 m: an oven needs such a row for its burners and its exhaust.",
+   "facts": [
+    {
+     "what": "Bake oven B, with thermal oxidizer.",
+     "class": "documented",
+     "source": "permit"
+    },
+    {
+     "what": "Seven rooftop houses, 14 to 22 m long and 4 to 6 m high, in one row.",
+     "class": "documented",
+     "source": "scan"
+    },
+    {
+     "what": "That this oven is what stands under them.",
+     "class": "worked_out",
+     "source": "scan"
+    }
+   ]
+  },
+  {
+   "id": "inspect",
+   "name": "Inspection and polishing",
+   "about": "Under close rows of tubes a dust grain throws a shadow. What is found is sanded and polished away; what is worse goes to the repair deck.",
+   "facts": [
+    {
+     "what": "Inspection lines and repair deck.",
+     "class": "documented",
+     "source": "permit"
+    },
+    {
+     "what": "\"Target Zero Seeds\" is the shop's campaign against dirt under the paint.",
+     "class": "documented",
+     "source": "gardner"
+    }
+   ]
+  },
+  {
+   "id": "finish",
+   "name": "Blackout, moon roof, wax",
+   "about": "Black behind the grille and in the wheelhouses, the moon roof if ordered, then wax into the hollows.",
+   "facts": [
+    {
+     "what": "Blackout booth; moon roof installation; cavity, hinge and spot wax.",
+     "class": "documented",
+     "source": "permit"
+    },
+    {
+     "what": "Cavity wax is the last of 13 steps.",
+     "class": "documented",
+     "source": "gardner"
+    }
+   ]
+  },
+  {
+   "id": "out",
+   "name": "To Assembly 2",
+   "about": "The painted body leaves through the northern link.",
+   "facts": [
+    {
+     "what": "The hall runs on into Assembly 2.",
+     "class": "documented",
+     "source": "scan"
+    }
+   ]
+  }
+ ]
+}
