@@ -43,7 +43,7 @@ Nothing here is a preset. Each instrument starts as recordings of physical thing
 - **Record a sound** makes an instrument from anything you can put in front of a microphone. If it has a note, it is put in tune. If it has none, it sets tuned strings going. **Use a file** does the same with audio you have
 - **In the song** hands an instrument to one of the song's bands. A song saved earlier keeps its sounds until you choose **Give every band a real instrument**
 
-The notes a song needs are cast when it opens. Pressing Play before they are ready waits for the ones the next bars use.
+The notes a song needs are cast when it opens, in the order they are heard. Pressing Play before they are ready waits only for what the next four bars need. Finished casts are kept in your browser (the last 160 or so, up to about 150 MB), so the next visit fetches them instead of making them again. Clearing the site's data removes them, along with any songs and recordings kept there.
 
 ## Playing it with a controller
 
@@ -98,7 +98,7 @@ Browsers do not use ASIO drivers, so monitor through the interface's direct moni
 
     node test/record.test.js 96000           # also 44100, playing, timing and section; Linux with PulseAudio
 
-Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops strum strings font takes arrange punch real without play perform after mine`. The last six cover the instruments: tuning, a browser that can't make them, playing, recording a performance, keeping one afterwards, and instruments of your own.
+Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops strum strings font takes arrange punch real without again play perform after mine`. The last seven cover the instruments: tuning, a browser that can't make them, a second visit, playing, recording a performance, keeping one afterwards, and instruments of your own.
 
 `record.test.js` checks every sample of a take for breaks. `STRINGS=1` in front of it draws with the software renderer, the heaviest case.
 

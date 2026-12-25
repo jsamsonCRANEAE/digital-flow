@@ -192,9 +192,17 @@ All of it is done ahead of time, in the background, so that playing costs little
 |---|---|
 | Are the instruments in tune? | Test notes are within 10 cents. Far Weather, which is mostly gong, was 20 cents off at the very bottom, so its range now starts higher |
 | Is the level even across the range? | Within 5 dB for five instruments, 7 dB for Tide Harp. Far Weather is uneven on purpose |
-| How long until the starter song is ready? | About 11 to 14 seconds for all 84 casts |
+| How long until the starter song is ready? | 4.4 to 4.8 seconds on a first visit and 0.8 on later ones. It was about 10 every time |
 | What does it cost to run at 96 kHz? | 0.56 to 0.78 seconds of work for each second of music, against 0.37 to 0.41 with the synthesised sounds |
 | Does it harm a recording? | Two takes at 96 kHz with the whole song playing and the 3D strings drawn in software had no break |
+
+Loading was made faster in four ways. The work itself was cut from 12.6 to 5.2 seconds on one processor by reading memory in order, working out only the stretches of a recording that are used, and never doing a step twice; the casts differ from the old ones by -100 dB or less. More processors help while nothing plays or records. Casts are made in the order the song needs them, and a neighbouring note stands in for up to a few seconds. And finished casts are kept in the browser in 16 bits, which changes an export by -69 dB, where two exports of the same song already differ by -75 dB.
+
+| Wait on the test machine | Before | First visit | Later visits |
+|---|---|---|---|
+| Play at the start of the song | 1.2 s | 0.8 to 0.9 s | 0.5 s |
+| Play at the fullest part, straight away | 9.5 s | 4.2 s | 0.6 s |
+| Every string of Far Weather | 5.8 s | 1.5 s | not measured |
 
 Two mistakes were caught by measuring. The first rooms were up to five seconds long and made the song cost about three times as much to run. And feeding a room back into itself to lengthen it grew without limit in two rooms out of four, which would have ended in a howl. The rooms are now short, and their tail repeats through a loop that cannot grow.
 
