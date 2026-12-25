@@ -38,12 +38,14 @@ Nothing here is a preset. Each instrument starts as recordings of physical thing
 - **Far Weather has five weathers**: Dusk, Fog, Storm, Thaw and Abyss. Each sets every dial at once. Rim, Tide Harp and Iron Voice have moods that do the same
 - **Dials**: strike, brightness, drift (how unsteady it is), halo (an octave above), scatter (bells, wires and glasses thrown about, some backwards) and space. The space itself is made from the ring of a gong, a zither, a slammed door or the sea
 - **Hold** keeps notes sounding with your hands off. Touch a held string to let it go
-- **A MIDI keyboard**, by cable or Bluetooth, plays every note, in key or not. The mod wheel moves between the two ends and the pedal holds. With the panel open, a game controller plays it too
+- **They answer your hand.** Playing harder changes the tone as well as the volume. Struck notes come in pairs made with different recordings, which take turns, and every strike lands on a different spot, so no two in a row are the same
+- **Bend a string**: rest on it, then pull it sideways. Pull further to cross to the next one
+- **A MIDI keyboard**, by cable or Bluetooth, plays every note, in key or not. The mod wheel moves between the two ends, the pitch wheel bends, pressing harder makes a held note swell, and the pedal holds. Keyboards that bend each finger on its own (MPE) are recognised by what they send. Bends and pressure are heard in the recorded take, but the exported MIDI file has only the notes. With the panel open, a game controller plays it too
 - **Record into a section** counts you in and records what you play as a take. The take is played again off the speakers to make the audio, so a stutter on your computer never ends up in it, and the notes go into the MIDI export. **Keep what I just played** does it afterwards
 - **Record a sound** makes an instrument from anything you can put in front of a microphone. If it has a note, it is put in tune. If it has none, it sets tuned strings going. **Use a file** does the same with audio you have
 - **In the song** hands an instrument to one of the song's bands. A song saved earlier keeps its sounds until you choose **Give every band a real instrument**
 
-The notes a song needs are cast when it opens, in the order they are heard. Pressing Play before they are ready waits only for what the next four bars need. Finished casts are kept in your browser (about 74 MB after the starter song; it holds the last 160 or so, typically about 115 MB), so the next visit fetches them instead of making them again. Clearing the site's data removes them, along with any songs and recordings kept there.
+The notes a song needs are cast when it opens, in the order they are heard. Pressing Play before they are ready waits only for what the next four bars need. Finished casts are kept in your browser (the last 220 or so; the starter song and a few notes of every other instrument come to about 144 MB), so the next visit fetches them instead of making them again. Clearing the site's data removes them, along with any songs and recordings kept there.
 
 ## Playing it with a controller
 
@@ -98,7 +100,7 @@ Browsers do not use ASIO drivers, so monitor through the interface's direct moni
 
     node test/record.test.js 96000           # also 44100, playing, timing and section; Linux with PulseAudio
 
-Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops strum strings font takes arrange punch real without again play perform after mine`. The last seven cover the instruments: tuning, a browser that can't make them, a second visit, playing, recording a performance, keeping one afterwards, and instruments of your own.
+Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops strum strings font takes arrange punch real without again touch play perform after mine`. The last eight cover the instruments: tuning, a browser that can't make them, a second visit, how they answer the hand, playing, recording a performance, keeping one afterwards, and instruments of your own.
 
 `record.test.js` checks every sample of a take for breaks. `STRINGS=1` in front of it draws with the software renderer, the heaviest case.
 

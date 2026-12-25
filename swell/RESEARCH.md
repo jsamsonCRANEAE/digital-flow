@@ -204,6 +204,24 @@ Loading was made faster in four ways. The work itself was cut from 12.6 to 5.2 s
 | Play at the fullest part, straight away | 9.5 s | 4.2 s | 0.6 s |
 | Every string of Far Weather | 5.8 s | 1.5 s | not measured |
 
+### Clean, and answering the hand
+
+Comparing Swell with what is known of Ableton's instruments pointed at four gaps. All four were measured before anything was changed.
+
+| Measured | Before | After |
+|---|---|---|
+| False tones from distortion, on a 5.3 kHz note at 48 kHz | -26 dB | -88 dB |
+| The same at 96 kHz | -54 dB | -92 dB |
+| Worst error below 16 kHz when a bright sound is moved two semitones (cabasa, sleigh bells, wire) | -13 to -20 dB | -38 to -48 dB |
+| How far two strikes in a row differ in tone, on Anvil Wire | 0.1 dB | 3 to 5 dB |
+| How far soft and hard differ in tone, on Far Weather | 0 dB | 8 dB |
+
+- Distortion is worked out at four times the rate, and everything beside it waits 192 samples so that nothing smears. While you monitor live this is off, because there the wait matters more.
+- Bright sounds are kept with two or four samples for every one. That takes about 60 MB more memory for the starter song. Devices with little memory stop at two.
+- A second recording is mixed into the first for every other strike. Swapping it in whole made neighbouring notes 7 to 10 dB apart, like two instruments.
+- Where a string is struck decides which overtones are weak. Doing that for every note cost a quarter more processing, so each instrument has four spots that its strikes share.
+- An export of the full song at 96 kHz now takes 0.65 seconds of work for each second of music, against 0.55 before.
+
 Two mistakes were caught by measuring. The first rooms were up to five seconds long and made the song cost about three times as much to run. And feeding a room back into itself to lengthen it grew without limit in two rooms out of four, which would have ended in a howl. The rooms are now short, and their tail repeats through a loop that cannot grow.
 
 **Not tested:** nobody has listened to these instruments yet. The figures say they are in tune, even, clean and quick enough. They cannot say they are beautiful or moving. That needs ears.
