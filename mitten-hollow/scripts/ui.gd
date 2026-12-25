@@ -326,9 +326,12 @@ func pad_note() -> void: if is_instance_valid(pad_l): pad_l.text = G.pad.hello()
 
 func show_pause(note := "") -> void:
 	var v := _open("pause", Control.PRESET_CENTER, Vector2.ZERO, 330); var t := label("Catching your breath", 30, INK, 700); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
+	if note == "": note = G.party.pages.hint()
 	if note != "": var l := label(note, 17, INK, 500); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
 	var b := button("Back to the snow", G.main.resume, true); v.add_child(b)
-	if G.party.together(): var p := G.party.asked(); v.add_child(button("Log off %s" % p.kname, func() -> void: G.party.leave(p); G.main.resume()))
+	if G.party.together():
+		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); v.add_child(h)
+		h.add_child(button("Log off %s" % G.party.asked().kname, func() -> void: G.party.leave(G.party.asked()); G.main.resume(), false, 19)); h.add_child(button("Who is playing", G.party.pages.list.bind(show_pause), false, 19)); for c: Control in h.get_children(): c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if G.fight.state != "off": v.add_child(button("Leave the fight", func() -> void: G.fight.leave(); G.main.resume()))
 	v.add_child(button("Diary", func() -> void: show_diary(show_pause))); v.add_child(button("Your things", func() -> void: Shelf.who = G.party.asked(); Shelf.things(show_pause))); v.add_child(button("Play together", func() -> void: show_together(show_pause))); v.add_child(button("Controls", func() -> void: show_controls(show_pause))); v.add_child(button("Settings", func() -> void: show_settings(show_pause)))
 	v.add_child(button("Title screen", G.main.to_title)); v.add_child(button("Quit", G.main.quit)); _focus(b)
@@ -346,7 +349,7 @@ func show_fight(back: Callable) -> void:
 	else: two.free()
 	var first: Button
 	for q: Array in [["Gentle", "Slow, wobbly throws. Good with a mug in one hand."], ["Playful", "They duck, they dodge, they giggle."], ["Rascally", "Quick arms and suspiciously good aim."]] if not waves else [["Gentle", "A few at a time. Room for a chat."], ["Playful", "More of them, and quicker on their... on their snow."], ["Rascally", "So many carrots."]]:
-		var i: int = ["Gentle", "Playful", "Rascally"].find(q[0]); var b := button(q[0], func() -> void: G.cfg.difficulty = i; G.main.save_cfg(); G.main.start_fight(), i == G.cfg.difficulty); v.add_child(b); if i == G.cfg.difficulty: first = b
+		var i: int = ["Gentle", "Playful", "Rascally"].find(q[0]); var b := button(q[0], func() -> void: G.cfg.difficulty = i; G.main.save_cfg(); G.party.pages.ask("%%s rings the bell for a snowball fight:\n%s, %s." % [Fight.GAMES[G.cfg.game], str(q[0]).to_lower()], G.main.start_fight), i == G.cfg.difficulty); v.add_child(b); if i == G.cfg.difficulty: first = b
 		var l := label(q[1], 15, MUTE.darkened(0.12), 500); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
 	v.add_child(button("Not now", back)); _back = back; _focus(first)
 
@@ -362,7 +365,7 @@ func _page(v: Control, p: Dictionary) -> void:
 func show_bed(back: Callable) -> void:
 	var v := _open("bed", Control.PRESET_CENTER, Vector2.ZERO, 560); _page(v, G.days.page())
 	v.add_child(label(Days.FORECAST[G.days.sky_of(G.days.n + 1)], 18, SKY.darkened(0.15), 500))
-	var b := button("Sleep until morning", G.main.sleep, true); v.add_child(b); v.add_child(button("Sleep, and stop for today", G.main.sleep.bind(true))); v.add_child(button("Not yet", back)); _back = back; _focus(b)
+	var b := button("Sleep until morning", G.party.pages.ask.bind("%s would like to sleep until morning.", G.main.sleep), true); v.add_child(b); v.add_child(button("Sleep, and stop for today", G.party.pages.ask.bind("%s would like to sleep, and stop for today.", G.main.sleep.bind(true)))); v.add_child(button("Not yet", back)); _back = back; _focus(b)
 
 func show_diary(back: Callable, i := -1, held := 0) -> void:
 	var all := G.days.book + [G.days.page()]; if i < 0: i = all.size() - 1
