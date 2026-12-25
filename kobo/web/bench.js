@@ -28,7 +28,7 @@ const view = $('view'), R = (() => { try { return new THREE.WebGLRenderer({canva
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, .05, 60), EYE = [0, -.35, 1.52]; cam.position.set(EYE[0], EYE[2], -EYE[1]);
 const W = new THREE.Group(); W.rotation.x = -Math.PI / 2; scene.add(W);  // inside W the axes are the CAD ones: x right, y away, z up, metres
 const loadTex = new THREE.TextureLoader(); let got = 0; const need = 6, tick = () => { $('bar').style.width = 100 * Math.min(1, ++got / need) + '%'; };
-const tex = (u, srgb = true) => new Promise(ok => loadTex.load(u, t => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; ok(t); }, undefined, () => ok(null)));
+const tex = (u, srgb = true) => new Promise(ok => loadTex.load(u, t => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = pic.pace.soft ? 1 : 8; ok(t); }, undefined, () => ok(null)));
 const woodTex = {}, wood = async n => woodTex[n] ??= await tex(`wood/${n}.jpg`).then(t => { if (t) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.userData.wood = n; } return t; });
 
 async function room() {
@@ -277,7 +277,7 @@ function cursor() { const h = M.h, tip = $('tip'); let c = -1, t = '', col = '#f
 // ---------- every frame ----------
 const knuckle = new THREE.Vector3(); let knock = 0; const holdRing = new THREE.Mesh(new THREE.TorusGeometry(.012, .0016, 12, 40), new THREE.MeshStandardMaterial({color: '#f4eee0', roughness: .4})), knockRing = new THREE.Mesh(new THREE.RingGeometry(.9, 1, 48), new THREE.MeshBasicMaterial({color: '#fff', transparent: true, depthWrite: false})); W.add(holdRing, knockRing); knockRing.visible = false;
 new ResizeObserver(() => document.documentElement.style.setProperty('--tray', innerHeight - $('tray').getBoundingClientRect().top + 'px')).observe($('tray'));
-const V = {d: 1.0, t: new THREE.Vector3(0, .8, -.3), fov: 40, flip: Math.PI, lift: 0}; board.userData.lift = 0; let free = {t: 122, b: 150, l: 104, r: 280}, ox = 0, oy = 0; let W0 = 0, H0 = 0, prev = 0, tms = 0, sharp = 1;
+const V = {d: 1.0, t: new THREE.Vector3(0, .8, -.3), fov: 40, flip: Math.PI, lift: 0}; board.userData.lift = 0; let free = {t: 122, b: 150, l: 104, r: 280}, ox = 0, oy = 0; let W0 = 0, H0 = 0, prev = 0, tms = 0, sharp = pic.pace.sharp;
 function size() { W0 = innerWidth; H0 = innerHeight; const pr = Math.min(devicePixelRatio, 2) * sharp; R.setPixelRatio(pic.pace.step > 2 ? Math.min(pr, Math.sqrt(3.7e6 / (W0 * H0))) : pr); R.setSize(W0, H0, false); cam.aspect = W0 / H0; const n = W0 < 800; free = {t: n ? $('slip').getBoundingClientRect().bottom + 8 : 122, b: ($('tray').hidden ? 20 : H0 - $('tray').getBoundingClientRect().top + 14), l: n ? 8 : 104, r: n ? 8 : 280}; if ($('sheet').className === 'side' && !$('sheet').hidden) { const q = $('sheet').getBoundingClientRect(); if (n) { free.b = H0 - q.top + 6; free.t = 100; } else { free.r = W0 - q.left; free.b = 20; } } }
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(.05, (now - prev) / 1e3 || .016); prev = now; if (innerWidth !== W0 || innerHeight !== H0) size(); pad.frame(dt); const e = 1 - Math.exp(-dt * 6), s = S.st, bend = S.tool === 'bend';

@@ -102,22 +102,23 @@ def play():
     if title() != 'Kobo Workshop': forward(me)
     pad.tap('RIGHT'); k2 = a.js(K); ok('and takes it up again when you come back', k2 != k0, f'{title()} in front, {k0} then {k2}')
     for _ in range(4): time.sleep(3.3); print('focus frames a second:', round(a.fps(2), 1), a.js('[kobo.picture.pace.at, kobo.picture.pace.fps, kobo.picture.pace.soft]'))
-    f = a.fps(); pad.gap = max(.22, 2.5 / f); pad.slow = max(1, min(6, 20 / f)); pad.hold = max(.09, 1.5 / f)
+    def steady(where): f = a.fps(); pad.gap = max(.22, 2.5 / f); pad.slow = max(1, min(6, 20 / f)); pad.hold = max(.09, 1.5 / f); print(f'focus {where}: {f:.1f} pictures a second, so each press lasts {pad.hold:.2f} s')      # no graphics card here: a person would hold a little longer too
+    steady('menu')
     pad.tap('LEFT', 4); n = a.js("kobo.pad.cur?.dataset.k"); ok('D-pad chooses a cloth', n == 'new', n); pad.tap('A'); ok('A starts a new guitar and lifts the curtain', until(lambda: a.js("!!window.kobo?.S?.st && !document.body.classList.contains('door') && kobo.S.tool === 'rive'"), 60, .5)); time.sleep(3)
-    G = guitars(); name = next(iter(G), None); ok('it is a file in Documents', len(G) == 1, f'{SHELF} {name}'); screen('2_bench'); pad.tap('B', 2)
+    G = guitars(); name = next(iter(G), None); ok('it is a file in Documents', len(G) == 1, f'{SHELF} {name}'); screen('2_bench'); steady('splitting bench'); pad.tap('B', 2)
     a.js("(() => { const E = window.E = [], t0 = performance.now(), T = () => Math.round(performance.now() - t0); let f = performance.now(), i = f, down = 0; const pic = () => { const n = performance.now(); if (n - f > 700) E.push([T(), 'no picture for', Math.round(n - f)]); f = n; requestAnimationFrame(pic); }; requestAnimationFrame(pic); setInterval(() => { const n = performance.now(); if (n - i > 250) E.push([T(), 'page busy for', Math.round(n - i)]); i = n; const g = kobo.pad.raw(), d = g ? +g.buttons[5].pressed : -1; if (d !== down) { E.push([T(), d === 1 ? 'RB down' : d ? 'no controller' : 'RB up', kobo.S.tool, document.hasFocus() ? '' : 'NO FOCUS']); down = d; } }, 8); for (const e of ['blur', 'focus']) addEventListener(e, () => E.push([T(), e])); })()")
     T = [a.js('kobo.S.tool')]
     for _ in range(12):
         if T[-1] == 'plane': break
         pad.tap('RB'); time.sleep(.6); T.append(a.js('kobo.S.tool'))
     if len(T) > 10: print('focus walk was slow, what the page saw:', a.js('JSON.stringify(E)'))
-    ok('shoulder buttons walk to the plane', T[-1] == 'plane' and len(T) > 3, ' '.join(T)); time.sleep(3); pad.tap('B'); time.sleep(1); felt.clear()
+    ok('shoulder buttons walk to the plane', T[-1] == 'plane' and len(T) > 3, ' '.join(T)); time.sleep(3); steady('plane'); pad.tap('B'); time.sleep(1); felt.clear()
     m0, n0 = a.js('kobo.S.st.mean'), a.js('kobo.S.acts.length'); [pad.stroke(0, 1, 2.2) for _ in range(3)]; m1, n1 = a.js('kobo.S.st.mean'), a.js('kobo.S.acts.length'); ok('trigger and stick plane the top', n1 > n0 and m1 < m0, f'{m0:.3f} to {m1:.3f} mm in {n1 - n0} strokes'); ok('the controller shook, as Windows passed it on', any(x or y for x, y in felt), felt[:4]); a.shot('3_plane')
     time.sleep(2); G = guitars(); ok('the strokes are on disk by themselves', len(G[name]['state']['acts']) == n1, f"{len(G[name]['state']['acts'])} strokes, stage {G[name]['stage']}, photo {len(G[name].get('photo', '')) // 1024} KB")
     r = subprocess.run(['powercfg', '/requests'], capture_output=True, text=True).stdout; until(lambda: 'KoboWorkshop' in subprocess.run(['powercfg', '/requests'], capture_output=True, text=True).stdout, 35, 3); r = subprocess.run(['powercfg', '/requests'], capture_output=True, text=True).stdout; ok('the screen is kept awake while you play', 'KoboWorkshop' in r, ' '.join(r.split())[:200])
     second = subprocess.Popen([EXE]); ok('opening it twice keeps one workshop', until(lambda: second.poll() is not None, 10) is not None and a.p.poll() is None)
     old = pad; del pad.g; ok('it notices the controller going to sleep', until(lambda: 'gone quiet' in a.js("document.getElementById('mentorWhat').textContent"), 12)); pad = Pad(); pad.gap, pad.slow, pad.hold = old.gap, old.slow, old.hold; pad.tap('B'); time.sleep(1)
-    pad.tap('MENU'); ok('Menu lets the curtain down', until(lambda: a.js("document.body.classList.contains('door')"), 5)); time.sleep(1.5); screen('4_pause')
+    pad.tap('MENU'); ok('Menu lets the curtain down', until(lambda: a.js("document.body.classList.contains('door')"), 5)); time.sleep(1.5); steady('menu again'); screen('4_pause')
     for _ in range(9):
         if a.js("kobo.pad.cur?.dataset.k") == 'out': break
         pad.tap('RIGHT')

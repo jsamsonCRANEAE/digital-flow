@@ -164,7 +164,7 @@ A simulated controller operated all 32 tools on the five benches, and each one c
 Not covered:
 
 - **Any physical controller, and the Bluetooth link itself.** The virtual one was a PlayStation 4 pad over a virtual cable. An Xbox pad could not be tried there: that server edition of Windows lacks the Xbox driver that desktop Windows has.
-- **A graphics card.** The machine has none, so it drew about 7 pictures a second at the lightest setting. Speed on an ordinary PC has not been measured.
+- **A graphics card.** The test machines have none and draw only 2 to 9 pictures a second at the lightest setting. When a picture takes longer than a quick press, the press can be missed, so the test holds each button a little longer there. With a graphics card this should not happen, but we have not measured one.
 - **Desktop Windows 10 and 11.** The machine runs Windows Server. Fetching WebView2 when it is missing has not been tried either, because it was already there.
 - **A signature.** The program is not signed, so Windows warns before the first run.
 
