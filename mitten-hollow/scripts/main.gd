@@ -191,7 +191,7 @@ func _morning() -> void:
 	for k in G.kids: k.reset_physics_interpolation()
 	for s in sleds: s.reset_physics_interpolation()
 	G.days.place(); G.goods.morning(); G.ui.refresh_list(); for q in G.players: q.after(0.016)
-func ask_fight() -> void: state = "pause"; get_tree().paused = true; _pointer(); G.ui.show_fight(resume)
+func ask_fight() -> void: G.party.pages.open(G.player); state = "pause"; get_tree().paused = true; _pointer(); G.ui.show_fight(resume)
 func start_fight() -> void: start_play(); _guide = 0; get_tree().paused = false; G.fight.begin()
 func pause() -> void:
 	if state != "play": return
@@ -210,7 +210,7 @@ func _notification(w: int) -> void:
 	if w == NOTIFICATION_WM_CLOSE_REQUEST: save_game(); save_cfg()
 	elif w == NOTIFICATION_APPLICATION_FOCUS_IN: _focused = true
 	elif w == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_focused = false; if state == "play" and not bot: pause()
+		_focused = false; if state == "play" and not bot: G.party.by = Player.KEYS; pause()
 
 func apply_cfg() -> void:
 	if headless: return
@@ -295,7 +295,7 @@ func options() -> Array:
 	var hut := Vector3(World.COCOA.x, 0, World.COCOA.y) + Basis(Vector3.UP, 0.93) * Vector3(0, 0, 1.7)
 	if G.flat(pos - hut).length() < 1.7 and p.mug <= 0.0: return ["interact", "Take a mug of cocoa", func() -> void: p.mug = 90.0; p.warm = 90.0; G.sfx.ui("pickup", -8.0, 0.8); G.ui.toast("Warm mittens! You pack and wind up faster for a while", 3.5)]
 	if G.flat(pos - G.world.bell.position).length() < 1.9: return ["interact", "Ring the bell for a snowball fight", func() -> void: ring_bell(); ask_fight()]
-	if G.flat(pos - G.days.door()).length() < 1.7: return ["interact", "Go to bed", func() -> void: state = "pause"; get_tree().paused = true; _pointer(); G.ui.show_bed(resume)]
+	if G.flat(pos - G.days.door()).length() < 1.7: return ["interact", "Go to bed", func() -> void: G.party.pages.open(p); state = "pause"; get_tree().paused = true; _pointer(); G.ui.show_bed(resume)]
 	for i in G.world.seats.size():
 		var s := G.world.seats[i]
 		if s.distance_to(pos) < 1.0 and not npcs.any(func(n: Npc) -> bool: return n.act in ["fire", "post"] and n.seat == i) and not G.players.any(func(o: Player) -> bool: return o != p and o.mode == "sit" and o.position.distance_to(s) < 0.5): return ["interact", "Sit by the fire", func() -> void: p.sit_at(s, -s)]
@@ -306,14 +306,14 @@ func options() -> Array:
 	if G.dog.position.distance_to(pos) < 1.35 and G.dog.pet <= 0.0 and G.dog.mode == "follow": return ["interact", "Pet Biscuit", func() -> void: G.dog.do_pet(); p.pack_t = -1.0]
 	return []
 
-func _shop(id: String) -> void: Shelf.who = G.player; G.days.log["lane"] = true; state = "pause"; get_tree().paused = true; _pointer(); G.sfx.ui("bell", -14.0, 1.5); Shelf.open(id)
+func _shop(id: String) -> void: G.party.pages.open(G.player); Shelf.who = G.player; G.days.log["lane"] = true; state = "pause"; get_tree().paused = true; _pointer(); G.sfx.ui("bell", -14.0, 1.5); Shelf.open(id)
 
 func _talk(n: Npc) -> Array:
 	G.friends.near[n] = true; if G.goods.posies > 0 and not G.goods.given.has(n.kname): return ["interact", "Give %s a flower" % n.kname, func() -> void: n.hail(); G.player.swing_to(n); n.say(G.goods.give_posy(n), 4.0)]
 	return ["interact", "Talk to %s" % n.kname, G.friends.talk.bind(n)]
 
-func _name_uni() -> void: G.uni.offered = true; state = "pause"; get_tree().paused = true; _pointer(); G.ui.show_names(resume, true)
-func _name_cat() -> void: G.cat.offered = true; state = "pause"; get_tree().paused = true; _pointer(); G.ui.show_names(resume)
+func _name_uni() -> void: G.party.pages.open(G.player); G.uni.offered = true; state = "pause"; get_tree().paused = true; _pointer(); G.ui.show_names(resume, true)
+func _name_cat() -> void: G.party.pages.open(G.player); G.cat.offered = true; state = "pause"; get_tree().paused = true; _pointer(); G.ui.show_names(resume)
 
 func _interact() -> void:
 	var o := options()
@@ -338,11 +338,12 @@ func _tips(p: Player) -> void:
 func _guide_on() -> void: if _guide > 0 and _t > [0.0, 1.5, 7.0, 7.5, 7.5][_guide]: _guide = (_guide + 1) % 5; _t = 0.0
 
 func _input(e: InputEvent) -> void:
+	if not bot and (e is InputEventKey or e is InputEventMouse) and G.party.pages.foreign(e): get_viewport().set_input_as_handled(); return
 	if e is InputEventJoypadButton or e is InputEventJoypadMotion:
 		if not _focused: get_viewport().set_input_as_handled(); return      # Windows shows controller presses to every window, also those behind
-		if not bot and G.party.knock(e): get_viewport().set_input_as_handled(); return
-		if e is InputEventJoypadButton or absf(e.axis_value) > 0.5: if state != "play" or not G.party.together() and G.party.yours(e.device): G.pad.touched(e.device)
-		if e is InputEventJoypadButton or absf(e.axis_value) > 0.5: using_pad = true; G.party.used(false, e.device)
+		if not bot and (G.party.knock(e) or G.party.pages.foreign(e)): get_viewport().set_input_as_handled(); return
+		if G.party.meant(e): if state != "play" or not G.party.together() and G.party.yours(e.device): G.pad.touched(e.device)
+		if G.party.meant(e): using_pad = true; G.party.used(false, e.device)
 	elif e is InputEventKey or e is InputEventMouseButton:
 		if not bot: G.party.typing(e)
 		using_pad = false; G.party.used(true)
