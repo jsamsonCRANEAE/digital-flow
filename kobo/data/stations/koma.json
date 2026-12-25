@@ -1,30 +1,992 @@
 {
  "steps": [
   {
-   "id": "koma_try",
-   "name": "Bridge, nut and saddle",
-   "kanji": "駒",
-   "lead": "This page is still being written.",
+   "id": "koma_trench",
+   "name": "Drill the bridge and cut the saddle slot",
+   "kanji": "彫",
+   "lead": "A bridge is a small, hard beam with a groove in it. Six strings push on the bone in that groove, and the wood splits along one line only: its grain. So the holes go in first, while the blank is flat and square. Then the slot is cut deep, straight, and as wide as the bone.",
    "books": [],
-   "tools": [],
-   "method": [],
-   "numbers": [],
-   "wrong": [],
-   "care": "Nothing here is ready to be tried on wood."
+   "tools": [
+    "Ebony or rosewood blank, at least 152 x 41 mm",
+    "Steel rule and marking knife",
+    "Awl",
+    "Hand drill, with 4.8 and 3 mm bits",
+    "Small square",
+    "Paring chisel, 3 mm",
+    "Tape for a depth flag",
+    "Gauge strip, 3.2 mm thick",
+    "Scrap board and clamps",
+    "Safety glasses and respirator"
+   ],
+   "method": [
+    {
+     "do": "Turn the blank until the grain runs along its length. That is across the guitar.",
+     "why": "Any crack will follow the grain, along the slot or along the pins. So choose a blank with straight, quiet lines there.",
+     "check": "The lines on the front edge run from end to end",
+     "b": "S",
+     "s": [
+      "kcrack"
+     ],
+     "off": true
+    },
+    {
+     "do": "Plane the blank to 9.4 mm. Rub its front edge straight on 150 grit over a flat plate.",
+     "why": "Fitting the foot to the dome later takes 0.38 mm out of the middle. That leaves the 9.0 mm the neck angle was set for. Every other mark is measured from the front edge.",
+     "check": "9.4 mm at both ends and in the middle, and no light under a rule",
+     "b": "C",
+     "s": [
+      "kmake"
+     ],
+     "off": true
+    },
+    {
+     "do": "Mark the pins on a line 28.5 mm behind the front edge: six crosses, 10.8 mm apart.",
+     "why": "Frank Ford lays out the same spread, 2 1/8 inches. He warns you to count five spaces, not six.",
+     "check": "The outer two are 54 mm apart, 27 mm each side of the centre",
+     "b": "C",
+     "s": [
+      "kdrill"
+     ],
+     "off": true
+    },
+    {
+     "do": "Mark the front of the saddle slot 18.6 mm behind the front edge at string 6 and 16.2 mm at string 1. Knife a second line 3.2 mm behind it.",
+     "why": "A thick string needs more length to play in tune, so the slot leans back 2.4 mm over the width of the strings.",
+     "check": "Two straight lines, 74 mm long, further back on the side of the thick strings",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Prick each cross with the awl. Stand the square beside the drill and make the six 4.8 mm holes, right through into a scrap board.",
+     "why": "Without a prick the bit skates on ebony. These holes will guide the drill through the finished guitar, so a leaning hole here is a leaning hole there. 3/16 inch (4.8 mm) is the smallest hole a string ball passes easily.",
+     "check": "A 4.8 mm rod stands upright in every hole",
+     "b": "S",
+     "s": [
+      "kmake",
+      "kdrill"
+     ],
+     "off": false
+    },
+    {
+     "do": "Lift the bit out when it slows, and clear it. Then go on.",
+     "why": "Chips from hard wood pack in the bit. A packed bit cuts slowly, gets hot and wanders.",
+     "check": "Loose chips, not hot powder",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Put a tape flag on the 3 mm bit at 4.8 mm. Drill a row of 21 holes between the knife lines, 3.55 mm apart.",
+     "why": "StewMac starts a slot the same way with a small power tool: a row of plunges first, then light passes along the walls. By hand, the chisel only has to clear what is left.",
+     "check": "A row of holes, all the same depth, none touching a line",
+     "b": "S",
+     "s": [
+      "kplunge"
+     ],
+     "off": false
+    },
+    {
+     "do": "Chop out what stands between the holes. Pare the floor flat, then pare each wall to its knife line.",
+     "why": "Let the chisel rest in the knife line. A wall you cut past cannot be put back.",
+     "check": "The 3.2 mm strip slides in along the whole slot and does not rattle",
+     "b": "E",
+     "s": [
+      "kplunge"
+     ],
+     "off": false
+    },
+    {
+     "do": "Measure the depth at both ends and in the middle.",
+     "why": "Builders give the slot half to two thirds of the height of the bridge. Too shallow, and the bone can lever the front of the slot off. Too deep, and there is too little wood under it.",
+     "check": "5.0 mm, and flat",
+     "b": "S",
+     "s": [
+      "kdepth"
+     ],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Our slot",
+     "v": "3.2 mm wide, 5.0 deep, 74 long",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "The slot in one ready-made bridge",
+     "v": "3/32 by 2 29/32 inches (2.4 by 73.8 mm)",
+     "b": "S",
+     "s": [
+      "kbridge"
+     ]
+    },
+    {
+     "k": "Lean of the slot",
+     "v": "2.4 mm over 54 mm, about 2.5°",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Wood left under the slot, once the foot is fitted",
+     "v": "4.0 mm",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Wood left by one builder",
+     "v": "0.10 to 0.125 inches (2.5 to 3.2 mm)",
+     "b": "S",
+     "s": [
+      "kdepth"
+     ]
+    },
+    {
+     "k": "Wood between the slot and the pin hole",
+     "v": "4.3 mm at string 6, 6.7 mm at string 1",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Force to press a steel ball halfway into the wood",
+     "v": "ebony 13,700 N, Indian rosewood 10,440 N",
+     "b": "S",
+     "s": [
+      "kebony",
+      "krose"
+     ]
+    },
+    {
+     "k": "Ebony and rosewood dust",
+     "v": "irritant, and can make you allergic",
+     "b": "S",
+     "s": [
+      "ktox",
+      "kebony"
+     ]
+    },
+    {
+     "k": "British limit for hardwood dust in the air",
+     "v": "3 mg in a cubic metre, averaged over 8 hours",
+     "b": "S",
+     "s": [
+      "khse"
+     ]
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The bit skated off its cross.",
+     "fix": "Do not drill beside the hole. Glue in a plug of the same wood with its grain in line, wait a day, and drill again.",
+     "s": []
+    },
+    {
+     "see": "The slot is a little too wide.",
+     "fix": "Keep it. You will cut the bone to fit the slot, not the slot to fit the bone. A 9/64 inch blank (3.6 mm) fills a slot of up to 3.5 mm.",
+     "s": [
+      "kbone"
+     ]
+    },
+    {
+     "see": "The slot is too shallow.",
+     "fix": "Cut it deeper now. Frank Ford shows bridges split along the slot because the saddle was too high or the slot too shallow.",
+     "s": [
+      "kcrack"
+     ]
+    },
+    {
+     "see": "Less than 2.5 mm of wood is left under the slot.",
+     "fix": "Start a new blank. It is one day lost now, or a broken bridge later.",
+     "s": []
+    }
+   ],
+   "care": "Dust from ebony and rosewood can make you allergic, and it gets worse each time. Breathing hardwood dust for years can cause cancer of the nose. Wear a fitted respirator, FFP3 or P100, and use a vacuum, not a broom. Clamp the blank. Never hold it in your hand under a drill, and keep both hands behind the chisel. Indian rosewood is on the CITES list, so check the rules before you carry a blank across a border."
   },
   {
-   "id": "koma_bone",
-   "name": "Nut and saddle",
-   "kanji": "骨",
-   "lead": "This page is still being written.",
+   "id": "koma_wings",
+   "name": "Carve the wings",
+   "kanji": "翼",
+   "lead": "The middle of a bridge has to be thick, because it holds the bone and the pins. The ends do not. So you carve them down, from full height to less than half of it, in one clean curve. Both ends must match, because you look at them every day.",
    "books": [],
-   "tools": [],
-   "method": [],
-   "numbers": [],
-   "wrong": [],
-   "care": "Nothing here is ready to be tried on wood."
+   "tools": [
+    "Chisel, 24 mm",
+    "Half-round file",
+    "Scraper",
+    "150 and 320 grit paper on a block",
+    "Card template of the curve",
+    "Calipers",
+    "Pencil",
+    "Clamp and scrap board",
+    "Respirator"
+   ],
+   "method": [
+    {
+     "do": "Look at the grain on the front edge. Find the end where the lines dive down toward the tip, and mark it.",
+     "why": "On that end the wood will want to splinter just where the curve runs out flat.",
+     "check": "An arrow on one wing",
+     "b": "E",
+     "s": [],
+     "off": true
+    },
+    {
+     "do": "File the back edge to its line: 39 mm deep in the middle, 31 mm at the tips.",
+     "why": "The extra wood in the middle stands behind the pin holes. It leaves 5.4 mm there.",
+     "check": "A smooth curve, square to the foot",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Draw the curve on both long edges: full height out to 42 mm from the centre, 3.8 mm at 68 mm, then flat to the tip.",
+     "why": "The slot ends 37 mm from the centre. Leave 5 mm of full height past it, or the end of the slot opens up.",
+     "check": "The same line on the front and the back",
+     "b": "E",
+     "s": [],
+     "off": true
+    },
+    {
+     "do": "Cut downhill, from the thick part out toward the tip. Then turn the bridge round and do the other end the same way.",
+     "why": "Frank Ford turns his blanks end for end for the same reason, so that no cut tears out. Uphill, the edge dives under the fibres and lifts them.",
+     "check": "Clean shavings, no splinters",
+     "b": "S",
+     "s": [
+      "kblank"
+     ],
+     "off": false
+    },
+    {
+     "do": "Take big bites first. When 0.3 mm is left, change to the file and small bites.",
+     "why": "Twenty strokes take off most of it. The last two tenths decide how it looks.",
+     "check": "A thin, even band above the pencil line",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "At the end you marked with the arrow, finish the flat tip from the outside in.",
+     "why": "",
+     "check": "No fibres lift under your thumb",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Measure both tips.",
+     "why": "Others go thinner. One builder finishes at 0.120 inch (3.0 mm). The owner of a 1969 Martin measured about 3/32 inch (2.4 mm). We leave more for a first bridge.",
+     "check": "3.8 mm, and the same within 0.3 mm",
+     "b": "E",
+     "s": [
+      "kwing",
+      "k69"
+     ],
+     "off": false
+    },
+    {
+     "do": "Scrape, then sand with a block, 150 and then 320 grit. Keep the tips flat and the edges crisp.",
+     "why": "",
+     "check": "No scratch across the grain when a lamp shines along it",
+     "b": "S",
+     "s": [
+      "kmake"
+     ],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Height in the middle, once the foot is fitted",
+     "v": "9.0 mm",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Never thinner near the pins than",
+     "v": "about 1/4 inch (6.4 mm)",
+     "b": "S",
+     "s": [
+      "kcrack"
+     ]
+    },
+    {
+     "k": "Our tips",
+     "v": "3.8 mm",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Curve of a Martin wing",
+     "v": "1 inch (25 mm) radius",
+     "b": "S",
+     "s": [
+      "kblank"
+     ]
+    },
+    {
+     "k": "Our curve",
+     "v": "longer and flatter, 26 mm from top to tip",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Weight of the finished bridge",
+     "v": "about 37 g in ebony, 33 g in rosewood",
+     "b": "C",
+     "s": [
+      "kebony",
+      "krose"
+     ]
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The edge digs in and lifts a splinter.",
+     "fix": "Stop at once. You are cutting against the grain. Come from the other side with a lighter cut. If the splinter still hangs on, glue it down before you go on.",
+     "s": []
+    },
+    {
+     "see": "One tip is thinner than the other.",
+     "fix": "Bring the thick one down to match, but not below 3.0 mm.",
+     "s": []
+    },
+    {
+     "see": "The curve has crept in toward the slot.",
+     "fix": "Stop at 40 mm from the centre. Closer than that, the end of the slot has too little wood round it. Make a new bridge.",
+     "s": []
+    }
+   ],
+   "care": "Clamp the bridge flat on a scrap board and push the chisel away from your other hand. Hard wood slips suddenly. Wear the respirator while you file and sand. This is the dustiest part of the whole bridge."
+  },
+  {
+   "id": "koma_ream",
+   "name": "Drill through and ream the pin holes",
+   "kanji": "錐",
+   "lead": "The bridge is glued and a full day has passed. Now the six holes go on through the top and the plate, and each one is opened to a gentle cone that grips its pin. The place where the drill comes out is the place that holds the strings, and you cannot see it.",
+   "books": [],
+   "tools": [
+    "Hand drill and 4.8 mm bit",
+    "Flat hardwood block, 70 x 28 x 20 mm, and a deep clamp",
+    "Mirror and a small lamp",
+    "Pin reamer, 5 degrees",
+    "Small brush",
+    "Slot saws, 0.7 and 1.3 mm, or a jigsaw blade in a handle",
+    "Six bridge pins",
+    "An old string of each size",
+    "Tape for the top",
+    "Safety glasses and respirator"
+   ],
+   "method": [
+    {
+     "do": "Clamp the hardwood block inside, flat against the bridge plate. Look with the mirror.",
+     "why": "Frank Ford always backs up the drill with a scrap of wood. Without it, chips break out of the back of the plate.",
+     "check": "No light between the block and the plate",
+     "b": "S",
+     "s": [
+      "kdrill"
+     ],
+     "off": false
+    },
+    {
+     "do": "Take your other hand out of the guitar. Then follow each hole down with the 4.8 mm bit, through the top and the plate and into the block. Ease off just before it breaks through.",
+     "why": "The hole in the bridge guides the bit. Hold the drill in line with it and do not steer.",
+     "check": "Six holes into the block",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Take the block away and look at the plate.",
+     "why": "",
+     "check": "Six round holes, with no chips wider than 1 mm",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Drop a pin in. Now turn the reamer clockwise, upright, with light pressure. After two or three turns lift it out and brush it.",
+     "why": "The first pin stands about 9 mm proud. StewMac warns that chips from hard rosewood and ebony pack the grooves of a cutter. A packed reamer rubs instead of cutting.",
+     "check": "Fine shavings, and a pin that sits lower each time",
+     "b": "S",
+     "s": [
+      "kchips"
+     ],
+     "off": false
+    },
+    {
+     "do": "Try the same pin after every few turns. Go lighter as it sinks.",
+     "why": "A tenth of a millimetre more hole lets the pin down 1.1 mm. This is where most holes are lost.",
+     "check": "The collar stands about 1 mm proud",
+     "b": "C",
+     "s": [
+      "kream",
+      "kpin"
+     ],
+     "off": false
+    },
+    {
+     "do": "Cut a slot for the string down the side of the hole that faces the saddle, through the bridge, the top and the plate. Use the thin saw for strings 1 to 3 and the wide one for strings 4 to 6.",
+     "why": "Cut on the pull stroke. Rock the blade a little for the thickest strings.",
+     "check": "The string lies wholly inside its slot",
+     "b": "S",
+     "s": [
+      "kslots",
+      "kslotsaw"
+     ],
+     "off": false
+    },
+    {
+     "do": "Put the string and its pin in together, with the ball up against the plate. Press the pin home with your thumb.",
+     "why": "If the slot is 0.1 mm too shallow, the string holds the pin 1.1 mm up. The pin does not carry the string. It only keeps the ball on the plate.",
+     "check": "The collar meets the wood, and a tug does not lift it",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Take the sharp edge off the top of each hole.",
+     "why": "",
+     "check": "A bevel you can feel but hardly see",
+     "b": "S",
+     "s": [
+      "kdrill"
+     ],
+     "off": true
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Drill",
+     "v": "3/16 inch (4.8 mm)",
+     "b": "S",
+     "s": [
+      "kdrill"
+     ]
+    },
+    {
+     "k": "Wood the drill goes through",
+     "v": "about 14.3 mm: bridge 9.0, top 2.9, plate 2.4",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Pin, just below its collar",
+     "v": "5.6 mm",
+     "b": "S",
+     "s": [
+      "kpin"
+     ]
+    },
+    {
+     "k": "How fast a 5 degree cone narrows",
+     "v": "0.9 mm in every 10 mm",
+     "b": "C",
+     "s": [
+      "kream"
+     ]
+    },
+    {
+     "k": "A 5 degree reamer",
+     "v": "about 0.312 down to 0.135 inches (7.9 to 3.4 mm)",
+     "b": "S",
+     "s": [
+      "kream"
+     ]
+    },
+    {
+     "k": "Reaming one hole on the bench",
+     "v": "about 14 turns",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Depth of the string slot",
+     "v": "the thickness of the string and 0.1 mm more",
+     "b": "C",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The back of the plate has chipped.",
+     "fix": "Small chips do no harm. If the wood is gone where the ball should sit, glue a thin hardwood patch over the plate and drill again. About 3/32 inch (2.4 mm) is the usual thickness.",
+     "s": [
+      "kcrack"
+     ]
+    },
+    {
+     "see": "The pin drops right in, or rattles.",
+     "fix": "The hole is too wide. Use a thicker pin, or plug the hole with the same wood and start it again.",
+     "s": []
+    },
+    {
+     "see": "The pin will not go down with the string in.",
+     "fix": "The string has no room. Deepen the slot a little and try again. Do not hammer the pin.",
+     "s": []
+    },
+    {
+     "see": "A crack runs from hole to hole.",
+     "fix": "Slacken the strings and have it looked at. Frank Ford blames a thin bridge or a worn plate far more often than tight pins.",
+     "s": [
+      "kcrack"
+     ]
+    }
+   ],
+   "care": "Wear glasses and the respirator. Never keep a hand inside the guitar while you drill. Tape the top round the bridge, because the drill chuck and the reamer handle both swing over it. Match the reamer to your pins: 3 degree pins do not fit a 5 degree hole."
+  },
+  {
+   "id": "koma_bonefit",
+   "name": "Make the saddle and the nut",
+   "kanji": "骨",
+   "lead": "Two slips of bone carry every note this guitar will play. You start with bone that is too thick, and you rub it down until it slides into its place and stays there. The height, the spacing and the tuning all stand on that fit.",
+   "books": [],
+   "tools": [
+    "Bone saddle blank, 9/64 inch (3.6 mm) thick",
+    "Bone nut blank, at least 45 x 10 x 5 mm",
+    "Fine saw or hacksaw",
+    "150 and 220 grit paper on a flat plate",
+    "Calipers",
+    "Pencil filed flat on one side",
+    "Steel rule",
+    "The thinnest nut file",
+    "Pliers with taped jaws",
+    "Respirator, FFP3 or P100"
+   ],
+   "method": [
+    {
+     "do": "Saw both blanks a little too long and a little too high.",
+     "why": "Buy the saddle thicker than the slot. A 3/32 inch blank (2.4 mm) is common, and it would rattle in our 3.2 mm slot.",
+     "check": "The saddle about 76 x 11.5 mm",
+     "b": "S",
+     "s": [
+      "kfit"
+     ],
+     "off": true
+    },
+    {
+     "do": "Lay the saddle flat on 150 grit and rub it, with your fingers spread along it. Turn it over now and then, and try it in the slot.",
+     "why": "Lean on one end and that end gets thin.",
+     "check": "It starts to go in at both ends at once",
+     "b": "S",
+     "s": [
+      "kfit"
+     ],
+     "off": false
+    },
+    {
+     "do": "Stop when your thumb can push it down and it takes pliers to lift it out. Then round its ends to match the slot.",
+     "why": "Too tight, and a hammer can split the bridge. Too loose, and it leans: 0.2 mm of play tips the crown 0.28 mm toward the nut. The strings then sound sharp and the slot carries the load on its edge.",
+     "check": "It goes all the way down and stands up by itself",
+     "b": "S",
+     "s": [
+      "kfit"
+     ],
+     "off": false
+    },
+    {
+     "do": "Mark the end that belongs to string 1. Draw the top line 5.6 mm above the bridge at string 6 and 5.2 mm at string 1, with the same curve as the fretboard.",
+     "why": "That is high on purpose. The last bench lowers it from the foot, and bone does not grow back. Frank Ford also makes the saddle too high first.",
+     "check": "A curved line, highest in the middle",
+     "b": "E",
+     "s": [
+      "ktop"
+     ],
+     "off": false
+    },
+    {
+     "do": "Sand to the line. Rub a small flat along each top edge at 45°, then round the top with 220 grit held in your fingers.",
+     "why": "",
+     "check": "A thin, even crown with no flat left on it",
+     "b": "S",
+     "s": [
+      "ktop"
+     ],
+     "off": false
+    },
+    {
+     "do": "Rub the nut blank the same way until it sits in the gap at the end of the fretboard.",
+     "why": "A gap in front of the nut makes every string longer than you think.",
+     "check": "It stands by itself, with no light under it or in front of it",
+     "b": "S",
+     "s": [
+      "knut1"
+     ],
+     "off": false
+    },
+    {
+     "do": "Lay the flat side of the half pencil on the frets and draw a line across the nut.",
+     "why": "No string slot may ever go below that line.",
+     "check": "One line, just above the height of the frets",
+     "b": "S",
+     "s": [
+      "knut2"
+     ],
+     "off": true
+    },
+    {
+     "do": "Mark the two outer strings 3.25 mm in from the edges. Space the other four so that the gaps between the strings are equal, not their centres.",
+     "why": "Thick strings need more room. From string 6 the centres are 8.1, 7.8, 7.6, 7.4 and 7.2 mm apart.",
+     "check": "Every gap is about 6.9 mm",
+     "b": "C",
+     "s": [
+      "knut2"
+     ],
+     "off": false
+    },
+    {
+     "do": "File a tiny notch on each mark, just deep enough to hold the string. Stop at least half a millimetre above the pencil line.",
+     "why": "You file them to their real depth at the end, with the strings at pitch.",
+     "check": "Six strings lie still, and all of them are still too high",
+     "b": "S",
+     "s": [
+      "knut3"
+     ],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Best height of a saddle above the wood, says Frank Ford",
+     "v": "about 3/16 inch (4.8 mm)",
+     "b": "S",
+     "s": [
+      "ksad"
+     ]
+    },
+    {
+     "k": "Bone in the slot and bone above it",
+     "v": "5.0 mm in, and in the end no more than about 5 mm out",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "0.2 mm of play in the slot",
+     "v": "leans 2.3°, about 0.8 cents sharp",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Rubbing 0.4 mm off the saddle",
+     "v": "about 75 strokes",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Outer strings from the edge of the nut",
+     "v": "3.25 mm, to the middle of the string",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "How far strings stand out of a finished nut",
+     "v": "a third of the wound ones, none of the two plain ones",
+     "b": "S",
+     "s": [
+      "knut3"
+     ]
+    }
+   ],
+   "wrong": [
+    {
+     "see": "It goes in at one end and not at the other.",
+     "fix": "Try it the other way round. Then rub only the end that sticks.",
+     "s": [
+      "kfit"
+     ]
+    },
+    {
+     "see": "You have rubbed it too thin.",
+     "fix": "Start again with a new blank. A strip of paper beside it will hold for a week, not for years.",
+     "s": [
+      "kfit"
+     ]
+    },
+    {
+     "see": "The top of the saddle leans toward the neck when the strings are on.",
+     "fix": "It is too loose. Make a new one. A loose saddle presses on the edge of the slot, and that can crack the bridge.",
+     "s": [
+      "kcrack"
+     ]
+    },
+    {
+     "see": "An outer string slips off the edge of the fretboard.",
+     "fix": "Its notch is too close to the edge. Fill it with bone dust and glue, and cut it again further in.",
+     "s": []
+    }
+   ],
+   "care": "Bone dust is very fine, and your lungs do not clear it well. We found no official limit for it, so treat it like hardwood dust. Wear a respirator that fits. Damp paper keeps the dust down: wipe the plate before it dries. If the bone smells burnt, slow down."
+  },
+  {
+   "id": "koma_tuner",
+   "name": "Fit the tuners",
+   "kanji": "留",
+   "lead": "Six small gearboxes, each held by a nut in front and one thin screw behind. The work takes half an hour. The headstock is finished by now, so this is not the place to hurry, and that screw is easier to break than you think.",
+   "books": [],
+   "tools": [
+    "Six tuners with their bushings, washers and screws",
+    "Steel rule or a straight strip of wood",
+    "Awl",
+    "Small drill bit with a tape flag",
+    "Candle wax",
+    "Screwdriver that fits the screw",
+    "Socket spanner for the bushings",
+    "Tape and a soft cloth"
+   ],
+   "method": [
+    {
+     "do": "Lay the tuners out in order and drop each post through its hole from the back.",
+     "why": "The neck bench drilled them to 10 mm, before the finish. Frank Ford calls 3/8 inch (9.5 mm) typical for this kind of tuner, and StewMac lists 10 mm for a smaller model of it. Always measure your own.",
+     "check": "All six go in by hand",
+     "b": "S",
+     "s": [
+      "krot",
+      "kmini"
+     ],
+     "off": true
+    },
+    {
+     "do": "If one is tight, do not press it in. Open the hole a little and bevel its edge.",
+     "why": "A tight bushing lifts the finish. Frank Ford cuts a small 45° bevel with a sharp knife, because a countersink chips it.",
+     "check": "It slides, and the finish at the edge is whole",
+     "b": "S",
+     "s": [
+      "kbush"
+     ],
+     "off": true
+    },
+    {
+     "do": "Put on the washer and the bushing from the front, finger tight.",
+     "why": "",
+     "check": "The tuner still turns when you push it",
+     "b": "E",
+     "s": [],
+     "off": true
+    },
+    {
+     "do": "Lay the rule along the three buttons of one side. Turn each tuner until its button is square to the rule.",
+     "why": "The eye finds a crooked button at once, and for ever.",
+     "check": "No button leans more than 1°",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Prick the middle of the screw hole. Drill down to the tape.",
+     "why": "Try the bit and a screw in a scrap of the same wood first. Without a hole, a screw this thin twists off.",
+     "check": "A hole as thick as the core of the screw, and as deep as the screw is long",
+     "b": "S",
+     "s": [
+      "kwax"
+     ],
+     "off": false
+    },
+    {
+     "do": "Rub the screw on the wax. Turn it by hand, and stop when its head touches.",
+     "why": "The screw only stops the tuner from turning. The bushing holds it to the wood.",
+     "check": "Snug, with no more turning",
+     "b": "S",
+     "s": [
+      "kwax"
+     ],
+     "off": false
+    },
+    {
+     "do": "Snug the bushing with the spanner, a small turn past finger tight.",
+     "why": "",
+     "check": "The washer sits flat and has not marked the finish",
+     "b": "E",
+     "s": [],
+     "off": true
+    },
+    {
+     "do": "Turn every button once round, both ways.",
+     "why": "",
+     "check": "Smooth, and the housing does not move",
+     "b": "E",
+     "s": [],
+     "off": true
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Turns of the button for one turn of the post",
+     "v": "14",
+     "b": "S",
+     "s": [
+      "kgrover"
+     ]
+    },
+    {
+     "k": "Core of the screw on our bench",
+     "v": "1.7 mm",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "That screw twists off at about",
+     "v": "0.19 newton metres",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "With a pilot hole and wax, it needs",
+     "v": "about 0.08 newton metres",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "With no pilot hole on our bench",
+     "v": "it breaks 4 mm in",
+     "b": "E",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The screw snapped.",
+     "fix": "Stop, and do not dig. StewMac sells a small hollow bit that cuts round the stump. Then plug the hole and drill it again.",
+     "s": [
+      "kscrew"
+     ]
+    },
+    {
+     "see": "The screw turns and turns and never gets tight.",
+     "fix": "The thread in the wood is gone. Glue in a sliver of hardwood, let it dry, and start again.",
+     "s": []
+    },
+    {
+     "see": "The tuner turns with the button.",
+     "fix": "The screw is missing its wood or the bushing is loose. Fix it now. A string on it will never stay in tune.",
+     "s": []
+    }
+   ],
+   "care": "Hold the headstock on a folded cloth, never in the air. Keep your other hand out of the line of the screwdriver: when it slips, it slips fast. Do not use a power driver here."
   }
  ],
- "sources": {},
+ "sources": {
+  "kmake": [
+   "Frank Ford on making a bridge",
+   "https://www.frets.com/FretsPages/Luthier/Technique/Guitar/Bridges/018Bridge/018bridge.html"
+  ],
+  "kblank": [
+   "Frank Ford on bridge blanks",
+   "https://www.frets.com/FretsPages/Luthier/Technique/Guitar/Bridges/MartinBlanks/brblank.html"
+  ],
+  "kcrack": [
+   "Frank Ford on cracked bridges",
+   "https://www.frets.com/FretsPages/Musician/Guitar/Maintenance/CrackedBridges/crackedbridges.html"
+  ],
+  "kdrill": [
+   "Frank Ford on drilling a glued bridge",
+   "https://www.frets.com/FretsPages/Luthier/Technique/Guitar/Bridges/DrillInPlace/drillinplace.html"
+  ],
+  "kslotsaw": [
+   "Frank Ford on a saw for string slots",
+   "https://www.frets.com/FretsPages/Luthier/Tools/BridgeSlotSaw/bridgeslotsaw.html"
+  ],
+  "ksad": [
+   "Frank Ford on looking at saddles",
+   "https://www.frets.com/FretsPages/Musician/Guitar/Setup/Saddle/saddle01.html"
+  ],
+  "kfit": [
+   "Frank Ford on making a saddle, page 1",
+   "https://www.frets.com/FretsPages/Musician/Guitar/Setup/MakeNewSaddle/newsaddle01.html"
+  ],
+  "ktop": [
+   "Frank Ford on making a saddle, page 2",
+   "https://www.frets.com/FretsPages/Musician/Guitar/Setup/MakeNewSaddle/newsaddle02.html"
+  ],
+  "knut1": [
+   "Frank Ford on making a nut, page 1",
+   "https://www.frets.com/FretsPages/Luthier/Technique/Setup/NewNut/newnut1.html"
+  ],
+  "knut2": [
+   "Frank Ford on making a nut, page 2",
+   "https://www.frets.com/FretsPages/Luthier/Technique/Setup/NewNut/newnut2.html"
+  ],
+  "knut3": [
+   "Frank Ford on making a nut, page 3",
+   "https://www.frets.com/FretsPages/Luthier/Technique/Setup/NewNut/newnut3.html"
+  ],
+  "kbush": [
+   "Frank Ford on tuner bushings",
+   "https://www.frets.com/FretsPages/Luthier/Technique/Tuners/TunerBushings/tunerbushing.html"
+  ],
+  "krot": [
+   "Frank Ford on changing tuners",
+   "https://www.frets.com/FretsPages/Luthier/Technique/Guitar/TunerInstall/DownsizeTuner/downsizetuner.html"
+  ],
+  "kebony": [
+   "The Wood Database on gaboon ebony",
+   "https://www.wood-database.com/gaboon-ebony/"
+  ],
+  "krose": [
+   "The Wood Database on Indian rosewood",
+   "https://www.wood-database.com/east-indian-rosewood/"
+  ],
+  "ktox": [
+   "The Wood Database on wood dust",
+   "https://www.wood-database.com/wood-allergies-and-toxicity/"
+  ],
+  "kplunge": [
+   "StewMac on cutting a saddle slot, snippet only",
+   "https://www.stewmac.com/video-and-ideas/trade-secrets/acoustic-guitar-saddle-how-to-cut-the-slot/"
+  ],
+  "kbridge": [
+   "StewMac acoustic guitar bridge, snippet only",
+   "https://www.stewmac.com/parts-and-hardware/all-hardware-and-parts-by-instrument/acoustic-guitar-parts/acoustic-guitar-bridges-and-tailpieces/acoustic-guitar-bridge/"
+  ],
+  "kdepth": [
+   "Luthiers Forum on slot depth, snippet only",
+   "https://luthiersforum.com/forum/viewtopic.php?p=729155"
+  ],
+  "kwing": [
+   "Unofficial Martin Guitar Forum on a blackwood bridge, snippet only",
+   "https://umgf.com/viewtopic.php?p=2856482"
+  ],
+  "k69": [
+   "Unofficial Martin Guitar Forum on a 1969 bridge, snippet only",
+   "https://umgf.com/bridge-s-t43260.html"
+  ],
+  "kream": [
+   "StewMac pin reamer, snippet only",
+   "https://www.stewmac.com/luthier-tools-and-supplies/types-of-tools/reamers/bridge-pin-hole-reamer/"
+  ],
+  "kchips": [
+   "StewMac on its chamfer tool, snippet only",
+   "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-guitar-bridge-and-tailpiece-installation-and-repair/bridge-pin-hole-chamfer-tool-instructions"
+  ],
+  "kpin": [
+   "Vintage Martin on bridge pins, snippet only",
+   "https://vintagemartin.com/bridgepins.html"
+  ],
+  "kslots": [
+   "StewMac on slotting pin holes, snippet only",
+   "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-guitar-bridge-and-tailpiece-installation-and-repair/bridge-pin-hole-slotting/"
+  ],
+  "kbone": [
+   "StewMac bone saddles, snippet only",
+   "https://www.stewmac.com/luthier-tools-and-supplies/materials/nuts-and-saddles/unbleached-bone-saddles/"
+  ],
+  "khse": [
+   "Health and Safety Executive on wood dust, snippet only",
+   "https://www.hse.gov.uk/Woodworking/wooddust.htm"
+  ],
+  "kscrew": [
+   "StewMac on a broken tuner screw, snippet only",
+   "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-repair-tools-and-repair-techniques/repairing-a-broken-off-tuner-screw/"
+  ],
+  "kwax": [
+   "TalkBass on small screws in maple, snippet only",
+   "https://www.talkbass.com/threads/ever-seen-anything-like-this-before-advice.1302827/"
+  ],
+  "kgrover": [
+   "Amplified Parts on the Grover Rotomatic, snippet only",
+   "https://www.amplifiedparts.com/node/2135/answer/1048"
+  ],
+  "kmini": [
+   "StewMac on Grover Mini Rotomatics, snippet only",
+   "https://www.stewmac.com/parts-and-hardware/tuning-machines/solid-peghead-guitar-tuning-machines/grover-mini-rotomatics-205-series-33-tuners/"
+  ]
+ },
  "note": "No working luthier has checked this page, so try each step on scrap first."
 }
