@@ -1,18 +1,793 @@
 {
  "steps": [
   {
-   "id": "rosette_try",
-   "name": "The rosette",
-   "kanji": "輪",
-   "lead": "This page is still being written.",
+   "id": "rosette_circle",
+   "name": "Score the circles",
+   "kanji": "円",
+   "lead": "A small knife on an arm walks round a pin and cuts the two walls of the channel before any wood comes out. The circle turns, but the grain runs one way, so in half the quarters the knife wants to leave the line. The whole skill is knowing which way to swing it.",
    "books": [],
-   "tools": [],
-   "method": [],
-   "numbers": [],
-   "wrong": [],
-   "care": "Nothing here is ready to be tried on wood."
+   "tools": [
+    "Circle cutter with a sharp, thin blade",
+    "Steel pin, 6 mm",
+    "Flat board that the pin is driven into",
+    "Two clamps with pads",
+    "Dewaxed shellac and a cloth",
+    "Depth gauge or caliper tail",
+    "Scrap of the same spruce"
+   ],
+   "method": [
+    {
+     "do": "Clamp the top on a flat board, show face up. Drill 6 mm at the soundhole centre, 147.2 mm from the body-edge line, and drive the pin through it into the board.",
+     "why": "One builder's cutter turns on a quarter inch pin, which is 6.4 mm. WoodyBlues warns that a hole in the soft top wears wider with every turn until the circles are no longer round. Here the board holds the pin, not the spruce.",
+     "check": "The pin stands square, and the arm turns without any play",
+     "b": "S",
+     "s": [
+      "pin",
+      "woody"
+     ],
+     "off": false
+    },
+    {
+     "do": "Wipe two thin coats of shellac over the place where the rosette goes, and let them dry.",
+     "why": "Several builders on that page do this so that the edges chip less. Do it before you cut. The walls then stay bare, and that matters because wood glue does not hold on shellac.",
+     "check": "A faint, even sheen, dry to the touch",
+     "b": "S",
+     "s": [
+      "strips"
+     ],
+     "off": false
+    },
+    {
+     "do": "Set the blade to 65.0 mm for the outer circle, with its flat side toward the wood you will keep. Try it on scrap.",
+     "why": "The bevel pushes wood aside. Let it push the waste. For the outer circle the bevel looks at the pin.",
+     "check": "A circle 130 mm across, with a crisp outer edge",
+     "b": "S",
+     "s": [
+      "bevel"
+     ],
+     "off": false
+    },
+    {
+     "do": "First lap, very light, a quarter at a time. For the outer circle start at the top or the bottom and swing toward the sides.",
+     "why": "Swung this way, fibres that catch the knife lead it into the waste. Swung the other way, they lead it out into the face you will look at. WoodyBlues teaches the same: start at the top and bottom, and go left and right.",
+     "check": "A fine unbroken line, with no scratch outside it",
+     "b": "S",
+     "s": [
+      "woody",
+      "runout",
+      "light"
+     ],
+     "off": false
+    },
+    {
+     "do": "Set 55.0 mm for the inner circle and turn the blade round. Now swing the other way: from the sides toward the top and the bottom.",
+     "why": "Here the waste is outside the circle, so the good direction is reversed.",
+     "check": "A second fine line, and the strip between them measures 10.0 mm",
+     "b": "S",
+     "s": [
+      "runout"
+     ],
+     "off": false
+    },
+    {
+     "do": "Go round again and again with a light hand until both scores are 1.8 mm deep.",
+     "why": "Lister lets the blade stand out 2 mm and keeps the floor a little higher, so that the corners clear cleanly. We score 1.8 mm for a floor at 1.5 mm. Once the groove is about half a millimetre deep it guides the knife by itself.",
+     "check": "1.8 mm on the depth gauge in eight places",
+     "b": "S",
+     "s": [
+      "lister",
+      "light"
+     ],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Channel, inside and outside",
+     "v": "110 and 130 mm across",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Pin",
+     "v": "6 mm. One builder uses 6.4 mm",
+     "b": "S",
+     "s": [
+      "pin"
+     ]
+    },
+    {
+     "k": "One light lap in spruce",
+     "v": "0.2 to 0.4 mm",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Depth of the score",
+     "v": "1.8 mm",
+     "b": "E",
+     "s": [
+      "lister"
+     ]
+    },
+    {
+     "k": "Spruce left between the rosette and the soundhole",
+     "v": "4 to 5 mm",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "The top at this moment",
+     "v": "about 4.5 mm thick",
+     "b": "E",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The arm pulls outward and a scratch runs off the line.",
+     "fix": "Stop at once. You are swinging against the grain in that quarter. Come at it from the other end, with less pressure.",
+     "s": [
+      "runout"
+     ]
+    },
+    {
+     "see": "The two ends of a circle do not meet.",
+     "fix": "The pin is loose or the arm has slipped. Fix that before the next lap. A second circle beside the first one shows for ever.",
+     "s": [
+      "woody"
+     ]
+    },
+    {
+     "see": "Small chips lift at the top and bottom of the circle.",
+     "fix": "There the knife crosses the grain. Press less, and hone the blade.",
+     "s": []
+    }
+   ],
+   "care": "The blade cuts whatever is in front of it. Keep your free hand outside the circle and behind the swing, and clamp the top so that you never need to hold it."
+  },
+  {
+   "id": "rosette_clear",
+   "name": "Clear the channel",
+   "kanji": "渫",
+   "lead": "Between the two scores lies a band of spruce, 10 mm wide and 1.5 mm deep, that has to go. A 6 mm chisel lifts it out. The walls are already cut, so the chisel only has to make a flat floor. The danger is the fibre: if it dives into the plate, the chisel follows it down.",
+   "books": [],
+   "tools": [
+    "Chisel, 6 mm, freshly sharpened",
+    "Depth gauge or caliper tail",
+    "Soft brush",
+    "Good light from one side"
+   ],
+   "method": [
+    {
+     "do": "Find out which way the fibres rise. At the top of the circle, where the fretboard will cover the place, take one shallow cut each way.",
+     "why": "Most tops have some runout, which means that the fibres do not lie quite level in the plate. Test it where nobody will ever look.",
+     "check": "One way the shaving comes up clean. The other way the chisel digs in",
+     "b": "S",
+     "s": [
+      "runout"
+     ],
+     "off": false
+    },
+    {
+     "do": "Go round in the direction that cuts clean, and stay with it.",
+     "why": "The two halves of the top were opened like a book, so the fibres rise toward the neck on one half and toward the tail on the other. One way round is therefore the good way on both halves.",
+     "check": "The floor looks combed, not torn",
+     "b": "C",
+     "s": [
+      "runout"
+     ],
+     "off": false
+    },
+    {
+     "do": "Take short strokes, about 20 mm long and 0.3 to 0.4 mm deep.",
+     "why": "A split follows the fibre. In a sawn top that dives at 1 in 22, a 20 mm splinter ends 0.9 mm too deep.",
+     "check": "Small chips that break off. No long splinter runs ahead of the edge",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Never let the chisel go below your score at the walls. If the floor gets close to it, score again first.",
+     "why": "Fibres that are not cut through at the wall tear out from under it, into the face.",
+     "check": "Both walls stay crisp, most of all at the top and bottom of the circle",
+     "b": "S",
+     "s": [
+      "lister"
+     ],
+     "off": false
+    },
+    {
+     "do": "Take the last shaving with the chisel flat on its back, no more than 0.1 mm.",
+     "why": "The ring will stand on the highest spots. Everywhere else there would be only glue under it.",
+     "check": "A flat floor with no ridges",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Stop at 1.5 mm. Measure in twelve places.",
+     "why": "WoodyBlues cuts 1.5 mm, Lister at least 1.5 mm, Sevy about 1.5 mm, and a Martin Custom Shop sheet lists 1.9 mm. SHOJI cuts about 1.2 mm for a thinner rosette. The top is later planed from the inside to about 3 mm, so half of it stays under the ring.",
+     "check": "1.4 to 1.6 mm everywhere",
+     "b": "S",
+     "s": [
+      "woody",
+      "lister",
+      "sevy",
+      "martin",
+      "shoji"
+     ],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Depth of the floor",
+     "v": "1.5 mm",
+     "b": "S",
+     "s": [
+      "woody",
+      "lister"
+     ]
+    },
+    {
+     "k": "Spruce left under the ring in a 3.0 mm top",
+     "v": "about 1.6 mm",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "One bite of the chisel",
+     "v": "0.3 to 0.4 mm",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Floor even within",
+     "v": "0.1 mm",
+     "b": "E",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The chisel dived and left a pit.",
+     "fix": "Turn round and work from the other side. A small pit fills with glue. A large one needs a piece of spruce glued in and cut again.",
+     "s": []
+    },
+    {
+     "see": "The whole floor is too deep.",
+     "fix": "Do not carry on. Glue a thin ring of spruce into the channel, or onto the inside of the top behind it, and cut again.",
+     "s": [
+      "deep"
+     ]
+    },
+    {
+     "see": "A chip came out of the wall.",
+     "fix": "Save the chip. Glue it back with the grain, let it dry, and score the wall again.",
+     "s": []
+    }
+   ],
+   "care": "Keep both hands behind the edge. The chisel is pushed, so the top must be clamped and nothing of you may be in front of it."
+  },
+  {
+   "id": "rosette_ring",
+   "name": "Make the ring",
+   "kanji": "環",
+   "lead": "The band is a ring of walnut, with two thin black maple strips along each side of it. In a ring cut from one flat board, the grain runs straight across it at the top and the bottom, and there it is as weak as a biscuit. So you leave it in its board until the very last moment.",
+   "books": [],
+   "tools": [
+    "Walnut leaf, 3 mm thick, planed flat, straight grain",
+    "The same circle cutter and pin",
+    "Small plane",
+    "Double-sided tape and a flat board",
+    "Thin card to lift the ring",
+    "Four strips of black maple, 0.5 by 2.4 mm",
+    "Curved block with 180 grit paper"
+   ],
+   "method": [
+    {
+     "do": "Choose walnut for a first rosette, not rosewood.",
+     "why": "Walnut is twice as hard as spruce and rosewood is more than four times as hard. The closer the two are, the easier it is to level them together. Rosewood also gives its colour to the pale spruce when shellac touches it.",
+     "check": "Straight grain, no knots, 3 mm thick",
+     "b": "C",
+     "s": [
+      "bleed"
+     ],
+     "off": false
+    },
+    {
+     "do": "Cut two circles 2.1 mm deep into its face, at 64.0 and 55.95 mm. Keep the flat side of the blade toward the ring.",
+     "why": "This time you keep the band and lose the rest, so every rule from the channel turns round. The outer circle is swung from the sides, the inner one from the top and bottom.",
+     "check": "Two clean grooves, 8.05 mm apart, and the board still in one piece",
+     "b": "C",
+     "s": [
+      "ringcut"
+     ],
+     "off": false
+    },
+    {
+     "do": "Tape the leaf face down on the board and plane its back away until the ring drops free.",
+     "why": "One builder on that page does it with a thickness sander, upside down, until the ring drops out. A finely set plane does the same by hand, and the ring is held all round until the end.",
+     "check": "The two circles show as lines, and then the ring comes loose, about 2 mm thick",
+     "b": "S",
+     "s": [
+      "ringcut"
+     ],
+     "off": false
+    },
+    {
+     "do": "Slide the card under it and lift the whole ring at once.",
+     "why": "Held at one edge, a pull of about 40 grams on the opposite side is enough to snap it.",
+     "check": "The ring lies flat on the card",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Bend two strips dry against each wall of the channel, one after the other. Let every joint fall at the top, on the neck side.",
+     "why": "One strip bends to this curve cold with room to spare. Two glued together would be close to breaking. The end of the fretboard hides the joints of the outer strips. The inner strips stay in sight, so cut that joint with care.",
+     "check": "The strips lie against the wall and the ends just meet",
+     "b": "C",
+     "s": [
+      "tail"
+     ],
+     "off": false
+    },
+    {
+     "do": "Try the ring between the strips. Take a little off its edge, all the way round, and try again.",
+     "why": "It feels too loose, and that is right. Wet glue will swell the wood. One builder needs about 0.25 mm in all to get everything in. Another left 0.5 mm and found it loose.",
+     "check": "It drops in by itself and can move 0.15 to 0.3 mm sideways",
+     "b": "S",
+     "s": [
+      "swell",
+      "strips"
+     ],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Ring, finished",
+     "v": "7.7 to 7.8 mm wide, 2.0 mm thick",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Play when dry",
+     "v": "0.15 to 0.3 mm in all",
+     "b": "S",
+     "s": [
+      "swell"
+     ]
+    },
+    {
+     "k": "Length of the strips",
+     "v": "347 to 350 mm inside, 404 to 407 mm outside",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Weight on one edge that breaks the ring",
+     "v": "about 40 g",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Walnut, maple and spruce dust",
+     "v": "irritant and sensitiser",
+     "b": "S",
+     "s": [
+      "dust"
+     ]
+    },
+    {
+     "k": "Hardness of walnut and of rosewood, against spruce",
+     "v": "2.0 and 4.6 times",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Shell workers found ill in one factory study",
+     "v": "6 of 26",
+     "b": "S",
+     "s": [
+      "nacre",
+      "shell"
+     ]
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The ring snapped.",
+     "fix": "Look where. A clean break closes with glue in the channel and hardly shows. Turn it so that it lies under the fretboard.",
+     "s": []
+    },
+    {
+     "see": "It is too tight, and you want to push.",
+     "fix": "Lift it out on the card and shave the edge. If it needs force dry, it will never go in wet.",
+     "s": [
+      "tips"
+     ]
+    },
+    {
+     "see": "It rattles.",
+     "fix": "Put one more thin strip in, or cut a new ring. A wide gap filled with glue stays visible.",
+     "s": [
+      "tail"
+     ]
+    }
+   ],
+   "care": "Walnut, maple, spruce, rosewood and ebony are all listed as irritants and sensitisers: the more dust you meet, the more you may react. Wear a respirator when you sand. If you choose shell instead of wood, its dust has given shell workers a serious lung disease. Work it wet and masked, or buy it cut."
+  },
+  {
+   "id": "rosette_inlay",
+   "name": "Glue it in",
+   "kanji": "嵌",
+   "lead": "From the first touch of the brush you are racing the water in the glue. It soaks into the strips, and they grow. A ring that dropped in dry can jam half way a minute later. Rehearse it dry, then do it once, calmly and without stopping.",
+   "books": [],
+   "tools": [
+    "Titebond Original wood glue and a small brush",
+    "Waxed paper",
+    "Flat block that covers the whole ring",
+    "Go-bars or weights",
+    "Damp cloth"
+   ],
+   "method": [
+    {
+     "do": "Rehearse it once without glue: strips, ring, paper, block, pressure.",
+     "why": "A step you have to think about costs you ten seconds, and you have about two minutes.",
+     "check": "Everything lies within reach, in the order you need it",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Brush a thin, even film on the floor and both walls. Put none on the strips.",
+     "why": "David LaPlante glues only the empty channel, because wood strips swell as soon as they are wet.",
+     "check": "Wet and shiny all round, with no puddles and no dry places",
+     "b": "S",
+     "s": [
+      "swell"
+     ],
+     "off": false
+    },
+    {
+     "do": "Lay the strips against the walls, two outside and two inside. Then set the ring between them.",
+     "why": "",
+     "check": "The joints are at the top, and the ring has started into the channel all round",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Cover it with waxed paper and press the block down over the whole ring at once.",
+     "why": "One builder says the water can swell a channel \"in an instant\". Another says that a minute gives the most swelling. If it stops too high, do not hammer it.",
+     "check": "Small beads of glue come up along every line, and the ring stops sinking",
+     "b": "S",
+     "s": [
+      "tips",
+      "swell"
+     ],
+     "off": false
+    },
+    {
+     "do": "Set the go-bars or weights on the block, spread evenly. Leave it until the next day.",
+     "why": "This glue should be closed within 4 to 6 minutes at 21 degrees. In a cooler room you have a little longer.",
+     "check": "The block sits level, and the paper is still there",
+     "b": "S",
+     "s": [
+      "tb",
+      "wait"
+     ],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Time to close the joint",
+     "v": "4 to 6 minutes",
+     "b": "S",
+     "s": [
+      "tb"
+     ]
+    },
+    {
+     "k": "What four strips and the ring can swell",
+     "v": "about 0.2 mm in all",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Time before a ring with 0.1 mm of play jams",
+     "v": "about one minute",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "With 0.17 mm of play or more",
+     "v": "it does not jam",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Coldest air, wood and glue",
+     "v": "10 degrees",
+     "b": "S",
+     "s": [
+      "tb"
+     ]
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The ring stopped half way down.",
+     "fix": "Pull everything out now, while it is wet, and wash the channel with a barely damp cloth. Let it dry for a day and shave the ring. Hammering splits the spruce below.",
+     "s": [
+      "tips"
+     ]
+    },
+    {
+     "see": "A black line of glue shows beside a strip.",
+     "fix": "There was too much play. Press fine spruce dust and glue into it, or cut the line a little wider and lay in one more strip.",
+     "s": [
+      "deep"
+     ]
+    },
+    {
+     "see": "The block is stuck to the guitar.",
+     "fix": "The paper was missing. Warm the block gently until the glue softens, and slide a thin blade under it.",
+     "s": [
+      "wait"
+     ]
+    }
+   ],
+   "care": "A go-bar can jump out. Keep your face away from the deck and wear eye protection. Some builders use superglue here. It is quick, but it stains bare spruce, sticks skin, and gives off sharp fumes."
+  },
+  {
+   "id": "rosette_flush",
+   "name": "Bring it level",
+   "kanji": "均",
+   "lead": "The ring and the strips stand above the face. Now they come down until your fingers cannot find the edge. It is easy to stop too early and even easier to go too far: the spruce around the ring is soft, and it wears away while the hard ring does not.",
+   "books": [],
+   "tools": [
+    "Small plane, very sharp, set fine",
+    "Card scraper",
+    "Hard flat block with 180 and 320 grit paper",
+    "Straightedge",
+    "Lamp, low from one side"
+   ],
+   "method": [
+    {
+     "do": "The next day, plane the strips and the ring down until they stand a hair above the spruce. Follow the ring round.",
+     "why": "Go no further today. A stroke across the ring, from inside to outside, can break the standing strips below the surface.",
+     "check": "About 0.05 to 0.1 mm still stands up",
+     "b": "S",
+     "s": [
+      "level",
+      "wait"
+     ],
+     "off": false
+    },
+    {
+     "do": "Then wait. Come back on the third day after gluing.",
+     "why": "Glue makes the wood beside it swell. Titebond says to let the work dry for several days before you plane or sand it. Level it wet, and the wood shrinks later and leaves a dished place around the ring.",
+     "check": "Three days on the calendar, in the air of your shop",
+     "b": "S",
+     "s": [
+      "wait",
+      "dish",
+      "sunk"
+     ],
+     "off": false
+    },
+    {
+     "do": "Set the plane as fine as it will go and take the last hair off.",
+     "why": "The sole of a plane rides on the hard ring, so it cuts what stands up and leaves the rest alone. On that page a good block plane is said to give the flattest result.",
+     "check": "The plane begins to touch spruce on both sides of the ring",
+     "b": "S",
+     "s": [
+      "level"
+     ],
+     "off": false
+    },
+    {
+     "do": "Finish with a few strokes on a hard, flat block, along the grain. Never use a finger or a soft pad behind the paper.",
+     "why": "Paper takes more spruce than rosette. A hard block bridges the two. A soft pad sinks into the spruce and digs a ditch.",
+     "check": "The lamp shows one even surface",
+     "b": "S",
+     "s": [
+      "level"
+     ],
+     "off": false
+    },
+    {
+     "do": "Close your eyes and stroke across the ring.",
+     "why": "A finger feels a step of about a hundredth of a millimetre. No tool on this bench is better.",
+     "check": "You cannot tell where it begins",
+     "b": "S",
+     "s": [
+      "touch"
+     ],
+     "off": false
+    },
+    {
+     "do": "Stop here. Turn the top over and bring it to thickness from the inside only.",
+     "why": "Every shaving from the show face now makes the ring thinner. Several builders inlay first, level, and then thin the top from the back. The soundhole comes last, on the same pin.",
+     "check": "The show face is finished. About 1.4 mm of ring is left",
+     "b": "S",
+     "s": [
+      "half",
+      "sevy"
+     ],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Wait before the last cut",
+     "v": "several days. We say three",
+     "b": "S",
+     "s": [
+      "wait"
+     ]
+    },
+    {
+     "k": "Levelled after 24 hours, the ring may still sink",
+     "v": "about 0.02 mm",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Levelled after 3 hours",
+     "v": "about 0.07 mm",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Step a finger can feel",
+     "v": "about 0.01 mm",
+     "b": "S",
+     "s": [
+      "touch"
+     ]
+    },
+    {
+     "k": "Most spruce to lose from the show face",
+     "v": "0.15 mm",
+     "b": "E",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The ring feels proud again and again, however much you scrape.",
+     "fix": "Put the scraper down. It is digging spruce, not ring. Use the plane or a hard block.",
+     "s": [
+      "level"
+     ]
+    },
+    {
+     "see": "A shallow hollow runs round the ring.",
+     "fix": "You sanded with something soft, or too soon. Plane the whole face a little lower, if the ring is deep enough to allow it.",
+     "s": [
+      "dish"
+     ]
+    },
+    {
+     "see": "The black line is getting thin or patchy.",
+     "fix": "Stop. You are nearly through the inlay. Leave the face as it is and take the rest of the thickness from the inside.",
+     "s": []
+    }
+   ],
+   "care": "This dust is fine, and it is walnut, maple, spruce and glue. Wear a respirator and use a vacuum, and brush the plane, never blow it."
   }
  ],
- "sources": {},
- "note": "No working luthier has checked this page, so try each step on scrap first."
+ "sources": {
+  "swell": [
+   "Luthiers Forum on play around a rosette",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=437227"
+  ],
+  "strips": [
+   "Luthiers Forum on fitting purfling",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=671095"
+  ],
+  "ringcut": [
+   "Luthiers Forum on cutting rosette rings",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=677052"
+  ],
+  "tb": [
+   "Titebond Original data sheet",
+   "https://www.titebond.com/print/product/d4d28015-603f-4dfc-a7d9-f684acc71207"
+  ],
+  "wait": [
+   "Titebond on when to plane a glued joint",
+   "https://www.titebond.com/resources/use/glues"
+  ],
+  "sunk": [
+   "Fine Woodworking forum on sunken joints",
+   "https://www.finewoodworking.com/forum/glue-problems"
+  ],
+  "dust": [
+   "The Wood Database on allergies",
+   "https://www.wood-database.com/wood-articles/wood-allergies-and-toxicity/"
+  ],
+  "shell": [
+   "Wikipedia on lung disease from shell and wood dust",
+   "https://en.wikipedia.org/wiki/Hypersensitivity_pneumonitis"
+  ],
+  "nacre": [
+   "European Respiratory Journal 1997 on shell workers, snippet only",
+   "https://acnpsearch.tweb-dev.unibo.it/singlejournalindex/5178605"
+  ],
+  "lister": [
+   "James Lister on making a rosette, snippet only",
+   "https://jameslisterguitars.co.uk/2022/07/21/rosette-making/"
+  ],
+  "woody": [
+   "WoodyBlues, Gifu, on the rosette channel, snippet only",
+   "https://guitar-repair.main.jp/column/making_b3.html"
+  ],
+  "shoji": [
+   "Guitar workshop SHOJI on its process, snippet only",
+   "https://shoji-guitar.art.coocan.jp/htm/koutei2001.2.htm"
+  ],
+  "sevy": [
+   "Jon Sevy on inlaying the rosette, snippet only",
+   "https://jsevy.com/wordpress/index.php/building-a-steel-string-acoustic-guitar/inlaying-the-rosette/"
+  ],
+  "pin": [
+   "LumberJocks build log, snippet only",
+   "https://www.lumberjocks.com/threads/luthiery-fun.326520/"
+  ],
+  "runout": [
+   "Acoustic Guitar Forum on cutting the channel, snippet only",
+   "https://www.acousticguitarforum.com/forums/showthread.php?t=440109"
+  ],
+  "light": [
+   "Acoustic Guitar Forum on rosette cutters, snippet only",
+   "https://www.acousticguitarforum.com/forums/showthread.php?t=307325"
+  ],
+  "half": [
+   "Acoustic Guitar Forum on rosette depth, snippet only",
+   "https://www.acousticguitarforum.com/forums/showthread.php?t=475043"
+  ],
+  "bevel": [
+   "Unofficial Martin Guitar Forum on a rosette cutter, snippet only",
+   "https://umgf.com/rosette-cutter-modified-blade-t153438.html"
+  ],
+  "martin": [
+   "Martin Custom Shop build sheet on Reverb, snippet only",
+   "https://reverb.com/item/423563-2014-martin-custom-shop-d-28"
+  ],
+  "deep": [
+   "Google Groups luthier forum on a channel cut too deep, snippet only",
+   "https://groups.google.com/g/obrien-forum/c/jSecqPdVJx4"
+  ],
+  "dish": [
+   "Google Groups luthier forum on rosette glue, snippet only",
+   "https://groups.google.com/g/obrien-forum/c/hp0kFamh-lQ"
+  ],
+  "tips": [
+   "Luthiers Forum, gluing tips for a rosette, snippet only",
+   "https://luthiersforum.com/forum/viewtopic.php?t=46821"
+  ],
+  "level": [
+   "Delcamp forum on a solid wood ring, snippet only",
+   "https://www.classicalguitardelcamp.com/viewtopic.php?t=65878"
+  ],
+  "tail": [
+   "Liutaio Mottola on the flattop rosette, snippet only",
+   "https://www.liutaiomottola.com/construction/TiledRosette.htm"
+  ],
+  "bleed": [
+   "Delcamp forum on woods that bleed, snippet only",
+   "https://www.classicalguitardelcamp.com/viewtopic.php?t=83355"
+  ],
+  "touch": [
+   "Study of step height felt by a finger, snippet only",
+   "https://core.ac.uk/download/322409528.pdf"
+  ]
+ },
+ "note": "Most rosette makers' own pages could not be opened from here, so what they teach was read in search extracts. The forum pages and the glue maker's sheet were opened. No working luthier has checked this page, so try each step on scrap first."
 }
