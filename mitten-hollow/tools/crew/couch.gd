@@ -518,7 +518,7 @@ func t_couch_control() -> void:
 func t_couch_churn2() -> void: await t_couch_churn(22)
 func t_couch_churn(sd := 21) -> void:
 	r.seed = sd; seed(sd); var t0 := Time.get_ticks_msec(); var n := {"in": 0, "off": 0, "back": 0, "gone": 0, "events": 0}; var where := {}; T.fresh(); T._hands(); G.main.using_pad = false; bad = {}; gone = {}; await _home(); var n0 := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)); var o0 := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
-	while Time.get_ticks_msec() - t0 < 80000:
+	while n.gone <= 300 and Time.get_ticks_msec() - t0 < 160000:
 		n.events += 1; var m := G.main; var d := r.randi() % 7; var w := G.players.size(); var x := r.randf(); var what := ""
 		if gone.has(d): gone.erase(d); back(d); n.back += 1; what = "back %d" % d
 		elif x < 0.45: what = "press %d" % d; T.dev = d; T._jb(JOY_BUTTON_LEFT_STICK, true); await T.frames(1); T._jb(JOY_BUTTON_LEFT_STICK, false); await T.frames(9)
@@ -551,7 +551,8 @@ func t_couch_churn(sd := 21) -> void:
 			bad[q][0] += 1
 	await _home(); print("    seed %d, %.0f s: %s, while %s" % [sd, (Time.get_ticks_msec() - t0) / 1000.0, n, where])
 	for q: String in bad: T.ok(false, "%s, %d times, first at event %d (%s, state %s, page '%s'): %s" % [q, bad[q][0], bad[q][1], bad[q][3], bad[q][4], bad[q][5], " > ".join(bad[q][2])])
-	T.ok(n["in"] > 300 and n.gone > 300, "seed %d: enough coming and going to mean something (%d in, %d out)" % [sd, n["in"], n.gone]); T.ok(bad.is_empty(), "seed %d: nothing impossible" % sd); var n1 := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)); var o1 := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)); T.ok(n1 - n0 < 40 and o1 - o0 < 40, "nothing left lying about (%d nodes, %d orphans more after %d came)" % [n1 - n0, o1 - o0, n["in"]]); T.tidy(); T._hands_off()
+	T.ok(n["in"] > 300 and n.gone > 300, "seed %d: enough coming and going to mean something (%d in, %d out)" % [sd, n["in"], n.gone]); T.ok(bad.is_empty(), "seed %d: nothing impossible" % sd); var n1 := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)); var o1 := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)); if o1 - o0 > 0: Node.print_orphan_nodes()
+	T.ok(n1 - n0 < 40 and o1 - o0 < 40, "nothing left lying about (%d nodes, %d orphans more after %d came)" % [n1 - n0, o1 - o0, n["in"]]); T.tidy(); T._hands_off()
 
 ## Ten seconds away. Who stayed behind, and what were their hands doing?
 func t_couch_back() -> void:
@@ -561,3 +562,10 @@ func t_couch_back() -> void:
 			var o: Array = G.players[1].outfit.duplicate(); var me := G.players[0]; await _do(doing, G.players[1]); await off(3); await _pass(9.5); if q[2]: T.key(KEY_W, true)
 			await _pass(0.5); await T.by(3, JOY_BUTTON_LEFT_STICK); await T.frames(12); T.key(KEY_W, false); var two := G.players.size() == 2
 			T.ok(two and G.players[1].outfit == o and wrong().is_empty(), "%s stays, the other was at '%s' and presses a button after ten seconds: %s %s" % [q[0], doing, "two again" if two else "the controller took over the child of whoever stayed (%s)" % ("now answers to pad %d" % G.pad.id if G.main.using_pad and me == G.players[0] else "?"), wrong()]); await end()
+
+# ---------------------------------------------------------------- pictures of the new pages
+func s_couch_pause() -> void: await start(3); G.main.start_fight(); await T.sim(1.0); G.main.pause(); G.party.by = 3; G.players[2].quiet = 400.0; G.ui.show_pause(); await T.wait(0.6)
+func s_couch_who() -> void: await start(4); G.main.pause(); G.party.by = 3; G.players[2].quiet = 400.0; G.players[1].title = "Xbox Series X Controller"; G.players[2].title = "PS5 Controller"; G.players[3].title = "Nintendo Switch Pro Controller"; G.party.pages.list(G.ui.show_pause); await T.wait(0.6)
+func s_couch_close() -> void: await start(4); G.main.pause(); G.party.by = 3; G.party.pages.sure(G.players[2], G.ui.show_pause); await T.wait(0.6)
+func s_couch_ask() -> void: await start(4); G.players[3].brand = Pad.NINTENDO; G.main.pause(); G.party.by = 3; G.ui.show_fight(G.main.resume); await T.frames(3); button("Playful").pressed.emit(); await T.wait(1.0); await T.by(5, JOY_BUTTON_A); await T.wait(0.3)
+func s_couch_shop() -> void: await start(3); G.main.state = "pause"; T.get_tree().paused = true; G.party.by = 3; Shelf.who = G.players[1]; Shelf.open("hats"); G.players[1].quiet = 30.0; await T.wait(0.6)
