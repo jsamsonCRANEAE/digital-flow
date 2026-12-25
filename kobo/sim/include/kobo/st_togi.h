@@ -112,7 +112,7 @@ public:
         else if (f == b.side) { for (double& q : b.burr) if (q > 0) q = std::min(q, std::max(.35 * q, .05 * P)); b.side = -b.side; b.idle = 0; }   // E. Each turn wears it to a third, but a heavy hand raises a little of its own: .05 um for each newton
         else ++b.idle;                                                                                   // the burr is lying on the other side, so nothing happens
         if (f == 1) { b.back = raised > .5 ? std::max(b.back, raised) : std::max(0., b.back - .1); for (int i = 0; i < N; ++i) { const double q = std::min(5., b.lift[i]); b.lift[i] -= q; b.land[i] += q / 20; } } }   // the hollow rises 20 um a millimetre behind the flat (E)
-    void finish() { Iron& b = iron[sel]; if (b.cracked || !working()) return; Row w = b.w, k = b.nick; for (int i = 0; i < N; ++i) { w[i] = b.now(i); k[i] = b.nickNow(i); } b.w = w; b.nick = k; b.finW = b.top(w); b.finNick = b.top(k); b.cut.fill(0); b.burr.fill(0); b.felt.fill(0); b.torn = false; b.side = 1; b.passes = b.idle = 0; ++b.made; shopMin += .5; if (!sel) seated = 0; pine = 0; }
+    void finish() { Iron& b = iron[sel]; if (b.cracked || !working()) return; Row w = b.w, k = b.nick; for (int i = 0; i < N; ++i) { w[i] = b.now(i); k[i] = b.nickNow(i); } b.w = w; b.nick = k; b.finW = b.top(w); b.finNick = b.top(k); b.cut.fill(0); b.burr.fill(0); b.felt.fill(0); b.torn = false; b.side = 1; b.passes = b.idle = 0; ++b.made; face = 1; trip = 0; shopMin += .5; if (!sel) seated = 0; pine = 0; }
     bool working() const { const Iron& b = iron[sel]; return b.top(b.cut) > 0 || b.torn; }                // steel has come off since the last finished edge
     // pare the end grain of a pine block. 3 whole and shiny, 2 breaks and looks dull, 1 dust and crushed fibres (S for the test, E for the limits)
     int pare() { const double w = iron[sel].top(iron[sel].w); pine = w < 1 ? 3 : w <= 3 ? 2 : 1; pineIron = sel; shopMin += .5; return pine; }
@@ -120,13 +120,15 @@ public:
 
     // ---------- the hand on the stone ----------
     double lean(double along) const { return along <= FINGERS ? 0 : -std::min(3., .75 + (along - FINGERS) / 20); }   // where the fingertips press, mm behind the edge, and how far that tips the blade (E)
-    void start(double y) { lastY = lo = hi = y; v = 0; trip = 0; }
+    void start(double y) { lastY = lo = hi = y; v = 0; }
+    void turnOver() { face = -face; trip = 0; shopMin += .05; }
     // The hand has moved the edge to y mm along the stone in dt seconds. job 0: hone on the stone that is up. 1: turn off the burr, on the 6000 side. 2: rub the back after tapping
     int drawTo(double y, double dt, double along, double side, int job) {
         y = edge::lim(y, -TRAVEL / 2, TRAVEL / 2); const double d = std::fabs(y - lastY), t = d / (2 * TRAVEL); lastY = y; if (d <= 0) return 0; dt = edge::lim(dt, .001, 1); v += (std::min(t / dt, 6.) - v) * (1 - std::exp(-dt / .4)); const double n = TRIP * t;
         lo += (y - lo) * (1 - std::exp(-n / 60)); hi += (y - hi) * (1 - std::exp(-n / 60)); lo = std::min(lo, y); hi = std::max(hi, y); const bool wet = water >= WET; water = std::max(0., water - .01 * n);   // .01 a stroke: eight drags from full to dry (E)
         if (job == 0) { hone(g, n, 30, lean(along), edge::lim(side, -1, 1) * .5, v, edge::lim((hi - lo) / TRAVEL, 0, 1), wet); return 0; }
-        if (!wet) { dry = 6; return 0; } trip += t; int k = 0; while (trip >= 1) { trip -= 1; if (job == 1) turn(face, force, std::max(0., v - 1.5)); else { const int s = sel; sel = 0; turn(1, 8, std::max(0., v - 1.5)); sel = s; } ++k; } return k; }
+        if (!wet) { dry = 6; return 0; } trip += t / .85; int k = 0; while (trip >= 1) { trip -= 1;   // a drag that stops a little short of both ends is still ten strokes
+            if (job == 1) turn(face, force, std::max(0., v - 1.5)); else { const int s = sel; sel = 0; turn(1, 8, std::max(0., v - 1.5)); sel = s; } ++k; } return k; }
 
     // ---------- 5. set the iron ----------
     void wedge() { Togi n(seed); outL = n.outL; outR = n.outR; gap = n.gap; seated = 1; lastFault = 0; good = 0; lastWide = lastMean = 0; last.fill(0); slots.fill(0); shopMin += 1; }   // iron and chip breaker go into the body by hand, edge still inside the mouth

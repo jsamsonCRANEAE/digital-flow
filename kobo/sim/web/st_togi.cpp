@@ -21,7 +21,7 @@ API void togi_start(double y) { T->start(y * 1e3); }
 API int togi_draw(double y, double dt, double along, double side, int job) { return T->drawTo(y * 1e3, dt, along * 1e3, side, job); }
 API double togi_lean(double along) { return T->lean(along * 1e3); }
 API int togi_feel(double x) { return T->feel(x * 1e3); }
-API void togi_face(int f) { T->face = f < 0 ? -1 : 1; T->shopMin += .05; }
+API void togi_turn() { T->turnOver(); }
 API void togi_force(double n) { T->force = edge::lim(n, 3, 40); }
 API void togi_finish() { T->finish(); }
 API int togi_pare() { return T->pare(); }
@@ -47,9 +47,10 @@ API int togi_state() {
         o << (k ? "," : "") << "{\"W\":" << b.W << ",\"beta\":" << b.beta << ",\"round\":" << b.round << ",\"band\":" << 1 / (1 + 4 * b.round) << ",\"camber\":" << b.camber / 1e3 << ",\"scr\":" << b.scr << ",\"bright\":" << edge::lim((7 - b.scr) / 5.5, 0, 1) << ",\"back\":" << b.back << ",\"heel\":" << yes(b.seat < -.5) << ",\"weld\":" << b.weld() << ",\"strokes\":[" << std::floor(b.strokes[0]) << "," << std::floor(b.strokes[1]) << "],\"side\":" << b.side << ",\"passes\":" << b.passes << ",\"made\":" << b.made << ",\"torn\":" << yes(b.torn) << ",\"cracked\":" << yes(b.cracked) << ",\"fresh\":" << yes(b.fresh()) << ",\"cut\":" << cut / 1e3 << ",\"clear\":" << b.clear() << ",\"landLow\":" << b.low(b.land) << ",\"landTop\":" << b.top(b.land) << ",\"lift\":" << b.top(b.lift) << ",\"burr\":" << b.top(b.burr) << ",\"grey\":" << yes(b.scr > 1.51);
         double w = 0; for (int i = 0; i < Togi::N; ++i) w = std::max(w, b.now(i)); o << ",\"wide\":" << w << ",\"nickTop\":" << b.top(dot); row(o, "lit", lit); row(o, "dot", dot); row(o, "land", b.land); row(o, "felt", b.felt); o << "}"; }
     o << "]}"; return emit(o); }
+// iron and chisel: the share of a .05 mm cut that the edge really takes, never under a tenth, so that a dull iron skates and complains but does not freeze an old bench.
 // What the other benches may know, once an edge has been finished by hand. docs/stations/togi.md says which bench should read what. Every number is 1 or 0 where it changes nothing
 API int togi_result() {
-    std::ostringstream o; const Togi& t = *T; if (!t.iron[0].made && !t.iron[1].made) { o << "null"; return emit(o); } const Togi::Iron &a = t.iron[0], &c = t.iron[1]; auto share = [](const Togi::Iron& b, double cut) { double s = 0; for (double w : b.w) s += edge::bite(cut, w) / cut; return std::round(s / Togi::N * 1000) / 1000; }; auto r3 = [](double v) { return std::round(v * 1000) / 1000; };
+    std::ostringstream o; const Togi& t = *T; if (!t.iron[0].made && !t.iron[1].made) { o << "null"; return emit(o); } const Togi::Iron &a = t.iron[0], &c = t.iron[1]; auto share = [](const Togi::Iron& b, double cut) { double s = 0; for (double w : b.w) s += edge::bite(cut, w) / cut; return std::max(.1, std::round(s / Togi::N * 1000) / 1000); }; auto r3 = [](double v) { return std::round(v * 1000) / 1000; };
     o << "{\"iron\":" << (a.made ? share(a, 50) : 1) << ",\"chisel\":" << (c.made ? share(c, 50) : 1) << ",\"ironW\":" << (a.made ? r3(a.wMean()) : 0) << ",\"chiselW\":" << (c.made ? r3(c.wMean()) : 0) << ",\"drag\":" << (a.made ? r3(edge::drag(a.wMean())) : 1) << ",\"bond\":" << (a.made ? r3(edge::bond(a.wMean())) : 1) << ",\"chiselBond\":" << (c.made ? r3(edge::bond(c.wMean())) : 1);
     int at = 0; for (int i = 0; i < Togi::N; ++i) if (a.nick[i] > a.nick[at]) at = i; const bool n = a.made && a.nick[at] > 5; o << ",\"nick\":" << (n ? r3(a.nick[at]) : 0) << ",\"nickAt\":" << (n ? r3(a.x(at)) : 0) << ",\"width\":" << (t.set() ? r3(t.lastWide / 57) : 1) << ",\"out\":" << (t.set() ? r3((t.outL + t.outR) / 2) : 0) << ",\"gap\":" << (t.set() ? r3(t.gap) : 0) << "}"; return emit(o); }
 API int togi_advice(int tool) { return advise(T->mentor(tool)); }
