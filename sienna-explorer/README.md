@@ -1,6 +1,6 @@
 # Sienna Explorer
 
-A 2003 Toyota Sienna you can walk around, open, lift, repair and take apart, built as 305 separate parts at full scale. The body shape, glass, two-tone paint, lights and wheels were matched to the owner's photo, and the engine bay was laid out from a photo of the same engine in a first-generation Sienna.
+A 2003 Toyota Sienna you can walk around, open, lift, repair and take apart, built as 314 separate parts at full scale. The body shape, glass, two-tone paint, lights and wheels were matched to the owner's photo, and the engine bay was laid out from a photo of the same engine in a first-generation Sienna.
 
 - **Viewer** (`web/`): walk or orbit, open the hood and doors, raise the lift and walk underneath, pull the van or engine apart, run the engine, follow five guided stories, and switch between photo, CAD, ink and blueprint styles. **Look > CAD** shows every part clean, in plain colors with crisp edges, and leaves out dirt, grain and shadows.
 - **Mechanic simulator** (Wrench tab): 24 shop tools and 1,477 fasteners. Every part comes off with a tool, in an order worked out from the geometry, and goes back on. 17 jobs run from an oil filter to pulling the engine or stripping the whole van. Turn **Real shop rules** off and any tool takes off any part.
@@ -90,6 +90,8 @@ No page on hand settles these. Each one settles several parts at once.
 | Exhaust manifold gasket 17173-20010: center to center of the outer two holes | Exhaust ports, manifolds and studs (now taken as 193 mm, from Toyota's drawings) |
 
 Work on a cold engine, with the battery disconnected for the starter and alternator.
+
+Known faults of the van model, with cause and cure, are listed in `data/to_fix.txt`.
 
 ### Make it more accurate
 

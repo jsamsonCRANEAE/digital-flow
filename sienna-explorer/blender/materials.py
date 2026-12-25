@@ -23,6 +23,7 @@ MATS = {
     'dark_steel': ((.085, .088, .092), .8, .48, {}),
     'iron': ((.20, .185, .17), .85, .62, {}),
     'rust': ((.23, .12, .07), .55, .75, {}),
+    'heat': ((.37, .25, .165), 1, .42, {}),                                     # bare exhaust steel, tinted tan by the heat
     'alu': ((.74, .75, .76), 1, .38, {}),
     'alu_rough': ((.48, .49, .50), .9, .62, {}),
     'oiled': ((.46, .45, .42), 1, .24, {}), 'oiled_dark': ((.17, .165, .155), .9, .34, {}), 'gasket': ((.30, .31, .33), .9, .42, {}),      # steel inside the engine and gearbox: never rusts
@@ -303,6 +304,16 @@ def _gasket(t, c, me, r, x):
     t.finish(t.col(t.ramp(w, .35, .75, 0, .55), c, tuple(q * .62 for q in c)), me, t.add(t.ramp(w, .3, .7, r - .06, r + .08), t.ramp(f, .4, .7, 0, .05)), [(f, .00002)], bevel=.0004, grime=.3, **{'Coat Weight': .18, 'Coat Roughness': .20})
 
 
+def _heat(t, c, me, r, x):
+    """Exhaust steel that runs hot, colored after the engine bay photo: copper tan with worn gray patches, few rust spots."""
+    a, b, f = t.noise(13, 4, .62, warp=.3), t.noise(61, 3, .66), t.noise(420, 2, .65)
+    base = t.col(t.ramp(a, .36, .62), (.27, .135, .075), c)
+    base = t.col(t.ramp(t.add(t.mul(t.noise(8, 3, .6), .7), t.mul(b, .3)), .50, .66, 0, .75), base, (.36, .335, .32))
+    spot = t.ramp(t.add(t.mul(b, .6), t.mul(f, .4)), .60, .70, 0, .7)
+    base = t.col(spot, base, (.115, .062, .040))
+    t.finish(base, t.sub(1, spot), t.add(t.ramp(b, .3, .7, .32, .56), t.mul(spot, .3)), [(f, .00012), (t.mul(spot, f), .0003)], dust=.10, grime=.3, bevel=.0012)
+
+
 def _ecoat(t, c, me, r, x, rust=1.):
     """Black chassis coat: satin, chalky with road film, chipped through to rust."""
     w, f = t.noise(13, 4, .66), t.noise(190, 3, .7)
@@ -550,7 +561,7 @@ RECIPE = {  # flat material -> (recipe, options)
     'paint': (_paint, {}), 'tan': (_paint, dict(flake=.045, dust=.05, deep=1.05)), 'paint_in': (_enamel, {}), 'primer': (_enamel, dict(dust=.5)), 'undercoat': (_plastic, dict(grain=6, grime=.3)),
     'black': (_plastic, {}), 'trim': (_plastic, {}), 'plastic': (_plastic, {}), 'panel': (_plastic, dict(dust=.6, grain=1.4)), 'loom': (_plastic, dict(dust=.4, grain=2)),
     'rubber': (_rubber, {}), 'belt': (_rubber, {}), 'chrome': (_chrome, {}), 'mirror': (_plain, {}), 'reflector': (_chrome, {}),
-    'steel': (_bare, dict(rust=.14)), 'dark_steel': (_ecoat, dict(rust=.8)), 'iron': (_iron, {}), 'rust': (_rust, {}), 'machined': (_machined, {}), 'oiled': (_oiled, {}), 'oiled_dark': (_oiled, dict(varnish=.25, wet=1.)), 'gasket': (_gasket, {}),
+    'steel': (_bare, dict(rust=.14)), 'dark_steel': (_ecoat, dict(rust=.8)), 'iron': (_iron, {}), 'rust': (_rust, {}), 'heat': (_heat, {}), 'machined': (_machined, {}), 'oiled': (_oiled, {}), 'oiled_dark': (_oiled, dict(varnish=.25, wet=1.)), 'gasket': (_gasket, {}),
     'alu': (_cast, dict(oil=.35, grime=.6)), 'alu_rough': (_cast, {}), 'plenum': (_cast, dict(oil=.12, grime=.5)), 'copper': (_patina, {}), 'brass': (_patina, {}), 'shield': (_shield, {}),
     'cover_silver': (_silver, {}), 'aged': (_milky, dict(age=.7)), 'tank': (_milky, dict(age=.30)), 'reservoir': (_milky, dict(age=.35)), 'coolant': (_coloured, dict(rust=0)), 'purple': (_coloured, dict(rust=0)),
     'white': (_coloured, dict(rust=0)), 'red_plastic': (_coloured, dict(rust=0)), 'orange': (_coloured, dict(rust=0)), 'yellow': (_coloured, dict(rust=0)), 'green': (_coloured, dict(rust=0)), 'blue': (_coloured, dict(rust=.7)),

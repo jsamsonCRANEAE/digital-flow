@@ -920,7 +920,7 @@ BELT_ON = ('cam_pulley_f', 'cam_pulley_r', 'crank_sprocket', 'water_pump', 'idle
 
 
 # ------------------------------------------------------------------------------------------------------------ assembly
-TRANS = ('trans_case', 'planetary', 'clutches', 'countershaft', 'differential', 'torque_converter', 'valve_body', 'trans_pan', 'bell_cover', 'flexplate', 'starter')    # the block hangs on a stand by its bellhousing face, so these wait
+TRANS = ('trans_case', 'planetary', 'clutches', 'countershaft', 'differential', 'torque_converter', 'valve_body', 'trans_pan', 'bell_cover', 'trans_upper_cover', 'trans_end_case', 'trans_pump', 'overdrive', 'diff_carrier', 'diff_retainer_r', 'diff_retainer_l', 'flexplate', 'starter')    # the block hangs on a stand by its bellhousing face, so these wait
 DRIVEN = ('alternator', 'ac_compressor', 'ps_pump', 'bypass_hose', 'belt_ps', 'belt_alt')                  # off before the engine lifts, but part of a finished engine
 CAMS = {'cam_pulley_f': .5, 'cam_pulley_r': .5}
 

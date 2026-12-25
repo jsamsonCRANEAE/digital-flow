@@ -23,13 +23,13 @@ GAP, LIMIT = .001, 60.
 ROUND = 'block thermostat inlet_housing intake_lower water_outlet ps_pump exhaust_manifold_f exhaust_manifold_r'.split()      # what a gasket or a hose is pressed on; plugs, lines and brackets get FINE
 FINE, PLUG = (.0006, 6.), (.0006, 3.)
 TOUCH = [(a, b) for a, L in {
-    'trans_case': 'block starter', 'shaft_bracket': 'block', 'control_rod': 'mount_upper', 'subframe': 'mount_right', 'front_pipe': 'exhaust_manifold_f exhaust_manifold_r', 'fuel_lines': 'fuel_rail',
+    'trans_case': 'block starter', 'shaft_bracket': 'block', 'control_rod': 'bracket_alt', 'subframe': 'mount_right', 'front_pipe': 'exhaust_manifold_f exhaust_manifold_r', 'fuel_lines': 'fuel_rail',
     'hose_upper': 'water_outlet', 'hose_lower': 'thermostat', 'heater_hoses': 'intake_lower inlet_housing', 'overflow_hose': 'water_outlet', 'ps_hoses': 'ps_pump', 'ac_lines': 'ac_compressor',
-    'intake_hose': 'throttle_body', 'throttle_cables': 'throttle_body', 'battery_cables': 'starter',
+    'intake_hose': 'throttle_body', 'throttle_cables': 'throttle_body', 'throttle_hoses': 'throttle_body inlet_housing intake_lower', 'starter_cable': 'starter',
     'harness_engine': 'coil_1 coil_2 coil_3 coil_4 coil_5 coil_6 injectors knock_sensors crank_sensor cam_valves af_sensors alternator ac_compressor ps_pump starter intake_flap throttle_body water_outlet'}.items() for b in L.split()]
 # part, its bolt group, the part with the hole, how deep under the bolt's head to look, radius of the hole there, the way the heads look where the part itself does not say
 BOLTS = [('trans_case', 0, 'block', .045, .0053, (0, -1, 0)), ('trans_case', 1, 'block', .020, .0055, (0, 1, 0)), ('trans_case', 2, 'oil_pan', .010, .0055, (0, 1, 0)), ('shaft_bracket', 0, 'block', .018, .0045, None),
-         ('front_pipe', 0, 'exhaust_manifold_f', .015, .0052, None), ('front_pipe', 1, 'exhaust_manifold_r', .015, .0048, None), ('starter', 0, 'trans_case', .018, .0046, None)]
+         ('front_pipe', 0, 'exhaust_manifold_f', .015, .0052, None), ('front_pipe', 1, 'exhaust_manifold_r', .015, .0048, None), ('starter', 1, 'trans_case', .018, .0046, None)]
 APART = [('front_pipe', 'subframe', .010, 'the pipe itself, without its stay'), ('harness_engine', 'exhaust_manifold_f', .010, ''), ('harness_engine', 'exhaust_manifold_r', .010, ''), ('ac_lines', 'exhaust_manifold_f', .010, ''),
          ('hose_lower', 'exhaust_manifold_f', .015, ''), ('hose_upper', 'exhaust_manifold_f', .015, ''), ('front_pipe', 'oil_pan', .010, ''), ('fan_shroud', 'exhaust_manifold_f', .030, ''), ('radiator', 'exhaust_manifold_f', .050, '')]
 ENGINE = [k for k in P if P[k]['mod'] == 'engine_van']
@@ -45,7 +45,7 @@ def touch(a, b):
     """How far apart in mm, how much inside each other in mm3, and what of it is too much"""
     A, B = g(a), g(b)
     d, v = A.min_gap(B, .05) * 1000, (A ^ B).volume() * 1e9
-    gap, limit = PLUG if a == 'harness_engine' else (GAP, LIMIT) if b in ROUND and a not in ('overflow_hose', 'shaft_bracket') else FINE
+    gap, limit = PLUG if a == 'harness_engine' else (GAP, LIMIT) if a == 'throttle_hoses' or b in ROUND and a not in ('overflow_hose', 'shaft_bracket') else FINE      # the three throttle hoses are pressed on nipples too
     return f'{d:.1f} mm apart' if d > gap * 1000 else f'{v:.0f} mm3 inside each other' if v > limit else ''
 
 

@@ -1,0 +1,52 @@
+TO FIX NEXT ROUND
+Known faults of the van model, with their cause and cure. Nothing here is hidden by a check: section 5 is what blender/service.py accepts by name.
+
+1. Engine bay, places read from the engine bay photo
+   strut towers: Toyota's steering axis leans 10°35' (RM1087E 26-6); ours leans 5.3°. For that the tops of the struts have to stand about 58 mm further in, and the photo puts them 50 to 60 mm further back. Towers, struts, springs, liners and the bay's side walls move together.
+   cowl, hood seal and cowl shield: stand further back and higher in the photo.
+   brake booster and ABS unit: that side of the bay is not traced yet.
+   washer tank: its rear corner is off the photo.
+   hood prop: its foot stands near x -.38, y .70 in the photo, ours at x -.60, y .47.
+   battery: the top in the photo measures about 256 x 181 mm, nearer to the larger group 34R or D26 than to the 24F we draw. The label is not readable, so 24F stays until a parts list says otherwise.
+   fuse box: end of its strap.
+   breather hose: the lower half runs about 22 mm too far to the driver's side; in the photo it dives behind the edge of the engine cover. Its lower end is hidden.
+   vacuum hose 3 runs in front of the plug of the intake flap's valve.
+   wiring: ways that no photo shows are estimated. The two wires from the radiator down to the gearbox plugs end in a bundle, not in single wires.
+
+2. Wheels, hubs, frame
+   wheel offset: 38 mm is worked out from Toyota's shaft lengths and agrees with shop tables of 34 to 42 mm. Toyota does not publish it.
+   rotor and drum: the front rotor's hat stands 2.5 mm, the rear drum .5 mm behind the face the wheel is bolted on with. They should touch.
+   front frame: place of the cross members is estimated. Oil pan and gearbox pan pass it only when tipped.
+   frame rail beside the crank pulley: estimated, leaves 18 mm where the pulley needs 28 mm to come off its shaft. service.py moves the engine 10 mm to the driver's side for it.
+   wipers against cowl: 1.4 cm3 inside each other.
+   brake lines against the ABS unit: .46 cm3 inside each other.
+
+3. Engine on the bench
+   control rod stay: its two bolts end on the upper mount bracket (br_mount_upper), which has no holes for them.
+   alt_cover: 120 mm wide on a body of 134 mm.
+   coolant_pipe: 27 mm from the place Toyota draws.
+   inlet_pipe: ends about 20 mm too far back; the engine bay photo shows the clamp of the lower hose just ahead of the engine cover's edge, ours hides under it.
+   sta_field_lead, sta_boot: shapes.
+   alt_wire_clamp: cuts 15 mm3 into a stud nut.
+   idle_rotor, idle_valve: share a thin disc.
+   water_outlet: seat of the front bolt.
+   dipstick_guide: its clip.
+   inlet housing: the thin pipe that nothing is plugged on.
+
+4. Pictures and films
+   The films and sienna.blend still show the old engine.
+
+5. Accepted by name in blender/service.py (the part goes through another one on its way out)
+   body_shell, floor, firewall, rockers: the welded sheets of the body are drawn into each other instead of lying flange on flange. Cure: real flanges.
+   cluster (steering_wheel, column, airbag_d): in the van the wheel is tilted down first, ours stands still. Cure: a tilt for the wheel, or the wheel off first.
+   fuel_filler (torsion_beam, quarter_trim_r, fuel_tank, wheelhouses, body_shell) and quarter_trim: our filler pipe runs too close to the rear axle beam. Cure: a new way for the pipe, from a photo or a manual page.
+   airbag_p (dash): our dash has no opening the size of the airbag. Cure: cut the opening for the lid in interior.py.
+   fan_shroud (radiator): has to be tipped away from the radiator on the way up. service.py only knows straight ways; it needs a turn.
+   oil_pan, trans_pan: leave the frame on a slanted or two-step way; on the real van they are tipped. Same cure.
+   glovebox (seat_pass): the seat is pushed back first. Cure: move the seat, or take it out first.
+   inter_steer (firewall, floor): holes too small for the joint at the end of the shaft on a straight way. Cure: open the holes, or turn the shaft.
+   shifter (column): the lever has to be turned out of its bracket.
+   spring_r (torsion_beam, fuel_filler, rails): in the van the beam is let down on a jack until the spring is loose. Cure: let the beam down.
+   hatch_trim (hatch_struts): worked out with the hatch closed; the work is done with it open.
+   The other names there are no faults: plastic that bends, press fits, splines and clips.
+   Touches below 1.5 cm3 on the way out are not counted by the check.

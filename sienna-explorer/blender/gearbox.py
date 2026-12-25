@@ -1,9 +1,10 @@
-"""Four-speed automatic transaxle, engine mounts and the bearing bracket of the right driveshaft, made to fit the finished engine of the bench (blender/lab).
+"""Four-speed automatic transaxle A541E, engine mounts and the bearing bracket of the right driveshaft, made to fit the finished engine of the bench (blender/lab).
 
-data/engine/in_van.json says where the engine stands. The gearbox leans with it: its axis is the bench's crankshaft, and its bolts, dowels and starter seat are taken from the bench's block and starter.
-The differential's axis (DX, DZ) stands level with the wheels and 8 mm behind the front axle line. Right on that line the right shaft would cut into the block's rear corner and nearly touch the right engine mount; the 8 mm tilt the shafts by one degree. The driveshafts and the bearing bracket follow these two numbers.
-
-RM915E is Toyota's repair manual for the Camry with this engine. Page 14-153 shows the gearbox from outside and 14-152 the mounts and the front frame; no page of the Sienna itself was found."""
+data/engine/in_van.json says where the engine stands; the gearbox's axis is the bench's crankshaft, and its bolts, dowels and starter seat are taken from the bench's block and starter.
+Shape: Toyota's repair manual for the Australian Camry of August 2002 with this engine and this gearbox. "40-3" and the like in the notes are its pages; D07436, Q05417 and so on are its pictures. Its chapter 14
+(14-138, A60468) draws the outside of another gearbox, with the end cover elsewhere and other bosses on top, so it was not used for the case. RM915E is the manual of the US Camry, whose gearbox is the U140E.
+Numbers are marked in the notes: published, scaled from a drawing (good to 2 to 5 mm where a picture is square on, 8 to 10 elsewhere), or by eye.
+The differential (DX, DZ) stands 186 mm behind and 80 mm below the crankshaft (scaled from Q05661 and D27652). It ends 20 mm above the wheels' axis, so the driveshafts fall about 3 degrees outward. The driveshafts and the bearing bracket follow these two numbers."""
 import json
 from pathlib import Path
 from shapely.geometry import LineString
@@ -17,7 +18,7 @@ POSE = json.loads((Path(__file__).resolve().parent.parent / 'data' / 'engine' / 
 CRANK = V(*POSE['bench_crank']) + POSE['move']                                       # crankshaft in the van
 LEAN = POSE['lean_deg']
 JOINT = .0200 - .067 + POSE['move'][1]                                               # face between block and gearbox: REAR in lab/core.py, whose y starts 67 mm toward the driver side
-DX, DZ = .008, .334                                                                  # differential
+DX, DZ = float(CRANK[0]) + .1864, float(CRANK[2]) - .0797                             # differential
 SINK = float(CRANK[2]) - .454                                                        # the mounts and the front frame were drawn for a crankshaft at .454; they follow the engine by this much
 SLIP = float(POSE['move'][1]) - .024                                                  # and with the engine 24 mm to the passenger side of where the bench has it; what hangs on it goes sideways by this much
 
@@ -85,86 +86,50 @@ def socket(p, d, up=None, w=.020, t=.014, L=.020, pins=2):
     return [(place(h, p, F), 'plastic'), (place(U([cyl((0, y, L * .8), (0, y, L + .004), .0013, n=6) for y in q]), p, F), 'loom')]
 
 
-# ---- transaxle --------------------------------------------------------------------------------------------------
-# Drawn round a crankshaft at x -.175, z .425 with the joint to the block at y .008, and moved into the van as a whole (MOVE) at the end of this section.
-XC, ZC, MATE = -.175, .425, .008
-MOVE = V(CRANK[0] - XC, JOINT - MATE, CRANK[2] - ZC)
-LC, LS = math.cos(math.radians(LEAN)), math.sin(math.radians(LEAN))
-of_ = lambda x, z: V(XC + LC * x + LS * z, ZC - LS * x + LC * z)                       # a point of the bench's crank frame (x to the rear bank, z up along the engine), leaned
-CK, DF = (XC, ZC), (DX - MOVE[0], DZ - MOVE[2])
-sp = V(*DF) - V(*CK)
-s_ = (sp @ sp + .125 ** 2 - .108 ** 2) / (2 * math.hypot(*sp))
-KS = tuple(float(q) for q in V(*CK) + (sp * s_ + V(-sp[1], sp[0]) * math.sqrt(.125 ** 2 - s_ ** 2)) / math.hypot(*sp))      # counter shaft: 125 mm from the crankshaft, 108 mm from the differential, above the line between them
-(DX_, DZ_), (KX, KZ) = DF, KS
-T = lambda pid, name, geo, en, **k: P(pid, name, 'Transmission', geo, en=en, ex=V(-.10, -.18, .45) + .55 * np.array(en, float), **k)
-cr = lambda a, r, y, c=CK: V(c[0] + r * math.cos(math.radians(a)), y, c[1] + r * math.sin(math.radians(a)))      # point around a shaft: 0 rearward, 90 up
-ys_ = lambda c, y0, y1, r, r1=None, e=.0015: scyl((c[0], y0, c[1]), (c[0], y1, c[1]), r, r1, e)       # the same round bar along a shaft, for casting ...
-yc = lambda c, y0, y1, r, r1=None, n=32: cyl((c[0], y0, c[1]), (c[0], y1, c[1]), r, r1, n)            # ... and for machining
+# ---- transaxle: frame and helpers --------------------------------------------------------------------------------
+# Drawn in the gearbox's own frame: x to the rear, z up with the fluid pan level, zero on the crankshaft; numbers in millimeters. The third number of a point is how far it stands behind the joint
+# with the engine, toward the driver side (d). Toyota's square views are drawn like that: the bell from the engine (40-14, D27652), the driver's end (40-20, Q05417), the carrier from behind (40-94, Z12830),
+# the pan from below (40-22, C51630), and the section (40-1, D07436). Between them, eight known bolts of the bell give the scale: .432 mm to a dot with 1.6 mm mean error.
+TILT = 10.12                                                                          # in the van the gearbox leans back by this; the other 5.68 degrees of the engine's lean lie between the bell's bolts and the pan
+WAY = rot('y', TILT)                                                                  # from the gearbox's frame to the van
+ORIGIN = V(CRANK[0], JOINT, CRANK[2])
+Q = lambda x, z, d: V(x, -d, z) * .001                                                 # point of the gearbox's frame, still level
+van = lambda p: WAY @ np.asarray(p, float) + ORIGIN
+vanq = lambda x, z, d: van(Q(x, z, d))
+GL = math.radians(LEAN - TILT)
+of_ = lambda x, z: (1000 * (math.cos(GL) * x + math.sin(GL) * z), 1000 * (math.cos(GL) * z - math.sin(GL) * x))      # from the bench's crank frame (x to the rear bank, z up along the engine, meters)
+CK, KS = (0., 0.), (80., -92.)                                                        # crankshaft; counter shaft, from the drive pinion's cap in D27652 and three bolts of the end case that stand 81 mm round it
+DF = tuple(float(q) * 1000 for q in (V(DX - ORIGIN[0], 0, DZ - ORIGIN[2]) @ WAY)[[0, 2]])      # differential
+mm = lambda q: np.asarray(q, float) * .001
+sy = lambda c, d0, d1, r, r1=None, e=1.5: scyl(Q(*c, d0), Q(*c, d1), r * .001, None if r1 is None else r1 * .001, e * .001)      # round bar along the crankshaft, for casting ...
+cy = lambda c, d0, d1, r, r1=None, n=32: cyl(Q(*c[:2], d0), Q(*c[:2], d1), r * .001, None if r1 is None else r1 * .001, n)               # ... and for machining
+sr = lambda p, q, r, r1=None: srod(Q(*p), Q(*q), r * .001, None if r1 is None else r1 * .001)                                   # rib
+sc = lambda p, q, r, r1=None, e=1.5: scyl(Q(*p), Q(*q), r * .001, None if r1 is None else r1 * .001, e * .001)
+cl = lambda p, q, r, r1=None, n=20: cyl(Q(*p), Q(*q), r * .001, None if r1 is None else r1 * .001, n)
+pl = lambda pts, d0, d1, r=2., g=0.: splate(mm(pts), -d1 * .001, -d0 * .001, 'xz', r * .001, g * .001)      # plate across the crankshaft, outline (x, z)
+pz = lambda pts, z0, z1, r=2., g=0.: splate([(x * .001, -d * .001) for x, d in pts], z0 * .001, z1 * .001, 'xy', r * .001, g * .001)      # level plate, outline (x, d)
+px = lambda pts, x0, x1, r=2., g=0.: splate([(-d * .001, z * .001) for d, z in pts], x0 * .001, x1 * .001, 'yz', r * .001, g * .001)      # upright plate along the crankshaft, outline (d, z)
+ey = lambda cs, d0, d1: ext(cs, -d1 * .001, -d0 * .001, 'xz')                           # flat pieces
+ez = lambda cs, z0, z1: ext(cs, z0 * .001, z1 * .001, 'xy')
+csz = lambda pts, r=0.: outline([(x * .001, -d * .001) for x, d in pts], r * .001)
+jn = lambda *a, k=6.: join(*a, k=k * .001)
+cr = lambda a, r, d, c=CK: (c[0] + r * math.cos(math.radians(a)), c[1] + r * math.sin(math.radians(a)), d)      # point round a shaft: 0 rearward, 90 up
+turned = lambda prof, c=CK, n=64: rev([(r * .001, d * .001) for r, d in prof], Q(*c[:2], 0), (0, -1, 0), n)      # turned part, outline (radius, d)
+slug = lambda prof, c=CK, r=1.: slathe([(q * .001, d * .001) for q, d in prof], Q(*c, 0), (0, -1, 0), r * .001)
 big = lambda cs: [tuple(p) for p in max(cs.to_polygons(), key=len)]
-
-# what the bench gives: the block's eight bolts, two dowels and rear outline (lab/block.py), the starter's pinion axis, motor axis and two eyes (lab/starter.py)
-BELT = [of_(*p) for p in ((-.0277, .1765), (.0827, .1557), (.1365, .1077), (.1447, .0890), (.1580, -.0590), (-.1617, -.0510), (-.1715, -.0095), (-.1602, .0772))]
-DOWEL = [of_(*p) for p in ((-.1685, .0173), (.0488, .1608))]
-BELL = [of_(x * .001, z * .001) for x, z in ((169, -74), (169, -54), (161, -46), (159, -38), (160, 6), (156, 36), (150, 56), (150, 79), (155, 90), (149, 102), (148, 110), (139, 120), (127, 119), (95, 146), (94, 160), (86, 168), (55, 168), (38, 170), (13, 174), (6, 183), (-14, 182), (-29, 188), (-42, 179), (-64, 174), (-88, 161), (-108, 166), (-130, 166),
-                                                 (-153, 154), (-167, 136), (-167, 88), (-171, 78), (-168, 68), (-183, -9), (-173, -24), (-173, -48), (-163, -74))]
-SA, SM, eyes, SFACE = of_(-.1776, .0103), of_(-.2124, .0619), [of_(-.1392, .0538), of_(-.2051, -.0385)], -.0883      # SFACE: the starter's mounting face
-OWN, BACK = [0, 1, 2, 3, 5, 7], {4: JOINT + .0357, 6: JOINT + .0340}                               # six bolts go in from the gearbox; two only fit from the engine: one hides behind the differential, one lies in the starter's pocket. y of their heads on the block's flange, in the van
-SEAT = -.0275                                                                         # the bolt heads sit behind the ring gear: only there is room for them this close to it
-LUG = [of_(-.0722, -.1524), of_(.0792, -.1484)]                                       # the two bolts through the oil pan's legs, as in lab/oil.py (RM836U 40-26 shows this joint face-on twice, good to about 4 mm) but 0.4 mm further out, within the play of the pan's holes: the threads keep a wall to the bell
-PANW = [of_(x * .001, z * .001) for x, z in ((-164, -50), (-163, -70), (-156, -83), (-149, -95), (-138, -110), (-118, -130), (-100, -146), (-88, -156), (-80, -163), (-70, -166.5), (-61, -163), (-54, -154), (-48, -142), (-47, -105),
-                                                 (52, -105), (54, -146), (61, -156), (70, -161.5), (79, -163.5), (87, -161), (95, -155), (108, -145), (126, -129), (140, -113), (148, -105), (160, -97), (161.5, -76), (166, -70), (166, -50))]      # outline of the pan's face on this joint (WALL in lab/oil.py): the case is as wide there
-LAND = .1632                                                                          # so near the crankshaft the bell may reach in at those bolts and still slide off over the ring gear (162.5 mm)
-UC = [of_(-.0190, -.1655), of_(.0420, -.1625)]                                        # screws of the under cover: the two small holes between those bolts in RM836U, the front one moved out 1.5 mm to clear the ring gear
-BM = [(a, .1235) for a in (-150, -127, -104, -79, -36, -4)]                              # bolts of the gearbox mount on the driver's end, as angle and radius round the crankshaft
-FM = [(-.012, -.034), (-.044, -.034), (-.028, -.068)]                                  # bolts of the front mount: y, height from the crankshaft
-RM = [(-.015, .008), (-.043, .008), (-.029, -.026)]                                    # and of the rear mount
-FX, RX = XC - .1765, XC + .1790                                                       # the faces they press on
-
-# case: bellhousing, gear case and differential bulge in one casting, open below where the pan bolts on
-rail = [(XC - .1235, -.386), (XC + .0635, -.386), (XC + .0635, -.232), (XC + .0220, -.165), (XC + .0220, -.134), (XC - .1235, -.134)]
-rim = fillet(merge(disc(.1725, CK, 72), [outline(BELL), outline(PANW), disc(.0140, DOWEL[0])] + [disc(.0125, p) for p in BELT] + [disc(.0145, p) for p in LUG] + [disc(.0080, p) for p in UC]), .008, 8)
-pad = merge(ear(eyes[0], SA, .0125, .0320), [ear(eyes[1], SA, .0125, .0320)])
-tcs = join(splate(big(rim.simplify(3e-4)), -.0045, .0100, 'xz', .003), ys_(CK, .010, SEAT - .0010, .1725), ys_(CK, SEAT + .0010, -.052, .1585, .1450), ys_(CK, -.050, -.126, .1450, .1330), ys_(CK, -.110, -.394, .1130, .1105, .003),
-           ys_(DF, -.004, -.050, .040), ys_(DF, -.040, -.162, .0915, .0915, .006), ys_(DF, -.155, -.232, .0780, .0510), ys_(DF, -.210, -.280, .0385, .0350), ys_(KS, -.100, -.300, .0560, .0560, .004), ys_(KS, -.300, -.364, .0650, .0645, .004), k=.012)
-tcs = join(tcs, ys_(SA, .010, SFACE - .003, .0330), splate(big(pad.simplify(2e-4)), SFACE + .0190, SFACE - .003, 'xz', .002), [srod((*q[:1], SFACE + .012, q[1]), cr(math.degrees(math.atan2(*(q - CK)[::-1])), .1440, -.030), .0060) for q in map(np.asarray, eyes)], splate(rail, .2840, .340, 'xy', .003, -.0070), k=.010)
-tcs = join(tcs, splate(rail, .2840, .2930, 'xy', .002), k=.004)
-tcs = join(tcs, [ys_(p, .010, SEAT - .0020, .0125) for p in BELT], [ys_(p, .010, -.0170, .0130) for p in LUG], [ys_(p, .010, -.0070, .0080) for p in UC], sbox((FX + .0190, -.028, ZC - .0530), (.040, .060, .062), .004), sbox((RX - .0190, -.029, ZC - .0060), (.040, .058, .060), .004), k=.007)
-tcs = join(tcs, [ys_(cr(a, r, 0)[[0, 2]], -.3500, -.3960, .0118) for a, r in BM], k=.008)
-tcs = join(tcs, [ys_(CK, y - .003, y + .003, .1190) for y in (-.165, -.225, -.285, -.345)], [srod(cr(a, .1140, -.125), cr(a, .1120, -.392), .0044) for a in range(48, 230, 26)], [srod(cr(a, .1500, -.036), cr(a, .1160, -.150), .0052) for a in (32, 62, 92, 120, 205, 240)],
-           [srod(cr(a, .0910, -.050, DF), cr(a, .0720, -.185, DF), .0045) for a in (15, -20, -55, -90)], [srod(cr(a, .0545, -.110, KS), cr(a, .0550, -.310, KS), .0042) for a in (-25, 15, 50)], [ys_(KS, y - .003, y + .003, .0600) for y in (-.165, -.225, -.285)], k=.006)
-tcs = join(tcs, scyl((XC - .062, -.255, ZC + .075), (XC - .079, -.255, ZC + .103), .0170), scyl((XC - .095, -.195, ZC - .020), (XC - .127, -.195, ZC - .024), .0270, .0250), [scyl((XC - .095, y, ZC + .020), (XC - .124, y, ZC + .022), .0110) for y in (-.315, -.350)],
-           scyl((XC + .042, -.315, ZC + .085), (XC + .052, -.315, ZC + .122), .0150), scyl((KX + .012, -.342, KZ + .045), (KX + .018, -.342, KZ + .078), .0120), [scyl((XC + x, y, ZC + .085), (XC + x, y, ZC + .122), .0120) for x, y in ((-.045, -.372), (.012, -.372), (-.016, -.330))],
-           [scyl(cr(a, .100, y), cr(a, .1360, y), .0085) for a, y in ((104, -.155), (104, -.212), (76, -.155), (76, -.212))], scyl((DX_, -.135, DZ_ - .072), (DX_, -.135, DZ_ - .0935), .0130), k=.006)
-tcs = thin(cast(tcs, .0030, .0004), 6000) ^ box((XC, -.1935, .40), (.7, .403, .8))
-tcs -= box((FX - .0200, -.028, ZC - .0530), (.0400, .0640, .0660)) + box((RX + .0200, -.029, ZC - .0060), (.0400, .0620, .0640))      # the two mounts' faces, cut flat
-tcs -= U(rev([(0, -.02), (.1645, -.02), (.1645, .0225), (.1500, .0240), (.1370, .042), (.1360, .070), (.1310, .080), (.1235, .094), (.1110, .108), (.0900, .1155), (.0420, .1170), (.032, .145), (0, .145)], (XC, 0, ZC), (0, -1, 0), 72), yc(CK, -.142, -.390, .1045, n=56), yc(KS, -.121, -.3320, .0480), yc(KS, -.3312, -.359, .0595), yc(DF, -.100, -.120, .0370), yc(DF, -.116, -.159, .0878, n=48), yc(DF, -.150, -.215, .0600, .0520), yc(DF, -.210, -.230, .0370), yc(DF, .02, -.300, .0215, n=28), yc(DF, -.2730, -.30, .0290),
-         yc(SA, -.0040, -.0460, .0262), yc(SA, -.0440, SFACE - .01, .0262), yc(SA, -.0720, SFACE - .01, .0300), ext(outline([(XC - .1125, -.377), (XC + .0525, -.377), (XC + .0525, -.143), (XC - .1125, -.143)], .010), .2370, .3234, 'xy'), box((XC - .030, -.260, .2745), (.20, .262, .0200)))
-tcs += U([yc(p, MATE, y, r) for q, y, r in ((LUG, -.0150, .0110), (UC, -.0060, .0065)) for p in q]) - yc(CK, .02, -.05, LAND, n=180)      # the bell is bored to 164.5 mm; it reaches in to LAND round the four threads
-tcs -= U([yc(of_(-.0277, .2372), .02, -.07, .0500, n=64)], [yc(BELT[i], .02, -.05, .0065, n=16) for i in OWN], [yc(BELT[i], SEAT, -.0700, .0142, n=20) for i in OWN], [yc(BELT[i], .02, y, .0051, n=16) for i, y in ((4, -.0140), (6, -.0035))], [yc(p, .02, -.0040, .00508, n=16) for p in DOWEL], [yc(p, .02, -.0110, .0042, n=20) for p in LUG], [yc(p, .02, -.0050, .0025, n=12) for p in UC], [yc(p, SFACE + .0165, SFACE - .01, .0042, n=14) for p in eyes],
-         ext(grow2(pad, .0015), -.1300, SFACE, 'xz'), yc(SA, -.0860, -.2000, .0350), yc(SM, SFACE, -.2350, .0410), yc(of_(-.1371, .0077), -.0925, -.1280, .0092), [cyl((FX - .01, y, ZC + z), (FX + .0150, y, ZC + z), .0042, n=14) for y, z in FM], [cyl((RX - .0150, y, ZC + z), (RX + .01, y, ZC + z), .0042, n=14) for y, z in RM],
-         [yc(cr(a, r, 0)[[0, 2]], -.3780, -.41, .0042, n=14) for a, r in BM], [cyl(q, q - [0, 0, .02], .0030, n=10) for q in [V(XC + x, y, ZC + .1225) for x, y in ((-.045, -.372), (.012, -.372), (-.016, -.330))]], [cyl(cr(a, .1200, y), cr(a, .1400, y), .0036, n=10) for a, y in ((104, -.155), (104, -.212), (76, -.155), (76, -.212))])
-tcs -= rev([(0, .2800), (.0465, .2800), (.0465, .3480), (.0340, .3800), (.0340, .41), (0, .41)], (DX_, 0, DZ_), (0, -1, 0), 40)      # room for the left driveshaft's inner joint
-tcs = tcs.simplify(6e-5)
-endc = turn([(0, .392), (.1105, .392), (.1105, .3970), (.0960, .3990), (.0920, .4025), (.0300, .4025), (.0270, .4045), (0, .4045)], (XC, 0, ZC), (0, -1, 0), 56) + U([box(cr(a, .0600, -.4030), (.0600, .0030, .0036), rot('y', -a)) for a in range(0, 360, 45)])
-lever = V(XC - .079, -.255, ZC + .103)
-ld = V(-.52, 0, .854)
-bits = [(endc, 'alu_rough'), (U([hexhead(cr(a, .1035, -.3978), (0, -1, 0), .009) for a in range(15, 375, 60)]), 'steel'), (U(cyl(lever - ld * .004, lever + ld * .009, .0230, n=20), M.batch_hull([cyl(lever + ld * .001 + V(0, y, 0), lever + ld * .008 + V(0, y, 0), .0080, n=12) for y in (-.034, 0)])), 'black'),
-        (U(cyl(lever, lever + ld * .026, .0060, n=12), hexhead(lever + ld * .0200, ld, .013), M.batch_hull([cyl(lever + ld * .0165 + V(.854, 0, .52) * t, lever + ld * .0200 + V(.854, 0, .52) * t, r, n=12) for t, r in ((0, .0110), (-.046, .0080))]), cyl(lever + ld * .0165 - V(.854, 0, .52) * .046, lever + ld * .0290 - V(.854, 0, .52) * .046, .0040, n=10)), 'steel'),
-        (U([U(cyl((XC - .122, y, ZC + .0219), (XC - .133, y, ZC + .0226), .0105, n=6), cyl((XC - .130, y, ZC + .0224), (XC - .152, y, ZC + .0238), .0058, n=12), cyl((XC - .144, y, ZC + .0233), (XC - .147, y, ZC + .0235), .0070, n=12)) for y in (-.315, -.350)]), 'steel'),
-        (U(rev([(.0216, 0), (.0290, 0), (.0290, .0065), (.0250, .0075), (.0216, .0050)], (DX_, -.2735, DZ_), (0, -1, 0), 40), rev([(.0152, 0), (.0216, 0), (.0216, .0070), (.0152, .0050)], (DX_, -.0050, DZ_), (0, -1, 0), 40)), 'rubber'), (U(rev([(0, 0), (.0235, 0), (.0235, .0020), (.0205, .0020), (.0195, .0012), (0, .0012)], (XC - .1265, -.195, ZC - .024), (-1, 0, -.12), 24), cyl((DX_, -.135, DZ_ - .0880), (DX_, -.135, DZ_ - .0935), .0088, n=20), cyl((DX_, -.135, DZ_ - .0935), (DX_, -.135, DZ_ - .0995), .0115, n=6)), 'dark_steel')]
-bits += socket((XC + .0515, -.315, ZC + .1200), (.26, 0, .966), (0, 1, 0), .024, .018, .020, 5) + socket((KX + .0178, -.342, KZ + .0765), (.18, 0, .98), (0, 1, 0), .014, .011, .017, 2)
-T('trans_case', 'Transaxle case', [(tcs, 'alu_rough')] + bits, (0, -.34, 0), fn='Houses the four-speed automatic and the differential in one aluminum case.',
-  note='A Toyota bulletin for 2003 covers the A541E; other listings say A540E. Check the code on a real van. Bolts, dowels and starter seat fit the finished engine, and the case leans back with it. Two of the eight bolts go in from the engine side; Toyota’s picture shows one of them there, with 46 instead of 64 N·m. Its outside follows Toyota’s picture (RM915E 14-153) by eye. That the fluid pan hangs level, and how the two shafts behind the crankshaft are spaced, are assumptions. Two more bolts come through the legs of the oil pan from the engine side, with 37 N·m (RM915E 14-153). Their places are read off Toyota’s two face-on views of the U140E’s housing (RM836U 40-26), good to about 4 mm; M10 x 30 is by eye. There the bell comes within 1 mm of the ring gear. The U140E’s reaches further in; its starter stands nearer to the crankshaft, so its ring gear is probably smaller.',
-  seats={0: [(*BELT[i][:1], SEAT, BELT[i][1]) for i in OWN], 1: [(BELT[i][0], y - MOVE[1], BELT[i][1]) for i, y in BACK.items()], 2: [(p[0], MATE + .0140, p[1]) for p in LUG], 3: [(DX_, -.135, DZ_ - .0935)]})      # 2: in the pan's legs, 14 mm thick
+MM = lambda cs: [(x * 1000, z * 1000) for x, z in big(cs)]
+T = lambda pid, name, geo, en, ex=None, **k: P(pid, name, 'Transmission', geo, en=en, ex=V(-.10, -.18, .45) + .55 * np.array(en if ex is None else ex, float), **k)
+# Radii inside the gearbox: the section is drawn wider than long. With its own scale along the shaft the brake at the end would lie in the bolts of the end case, so radii are taken at .93 of what it gives
 
 
-def cog(c, y0, y1, rp, n, bore=.010, twist=0., phase=0., inner=False):
-    """Gear on a shaft along y; rp is the pitch radius, phase the angle of one tooth at y0. inner=True returns the cutter for an internal gear of the same pitch circle."""
+def cog(c, d0, d1, rp, n, bore=10., twist=0., phase=0., inner=False):
+    """Gear on a shaft along the crankshaft; rp is the pitch radius, phase the angle of one tooth at d1. inner=True returns the cutter for an internal gear of the same pitch circle."""
     m, q = 2 * rp / n, 2 * math.pi / n
     ra, rf = rp + m * (1.12 if inner else .92), rp - m * (.92 if inner else 1.12)
-    pts = [(r * math.cos(phase + q * (i + f)), r * math.sin(phase + q * (i + f))) for i in range(n) for r, f in ((rf, -.35), (ra, -.15), (ra, .15), (rf, .35))]
-    cs = CS([pts]) if inner or not bore else CS([pts]) - disc(bore, n=20)
-    return cs.extrude(y1 - y0, 0, twist).transform(np.array([[1, 0, 0, c[0]], [0, 0, 1, y0], [0, 1, 0, c[1]]], float))
+    cs = CS([[(r * math.cos(phase + q * (i + f)) * .001, r * math.sin(phase + q * (i + f)) * .001) for i in range(n) for r, f in ((rf, -.35), (ra, -.15), (ra, .15), (rf, .35))]])
+    if not inner and bore:
+        cs -= disc(bore * .001, n=24)
+    return cs.extrude((d1 - d0) * .001, 0, twist).transform(np.array([[1, 0, 0, c[0] * .001], [0, 0, 1, -d1 * .001], [0, 1, 0, c[1] * .001]], float))
 
 
 def mate(p1, r1, n1, th, r2):
@@ -172,99 +137,170 @@ def mate(p1, r1, n1, th, r2):
     return th + math.pi - ((p1 - th) * r1 + math.pi * r1 / n1) / r2
 
 
-def rollers(c, y0, y1, r0, r1, n=12):
-    """Roller bearing: inner race, rollers, outer race."""
-    w, k = y1 - y0, r1 - r0
-    race = lambda a, b: yc(c, y0, y1, r0 + k * b, n=22) - yc(c, y0 - .001, y1 + .001, r0 + k * a, n=20)
-    return U(race(0, .28), race(.76, 1), [yc(q[[0, 2]], y0 + w * .12, y1 - w * .12, k * .29, n=6) for q in (cr(a, r0 + k * .52, 0, c) for a in np.linspace(0, 360, n + 1)[:-1])])
+def rollers(c, d0, d1, r0, r1, n=12, cone=0.):
+    """Roller bearing: inner race, rollers, outer race. cone tilts the rollers for a tapered one."""
+    w, k = d1 - d0, r1 - r0
+    race = lambda a, b: cy(c, d0, d1, r0 + k * b, n=28) - cy(c, d0 - 1, d1 + 1, r0 + k * a, n=24)
+    return U(race(0, .28), race(.76, 1), [cl(cr(a, r0 + k * .52 + cone, d0 + w * .12, c), cr(a, r0 + k * .52 - cone, d1 - w * .12, c), k * .26, n=7) for a in np.linspace(0, 360, n + 1)[:-1]])
 
 
-# under cover (RM915E 14-153): a sheet between the two legs of the oil pan. Three ribs, side edges turned up, a foot with two screws, and a lip under the rim of the bell. The converter's bolts are reached behind it
-flat = lambda q, y0, y1: ext(outline([of_(x * .001, z * .001) for x, z in q]), y0, y1, 'xz')
-bar = lambda x, z0, z1, w, h: M.batch_hull([cyl((of_(x, z)[0], MATE + .0020, of_(x, z)[1]), (of_(x, z)[0], MATE + h, of_(x, z)[1]), w, w * .55, 12) for z in (z0, z1)])
-foot = tcs.trim_by_plane([0, 1, 0], MATE - .0085).transform([[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0]]).project().simplify(2e-4)
+def nutq(p, q, s=10., shank=0., stud=0.):
+    """hexhead at a point of the gearbox's frame; q is the way it looks there (x, z, d)"""
+    return hexhead(Q(*p), Q(*q), s * .001, shank * .001, stud * .001)
+
+
+# ---- transaxle: what the engine gives, and outlines read from the drawings ------------------------------------------
+BELT = [of_(*p) for p in ((-.0277, .1765), (.0827, .1557), (.1365, .1077), (.1447, .0890), (.1580, -.0590), (-.1617, -.0510), (-.1715, -.0095), (-.1602, .0772))]      # the block's eight bolts (lab/block.py)
+DOWEL = [of_(*p) for p in ((-.1685, .0173), (.0488, .1608))]
+OWN, BACK = [0, 1, 2, 5, 7], {4: JOINT + .0357}                                       # D27652 marks eight bolts: these five from the gearbox, one from the engine beside the differential, two through the oil pan's legs. 3 and 6 stay empty with this gearbox. BACK: y of the head on the block's flange, in the van
+SEAT = 35.5                                                                           # where the five heads sit, behind the joint
+LUG = [of_(-.0722, -.1524), of_(.0792, -.1484)]                                       # the two through the oil pan's legs (lab/oil.py)
+UC = [of_(-.0222, -.1664), of_(.0399, -.1628)]                                        # screws of the under cover, D27652
+SA = of_(-.1704 * math.cos(math.radians(48.1)), .1704 * math.sin(math.radians(48.1)))                                                                        # the starter's pinion shaft and its two eyes (lab/starter.py)
+EYES = [of_(-.1138 + r * math.cos(math.radians(a - 9)), .1268 + r * math.sin(math.radians(a - 9))) for r, a in ((.0671, 18.1), (.0552, 206.5))]
+SF = 96.3                                                                             # the starter's mounting face
+BELL = [(-1, 185), (-12, 188), (-22, 183), (-31, 177), (-63, 177), (-76, 174), (-89, 180), (-104, 182), (-121, 179), (-139, 168), (-150, 155), (-157, 138), (-162, 132), (-159, 125), (-161, 97), (-164, 89), (-164, 69), (-168, 49), (-171, 39), (-178, 31), (-181, 14), (-181, 1), (-176, -14),
+        (-178, -34), (-172, -53), (-161, -75), (-149, -79), (-141, -88), (-134, -103), (-132, -122), (-125, -132), (-114, -133), (-98, -148), (-91, -155), (-80, -157), (-62, -163), (-41, -171), (-19, -172), (0, -174), (24, -173), (33, -170), (52, -168), (68, -167), (80, -160), (90, -149), (106, -138), (123, -120),
+        (138, -103), (152, -92), (163, -80), (165, -64), (162, -43), (163, -4), (166, 20), (163, 52), (157, 69), (158, 91), (151, 106), (136, 110), (112, 135), (109, 151), (100, 159), (67, 168), (23, 174), (6, 184)]
+END = [(-64, 89), (-61, 94), (-55, 96), (-45, 98), (-26, 102), (-4, 102), (19, 100), (28, 100), (37, 94), (55, 83), (72, 67), (86, 54), (93, 48), (95, 31), (91, 19), (97, 9), (97, -4), (96, -9), (108, -10), (114, -20), (115, -30), (126, -39), (142, -40), (153, -47), (152, -57), (144, -64), (146, -84), (149, -90),
+       (151, -114), (162, -122), (162, -133), (152, -138), (147, -148), (138, -160), (122, -164), (111, -174), (27, -174), (26, -168), (7, -160), (-4, -161), (-16, -157), (-22, -148), (-24, -133), (-33, -124), (-44, -126), (-55, -120), (-71, -100), (-68, -96), (-70, -80), (-93, -53), (-104, -30), (-109, -5),
+       (-110, 21), (-100, 50), (-85, 69)]                                              # end case and the joint it sits on
+EB = [(-46.5, 77.8), (25.4, 87.5), (81.4, 45), (104, -20), (144, -50), (153, -127), (110, -166), (40, -164), (-7, -151), (-46, -115), (-81, -48), (-88, 20.5)]      # its twelve bolts: the first four and the last two are 61 mm long, 4 and 5 are 38, the four below 23 (40-20)
+EH = [400, 400, 400, 400, 376, 376, 370.5, 370.5, 370.5, 370.5, 400, 400]             # where their heads sit
+CARR = [(202, 74), (191, 79), (180, 74), (167, 64), (147, 64), (140, 76), (131, 80), (121, 74), (120, 63), (99, 50), (90, 58), (83, 60), (75, 52), (73, 39), (59, 30), (42, 28), (37, 30), (28, 32), (15, 26), (12, 17), (4, -5), (4, -93), (12, -118), (24, -124), (34, -120), (48, -107), (56, -116), (72, -120), (72, -138), (83, -148),
+        (94, -147), (116, -155), (116, -166), (125, -171), (134, -167), (140, -161), (170, -161), (178, -169), (187, -172), (196, -167), (199, -151), (202, -133), (208, -123), (207, -111), (202, -105), (206, -92), (212, -89), (212, -41), (210, -36), (210, 7), (211, 19), (204, 39)]      # carrier, seen from behind: d, z
+CB = [(191, 67.7), (131, 68), (85, 49), (28, 19), (24, -111), (83, -136), (126, -160), (187, -160), (200, 17), (197, -121)]      # its ten bolts, d and z
+CH = [40, 40, 40, 72, 72, 40, 40, 40, 50, 50]                                         # height of the bosses under their heads: Toyota gives bolts of 65 (six), 100 (3 and 4) and 75 mm (8 and 9)
+RB = [(178, 5), (221, 5), (251, -47), (222, -94), (174, -96)]                          # five bolts of the right retainer: four from D27652, the third worked out from Q05645
+LB = [cr(a, 64, 0, DF)[:2] for a in (118, 44, -10, -57, -102, 163)]                    # six of the left one, by eye from Q05417 and 40-99
+PAN = [(-82, 351), (165, 351), (181, 333), (180, 267), (168, 241), (155, 184), (152, 83), (141, 54), (119, 44), (-131, 43), (-169, 64), (-180, 88), (-179, 189), (-122, 324), (-107, 342)]
+PB = [(-87, 337), (-26, 339), (49, 338), (121, 339), (163, 334), (166, 265), (143, 196), (142, 129), (127, 59), (51, 55), (-24, 54), (-102, 54), (-155, 70), (-166, 120), (-166, 181), (-145, 235), (-121, 288)]      # 17 bolts of the fluid pan
+WALL = [(-90, 336), (150, 336), (160, 322), (160, 270), (147, 240), (137, 190), (134, 72), (118, 60), (-118, 60), (-140, 78), (-146, 110), (-146, 190), (-130, 250), (-102, 318)]      # side walls over the pan
+ZP = -176.                                                                            # the pan's joint
+UX, UD, UZ = -92., 140.5, 81.                                                          # upper cover: its corner bolt and its joint; the nine bolts from 40-3, D27895
+UB = [(UX + x, UD + d) for x, d in ((0, 0), (53, 2), (121, 2), (162, 1), (162, 53), (90, 61), (56, 100), (6, 122), (1, 84))]
+FP = [(-194, 21), (-162, -80), (-140, -84), (-136, 34), (-178, 34)]                    # front mount's pad: its face is the first edge
+FN = V(-.953, -.302)                                                                  # and the way that face looks, x and z
+FMB = [(-194 + .302 * t, 21 - .953 * t, 18.) for t in (40, 88)]                         # its two threaded holes, by eye: every picture shows the pad edge on. They pass between the bell's bolts
+RL = [(299, -19.4, 15.), (299, -82., 15.)]                                            # two square lugs on the carrier, drilled from behind (Z12830): the rear mount's bracket
+LM = [(81, -55), (136, -78), (131, -149)]                                             # three bosses on the end case that carry no bolt of its own (Q05417); taken for the left mount's
+CTRL, SERVO, UN = (-150, -134, 233), (-150, -100, 171), [(-126, -93, 121), (-150, -124, 138)]      # on the front: control shaft, piston of the 2nd coast brake, two unions of the fluid cooler
+
+# ---- transaxle case ---------------------------------------------------------------------------------------------
+eyes_ = merge(ear(mm(EYES[0]), mm(SA), .0125, .0310), [ear(mm(EYES[1]), mm(SA), .0125, .0310)])
+lid = fillet(merge(CS.batch_hull([disc(.0085, mm((x, -d))) for x, d in (UB[0], UB[3], UB[4], UB[5])]), [CS.batch_hull([disc(.0085, mm((UB[i][0], -UB[i][1]))) for i in (0, 5, 6, 7, 8)])]), .006, 8)
+rh = fillet(merge(disc(.0430, mm(DF), 40), [ear(mm(p), mm(DF), .0100, .0330) for p in RB] + [ear(mm((184, 27)), mm(DF), .0085, .0330)]), .008, 8)       # outline of the right retainer ...
+lh = fillet(merge(disc(.0585, mm(DF), 48), [ear(mm(p), mm(DF), .0095, .0400) for p in LB]), .006, 8)                                       # ... and of the left one
+DSH = [(0, 22), (57, 22), (60, 36), (76, 62), (78, 104), (92, 118), (92, 140), (0, 140)]              # the shell round the differential, left half and right half alike
+tcs = jn(pl(BELL, 0, 11, 2.5), sy(CK, 4, 42, 163.5, 162), sy(CK, 38, 80, 160, 147), sy(CK, 74, 134, 147, 113), sy(CK, 120, 262, 92), sy(CK, 250, 352, 85.5), slug([(0, 3), (46, 3), (46, 30), (34.5, 54), (34.5, 93.3), (0, 93.3)], SA, 3.), k=8.)
+tcs = jn(tcs, sbox(Q(-83, -12, 197), (.046, .150, .194), .005), pz(WALL, ZP, -106, 5.), pz([(-103, 130), (75, 130), (75, 270), (-40, 270), (-103, 250)], 40, UZ + 1.5, 3.), sbox(Q(66, 26, 250), (.104, .084, .114), .005), sy(KS, 92, 120, 21), sy(KS, 116, 330, 44), sy(KS, 322, 356, 68), pl(FP, 2, SEAT, 2.), k=8.)
+tcs = jn(tcs, pl(END, 346, 359, 2.), pz(PAN, ZP - 1.5, ZP + 9, 1.5), sy(DF, 4, 26, 45, 50), slug(DSH, DF, 3.), sy(DF, 121, 183, 110, e=8.), sy(DF, 178, 216, 63, 60), k=7.)
+tcs = jn(tcs, px(CARR, 184, 197.5, 1.5), pl(MM(rh), 2.5, 14, 1.5), pl(MM(lh), 205, 216.5, 1.5), pz(MM(lid.transform(np.array([[1, 0, 0], [0, -1, 0]], float))), UZ - 9, UZ + 1.5, 1.5), pl(MM(eyes_.simplify(2e-4)), 77, SF - 3, 2.), k=5.)
+tcs = jn(tcs, [sy(BELT[i], 0, SEAT, 12.5) for i in OWN], sy(BELT[4], 0, 30, 12.), [sy(p, 0, 26, 12.) for p in LUG], [sy(p, 0, 12, 7.5) for p in UC], [sy(p, 325, 358, 9.5) for p in EB], [sc((x, ZP + 1, d), (x, ZP + 13, d), 9.) for x, d in PB],
+           [sc((166, z, d), (197, z, d), 10.5) for d, z in CB], [sc((x, UZ - 26, d), (x, UZ - 1, d), 7.) for x, d in UB], k=5.)
+# ribs: over the bell, along its front to the pad, round the gear case and behind the differential
+tcs = jn(tcs, [sr(cr(a, 160, 12), cr(a, 110, 128), 4.) for a in (32, 47, 62, 77, 92, 108)], [sr((-172, z, 10), (-107, z, 128), 4.) for z in (38, 8, -30)], [sr((-150, -70, 12), (-110, -86, 116), 4.), sr(cr(-124, 160, 12), cr(-124, 140, 74), 4.), sr(cr(-66, 160, 12), cr(-66, 140, 74), 4.)],
+           [sy(CK, d - 2.5, d + 2.5, 91.) for d in (290, 318)], [sr(cr(a, 86, 258), cr(a, 93, 350), 3.8) for a in (76, 100, 124, 148, 172, 196)], [sr(cr(a, 60, 24, DF), cr(a, 88, 122, DF), 3.8) for a in (112, 134, 156, 178, 200, 222)],
+           [sr((-107, z, 134), (-107, z, 246), 3.) for z in (46, 4)], sr((-107, 76, 190), (-107, -92, 190), 3.4), k=5.)
+# fittings of the front and the top
+MAST = [(-10, 120, 330), (36, 112, 318), (106, 91, 273)]                                # three tapped bosses that stand up from the case; nothing of this van is known to sit on them
+tcs = jn(tcs, sc((-96, *SERVO[1:]), SERVO, 25.), [sc((-96, z, d), (x, z, d), 11.) for x, z, d in UN], sc((-110, *CTRL[1:]), (CTRL[0] + 4, *CTRL[1:]), 17.), sbox(Q(-124, -128, 232), (.052, .086, .044), .005), [sc((x, -168, d), (x, z, d), 20., 19., 6.) for x, d, z in ((-122, 101, -112), (-121, 142, -108), (-118, 200, -110))],
+           [sc((x, 50, d), (x, z, d), 9., 8.) for x, z, d in MAST], [sc((174, 50, d), (174, 87, d), 8., 7.) for d in (136, 191)], sc(cr(150, 78, 325), cr(150, 108, 325), 11.), sc((-52, -70, 338), (-84, -98, 338), 10.), k=6.)
+tcs = thin(cast(tcs, .0026, .00035), 17000)
+bell_in = turned([(0, -20), (157, -20), (157, 36), (151, 41), (142, 52), (139, 78), (131, 94), (119, 101), (119, 112), (107.2, 112), (107.2, 131), (78, 131), (78, 316), (56, 316), (56, 324), (38, 324), (38, 334), (67.5, 334), (67.5, 380), (0, 380)], n=96)
+diff_in = turned([(0, -20), (38.2, -20), (38.2, 28), (50, 34), (68.5, 64), (70, 121), (84, 124), (84, 135), (106, 135), (106, 177), (60, 177), (49.2, 186), (49.2, 240), (0, 240)], DF, 72)
+tcs = tcs.trim_by_plane([-1, 0, 0], -.1975) ^ box(Q(0, 0, 179.5), (.6, .359, .6))
+pan_in, wall_in = grow2(csz(PAN), -.0170, 8), grow2(csz(WALL), -.0060, 8)
+tcs -= U(bell_in, diff_in, ez(CS.square((1., 1.), True), -260, ZP), ez(grow2(lid, .0030), UZ, UZ + 25), ey(grow2(rh, .0015), -20, 4), ey(grow2(lh, .0015), 215, 260), turned([(0, 90), (15.2, 90), (15.2, 112), (9.6, 112), (9.6, 126), (13.5, 126), (13.5, 133.6), (30, 133.6), (30, 142), (33, 143), (33, 186), (38.5, 190), (38.5, 322), (63.8, 322), (63.8, 380), (0, 380)], KS, 48), ez(pan_in, -190, -172), ez(wall_in, -175, -157), ez(wall_in ^ csz([(-200, 122), (200, 122), (200, 400), (-200, 400)]), -160, -140.3), ez(wall_in ^ csz([(-200, 122), (30, 122), (30, 400), (-200, 400)]), -145, -113))
+FW = np.column_stack([[FN[0], 0, FN[1]], [0, 1, 0], [-FN[1], 0, FN[0]]])               # the pad's frame: out of its face, along the crankshaft, down the face
+tcs -= U(ez(grow2(lid, -.0165, 8), 40, 95), cy(SA, -4, 60, 28.5, n=40), cy(SA, 50, SF + 8, 26.4, n=48), cy(SA, 85, SF + 8, 29.8, n=48), cl((-76.5, 106, 98), (-76.5, 106, 140), 10.), ey(grow2(eyes_, .0020), SF, SF + 30), box(Q(*FP[0], 38) + FW @ V(.020, 0, .05), (.040, .080, .20), FW), [cyl(Q(*p) + FW[:, 0] * .010, Q(*p) - FW[:, 0] * .024, .0052, n=16) for p in FMB],
+         [cy(BELT[i], -5, 60, 6.5, n=18) for i in [*OWN, 6]], [cy(BELT[i], SEAT, 90, 13., n=24) for i in OWN], cy(BELT[4], -5, 24, 5.1, n=18), [cy(p, -5, 12.5, 5.1, n=18) for p in DOWEL], [cy(p, -5, 20, 4.2, n=18) for p in LUG], [cy(p, -5, 9, 2.5, n=12) for p in UC], [cy(p, 60, SF + 5, 4.2, n=16) for p in EYES],
+         [cy(p, 338, 365, 3.4, n=12) for p in EB], [cl((178, z, d), (200, z, d), 4.2, n=12) for d, z in CB], [cy(p, -2, 22, 3.4, n=12) for p in RB if p[0] < 195], [cy(p, 198, 220, 3.4, n=12) for p in LB if p[0] < 192], [cl((x, ZP - 5, d), (x, ZP + 9, d), 2.5, n=10) for x, d in PB], [cl((x, UZ - 16, d), (x, UZ + 5, d), 2.6, n=10) for x, d in UB],
+         cl((-104, *SERVO[1:]), (-160, *SERVO[1:]), 20.5, n=40), [cl((-108, z, d), (-160, z, d), 6., n=16) for x, z, d in UN], cl((-100, *CTRL[1:]), (-160, *CTRL[1:]), 6.6, n=20), [cl((x, z - 20, d), (x, z + 5, d), 4.2, n=14) for x, z, d in MAST], cl(cr(150, 80, 325), cr(150, 120, 325), 7., n=20))
+tcs = tcs.simplify(5e-5)
+
+# pieces that stay on the case: cover of the 2nd coast brake with its snap ring, control shaft with position switch and lever, two unions, a speed sensor, the lock plate of the throttle cable, a plug for the solenoids' wires
+SX, SZ_, SD_ = SERVO
+servo = U(cl((SX + 12, SZ_, SD_), (SX + 3.5, SZ_, SD_), 20.3, n=40), cl((SX + 4, SZ_, SD_), (SX + 1, SZ_, SD_), 13., 12., 28)) - U([box(Q(SX + 2.6, SZ_ + z, SD_ + d), (.006, .0085, .0085)) for z, d in ((-5.2, -5.2), (5.2, -5.2), (-5.2, 5.2), (5.2, 5.2))])
+circlip = cl((SX + 3.4, SZ_, SD_), (SX + 1.9, SZ_, SD_), 20.4, n=40) - cl((SX + 5, SZ_, SD_), (SX, SZ_, SD_), 16.6, n=32) - box(Q(SX + 2, SZ_ - 19, SD_), (.008, .009, .010))
+hx = lambda p, L, s: cl(p, (p[0] - L, *p[1:]), s / math.sqrt(3), n=6)
+u1, u2 = [(x, z, d) for x, z, d in UN]
+unions = U(hx(u1, 13, 22), cl(u1, (u1[0] - 24, *u1[1:]), 8.4), cl((u1[0] + 12, *u1[1:]), u1, 5.8), cl((u2[0] + 12, *u2[1:]), u2, 5.8), hx(u2, 9, 22), pipe([Q(u2[0] - 7, *u2[1:]), Q(u2[0] - 26, *u2[1:]), Q(u2[0] - 33, u2[1] + 8, u2[2]), Q(u2[0] - 33, u2[1] + 24, u2[2])], .0078, 16, 4), cyl(Q(u2[0] - 33, u2[1] + 20, u2[2]), Q(u2[0] - 33, u2[1] + 33, u2[2]), .0110, n=6), cl((u2[0] - 33, u2[1] + 30, u2[2]), (u2[0] - 33, u2[1] + 43, u2[2]), 7.6))
+CX_, CZ_, CD_ = CTRL
+shaft_c = U(cl((-90, CZ_, CD_), (CX_ - 27, CZ_, CD_), 6.3, n=20), cl((CX_ - 15.5, CZ_, CD_), (CX_ - 16.7, CZ_, CD_), 12.5, n=24), hx((CX_ - 16.7, CZ_, CD_), 5.5, 17), hx((CX_ - 26, CZ_, CD_), 6, 14), cl((CX_ - 26, CZ_, CD_), (CX_ - 36, CZ_, CD_), 3.9, n=14))
+yz = lambda cs, x0, x1: ext(cs, x0 * .001, x1 * .001, 'yz')                            # flat pieces across the car, outline (-d, z)
+at_ = lambda d, z: (-(CD_ + d) * .001, (CZ_ + z) * .001)
+sw = fillet(merge(disc(.0220, at_(0, 0), 32), [ear(at_(26, 12), at_(0, 0), .0075, .0170, 14), ear(at_(-20, -20), at_(0, 0), .0075, .0170, 14), CS.batch_hull([disc(.0090, at_(-20, 38), 12), disc(.0090, at_(14, 40), 12), disc(.0150, at_(0, 4), 16)])]), .006, 8)
+switch = yz(sw, CX_ - 13.5, CX_ - 1) + yz(grow2(sw, -.0045), CX_ - 15, CX_ - 13) - cl((CX_, CZ_, CD_), (CX_ - 30, CZ_, CD_), 6.4, n=20) - U([cl((CX_, z, d), (CX_ - 30, z, d), 3.3, n=12) for d, z in ((CD_ + 26, CZ_ + 12), (CD_ - 20, CZ_ - 20))])
+sw_plug = socket(Q(CX_ - 7, CZ_ + 46, CD_ - 3), (-.25, 0, .97), (0, 1, 0), .034, .018, .022, 4)
+lever = yz(CS.batch_hull([disc(.0125, at_(0, 0), 28), disc(.0085, at_(20, 13), 16)]), CX_ - 25.5, CX_ - 22) + M.batch_hull([yz(disc(.0085, at_(20, 13), 14), CX_ - 25.5, CX_ - 22), yz(disc(.0085, at_(31, 20), 14), CX_ - 35.5, CX_ - 32)]) + yz(CS.batch_hull([disc(.0085, at_(31, 20), 16), disc(.0085, at_(62, 38), 20)]), CX_ - 35.5, CX_ - 32)
+lever -= cl((CX_, CZ_ + 38, CD_ + 62), (CX_ - 60, CZ_ + 38, CD_ + 62), 4.2, n=16) + cl((CX_, CZ_, CD_), (CX_ - 24, CZ_, CD_), 5.0, n=18)
+SPD = (cr(150, 104, 325), V(math.cos(math.radians(150)), 0, math.sin(math.radians(150))))      # speed sensor of the overdrive's drum
+spd = U(cyl(Q(*SPD[0]), Q(*SPD[0]) + SPD[1] * .020, .0088, n=22), cyl(Q(*SPD[0]) + SPD[1] * .0042, Q(*SPD[0]) + SPD[1] * .0075, .0135, n=24))
+lock = U(ez(CS.batch_hull([disc(.0070, mm((-124, -218)), 16), disc(.0055, mm((-124, -232)), 14)]), -106, -103.8), cl((-124, -106, 236), (-124, -84, 236), 5.6), cyl(Q(-124, -92, 236), Q(-124, -88, 236), .0090, n=6))
+bits = [(U(servo, unions), 'machined'), (U(circlip, shaft_c, nutq((-124, -103.8, 218), (0, 1, 0), 10), [nutq((CX_ - 13.5, z, d), (-1, 0, 0), 10) for d, z in ((CD_ + 26, CZ_ + 12), (CD_ - 20, CZ_ - 20))]), 'steel'), (switch, 'black'), (lever + lock, 'dark_steel'), (spd, 'black')] + sw_plug + socket(Q(*SPD[0]) + SPD[1] * .020, SPD[1], (0, 1, 0), .016, .013, .018)
+bits += [(U(ey(CS.batch_hull([disc(.0145, mm(KS), 32), disc(.0062, mm((58, -99)), 16)]), 109.6, 112), nutq((58, -99, 109.6), (0, 0, -1), 10)), 'machined')]        # cover of the counter shaft's front bearing with its bolt, seen in D27652
+bits += [(cl((-108, -122, 262), (-140, -122, 262), 9.0, n=20), 'black')] + socket(Q(-138, -122, 262), (-1, 0, 0), (0, 0, 1), .026, .018, .020, 5)
+T('trans_case', 'Transaxle case', [(tcs, 'alu_rough')] + bits, (0, -.34, 0), fn='Houses the converter, the gear sets and the inner half of the differential in one aluminum casting.',
+  note='Drawn after Toyota’s book of the A541E. Scaled from square views, good to about 3 mm: the bell with its eight bolts and the starter’s opening (40-14), the joint with the end cover (40-20), the joint with the differential carrier (40-94) and with the fluid pan (40-22). The length, 359 mm from the engine to the end cover, comes from the section (40-1) and is good to 8 mm. Heights, ribs and the fittings on the front follow 40-3 and 40-5, which are drawn at a slant: good to 10 to 15 mm. Toyota marks eight bolts to the engine: five from this side with 64 N·m, one from the engine side with 46, and two through the oil pan’s legs with 37 (14-138). That this van has an A541E is what a Toyota bulletin for 2003 says; other listings say A540E. The code on the van’s plate decides.',
+  seats={0: [Q(*BELT[i], SEAT) for i in OWN], 1: [WAY.T @ (V(*(vanq(*BELT[i], 0) * [1, 0, 1])) + [0, y, 0] - ORIGIN) for i, y in BACK.items()], 2: [Q(*p, -14.) for p in LUG]})      # 2: in the pan's legs, 14 mm thick
+
+# under cover (RM915E 14-153): a sheet between the two legs of the engine's oil pan. Three ribs, side edges turned up, a foot with two screws, and a lip under the rim of the bell. The converter's bolts are reached behind it
+eng = lambda q: [(x * .001, z * .001) for x, z in (of_(a * .001, b * .001) for a, b in q)]
+flat = lambda q, y0, y1: ext(outline(eng(q)), y0, y1, 'xz')
+bar = lambda x, z0, z1, w, h: M.batch_hull([cyl(V(p[0], .0020, p[1]), V(p[0], h, p[1]), w, w * .55, 12) for p in eng([(x * 1000, z0 * 1000), (x * 1000, z1 * 1000)])])
+foot = tcs.trim_by_plane([0, 1, 0], -.0085).transform([[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0]]).project().simplify(2e-4)
 foot = CS([max(foot.to_polygons(), key=lambda q: CS([q]).area())])                             # outline of the rim as it is cast, seen along the crankshaft
-span = outline([of_(x, z) for x, z in ((-.0370, -.1490), (.0470, -.1490), (.0530, -.1560), (.0530, -.2), (-.0370, -.2))])
-uc = flat(((-39, -107), (44, -107), (49, -113), (49, -148), (47, -150.5), (-37, -150.5), (-44, -148), (-44, -113)), MATE + .0012, MATE + .0026) + ext(grow2(foot, .0010, 8) ^ span, MATE, MATE + .0014, 'xz') + ext((grow2(foot, .0024, 8) - grow2(foot, .0010, 8)) ^ span, MATE - .0070, MATE + .0014, 'xz')
-uc += U([bar(x, -.1165, -.1455, .0032, .0058) for x in (-.0215, .0035, .0265)] + [bar(x, -.1155, -.1455, .0022, .0050) for x in (-.0416, .0466)] + [flat(((-33, -108.5), (38, -108.5), (38, -112.5), (-33, -112.5)), MATE + .0020, MATE + .0040)])
-uc -= U([yc(p, 0, .1, .0033, n=14) for p in UC])
-T('bell_cover', 'Bell housing under cover', [(uc.simplify(5e-5), 'dark_steel')], (0, -.10, -.30), fn='Closes the bell housing from below. The bolts of the torque converter are reached through this opening.', note='Toyota calls it the flywheel housing under cover and gives two bolts with 7.8 N·m. Ribs, turned edges, foot and screws follow the picture in RM915E 14-153. The screws stand where RM836U 40-26 shows two small holes in the U140E’s housing, good to about 4 mm. The size follows the gap between the legs of the oil pan. The lip under the bell and the thickness are by eye.', seats={0: [(p[0], MATE + .0014, p[1]) for p in UC]})
+span = outline(eng([(-37, -149), (47, -149), (53, -156), (53, -200), (-37, -200)]))
+uc = flat(((-39, -107), (44, -107), (49, -113), (49, -148), (47, -150.5), (-37, -150.5), (-44, -148), (-44, -113)), .0012, .0026) + ext(grow2(foot, .0010, 8) ^ span, 0, .0014, 'xz') + ext((grow2(foot, .0024, 8) - grow2(foot, .0010, 8)) ^ span, -.0070, .0014, 'xz')
+uc += U([bar(x, -.1165, -.1455, .0032, .0058) for x in (-.0215, .0035, .0265)] + [bar(x, -.1155, -.1455, .0022, .0050) for x in (-.0416, .0466)] + [flat(((-33, -108.5), (38, -108.5), (38, -112.5), (-33, -112.5)), .0020, .0040)])
+uc -= U([cy(p, -100, 10, 3.3, n=14) for p in UC])
+T('bell_cover', 'Bell housing under cover', [(uc.simplify(5e-5), 'dark_steel')], (0, -.10, -.30), fn='Closes the bell housing from below. The bolts of the torque converter are reached through this opening.', note='Toyota calls it the flywheel housing under cover and gives two bolts with 7.8 N·m. Ribs, turned edges and foot follow the picture in RM915E 14-153. Its screws stand where the bell has two small holes in 40-14, good to 2 mm. The size follows the gap between the legs of the oil pan. The lip under the bell and the thickness are by eye.', seats={0: [Q(*p, -1.4) for p in UC]})
 
-# torque converter: two pressed shells welded at the rim, six drive lugs in front, pump drive hub behind. The lugs touch the pads of the bench's flex plate
-CY = -.0160
-tcv = rev([(0, -.0075), (.0150, -.0075), (.0160, -.0065), (.0170, .0090), (.0550, .0110), (.0600, .0140), (.1120, .0140), (.1225, .0170), (.1276, .0250), (.1284, .0360), (.1284, .0465), (.1300, .0480), (.1300, .0505), (.1268, .0520), (.1262, .0600), (.1200, .0760), (.1060, .0890), (.0850, .0955), (.0830, .0945), (.0630, .0965), (.0460, .0945), (.0340, .0990), (0, .0990)], (XC, CY, ZC), (0, -1, 0), 72)
-turnc = [30 - LEAN + 60 * i for i in range(6)]                                       # where the flex plate's six pads stand with cylinder 1 at the top
-lugs = [cr(a, .1188, -.0120) for a in turnc]
-tcv += U([M.batch_hull([cyl(p, p - [0, .0060, 0], .0105, n=20), box(cr(a, .1090, -.0300), (.0100, .0060, .0300), rot('y', -a))]) for p, a in zip(lugs, turnc)]) - U([yc(q[[0, 2]], -.01, -.0230, .0043, n=14) for q in lugs])
-tcv += box(cr(75, .1290, CY - .0305), (.0030, .0140, .0260), rot('y', -75))
-tcv -= yc(CK, -.060, -.2, .0190, n=28)
-sleeve = rev([(.0205, .0900), (.0265, .0900), (.0265, .1190), (.0205, .1190)], (XC, CY, ZC), (0, -1, 0), 40) - box((XC, CY - .1160, ZC), (.0600, .0120, .0100))
-T('torque_converter', 'Torque converter', [(tcv, 'steel'), (sleeve, 'machined')], (0, -.16, 0), tag=dict(anim='crank', c=[XC, 0, ZC]), fn='A fluid coupling. It lets the engine idle while the van stands still and multiplies torque from rest.', note='Its six lugs stand on the pads of the flex plate, 237.6 mm apart. Toyota gives 41 N·m for the bolts and puts a green one in first (RM915E 14-170). Depth and shape of the shells by eye.', seats={0: [tuple(q) for q in lugs]})
+# upper cover over the clutches
+cov = ez(lid, UZ + .8, UZ + 3.8) + ez(grow2(lid, -.0190, 8), UZ + 3, UZ + 5.4) - U([cl((x, UZ - 5, d), (x, UZ + 20, d), 3.3, n=12) for x, d in UB])
+rim_ = lid - grow2(lid, -.0135, 8) - CS.batch_boolean([disc(.0033, mm((x, -d)), 10) for x, d in UB], m3.OpType.Add)
+T('trans_upper_cover', 'Transaxle upper cover', [(cov, 'alu_rough'), (ez(rim_, UZ, UZ + .8), 'friction')], (0, -.34, .22), fn='Closes the opening on top of the case.', note='Outline and nine bolts are scaled from Toyota’s slanted view (40-3), good to about 6 mm; where it stands on the case is good to 15. Eight bolts of 9.8 N·m and one of 20 (40-3). Thickness and the raised field are by eye.', seats={0: [Q(x, UZ + 3.8, d) for x, d in UB]})
+PARTS['trans_upper_cover']['ways'] = [(0, 0, 1)]
 
-# gear trains: three planetary sets on one shaft, then the counter drive gear. Tooth counts are chosen to mesh, not published ones
-RP, NR, NS, NP = .0875, 48, 18, 15
-RS, RL = RP * NS / NR, RP * NP / NR
-gs, pl = [yc(CK, -.100, -.380, .0125, n=20), yc(CK, -.352, -.327, .0210, n=24), cog(CK, -.140, -.112, .0145, 16, 0)], []
-for y in (-.165, -.235, -.305):
-    th = [math.radians(a) for a in (17, 137, 257)]
-    ph = [mate(0, RS, NS, t, RL) for t in th]
-    gs.append(yc(CK, y - .014, y + .014, .0955, n=36) - yc(CK, y - .02, y - .0125, .0925, n=30) - cog(CK, y - .02, y + .02, RP, NR, twist=0, phase=th[0] + (ph[0] - th[0]) * RL / RP, inner=True))
-    gs.append(cog(CK, y - .012, y + .012, RS, NS, 0))
-    ctr = [cr(math.degrees(t), RS + RL, 0) for t in th]
-    pl += [cog(q[[0, 2]], y - .011, y + .011, RL, NP, .0060, phase=p) for q, p in zip(ctr, ph)]
-    gs.append(ext(fillet(merge(disc(.030, CK), [ear(q[[0, 2]], CK, .0150, .0260, 10) for q in ctr]), .008, 6), y + .0125, y + .0160, 'xz') + U([yc(q[[0, 2]], y - .0140, y + .0140, .0055, n=12) for q in ctr]))
-RD, RV, ND, NV = .125 * 9 / 16, .125 * 7 / 16, 45, 35
-kd = math.atan2(KZ - ZC, KX - XC)
-drive = cog(CK, -.352, -.332, RD, ND, .018, 8) - U([rev([(.030, 0), (.058, 0), (.056, .005), (.032, .005)], (XC, y, ZC), (0, d, 0), 20) for y, d in ((-.3521, 1), (-.3319, -1))])
-T('planetary', 'Planetary gear sets', [(U(gs, drive), 'machined'), (U(pl), 'steel')], (0, -.62, .0), fn='Sun, planet and ring gears. Clutches and bands lock different members to make each ratio.', note='Internal arrangement and tooth counts are simplified.', seats={0: [tuple(cr(a, .0245, -.352)) for a in (60, 240)]})
+# end case: the round housing of the overdrive's brake over the crankshaft, and a flat lobe over the counter shaft
+lobe = [(94, -12), (108, -14), (116, -34), (134, -46), (145, -62), (143, -86), (149, -114), (144, -136), (132, -152), (110, -158), (28, -160), (8, -148), (-12, -146), (-22, -128), (-30, -114), (-48, -110), (-64, -92), (-62, -70), (-50, -40), (60, 0)]
+ec = jn(pl(END, 359, 370.5, 2.), sy(CK, 360, 409, 87, 85.5, 4.), sy(CK, 405, 431, 84, 57, 2.), slug([(0, 425), (57, 425), (56, 430.5), (40, 434.5), (20, 437), (0, 438)]), pl(lobe, 360, 385, 5.), k=6.)
+ec = jn(ec, [sy(p, 360, h, 9.6) for p, h in zip(EB, EH)], [sy(p, 380, 386, 10.5) for p in LM], sy((-64, -40), 360, 404, 7.), k=4.)
+ec = jn(ec, sy(CK, 434, 441, 21, e=2.), [sr(cr(a, 22, 437), cr(a, 47, 433), 3.) for a in (120, 98, 73, 167, 190, 208, 262, 285)], [sr(cr(a, 20, 437), cr(a, 84, 407), 3.4) for a in (62, 144, 226)], sr(cr(8, 22, 437), cr(20, 84, 407), 3.4), k=4.)      # ribs round the hub
+ec = jn(ec, sr((24, 4, 434), (74, -33, 401), 6.), sr((74, -33, 401), (92, -44, 382), 6.), sr((92, -44, 382), (116, -58, 380), 6.), sr((30, -20, 432), (-38, -86, 384), 6.), sr((6, -78, 387), (70, -68, 383), 4.5), sr((70, -68, 382), (140, -58, 381), 4.5), sr((20, -80, 386), (26, -128, 384), 4.), sr((44, -118, 384), (96, -72, 385), 4.5), sr((140, -64, 384), (140, -108, 384), 4.), k=4.)      # ... and the lattice of the lobe
+pock = [[(28, -86), (78, -78), (34, -112)], [(92, -72), (133, -65), (132, -104)], [(48, -122), (78, -92), (120, -112), (72, -152)], [(-28, -100), (12, -88), (18, -124), (6, -138), (-14, -122)]]
+ec = cut(ec, [pl(q, 378, 394, 2., -3.) for q in pock], k=.003)
+ec = thin(cast(ec, .0021, .0003), 11000).trim_by_plane([0, -1, 0], .359)
+ec -= U(turned([(0, 350), (80.5, 350), (80.5, 403), (76, 405), (56, 426), (26, 429), (26, 433), (0, 433)], n=80), turned([(0, 350), (63.8, 350), (63.8, 370), (26, 371), (26, 373), (0, 373)], KS, 48), [cy(p, 350, 420, 3.4, n=14) for p in EB], [cy(p, h, 430, 9.0, n=20) + (cy(p, h, 430, 11.4, n=20) - cy(CK, 350, 440, 87.4, n=72)) for p, h in zip(EB, EH)], [cy(p, 384.5, 415, 13., n=28) for p in LM], [cy(p, 374, 390, 4.2, n=14) for p in LM])
+T('trans_end_case', 'Overdrive end case', [(ec.simplify(5e-5), 'alu_rough')], (0, -1.18, 0), fn='Closes the driver’s end of the gearbox. The overdrive’s brake sits in it, and its lobe covers the counter shaft’s gear.',
+  note='Toyota calls it the O/D case. Outline, twelve bolts, ribs and the lattice of the lobe are scaled from the view of the driver’s end (40-20), good to about 4 mm. Six bolts of 61 mm, two of 38 and four of 23, 25 N·m each. It reaches 438 mm behind the engine (section, 40-1, and the side view on 40-20), good to 8 mm. The depth of the lobe is by eye. Three bosses in its lattice carry no bolt in the picture; here they hold the left mount.', seats={0: [Q(*p, h) for p, h in zip(EB, EH)]})
 
-# clutch packs: steels keyed to the drum, lined plates keyed to the hub, held by a snap ring
-tabs = lambda r0, r1, n, f: CS([[(r * math.cos(2 * math.pi * (i + q) / n), r * math.sin(2 * math.pi * (i + q) / n)) for i in range(n) for r, q in ((r0, 0), (r1, .06), (r1, f - .06), (r0, f))]]).translate(CK)
-steels, lined, drums = [], [], []
-for y in (-.2140, -.2840):
-    for i in range(3):
-        steels.append(ext(tabs(.0885, .0925, 12, .5) - disc(.0620, CK), y + .0010 + i * .0054, y + .0032 + i * .0054, 'xz'))
-        lined.append(ext(disc(.0875, CK, 28) - tabs(.0560, .0595, 12, .5), y + .0034 + i * .0054, y + .0062 + i * .0054, 'xz'))
-    drums.append(ext(disc(.0970, CK, 36) - tabs(.0895, .0935, 12, .56), y - .0010, y + .0290, 'xz') + ext(disc(.0970, CK, 36) - disc(.0127, CK), y + .0250, y + .0290, 'xz') + ext(disc(.0700, CK, 32) - disc(.0400, CK), y + .0250, y + .0310, 'xz') - U([yc(cr(a, .0830, 0)[[0, 2]], y, y + .04, .0050, n=8) for a in range(0, 360, 60)]) - U([box(cr(a, .0950, y + .0100), (.0120, .0160, .0160), rot('y', -a)) for a in range(11, 371, 60)]))
-    drums.append(ext(tabs(.0548, .0580, 12, .44) - disc(.0500, CK, 32), y - .0005, y + .0255, 'xz') + U([yc(cr(a, .0400, 0)[[0, 2]], y + .0080, y + .0255, .0050, n=6) for a in range(0, 360, 60)]))
-    steels.append(ext(disc(.0930, CK, 32) - disc(.0880, CK, 32) - CS.square((.006, .02), True).translate((XC, ZC + .0905)), y - .0006, y + .0009, 'xz'))
-T('clutches', 'Clutch packs', [(U(lined), 'friction'), (U(steels), 'steel'), (U(drums), 'dark_steel')], (0, -.86, .0), fn='Stacks of friction plates squeezed by fluid pressure to select a gear.', note='Two packs stand for the clutches and brakes of the real gearbox.', seats={0: [tuple(cr(a, .0740, -.2830)) for a in (30, 150, 270)]})
+# differential carrier: the rear half of the differential's housing
+dc = jn(sy(DF, 4, 26, 45, 50), slug(DSH, DF, 3.), sy(DF, 121, 183, 110, e=8.), sy(DF, 178, 212, 60), k=7.)
+dc = jn(dc, px(CARR, 197.5, 208, 1.5), pl(MM(rh), 2.5, 14, 1.5), pl(MM(lh), 203, 216.5, 1.5), k=5.)
+dc = jn(dc, sy((279, -54), 4, 34, 10.5), [sc((198, z, d), (197.5 + h, z, d), 10.8) for (d, z), h in zip(CB, CH)], [sbox(Q(283, z, 14), (.032, .028, .0255), .002) for z in (-19.6, -81.4)], sbox(Q(272, -50, 14), (.016, .014, .050), .002), k=4.)
+dc = jn(dc, [px([(d0, z - 1.8), (d0, z + 1.8), (d1, z + 1.8), (d1, z - 1.8)], 200, x, 1.2) for z, x, d0, d1 in ((2, 292, 176, 210), (-10, 299, 176, 211), (-22, 303, 176, 211), (-34, 304, 176, 211), (-72, 301, 176, 211), (-88, 295, 176, 211), (-104, 285, 176, 206), (-118, 270, 176, 203))],      # cooling ribs, 40-5 and 40-20
+        [px([(26, z - 2.4), (26, z + 2.4), (124, z + 2.4), (124, z - 2.4)], 215, x, 1.5) for z, x in ((-27.5, 286), (-79, 283))], sr((262, -4, 90), (284, -20, 24), 4.), sr((282, -30, 90), (286, -66, 30), 4.), sr((276, -92, 118), (284, -88, 26), 4.), sr((214, 58, 122), (232, 22, 36), 4.), k=4.)
+dc = jn(dc, sc((255, -98, 104), (283, -98, 104), 14.), sc((225, -144, 153), (268, -144, 153), 14.), sc((262, 22, 100), (274, 60, 92), 14.), sy((288, -64), 170, 208, 12.5), sc((230, 40, 153), (232, 74, 153), 9.), [sc((180 + s, 60, d), (180 + s, 88, d), 7.) for s, d in ((26, 171),)], k=5.)      # bosses of the plugs, of the speed sensor and of the breather
+dc = thin(cast(dc, .0021, .0003), 11000).trim_by_plane([1, 0, 0], .1975)
+dc -= U(diff_in, [cl((190, z, d), (290, z, d), 4.6, n=14) for d, z in CB], [cl((197.5 + h, z, d), (330, z, d), 9.6, n=20) for (d, z), h in zip(CB, CH)], [box(Q(329, z, 14), (.060, .040, .040)) for z in (-19.6, -81.4)], [cl((x - 26, z, d), (x + 5, z, d), 5.2, n=16) for x, z, d in RL], [cy(p, -2, 22, 3.4, n=12) for p in RB if p[0] > 200], [cy(p, 198, 220, 3.4, n=12) for p in LB if p[0] > 200], cl((262, 22, 100), (280, 79, 88), 8., n=20))
+dc -= U(cy(DF, -20, 4, 85, n=24), cy(DF, 215, 240, 85, n=24))
+hexplug = lambda p, q, r=11.: U(cyl(Q(*p), Q(*p) + V(*q) * .0055, r * .001 * 1.18, n=28), cyl(Q(*p) + V(*q) * .005, Q(*p) + V(*q) * .012, r * .001, n=6))
+sens = [Q(274, 60, 92), aim(Q(274, 60, 92) - Q(262, 22, 100))[:, 2]]
+T('diff_carrier', 'Differential carrier', [(dc.simplify(5e-5), 'alu_rough'), (U(hexplug((283, -98, 104), (1, 0, 0)), hexplug((268, -144, 153), (1, 0, 0)), hexplug((288, -64, 208), (0, -1, 0)), hexplug((206, 88, 171), (0, 0, 1), 6.)), 'machined'), (U(cyl(sens[0] - sens[1] * .004, sens[0] + sens[1] * .018, .0085, n=22), cyl(sens[0], sens[0] + sens[1] * .004, .0130, n=22)), 'black')] + socket(sens[0] + sens[1] * .018, sens[1], (0, 1, 0), .016, .013, .018), (.62, -.16, -.12),
+  fn='The rear half of the differential’s housing. With it off, the differential lifts out to the rear.', note='Outline, ten bolts and both plugs in the back are scaled from Toyota’s square view (40-94), good to 1 mm; the joint is upright and runs through the shafts’ axis. Six bolts of 65 mm, two of 100 and two of 75, all 39 N·m. Ribs follow 40-5 and 40-20 by eye. The two square lugs with a hole each are drawn there; that they carry the bracket of the rear mount is judged from their place.', seats={0: [Q(197.5 + h, z, d) for (d, z), h in zip(CB, CH)]})
+PARTS['diff_carrier']['ways'] = [(1, 0, 0)]
 
-# counter shaft: driven gear, parking gear, final drive pinion, a tapered bearing at each end
-MF = math.dist(KS, DF) / 39                             # half module that puts the 18-tooth pinion and 60-tooth ring gear exactly in mesh
-kf = math.atan2(DZ_ - KZ, DX_ - KX)
-driven = cog(KS, -.352, -.332, RV, NV, .013, -8 * ND / NV, mate(0, RD, ND, kd, RV)) - U([rev([(.022, 0), (.045, 0), (.043, .006), (.024, .006)], (KX, y, KZ), (0, d, 0), 20) for y, d in ((-.3521, 1), (-.3319, -1))]) - U([yc(cr(a, .0335, 0, KS)[[0, 2]], -.36, -.32, .0060, n=12) for a in range(0, 360, 60)])
-park = ext(CS([[(KX + r * math.cos(a), KZ + r * math.sin(a)) for i in range(16) for r, q in ((.0360, .04), (.0450, .14), (.0450, .56), (.0360, .66)) for a in (2 * math.pi * (i + q) / 16,)]]) - disc(.013, KS), -.3310, -.3210, 'xz')
-shaft = U(yc(KS, -.3535, -.1230, .0130, n=20), yc(KS, -.3325, -.2850, .0160, n=20), yc(KS, -.2905, -.1590, .0190, n=24), cog(KS, -.2900, -.2300, .0200, 18, 0), yc(KS, -.3545, -.3500, .0200, n=24), yc(KS, -.3330, -.3240, .0180, n=24))
-T('countershaft', 'Counter shaft', [(U(shaft, park), 'machined'), (U(driven, cog(KS, -.1580, -.1345, MF * 9, 18, 0, 14, 0)), 'machined'), (U(rollers(KS, -.1335, -.1225, .0125, .0212), rollers(KS, -.3060, -.2930, .0155, .0275)), 'steel')], (.24, -.62, -.05), fn='Carries drive from the gear sets back to the differential.', seats={0: [(KX, -.3545, KZ)]})
+# the two bearing retainers with the shafts' oil seals
+rr = ey(rh, -5.5, 4) + turned([(0, 10), (0, -5), (43, -5), (36.5, -9), (36.5, -16), (0, -16)], DF, 48) + turned([(0, 4), (37.9, 4), (37.9, 10), (0, 10)], DF, 48) - U(turned([(0, -30), (33.5, -30), (33.5, -14), (32, -13.8), (32, -4.5), (27, -4), (27, 20), (0, 20)], DF, 48), [cy(p, -20, 20, 3.4, n=14) for p in RB], box(Q(110.8, -46, -8), (.100, .024, .2)), box(Q(114.8, -76, -10), (.100, .021, .024)))      # flat side beside the bell
+seal = lambda d0, d1, q: turned([(q + .2, d0), (32, d0), (32, d1), (q + 1.2, d1), (q, (d0 + d1) / 2)], DF, 48)      # q: radius of the shaft it runs on
+T('diff_retainer_r', 'Differential bearing retainer, right', [(rr, 'alu_rough'), (seal(-13.6, -4.7, 20.), 'rubber')], (.10, .24, -.14), fn='Holds the right side bearing of the differential and carries the oil seal of the right driveshaft.', note='Five bolts with 19 N·m; their places are scaled from 40-14, good to 2 mm, and one of them is a stud (40-100). The shape follows the picture there; thickness by eye. The seal’s hole of 40 mm is read from the number sellers list for this van, 90311-40028: in Toyota’s seal numbers the digits after the dash usually give the shaft in mm.', seats={0: [Q(*p, -5.5) for p in RB]})
+rl = ey(lh, 215, 224) + turned([(0, 188), (49, 188), (49, 220), (0, 220)], DF, 56) + turned([(0, 222), (46, 222), (39, 227), (37, 234), (0, 234)], DF, 48) - U(turned([(0, 180), (42.2, 180), (42.2, 207), (36, 207), (30, 216), (30, 222.5), (32, 223), (32, 233), (33.5, 233.2), (33.5, 250), (0, 250)], DF, 48), [cy(p, 200, 240, 3.4, n=14) for p in LB])
+T('diff_retainer_l', 'Differential bearing retainer, left', [(rl, 'alu_rough'), (seal(223.2, 232.6, 25.), 'rubber')], (.10, -.62, -.14), fn='Holds the left side bearing of the differential and carries the oil seal of the left driveshaft. Shims behind the bearing on the other side set the preload.', note='Six bolts with 19 N·m (40-5). Their places and the plate are by eye from 40-20 and 40-99. The seal’s hole of 50 mm is read from the number sellers list for this van, 90311-50029: in Toyota’s seal numbers the digits after the dash usually give the shaft in mm.', seats={0: [Q(*p, 224) for p in LB]})
 
-# differential: ring gear bolted to a windowed case with the spider gears inside
-bev = lambda p, d, r, n, h: place(CS([[(q * math.cos(2 * math.pi * (i + f) / n), q * math.sin(2 * math.pi * (i + f) / n)) for i in range(n) for q, f in ((r * .84, -.36), (r, -.14), (r, .14), (r * .84, .36))]]).extrude(h, 0, 0, (.62, .62)), p, frame(d))
-dcs = rev([(0, .1125), (.0220, .1125), (.0220, .1200), (.0400, .1245), (.0680, .1245), (.0680, .1310), (.0540, .1310), (.0540, .1560), (.0500, .1800), (.0360, .2000), (.0280, .2130), (.0220, .2130), (.0220, .2270), (0, .2270)], (DX_, 0, DZ_), (0, -1, 0), 40)
-dcs -= U(rev([(0, .1320), (.0360, .1320), (.0440, .1450), (.0440, .1750), (.0330, .1920), (0, .1920)], (DX_, 0, DZ_), (0, -1, 0), 32), yc(DF, 0, -.3, .0165, n=20), rbox((DX_, -.1700, DZ_), (.0480, .0360, .1400), .012, 8))
-ring = cog(DF, -.1520, -.1310, MF * 30, 60, .0540, -14 * 21 / 23.5 * 18 / 60, mate(math.radians(14 * 6 / 23.5), MF * 9, 18, kf, MF * 30))      # the pinion starts 6 mm earlier
-spid = [bev((DX_, y, DZ_), (0, d, 0), .0330, 16, .0130) for y, d in ((-.1390, -1), (-.1850, 1))] + [bev((DX_ + s * .0380, -.1620, DZ_), (-s, 0, 0), .0225, 10, .0140) for s in (1, -1)]
-T('differential', 'Differential', [(U(ring), 'machined'), (dcs, 'iron'), (U(U(spid) - yc(DF, 0, -.3, .0155, n=16), cyl((DX_ - .0480, -.1620, DZ_), (DX_ + .0480, -.1620, DZ_), .0085, n=14)), 'machined'), (U(rollers(DF, -.1130, -.1010, .0215, .0365), rollers(DF, -.2280, -.2150, .0215, .0365)), 'steel')], (.42, -.16, -.12), fn='Splits torque between the front wheels and lets them turn at different speeds in a corner.', seats={0: [tuple(cr(a, .0600, -.1245, DF)) for a in (45, 135, 225, 315)]})
-
-
-# valve body: two cast halves on a separator plate, spool bores across it, solenoids at the converter end
-VX, VY = XC - .030, -.268
-halves = [[(-.075, -.100), (.030, -.100), (.036, -.088), (.075, -.088), (.075, .030), (.060, .046), (.060, .084), (-.052, .084), (-.058, .070), (-.075, .066)], [(-.079, -.103), (.074, -.103), (.079, -.092), (.079, .040), (.064, .056), (.064, .078), (-.079, .078)]]
-run = lambda *g, w=.0032: CS([list(orient(q).exterior.coords)[:-1] for q in (lambda u: u.geoms if hasattr(u, 'geoms') else [u])(unary_union([LineString(x).buffer(w, 2) for x in g]))]).translate((VX, VY))
-vseat = [(-.066, -.090), (-.020, -.090), (.026, -.090), (.066, -.076), (.066, -.020), (.066, .022), (.050, .074), (-.004, .074), (-.066, .014), (-.066, -.040)]
-bores = [(-.062, .0068), (-.036, .0074), (-.010, .0062), (.014, .0078), (.040, .0066)]
-low = ext(soft(CS([halves[0]]).translate((VX, VY)), .005, 10), .2920, .3060, 'xy') + U([cyl((VX - .071, VY + y, .2955), (VX + .071, VY + y, .2955), r, n=14) for y, r in bores], [cyl((VX + x, VY + y, .2895), (VX + x, VY + y, .300), .0072, .0085, 10) for x, y in vseat])
-low -= ext(run([(-.058, -.049), (.020, -.049), (.020, -.055)], [(.036, -.049), (.058, -.049)], [(-.050, -.023), (-.010, -.023)], [(.008, -.023), (.050, -.023)], [(-.056, .002), (-.030, .002)], [(-.014, .002), (.034, .002)], [(-.044, .027), (.044, .027)], [(-.040, .056), (.030, .056)], [(-.046, -.078), (-.046, -.091)], [(.004, -.078), (.004, -.088)]), .2900, .2985, 'xy') + U([cyl((VX + x, VY + y, .28), (VX + x, VY + y, .30), .0034, n=8) for x, y in vseat])
-upp = ext(soft(CS([halves[1]]).translate((VX, VY)), .005, 10), .3076, .3230, 'xy') - ext(run([(-.060, -.070), (-.020, -.070), (-.020, -.030), (.030, -.030)], [(.050, -.070), (.010, -.070), (.010, -.050)], [(-.060, -.020), (-.060, .050), (-.020, .050)], [(.050, -.010), (.050, .040), (.010, .040), (.010, .000), (-.030, .000)]), .3170, .33, 'xy')
-plugs = U([cyl((VX + s * .0705, VY + y, .2955), (VX + s * .0728, VY + y, .2955), r * .62, n=10) for y, r in bores for s in (-1, 1)], ext(soft(CS([halves[1]]).translate((VX, VY)), .004, 8), .3060, .3076, 'xy'), cyl((VX - .070, VY + .040, .2955), (VX - .0800, VY + .040, .2955), .0040, n=10), cyl((VX - .0765, VY + .040, .2955), (VX - .0785, VY + .040, .2955), .0056, n=10))
-sols = [V(VX - .048 + i * .030, VY + .082, .2975 + .004 * (i % 2)) for i in range(4)]
-sol = U([cyl(q, q + [0, .0250, 0], .0088, n=16) for q in sols], [box(q + [0, .0030, .0070], (.012, .003, .010)) for q in sols])
-caps_ = U([cyl(q + [0, .0245, 0], q + [0, .0285, 0], .0094, n=16) for q in sols], [box(q + [0, .0225, -.0090], (.0085, .0100, .0060)) for q in sols])
-wires = U([pipe([q + [0, .0180, -.0110], q + [.008, .010, -.0125], V(VX + .052, VY + .090, .2900 + .0012 * i), V(VX + .070, VY + .060 - .004 * i, .2905), V(VX + .0730, VY + .046 - .003 * i, .3000)], .0011, 4, 3) for i, q in enumerate(sols)])
-T('valve_body', 'Valve body', [(U(low, upp), 'alu'), (plugs, 'steel'), (sol, 'dark_steel'), (caps_, 'black'), (wires, 'loom')], (0, -.34, -.24), fn='Hydraulic brain. Solenoids steer fluid to the right clutch.', note='Passages are drawn after valve bodies of this type, not traced from this one.', seats={0: [(VX + x, VY + y, .2895) for x, y in vseat]})
-
-
-def tray(cs, levels, n=2):
+# ---- fluid pan, valve body ----------------------------------------------------------------------------------------
+def tray(cs, levels):
     """Pressed tray: the outline pulled in by a distance at each height, from the open edge down to the floor. levels = [(height, inset), ...]"""
     p = max((np.array(q) for q in cs.to_polygons()), key=len)
     t = np.roll(p, -1, 0) - np.roll(p, 1, 0)
@@ -277,34 +313,210 @@ def tray(cs, levels, n=2):
     return solid(v, np.vstack([f, top, cap[:, ::-1] + (len(levels) - 1) * k]))
 
 
-# oil pan: pressed steel, bolt flange all round, ribs in the floor, drain plug in the low corner
-prim = soft(grow2(CS([rail]), .0005), .012, 8)
-inn = grow2(prim, -.0150, 8)
-tray_ = lambda e, z: tray(inn, [(z, e), (.2800 + e, e), (.2785, e + .0010), (.2580 + e, .0040 + e), (.2550 + e, .0060 + e), (.2532 + e, .0100 + e)])
-tp = ext(prim, .2812, .2828, 'xy') + tray_(0, .2828) - tray_(.0016, .2840)
-tp += U([rbox((XC - .030 + x, y, .2532), (.0075, L, .0040), .0018, 6) for x, y, L in ((-.058, -.262, .190), (-.029, -.262, .190), (0, -.262, .190), (.029, -.285, .130))])
-pseat = [(-.1165, -.379), (-.055, -.379), (.004, -.379), (.0565, -.379), (.0565, -.308), (.0565, -.240), (.0380, -.2030), (.0155, -.1415), (-.052, -.1415), (-.1165, -.1415), (-.1165, -.222), (-.1165, -.302)]
-tp -= U([cyl((XC + x, y, .27), (XC + x, y, .29), .0034, n=10) for x, y in pseat])
-dp = (XC + .0330, -.3520)
-T('trans_pan', 'Transmission fluid pan', [(tp, 'dark_steel'), (ext(prim - grow2(prim, -.0125, 8), .2828, .2842, 'xy') - U([cyl((XC + x, y, .27), (XC + x, y, .29), .0034, n=8) for x, y in pseat]), 'friction'), (U(turn([(0, 0), (.0110, 0), (.0110, .0030), (0, .0030)], (*dp, .2535), (0, 0, -1), 20), cyl((*dp, .2510), (*dp, .2450), .0092, n=6)), 'steel'), (U([cyl((XC + x, y, .2540), (XC + x, y, .2620), .0100, n=16) for x, y in ((-.080, -.170), (-.080, -.350))]), 'iron')], (0, -.34, -.36), fn='Drains and refills at fluid service.', seats={0: [(XC + x, y, .2812) for x, y in pseat]})
+# steel pan: flange with 17 bolts, a floor 26 mm down with ten pressed ribs, and a sump that is raised round the drain plug (40-22, C51630)
+prim = soft(csz(PAN), .012, 8)
+inn = soft(grow2(csz([(-91, 328), (147, 328), (163, 317), (162, 276), (138, 208), (133, 82), (121, 66), (93, 63), (-129, 59), (-157, 80), (-160, 165), (-141, 222), (-112, 293)]), .0010, 8), .008, 8)
+zp = lambda z: (ZP + z) * .001
+tray_ = lambda e, z: tray(inn, [(z, e), (zp(-3) + e, e), (zp(-5), e + .0010), (zp(-21) + e, .0040 + e), (zp(-24) + e, .0062 + e), (zp(-25.8) + e, .0105 + e)])
+tp = ez(prim, ZP - 2.4, ZP - .8) + tray_(0, zp(-.8)) - tray_(.0016, zp(1))
+sump = csz([(21, 50), (28, 109), (36, 116), (64, 116), (71, 110), (93, 50)], 6.) ^ grow2(inn, -.0062)
+tp = tp - ez(sump, ZP - 40, ZP - 20) + ez(sump, ZP - 20, ZP - 18.4)
+tp += ez(sump, ZP - 25.6, ZP - 18.4) - ez(grow2(sump, -.0016), ZP - 30, ZP - 10) - ez(csz([(0, 0), (100, 0), (100, 64), (0, 64)]), ZP - 40, ZP)
+RIBS = [((-92, 305), (-60, 306)), ((-114, 258), (-74, 260)), ((-138, 203), (-88, 205)), ((-77, 78), (-20, 79)), ((47, 287), (142, 290)), ((46, 253), (138, 256)), ((76, 210), (123, 212)), ((79, 174), (124, 176)), ((80, 147), (120, 149)), ((91, 122), (118, 123))]
+tp += U([M.batch_hull([ball(Q(x, ZP - 25., d), .0034, 8) for x, d in q]) for q in RIBS])
+hol = [cl((x, ZP - 5, d), (x, ZP + 5, d), 3.4, n=12) for x, d in PB]
+tp -= U(hol, cl((53, ZP - 30, 94), (53, ZP - 10, 94), 6., n=20))
+gask = ez(prim - grow2(prim, -.0135, 8), ZP - .8, ZP) - U(hol)
+drain = U(cl((53, ZP - 18, 94), (53, ZP - 22, 94), 11., n=28), cl((53, ZP - 21, 94), (53, ZP - 28, 94), 8.2, n=6), cl((53, ZP - 20, 94), (53, ZP - 8, 94), 5.9, n=20))
+mags = U([cl((x, ZP - 23.4, d), (x, ZP - 17, d), 9.5, n=20) for x, d in ((-92, 130), (-60, 285), (60, 200))])
+T('trans_pan', 'Transmission fluid pan', [(tp, 'dark_steel'), (gask, 'friction'), (drain, 'steel'), (mags, 'iron')], (0, -.34, -.36), fn='Closes the gearbox from below. The fluid drains here.', note='Outline, 17 bolts, ribs and the raised place round the drain plug are scaled from Toyota’s square view from below (40-22), good to 2 mm. 4.9 N·m for the bolts. Three magnets (40-22), placed by eye. The depth, 26 mm, comes from 40-14.', seats={0: [Q(x, ZP - 2.4, d) for x, d in PB]})
+PARTS['trans_pan']['ways'] = [(0, 0, -1)]
+
+# valve body: two cast halves on a separator plate, spool bores across it, solenoids at the converter end, and the strainer below
+VX, VY, VS = -.014, -.216, np.array([[1.05, 0, 0], [0, .95, 0]])
+halves = [[(-.075, -.100), (.030, -.100), (.036, -.088), (.075, -.088), (.075, .030), (.060, .046), (.060, .084), (-.052, .084), (-.058, .070), (-.075, .066)], [(-.079, -.103), (.074, -.103), (.079, -.092), (.079, .040), (.064, .056), (.064, .078), (-.079, .078)]]
+on_v = lambda cs: cs.transform(VS).translate((VX, VY))
+pv = lambda x, y, z: V(VX + 1.05 * x, VY + .95 * y, z - .4895)
+run = lambda *g, w=.0032: on_v(CS([list(orient(q).exterior.coords)[:-1] for q in (lambda u: u.geoms if hasattr(u, 'geoms') else [u])(unary_union([LineString(x).buffer(w, 2) for x in g]))]))
+vz = lambda cs, a, b: ext(cs, a - .4895, b - .4895, 'xy')
+vseat = [(-.066, -.090), (-.020, -.090), (.026, -.090), (.066, -.076), (.066, -.020), (.066, .022), (.050, .074), (-.004, .074), (-.066, .014), (-.066, -.040)]
+bores = [(-.062, .0068), (-.036, .0074), (-.010, .0062), (.014, .0078), (.040, .0066)]
+low = vz(soft(on_v(CS([halves[0]])), .005, 10), .3115, .3270) + U([cyl(pv(-.071, y, .3150), pv(.071, y, .3150), r, n=14) for y, r in bores], [cyl(pv(x, y, .3085), pv(x, y, .319), .0072, .0085, 10) for x, y in vseat])
+low -= vz(run([(-.058, -.049), (.020, -.049), (.020, -.055)], [(.036, -.049), (.058, -.049)], [(-.050, -.023), (-.010, -.023)], [(.008, -.023), (.050, -.023)], [(-.056, .002), (-.030, .002)], [(-.014, .002), (.034, .002)], [(-.044, .027), (.044, .027)], [(-.040, .056), (.030, .056)], [(-.046, -.078), (-.046, -.091)], [(.004, -.078), (.004, -.088)]), .3090, .3175) + U([cyl(pv(x, y, .30), pv(x, y, .32), .0034, n=8) for x, y in vseat])
+upp = vz(soft(on_v(CS([halves[1]])), .005, 10), .3286, .3480) - vz(run([(-.060, -.070), (-.020, -.070), (-.020, -.030), (.030, -.030)], [(.050, -.070), (.010, -.070), (.010, -.050)], [(-.060, -.020), (-.060, .050), (-.020, .050)], [(.050, -.010), (.050, .040), (.010, .040), (.010, .000), (-.030, .000)]), .342, .36)
+plugs = U([cyl(pv(s * .0705, y, .3150), pv(s * .0728, y, .3150), r * .62, n=10) for y, r in bores for s in (-1, 1)], vz(soft(on_v(CS([halves[1]])), .004, 8), .3270, .3286))
+sols = [pv(-.048 + i * .030, .082, .3165 + .004 * (i % 2)) for i in range(4)]
+sol = U([cyl(q, q + [0, .0250, 0], .0088, n=16) for q in sols], [box(q + [0, .0030, .0070], (.012, .003, .010)) for q in sols])
+caps_ = U([cyl(q + [0, .0245, 0], q + [0, .0285, 0], .0094, n=16) for q in sols], [box(q + [0, .0225, -.0090], (.0085, .0100, .0060)) for q in sols])
+wires = U([pipe([q + [0, .0180, -.0110], q + [.008, .010, -.0125], pv(.052, .090, .3090 + .0012 * i), pv(.070, .060 - .004 * i, .3095), pv(.0730, .046 - .003 * i, .3190)], .0011, 4, 3) for i, q in enumerate(sols)])
+STR = soft(csz([(-96, 168), (-10, 168), (6, 190), (6, 262), (-16, 280), (-84, 280), (-100, 258)]), .010, 8)
+strainer = U(ez(STR, ZP - 7, ZP - 5), ez(grow2(STR, -.004), ZP - 14, ZP - 6), ez(grow2(STR, -.016), ZP - 19, ZP - 13)) - ez(grow2(STR, -.030), ZP - 25, ZP - 17.4)
+T('valve_body', 'Valve body', [(U(low, upp), 'alu'), (U(plugs, strainer), 'steel'), (sol, 'dark_steel'), (caps_, 'black'), (wires, 'loom')], (0, -.34, -.24), fn='Hydraulic brain. Solenoids steer fluid to the right clutch. The flat strainer below it cleans the fluid.', note='Passages are drawn after valve bodies of this type, not traced from this one. The strainer’s place follows 40-4 by eye.', seats={0: [tuple(pv(x, y, .3085)) for x, y in vseat]})
+PARTS['valve_body']['ways'] = [(0, 0, -1)]
+
+# ---- inside, from the section (40-1, D07436) ------------------------------------------------------------------------
+# torque converter: two pressed shells welded at the rim, six drive lugs in front, pump drive hub behind. The lugs touch the pads of the bench's flex plate
+turnc = [60 * i - math.degrees(GL) for i in range(6)]                                  # where those pads stand with cylinder 1 at the top
+lugs = [cr(a, 114.3, 20) for a in turnc]
+tcv = turned([(0, 16.5), (15, 16.5), (16, 17.5), (17, 33), (55, 35), (60, 38), (111, 38), (121, 41), (127, 49), (128, 58), (128, 63), (129.6, 64.2), (129.6, 66.8), (127, 68), (126, 75), (120, 84), (108, 91), (90, 94.5), (70, 95), (52, 92), (38, 91.5), (30, 95), (19.03, 97), (19.03, 128.6), (18, 129.6), (0, 129.6)], n=80)
+tcv += U([M.batch_hull([sy_, bx_]) for sy_, bx_ in ((cy(p, 20, 26, 10.5, n=20), box(Q(*cr(a, 107, 40)), (.016, .006, .028), rot('y', -a))) for p, a in zip(lugs, turnc))]) - U([cy(p, 15, 33, 4.2, n=14) for p in lugs])
+tcv += U([box(Q(*cr(a, 128.6, 52)), (.0032, .016, .018), rot('y', -a)) for a in (69, 77, 249)])                                    # balance weights
+tcv -= U(cy(CK, 60, 140, 16.6, n=32), [box(Q(*cr(a, 18, 127)), (.012, .0076, .0085), rot('y', -a)) for a in (0, 180)])            # two slots drive the pump
+T('torque_converter', 'Torque converter', [(tcv, 'steel'), (turned([(19.05, 99), (19.6, 99), (19.6, 122), (19.05, 122)], n=40), 'machined')], (0, .62, 0), tag=dict(anim='crank', c=[0, 0, 0]), fn='A fluid coupling. It lets the engine idle while the van stands still and multiplies torque from rest.',
+  note='Its six lugs stand on the pads of the flex plate, on the 9.0 inch circle that sellers list. Toyota gives 41 N·m for the bolts and puts a green one in first (RM915E 14-170). Hub 38 mm wide and 109.6 mm from the lugs to its end. Depth and shape of the shells by eye.', seats={0: [Q(*p) for p in lugs]})
+PARTS['torque_converter']['ways'] = [(0, 1, 0)]
+
+# fluid pump: cast body with an oil seal in front, cover with the fixed shaft for the converter's stator behind
+PUMP = [(32, 87), (-63, 74), (95, 15), (-92, -15), (80, -45), (15, -90), (-31, -89)]
+pb = turned([(20, 113), (34, 113), (36, 115), (36, 118), (104, 118), (106.8, 119.5), (106.8, 130.6), (77.4, 130.6), (77.4, 145), (72, 146.5), (37, 146.5), (37, 160), (22, 160), (22, 125), (20, 125)], n=80)
+pb += U([cy(p, 116.5, 119, 8.6, n=18) for p in PUMP], [cl(cr(a, 34, 119), cr(a, 100, 119), 2.4, n=8) for a in range(9, 360, 45)])
+pb -= U([cy(p, 112, 118, 7.4, n=18) for p in PUMP], [cy(p, 112, 134, 3.3, n=12) for p in PUMP], turned([(105, 123.5), (108, 123.5), (108, 127.5), (105, 127.5)], n=64), [turned([(35.2, d), (38, d), (38, d + 2.2), (35.2, d + 2.2)], n=48) for d in (149, 154)], turned([(75.6, 134), (78, 134), (78, 137), (75.6, 137)], n=64))
+oring = turned([(104.9, 123.7), (107.15, 123.7), (107.15, 127.3), (104.9, 127.3)], n=64)
+pumpseal = turned([(19.7, 114), (31, 113), (31, 108.6), (24, 108.6), (19.7, 111)], n=48)
+stator = turned([(11.5, 74), (15.6, 74), (15.6, 131), (21.8, 131), (21.8, 176), (11.5, 176)], n=36) ^ (cog(CK, 73, 96, 15.0, 24, 0) + cy(CK, 96, 180, 23, n=32))
+rings_ = U([turned([(35.4, d + .2), (37.3, d + .2), (37.3, d + 2), (35.4, d + 2)], n=48) for d in (149, 154)])
+T('trans_pump', 'Transmission oil pump', [(pb, 'alu_rough'), (U(stator, rings_), 'machined'), (U(oring, pumpseal), 'rubber')], (0, .42, 0), fn='Driven by the converter’s hub. It feeds the clutches, the brakes and the converter with fluid under pressure.', note='Seven bolts with 22 N·m; their places and the seal are scaled from Toyota’s view into the bell (40-14, D27652), the depth from the section (40-1). Ribs by eye.', seats={0: [Q(*p, 118) for p in PUMP]})
+PARTS['trans_pump']['ways'] = [(0, 1, 0)]
+
+# clutch plates: steels keyed to a drum or to the case, lined plates keyed to a hub, in turn, then a thick end plate and a snap ring
+tabs = lambda r0, r1, n, f: CS([[(r * .001 * math.cos(2 * math.pi * (i + q) / n), r * .001 * math.sin(2 * math.pi * (i + q) / n)) for i in range(n) for r, q in ((r0, 0), (r1, .06), (r1, f - .06), (r0, f))]])
+ring_ = lambda ro, ri, d0, d1: ey(disc(ro * .001, n=48) - disc(ri * .001, n=40), d0, d1)
+steels, lined, drums, spr = [], [], [], []
+
+
+def pack(n, d, ro, ri, t=2., f=1.9, end=4., back=1, nt=18):
+    """n lined plates from d on; ro: teeth of the steels, ri: teeth of the lined ones. back=-1 puts the end plate in front."""
+    ks = 0
+    if back < 0:
+        steels.append(ey(tabs(ro - 3, ro, nt, .5) - disc((ri + 4) * .001, n=40), d, d + end)); d += end + .15
+    for i in range(n):
+        if back > 0 or i:
+            steels.append(ey(tabs(ro - 3, ro, nt, .5) - disc((ri + 4) * .001, n=40), d, d + t)); d += t + .15
+        lined.append(ey(disc((ro - 4) * .001, n=44) - tabs(ri, ri + 2.4, nt, .5), d, d + f)); d += f + .15
+    if back > 0:
+        steels.append(ey(tabs(ro - 3, ro, nt, .5) - disc((ri + 4) * .001, n=40), d, d + end)); d += end
+    else:
+        steels.append(ey(tabs(ro - 3, ro, nt, .5) - disc((ri + 4) * .001, n=40), d, d + t)); d += t
+    return d
+
+
+hole8 = lambda r, d0, d1, w, k=8: [cy(cr(360 / k * i, r, 0)[:2], d0, d1, w, n=12) for i in range(k)]
+# direct clutch C2: drum behind the pump, with the band of the 2nd coast brake round it; forward clutch C1 behind it on the input shaft
+drums.append(turned([(38.5, 149.5), (69, 149.5), (71, 151), (71, 187), (67, 187), (67, 156), (44, 156), (44, 162), (38.5, 162)], n=60) - U([ey(tabs(66, 68.6, 18, .54), 164, 190)], hole8(55, 145, 160, 4.)))
+steels.append(turned([(45, 157), (65.5, 157), (65.5, 161), (47, 161), (47, 163.5), (45, 163.5)], n=48))                               # its piston
+e_ = pack(3, 163.8, 68.4, 50, nt=18, end=3.6)
+spr.append(ring_(68.6, 64, e_ + .2, e_ + 1.8) - box(Q(66, 0, e_ + 1), (.016, .01, .010)))
+drums.append(turned([(43, 178), (48, 178), (49.6, 176), (49.6, 164), (47.8, 164), (47.8, 176), (43, 176)], n=44) + ey(tabs(47, 49.8, 18, .44) - disc(.0470, n=36), 164, 179.5) + turned([(23, 176), (47.6, 176), (47.6, 179.5), (23, 179.5)], n=44))
+band = turned([(71.6, 155), (72.8, 155), (72.8, 187), (71.6, 187)], n=60) - box(Q(-52, -52, 171), (.006, .05, .040), rot('y', 45))
+gap = [U(box(Q(*cr(225 + s * 4.2, 74.4, 171)), (.0045, .024, .0052), rot('y', -225 - s * 4.2))) for s in (-1, 1)]
+strap_ = U(turned([(72.8, 155), (74.6, 155), (74.6, 187), (72.8, 187)], n=60) - box(Q(-52, -52, 171), (.006, .05, .040), rot('y', 45)), gap)
+drums.append(turned([(12.5, 190), (30, 190), (31, 189), (60.5, 189), (62, 190.5), (62, 216), (58.6, 216), (58.6, 194), (33, 194), (33, 199), (12.5, 199)], n=56) - U([ey(tabs(57.6, 60, 18, .54), 200, 220)], hole8(46, 185, 196, 3.6)))
+steels.append(turned([(34, 194.6), (57.4, 194.6), (57.4, 198.4), (34, 198.4)], n=44))
+e_ = pack(3, 199.4, 59.8, 43, nt=18, end=3.2)
+spr.append(ring_(60., 56, e_ + .15, e_ + 1.5) - box(Q(58, 0, e_ + 1), (.016, .01, .010)))
+drums.append(ey(tabs(40.6, 42.8, 18, .44) - disc(.0402, n=36), 199.5, 213))
+# second brake B2 and first and reverse brake B3 with their pistons, keyed to the case; the one-way clutches F1 and F2 beside them
+steels.append(turned([(52, 228), (76.8, 228), (76.8, 236), (74, 236), (74, 232), (60, 232), (60, 240.5), (56, 240.5), (56, 232), (52, 232)], n=56))
+e_ = pack(3, 241.8, 77.4, 56.3, nt=20, end=3.6)
+spr.append(ring_(77.6, 73, e_ + .15, e_ + 1.9) - box(Q(75, 0, e_ + 1), (.016, .01, .010)))
+f_web = turned([(28.5, 248), (53, 248), (53, 244), (55, 244), (55, 262), (53, 262), (53, 251.5), (28.5, 251.5)], n=52) + ey(tabs(54.6, 56, 20, .44) - disc(.0540, n=40), 242, 262)      # these four come out with the gear sets
+f_rol = [rollers(CK, 252, 262, 17, 28, 14), rollers(CK, 263.5, 275.5, 48.5, 56, 20)]
+drums.append(ey(tabs(74.4, 77.4, 20, .5) - disc(.0564, n=44), 264, 275))
+e_ = pack(6, 281.2, 77.4, 56.3, t=1.6, f=1.6, end=3.4, nt=20, back=-1)
+spr.append(ring_(77.6, 73, 279.4, 281) - box(Q(75, 0, 280), (.016, .01, .010)))
+b3p = turned([(42, 306), (76.8, 306), (76.8, 315.5), (42, 315.5)], n=56) - turned([(48, 311), (72, 311), (72, 320), (48, 320)], n=44)
+T('clutches', 'Clutches and brakes', [(U(lined, band), 'friction'), (U(steels, spr), 'steel'), (U(drums, strap_), 'dark_steel')], (0, .24, 0), fn='Stacks of friction plates and a band, squeezed by fluid pressure. Each gear holds or joins other members of the gear sets.',
+  note='Order and places follow the section (40-1): direct clutch with the band of the 2nd coast brake round it, forward clutch, second brake with three lined plates, first and reverse brake with six. Diameters come from the same section, whose scale is good to about 7 percent. Pistons and drums are simplified.', seats={0: [Q(*cr(90, r, d)) for r, d in ((66.3, 177), (58, 213), (75.3, 256))]})
+PARTS['clutches']['ways'] = [(0, 1, 0)]
+
+
+def planets(d0, d1, zs, zr, zp, rr_, w, n=3, bore=11., tw=0.):
+    """One planetary set between d0 and d1: sun, planets and ring that mesh. Returns (sun and ring, planets, carrier)."""
+    rs, rp = rr_ * zs / zr, rr_ * zp / zr
+    th = [2 * math.pi * round(i * (zs + zr) / n) / (zs + zr) for i in range(n)]
+    ph = [mate(0, rs, zs, t, rp) for t in th]
+    ri = ring_(rr_ + w, rr_ - 4, d0, d1) - cog(CK, d0 - 2, d1 + 2, rr_, zr, phase=th[0] + (ph[0] - th[0]) * rp / rr_, inner=True)
+    su = cog(CK, d0 + .6, d1 - .6, rs, zs, bore)
+    ct = [cr(math.degrees(t), rs + rp, 0)[:2] for t in th]
+    pw = [cog(c, d0 + 1.4, d1 - 1.4, rp, zp, rp * .42, phase=p) for c, p in zip(ct, ph)]
+    web = fillet(merge(disc((rs + 3.5) * .001, n=32), [ear(mm(c), (0, 0), rp * .72 * .001, (rs + 3.5) * .001 * .9, 12) for c in ct]), .004, 6) - disc((rs + 1.6) * .001, n=28)
+    car = U([ey(web, a, b) for a, b in ((d0 - 1.6, d0 + 1.), (d1 - 1., d1 + 1.6))], [cy(c, d0 - 2.2, d1 + 2.2, rp * .40, n=12) for c in ct])
+    return U(su, ri), pw, car
+
+
+gs, pn, ca_ = [], [], []
+for a in ((219.5, 237.5, 39, 71, 16, 41.5, 5.), (271.5, 288.5, 37, 85, 24, 38.0, 5.)):
+    q = planets(*a); gs.append(q[0]); pn += q[1]; ca_.append(q[2])
+inp = U(turned([(3, 70), (10.2, 70), (10.2, 187), (12, 187), (12, 216), (3, 216)], n=24) ^ (cog(CK, 69, 84, 9.8, 22, 0) + cy(CK, 84, 230, 13, n=24)), turned([(3, 217), (10.6, 217), (10.6, 343.6), (3, 343.6)], n=24), turned([(12, 239.5), (15.8, 239.5), (15.8, 270.8), (12, 270.8)], n=28))
+hub1 = turned([(12.3, 213.8), (40, 213.8), (40, 216.6), (46.4, 216.6), (46.4, 219.6), (37.5, 219.6), (37.5, 217), (12.3, 217)], n=44)
+hub2 = turned([(12.3, 289.5), (40, 289.5), (43, 289.5), (43, 292), (12.3, 292)], n=44) + turned([(43.6, 252.4), (46.6, 252.4), (46.6, 262), (43.6, 262)], n=44)
+# counter drive gear on its two tapered bearings and a ball bearing, behind the wall at the driver's end
+RD, ND, NV = 62., 54, 52                                                               # its width across is the one size taken from the section unshrunk: only then does the gear below it fit inside the end cover's outline
+kd = math.atan2(KS[1], KS[0])
+drive = cog(CK, 336.5, 354.5, RD, ND, 28.5, 8) - U([turned([(33, d), (51, d), (49, d + s * 3.5), (35, d + s * 3.5)], n=32) for d, s in ((336.4, 1), (354.6, -1))]) + turned([(12.5, 300), (18.6, 300), (18.6, 358), (12.5, 358)], n=28)
+bears = U(rollers(CK, 324.5, 335, 19, 37.6, 16, 1.2), turned([(18.7, 336.5), (28.6, 336.5), (28.6, 354.5), (18.7, 354.5)], n=32) - turned([(20.5, 335), (26.5, 335), (26.5, 356), (20.5, 356)], n=28))
+T('planetary', 'Planetary gear sets', [(U(gs, inp, hub1, hub2), 'machined'), (U(pn, f_rol, b3p), 'steel'), (U(ca_, f_web), 'dark_steel')], (0, .04, 0), fn='Two sets on one shaft make first, second, third and reverse. Two one-way clutches between them hold a member in one direction only. The hollow shaft of the counter drive gear takes the turning force from them.',
+  note='Places follow the section (40-1). The piston of the first and reverse brake, behind the rear set, is drawn with them. Toyota’s book prints no tooth counts: these are chosen so that the gears mesh and give the ratios known for this gearbox, 2.81, 1.55 and 2.30 in reverse. Hubs and shafts are simplified.')
+
+# overdrive: a third planetary set with a clutch, a one-way clutch and a brake of its own, in the housing at the driver's end
+sl_ = [len(steels), len(lined), len(drums), len(spr)]
+o_g, o_p, o_c = planets(367, 384.5, 27, 75, 24, 44.6, 4.5, bore=10.5)
+odr = turned([(4, 344), (10.2, 344), (10.2, 425), (4, 425)], n=24)
+drums.append(turned([(49.6, 361), (53, 361), (61, 379), (63.2, 381), (63.2, 399), (60, 399), (60, 383), (58, 381), (49.6, 364)], n=56) + turned([(11, 399), (63.2, 399), (63.2, 402.4), (11, 402.4)], n=56) - U(ey(tabs(59.2, 61.4, 18, .54), 383, 397), hole8(36, 395, 405, 5.)))
+steels.append(turned([(30, 394.8), (58.4, 394.8), (58.4, 398.6), (30, 398.6)], n=44))
+e_ = pack(2, 384.6, 61.2, 47, t=1.7, f=1.7, end=2.6, nt=18)
+drums.append(ey(tabs(45, 46.8, 18, .44) - disc(.0446, n=36), 385, 394))
+e_ = pack(4, 377.6, 80, 64, t=1.8, f=1.8, end=3.2, nt=20)
+drums.append(ey(tabs(63., 63.9, 20, .44) - disc(.0630, n=48), 378, 395))
+steels.append(turned([(66, 360.5), (79.6, 360.5), (79.6, 366), (77.6, 368), (77.6, 377), (74, 377), (74, 369), (66, 366)], n=56))
+steels.append(rollers(CK, 404, 412, 14, 26, 12))
+spr.append(ring_(80.2, 76.5, e_ + .15, e_ + 1.7) - box(Q(78, 0, e_ + 1), (.016, .01, .010)))
+hubo = turned([(11, 412.6), (30, 412.6), (30, 425), (25.6, 425), (25.6, 416), (11, 416)], n=36)
+T('overdrive', 'Overdrive unit', [(U(lined[sl_[1]:]), 'friction'), (U(steels[sl_[0]:], spr[sl_[3]:], o_p), 'steel'), (U(drums[sl_[2]:], o_c), 'dark_steel'), (U(o_g, odr, hubo), 'machined')], (0, -.94, 0), fn='A third gear set that turns the counter drive gear faster than the engine in fourth gear. In the other gears its clutch locks it solid.',
+  note='Order after the section (40-1), D 359 to 425 mm behind the engine; diameters good to about 7 percent. Teeth are chosen to give the ratio known for this gearbox, 0.735. Drums are simplified.', seats={0: [Q(*cr(a, 78, 395)) for a in (90,)]})
+del steels[sl_[0]:], lined[sl_[1]:], drums[sl_[2]:], spr[sl_[3]:]
+
+# counter shaft: driven gear at the driver's end, parking gear, pinion of the final drive toward the engine, a bearing at each end
+NG, NR = 61, 15
+RQ, RG = (math.dist(KS, DF) * n / (NR + NG) for n in (NR, NG))
+RV = math.dist(CK, KS) - RD
+kf = math.atan2(DF[1] - KS[1], DF[0] - KS[0])
+driven = cog(KS, 336.5, 354.5, RV, NV, 19, -8 * ND / NV, mate(0, RD, ND, kd, RV)) - U([turned([(26, d), (56, d), (54, d + s * 5), (28, d + s * 5)], KS, 32) for d, s in ((336.4, 1), (354.6, -1))]) - U([cy(cr(a, 41, 0, KS)[:2], 330, 360, 6.5, n=12) for a in range(0, 360, 60)])
+park = ey(CS([[(KS[0] * .001 + r * .001 * math.cos(a), KS[1] * .001 + r * .001 * math.sin(a)) for i in range(16) for r, q in ((30, .04), (37, .14), (37, .56), (30, .66)) for a in (2 * math.pi * (i + q) / 16,)]]) - disc(.0185, mm(KS), 28), 312, 321)
+shaft = turned([(0, 127), (12.5, 127), (12.5, 135), (17, 135), (17, 142), (19, 143), (18, 178), (17.4, 300), (19, 302), (19, 357), (14, 357), (14, 365), (13, 366), (0, 366)], KS, 28)
+nut_ = cy(KS, 357.2, 365, 21, n=12)
+T('countershaft', 'Counter shaft and counter gears', [(U(shaft, park, cog(KS, 143, 172, RQ, NR, 16, 18, 0)), 'machined'), (U(driven, drive), 'machined'), (U(bears, rollers(KS, 134, 142, 12.4, 29.6, 14, .8), rollers(KS, 296, 310.5, 18.9, 38, 16, 1.2), nut_), 'steel')], (0, -.72, 0), fn='The counter drive gear on the crankshaft’s axis turns the driven gear on the shaft below it, whose pinion turns the differential.', note='The shaft’s axis stands 122 mm from the crankshaft and 126 mm from the differential; both come from Toyota’s square views (40-14, 40-20) and are good to 2 mm. The nut gets 280 N·m. Drive gear, driven gear and pinion have 54, 52 and 15 teeth, chosen to mesh; Toyota’s book prints no count.', seats={0: [Q(*KS, 365)]})
+
+# differential: ring gear bolted to a windowed case with the four bevel gears inside
+bev = lambda p, d, r, n, h: place(CS([[(q * .001 * math.cos(2 * math.pi * (i + f) / n), q * .001 * math.sin(2 * math.pi * (i + f) / n)) for i in range(n) for q, f in ((r * .84, -.36), (r, -.14), (r, .14), (r * .84, .36))]]).extrude(h * .001, 0, 0, (.62, .62)), Q(*p), frame(d))
+dcs = turned([(0, 11), (22, 11), (22, 28), (44, 33), (62, 66), (66, 74), (66, 134), (69, 137.5), (88, 137.5), (88, 143.5), (60, 143.5), (58, 156), (48, 176), (30, 186), (22, 188), (22, 206), (0, 206)], DF, 48)
+dcs -= U(turned([(0, 46), (30, 46), (48, 70), (52, 84), (52, 114), (48, 128), (30, 152), (0, 152)], DF, 36), cy(DF, 0, 220, 16.5, n=24), rbox(Q(*DF, 99), (.066, .046, .150), .012, 8), [cy(cr(a, 74, 0, DF)[:2], 120, 150, 5.4, n=12) for a in range(15, 375, 30)])
+ring = cog(DF, 144, 170, RG, NG, 60.4, -18 * NR / NG * 26 / 29, mate(math.radians(18 * 2 / 29), RQ, NR, kf, RG))
+ring -= U([cy(cr(a, 74, 0, DF)[:2], 140, 164, 5., n=12) for a in range(15, 375, 30)], turned([(82, 171), (92, 171), (91, 167), (83, 167)], DF, 40))
+rbol = U([hexhead(Q(*cr(a, 74, 137.5, DF)), (0, 1, 0), .014, .012) for a in range(15, 375, 30)])
+spid = [bev((*DF, d), (0, s, 0), 34, 16, 16) for d, s in ((66, -1), (132, 1))] + [bev((DF[0] + s * 38, DF[1], 99), (-s, 0, 0), 24, 10, 15) for s in (1, -1)]
+T('differential', 'Differential', [(ring, 'machined'), (dcs, 'iron'), (U(U(spid) - cy(DF, 0, 220, 15.4, n=20), cl((DF[0] - 58, DF[1], 99), (DF[0] + 58, DF[1], 99), 8.5, n=16)), 'machined'), (U(rollers(DF, 11, 27, 21.8, 38, 16, 1.4), rollers(DF, 187.5, 205, 21.8, 42, 16, 1.4), rbol), 'steel')], (.42, -.16, -.12), fn='Splits torque between the front wheels and lets them turn at different speeds in a corner.',
+  note='Its middle stands 99 mm behind the engine, 148 mm to the driver’s side of the van’s center line: half the difference between Toyota’s two driveshaft lengths, 586.0 and 881.6 mm. Twelve bolts hold the ring gear, 124 N·m (serspec). The ring gear has 61 teeth here, chosen to mesh with 15.')
+WET = {'machined': 'oiled', 'steel': 'oiled', 'dark_steel': 'oiled_dark', 'iron': 'oiled_dark'}
+for p_ in 'trans_pump valve_body planetary overdrive clutches countershaft differential'.split():
+    PARTS[p_]['geo'] = [(m, WET.get(t, t)) for m, t in PARTS[p_]['geo']]
 
 # into the van
 for p_ in [p for p in PARTS.values() if p['mod'] == __name__]:
-    p_['geo'] = [(m.translate([float(c) for c in MOVE]), t) for m, t in p_['geo']]
-    p_['seats'] = {k: [tuple(np.array(q) + MOVE) for q in v] for k, v in p_['seats'].items()}
+    p_['geo'] = [(place(m, ORIGIN, WAY), t) for m, t in p_['geo']]
+    p_['seats'] = {k: [tuple(van(q)) for q in v] for k, v in p_['seats'].items()}
+    if 'ways' in p_:
+        p_['ways'] = [WAY @ V(*q) for q in p_['ways']]
     if isinstance(p_['tag'], dict) and 'c' in p_['tag']:
-        p_['tag']['c'] = [float(a + b) for a, b in zip(p_['tag']['c'], MOVE)]
-# Steel that lives in oil never rusts, so inside the gearbox it gets its own finish.
-WET = {'machined': 'oiled', 'steel': 'oiled', 'dark_steel': 'oiled_dark', 'iron': 'oiled_dark'}
-for p_ in ('planetary', 'clutches', 'countershaft', 'differential', 'valve_body'):
-    PARTS[p_]['geo'] = [(m, WET.get(t, t)) for m, t in PARTS[p_]['geo']]
+        p_['tag']['c'] = [float(q) for q in van(p_['tag']['c'])]
 
 # ---- mounts -----------------------------------------------------------------------------------------------------
-# From here on all numbers are van coordinates. RM915E 14-152 shows upright rubber cans left and right on the frame's side rails and a third one behind the front cross member, and no rear mount for this engine.
+# From here on all numbers are van coordinates. RM915E 14-152 (US Camry of 2002) shows upright rubber cans left and right on the frame's side rails and a third one behind the front cross member, and no rear mount.
+# Sellers list a rear one for this van (see there). The gearbox gives the faces: a pad on the bell in front, two lugs on the differential carrier behind, three bosses on the end case at the left.
 # The right one with its two brackets comes from the bench (engine_van.py).
 CX, CZ = float(CRANK[0]), float(CRANK[2])
 E = lambda pid, name, geo, en=(0, 0, 0), **k: P(pid, name, 'Engine', geo, en=en, ex=V(-.10, 0, .62) + .55 * np.array(en, float), **k)
-FY_ = lambda a: float(a + MOVE[1])                                                   # y of the drawing above, in the van
+FY_ = lambda a: float(a + JOINT - .008)                                              # y of an older drawing of the gearbox, whose joint stood at .008
 
 
 def plan(pts, z0, z1, r=.0):
@@ -321,30 +533,30 @@ def drum(c, z0, z1, r):
     return [(U(rev(cup_, p, n=48), rev(cap_, p, n=48)), 'dark_steel'), (rev(gum, p, n=48), 'rubber')]
 
 
-# gearbox side: a cast bracket on the driver's end of the case reaches over a can on the frame's left rail
-LMC, LTOP, LEG = V(-.072, -.470), .357 + SINK, [V(-.0476, .0481), V(.0388, .0321), V(-.0033, -.0197)]      # middle and top of the can; its three studs, mirrored from the right mount of the bench
-at_e = lambda a, r: V(CX + r * math.cos(math.radians(a)), CZ + r * math.sin(math.radians(a)))
-YE = FY_(-.3950)                                                                      # end face of the lugs on the case
-band = merge(CS.batch_hull([disc(.0125, at_e(*q)) for q in BM[:2]]), [CS.batch_hull([disc(.0125, at_e(*q)) for q in p]) for p in zip(BM[1:-1], BM[2:])])
-foot = CS.batch_hull([disc(.0290, LMC), CS.square((.090, .004), True).translate((LMC[0] - .004, YE - .0040))])
-lb = join(splate(big(band.simplify(2e-4)), YE - .0100, YE, 'xz', .0015), splate(big(foot), LTOP, LTOP + .0120, 'xy', .002), k=.003)
-wing = lambda x, zt, y1=-.0520: splate([(YE - .0030, LTOP + .003), (YE - .0030, zt), (YE - .0100, zt), (YE + y1, LTOP + .0190), (YE + y1, LTOP + .003)], x - .0040, x + .0040, 'yz', .0015)
-lb = join(lb, wing(LMC[0] + .0390, .4480 + SINK), scyl((*LMC, LTOP), (*LMC, LTOP + .0130), .0200), srod((LMC[0] - .030, YE - .006, LTOP + .005), (LMC[0] - .0170, LMC[1] - .0180, LTOP + .0100), .0052), k=.006)
-lb = thin(cast(lb, .0018, .0002), 3200)
-lb -= U(cyl((CX, YE - .0112, CZ), (CX, YE + .01, CZ), .1111, n=96), box((0, YE - .5101, LTOP - .0500), (2, 1, .1000)), cyl((*LMC, .20), (*LMC, LTOP), .0445, n=48), box((0, YE + .5, LTOP), (2, 1, 1)), cyl((*LMC, .3), (*LMC, .4), .0066, n=24), cyl((*LMC, LTOP + .0120), (*LMC, .42), .0135, n=28), [cyl((q[0], YE - .03, q[1]), (q[0], YE + .01, q[1]), .0053, n=20) for q in (at_e(*b) for b in BM)], [cyl((q[0], YE - .0100, q[1]), (q[0], YE - .06, q[1]), .0118, n=24) for q in (at_e(*b) for b in BM)])
+# gearbox side: a cast bracket on three bosses of the end case reaches over a can on the frame's left rail
+LMC, LTOP, LEG = V(-.090, -.490), .357 + SINK, [V(-.0476, .0481), V(.0388, .0321), V(-.0033, -.0197)]      # middle and top of the can; its three studs, mirrored from the right mount of the bench
+YE, lm = JOINT - .3845, [vanq(*p, 0)[[0, 2]] for p in LM]                              # face of the bosses, and their places
+foot = CS.batch_hull([disc(.0290, LMC), CS.square((.086, .004), True).translate((LMC[0] + .008, YE - .0110))])
+lb = join(splate(big(CS.batch_hull([disc(.0125, p) for p in lm])), YE - .0145, YE - .0065, 'xz', .0025), [scyl((p[0], YE + .001, p[1]), (p[0], YE - .010, p[1]), .0112) for p in lm], splate(big(foot), LTOP, LTOP + .0120, 'xy', .0032), k=.003)
+wing = lambda x, zt, y1: splate([(YE - .0095, LTOP + .003), (YE - .0095, zt), (YE - .0145, zt), (y1, LTOP + .0190), (y1, LTOP + .003)], x - .0040, x + .0040, 'yz', .0025)
+lb = join(lb, wing(lm[0][0] - .009, .3740, LMC[1] + .0175), wing(lm[1][0] - .0135, .3560, LMC[1] + .010), scyl((*LMC, LTOP), (*LMC, LTOP + .0130), .0200), srod((lm[1][0] - .002, YE - .0125, .330), (lm[2][0], YE - .0125, .272), .0055), k=.006)
+lb = thin(cast(lb, .0011, .0002), 4200)
+lb -= U(rev([(0, .380), (.0885, .380), (.0885, .413), (0, .413)], ORIGIN, (0, -1, 0), 72) - cyl((lm[0][0], YE + .01, lm[0][1]), (lm[0][0], YE - .03, lm[0][1]), .0127, n=28), box((0, YE - .5147, LTOP - .0500), (2, 1, .1000)), cyl((*LMC, .20), (*LMC, LTOP), .0460, n=48), box((0, YE + .5, LTOP), (2, 1, 1)), cyl((*LMC, .3), (*LMC, .4), .0066, n=24), cyl((*LMC, LTOP + .0120), (*LMC, .42), .0135, n=28), [cyl((q[0], YE - .03, q[1]), (q[0], YE + .01, q[1]), .0053, n=20) for q in lm], [cyl((q[0], YE - .0145, q[1]), (q[0], YE - .06, q[1]), .0118, n=24) for q in lm])
 can = drum(LMC, .2627 + SINK, LTOP, .0425)
 legs = plan(fillet(merge(disc(.0350, LMC, 40), [ear(LMC + q, LMC, .0130, .0230) for q in LEG]), .010, 8), .2587 + SINK, .2627 + SINK)
 studs = U(cyl((*LMC, LTOP - .004), (*LMC, LTOP + .0290), .0059, n=20), [cyl((*(LMC + q), .2355 + SINK), (*(LMC + q), .2620 + SINK), .0059, n=20) for q in LEG])
 E('mount_left', 'Engine mount, gearbox side', [(lb, 'alu_rough'), (U(can[0][0], legs), 'dark_steel'), can[1], (studs, 'steel')], (-.10, -.40, -.24), fn='Carries the gearbox end of the engine on the left rail of the front frame.',
-  note='Kind of mount, its place beside the lower arm and the gusseted bracket on the end of the case follow Toyota’s pictures (RM915E 14-152, 14-153). Read from them the can stands about 60 to 80 mm in front of the axle line, good to 30 mm. Sizes are taken from the right mount of the bench. How the bracket is bolted to the case is by eye. The nut on top gets 95 N·m (RM915E 03-24, 03-15).',
-  seats={0: [(*LMC, LTOP + .0120)], 1: [(q[0], YE - .0100, q[1]) for q in (at_e(*b) for b in BM)], 2: [(*(LMC + q), .2554 + SINK) for q in LEG]})
+  note='Sellers list the insulator for this van as 12372-0A020. Kind of mount and its place beside the lower arm follow Toyota’s picture of the US Camry (RM915E 14-152); read from it the can stands about 60 to 80 mm in front of the axle line, good to 30 mm. Sizes are taken from the right mount of the bench. The bracket is by eye: Toyota’s view of the gearbox’s end (40-20) shows three bosses without a bolt in the lattice of the end case, just above the can, and it is drawn on them. The nut on top gets 95 N·m (RM915E 03-24, 03-15).',
+  seats={0: [(*LMC, LTOP + .0120)], 1: [(q[0], YE - .0145, q[1]) for q in lm], 2: [(*(LMC + q), .2554 + SINK) for q in LEG]})
 
 # front: a cast ear on the bell housing sits on a can that two bent feet hold behind the front cross member
 FMC, FTOP, XB = V(-.458, FY_(-.016)), .398 + SINK, .2990 + SINK                                           # middle and top of the can, top of the cross member (chassis.py)
-XF, fb = FX + float(MOVE[0]), [(FY_(y), CZ + z) for y, z in FM]
-fa = join(splate(big(CS.batch_hull([disc(.0125, p) for p in fb])), XF - .0100, XF, 'yz', .0015), splate(big(CS.batch_hull([disc(.0230, FMC), CS.square((.004, .058), True).translate((XF - .0060, FY_(-.028)))])), FTOP, FTOP + .0110, 'xy', .002), k=.004)
-fa = join(fa, [splate([(XF - .003, FTOP + .008), (XF - .003, FTOP + .034), (XF - .0140, FTOP + .034), (FMC[0] + .034, FTOP + .014), (FMC[0] + .034, FTOP + .005)], y - .0035, y + .0035, 'xz', .0012) for y in (FY_(-.050), FY_(-.006))], splate([(XF - .003, FTOP + .008), (XF - .003, FTOP - .018), (FMC[0] + .052, FTOP + .008)], FY_(-.0280) - .0040, FY_(-.0280) + .0040, 'xz', .0012), scyl((*FMC, FTOP), (*FMC, FTOP + .0130), .0180), k=.005)
-fa = thin(cast(fa, .0018, .0002), 2600) - U(box((XF + .05, 0, .40), (.1, .3, .3)), box((0, 0, FTOP - .1), (2, 2, .2)) ^ box((FMC[0], FMC[1], .35), (.105, .10, .3)), cyl((*FMC, .3), (*FMC, .5), .0066, n=24), cyl((*FMC, FTOP + .0110), (*FMC, .5), .0135, n=28), [cyl((XF - .05, *p), (XF + .01, *p), .0053, n=20) for p in fb], [cyl((XF - .06, *p), (XF - .0100, *p), .0112, n=24) for p in fb])
+FR, fb = WAY @ FW, [van(Q(*p)) for p in FMB]                                          # the pad's frame and its two holes
+fm = sum(fb) / 2
+in_f = lambda a, y, u: fm + FR @ V(a, y, u)                                           # out of the pad, along the crankshaft, up the pad
+fa = join(sbox(in_f(.0050, 0, 0), (.0100, .0310, .0740), .0015, FR), splate(big(CS.batch_hull([disc(.0230, FMC), CS.square((.010, .031), True).translate((fm[0] - .0100, fm[1]))])), FTOP, FTOP + .0110, 'xy', .002), k=.004)
+fa = join(fa, [splate([(fm[0] - .004, FTOP + .004), (fm[0] - .010, fm[2] + .032), (fm[0] - .018, fm[2] + .032), (FMC[0] + .034, FTOP + .014), (FMC[0] + .034, FTOP + .004)], fm[1] + s * .0125 - .0030, fm[1] + s * .0125 + .0030, 'xz', .0012) for s in (-1, 1)], scyl((*FMC, FTOP), (*FMC, FTOP + .0130), .0180), k=.005)
+fa = thin(cast(fa, .0011, .0002), 3400) - U(box(in_f(-.05, 0, 0), (.1, .3, .3), FR), box((0, 0, FTOP - .1), (2, 2, .2)) ^ box((FMC[0], FMC[1], .35), (.105, .10, .3)), cyl((*FMC, .3), (*FMC, .5), .0066, n=24), cyl((*FMC, FTOP + .0110), (*FMC, .5), .0135, n=28), [cyl(p - FR[:, 0] * .01, p + FR[:, 0] * .05, .0053, n=20) for p in fb], [cyl(p + FR[:, 0] * .0100, p + FR[:, 0] * .06, .0096, n=24) for p in fb])
 can = drum(FMC, FTOP - .1150, FTOP, .0400)
 feet = []
 for s in (-1, 1):
@@ -354,59 +566,60 @@ for s in (-1, 1):
 fs = [(-.5420, FMC[1] + s * .0640, XB + .0037) for s in (-1, 1)]
 feet = U(feet) - U([cyl(V(*q) - [0, 0, .01], V(*q) + [0, 0, .01], .0055, n=20) for q in fs])
 E('mount_front', 'Engine mount, front', [(fa, 'alu_rough'), (U(can[0][0], cyl((*FMC, FTOP - .002), (*FMC, FTOP), .0200, n=32) - cyl((*FMC, FTOP - .028), (*FMC, FTOP + .012), .0062, n=20), feet), 'dark_steel'), can[1]], (-.36, 0, -.24), fn='Rubber-isolated mount behind the front cross member of the subframe.',
-  note='Toyota shows it like this: a can held by two bent feet on the cross member, near its middle, with one bolt going in from above (RM915E 14-152; 87 N·m on top, 52 N·m to the frame, 03-24). Read from the picture it stands near the joint between engine and gearbox. The three bolts of its bracket and all sizes are by eye.',
-  seats={0: [(XF - .0100, *p) for p in fb], 1: [(*FMC, FTOP + .0110)], 2: fs})
+  note='Toyota shows it like this: a can held by two bent feet on the cross member, near its middle, with one bolt going in from above (RM915E 14-152; 87 N·m on top, 52 N·m to the frame, 03-24). Read from the picture it stands near the joint between engine and gearbox. Its bracket sits on the slanted pad that Toyota draws on the front of the bell (40-3, 40-14); the two bolts there and all sizes are by eye. Sellers list the insulator for this van as 12361-0A070.',
+  seats={0: [tuple(p + FR[:, 0] * .0100) for p in fb], 1: [(*FMC, FTOP + .0110)], 2: fs})
 
 
-def low_mount(c, seats, foot_z):
-    """Lower mount: a cast arm whose eye holds a voided rubber bush, hung on a cross bolt in a pressed bracket on the subframe. foot_z is the top of the subframe's pad."""
-    c = V(*c)
-    px, y0, y1 = seats[0][0], min(p[1] for p in seats), max(p[1] for p in seats)
-    face, zt, zb = px - .0100, max(p[2] for p in seats), min(p[2] for p in seats)
-    arm = join(scyl(c - [0, .0165, 0], c + [0, .0165, 0], .0345), splate(big(CS.batch_hull([disc(.0120, p[1:]) for p in seats])), face, px, 'yz', .0015), splate([(px - .004, zt + .004), (px - .004, zb - .0060), (c[0] - .020, c[2] - .0100), (c[0] + .0040, c[2] + .0290)], c[1] - .0060, c[1] + .0060, 'xz', .002), k=.007)
-    arm = join(arm, [splate([(px - .004, z0), (px - .004, z0 - .0070), (x1 - .0060, z1), (x1, z1 + .0050)], c[1] - .0155, c[1] + .0155, 'xz', .0015) for z0, x1, z1 in ((zt + .004, c[0] + .0100, c[2] + .0200), (zb - .0010, c[0] - .0180, c[2] + .0020))], k=.005)
-    arm = thin(cast(arm, .0021, .0003), 1700) - U(box((face - .05, 0, .4), (.1, 1, 1)), [cyl(V(*p) - [.03, 0, 0], V(*p) + [.01, 0, 0], .0053, n=20) for p in seats], [cyl(p, V(*p) + [.05, 0, 0], .0112, n=24) for p in seats], cyl(c - [0, .03, 0], c + [0, .03, 0], .0290, n=48))
-    flat = lambda cs, a, b: ext(cs.translate((float(c[0]), float(c[2]))), c[1] + a, c[1] + b, 'xz')
-    bush = flat(disc(.0291, n=48) - disc(.0095, n=28) - sector(.0140, .0235, .55, math.pi - .55, 14) - sector(.0140, .0235, math.pi + .55, 2 * math.pi - .55, 14), -.0175, .0175)
-    sleeve = flat(disc(.0098, n=28), -.0190, .0190)
-    fz = foot_z - c[2]
-    side = CS.batch_hull([disc(.0140, n=28), CS.square((.0640, .0030), True).translate((-.006, fz + .0015))])
-    plate = [(c[0] + .0540, c[1] + e, foot_z + .0030) for e in (-.0140, .0140)]             # two bolts hold it to the pad on the subframe
-    base = flat(side, -.0220, -.0190) + flat(side, .0190, .0220) + box((c[0] + .0160, c[1], foot_z + .0015), (.1080, .0440, .0030)) - U([cyl(V(*p) - [0, 0, .01], V(*p) + [0, 0, .01], .0052, n=20) for p in plate])
-    bolt_ = U(cyl(c - [0, .0230, 0], c + [0, .0230, 0], .0060, n=20), cyl(c + [0, .0215, 0], c + [0, .0255, 0], .0100, .0085, 24), hexhead(c - [0, .0220, 0], (0, -1, 0), .016, stud=.003))
-    return [(arm, 'iron'), (bush, 'rubber'), (sleeve, 'steel'), (base, 'dark_steel'), (bolt_, 'steel')], {0: seats, 1: plate}
+# rear: a cast arm on the two lugs of the differential carrier holds a voided rubber bush, hung on a cross bolt in a pressed bracket on the subframe
+RMY = FY_(-.0135)                                                                     # its middle, y
+rc, rl_ = V(.158, RMY, .2925), [vanq(*p) for p in RL]                                   # axis of the bush, and the two holes in the lugs
+rn, rfz = WAY[:, 0], .2620                                                             # the way the lugs look; top of the subframe's pad
+rm_ = sum(rl_) / 2
+arm = join(scyl(rc - [0, .0155, 0], rc + [0, .0155, 0], .0235), sbox(rm_ + rn * .0050, (.0100, .0270, .0860), .0015, WAY), [splate([(rl_[0][0] + .006, rl_[0][2] + .010), (rl_[1][0] + .006, rl_[1][2] - .006), (rc[0] - .010, rc[2] - .010), (rc[0] + .012, rc[2] + .018), (rl_[0][0] + .016, rl_[0][2] + .008)], RMY + s * .0105 - .0030, RMY + s * .0105 + .0030, 'xz', .0015) for s in (-1, 1)], k=.005)
+arm = thin(cast(arm, .0012, .0002), 2800) - U(box(rm_ - rn * .05, (.1, 1, 1), WAY), [cyl(p - rn * .01, p + rn * .03, .0063, n=20) for p in rl_], [cyl(p + rn * .0100, p + rn * .045, .0115, n=24) for p in rl_], cyl(rc - [0, .03, 0], rc + [0, .03, 0], .0185, n=44))
+flat_r = lambda cs, a, b: ext(cs.translate((float(rc[0]), float(rc[2]))), rc[1] + a, rc[1] + b, 'xz')
+bush = flat_r(disc(.0186, n=44) - disc(.0088, n=28) - sector(.0112, .0152, .55, math.pi - .55, 14) - sector(.0112, .0152, math.pi + .55, 2 * math.pi - .55, 14), -.0165, .0165)
+fz = rfz - rc[2]
+side = CS.batch_hull([disc(.0125, n=28), CS.square((.0560, .0030), True).translate((.003, fz + .0015))])
+plate_r = [(rc[0] + .0050, rc[1] + e, rfz + .0030) for e in (-.0440, .0440)]             # two bolts hold it to the pad on the subframe
+base = flat_r(side, -.0210, -.0180) + flat_r(side, .0180, .0210) + plan(CS.batch_hull([CS.square((.0660, .0420), True).translate((float(rc[0]) + .003, RMY)), *[disc(.0125, p[:2], 20) for p in plate_r]]), rfz, rfz + .0030) - U([cyl(V(*p) - [0, 0, .01], V(*p) + [0, 0, .01], .0052, n=20) for p in plate_r])
+bolt_ = U(cyl(rc - [0, .0215, 0], rc + [0, .0215, 0], .0060, n=20), cyl(rc + [0, .0205, 0], rc + [0, .0245, 0], .0098, .0085, 24), hexhead(rc - [0, .0210, 0], (0, -1, 0), .016, stud=.002))
+E('mount_rear', 'Engine mount, rear', [(arm, 'iron'), (bush, 'rubber'), (flat_r(disc(.0089, n=28), -.0180, .0180), 'steel'), (base, 'dark_steel'), (bolt_, 'steel')], (.36, 0, -.24), fn='Controls how far the engine rocks under power.',
+  note='Toyota parts sellers list a rear insulator, 12371-0A020 (earlier 12371-20030), and a rear bracket, 12322-20020, for the Sienna of 1998 to 2003; read from search results, not from a Toyota page. The US Camry of 2002 stands on another front frame and has none (RM915E 14-152). Its bracket is drawn on the two square lugs that Toyota shows on the back of the differential carrier (40-94, Z12830). Shape, place and size are by eye until there is a picture.',
+  seats={0: [tuple(p + rn * .0100) for p in rl_], 1: plate_r})
 
-
-XR = RX + float(MOVE[0])
-RMY = FY_(-.0135)                                                                     # middle of the rear mount, y
-low_b, at_b = low_mount((.108, RMY, .3015), [(XR + .0100, FY_(y), CZ + z) for y, z in RM], .2620)
-E('mount_rear', 'Engine mount, rear', low_b, (.36, 0, -.24), fn='Controls how far the engine rocks under power.',
-  note='Doubtful. Toyota’s mount picture for this engine in the Camry (RM915E 14-152) shows none here; the later 3.3 liter engine has one (DR012N EG-33). It stays until someone looks under a 1998 to 2003 Sienna. Place and shape are estimated.', seats=at_b)
-
-# link at the timing end: a stay on the bench's upper mount bracket, a pressed bracket on it, and a bar with a rubber bush in each eye out to the body
-a_, b_ = V(-.004, .418 + SLIP, .842 + SINK), V(.030, .520, .826)
-STY, stb = .4476 + SLIP, [V(-.1480, .6003), V(-.1200, .5890)]                                 # front of the bench's bracket, and the stay's two bolts
+# link at the timing end: engine mounting stay No. 2 stands with one foot on the level tab of alternator bracket No. 2; the control rod's bracket is bolted on top of it, and the rod runs from its drum out to the body
+TAB = V(-.2880, .4407 + SLIP, .6650)                                                  # top of the tab, from the bench (lab/brackets.py)
+b_, STY = V(.030, .520, .826), .4422 + SLIP                                           # the eye at the body; middle of the stay, y
+s0, s1, ZS = V(-.1750, STY), V(-.0630, STY), .7700                                    # the two holes in the stay's top, and that face
+a_ = V(-.1190, STY, ZS + .0420)                                                       # middle of the drum
+sy = join(splate(big(CS.batch_hull([disc(.0130, s0, 20), disc(.0130, s1, 20)])), .6290, ZS, 'xy', .002), k=.002)
+sy = cut(sy, splate([(-.1560, .6700), (-.1060, .6460), (-.0790, .7080), (-.1430, .7120)], STY - .05, STY + .05, 'xz', .004, -.002), splate([(-.156, STY - .0065), (-.082, STY - .0065), (-.082, STY + .0065), (-.156, STY + .0065)], ZS - .030, ZS + .01, 'xy', .003), k=.002)
+sy = join(sy, srod((-.1300, STY, .6560), (-.0980, STY, .7160), .0060), k=.004)
+strap = [(-.1800, ZS - .012), (-.2230, ZS - .012), (-.2480, ZS - .020), (-.2660, TAB[2] + .010), (-.2760, TAB[2] + .0030), (-.3030, TAB[2] + .0030)]
+sy = join(sy, scyl((-.2020, STY, ZS - .022), (-.2020, STY, ZS - .003), .0125), [srod((p[0], STY + (TAB[1] - STY) * min(1, i / 3), p[1]), (q[0], STY + (TAB[1] - STY) * min(1, (i + 1) / 3), q[1]), .0062) for i, (p, q) in enumerate(zip(strap, strap[1:4]))], splate(big(CS.batch_hull([disc(.0125, TAB[:2], 20), disc(.0100, TAB[:2] + V(.022, 0), 16)])), TAB[2], TAB[2] + .0080, 'xy', .0015), srod((-.1840, STY, .690), (-.2160, STY, ZS - .020), .0050), k=.005)
+sy = thin(cast(sy, .0019, .0003), 3200) - U(box((0, 0, ZS + .05), (2, 2, .1)), box((TAB[0], TAB[1], TAB[2] - .05), (.09, .06, .1)), cyl(TAB - [0, 0, .02], TAB + [0, 0, .03], .0064, n=24), cyl(TAB + [0, 0, .0080], TAB + [0, 0, .06], .0125, n=28), [cyl((*p, ZS - .032), (*p, ZS + .01), .0052, n=20) for p in (s0, s1)])
 rod_d = (b_ - a_) / np.linalg.norm(b_ - a_)
-rod = join([scyl(c - [0, 0, .0120], c + [0, 0, .0120], .0190) for c in (a_, b_)], srod(a_ + rod_d * .014, b_ - rod_d * .014, .0075), [srod(a_ + rod_d * .016 + V(s * .0110, 0, 0), b_ - rod_d * .016 + V(s * .0110, 0, 0), .0040) for s in (-1, 1)], k=.004)
-rod = thin(cast(rod, .0018, .0003), 1500) - U([cyl(c - [0, 0, .03], c + [0, 0, .03], .0152, n=36) for c in (a_, b_)])
-tb = [V(-.0830, .4360 + SLIP), V(-.0470, .4400 + SLIP)]                                # bolts of the pressed bracket
-sy = join(splate([(-.1660, .5960), (-.1080, .5720), (-.0960, .6040), (-.0380, .7950), (-.0380, .8168), (-.0980, .8168), (-.1040, .7700), (-.1540, .6240)], STY, STY + .0100, 'xz', .002, 0), splate([(x, y + SLIP) for x, y in ((-.0980, .4270), (-.0380, .4270), (-.0380, .4540), (-.0980, .4540))], .8050, .8168, 'xy', .002), k=.004)
-sy = join(sy, [srod(p, q, .0050) for p, q in (((-.1560, STY + .010, .6080), (-.0930, STY + .010, .8060)), ((-.1040, STY + .010, .5880), (-.0430, STY + .010, .8060)))], k=.004)
-sy = thin(cast(sy, .0020, .0003), 1600) - U(box((0, STY - .1, .60), (2, .2, .33)), box((0, 0, .8168 + .05), (2, 2, .1)), [cyl((p[0], STY - .05, p[1]), (p[0], STY + .05, p[1]), .0053, n=20) for p in stb], [cyl((p[0], STY + .0100, p[1]), (p[0], STY + .05, p[1]), .0118, n=24) for p in stb], [cyl((*p, .79), (*p, .83), .0042, n=16) for p in tb])
-sy = sy.translate([0, 0, SINK])
-br = plan(CS.batch_hull([disc(.0210, a_[:2], 36), *[disc(.0110, p) for p in tb]]), .8170, .8210) + rev([(0, .8180), (.0120, .8210), (.0100, .8270), (0, .8270)], (*a_[:2], 0), n=28)
-br -= U([cyl((*p, .80), (*p, .83), .0053, n=20) for p in tb], cyl((*a_[:2], .80), (*a_[:2], .83), .0052, n=20))
-br = br.translate([0, 0, SINK])
+side_ = V(-rod_d[1], rod_d[0], 0) / math.hypot(*rod_d[:2])
+rod = join(scyl(a_ - [0, .0270, 0], a_ + [0, .0270, 0], .0340, e=.003), scyl(b_ - [0, 0, .0120], b_ + [0, 0, .0120], .0190), [srod(a_ + rod_d * .026 + side_ * s * .0150, b_ - rod_d * .015 + side_ * s * .0110, .0050) for s in (-1, 1)], srod(a_ + rod_d * .026, b_ - rod_d * .014, .0040), k=.006)
+rod = thin(cast(rod, .0018, .0003), 2400) - U(cyl(a_ - [0, .04, 0], a_ + [0, .04, 0], .0270, n=44), cyl(b_ - [0, 0, .03], b_ + [0, 0, .03], .0152, n=36))
+cheek = CS.batch_hull([disc(.0150, (a_[0], a_[2]), 24), CS.square((.050, .004), True).translate((a_[0], ZS + .0020))])
+br = plan(CS.batch_hull([disc(.0140, s0, 20), disc(.0140, s1, 20)]), ZS, ZS + .0050) + U([ext(cheek, a_[1] + s * .0335 - .0025, a_[1] + s * .0335 + .0025, 'xz') for s in (-1, 1)]) + plan([(a_[0] - .025, a_[1] - .0360), (a_[0] + .025, a_[1] - .0360), (a_[0] + .025, a_[1] + .0360), (a_[0] - .025, a_[1] + .0360)], ZS, ZS + .0050, .004) + cyl((*s1, ZS + .004), (*s1, ZS + .0300), .0120, n=28)
+br -= U([cyl((*p, ZS - .01), (*p, ZS + .05), .0064, n=20) for p in (s0, s1)])
+br = U(br, cyl(a_ - [0, .0400, 0], a_ + [0, .0400, 0], .0060, n=20), hexhead(a_ - [0, .0360, 0], (0, -1, 0), .017), hexhead(a_ + [0, .0360, 0], (0, 1, 0), .017, stud=.004))
 web = [(.0290, .5508), (.0380, .5480), (.0500, .5468), (.0640, .5468)]                  # inner wall of the wheel apron there
 arm_b = CS.batch_hull([disc(.0170, b_[:2], 36), outline([(.0290, .5445), (.0640, .5445), (.0640, .5466), (.0290, .5478)])])
 hang = plan(arm_b, .8078, .8113) + ext(outline(web + [(x, y - .0030) for x, y in web[::-1]]), .7750, .8113, 'xy') + rev([(0, .8100), (.0115, .8100), (.0100, .8113), (0, .8113)], (*b_[:2], 0), n=28)
 hang -= U(cyl((*b_[:2], .80), (*b_[:2], .83), .0052, n=20), [cyl((x, .53, .7900), (x, .56, .7900), .0045, n=16) for x in (.0430, .0570)])
-E('control_rod', 'Upper engine stay and link', [(rod, 'rust'), (sy, 'alu_rough'), (U([cyl(c - [0, 0, .0125], c + [0, 0, .0125], .0154, n=36) - cyl(c - [0, 0, .03], c + [0, 0, .03], .0085, n=24) for c in (a_, b_)]), 'rubber'), (U([cyl(c - [0, 0, .0148], c + [0, 0, .0148], .0088, n=28) - cyl(c - [0, 0, .03], c + [0, 0, .03], .0052, n=18) for c in (a_, b_)]), 'steel'), (U(br, hang), 'dark_steel')], (.16, .50, .62), src='pho',
-  fn='Limits how far the engine can rock.', note='Toyota calls it the engine moving control rod on engine mounting stay No. 2 and gives 64 N·m for its bolts (RM915E 14-151). The photo shows a rusty bracket here, below the filler neck; that this is the one is judged from its place. The stay’s shape, its two bolts to the bench’s bracket and the holder on the wheel apron are by eye.',
-  seats={0: [(p[0], STY + .0100, p[1] + SINK) for p in stb], 1: [tuple(c + [0, 0, .0148]) for c in (a_, b_)] + [(*p, .8210 + SINK) for p in tb], 2: [(x, float(np.interp(x, *zip(*web))) - .0030, .7900) for x in (.0430, .0570)]})
+gums = U(cyl(a_ - [0, .0272, 0], a_ + [0, .0272, 0], .0272, n=44) - cyl(a_ - [0, .04, 0], a_ + [0, .04, 0], .0115, n=24), cyl(b_ - [0, 0, .0125], b_ + [0, 0, .0125], .0154, n=36) - cyl(b_ - [0, 0, .03], b_ + [0, 0, .03], .0085, n=24))
+bars = U(cyl(a_ - [0, .0310, 0], a_ + [0, .0310, 0], .0118, n=28) - cyl(a_ - [0, .05, 0], a_ + [0, .05, 0], .0062, n=18), cyl(b_ - [0, 0, .0148], b_ + [0, 0, .0148], .0088, n=28) - cyl(b_ - [0, 0, .03], b_ + [0, 0, .03], .0052, n=18))
+E('control_rod', 'Upper engine stay and link', [(rod, 'rust'), (sy, 'alu_rough'), (gums, 'rubber'), (bars, 'steel'), (U(br, hang), 'dark_steel')], (.16, .50, .62), src='pho',
+  fn='Limits how far the engine can rock.', note='Toyota calls it the engine moving control rod on engine mounting stay No. 2. Its pictures (RM915E 14-156, A52344; Australian Camry book 14-136, A62388) show the stay as a hollow block with a bent strap. The strap’s level foot goes on the tab of alternator bracket No. 2 with one bolt from above; two more bolts, one of them long, hold the rod’s bracket on the stay’s top, and one goes through the eye at the body. All four get 64 N·m. Sizes are scaled from those slanted pictures, good to 10 mm. They would put the eye at the body up to 60 mm further back; here it stays where the van’s photo shows a rusty bracket below the filler neck, which is judged from its place. A thin bolt (23 N·m) that holds a leg of the bracket and the radio’s condenser is left out: no picture shows what it goes into. The holder on the wheel apron is by eye.',
+  seats={0: [tuple(TAB + [0, 0, .0080])], 1: [(*s0, ZS + .0050), (*s1, ZS + .0300), tuple(b_ + [0, 0, .0148])], 2: [(x, float(np.interp(x, *zip(*web))) - .0030, .7900) for x in (.0430, .0570)]})
 
 # ---- bearing bracket of the right driveshaft ---------------------------------------------------------------------
 # Traced from RM915E 14-152. Three of the block's bosses (y .328 z -.047, y .212 z .035, y .184 z -.047 on its rear side) fit the three holes of the drawing; the plate is drawn as a view square on to that side: y, height along the engine
+LC, LS = math.cos(math.radians(LEAN)), math.sin(math.radians(LEAN))
 RAKE = np.column_stack([[0, 1, 0], [LS, 0, LC], [LC, 0, -LS]])                          # y, up along the engine, away from the block
 put_b = lambda m: place(m, CRANK * [1, 0, 1] + [0, JOINT - .0200, 0], RAKE)              # numbers as in lab/core.py: its y of the joint is .0200
 BF, BO, BT = .1345, [(.328, -.047), (.212, .035), (.184, -.047)], (.0055, .0110, .0110)                      # the bosses' face, distance from the crankshaft; holes
@@ -428,9 +641,9 @@ clip_ = (Yc(snap_y - .0007, snap_y + .0007, .0378) - Yc(snap_y - .01, snap_y + .
 bs = [CRANK * [1, 0, 1] + [0, JOINT - .0200, 0] + RAKE @ V(*p, BF + t) for p, t in zip(BO, BT)]
 T_ = lambda pid, name, geo, ex, **k: P(pid, name, 'Transmission', geo, ex=ex, **k)
 T_('shaft_bracket', 'Drive shaft bearing bracket', [(sb, 'alu_rough'), (clip_, 'steel')], (.18, .10, -.16), fn='Carries the long inner end of the right driveshaft on a ball bearing, so both halves outside of it can be about equally long.',
-  note='Outline and holes are traced from Toyota’s picture (RM915E 14-152), and its three holes fit three bosses on the rear side of the bench’s block; 64 N·m each. The small ear on top has no bolt in the picture. In the drawing the ring stands about 25 mm higher than here, good to 10 or 15; here the shaft is kept level with the wheels. A snap ring and one bolt from below (32 N·m, always a new one; 30-10) hold the bearing.',
+  note='Outline and holes are traced from Toyota’s picture (RM915E 14-152), and its three holes fit three bosses on the rear side of the bench’s block; 64 N·m each. The small ear on top has no bolt in the picture. The ring stands on the differential’s axis (DX, DZ). A snap ring and one bolt from below (32 N·m, always a new one; 30-10) hold the bearing.',
   seats={0: bs})
 # which way the bolt heads of each group in seats look (service.py: *)
-z_, y_, x_ = V(0, 0, 1), V(0, 1, 0), V(1, 0, 0)
-for k_, w_ in dict(mount_left=(z_, -y_, -z_), mount_front=(-x_, z_, z_), control_rod=(y_, z_, -y_), bell_cover=(y_, -RAKE[:, 1]), shaft_bracket=(RAKE[:, 2],)).items():
+z_, y_ = V(0, 0, 1), V(0, 1, 0)
+for k_, w_ in dict(mount_left=(z_, -y_, -z_), mount_front=(FR[:, 0], z_, z_), mount_rear=(rn, z_), control_rod=(z_, z_, -y_), bell_cover=(y_, -RAKE[:, 1]), shaft_bracket=(RAKE[:, 2],)).items():
     PARTS[k_]['ways'] = list(w_)

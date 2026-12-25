@@ -169,7 +169,11 @@ LR('fender', 'Front fender', 'Body', [(fender ^ above, 'paint'), (fclad, 'tan')]
 liner = (cyl((0, .60, .334), (0, .885, .334), .402, n=64) - cyl((0, .5, .334), (0, 1.0, .334), .394, n=64)) ^ box((0, .75, .72), (1, .5, .92))
 ring = lambda x: (cyl((x, .6, .334), (x, 1.2, .334), R_ARCH + .030, n=72) - cyl((x, .5, .334), (x, 1.3, .334), R_ARCH + .0005, n=72)) ^ band(.0162, .060) ^ box((x, .9, .75), (1, 1, .86))
 inner = (cyl((0, .600, .334), (0, .604, .334), .402, n=96) - cyl((0, .5, .334), (0, .7, .334), .300, n=96)) ^ box((0, .75, .72), (1, .5, .92))
-liner = (liner + inner) - cyl((.054, .655, .3), (.054, .655, 1.), .092, n=48)     # splash wall toward the engine, open around the strut
+liner += inner
+for x0, x1, z0, y in ((-.345, -.222, .5400, .6240), (-.1480, .1000, .6680, .6340)):      # two pockets, for a corner of the battery and for the case of the air cleaner; the tire does not reach that high
+    k = lambda e: box(((x0 + x1) / 2, (.55 + y) / 2 - e / 2, (z0 + 1) / 2), (x1 - x0 - 2 * e, y - .55 - e, 1 - z0 - 2 * e))
+    liner = (liner - k(.004)) + ((k(0) - k(.004)) ^ cyl((0, .600, .334), (0, .700, .334), .402, n=96))
+liner -= cyl((.054, .655, .3), (.054, .655, 1.), .100, n=48)                    # splash wall toward the engine, open around the strut
 liner ^= skin.level(.0162)                                    # the bumper and sill curve in ahead of and behind the wheel
 LR('liner_f', 'Front wheel liner', 'Body', [(liner + ring(0), 'black')], ex=(-.12, .85, .45), fn='Plastic splash guard between the tire and the engine bay.')
 
@@ -397,7 +401,7 @@ XC = (.98, 1.59, 2.19)                                          # cross members;
 def rail_(e):
     """One side rail with its half of the cross members. e = 1 right, where it runs shallow over the fuel tank; -1 left (drawn on the right, then mirrored)."""
     zb = lambda x, z: z if e > 0 else float(np.interp(x, [2.40, 2.53], [.315, .385]))
-    out_ = [(-.480, .474, .535, .517, .4115), (-.430, .493, .535, .517, .4115), (.030, .493, .535, .517, .4115), (.080, .474, .535, .517, .4115)] if e > 0 else []      # the right rail steps out round the compressor's clutch and the engine mount
+    out_ = [(-.480, .474, .535, .517, .4115), (-.430, .493, .535, .517, .4115), (.030, .493, .535, .517, .4115), (.080, .474, .535, .517, .4115)] if e > 0 else [(-.335, .474, .535, .517, .4115), (-.285, .515, .557, .517, .4115), (-.035, .515, .557, .517, .4115), (.015, .474, .535, .517, .4115)]      # the right rail steps out round the compressor's clutch and the engine mount, the left one round the end of the gearbox
     st = [(-.770, .474, .535, .517, .4115), *out_, (.270, .474, .535, .517, .4115), (.405, .474, .535, .515, .3743), (.440, .474, .535, zf(.44), .3646), (.620, .474, .535, zf(.62), .315), (1.00, .520, .590, zf(1), .315), (1.20, .520, .590, zf(1.2), .315),
           (1.28, .520, .590, zf(1.28), zb(1.28, .350)), (2.00, .520, .590, zf(2), zb(2, .350)), (2.35, .4215, .493, zf(2.35), zb(2.35, .350)), (2.45, .4215, .500, zf(2.45), zb(2.45, .350)), (2.50, .4215, .500, zf(2.50), zb(2.50, .354)), (2.56, .4215, .500, zf(2.56), .402),
           (2.62, .4215, .500, zf(2.62), .404), (2.69, .4215, .500, zf(2.69), .404), (2.72, .4215, .479, zf(2.72), .404), (2.86, .4215, .479, zf(2.86), .404), (2.89, .4215, .500, zf(2.89), .404), (3.315, .4215, .500, zf(3.315), .404), (3.42, .492, .564, zf(3.42), .392), (3.48, .504, .576, zf(3.48), .388), (3.799, .504, .576, zf(3.799), .388)]
@@ -405,6 +409,9 @@ def rail_(e):
     r += box((-.1825, .5045, .5159), (1.175, .061, .0022))         # closing plate in the engine bay, where there is no floor
     if e > 0:
         r -= box((-.200, .470, .5159), (.470, .0420, .006))
+    else:
+        r += ext([(-.311, .534), (-.285, .557), (-.035, .557), (-.009, .534)], .5148, .5170, 'xy')
+        r -= ext([(-.336, .460), (-.336, .4725), (-.285, .5130), (-.035, .5130), (.016, .4725), (.016, .460)], .5130, .5190, 'xy') + box((-.160, .5480, .5130), (.354, .0258, .0081))      # there the shelf of the inner fender lies on the rail
     zc = [.332, .351, .351] if e > 0 else [.332] * 3
     a, k = ([.162, .205], .381) if e > 0 else ([.162, .318, .345], .3768)                        # the left side steps up over the brake lines
     ins = {.98: .522, 1.59: .522, 2.19: .500}
@@ -423,7 +430,7 @@ def rail_(e):
     r += U((c(.440, .5845, .0668) - c(.43, .5814, .0650)) ^ box((SPR[0], .40, .50), (.2, .2020, .3)), c(.5814, .5845, .0668), c(.570, .5820, .0455) - c(.56, .59, .0400),
            [ext([(.512, .5835), (.600, .5835), (.600, .588), (.528, .650), (.512, .650)], x - .0013, x + .0013, 'yz') for x in (2.752, 2.828)])
     # pressed grooves that fold first in a crash, access and drain holes
-    r -= U([stamp((x, .474, .464), (.014, .0024, .080), .001, 1) for x in (-.735, -.690, -.645)], [cyl((x, .46, .464), (x, .48 if e < 0 or x > .1 else .50, .464), .013, n=16) for x in (-.40, -.18, .04 if e < 0 else .010, .22)], [cyl((x, .555, .30), (x, .555, .33 if e < 0 or x < 1.2 else .36), .010, n=14) for x in (.88, 1.10, 1.44, 1.80)],
+    r -= U([stamp((x, .474, .464), (.014, .0024, .080), .001, 1) for x in (-.735, -.690, -.645)], [cyl((x, .46, .464), (x, .53 if e < 0 and -.3 < x < 0 else .48 if e < 0 or x > .1 else .50, .464), .013, n=16) for x in (-.40, -.18, .04 if e < 0 else .010, .22)], [cyl((x, .555, .30), (x, .555, .33 if e < 0 or x < 1.2 else .36), .010, n=14) for x in (.88, 1.10, 1.44, 1.80)],
            [cyl((x, .460 if x < 3.3 else .540, .38), (x, .460 if x < 3.3 else .540, .41), .010, n=14) for x in (2.95, 3.20, 3.62)])
     r -= cyl((.054, .655, .5078), (.054, .655, .53), .1402, n=48)                                 # the strut tower's foot laps over the rail here
     return r, core
@@ -441,7 +448,7 @@ cross = cross - U([cyl((3.300, .235 + s * .036, .40), (3.300, .235 + s * .036, .
 (rail_r, core_r), (rail_l, _) = rail_(1), rail_(-1)
 cross -= both(core_r)
 rails = U(rail_r, mirror(rail_l - pbslot), strapb, arch_, cross, box((-.115, .5068, .518), (.085, .0348, .002))) - ribs
-P('rails', 'Frame rails and cross members', 'Body', [(rails, 'undercoat')], ex=(0, 0, .30), fn='Pressed hat sections welded up to the floor. Subframe, rear axle, springs, fuel tank and both bumper bars mount to them.', note='Section sizes and routing are estimated around the parts they carry.')
+P('rails', 'Frame rails and cross members', 'Body', [(rails, 'undercoat')], ex=(0, 0, .30), fn='Pressed hat sections welded up to the floor. Subframe, rear axle, springs, fuel tank and both bumper bars mount to them.', note='Section sizes and routing are estimated around the parts they carry. The left rail steps out by 41 mm beside the gearbox: Toyota’s section of the A541E (40-1, D07436) puts the gearbox’s end 438 mm from the engine, good to 8 mm, and with the engine where it stands here a straight rail would leave no room.')
 wbead = lambda y: rev([(.408, y - .012), (.412, y - .012), (.4155, y - .007), (.4155, y + .007), (.412, y + .012), (.408, y + .012)], (WHEELBASE, 0, .334), (0, 1, 0), 48)
 wh = U(wellr(WHEELBASE), [wbead(y) ^ box((WHEELBASE, .7, .80), (1, .6, .50)) for y in (.58, .67, .76)], U([hull(*[cyl((WHEELBASE + r * math.cos(t), y, .334 + r * math.sin(t)), (WHEELBASE + r * math.cos(t), .505, .334 + r * math.sin(t)), w, n=8) for r in (.20, .355) for y, w in ((.4935, .0085), (.4990, .0150))]) for t in np.radians((28, 59, 90, 152))]) ^ box((WHEELBASE, .7, .87), (1, .6, .80)))
 wh = wh.simplify(.0003) - spring_hole(.0668)
@@ -468,16 +475,18 @@ behind_lamp = both(hl) - level(.068)                           # room for the he
 apron = (apron ^ level(.02) - cyl((0, .54, .334), (0, 1.1, .334), .404, n=96)) - behind_lamp
 apron = max(apron.decompose(), key=lambda c: c.volume())
 LR('apron', 'Strut tower and inner fender', 'Body', [(apron, 'primer')], ex=(-.15, .55, .5), fn='Takes the full load of the front suspension strut into the body.')
-holes = U([cyl((-.695, y, .7), (-.695, y, .9), .0065, n=14) for y in (-.215, -.165, -.09, .0, .10, .165, .225)])
-wing = both(U([M.batch_hull([rbox((*a, .778), (.012, .012, .026), .004) for a in q]) for q in (((-.655, .374), (-.720, .374), (-.700, .430), (-.590, .455)), ((-.590, .455), (-.700, .430), (-.545, .600), (-.490, .590)), ((-.490, .590), (-.545, .600), (-.475, .690), (-.416, .690)))]))
+holes = U([cyl((-.670, y, .7), (-.670, y, .9), .0055, n=14) for y in (-.262, -.231, -.158, .0, .144, .260)], [cyl((-.668, y, .7), (-.668, y, .9), .0055, n=14) for y in (.3257, -.3228)], [box((-.6965, y, .795), (.0130, .0130, .06)) for y in (.3225, -.3233)])      # the row on top, and bolt and slot of the two radiator straps
+TOP_ = [(-.6565, .7700), (-.6565, .8000), (-.6595, .8030), (-.6850, .8030), (-.7030, .7870), (-.7310, .7870), (-.7310, .7630)]      # top rail from the side; its edges are read from the photo
+wing_ = outline([(-.637, .404), (-.615, .432), (-.585, .470), (-.547, .516), (-.510, .566), (-.482, .613), (-.456, .655), (-.437, .690), (-.427, .709), (-.486, .709), (-.529, .636), (-.552, .595), (-.595, .530), (-.6205, .491), (-.645, .460), (-.679, .422), (-.690, .404)], .003)      # both edges are read from the photo
+wing = both(ext(wing_, .7650, .7910, 'xy') - ext(off(wing_, -.0030), .7600, .7880, 'xy')) - U([cyl((x, y, .75), (x, y, .80), r, n=16) for x, y, r in ((-.494, .648, .0065), (-.517, .611, .0045))])
 gap_ = lambda x, y, z, w, h, R=None: rbox((x, y, z), (.06, w, h), min(w, h) * .48, 6)              # rounded lightening hole through a face
-rs = U((rbox((-.694, 0, .778), (.074, .80, .030), .006) - rbox((-.692, 0, .7730), (.064, .792, .024), .004)) + U([box((-.694, y, .776), (.070, .003, .026)) for y in (-.25, .05, .29)]) - holes, wing,
+rs = U((ext(outline(TOP_, .003), -.400, .400, 'xz') - ext(outline([(-.7282, .75), (-.7282, .7842), (-.7019, .7842), (-.6839, .8002), (-.6607, .8002), (-.6593, .7988), (-.6593, .75)]), -.396, .396, 'xz')) + U([ext(off(outline(TOP_, .003), -.0010), y - .0015, y + .0015, 'xz') for y in (-.20, .05, .29)]) - holes, wing,
        rbox((-.728, 0, .765), (.010, 1.06, .040), .003) - U([gap_(-.728, s * y, .763, .070, .018) for s in (-1, 1) for y in (.13, .24, .35)]),
        (rbox((-.745, 0, .325), (.06, 1.10, .05), .008) - rbox((-.735, 0, .325), (.066, 1.088, .0435), .005)) + U([box((-.744, y, .325), (.054, .003, .046)) for y in (-.42, -.21, 0, .21, .42)]) - U([cyl((-.735, s * .30, .34), (-.735, s * .30, .36), .009, n=18) for s in (-1, 1)], [gap_(-.77, s * y, .325, .085, .020) for s in (-1, 1) for y in (.105, .315)]),
        *[(rbox((-.745, s * .56, .483), (.035, .05, .346), .008) - rbox((-.740, s * .568, .483), (.038, .050, .336), .005)) - U([cyl((-.78, s * .562, z), (-.75, s * .562, z), .012, n=18) for z in (.445, .55)]) + rbox((-.7075, s * .56, .715), (.045, .05, .170), .008) for s in (-1, 1)],
        rbox((-.765, 0, .55), (.02, .03, .44), .006) - rbox((-.760, 0, .55), (.02, .022, .42), .003), hull(box((-.7741, 0, .735), (.0044, .104, .066)), box((-.7741, 0, .665), (.0044, .030, .02))) - U([gap_(-.7735, s * .027, .722, .020, .034) for s in (-1, 1)]), hull(rbox((-.7735, 0, .345), (.003, .09, .02), .001, 6), rbox((-.7735, 0, .405), (.003, .030, .02), .001, 6)),
        *[rbox((-.695, s * .478, .776), (.030, .180, .026), .005) for s in (-1, 1)])
-P('rad_support', 'Radiator support', 'Body', [(slim((rs ^ level(.012)) - behind_lamp, 3300), 'primer')], ex=(-.95, 0, .1), fn='Front frame that locates the radiator, headlights and hood latch.', note='The row of holes on top is read from the photo. The rest is estimated.')
+P('rad_support', 'Radiator support', 'Body', [(slim((rs ^ level(.012)) - behind_lamp, 3300), 'primer')], ex=(-.95, 0, .1), fn='Front frame that locates the radiator, headlights and hood latch.', note='The row of holes on top and both edges of the slanted ends are read from the photo. The rest is estimated.')
 P('headliner', 'Headliner', 'Interior', [(band(.055, .068) ^ topv(symx([(1.10, 0), (1.16, .53), (3.34, .51), (3.40, 0)]), 1.45, 1.8, .04), 'cloth_light')], ex=(0, 0, 2.42), fn='Fabric-covered roof lining.')
 SX = (.51, 2.53)
 sec_ = outline([(.7985, .384), (.8045, .390), (.8665, .390), (.8725, .384), (.8725, .340), (.8640, .322), (.8420, .3185), (.8420, .300), (.8375, .300), (.8375, .3185), (.8070, .322), (.7985, .334)])

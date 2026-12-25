@@ -31,7 +31,8 @@ UP = way((0, 0, 1))
 ALONG = {b: way((b * .5, 0, math.sqrt(3) / 2)) for b in (1, -1)}                          # along the bores of a bank, away from the crank
 
 
-COAT = {'manifold_lh': 'rust', 'radiator_cap': 'yellow'}                                  # what the photo shows in another color than the clean engine on the bench
+COAT = {'manifold_lh': lambda q: ['rust', 'heat'], 'radiator_cap': lambda q: ['yellow']}      # what the photo shows in another color than the clean engine on the bench
+SCALED = {'manifold_lh': lambda q: q[:, 2] > -.0445}                                    # from here on the second of the two: the flange is gray with scale, the pipes in front of it are tinted by the heat
 BARE = set(POSE.get('not_fitted', []))                                                  # on the bench, but not on this van
 LIFT = {'sta_terminal_nut': .002, 'alt_terminal_nut': .002}                            # in the van the end of a battery cable lies under these nuts
 
@@ -44,7 +45,8 @@ def pieces():
         S.update(s), W.update(w)
     W = {i: w for i, w in W.items() if i not in BARE}
     for i, m in COAT.items():
-        S[W[i]['shape']] = (*S[W[i]['shape']][:3], [m] * len(S[W[i]['shape']][3]))
+        p, t, f, _ = S[W[i]['shape']]
+        S[W[i]['shape']] = (p, t, SCALED[i](np.asarray(p)[np.asarray(t)].mean(1)).astype(np.asarray(f).dtype) if i in SCALED else np.zeros_like(f), m(i))
     for i, h in LIFT.items():
         W[i]['at'] = [T @ np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, h], [0, 0, 0, 1]]) for T in W[i]['at']]
     return S, W
@@ -134,23 +136,23 @@ HOLD = {'engine_cover': 'engine_cover_bolt', 'main_caps': 'main_cap_bolt; side_b
         'timing_cover_u': 'timing_cover_2_bolt', 'timing_cover_l': 'timing_cover_1_bolt; belt_plate_bolt', 'crank_pulley': 'crank_pulley_bolt', 'alternator': 'br_gen_bolt_a; br_gen_bolt_b',
         'bracket_alt': 'br_gen_1_nut; br_gen_2_nut; br_bar_nut; br_bar_bolt_b; br_bar_bolt_c; br_comp_bolt', 'ac_compressor': 'br_comp_stud_bolt; br_comp_low_bolt; br_link_bolt; br_link_nut',
         'ps_pump': 'br_pump_bolt_a; br_pump_bolt_b', 'bracket_ps': 'br_pump_bracket_bolt; br_pump_bracket_bolt_low; br_mount_lower_bolt_c', 'belt_alt': '', 'plenum': 'plenum_bolt; plenum_nut; stay_bolt#0; stay_bolt#1; hanger_1_bolt#0; hanger_1_bolt#1',
-        'intake_flap': 'acis_nut', 'throttle_body': 'throttle_bolt; throttle_nut', 'intake_lower': 'intake_bolt_long intake_bolt_short; intake_nut', 'fuel_rail': 'rail_bolt >R; rail_bolt >F; fuel_pipe_bolt',
+        'intake_flap': 'acis_nut', 'throttle_body': 'throttle_bolt throttle_bolt_short; throttle_nut', 'intake_lower': 'intake_bolt_long intake_bolt_short; intake_nut', 'fuel_rail': 'rail_bolt >R; rail_bolt >F; fuel_pipe_bolt',
         'exhaust_manifold_r': 'manifold_nut', 'exhaust_manifold_f': 'manifold_nut; stay_nut; stay_bolt_ex', 'mount_right': 'br_rubber_nut_b', 'mount_bracket': 'br_mount_lower_bolt br_mount_lower_bolt_long; br_mount_lower_nut',
         'mount_upper': 'br_rubber_nut_a; br_mount_upper_nut', 'dipstick': 'guide_bolt', 'thermostat': 'water_inlet_nut; inlet_pipe_bolt', 'inlet_housing': 'inlet_housing_bolt; inlet_housing_nut',
         'water_outlet': 'water_outlet_bolt water_outlet_bolt_long; water_outlet_nut', **{f'coil_{i}': 'coil_bolt' for i in range(1, 7)}, **{f'rod_{i}': 'rod_bolt' if i % 2 else 'rod_bolt_f' for i in range(1, 7)}}
 HOLD['belt_alt'] = 'br_screw'                                                            # belongs to the bracket and stays in it; turning it slackens the belt
-for v_, g_ in dict(alternator='@alternator', ac_compressor='@compressor', starter='@starter_ear; @battery; @starter', oil_filter='@oil_filter', ps_pump='@ps_switch', cam_valves='@oil_valve >R; @oil_valve >F; @cam_sensor >R; @cam_sensor >F', crank_sensor='@crank_sensor', knock_sensors='@knock >R; @knock >F; @knock_hex >R; @knock_hex >F',
+for v_, g_ in dict(alternator='@alternator', ac_compressor='@compressor', starter='@starter; @starter_ear', oil_filter='@oil_filter', ps_pump='@ps_switch', cam_valves='@oil_valve >R; @oil_valve >F; @cam_sensor >R; @cam_sensor >F', crank_sensor='@crank_sensor', knock_sensors='@knock >R; @knock >F; @knock_hex >R; @knock_hex >F',
                    af_sensors='@af_sensor >R; @af_sensor >F; @af_hex >R; @af_hex >F', intake_flap='@flap_valve', throttle_body='@throttle_sensor; @idle_valve', injectors='@injector >R; @injector >F', water_outlet='@temp_sensor', oil_pan='', **{f'coil_{i}': '@coil' for i in range(1, 7)}).items():
     HOLD[v_] = '; '.join(filter(None, [HOLD.get(v_, ''), g_]))
 SIDE = {'R': (1, 0, 0), 'F': (-1, 0, 0)}
 c_, s_ = lambda a: math.cos(math.radians(a)), lambda a: math.sin(math.radians(a))
 AC_Z = (407 - 1096) / 7610                                                              # compressor.py's place of its plug along the shaft
 # Every electrical socket and terminal of the engine: piece, mouth of its socket, the way a plug leaves it, both in the piece's own frame. bay.py runs the harness to them.
-SPOT = {'coil': ('coil_connector', (0, 0, .0221), (0, 0, 1)), 'injector': ('injector_connector', (0, 0, .0222), (0, 0, 1)), 'flap_valve': ('acis_vsv_connector', (0, 0, .0185), (0, 0, 1)), 'throttle_sensor': ('throttle_sensor', (-.0145 - .92 * .0200 / .9988, -.0010 - .12 * .0200 / .9988, .0085 + .37 * .0200 / .9988), (-.92, -.12, .37)),
-        'idle_valve': ('idle_valve', (-.0330, 0, .0130), (-1, 0, 0)), 'oil_valve': ('ocv_body', (.0390 * c_(50), .0390 * s_(50), .0310), (c_(50), s_(50), 0)), 'cam_sensor': ('vvt_sensor', (-.0020, 0, .0300), (0, 0, 1)), 'temp_sensor': ('temp_sensor', (0, 0, .0268), (0, 0, 1)),
+SPOT = {'coil': ('coil_connector', (0, 0, .0221), (0, 0, 1)), 'injector': ('injector_connector', (0, 0, .0222), (0, 0, 1)), 'flap_valve': ('acis_vsv_connector', (0, 0, .0185), (0, 0, 1)), 'throttle_sensor': ('throttle_sensor', (-.0260, -.0120, .0185), (-1, 0, 0)),
+        'idle_valve': ('idle_valve', (0, -.0380, .0410), (0, 0, 1)), 'oil_valve': ('ocv_body', (.0390 * c_(50), .0390 * s_(50), .0310), (c_(50), s_(50), 0)), 'cam_sensor': ('vvt_sensor', (-.0020, 0, .0300), (0, 0, 1)), 'temp_sensor': ('temp_sensor', (0, 0, .0268), (0, 0, 1)),
         'crank_sensor': ('crank_sensor', (.0010, -.0020, .0470), (0, 0, 1)), 'knock': ('knock_sensor', (.0270, 0, .0190), (1, 0, 0)), 'oil_switch': ('oil_pressure_switch', (0, 0, .0305), (0, 0, 1)), 'ps_switch': ('ps_switch', (0, 0, None), (0, 0, 1)),
         'af_sensor': ('af_lead', (0, .0690 + .965 * .0180 / .99939, .1243 - .26 * .0180 / .99939), (0, .965, -.26)), 'alternator': ('alt_regulator', (.0735 * c_(80), .0735 * s_(80), -.0015), (c_(80), s_(80), 0)), 'compressor': ('ac_harness', (.0690, -.0040, AC_Z), (0, 1, 0)),
-        'starter': ('sta_terminal_block', (-.0050, -.0463, .1192), (0, 0, 1)), 'charge': ('alt_terminal_nut', (0, 0, 0), (0, 0, 1)), 'battery': ('sta_terminal_nut', (0, 0, 0), (0, 0, 1)),
+        'starter': ('sta_terminal_block', (-.0270, -.0378, .1194), (0, 0, 1)), 'charge': ('alt_terminal_nut', (0, 0, 0), (0, 0, 1)), 'battery': ('sta_terminal_nut', (0, 0, 0), (0, 0, 1)),
         # and three places for a wrench on something that is not a bolt of its own, with the ears of the starter
         'oil_filter': ('oil_filter', (0, 0, None), (0, 0, 1)), 'knock_hex': ('knock_sensor', (0, 0, .0018), (0, 0, 1)), 'af_hex': ('af_shell', (0, 0, .0060), (0, 0, 1)), 'starter_ear': ('sta_housing', [(.06378, .02085, .0124), (-.04940, -.02463, .0124)], (0, 0, 1))}
 
@@ -582,10 +584,27 @@ def made():
     return pickle.loads(THIN.read_bytes())
 
 
+@functools.cache
+def bench():
+    """Where the pieces of the bench that this file leaves out stand in the van"""
+    M_ = np.eye(4)
+    M_[:3, :3], M_[:3, 3] = TURN, BACK
+    return {i: [M_ @ T for T in w['at']] for f in sorted(PIECES.glob('*.pkl')) for i, w in pickle.loads(f.read_bytes())[2].items() if i in BARE}
+
+
 def port(i, p=(0, 0, 0), d=(0, 0, 1), n=0):
     """A place on copy n of a bench piece and a direction there, given in the piece's own frame, both in the van. Hoses, cables and pipes of the van end on such places."""
-    T = made()['at'][i][n]
+    T = (made()['at'][i] if i not in BARE else bench()[i])[n]
     return T[:3, :3] @ np.array(p, float) + T[:3, 3], T[:3, :3] @ np.array(d, float) / np.linalg.norm(d)
+
+
+def loose(*ids):
+    """Bench pieces that a part of another file carries on, one closed body for each copy, where they stand in the van. The table's "not_fitted" names them."""
+    out = []
+    for f in sorted(PIECES.glob('*.pkl')):
+        _, S, W = pickle.loads(f.read_bytes())
+        out += [solid(van(p @ T[:3, :3].T + T[:3, 3]), t) for i in ids if i in W for p, t, *_ in [S[W[i]['shape']]] for T in W[i]['at']]
+    return out
 
 
 def outlet(i):

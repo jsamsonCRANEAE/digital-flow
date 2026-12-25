@@ -8,6 +8,7 @@ set(3, 'black trim plastic panel loom undercoat trim_tan trim_dark white aged ta
 set(4, 'rubber belt l_rubber');
 set(5, 'iron friction');                                                   // things that rust
 set(12, 'rust');                                                           // hot or bare steel, long since rusted: gray-brown scale with orange where it is fresh
+set(13, 'heat');                                                           // exhaust steel that runs hot: tan to copper with worn gray patches, straw where it leaves the engine, road rust further down
 set(6, 'cloth cloth_dark cloth_light carpet filter');
 set(7, 'steel machined copper brass');
 set(8, 'alu cover_silver');                                                // smooth painted aluminum
@@ -50,7 +51,17 @@ void surfaceDetail(float k,vec3 p,float up,float w,inout vec3 col,inout float ro
   float age=.32+.68*w,bay=smoothstep(1.02,.86,p.z)*smoothstep(-.98,-.85,p.x);
   float dust=smoothstep(.25,.95,up)*smoothstep(.30,.75,n1*.6+n2*.4)*age*.42;
   float grime=smoothstep(.50,.72,n1*.55+n2*.45+.10*smoothstep(.75,.25,p.z))*age*bay;
-  if(k>11.5){
+  if(k>12.5){
+    float a=fb(p*14.+5.),b=fb(p*61.),c=fb(p*190.),off=-.9694*p.x-.2453*p.z-.1492;   // off: how far in front of the flange on the front head
+    float eng=smoothstep(.44,.52,p.z),road=1.-eng;
+    col=mix(vec3(.265,.135,.075),vec3(.395,.265,.170),smoothstep(.34,.62,a*.7+b*.3));
+    col=mix(col,vec3(.62,.41,.20),eng*smoothstep(.052,.020,off)*smoothstep(.20,.12,p.y)*.85);          // the two runners toward the gearbox are straw colored
+    col=mix(col,vec3(.40,.375,.360),smoothstep(.50,.64,fb(p*8.+11.)*.7+b*.3)*(.80-.25*road));        // worn gray
+    col=mix(col,vec3(.52,.47,.43),smoothstep(.55,.95,up)*smoothstep(.36,.60,b)*.35*eng);             // rubbed bright on top
+    float r=smoothstep(.60,.72,b*.5+c*.3+a*.2+.10*road*w)*(.35+.65*road);
+    col=mix(col,mix(vec3(.16,.070,.032),vec3(.070,.036,.022),c),r);
+    col*=.84+.32*c;rough=clamp(.33+.26*b+.10*road+.35*r,.25,.95);metal=.92-.80*r;
+  }else if(k>11.5){
     float a=fb(p*17.+3.),b=fb(p*58.),c=fb(p*170.);
     col=mix(vec3(.074,.060,.052),vec3(.150,.082,.050),smoothstep(.38,.62,a*.6+b*.4));
     col=mix(col,vec3(.105,.098,.092),smoothstep(.50,.68,fb(p*11.+19.)*.6+b*.4)*(.85-.45*w));          // bare gray steel still showing
@@ -94,6 +105,7 @@ vec3 surfaceSlope(float k,vec3 p,float px){
   else if(k<6.5){f=700.;a=vec2(.30,.20);}
   else if(k<7.5){f=760.;a=vec2(.012,.010);}
   else if(k<8.5){f=900.;a=vec2(.018,.010);}
+  else if(k>12.5){f=420.;a=vec2(.045,.035);}
   else if(k>11.5){f=230.;a=vec2(.20,.16);}
   else if(k>10.5){f=420.;a=vec2(.07,.05);}
   else if(k>9.5){f=300.;a=vec2(.03,.02);}

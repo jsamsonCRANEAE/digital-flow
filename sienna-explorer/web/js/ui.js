@@ -19,7 +19,7 @@ export function h(tag, at = {}, ...kids) {
   e.append(...kids.flat().filter(x => x != null && x !== false));
   return e;
 }
-const TQ = { om: 'the 2003 Sienna owner’s manual', eng: 'Toyota’s repair manual for this engine, RM917E', cam: 'Toyota’s repair manual for this engine in the Camry, RM915E' };
+const TQ = { om: 'the 2003 Sienna owner’s manual', eng: 'Toyota’s repair manual for this engine, RM917E', cam: 'Toyota’s repair manual for this engine in the Camry, RM915E', box: 'Toyota’s repair manual for the gearbox A541E, August 2002' };
 const torque = ([src, n, deg]) => `Tighten to ${n} N·m (${n < 14 ? Math.round(n * 8.851) + ' in·lbf' : Math.round(n * .7376) + ' ft·lbf'})${deg ? `, then turn another ${deg}°` : ''}. From ${TQ[src]}.`;
 const mm = v => Math.round(v * 1000).toLocaleString('en-US');
 const KEY = 'sienna-measurements';

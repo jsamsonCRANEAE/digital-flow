@@ -19,6 +19,7 @@ SRC = {
     'belt': ('Parts catalog', 'https://partsfinder.bilsteingroup.com/article/febi/173348'),
     'rot': ('Parts catalog', 'https://www.partcatalog.com/products/advics-a6f060-disc-brake-rotor-front'),
     'drum': ('Parts catalog', 'https://www.vividracing.com/brembo-premium-equivalent-brake-drum-for-toyota-sienna-19982003-250mm-grey-cast-iron-p-154914870.html'),
+    'off': ('Worked out from the lengths of Toyota’s two drive shafts (ACRM033V2, page 30-2) between this gearbox and this track. Shop tables give 34 to 42 mm; Toyota does not publish it', 'https://gitlab.com/ToyotaManuals/Camry200208'),
     'bolt': ('Wheel size catalog', 'https://wheel-sizes.com/bolt-pattern/toyota/sienna/2003/'),
 }
 
@@ -245,8 +246,16 @@ def table(m):
         ('rotor_fr drum_rr', 'Wheelbase', 2900, 2900, 'om', mm(cd[0] - cr[0]), 1, 0),
     ]
     if tire:
-        T += [('tire_fr tire_fl', 'Front track', 1565, 1565, 'om', mm(tire['fr'][1] - tire['fl'][1]), 2, 0), ('tire_rr tire_rl', 'Rear track', 1610, 1610, 'om', mm(tire['rr'][1] - tire['rl'][1]), 2, 0)]
+        T += [('tire_fr tire_fl', 'Front track', 1565, 1565, 'om', mm(tire['fr'][1] - tire['fl'][1]), 2, 0), ('tire_rr tire_rl', 'Rear track', 1610, 1610, 'om', mm(tire['rr'][1] - tire['rl'][1]), 2, 0),
+              ('wheel_fr wheel_fl', 'Wheel offset, from the middle of the rim to its bolting face', 34, 42, 'off', offset(m, tire['fr']), 0, 0)]
     return T
+
+
+def offset(m, c):
+    """From the middle of the tire to the face the wheel is bolted on with, between the nuts and the bore"""
+    v = m.verts('wheel_fr')
+    r = np.hypot(v[:, 0] - c[0], v[:, 2] - c[2])
+    return mm(v[(r > .040) & (r < .068), 1].min() - c[1])
 
 
 def counts(svc):
