@@ -1,4 +1,10 @@
 // The simulation core for a web page. Same headers the tests and Unreal use; this file only hands over pointers.
+// It builds two things. Plain, it is the workshop's main core. With -DSTATION='"st_togi.cpp"' it is that one station's own small core and nothing else, so a station can be built and tested alone. See docs/STATIONS.md.
+#ifdef STATION
+#include "station.h"
+#include STATION
+int main() { return 0; }
+#else
 #include "kobo/Bend.h"
 #include "kobo/Body.h"
 #include "kobo/Cut.h"
@@ -7,12 +13,8 @@
 #include "kobo/Shop.h"
 #include <memory>
 using namespace kobo;
-#define API extern "C" __attribute__((visibility("default")))
-static std::unique_ptr<Bench> B, V; static std::unique_ptr<Cut> C; static std::unique_ptr<Strip> S; static std::string text; static std::vector<float> buf; static std::vector<double> inb;
-static int emit(std::ostringstream& o) { text = o.str(); return (int)text.size(); }
-static std::string q(const std::string& s) { std::string r = "\""; for (char c : s) { if (c == '"' || c == '\\') r += '\\'; r += c; } return r + "\""; }
-API const char* text_ptr() { return text.data(); }
-API const float* buf_ptr() { return buf.data(); }
+static std::unique_ptr<Bench> B, V; static std::unique_ptr<Cut> C; static std::unique_ptr<Strip> S;
+#include "out.h"
 
 // ---------- soundboard ----------
 API void bench_new(int wood) { B = std::make_unique<Bench>(woods().at(wood).id); }
@@ -68,12 +70,7 @@ API double strip_clock() { return S->clock; }
 API int strip_say(int i, double F) { std::ostringstream o; o << S->mentor(i, F); return emit(o); }
 
 // ---------- state in and out, for undo and for coming back tomorrow ----------
-struct IO { bool save; Vec& v; size_t i = 0;
-    void d(double& x) { if (save) v.push_back(x); else x = i < v.size() ? v[i++] : 0; }
-    template <class T> void n(T& x) { double q = double(x); d(q); if (!save) x = T(q); }
-    template <class T> void list(std::vector<T>& a) { int k = (int)a.size(); n(k); if (!save) a.assign(std::clamp(k, 0, 5000), T()); for (auto& x : a) n(x); } };
-static Vec pack; API double* in_ptr(int n) { inb.assign(n, 0); return inb.data(); }
-API const double* pack_ptr() { return pack.data(); }
+#include "keep.h"
 
 // ---------- the box ----------
 static std::unique_ptr<Body> Y; static Body::Voice vo; static int voStage = 0;
@@ -223,3 +220,4 @@ API int cut_state() { auto& c = *C; std::ostringstream o; auto b = [](bool v) { 
     const auto& s = c.seam; o << "],\"gap\":" << gap * 1e3 << ",\"shots\":" << c.shots << ",\"square\":" << c.wedgeGap() * 1e3 << ",\"seam\":{\"tried\":" << b(s.tried) << ",\"glued\":" << b(s.glued) << ",\"popped\":" << b(s.popped) << ",\"stuck\":" << b(s.stuck) << ",\"crushed\":" << b(s.crushed) << ",\"squeeze\":" << s.squeeze / 1e6 << ",\"bond\":" << s.bond << "}"
       << ",\"freed\":" << b(c.freed()) << ",\"tore\":" << b(c.tore) << ",\"toreAt\":" << c.toreAt << ",\"least\":" << c.least() * 1e3 << ",\"most\":" << c.most() * 1e3 << ",\"hole\":[" << c.hole[0] * 1e3 << "," << c.hole[1] * 1e3 << "],\"out\":" << b(c.out) << ",\"burst\":" << c.burst * 1e3
       << ",\"flipped\":" << b(c.flipped) << ",\"turned\":" << b(c.turned) << ",\"taped\":" << b(c.taped) << ",\"marked\":" << b(c.marked) << ",\"mirrored\":" << b(c.mirrored()) << ",\"sided\":" << b(c.sided()) << ",\"spare\":[" << c.spare(0, true) * 1e3 << "," << c.spare(0, false) * 1e3 << "," << c.spare(1, true) * 1e3 << "," << c.spare(1, false) * 1e3 << "]}"; return emit(o); }
+#endif

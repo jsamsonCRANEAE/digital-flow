@@ -1,6 +1,7 @@
-"""Exports from the CAD: export.py web <dir>     live tools for the browser bench, plus thumbnails
-                          export.py full <dir>    the finished guitar and every tool as GLB for Unreal, with textures"""
-import sys, os
+"""Exports from the CAD: export.py web <dir>               live tools for the browser bench, plus thumbnails, and every station
+                          export.py station <dir> togi    only these stations, each into <dir>/st_<id>/
+                          export.py full <dir>              the finished guitar and every tool as GLB for Unreal, with textures"""
+import sys, os, glob, importlib
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from lib import *
 import guitar, tools
@@ -39,9 +40,31 @@ def cutting_icons(out):
     O = bpy.data.objects; thumb(O['nata'], f'{out}/t_rive.png', 20, 25, rot=(0, 58, 0)); thumb(O['ryoba_300'], f'{out}/t_resaw.png', 12, 65); thumb(O['mawashibiki'], f'{out}/t_rim.png', 15, 60); thumb(O['hole_cutter'], f'{out}/t_hole.png', 25, 35); thumb(O['kebiki'], f'{out}/t_pair.png', 35, 35)
 
 
+# A station is any blender/st_<id>.py with models() and icons(out, thumb)
+STATIONS = sorted(os.path.basename(p)[3:-3] for p in glob.glob(os.path.dirname(os.path.abspath(__file__)) + '/st_*.py'))
+
+
+def station(i, out):
+    s = importlib.import_module('st_' + i); d = f'{out}/st_{i}'; os.makedirs(d, exist_ok=True); [os.remove(p) for p in glob.glob(d + '/*')]
+    for n, obs in s.models().items():
+        assert n.startswith(i + '_'), f"{n}: the names of a station's models begin with {i}_"; glb(f'{d}/{n}.glb', obs, False)
+    s.icons(d, thumb)
+
+
+def studio():
+    s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = 24; s.cycles.use_denoising = True; s.render.film_transparent = True
+    c = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); s.collection.objects.link(c); s.camera = c; c.data.type = 'ORTHO'
+    w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = srgb('d8d2c4'); w.node_tree.nodes['Background'].inputs[1].default_value = .7
+    l = bpy.data.lights.new('l', 'SUN'); l.energy = 4; l.angle = .3; lo = bpy.data.objects.new('l', l); s.collection.objects.link(lo); lo.rotation_euler = (math.radians(40), math.radians(-30), 0)
+
+
 if __name__ == '__main__':
     what, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True); collection('Export')
+    if what == 'station':
+        assert sys.argv[3:] and set(sys.argv[3:]) <= set(STATIONS), f'the stations are {", ".join(STATIONS)}'; studio()
+        for i in sys.argv[3:]: station(i, out)
+        sys.exit()
     if what == 'web':
         k, n, b = tools.kanna(), tools._nomi(24), tools.bending_iron()
         for o in (k, n, b): glb(f'{out}/{o.name}.glb', [o], False)
@@ -50,10 +73,7 @@ if __name__ == '__main__':
         was = set(bpy.data.objects); guitar.box_parts(); keep = [o for o in bpy.data.objects if o not in was and not o.name.startswith('binding')]; glb(f'{out}/box_inside.glb', keep, False)
         was = set(bpy.data.objects); guitar.neck(ends=True); new = [o for o in bpy.data.objects if o not in was]; glb(f'{out}/neck_ends.glb', [o for o in new if o.name.startswith(('neck', 'nut'))], False); glb(f'{out}/tuners.glb', [o for o in new if o.name.startswith('tuner')], False)
         was = set(bpy.data.objects); guitar.bridge(); glb(f'{out}/bridge.glb', [o for o in bpy.data.objects if o not in was and not o.name.startswith('end_pin')], False)
-        s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = 24; s.cycles.use_denoising = True; s.render.film_transparent = True
-        c = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); s.collection.objects.link(c); s.camera = c; c.data.type = 'ORTHO'
-        w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = srgb('d8d2c4'); w.node_tree.nodes['Background'].inputs[1].default_value = .7
-        l = bpy.data.lights.new('l', 'SUN'); l.energy = 4; l.angle = .3; lo = bpy.data.objects.new('l', l); s.collection.objects.link(lo); lo.rotation_euler = (math.radians(40), math.radians(-30), 0)
+        studio()
         thumb(k, f'{out}/t_plane.png', 35, 45, rot=(90, 0, 0)); thumb(n, f'{out}/t_carve.png', 10, 5, rot=(180, 0, 0)); thumb(b, f'{out}/t_bend.png', 30, 20)
         O = bpy.data.objects; thumb(O['radius_dish'], f'{out}/t_dish.png', 20, 72); thumb(O['spool_clamp'], f'{out}/t_clamp.png', 25, 15); thumb(O['straightedge'], f'{out}/t_set.png', 25, 30, rot=(0, 62, 0)); thumb(O['dozuki'], f'{out}/t_saw.png', 15, 60); thumb(O['fret_hammer'], f'{out}/t_fret.png', 70, 20, rot=(-72, 0, 0)); thumb(O['levelling_beam'], f'{out}/t_level.png', 25, 30, rot=(0, -62, 0))
         cutting_icons(out); last_icons(out); thumb(tools.tuning_fork(), f'{out}/t_tap.png', 15, 60); thumb(tools.hygrometer(), f'{out}/t_air.png', 0, 85)
@@ -62,8 +82,9 @@ if __name__ == '__main__':
         top = slab('bt', guitar.OUT, -2.9, 0, 'wood:sitka', holes=[circle(50, 60, (0, guitar.G.HOLE_Y))], mirror=True)
         for o in bs: o.parent = top; o.matrix_parent_inverse.identity()
         thumb(top, f'{out}/t_brace.png', 0, 50, rot=(0, 180, 0))
+        for i in STATIONS: station(i, out)
     else:
         guitar.build(patterns=('x',)); guitar.assemble()
         for o in list(bpy.data.objects):
             if o.name.startswith(('billet', 'offcut', 'hole_plug')) or o.name == 'board': bpy.data.objects.remove(o)
-        G_ = [o for o in bpy.data.objects if o.type == 'MESH']; glb(f'{out}/guitar.glb', G_, True); T = tools.build(); glb(f'{out}/tools.glb', T, True)
+        G_ = [o for o in bpy.data.objects if o.type == 'MESH']; glb(f'{out}/guitar.glb', G_, True); T = tools.build() + [o for i in STATIONS for obs in importlib.import_module('st_' + i).models().values() for o in obs]; glb(f'{out}/tools.glb', T, True)
