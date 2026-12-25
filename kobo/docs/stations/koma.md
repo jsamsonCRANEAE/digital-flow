@@ -40,6 +40,7 @@ Where the specification and the bench differ, on purpose:
 - The reamer's law counts dust from one whole turn to the next. Half turns and hundredths of a turn give the same hole, which the plain formula did not.
 - A pilot hole that stops short gives a torque between "piloted" and "no pilot", by the depth it has.
 - Weather, heat in the bone and the size of the string's ball are not modelled.
+- The bench does not lock the pin holes until the glue is a day old. When the player's own bridge is not glued yet, it says so once and lends the shop's guitar.
 - Jobs are named in the rank only if the player took them up. A job left to the shop passes, but it holds the rank down (`cap`): one tool of five gives at most Apprentice, three give Pupil, all five can give Master. At the first visit the rank looks at the bridge alone.
 
 ## What the old benches should read
@@ -67,6 +68,12 @@ Text to change in `data/setup_src.py`: steps 12 and 13 of `glue` and step 1 of `
 `data/process.json`, stage 9 step 0, says to make the bridge 9.0 mm thick. The blank must be 9.4, because fitting the foot takes 0.38 out of the middle. `docs/BOM.md` lists a 3/32 inch saddle blank: that is 2.4 mm in a 3.2 slot. It should be 9/64 inch (3.6 mm).
 
 The page also puts the player's own bridge on the guitar at the neck bench and the last bench (`elsewhere`), in place of the CAD one, once it is made.
+
+## How it is proved
+
+- `sim/tests/test_koma.cpp`: the test table of the specification, rows 1 to 22 and 25, and more: empty, half done, overdone, undo, a save cut off at every length. Rows 23 and 24 belong to the last bench. They can be run only when `Setup.h` reads the results above.
+- A play test drives every tool with a mouse at 1280 x 800, with one finger at 390 x 844 and with a simulated controller, to a good result and to a failure, with undo, save and reload. A real controller and a real phone have not been tried.
+- The paper still says "The shop did this for you" while the player is part-way, because the shell asks only whether a result exists. A line such as "Yours is not finished yet" would be truer. That is in `web/bench.js`, `shopLine`.
 
 ## Not done, not known
 
