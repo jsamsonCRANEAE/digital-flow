@@ -196,16 +196,23 @@ public:
     // ---------- 5. level ----------
     void wait(double to) { if (!glued || to <= hours) return; const double m = damp(hours) - damp(to); for (double& v : h) v -= m; hours = to; }                                                      // the water leaves, and the ring sinks with it
     double dry(int k) const { return h[k] - damp(hours); }                 // where it will end once it is dry
-    void work(int tool, int k, double set, int n) { for (int i = 0; i < n; ++i) { if (tool == PLANE) plane(h[k], s[k], set * iron); else rub(tool, h[k], s[k], woodAt(wood).janka); } shopMin += (tool == PLANE ? .5 : .3) * n / NA; }
+    // The plane in place: its flat sole is 40 mm wide and rides on the highest thing within 20 mm along the ring, so it does not dip into a low spot between high ones (C). to: a careful hand stops there, metres above the old show face
+    static constexpr double FREELY = -1;
+    void sole(int k, double set, double to) { double z = -1; for (int j = -4; j <= 4; ++j) { const int q = (k + j + NA) % NA; z = std::max(z, std::max(h[q], 0.) - s[q]); } z = std::max(z - set, to); const double zr = std::min(h[k] - s[k], z), zs = std::min(-s[k], z); s[k] = -zs; h[k] = zr - zs; }
+    // One even layer: down to the lowest place the hand means to reach in this lap. While anything stands above the spruce, that is never below the spruce
+    double skim(double set, int n) const { double top = -1, low = 1, face = -1; for (int k = 0; k < NA; ++k) { top = std::max(top, h[k] - s[k]); low = std::min(low, h[k] - s[k]); face = std::max(face, -s[k]); } return top > face + 1e-6 ? std::max(top - n * set * iron, face) : std::max(face - set * iron, low); }
+    int passes(int tool) const { return tool == PLANE ? high() > .25e-3 ? 4 : 1 : 4; }                                      // how many strokes one drag stands for: many while there is a lot to take, one at the end
+    void work(int tool, int k, double set, int n, double to = FREELY) { if (tool == PLANE) sole(k, n * set * iron, to); else for (int i = 0; i < n; ++i) rub(tool, h[k], s[k], woodAt(wood).janka); shopMin += (tool == PLANE ? .5 : .3) * n / NA; }
     // The tool goes from one place to another on the show face, metres from the centre. n: how many strokes this one stands for. Returns true if a strip broke below the surface
-    bool level(int tool, double x0, double y0, double x1, double y1, double set, int n) {
+    bool level(int tool, double x0, double y0, double x1, double y1, double set, int n, double to = FREELY) {
         if (!glued) return false; const double r0 = std::hypot(x0, y0), r1 = std::hypot(x1, y1), a0 = std::atan2(x0, y0), a1 = std::atan2(x1, y1), side = std::fabs(turn(a0, a1)) * (r0 + r1) / 2; if (std::min(r0, r1) > .085 || std::max(r0, r1) < .03) return false; bool chipped = false;
-        if (r0 > .035 && r1 > .035 && side < .2) walk(a0, a1, [&](int k, int, double) { if (k == prevK) return; prevK = k; work(tool, k, set, n); });
+        if (r0 > .035 && r1 > .035 && side < .2) walk(a0, a1, [&](int k, int, double) { if (k == prevK) return; prevK = k; work(tool, k, set, n, to); });
         const double mid = (RI + RO) / 2; if (std::fabs(r1 - r0) > side && (r0 < mid) != (r1 < mid)) { const int k0 = sector(a1); for (int j = -2; j <= 2; ++j) { const int k = (k0 + j + NA) % NA; if (tool == PLANE && set > .10e-3 + 1e-9 && h[k] > .2e-3) { notch[k] = .3e-3; chipped = true; } work(tool, k, set, n); } prevK = -1; }   // E: a coarse iron across the ring snaps strips that stand up
         return chipped;
     }
     double step(int k) const { return notch[k] > s[k] && notch[k] ? std::max(notch[k] - s[k], std::fabs(dry(k))) : std::fabs(dry(k)); }
     double finger(double a) const { const int k = sector(a); const double v = std::max(std::fabs(h[k]), notch[k] ? std::max(0., notch[k] - s[k]) : 0); return v >= .01e-3 ? v : 0; }                      // S: a fingertip finds about a hundredth of a millimetre
+    bool smooth() const { for (int k = 0; k < NA; ++k) if (std::fabs(h[k]) >= .01e-3) return false; return worst(&Rosette::step) <= .02e-3; }      // nothing left that a finger finds
     void patch() { notch.fill(0); shopMin += 10; }                         // a splinter of the same black maple, glued into the gap
     double left() const { return seat() - hi(s); }
     double worst(double (Rosette::*f)(int) const) const { double m = 0; for (int k = 0; k < NA; ++k) m = std::max(m, (this->*f)(k)); return m; }
@@ -221,7 +228,7 @@ public:
         if (tool == RING) { if (glued) return "ok"; if (!out) { if (free) return "lift"; if (taped) return "plane"; const bool o = lo(rc[1]) >= 2.05e-3, i = lo(rc[0]) >= 2.05e-3; if (o && i) return "tape"; if (wall ? o : i) return wall ? "inner" : "outer"; if (face != rightFace(wall, true)) return "turn"; return lo(rc[wall]) >= .5e-3 ? "follow" : "score"; }
             if (broken == 2) return "broken"; if (!open()) return "channel"; if (strips < need()) return "strips"; if (!tried) return "try"; const double C = fit(); if (C > .5e-3) return "narrow"; return C < .1e-3 ? in ? "raise" : "shave" : "ok"; }
         if (tool == INLAY) { if (glued) return "ok"; if (!ready()) return "need"; if (jammed) return "jammed"; if (home) return bars * BAR < 800 ? "bars" : "night"; if (!clock) return rehearsed ? "brush" : "rehearse"; if (wetted() < .97 && !placed) return "brush"; return placed == 0 ? "outer" : placed == 1 ? "inner" : placed == 2 ? "ring" : !paper ? "paper" : "press"; }
-        if (!glued) return "need"; if (hi(notch) > 0 && worst(&Rosette::step) > .1e-3 && high() < .1e-3) return "patch"; if (high() > .12e-3) return "plane"; if (hours < 72) return "wait"; return worst(&Rosette::step) <= .02e-3 ? "ok" : "last";
+        if (!glued) return "need"; if (hi(notch) > 0 && worst(&Rosette::step) > .1e-3 && high() < .1e-3) return "patch"; if (high() > .12e-3) return "plane"; if (hours < 72) return "wait"; return smooth() ? "ok" : "last";
     }
 
     // ---------- the mentor ----------
@@ -256,7 +263,7 @@ public:
         if (tool == FLUSH && glued) {
             const double S_ = hi(s), H = high(), L = low(); if (left() <= .2e-3) say(2, "The strips are breaking up.", mm("Only %.1f mm of the ring is left.", std::max(0., left())), "Undo. From the show face you only take what stands above it."); else if (S_ > .15e-3) say(S_ > .4e-3 ? 2 : 1, mm("You are digging spruce now. %.2f mm has gone from the face.", S_), "The spruce is half as hard as the ring. Anything that gives sinks into it and digs beside the ring.", "Put this tool down. A plane or a hard block rides on the ring.");
             if (hi(notch) > 0) say(2, "A strip broke below the surface.", "The iron was set coarse and went across strips that stood up with nothing behind them.", "Follow the ring round, or set the iron fine. The gap can be filled with a splinter of the same maple.");
-            if (hours < 72 && H < .03e-3 && S_ <= .15e-3) say(1, "It is flush today.", mm("The glue is still wet. As it dries, the ring will sink by another %.3f mm.", damp(hours)), "Wait until the third day, and take the last hair then."); else if (hours >= 72 && worst(&Rosette::step) <= .02e-3 && S_ <= .15e-3 && !hi(notch)) say(0, "Enough. Your finger finds nothing.", "The ring and the face are one surface.", "From here you work from the other side."); else if (hours >= 72 && L < -.02e-3) say(1, "The ring lies in a shallow dish.", "It was levelled while the glue was wet, and then it sank.", "Take the plane, set fine. It rides on the spruce and brings the face down to the ring.");
+            if (hours < 72 && H < .03e-3 && S_ <= .15e-3) say(1, "It is flush today.", mm("The glue is still wet. As it dries, the ring will sink by another %.3f mm.", damp(hours)), "Wait until the third day, and take the last hair then."); else if (hours >= 72 && smooth() && S_ <= .15e-3) say(0, "Enough. Your finger finds nothing.", "The ring and the face are one surface.", "From here you work from the other side."); else if (hours >= 72 && L < -.02e-3) say(1, "The ring lies in a shallow dish.", "It was levelled while the glue was wet, and then it sank.", "Take the plane, set fine. It rides on the spruce and brings the face down to the ring.");
         }
         std::stable_sort(v.begin(), v.end(), [](const Advice& a, const Advice& b) { return a.severity > b.severity; }); return v;
     }

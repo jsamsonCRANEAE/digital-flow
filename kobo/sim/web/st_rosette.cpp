@@ -49,7 +49,9 @@ API void rosette_pullout() { T->pullOut(); }
 API void rosette_night() { T->night(); }
 // flush
 API void rosette_wait(double hours) { T->wait(hours); }
-API int rosette_level(int tool, double x0, double y0, double x1, double y1, double set, int n) { return T->level(tool, x0, y0, x1, y1, set / K, n); }
+API int rosette_level(int tool, double x0, double y0, double x1, double y1, double set, int n, double to) { return T->level(tool, x0, y0, x1, y1, set / K, n, to / K); }      // to: -1000 is freely
+API double rosette_skim(double set, int n) { return T->skim(set / K, n) * K; }
+API int rosette_passes(int tool) { return T->passes(tool); }
 API double rosette_finger(double a) { return T->finger(a) * K; }
 API void rosette_patch() { T->patch(); }
 
