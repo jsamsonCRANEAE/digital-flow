@@ -156,3 +156,14 @@ With the first procedure, **no**: 20 of its 54 steps could not be done as writte
 ## 10. The game controller
 
 A simulated controller operated all 32 tools on the five benches, and each one changed the work or its reading as it should. It also covered PlayStation button names, a controller with unusual button numbering, a browser that blocks controllers, and handing over to the mouse and back. **No physical controller has been tried.** Shaking and the D-pad depend on the browser and the controller; "Teach it my buttons" on the controller page fixes odd numbering.
+
+## 11. The Windows program
+
+`app/test/windows_test.py` installs the finished setup on a Windows machine at GitHub and uses it with a virtual controller that is plugged in at the driver, so Windows treats it as a real device. It checks that setup needs no administrator, that the workshop fills the screen, that Windows and the program see the controller, that the controller chooses from the menu and planes a top, that shaking reaches the controller, that each stroke is on disk, that the screen stays awake, that the controller rests while another window is in front, that it notices a controller going to sleep, that a guitar file opens by double-click, that closing saves, and that uninstalling leaves the guitars.
+
+Not covered:
+
+- **Any physical controller, and the Bluetooth link itself.** The virtual one was a PlayStation 4 pad over a virtual cable. An Xbox pad could not be tried there: that server edition of Windows lacks the Xbox driver that desktop Windows has.
+- **A graphics card.** The machine has none, so it drew about 7 pictures a second at the lightest setting. Speed on an ordinary PC has not been measured.
+- **Desktop Windows 10 and 11.** The machine runs Windows Server. Fetching WebView2 when it is missing has not been tried either, because it was already there.
+- **A signature.** The program is not signed, so Windows warns before the first run.
