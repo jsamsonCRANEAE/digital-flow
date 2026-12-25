@@ -6,8 +6,8 @@
 
 Every mainstream arrangement view shows a song as a grid of clips, one row per track. Swell shows it as **one shape**.
 
-- Your loops are stacked as coloured bands, and every note sits at a height inside its band.
-- Two edges, top and bottom, run the length of the song.
+- Your loops are stacked as coloured bands, and every note is a string at its own height inside its band.
+- Two cords, upper and lower, run the length of the song. They are the edges of the shape, and they hold every string that is out of it.
 - **If a note is inside the shape, you hear it.** That is the only rule.
 
 What follows from that rule:
@@ -31,12 +31,12 @@ Sections (Intro, Build, Full, Break) are read from the shape. You never have to 
 
 | Usual studio software | Swell |
 |---|---|
-| Tracks are separate lanes of blocks | The whole song is one body of colour, and each row lines up with its band |
+| Tracks are separate lanes of blocks | The whole song is one body of strings, and each name lines up with its own |
 | Ruler along the top | Time runs through the middle, between melody and rhythm |
 | Transport bar | The playhead is the play button |
 | A separate editor panel | A band opens in place and the rest of the song stays in view |
 | Coloured clips on a coloured interface | The interface is neutral, so the only colour is the music |
-| Meters and flashing lights | Each hit ripples the metal it is cut from, at that sound's real level, length and pitch |
+| Meters and flashing lights | Each hit shakes its own string, at that sound's real level, length and pitch |
 
 The motion carries information: which sounds are in, when they hit, and how loud each one is. It follows the system's reduced-motion setting and can be switched off.
 
@@ -110,11 +110,33 @@ What the search did not turn up is a controller that plays the **arrangement**. 
 
 ## How it looks and moves
 
-One rule decides the look: **material means you can grab it or hear it**. The song is dyed metal, the voices and dial are machined parts, and all else is flat ink.
+One idea decides the look: **the song is strung**. Every note of every loop is a string. Outside the shape the strings lie gathered in two cords; where a cord is pulled away from the horizon they peel out of it and lie level, and those are the notes you hear. So the picture is not a drawing of the rule "inside the shape it sounds". It is the rule.
 
-One rule decides the motion: **edges obey only your hand, and the surface obeys only the sound**. A kick bends the reflections and never the outline, because the outline is the song. The picture waits for the speakers: it is held back by the delay the browser reports, so a hit is seen when it is heard.
+One rule decides the motion: **cords obey your hand, strings obey the sound**. A hit shakes its own string and never the outline, because the outline is the song. The picture waits for the speakers: it is held back by the delay the browser reports, so a hit is seen when it is heard.
 
-The lettering carries the same idea. Skywater is a typeface with one horizon and separate weights above and below it, so the wordmark is also the level meter: melody thickens the top, rhythm the bottom. Typefaces that react to sound are not new: [Type Physics](https://typephysics.type.today/) and the [Goertek typeface](https://daikoku.ndc.co.jp/work/goertek) both do. Two web searches found none split at a horizon this way. That is not proof that none exists.
+A whole song on one screen leaves about 15 pixels for a bar, too few to read notes. So while it plays, time opens around the playhead and the rest closes in to make room, with both ends still in sight. It holds still while your hand is on a cord.
+
+**Prior art.** Two web searches found no arrangement view made of strings and no opening of time around the playhead in studio software. That is not proof that none exists. The nearest found were [Hyperscore](https://wikipedia.com/wiki/Hyperscore), which draws music as coloured strokes, [The Shape of Song](https://meatballwiki.org/wiki/TheShapeOfSong), which joins repeated passages with arcs, and [Ardour's zoom focus](https://manual.ardour.org/ardours-interface/the-zoom-controls/), which zooms the whole view about the playhead.
+
+**Review.** Two AI reviewers judged a first version, one on art direction and one by using it in a browser. The second found faults that pictures hide: a pull made a hair instead of a lift, time jumped under the hand on release, and pinching redrew the song. Those are fixed and tested. No person has reviewed it yet.
+
+### Choosing the typeface
+
+The typeface drawn for the previous look read as uneven. It was replaced by audition:
+
+1. 35 open-licence variable typefaces, all under the SIL Open Font License, were set in the real interface at the same x-height. The old typeface was added as a hidden control.
+2. All 36 were shuffled behind code letters. Three AI reviewers ranked them separately: a type director, an interface specialist and a music producer.
+3. The names were opened only after all three had reported.
+
+| Reviewer | First | Then |
+|---|---|---|
+| Type director | Reddit Sans, 8.5 | Hanken Grotesk 7.8, Commissioner 7.5, Afacad Flux 7.3 |
+| Interface | Reddit Sans, 8.5 | Atkinson Hyperlegible Next 8.2, Hanken Grotesk 7.8, Funnel Sans 7.5 |
+| Music producer | Reddit Sans, 8.5 | Familjen Grotesk 8, Bricolage Grotesque 7.5, Afacad Flux 7 |
+
+Two named the same reason unprompted: the l curls off the baseline "like a string leaving the cord", and Swell's words are full of it (Swell, Bells, Full, Build). The third chose it because l and 1 cannot be confused. All three faulted the old typeface without knowing which it was.
+
+The scores are opinions from reviewers of one kind, who may share tastes. The strongest case against the choice is that it is another company's house typeface and will feel familiar to people who use that product. Swell answers with its name mark: the last l runs on as a string that low sounds swing and high sounds ripple.
 
 ## Your own audio
 
@@ -128,8 +150,8 @@ Measured here with a simulated interface on Linux:
 |---|---|
 | 30 kHz tone, device set to 96 kHz | Kept, 3.5 dB below a 1 kHz tone that was played 3.5 dB louder |
 | 30 kHz tone, device set to 44.1 kHz | Gone, and Swell warned |
-| Breaks at 96 kHz while the song plays, every sample checked | None in 24 takes. In 11 of them the browser ran dry once, and Swell closed the gap |
-| Breaks with the device at 44.1 kHz | The same gap is closed, leaving a 0.1 ms ripple about 40 dB below the signal |
+| Breaks at 96 kHz while the song plays, every sample checked | None in 24 takes with the earlier drawing, nor in 3 with the strings drawn by the slow software renderer. In 11 of the 24 the browser ran dry once, and Swell closed the gap |
+| Breaks with the device at 44.1 kHz | The same gap is closed, leaving a ripple at the join, usually about 40 dB or more below the signal. In 1 of 11 takes it was over the test's limit and could be heard as a faint click. At 96 kHz this does not happen, so set the device rate first |
 | Takes recorded from a stop, after Measure delay | Within about 0.6 ms of the beat |
 | Takes recorded along with the song | About 2 ms, of which about 1.5 ms is the test kick's own attack |
 

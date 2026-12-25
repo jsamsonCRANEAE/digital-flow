@@ -1,16 +1,18 @@
 # Swell
 
-A music workstation prototype where the arrangement is one shape. If a note is inside the shape, you hear it.
+A music workstation prototype where the arrangement is one shape made of strings. Every string is a note: let it out of the cord and you hear it, gather it in and it is silent.
 
-Open `index.html` in a browser, and keep the `art` folder beside it. There is no build step and nothing loads from the web.
+Open `index.html` in a browser. It is one file, there is no build step, and nothing loads from the web.
 
 Melody sits above a horizon and rhythm below it. Time runs along the horizon.
 
-- **Play**: the dial is both the play button and the playhead. Tap it, drag it, or drag along the horizon
-- **Shape**: pull the upper edge for melody, the lower edge for rhythm. While it plays, take hold of a handle on the moving line to perform that edge
+- **Play**: the ceramic ring is both the play button and the playhead. Tap it, drag it, or drag along the horizon
+- **Shape**: pull straight up or down to lift a cord by the bar, or draw along it freehand. While it plays, take hold of a small ring on the moving line to perform that edge
 - **Draw, Step, Flip**: sculpt freely, cut two-bar blocks, or make exceptions
-- **Rows**: each sound has its name, level and mute beside its band. Tap a name to open its loop in place, drag it to reorder
-- **Voices**: the round piece beside each name plays every note of that sound. Tap it to play it yourself. Turn the motion off under the tempo button
+- **Strum**: drag across the strings beside a name to play that sound by hand. Nothing in the song changes
+- **Names**: tap a name to open its loop in place, drag it to reorder (on a touch screen, hold it first)
+- **Shapes**: six whole arrangements to start from
+- **Touch**: one finger pulls or draws, two fingers move and stretch time
 - **Sections**: tap a name on the horizon to loop, duplicate, delete or reshape it
 - **Controller**: pair an Xbox, PlayStation or similar game controller over Bluetooth and press a button on it
 - **Loops**: drop in audio files, or record from an audio interface
@@ -57,34 +59,29 @@ Browsers do not use ASIO drivers, so monitor through the interface's direct moni
 
     node test/record.test.js 96000           # also 44100, playing and timing; Linux with PulseAudio
 
-Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops voices metal font`.
+Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops strum strings font`.
 
-`record.test.js` checks every sample of a take for breaks. `METAL=1` in front of it draws with the software renderer, the heaviest case.
+`record.test.js` checks every sample of a take for breaks. `STRINGS=1` in front of it draws with the software renderer, the heaviest case.
 
 ## How it is drawn
 
-Material means you can grab it or hear it. Everything else is flat ink.
+- **The strings** are drawn live on the graphics card, one for each note of each loop: 80 in the starter song. Inside the shape a string lies level at its own height. Outside it, it is laid into the cord. A shape change moves the strings, never a filled area.
+- **The light** comes from Blender Cycles. `art/silk.py` renders a bundle of fibres under studio light at 33 angles, measures the sheen, and writes that curve into the page. The glazed play ring is a Cycles render too.
+- **Motion** follows the sound. A struck string shakes at a rate set by its pitch and for as long as its sound rings. While the song plays, time opens up around the playhead so you can read the notes, and closes again when you stop.
+- **Recording comes first.** While an input is connected and the song plays, the strings hold one still picture.
 
-- **The song** is a sheet of dyed metal per sound, cut along the edges you drag, with each note cut through the dye. A shader relights it live from spheres path traced in Blender Cycles (`art/studio.py`). It needs WebGL 2 on a real graphics card; without one the page draws the same song flat.
-- **The voices** are modelled, animated and rendered in Cycles (`art/voices.py`). `art/voices.blend` is the finished set: open it in Blender and press Play.
-- **Motion** follows the sound: its real level, length and pitch. When nothing sounds, nothing moves. Edges move only under your hand.
-- **Recording comes first.** While an input is connected and the song plays, the metal holds one still picture and the voices rest.
-
-Add `#metal` to the address to see the metal without a graphics card, slowly.
+The strings need WebGL 2 on a real graphics card. Without one the page draws the same song more simply. Add `#strings` to the address to force the full picture, slowly.
 
     pip install bpy==5.3.1 pillow                  # Python 3.13
-    python art/studio.py                           # the light, written into index.html
-    python art/voices.py render kick               # one, or none named for all of them
-    python art/voices.py sheet                     # pack the frames into voices.webp
+    python art/silk.py sheen                       # measure the sheen, write it into index.html
+    python art/silk.py ring                        # render the play ring, write it into index.html
 
 ## The typeface
 
-Skywater was drawn for Swell. Every crossbar and joint sits on one horizon, and the parts of a letter above and below it have separate weights: `MELO` for melody, `RHYT` for rhythm, each 0 to 100. Letters never change width, so the wordmark can act as the level meter without anything shifting.
+All text is set in Reddit Sans, an open typeface chosen in a blind comparison of 35 ([how](RESEARCH.md#choosing-the-typeface)). `font/build.py` narrows its weight range, makes every digit the same width so counters never shift, and adds matching sharp and flat signs, which it lacked. The result is called Swell Text, because a changed font should not trade on the original's name. Its licence is in `font/OFL.txt`; keep that file with the font.
 
     pip install fonttools brotli
-    python font/build.py                           # writes the font files and updates index.html
-
-To use it elsewhere, install `font/Skywater.ttf`. It has six named styles: Light, Regular, Medium, Bold, Melody and Rhythm.
+    python font/build.py                           # needs npm to fetch the original; updates index.html
 
 ## Repeating the measurements
 
