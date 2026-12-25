@@ -15,7 +15,7 @@ for m in body interior gearbox engine_van chassis bay spare; do $PY blender/mesh
 for p in "${pids[@]}"; do wait "$p"; done
 $PY blender/meets.py
 $PY blender/export_web.py
-[ "${1:-}" = views ] && $PY blender/views.py
+[ "${1:-}" = views ] && { $PY blender/service.py || true; $PY blender/views.py; }      # views.py needs the table of the present parts; the first run of service.py may miss views of new ones, the second must not
 $PY blender/service.py
 $PY blender/specs.py
 [ "${1:-}" = room ] && $PY blender/bake.py 96
