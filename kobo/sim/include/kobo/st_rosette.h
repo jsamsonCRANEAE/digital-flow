@@ -191,7 +191,7 @@ public:
     double beta(int k, double st) const { if (jammed) return 0; if (cracked && std::fabs(turn(crackAt, phi(k))) < 20 * PI / 180) return 0; return wet[k] * bed(k, st) * skin(closed ? closed : clock) * hold(); }
     double line(int k) const { double m = 0; for (int q : {0, 1}) m = std::max(m, mark(q, k) + tear[q][k] + nickAt(q, k)); return std::max(0., fit() - .10e-3) / 2 + m; }   // E: half the swelling stays, because the glue sets while the wood is wide
     double sunkBy() const { return (1 - down) * seat(); }
-    void reglue() { h.fill(TALL - seat() + sunkBy()); }
+    void reglue() { h.fill(std::max(TALL, leaf) - seat() + sunkBy()); }      // what stands highest: the strips, or a ring left thicker than they are tall
     void night() { if (glued || !(home || jammed)) return; glued = 1; hours = 24; reglue(); if (!paper) { stuck = 1; shopMin += 20; } }
     double ringTop() const { return leaf - seat() + sunkBy(); }            // where the ring itself ends, above the show face, before anything is levelled
 
@@ -248,6 +248,7 @@ public:
             const double T = std::max(hi(tear[0]), hi(tear[1])), hiD = dmax(), st = seat(); if (T > .1e-3) say(T > .25e-3 ? 2 : 1, mm("The wall tore, %.1f mm into the face.", T), "The floor went below your score there. Fibres that were still whole pulled out from under the edge.", "Undo, and score that circle deeper before you go on.");
             if (hiD > T0 - 1e-3) say(2, "Stop. There is less than a millimetre of spruce under the chisel.", mm("The floor is %.1f mm deep here.", hiD), "Glue a thin ring of spruce into the channel and cut it again."); else if (st > 2.0e-3) say(2, mm("Too deep. The floor is at %.1f mm.", st), "A 3 mm top keeps less than a millimetre of spruce here.", "Glue a thin ring of spruce into the channel and cut it again.");
             else if (hiD > 1.7e-3 && hiD > st + .15e-3) say(1, mm("There is a pit %.1f mm deep.", hiD), std::fabs(rho) > .005 && lastDir * rho > 0 ? "One way round the chisel combs. This way the fibres dive, and it follows them down." : "The chisel went over this place more often than the rest.", std::fabs(rho) > .005 && lastDir * rho > 0 ? "Go round the other way with a thin bite. Over a pit the ring stands on glue alone." : "Take the high places down to 1.5 and leave this one alone. Over a pit the ring stands on glue alone."); else if (hiD > 1.6e-3 && v.empty()) say(1, mm("The deepest place is %.2f mm.", hiD), "The ring stands on the high spots, and over the low ones there is only glue.", "Stop there. Take the high places down to 1.5 and leave this one alone.");
+            if (std::fabs(rho) <= .005 && hiD > 0 && dmin() < 1.4e-3 && v.empty()) say(0, "This plate was split, not sawn.", "Its fibres run level with the face, so the chisel combs both ways round.", "Go whichever way suits your hand.");
             if (dmin() >= 1.4e-3 && hiD <= 1.6e-3) say(0, "One even floor.", "The wall is cut to 1.8 mm and the floor is at 1.5. Leave that difference alone. It keeps your corners clean.", "Now make the ring.");
         }
         if (tool == RING && !glued) {
