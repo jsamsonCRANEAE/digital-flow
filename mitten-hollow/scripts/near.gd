@@ -63,3 +63,5 @@ func _process(dt: float) -> void:
 	focus.dof_blur_near_distance = near; focus.dof_blur_near_transition = near * 0.7
 	_far = G.damp(_far, 15.0 if title else (22.0 if p.mode == "sit" or G.main.photo else (30.0 if p.charge >= 0.0 else 48.0)), 2.0, dt)
 	focus.dof_blur_far_distance = _far; focus.dof_blur_far_transition = _far * 1.3; focus.dof_blur_amount = 0.045 if title else 0.03
+	var c := Chat.of(p) if not title else 0.0      # a talk: your friend is sharp, what is behind them is not
+	if c > 0.0: var g := Chat.gap(p); focus.dof_blur_far_distance = lerpf(_far, g + 1.3, c); focus.dof_blur_far_transition = lerpf(_far * 1.3, 5.0, c); focus.dof_blur_near_distance = lerpf(near, 0.9, c); focus.dof_blur_near_transition = focus.dof_blur_near_distance * 0.7; focus.dof_blur_amount = lerpf(0.03, 0.055, c)

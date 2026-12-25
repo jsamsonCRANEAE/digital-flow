@@ -220,6 +220,7 @@ static func fold(t: String, w := 42) -> String:
 		else: row = q if row == "" else row + " " + q
 	return o + row
 func say(k: Node3D, t: String, d: float) -> void:
+	if k is Kid: (k as Kid).mien.speak(t)
 	if bubbles.has(k): bubbles[k].p.queue_free()
 	var p := bubble(k, t); hud.add_child(p); hud.move_child(p, 0); bubbles[k] = {"p": p, "t": d, "d": d, "s": t}
 func bubble(k: Node3D, t: String) -> PanelContainer:

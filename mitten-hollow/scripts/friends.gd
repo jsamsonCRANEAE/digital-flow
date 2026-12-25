@@ -355,7 +355,7 @@ func next() -> void:
 	var mood := s.substr(0, 1) if s.substr(1, 1) == " " and s.substr(0, 1) in "!~>" else ""
 	if mood != "": s = s.substr(2)
 	s = s.replace("{v}", str(st[who.kname].v)); t = stay(s)
-	who.say(s, t + 0.4); Said.keep(who.kname, s); _syl = clampi(s.length() / 6, 2, 9); _syl_t = 0.0
+	who.say(s, t + 0.4); Said.keep(who.kname, s); _syl = clampi(s.length() / 6, 2, 9); _syl_t = 0.0; Chat.gesture(who, s, mood)
 	match mood:
 		"!":
 			if who.mode == "free": who.cheer = 1.3

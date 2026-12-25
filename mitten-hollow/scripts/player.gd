@@ -39,7 +39,7 @@ func _ready() -> void:
 func look_input(d: Vector2) -> void:
 	if d.length_squared() > 0.000004: _swing = 0.0      # you know best where to look
 	cam_yaw -= d.x; cam_pitch = clampf(cam_pitch - d.y * (-1.0 if G.cfg.invert else 1.0), -1.15, 0.75)
-	idle = 0.0
+	idle = 0.0; Chat.touched(self, d)
 
 var _dash := false; var _ducked := false; var turning := 0.0      # how long a key has been turning you: see Keys.ease_in
 ## Back from a menu: the button that closed it must not make you duck.
@@ -169,6 +169,7 @@ func swing_to(k: Kid) -> void:
 		if free: break
 		s = -s
 	_swing = 1.6; _swing_k = 4.0; _swing_p = NAN
+	if G.cfg.calm: cam_yaw = _swing_to; cam_pitch = clampf(cam_pitch, -0.30, -0.06); _swing = 0.0      # a cut
 var _swing_k := 4.0; var _swing_p := NAN
 ## The same for the cat, who is small and sits at your feet or on your lap. Touch the camera and it is yours again.
 func look_in(y: float, pitch: float, secs: float, k: float) -> void: _swing_to = y; _swing_p = pitch; _swing = secs; _swing_k = k
@@ -210,6 +211,7 @@ func _camera(dt: float) -> void:
 	_fov = G.damp(_fov, 58.0 + (6.0 if run and sp > 4 else 0.0) + (clampf(sp * 1.1, 0, 16) if mode == "sled" else 0.0) + (clampf(sp * 0.9 - 4.0, 0, 6) if mode == "ride" else 0.0) - (7.0 if charge >= 0.0 else 0.0) - (6.0 if seated else 0.0), 5.0, dt)
 	if G.cfg.calm: _fov = 58.0
 	cam.fov = _fov
+	Chat.shoot(self, dt)
 
 func _cam_hit(p: Vector3) -> bool:
 	for b: Dictionary in G.world.boxes:
