@@ -217,9 +217,7 @@ func apply_cfg() -> void:
 	if not bot:
 		var m := DisplayServer.WINDOW_MODE_FULLSCREEN if G.cfg.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != m: DisplayServer.window_set_mode(m)
-	if state != "boot": G.pace.relief = 0; G.pace.k = 1.0; G.cfg.erase("tuned")
-	elif G.cfg.smooth and G.cfg.get("tuned") is Vector2: G.pace.k = clampf(G.cfg.tuned.x, 0.5, 1.0); G.pace.relief = clampi(int(G.cfg.tuned.y), 0, 3)
-	G.pace.apply()
+	G.pace.fresh(); G.pace.apply()
 
 func _physics_process(dt: float) -> void:
 	if get_tree().paused or state == "boot": return
