@@ -217,7 +217,7 @@ func _fight(dt: float) -> void:
 
 ## Somebody has walked right up to you, or round the back of your wall. A wall is no use then: turn round, keep moving, and give it back.
 func _answer(dt: float, lv: Array) -> bool:
-	if TURN[G.cfg.difficulty] <= 0.0: return false
+	if TURN[G.cfg.difficulty] <= 0.0 or not act in ["cover", "fetch", "hide", "peek", "answer"]: return false
 	var s := -1.0 if team == 0 else 1.0; var who: Kid = null; var bd := INF
 	for f in (G.fight.cool_team if team == 0 else G.fight.warm_team):
 		var d := f.position.distance_to(position); if f.plop <= 0.0 and d < bd and d < (9.0 if (f.position.x - World.ARENA.x) * s > 3.0 else 4.5): bd = d; who = f

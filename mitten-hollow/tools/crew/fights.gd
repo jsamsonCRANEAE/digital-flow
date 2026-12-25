@@ -53,12 +53,19 @@ class Hand:
 	func exposed(k: Kid) -> bool:
 		if k.plop > 0.0: return false
 		var a: Array = seems(k); var v := Balls.solve(p.hand(), a[0], 21.0); return v != Vector3.ZERO and clear(v, a[0])
+	## Nobody sees what happens behind their back: a snowman counts from the moment it is in the picture, takes a mug, or has been about for a while.
+	var born := {}
+	func noticed(h: Waves.Hopper) -> bool:
+		if not born.has(h): born[h] = t
+		if born[h] < -1.0: return true
+		var to := G.flat(h.position - p.position); if h.mug or t - born[h] > 1.6 + o.rt * 2.0 or absf(wrapf(G.yaw_of(to) - p.cam_yaw, -PI, PI)) < 0.8: born[h] = -99.0; return true
+		return false
 	func choose() -> Object:
 		var f := G.fight; var best: Object = null; var bd := INF
 		if f.waves:
 			for h in f.waves.all:
 				var d := h.position.distance_to(f.waves.pot()) - (9.0 if h.mug else 0.0)
-				if d < bd and h.position.distance_to(p.position) < 20.0: bd = d; best = h
+				if d < bd and h.position.distance_to(p.position) < 20.0 and noticed(h): bd = d; best = h
 			return best
 		for k: Kid in (f.cool_team if p.team == 0 else f.warm_team):
 			if k.plop > 0.0: continue
@@ -165,18 +172,20 @@ func lean() -> void:
 	for q: Node in [G.dog, G.near, G.mirror, G.words, G.trails]: if q: q.set_process(false); q.set_physics_process(false)
 
 func match_(hands: Array, limit: float) -> Dictionary:
-	var f := G.fight; f.begin(); var tm := 0.0; var was := "count"; var t0 := 0.0; var R := []; var W := []; var sc := [0, 0]; var wn := 0; var mug0 := 5
+	var f := G.fight; f.begin(); var tm := 0.0; var was := "count"; var t0 := 0.0; var R := []; var W := []; var sc := [0, 0]; var wn := 0; var mug0 := 5; var took := {}
 	while f.state in ["count", "play", "rest"] and tm < limit:
 		await T.get_tree().physics_frame; tm += 1 / 60.0
 		if f.state != was:
 			if was == "play" and f.kind != "waves": R.append([f.score[0], f.score[1], snappedf(tm - t0, 0.1)])
 			if f.state == "play": t0 = tm
 			was = f.state
+		if f.waves and f.waves.mugs < mug0: took[f.waves.n] = int(took.get(f.waves.n, 0)) + 1
+		if f.waves: mug0 = f.waves.mugs
 		if f.waves and f.waves.n != wn: wn = f.waves.n; W.append([snappedf(tm, 1), f.waves.mugs])
 		for h: Hand in hands: h.tick(1 / 60.0)
 	if f.kind != "waves" and was == "play": R.append([f.score[0], f.score[1], snappedf(tm - t0, 0.1)])
 	for h: Hand in hands: h.still()
-	return {"wins": f.wins.duplicate(), "sum": f.sum.duplicate(), "t": snappedf(tm, 0.1), "rounds": R, "waves": W, "wave": wn}
+	return {"wins": f.wins.duplicate(), "sum": f.sum.duplicate(), "t": snappedf(tm, 0.1), "rounds": R, "waves": W, "wave": wn, "took": took, "won": f.waves != null and f.waves.won}
 
 ## Many matches in a row, one line of numbers each. Not part of the suite.
 func t_fights_many() -> void:
@@ -331,13 +340,14 @@ func t_fights_close() -> void:
 		turned.append(n); G.fight.leave()
 	T.ok(turned[0] == 0 and turned[1] > 40 and turned[2] > 40, "somebody behind them: Gentle, Playful, Rascally: %s of 59 moments facing you" % [turned]); G.cfg.difficulty = 1
 
+func _pic(n: String) -> void: Engine.time_scale = 0.001; T._cap(false); await T.frames(3); await T.snap(n); T._cap(true)      # names with an f are films to the harness, so these take their own picture
 func s_fights_evening() -> void: # the snowmen say please
 	T.fresh(); G.cfg.game = 2; G.world.set_time(0.62); G.cfg.time = 3; G.fight.begin(); await T.sim(6.0); var w := G.fight.waves; _empty(w); w.n = 12; w._rest = 0.0; w.mugs = 3; w._shelf(); w.show = 0.0; w.won = true; G.fight._drop = 999.0
-	T.at(w.pot().x - 1.6, w.pot().z + 1.4, -PI / 2, 0.03); await T.sim(8.6); G.ui._toast = 3.0; Engine.time_scale = 0.001; T._cap(true)
+	T.at(w.pot().x - 1.6, w.pot().z + 1.4, -PI / 2, 0.03); await T.sim(8.6); G.ui._toast = 3.0; await _pic("fights_evening")
 func s_fights_watch() -> void: # somebody jumps in front of their snowman
 	T.fresh(); G.cfg.game = 1; G.world.set_time(0.19); G.fight.begin(); await T.sim(4.0); var f := G.fight; var g: Npc = f.guards[1]; f._drop = 999.0; T.at(World.ARENA.x + 7.4, World.ARENA.y + 3.2, -PI / 2 + 0.42, -0.02); var p := G.player; g._seen.clear(); seed(2)
 	for i in 6: p.ammo = 3; g._shy = 0.0; g._save = 0.0; p.safe = 1.0; p.throw_at(Balls.solve(p.hand(), f.men[1].position + Vector3.UP * 1.7, 14.0)); await T.sim(0.30); if g._save > 0.0: break
-	await T.sim(0.10); Engine.time_scale = 0.001; T._cap(true)
+	await T.sim(0.10); await _pic("fights_watch")
 
 ## Is the stand-in itself any good? One friend rooted to the spot, then one real match, every throw explained.
 func t_fights_self() -> void:

@@ -7,7 +7,7 @@ extends Node3D
 const POT := Vector2(-8.4, 0.0)            # the kettle, seen from the middle of the arena
 const MUGS := 5; const EVENING := 12
 const KIND := {                            # radii, snowballs it takes, speed, hat
-	"small": [[0.30, 0.22, 0.17], 1, 2.05, 5], "plain": [[0.42, 0.31, 0.23], 2, 1.45, 6], "grump": [[0.40, 0.31, 0.24], 2, 1.35, 11], "king": [[0.86, 0.62, 0.46], 7, 0.85, 1]}
+	"small": [[0.30, 0.22, 0.17], 1, 2.05, 5], "quick": [[0.27, 0.21, 0.17], 1, 3.1, 3], "plain": [[0.42, 0.31, 0.23], 2, 1.45, 6], "grump": [[0.40, 0.31, 0.24], 2, 1.35, 11], "king": [[0.86, 0.62, 0.46], 7, 0.85, 1]}
 
 class Hopper:
 	var q: Builds.Pile; var what := ""; var hp := 1; var speed := 1.0; var beat := 0.0; var going := Vector3.ZERO; var position := Vector3.ZERO; var up := 0.0; var act := "come"; var mug: Node3D; var arm := -1.0; var cool := 0.0; var way := 0.0; var ring: MeshInstance3D; var out := Vector3.ZERO; var slow := 0.0; var over := 0.0
@@ -38,14 +38,16 @@ func setup() -> void:
 	for w: String in KIND: G.builds.figure(0, -300, 0, KIND[w][0], KIND[w][3]).queue_free()      # model them now, not in the middle of a throw
 static func _cup() -> Node3D: var m := MK.new(); var red := Color("e2604f"); m.lathe([Vector2(0.001, 0.0), Vector2(0.075, 0.0), Vector2(0.085, 0.16), Vector2(0.06, 0.16), Vector2(0.06, 0.12), Vector2(0.001, 0.12)], Transform3D(), red, 12); m.torus(Vector3(0.10, 0.08, 0), 0.04, 0.016, red, 8, 4); return m.cubes(0.025, G.snow_mat, true, true)
 
-## What comes in wave k: more of them, and now and then something new.
+## What comes in wave k: more of them, and now and then something new. From the fourth on a few quick ones take the long way round.
 static func plan(k: int, players: int, hard: int) -> Array[String]:
-	var out: Array[String] = []; var many := roundi((4.0 + k) * (0.5 + 0.5 * players) * [0.8, 1.0, 1.2][hard])
+	var out: Array[String] = []; var many := roundi((5.5 + k) * (0.45 + 0.55 * players) * [0.66, 1.0, 1.35][hard])
 	for i in many: out.append("small" if (i + k) % 3 == 0 else ("grump" if k >= 3 and (i + k) % 5 == 1 else ("plain" if k >= 2 else "small")))
+	var quick := 0 if k < 4 else roundi((1.0 + (k - 4) / 4.0) * (0.45 + 0.55 * players) * [0.45, 1.2, 1.9][hard])
+	for i in mini(quick, many): out[(i * 2 + 1) * many / (quick * 2)] = "quick"
 	if k % 5 == 0 or k == EVENING: out.insert(out.size() / 2, "king")
 	return out
 ## Seconds between two of them: closer together every wave, and with every one of you.
-func _gap() -> float: return maxf(0.45, 2.3 - n * 0.11) * [1.3, 1.0, 0.85][G.cfg.difficulty] / (0.5 + 0.5 * hands)
+func _gap() -> float: return maxf(0.45, 1.85 - n * 0.085) * [1.5, 1.0, 0.76][G.cfg.difficulty] / (0.45 + 0.55 * hands)
 
 func _wave() -> void:
 	if n == 3: G.main.task("mugs")
@@ -55,6 +57,7 @@ func _wave() -> void:
 	if n > 1 and n % 3 == 1 and mugs < MUGS: mugs += 1; _shelf(); G.ui.toast("Somebody washed a mug: one more!", 2.4)
 	G.ui.big("Wave %d" % n if n != EVENING else "The last wave!"); G.sfx.ui("go", -3.0, 0.95); G.ui.pop_score(1); G.ui.pop_score(0)
 	if _queue.has("king"): G.ui.toast("The ground is shaking a bit. Something large is coming.", 3.0)
+	elif n == 4: G.ui.toast("Quick ones in green caps! They come round the side", 3.0)
 	elif n == 3: G.ui.toast("Some of them throw back now!  You can catch those", 3.0)
 
 func step(dt: float) -> void:
@@ -72,7 +75,7 @@ func step(dt: float) -> void:
 
 func _come(what: String) -> void:
 	var k: Array = KIND[what]; var h := Hopper.new(); h.what = what; h.hp = k[1] + (hands - 1) * 2 if what == "king" else k[1]; h.speed = k[2] * (1.0 + minf(n, 16) * 0.055); h.beat = randf()
-	var wide := minf(1.0 + n * 0.12, 2.5); var a := randf_range(-wide, wide)      # at first only from where you are looking
+	var wide := minf(1.0 + n * 0.12, 2.5); var a: float = randf_range(-wide, wide) if what != "quick" else randf_range(1.5, 2.3) * [-1, 1].pick_random()      # at first only from where you are looking
 	var p := Vector2(World.ARENA.x + POT.x, World.ARENA.y + POT.y) + Vector2(cos(a), sin(a)) * (19.0 if absf(a) < 1.1 else 12.5); p.x = clampf(p.x, World.ARENA.x - 17.0, World.ARENA.x + 14.5); p.y = clampf(p.y, World.ARENA.y - 12.0, World.ARENA.y + 12.0)
 	h.position = G.world.at(p.x, p.y); h.out = h.position; h.q = G.builds.figure(p.x, p.y, 0.0, k[0], k[3]); h.q.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; h.q.reset_physics_interpolation(); h.cool = randf_range(1.0, 2.5); h.way = randf_range(-0.5, 0.5); h.ring = G.fight.ring(2, k[0][0] + 0.18); add_child(h.ring); h.ring.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; h.ring.position = h.position; h.ring.reset_physics_interpolation(); all.append(h)
 	G.fx.burst(h.position + Vector3.UP * 0.4, Vector3.UP, 1.3); G.sfx.play("hit1", h.position, -6.0, 0.7)
