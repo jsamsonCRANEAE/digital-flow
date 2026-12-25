@@ -4,6 +4,7 @@ extends Kid
 
 enum {LOST = -3, ANY, KEYS}       # `dev`: a controller's number, or one of these. ANY = you play alone and everything in reach is yours; LOST = a controller fell asleep
 var dev := ANY; var brand := 0; var title := ""; var guid := ""; var seat := 0      # which place at the table, 0 to 3
+var was := LOST; var slept := 0.0; var quiet := 0.0      # the number their controller had before it went quiet, and when that was; how long nobody has touched it
 var peg := 0; var nap := 0.0      # whose clothes these are: 0 lives here, 1 to 3 are guests. And how long a controller that went quiet may still come back
 var outfit := [0, 0, 0, 0]; var bonks := 0; var streak := 0; var chain := 0.0; var cool := 0.0
 ## The name of one of your own buttons. Alone that is the plain action; together everyone has a set, "throw@2".
@@ -49,10 +50,10 @@ func let_go() -> void: _ducked = on("crouch"); _dash = false; _want_throw = fals
 
 func control(dt: float) -> void:
 	_late = maxf(0.0, _late - dt); _hop = maxf(0.0, _hop - dt); _grab = maxf(0.0, _grab - dt)
-	var stick := Input.get_vector(act("look_left"), act("look_right"), act("look_up"), act("look_down"))
+	var stick: Vector2 = G.party.steer(self, "look_")
 	# slower up and down, and slower while you aim: a thumb is not a wrist
 	if stick.length() > 0.05: look_input(stick * stick.length() * Vector2(1.0, 0.75) * dt * (2.9 if charge < 0.0 else 1.7) * G.cfg.sens)
-	var mv := Input.get_vector(act("left"), act("right"), act("up"), act("down"))
+	var mv: Vector2 = G.party.steer(self)
 	wish = Basis(Vector3.UP, cam_yaw) * Vector3(mv.x, 0, mv.y)
 	# click the left stick to run until you stop, or hold the shoulder button
 	if hit("dash"): _dash = not _dash
