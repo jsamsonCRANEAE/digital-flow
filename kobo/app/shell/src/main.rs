@@ -87,7 +87,8 @@ fn main() {
                 .title("Kobo Workshop").inner_size(1280., 800.).min_inner_size(800., 560.).center().maximized(true).fullscreen(wants_full(&h)).visible(false)
                 .background_color(tauri::window::Color(23, 32, 63, 255)).disable_drag_drop_handler()
                 .on_navigation(|u| matches!(u.scheme(), "tauri") || u.host_str() == Some("tauri.localhost"));
-            #[cfg(windows)] { w = w.additional_browser_args("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required"); }
+            // Setting our own arguments makes WebView2 overlook the variable developers and tests use, so it is added back
+            #[cfg(windows)] { w = w.additional_browser_args(&format!("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required {}", std::env::var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS").unwrap_or_default())); }
             w = w.zoom_hotkeys_enabled(false);
             let w = w.build()?;
             // Leaving waits for the last stroke to be saved, but not for ever
