@@ -4,6 +4,13 @@ The newest version first. tools/release.sh wants a part for the version it build
 
 ## New in 4.0
 
+**Look at this**
+- Your first morning begins up on Big Hill, over the waking village. Once, and any button skips it.
+- Talks you can see: the view comes round to your friend's face, mouths and brows move, and hands talk along.
+- Side steps, back steps, boots that step when you turn, and hits and falls from four sides. From behind you land on your tummy.
+- Whose side is who? Rings with a shape of their own, hat bands, a small mark over far rivals, and dark rims on snowballs.
+- After a match everybody comes together for a picture.
+
 **Everybody can play**
 - Change any button, for keyboard, mouse and controller. The whole game can be played with a keyboard alone, and hints name what is printed on yours.
 - A first lesson by doing: walk, pet Biscuit, throw, pack, roll. Each line stays until you have done it. Guests get one of their own.

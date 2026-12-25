@@ -56,7 +56,7 @@ Press F3 to see frames a second.
 **Change any button** in Settings > Playing > Change buttons. If a button has a job already, the game says so; press it again and the two swap. Only Esc and
 Menu stay where they are. The game can be played with the keyboard alone, and every hint names what is printed on your own keyboard.
 
-**Your first minutes:** walk, pet Biscuit, throw, pack, roll. One line at a time, and each stays until you have done it. Guests get a short one of their own.
+**Your first minutes** begin up on Big Hill, once, and any button skips it. Then: walk, pet Biscuit, throw, pack, roll. One line at a time, and each stays until you have done it. Guests get a short one of their own.
 
 ### Your save
 
@@ -124,6 +124,8 @@ Ring the bell and pick a game. A match takes two to four minutes, and one button
 | Guard the snowman | Each side has a snowman, and somebody stands in front of it and catches what flies at it. Bonk them first: the way is clear for five seconds. Knock the snow off theirs and keep yours standing |
 | They want our cocoa! | Everybody on one side, alone or together. Snowmen come hopping for your five mugs, wave after wave. One that gets a mug runs for it: hit it and the mug is yours again. After twelve waves comes something worth staying for, and then you can stay up late |
 
+- **Whose side is who?** Mittens stand in an unbroken ring and wear a plain hat band. Snowcaps stand in a ring like a snowflake, with snow on theirs. A rival far away has a small
+  mark overhead, and none while ducking. On a shared screen your corner says which side you are on: Blue can be a Mitten.
 - **Golden throw.** When your arm is all the way back the ring turns gold for a moment. Let go then, and the ball is faster and knocks a friend over for longer.
 - **Catch.** Pale squares close in around the middle of your view when a snowball is about to reach you. Press the packing button as they turn blue. The ball is yours, and thrown back it counts double.
 - **Blizzard.** Three bonks in a row (eight against the snowmen) without being hit, and for five seconds you never run out of snow.
@@ -198,6 +200,7 @@ Trust only ever grows. Nothing you do loses it, and no snowball ever hits the ca
 
 Juniper, Bram, Wren, Otis and Pip listen now. Walk up to one of them and press E (X on an Xbox controller).
 
+- **Talks you can see:** the view comes round to their face while they tell you something. Look round or walk off, and it is yours again.
 - **Yesterday:** they mention things you really did the day before: a fight, a fast sled ride, a snowball you caught. They speak to each of you about your own day, and what
   nobody saw is not said. The same sentence rests for two weeks.
 - **Take your time:** their words stay as long as you like (Settings > Playing), and **What they said** in the diary shows the last lines again.
@@ -262,6 +265,7 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `scripts/pages.gd`, `touch.gd` | Whose page is open, asking everybody, and telling a thumb from a worn stick |
 | `scripts/lesson.gd`, `nearby.gd`, `news.gd` | The first lesson, help where you stand, and messages that wait their turn |
 | `scripts/bench.gd`, `awake.gd` | Measure this PC, and what the game does behind another window |
+| `scripts/chat.gd`, `face.gd`, `badge.gd`, `group.gd`, `opening.gd` | The view in a talk, mouths and brows, whose side somebody is on, the picture after a match, the first morning |
 | `scripts/sfx.gd` | All sound: who hears what, how loud, from which side |
 | `scripts/party.gd` | Who is playing: logging in and off, clothes, and a set of buttons for each controller |
 | `scripts/split.gd`, `scripts/pane.gd` | The split screen: a view, a lens and a small display for each player |
