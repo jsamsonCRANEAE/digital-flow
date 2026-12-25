@@ -1,1 +1,1 @@
-efe97df63233436a742ceee312ea8ae309fc1e85e519912b7e62dc0a787f95be  Kobo-Workshop-Setup-1.1.0.exe
+ba66c6ef4d4637e3aa6b45be6527dd93e59eaa39abb2e14cb412faadd92c4033  Kobo-Workshop-Setup-1.1.0.exe
