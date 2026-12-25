@@ -28,6 +28,9 @@ jobs:
           $p = Start-Process $f '/exenoui /qn /norestart' -Wait -PassThru; "setup said $($p.ExitCode)"
           Get-PnpDevice | Where-Object FriendlyName -match 'Virtual Gamepad|ViGEm' | Format-Table Status, FriendlyName
       - run: pip install playwright==1.55.0 vgamepad pillow
+        timeout-minutes: 4
+        env:
+          VGAMEPAD_SKIP_VIGEMBUS_INSTALL: 'true'     # installed above; its own setup would wait for a click
       - name: Install, play, leave, come back, uninstall
         run: python kobo/app/test/windows_test.py (Get-Item kobo/app/release/*.exe | Select-Object -First 1).FullName
         env:
