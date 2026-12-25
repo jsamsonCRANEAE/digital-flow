@@ -62,7 +62,8 @@ func tick(dt: float) -> void:
 	if act == "away":
 		if t < 0.0: _come()
 		return
-	step(dt); who = G.nearest(position); var d := G.flat(who.position - position); var far := d.length()
+	step(dt); if act in ["shh", "laugh"]: _tell()
+	who = G.nearest(position); var d := G.flat(who.position - position); var far := d.length()
 	if act == "hide":
 		_bell -= dt; if _bell < 0.0: _bell = randf_range(4.0, 8.0); G.sfx.play("jingle", position, -13.0, randf_range(0.95, 1.05))
 		look_at_p = who.position + Vector3.UP * who.size
@@ -78,24 +79,29 @@ func tick(dt: float) -> void:
 func _caught(dt: float) -> bool:
 	var see := false; var at := position + Vector3.UP * (1.15 if not crouch else 0.8)
 	for p in G.players:
+		if not p.cam.is_inside_tree(): continue      # somebody who has only just come in
 		var c := p.cam.global_position; var d := at - c; if d.length() > 17.0 or (-p.cam.global_basis.z).angle_to(d) > 0.30: continue
 		var free := true; for i in 12: var q := c + d * (0.08 + 0.84 * i / 12.0); if not G.world.touch(q, 0.02).is_empty() and q.distance_to(at) > 1.0: free = false; break
 		if free: see = true; who = p
 	_eyes = maxf(0.0, _eyes + (dt if see else -dt * 0.5)); return _eyes > 0.9
 func _noticed() -> void:
 	act = "shh"; t = 2.3; peeking = false; crouch = false; act_out("shh"); look_at_p = who.position + Vector3.UP * who.size; sights += 1; G.sfx.play("shh", position, -4.0); G.ui.say(self, "Shh.", 1.8)
-	G.days.log["santa"] = where
+## Only somebody who really looked at him has seen him.
+func _saw(p: Player) -> bool:
+	if not p.cam.is_inside_tree(): return false
+	var c := p.cam.global_position; var at := position + Vector3.UP * 0.9; var d := at - c; return d.length() < 24.0 and (-p.cam.global_basis.z).angle_to(d) < 0.55 and not G.world.blocked(c, at)
+func _tell() -> void: for p in G.players: if not G.days.mine(p).has("saw") and _saw(p): G.days.fact("santa", where, p); G.days.fact("saw", true, p)
 ## A snowball came close. Nobody has ever hit him, and nobody has ever been told off for trying.
 func dodge(p: Vector3) -> void:
 	if act not in ["hide", "shh"] or p.distance_to(position + Vector3.UP * 0.8) > 1.5: return
-	if act == "hide": sights += 1; G.days.log["santa"] = where
+	if act == "hide": sights += 1
 	act = "laugh"; t = 1.0; peeking = false; crouch = false; giggle = 1.0; G.sfx.play("hoho", position, -3.0); G.ui.say(self, ALMOST.pick_random(), 1.4)
 func _swirl(dt: float) -> void:
 	for i in 2: var a := randf() * TAU; var r := randf_range(0.3, 0.8); G.fx.emit(Fx.POWDER, position + Vector3(sin(a) * r, randf_range(0.0, 1.6), cos(a) * r), Vector3(cos(a), 0.7, -sin(a)) * 1.6, 0.7, randf_range(0.2, 0.42), -0.6, 1.4, 0.5, Color(1, 1, 1, 0.7))
 	if randf() < dt * 14.0: G.fx.emit(Fx.SPARK, position + Fx.rnd(0.5) + Vector3.UP * 0.8, Vector3.UP * 0.6, 0.9, 0.12, 0.0, 0.6, 0.0, Color("ffe08a"))
 func _vanish() -> void:
 	G.fx.burst(position + Vector3.UP * 0.7, Vector3.UP, 2.2); G.fx.sparkle(position + Vector3.UP * 0.9, 18); G.sfx.play("jingle", position, -5.0); G.sfx.play("shimmer", position, -9.0)
-	var m := _gift(); G.main.add_child(m); m.position = drop; m.rotation.y = randf() * TAU; m.scale = Vector3.ONE * 0.01; m.create_tween().tween_property(m, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.25); parcels.append(drop); _boxes.append(m); _gone(randf_range(80, 240))
+	var m: MeshInstance3D = MK.soon(_gift); G.main.add_child(m); m.position = drop; m.rotation.y = randf() * TAU; m.scale = Vector3.ONE * 0.01; m.create_tween().tween_property(m, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.25); parcels.append(drop); _boxes.append(m); _gone(randf_range(80, 240))
 	if sights == 1: G.ui.toast("Was that...? He left something.", 4.0)
 func _gone(wait: float) -> void: act = "away"; t = wait; visible = false; peeking = false; crouch = false; giggle = 0.0; if G.ui.bubbles.has(self): G.ui.bubbles[self].t = 0.0
 func _pick_up() -> void:

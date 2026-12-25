@@ -25,6 +25,9 @@ func pot() -> Vector3: return G.world.at(World.ARENA.x + POT.x, World.ARENA.y + 
 func post(i: int) -> Vector3: return pot() + [Vector3(1.9, 0, 0.6), Vector3(1.3, 0, -2.5), Vector3(1.3, 0, 2.7), Vector3(-1.2, 0, 2.4), Vector3(-1.2, 0, -2.4)][clampi(i, 0, 4)]
 
 func setup() -> void:
+	MK.soon(_kit)
+	for w: String in KIND: G.builds.cast(KIND[w][0], KIND[w][3])      # model them now, not in the middle of a throw
+func _kit() -> void: # the kettle and its mugs
 	var m := MK.new(); var p := pot(); var iron := Color("4a4f5c"); var wood := Color("8a5f3f")
 	for i in 3: var a := TAU * i / 3.0 + 0.5; m.of(MK.WOOD).cyl(Vector3(cos(a) * 0.52, 0.0, sin(a) * 0.52), Vector3(cos(a) * 0.05, 1.22, sin(a) * 0.05), 0.035, 0.03, wood, 6, 0, 0.7)
 	m.of(MK.IRON).lathe([Vector2(0.001, 0.30), Vector2(0.20, 0.32), Vector2(0.30, 0.46), Vector2(0.29, 0.64), Vector2(0.25, 0.68), Vector2(0.23, 0.62), Vector2(0.001, 0.61)], Transform3D(), iron, 20); m.cyl(Vector3(0, 0.66, 0), Vector3(0, 1.2, 0), 0.012, 0.012, iron, 5); m.ball(Vector3(0, 0.60, 0), Vector3(0.22, 0.03, 0.22), Color("6d4030"), 12)
@@ -33,7 +36,6 @@ func setup() -> void:
 	m.of(MK.WOOD).box(Transform3D(Basis(), Vector3(0.95, 0.30, 0.0)), Vector3(0.17, 0.03, 0.62), 0.02, wood); for z: float in [-0.5, 0.5]: m.box(Transform3D(Basis(), Vector3(0.95, 0.14, z)), Vector3(0.12, 0.15, 0.035), 0.02, wood.darkened(0.12))
 	var node := m.cubes(0.04, G.snow_mat, true, true); add_child(node); node.position = p
 	for i in MUGS: var c := _cup(); add_child(c); c.position = p + Vector3(0.95, 0.33, (i - 2) * 0.24); _cups.append(c)
-	for w: String in KIND: G.builds.figure(0, -300, 0, KIND[w][0], KIND[w][3]).queue_free()      # model them now, not in the middle of a throw
 static func _cup() -> Node3D: var m := MK.new(); var red := Color("e2604f"); m.lathe([Vector2(0.001, 0.0), Vector2(0.075, 0.0), Vector2(0.085, 0.16), Vector2(0.06, 0.16), Vector2(0.06, 0.12), Vector2(0.001, 0.12)], Transform3D(), red, 12); m.torus(Vector3(0.10, 0.08, 0), 0.04, 0.016, red, 8, 4); return m.cubes(0.025, G.snow_mat, true, true)
 
 ## What comes in wave k: more of them, and now and then something new.

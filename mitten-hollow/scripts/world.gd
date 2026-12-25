@@ -25,6 +25,8 @@ var boxes: Array = []            # {x,z,hx,hz,c,s,h,kind,ref}
 var dyn: Array = []              # moving or breakable colliders, same shapes as circles
 var _grid := {}
 var tod := 0.19                  # time of day, 0..1
+var stage := -1.0               # the title has a light of its own, whatever the clock says. Below zero: none
+func lend(light: float) -> void: if absf(light - stage) > 0.0005: stage = light; set_time(tod)
 var night := 0.0
 var aurora := 0.0
 var finale := 0.0
@@ -750,29 +752,30 @@ const KEYS := [
 ]
 
 func set_time(t: float) -> void:
-	tod = fposmod(t, 1.0)
+	tod = fposmod(t, 1.0); var now := tod if stage < 0.0 else stage
 	var a: Array = KEYS[0]; var b: Array = KEYS[1]
 	for i in KEYS.size() - 1:
-		if tod >= KEYS[i][0] and tod <= KEYS[i + 1][0]: a = KEYS[i]; b = KEYS[i + 1]; break
-	var k: float = smoothstep(0.0, 1.0, (tod - a[0]) / (b[0] - a[0]))
+		if now >= KEYS[i][0] and now <= KEYS[i + 1][0]: a = KEYS[i]; b = KEYS[i + 1]; break
+	var k: float = smoothstep(0.0, 1.0, (now - a[0]) / (b[0] - a[0]))
 	var mixc := func(i: int) -> Color: return Color(a[i]).lerp(Color(b[i]), k)
 	night = lerpf(a[9], b[9], k); var dull: float = air.cloud * (1.0 - night)      # whatever the day was like, the nights are clear
 	var top: Color = mixc.call(1); var mid: Color = mixc.call(2); var low: Color = mixc.call(3); var lc: Color = mixc.call(4); var amb: Color = mixc.call(6); var fog: Color = mixc.call(8)
 	var blue: float = air.get("blue", 0.0) * (1.0 - night); if blue > 0.0: low = low.lerp(mid, blue); mid = mid.lerp(top, blue * 0.8); fog = fog.lerp(mid, blue * 0.7); lc = lc.lerp(Color(1.0, 0.95, 0.88), blue * 0.6)
+	var warm: float = air.get("warm", 0.0) * (1.0 - night); if warm > 0.0: lc = lc.lerp(Color(1.0, 0.84, 0.62), warm * 0.45); low = low.lerp(Color("ffd9b8"), warm * 0.45); fog = fog.lerp(Color("f6dfd2"), warm * 0.35); amb = amb.lerp(Color("cdbfd8"), warm * 0.30)      # the light has turned
 	if dull > 0.0: # overcast: less blue, softer and cooler light, and more of it from everywhere
 		var grey := fog.lerp(Color(fog.get_luminance(), fog.get_luminance(), fog.get_luminance() * 1.05), 0.55); fog = fog.lerp(grey, dull); top = top.lerp(grey.darkened(0.16), dull); mid = mid.lerp(grey.darkened(0.05), dull); low = low.lerp(grey, dull); lc = lc.lerp(Color(0.92, 0.94, 1.0), dull * 0.7); amb = amb.lerp(Color(0.72, 0.76, 0.90), dull * 0.6)
-	var moon := tod > 0.44 and tod < 0.86
+	var moon := now > 0.44 and now < 0.86
 	var el: float; var az: float
-	if moon: el = lerpf(26, 40, sin((tod - 0.44) / 0.42 * PI)); az = lerpf(-60, 30, (tod - 0.44) / 0.42)
+	if moon: el = lerpf(26, 40, sin((now - 0.44) / 0.42 * PI)); az = lerpf(-60, 30, (now - 0.44) / 0.42)
 	else:
-		var dt := tod + 0.14 if tod <= 0.44 else tod - 0.86
+		var dt := now + 0.14 if now <= 0.44 else now - 0.86
 		el = lerpf(12, 31, sin(clampf(dt / 0.58, 0, 1) * PI)); az = lerpf(40, -62, dt / 0.58)
 	sun.rotation_degrees = Vector3(-el, az + 160.0, 0)
 	var dir := sun.basis.z
 	sun.light_color = lc; sun.light_energy = lerpf(a[5], b[5], k) * lerpf(2.6, 1.7, night) * (1.0 - 0.62 * dull)
 	env.ambient_light_color = amb; env.ambient_light_energy = lerpf(a[7], b[7], k) * 1.05 * (1.0 + 0.35 * dull)
 	env.fog_light_color = fog; env.fog_light_energy = 1.0; env.fog_depth_begin = lerpf(air.near, 40.0, night * 0.6); env.fog_depth_end = lerpf(air.far, 330.0, night * 0.6)
-	mist = lerpf(air.get("mist", 0.2), 0.30, night) + 0.40 * (1.0 - night) * maxf(smoothstep(0.88, 0.96, tod), 1.0 - smoothstep(0.0, 0.10, tod)) * (1.0 - air.get("blue", 0.0))      # it gathers before sunrise and lifts during the morning
+	mist = lerpf(air.get("mist", 0.2), 0.30, night) + 0.40 * (1.0 - night) * maxf(smoothstep(0.88, 0.96, now), 1.0 - smoothstep(0.0, 0.10, now)) * (1.0 - air.get("blue", 0.0))      # it gathers before sunrise and lifts during the morning
 	if G.rays and G.rays.lens: var l := G.rays.lens; var c := fog.srgb_to_linear() * lerpf(0.42, 0.30, night); l.mist_col = c; l.wind = air.wind
 	aurora = clampf(maxf(smoothstep(0.9, 1.0, night), finale), 0, 1) * (1.0 if night > 0.5 else 0.0)
 	for p: Array in [["top", top], ["mid", mid], ["low", low], ["orb", Color("eaf0ff") if moon else lc.lightened(0.25)], ["orb_dir", dir], ["night", night], ["aurora", aurora]]: sky_mat.set_shader_parameter(p[0], p[1])
@@ -805,7 +808,7 @@ func _process(dt: float) -> void:
 	_t += dt
 	var mode: int = G.cfg.time
 	if mode == 0 and hurry < 0.0: # twenty minutes from breakfast to starlight; then the night waits for you
-		var waits := tod >= Days.LATE and tod < 0.86 or G.main.state != "play"; set_time(tod + (0.0 if waits else dt / 1950.0))
+		var waits := tod >= Days.LATE and tod < 0.86 or G.main.state != "play"; set_time(tod + (0.0 if waits else dt / (1950.0 * G.days.longer())))
 	else:
 		var goal: float = hurry if hurry >= 0.0 else [0.0, 0.19, 0.37, 0.64][mode]
 		var d := goal - tod

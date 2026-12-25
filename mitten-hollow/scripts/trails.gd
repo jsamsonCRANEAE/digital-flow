@@ -75,7 +75,8 @@ func _process(_dt: float) -> void:
 		if _first == 0: render_target_clear_mode = SubViewport.CLEAR_MODE_NEVER
 		return
 	_canvas.queue_redraw()
-	_fader.queue_redraw()
+	if not get_tree().paused: _due += tiles(_dt)
+	_fader.queue_redraw()      # also when nothing is due: whatever it drew last would be drawn again
 
 func _draw_stamps() -> void:
 	if _first > 0 or _wipe > 0: return      # wait until the canvas is clean
@@ -91,10 +92,11 @@ func _draw_stamps() -> void:
 func fresh() -> void: _stamps.clear(); _wipe = 2
 var _wipe := 0
 
+var _due := 0.0
+static func tiles(dt: float) -> float: return minf(dt, 0.4) * 60.0
 func _draw_fade() -> void:
 	if _first > 0: return
 	if _wipe > 0: _wipe -= 1; _fader.draw_rect(Rect2(0, 0, px, px), Color.WHITE); return
-	# one tile of an 12x12 grid per frame: a full pass every ~2.4s, so prints last ten minutes or so
-	_tile = (_tile + 1) % 144
+	# sixty tiles of a 12x12 grid a second, however many pictures that is: a full pass every 2.4 s, so prints last ten minutes or so
 	var t := px / 12.0
-	_fader.draw_rect(Rect2((_tile % 12) * t, (_tile / 12) * t, t, t), Color(1 / 255.0, 1 / 255.0, 1 / 255.0, 1))
+	while _due >= 1.0: _due -= 1.0; _tile = (_tile + 1) % 144; _fader.draw_rect(Rect2((_tile % 12) * t, (_tile / 12) * t, t, t), Color(1 / 255.0, 1 / 255.0, 1 / 255.0, 1))

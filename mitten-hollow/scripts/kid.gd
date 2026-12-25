@@ -113,7 +113,7 @@ func dress(d: Dictionary, soon := false) -> void:
 	for s: float in [-1.0, 1.0]:
 		var a := Node3D.new(); a.position = Vector3(s * 0.185, 0.69, 0); body.add_child(a)
 		var am := MK.new().of(MK.KNIT).lathe([Vector2(0.001, -0.27), Vector2(0.066, -0.265), Vector2(0.076, -0.18), Vector2(0.07, -0.04), Vector2(0.05, 0.03), Vector2(0.001, 0.05)], Transform3D(), coat.darkened(0.03), 12)
-		am.of(MK.FUR).torus(Vector3(0, -0.262, 0), 0.056, 0.024, trim, 12, 6).of(MK.KNIT).ball(Vector3(0, -0.325, 0), Vector3(0.063, 0.072, 0.058), d.mitt, 12).ball(Vector3(-s * 0.052, -0.30, -0.02), Vector3(0.026, 0.04, 0.026), d.mitt, 8)
+		am.of(MK.FUR).torus(Vector3(0, -0.262, 0), 0.056, 0.024, trim, 12, 6).of(MK.KNIT).ball(Vector3(0, -0.325, 0), Vector3(0.063, 0.072, 0.058), (d.get("blue", d.mitt) if s < 0.0 else d.mitt), 12).ball(Vector3(-s * 0.052, -0.30, -0.02), Vector3(0.026, 0.04, 0.026), (d.get("blue", d.mitt) if s < 0.0 else d.mitt), 8)
 		a.add_child(am.cubes(VX, mat, true, true))
 		var l := Node3D.new(); l.position = Vector3(s * 0.098, 0.34, 0); body.add_child(l)
 		var lm := MK.new().cyl(Vector3(0, -0.2, 0), Vector3(0, 0.04, 0), 0.078, 0.088, d.pants, 11)
@@ -124,18 +124,22 @@ func dress(d: Dictionary, soon := false) -> void:
 	ball_mi = MK.new().ball(Vector3.ZERO, Vector3.ONE * 0.085, G.SNOW, 12).cubes(VX, G.snow_mat, true, true); ball_mi.position = Vector3(0, -0.41, -0.02); ball_mi.visible = false; arm_r.add_child(ball_mi)
 	var mm := MK.new(); World._mug(mm, Vector3(0, -0.06, 0), Color("e8c25a"), 1.0); mug_mi = mm.cubes(VX, mat, true, true); mug_mi.position = Vector3(-0.02, -0.38, -0.05); mug_mi.rotation.x = -1.35; mug_mi.visible = false; arm_r.add_child(mug_mi)
 	if ring == null:
-		ring = MK.new().torus(Vector3.ZERO, 0.42, 0.03, Color.WHITE, 28, 6, 0.9, 0, Vector3.ZERO, Vector3(1, 0.5, 1)).cubes(0.05, G.soft(0.0), false); ring.visible = false; add_child(ring)
+		if _hoop.is_empty(): MK.defer = false; _hoop = Vox.outward(Vox.new().sample(MK.new().torus(Vector3.ZERO, 0.42, 0.03, Color.WHITE, 28, 6, 0.9, 0, Vector3.ZERO, Vector3(1, 0.5, 1)), 0.05).arrays(0.05), false)      # modelled once, painted for each
+		ring = MeshInstance3D.new(); ring.mesh = Vox.build(_hoop, G.soft(0.0)); ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ring.visible = false; add_child(ring)
 	body.scale = Vector3.ONE * size
 	MK.defer = false
-	if soon and _worn:
+	if soon:
 		_todo = MK.later; _made = []; _made.resize(_todo.size())
-		_job = WorkerThreadPool.add_group_task(func(i: int) -> void: var q: Array = _todo[i]; _made[i] = Vox.outward(Vox.new().sample(q[0], q[1]).arrays(q[1]), q[4]), _todo.size(), -1, true)
+		_job = WorkerThreadPool.add_group_task(func(i: int) -> void: var q: Array = _todo[i]; _made[i] = Vox.outward(Vox.new().sample(q[0], q[1]).arrays(q[1]), q[4]), _todo.size(), MK.hands(), true); if _worn == null: _first_clothes()
 	elif _worn: _worn.queue_free(); _worn = null
+static var _hoop := []
+## Somebody new, with nothing on yet: look every picture, also while the game waits.
+func _first_clothes() -> void: while _job >= 0 and is_inside_tree(): await get_tree().process_frame; _dressed()
 func _dressed() -> void:
 	if _job < 0 or not WorkerThreadPool.is_group_task_completed(_job): return
 	WorkerThreadPool.wait_for_group_task_completion(_job); _job = -1
 	for i in _todo.size(): (_todo[i][2] as MeshInstance3D).mesh = Vox.build(_made[i], _todo[i][3])
-	_todo = []; _made = []; _worn.queue_free(); _worn = null
+	_todo = []; _made = []; if _worn: _worn.queue_free(); _worn = null
 	if not _want.is_empty(): var d := _want; _want = {}; dress(d, true)
 func _exit_tree() -> void: if _job >= 0: WorkerThreadPool.wait_for_group_task_completion(_job); _job = -1
 

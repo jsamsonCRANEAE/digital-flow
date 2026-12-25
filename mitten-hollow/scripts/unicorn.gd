@@ -87,7 +87,7 @@ func befriend() -> void:
 	G.ui.banner("A friend for life", "It would like to come home with you.", 5.0); G.days.note("Met a unicorn at the far end of Lantern Lane. A real one. It likes star apples."); G.days.mark("uni"); G.goods.furnish(); G.main.save_game()
 func christen(n: String) -> void:
 	offered = true; if n == title: return
-	title = n; act_out("nod"); happy = 4.0; G.sfx.play("nicker", position, -2.0); G.sfx.ui("done", -5.0); G.ui.toast("%s nods. Twice. That must be the name." % n, 4.0); G.days.note("The unicorn is called %s now." % n); G.main.save_game()
+	G.friends.uni_named(n); title = n; act_out("nod"); happy = 4.0; G.sfx.play("nicker", position, -2.0); G.sfx.ui("done", -5.0); G.ui.toast("%s nods. Twice. That must be the name." % n, 4.0); G.days.note("The unicorn is called %s now." % n); G.main.save_game()
 func do_pet() -> void:
 	pal = G.player; pet = 3.0; act = "stay"; t = 5.0; happy = 4.0; vel = Vector3.ZERO; sp = 0.0; goal = position; G.player.pack_t = -1.0;
 	G.fx.hearts(position + Vector3.UP * 1.25, 7); G.sfx.play("nicker", position, -3.0, randf_range(0.95, 1.06)); G.main.task("uni")

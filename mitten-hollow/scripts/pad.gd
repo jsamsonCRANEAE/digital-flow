@@ -9,7 +9,6 @@ const NAMES: Array[Dictionary] = [
 	{"a": "A", "b": "B", "x": "X", "y": "Y", "l1": "LB", "r1": "RB", "l2": "LT", "r2": "RT", "start": "Menu", "back": "View"},
 	{"a": "Cross", "b": "Circle", "x": "Square", "y": "Triangle", "l1": "L1", "r1": "R1", "l2": "L2", "r2": "R2", "start": "Options", "back": "Create"},
 	{"a": "B", "b": "A", "x": "Y", "y": "X", "l1": "L", "r1": "R", "l2": "ZL", "r2": "ZR", "start": "+", "back": "-"}]
-const DOES := {"jump": "a", "crouch": "b", "interact": "x", "roll": "y", "run": "l1", "wall": "r1", "pack": "l2", "throw": "r2", "menu": "start"}
 
 var id := 0                    # the controller that spoke last; Windows may hand out another number after a reconnect
 var brand := XBOX; var title := ""; var lost := false
@@ -21,7 +20,7 @@ func _ready() -> void:
 	refresh()
 
 ## What to call a button in a prompt.
-func key(does: String) -> String: return NAMES[G.player.brand if G.player and G.player.dev >= 0 else brand][DOES[does]]
+func key(does: String) -> String: return Keys.name_of(Keys.map[does].p[0], G.player.brand if G.player and G.player.dev >= 0 else brand)
 func brand_for(dev: int) -> int:
 	var pick: int = G.cfg.get("buttons", 0); return pick - 1 if pick > 0 else brand_of(Input.get_joy_name(dev), int(Input.get_joy_info(dev).get("vendor_id", "0")))
 

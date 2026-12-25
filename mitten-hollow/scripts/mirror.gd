@@ -23,7 +23,7 @@ static func under(t: Transform3D) -> Transform3D:
 
 func wanted() -> bool:
 	if not G.rays.fancy or not G.rays.ready_ok or G.pace.shown < 2 or not (Words.on(Words.MIRROR) or G.words.showing == Words.MIRROR): return false
-	if G.split.on: return false      # two to four views are enough drawing; the rays still show everyone in the ice
+	if G.split.on or Bench.on and Bench.me.ports.size() > 0: return false      # two to four views are enough drawing; the rays still show everyone in the ice
 	var c := G.cam; if c == null or not c.is_inside_tree() or c.global_position.y < World.ICE_Y + 0.05: return false
 	if Vector2(c.global_position.x + 36.0, c.global_position.z - 2.0).length() > 52.0: return false
 	for i in 13: # is any of the ice in the picture?

@@ -1,0 +1,107 @@
+# What's new
+
+The newest version first. tools/release.sh wants a part for the version it builds, and puts all of this into README.txt.
+
+## New in 3.7.1
+
+- Fixed: once in many hours the game could close by itself in the middle of playing. The engine's sound thread sometimes read notes that had just been thrown
+  away. The game places every sound itself now, so that cannot happen any more. The fault was in every version up to 3.7.
+- In split screen everybody hears what is near them: their own steps, throws and friends. Until now only one of you did.
+- Your game from 3.7 carries on where it was.
+
+## New in 3.7
+
+- The name of the game is knitted now, stitch by stitch, and hangs on a washing line next to a pair of mittens. It is evening on the title, and the fire has
+  just been lit. The mitten is the new icon, too.
+- Your day is safe. The game saves by itself every minute and when you pause. A new save is written and checked first, and only then takes the place of the old
+  one. The save before it and one from the start of the day stay beside it, and if one is ever damaged, the game opens the best one that is left and tells you.
+- If the disk is full, the game says so and keeps trying. If you open the game twice by accident, the second window keeps its day in a file of its own.
+- A save that somebody sends you cannot run anything on your PC any more.
+- The diary keeps every page.
+- An installer next to the zip: no administrator needed, a place in the Start menu, and taking it off your PC never touches your saves.
+- Settings > Made with: everybody whose work is inside this game.
+- Your game from 3.6 carries on where it was.
+
+## New in 3.6
+
+- The snowball fight is a game of its own now. Best of three short rounds, about two to four minutes, and one button plays it again.
+- Three things to get good at: let go as the ring turns gold for a perfect throw, press the packing button just before a snowball reaches you to catch it,
+  and land three in a row for a blizzard.
+- Things come down on parachutes in the middle: a giant snowball, three at once, or hot cocoa. Your friends want them too.
+- Two more games when you ring the bell: guard the snowman, and "They want our cocoa!", alone or all of you together against wave after wave of cold snowmen.
+- Every friend fights in their own way, and "Keep it close" makes rounds a little tighter. It never touches your own throws, and you can switch it off.
+- Everybody gets a prize for what they were best at.
+- Your game from 3.5 carries on where it was.
+
+## New in 3.5
+
+- Just join in: press any button on another controller while somebody is playing, and the screen splits for you. Switch the controller off when you are done,
+  and the others get the screen back. Nobody has to stop, and nobody has to open a menu.
+- Lantern Lane: twelve little shops behind the pines, 61 things to buy, and a shopkeeper with fur or feathers in each. You pay with pine cones,
+  which you find under the trees and earn by playing. Nothing sells out and nothing costs real money.
+- A unicorn. It lives in the round stable at the end of the lane, and it likes star apples. Pet it, name it, ride it, leap over things.
+- Somebody in a red hat. We did not see anybody.
+- New hats, coats and scarves, coloured snowballs, things to carry, decorations for the hollow, and music boxes with tunes of their own.
+- Your game from 3.4 carries on where it was. The good days you already had are worth a few pine cones.
+
+## New in 3.4
+
+- Play together: one to four of you on one screen, each with a controller and a view of your own. One can use the keyboard and mouse.
+- Everybody dresses their own child, and may come and go whenever they like. The village, the day and the list belong to all of you.
+- Snowball fights on one team, or against each other.
+- Hair and skin can be chosen in the wardrobe.
+- Fixed: buttons in Settings that step through choices (Picture, Motion blur, Full screen and the others), and the hat in the wardrobe, did not
+  show, apply or save what you picked. They have been broken since the first version. If you chose something there before, please choose it again.
+- Fixed: hopping again the moment you land no longer jerks.
+- Your game from 3.3.2 carries on where it was.
+
+## New in 3.3.2
+
+- Wool, wood, stone, fur and brass now look like what they are, close up as well.
+- The pond: look down through clear ice at stones, rippling sunlight and three sleepy fish. Your friends skate upside down in it.
+- Wind ripples in the snow, mist before sunrise, light through banners and ears, darker gaps, and film-like colour.
+- Settings > Twelve words: see each of these with and without, and switch off any you don't like.
+- Fixed: on some graphics cards the High picture setting could look blurred all over.
+- Your game from 3.3.1 carries on where it was.
+
+## New in 3.3.1
+
+- A cat with four white mittens. Don't run at it: stand still, and let it come to you.
+- Hold out a mitten. Later, sit by the fire, and it may fall asleep on your lap. On a controller you can feel it purr.
+- Every friend has a different name for it. You decide which one is right.
+- Your game from 3.3 carries on where it was.
+
+## New in 3.3
+
+- You can talk to your friends: walk up and press E (X on an Xbox controller).
+- They mention things you really did the day before.
+- Each of the five has a story, told in parts. Three little dots mean that friend has something to tell you. Stories wait for as long as you like.
+- A Friends page in the diary keeps what they told you and what they asked for.
+- Biscuit runs beside the sled now, and no longer in front of the camera.
+- Your game from 3.2 carries on where it was.
+
+## New in 3.2
+
+- Tomorrow: go to bed in the cabin with the red mailbox and wake up to a new day with fresh snow.
+- Five kinds of weather, a short list of ideas each day, and a small surprise somebody left in the night.
+- A diary that writes one page a day.
+- Night now falls after about twenty minutes and waits until you go to bed.
+- Fixed: after the grand finale the game used to stay on "Starry night" for good.
+- Fixed: a snowball can now ring the bell. Before, it flew straight past.
+- Fixed: Biscuit no longer runs in circles when your snowball hits a snowman or a pine. He digs right beside it.
+
+## New in 3.1
+
+- Bluetooth and USB controllers now work everywhere. Before, a controller could not press any button in the menus.
+- The game pauses if your controller drops out, and carries on when it is back.
+- Prompts use your controller's own names: Xbox, PlayStation or Nintendo. Gentle rumble (Off, Soft or Full in Settings).
+- Click the left stick to run. Looking around is slower, and so steadier, while you aim a throw.
+
+## New in 3.0
+
+- Every movement is new: 39 clips key-framed in Blender, blended and with springy follow-through. Boots stay planted on the snow.
+- Pixel ink: light hatching in the shade on quiet days. When a fight starts, the ink spreads out across the snow: cross-hatching, outlines, speed lines, impact stars and sound words.
+- Movement is drawn in between simulation steps, so it is even on fast screens.
+- Biscuit now follows you, chases snowballs, digs for them and watches your fights. (In 1.0 and 2.0 a bug kept him standing still.)
+- F3 shows frames a second. Settings have a new Ink row. Trying on coats no longer makes the game hitch.
+- Your saved day from 2.0 still opens.
