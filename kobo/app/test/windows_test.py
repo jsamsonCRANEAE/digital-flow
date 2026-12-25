@@ -1,0 +1,101 @@
+"""Installs the finished setup program on a real Windows machine and uses it as a person would, with a virtual Xbox controller that Windows itself cannot tell from a real one.
+python windows_test.py path\\to\\setup.exe      (needs: pip install playwright vgamepad pillow; the ViGEmBus driver)"""
+import base64, ctypes, glob, io, json, os, shutil, subprocess, sys, time, traceback, winreg
+from playwright.sync_api import sync_playwright
+
+SETUP = os.path.abspath(sys.argv[1]); LOCAL = os.environ['LOCALAPPDATA']; HOME = os.path.join(LOCAL, 'Programs', 'Kobo Workshop'); EXE = os.path.join(HOME, 'KoboWorkshop.exe'); OUT = os.path.join(os.getcwd(), 'shots'); os.makedirs(OUT, exist_ok=True)
+buf = ctypes.create_unicode_buffer(260); ctypes.windll.shell32.SHGetFolderPathW(None, 5, None, 0, buf); SHELF = os.path.join(buf.value, 'Kobo Guitars'); UNKEY = r'Software\Microsoft\Windows\CurrentVersion\Uninstall\KoboWorkshop'
+bad = []; done = 0
+def ok(name, good, detail=''):
+    global done; done += 1; print(('PASS ' if good else 'FAIL ') + name, detail, flush=True); bad.append(name) if not good else None; return good
+def until(f, s=10, step=.1):
+    t = time.time()
+    while time.time() - t < s:
+        try:
+            v = f()
+            if v: return v
+        except Exception: pass
+        time.sleep(step)
+    return None
+def show(name, img):                                                    # pictures come home through the log, small
+    img = img.convert('RGB'); img.save(os.path.join(OUT, name + '.png')); img.thumbnail((960, 960)); b = io.BytesIO(); img.save(b, 'JPEG', quality=62); print(f'PICTURE {name} ' + base64.b64encode(b.getvalue()).decode(), flush=True)
+def screen(name):
+    from PIL import ImageGrab
+    try: show(name, ImageGrab.grab())
+    except Exception as e: print('no screen picture:', e)
+def reg(k, v):
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, k) as h: return winreg.QueryValueEx(h, v)[0]
+    except OSError: return None
+def running(): return EXE.lower() in subprocess.run(['powershell', '-NoProfile', '-Command', "(Get-Process KoboWorkshop -ErrorAction SilentlyContinue).Path"], capture_output=True, text=True).stdout.lower()
+def guitars(): return {os.path.basename(f)[:-7]: json.load(open(f, encoding='utf8')) for f in glob.glob(os.path.join(SHELF, '*.guitar'))}
+
+# ---------- a controller plugged in at the driver ----------
+import vgamepad as vg
+B = vg.XUSB_BUTTON; felt = []
+class Pad:
+    def __init__(s): s.g = vg.VX360Gamepad(); s.g.register_notification(callback_function=lambda client, target, large_motor, small_motor, led_number, user_data: felt.append((large_motor, small_motor))); s.g.update(); time.sleep(1.5)
+    def tap(s, b, n=1, gap=.22):
+        for _ in range(n): s.g.press_button(button=getattr(B, 'XUSB_GAMEPAD_' + b)); s.g.update(); time.sleep(.09); s.g.release_button(button=getattr(B, 'XUSB_GAMEPAD_' + b)); s.g.update(); time.sleep(gap)
+    def stick(s, x, y): s.g.left_joystick_float(x_value_float=x, y_value_float=-y); s.g.update()      # y here is toward you, as in the workshop
+    def rt(s, v): s.g.right_trigger_float(value_float=v); s.g.update()
+    def stroke(s, x, y, t): s.rt(1); time.sleep(.15); s.stick(x, y); time.sleep(t); s.stick(0, 0); s.rt(0); time.sleep(.9)
+
+class App:
+    def __init__(s, pw, *args): s.p = subprocess.Popen([EXE, *args], env={**os.environ, 'WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS': '--remote-debugging-port=9222 --enable-unsafe-swiftshader'}); s.t = time.time(); s.errors = []; s.pw = pw; s.link()
+    def link(s):
+        def go():
+            s.b = s.pw.chromium.connect_over_cdp('http://127.0.0.1:9222'); s.page = next(p for c in s.b.contexts for p in c.pages if 'tauri' in p.url); return True
+        assert until(go, 40, .5), 'the window never opened'; s.page.on('pageerror', lambda e: s.errors.append(str(e))); s.ready()
+    def ready(s): assert until(lambda: s.js("!!window.kobo?.S?.st && !document.getElementById('wait')"), 90, .5), 'the workshop never opened'; s.took = time.time() - s.t
+    def js(s, e, a=None): return s.page.evaluate(e, a)
+    def shot(s, n):
+        from PIL import Image
+        show(n, Image.open(io.BytesIO(s.page.screenshot(timeout=60000))))
+    def gone(s, t=12): 
+        try: return s.p.wait(t)
+        except subprocess.TimeoutExpired: return None
+
+def install():
+    t = time.time(); r = subprocess.run([SETUP, '/S'], timeout=300); ok('setup runs quietly, no administrator prompt', r.returncode == 0, f'{time.time() - t:.0f} s')
+    ok('program, loader and plans are in place', all(os.path.exists(os.path.join(HOME, f)) for f in ['KoboWorkshop.exe', 'WebView2Loader.dll', 'Uninstall.exe', r'Plans\How to build it.html']))
+    ok('listed in Windows settings', reg(UNKEY, 'DisplayName') == 'Kobo Workshop', reg(UNKEY, 'DisplayVersion')); ok('in the Start menu', os.path.exists(os.path.join(os.environ['APPDATA'], r'Microsoft\Windows\Start Menu\Programs\Kobo Workshop.lnk'))); ok('guitar files belong to it', 'KoboWorkshop.exe' in (reg(r'Software\Classes\KoboWorkshop.guitar\shell\open\command', '') or ''))
+
+def play(pw):
+    shutil.rmtree(SHELF, ignore_errors=True); a = App(pw); ok('opens', True, f'{a.took:.1f} s to the curtain on this machine'); print('engine', a.js('navigator.userAgent'), '|', a.js("(() => { const g = document.createElement('canvas').getContext('webgl2'), e = g?.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'no webgl'; })()"))
+    ok('fills the screen', a.js('[innerWidth * devicePixelRatio, screen.width * devicePixelRatio, innerHeight, screen.height]')[0] >= a.js('screen.width * devicePixelRatio') - 2, a.js('[innerWidth, innerHeight, screen.width, screen.height]')); time.sleep(2); screen('1_curtain'); a.shot('1b_page')
+    pad = Pad(); pad.tap('B'); g = until(lambda: a.js("(() => { const g = kobo.pad.raw(); return g && {id: g.id, mapping: g.mapping, shakes: g.vibrationActuator?.effects || (g.vibrationActuator ? ['yes'] : null)}; })()"), 10); ok('Windows and the workshop see the controller', bool(g) and g['mapping'] == 'standard', g)
+    if not g: return a, pad
+    ok('the curtain says so', until(lambda: 'ready' in a.js("document.getElementById('pads').textContent"), 5), a.js("document.getElementById('pads').textContent"))
+    pad.tap('DPAD_RIGHT'); n = a.js("kobo.pad.cur?.dataset.k"); ok('D-pad chooses a cloth', n == 'new', n); pad.tap('A'); ok('A starts a new guitar and lifts the curtain', until(lambda: a.js("!!window.kobo?.S?.st && !document.body.classList.contains('door') && kobo.S.tool === 'rive'"), 60, .5)); time.sleep(3)
+    G = guitars(); name = next(iter(G), None); ok('it is a file in Documents', len(G) == 1, f'{SHELF} {name}'); screen('2_bench'); pad.tap('B', 2)
+    pad.tap('RIGHT_SHOULDER', 8, .5); ok('shoulder buttons walk to the plane', a.js('kobo.S.tool') == 'plane', a.js('kobo.S.tool')); time.sleep(3); pad.tap('B'); time.sleep(1); felt.clear()
+    m0, n0 = a.js('kobo.S.st.mean'), a.js('kobo.S.acts.length'); [pad.stroke(0, 1, 2.2) for _ in range(3)]; m1, n1 = a.js('kobo.S.st.mean'), a.js('kobo.S.acts.length'); ok('trigger and stick plane the top', n1 > n0 and m1 < m0, f'{m0:.3f} to {m1:.3f} mm in {n1 - n0} strokes'); ok('the controller shook, as Windows passed it on', any(x or y for x, y in felt), felt[:4]); a.shot('3_plane')
+    time.sleep(2); G = guitars(); ok('the strokes are on disk by themselves', len(G[name]['state']['acts']) == n1, f"{len(G[name]['state']['acts'])} strokes, stage {G[name]['stage']}, photo {len(G[name].get('photo', '')) // 1024} KB")
+    r = subprocess.run(['powercfg', '/requests'], capture_output=True, text=True).stdout; until(lambda: 'KoboWorkshop' in subprocess.run(['powercfg', '/requests'], capture_output=True, text=True).stdout, 35, 3); r = subprocess.run(['powercfg', '/requests'], capture_output=True, text=True).stdout; ok('the screen is kept awake while you play', 'KoboWorkshop' in r, ' '.join(r.split())[:200])
+    second = subprocess.Popen([EXE]); ok('opening it twice keeps one workshop', until(lambda: second.poll() is not None, 10) is not None and a.p.poll() is None)
+    del pad.g; ok('it notices the controller going to sleep', until(lambda: 'gone quiet' in a.js("document.getElementById('mentorWhat').textContent"), 12)); pad = Pad(); pad.tap('B'); time.sleep(1)
+    pad.tap('START'); ok('Menu lets the curtain down', until(lambda: a.js("document.body.classList.contains('door')"), 5)); time.sleep(1.5); screen('4_pause')
+    for _ in range(9):
+        if a.js("kobo.pad.cur?.dataset.k") == 'out': break
+        pad.tap('DPAD_RIGHT')
+    print('errors', a.errors); ok('no page errors', not a.errors); pad.tap('A'); c = a.gone(); ok('Leave closes the program', c == 0, c); ok('nothing is left running', until(lambda: not running(), 8)); return name, n1, pad
+
+def again(pw, name, n1):
+    copy = os.path.join(os.environ['TEMP'], 'Karigane.guitar'); shutil.copy(os.path.join(SHELF, name + '.guitar'), copy); a = App(pw); ok('it remembers', a.js('kobo.S.acts.length') == n1 and a.js("document.querySelector('#says h2').textContent").find(name) >= 0, a.js("document.getElementById('says').textContent")); a.shot('5_continue')
+    subprocess.Popen(['cmd', '/c', 'start', '', copy]); time.sleep(4); a.link(); ok('double-clicking a guitar file opens it', until(lambda: 'Karigane' in guitars() and a.js("!document.body.classList.contains('door')"), 30, .5), list(guitars()))
+    u = ctypes.windll.user32; h = []; CB = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p); t = ctypes.create_unicode_buffer(99); u.EnumWindows(CB(lambda w, _: (u.GetWindowTextW(ctypes.c_void_p(w), t, 99), h.append(w) if t.value == 'Kobo Workshop' and u.IsWindowVisible(ctypes.c_void_p(w)) else 0, True)[-1]), 0); ok('its window is named', len(h) == 1, len(h)); before = guitars()['Karigane']['touched']
+    [u.PostMessageW(ctypes.c_void_p(w), 0x10, 0, 0) for w in h]; c = a.gone(); ok('closing the window saves first', c == 0 and guitars()['Karigane']['touched'] > before, c)
+    f = os.path.join(LOCAL, 'luthier.kobo.workshop', 'trouble.txt'); print('trouble file:', open(f, encoding='utf8').read()[:3000] if os.path.exists(f) else 'none')
+
+def uninstall():
+    subprocess.run([os.path.join(HOME, 'Uninstall.exe'), '/S'], timeout=120); ok('uninstall takes the program away', until(lambda: not os.path.exists(HOME), 30, .5), os.listdir(HOME) if os.path.exists(HOME) else ''); ok('and its entries', reg(UNKEY, 'DisplayName') is None); ok('but never the guitars', len(guitars()) == 2, list(guitars()))
+
+try:
+    install()
+    with sync_playwright() as pw:
+        r = play(pw)
+        if len(r) == 3: again(pw, r[0], r[1])
+    uninstall()
+except Exception: traceback.print_exc(); bad.append('stopped early'); screen('stopped'); f = os.path.join(LOCAL, 'luthier.kobo.workshop', 'trouble.txt'); print(open(f, encoding='utf8').read()[:3000] if os.path.exists(f) else 'no trouble file')
+print(f'{done - len(bad)} of {done} checks passed. ' + ('Not passed: ' + '; '.join(bad) if bad else 'All good.')); sys.exit(bool(bad))

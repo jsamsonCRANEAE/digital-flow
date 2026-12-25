@@ -1,0 +1,5 @@
+dist/
+shell/target/
+shell/gen/
+plans/
+installer/plans.nsh

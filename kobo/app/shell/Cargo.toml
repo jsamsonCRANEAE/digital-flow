@@ -1,0 +1,29 @@
+[package]
+name = "kobo"
+version = "1.0.0"
+description = "Kobo Workshop: build a guitar by hand"
+edition = "2021"
+rust-version = "1.80"
+
+[[bin]]
+name = "KoboWorkshop"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["compression", "custom-protocol"] }
+serde_json = "1"
+open = { version = "5", features = ["shellexecute-on-windows"] }
+trash = "5"
+tauri-plugin-single-instance = "2"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = ["Win32_System_Power", "Win32_UI_Input_XboxController"] }
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
+opt-level = "s"

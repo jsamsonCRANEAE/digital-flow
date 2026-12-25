@@ -1,0 +1,39 @@
+# Installs the finished Kobo Workshop setup on a real Windows machine and plays it with a virtual Xbox controller.
+name: Kobo Workshop on Windows
+on:
+  push:
+    paths: ['kobo/app/release/**', 'kobo/app/test/**', '.github/workflows/kobo-windows.yml']
+permissions:
+  contents: read
+concurrency:
+  group: kobo-windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  play:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: kobo/app
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Virtual controller driver
+        shell: pwsh
+        run: |
+          $f = "$env:TEMP\ViGEmBus.exe"
+          Invoke-WebRequest 'https://github.com/nefarius/ViGEmBus/releases/download/v1.22.0/ViGEmBus_1.22.0_x64_x86_arm64.exe' -OutFile $f
+          $s = Get-AuthenticodeSignature $f; "$($s.Status) $($s.SignerCertificate.Subject)"; if ($s.Status -ne 'Valid') { exit 1 }
+          $p = Start-Process $f '/exenoui /qn /norestart' -Wait -PassThru; "setup said $($p.ExitCode)"
+          Get-PnpDevice | Where-Object FriendlyName -match 'Virtual Gamepad|ViGEm' | Format-Table Status, FriendlyName
+      - run: pip install playwright==1.55.0 vgamepad pillow
+      - name: Install, play, leave, come back, uninstall
+        run: python kobo/app/test/windows_test.py (Get-Item kobo/app/release/*.exe | Select-Object -First 1).FullName
+        env:
+          PYTHONIOENCODING: utf-8
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures
+          path: shots

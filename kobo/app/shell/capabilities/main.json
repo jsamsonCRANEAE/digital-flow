@@ -1,0 +1,6 @@
+{
+  "identifier": "main",
+  "description": "The one window. It may hear events from the shell; everything else goes through the shell's own commands.",
+  "windows": ["main"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+}
