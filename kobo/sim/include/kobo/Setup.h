@@ -85,8 +85,11 @@ public:
     void level(double x0, double y0, double x1, double y1, int passes = 1) {
         const double L = std::hypot(x1 - x0, y1 - y0); if (L < 1e-5) return; if (L > .012) { const int n = int(std::ceil(L / .01)); for (int k = 0; k < n; ++k) level(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, x0 + (x1 - x0) * (k + 1) / n, y0 + (y1 - y0) * (k + 1) / n, passes); return; }
         const auto& p = top(); const bool gummy = nailMarks(); shopMin += L * passes / .35 / 60; polished = false;
-        for (size_t c = 0; c < p.cells.size(); ++c) { const auto& k = p.cells[c]; if (masked && covered(k.x, k.y)) continue; const double t = std::clamp(((k.x - x0) * (x1 - x0) + (k.y - y0) * (y1 - y0)) / L / L, 0., 1.), d = std::hypot(k.x - x0 - t * (x1 - x0), k.y - y0 - t * (y1 - y0)); if (d > .026) continue; const int g = p.index[c]; const double w = std::min(1., L / (2 * std::sqrt(std::max(1e-9, .026 * .026 - d * d))));
-            film[g] = std::max(0., film[g] - .3e-6 * passes * w); rough[g] *= std::pow(.9, passes * w); flaw[g] = gummy ? std::min(1., flaw[g] + .03 * passes * w) : flaw[g] * std::pow(.965, passes * w); }
+        struct Hit { int g; double w, touch; }; std::vector<Hit> hit; double top_ = 0, sum = 0;
+        for (size_t c = 0; c < p.cells.size(); ++c) { const auto& k = p.cells[c]; if (masked && covered(k.x, k.y)) continue; const double t = std::clamp(((k.x - x0) * (x1 - x0) + (k.y - y0) * (y1 - y0)) / L / L, 0., 1.), d = std::hypot(k.x - x0 - t * (x1 - x0), k.y - y0 - t * (y1 - y0)); if (d > .026) continue; const int g = p.index[c]; hit.push_back({g, std::min(1., L / (2 * std::sqrt(std::max(1e-9, .026 * .026 - d * d)))), 0}); top_ = std::max(top_, film[g]); }
+        if (hit.empty()) return;
+        for (auto& h : hit) sum += h.touch = std::exp((film[h.g] - top_) / 8e-6) + .02;                                        // the block is flat: it rides on the ridges, and the paper only just reaches the hollows
+        for (auto& h : hit) { const double w = h.w * std::min(3., h.touch * hit.size() / sum); film[h.g] = std::max(0., film[h.g] - .3e-6 * passes * w); rough[h.g] *= std::pow(.9, passes * std::max(.5 * h.w, w)); flaw[h.g] = gummy ? std::min(1., flaw[h.g] + .03 * passes * w) : flaw[h.g] * std::pow(.965, passes * w); }
     }
     void polish() { if (nailMarks()) return; for (double& v : rough) v *= .2; for (double& v : film) v = std::max(0., v - .4e-6); polished = true; shopMin += 60; }
     struct Film { double mean = 0, lo = 1, hi = 0, thin = 0, flaw = 0, rough = 0, mass = 0, soft = 0; };

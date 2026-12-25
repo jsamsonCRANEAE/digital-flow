@@ -302,9 +302,12 @@ def stage():
     collection('Step'); return s
 
 
-if __name__ == '__main__':
+def main():
     out, which = sys.argv[1:3]; fr = sys.argv[3] if len(sys.argv) > 3 else 'all'; spp = int(sys.argv[4]) if len(sys.argv) > 4 else 32; W = int(sys.argv[5]) if len(sys.argv) > 5 else 720; os.makedirs(out, exist_ok=True)
     for fn in STEPS:
         if which != 'all' and fn.__name__ not in which.split(','): continue
         s = stage(); _t0.clear(); s.cycles.samples = spp; s.render.resolution_x, s.render.resolution_y = W, W * 5 // 8; s.render.image_settings.file_format = 'JPEG'; s.render.image_settings.quality = 94; pose = fn()
         for f in (range(FRAMES) if fr == 'all' else [int(v) for v in fr.split(',')]): pose(f / (FRAMES - 1)); bpy.context.view_layer.update(); s.render.filepath = f'{out}/{fn.__name__}_{f:02d}.jpg'; bpy.ops.render.render(write_still=True)
+
+
+if __name__ == '__main__': main()
