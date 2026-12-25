@@ -42,7 +42,7 @@ func t_access_text() -> void:
 	# told by more than colour
 	for i in 3: G.cfg.game = i; await _show(["", ui.show_fight.bind(back)]); var on := range(3).filter(func(k: int) -> bool: return (ui.menu.find_child("Game%d" % k, true, false) as Button).icon != null); T.ok(on == [i], "the chosen game has a tick (%s)" % Fight.GAMES[i])
 	G.cfg.game = 0; G.cfg.coat = 3; G.cfg.scarf = 1; await _show(["", ui.show_wardrobe]); T.ok("Coat: Blue" in T._texts() and "Scarf: Red" in T._texts(), "coats and scarves have names"); var sw := ui.menu.find_children("*", "Button", true, false).filter(func(x: Button) -> bool: return x.custom_minimum_size == Vector2(38, 38)); T.ok(sw.filter(func(x: Button) -> bool: return x.icon != null).size() == 2, "what you wear has a tick"); (sw[4] as Button).focus_entered.emit(); T.ok("Coat: Plum" in T._texts(), "and looking at another one tells you which it is"); T.ok(sw.all(func(x: Button) -> bool: return x.accessibility_name != ""), "a screen reader has something to say about each")
-	G.cfg.coat = 0; G.cfg.scarf = 0; G.goods.own = {}; Said.lines = []; G.main.dress_player(); G.main.to_title()
+	G.cfg.coat = 0; G.cfg.scarf = 0; G.goods.own = {}; Said.lines = []; G.main.dress_player(); G.party.shut(); G.main.to_title()
 
 ## The buttons: defaults as they always were, a keyboard is enough, and every single one can be changed, for one and for four, and through a save.
 const OLD := {"up": ["W", "Up arrow", "a1-"], "down": ["S", "Down arrow", "a1+"], "left": ["A", "Arrow left", "a0-"], "right": ["D", "Arrow right", "a0+"], "throw": ["m1", "", "a5+"], "pack": ["m2", "R", "a4+"], "run": ["Shift", "", "b9"], "crouch": ["Ctrl", "C", "b1"], "jump": ["Space", "", "b0"], "interact": ["E", "", "b2"], "roll": ["F", "", "b3"], "wall": ["Q", "", "b10"], "angel": ["X", "", "b12"], "list": ["Tab", "", "b11"], "photo": ["H", "", "b14"], "menu": ["Esc", "", "b6"], "dash": ["", "", "b7"]}
@@ -95,6 +95,9 @@ func t_access_keys() -> void:
 	for x: Variant in ["rubbish", 7, [], {"interact": 3}, {"interact": {"k": ["k69"]}}, {"interact": {"k": ["", ""]}}, {"interact": {"k": ["k-4", "zz"]}}, {"interact": {"k": ["k32", ""]}}, {"menu": {"k": ["k80", ""]}}, {"menu": {"p": ["b6", "b0"]}}, {"roll": {"p": ["a99+", ""]}}, {"nobody": {"k": ["k69", ""]}}, {"interact": {"k": ["k999999999999999999999", ""]}}]:
 		G.cfg.keys = x; Keys.apply(); odd += int(Keys.sound("k") and Keys.sound("p") and Keys.map.interact.k[0] != "" and Keys.map.menu.k[0] == "k%d" % KEY_ESCAPE and InputMap.action_get_events("interact").size() >= 2)
 	T.ok(odd == 13, "a broken settings file never takes a button away (%d of 13)" % odd); G.cfg.keys = {}; Keys.apply(); T._hands_off(); m.to_title()
+
+## Only with a window and a French keyboard: xvfb-run, setxkbmap fr, --test=access_french
+func t_access_french() -> void: T.fresh(); await T.frames(10); T.ok(DisplayServer.get_name() != "headless" and Keys.walk() == "Z Q S D" and Keys.of("wall") == "A" and Keys.of("interact") == "E", "the system says %s: walk with %s, wall with %s, throw with %s" % [DisplayServer.keyboard_get_layout_language(0), Keys.walk(), Keys.of("wall"), Keys.all("throw", "k")])
 
 ## The page itself, with nothing but a controller, and then with nothing but a keyboard.
 func t_access_page() -> void:

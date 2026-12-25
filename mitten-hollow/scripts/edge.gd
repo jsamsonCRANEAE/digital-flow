@@ -22,7 +22,7 @@ static func tick() -> ImageTexture:
 	var im := Image.create(18, 16, false, Image.FORMAT_RGBA8); for q: Vector2i in [Vector2i(0, 6), Vector2i(3, 9), Vector2i(6, 12), Vector2i(9, 9), Vector2i(12, 6), Vector2i(15, 3)]: im.fill_rect(Rect2i(q.x, q.y - 3, 3, 7), Color.WHITE)
 	_tick = ImageTexture.create_from_image(im); return _tick
 static func mark(row: Node, chosen: int) -> void:
-	for i in row.get_child_count(): var b := row.get_child(i) as Button; if b: b.icon = tick() if i == chosen else null; b.add_theme_constant_override("h_separation", 8)
+	for i in row.get_child_count(): var b := row.get_child(i) as Button; if b: b.icon = tick() if i == chosen else null; b.add_theme_constant_override("h_separation", 8); _ink(b, b.get_theme_color("font_color"))
 
 ## One snowball in the corner, with a dark line all round. An empty place is dark with a pale spot.
 static func ball(ci: CanvasItem, c: Vector2, u: float, there: bool) -> void:
@@ -37,4 +37,5 @@ static func swatch(b: Button, head: Label, title: String, what: String, i: int) 
 	b.accessibility_name = colour(what, i); b.focus_entered.connect(tell.bind(i)); b.mouse_entered.connect(tell.bind(i)); b.mouse_exited.connect(func() -> void: tell.call(G.cfg[what]))
 	if G.cfg[what] != i: return
 	b.icon = tick(); b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER; var c: Color = (G.COATS if what == "coat" else G.SCARVES)[i]
-	if c.get_luminance() > 0.35: for w: String in ["icon_normal_color", "icon_hover_color", "icon_focus_color", "icon_pressed_color", "icon_hover_pressed_color"]: b.add_theme_color_override(w, UI.INK)
+	_ink(b, UI.INK if c.get_luminance() > 0.5 else Color.WHITE)
+static func _ink(b: Button, c: Color) -> void: for w: String in ["icon_normal_color", "icon_hover_color", "icon_focus_color", "icon_pressed_color", "icon_hover_pressed_color"]: b.add_theme_color_override(w, c)
