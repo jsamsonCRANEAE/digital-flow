@@ -1,6 +1,6 @@
 extends RefCounted
 ## The first hour of somebody who has read nothing: what is told, when, for how long, and what is never told at all.
-## groups: firsthour_guide firsthour_guest firsthour_fit firsthour_untold firsthour_menus firsthour_news,firsthour_newsfight firsthour_newsviews
+## groups: firsthour_guide firsthour_guest firsthour_page firsthour_anew firsthour_fit firsthour_untold firsthour_menus firsthour_news,firsthour_newsfight firsthour_newsviews
 var T: Node
 
 var log_: Array = []      # [second, what kind of text, the text, how long it stayed, cut short by the next one?]
@@ -181,8 +181,8 @@ func t_firsthour_fit() -> void: # nothing off the screen at 1280 x 720, which is
 
 func t_firsthour_menus() -> void: # steps, a way back, a light on something, and the two things that are missing
 	T.fresh(); var u := G.ui; G.main.to_title(); await T.frames(4); var names := func() -> Array: return u.menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return not b.is_queued_for_deletion()).map(func(b: Button) -> String: return b.text)
-	print("    title: ", names.call()); T.ok("Controls" in names.call(), "the controls can be looked up on the title screen")
-	u.show_settings(u.show_title); await T.frames(4); print("    settings: ", names.call()); T.ok(names.call().any(func(q: String) -> bool: return "over" in q.to_lower() or "new" in q.to_lower()), "somewhere there is a way to start over"); G.main.start_play(); G.main.pause(); await T.frames(4); print("    pause: ", names.call()); G.main.resume()
+	print("    title: ", names.call()); T.ok("Controls" in names.call(), "the controls can be looked up on the title screen, on the first day")
+	u.show_settings(u.show_title); await T.frames(4); print("    settings: ", names.call()); T.ok(names.call().any(func(q: String) -> bool: return "over" in q.to_lower() or "new" in q.to_lower()), "somewhere there is a way to start over (%s)" % [names.call()]); G.main.start_play(); G.main.pause(); await T.frames(4); print("    pause: ", names.call()); G.main.resume()
 	# every page lights something up for a controller, and B leads out of it
 	await _full(); G.main.pause(); G.main.using_pad = true; Shelf.who = G.players[0]; var dark := []; var stuck := []
 	for q: Array in pages():
@@ -211,7 +211,8 @@ func t_firsthour_untold() -> void: # what the list asks for is offered where it 
 # ---------------------------------------------------------------- pictures
 func _keep(n: String) -> void: T._cap(false); await T.frames(3); await T.snap("fh_" + n); T._cap(true)
 func _minute(pad: bool, tag: String) -> void:
-	await newcomer(pad); await T.wait(1.5); await _keep(tag + "0_title"); G.main.start_play(); await T.wait(4.5); await _keep(tag + "1_5s"); await T.wait(6.0); await _keep(tag + "2_11s"); G.main.photo = true; await T.wait(0.4); await _keep(tag + "3_photo"); G.main.photo = false
+	await newcomer(pad); await T.wait(1.5); await _keep(tag + "0_title"); G.main.start_play(); await T.wait(4.5); await _keep(tag + "1_5s"); G.main.task("dog"); for q: String in ["walk", "pet"]: Lesson.learn(G.player, q)
+	T.at(8, 42, 0.6); G.dog.position = G.world.at(9.4, 41.0); await T.wait(8.5); await _keep(tag + "2_14s"); G.main.photo = true; await T.wait(0.4); await _keep(tag + "3_photo"); G.main.photo = false
 func s_firsthour_keys() -> void: await _minute(false, "k"); T.play()
 func s_firsthour_pad() -> void: await _minute(true, "p"); T.play()
 func _pages(tag: String) -> void:
@@ -256,3 +257,42 @@ func t_firsthour_newsviews() -> void: # on a split screen everybody reads in the
 	T.tidy(); T.fresh(); await T.crew(2); await T.sim(0.3); G.ui.hush(); G.turn(G.players[0], func() -> void: G.ui.toast(A, 5.5)); await T.sim(1.0); G.party.leave(G.players[1]); await T.sim(0.4); T.ok(A == G.ui.toast_l.text and G.ui._toast > 2.0, "the words move along when the screen is whole again (%.1f)" % G.ui._toast); T.tidy(); G.ui.hush()
 func s_firsthour_views() -> void:
 	T.fresh(); await T.crew(2); T.spread(0, 30); G.ui.hush(); await T.wait(0.6); G.home(); G.ui.banner("Lantern Lane", "Twelve little shops, and somebody at the far end.", 6.0); await T.wait(1.0)
+
+# ---------------------------------------------------------------- the first page, and beginning again
+func t_firsthour_page() -> void: # three lines at first, the rest as you go, and nothing that was there is gone
+	await newcomer(); G.main.start_play(); await T.frames(3); var rows := func() -> Array: return Main.TASKS.filter(func(t: Array) -> bool: return t[1] in T._list()).map(func(t: Array) -> String: return t[0])
+	T.ok(rows.call().size() == 3 and "Pet Biscuit" in T._list() and "and 6 more" in T._list() and "0/9" in T._list(), "three to begin with: %s" % [rows.call()]); G.main.task("dog"); await T.frames(3); T.ok(rows.call().size() == 4, "one done, the next one comes"); G.main.task("mittens"); await T.frames(3); T.ok("mittens" in rows.call() and "1/8" in T._list(), "what you began by yourself is there, too")
+	for t: Array in Main.TASKS: if t[0] != "skate": G.main.task(t[0], t[2])
+	await T.frames(3); T.ok(rows.call().size() == 9 and not "more" in T._list() and "8/9" in T._list(), "in the end all nine"); T.ok(Main.first().size() == Main.TASKS.size(), "none forgotten")
+	# the first twenty seconds: how much is there to read besides the list?
+	await newcomer(); G.main.start_play(); await sim(20.0); close_log(); T.ok(_most <= 2, "standing still for twenty seconds: at most %d texts at once besides the list, %s" % [_most, _most_what]); T.ok(log_.filter(func(q: Array) -> bool: return q[1] == "says").is_empty(), "small talk waits")
+	var pip: Npc = G.friends.npc("Pip"); await newcomer(); G.main.start_play(); await sim(0.5); var c := G.player.cam; var a := c.unproject_position(pip.chest()); var b := c.unproject_position(G.player.chest()); T.ok(c.is_position_in_frustum(pip.chest()) and absf(a.x - b.x) > 90.0, "Pip can be seen from the first moment (%d beside you)" % absf(a.x - b.x))
+	# cones
+	await newcomer(); G.cfg.learned = {"0": Lesson.STEPS.duplicate()}; G.main.start_play(); await sim(0.5); G.ui.hush(); G.goods.earn(1); T.ok("You pay with them" in G.ui.toast_l.text, "the first cone says what it is for"); G.ui.hush(); G.goods.earn(1); T.ok(G.ui.quiet(), "once"); G.friends.reset(); gone()
+
+## What a save would hold, without what is different in every new game.
+func _all() -> Dictionary:
+	var d := G.days.dump(); for k: String in ["sow", "tod", "hurry"]: d.erase(k)
+	var f := G.friends.dump(); return {"done": G.main.done.duplicate(true), "stats": G.main.stats.duplicate(true), "finale": G.main.finale, "men": G.builds.dump(), "days": d.duplicate(true), "friends": f.duplicate(true), "goods": G.goods.dump().duplicate(true), "cat": G.cat.dump(), "uni": G.uni.dump(), "santa": G.santa.dump(), "cones": G.goods.wild.size() > 5, "mitts": G.main.mitts.all(func(n: Node3D) -> bool: return n.visible), "walls": G.builds.walls.size(), "learned": G.cfg.get("learned", "none"), "met": G.cfg.has("met")}
+func _shown(t: String) -> bool: return G.ui.menu.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return not b.is_queued_for_deletion() and b.text == t)
+func _click(t: String) -> void:
+	for b: Button in G.ui.menu.find_children("*", "Button", true, false): if not b.is_queued_for_deletion() and b.text == t: b.pressed.emit(); break
+	await T.frames(4)
+func t_firsthour_anew() -> void: # start over: asked twice, nothing deleted, nothing left behind. Run alone: it compares with the game as it was opened
+	var m := G.main; m.start_play(); G.cfg.erase("met"); G.cfg.erase("learned"); m._guide = 0; var new := _all(); G.cfg.met = true; var dir := "user://fh_anew"; DirAccess.make_dir_recursive_absolute(dir); for f in DirAccess.get_files_at(dir): DirAccess.remove_absolute(dir + "/" + f)
+	T.play()
+	# twelve days of a full life
+	await _full(); T._hands(); m.save_path = dir + "/hollow.cfg"; G.cfg.music = 0.35; G.cfg.quality = 1; G.days.book = [G.days.page()]; G.goods.cones = 321; G.cfg.coat = 9; G.cfg.guests[1][2] = 8; G.builds.restore([[10.0, 34.0, 0.4, 0.5, 0.4, 0.3]]); m.done = {"dog": 1, "mittens": 3, "mitt_mask": 7}; for i in 3: m.mitts[i].visible = false
+	m.stats.hits = 44; G.santa.finds = 2; G.cfg.dots = true; m.save_game(); m.store.settle = 0.0; G.goods.cones = 322; m.save_game(); var was := FileAccess.get_file_as_string(m.save_path); T.ok("n\": 12" in was and FileAccess.file_exists(dir + "/hollow.before.cfg") and FileAccess.file_exists(dir + "/hollow.morning.cfg"), "twelve days are on the disk")
+	m.pause(); G.ui.show_settings(G.ui.show_pause, 1); await T.frames(4); await _click("Start over"); T.ok(G.ui._menu_name == "anew" and _shown("No, keep my days"), "it asks (%s)" % T._texts().left(60)); await _click("Start over"); T.ok(G.ui._menu_name == "anew2" and G.days.n == 12, "and asks again"); await _click("Better not"); T.ok(G.ui._menu_name == "settings" and G.days.n == 12 and FileAccess.get_file_as_string(m.save_path) == was, "no is no")
+	await _click("Start over"); await _click("Start over"); await _click("Yes, back to day one"); T.ok(m.state == "title" and G.days.n == 1, "yes is yes: the title, day one"); var now := _all(); var odd := []; for k: String in new: if var_to_str(new[k]) != var_to_str(now[k]): odd.append("%s: %s, not %s" % [k, var_to_str(now[k]).left(160), var_to_str(new[k]).left(160)])
+	T.ok(odd.is_empty(), "nothing of the old days is left behind %s" % ["" if odd.is_empty() else "\n    ".join(odd)]); T.ok(G.cfg.music == 0.35 and G.cfg.quality == 1 and G.cfg.coat == 0 and G.cfg.guests[1][2] == 0, "settings stay, and what came from the shops hangs there again")
+	var kept := Array(DirAccess.get_files_at(dir)).filter(func(f: String) -> bool: return ".kept-" in f); T.ok(kept.size() == 3 and kept.any(func(f: String) -> bool: return FileAccess.get_file_as_string(dir + "/" + f).contains("n\": 12")), "the old days are in the drawer %s" % [kept]); T.ok("drawer" in m.store.news(), "and it says where: %s" % m.store.news())
+	# and the next start opens the new day, even when its file is damaged
+	var o := Store.new(); var d: Dictionary = o.open(m.save_path); T.ok(int(d.day.days.n) == 1, "opened again: day one"); var x := FileAccess.open(m.save_path, FileAccess.WRITE); x.store_string("???"); x.close(); d = o.open(m.save_path); T.ok(d.is_empty() or int(d.day.get("days", {}).get("n", 1)) == 1, "a damaged new save never brings the old days back by itself"); o.free()
+	# the old one, taken out of the drawer, is whole
+	var keep: String = kept.filter(func(f: String) -> bool: return not "before" in f and not "morning" in f)[0]; o = Store.new(); d = o.open(dir + "/" + keep); T.ok(int(d.day.days.n) == 12 and int(d.day.goods.cones) == 322, "and the drawer can be opened: day 12 with 322 cones"); o.free()
+	m.start_play(); await next_("Walk with", 15.0); T.ok("Walk with" in m.lesson.card(G.players[0]), "the first lesson is there for whoever begins now"); m.to_title(); T._hands_off(); for f in DirAccess.get_files_at(dir): DirAccess.remove_absolute(dir + "/" + f)
+	G.cfg.met = true; G.cfg.erase("learned"); G.cfg.music = 0.7; G.cfg.quality = 2
+func s_firsthour_anew() -> void: await _full(); G.main.pause(); Anew.page(G.ui.show_pause); await T.wait(0.5)
+func s_firsthour_day1() -> void: await newcomer(); G.main.start_play(); await T.wait(6.0)

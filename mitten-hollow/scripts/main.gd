@@ -3,6 +3,10 @@ extends Node3D
 ## Opens the door, lets everyone out to play, and keeps track of the day.
 
 const TASKS := [["cocoa", "Sip cocoa by the fire", 1], ["dog", "Pet Biscuit", 1], ["snowman", "Build a snowman", 1], ["trees", "Shake snow off pines with snowballs", 5], ["angel", "Make a snow angel", 1], ["sled", "Sled down Big Hill", 1], ["skate", "Skate a while on the pond", 1], ["fight", "Play a snowball fight", 1], ["mittens", "Find the lost mittens", 8]]
+## The first page begins with three lines, and the next ones come as you go. Under each: how, or where.
+const ORDER := ["dog", "cocoa", "snowman", "trees", "angel", "sled", "fight", "skate", "mittens"]
+const HOW := {"dog": "He is never far away.", "cocoa": "The mugs are at the hut with the striped roof.", "snowman": "Three big snowballs, one on top of the other.", "trees": "Any pine will do.", "angel": "Stand still where the snow is untouched.", "sled": "It waits at the very top.", "fight": "Ring the bell.", "skate": "Just walk out onto the ice.", "mittens": "They glitter a little."}
+static func first() -> Array: return ORDER.map(func(id: String) -> Array: return TASKS.filter(func(t: Array) -> bool: return t[0] == id)[0])
 const MITTENS := [Vector2(-19.6, 13.8), Vector2(-44.5, 8.0), Vector2(8.3, -56.0), Vector2(51.5, 8.5), Vector2(-27.8, -36.0), Vector2(3.0, 41.0), Vector2(22.0, -24.0), Vector2(-20.5, -17.6)]
 const FRIENDS := [
 	["Juniper", "e2a13a", "4fa08b", 0, "a34a2f", 0, 1, "3f7f6b", 1.02, 1.06, ["Biscuit thinks every snowball is a ball. Don't tell him.", "Your nose is bright red. It suits you!", "I've saved you a seat by the fire.", "Listen... you can hear the snow land."]],
@@ -77,6 +81,7 @@ func _noise() -> Texture2D:
 ## Where everybody is when a day begins.
 func _posts() -> void:
 	for i in 5: var a := i * 1.25 + 2.2; npcs[i].position = G.world.at(cos(a) * 5.0, sin(a) * 5.0); npcs[i].hello = 6.0 + i * 3.0
+	npcs[4].position = G.world.at(-0.6, 5.2)      # in sight of whoever steps out on the first morning, not behind their hat
 	npcs[0].act = "fire"; npcs[0].goal = G.world.seats[0]; npcs[0].seat = 0; npcs[0].act_t = 60.0; npcs[1].act = "fire"; npcs[1].goal = G.world.seats[2]; npcs[1].seat = 2; npcs[1].act_t = 45.0
 	npcs[2].act = "skate"; npcs[2].act_t = 40.0; npcs[4].act = "chat"; npcs[4].foe = npcs[3]; npcs[4].act_t = 14.0; npcs[3].act = "stroll"; npcs[3].goal = Vector3(-5, 0, 4.5); npcs[3].act_t = 18.0
 

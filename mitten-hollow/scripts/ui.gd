@@ -183,13 +183,23 @@ func pad_mode() -> bool: return G.main.using_pad
 func refresh_list() -> void:
 	for c in list_box.get_children(): list_box.remove_child(c); c.queue_free()
 	var d := G.days; var rows: Array = []; var done := 0      # [text, how many so far, how many, done]
-	if d == null or d.n == 1: for t: Array in Main.TASKS: rows.append([t[1], G.main.count(t[0]), t[2], G.main.is_done(t[0])])
+	var more := 0
+	if d == null or d.n == 1:
+		for t: Array in Main.first(): rows.append([t[1], G.main.count(t[0]), t[2], G.main.is_done(t[0]), Main.HOW[t[0]]])
+		more = rows.filter(func(r: Array) -> bool: return not r[3]).size()
 	else: for k: String in d.today: var it := Days.item(k); rows.append([it[2], int(d.got.get(k, 0)), it[3], d.done(k)])
 	for r: Array in rows: if r[3]: done += 1
 	list_box.add_child(label("A Perfect Snow Day   %d/%d" % [done, rows.size()] if d == null or d.n == 1 else "Day %d   %d/%d" % [d.n, done, rows.size()], 19, ROSE, 700))
 	if not list_open: list_p.reset_size.call_deferred(); return
 	if d and d.n > 1: list_box.add_child(label("A good day. The rest is a bonus." if d.good else "Any three make a good day", 15, PINE if d.good else MUTE.darkened(0.1), 500))
-	for r: Array in rows: list_box.add_child(tick_row(r[0] + ("" if r[2] <= 1 or r[3] else "  %d/%d" % [r[1], r[2]]), r[3]))
+	var open := 0
+	for r: Array in rows:
+		if r.size() > 4 and not r[3]: # on the first day three at a time, and what you have begun by yourself
+			if open >= 3 and r[1] == 0: continue
+			open += 1; more -= 1
+		list_box.add_child(tick_row(r[0] + ("" if r[2] <= 1 or r[3] else "  %d/%d" % [r[1], r[2]]), r[3]))
+		if r.size() > 4 and not r[3]: var how := label("      " + r[4], 14, MUTE.darkened(0.2), 500); list_box.add_child(how)
+	if more > 0: list_box.add_child(label("and %d more, whenever you like" % more, 15, MUTE.darkened(0.1), 500))
 	if d and d.n > 1 and G.main.count("mittens") < 8: list_box.add_child(label("Lost mittens  %d/8" % G.main.count("mittens"), 15, MUTE.darkened(0.1), 500))
 	if G.friends: for f: String in G.friends.favours().slice(0, 4): list_box.add_child(label(f, 15, SKY.darkened(0.1), 500))
 	list_p.reset_size.call_deferred()
@@ -445,7 +455,7 @@ func show_settings(back: Callable, tab := 0) -> void: # two pages in one: both a
 	_row(v, "Keep it smooth", _cycle("smooth", ["Off", "On"], G.main.apply_cfg)); _row(v, "Frame counter (F3)", _cycle("fps", ["Off", "On"])); Awake.rows(v, show_settings.bind(back))
 	if not G.rays.fancy: v.add_child(label("This PC is using the simple renderer:\nno traced light or motion blur.", 15, MUTE.darkened(0.15), 500))
 	# playing
-	v = side[2]; _row(v, "Look speed", _slider("sens", 0.2, 2.5)); _row(v, "Flip up/down look", _cycle("invert", ["Off", "On"])); _row(v, "Aim help", _cycle("aim_help", ["Off", "On"])); _row(v, "Friends' words stay", _cycle("talk", ["Quick", "Comfortable", "Long", "Until I press"])); _row(v, "This game", button("Made with", func() -> void: Thanks.page(show_settings.bind(back, 1)), false, 18))
+	v = side[2]; _row(v, "Look speed", _slider("sens", 0.2, 2.5)); _row(v, "Flip up/down look", _cycle("invert", ["Off", "On"])); _row(v, "Aim help", _cycle("aim_help", ["Off", "On"])); _row(v, "Friends' words stay", _cycle("talk", ["Quick", "Comfortable", "Long", "Until I press"])); _row(v, "This game", button("Made with", func() -> void: Thanks.page(show_settings.bind(back, 1)), false, 18)); _row(v, "From day one", button("Start over", Anew.page.bind(show_settings.bind(back, 1)), false, 18))
 	v = side[3]; _row(v, "Which button does what", button("Controls", show_controls.bind(show_settings.bind(back, 1)), false, 18)); _row(v, "Other buttons", button("Change buttons", Buttons.open.bind(show_settings.bind(back, 1)), false, 18)); _row(v, "Controller rumble", _cycle("rumble", ["Off", "Soft", "Full"], func() -> void: G.pad.sample())); _row(v, "Controller names", _cycle("buttons", ["Automatic", "Xbox", "PlayStation", "Nintendo"], G.pad.refresh))
 	var tall: float = maxf(pages[0].get_combined_minimum_size().y, pages[1].get_combined_minimum_size().y); for c in pages: c.custom_minimum_size.y = tall
 	turn.call(tab); var b := button("Back", back, true); w.add_child(b); _back = back; _focus(ms if tab == 0 else tabs.get_child(1))
@@ -559,12 +569,15 @@ func show_friends(back: Callable) -> void:
 		var c := VBoxContainer.new(); c.add_theme_constant_override("separation", -2); v.add_child(c); c.add_child(label(n.kname, 20, (n.look.coat as Color).darkened(0.18), 700))
 		for q: Array in [[G.friends.note(n.kname), INK], ["" if G.friends.wants(n.kname) == "" else Friends.STORY[n.kname][G.friends.heard(n.kname) - 1].ask, SKY.darkened(0.1)]]:
 			if q[0] != "": var l := label(q[0], 18, q[1], 500); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 560; c.add_child(l)
+	var pets := HBoxContainer.new(); pets.add_theme_constant_override("separation", 14); v.add_child(pets); var col := func() -> VBoxContainer: var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 3); c.custom_minimum_size.x = 293; pets.add_child(c); return c
+	var animal := func(name_: String, note: String, paint: Color) -> VBoxContainer: var c: VBoxContainer = col.call(); c.add_child(label(name_, 20, paint, 700)); var l := label(note, 18, INK, 500); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.size_flags_vertical = Control.SIZE_EXPAND_FILL; c.add_child(l); return c
 	if G.cat.met: # and somebody else who lives here
-		var c := VBoxContainer.new(); c.add_theme_constant_override("separation", -2); v.add_child(c); c.add_child(label(Friends._cap(G.cat.called()), 20, Cat.FUR, 700)); c.add_child(label(G.cat.note(), 18, INK, 500))
-	if G.cat.trust > 1: v.add_child(button("Name the cat" if G.cat.title == "" else "Another name for %s" % G.cat.title, func() -> void: show_names(func() -> void: show_friends(back)), false, 18))
+		var c: VBoxContainer = animal.call(Friends._cap(G.cat.called()), G.cat.note(), Cat.FUR)
+		if G.cat.trust > 1: c.add_child(button("Name the cat" if G.cat.title == "" else "Another name for %s" % G.cat.title, func() -> void: show_names(func() -> void: show_friends(back)), false, 18))
 	if G.uni.met:
-		var c := VBoxContainer.new(); c.add_theme_constant_override("separation", -2); v.add_child(c); c.add_child(label(Friends._cap(G.uni.called()), 20, Color("9a6fd0"), 700)); c.add_child(label(G.uni.note(), 18, INK, 500))
-		v.add_child(button("Name the unicorn" if G.uni.title == "" else "Another name for %s" % G.uni.title, func() -> void: show_names(func() -> void: show_friends(back), true), false, 18))
+		var c: VBoxContainer = animal.call(Friends._cap(G.uni.called()), G.uni.note(), Color("9a6fd0"))
+		c.add_child(button("Name the unicorn" if G.uni.title == "" else "Another name for %s" % G.uni.title, func() -> void: show_names(func() -> void: show_friends(back), true), false, 18))
+	if pets.get_child_count() == 0: pets.queue_free()
 	var b := button("Back", back, true); v.add_child(b); _back = back; _focus(b)
 ## Everybody has a name for the cat. You decide.
 func show_names(back: Callable, uni := false) -> void:

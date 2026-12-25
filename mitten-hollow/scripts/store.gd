@@ -144,6 +144,18 @@ func open(path: String) -> Dictionary:
 	return o
 static func _int(v: Variant, d: int) -> int: return int(v) if v is int else d
 
+## Somebody would like to begin again. What there is goes into a drawer: read back, and only then are the two beside it renamed as well, so that none
+## of them can come back by itself. Returns the name of the file, or "" if the disk did not let us, and then nothing has changed.
+func drawer(path: String) -> String:
+	if path != _path or G.main.bot: return ""
+	var home := _path if not _second else _side("second-%s.cfg" % _me); if not FileAccess.file_exists(home): return ""
+	var when := Time.get_datetime_string_from_system().replace(":", "-").replace("T", "-"); var to := _side("kept-%s.cfg" % when); var i := 1
+	while FileAccess.file_exists(to): i += 1; to = _side("kept-%s-%d.cfg" % [when, i])
+	if not _swap(FileAccess.get_file_as_bytes(home), to): return ""
+	if not _second: for q: String in ["before", "morning"]: if FileAccess.file_exists(_side(q + ".cfg")): _move(_side(q + ".cfg"), to.get_basename() + "-%s.cfg" % q)
+	_last = ""; _at = Time.get_ticks_msec() / 1000.0; _dawn = -1; _more = {}; _rest = {}; return to.get_file()
+func tell(t: String) -> void: _tell(t, 7.0)
+
 ## Out of the way, but never away.
 func _aside(move: bool) -> void:
 	if not _touch: return

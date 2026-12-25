@@ -64,6 +64,7 @@ func next(kind: String, i: int, step: int) -> int:
 
 # ---------------------------------------------------------------- the purse
 func earn(n: int, at := Vector3.INF) -> void:
+	if G.main._guide != 1 and not Lesson.knows(G.player, "cones"): Lesson.learn(G.player, "cones"); G.ui.toast("Pine cones! You pay with them in the little shops behind the pines.", 5.0)      # not in the middle of the first lesson
 	cones += n; G.ui.purse(n); G.sfx.ui("point", -9.0, 1.25); if at != Vector3.INF: for i in mini(n, 8): G.fx.emit(Fx.CLUMP, at + Fx.rnd(0.2), Vector3(randf_range(-1, 1), 2.2, randf_range(-1, 1)), 0.8, 0.07, 6.0, 0.5, 0.0, Color("8a5a3a"))
 ## Something you did is worth a few cones, up to a point.
 func pay(what: String, k := 1) -> void:
