@@ -4,6 +4,7 @@ extends Node
 ## Once for every new save, any button skips it, and never with a calm picture, with several of you, or on the way to a fight.
 ## main.gd asks run() every picture. While it plays the state is "opening": no display, no controls, no lesson, and Biscuit does as he likes.
 
+const START := Vector3(3.6, 0.0, 4.4)      # where a new save begins; the flight ends behind you there
 const SECS := 7.3; const THROW := 6.75; const MOST := 9.0
 static var _first := false; static var force := false      # force: for the tests, where nothing plays by itself
 var t := 0.0; var pos := PackedVector3Array(); var look := PackedVector3Array(); var tod := 0.0; var pip: Npc; var thrown := false; var hint: CanvasLayer; var _l: Label
@@ -12,7 +13,7 @@ static var now: Opening
 static func run(dt: float) -> bool:
 	var m := G.main
 	if m.state == "title": _first = not G.cfg.has("met"); return false
-	if _first and m.state == "play": _first = false; if (not m.bot or force) and not G.cfg.calm and not G.party.together() and G.fight.state == "off" and G.days.n == 1: now = Opening.new(); m.add_child(now); now._begin()
+	if _first and m.state == "play": _first = false; if (not m.bot or force) and not G.cfg.calm and not G.party.together() and G.fight.state == "off" and G.days.n == 1 and G.flat(G.player.position - START).length() < 3.0: now = Opening.new(); m.add_child(now); now._begin()
 	if now == null or m.state != "opening": return false
 	now._tick(dt); return true
 
