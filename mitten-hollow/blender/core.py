@@ -3,6 +3,7 @@
 Authoring happens on *control* channels. Most are the game's own channels. Legs can be driven three ways per clip:
   free : ll/lly/llz are keyed directly
   fk   : ll/llz are keyed, plus "lc" = height of the sole above the snow; the hip lift lly is solved from it
+  over : free, but lifted out of the snow where it would sink in
   pin  : the boot is planted at (lpx, lpz) on the ground at height lc; ll, llz and lly are all solved
 That keeps boots on the snow whatever the body does, and the game still only needs plain per-channel curves.
 """
@@ -171,6 +172,9 @@ class Clip:
                 if leg + "w" in curves and mode != "pin":     # "w" = leg angle against the world, so leaning never disturbs the step
                     row[cx] = get(leg + "w") - row["bx"]
                 if mode == "free":
+                    continue
+                if mode == "over":       # free, but never under the snow (while the body is upright enough for a lift to help)
+                    if A[1, 1] > .35: row[cy] = max(row[cy], solve_lift(self.who, A, p, piv, row[cx], row[cz] if cz else 0.0, 0.0))
                     continue
                 if mode == "fk":
                     row[cy] = solve_lift(self.who, A, p, piv, row[cx], row[cz] if cz else 0.0, get(leg + "c"))

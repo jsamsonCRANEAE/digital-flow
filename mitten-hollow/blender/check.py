@@ -61,7 +61,7 @@ def feet(who, rows, C):
 
 TWIN = {"kid": [("ll", "lr"), ("lly", "lry"), ("llz", "lrz"), ("al", "ar"), ("alz", "arz")], "dog": [("fl", "fr"), ("fly", "fry"), ("bl", "br"), ("bly", "bry")]}
 TWIN["cat"] = TWIN["uni"] = TWIN["dog"]
-FRAMES = {"idle": "all", "hold": "all", "crouch": "all", "laugh": "", "walk": "gait", "sneak": "gait", "push": "gait", "run": "gait", "skate": "", "amble": "gait", "trot": "gait", "gallop": "gait"}
+FRAMES = {"idle": "all", "hold": "all", "crouch": "all", "laugh": "", "walk": "gait", "sneak": "gait", "push": "gait", "run": "gait", "skate": "", "amble": "gait", "trot": "gait", "gallop": "gait", "back": ""}
 bad = 0
 for who in ("kid", "dog", "cat", "uni"):
     ch = M[who]["channels"]; C = {c: i for i, c in enumerate(ch)}
@@ -69,7 +69,7 @@ for who in ("kid", "dog", "cat", "uni"):
         if only and name not in only: continue
         D = np.array(c["data"]); n = len(D); msg = []
         assert D.shape == (c["n"], len(ch)) and np.isfinite(D).all(), name
-        dt = (c["len"] if c["mode"] == "time" else {"walk": 1.3 / 3.3, "run": 2.1 / 5.6, "sneak": .9 / 1.7, "push": 1.1 / 2.7, "skate": 1.0, "pack": .5, "windup": .75, "jump": .72, "trot": .8 / 3.2, "gallop": 1.7 / 7, "hop": .43, "leap": .5, "ride": 1.25 / 3.6, "ride_low": 2.7 / 9}[name]) / (n if c["loop"] else n - 1)
+        dt = (c["len"] if c["mode"] == "time" else {"walk": 1.3 / 3.3, "run": 2.1 / 5.6, "sneak": .9 / 1.7, "push": 1.1 / 2.7, "skate": 1.0, "side_l": .80 / 2.4, "side_r": .80 / 2.4, "back": .86 / 2.4, "pack": .5, "windup": .75, "jump": .72, "trot": .8 / 3.2, "gallop": 1.7 / 7, "hop": .43, "leap": .5, "ride": 1.25 / 3.6, "ride_low": 2.7 / 9}[name]) / (n if c["loop"] else n - 1)
         # seams
         ext = np.vstack([D[-3:], D, D[:3]]) if c["loop"] else D
         acc = ext[2:] - 2 * ext[1:-1] + ext[:-2]
@@ -120,7 +120,7 @@ for who in ("kid", "dog", "cat", "uni"):
 K = M["kid"]["clips"]; ch = M["kid"]["channels"]
 print("\nposes that must meet (largest gap, channel):")
 for a, i, b, j in [("idle_cold", 0, "idle", 0), ("idle_cold", -1, "idle", 0), ("idle_look", 0, "idle", 0), ("idle_look", -1, "idle", 0), ("idle_kick", 0, "idle", 0), ("idle_kick", -1, "idle", 0), ("duck", 0, "idle", 0), ("duck", -1, "crouch", 0),
-                   ("windup", -1, "aim", 0), ("windup", -1, "throw", 0), ("throw", -1, "idle", 0), ("jump", -1, "land", 0), ("land", -1, "idle", 0), ("hit", -1, "idle", 0), ("plop", -1, "idle", 0), ("sip", 0, "hold", 0), ("sip", -1, "hold", 0), ("pack", 0, "pack", -1), ("point", 0, "idle", 0), ("point", -1, "idle", 0), ("reach", 0, "idle", 0), ("reach", -1, "idle", 0), ("reach_up", 0, "idle", 0), ("reach_up", -1, "idle", 0)]:
+                   ("windup", -1, "aim", 0), ("windup", -1, "throw", 0), ("throw", -1, "idle", 0), ("jump", -1, "land", 0), ("land", -1, "idle", 0), ("hit", -1, "idle", 0), ("plop", -1, "idle", 0), ("plop_b", -1, "idle", 0), ("plop_l", -1, "idle", 0), ("plop_r", -1, "idle", 0), ("hit_b", -1, "idle", 0), ("hit_l", -1, "idle", 0), ("hit_r", -1, "idle", 0), ("sip", 0, "hold", 0), ("sip", -1, "hold", 0), ("pack", 0, "pack", -1), ("point", 0, "idle", 0), ("point", -1, "idle", 0), ("reach", 0, "idle", 0), ("reach", -1, "idle", 0), ("reach_up", 0, "idle", 0), ("reach_up", -1, "idle", 0)]:
     d = np.abs(np.array(K[a]["data"][i]) - np.array(K[b]["data"][j])); k = d.argmax()
     print("  %-9s[%2d] -> %-6s[%2d]  %.3f %s" % (a, i, b, j, d[k], ch[k]))
 print("problems:", bad, " file: %.0f kB" % (os.path.getsize(os.path.join(HERE, "..", "baked", "moves.json")) / 1e3))

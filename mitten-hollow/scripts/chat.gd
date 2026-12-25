@@ -24,7 +24,7 @@ static func shoot(p: Player, dt: float) -> void:
 	if not _on.has(p): return
 	var o: Dictionary = _on[p]; o.t += dt; o.over = n == null; if p.wish.length() > 0.3: o.gone = true
 	var on: bool = n != null and not o.gone
-	if on and ((o.was as Vector3).distance_to(n.position) > 0.35 or (o.me as Vector3).distance_to(p.position) > 0.6): # somebody shifted: look for a better place, and go there gently
+	if on and ((o.was as Vector3).distance_to(n.position) > 0.35 or (o.me as Vector3).distance_to(p.position) > 0.6 or fmod(o.t, 0.8) < dt and _behind(n, o.to.at)): # somebody shifted: look for a better place, and go there gently
 		o.was = n.position; o.me = p.position; var v := _view(p, n); if not v.is_empty(): o.to = v
 	o.k = (1.0 if on else 0.0) if G.cfg.calm else move_toward(o.k, 1.0 if on else 0.0, dt / (1.0 if on else 0.8))
 	if o.k <= 0.0: if o.over: _on.erase(p)
@@ -45,7 +45,7 @@ static func _view(p: Player, n: Npc) -> Dictionary:
 		var eye := n.position + Vector3.UP * n.size * (1.0 if n.mode == "free" else 0.75)
 		if p._cam_hit(at) or not G.world.touch(at, 0.25).is_empty() or G.world.blocked(at, eye - (eye - at).normalized() * 0.4): continue
 		var x := -dir.cross(Vector3.UP); var cost := absf(deg - 46.0) / 45.0 + 0.35 * absf(now.angle_to(dir)) / PI; var mine := 0.0
-		for k: Kid in G.kids: # who else is in the picture, and where
+		for k: Node3D in G.kids + [G.dog, G.uni, G.cat]: # who else is in the picture, and where
 			if k == n: continue
 			var r := k.position - n.position; var deep := r.dot(dir); var off := r.dot(x) * d / maxf(d - deep, 0.4)      # as wide as it looks at the friend's distance
 			if k == p: mine = signf(r.dot(x)); if (at - k.position).length() < 1.25: cost += 1.5
@@ -53,6 +53,9 @@ static func _view(p: Player, n: Npc) -> Dictionary:
 		if not s.on and mine > 0.0: cost += 0.12      # the list hangs on the left: better you there than your friend
 		if cost < least: least = cost; best = {"at": at, "look": foot + Vector3.UP * tall * 0.82 + x * mine * minf(0.17 * half * a * d, 0.5)}
 	return best
+
+## Has somebody on four legs sat down in front of them?
+static func _behind(n: Npc, at: Vector3) -> bool: return [G.dog, G.uni, G.cat].any(func(k: Node3D) -> bool: var q := Geometry2D.get_closest_point_to_segment(Vector2(k.position.x, k.position.z), Vector2(n.position.x, n.position.z), Vector2(at.x, at.z)); return q.distance_to(Vector2(k.position.x, k.position.z)) < 0.42 and G.flat(k.position - n.position).length() > 0.3)
 
 ## Mittens talk, too: each friend in their own way. Now and then you nod.
 static func gesture(n: Npc, line: String, mood: String) -> void:

@@ -13,22 +13,20 @@ static func tone(t: int) -> Color: var n := G.world.night if G.world else 0.0; r
 ## A ring on the snow, `r` metres wide, with a dark edge on both sides.
 static func ring(t: int, r := 0.42) -> ArrayMesh:
 	var key := [t, snappedf(r, 0.05)]; if _rings.has(key): return _rings[key]
-	var was := MK.defer; MK.defer = false; var m := MK.new(); var dark := Color(0.10, 0.10, 0.10)
-	if t == 0:
-		m.torus(Vector3.ZERO, r - 0.075, 0.028, dark, 32, 5, 0, 0, Vector3.ZERO, Vector3(1, 0.5, 1)); m.torus(Vector3.ZERO, r + 0.075, 0.028, dark, 36, 5, 0, 0, Vector3.ZERO, Vector3(1, 0.5, 1)); m.torus(Vector3.ZERO, r, 0.045, Color.WHITE, 32, 6, 0.9, 0, Vector3.ZERO, Vector3(1, 0.62, 1))
+	var was := MK.defer; MK.defer = false; var m := MK.new(); var dark := Color(0.24, 0.24, 0.24); var up := Vector3.UP * 0.0225; var flat_ := Vector3(1, 0.46, 1)      # one cube high
+	if t == 0: m.torus(up, r + 0.055, 0.045, dark, 36, 6, 0, 0, Vector3.ZERO, flat_); m.torus(up, r, 0.046, Color.WHITE, 32, 6, 0.45, 0, Vector3.ZERO, flat_)
 	else:
 		for i in 6:
-			var a := i * TAU / 6.0; var out := Vector3(cos(a), 0, sin(a)); m.cyl(out * (r - 0.09), out * (r + 0.27), 0.075, 0.075, dark, 6); m.cyl(out * (r - 0.05) + Vector3.UP * 0.02, out * (r + 0.22) + Vector3.UP * 0.02, 0.048, 0.048, Color.WHITE, 6, 0.9)
-			var arc := []; for k in 7: var b := a + (0.24 + 0.52 * k / 6.0) * TAU / 6.0; arc.append(Vector3(cos(b), 0, sin(b)) * r)
-			m.tube(arc, 0.080, dark, 6); m.tube(arc.map(func(p: Vector3) -> Vector3: return p + Vector3.UP * 0.02), 0.048, Color.WHITE, 6, 0.9)
-	MK.defer = was; _rings[key] = Vox.build(Vox.outward(Vox.new().sample(m, 0.05).arrays(0.05), false)); return _rings[key]
+			var a := i * TAU / 6.0; var out := Vector3(cos(a), 0, sin(a)); m.box(Transform3D(Basis(Vector3.UP, -a), out * (r + 0.10) + up), Vector3(0.17, 0.02, 0.062), 0.0, dark); m.box(Transform3D(Basis(Vector3.UP, -a), out * (r + 0.08) + up), Vector3(0.14, 0.021, 0.034), 0.0, Color.WHITE, 0.45)
+			for k in 5: var b := a + (0.22 + 0.14 * k) * TAU / 6.0; var q := Vector3(cos(b), 0, sin(b)); m.box(Transform3D(Basis(Vector3.UP, -b), q * (r + 0.05) + up), Vector3(0.035, 0.02, r * 0.09), 0.0, dark); m.box(Transform3D(Basis(Vector3.UP, -b), q * r + up), Vector3(0.036, 0.021, r * 0.09), 0.0, Color.WHITE, 0.45)
+	MK.defer = was; _rings[key] = Vox.build(Vox.outward(Vox.new().sample(m, 0.045).arrays(0.045), false)); return _rings[key]
 
 static func _made(m: MK, mat: Material, line := true) -> ArrayMesh: return Vox.build(Vox.outward(Vox.new().sample(m, Kid.VX).arrays(Kid.VX), line), mat)
 static func _ready_made() -> void:
 	if _shell: return
 	var was := MK.defer; MK.defer = false; _white = G.lined(0.9)
-	for t in 2: _bands.append(_made(MK.new().of(MK.KNIT).torus(Vector3.ZERO, 0.250, 0.046, Color.WHITE, 26, 7, 0, 0, Vector3.ZERO, Vector3(1.0, 1.15, 0.97)), null))
-	var s := MK.new().of(MK.FUR); for i in 9: var a := (i + 0.5) * TAU / 9.0; s.ball(Vector3(cos(a) * 0.268, 0, sin(a) * 0.260), Vector3(0.048, 0.056, 0.048), Color("fffaf2"), 8)
+	for t in 2: _bands.append(_made(MK.new().of(MK.KNIT).torus(Vector3.ZERO, 0.246, 0.034, Color.WHITE, 26, 7, 0, 0, Vector3.ZERO, Vector3(1.0, 1.1, 0.97)), null))
+	var s := MK.new().of(MK.FUR); for i in 9: var a := (i + 0.5) * TAU / 9.0; s.ball(Vector3(cos(a) * 0.258, 0, sin(a) * 0.250), Vector3(0.040, 0.044, 0.040), Color("fffaf2"), 8)
 	_snow = _made(s, _white)
 	for art: Array in [["111111111", "1ooooooo1", "1ooooooo1", ".1ooooo1.", ".1ooooo1.", "..1ooo1..", "..1ooo1..", "...1o1...", "....1...."], ["...111...", ".111o111.", ".1o1o1o1.", "111ooo111", "1ooooooo1", "111ooo111", ".1o1o1o1.", ".111o111.", "...111..."]]:
 		var im := Image.create(9, 9, false, Image.FORMAT_RGBA8); for y in 9: for x in 9: im.set_pixel(x, y, {"1": Color(0.10, 0.09, 0.20), "o": Color.WHITE, ".": Color(0, 0, 0, 0)}[art[y][x]])

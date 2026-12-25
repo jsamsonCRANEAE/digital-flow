@@ -89,10 +89,13 @@ func t_art_slide() -> void:
 	T.fresh(); var p := G.player; for n: Npc in G.main.npcs: n.position = G.world.at(-30, 40); n.act = "idle"; n.act_t = 999.0; n.goal = n.position
 	G.dog.position = G.world.at(-25, 30); G.dog.mode = "x"; G.cat.position = G.world.at(-20, 30)
 	var fl := func() -> float: return G.world.ground(p.position.x, p.position.z) + p.lift
-	var F := Vector3.FORWARD; var R := Vector3.RIGHT
-	for c: Array in [["walk", F, false, NAN, false], ["run", F, true, NAN, false], ["sneak", F, false, NAN, true], ["walk, half stick", F * 0.5, false, NAN, false], ["aim and step sideways", R, false, 0.0, false], ["aim and step back", -F, false, 0.0, false], ["aim and walk diagonally", (F + R).normalized(), false, 0.0, false]]:
+	var F := Vector3.FORWARD; var R := Vector3.RIGHT; var worst := [0.0, ""]
+	for c: Array in [["walk", F, false, NAN, false], ["run", F, true, NAN, false], ["sneak", F, false, NAN, true], ["walk, half stick", F * 0.5, false, NAN, false], ["aim and step sideways", R, false, 0.0, false], ["aim and step to the left", -R, false, 0.0, false], ["aim and step back", -F, false, 0.0, false], ["aim and walk diagonally", (F + R).normalized(), false, 0.0, false]]:
 		T.at(8, 42, 0); p.run = c[2]; p.crouch = c[4]; p.charge = -1.0; var go := func() -> void: p.wish = c[1]; p.face = c[3]; if not is_nan(c[3]): p.charge = 0.6
-		await T.sim(0.9, go); var o := await _slip([p.leg_l, p.leg_r], Kid.SOLE, fl, 1.6, go); print("    you, %-24s slides %4.0f mm a second on the ground, %.2f m/s at worst (moving %.1f m/s)" % [c[0], o[0] / maxf(o[1], 0.01), o[2], p.vel.length()])
+		await T.sim(0.9, go); var o := await _slip([p.leg_l, p.leg_r], Kid.SOLE, fl, 1.6, go); var part: float = o[0] / 1000.0 / maxf(o[1], 0.01) / maxf(p.vel.length(), 0.1)
+		if part > worst[0] and c[0] != "sneak": worst = [part, c[0]]
+		print("    you, %-24s slides %4.0f mm a second on the ground, %.2f m/s at worst (moving %.1f m/s)" % [c[0], o[0] / maxf(o[1], 0.01), o[2], p.vel.length()])
+	p.charge = -1.0; T.ok(worst[0] < 0.35, "no way of walking slides more than a third of the way (%s: %.0f%%)" % [worst[1], worst[0] * 100.0])
 	p.run = false; p.crouch = false; p.charge = -1.0
 	for c: Array in [["walk", false], ["run", true]]:
 		T.at(8, 42, 0); p.wish = Vector3.ZERO; await T.sim(0.4); p.run = c[1]; var o := await _slip([p.leg_l, p.leg_r], Kid.SOLE, fl, 0.35, func() -> void: p.wish = F); print("    you, start to %-14s slides %4.0f mm in the first 0.35 s" % [c[0], o[0]])
@@ -101,7 +104,7 @@ func t_art_slide() -> void:
 func t_art_turn() -> void: # turning on the spot: do the boots step, or does the child spin like a chess piece?
 	T.fresh(); var p := G.player; G.dog.position = G.world.at(-25, 30); G.dog.mode = "x"; T.at(8, 42, 0); await T.sim(0.5); var x: Npc = G.main.npcs[0]; var fl := func() -> float: return G.world.ground(p.position.x, p.position.z) + p.lift
 	for deg: float in [45.0, 90.0, 180.0]:
-		T.at(8, 42, 0); p.charge = -1.0; p.face = NAN; await T.sim(0.5); var up := [0.0]; var to := deg_to_rad(deg); var o := await _slip([p.leg_l, p.leg_r], Kid.SOLE, fl, 0.8, func() -> void: p.charge = 0.5; p.face = to; up[0] = maxf(up[0], maxf(p.leg_l.position.y, p.leg_r.position.y) - 0.34)); print("    turning %3.0f degrees on the spot with an arm back: boots slide %.0f mm, lifted at most %.0f mm" % [deg, o[0], up[0] * 1000.0])
+		T.at(8, 42, 0); p.charge = 0.5; p.face = 0.0; await T.sim(0.7, func() -> void: p.charge = 0.5; p.face = 0.0); var up := [0.0]; var to := deg_to_rad(deg); var o := await _slip([p.leg_l, p.leg_r], Kid.SOLE, fl, 0.8, func() -> void: p.charge = 0.5; p.face = to; up[0] = maxf(up[0], maxf(p.leg_l.position.y, p.leg_r.position.y) - 0.34)); print("    turning %3.0f degrees on the spot with an arm back: boots slide %.0f mm, lifted at most %.0f mm" % [deg, o[0], up[0] * 1000.0]); T.ok(o[0] < 90.0, "turning %.0f degrees on the spot, the boots step (%.0f mm of sliding)" % [deg, o[0]])
 	p.charge = -1.0; p.face = NAN; x.mode = "free"; x.act = "idle"; x.act_t = 99.0; x.position = G.world.at(4, 42); x.goal = x.position; x.yaw = 0.0; await T.sim(0.5); G.friends.who = null
 	var fx := func() -> float: return G.world.ground(x.position.x, x.position.z) + x.lift
 	var up2 := [0.0]; x.yaw = PI; var o2 := await _slip([x.leg_l, x.leg_r], Kid.SOLE, fx, 1.0, func() -> void: x.wish = Vector3.ZERO; x.face = 0.0; up2[0] = maxf(up2[0], maxf(x.leg_l.position.y, x.leg_r.position.y) - 0.34)); print("    a friend turning round to you: boots slide %.0f mm, lifted at most %.0f mm" % [o2[0], up2[0] * 1000.0])
@@ -126,6 +129,7 @@ func t_art_hits() -> void:
 	var x: Npc = G.main.npcs[2]; poses = []
 	for a: float in [0.0, 180.0]:
 		x.mode = "free"; x.stun = 0.0; x.plop = 0.0; x.position = G.world.at(4, 42); x.yaw = 0.0; x.set_team(1, true); x.bonk(Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(a))); await T.sim(0.5); poses.append(x.body.rotation); x.set_team(1, false); x.plop = 0.0; x.stun = 0.0; await T.sim(1.5)
+	T.ok(absf(poses[0].x - poses[1].x) > 0.8, "knocked over from behind is flat on the tummy, in the face is on the seat")
 	print("    a friend who is knocked over in a fight leans %.2f / %.2f (hit from behind / in the face)" % [poses[0].x, poses[1].x])
 ## One minute with nobody at the controls, seen from the start: how often does anything at all happen in the picture?
 func t_art_alive() -> void:
@@ -205,3 +209,14 @@ func t_art_teams() -> void:
 	T.ok(good == 4, "a shared screen: every corner says who you are and whose side you are on (%s)" % [G.split.panes.map(func(n: Pane) -> String: return n.tag_l.text)]); var right := true
 	for p in G.players: for k: Kid in f.warm_team + f.cool_team: Badge.keep(k); if k != p and sees.call(p, k) == (k.team == p.team): right = false
 	T.ok(right, "and everybody sees marks over their own rivals only"); G.fight.leave(); await T.frames(3); T.ok(G.split.panes.all(func(n: Pane) -> bool: return n.tag_l.text == n.who.kname), "after the match it is just your name again"); G.cfg.rivals = was; T.tidy()
+## Each new movement in a row of pictures from the side.
+func _strip(n: String, sec: float, each: Callable, count := 6) -> void: # an eye of its own, so that the game goes on as always
+	var eye := Camera3D.new(); eye.fov = 40.0; G.main.add_child(eye); eye.make_current()
+	await T.film("art_" + n, sec, count, func() -> void: each.call(); var q := G.player.position; eye.global_transform = Transform3D(Basis(), q + Vector3(-1.9, 1.0, -2.3)).looking_at(q + Vector3.UP * 0.55); eye.reset_physics_interpolation())
+	G.player.cam.make_current(); eye.queue_free()
+func s_fart_moves() -> void:
+	T.play(); G.world.set_time(0.12); G.main.photo = true; var p := G.player; for n: Npc in G.main.npcs: n.position = G.world.at(-30, 40)
+	G.dog.mode = "x"; G.dog.position = G.world.at(-30, 38); var go := func(w: Vector3) -> Callable: return func() -> void: p.wish = w; p.face = 0.0
+	for c: Array in [["side", Vector3.RIGHT], ["back", Vector3.BACK]]: T.at(0, 30, 0.0); await T.sim(0.8, go.call(c[1])); await _strip(c[0], 0.34, go.call(c[1]))
+	for c: Array in [["f", 0.0], ["b", PI], ["l", -PI / 2], ["r", PI / 2]]: # where it comes from, seen from the front left
+		T.at(0, 30, 0.0); p.wish = Vector3.ZERO; p.face = NAN; p.plop = 0.0; await T.sim(1.0); p.bonk(Vector3.BACK.rotated(Vector3.UP, c[1])); p.stun = 0.0; p._shot = null; p.plop = 1.15; await _strip("fall" + c[0], 1.05, func() -> void: p.wish = Vector3.ZERO)

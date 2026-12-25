@@ -53,6 +53,7 @@ var _phase := 0.0; var _glide := 0.0; var _foot := 1; var _throw := 9.0; var _wo
 var lift := 0.0; var _t := randf() * 10.0; var _clock := randf() * 10.0; var _squash := 0.0; var _sqv := 0.0; var _tail := Vector2.ZERO; var _capv := 0.0; var _sip := 0.0; var _air := 0.0
 var _blow := 0.0; var _from := PackedFloat32Array(); var _done := _pose.v.duplicate(); var _seam := 0.0; var _job := -1; var _todo := []; var _made := []; var _worn: Node3D; var _want := {}      # an outfit being made
 var mien: Face
+var _hurt := ""; var _aside := 0.0; var _back := 0.0; var _step := [1.0, 1.0]; var _toe := [0.0, 0.0]; var _was_toe := [0.0, 0.0]; var _calm := 0.0      # hit from where; how much of a step goes sideways (-1 left, 1 right) and backwards; and the boots' own bearings, for turning on the spot
 var tip := 0.0                   # leaning into a turn on the sled
 var giggle := 0.0
 var _gait := 0.0; var _fast := 0.0; var _pack_u := 0.0; var _wind_u := 0.0; var _jump_u := 0.0; var _jump_at := 0.0; var _jump_off := 0.0; var _was_low := false; var _look := Vector2.ZERO; var _sway := Vector2.ZERO; var _swayv := Vector2.ZERO; var _was_v := Vector3.ZERO; var _was_yaw := 0.0; var _was_at := Vector3.INF
@@ -242,7 +243,11 @@ func throw_at(v: Vector3, gold := false) -> void:
 		loads -= 1; if loads <= 0: special = ""
 	G.sfx.play("throw", hand(), -3.0, randf_range(0.9, 1.15))
 
+## A snowball flying along `dir`: did it come from the front, from behind, from the left or from the right?
+func _from_where(dir: Vector3) -> String:
+	var l := Basis(Vector3.UP, -yaw) * G.flat(dir); return (("" if l.z >= 0.0 else "_b") if absf(l.z) >= absf(l.x) else ("_l" if l.x > 0.0 else "_r"))
 func bonk(dir: Vector3, big := false) -> void:
+	_hurt = _from_where(dir)
 	_wobv += 9.0 if not big else 13.0
 	_sqv -= 4.0
 	cap.visible = true; _capv = 1.0
@@ -250,7 +255,7 @@ func bonk(dir: Vector3, big := false) -> void:
 	vel += G.flat(dir).normalized() * 2.2
 	if in_fight: _blow = 0.07
 	if in_fight and self is Npc: plop = 1.15
-	else: stun = 0.4; act_out("hit")
+	else: stun = 0.4; act_out("hit" + _hurt)
 
 ## Mittens out! Too early is as bad as too late.
 func reach_out(window: float) -> void:
@@ -354,13 +359,19 @@ func _walk(dt: float) -> void:
 	# the picture, the print and the crunch all come from the same stride
 	var C := Moves.kid; var m: float = lerpf(C.walk.metres, C.run.metres, smoothstep(3.7, 5.0, sp)); if crouch: m = C.sneak.metres
 	if mode == "roll": m = C.push.metres
-	var back := vel.dot(G.fwd(yaw)) < -0.1 * sp; var was := floori(_phase * 2.0); _phase += sp * dt / (m * size) * (-1.0 if back else 1.0); var now := floori(_phase * 2.0)
+	var back := vel.dot(G.fwd(yaw)) < -0.1 * sp; var way := _way(m); if way != Vector3.ZERO: m = way.z      # side steps are shorter
+	var was := floori(_phase * 2.0); _phase += sp * dt / (m * size) * (-1.0 if back and way.y <= 0.0 else 1.0); var now := floori(_phase * 2.0)
 	if now != was:
 		_foot = -1 if posmod(maxi(now, was), 2) == 0 else 1; var ahead := 0.34 * sin(absf(_pose.v[Moves.LL if _foot < 0 else Moves.LR])) * size * (-1.0 if back else 1.0)
-		G.trails.boot(position + Basis(Vector3.UP, yaw) * Vector3(0.10 * _foot * size, 0, -ahead), G.yaw_of(vel) if sp > 0.5 and not back else yaw)
+		G.trails.boot(position + Basis(Vector3.UP, yaw) * Vector3((0.10 * _foot + 0.34 * sin(_pose.v[Moves.LLZ if _foot < 0 else Moves.LRZ]) * absf(way.x)) * size, 0, -ahead), G.yaw_of(vel) if sp > 0.5 and not back else yaw)
 		G.sfx.play("step%d" % (randi() % 5), position, (-7.0 if self is Player else -14.0) + (2.0 if run else 0.0), randf_range(0.88, 1.12))
 		if run: G.fx.kick(position + Vector3.UP * 0.05, -vel * 0.4, 3, 0.15)
 
+## How much of what you are doing is a side step (x: -1 left, 1 right) or a step back (y: 0 or 1). Only while you look somewhere else than you go.
+func _way(m: float) -> Vector3: # z: how far one whole stride goes that way
+	var sp := vel.length(); if sp < 0.2 or mode != "free" or crouch or skating or is_nan(face): return Vector3.ZERO
+	var l := Basis(Vector3.UP, -yaw) * vel / sp; var s := absf(l.x) * smoothstep(0.06, 0.28, absf(l.x)); var a: float = absf(l.z) / (m if l.z < 0.0 else Moves.kid.back.metres); var b: float = s / Moves.kid.side_r.metres
+	return Vector3(signf(l.x) * b / maxf(a + b, 0.01), 1.0 if l.z > 0.12 else 0.0, 1.0 / maxf(a + b, 0.01))
 ## A layer's strength eases in and out over `secs`, so no pose ever snaps.
 func _w(n: String, on: bool, secs: float, dt: float, out := -1.0) -> float:
 	var x := move_toward(W.get(n, 0.0) as float, 1.0 if on else 0.0, dt / (secs if on or out < 0.0 else out)); W[n] = x; return x * x * (3.0 - 2.0 * x)
@@ -370,12 +381,27 @@ func act_out(n: String, only_when_free := false) -> void:
 	if _shot != null: _from = _done.duplicate(); _seam = 1.0; _shot_k = 0.0      # cut from one to the next through the pose we are in
 	_shot = Moves.kid[n]; _shot_t = 0.0; _shot_cut = false
 
+## Turning on the spot: a boot that stands on the snow stays where it is while you turn, until it has to be put down anew. First one, then the other.
+func _pivot(dt: float, k: float) -> void:
+	if k < 0.9 or not grounded or mode != "free": _toe = [yaw, yaw]; _step = [1.0, 1.0]; _calm = 0.0; return
+	var rate := absf(wrapf(yaw - _was_way, -PI, PI)) / maxf(dt, 0.001); _calm = _calm + dt if rate < 0.35 else 0.0; var lead := 0 if wrapf(yaw - _toe[0], -PI, PI) > 0.0 else 1
+	for j in 2:
+		var i := lead if j == 0 else 1 - lead; var d := wrapf(yaw - _toe[i], -PI, PI)
+		if _step[i] >= 1.0 and (_step[1 - i] >= 1.0 or absf(d) > 1.25) and absf(d) > (0.60 if _calm < 0.18 else 0.10): _step[i] = 0.0; _was_toe[i] = _toe[i]
+		if _step[i] < 1.0: _step[i] = minf(1.0, _step[i] + dt / 0.15); _toe[i] = lerp_angle(_was_toe[i], yaw + clampf(wrapf(yaw - _was_way, -PI, PI) / maxf(dt, 0.001) * 0.05, -0.35, 0.35), smoothstep(0.0, 1.0, _step[i])); d = wrapf(yaw - _toe[i], -PI, PI)
+		var l: Node3D = [leg_l, leg_r][i]; if absf(d) < 0.001 and _step[i] >= 1.0: continue
+		var r := Basis(Vector3.UP, -d); var y := l.position.y + sin(PI * _step[i]) * 0.055; l.position = r * Vector3(-0.098 if i == 0 else 0.098, 0, 0) + Vector3.UP * y; l.basis = r * Basis.from_euler(l.rotation)
+var _was_way := 0.0
+
 func _animate(dt: float) -> void:
 	lift = G.damp(lift, G.world.lift(position) if grounded and mode not in ["sled", "ride"] else 0.0, 16.0, dt)
 	var C := Moves.kid; var p := _pose; var sp := Vector2(vel.x, vel.z).length() if mode not in ["sit", "ride"] else 0.0; _clock += dt
 	_gait = move_toward(_gait, smoothstep(0.12, 1.25, sp) if mode in ["free", "roll"] else 0.0, dt * 9.0); _fast = move_toward(_fast, smoothstep(3.7, 5.0, sp), dt * 6.0); var go := _gait; var fast := _fast; var u := fposmod(_phase, 1.0); var still := 1.0 - go
 	# standing, walking and running share one stride, so feet never swap halfway
 	p.mix(C.idle, _clock / C.idle.secs); p.mix(C.walk, u, go * (1.0 - fast)); if fast > 0.0: p.mix(C.run, u, go * fast)
+	var way := _way(lerpf(C.walk.metres, C.run.metres, fast)); _aside = move_toward(_aside, way.x, dt * 9.0); _back = move_toward(_back, way.y, dt * 8.0)
+	if _back > 0.0: p.mix(C.back, u, go * _back)
+	if _aside != 0.0: p.mix(C.side_r if _aside > 0.0 else C.side_l, u, go * absf(_aside))
 	var low := _w("crouch", crouch and mode in ["free", "hide"], 0.2, dt)
 	if low > 0.0: p.mix(C.crouch, _clock / C.crouch.secs, low); p.mix(C.sneak, u, low * go)
 	if crouch and not _was_low and go < 0.5 and mode == "free": act_out("duck")
@@ -392,6 +418,7 @@ func _animate(dt: float) -> void:
 	if rd > 0.0 and G.uni: p.mix(C.ride, fposmod(G.uni._ph, 1.0), rd); p.mix(C.ride_low, fposmod(G.uni._ph, 1.0), rd * _w("gallop", mode == "ride" and vel.length() > 6.0 and charge < 0.0, 0.5, dt, 0.4))
 	var pe := _w("peek", peeking, 0.5, dt); if pe > 0.0: p.mix(C.peek, _clock / C.peek.secs, pe)
 	var seated := maxf(maxf(si, sl), rd); var legs := still * (1.0 - seated)
+	var hips := p.v[Moves.BY]      # an arm that is drawn back turns the coat, not the boots that walk under it
 	# mittens at work
 	if pack_t >= 0.0: _pack_u = clampf(pack_t / 0.5, 0.0, 1.0)
 	var pk := _w("pack", pack_t >= 0.0, 0.07, dt, 0.16); if pk > 0.0: p.mix(C.pack, _pack_u, pk, Moves.HEAD); p.mix(C.pack, _pack_u, pk, Moves.ARMS); p.mix(C.pack, _pack_u, pk * (1.0 - rd), Moves.BODY); p.mix(C.pack, _pack_u, pk * legs, Moves.LEGS)
@@ -430,7 +457,7 @@ func _animate(dt: float) -> void:
 		var top := k * (1.0 - 0.9 * busy) if _shot.name in ["land", "duck", "point"] else k
 		p.mix(_shot, q, k * (1.0 - seated), Moves.BODY); p.mix(_shot, q, top, Moves.HEAD); p.mix(_shot, q, top, Moves.ARMS); p.mix(_shot, q, k * legs, Moves.LEGS)
 		if _shot_t >= _shot.secs or (_shot_cut and _shot_k <= 0.0): _shot = null; _shot_k = 0.0; _shot_cut = false
-	var pl := _w("plop", plop > 0.0, 0.08, dt, 0.10); if pl > 0.0: p.mix(C.plop, 1.0 - plop / 1.15, pl)
+	var pl := _w("plop", plop > 0.0, 0.08, dt, 0.10); if pl > 0.0: p.mix(C["plop" + _hurt], 1.0 - plop / 1.15, pl)
 	if _seam > 0.0: _seam = maxf(0.0, _seam - dt / 0.1); for i in Moves.KID: p.v[i] = lerpf(p.v[i], _from[i], _seam * _seam)
 	# looking at someone, and the way a bundled-up body trails behind its own speed: one loose spring for each
 	var want := Vector2.ZERO
@@ -449,8 +476,12 @@ func _animate(dt: float) -> void:
 	body.rotation = Vector3(lerpf(v[Moves.BX] + _wob * 0.22 + _sway.x, PI / 2, flat), yaw + v[Moves.BY] * stand, (v[Moves.BZ] + _wob * 0.3 + _sway.y + tip) * stand)
 	body.position = Vector3(0, lerpf(v[Moves.Y] * size, 0.16, flat) + lift, 0) + Basis(Vector3.UP, yaw) * Vector3(v[Moves.X] * stand, 0, lerpf(v[Moves.Z], -0.55, flat)) * size
 	arm_l.rotation = Vector3(v[Moves.AL], v[Moves.ALY], v[Moves.ALZ]); arm_r.rotation = Vector3(v[Moves.AR], v[Moves.ARY], v[Moves.ARZ]); arm_l.scale.y = 1.0 + v[Moves.ALS]; arm_r.scale.y = 1.0 + v[Moves.ARS]
+	leg_l.position.x = -0.098; leg_r.position.x = 0.098; leg_l.position.z = 0.0; leg_r.position.z = 0.0
 	leg_l.rotation = Vector3(v[Moves.LL], 0, v[Moves.LLZ]); leg_r.rotation = Vector3(v[Moves.LR], 0, v[Moves.LRZ]); leg_l.position.y = 0.34 + v[Moves.LLY]; leg_r.position.y = 0.34 + v[Moves.LRY]
+	if go > 0.0 and absf(hips - v[Moves.BY]) > 0.01: var r := Basis(Vector3.UP, (hips - v[Moves.BY]) * go * stand); for l: Node3D in [leg_l, leg_r]: l.position = r * l.position; l.basis = r * l.basis
+	_pivot(dt, stand * (1.0 - go) * (1.0 - seated) * (1.0 - pl) * (1.0 - ju))
 	head.rotation = Vector3(v[Moves.HX] + _look.x - _sway.x * 0.6, clampf(v[Moves.HY] + _look.y, -1.2, 1.2), v[Moves.HZ] - _wob * 0.25 - _sway.y * 0.6); head.position.y = 0.99 + v[Moves.HYO]
+	_was_way = yaw
 	_done = v.duplicate()      # the last whole pose: act_out may be called halfway through mixing the next one
 	# whatever else is going on, somebody who walks stands on the snow (a run may leave it)
 	var plant := go * (1.0 - fast) * (1.0 - pl) * stand * (1.0 - ju)
