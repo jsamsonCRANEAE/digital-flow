@@ -2,7 +2,7 @@
 
     pip install bpy==5.3.1 pillow       # Python 3.13
     python voices.py render bass        # one, or none named for all of them; writes frames/
-    python voices.py sheet              # pack the frames into voices.webp
+    python voices.py sheet              # pack the frames into voices.webp, and the dial into ../index.html
     python voices.py save               # the whole set as voices.blend: open it in Blender and press Play
 
 All share one footprint and the light of studio.py. What moves inside is what that sound does.
@@ -365,12 +365,21 @@ if __name__ == '__main__':
         s.render.resolution_x, s.render.resolution_y = 1920, 200
         B.ops.wm.save_as_mainfile(filepath=HERE + '/voices.blend', compress=True)
     if cmd == 'sheet':
+        # the page never shows a voice above 52 px, so 112 is sharp on a double-density screen and quick to decode
+        import base64
+        import re
         from PIL import Image
-        im = Image.new('RGBA', (PX * FR, PX * len(ALL)))
-        for r, n in enumerate(ALL):
+        q = 112
+        one = lambda n, f, w: Image.open(f'{HERE}/frames/{n}-{f:02d}.png').convert('RGBA').resize((w, w), Image.LANCZOS)
+        im = Image.new('RGBA', (q * FR, q * (len(ALL) - 1)))
+        for r, n in enumerate(ALL[:-1]):
             for f in range(FR):
-                p = f'{HERE}/frames/{n}-{f + 1:02d}.png'
-                if os.path.exists(p):
-                    im.paste(Image.open(p).convert('RGBA'), (f * PX, r * PX))
-        im.save(HERE + '/voices.webp', quality=90, alpha_quality=95, method=6)
-        print(im.size, os.path.getsize(HERE + '/voices.webp') // 1024, 'KB')
+                im.paste(one(n, f + 1, q), (f * q, r * q))
+        im.save(HERE + '/voices.webp', quality=92, alpha_quality=95, method=6)
+        # the dial is the play button, so it travels inside the page and is there from the start
+        one('dial', 1, PX).save(HERE + '/dial.webp', quality=92, alpha_quality=95, method=6)
+        d, page = base64.b64encode(open(HERE + '/dial.webp', 'rb').read()).decode(), HERE + '/../index.html'
+        s, k = re.subn(r"--dial:url\([^)]*\)", f'--dial:url(data:image/webp;base64,{d})', open(page).read())
+        assert k == 1
+        open(page, 'w').write(s)
+        print(im.size, os.path.getsize(HERE + '/voices.webp') // 1024, 'KB, dial', os.path.getsize(HERE + '/dial.webp') // 1024, 'KB')

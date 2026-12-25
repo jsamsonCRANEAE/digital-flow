@@ -59,7 +59,7 @@ Browsers do not use ASIO drivers, so monitor through the interface's direct moni
 
 Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops voices metal font`.
 
-`record.test.js` checks every sample of a take for breaks. On the virtual machine it was written on, about one take in eight lost a single 21 ms block, in this version and the one before it, so run `playing` several times and compare.
+`record.test.js` checks every sample of a take for breaks. `METAL=1` in front of it draws with the software renderer, the heaviest case.
 
 ## How it is drawn
 

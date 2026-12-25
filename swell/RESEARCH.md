@@ -128,8 +128,12 @@ Measured here with a simulated interface on Linux:
 |---|---|
 | 30 kHz tone, device set to 96 kHz | Kept, 3.5 dB below a 1 kHz tone that was played 3.5 dB louder |
 | 30 kHz tone, device set to 44.1 kHz | Gone, and Swell warned |
+| Breaks at 96 kHz while the song plays, every sample checked | None in 24 takes. In 11 of them the browser ran dry once, and Swell closed the gap |
+| Breaks with the device at 44.1 kHz | The same gap is closed, leaving a 0.1 ms ripple about 40 dB below the signal |
 | Takes recorded from a stop, after Measure delay | Within about 0.6 ms of the beat |
 | Takes recorded along with the song | About 2 ms, of which about 1.5 ms is the test kick's own attack |
+
+**When the browser runs dry.** Here it padded the input with one buffer of pure silence, usually once per connection, and everything after arrived that much late. Nothing was lost, so Swell removes a silence of exactly one buffer's length and shifts what follows back into time.
 
 **Not tested:** Windows, a real interface, and a physical controller. The controller test uses a simulated one.
 
