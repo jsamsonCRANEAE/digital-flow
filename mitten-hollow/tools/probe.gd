@@ -1441,3 +1441,6 @@ func t_corners() -> void: # nothing covers anybody's name, however many of you t
 			for k: Node3D in q.talk: var b: Control = q.talk[k].p; if b.visible: said += 1; if b.get_global_rect().intersects(t): bad.append("a bubble over %s" % q.tag_l.text)
 			for k: Node3D in q.talk: var b: Control = q.talk[k].p; if b.visible and b.get_global_rect().intersects(purse): bad.append("a bubble under the purse")
 		ok(G.ui.cone_p.visible and names == n and bad.is_empty(), "%d of you: every name can be read (%d bubbles) %s" % [n, said, bad]); tidy()
+func t_load() -> void: # shopkeepers rest while nobody is near, and are awake again before you can see it
+	play(); at(-20, 20, PI); await sim(2.0); var all: Array = G.main.keepers.values(); ok(all.all(func(k: Keeper) -> bool: return k._rest > 0.0), "far away: all twelve at rest"); at(35, 36, 0.0); await sim(1.0); ok(all.all(func(k: Keeper) -> bool: return k._rest <= 0.0), "on the lane: all awake")
+	at(-20, 20, PI); await sim(1.0); var t0 := Time.get_ticks_usec(); await sim(10.0); var ms := (Time.get_ticks_usec() - t0) / 600000.0; print("    %.2f ms of work a step" % ms); ok(ms < 8.0, "well inside a sixtieth of a second")

@@ -8,7 +8,7 @@ const KIND := {
 	"balls": ["2f3a58", "f6f3ee", "", 0.10, "f0a040", "penguin"], "pets": ["8a8690", "f3efe8", "round", 0.13, "2c2230", "badger"], "sleds": ["84573a", "c99a6e", "round", 0.08, "2c2230", "beaver"], "music": ["a39aa3", "efe3e0", "big", 0.10, "e79aa4", "mouse"],
 	"toys": ["8d8c96", "eeeae4", "point", 0.11, "2c2230", "raccoon"], "home": ["8f6a4a", "e9d3b0", "tuft", 0.04, "f0b040", "owl"], "flowers": ["d8b48c", "f3e2c8", "round", 0.12, "2c2230", "hedgehog"], "books": ["4c4552", "8a7f8c", "", 0.14, "f0a0a8", "mole"]}
 var id := ""; var kname := ""; var look := {}; var head: Node3D; var body: Node3D; var arm: Node3D; var eyes: MeshInstance3D; var yaw := 0.0; var wave := 0.0; var joy := 0.0
-var _t := randf() * 9.0; var _at := Vector2.ZERO; var _here := false; var _told := 0; var _blink := 2.0; var _w := 0.0
+var _t := randf() * 9.0; var _at := Vector2.ZERO; var _here := false; var _told := 0; var _blink := 2.0; var _w := 0.0; var _rest := 0.0
 
 func setup(s: Array) -> void:
 	id = s[0]; kname = Goods.SHOP[id][1]; look = {"coat": Color(s[5] as String)}; position = Lane.behind(s); yaw = s[2] + PI; rotation.y = yaw
@@ -55,7 +55,9 @@ func _lit(k: MK) -> MK:
 	return k
 
 func _process(dt: float) -> void:
-	if G.main.state != "play" or G.eye_far(global_position) > 45.0: return
+	if G.main.state != "play": return
+	_rest -= dt; if _rest > 0.0: return
+	if G.eye_far(position) > 26.0: _rest = randf_range(0.3, 0.5); return      # twelve of them breathing where nobody can see it was a third of all the work
 	_t += dt; wave = maxf(0.0, wave - dt); joy = maxf(0.0, joy - dt); var p := G.nearest(global_position); var d := p.position - global_position; var far := G.flat(d).length(); var want := Vector2(sin(_t * 0.31) * 0.35, sin(_t * 0.43) * 0.06)
 	if far < 9.0:
 		want = Vector2(clampf(wrapf(G.yaw_of(d) - yaw, -PI, PI), -1.0, 1.0), clampf((d.y + 1.1 - 1.2) / maxf(far, 1.0), -0.35, 0.35))
