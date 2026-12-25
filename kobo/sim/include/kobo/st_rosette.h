@@ -115,6 +115,11 @@ public:
             if (!leaf_) slop += wear(P, 1. / NA, pinned); shopMin += (leaf_ ? 1.5 : .5) / NA; });
         run += std::fabs(da); const int k = sector(a1 + dir * PI / NA); return against(wall, a1, dir, leaf_) ? drift(a1, P, C[k], 1) / .3e-3 : 0;       // felt for the wood just ahead of the blade
     }
+    // The quarter that needs the knife most, swung the way the grain wants it: from[0] to from[1], radians
+    std::array<double, 2> quarter(bool leaf_ = false) const {
+        const auto& C = leaf_ ? rc[wall] : c[wall]; int best = 0; double low = 1; for (int q = 0; q < 4; ++q) { double m = 1; for (int k = q * NA / 4; k < (q + 1) * NA / 4; ++k) m = std::min(m, C[k]); if (m < low - 1e-6) { low = m; best = q; } }
+        const double a = best * PI / 2, b = a + PI / 2; return against(wall, a + PI / 4, 1, leaf_) ? std::array<double, 2>{b, a} : std::array<double, 2>{a, b};
+    }
     double mark(int q, int k) const { return scar[q][k] + slop / 2; }      // the worn pin hole adds to every circle
     void widen(int q) { if (glued || wide[q]) return; wide[q] = 1; for (int k = 0; k < NA; ++k) { scar[q][k] = std::max(0., scar[q][k] - STRIP); tear[q][k] = std::max(0., tear[q][k] - STRIP); c[q][k] = 0; } wall = q; in = 0; shopMin += 4; }   // the honest rescue for a mark: cut the wall away, and lay one strip more
 

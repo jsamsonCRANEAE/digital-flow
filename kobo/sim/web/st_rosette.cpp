@@ -15,6 +15,7 @@ API void rosette_wipe() { T->wipe(); }
 API void rosette_choose(int wall) { T->choose(wall); }
 API void rosette_flip() { T->flip(); }
 API double rosette_swing(double a0, double a1, double P, int leaf) { return T->swing(a0, a1, P, leaf); }
+API double rosette_quarter(int leaf, int end) { return T->quarter(leaf)[end ? 1 : 0]; }
 API void rosette_widen(int wall) { T->widen(wall); }
 // clear
 API double rosette_clear(double r, double a0, double a1, double b) { return T->clear(r, a0, a1, b / K) * K; }

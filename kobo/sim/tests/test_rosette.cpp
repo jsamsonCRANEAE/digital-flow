@@ -63,6 +63,7 @@ int main() {
     { R t(3); for (int i = 0; i < 14; ++i) lap(t, .4); CHECK(t.slop > .05 * mm); R u(3); u.drivePin(); for (int i = 0; i < 14; ++i) lap(u, .4); CHECK(u.slop < .01 * mm); }
     { R t(3); t.swing(0, 0, 1); t.swing(1, 1, 1); CHECK(t.shopMin == 0); for (int i = 0; i < 50; ++i) { t.swing(2.4 * D, 2.6 * D, 1); t.swing(2.6 * D, 2.4 * D, 1); } CHECK(t.c[1][0] <= .4001 * mm); }        // a hand that trembles on one spot does not saw
     { R t(3); for (int i = 0; i < 60; ++i) lap(t, 2); CHECK(R::hi(t.c[1]) <= t.T0 + 1e-12); CHECK(says(t.mentor(0), "half way through")); }
+    for (bool leaf : {false, true}) for (int w : {0, 1}) { R t(3); t.drivePin(); t.wall = w; t.face = R::rightFace(w, leaf); for (int i = 0; i < 8; ++i) { const auto q = t.quarter(leaf); arc(t, q[0] / D, q[1] / D, 1, leaf); } CHECK(R::lo(leaf ? t.rc[w] : t.c[w]) > .5 * mm); CHECK(R::hi(leaf ? t.nick[w] : t.scar[w]) < 1e-9); }      // the quarters that are shown leave no mark
     // ---------- the channel ----------
     { R t(7); circles(t); for (int i = 0; i < 4; ++i) chisel(t, .4, -good(t)); CHECK(t.dmax() > 1.75 * mm); CHECK(says(t.mentor(1), "other way") || says(t.mentor(1), "Too deep")); }
     { R t(7); for (int i = 0; i < 4; ++i) chisel(t, .3, good(t)); CHECK(R::hi(t.tear[1]) > 2 * mm); CHECK(says(t.mentor(1), "tore")); t.refill(); CHECK(t.dmax() == 0 && R::hi(t.tear[1]) > 2 * mm); }
