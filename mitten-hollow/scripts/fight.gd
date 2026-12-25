@@ -193,6 +193,7 @@ func on_catch(k: Kid, b: Balls.Ball) -> void:
 	if k is Player and b.who is Npc: G.days.about("caught_from", b.who.kname)
 	elif k is Npc and b.who is Player: G.days.about("caught_yours", k.kname)
 	if k is Player: tell(k, "Caught!  Throw it back: it counts double", 1.8); G.main.task("catch")
+	elif b.who is Player and k == guards[k.team] and not _said.has("guard"): _said.guard = true; tell(b.who, "%s is guarding it. Bonk them, then throw!" % k.kname, 3.0)
 	elif b.who is Player: tell(b.who, "%s caught it!" % k.kname, 1.4)
 	G.ink.hit(k.chest() + G.fwd(k.facing()) * 0.35, b.v.normalized(), 1 - b.team, false, "GOT IT!")
 
@@ -210,7 +211,7 @@ func stopped(b: Balls.Ball) -> bool:
 	if kind == "guard" and b.team >= 0:
 		var q: Builds.Pile = men[1 - b.team]; if q == null or not _hits(q, b.p, b.r): return false
 		if b.saver and b.saver.plop <= 0.0 and not b.big and G.flat(b.saver.position - b.p).length() < 2.6: # not on their watch
-			b.saver.caught(b); on_catch(b.saver, b); if b.who is Player and not _said.has("guard"): _said.guard = true; tell(b.who, "%s is guarding it. Bonk them, then throw!" % b.saver.kname, 3.0)
+			b.saver.caught(b); on_catch(b.saver, b)
 			return true
 		if not b.big: _chip(1 - b.team, b)
 		return true

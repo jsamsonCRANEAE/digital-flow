@@ -327,6 +327,9 @@ func t_fights_watch() -> void:
 	for part in 2: for i in 24:
 		f.time = 60.0; f.score = [20, 20]; f._drop = 99.0; g.act = "guard"; g.plop = 0.0; g.stun = 0.0; g.safe = 0.0; g._save = 0.0; g._shy = 0.0 if part == 0 else 4.0; g._seen.clear(); g.ammo = 2; T.at(World.ARENA.x + 2.0, World.ARENA.y + 5.5, -PI / 2, 0.0); await T.sim(0.5); if part == 1: g._shy = 4.0
 		p.ammo = 3; p.throw_at(Balls.solve(p.hand(), f.men[1].position + Vector3(0, 1.75, 0), 18.0)); await T.sim(0.9); hits[part] += int(f.score[1] < 20)
+	f._said = {}; for i in 12: # the first catch says what to do about it, however it was caught
+		g._shy = 0.0; g._save = 0.0; g.plop = 0.0; g.stun = 0.0; g.ammo = 2; T.at(World.ARENA.x + 2.0, World.ARENA.y + 5.5, -PI / 2, 0.0); await T.sim(0.4); p.ammo = 3; p.throw_at(Balls.solve(p.hand(), f.men[1].position + Vector3(0, 1.75, 0), 18.0)); await T.sim(0.8); if int(g.tally.get("catch", 0)) > 0 and f._said.has("guard"): break
+	await T.frames(2); T.ok(f._said.has("guard") and "is guarding it" in T._hud(), "and the first catch says what to do about it")
 	T.ok(hits[0] <= 12 and hits[1] >= 18, "24 throws at the snowman: %d land while they stand there, %d while they look for their hat" % hits); f.leave(); G.cfg.game = 0
 
 ## Walk right up to them, or round the back: on Gentle they mind their own business, from Playful on they turn round.
