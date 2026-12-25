@@ -184,9 +184,9 @@ public:
         if (what == 2) crown = std::min(1., crown + .1 * n * press); if (what == 3) nutIn = false, nin[0] = nin[1] = 0; else seated = false, in[0] = in[1] = 0;
     }
     // The thumb pushes. 0 it is home at both ends, 1 it sticks. How far it went in at each end, 0 to 1, is what the hand sees
-    int tryBone(bool nut) { bool ok = true; for (int e = 0; e < 2; ++e) { const double F = push(nut ? nutPlay(e) : play(e)); (nut ? nin : in)[e] = F <= THUMB ? 1 : .92 * THUMB / F; ok &= F <= THUMB; } (nut ? nutIn : seated) = ok; shopMin += .5; return !ok; }
+    int tryBone(bool nut) { touched |= 8; bool ok = true; for (int e = 0; e < 2; ++e) { const double F = push(nut ? nutPlay(e) : play(e)); (nut ? nin : in)[e] = F <= THUMB ? 1 : .92 * THUMB / F; ok &= F <= THUMB; } (nut ? nutIn : seated) = ok; shopMin += .5; return !ok; }
     // S kfit: a saddle knocked in with a hammer splits the bridge along its slot. Returns 1 when it does
-    int hammer() { if (seated) return 0; const double c = std::min(play(0), play(1)); in[0] = in[1] = 1; seated = true; if (push(c) > THUMB) { split = true; return 1; } return 0; }
+    int hammer() { if (seated) return 0; touched |= 8; const double c = std::min(play(0), play(1)); in[0] = in[1] = 1; seated = true; if (push(c) > THUMB) { split = true; return 1; } return 0; }
     void pullBone(bool nut) { if (nut) { nutIn = false; nin[0] = nin[1] = 0; } else { seated = false; in[0] = in[1] = 0; } }
     void newBone(bool nut) { if (nut) { tn[0] = tn[1] = NUTBLANK; nutIn = false; nin[0] = nin[1] = 0; } else { t[0] = t[1] = BONE; stand[0] = 6.3e-3; stand[1] = 5.9e-3; crown = 0; seated = false; in[0] = in[1] = 0; } shopMin += 30; ++mends; }
     void mendSplit() { split = seated = false; in[0] = in[1] = 0; shopMin += 90; waitH += 24; ++mends; }
