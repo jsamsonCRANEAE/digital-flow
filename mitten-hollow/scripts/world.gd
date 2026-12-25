@@ -76,6 +76,7 @@ func _raw(x: float, z: float) -> float:
 	h += 13.5 * t * t * (3.0 - 2.0 * t) * exp(-pow((x - HILL_TOP.x) / (12.0 + 4.0 * t), 2.0))
 	var r := Vector2(x - HOME.x, z - HOME.y).length()
 	h += smoothstep(56.0, 88.0, r) * 17.0 + smoothstep(54.0, 80.0, r) * nz.get_noise_2d(x * 1.9 + 90, z * 1.9) * 5.0
+	h = lerpf(Lane.LEVEL, h, smoothstep(0.0, 8.0, Lane.off(x, z)))      # a shelf in the hillside for Lantern Lane
 	var pd := Vector2((x + 36.0) / 14.0, (z - 2.0) / 10.5).length() + nz.get_noise_2d(x * 2.2 + 40, z * 2.2) * 0.16
 	return lerpf(-1.25, h, smoothstep(0.72, 1.22, pd))
 
@@ -122,7 +123,7 @@ func lift(p: Vector3) -> float: return 0.0 if on_ice(p.x, p.z) else top(p.x, p.z
 func ground_arrays(ci: int, cj: int) -> Array:
 	var V := PackedVector3Array(); var NN := PackedVector3Array(); var I := PackedInt32Array()
 	var x0 := ORG + ci * 16.0; var z0 := ORG + cj * 16.0; var mid := Vector2(x0 + 8.0 - HOME.x, z0 + 8.0 - HOME.y).length()
-	var c := CELL if mid < 72.0 else CELL * 4.0; var n := int(16.0 / c)
+	var c := CELL if mid < 72.0 or Lane.off(x0 + 8.0, z0 + 8.0) < 12.0 else CELL * 4.0; var n := int(16.0 / c)
 	var h := PackedFloat32Array(); h.resize((n + 2) * (n + 2))
 	for j in n + 2: for i in n + 2: h[j * (n + 2) + i] = floorf((height(x0 + (i - 0.5) * c, z0 + (j - 0.5) * c) + 0.09) / RISE) * RISE
 	var quad := func(a: Vector3, b: Vector3, d: Vector3, e: Vector3, nn: Vector3) -> void:
@@ -230,9 +231,13 @@ func push_out(p: Vector3, r: float) -> Vector3:
 		else: l.y = signf(l.y) * (b.hz + r)
 		var w := _box_world(b, l)
 		p.x = w.x; p.z = w.y
-	var v := Vector2(p.x - HOME.x, p.z - HOME.y)
-	if v.length() > REACH: v = v.normalized() * REACH; p.x = HOME.x + v.x; p.z = HOME.y + v.y
-	return p
+	var v := within(p.x, p.z); return Vector3(v.x, p.y, v.y)
+
+## The nearest place you may be: anywhere in the round hollow, or in Lantern Lane, which sticks out of it.
+static func within(x: float, z: float) -> Vector2:
+	var p := Vector2(x, z); var v := p - HOME
+	if v.length() <= REACH or Lane.off(x, z) <= 0.0: return p
+	var a := HOME + v.normalized() * REACH; var b := p.clamp(Lane.RECT.position, Lane.RECT.end); return a if a.distance_squared_to(p) < b.distance_squared_to(p) else b
 
 ## What does a snowball at p touch? Returns the collider or {}.
 func touch(p: Vector3, r: float) -> Dictionary:
@@ -245,7 +250,7 @@ func touch(p: Vector3, r: float) -> Dictionary:
 				rr = maxf(rr, o.ref.wide * k) if p.y > ground(o.x, o.z) + 0.8 else rr
 			if dx * dx + dz * dz < rr * rr: return o
 	for b: Dictionary in boxes:
-		if p.y > b.h + r: continue
+		if p.y > b.h + r or absf(p.x - b.x) > b.hx + b.hz + r or absf(p.z - b.z) > b.hx + b.hz + r: continue
 		var l := _box_local(b, p.x, p.z)
 		if absf(l.x) < b.hx + r and absf(l.y) < b.hz + r: return b
 	return {}
@@ -304,14 +309,15 @@ func _build_village() -> void:
 	# split-rail fences
 	_fence(0, [Vector2(-22, 15), Vector2(-17, 18), Vector2(-11, 18.5)]); _fence(1, [Vector2(9, 21), Vector2(14, 20), Vector2(20, 18)])
 	_fence(2, [Vector2(-4, -16), Vector2(-7, -19), Vector2(-12, -21)])
+	Lane.build(self)
 	# little boulders with snow caps
 	var rng := RandomNumberGenerator.new(); rng.seed = 5; var R := MK.new()
 	for i in 34:
 		var a := rng.randf() * TAU; var r := rng.randf_range(22, 58)
 		var x := HOME.x + cos(a) * r; var z := HOME.y + sin(a) * r
 		if _reserved(x, z, 2.0): continue
-		var s := rng.randf_range(0.4, 1.25)
-		R.of(MK.STONE).ball(at(x, z, s * 0.15), Vector3(s, s * 0.7, s * 0.85), STONE.darkened(rng.randf() * 0.25), 12, 0, 1, Vector3(0, a * 3, 0))
+		var s := rng.randf_range(0.4, 1.25); var grey := rng.randf() * 0.25; if Lane.clear(x, z, 1.5): continue
+		R.of(MK.STONE).ball(at(x, z, s * 0.15), Vector3(s, s * 0.7, s * 0.85), STONE.darkened(grey), 12, 0, 1, Vector3(0, a * 3, 0))
 		circle(x, z, s * 0.8, s * 0.8)
 	part("camp", S); part("rocks", R, Transform3D(), 0.125)
 
@@ -503,7 +509,7 @@ func _lamp(x: float, z: float) -> void:
 	part("lamp", S, Transform3D(Basis(), at_p), 0.0625, false); circle(x, z, 0.1, 3.2, "lamp")
 	_glow_light(at_p + Vector3(0, 2.75, 0), Color("ffc27a"), 1.5, 8.0)
 
-func _garland(id: int, a2: Vector2, b2: Vector2) -> void:
+func _garland(id: int, a2: Vector2, b2: Vector2, shines := true) -> void:
 	var S := MK.new(); var W := S
 	var a := at(a2.x, a2.y, 3.2); var b := at(b2.x, b2.y, 3.2)
 	var pts := []
@@ -514,7 +520,7 @@ func _garland(id: int, a2: Vector2, b2: Vector2) -> void:
 	var cols := [Color("ffd36b"), Color("ff8f6b"), Color("8fd6a0"), Color("8fc4ff"), Color("ff9ec2")]
 	W.of(MK.GLASS)
 	for k in range(1, 16): W.ball(pts[k] - Vector3(0, 0.07, 0), Vector3(0.055, 0.075, 0.055), cols[k % 5], 7, 1.7)
-	part("garland%d" % id, S, Transform3D(), 0.045, false); lamps.append({"p": pts[8] - Vector3(0, 0.1, 0), "col": Color("ffa860"), "e": 0.7, "r": 7.0})
+	part("garland%d" % id, S, Transform3D(), 0.045, false); if shines: lamps.append({"p": pts[8] - Vector3(0, 0.1, 0), "col": Color("ffa860"), "e": 0.7, "r": 7.0})
 
 func _fence(id: int, pts: Array) -> void:
 	var S := MK.new()
@@ -588,6 +594,10 @@ func _build_forest() -> void:
 		var x := HOME.x + cos(a) * r; var z := HOME.y + sin(a) * r
 		if absf(x) > 86 or absf(z) > 86: continue
 		far.append([x, z, rng.randf_range(1.2, 2.5), rng.randf() * TAU, rng.randf()])
+	near = near.filter(func(o: Array) -> bool: return not Lane.clear(o[0], o[1], 1.8))      # every number has been drawn by now, so the rest of the forest stands where it always stood
+	for o: Array in far: # backdrop trees that you can walk up to from the lane are proper ones
+		if Lane.off(o[0], o[1]) > 1.8 and Lane.off(o[0], o[1]) < 15.0 and near.all(func(q: Array) -> bool: return Vector2(q[0] - o[0], q[1] - o[1]).length() > 2.4): near.append([o[0], o[1], clampf(o[2] * 0.75, 0.9, 1.75), o[3], o[4]])
+	far = far.filter(func(o: Array) -> bool: return Lane.off(o[0], o[1]) >= 15.0)
 	for k in PINES.size(): # five sizes, sampled finely up close and coarsely far off
 		var s: float = PINES[k]
 		for lo in 2: parts.append({"key": "pine%d_%d" % [k, lo], "mk": pine_mesh(26, 4).scaled(s), "xf": Transform3D(), "s": 0.125 * (1 + lo), "rt": false})
@@ -637,7 +647,7 @@ func _build_undergrowth() -> void:
 			if q[0] == "reed":        # on its own line: an elif after "if a: if b: ..." belongs to the inner if
 				if pond < 0.9 or pond > 1.3 or on_ice(x, z) or x > -23.0: continue
 			elif _tidy(x, z, 0.9 if q[0] == "grass" else 1.5) or pond < 1.25 or on_ice(x, z) or on_ice(x + 1.2, z) or on_ice(x - 1.2, z) or on_ice(x, z + 1.2) or on_ice(x, z - 1.2) or nz.get_noise_2d(x * 2.2 + 11, z * 2.2) < 0.02: continue
-			if Vector2(x - HOME.x, z - HOME.y).length() > 61.0: continue
+			if Vector2(x - HOME.x, z - HOME.y).length() > 61.0 or Lane.clear(x, z, 0.7): continue
 			var key := Vector2i(floori(x / 16.0), floori(z / 16.0)); if not by.has(key): by[key] = []
 			by[key].append(Transform3D(Basis(Vector3.UP, r.randi() % 4 * PI / 2), Vector3(x, snappedf(top(x, z), q[2]), z))); plants.append([q[0], by[key].back().origin]); n += 1
 		for key: Vector2i in by:

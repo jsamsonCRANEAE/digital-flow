@@ -16,7 +16,8 @@ FPS = 60
 KID = "y x z bx by bz sq hx hy hz hyo al aly alz als ar ary arz ars ll lly llz lr lry lrz".split()
 DOG = "y bx by bz sq hx hy hz hyo fl fly fr fry bl bly br bry tx tz el er".split()
 CAT = DOG + ["tc", "ts", "bk"]
-CH = {"kid": KID, "dog": DOG, "cat": CAT}
+UNI = DOG + ["nx", "ny", "nz", "bk"]
+CH = {"kid": KID, "dog": DOG, "cat": CAT, "uni": UNI}
 
 # leg name -> (swing, lift, spread or None, control prefix, pivot)
 LEGS = {
@@ -25,14 +26,17 @@ LEGS = {
             "bl": ("bl", "bly", None, (-0.09, 0.27, 0.17)), "br": ("br", "bry", None, (0.09, 0.27, 0.17))},
     "cat": {"fl": ("fl", "fly", None, (-0.058, 0.20, -0.12)), "fr": ("fr", "fry", None, (0.058, 0.20, -0.12)),
             "bl": ("bl", "bly", None, (-0.062, 0.20, 0.13)), "br": ("br", "bry", None, (0.062, 0.20, 0.13))},
+    "uni": {"fl": ("fl", "fly", None, (-0.105, 0.44, -0.235)), "fr": ("fr", "fry", None, (0.105, 0.44, -0.235)),
+            "bl": ("bl", "bly", None, (-0.105, 0.44, 0.255)), "br": ("br", "bry", None, (0.105, 0.44, 0.255))},
 }
 # a boot and a paw as rockers: the few points that can touch the ground
 SOLE = {
     "kid": np.array([[-.07, -.35, .10], [.07, -.35, .10], [-.07, -.35, -.115], [.07, -.35, -.115], [-.06, -.325, -.15], [.06, -.325, -.15], [-.1, -.35, 0], [.1, -.35, 0], [0, -.325, .1], [0, -.17, .1], [0, -.25, -.15]]),
     "dog": np.array([[-.05, -.275, .05], [.05, -.275, .05], [-.05, -.275, -.075], [.05, -.275, -.075], [0, -.2, .05], [0, -.2, -.075]]),
     "cat": np.array([[-.04, -.20, .04], [.04, -.20, .04], [-.04, -.20, -.06], [.04, -.20, -.06], [0, -.14, .04], [0, -.14, -.06]]),
+    "uni": np.array([[-.062, -.452, .070], [.062, -.452, .070], [-.062, -.452, -.075], [.062, -.452, -.075], [0, -.36, .070], [0, -.36, -.075]]),
 }
-SOLE_MID = {"kid": np.array([0, -.35, -.01]), "dog": np.array([0, -.275, -.012]), "cat": np.array([0, -.20, -.01])}
+SOLE_MID = {"kid": np.array([0, -.35, -.01]), "dog": np.array([0, -.275, -.012]), "cat": np.array([0, -.20, -.01]), "uni": np.array([0, -.45, -.002])}
 REST = -0.008          # a boot presses this far into the snow when it carries weight
 TAU = 0.003            # softness of the heel-to-toe roll
 

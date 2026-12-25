@@ -58,7 +58,7 @@ func changed(dev: int, on: bool) -> void:
 		if not real(dev) and not lost: return
 		id = dev; refresh(); m.using_pad = true
 		if lost and G.ui._menu_name == "pause": G.ui.show_pause("Your controller is back.")
-		elif m.state == "play": G.ui.toast(hello() if Input.get_connected_joypads().filter(real).size() < 2 else "Another controller: %s.\nFor a friend? Pause, and choose Play together." % title, 3.0 if Input.get_connected_joypads().filter(real).size() < 2 else 5.0)
+		elif m.state == "play": G.ui.toast(hello() if Input.get_connected_joypads().filter(real).size() < 2 else "Another controller: %s.\nPress any button on it, and there are two of you." % title, 3.0 if Input.get_connected_joypads().filter(real).size() < 2 else 5.0)
 		lost = false; if G.ui._menu_name != "" and get_viewport().gui_get_focus_owner() == null: G.ui.focus_first()
 	elif dev == id:
 		var mine := m.using_pad; title = ""; m.using_pad = false

@@ -141,6 +141,87 @@ def music_fight():
             if sec >= 2: s.put(o, flute(m, d*s.spb*.8, v*.95), .1, .25)
     s.render('music_fight', 9000, 1.3)
 
+def tune_lane():
+    """'Lantern Lane' - a little shuffle for looking in shop windows."""
+    s = Song(32*4, 104, 4); C = {'F':(41,[57,60,65,69]),'Dm':(38,[57,62,65,69]),'Bb':(46,[58,62,65,70]),'C7':(36,[58,60,64,67]),'Gm':(43,[58,62,67,70]),'Am':(45,[57,60,64,69]),'D7':(38,[54,60,62,66]),'G7':(43,[53,59,62,65])}
+    form = ['F','Dm','Gm','C7','F','Dm','Gm','C7', 'F','Dm','Gm','C7','Am','D7','Gm','C7', 'Bb','C7','Am','Dm','Bb','G7','C7','C7', 'F','Dm','Gm','C7','Am','D7','Gm','F']
+    A = [(0,72,1),(1,69,.67),(1.67,72,.33),(2,77,1.5),(4,76,.67),(4.67,74,.33),(5,72,1),(6,69,1.5),(8,70,.67),(8.67,74,.33),(9,79,1),(10,77,.67),(10.67,74,.33),(11,70,1),(12,72,.67),(12.67,70,.33),(13,67,1),(14,64,1.5)]
+    A2 = A[:12] + [(12,72,.67),(12.67,74,.33),(13,76,1),(14,77,1.6)]
+    B = [(0,74,1),(1,77,.67),(1.67,74,.33),(2,70,1.5),(4,72,1),(5,76,.67),(5.67,72,.33),(6,67,1.5),(8,69,1),(9,72,1),(10,76,1),(11,74,.67),(11.67,72,.33),(12,74,1),(13,69,1),(14,65,1.5)]
+    B2 = [(0,74,1),(1,77,1),(2,82,1.5),(4,81,.67),(4.67,79,.33),(5,77,1),(6,74,1.5),(8,76,.67),(8.67,77,.33),(9,79,1),(10,76,1),(11,72,1),(12,79,1),(13,82,.67),(13.67,79,.33),(14,76,1),(15,72,.9)]
+    for b, nm in enumerate(form):
+        r, vo = C[nm]; o = b*4; s.put(o, bass(r, .5, .85), 0, .08); s.put(o+2, bass(r+7 if r < 43 else r-5, .45, .7), 0, .08)
+        for q in (1, 3):
+            for k, m in enumerate(vo[1:]): s.put(o+q, pluck(m, 0, .42), -.35+.2*k, .25)
+        for q in (1.67, 3.67): s.put(o+q, felt(vo[2], .25, .22), .3, .3)
+        for q in range(4): s.put(o+q, sleigh(.55 if q % 2 else .3), .45, .2); s.put(o+q+.67, sleigh(.2), .45, .2)
+        for q in (1, 3): s.put(o+q, brush(.7), -.3, .15)
+        if b >= 16 and b < 24:
+            for k, m in enumerate(vo): s.put(o, pad(m, 4*s.spb, .5), (-.5,.5,-.25,.25)[k], .5)
+    for sec, mel in enumerate([A, A2, A, A2, B, B2, A, A2]):
+        for (bt, m, d) in mel:
+            o = sec*16+bt; v = .8+.2*rng.random()
+            if sec in (0, 1): s.put(o, box(m+12, 0, v*.95), .15, .4); s.put(o, felt(m, d*s.spb*.7, v*.35), .05, .3)
+            if sec in (2, 3, 6, 7): s.put(o, flute(m, d*s.spb*.85, v*.95), .12, .35)
+            if sec in (6, 7): s.put(o, box(m+12, 0, v*.5), -.2, .5)
+            if sec in (4, 5): s.put(o, felt(m, d*s.spb*.9, v*.85), .05, .4); s.put(o, box(m+12, 0, v*.35), .3, .5)
+    s.render('tune_lane', 8200, 1.6)
+
+def tune_waltz():
+    """'Skater's Waltz' - round and round, in D."""
+    s = Song(48*3, 138, 4); C = {'D':(38,[57,62,66]),'A7':(45,[55,61,64]),'Bm':(47,[59,62,66]),'G':(43,[59,62,67]),'Em':(40,[59,64,67]),'F#m':(42,[57,61,66]),'E7':(40,[56,62,64])}
+    form = ['D','D','A7','A7','A7','A7','D','D', 'D','D','G','G','Em','A7','D','D', 'Bm','Bm','F#m','F#m','G','G','E7','A7', 'D','D','A7','A7','A7','A7','D','D', 'Bm','F#m','G','D','Em','E7','A7','A7', 'D','D','G','G','Em','A7','D','D']
+    A = [(0,78,2),(2,79,1),(3,81,3),(6,79,2),(8,78,1),(9,76,3),(12,79,2),(14,81,1),(15,83,3),(18,81,2),(20,79,1),(21,78,3)]
+    A2 = [(0,78,2),(2,81,1),(3,86,3),(6,83,2),(8,81,1),(9,79,3),(12,76,1),(13,79,1),(14,83,1),(15,81,1),(16,79,1),(17,76,1),(18,74,5)]
+    B = [(0,74,1),(1,78,1),(2,83,1),(3,81,2),(5,78,1),(6,73,1),(7,78,1),(8,81,1),(9,78,3),(12,83,2),(14,81,1),(15,79,2),(17,76,1),(18,80,2),(20,83,1),(21,81,3)]
+    for b, nm in enumerate(form):
+        r, vo = C[nm]; o = b*3; s.put(o, bass(r, .5, .95), 0, .1)
+        for q in (1, 2):
+            for k, m in enumerate(vo): s.put(o+q, pluck(m, 0, .42), -.3+.25*k, .3)
+        if b % 2 == 0: s.put(o, sleigh(.5), .4, .3)
+        if b//8 in (2, 4, 5):
+            for k, m in enumerate(vo): s.put(o, pad(m, 3*s.spb, .8), (-.5,.5,0)[k], .5)
+    for sec, mel in enumerate([A, A2, B, A, B, A2]):
+        for (bt, m, d) in mel:
+            o = sec*24+bt; v = .8+.2*rng.random()
+            if sec in (0, 1, 5): s.put(o, box(m+12, 0, v), .1, .5); s.put(o, felt(m, d*s.spb*.8, v*.4), 0, .4)
+            if sec in (2, 3, 5): s.put(o, flute(m, d*s.spb*.95, v*.9), .15, .5)
+            if sec == 4: s.put(o, felt(m, d*s.spb, v*.9), 0, .45); s.put(o, felt(m+12, d*s.spb, v*.3), .3, .5)
+    s.render('tune_waltz', 8000, 2.2)
+
+def tune_lullaby():
+    """'Star's Lullaby' - slow, and mostly stars. In G flat, because it is late."""
+    s = Song(32*3, 72, 7); C = [(42,[58,61,66,70]),(39,[58,61,63,70]),(47,[59,63,66,70]),(37,[56,59,61,65])]
+    form = [0,0,1,1,2,2,3,3, 0,0,1,1,2,3,0,0, 2,2,0,0,1,1,3,3, 0,0,1,1,2,3,0,0]
+    A = [(0,73,3),(3,70,2),(5,68,1),(6,66,3),(9,70,3),(12,71,2),(14,70,1),(15,68,3),(18,65,2),(20,66,1),(21,68,3)]; A2 = [(0,73,3),(3,70,2),(5,73,1),(6,78,3),(9,75,3),(12,71,2),(14,73,1),(15,68,3),(18,66,6)]
+    B = [(0,75,2),(2,78,1),(3,83,3),(6,82,2),(8,78,1),(9,73,3),(12,75,2),(14,78,1),(15,82,3),(18,80,5)]
+    for b, i in enumerate(form):
+        r, vo = C[i]; o = b*3; s.put(o, bass(r, 2.4, .6), 0, .2)
+        for k, m in enumerate(vo): s.put(o, pad(m, 3*s.spb, .9), (-.6,.6,-.3,.3)[k], .7)
+        for q, k in enumerate([0, 2, 3, 1, 3, 2]): s.put(o+q*.5, felt(vo[k], .8, .26), -.3+.15*k, .5)
+        if b % 2 == 0: s.put(o+1.5, box(vo[3]+24, 0, .22), .6, .9); s.put(o+2, box(vo[2]+24, 0, .16), .5, .9)
+    for sec, mel in enumerate([A, A2, B, A2]):
+        for (bt, m, d) in mel: o = sec*24+bt; v = .7+.2*rng.random(); s.put(o, box(m+12, 0, v*.8), .15, .8); s.put(o, felt(m, d*s.spb, v*(.35 if sec < 2 else .6)), 0, .5)
+    s.render('tune_lullaby', 6200, 3.6)
+
+def more(): # bells on a sled, a unicorn, and somebody who would rather not be seen
+    t = t_(.9); r = np.random.default_rng(5); y = sum(np.sin(2*np.pi*q*t + r.random()*6)*np.exp(-t*(7+i*1.6))*a for i, (q, a) in enumerate([(2110, .7), (2790, 1), (3340, .8), (4210, .6), (5330, .4), (6480, .25)]))
+    y = y*(1 - .55*np.exp(-((t-.06)/.02)**2)) + .7*np.roll(y, int(.11*SR))*(t > .11) + .4*np.roll(y, int(.21*SR))*(t > .21); save('jingle', norm(fade(y, .002, .2), .34))
+    def seq(ns, gap, L, v=1.0):
+        y = np.zeros(int(L*SR))
+        for i, m in enumerate(ns): g = box(m, 0, v*(1-.04*i)); o = int(i*gap*SR); e = min(len(y)-o, len(g)); y[o:o+e] += g[:e]
+        return y
+    save('shimmer', norm(fade(seq([84, 88, 91, 95, 98, 100, 103, 107], .055, 2.2) + .5*seq([72, 79, 84], .16, 2.2), .001, .7), .38))
+    def horse(d, hz, trem, dep, f1, f2, seed): # a throat that flutters
+        t = t_(d); k = t/d; fr = np.interp(k, *hz)*(1 + .05*np.sin(2*np.pi*trem*t)); ph = 2*np.pi*np.cumsum(fr)/SR; y = np.zeros_like(t)
+        for h in range(1, 16): q = fr*h; y += np.sin(ph*h)*(np.exp(-((q-f1)/330)**2) + .6*np.exp(-((q-f2)/520)**2) + .05/h)/h**.25
+        y += .16*bp(np.random.default_rng(seed).normal(size=len(t)), 700, 3800)
+        return fade(lp(y*np.sin(np.pi*np.clip(k, 0, 1)**.5)**.8*(1 - dep*(.5 + .5*np.sin(2*np.pi*trem*t))), 5200), .01, .08)
+    save('nicker', norm(horse(.75, ([0, .3, 1], [300, 350, 250]), 21, .85, 700, 1500, 3), .34)); save('whinny', norm(horse(1.35, ([0, .18, .45, 1], [520, 900, 780, 380]), 13, .6, 1000, 2100, 4), .36))
+    t = t_(.55); save('snort', norm(fade(bp(np.random.default_rng(6).normal(size=len(t)), 260, 2400)*np.exp(-((t-.16)/.12)**2)*(.6 + .4*np.sin(2*np.pi*34*t)), .005, .1), .26))
+    for i in range(3): save(f'hoof{i}', norm(fade(crunch(.17, 1300, 380, 3600, 130+i) + .5*lp(np.random.default_rng(140+i).normal(size=int(.17*SR)), 240)*np.exp(-t_(.17)*34)*6, .001, .03), .46))
+    save('hoho', norm(voice([(52, 49, .20, 'o', .07), (51, 48, .20, 'o', .07), (50, 45, .34, 'o', .03)], 12, .5), .34)); save('shh', norm(fade(bp(np.random.default_rng(8).normal(size=int(.7*SR)), 2200, 7200)*np.sin(np.pi*np.linspace(0, 1, int(.7*SR))**.6), .02, .1), .16))
+
 # ---------- sound effects ----------
 def crunch(d, dens, lo, hi, seed):           # snow = many tiny grain collapses + a soft compress
     r = np.random.default_rng(seed); n = int(d*SR); y = np.zeros(n)
@@ -211,6 +292,6 @@ def sfx():
     t = t_(4); s1 = bp(rng.normal(size=len(t)), 300, 2600)*(.8+.2*np.sin(2*np.pi*t*3.2)) + .4*crunch(4, 800, 800, 5000, 90); save('slide', norm(loopify(s1, .5), .45))
     s2 = bp(rng.normal(size=len(t)), 2400, 6800)*(.55+.45*np.abs(np.sin(2*np.pi*t*1.0))**2); save('skate', norm(loopify(s2, .5), .22)); s3 = crunch(4, 2600, 260, 3000, 91) + .3*lp(rng.normal(size=len(t)), 300); save('roll', norm(loopify(s3, .5), .45))
 w = sys.argv[1] if len(sys.argv) > 1 else 'all'
-jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx}
+jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'more': more}
 for k, fn in jobs.items():
     if w in ('all', k): fn()

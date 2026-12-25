@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 M = json.load(open(os.path.join(HERE, "..", "baked", "moves.json")))
 RIG = json.load(gzip.open(os.path.join(HERE, "rig.json.gz")))
 only = set(sys.argv[1:])
-verts = {(w, n["id"]): np.array(n["q"]).reshape(-1, 3) / 1000 for w in ("kid", "dog", "cat") for n in RIG[w] if "q" in n}
+verts = {(w, n["id"]): np.array(n["q"]).reshape(-1, 3) / 1000 for w in ("kid", "dog", "cat", "uni") for n in RIG.get(w, []) if "q" in n}
 
 
 def rot(x, y, z):
@@ -42,14 +42,15 @@ LEG = {"kid": {"l": ("leg_l/14", (-.098, .34, 0), "ll", "lly", "llz"), "r": ("le
                "bl": ("leg_bl/16", (-.09, .27, .17), "bl", "bly", None), "br": ("leg_br/18", (.09, .27, .17), "br", "bry", None)},
        "cat": {"fl": ("leg_fl/21", (-.058, .20, -.12), "fl", "fly", None), "fr": ("leg_fr/23", (.058, .20, -.12), "fr", "fry", None),
                "bl": ("leg_bl/25", (-.062, .20, .13), "bl", "bly", None), "br": ("leg_br/27", (.062, .20, .13), "br", "bry", None)}}
-ANG = set("bx by bz hx hy hz al aly alz ar ary arz ll llz lr lrz fl fr bl br tx tz el er".split())
+LEG["uni"] = {k: ([n["id"] for n in RIG["uni"] if n["parent"] == "leg_" + k and "q" in n][0], (x, .44, z), k, k + "y", None) for k, x, z in (("fl", -.105, -.235), ("fr", .105, -.235), ("bl", -.105, .255), ("br", .105, .255))}
+ANG = set("nx ny nz bx by bz hx hy hz al aly alz ar ary arz ll llz lr lrz fl fr bl br tx tz el er".split())
 
 
 def feet(who, rows, C):
     """per leg: world positions of every boot vertex, (frames, verts, 3)"""
     out = {}
     for leg, (mid, piv, a, y, z) in LEG[who].items():
-        v = verts[(who, mid)]; v = np.unique(v[v[:, 1] < (-.19 if who != "cat" else -.13)], axis=0); w = []
+        v = verts[(who, mid)]; v = np.unique(v[v[:, 1] < {"cat": -.13, "uni": -.33}.get(who, -.19)], axis=0); w = []
         for r in rows:
             g = lambda c: r[C[c]] if c and c in C else 0.0
             A = rot(g("bx"), g("by"), g("bz")) @ np.diag([1 - g("sq") / 2, 1 + g("sq"), 1 - g("sq") / 2])
@@ -59,16 +60,16 @@ def feet(who, rows, C):
 
 
 TWIN = {"kid": [("ll", "lr"), ("lly", "lry"), ("llz", "lrz"), ("al", "ar"), ("alz", "arz")], "dog": [("fl", "fr"), ("fly", "fry"), ("bl", "br"), ("bly", "bry")]}
-TWIN["cat"] = TWIN["dog"]
-FRAMES = {"idle": "all", "hold": "all", "crouch": "all", "laugh": "", "walk": "gait", "sneak": "gait", "push": "gait", "run": "gait", "skate": "", "trot": "gait", "gallop": "gait"}
+TWIN["cat"] = TWIN["uni"] = TWIN["dog"]
+FRAMES = {"idle": "all", "hold": "all", "crouch": "all", "laugh": "", "walk": "gait", "sneak": "gait", "push": "gait", "run": "gait", "skate": "", "amble": "gait", "trot": "gait", "gallop": "gait"}
 bad = 0
-for who in ("kid", "dog", "cat"):
+for who in ("kid", "dog", "cat", "uni"):
     ch = M[who]["channels"]; C = {c: i for i, c in enumerate(ch)}
     for name, c in M[who]["clips"].items():
         if only and name not in only: continue
         D = np.array(c["data"]); n = len(D); msg = []
         assert D.shape == (c["n"], len(ch)) and np.isfinite(D).all(), name
-        dt = (c["len"] if c["mode"] == "time" else {"walk": 1.3 / 3.3, "run": 2.1 / 5.6, "sneak": .9 / 1.7, "push": 1.1 / 2.7, "skate": 1.0, "pack": .5, "windup": .75, "jump": .72, "trot": .8 / 3.2, "gallop": 1.7 / 7, "hop": .43, "leap": .5}[name]) / (n if c["loop"] else n - 1)
+        dt = (c["len"] if c["mode"] == "time" else {"walk": 1.3 / 3.3, "run": 2.1 / 5.6, "sneak": .9 / 1.7, "push": 1.1 / 2.7, "skate": 1.0, "pack": .5, "windup": .75, "jump": .72, "trot": .8 / 3.2, "gallop": 1.7 / 7, "hop": .43, "leap": .5, "ride": 1.25 / 3.6, "ride_low": 2.7 / 9}[name]) / (n if c["loop"] else n - 1)
         # seams
         ext = np.vstack([D[-3:], D, D[:3]]) if c["loop"] else D
         acc = ext[2:] - 2 * ext[1:-1] + ext[:-2]
@@ -81,7 +82,7 @@ for who in ("kid", "dog", "cat"):
         pop = np.abs(acc).max(0); k = np.argsort(-pop)[:2]; j = [int(np.abs(acc[:, q]).argmax()) for q in k]
         # boots
         F = feet(who, D, C); low = {l: w[:, :, 1].min(1) for l, w in F.items()}; sink = min(v.min() for v in low.values())
-        if name in ("sled", "sled_whee", "angel", "jump", "hop", "leap") or (who, name) in (("kid", "sit"), ("kid", "lap"), ("kid", "lap_r")): txt = ""      # nothing stands on the snow here
+        if name in ("sled", "sled_whee", "ride", "ride_low", "angel", "jump", "hop", "leap") or (who, name) in (("kid", "sit"), ("kid", "lap"), ("kid", "lap_r")): txt = ""      # nothing stands on the snow here
         else:
             txt = "low %+.3f" % sink
             if sink < -.0205: msg.append("SINK %.3f" % sink); bad += 1

@@ -36,6 +36,7 @@ func begin() -> void:
 	if state != "off": return
 	for pl in G.players:
 		if pl.mode == "sled": pl.sled.dismount()
+		if pl.mode == "ride": G.uni.dismount()
 		if pl.mode == "roll": G.builds.set_down(pl)
 		if pl.mode in ["sit", "angel"]: pl.mode = "free"
 		pl.bonks = 0; pl.streak = 0

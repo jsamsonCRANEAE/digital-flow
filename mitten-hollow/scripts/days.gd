@@ -27,7 +27,8 @@ const POOL := [
 	["snowman", "snowman", "Build a snowman", 1, "make"], ["bigball", "bigball", "Roll the biggest snowball you can", 1, "make"], ["fort", "wall", "Build a fort out of snow walls", 3, "make"], ["family", "angel", "Make a family of snow angels", 3, "make"],
 	["fight", "fight", "Play a snowball fight", 1, "play"], ["bonk", "bonk", "Bonk three different friends", 3, "play"], ["ding", "ding", "Ring the bell with a snowball", 1, "play"], ["bigpine", "bigpine", "Hit the big pine with a snowball", 1, "play"], ["hiss", "hiss", "Make the campfire go psssh", 1, "play"], ["trees", "trees", "Shake snow off pines with snowballs", 5, "play"],
 	["sled", "sled", "Sled down Big Hill", 1, "roam"], ["skate", "skate", "Skate a while on the pond", 1, "roam"], ["glide", "skate", "Skate a long, long way", 4, "roam"], ["view", "view", "See the view from the top of Big Hill", 1, "roam"], ["bench", "bench", "Find the quiet bench past the pines", 1, "roam"],
-	["hello", "hello", "Say hello to all five friends", 5, "friends"], ["fetch", "fetch", "Throw snowballs for Biscuit", 3, "friends"], ["dog", "dog", "Pet Biscuit", 1, "friends"], ["cat", "cat", "Let the cat come to you", 1, "friends"],
+	["hello", "hello", "Say hello to all five friends", 5, "friends"], ["fetch", "fetch", "Throw snowballs for Biscuit", 3, "friends"], ["dog", "dog", "Pet Biscuit", 1, "friends"], ["cat", "cat", "Let the cat come to you", 1, "friends"], ["uni", "uni", "Pet the unicorn", 1, "friends"],
+	["lane", "lane", "Look at the lights on Lantern Lane", 1, "calm"], ["ride", "ride", "Go for a ride on the unicorn", 1, "roam"],
 ]
 const PARTS := ["calm", "make", "play", "roam", "friends"]
 const ENOUGH := 3
@@ -74,7 +75,7 @@ func turn() -> void:
 	for p: String in PARTS:
 		# through every idea of a kind once before any comes back; never the same two days running, and one kind of angel a day will do
 		var mine: Array = left.get(p, []); var fits := func(k: String) -> bool: return not k in was and not today.any(func(q: String) -> bool: return item(q)[1] == item(k)[1])
-		if not mine.any(fits): mine = mine + _shuffled(POOL.filter(func(q: Array) -> bool: return q[4] == p and not q[0] in mine).map(func(q: Array) -> String: return q[0]), hash([sow, n, p]))
+		if not mine.any(fits): mine = mine + _shuffled(POOL.filter(func(q: Array) -> bool: return q[4] == p and not q[0] in mine and (G.uni.met or not q[0] in ["uni", "ride"])).map(func(q: Array) -> String: return q[0]), hash([sow, n, p]))
 		var good_ones := mine.filter(fits); var k: String = good_ones[0] if not good_ones.is_empty() else mine[0]; mine.erase(k); today.append(k); left[p] = mine
 	if gifts.is_empty(): gifts = _shuffled(GIFTS.keys(), hash([sow, n]))
 	gift = gifts[0]; G.friends.morning(pg.log)
@@ -89,7 +90,7 @@ func mark(what: String, k := 1) -> bool:
 		if not done(q):
 			if it[3] > 1: G.sfx.ui("point", -8.0, 0.9 + 0.04 * int(got[q]))
 			continue
-		ticked = true; G.ui.toast("Done!  " + it[2], 3.0); G.sfx.ui("done", -1.0); G.fx.sparkle(G.player.position + Vector3.UP * 1.6, 22)
+		ticked = true; G.goods.pay("line"); G.ui.toast("Done!  " + it[2], 3.0); G.sfx.ui("done", -1.0); G.fx.sparkle(G.player.position + Vector3.UP * 1.6, 22)
 	if ticked and not good and ticks() >= ENOUGH: _good()
 	if today.any(func(q: String) -> bool: return item(q)[1] == what): G.ui.refresh_list()
 	return ticked
@@ -97,7 +98,7 @@ func done(k: String) -> bool: return int(got.get(k, 0)) >= item(k)[3]
 func ticks() -> int: return today.filter(done).size()
 
 func _good() -> void:
-	good = true; G.ui.banner("A good day", "Anything more is a bonus.", 5.0); G.sfx.ui("win", -4.0)
+	good = true; G.goods.pay("goodday"); G.ui.banner("A good day", "Anything more is a bonus.", 5.0); G.sfx.ui("win", -4.0)
 	for k: Kid in G.kids: if k is Npc and k.mode == "free" and not k.in_fight: k.cheer = 2.0
 
 # ---------------------------------------------------------------- the diary
@@ -129,6 +130,13 @@ func story() -> Array:
 	if did.has("lap"): o.append(("%s fell asleep on somebody's lap. Nobody dared move." if us else "%s fell asleep on my lap. I didn't dare move.") % Friends._cap(it))
 	elif did.has("cat"): o.append(("%s let us pet it." if us else "%s let me pet it.") % Friends._cap(it))
 	if found: o.append(GIFTS[gift] % log.get("trinket", "something small") if gift == "tracks" else GIFTS[gift])
+	if log.has("bought"): o.append(("%s from Lantern Lane. Carried it home inside my coat." if not us else "%s from Lantern Lane, and everybody wanted to carry it.") % log.bought)
+	elif log.has("lane"): o.append("Went to look at the lights on Lantern Lane.")
+	if log.has("santa"): o.append("There was somebody in a red hat %s." % log.santa)
+	if log.get("rode", 0.0) > 40.0: o.append(("%s carried us %d m through the snow." if us else "%s carried me %d m through the snow.") % [Friends._cap(G.uni.called()), roundi(log.rode)])
+	elif did.has("uni"): o.append("%s blew warm air into my mittens." % Friends._cap(G.uni.called()))
+	if log.has("posy"): o.append("Gave %s a flower." % log.posy)
+	if log.has("wish"): o.append("Let a lantern go, with a wish on it. Not telling.")
 	if log.has("fight"): var f: Array = log.fight; o.append("%s, %d to %d." % ["The Mittens won the snowball fight" if f[0] > f[1] else ("The Snowcaps won the snowball fight" if f[1] > f[0] else "The snowball fight was a tie"), maxi(f[0], f[1]), mini(f[0], f[1])])
 	if log.has("by"): var w := _most(log.by); o.append("Bonked %s %s." % [w, _times(log.by[w])])
 	if log.has("near"): var w := _most(log.near); if log.near[w] > 25.0: o.append("Spent the most time with %s." % w)
@@ -179,11 +187,12 @@ func _look_at(p: Player) -> void:
 	if p.mode == "angel" and p._air > 2.0 and G.world.night > 0.9: G.main.task("stars")
 	if Vector2(p.position.x - World.HILL_TOP.x, p.position.z - World.HILL_TOP.y).length() < 5.0: G.main.task("view")
 	if Vector2(p.position.x + 27.0, p.position.z + 34.0).length() < 2.2: G.main.task("bench")
+	if Lane.inside(p.position): G.main.task("lane")
 	if p.mode == "sit" and p.cozy > 2.5 and G.kids.any(func(k: Kid) -> bool: return k != p and k.mode == "sit" and k.position.distance_to(p.position) < 9.0): G.main.task("company")
 	if n > 1 and not found and gift_at != Vector2.INF and Vector2(p.position.x, p.position.z).distance_to(gift_at) < {"tracks": 1.2, "cocoa": 1.2, "heap": 1.4, "angels": 5.0}.get(gift, 3.2): _find()
 
 func _find() -> void:
-	found = true; log.gift = gift; gifts.erase(gift); var at := G.world.at(gift_at.x, gift_at.y, 0.8); G.fx.sparkle(at, 24); G.sfx.ui("pickup"); var t: String = GIFTS[gift]
+	found = true; G.goods.pay("gift"); log.gift = gift; gifts.erase(gift); var at := G.world.at(gift_at.x, gift_at.y, 0.8); G.fx.sparkle(at, 24); G.sfx.ui("pickup"); var t: String = GIFTS[gift]
 	match gift:
 		"tracks":
 			var new := TRINKETS.filter(func(x: String) -> bool: return not x in finds); var it: String = _shuffled(new if not new.is_empty() else TRINKETS, hash([sow, n, 9]))[0]
@@ -204,7 +213,9 @@ func _night(dt: float) -> void:
 	if n == 1 or w.night < 0.9 or gift not in ["lanterns", "stars"]: return
 	if not found:
 		found = true; log.gift = gift; gifts.erase(gift); G.main.save_game()
-		if gift == "lanterns": w.release_lanterns(28); G.ui.toast("Look up! Everybody let a lantern go.", 5.0); for k: Kid in G.kids: if k is Npc and k.mode == "free" and not k.in_fight: k.cheer = 2.0
+		if gift == "lanterns":
+			w.release_lanterns(28); G.ui.toast("Look up! Everybody let a lantern go.", 5.0)
+			for k: Kid in G.kids: if k is Npc and k.mode == "free" and not k.in_fight: k.cheer = 2.0
 		else: G.ui.toast("Look up! Shooting stars!", 5.0); _star = 0.3
 	if gift == "stars": _star -= dt; if _star < 0.0: _star = randf_range(5.0, 13.0); shoot()
 

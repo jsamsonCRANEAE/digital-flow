@@ -4,9 +4,13 @@ extends Node3D
 
 var rider: Player; var guest: Npc; var vel := 0.0; var yaw := PI; var home := Vector3.ZERO; var idle := 0.0; var top_y := 0.0; var slow := 0.0; var _tilt := Basis(); var vy := 0.0; var air := false
 
-func setup(p: Vector3, which := 0) -> void:
-	home = p; position = p; rotation.y = yaw
-	var m := MK.new(); var w := Color("b5764a"); var red: Color = [Color("c8433f"), Color("4a6fb5"), Color("e2a13a"), Color("3f7f6b")][which]
+var _which := 0; var _body: MeshInstance3D; var _paint := "?"
+func setup(p: Vector3, which := 0) -> void: home = p; position = p; rotation.y = yaw; _which = which; paint("")
+## The runners in another colour, from the shop with the sleds.
+func paint(how: String) -> void:
+	if how == _paint: return
+	_paint = how; if _body: _body.queue_free()
+	var candy := how == "candy"; var m := MK.new(); var w := Color("b5764a") if how != "2f3b78" else Color("6d6a9a"); var red: Color = [Color("c8433f"), Color("4a6fb5"), Color("e2a13a"), Color("3f7f6b")][_which] if how == "" else (Color("d9433f") if candy else Color(how))
 	m.of(MK.WOOD); for i in 4: m.box(Transform3D(Basis(), Vector3((i - 1.5) * 0.125, 0.20, 0.05)), Vector3(0.056, 0.022, 0.56), 0.018, w.lightened(0.05 * (i % 2)))
 	for z: float in [-0.3, 0.35]: m.box(Transform3D(Basis(), Vector3(0, 0.165, z)), Vector3(0.25, 0.02, 0.04), 0.015, w.darkened(0.15))
 	m.of(MK.GLAZE)
@@ -15,7 +19,9 @@ func setup(p: Vector3, which := 0) -> void:
 		for z: float in [-0.3, 0.35]: m.cyl(Vector3(s * 0.22, 0.03, z), Vector3(s * 0.21, 0.17, z), 0.02, 0.02, red, 6)
 	m.tube([Vector3(-0.20, 0.27, -0.70), Vector3(0.20, 0.27, -0.70)], 0.022, red, 6)
 	m.of(MK.KNIT).tube([Vector3(-0.19, 0.27, -0.70), Vector3(-0.10, 0.33, -0.42), Vector3(0.0, 0.36, -0.33), Vector3(0.10, 0.33, -0.42), Vector3(0.19, 0.27, -0.70)], 0.012, Color("e9dcc3"), 5)
-	add_child(m.cubes(0.035, G.soft_mat))
+	if candy: for s: float in [-1.0, 1.0]: for i in 6: m.of(MK.GLAZE).cyl(Vector3(s * 0.22, 0.032, 0.52 - i * 0.18), Vector3(s * 0.22, 0.032, 0.43 - i * 0.18), 0.031, 0.031, Color("fff6ee"), 7)
+	if how == "2f3b78": for i in 9: m.of(MK.GLASS).ball(Vector3(-0.19 + (i * 5 % 9) * 0.047, 0.226, -0.40 + i * 0.11), Vector3(0.022, 0.012, 0.022), Color("ffe9a0"), 5, 0.9)
+	_body = m.cubes(0.035, G.soft_mat); add_child(_body)
 
 func mount(p: Player) -> void:
 	rider = p; p.mode = "sled"; p.sled = self; p.charge = -1.0; vel = maxf(vel, 1.2); slow = 0.0; top_y = position.y; air = false; vy = 0.0
@@ -42,8 +48,8 @@ func step(dt: float) -> void:
 			vel += n.dot(f) * 11.5 * dt                       # gravity along the slope
 			if vel < 2.6 and push > 0.0: vel += push * 4.2 * dt
 			if push < 0.0: vel -= signf(vel) * minf(absf(vel), 7.0 * dt)
-			vel -= vel * (0.13 if not ice else 0.05) * dt + signf(vel) * minf(absf(vel), 0.55 * dt)
-			vel = clampf(vel, -3.0, 19.0)
+			vel -= vel * ((0.13 if not G.goods.use.get("s_wax", false) else 0.105) if not ice else 0.05) * dt + signf(vel) * minf(absf(vel), 0.55 * dt)
+			vel = clampf(vel, -3.0, 19.0 if not G.goods.use.get("s_wax", false) else 20.5)
 			yaw -= steer * dt * lerpf(1.9, 1.0, clampf(vel / 16.0, 0, 1)) * clampf(absf(vel) / 2.0, 0.2, 1.0)
 		var want := position + G.fwd(yaw) * vel * dt
 		var q := G.world.push_out(want, 0.42)

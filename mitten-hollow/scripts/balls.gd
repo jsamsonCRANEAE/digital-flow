@@ -4,7 +4,7 @@ extends Node3D
 
 const GRAV := 11.0
 class Ball:
-	var p: Vector3; var v: Vector3; var who: Kid; var team := -1; var age := 0.0; var node: MeshInstance3D; var r := 0.09
+	var p: Vector3; var v: Vector3; var who: Kid; var team := -1; var age := 0.0; var node: MeshInstance3D; var r := 0.09; var tint := Color.WHITE; var gold := false
 var live: Array[Ball] = []
 var _mesh: ArrayMesh; var _pool: Array[MeshInstance3D] = []
 
@@ -25,7 +25,7 @@ func spawn(who: Kid, p: Vector3, v: Vector3) -> Ball:
 	var b := Ball.new(); b.p = p; b.v = v; b.who = who; b.team = who.team if who and who.in_fight else -1
 	b.node = _pool.pop_back() if not _pool.is_empty() else null
 	if b.node == null: b.node = MeshInstance3D.new(); b.node.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; b.node.mesh = _mesh; b.node.layers = 3; add_child(b.node)
-	b.node.visible = true; b.node.position = p; b.node.reset_physics_interpolation()
+	b.tint = G.goods.snow_of(who); b.gold = who is Player and who.kit.ball == "b_gold"; b.node.material_override = G.goods.paint_of(b.tint); b.node.visible = true; b.node.position = p; b.node.reset_physics_interpolation()
 	live.append(b); return b
 
 ## Somebody left the game while their snowball was still in the air.
@@ -48,7 +48,9 @@ func step(dt: float) -> void:
 			b.v.y -= GRAV * h; b.p += b.v * h
 			done = _check(b)
 		b.node.position = b.p; b.node.rotate_x(dt * 9.0)
-		if not done and int(b.age * 60.0) % 3 == 0: G.fx.emit(Fx.POWDER, b.p, b.v * 0.05, 0.35, 0.10, 0.5, 1.0, 0.12, Color(1, 1, 1, 0.45))
+		if not done and int(b.age * 60.0) % 3 == 0: G.fx.emit(Fx.POWDER, b.p, b.v * 0.05, 0.35, 0.10, 0.5, 1.0, 0.12, Color(b.tint, 0.45))
+		if b.gold and randf() < dt * 50.0: G.fx.emit(Fx.SPARK, b.p + Fx.rnd(0.05), b.v * 0.08, 0.6, 0.09, 1.0, 0.8, 0.0, Color(1, 0.85, 0.45))
+		if done and b.tint != Color.WHITE: for q in 9: G.fx.emit(Fx.CLUMP, b.p, -b.v * 0.08 + Fx.rnd(1.6) + Vector3.UP, 0.7, randf_range(0.03, 0.06), 7.0, 0.5, 0.0, b.tint)
 		if done: b.node.visible = false; _pool.append(b.node); live.remove_at(i)
 
 func _check(b: Ball) -> bool:
@@ -66,7 +68,10 @@ func _check(b: Ball) -> bool:
 				k.bonk(b.v, b.v.length() > 17.0); G.ink.hit(b.p, b.v.normalized(), b.team, b.v.length() > 17.0)
 				G.main.on_hit(b.who, k)
 			return true
-	G.cat.dodge(b.p, b.v)
+	G.cat.dodge(b.p, b.v); G.santa.dodge(b.p)
+	if b.p.distance_to(G.uni.position + Vector3.UP * 0.62) < 0.40 and G.uni.rider != b.who: # it thinks this is a very good idea
+		G.fx.burst(b.p, -b.v.normalized(), 0.9); G.fx.sparkle(b.p, 10, Unicorn.HAIR.pick_random()); G.sfx.play("hit1", b.p); G.uni.happy = 3.0; if G.uni.act != "ride": G.uni.act_out("toss"); G.sfx.play("snort", b.p, -6.0)
+		return true
 	if G.dog.position.distance_to(b.p + Vector3.DOWN * 0.35) < 0.36 and b.who is Player:
 		G.fx.burst(b.p, -b.v.normalized(), 1.0); G.sfx.play("hit1", b.p); G.dog.happy = 3.0; G.dog._woof(); return true
 	if b.p.distance_squared_to(G.world.bell.position + Vector3.DOWN * 0.24) < 0.31 * 0.31: # ding!

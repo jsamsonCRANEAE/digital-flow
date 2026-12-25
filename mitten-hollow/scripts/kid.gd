@@ -5,6 +5,7 @@ extends Node3D
 
 const WALK := 3.3
 const RUN := 5.6
+const SANTA_HAT := 11             # not for sale
 const VX := 0.025                # one body voxel, in metres
 var kname := "Kid"
 var team := 0
@@ -31,10 +32,12 @@ var safe := 0.0
 var plop := 0.0
 var mug := 0.0                   # seconds of cocoa left in hand
 var warm := 0.0                  # cocoa glow: quicker hands
+var zest := 0.0; var spring := 0.0; var steam := 0.0; var petals := 0.0      # what the bakery does to your feet, and flowers behind them (goods.gd)
 var wave := 0.0
 var cheer := 0.0
 var in_fight := false
 var skating := false
+var peeking := false             # leaning out from behind something
 # rig
 const SOLE: Array[Vector3] = [Vector3(0, -0.335, 0.07), Vector3(0, -0.340, -0.06), Vector3(0, -0.325, -0.12), Vector3(0, -0.29, -0.15)]     # heel to toe
 var body: Node3D; var head: Node3D; var arm_l: Node3D; var arm_r: Node3D; var leg_l: Node3D; var leg_r: Node3D
@@ -179,6 +182,25 @@ func _hat(h: MK, style: int, c: Color, R: float) -> void:
 			h.tube(arc, 0.017, c.darkened(0.2), 7)
 			h.of(MK.FUR)
 			for s: float in [-1.0, 1.0]: h.ball(Vector3(s * 0.258, 0.0, 0), Vector3(0.05, 0.085, 0.085), c, 12); h.ball(Vector3(s * 0.28, 0.0, 0), Vector3(0.045, 0.06, 0.06), c.lightened(0.15), 10)
+		5, 6, 8, 9: # things you wear on your own hair
+			h.ball(Vector3(0, 0.06, 0.02), Vector3(R * 1.09, R * 0.96, R * 1.04), look.hair, 18); var arc := []; for k in 13: var a := PI * k / 12.0; arc.append(Vector3(cos(a) * 0.262, sin(a) * 0.262 + 0.01, 0.0))
+			if style < 7: h.tube(arc, 0.017, c, 7)
+			match style:
+				5: for s: float in [-1.0, 1.0]: h.of(MK.WOOD).tube([Vector3(s * 0.10, 0.23, 0), Vector3(s * 0.15, 0.36, 0.01), Vector3(s * 0.26, 0.45, 0.03), Vector3(s * 0.27, 0.62, 0.02)], 0.036, Color("9a6a45"), 8, 0, 0, 0.018).tube([Vector3(s * 0.155, 0.37, 0.01), Vector3(s * 0.09, 0.52, -0.02)], 0.030, Color("9a6a45"), 7, 0, 0, 0.016).tube([Vector3(s * 0.25, 0.44, 0.03), Vector3(s * 0.39, 0.52, 0.0)], 0.028, Color("9a6a45"), 7, 0, 0, 0.016)
+				6:
+					h.of(MK.EAR).ball(Vector3(-0.10, 0.43, 0), Vector3(0.060, 0.20, 0.042), trim, 12, 0, 0, Vector3(0, 0, 0.12)).ball(Vector3(-0.10, 0.43, -0.028), Vector3(0.032, 0.15, 0.026), Color("f2a7b4"), 10, 0, 0, Vector3(0, 0, 0.12))
+					h.ball(Vector3(0.11, 0.34, 0), Vector3(0.058, 0.12, 0.042), trim, 12, 0, 0, Vector3(0, 0, -0.15)).ball(Vector3(0.20, 0.42, -0.02), Vector3(0.115, 0.055, 0.045), trim, 12, 0, 0, Vector3(0, 0, -0.45)).ball(Vector3(0.21, 0.405, -0.045), Vector3(0.075, 0.030, 0.026), Color("f2a7b4"), 10, 0, 0, Vector3(0, 0, -0.45))
+				8: h.of(MK.BRASS).lathe([Vector2(R * 1.06, 0.14), Vector2(R * 1.12, 0.145), Vector2(R * 1.14, 0.225), Vector2(R * 1.06, 0.225)], Transform3D(), Color("f0c050"), 24); for k in 7: var a := k * TAU / 7.0 - PI / 2; var d := Vector3(cos(a), 0, sin(a)); h.cyl(d * R * 1.10 + Vector3.UP * 0.21, d * R * 1.16 + Vector3.UP * (0.34 if k else 0.38), 0.050, 0.012, Color("f0c050"), 6); h.of(MK.GLASS).ball(d * R * 1.17 + Vector3.UP * (0.35 if k else 0.40), Vector3.ONE * (0.034 if k else 0.048), Color("fff0b0"), 8, 1.3); h.of(MK.BRASS)
+				9: h.of(MK.NEEDLE).torus(Vector3(0, 0.155, 0), R * 1.05, 0.034, Color("5d9a5a"), 26, 7); h.of(MK.EAR); for k in 11: var a := k * TAU / 11.0 - PI / 2; var q := Vector3(cos(a) * R * 1.12, 0.17 + 0.012 * (k % 2), sin(a) * R * 1.12); h.ball(q, Vector3.ONE * (0.058 if k % 2 == 0 else 0.046), [Color("ff9ec2"), Color("fff3f6"), Color("ffd257"), Color("c9a3f0")][k % 4], 9, 0.04).ball(q + Vector3(cos(a), 0.2, sin(a)) * 0.045, Vector3.ONE * 0.020, Color("f0b040") if k % 4 != 2 else Color("e07a3a"), 6)
+		7:
+			var k := Color("2f2a3d"); h.of(MK.CLOTH).lathe([Vector2(R * 1.10, 0.075), Vector2(R * 1.56, 0.115), Vector2(R * 1.60, 0.145), Vector2(R * 1.02, 0.150), Vector2(R * 0.94, 0.26), Vector2(R * 1.02, 0.475), Vector2(0.001, 0.480)], Transform3D(Basis(Vector3.BACK, -0.07)), k, 24); h.of(MK.KNIT).torus(Vector3(0.012, 0.185, 0), R * 0.98, 0.026, c, 24, 7, 0, 0, Vector3(0, 0, -0.07), Vector3(1, 1.5, 1))
+		10:
+			var k := Color("4b3f94"); h.of(MK.CLOTH).lathe([Vector2(R * 1.10, 0.080), Vector2(R * 1.72, 0.105), Vector2(R * 1.76, 0.135), Vector2(R * 1.04, 0.155), Vector2(R * 0.80, 0.30), Vector2(R * 0.52, 0.46)], Transform3D(), k, 24)
+			h.tube([Vector3(0, 0.42, 0), Vector3(0.01, 0.54, 0.02), Vector3(0.05, 0.64, 0.08), Vector3(0.11, 0.70, 0.17)], 0.125, k, 14, 0, 0, 0.022); h.of(MK.KNIT).torus(Vector3(0, 0.175, 0), R * 1.0, 0.024, Color("f0c050"), 24, 7, 0, 0, Vector3.ZERO, Vector3(1, 1.4, 1))
+			h.of(MK.GLASS); for q: Vector3 in [Vector3(-0.09, 0.30, -0.175), Vector3(0.10, 0.36, -0.135), Vector3(-0.02, 0.45, -0.120), Vector3(-0.19, 0.30, 0.05), Vector3(0.19, 0.27, 0.05), Vector3(0.04, 0.32, 0.18)]: h.ball(q, Vector3.ONE * 0.026, Color("ffe9a0"), 6, 1.2)
+		11:
+			brim.call(Color("fffaf2")); var k := Color("cf3a36"); h.lathe([Vector2(R * 1.1, 0.09), Vector2(R * 1.02, 0.18), Vector2(R * 0.78, 0.28), Vector2(R * 0.50, 0.36)], Transform3D(), k, 20)
+			h.tube([Vector3(0, 0.32, 0), Vector3(0.02, 0.41, 0.03), Vector3(0.09, 0.45, 0.10), Vector3(0.18, 0.40, 0.17), Vector3(0.22, 0.29, 0.21)], 0.125, k, 14, 0, 0, 0.040); h.of(MK.FUR).ball(Vector3(0.225, 0.235, 0.215), Vector3.ONE * 0.066, Color("fffaf2"), 10)
 
 func set_team(t: int, on: bool) -> void:
 	team = t; in_fight = on; ring.visible = on
@@ -186,10 +208,12 @@ func set_team(t: int, on: bool) -> void:
 	scarf_mat.set_shader_parameter("tint", c)
 	(ring.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("tint", G.WARM.lightened(0.25) if t == 0 else G.COOL.lightened(0.3))
 
-func height_now() -> float: return (0.86 if crouch or mode == "sit" or mode == "sled" or plop > 0.0 or pack_t >= 0.0 else 1.28) * size if mode != "angel" else 0.35
+func height_now() -> float: return (0.86 if crouch or mode in ["sit", "sled", "ride"] or plop > 0.0 or pack_t >= 0.0 else 1.28) * size if mode != "angel" else 0.35
+## How high above the snow you are sitting on somebody.
+func saddle() -> float: return 0.0
 func chest() -> Vector3: return position + Vector3.UP * height_now() * 0.58
 func hand() -> Vector3: return position + Basis(Vector3.UP, yaw) * Vector3(0.27, (1.12 if not crouch else 0.92) * size, -0.12)
-func can_act() -> bool: return stun <= 0.0 and plop <= 0.0 and mode == "free"
+func can_act() -> bool: return stun <= 0.0 and plop <= 0.0 and mode in ["free", "ride"]
 func max_ammo() -> int: return 6
 
 # ---------------------------------------------------------------- actions
@@ -218,7 +242,7 @@ func bonk(dir: Vector3, big := false) -> void:
 	else: stun = 0.4; act_out("hit")
 
 func hop() -> void:
-	if grounded and mode == "free" and stun <= 0.0 and plop <= 0.0: vy = 4.7; grounded = false; _sqv += 3.0
+	if grounded and mode == "free" and stun <= 0.0 and plop <= 0.0: vy = 4.7 if spring <= 0.0 else 6.4; grounded = false; _sqv += 3.0
 
 func lie_down() -> void:
 	if mode == "free" and grounded and can_act(): mode = "angel"; _air = 0.0; vel = Vector3.ZERO; G.sfx.play("hit1", position, -8.0, 0.8); G.fx.burst(position + Vector3.UP * 0.15, Vector3.UP, 0.8)
@@ -258,6 +282,7 @@ func _walk(dt: float) -> void:
 	if charge >= 0.0: top = minf(top, WALK) * 0.8
 	if mode == "roll": top = minf(top, WALK) * 0.82
 	if warm > 0.0: top *= 1.07
+	if zest > 0.0: top *= 1.22
 	if ice: top *= 1.35
 	if stun > 0.0 or plop > 0.0: top = 0.0
 	var n := G.world.normal(position.x, position.z)
@@ -270,7 +295,7 @@ func _walk(dt: float) -> void:
 	var p := position + vel * dt
 	p.y = position.y
 	for o in G.kids:
-		if o == self or o.mode == "sled": continue
+		if o == self or o.mode in ["sled", "ride"]: continue
 		var d := G.flat(p - o.position); var dl := d.length()
 		if dl < 0.5 and dl > 0.001 and absf(p.y - o.position.y) < 1.0: p += d / dl * (0.5 - dl) * 0.5
 	var q := G.world.push_out(p, 0.27 * size)
@@ -286,7 +311,8 @@ func _walk(dt: float) -> void:
 		vy -= 13.0 * dt; p.y += vy * dt
 		if p.y <= g:
 			p.y = g; grounded = true
-			if vy < -2.5: act_out("land"); G.fx.kick(p, Vector3.ZERO, 6, 0.2); G.sfx.play("step%d" % (randi() % 5), p, -1.0, 0.8); G.trails.dab(p, 0.26, 0.5)
+			if vy < -2.5: act_out("land"); if self is Player and G.goods.use.get("pop", false): G.goods.fizz(p)
+			if vy < -2.5: G.fx.kick(p, Vector3.ZERO, 6, 0.2); G.sfx.play("step%d" % (randi() % 5), p, -1.0, 0.8); G.trails.dab(p, 0.26, 0.5)
 			vy = 0.0
 	position = p
 	var sp := Vector2(vel.x, vel.z).length()
@@ -317,12 +343,12 @@ func act_out(n: String, only_when_free := false) -> void:
 	_shot = Moves.kid[n]; _shot_t = 0.0; _shot_cut = false
 
 func _animate(dt: float) -> void:
-	lift = G.damp(lift, G.world.lift(position) if grounded and mode != "sled" else 0.0, 16.0, dt)
-	var C := Moves.kid; var p := _pose; var sp := Vector2(vel.x, vel.z).length() if mode != "sit" else 0.0; _clock += dt
+	lift = G.damp(lift, G.world.lift(position) if grounded and mode not in ["sled", "ride"] else 0.0, 16.0, dt)
+	var C := Moves.kid; var p := _pose; var sp := Vector2(vel.x, vel.z).length() if mode not in ["sit", "ride"] else 0.0; _clock += dt
 	_gait = move_toward(_gait, smoothstep(0.12, 1.25, sp) if mode in ["free", "roll"] else 0.0, dt * 9.0); _fast = move_toward(_fast, smoothstep(3.7, 5.0, sp), dt * 6.0); var go := _gait; var fast := _fast; var u := fposmod(_phase, 1.0); var still := 1.0 - go
 	# standing, walking and running share one stride, so feet never swap halfway
 	p.mix(C.idle, _clock / C.idle.secs); p.mix(C.walk, u, go * (1.0 - fast)); if fast > 0.0: p.mix(C.run, u, go * fast)
-	var low := _w("crouch", crouch and mode == "free", 0.2, dt)
+	var low := _w("crouch", crouch and mode in ["free", "hide"], 0.2, dt)
 	if low > 0.0: p.mix(C.crouch, _clock / C.crouch.secs, low); p.mix(C.sneak, u, low * go)
 	if crouch and not _was_low and go < 0.5 and mode == "free": act_out("duck")
 	_was_low = crouch
@@ -334,10 +360,13 @@ func _animate(dt: float) -> void:
 	var lp := _w("lap", lap != 0, 0.7, dt, 0.3); if lp > 0.0: p.mix(C.lap if _lap_was > 0 else C.lap_r, _clock / C.lap.secs, lp)      # somebody is asleep on it
 	var sl := _w("sled", mode == "sled", 0.3, dt)
 	if sl > 0.0: p.mix(C.sled, _clock / C.sled.secs, sl); p.mix(C.sled_whee, _clock / C.sled_whee.secs, sl * _w("whee", mode == "sled" and vel.length() > 11.5, 0.45, dt, 0.7))
-	var seated := maxf(si, sl); var legs := still * (1.0 - seated)
+	var rd := _w("ride", mode == "ride", 0.25, dt)
+	if rd > 0.0 and G.uni: p.mix(C.ride, fposmod(G.uni._ph, 1.0), rd); p.mix(C.ride_low, fposmod(G.uni._ph, 1.0), rd * _w("gallop", mode == "ride" and vel.length() > 6.0 and charge < 0.0, 0.5, dt, 0.4))
+	var pe := _w("peek", peeking, 0.5, dt); if pe > 0.0: p.mix(C.peek, _clock / C.peek.secs, pe)
+	var seated := maxf(maxf(si, sl), rd); var legs := still * (1.0 - seated)
 	# mittens at work
 	if pack_t >= 0.0: _pack_u = clampf(pack_t / 0.5, 0.0, 1.0)
-	var pk := _w("pack", pack_t >= 0.0, 0.07, dt, 0.16); if pk > 0.0: p.mix(C.pack, _pack_u, pk, Moves.HEAD); p.mix(C.pack, _pack_u, pk, Moves.ARMS); p.mix(C.pack, _pack_u, pk, Moves.BODY); p.mix(C.pack, _pack_u, pk * legs, Moves.LEGS)
+	var pk := _w("pack", pack_t >= 0.0, 0.07, dt, 0.16); if pk > 0.0: p.mix(C.pack, _pack_u, pk, Moves.HEAD); p.mix(C.pack, _pack_u, pk, Moves.ARMS); p.mix(C.pack, _pack_u, pk * (1.0 - rd), Moves.BODY); p.mix(C.pack, _pack_u, pk * legs, Moves.LEGS)
 	var mg := _w("mug", mug > 0.0, 0.3, dt)
 	if mg > 0.0:
 		_sip = fposmod(_sip + dt, 4.2); if _sip < dt and mug > 1.0: G.sfx.play("sip", position, -8.0 if self is Player else -16.0)
@@ -423,6 +452,7 @@ func _animate(dt: float) -> void:
 		_breath = randf_range(2.2, 3.4) / (1.0 + sp * 0.35)
 		if G.cam and G.eye_far(position) < 16.0 and mode != "angel":
 			var m := head.global_position + Basis(Vector3.UP, yaw + _look.y) * Vector3(0, -0.06, -0.3)
-			for i in 2: G.fx.emit(Fx.SMOKE, m, Basis(Vector3.UP, yaw + _look.y) * Vector3(0, 0.12, -0.45) + vel * 0.6, 1.1, 0.10, -0.1, 1.5, 0.28, Color(1, 1, 1, 0.34))
+			var tint := G.goods.breath_of(self); var thick := 0.34 if tint == Color.WHITE else 0.75
+			for i in 2: G.fx.emit(Fx.SMOKE, m, Basis(Vector3.UP, yaw + _look.y) * Vector3(0, 0.12, -0.45) + vel * 0.6, 1.1, 0.10, -0.1, 1.5, 0.28, Color(tint, thick))
 	if warm > 0.0 and randf() < dt * 1.6: G.fx.emit(Fx.SPARK, chest() + Fx.rnd(0.35), Vector3(0, 0.5, 0), 0.9, 0.06, 0.0, 0.5, 0.0, Color(1, 0.72, 0.35))
 	if mug > 0.0 and randf() < dt * 5.0: G.fx.emit(Fx.SMOKE, mug_mi.global_position + Vector3.UP * 0.1, Vector3(0, 0.4, 0), 1.2, 0.07, -0.05, 0.6, 0.16, Color(1, 1, 1, 0.4))

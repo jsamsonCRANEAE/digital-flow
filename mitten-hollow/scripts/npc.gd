@@ -39,7 +39,8 @@ func think(dt: float) -> void:
 		"practice":
 			if _go(goal, 0.6):
 				face = G.yaw_of(G.world.bell.position - position); look_at_p = G.world.bell.position
-				if charge < 0.0: if randf() < dt * 0.45: charge = 0.0
+				if charge < 0.0:
+					if randf() < dt * 0.45: charge = 0.0
 				else:
 					charge = minf(1.0, charge + dt / 0.9)
 					if charge >= 1.0: fr.lob(self, Vector3.ZERO if fr.finished(kname) and randf() < 0.35 else Vector3([-0.8, 0.8].pick_random(), randf_range(0.7, 1.4) * [-1, 1].pick_random(), randf_range(-1.2, 1.2)))

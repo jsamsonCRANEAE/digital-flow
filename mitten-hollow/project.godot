@@ -4,7 +4,7 @@ config_version=5
 
 config/name="Mitten Hollow"
 config/description="A cozy little voxel game about snow, snowballs and hot cocoa, lit by traced rays."
-config/version="3.4"
+config/version="3.5"
 run/main_scene="res://main.tscn"
 run/max_fps=240
 config/features=PackedStringArray("4.6", "Forward Plus")
@@ -77,6 +77,10 @@ g_ambient={
 "value": Color(0.66, 0.74, 0.9, 1)
 }
 g_night={
+"type": "float",
+"value": 0.0
+}
+g_salt={
 "type": "float",
 "value": 0.0
 }

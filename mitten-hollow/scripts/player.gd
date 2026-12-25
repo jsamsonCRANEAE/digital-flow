@@ -4,6 +4,7 @@ extends Kid
 
 enum {LOST = -3, ANY, KEYS}       # `dev`: a controller's number, or one of these. ANY = you play alone and everything in reach is yours; LOST = a controller fell asleep
 var dev := ANY; var brand := 0; var title := ""; var guid := ""; var seat := 0      # which place at the table, 0 to 3
+var peg := 0; var nap := 0.0      # whose clothes these are: 0 lives here, 1 to 3 are guests. And how long a controller that went quiet may still come back
 var outfit := [0, 0, 0, 0]; var bonks := 0; var streak := 0; var cool := 0.0
 ## The name of one of your own buttons. Alone that is the plain action; together everyone has a set, "throw@2".
 func act(a: String) -> String: return a if dev == ANY else a + "@" + str(seat)
@@ -19,6 +20,7 @@ func sit_down(at_: int) -> void: seat = at_; for m: VisualInstance3D in [dots, l
 
 var cam_yaw := 0.6; var cam_pitch := -0.16; var cam: Camera3D
 var dist := 4.2; var shake := 0.0; var sled: Sled; var dots: MultiMeshInstance3D; var land: MeshInstance3D
+var kit := {"breath": "", "ball": "", "carry": ""}      # sweets, snow and things on a string: see goods.gd
 var roll: Dictionary = {}; var cozy := 0.0; var idle := 0.0; var skated := 0.0
 var _focus := Vector3.ZERO; var _fov := 58.0; var _hold := 0.0; var _want_throw := false; var _side := 0.5; var _swing := 0.0; var _swing_to := 0.0
 
@@ -50,7 +52,7 @@ func control(dt: float) -> void:
 	if hit("dash"): _dash = not _dash
 	_ducked = _ducked and on("crouch")
 	crouch = on("crouch") and not _ducked and mode == "free"; if mv.length() < 0.3 or crouch: _dash = false
-	run = (_dash or on("run")) and mode == "free"
+	run = (_dash or on("run")) and mode in ["free", "ride"]
 	face = NAN; look_at_p = G.friends.who.position + Vector3.UP * G.friends.who.size if G.friends.who and G.friends.talker == self else Vector3.INF
 	if mv.length() > 0.1 or charge >= 0.0: idle = 0.0
 	if mode == "sit":
@@ -67,8 +69,8 @@ func control(dt: float) -> void:
 		if tap("roll") or tap("interact"): G.builds.set_down(self)
 		return
 	if G.fight.state == "count" and in_fight: wish = Vector3.ZERO
-	if can_act() and grounded and not in_fight and not (G.friends.asking and G.friends.talker == self) and tap("roll"): G.builds.start_roll(self)
-	if hit("wall") and can_act() and grounded: G.builds.place_wall(self)
+	if can_act() and mode == "free" and grounded and not in_fight and not (G.friends.asking and G.friends.talker == self) and tap("roll"): G.builds.start_roll(self)
+	if hit("wall") and can_act() and mode == "free" and grounded: G.builds.place_wall(self)
 	if hit("angel") and not in_fight: lie_down()
 	if on("pack"): start_pack()
 	# hold to wind up, let go to throw. An empty mitten scoops one up first, so a click always does something.
@@ -161,7 +163,7 @@ func clear_view(y: float, pitch: float) -> bool:
 func _camera(dt: float) -> void:
 	var seated := mode == "sit"
 	if _swing > 0.0: _swing -= dt; cam_yaw = G.damp_ang(cam_yaw, _swing_to, _swing_k, dt); cam_pitch = G.damp(cam_pitch, clampf(cam_pitch, -0.30, -0.06) if is_nan(_swing_p) else _swing_p, _swing_k, dt)
-	var want := 4.1 if mode != "sled" else 5.2
+	var want: float = {"sled": 5.2, "ride": 5.0}.get(mode, 4.1)
 	if charge >= 0.0: want = 2.9
 	elif mode == "roll": want = 4.7
 	elif seated: want = 5.0 if lap == 0 else 2.9
@@ -171,7 +173,8 @@ func _camera(dt: float) -> void:
 	if seated or mode == "sled": eye_h = 1.0 if lap == 0 else 0.86
 	if want == 2.9 and mode == "free" and charge < 0.0: eye_h = 0.72      # down where the cat is
 	if mode == "angel": eye_h = 0.5; want = 3.6
-	_side = G.damp(_side, 0.62 if charge >= 0.0 else (0.0 if seated or mode in ["sled", "angel"] else 0.38), 7.0, dt)
+	if mode == "ride": eye_h = 1.12
+	_side = G.damp(_side, 0.62 if charge >= 0.0 else (0.0 if seated or mode in ["sled", "angel"] else (0.38 if mode != "ride" else 0.85)), 7.0, dt)
 	if seated and idle > 5.0 and lap == 0: cam_yaw += dt * 0.05; cam_pitch = G.damp(cam_pitch, -0.14, 0.4, dt)
 	if mode == "angel": cam_pitch = G.damp(cam_pitch, -1.0, 2.0, dt)
 	var b := Basis(Vector3.UP, cam_yaw) * Basis(Vector3.RIGHT, cam_pitch)
@@ -189,7 +192,7 @@ func _camera(dt: float) -> void:
 	cam.global_position = cp + b * Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * shake * 0.12
 	cam.basis = b
 	var sp := vel.length()
-	_fov = G.damp(_fov, 58.0 + (6.0 if run and sp > 4 else 0.0) + (clampf(sp * 1.1, 0, 16) if mode == "sled" else 0.0) - (7.0 if charge >= 0.0 else 0.0) - (6.0 if seated else 0.0), 5.0, dt)
+	_fov = G.damp(_fov, 58.0 + (6.0 if run and sp > 4 else 0.0) + (clampf(sp * 1.1, 0, 16) if mode == "sled" else 0.0) + (clampf(sp * 0.9 - 4.0, 0, 6) if mode == "ride" else 0.0) - (7.0 if charge >= 0.0 else 0.0) - (6.0 if seated else 0.0), 5.0, dt)
 	cam.fov = _fov
 
 func _cam_hit(p: Vector3) -> bool:

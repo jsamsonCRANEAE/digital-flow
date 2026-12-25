@@ -3,7 +3,8 @@
 A cozy snow-day game for Windows. Pack snowballs, start fights with your friends, build snowmen,
 sled down Big Hill, skate the pond, sit by the fire with cocoa, and pet Biscuit the dog,
 who follows you everywhere and digs for every snowball you throw. There is a cat, too. It does not follow anybody.
-Play alone, or up to four of you on one screen.
+Behind the pines is a street of twelve little shops, in a round stable at the end of it somebody with a horn is waiting for an apple,
+and now and then a red hat looks round a corner. Play alone, or up to four of you on one screen.
 
 The whole hollow is made of small voxels and lit by rays traced through them: sun shadows, light bouncing off
 coats and cabins, lamplight, sunbeams and reflections in the ice. Shade is drawn in pixel ink: light hatching on quiet
@@ -49,18 +50,26 @@ Press F3 to see frames a second.
 
 Everybody plays on the same screen, each with their own controller and their own view.
 
-1. Connect the controllers (see below). Choose **Play together** on the title screen or in the pause menu.
-2. Press **A** (Cross on PlayStation) on each controller. Every press seats one child. One of you can use the keyboard and mouse: press Space.
-3. Dress: left and right change the coat, up and down the hat, X (Square) the scarf, Y (Triangle) hair and skin. You are called after your coat, and no two coats are ever the same.
-4. Press **Menu** (Options) to go outside.
+**Just join in.** While somebody is playing, press any button on another controller. That logs you in: the screen splits, and you stand outside the cabin
+in clothes of your own. **Done?** Switch your controller off. About four seconds after Windows notices, you are logged off and the others get your share of the screen.
+Nobody has to stop for either. With a controller on a cable, unplug it, or choose **Log off** in the pause menu.
+
+- A controller that is only connected does nothing until somebody presses a button on it, so one lying on the sofa does not take up a view.
+- Playing alone, whatever you pick up is yours: put the keyboard down, take the controller, and it is still you. Another controller logs in once yours is in use.
+- Come back the same day and you find your own clothes on the peg, also after a flat battery.
+- If the last controller of all goes quiet, the game waits.
+
+**Or start together.** Choose **Play together** on the title screen or in the pause menu to pick your clothes first:
+
+1. Press **A** (Cross on PlayStation) on each controller. Every press seats one child. One of you can use the keyboard and mouse: press Space.
+2. Dress: left and right change the coat, up and down the hat, X (Square) the scarf, Y (Triangle) hair and skin. You are called after your coat, and no two coats are ever the same.
+3. Press **Menu** (Options) to go outside.
 
 Two of you play side by side or one above the other (LB or RB on the Play together page changes it), three or four in quarters. With three, the
 empty quarter holds the list.
 
 - **It is one hollow.** One list, one day, one cat. When somebody goes to bed, everybody does.
 - **Snowball fights** can be all of you on one team, or against each other. Your friends fill the teams up, and pairs change from fight to fight.
-- **Come and go.** While you play, Menu on a new controller joins in; on the Play together page, B leaves. If a controller falls asleep the game waits, and any
-  button on another one takes that place.
 - Everyone's clothes are kept for next time. Playing alone is just as it was.
 
 Each view is a drawing of its own: two views are about one and a half times the work of one, four about four times (measured without a graphics card, so yours
@@ -95,6 +104,28 @@ Switch off any you don't like. The last two change the whole picture, so they co
 
 Good places to look: the pond from close by (stones, sleepy fish, and your friends upside down), banners and pines against a low sun,
 the brass bell, and the mist before sunrise.
+
+### Lantern Lane
+
+Twelve small shops in a street behind the pines, a short walk east of the green: a bakery, hats, coats, sweets, coloured snowballs, things for the animals, sled paint, music boxes,
+toys, things for the house, a flower cart and a book cart. Every shop has a keeper, and none of them is a person.
+
+- **Pine cones are the money.** Ten lie under the pines each morning, and nearly everything you like doing in the snow is worth a few.
+- **What you buy, you keep,** apart from what you eat and four small things that are meant to be used up: a sky lantern, fire salts, petals, and a flower for a friend. Clothes go to the wardrobe, decorations go up in the hollow, and **Your things** in the pause menu switches them on and off.
+- **Nothing is ever sold out,** no price goes up, and nothing is for today only. Everything can be earned by playing. There is no real money in this game.
+- In a group you share one purse.
+
+### The unicorn
+
+It lives in the round stable at the end of the lane. Hold out a star apple (E, or X on an Xbox controller). It comes home with you after that, follows whoever it likes, and waits outside your door in the morning.
+
+- **A name:** your friends have five ideas, and there are three more. You can change it on the Friends page.
+- **At its nose** you pet it, **at its side** you climb on. Run gallops, hop leaps, and you can throw snowballs from up there. E lets you down.
+- One at a time. It does not go to snowball fights.
+
+### Somebody else
+
+You did not see anybody. There was no red hat behind the bakery, and nobody put a finger to his lips. The parcel was there before.
 
 ### The cat
 
@@ -138,7 +169,7 @@ code in this folder; the only outside assets are two fonts, Jersey 15 and Pixeli
 ```sh
 godot --headless --path . --import
 godot --headless --path . --export-release Windows build/MittenHollow.exe   # needs the 4.6.3 export templates
-GODOT=/path/to/godot tools/test.sh                                          # logic checks, about a minute
+GODOT=/path/to/godot tools/test.sh                                          # logic checks, a few minutes
 GODOT=/path/to/godot tools/bake.sh                                          # after changing the world: re-bake voxels and ray grid (numpy scipy)
 python3 blender/build.py                                                    # after changing a movement: rebuild baked/moves.json (Blender's bpy 5.3.1)
 python3 tools/make_audio.py                                                 # re-synthesise the sounds (numpy scipy soundfile)
@@ -149,13 +180,17 @@ python3 tools/make_audio.py                                                 # re
 | `scripts/main.gd` | Start-up, the day's list, prompts, saving, input map |
 | `scripts/world.gd` | Terrain, village, trees, day and night, collisions |
 | `scripts/kid.gd`, `player.gd`, `npc.gd`, `dog.gd` | Characters, camera, friends and rivals |
+| `scripts/lane.gd`, `keeper.gd` | Lantern Lane: twelve shops, the stable, and the animals behind the counters |
+| `scripts/goods.gd`, `shelf.gd` | What the shops sell, the purse, what everything does, and the pages for it |
+| `scripts/unicorn.gd` | The unicorn: following, riding, its name |
+| `scripts/santa.gd` | Somebody else: where he hides, and what he leaves |
 | `scripts/cat.gd` | The cat: where it sits, when it comes over, what it is called |
 | `blender/` + `scripts/moves.gd` | Every movement, key-framed in Blender, and the player that blends them |
 | `scripts/ink.gd` + `shaders/rt.gdshaderinc`, `hull.gdshader` | Pixel hatching, outlines, impact stars, speed lines |
 | `scripts/days.gd` | A new day: weather, short list, surprises, diary |
 | `scripts/friends.gd` | Talking, the five stories, and what they say about yesterday |
 | `scripts/pad.gd` | Controllers: button names, rumble, reconnecting |
-| `scripts/party.gd` | Who is playing: joining, leaving, clothes, and a set of buttons for each controller |
+| `scripts/party.gd` | Who is playing: logging in and off, clothes, and a set of buttons for each controller |
 | `scripts/split.gd`, `scripts/pane.gd` | The split screen: a view, a lens and a small display for each player |
 | `scripts/balls.gd`, `fight.gd`, `builds.gd`, `sled.gd` | Snowballs, match rules, snowmen and walls, sledding |
 | `scripts/vox.gd` | Turns smooth shapes into voxel meshes |

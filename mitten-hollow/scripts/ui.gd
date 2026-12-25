@@ -65,6 +65,7 @@ func setup() -> void:
 	_ask = make_prompt(); prompt = _ask[0]; prompt_k = _ask[1]; prompt_l = _ask[2]; prompt_2 = _ask[3]; prompt_k2 = _ask[4]; prompt_l2 = _ask[5]
 	_dock(prompt, Control.PRESET_CENTER_BOTTOM, Vector2(0, -74)); prompt.visible = false
 	toast_p = panel(Color(INK, 0.86), 20, 10); toast_l = label("", 21, Color.WHITE, 500); toast_p.add_child(toast_l); _dock(toast_p, Control.PRESET_CENTER_BOTTOM, Vector2(0, -136)); toast_p.modulate.a = 0.0
+	cone_p = panel(Color(PAPER, 0.93), 16, 9); cone_p.set_anchors_preset(Control.PRESET_TOP_RIGHT); cone_p.grow_horizontal = Control.GROW_DIRECTION_BEGIN; hud.add_child(cone_p); cone_p.modulate.a = 0.0
 	list_p = panel(Color(PAPER, 0.93), 18, 13); list_box = VBoxContainer.new(); list_box.add_theme_constant_override("separation", 3); list_p.add_child(list_box); list_p.position = Vector2(22, 20); hud.add_child(list_p)
 	hint = label("", 15, Color(1, 1, 1, 0.92), 500); hint.add_theme_color_override("font_outline_color", Color(INK, 0.55)); hint.add_theme_constant_override("outline_size", 5); hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); hint.grow_vertical = Control.GROW_DIRECTION_BEGIN; hint.position = Vector2(24, -20); hud.add_child(hint); hint.offset_left = 24; hint.offset_bottom = -18; hint.offset_top = -18
 	# scoreboard
@@ -127,6 +128,14 @@ func big(t: String) -> void:
 	big_l.text = t; big_l.modulate.a = 1.0; big_l.pivot_offset = big_l.get_minimum_size() / 2; big_l.scale = Vector2.ONE * 1.5
 	var tw := create_tween(); tw.tween_property(big_l, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); tw.tween_property(big_l, "modulate:a", 0.0, 0.35).set_delay(0.3)
 func banner(a: String, b: String, d := 6.0) -> void: ban_a.text = a; ban_b.text = b; _ban = d; ban.visible = true; ban.modulate.a = 0.0; redock(ban)
+var cone_p: PanelContainer; var _cone := 0.0; var _cones := -1
+## The purse shows itself when something goes in or out, and as long as you are where the shops are.
+func purse(_n := 0) -> void: _cone = 3.5
+func _purse(dt: float) -> void:
+	_cone -= dt; var on := _cone > 0.0 or G.players.any(func(p: Player) -> bool: return Lane.inside(p.position, 1.5)); cone_p.modulate.a = move_toward(cone_p.modulate.a, 1.0 if on and G.fight.state == "off" else 0.0, dt * 4.0); cone_p.visible = cone_p.modulate.a > 0.0
+	if _cones != G.goods.cones: _cones = G.goods.cones; for c in cone_p.get_children(): cone_p.remove_child(c); c.queue_free()
+	if cone_p.get_child_count() == 0: cone_p.add_child(Shelf.purse()); cone_p.offset_right = -22; cone_p.offset_left = -22
+	cone_p.offset_top = 104 if G.cfg.fps else 20; cone_p.offset_bottom = cone_p.offset_top
 func fight_hud(on: bool) -> void: score_p.visible = on; s_l.text = "0"; s_r.text = "0"
 func pop_score(t: int) -> void:
 	var l := s_l if t == 0 else s_r; l.text = str(G.fight.score[t]); l.pivot_offset = l.size / 2; l.scale = Vector2.ONE * 1.6; create_tween().tween_property(l, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -178,17 +187,19 @@ static func fold(t: String, w := 42) -> String:
 		if row != "" and row.length() + q.length() * 0.5 > goal and n > 1: o += row + "\n"; row = q; n -= 1
 		else: row = q if row == "" else row + " " + q
 	return o + row
-func say(k: Kid, t: String, d: float) -> void:
+func say(k: Node3D, t: String, d: float) -> void:
 	if bubbles.has(k): bubbles[k].p.queue_free()
 	var p := bubble(k, t); hud.add_child(p); hud.move_child(p, 0); bubbles[k] = {"p": p, "t": d, "d": d, "s": t}
-func bubble(k: Kid, t: String) -> PanelContainer:
+func bubble(k: Node3D, t: String) -> PanelContainer:
 	var p := panel(PAPER, 16, 9); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", -3); v.add_child(label(k.kname, 13, (k.look.coat as Color).darkened(0.2), 700)); v.add_child(label(fold(t), 17, INK, 500)); p.add_child(v)
 	p.draw.connect(func() -> void: var c := Vector2(p.size.x / 2, p.size.y); for i in 3: p.draw_rect(Rect2(c + Vector2(-10 + i * 4, i * 4), Vector2(20 - i * 8, 4)), PAPER))
 	return p
-func place_bubble(k: Kid, p: Control, b: Dictionary, eye: Camera3D, zoom: Vector2, area: Vector2) -> void:
-	var w := k.head.get_global_transform_interpolated().origin + Vector3.UP * 0.62; var d := eye.global_position.distance_to(w)
+func place_bubble(k: Node3D, p: Control, b: Dictionary, eye: Camera3D, zoom: Vector2, area: Vector2) -> void:
+	var w: Vector3 = k.head.get_global_transform_interpolated().origin + Vector3.UP * 0.62; var d := eye.global_position.distance_to(w)
 	p.visible = not eye.is_position_behind(w) and d < 18.0
 	if p.visible: p.position = (eye.unproject_position(w) * zoom - Vector2(p.size.x / 2, p.size.y)).clamp(Vector2(12, 12), area - p.size - Vector2(12, 60)); p.modulate.a = clampf(minf((b.d - b.t) * 6.0, b.t * 3.0), 0, 1) * clampf((18.0 - d) / 4.0, 0, 1)
+	if p.visible and not G.split.on and cone_p.visible and Rect2(p.position, p.size).intersects(Rect2(cone_p.position, cone_p.size).grow(6)): p.position.y = cone_p.position.y + cone_p.size.y + 10.0      # not on top of the purse
+	if p.visible and not G.split.on and list_p.visible and list_open and Rect2(p.position, p.size).intersects(Rect2(list_p.position, list_p.size)): p.position.x = list_p.position.x + list_p.size.x + 10.0      # nor behind the list
 
 var _toast_low := true; var fps_l: Label; var _times := PackedFloat32Array(); var _fps_t := 0.0
 ## F3: frames a second, how long the graphics card works on one, and the slowest frame of the last second.
@@ -211,11 +222,11 @@ func _process(dt: float) -> void:
 	_last_ammo = G.player.ammo; _ammo_pop = maxf(0.0, _ammo_pop - dt * 4.0)
 	var solo := not G.split.on; dot.queue_redraw(); ammo.queue_redraw(); ammo.visible = solo and G.player.mode == "free"; dot.visible = ammo.visible; if not solo: prompt.visible = false
 	_wave += dt; place_signs(signs, hud, playing and solo and G.fight.state == "off", G.cam, Vector2.ONE, bubbles.values().map(func(q: Dictionary) -> Control: return q.p))
-	hint.visible = solo and G.cfg.get("hints", true); _pin_list(solo)
+	hint.visible = solo and G.cfg.get("hints", true); _pin_list(solo); if G.goods: _purse(dt)
 	if solo != _toast_low: _toast_low = solo; redock(toast_p)
 	if not solo: toast_p.position.y = roundf(hud.size.y - 212.0 if G.players.size() == 2 and not G.cfg.stacked else (hud.size.y - toast_p.size.y) / 2.0)      # news for everybody sits where the views meet
 	if G.fight.state != "off": var s := ceili(G.fight.time); s_t.text = "%d:%02d" % [s / 60, s % 60]
-	for k: Kid in bubbles.keys():
+	for k: Node3D in bubbles.keys():
 		var b: Dictionary = bubbles[k]; b.t -= dt; var p: PanelContainer = b.p
 		if b.t <= 0.0: p.queue_free(); bubbles.erase(k); continue
 		if solo: place_bubble(k, p, b, G.cam, Vector2.ONE, hud.size)
@@ -283,8 +294,9 @@ func show_pause(note := "") -> void:
 	var v := _open("pause", Control.PRESET_CENTER, Vector2.ZERO, 330); var t := label("Catching your breath", 30, INK, 700); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
 	if note != "": var l := label(note, 17, INK, 500); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
 	var b := button("Back to the snow", G.main.resume, true); v.add_child(b)
+	if G.party.together(): var p := G.party.asked(); v.add_child(button("Log off %s" % p.kname, func() -> void: G.party.leave(p); G.main.resume()))
 	if G.fight.state != "off": v.add_child(button("Leave the fight", func() -> void: G.fight.leave(); G.main.resume()))
-	v.add_child(button("Diary", func() -> void: show_diary(show_pause))); v.add_child(button("Play together", func() -> void: show_together(show_pause))); v.add_child(button("Controls", func() -> void: show_controls(show_pause))); v.add_child(button("Settings", func() -> void: show_settings(show_pause)))
+	v.add_child(button("Diary", func() -> void: show_diary(show_pause))); v.add_child(button("Your things", func() -> void: Shelf.who = G.party.asked(); Shelf.things(show_pause))); v.add_child(button("Play together", func() -> void: show_together(show_pause))); v.add_child(button("Controls", func() -> void: show_controls(show_pause))); v.add_child(button("Settings", func() -> void: show_settings(show_pause)))
 	v.add_child(button("Title screen", G.main.to_title)); v.add_child(button("Quit", G.main.quit)); _focus(b)
 
 func show_fight(back: Callable) -> void:
@@ -347,7 +359,7 @@ func _slider(key: String, lo: float, hi: float) -> HSlider:
 func _cycle(key: String, names: Array, after := Callable()) -> Button:
 	var b: Button; var cur := func() -> int: return int(G.cfg[key])
 	b = button(names[cur.call()], Callable(), false, 18); b.set_meta("key", key)      # a function only knows what a variable held when it was written down, so the button has to exist first
-	b.pressed.connect(func() -> void: G.cfg[key] = (cur.call() + 1) % names.size() if not G.cfg[key] is bool else not G.cfg[key]; b.text = names[cur.call()]; G.main.save_cfg(); if after.is_valid(): after.call()); return b
+	b.pressed.connect(func() -> void: G.cfg[key] = G.goods.next(key, cur.call(), 1) if key == "hat" else ((cur.call() + 1) % names.size() if not G.cfg[key] is bool else not G.cfg[key]); b.text = names[cur.call()]; G.main.save_cfg(); if after.is_valid(): after.call()); return b
 func show_settings(back: Callable) -> void:
 	var w := _open("settings", Control.PRESET_CENTER, Vector2.ZERO, 980); w.add_theme_constant_override("separation", 12); w.add_child(label("Settings", 30, INK, 700)); var ms := _slider("music", 0, 1)
 	var cols := HBoxContainer.new(); cols.add_theme_constant_override("separation", 44); w.add_child(cols); var v: VBoxContainer; var side: Array[VBoxContainer] = []
@@ -392,8 +404,9 @@ func show_wardrobe(at := "") -> void:
 	var v := _open("wardrobe", Control.PRESET_CENTER_LEFT, Vector2(70, 0), 380); G.main.wardrobe(true)
 	var here: Button; var p := panel(Color("fdf1dd"), 28, 24); p.mouse_filter = Control.MOUSE_FILTER_STOP; v.add_child(p); var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 10); p.add_child(c); c.add_child(label("Bundle up", 32, INK, 700))
 	for q: Array in [["Coat", "coat", G.COATS], ["Scarf", "scarf", G.SCARVES]]:
-		c.add_child(label(q[0], 18, MUTE.darkened(0.15), 600)); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 7); c.add_child(h)
+		c.add_child(label(q[0], 18, MUTE.darkened(0.15), 600)); var h := GridContainer.new(); h.columns = 8; h.add_theme_constant_override("h_separation", 7); h.add_theme_constant_override("v_separation", 7); c.add_child(h)
 		for i in q[2].size():
+			if not G.goods.wearable(q[1], i): continue
 			var b := Button.new(); b.custom_minimum_size = Vector2(38, 38); var col: Color = q[2][i]; var key: String = q[1]
 			for s in ["normal", "hover", "pressed"]:
 				b.add_theme_stylebox_override(s, sb(col, 14, 4, 3, INK if G.cfg[key] == i else (Color.WHITE if s == "hover" else Color(0, 0, 0, 0))))
@@ -430,7 +443,7 @@ func _card(p: Player, next: bool) -> Control:
 		return c
 	var pic := Control.new(); pic.custom_minimum_size = Vector2(0, 128); pic.draw.connect(func() -> void: portrait(pic, p.outfit, Vector2(roundf(pic.size.x / 2) - 42, 2), 6.0)); v.add_child(pic)
 	var name_ := G.NAMES[p.outfit[0]] as String; mid.call(label(name_, 25, p.paint().darkened(0.25 if p.paint().get_luminance() > 0.4 else 0.0), 700))
-	var lost := p.dev == Player.LOST; mid.call(label("Asleep. Press A on\nanother controller." if lost else p.title.substr(0, 26), 14, ROSE if lost else MUTE.darkened(0.15), 500)); if lost: return c
+	var lost := p.dev == Player.LOST; mid.call(label("Switched off." if lost else p.title.substr(0, 26), 14, ROSE if lost else MUTE.darkened(0.15), 500)); if lost: return c
 	var k: Dictionary = Pad.NAMES[p.brand]; var keys := p.dev == Player.KEYS; var grid := GridContainer.new(); grid.columns = 2; grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; grid.add_theme_constant_override("h_separation", 16); grid.add_theme_constant_override("v_separation", -3); v.add_child(grid)
 	for q: Array in [["left, right", "coat"], ["up, down", "hat"], ["E" if keys else k.x, "scarf"], ["F" if keys else k.y, "hair, skin"], ["Backspace" if keys else (k.a if p.brand == Pad.NINTENDO else k.b), "leave" if G.party.together() else "go back"]]:
 		grid.add_child(label(q[0], 15, ROSE, 500)); grid.add_child(label(q[1], 15, INK, 500))
@@ -449,6 +462,13 @@ static func portrait(ci: CanvasItem, o: Array, at: Vector2, u: float) -> void:
 		1: r.call(3, 2, 8, 2, hat); r.call(2, 1, 2, 2, hat); r.call(10, 1, 2, 2, hat); r.call(2, 3, 10, 1, hat.darkened(0.1))
 		2: r.call(3, 1, 8, 3, hat); r.call(1, 3, 2, 6, hat.darkened(0.1)); r.call(11, 3, 2, 6, hat.darkened(0.1)); r.call(3, 3, 8, 1, trim)
 		3: r.call(3, 3, 8, 1, trim); r.call(4, 2, 6, 1, hat); r.call(5, 1, 5, 1, hat); r.call(7, 0, 4, 1, hat); r.call(11, 0, 1, 1, trim)
+		5: r.call(3, 2, 8, 2, hair); r.call(2, 3, 10, 1, hat); for x: int in [3, 10]: r.call(x, -1, 1, 3, Color("9a6a45")); r.call(x + (-2 if x < 7 else 1), -2, 2, 1, Color("9a6a45")); r.call(x + (-2 if x < 7 else 2), -4, 1, 2, Color("9a6a45"))
+		6: r.call(3, 2, 8, 2, hair); r.call(2, 3, 10, 1, hat); r.call(4, -4, 2, 6, trim); r.call(4, -3, 1, 4, Color("f2a7b4")); r.call(8, -1, 2, 3, trim); r.call(9, -2, 4, 2, trim)
+		7: r.call(1, 2, 12, 1, dark); r.call(3, -3, 8, 5, dark); r.call(3, 1, 8, 1, hat); r.call(3, 3, 8, 1, hair)
+		8: r.call(3, 2, 8, 2, hair); r.call(3, 1, 8, 2, Color("f0c050")); for x: int in [3, 6, 8, 10]: r.call(x, -1, 1, 2, Color("ffe9a0"))
+		9: r.call(3, 1, 8, 3, hair); r.call(2, 2, 10, 1, Color("5d9a5a")); for x: int in [2, 5, 8, 11]: r.call(x, 1, 2 if x < 11 else 1, 2, [Color("ff9ec2"), Color("ffffff"), Color("ffd257"), Color("c9a3f0")][x / 3])
+		10: r.call(0, 2, 14, 1, Color("4b3f94")); r.call(3, 1, 8, 1, Color("f0c050")); r.call(4, -1, 6, 2, Color("4b3f94")); r.call(5, -3, 4, 2, Color("4b3f94")); r.call(7, -4, 4, 1, Color("4b3f94")); r.call(6, -1, 1, 1, Color("ffe9a0")); r.call(3, 3, 8, 1, hair)
+		11: r.call(2, 3, 10, 1, Color.WHITE); r.call(3, 1, 8, 2, Color("cf3a36")); r.call(5, 0, 7, 1, Color("cf3a36")); r.call(11, 1, 1, 1, Color("cf3a36")); r.call(11, 2, 2, 2, Color.WHITE)
 		_: r.call(3, 2, 8, 2, hair); r.call(2, 3, 1, 2, hat); r.call(11, 3, 1, 2, hat); r.call(3, 1, 8, 1, hat); r.call(1, 5, 2, 3, hat); r.call(11, 5, 2, 3, hat)
 	r.call(4, 18, 2, 1, Color("45507a")); r.call(8, 18, 2, 1, Color("45507a")); r.call(3, 19, 3, 1, Color("6b4a3a")); r.call(8, 19, 3, 1, Color("6b4a3a"))
 	r.call(3, 11, 8, 2, coat); r.call(2, 13, 10, 4, coat); r.call(1, 12, 1, 4, coat.darkened(0.12)); r.call(12, 12, 1, 4, coat.darkened(0.12)); r.call(1, 16, 1, 1, scarf.darkened(0.06)); r.call(12, 16, 1, 1, scarf.darkened(0.06)); r.call(2, 17, 10, 1, trim)
@@ -464,13 +484,17 @@ func show_friends(back: Callable) -> void:
 	if G.cat.met: # and somebody else who lives here
 		var c := VBoxContainer.new(); c.add_theme_constant_override("separation", -2); v.add_child(c); c.add_child(label(Friends._cap(G.cat.called()), 20, Cat.FUR, 700)); c.add_child(label(G.cat.note(), 18, INK, 500))
 	if G.cat.trust > 1: v.add_child(button("Name the cat" if G.cat.title == "" else "Another name for %s" % G.cat.title, func() -> void: show_names(func() -> void: show_friends(back)), false, 18))
+	if G.uni.met:
+		var c := VBoxContainer.new(); c.add_theme_constant_override("separation", -2); v.add_child(c); c.add_child(label(Friends._cap(G.uni.called()), 20, Color("9a6fd0"), 700)); c.add_child(label(G.uni.note(), 18, INK, 500))
+		v.add_child(button("Name the unicorn" if G.uni.title == "" else "Another name for %s" % G.uni.title, func() -> void: show_names(func() -> void: show_friends(back), true), false, 18))
 	var b := button("Back", back, true); v.add_child(b); _back = back; _focus(b)
 ## Everybody has a name for the cat. You decide.
-func show_names(back: Callable) -> void:
-	var v := _open("names", Control.PRESET_CENTER, Vector2.ZERO, 460); v.add_child(label("What is the cat called?", 30, ROSE, 700)); var first: Button; var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 12); g.add_theme_constant_override("v_separation", 10); v.add_child(g)
-	for n: String in Cat.CALLS.values() + Cat.OWN:
-		var by: Variant = Cat.CALLS.find_key(n); var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 0); c.size_flags_horizontal = Control.SIZE_EXPAND_FILL; g.add_child(c)
-		var b := button(n, func() -> void: G.cat.christen(n); back.call()); c.add_child(b); c.add_child(label("says %s" % by if by else "says nobody yet", 15, MUTE.darkened(0.1), 500)); if first == null: first = b
+func show_names(back: Callable, uni := false) -> void:
+	var v := _open("names", Control.PRESET_CENTER, Vector2.ZERO, 460); v.add_child(label("What is the cat called?" if not uni else "What is the unicorn called?", 30, ROSE, 700)); var first: Button; var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 12); g.add_theme_constant_override("v_separation", 10); v.add_child(g)
+	for n: String in (Cat.CALLS.values() + Cat.OWN if not uni else Unicorn.NAMES.map(func(q: Array) -> String: return q[0])):
+		var by: Variant = Cat.CALLS.find_key(n) if not uni else null; var say_: String = "says %s" % by if by else "says nobody yet"; if uni: for q: Array in Unicorn.NAMES: if q[0] == n: say_ = q[1]
+		var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 0); c.size_flags_horizontal = Control.SIZE_EXPAND_FILL; g.add_child(c)
+		var b := button(n, func() -> void: (G.uni.christen(n) if uni else G.cat.christen(n)); back.call()); c.add_child(b); c.add_child(label(say_, 15, MUTE.darkened(0.1), 500)); if first == null: first = b
 	var z := button("Let me think about it", back, true); v.add_child(z); _back = back; _focus(first)
 
 func back() -> void: if _menu_name not in ["", "title", "pause"] and _back.is_valid(): _back.call()

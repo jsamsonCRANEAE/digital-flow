@@ -14,7 +14,7 @@ $B reel.py OUT_DIR movie                  # joins the frames into reel.mp4 (ffmp
 
 | File | What |
 |---|---|
-| `clips_kid.py`, `clips_dog.py` | The animation itself: key poses per clip, with the notation explained at the top |
+| `clips_kid.py`, `clips_dog.py`, `clips_cat.py`, `clips_uni.py` | The animation itself: key poses per clip, with the notation explained at the top |
 | `core.py` | Turns keys into Blender F-curves (Bezier, cyclic for loops), solves the boots, samples |
 | `stage.py` | Puppets built from the game's own voxel meshes, snow and light |
 | `rig.json.gz`, `make_rig.py` | "You", Biscuit and the sled, packed from the game's `rig.json` export |

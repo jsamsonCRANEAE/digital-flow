@@ -26,7 +26,9 @@ static var players: Array[Player] = []     # everybody who plays, whoever lives 
 static var player: Player                  # the one this moment is about: see be()
 static var acting := false                 # are we in the middle of one player's turn? Then small messages are for them alone
 static var dog: Dog
-static var cat: Cat
+static var cat: Cat; static var santa: Santa
+static var goods: Goods
+static var uni: Unicorn
 static var kids: Array[Kid] = []
 static var cam: Camera3D
 static var noise_tex: Texture2D
@@ -39,15 +41,15 @@ static var cfg := {
 	"quality": 2, "blur": 1, "ink": 1, "words": 4095, "fps": false, "lens": true, "smooth": true, "difficulty": 1, "time": 0, "coat": 0, "scarf": 0, "hat": 0, "face": 0,
 	"guests": [[3, 4, 1, 1], [1, 2, 4, 2], [5, 6, 3, 3]], "rivals": false, "stacked": false,      # what friends wore last time (coat, scarf, hat, face); one team or two; two views side by side or stacked
 }
-const COATS := [Color("c8433f"), Color("e2a13a"), Color("3f7f6b"), Color("4a6fb5"), Color("8a5aa8"), Color("e58ca0"), Color("6b4a3a"), Color("ece2cf")]
-const SCARVES := [Color("f3dfb2"), Color("d9534a"), Color("4fa08b"), Color("5f86d1"), Color("f0b040"), Color("a873c4"), Color("f2f2ef"), Color("35405e")]
-const HATS := ["Pom-pom beanie", "Bear ears", "Trapper hat", "Elf cap", "Ear muffs"]
+const COATS := [Color("c8433f"), Color("e2a13a"), Color("3f7f6b"), Color("4a6fb5"), Color("8a5aa8"), Color("e58ca0"), Color("6b4a3a"), Color("ece2cf"), Color("86d6b4"), Color("2e3563"), Color("f07d2e"), Color("b7a2e2")]      # the first eight have always been yours; the others hang in the shops, see goods.gd
+const SCARVES := [Color("f3dfb2"), Color("d9534a"), Color("4fa08b"), Color("5f86d1"), Color("f0b040"), Color("a873c4"), Color("f2f2ef"), Color("35405e"), Color("b9d94c"), Color("2fb0bd"), Color("ff7f6a"), Color("5d2c56")]
+const HATS := ["Pom-pom beanie", "Bear ears", "Trapper hat", "Elf cap", "Ear muffs", "Antlers", "Rabbit ears", "Top hat", "Star crown", "Flower wreath", "Wizard's hat", "Red felt hat"]
 const WARM := Color("d9534a")
 const COOL := Color("4a78c4")
 const SNOW := Color("e4eaf5")
 
 const FACES := [[1, "6b3f2a", 2], [3, "1f1a1c", 0], [0, "d8a95a", 1], [2, "2c211d", 3], [4, "a34a2f", 0], [1, "8d8792", 2], [3, "2c211d", 2], [2, "6b3f2a", 1]]      # skin, hair, how it is cut
-const NAMES := ["Red", "Honey", "Pine", "Blue", "Plum", "Rose", "Cocoa", "Cream"]      # what a coat makes you, when several play
+const NAMES := ["Red", "Honey", "Pine", "Blue", "Plum", "Rose", "Cocoa", "Cream", "Mint", "Midnight", "Tangerine", "Lilac"]      # what a coat makes you, when several play
 
 ## One to four can play. `player` and `cam` mean whoever is acting; the code that asks only ever has to think of one of them.
 static func be(p: Player) -> void: player = p; cam = p.cam; acting = true

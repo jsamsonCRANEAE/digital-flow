@@ -11,8 +11,6 @@ func _ready() -> void:
 	var m := G.lined(1.0); var tan := Color("d99a55"); var cream := Color("fbeed6"); var dk := Color("3a2a26")
 	body = Node3D.new(); add_child(body)
 	var b := MK.new().of(MK.FUR).ball(Vector3(0, 0.36, 0.02), Vector3(0.165, 0.165, 0.27), tan, 16).ball(Vector3(0, 0.33, -0.12), Vector3(0.15, 0.17, 0.15), cream, 14).ball(Vector3(0, 0.29, 0.04), Vector3(0.14, 0.12, 0.23), cream, 14).ball(Vector3(0, 0.37, 0.18), Vector3(0.155, 0.155, 0.14), tan, 14)
-	b.of(MK.KNIT).torus(Vector3(0, 0.44, -0.18), 0.125, 0.032, Color("d9534a"), 16, 7, 0, 0, Vector3(0.75, 0, 0)).of(MK.BRASS).ball(Vector3(0, 0.335, -0.285), Vector3(0.03, 0.03, 0.02), Color("f0c050"), 8)
-	b.of(MK.KNIT).box(Transform3D(Basis(Vector3.RIGHT, 0.3), Vector3(0, 0.36, -0.275)), Vector3(0.07, 0.05, 0.012), 0.01, Color("d9534a"))
 	body.add_child(b.cubes(0.025, m, true, true))
 	head = Node3D.new(); head.position = Vector3(0, 0.53, -0.24); body.add_child(head)
 	var h := MK.new().of(MK.FUR).ball(Vector3(0, 0.02, -0.02), Vector3(0.155, 0.142, 0.148), tan, 16).ball(Vector3(0, -0.035, -0.12), Vector3(0.088, 0.066, 0.095), cream, 12).ball(Vector3(0.075, -0.03, -0.075), Vector3(0.07, 0.07, 0.07), cream, 10).ball(Vector3(-0.075, -0.03, -0.075), Vector3(0.07, 0.07, 0.07), cream, 10)
@@ -27,12 +25,23 @@ func _ready() -> void:
 	tail.add_child(MK.new().of(MK.FUR).tube([Vector3(0, 0, 0), Vector3(0, 0.10, 0.045), Vector3(0, 0.185, 0.02), Vector3(0, 0.20, -0.055), Vector3(0, 0.15, -0.09)], 0.06, tan, 10, 0, 0, 0.035).ball(Vector3(0, 0.145, -0.09), Vector3.ONE * 0.045, cream, 8).cubes(0.025, m, true, true))
 	for p: Vector3 in [Vector3(-0.09, 0.27, -0.13), Vector3(0.09, 0.27, -0.13), Vector3(-0.09, 0.27, 0.17), Vector3(0.09, 0.27, 0.17)]:
 		var l := Node3D.new(); l.position = p; body.add_child(l); legs.append(l)
+		if legs.size() == 4: wear("", false)
 		l.add_child(MK.new().of(MK.FUR).cyl(Vector3(0, -0.23, 0), Vector3(0, 0.03, 0), 0.04, 0.062, tan, 9).ball(Vector3(0, -0.235, -0.015), Vector3(0.05, 0.038, 0.06), cream, 9).cubes(0.025, m, true, true))
+
+var _neck: MeshInstance3D; var _cap: MeshInstance3D; var _worn := "?"
+## His collar, or a bandana from the shop, and a hat if you bought him one.
+func wear(id: String, hat: bool) -> void:
+	if _worn == id + str(hat): return
+	_worn = id + str(hat); var m := G.lined(1.0); var c := Color("d9534a") if id == "" else Color(Goods.item(id)[5] as String); if _neck: _neck.queue_free()
+	var b := MK.new().of(MK.KNIT).torus(Vector3(0, 0.44, -0.18), 0.125, 0.032, c, 16, 7, 0, 0, Vector3(0.75, 0, 0)).of(MK.BRASS).ball(Vector3(0, 0.335, -0.285), Vector3(0.03, 0.03, 0.02), Color("f0c050"), 8).of(MK.KNIT).box(Transform3D(Basis(Vector3.RIGHT, 0.3), Vector3(0, 0.36, -0.275)), Vector3(0.07, 0.05, 0.012), 0.01, c)
+	if id != "": b.of(MK.CLOTH).cyl(Vector3(0, 0.40, -0.265), Vector3(0, 0.27, -0.300), 0.115, 0.02, c, 12).ball(Vector3(-0.045, 0.375, -0.375), Vector3.ONE * 0.016, Color("fff6e6"), 5).ball(Vector3(0.045, 0.365, -0.37), Vector3.ONE * 0.016, Color("fff6e6"), 5).ball(Vector3(0, 0.325, -0.37), Vector3.ONE * 0.016, Color("fff6e6"), 5)
+	_neck = b.cubes(0.025, m, true, true); body.add_child(_neck); if _cap: _cap.queue_free(); _cap = null
+	if hat: _cap = MK.new().of(MK.KNIT).lathe([Vector2(0.092, 0.10), Vector2(0.088, 0.155), Vector2(0.060, 0.20), Vector2(0.001, 0.215)], Transform3D(Basis(Vector3.BACK, 0.10), Vector3(0, 0.02, -0.02)), Color("d9534a"), 14).torus(Vector3(0.0, 0.128, -0.02), 0.090, 0.024, Color("fff6e6"), 16, 6).of(MK.FUR).ball(Vector3(-0.022, 0.250, -0.02), Vector3.ONE * 0.040, Color("fff6e6"), 8).cubes(0.022, m, true, true); head.add_child(_cap)
 
 var _best := INF; var _since := 0.0 # how close he has come to the ball, and how long ago that was
 var pal: Player                  # with several of you he keeps to one: the last who petted him or threw for him, or whoever is much closer
 func ball_landed(p: Vector3) -> void:
-	if mode in ["follow", "chase"] and pet <= 0.0 and not G.player.in_fight and position.distance_to(p) < 34.0 and Vector2(p.x - World.HOME.x, p.z - World.HOME.y).length() < World.REACH - 1.0:
+	if mode in ["follow", "chase"] and pet <= 0.0 and not G.player.in_fight and position.distance_to(p) < 34.0 and World.within(p.x, p.z) == Vector2(p.x, p.z):
 		pal = G.player; mode = "chase"; goal = p; t = 6.0; happy = 1.0; _best = INF; _since = 0.0
 
 func do_pet() -> void:
@@ -74,8 +83,8 @@ func _live(dt: float) -> void:
 			if absf(d.x) > 0.7 and l.z > 0.5: d.z = -absf(d.x) * 0.5      # out to the side first
 			if d.length() > 0.5: want = Basis(Vector3.UP, pl.yaw) * d.normalized(); sp = clampf(maxf(d.length() * 2.5, pl.sled.vel + 1.0), 2.0, 9.5)
 		elif far > 34.0: position = G.world.at(pl.position.x - 9.0 * sin(pl.yaw + 0.7) * -1.0, pl.position.z + 9.0 * cos(pl.yaw + 0.7)); position = G.world.push_out(position, 0.3)
-		elif far > 7.0: want = dp.normalized(); sp = 7.4
-		elif far > 2.3 and (pl.vel.length() > 0.5 or far > 3.4): want = dp.normalized(); sp = clampf(maxf(far * 1.3, pl.vel.length() + (far - 2.6) * 1.2), 2.0, 7.4)     # keeps pace with a running child
+		elif far > 7.0: want = dp.normalized(); sp = 7.4 if pl.mode != "ride" else 10.0
+		elif far > 2.3 and (pl.vel.length() > 0.5 or far > 3.4): want = dp.normalized(); sp = clampf(maxf(far * 1.3, pl.vel.length() + (far - 2.6) * 1.2), 2.0, 7.4 if pl.mode != "ride" else 10.0)     # keeps pace with a running child
 		else: sit = pl.vel.length() < 0.4 and far < 3.6; if sit and far > 0.6: yaw = G.damp_ang(yaw, G.yaw_of(dp), 3.0, dt)
 	if want != Vector3.ZERO:
 		# judged by the ground really covered: pressed into a corner he still "runs"

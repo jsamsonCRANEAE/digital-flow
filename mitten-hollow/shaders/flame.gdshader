@@ -3,6 +3,7 @@ render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_nev
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
 uniform float seed = 0.0;
 global uniform float g_night;
+global uniform float g_salt;
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz;
 	vec3 toc = normalize(vec3(CAMERA_POSITION_WORLD.x - o.x, 0.0, CAMERA_POSITION_WORLD.z - o.z));
@@ -19,5 +20,6 @@ void fragment() {
 	float f = clamp(shape * 1.5 - uv.y * 0.55 + (n2 - 0.5) * 0.95, 0.0, 1.0) * smoothstep(0.0, 0.1, uv.y) * smoothstep(1.0, 0.7, uv.y);
 	vec3 col = mix(vec3(0.95, 0.20, 0.03), vec3(1.0, 0.62, 0.14), smoothstep(0.1, 0.55, f));
 	col = mix(col, vec3(1.0, 0.92, 0.62), smoothstep(0.55, 1.0, f));
+	col = mix(col, mix(vec3(0.05, 0.35, 0.75), mix(vec3(0.10, 0.85, 0.45), vec3(0.75, 1.0, 0.85), smoothstep(0.55, 1.0, f)), smoothstep(0.1, 0.55, f)), g_salt);
 	f = floor(f * 5.0 + 0.4) / 5.0; ALBEDO = col * f * mix(1.15, 0.55, g_night);
 }

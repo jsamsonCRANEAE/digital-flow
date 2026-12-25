@@ -109,10 +109,10 @@ func s_costword(which := [-1, 0, 1, 2, 3, 4]) -> void: # every word on and off i
 	print("    shot costword ms: ", ", ".join(o)); G.cfg.words = Words.ALL; get_tree().paused = false
 func s_fcost() -> void: # how long a whole frame takes here, at three places (to compare two versions of the game)
 	var o := []
-	for q: Array in [["pond", -30.0, 4.0, 0.6, -0.35], ["green", 3.0, 13.0, 0.2, -0.15], ["pines", 12.0, 30.0, 2.6, -0.1]]:
+	for q: Array in [["pond", -30.0, 4.0, 0.6, -0.35], ["green", 3.0, 13.0, 0.2, -0.15], ["pines", 12.0, 30.0, 2.6, -0.1], ["lane", 21.5, 36.0, -PI / 2, -0.08]]:
 		play(); at(q[1], q[2], q[3], q[4]); G.main.photo = true; await wait(0.6); get_viewport().disable_3d = false; get_tree().paused = true; await frames(3)
 		var ms := []; for i in 10: var t0 := Time.get_ticks_usec(); await frames(1); RenderingServer.force_sync(); ms.append((Time.get_ticks_usec() - t0) / 1000.0)
-		ms.sort(); o.append("%s %.0f" % [q[0], ms[4]]); get_tree().paused = false
+		ms.sort(); o.append("%s %.0f" % [q[0], ms[4]]); print("    shot fcost ", o.back()); get_tree().paused = false
 	print("    shot fcost ms a frame: ", ", ".join(o))
 func s_inkcost() -> void: # what the ink costs, same view, alternating
 	await s_clash(); get_viewport().disable_3d = false; get_tree().paused = true; var sum := [0.0, 0.0]
@@ -294,7 +294,7 @@ func t_world() -> void:
 func t_tasks() -> void:
 	play(); var p := G.player
 	at(5, 6, 0.4); p.ammo = 0; p.start_pack(); await sim(0.7); ok(p.ammo == 1, "packing makes a snowball")
-	var n := G.main.npcs[3]; n.act = "idle"; n.act_t = 99; n.position = G.world.at(5, 12); at(5, 17, 0.0); p.ammo = 3; await sim(0.1); n.goal = n.position
+	var n := G.main.npcs[3]; n.act = "idle"; n.act_t = 99; n.position = G.world.at(2.4, 12); at(2.4, 17, 0.0); p.ammo = 3; await sim(0.1); n.goal = n.position
 	var h0 := int(G.main.stats.hits); p.throw_at(Balls.solve(p.hand(), n.chest(), 16.0)); await sim(1.0); ok(G.main.stats.hits == h0 + 1, "a snowball can bonk a friend"); ok(n.rascal > 0.0 or n.burst > 0, "...who will want revenge")
 	var tr: Dictionary = G.world.trees[0]; for t: Dictionary in G.world.trees: if t.pos.distance_to(Vector3(0, 0, 30)) < tr.pos.distance_to(Vector3(0, 0, 30)): tr = t
 	var spot: Vector3 = tr.pos + Vector3(0, 0, 5); at(spot.x, spot.z, 0); p.position.y = G.world.ground(spot.x, spot.z); p.ammo = 3; p.throw_at(Balls.solve(p.hand(), tr.pos + Vector3.UP * 1.6, 15.0)); await sim(1.0); ok(G.main.count("trees") == 1, "a hit pine drops its snow")
@@ -609,7 +609,7 @@ func t_ideas() -> void: # each idea on a short list can really be done, by doing
 	var s := w.seats[5]; m.npcs[0].mode = "free"; m.npcs[0].act = "fire"; m.npcs[0].seat = 2; m.npcs[0].goal = w.seats[2]; m.npcs[0].position = w.seats[2] * 1.2; m.npcs[0].act_t = 99; p.sit_at(s, -s); await sim(5.0); ok(d.done("company"), "company by the fire"); p.stand_up()
 	w.set_time(0.6); at(-3, 28, 0); await sim(0.2); p.lie_down(); await sim(2.6); ok(d.done("stars"), "under the stars"); p.get_up(); w.set_time(0.1); at(-30, 2, 0); m.drive = true; m.bot = true
 	for i in 5: p.skated = 61.0; p.skating = true; p.after(0.016)
-	ok(d.done("skate") and d.done("glide"), "a long, long skate"); var rest := d.today.filter(func(k: String) -> bool: return not d.done(k)); rest.sort(); ok(rest == ["angel", "cocoa", "dog", "family", "fight", "sled", "snowman"], "all but those with tests of their own %s" % [rest])
+	ok(d.done("skate") and d.done("glide"), "a long, long skate"); var rest := d.today.filter(func(k: String) -> bool: return not d.done(k)); rest.sort(); ok(rest == ["angel", "cocoa", "dog", "family", "fight", "lane", "ride", "sled", "snowman", "uni"], "all but those with tests of their own %s" % [rest])
 func t_dayspad() -> void: # to bed and through the diary with nothing but a controller
 	fresh(); var m := G.main; m.save_path = "user://probe_test.cfg"; m.bot = false; m.drive = true; m.using_pad = true; G.cfg.met = true; m.start_play(); var c := G.days.door(); at(c.x, c.z, 0); G.dog.position = G.world.at(0, 8); await sim(0.4)
 	await press(JOY_BUTTON_X); ok(G.ui._menu_name == "bed" and _lit() == "Sleep until morning", "X at the door opens bedtime"); await press(JOY_BUTTON_B); ok(m.state == "play", "B: not yet"); await sim(0.3); await press(JOY_BUTTON_X); await press(JOY_BUTTON_A); await press(JOY_BUTTON_A); await press(JOY_BUTTON_START); await sim(6.5); ok(m.state == "play" and G.days.n == 2, "A sleeps, once (day %d)" % G.days.n)
@@ -995,15 +995,15 @@ func t_alone() -> void: # everyone else is sitting down: wanting to chat must tu
 	print("    ", seen); ok(not seen.has("chat"), "nobody chats with thin air"); ok(int(seen.get("stroll", 0)) > 50, "they go for a stroll instead")
 	for k: Kid in was: k.mode = was[k]
 func t_rig() -> void: # write the real models out for Blender (blender/rig.json)
-	play(); var o := {"unit": "metres, Godot axes: +Y up, -Z forward, +X the character's right", "kids": [], "dog": [], "cat": [], "sled": []}
+	play(); var o := {"unit": "metres, Godot axes: +Y up, -Z forward, +X the character's right", "kids": [], "dog": [], "cat": [], "uni": [], "sled": []}
 	for k in G.kids: o.kids.append({"name": k.kname, "size": k.size, "nodes": _dump(k.body, k)})
-	G.cat.set_process(false); G.cat.eyes.scale = Vector3.ONE; o.dog = _dump(G.dog.body, G.dog); o.cat = _dump(G.cat.body, G.cat); o.sled = _dump(G.main.sled, null)
+	G.cat.set_process(false); G.cat.eyes.scale = Vector3.ONE; o.dog = _dump(G.dog.body, G.dog); o.cat = _dump(G.cat.body, G.cat); o.uni = _dump(G.uni.body, G.uni); o.sled = _dump(G.main.sled, null)
 	var f := FileAccess.open(out.path_join("rig.json"), FileAccess.WRITE); f.store_string(JSON.stringify(o)); f.close(); ok(o.kids.size() == G.kids.size(), "rig written: %d kids" % o.kids.size())
 func _dump(n: Node3D, owner_: Node, path := "", at_ := []) -> Array:
-	var names := {}; if owner_: for q in ["body", "head", "arm_l", "arm_r", "leg_l", "leg_r", "eyes", "cap", "ball_mi", "mug_mi", "tail1", "tail2", "tail", "tongue"]: if q in owner_ and owner_.get(q) is Node: names[owner_.get(q)] = q
+	var names := {}; if owner_: for q in ["body", "head", "arm_l", "arm_r", "leg_l", "leg_r", "eyes", "cap", "ball_mi", "mug_mi", "tail1", "tail2", "tail", "tongue", "neck"]: if q in owner_ and owner_.get(q) is Node: names[owner_.get(q)] = q
 	if owner_ is Cat: for i in 5: names[owner_.tail[i]] = "tail%d" % i
-	if owner_ is Dog or owner_ is Cat: for i in 4: names[owner_.legs[i]] = ["leg_fl", "leg_fr", "leg_bl", "leg_br"][i]
-	if owner_ is Dog or owner_ is Cat: for i in 2: names[owner_.ears[i]] = ["ear_l", "ear_r"][i]
+	if owner_ is Dog or owner_ is Cat or owner_ is Unicorn: for i in 4: names[owner_.legs[i]] = ["leg_fl", "leg_fr", "leg_bl", "leg_br"][i]
+	if owner_ is Dog or owner_ is Cat or owner_ is Unicorn: for i in 2: names[owner_.ears[i]] = ["ear_l", "ear_r"][i]
 	var id: String = names.get(n, path + "/%d" % at_.size()); var xf := n.transform if n != (owner_.get("body") if owner_ else null) else Transform3D()
 	var e := {"id": id, "parent": path, "pos": [xf.origin.x, xf.origin.y, xf.origin.z], "rot_yxz": [n.rotation.x, n.rotation.y, n.rotation.z] if n is MeshInstance3D else [0, 0, 0], "visible": n.visible}
 	if n is MeshInstance3D and n.mesh:
@@ -1134,14 +1134,99 @@ func t_views() -> void: # where the views go, and that there are only as many as
 	G.main.pause(); await frames(3); ok(G.split.on, "the pause menu lies over the views"); G.main.resume(); G.main.photo = true; await frames(3); G.main.photo = false; G.cfg.stacked = true; await crew(2); await sim(0.1); ok(G.split.panes[1].position.y > 100.0 and G.split.panes[1].position.x < 1.0, "or one above the other"); G.cfg.stacked = false
 	G.main.to_title(); await frames(3); ok(not G.split.on and not get_tree().root.disable_3d and G.players.size() == 2, "the title is one picture again, and nobody is sent home"); tidy()
 
-func t_asleep() -> void: # flat batteries
-	fresh(); _hands(); await crew(3); var g := G.party; var P := G.players; spread(0, 30); await sim(0.2)
-	Input.joy_connection_changed.emit(5, false); await frames(3); ok(P[2].dev == Player.LOST and G.main.state == "pause" and P[2].kname in _texts(), "a controller falls asleep: everything waits, and it says whose"); ok(P[0].dev == Player.KEYS and P[1].dev == 3, "the others keep theirs")
-	await by(8, JOY_BUTTON_Y); ok(P[2].dev == 8 and P.size() == 3, "any button on another one takes over"); G.main.resume(); await sim(0.1); var z := P[2].position; dev = 8; await push(JOY_AXIS_LEFT_Y, -1.0, 0.6); ok(G.flat(P[2].position - z).length() > 0.8, "and it works"); z = P[2].position; dev = 5; await push(JOY_AXIS_LEFT_Y, -1.0, 0.6); ok(G.flat(P[2].position - z).length() < 0.4, "the old one no longer does")
-	Input.joy_connection_changed.emit(8, false); await frames(3); G.main.resume(); await sim(0.6); ok(G.main.state == "play" and "asleep" in G.split.panes[2].toast_l.text, "the rest may carry on, with a note in that view"); g.give(P[2], 5); ok(P[2].dev == 5, "back again")
-	await by(9, JOY_BUTTON_A); ok(P.size() == 3, "a stray button does not bring in a stranger"); await by(9, JOY_BUTTON_START); await sim(0.2); ok(P.size() == 4 and P[3].dev == 9, "Menu joins in the middle of the day"); ok(P[3].position.distance_to(P[0].position) < 4.0, "next to the first of you (%.1f m)" % P[3].position.distance_to(P[0].position))
-	P[3].position = G.world.at(0, 30); G.turn(P[3], func() -> void: G.builds.start_roll(P[3])); dev = 9; await push(JOY_AXIS_LEFT_Y, -1.0, 3.0); ok(P[3].mode == "roll", "rolling a snowball"); var n := _balls_down(); g.leave(P[3]); await sim(0.2); ok(P.size() == 3 and _balls_down() == n + 1, "whoever leaves puts it down for the others")
-	var sl := G.main.sleds[1] as Sled; sl.mount(P[1]); await sim(0.2); ok(P[1].mode == "sled", "on a sled"); g.leave(P[1]); await sim(0.3); ok(P.size() == 2 and G.main.sleds.all(func(q: Sled) -> bool: return q.rider == null), "and leaves the sled behind"); tidy(); _hands_off()
+func t_couch() -> void: # anybody on the sofa: press a button and play, switch it off and you are gone
+	fresh(); _hands(); while G.party.together(): G.party.leave(G.players[-1])
+	var m := G.main; var g := G.party; m.using_pad = false; G.cfg.coat = 0; m.dress_player(false); play(); await sim(3.0); var P := func() -> Array: return G.players.map(func(p: Player) -> int: return p.dev)
+	await by(3, JOY_BUTTON_Y); await sim(0.4); ok(G.players.size() == 1 and m.using_pad and G.pad.id == 3 and not G.split.on, "alone, the first controller you pick up is simply yours"); G.builds.set_down(G.player) if G.player.mode == "roll" else null; await sim(0.5)
+	await by(5, JOY_BUTTON_A); await sim(0.4); ok(P.call() == [3, 5] and G.split.on and G.split.ports.size() == 2 and m.state == "play", "a button on a second one: logged in, two views, nobody had to stop %s" % [P.call()])
+	await by(7, JOY_BUTTON_X); await sim(0.3); ok(P.call() == [3, 5, 7] and G.split.ports.size() == 3, "a third"); await by(9, JOY_BUTTON_START); await sim(0.3); ok(P.call() == [3, 5, 7, 9] and G.split.ports.size() == 4 and m.state == "play", "a fourth, with whatever button")
+	await by(11, JOY_BUTTON_A); await sim(0.3); ok(G.players.size() == 4 and "full sofa" in G.ui.toast_l.text, "a fifth hears why not"); var coats := G.players.map(func(p: Player) -> int: return p.outfit[0]); var kept: Array = G.players[2].outfit.duplicate()
+	spread(0, 30); await sim(0.1); var z := G.players[1].position; dev = 5; await push(JOY_AXIS_LEFT_Y, -1.0, 0.6); ok(G.flat(G.players[1].position - z).length() > 0.8, "and each moves its own child")
+	Input.joy_connection_changed.emit(7, false); await sim(1.0); ok(m.state == "play" and not get_tree().paused and G.players.size() == 4 and "controller is off" in G.split.panes[2].toast_l.text, "one is switched off: the others play on, and that view says what is going on")
+	await sim(3.4); ok(P.call() == [3, 5, 9] and G.split.ports.size() == 3 and G.split.panes.size() == 3 and G.main.sleds.size() == 3, "a moment later it is logged off, and the screen is shared by three %s" % [P.call()])
+	Input.joy_connection_changed.emit(3, false); await sim(4.4); ok(P.call() == [5, 9] and G.split.ports.size() == 2 and G.players[0].outfit[0] == coats[1] and G.players[1].outfit[0] == coats[3], "even the first of you can go: the other two keep their clothes and their views"); ok(G.cfg.coat == 0, "and yours stays on its peg"); ok(G.player == G.players[0] and G.kids.has(G.players[0]) and G.kids.size() == 7, "nobody is left behind in the snow")
+	z = G.players[0].position; dev = 5; await push(JOY_AXIS_LEFT_Y, -1.0, 0.6); ok(G.flat(G.players[0].position - z).length() > 0.8, "and they still have the right controllers in their hands")
+	var same := G.players[1]; Input.joy_connection_changed.emit(9, false); await sim(1.5); await by(9, JOY_BUTTON_A); await sim(4.0); ok(G.players.size() == 2 and G.players[1] == same and same.dev == 9, "a hiccup is not goodbye")
+	await by(3, JOY_BUTTON_A); await sim(0.3); ok(P.call() == [5, 9, 3] and G.players[2].peg in [0, 2], "come back whenever you like"); var other := G.players[2]; Input.joy_connection_changed.emit(3, false); await sim(4.4); ok(not is_instance_valid(other), "and go again")
+	m.pause(); await frames(3); Input.joy_connection_changed.emit(9, false); await wait(4.6); ok(G.players.size() == 1 and G.players[0].dev == Player.ANY and G.pad.id == 5 and not G.split.on and not get_tree().root.disable_3d and m.using_pad, "one left, also from the pause menu: one big picture, and any controller is yours"); m.resume(); await sim(0.2)
+	z = G.player.position; dev = 5; await push(JOY_AXIS_LEFT_Y, -1.0, 0.6); ok(G.flat(G.player.position - z).length() > 0.8 and G.player.kname == "You", "and the day goes on")
+	var here: int = G.player.outfit[0]; await by(3, JOY_BUTTON_A); await sim(0.3); ok(G.players.size() == 2, "two again (%d, %d)" % [here, G.players[1].outfit[0]]); m.pause(); g.by = 3; G.ui.show_pause(); await frames(2); var out := G.ui.menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text.begins_with("Log off")); ok(out.size() == 1 and G.players[1].kname in out[0].text, "with a cable you log off in the pause menu (%s)" % out[0].text); out[0].pressed.emit(); await sim(0.2); ok(G.players.size() == 1 and m.state == "play", "which does")
+	m.to_title(); await frames(3); ok(G.players[0].peg == 0 and G.players[0].outfit[0] == 0, "on the title it is you again, in your own coat"); play(); await sim(0.2)
+	# one controller that Windows sees twice
+	m.using_pad = false; g._keys = -9.0; g._off = {}; await by(3, JOY_BUTTON_A); await sim(1.0); for q in 3: dev = 4; _jb(JOY_BUTTON_A, true); dev = 3; _jb(JOY_BUTTON_A, true); await frames(3); dev = 4; _jb(JOY_BUTTON_A, false); dev = 3; _jb(JOY_BUTTON_A, false); await sim(0.5)
+	ok(G.players.size() == 1, "one controller that shows up twice stays one person")
+	# keyboard and controller at the same time
+	m.using_pad = false; await sim(2.0); key(KEY_W, true); await sim(0.2); await by(6, JOY_BUTTON_A); key(KEY_W, false); await sim(0.3); ok(P.call() == [Player.KEYS, 6], "a button while somebody else walks with the keys makes two of you %s" % [P.call()])
+	Input.joy_connection_changed.emit(6, false); await sim(4.4); ok(G.players.size() == 1 and not m.using_pad, "back to the keyboard")
+	# all at once
+	m.using_pad = false; await sim(2.0); await by(3, JOY_BUTTON_A); await sim(0.3); await by(5, JOY_BUTTON_A); await sim(0.3); ok(G.players.size() == 2, "two"); for d in [3, 5]: Input.joy_connection_changed.emit(d, false)
+	await sim(4.4); await frames(4); ok(G.players.size() == 1 and m.state == "pause" and "controllers are off" in _texts(), "everybody switches off: the game waits"); m.resume(); tidy(); _hands_off()
+
+func t_asleep() -> void: # leaving in the middle of something
+	fresh(); _hands(); await crew(3); var g := G.party; var P := G.players; spread(0, 30); await sim(0.2); await by(9, JOY_BUTTON_A); await sim(0.3); ok(P.size() == 4 and P[3].dev == 9 and P[3].position.distance_to(P[0].position) < 4.0, "in the middle of the day, next to the first of you")
+	P[3].position = G.world.at(0, 30); G.turn(P[3], func() -> void: G.builds.start_roll(P[3])); dev = 9; await push(JOY_AXIS_LEFT_Y, -1.0, 3.0); ok(P[3].mode == "roll", "rolling a snowball"); var n := _balls_down(); Input.joy_connection_changed.emit(9, false); await sim(4.4); ok(P.size() == 3 and _balls_down() == n + 1, "whoever leaves puts it down for the others")
+	var sl := G.main.sleds[1] as Sled; sl.mount(P[1]); await sim(0.2); ok(P[1].mode == "sled", "on a sled"); Input.joy_connection_changed.emit(3, false); await sim(4.4); ok(P.size() == 2 and G.main.sleds.all(func(q: Sled) -> bool: return q.rider == null), "and leaves the sled behind")
+	G.main.start_fight(); await sim(5.0); ok(G.fight.state == "play" and P.all(func(p: Player) -> bool: return p.in_fight), "in a snowball fight"); Input.joy_connection_changed.emit(5, false); await sim(4.6); ok(P.size() == 1 and G.fight.state == "play" and P[0].in_fight, "the fight goes on without them"); G.fight.leave(); tidy(); _hands_off()
+
+# ---------------------------------------------------------------- Lantern Lane
+## Walks p to a point like somebody who looks where they are going. True when they got there.
+func walk(p: Player, to: Vector3, secs := 14.0, near := 0.45) -> bool:
+	var t := 0.0
+	while G.flat(to - p.position).length() > near and t < secs: p.wish = G.flat(to - p.position).normalized(); p.run = true; await get_tree().physics_frame; t += 1.0 / 60.0
+	p.wish = Vector3.ZERO; p.run = false; return t < secs
+func t_lane() -> void: # follow the lamps, and stand in front of every shop
+	fresh(); var p := G.player; at(0, 5, PI); await sim(0.3); var ok_ := true
+	for q: Vector2 in Lane.WAY: ok_ = ok_ and await walk(p, G.world.at(q.x, q.y))
+	ok(ok_ and Lane.inside(p.position), "along the path to the gate"); ok(G.goods.been, "and the lane says hello"); ok(G.world.lamps.size() <= 32, "%d lamps, 32 at most" % G.world.lamps.size())
+	for s: Array in Lane.SHOPS:
+		var f := Lane.front(s); var there := await walk(p, Vector3(f.x, 0, 34.4 if f.z < 36.0 else 37.6)); there = there and await walk(p, f, 6.0, 0.6); await sim(0.1); var o := G.main.options(); ok(there and o.size() > 1 and Goods.SHOP[s[0]][0] in o[1], "%s: %s" % [s[0], o[1] if o.size() > 1 else "nothing (%.1f, %.1f)" % [p.position.x, p.position.z]])
+		var k: Keeper = G.main.keepers[s[0]]; ok(k.global_position.distance_to(p.position) < 3.0 and k.kname == Goods.SHOP[s[0]][1], "%s is behind the counter (%.1f m)" % [k.kname, k.global_position.distance_to(p.position)])
+	ok(await walk(p, G.world.at(47.0, 36.0)), "to the far end"); for q: Vector2 in [Vector2(60, 36), Vector2(36, 60), Vector2(36, 20)]: await walk(p, G.world.at(q.x, q.y), 4.0); ok(Lane.off(p.position.x, p.position.z) < 0.1 or p.position.distance_to(Vector3(World.HOME.x, p.position.y, World.HOME.y)) <= World.REACH + 0.1, "nobody falls off the edge (%.1f, %.1f)" % [p.position.x, p.position.z])
+	p.position = G.world.at(20, 36); ok_ = true; for i in range(Lane.WAY.size() - 1, -1, -1): ok_ = ok_ and await walk(p, G.world.at(Lane.WAY[i].x, Lane.WAY[i].y))
+	ok(ok_, "and home again"); ok(G.goods.wild.size() >= 8 and G.goods.wild.all(func(q: Dictionary) -> bool: return World.within(q.p.x, q.p.z) == Vector2(q.p.x, q.p.z)), "%d pine cones lie about this morning" % G.goods.wild.size())
+	var c: Dictionary = G.goods.wild[0]; var had := G.goods.cones; p.position = G.world.at(c.p.x + 1.4, c.p.z); await walk(p, c.p, 4.0, 0.3); await sim(0.1); ok(G.goods.cones == had + 1 and c not in G.goods.wild, "one of them is in your pocket now")
+
+func t_goods() -> void: # every single thing in every shop: buy it, use it, put it away
+	fresh(); var g := G.goods; var p := G.player; g.own = {}; g.use = {}; g.cones = 0; g.furnish(); var ids := {}; for q: Array in Goods.LIST: ids[q[0]] = 1
+	ok(ids.size() == Goods.LIST.size() and Goods.LIST.size() >= 55, "%d different things" % ids.size()); ok(Goods.LIST.all(func(q: Array) -> bool: return Goods.SHOP.has(q[1]) and q[3] > 0) and Goods.SHOP.keys().all(func(s: String) -> bool: return Goods.of(s).size() >= 3 and not Lane.shop(s).is_empty()), "on twelve shelves, none of them bare")
+	ok(Goods.LIST.all(func(q: Array) -> bool: return Shelf.PIX.has(q[0]) or Shelf.PIX.has(q[4]) or q[4] in ["hat", "coat", "scarf"]), "each with a picture"); ok(Shelf.PIX.values().all(func(a: Array) -> bool: return a.all(func(r: String) -> bool: return r.length() == (a[0] as String).length())), "and no picture has a dent")
+	var said := g.take("train"); ok(g.cones == 0 and not g.has("train") and "45 more" in said, "too dear for now: %s" % said)
+	for q: Array in Goods.LIST:
+		g.cones = 100; g.take(q[0]); await frames(1); var fine: bool = g.cones == 100 - int(q[3]) and g.has(q[0]) == Goods.keeps(q)
+		if Goods.keeps(q) and q[4] != "book": fine = fine and g.on(q, p); g.take(q[0]); fine = fine and not g.on(q, p) and g.cones == 100 - int(q[3]); g.take(q[0]); fine = fine and g.on(q, p)
+		if q[4] in ["hat", "coat", "scarf"]: fine = fine and p.outfit[{"coat": 0, "scarf": 1, "hat": 2}[q[4]]] == q[5]
+		ok(fine, "%s (%d)" % [q[2], q[3]])
+	await sim(0.5); ok(p.zest > 0.0 and p.spring > 0.0 and p.petals > 0.0 and p.steam > 0.0 and p.warm > 0.0, "a stomach full of everything"); ok(g.posies == 1 and g.salted, "a flower in hand, green fire")
+	at(0, 30, 0.0); p.vel = Vector3.ZERO; await sim(0.2); p.hop(); var top := 0.0; for i in 70: await get_tree().physics_frame; top = maxf(top, p.position.y - G.world.ground(p.position.x, p.position.z))
+	ok(top > 1.3, "cloud cake: %.2f m high" % top); p.spring = 0.0; p.zest = 0.0; await sim(0.3); p.hop(); var low := 0.0; for i in 70: await get_tree().physics_frame; low = maxf(low, p.position.y - G.world.ground(p.position.x, p.position.z))
+	ok(low < 1.0, "without it %.2f m" % low); p.yaw = 0.0; p.ammo = 3; p.throw_at(Vector3(0, 6, -9)); ok(G.balls.live.back().tint != Color.WHITE and G.balls.live.back().node.material_override != null, "a coloured snowball"); await sim(2.0)
+	var pip: Npc = G.main.npcs.filter(func(n: Npc) -> bool: return n.kname == "Pip")[0]; G.friends.near.clear(); var o: Array = G.main._talk(pip); ok("flower" in o[1], o[1]); o[2].call(); ok(g.posies == 0 and "flower" not in G.main._talk(pip)[1], "Pip has it now, and wants to talk")
+	# the purse
+	fresh(); g.paid = {}; g.cones = 0; for i in 40: G.main.task("trees"); G.main.task("snowman"); G.main.task("mittens")
+	ok(g.cones == 12 + 9 + 48 + int(g.paid.get("line", 0)) * 3, "forty times the same thing: %d cones, and that is enough for one day" % g.cones); var was := g.cones; G.main.task("trees"); ok(g.cones == was, "no more today"); g.morning(); G.main.task("trees"); ok(g.cones == was + 1, "but tomorrow again")
+	# write it down, forget it, read it back
+	var d := g.dump().duplicate(true); g.own = {}; g.use = {}; g.cones = 3; for k: Dictionary in g.kits: k.ball = ""
+	g.restore(d); ok(g.cones == d.cones and g.own.size() == d.own.size() and g.use == d.use and G.players[0].kit.ball == d.kits[0].ball and d.kits[0].ball != "", "everything is remembered (%d things)" % g.own.size()); g.restore({"cones": 5, "own": {"nonsense": true, "bun": true}, "use": {"tune": "t_lane"}}); ok(not g.has("nonsense") and g.use.tune == "", "a strange save does no harm")
+	# clothes you do not have cannot be put on by accident
+	g.own = {}; var got := {}; for i in 30: got[g.next("hat", i % 5, 1)] = 1
+	ok(got.keys().max() <= 4, "the shops' hats stay in the shops"); G.cfg.hat = 4; G.ui.show_wardrobe(); await frames(2); for b: Button in G.ui.menu.find_children("*", "Button", true, false): if b.has_meta("key") and b.get_meta("key") == "hat": b.pressed.emit()
+	ok(G.cfg.hat == 0, "also in the wardrobe"); await crew(4); for i in 14: for q in G.players: G.party.change(q, 0, 1); G.party.change(q, 1, 1); G.party.change(q, 2, 1); ok(q.outfit[0] < 8 and q.outfit[1] < 8 and q.outfit[2] < 5, "") if q.outfit[0] > 7 else null
+	ok(G.players.all(func(q: Player) -> bool: return q.outfit[0] < 8 and q.outfit[2] < 5), "and on the Play together page"); tidy(); g.use = {}; g.furnish(); G.cfg.hat = 0
+
+func t_shoppad() -> void: # shopping with nothing but a controller, two of you
+	fresh(); _hands(); G.main.using_pad = true; var g := G.goods; g.own = {}; g.use = {}; g.cones = 30; await crew(2); spread(0, 30); var p := G.players[1]; var f := Lane.front(Lane.shop("hats")); p.position = G.world.at(f.x, f.z); await sim(0.4)
+	await by(3, JOY_BUTTON_X); await frames(4); ok(G.main.state == "pause" and G.ui._menu_name == "shop" and Shelf.who == p, "X opens the shop for whoever stands there"); G.main.using_pad = true; G.ui.focus_first(); await frames(2)
+	var owner_ := func() -> String: var c := get_viewport().gui_get_focus_owner(); return str(c.get_meta("item", (c as Button).text)) if c else "?"
+	ok(owner_.call() == "antlers", "the first thing on the shelf (%s)" % owner_.call()); await by(3, JOY_BUTTON_DPAD_RIGHT); await by(3, JOY_BUTTON_A); await frames(3); ok(g.has("bunny") and p.outfit[2] == 6 and G.players[0].outfit[2] != 6 and g.cones == 12, "bought and worn, by the one who bought it"); ok(owner_.call() == "bunny", "and the choice stays where it was")
+	await by(3, JOY_BUTTON_DPAD_DOWN); await by(3, JOY_BUTTON_A); await frames(3); ok(g.cones == 12 and "more pine cones" in _texts(), "not enough for that one yet"); await by(3, JOY_BUTTON_B); await sim(0.2); ok(G.main.state == "play", "B goes back to the street"); ok(p.outfit[2] == 6, "with the ears on")
+	for q: Array in Lane.SHOPS: # and nothing on any shelf is out of reach
+		Shelf.who = p; Shelf.open(q[0]); await frames(4); var all: Array[Control] = []
+		for c: Control in G.ui.menu.find_children("*", "Control", true, false): if c.focus_mode == Control.FOCUS_ALL and c.is_visible_in_tree() and not c.is_queued_for_deletion(): all.append(c)
+		var first := all[0]; var seen := {first: 1}; var todo := [first]
+		while not todo.is_empty(): var c: Control = todo.pop_back(); for s: Side in [SIDE_TOP, SIDE_BOTTOM, SIDE_LEFT, SIDE_RIGHT]: var n := c.find_valid_focus_neighbor(s); if n and not seen.has(n): seen[n] = 1; todo.append(n)
+		var size := (G.ui.menu.get_child(-1) as Control).size; ok(seen.size() == all.size() and size.y <= 720.0 and size.x <= 1280.0, "%s: %d buttons within reach, page %d x %d" % [q[0], all.size(), size.x, size.y])
+	G.main.resume(); for q: Array in Goods.LIST: if Goods.keeps(q): g.own[q[0]] = true
+	Shelf.things(G.ui.show_pause); await frames(4); var big := (G.ui.menu.get_child(-1) as Control).size; ok(big.y <= 720.0 and big.x <= 1280.0, "everything there is fits on one page (%d x %d)" % [big.x, big.y]); g.own = {}; g.use = {}; g.furnish(); tidy(); _hands_off()
 
 func t_sides() -> void: # who throws at whom
 	for n in range(1, 5):
@@ -1214,6 +1299,8 @@ func s_three() -> void:
 func s_quad() -> void:
 	await crew(4); _cap(true); G.world.set_time(0.20); var P := G.players; _look(P[0], 2.0, 12.0, 0.25); _look(P[2], -28.5, 5.5, 0.8); _look(P[3], 7.0, 33.0, 0.5); G.turn(P[3], func() -> void: G.builds.start_roll(P[3])); P[3].roll.r = 0.62
 	var sl: Sled = G.main.sleds[1]; P[1].position = sl.position; sl.mount(P[1]); await wait(2.6)
+func s_shopping() -> void: # four of you on Lantern Lane, one of them in the saddle
+	await crew(4); _cap(true); G.cfg.time = 3; G.world.set_time(0.64); var P := G.players; var u := G.uni; u.restore({"met": true, "title": "Comet", "offered": true}); u.position = G.world.at(24.0, 35.6); u.yaw = -PI / 2; _look(P[1], 24.0, 35.6, -PI / 2 + 0.25, -0.1); G.turn(P[1], u.mount.bind(P[1])); _look(P[0], 27.0, 37.6, -PI / 2 - 0.1, -0.05); _look(P[2], 39.8, 38.4, PI, -0.05); _look(P[3], 34.0, 33.6, 0.35, -0.05); G.dog.position = G.world.at(30, 37); await wait(1.4)
 func s_vs() -> void: # everybody against everybody
 	G.cfg.rivals = true; await crew(4); _cap(true); G.world.set_time(0.16); G.fight.begin(); G.fight.state = "play"; G.ui.big(""); await wait(1.4)
 	for p in G.players: var o := G.fight.pick_foe(p); if o: p.cam_yaw = G.yaw_of(o.position - p.position); p.yaw = p.cam_yaw; p.charge = 0.7
@@ -1225,3 +1312,122 @@ func s_views() -> void: # what one to four views cost on whatever draws this: --
 	if args.has("--cheap"): G.world.sun.directional_shadow_max_distance = 34.0
 	if args.has("--noshadow"): G.world.sun.shadow_enabled = false
 	_cap(false); await frames(2); var t := Time.get_ticks_usec(); await frames(3); print("    %d views %s: %.0f ms a frame, %d triangles, %d draws" % [n, "cheap" if args.has("--cheap") else ("noshadow" if args.has("--noshadow") else ""), (Time.get_ticks_usec() - t) / 3000.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]); _cap(true); get_tree().quit()
+# ---- 3.5
+func s_lane() -> void: play(); G.world.set_time(0.10); at(21.5, 37.2, -PI / 2, 0.02); G.dog.position = G.world.at(22, 34); await wait(0.8)
+func s_lane2() -> void: play(); G.cfg.time = 3; G.world.set_time(0.64); at(21.5, 35.0, -PI / 2 - 0.05, 0.04); G.dog.position = G.world.at(20, 34); await wait(0.8)
+func s_lane3() -> void: play(); G.world.set_time(0.30); G.main.photo = true; G.main.state = "x"; G.cam.global_transform = Transform3D(Basis(), Vector3(16, 15, 52)).looking_at(Vector3(36, 1.0, 36)); G.cam.fov = 56; await frames(4)
+func s_laneshop() -> void: play(); G.world.set_time(0.16); at(25.3, 34.2, 0.35, -0.04); G.dog.position = G.world.at(40, 34); await wait(0.8)
+func _rich() -> void: var g := G.goods; g.cones = 64; for q: Array in Goods.LIST: if Goods.keeps(q): g.own[q[0]] = true
+func s_shopcoats() -> void: play(); at(35.0, 33.0, 0.0); G.goods.cones = 26; G.goods.own = {"mint": true, "coral": true}; G.player.outfit[1] = 10; G.main.dress(G.player, false); Shelf.who = G.player; G.main.state = "pause"; Shelf.open("coats", "lilac"); await wait(0.6)
+func s_shoptoys() -> void: play(); at(39.0, 38.8, PI); G.goods.cones = 26; Shelf.who = G.player; G.main.state = "pause"; Shelf.open("toys", "", "That's yours now."); await wait(0.6)
+func s_things() -> void: play(); at(35.0, 33.0, 0.0); _rich(); Shelf.who = G.player; G.main.state = "pause"; Shelf.things(G.ui.show_pause); await wait(0.6)
+func s_hats() -> void:
+	play(); G.world.set_time(0.12); G.main.photo = true; var a: Array[Kid] = [G.player]; for n in G.main.npcs: a.append(n)
+	for i in 6: var k := a[i]; var d := k.look.duplicate(); d.hat = [5, 6, 7, 8, 9, 10][i]; k.dress(d)
+	G.main.state = "x"; for i in 6: a[i].mode = "free"; a[i].position = G.world.at(-7.0 + i * 0.85, 31.0); a[i].yaw = PI; a[i].wish = Vector3.ZERO; a[i].vel = Vector3.ZERO; a[i].set_physics_process(false)
+	for n in G.main.npcs: n.act = "post"; n.goal = n.position; n.act_t = 99.0
+	G.dog.position = G.world.at(-9, 40); await wait(0.5); for i in 6: a[i].position = G.world.at(-7.0 + i * 0.85, 31.0); a[i].yaw = PI
+	G.cam.global_transform = Transform3D(Basis(), G.world.at(-4.9, 34.6, 1.35)).looking_at(G.world.at(-4.9, 31.0, 1.0)); G.cam.fov = 48.0; await frames(3)
+func _counter(id: String) -> void:
+	play(); G.world.set_time(0.12); var f := Lane.front(Lane.shop(id)); at(f.x, f.z, 0.0); G.dog.position = G.world.at(50, 41); await wait(1.0); G.main.photo = true; G.player.visible = false; G.main.state = "x"; var s := Lane.shop(id); var b := Lane.behind(s); var o := (f - b).normalized()
+	G.cam.global_transform = Transform3D(Basis(), b + G.flat(f - b) * 1.05 + Vector3.UP * 1.25).looking_at(b + Vector3.UP * 0.85); G.cam.fov = 50.0; await frames(3)
+func s_k1() -> void: await _counter("bakery")
+func s_k2() -> void: await _counter("hats")
+func s_k3() -> void: await _counter("coats")
+func s_k4() -> void: await _counter("sweets")
+func s_k5() -> void: await _counter("balls")
+func s_k6() -> void: await _counter("pets")
+func s_k7() -> void: await _counter("sleds")
+func s_k8() -> void: await _counter("music")
+func s_k9() -> void: await _counter("toys")
+func s_k10() -> void: await _counter("home")
+func s_k11() -> void: await _counter("flowers")
+func s_k12() -> void: await _counter("books")
+func s_door() -> void:
+	play(); _rich(); for k: String in ["wheels", "roses", "birds", "stars", "icelamps", "swan", "train", "d_hat", "c_bell"]: G.goods.use[k] = true
+	G.goods.use.dog = "d_blue"; G.goods.furnish(); G.world.set_time(0.12); var q := G.days.home * Vector3(0.4, 0, 9.5); at(q.x, q.z, G.days.home.basis.get_euler().y, -0.06); G.dog.position = G.days.home * Vector3(-1.2, 0, 6.5); await wait(0.8)
+## The unicorn, up close and from the side. `v` metres a second along +x, seen from the south.
+func _pony(x_: float, z: float, v: float, side := 3.1, up := 0.9, ride := false, tod := 0.12) -> void:
+	var x := x_; if G.uni.rider: G.uni.dismount()
+	play(); G.world.set_time(tod); G.uni.met = true; G.uni.title = "Moonbeam"; G.goods.own["u_ribbon"] = true; G.goods.use["u_ribbon"] = true; G.goods.furnish(); G.uni._rug.visible = true; at(x - 3.0, z + 6.0, 0.0); G.dog.position = G.world.at(x - 9, z + 9); G.uni.position = G.world.at(x - v * 1.2, z); G.uni.yaw = -PI / 2; G.uni.act = "stay"; G.uni.t = 99.0; G.uni.reset_physics_interpolation()
+	if ride: G.uni.mount(G.player); G.player.wish = Vector3(1, 0, 0); G.player.run = v > 6.0; G.uni.sp = v
+	await wait(1.2); G.main.photo = true; G.main.state = "x"; var p := G.uni.position; G.cam.global_transform = Transform3D(Basis(), p + Vector3(0.9, up, side)).looking_at(p + Vector3(0.05, 0.72 if not ride else 0.95, 0)); G.cam.fov = 44.0; await frames(3)
+func s_u1() -> void: await _pony(-3, 5.5, 0.0)
+func s_u2() -> void: await _pony(-3, 5.5, 4.4, 3.4, 1.0, true)
+func s_u3() -> void: await _pony(-3, 5.5, 9.0, 3.8, 1.0, true)
+func s_u4() -> void: await _pony(-3, 5.5, 0.0, 1.9, 1.1, false, 0.62)
+func s_urear() -> void: play(); at(47.2, 36.0, -PI / 2, -0.05); G.world.set_time(0.12); G.uni.yaw = PI / 2; await wait(0.4); G.uni.befriend(); await wait(0.95)
+func s_uride() -> void: play(); G.uni.met = true; G.uni._rug.visible = true; at(24, 36, -PI / 2, -0.12); G.world.set_time(0.12); G.uni.position = G.player.position; G.uni.yaw = -PI / 2; G.uni.mount(G.player); G.player.wish = Vector3(1, 0, 0); await wait(1.4)
+func s_upet() -> void: play(); G.uni.met = true; G.uni._rug.visible = true; at(-6, 9, 0.6, -0.1); G.world.set_time(0.12); var f := G.player.position + Vector3(-0.8, 0, -0.95); G.uni.position = G.world.at(f.x, f.z); G.uni.yaw = G.yaw_of(G.player.position - G.uni.position); G.uni.do_pet(); await wait(1.3)
+func _him(q: Array, from: Vector3, look := 1.0) -> void:
+	play(); G.world.set_time(0.12); var p := G.player; at(from.x, from.z, G.yaw_of(q[1] - from), -0.05); await wait(0.3); G.santa.hide_at(q, p); G.santa._eyes = -99.0; await wait(1.0); G.main.photo = true; G.player.visible = false; G.main.state = "x"; var a := G.santa.position; G.cam.global_transform = Transform3D(Basis(), G.world.at(from.x, from.z, 1.2)).looking_at(a + Vector3.UP * look); G.cam.fov = 34.0; await frames(3)
+func s_h1() -> void: var s := Lane.shop("bakery"); var q: Array = G.santa.places(G.player)[0]; await _him(q, Vector3(20.5, 0, 36.5))
+func s_h2() -> void: play(); at(30, 34.5, 0.0); var q: Array = G.santa.places(G.player).filter(func(o: Array) -> bool: return "fountain" in o[0])[0]; await _him(q, Vector3(30, 0, 34.5), 0.8)
+func s_h3() -> void: play(); at(38, 36.5, 0.0); var q: Array = G.santa.places(G.player).filter(func(o: Array) -> bool: return "lamp" in o[0])[1]; await _him(q, Vector3(38, 0, 36.5))
+func s_h4() -> void: play(); G.world.set_time(0.12); at(-5, 9, 0.0, -0.05); G.santa.hide_at(["behind you", Vector3(-5, 0, 6.6), PI, Vector3(-4, 0, 6.6), false], G.player); G.santa.peeking = false; G.santa._noticed(); await wait(1.0); G.main.photo = true; G.player.visible = false; G.main.state = "x"; G.cam.global_transform = Transform3D(Basis(), G.world.at(-5.0, 9.6, 1.2)).looking_at(G.santa.position + Vector3.UP * 0.9); G.cam.fov = 40.0; await frames(3)
+func s_h5() -> void: play(); G.world.set_time(0.12); at(-5, 9, 0.0, -0.2); var m := G.santa._gift(); G.main.add_child(m); m.position = G.world.at(-5.6, 7.4); G.santa.parcels.append(m.position); G.santa._boxes.append(m); await wait(0.6)
+
+# ---------------------------------------------------------------- the unicorn
+func t_uni() -> void: # a stranger with an apple, a name, a pat, a ride
+	fresh(); var u := G.uni; var p := G.player; u.restore({}); u.t = 99.0; ok(not u.met and u.position.distance_to(Unicorn.home()) < 0.1, "it lives in the round stable"); G.goods.paid = {}
+	G.days.today = ["uni", "ride", "lane"]; at(44, 36, -PI / 2); await sim(0.3); ok(G.days.done("lane"), "the idea: look at the lane"); ok(u.offer(p).is_empty(), "from the street you can only look"); ok(await walk(p, G.world.at(Lane.STABLE.x - 1.05, 36.0), 8.0, 0.3), "you can walk right in"); await sim(0.2); var o := G.main.options(); ok(o.size() > 1 and "apple" in o[1], "and hold out an apple"); o[2].call(); await sim(0.3)
+	ok(u.met and u._shot != null and u._shot.name == "rear", "up it goes"); ok(G.days.story().any(func(q: String) -> bool: return "unicorn" in q), "that is worth a line in the diary"); await sim(2.4); ok(u._shot == null or u._shot.name != "rear", "and down again")
+	o = G.main.options(); ok("name" in o[1], "who are you? (%s)" % o[1]); G.main._name_uni(); await frames(2); ok(G.main.state == "pause" and "unicorn called" in _texts() and G.ui.menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text in ["Marzipan", "Sir Sparkle", "Clementine"]).size() == 3, "eight ideas"); G.uni.christen("Comet"); G.main.resume(); await sim(0.2); ok(u.title == "Comet", "Comet it is")
+	p.position = u.position + G.fwd(u.yaw) * 1.05; await sim(0.05); o = G.main.options(); ok("Pet Comet" in o[1], "at its nose: %s" % o[1]); var had := G.goods.cones; o[2].call(); await sim(1.0); ok(u.pet > 0.0 and G.goods.cones == had + 1 and u._pose.v[Moves.NB] > 0.9, "it shuts its eyes"); await sim(2.4)
+	u.t = 99.0; u.act = "stay"; p.position = u.position + Basis(Vector3.UP, u.yaw) * Vector3(0.85, 0, 0.2); await sim(0.05); o = G.main.options(); ok("Climb on Comet" in o[1], "at its side: %s" % o[1]); o[2].call(); await sim(0.4); ok(p.mode == "ride" and u.rider == p and p.position.y > u.position.y + 0.4, "up you get")
+	ok(G.days.done("uni"), "the idea: pet it")
+	# out of the stable, down the lane and home, at a gallop
+	var way := [Vector2(44, 36), Vector2(38.5, 36.0), Vector2(33.0, 36.0), Vector2(20, 36), Vector2(13.0, 30.5), Vector2(7.4, 22.5), Vector2(7.0, 15.5), Vector2(4.2, 8.0)]; p.run = true; var top := 0.0; var t := 0.0; var good := true; way[1] = Vector2(38.0, 34.0); way[2] = Vector2(33.5, 34.0)
+	for q: Vector2 in way:
+		var to := G.world.at(q.x, q.y); var t0 := t
+		while G.flat(to - u.position).length() > 0.9 and t - t0 < 12.0: p.wish = G.flat(to - u.position).normalized(); p.run = true; await get_tree().physics_frame; t += 1.0 / 60.0; top = maxf(top, u.vel.length()); good = good and p.position.distance_to(u.position) < 1.0
+		good = good and t - t0 < 12.0
+	ok(good, "all the way home on its back in %.1f s" % t); ok(top > 8.5 and top < 11.0, "%.1f m a second at best" % top); ok(G.days.log.get("rode", 0.0) > 45.0, "%d m, says the diary" % G.days.log.get("rode", 0.0)); ok(G.days.done("ride"), "the idea: a ride"); ok(G.days.story().any(func(q: String) -> bool: return "Comet carried me" in q), "with its name"); p.wish = Vector3.ZERO; p.run = false; await sim(1.4); ok(u.sp < 0.2, "it stops when you do"); ok("Hop off" in G.main.options()[1], "hop off")
+	u.leap(); var high := 0.0; for i in 90: await get_tree().physics_frame; high = maxf(high, u.position.y - G.world.ground(u.position.x, u.position.z))
+	ok(high > 1.2 and not u.air, "over anything: %.2f m" % high)
+	# snowballs from the saddle
+	p.ammo = 0; p.start_pack(); await sim(0.7); ok(p.ammo == 1, "you can pack snow up there"); var b := G.balls.live.size(); p.throw_at(G.fwd(p.yaw) * 12.0 + Vector3.UP * 3.0); await sim(0.1); ok(G.balls.live.size() == b + 1, "and throw it"); await sim(1.5); ok(p.mode == "ride", "without falling off"); p.bonk(Vector3(1, 0, 0), true); await sim(0.4); ok(p.mode == "ride", "even a snowball does not throw you")
+	u.dismount(); await sim(0.3); ok(p.mode == "free" and u.rider == null and p.position.distance_to(u.position) < 1.6 and absf(p.position.y - G.world.ground(p.position.x, p.position.z)) < 0.1, "both feet on the snow"); ok(not G.uni.offer(p).is_empty(), "and it is still there")
+
+func t_unifriend() -> void: # it comes along, and never gets in the way
+	fresh(); var u := G.uni; var p := G.player; u.restore({"met": true, "title": "Comet", "offered": true, "rides": 5}); ok(u.position.distance_to(G.days.home.origin) < 11.0, "in the morning it waits outside your door"); ok(G.flat(G.world.push_out(u.position, 0.36) - u.position).length() < 0.05, "with room to stand"); var door := G.days.step_out(); ok(G.flat(u.position - door).length() > 1.6, "but not in the doorway (%.1f m)" % G.flat(u.position - door).length())
+	at(0, 30, 0.0); u.position = G.world.at(0, 26); u.act = "stay"; u.t = 99.0; for to: Vector2 in [Vector2(-14, 24), Vector2(-24, 6), Vector2(-8, 12), Vector2(8, 18)]: await walk(p, G.world.at(to.x, to.y), 12.0)
+	await sim(5.0); ok(G.flat(u.position - p.position).length() < 9.6, "follows you over the green (%.1f m behind)" % G.flat(u.position - p.position).length())
+	p.position = G.world.at(4, -50); p.cam_yaw = 0.0; await sim(13.0); ok(G.flat(u.position - p.position).length() < 13.0, "even up Big Hill (%.1f m)" % G.flat(u.position - p.position).length()); p.position = G.world.at(30, 36); await sim(18.0); ok(G.flat(u.position - p.position).length() < 13.0, "and to the shops (%.1f m)" % G.flat(u.position - p.position).length())
+	u.position = p.position + Vector3(0, 0, -1.2); u.act = "stay"; u.t = 99.0; var z := p.position.z; p.wish = Vector3(0, 0, -1); await sim(1.5); p.wish = Vector3.ZERO; ok(z - p.position.z > 2.8, "steps aside when you want to get past (%.1f m in 1.5 s)" % (z - p.position.z))
+	# in the middle of a ride: a fight, bedtime, going home
+	u.position = p.position + Vector3(1, 0, 0); u.mount(p); await sim(0.2); G.main.start_fight(); await sim(0.3); ok(p.mode != "ride" and u.rider == null and p.in_fight, "it does not go to snowball fights"); await sim(4.0); G.balls.spawn(p, u.position + Vector3(1.2, 0.8, 0), Vector3(-9, 0.5, 0)); await sim(0.4); ok(u._shot != null or u.happy > 0.0, "a snowball only makes it toss its mane"); G.fight.leave(); await sim(0.3)
+	u.mount(p); await sim(0.2); G.main._morning(); await sim(0.2); ok(p.mode == "free" and u.rider == null, "nobody sleeps in the saddle"); u.mount(p); G.main.to_title(); await frames(3); ok(p.mode == "free" and u.rider == null, "nor on the title"); play(); await sim(0.1)
+	await crew(3); spread(0, 30); u.position = G.world.at(3, 30); var q := G.players[1]; G.turn(q, u.mount.bind(q)); await sim(0.2); ok(u.rider == q and u.offer(G.players[0]).is_empty(), "one of you at a time"); G.party.leave(q); await sim(0.3); ok(u.rider == null and G.players.size() == 2 and u.pal in G.players, "whoever leaves gets off first"); tidy()
+	var d := u.dump(); u.restore({}); ok(not u.met, ""); u.restore(d); ok(u.met and u.title == "Comet" and u.rides >= 5, "and tomorrow it still knows you"); u.restore({})
+
+func t_unipad() -> void: # with nothing but a controller
+	fresh(); _hands(); G.main.using_pad = true; var u := G.uni; var p := G.player; u.restore({"met": true, "title": "Comet", "offered": true}); at(-18, 28, 0.0); u.position = G.world.at(-18.9, 27.8); u.yaw = 0.0; u.act = "stay"; u.t = 99.0; await sim(0.3); dev = 3; await by(3, JOY_BUTTON_X); await sim(0.6); ok(p.mode == "ride", "X: up"); var z := u.position; await push(JOY_AXIS_LEFT_Y, -1.0, 1.0); ok(G.flat(u.position - z).length() > 1.8 and u.position.z < z.z, "the stick steers it (%.1f m)" % G.flat(u.position - z).length())
+	_jb(JOY_BUTTON_LEFT_SHOULDER, true); await push(JOY_AXIS_LEFT_Y, -1.0, 1.4); _jb(JOY_BUTTON_LEFT_SHOULDER, false); ok(u.sp > 5.5, "L1: gallop (%.1f m/s at %.0f, %.0f)" % [u.sp, u.position.x, u.position.z]); await by(3, JOY_BUTTON_A); await sim(0.15); ok(u.air, "A: leap"); await sim(2.4); ok(not u.air and u.sp < 0.3, "and stand"); await by(3, JOY_BUTTON_X); await sim(0.4); ok(p.mode == "free", "X: down"); u.restore({}); tidy(); _hands_off()
+
+# ---------------------------------------------------------------- and somebody else
+func t_santa() -> void: # you did not see anybody
+	fresh(); var s := G.santa; var p := G.player; s.restore({}); s.morning(); G.goods.own.erase("redhat"); G.goods.paid = {}; ok(not s.visible and s.act == "away", "nobody there")
+	var fits := 0; var kinds := {}
+	for w: Vector2 in [Vector2(30, 36), Vector2(24, 34), Vector2(44, 37), Vector2(2, 6), Vector2(-14, 8), Vector2(6, 20)]: # wherever you are, there is somewhere to hide
+		at(w.x, w.y, 0.3); p.cam.global_transform = Transform3D(Basis(Vector3.UP, 0.3), p.position + Vector3.UP * 1.6); var o := s.places(p).filter(func(q: Array) -> bool: var d := G.flat(q[1] - p.position).length(); return d > 8.0 and d < 27.0 and s._fits(q)); fits += int(o.size() >= 3); for q: Array in o: kinds[q[0]] = 1
+	ok(fits == 6, "three hiding places or more from anywhere (%d of 6)" % fits); ok(kinds.size() >= 10, "%d kinds of them" % kinds.size())
+	at(30, 36, 0.0); await sim(0.8); s.t = 0.0; var came := false; for i in 600: await get_tree().physics_frame; if s.act == "hide": came = true; break
+	ok(came and s.visible, "somebody is there: %s" % s.where); ok(not G.seen(s.position + Vector3.UP * 0.8, 55.0), "and you did not see him arrive"); ok(G.flat(s.position - p.position).length() > 6.0, "well away from you")
+	s.t = -1.0; await sim(0.2); ok(s.act == "away" and s.parcels.is_empty(), "if nobody looks, he was never there")
+	# look at him
+	at(-5, 12, 0.0, -0.02); await sim(1.0); s.hide_at(["behind nothing at all", Vector3(-5, 0, 3.5), PI, Vector3(-3.6, 0, 3.5), false], p); await sim(0.4); ok(s.act == "hide" and s.peeking, "he peeks"); await sim(1.4); ok(s.act == "shh" and s.sights == 1 and G.ui.bubbles.has(s), "look straight at him: shh"); await sim(2.6); ok(s.act == "away" and not s.visible and s.parcels.size() == 1, "and there is only a parcel"); ok(G.days.story().any(func(q: String) -> bool: return "red hat behind nothing at all" in q), "the diary noticed")
+	var had := G.goods.cones; p.position = s.parcels[0]; await sim(0.1); ok(s.parcels.is_empty() and G.goods.cones == had + 12 and s.finds == 1, "twelve pine cones")
+	# somebody throws first and thinks later
+	at(-5, 12, 0.0); s.hide_at(["behind a pine", Vector3(-5, 0, 3.5), PI, Vector3(-3.6, 0, 3.5), false], p); G.balls.spawn(p, Vector3(-5, s.position.y + 1.0, 7.0), Vector3(0, 0.6, -14.0)); await sim(0.5); ok(s.act == "laugh" and s.stun <= 0.0, "a snowball never finds him"); await sim(1.2); ok(s.parcels.size() == 1, "and he leaves something all the same"); p.position = s.parcels[0]; await sim(0.1); ok(not G.goods.own.has("redhat"), "two parcels")
+	at(-5, 12, 0.0); s.hide_at(["behind a pine", Vector3(-5, 0, 7.8), PI, Vector3(-3.6, 0, 7.8), true], p); await sim(3.0); ok(s.act == "away" and s.parcels.size() == 1, "too close: gone"); p.position = s.parcels[0]; await sim(0.1); ok(G.goods.own.has("redhat") and p.outfit[2] == Kid.SANTA_HAT, "the third has a red felt hat in it"); ok(G.goods.wearable("hat", Kid.SANTA_HAT), "for good")
+	var l := {"santa": "behind the bakery. Twice", "rode": 240.0, "bought": "Star crown", "wish": true, "posy": "Wren", "did": {"uni": 1}}; var seen := {}; for n: String in Friends.MEM: seen.merge(Friends.facts(l, n))
+	ok(seen.get("santa") == "behind the bakery" and seen.get("rode") == 240 and seen.get("bought") == "the star crown" and seen.get("posy") == 1 and seen.has("uni") and seen.has("wish"), "and tomorrow they all want to know (%s)" % str(seen)); G.friends.last = {}; G.friends.remember(l); ok(G.friends.recall.values().all(func(q: String) -> bool: return "{" not in q), str(G.friends.recall.values()))
+	s.t = 0.0; G.main.start_fight(); await sim(5.0); ok(s.act == "away", "he does not come to snowball fights"); G.fight.leave(); s.hide_at(["behind a pine", Vector3(-5, 0, 3.5), PI, Vector3(-3.6, 0, 3.5), false], p); G.main._morning(); ok(not s.visible and s.parcels.is_empty(), "a new day: gone"); ok(s.dump() == {"finds": 3, "sights": 3}, "%s" % s.dump()); G.goods.own.erase("redhat"); p.outfit[2] = 0; s.restore({})
+func t_keep() -> void: # a real file: shops, unicorn and that other person; and one from 3.4, which has heard of none of them
+	fresh(); var m := G.main; m.save_path = "user://probe_test.cfg"; m.bot = false; m.drive = true; G.goods.restore({}); G.goods.cones = 77; G.goods.own["balloon"] = 1; G.goods.own["train"] = 1; G.uni.restore({"met": true, "title": "Moonbeam", "offered": true, "rides": 4}); G.santa.restore({"finds": 2, "sights": 5}); m.save_game()
+	G.goods.own = {}; G.goods.cones = 0; G.uni.restore({}); G.santa.restore({}); ok(not G.uni.met and not G.goods.own.has("train"), "a fresh start"); m._load(); G.goods.restore(m._saved_goods); G.uni.restore(m._saved_uni); G.santa.restore(m._saved_santa)
+	ok(G.goods.cones == 77 and G.goods.own.has("balloon") and G.goods.own.has("train"), "the purse and what you bought"); ok(G.uni.met and G.uni.title == "Moonbeam" and G.uni.rides == 4, "the unicorn and its name"); ok(G.santa.finds == 2 and G.santa.sights == 5, "two parcels")
+	var c := ConfigFile.new(); c.load(m.save_path); for k in ["goods", "uni", "santa"]: ok(c.has_section_key("day", k), "%s is in the file" % k); c.erase_section_key("day", k)
+	c.save(m.save_path); G.goods.own = {}; m._load(); G.goods.restore(m._saved_goods); G.uni.restore(m._saved_uni); G.santa.restore(m._saved_santa); ok(G.goods.cones == Goods.START and G.goods.own.is_empty() and not G.uni.met and G.santa.finds == 0, "a 3.4 save opens: %d cones, and everything still to find" % G.goods.cones); G.goods.furnish(); await sim(0.5); ok(G.uni.position.distance_to(Unicorn.home()) < 2.0, "somebody waits in the stable"); m.bot = true; m.drive = false
+	DirAccess.remove_absolute("user://probe_test.cfg")

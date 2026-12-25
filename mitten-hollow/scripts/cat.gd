@@ -119,7 +119,7 @@ func lose(p: Player) -> void:
 func _live(dt: float) -> void:
 	if G.main.state == "title" and act != "rest": morning()
 	_t += dt; t -= dt; pet = maxf(0.0, pet - dt); _said -= dt; var pl := G.player; var dp := G.flat(pl.position - position); var far := dp.length(); var want := Vector3.ZERO; var sp := 0.0; var show := ""
-	var rush := pl.vel.length() > 4.2 and pl.mode in ["free", "sled"]
+	var rush := pl.vel.length() > 4.2 and pl.mode in ["free", "sled", "ride"]
 	if far < 7.5 and _still(): calm += dt * (1.0 + 0.7 * trust)
 	else: calm = maxf(0.0, calm - dt * (3.0 if rush and far < 7.0 else 0.25))
 	if not leap.is_empty(): _fly(dt)
@@ -271,6 +271,11 @@ func act_out(n: String) -> void: _shot = Moves.cat[n]; _shot_t = 0.0
 func _w(n: String, on: bool, secs: float, dt: float, out := -1.0) -> float:
 	var x := move_toward(W.get(n, 0.0) as float, 1.0 if on else 0.0, dt / (secs if on or out < 0.0 else out)); W[n] = x; return x * x * (3.0 - 2.0 * x)
 
+var _bell: MeshInstance3D; var _ding := 0.0
+## A collar with a bell the size of a pea.
+func wear(yes: bool) -> void:
+	if yes and _bell == null: _bell = MK.new().of(MK.KNIT).torus(Vector3(0, 0.318, -0.152), 0.076, 0.017, Color("4a6fb5"), 18, 6, 0, 0, Vector3(0.55, 0, 0)).of(MK.BRASS).ball(Vector3(0, 0.262, -0.222), Vector3.ONE * 0.026, Color("f0c050"), 9).cubes(0.014, G.lined(1.0), true, true); body.add_child(_bell)
+	if _bell: _bell.visible = yes
 func note() -> String: return ["Comes and goes. Runs from running. Seems to like people who sit still.", "Let me pet it. Everybody calls it something else.", "Has slept on my lap." if title != "" else "Has slept on my lap. Still needs a name."][trust]
 func dump() -> Dictionary: return {"trust": trust, "title": title, "met": met, "blinked": blinked}
 func restore(d: Dictionary) -> void: trust = clampi(int(d.get("trust", 0)), 0, 2); title = str(d.get("title", "")).substr(0, 14); met = d.get("met", false); blinked = d.get("blinked", false); morning()

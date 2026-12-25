@@ -20,7 +20,7 @@ func setup() -> void:
 	for i in 22:
 		var p := AudioStreamPlayer3D.new(); p.bus = "Sound"; p.unit_size = 5.0; p.max_distance = 48.0; p.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE; p.panning_strength = 0.7; add_child(p); pool.append(p)
 	for i in 6: var p := AudioStreamPlayer.new(); p.bus = "Sound"; add_child(p); flatp.append(p)
-	for m in ["music_day", "music_night", "music_fight"]: music[m] = _loop(m, "Music")
+	for m in ["music_day", "music_night", "music_fight", "tune_lane", "tune_waltz", "tune_lullaby"]: music[m] = _loop(m, "Music")
 	for l in ["wind", "slide", "roll", "skate"]: loops[l] = _loop(l, "Sound"); want[l] = 0.0
 	fire = AudioStreamPlayer3D.new(); fire.stream = _looped("fire"); fire.bus = "Sound"; fire.unit_size = 4.0; fire.max_distance = 24.0; fire.position = Vector3(0, 0.6, 0); fire.volume_db = 3.0; add_child(fire)
 	if not quiet: fire.play()
@@ -52,6 +52,10 @@ func _process(dt: float) -> void:
 	var fighting := G.fight.state in ["count", "play"]
 	var night := smoothstep(0.35, 0.7, G.world.night)
 	var goal := {"music_fight": 1.0 if fighting else 0.0, "music_day": 0.0 if fighting else 1.0 - night, "music_night": 0.0 if fighting else night}
+	goal.merge({"tune_lane": 0.0, "tune_waltz": 0.0, "tune_lullaby": 0.0}); var own: String = Goods.item(G.goods.use.tune)[5] if G.goods.use.get("tune", "") != "" else ""
+	if not fighting: # the lane has a tune of its own; from a music box you can take one home
+		if own != "": goal[own] = 1.0; goal.music_day = 0.0; goal.music_night = 0.0
+		if G.players.any(func(q: Player) -> bool: return Lane.inside(q.position, 1.0)): for k: String in goal: goal[k] = 1.0 if k == "tune_lane" else 0.0
 	for k: String in music:
 		var p: AudioStreamPlayer = music[k]; level[k] = move_toward(level.get(k, 0.0), goal[k], dt * (0.9 if fighting else 0.28)); _vol(p, level[k])
 	want.wind = 0.0; want.slide = 0.0; want.roll = 0.0; want.skate = 0.0; var quick := 0.0

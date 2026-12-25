@@ -11,6 +11,8 @@ const KID_ORDER := ["y", "x", "z", "bx", "by", "bz", "sq", "hx", "hy", "hz", "hy
 enum { DY, DBX, DBY, DBZ, DSQ, DHX, DHY, DHZ, DHYO, FL, FLY, FR, FRY, BL, BLY, BR, BRY, TX, TZ, EL, ER, DOG }
 ## The cat has the same bones as Biscuit, and more tail: TC and TS bend it up and sideways, BK shuts the eyes.
 enum { TC = DOG, TS, BK, CAT }
+## And the unicorn has a neck: NX nods, NY turns, NZ leans, NB shuts the eyes.
+enum { NX = DOG, NY, NZ, NB, UNI }
 const DOG_ORDER := ["y", "bx", "by", "bz", "sq", "hx", "hy", "hz", "hyo", "fl", "fly", "fr", "fry", "bl", "bly", "br", "bry", "tx", "tz", "el", "er"]
 
 class Clip:
@@ -31,12 +33,12 @@ class Pose:
 		var d := c.d
 		for ch in range(part.x, mini(part.y, c.w)): var a := d[i + ch]; v[ch] = lerpf(v[ch], a + (d[j + ch] - a) * f, k)
 
-static var kid := {}; static var dog := {}; static var cat := {}
+static var kid := {}; static var dog := {}; static var cat := {}; static var uni := {}
 
 static func read(path := "res://baked/moves.json") -> bool:
 	var o: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not o is Dictionary: push_error("no motion data"); return false
-	kid = _set_of(o.kid, KID_ORDER); dog = _set_of(o.dog, DOG_ORDER); cat = _set_of(o.cat, DOG_ORDER + ["tc", "ts", "bk"]); return true
+	kid = _set_of(o.kid, KID_ORDER); dog = _set_of(o.dog, DOG_ORDER); cat = _set_of(o.cat, DOG_ORDER + ["tc", "ts", "bk"]); uni = _set_of(o.uni, DOG_ORDER + ["nx", "ny", "nz", "bk"]); return true
 
 static func _set_of(o: Dictionary, order: Array) -> Dictionary:
 	var out := {}; var from: Array = o.channels; var ix := []

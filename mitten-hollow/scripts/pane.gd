@@ -33,11 +33,11 @@ func _process(dt: float) -> void:
 	_hit = maxf(0.0, _hit - dt * 3.0); _toast -= dt; toast_p.modulate.a = move_toward(toast_p.modulate.a, 1.0 if _toast > 0.0 and show else 0.0, dt * 5.0)
 	if who.ammo > _had: _pop = 1.0
 	_had = who.ammo; _pop = maxf(0.0, _pop - dt * 4.0); tag.position.x = size.x - tag.size.x - 14.0 if position.x > 1.0 else 14.0; dot.visible = free; ammo.visible = free; dot.queue_redraw(); ammo.queue_redraw(); tag.visible = show; above.visible = show; if not show: ask[0].visible = false
-	if who.dev == Player.LOST and show and _toast < 0.5: toast("%s's controller is asleep. Any button on\nanother one takes over." % who.kname, 2.0)
+	if who.dev == Player.LOST and show and _toast < 0.5: toast("%s's controller is off.\nAny button on it brings it back." % who.kname, 2.0)
 	# the same words over the same heads, seen from here
 	var eye := G.split.eyes[who.seat]; var zoom := size / Vector2(G.split.ports[who.seat].size)
-	for k: Kid in talk.keys(): if not G.ui.bubbles.has(k) or G.ui.bubbles[k] != talk[k].b: talk[k].p.queue_free(); talk.erase(k)
-	for k: Kid in G.ui.bubbles:
+	for k: Node3D in talk.keys(): if not G.ui.bubbles.has(k) or G.ui.bubbles[k] != talk[k].b: talk[k].p.queue_free(); talk.erase(k)
+	for k: Node3D in G.ui.bubbles:
 		if not talk.has(k): talk[k] = {"b": G.ui.bubbles[k], "p": G.ui.bubble(k, G.ui.bubbles[k].s)}; above.add_child(talk[k].p)
 		G.ui.place_bubble(k, talk[k].p, talk[k].b, eye, zoom, size)
 	G.ui.place_signs(signs, above, show and G.fight.state == "off", eye, zoom, talk.values().map(func(q: Dictionary) -> Control: return q.p))
