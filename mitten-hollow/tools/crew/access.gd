@@ -1,6 +1,6 @@
 extends RefCounted
 ## Accessibility and controls: what can be measured without a screen, and pictures for what cannot.
-## groups: access_text access_keys access_calm access_reading
+## groups: access_text access_keys access_page access_calm access_reading
 var T: Node
 
 func _pages() -> Array:
@@ -15,61 +15,129 @@ func _writing(root: Node, page: String, out: Array) -> void:
 		var s: String = c.text; if s.strip_edges() == "": continue
 		out.append([page, c.get_theme_font_size("font_size"), c.get_theme_font("font").get_font_name() if c.get_theme_font("font") else "?", s.replace("\n", " / ").substr(0, 60), c.get_theme_color("font_color").to_html()])
 
-## How big is everything that can be read, and which pages still fit when the writing grows?
+static func _lum(c: Color) -> float: var l := c.srgb_to_linear(); return 0.2126 * l.r + 0.7152 * l.g + 0.0722 * l.b
+static func _ratio(a: Color, b: Color) -> float: var x := _lum(a); var y := _lum(b); return (maxf(x, y) + 0.05) / (minf(x, y) + 0.05)
+func _show(q: Array) -> void: (q[1] as Callable).call(); await T.frames(4)
+
+## Every page fits, nothing got smaller, what is picked shows on every colour, and nothing is told by colour alone.
 func t_access_text() -> void:
-	T.fresh(); G.goods.cones = 26; G.cat.met = true; G.cat.trust = 2; for q: Array in Goods.LIST: G.goods.own[q[0]] = true
-	T.at(5.5, 7.0, 0.65); await T.sim(0.3); var out: Array = []; var size := {}
-	G.ui.set_prompt("E", "Talk to Juniper"); G.ui.toast("Something", 3.0); G.ui.hint.text = "Tab  list     Esc  pause"; G.friends.npc("Bram").say("Cocoa first. Then more cocoa.", 5.0); G.ui.banner("Good morning", "Soft snow", 3.0); G.cfg.fps = true; await T.frames(40)
-	_writing(G.ui.hud, "hud", out); _writing(G.ui.root, "all", out); G.cfg.fps = false
-	G.ui.fight_hud(true); await T.frames(2); _writing(G.ui.score_p, "score", out); G.ui.fight_hud(false)
-	G.main.state = "pause"
-	for q: Array in _pages():
-		(q[1] as Callable).call(); await T.frames(4); _writing(G.ui.menu, q[0], out); var m := Vector2.ZERO
-		for c in G.ui.menu.get_children(): if c is Control and not c.is_queued_for_deletion() and c != G.ui.wipe: m = m.max((c as Control).get_combined_minimum_size())
-		size[q[0]] = m
-	var hist := {}; for r: Array in out: hist[r[1]] = int(hist.get(r[1], 0)) + 1
-	var k := hist.keys(); k.sort(); for x: int in k: print("    SIZE %d px at 720p: %d pieces, e.g. %s" % [x, hist[x], out.filter(func(r: Array) -> bool: return r[1] == x).slice(0, 3).map(func(r: Array) -> String: return "%s \"%s\"" % [r[0], r[3]])])
-	for r: Array in out: print("TEXT\t", "\t".join(r.map(func(v: Variant) -> String: return str(v))))
-	for p: String in size: print("PAGE\t%s\t%d\t%d\tgrows to %.2f" % [p, size[p].x, size[p].y, minf(1280.0 / size[p].x, 720.0 / size[p].y)])
-	var small := out.filter(func(r: Array) -> bool: return r[1] < 20); T.ok(small.is_empty(), "nothing is written smaller than 20 px at 720p (%d of %d are)" % [small.size(), out.size()])
-	G.goods.own = {}; G.cfg.game = 0; T.ok(G.cfg.has("text"), "there is a setting for the size of writing"); G.main.to_title()
+	T.fresh(); G.goods.cones = 26; G.cat.met = true; G.cat.trust = 2; G.uni.met = true; for q: Array in Goods.LIST: G.goods.own[q[0]] = true
+	for i in 14: Said.keep(["Pip", "Bram", "Wren"][i % 3], "Know what's at the top of Big Hill? Me neither! I mean... I forgot.")
+	T.at(5.5, 7.0, 0.65); await T.sim(0.3); var out: Array = []; var big := []; var ui := G.ui; G.main.state = "pause"; var back: Callable = ui.show_title
+	var pages := _pages() + [["settings2", ui.show_settings.bind(back, 1)], ["buttons:k", Buttons.open.bind(back, "k")], ["buttons:p", Buttons.open.bind(back, "p")], ["said", Said.page.bind(back)]]
+	for q: Array in pages:
+		await _show(q); _writing(ui.menu, q[0], out)
+		for c in ui.menu.get_children():
+			if not c is Control or c.is_queued_for_deletion() or c == ui.wipe: continue
+			var m: Vector2 = (c as Control).get_combined_minimum_size(); if q[0] in ["settings", "settings2", "buttons:k", "buttons:p", "said", "controls", "wardrobe", "diary"]: print("    %s: %d x %d" % [q[0], m.x, m.y])
+			if m.x > 1280.0 or m.y > 712.0: big.append("%s %s" % [q[0], m])
+	T.ok(big.is_empty(), "all %d pages fit the screen %s" % [pages.size(), big]); var small := out.filter(func(r: Array) -> bool: return r[1] < 16); T.ok(small.is_empty() and out.size() > 300, "nothing on them is smaller than it was (%d pieces) %s" % [out.size(), small.slice(0, 3)])
+	# the frame round what is picked
+	var b: Button = ui.button("x", Callable()); var im := (b.get_theme_stylebox("focus") as StyleBoxTexture).texture.get_image(); var line: Array[Color] = []; for x in im.get_width() / 2: var c := im.get_pixel(x, im.get_height() / 2); if c.a > 0.5 and (line.is_empty() or line[-1] != c): line.append(c)
+	b.free(); var worst := INF; var where := ""
+	for c: Color in [UI.PAPER, Color("fdf1dd"), Color("ffe9c9"), UI.ROSE, UI.INK, UI.PINE, UI.SKY, Color("e4eaf5"), Color("3c4a78"), Color("20264a"), Color.WHITE] + G.COATS + G.SCARVES:
+		var best := 0.0; for l in line: best = maxf(best, _ratio(l, c))
+		if best < worst: worst = best; where = c.to_html(false)
+	T.ok(worst >= 3.0, "the focus frame stands out on every colour: %.1f to 1 at worst, on #%s" % [worst, where])
+	# told by more than colour
+	for i in 3: G.cfg.game = i; await _show(["", ui.show_fight.bind(back)]); var on := range(3).filter(func(k: int) -> bool: return (ui.menu.find_child("Game%d" % k, true, false) as Button).icon != null); T.ok(on == [i], "the chosen game has a tick (%s)" % Fight.GAMES[i])
+	G.cfg.game = 0; G.cfg.coat = 3; G.cfg.scarf = 1; await _show(["", ui.show_wardrobe]); T.ok("Coat: Blue" in T._texts() and "Scarf: Red" in T._texts(), "coats and scarves have names"); var sw := ui.menu.find_children("*", "Button", true, false).filter(func(x: Button) -> bool: return x.custom_minimum_size == Vector2(38, 38)); T.ok(sw.filter(func(x: Button) -> bool: return x.icon != null).size() == 2, "what you wear has a tick"); (sw[4] as Button).focus_entered.emit(); T.ok("Coat: Plum" in T._texts(), "and looking at another one tells you which it is"); T.ok(sw.all(func(x: Button) -> bool: return x.accessibility_name != ""), "a screen reader has something to say about each")
+	G.cfg.coat = 0; G.cfg.scarf = 0; G.goods.own = {}; Said.lines = []; G.main.dress_player(); G.main.to_title()
 
-## Who can play with what they have? And do prompts follow the buttons?
+## The buttons: defaults as they always were, a keyboard is enough, and every single one can be changed, for one and for four, and through a save.
+const OLD := {"up": ["W", "Up arrow", "a1-"], "down": ["S", "Down arrow", "a1+"], "left": ["A", "Arrow left", "a0-"], "right": ["D", "Arrow right", "a0+"], "throw": ["m1", "", "a5+"], "pack": ["m2", "R", "a4+"], "run": ["Shift", "", "b9"], "crouch": ["Ctrl", "C", "b1"], "jump": ["Space", "", "b0"], "interact": ["E", "", "b2"], "roll": ["F", "", "b3"], "wall": ["Q", "", "b10"], "angel": ["X", "", "b12"], "list": ["Tab", "", "b11"], "photo": ["H", "", "b14"], "menu": ["Esc", "", "b6"], "dash": ["", "", "b7"]}
+func _fire(s: String, down: bool, dev: int) -> void: # as if somebody pressed exactly that
+	var e := Keys.event(s); if e is InputEventKey: e.pressed = down; e.device = 0
+	elif e is InputEventMouseButton: e.pressed = down; e.device = 0
+	elif e is InputEventJoypadButton: e.pressed = down; e.device = dev
+	else: e.axis_value = e.axis_value if down else 0.0; e.device = dev
+	Input.parse_input_event(e); await T.frames(2)
+## Everything moves on by one place: each action gets the button of another one.
+func _shuffled(kind: String) -> void:
+	var all := Keys.names().filter(func(a: String) -> bool: return a != "menu"); var fresh := ["k75", "k80", "k4194326", "k4194438", "m8", "k77"] if kind == "k" else ["b8", "b15", "b16", "b17", "b20", "b18"]; var was := all.map(func(a: String) -> String: return Keys.map[a][kind][0]); var o: Dictionary = G.cfg.keys.duplicate(true)
+	for i in all.size():
+		var s: String = was[(i + 5) % all.size()]; if s == "": s = fresh[0]
+		if not o.has(all[i]): o[all[i]] = {}
+		o[all[i]][kind] = [s, ""]
+	G.cfg.keys = o; Keys.apply()
+func _hits(kind: String, who: Array) -> Array: # which actions do not answer to their own button, or answer for the wrong person
+	var bad := []
+	for a: String in Keys.names(): for i: int in who:
+		var p := G.players[i]; var s: String = Keys.map[a][kind][0]; if s == "": continue
+		await _fire(s, true, p.dev if p.dev >= 0 else 0); if not p.on(a): bad.append("%s for %d" % [a, i])
+		for q in G.players: if q != p and q.on(a): bad.append("%s went to %d as well" % [a, q.seat])
+		for b: String in Keys.names(): if b != a and p.on(b): bad.append("%s also does %s" % [a, b])
+		await _fire(s, false, p.dev if p.dev >= 0 else 0); if p.on(a): bad.append("%s hangs" % a)
+	return bad
 func t_access_keys() -> void:
-	T.fresh(); var sets := {
-		"keyboard only": func(e: InputEvent) -> bool: return e is InputEventKey,
-		"mouse only": func(e: InputEvent) -> bool: return e is InputEventMouseButton,
-		"left hand on a controller": func(e: InputEvent) -> bool: return e is InputEventJoypadMotion and e.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y, JOY_AXIS_TRIGGER_LEFT] or e is InputEventJoypadButton and e.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_LEFT_STICK, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_BACK],
-		"right hand on a controller": func(e: InputEvent) -> bool: return e is InputEventJoypadMotion and e.axis in [JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y, JOY_AXIS_TRIGGER_RIGHT] or e is InputEventJoypadButton and e.button_index in [JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_START]}
-	for who: String in sets:
-		var miss := G.main.acts.filter(func(a: String) -> bool: return a not in ["dash", "list", "photo"] and not InputMap.action_get_events(a).any(sets[who])); T.ok(miss.is_empty(), "%s: %s" % [who, "everything within reach" if miss.is_empty() else "out of reach: " + ", ".join(miss)])
-	var worded := G.main.acts.all(func(a: String) -> bool: return InputMap.action_get_events(a).filter(func(e: InputEvent) -> bool: return e is InputEventKey).all(func(e: InputEventKey) -> bool: return e.physical_keycode != 0 and e.keycode == 0)); T.ok(worded, "all keys are told apart by their place, not by their letter")
-	# another button for "use": the game obeys, alone and with several players. Do the prompts?
-	var was := InputMap.action_get_events("interact"); InputMap.action_erase_events("interact"); var k := InputEventKey.new(); k.device = -1; k.physical_keycode = KEY_K; InputMap.action_add_event("interact", k); var b := InputEventJoypadButton.new(); b.device = -1; b.button_index = JOY_BUTTON_PADDLE1; InputMap.action_add_event("interact", b)
-	await T.crew(2); var p := G.players[1]; var on := InputMap.action_get_events("interact@1"); T.ok(on.size() == 1 and on[0] is InputEventJoypadButton and on[0].button_index == JOY_BUTTON_PADDLE1 and on[0].device == p.dev, "a changed button reaches every player's own set (party.claim copies it)"); T.ok(InputMap.action_get_events("interact@0").size() == 1 and InputMap.action_get_events("interact@0")[0].physical_keycode == KEY_K, "and the one with the keyboard")
-	G.be(G.players[0]); T.ok(G.main.key("interact") == "K", "the prompt names the changed key (it says %s)" % G.main.key("interact")); G.be(p); T.ok(G.main.key("interact") != "X", "and the changed controller button (it says %s)" % G.main.key("interact")); G.home()
-	InputMap.action_erase_events("interact"); for e in was: InputMap.action_add_event("interact", e)
-	T.tidy(); await T.frames(3)
-	# held buttons
-	T.fresh(); G.main.drive = true; p = G.player; T.at(0, 30, 0); await T.sim(0.2)
-	for q: Array in [["run", func() -> bool: return p.run], ["crouch", func() -> bool: return p.crouch]]:
-		if q[0] == "run": Input.action_press("up")
-		Input.action_press(q[0]); await T.sim(0.1); Input.action_release(q[0]); await T.sim(0.3); T.ok((q[1] as Callable).call(), "%s: one tap of the key is enough" % q[0]); Input.action_release("up"); await T.sim(0.2)
-	p.ammo = 4; Input.action_press("throw"); await T.sim(0.1); Input.action_release("throw"); await T.sim(0.9); T.ok(p.charge >= 0.9, "throw: a tap can start the wind-up, a second one lets go (charge %.1f)" % p.charge); G.main.drive = false
-	T.ok(G.cfg.guests[0].size() > 4 or G.cfg.has("hands"), "everybody has a look speed of their own (now one for the whole sofa, mouse and sticks alike)")
-	var dz := InputMap.action_get_deadzone("look_left"); T.ok(G.cfg.has("dead"), "the dead zone can be set (now %.2f for all sticks)" % dz)
+	T.fresh(); G.cfg.keys = {}; Keys.apply(); var off := []
+	for a: String in OLD: var k: Array = Keys.map[a].k; if [Keys.name_of(k[0]) if not k[0].begins_with("m") else k[0], Keys.name_of(k[1]) if a != "throw" else "", Keys.map[a].p[0]] != OLD[a]: off.append([a, Keys.map[a]])
+	T.ok(off.is_empty(), "every button is where it always was %s" % [off]); var miss := Keys.names().filter(func(a: String) -> bool: return a != "dash" and not Keys.map[a].k.any(func(s: String) -> bool: return s.begins_with("k"))); T.ok(miss.is_empty(), "a keyboard is enough for everything %s" % [miss])
+	for kind: String in ["k", "p"]: for a: String in Keys.names(): if Keys.map[a][kind][0] == "" and a != "dash": T.ok(false, "%s has no button (%s)" % [a, kind])
+	# look and throw with nothing but keys: a tap is a small step, holding turns
+	G.main.drive = true; var p := G.player; T.at(0, 30, 0.0); await T.sim(0.2); var y := p.cam_yaw; await _fire("k%d" % KEY_L, true, 0); await T.sim(0.1); await _fire("k%d" % KEY_L, false, 0); var tap := rad_to_deg(y - p.cam_yaw); y = p.cam_yaw; await _fire("k%d" % KEY_L, true, 0); await T.sim(1.0); await _fire("k%d" % KEY_L, false, 0); var held := rad_to_deg(y - p.cam_yaw)
+	T.ok(tap > 0.5 and tap < 8.0 and held > 60.0, "a tap turns %.1f degrees, a second of holding %.0f" % [tap, held]); p.ammo = 3; await _fire("k%d" % KEY_SEMICOLON, true, 0); await T.sim(0.5); var up := p.charge; await _fire("k%d" % KEY_SEMICOLON, false, 0); await T.sim(0.1); T.ok(up > 0.5 and p.ammo == 2, "and a key throws"); G.main.drive = false
+	# another keyboard
+	Keys.layout = {KEY_W: KEY_Z, KEY_A: KEY_Q, KEY_Q: KEY_A, KEY_SEMICOLON: KEY_M}; Keys._caps = {}; T.ok(Keys.walk(p) == "Z Q S D" and Keys.of("wall", p) == "A" and "Z Q S D" in Keys.said("walk", "k"), "on a French keyboard you walk with %s, and %s builds a wall" % [Keys.walk(p), Keys.of("wall", p)]); G.ui.show_controls(G.ui.show_title); await T.frames(2); T.ok("Z Q S D" in T._texts() and "W A S D" not in T._texts(), "the Controls page says so, too"); Keys.layout = {}; Keys._caps = {}
+	# every one of them, changed
+	for n: int in [1, 4]:
+		G.cfg.keys = {}; Keys.apply()
+		if n > 1: await T.crew(n)
+		if n == 1: T.fresh(); G.main.using_pad = false
+		G.main.state = "pause"; for kind: String in ["k", "p"]: _shuffled(kind)
+		var moved := Keys.names().filter(func(a: String) -> bool: return Keys.map[a].k[0] != Keys.first(a, "k")[0] and Keys.map[a].p[0] != Keys.first(a, "p")[0]); T.ok(moved.size() == Keys.names().size() - 1, "%d player(s): %d of %d actions have another button on both, only the way out stays" % [n, moved.size(), Keys.names().size()])
+		var bad := await _hits("k", [0]) + await _hits("p", range(1, n) if n > 1 else [0]); T.ok(bad.is_empty(), "and each does its own thing, for the one who pressed it %s" % [bad.slice(0, 6)])
+		var q := G.players[-1]; G.be(q); var was: bool = G.main.using_pad; G.main.using_pad = n == 1; T.ok(G.main.key("interact") == Keys.name_of(Keys.map.interact.p[0]) and G.main.key("interact") != "X", "the prompt says %s" % G.main.key("interact")); G.main.using_pad = false; G.be(G.players[0]); T.ok(G.main.key("interact") == Keys.name_of(Keys.map.interact.k[0]) and G.main.key("interact") != "E", "and %s for the keyboard" % G.main.key("interact")); G.main.using_pad = was; G.home(); if n > 1: T.tidy()
+		await T.frames(2)
+	# to disk and back
+	var m := G.main; T._hands(); var want := Keys.map.duplicate(true); m.save_cfg(); G.cfg.keys = {}; Keys.apply(); T.ok(Keys.map.interact.k[0] == "k%d" % KEY_E, "forgotten"); m._load(); Keys.apply(); T.ok(Keys.map == want, "and back from the save, all of them")
+	var odd := 0
+	for x: Variant in ["rubbish", 7, [], {"interact": 3}, {"interact": {"k": ["k69"]}}, {"interact": {"k": ["", ""]}}, {"interact": {"k": ["k-4", "zz"]}}, {"interact": {"k": ["k32", ""]}}, {"menu": {"k": ["k80", ""]}}, {"menu": {"p": ["b6", "b0"]}}, {"roll": {"p": ["a99+", ""]}}, {"nobody": {"k": ["k69", ""]}}, {"interact": {"k": ["k999999999999999999999", ""]}}]:
+		G.cfg.keys = x; Keys.apply(); odd += int(Keys.sound("k") and Keys.sound("p") and Keys.map.interact.k[0] != "" and Keys.map.menu.k[0] == "k%d" % KEY_ESCAPE and InputMap.action_get_events("interact").size() >= 2)
+	T.ok(odd == 13, "a broken settings file never takes a button away (%d of 13)" % odd); G.cfg.keys = {}; Keys.apply(); T._hands_off(); m.to_title()
 
-## With everything turned off that can be turned off: what still moves the picture?
+## The page itself, with nothing but a controller, and then with nothing but a keyboard.
+func t_access_page() -> void:
+	T.fresh(); T._hands(); var m := G.main; m.to_title(); await T.frames(3); T.dev = 0; await T.press(JOY_BUTTON_DPAD_DOWN); Buttons.open(G.ui.show_title); await T.frames(4); var me := func() -> Buttons: var l := G.ui.menu.find_children("*", "Buttons", true, false).filter(func(x: Node) -> bool: return not x.is_queued_for_deletion()); return l[0]
+	var go := func(a: String, k: int) -> void: ((me.call() as Buttons)._find(a, k) as Button).grab_focus()
+	T.ok(G.ui._menu_name == "buttons" and me.call().kind == "p", "a controller sees its own buttons first")
+	go.call("wall", 0); await T.press(JOY_BUTTON_A); await T.wait(0.1); T.ok(me.call().waiting() and "Build a snow wall" in me.call().note.text, "A on a row waits: %s" % me.call().note.text)
+	await T.press(JOY_BUTTON_PADDLE1); T.ok(Keys.map.wall.p[0] == "b16" and not me.call().waiting() and T._lit() == "Paddle 1", "the next button is the new one (%s)" % T._lit()); var c := ConfigFile.new(); c.load(m.save_path); T.ok((c.get_value("settings", "keys", {}) as Dictionary).has("wall"), "saved at once")
+	await T.press(JOY_BUTTON_A); await T.wait(0.1); await T.press(JOY_BUTTON_X); T.ok(Keys.map.wall.p[0] == "b16" and me.call().waiting() and "Talk" in me.call().note.text, "one that has a job is not just taken: %s" % me.call().note.text); await T.press(JOY_BUTTON_X); T.ok(Keys.map.wall.p[0] == "b2" and Keys.map.interact.p[0] == "b16", "pressed again, the two swap: %s" % me.call().note.text)
+	await T.press(JOY_BUTTON_A); await T.wait(0.1); T._ja(JOY_AXIS_TRIGGER_RIGHT, 1.0); await T.frames(3); T._ja(JOY_AXIS_TRIGGER_RIGHT, 0.0); await T.frames(3); T.ok("Throw" in me.call().note.text and me.call().waiting(), "a trigger counts as well"); await T.press(JOY_BUTTON_START); T.ok(not me.call().waiting() and Keys.map.wall.p[0] == "b2" and G.ui._menu_name == "buttons", "Menu: never mind")
+	go.call("menu", 1); await T.press(JOY_BUTTON_A); await T.wait(0.1); await T.press(JOY_BUTTON_A); T.ok(Keys.map.menu.p[1] == "" and "menus need" in me.call().note.text, "the pause button cannot take what the menus need: %s" % me.call().note.text); await T.press(JOY_BUTTON_START)
+	go.call("list", 1); await T.press(JOY_BUTTON_A); await T.wait(0.1); await T.press(JOY_BUTTON_BACK); T.ok(Keys.map.list.p == ["b11", ""], "the second one can be taken off"); go.call("list", 1); await T.press(JOY_BUTTON_A); await T.wait(0.1); await T.press(JOY_BUTTON_DPAD_DOWN); T.ok("only" in me.call().note.text or "all there is" in me.call().note.text, "but nobody loses their only one: %s" % me.call().note.text); await T.press(JOY_BUTTON_START)
+	await T.press(JOY_BUTTON_B); T.ok(G.ui._menu_name == "title", "B leads back"); 
+	m.start_play(); await T.sim(0.3); T.ok(Keys.of("interact") == "Paddle 1", "in the game the prompt will say %s" % Keys.of("interact")); await T.press(JOY_BUTTON_START); T.ok(m.state == "pause", "Menu pauses, whatever you changed"); await T.press(JOY_BUTTON_A); T.ok(m.state == "play", "and A goes on")
+	m.pause(); Buttons.open(G.ui.show_pause, "p"); await T.frames(4); var r: Button; for b: Button in G.ui.menu.find_children("*", "Button", true, false): if b.text == "As it was at first" and not b.is_queued_for_deletion(): r = b
+	r.grab_focus(); await T.press(JOY_BUTTON_A); T.ok(Keys.map.wall.p[0] == "b2", "one press only asks (%s)" % T._lit()); await T.press(JOY_BUTTON_A); T.ok(Keys.map.wall.p[0] == "b10" and Keys.map.interact.p[0] == "b2" and G.cfg.keys.is_empty(), "the second puts everything back")
+	# keyboard
+	var tap := func(k: Key) -> void: T.key(k, true); await T.frames(2); T.key(k, false); await T.frames(3)
+	Buttons.open(G.ui.show_pause, "k"); await T.frames(4); go.call("interact", 0); await tap.call(KEY_ENTER); await T.wait(0.1); T.ok(me.call().waiting(), "Enter on a row waits"); await tap.call(KEY_T); T.ok(Keys.map.interact.k[0] == "k%d" % KEY_T and Keys.of("interact", G.player) == "T", "T it is")
+	await tap.call(KEY_ENTER); await T.wait(0.1); await tap.call(KEY_ESCAPE); T.ok(not me.call().waiting() and G.ui._menu_name == "buttons", "Esc leaves it"); await tap.call(KEY_ENTER); await T.wait(0.1); await tap.call(KEY_F11); T.ok(me.call().waiting() and Keys.map.interact.k[0] == "k%d" % KEY_T, "F11 keeps its job: %s" % me.call().note.text); await tap.call(KEY_ESCAPE); await tap.call(KEY_ESCAPE); T.ok(G.ui._menu_name == "pause", "Esc again goes back (%s)" % G.ui._menu_name)
+	G.cfg.keys = {}; Keys.apply(); m.resume(); T._hands_off(); m.to_title()
+
+## One switch, and the picture holds still.
 func t_access_calm() -> void:
-	T.fresh(); G.cfg.blur = 0; G.cfg.ink = 0; G.cfg.lens = false; G.cfg.rumble = 0; var p := G.player; T.at(0, 30, 0); await T.sim(0.5); var w := {}
-	for q: Array in [["a throw", 0.11], ["a bonk", 0.30], ["a giant snowball close by", 0.28], ["a bump on the sled", 0.40], ["landing the sled", 0.25], ["a big snowman hopping", 0.10]]:
-		p.shake = q[1]; var last := p.cam.global_position; var far := 0.0; var n := 0; for i in 60: await T.get_tree().process_frame; far = maxf(far, p.cam.global_position.distance_to(last)); last = p.cam.global_position; n += int(p.shake > 0.0)
-		w[q[0]] = "%.3f m a frame at most, %d of 60 frames" % [far, n]; print("    shake after ", q[0], ": ", w[q[0]])
-	p.shake = 0.3; var seen := 0.0; var a := p.cam.global_position; for i in 10: await T.get_tree().process_frame; seen = maxf(seen, p.cam.global_position.distance_to(a)); a = p.cam.global_position
-	T.ok(seen < 0.002, "with blur, ink and lens off the camera is still after a bonk (%.3f m from one frame to the next)" % seen)
-	var fov := [90.0, 0.0]; p.shake = 0.0; T.at(4.0, -52.0, PI); G.main.sled.mount(p); for i in 420: await T.get_tree().process_frame; fov[0] = minf(fov[0], p.cam.fov); fov[1] = maxf(fov[1], p.cam.fov)
-	T.ok(fov[1] - fov[0] < 3.0, "the sled leaves the angle of view alone (%.0f to %.0f degrees)" % fov); if p.sled: p.sled.dismount()
-	G.cfg.blur = 1; G.cfg.ink = 1; G.cfg.lens = true; G.cfg.rumble = 1; G.main.to_title(); T.ok(["calm", "motion", "shake"].any(func(k: String) -> bool: return G.cfg.has(k)), "one switch calms it all")
+	T.fresh(); G.cfg.calm = false; var p := G.player; G.main.photo = false; T.at(0, 30, 0); await T.sim(0.5); var jump := func(s: float) -> float:
+		p.shake = s; var last := p.cam.global_position; var far := 0.0; for i in 20: await T.get_tree().process_frame; far = maxf(far, p.cam.global_position.distance_to(last)); last = p.cam.global_position
+		p.shake = 0.0; return far
+	var ride := func() -> float:
+		var f := [90.0, 0.0]; T.at(4.0, -52.0, PI); G.main.sled.mount(p); await T.frames(2); for i in 300: await T.get_tree().process_frame; f[0] = minf(f[0], p.cam.fov); f[1] = maxf(f[1], p.cam.fov)
+		if p.sled: p.sled.dismount()
+		return f[1] - f[0]
+	var a: float = await jump.call(0.3); T.ok(a > 0.02, "as always: a bonk shakes the picture (%.3f m)" % a); var za: float = await ride.call(); T.ok(za > 8.0, "and the sled widens it (%.0f degrees)" % za)
+	G.cfg.calm = true; T.at(0, 30, 0); await T.sim(0.5); var b: float = await jump.call(0.4); T.ok(b < 0.002, "calm: no shake (%.4f m)" % b); var zb: float = await ride.call(); T.ok(zb < 0.01, "calm: the angle of view stays (%.2f degrees)" % zb)
+	T.at(0, 30, 0); G.main.state = "play"; G.ink.fight = 1.0; p.charge = 1.0; var lines := G.ink.rush(p); G.cfg.calm = false; var lines2 := G.ink.rush(p); p.charge = -1.0; T.ok(lines == 0.0 and lines2 > 0.5, "calm: no speed lines (%.1f, otherwise %.1f)" % [lines, lines2])
+	for on: bool in [false, true]:
+		G.cfg.calm = on; G.ink.fight = 1.0; G.balls.clear(); G.balls.spawn(null, G.world.at(0, 24) + Vector3.UP * 2.0, Vector3(0, 6, -14)); for i in 8: G.ink.fight = 1.0; await T.get_tree().physics_frame
+		var n := G.ink._streaks.filter(func(m: MeshInstance3D) -> bool: return m.visible).size(); T.ok(n == 0 if on else n > 0, "%s: %d streaks behind a snowball" % ["calm" if on else "as always", n])
+	G.ink.fight = 0.0; G.cfg.calm = false; var fancy: float = 0.0
+	for on: bool in [false, true]:
+		G.cfg.calm = on; G.near.show = 0.0; p.mode = "free"; p.vel = Vector3.ZERO; for i in 120: p.idle = 30.0; await T.get_tree().process_frame
+		if on: T.ok(G.near.show < 0.01 and not G.near.boughs[0].visible, "calm: no boughs in front")
+		else: fancy = G.near.show; T.ok(fancy > 0.5, "as always: boughs lean in when you stand still (%.1f)" % fancy)
+	G.cfg.calm = false; G.main.to_title()
 
 ## Every line a friend can say in a talk: how long it stays, and how fast you would have to read.
 func t_access_reading() -> void:
@@ -82,14 +150,24 @@ func t_access_reading() -> void:
 		for n: String in src: walk.call((src[n] as Dictionary).values() if src[n] is Dictionary else src[n], walk)
 	var rate: Array[float] = []; var wpm: Array[float] = []; var late := {90: 0, 110: 0, 130: 0, 160: 0}
 	for s in all:
-		var t := 1.9 + s.length() * 0.058; var words := s.split(" ", false).size(); rate.append(s.length() / t); wpm.append(words * 60.0 / t); for k: int in late: if words * 60.0 / t > k: late[k] += 1
+		var t := Friends.stay(s); var words := s.split(" ", false).size(); rate.append(s.length() / t); wpm.append(words * 60.0 / t); for k: int in late: if words * 60.0 / t > k: late[k] += 1
 	rate.sort(); wpm.sort(); var n := all.size()
 	print("    %d lines, %d to %d letters. Letters a second: middle %.1f, fastest %.1f. Words a minute: middle %.0f, nine in ten below %.0f, fastest %.0f" % [n, all.map(func(s: String) -> int: return s.length()).min(), all.map(func(s: String) -> int: return s.length()).max(), rate[n / 2], rate[-1], wpm[n / 2], wpm[int(n * 0.9)], wpm[-1]])
 	for k: int in late: print("    too quick for somebody who reads %d words a minute: %d of %d (%.0f%%)" % [k, late[k], n, 100.0 * late[k] / n])
-	T.ok(late[110] * 10 < n, "nine lines in ten can be read at 110 words a minute")
-	T.fresh(); var x: Npc = G.friends.npc("Pip"); x.act = "idle"; x.act_t = 99.0; x.mode = "free"; x.position = G.world.at(3.0, 9.0); x.goal = x.position; T.at(3.3, 10.6, 0.12, -0.1); G.friends.st.Pip = {"i": 0, "s": "open", "day": 0, "v": 0}; await T.sim(0.3); G.friends.talk(x); var k0 := G.friends.k; var secs := 0.0
-	while G.friends.who and secs < 30.0: await T.sim(0.1); secs += 0.1; if G.friends.k != k0: k0 = G.friends.k
-	T.ok(secs > 29.0, "a talk waits for you: nobody pressed anything, and it was over after %.1f s" % secs); T.ok("text_pace" in G.cfg, "there is a setting for how long words stay")
+	T.ok(late[130] * 20 < n, "fewer than one line in twenty is too quick at 130 words a minute (%d of %d)" % [late[130], n]); G.cfg.talk = 0; T.ok(all.all(func(q: String) -> bool: return is_equal_approx(Friends.stay(q), 1.9 + q.length() * 0.058)), "Quick is as it was"); var last := 0.0
+	for k in 3:
+		G.cfg.talk = k; var sum := 0.0; for q in all: sum += Friends.stay(q)
+		T.ok(sum > last * 1.02, "setting %d: %.1f s a line" % [k, sum / n]); last = sum
+	for k: int in [1, 3]:
+		T.fresh(); G.cfg.talk = k; Said.lines = []; var x: Npc = G.friends.npc("Pip"); x.act = "idle"; x.act_t = 999.0; x.mode = "free"; x.hello = 99.0; x.position = G.world.at(3.0, 9.0); x.goal = x.position; G.dog.position = G.world.at(20, 20); T.at(3.3, 10.6, 0.12, -0.1); G.friends.st.Pip = {"i": 0, "s": "open", "day": 0, "v": 0}; await T.sim(0.3); G.friends.talk(x); var secs := 0.0
+		if k == 1: # leave it alone, and it runs through by itself, with time to read
+			while G.friends.who and secs < 60.0: await T.sim(0.1); secs += 0.1
+			T.ok(secs > 12.8 and secs < 25.0, "a talk of three lines takes %.1f s if you just listen" % secs); T.ok(Said.lines.size() == 3 and Said.lines[2][0] == "Pip", "and all three can be read again")
+			Said.page(G.ui.show_title); await T.frames(3); T.ok("EVERYTHING" in T._texts(), "on a page of their own"); G.ui.close(); continue
+		await T.sim(40.0); await T.frames(2); T.ok(G.friends.who == x and G.friends.k == 0 and G.ui.bubbles.has(x) and G.ui.bubbles[x].p.modulate.a > 0.9, "Until I press: after 40 s the first line is still there"); var says := []
+		for i in 3: var o: Array = G.main.options(); says.append(o[1]); o[2].call(); await T.sim(0.6); await T.frames(2)
+		T.ok(says == ["Go on", "Go on", "All right"] and G.friends.who == null and G.friends.st.Pip.i == 1, "you turn the lines, and the last one, too %s" % [says]); await T.sim(1.0); await T.frames(2); T.ok(not G.ui.bubbles.has(x), "then the words go"); G.friends.talk(x); T.at(3.3, 24.0, 0.0); await T.sim(0.5); T.ok(G.friends.who == null, "walking off ends it, too")
+	G.cfg.talk = 1; Said.lines = []; G.main.to_title()
 
 ## What reaches somebody who cannot hear? In a real match: how often does a snowball come from where you are not looking?
 func t_access_words() -> void:

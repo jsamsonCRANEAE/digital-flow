@@ -40,6 +40,7 @@ func _process(dt: float) -> void:
 	var st: String = G.main.state; var p := G.player
 	want = 0.0; if G.words.showing >= 0 or G.split.on: show = 0.0      # half a screen has no room for boughs
 	if G.words.showing >= 0 or G.split.on: pass
+	elif G.cfg.calm: show = 0.0
 	elif on and (st == "title" and not G.main._ward_on): want = 1.0
 	elif on and st == "play" and p.mode == "sit": want = smoothstep(1.5, 4.0, p.cozy)
 	elif on and st == "play" and (G.main.photo or p.idle > 9.0) and p.mode == "free" and not p.in_fight and p.vel.length() < 0.2: want = 0.8
