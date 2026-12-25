@@ -87,12 +87,12 @@ def models():
 def icons(out, thumb):
     """One picture for each tool in the strip: t_<tool id>.png becomes web/tools/<tool id>.webp."""
     O = bpy.data.objects
-    thumb(O['heri_chisel'], f'{out}/t_heri_lip.png', 18, 38, rot=(78, 0, 0))
+    thumb(O['heri_chisel'], f'{out}/t_heri_lip.png', 24, 30, rot=(-104, 0, 0))
     # the wedge half let into a piece of the dark side
     v = lambda w0, w1, y0, y1: [(-w1 / 2, y0), (w1 / 2, y0), (w0 / 2, y1), (-w0 / 2, y1)]
     side = [slab('a', [(-26, -50), (-7, -50), (-10, 50), (-26, 50)], 0, 9, 'wood:rosewood', bevel=.4, uv='x'), slab('b', [(7, -50), (26, -50), (26, 50), (10, 50)], 0, 9, 'wood:rosewood', bevel=.4, uv='x'), box('c', (52, 100, 7), (0, 0, -3.5), 'wood:mahogany', .5, uv='x')]
     thumb(join('icon_graft', side + [slab('w', v(20, 14, -14, 86), 1, 10.5, 'wood:maple', bevel=.4, uv='y')]), f'{out}/t_heri_graft.png', 24, 48, rot=(28, 0, 0))
-    g = join('icon_gauge', [gauge('g'), move(fence('f'), (0, -9, 0))]); thumb(g, f'{out}/t_heri_ledge.png', 28, 26, rot=(0, -64, 0))
+    g = join('icon_gauge', [gauge('g'), move(fence('f'), (0, -9, 0))]); thumb(g, f'{out}/t_heri_ledge.png', 24, 30, rot=(0, 66, 0))
     s = [sweep(f's{i}', np.c_[np.linspace(-80, 80, 40), 10 * np.sin(np.linspace(-1.6, 1.6, 40)) + i * 6.6, np.full(40, 3.2)], None, 'wood:maple', prof=np.array([(-3.1, -3.1), (3.1, -3.1), (3.1, 3.1), (-3.1, 3.1)]), uv='x') for i in range(3)]
     b = ball('b'); move(b, (0, 50, 0)); thumb(join('icon_bind', [b, *s]), f'{out}/t_heri_cord.png', 18, 48, rot=(0, 0, 62))
     # the card and one curl of maple lifting from its edge
