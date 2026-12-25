@@ -46,7 +46,7 @@ var lift := 0.0; var _t := randf() * 10.0; var _clock := randf() * 10.0; var _sq
 var _blow := 0.0; var _from := PackedFloat32Array(); var _done := _pose.v.duplicate(); var _seam := 0.0; var _job := -1; var _todo := []; var _made := []; var _worn: Node3D; var _want := {}      # an outfit being made
 var tip := 0.0                   # leaning into a turn on the sled
 var giggle := 0.0
-var _gait := 0.0; var _fast := 0.0; var _pack_u := 0.0; var _wind_u := 0.0; var _jump_u := 0.0; var _jump_at := 0.0; var _was_low := false; var _look := Vector2.ZERO; var _sway := Vector2.ZERO; var _swayv := Vector2.ZERO; var _was_v := Vector3.ZERO; var _was_yaw := 0.0; var _was_at := Vector3.INF
+var _gait := 0.0; var _fast := 0.0; var _pack_u := 0.0; var _wind_u := 0.0; var _jump_u := 0.0; var _jump_at := 0.0; var _jump_off := 0.0; var _was_low := false; var _look := Vector2.ZERO; var _sway := Vector2.ZERO; var _swayv := Vector2.ZERO; var _was_v := Vector3.ZERO; var _was_yaw := 0.0; var _was_at := Vector3.INF
 
 const SKINS := [Color("f6d3b8"), Color("e8b48f"), Color("c98d66"), Color("8f5d42"), Color("f9dcc6")]
 
@@ -214,7 +214,7 @@ func bonk(dir: Vector3, big := false) -> void:
 	charge = -1.0; pack_t = -1.0; safe = 1.6; wave = 0.0; mug = 0.0
 	vel += G.flat(dir).normalized() * 2.2
 	if in_fight: _blow = 0.07
-	if in_fight and self != G.player: plop = 1.15
+	if in_fight and self is Npc: plop = 1.15
 	else: stun = 0.4; act_out("hit")
 
 func hop() -> void:
@@ -236,7 +236,7 @@ func step(dt: float) -> void:
 	if pack_t >= 0.0:
 		pack_t += dt * (1.7 if warm > 0.0 else 1.0)
 		if pack_t > 0.5:
-			pack_t = -1.0; ammo = mini(ammo + 1, max_ammo()); if self == G.player: G.pad.buzz(0.22, 0.0, 0.05)
+			pack_t = -1.0; ammo = mini(ammo + 1, max_ammo()); if self is Player: G.pad.buzz(0.22, 0.0, 0.05, self as Player)
 			G.sfx.play("pack", position, -5.0, randf_range(0.92, 1.12))
 	if mode == "free" or mode == "roll": _walk(dt)
 	elif mode == "angel":
@@ -304,7 +304,7 @@ func _walk(dt: float) -> void:
 	if now != was:
 		_foot = -1 if posmod(maxi(now, was), 2) == 0 else 1; var ahead := 0.34 * sin(absf(_pose.v[Moves.LL if _foot < 0 else Moves.LR])) * size * (-1.0 if back else 1.0)
 		G.trails.boot(position + Basis(Vector3.UP, yaw) * Vector3(0.10 * _foot * size, 0, -ahead), G.yaw_of(vel) if sp > 0.5 and not back else yaw)
-		G.sfx.play("step%d" % (randi() % 5), position, (-7.0 if self == G.player else -14.0) + (2.0 if run else 0.0), randf_range(0.88, 1.12))
+		G.sfx.play("step%d" % (randi() % 5), position, (-7.0 if self is Player else -14.0) + (2.0 if run else 0.0), randf_range(0.88, 1.12))
 		if run: G.fx.kick(position + Vector3.UP * 0.05, -vel * 0.4, 3, 0.15)
 
 ## A layer's strength eases in and out over `secs`, so no pose ever snaps.
@@ -329,7 +329,7 @@ func _animate(dt: float) -> void:
 	var gl := _w("skate", skating, 0.35, dt); if gl > 0.0: p.mix(C.skate, _glide, gl * smoothstep(0.4, 1.8, sp))
 	var pu := _w("push", mode == "roll", 0.25, dt); if pu > 0.0: p.mix(C.push, u, pu)
 	var si := _w("sit", mode == "sit", 0.35, dt); if si > 0.0: p.mix(C.sit, _clock / C.sit.secs, si)
-	if mode != "sit" or self == G.player and G.cat and G.cat.act != "lap": lap = 0
+	if mode != "sit" or self is Player and G.cat and (G.cat.act != "lap" or G.cat.pal != self): lap = 0
 	if lap != 0: _lap_was = lap
 	var lp := _w("lap", lap != 0, 0.7, dt, 0.3); if lp > 0.0: p.mix(C.lap if _lap_was > 0 else C.lap_r, _clock / C.lap.secs, lp)      # somebody is asleep on it
 	var sl := _w("sled", mode == "sled", 0.3, dt)
@@ -340,7 +340,7 @@ func _animate(dt: float) -> void:
 	var pk := _w("pack", pack_t >= 0.0, 0.07, dt, 0.16); if pk > 0.0: p.mix(C.pack, _pack_u, pk, Moves.HEAD); p.mix(C.pack, _pack_u, pk, Moves.ARMS); p.mix(C.pack, _pack_u, pk, Moves.BODY); p.mix(C.pack, _pack_u, pk * legs, Moves.LEGS)
 	var mg := _w("mug", mug > 0.0, 0.3, dt)
 	if mg > 0.0:
-		_sip = fposmod(_sip + dt, 4.2); if _sip < dt and mug > 1.0: G.sfx.play("sip", position, -8.0 if self == G.player else -16.0)
+		_sip = fposmod(_sip + dt, 4.2); if _sip < dt and mug > 1.0: G.sfx.play("sip", position, -8.0 if self is Player else -16.0)
 		p.mix(C.hold, _clock / C.hold.secs, mg, Moves.ARMS); p.mix(C.hold, _clock / C.hold.secs, mg * 0.6, Moves.HEAD)
 		var k := mg * smoothstep(0.0, 0.12, _sip) * smoothstep(C.sip.secs, C.sip.secs - 0.2, _sip); p.mix(C.sip, _sip / C.sip.secs, k, Moves.ARMS); p.mix(C.sip, _sip / C.sip.secs, k, Moves.HEAD); p.mix(C.sip, _sip / C.sip.secs, k * 0.7 * (1.0 - seated), Moves.BODY)
 	if mg > 0.0 and lp > 0.0: p.v[Moves.AL] += 0.30 * mg * lp; p.v[Moves.AR] += 0.30 * mg * lp      # the mug goes over the cat
@@ -355,8 +355,10 @@ func _animate(dt: float) -> void:
 	var ch := _w("cheer", cheer > 0.0 and plop <= 0.0, 0.15, dt); if ch > 0.0: var q: float = _clock / C.cheer.secs; p.mix(C.cheer, q, ch, Moves.ARMS); p.mix(C.cheer, q, ch, Moves.HEAD); p.mix(C.cheer, q, ch * (1.0 - seated), Moves.BODY); p.mix(C.cheer, q, ch * legs, Moves.LEGS)
 	# off the ground
 	if grounded: _jump_u = 0.0
-	else: _jump_u = minf(1.0, (_jump_u if _jump_u > 0.0 or vy > 2.0 else 0.5) + dt / 0.72)
-	var busy := maxf(maxf(wi, pk), maxf(wv, mg)); var ju := _w("jump", not grounded and mode == "free", 0.10, dt, 0.08); if ju > 0.0: if not grounded: _jump_at = _jump_u
+	else:
+		var up := _jump_u <= 0.0; _jump_u = minf(1.0, (_jump_u if _jump_u > 0.0 or vy > 2.0 else 0.5) + dt / 0.72)
+		_jump_off = (_jump_at - _jump_u if W.get("jump", 0.0) > 0.0 else 0.0) if up else move_toward(_jump_off, 0.0, dt / 0.16)      # off again before the last landing is over: hurry back to the start of the move, never jump there
+	var busy := maxf(maxf(wi, pk), maxf(wv, mg)); var ju := _w("jump", not grounded and mode == "free", 0.10, dt, 0.08); if ju > 0.0: if not grounded: _jump_at = clampf(_jump_u + _jump_off, 0.0, 1.0)
 	if ju > 0.0: p.mix(C.jump, _jump_at, ju * (1.0 - 0.85 * busy), Moves.ARMS); p.mix(C.jump, _jump_at, ju, Moves.BODY); p.mix(C.jump, _jump_at, ju, Moves.LEGS); p.mix(C.jump, _jump_at, ju * (1.0 - wi), Moves.HEAD)
 	# the snap of a throw starts at full strength: the ball has already gone
 	if _throw < C.throw.secs:
@@ -419,7 +421,7 @@ func _animate(dt: float) -> void:
 	_breath -= dt
 	if _breath < 0.0:
 		_breath = randf_range(2.2, 3.4) / (1.0 + sp * 0.35)
-		if G.cam and position.distance_to(G.cam.global_position) < 16.0 and mode != "angel":
+		if G.cam and G.eye_far(position) < 16.0 and mode != "angel":
 			var m := head.global_position + Basis(Vector3.UP, yaw + _look.y) * Vector3(0, -0.06, -0.3)
 			for i in 2: G.fx.emit(Fx.SMOKE, m, Basis(Vector3.UP, yaw + _look.y) * Vector3(0, 0.12, -0.45) + vel * 0.6, 1.1, 0.10, -0.1, 1.5, 0.28, Color(1, 1, 1, 0.34))
 	if warm > 0.0 and randf() < dt * 1.6: G.fx.emit(Fx.SPARK, chest() + Fx.rnd(0.35), Vector3(0, 0.5, 0), 0.9, 0.06, 0.0, 0.5, 0.0, Color(1, 0.72, 0.35))

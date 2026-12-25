@@ -774,11 +774,14 @@ func set_time(t: float) -> void:
 ## A post or a pine between the camera and you dissolves around you, instead of hiding you.
 var standing: Array = []         # [mesh, box, dissolving now]
 var _veils := {}                 # material -> its dissolving twin
-func _clear_view(eye: Vector3) -> void:
-	var p := G.player; var on: bool = G.main.state == "play" and p != null; var chest := p.shown() + Vector3.UP * 0.80 if on else Vector3.ZERO
-	Rays.put("g_focus", Vector4(chest.x, chest.y, chest.z, 0.62 if on else 0.0))
+func _clear_view() -> void:
+	var on: bool = G.main.state == "play"; var lines: Array[PackedVector3Array] = []
+	for i in G.players.size():
+		var p := G.players[i]; var chest := p.shown() + Vector3.UP * 0.80 if on else Vector3.ZERO; Rays.put(["g_focus", "g_focus2", "g_focus3", "g_focus4"][i], Vector4(chest.x, chest.y, chest.z, 0.62 if on else 0.0))
+		if on and p.cam.is_inside_tree(): lines.append(PackedVector3Array([p.cam.global_position, chest]))
 	for s: Array in standing:
-		var hit: bool = on and (s[1] as AABB).intersects_segment(eye, chest) != null
+		var hit := false
+		for l in lines: if (s[1] as AABB).intersects_segment(l[0], l[1]) != null: hit = true; break
 		if hit == s[2]: continue
 		s[2] = hit; var mi: MeshInstance3D = s[0]; mi.material_override = _veil(mi.mesh.surface_get_material(0)) if hit else null
 func _veil(m: Material) -> Material:
@@ -801,19 +804,19 @@ func _process(dt: float) -> void:
 	var f := sin(_t * 9.1) * 0.10 + sin(_t * 14.7 + 1.0) * 0.08 + sin(_t * 23.3) * 0.05
 	flicker = 1.0 + f
 	if G.cam and G.cam.is_inside_tree(): # fine cubes near you, coarser ones far off; a few trees are checked each frame
-		var eye := G.cam.global_position
+		var sharp: float = 30.0 * [1.0, 1.0, 0.75, 0.5, 0.5][G.players.size() if G.split.on else 1]      # half the size on the screen, as good at half the distance
 		for i in 12:
-			_look = (_look + 1) % trees.size(); var t: Dictionary = trees[_look]; var fine: bool = eye.distance_to(t.pos) < (33.0 if t.fine else 30.0)
+			_look = (_look + 1) % trees.size(); var t: Dictionary = trees[_look]; var fine: bool = G.eye_far(t.pos) < sharp * (1.1 if t.fine else 1.0)
 			if fine != t.fine: t.fine = fine; (t.node as MeshInstance3D).mesh = t.lods[0 if fine else 1]
-		_clear_view(eye)
+		_clear_view()
 	flake_mat.set_shader_parameter("amount", air.flakes + air.swell * sin(_t * 0.03) + 0.25 * finale)
 	if absf(bell_swing) > 0.001: bell_swing *= exp(-1.1 * dt); bell.rotation.z = sin(_t * 9.0) * bell_swing
 	_smoke_t -= dt
 	if _smoke_t <= 0.0:
 		_smoke_t = 0.35
 		for c in chimneys: G.fx.emit(Fx.SMOKE, c, Vector3(0.25 + randf() * 0.2, 0.75, 0.1), 5.0, 0.35, -0.02, 0.12, 1.7, Color(0.92, 0.92, 0.96, 0.42))
-	if air.wind > 0.0 and G.cam and randf() < dt * 16.0: # loose snow races along the ground
-		var c := G.cam.global_position + G.fwd(G.cam.global_rotation.y) * randf_range(3.0, 13.0) + Fx.rnd(6.0); G.fx.emit(Fx.POWDER, at(c.x, c.z, 0.12), Vector3(5.5, 0.12, 0.6), 1.5, randf_range(0.18, 0.4), 0.0, 0.1, 0.5, Color(1, 1, 1, 0.42))
+	if air.wind > 0.0 and G.cam and randf() < dt * 16.0 * G.players.size(): # loose snow races along the ground
+		var by: Camera3D = G.eyes().pick_random(); var c := by.global_position + G.fwd(by.global_rotation.y) * randf_range(3.0, 13.0) + Fx.rnd(6.0); G.fx.emit(Fx.POWDER, at(c.x, c.z, 0.12), Vector3(5.5, 0.12, 0.6), 1.5, randf_range(0.18, 0.4), 0.0, 0.1, 0.5, Color(1, 1, 1, 0.42))
 	_spark_t -= dt
 	if _spark_t <= 0.0:
 		_spark_t = randf_range(0.08, 0.3)

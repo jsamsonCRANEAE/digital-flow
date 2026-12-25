@@ -7,7 +7,7 @@ const ORIGIN := Vector3(-64, -4, -70)
 const DAT := "res://baked/grid.dat"
 var vox: ImageTexture3D; var pal: ImageTexture; var dyn: ImageTexture; var lampt: ImageTexture; var grid: ImageTexture
 var _dyn_im: Image; var _lamp_im: Image; var ready_ok := false
-var tier := Vector4(4, 2, 1, 0); var lens: Lens; var fancy := false       # fancy: running on Vulkan or Direct3D 12
+var tier := Vector4(4, 2, 1, 0); var lens: Lens; var twins: Array[Lens] = []; var fancy := false       # fancy: running on Vulkan or Direct3D 12
 
 static func put(n: String, v: Variant) -> void: RenderingServer.global_shader_parameter_set(n, v.get_rid() if v is Texture else v)
 
@@ -56,19 +56,20 @@ func _process(dt: float) -> void:
 		_lamp_im.set_pixel(i, 0, Color(o.p.x, o.p.y, o.p.z, o.r)); _lamp_im.set_pixel(i, 1, Color(c.r * e, c.g * e, c.b * e, 1))
 	lampt.update(_lamp_im)
 	if lens: lens.pace = clampf((1.0 / 60.0) / maxf(dt, 0.001), 0.3, 2.4); lens.lamp_count = mini(L.size(), 32); lens.sun_dir = G.world.sun.basis.z; lens.sun_col = G.world.sun.light_color * G.world.sun.light_energy; lens.haze = lerpf(0.35, 1.0, G.world.night); lens.time = fmod(lens.time + dt, 3600.0); lens.lamp_rid = RenderingServer.texture_get_rd_texture(lampt.get_rid())
-	var n := 0; var S := []
+	for q in twins: q.like(lens)
+	var n := 0; var S := []; var room := mini(28, 15 + 3 * G.players.size())      # more of you, more spheres
 	for q in G.kids:
-		if n >= 17: break
+		if n >= room - 1: break
 		var up := q.lift; var b := q.shown(); var c: Color = q.look.get("coat", Color.WHITE); var h: Color = q.look.get("hat_col", c)
 		if q.mode == "angel": S.append([b + Vector3(0, 0.12 + up, 0), 0.22, c]); n += 1; continue
 		var hy := q.height_now(); S.append([b + Vector3(0, hy * 0.36 + up, 0), 0.23 * q.size, c]); S.append([b + Vector3(0, hy * 0.80 + up, 0), 0.24 * q.size, h]); n += 2
 	if G.dog: S.append([G.dog.position + Vector3(0, 0.27, 0), 0.2, Color("d9a066")]); n += 1
 	if G.cat: S.append([G.cat.position + Vector3(0, 0.17, 0), 0.14, Cat.FUR]); n += 1
-	if G.player and not G.player.roll.is_empty(): S.append([G.player.roll.node.position, G.player.roll.r, G.SNOW]); n += 1
+	for p in G.players: if not p.roll.is_empty(): S.append([p.roll.node.position, p.roll.r, G.SNOW]); n += 1
 	for p in G.builds.piles if G.builds else []:
-		if n >= 18: break
-		if p.position.distance_to(G.player.position) < 14.0: S.append([p.position + Vector3(0, p.radii[0] * 0.86, 0), p.radii[0], G.SNOW]); n += 1
-	for i in 18:
+		if n >= room: break
+		if G.far(p.position) < 14.0: S.append([p.position + Vector3(0, p.radii[0] * 0.86, 0), p.radii[0], G.SNOW]); n += 1
+	for i in 28:
 		if i < S.size(): var c: Color = (S[i][2] as Color).srgb_to_linear(); _dyn_im.set_pixel(i, 0, Color(S[i][0].x, S[i][0].y, S[i][0].z, S[i][1])); _dyn_im.set_pixel(i, 1, c)
 		else: _dyn_im.set_pixel(i, 0, Color(0, 0, 0, 0))
 	dyn.update(_dyn_im)

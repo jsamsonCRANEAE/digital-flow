@@ -30,16 +30,21 @@ func _ready() -> void:
 		l.add_child(MK.new().of(MK.FUR).cyl(Vector3(0, -0.23, 0), Vector3(0, 0.03, 0), 0.04, 0.062, tan, 9).ball(Vector3(0, -0.235, -0.015), Vector3(0.05, 0.038, 0.06), cream, 9).cubes(0.025, m, true, true))
 
 var _best := INF; var _since := 0.0 # how close he has come to the ball, and how long ago that was
+var pal: Player                  # with several of you he keeps to one: the last who petted him or threw for him, or whoever is much closer
 func ball_landed(p: Vector3) -> void:
 	if mode in ["follow", "chase"] and pet <= 0.0 and not G.player.in_fight and position.distance_to(p) < 34.0 and Vector2(p.x - World.HOME.x, p.z - World.HOME.y).length() < World.REACH - 1.0:
-		mode = "chase"; goal = p; t = 6.0; happy = 1.0; _best = INF; _since = 0.0
+		pal = G.player; mode = "chase"; goal = p; t = 6.0; happy = 1.0; _best = INF; _since = 0.0
 
 func do_pet() -> void:
-	pet = 2.6; mode = "follow"; vel = Vector3.ZERO; happy = 4.0
+	pal = G.player; pet = 2.6; mode = "follow"; vel = Vector3.ZERO; happy = 4.0
 	G.fx.hearts(position + Vector3.UP * 0.7, 7); G.sfx.play("pant", position, -2.0); G.sfx.play("bark", position, -9.0, 1.2)
 	G.days.tally("pets"); G.main.task("dog")
 
 func _process(dt: float) -> void:
+	var near := G.nearest(position); var d := position.distance_to(pal.position) if pal else INF
+	if near != pal and pet <= 0.0 and (position.distance_to(near.position) < d * 0.35 or d > 25.0 and G.far(position) < 12.0): pal = near
+	G.be(pal); _live(dt); G.home()
+func _live(dt: float) -> void:
 	_t += dt; happy = maxf(0.0, happy - dt * 0.6); pet = maxf(0.0, pet - dt); t -= dt; _bark -= dt
 	var pl := G.player
 	var want := Vector3.ZERO; var sp := 0.0; var sit := false
@@ -60,7 +65,7 @@ func _process(dt: float) -> void:
 		if randf() < dt * 15.0: G.fx.kick(position + G.fwd(yaw) * 0.4 + Vector3.UP * 0.1, -G.fwd(yaw) * 6.0, 2, 0.18)
 		if _dig < 0.0: mode = "follow"; G.trails.dab(position + G.fwd(yaw) * 0.4, 0.25, 0.8); happy = 1.5; act_out("shake"); G.main.task("fetch"); if randf() < 0.6: _woof()
 	else:
-		if G.player.in_fight: # watches from the bell
+		if pl.in_fight: # watches from the bell
 			var d := G.flat(Vector3(World.ARENA.x - 18.5, 0, 2.5) - position)
 			if d.length() > 1.0: want = d.normalized(); sp = clampf(d.length(), 2.5, 6.4)
 			else: sit = true; yaw = G.damp_ang(yaw, -PI / 2, 5.0, dt)

@@ -4,9 +4,9 @@ extends Node3D
 
 var rider: Player; var guest: Npc; var vel := 0.0; var yaw := PI; var home := Vector3.ZERO; var idle := 0.0; var top_y := 0.0; var slow := 0.0; var _tilt := Basis(); var vy := 0.0; var air := false
 
-func setup(p: Vector3) -> void:
+func setup(p: Vector3, which := 0) -> void:
 	home = p; position = p; rotation.y = yaw
-	var m := MK.new(); var w := Color("b5764a"); var red := Color("c8433f")
+	var m := MK.new(); var w := Color("b5764a"); var red: Color = [Color("c8433f"), Color("4a6fb5"), Color("e2a13a"), Color("3f7f6b")][which]
 	m.of(MK.WOOD); for i in 4: m.box(Transform3D(Basis(), Vector3((i - 1.5) * 0.125, 0.20, 0.05)), Vector3(0.056, 0.022, 0.56), 0.018, w.lightened(0.05 * (i % 2)))
 	for z: float in [-0.3, 0.35]: m.box(Transform3D(Basis(), Vector3(0, 0.165, z)), Vector3(0.25, 0.02, 0.04), 0.015, w.darkened(0.15))
 	m.of(MK.GLAZE)
@@ -34,7 +34,7 @@ func dismount() -> void:
 func step(dt: float) -> void:
 	var g := G.world.ground(position.x, position.z)
 	if rider:
-		var steer := Input.get_axis("left", "right"); var push := Input.get_axis("down", "up")
+		G.be(rider); var steer := Input.get_axis(rider.act("left"), rider.act("right")); var push := Input.get_axis(rider.act("down"), rider.act("up"))
 		if G.main.bot and not G.main.drive: steer = G.main.bot_steer; push = 1.0
 		var n := G.world.normal(position.x, position.z); var f := G.fwd(yaw)
 		var ice := G.world.on_ice(position.x, position.z)
@@ -76,11 +76,11 @@ func step(dt: float) -> void:
 		rider.tip = G.damp(rider.tip, -steer * 0.30, 6.0, dt)
 		rider.cam_yaw = G.damp_ang(rider.cam_yaw, yaw, 2.6, dt); rider.cam_pitch = G.damp(rider.cam_pitch, -0.20, 1.6, dt)
 		slow = slow + dt if absf(vel) < 0.7 and push <= 0.0 else 0.0
-		if not air and (G.main.tap("interact") or G.main.tap("jump")): dismount()
+		if not air and (rider.tap("interact") or rider.tap("jump")): dismount()
 		elif slow > 0.8 and top_y - position.y > 3.0: dismount()
 	else:
 		vel = 0.0; position.y = g; idle += dt
-		if position.distance_to(home) > 2.0 and idle > 9.0 and position.distance_to(G.player.position) > 9.0:
+		if position.distance_to(home) > 2.0 and idle > 9.0 and G.far(position) > 9.0:
 			G.fx.burst(position + Vector3.UP * 0.2, Vector3.UP, 1.2); position = home; yaw = PI
 	var nn := G.world.normal(position.x, position.z) if not air else Vector3.UP
 	var up := nn.lerp(Vector3.UP, 0.15).normalized(); var fw := G.fwd(yaw); var x := fw.cross(up).normalized()

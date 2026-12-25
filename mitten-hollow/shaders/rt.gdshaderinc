@@ -17,6 +17,9 @@ global uniform vec4 g_sky_low;
 global uniform vec3 g_sun_dir;
 global uniform float g_night;
 global uniform vec4 g_focus;   // where you are, and how wide a window to keep clear in front of you
+global uniform vec4 g_focus2; global uniform vec4 g_focus3; global uniform vec4 g_focus4;      // and your friends, on a split screen
+// Whose eyes are these? Each view sees a layer of its own (11 to 14). Playing alone you see them all, and are the first.
+#define FOCUS(L) (((L) & uint(1024)) != uint(0) ? g_focus : (((L) & uint(2048)) != uint(0) ? g_focus2 : (((L) & uint(4096)) != uint(0) ? g_focus3 : g_focus4)))
 global uniform vec4 g_ink;     // x everyday ink, y ink in a snowball fight, z which drawing of the line we are on, w spare
 global uniform vec4 g_inkring; // the ink runs out across the snow from here (xz) and has reached this far (z)
 const vec3 VO = vec3(-64.0, -4.0, -70.0);
@@ -116,7 +119,7 @@ vec3 rt_lamps(vec3 p, vec3 n, float b) {
 // Moving friends are spheres to the tracer: contact shade under boots, and shapes in the ice.
 float rt_dyn_shade(vec3 p, vec3 n) {
 	float o = 1.0;
-	for (int i = 0; i < 18; i++) {
+	for (int i = 0; i < 28; i++) {
 		vec4 s = texelFetch(g_dyn, ivec2(i, 0), 0); if (s.w <= 0.0) { break; }
 		vec3 d = s.xyz - p; float d2 = dot(d, d);
 		if (d2 < s.w * s.w * 40.0) { o *= 1.0 - clamp(max(dot(n, d), 0.0) / sqrt(d2) * s.w * s.w / d2, 0.0, 0.85); }
@@ -125,7 +128,7 @@ float rt_dyn_shade(vec3 p, vec3 n) {
 }
 float rt_dyn_trace(vec3 ro, vec3 rd, float tmax, out vec3 col, out vec3 n) {
 	float best = tmax; col = vec3(0.0); n = vec3(0.0, 1.0, 0.0);
-	for (int i = 0; i < 18; i++) {
+	for (int i = 0; i < 28; i++) {
 		vec4 s = texelFetch(g_dyn, ivec2(i, 0), 0); if (s.w <= 0.0) { break; }
 		vec3 oc = ro - s.xyz; float b = dot(oc, rd); float h = b * b - dot(oc, oc) + s.w * s.w;
 		if (h > 0.0) { float t = -b - sqrt(h); if (t > 0.02 && t < best) { best = t; col = texelFetch(g_dyn, ivec2(i, 1), 0).rgb; n = normalize(oc + rd * t); } }

@@ -31,6 +31,10 @@ func _setup() -> void:
 	var w := RDSamplerState.new(); w.mag_filter = b.mag_filter; w.min_filter = b.min_filter; w.repeat_u = RenderingDevice.SAMPLER_REPEAT_MODE_REPEAT; w.repeat_v = w.repeat_u; _wrap = _rd.sampler_create(w)
 	_ubo = _rd.uniform_buffer_create(304); works = true
 
+## On a split screen every view has a lens of its own, since each remembers its own last picture. They all take their settings from the first.
+func like(o: Lens) -> void:
+	for k: String in ["shutter", "pace", "samples", "beams", "haze", "steps", "sun_dir", "sun_col", "lamp_count", "mist", "mist_col", "gaps", "wind", "time", "line", "left", "vox_rid", "lamp_rid", "noise_rid", "enabled"]: set(k, o.get(k))
+
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_PREDELETE and _rd:
 		for s: RID in _sh.values(): _rd.free_rid(s)

@@ -34,8 +34,14 @@ func _shots(names: PackedStringArray) -> void:
 		spin = 0.0; if n.begins_with("word") or n.begins_with("wide"): await _word(n)
 		else: await call("s_" + n)
 		if n.begins_with("f") and n != "face" and n != "fightmenu" or n == "inkcost": continue
-		get_viewport().disable_3d = false; await frames(3); await snap(n); get_viewport().disable_3d = true
+		_cap(false); await frames(3); await snap(n); _cap(true)
 	get_tree().quit()
+## Lens cap on: only the frames we keep are worth drawing on a software GPU.
+func _cap(on: bool) -> void:
+	get_viewport().disable_3d = on or G.split.on
+	for v: Viewport in G.split.ports:
+		(v as SubViewport).render_target_update_mode = SubViewport.UPDATE_DISABLED if on or not G.split.on else SubViewport.UPDATE_ALWAYS
+		for a in args: if a.begins_with("--msaa="): v.msaa_3d = int(a.substr(7)) as Viewport.MSAA
 func _word(n: String) -> void: # word3: the page as you see it. wide3: only the picture, half without, half with
 	play(); G.main.pause(); await frames(2); G.ui.show_words(G.ui.show_pause, int(n.substr(4))); G.words._t = 2.0; G.ui.menu.visible = n.begins_with("word"); G.words.held = 0.5 if n.begins_with("wide") else -1.0
 	await wait(0.7)
@@ -265,7 +271,7 @@ func t_input() -> void: # everything through real input actions, like a person w
 	at(-3, 28, 0); await sim(0.3); await hold("angel", 0.1); ok(p.mode == "angel", "X flops down"); await sim(2.6); await hold("up", 0.2); ok(p.mode == "free" and G.main.is_done("angel"), "moving gets up, angel counted")
 	at(4.8, -52.4, PI); p.position.x = 4.9; G.dog.position = G.world.at(4, -40); await sim(0.3); await hold("interact", 0.1); ok(p.mode == "sled", "E climbs on the sled and stays on"); await sim(0.5); ok(p.mode == "sled", "still aboard half a second later")
 	await sim(1.5); await hold("interact", 0.1); ok(p.mode == "free", "E hops off, and does not climb straight back on"); await sim(0.3); ok(p.mode == "free", "really off")
-	var s := G.world.seats[6]; for k in G.main.npcs: k.mode = "free"; k.act = "stroll"; k.act_t = 60; k.goal = Vector3(-6, 0, 9)
+	var s := G.world.seats[6]; for k in G.main.npcs: k.mode = "free"; k.act = "stroll"; k.act_t = 60; k.seat = -1; k.goal = Vector3(-14, 0, 16); k.position = G.world.at(-14, 16)      # out of earshot, or the key would be for whoever has news
 	at(s.x * 1.12, s.z * 1.12, G.yaw_of(-s)); G.dog.position = G.world.at(20, 20); await sim(0.2); await hold("interact", 0.1); ok(p.mode == "sit", "E sits by the fire"); await sim(1.2); await hold("jump", 0.1); ok(p.mode == "free", "Space stands up")
 	var hut := Vector3(World.COCOA.x, 0, World.COCOA.y) + Basis(Vector3.UP, 0.93) * Vector3(0, 0, 1.9); at(hut.x, hut.z, 0.9); G.dog.position = G.world.at(20, 20); await sim(0.2); await hold("interact", 0.1); ok(p.mug > 0.0, "E takes a mug of cocoa")
 	var b := G.world.bell.position; at(b.x + 1.2, b.z, 0); G.dog.position = G.world.at(0, 20); await sim(0.2); Input.action_press("interact"); await frames(3); Input.action_release("interact"); ok(G.main.state == "pause" and G.ui._menu_name == "fight", "E rings the bell and asks how rough"); G.main.start_fight(); await sim(0.3); ok(G.fight.state == "count", "and the fight begins"); G.main.drive = false
@@ -479,11 +485,11 @@ func t_pad() -> void: # somebody on the sofa: nothing but a controller, and not 
 	var m := G.main; m.to_title(); await frames(3); m.save_path = "user://probe_test.cfg"; m.bot = false; m.drive = true; var p := G.player; G.cfg.met = true; await sim(0.3)
 	# title, settings, wardrobe
 	await press(JOY_BUTTON_DPAD_DOWN); ok(m.using_pad and _lit() == "Go outside", "the first press lights up a button (%s)" % _lit())
-	for i in 3: await press(JOY_BUTTON_DPAD_DOWN)
+	for i in 4: await press(JOY_BUTTON_DPAD_DOWN)
 	await press(JOY_BUTTON_A); ok(G.ui._menu_name == "settings" and _lit() == "slider", "A opens Settings"); var vol: float = G.cfg.music; await press(JOY_BUTTON_DPAD_LEFT); ok(G.cfg.music < vol, "left turns the music down"); await press(JOY_BUTTON_DPAD_RIGHT)
 	await press(JOY_BUTTON_B); ok(G.ui._menu_name == "title", "B goes back")
-	_ja(JOY_AXIS_LEFT_Y, 1.0); await frames(3); _ja(JOY_AXIS_LEFT_Y, 0.0); await frames(3); ok(_lit() == "Snowball fight", "the stick moves through menus too (%s)" % _lit())
-	G.ui.show_wardrobe(); await frames(4); for i in 2: await press(JOY_BUTTON_DPAD_UP)
+	_ja(JOY_AXIS_LEFT_Y, 1.0); await frames(3); _ja(JOY_AXIS_LEFT_Y, 0.0); await frames(3); ok(_lit() == "Play together", "the stick moves through menus too (%s)" % _lit())
+	G.ui.show_wardrobe(); await frames(4); for i in 3: await press(JOY_BUTTON_DPAD_UP)
 	var scarf: int = G.cfg.scarf; await press(JOY_BUTTON_DPAD_RIGHT); await press(JOY_BUTTON_A); ok(G.cfg.scarf != scarf, "a scarf can be picked"); var s2: int = G.cfg.scarf; await press(JOY_BUTTON_DPAD_RIGHT); await press(JOY_BUTTON_A); ok(G.cfg.scarf == s2 + 1, "and then the one next to it"); await press(JOY_BUTTON_B)
 	await press(JOY_BUTTON_DPAD_DOWN) if _lit() != "Go outside" else await frames(1); while _lit() != "Go outside": await press(JOY_BUTTON_DPAD_UP)
 	await press(JOY_BUTTON_A); ok(m.state == "play" and p.grounded, "A on Go outside starts the day, without a hop")
@@ -1027,3 +1033,195 @@ func t_cost() -> void: # how long the things you do mid-game may stall a frame
 	print("    wall %.1f ms, whole snowman %.1f ms, new coat %.1f ms, lanterns %.1f ms" % [a, b, c, d]); ok(a < 16.0, "a wall goes up without a stutter")
 func t_grid() -> void: # python wrote the raw grid; store it the way the game reads it
 	var f := FileAccess.open_compressed("res://baked/grid.dat", FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD); f.store_buffer(FileAccess.get_file_as_bytes(out.path_join("grid.raw"))); f.close(); ok(true, "ray grid stored")
+
+func t_options() -> void: # every button in Settings and the wardrobe that steps through choices: it changes, says so, takes effect and is saved
+	var m := G.main; fresh(); m.save_path = "user://probe_test.cfg"; m.bot = false; var applied := [0]; var n := 0
+	for page: Callable in [G.ui.show_settings.bind(G.ui.show_title), G.ui.show_wardrobe]:
+		page.call(); await sim(0.1)
+		for b: Button in G.ui.menu.find_children("*", "Button", true, false):
+			if not b.has_meta("key"): continue
+			var key: String = b.get_meta("key"); if key == "fullscreen": continue
+			var was: Variant = G.cfg[key]; var said := b.text; b.pressed.emit(); await frames(2); n += 1
+			var f := ConfigFile.new(); f.load(m.save_path); var kept: Variant = null
+			for sec in f.get_sections(): if f.has_section_key(sec, key): kept = f.get_value(sec, key)
+			ok(G.cfg[key] != was and is_instance_valid(b) and b.text != said and kept == G.cfg[key], "%s: %s -> %s, saved as %s" % [key, said, b.text, kept])
+			if key in ["hat", "face"]: ok(G.players[0].outfit[2 if key == "hat" else 3] == G.cfg[key] , "and worn")
+	ok(n >= 12, "%d buttons tried" % n); m.bot = true; DirAccess.remove_absolute(ProjectSettings.globalize_path(m.save_path))
+
+func t_rehop() -> void: # hopping again at any moment after landing never snaps the pose
+	play(); var p := G.player; G.dog.position = G.world.at(20, 20); var worst := [0.0, 0]; var was: Array[Vector3] = []
+	for gap in 9:
+		at(0, 30, 0); await sim(0.6); p.hop(); await sim(0.1)
+		while not p.grounded: await sim(1.0 / 60.0)
+		for k in gap: await sim(1.0 / 60.0)
+		was.assign(_limbs(p)); p.hop()
+		for k in 12:
+			await sim(1.0 / 60.0); var l: Array[Vector3] = []
+			l.assign(_limbs(p))
+			for i in was.size(): if (l[i] - was[i]).length() > worst[0]: worst[0] = (l[i] - was[i]).length(); worst[1] = gap
+			was = l
+	ok(worst[0] < 1.0, "hopping again right after landing does not snap (%.2f rad, %d steps after)" % worst)
+
+# ---------------------------------------------------------------- several of you
+func key(code: int, down: bool) -> void: var e := InputEventKey.new(); e.physical_keycode = code as Key; e.keycode = code as Key; e.pressed = down; Input.parse_input_event(e)
+func by(d: int, b: int) -> void: dev = d; await press(b)
+## Real buttons from here on, and a save file that is thrown away afterwards.
+func _hands() -> void: var m := G.main; m.save_path = "user://probe_test.cfg"; m.bot = false; m.drive = true
+func _hands_off() -> void: var m := G.main; m.bot = true; m.drive = false; dev = 0; DirAccess.remove_absolute(ProjectSettings.globalize_path(m.save_path))
+## n players in the snow, the first with keyboard and mouse, controllers 3, 5 and 7 for the rest.
+func crew(n: int) -> void:
+	while G.party.together(): G.party.leave(G.players[-1])
+	G.main.using_pad = false
+	for i in n - 1: G.party.join([3, 5, 7][i])
+	play(); await frames(1); if Array(args).any(func(a: String) -> bool: return a.begins_with("--shot")): _cap(true)
+	await frames(2)
+func spread(x: float, z: float) -> void: for i in G.players.size(): var p := G.players[i]; p.mode = "free"; p.position = G.world.at(x + i * 3.0, z); p.yaw = 0.0; p.cam_yaw = 0.0; p.vel = Vector3.ZERO; p.charge = -1.0; p.reset_physics_interpolation()
+func tidy() -> void: G.main.to_title(); while G.party.together(): G.party.leave(G.players[-1])
+
+func t_join() -> void: # sitting down together, with nothing but the controllers in your hands
+	fresh(); _hands(); var m := G.main; var g := G.party; m.using_pad = false; m.to_title(); await frames(3)
+	G.ui.show_together(G.ui.show_title); await frames(3); ok(G.ui._menu_name == "together" and G.players.size() == 1 and G.players[0].dev == Player.KEYS, "the page opens, and whoever is at the keyboard has a place")
+	await by(3, JOY_BUTTON_A); ok(G.players.size() == 2 and G.players[1].dev == 3, "A on a controller sits down"); await by(3, JOY_BUTTON_A); ok(G.players.size() == 2, "pressing A again does not sit down twice")
+	await by(5, JOY_BUTTON_A); await by(7, JOY_BUTTON_A); ok(G.players.size() == 4 and G.players.map(func(p: Player) -> int: return p.dev) == [Player.KEYS, 3, 5, 7], "four of you"); await by(9, JOY_BUTTON_A); ok(G.players.size() == 4, "a fifth has to wait")
+	var coats := func() -> Array: return G.players.map(func(p: Player) -> int: return p.outfit[0])
+	var c: Array = coats.call(); var once := {}; for x: int in c: once[x] = true
+	ok(once.size() == 4, "four different coats %s" % [c]); ok("Room for one more" not in _texts(), "all four cards taken")
+	var clash := false
+	for k in 9: await by(5, JOY_BUTTON_DPAD_RIGHT); var now: Array = coats.call(); clash = clash or range(4).any(func(i: int) -> bool: return now.count(now[i]) > 1 or i != 2 and now[i] != c[i])
+	ok(not clash, "all the way round the coats: never two the same, and nobody else's changes"); var o: Array = G.players[2].outfit.duplicate(); await by(5, JOY_BUTTON_DPAD_DOWN); await by(5, JOY_BUTTON_X); await by(5, JOY_BUTTON_Y); var q: Array = G.players[2].outfit; ok(q[1] != o[1] and q[2] != o[2] and q[3] != o[3], "hat, scarf and hair too")
+	dev = 7; var was: int = G.players[3].outfit[0]; _ja(JOY_AXIS_LEFT_X, 0.9); await frames(12); _ja(JOY_AXIS_LEFT_X, 0.0); await frames(3); ok(G.players[3].outfit[0] != was, "the stick chooses as well, one coat for one push")
+	ok(G.players.all(func(p: Player) -> bool: return p.kname == G.NAMES[p.outfit[0]]), "everyone is called after their coat (%s)" % g.names()); ok(G.cfg.guests[1] == q, "and the clothes are kept for next time")
+	await by(5, JOY_BUTTON_B); ok(G.players.size() == 3 and G.players[2].dev == 7 and G.players[2].seat == 2, "B leaves, and the rest move up"); await by(5, JOY_BUTTON_A); ok(G.players.size() == 4 and G.players[3].dev == 5, "and may come back")
+	await by(7, JOY_BUTTON_START); await sim(0.3); ok(m.state == "play" and G.split.on, "Menu goes outside, on a split screen"); m.pause(); G.ui.show_together(G.ui.show_pause); await frames(3)
+	for d in [3, 5, 7]: await by(d, JOY_BUTTON_B)
+	ok(G.players.size() == 1, "everybody has gone in"); dev = 3; await by(3, JOY_BUTTON_B); ok(G.ui._menu_name == "pause" and G.players[0].dev == Player.ANY and not G.split.on, "alone again: any controller is yours, one picture (%s)" % G.ui._menu_name); m.resume(); await frames(3)
+	ok(m.state == "play" and not get_tree().root.disable_3d and G.players[0].kname == "You", "and the game goes on"); m.to_title(); _hands_off()
+
+func t_owned() -> void: # every controller moves its own child and nobody else
+	fresh(); _hands(); await crew(4); var P := G.players; var from := func() -> Array: return P.map(func(p: Player) -> Vector3: return p.position)
+	for i in 4:
+		spread(0, 30); await sim(0.3); var a: Array = from.call()
+		if i == 0: key(KEY_W, true); await sim(0.8); key(KEY_W, false); await sim(0.05)
+		else: dev = P[i].dev; await push(JOY_AXIS_LEFT_Y, -1.0, 0.8)
+		var gone := P.map(func(p: Player) -> float: return G.flat(p.position - a[p.seat]).length()); ok(gone[i] > 1.2 and range(4).all(func(k: int) -> bool: return k == i or gone[k] < 0.05), "%s walks, the others stand (%s)" % [P[i].title if i == 0 else "controller %d" % P[i].dev, " ".join(gone.map(func(x: float) -> String: return "%.1f" % x))])
+	spread(0, 30); var yaw := P.map(func(p: Player) -> float: return p.cam_yaw); dev = 5; await push(JOY_AXIS_RIGHT_X, 1.0, 0.4); ok(absf(P[2].cam_yaw - yaw[2]) > 0.3 and P[1].cam_yaw == yaw[1] and P[3].cam_yaw == yaw[3] and P[0].cam_yaw == yaw[0], "the right stick turns only its own view")
+	ok(G.party.mouse() == P[0], "the mouse belongs to whoever has the keyboard")
+	for p in P: p.ammo = 3
+	var got := P.map(func(p: Player) -> int: return p.ammo); dev = 3; _ja(JOY_AXIS_TRIGGER_RIGHT, 1.0); await sim(0.5); ok(P[1].charge > 0.4 and P[0].charge < 0.0 and P[2].charge < 0.0, "one winds up"); dev = 7; _ja(JOY_AXIS_TRIGGER_RIGHT, 1.0); await sim(0.3); ok(P[3].charge > 0.2 and P[1].charge > 0.6, "another at the same time")
+	dev = 3; _ja(JOY_AXIS_TRIGGER_RIGHT, 0.0); await sim(0.15); ok(P[1].ammo == got[1] - 1 and P[3].charge > 0.2 and P[0].ammo == got[0] and P[3].ammo == got[3], "letting go throws one snowball, and only that one"); dev = 7; _ja(JOY_AXIS_TRIGGER_RIGHT, 0.0); await sim(0.2); ok(P[3].ammo == got[3] - 1, "then the other")
+	dev = 5; await by(5, JOY_BUTTON_A); ok(not P[2].grounded and P[0].grounded and P[1].grounded and P[3].grounded, "only one hops")
+	# prompts and messages go to the right corner
+	spread(0, 30); var s := G.world.seats[6]; for k in G.main.npcs: k.mode = "free"; k.act = "stroll"; k.act_t = 60; k.seat = -1; k.goal = Vector3(-14, 0, 16); k.position = G.world.at(-14, 16)
+	G.dog.position = G.world.at(20, 20); P[2].position = G.world.at(s.x * 1.12, s.z * 1.12); P[2].yaw = G.yaw_of(-s); await sim(0.2); var N := G.split.panes; ok(N[2].ask[0].visible and N[2].ask[2].text == "Sit by the fire" and not N[0].ask[0].visible and not N[1].ask[0].visible and not G.ui.prompt.visible, "the prompt shows on the right view only (%s, %s)" % [N[2].ask[1].text, N[2].ask[2].text])
+	await by(3, JOY_BUTTON_X); ok(P[2].mode == "free", "somebody else's X does nothing for you"); await by(5, JOY_BUTTON_X); ok(P[2].mode == "sit", "yours sits you down")
+	P[1].position = P[2].position + Vector3(0.3, 0, 0.3); await sim(0.2); await by(3, JOY_BUTTON_X); await sim(0.3); var gap := P[1].position.distance_to(P[2].position); ok(P[1].mode == "sit" and gap > 0.7 and gap < 1.2, "the next one gets the place beside you (%.2f m)" % gap)
+	P[3].position = P[2].position + Vector3(0.1, 0, 0.1); await sim(0.2); ok(N[3].ask[2].text != "Sit by the fire" or not N[3].ask[0].visible, "a full log is full"); await by(3, JOY_BUTTON_START); ok(G.main.state == "pause", "anyone may pause"); G.main.resume(); tidy(); _hands_off()
+
+func t_views() -> void: # where the views go, and that there are only as many as you need
+	for size: Vector2i in [Vector2i(1920, 1080), Vector2i(1365, 767), Vector2i(3440, 1440)]:
+		for n in [2, 3, 4]: for up: bool in [false, true]:
+			var r := Split.tiles(n, up, size); var fine: bool = r.size() == n
+			for i in n: fine = fine and Rect2i(Vector2i.ZERO, size).encloses(r[i]) and r[i].size == r[0].size; fine = fine and range(i).all(func(j: int) -> bool: return not r[i].intersects(r[j]))
+			if n == 4: fine = fine and r[3].end == size
+			ok(fine, "%d views on %s%s" % [n, size, " stacked" if up and n == 2 else ""])
+	fresh(); await sim(0.1); ok(not G.split.on and G.split.ports.is_empty() and not get_tree().root.disable_3d and G.split.visible == false, "alone there is no second view at all")
+	for n in [2, 3, 4]:
+		await crew(n); await sim(0.1); var sp := G.split; ok(sp.on and sp.ports.size() == n and sp.eyes.size() == n and sp.panes.size() == n and get_tree().root.disable_3d, "%d players, %d views" % [n, n]); ok(sp.spare.visible == (n == 3) and G.ui.list_p.visible == (n == 3), "the empty quarter shows the list only when there is one")
+		var own := true; for i in n: for j in n: own = own and sp.eyes[i].get_cull_mask_value(11 + j) == (i == j); own = own and sp.eyes[i].global_position.distance_to(G.players[i].cam.global_position) < 0.01 and sp.ports[i].world_3d == get_viewport().world_3d
+		ok(own, "each sees through their own eyes, and only their own aim")
+	G.be(G.players[2]); G.ui.toast("only for you"); G.home(); G.ui.toast("for everyone"); ok(G.split.panes[2].toast_l.text == "only for you" and G.split.panes[1].toast_l.text != "only for you" and G.ui.toast_l.text == "for everyone", "messages find their reader")
+	G.ui.say(G.main.npcs[0], "Hello you two!", 4.0); G.main.npcs[0].position = G.world.at(1, 27); spread(0, 30); await sim(0.6); ok(G.split.panes.all(func(q: Pane) -> bool: return q.talk.has(G.main.npcs[0])) and not G.ui.bubbles[G.main.npcs[0]].p.visible, "what somebody says can be read in every view")
+	G.main.pause(); await frames(3); ok(G.split.on, "the pause menu lies over the views"); G.main.resume(); G.main.photo = true; await frames(3); G.main.photo = false; G.cfg.stacked = true; await crew(2); await sim(0.1); ok(G.split.panes[1].position.y > 100.0 and G.split.panes[1].position.x < 1.0, "or one above the other"); G.cfg.stacked = false
+	G.main.to_title(); await frames(3); ok(not G.split.on and not get_tree().root.disable_3d and G.players.size() == 2, "the title is one picture again, and nobody is sent home"); tidy()
+
+func t_asleep() -> void: # flat batteries
+	fresh(); _hands(); await crew(3); var g := G.party; var P := G.players; spread(0, 30); await sim(0.2)
+	Input.joy_connection_changed.emit(5, false); await frames(3); ok(P[2].dev == Player.LOST and G.main.state == "pause" and P[2].kname in _texts(), "a controller falls asleep: everything waits, and it says whose"); ok(P[0].dev == Player.KEYS and P[1].dev == 3, "the others keep theirs")
+	await by(8, JOY_BUTTON_Y); ok(P[2].dev == 8 and P.size() == 3, "any button on another one takes over"); G.main.resume(); await sim(0.1); var z := P[2].position; dev = 8; await push(JOY_AXIS_LEFT_Y, -1.0, 0.6); ok(G.flat(P[2].position - z).length() > 0.8, "and it works"); z = P[2].position; dev = 5; await push(JOY_AXIS_LEFT_Y, -1.0, 0.6); ok(G.flat(P[2].position - z).length() < 0.4, "the old one no longer does")
+	Input.joy_connection_changed.emit(8, false); await frames(3); G.main.resume(); await sim(0.6); ok(G.main.state == "play" and "asleep" in G.split.panes[2].toast_l.text, "the rest may carry on, with a note in that view"); g.give(P[2], 5); ok(P[2].dev == 5, "back again")
+	await by(9, JOY_BUTTON_A); ok(P.size() == 3, "a stray button does not bring in a stranger"); await by(9, JOY_BUTTON_START); await sim(0.2); ok(P.size() == 4 and P[3].dev == 9, "Menu joins in the middle of the day"); ok(P[3].position.distance_to(P[0].position) < 4.0, "next to the first of you (%.1f m)" % P[3].position.distance_to(P[0].position))
+	P[3].position = G.world.at(0, 30); G.turn(P[3], func() -> void: G.builds.start_roll(P[3])); dev = 9; await push(JOY_AXIS_LEFT_Y, -1.0, 3.0); ok(P[3].mode == "roll", "rolling a snowball"); var n := _balls_down(); g.leave(P[3]); await sim(0.2); ok(P.size() == 3 and _balls_down() == n + 1, "whoever leaves puts it down for the others")
+	var sl := G.main.sleds[1] as Sled; sl.mount(P[1]); await sim(0.2); ok(P[1].mode == "sled", "on a sled"); g.leave(P[1]); await sim(0.3); ok(P.size() == 2 and G.main.sleds.all(func(q: Sled) -> bool: return q.rider == null), "and leaves the sled behind"); tidy(); _hands_off()
+
+func t_sides() -> void: # who throws at whom
+	for n in range(1, 5):
+		for rivals: bool in [false, true]:
+			for r in 6:
+				var s := Fight.sides(n, rivals, r); var all: Array = s[0] + s[1]; all.sort(); pass
+				if all != range(n) or rivals and n > 1 and (s[0].is_empty() or s[1].is_empty()) or not rivals and not s[1].is_empty(): ok(false, "sides for %d, round %d: %s" % [n, r, s])
+	var with := {}; for r in 3: with[Fight.sides(4, true, r)[0][1]] = true
+	ok(with.size() == 3, "four against each other: everybody gets to team up with everybody"); with = {}; for r in 3: with[Fight.sides(3, true, r)[0][0]] = true
+	ok(with.size() == 3, "three: everybody is on the small side once (a friend helps out)")
+	fresh(); ok(G.fight.who_plays() == "You, Juniper and Bram against Wren, Otis and Pip.", "alone, as always (%s)" % G.fight.who_plays())
+	for n in [2, 3, 4]:
+		for rivals: bool in [false, true]:
+			G.cfg.rivals = rivals; await crew(n); G.fight.begin(); await sim(0.2); var f := G.fight; var a := f.warm_team.size(); var both := f.warm_team + f.cool_team
+			ok(a == f.cool_team.size() and a == Fight.strong(n) and G.players.all(func(p: Player) -> bool: return p in both and p.in_fight), "%d players %s: %d a side, all of you in" % [n, "against each other" if rivals else "together", a]); ok((G.players.any(func(p: Player) -> bool: return p in f.cool_team)) == rivals, "on the right sides"); ok((f.fan != null) == (both.size() < n + 5) and both.size() + (1 if f.fan else 0) == n + 5, "and whoever is left over watches")
+			f.leave()
+	G.cfg.rivals = false; tidy()
+func _brawl(n: int, rivals: bool) -> void: # a whole fight, everybody throwing
+	fresh(); G.cfg.rivals = rivals; G.cfg.difficulty = 1; await crew(n); var f := G.fight; f.begin(); var cd := {}; var t := 0.0; var on := {}; for p in G.players: cd[p] = randf()
+	while f.state in ["count", "play"] and t < 170.0: # the same so-so human as in the fights alone, two to four times over
+		await get_tree().physics_frame; t += 1 / 60.0
+		if f.state != "play": continue
+		for p in G.players:
+			cd[p] -= 1 / 60.0; if not p.can_act() or p.pack_t >= 0.0: continue
+			if p.ammo == 0: p.start_pack(); continue
+			if cd[p] > 0.0: continue
+			var o: Kid = f.pick_foe(p); if o == null: continue
+			cd[p] = randf_range(1.6, 2.8); p.yaw = G.yaw_of(o.position - p.position); var v := Balls.solve(p.hand(), o.chest() + Vector3(randfn(0, 0.5), randfn(0, 0.25), randfn(0, 0.5)), 18.0); if v != Vector3.ZERO: G.turn(p, func() -> void: p.throw_at(p._assist(v)))
+	var sum := 0; for p in G.players: sum += p.bonks
+	print("    %d players %s: %d-%d in %.0f s, %s" % [n, "against each other" if rivals else "together", f.score[0], f.score[1], t, f.landed()])
+	ok(f.state == "end", "a fight that ends"); ok(sum >= 3 and sum <= f.score[0] + f.score[1], "bonks counted for each of you (%d)" % sum); await sim(8.5); ok(f.state == "off" and G.players.all(func(p: Player) -> bool: return not p.in_fight), "and everyone is friends again"); G.cfg.rivals = false; tidy()
+func t_brawl2() -> void: await _brawl(2, true)
+func t_brawl3() -> void: await _brawl(3, true)
+func t_brawl4() -> void: await _brawl(4, true)
+func t_brawl4b() -> void: await _brawl(4, false)
+func t_brawl2b() -> void: await _brawl(2, false)
+func t_brawl3b() -> void: await _brawl(3, false)
+
+func t_shared() -> void: # one village, one day, one cat
+	fresh(); _hands(); await crew(3); var P := G.players; var m := G.main; var f := G.friends; var c := G.cat
+	# two friends, two of you
+	for k in m.npcs: k.mode = "free"; k.act = "idle"; k.act_t = 999.0; k.position = G.world.at(-20 + m.npcs.find(k) * 3, 36); k.goal = k.position
+	spread(-10, 26); var j: Npc = m.npcs[0]; var b: Npc = m.npcs[1]; j.position = G.world.at(-10, 24.6); b.position = G.world.at(-7, 24.6); G.dog.position = G.world.at(20, 0); _cat_at(20, 20); await sim(0.3)
+	await by(3, JOY_BUTTON_X); ok(f.who == b and f.talker == P[1], "the second of you talks to Bram"); G.be(P[0]); ok(not f.can_talk(j), "one story at a time: the first waits, or listens"); G.home(); await sim(0.3); ok(G.split.panes[0].talk.has(b) and G.split.panes[1].talk.has(b), "and can read along"); var g2 := 0
+	while f.who and g2 < 12: await by(3, JOY_BUTTON_X); await sim(1.4); g2 += 1
+	f.stop(); G.be(P[0]); ok(f.can_talk(j), "then it is the other's turn"); G.home()
+	# the cat picks one of you
+	spread(0, 30); _cat_at(6.5, 31); await sim(0.5); ok(c.pal == P[2], "the cat minds whoever is nearest (%s)" % c.pal.kname); c.trust = 2; var s := G.world.seats[1]; _cat_at(s.x * 1.7, s.z * 1.7); G.turn(P[2], func() -> void: P[2].sit_at(s, -s)); await sim(22.0); ok(c.act == "lap" and c.pal == P[2] and P[2].lap != 0 and P[0].lap == 0, "and sleeps on that lap (%s)" % c.act)
+	P[1].position = P[2].position + Vector3(0.6, 0, 0.3); await sim(1.0); ok(c.act == "lap" and c.pal == P[2], "somebody walks up: it stays"); G.party.leave(P[2]); await sim(0.4); ok(c.act != "lap" and c.position.y < G.world.ground(c.position.x, c.position.z) + 0.3 and c.pal in P, "its lap goes home: it jumps down"); await sim(1.0)
+	# the dog goes with whoever threw last
+	G.party.join(5); spread(0, 30); P[2].position = G.world.at(22, 30); G.dog.position = G.world.at(1, 31); G.dog.pal = P[0]; await sim(0.5); G.turn(P[1], func() -> void: G.dog.ball_landed(G.world.at(5, 24))); ok(G.dog.pal == P[1] and G.dog.mode == "chase", "Biscuit fetches for the one who threw")
+	# snowballs between you, and a list you finish together
+	spread(0, 30); await sim(0.2); P[0].ammo = 3; P[1].position = G.world.at(0, 25); P[1].safe = 0.0; var hit := P[0].bonks; G.turn(P[0], func() -> void: P[0].throw_at(Vector3(0, 2.2, -13))); await sim(1.0); ok(P[1].stun > 0.0 or G.split.panes[1]._frost > 0.0, "a snowball between friends lands, frost on that view only"); ok(G.split.panes[2]._frost <= 0.0, "not on the third")
+	# to bed together
+	var n := G.days.n; m.sleep(); await sim(7.0); ok(G.days.n == n + 1 and m.state == "play", "one bedtime for everyone"); ok(P.size() == 3 and P[1].position.distance_to(P[0].position) < 6.0 and P[2].position.distance_to(P[0].position) < 6.0 and P[1].position.distance_to(P[2].position) > 0.5, "and you all come out of the same door"); ok(G.days.book.size() > 0, "one diary"); tidy(); _hands_off()
+
+# ---- pictures of several players
+func _look(p: Player, x: float, z: float, yaw: float, pitch := -0.16) -> void: p.position = G.world.at(x, z); p.yaw = yaw; p.cam_yaw = yaw; p.cam_pitch = pitch; p.vel = Vector3.ZERO; p.reset_physics_interpolation()
+func s_page() -> void:
+	G.main.using_pad = false; G.ui.show_together(G.ui.show_title); for d in [3, 5]: G.party.join(d)
+	G.ui.show_together(G.ui.show_title); await wait(1.2)
+func s_page4() -> void:
+	G.main.using_pad = false; G.ui.show_together(G.ui.show_title); for d in [3, 5, 7]: G.party.join(d)
+	G.party.changed(5, false); G.ui.show_together(G.ui.show_title); await wait(1.2)
+func s_two() -> void:
+	await crew(2); _cap(true); G.world.set_time(0.12); var P := G.players; _look(P[0], 1.5, 11.0, 0.35); _look(P[1], -1.4, 9.0, -0.7); G.dog.position = G.world.at(0.2, 8.6); await wait(1.2); P[1].wave = 2.0; await wait(0.3)
+func s_stacked() -> void: G.cfg.stacked = true; await s_two(); G.cfg.stacked = false
+func s_three() -> void:
+	await crew(3); _cap(true); G.world.set_time(0.64); var P := G.players; var s := G.world.seats[6]; _look(P[1], 3, 5, 0); G.turn(P[1], func() -> void: P[1].sit_at(s, -s)); _look(P[2], 2.6, 14.0, 0.3); _look(P[0], -4.0, 10.0, -0.6); G.ui.say(G.main.npcs[0], "Is that all three of you? Budge up!", 9.0); await wait(1.6)
+func s_quad() -> void:
+	await crew(4); _cap(true); G.world.set_time(0.20); var P := G.players; _look(P[0], 2.0, 12.0, 0.25); _look(P[2], -28.5, 5.5, 0.8); _look(P[3], 7.0, 33.0, 0.5); G.turn(P[3], func() -> void: G.builds.start_roll(P[3])); P[3].roll.r = 0.62
+	var sl: Sled = G.main.sleds[1]; P[1].position = sl.position; sl.mount(P[1]); await wait(2.6)
+func s_vs() -> void: # everybody against everybody
+	G.cfg.rivals = true; await crew(4); _cap(true); G.world.set_time(0.16); G.fight.begin(); G.fight.state = "play"; G.ui.big(""); await wait(1.4)
+	for p in G.players: var o := G.fight.pick_foe(p); if o: p.cam_yaw = G.yaw_of(o.position - p.position); p.yaw = p.cam_yaw; p.charge = 0.7
+	await wait(0.35); G.cfg.rivals = false
+func s_vsmenu() -> void: await crew(4); G.cfg.rivals = true; G.main.pause(); G.ui.show_fight(G.ui.show_pause); await wait(0.6); _cap(true); G.cfg.rivals = false
+func s_views() -> void: # what one to four views cost on whatever draws this: --n=2, --cheap for simpler shadows
+	var n := 1; for a in args: if a.begins_with("--n="): n = int(a.substr(4))
+	G.cfg.smooth = false; await crew(n); spread(-3.0, 9.0); await frames(20)
+	if args.has("--cheap"): G.world.sun.directional_shadow_max_distance = 34.0
+	if args.has("--noshadow"): G.world.sun.shadow_enabled = false
+	_cap(false); await frames(2); var t := Time.get_ticks_usec(); await frames(3); print("    %d views %s: %.0f ms a frame, %d triangles, %d draws" % [n, "cheap" if args.has("--cheap") else ("noshadow" if args.has("--noshadow") else ""), (Time.get_ticks_usec() - t) / 3000.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]); _cap(true); get_tree().quit()

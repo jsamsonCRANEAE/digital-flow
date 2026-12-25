@@ -20,7 +20,11 @@ static var days: Days
 static var words: Words
 static var mirror: Mirror
 static var friends: Friends
-static var player: Player
+static var party: Party
+static var split: Split
+static var players: Array[Player] = []     # everybody who plays, whoever lives here first; usually that is just you
+static var player: Player                  # the one this moment is about: see be()
+static var acting := false                 # are we in the middle of one player's turn? Then small messages are for them alone
 static var dog: Dog
 static var cat: Cat
 static var kids: Array[Kid] = []
@@ -32,7 +36,8 @@ static var snow_mat: ShaderMaterial        # the same, with an ink line round it
 static var cfg := {
 	"rumble": 1, "buttons": 0,
 	"music": 0.7, "sound": 0.9, "sens": 1.0, "invert": false, "fullscreen": true, "aim_help": true,
-	"quality": 2, "blur": 1, "ink": 1, "words": 4095, "fps": false, "lens": true, "smooth": true, "difficulty": 1, "time": 0, "coat": 0, "scarf": 0, "hat": 0,
+	"quality": 2, "blur": 1, "ink": 1, "words": 4095, "fps": false, "lens": true, "smooth": true, "difficulty": 1, "time": 0, "coat": 0, "scarf": 0, "hat": 0, "face": 0,
+	"guests": [[3, 4, 1, 1], [1, 2, 4, 2], [5, 6, 3, 3]], "rivals": false, "stacked": false,      # what friends wore last time (coat, scarf, hat, face); one team or two; two views side by side or stacked
 }
 const COATS := [Color("c8433f"), Color("e2a13a"), Color("3f7f6b"), Color("4a6fb5"), Color("8a5aa8"), Color("e58ca0"), Color("6b4a3a"), Color("ece2cf")]
 const SCARVES := [Color("f3dfb2"), Color("d9534a"), Color("4fa08b"), Color("5f86d1"), Color("f0b040"), Color("a873c4"), Color("f2f2ef"), Color("35405e")]
@@ -40,6 +45,30 @@ const HATS := ["Pom-pom beanie", "Bear ears", "Trapper hat", "Elf cap", "Ear muf
 const WARM := Color("d9534a")
 const COOL := Color("4a78c4")
 const SNOW := Color("e4eaf5")
+
+const FACES := [[1, "6b3f2a", 2], [3, "1f1a1c", 0], [0, "d8a95a", 1], [2, "2c211d", 3], [4, "a34a2f", 0], [1, "8d8792", 2], [3, "2c211d", 2], [2, "6b3f2a", 1]]      # skin, hair, how it is cut
+const NAMES := ["Red", "Honey", "Pine", "Blue", "Plum", "Rose", "Cocoa", "Cream"]      # what a coat makes you, when several play
+
+## One to four can play. `player` and `cam` mean whoever is acting; the code that asks only ever has to think of one of them.
+static func be(p: Player) -> void: player = p; cam = p.cam; acting = true
+## Do something as if it were `p`'s turn, then hand the turn back.
+static func turn(p: Player, what: Callable) -> void:
+	var was := player; var a := acting; be(p); what.call(); player = was; cam = was.cam; acting = a
+static func home() -> void: player = players[0]; cam = player.cam; acting = false
+static func nearest(at: Vector3) -> Player:
+	var o := players[0]
+	for p in players: if p.position.distance_squared_to(at) < o.position.distance_squared_to(at): o = p
+	return o
+## How far away the nearest player is; how far the nearest eye; and whether anybody can see that spot.
+static func far(at: Vector3) -> float: return nearest(at).position.distance_to(at)
+static func eyes() -> Array[Camera3D]: return split.eyes if split and split.on else ([players[0].cam] as Array[Camera3D])
+static func eye_far(at: Vector3) -> float:
+	var o := INF
+	for c in eyes(): if c.is_inside_tree(): o = minf(o, c.global_position.distance_to(at))
+	return o
+static func seen(at: Vector3, within := INF) -> bool:
+	for c in eyes(): if c.is_inside_tree() and c.global_position.distance_to(at) < within and c.is_position_in_frustum(at): return true
+	return false
 
 static func damp(a: float, b: float, k: float, dt: float) -> float: return lerpf(a, b, 1.0 - exp(-k * dt))
 static func dampv(a: Vector3, b: Vector3, k: float, dt: float) -> Vector3: return a.lerp(b, 1.0 - exp(-k * dt))

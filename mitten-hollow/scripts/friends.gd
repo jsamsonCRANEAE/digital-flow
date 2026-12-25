@@ -138,7 +138,8 @@ var st := {}                     # name -> {i: next chapter, s: rest, open, want
 var choice := ""; var due := false                      # told or kept; a snowman to build before sunrise
 var recall := {}; var last := {}; var aired := {}       # today's line about yesterday; the subjects used lately; who has said theirs
 var who: Npc; var lines: Array = []; var k := 0; var t := 0.0; var kind := ""; var asking := false
-var _bag := {}; var _syl := 0; var _syl_t := 0.0; var _tick := 0.0; var _show := 0; var _show_t := 0.0; var _pour := 0.0; var _hint := false; var _old := -1; var _up := 0.0; var near: Npc      # whoever the prompt is about
+var _bag := {}; var _syl := 0; var _syl_t := 0.0; var _tick := 0.0; var _show := 0; var _show_t := 0.0; var _pour := 0.0; var _hint := false; var _old := -1; var _up := 0.0; var near := {}      # whoever a prompt is about right now
+var talker: Player               # which of you is being told all this
 
 func _ready() -> void: process_mode = Node.PROCESS_MODE_PAUSABLE; reset()
 func reset() -> void:
@@ -191,7 +192,7 @@ static func facts(log: Dictionary, n: String) -> Dictionary:
 	var o := {}; var did: Dictionary = log.get("did", {}); var by: float = log.get("by", {}).get(n, 0.0)
 	if by >= 1.5: o.me = _times(by)
 	elif by >= 1.0: o.me1 = 1
-	if log.has("fight"): var f: Array = log.fight; if f[0] != f[1]: o["won" if f[0] > f[1] else "lost"] = 1
+	if log.has("fight") and not log.get("mixed", false): var f: Array = log.fight; if f[0] != f[1]: o["won" if f[0] > f[1] else "lost"] = 1
 	var near: Dictionary = log.get("near", {}); if near.get(n, 0.0) > 90.0 and Days._most(near) == n: o.with = 1
 	if log.get("sled", 0.0) > 8.0: o.sled = roundi(log.sled * 3.6)
 	if log.get("skated", 0.0) > 150.0: o.skate = roundi(log.skated)
@@ -213,7 +214,7 @@ func ready(n: Npc) -> bool: return st[n.kname].s == "open" or (n.kname == "Otis"
 func fresh(n: Npc) -> bool: return ready(n) or (recall.has(n.kname) and not aired.has(n.kname))
 ## Waiting for you somewhere, and already there.
 func posted(n: Npc) -> bool: return wants(n.kname) in ["ride", "watch", "sky", "mug"] and n.act == "post" and (n.mode in ["sit", "angel"] or G.flat(n.position - n.goal).length() < 2.0)
-func can_talk(n: Npc) -> bool: return (n != who or not more() and not asking and _up > 1.3) and not n.in_fight and n.stun <= 0.0 and n.plop <= 0.0 and n.rascal <= 0.0 and n.mode != "sled" and _show == 0
+func can_talk(n: Npc) -> bool: return (who == null or talker == G.player or not more() and not asking and n != who) and (n != who or not more() and not asking and _up > 1.3) and not n.in_fight and n.stun <= 0.0 and n.plop <= 0.0 and n.rascal <= 0.0 and n.mode != "sled" and _show == 0
 ## Whoever you are standing by and looking at.
 func close_by(only_fresh := false) -> Npc:
 	var p := G.player; var o: Npc = null; var best := 2.1 if p.mode != "sit" else 6.5
@@ -224,7 +225,7 @@ func close_by(only_fresh := false) -> Npc:
 	return o
 
 func talk(n: Npc) -> void:
-	var s: Dictionary = st[n.kname]; who = n; k = -1; asking = false; n.wave = 0.0; n.stuck = 0.0; n.hello = 45.0; n.hail(); G.player.swing_to(n)
+	var s: Dictionary = st[n.kname]; who = n; talker = G.player; k = -1; asking = false; n.wave = 0.0; n.stuck = 0.0; n.hello = 45.0; n.hail(); G.player.swing_to(n)
 	if n.kname == "Otis" and wants("Juniper") == "ask": kind = "asked"; lines = ASKED.duplicate()
 	elif s.s == "open":
 		kind = "story"; var c: Dictionary = STORY[n.kname][s.i]; lines = (c.get("say", c.get(choice, [])) as Array).duplicate()
@@ -249,7 +250,7 @@ func next() -> void:
 		">": if who.mode == "free": who.act_out("point")
 	if k == lines.size() - 1: _told()
 func more() -> bool: return who != null and k < lines.size() - 1
-func stop() -> void: who = null; lines = []; k = 0; asking = false; kind = ""
+func stop() -> void: who = null; talker = null; lines = []; k = 0; asking = false; kind = ""
 
 ## The last line is out: that is when it counts.
 func _told() -> void:
@@ -317,13 +318,13 @@ func _post(n: Npc, q: Vector2, secs: float) -> void: n.act = "post"; n.goal = Ve
 func _seat(n: Npc) -> bool:
 	var taken: Array = G.main.npcs.filter(func(x: Npc) -> bool: return x != n and x.act in ["fire", "post"] and x.seat >= 0).map(func(x: Npc) -> int: return x.seat)
 	for i: int in [4, 5, 3, 6, 2, 7, 1, 0]:
-		if i < G.world.seats.size() and not i in taken and G.player.position.distance_to(G.world.seats[i]) > 0.8: n.seat = i; n.act = "post"; n.goal = G.world.seats[i]; n.act_t = 40.0; return true
+		if i < G.world.seats.size() and not i in taken and G.far(G.world.seats[i]) > 0.8: n.seat = i; n.act = "post"; n.goal = G.world.seats[i]; n.act_t = 40.0; return true
 	return false
 ## Nobody walks half the map while you wait: out of sight, they are simply already there.
 func _slip(n: Npc) -> void:
 	if n.act != "post" or n.mode != "free" or n.position.distance_to(n.goal) < 14.0 or n == who: return
-	var to := G.world.at(n.goal.x, n.goal.z); var p := G.player.position
-	if n.position.distance_to(p) > 16.0 and to.distance_to(p) > 16.0 and not (G.cam.is_position_in_frustum(n.position + Vector3.UP) and n.position.distance_to(p) < 60.0) and not (G.cam.is_position_in_frustum(to + Vector3.UP) and to.distance_to(p) < 60.0): n.position = to; n.vel = Vector3.ZERO; n.stuck = 0.0
+	var to := G.world.at(n.goal.x, n.goal.z)
+	if G.far(n.position) > 16.0 and G.far(to) > 16.0 and not G.seen(n.position + Vector3.UP, 60.0) and not G.seen(to + Vector3.UP, 60.0): n.position = to; n.vel = Vector3.ZERO; n.stuck = 0.0
 
 func board(sled: Sled) -> Npc:
 	var pip := npc("Pip"); if (wants("Pip") == "ride" or finished("Pip")) and pip.mode == "free" and not pip.in_fight and pip.position.distance_to(sled.position) < 7.0: return pip
@@ -338,26 +339,32 @@ func rang(n: Npc) -> void:
 
 func _process(dt: float) -> void:
 	if G.main.state != "play": return
-	var p := G.player; t -= dt; _pour -= dt; _up += dt
+	t -= dt; _pour -= dt; _up += dt
 	if who:
+		var p := talker; G.be(p)
 		var far := who.position.distance_to(p.position)
 		if far > 7.5 or p.in_fight or who.in_fight or p.mode in ["sled", "roll"] or who.rascal > 0.0: stop()
 		elif asking and G.ui.bubbles.has(who): G.ui.bubbles[who].t = maxf(G.ui.bubbles[who].t, 1.0)      # the question stays up while you think
 		elif t <= 0.0 and not asking: next()
 	if _syl > 0 and who: # a little murmur, as long as the line
 		_syl_t -= dt; if _syl_t < 0.0: _syl_t = randf_range(0.085, 0.125); _syl -= 1; G.sfx.play("say%d" % (randi() % 6), who.position + Vector3.UP, -7.0, who.look.pitch * randf_range(0.94, 1.07))
-	_wren(dt)
+	G.be(G.nearest(npc("Wren").position)); _wren(dt); G.home()
 	_tick -= dt; if _tick > 0.0: return
 	_tick = 0.25
 	for n: Npc in G.main.npcs: _slip(n)
+	for p in G.players: G.be(p); _with(p)
+	G.home()
+
+## What one player is doing that somebody may have asked for.
+func _with(p: Player) -> void:
 	var bram := npc("Bram"); var otis := npc("Otis")
-	if p.mode == "sit" and bram.mode == "sit":
+	if p.mode == "sit" and bram.mode == "sit" and bram.position.distance_to(p.position) < 9.0:
 		if wants("Bram") == "mug" and p.mug > 0.0 and p.cozy > 1.5 and who == null: bram.mug = maxf(bram.mug, 20.0); favour("Bram")
 		elif finished("Bram") and p.mug <= 0.0 and p.cozy > 1.8 and _pour <= 0.0: _pour = 75.0; p.mug = 90.0; p.warm = 90.0; bram.mug = maxf(bram.mug, 20.0); G.sfx.ui("pickup", -8.0, 0.8); G.ui.toast("Bram passes you a mug. Serves two.", 3.5)
 	if wants("Otis") == "sky" and p.mode == "angel" and p._air > 1.6 and G.world.night > 0.8 and otis.position.distance_to(p.position) < 7.0 and who == null and otis.mode in ["free", "angel"] and not otis.in_fight:
 		if otis.mode == "free": otis.lie_down()
 		else: favour("Otis")
-	if not _hint and who == null and p.mode == "free" and G.main._guide == 0 and G.ui._toast < 0.0 and not G.cfg.has("dots"): for n: Npc in G.main.npcs: if ready(n) and n.position.distance_to(p.position) < 9.0 and G.fight.state == "off":
+	if not _hint and who == null and p.mode == "free" and G.main._guide == 0 and G.ui._toast < 0.0 and not G.cfg.has("dots"): for n: Npc in G.main.npcs: if ready(n) and n.position.distance_to(p.position) < 9.0 and G.fight.state == "off" and not _hint:
 		_hint = true; G.cfg.dots = true; G.main.save_cfg(); G.ui.toast("Three little dots: %s has something to tell you. Go up close." % n.kname, 6.0); break
 
 ## Three throws by the big pine: long, short, and then.

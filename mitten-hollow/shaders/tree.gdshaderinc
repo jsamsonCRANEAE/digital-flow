@@ -32,7 +32,7 @@ void vertex() {
 }
 void fragment() {
 #ifdef VEIL
-	if (PROJECTION_MATRIX[3][3] < 0.5 && rt_veil(VERTEX, (VIEW_MATRIX * vec4(g_focus.xyz, 1.0)).xyz, g_focus.w) <= grain(ivec2(FRAGCOORD.xy / 3.0))) { discard; }
+	vec4 me = FOCUS(CAMERA_VISIBLE_LAYERS); if (PROJECTION_MATRIX[3][3] < 0.5 && rt_veil(VERTEX, (VIEW_MATRIX * vec4(me.xyz, 1.0)).xyz, me.w) <= grain(ivec2(FRAGCOORD.xy / 3.0))) { discard; }
 #endif
 	vec3 N = normalize(wn0); float dist = length(VERTEX); float s = UV.x;
 	float ts = texel_for(s, dist, PROJECTION_MATRIX[1][1], VIEWPORT_SIZE.y);

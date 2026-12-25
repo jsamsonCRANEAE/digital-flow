@@ -4,7 +4,7 @@ extends Kid
 
 var act := "idle"; var act_t := 0.0; var goal := Vector3.ZERO; var seat := -1
 var hello := 0.0; var stuck := 0.0; var _last := Vector3.ZERO; var _side := 1.0
-var foe: Kid; var burst := 0; var rascal := 0.0; var cover: Dictionary = {}; var _dodge := 0.0; var _dodge_dir := Vector3.ZERO; var _seen := {}
+var foe: Kid; var prey: Player; var burst := 0; var rascal := 0.0; var cover: Dictionary = {}; var _dodge := 0.0; var _dodge_dir := Vector3.ZERO; var _seen := {}
 var lines: Array = []; var _hailed := false      # said hello today
 var skate_a := 0.0
 
@@ -23,10 +23,13 @@ func think(dt: float) -> void:
 	if mode == "sled": return      # a passenger
 	if stun > 0.0 or plop > 0.0: return
 	if rascal > 0.0: _tease(dt); return
-	var pl := G.player; var fr := G.friends
+	var fr := G.friends; var pl := fr.talker if fr.who == self and fr.talker else G.player
 	if fr.who == self: act_t += dt; charge = -1.0; look_at_p = pl.position + Vector3.UP * pl.size; face = G.yaw_of(pl.position - position); return      # all yours
 	if fr._show > 0 and kname == "Wren": face = G.yaw_of(G.world.bell.position - position); look_at_p = G.world.bell.position; return
-	if mode == "free" and pl.mode != "sled" and (fr.near == self or fr.ready(self) and position.distance_to(pl.position) < 3.4): act_t += dt; charge = -1.0; face = G.yaw_of(pl.position - position); _greet(); return      # stops to hear you out
+	if mode == "free" and pl.mode != "sled" and (fr.near.has(self) or fr.ready(self) and position.distance_to(pl.position) < 3.4): act_t += dt; charge = -1.0; face = G.yaw_of(pl.position - position); _greet(); return      # stops to hear you out
+	if G.fight.fan == self: # four a side leaves one over: a front row seat by the bell
+		if _go(goal, 0.6, true): face = -PI / 2; look_at_p = Vector3(World.ARENA.x, 1.0, World.ARENA.y)
+		return
 	match act:
 		"post" when seat < 0:
 			if mode == "angel": pass
@@ -70,12 +73,12 @@ func _new_plan() -> void:
 	if r < 0.30:
 		var taken := []
 		for k in G.kids: if k is Npc and k != self and k.act in ["fire", "post"]: taken.append(k.seat)
-		var open := range(G.world.seats.size()).filter(func(i: int) -> bool: return not taken.has(i) and G.player.position.distance_to(G.world.seats[i]) > 0.8)
+		var open := range(G.world.seats.size()).filter(func(i: int) -> bool: return not taken.has(i) and G.far(G.world.seats[i]) > 0.8)
 		if not open.is_empty(): seat = pick(open); act = "fire"; goal = G.world.seats[seat]; act_t = randf_range(22, 45); return
 	if r < 0.46: act = "skate"; act_t = randf_range(25, 45); _side = 1.0 if randf() < 0.5 else -1.0; skate_a = randf() * TAU; return
 	if r < 0.56: act = "angel"; act_t = 6.5; return
 	if r < 0.68: act = "cocoa"; var a := randf_range(-0.7, 0.7); goal = Vector3(World.COCOA.x, 0, World.COCOA.y) + Vector3(2.0 + a, 0, 1.6 - a); act_t = 22.0; return
-	if r < 0.82: act = "chat"; foe = pick(G.kids.filter(func(k: Kid) -> bool: return k != self and k != G.player and k.mode == "free")); act_t = 12.0; if foe: return
+	if r < 0.82: act = "chat"; foe = pick(G.kids.filter(func(k: Kid) -> bool: return k != self and k is Npc and k.mode == "free")); act_t = 12.0; if foe: return
 	act = "stroll"; var s: Vector2 = pick(SPOTS); goal = Vector3(s.x + randf_range(-1, 1), 0, s.y + randf_range(-1, 1)); act_t = randf_range(9, 18)
 
 func _small_talk() -> void:
@@ -124,7 +127,7 @@ func bonk(dir: Vector3, big := false) -> void:
 
 func _tease(dt: float) -> void:
 	rascal -= dt
-	var pl := G.player; var d := G.flat(pl.position - position); var dist := d.length()
+	var pl := prey if prey else G.player; var d := G.flat(pl.position - position); var dist := d.length()
 	face = G.yaw_of(d); look_at_p = pl.chest()
 	if ammo <= 0: start_pack(); return
 	if dist > 11.0: _go(pl.position, 9.0, true); face = NAN; return
@@ -152,7 +155,7 @@ func leave_fight() -> void: act = "stroll"; act_t = randf_range(2.0, 7.0); goal 
 func _fight(dt: float) -> void:
 	if G.fight.state != "play": face = G.yaw_of(Vector3(World.ARENA.x, 0, World.ARENA.y) - position) if G.fight.state == "count" else NAN; charge = -1.0; return
 	if plop > 0.0 or stun > 0.0: charge = -1.0; return
-	var lv: Array = ALLY if team == 0 else LV[G.cfg.difficulty]
+	var lv: Array = ALLY if team == 0 and not G.fight.even else LV[G.cfg.difficulty]
 	# sidestep snowballs that are about to land on us
 	_dodge -= dt
 	if _dodge > 0.0: wish = _dodge_dir; run = true; return

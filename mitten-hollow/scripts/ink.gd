@@ -34,12 +34,14 @@ func bold() -> bool: return level() > 0 and fight > 0.35
 
 ## A snowball landed on someone.
 func hit(p: Vector3, dir: Vector3, team: int, big: bool) -> void:
-	if not bold() or not G.cam or p.distance_to(G.cam.global_position) > 30.0: return
-	var far := p.distance_to(G.cam.global_position); var near := clampf(far / 7.0, 0.55, 1.6); var tone := Color("ffd9cf") if team == 0 else Color("cfe0ff")
-	var s: Dictionary = stars[_next % stars.size()]; s.t = 0.0; s.n.position = p - dir * 0.12 + (G.cam.global_position - p).normalized() * 0.3; s.n.scale = Vector3.ONE * (1.35 if big else 1.0) * near; s.m.set_shader_parameter("seed", randf()); s.m.set_shader_parameter("tone", tone); s.n.visible = true
+	if not bold() or G.eye_far(p) > 30.0: return
+	var eye: Camera3D = G.eyes()[0]
+	for c in G.eyes(): if c.global_position.distance_to(p) < eye.global_position.distance_to(p): eye = c
+	var far := p.distance_to(eye.global_position); var near := clampf(far / 7.0, 0.55, 1.6); var tone := Color("ffd9cf") if team == 0 else Color("cfe0ff")
+	var s: Dictionary = stars[_next % stars.size()]; s.t = 0.0; s.n.position = p - dir * 0.12 + (eye.global_position - p).normalized() * 0.3; s.n.scale = Vector3.ONE * (1.35 if big else 1.0) * near; s.m.set_shader_parameter("seed", randf()); s.m.set_shader_parameter("tone", tone); s.n.visible = true
 	if far > 2.2:
 		var w: Dictionary = words[_next % words.size()]; var i := randi() % WORDS.size(); if i == _said: i = (i + 1) % WORDS.size()
-		_said = i; w.t = 0.0; w.p = p + Vector3.UP * 0.55 + G.cam.global_basis.x * randf_range(0.25, 0.5) * (1 if randf() < 0.5 else -1); w.k = near * randf_range(0.9, 1.1); w.n.text = WORDS[i]; w.n.modulate = Color("ff9a86") if team == 0 else Color("9cc4ff"); w.n.visible = true
+		_said = i; w.t = 0.0; w.p = p + Vector3.UP * 0.55 + eye.global_basis.x * randf_range(0.25, 0.5) * (1 if randf() < 0.5 else -1); w.k = near * randf_range(0.9, 1.1); w.n.text = WORDS[i]; w.n.modulate = Color("ff9a86") if team == 0 else Color("9cc4ff"); w.n.visible = true
 	_next += 1
 
 func _physics_process(_dt: float) -> void: # speed lines ride along with the snowballs
@@ -53,6 +55,11 @@ func _physics_process(_dt: float) -> void: # speed lines ride along with the sno
 			if not m.has_meta("ball") or m.get_meta("ball") != b: m.set_meta("ball", b); m.reset_physics_interpolation()
 			m.visible = true; i += 1
 	for j in range(i, _streaks.size()): _streaks[j].visible = false; _streaks[j].set_meta("ball", null)
+
+## How hard one player is going at it: a full wind-up in a fight, or a fast run on the sled.
+func rush(p: Player) -> float:
+	if level() == 0 or G.main.state != "play" or G.main.photo: return 0.0
+	return maxf(smoothstep(0.55, 1.0, p.charge) * 0.8 * fight, smoothstep(8.5, 14.0, p.vel.length()) * 0.75 if p.mode == "sled" else 0.0)
 
 func _process(dt: float) -> void:
 	if not get_tree().paused: _t += dt
@@ -68,7 +75,6 @@ func _process(dt: float) -> void:
 			w.t += dt; var u: float = w.t / 0.8; var pop := lerpf(1.7, 1.0, 1.0 - pow(1.0 - minf(u * 5.0, 1.0), 3.0)) if u < 0.2 else 1.0
 			w.n.position = w.p + Vector3.UP * 0.35 * sqrt(u); w.n.scale = Vector3.ONE * w.k * pop; w.n.modulate.a = smoothstep(1.0, 0.72, u); w.n.outline_modulate.a = w.n.modulate.a; if u >= 1.0: w.n.visible = false
 	# focus lines: a full wind-up in a fight, or a fast run on the sled
-	var p := G.player; var want := 0.0
-	if lv > 0 and G.main.state == "play" and not G.main.photo: want = maxf(smoothstep(0.55, 1.0, p.charge) * 0.8 * fight, smoothstep(8.5, 14.0, p.vel.length()) * 0.75 if p.mode == "sled" else 0.0)
+	var want := 0.0 if G.split.on else rush(G.player)
 	strain = G.damp(strain, want, 9.0, minf(dt, 0.05)); _lines.visible = strain > 0.02
 	if _lines.visible: _lines_mat.set_shader_parameter("amount", strain); _lines_mat.set_shader_parameter("frame", float(_n)); _lines_mat.set_shader_parameter("size", _lines.size)

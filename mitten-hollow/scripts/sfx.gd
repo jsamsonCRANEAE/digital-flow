@@ -54,10 +54,12 @@ func _process(dt: float) -> void:
 	var goal := {"music_fight": 1.0 if fighting else 0.0, "music_day": 0.0 if fighting else 1.0 - night, "music_night": 0.0 if fighting else night}
 	for k: String in music:
 		var p: AudioStreamPlayer = music[k]; level[k] = move_toward(level.get(k, 0.0), goal[k], dt * (0.9 if fighting else 0.28)); _vol(p, level[k])
-	want.wind = 0.22 + 0.12 * G.world.air.wind + clampf((pl.position.y - 3.0) * 0.045, 0.0, 0.5)
-	want.slide = clampf(absf(pl.sled.vel) / 15.0, 0.0, 1.0) * (0.15 if pl.sled.air else 0.9) if pl.mode == "sled" and pl.sled else 0.0
-	want.roll = clampf(pl.vel.length() / 3.0, 0, 1) * 0.6 if pl.mode == "roll" else 0.0
-	want.skate = clampf((pl.vel.length() - 0.5) / 5.0, 0, 1) * 0.8 if pl.skating else 0.0
+	want.wind = 0.0; want.slide = 0.0; want.roll = 0.0; want.skate = 0.0; var quick := 0.0
+	for q in G.players: # one room, one pair of speakers: the loudest of you is what you hear
+		want.wind = maxf(want.wind, 0.22 + 0.12 * G.world.air.wind + clampf((q.position.y - 3.0) * 0.045, 0.0, 0.5))
+		if q.mode == "sled" and q.sled: want.slide = maxf(want.slide, clampf(absf(q.sled.vel) / 15.0, 0.0, 1.0) * (0.15 if q.sled.air else 0.9)); quick = maxf(quick, q.vel.length())
+		if q.mode == "roll": want.roll = maxf(want.roll, clampf(q.vel.length() / 3.0, 0, 1) * 0.6)
+		if q.skating: want.skate = maxf(want.skate, clampf((q.vel.length() - 0.5) / 5.0, 0, 1) * 0.8)
 	for k: String in loops:
 		var p: AudioStreamPlayer = loops[k]; level[k] = lerpf(level.get(k, 0.0), want[k], 1.0 - exp(-7.0 * dt)); _vol(p, level[k])
-	if level.slide > 0.01: loops.slide.pitch_scale = 0.8 + clampf(pl.vel.length() / 24.0, 0, 0.8)
+	if level.slide > 0.01: loops.slide.pitch_scale = 0.8 + clampf(quick / 24.0, 0, 0.8)

@@ -3,6 +3,7 @@
 A cozy snow-day game for Windows. Pack snowballs, start fights with your friends, build snowmen,
 sled down Big Hill, skate the pond, sit by the fire with cocoa, and pet Biscuit the dog,
 who follows you everywhere and digs for every snowball you throw. There is a cat, too. It does not follow anybody.
+Play alone, or up to four of you on one screen.
 
 The whole hollow is made of small voxels and lit by rays traced through them: sun shadows, light bouncing off
 coats and cabins, lamplight, sunbeams and reflections in the ice. Shade is drawn in pixel ink: light hatching on quiet
@@ -43,6 +44,31 @@ Press F3 to see frames a second.
 | List / pause | Tab / Esc | D-pad up / Menu | D-pad up / Options | D-pad up / + |
 | Menus: choose / back | Mouse | A / B | Cross / Circle | A / B |
 | Full screen / frame counter | F11 / F3 | In settings | In settings | In settings |
+
+### Play together, one to four of you
+
+Everybody plays on the same screen, each with their own controller and their own view.
+
+1. Connect the controllers (see below). Choose **Play together** on the title screen or in the pause menu.
+2. Press **A** (Cross on PlayStation) on each controller. Every press seats one child. One of you can use the keyboard and mouse: press Space.
+3. Dress: left and right change the coat, up and down the hat, X (Square) the scarf, Y (Triangle) hair and skin. You are called after your coat, and no two coats are ever the same.
+4. Press **Menu** (Options) to go outside.
+
+Two of you play side by side or one above the other (LB or RB on the Play together page changes it), three or four in quarters. With three, the
+empty quarter holds the list.
+
+- **It is one hollow.** One list, one day, one cat. When somebody goes to bed, everybody does.
+- **Snowball fights** can be all of you on one team, or against each other. Your friends fill the teams up, and pairs change from fight to fight.
+- **Come and go.** While you play, Menu on a new controller joins in; on the Play together page, B leaves. If a controller falls asleep the game waits, and any
+  button on another one takes that place.
+- Everyone's clothes are kept for next time. Playing alone is just as it was.
+
+Each view is a drawing of its own: two views are about one and a half times the work of one, four about four times (measured without a graphics card, so yours
+will differ). If it is not smooth, set Picture one step lower; F3 shows frames a second.
+
+**Several controllers over Bluetooth.** How many work at once depends on your PC's Bluetooth radio and the controllers. Xbox controllers are the
+ones to watch: Microsoft is reported to recommend only one of them at a time over Bluetooth. For more, use a USB cable or the Xbox Wireless Adapter for
+Windows. The game does not mind: Bluetooth, cable, adapter, and keyboard and mouse can all play together.
 
 ### Bluetooth controllers
 
@@ -129,6 +155,8 @@ python3 tools/make_audio.py                                                 # re
 | `scripts/days.gd` | A new day: weather, short list, surprises, diary |
 | `scripts/friends.gd` | Talking, the five stories, and what they say about yesterday |
 | `scripts/pad.gd` | Controllers: button names, rumble, reconnecting |
+| `scripts/party.gd` | Who is playing: joining, leaving, clothes, and a set of buttons for each controller |
+| `scripts/split.gd`, `scripts/pane.gd` | The split screen: a view, a lens and a small display for each player |
 | `scripts/balls.gd`, `fight.gd`, `builds.gd`, `sled.gd` | Snowballs, match rules, snowmen and walls, sledding |
 | `scripts/vox.gd` | Turns smooth shapes into voxel meshes |
 | `scripts/rays.gd` + `shaders/rt.gdshaderinc` | The ray tracer: a 512 x 128 x 512 grid of 25 cm cells walked per pixel |

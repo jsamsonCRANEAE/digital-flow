@@ -98,7 +98,7 @@ func ticks() -> int: return today.filter(done).size()
 
 func _good() -> void:
 	good = true; G.ui.banner("A good day", "Anything more is a bonus.", 5.0); G.sfx.ui("win", -4.0)
-	for k: Kid in G.kids: if k != G.player and k.mode == "free" and not k.in_fight: k.cheer = 2.0
+	for k: Kid in G.kids: if k is Npc and k.mode == "free" and not k.in_fight: k.cheer = 2.0
 
 # ---------------------------------------------------------------- the diary
 func tally(k: String, v := 1.0) -> void: if G.main.state == "play": log[k] = float(log.get(k, 0.0)) + v
@@ -125,8 +125,9 @@ func page() -> Dictionary:
 func story() -> Array:
 	var o: Array = log.get("heard", []).duplicate()
 	var did: Dictionary = log.get("did", {}); var it := G.cat.title if G.cat.title != "" else "the cat"
-	if did.has("lap"): o.append("%s fell asleep on my lap. I didn't dare move." % Friends._cap(it))
-	elif did.has("cat"): o.append("%s let me pet it." % Friends._cap(it))
+	var us: bool = log.get("us", false)      # friends came to play
+	if did.has("lap"): o.append(("%s fell asleep on somebody's lap. Nobody dared move." if us else "%s fell asleep on my lap. I didn't dare move.") % Friends._cap(it))
+	elif did.has("cat"): o.append(("%s let us pet it." if us else "%s let me pet it.") % Friends._cap(it))
 	if found: o.append(GIFTS[gift] % log.get("trinket", "something small") if gift == "tracks" else GIFTS[gift])
 	if log.has("fight"): var f: Array = log.fight; o.append("%s, %d to %d." % ["The Mittens won the snowball fight" if f[0] > f[1] else ("The Snowcaps won the snowball fight" if f[1] > f[0] else "The snowball fight was a tie"), maxi(f[0], f[1]), mini(f[0], f[1])])
 	if log.has("by"): var w := _most(log.by); o.append("Bonked %s %s." % [w, _times(log.by[w])])
@@ -134,8 +135,8 @@ func story() -> Array:
 	if log.get("sled", 0.0) > 6.0: o.append("Went %d km/h on the sled." % roundi(log.sled * 3.6))
 	if log.get("snowmen", 0.0) > 0.0: o.append("Built a snowman." if log.snowmen < 1.5 else "Built %d snowmen." % roundi(log.snowmen))
 	if log.get("pets", 0.0) > 0.0: o.append("Petted Biscuit %s. It was not enough." % _times(log.pets))
-	if log.get("skated", 0.0) > 60.0: o.append("Skated %d m on the pond." % roundi(log.skated))
-	if log.get("walked", 0.0) > 300.0: o.append("Walked %.1f km through the snow." % (log.walked / 1000.0))
+	if log.get("skated", 0.0) > 60.0: o.append(("Between us, skated %d m on the pond." if us else "Skated %d m on the pond.") % roundi(log.skated))
+	if log.get("walked", 0.0) > 300.0: o.append(("Between us, walked %.1f km through the snow." if us else "Walked %.1f km through the snow.") % (log.walked / 1000.0))
 	if o.is_empty(): o.append("A quiet day. Some of the best ones are.")
 	return o.slice(0, 6)
 
@@ -157,24 +158,29 @@ func restore(d: Dictionary) -> void:
 # ---------------------------------------------------------------- what happens while you play
 func _process(dt: float) -> void:
 	if G.main.state != "play": return
-	var p := G.player; var w := G.world
-	if p.mode == "free": tally("walked", p.vel.length() * dt)
-	for k: Kid in G.kids: if k != p and k.position.distance_to(p.position) < 5.0 and not k.in_fight: about("near", k.kname, dt)
+	var w := G.world; if G.party.together(): log.us = true
+	for q in G.players: if q.mode == "free": tally("walked", q.vel.length() * dt)
+	for k: Kid in G.main.npcs: if G.far(k.position) < 5.0 and not k.in_fight: about("near", k.kname, dt)
 	flag.rotation.x = G.damp(flag.rotation.x, 0.0 if gift != "" and not found else 1.5, 6.0, dt)
 	_night(dt)
 	_tick -= dt; if _tick > 0.0: return
 	_tick = 0.25
-	if p.mode == "angel" and p._air > 2.0 and w.night > 0.9: G.main.task("stars")
-	if Vector2(p.position.x - World.HILL_TOP.x, p.position.z - World.HILL_TOP.y).length() < 5.0: G.main.task("view")
-	if Vector2(p.position.x + 27.0, p.position.z + 34.0).length() < 2.2: G.main.task("bench")
-	if p.mode == "sit" and p.cozy > 2.5 and G.kids.any(func(k: Kid) -> bool: return k != p and k.mode == "sit"): G.main.task("company")
-	if n > 1 and not found and gift_at != Vector2.INF and Vector2(p.position.x, p.position.z).distance_to(gift_at) < {"tracks": 1.2, "cocoa": 1.2, "heap": 1.4, "angels": 5.0}.get(gift, 3.2): _find()
-	if not steps.is_empty() and not found and randf() < 0.4: var s: Vector3 = steps.pick_random(); if s.distance_to(p.position) < 28.0: G.fx.emit(Fx.SPARK, w.at(s.x, s.z, 0.15) + Fx.rnd(0.12), Vector3(0, 0.35, 0), 1.3, 0.12, 0.0, 0.5, 0.0, Color(1, 0.9, 0.6))
+	for q in G.players: G.be(q); _look_at(q)
+	G.home()
+	if not steps.is_empty() and not found and randf() < 0.4: var s: Vector3 = steps.pick_random(); if G.far(s) < 28.0: G.fx.emit(Fx.SPARK, w.at(s.x, s.z, 0.15) + Fx.rnd(0.12), Vector3(0, 0.35, 0), 1.3, 0.12, 0.0, 0.5, 0.0, Color(1, 0.9, 0.6))
 	if not steps.is_empty() and not found: # new snow keeps filling the prints; whoever it was hops by again
 		_tracks -= 0.25; if _tracks < 0.0: _tracks = 150.0; for i in steps.size():
 			var way := (steps[mini(i + 1, steps.size() - 1)] - steps[maxi(i - 1, 0)]).normalized(); var x := way.cross(Vector3.UP) * 0.19
 			for s: float in [-1.0, 1.0]: G.trails.dab(steps[i] + x * s, 0.21, 1.0); G.trails.dab(steps[i] + x * s + way * 0.2, 0.19, 1.0)      # two long feet
 			G.trails.dab(steps[i] - way * 0.28, 0.13, 0.9)
+
+## What one player is up to, four times a second.
+func _look_at(p: Player) -> void:
+	if p.mode == "angel" and p._air > 2.0 and G.world.night > 0.9: G.main.task("stars")
+	if Vector2(p.position.x - World.HILL_TOP.x, p.position.z - World.HILL_TOP.y).length() < 5.0: G.main.task("view")
+	if Vector2(p.position.x + 27.0, p.position.z + 34.0).length() < 2.2: G.main.task("bench")
+	if p.mode == "sit" and p.cozy > 2.5 and G.kids.any(func(k: Kid) -> bool: return k != p and k.mode == "sit" and k.position.distance_to(p.position) < 9.0): G.main.task("company")
+	if n > 1 and not found and gift_at != Vector2.INF and Vector2(p.position.x, p.position.z).distance_to(gift_at) < {"tracks": 1.2, "cocoa": 1.2, "heap": 1.4, "angels": 5.0}.get(gift, 3.2): _find()
 
 func _find() -> void:
 	found = true; log.gift = gift; gifts.erase(gift); var at := G.world.at(gift_at.x, gift_at.y, 0.8); G.fx.sparkle(at, 24); G.sfx.ui("pickup"); var t: String = GIFTS[gift]
@@ -198,14 +204,14 @@ func _night(dt: float) -> void:
 	if n == 1 or w.night < 0.9 or gift not in ["lanterns", "stars"]: return
 	if not found:
 		found = true; log.gift = gift; gifts.erase(gift); G.main.save_game()
-		if gift == "lanterns": w.release_lanterns(28); G.ui.toast("Look up! Everybody let a lantern go.", 5.0); for k: Kid in G.kids: if k != G.player and k.mode == "free" and not k.in_fight: k.cheer = 2.0
+		if gift == "lanterns": w.release_lanterns(28); G.ui.toast("Look up! Everybody let a lantern go.", 5.0); for k: Kid in G.kids: if k is Npc and k.mode == "free" and not k.in_fight: k.cheer = 2.0
 		else: G.ui.toast("Look up! Shooting stars!", 5.0); _star = 0.3
 	if gift == "stars": _star -= dt; if _star < 0.0: _star = randf_range(5.0, 13.0); shoot()
 
 func shoot() -> MeshInstance3D:
 	var m := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(0.30, 0.30, 9.0); m.mesh = b; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF
 	var a := StandardMaterial3D.new(); a.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; a.disable_fog = true; a.albedo_color = Color(1.5, 1.6, 1.9); m.material_override = a; add_child(m)
-	var y := G.player.cam_yaw + randf_range(-0.6, 0.6); var from := G.cam.global_position + G.fwd(y) * 95.0 + Vector3.UP * randf_range(42.0, 58.0); var go := (Basis(Vector3.UP, y) * Vector3(1.0 if randf() < 0.5 else -1.0, -0.38, 0.1)).normalized() * 62.0
+	var p: Player = G.players.pick_random(); var y := p.cam_yaw + randf_range(-0.6, 0.6); var from := p.cam.global_position + G.fwd(y) * 95.0 + Vector3.UP * randf_range(42.0, 58.0); var go := (Basis(Vector3.UP, y) * Vector3(1.0 if randf() < 0.5 else -1.0, -0.38, 0.1)).normalized() * 62.0
 	m.position = from; m.basis = Basis.looking_at(go); var tw := create_tween(); tw.set_parallel(); tw.tween_property(m, "position", from + go, 1.0); tw.tween_property(m, "scale", Vector3(0.05, 0.05, 0.4), 1.0).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.chain().tween_callback(m.queue_free); return m
 
 # ---------------------------------------------------------------- what somebody left in the night

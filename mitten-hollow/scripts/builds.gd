@@ -58,14 +58,15 @@ func _wall(x: float, z: float, yaw: float, half: float, fort: bool) -> Wall:
 	w.box = G.world.obox(x, z, half, 0.25, yaw, 0.84, "wall", w); walls.append(w); return w
 
 func place_wall(k: Kid) -> void:
+	var yaw := (k as Player).cam_yaw if k is Player else k.yaw
 	if k.ammo < 3: G.ui.toast("Pack 3 snowballs to build a wall", 1.6); return
-	var p := k.position + G.fwd(G.player.cam_yaw) * 1.15
+	var p := k.position + G.fwd(yaw) * 1.15
 	if G.world.on_ice(p.x, p.z) or not G.world.touch(p + Vector3.UP * 0.4, 0.45).is_empty(): G.ui.toast("Not enough room here", 1.4); return
 	var mine := walls.filter(func(w: Wall) -> bool: return not w.fort and w.alive)
 	if mine.size() >= 14: mine[0].hp = 1; mine[0].hurt()
 	k.ammo -= 3
-	var w := _wall(p.x, p.z, G.player.cam_yaw, 0.82, false); w.scale.y = 0.05
-	G.sfx.play("pack", p, 0.0, 0.7); G.fx.burst(p + Vector3.UP * 0.2, Vector3.UP, 1.4); if k == G.player: G.main.task("wall")
+	var w := _wall(p.x, p.z, yaw, 0.82, false); w.scale.y = 0.05
+	G.sfx.play("pack", p, 0.0, 0.7); G.fx.burst(p + Vector3.UP * 0.2, Vector3.UP, 1.4); if k is Player: G.main.task("wall")
 
 # ---------------------------------------------------------------- rolling & snowmen
 func _new_ball(r: float) -> Node3D:
@@ -142,7 +143,7 @@ func _finish(q: Pile, yaw: float, style: int, quiet := false) -> void:
 	var tp := q.position + Vector3.UP * (q.top() + 0.3)
 	G.fx.sparkle(tp, 26); G.fx.hearts(tp, 4); G.sfx.play("pickup", q.position, -2.0)
 	G.days.tally("snowmen"); G.main.task("snowman"); G.main.save_game()
-	for k in G.kids: if k != G.player and k.position.distance_to(q.position) < 14.0 and not k.in_fight and k.mode == "free": k.cheer = 1.6
+	for k in G.kids: if k is Npc and k.position.distance_to(q.position) < 14.0 and not k.in_fight and k.mode == "free": k.cheer = 1.6
 
 ## Overnight: the forts are mended, small walls and half-built snowmen are gone, and only the twelve newest snowmen stay.
 func night() -> void:

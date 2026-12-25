@@ -7,6 +7,7 @@ const CALLS := {"Juniper": "Clover", "Bram": "Soup", "Wren": "Captain", "Otis": 
 const OWN := ["Mitten", "Snowdrop", "Kitty"]
 const FUR := Color("4b4859"); const MITT := Color("fbf4ea")
 
+var pal: Player         # whoever it is thinking about: the nearest of you, and on a lap only that lap
 var trust := 0          # 0 a stranger, 1 has let you pet it, 2 has slept on your lap
 var title := ""; var met := false; var blinked := false
 var act := "rest"; var t := 0.0; var how := "sit"; var spot := {}; var spots: Array = []; var perched := false
@@ -53,7 +54,7 @@ func _pick() -> Dictionary: # somewhere else, warm at night, and not where you a
 		if s == spot: continue
 		var v := randf() * 2.0 - position.distance_to(s.pos) * 0.03; if G.player.in_fight: v = 5.0 if s.name == "hut" else 0.0
 		if G.world.night > 0.5 and s.name in ["log", "porch"]: v += 1.2
-		if G.player.position.distance_to(s.foot) < 3.0: v -= 2.0
+		if G.far(s.foot) < 3.0: v -= 2.0
 		if v > top: top = v; best = s
 	return best
 ## Each new day it is somewhere; if it trusts you, on your doorstep.
@@ -69,10 +70,11 @@ func christen(n: String) -> void:
 	G.friends.cat_named(n); title = n; G.sfx.play("mrrp", position, -4.0); G.sfx.ui("done", -5.0); G.ui.toast("%s it is. The cat pretends not to have heard." % n, 4.0); G.days.note("Named the cat %s." % n); G.main.save_game()
 func can_pet() -> bool:
 	if pet > 0.0 or not leap.is_empty() or G.player.in_fight: return false
-	if act == "lap": return _lap_t > 1.2
+	if act == "lap": return _lap_t > 1.2 and (pal == G.player or G.flat(position - G.player.position).length() < 1.6)
 	return (act == "here" or trust > 0 and act == "rest") and G.flat(position - G.player.position).length() < (1.6 if perched or G.player.mode == "sit" else 1.3) and absf(position.y - G.player.position.y) < 1.4
 func ask() -> String: return "Hold out a mitten" if trust == 0 else "Pet %s" % called()
 func do_pet() -> void:
+	if act != "lap": pal = G.player
 	pet = 3.0; vel = Vector3.ZERO; t = maxf(t, 12.0); G.player.pack_t = -1.0
 	if G.player.mode == "free": G.player.act_out("reach" if position.y - G.player.position.y < 0.3 else "reach_up"); _beside(4.0)
 	if trust == 0: trust = 1; G.sfx.ui("pickup", -6.0); G.ui.toast("It thought about it, and then it put its head in your mitten.", 4.5)
@@ -107,6 +109,14 @@ func _down(next: String) -> void: # off whatever it sits on, then on with it
 func _leave() -> void: spot = _pick(); _down("go"); t = 40.0; _stuck = 0.0; _lost = 0.0; calm = 0.0
 
 func _process(dt: float) -> void:
+	var near := G.nearest(position); if pal == null: pal = near
+	if near != pal and act != "lap" and then != "lap" and pet <= 0.0 and position.distance_to(near.position) < position.distance_to(pal.position) - 1.5: pal = near
+	G.be(pal); _live(dt); G.home()
+## Its friend has gone indoors.
+func lose(p: Player) -> void:
+	if pal != p: return
+	pal = G.players[0]; if act == "lap" or then == "lap": position = G.world.at(position.x, position.z); act = "here"; t = 14.0; leap = {}; then = ""; perched = false
+func _live(dt: float) -> void:
 	if G.main.state == "title" and act != "rest": morning()
 	_t += dt; t -= dt; pet = maxf(0.0, pet - dt); _said -= dt; var pl := G.player; var dp := G.flat(pl.position - position); var far := dp.length(); var want := Vector3.ZERO; var sp := 0.0; var show := ""
 	var rush := pl.vel.length() > 4.2 and pl.mode in ["free", "sled"]
@@ -188,7 +198,7 @@ func _decide(far: float, dt: float) -> void:
 	elif calm > 1.0 and how == "nap": how = "sit"; t = maxf(t, 8.0)
 func _slip() -> void: # nobody is looking: it is simply there already, as cats are
 	_lost = 0.0; _stuck = 0.0
-	if position.distance_to(G.player.position) > 9.0 and not G.cam.is_position_in_frustum(position + Vector3.UP * 0.2) and not G.cam.is_position_in_frustum(spot.pos): _perch(); act = "rest"
+	if G.far(position) > 9.0 and not G.seen(position + Vector3.UP * 0.2) and not G.seen(spot.pos): _perch(); act = "rest"
 	else: spot = _pick(); t = 40.0
 func _purr_now(s: float) -> void: _hum = maxf(_hum, s)
 

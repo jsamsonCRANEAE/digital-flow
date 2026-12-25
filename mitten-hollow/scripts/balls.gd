@@ -28,6 +28,8 @@ func spawn(who: Kid, p: Vector3, v: Vector3) -> Ball:
 	b.node.visible = true; b.node.position = p; b.node.reset_physics_interpolation()
 	live.append(b); return b
 
+## Somebody left the game while their snowball was still in the air.
+func forget(p: Player) -> void: for b in live: if b.who == p: b.who = null
 func clear() -> void:
 	for b in live: b.node.visible = false; _pool.append(b.node)
 	live.clear()
@@ -36,6 +38,8 @@ func step(dt: float) -> void:
 	for i in range(live.size() - 1, -1, -1):
 		var b := live[i]
 		b.age += dt
+		if b.who is Player: G.be(b.who)
+		else: G.home()
 		var n := clampi(int(b.v.length() * dt / 0.12) + 1, 1, 8)
 		var done := b.age > 8.0
 		for s in n:
@@ -63,29 +67,29 @@ func _check(b: Ball) -> bool:
 				G.main.on_hit(b.who, k)
 			return true
 	G.cat.dodge(b.p, b.v)
-	if G.dog.position.distance_to(b.p + Vector3.DOWN * 0.35) < 0.36 and b.who == G.player:
+	if G.dog.position.distance_to(b.p + Vector3.DOWN * 0.35) < 0.36 and b.who is Player:
 		G.fx.burst(b.p, -b.v.normalized(), 1.0); G.sfx.play("hit1", b.p); G.dog.happy = 3.0; G.dog._woof(); return true
 	if b.p.distance_squared_to(G.world.bell.position + Vector3.DOWN * 0.24) < 0.31 * 0.31: # ding!
-		G.fx.burst(b.p, -b.v.normalized(), 0.8); G.main.ring_bell(); if b.who == G.player: G.main.task("ding")
+		G.fx.burst(b.p, -b.v.normalized(), 0.8); G.main.ring_bell(); if b.who is Player: G.main.task("ding")
 		elif b.who is Npc: G.friends.rang(b.who)
 		return true
 	var g := G.world.ground(b.p.x, b.p.z)
 	if b.p.y < g + 0.03:
 		G.fx.burst(Vector3(b.p.x, g + 0.05, b.p.z), G.world.normal(b.p.x, b.p.z), 0.9)
 		G.sfx.play("splat_far", b.p, -5.0, randf_range(0.85, 1.15)); G.trails.dab(b.p, 0.17, 0.6)
-		if b.who == G.player: G.dog.ball_landed(b.p); G.cat.ball_landed(b.p)
+		if b.who is Player: G.dog.ball_landed(b.p); G.cat.ball_landed(b.p)
 		return true
 	var o := G.world.touch(b.p, b.r)
 	if not o.is_empty():
 		G.fx.burst(b.p, -b.v.normalized(), 1.0); G.sfx.play("hit%d" % (randi() % 3), b.p, -4.0, randf_range(0.8, 1.0))
 		match o.kind:
 			"tree":
-				if G.world.shake_tree(o.ref) and b.who == G.player: G.main.task("trees", 1)
+				if G.world.shake_tree(o.ref) and b.who is Player: G.main.task("trees", 1)
 			"wall": o.ref.hurt()
 			"snowman": o.ref.wob = 1.0
 			"fire":
-				if b.who == G.player: G.main.task("hiss")
+				if b.who is Player: G.main.task("hiss")
 				G.sfx.play("sip", b.p, 0.0, 1.4); for i in 8: G.fx.emit(Fx.SMOKE, b.p, Vector3(0, 1.2, 0) + Fx.rnd(0.3), 1.6, 0.3, -0.2, 0.6, 0.8, Color(1, 1, 1, 0.5))
-			"bigpine": if b.who == G.player: G.main.task("bigpine")
+			"bigpine": if b.who is Player: G.main.task("bigpine")
 		return true
 	return false

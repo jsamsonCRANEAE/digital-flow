@@ -1,6 +1,21 @@
 class_name Player
 extends Kid
-## You. Keyboard + mouse or a gamepad, a springy camera, and a dotted arc to help you aim.
+## You, or a friend beside you on the sofa. Keyboard + mouse or a gamepad, a springy camera, and a dotted arc to help you aim.
+
+enum {LOST = -3, ANY, KEYS}       # `dev`: a controller's number, or one of these. ANY = you play alone and everything in reach is yours; LOST = a controller fell asleep
+var dev := ANY; var brand := 0; var title := ""; var guid := ""; var seat := 0      # which place at the table, 0 to 3
+var outfit := [0, 0, 0, 0]; var bonks := 0; var streak := 0; var cool := 0.0
+## The name of one of your own buttons. Alone that is the plain action; together everyone has a set, "throw@2".
+func act(a: String) -> String: return a if dev == ANY else a + "@" + str(seat)
+## One tap, one action: physics and frame code both read these keys, so whoever acts first claims it.
+func tap(a: String) -> bool:
+	if cool > 0.0 or not Input.is_action_just_pressed(act(a)): return false
+	cool = 0.2; return true
+func on(a: String) -> bool: return Input.is_action_pressed(act(a))
+func hit(a: String) -> bool: return Input.is_action_just_pressed(act(a))
+func paint() -> Color: return G.COATS[outfit[0]]
+## Only your own view shows where you aim: each has a layer to itself.
+func sit_down(at_: int) -> void: seat = at_; for m: VisualInstance3D in [dots, land]: m.layers = 1 << (10 + seat)
 
 var cam_yaw := 0.6; var cam_pitch := -0.16; var cam: Camera3D
 var dist := 4.2; var shake := 0.0; var sled: Sled; var dots: MultiMeshInstance3D; var land: MeshInstance3D
@@ -9,13 +24,12 @@ var _focus := Vector3.ZERO; var _fov := 58.0; var _hold := 0.0; var _want_throw 
 
 func _ready() -> void:
 	cam = Camera3D.new(); cam.fov = 58; cam.near = 0.08; cam.far = 420; get_parent().add_child.call_deferred(cam)
-	G.cam = cam
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D
 	var sm := BoxMesh.new(); sm.size = Vector3.ONE * 0.055; mm.mesh = sm; mm.instance_count = 26
 	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color(1.0, 0.62, 0.35, 0.85); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.disable_fog = true
 	dots = MultiMeshInstance3D.new(); dots.multimesh = mm; dots.material_override = m; dots.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; dots.top_level = true; dots.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; dots.visible = false; add_child(dots)
 	var t := Vox.new().sample(MK.new().torus(Vector3.ZERO, 0.24, 0.02, Color.WHITE, 24, 5), 0.05).mesh(0.05)
-	land = MeshInstance3D.new(); land.mesh = t; land.material_override = m; land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; land.top_level = true; land.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; land.visible = false; add_child(land)
+	land = MeshInstance3D.new(); land.mesh = t; land.material_override = m; land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; land.top_level = true; land.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; land.visible = false; add_child(land); sit_down(seat)
 
 func look_input(d: Vector2) -> void:
 	if d.length_squared() > 0.000004: _swing = 0.0      # you know best where to look
@@ -24,50 +38,50 @@ func look_input(d: Vector2) -> void:
 
 var _dash := false; var _ducked := false
 ## Back from a menu: the button that closed it must not make you duck.
-func let_go() -> void: _ducked = Input.is_action_pressed("crouch"); _dash = false
+func let_go() -> void: _ducked = on("crouch"); _dash = false; _want_throw = false
 
 func control(dt: float) -> void:
-	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	var stick := Input.get_vector(act("look_left"), act("look_right"), act("look_up"), act("look_down"))
 	# slower up and down, and slower while you aim: a thumb is not a wrist
 	if stick.length() > 0.05: look_input(stick * stick.length() * Vector2(1.0, 0.75) * dt * (2.9 if charge < 0.0 else 1.7) * G.cfg.sens)
-	var mv := Input.get_vector("left", "right", "up", "down")
+	var mv := Input.get_vector(act("left"), act("right"), act("up"), act("down"))
 	wish = Basis(Vector3.UP, cam_yaw) * Vector3(mv.x, 0, mv.y)
 	# click the left stick to run until you stop, or hold the shoulder button
-	if Input.is_action_just_pressed("dash"): _dash = not _dash
-	_ducked = _ducked and Input.is_action_pressed("crouch")
-	crouch = Input.is_action_pressed("crouch") and not _ducked and mode == "free"; if mv.length() < 0.3 or crouch: _dash = false
-	run = (_dash or Input.is_action_pressed("run")) and mode == "free"
-	face = NAN; look_at_p = G.friends.who.position + Vector3.UP * G.friends.who.size if G.friends.who else Vector3.INF
+	if hit("dash"): _dash = not _dash
+	_ducked = _ducked and on("crouch")
+	crouch = on("crouch") and not _ducked and mode == "free"; if mv.length() < 0.3 or crouch: _dash = false
+	run = (_dash or on("run")) and mode == "free"
+	face = NAN; look_at_p = G.friends.who.position + Vector3.UP * G.friends.who.size if G.friends.who and G.friends.talker == self else Vector3.INF
 	if mv.length() > 0.1 or charge >= 0.0: idle = 0.0
 	if mode == "sit":
-		if mv.length() > 0.4 or Input.is_action_just_pressed("jump"): stand_up()
+		if mv.length() > 0.4 or hit("jump"): stand_up()
 		return
 	if mode == "angel":
-		if (mv.length() > 0.4 or Input.is_action_just_pressed("jump")) and _air > 1.0:
+		if (mv.length() > 0.4 or hit("jump")) and _air > 1.0:
 			var good := _air > 2.2; get_up()
 			if good: G.main.task("angel")
 		return
 	if mode == "sled": return
-	if Input.is_action_just_pressed("jump"): hop()
+	if hit("jump"): hop()
 	if mode == "roll":
-		if G.main.tap("roll") or G.main.tap("interact"): G.builds.set_down(self)
+		if tap("roll") or tap("interact"): G.builds.set_down(self)
 		return
-	if G.fight.state == "count": wish = Vector3.ZERO
-	if can_act() and grounded and not in_fight and not G.friends.asking and G.main.tap("roll"): G.builds.start_roll(self)
-	if Input.is_action_just_pressed("wall") and can_act() and grounded: G.builds.place_wall(self)
-	if Input.is_action_just_pressed("angel") and not in_fight: lie_down()
-	if Input.is_action_pressed("pack"): start_pack()
+	if G.fight.state == "count" and in_fight: wish = Vector3.ZERO
+	if can_act() and grounded and not in_fight and not (G.friends.asking and G.friends.talker == self) and tap("roll"): G.builds.start_roll(self)
+	if hit("wall") and can_act() and grounded: G.builds.place_wall(self)
+	if hit("angel") and not in_fight: lie_down()
+	if on("pack"): start_pack()
 	# hold to wind up, let go to throw. An empty mitten scoops one up first, so a click always does something.
-	if Input.is_action_just_pressed("throw") and G.fight.state != "count":
+	if hit("throw") and not (in_fight and G.fight.state == "count"):
 		_want_throw = true
 		if ammo > 0: pack_t = -1.0   # a throw always beats packing
-	if _want_throw and not Input.is_action_pressed("throw"):
+	if _want_throw and not on("throw"):
 		if charge >= 0.0: _release(); _want_throw = false
 		elif pack_t < 0.0 and ammo > 0 and can_act(): charge = 0.25; _release(); _want_throw = false
 		elif pack_t < 0.0 and not can_act(): _want_throw = false
 	if _want_throw and can_act() and pack_t < 0.0:
 		if ammo <= 0: start_pack()
-		elif Input.is_action_pressed("throw"):
+		elif on("throw"):
 			mug = 0.0
 			charge = minf(1.0, maxf(charge, 0.0) + dt / (0.55 if warm > 0.0 else 0.75))
 	if not can_act(): charge = -1.0
@@ -100,9 +114,9 @@ func _assist(v: Vector3) -> Vector3:
 
 func bonk(dir: Vector3, big := false) -> void:
 	if mode == "sit": stand_up()
-	if mode == "roll": G.builds.set_down(self)
+	if mode == "roll": G.turn(self, func() -> void: G.builds.set_down(self))
 	if mode == "angel": get_up()
-	super.bonk(dir, big); shake = 0.3; G.pad.buzz(0.6, 0.9, 0.28); G.ui.splat(); _want_throw = false
+	super.bonk(dir, big); shake = 0.3; G.pad.buzz(0.6, 0.9, 0.28, self); G.ui.splat(self); _want_throw = false
 	G.sfx.play("oof1", position, -5.0, 1.0)
 
 func sit_at(p: Vector3, look_dir: Vector3) -> void:
@@ -151,7 +165,7 @@ func _camera(dt: float) -> void:
 	if charge >= 0.0: want = 2.9
 	elif mode == "roll": want = 4.7
 	elif seated: want = 5.0 if lap == 0 else 2.9
-	elif G.cat and mode == "free" and (G.cat.pet > 0.0 or G.cat.act == "here" and vel.length() < 0.6 and G.flat(G.cat.position - position).length() < 1.3): want = 2.9
+	elif G.cat and G.cat.pal == self and mode == "free" and (G.cat.pet > 0.0 or G.cat.act == "here" and vel.length() < 0.6 and G.flat(G.cat.position - position).length() < 1.3): want = 2.9
 	elif crouch: want = 3.4
 	var eye_h := 1.28 if not crouch else 0.98
 	if seated or mode == "sled": eye_h = 1.0 if lap == 0 else 0.86
