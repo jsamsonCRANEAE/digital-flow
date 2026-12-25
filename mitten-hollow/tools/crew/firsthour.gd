@@ -9,7 +9,7 @@ var _clock := 0.0; var _most := 0; var _most_at := 0.0; var _most_what := []; va
 
 ## A first start: no save, nobody has met anybody, and the guide has never run.
 func newcomer(pad := false) -> void:
-	T.fresh(); G.cat.restore({}); G.cat.met = false; G.cat.morning(); G.goods.restore({}); G.goods.been = false; G.goods._hint = 80.0; G.uni.restore({}); G.uni.morning(); G.santa.restore({}); G.santa._gone(25.0)
+	T.fresh(); G.party.shut(); G.cat.restore({}); G.cat.met = false; G.cat.morning(); G.goods.restore({}); G.goods.been = false; G.goods._hint = 80.0; G.uni.restore({}); G.uni.morning(); G.santa.restore({}); G.santa._gone(25.0)
 	if _was.is_empty(): for q: String in ["met", "dots", "learned"]: _was[q] = G.cfg.get(q)
 	for q: String in ["met", "dots"]: G.cfg.erase(q)
 	G.cfg.learned = {}; G.main.lesson._on.values().map(func(o: Dictionary) -> void: if is_instance_valid(o.card): o.card.queue_free()); G.main.lesson._on = {}
@@ -175,7 +175,7 @@ func t_firsthour_fit() -> void: # nothing off the screen at 1280 x 720, which is
 			var x := c.get_global_rect(); r = x if first else r.merge(x); first = false
 		tall.append("%s %d x %d (%d..%d)" % [q[0], r.size.x, r.size.y, r.position.y, r.end.y])
 		if r.size.x > s.x or r.size.y > s.y: bad.append("%s is %d high" % [q[0], r.size.y])
-	T.ok(bad.is_empty(), "all %d pages fit, as full as they get %s" % [pages().size(), bad]); G.main.resume()
+	T.ok(bad.is_empty(), "all %d pages fit, as full as they get %s" % [pages().size(), bad]); G.main.resume(); G.party.shut()      # the page for playing together had asked who holds what
 	# messages are one line, however long: do they fit a narrow window (1280 wide is the narrowest there is, in these units)?
 	var wide := 0.0; var which := ""; for t: String in ["There are lights behind the pines. Follow the lamps past the yellow sign.", "It's getting late. Your bed is in the cabin with the mailbox, whenever you like.", "It looked at you and blinked, very slowly. From a cat, that is a kind word.", "A cat in four white mittens! Don't run at it. Stand still, and let it decide."]:
 		G.ui.toast(t, 2.0); await T.frames(3); if G.ui.toast_p.size.x > wide: wide = G.ui.toast_p.size.x; which = t
@@ -298,3 +298,4 @@ func t_firsthour_anew() -> void: # start over: asked twice, nothing deleted, not
 	G.cfg.met = true; G.cfg.erase("learned"); G.cfg.music = 0.7; G.cfg.quality = 2
 func s_firsthour_anew() -> void: await _full(); G.main.pause(); Anew.page(G.ui.show_pause); await T.wait(0.5)
 func s_firsthour_day1() -> void: await newcomer(); G.main.start_play(); await T.wait(6.0)
+func s_firsthour_friends() -> void: await _full(); G.main.pause(); G.ui.show_friends(G.ui.show_pause); await T.wait(0.5)
