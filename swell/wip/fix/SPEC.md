@@ -1,0 +1,13 @@
+# fix: change a note after you played it
+
+When the musician plays an instrument into a section, the performance is rendered off the speakers into audio (`bounce`), and the take keeps `perf={k,ev:[[start,length,note,strength]…]}` only for the MIDI file. A wrong note cannot be fixed. A tester also found: changing the key moves every band but not these takes; if two instruments were played, "Keep what I just played" keeps only the last one; after stopping, the take needs 2 to 5 seconds to appear; "Tighten timing" can only be chosen beforehand.
+
+Build:
+- **Notes you can take hold of.** Opening an instrument take shows its notes on strings, like the loop editor, instead of only its waveform (`drawClip` decides; audio takes keep the waveform). Drag a note up or down for pitch (in key, with a way to go between), sideways for time, its end for length. Tap an empty spot to add, tap a note and remove it with a clear control and with Delete. Strength can be changed and is visible. Must work by touch. Long takes scroll or page like the loop editor does.
+- **It sounds at once.** After an edit, play the note, then make the new audio in the background and swap it in without a gap or a click, even while the song plays. Rendering 8 bars with 60 notes takes 5.5 s today, too slow. Everything between a note and the take is linear (check: `c.bus={in:pass}` has no compressor), so one way is to render only what changed. Or make each note's audio once and add them up. Measure what you gain. Never while recording (`inp` with `rec`).
+- **Keep everything.** The take must remember all that shaped each note: which instrument, seed, movement between the ends (`mix`), bend, pressure (`feel`), and the dials at the time, so that making it again gives the same audio. Prove it: re-render an untouched take and compare. Keep `ev` as it is for old takes and the MIDI file. Old takes that lack the rest can still be edited, from `ev` alone, and say nothing about it.
+- **The key.** When the key or scale changes, instrument takes that were in key move with the song, the same way the loops do. With undo.
+- **Tighten afterwards.** A control on the take, from as played to on the grid, that can be changed at any time and never destroys the original timing.
+- **Two instruments.** "Keep what I just played" keeps each instrument that was played in those bars, as its own track.
+- Shorten the wait between stopping and hearing the take, if the above makes that possible.
+You own: `bounce`, `caught`, `land` for instruments, `drawClip` and the take editor for instrument takes, `perf`. Do not change the loop editor for built-in bands. Fields: inside a take's `perf` only.

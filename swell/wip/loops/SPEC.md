@@ -1,0 +1,11 @@
+# loops: a chorus with its own bassline
+
+The biggest musical gap: each built-in band has one two-bar loop for the whole song. The base already has the ground for more: `l.vers` (extra loops), `l.use` (per bar, which loop plays: 0 is `l.notes`, 1 is `l.vers[0]`…), `versOf`, `loopOf(l,bar)`, `ranked(l,bar)`, `perBar(S)` (moved, copied and stretched with sections). Playback, export, MIDI, the strings and the casting already follow it. What is missing is everything the musician touches.
+
+Build:
+- With a band's editor open, the musician must see which loop they are editing and where in the song it plays, and be able to say "this section gets its own" in ONE tap, starting from a copy of what plays there now. Sections are `Q` (name, a, b), computed from the shape. Several sections can share a loop. Going back to the shared loop is one tap too, and loops nobody uses tidy themselves away. Limit to about 6 loops a band.
+- The editor follows sense: tapping a section's name on the horizon, or playing into it, shows the loop that plays there. Do not let the grid switch loops under a finger that is drawing. While the song runs, decide whether the grid follows the playhead or stays, and make it obvious.
+- On the strings: where a band changes loop, the notes already change. Add at most one quiet mark so a glance shows that sections 37 to 48 play something else.
+- `New idea`, `Clear`, notes played in with the controller and `Keep` (`addNote`, `rolls`, `hit`), and strumming must write to and read from the loop that plays at that moment, not always `l.notes`. Find every use of `.notes`.
+- **How hard a note is.** Notes are `[step,row,len]`. Allow an optional fourth value, strength 0.2 to 1 (absent = 1, so old songs are unchanged). A flick on the controller already has a strength that is thrown away: keep it. In the grid, dragging a note up or down... is already pitch or nothing, so find a simple gesture for strength and show strength by the thickness of the note. It must reach `events` (multiply `v`), the picture and the MIDI file.
+You own: the loop editor (`drawGrid`, `gc.on…`, `#edit` for built-in bands), `ranked`, `events`, `addNote`, `rolls`, `hit`. Do not change `drawClip`, takes or the section popup (others do). Fields: `l.vers`, `l.use`, the fourth value of a note.

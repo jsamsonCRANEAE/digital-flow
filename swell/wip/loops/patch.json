@@ -1,0 +1,192 @@
+[
+ {
+  "old": "</style>",
+  "new": "/* which loop a section plays: one line in the open sound, which never grows taller while the song moves through it */\n#lp{display:flex;align-items:center;flex:0 1 auto;min-width:0}#lp[hidden]{display:none}#lpS{width:auto;flex:none;margin-right:10px}#lpL{flex:0 1 auto;min-width:0;flex-wrap:nowrap;overflow:auto hidden;scrollbar-width:none;margin-left:3px}#lpL::-webkit-scrollbar{display:none}#lpL button{flex:none}#lpL button:focus-visible,#grid:focus-visible{outline-offset:-3px}#lp .note{flex:none}\n@media(min-width:601px){#eh{flex-wrap:nowrap}#lp:not([hidden])~#gnote{flex:1 1 250px;min-width:250px;margin-left:16px;line-height:1.3;text-wrap:balance}#eh>h2{flex:none}}@media(max-width:1050px){#lp:not([hidden])~#gnote{display:none}}@media(max-width:1000px){#lpF span{display:none}}@media(max-width:600px){#lp{order:1;flex:1 0 100%}#lpS{margin-right:6px}#lp .note{display:none}#edit #eh,#edit #ef,#ef #sounds{row-gap:0}}\n#runs{position:absolute;left:var(--rail);right:0;top:0;bottom:0;overflow:hidden;pointer-events:none}#runs i{position:absolute;left:0;top:0;height:5px;border:solid;border-color:color-mix(in srgb,currentColor 65%,var(--ink));border-width:2px 2px 0}#runs i.u{height:0;border-color:currentColor;border-width:2px 0 0}\n</style>",
+  "why": "css"
+ },
+ {
+  "old": "<p class=\"note\" id=\"gnote\"></p><span class=\"gap\"></span>",
+  "new": "<div id=\"lp\" hidden><select id=\"lpS\" aria-label=\"Part of the song\"></select><span class=\"note\">plays</span><div class=\"row chips\" id=\"lpL\" role=\"group\" aria-label=\"Which loop plays there\"></div></div><p class=\"note\" id=\"gnote\"></p><span class=\"gap\"></span><button id=\"lpF\" data-f=\"song\" style=\"gap:.28em\" hidden>Follow<span>the song</span></button>",
+  "why": "which loop a section plays"
+ },
+ {
+  "old": "<section id=\"edit\" hidden>",
+  "new": "<div id=\"runs\" aria-hidden=\"true\"></div>\n  <section id=\"edit\" hidden>",
+  "why": "brackets over bars that play another loop"
+ },
+ {
+  "old": "key.map(([s,row,len])=>({s,row,len,w:wt(s)}))",
+  "new": "key.map(([s,row,len,v])=>({s,row,len,v:v??1,w:wt(s)}))",
+  "why": "strength"
+ },
+ {
+  "old": "const v=level(S,i,n.f,step);if(v)o.push",
+  "new": "const v=level(S,i,n.f,step)*n.v;if(v)o.push",
+  "why": "strength is heard and goes to MIDI"
+ },
+ {
+  "old": "(l.clip?.2+.8*e.v:1)",
+  "new": "(l.clip?.2+.8*e.v:.25+.75*e.v)",
+  "why": "strength in the strings"
+ },
+ {
+  "old": "(l.clip?.4+.6*e.v:1)",
+  "new": "(l.clip?.4+.6*e.v:e.v)",
+  "why": "strength in the movement"
+ },
+ {
+  "old": "versOf(l).forEach(v=>ranked({...l,notes:v,use:null})",
+  "new": "versOf(l).forEach((_,k)=>ranked({...l,use:[k]})",
+  "why": "strings of a band with several loops"
+ },
+ {
+  "old": "const e=t.e,bar=Math.floor(pos()/16),key=",
+  "new": "const e=noteOn(t,at?.x>0?B(at.x):pos()/16);if(!e)return;const bar=Math.floor(pos()/16),key=",
+  "why": "strumming plays the loop of this place"
+ },
+ {
+  "old": "const changed=()=>{dirty=true;",
+  "new": "const changed=()=>{dirty=true;tidyLoops();",
+  "why": "loops nobody plays go away"
+ },
+ {
+  "old": "function seek(s){",
+  "new": "function seek(s){stays=null;",
+  "why": "the open band goes along"
+ },
+ {
+  "old": "function openBand(id){sel=id;",
+  "new": "function openBand(id){if(view_!=='edit')stays=null;sel=id;shown.id='';",
+  "why": ""
+ },
+ {
+  "old": "oa=Math.min(oa,.35)}panel('edit')}",
+  "new": "oa=Math.min(oa,.35)}panel('edit');tell1()}",
+  "why": ""
+ },
+ {
+  "old": "shine(dt,p,x,red||slid,hn||gr);",
+  "new": "shine(dt,p,x,red||slid,hn||gr);if(red||slid)brackets(red);",
+  "why": ""
+ },
+ {
+  "old": "&&(P||wires.size)&&!gd)drawGrid()",
+  "new": "&&(P||wires.size||moved())&&!gd)drawGrid()",
+  "why": ""
+ },
+ {
+  "old": "const was=Z&&!$('pSec').hidden",
+  "new": "if(lookAt(Q[b.dataset.i]))return;const was=Z&&!$('pSec').hidden",
+  "why": "a section name shows its loop"
+ },
+ {
+  "old": "W<600?17:22",
+  "new": "W<600?16:22",
+  "why": "room for one more line on a small phone"
+ },
+ {
+  "old": "if(view_!=='edit'||!gsz())return;if(own(L()))return drawClip();const l=L()",
+  "new": "if(view_!=='edit'||!gsz())return;loopRow();if(own(L()))return drawClip();const l=L()",
+  "why": ""
+ },
+ {
+  "old": "const sp=P?seen()%32:-1,st=Math.floor(sp),i=S.layers.indexOf(l);if(P&&st!==drawGrid.st",
+  "new": "const here=P&&useAt(l,seen()>>4)===shown.k,sp=here?seen()%32:-1,st=Math.floor(sp),i=S.layers.indexOf(l);if(here&&st!==drawGrid.st",
+  "why": "the line moves only through the loop that sounds"
+ },
+ {
+  "old": "for(const e of ranked(l).at[st%STEPS])if(level(S,i,e.f,s))wires.set(e.row,{t:now,a:1})",
+  "new": "for(const e of ranked(l,shown.bar).at[st%STEPS])if(level(S,i,e.f,s))wires.set(e.row,{t:now,a:e.v})",
+  "why": ""
+ },
+ {
+  "old": "// each note is a length of its string let out thick, tapering at both ends, brighter the longer it stays in the song",
+  "new": "// each note is a length of its string let out thick, tapering at both ends, thicker the harder it is played, brighter the longer it stays in the song",
+  "why": ""
+ },
+ {
+  "old": "const h=clamp(rh*.2,3,6);for(const e of ranked(l).all){const s=e.s-off;",
+  "new": "const fat=clamp(rh*.2,3,6);for(const e of ranked(l,shown.bar).all){const h=fat*(.25+.75*e.v),s=e.s-off;",
+  "why": "thickness is strength"
+ },
+ {
+  "old": "$('pg').hidden=!small;$('pg').textContent=`Bar",
+  "new": "gridTop(g,ink,off,cw,rh,y0);$('pg').hidden=!small;$('pg').textContent=`Bar",
+  "why": ""
+ },
+ {
+  "old": "const[s,r]=cell(e),l=L(),off=small?page*16:0;if(s<off||s>=off+gs())return;const h=l.notes.find(n=>n[1]===r&&s>=n[0]&&s<n[0]+n[2]);mark();if(h){l.notes=l.notes.filter(n=>n!==h)}else{const n=[s,r,Math.min(KIT[l.id].rows?1:2,STEPS-s)];l.notes=[...l.notes,n];gd=n;gc.setPointerCapture(e.pointerId);if(!P)voice(live(),l,pitch(S,l,r,0),ctx.currentTime+.02,.3,1);wires.set(r,{t:performance.now()/1000,a:1})}changed();drawGrid()};",
+  "new": "gridDown(e)};",
+  "why": "taps and drags"
+ },
+ {
+  "old": "gc.onpointermove=e=>{if(!gd||own(L())||KIT[L().id].rows)return;const w=clamp(cell(e)[0]-gd[0]+1,1,STEPS-gd[0]);if(w!==gd[2]&&w>0){gd[2]=w;L().notes=[...L().notes];changed();drawGrid()}};",
+  "new": "gc.onpointermove=e=>gridMove(e);",
+  "why": ""
+ },
+ {
+  "old": "gc.onpointerup=gc.onpointercancel=()=>{gd=null};",
+  "new": "gc.onpointerup=gc.onpointercancel=e=>gridUp(e);",
+  "why": ""
+ },
+ {
+  "old": "'Tap to add or remove a note, drag for a longer one. Bolder notes stay longest.'",
+  "new": "KIT[l.id].rows?'Tap to add or remove a hit. Drag it up or down for strength.':'Tap to add or remove a note. Drag it sideways for length, up or down for strength.'",
+  "why": ""
+ },
+ {
+  "old": "const E=$('edit');E.style.setProperty(",
+  "new": "loopRow();const E=$('edit');E.style.setProperty(",
+  "why": "the row is there before the height is measured"
+ },
+ {
+  "old": "const l=L();l.notes=dice(l);changed()",
+  "new": "const l=L();stay();setLoop(l,shown.k,dice(l));changed()",
+  "why": "New idea"
+ },
+ {
+  "old": "else L().notes=[];changed()",
+  "new": "else{stay();setLoop(L(),shown.k,[])}changed()",
+  "why": "Clear"
+ },
+ {
+  "old": "function addNote(id,step,row){",
+  "new": "function addNote(id,step,row,v=1){",
+  "why": ""
+ },
+ {
+  "old": "n=[s,row,1];l.notes=[...l.notes.filter(x=>x[0]!==s||x[1]!==row),n];",
+  "new": "n=harder([s,row,1],v),b=step>>4;setLoop(l,useAt(l,b),[...loopOf(l,b).filter(x=>x[0]!==s||x[1]!==row),n]);",
+  "why": ""
+ },
+ {
+  "old": "H.notes=rows.map(r=>addNote(id,s,r))",
+  "new": "H.notes=rows.map(r=>addNote(id,s,r,v))",
+  "why": "how hard it was played stays"
+ },
+ {
+  "old": "for(const n of H.notes)if(n)n[2]=clamp(Math.round((t-H.t)/sd(S)),1,Math.min(16,STEPS-n[0]));l.notes=[...l.notes];changed()",
+  "new": "for(const n of H.notes)if(n){n[2]=clamp(Math.round((t-H.t)/sd(S)),1,Math.min(16,STEPS-n[0]));renew(l,n)}changed()",
+  "why": ""
+ },
+ {
+  "old": "const there=l.notes.some(n=>n[0]===step%STEPS&&n[1]===H.rows[0]);voice(G,l,pitch(S,l,H.rows[0],0),t,.1,.55+.35*(step%4===0));if(keep&&!there)addNote(H.id,step,H.rows[0])",
+  "new": "const there=loopOf(l,step>>4).some(n=>n[0]===step%STEPS&&n[1]===H.rows[0]),v=step%4?.55:.9;voice(G,l,pitch(S,l,H.rows[0],0),t,.1,v);if(keep&&!there)addNote(H.id,step,H.rows[0],v)",
+  "why": "a roll"
+ },
+ {
+  "old": "T=T_.filter(t=>t.e&&t.i===i),s=seen()%STEPS,far=(t,r)=>Math.abs(t.e.row-r)*99+Math.min((t.e.s-s+STEPS)%STEPS,(s-t.e.s+STEPS)%STEPS)",
+  "new": "T=T_.filter(t=>t.e&&t.i===i&&noteOn(t,seen()/16)),s=seen()%STEPS,far=(t,r)=>{const e=noteOn(t,seen()/16);return Math.abs(e.row-r)*99+Math.min((e.s-s+STEPS)%STEPS,(s-e.s+STEPS)%STEPS)}",
+  "why": ""
+ },
+ {
+  "old": "/* ---- boot ---- */",
+  "new": "/* ---- a section with a loop of its own, and how hard a note is ---- */\n// The open band shows the loop of one place in the song. That is where the playhead is, unless a hand is at work: then it is the bar in `stays`.\n// `shown` is what is on screen now, and every edit goes there, so what you see is always what you change\nlet stays=null,shown={id:'',bar:0,k:0,a:0,b:1},parts_=[],runs_=[];const LOOPS=6;\nconst useAt=(l,b)=>{const k=l.use?.[b]||0;return l.vers?.[k-1]?k:0};\n// always a new list, because the strings and the sound keep what they know about a loop under its list\nconst setLoop=(l,k,A)=>{if(k&&l.vers?.[k-1])l.vers=l.vers.map((v,i)=>i===k-1?A:v);else l.notes=A};\nconst renew=(l,n)=>{const k=versOf(l).findIndex(v=>v.includes(n));if(k>=0)setLoop(l,k,[...versOf(l)[k]]);return k>=0};\nconst harder=(n,v)=>{n.length=3;if(v<.995)n[3]=+Math.max(.2,v).toFixed(2);return n};\n// Loops nobody plays go away. If the first one is among them the most played takes its place, and a band back to one loop is as it was before it had two\nfunction tidyLoops(){for(const l of S.layers){if(!l.vers&&!l.use)continue;const V=versOf(l),n=V.map(()=>0);for(let b=0;b<S.bars;b++)n[useAt(l,b)]++;if(l.vers?.length&&l.use?.length===S.bars&&n.every(v=>v))continue;\n const o=V.map((_,i)=>i).filter(i=>n[i]);if(!n[0]){const m=o.reduce((a,b)=>n[b]>n[a]?b:a);o.splice(o.indexOf(m),1);o.unshift(m)}\n const u=Array.from({length:S.bars},(_,b)=>o.indexOf(useAt(l,b)));l.notes=V[o[0]];if(o.length>1){l.vers=o.slice(1).map(i=>V[i]);l.use=u}else{delete l.vers;delete l.use}}}\n// the note a string stands for in the loop that plays at bar b. The strings are the fullest loop's, and a smaller loop spreads out over them\nconst noteOn=(t,b)=>{const l=S.layers[t.i];if(!l.vers?.length)return t.e;const A=ranked(l,clamp(Math.floor(b),0,S.bars-1)).all,M=Math.max(...versOf(l).map(v=>v.length));return A[Math.min(A.length-1,Math.floor((t.e.j+.5)/M*A.length))]};\n// the song in pieces that each play one loop: its sections, cut where a loop changes inside one\nfunction pieces(l){const o=[];for(const q of Q)for(let a=q.a;a<q.b;){const k=useAt(l,a);let b=a+1;while(b<q.b&&useAt(l,b)===k)b++;o.push({a,b,k,name:a===q.a&&b===q.b?`${q.n} ${a+1}`:`Bars ${a+1} to ${b}`});a=b}return o}\nconst moved=()=>shown.id!==sel||shown.Q!==Q||shown.P!==!!P||stays==null&&!(P&&inp)&&shown.bar!==clamp(Math.floor(seen()/16),0,S.bars-1);\n// one line above the notes: which part of the song this is, and which loop it plays\nfunction loopRow(){if(gd)return;const l=L(),mine=own(l),bar=clamp(stays??(P&&inp&&shown.id===l.id?shown.bar:Math.floor(seen()/16)),0,S.bars-1);parts_=mine?[]:pieces(l);\n const p=parts_.find(p=>bar>=p.a&&bar<p.b)||{a:0,b:S.bars,k:0,name:''},on=parts_.length>1,V=versOf(l),also=k=>parts_.find(q=>q.k===k&&q.a!==p.a),alone=!also(p.k);shown={...p,id:l.id,bar,Q,P:!!P};\n if(!gc.dataset.nt&&(gc.tabIndex===0)===mine){gc.tabIndex=mine?-1:0;gc.setAttribute('role',mine?'img':'application');gc.setAttribute('aria-label',mine?'Loop editor for the selected sound':'Notes of the loop. Arrows move, Enter adds or removes a note, Shift with arrows changes its length and strength')}\n // the first loop, then this part's own, then the ones it could share\n const C=V.map((_,k)=>[k,!k?'The main loop':k===p.k&&alone?'Its own loop':also(k)?.name+'’s loop']);if(!alone)C.push(['new','Its own loop']);const at=([k,n])=>k===0?0:n==='Its own loop'?1:2;C.sort((x,y)=>at(x)-at(y));\n const key=JSON.stringify([on,l.id,p.a,p.k,C,parts_.map(q=>q.name),!!P,!!inp,stays]);if(loopRow.key===key)return;loopRow.key=key;$('lp').hidden=$('lpF').hidden=!on;\n if(on){$('lpS').innerHTML=parts_.map(q=>`<option value=\"${q.a}\"${q.a===p.a?' selected':''}>${q.name}</option>`).join('');$('lpL').innerHTML=C.map(([k,n])=>`<button data-k=\"${k}\" aria-pressed=\"${k===p.k}\">${n}</button>`).join('');{const e=$('lpL'),b=e.querySelector('[aria-pressed=true]');e.scrollLeft=Math.max(0,b.offsetLeft-e.offsetLeft+b.offsetWidth+24-e.clientWidth)}$('lpF').style.visibility=P&&!inp?'':'hidden';$('lpF').setAttribute('aria-pressed',stays==null)}\n brackets(true)}\n// A hand on the notes keeps this part in view while the song moves on\nconst stay=()=>{if(P)stays=shown.bar};\nconst goTo=b=>{shut();if(P){stays=b;drawGrid()}else{seek(b*16);drawGrid()}};\n// with a sound open, a section's name on the horizon shows what plays there. Tapped again, it opens its menu as ever\nconst lookAt=q=>{if(view_!=='edit'||own(L())||shown.bar>=q.a&&shown.bar<q.b)return false;goTo(q.a);return true};\nfunction useLoop(k){const l=L(),{a,b}=shown;if(k===shown.k)return;if(k==='new'&&versOf(l).length>=LOOPS){say('A sound can have six loops. Let this part share one of them.');return}\n mark();stay();if(k==='new'){l.vers=[...(l.vers||[]),versOf(l)[shown.k].map(n=>[...n])];k=l.vers.length}l.use=Array.from({length:S.bars},(_,i)=>i>=a&&i<b?k:useAt(l,i));changed();drawGrid()}\n$('lpL').onclick=e=>{const b=e.target.closest('button');if(!b)return;useLoop(b.dataset.k==='new'?'new':+b.dataset.k);$('lpL').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})};\n$('lpS').onpointerdown=$('lpS').onkeydown=stay;$('lpS').onchange=e=>goTo(+e.target.value);\n$('lpF').onclick=()=>{stays=stays==null?shown.bar:null;drawGrid()};\n// A bracket over the bars where a band plays another loop, as over a second ending in written music. While a band is open, a line on the horizon runs under every bar that plays the loop you see\nfunction brackets(red){if(red){const o=[],add=(l,on,y,c,u)=>{for(let a=0;a<S.bars;){const k=useAt(l,a);let b=a+1;while(b<S.bars&&useAt(l,b)===k)b++;if(on(k,a,b))o.push({a,b,y,c,u});a=b}};\n  S.layers.forEach((l,i)=>{if(l.vers?.length&&!own(l))add(l,(k,a,b)=>k&&heard(S,i,a*CPB,b*CPB)>.02,yt[i],K(l).c,'')});if(view_==='edit'&&!$('lp').hidden)add(L(),k=>k===shown.k,hy+HZ-9,K(L()).c,'u');\n  const key=JSON.stringify(o);if(key!==brackets.key){brackets.key=key;$('runs').innerHTML=o.map(r=>`<i class=\"${r.u}\" style=\"color:${r.c}\"></i>`).join('');runs_=o.map((r,i)=>({...r,el:$('runs').children[i]}))}}\n for(const r of runs_){const x=Math.max(IN,X(r.a))+1,w=X(r.b)-2-x;r.el.style.transform=`translate(${x}px,${r.y}px)`;r.el.style.width=Math.max(0,w)+'px';r.el.style.visibility=w>2?'':'hidden'}}\n// hear one note as it will sound in this part of the song\nconst tryNote=(l,[s,r,,v=1])=>{if(!P)voice(live(),l,pitch(S,l,r,(shown.bar&~1)+(s>>4)),ctx.currentTime+.02,.3,v)};\n// The notes: a tap adds or removes one. A drag goes one way only, sideways for its length or up and down for its strength, so neither spoils the other\nconst gridDown=e=>{const[s,r]=cell(e),l=L(),off=small?page*16:0;if(gd||s<off||s>=off+gs())return;stay();const h=versOf(l)[shown.k].find(n=>n[1]===r&&s>=n[0]&&s<n[0]+n[2]);let n=h;if(!h){mark();n=[s,r,Math.min(KIT[l.id].rows?1:2,STEPS-s)];setLoop(l,shown.k,[...versOf(l)[shown.k],n]);tryNote(l,n);wires.set(r,{t:performance.now()/1000,a:1});changed()}\n gd={n,id:e.pointerId,old:!!h,s,x:e.clientX,y:e.clientY,len:n[2],v:n[3]??1,go:e.pointerType==='touch'?10:6,way:''};gc.setPointerCapture(e.pointerId);drawGrid()};\nconst gridMove=e=>{if(!gd||gd.id!==e.pointerId||own(L()))return;const l=L(),n=gd.n,dx=e.clientX-gd.x,dy=e.clientY-gd.y;if(!gd.way){if(Math.max(Math.abs(dx),Math.abs(dy))<gd.go)return;gd.way=Math.abs(dy)>Math.abs(dx)?'v':KIT[l.id].rows?'no':'h'}\n reshape(l,n,gd.way==='h'?clamp((gd.old?gd.len-gd.s:1-n[0])+cell(e)[0],1,STEPS-n[0]):n[2],gd.way==='v'?Math.round(clamp(gd.v-(dy-Math.sign(dy)*gd.go)/90,.2,1)*20)/20:n[3]??1,()=>{if(gd.old&&!gd.kept){gd.kept=true;mark()}})};\nconst reshape=(l,n,len,v,first)=>{if(len===n[2]&&v===(n[3]??1))return;first();n[2]=len;harder(n,v);if(renew(l,n)){changed();drawGrid()}};\nconst drop_=(l,n)=>{const k=versOf(l).findIndex(v=>v.includes(n));if(k<0)return;mark();setLoop(l,k,versOf(l)[k].filter(m=>m!==n));changed()};\nconst gridUp=e=>{if(!gd||gd.id!==e.pointerId)return;const{n,old,way}=gd,l=L();gd=null;if(old&&!way&&e.type==='pointerup')drop_(l,n);else if(way==='v'){tryNote(l,n);wires.set(n[1],{t:performance.now()/1000,a:n[3]??1})}drawGrid()};\n// the same by keyboard: arrows move, Enter adds or removes, and with Shift the arrows change the note\nlet at_=[0,0];const rowName=(l,r)=>{const k=KIT[l.id];return k.rows?k.rows[r]:k.deg?KEYS[(S.key+SC[S.scale][r%7])%12]:TN[r]},noteAt=l=>versOf(l)[shown.k].find(n=>n[1]===at_[1]&&at_[0]>=n[0]&&at_[0]<n[0]+n[2]);\nconst gridKey=e=>{const l=L(),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(own(l)||!d&&e.key!=='Enter'||e.ctrlKey||e.metaKey)return;e.preventDefault();stay();at_[1]=Math.min(at_[1],rowsOf(l)-1);let h=noteAt(l);\n if(!d){if(h){drop_(l,h);h=null}else{mark();h=[...at_,Math.min(KIT[l.id].rows?1:2,STEPS-at_[0])];setLoop(l,shown.k,[...versOf(l)[shown.k],h]);changed();tryNote(l,h)}}\n else if(e.shiftKey){if(h){reshape(l,h,KIT[l.id].rows?1:clamp(h[2]+d[0],1,STEPS-h[0]),clamp(Math.round(((h[3]??1)+d[1]*.1)*10)/10,.2,1),mark);if(d[1])tryNote(l,h)}}\n else{at_=[(at_[0]+d[0]+STEPS)%STEPS,clamp(at_[1]+d[1],0,rowsOf(l)-1)];h=noteAt(l);if(small)page=at_[0]>>4}\n say(`${rowName(l,at_[1])}, step ${at_[0]+1}${h?`, note, strength ${Math.round((h[3]??1)*100)}%`:''}`);drawGrid()};\ngc.addEventListener('keydown',gridKey);for(const t of['focus','blur'])gc.addEventListener(t,()=>drawGrid());\n// small screens have no room for the line that says how, so it is said once\nlet told=false;const tell1=()=>{if(told||own(L())||$('gnote').offsetParent)return;told=true;say($('gnote').textContent)};\n// drawn over the notes: the strength under the finger, and where the keyboard is\nfunction gridTop(g,ink,off,cw,rh,y0){g.fillStyle=g.strokeStyle=ink;g.globalAlpha=1;if(gd?.way==='v'){const[s,r,,v=1]=gd.n,y=y0(r)-rh*.2-12;g.fillText(Math.round(v*100)+'%',GL+Math.max(0,s-off)*cw+2,y<9?y0(r)+rh*.2+13:y)}\n if(gc.matches(':focus-visible')){const x=at_[0]-off;if(x>=0&&x<gs()){g.lineWidth=2;g.strokeRect(GL+x*cw+1,y0(Math.min(at_[1],rowsOf(L())-1))-rh/2+2,cw-2,rh-4)}}}\n\n/* ---- boot ---- */",
+  "why": "js"
+ },
+ {
+  "old": "get casting(){",
+  "new": "versOf,loopOf,useAt,ranked,tidyLoops,pieces,get shown(){return shown},get stays(){return stays},addNote,struck,noteOn,loopRow,brackets,get casting(){",
+  "why": "for tests"
+ }
+]
