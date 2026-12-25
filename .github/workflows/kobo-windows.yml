@@ -27,7 +27,7 @@ jobs:
           $s = Get-AuthenticodeSignature $f; "$($s.Status) $($s.SignerCertificate.Subject)"; if ($s.Status -ne 'Valid') { exit 1 }
           $p = Start-Process $f '/exenoui /qn /norestart' -Wait -PassThru; "setup said $($p.ExitCode)"
           Get-PnpDevice | Where-Object FriendlyName -match 'Virtual Gamepad|ViGEm' | Format-Table Status, FriendlyName
-      - run: pip install playwright==1.55.0 vgamepad pillow
+      - run: pip install websocket-client vgamepad pillow
         timeout-minutes: 4
         env:
           VGAMEPAD_SKIP_VIGEMBUS_INSTALL: 'true'     # installed above; its own setup would wait for a click

@@ -13,7 +13,7 @@ export function padOf(kit, bench) {
   const {el, btn, range, clamp, S, M} = kit, {view, look, feel} = bench, $ = id => document.getElementById(id), P = {speed: 1, rumble: .8, swap: false, met: false, maps: {}};
   try { Object.assign(P, JSON.parse(localStorage.getItem('kobo-pad')) || {}); } catch { /* nothing kept yet */ }
   const save = () => { try { localStorage.setItem('kobo-pad', JSON.stringify(P)); } catch { /* private window */ } };
-  let last = null, blocked = false, on = false, brand = 0, was = new Float32Array(17), now = new Float32Array(17), ax = [0, 0, 0, 0], time = 0;
+  let last = null, blocked = false, on = false, brand = 0, was = new Float32Array(17), now = new Float32Array(17), ax = [0, 0, 0, 0], time = 0, away = false;
   const p = [innerWidth / 2, innerHeight / 2], dot = el('div', {id: 'hand'}); dot.setAttribute('aria-hidden', 'true'); document.body.append(dot);
   const legend = el('div', {id: 'legend'}), words = t => t.split(/(\{\w+\})/).filter(Boolean).map(q => q[0] === '{' ? glyph(q.slice(1, -1)) : q), glyph = k => el('kbd', {textContent: {LS: 'left stick', RS: 'right stick', DP: 'D-pad'}[k] ?? MARK[brand][k], className: MARK[0][k] ? '' : 'long'});
 
@@ -22,8 +22,12 @@ export function padOf(kit, bench) {
   function raw() { let L; try { L = [...(navigator.getGamepads?.() || [])].filter(g => g?.connected); blocked = !navigator.getGamepads; } catch { blocked = true; return null; } if (!L.length) return null; const g = L.find(q => q.buttons.some(b => b.pressed)) || L.find(q => q.index === last) || L[0]; last = g.index; return g; }
   const press01 = b => b?.value || (b?.pressed ? 1 : 0);                      // how far, where the controller can say; else all or nothing
   const known = g => P.maps[g.id] || g.mapping === 'standard';
-  function pull(g) { const m = P.maps[g.id], v = q => !q ? 0 : q.b != null ? press01(g.buttons[q.b]) : q.hat ? +(Math.abs((g.axes[q.a] ?? 9) - q.to) < .12) : clamp(((g.axes[q.a] ?? q.rest) - q.rest) / (q.to - q.rest), -1, 1); was.set(now);
-    if (m) { for (const k in NAMES) now[NAMES[k]] = Math.max(0, v(m[k])); ax = ['LX', 'LY', 'RX', 'RY'].map(k => v(m[k])); } else { for (let i = 0; i < 17; i++) now[i] = press01(g.buttons[i]); ax = [0, 1, 2, 3].map(i => g.axes[i] || 0); }
+  const axis = (g, q) => !q ? 0 : q.b != null ? press01(g.buttons[q.b]) : q.hat ? +(Math.abs((g.axes[q.a] ?? 9) - q.to) < .12) : clamp(((g.axes[q.a] ?? q.rest) - q.rest) / (q.to - q.rest), -1, 1);
+  function buttons(g, out) { const m = P.maps[g.id]; if (m) for (const k in NAMES) out[NAMES[k]] = Math.max(0, axis(g, m[k])); else for (let i = 0; i < 17; i++) out[i] = press01(g.buttons[i]); }
+  // On a slow computer a quick tap can begin and end between two pictures. It is caught here, all but the two triggers, whose depth matters
+  const peek = new Float32Array(17), caught = new Uint8Array(17); setInterval(() => { const g = !away && !teach && raw(); if (!g || !known(g)) return; buttons(g, peek); for (let i = 0; i < 17; i++) if (peek[i] > .5 && now[i] <= .5 && i !== 6 && i !== 7) caught[i] = 1; }, 12);
+  function pull(g) { const m = P.maps[g.id]; was.set(now); buttons(g, now); for (let i = 0; i < 17; i++) if (caught[i]) now[i] = 1; caught.fill(0);
+    ax = m ? ['LX', 'LY', 'RX', 'RY'].map(k => axis(g, m[k])) : [0, 1, 2, 3].map(i => g.axes[i] || 0);
     if (P.swap) ax = [ax[2], ax[3], ax[0], ax[1]]; const a = steady(ax[0], ax[1]), b = steady(ax[2], ax[3]); ax = [...a, ...b]; }
   const down = k => now[NAMES[k]] > .5, hit = k => down(k) && was[NAMES[k]] <= .5;
 
@@ -83,8 +87,8 @@ export function padOf(kit, bench) {
     const y = red(); document.body.style.setProperty('--yk', `"${MARK[brand].Y}"`); if (y !== yKey) { yKey?.classList.remove('ykey'); yKey = y; y?.classList.add('ykey'); } const key = [sheetOn(), !!D, S.tool, brand, silent, !!g].join(); if (key !== note) { note = key; legend.replaceChildren(...(D ? [el('span', {}, ...words('{DP} or {LS} to choose, {A} to go in'))] : sheetOn() ? [el('span', {}, ...words('{RS} scrolls, {DP} and {A} choose, {B} closes'))] : [el('span', {className: 'main'}, ...words(HOLD[S.tool] && (g || /join|brace|air|rod|bend/.test(S.tool)) ? HOLD[S.tool] : '{Y} is the red button. The {DP} walks the tray.')), el('span', {}, ...words('{X} hold to undo')), el('span', {}, ...words(bench.host ? '{MENU} pause' : '{MENU} all controls'))]), ...(silent ? [el('span', {className: 'loud', textContent: 'Click or tap once to turn the sound on'})] : [])); }
     if (legend.parentNode !== box) { if (box.id === 'tray' || D) box.append(legend); else box.insertBefore(legend, box.lastElementChild); } }
   // In the app, a controller must not go on working behind another window
-  let away = false; if (bench.host) { addEventListener('blur', () => { away = true; if (held) letGo(null); }); addEventListener('focus', () => { away = false; now.fill(1); was.fill(1); }); }
-  function frame(dt) { time += dt; if (away) return; const dev = raw(); if (!dev) { if (last != null) { last = null; const was_ = on; wake(false); if (was_) bench.host?.gone?.(); } show(); return; } if (teach) { teach.step(dev, dt); return; }
+  if (bench.host) addEventListener('blur', () => { away = true; if (held) letGo(null); });
+  function frame(dt) { time += dt; if (away) { if (!document.hasFocus()) return; away = false; now.fill(1); was.fill(1); caught.fill(0); } const dev = raw(); if (!dev) { if (last != null) { last = null; const was_ = on; wake(false); if (was_) bench.host?.gone?.(); } show(); return; } if (teach) { teach.step(dev, dt); return; }
     if (!known(dev)) { if (dev.buttons.some(b => b.pressed)) { on = true; learn(dev); } return; } brand = /054c|dualsense|dualshock|playstation|^wireless controller/i.test(dev.id) ? 1 : /057e|nintendo|pro controller|joy-con/i.test(dev.id) ? 2 : 0;
     pull(dev); show(dev); if (ax.some(Boolean) || now.some(v => v > .1)) api.used = performance.now(); if (!on) { if (now.some((v, i) => v > .5 && was[i] <= .5) || Math.hypot(...ax) > .5) wake(true); else return; } if (!P.met && !sheetOn()) { greet(); return; }
     const n = NAMES, flip = down('LB') !== down('RB') && (hit('LB') || hit('RB')); if (flip && !door()) { const T = bench.tools(), i = T.indexOf(S.tool), k = i + (hit('RB') ? 1 : -1); if (T[k]) { if (held) letGo(null); aim(null); kit.pick(T[k]); feel.hit(.15, 30); } }
