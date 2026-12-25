@@ -1,4 +1,4 @@
-# Installs the finished Kobo Workshop setup on a real Windows machine and plays it with a virtual Xbox controller.
+# Installs the finished Kobo Workshop setup on a real Windows machine and plays it with a virtual controller, on three machines.
 name: Kobo Workshop on Windows
 on:
   push:
@@ -12,6 +12,10 @@ jobs:
   play:
     runs-on: windows-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [1, 2, 3]      # these machines differ a lot in speed, and a fault may show on only one
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,5 +42,5 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pictures
+          name: pictures-${{ matrix.machine }}
           path: shots

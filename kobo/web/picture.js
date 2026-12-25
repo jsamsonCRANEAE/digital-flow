@@ -134,13 +134,14 @@ void main() { vec3 c = texture2D(tC, v).rgb; float z = far(v), b = blur(z);
   // ---------- a picture this computer can keep up with ----------
   // 5: everything. 2: materials and shadows only. 1: as plain as it was. Then fewer dots
   const STEPS = [[3, 1], [2, 1], [1, 1], [1, .75], [1, .5]], soft = /swiftshader|llvmpipe|basic render|software/i.test((e => e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : '')(gl.getExtension('WEBGL_debug_renderer_info')) || '');
+  const keep_ = v => { try { v == null ? sessionStorage.removeItem('kobo-pace') : sessionStorage.setItem('kobo-pace', v); } catch { /* private window */ } }, kept = () => { try { return Math.min(STEPS.length - 1, +sessionStorage.getItem('kobo-pace') || 0); } catch { return 0; } };   // a level found too heavy stays too heavy when the page opens again
   const pace = {at: 0, step: 3, sharp: 1, fixed: false, done: false, low: 0, was: 0, n: 0, fps: 0, onsharp() {}, soft,
-    go(i) { pace.at = i; [pace.step, pace.sharp] = STEPS[i]; apply(); if (pace.step < 3) { drop(); mirror.drop(); } pace.onsharp(pace.sharp); }, set(i) { pace.fixed = i != null; pace.done = false; pace.low = pace.was = 0; pace.go(i ?? pace.first); }, first: soft ? 2 : matchMedia('(pointer: coarse)').matches ? 1 : 0};
+    go(i) { pace.at = i; [pace.step, pace.sharp] = STEPS[i]; apply(); if (pace.step < 3) { drop(); mirror.drop(); } pace.onsharp(pace.sharp); }, set(i) { keep_(null); pace.fixed = i != null; pace.done = false; pace.low = pace.was = 0; pace.go(i ?? pace.first); }, first: soft ? 2 : matchMedia('(pointer: coarse)').matches ? 1 : 0};
   { let t0 = performance.now(), beat = () => { pace.n++; requestAnimationFrame(beat); }; beat(); setInterval(() => { const t = performance.now(), f = pace.n * 1e3 / (t - t0), ok = !document.hidden && document.hasFocus() && t - t0 < 4500; pace.n = 0; t0 = t; if (!ok || pace.paused) { pace.low = 0; return; } pace.fps = f; if (pace.fixed || pace.done) return;
-    if (pace.was) { if (f < pace.was * 1.12 && pace.at > 2) { pace.done = true; pace.go(pace.at - 1); } pace.was = 0; return; }     // fewer dots did not help, so the sharper picture comes back
-    pace.low = f < 26 ? pace.low + 1 : 0; if (pace.low > 1 && pace.at < STEPS.length - 1) { pace.was = f; pace.low = 0; pace.go(Math.min(STEPS.length - 1, pace.at + (f < 12 && pace.at < 2 ? 2 : 1))); } }, 3000); }
+    if (pace.was) { if (f < pace.was * 1.12 && pace.at > 2) { pace.done = true; pace.go(pace.at - 1); keep_(pace.at); } pace.was = 0; return; }     // fewer dots did not help, so the sharper picture comes back
+    pace.low = f < 26 ? pace.low + 1 : 0; if (pace.low > 1 && pace.at < STEPS.length - 1) { pace.was = f; pace.low = 0; pace.go(Math.min(STEPS.length - 1, pace.at + (f < 12 && pace.at < 2 ? 2 : 1))); keep_(pace.at); } }, 3000); }
   function apply() { for (const k in u) u[k].value = on[k] && (LATE.includes(k) ? pace.step > 2 && can : pace.step > 1) ? 1 : 0; sun.shadow.radius = u.shadow.value ? 12 : 2; }
   try { for (const k of JSON.parse(localStorage.getItem('kobo-picture')) || []) if (k in on) on[k] = false; } catch { /* as it comes */ }
   const set = (k, v) => { on[k] = v; apply(); try { localStorage.setItem('kobo-picture', JSON.stringify(Object.keys(on).filter(q => !on[q]))); } catch { /* not kept */ } };
-  pace.go(pace.first); return {draw, dress, scan, set, room, stir: water.stir, place: water.place, on, pace, drawn, can};
+  pace.go(Math.max(pace.first, kept())); return {draw, dress, scan, set, room, stir: water.stir, place: water.place, on, pace, drawn, can};
 }
