@@ -175,4 +175,5 @@ func t_audio_cues() -> void:
 	T.ok(before and heard.get("coming", 0.0) > 0.0, "a snowball from the right is heard from the right before it lands (%s)" % heard); G.fight.leave(); p.soon = INF; await T.sim(0.1)
 	for n in ["coming", "caught", "thief", "clink", "wave", "gold"]: T.ok(s.bank.has(n), "there is a sound for %s" % n)
 	var all := ""; for f in ["player", "kid", "waves"]: all += (load("res://scripts/%s.gd" % f) as GDScript).source_code
-	T.ok(["gold", "caught", "thief", "clink", "wave"].all(func(n: String) -> bool: return "\"%s\"" % n in all), "and each is played where it happens"); _off(); G.cfg.difficulty = 1
+	if all != "": T.ok(["gold", "caught", "thief", "clink", "wave"].all(func(n: String) -> bool: return "\"%s\"" % n in all), "and each is played where it happens")      # an exe has no source to read
+	_off(); G.cfg.difficulty = 1
