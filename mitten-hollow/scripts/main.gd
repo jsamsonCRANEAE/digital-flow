@@ -284,7 +284,7 @@ func options() -> Array:
 		var big: float = p.roll.r if not p.roll.is_empty() else 0.0
 		var q := G.builds.pile_near(p.roll.node.position) if big >= 0.24 else null
 		return ["roll", "Stack it on top" if q else ("Set it down" if big >= 0.24 else "Keep rolling..."), Callable()]
-	if p.in_fight and G.fight.ready(): return ["interact", "Again!", G.fight.again, "roll", "Something else", func() -> void: G.fight.leave(); ask_fight()]
+	if p.in_fight and G.fight.ready(): return ["interact", G.fight.more(), G.fight.again, "roll", "Something else", func() -> void: G.fight.leave(); ask_fight()]
 	if p.mode != "free" or p.in_fight: return []
 	var ev: Array = fr.eve.offer(p); if ev.is_empty(): ev = G.days.turning.offer(p)
 	if not ev.is_empty(): return ev
@@ -293,6 +293,7 @@ func options() -> Array:
 	if fr.close_by(true): return _talk(fr.close_by(true))
 	var hut := Vector3(World.COCOA.x, 0, World.COCOA.y) + Basis(Vector3.UP, 0.93) * Vector3(0, 0, 1.7)
 	if G.flat(pos - hut).length() < 1.7 and p.mug <= 0.0: return ["interact", "Take a mug of cocoa", func() -> void: p.mug = 90.0; p.warm = 90.0; G.sfx.ui("pickup", -8.0, 0.8); G.ui.toast("Warm mittens! You pack and wind up faster for a while", 3.5)]
+	if G.fight.busy() and G.flat(pos - G.world.bell.position).length() < 1.9: return ["interact", "Ring the bell for them", func() -> void: ring_bell(); G.fight.cheer_on(p)]      # their match goes on
 	if G.flat(pos - G.world.bell.position).length() < 1.9: return ["interact", "Ring the bell for a snowball fight", func() -> void: ring_bell(); ask_fight()]
 	if G.flat(pos - G.days.door()).length() < 1.7: return ["interact", "Go to bed", func() -> void: G.party.pages.open(p); state = "pause"; get_tree().paused = true; _pointer(); G.ui.show_bed(resume)]
 	for i in G.world.seats.size():
