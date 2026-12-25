@@ -1,7 +1,7 @@
 extends RefCounted
 ## Fights: checks, and stand-in players that press the real buttons. A stand-in sees the world a little late, aims with a hand that shakes,
 ## and has habits (`--style`). `--test=fights_many --who=avg --style=open --n=6 --lv=1 --game=0 --crew=1 --seed=1`
-## groups: fights_input fights_window
+## groups: fights_input fights_window fights_help
 var T: Node
 
 ## aim: how far off the hand is (degrees), lag: how late picture and buttons are together (s), rt: reaction (s), gold / catch: how often they try,
@@ -220,29 +220,30 @@ func t_fights_window() -> void:
 			if wait_ > 0.0: await T.sim(wait_)
 			down_("pack"); await T.sim(0.04); up_("pack"); await T.sim(1.0); if p.back: (good if from < 0.7 else pale).append(snappedf(wait_, 0.01))
 			G.balls.clear()
-		var need := 0.35; T.ok(not good.is_empty() and good.max() >= need, "level %d: catch: pressing up to %.2f s after blue works (0.25 s of reaction and 0.10 s of TV and radio need %.2f); after the first pale square %s; gold lasts %.2f s" % [lv, good.max() if good else 0.0, need, "%.2f to %.2f" % [pale.min(), pale.max()] if pale else "-", Player.GOLD[lv]])
+		var need := 0.35; T.ok(not good.is_empty() and good.max() >= need and good.min() <= 0.01 and Player.GOLD[lv] >= need, "level %d: catch: pressing up to %.2f s after blue works (0.25 s of reaction and 0.10 s of TV and radio need %.2f); after the first pale square %s; gold lasts %.2f s" % [lv, good.max() if good else 0.0, need, "%.2f to %.2f" % [pale.min(), pale.max()] if pale else "-", Player.GOLD[lv]])
 		T._hands_off(); G.fight.leave()
 
 ## The help with aiming: how many of 40 throws with a shaking hand touch somebody, by distance, with and without it.
 func t_fights_help() -> void:
-	await T._bout(); var p := G.player; var n: Npc = T._foe(); seed(5)
+	await T._bout(); var p := G.player; var n: Npc = T._foe(); seed(5); var worse := []
 	for walk_: float in [0.0, 3.3]:
 		for d: float in [8.0, 14.0, 20.0]:
 			var row := "    %s %2.0f m: " % ["walking" if walk_ > 0.0 else "still  ", d]
 			for e: float in [1.0, 2.0, 4.0, 8.0]:
-				for help: int in 3:
+				var got := []
+				for help: int in 2:
 					G.fight.state = "play"; G.fight.score = [0, 0]; G.fight.time = 50.0; G.fight.last = false; G.balls.clear(); T._stand(n, -10.0 + d, 9.0); T.at(World.ARENA.x - 10.0, World.ARENA.y + 9.0, -PI / 2, -0.05); n.plop = 0.0; await T.sim(0.05); var mine := []
 					n.vel = Vector3(0, 0, -walk_); var away := INF
 					for i in 40: # aimed by somebody who leads a walker about right, off by e degrees
 						p.ammo = 6; var to := n.chest() + n.vel * d / 21.0 * 0.8; var v := Balls.solve(p.hand(), to, 21.0).rotated(Vector3.UP, deg_to_rad(randfn(0, e))); v = v.rotated(Vector3.RIGHT.rotated(Vector3.UP, p.cam_yaw), deg_to_rad(randfn(0, e * 0.6))); if help == 1: v = p._assist(v)
-						elif help == 2: v = whole(p, v, n)
 						p.throw_at(v); mine.append(G.balls.live.back())
 					for i in int(d / 21.0 * 60.0) + 30: n.stun = 99.0; n.vel = Vector3.ZERO; n.position += Vector3(0, 0, -walk_ / 60.0); await T.get_tree().physics_frame
 					var c := 0; for b: Balls.Ball in mine: c += int(b.struck == n)
-					row += " %s%3d%%" % ["" if not help else ">", roundi(c / 0.4)]
+					row += " %s%3d%%" % ["" if not help else ">", roundi(c / 0.4)]; got.append(c)
+				if got[1] < got[0] - 2: worse.append("%s %.0f m, %.0f degrees: %d of 40 without, %d with" % ["walking" if walk_ > 0.0 else "still", d, e, got[0], got[1]])
 				row += "  |"
 			print(row)
-	T.ok(true, "off by 1, 2, 4, 8 degrees: without > with help"); G.fight.leave()
+	T.ok(worse.is_empty(), "off by 1, 2, 4 or 8 degrees: the help never costs a hit %s" % [worse]); G.fight.leave()
 
 ## The view beside a snow wall: how often is there snow between the lens and your own head?
 func t_fights_view() -> void:
@@ -283,7 +284,3 @@ func t_fights_self() -> void:
 		print("    part %d: %s %s" % [part, h.n, p.tally])
 	h.still(); G.main.drive = false; T.ok(true, "explained"); G.fight.leave()
 
-## The same help as Player._assist, for one target, but leading by the whole way it will walk instead of 0.6 of it.
-func whole(p: Player, v: Vector3, n: Kid) -> Vector3:
-	var h := p.hand(); var t := G.flat(n.chest() - h).length() / maxf(1.0, G.flat(v).length()); var q := h + v * t + Vector3.DOWN * 0.5 * Balls.GRAV * t * t; var tgt := n.chest() + G.flat(n.vel) * t
-	return v + (tgt - q) / maxf(t, 0.15) * 0.85 if q.distance_to(tgt) < 1.05 else v

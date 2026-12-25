@@ -40,10 +40,15 @@ func look_input(d: Vector2) -> void:
 	idle = 0.0
 
 var _dash := false; var _ducked := false
+## What you pressed a moment too early is not forgotten: a click, a hop or a grab counts for MEMORY seconds, and a button you never let go of
+## (through a bonk, through "3, 2, 1") takes up where it was.
+const MEMORY := 0.15
+var _late := 0.0; var _hop := 0.0; var _grab := 0.0; var _still := false
 ## Back from a menu: the button that closed it must not make you duck.
-func let_go() -> void: _ducked = on("crouch"); _dash = false; _want_throw = false
+func let_go() -> void: _ducked = on("crouch"); _dash = false; _want_throw = false; _late = 0.0; _hop = 0.0; _grab = 0.0; _still = false
 
 func control(dt: float) -> void:
+	_late = maxf(0.0, _late - dt); _hop = maxf(0.0, _hop - dt); _grab = maxf(0.0, _grab - dt)
 	var stick := Input.get_vector(act("look_left"), act("look_right"), act("look_up"), act("look_down"))
 	# slower up and down, and slower while you aim: a thumb is not a wrist
 	if stick.length() > 0.05: look_input(stick * stick.length() * Vector2(1.0, 0.75) * dt * (2.9 if charge < 0.0 else 1.7) * G.cfg.sens)
@@ -65,7 +70,8 @@ func control(dt: float) -> void:
 			if good: G.main.task("angel")
 		return
 	if mode == "sled": return
-	if hit("jump"): hop()
+	if hit("jump"): _hop = MEMORY
+	if _hop > 0.0 and grounded and can_act(): _hop = 0.0; hop()
 	if mode == "roll":
 		if tap("roll") or tap("interact"): G.builds.set_down(self)
 		return
@@ -74,16 +80,21 @@ func control(dt: float) -> void:
 	if hit("wall") and can_act() and mode == "free" and grounded: G.builds.place_wall(self)
 	if hit("angel") and not in_fight: lie_down()
 	soon = G.balls.coming(self) if in_fight and G.fight.state == "play" else INF
-	if hit("pack") and soon < 0.75 and _reach <= 0.0: reach_out(CATCH[G.cfg.difficulty])
+	if hit("pack") and soon < 0.75: _grab = MEMORY
+	if _grab > 0.0 and soon < 0.75 and _reach <= 0.0 and can_act(): _grab = 0.0; reach_out(CATCH[G.cfg.difficulty])
 	elif on("pack") and _reach <= 0.0: start_pack()
 	# hold to wind up, let go to throw. An empty mitten scoops one up first, so a click always does something.
-	if hit("throw") and not (in_fight and G.fight.state == "count"):
+	var wait := in_fight and G.fight.state == "count"
+	if wait: _want_throw = false; _still = true
+	elif _still and can_act() or _late > 0.0 and can_act(): _want_throw = on("throw") or not _still; _still = false; _late = 0.0
+	if not on("throw"): _still = false
+	if hit("throw") and not wait:
 		_want_throw = true
 		if ammo > 0: pack_t = -1.0   # a throw always beats packing
 	if _want_throw and not on("throw"):
 		if charge >= 0.0: _release(); _want_throw = false
 		elif pack_t < 0.0 and ammo > 0 and can_act(): charge = 0.25; _release(); _want_throw = false
-		elif pack_t < 0.0 and not can_act(): _want_throw = false
+		elif pack_t < 0.0 and not can_act(): _want_throw = false; _late = MEMORY
 	if _want_throw and can_act() and pack_t < 0.0:
 		if ammo <= 0: start_pack()
 		elif on("throw"):
@@ -96,7 +107,9 @@ func control(dt: float) -> void:
 	if charge >= 0.0: face = cam_yaw
 
 ## The golden moment: just as your arm is all the way back. Let go then, and the ball flies faster than anybody can duck.
-const GOLD := [0.36, 0.28, 0.22]; const CATCH := [0.44, 0.35, 0.28]
+## Both moments are long enough for somebody who waits for the colour (a quarter of a second) in front of a television that shows it late
+## (a tenth), on every level. A shade too early (EARLY) is golden as well.
+const GOLD := [0.50, 0.44, 0.38]; const CATCH := [0.60, 0.52, 0.48]; const EARLY := 0.05
 func golden() -> bool: return full >= 0.0 and full < GOLD[G.cfg.difficulty] and charge >= 1.0
 func facing() -> float: return cam_yaw
 func caught(b: Balls.Ball) -> void: super.caught(b); back = true; G.pad.buzz(0.7, 0.5, 0.16, self)
@@ -107,8 +120,8 @@ func aim_vel(c: float) -> Vector3:
 	return d * lerpf(9.5, 21.0, c) * (1.22 if golden() else 1.0)
 
 func _release() -> void:
-	yaw = cam_yaw; var gold := golden()
-	var v := aim_vel(charge)
+	yaw = cam_yaw; var gold := golden(); var v := aim_vel(charge)
+	if full < 0.0 and charge < 1.0 and charge > 1.0 - EARLY / 0.75: gold = true; v = aim_vel(1.0) * 1.22
 	if G.cfg.aim_help: v = _assist(v)
 	shake = 0.05 + charge * 0.06; G.pad.buzz(0.25 + charge * 0.4, 0.0, 0.08)
 	throw_at(v, gold)
@@ -122,16 +135,16 @@ func _assist(v: Vector3) -> Vector3:
 		var t: float = G.flat(q[0] - h).length() / maxf(1.0, G.flat(v).length())
 		if t > 2.0: continue
 		var p := h + v * t + Vector3.DOWN * 0.5 * Balls.GRAV * t * t
-		var tgt: Vector3 = q[0] + q[1] * t * 0.6
+		var tgt: Vector3 = q[0] + q[1] * t      # who walks keeps walking: anything less, and the help spoils a throw that was good
 		var e := p.distance_to(tgt)
-		if e < best: best = e; out = v + (tgt - p) / maxf(t, 0.15) * 0.85
+		if e < best: best = e; out = v if e < 0.22 else v + (tgt - p) / maxf(t, 0.15) * 0.85
 	return out
 
 func bonk(dir: Vector3, big := false) -> void:
 	if mode == "sit": stand_up()
 	if mode == "roll": G.turn(self, func() -> void: G.builds.set_down(self))
 	if mode == "angel": get_up()
-	super.bonk(dir, big); shake = 0.3; G.pad.buzz(0.6, 0.9, 0.28, self); G.ui.splat(self); _want_throw = false
+	super.bonk(dir, big); shake = 0.3; G.pad.buzz(0.6, 0.9, 0.28, self); G.ui.splat(self); _want_throw = false; _still = on("throw")
 	G.sfx.play("oof1", position, -5.0, 1.0)
 
 func sit_at(p: Vector3, look_dir: Vector3) -> void:
