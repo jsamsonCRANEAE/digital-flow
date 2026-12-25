@@ -222,7 +222,6 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `scripts/main.gd` | Start-up, the day's list, prompts, saving, input map |
 | `scripts/store.gd` | The save file: written safely, read carefully, kept twice |
 | `scripts/knit.gd` + `shaders/knit.gdshader` | The title: the knitted name, the mittens and their washing line |
-| `scripts/thanks.gd` | Made with: Godot, its parts and the fonts, with their licences |
 | `scripts/world.gd` | Terrain, village, trees, day and night, collisions |
 | `scripts/kid.gd`, `player.gd`, `npc.gd`, `dog.gd` | Characters, camera, friends and rivals |
 | `scripts/lane.gd`, `keeper.gd` | Lantern Lane: twelve shops, the stable, and the animals behind the counters |
