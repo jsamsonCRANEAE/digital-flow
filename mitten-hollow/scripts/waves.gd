@@ -12,6 +12,12 @@ const KIND := {                            # radii, snowballs it takes, speed, h
 class Hopper:
 	var q: Builds.Pile; var what := ""; var hp := 1; var speed := 1.0; var beat := 0.0; var going := Vector3.ZERO; var position := Vector3.ZERO; var up := 0.0; var act := "come"; var mug: Node3D; var arm := -1.0; var cool := 0.0; var way := 0.0; var ring: MeshInstance3D; var out := Vector3.ZERO; var slow := 0.0; var over := 0.0
 	func middle() -> Vector3: return position + Vector3.UP * (up + q.top() * 0.5)
+	## Where its middle will be in a moment. It may be up on a hop now, or coming down from a wall, and a throw takes a while.
+	func soon(t := 0.35) -> Vector3:
+		var there := position + going * t; var near := false
+		for w in G.builds.walls: near = near or w.alive and G.flat(w.position - there).length() < 1.25
+		var goes := 0.95 if near else 0.0
+		return position + Vector3.UP * (goes + (over - goes) * exp(-7.0 * t) + 0.10 + q.top() * 0.5)
 
 var n := 0; var mugs := MUGS; var lost := false; var all: Array[Hopper] = []; var left := 0; var _next := 0.0; var _rest := 1.2; var _queue: Array[String] = []; var _cups: Array[Node3D] = []; var _t := 0.0; var _smoke := 0.0; var _ball: MeshInstance3D
 

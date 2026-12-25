@@ -1544,17 +1544,23 @@ func t_waves() -> void:
 	for n in G.main.npcs: n.act_t = 9999.0; n.ammo = 0; n.pack_t = -1.0; n.stun = 9999.0
 	var t := 0.0; while w.all.is_empty() and t < 5.0: await sim(0.1); t += 0.1
 	var h: Waves.Hopper = w.all[0]; var pot := w.pot(); h.position = pot + Vector3(2.4, 0, 0); at(pot.x - 5.0, pot.z + 5.0, 0.0); await sim(3.2); ok(w.mugs == 4 and h.mug != null and h.act == "flee", "let one through and it takes a mug"); ok(f.state == "play", "and runs for it")
-	p.ammo = 3; h.speed = 0.0; h.position = pot + Vector3(5.5, 0, 1); at(h.position.x, h.position.z + 4.0, 0.0); await sim(0.05); p.throw_at(Balls.solve(p.hand(), h.middle(), 16.0)); await sim(0.7); ok(w.mugs == 5 and not h in w.all and int(p.tally.get("save", 0)) == 1, "bonk it and the mug is yours again"); ok(p.bonks == 1, "it counts")
-	# the same gentle help with aiming that you get with people
-	w._come("plain"); h = w.all.back(); h.position = pot + Vector3(8, 0, 5); h.speed = 0.0; h.cool = 99.0; h.hp = 9; at(h.position.x - 9.0, h.position.z, -PI / 2 + 0.05); await sim(0.05); var near := [INF, INF]
+	p.ammo = 3; h.speed = 0.0; h.position = pot + Vector3(5.5, 0, 1); at(h.position.x, h.position.z + 4.0, 0.0); await sim(0.05); p.throw_at(Balls.solve(p.hand(), h.soon(), 16.0)); await sim(0.7); ok(w.mugs == 5 and not h in w.all and int(p.tally.get("save", 0)) == 1, "bonk it and the mug is yours again"); ok(p.bonks == 1, "it counts")
+	# the same gentle help with aiming that you get with people. Nobody else about: it would rather have whoever is closer to the line
+	w._queue.clear(); for x in w.all.duplicate(): w._drop(x)
+	w._rest = 99.0; w._come("plain"); h = w.all.back(); h.position = pot + Vector3(8, 0, 5); h.speed = 0.0; h.cool = 99.0; h.hp = 9; at(h.position.x - 9.0, h.position.z, -PI / 2 + 0.05); await sim(0.05); var near := [INF, INF]
 	for i in 2: # once without, once with
 		G.balls.clear(); var v := Balls.solve(p.hand(), h.middle(), 17.0).rotated(Vector3.UP, 0.10); if i == 1: v = p._assist(v)
 		p.ammo = 3; p.throw_at(v); var b: Balls.Ball = G.balls.live.back(); for j in 60: await get_tree().physics_frame; near[i] = minf(near[i], b.p.distance_to(h.middle()))
 	ok(h.hp == 8 and near[0] > 0.6, "a throw that is a little off still finds a snowman (missed by %.1f m without help, %d hit)" % [near[0], 9 - h.hp]); w._drop(h)
+	# one that is just coming down from a wall: the help aims at where it will be, not over its head
+	var worst := 0.0; var naive := INF; for i in 6:
+		w._come("small"); h = w.all.back(); h.position = pot + Vector3(5.5, 0, 1); h.speed = 0.0; h.cool = 99.0; h.over = 0.95; h.beat = i / 6.0; await sim(0.02)
+		var aim: Vector3 = f.marks(p)[0][0]; var was := h.middle(); await sim(0.35); worst = maxf(worst, absf(aim.y - h.middle().y)); naive = minf(naive, was.y - h.middle().y); w._drop(h)
+	ok(worst < 0.3 and naive > 0.4, "it aims at where one hopping off a wall is going to be (%.2f m off at most; without looking ahead at least %.2f)" % [worst, naive])
 	# a grumpy one: see it, catch it
 	w._come("grump"); h = w.all.back(); h.position = pot + Vector3(8, 0, 0); h.cool = 0.0; h.hp = 1; h.speed = 0.0; at(pot.x + 1.0, pot.z, -PI / 2); p.safe = 0.0; p.ammo = 2; t = 0.0; while p.catch_t <= 0.0 and t < 6.0: await get_tree().physics_frame; t += 1 / 60.0; if G.balls.coming(p) < 0.25: p.reach_out(0.35)
 	await sim(0.5); ok(p.back or p.stun > 0.0 or t < 6.0, "grumpy ones throw back, and you see it coming (%.1f s)" % t); w._come("king"); h = w.all.back(); ok(h.hp == 7 and h.q.top() > 2.5, "and the king is a big fellow (%.1f m)" % h.q.top())
-	w.n = 3; w._queue.clear(); w.mugs = 3; for x in w.all.duplicate(): w._drop(x)
+	w.n = 3; w._rest = 1.0; w._queue.clear(); w.mugs = 3; for x in w.all.duplicate(): w._drop(x)
 	var did := func() -> bool: return G.days.log.get("did", {}).has("mugs")
 	ok(not did.call(), "in the middle of the third wave"); await sim(3.6); ok(w.n == 4 and did.call(), "three waves kept: that counts for the list")
 	w._queue.clear()

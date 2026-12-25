@@ -323,7 +323,7 @@ func behind() -> int:
 ## What else a throw may be meant for, besides people: [where, how it moves].
 func marks(p: Player) -> Array:
 	if state != "play" or not p.in_fight: return []
-	if kind == "waves": return waves.all.map(func(h: Waves.Hopper) -> Array: return [h.middle(), h.going * 0.8])
+	if kind == "waves": return waves.all.map(func(h: Waves.Hopper) -> Array: return [h.soon(), h.going * 0.8])
 	if kind == "guard" and men[1 - p.team]: return [[men[1 - p.team].position + Vector3.UP * 1.1, Vector3.ZERO]]
 	return []
 ## Where a friend throws in "Guard the snowman": as often at the snowman as at whoever stands in front of it.
