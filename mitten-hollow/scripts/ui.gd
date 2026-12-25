@@ -100,7 +100,8 @@ func make_prompt() -> Array:
 	var k2 := label("F", 18, Color.WHITE, 700); k2.add_theme_stylebox_override("normal", sb(SKY, 9, 5, 0)); two.add_child(k2); var l2 := label("", 20, INK, 500); two.add_child(l2)
 	return [p, k, l, two, k2, l2]
 func fill_prompt(a: Array, k: String, t: String, k2: String, t2: String) -> void:
-	a[0].visible = t != ""
+	a[0].visible = t != ""; var p: Control = a[0]; var low: bool = G.visit != null and G.visit.act == "up" and G.player.mode == "sleigh"      # further down while you look for a chimney
+	if low != p.get_meta("low", false): p.set_meta("low", low); var off: Vector2 = p.get_meta("off"); p.set_meta("off", Vector2(off.x, -12.0) if low else p.get_meta("home")); redock(p)
 	if t != "" and (a[2].text != t or a[1].text != k or a[5].text != t2): a[2].text = t; a[1].text = k; a[5].text = t2; a[4].text = k2; a[3].visible = t2 != ""; redock(a[0])
 
 var veil: ColorRect; var night_v: VBoxContainer; var night_a: Label; var night_b: Label
@@ -113,7 +114,7 @@ func night_text(n: int, sky: String) -> void: night_a.text = "Day %d" % n; night
 func _dock(c: Control, preset: int, off: Vector2) -> void: dock(c, preset, off, hud)
 func dock(c: Control, preset: int, off: Vector2, to: Control) -> void:
 	to.add_child(c); c.set_anchors_preset(preset); c.grow_horizontal = Control.GROW_DIRECTION_BOTH; c.grow_vertical = Control.GROW_DIRECTION_BEGIN if preset == Control.PRESET_CENTER_BOTTOM else (Control.GROW_DIRECTION_END if preset == Control.PRESET_CENTER_TOP else Control.GROW_DIRECTION_BOTH)
-	c.set_meta("off", off); redock(c)
+	c.set_meta("off", off); c.set_meta("home", off); redock(c)
 func redock(c: Control) -> void: # containers only grow on their own; collapse to the anchor so they re-centre
 	var off: Vector2 = c.get_meta("off"); c.offset_left = off.x; c.offset_right = off.x; c.offset_top = off.y; c.offset_bottom = off.y
 

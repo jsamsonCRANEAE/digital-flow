@@ -1,6 +1,6 @@
 extends RefCounted
 ## Santa in the open: the letter, the landing, something for everybody, the round of the eight chimneys, and goodbye.
-## groups: visit_letter visit_fly,visit_gifts visit_ride visit_ride4 visit_bye,visit_save visit_night visit_buttons visit_cost
+## groups: visit_letter visit_fly,visit_gifts visit_ride visit_ride4 visit_bye,visit_save visit_night visit_buttons visit_cost visit_ring visit_ring4
 var T: Node
 
 ## Night, and nobody has ever been here.
@@ -135,6 +135,26 @@ func t_visit_night() -> void:
 	evening(3); await landed(); v.board(G.player); await T.sim(0.8); v.go(G.player); await T.sim(9.0); T.ok(v.act == "up" and G.player.position.y > 5.0, "high up"); G.main.start_fight(); await T.sim(2.0); T.ok(v.act == "here" and G.player.in_fight and G.player.mode == "free" and G.flat(G.player.position - Vector3(World.ARENA.x, 0, World.ARENA.y)).length() < 20.0 and G.main.npcs.all(func(n: Npc) -> bool: return n.mode != "sleigh"), "somebody rings the bell: down at once, and into the snow"); T.ok(v.went.all(func(s: String) -> bool: return s != ""), "Santa sees to the other houses"); G.fight.leave(); await T.sim(1.0); gone()
 	G.friends.eve.s = "want"; evening(5); G.friends.eve.s = "want"; v.came = 0; T.ok(G.friends.eve.on(), "Juniper's evening"); await T.sim(50.0); T.ok(v.act == "", "is not interrupted"); v.send(); T.ok(not G.friends.eve.on(), "unless you ask him over: then the fire waits"); G.friends.eve.reset(); gone()
 
+## The golden ring has to be where you can see it, at the moment that counts, from every seat and in every view.
+func _rings(n: int) -> void:
+	if n > 1: T.fresh(); await T.crew(n)
+	evening(); var v := G.visit; await landed(); G.ui.hush(); v.line = []; v._said.all = true; v._said.who = true; v.t = 0.0; await T.sim(1.5); for p in G.players: v.board(p)
+	await T.sim(0.8); v.go(G.players[0]); var good := {}; var all := {}; var t := 0.0; var worst := {}
+	while v.act == "up" and t < 60.0:
+		await T.frames(1); t += 1.0 / 60.0; var h := v.next_house(); if h < 0 or v.act != "up": break
+		if absf(v.off[h] - Visit.AHEAD - v.z.s) > 2.9: continue
+		for p in G.players:
+			var ask: Control = G.split.panes[p.seat].ask[0] if n > 1 else G.ui.prompt; var see := Vector2(640, 360) if n > 1 else Vector2(1280, 720); var free := 0      # as on a television: without a screen the window here is a square
+			var y: float = ask.get_meta("off").y; var r := Rect2(see.x / 2 - ask.size.x / 2, see.y + y - ask.size.y, ask.size.x, ask.size.y); var f := see.y / 2 / tan(deg_to_rad(p.cam.fov) / 2)
+			for i in 8:
+				var e := i * TAU / 8.0; var w := p.cam.global_transform.affine_inverse() * (v._ring.position + Vector3(cos(e), 0, sin(e)) * 0.95 * v._ring.scale.x); var q := see / 2 + Vector2(w.x, -w.y) / maxf(0.01, -w.z) * f; if w.z < 0.0 and Rect2(Vector2.ZERO, see).has_point(q) and not (ask.visible and r.has_point(q)): free += 1
+			var k := [p.seat, h]; all[k] = int(all.get(k, 0)) + 1; good[k] = int(good.get(k, 0)) + int(free >= 5)
+	var bad := []; var sum := 0.0
+	for k: Array in all: var u: float = float(good[k]) / all[k]; sum += u; if u < 0.6: bad.append("seat %d house %d: %d%%" % [k[0], k[1], roundi(u * 100.0)])
+	T.ok(all.size() == 8 * n, "eight houses for each of %d" % n); T.ok(bad.is_empty(), "the ring can be seen for %d%% of the golden moment on average, never for less than 60%%: %s" % [roundi(sum / maxf(1.0, all.size()) * 100.0), str(bad)]); gone(); T.tidy()
+func t_visit_ring() -> void: await _rings(1)
+func t_visit_ring4() -> void: await _rings(4)
+
 ## What it costs, on the main thread, while everybody is looking.
 func t_visit_cost() -> void:
 	evening(); var v := G.visit; await T.sim(1.0); var o := {}; var time := func(n: String, what: Callable) -> void: var t0 := Time.get_ticks_usec(); what.call(); o[n] = (Time.get_ticks_usec() - t0) / 1000.0
@@ -163,7 +183,9 @@ func s_visit_air() -> void: evening(); await coming(66.0); var z := G.visit.z.po
 func s_visit_land() -> void: evening(); await coming(13.0); look(Vector3(1.0, 2.6, 1.8), Vector3(7.5, 0.8, -5.0)); await T.frames(5)
 func s_visit_here() -> void: evening(); await landed(); await T.sim(9.5); look(Vector3(1.4, 2.7, 2.4), Vector3(5.6, 0.7, -4.4), 58.0); await T.frames(4)
 func s_visit_santa() -> void: evening(); await landed(); await T.sim(7.2); look(Vector3(6.9, 1.5, -1.0), Vector3(5.6, 0.85, -4.6), 50.0); await T.frames(4)
-func _up(s: float) -> void: evening(); await landed(); G.visit.line = []; G.visit.t = 0.0; await T.sim(2.5); G.player.position = G.world.at(3.2, -3.4); G.dog.position = G.world.at(3.0, -2.8); G.visit.board(G.player); await T.sim(0.7); G.visit.go(G.player); await T.sim(0.6); G.visit.z.s = s; G.visit.z.v = 6.0; G.player.cam_yaw = G.visit.z.yaw; for i in 8: if G.visit.off[i] < s - 2.0: G.visit.went[i] = "in"
+func _up(s: float) -> void:
+	evening(); await landed(); G.visit.line = []; G.visit.t = 0.0; await T.sim(2.5); G.player.position = G.world.at(3.2, -3.4); G.dog.position = G.world.at(3.0, -2.8); G.visit.board(G.player); await T.sim(0.7); G.visit.go(G.player); await T.sim(0.6); G.visit.z.s = s; G.visit.z.v = 6.0; G.player.cam_yaw = G.visit.z.yaw; for i in 8: if G.visit.off[i] < s - 2.0: G.visit.went[i] = "in"
+	G.ui.hush(); G.uni.visible = false
 func s_visit_ride() -> void: await _up(72.0); await T.sim(0.8); G.player.cam_yaw = G.visit.z.yaw; G.player.cam_pitch = -0.27; await T.frames(6)
 func s_visit_drop() -> void:
 	await _up(100.0); G.player.cam_yaw = G.visit.z.yaw
@@ -188,7 +210,7 @@ func s_visit_side() -> void: await _up(330.0); await T.sim(0.3); G.uni.visible =
 func s_visit_moon() -> void: evening(); await landed(); G.visit.line = []; G.visit.bye(); await T.sim(3.0); G.visit.z.s = 58.0; await T.sim(0.6); look(Vector3(2.0, 1.6, 5.0), G.visit.z.position + Vector3(0, 1.0, 0), 34.0); await T.frames(4)
 func s_visit_four() -> void:
 	T.fresh(); await T.crew(4); evening(); await landed(); G.visit.line = []; G.visit.t = 0.0; await T.sim(2.0); for p in G.players: G.visit.board(p)
-	await T.sim(0.7); G.visit.go(G.players[0]); await T.sim(0.5); G.visit.z.s = 74.0; G.visit.z.v = 6.0; G.visit.went[0] = "in"; await T.sim(0.8); for p in G.players: p.cam_yaw = G.visit.z.yaw + [0.0, 0.5, -0.5, 2.6][p.seat]; p.cam_pitch = -0.25
+	await T.sim(0.7); G.visit.go(G.players[0]); await T.sim(0.5); G.visit.z.s = 74.0; G.visit.z.v = 6.0; G.visit.went[0] = "in"; G.ui.hush(); await T.sim(0.8); for p in G.players: p.cam_yaw = G.visit.z.yaw; p.cam_pitch = -0.52      # where the game itself puts them
 	await T.frames(6)
 func s_visit_things() -> void:
 	evening(); for q: String in ["globe", "canes", "cracker"]: G.goods.own[q] = true; G.goods.use[q] = true

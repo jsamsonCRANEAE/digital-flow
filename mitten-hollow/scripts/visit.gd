@@ -235,7 +235,7 @@ func _carry(dt: float) -> void:
 func _eye(p: Player, dt: float) -> void:
 	var y := z.yaw; var pitch := -0.15 if not z.flying else -0.20
 	if act == "up" and not off.is_empty():
-		var past := z.s - off[-1]; if past < 4.0 and z.flying: pitch = -0.42
+		var past := z.s - off[-1]; if past < 4.0 and z.flying: pitch = -0.52
 		elif past > 105.0 and past < 215.0: var d := Vector3(9, 0, 12) - z.position; y = G.yaw_of(d); pitch = -0.30
 	p.settle(y, pitch, dt)
 
