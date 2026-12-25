@@ -15,7 +15,7 @@ CROSS = [round(L.SOUTH + j * L.LONG, 2) for j in range(25)]
 TALL = (-281.5, -202.5, -92.5, 107.)
 # upper floors: (u0, u1, v0, v1)
 DECKS = [(-301.2, -163.8, 107., 244.2), (-301.2, -202.8, -92.3, 107.), (-176., -163.8, -148.2, 107.), (-184., -163.8, 244.2, 331.), (-163.8, -141., 293., 308.), (-258.5, -245.5, -106., -92.3)]
-STAIRS = [(-292.4, 30., 90), (-264.8, -64., 90), (-239.2, 60., 90), (-206.2, -60., 90), (-193.2, 180., 90), (-172.6, -60., 90), (-264.6, 150., 90), (-227.4, -40., 90)][:7]
+STAIRS = [(-292.4, 30., 90), (-264.8, -64., 90), (-239.2, 46., 90), (-206.2, -60., 90), (-193.2, 180., 90), (-172.6, -60., 90), (-264.6, 150., 90), (-227.4, -40., 90)][:7]
 UP2 = [(-261.8 + 3., 40., 90), (-222.7 + 3., 40., 90)]                                       # from the upper floor to the air houses
 
 
@@ -126,17 +126,23 @@ def lifts(o):
     return out
 
 
+def side(o, u, v):
+    """Half the width of a lift between its masts: wide where the body turns on it"""
+    R = [r for r in o['way'].rows if r[1] == u and r[2] == v]
+    return 2.75 if max(r[4] for r in R) - min(r[4] for r in R) > 90 else 1.62
+
+
 def booths():
     """Spray booths over their scrubbers: (name, u, v where the body comes in, length, heading, cross walls, zones with robots)"""
-    Z, B = L.ZONES, L
-    top = [-39.0 + 68., -56.5 + 68., -49. + 68.]
+    B = L
     return [('primer', B.B2, 88., 56., -90, (5., 16., 26., 43.5, 55.)), ('base_a', B.B3, -74., 36., 90, (.05, 6., 17.2, 24.5, 35.9)), ('clear_a', B.B3, -8., 24., 90, (.05, 12., 23.9)), ('base_b', B.B4, -74., 36., 90, (.05, 6., 17.2, 24.5, 35.9)),
             ('clear_b', B.B4, -8., 23., 90, (.05, 12., 22.9)), ('base_c', B.B5, -74., 36., 90, (.05, 6., 17.2, 24.5, 35.9)), ('clear_c', B.B5, -8., 24., 90, (.05, 12., 23.9))]
 
 
 def holes(o):
     """Openings in the upper floor"""
-    H = [(u - 1.85, u + 1.85, v - 3.2, v + 3.2) for u, v, h, a, b in lifts(o) if b > 5]
+    H = [(u - side(o, u, v) - .23, u + side(o, u, v) + .23, v - 3.2, v + 3.2) for u, v, h, a, b in lifts(o) if b > 5]
+    H.append((L.B6 - 7.4, L.B6 + 7.4, 107., 113.6))                                          # the hangers turn round here
     for n, u, v, long, h, cuts in booths():
         d = 1 if h > 0 else -1
         H.append((u - 2.62, u + 2.62, *sorted((v, v + d * long))))

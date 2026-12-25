@@ -1,6 +1,6 @@
 """The van's bare body in 1 cm blocks, as it goes through the paint shop: shell, doors, hood, hatch and fuel door, without glass, trim or plastics.
 
-Four zones that are finished differently: skin (red), tan (the lower band), inner (frame and engine bay) and under (floor and rails). One more shape lies on top: the sealer in the seams, found where
+Five zones that are finished differently: skin (red), tan (the lower band), inner (frame and engine bay), under (floor and rails) and front (radiator support and wheelhouses, sprayed black at the end). One more shape lies on top: the sealer in the seams, found where
 two panels meet. The shapes come from the van model itself (cache/van.raw.glb), so the body is the same one as in the garage."""
 import sys
 from collections import defaultdict
@@ -15,6 +15,7 @@ from bricks import CELL, merge
 ZONE = dict(paint='skin', paint_in='skin', tan='tan', primer='inner', undercoat='under')
 MID = (1.53, 0., .30)                                                                      # the point the line carries: middle of the underside
 HANGS = ('door_f_r', 'door_f_l', 'door_s_r', 'door_s_l', 'hood', 'hatch', 'hood_hinges')
+ORDER = ('tan', 'skin', 'front', 'inner', 'under')
 AROUND = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
 
 
@@ -23,7 +24,7 @@ def panels(path):
     for name, m, t in voxels.meshes(path):
         p = voxels.PART.get(name)
         if p and (voxels.group(p) == 'shell' or name in HANGS) and m in ZONE:
-            out[(ZONE[m], 'side' if name.startswith('side') else name)].append(t.astype('f8') - MID)
+            out[('front' if p in ('rad_support', 'wheelhouses') else ZONE[m], 'side' if name.startswith('side') else name)].append(t.astype('f8') - MID)
     return {k: np.concatenate(v) for k, v in out.items()}
 
 
@@ -65,9 +66,10 @@ def build(path):
     for (z, n), k in cells.items():
         zone[z].append(k)
     zone = {z: np.unique(np.concatenate(v)) for z, v in zone.items()}
-    for i, z in enumerate(('tan', 'skin', 'inner', 'under')):                                 # one block, one zone
-        for y in ('tan', 'skin', 'inner', 'under')[:i]:
-            zone[z] = np.setdiff1d(zone[z], zone[y])
+    for i, z in enumerate(ORDER):                                 # one block, one zone
+        for y in ORDER[:i]:
+            if z in zone and y in zone:
+                zone[z] = np.setdiff1d(zone[z], zone[y])
     return dict(body=merge(zone), sealer=merge(dict(sealer=seams(cells))))
 
 

@@ -158,13 +158,13 @@ def shower(s, long, water='w_clear', zone=1.2):
     s.box('m_stain', .0, long, -1.75, 1.75, .12, 1.35).box('m_grey', .0, long, -1.80, 1.80, 0, .12)
     for e in (-1, 1):
         s.prism('m_stain', [(0, 1.35), (long, 1.35), (long, 1.41), (0, 1.41)], *sorted((e * .35, e * 1.8)))
-        s.box('m_stain', 0, long, *sorted((e * 1.66, e * 1.72)), 1.41, 2.75).box('m_stain', 0, long, *sorted((e * 1.66, e * 1.72)), 4.95, 5.35)
+        s.box('m_stain', 0, long, *sorted((e * 1.66, e * 1.72)), 1.41, 2.75).box('m_stain', 0, long, *sorted((e * 1.66, e * 1.72)), 5.25, 6.16)
         n = round(long / 1.2)
         for i in range(n + 1):
             x = min(long - .04, max(.04, long * i / n))
-            s.box('m_stain', x - .04, x + .04, *sorted((e * 1.64, e * 1.76)), 1.41, 5.35)
-        s.box('g_glass', 0, long, *sorted((e * 1.685, e * 1.695)), 2.75, 4.95)
-        s.box('m_stain', 0, long, *sorted((e * .30, e * 1.72)), 5.35, 5.41).box('m_rubber', 0, long, *sorted((e * .05, e * .30)), 5.37, 5.39)
+            s.box('m_stain', x - .04, x + .04, *sorted((e * 1.64, e * 1.76)), 1.41, 6.16)
+        s.box('g_glass', 0, long, *sorted((e * 1.685, e * 1.695)), 2.75, 5.25)
+        s.box('m_stain', 0, long, *sorted((e * .16, e * 1.72)), 6.16, 6.22).box('m_rubber', 0, long, *sorted((e * .11, e * .16)), 6.18, 6.20)
     n = max(2, round((long - 1.) / .75))
     for i in range(n):                                                                       # the rings
         x = R2(.5 + (long - 1.) * i / (n - 1))
@@ -272,12 +272,27 @@ def little(p, long):
 
 
 def oven(s, pts, floor, hot=.22):
-    """An insulated tunnel. hot: the first part heats by radiation, the rest by moving air"""
-    s.sweep(OVEN, pts)
+    """An insulated tunnel. hot: the first part heats by radiation, the rest by moving air. Where it bends it is wider: a body almost five metres long swings its corners out"""
+    bend = [i for i, p in enumerate(pts) if p[3] % 90]
+    if bend:
+        def before(q, d):                                                                    # a point d metres back along the straight from q[0] to q[1]
+            k = d / math.dist(q[1][:3], q[0][:3])
+            return tuple(a + (b - a) * k for a, b in zip(q[1], q[0]))
+        i, j = bend[0] - 1, bend[-1] + 1
+        a, b = before((pts[i - 1], pts[i]), 2.6), before((pts[j + 1], pts[j]), 2.6)
+        s.sweep(OVEN, pts[:i] + [a]).sweep(OVEN, [b] + pts[j + 1:])
+        out = lambda y: y if abs(y) < 1.1 else math.copysign(abs(y) + .50, y)
+        s.sweep([(m, out(y0), out(y1), z0, z1) for m, y0, y1, z0, z1 in OVEN], [a] + pts[i:j + 1] + [b])
+        for q, e in ((a, 1), (b, -1)):
+            s.sweep([('m_cream', 1.45, 1.95, 0, 2.48), ('m_cream', -1.95, -1.45, 0, 2.48)], little(q, .10))
+    else:
+        s.sweep(OVEN, pts)
     n = max(2, round(len(pts) * hot)) if len(pts) > 6 else 0
     half = [('m_galv', y0, y1, z0, z1) for y0, y1, z0, z1 in ((-1.47, -1.45, 0, 2.50), (1.45, 1.47, 0, 2.50), (-1.47, 1.47, 2.48, 2.50))]
+    wide = lambda p: any(math.dist(p[:2], pts[i][:2]) < 2.8 for i in bend)
+    more = lambda bars: [(m, *(y if abs(y) < 1.1 else math.copysign(abs(y) + .50, y) for y in (y0, y1)), z0, z1) for m, y0, y1, z0, z1 in bars]
     for p in marks_along(pts, 1.2):
-        s.sweep(half, little(p, .06))
+        s.sweep(more(half) if wide(p) else half, little(p, .06))
     first = marks_along(pts, 1.2)
     for p in first[:max(4, round(len(first) * hot))]:
         s.sweep([('l_heat', -1.128, -1.12, .45, 1.8), ('l_heat', 1.12, 1.128, .45, 1.8)], little(p, .9))
@@ -286,8 +301,9 @@ def oven(s, pts, floor, hot=.22):
             for y in (-1.30, 1.30):
                 s.sweep([('m_grey', y - .06, y + .06, floor - p[2], -.10)], little(p, .12))
             s.sweep([('m_grey', -1.45, 1.45, -.10, 0)], little(p, .10))
-    for p in marks_along(pts, 14.7)[::1]:                                                    # doors for the people who clean it
-        s.sweep([('m_grey', -1.475, -1.45, .10, 1.95), ('m_dark', -1.49, -1.475, .95, 1.10)], little(p, .8))
+    for p in marks_along(pts, 14.7):                                                         # doors for the people who clean it
+        if not wide(p):
+            s.sweep([('m_grey', -1.475, -1.45, .10, 1.95), ('m_dark', -1.49, -1.475, .95, 1.10)], little(p, .8))
 
 
 def tunnel(s, pts, floor):
@@ -397,11 +413,15 @@ def ahu(s, a=11., b=5., h=3.6):
 
 
 # ---------------------------------------------------------------- robots: five pieces that turn on each other
-ARMS = dict(z=.95, upper=1.0, fore=.95, tool=.42)                                           # height of the shoulder, lengths of the links
+ARMS = dict(z=.95, upper=1.15, fore=1.10, tool=.42)                                           # height of the shoulder, lengths of the links
 
 
 def bot_foot(s):
     s.box('m_grey', -.30, .30, -.30, .30, 0, .04).solid('m_dark', cyl((0, 0, .04), (0, 0, .42), .24, .20, n=44))
+
+
+def pedestal(s):
+    s.box('m_grey', -.36, .36, -.36, .36, 0, .05).box('m_white', -.30, .30, -.30, .30, .05, .80)
 
 
 def bot_turn(s, m='m_white'):
@@ -409,11 +429,11 @@ def bot_turn(s, m='m_white'):
 
 
 def bot_upper(s, m='m_white'):
-    s.solid(m, cyl((0, -.11, 0), (0, .11, 0), .145, n=40), rbox((0, 0, .5), (.18, .15, .95), .04), cyl((0, -.10, 1.), (0, .10, 1.), .12, n=36)).solid('m_dark', cyl((0, .10, 1.), (0, .19, 1.), .085, n=28))
+    s.solid(m, cyl((0, -.11, 0), (0, .11, 0), .145, n=40), rbox((0, 0, .57), (.18, .15, 1.09), .04), cyl((0, -.10, 1.15), (0, .10, 1.15), .12, n=36)).solid('m_dark', cyl((0, .10, 1.15), (0, .19, 1.15), .085, n=28))
 
 
 def bot_fore(s, m='m_white'):
-    s.solid(m, rbox((-.02, 0, 0), (.30, .20, .24), .04), cyl((.12, 0, 0), (.80, 0, 0), .085, .065, n=32)).solid('m_dark', cyl((.80, -.06, 0), (.80, .06, 0), .07, n=28), cyl((.80, 0, 0), (.95, 0, 0), .055, n=24))
+    s.solid(m, rbox((-.02, 0, 0), (.30, .20, .24), .04), cyl((.12, 0, 0), (.95, 0, 0), .085, .065, n=32)).solid('m_dark', cyl((.95, -.06, 0), (.95, .06, 0), .07, n=28), cyl((.95, 0, 0), (1.10, 0, 0), .055, n=24))
 
 
 def bot_bell(s):
@@ -437,24 +457,24 @@ def spray(s, m, long=.26, wide=.24):
 
 
 # ---------------------------------------------------------------- lifts
-def lift_frame(s, up=L.DECK, cage=True):
+def lift_frame(s, up=L.DECK, half=1.62, cage=True):
     """Four masts, a crown with the motor, fences on both floors"""
     top = up + 3.3
     for x in (-3.05, 3.05):
-        for y in (-1.62, 1.62):
+        for y in (-half, half):
             s.box('m_yellow', x - .09, x + .09, y - .09, y + .09, 0, top).box('m_dark', x - .02, x + .02, *sorted((y - math.copysign(.09, y), y - math.copysign(.12, y))), .1, top - .3)
-    for y in (-1.62, 1.62):
+    for y in (-half, half):
         s.box('m_yellow', -3.14, 3.14, y - .09, y + .09, top, top + .20)
     for x in (-3.05, 3.05):
-        s.box('m_yellow', x - .09, x + .09, -1.53, 1.53, top, top + .20)
-    s.box('m_grey', -.7, .7, -1.53, 1.53, top + .20, top + .32).solid('m_blue', cyl((-.1, -.45, top + .62), (-.1, .25, top + .62), .24, n=36)).box('m_dark', -.4, .3, .25, .75, top + .34, top + .90)
+        s.box('m_yellow', x - .09, x + .09, -half + .09, half - .09, top, top + .20)
+    s.box('m_grey', -.7, .7, -half + .09, half - .09, top + .20, top + .32).solid('m_blue', cyl((-.1, -.45, top + .62), (-.1, .25, top + .62), .24, n=36)).box('m_dark', -.4, .3, .25, .75, top + .34, top + .90)
     for x in (-3.05, 3.05):
-        s.solid('m_steel', cyl((x, -1.5, top + .32), (x, 1.5, top + .32), .05, n=16))
-        for y in (-1.62, 1.62):
+        s.solid('m_steel', cyl((x, -half + .1, top + .32), (x, half - .1, top + .32), .05, n=16))
+        for y in (-half, half):
             s.solid('m_dark', cyl((x, y - .05, top + .32), (x, y + .05, top + .32), .16, n=28))
     if cage:
         for z in (0, up):
-            for y in (-1.95, 1.95):
+            for y in (-half - .33, half + .33):
                 for i in range(6):
                     x = -3.1 + i * 1.24
                     s.box('m_yellow', x - .025, x + .025, y - .025, y + .025, z, z + 2.1)
@@ -467,14 +487,14 @@ def lift_frame(s, up=L.DECK, cage=True):
                     s.box('m_dark', -3.1, 3.1, y - .002, y + .002, z + .12 + i * .1, z + .124 + i * .1)
 
 
-def lift_table(s):
+def lift_table(s, half=1.62):
     """The platform; it moves with the body"""
     for y in (-.75, .75):
         s.box('m_grey', -2.95, 2.95, y - .07, y + .07, -.24, -.02)
     for x in (-2.9, -1.4, 0, 1.4, 2.9):
-        s.box('m_grey', x - .05, x + .05, -1.5, 1.5, -.22, -.04)
+        s.box('m_grey', x - .05, x + .05, -half + .12, half - .12, -.22, -.04)
     for x in (-3.05, 3.05):
-        for y in (-1.4, 1.4):
+        for y in (-half + .22, half - .22):
             s.box('m_yellow', x - .12, x + .12, y - .10, y + .10, -.35, .25)
     s.box('m_grate', -2.95, 2.95, -.95, .95, -.03, -.001)
     for m, y0, y1, z0, z1 in FLOOR:

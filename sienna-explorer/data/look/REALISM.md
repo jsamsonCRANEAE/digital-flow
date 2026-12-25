@@ -24,3 +24,22 @@ Rules for us
 - Phones, touch screens and windows up to 820 pixels wide get the plain picture with the new tone curve. A computer that cannot keep up drops the floor mirror first, then some resolution, then the corner shadows.
 - The engine bench gets only the new tone curve. The CAD, ink and blueprint styles get none of the garage light. They are for reading shapes.
 - The ray-traced picture stays the judge: where the fast picture and the ray-traced one disagree, the fast one is wrong.
+
+## Paint shop: what is in and what is not (December 25, 2026)
+
+Added one at a time, each with a picture before and after. A line moves to "in" only when it is in the Unreal scripts and seen in the preview.
+
+| Technique | State | Where it belongs |
+|---|---|---|
+| Procedural noise | part | a shade per 1 cm block is in; concrete, steel and dust on ledges are not |
+| Normal mapping | part | block edges are in; the building's grain is not |
+| Roughness map | part | per block is in; wet and oily steel are not |
+| Ambient occlusion | open | Lumen, with the level |
+| Soft directional shadows | open | lamp rows with their real size |
+| Subsurface scattering | open | masking film, plastic, gloves |
+| Planar reflection | open | polished aisles, wet floor at the rinses |
+| Water caustics | open | above and inside the clear dip tanks and scrubber basins |
+| Fresnel rim light | open | selected body or station |
+| Volumetric fog | open | steam over the warm baths, very faint |
+| Emissive bloom | open | oven openings, light tunnels |
+| ACES filmic tone mapping | open | same curve as the garage |

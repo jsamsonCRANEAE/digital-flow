@@ -39,6 +39,13 @@ def look_of(m):
 cm = lambda x: round(x * 100) / 100
 
 
+def snap(a, b):
+    """Ends on whole centimetres, never less than one apart; wires and glass thinner than that stay as they are"""
+    if b - a < .0099:
+        return a, b
+    return (cm(a), cm(b)) if cm(b) > cm(a) else (cm(a), cm(a) + .01)
+
+
 class Shape:
     """One shape: boxes and voxelled solids, collected by material. x along the line, y to its left, z up, metres"""
 
@@ -53,7 +60,7 @@ class Shape:
         """A box. Its ends lie on whole centimetres for machines"""
         x0, x1, y0, y1, z0, z1 = (float(v) for v in (x0, x1, y0, y1, z0, z1))
         if m[0] in 'bm':
-            (x0, x1), (y0, y1), (z0, z1) = ((cm(a), cm(b)) if b - a > .0099 else (a, b) for a, b in ((x0, x1), (y0, y1), (z0, z1)))      # wires and glass may be thinner
+            (x0, x1), (y0, y1), (z0, z1) = (snap(a, b) for a, b in ((x0, x1), (y0, y1), (z0, z1)))
         if x1 - x0 < 1e-4 or y1 - y0 < 1e-4 or z1 - z0 < 1e-4:
             raise ValueError(f'empty box {m} {(x0, x1, y0, y1, z0, z1)}')
         a = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
