@@ -101,7 +101,7 @@ func _greet() -> void:
 	var d := G.player.position.distance_to(position)
 	if d < 4.0 and G.main.state == "play" and G.friends.who == null:
 		look_at_p = G.player.position + Vector3.UP
-		if hello <= 0.0 and mode != "angel":
+		if hello <= 0.0 and mode != "angel" and G.main._guide != 1:      # small talk waits for the first lesson
 			hello = randf_range(35, 60); wave = 1.4
 			var y := G.friends.hello(kname); if y == "": y = G.days.SAY[G.days.sky_of(G.days.n)][kname] if G.days.n > 1 and not _hailed else G.friends._chat(self)
 			say(y, maxf(2.4 + y.length() * 0.03, Friends.stay(y))); Said.keep(kname, y); hail()

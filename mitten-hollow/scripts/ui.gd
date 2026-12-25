@@ -67,6 +67,7 @@ func setup() -> void:
 	cone_p = panel(Color(PAPER, 0.93), 16, 9); cone_p.set_anchors_preset(Control.PRESET_TOP_RIGHT); cone_p.grow_horizontal = Control.GROW_DIRECTION_BEGIN; hud.add_child(cone_p); cone_p.modulate.a = 0.0
 	list_p = panel(Color(PAPER, 0.93), 18, 13); list_box = VBoxContainer.new(); list_box.add_theme_constant_override("separation", 3); list_p.add_child(list_box); list_p.position = Vector2(22, 20); hud.add_child(list_p)
 	hint = label("", 15, Color(1, 1, 1, 0.92), 500); hint.add_theme_color_override("font_outline_color", Color(INK, 0.55)); hint.add_theme_constant_override("outline_size", 5); hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); hint.grow_vertical = Control.GROW_DIRECTION_BEGIN; hint.position = Vector2(24, -20); hud.add_child(hint); hint.offset_left = 24; hint.offset_bottom = -18; hint.offset_top = -18
+	photo_l = Photo.new(); photo_l.add_theme_font_override("font", font(500)); photo_l.add_theme_font_size_override("font_size", 18); photo_l.add_theme_color_override("font_outline_color", Color(INK, 0.7)); photo_l.add_theme_constant_override("outline_size", 6); photo_l.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); photo_l.grow_vertical = Control.GROW_DIRECTION_BEGIN; photo_l.visible = false; root.add_child(photo_l); photo_l.offset_left = 24; photo_l.offset_bottom = -18; photo_l.offset_top = -18
 	# scoreboard
 	score_p = HBoxContainer.new(); score_p.add_theme_constant_override("separation", 8); score_p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	s_l = label("0", 36, Color.WHITE, 700); s_r = label("0", 36, Color.WHITE, 700); s_t = label("2:30", 22, INK, 600)
@@ -250,7 +251,7 @@ func place_bubble(k: Node3D, p: Control, b: Dictionary, eye: Camera3D, zoom: Vec
 	if p.visible and cone_p.visible and Rect2(p.position + off, p.size).intersects(Rect2(cone_p.position, cone_p.size).grow(6)): p.position.y = cone_p.position.y + cone_p.size.y + 10.0 - off.y      # not on top of the purse
 	if p.visible and not G.split.on and list_p.visible and list_open and Rect2(p.position, p.size).intersects(Rect2(list_p.position, list_p.size)): p.position.x = list_p.position.x + list_p.size.x + 10.0      # nor behind the list
 
-var fps_l: Label; var _times := PackedFloat32Array(); var _fps_t := 0.0
+var fps_l: Label; var photo_l: Photo; var _times := PackedFloat32Array(); var _fps_t := 0.0
 ## F3: frames a second, how long the graphics card works on one, and the slowest frame of the last second.
 func _count(dt: float) -> void:
 	fps_l.visible = G.cfg.fps; if not G.cfg.fps: return
@@ -273,7 +274,7 @@ func _process(dt: float) -> void:
 	if G.player.ammo != _last_ammo: if G.player.ammo > _last_ammo: _ammo_pop = 1.0
 	_last_ammo = G.player.ammo; _ammo_pop = maxf(0.0, _ammo_pop - dt * 4.0)
 	var solo := not G.split.on; dot.queue_redraw(); ammo.queue_redraw(); ammo.visible = solo and G.player.mode == "free"; dot.visible = ammo.visible; if not solo: prompt.visible = false
-	_wave += dt; place_signs(signs, hud, playing and solo and G.fight.state == "off", G.cam, Vector2.ONE, bubbles.values().map(func(q: Dictionary) -> Control: return q.p))
+	_wave += dt; place_signs(signs, hud, playing and solo and G.fight.state == "off" and G.main._guide != 1, G.cam, Vector2.ONE, bubbles.values().map(func(q: Dictionary) -> Control: return q.p))
 	hint.visible = solo and G.cfg.get("hints", true); _pin_list(solo); if G.goods: _purse(dt)
 	if G.fight.state != "off": var s := ceili(G.fight.time); s_t.text = ("%d left" % G.fight.waves.left if G.fight.waves else "") if G.fight.kind == "waves" else ("Next!" if G.fight.last else "%d:%02d" % [s / 60, s % 60])
 	for k: Node3D in bubbles.keys():

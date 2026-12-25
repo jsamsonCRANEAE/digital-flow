@@ -13,7 +13,7 @@ const FRIENDS := [
 ]
 var state := "boot"; var npcs: Array[Npc] = []; var _saved_day := {}; var keepers := {}; var sled: Sled; var sleds: Array[Sled] = []; var acts: Array[String] = []; var done := {}; var stats := {"fights": 0, "wins": 0, "hits": 0}; var mitts: Array = []
 var photo := false; var using_pad := false: set = _hands
-var _focused := true; var _nudge := 0.0; var _nudged := 0; var bot := false; var drive := false; var bot_steer := 0.0; var _title_t := 0.0; var _ward := 0.0; var _ward_on := false; var finale := false; var _t := 0.0; var _guide := 0; var headless := false
+var _focused := true; var _nudge := 0.0; var _nudged := 0; var bot := false; var drive := false; var bot_steer := 0.0; var _title_t := 0.0; var _ward := 0.0; var _ward_on := false; var finale := false; var _t := 0.0; var _guide := 0; var lesson := Lesson.new(); var headless := false
 var probe: Node
 
 func _ready() -> void:
@@ -44,7 +44,7 @@ func _ready() -> void:
 	G.cat = Cat.new(); G.cat.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(G.cat)
 	G.uni = Unicorn.new(); add_child(G.uni); G.uni.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; G.santa = Santa.new(); add_child(G.santa); G.santa.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
 	add_sled(0)
-	G.near = Near.new(); add_child(G.near); G.near.setup.call_deferred(); G.pace = Pace.new(); add_child(G.pace); G.words = Words.new(); add_child(G.words); G.mirror = Mirror.new(); add_child(G.mirror); G.mirror.setup(); G.party = Party.new(); add_child(G.party); G.goods = Goods.new(); G.goods.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(G.goods)
+	G.near = Near.new(); add_child(G.near); G.near.setup.call_deferred(); G.pace = Pace.new(); add_child(G.pace); G.words = Words.new(); add_child(G.words); G.mirror = Mirror.new(); add_child(G.mirror); G.mirror.setup(); G.party = Party.new(); add_child(G.party); add_child(lesson); G.goods = Goods.new(); G.goods.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(G.goods)
 	for s: Array in Lane.SHOPS: var k := Keeper.new(); k.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(k); k.setup(s); keepers[s[0]] = k
 	_mittens()
 	G.sfx = Sfx.new(); add_child(G.sfx); G.sfx.setup()
@@ -163,7 +163,10 @@ func _drop(p: Player) -> void:
 func start_play() -> void:
 	state = "play"; G.ui.close(); G.ui.hush(); _grab(); _ward_on = false; photo = false
 	if G.days.n > 1: G.ui.toast(G.days.title(), 4.0)
-	if not G.cfg.has("met"): G.cfg.met = true; _guide = 1; save_cfg()
+	if not G.cfg.has("met"):
+		G.cfg.met = true; if not bot: G.cfg.learned = {}
+		save_cfg()
+	lesson.begin()      # here is the place for an opening: set lesson.hold while it plays, and let go of it when it is over or somebody pressed a button
 	_t = 0.0
 ## Good night. The snow covers every footprint, and the morning is a new one.
 func sleep(stop := false) -> void:
@@ -192,7 +195,7 @@ func _morning() -> void:
 	for s in sleds: s.reset_physics_interpolation()
 	G.days.place(); G.goods.morning(); G.ui.refresh_list(); for q in G.players: q.after(0.016)
 func ask_fight() -> void: G.party.pages.open(G.player); state = "pause"; get_tree().paused = true; _pointer(); G.ui.show_fight(resume)
-func start_fight() -> void: start_play(); _guide = 0; get_tree().paused = false; G.fight.begin()
+func start_fight() -> void: start_play(); get_tree().paused = false; G.fight.begin()
 func pause() -> void:
 	if state != "play": return
 	state = "pause"; get_tree().paused = true; G.pad.hush(); _pointer(); G.ui.show_pause(); save_game()
@@ -246,7 +249,7 @@ func _process(dt: float) -> void:
 	if state != "play": return
 	G.friends.near.clear()
 	for p in G.players: if p.cam.is_inside_tree(): G.be(p); p.after(dt); _interact(); _tips(p)
-	G.home(); _guide_on()
+	G.home()
 	for i in mitts.size():
 		var m: Node3D = mitts[i]
 		if not m.visible: continue
@@ -285,12 +288,14 @@ func options() -> Array:
 		var q := G.builds.pile_near(p.roll.node.position) if big >= 0.24 else null
 		return ["roll", "Stack it on top" if q else ("Set it down" if big >= 0.24 else "Keep rolling..."), Callable()]
 	if p.in_fight and G.fight.ready(): return ["interact", "Again!", G.fight.again, "roll", "Something else", func() -> void: G.fight.leave(); ask_fight()]
-	if p.mode != "free" or p.in_fight: return []
+	if p.in_fight: return Nearby.fight(p)
+	if p.mode != "free": return []
+	if G.dog.position.distance_to(pos) < 1.7 and G.dog.pet <= 0.0 and G.dog.mode == "follow" and Lesson.at(p) == "pet": return ["interact", "Pet Biscuit", func() -> void: G.dog.do_pet(); p.pack_t = -1.0]
 	for s in sleds: if s.rider == null and s.position.distance_to(pos) < 1.8 and not sleds.any(func(o: Sled) -> bool: return o.rider == null and o.position.distance_to(pos) < s.position.distance_to(pos)): return ["interact", "Climb on the sled", s.mount.bind(p)]
 	if Lane.inside(pos): for s: Array in Lane.SHOPS: if G.flat(pos - Lane.front(s)).length() < 1.35: return ["interact", "Look around %s" % Goods.SHOP[s[0]][0], _shop.bind(s[0])]
 	if fr.close_by(true): return _talk(fr.close_by(true))
 	var hut := Vector3(World.COCOA.x, 0, World.COCOA.y) + Basis(Vector3.UP, 0.93) * Vector3(0, 0, 1.7)
-	if G.flat(pos - hut).length() < 1.7 and p.mug <= 0.0: return ["interact", "Take a mug of cocoa", func() -> void: p.mug = 90.0; p.warm = 90.0; G.sfx.ui("pickup", -8.0, 0.8); G.ui.toast("Warm mittens! You pack and wind up faster for a while", 3.5)]
+	if G.flat(pos - hut).length() < 1.7 and p.mug <= 0.0: return ["interact", "Take a mug of cocoa", func() -> void: p.mug = 90.0; p.warm = 90.0; G.sfx.ui("pickup", -8.0, 0.8); G.ui.toast(Nearby.mug(), 3.5)]
 	if G.flat(pos - G.world.bell.position).length() < 1.9: return ["interact", "Ring the bell for a snowball fight", func() -> void: ring_bell(); ask_fight()]
 	if G.flat(pos - G.days.door()).length() < 1.7: return ["interact", "Go to bed", func() -> void: G.party.pages.open(p); state = "pause"; get_tree().paused = true; _pointer(); G.ui.show_bed(resume)]
 	for i in G.world.seats.size():
@@ -300,8 +305,8 @@ func options() -> Array:
 	var u: Array = G.uni.offer(p); if not u.is_empty(): return u
 	if fr.close_by(): return _talk(fr.close_by())
 	# last, because Biscuit is always close by and must not take the key from anything else
-	if G.dog.position.distance_to(pos) < 1.35 and G.dog.pet <= 0.0 and G.dog.mode == "follow": return ["interact", "Pet Biscuit", func() -> void: G.dog.do_pet(); p.pack_t = -1.0]
-	return []
+	if G.dog.position.distance_to(pos) < 1.35 and G.dog.pet <= 0.0 and G.dog.mode == "follow": return ["interact", "Pet Biscuit", func() -> void: G.dog.do_pet(); p.pack_t = -1.0] + Nearby.still(p)
+	return Nearby.still(p)
 
 func _shop(id: String) -> void: G.party.pages.open(G.player); Shelf.who = G.player; G.days.log["lane"] = true; state = "pause"; get_tree().paused = true; _pointer(); G.sfx.ui("bell", -14.0, 1.5); Shelf.open(id)
 
@@ -321,17 +326,12 @@ func _interact() -> void:
 		elif o.size() > 3 and o[5].is_valid() and (not bot or drive) and tap(o[3]): o[5].call()
 	var p := G.player
 	if p.mode == "sit" and p.mug > 0.0 and p.cozy > 2.5: task("cocoa")
+	if p.mode == "sit": Nearby.sitting(p)
 	if p.mode == "sit" and p.cozy > 1.0: p.warm = maxf(p.warm, 45.0)
 
-## The first few minutes. Each player is told about their own buttons.
+## The little line in the corner. The first few minutes are in lesson.gd, help on the spot in nearby.gd.
 func _tips(p: Player) -> void:
 	if p.seat == 0: G.ui.hint.text = "%s  list     %s  pause" % [Keys.of("list", p), Keys.of("menu", p)]
-	match _guide:
-		1: if _t > 1.5: G.ui.toast("Move with %s. Look around with %s." % [Keys.walk(p), Keys.look(p)], 6.0)
-		2: if _t > 7.0: G.ui.toast("Hold %s to wind up a snowball, let go to throw" % Keys.mid("throw", p), 6.0)
-		3: if _t > 7.5: G.ui.toast("Hold %s to pack more snow into your mittens" % Keys.mid("pack", p), 6.0)
-		4: if _t > 7.5: G.ui.toast("Press %s to start rolling a snowball. Three make a snowman." % key("roll"), 6.0)
-func _guide_on() -> void: if _guide > 0 and _t > [0.0, 1.5, 7.0, 7.5, 7.5][_guide]: _guide = (_guide + 1) % 5; _t = 0.0
 
 func _input(e: InputEvent) -> void:
 	if not bot and (e is InputEventKey or e is InputEventMouse) and G.party.pages.foreign(e): get_viewport().set_input_as_handled(); return
@@ -351,13 +351,14 @@ func _input(e: InputEvent) -> void:
 	if G.party.input(e): get_viewport().set_input_as_handled(); return
 	if e is InputEventMouseMotion and state == "play" and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and G.party.mouse(): G.party.mouse().look_input(e.relative * 0.0026 * G.cfg.sens)
 	if e.is_action_pressed("menu"):
-		if state == "play": G.party.by = e.device if e is InputEventJoypadButton else Player.KEYS; pause()
+		if state == "play" and photo: photo = false
+		elif state == "play": G.party.by = e.device if e is InputEventJoypadButton else Player.KEYS; pause()
 		elif G.ui._menu_name == "pause": resume()
 		else: G.ui.back()
 		get_viewport().set_input_as_handled()
 	elif state == "play":
 		if e.is_action_pressed("list"): G.ui.list_open = not G.ui.list_open; G.ui.refresh_list(); G.ui.list_p.reset_size()
-		elif e.is_action_pressed("photo"): photo = not photo
+		elif e.is_action_pressed("photo"): photo = not photo; G.ui.photo_l.who = G.party.who(e.device if e is InputEventJoypadButton or e is InputEventJoypadMotion else Player.KEYS)
 	elif e.is_action_pressed("ui_cancel"):
 		if G.ui._menu_name == "pause": resume()
 		else: G.ui.back()

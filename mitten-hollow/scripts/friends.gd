@@ -382,7 +382,7 @@ func _with(p: Player) -> void:
 	if wants("Otis") == "sky" and p.mode == "angel" and p._air > 1.6 and G.world.night > 0.8 and otis.position.distance_to(p.position) < 7.0 and who == null and otis.mode in ["free", "angel"] and not otis.in_fight:
 		if otis.mode == "free": otis.lie_down()
 		else: favour("Otis")
-	if not _hint and who == null and p.mode == "free" and G.main._guide == 0 and G.ui._toast < 0.0 and not G.cfg.has("dots"): for n: Npc in G.main.npcs: if ready(n) and n.position.distance_to(p.position) < 9.0 and G.fight.state == "off" and not _hint:
+	if not _hint and who == null and p.mode == "free" and G.main._guide != 1 and G.ui.quiet() and not G.cfg.has("dots"): for n: Npc in G.main.npcs: if ready(n) and n.position.distance_to(p.position) < 9.0 and G.fight.state == "off" and not _hint:
 		_hint = true; G.cfg.dots = true; G.main.save_cfg(); G.ui.toast("Three little dots: %s has something to tell you. Go up close." % n.kname, 6.0); break
 
 ## Three throws by the big pine: long, short, and then.

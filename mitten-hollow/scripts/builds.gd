@@ -66,7 +66,7 @@ func place_wall(k: Kid) -> void:
 	if mine.size() >= 14: mine[0].hp = 1; mine[0].hurt()
 	k.ammo -= 3
 	var w := _wall(p.x, p.z, yaw, 0.82, false); w.scale.y = 0.05
-	G.sfx.play("pack", p, 0.0, 0.7); G.fx.burst(p + Vector3.UP * 0.2, Vector3.UP, 1.4); if k is Player: G.main.task("wall")
+	G.sfx.play("pack", p, 0.0, 0.7); G.fx.burst(p + Vector3.UP * 0.2, Vector3.UP, 1.4); if k is Player: Lesson.learn(k, "wall"); G.main.task("wall")
 
 # ---------------------------------------------------------------- rolling & snowmen
 func _new_ball(r: float) -> Node3D:

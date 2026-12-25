@@ -44,4 +44,4 @@ func _process(dt: float) -> void:
 	for k: Node3D in G.ui.bubbles:
 		if not talk.has(k): talk[k] = {"b": G.ui.bubbles[k], "p": G.ui.bubble(k, G.ui.bubbles[k].s)}; above.add_child(talk[k].p)
 		G.ui.place_bubble(k, talk[k].p, talk[k].b, eye, zoom, size, position)
-	G.ui.place_signs(signs, above, show and G.fight.state == "off", eye, zoom, talk.values().map(func(q: Dictionary) -> Control: return q.p))
+	G.ui.place_signs(signs, above, show and G.fight.state == "off" and G.main._guide != 1, eye, zoom, talk.values().map(func(q: Dictionary) -> Control: return q.p))
