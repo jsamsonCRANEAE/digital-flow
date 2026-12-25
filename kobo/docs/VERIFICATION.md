@@ -190,7 +190,7 @@ What the reviews changed:
 - **The interaction** reviewer reached all 35 new tools and every button by mouse, by one finger on a phone and by a simulated controller. Notes covered the reading they spoke of, warnings covered the work on a phone, and the same thing had three names. All 18 points are answered.
 - **The complete beginner** found where a first-timer is lost: a stroke that misses the tool turned the view for good, no stage button led to the new benches, the honing page put fingertips on the wrong face, and red buttons invited them on too early. They played one bench to the end and the others in part. All 24 points are answered, most of them with the words they proposed.
 
-After the changes every play-through of the seven benches passed again: 61 by mouse, 40 by finger on a phone and 34 by simulated controller, and so did the 45 controller checks on the older benches. Long strokes in these runs are sent by a script, and each part starts from a prepared guitar. Nobody has played all twelve benches through by hand in one sitting.
+After the changes all 152 play-throughs of the seven benches were run again: 78 by mouse, 46 by finger on a phone, 28 by simulated controller, and the 45 controller checks on the older benches. That run still found three faults, and each was fixed and played again: a welcome card that opened over the work, a picture that slid under the finger, and a controller hand that settled on the wrong string while the picture was still moving. Long strokes in these runs are sent by a script, and each part starts from a prepared guitar. Nobody has played all twelve benches through by hand in one sitting.
 
 Known and not hidden:
 

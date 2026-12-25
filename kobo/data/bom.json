@@ -326,7 +326,7 @@
   {
    "group": "Body",
    "item": "Neck block",
-   "spec": "Mahogany, for a bolted tenon neck",
+   "spec": "Mahogany, for a bolted tenon neck. At least 68 wide, 88.5 high and 39 mm thick, grain from side to side",
    "qty": 1,
    "unit_price_low": 37.99,
    "unit_price_high": 37.99,
@@ -346,7 +346,7 @@
   {
    "group": "Body",
    "item": "Tail block",
-   "spec": "Mahogany",
+   "spec": "Mahogany. At least 76 wide, 107.5 high and 19 mm thick. Measure before you buy, many are shorter",
    "qty": 1,
    "unit_price_low": 19.99,
    "unit_price_high": 19.99,
