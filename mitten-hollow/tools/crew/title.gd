@@ -26,7 +26,7 @@ func t_title_light() -> void:
 	m.wardrobe(true); await T.sim(2.5); T.ok(G.world.night < 0.1, "daylight in front of the wardrobe (night %.2f)" % G.world.night); m.wardrobe(false); await T.sim(2.5); T.ok(G.world.night > night + 0.2, "and dusk again")
 	G.ui.show_words(G.ui.show_settings.bind(G.ui.show_title), 3); await T.sim(0.3); T.ok(G.world.stage < 0.0, "the twelve words are shown in their own light"); G.ui.show_title(); await T.sim(0.3); T.ok(G.world.stage > 0.0 and absf(G.world.tod - was) < 0.002, "then it is evening again")
 	T.play(); await T.sim(0.2); T.ok(G.world.stage < 0.0 and absf(G.world.tod - was) < 0.002 and absf(G.world.night - night) < 0.02, "and outside it is as late as it was")
-	m.to_title(); await T.sim(0.3); G.ui.show_fight(G.ui.show_title); await T.frames(2); m.start_play(); G.fight.begin(); await T.sim(0.2); T.ok(G.world.stage < 0.0, "whichever way you leave"); G.fight.leave()
+	m.to_title(); await T.sim(0.3); G.ui.show_fight(G.ui.show_title); await T.frames(2); m.start_play(); G.fight.begin(); await T.sim(0.2); T.ok(G.world.stage < 0.0, "whichever way you leave"); G.fight.leave(); await T.sim(3.2)      # until the ink has faded again
 func s_title_ward() -> void: G.ui.show_wardrobe(); await T.wait(2.5)
 func s_title_out() -> void: G.ui.show_title(); await T.wait(1.0); T.play(); await T.wait(0.8)
 func s_title_day9() -> void: G.days.n = 9; G.main.using_pad = true; G.ui.show_title(); G.ui.pad_l.text = "Controller ready: Xbox Wireless Controller"; await T.wait(1.6)
