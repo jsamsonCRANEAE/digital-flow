@@ -46,7 +46,15 @@ class App:
     def link(s):
         def go():
             s.b = s.pw.chromium.connect_over_cdp('http://127.0.0.1:9222'); s.page = next(p for c in s.b.contexts for p in c.pages if 'tauri' in p.url); return True
-        assert until(go, 40, .5), 'the window never opened'; s.page.on('pageerror', lambda e: s.errors.append(str(e))); s.ready()
+        if not until(go, 40, .5):
+            import urllib.request
+            for u in ('http://127.0.0.1:9222/json/version', 'http://127.0.0.1:9222/json/list', 'http://[::1]:9222/json/version'):
+                try: print('debug', u, urllib.request.urlopen(u, timeout=5).read().decode()[:600])
+                except Exception as e: print('debug', u, repr(e))
+            try: go()
+            except Exception as e: print('debug connect', repr(e)[:900])
+            print('debug', subprocess.run(['powershell', '-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"Name='msedgewebview2.exe'\" | Where-Object CommandLine -match 'kobo' | Select-Object -First 1 -ExpandProperty CommandLine"], capture_output=True, text=True).stdout[:2500]); raise AssertionError('the window never opened')
+         s.page.on('pageerror', lambda e: s.errors.append(str(e))); s.ready()
     def ready(s): assert until(lambda: s.js("!!window.kobo?.S?.st && !document.getElementById('wait')"), 90, .5), 'the workshop never opened'; s.took = time.time() - s.t
     def js(s, e, a=None): return s.page.evaluate(e, a)
     def shot(s, n):
