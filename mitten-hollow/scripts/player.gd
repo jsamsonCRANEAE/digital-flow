@@ -26,6 +26,10 @@ var roll: Dictionary = {}; var cozy := 0.0; var idle := 0.0; var skated := 0.0
 var full := -1.0; var soon := INF       # how long the wind-up has been complete, and when the next snowball reaches you
 var _aim_mat: StandardMaterial3D; var _focus := Vector3.ZERO; var _fov := 58.0; var _hold := 0.0; var _want_throw := false; var _side := 0.5; var _swing := 0.0; var _swing_to := 0.0
 
+var _looked := 0.0               # how long your own hand on the camera still counts
+## Carried along: the camera comes round behind you, unless you are looking at something.
+func settle(y: float, pitch: float, dt: float) -> void: _looked = maxf(0.0, _looked - dt); if _looked <= 0.0: cam_yaw = G.damp_ang(cam_yaw, y, 1.9, dt); cam_pitch = G.damp(cam_pitch, pitch, 1.4, dt)
+
 static var _spot: ArrayMesh      # where your throw will land, the same for everybody
 func _ready() -> void:
 	cam = Camera3D.new(); cam.fov = 58; cam.near = 0.08; cam.far = 420; get_parent().add_child.call_deferred(cam)
@@ -37,7 +41,7 @@ func _ready() -> void:
 	land = MeshInstance3D.new(); land.mesh = _spot; land.material_override = m; land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; land.top_level = true; land.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; land.visible = false; add_child(land); sit_down(seat)
 
 func look_input(d: Vector2) -> void:
-	if d.length_squared() > 0.000004: _swing = 0.0      # you know best where to look
+	if d.length_squared() > 0.000004: _swing = 0.0; _looked = 3.0      # you know best where to look
 	cam_yaw -= d.x; cam_pitch = clampf(cam_pitch - d.y * (-1.0 if G.cfg.invert else 1.0), -1.15, 0.75)
 	idle = 0.0; Chat.touched(self, d)
 
@@ -72,6 +76,7 @@ func control(dt: float) -> void:
 			if good: G.main.task("angel")
 		return
 	if mode == "sled": return
+	if mode == "sleigh": G.visit.hands(self); return
 	if hit("jump"): _hop = MEMORY
 	if _hop > 0.0 and grounded and can_act(): _hop = 0.0; hop()
 	if mode == "roll":
@@ -192,7 +197,7 @@ func clear_view(y: float, pitch: float) -> bool:
 func _camera(dt: float) -> void:
 	var seated := mode == "sit"
 	if _swing > 0.0: _swing -= dt; cam_yaw = G.damp_ang(cam_yaw, _swing_to, _swing_k, dt); cam_pitch = G.damp(cam_pitch, clampf(cam_pitch, -0.30, -0.06) if is_nan(_swing_p) else _swing_p, _swing_k, dt)
-	var want: float = {"sled": 5.2, "ride": 5.0}.get(mode, 4.1)
+	var want: float = {"sled": 5.2, "ride": 5.0, "sleigh": 6.4 if G.visit.act != "up" else 7.2}.get(mode, 4.1)
 	if charge >= 0.0: want = 2.9
 	elif mode == "roll": want = 4.7
 	elif seated: want = 5.0 if lap == 0 else 2.9
@@ -203,7 +208,8 @@ func _camera(dt: float) -> void:
 	if want == 2.9 and mode == "free" and charge < 0.0: eye_h = 0.72      # down where the cat is
 	if mode == "angel": eye_h = 0.5; want = 3.6
 	if mode == "ride": eye_h = 1.12
-	_side = G.damp(_side, 0.62 if charge >= 0.0 else (0.0 if seated or mode in ["sled", "angel"] else (0.38 if mode != "ride" else 0.85)), 7.0, dt)
+	if mode == "sleigh": eye_h = 1.55 if G.visit.act != "up" else 1.9
+	_side = G.damp(_side, 0.62 if charge >= 0.0 else ((0.0 if G.visit.act != "up" else 1.7 * signf(G.visit.aboard.get(self, {"at": Vector3.RIGHT}).at.x)) if mode == "sleigh" else 0.0 if seated or mode in ["sled", "angel"] else (0.38 if mode != "ride" else 0.85)), 7.0, dt)
 	if seated and idle > 5.0 and lap == 0: cam_yaw += dt * 0.05; cam_pitch = G.damp(cam_pitch, -0.14, 0.4, dt)
 	if Group.last > 0 and G.fight.state == "end": _side = G.damp(_side, -1.95, 14.0, dt)      # the prizes hang on the left
 	if mode == "angel": cam_pitch = G.damp(cam_pitch, -1.0, 2.0, dt)

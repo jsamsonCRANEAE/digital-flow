@@ -204,6 +204,33 @@ def tune_lullaby():
         for (bt, m, d) in mel: o = sec*24+bt; v = .7+.2*rng.random(); s.put(o, box(m+12, 0, v*.8), .15, .8); s.put(o, felt(m, d*s.spb, v*(.35 if sec < 2 else .6)), 0, .5)
     s.render('tune_lullaby', 6200, 3.6)
 
+def tune_sleigh():
+    """'One Horse Open Sleigh' by James Lord Pierpont, 1857, which everybody calls Jingle Bells. Our own setting, for four reindeer and a music box."""
+    s = Song(48*4, 104, 4); C = {'F':(41,[57,60,65,69]),'Bb':(46,[58,62,65,70]),'C7':(36,[58,60,64,67]),'Gm':(43,[58,62,67,70]),'G7':(43,[59,62,65,71]),'Dm':(38,[57,62,65,69]),'F2':(45,[57,60,65,69])}
+    V = ['F','F','F2','Bb','Gm','C7','C7','F','F','F','F2','Bb','Gm','C7','C7','F']; R = ['F','F2','F','Dm','Bb','F','G7','C7','F','F2','F','Dm','Bb','F2','C7','F']
+    a = lambda o, *n: [(o+i, m, 1) for i, m in enumerate(n)]
+    ver = a(0,60,69,67,65)+[(4,60,3),(7,60,.5),(7.5,60,.5)]+a(8,60,69,67,65)+[(12,62,3.6)]+a(16,62,70,69,67)+[(20,64,3.6)]+a(24,72,72,70,67)+[(28,69,3.6)]
+    ver += a(32,60,69,67,65)+[(36,60,3.6)]+a(40,60,69,67,65)+[(44,62,3),(47,62,.9)]+a(48,62,70,69,67)+a(52,72,72,72,72)+a(56,74,72,70,67)+[(60,65,2),(62,72,1.6)]
+    ref = [(0,69,1),(1,69,1),(2,69,1.8),(4,69,1),(5,69,1),(6,69,1.8),(8,69,1),(9,72,1),(10,65,1.5),(11.5,67,.5),(12,69,3.6)]+[(16,70,1),(17,70,1),(18,70,1.5),(19.5,70,.5),(20,70,1),(21,69,1),(22,69,1),(23,69,.5),(23.5,69,.5),(24,69,1),(25,67,1),(26,67,1),(27,69,1),(28,67,2),(30,72,1.8)]
+    ref2 = [q for q in ref if q[0] < 24]+[(24,72,1),(25,72,1),(26,70,1),(27,67,1),(28,65,3.4)]      # the same again, with another ending
+    form = R + V + R
+    for b, nm in enumerate(form):
+        r, vo = C[nm]; o = b*4; mid = 16 <= b < 32; s.put(o, bass(r, .55, .8), 0, .08); s.put(o+2, bass(r+7 if r < 43 else r-5, .45, .62), 0, .08)
+        for q in (1, 3):
+            for k, m in enumerate(vo[1:]): s.put(o+q, pluck(m, 0, .36), -.35+.2*k, .25)
+        for q in range(8): s.put(o+q*.5, sleigh((.62 if q % 4 == 0 else .42) if q % 2 == 0 else .24), .4 if q % 2 else -.4, .25)      # they trot all the way through
+        if mid:
+            for k, m in enumerate(vo): s.put(o, pad(m, 4*s.spb, .5), (-.5,.5,-.25,.25)[k], .5)
+        else:
+            for q in (1, 3): s.put(o+q, brush(.55), -.3, .15)
+    for st, mel, how in ((0, ref, 'box'), (32, ref2, 'box'), (64, ver, 'flute'), (128, ref, 'both'), (160, ref2, 'both')):
+        for (bt, m, d) in mel:
+            o = st+bt; v = .8+.2*rng.random()
+            if how in ('box', 'both'): s.put(o, box(m+12, 0, v*.9), .15, .45); s.put(o, felt(m, d*s.spb*.8, v*.40), .05, .35)
+            if how in ('flute', 'both'): s.put(o, flute(m if how == 'flute' else m, d*s.spb*.9, v*(.95 if how == 'flute' else .55)), -.12, .4)
+            if how == 'both' and d >= 1: s.put(o+.02, box(m+(8 if m in (69, 64, 62) else 9), 0, v*.28), -.3, .5)
+    s.render('tune_sleigh', 8400, 1.8)
+
 def more(): # bells on a sled, a unicorn, and somebody who would rather not be seen
     t = t_(.9); r = np.random.default_rng(5); y = sum(np.sin(2*np.pi*q*t + r.random()*6)*np.exp(-t*(7+i*1.6))*a for i, (q, a) in enumerate([(2110, .7), (2790, 1), (3340, .8), (4210, .6), (5330, .4), (6480, .25)]))
     y = y*(1 - .55*np.exp(-((t-.06)/.02)**2)) + .7*np.roll(y, int(.11*SR))*(t > .11) + .4*np.roll(y, int(.21*SR))*(t > .21); save('jingle', norm(fade(y, .002, .2), .34))
@@ -307,6 +334,6 @@ def cues(): # five things to know with your eyes closed, and a mug that rattles
     y = np.zeros(int(1.35*SR)); a, b = horn(55, .34), horn(62, .85); y[:len(a)] += a; o = int(.32*SR); y[o:o+len(b)] += b; save('wave', norm(fade(lp(y, 2200), .001, .2), .6))      # here they come: somebody blows a horn
     t = t_(.32); y = sum(a*np.sin(2*np.pi*q*t)*np.exp(-t*r) for q, a, r in [(1319, 1, 11), (1979, .55, 15), (2637, .3, 22)]); save('gold', norm(fade(y, .001, .1), .5))      # now!
 w = sys.argv[1] if len(sys.argv) > 1 else 'all'
-jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'more': more, 'cues': cues}
+jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'more': more, 'cues': cues}
 for k, fn in jobs.items():
     if w in ('all', k): fn()

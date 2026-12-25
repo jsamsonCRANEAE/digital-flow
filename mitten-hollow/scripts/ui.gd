@@ -151,7 +151,7 @@ var cone_p: PanelContainer; var _cone := 0.0; var _cones := -1
 ## The purse shows itself when something goes in or out, and as long as you are where the shops are.
 func purse(_n := 0) -> void: _cone = 3.5
 func _purse(dt: float) -> void:
-	_cone -= dt; var on := _cone > 0.0 or G.players.any(func(p: Player) -> bool: return Lane.inside(p.position, 1.5)); cone_p.modulate.a = move_toward(cone_p.modulate.a, 1.0 if on and G.fight.state == "off" else 0.0, dt * 4.0); cone_p.visible = cone_p.modulate.a > 0.0
+	_cone -= dt; var on := _cone > 0.0 or G.players.any(func(p: Player) -> bool: return p.mode != "sleigh" and Lane.inside(p.position, 1.5)); cone_p.modulate.a = move_toward(cone_p.modulate.a, 1.0 if on and G.fight.state == "off" else 0.0, dt * 4.0); cone_p.visible = cone_p.modulate.a > 0.0
 	if _cones != G.goods.cones: _cones = G.goods.cones; for c in cone_p.get_children(): cone_p.remove_child(c); c.queue_free()
 	if cone_p.get_child_count() == 0: cone_p.add_child(Shelf.purse()); cone_p.offset_right = -22; cone_p.offset_left = -22
 	cone_p.offset_top = 104 if G.cfg.fps else (48 if G.split.on else 20);      # below the name of whoever has that corner
@@ -299,7 +299,7 @@ func _process(dt: float) -> void:
 
 ## The list hangs top left. On a split screen it belongs to nobody's view: it is pinned to the empty quarter, or to the middle when somebody asks for it.
 func _pin_list(solo: bool) -> void:
-	list_p.visible = G.fight.state == "off" and (solo or list_open or G.players.size() == 3)
+	list_p.visible = G.fight.state == "off" and G.visit.act != "up" and (solo or list_open or G.players.size() == 3)
 	if solo: list_p.position = Vector2(22, 20)
 	elif G.players.size() == 3: list_p.position = (G.split.spare.position + (G.split.spare.size - list_p.size) * Vector2(0.5, 0.4)).round()
 	else: list_p.position = Vector2(roundf((hud.size.x - list_p.size.x) / 2), 16)
@@ -313,7 +313,7 @@ func set_prompt(k: String, t: String, k2 := "", t2 := "") -> void:
 var signs := {}
 func place_signs(signs: Dictionary, host: Control, on: bool, eye: Camera3D, zoom: Vector2, boxes: Array) -> void:
 	for n: Npc in G.main.npcs:
-		var red := G.friends.posted(n); var show := on and (red or G.friends.ready(n)) and G.friends.who != n and not bubbles.has(n) and not n.in_fight and n.mode != "sled"
+		var red := G.friends.posted(n); var show := on and (red or G.friends.ready(n)) and G.friends.who != n and not bubbles.has(n) and not n.in_fight and n.mode not in ["sled", "sleigh"] and G.visit.act == ""
 		if show and not signs.has(n):
 			var c := Control.new(); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.size = Vector2(44, 32); host.add_child(c); host.move_child(c, 0); signs[n] = c
 			c.draw.connect(func() -> void:

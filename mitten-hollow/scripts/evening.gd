@@ -16,7 +16,7 @@ func reset() -> void:
 func morning() -> void:
 	_wait = 0.0; _late = 0.0; _asked = false; at = 0
 	if s == "" and Friends.STORY.keys().all(G.friends.finished): s = "open"
-func on() -> bool: return s == "want" and G.world.night > 0.8 and G.fight.state == "off" and G.main.state == "play"
+func on() -> bool: return s == "want" and not G.visit.busy() and G.world.night > 0.8 and G.fight.state == "off" and G.main.state == "play"
 func talking() -> bool: return G.friends.kind == "evening" and G.friends.who != null
 func invited() -> void: s = "want"; G.sfx.ui("point", -10.0, 0.8); G.days.note("Juniper is saving us all a seat by the fire, some evening."); G.ui.refresh_list(); G.main.save_game()
 

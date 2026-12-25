@@ -59,7 +59,7 @@ func _process(dt: float) -> void:
 	_rest -= dt; if _rest > 0.0: return
 	if G.eye_far(position) > 26.0: _rest = randf_range(0.3, 0.5); return      # twelve of them breathing where nobody can see it was a third of all the work
 	_t += dt; wave = maxf(0.0, wave - dt); joy = maxf(0.0, joy - dt); var p := G.nearest(global_position); var d := p.position - global_position; var far := G.flat(d).length(); var want := Vector2(sin(_t * 0.31) * 0.35, sin(_t * 0.43) * 0.06)
-	if far < 9.0:
+	if far < 9.0 and p.mode != "sleigh":      # up there nobody hears you
 		want = Vector2(clampf(wrapf(G.yaw_of(d) - yaw, -PI, PI), -1.0, 1.0), clampf((d.y + 1.1 - 1.2) / maxf(far, 1.0), -0.35, 0.35))
 		if not _here and far < 6.5: _here = true; wave = 1.5
 		if far < 5.2 and _told != G.days.n and not p.in_fight and not G.ui.bubbles.keys().any(func(k: Variant) -> bool: return k is Keeper): # one at a time: nobody can listen to four of them at once

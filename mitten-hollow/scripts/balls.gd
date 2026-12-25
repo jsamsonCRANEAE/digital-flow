@@ -79,6 +79,7 @@ func _check(b: Ball) -> bool:
 		var top := k.height_now()
 		var y := clampf(b.p.y - k.position.y, 0.12, top - 0.1)
 		var c := k.position + Vector3.UP * y
+		if k.mode == "sleigh": continue      # up there you are out of reach
 		if k.mode == "angel": c = k.position + G.fwd(k.yaw) * clampf((b.p - k.position).dot(G.fwd(k.yaw)), -0.6, 0.6) + Vector3.UP * 0.15
 		var rr := 0.30 * k.size + b.r + (0.14 if k.catch_t > 0.0 else 0.0)
 		if b.team >= 0 and k.in_fight and b.p.distance_squared_to(c) < 0.85 * 0.85: b.near[k] = true

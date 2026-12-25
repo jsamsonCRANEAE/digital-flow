@@ -61,6 +61,7 @@ func _live(dt: float) -> void:
 	if pet > 0.0: # on its own lines: a one-line "if" at the end would take the elif below for itself
 		sit = true; yaw = G.damp_ang(yaw, G.yaw_of(dp), 8.0, dt)
 		if randf() < dt * 3.0: G.fx.hearts(position + Vector3.UP * 0.65, 1)
+	elif mode == "sleigh": sit = true; _y = 0.0; _vy = 0.0; happy = minf(happy, 0.9)
 	elif mode == "chase":
 		var d := G.flat(goal - position)
 		if d.length() < _best - 0.04: _best = d.length(); _since = 0.0
@@ -104,6 +105,7 @@ func _live(dt: float) -> void:
 	if happy > 1.0 and _y == 0.0 and pet <= 0.0 and randf() < dt * 1.5: _vy = 3.0; _hop_t = 0.43
 	var g := G.world.ground(p.x, p.z)
 	position = Vector3(p.x, G.damp(position.y, g, 20.0, dt) if absf(position.y - g) < 3.0 else g, p.z)
+	if mode == "sleigh" and G.visit.z: position = G.visit.z.shown(Sleigh.DOG) + Vector3.DOWN * 0.02; vel = Vector3.ZERO; yaw = G.visit.z.yaw      # ears in the wind
 	var v := vel.length()
 	if v > 0.4: yaw = G.damp_ang(yaw, G.yaw_of(vel), 9.0, dt)
 	var C := Moves.dog; var go := smoothstep(0.15, 1.2, v); var fast := smoothstep(3.6, 5.4, v); var u := fposmod(ph, 1.0)

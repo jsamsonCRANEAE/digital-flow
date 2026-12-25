@@ -32,11 +32,12 @@ func think(dt: float) -> void:
 	wish = Vector3.ZERO; run = false; crouch = false; face = NAN; look_at_p = Vector3.INF
 	act_t -= dt; hello = maxf(0.0, hello - dt)
 	if in_fight: _fight(dt); return
-	if mode == "sled": return      # a passenger
+	if mode in ["sled", "sleigh"]: return      # a passenger
 	if stun > 0.0 or plop > 0.0: return
 	if rascal > 0.0: _tease(dt); return
 	var fr := G.friends; var pl := fr.talker if fr.who == self and fr.talker else G.player
 	if fr.who == self: act_t += dt; charge = -1.0; look_at_p = pl.position + Vector3.UP * pl.size; face = G.yaw_of(pl.position - position); return      # all yours
+	if G.visit.leads(self): G.visit.guide(self, dt); return      # tonight there is only one place to be
 	if fr._show > 0 and kname == "Wren": face = G.yaw_of(G.world.bell.position - position); look_at_p = G.world.bell.position; return
 	if mode == "free" and pl.mode != "sled" and (fr.near.has(self) or fr.ready(self) and position.distance_to(pl.position) < 3.4): act_t += dt; charge = -1.0; face = G.yaw_of(pl.position - position); _greet(); return      # stops to hear you out
 	if G.fight.fan == self: # four a side leaves one over: a front row seat by the bell

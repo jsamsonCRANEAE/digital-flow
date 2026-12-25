@@ -27,6 +27,9 @@ const LIST := [
 	["skylamp", "home", "Sky lantern", 4, "once", "", "Let one go. It takes a wish with it."], ["salts", "home", "Fire salts", 6, "once", "", "The campfire burns green and blue until morning."],
 	["posy", "flowers", "A flower for a friend", 3, "once", "", "Give it to the next friend you talk to."], ["petals", "flowers", "A pocket of petals", 5, "once", "", "They fall behind you for three minutes."], ["roses", "flowers", "Winter roses", 15, "decor", "", "Two pots by your door, in bloom."],
 	["k_snow", "books", "The Snow That Waited", 8, "book", 0, "A short one, about being early."], ["k_lamp", "books", "The Lamplighter's Ladder", 8, "book", 1, "About the last lamp in the street."], ["k_fox", "books", "What the Fox Carried", 8, "book", 2, "About asking."], ["k_star", "books", "How the Unicorn Got Lost", 8, "book", 3, "On purpose, it turns out."]]
+## What no shop has. It comes in a parcel: see visit.gd.
+const SANTA := [["globe", "santa", "A globe with the hollow in it", 0, "decor", "", "Nearly as big as a snowman. It snows in there all by itself."], ["canes", "santa", "Candy cane lights", 0, "decor", "", "Eight of them, all the way to your door."],
+	["cracker", "santa", "A pair of nutcrackers", 0, "decor", "", "One on each side of your door. They never blink."], ["deerloon", "santa", "A reindeer balloon", 0, "carry", "deerloon", "It nods when you run."]]
 const SHOP := {
 	"bakery": ["The Warm Bun", "Crumb", ["Mind the tray. Everything's hot.", "I bake for the smell, really.", "One for now, and one for the walk?"]], "hats": ["The Top Shelf", "Tuft", ["Hats! For heads of all kinds!", "You have a very good head for a hat.", "Try it on. Try them ALL on."]],
 	"coats": ["Woolgather", "Merino", ["I know where every bit of this wool comes from.", "Warm first. Pretty second. Both, if you ask me.", "Come in out of the wind. Well. Come closer."]], "sweets": ["Sugar & Frost", "Toffee", ["Breathe out. Go on. See?", "I've had four today. For quality.", "The mints are colder than the snow."]],
@@ -40,18 +43,18 @@ const BOOKS := [
 	["What the Fox Carried", "A fox carried a very big parcel through the snow. A hare asked: heavy? No, said the fox. A badger asked: heavy? Not at all, said the fox, a little further down.\n\nThen came a mouse, who did not ask whether it was heavy. The mouse asked: which end shall I take?\n\nThe fox thought about that for a long time. The front, please, said the fox.\n\nThey say a mouse can't carry much. But the fox told everybody that from there on the parcel weighed almost nothing."],
 	["How the Unicorn Got Lost", "Everybody knows that unicorns never get lost. The horn points the way. So when a unicorn turned up in the hollow one winter with snow up to its knees, people were surprised.\n\nAre you lost? they asked.\n\nYes, said the unicorn, and lay down by the fire. In the morning they showed it the way out: past the pond, up the hill, left at the moon. The unicorn thanked them and walked round in a circle and came back at supper time.\n\nLost again? they said.\n\nHopelessly, said the unicorn, and moved over a little, so that there was room."]]
 ## What a day in the snow is worth: cones, and how many times a day. Enough for a treat every day, and no reason to do anything a hundred times.
-const PAY := {"trees": [1, 12], "snowman": [3, 3], "angel": [1, 2], "sled": [2, 4], "skate": [2, 3], "fight": [4, 3], "mittens": [6, 8], "ding": [1, 2], "view": [2, 1], "stars": [2, 1], "line": [3, 9], "goodday": [8, 1], "gift": [4, 1], "story": [6, 5], "santa": [12, 9], "uni": [1, 2], "ride": [2, 2]}
+const PAY := {"trees": [1, 12], "snowman": [3, 3], "angel": [1, 2], "sled": [2, 4], "skate": [2, 3], "fight": [4, 3], "mittens": [6, 8], "ding": [1, 2], "view": [2, 1], "stars": [2, 1], "line": [3, 9], "goodday": [8, 1], "gift": [4, 1], "story": [6, 5], "santa": [12, 9], "sleigh": [1, 8], "uni": [1, 2], "ride": [2, 2]}
 
 var cones := START; var own := {}; var use := {}; var paid := {}; var been := false; var posies := 0; var salted := false; var given := {}; var _hint := 80.0
 var wild: Array = []             # cones lying about under the pines this morning
 var _cone: ArrayMesh; var _things := {}; var _mats := {}; var _ride := 0.0; var _tw := 0.0; var _balls := {}
 
 static func item(id: String) -> Array:
-	for q: Array in LIST: if q[0] == id: return q
+	for q: Array in LIST + SANTA: if q[0] == id: return q
 	return []
 ## What it is called in the middle of a sentence. The diary keeps the name on the label.
 static func spoken(label: String) -> String:
-	for q: Array in LIST:
+	for q: Array in LIST + SANTA:
 		if q[2] != label: continue
 		if q[4] == "book": return "\"%s\"" % label
 		if q[4] == "tune": return {"tune_lane": "the street's own tune"}.get(q[5], "the " + label)
@@ -155,8 +158,8 @@ func _process(dt: float) -> void:
 	for i in range(wild.size() - 1, -1, -1):
 		var q: Dictionary = wild[i]; for p in G.players: if G.flat(p.position - q.p).length() < 0.75 and p.position.y < q.p.y + 1.2: q.node.queue_free(); wild.remove_at(i); earn(1, q.p); break
 	for p in G.players: _trail(p, dt)
-	_decor(dt); if not been and G.fight.state == "off" and G.main._guide != 1: _hint -= dt; if _hint < 0.0: _hint = 400.0; G.ui.toast("There are lights behind the pines. Follow the lamps past the yellow sign.", 6.0)
-	for p in G.players: if not been and Lane.inside(p.position): been = true; G.turn(p, func() -> void: G.ui.banner("Lantern Lane", "Twelve little shops, and somebody at the far end.", 6.0)); G.sfx.ui("win", -8.0); G.main.save_game()
+	_decor(dt); if not been and G.fight.state == "off" and G.main._guide != 1 and G.visit.act == "": _hint -= dt; if _hint < 0.0: _hint = 400.0; G.ui.toast("There are lights behind the pines. Follow the lamps past the yellow sign.", 6.0)
+	for p in G.players: if not been and p.mode != "sleigh" and Lane.inside(p.position): been = true; G.turn(p, func() -> void: G.ui.banner("Lantern Lane", "Twelve little shops, and somebody at the far end.", 6.0)); G.sfx.ui("win", -8.0); G.main.save_game()
 
 func fizz(p: Vector3) -> void: for i in 16: G.fx.emit(Fx.SPARK, p + Vector3.UP * 0.1, Vector3.UP * randf_range(1.0, 3.2) + Fx.rnd(1.4), randf_range(0.4, 0.9), 0.10, 5.0, 0.4, 0.0, Color(BOW.pick_random() as String).lightened(0.2))
 
@@ -176,8 +179,11 @@ func _trail(p: Player, dt: float) -> void:
 
 func carry(p: Player) -> void:
 	if _balls.has(p): _balls[p].node.queue_free(); _balls[p].string.queue_free(); _balls.erase(p)
-	var id: String = p.kit.get("carry", ""); if id not in ["balloon", "starball"]: return
+	var id: String = p.kit.get("carry", ""); if id not in ["balloon", "starball", "deerloon"]: return
 	var m := MK.new(); if id == "balloon": m.of(MK.GLAZE).ball(Vector3(0, 0.26, 0), Vector3(0.20, 0.25, 0.20), Color("e0483f"), 14, 0.08).cyl(Vector3(0, -0.02, 0), Vector3(0, 0.03, 0), 0.045, 0.02, Color("b93a33"), 7)
+	elif id == "deerloon": # somebody has blown Noodle up
+		m.of(MK.GLAZE).ball(Vector3(0, 0.27, 0), Vector3(0.21, 0.23, 0.20), Color("a8734c"), 14, 0.06).ball(Vector3(0, 0.20, -0.17), Vector3(0.11, 0.085, 0.09), Color("f0dfc4"), 11, 0.06).ball(Vector3(0, 0.235, -0.255), Vector3(0.036, 0.028, 0.02), Color("3a2a2c"), 8).cyl(Vector3(0, 0.0, 0), Vector3(0, 0.05, 0), 0.045, 0.02, Color("8a5a3a"), 7)
+		for q: float in [-1.0, 1.0]: m.of(MK.PLAIN).ball(Vector3(q * 0.085, 0.33, -0.175), Vector3(0.026, 0.034, 0.016), Color("2a1c1c"), 8).of(MK.GLAZE).tube([Vector3(q * 0.08, 0.46, 0), Vector3(q * 0.17, 0.60, 0.02), Vector3(q * 0.16, 0.76, 0)], 0.024, Color("e8d3a4"), 7, 0.1).cyl(Vector3(q * 0.165, 0.60, 0.02), Vector3(q * 0.27, 0.67, 0.02), 0.022, 0.016, Color("e8d3a4"), 6, 0.1).ball(Vector3(q * 0.21, 0.38, 0.02), Vector3(0.075, 0.032, 0.04), Color("a8734c"), 8, 0.06, 0, Vector3(0, 0, q * 0.3))
 	else: Lane.star(m, Vector3(0, 0.28, 0), 0.30, Color("ffd873"), 1.1)
 	var n := m.cubes(0.03, G.lined(0.4), true, true); add_child(n); var s := MeshInstance3D.new(); var c := BoxMesh.new(); c.size = Vector3(0.012, 1.0, 0.012); s.mesh = c; s.material_override = G.soft(0.0); (s.material_override as ShaderMaterial).set_shader_parameter("tint", Color("f3ead9")); s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(s)
 	n.position = p.position + Vector3.UP * 1.8; _balls[p] = {"node": n, "string": s, "p": n.position}
@@ -199,7 +205,7 @@ func breath_of(p: Kid) -> Color: return hue(item(p.kit.breath)[5]) if p is Playe
 # ---------------------------------------------------------------- what you have brought home
 ## Shows and hides everything that stands about, and dresses the animals and the sled.
 func furnish() -> void:
-	for id: String in ["wheels", "train", "stars", "icelamps", "birds", "swan", "roses"]:
+	for id: String in ["wheels", "train", "stars", "icelamps", "birds", "swan", "roses", "globe", "canes", "cracker"]:
 		var yes: bool = use.get(id, false); if yes and not _things.has(id): _things[id] = call("_make_" + id)
 		if _things.has(id): for n: Node3D in _things[id]: n.visible = yes
 	G.dog.wear(use.get("dog", ""), use.get("d_hat", false)); G.cat.wear(use.get("c_bell", false)); if G.uni: G.uni.wear(use.get("u_ribbon", false))
@@ -236,6 +242,36 @@ func _make_swan() -> Array:
 	m.tube([Vector3(0.36, 0.55, 0), Vector3(0.54, 0.80, 0), Vector3(0.46, 1.08, 0), Vector3(0.50, 1.24, 0), Vector3(0.62, 1.26, 0)], 0.075, ice, 9, 0.10).cyl(Vector3(0.66, 1.25, 0), Vector3(0.80, 1.18, 0), 0.04, 0.015, Color("f0c78a"), 7, 0.1)
 	for q: float in [-1.0, 1.0]: for i in 4: m.ball(Vector3(-0.12 - i * 0.10, 0.62 + i * 0.075, q * (0.20 + i * 0.01)), Vector3(0.24, 0.10, 0.045), ice.lightened(0.15), 9, 0.12, 0, Vector3(0, 0, -0.5))
 	return [_put(m, 0.04, G.world.at(-21.2, 6.2), 2.6)]
+func _make_globe() -> Array:
+	var at := _door(3.5, 6.3); var y := G.days.home.basis.get_euler().y; var m := MK.new().of(MK.WOOD).lathe([Vector2(0.001, 0), Vector2(0.52, 0), Vector2(0.55, 0.10), Vector2(0.44, 0.22), Vector2(0.42, 0.30), Vector2(0.001, 0.30)], Transform3D(), Color("8a4f3a"), 20).of(MK.BRASS).torus(Vector3(0, 0.27, 0), 0.44, 0.030, Color("f0c050"), 28, 6)
+	m.of(MK.PLAIN).ball(Vector3(0, 0.30, 0), Vector3(0.44, 0.16, 0.44), G.SNOW, 16).of(MK.WOOD).box(Transform3D(Basis(), Vector3(0.05, 0.56, 0.02)), Vector3(0.15, 0.10, 0.12), 0.01, Color("9a5a3a")).of(MK.GLASS).box(Transform3D(Basis(), Vector3(0.05, 0.55, 0.142)), Vector3(0.035, 0.040, 0.008), 0.004, Color("ffd27a"), 1.4).of(MK.PLAIN)
+	for q: float in [-1.0, 1.0]: m.box(Transform3D(Basis(Vector3.BACK, -q * 0.75), Vector3(0.05 + q * 0.085, 0.71, 0.02)), Vector3(0.13, 0.022, 0.15), 0.01, Color("f4f7ff"))
+	m.of(MK.NEEDLE); for i in 3: m.cyl(Vector3(-0.21, 0.44 + i * 0.10, -0.06), Vector3(-0.21, 0.60 + i * 0.10, -0.06), 0.12 - i * 0.03, 0.02, Color("3f7a52"), 9)
+	for i in 3: # the glass itself is hard to see. That is how you know that it is good glass
+		var arc := []; var turn := i * PI / 3.0; for j in 17: var a := lerpf(-0.42, PI + 0.42, j / 16.0); arc.append(Vector3(0, 0.72, 0) + Vector3(cos(a) * cos(turn), sin(a), cos(a) * sin(turn)) * 0.53)
+		m.of(MK.GLASS).tube(arc, 0.012, Color("a9cfe6"), 5, 0.22)
+	m.of(MK.BRASS).ball(Vector3(0, 1.27, 0), Vector3.ONE * 0.045, Color("f0c050"), 9)
+	var o := [_put(m, 0.03, at, y)]; var f := MK.new().of(MK.PLAIN); var r := RandomNumberGenerator.new(); r.seed = 5
+	for i in 34: var v := Vector3(r.randf_range(-1, 1), r.randf_range(-0.1, 1), r.randf_range(-1, 1)); if v.length() < 0.95: f.ball(v * 0.44 + Vector3(0, 0.12, 0), Vector3.ONE * 0.013, Color.WHITE, 5, 0.5)
+	var snow := _put(f, 0.026, at + Vector3.UP * 0.62, y); snow.set_meta("sway", 1.0); snow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; o.append(snow)
+	var g := MeshInstance3D.new(); var b := SphereMesh.new(); b.radius = 0.52; b.height = 1.04; b.radial_segments = 28; b.rings = 14; g.mesh = b; var gm := StandardMaterial3D.new(); gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; gm.albedo_color = Color(0.80, 0.90, 1.0, 0.20); gm.roughness = 0.04; gm.metallic_specular = 0.9; gm.rim_enabled = true; gm.rim = 0.7; g.material_override = gm; g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; g.position = at + Vector3.UP * 0.72; add_child(g); o.append(g)
+	return o
+func _make_canes() -> Array:
+	var o := []; var m := MK.new().of(MK.GLAZE); var pts: Array[Vector3] = [Vector3(0, 0, 0), Vector3(0, 0.78, 0)]; for i in 9: var a := PI - i * PI * 1.12 / 8.0; pts.append(Vector3(0.15 + cos(a) * 0.15, 0.80 + sin(a) * 0.15, 0))
+	var c := Curve3D.new(); for p in pts: c.add_point(p)
+	var l := c.get_baked_length(); for i in 22: var u := l * i / 22.0; m.cyl(c.sample_baked(u), c.sample_baked(minf(l, u + l / 22.0 + 0.004)), 0.046, 0.046, Color("e0483f") if i % 2 == 0 else Color("fff8f0"), 9, 0.30)
+	var mesh: ArrayMesh = (m.cubes(0.026, G.soft_mat) as MeshInstance3D).mesh; var y := G.days.home.basis.get_euler().y
+	for i in 8: var q: float = -1.0 if i % 2 == 0 else 1.0; var n := MeshInstance3D.new(); n.mesh = mesh; n.position = _door(q * 1.55, 5.3 + (i / 2) * 1.25); n.rotation.y = y + (PI if q > 0.0 else 0.0); add_child(n); o.append(n)
+	return o
+func _make_cracker() -> Array:
+	var o := []; for x: float in [-1.22, 1.22]:
+		var red := Color("cf3a36") if x < 0.0 else Color("35508f"); var m := MK.new().of(MK.WOOD).box(Transform3D(Basis(), Vector3(0, 0.05, 0)), Vector3(0.20, 0.05, 0.17), 0.01, Color("3f7f5c")); var gold := Color("f0c050")
+		for q: float in [-1.0, 1.0]: m.of(MK.GLAZE).cyl(Vector3(q * 0.075, 0.10, 0), Vector3(q * 0.075, 0.46, 0), 0.058, 0.055, Color("fff6ea"), 9).box(Transform3D(Basis(), Vector3(q * 0.075, 0.13, 0.025)), Vector3(0.062, 0.035, 0.085), 0.01, Color("2f2a30")).cyl(Vector3(q * 0.21, 0.82, 0), Vector3(q * 0.23, 0.52, 0.02), 0.050, 0.045, red, 9).ball(Vector3(q * 0.23, 0.49, 0.02), Vector3(0.05, 0.05, 0.05), Color("fff6ea"), 8).ball(Vector3(q * 0.19, 0.86, 0), Vector3(0.075, 0.035, 0.07), gold, 9)
+		m.cyl(Vector3(0, 0.46, 0), Vector3(0, 0.86, 0), 0.155, 0.150, red, 14).cyl(Vector3(0, 0.52, 0), Vector3(0, 0.57, 0), 0.163, 0.163, Color("2f2a30"), 14); for i in 3: m.ball(Vector3(0, 0.63 + i * 0.075, 0.150), Vector3.ONE * 0.020, gold, 7)
+		m.of(MK.WOOD).cyl(Vector3(0, 0.88, 0), Vector3(0, 1.10, 0), 0.115, 0.115, Color("f2cfa4"), 13).of(MK.FUR).ball(Vector3(0, 0.90, 0.075), Vector3(0.085, 0.080, 0.055), Color("fffaf2"), 10).of(MK.PLAIN).box(Transform3D(Basis(), Vector3(0, 0.965, 0.108)), Vector3(0.055, 0.022, 0.016), 0.004, Color("fffdf6")).ball(Vector3(0, 1.015, 0.120), Vector3(0.018, 0.022, 0.022), Color("e58c74"), 7)
+		for q: float in [-1.0, 1.0]: m.ball(Vector3(q * 0.045, 1.050, 0.105), Vector3(0.018, 0.022, 0.014), Color("2a1c24"), 7).ball(Vector3(q * 0.030, 0.992, 0.122), Vector3(0.034, 0.012, 0.012), Color("4a2f28"), 7)
+		m.of(MK.FUR).cyl(Vector3(0, 1.10, 0), Vector3(0, 1.36, 0), 0.128, 0.135, Color("2f2a30"), 14).of(MK.BRASS).box(Transform3D(Basis(), Vector3(0, 1.20, 0.128)), Vector3(0.042, 0.050, 0.012), 0.006, gold); o.append(_put(m, 0.026, _door(x, 3.62), G.days.home.basis.get_euler().y))
+	return o
 func _make_icelamps() -> Array:
 	var o := []; var m := MK.new().of(MK.GLAZE).lathe([Vector2(0.001, 0), Vector2(0.15, 0), Vector2(0.17, 0.26), Vector2(0.13, 0.27), Vector2(0.11, 0.12), Vector2(0.001, 0.12)], Transform3D(), Color("bfe3f5"), 12, 0.35).of(MK.GLASS).ball(Vector3(0, 0.20, 0), Vector3(0.05, 0.10, 0.05), Color("ffc46a"), 8, 2.2); var mesh := m.cubes(0.03, G.soft_mat).mesh
 	for i in 14: var u := (i / 2 + 0.7) / 7.4 * (Lane.WAY.size() - 1); var k := int(u); var a: Vector2 = Lane.WAY[k]; var b: Vector2 = Lane.WAY[k + 1]; var p := a.lerp(b, u - k) + (b - a).normalized().orthogonal() * (1.25 if i % 2 == 0 else -1.25); var n := MeshInstance3D.new(); n.mesh = mesh; n.layers = 3; n.position = Vector3(p.x, G.world.top(p.x, p.y), p.y); add_child(n); o.append(n)

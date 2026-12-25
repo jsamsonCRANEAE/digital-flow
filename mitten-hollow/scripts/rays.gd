@@ -67,6 +67,7 @@ func _process(dt: float) -> void:
 	if G.cat: S.append([G.cat.position + Vector3(0, 0.17, 0), 0.14, Cat.FUR]); n += 1
 	if G.uni: S.append([G.uni.shown() + Vector3(0, 0.60, 0), 0.25, Unicorn.COAT]); n += 1
 	if G.santa and G.santa.visible: S.append([G.santa.position + Vector3(0, 0.62, 0), 0.32, Santa.LOOK.coat]); n += 1
+	if G.visit and G.visit.z and G.visit.z.visible and n < room - 2: S.append([G.visit.z.seat(Vector3(0, 0.7, 0.5)), 0.62, Sleigh.RED]); S.append([G.visit.z.deer[0].position.lerp(G.visit.z.deer[1].position, 0.5) + Vector3(0, 0.58, 0), 0.42, Sleigh.Deer.COAT]); n += 2
 	for p in G.players: if not p.roll.is_empty(): S.append([p.roll.node.position, p.roll.r, G.SNOW]); n += 1
 	for p in G.builds.piles if G.builds else []:
 		if n >= room: break

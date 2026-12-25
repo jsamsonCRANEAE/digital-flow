@@ -56,13 +56,14 @@ func hide_at(q: Array, p: Player) -> void:
 
 # ---------------------------------------------------------------- simulation
 func tick(dt: float) -> void:
-	if G.main.state == "title": if act != "away": _gone(20.0)
+	if G.main.state == "title": if act not in ["away", "visit"]: _gone(20.0)
 	if G.main.state != "play": return
 	t -= dt; _puffed = maxf(0.0, _puffed - dt); _pick_up()
 	if act == "away":
 		if t < 0.0: _come()
 		return
-	step(dt); if act in ["shh", "laugh"]: _tell()
+	step(dt); if act == "visit": return      # everybody may see him tonight: visit.gd
+	if act in ["shh", "laugh"]: _tell()
 	who = G.nearest(position); var d := G.flat(who.position - position); var far := d.length()
 	if act == "hide":
 		_bell -= dt; if _bell < 0.0: _bell = randf_range(4.0, 8.0); G.sfx.play("jingle", position, -13.0, randf_range(0.95, 1.05))
@@ -93,6 +94,7 @@ func _saw(p: Player) -> bool:
 func _tell() -> void: for p in G.players: if not G.days.mine(p).has("saw") and _saw(p): G.days.fact("santa", where, p); G.days.fact("saw", true, p)
 ## A snowball came close. Nobody has ever hit him, and nobody has ever been told off for trying.
 func dodge(p: Vector3) -> void:
+	if act == "visit" and mode == "free" and _puffed <= 0.0 and p.distance_to(position + Vector3.UP * 0.8) < 1.5: _puffed = 3.0; giggle = 1.0; G.sfx.play("hoho", position, -3.0); G.ui.say(self, ALMOST.pick_random(), 1.4); return
 	if act not in ["hide", "shh"] or p.distance_to(position + Vector3.UP * 0.8) > 1.5: return
 	if act == "hide": sights += 1
 	act = "laugh"; t = 1.0; peeking = false; crouch = false; giggle = 1.0; G.sfx.play("hoho", position, -3.0); G.ui.say(self, ALMOST.pick_random(), 1.4)

@@ -26,7 +26,7 @@ static var players: Array[Player] = []     # everybody who plays, whoever lives 
 static var player: Player                  # the one this moment is about: see be()
 static var acting := false                 # are we in the middle of one player's turn? Then small messages are for them alone
 static var dog: Dog
-static var cat: Cat; static var santa: Santa
+static var cat: Cat; static var santa: Santa; static var visit: Visit
 static var goods: Goods
 static var uni: Unicorn
 static var kids: Array[Kid] = []

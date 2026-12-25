@@ -171,6 +171,7 @@ func story() -> Array:
 	if found: o.append(GIFTS[gift] % log.get("trinket", "something small") if gift == "tracks" else GIFTS[gift])
 	if log.has("bought"): o.append(("%s came home with me from Lantern Lane, inside my coat." if not us else "%s came home with us from Lantern Lane, and everybody wanted to carry something.") % Friends._cap(Goods.spoken(log.bought)))
 	elif log.has("lane"): o.append("Went to look at the lights on Lantern Lane.")
+	if log.has("present"): o.append(("Under the ribbon was %s." if not us else "Under one of the ribbons was %s.") % Goods.spoken(log.present))
 	if log.has("santa"): o.append("There was somebody in a red hat %s." % log.santa)
 	if log.get("rode", 0.0) > 40.0: o.append(("%s carried us %d m through the snow." if us else "%s carried me %d m through the snow.") % [Friends._cap(G.uni.called()), roundi(log.rode)])
 	elif did.has("uni"): o.append("%s blew warm air into my mittens." % Friends._cap(G.uni.called()))
@@ -216,7 +217,7 @@ func _process(dt: float) -> void:
 		for q in G.players: if q.position.distance_to(k.position) < 5.0: _add(mine(q), "near", k.kname, dt)
 		if G.uni.met and G.uni.position.distance_to(k.position) < 3.0: _add(log, "beside", k.kname, dt)      # who the unicorn stood next to, and who saw you ride by
 		if G.uni.rider and G.uni.position.distance_to(k.position) < 14.0: _add(mine(G.uni.rider), "passed", k.kname, dt)
-	flag.rotation.x = G.damp(flag.rotation.x, 0.0 if gift != "" and not found else 1.5, 6.0, dt)
+	flag.rotation.x = G.damp(flag.rotation.x, 0.0 if gift != "" and not found or G.visit.letter() else 1.5, 6.0, dt)
 	_night(dt)
 	_tick -= dt; if _tick > 0.0: return
 	_tick = 0.25
@@ -231,6 +232,7 @@ func _process(dt: float) -> void:
 
 ## What one player is up to, four times a second.
 func _look_at(p: Player) -> void:
+	if p.mode == "sleigh": return      # flying over it is not being there
 	if p.mode == "angel" and p._air > 2.0 and G.world.night > 0.9: G.main.task("stars")
 	if Vector2(p.position.x - World.HILL_TOP.x, p.position.z - World.HILL_TOP.y).length() < 5.0:
 		G.main.task("view"); if p.mode == "free" and p.vel.length() < 0.6: tally("atop", 0.25)
@@ -256,7 +258,7 @@ func _find() -> void:
 
 func _night(dt: float) -> void:
 	var w := G.world
-	if w.night > 0.95 and not told and G.fight.state == "off" and G.ui.quiet():
+	if w.night > 0.95 and not told and G.visit.act == "" and G.fight.state == "off" and G.ui.quiet():
 		told = true; if n <= 3: G.ui.toast("It's getting late. Your bed is in the cabin with the mailbox, whenever you like.", 7.0)
 	if n == 1 or w.night < 0.9 or gift not in ["lanterns", "stars"]: return
 	if not found:
