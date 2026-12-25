@@ -277,7 +277,7 @@ Through the side: the hole lies within 2.5 of the edge, and the binding ledge ta
 | `prop` for each brace end | box, `Body::press` and `mentor` | add `prop[k]` in place of `STUB` at that end. `pocket` is true when all are 0.1 or less | the button `cutPockets`, prop 0 |
 | Pockets cut here | box, `shopMin` | do not charge the 38 minutes of `cutPockets` again | 38 per plate |
 | `torn`, `air` over 0.15, `run` | card | print them. No effect on sound: we found no measurement of one | dashes |
-| `square` | neck bench, `Neck::gap0` | `gap0 += 3.59 square`, that is 287.4 / 80, as heri does (C). 0.3 becomes 1.08 at the saddle. Positive sign: foot of the neck face stands out | 0 |
+| `square` | neck bench, `Neck::gap0` | `gap0 -= 3.59 square`, that is 287.4 / 80 (C). Minus, the opposite of heri, whose strip stands proud at the top. 0.3 becomes 1.08 lower at the saddle. Positive sign: foot of the neck face stands out | 0 |
 | `mw` slot width | kasagi, tenon | passed as `mw` | 19.1, and 27 deep from the outside of the side |
 | `stand` left at the waist when the linings are dry | heri, `over[f][i]` | add `stand cos^2(pi (s - 314) / 240)` within 120 of the waist: the side is further in, so the lip is wider (E shape) | 0 |
 | `bond` of the blocks | gate | under 0.6 the master sends the player back. The strings pull 714 N over 5474 mm2, only 0.13 MPa (C), so a poor joint fails by peeling and years, not at once. We have no law for that and do not pretend to | 1 |

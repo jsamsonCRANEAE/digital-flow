@@ -174,7 +174,7 @@
     },
     {
      "do": "Peck along the line with small, light blows. Slide the blade along and keep the hammer over the corner.",
-     "why": "If the hammer always falls on the same spot, it cannot stray onto the steel. Covington wants the lightest hammer you have.",
+     "why": "If the hammer always falls on the same spot, it cannot stray onto the steel. Covington wants the lightest hammer you have. This is for plane irons. Do not tap a 6 or 12 mm chisel: it is thick, and its hard steel wraps up the sides. Rub its back on the flat stone instead.",
      "check": "A row of small marks, all in the grey iron",
      "b": "S",
      "s": [
@@ -286,7 +286,7 @@
      "off": false
     },
     {
-     "do": "Lay the bevel on the wet 1000 stone and rock it gently until it sits. Put your fingertips on the bevel, close behind the edge.",
+     "do": "Lay the bevel on the wet 1000 stone and rock it gently until it sits. Press with your fingertips on the upper, hollow face, right above the bevel and close behind the edge.",
      "why": "If you lean on the back of the bevel, you only wear the soft iron. The bevel gets thinner and the burr never comes.",
      "check": "Water squeezes out along the whole edge",
      "b": "S",
@@ -416,7 +416,7 @@
      ]
     }
    ],
-   "care": "This edge can cut deep before you feel it. Your hands are wet and the blade is slippery, so keep your fingertips on the bevel and let nothing hang over the edge. Do not use a dry grinder: it burns the thin steel, and burnt steel stays soft."
+   "care": "This edge can cut deep before you feel it. Your hands are wet and the blade is slippery, so keep your fingertips on the upper face, behind the edge and let nothing hang over the edge. Do not use a dry grinder: it burns the thin steel, and burnt steel stays soft."
   },
   {
    "id": "togi_burr",
@@ -508,7 +508,7 @@
      "s": []
     },
     {
-     "k": "Thinnest shaving in a planing contest",
+     "k": "A shaving taken at a planing contest",
      "v": "9 microns",
      "b": "S",
      "s": [
@@ -579,9 +579,18 @@
     "Hammer, about 300 g",
     "Lamp",
     "Spruce offcut, clamped",
-    "Calipers"
+    "Calipers",
+    "Straightedge, and an old chisel to scrape the sole"
    ],
    "method": [
+    {
+     "do": "Look at the sole first. Set the iron in the body with its edge still inside, and lay a straightedge along the sole. It may touch only at the front end and just in front of the mouth. Scrape the wood between those two places 0.2 to 0.5 mm hollow, with a chisel held upright.",
+     "why": "A new plane seldom comes with a true sole, and the body moves with the weather. The iron is in place because its wedge spreads the body a little. This bench lends you a plane whose sole is already done.",
+     "check": "Light under the straightedge everywhere but at those two places",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
     {
      "do": "Put the chip breaker on the back of the iron and hold the two against the lamp.",
      "why": "Shavings find any gap, wedge in it and jam the plane.",
@@ -702,7 +711,7 @@
      ]
     },
     {
-     "k": "Wear after 200 m on a planing machine, with the chip breaker at 0.1 mm, at 0.2 mm, and with none",
+     "k": "Wear after 200 m on a planing machine, with the chip breaker at 0.1 mm, at 0.2 mm, and with none, on the flat face of the iron, as read in a search extract",
      "v": "8, 6 and 2 microns",
      "b": "S",
      "s": [
@@ -725,6 +734,11 @@
     }
    ],
    "wrong": [
+    {
+     "see": "The edge is black under the lamp and still nothing cuts.",
+     "fix": "The sole is not flat at the mouth, so the iron never reaches the wood. Back to the straightedge, not to the stone.",
+     "s": []
+    },
     {
      "see": "The plane skates over the wood, or makes dust.",
      "fix": "The iron is dull, or set too fine for how dull it is. Look at the edge under the lamp before you tap it deeper.",
@@ -915,5 +929,5 @@
    "https://www.doi.org/10.1007/S00107-002-0321-1"
   ]
  },
- "note": "Read before use: we opened 25 of these pages. Where a source says snippet only, we saw it in a search result and could not open the page. S is a source, C is our calculation, E is our own estimate. The order of the work and the signs to look for are well sourced. How fast steel comes off, how hard a peck is and how deep wood tears are estimates. No sharpener has checked this page yet."
+ "note": "Read before use: we opened 17 of these pages. Where a source says snippet only, we saw it in a search result and could not open the page. S is a source, C is our calculation, E is our own estimate. The order of the work and the signs to look for are well sourced. How fast steel comes off, how hard a peck is and how deep wood tears are estimates. No sharpener has checked this page yet."
 }

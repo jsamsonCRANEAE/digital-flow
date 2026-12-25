@@ -7,8 +7,8 @@
    "lead": "Two blocks of mahogany join the two sides into one frame. The neck will pull on the front one for the rest of the guitar's life. The tail one takes the strap pin, and every fall. Glue is strong only in a thin line, so each block must first be given the curve of the side it sits on.",
    "books": [],
    "tools": [
-    "Neck block, mahogany, 68 wide, 80.5 high, 39 thick",
-    "Tail block, mahogany, 76 wide, 99.5 high, 19 thick",
+    "Neck block, mahogany, 68 wide, 88.5 high, 39 thick",
+    "Tail block, mahogany, 76 wide, 107.5 high, 19 thick",
     "Body mould with a screw spreader at the waist",
     "Fine saw",
     "80 grit paper, sticky on the back",
@@ -57,15 +57,15 @@
      ]
     },
     {
-     "do": "Cut the neck slot in the front block while it is loose: two saw cuts and a chisel. Make it 19.1 mm wide, 24.4 deep and 65 down from the top edge. Carry a groove 10 wide and 7.8 deep on through the top edge for the truss rod. Drill the two bolt holes, 21 and 51 mm down.",
-     "why": "All this is easy on the bench and miserable inside a guitar. The truss rod is the steel bar in the neck, and its key end reaches into this block.",
+     "do": "Cut the neck slot in the front block while it is loose: two saw cuts and a chisel. Make it 19.1 mm wide, 24.4 deep and 68 down from the top end. Carry a groove 10 wide and 10.8 deep on through the top end for the truss rod. Drill the two bolt holes on the centre line, 8 mm wide, 24 and 54 mm down.",
+     "why": "All this is easy on the bench and miserable inside a guitar. The truss rod is the steel bar in the neck, and its key end reaches into this block. About 3 mm comes off this end later, when you plane and dish the rim. The slot is then 65 deep from the edge, and the bolts lie 21 and 51 down.",
      "check": "A 19 mm strip slides in by hand and does not rattle",
      "b": "C",
      "s": []
     },
     {
-     "do": "Try everything without glue. Centre line on centre line, square on the edge, clamps set and backed off half a turn.",
-     "why": "The glue gives you about five minutes. You want to spend them turning screws, not looking for them.",
+     "do": "Try everything without glue. Set each block level with both edges of the side, as high as the side was sawn. Centre line on centre line, square on the edge, clamps set and backed off half a turn.",
+     "why": "The glue gives you about five minutes. You want to spend them turning screws, not looking for them. A block cut to the finished height ends up short: the inner face has to stand 1 to 2 mm higher than the outer one to meet the domed plates. So it is planed and dished together with the rim.",
      "check": "No light under the square, and none under the block",
      "b": "S",
      "s": [
@@ -95,7 +95,7 @@
    "numbers": [
     {
      "k": "Neck block, wide, high, thick",
-     "v": "68, 80.5, 39 mm",
+     "v": "68, 88.5, 39 mm. It is dished down to about 80.5 at the outside",
      "b": "E",
      "s": []
     },
@@ -109,7 +109,7 @@
     },
     {
      "k": "Tail block",
-     "v": "76, 99.5, 19 mm",
+     "v": "76, 107.5, 19 mm. It is dished down to about 99.5",
      "b": "E",
      "s": []
     },
@@ -121,7 +121,7 @@
     },
     {
      "k": "Clamp force to reach the maker's pressure",
-     "v": "4.7 kN at the neck, 6.5 kN at the tail, at least",
+     "v": "5.2 kN at the neck, 7.0 kN at the tail, at least",
      "b": "C",
      "s": [
       "tbsheet"
@@ -207,7 +207,7 @@
      "s": []
     },
     {
-     "do": "Plane straight over the blocks as you go. Skew the plane a little there.",
+     "do": "Plane straight over the blocks as you go. They stand as high as the side. Skew the plane a little there.",
      "why": "With the grain running side to side the blocks plane like the sides. They must end at the same height.",
      "check": "The plane does not click where the block begins",
      "b": "E",
@@ -320,7 +320,7 @@
     },
     {
      "do": "Put masking tape on both sides of the mark.",
-     "why": "Hide glue shines when it dries, and you will see it through the soundhole for years.",
+     "why": "The page supports the tape. The reason is ours: hide glue shines when it dries, and a smear shows through the soundhole for years.",
      "check": "A clean window 18 mm wide",
      "b": "S",
      "s": [
@@ -355,15 +355,16 @@
    "numbers": [
     {
      "k": "Strips on each side",
-     "v": "4 on some guitars, 7 or 8 on others. We use 6",
+     "v": "About 6 on one builder's guitars, 7 or 8 on another's. We use 6",
      "b": "S",
      "s": [
-      "count"
+      "count",
+      "bias"
      ]
     },
     {
      "k": "Width",
-     "v": "18 mm, about the 23/32 and 3/4 inch that builders name",
+     "v": "18 mm, close to the 3/4 inch tape one builder uses",
      "b": "S",
      "s": [
       "bias"
@@ -478,7 +479,7 @@
     },
     {
      "do": "Set it with its top edge 0.75 mm above the edge of the side. Use the bank card as a gauge.",
-     "why": "The top and back are domes, so the inner edge of the lining has to end higher than the outer one, by up to 0.3 mm at the top and 0.5 at the back. A strip set level would only touch the plate along the thin side.",
+     "why": "The top and back are domes, so the inner edge of the lining has to end higher than the outer one, by up to 0.3 mm at the top and 0.75 mm at the back, by the shoulders, where the taper of the body adds to the dome. A strip set level would only touch the plate along the thin side.",
      "check": "The card lies on the side and its face is level with the lining",
      "b": "C",
      "s": []
@@ -777,11 +778,11 @@
    "https://www.titebond.com/print/product/d4d28015-603f-4dfc-a7d9-f684acc71207"
   ],
   "tbfaq": [
-   "Titebond's questions and answers, snippet only",
+   "Titebond's questions and answers",
    "https://www.titebond.com/resources/use/all/faqs"
   ],
   "sandmold": [
-   "Luthiers Forum on fitting a neck block in the mould, search summary only, likeliest thread",
+   "Luthiers Forum on fitting a neck block in the mould",
    "https://www.luthiersforum.com/forum/viewtopic.php?p=248904"
   ],
   "nblock": [
@@ -793,15 +794,15 @@
    "https://www.stewmac.com/stewmac-essentials/kerfed-guitar-linings"
   ],
   "under": [
-   "Luthiers Forum on side supports, search summary only, likeliest thread",
+   "Luthiers Forum on side supports",
    "https://www.luthiersforum.com/forum/viewtopic.php?p=235528"
   ],
   "count": [
-   "Luthiers Forum on how many side supports, search summary only, likeliest thread",
+   "Luthiers Forum on how many side supports",
    "https://www.luthiersforum.com/forum/viewtopic.php?p=670680"
   ],
   "bias": [
-   "Luthiers Forum on cloth tape for sides, search summary only, likeliest thread",
+   "Luthiers Forum on cloth tape for sides",
    "https://www.luthiersforum.com/forum/viewtopic.php?p=717984"
   ],
   "carruth": [
@@ -809,11 +810,11 @@
    "https://www.luthiersforum.com/forum/viewtopic.php?p=733255"
   ],
   "waist": [
-   "Luthiers Forum on linings that break at the waist, search summary only, likeliest thread",
+   "Luthiers Forum on linings that break at the waist",
    "https://www.luthiersforum.com/forum/viewtopic.php?p=671345"
   ],
   "notch": [
-   "Luthiers Forum on pockets for brace ends, snippet only",
+   "Luthiers Forum on pockets for brace ends",
    "https://www.luthiersforum.com/forum/viewtopic.php?p=238958"
   ]
  },

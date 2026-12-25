@@ -525,7 +525,7 @@
     "fail": "Over 50% RH: do not glue today."
    },
    {
-    "do": "Glue the bridge plate between the X legs, then the transverse brace, tone bars, finger braces and the flat strips beside the soundhole, all in the dish.",
+    "do": "Drill an 8 mm hole through the transverse brace from side to side, on the centre line, its middle about 5 mm above the foot: the way in for the truss rod key. Then glue the bridge plate between the X legs, the transverse brace, tone bars, finger braces and the flat strips beside the soundhole, all in the dish.",
     "tools": [
      "glue_brush",
      "radius_dish",
@@ -540,7 +540,7 @@
     "wait_h": 24,
     "check": "24 h before carving",
     "hazard": "Go-bars are springs. Wear eye protection.",
-    "why": "The plate is cut to fit the braces. Never cut a brace to fit the plate.",
+    "why": "The plate is cut to fit the braces. Never cut a brace to fit the plate. The rod ends close behind the transverse brace, and without the hole no key ever reaches it. Try the height with your own rod and key.",
     "fail": ""
    },
    {
@@ -710,7 +710,7 @@
   "goal": "Blocks, linings, top and back become one body.",
   "ops": [
    {
-    "do": "Shape the neck block and tail block to the curve of the sides and glue them in. Run their grain from side to side. Cut the slot for the truss rod in the neck block, 10 mm wide for the nut of the rod.",
+    "do": "Shape the neck block and tail block to the curve of the sides and glue them in. Leave them as high as the sawn side, so that plane and dish bring block and rim down together. Run their grain from side to side. Cut the slot for the truss rod in the neck block, 10 mm wide for the nut of the rod.",
     "tools": [
      "glue_brush",
      "screw_clamp",
@@ -728,7 +728,7 @@
     "fail": ""
    },
    {
-    "do": "Trim the sides, both edges to their dishes, until they are 80.5 mm deep at the neck, 96.4 mm at the waist and 99.5 mm at the tail. Do not plane straight between the ends.",
+    "do": "Trim the sides and the blocks, both edges to their dishes, until they are 80.5 mm deep at the neck, 96.4 mm at the waist and 99.5 mm at the tail. Do not plane straight between the ends.",
     "tools": [
      "small_kanna",
      "radius_dish"
@@ -813,7 +813,7 @@
     "fail": ""
    },
    {
-    "do": "Last chance inside: tap every brace for a loose rattle, check that the truss rod key reaches through the soundhole, clean off glue, sign it. Then glue on the back.",
+    "do": "Last chance inside: tap every brace for a loose rattle, lay the truss rod in the groove of the neck block and turn it with its key, through the soundhole and the hole in the brace. Clean off glue, sign it. Then glue on the back.",
     "tools": [
      "spool_clamp",
      "glue_brush",
@@ -831,7 +831,7 @@
     "fail": ""
    },
    {
-    "do": "Trim the top and back flush, cutting downhill to the grain. Let in the end graft. Cut the binding ledge 6.0 x 2.0 mm and the purfling step 1.2 x 3.1 mm. Bend the binding on the iron and glue it with tape.",
+    "do": "Trim the top and back flush, always from the wide places of the body toward the narrow ones. Let in the end graft. Knife the lines first, then cut the binding ledge 6.0 x 2.0 mm, and in the top a purfling step 1.2 x 3.1 mm. Bend the binding on the iron, fit it dry, and glue it with tape and cotton cord. Leave it a day before you scrape it level.",
     "tools": [
      "purfling_cutter",
      "nomi_6",
@@ -849,6 +849,41 @@
     "hazard": "Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.",
     "why": "",
     "fail": "First guitar: you may leave the binding out and round the edges."
+   },
+   {
+    "do": "Open the body for the neck. Knife the slot on the outside through the seam of the sides, 19.1 mm wide, from below the binding down to 68 mm under the top, and pare it out into the slot of the block. Cut a slot for the truss rod through the binding and the top, 10 mm wide and 40 mm long, on the centre line.",
+    "tools": [
+     "nomi_12",
+     "nomi_6",
+     "dozuki"
+    ],
+    "minutes": [
+     30,
+     60
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "A 19 mm strip slides in by hand, and the truss rod lies in its slot",
+    "hazard": "Clamp the work. Keep both hands behind the cutting edge.",
+    "why": "The sides were glued across the slot, and the top and the binding cover the groove of the rod.",
+    "fail": ""
+   },
+   {
+    "do": "Drill for the strap pin on the centre line, half way down the tail, through the graft and the tail block. Ream it to your pin, then take the pin out again.",
+    "tools": [
+     "drill",
+     "pin_reamer"
+    ],
+    "minutes": [
+     10,
+     20
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "The pin goes in by hand and stops 1 mm short",
+    "hazard": "",
+    "why": "A hole drilled after the finish chips it.",
+    "fail": ""
    }
   ]
  },
@@ -859,7 +894,7 @@
   "goal": "A straight neck at the right angle, with twenty level frets.",
   "ops": [
    {
-    "do": "Saw the 14 degree head joint, fit the truss rod, and cut the tenon with its two bolts. Cut the matching mortise in the body.",
+    "do": "Saw the 14 degree head joint, cut the groove for the truss rod and try the rod in it, take the rod out again, and cut the tenon with its two bolts. Fit it to the slot in the body.",
     "tools": [
      "ryoba",
      "nomi_12",
@@ -896,6 +931,24 @@
     "fail": ""
    },
    {
+    "do": "Bolt the neck on dry and lay a straightedge along its face, over the top. Under the end of the fretboard the domed top stands above that line. Take it down there with a flat block, about 0.6 mm at the far end, and nowhere else.",
+    "tools": [
+     "straightedge",
+     "sandpaper",
+     "thickness_caliper"
+    ],
+    "minutes": [
+     20,
+     40
+    ],
+    "basis": "E",
+    "wait_h": 0,
+    "check": "The straightedge lies flat on neck and top as far as the fretboard will reach. At least 2.3 mm of spruce is left",
+    "hazard": "Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.",
+    "why": "A dome of 7.6 m rises faster than the neck does. Glued down on it as it is, the last frets would be pushed up by about half a millimetre.",
+    "fail": ""
+   },
+   {
     "do": "Rough-set the neck angle on the bare neck. Lay the straightedge on the neck face so it reaches over the saddle line on the domed top.",
     "tools": [
      "nomi_24",
@@ -914,7 +967,7 @@
     "fail": "Gap too small: take wood off the heel at the cap end. Too large: take it off at the top edge. Equal strokes on both cheeks."
    },
    {
-    "do": "Slot the fretboard while it is flat, from the table in docs/PLAN.md: slots 0.55-0.58 mm wide, 2.4 mm deep at the nut rising to 2.9 mm at fret 20. Then radius it to 406 mm, which takes 0.6-1.1 mm off the edges and leaves the 1.8 mm the fret tang needs. Glue it on.",
+    "do": "Slot the fretboard while it is flat, from the table in docs/PLAN.md: slots 0.55-0.58 mm wide, 2.4 mm deep at the nut rising to 2.9 mm at fret 20. Then radius it to 406 mm, which takes 0.6-1.1 mm off the edges and leaves the 1.8 mm the fret tang needs. Bed the truss rod in its groove for good, with a few small dabs of silicone or strips of felt and tape beside the groove. Glue the fretboard on.",
     "tools": [
      "fret_saw",
      "radius_block",

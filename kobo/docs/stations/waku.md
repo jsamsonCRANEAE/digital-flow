@@ -30,7 +30,7 @@ All of them are in `sim/include/kobo/st_waku.h`, each with its label. The ones t
 |---|---|---|
 | Curve of the side behind the blocks | 0.395 and 0.488 mm | C from the outline |
 | Glue | full strength to 0.15 mm of film, none at 0.5; open 5 minutes, dead at 12 | S and C, as in `Body.h` |
-| Pressure for a thin line | 0.86 MPa, so 4.7 and 6.5 kN | S, that mahogany counts as medium is E |
+| Pressure for a thin line | 0.86 MPa, so 5.2 and 7.0 kN on blocks as high as the sawn side | S, that mahogany counts as medium is E |
 | One bar clamp by hand | 3 kN | S |
 | Depth between the finished lines | 80.5, 96.4, 99.5 mm | C |
 | Splinter uphill | 4 (bite − 0.1) × slope / 4° mm | E |

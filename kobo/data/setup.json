@@ -499,7 +499,7 @@
       "ford",
       "pins"
      ],
-     "off": true
+     "off": "yours to do at the bridge bench"
     },
     {
      "do": "Cut a small slot for the string in each hole, on the side that faces the saddle.",
@@ -507,7 +507,7 @@
      "check": "The string lies in its slot and the pin still seats",
      "b": "E",
      "s": [],
-     "off": true
+     "off": "yours to do at the bridge bench"
     }
    ],
    "numbers": [
@@ -608,7 +608,7 @@
      "check": "Both stand up by themselves, and the strings are 7.6 mm apart at the nut",
      "b": "E",
      "s": [],
-     "off": true
+     "off": "yours to do at the bridge bench"
     },
     {
      "do": "Push each ball end up against the bridge plate inside, then seat the pin with its groove facing the string. Tug the string.",

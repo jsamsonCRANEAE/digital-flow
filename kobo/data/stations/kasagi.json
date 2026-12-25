@@ -40,8 +40,8 @@
      "off": false
     },
     {
-     "do": "Draw a line square round the board where the nut will be. Draw another 92 mm further toward the head. On both edges, join the opposite corners.",
-     "why": "Divide the thickness by the tangent of the angle: 23 divided by 0.249 is 92. Do the sum yourself. The guide that taught us this method asks for about 15 degrees, but the sizes it prints come to 19.",
+     "do": "Draw a line square round the board for the end of the fretboard: the nut line. Draw a second one 5 mm further toward the head. The slope starts there. Draw a third 92 mm beyond the second. On both edges, join the opposite corners of the last two.",
+     "why": "Divide the thickness by the tangent of the angle: 23 divided by 0.249 is 92. Do the sum yourself. The guide that taught us this method asks for about 15 degrees, but the sizes it prints come to 19. The 5 mm between the first two lines stay flat. The nut stands on them. On this bench the slope starts at the nut line itself, so that the picture stays simple.",
      "check": "The bevel, set to 14 degrees, lies along your line on both edges",
      "b": "C",
      "s": [
@@ -236,7 +236,7 @@
      "off": false
     },
     {
-     "do": "When it is all dry, saw and plane the back of the head until the wood is 12.9 mm thick. Then glue on the headplate with a flat block over it, and add more clamps than you think you need.",
+     "do": "When it is all dry, saw and plane the back of the head until the wood is 12.9 mm thick. Cut the lower end of the headplate straight and stop it at the second line, 5 mm from the nut line, so that the nut gets a square seat. Then glue it on with a flat block over it, and add more clamps than you think you need.",
      "why": "The plate covers the seam and ties the two pieces together across it. If yours is thicker, leave the wood thinner by the same amount.",
      "check": "14.7 mm thick with a headplate of 1.8 mm, and no gap at the edges",
      "b": "E",
@@ -378,8 +378,8 @@
      "off": false
     },
     {
-     "do": "Open the last 54 mm at the body end to 9.5 mm wide, for the nut of the rod.",
-     "why": "",
+     "do": "Open the last 54 mm at the body end to 9.5 mm wide, for the nut of the rod. If your rod is thicker just behind its nut, deepen the last 100 mm by about 0.8 mm. Only there.",
+     "why": "Nut housings of 9.5 and of 11.1 mm are both sold, so measure yours. If you deepen the whole groove for one thick place, you lose wood under the first fret, where there is least of it.",
      "check": "The nut end drops in by its own weight",
      "b": "S",
      "s": [
@@ -396,21 +396,26 @@
      "off": false
     },
     {
-     "do": "Lay a thin bead of silicone in the groove and press the rod in. Keep it off the nut and the threads.",
-     "why": "Soft filler stops the rattle and still lets the rod move. Hard glue would lock a two-way rod.",
-     "check": "It gives no click when you tap the back of the neck",
-     "b": "S",
-     "s": [
-      "bed",
-      "rattle"
-     ],
+     "do": "Lift the rod out again and put it away until the tenon is finished.",
+     "why": "The dowel for the bolts is drilled down through the tenon, right through the line where the rod will lie. The rod goes in for good just before the fretboard is glued on.",
+     "check": "The groove is empty and brushed clean",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "For later, just before the fretboard goes on: put tape along both sides of the groove. Lay three or four small dabs of silicone in the bottom, press the rod in, wipe off anything that comes up, and pull the tape.",
+     "why": "Glue and finish do not hold where silicone has been. Strips of thin felt stop the rattle too, without that risk. Keep the nut and the threads free.",
+     "check": "No click when you tap the back of the neck, and clean wood on both sides",
+     "b": "E",
+     "s": [],
      "off": false
     }
    ],
    "numbers": [
     {
      "k": "Channel for this rod",
-     "v": "6.35 mm wide and 9.5 mm deep",
+     "v": "6.35 mm wide and 9.5 mm deep. One maker's sheet, seen only in a search extract, asks for about 10.3 mm over the last 100 mm at the nut end",
      "b": "S",
      "s": [
       "hotrod"
@@ -500,15 +505,15 @@
    ],
    "method": [
     {
-     "do": "Mark the shoulder on all four sides with a knife. Lean the line back 1.7 mm over the 80 mm of the heel, so that the heel end is the low one.",
-     "why": "This tilt is the neck angle. It brings the frets level with the top of the bridge.",
-     "check": "The bevel reads 1.2 degrees off square, the same on both sides",
+     "do": "Mark the shoulder on all four sides with a knife. Lean the line so that the neck is 1.6 mm shorter at the heel cap than at the fretboard, over the 80 mm of the heel.",
+     "why": "The head then tips back, and the strings can clear the bridge. By our sums this leaves 1.8 mm between the line of the neck and the top at the saddle, and the next bench asks for 1.5 to 2.0. Leaned the other way, the neck is spoiled. The bevel is too coarse to prove it: the straightedge does that.",
+     "check": "The bevel reads 1.15 degrees off square, the same on both sides",
      "b": "C",
      "s": [],
      "off": false
     },
     {
-     "do": "Mark the tenon: 19 mm wide, 25 mm long, and 58 mm deep in the heel. Leave 18 mm of heel below it.",
+     "do": "Mark the tenon: 19 mm wide and 25 mm long. It begins 9 mm below the face of the neck and ends 67 mm below it, so it is 58 mm deep, with 18 mm of heel left under it.",
      "why": "In a survey on the forum most builders make it 3/4 inch wide and 5/8 to 1 inch long. They stop it about 1/2 to 3/4 inch above the end of the heel.",
      "check": "The marks are the same distance from the centreline on both sides",
      "b": "S",
@@ -518,7 +523,7 @@
      "off": false
     },
     {
-     "do": "Saw the shoulders first, then the cheeks. Stay a hair outside every line.",
+     "do": "Saw the shoulders first, then the cheeks. Saw away the 9 mm above the tenon too, back to the shoulder, so that it can pass under the top and the binding. Stay a hair outside every line.",
      "why": "You can always take off more.",
      "check": "The waste falls away and the pencil line is still there",
      "b": "S",
@@ -538,7 +543,7 @@
      "off": false
     },
     {
-     "do": "Drill down through the tenon, 12.7 mm wide, and glue the dowel in. Drill it from the top, before the fretboard goes on.",
+     "do": "See that the rod is out. Then drill down through the tenon, 12.7 mm wide, and glue the dowel in. Drill it from the top, before the fretboard goes on.",
      "why": "Without it the inserts bite into end grain, and that crumbles. One builder says you should always use a dowel. A dowel with no groove traps the glue and splits the tenon.",
      "check": "The dowel goes in under hand pressure, and glue comes up the groove",
      "b": "S",
@@ -561,7 +566,7 @@
     },
     {
      "do": "Bolt it up with washers. Hold the key at its short arm, between thumb and finger. Turn until the shoulders close, and then a little more.",
-     "why": "The strings pull each bolt with less than 120 newtons, the weight of a full bucket. The danger is your own arm on a long key.",
+     "why": "The strings pull each bolt with less than 120 newtons, the weight of a full bucket. The danger is your own arm on a long key. Afterwards flatten the strip of top that lies under the end of the fretboard. It stands up to 0.6 mm above the line of the neck there.",
      "check": "No light at the shoulder, and the neck feels like one piece with the body",
      "b": "S",
      "s": [
@@ -573,7 +578,7 @@
    "numbers": [
     {
      "k": "Tenon",
-     "v": "19 mm wide, 25 mm long, 58 mm deep",
+     "v": "19 mm wide, 25 mm long, 58 mm deep, starting 9 mm below the face of the neck",
      "b": "S",
      "s": [
       "survey"
@@ -615,7 +620,7 @@
    "wrong": [
     {
      "see": "The bolt turns and turns and never gets tight.",
-     "fix": "The insert has pulled out of the wood. Someone on the forum did the same and wrote that they would not overtighten next time. Drill the hole out to 12.7 mm, glue in a piece of hardwood dowel across the pull, and start again.",
+     "fix": "The insert has pulled out of the wood. Someone on the forum did the same and wrote that they would not overtighten next time. Fill the old hole with a glued plug. Then drill 12.7 mm down through the tenon from the top, across the pull, glue a hardwood dowel in there, and set the insert into its side. An insert in the end of a dowel strips even sooner.",
      "s": [
       "inserts"
      ]

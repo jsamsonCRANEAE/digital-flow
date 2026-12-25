@@ -29,11 +29,12 @@
     },
     {
      "do": "Wipe two thin coats of shellac over the place where the rosette goes, and let them dry.",
-     "why": "Several builders on that page do this so that the edges chip less. Do it before you cut. The walls then stay bare, and that matters because wood glue does not hold on shellac.",
+     "why": "Several builders on that page do this so that the edges chip less. Do it before you cut. We leave the walls bare, so that the wood glue holds. David LaPlante does the opposite with wet glue: they seal the channel, because black strips can bleed into the spruce. Test yours first.",
      "check": "A faint, even sheen, dry to the touch",
      "b": "S",
      "s": [
-      "strips"
+      "strips",
+      "swell"
      ],
      "off": false
     },
@@ -207,7 +208,7 @@
     },
     {
      "do": "Stop at 1.5 mm. Measure in twelve places.",
-     "why": "WoodyBlues cuts 1.5 mm, Lister at least 1.5 mm, Sevy about 1.5 mm, and a Martin Custom Shop sheet lists 1.9 mm. SHOJI cuts about 1.2 mm for a thinner rosette. The top is later planed from the inside to about 3 mm, so half of it stays under the ring.",
+     "why": "WoodyBlues cuts 1.5 mm, Lister just under 2 mm and never less than 1.5, Sevy about 1.5 mm, and a Martin Custom Shop sheet lists 1.9 mm. SHOJI cuts about 1.2 mm for a thinner rosette. The top is later planed from the inside to about 3 mm, so half of it stays under the ring.",
      "check": "1.4 to 1.6 mm everywhere",
      "b": "S",
      "s": [
@@ -227,7 +228,7 @@
      "b": "S",
      "s": [
       "woody",
-      "lister"
+      "sevy"
      ]
     },
     {
@@ -335,10 +336,20 @@
      "off": false
     },
     {
-     "do": "Try the ring between the strips. Take a little off its edge, all the way round, and try again.",
-     "why": "It feels too loose, and that is right. Wet glue will swell the wood. One builder needs about 0.25 mm in all to get everything in. Another left 0.5 mm and found it loose.",
-     "check": "It drops in by itself and can move 0.15 to 0.3 mm sideways",
+     "do": "Wet an offcut of the black strip and press it on white paper. If colour comes off, seal the cut walls with one thin coat of shellac, or use strips that do not bleed.",
+     "why": "Dyed strips, black ones above all, are not always colourfast. A stain that soaks into bare spruce cannot be taken out again.",
+     "check": "The paper stays white",
      "b": "S",
+     "s": [
+      "swell"
+     ],
+     "off": false
+    },
+    {
+     "do": "Try the ring between the strips. Take a little off its edge, all the way round, and try again.",
+     "why": "It feels too loose, and that is right. Wet glue will swell the wood. One builder who uses superglue, which swells nothing, leaves up to 0.25 mm. One who glues wet leaves almost none. Another left 0.5 mm and found it loose. We found no measured figure for wet glue, so try it on scrap.",
+     "check": "It drops in by itself and can move 0.15 to 0.3 mm sideways",
+     "b": "E",
      "s": [
       "swell",
       "strips"
@@ -355,11 +366,9 @@
     },
     {
      "k": "Play when dry",
-     "v": "0.15 to 0.3 mm in all",
-     "b": "S",
-     "s": [
-      "swell"
-     ]
+     "v": "0.15 to 0.3 mm in all, our estimate",
+     "b": "E",
+     "s": []
     },
     {
      "k": "Length of the strips",

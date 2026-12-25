@@ -483,6 +483,14 @@
    ],
    "method": [
     {
+     "do": "Wet an offcut of the black purfling and press it on white paper. If colour comes off, wipe one thin coat of shellac on the spruce wall of the step first.",
+     "why": "Black dye can run into the spruce while the glue is wet, and it does not come out.",
+     "check": "The paper stays white",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
      "do": "Choose five strips with straight grain and tape them side by side into one flat band. Four are for the guitar and one is a spare.",
      "why": "Curly maple is the prettiest and the first to break. One bend makes four strips that match, because the left and right halves are the same curve turned over.",
      "check": "One band about 32 mm wide, with all the edges level",
@@ -659,12 +667,14 @@
     "Calipers",
     "6 mm chisel for the ends",
     "Dry brush and vacuum",
-    "Respirator"
+    "Respirator",
+    "Marking knife, square and 12 mm chisel, for the neck slot",
+    "Drill and pin reamer, for the strap pin"
    ],
    "method": [
     {
-     "do": "Wait a full day after gluing.",
-     "why": "The glue has put water into the strip and swollen it. Scrape it level today and it shrinks into a groove when it dries.",
+     "do": "Wait a full day at least after gluing. Two or three are better.",
+     "why": "The glue has put water into the strip and swollen it. Scrape it level today and it shrinks into a groove when it dries. The glue maker names 24 hours in one place and several days in another.",
      "check": "The glue bead is hard and glassy",
      "b": "S",
      "s": [
@@ -732,6 +742,30 @@
      "do": "Brush and vacuum the dark dust off the spruce. Never wipe it with a damp cloth.",
      "why": "Water or alcohol carries the colour of the rosewood into the spruce.",
      "check": "No red or brown in the pores of the top",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Open the body for the neck. Knife the slot on the outside through the seam of the sides, 19.1 mm wide, from below the binding down to 68 mm under the top. Pare it out until its walls run on into the slot of the block.",
+     "why": "The two sides were glued across the slot, and the top and the binding cover its upper end. Until now it could not be seen from outside.",
+     "check": "A 19 mm strip slides in by hand from the front",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Cut a slot for the truss rod through the binding and the top, on the centre line, 10 mm wide and 40 mm long, down into the groove of the block.",
+     "why": "The rod of our drawing reaches 31 mm into the body, and its nut is 9.5 mm wide. The end of the fretboard covers this slot later.",
+     "check": "The rod lies in it without touching a wall",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Drill for the strap pin on the centre line, half way down the tail, through the graft and the block. Ream it until the pin goes in by hand and stops 1 mm short. Take the pin out again until the finish is done.",
+     "why": "A hole drilled after the finish chips it.",
+     "check": "The pin stands straight and does not turn by itself",
      "b": "E",
      "s": [],
      "off": false

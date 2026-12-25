@@ -23,7 +23,7 @@ struct Shape { std::array<double, N> x, y, s, nx, ny, K, fall, done; std::array<
             const double p = std::atan2(y[i] - y[a], x[i] - x[a]), q = std::atan2(y[c] - y[i], x[c] - x[i]); K[i] = -std::remainder(q - p, 2 * PI_) / (l / 2) * 1e3; }   // C: the turn over 12.6 mm, which smooths it as the side itself does
         if (ny[0] > 0) for (int i = 0; i < N; ++i) { nx[i] *= -1; ny[i] *= -1; }
         for (int i = 0; i < N; ++i) { const double t = lim(-y[i] / LONG, 0, 1), top = (r2[0] - low) / (2 * R_TOP), rise = (r2[0] - r2[i]) / (2 * R_TOP); fall[i] = top - rise; done[i] = top + DEPTH_NECK + (DEPTH_TAIL - DEPTH_NECK) * t + (r2[0] - r2[i]) / (2 * R_BACK);
-            const double r = std::sqrt(r2[i]), in = (-x[i] * nx[i] + (-LONG / 2 - y[i]) * ny[i]); (void)r; slope[0][i] = in / R_TOP; slope[1][i] = in / R_BACK; }                       // C: r cos(phi) / R
+            const double r = std::sqrt(r2[i]), in = (-x[i] * nx[i] + (-LONG / 2 - y[i]) * ny[i]); (void)r; slope[0][i] = in / R_TOP; slope[1][i] = std::max(.005, in / R_BACK - (DEPTH_TAIL - DEPTH_NECK) / LONG * ny[i]); }                       // C: r cos(phi) / R
         for (int i = 0; i < N; ++i) { const int a = (i + N - 1) % N, c = (i + 1) % N; const double l = 2 * around / N; grade[0][i] = std::atan((-fall[c] + fall[a]) / l) * 180 / PI_; grade[1][i] = std::atan((done[c] - done[a]) / l) * 180 / PI_; } }
     double half(int i) const { return std::min(s[i], around - s[i]); }
     static int at(int q, int j) { return q ? (N - j) % N : j; }                                    // station j of side q, counted from the neck
@@ -68,7 +68,7 @@ inline double factor(double wide, double hold, double ledge = 2) { return lim((w
 class Waku {
 public:
     static constexpr int N = rim::N, HALF = rim::HALF, TAPES = 6, ENDS = 14; static constexpr double BITE[3] = {.1, .2, .3};
-    static constexpr double SAG[2] = {.395, .488}, WIDE[2] = {68, 76}, HIGH[2] = {80.5, 99.5}, AREA[2] = {5474, 7562}, CLAMP = 3000;  // C: how far the outline bows behind 68 and 76 mm. N: one aluminium bar clamp by hand, 680 lb (S)
+    static constexpr double SAG[2] = {.395, .488}, WIDE[2] = {68, 76}, HIGH[2] = {88.5, 107.5}, AREA[2] = {6018, 8170}, CLAMP = 3000;  // as high as the sawn side, because plane and dish bring block and rim down together. C: how far the outline bows behind 68 and 76 mm. N: one aluminium bar clamp by hand, 680 lb (S)
     static constexpr double PACK = .05, SLOT_W = 19, SLOT_D = 24.4, WALL = .8, REACH = 5.1;       // light shows from .05 (E). Kasagi's tenon. The wall one builder leaves, 1/32 inch (S). Length of brace over the lining: it stops 3 inside the outline (C)
     static const std::array<double, TAPES>& marks() { static const std::array<double, TAPES> m = {110, 225, 325, 440, 555, 635}; return m; }    // C: at least 15 clear of every brace end
     struct End { int f, i; const char* name; double wide, skew; };
@@ -110,7 +110,7 @@ public:
     // A save that stopped half way, or one from before a field existed, gives zeros. Bring everything back to something a rim can be
     void mend() {
         auto fix = [](double& v, double a, double b, double other) { if (!(v >= a && v <= b)) v = other; }; const Waku fresh(seed); fix(shopMin, 0, 1e7, 0); fix(stand, -2.5, 2.5, fresh.stand); double most = 0; for (double v : high[1]) most = std::max(most, std::fabs(v)); if (most < 1e-9) { high = fresh.high; nick = fresh.nick; }
-        for (int b = 0; b < 2; ++b) { fix(crown[b], 0, 3, 0); fix(off[b], -40, 40, 0); phase[b] = std::clamp(phase[b], 0, 3); side[b] = side[b] < 0 ? -1 : 1; fix(held[b], 0, 1, 0); fix(when[b], 0, 1e4, 0); fix(sawn[b], 0, 39, 0); if (phase[b] == 2 && !(clock[b] >= 0)) clock[b] = .5; for (double& q : nip[b]) fix(q, 0, 1, 0); if (phase[b] == 3 && held[b] <= 0 && !crown[b]) phase[b] = 0; }
+        for (int b = 0; b < 2; ++b) { fix(crown[b], 0, 3, 0); fix(off[b], -40, 40, 0); phase[b] = std::clamp(phase[b], 0, 3); side[b] = side[b] < 0 ? -1 : 1; fix(held[b], 0, 1, 0); fix(when[b], 0, 1e4, 0); fix(sawn[b], 0, 39, 0); if (phase[b] == 2 && !(clock[b] >= 0)) clock[b] = .5; for (double& q : nip[b]) fix(q, 0, 1, 0); if (phase[b] == 3 && held[b] <= 0 && !crown[b] && !(clock[b] > 0)) phase[b] = 0; }
         fix(mw, 0, 40, 0); fix(waste, 0, 1, 0); fix(square, -2, 2, fresh.square); for (auto& f : high) for (double& v : f) fix(v, -20, 8, 0); for (auto& f : nick) for (double& v : f) fix(v, 0, 8, 0);
         for (Tape& t : tape) { t.phase = std::clamp(t.phase, 0, 3); fix(t.at, 0, 760, 0); fix(t.soak, 0, 1, 0); fix(t.air[0], 0, 1, 1); fix(t.air[1], 0, 1, 1); if (t.phase == 0) t = Tape(); }
         for (double& w : own) fix(w, 0, 6, .4); fix(web, 0, 6, 6); if (web <= 0) web = 6; fix(card, -2, 3, 0); if (own.empty()) sawnAll = false;
@@ -147,7 +147,7 @@ public:
     void loosen(int b) { if (phase[b] == 3) return; for (double& q : nip[b]) q = 0; if (phase[b] == 2) clock[b] += .2; shopMin += .2; }
     void tap(int d) { if (phase[0] < 1 || phase[0] > 2) return; square += .1 * (d < 0 ? -1 : 1); if (std::fabs(square) < 1e-9) square = 0; square = rim::lim(square, -1.5, 1.5); if (phase[0] == 2) clock[0] += .1; shopMin += .1; }        // E: a tenth over the 80 mm of its height
     bool takeOut(int b) { if (phase[b] == 2) { shopMin += clock[b] <= 5 ? 10 : 25; } else if (phase[b] == 3) { shopMin += 90; crown[b] = 0; rubs[b] = 0; if (!b) { sawn[0] = sawn[1] = mw = waste = 0; square = fresh().square; } } else if (phase[b] == 1) shopMin += .3; else return false; phase[b] = 0; off[b] = 0; clock[b] = -1; when[b] = held[b] = 0; for (double& q : nip[b]) q = 0; return true; }   // E: wipe it and start again, or saw it out and make a new one
-    double promise(int b) const { return phase[b] == 3 ? held[b] : phase[b] == 2 ? rim::bond(gap(b), press(b), when[b]) : rim::bond(gap(b), rim::FULL, 3); }
+    double promise(int b) const { return phase[b] == 3 ? held[b] : phase[b] == 2 ? rim::bond(gap(b), press(b), newton(b) > 0 ? when[b] : 99) * std::min(1., .3 + .7 * press(b) / (.5 * rim::FULL)) : rim::bond(gap(b), rim::FULL, 3); }
     bool sleep() { if (phase[0] != 2 && phase[1] != 2) return false; for (int b = 0; b < 2; ++b) if (phase[b] == 2) { held[b] = promise(b); phase[b] = 3; } shopMin += 24 * 60; return true; }                                                  // S-snip: 24 hours before it is loaded
     bool blocks() const { return phase[0] == 3 && phase[1] == 3; }
 
@@ -214,7 +214,7 @@ int sweep(int k, double from, double to) { int n = 0; const double d = to < from
     bool fill(int k) { Strip4& s = strip[k]; if (s.phase != 2 || s.filled || s.got.worst <= .1 || s.got.worst > 4) return false; s.filled = true; shopMin += 65; solve(k); return true; } bool cap(int k) { Strip4& s = strip[k]; if (s.phase != 2 || s.capped) return false; s.capped = true; shopMin += 25; return true; }   // E: thin glue and a peg. A strip of wood on top, planed
     double up(int k, double at) const { const Strip4& s = strip[k]; if (s.capped) return .75; if (s.peg.empty()) return card; const Peg *a = nullptr, *b = nullptr; for (const Peg& p : s.peg) { if (p.s <= at && (!a || p.s > a->s)) a = &p; if (p.s >= at && (!b || p.s < b->s)) b = &p; } if (!a) return b->up; if (!b || b == a || b->s - a->s < 1e-9) return a->up; return a->up + (b->up - a->up) * (at - a->s) / (b->s - a->s); }
     void span(int k, double& lo, double& hi) const { lo = 9; hi = -9; for (double at = 40; at <= 710; at += 6.28) { const double u = up(k, at); lo = std::min(lo, u); hi = std::max(hi, u); } }
-    bool proud(int k) const { double lo, hi; span(k, lo, hi); return lo >= (k < 2 ? .5 : .5) - 1e-9 && hi <= 1.0 + 1e-9; } bool firm(int k) const { return strip[k].phase == 2 && strip[k].got.mean >= .85 && strip[k].got.worst <= .101; }
+    bool proud(int k) const { double lo, hi; span(k, lo, hi); return lo >= (k < 2 ? .5 : .7) - 1e-9 && hi <= 1.0 + 1e-9; } bool firm(int k) const { return strip[k].phase == 2 && strip[k].got.mean >= .85 && strip[k].got.worst <= .101; }
     static int of(int f, int i) { return 2 * f + (i > HALF); } static bool inBlock(int i) { const double s = rim::shape().half(i); return s < rim::NECK_END || s > rim::TAIL_END; }
     // Station by station, for the box bench: what stands above the side and how well it holds. The blocks were planed with the sides and stand level
     double upAt(int f, int i) const { const int k = of(f, i); return inBlock(i) || strip[k].phase != 2 ? 0 : up(k, rim::shape().half(i)); }

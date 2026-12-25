@@ -88,5 +88,8 @@ int main() {
     { Heri u(6); CHECK(u.left(0, 0, 40) == 40 && u.left(1, 0, 7) == 7); u.helper(0, 0); CHECK(u.left(0, 0, 40) == -1 && u.left(0, 1, 40) == 40); u.kTop.assign(Heri::H, 1.2); u.kTop[90] = .5; CHECK(u.left(1, 0, 20) == 90); }
     for (int t = 0; t < 5; ++t) { Heri u(6); u.catchUp(t); CHECK(u.ready(t)); if (t < 4) CHECK(!u.ready(t + 1)); }      // the apprentice brings you up to any tool, and no further
     { Heri u; u.helper(4, 0); CHECK(u.boundH[0] < 0); u.scrape(0, 0, 5, 1, 1, 0, 3); CHECK(u.pTop[0][5] == 0); u.level(3); CHECK(u.graftH < 0); CHECK(!u.close(0)); u.again(0); u.mendTear(0); u.fill(0); CHECK(u.filled[0] == 0); CHECK(sane(u)); }   // tools used out of turn do no harm
+    {   // from the review: no cut goes deeper than the wood, and a ledge through the lining is named
+        Heri h(5); h.measured = true; h.dSet = 2.0; for (int k = 0; k < 400; ++k) h.pareSide(0, 40, 1.0); CHECK(h.d[0][40] <= Heri::SIDE + Heri::LINING + 1e-9); bool said = false; for (auto& a : h.mentor(2)) said |= a.what.find("through the lining") != std::string::npos; CHECK(said); h.boundH[0] = 48; for (int k = 0; k < 4000; ++k) h.scrape(0, 0, 40, k % 2 ? 1 : -1, 1, 1, 3); CHECK(h.lossTop[0][40] <= Heri::TOP_T + 1e-9);
+    }
     printf("%d of %d checks passed\n", n - bad, n); return bad != 0;
 }

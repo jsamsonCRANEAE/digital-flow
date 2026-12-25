@@ -1,6 +1,6 @@
 # Build procedure: steel-string acoustic guitar
 
-71 operations. Hands-on 87-158 hours for a careful first or second build, plus 74 days of waiting if nothing overlaps. Lengths and slot positions are in `PLAN.md`.
+74 operations. Hands-on 88-160 hours for a careful first or second build, plus 74 days of waiting if nothing overlaps. Lengths and slot positions are in `PLAN.md`.
 
 **Read this first.** Two AI audits found that the earlier version could not be followed to a finished guitar. This version fixes what they found. No luthier has built from it yet, so treat it as a draft plan, not a proven one. Times marked (est.) are estimates. The rest come from `data/craft.json`, read as search extracts and not as opened pages.
 
@@ -218,11 +218,11 @@ Quartersawn spruce braces, curved to the dome and glued.
    - Why: Titebond Original, cold, from a brush. Have everything clamped within 10 minutes. Braces glued in damp air flatten the dome later.
    - If not: Over 50% RH: do not glue today.
    - **Safety**: Go-bars are springs. Wear eye protection and keep your face out of line.
-5. Glue the bridge plate between the X legs, then the transverse brace, tone bars, finger braces and the flat strips beside the soundhole, all in the dish.
+5. Drill an 8 mm hole through the transverse brace from side to side, on the centre line, its middle about 5 mm above the foot: the way in for the truss rod key. Then glue the bridge plate between the X legs, the transverse brace, tone bars, finger braces and the flat strips beside the soundhole, all in the dish.
    - Tools: glue brush, radius dish, go bar deck, go bar
    - Time: 90-120 min, then wait 24 h
    - Move on when: 24 h before carving
-   - Why: The plate is cut to fit the braces. Never cut a brace to fit the plate.
+   - Why: The plate is cut to fit the braces. Never cut a brace to fit the plate. The rod ends close behind the transverse brace, and without the hole no key ever reaches it. Try the height with your own rod and key.
    - **Safety**: Go-bars are springs. Wear eye protection.
 6. Glue a cross-grain spruce strip, 18 x 2.5 mm, over the back seam. Next day cut it away where each brace crosses, and glue the four back braces in the 4.6 m dish.
    - Tools: glue brush, radius dish, go bar deck, go bar, nomi 12
@@ -284,12 +284,12 @@ Two flat strips take the shape of the mould.
 
 Blocks, linings, top and back become one body.
 
-1. Shape the neck block and tail block to the curve of the sides and glue them in. Run their grain from side to side. Cut the slot for the truss rod in the neck block, 10 mm wide for the nut of the rod.
+1. Shape the neck block and tail block to the curve of the sides and glue them in. Leave them as high as the sawn side, so that plane and dish bring block and rim down together. Run their grain from side to side. Cut the slot for the truss rod in the neck block, 10 mm wide for the nut of the rod.
    - Tools: glue brush, screw clamp, nomi 12
    - Time: 120-240 min, then wait 24 h
    - Move on when: Square to the centreline
    - Why: Cam clamps are too weak for this joint. Use screw clamps, one block at a time.
-2. Trim the sides, both edges to their dishes, until they are 80.5 mm deep at the neck, 96.4 mm at the waist and 99.5 mm at the tail. Do not plane straight between the ends.
+2. Trim the sides and the blocks, both edges to their dishes, until they are 80.5 mm deep at the neck, 96.4 mm at the waist and 99.5 mm at the tail. Do not plane straight between the ends.
    - Tools: small kanna, radius dish
    - Time: 60 min
    - Move on when: 86 and 105 mm once the top and back are on
@@ -314,22 +314,33 @@ Blocks, linings, top and back become one body.
    - Time: 90-150 min, then wait 24 h
    - Move on when: Centreline within 0.5 mm at both blocks
    - Why: A top glued off-line sends the strings off the edge of the neck.
-7. Last chance inside: tap every brace for a loose rattle, check that the truss rod key reaches through the soundhole, clean off glue, sign it. Then glue on the back.
+7. Last chance inside: tap every brace for a loose rattle, lay the truss rod in the groove of the neck block and turn it with its key, through the soundhole and the hole in the brace. Clean off glue, sign it. Then glue on the back.
    - Tools: spool clamp, glue brush, allen key
    - Time: 90-150 min, then wait 24 h
    - Move on when: Even squeeze-out all round
-8. Trim the top and back flush, cutting downhill to the grain. Let in the end graft. Cut the binding ledge 6.0 x 2.0 mm and the purfling step 1.2 x 3.1 mm. Bend the binding on the iron and glue it with tape.
+8. Trim the top and back flush, always from the wide places of the body toward the narrow ones. Let in the end graft. Knife the lines first, then cut the binding ledge 6.0 x 2.0 mm, and in the top a purfling step 1.2 x 3.1 mm. Bend the binding on the iron, fit it dry, and glue it with tape and cotton cord. Leave it a day before you scrape it level.
    - Tools: purfling cutter, nomi 6, scraper, bending iron, tape
    - Time: 300-420 min, then wait 24 h
    - Move on when: No gap at the waist
    - If not: First guitar: you may leave the binding out and round the edges.
    - **Safety**: Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.
+9. Open the body for the neck. Knife the slot on the outside through the seam of the sides, 19.1 mm wide, from below the binding down to 68 mm under the top, and pare it out into the slot of the block. Cut a slot for the truss rod through the binding and the top, 10 mm wide and 40 mm long, on the centre line.
+   - Tools: nomi 12, nomi 6, dozuki
+   - Time: 30-60 min (est.)
+   - Move on when: A 19 mm strip slides in by hand, and the truss rod lies in its slot
+   - Why: The sides were glued across the slot, and the top and the binding cover the groove of the rod.
+   - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
+10. Drill for the strap pin on the centre line, half way down the tail, through the graft and the tail block. Ream it to your pin, then take the pin out again.
+   - Tools: drill, pin reamer
+   - Time: 10-20 min (est.)
+   - Move on when: The pin goes in by hand and stops 1 mm short
+   - Why: A hole drilled after the finish chips it.
 
 ## 8. Neck and frets (棹, sao)
 
 A straight neck at the right angle, with twenty level frets.
 
-1. Saw the 14 degree head joint, fit the truss rod, and cut the tenon with its two bolts. Cut the matching mortise in the body.
+1. Saw the 14 degree head joint, cut the groove for the truss rod and try the rod in it, take the rod out again, and cut the tenon with its two bolts. Fit it to the slot in the body.
    - Tools: ryoba, nomi 12, kanna, drill
    - Time: 480-900 min
    - Move on when: Rod turns freely; tenon slides home by hand
@@ -341,26 +352,32 @@ A straight neck at the right angle, with twenty level frets.
    - Move on when: All six tuners drop in square
    - Why: All drilling is done before the finish goes on.
    - **Safety**: Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.
-3. Rough-set the neck angle on the bare neck. Lay the straightedge on the neck face so it reaches over the saddle line on the domed top.
+3. Bolt the neck on dry and lay a straightedge along its face, over the top. Under the end of the fretboard the domed top stands above that line. Take it down there with a flat block, about 0.6 mm at the far end, and nowhere else.
+   - Tools: straightedge, sandpaper, thickness caliper
+   - Time: 20-40 min (est.)
+   - Move on when: The straightedge lies flat on neck and top as far as the fretboard will reach. At least 2.3 mm of spruce is left
+   - Why: A dome of 7.6 m rises faster than the neck does. Glued down on it as it is, the last frets would be pushed up by about half a millimetre.
+   - **Safety**: Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.
+4. Rough-set the neck angle on the bare neck. Lay the straightedge on the neck face so it reaches over the saddle line on the domed top.
    - Tools: nomi 24, straightedge, feeler gauges
    - Time: 120-180 min
    - Move on when: Gap down to the top at the saddle line: 1.5-2.0 mm
    - Why: Bridge 9.0 less fretboard 6.4 less fret 1.15 leaves 1.45 mm, plus up to 0.5 mm in reserve.
    - If not: Gap too small: take wood off the heel at the cap end. Too large: take it off at the top edge. Equal strokes on both cheeks.
    - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
-4. Slot the fretboard while it is flat, from the table in docs/PLAN.md: slots 0.55-0.58 mm wide, 2.4 mm deep at the nut rising to 2.9 mm at fret 20. Then radius it to 406 mm, which takes 0.6-1.1 mm off the edges and leaves the 1.8 mm the fret tang needs. Glue it on.
+5. Slot the fretboard while it is flat, from the table in docs/PLAN.md: slots 0.55-0.58 mm wide, 2.4 mm deep at the nut rising to 2.9 mm at fret 20. Then radius it to 406 mm, which takes 0.6-1.1 mm off the edges and leaves the 1.8 mm the fret tang needs. Bed the truss rod in its groove for good, with a few small dabs of silicone or strips of felt and tape beside the groove. Glue the fretboard on.
    - Tools: fret saw, radius block, steel rule, glue brush
    - Time: 240 min, then wait 12 h
    - Move on when: Each slot within 0.2 mm, always measured from the nut
    - Why: 0.2 mm is 0.6 cents at fret 1 and 1.7 cents at fret 20.
    - If not: A slot in the wrong place: fill it with ebony dust and glue and cut it again, or buy a slotted board.
    - **Safety**: Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.
-5. Carve the neck and let it rest.
+6. Carve the neck and let it rest.
    - Tools: nomi 24, scraper
    - Time: 60-180 min, then wait 168 h
    - Move on when: 21.0 mm thick at fret 1 and 23.4 mm at fret 10, with the fretboard; straight within 0.1 mm after a week
    - **Safety**: Clamp the work. Keep both hands behind the cutting edge. The truss rod slot is close underneath: measure often.
-6. Set the truss rod neutral and true the board with the radius block. Bend the fretwire a little tighter than the board, to about 350 mm radius, so its ends press down first. Press or tap in the frets, ends before the middle, then level, crown and polish.
+7. Set the truss rod neutral and true the board with the radius block. Bend the fretwire a little tighter than the board, to about 350 mm radius, so its ends press down first. Press or tap in the frets, ends before the middle, then level, crown and polish.
    - Tools: radius block, fret hammer, fret rocker, levelling beam, crowning file, fret nippers
    - Time: 180-300 min
    - Move on when: Fret rocker finds no high fret

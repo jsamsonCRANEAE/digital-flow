@@ -503,6 +503,14 @@
      "v": "the thickness of the string and 0.1 mm more",
      "b": "C",
      "s": []
+    },
+    {
+     "k": "Collar above the bridge, by others",
+     "v": "never flush, says Martin. 0.8 to 1.6 mm in one setup guide, as quoted on a forum",
+     "b": "S",
+     "s": [
+      "mfactory"
+     ]
     }
    ],
    "wrong": [
@@ -986,6 +994,10 @@
   "kmini": [
    "StewMac on Grover Mini Rotomatics, snippet only",
    "https://www.stewmac.com/parts-and-hardware/tuning-machines/solid-peghead-guitar-tuning-machines/grover-mini-rotomatics-205-series-33-tuners/"
+  ],
+  "mfactory": [
+   "Martin on stringing at the factory, snippet only",
+   "https://www.martinguitar.com/blog-categories/from-the-factory/blog-080724-stringing-and-setup-at-the-martin-factory.html"
   ]
  },
  "note": "No working luthier has checked this page, so try each step on scrap first."

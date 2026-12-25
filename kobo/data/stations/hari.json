@@ -114,7 +114,7 @@
     },
     {
      "k": "Ready-made blanks",
-     "v": "483 x 51 x 19 mm, three for a top and a back",
+     "v": "about 508 x 50 x 19 mm, three for a top and a back",
      "b": "S",
      "s": [
       "blanks"
@@ -461,13 +461,15 @@
     "Go-bar deck, with room inside for the dish",
     "24 glass rods, 610 mm long and 4.8 mm thick, with rubber tips",
     "The 7.62 m dish, brushed clean",
+    "Clean sheet of card, as big as the top",
     "Titebond Original and a stiff brush",
     "Checked hygrometer",
     "A top and braces that have rested a week in this air",
     "Spruce cauls about 10 mm thick, for the thin pieces",
     "Clock",
     "Sharp chisel",
-    "Eye protection"
+    "Eye protection",
+    "Drill with an 8 mm bit, and a piece of scrap"
    ],
    "method": [
     {
@@ -483,7 +485,7 @@
      "off": false
     },
     {
-     "do": "Lay the top in the dish, show face down. Put every brace in its place and set every bar, with no glue.",
+     "do": "Lay a clean sheet of card in the dish to cover the grit, and the top on it, show face down. Put every brace in its place and set every bar, with no glue.",
      "why": "The glue gives you 4 to 6 minutes before it has to be covered and 10 to 15 in all. Rehearse, and you need about three.",
      "check": "Every bar has stood where it will stand",
      "b": "S",
@@ -534,6 +536,14 @@
      "s": [
       "tb"
      ],
+     "off": false
+    },
+    {
+     "do": "Before you glue the upper brace, drill an 8 mm hole through it from side to side, on the centre line, its middle about 5 mm above the foot. Clamp scrap behind it.",
+     "why": "The truss rod ends between this brace and the neck block, close under the top. Its key comes in through the soundhole and has to pass here. Without the hole the neck can never be set. By our drawing it is just enough for a 4 mm key that comes in a little aslant. Try your own rod and key first, and a key with a ball end is easier.",
+     "check": "The key goes through the hole and points at the slot in the neck block",
+     "b": "C",
+     "s": [],
      "off": false
     },
     {
@@ -695,6 +705,11 @@
       "heat",
       "creep"
      ]
+    },
+    {
+     "see": "The body is closed and the key does not reach the rod.",
+     "fix": "Do not force it. A repairer can still drill the brace through the soundhole with a long bit, low and toward the top. It is slow work, and a slip marks the inside of the top.",
+     "s": []
     }
    ],
    "care": "Every bar is a loaded spring. Wear eye protection from the first bar to the last, keep your face out of line with them, and take them off one at a time with a hand round each. If you cut your own rods from glass fibre, wrap tape round the cut, and wear gloves and a respirator. The dust and splinters are glass."
@@ -707,6 +722,7 @@
    "books": [],
    "tools": [
     "The 4.57 m dish",
+    "Clean sheet of card to cover the grit",
     "Spruce strip, 18 x 2.5 mm, grain running across it, in several short pieces",
     "Straightedge and marking knife",
     "Dozuki saw",
@@ -718,7 +734,7 @@
    ],
    "method": [
     {
-     "do": "Lay the back in the 4.57 m dish, show face down. Scrape the seam on the inside until it is clean and fresh.",
+     "do": "Lay card in the 4.57 m dish, then the back on it, show face down. Scrape the seam on the inside until it is clean and fresh.",
      "why": "Glue needs clean wood. Old dust, wax or glue on the face keeps it out.",
      "check": "Bright wood, no old glue",
      "b": "E",

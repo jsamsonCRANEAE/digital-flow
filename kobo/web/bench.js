@@ -80,9 +80,11 @@ const paint = (X, y0, y1) => { const u = v => ((v - cx) / sx + 1) / 2 * fresh.wi
 // ---------- braces ----------
 const braceMat = new THREE.MeshStandardMaterial({roughness: .58, color: '#fff3dc'}), ghostMat = new THREE.MeshBasicMaterial({color: '#c9341f', transparent: true, opacity: .55, depthWrite: false}); let braces = [], ghosts = [], defs = [];
 const SQ = [[-.5, 0], [-.5, .62], [-.5, 1], [0, 1], [.5, 1], [.5, .62], [.5, 0]], CR = [[-.5, 0], [-.5, .62], [-.34, .88], [0, 1], [.34, .88], [.5, .62], [.5, 0]], ST = 60;
+const keyG = new THREE.CircleGeometry(.004, 24), keyMat = new THREE.MeshBasicMaterial({color: '#1a0f08'});
 function braceMesh(d) { const g = new THREE.BufferGeometry(), n = ST * 7 + 14; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); const ix = [];
   for (let i = 0; i < ST - 1; i++) for (let k = 0; k < 6; k++) { const a = i * 7 + k; ix.push(a, a + 1, a + 8, a, a + 8, a + 7); } for (const [o, f] of [[ST * 7, 1], [ST * 7 + 7, 0]]) for (let k = 1; k < 6; k++) f ? ix.push(o, o + k + 1, o + k) : ix.push(o, o + k, o + k + 1); g.setIndex(ix);
-  const m = new THREE.Mesh(g, braceMat); m.castShadow = m.receiveShadow = true; m.userData = d; return m; }
+  const m = new THREE.Mesh(g, braceMat); m.castShadow = m.receiveShadow = true; m.userData = d;
+  if (/^upper/i.test(d.name)) for (const e of [-1, 1]) { const o = new THREE.Mesh(keyG, keyMat); o.position.set((d.x0 + d.x1) / 2, (d.y0 + d.y1) / 2 + e * (d.w / 2 + 8e-5), -Tl - .0053); o.rotation.x = -e * Math.PI / 2; m.add(o); } return m; }   // the hole that lets the key of the truss rod through
 function shapeBrace(m, h) { const d = m.userData, L = Math.hypot(d.x1 - d.x0, d.y1 - d.y0), tx = (d.x1 - d.x0) / L, ty = (d.y1 - d.y0) / L, p = m.geometry.attributes.position, uv = m.geometry.attributes.uv;
   for (let i = 0; i < ST; i++) { const t = i / (ST - 1), H = Math.max(h[i] / 1e3, .0002), c = clamp((1 - h[i] / 1e3 / d.h) / .2, 0, 1); for (let k = 0; k < 7; k++) { const u = mix(SQ[k][0], CR[k][0], c) * d.w, v = mix(SQ[k][1], CR[k][1], c) * H, X = d.x0 + tx * L * t - ty * u, Y = d.y0 + ty * L * t + tx * u, a = i * 7 + k; p.setXYZ(a, X, Y, -Tl - v); uv.setXY(a, (u + v) / .256 + .3, L * t / .512); if (i === 0 || i === ST - 1) { const b = ST * 7 + (i ? 7 : 0) + k; p.setXYZ(b, X, Y, -Tl - v); uv.setXY(b, u / .1, v / .1); } } }
   p.needsUpdate = uv.needsUpdate = true; m.geometry.computeVertexNormals(); m.geometry.computeBoundingSphere(); }

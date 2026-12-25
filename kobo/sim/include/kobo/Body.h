@@ -103,8 +103,8 @@ public:
             S.ledge.clear(); if (std::isfinite(g.ledge[f][0])) for (int i = 0; i < 31; ++i) S.ledge.push_back(8.1 - 6.1 * std::clamp(g.ledge[f][i], 0., 1.)); }
         if (!side[1].glued) for (int i = 0; i < 9; ++i) back[i] = std::isfinite(g.back[i]) ? g.back[i] : 0;
     }
-    // How much a dome of that radius rises over one mm across the edge, there: r cos(phi) / R
-    double rise(int f, int i) const { const int a = (i + N - 1) % N, c = (i + 1) % N; const double ux = pt[c].x - pt[a].x, uy = pt[c].y - pt[a].y, l = std::hypot(ux, uy); return std::max(1e-3, std::fabs(pt[i].x * uy - (pt[i].y + .2475) * ux) / l / (f ? 4.57 : 7.62)); }
+    // How much the plate rises over one mm across the edge, there: r cos(phi) / R for the dome, and for the back the taper of the body as well
+    double rise(int f, int i) const { const int a = (i + N - 1) % N, c = (i + 1) % N; const double ux = pt[c].x - pt[a].x, uy = pt[c].y - pt[a].y, l = std::hypot(ux, uy); const double in = (pt[i].x * uy - (pt[i].y + .2475) * ux) / l, up = (in < 0 ? -1 : 1) * ux / l; return f ? std::max(.005, std::fabs(in) / 4.57 - (PLAN_TAIL - PLAN_NECK) / .495 * up) : std::max(1e-3, std::fabs(in) / 7.62); }
     // The share of the edge's glue width that is left at station i: the lining may lie low, hold badly, or have lost wood to the binding's ledge. 1 for the shop's work
     double seat(int f, int i) const { const auto& S = side[f]; double ledge = 2; if (S.ledge.size() == 31) { const double u = (i <= N / 2 ? i : N - i) / 4.; const int a = std::min(29, int(u)); ledge = std::max(2., S.ledge[a] + (u - a) * (S.ledge[a + 1] - S.ledge[a])); } if (S.wide.size() != N && ledge <= 2) return 1; const double w = S.wide.size() == N ? S.wide[i] : 8.1, h = S.grip.size() == N ? S.grip[i] : 1; return std::clamp((w - ledge) / 6.1, 0., 1.) * std::min(1., h / .85); }
     // How many of the 8.1 mm hold when the lining's top lies `up` mm over the sanded edge. The dish brings side and lining to one slope as far as the lining reaches; past that the plate rises away from it, and a thicker glue line holds less, by the same law as the gaps round the rim

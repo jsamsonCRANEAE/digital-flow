@@ -102,5 +102,8 @@ int main() {
     { R t(9); for (int i = 0; i < 5; ++i) { CHECK(t.next(i)[0]); CHECK(t.mentor(i).empty()); } CHECK(!t.done()); CHECK(t.weakest() == 0); CHECK(std::isfinite(t.line(0)) && std::isfinite(t.ringTop())); }
     { R t = made(11); around(t, R::PLANE, .05, 3); std::vector<double> v; IO o{true, v}; t.io(o); R u; IO i{false, v}; u.io(i); u.mend(); same(t, u); CHECK(u.seed == 11);
       for (size_t cut = 0; cut <= v.size(); cut += 17) { std::vector<double> p(v.begin(), v.begin() + cut); R q; IO j{false, p}; q.io(j); q.mend(); for (int k = 0; k < 5; ++k) { q.next(k); q.mentor(k); } q.grade(); q.swing(0, 1, 1); q.clear(.06, 0, 1, .3 * mm); q.level(0, .06, 0, .05, .03, .05 * mm, 1); if (!std::isfinite(q.shopMin) || !std::isfinite(q.high()) || q.T0 < 1e-3 || q.leaf <= 0 || q.w <= 0) { CHECK(!"a save that was cut off"); break; } } }
+    {   // from the review: planing the show face has an end, because the plate has
+        Rosette r(1); r.glued = true; r.hours = 200; for (int i = 0; i < 4000; ++i) for (int k = 0; k < Rosette::NA; ++k) r.sole(k, 1e-4, -1); for (int k = 0; k < Rosette::NA; ++k) CHECK(r.s[k] <= r.T0 + 1e-12);
+    }
     printf("%d of %d checks passed\n", n - bad, n); return bad != 0;
 }
