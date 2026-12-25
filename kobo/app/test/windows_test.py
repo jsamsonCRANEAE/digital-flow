@@ -129,7 +129,7 @@ def again(name, n1):
     f = os.path.join(LOCAL, 'luthier.kobo.workshop', 'trouble.txt'); e = open(f, encoding='utf8').read()[:3000] if os.path.exists(f) else ''; ok('nothing in the trouble file', not e, e)
 
 def uninstall():
-    subprocess.run([os.path.join(HOME, 'Uninstall.exe'), '/S'], timeout=120); ok('uninstall takes the program away', until(lambda: not os.path.exists(HOME), 30, .5), os.listdir(HOME) if os.path.exists(HOME) else ''); ok('and its entries', reg(UNKEY, 'DisplayName') is None); ok('but never the guitars', len(guitars()) == 2, list(guitars()))
+    subprocess.run([os.path.join(HOME, 'Uninstall.exe'), '/S'], timeout=120); ok('uninstall takes the program away', until(lambda: not os.path.exists(HOME), 30, .5), os.listdir(HOME) if os.path.exists(HOME) else ''); left = lambda: [n for n, there in [('Windows settings', reg(UNKEY, 'DisplayName')), ('Start menu', os.path.exists(os.path.join(os.environ['APPDATA'], r'Microsoft\Windows\Start Menu\Programs\Kobo Workshop.lnk'))), ('file type', reg(r'Software\Classes\KoboWorkshop.guitar\shell\open\command', ''))] if there]; ok('and its entries', until(lambda: not left(), 30, .2), left())   # it clears these after the folder; ok('but never the guitars', len(guitars()) == 2, list(guitars()))
 
 try:
     install()
