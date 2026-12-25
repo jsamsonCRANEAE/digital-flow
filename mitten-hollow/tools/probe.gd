@@ -1431,3 +1431,13 @@ func t_keep() -> void: # a real file: shops, unicorn and that other person; and 
 	var c := ConfigFile.new(); c.load(m.save_path); for k in ["goods", "uni", "santa"]: ok(c.has_section_key("day", k), "%s is in the file" % k); c.erase_section_key("day", k)
 	c.save(m.save_path); G.goods.own = {}; m._load(); G.goods.restore(m._saved_goods); G.uni.restore(m._saved_uni); G.santa.restore(m._saved_santa); ok(G.goods.cones == Goods.START and G.goods.own.is_empty() and not G.uni.met and G.santa.finds == 0, "a 3.4 save opens: %d cones, and everything still to find" % G.goods.cones); G.goods.furnish(); await sim(0.5); ok(G.uni.position.distance_to(Unicorn.home()) < 2.0, "somebody waits in the stable"); m.bot = true; m.drive = false
 	DirAccess.remove_absolute("user://probe_test.cfg")
+func t_corners() -> void: # nothing covers anybody's name, however many of you there are
+	for n in [2, 3, 4]:
+		fresh(); await crew(n); var P := G.players; for i in n: P[i].position = G.world.at(24.0 + i * 2.4, 35.0 + i); P[i].cam_yaw = -PI / 2 + i * 0.7
+		await sim(1.2); G.ui.say(G.main.keepers.values()[0], "Good morning! Mind the step, mind the ice, mind the hedgehog.", 6.0); await sim(0.6); await frames(3); var bad := []; var purse := G.ui.cone_p.get_global_rect(); var names := 0; var said := 0
+		for q: Pane in G.split.panes:
+			if not q.is_visible_in_tree(): continue
+			names += 1; var t := q.tag.get_global_rect(); if t.intersects(purse): bad.append("purse over %s" % q.tag_l.text)
+			for k: Node3D in q.talk: var b: Control = q.talk[k].p; if b.visible: said += 1; if b.get_global_rect().intersects(t): bad.append("a bubble over %s" % q.tag_l.text)
+			for k: Node3D in q.talk: var b: Control = q.talk[k].p; if b.visible and b.get_global_rect().intersects(purse): bad.append("a bubble under the purse")
+		ok(G.ui.cone_p.visible and names == n and bad.is_empty(), "%d of you: every name can be read (%d bubbles) %s" % [n, said, bad]); tidy()

@@ -135,7 +135,8 @@ func _purse(dt: float) -> void:
 	_cone -= dt; var on := _cone > 0.0 or G.players.any(func(p: Player) -> bool: return Lane.inside(p.position, 1.5)); cone_p.modulate.a = move_toward(cone_p.modulate.a, 1.0 if on and G.fight.state == "off" else 0.0, dt * 4.0); cone_p.visible = cone_p.modulate.a > 0.0
 	if _cones != G.goods.cones: _cones = G.goods.cones; for c in cone_p.get_children(): cone_p.remove_child(c); c.queue_free()
 	if cone_p.get_child_count() == 0: cone_p.add_child(Shelf.purse()); cone_p.offset_right = -22; cone_p.offset_left = -22
-	cone_p.offset_top = 104 if G.cfg.fps else 20; cone_p.offset_bottom = cone_p.offset_top
+	cone_p.offset_top = 104 if G.cfg.fps else (48 if G.split.on else 20);      # below the name of whoever has that corner
+	cone_p.offset_bottom = cone_p.offset_top
 func fight_hud(on: bool) -> void: score_p.visible = on; s_l.text = "0"; s_r.text = "0"
 func pop_score(t: int) -> void:
 	var l := s_l if t == 0 else s_r; l.text = str(G.fight.score[t]); l.pivot_offset = l.size / 2; l.scale = Vector2.ONE * 1.6; create_tween().tween_property(l, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -194,11 +195,11 @@ func bubble(k: Node3D, t: String) -> PanelContainer:
 	var p := panel(PAPER, 16, 9); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", -3); v.add_child(label(k.kname, 13, (k.look.coat as Color).darkened(0.2), 700)); v.add_child(label(fold(t), 17, INK, 500)); p.add_child(v)
 	p.draw.connect(func() -> void: var c := Vector2(p.size.x / 2, p.size.y); for i in 3: p.draw_rect(Rect2(c + Vector2(-10 + i * 4, i * 4), Vector2(20 - i * 8, 4)), PAPER))
 	return p
-func place_bubble(k: Node3D, p: Control, b: Dictionary, eye: Camera3D, zoom: Vector2, area: Vector2) -> void:
+func place_bubble(k: Node3D, p: Control, b: Dictionary, eye: Camera3D, zoom: Vector2, area: Vector2, off := Vector2.ZERO) -> void:
 	var w: Vector3 = k.head.get_global_transform_interpolated().origin + Vector3.UP * 0.62; var d := eye.global_position.distance_to(w)
 	p.visible = not eye.is_position_behind(w) and d < 18.0
-	if p.visible: p.position = (eye.unproject_position(w) * zoom - Vector2(p.size.x / 2, p.size.y)).clamp(Vector2(12, 12), area - p.size - Vector2(12, 60)); p.modulate.a = clampf(minf((b.d - b.t) * 6.0, b.t * 3.0), 0, 1) * clampf((18.0 - d) / 4.0, 0, 1)
-	if p.visible and not G.split.on and cone_p.visible and Rect2(p.position, p.size).intersects(Rect2(cone_p.position, cone_p.size).grow(6)): p.position.y = cone_p.position.y + cone_p.size.y + 10.0      # not on top of the purse
+	if p.visible: p.position = (eye.unproject_position(w) * zoom - Vector2(p.size.x / 2, p.size.y)).clamp(Vector2(12, 46 if G.split.on else 12), area - p.size - Vector2(12, 60)); p.modulate.a = clampf(minf((b.d - b.t) * 6.0, b.t * 3.0), 0, 1) * clampf((18.0 - d) / 4.0, 0, 1)
+	if p.visible and cone_p.visible and Rect2(p.position + off, p.size).intersects(Rect2(cone_p.position, cone_p.size).grow(6)): p.position.y = cone_p.position.y + cone_p.size.y + 10.0 - off.y      # not on top of the purse
 	if p.visible and not G.split.on and list_p.visible and list_open and Rect2(p.position, p.size).intersects(Rect2(list_p.position, list_p.size)): p.position.x = list_p.position.x + list_p.size.x + 10.0      # nor behind the list
 
 var _toast_low := true; var fps_l: Label; var _times := PackedFloat32Array(); var _fps_t := 0.0
