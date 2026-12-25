@@ -129,7 +129,7 @@ func peak(k: String, v: float, p: Player = null) -> void: if G.main.state == "pl
 func about(k: String, who: String, v := 1.0, p: Player = null) -> void:
 	if G.main.state != "play": return
 	if k == "caught": # by name: some of them are yours
-		for q in G.players: if q.kname == who: var m := mine(q); m.caught = float(m.get("caught", 0.0)) + v
+		for q in G.players: if q.kname == who: var m := mine(q); m.catches = float(m.get("catches", 0.0)) + v
 		_add(log, k, who, v); return
 	_add(log, k, who, v); _add(mine(p), k, who, v)
 static func _add(l: Dictionary, k: String, who: String, v: float) -> void:

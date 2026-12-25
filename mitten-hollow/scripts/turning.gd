@@ -15,7 +15,7 @@ func _ready() -> void:
 	var m := MK.new().of(MK.WOOD).box(Transform3D(Basis(), Vector3(0, 0.44, 0)), Vector3(0.085, 0.50, 0.085), 0.02, World.LOG).box(Transform3D(Basis(), Vector3(0, 0.97, 0)), Vector3(0.115, 0.035, 0.115), 0.015, World.LOG2).of(MK.PLAIN).ball(Vector3(0, 1.01, 0), Vector3(0.115, 0.05, 0.115), G.SNOW, 10)
 	var n := m.cubes(0.03, G.soft_mat); n.position = post; n.rotation.y = G.days.home.basis.get_euler().y; add_child(n); G.world.circle(post.x, post.z, 0.13, 1.0)
 	var k := MK.new().of(MK.KNIT).ball(Vector3(0, 0.17, 0), Vector3(0.105, 0.135, 0.065), BLUE, 14).ball(Vector3(0.118, 0.145, 0), Vector3(0.046, 0.085, 0.046), BLUE, 10, 0, 0, Vector3(0, 0, -0.55)).torus(Vector3(0, 0.035, 0), 0.072, 0.034, Color("fff3df"), 14, 7).ball(Vector3(-0.02, 0.18, -0.062), Vector3(0.028, 0.028, 0.012), Color("fff3df"), 8)
-	mitten = k.cubes(0.022, G.lined(0.8), true, true); mitten.position = post + Vector3.UP * TOP; mitten.scale = Vector3.ONE * 1.3; mitten.rotation.y = G.yaw_of(G.days.home.basis * Vector3(1.9, 0, 1.6)); mitten.visible = false; add_child(mitten)
+	mitten = k.cubes(0.022, G.lined(0.8), true, true); mitten.position = post + Vector3.UP * TOP; mitten.scale = Vector3.ONE * 1.3; mitten.rotation.y = G.yaw_of(G.days.home.basis * Vector3(0.6, 0, -1.0)); mitten.visible = false; add_child(mitten)
 
 func here() -> bool: return G.days.turned > 0 and G.days.n >= G.days.turned
 func waits() -> bool: return here() and G.players.any(func(p: Player) -> bool: return not p.peg in G.friends.eve.blue)

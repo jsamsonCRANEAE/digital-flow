@@ -244,7 +244,7 @@ static func facts(log: Dictionary, n: String) -> Dictionary:
 		var ours: bool = n in log.side.with; if log.side.won != 0 and (ours or n in log.side.against): o[("won" if log.side.won > 0 else "lost") + ("" if ours == (n in ["Juniper", "Bram"]) else "2")] = 1
 	elif log.has("fight") and not log.get("mixed", false) and not log.get("us", false): var f: Array = log.fight; if f[0] != f[1]: o["won" if f[0] > f[1] else "lost"] = 1
 	if log.has("kettle") and log.kettle.wave > 1: o["waves" if n in log.kettle.with else "waves2"] = _count(log.kettle.wave)
-	if log.get("caught", 0.0) >= 1.0: o.caught = 1
+	if log.get("catches", 0.0) >= 1.0: o.caught = 1
 	if log.has("lane"): o.lane = 1
 	if log.has("evening"): o.evening = _count(log.evening)
 	var near: Dictionary = log.get("near", {}); if near.get(n, 0.0) > 90.0 and Days._most(near) == n: o.with = 1

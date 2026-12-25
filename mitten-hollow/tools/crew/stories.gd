@@ -1,6 +1,6 @@
 extends RefCounted
 ## What makes week three as warm as day one: measured, and the lines that are not true.
-## groups: stories_truth stories_words stories_worn stories_evening,stories_after stories_couch stories_oldsave
+## groups: stories_truth stories_words,stories_oldsave,stories_real stories_worn stories_evening,stories_after stories_couch
 var T: Node
 
 # ---------------------------------------------------------------- calibration: how much is said to somebody who walks about for ten minutes
@@ -237,7 +237,7 @@ func t_stories_words() -> void: # nothing broken in any sentence, whatever was b
 		if R.randf() < 0.3: log.gift = Days.GIFTS.keys()[R.randi() % 8]
 		G.days.sow = i; f.last = {}; f.recall = {}; f.remember(log); for l: String in f.recall.values(): lines += 1; if rx.search(l) or RegEx.create_from_string("\\b(0|1) metres|\\b(0|1) times").search(l): bad[l] = 1
 	T.ok(bad.is_empty(), "%d lines about 4000 made-up days, none half filled: %s" % [lines, bad.keys().slice(0, 4)]); G.days.sow = 7
-	var deaf := []; for n: String in Friends.MEM: var got := Friends.facts({"kettle": {"wave": 6, "with": ["Juniper", "Bram"]}, "lane": true, "caught": 4.0}, n); if not got.keys().any(func(k: String) -> bool: return Friends.MEM[n].has(k)): deaf.append(n)
+	var deaf := []; for n: String in Friends.MEM: var got := Friends.facts({"kettle": {"wave": 6, "with": ["Juniper", "Bram"]}, "lane": true, "catches": 4.0}, n); if not got.keys().any(func(k: String) -> bool: return Friends.MEM[n].has(k)): deaf.append(n)
 	T.ok(deaf.is_empty(), "six waves, four catches and a walk down the lane, and nothing to say about it: %s" % [deaf])
 	var sum := 0; var most := 0; var once := []; for q: Array in Goods.LIST: if Goods.keeps(q): sum += q[3]; most = maxi(most, q[3])
 	var cap := 0; for k: String in Goods.PAY: if k != "mittens": cap += Goods.PAY[k][0] * mini(Goods.PAY[k][1], 5 if k == "line" else 99)
@@ -311,3 +311,15 @@ func s_stories_morning() -> void:
 	await _all_told(12, "kept"); var f := G.friends; f.eve.s = "want"; f.eve.finish(); G.days.turn(); G.main._morning(); G.main.photo = true; await T.sim(1.5); G.main.state = "x"; var q := G.days.turning.post; G.cam.fov = 44.0; G.cam.global_transform = Transform3D(Basis(), q + Vector3(2.5, 1.45, -2.2)).looking_at(q + Vector3(-0.3, 0.75, 0.6)); await T.frames(3)
 func s_stories_drops() -> void:
 	await _all_told(12, "kept"); var f := G.friends; f.eve.s = "want"; f.eve.finish(); G.days.turn(); G.main._morning(); G.main.photo = true; var b: Node3D = G.days.turning.beds[1].get_child(0); T.at(b.position.x + 0.5, b.position.z - 2.4, PI, -0.35); await T.sim(1.2); G.main.state = "x"; G.cam.fov = 40.0; G.cam.global_transform = Transform3D(Basis(), b.position + Vector3(0.9, 0.55, -1.7)).looking_at(b.position + Vector3(0.0, 0.12, 0.2)); await T.frames(3)
+func s_stories_wake() -> void: # what you see when you wake up on that morning
+	await _all_told(12, "kept"); var f := G.friends; f.eve.s = "want"; f.eve.finish(); G.days.turn(); G.main._morning(); G.main.photo = true; G.dog.position = G.world.at(8, 26); await T.sim(1.5); G.player.cam_yaw += 0.55; await T.sim(0.6)
+func t_stories_real() -> void: # a real match and a real evening at the kettle, from the bell to the log
+	for game in 3:
+		T.fresh(); G.cfg.game = game; G.main.start_fight(); await T.sim(4.5); var fi := G.fight; var us: Array = fi.warm_team.filter(func(k: Kid) -> bool: return k is Npc).map(func(k: Kid) -> String: return k.kname)
+		if game < 2: fi.wins = [2, 1]
+		else: fi.waves.n = 5
+		G.days.about("caught", "You"); fi._finish(); await T.sim(0.2); var mine := G.days.mine(); fi.leave(); G.days.turn(); var log: Dictionary = G.days.book[-1].log; var ok: bool = not log.has("who") and log.get("one", "") == "0"
+		for n: String in Friends.STORY:
+			var f := Friends.facts(log, n); var with: bool = n in us; var key: String = "" if game == 2 else ("won" + ("" if with == (n in ["Juniper", "Bram"]) else "2")); ok = ok and f.has("caught") and (f.has("waves" if with else "waves2") if game == 2 else f.has(key) or not n in mine.side.against + mine.side.with)
+		T.ok(ok, "real fight, game %d with %s: the log knows who stood where (%s)" % [game, us, mine.get("side", mine.get("kettle"))])
+	G.cfg.game = 0; T.fresh()
