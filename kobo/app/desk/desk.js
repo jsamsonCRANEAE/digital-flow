@@ -8,12 +8,12 @@ const el = (t, a = {}, ...k) => { const e = document.createElement(t); Object.as
 const day = t => new Date(t).toLocaleDateString('en', {day: 'numeric', month: 'long', ...(new Date(t).getFullYear() !== new Date().getFullYear() ? {year: 'numeric'} : {})}), span = m => m < 1 ? 'just begun' : m < 60 ? `${Math.round(m)} min at the bench` : `${Math.floor(m / 60)} h ${Math.round(m % 60)} min at the bench`;
 const trouble = t => call('trouble', {text: String(t)}).catch(() => {}); addEventListener('error', e => trouble(`${e.message} ${e.filename}:${e.lineno}`)); addEventListener('unhandledrejection', e => trouble(`promise: ${e.reason?.stack || e.reason}`));
 
-let shelf = [], id = null, guitar = null, dirty = 0, timer = 0, writing = null, shot = 0, K = null, failed = false;
+let shelf = [], id = null, guitar = null, dirty = 0, timer = 0, writing = null, shot = 0, snap = 0, K = null, failed = false;
 
 // ---------- keeping ----------
 const title = g => { const n = g.name; return n && g.id?.startsWith(plain(n.ro)) ? {ja: n.ja, ro: n.ro + g.id.slice(plain(n.ro).length), en: n.en} : {ja: '', ro: g.id, en: ''}; };
 function keep(state) { if (!guitar) return; guitar.state = state; dirty++; clearTimeout(timer); timer = setTimeout(flush, 700); }
-async function flush() { clearTimeout(timer); if (writing) await writing; if (!dirty || !guitar?.state) return; const n = dirty, now = Date.now(), k = K?.stage(); if (K) { guitar.stage = k; guitar.wood = K.wood(); if (now - shot > 15000) { shot = now; try { guitar.photo = K.photo(480, 300); } catch { /* the photo can wait */ } } } guitar.touched = now;
+async function flush() { clearTimeout(timer); if (writing) await writing; if (!dirty || !guitar?.state) return; const n = dirty, now = Date.now(), k = K?.stage(); if (K) { guitar.stage = k; guitar.wood = K.wood(); if (now - shot > 15000) { shot = now; const t = performance.now(); try { guitar.photo = K.photo(480, 300); } catch { /* the photo can wait */ } snap = performance.now() - t; } } guitar.touched = now;
   writing = call('shelf_put', {id, guitar}).then(() => { dirty -= n; if (failed) { failed = false; K?.kit.say(['Saved again.', 'Your guitar is on the shelf.']); } }, e => { trouble('save: ' + e); if (!failed) { failed = true; K?.kit.say(['Your work could not be saved.', `Windows said: ${e} The workshop will keep trying. Check that the disk is not full.`]); } timer = setTimeout(flush, 5000); }).finally(() => writing = null); await writing; }
 async function begin(n) { const [a, b, c] = n, free = await call('shelf_free', {name: plain(b)}); await call('shelf_put', {id: free, guitar: {name: {ja: a, ro: b, en: c}, made: Date.now(), touched: Date.now(), minutes: 0, stage: [1, 'Choose and cut the wood'], wood: 'Sitka spruce', state: {tool: 'rive', acts: []}}}); return free; }
 async function go(to) { door.busy = true; if (to !== id) { await flush(); sessionStorage.open = to; sessionStorage.enter = 1; location.reload(); } else door.lift(); }
@@ -54,7 +54,8 @@ async function settings() { const {range, sheet} = K.kit, is = await call('full'
     el('section', {}, el('h2', {textContent: 'Controller'}), el('p', {textContent: padWords()}), el('p', {}, btn('Buttons, hand speed and shaking', () => K.pad.card()), ' ', btn('Pair a controller in Windows', () => call('bluetooth')))),
     el('section', {}, el('h2', {textContent: 'For the real workshop'}), el('p', {textContent: 'The full-size soundboard drawing, the side template, the parts list with prices, and the written guides.'}), el('p', {}, btn('Open plans and guides', () => call('folder', {which: 'plans'}).catch(e => trouble('plans: ' + e))))),
     el('section', {}, el('h2', {textContent: 'About'}), el('p', {className: 'quietly', textContent: `Kobo Workshop ${VERSION}. No luthier has built from this procedure yet; treat its numbers as a careful starting point. Nothing you do here is sent anywhere. Licences for the fonts and the 3D library are with the plans.`})))); }
-async function leave() { door.busy = true; if (K) dirty++; await Promise.race([flush(), new Promise(r => setTimeout(r, 2000))]); call('leave'); }
+// The work first, without a new photo: drawing one can be slow, and Windows does not wait long for a closing program. Then the photo, if there is time
+async function leave() { const t = performance.now(), late = new Promise(r => setTimeout(r, 2000)); door.busy = true; if (K) dirty++; const s = shot; shot = Infinity; await Promise.race([flush(), late]); if (snap < 300 && performance.now() - t < 700) { shot = 0; dirty++; await Promise.race([flush(), late]); } shot = s; call('leave'); }
 
 // ---------- the controller, as Windows sees it ----------
 const cell = ['empty', 'low', 'half', 'full']; let charge = null, warned = false;
