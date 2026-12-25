@@ -36,9 +36,9 @@ Sections (Intro, Build, Full, Break) are read from the shape. You never have to 
 | Transport bar | The playhead is the play button |
 | A separate editor panel | A band opens in place and the rest of the song stays in view |
 | Coloured clips on a coloured interface | The interface is neutral, so the only colour is the music |
-| Meters and flashing lights | An instrument per sound that plays each note as it passes |
+| Meters and flashing lights | Each hit ripples the metal it is cut from, at that sound's real level, length and pitch |
 
-The motion carries information: which sounds are in, when they hit, and how high each note sits in its band, which is also how soon it disappears when the shape thins. It follows the system's reduced-motion setting and can be switched off.
+The motion carries information: which sounds are in, when they hit, and how loud each one is. It follows the system's reduced-motion setting and can be switched off.
 
 ## Why the arrangement view is the thing to change
 
@@ -107,6 +107,14 @@ What the search did not turn up is a controller that plays the **arrangement**. 
 - Squeezing alone never changes the song. **Keep** writes it in, and one Undo removes the take.
 - Effects are drawn on the shape as its skin: dark shades it, thin bleaches it, space ripples outside the edge, grit makes the edge jagged.
 - The controller rumbles with the kick, and harder when a full squeeze is let go.
+
+## How it looks and moves
+
+One rule decides the look: **material means you can grab it or hear it**. The song is dyed metal, the voices and dial are machined parts, and all else is flat ink.
+
+One rule decides the motion: **edges obey only your hand, and the surface obeys only the sound**. A kick bends the reflections and never the outline, because the outline is the song. The picture waits for the speakers: it is held back by the delay the browser reports, so a hit is seen when it is heard.
+
+The lettering carries the same idea. Skywater is a typeface with one horizon and separate weights above and below it, so the wordmark is also the level meter: melody thickens the top, rhythm the bottom. Typefaces that react to sound are not new: [Type Physics](https://typephysics.type.today/) and the [Goertek typeface](https://daikoku.ndc.co.jp/work/goertek) both do. Two web searches found none split at a horizon this way. That is not proof that none exists.
 
 ## Your own audio
 

@@ -10,7 +10,7 @@ Melody sits above a horizon and rhythm below it. Time runs along the horizon.
 - **Shape**: pull the upper edge for melody, the lower edge for rhythm. While it plays, take hold of a handle on the moving line to perform that edge
 - **Draw, Step, Flip**: sculpt freely, cut two-bar blocks, or make exceptions
 - **Rows**: each sound has its name, level and mute beside its band. Tap a name to open its loop in place, drag it to reorder
-- **Instruments**: each sound has one on the playhead. It plays every note, and you can tap it to play it yourself. Turn the motion off under the tempo button
+- **Voices**: the round piece beside each name plays every note of that sound. Tap it to play it yourself. Turn the motion off under the tempo button
 - **Sections**: tap a name on the horizon to loop, duplicate, delete or reshape it
 - **Controller**: pair an Xbox, PlayStation or similar game controller over Bluetooth and press a button on it
 - **Loops**: drop in audio files, or record from an audio interface
@@ -57,19 +57,29 @@ Browsers do not use ASIO drivers, so monitor through the interface's direct moni
 
     node test/record.test.js 96000           # also 44100, playing and timing; Linux with PulseAudio
 
-Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops instruments font`.
+Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops voices metal font`.
 
-## The instruments
+`record.test.js` checks every sample of a take for breaks. On the virtual machine it was written on, about one take in eight lost a single 21 ms block, in this version and the one before it, so run `playing` several times and compare.
 
-`art/instruments.py` models and animates them in Blender and renders them with Cycles. `art/instruments.blend` is the finished scene: open it in Blender and press Play.
+## How it is drawn
+
+Material means you can grab it or hear it. Everything else is flat ink.
+
+- **The song** is a sheet of dyed metal per sound, cut along the edges you drag, with each note cut through the dye. A shader relights it live from spheres path traced in Blender Cycles (`art/studio.py`). It needs WebGL 2 on a real graphics card; without one the page draws the same song flat.
+- **The voices** are modelled, animated and rendered in Cycles (`art/voices.py`). `art/voices.blend` is the finished set: open it in Blender and press Play.
+- **Motion** follows the sound: its real level, length and pitch. When nothing sounds, nothing moves. Edges move only under your hand.
+- **Recording comes first.** While an input is connected and the song plays, the metal holds one still picture and the voices rest.
+
+Add `#metal` to the address to see the metal without a graphics card, slowly.
 
     pip install bpy==5.3.1 pillow                  # Python 3.13
-    python art/instruments.py render drum          # one, or none named for all of them
-    python art/instruments.py sheet                # pack the frames into instruments.webp
+    python art/studio.py                           # the light, written into index.html
+    python art/voices.py render kick               # one, or none named for all of them
+    python art/voices.py sheet                     # pack the frames into voices.webp
 
 ## The typeface
 
-Skywater was drawn for Swell. Every crossbar and joint sits on one horizon, and the parts of a letter above and below it have separate weights: `MELO` for melody, `RHYT` for rhythm, each 0 to 100. Letters never change width, so names can move with their sound without anything shifting.
+Skywater was drawn for Swell. Every crossbar and joint sits on one horizon, and the parts of a letter above and below it have separate weights: `MELO` for melody, `RHYT` for rhythm, each 0 to 100. Letters never change width, so the wordmark can act as the level meter without anything shifting.
 
     pip install fonttools brotli
     python font/build.py                           # writes the font files and updates index.html
