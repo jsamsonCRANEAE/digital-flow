@@ -26,12 +26,13 @@ def turn(axis, degrees):
 class Rig:
     """The van in the open level, everything at home"""
 
-    def __init__(self):
-        E = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-        self.twin, here = T.load(), {a.get_actor_label(): a for a in E.get_all_level_actors()}
+    def __init__(self, here=None):
+        """here: the actors by name; without it, those of the level that is open in the editor"""
+        self.twin, here = T.load(), here or {a.get_actor_label(): a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()}
         if 'Move van' not in here:
             raise RuntimeError('The level Van is not open, or it has not been built yet. Choose Sienna > Open the van, or run BUILD_TWIN.bat.')
-        self.here, self.garage = here, self.twin['garage']
+        self.here, self.garage, self.bare = here, self.twin['garage'], False                        # bare: the hood lies on the floor, and its light with it
+        self.hood_light = [here[k] for s in self.garage['strips'] if s.get('on') for k in ('Light ' + s['id'], 'Garage ' + s['id']) if k in here]
         P = {p['id']: p for p in self.twin['parts'] if p['set'] == 'van'}
         self.now, self.goal, self.off, self.unit, self.of = dict.fromkeys(SPEED, 0.), dict.fromkeys(SPEED, 0.), {}, {}, {}
         for k, L in G.units(self.twin).items():
@@ -39,7 +40,7 @@ class Rig:
             a = here.get(k if single else f'Move part {k}')
             if a:
                 h = self.twin['hinges'].get(P[k].get('hinge') or '', {}).get('at', (0, 0, 0))
-                self.unit[k] = dict(actor=a, home=[x - y for x, y in zip(L[0][1][:3], h)] if single else [-y for y in h], part=P[k])
+                self.unit[k] = dict(actor=a, home=[x - y for x, y in zip(L[0][1][:3], h)] if single else [-y for y in h], zero=L[0][1] if single else (0, 0, 0, 0, 0, 0, 1), part=P[k])
                 self.of.update({label: k for label, _ in L})
         self.apply()
 
@@ -68,18 +69,20 @@ class Rig:
                 at = self.turned(f['about'], at, f['turn'][:3], w)
                 m['actor'].set_actor_relative_rotation(turn(f['turn'][:3], w), False, True)
             m['actor'].set_actor_relative_location(V([a + b * t for a, b in zip(at, m['part']['apart'])]), False, True)
+        for a in self.hood_light:
+            G.show(a, s['hood'] > .25 and not self.bare)
         out = 170 * min(1., 2.5 * s['apart'])
         for p in g['parts']:
             a = self.here.get('Garage ' + p['id'])
             if a and 'move' in p:
                 a.set_actor_location(unreal.Vector(0, p['move']['side'] * out, g['lift'] * s['lift'] if p['move']['up'] else 0), False, True)
 
-    def step(self, dt):
-        """One picture further. True while something still moves"""
+    def step(self, dt, stay=()):
+        """One picture further. True while something still moves. stay: what must not move now"""
         busy = False
         for k, v in SPEED.items():
             d = self.goal[k] - self.now[k]
-            if d:
+            if d and k not in stay:
                 self.now[k] = self.goal[k] if abs(d) <= v * dt else self.now[k] + math.copysign(v * dt, d)
                 busy = True
         for k, (t, to) in list(self.off.items()):
@@ -122,6 +125,9 @@ def say(title, text):
 def rig():
     """The rig of the open level; built again when another level was opened in between"""
     global RIG
+    if unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).is_in_play_in_editor():
+        say('Sienna', 'You are walking in the garage. Press Esc first; then this works again.')
+        return None
     if RIG is None or RIG.here['Move van'] not in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors():
         RIG = None
         try:

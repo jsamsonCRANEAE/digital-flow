@@ -4,9 +4,11 @@
 
 twin.json carries, for every part, where it goes, how big it must be, and what backs its size. The editor scripts in unreal/SiennaTwin/Content/Python place the parts from it and
 then measure what Unreal really holds against it. Lengths are in Unreal's units and axes: centimetres, X to the rear, Y to the driver side, Z up, zero at the middle of the front axle on the floor."""
-import json, struct, sys
+import json, re, struct, sys
+from collections import Counter
 from pathlib import Path
 import numpy as np
+import sounds
 import surface
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -144,7 +146,29 @@ def in_van(V, E):
     twice = {p['id'] for p in V if p['id'] not in table} & set(home)
     assert not twice, f'would stand in the van twice: {twice}'
     name = {p['id']: p['name'] for p in V}
-    return dict(EngineBench=bench, Van=[row(i, p) for i, p in enumerate(V) if p['id'] not in table] + [row(n + i, p, [join(pose, a) for a in p['at']], f"Engine/{name.get(home[p['id']], p['group'])}", home=home[p['id']]) for i, p in enumerate(E) if p['id'] in home])
+    rows = [row(n + i, p, [join(pose, a) for a in p['at']], f"Engine/{name.get(home[p['id']], p['group'])}", home=home[p['id']]) for i, p in enumerate(E) if p['id'] in home]
+    share(V, V + E, rows)
+    return dict(EngineBench=bench, Van=[row(i, p) for i, p in enumerate(V) if p['id'] not in table] + rows)
+
+
+def middle(p, a):
+    b = np.array(p['box'])
+    return np.array(a[:3]) + turn(a[3:], (b[:3] + b[3:]) / 2)
+
+
+def share(V, parts, rows):
+    """One row holds all six coils, or the bolts of both valve covers. Each single piece belongs to the cylinder or bank it stands at, so that one coil can come off alone"""
+    P = {p['id']: p for p in V}
+    kin = lambda k: [q for q in P if re.fullmatch(re.escape(m[1]) + r'_(r|f|\d)', q)] if (m := re.fullmatch(r'(.+)_(r|f|\d)', k)) else [k]
+
+    def far(k, c):
+        o, b = np.array(P[k]['at'][0][:3]), np.array(P[k]['box'])
+        return round(float(np.linalg.norm(np.maximum(0, np.maximum(b[:3] + o - c, c - b[3:] - o)))), 1), float(np.linalg.norm((b[:3] + b[3:]) / 2 + o - c))
+    for r in rows:
+        L = kin(r['home']) if len(r['at']) > 1 else [r['home']]
+        if len(L) > 1:
+            r['homes'] = [min(L, key=lambda k: far(k, middle(parts[r['part']], a))) for a in r['at']]
+            assert len(set(Counter(r['homes']).values())) == 1, (parts[r['part']]['id'], Counter(r['homes']))      # cylinders and banks are alike
 
 
 ROOM = surface.table('world.js', 'ROOM')
@@ -164,7 +188,7 @@ def turned(a, b):
 LIGHT = dict(       # one table for Unreal and for the ray-traced preview. nits: brightness of the lamp or window itself, in candela per square meter; face: how bright its glass looks to the eye (less, so it is not counted twice)
     lamp=dict(nits=9100, color=(1, .98, .94), face=2500),                                 # 8,000 lumens from 1.75 x 0.16 m: a common shop lamp
     window=dict(nits=4550, color=(.70, .84, 1), face=3000),                               # half a lamp's brightness, as in the page's garage: a bright overcast sky
-    ev=(6.8, 9.5), bias=0.)
+    ev=(7.4, 9.5), bias=0.)
 
 
 def follow():
@@ -179,11 +203,38 @@ def follow():
     return dict(hood_prop=dict(by='hood', about=u(P['hood_prop']), turn=turned(tip, up)), hatch_struts=dict(by='hatch', about=u(a), turn=turned(b0 - a, b1 - a)))
 
 
+def mat_q(R):
+    """The quaternion of a turn given by its axes"""
+    w = np.linalg.eigh(np.array([[R[0, 0] - R[1, 1] - R[2, 2], 0, 0, 0], [R[0, 1] + R[1, 0], R[1, 1] - R[0, 0] - R[2, 2], 0, 0], [R[0, 2] + R[2, 0], R[1, 2] + R[2, 1], R[2, 2] - R[0, 0] - R[1, 1], 0],
+                                 [R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1], R[0, 0] + R[1, 1] + R[2, 2]]]))
+    return [round(float(x), 7) for x in w[1][:, np.argmax(w[0])]]
+
+
+def aimed(d, along):
+    """Axes of a lamp, in the van's frame: x where it shines, z along its length"""
+    x = np.array(d, float) / np.linalg.norm(d)
+    z = np.array(along, float) - np.dot(along, x) * x
+    z /= np.linalg.norm(z)
+    return np.stack([x, np.cross(z, x), z], 1)
+
+
+def strips():
+    """Two kinds of light every good bay has besides its ceiling lamps: a bar hooked under the open hood and LED strips on the posts of the hoist, front and back, shining at the van and under it.
+    [(name, middle, axes, length, width, lumens)], in the van's frame and meters; the bar is given with the hood closed and moves with it"""
+    h = json.loads((WEB / 'parts.json').read_text())['hinges']['hood']
+    a, p, bar = np.radians(h['deg']), np.array(h['p'], float), np.array([-.40, 0, .812])
+    up = lambda v, s: np.array([v[0] * np.cos(a) + s * v[2] * np.sin(a), v[1], -s * v[0] * np.sin(a) + v[2] * np.cos(a)])               # with the hood, and back
+    down = up(np.array([-.32, 0, .70]) - (up(bar - p, 1) + p), -1)                                                                         # open, it shines at the middle of the engine
+    return [('hood_light', bar, aimed(down, (0, 1, 0)), 1.20, .034, 1100)] + [
+        (f'strip_{i + 1}', np.array([1.45 + e * .158, s * 1.528, 1.25]), aimed((e * .8, -s, 0), (0, 0, 1)), 1.10, .05, 2500) for i, (s, e) in enumerate(((1, -1), (1, 1), (-1, -1), (-1, 1)))]
+
+
 def workshop():
     """The garage and the hoist, drawn by garage.py: every wall, bench and box a solid of its own, because Unreal's Lumen lights a room best when its walls are separate. Plus where the lamps
     hang, where the daylight comes in and where to stand; the page uses the same places."""
     import bpy
     import garage
+    from geo import box, place, rbox
     c = bpy.data.collections.new('Workshop')
     bpy.context.scene.collection.children.link(c)
     obs, group, move = [], {}, {}
@@ -194,6 +245,11 @@ def workshop():
     for k, g in garage.lift().items():
         obs.append(garage.mesh_obj('hoist_' + k, g, look, c))
         group[obs[-1].name], move[obs[-1].name] = 'Hoist', dict(side=-1 if k.endswith('_r') else 1, up='carriage' in k)
+    bars = strips()
+    for k, at, R, long, wide, _ in bars:
+        body = place(rbox((-.016, 0, 0), (.032, wide + .012, long + .04), .006), at, R) - place(box((.002, 0, 0), (.012, wide, long)), at, R)
+        obs.append(garage.mesh_obj(k, [('l_dark', body), ('g_lamp', place(box((-.005, 0, 0), (.003, wide, long)), at, R))], look, c))
+        group[k] = 'Garage'
     bpy.ops.object.select_all(action='DESELECT')
     for o in obs:
         o.select_set(True)
@@ -205,7 +261,97 @@ def workshop():
     return dict(files={'garage.glb': len(geo)}, materials={k: v for k, v in M.items() if k in used}, parts=[dict(id=k, group=group[k], **({'move': move[k]} if k in move else {}), **g) for k, g in geo.items()],
                 lamps=dict(at=[u((x, y, garage.H - .74)) for x in (-2.4, .3, 3.0, 5.7) for y in (-2.55, 0, 2.55)], long=175, wide=16),
                 windows=[dict(at=u((x + .95, garage.Y1 - .05, 4)), wide=190, high=130, yaw=90) for x in (-4.4, -1.6, 1.2, 4.0)] + [dict(at=u((garage.X0 + .04, 0, z)), wide=450, high=52, yaw=0) for z in (1.5, 2.1)],
+                strips=[dict(id=k, at=[*u(at + R[:, 0] * .004), *uq(mat_q(R))], long=long * 100, wide=wide * 100, lumens=lm, **({'on': 'hood'} if k == 'hood_light' else {})) for k, at, R, long, wide, lm in bars],
                 lift=175, light=LIGHT, lens=62, follow=follow(), views={k: dict(at=u(a), to=u(b), set=s) for k, (a, b, s) in VIEWS.items()})
+
+
+def script(file):
+    return (ROOT / 'web' / 'js' / file).read_text()
+
+
+def numbers(text):
+    """A list as JavaScript writes it, .5 and all"""
+    return json.loads(re.sub(r'(?<![\d.])\.(?=\d)', '0.', text))
+
+
+def flat(x0, x1, y0, y1):
+    """A rectangle on the floor, from the page's meters to Unreal's axes"""
+    return [round(v * 100, 3) for v in (x0, x1, -y1, -y0)]
+
+
+def fluids():
+    """What has to be drained: which cart, what it says"""
+    t = re.search(r'const FLUID = \{(.*?)\n\};', script('shop.js'), re.S)[1]
+    return {k: [json.loads('"' + x + '"') for x in re.findall(r"'([^']*)'", v)] for k, v in re.findall(r"(\w+): \[(.*?)\]", t)}
+
+
+def walk():
+    """Where a person can stand and how fast they go, as on the page (web/js/move.js)"""
+    s = script('move.js')
+    x0, x1, y0, y1 = numbers(re.search(r'const ROOM = (\[.*?\]);', s)[1])
+    return dict(eye=162, wide=28, solid=[flat(*r) for r in numbers(re.search(r'const SOLID = (\[\[.*?\]\]);', s)[1])], room=flat(x0, x1, y0, y1), posts=[[145, 166], [145, -166]], post=16, van=flat(-.98, 3.98, -.93, .93),
+                under=flat(-1.2, 4.2, -1.05, 1.05), belly=15, slow=175, fast=320, duck=85, start=[-330, 175], face=[20, 0, 90])
+
+
+BOLT = re.compile(r'bolt|nut|screw|stud|clamp|clip|plug|union|jet', re.I)
+
+
+def label(p, row, i):
+    """What the actor is called in the level"""
+    return p['id'] if len(row['at']) == 1 else f"{p['id']}.{i + 1}"
+
+
+FEEL = [*(f'plug_{i}' for i in range(1, 7)), 'bypass_hose', 'fuses', 'stoplight']                      # no eye reaches these when their turn comes: found by tests/reach.py, which also checks this list
+
+
+def shop(V, parts, rows, M):
+    """The mechanic simulator: tools on the wall, jobs, what holds each part and how it comes off, and which modelled bolt belongs to which place where a tool goes. The page's own table, in Unreal's axes."""
+    s = json.loads((WEB / 'service.json').read_text())
+    geo = package(CACHE / 'tools.raw.glb', 'tools.glb')
+
+    def rest(t):                                                                                   # degrees about X, then Y, then Z
+        q = [0, 0, 0, 1]
+        for k, a in enumerate(t['rot']):
+            h = np.radians(a) / 2
+            q = qmul([*(np.sin(h) * (np.arange(3) == k)), np.cos(h)], q)
+        return [round(float(x), 6) for x in (*u(t['home']), *uq(q))]
+    way = lambda v: [round(float(x), 5) for x in np.array(u(v, 1), float)]
+    P = {}
+    for k, v in s['parts'].items():
+        d = np.array(v['d'], float)
+        P[k] = dict(d=way(d / np.linalg.norm(d)), **({'r': round(v['r'] * 100, 3)} if v.get('r') else {}), **({'first': u(v['first'])} if v.get('first') else {}),
+                    **{q: v[q] for q in ('rides', 'self', 'own', 'open', 'bench', 'prep', 'tq', 'note', 'warn') if v.get(q)})
+    have = {}
+    for r in rows:
+        for i, a in enumerate(r['at']):
+            p = parts[r['part']]
+            if 'home' in r and BOLT.search(p['name']):
+                have.setdefault(r.get('homes', [r['home']] * len(r['at']))[i], []).append((label(p, r, i), p['name'], np.array(a[:3]), middle(p, a)))
+    real, used = {}, set()
+    for p in V:                                                                                    # a bolt that is modelled turns itself; only the others get a drawn head
+        n = 0
+        for g in p['fasteners']:
+            d = np.array(g['dir'] or [0, 0, 1], float)
+            d /= np.linalg.norm(d)
+            for c in g['at']:
+                w, best = np.array(p['at'][0][:3]) + c, None
+                for l, name, o, m in have.get(p['id'], []):
+                    e = min(np.linalg.norm((x - w) - (x - w) @ d * d) + max(0, abs((x - w) @ d) - 8) for x in (o, m)) + (.5 if 'stud' in name.lower() else 0) + (.2 if 'washer' in name.lower() else 0)
+                    if l not in used and e < 1.2 and (best is None or e < best[0]):
+                        best = e, l
+                if best:
+                    used.add(best[1])
+                    real.setdefault(p['id'], {})[str(n)] = best[1]
+                n += 1
+    t = s['tables']
+    X, Y = t['size'][0] / 2, t['size'][1] / 2
+    zone = lambda x0, x1, y0, y1, z, table: [round(x, 3) for x in (x0 * 100, x1 * 100, -y1 * 100, -y0 * 100, z * 100)] + [table]
+    zones = [zone(x - X, x + X, y - Y, y + Y, t['size'][2], True) for x, y in t['at']] + [zone(*map(float, z), 0, False) for z in re.findall(r'\{ x0: ([-.\d]+), x1: ([-.\d]+), y0: ([-.\d]+), y1: ([-.\d]+), h: 0 \}', script('shop.js'))]
+    e = s['engine']
+    used = {m for g in geo.values() for m in g['mats']}
+    return dict(files={'tools.glb': len(geo)}, materials={k: v for k, v in M.items() if k in used}, shapes=[dict(id=k, **g) for k, g in geo.items()], tools={k: dict(name=v['name'], use=v['use'], kind=v['kind'], mesh='tool_' + k, home=rest(v)) for k, v in s['tools'].items()},
+                jobs=s['jobs'], engine=dict(needs=e['needs'], free=e['free'], parts=e['parts'], first=u(e['first']), down=e['down'] * 100), fluids=fluids(), zones=zones, real=real, sounds=sounds.write(OUT / 'Sounds'), parts=P,
+                walk=walk(), feel=FEEL)
 
 
 def whole(V):
@@ -218,6 +364,7 @@ def whole(V):
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     V, H, M = van()
+    M['amber']['through'] = [.95, .47, .035]                                                    # clear plastic dyed amber in front of the lamp's mirror. By eye, from the owner's photo
     M['glass']['through'] = [.77, .82, .795]                                                    # US rule FMVSS 205: at least 70 % of the light must pass a windshield and the front side windows. This tint and the 8 % that two faces mirror leave 74 %; the slight green is by eye
     E = engine(Path(sys.argv[1]) if len(sys.argv) > 1 else CACHE)
     used = {m for p in V + E for m in p['mats']}
@@ -225,11 +372,12 @@ if __name__ == '__main__':
     files = {}
     for p in V + E:
         files.setdefault(p['file'], set()).add(p['mesh'])
-    twin = dict(format=2, axes='Unreal: centimetres, X to the rear, Y to the driver side, Z up; zero at the middle of the front axle, on the floor', vehicle=dict(model='2003 Toyota Sienna, 3.0 V6 (1MZ-FE)', whole=whole(V), vin=None, odometer=None),
-                files={f: len(m) for f, m in files.items()}, hinges=H, materials={k: M[k] for k in sorted(used)}, levels=in_van(V, E), garage=workshop(), surface=dict(nodes=surface.nodes(), kinds=surface.kinds(), thin=surface.table('real.js', 'THIN'), room=ROOM), parts=V + E)
+    levels = in_van(V, E)
+    twin = dict(format=3, axes='Unreal: centimetres, X to the rear, Y to the driver side, Z up; zero at the middle of the front axle, on the floor', vehicle=dict(model='2003 Toyota Sienna, 3.0 V6 (1MZ-FE)', whole=whole(V), vin=None, odometer=None),
+                files={f: len(m) for f, m in files.items()}, hinges=H, materials={k: M[k] for k in sorted(used)}, levels=levels, garage=workshop(), shop=shop(V, V + E, levels['Van'], M), surface=dict(nodes=surface.nodes(), kinds=surface.kinds(), thin=surface.table('real.js', 'THIN'), room=ROOM), parts=V + E)
     (OUT / 'twin.json').write_text(json.dumps(twin, ensure_ascii=False, separators=(',', ':')).replace('{"id"', '\n{"id"').replace('{"part"', '\n{"part"'))
     for s, L in (('van', V), ('engine', E)):
         print(f"{s}: {len(L)} parts, {sum(len(p['at']) for p in L)} placed, {sum({p['file'] + p['mesh']: p['tri'] for p in L}.values()):,} triangles, {sum(p['open'] == 0 for p in L)} closed solids, inside out: {[p['id'] for p in L if p['vol'] <= 0][:8]}")
     print('  '.join(f"{w['what']} {w['model']:.0f} mm (published {w['book']})" for w in twin['vehicle']['whole']))
-    for f in sorted(OUT.iterdir()):
+    for f in sorted(f for f in OUT.iterdir() if f.is_file()):
         print(f'{f.stat().st_size / 1e6:7.2f} MB  {f.name}')

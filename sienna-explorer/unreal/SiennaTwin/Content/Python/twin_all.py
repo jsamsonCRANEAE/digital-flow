@@ -5,10 +5,11 @@ import unreal
 import twin_look
 import twin_import
 import twin_math
+import twin_shop
 import twin_garage
 import twin_measure
 
-for m in (twin_math, twin_look, twin_import, twin_garage, twin_measure):        # so a changed script counts without a restart of the editor
+for m in (twin_math, twin_look, twin_shop, twin_import, twin_garage, twin_measure):        # so a changed script counts without a restart of the editor
     importlib.reload(m)
 twin_import.main()
 try:

@@ -217,6 +217,12 @@ if ONLY != 'import':
         return v + q[3] * u + np.cross(q[:3], u)
 
 
+    def bar():
+        """The light under the hood: is the lamp on, is its housing there, and how far is it from the hood?"""
+        lamp, body = here()['Light hood_light'], here()['Garage hood_light']
+        return lamp._v['part']['RectLightComponent']._v['visible'] is not False, body._v['static_mesh_component']._v.get('visible') is not False, U.world(lamp)[0]
+    shut = bar()
+    check('four strips on the posts are on; the light bar of the hood is off while the hood is closed', shut[:2] == (False, False) and all(here()[f'Light strip_{i}']._v['part']['RectLightComponent']._v.get('visible') is not False for i in (1, 2, 3, 4)))
     for what, names in dict(hood=['hood'], hatch=['hatch'], doors=['door_r', 'door_l'], slides=['slide_r', 'slide_l']).items():
         twin_moves.go(what)
         run_clock()
@@ -232,6 +238,8 @@ if ONLY != 'import':
                     want = h['p'] + (np.stack([o[:, 0] * c + o[:, 2] * s_, o[:, 1], -o[:, 0] * s_ + o[:, 2] * c], 1) if h['axis'] == 1 else np.stack([o[:, 0] * c - o[:, 1] * s_, o[:, 0] * s_ + o[:, 1] * c, o[:, 2]], 1))
                 worst, m = max(worst, np.abs(to_van(now(q['id'])) - want).max() * 1000), m + 1
         if what == 'hood':
+            lit = bar()
+            check('with the hood open its light bar is on, up under the hood', lit[:2] == (True, True) and lit[2][2] - shut[2][2] > 40, f'{lit[2][2]:.0f} cm above the floor')
             p, q = U.world(here()['hood_prop'])
             tip = to_van(U_spin(q, (np.array(D['prop'][0]) * [100, -100, 100] - W_['hood_prop']['at'][0][:3])[None])[0] + p)
             d, o = np.array(D['prop'][1]) - to_van(p), tip - to_van(p)
@@ -239,11 +247,11 @@ if ONLY != 'import':
         check(f'{what}: opens as on the page', m and worst < .01, f'{m} parts, largest difference {worst:.5f} mm')
         twin_moves.go(what)
         run_clock()
-        check(f'{what}: closes to where it was', shift() < .001, f'{shift():.6f} mm')
+        check(f'{what}: closes to where it was', shift() < .001 and bar()[:2] == (False, False), f'{shift():.6f} mm')
     twin_moves.go('lift')
     run_clock()
     rise = {k: U.world(a)[0] - start[k][0] for k, a in here().items()}
-    twins = {k for k in here() if not k.startswith(('Garage', 'Move', 'Sun', 'Sky'))}
+    twins = {k for k in here() if not k.startswith(('Garage', 'Move', 'Sun', 'Sky', 'Tool', 'Twin eye', 'Twin headlamp', 'Light strip'))}
     check('the hoist raises the whole van and its arms by 1.75 m, the posts stay', all(np.abs(rise[k] - [0, 0, 175]).max() < 1e-6 for k in twins) and all(abs(rise['Garage ' + p['id']][2] - 175 * p['move']['up']) < 1e-9 for p in g['parts'] if 'move' in p), f'{len(twins)} pieces')
     twin_moves.go('apart')
     run_clock()
@@ -251,7 +259,8 @@ if ONLY != 'import':
     gone = {p['id']: U.world(here()[p['id']])[0] - start[p['id']][0] for p in W_.values() if p['id'] in stand}
     check('taken apart, every part has moved out along its own way', all(np.abs(gone[k] - np.array(W_[k]['apart']) - [0, 0, 175]).max() < 1e-6 for k in gone), f'{len(gone)} parts')
     eng = [(r_, lab) for r_ in t['levels']['Van'] if 'home' in r_ for lab in ([t['parts'][r_['part']]['id']] if len(r_['at']) == 1 else [f"{t['parts'][r_['part']]['id']}.{i + 1}" for i in range(len(r_['at']))])]
-    check('and every engine piece with its assembly', all(np.abs(U.world(here()[lab])[0] - start[lab][0] - np.array(W_[r_['home']]['apart']) - [0, 0, 175]).max() < 1e-6 for r_, lab in eng), f'{len(eng)} pieces')
+    own = {lab: k for k, L in twin_garage.units(t).items() for lab, _ in L}
+    check('and every engine piece with its assembly', all(np.abs(U.world(here()[lab])[0] - start[lab][0] - np.array(W_[own[lab]]['apart']) - [0, 0, 175]).max() < 1e-6 for r_, lab in eng), f'{len(eng)} pieces')
     twin_moves.back()
     run_clock()
     twin_measure.main()
@@ -289,7 +298,7 @@ if ONLY != 'import':
     check('the menu Sienna is made at the start', len(U.WORLD['menu']) > 15 and not [x for x in U.WORLD['log'] if 'could not be made' in x[1]], f"{len(U.WORLD['menu'])} lines")
     U.WORLD['chosen'] = [here()[some['alternator']]]
     for e in U.WORLD['menu']:
-        if 'load_level' not in e._v['code']:
+        if 'load_level' not in e._v['code'] and 'twin_play' not in e._v['code']:                  # walking has its own tests: test_play.py
             exec(e._v['code'], {})
             run_clock(90 if 'pictures' in e._v['code'] else 12)
     twin_moves.back()

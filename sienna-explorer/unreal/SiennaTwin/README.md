@@ -20,6 +20,7 @@ The report holds the measurements, the names of graphics card, processor and Win
 
 It stands at the top of the Unreal editor. To move through the garage, hold the right mouse button and use W A S D.
 
+- **Work:** walk in the garage and repair with your own hands, as you left it or with the van whole again. See the next section
 - **Open and close:** hood, front doors, sliding doors, rear hatch
 - **Hoist:** the van up 1.75 m, or down
 - **Take apart:** the whole van, or the selected part. In the order of the shop: it says what has to come off first
@@ -27,6 +28,32 @@ It stands at the top of the Unreal editor. To move through the garage, hold the 
 - **Age:** as new, ten years, 23 years of hard use: dust, dull paint, rust where it really starts
 - **Know:** what the selected part does and what backs its size; six pictures for the report
 - **Put everything back**, and the engine bench as a level of its own
+
+## Hands-on repair
+
+Choose **Sienna > Walk in the garage**. Aim at a part: the screen says what it is, what holds it and with which tool. Hold the left button, and the tool comes off the wall and undoes one bolt after the other. Let go and it stops; the bolt stays as far out as it was.
+
+| Key | What it does |
+|---|---|
+| W A S D, mouse | walk and look; Shift faster, C crouch |
+| Left button | hold: take off, or put back |
+| Right button | look closer |
+| E | open and close hood, doors and hatch; pick a part up and turn it in the hand; put it down |
+| R / F | hoist up, down |
+| Wheel, Q | choose a tool yourself, or let the right one come by itself |
+| J / K, N | choose a job; do its next step for me |
+| L | headlamp |
+| I, H | what is known about the part; help |
+| 1 to 6 | go to one of the six views |
+| Esc | stop. The parts stay where they lie until next time |
+
+- **The order of the shop holds.** A part behind others does not come off, and the screen names the one in the way. The wrong tool is refused and the right one named. Going back works the same way in reverse.
+- **17 jobs**, from the oil filter to the whole van, are the web page's own.
+- **Bolts:** 315 of the 1,525 fasteners are turned as modeled bolts of the engine, 1,060 have a drawn head, and 150 have none, because a hand or pliers undoes them.
+- **The hoist does not come down on you.** It stops as long as you stand under the van.
+- **By feel:** nine parts, among them the six spark plugs deep in their wells, cannot be seen when their turn comes. Aim close to where they are, as a mechanic feels for them.
+- **Sounds** are computed by `blender/sounds.py`, not recorded.
+- It runs inside the editor's Play mode, in Python, so nothing has to be compiled. A Windows app of its own (step 5 below) will need these rules once more, in Unreal's own language.
 
 ## What it does
 
@@ -36,11 +63,13 @@ It stands at the top of the Unreal editor. To move through the garage, hold the 
 | `Content/Python/twin_import.py` | Imports each part on its own, keeps every triangle, sets positions to 1/1024 cm, gives materials, writes the cards, builds the levels `Van` and `EngineBench` |
 | `Content/Python/twin_garage.py` | The garage of the web page with its hoist, twelve ceiling lamps, daylight and a trace of haze. Hangs the van on its hinges |
 | `Content/Python/twin_moves.py`, `twin_menu.py` | The menu Sienna. Places are worked out from the table each time, so nothing creeps |
+| `Content/Python/twin_shop.py` | The rules of hands-on repair: order, tools, bolts, tables, jobs. Knows nothing of Unreal |
+| `Content/Python/twin_play.py`, `twin_screen.py` | The person in the garage, the keys, and the words on the screen |
 | `Content/Python/twin_look.py` | Builds the materials: red pearl under clear coat, cast and bare metal, plastic, rubber, cloth, glass, and the walls and floor of the garage. The code for grain, dust, wear and rust is the web page's own, translated by `blender/surface.py` |
-| `Preview/*.jpg` | The same six views, ray-traced from this package. The yardstick for the first pictures from Unreal |
+| `Preview/*.jpg` | The same six views and one moment of a repair, ray-traced from this package. The yardstick for the first pictures from Unreal |
 | `Content/Python/twin_measure.py` | Reads the sizes and places back out of Unreal and compares them with the table to 0.05 mm. Recognises a mirrored, turned or wrongly scaled import |
 
-`python3 -B tests/test_unreal.py` checks the package and the scripts without Unreal; with `import` or `moves` it runs one half. `BUILD_TWIN.bat` was tried under Wine, not on Windows.
+`python3 -B tests/test_unreal.py` checks the package and the scripts without Unreal; with `import` or `moves` it runs one half. `tests/test_play.py` plays all 17 jobs through and then walks, works and saves with keys, mouse and rays against the real shapes. `tests/reach.py` asks for every part whether an eye and a hand can get to it. `BUILD_TWIN.bat` was tried under Wine, not on Windows.
 
 ## Paint and light
 
@@ -48,6 +77,8 @@ It stands at the top of the Unreal editor. To move through the garage, hold the 
 - **The materials compile.** `tests/test_look.py` writes each material out as one shader and gives it to Microsoft's own compiler, the one Unreal uses.
 - **The two paint colors** were compared with the owner's photo of the van: same angle, similar evening light. Red against tan is 1.2 to 1 in both. The exact shades need the color code from the label on the van.
 - **Lamps** hang as lumens per area, windows as daylight. Each has one light and one visible face, and the face does not light the room a second time.
+- **Light where the work is.** Four LED strips of 2,500 lumens on the posts of the hoist and a bar of 1,100 lumens under the open hood. They belong to the garage, not to the van. Before them, the engine bay was so dark that the exposure turned the fenders pink.
+- **The headlight** has a stepped mirror behind clear glass and a clear rim round the amber corner, as in the owner's photo. The steps and the ribs of the amber lens are by eye.
 - **Window glass** passes 74 % of the light. The US rule asks for at least [70 %](https://www.nhtsa.gov/interpretations/11-000697trooperkile205) in the windshield and the front side windows.
 - **The preview** (`blender/preview_unreal.py`) runs these scripts in the stand-in, writes down every lamp, material number and camera they set, and ray-traces exactly that in Blender's Cycles. It is a prediction, not a picture from Unreal.
 
@@ -59,7 +90,7 @@ Unreal 5.9 has a built-in server for this, [Unreal MCP](https://dev.epicgames.co
 
 1. Every part arrives, in size and in place. *(next: first run)*
 2. Paint, metal, rubber and light like the real van. *(built and ray-traced as a preview; to be judged against the first pictures)*
-3. Hood, doors, lift, walking, wrench, taking apart. *(prepared as a menu in the editor)*
+3. Hood, doors, lift, walking, wrench, taking apart. *(built: menu and hands-on repair; to be tried in the first run)*
 4. Engine bench with the cards on screen.
 5. A Windows app that starts with a double-click.
 6. The factory, with its own paint shop.

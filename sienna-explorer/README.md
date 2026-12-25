@@ -114,6 +114,8 @@ node kling/capture.js blueprint             # motion clips from the viewer
 node tests/viewer.test.js                   # both need Playwright; add desktop, panels, engine, factory or phone to run one group
 python blender/export_unreal.py             # the package for Unreal, from the finished van and bench
 python3 -B tests/test_unreal.py             # checks that package and its editor scripts without Unreal
+python3 -B tests/test_play.py             # hands-on repair in Unreal: all 17 jobs by the rules, then with keys, mouse and rays; add shop or walk for one half
+python tests/reach.py                      # can every part be seen and reached when its turn comes (Blender's Python)
 python3 -B tests/test_look.py               # are the Unreal materials wired right; with DXC=dxc also Microsoft's shader compiler
 node tests/surface.test.js                  # do page and Unreal compute the same grain, dust and rust (needs DXC)
 python blender/preview_unreal.py scene OUT  # ray-traced preview of the Unreal garage; see the top of the file

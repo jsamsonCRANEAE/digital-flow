@@ -16,6 +16,75 @@ IMPORT = ROOT / 'unreal' / 'SiennaTwin' / 'Import'
 CODE = ['surface', 'paint', 'thin', 'glass', 'clear', 'glow', 'room']
 
 
+FONT = '/usr/share/fonts/opentype/inter/Inter-Medium.otf'
+
+
+def at_work(U, tick, round_, size=(1920, 1080)):
+    """One moment of hands-on repair: the job is the spark plugs, the ratchet is on the bolt of a coil. Including what the screen says"""
+    import twin_moves, twin_play
+    from PIL import ImageFont
+    U.WORLD['measure'] = lambda text, px: ImageFont.truetype(FONT, 100).getlength(text) * px / 100
+    twin_moves.home_now()
+    twin_play.start(fresh=True)
+    tick(6)
+    g, play = U.WORLD['pie'], twin_play.PLAY
+    shop, man = play.shop, play.man
+    g['size'] = size
+    shop.job = next(dict(j) for j in shop.jobs if j['id'] == 'plugs')
+    play.rig.goal['hood'] = 1.
+    tick(60)
+    k = 'coil_2'
+    todo = shop.job_left(shop.job)
+    shop.restore(todo[:todo.index(k)])
+    man.x, man.y, man.eye = -112., -52., 158.
+    man.sit = (False, man.eye)
+    man.face(shop.bolt(shop.fx[k][-1])[0])
+    man.pitch += 1.2
+    play.help = False
+    play.list_left = 0
+    g['hit'] = {'Tab'}
+    tick(2)
+    g['hit'], g['keys'] = {'LeftMouseButton'}, {'LeftMouseButton'}
+    tick(1)
+    g['hit'] = set()
+    for _ in range(400):
+        tick(1)
+        f = next((f for f in shop.fx[k] if 0 < f['u'] < 1), None)
+        if shop.last and f and f['u'] > .45:
+            break
+    play.text_left = 0
+    w = dict(round_([a for a in g['actors'] if not a._v.get('hidden')]), hud=[[*(x if isinstance(x, (str, int, float)) else [x.r, x.g, x.b, x.a] if x is not None and hasattr(x, 'r') else None for x in d)] for d in U.picture()], size=size, lens=man.fov)
+    p, q = U.world(g['eye'])
+    print('at work:', play.target, shop.busy, shop.last, play.status())
+    w['eye'] = [*map(float, p), *map(float, q)]
+    U.end()
+    tick(2)
+    return w
+
+
+def paint_hud(im, v):
+    """What Unreal would write over the picture"""
+    from PIL import Image, ImageDraw, ImageFont
+    k, k0 = 3, im.width / v['size'][0]
+    top = Image.new('RGBA', (im.width * k, im.height * k))
+    s = k * k0
+    color = lambda c: tuple(int(255 * (12.92 * x if x < .0031308 else 1.055 * x ** (1 / 2.4) - .055) + .5) for x in c[:3]) + (int(255 * c[3]),)
+    for kind, *a in v['hud']:
+        one = Image.new('RGBA', top.size)
+        d = ImageDraw.Draw(one)
+        if kind == 'rect':
+            c, x, y, w, h = a
+            d.rectangle([x * s, y * s, (x + w) * s, (y + h) * s], fill=color(c))
+        elif kind == 'line':
+            x0, y0, x1, y1, c, t = a
+            d.line([x0 * s, y0 * s, x1 * s, y1 * s], fill=color(c), width=max(1, round(t * s)))
+        else:
+            text, c, x, y, _, z = a[:6]
+            d.text((x * s, y * s), text, fill=color(c), font=ImageFont.truetype(FONT, max(1, 10 * z * s)))
+        top = Image.alpha_composite(top, one)
+    return Image.alpha_composite(im.convert('RGBA'), top.resize(im.size, Image.LANCZOS)).convert('RGB')
+
+
 def scene(out):
     sys.path[:0] = [str(ROOT / 'tests'), str(ROOT / 'unreal/SiennaTwin/Content/Python')]
     import fake_unreal as U
@@ -30,28 +99,36 @@ def scene(out):
     kind = {id(m): k for (_, k), m in twin_look.BUILT.items()}
     look = lambda i: dict(name=i._path.split('/MI_')[1], look=of[id(i._v['parent'])], kind=kind[id(i._v['parent'])], **{k: (v if isinstance(v, (int, float)) else [v.r, v.g, v.b]) for k, v in i._v.items() if k != 'parent'})
     mats, views = {}, {}
-    for name in twin_moves.rig().garage['views']:
-        at, turn = twin_moves.view(name)
-        for _ in range(900):
+
+    def tick(n):
+        for _ in range(n):
             for f in list(U.WORLD.get('clock', {}).values()):
                 f(1 / 30)
+
+    def round_(actors):
+        """Everything that can be seen, every lamp that is on, and how the camera is set"""
         rows, lamps = [], []
-        for a in U.WORLD['levels'][U.WORLD['level']]:
+        for a in actors:
             p, q = U.world(a)
             c, w = a._v.get('static_mesh_component'), a._v.get('part', {})
-            if c and c._v.get('static_mesh'):
+            if c and c._v.get('static_mesh') and c._v.get('visible') is not False:
                 sm = c._v['static_mesh']
                 M = [look(s._v['material_interface']) for s in sm._v['static_materials']]
                 mats.update({m['name']: m for m in M})
-                rows.append(dict(id=a._v['label'], file=sm._path.split('/')[4], mesh=sm._path.split('/')[-1], at=[*map(float, p), *map(float, q)], mats=[m['name'] for m in M], data=[float(c._v['data'][i]) for i in range(13)], face=c._v.get('cast_shadow') is False))
+                rows.append(dict(id=a._v['label'], file=sm._path.split('/')[4], mesh=sm._path.split('/')[-1], at=[*map(float, p), *map(float, q)], mats=[m['name'] for m in M], data=[float(c._v['data'][i]) if 'data' in c._v else {0: .01, 5: -.01, 10: .01}.get(i, 0.) for i in range(13)], face=c._v.get('cast_shadow') is False))
             for k in ('RectLightComponent', 'DirectionalLightComponent'):
-                if k in w:
+                if k in w and w[k]._v.get('visible') is not False:
                     v = w[k]._v
                     lamps.append(dict(kind=k[:4], at=[*map(float, p), *map(float, q)], power=v['intensity'], color=[v['light_color'].r, v['light_color'].g, v['light_color'].b], wide=v.get('source_width'), high=v.get('source_height')))
             if a._v['label'] == 'Garage camera':
                 s = a._v['settings']._v
                 ev = [s['auto_exposure_min_brightness'], s['auto_exposure_max_brightness'], s['auto_exposure_bias']]
-        views[name] = dict(rows=rows, lamps=lamps, eye=[at.x, at.y, at.z, *U.quat(turn)], ev=ev, lens=twin_moves.rig().garage['lens'])
+        return dict(rows=rows, lamps=lamps, ev=ev)
+    for name in twin_moves.rig().garage['views']:
+        at, turn = twin_moves.view(name)
+        tick(900)
+        views[name] = dict(round_(U.WORLD['levels'][U.WORLD['level']]), eye=[at.x, at.y, at.z, *U.quat(turn)], lens=twin_moves.rig().garage['lens'])
+    views['Hands-on repair'] = at_work(U, tick, round_)
     (out / 'scene.json').write_text(json.dumps(dict(mats=mats, views=views)))
     print(len(mats), 'materials,', {k: (len(v['rows']), len(v['lamps'])) for k, v in views.items()})
 
@@ -327,7 +404,9 @@ def develop(out):
         ev = min(max(want, lo), hi)
         x = aces(a / 2 ** ev * 2 ** bias)
         x = np.where(x < .0031308, 12.92 * x, 1.055 * np.maximum(x, 1e-9) ** (1 / 2.4) - .055)
-        Image.fromarray((x * 255 + .5).astype('u1')).save(f.with_suffix('.png'))
+        im = Image.fromarray((x * 255 + .5).astype('u1'))
+        v = next((v for k, v in V.items() if f.stem == k.replace(' ', '_')), {})
+        (paint_hud(im, v) if v.get('hud') else im).save(f.with_suffix('.png'))
         print(f'{f.stem}: exposure {want:.2f} wanted, {ev:.2f} used; {(x > .995).all(-1).mean() * 100:.1f} % burnt out, {(x.max(-1) < .03).mean() * 100:.1f} % black')
 
 

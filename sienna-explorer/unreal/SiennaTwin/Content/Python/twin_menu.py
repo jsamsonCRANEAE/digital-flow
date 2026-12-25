@@ -1,6 +1,7 @@
 """The menu Sienna, at the top of the editor. init_unreal.py builds it at every start."""
 import unreal
 
+PLAY = [('Walk in the garage: hands-on repair', '', 'Walk, aim, undo every bolt with the right tool. Esc ends it; what lies on the tables stays there for next time'), ('Walk in the garage, van whole again', 'fresh=True', 'The same, with everything put back first')]
 MENU = [('Open and close', [('Hood', "go('hood')", 'Open or close the hood'), ('Front doors', "go('doors')", 'Open or close both front doors'), ('Sliding doors', "go('slides')", 'Open or close both sliding doors'),
                             ('Rear hatch', "go('hatch')", 'Open or close the hatch')]),
         ('Hoist', [('Raise or lower the van', "go('lift')", 'All the way up, 1.75 m, or down')]),
@@ -23,6 +24,9 @@ def entry(menu, section, name, label, tip, code):
 def build():
     menus = unreal.ToolMenus.get()
     menu = menus.extend_menu('LevelEditor.MainMenu').add_sub_menu('Sienna', 'Sienna', 'Sienna', 'Sienna', 'The van: open, raise, take apart, look up')
+    menu.add_section('SiennaWork', 'Work')
+    for i, (label, how, tip) in enumerate(PLAY):
+        entry(menu, 'SiennaWork', f'SiennaWork{i}', label, tip, f'import twin_play; twin_play.start({how})')
     for i, (title, rows) in enumerate(MENU):
         menu.add_section(f'Sienna{i}', title)
         for j, (label, code, tip) in enumerate(rows):

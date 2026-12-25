@@ -43,7 +43,11 @@ def params(cls, name):
     return next(NAMES[c]['methods'][name] for c in line(cls) if name in NAMES[c]['methods'])
 
 
+CLOSED = ('EditorAssetLibrary', 'EditorActorSubsystem', 'StaticMeshEditorSubsystem', 'MaterialEditingLibrary')            # Unreal answers these with nothing while Play runs
+
+
 def call(cls, name, me):
+    assert not (WORLD.get('pie') and cls in CLOSED), f'{cls}.{name} is closed while Play runs'
     do = next((DO[c, name] for c in line(cls) if (c, name) in DO), None)
     P = [p for p in params(cls, name) if p not in ('self', 'cls') and not p.startswith('self)')]
 
@@ -56,6 +60,9 @@ def call(cls, name, me):
 
 
 class Meta(type):
+    def __instancecheck__(cls, x):
+        return isinstance(type(x), Meta) and (cls.__name__ == 'Thing' or cls.__name__ in line(type(x).__name__))
+
     def __getattr__(cls, name):
         n = cls.__name__
         if known(n, name, 'values'):
@@ -161,6 +168,7 @@ def imported(me, folder, source, p):
             s = CLASS['StaticMaterial']()
             s._v['material_slot_name'] = j['materials'][q['material']]['name']
             slots.append(s)
+        WORLD.setdefault('shape', {})[f"{folder}/StaticMeshes/{m['name']}"] = source._v['file'], m['name']
         meshes.append((m['name'], np.min(lo, 0), np.max(hi, 0), tri, slots))
     if WORLD['melt'] == 'always' or WORLD['melt'] == 'unless told' and not apart:
         meshes = [(source._v['file'].split('/')[-1][:-4], np.min([m[1] for m in meshes], 0), np.max([m[2] for m in meshes], 0), sum(m[3] for m in meshes), meshes[0][4])]
@@ -186,21 +194,32 @@ def spawn(me, what, where, turn=None, transient=False):
 
 
 def spin(q, v):
+    if getattr(v, 'ndim', 2) == 1:                                    # one point: plain numbers are many times faster than np.cross
+        (a, b, c, w), (x, y, z) = q.tolist(), v.tolist()
+        i, j, k = 2 * (b * z - c * y), 2 * (c * x - a * z), 2 * (a * y - b * x)
+        return np.array([x + w * i + b * k - c * j, y + w * j + c * i - a * k, z + w * k + a * j - b * i])
     u = 2 * np.cross(q[:3], v)
     return v + q[3] * u + np.cross(q[:3], u)
 
 
 def mul(a, b):
-    return np.array([*(a[3] * b[:3] + b[3] * a[:3] + np.cross(a[:3], b[:3])), a[3] * b[3] - a[:3] @ b[:3]])
+    (a, b, c, w), (x, y, z, v) = a.tolist(), b.tolist()
+    return np.array([w * x + v * a + b * z - c * y, w * y + v * b + c * x - a * z, w * z + v * c + a * y - b * x, w * v - a * x - b * y - c * z])
+
+
+NOWHERE = np.zeros(3), np.array([0, 0, 0, 1.])
 
 
 def world(a):
     """Place and turn of an actor in the level; what hangs on another one is carried along"""
     if a is None:
-        return np.zeros(3), np.array([0, 0, 0, 1.])
-    assert a in WORLD['levels'][WORLD['level']], 'this actor is gone'
-    p, q = world(a._v['up'])
-    return p + spin(q, a._v['p']), mul(q, a._v['q'])
+        return NOWHERE
+    v = a._v
+    assert not v.get('gone'), 'this actor is gone'
+    up, kept = world(v['up']), v.get('kept')
+    if not kept or kept[0] is not v['p'] or kept[1] is not v['q'] or kept[2] is not up:      # worked out again only when it, or what it hangs on, has moved
+        kept = v['kept'] = v['p'], v['q'], up, (up[0] + spin(up[1], v['p']), mul(up[1], v['q']))
+    return kept[3]
 
 
 def where(a):
@@ -212,6 +231,7 @@ def where(a):
 
 def settle(a, p=None, q=None):
     """Give an actor a place or a turn in the level"""
+    WORLD['moves'] = WORLD.get('moves', 0) + 1
     P, Q = world(a._v['up'])
     back = Q * [-1, -1, -1, 1]
     if p is not None:
@@ -230,8 +250,15 @@ def hang(a, parent, socket, *rules):
     return True
 
 
+HAS = dict(RectLight='RectLightComponent', DirectionalLight='DirectionalLightComponent', SkyLight='SkyLightComponent', ExponentialHeightFog='ExponentialHeightFogComponent', SpotLight='SpotLightComponent', CameraActor='CameraComponent')
+
+
 def part(a, cls):
-    return a._v.setdefault('part', {}).setdefault(cls.__name__, cls())
+    """The component of that kind, or nothing when the actor has none"""
+    n = type(a).__name__
+    if n == 'StaticMeshActor' and cls.__name__ == 'StaticMeshComponent':
+        return a._v['static_mesh_component']
+    return a._v.setdefault('part', {}).setdefault(cls.__name__, cls()) if HAS.get(n) == cls.__name__ else None
 
 
 def destroy(me, L):
@@ -242,6 +269,8 @@ def destroy(me, L):
             a._v['p'], a._v['q'] = world(a)
             a._v['up'] = None
     here[:] = [a for a in here if id(a) not in gone]
+    for a in L:
+        a._v['gone'] = True
     return True
 
 
@@ -312,6 +341,167 @@ def give(me, i, *v):
     me._v.setdefault('data', {}).update({i + k: x for k, x in enumerate(v)})
 
 
+# ---- Play: a copy of the level that lives until Play ends, a person at keys and mouse, and rays that meet the real triangles
+def begin(me):
+    twin, L = {}, WORLD['levels'][WORLD['level']]
+    for a in L:
+        c = twin[id(a)] = type(a)()
+        c._v.update(a._v)
+        for k in ('static_mesh_component', 'camera_component'):
+            if a._v.get(k) is not None:
+                c._v[k] = q = type(a._v[k])()
+                q._v.update(a._v[k]._v)
+        c._v.setdefault('hidden', False)
+    for c in twin.values():
+        c._v['up'] = twin.get(id(c._v['up'])) if c._v['up'] is not None else None
+    ball = CLASS['DefaultPawn']()
+    ball._v.update(p=np.zeros(3), q=np.array([0, 0, 0, 1.]), scale=V(1, 1, 1), label='Ball', tags=[], up=None)
+    WORLD['pie'] = dict(actors=[*twin.values(), ball], pc=CLASS['PlayerController'](), ball=ball, wait=3, keys=set(), hit=set(), mouse=(0., 0.), hud=None, sounds=[], world=CLASS['World'](), rays=0, last=None)
+
+
+def end(me=None):
+    for a in WORLD['pie']['actors']:
+        a._v['gone'] = True
+    WORLD['pie'] = None
+
+
+def game(me):
+    g = WORLD.get('pie')
+    if not g:
+        return None
+    g['wait'] -= 1
+    return g['world'] if g['wait'] < 0 else None
+
+
+def triangles(path):
+    file, name = WORLD['shape'][path]
+    keep = MESH.get((file, name))
+    if keep is None:
+        if file not in FILES:
+            FILES[file] = glb(file)
+        j, blob = FILES[file]
+        V_, F, n = [], [], 0
+        for q in next(m for m in j['meshes'] if m['name'] == name)['primitives']:
+            a, i = j['accessors'][q['attributes']['POSITION']], j['accessors'][q['indices']]
+            b, c = j['bufferViews'][a['bufferView']], j['bufferViews'][i['bufferView']]
+            v = np.frombuffer(blob, 'f4', a['count'] * 3, b.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, 3)
+            V_.append(v[:, [0, 2, 1]].astype('f8') * 100)
+            F.append(np.frombuffer(blob, {5125: 'u4', 5123: 'u2'}[i['componentType']], i['count'], c.get('byteOffset', 0) + i.get('byteOffset', 0)).reshape(-1, 3).astype('i8') + n)
+            n += len(v)
+        v, f = np.concatenate(V_), np.concatenate(F)
+        keep = MESH[file, name] = v[f[:, 0]], v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]], v.min(0), v.max(0)
+    return keep
+
+
+FILES, MESH = {}, {}
+
+
+def meet(o, d, far, path):
+    """Where a ray meets a mesh first, both in the mesh's own axes; None when it misses"""
+    a, e, f, lo, hi = triangles(path)
+    with np.errstate(divide='ignore', invalid='ignore'):
+        t = np.sort(np.stack([(lo - .01 - o) / d, (hi + .01 - o) / d]), 0)
+        if np.nanmax(t[0]) > min(np.nanmin(t[1]), far) or np.nanmin(t[1]) < 0:
+            return None
+        p = np.cross(d, f)
+        k = 1 / np.einsum('ij,ij->i', e, p)
+        s = o - a
+        u = np.einsum('ij,ij->i', s, p) * k
+        q = np.cross(s, e)
+        v, t = q @ d * k, np.einsum('ij,ij->i', f, q) * k
+        ok = (u >= -1e-9) & (v >= -1e-9) & (u + v <= 1 + 1e-9) & (t > 1e-6) & (t <= far)
+    return float(t[ok].min()) if ok.any() else None
+
+
+def ray(me, world_, a, b, channel, deep, ignore, draw, *_):
+    """The first actor on the way from a to b. Thought through again only when the eye or a key moved: that is all the tests need"""
+    assert deep is True and channel == 'TraceTypeQuery.TRACE_TYPE_QUERY1'
+    g = WORLD['pie']
+    a, b = (np.array([v.x, v.y, v.z]) for v in (a, b))
+    ask = (*a.round(3), *b.round(3))
+    if g['last'] and g['last'][0] == ask and not g['hit'] and not WORLD.get('always_look'):
+        return g['last'][1]
+    g['rays'] += 1
+    far = np.linalg.norm(b - a)
+    d, best = (b - a) / far, None
+    for x in g['actors']:
+        c = x._v.get('static_mesh_component')
+        m = c._v.get('static_mesh') if c else None
+        if m is None or m._path not in WORLD['shape']:
+            continue
+        p, q = world(x)
+        back = q * [-1, -1, -1, 1]
+        s = x._v['scale']
+        k = np.array([s.x, s.y, s.z])
+        o_, d_ = spin(back, a - p) / k, spin(back, d) / k
+        lo, hi = m._v['lo'], m._v['hi']
+        c_ = (lo + hi) / 2 - o_
+        if c_ @ c_ - (c_ @ d_) ** 2 / (d_ @ d_) > (math.dist(hi, lo) / 2 + .1) ** 2:
+            continue
+        t = meet(o_, d_, best[0] if best else far, m._path)
+        if t is not None:
+            best = t, x
+    h = None
+    if best:
+        h = CLASS['HitResult']()
+        at = V(*(a + d * best[0]))
+        h._v['row'] = (True, False, best[0] / far, best[0], at, at, V(), V(), None, best[1], best[1]._v['static_mesh_component'], 'None', 'None', 0, 0, 0, V(*a), V(*b))
+    g['last'] = ask, h
+    return h
+
+
+def show_hud(me, cls):
+    WORLD['pie']['hud'] = cls()
+
+
+def text_size(me, text, font=None, scale=1., *_):
+    return (WORLD['measure'](text, 10 * scale) if 'measure' in WORLD else len(text) * 5.2 * scale), 12. * scale
+
+
+def onto(me, v, clamp=False):
+    """A point of the world on the screen, by the camera the person looks through"""
+    g = WORLD['pie']
+    p, q = world(g['eye'])
+    x, y, z = spin(q * [-1, -1, -1, 1], np.array([v.x, v.y, v.z]) - p)
+    w, h = g.get('size', (1920, 1080))
+    f = w / 2 / math.tan(math.radians(g['eye']._v['camera_component']._v['field_of_view'] / 2))
+    return V(w / 2 + y / x * f, h / 2 - z / x * f, 1) if x > 1 else V()
+
+
+def drawn(kind):
+    return lambda me, *a: WORLD['pie'].setdefault('drawn', []).append((kind, *a))
+
+
+def picture():
+    """Unreal draws the screen"""
+    g = WORLD['pie']
+    g['drawn'] = []
+    if g['hud']:
+        g['hud'].receive_draw_hud(*g.get('size', (1920, 1080)))
+    return g['drawn']
+
+
+def uclass(*a, **k):
+    def f(c):
+        NAMES[c.__name__] = dict(base=c.__mro__[1].__name__, methods={}, props=[], values=[])
+        return c
+    return f
+
+
+def ufunction(*a, **k):
+    def f(g):
+        assert not k.get('override') or any(g.__name__ in d['methods'] for d in NAMES.values() if d and 'methods' in d), f'{g.__name__} overrides nothing'
+        return g
+    return f
+
+
+def sounds(me, tasks):
+    for t in tasks:
+        assert Path(t._v['filename']).exists(), t._v['filename']
+        add(f"{t._v['destination_path']}/{t._v['destination_name']}", CLASS['SoundWave']())
+
+
+K = lambda k: k._v['key_name']
 MAKE = {
     'Vector': lambda x=0.0, y=0.0, z=0.0: dict(x=float(x), y=float(y), z=float(z)),
     'Quat': lambda x=0.0, y=0.0, z=0.0, w=0.0: dict(x=x, y=y, z=z, w=w),
@@ -361,6 +551,15 @@ DO = {
     ('AutomationLibrary', 'take_high_res_screenshot'): lambda me, x, y, file, *_: WORLD.setdefault('shots', []).append(file),
     ('Actor', 'set_actor_label'): lambda me, s, dirty=True: me._v.update(label=s), ('Actor', 'get_actor_label'): lambda me, make=True: me._v['label'],
     ('Actor', 'set_actor_scale3d'): lambda me, s: me._v.update(scale=s), ('Actor', 'get_actor_transform'): where, ('Actor', 'get_component_by_class'): part,
+    ('LevelEditorSubsystem', 'editor_request_begin_play'): begin, ('LevelEditorSubsystem', 'is_in_play_in_editor'): lambda me: bool(WORLD.get('pie')), ('UnrealEditorSubsystem', 'get_game_world'): game, ('AssetTools', 'import_asset_tasks'): sounds,
+    ('GameplayStatics', 'get_player_controller'): lambda me, w, i: WORLD['pie']['pc'], ('GameplayStatics', 'get_all_actors_of_class'): lambda me, w, c: [a for a in WORLD['pie']['actors'] if isinstance(a, c)],
+    ('GameplayStatics', 'play_sound2d'): lambda me, w, s, *_: WORLD['pie']['sounds'].append(s._path.split('/')[-1]), ('Controller', 'get_controlled_pawn'): lambda me: WORLD['pie']['ball'],
+    ('PlayerController', 'set_view_target_with_blend'): lambda me, a, *_: WORLD['pie'].update(eye=a), ('PlayerController', 'client_set_hud'): show_hud,
+    ('PlayerController', 'is_input_key_down'): lambda me, k: K(k) in WORLD['pie']['keys'], ('PlayerController', 'was_input_key_just_pressed'): lambda me, k: K(k) in WORLD['pie']['hit'],
+    ('PlayerController', 'get_input_mouse_delta'): lambda me: WORLD['pie']['mouse'], ('SystemLibrary', 'line_trace_single'): ray, ('StructBase', 'to_tuple'): lambda me: me._v['row'],
+    ('SceneComponent', 'set_visibility'): lambda me, on, *_: me._v.update(visible=on), ('CameraComponent', 'set_field_of_view'): lambda me, x: me._v.update(field_of_view=x),
+    ('Actor', 'set_actor_hidden_in_game'): lambda me, on: me._v.update(hidden=on), ('HUD', 'get_text_size'): text_size, ('HUD', 'project'): onto, ('HUD', 'draw_text'): drawn('text'), ('HUD', 'draw_rect'): drawn('rect'),
+    ('HUD', 'draw_line'): drawn('line'),
     ('Quat', 'rotator'): rotator, ('Transform', 'transform_location'): carry,
 }
 
@@ -369,6 +568,7 @@ def module():
     m = types.ModuleType('unreal')
     m.__dict__.update(CLASS)
     m.get_editor_subsystem = lambda c: c()
+    m.uclass, m.ufunction = uclass, ufunction
     m.register_slate_post_tick_callback = lambda f: (WORLD.setdefault('clock', {}).__setitem__(id(f), f), id(f))[1]
     m.unregister_slate_post_tick_callback = lambda h: WORLD['clock'].pop(h)
     for k in ('log', 'log_warning', 'log_error'):

@@ -337,9 +337,18 @@ amb = ext([(-.630, .87), (-.655, .815), (-.765, .665), (-.80, .60), (-.30, .60),
 bowl = lambda y, z, x, r: rev([(r * .25, .0), (r * .62, .018), (r * .9, .05), (r, .085), (r * 1.06, .085), (r * .95, .045), (r * .66, .010), (r * .3, -.012), (0, -.012), (0, 0)], (x, y, z), (-1, .16, 0), 36)
 housing = (band(.055, .064) ^ hl) + (band(.004, .060) ^ (hl - (hl ^ hl.translate([0, .004, .004]) ^ hl.translate([0, -.004, -.004]))))
 HX = skin.front_x(.640, .738)                                    # the lens face, straight ahead of the bulb
-LR('headlight', 'Headlight', 'Glass & lights', [(band(.0005, .004) ^ hl, 'lens'), (housing ^ level(.004), 'reflector'), (bowl(.640, .738, HX + .050, .060) ^ level(.007) ^ hl, 'chrome'),
-   (ball((HX + .034, .637, .738), .012, 16) + cyl((HX + .034, .637, .738), (HX + .056, .640, .738), .008, n=20), 'bulb'), (band(.007, .013) ^ hl ^ amb, 'amber'), (band(.005, .050) ^ hl ^ (amb - amb.translate([.006, 0, 0])), 'reflector')],
-   src='pho', ex=(-1.5, .30, .25), fn='Clear headlamp and amber turn signal behind one lens.', note='Outline and amber split traced from the owner’s reference photo.')
+shift = lambda m, d: U([m]) ^ m.translate([0, d, 0]) ^ m.translate([0, -d, 0]) ^ m.translate([0, 0, d]) ^ m.translate([0, 0, -d])           # the same outline, d further in
+hl6, amb6 = shift(hl, .006), amb.translate([.007, 0, 0]) ^ box((.0, .5, .7), (1.30, 1.4, .9))
+beam_ = cyl((HX - .20, .672, .738), (HX + .20, .608, .738), .0635, n=40)                                                  # the round low beam bowl stands in front of the wide reflector
+strips = lambda w, k: U([place(box((0, 0, .7), (.9, w / 2, .9)), (HX, .60 + i * w, 0), rot('z', 0)) for i in range(-24, 25)] if k == 'y' else [box((HX + i * w, .5, .7), (w / 2, 1.4, .9)) for i in range(-6, 40)])
+wall_ = hl - amb - beam_                                                                                                    # stepped mirror behind the clear glass
+mirror_ = (band(.030, .036) ^ wall_ ^ strips(.024, 'y')) + (band(.033, .039) ^ (wall_ - strips(.024, 'y')))
+back_ = band(.034, .038) ^ hl ^ amb6
+ribs = band(.0098, .0122) ^ hl6 ^ amb6 ^ strips(.0070, 'x')
+LR('headlight', 'Headlight', 'Glass & lights', [(band(.0005, .004) ^ hl, 'lens'), (housing ^ level(.004), 'reflector'), (U((bowl(.640, .738, HX + .050, .060) ^ level(.007) ^ hl), mirror_ ^ level(.005), back_ ^ level(.005)), 'chrome'),
+   (U(ball((HX + .034, .637, .738), .012, 16) + cyl((HX + .034, .637, .738), (HX + .056, .640, .738), .008, n=20)), 'bulb'), (U(band(.0080, .0102) ^ hl6 ^ amb6, ribs), 'amber'),
+   (band(.005, .034) ^ hl ^ (amb - amb.translate([.006, 0, 0])), 'chrome')],
+   src='pho', ex=(-1.5, .30, .25), fn='Clear headlamp and amber turn signal behind one lens.', note='Outline, amber split and the clear rim round the amber are traced from the owner’s reference photo. Steps of the mirror and ribs of the amber lens are by eye.')
 fogz = frontv(FOG, *FX, .015)
 FOG_Y, FOG_Z = .672, .361
 fx = skin.front_x(FOG_Y, FOG_Z, .023)

@@ -1,9 +1,11 @@
 """Put the van into the garage of the web page: walls, benches, the hoist, the twelve ceiling lamps, daylight through the windows, a trace of haze. Then hang the van on its hinges, so that
-twin_moves.py can open, raise and take it apart. Runs after twin_import.py; safe to run again. Nothing here changes a part of the van: twin_measure.py measures it afterwards, in this level."""
+twin_moves.py can open, raise and take it apart, and lay out the tools for twin_play.py. Runs after twin_import.py; safe to run again. Nothing here changes a part of the van: twin_measure.py measures it afterwards, in this level."""
 import math
+import os
 import unreal
 import twin_import as T
 import twin_look
+import twin_shop
 
 
 def tag(a, label, folder):
@@ -20,22 +22,22 @@ def clean(E):
         E.destroy_actors(old)
 
 
-def walls(E, g, surface):
-    """The shapes of the garage. The hoist can move, the rest stands still."""
-    clear, lost = set(), []
-    for file in g['files']:
+def shapes(files, parts, materials, surface):
+    """The meshes of one table, imported if need be and dressed: ({mesh: asset}, [what did not arrive])"""
+    out = {}
+    for file in files:
         got = T.meshes(file)
-        if any(not T.find(got, p['mesh'], file) for p in g['parts']):
+        if any(not T.find(got, p['mesh'], file) for p in parts):
             for way in (T.separate(), None):
                 T.bring(file, way)
                 got = T.meshes(file)
-                if all(T.find(got, p['mesh'], file) for p in g['parts']):
+                if all(T.find(got, p['mesh'], file) for p in parts):
                     break
-        mats = twin_look.materials(g['materials'], surface)
-        here = [p for p in g['parts'] if T.find(got, p['mesh'], file)]
-        lost = [p['id'] for p in g['parts'] if p not in here]
-        for p in here:
+        mats = twin_look.materials(materials, surface)
+        for p in parts:
             sm = T.find(got, p['mesh'], file)
+            if not sm:
+                continue
             names = [str(q.get_editor_property('material_slot_name')).lower() for q in sm.get_editor_property('static_materials')]
             for i, n in enumerate(names):
                 k = next((m for m in p['mats'] if m.lower() == n), p['mats'][i] if len(names) == len(p['mats']) else None)
@@ -43,12 +45,76 @@ def walls(E, g, surface):
                     sm.set_material(i, mats[k])
             T.exact(sm, False)
             T.LIB.save_loaded_asset(sm)
-            a = tag(E.spawn_actor_from_object(sm, unreal.Vector(0, 0, 0)), 'Garage ' + p['id'], p['group'])
-            a.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE if 'move' in p else unreal.ComponentMobility.STATIC)
+            out[p['mesh']] = sm
+    return out, [p['id'] for p in parts if p['mesh'] not in out]
+
+
+def stand(E, sm, label, folder, at=(0, 0, 0), q=None, wide=1., move=True):
+    a = tag(E.spawn_actor_from_object(sm, unreal.Vector(*at), unreal.Quat(*q).rotator() if q else unreal.Rotator()), label, folder)
+    if wide != 1:
+        a.set_actor_scale3d(unreal.Vector(wide, wide, wide))
+    a.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE if move else unreal.ComponentMobility.STATIC)
+    return a
+
+
+def walls(E, g, surface):
+    """The shapes of the garage. The hoist can move, the rest stands still."""
+    have, lost = shapes(g['files'], g['parts'], g['materials'], surface)
+    for p in g['parts']:
+        if p['mesh'] in have:
+            a = stand(E, have[p['mesh']], 'Garage ' + p['id'], p['group'], move='move' in p or p['id'] == 'hood_light')
             twin_look.rest(a)
             if any('glow' in g['materials'][m] for m in p['mats']):                          # the bright face of a lamp or window is only for the eye: the light itself comes from a real light in front of it, and must not count twice
                 T.put(a.static_mesh_component, cast_shadow=False, affect_dynamic_indirect_lighting=False, affect_distance_field_lighting=False)
     return lost
+
+
+def sounds(names):
+    """The workshop sounds, once: a second import of a sound that is there asks questions"""
+    need = [k for k in names if not T.LIB.does_asset_exist(f'{T.ROOT}/Sounds/{k}')]
+    if need:
+        T.TOOLS.import_asset_tasks([T.put(unreal.AssetImportTask(), filename=os.path.join(T.HOME, 'Import', 'Sounds', k + '.wav'), destination_path=f'{T.ROOT}/Sounds', destination_name=k, automated=True, replace_existing=True, save=True)
+                                    for k in need])
+    return len([k for k in names if T.LIB.does_asset_exist(f'{T.ROOT}/Sounds/{k}')])
+
+
+def tools(E, twin):
+    """What hands-on repair needs: the tools on the wall, two tables, every bolt head that is not a modelled bolt already, and the camera of the person walking. The heads hang on their part and stay
+    invisible until twin_play.py starts, so the van looks the same as before."""
+    s, here = twin['shop'], {a.get_actor_label(): a for a in E.get_all_level_actors()}
+    have, lost = shapes(s['files'], s['shapes'], s['materials'], twin['surface'])
+    get = have.get
+    if get('tables'):
+        stand(E, get('tables'), 'Garage tables', 'Shop')
+    for k, t in s['tools'].items():
+        if get(t['mesh']):
+            stand(E, get(t['mesh']), 'Tool ' + k, 'Shop/Tools', t['home'][:3], t['home'][3:])
+    hidden = []
+    if get('socket'):
+        hidden.append(stand(E, get('socket'), 'Tool socket', 'Shop/Tools'))
+    n = 0
+    for p in twin['parts']:
+        i, to = 0, here.get(f"Move part {p['id']}") or here.get(p['id']) if p['set'] == 'van' else None
+        for b in p['fasteners'] if to else []:
+            sm = get('fx_' + b['kind']) if b.get('kind') else None
+            for c in b['at']:
+                if sm and str(i) not in s['real'].get(p['id'], {}):
+                    a = stand(E, sm, f"Bolt {p['id']}.{i}", 'Shop/Bolts', twin_shop.add(p['at'][0][:3], c), twin_shop.upright(twin_shop.unit(b['dir'])), twin_shop.wide(b))
+                    hang(a, to)
+                    hidden.append(a)
+                    n += 1
+                i += 1
+    for a in hidden:
+        T.put(a.static_mesh_component, visible=False)
+    eye = tag(E.spawn_actor_from_class(unreal.CameraActor, unreal.Vector(0, 0, 162)), 'Twin eye', 'Shop')
+    eye.camera_component.set_mobility(unreal.ComponentMobility.MOVABLE)
+    T.put(eye.camera_component, field_of_view=75., constrain_aspect_ratio=False)
+    lamp = tag(E.spawn_actor_from_class(unreal.SpotLight, unreal.Vector(0, 0, 170)), 'Twin headlamp', 'Shop')                    # a mechanic's headlamp: 300 lumens, off until the key L
+    c = lamp.get_component_by_class(unreal.SpotLightComponent)
+    c.set_mobility(unreal.ComponentMobility.MOVABLE)
+    T.put(c, intensity_units=unreal.LightUnits.LUMENS, intensity=300., inner_cone_angle=9., outer_cone_angle=30., attenuation_radius=700., use_temperature=False, visible=False)
+    c.set_light_color(unreal.LinearColor(1, .96, .90, 1), True)
+    return len([k for k, t in s['tools'].items() if get(t['mesh'])]), n, lost
 
 
 def rect(E, label, at, turn, wide, high, light):
@@ -79,6 +145,9 @@ def lights(E, g):
         rect(E, f'Garage lamp {i + 1}', at, unreal.Rotator(roll=0, pitch=-90, yaw=0), g['lamps']['wide'], g['lamps']['long'], look['lamp'])
     for i, w in enumerate(g['windows']):
         rect(E, f'Garage window {i + 1}', w['at'], unreal.Rotator(roll=0, pitch=0, yaw=w['yaw']), w['wide'], w['high'], look['window'])
+    for s in g['strips']:                                                                                        # the bar under the hood and the strips on the hoist's posts, in their housings
+        k = dict(look['lamp'], nits=s['lumens'] / (math.pi * s['wide'] * s['long'] / 1e4))
+        rect(E, 'Light ' + s['id'], s['at'][:3], unreal.Quat(*s['at'][3:]).rotator(), s['wide'], s['long'], k)
     if look.get('sun'):
         a = tag(E.spawn_actor_from_class(unreal.DirectionalLight, unreal.Vector(0, 0, 600), unreal.Rotator(roll=0, pitch=look['sun']['pitch'], yaw=look['sun']['yaw'])), 'Garage sun', 'Light')
         c = a.get_component_by_class(unreal.DirectionalLightComponent)
@@ -99,6 +168,13 @@ def pivot(E, label, at, parent=None):
     return a
 
 
+def show(a, on):
+    """Light or shape on or off, in the editor as in the game"""
+    c = a.get_component_by_class(unreal.RectLightComponent) or a.get_component_by_class(unreal.StaticMeshComponent)
+    if c:
+        c.set_visibility(on)
+
+
 def hang(a, parent):
     k = unreal.AttachmentRule.KEEP_WORLD
     a.attach_to_actor(parent, '', k, k, k, False)
@@ -109,8 +185,9 @@ def units(twin):
     out = {}
     for row in twin['levels']['Van']:
         p = twin['parts'][row['part']]
-        L = [p['id']] if len(row['at']) == 1 else [f"{p['id']}.{i + 1}" for i in range(len(row['at']))]
-        out.setdefault(row.get('home', p['id']), []).extend(zip(L, row['at']))
+        n = len(row['at'])
+        for i, (k, at) in enumerate(zip(row.get('homes') or [row.get('home', p['id'])] * n, row['at'])):                 # six coils are one row, but each belongs to its own cylinder
+            out.setdefault(k, []).append((p['id'] if n == 1 else f"{p['id']}.{i + 1}", at))
     return out
 
 
@@ -120,6 +197,12 @@ def rig(E, twin):
     P = {p['id']: p for p in twin['parts'] if p['set'] == 'van'}
     van = pivot(E, 'Move van', (0, 0, 0))
     turn = {k: pivot(E, f'Move {k}', h.get('at', (0, 0, 0)), van) for k, h in twin['hinges'].items()}
+    for s in twin['garage']['strips']:
+        if s.get('on'):                                                                                            # goes up with the hood, and is there only while it is open
+            for a in (here.get('Light ' + s['id']), here.get('Garage ' + s['id'])):
+                if a:
+                    hang(a, turn[s['on']])
+                    show(a, False)
     n = 0
     for k, L in units(twin).items():
         single = len(L) == 1 and L[0][0] == k
@@ -145,8 +228,15 @@ def main():
     lost = walls(E, g, twin['surface'])
     lights(E, g)
     n = rig(E, twin)
+    t, b, less = tools(E, twin)
+    lost += less
+    try:
+        k = sounds(twin['shop']['sounds'])
+    except Exception as e:                                               # a silent garage is still a garage
+        k = 0
+        unreal.log_warning(f'Twin: no sounds: {e}')
     unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level()
-    text = f"GARAGE: {len(g['parts']) - len(lost)} of {len(g['parts'])} shapes, {len(g['lamps']['at'])} lamps, {len(g['windows'])} windows; {n} pieces of the van hang on their hinges." + (f" Missing: {', '.join(lost[:20])}" if lost else '')
+    text = f"GARAGE: {len(g['parts']) - len(lost)} of {len(g['parts'])} shapes, {len(g['lamps']['at'])} lamps, {len(g['windows'])} windows; {n} pieces of the van hang on their hinges; {t} tools on the wall, {b} bolt heads, {k} sounds." + (f" Missing: {', '.join(lost[:20])}" if lost else '')
     unreal.log('Twin: ' + text)
     return text
 
