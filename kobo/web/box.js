@@ -85,7 +85,7 @@ export function boxBench(kit) {
   return {name: 'box', label: 'Box', kanji: '胴', stage: 7, tools: [['dish', '皿', 'Dish'], ['clamp', '締', 'Clamp'], ['knock', '響', 'Tap']],
     hold: {dish: 'Hold {RT} and circle the {LS} to walk the dish round.', clamp: 'Hold {RT} and circle the {LS} to drop clamps round the edge.', knock: 'Knock with {RT}.'},
     ready, slip, tray, back, save, load, redraw, strum, voice, given,
-    enter() { G.visible = true; redraw(); if (!S.st?.pattern && !A.lent) { A.lent = true; setTimeout(() => kit.say(['This is the apprentice\'s braced top.', 'Yours has no braces yet. Brace and carve your own, come back, and you will hear it.']), 60); } }, leave() { G.visible = false; if (dish) dish.visible = false; },
+    enter() { G.visible = true; redraw(); if (!S.st?.pattern && !A.lent) { A.lent = true; setTimeout(() => S.bench === 'box' && kit.say(['This is the apprentice\'s braced top.', 'Yours has no braces yet. Brace and carve your own, come back, and you will hear it.']), 60); } }, leave() { G.visible = false; if (dish) dish.visible = false; },
     closed() { chalk.concat(bead, spools).forEach(o => o.visible = false); if (dish) dish.visible = false; backG.visible = true; backG.position.z = -.086 - trim() + .0026; },
     down(t) { const h = hit(); if (!h || A.done && t !== 'knock') return false; const q = near(h), inside = h.y < .06 && h.y > -.56 && Math.abs(h.x) < .26; if (!inside) return false;
       if (t === 'dish') { snap(); hand = h; last = h; kit.rasp(true, 900, .1); return true; }

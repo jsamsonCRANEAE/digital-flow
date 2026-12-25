@@ -671,7 +671,7 @@
    ],
    "method": [
     {
-     "do": "Draw the outline from the centreline of the neck. Saw 1 mm outside it and finish with chisel, file and scraper.",
+     "do": "Draw the outline from the centreline of the neck. Come in with the saw from the edge of the board, stay 1 mm outside the line, and finish with chisel, file and scraper.",
      "why": "The two brads go away with the waste. Check first that the saw will pass inside them, because steel ruins its teeth.",
      "check": "A flowing line, with no flat spots when you sight along it",
      "b": "E",
