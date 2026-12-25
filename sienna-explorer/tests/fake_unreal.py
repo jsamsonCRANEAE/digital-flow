@@ -175,18 +175,72 @@ def spawn(me, what, where, turn=None, transient=False):
     assert WORLD['level'], 'no level is open'
     n = 'StaticMeshActor' if isinstance(what, CLASS['StaticMesh']) else what.__name__
     a = CLASS[n]()
-    a._v.update(at=where, turn=turn or CLASS['Rotator'](), scale=V(1, 1, 1), label=n, tags=[])
+    a._v.update(p=np.array([where.x, where.y, where.z]), q=np.array(quat(turn or CLASS['Rotator']())), scale=V(1, 1, 1), label=n, tags=[], up=None)
     if n == 'StaticMeshActor':
-        a._v['static_mesh_component'] = CLASS['StaticMeshComponent']()
-        a._v['mesh'] = what
+        a._v['static_mesh_component'] = c = CLASS['StaticMeshComponent']()
+        c._v['static_mesh'] = what if isinstance(what, CLASS['StaticMesh']) else None
     WORLD['levels'][WORLD['level']].append(a)
     return a
 
 
+def spin(q, v):
+    u = 2 * np.cross(q[:3], v)
+    return v + q[3] * u + np.cross(q[:3], u)
+
+
+def mul(a, b):
+    return np.array([*(a[3] * b[:3] + b[3] * a[:3] + np.cross(a[:3], b[:3])), a[3] * b[3] - a[:3] @ b[:3]])
+
+
+def world(a):
+    """Place and turn of an actor in the level; what hangs on another one is carried along"""
+    if a is None:
+        return np.zeros(3), np.array([0, 0, 0, 1.])
+    assert a in WORLD['levels'][WORLD['level']], 'this actor is gone'
+    p, q = world(a._v['up'])
+    return p + spin(q, a._v['p']), mul(q, a._v['q'])
+
+
 def where(a):
     t = CLASS['Transform']()
-    t._v.update(p=np.array([a._v['at'].x, a._v['at'].y, a._v['at'].z]), q=np.array(quat(a._v['turn'])), s=a._v['scale'])
+    p, q = world(a)
+    t._v.update(p=p, q=q, s=a._v['scale'])
     return t
+
+
+def settle(a, p=None, q=None):
+    """Give an actor a place or a turn in the level"""
+    P, Q = world(a._v['up'])
+    back = Q * [-1, -1, -1, 1]
+    if p is not None:
+        a._v['p'] = spin(back, np.array([p.x, p.y, p.z]) - P)
+    if q is not None:
+        a._v['q'] = mul(back, np.array(quat(q)))
+
+
+def hang(a, parent, socket, *rules):
+    assert rules[:3] == ('AttachmentRule.KEEP_WORLD',) * 3
+    p, q = world(a)
+    a._v['up'] = parent
+    P, Q = world(parent)
+    back = Q * [-1, -1, -1, 1]
+    a._v.update(p=spin(back, p - P), q=mul(back, q))
+    return True
+
+
+def part(a, cls):
+    return a._v.setdefault('part', {}).setdefault(cls.__name__, cls())
+
+
+def destroy(me, L):
+    here = WORLD['levels'][WORLD['level']]
+    gone = set(map(id, L))
+    for a in here:
+        if a._v['up'] is not None and id(a._v['up']) in gone and id(a) not in gone:              # Unreal lets go of what hangs on a deleted actor, where it is
+            a._v['p'], a._v['q'] = world(a)
+            a._v['up'] = None
+    here[:] = [a for a in here if id(a) not in gone]
+    return True
 
 
 def level(me, path, *_):
@@ -213,7 +267,7 @@ MAKE = {
     'LinearColor': lambda r=0.0, g=0.0, b=0.0, a=1.0: dict(r=r, g=g, b=b, a=a),
     'SoftObjectPath': lambda path_string='': dict(path=path_string),
     'ScopedSlowTask': lambda amount_of_work, desc='', enabled=True: {},
-    'SkyLight': lambda: dict(part=CLASS['SkyLightComponent']()),
+    'PostProcessVolume': lambda: dict(settings=CLASS['PostProcessSettings']()),
 }
 A = lambda k: WORLD['assets'].get(k.split('.')[0])
 DO = {
@@ -237,9 +291,19 @@ DO = {
     ('LevelEditorSubsystem', 'new_level'): level, ('LevelEditorSubsystem', 'load_level'): level,
     ('EditorActorSubsystem', 'spawn_actor_from_class'): spawn, ('EditorActorSubsystem', 'spawn_actor_from_object'): spawn,
     ('EditorActorSubsystem', 'get_all_level_actors'): lambda me: list(WORLD['levels'][WORLD['level']]),
-    ('EditorActorSubsystem', 'destroy_actors'): lambda me, L: [WORLD['levels'][WORLD['level']].remove(a) for a in L] and True,
+    ('EditorActorSubsystem', 'destroy_actors'): destroy, ('EditorActorSubsystem', 'get_selected_level_actors'): lambda me: WORLD.get('chosen', []),
+    ('Actor', 'attach_to_actor'): hang, ('Actor', 'set_actor_location'): lambda me, v, sweep, teleport: settle(me, p=v), ('Actor', 'set_actor_rotation'): lambda me, r, teleport: settle(me, q=r),
+    ('Actor', 'set_actor_location_and_rotation'): lambda me, v, r, sweep, teleport: settle(me, v, r),
+    ('Actor', 'set_actor_relative_location'): lambda me, v, sweep, teleport: me._v.update(p=np.array([v.x, v.y, v.z])), ('Actor', 'set_actor_relative_rotation'): lambda me, r, sweep, teleport: me._v.update(q=np.array(quat(r))),
+    ('Quat', 'rotate_vector'): lambda me, v: V(*spin(np.array([me._v[k] for k in 'xyzw']), np.array([v.x, v.y, v.z]))),
+    ('EditorDialog', 'show_message'): lambda me, title, text, kind, *_: WORLD.setdefault('said', []).append((title, text)),
+    ('UnrealEditorSubsystem', 'set_level_viewport_camera_info'): lambda me, at, turn: WORLD.update(eye=(at, turn)),
+    ('ToolMenus', 'get'): lambda me: me(), ('ToolMenus', 'extend_menu'): lambda me, name: CLASS['ToolMenu'](), ('ToolMenu', 'add_sub_menu'): lambda me, *a: CLASS['ToolMenu'](),
+    ('ToolMenu', 'add_menu_entry'): lambda me, section, e: WORLD.setdefault('menu', []).append(e), ('ToolMenuEntry', 'set_label'): lambda me, s: me._v.update(label=s),
+    ('ToolMenuEntry', 'set_string_command'): lambda me, kind, custom, code: me._v.update(code=code),
+    ('AutomationLibrary', 'take_high_res_screenshot'): lambda me, x, y, file, *_: WORLD.setdefault('shots', []).append(file),
     ('Actor', 'set_actor_label'): lambda me, s, dirty=True: me._v.update(label=s), ('Actor', 'get_actor_label'): lambda me, make=True: me._v['label'],
-    ('Actor', 'set_actor_scale3d'): lambda me, s: me._v.update(scale=s), ('Actor', 'get_actor_transform'): where, ('Actor', 'get_component_by_class'): lambda me, c: me._v['part'],
+    ('Actor', 'set_actor_scale3d'): lambda me, s: me._v.update(scale=s), ('Actor', 'get_actor_transform'): where, ('Actor', 'get_component_by_class'): part,
     ('Quat', 'rotator'): rotator, ('Transform', 'transform_location'): carry,
 }
 
@@ -248,6 +312,8 @@ def module():
     m = types.ModuleType('unreal')
     m.__dict__.update(CLASS)
     m.get_editor_subsystem = lambda c: c()
+    m.register_slate_post_tick_callback = lambda f: (WORLD.setdefault('clock', {}).__setitem__(id(f), f), id(f))[1]
+    m.unregister_slate_post_tick_callback = lambda h: WORLD['clock'].pop(h)
     for k in ('log', 'log_warning', 'log_error'):
         setattr(m, k, lambda s, k=k: WORLD['log'].append((k, str(s))))
     return m

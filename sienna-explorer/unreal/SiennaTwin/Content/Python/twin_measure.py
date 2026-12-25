@@ -69,9 +69,11 @@ def places(twin, name, out):
     return good
 
 
-def main():
+def main(extra=''):
+    """extra: what the garage has to say; it stands in the report and does not count for the result"""
     twin, out = T.load(), []
     good = [shapes(twin, out), *(places(twin, name, out) for name in twin['levels'])]
+    out += [extra] if extra else []
     out.append('RESULT: ' + ('everything arrived, in size and in place.' if all(good) else 'NOT in order yet, see above.'))
     text = '\n'.join(out)
     d = os.path.join(T.HOME, 'Saved', 'Twin')

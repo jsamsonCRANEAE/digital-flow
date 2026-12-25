@@ -1,10 +1,18 @@
-"""Import, then measure. BUILD_TWIN.bat runs this; in the editor use Tools > Execute Python Script."""
+"""Import, furnish the garage, then measure. BUILD_TWIN.bat runs this; in the editor use Tools > Execute Python Script."""
 import importlib
+import traceback
+import unreal
 import twin_import
 import twin_math
+import twin_garage
 import twin_measure
 
-for m in (twin_math, twin_import, twin_measure):                     # so a changed script counts without a restart of the editor
+for m in (twin_math, twin_import, twin_garage, twin_measure):        # so a changed script counts without a restart of the editor
     importlib.reload(m)
 twin_import.main()
-twin_measure.main()
+try:
+    extra = twin_garage.main()
+except Exception:                                                    # the garage is furniture: if it fails, the van still gets measured, and the report says what went wrong
+    extra = 'GARAGE: did not work.\n' + traceback.format_exc()
+    unreal.log_warning('Twin: ' + extra)
+twin_measure.main(extra)

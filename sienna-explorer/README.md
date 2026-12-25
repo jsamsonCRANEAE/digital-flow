@@ -8,7 +8,7 @@ A 2003 Toyota Sienna you can walk around, open, lift, repair and take apart, bui
 - **Factory** (a sketch, hidden for now: run `./build.sh factory`, then add `#factory` to the address; the full one comes in Unreal): the same van as 6 cm blocks, built on a moving line of eleven stations, in a hall that is modeled in full and lit in Cycles. Glide down the hall, stand at a station or ride with one van.
 - **Ray tracing**: hold still and the picture is traced live on your graphics chip, bounce by bounce. Needs a strong graphics chip.
 - **Blender source** (`blender/`): Python that builds every part, the workshop and the rig, and renders in Cycles.
-- **Unreal project** ([`unreal/SiennaTwin`](unreal/SiennaTwin/README.md)): every part as its own solid for Unreal Engine 5.9, with scripts that import it and measure what arrived. Not yet run in Unreal.
+- **Unreal project** ([`unreal/SiennaTwin`](unreal/SiennaTwin/README.md)): every part as its own solid for Unreal Engine 5.9, with scripts that import it, measure what arrived, furnish the garage and add a menu to open, raise and take apart the van. Not yet run in Unreal.
 - **Films** (`blender/film.py`): a teardown and an assembly, animated in Blender and rendered in Cycles.
 - **Kling shot kit** (`kling/`): matched start and end frames, prompts and a check for unwanted changes.
 

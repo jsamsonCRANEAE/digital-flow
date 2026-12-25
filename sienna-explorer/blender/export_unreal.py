@@ -133,7 +133,7 @@ def in_van(V, E):
     q = [0, np.sin(h), 0, np.cos(h)]
     pose = [*u(C - turn(q, C) + d['move']), *uq(q)]
     home = {b: k for k, L in table.items() for b in L}
-    row = lambda i, p, at=None, where=None: dict(part=i, at=[[round(float(x), 5) for x in a] for a in at or p['at']], group=where or p['group'])
+    row = lambda i, p, at=None, where=None, **k: dict(part=i, at=[[round(float(x), 5) for x in a] for a in at or p['at']], group=where or p['group'], **k)      # home: the part of the van an engine piece moves with
     n = len(V)
     bench = [row(n + i, p) for i, p in enumerate(E) if not p.get('waits')]                   # a workshop part that is only on while another one is off comes with the take-apart steps
     if not table:
@@ -143,7 +143,61 @@ def in_van(V, E):
     twice = {p['id'] for p in V if p['id'] not in table} & set(home)
     assert not twice, f'would stand in the van twice: {twice}'
     name = {p['id']: p['name'] for p in V}
-    return dict(EngineBench=bench, Van=[row(i, p) for i, p in enumerate(V) if p['id'] not in table] + [row(n + i, p, [join(pose, a) for a in p['at']], f"Engine/{name.get(home[p['id']], p['group'])}") for i, p in enumerate(E) if p['id'] in home])
+    return dict(EngineBench=bench, Van=[row(i, p) for i, p in enumerate(V) if p['id'] not in table] + [row(n + i, p, [join(pose, a) for a in p['at']], f"Engine/{name.get(home[p['id']], p['group'])}", home=home[p['id']]) for i, p in enumerate(E) if p['id'] in home])
+
+
+VIEWS = {'Whole van': ((-4.95, -2.75, 1.75), (1.1, 0, .70), {}), 'Front': ((-3.5, -1.9, 1.62), (.2, -.1, .75), {}), 'Engine bay': ((-1.30, .16, 1.72), (-.22, .02, .80), dict(hood=1, lift=0, apart=0)),
+         'Driver seat': ((1.42, -.40, 1.20), (-1.0, -.28, .98), dict(lift=0, apart=0)), 'Under the van': ((-1.0, .42, 1.62), (1.7, -.02, 2.16), dict(lift=1, apart=0)), 'Rear': ((6.1, -1.3, 1.62), (3.2, 0, .85), dict(apart=0))}
+
+
+def turned(a, b):
+    """The shortest turn that brings direction a to direction b, as [axis, degrees], in Unreal's axes"""
+    a, b = (np.array(u(v), float) / np.linalg.norm(v) / 100 for v in (a, b))
+    n = np.cross(a, b)
+    return [*(round(float(x), 6) for x in n / np.linalg.norm(n)), round(float(np.degrees(np.arctan2(np.linalg.norm(n), a @ b))), 4)]
+
+
+def follow():
+    """Parts that hang on nothing that turns but follow it: the rod that holds the hood up, and the gas struts of the hatch"""
+    d = json.loads((WEB / 'parts.json').read_text())
+    P = {p['id']: np.array(p['origin'], float) for p in d['parts']}
+    tip, up = (np.array(x, float) - P['hood_prop'] for x in d['prop'])
+    h, a, b0 = d['hinges']['hatch'], np.array([3.56, 0, 1.43]), np.array([3.695, 0, .97])            # foot and head of the struts, the same as in web/js/van.js
+    t = np.radians(h['deg'])
+    r = b0 - h['p']
+    b1 = np.array(h['p']) + [r[0] * np.cos(t) + r[2] * np.sin(t), r[1], -r[0] * np.sin(t) + r[2] * np.cos(t)]
+    return dict(hood_prop=dict(by='hood', about=u(P['hood_prop']), turn=turned(tip, up)), hatch_struts=dict(by='hatch', about=u(a), turn=turned(b0 - a, b1 - a)))
+
+
+def workshop():
+    """The garage and the hoist, drawn by garage.py: every wall, bench and box a solid of its own, because Unreal's Lumen lights a room best when its walls are separate. Plus where the lamps
+    hang, where the daylight comes in and where to stand; the page uses the same places."""
+    import bpy
+    import garage
+    c = bpy.data.collections.new('Workshop')
+    bpy.context.scene.collection.children.link(c)
+    obs, group, move = [], {}, {}
+    look = lambda k: garage.mat(k, garage.GM[k][0], garage.GM[k][1], 0, garage.GM[k][2]) if k in garage.GM else garage.mat(k, garage.LM[k][0], garage.LM[k][2], garage.LM[k][1])
+    for i, (m, g) in enumerate(garage.room()):
+        if m == 'g_sky' and g.bounding_box()[1] > garage.Y1:                                  # behind the windows in the wall stands Unreal's own sky; the panes in the door stay lit panels
+            continue
+        obs.append(garage.mesh_obj(f'room_{i:03d}_{m[2:]}', [(m, g)], look, c))
+        group[obs[-1].name] = 'Garage'
+    for k, g in garage.lift().items():
+        obs.append(garage.mesh_obj('hoist_' + k, g, look, c))
+        group[obs[-1].name], move[obs[-1].name] = 'Hoist', dict(side=-1 if k.endswith('_r') else 1, up='carriage' in k)
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in obs:
+        o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=str(CACHE / 'garage.raw.glb'), export_format='GLB', use_selection=True, export_yup=True, export_normals=True, export_texcoords=False, export_materials='EXPORT', export_animations=False,
+                              export_extras=False, export_apply=False, export_skins=False, export_morph=False)
+    geo = package(CACHE / 'garage.raw.glb', 'garage.glb')
+    M = {k: dict(c=c_, m=0, r=r, **({'glow': e} if e else {})) for k, (c_, r, e) in garage.GM.items()} | {k: dict(c=c_, m=m, r=r) for k, (c_, m, r) in garage.LM.items()}
+    used = {m for g in geo.values() for m in g['mats']}
+    return dict(files={'garage.glb': len(geo)}, materials={k: v for k, v in M.items() if k in used}, parts=[dict(id=k, group=group[k], **({'move': move[k]} if k in move else {}), **g) for k, g in geo.items()],
+                lamps=dict(at=[u((x, y, garage.H - .74)) for x in (-2.4, .3, 3.0, 5.7) for y in (-2.55, 0, 2.55)], long=175, wide=16),
+                windows=[dict(at=u((x + .95, garage.Y1 - .05, 4)), wide=190, high=130, yaw=90) for x in (-4.4, -1.6, 1.2, 4.0)] + [dict(at=u((garage.X0 + .04, 0, z)), wide=450, high=52, yaw=0) for z in (1.5, 2.1)],
+                lift=175, follow=follow(), views={k: dict(at=u(a), to=u(b), set=s) for k, (a, b, s) in VIEWS.items()})
 
 
 def whole(V):
@@ -163,7 +217,7 @@ if __name__ == '__main__':
     for p in V + E:
         files.setdefault(p['file'], set()).add(p['mesh'])
     twin = dict(format=2, axes='Unreal: centimetres, X to the rear, Y to the driver side, Z up; zero at the middle of the front axle, on the floor', vehicle=dict(model='2003 Toyota Sienna, 3.0 V6 (1MZ-FE)', whole=whole(V), vin=None, odometer=None),
-                files={f: len(m) for f, m in files.items()}, hinges=H, materials={k: M[k] for k in sorted(used)}, levels=in_van(V, E), parts=V + E)
+                files={f: len(m) for f, m in files.items()}, hinges=H, materials={k: M[k] for k in sorted(used)}, levels=in_van(V, E), garage=workshop(), parts=V + E)
     (OUT / 'twin.json').write_text(json.dumps(twin, ensure_ascii=False, separators=(',', ':')).replace('{"id"', '\n{"id"').replace('{"part"', '\n{"part"'))
     for s, L in (('van', V), ('engine', E)):
         print(f"{s}: {len(L)} parts, {sum(len(p['at']) for p in L)} placed, {sum({p['file'] + p['mesh']: p['tri'] for p in L}.values()):,} triangles, {sum(p['open'] == 0 for p in L)} closed solids, inside out: {[p['id'] for p in L if p['vol'] <= 0][:8]}")

@@ -65,7 +65,7 @@ def separate():
     return out[:1]
 
 
-def master(name, glass=False, coat=False):
+def master(name, glass=False, coat=False, glow=False):
     path = f'{ROOT}/Materials/{name}'
     m = LIB.load_asset(path) if LIB.does_asset_exist(path) else None
     if m:
@@ -80,21 +80,26 @@ def master(name, glass=False, coat=False):
     want = [('Metallic', 0.0, unreal.MaterialProperty.MP_METALLIC), ('Roughness', .5, unreal.MaterialProperty.MP_ROUGHNESS)] + ([('Opacity', .3, unreal.MaterialProperty.MP_OPACITY)] if glass else [])
     for i, (n, v, to) in enumerate(want):
         MEL.connect_material_property(put(MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -400, 200 + 120 * i), parameter_name=n, default_value=v), '', to)
+    if glow:
+        g = put(MEL.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -400, 520), parameter_name='Glow', default_value=unreal.LinearColor(0, 0, 0, 1))
+        MEL.connect_material_property(g, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     MEL.recompile_material(m)
     LIB.save_loaded_asset(m)
     return m
 
 
 def materials(defs):
-    plain, glass, coat = master('M_Twin'), master('M_TwinGlass', glass=True), master('M_TwinPaint', coat=True)
+    plain, glass, coat, glow = master('M_Twin'), master('M_TwinGlass', glass=True), master('M_TwinPaint', coat=True), master('M_TwinGlow', glow=True)
     out = {}
     for k, d in defs.items():
         path = f'{ROOT}/Materials/MI_{k}'
         i = LIB.load_asset(path) if LIB.does_asset_exist(path) else TOOLS.create_asset(f'MI_{k}', f'{ROOT}/Materials', unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-        MEL.set_material_instance_parent(i, glass if 'alpha' in d else coat if 'coat' in d else plain)
+        MEL.set_material_instance_parent(i, glass if 'alpha' in d else coat if 'coat' in d else glow if 'glow' in d else plain)
         MEL.set_material_instance_vector_parameter_value(i, 'Color', unreal.LinearColor(*d['c'], 1))
         MEL.set_material_instance_scalar_parameter_value(i, 'Metallic', d['m'])
         MEL.set_material_instance_scalar_parameter_value(i, 'Roughness', d['r'])
+        if 'glow' in d:
+            MEL.set_material_instance_vector_parameter_value(i, 'Glow', unreal.LinearColor(*(x * d['glow'] for x in d['c']), 1))
         if 'alpha' in d:
             MEL.set_material_instance_scalar_parameter_value(i, 'Opacity', d['alpha'])
         MEL.update_material_instance(i)
@@ -136,10 +141,13 @@ def light(floor):
     E = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     sun = E.spawn_actor_from_class(unreal.DirectionalLight, unreal.Vector(0, 0, 600), unreal.Rotator(roll=0, pitch=-48, yaw=-130))
     sun.set_actor_label('Sun')
+    sun.get_component_by_class(unreal.DirectionalLightComponent).set_mobility(unreal.ComponentMobility.MOVABLE)
     E.spawn_actor_from_class(unreal.SkyAtmosphere, unreal.Vector(0, 0, 0)).set_actor_label('Sky')
     sky = E.spawn_actor_from_class(unreal.SkyLight, unreal.Vector(0, 0, 400))
     sky.set_actor_label('Sky light')
-    put(sky.get_component_by_class(unreal.SkyLightComponent), real_time_capture=True)
+    c = sky.get_component_by_class(unreal.SkyLightComponent)
+    c.set_mobility(unreal.ComponentMobility.MOVABLE)                                     # a sky light that captures the sky as it goes has to be movable
+    put(c, real_time_capture=True)
     if floor:
         f = E.spawn_actor_from_object(LIB.load_asset('/Engine/BasicShapes/Plane'), unreal.Vector(150, 0, 0))
         f.set_actor_scale3d(unreal.Vector(30, 30, 1))
