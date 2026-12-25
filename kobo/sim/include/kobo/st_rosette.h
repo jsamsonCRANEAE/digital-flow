@@ -137,6 +137,7 @@ public:
             if (i0 == 0) tear[0][k] = std::max(tear[0][k], tearOf(d[k * NR], c[0][k], a)); if (i0 + 3 == NR) tear[1][k] = std::max(tear[1][k], tearOf(d[k * NR + NR - 1], c[1][k], a)); shopMin += .034; });
         run += std::fabs(da); in = 0; return dive(L(0), b, a1, rho, dir);
     }
+    int combs() const { return rho > 0 ? -1 : 1; }                          // the way round that does not dig. One and the same on both halves, because the halves are mirrored (C)
     double seat() const { auto v = d; std::nth_element(v.begin(), v.begin() + v.size() / 10, v.end()); return v[v.size() / 10]; }     // the ring stands on the high spots
     double floorAt(int k) const { double m = 0; for (int i = 0; i < NR; ++i) m += d[k * NR + i] / NR; return m; }
     double bed(int k, double st) const { return std::clamp(1 - (floorAt(k) - st - .1e-3) / .2e-3, 0., 1.); }               // glue bridges 0.1 mm, as Cut::GLUE_OK, E
@@ -173,6 +174,7 @@ public:
     // ---------- 4. the glue ----------
     bool ready() const { return open() && out && strips >= need(); }
     double pace() const { return rehearsed ? 15 : 25; }                    // seconds for each of the five pieces, E
+    double takesUp() const { return 20 + 5 * pace(); }                    // the whole glue-up without a pause: brush, two pairs of strips, ring, paper, press
     void rehearse() { if (!rehearsed) { rehearsed = 1; shopMin += 4; } }
     void brush(double a0, double a1) { if (!ready() || home || glued) return; walk(a0, a1, [&](int k, int, double) { if (k == prevK) return; prevK = k; wet[k] = 1; clock += 20. / NA; }); slack = 0; in = 0; }        // E: 20 s for one lap of the brush
     double wetted() const { double m = 0; for (double v : wet) m += v / NA; return m; }
@@ -228,8 +230,8 @@ public:
         if (tool == CIRCLE) { if (glued) return "ok"; if (!pinned) return "pin"; if (!shellac && !hi(c[0]) && !hi(c[1])) return "shellac"; const bool o = lo(c[1]) >= 1.7e-3, i = lo(c[0]) >= 1.7e-3; if (o && i) return "ok"; if (wall ? o : i) return wall ? "inner" : "outer"; if (face != rightFace(wall, false)) return "turn"; return lo(c[wall]) >= .5e-3 ? "follow" : "score"; }
         if (tool == CLEAR) { if (glued) return "ok"; if (seat() > 2.0e-3 || dmax() > T0 - 1.0e-3) return "deep"; if (std::min(lo(c[0]), lo(c[1])) < 1.6e-3 && dmin() < 1.4e-3) return "circles"; return dmin() >= 1.4e-3 ? "ok" : lastDir ? "round" : "stroke"; }
         if (tool == RING) { if (glued) return "ok"; if (!out) { if (free) return "lift"; if (taped) return "plane"; const bool o = lo(rc[1]) >= 2.05e-3, i = lo(rc[0]) >= 2.05e-3; if (o && i) return "tape"; if (wall ? o : i) return wall ? "inner" : "outer"; if (face != rightFace(wall, true)) return "turn"; return lo(rc[wall]) >= .5e-3 ? "follow" : "score"; }
-            if (broken == 2) return "broken"; if (!open()) return "channel"; if (strips < need()) return "strips"; if (!tried) return "try"; const double C = fit(); if (C > .5e-3) return "narrow"; return C < .1e-3 ? in ? "raise" : "shave" : "ok"; }
-        if (tool == INLAY) { if (glued) return "ok"; if (!ready()) return "need"; if (jammed) return "jammed"; if (home) return bars * BAR < 800 ? "bars" : "night"; if (!clock) return rehearsed ? "brush" : "rehearse"; if (wetted() < .97 && !placed) return "brush"; return placed == 0 ? "outer" : placed == 1 ? "inner" : placed == 2 ? "ring" : !paper ? "paper" : "press"; }
+            if (broken == 2) return "broken"; if (!open()) return "channel"; if (strips < need()) return "strips"; if (!tried) return "try"; const double C = fit(); if (C > .5e-3) return "narrow"; return C < .15e-3 ? in ? "raise" : "shave" : "ok"; }
+        if (tool == INLAY) { if (glued) return "ok"; if (!ready()) return "need"; if (jammed) return "jammed"; if (home) return bars * BAR < 800 ? "bars" : "night"; if (!clock) return fit() < 0 || (pulled && jamsAt(fit()) < takesUp()) ? "tight" : rehearsed ? "brush" : "rehearse"; if (wetted() < .97 && !placed) return "brush"; return placed == 0 ? "outer" : placed == 1 ? "inner" : placed == 2 ? "ring" : !paper ? "paper" : "press"; }
         if (!glued) return "need"; if (hi(notch) > 0 && worst(&Rosette::step) > .1e-3 && high() < .1e-3) return "patch"; if (high() > .12e-3) return "plane"; if (hours < 72) return "wait"; return smooth() ? "ok" : "last";
     }
 
