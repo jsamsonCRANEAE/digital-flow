@@ -139,7 +139,12 @@
    "name": "Let in the end graft",
    "kanji": "楔",
    "lead": "The two sides meet at the tail, and that seam is never perfect. You cut a tapered slot over it and slide in a wedge of the binding wood. A wedge forgives you: if the slot is a little wide, the wedge simply goes deeper until it fills it.",
-   "books": [],
+   "books": [
+    {
+     "img": "light_test",
+     "cap": "Looking for light in a joint. These are two boards. At the tail it is the wedge and its slot, and the light shows which end is tight."
+    }
+   ],
    "tools": [
     "Fine-toothed dozuki",
     "Square block of wood as a saw guide",
@@ -459,7 +464,12 @@
    "name": "Bend the strips and bind",
    "kanji": "締",
    "lead": "A strip of maple 2 mm thick will not go round the waist cold. It breaks. Bent on the iron, it drops into the ledge almost by itself, and then glue, tape and cord only have to hold it. Tape is weak. It cannot rescue a strip that does not fit.",
-   "books": [],
+   "books": [
+    {
+     "img": "bend",
+     "cap": "A whole side taking its curve on the iron. The five strips do the same, with about a quarter of the force. The waist comes first."
+    }
+   ],
    "tools": [
     "Bending iron with a thermometer",
     "Five strips of straight-grained maple, taped side by side",
