@@ -290,7 +290,9 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     await p.context().close();
   }
 
-  if (!only || only === 'factory') {
+  const hall = fs.existsSync(path.join(ROOT, 'assets/hall.json'));
+  if (!hall && (!only || only === 'factory')) console.log('skipped: the factory sketch has not been built (./build.sh factory)');
+  if (hall && (!only || only === 'factory')) {
     // the factory: block vans on a line where every position follows from the clock
     const { p, errs, run } = await open({ viewport: { width: 900, height: 600 }, hash: '#factory' });
     await p.click('#tab-factory');
