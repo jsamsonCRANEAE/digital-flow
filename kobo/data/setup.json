@@ -96,7 +96,7 @@
     },
     {
      "do": "Take it off. Mask the footprint with tape, 1 mm inside the line. Then rub out the pencil that still shows.",
-     "why": "The finish then runs just under the edge, so no bare line shows round the bridge. Pencil left on the wood is sealed in for good. The pins bring the bridge back, so you do not need the line again.",
+     "why": "The finish then runs just under the edge, so no bare line shows round the bridge. Many luthiers glue the bridge after the finish, because a bridge in the way makes the top hard to polish. Pencil left on the wood is sealed in for good. The pins bring the bridge back, so you do not need the line again.",
      "check": "No tape outside the line, and no pencil left on the spruce",
      "b": "E",
      "s": [],
@@ -206,10 +206,11 @@
     },
     {
      "do": "Dissolve 60 g of flakes in a quarter of a litre of ethanol. Thin some of it by half for polishing. Write the date on the bottle.",
-     "why": "That is what builders call a two pound cut, and by half a one pound cut, which hardens faster. A drop that stays soft means the bottle is too old. Throw it away.",
+     "why": "That is what builders call a two pound cut, and by half a one pound cut, which hardens faster. Milburn says a pint (about half a litre) of the thicker one polishes a whole guitar, and warns against mixing more than you can soon use. A drop that stays soft means the bottle is too old. Throw it away.",
      "check": "A drop on glass is dry and hard the next day",
      "b": "S",
      "s": [
+      "mix",
       "cut"
      ],
      "off": true
@@ -224,20 +225,24 @@
     },
     {
      "do": "Load the pad, then press it on paper until it leaves only a faint damp print.",
-     "why": "One builder on that page says to use \"almost nothing\" when you build up the film.",
+     "why": "One builder on that page says to use \"almost nothing\" when you build up the film. Milburn also rubs one fingertip of olive oil on the pad so that it glides. That oil has to come off again at the end, with a pad that carries almost only alcohol. The bench leaves the oil out.",
      "check": "The print dries in a few seconds",
      "b": "S",
      "s": [
-      "polish"
+      "polish",
+      "milburn"
      ],
      "off": false
     },
     {
-     "do": "Glide on from the edge, cross the whole top, and glide off the far side. Overlap each pass.",
-     "why": "A pad that stands still sticks to the film below it and pulls it up.",
+     "do": "Glide on from the edge, cover the whole top in overlapping passes, and glide off again.",
+     "why": "Milburn builds the film with small, firm circles and keeps long straight strokes for the last thin coats. The bench takes either. A pad that stands still sticks to the film below it and pulls it up.",
      "check": "You covered every part, and the pad never stopped",
-     "b": "E",
-     "s": [],
+     "b": "S",
+     "s": [
+      "milburn",
+      "glaze"
+     ],
      "off": false
     },
     {
@@ -250,11 +255,12 @@
     },
     {
      "do": "Leave it until the next day. One session a day is right for a first guitar.",
-     "why": "Experienced hands do three or four a day. A builder who went thick and fast says his surface cracked \"like a dried up mud puddle\".",
+     "why": "Experienced hands do three or four a day. Hill does about three half-hour sessions, then rests a day or two. A builder who went thick and fast says his surface cracked \"like a dried up mud puddle\".",
      "check": "Dry, with no smell of alcohol",
      "b": "S",
      "s": [
-      "polish"
+      "polish",
+      "hill"
      ],
      "off": false
     },
@@ -271,7 +277,7 @@
     },
     {
      "do": "Now let it harden for two to four weeks. Press a fingernail into the offcut now and then.",
-     "why": "Shellac feels dry within an hour. The alcohol deeper down takes far longer to leave.",
+     "why": "Hill cures it for two to four weeks and says the longer the better. Shellac feels dry within an hour. The alcohol deeper down takes far longer to leave.",
      "check": "The nail leaves no mark",
      "b": "S",
      "s": [
@@ -303,6 +309,14 @@
      "b": "S",
      "s": [
       "film"
+     ]
+    },
+    {
+     "k": "Body sessions",
+     "v": "6 to 8",
+     "b": "S",
+     "s": [
+      "milburn"
      ]
     },
     {
@@ -478,10 +492,11 @@
     },
     {
      "do": "Clamp a hardwood block inside, hard against the bridge plate. Drill 4.8 mm down through the six holes, then ream each one a little at a time.",
-     "why": "A repairer on that page drills 3/16 inch and reams until the pins are \"just proud of seated\". Without the block the drill tears the plate inside, and the plate is what holds the strings.",
+     "why": "Frank Ford starts with 3/16 inch, the smallest hole a string ball passes through easily, and always puts \"a scrap of wood\" behind the plate. Without it the drill tears the plate, and the plate is what holds the strings. Another repairer reams until the pins are \"just proud of seated\".",
      "check": "The collar of the pin stands about 1 mm proud, then presses home",
      "b": "S",
      "s": [
+      "ford",
       "pins"
      ],
      "off": true
@@ -804,10 +819,12 @@
      "s": []
     },
     {
-     "k": "A real rod",
-     "v": "may act faster. Measure after every eighth of a turn",
-     "b": "E",
-     "s": []
+     "k": "A quarter turn of a real rod",
+     "v": "a few thousandths of an inch (roughly 0.05 to 0.1 mm)",
+     "b": "S",
+     "s": [
+      "quarter"
+     ]
     },
     {
      "k": "Never more than",
@@ -1241,6 +1258,14 @@
    "Luthiers Forum on pin holes",
    "https://www.luthiersforum.com/forum/viewtopic.php?p=694975"
   ],
+  "ford": [
+   "Frank Ford on drilling a glued bridge",
+   "https://www.frets.com/FretsPages/Luthier/Technique/Guitar/Bridges/DrillInPlace/drillinplace.html"
+  ],
+  "quarter": [
+   "Guitar String Lab on truss rods",
+   "https://guitarstringlab.com/posts/beginners-step-by-step-guide-to-adjusting-truss-rod-neck-relief/"
+  ],
   "angle": [
    "StewMac kit instructions, snippet only",
    "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/building-instruments/body-built-acoustic"
@@ -1286,7 +1311,7 @@
    "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-string-action-and-setup/basic-set-up-instructions/"
   ],
   "tb": [
-   "Titebond Original data sheet, snippet only",
+   "Titebond Original data sheet",
    "https://www.titebond.com/print/product/d4d28015-603f-4dfc-a7d9-f684acc71207"
   ],
   "day": [
@@ -1298,19 +1323,27 @@
    "https://www.acousticguitarforum.com/forums/showthread.php?p=4683270"
   ],
   "hill": [
-   "Hill Guitar on French polish, snippet only",
+   "Hill Guitar on French polish",
    "https://www.hillguitar.com/post/tech-notes-french-polish-acoustic-guitar-magazine-article"
   ],
   "milburn": [
-   "Milburn Guitars on body sessions, snippet only",
+   "Milburn Guitars on body sessions",
    "https://www.guitarsint.com/article/Body_Sessions"
   ],
+  "mix": [
+   "Milburn Guitars on mixing shellac",
+   "https://www.guitarsint.com/article/Shellac"
+  ],
+  "glaze": [
+   "Milburn Guitars on the last coats",
+   "https://www.guitarsint.com/article/Glazing"
+  ],
   "daddario": [
-   "D'Addario EJ16 string set, snippet only",
+   "D'Addario's chart for this string set",
    "https://www.daddario.com/products/ej16-phosphor-bronze-acoustic-guitar-strings-light-12-53"
   ],
   "wire": [
-   "US patent 7777108 on strings, snippet only",
+   "US patent 7777108 on strings",
    "https://patents.google.com/patent/US7777108B2/en"
   ],
   "half": [
