@@ -250,8 +250,8 @@ func next() -> void:
 	if who == null or k >= lines.size(): stop(); return
 	var s: String = lines[k]; var mood := s.substr(0, 1) if s.substr(1, 1) == " " and s.substr(0, 1) in "!~>" else ""
 	if mood != "": s = s.substr(2)
-	s = s.replace("{v}", str(st[who.kname].v)); t = 1.9 + s.length() * 0.058
-	who.say(s, t + 0.4); _syl = clampi(s.length() / 6, 2, 9); _syl_t = 0.0
+	s = s.replace("{v}", str(st[who.kname].v)); t = stay(s)
+	who.say(s, t + 0.4); Said.keep(who.kname, s); _syl = clampi(s.length() / 6, 2, 9); _syl_t = 0.0
 	match mood:
 		"!":
 			if who.mode == "free": who.cheer = 1.3
@@ -260,7 +260,14 @@ func next() -> void:
 		">": if who.mode == "free": who.act_out("point")
 	if k == lines.size() - 1: _told()
 func more() -> bool: return who != null and k < lines.size() - 1
-func stop() -> void: who = null; talker = null; lines = []; k = 0; asking = false; kind = ""
+## How long a line stays: time to look up, and then a comfortable 130 words a minute. In the settings: as it was up to 3.6, this, longer, or until you press on.
+static func stay(s: String) -> float:
+	var quick := 1.9 + s.length() * 0.058; var calm := maxf(quick, 1.2 + s.split(" ", false).size() * 60.0 / 130.0); return [quick, calm, calm * 1.8, calm * 1.8][clampi(int(G.cfg.talk), 0, 3)]
+func _linger() -> void: if G.ui.bubbles.has(who): G.ui.bubbles[who].t = maxf(G.ui.bubbles[who].t, 1.0)
+func waits() -> bool: return who != null and int(G.cfg.talk) == 3
+func stop() -> void:
+	if waits() and G.ui and G.ui.bubbles.has(who): G.ui.bubbles[who].t = minf(G.ui.bubbles[who].t, 0.5)
+	who = null; talker = null; lines = []; k = 0; asking = false; kind = ""
 
 ## The last line is out: that is when it counts.
 func _told() -> void:
@@ -355,6 +362,7 @@ func _process(dt: float) -> void:
 		var far := who.position.distance_to(p.position)
 		if far > 7.5 or p.in_fight or who.in_fight or p.mode in ["sled", "roll", "ride"] or who.rascal > 0.0: stop()
 		elif asking and G.ui.bubbles.has(who): G.ui.bubbles[who].t = maxf(G.ui.bubbles[who].t, 1.0)      # the question stays up while you think
+		elif waits() and not asking: _linger()      # and so does every line, if you like it that way
 		elif t <= 0.0 and not asking: next()
 	if _syl > 0 and who: # a little murmur, as long as the line
 		_syl_t -= dt; if _syl_t < 0.0: _syl_t = randf_range(0.085, 0.125); _syl -= 1; G.sfx.play("say%d" % (randi() % 6), who.position + Vector3.UP, -7.0, who.look.pitch * randf_range(0.94, 1.07))
