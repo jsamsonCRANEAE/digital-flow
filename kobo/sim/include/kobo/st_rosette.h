@@ -125,7 +125,7 @@ public:
     void widen(int q) { if (glued || wide[q]) return; wide[q] = 1; for (int k = 0; k < NA; ++k) { scar[q][k] = std::max(0., scar[q][k] - STRIP); tear[q][k] = std::max(0., tear[q][k] - STRIP); c[q][k] = 0; } wall = q; in = 0; shopMin += 4; }   // the honest rescue for a mark: cut the wall away, and lay one strip more
 
     // ---------- 2. the channel ----------
-    int track(double r) const { return std::clamp(int(std::lround((r - ri() - .003) / .002)), 0, NR - 3); }               // a 6 mm chisel covers three cells
+    int track(double r) const { return r >= (ri() + ro()) / 2 ? NR - 3 : 0; }                  // a 6 mm chisel covers three cells. It leans on one wall or on the other, and the two paths overlap in the middle
     static constexpr double SINK = .05e-3;                                 // E: once it is under way, the chisel rides on the floor it has just cut and goes deeper by at most 1 in 100. So where a lap closes on its own beginning it runs out, and does not cut twice
     // The chisel goes from a0 to a1 at radius r. Its edge is straight, so it takes its shaving from the highest wood under it. Returns how far the split dives at the hand, m
     // to above 0: the hand skims, and stops cutting where the floor is already that deep. That is how one even layer is taken off all round
