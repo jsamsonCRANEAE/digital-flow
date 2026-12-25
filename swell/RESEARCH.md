@@ -159,11 +159,26 @@ Measured here with a simulated interface on Linux:
 
 **Not tested:** Windows, a real interface, and a physical controller. The controller test uses a simulated one.
 
+### Recording into a section
+
+A take has a place, so it breaks the rule that the shape decides what is heard: a phrase someone sang must not lose its quiet notes. Its strings are let out in the bars it was recorded into and tied off everywhere else, which is how the page already shows an exception.
+
+Measured with a simulated 96 kHz stereo interface, kick drum fed back into the input:
+
+| | Off the beat |
+|---|---|
+| First take into a section | 1.6 to 2.6 ms |
+| Recorded again as the section came round | 4.6 to 5.5 ms |
+
+The two simulated devices have separate clocks that drift, which is most of the second figure. No real interface has been tried. Playback puts a stored take within 0.1 ms of the grid, with or without effects.
+
+Two faults turned up on the way. A browser's compressor starts out half closed and takes a tenth of a second to open, so **every export used to begin with a first hit about 8 dB too quiet**, and Play with one about 1.7 dB down. Exports now settle in silence first, and the page keeps one compressor running. The first try at that, a whole second mix kept ready, overloaded the sound thread and put gaps into recordings; the recording tests caught it.
+
 ## What the prototype does not do yet
 
 - Load plugins, use ASIO drivers, or play from a Bluetooth MIDI keyboard
-- Hear your input through the effects while you play
-- Hold more than one loop per sound. This is the biggest musical gap: a chorus often needs a different bassline, not just more layers
+- Hear your input through the effects without delay. A browser cannot do that, so Swell can play you the effect alone over your interface's direct monitoring
+- Hold more than one loop per built-in sound. This is the biggest musical gap: a chorus often needs a different bassline, not just more layers. Your own recordings already can, one take for each section
 - Prove it is easier. Nobody has been tested on it
 
 ## The next experiment

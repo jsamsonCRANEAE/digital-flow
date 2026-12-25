@@ -13,11 +13,11 @@ Melody sits above a horizon and rhythm below it. Time runs along the horizon.
 - **Names**: tap a name to open its loop in place, drag it to reorder (on a touch screen, hold it first)
 - **Shapes**: six whole arrangements to start from
 - **Touch**: one finger pulls or draws, two fingers move and stretch time
-- **Sections**: tap a name on the horizon to loop, duplicate, delete or reshape it
+- **Sections**: tap a name on the horizon to record into it, loop it, move it earlier or later, duplicate, delete or reshape it. **Smooth both joins** makes the two bars before each edge lean into what comes next
 - **Controller**: pair an Xbox, PlayStation or similar game controller over Bluetooth and press a button on it
-- **Loops**: drop in audio files, or record from an audio interface
-- **Export**: a zip with a 24-bit WAV mix, a MIDI file with one track per built-in sound, and your own loops as WAV at the rate they were stored
-- Keys: Space plays, Ctrl or Cmd+Z undoes, Esc closes; with the shape focused, arrows move by bar and nudge the upper edge (Shift for the lower edge). Ctrl or Cmd with the wheel zooms
+- **Record**: play into a chosen section, through an effect, or drop in audio files
+- **Export**: a zip with a 24-bit WAV mix, a MIDI file with one track per built-in sound, and your own loops and recordings, without effects, as WAV at the rate they were stored
+- Keys: Space plays, R records into the section you are in once an input is connected, Ctrl or Cmd+Z undoes, Esc closes; with the shape focused, arrows move by bar and nudge the upper edge (Shift for the lower edge). Ctrl or Cmd with the wheel zooms
 
 ## Playing it with a controller
 
@@ -37,16 +37,29 @@ The left hand is melody and the right hand is rhythm, as in the shape.
 
 If a button does the wrong thing, use **Teach buttons**. Without a controller, play the one on screen.
 
+## Recording into a section
+
+1. Tap a section's name on the horizon and press **Record here**. The first time, this connects your input and waits while you set your level.
+2. The view closes in on the section and the song leads you in for two bars. What you play is drawn along the horizon.
+3. The section comes round again with your take in it. Change the effect while it plays, press **Record again** for another take, or **Done**.
+
+- **Takes stack up.** Recording the same section again keeps the earlier take one tap away. A new section goes onto the same track unless you choose another.
+- **Effects never touch the recording.** Clean, Warm, Room, Echo, Wide, Radio, Grit and Dream are starting points; **Fine-tune** opens the six dials behind them. Each comes out about as loud as it went in, so louder does not pass for better.
+- **Edges are soft.** A take comes in up to a beat early, so a pickup is not cut off, and fades over the beat after it. Turn that off with **Soft edges**.
+- **Stop keeps what you have**, in whole bars. **Keep what I just played** does the same for the last time the song went through a section, even if you never pressed Record.
+- The shape does not thin a take. Flip or tap beats to silence them.
+- **Hear yourself** has three settings. *Off* leaves it to your interface's direct monitoring. *Effect only* lays the echo or hall over that, where a small delay does no harm. *Everything* sends all of you through the page, late by the time it shows. It starts off each time, and switches itself off if it starts to howl.
+
 ## Recording at 96 kHz on Windows
 
 Use Chrome or Edge. Browsers follow the rate Windows has set for the device, so set it first:
 
 1. Set the interface to 96 kHz in its own control panel.
 2. In Windows, open Settings, System, Sound, pick the interface's input, and set its format to 96000 Hz. Do the same for its output.
-3. In Swell, open **Loops**, choose the input and press **Connect input**. The line under the meters shows the rate that really arrives.
+3. In Swell, open **Record**, choose the input and press **Connect input**. The line under the meters shows the rate that really arrives.
 4. Press **Measure delay** once, with an output patched into the input or a headphone held to the mic.
 
-**Record** starts at the next bar if the song is playing, or after a one-bar count-in if it is not. **Keep what I just played** cuts the last bars from a 45-second memory.
+To record a loop that runs through the whole song, set **Into** to *The whole song*. It starts at the next bar if the song is playing, or after a one-bar count-in if it is not. The last 45 seconds are always in memory, and longer sections make room for themselves.
 
 Browsers do not use ASIO drivers, so monitor through the interface's direct monitoring, not through Swell. Recordings stay in the browser you made them in; export to keep a copy.
 
@@ -57,9 +70,9 @@ Browsers do not use ASIO drivers, so monitor through the interface's direct moni
     node test/swell.test.js                  # all
     node test/swell.test.js gestures layout  # some
 
-    node test/record.test.js 96000           # also 44100, playing and timing; Linux with PulseAudio
+    node test/record.test.js 96000           # also 44100, playing, timing and section; Linux with PulseAudio
 
-Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops strum strings font`.
+Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops strum strings font takes arrange punch`.
 
 `record.test.js` checks every sample of a take for breaks. `STRINGS=1` in front of it draws with the software renderer, the heaviest case.
 
