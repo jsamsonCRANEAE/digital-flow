@@ -32,7 +32,7 @@ The files are not code-signed. If Windows blocks them, open the zip's Properties
 
 | Knob | What it does |
 | --- | --- |
-| Drop | Lowers the guitar 0 to 12 semitones. 5 takes standard tuning to B |
+| Drop | Lowers the guitar 0 to 12 semitones. 5 takes standard tuning to B, 4 matches a guitar tuned down two whole steps |
 | Sustain | Compressor amount and how long notes hang on |
 | Drive | How hard the LED clipper and then the 4-track preamp are pushed |
 | Tone | Dark to bright |
@@ -42,7 +42,9 @@ The files are not code-signed. If Windows blocks them, open the zip's Properties
 | Space | Gated multi-tap reverb |
 | Mix | Blend with the dry signal |
 
-Clean, Edge and Dist are the three voicings. The presets **ROCKMAN Riff**, **Dream Police**, **Lonely Fight** and **You Got It** were set by measuring against those songs.
+Clean, Edge and Dist are the three voicings. The presets named after songs (ROCKMAN Riff, Dream Police, Lonely Fight, You Got It, Little Bit More, How Many Miles, Are You Looking Up) were set by measuring against those songs. **Volume On 10** is the fully distorted version, and **Tape Vibrato** adds tape wobble and a small drop.
+
+**Play it with your hands.** Soft notes stay clean and hard notes distort. Your guitar's volume knob does the same job: 10 is dirtiest, and 6 to 7 is a good place to start.
 
 ### Lofi controls
 
@@ -50,24 +52,27 @@ Low-pass, Warmth, Room, Wow / Flutter, Vinyl Noise and Phone each have an on/off
 
 ## How close is Rockman to the real thing?
 
-Close in tone, not identical, and **nobody has done a listening test**. It was tuned by measurement:
+**Not a match, and nobody has done a listening test.** Measured, it is closer to the records than a clean guitar or an ordinary effects chain, but software can still tell it apart from mk.gee almost every time.
 
-1. The guitar was separated from 30-second previews of four mk.gee songs.
-2. Its notes were transcribed, played with clean guitar samples, and run through the plugin.
-3. The voicing was fitted until the result measured like the record.
+The test: separate the guitar from 30-second previews of seven songs, transcribe it, play the same notes on clean guitar samples through the plugin, and measure the difference. Settings were tuned on the first 15 seconds of each song and scored on the last 15. A second, independent set of measurements was never tuned to.
 
-One part of each song was used for tuning and another part was kept back as a test. The figures are the average (RMS) difference in tone curve, 80 Hz to 5 kHz, for the shipped presets. The last column shows how much two parts of the same record differ from each other, so matching it is about as good as this test can show.
+| Lower is closer | Tuned measurements | Independent measurements |
+| --- | --- | --- |
+| Clean guitar, no effects | 1.93 | 2.17 |
+| First version of Rockman | 1.55 | 1.71 |
+| Ordinary chain (compressor, drive, EQ, chorus, room), tuned per song with the same care | 1.08 | 1.65 |
+| **Rockman now** | **0.98** | **1.46** |
+| A different mk.gee song | 1.25 | 1.29 |
+| Another part of the same song | 0.71 | 0.90 |
 
-| Preset | Tuned part | Part kept back | Record against itself |
-| --- | --- | --- | --- |
-| ROCKMAN Riff | 2.1 dB | 3.2 dB | 2.9 dB |
-| Dream Police | 3.1 dB | 4.3 dB | 2.9 dB |
-| Lonely Fight | 3.6 dB | 4.7 dB | 6.4 dB |
-| You Got It | 4.1 dB | 8.5 dB | 10.9 dB |
+The lead over the ordinary chain is small, seven songs is a small sample, and the last 15 seconds were looked at more than once along the way.
 
-How each octave dies away after a chord differs by 3.7 dB (ROCKMAN Riff preset, against chords from ROCKMAN and Lonely Fight).
+**What still doesn't match**
 
-**What doesn't match:** on the ROCKMAN single, notes jump out of the background about 20 dB more than on the record. Part of that is probably the test, because the transcription leaves silent gaps where the record keeps ringing. Separating a guitar from a finished mix by machine also leaves errors in the target itself.
+- On ROCKMAN's stabs, notes fall about 2 dB after the attack. The record falls about 5 dB.
+- Hard and soft notes come out more even than on the record.
+- Full chords blur a little in the pitch shifter. Tuning the guitar down and setting Drop to 0 avoids that.
+- You Got It changes tone halfway through, so it has a dark and a bright preset.
 
 In the code, `[S]` marks a figure taken from a source below, `[M]` one fitted to the recordings, and `[E]` an estimate. No audio from the songs is stored here.
 
@@ -88,7 +93,11 @@ Your hands, strings and guitar matter as much as the chain.
 - [FreeStompBoxes: Rockman X100](https://www.freestompboxes.org/viewtopic.php?t=30954)
 - [DIYStompboxes: X100 threads](https://www.diystompboxes.com/smfforum/index.php?topic=126919.0)
 
-These were read as search extracts, not full pages.
+The pages above were read as search extracts. These were read or watched in full:
+
+- [Ben Provencial: mk.gee's guitar tone the easy way](https://www.instagram.com/reel/DLsbkaqJ7so/) (touch response, volume knob, distorted reverb tails, tuning)
+- [Northern Valley Audio: how to get the mk.gee guitar tone](https://www.northernvalleyaudio.com/blog/modern-indie-guitar-tone-settings) (small pitch drop, tape wobble, short gated reverb)
+- [Noise Chest: Are You Looking Up](https://noisechest.com/articles/mk-gee-are-you-looking-up) (fairly clean and bright, slightly crunchy, chorus)
 </details>
 
 ## Building

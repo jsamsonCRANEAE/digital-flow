@@ -1,5 +1,5 @@
 // Offline renderer: runs the plugin's DSP on a WAV so it can be measured.
-// usage: render in.wav out.wav [preset=0..11] [key=value ...]      (32-bit float WAV in and out)
+// usage: render in.wav out.wav [preset=0..16] [key=value ...]      (32-bit float WAV in and out)
 #include "../src/Params.hpp"
 #include <chrono>
 #include <cstdio>
@@ -61,7 +61,7 @@ int main(int argc, char** argv) {
     LofiEngine e;
     RockmanVoice& w = e.rockmanVoice();             // v.name=value overrides a voicing constant
     for (auto& [k, dst] : std::map<std::string, float*>{{"flat", &w.flat}, {"pick", &w.pick}, {"body", &w.body}, {"darkLo", &w.darkLo}, {"darkHi", &w.darkHi},
-             {"darkMs", &w.darkMs}, {"pluck", &w.pluck}, {"low", &w.low}, {"lowMid", &w.lowMid}, {"mid", &w.mid}, {"high", &w.high}, {"push", &w.push}, {"hold", &w.hold}})
+             {"darkMs", &w.darkMs}, {"pluck", &w.pluck}, {"low", &w.low}, {"lowMid", &w.lowMid}, {"mid", &w.mid}, {"high", &w.high}, {"push", &w.push}, {"pushPre", &w.pushPre}, {"squash", &w.squash}, {"attMs", &w.attMs}, {"relMs", &w.relMs}, {"trim", &w.trim}, {"clean", &w.clean}, {"tail", &w.tail}})
         *dst = get(("v." + k).c_str(), *dst);
     e.setParams(p); e.prepare(sr);
     const size_t tail = size_t(get("tail", 1) * sr); l.resize(l.size() + tail); r.resize(l.size());

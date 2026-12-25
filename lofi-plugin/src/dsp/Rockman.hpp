@@ -18,25 +18,28 @@ struct RockmanParams {
     bool on = false;
     int mode = 1;            // 0 clean, 1 edge, 2 distortion
     float drop = 5.f;        // semitones down, 0..12
-    float sustain = 0.75f;
-    float drive = 0.55f;
-    float tone = 0.6f;
-    float overtones = 0.45f;
+    float sustain = 0.66f;
+    float drive = 0.47f;
+    float tone = 0.8f;
+    float overtones = 0.62f;
     float bowed = 0.0f;
-    float chorus = 0.05f;
-    float space = 0.1f;
+    float chorus = 0.0f;
+    float space = 0.14f;
     float mix = 1.0f;
 };
 
 // Voicing constants [M]: fitted so that notes transcribed from released recordings, played
 // through this chain, measure like the recordings do. See "How close" in the README.
 struct RockmanVoice {
-    float flat = -12.0f, pick = -2.0f, body = -2.0f;         // guitar: string darkness, pickup peak, 210 Hz
-    float darkLo = 446.f, darkHi = 5270.f, darkMs = 127.f;   // pluck: bright attack, then the highs fall away
-    float pluck = 0.51f;                                     // how easily an attack opens it
-    float low = 9.75f, lowMid = 1.0f, mid = 1.7f, high = 2.3f; // final EQ at 130 / 330 / 850 / 2600 Hz
-    float push = 0.0f;                                       // clipper drive trim, octaves
-    float hold = 0.86f;                                      // compressor depth
+    float flat = -7.53f, pick = 1.73f, body = -2.0f;         // guitar: string darkness, pickup peak, 210 Hz
+    float darkLo = 2150.0f, darkHi = 6608.0f, darkMs = 139.0f; // pluck: bright attack, then the highs fall away
+    float pluck = 1.06f;                                     // how easily an attack opens it
+    float low = 12.0f, lowMid = 1.28f, mid = -6.0f, high = -9.0f; // final EQ at 130 / 330 / 850 / 2600 Hz
+    float push = 0.0f, pushPre = -0.87f;                     // LED clipper and 4-track preamp drive, octaves
+    float squash = 0.15f, attMs = 1.52f, relMs = 149.0f;       // compressor slope at half Sustain, attack, release
+    float clean = 0.2f;                                       // unclipped signal kept under the LED clipper
+    float tail = 0.75f;                                       // how long the reverb keeps ringing before its gate shuts
+    float trim = 0.0f;                                       // output trim in dB, for measuring
 };
 
 class Rockman {
@@ -67,7 +70,7 @@ public:
         exHp.highpass(sr, 900, 0.6);
         exLp.lowpass(sr, 6500, 0.6);
 
-        e1Rel = coef(90); e2Att = coef(35); e2Rel = coef(520); e1Att = coef(2.2f);
+        e1Rel = coef(voice.relMs); e2Att = coef(35 + voice.attMs); e2Rel = coef(520); e1Att = coef(voice.attMs);
 
         postHp.highpass(os, 78, 0.7);
         lp1.lowpass(os, 5200, 0.72);
@@ -160,13 +163,14 @@ public:
         e1 += (level > e1 ? e1Att : e1Rel) * (level - e1);
         e2 += (level > e2 ? e2Att : e2Rel) * (level - e2);
         const float env = std::max(e1, e2 - 2.f);
-        const float thr = -20.f - 28.f * sus, knee = 10.f, slope = 1.f - 1.f / 9.f;
+        const float thr = -20.f - 28.f * sus, knee = 10.f, over66 = clampf((sus - 0.66f) / 0.34f, 0.f, 1.f);
+        // Gentle over the range the records sit in; the last third of the knob squeezes hard.
+        const float slope = voice.squash * (0.3f + 1.4f * sus) + 0.6f * over66 * over66;
         const float o = env - thr;
         float gr = o <= -knee * 0.5f ? 0.f : (o >= knee * 0.5f ? slope * o : slope * (o + knee * 0.5f) * (o + knee * 0.5f) / (2 * knee));
         const float floorDb = env < -64.f ? (env + 64.f) * 1.2f : 0.f;       // keeps idle hiss down
         gainReductionDb = gr;
-        gr *= voice.hold;
-        const float cg = dbToGain(-gr + (-9.f - thr) * 0.86f + std::max(floorDb, -40.f));
+        const float cg = dbToGain(-gr + (-9.f - thr) * 0.97f * slope + std::max(floorDb, -40.f));
         float c = g * cg;
 
         // ---- played harmonics: 2nd..4th partials regenerated from the fundamental band ----
@@ -181,10 +185,13 @@ public:
         float d = preHs.process(prePk.process(preLs.process(c)));
         const float drv = sDrive.next();
         const float gLed = mGain.next() * std::exp2(drv * 5.2f - 1.0f + voice.push);
-        const float gPre = std::exp2(drv * 3.6f - 0.4f);
+        const float gPre = std::exp2(drv * 3.6f - 0.4f + voice.pushPre);
         const float bias = mBias.next();
+        const float under = 3.f / std::max(3.f, gLed);
         const float clean = over.process(d * gLed, [&](float v) {
+            const float un = v * under;
             v = led(v + bias) - led0;
+            v += voice.clean * (un - v);
             v = postPk.process(postLs.process(postHp.process(v)));
             v = lp2.process(lp1.process(v));
             v = opamp(v * gPre + 0.05f);
@@ -333,11 +340,14 @@ private:
         m1.set(v[0]); m2.set(v[1]); m3.set(v[2]); m4.set(v[3]); m5.set(v[4]); mGain.set(v[5]); mBias.set(v[6]); mOpen.set(v[7]);
         // Loudness match: measured LUFS of a guitar loop at drive 0, .25, .5, .75, 1 per mode,
         // so changing mode or drive changes the tone and not the volume.
-        static const float LU[3][5] = {{-28.6f, -17.0f, -9.6f, -9.1f, -8.8f}, {-20.9f, -11.6f, -8.6f, -9.6f, -9.4f}, {-7.1f, -4.6f, -5.8f, -7.6f, -7.5f}};
+        static const float LU[3][5] = {{-48.6f, -35.8f, -23.9f, -15.6f, -12.4f}, {-39.5f, -27.1f, -16.9f, -13.2f, -11.7f}, {-23.7f, -14.8f, -11.1f, -10.2f, -10.9f}};
         const float dp = clampf(p.drive, 0.f, 1.f) * 4.f;
         const int di = std::min(3, int(dp));
         const float* lu = LU[std::max(0, std::min(2, p.mode))];
-        sMake.set(dbToGain(-21.f - lerp(lu[di], lu[di + 1], dp - float(di))));
+        static const float squeezed[3] = {10.3f, 6.7f, 2.8f};      // extra level at full Sustain, taken back out
+        const float top = clampf((p.sustain - 0.66f) / 0.34f, 0.f, 1.f);
+        const float even = 2.2f * (p.sustain - 0.5f) + 8.f * std::max(0.f, p.space - 0.25f);   // Sustain and the long reverb both add level
+        sMake.set(dbToGain(voice.trim - 21.f - even - squeezed[std::max(0, std::min(2, p.mode))] * top * top - lerp(lu[di], lu[di + 1], dp - float(di))));
         updateStrings(false);
         if (force) snap();
     }
@@ -393,7 +403,7 @@ private:
         tr = hit > tr ? tr + trA * (hit - tr) : tr + trD * (hit - tr);
         if (--darkTick <= 0) {
             darkTick = 8;
-            const float shift = std::exp2((sTone.y - 0.5f) * 2.4f + (ov - 0.4f) * 1.5f) * mOpen.y;
+            const float shift = std::exp2((sTone.y - 0.5f) * (sTone.y > 0.5f ? 6.f : 3.f) + (ov - 0.4f) * 1.5f) * mOpen.y;
             const float fc = std::min(voice.darkLo * std::pow(voice.darkHi / voice.darkLo, tr) * shift, float(sr) * 0.42f);
             dark[0].set(sr, fc, 0.54f); dark[1].set(sr, fc * 1.35f, 0.9f);
         }
@@ -443,7 +453,7 @@ private:
         static const double tap[6] = {0.0198, 0.0331, 0.0597, 0.0863, 0.1395, 0.1664};
         float t[6];
         for (int i = 0; i < 6; ++i) t[i] = rev.lin(float(tap[i] * sr));
-        const float fb = revFbLp.lp(t[5]) * 0.52f;
+        const float fb = revFbLp.lp(t[5]) * voice.tail;
         rev.push(softClip((revInLp.process(revInHp.process(in)) * 1.6f + fb)));
         float wl = 0.62f * t[0] + 0.54f * t[2] + 0.44f * t[4];
         float wr = 0.60f * t[1] + 0.50f * t[3] + 0.42f * t[5];

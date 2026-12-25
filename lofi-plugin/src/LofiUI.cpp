@@ -752,7 +752,7 @@ private:
     }
 
     // ------------------------------------------------------------ preset menu
-    static constexpr float kRow = 25.f, kMenuW = 236.f, kMenuX = 72.f, kMenuY = 338.f;
+    static constexpr float kRow = 18.8f, kMenuW = 236.f, kMenuX = 72.f, kMenuY = 338.f;
     int menuRow(float x, float y) const {
         if (x < kMenuX || x > kMenuX + kMenuW) return -1;
         const float r = std::floor((y - kMenuY - 8.f) / kRow);
@@ -766,7 +766,7 @@ private:
         fillPaint(boxGradient(kMenuX, y0 + 8, kMenuW, h, 12, 30, rgba(0, 0, 0, 190), rgba(0, 0, 0, 0))); fill();
         beginPath(); roundedRect(kMenuX, y0, kMenuW, h, 9); fillColor(Color(27, 22, 30)); fill();
         beginPath(); roundedRect(kMenuX + .5f, y0 + .5f, kMenuW - 1, h - 1, 9); strokeColor(rgba(255, 214, 180, 38)); strokeWidth(1.f); stroke();
-        fontSize(14.f);
+        fontSize(13.5f);
         textAlign(ALIGN_LEFT | ALIGN_MIDDLE);
         for (int i = 0; i < int(kPresetCount); ++i) {
             const float y = y0 + 8 + kRow * float(i);

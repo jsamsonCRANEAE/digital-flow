@@ -267,13 +267,14 @@ template <int CH> struct SpliceShifter {
     void reset() {
         for (auto& l : line) l.reset();
         mono.reset();
-        d = dMin; dOld = dMin; fade = 0; fast = slow = 0; hold = 0; corr = 1;
+        d = dMin; dOld = dMin; fade = 0; fast = slow = 0; hold = 0; corr = 1; onset = alerted = false;
         engage.y = engage.target;
     }
     void setSemitones(float st) {
         ratio = std::pow(2.0, double(st) / 12.0);
         engage.set(std::fabs(st) < 0.005f ? 0.f : 1.f);
     }
+    void alert() { if (hold <= 0) { alerted = true; hold = int(sr * 0.045); } }   // a new note was heard elsewhere in the spectrum
     void process(float (&x)[CH]) {
         float m = 0;
         for (int c = 0; c < CH; ++c) { line[c].push(x[c]); m += x[c]; }
@@ -286,9 +287,10 @@ template <int CH> struct SpliceShifter {
         d += drift;
         if (fade > 0) dOld += drift;
         if (fade == 0) {
-            if (drift > 0 && onset && d > dMin * 2) jumpTo(dMin, int(sr * 0.0025), 0.f);
+            if (drift > 0 && (onset || alerted) && d > dMin * 2) jumpTo(dMin, int(sr * 0.0025), 0.f);
             else if (drift > 0 && d >= dMax) splice(-1);
             else if (drift < 0 && d <= dMin - drift * fadeLen) splice(+1);
+            alerted = false;          // an attack that lands inside a crossfade waits for it to end
         }
         onset = false;
 
@@ -313,7 +315,7 @@ private:
     double sr = 48000, ratio = 1, d = 0, dOld = 0;
     float dMin = 0, dMax = 0, fast = 0, slow = 0, fastA = 0, fastR = 0, slowA = 0, corr = 1;
     int lagMin = 0, lagMax = 0, win = 0, stride = 1, fadeLen = 0, fadeN = 1, fade = 0, hold = 0;
-    bool onset = false;
+    bool onset = false, alerted = false;
     Smooth engage;
 
     void trackOnset(float m) {
@@ -387,9 +389,12 @@ template <int CH> struct PitchShifter {
             band[i].prepare(sr, std::max(2.f, period * 0.8f), clampf(period * 7.f, 26.f, 36.f), clampf(period * 2.2f, 11.f, 20.f));
         }
         engage.prepare(sr, 8.f);
+        fA = 1.f - std::exp(-1.f / float(sr * 0.0004)); fR = 1.f - std::exp(-1.f / float(sr * 0.010)); sA = 1.f - std::exp(-1.f / float(sr * 0.040));
+        holdN = int(sr * 0.050);
         reset();
     }
     void reset() {
+        fast = slow = last = last2 = 0; hold = 0;
         for (int c = 0; c < CH; ++c)
             for (int x = 0; x < X; ++x) {
                 for (int k = 0; k < 2; ++k) { lp[c][x][k].reset(); hp[c][x][k].reset(); }
@@ -406,6 +411,14 @@ template <int CH> struct PitchShifter {
         const float on = engage.next();
         if (on == 0.f && asleep) return;
         if (asleep) { asleep = false; const float t = engage.y; reset(); engage.y = t; }
+        // Attacks are clearest in the highs, where a ringing chord has already faded.
+        float m = 0;
+        for (int c = 0; c < CH; ++c) m += x[c];
+        const float e = std::fabs(m - 2.f * last + last2); last2 = last; last = m;
+        fast += (e > fast ? fA : fR) * (e - fast);
+        slow += sA * (fast - slow);
+        if (hold > 0) --hold;
+        else if (fast > 2e-5f && fast > slow * 3.f) { hold = holdN; for (int i = kAlertFrom; i < B; ++i) band[i].alert(); }
         float b[B][CH], sum[CH] = {};
         for (int c = 0; c < CH; ++c) {
             float rest = x[c];
@@ -425,6 +438,9 @@ private:
     SpliceShifter<CH> band[B];
     Biquad lp[CH][X][2], hp[CH][X][2], ap[CH][X][X];
     Smooth engage;
+    static constexpr int kAlertFrom = 5;       // bands above about 480 Hz; the bass keeps its own, calmer detector
+    float fast = 0, slow = 0, last = 0, last2 = 0, fA = 0, fR = 0, sA = 0;
+    int hold = 0, holdN = 0;
     bool asleep = true;
 };
 
