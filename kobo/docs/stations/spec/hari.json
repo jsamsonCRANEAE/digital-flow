@@ -1,0 +1,999 @@
+{
+ "steps": [
+  {
+   "id": "billet",
+   "name": "Split the brace stock",
+   "kanji": "材",
+   "lead": "A brace is a small beam. It is strongest when its fibres run from end to end without coming out through the side. You cannot see that on a sawn face. A split shows it to you, because a split follows the fibres.",
+   "books": [],
+   "tools": [
+    "Dry, straight spruce billet, about 480 x 60 x 50 mm, or split brace blanks",
+    "Nata or a thick, wide chisel",
+    "Wooden mallet, about 0.5 kg",
+    "Ryoba saw",
+    "Kanna, sharp and finely set",
+    "Two rails to plane between: 7.9, 9.5, 8.0, 6.4 and 6.0 mm",
+    "Marking gauge and pencil"
+   ],
+   "method": [
+    {
+     "do": "Read the end of the billet. The lines are year rings. Lay the blade square across them, on the middle.",
+     "why": "A split along the ring lines tells you very little, because in that direction the fibres follow the rings anyway. The slope that weakens a brace only shows when you split across them.",
+     "check": "The blade crosses every ring line, with the same thickness of wood on both sides",
+     "b": "S",
+     "s": [
+      "split",
+      "split2",
+      "runout"
+     ],
+     "off": false
+    },
+    {
+     "do": "Strike with the mallet and let the crack run to the far end. Split through the middle every time.",
+     "why": "If one half is much thinner it bends more, and the split may tear across the fibres.",
+     "check": "Two halves of about equal thickness",
+     "b": "S",
+     "s": [
+      "split"
+     ],
+     "off": false
+    },
+    {
+     "do": "Lay a straightedge along the old sawn face and see how far the split has drifted from it.",
+     "why": "That is a slope of 1 in 50, and it is the sawmill's slope, not yours. From here on you follow the split, so it no longer matters. A bigger drift only wastes wood.",
+     "check": "Not more than about 10 mm over 480 mm",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Plane the split face flat. Take off as little as you can. This face will be the foot, the side that is glued.",
+     "why": "If you plane it at an angle to the split, you put the sloping fibres back.",
+     "check": "Flat, and still parallel to the split",
+     "b": "S",
+     "s": [
+      "split2"
+     ],
+     "off": false
+    },
+    {
+     "do": "Measure 19 mm up from the foot and saw and plane to that line.",
+     "why": "An X leg is 15.5 mm high when it is done. Curving its foot takes 3.1 mm off both ends: 15.5 + 3.1 = 18.6 mm.",
+     "check": "19 mm high from end to end",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Saw strips about 10 mm wide along the ring lines. Then plane both sides between rails, until the iron stops cutting.",
+     "why": "The rails hold the plane up when the strip is thin enough, so you cannot go too far.",
+     "check": "X legs and back braces 7.9 to 8 mm wide, upper brace 9.5, tone bars 6.4, finger braces 6",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Look at the end of each strip. The ring lines should stand upright, like books on a shelf.",
+     "why": "Nearly every maker does this. Tests do not agree on whether it makes a stiffer brace: some found up to a fifth, others nothing. Straight fibres matter more.",
+     "check": "Upright, within about 10 degrees",
+     "b": "S",
+     "s": [
+      "quarter"
+     ],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Longest braces: the two X legs",
+     "v": "435 mm, so cut them 445 mm",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Strength left when fibres slope 1 in 25",
+     "v": "96%",
+     "b": "S",
+     "s": [
+      "usda"
+     ]
+    },
+    {
+     "k": "1 in 10",
+     "v": "81%",
+     "b": "S",
+     "s": [
+      "usda"
+     ]
+    },
+    {
+     "k": "Stiffness left at the same two slopes",
+     "v": "98% and 88%",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Ready-made blanks",
+     "v": "483 x 51 x 19 mm, three for a top and a back",
+     "b": "S",
+     "s": [
+      "blanks"
+     ]
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The split runs out to one side.",
+     "fix": "It started off the middle. Set the blade on the middle of whatever is left.",
+     "s": [
+      "split"
+     ]
+    },
+    {
+     "see": "The split face is wavy.",
+     "fix": "Then the fibres are wavy, and a brace from it would be crooked. Use that piece for finger braces and split another billet for the X.",
+     "s": [
+      "split"
+     ]
+    },
+    {
+     "see": "The plane tears the wood.",
+     "fix": "You are planing up the slope of the fibres. Turn the strip end for end.",
+     "s": []
+    },
+    {
+     "see": "You only have the thin boards left over from the top.",
+     "fix": "A board 15 mm thick will make tone bars and finger braces. It is too low for the X legs, which need 18.6 mm before the foot is curved.",
+     "s": []
+    }
+   ],
+   "care": "Stand the billet on a stump or in a vice, never between your feet. Keep your free hand off the wood when you strike, and wear eye protection. The plane cuts toward you: keep both hands on it and your body out of its path."
+  },
+  {
+   "id": "foot",
+   "name": "Curve the foot",
+   "kanji": "合",
+   "lead": "The top is not flat. It is a very shallow bowl, and the underside of each brace has to have the same curve. That curve is what holds the dome for the life of the guitar. The clamps are strong enough to hide a bad fit, so the fit has to be right before any clamp goes on.",
+   "books": [],
+   "tools": [
+    "Radius dish, 7.62 m, for the top",
+    "Radius dish, 4.57 m, for the back",
+    "80 grit paper glued into the dish",
+    "Pencil and a thin template of each curve",
+    "Kanna, finely set",
+    "White chalk",
+    "Marking gauge",
+    "Lamp",
+    "Dust mask"
+   ],
+   "method": [
+    {
+     "do": "Pencil the curve on the side of each brace. The middle stays. The ends lose the most.",
+     "why": "Rise = length x length / (8 x radius). For an X leg, 434.5 x 434.5 / (8 x 7620) = 3.1 mm.",
+     "check": "3.1 mm at both ends of an X leg",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Clamp the two X legs side by side, foot up, and plane them together.",
+     "why": "They need the same curve, and two are steadier under the plane than one.",
+     "check": "Both pencil lines level with each other",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Plane from the middle toward the ends. Start with short passes at the tips, and begin each new pass a little closer to the middle.",
+     "why": "Going downhill keeps the iron from digging in. With shavings of 0.1 mm it takes about 31 passes at each tip, and the last one starts about 39 mm from the middle.",
+     "check": "The plane reaches the pencil line everywhere at about the same time",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Chalk the foot. Rub it to and fro in the dish, on the spot where the brace will sit, standing upright.",
+     "why": "Away from the middle the dish slopes. Rubbed in the wrong place, the 9.5 mm upper brace would stand 0.24 mm open along one edge.",
+     "check": "The chalk goes in patches first, then everywhere",
+     "b": "S",
+     "s": [
+      "place"
+     ],
+     "off": false
+    },
+    {
+     "do": "Hold the brace low, with one hand a quarter of the way in from each end. Let the weight of your hands do the work.",
+     "why": "A brace bends when you lean on it, and then the curve comes out wrong. By our sums, 3 kg on the middle turns a 7.6 m curve into 8.5 m. Held at the quarter points it stays within about 0.1 m.",
+     "check": "Even dust along the whole foot",
+     "b": "S",
+     "s": [
+      "flex"
+     ],
+     "off": false
+    },
+    {
+     "do": "Brush the dish clean. Stand the brace in it, take your hands off, and hold a lamp behind it.",
+     "why": "Do not press. Five go-bars can pull a completely flat foot down until the gap looks closed. When they come off, the brace straightens again and takes about half of the dome with it.",
+     "check": "No chalk left, and no light under the foot",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Set the gauge to the finished height, run it along from the foot, and plane the top edge down to that line.",
+     "why": "Now each brace is square and the same height from end to end. The carving comes later, on the top itself.",
+     "check": "X legs 15.5 mm, upper brace 16, tone bars 12 and 11, finger braces 9, back braces 13",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Do the other braces the same way. The four back braces go in the 4.57 m dish.",
+     "why": "The two curves look alike on the bench. Mixed up, they undo each other.",
+     "check": "Each brace marked with its name and its place",
+     "b": "E",
+     "s": [],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "X legs, 7.62 m dish",
+     "v": "3.1 mm at the ends",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Upper brace and tone bars",
+     "v": "1.0, 1.0 and 0.9 mm",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Finger braces",
+     "v": "0.1 mm, so the dish alone will do it",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Back braces, neck to tail, 4.57 m dish",
+     "v": "1.7, 1.6, 2.8 and 3.5 mm",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Other makers, for comparison",
+     "v": "StewMac kits use 8.5 m for the top and 6.1 m for the back",
+     "b": "S",
+     "s": [
+      "kit"
+     ]
+    },
+    {
+     "k": "Paper in the dish",
+     "v": "80 grit",
+     "b": "E",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "Light in the middle, chalk left in the middle.",
+     "fix": "The foot is too flat. Take more off both ends.",
+     "s": []
+    },
+    {
+     "see": "Light at the ends.",
+     "fix": "The foot is too round. Rub on in the dish until the middle has come down.",
+     "s": []
+    },
+    {
+     "see": "One small patch of chalk will not go away.",
+     "fix": "That is a hollow. The rest of the foot has to come down to it. Do not leave it for the clamps: a hollow shorter than your hand is too stiff for them to close.",
+     "s": []
+    },
+    {
+     "see": "The edges of the foot are rounded.",
+     "fix": "The brace rolled from side to side. Hold it lower and keep it upright. Some makers use a sanding jig to avoid this.",
+     "s": [
+      "roll"
+     ]
+    }
+   ],
+   "care": "The plane cuts toward you. Clamp the work and keep your body out of its path. Spruce dust irritates skin and lungs, so wear a mask. The dish takes skin as fast as it takes wood: keep your fingertips above the foot."
+  },
+  {
+   "id": "lap",
+   "name": "Cut the crossing",
+   "kanji": "組",
+   "lead": "The two X legs pass through each other. Each gives up half its height at the crossing, one from above and one from below, and they slide together like two combs. It is a small joint, and it sits where the top is pushed down hardest.",
+   "books": [],
+   "tools": [
+    "Full-size plan",
+    "Marking knife",
+    "Marking gauge",
+    "Sliding bevel, set to 98 degrees",
+    "Dozuki saw, cut about 0.4 mm wide",
+    "6 mm nomi, very sharp",
+    "Fine file or a sanding stick",
+    "Chalk",
+    "The 7.62 m dish"
+   ],
+   "method": [
+    {
+     "do": "Lay both legs on the plan and mark where they cross. Use the other leg as the ruler, and cut the lines with a knife.",
+     "why": "A knife line is far more exact than a pencil line, and the saw and the chisel can both rest in it. The angle and the 185 mm come from our plan.",
+     "check": "The crossing is 185 mm from the upper end of each leg, at 98 degrees",
+     "b": "S",
+     "s": [
+      "lapfww"
+     ],
+     "off": false
+    },
+    {
+     "do": "Set the gauge to 7.75 mm, half the height. Scribe that line on both legs, each time measured up from the foot.",
+     "why": "One leg keeps the wood below this line. The other loses it. If both stop at the same line, both feet land on the top together, even if a height is a little off.",
+     "check": "One gauge setting, both legs",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Mark which side is open. The leg from the bass shoulder is sawn from the top edge down. The other is sawn from the foot up.",
+     "why": "Either way round works, as long as you cut one of each. Two the same will not go together.",
+     "check": "A cross on the waste of each leg",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Saw both sides of each slot, just inside the waste, and stop at the gauge line.",
+     "why": "The saw takes about 0.4 mm. If it sits on the wrong side of the knife line, the joint is already loose.",
+     "check": "Four cuts, none past the line",
+     "b": "S",
+     "s": [
+      "lapfww",
+      "kerf"
+     ],
+     "off": false
+    },
+    {
+     "do": "Chisel out the waste in thin layers, from both sides toward the middle. Leave the last 0.3 mm and pare it to the line.",
+     "why": "A chip follows the fibres. If they slope 1 in 10, it dives 0.8 mm across a slot 8 mm wide.",
+     "check": "The floor is flat, with no hump in the middle",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Push the legs together with your fingers. If they stop, look for the shiny spot and take off one stroke with the file.",
+     "why": "Glue does not fill a loose joint. Fine Woodworking's limit around a tenon is 0.13 mm in all. A hammer would only crush the spruce or split the slot.",
+     "check": "They slide home by hand and hold together when you lift them",
+     "b": "S",
+     "s": [
+      "fit"
+     ],
+     "off": false
+    },
+    {
+     "do": "Chalk both feet and stand the X in the dish. Rub it as one piece until both feet are clean.",
+     "why": "If a slot is too shallow, one leg stands on the other and never reaches the top. This is your last chance to see it.",
+     "check": "Both legs mark along their whole length, right through the crossing",
+     "b": "S",
+     "s": [
+      "west"
+     ],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Slot, each leg",
+     "v": "8.0 mm long, 7.75 mm deep",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Stiffness left at the open slot",
+     "v": "about 20%",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "With a spruce cap 3 mm thick over it",
+     "v": "about 109%: all of it back",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "With a cap 2 mm thick",
+     "v": "about 79%",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Slack you can accept, both sides together",
+     "v": "0.13 mm",
+     "b": "S",
+     "s": [
+      "fit"
+     ]
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The legs drop together and rattle.",
+     "fix": "Glue a thin spruce shaving to the wall of the slot, let it dry, and fit it again. If the slack is more than half a millimetre, make another leg.",
+     "s": [
+      "cap"
+     ]
+    },
+    {
+     "see": "One leg rocks on the other.",
+     "fix": "The slot in that leg is too shallow. Pare its floor, a shaving at a time, until both feet mark.",
+     "s": [
+      "west"
+     ]
+    },
+    {
+     "see": "The slot went too deep.",
+     "fix": "The feet will still land, but that leg is weaker. A thin slip of spruce glued to the floor of the slot puts it right. Do it now, not after the X is on.",
+     "s": []
+    },
+    {
+     "see": "A long crack runs out from the bottom corner of the slot.",
+     "fix": "Stop. Work thin glue into it, clamp it and leave it a day, or make another leg. This is also where X braces crack years later.",
+     "s": [
+      "martinx",
+      "cap"
+     ]
+    }
+   ],
+   "care": "Clamp the leg before you saw. Keep both hands behind the edge of the chisel, and never pare toward your fingers."
+  },
+  {
+   "id": "gobar",
+   "name": "Glue the top braces",
+   "kanji": "棒",
+   "lead": "A go-bar is a springy rod, a little too long for the space it stands in. Bend it, let it push between the lid of the deck and the brace, and it is a clamp. It weighs almost nothing and reaches the middle of the top, where no ordinary clamp can go. Yamaha's factory glues braces the same way and calls the rods tsuzu-bo.",
+   "books": [],
+   "tools": [
+    "Go-bar deck, with room inside for the dish",
+    "24 glass rods, 610 mm long and 4.8 mm thick, with rubber tips",
+    "The 7.62 m dish, brushed clean",
+    "Titebond Original and a stiff brush",
+    "Checked hygrometer",
+    "A top and braces that have rested a week in this air",
+    "Spruce cauls about 10 mm thick, for the thin pieces",
+    "Clock",
+    "Sharp chisel",
+    "Eye protection"
+   ],
+   "method": [
+    {
+     "do": "Read the hygrometer. Aim for 40 to 45%, and do not glue above 50%.",
+     "why": "Glued damp, the top shrinks later under braces that do not, and the dome sinks. Makers differ: Taylor builds near 50%, and some builders brace below 40%. The lower half of the range is the safe side, because the glue itself brings some water.",
+     "check": "The needle stands between 40 and 50%",
+     "b": "S",
+     "s": [
+      "shop",
+      "taylor",
+      "under"
+     ],
+     "off": false
+    },
+    {
+     "do": "Lay the top in the dish, show face down. Put every brace in its place and set every bar, with no glue.",
+     "why": "The glue gives you 4 to 6 minutes before it has to be covered and 10 to 15 in all. Rehearse, and you need about three.",
+     "check": "Every bar has stood where it will stand",
+     "b": "S",
+     "s": [
+      "tb"
+     ],
+     "off": false
+    },
+    {
+     "do": "Take the bars off and lay them out in order. Brush a thin, even coat on the feet of the X, and a little on the walls of the slot.",
+     "why": "Titebond asks for a film of about 0.15 mm. On 435 x 7.9 mm of foot, twice, that comes to 1.2 g.",
+     "check": "Wet everywhere, dripping nowhere. About 1.2 g for the X",
+     "b": "S",
+     "s": [
+      "tb"
+     ],
+     "off": false
+    },
+    {
+     "do": "Set the leg whose slot is open on top, then drop the other one into it. Put the first bar on the crossing, dead upright.",
+     "why": "Wet glue is slippery. A leaning bar pushes the brace off its line, and the first bar pushes hardest.",
+     "check": "Both feet on their pencil lines",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Work outward from the crossing, left and right in turn. Six or seven bars to a leg, 50 to 75 mm apart, the last one 20 mm from the end.",
+     "why": "Between bars the brace itself passes the push along, but only so far. By our sums six bars press the whole foot of an X leg. Five leave bare stretches.",
+     "check": "The last bar is on before 10 minutes are up",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Look along both sides of every foot.",
+     "why": "The bead is the film squeezed from 0.15 to about 0.05 mm. A break in it means no glue there, or no contact.",
+     "check": "A thin, even bead, about 0.7 mm fat, with no break",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "When the bead has turned rubbery, slice it off with the chisel. Do not wipe it about.",
+     "why": "Titebond says to wipe it off wet or to scrape it off dry. In between it comes away in one string, and none is rubbed into the spruce.",
+     "check": "A clean corner between brace and top",
+     "b": "E",
+     "s": [
+      "tb"
+     ],
+     "off": false
+    },
+    {
+     "do": "After an hour, take the bars off and glue the rest: bridge plate, upper brace, tone bars, finger braces and the flat strips beside the soundhole. Put a caul on everything thin.",
+     "why": "Titebond asks for 30 to 60 minutes in the clamps when the joint is not under strain. Your joint is not, if the foot fits. A thin strip bends between bars, and a caul spreads the push.",
+     "check": "Four bars on the plate, the upper brace and each tone bar, two on each small piece",
+     "b": "S",
+     "s": [
+      "tbfaq",
+      "bar7"
+     ],
+     "off": false
+    },
+    {
+     "do": "Fit the bridge plate to the braces, never the braces to the plate. It should slip in with about half a millimetre to spare.",
+     "why": "It keeps the ball ends of the strings from chewing up the top. Makers disagree about its grain. Many run it across the guitar, Frank Ford runs it along the strings, and others slant it. We draw it across, turned a little, so that the six pin holes do not lie on one line of the grain.",
+     "check": "The plate lies flat on the top between the legs",
+     "b": "E",
+     "s": [
+      "plate",
+      "grain"
+     ],
+     "off": false
+    },
+    {
+     "do": "Leave it in the dish overnight. Wait 24 hours before you carve.",
+     "why": "After one hour the glue has about 80% of its strength. The rest, and the drying, takes the day.",
+     "check": "24 hours",
+     "b": "S",
+     "s": [
+      "tbfaq",
+      "gluefww"
+     ],
+     "off": false
+    },
+    {
+     "do": "Next day, glue a spruce cap over the open slot of the X: 3 mm thick, as wide as the brace, 50 mm long, grain along the brace. A bar on each end holds it.",
+     "why": "Alan Carruth makes his about two inches long and an eighth of an inch thick at most, and prefers spruce to cloth. Do it before carving, while the brace is still flat on top.",
+     "check": "No edge lifts under a fingernail",
+     "b": "S",
+     "s": [
+      "cap",
+      "martinx"
+     ],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Push of one bar, by our sums",
+     "v": "28 to 31 N, like a 3 kg weight",
+     "b": "C",
+     "s": [
+      "rod"
+     ]
+    },
+    {
+     "k": "What builders aim for or measure",
+     "v": "22 to 44 N a bar",
+     "b": "S",
+     "s": [
+      "deck",
+      "bar5"
+     ]
+    },
+    {
+     "k": "Yamaha's name for the rods",
+     "v": "tsuzu-bo",
+     "b": "S",
+     "s": [
+      "yamaha"
+     ]
+    },
+    {
+     "k": "Bend it 25 mm short or 75 mm short",
+     "v": "31.8 or 33.2 N: almost no difference",
+     "b": "C",
+     "s": [
+      "deck"
+     ]
+    },
+    {
+     "k": "Pressure on an X leg with 7 bars",
+     "v": "31 / (66 x 7.9) = 0.06 MPa",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "What the glue maker asks for",
+     "v": "0.7 to 1.0 MPa, more than ten times as much",
+     "b": "S",
+     "s": [
+      "tb"
+     ]
+    },
+    {
+     "k": "So what makes the joint good",
+     "v": "the fit of the foot, not the clamps",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Open time, and time in all",
+     "v": "4 to 6 minutes, 10 to 15 minutes",
+     "b": "S",
+     "s": [
+      "tb"
+     ]
+    },
+    {
+     "k": "Coldest shop",
+     "v": "10 °C",
+     "b": "S",
+     "s": [
+      "tb"
+     ]
+    },
+    {
+     "k": "24 bars push the lid up with",
+     "v": "24 x 31 = 744 N, like a 76 kg person",
+     "b": "C",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "A bar slips and leaves a dent.",
+     "fix": "Use rubber tips. Lift the dent with a drop of water while the wood is fresh. The top of the brace is carved away later anyway.",
+     "s": [
+      "bar7"
+     ]
+    },
+    {
+     "see": "The end of a home-cut glass rod splinters.",
+     "fix": "Wrap tape round the cut before you saw, and use a fine-toothed hacksaw. Cover the end with a rubber cap.",
+     "s": [
+      "tape"
+     ]
+    },
+    {
+     "see": "A brace has slid off its line.",
+     "fix": "In the first few minutes you can take the bars off and push it back. Once the glue grabs, it is too late to slide it.",
+     "s": []
+    },
+    {
+     "see": "You passed ten minutes and bars are still lying there.",
+     "fix": "Take it all off, wipe it clean with a damp cloth, let it dry a day and start again. Old glue looks wet, but it no longer grips.",
+     "s": []
+    },
+    {
+     "see": "A few weeks later the dome is nearly gone.",
+     "fix": "The top was glued damp, or a flat foot was forced down. By our sums, braces glued at 60% and dried to 45% lose nearly the whole dome. The braces have to come off.",
+     "s": []
+    },
+    {
+     "see": "Later, a wrinkle in the top behind the bridge.",
+     "fix": "Heat has let the brace go. Frank Ford shows this on a guitar left in a hot car, at 65 to 80 °C. Titebond softens sooner than hide glue. Never leave a guitar in a parked car.",
+     "s": [
+      "heat",
+      "creep"
+     ]
+    }
+   ],
+   "care": "Every bar is a loaded spring. Wear eye protection from the first bar to the last, keep your face out of line with them, and take them off one at a time with a hand round each. If you cut your own rods from glass fibre, wrap tape round the cut, and wear gloves and a respirator. The dust and splinters are glass."
+  },
+  {
+   "id": "backs",
+   "name": "Brace the back",
+   "kanji": "背",
+   "lead": "The back gets a thin strip along its seam and four braces across it. The strip has its grain running across the back, so it ties the two halves together. The braces sit straight on the wood of the back, in gaps you cut through the strip.",
+   "books": [],
+   "tools": [
+    "The 4.57 m dish",
+    "Spruce strip, 18 x 2.5 mm, grain running across it, in several short pieces",
+    "Straightedge and marking knife",
+    "Dozuki saw",
+    "6 mm and 12 mm nomi",
+    "Cabinet scraper",
+    "Go-bar deck, bars and cauls",
+    "Titebond Original",
+    "Respirator, for rosewood dust"
+   ],
+   "method": [
+    {
+     "do": "Lay the back in the 4.57 m dish, show face down. Scrape the seam on the inside until it is clean and fresh.",
+     "why": "Glue needs clean wood. Old dust, wax or glue on the face keeps it out.",
+     "check": "Bright wood, no old glue",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Glue the strip over the seam, from the neck block to the tail block, with a 10 mm caul on top and a bar about every 60 mm.",
+     "why": "With the grain across, the strip can break easily while you handle it, but it cannot split along the seam. Ready-made strips are 20 mm wide and 2 mm thick.",
+     "check": "A thin bead on both sides, and the strip straight on the seam",
+     "b": "S",
+     "s": [
+      "middle",
+      "strip"
+     ],
+     "off": false
+    },
+    {
+     "do": "Wait a day. Mark the four braces at 62, 170, 300 and 410 mm from the neck end, square across.",
+     "why": "The places come from our plan.",
+     "check": "Each pair of knife lines is 8 mm apart. Try them with the brace itself",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Saw down the inside of each pair of lines, through the strip and no further.",
+     "why": "The back is only 2.6 mm thick. Every tooth mark in it stays there.",
+     "check": "Two clean cuts, just reaching the dark wood",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Chisel out the piece between the cuts, bevel side down, a thin slice at a time.",
+     "why": "You can feel the end of it. Rosewood is about 4.6 times as hard as spruce (10,440 against 2,270 N), so the chisel suddenly stops biting.",
+     "check": "Clean, flat rosewood in the gap",
+     "b": "C",
+     "s": [
+      "janka",
+      "sitka"
+     ],
+     "off": false
+    },
+    {
+     "do": "Stand each brace in its gap, hands off, with a lamp behind it.",
+     "why": "A crumb of strip 0.3 mm thick holds the middle of a brace up along a hand's breadth.",
+     "check": "No light under the foot, and none in the gap",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Glue the first and second brace, then an hour later the third and fourth. Four bars on the short ones, five or six on the long ones.",
+     "why": "Two at a time is easy inside the open time. Four at a time is a race.",
+     "check": "Bars on within 10 minutes, an even bead on both sides",
+     "b": "C",
+     "s": [
+      "tb"
+     ],
+     "off": false
+    },
+    {
+     "do": "Next day, lift the back out and lay a 300 mm straightedge across the outside.",
+     "why": "150 x 150 / (2 x 4570) = 2.5 mm. On the top the same test gives 1.5 mm.",
+     "check": "It rocks on the middle, with about 2.5 mm of air under each end",
+     "b": "C",
+     "s": [],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Back braces",
+     "v": "8 mm wide, 13 mm high, 248, 240, 318 and 359 mm long",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Seam strip",
+     "v": "18 mm wide, 2.5 mm thick",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Glued at 45%, kept at 45%",
+     "v": "the 4.6 m dome stays",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Glued at 60%, dried to 45%",
+     "v": "it flattens to about 9 m",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Before you carve these braces",
+     "v": "24 hours",
+     "b": "S",
+     "s": [
+      "tbfaq"
+     ]
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The brace rocks in its gap.",
+     "fix": "A bit of strip is left on the floor, or the gap is too narrow. Take it out and clear the corner with the 6 mm chisel.",
+     "s": []
+    },
+    {
+     "see": "You cut into the back.",
+     "fix": "A shallow line under a brace does no harm. A deep one beside it can become a crack: work glue into it and lay a small spruce patch across.",
+     "s": []
+    },
+    {
+     "see": "A piece of the strip snapped.",
+     "fix": "It has no strength along its length, so this is normal. Glue the pieces end to end. Kits come with five short strips.",
+     "s": [
+      "pieces"
+     ]
+    }
+   ],
+   "care": "Rosewood dust can make you allergic to it, most often on the skin. Wear a respirator and long sleeves, and use a vacuum. Eye protection stays on whenever bars are up. Push the chisel away from your other hand."
+  }
+ ],
+ "sources": {
+  "split": [
+   "Luthiers Forum on splitting brace wood",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=566534"
+  ],
+  "split2": [
+   "Luthiers Forum on foot and split, snippet only",
+   "https://luthiersforum.com/forum/viewtopic.php?p=742576"
+  ],
+  "runout": [
+   "Frank Ford on runout",
+   "https://lutherie.net/frankford.runout.html"
+  ],
+  "usda": [
+   "USDA Wood Handbook, figures from this project's notes, page not reopened",
+   "https://research.fs.usda.gov/download/treesearch/62200.pdf"
+  ],
+  "quarter": [
+   "Liutaio Mottola on quartersawn braces, snippet only",
+   "https://www.liutaiomottola.com/myth/quartersawn.htm"
+  ],
+  "blanks": [
+   "StewMac brace blanks, snippet only",
+   "https://www.stewmac.com/tonewoods/shop-tonewood-by-instrument/acoustic-guitar-wood/braces-and-blocks-and-blanks-for-acoustic-guitar/uncarved-guitar-braces/"
+  ],
+  "kit": [
+   "StewMac dreadnought kit instructions, snippet only",
+   "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/building-instruments/dreadnought-guitar-kit-instructions/download-dreadnought-guitar-kit-instructions"
+  ],
+  "flex": [
+   "Luthiers Forum on using radius dishes, snippet only",
+   "https://www.luthiersforum.com/forum/viewtopic.php?f=10102&t=11760"
+  ],
+  "place": [
+   "Luthiers Forum on where to sand in the dish, snippet only",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=734027"
+  ],
+  "roll": [
+   "StewMac on radiusing braces, snippet only",
+   "https://www.stewmac.com/video-and-ideas/tips-du-jour/mailbag-episode57-radiusing-braces/"
+  ],
+  "lapfww": [
+   "Fine Woodworking on cutting the half-lap, free part",
+   "https://www.finewoodworking.com/project-guides/joinery/cutting-the-half-lap"
+  ],
+  "fit": [
+   "Fine Woodworking on stronger tenons",
+   "https://www.finewoodworking.com/2016/11/29/tips-stronger-tenons"
+  ],
+  "gluefww": [
+   "Fine Woodworking on gluing up joints",
+   "https://www.finewoodworking.com/2010/05/10/how-to-glue-up-joints-tips-on-gluing"
+  ],
+  "west": [
+   "Westfarthing Woodworks on bracing the top, snippet only",
+   "https://www.westfarthingwoodworks.com/how-to-make-an-acoustic-guitar-series-part-four-bracing-the-top/"
+  ],
+  "kerf": [
+   "Carbatec on the Z-Saw dozuki, snippet only",
+   "https://www.carbatec.com.au/zetsaw-for-hardwoods-dozuki-240mm"
+  ],
+  "martinx": [
+   "Unofficial Martin Guitar Forum on the X joint, snippet only",
+   "https://umgf.com/the-martin-x-joint-t95363.html"
+  ],
+  "cap": [
+   "Luthiers Forum on reinforcing the X, snippet only",
+   "https://luthiersforum.com/forum/viewtopic.php?t=51515"
+  ],
+  "deck": [
+   "Luthiers Forum on go-bar decks",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=675932"
+  ],
+  "bar5": [
+   "Luthiers Forum on go-bar force, snippet only",
+   "https://luthiersforum.com/forum/viewtopic.php?t=1488"
+  ],
+  "bar7": [
+   "StewMac go-bar rods, snippet only",
+   "https://www.stewmac.com/shop-by-brand/stewmac/go-bar-clamping-rod"
+  ],
+  "rod": [
+   "Goodwinds glass rod figures, snippet only",
+   "https://www.aircraftspruce.com/catalog/pdf/Goodwinds%20RodsTubes%20Specs.pdf"
+  ],
+  "tape": [
+   "Instructables on cutting glass rod, snippet only",
+   "https://www.instructables.com/Preventing-Splintering-While-Cutting-Fiberglass-Ro"
+  ],
+  "tb": [
+   "Titebond Original data sheet",
+   "https://www.titebond.com/product/glues/d4d28015-603f-4dfc-a7d9-f684acc71207"
+  ],
+  "tbfaq": [
+   "Titebond questions and answers",
+   "https://www.titebond.com/resources/use/glues/faqs"
+  ],
+  "taylor": [
+   "Taylor Guitars on humidity",
+   "https://woodandsteel.taylorguitars.com/issue/2021-issue-1/ask-bob/ask-bob-humidity-and-guitars/"
+  ],
+  "shop": [
+   "Woodworking Network on a guitar shop, snippet only",
+   "https://www.woodworkingnetwork.com/magazine/glimpse-acoustic-guitar-building"
+  ],
+  "plate": [
+   "Frank Ford on a new bridge plate",
+   "https://www.frets.com/FretsPages/Luthier/Technique/Guitar/Structural/NewBridgePlate/newbrplt2.html"
+  ],
+  "grain": [
+   "Premier Guitar on bridge plates, snippet only",
+   "https://www.premierguitar.com/sure-your-acoustics-woods-are-important-but-is-its-bridge-plate-up-to-snuff"
+  ],
+  "heat": [
+   "Frank Ford on a top that let go of its brace",
+   "https://www.frets.com/FretsPages/Luthier/Technique/Guitar/Structural/XBraceWrinkle/xwrinkle1.html"
+  ],
+  "creep": [
+   "Frank Ford's glue and heat test",
+   "https://www.frets.com/FretsPages/Luthier/Data/Materials/GlueTest/gluetest.html"
+  ],
+  "strip": [
+   "Maderas Barber back strip, snippet only",
+   "https://maderasbarber.com/en/classical-flamenco-guitar-accessories/6641-f-03-spruce-reinforcement-for-backs-470x20x2-mm.html"
+  ],
+  "middle": [
+   "Middlebury College on bracing the back, snippet only",
+   "https://community.middlebury.edu/~sax/guitar_building/back_bracing.htm"
+  ],
+  "pieces": [
+   "StewMac shaped braces with five short strips, snippet only",
+   "https://www.stewmac.com/tonewoods/wood-parts/shaped-braces-for-dreadnought-guitar"
+  ],
+  "yamaha": [
+   "Yamaha on its guitar factory, snippet only",
+   "https://jp.yamaha.com/products/contents/guitars_basses/guitar_factory/002/index.html"
+  ],
+  "janka": [
+   "The Wood Database on East Indian rosewood",
+   "https://www.wood-database.com/east-indian-rosewood/"
+  ],
+  "sitka": [
+   "The Wood Database on Sitka spruce",
+   "https://www.wood-database.com/sitka-spruce/"
+  ],
+  "under": [
+   "Luthiers Forum on bracing below 40%, snippet only",
+   "https://luthiersforum.com/forum/viewtopic.php?t=56560"
+  ]
+ }
+}

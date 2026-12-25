@@ -1,0 +1,918 @@
+{
+ "steps": [
+  {
+   "id": "flat",
+   "name": "Flatten the stones",
+   "kanji": "砥",
+   "lead": "A waterstone cuts fast because it wears away. The middle goes first, so the stone turns hollow, and a hollow stone cannot make a straight edge or a flat back. Every sharpening starts here. It takes two minutes.",
+   "books": [],
+   "tools": [
+    "King 1000/6000 waterstone",
+    "Coarse diamond plate, flat and larger than the stone",
+    "Pencil",
+    "Bowl of water",
+    "Cloth"
+   ],
+   "method": [
+    {
+     "do": "Stand the stone in water with only the 1000 side under. Splash the 6000 side when you use it.",
+     "why": "David Charlesworth soaks dry 800 and 1200 stones for about five minutes, and only sprays those of 4000 and finer. A dry stone clogs.",
+     "check": "No more bubbles come up, and water stands on the surface",
+     "b": "S",
+     "s": [
+      "charles"
+     ],
+     "off": false
+    },
+    {
+     "do": "Draw a pencil grid over the whole 1000 side, right out to all four edges.",
+     "why": "The pencil shows you which parts of the stone have not touched the plate yet.",
+     "check": "The lines reach every corner",
+     "b": "S",
+     "s": [
+      "grid"
+     ],
+     "off": false
+    },
+    {
+     "do": "Rub the stone on the wet diamond plate. Turn it now and then, and use the whole plate.",
+     "why": "The rim stands highest, so it goes first. Use this plate only for stones.",
+     "check": "The pencil fades from the rim toward the middle",
+     "b": "S",
+     "s": [
+      "lapping"
+     ],
+     "off": false
+    },
+    {
+     "do": "Keep going until the last mark in the middle has gone.",
+     "why": "",
+     "check": "No pencil anywhere",
+     "b": "S",
+     "s": [
+      "grid"
+     ],
+     "off": false
+    },
+    {
+     "do": "Rinse the stone and the plate. Then do the same to the 6000 side.",
+     "why": "One coarse grain on the fine stone will scratch every edge you bring to it.",
+     "check": "Both sides are clean, and no grit is left on your hands",
+     "b": "E",
+     "s": [],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "When to flatten",
+     "v": "Lightly and often",
+     "b": "S",
+     "s": [
+      "grid"
+     ]
+    },
+    {
+     "k": "Diamond plate",
+     "v": "about 120 microns, like P120 paper",
+     "b": "S",
+     "s": [
+      "lapping"
+     ]
+    },
+    {
+     "k": "What the 1000 stone loses while you sharpen one dull iron",
+     "v": "about 0.03 mm",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Grains in a 1000 and in a 6000 stone",
+     "v": "about 14 and 3 microns, other brands",
+     "b": "S",
+     "s": [
+      "grits"
+     ]
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The marks in the middle will not go.",
+     "fix": "The stone is very hollow. Keep on, and do not press harder. Pressing only wears the plate.",
+     "s": []
+    },
+    {
+     "see": "The plate slides and stops cutting.",
+     "fix": "It is full of mud. Rinse both and start again with clean water.",
+     "s": []
+    },
+    {
+     "see": "A stone breaks after a cold night.",
+     "fix": "Water froze inside it. Charlesworth warns that stored stones shatter in frost. Keep them where it does not freeze.",
+     "s": [
+      "charles"
+     ]
+    }
+   ],
+   "care": "Wet stones are heavy and slippery. Put a damp cloth or a rubber mat under the stone so that it cannot move when you push."
+  },
+  {
+   "id": "ura",
+   "name": "Tap out the back",
+   "kanji": "裏",
+   "lead": "The back of a Japanese blade is hollow, so only a narrow flat round the rim touches the stone. Every sharpening eats a little of the flat behind the edge. When it gets thin, you tap the soft iron on the bevel side, and that pushes the hard steel toward the back until there is flat to work with again. Go slowly. This is the one job here that can break the blade.",
+   "books": [],
+   "tools": [
+    "Small light hammer with a narrow head, not the 375 g genno",
+    "Steel block with one rounded corner",
+    "6000 stone, freshly flattened",
+    "Pencil or marker",
+    "Lamp",
+    "Safety glasses"
+   ],
+   "method": [
+    {
+     "do": "Lay the back flat on the 6000 stone. Take a few strokes, then turn it to the lamp.",
+     "why": "Honing the bevel grinds this flat away. Where it stays unpolished, the edge sits lower than the sides.",
+     "check": "You see a shiny line behind the edge, and where it is dull or missing",
+     "b": "S",
+     "s": [
+      "tapout",
+      "tuneup"
+     ],
+     "off": false
+    },
+    {
+     "do": "Look how wide the shiny flat is. If it is half a millimetre or more everywhere, leave the hammer alone and go on to the bevel.",
+     "why": "Tapping is a repair, not a habit. On our bench one dull edge costs about 0.15 mm of flat.",
+     "check": "You know the thinnest place",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Find the line on the bevel where the bright steel meets the grey iron. Draw a line of your own across the middle of the grey iron.",
+     "why": "Speetjens strikes the bevel along a line about halfway to the weld. Another builder warns that a blow on the hard steel, or on the iron close to it, can break the blade.",
+     "check": "Your line is about 9 mm from the edge, and the bright steel ends about 4 mm from it",
+     "b": "S",
+     "s": [
+      "tuneup",
+      "cracked"
+     ],
+     "off": false
+    },
+    {
+     "do": "Hold the back against the rounded corner of the block, right under your line.",
+     "why": "The hard steel must lie on something. With nothing under it the blow bends it, and hard steel does not bend.",
+     "check": "A light peck sounds solid and does not sting your fingers",
+     "b": "S",
+     "s": [
+      "uradashi",
+      "tuneup"
+     ],
+     "off": false
+    },
+    {
+     "do": "Peck along the line with small, light blows. Slide the blade along and keep the hammer over the corner.",
+     "why": "If the hammer always falls on the same spot, it cannot stray onto the steel. Covington wants the lightest hammer you have.",
+     "check": "A row of small marks, all in the grey iron",
+     "b": "S",
+     "s": [
+      "uradashi"
+     ],
+     "off": false
+    },
+    {
+     "do": "Stop often. Rub the back on the 6000 stone and look again.",
+     "why": "You are after a line, not a wide band.",
+     "check": "The shiny line runs from corner to corner without a break",
+     "b": "S",
+     "s": [
+      "tuneup"
+     ],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Hard steel in a plane blade",
+     "v": "roughly 1 to 3 mm thick",
+     "b": "S",
+     "s": [
+      "layers"
+     ]
+    },
+    {
+     "k": "Where the soft iron begins, on a 28° bevel with 2 mm of steel",
+     "v": "4.3 mm from the edge",
+     "b": "C",
+     "s": [
+      "layers"
+     ]
+    },
+    {
+     "k": "Flat we aim for",
+     "v": "0.5 to 1.5 mm",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Rub the back only this near the edge",
+     "v": "3 to 4 mm",
+     "b": "S",
+     "s": [
+      "uradashi"
+     ]
+    },
+    {
+     "k": "One peck: a 115 g hammer falling 5 cm",
+     "v": "0.06 joules",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "The same drop with a 375 g genno",
+     "v": "0.18 joules, three times as hard",
+     "b": "C",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "A click, or a thin dark line in the bright steel.",
+     "fix": "The steel has cracked. The blow was too hard or in the wrong place. Grind back past the crack, or buy a new iron. No stroke on a stone closes it.",
+     "s": [
+      "tuneup"
+     ]
+    },
+    {
+     "see": "You do not trust yourself with the hammer.",
+     "fix": "Then do not tap. Rub the whole back flatter on the stone instead. The flat gets wider and slower to work, but the blade stays whole.",
+     "s": [
+      "tuneup"
+     ]
+    },
+    {
+     "see": "The shaving has a gap in the middle and the iron looks sharp.",
+     "fix": "The flat has run out there, and the edge ends in the hollow. Tap out that place.",
+     "s": []
+    }
+   ],
+   "care": "Wear safety glasses, because hard steel can chip and fly. Wrap the sides of the blade in tape where you hold it, and keep your fingers off the edge between looks."
+  },
+  {
+   "id": "hone",
+   "name": "Hone the bevel",
+   "kanji": "研",
+   "lead": "The bevel is wide and flat, and it is the only guide you need. Let it lie on the stone by itself. The 1000 stone does the work and the 6000 stone cleans up after it. You are waiting for one sign: the burr, a thread of steel that curls up at the back when the bevel has reached the edge.",
+   "books": [],
+   "tools": [
+    "King 1000/6000 waterstone, flattened",
+    "Bowl of water",
+    "Lamp",
+    "Cloth",
+    "Bevel gauge"
+   ],
+   "method": [
+    {
+     "do": "Look straight at the edge under the lamp before you start.",
+     "why": "A sharp edge is too thin to shine. White means it is rounded or chipped there.",
+     "check": "You know where the white line is, and where the nicks are",
+     "b": "S",
+     "s": [
+      "maple",
+      "tests"
+     ],
+     "off": false
+    },
+    {
+     "do": "Lay the bevel on the wet 1000 stone and rock it gently until it sits. Put your fingertips on the bevel, close behind the edge.",
+     "why": "If you lean on the back of the bevel, you only wear the soft iron. The bevel gets thinner and the burr never comes.",
+     "check": "Water squeezes out along the whole edge",
+     "b": "S",
+     "s": [
+      "odate",
+      "bevels"
+     ],
+     "off": false
+    },
+    {
+     "do": "Rub to and fro at that one angle. Use the whole length of the stone, and keep adding water.",
+     "why": "Speed makes the hands rock. A slow stroke that lies flat gets there first.",
+     "check": "Even grey scratches from corner to corner",
+     "b": "S",
+     "s": [
+      "odate"
+     ],
+     "off": false
+    },
+    {
+     "do": "Wipe the blade. Draw your thumb from the back out over the edge, never along it.",
+     "why": "The burr proves that the bevel has met the back. Without it you are polishing a dull edge.",
+     "check": "A small catch all the way across, at the nick too",
+     "b": "S",
+     "s": [
+      "tuneup",
+      "kmt"
+     ],
+     "off": false
+    },
+    {
+     "do": "No catch at one place? Go back to the 1000 stone and press a little more over that place.",
+     "why": "",
+     "check": "The burr is there from corner to corner",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Wipe the blade and wash your hands. Hone on the wet 6000 stone until the grey scratches are gone.",
+     "why": "Coarse grains carried over will scratch the fine stone. A narrow bright band means that you have rocked and the bevel is round.",
+     "check": "The whole bevel shines evenly in the lamp",
+     "b": "S",
+     "s": [
+      "odate",
+      "tuneup"
+     ],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Our bevel",
+     "v": "28°",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "What makers use",
+     "v": "27.5° to 30°. Another says 25°, and 28° to 30° for hard wood",
+     "b": "S",
+     "s": [
+      "bevels",
+      "niwaki"
+     ]
+    },
+    {
+     "k": "Steel to take off a dull iron",
+     "v": "about 0.06 mm, measured square to the bevel",
+     "b": "C",
+     "s": [
+      "worn"
+     ]
+    },
+    {
+     "k": "Strokes there and back on the 1000 stone, then on the 6000",
+     "v": "about 260, then about 110",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Edge after a 1000 stone",
+     "v": "about 0.7 microns wide",
+     "b": "S",
+     "s": [
+      "apex"
+     ]
+    },
+    {
+     "k": "Edge after a 6000 stone",
+     "v": "about 0.2 microns wide",
+     "b": "C",
+     "s": [
+      "apex"
+     ]
+    }
+   ],
+   "wrong": [
+    {
+     "see": "You have rubbed for ages and there is no burr.",
+     "fix": "Colour the bevel with a marker, take ten strokes and look. If ink is left at the edge, your weight is on the heel. Move your fingers forward.",
+     "s": [
+      "bevels"
+     ]
+    },
+    {
+     "see": "The bevel has a belly and shows only a narrow bright band.",
+     "fix": "You are rocking. Slow down and press less. If it is bad, set the angle again with a guide, then go back to your hands.",
+     "s": [
+      "tuneup",
+      "evans"
+     ]
+    },
+    {
+     "see": "The new edge chips on its first day.",
+     "fix": "The bevel is too thin. Make it a few degrees steeper.",
+     "s": [
+      "chips",
+      "bevels"
+     ]
+    },
+    {
+     "see": "The edge is not straight.",
+     "fix": "Hold it at arm's length and look along it. Then check the stone, because a hollow stone makes a round edge.",
+     "s": [
+      "tuneup"
+     ]
+    }
+   ],
+   "care": "This edge can cut deep before you feel it. Your hands are wet and the blade is slippery, so keep your fingertips on the bevel and let nothing hang over the edge. Do not use a dry grinder: it burns the thin steel, and burnt steel stays soft."
+  },
+  {
+   "id": "burr",
+   "name": "Turn off the burr",
+   "kanji": "返",
+   "lead": "The burr is still hanging on the edge like a loose thread. If you plane with it, it breaks away and leaves the edge ragged. So you coax it off: a few strokes on the back, a few on the bevel, lighter each time, until there is nothing left to feel.",
+   "books": [],
+   "tools": [
+    "6000 stone, flat and wet",
+    "Lamp",
+    "Pine offcut with clean end grain",
+    "Cloth",
+    "Light machine oil or camellia oil"
+   ],
+   "method": [
+    {
+     "do": "Lay the back dead flat on the 6000 stone. Take about ten light strokes.",
+     "why": "Speetjens takes a big burr off gently on a fine stone and does not break it off. The back goes only on a flat stone.",
+     "check": "The burr is gone from the back. You can feel it on the bevel side now",
+     "b": "S",
+     "s": [
+      "tuneup"
+     ],
+     "off": false
+    },
+    {
+     "do": "Turn the blade over. Take about ten strokes on the bevel, lighter still.",
+     "why": "Each turn wears it thinner. Two passes on the same side do nothing, because the burr is lying on the other one.",
+     "check": "The burr has gone back over, and it is smaller",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Go on from side to side, and press less each time.",
+     "why": "If you press hard while the burr is long, it tears off and takes some of the edge with it.",
+     "check": "Your thumb finds nothing on either side",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Stand with the lamp behind you and look straight at the edge.",
+     "why": "A bright dot is a nick, or a piece of burr that is still there.",
+     "check": "A black line. No white line and no bright dots",
+     "b": "S",
+     "s": [
+      "maple",
+      "tests"
+     ],
+     "off": false
+    },
+    {
+     "do": "Clamp the pine and pare its end grain with the edge.",
+     "why": "Soft wood is the hard test. A dull edge crushes it. Shaving the hair on your arm tells you little, because a dull razor does that too.",
+     "check": "A whole shaving, and a smooth, shiny surface",
+     "b": "S",
+     "s": [
+      "tests",
+      "maple"
+     ],
+     "off": false
+    },
+    {
+     "do": "Dry the blade, the hollow too, and wipe it with a drop of oil.",
+     "why": "Wipe the oil off again before the tool touches spruce.",
+     "check": "No water left in the hollow",
+     "b": "S",
+     "s": [
+      "kmt",
+      "fox"
+     ],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "What is left of a burr after a 1000 stone",
+     "v": "about 1.5 microns thick and 5 microns long",
+     "b": "S",
+     "s": [
+      "burrs"
+     ]
+    },
+    {
+     "k": "Turns from side to side",
+     "v": "about four",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Thinnest shaving in a planing contest",
+     "v": "9 microns",
+     "b": "S",
+     "s": [
+      "nine"
+     ]
+    },
+    {
+     "k": "A Japanese iron in Douglas fir reached its limit after",
+     "v": "just under 200 passes over a 1.2 m board",
+     "b": "C",
+     "s": [
+      "beach"
+     ]
+    },
+    {
+     "k": "What a dull knife does under a glue line",
+     "v": "It crushes the cells and breaks their walls",
+     "b": "S",
+     "s": [
+      "crushed"
+     ]
+    },
+    {
+     "k": "How far our iron goes before it is dull",
+     "v": "about 190 m in spruce, 90 m in rosewood, 50 m in ebony",
+     "b": "E",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The burr is there again every time you turn the blade.",
+     "fix": "You are pressing too hard, or lifting the blade. Lay it flat and let it glide.",
+     "s": []
+    },
+    {
+     "see": "The edge dies all at once in rosewood or ebony.",
+     "fix": "Rosewood can hold chalky grains that dull steel fast, and ebony wears every edge. Sharpen before the plane starts to skate, not after.",
+     "s": [
+      "rosedb",
+      "ebonydb"
+     ]
+    },
+    {
+     "see": "It shaves hair but tears the pine.",
+     "fix": "Trust the pine. Go back to the 6000 stone, or to the 1000 if the lamp shows a white line.",
+     "s": [
+      "tests",
+      "maple"
+     ]
+    },
+    {
+     "see": "Shavings catch under the chip breaker.",
+     "fix": "You lifted the blade on the back stone and rounded the back, so nothing can sit tight on it. Rub the back flat again.",
+     "s": []
+    }
+   ],
+   "care": "The edge is as sharp as it will ever be. Never test it along your finger. Clamp the pine, and keep both hands behind the edge when you pare."
+  },
+  {
+   "id": "dai",
+   "name": "Set the iron",
+   "kanji": "台",
+   "lead": "The wooden body of the plane is the dai. The iron is its own wedge, and you set it with a hammer. Tap the iron to go deeper, and tap the back of the body to draw it out again. Three or four taps decide between dust, a torn board and a shaving you can read through.",
+   "books": [],
+   "tools": [
+    "Kanna body, iron and chip breaker",
+    "Hammer, about 300 g",
+    "Lamp",
+    "Spruce offcut, clamped",
+    "Calipers"
+   ],
+   "method": [
+    {
+     "do": "Put the chip breaker on the back of the iron and hold the two against the lamp.",
+     "why": "Shavings find any gap, wedge in it and jam the plane.",
+     "check": "No light between them at the edge",
+     "b": "S",
+     "s": [
+      "capset"
+     ],
+     "off": false
+    },
+    {
+     "do": "Slide the iron into the body by hand until it holds. Set the chip breaker on it under the pin, well back from the edge.",
+     "why": "",
+     "check": "The edge is still inside the mouth",
+     "b": "S",
+     "s": [
+      "hunter"
+     ],
+     "off": false
+    },
+    {
+     "do": "Turn the plane over and look along the sole. Tap the head of the iron until a dark hairline shows.",
+     "why": "Every tap moves it a few hundredths of a millimetre.",
+     "check": "A hairline from one side to the other",
+     "b": "S",
+     "s": [
+      "hunter"
+     ],
+     "off": false
+    },
+    {
+     "do": "One side deeper than the other? Tap the head nearer the side that has to come down. Too deep? Tap the back end of the body, left and right in turn.",
+     "why": "Tap once and look again. How the corners answer depends on how the iron fits its bed.",
+     "check": "The hairline is even",
+     "b": "S",
+     "s": [
+      "hunter"
+     ],
+     "off": false
+    },
+    {
+     "do": "Tap the chip breaker down to about 0.4 mm from the edge. Go to 0.2 mm when the grain is wild.",
+     "why": "It bends the shaving up before it can split the wood ahead of the edge. It can nudge the iron too, so look along the sole again.",
+     "check": "A sliver of iron shows, as wide as four sheets of paper",
+     "b": "E",
+     "s": [
+      "capset"
+     ],
+     "off": false
+    },
+    {
+     "do": "Pull a shaving off the spruce with the left, the middle and the right of the iron.",
+     "why": "",
+     "check": "Three shavings alike, 0.03 to 0.05 mm thick, and you can read print through them",
+     "b": "S",
+     "s": [
+      "thin"
+     ],
+     "off": false
+    },
+    {
+     "do": "Look at the board from low down, against the light.",
+     "why": "A raised line is a nick. A dull, woolly patch is crushed or torn wood.",
+     "check": "It shines like satin, with no lines and no rough patches",
+     "b": "E",
+     "s": [],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Hammer for setting the iron",
+     "v": "about 300 g",
+     "b": "S",
+     "s": [
+      "hammer"
+     ]
+    },
+    {
+     "k": "Slope of the iron in the body",
+     "v": "38° to 39°",
+     "b": "S",
+     "s": [
+      "hunter",
+      "bed"
+     ]
+    },
+    {
+     "k": "Room under a 28° bevel",
+     "v": "10°",
+     "b": "C",
+     "s": [
+      "bed"
+     ]
+    },
+    {
+     "k": "Chip breaker, for ordinary work",
+     "v": "0.5 to 1 mm. We say 0.4",
+     "b": "S",
+     "s": [
+      "capset"
+     ]
+    },
+    {
+     "k": "Chip breaker, for wild grain",
+     "v": "0.2 to 0.3 mm",
+     "b": "S",
+     "s": [
+      "capset"
+     ]
+    },
+    {
+     "k": "Angle at the tip of the chip breaker",
+     "v": "50° to 80°",
+     "b": "S",
+     "s": [
+      "capedge"
+     ]
+    },
+    {
+     "k": "Wear after 200 m on a planing machine, with the chip breaker at 0.1 mm, at 0.2 mm, and with none",
+     "v": "8, 6 and 2 microns",
+     "b": "S",
+     "s": [
+      "capwear"
+     ]
+    },
+    {
+     "k": "Hollow in the sole between its contact strips",
+     "v": "0.2 to 0.5 mm",
+     "b": "S",
+     "s": [
+      "sole"
+     ]
+    },
+    {
+     "k": "First shavings, last shavings",
+     "v": "0.05 and 0.02 mm",
+     "b": "E",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The plane skates over the wood, or makes dust.",
+     "fix": "The iron is dull, or set too fine for how dull it is. Look at the edge under the lamp before you tap it deeper.",
+     "s": [
+      "maple"
+     ]
+    },
+    {
+     "see": "The wood tears.",
+     "fix": "Plane it from the other end. Then sharpen, and move the chip breaker closer. In that order.",
+     "s": [
+      "capset",
+      "capdull"
+     ]
+    },
+    {
+     "see": "The shaving comes out crumpled like a concertina.",
+     "fix": "The chip breaker is too close. Give it another tenth of a millimetre.",
+     "s": [
+      "capwear"
+     ]
+    },
+    {
+     "see": "The iron has gone in too far and will not come out.",
+     "fix": "Do not lever it. Hold the plane in your hand and strike the back end of the body firmly. A stuck iron often means that the bed was never fitted to it.",
+     "s": [
+      "stuck"
+     ]
+    },
+    {
+     "see": "The iron went in yesterday and jams today.",
+     "fix": "Wood moves with the air. Take the iron out and let a new body rest in your shop, two to three months if you can and a week at least.",
+     "s": [
+      "swensson"
+     ]
+    }
+   ],
+   "care": "The edge now sticks out of the sole. Never feel for it with a fingertip: look along the sole. Lay the plane on its side, not on the edge. A Japanese plane cuts toward you, so clamp the board and keep your body out of the line."
+  }
+ ],
+ "sources": {
+  "odate": [
+   "Toshio Odate on Japanese blades, Fine Woodworking",
+   "https://www.finewoodworking.com/SkillsAndTechniques/SkillsAndTechniquesPDF.aspx?id=2061"
+  ],
+  "tuneup": [
+   "Jay Speetjens on tuning a Japanese chisel, Fine Woodworking",
+   "https://www.finewoodworking.com/2012/06/09/japanese-chisel-tuneup-part-2"
+  ],
+  "fox": [
+   "John Reed Fox on setting up a Japanese chisel, Fine Woodworking",
+   "https://www.finewoodworking.com/project-guides/hand-tools/how-to-set-up-your-new-japanese-chisel"
+  ],
+  "tapout": [
+   "Andrew Hunter on tapping out a blade, Fine Woodworking",
+   "https://www.finewoodworking.com/project-guides/handplanes/tapping-japanese-plane-blade-andrew-hunter"
+  ],
+  "hunter": [
+   "Andrew Hunter on Japanese planes, Fine Woodworking",
+   "https://www.finewoodworking.com/project-guides/handplanes/get-to-know-japanese-handplanes"
+  ],
+  "swensson": [
+   "Carl Swensson on tuning a Japanese plane, Fine Woodworking",
+   "https://www.finewoodworking.com/SkillsAndTechniques/SkillsAndTechniquesPDF.aspx?id=2678"
+  ],
+  "charles": [
+   "David Charlesworth on waterstones, Fine Woodworking",
+   "https://www.finewoodworking.com/project-guides/hand-tools/a-users-guide-to-waterstones"
+  ],
+  "lapping": [
+   "Deneb Puchalski on flattening waterstones, Fine Woodworking",
+   "https://www.finewoodworking.com/2011/12/08/flatten-waterstones-with-a-coarse-diamond-stone"
+  ],
+  "evans": [
+   "Phil Evans on freehand sharpening, Fine Woodworking",
+   "https://www.finewoodworking.com/2026/11/23/5-tips-to-get-better-at-freehand-sharpening"
+  ],
+  "tests": [
+   "Fine Woodworking readers on testing an edge",
+   "https://www.finewoodworking.com/forum/test-for-sharpness"
+  ],
+  "maple": [
+   "Fine Woodworking readers on a plane that will not cut",
+   "https://www.finewoodworking.com/forum/my-plane-wont-cut-maple"
+  ],
+  "chips": [
+   "Fine Woodworking readers on small chips in an edge",
+   "https://www.finewoodworking.com/forum/small-chips-on-plane-blades-and-chisels"
+  ],
+  "stuck": [
+   "Fine Woodworking readers on a stuck plane iron",
+   "https://www.finewoodworking.com/forum/help-needed-with-1st-japanese-plane"
+  ],
+  "nine": [
+   "Matthew Kenney on a 9 micron shaving, Fine Woodworking",
+   "https://www.finewoodworking.com/2013/02/13/9-reasons-why-i-dont-sharpen-my-plane-blades-as-well-as-i-thought"
+  ],
+  "kmt": [
+   "Katz-Moses Tools on sharpening a chisel",
+   "https://kmtools.com/blogs/news/how-to-sharpen-a-chisel"
+  ],
+  "ebonydb": [
+   "The Wood Database on Gaboon ebony",
+   "https://www.wood-database.com/gaboon-ebony/"
+  ],
+  "rosedb": [
+   "The Wood Database on East Indian rosewood",
+   "https://www.wood-database.com/east-indian-rosewood/"
+  ],
+  "bevels": [
+   "Covington and Sons on bevel angles, snippet only",
+   "https://covingtonandsons.com/2019/10/11/sharpening-part-11-supernatural-bevel-angles/"
+  ],
+  "uradashi": [
+   "Covington and Sons on tapping out, snippet only",
+   "https://covingtonandsons.com/2021/04/24/sharpening-japanese-tools-part-30-uradashi-uraoshi/"
+  ],
+  "sole": [
+   "Covington and Sons on the sole of the plane, snippet only",
+   "https://covingtonandsons.com/tag/raboter/"
+  ],
+  "niwaki": [
+   "Niwaki on plane bevels, snippet only",
+   "https://www.niwaki.com/us/plane/"
+  ],
+  "cracked": [
+   "Sawmill Creek on a blade that cracked, snippet only",
+   "https://sawmillcreek.org/threads/on-ura-dashi-failure-and-success.251101/"
+  ],
+  "layers": [
+   "Japan Monozukuri on laminated blades, snippet only",
+   "https://japanmonozukuri.com/japanese-plane-chisel-engineering-hagane-jigane-laminated-steel/"
+  ],
+  "grid": [
+   "Japanese Tools Australia on flattening stones, snippet only",
+   "https://www.japanesetools.com.au/blogs/the-jta-blog/flattening-waterstones"
+  ],
+  "bed": [
+   "Japanese Tools Australia, a plane by Mizuno, snippet only",
+   "https://www.japanesetools.com.au/products/togo-hagane-kanna-by-seisuke-mizuno"
+  ],
+  "grits": [
+   "Lee Valley grit chart, snippet only",
+   "https://www.leevalley.com/en-us/tools/grit-charts"
+  ],
+  "apex": [
+   "Science of Sharp on edge width after each stone, snippet only",
+   "https://scienceofsharp.com/2014/04/16/the-honing-progression/"
+  ],
+  "burrs": [
+   "Science of Sharp on burrs, snippet only",
+   "https://scienceofsharp.com/2025/07/18/what-is-a-burr-part-3/"
+  ],
+  "beach": [
+   "Brent Beach's table of plane iron tests, snippet only",
+   "https://brentbeach.ca/Sharpen/bladetest.html"
+  ],
+  "worn": [
+   "Brent Beach on how wide a worn edge is, snippet only",
+   "https://brentbeach.ca/Sharpen/bevels.html"
+  ],
+  "capwear": [
+   "Review of the Japanese cap iron study, snippet only",
+   "https://planetuning.infillplane.com/html/review_of_cap_iron_study.html"
+  ],
+  "capedge": [
+   "WoodCentral on setting a cap iron, snippet only",
+   "https://www.woodcentral.com/articles/articles_935.php"
+  ],
+  "capset": [
+   "Fred's DIY Plans on chip breakers, snippet only",
+   "https://www.fredsdiyplans.com/sharpening-chisels-and-plane-irons/"
+  ],
+  "capdull": [
+   "WPlane on chip breakers, snippet only",
+   "https://wplane.com/restoration/tuning-chipbreaker"
+  ],
+  "hammer": [
+   "Wood Review on tuning a Japanese plane, snippet only",
+   "https://woodreview.com.au/how-to/tuning-and-using-a-japanese-plane"
+  ],
+  "thin": [
+   "Canadian Woodworking on finishing shavings, snippet only",
+   "https://canadianwoodworking.com/techniques_and_tips/surface-preparation-hand-planing/"
+  ],
+  "crushed": [
+   "A study of dull knives and glue in pine, snippet only",
+   "https://www.doi.org/10.1007/S00107-002-0321-1"
+  ]
+ }
+}

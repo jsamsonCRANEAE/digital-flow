@@ -1,0 +1,901 @@
+{
+ "steps": [
+  {
+   "id": "lip",
+   "name": "Trim the plates flush",
+   "kanji": "払",
+   "lead": "The top and the back still stand 3 to 5 mm out past the sides. That lip has to go, down to the side and no further, because every tool you use next rides on this edge. The wood will help you if you cut the right way along it, and split into the guitar if you do not.",
+   "books": [],
+   "tools": [
+    "24 mm chisel with a flat back, freshly sharpened",
+    "Fine flat file",
+    "Soft cradle for the body",
+    "Good lamp",
+    "Pencil",
+    "Respirator"
+   ],
+   "method": [
+    {
+     "do": "Leave the closed box alone for a full day after the back goes on.",
+     "why": "The maker of the glue asks for at least 24 hours before a new joint is stressed.",
+     "check": "The glue date on the back is yesterday or older",
+     "b": "S",
+     "s": [
+      "tbask"
+     ],
+     "off": false
+    },
+    {
+     "do": "Put on the respirator and start the vacuum before the first cut.",
+     "why": "Spruce, rosewood and mahogany are all on the list of woods that can make you allergic.",
+     "check": "No dust hangs in the lamp light",
+     "b": "S",
+     "s": [
+      "allergy"
+     ],
+     "off": false
+    },
+    {
+     "do": "Find the widest place of each bout and the narrowest place of the waist. Draw arrows on the plate from wide to narrow.",
+     "why": "The grain runs from neck to tail. Going from wide to narrow, a split that starts ahead of the edge runs out into the waste. Going the other way it runs into the guitar. The four places where router users make a climb cut first are the four where the router would otherwise travel from narrow to wide.",
+     "check": "Eight arrows on each plate, four on each half",
+     "b": "C",
+     "s": [
+      "bit"
+     ],
+     "off": false
+    },
+    {
+     "do": "Take the lip down in chips of 1 to 2 mm, always along an arrow.",
+     "why": "Bold chips are safe with the arrows. Against them, one chip of 1 mm on the lower bout can open a split of 4 mm.",
+     "check": "About 0.3 mm of lip is left all round",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Turn the chisel so that its flat back lies on the side. Take shavings of 0.3 mm or less.",
+     "why": "The long flat back is your guide. It cannot dig into the side while it lies flat on it. A thick chip lifts it off, and then it can.",
+     "check": "The back slides on the side and the edge finds nothing more to cut",
+     "b": "S",
+     "s": [
+      "flushch"
+     ],
+     "off": false
+    },
+    {
+     "do": "Across the neck end and the tail end you cut the ends of the fibres. Work from both corners toward the middle, with small bites.",
+     "why": "The last fibres at a corner have nothing behind them, so they break away instead of being cut.",
+     "check": "No crumbs missing from the lower edge of the plate",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Draw a fingernail down across the joint, from plate to side, all the way round.",
+     "why": "A nail feels a step of about 0.05 mm. A bump left here is copied into the ledge, because the gauge rides on it.",
+     "check": "It never catches",
+     "b": "E",
+     "s": [],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Lip left when the outline was sawn",
+     "v": "3 to 5 mm",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Lip on two published builds",
+     "v": "about 1/8 inch (3 mm)",
+     "b": "S",
+     "s": [
+      "om18",
+      "steel"
+     ]
+    },
+    {
+     "k": "Hidden later by binding and purfling, on the top",
+     "v": "3.1 mm from the edge",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Hidden later by plain binding, on the back",
+     "v": "2.0 mm from the edge",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Lengths from wide to narrow, on each half",
+     "v": "204, 105, 191 and 253 mm",
+     "b": "C",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "A split opens ahead of the chisel.",
+     "fix": "Stop. Turn round and cut toward it from the other side. If it ends less than 3 mm from the edge on the top, or 2 mm on the back, the ledge will take it away.",
+     "s": []
+    },
+    {
+     "see": "A split has gone further than that.",
+     "fix": "Work thin glue into it now, tape it shut and leave it until tomorrow. A closed split is a fine line. An open one is a gap for good.",
+     "s": []
+    },
+    {
+     "see": "You have cut a dent into the side.",
+     "fix": "Do not chase it all round. Mark it with pencil. Set the gauge from the good wood on both sides of it, and level the side when the binding is on.",
+     "s": []
+    }
+   ],
+   "care": "A chisel slips when it is blunt or when you push with your weight. Keep both hands behind the edge and never cut toward the hand that holds the body."
+  },
+  {
+   "id": "graft",
+   "name": "Let in the end graft",
+   "kanji": "楔",
+   "lead": "The two sides meet at the tail, and that seam is never perfect. You cut a tapered slot over it and slide in a wedge of the binding wood. A wedge forgives you: if the slot is a little wide, the wedge simply goes deeper until it fills it.",
+   "books": [],
+   "tools": [
+    "Fine-toothed dozuki",
+    "Square block of wood as a saw guide",
+    "Marking knife and steel rule",
+    "12 mm and 6 mm chisels",
+    "Small plane or a flat block with 120 grit",
+    "Lamp",
+    "Titebond Original",
+    "Clamp and a flat block",
+    "Respirator"
+   ],
+   "method": [
+    {
+     "do": "Mark the slot with a knife, centred on the centre line and not on the seam: 20 mm wide at the top, 14 mm at the back.",
+     "why": "No published size for the taper was found, so this one is ours. It is wide enough to hide a seam that wanders by 5 mm.",
+     "check": "Both lines are the same distance from the centre line at each end",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Saw down each line just inside it, on the waste side, with the block held against the blade.",
+     "why": "A slip then hurts only waste, and the block keeps the saw square.",
+     "check": "You reach the pale tail block and no further, about 2.1 mm deep",
+     "b": "S",
+     "s": [
+      "butt"
+     ],
+     "off": false
+    },
+    {
+     "do": "Pare the waste away with the chisel, down to the block. Lay the rule across the floor.",
+     "why": "A high spot in the middle makes the wedge rock, and a rocking wedge cannot close its edges.",
+     "check": "No light under the rule, and dark wood nowhere on the floor",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Push the wedge in from the wide end and hold the lamp behind it. See which end of which edge lets light through.",
+     "why": "The wedge stops where it is tight. The light shows where it is not.",
+     "check": "You know which end is tight",
+     "b": "S",
+     "s": [
+      "kitchen"
+     ],
+     "off": false
+    },
+    {
+     "do": "Plane two or three strokes off the tight end of the wedge and push it in again. Repeat.",
+     "why": "Because of the taper, every 0.1 mm you take off lets the wedge travel 1.7 mm further. That is why you can creep up on a perfect fit.",
+     "check": "It stops with a dull knock, does not rock, and shows no light along either edge",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Glue it, press it down on the floor and clamp a block over it. Leave it until tomorrow.",
+     "why": "The glue sets in an hour but still holds water. Level it today and the line sinks when it dries.",
+     "check": "A thin bead of glue along both edges",
+     "b": "S",
+     "s": [
+      "tbask"
+     ],
+     "off": false
+    },
+    {
+     "do": "Scrape the wedge level with the sides before you cut any ledge.",
+     "why": "The gauge has to run across it. In both of these shops the end piece is levelled before the ledges are cut.",
+     "check": "The nail does not catch",
+     "b": "S",
+     "s": [
+      "fox",
+      "butt"
+     ],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Our wedge, over the 99.5 mm of the side",
+     "v": "20 mm narrowing to 14 mm",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Taper between its two edges",
+     "v": "3.5 degrees",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Travel for 0.1 mm planed off",
+     "v": "1.7 mm",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Gap from a saw line 0.2 degrees out",
+     "v": "0.35 mm at one end",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Thickness of the wedge",
+     "v": "2.3 mm, to stand 0.2 mm proud",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Glue: spread and close within",
+     "v": "4 to 6 minutes",
+     "b": "S",
+     "s": [
+      "tbsheet"
+     ]
+    }
+   ],
+   "wrong": [
+    {
+     "see": "Light at one end, tight at the other.",
+     "fix": "The two tapers differ. Plane the tight end of the wedge, never the slot.",
+     "s": []
+    },
+    {
+     "see": "The wedge rocks when you press one corner.",
+     "fix": "The floor is high in the middle. Take the wedge out and pare the floor again.",
+     "s": []
+    },
+    {
+     "see": "The saw has jumped out and scratched the side.",
+     "fix": "Make the slot a little wider so that it takes the scratch away, and cut a new wedge to match. If the scratch is long, scrape it out later with the whole side.",
+     "s": []
+    },
+    {
+     "see": "The wedge has gone in so far that it is short at the wide end.",
+     "fix": "The top 6 mm is cut away by the binding ledge. Shorter than that, and you make a new wedge.",
+     "s": []
+    }
+   ],
+   "care": "The box rolls when you chop at its tail. Lay it in a padded cradle and tie it down. Pare with both hands on the chisel and keep your body out of the line of the cut."
+  },
+  {
+   "id": "ledge",
+   "name": "Cut the ledges",
+   "kanji": "決",
+   "lead": "Now you cut a step into the finest edge of the guitar, all the way round, twice. The knife goes first and decides where the wood may break. The chisel only takes away what the knife has already set free. Go slowly here. Alan Carruth, a well known maker, says a couple of days for the chisel work.",
+   "books": [],
+   "tools": [
+    "Purfling cutter, which is a cutting gauge with a small rounded fence",
+    "6 mm chisel, very sharp",
+    "Calipers",
+    "Offcut of your own binding and purfling",
+    "Fine file",
+    "Good low lamp",
+    "Respirator"
+   ],
+   "method": [
+    {
+     "do": "Measure your own strips with the calipers. Set the gauge to the strip, a hair less than its thickness, and try it on scrap.",
+     "why": "Builders on that page aim for a few thousandths of an inch. Shop strips vary, so trust the calipers and not the label.",
+     "check": "On scrap the strip stands 0.05 to 0.10 mm out from the side",
+     "b": "S",
+     "s": [
+      "level"
+     ],
+     "off": false
+    },
+    {
+     "do": "Knife all the lines while the edge is still whole. On the top: 3.1 mm in from the side, and 6.0 mm down the side. On the back: 2.0 mm in and 6.0 mm down.",
+     "why": "The gauge reads best against an unbroken edge. Our back gets plain binding with no purfling, as one of these builders does it.",
+     "check": "Clean, closed lines that meet where they started",
+     "b": "S",
+     "s": [
+      "byhand"
+     ],
+     "off": false
+    },
+    {
+     "do": "Hold the fence hard against the side and pull lightly, four or five times. Let the line get deeper by itself.",
+     "why": "In spruce a knife likes to follow the grain lines. A light first cut stays true, and every later cut follows the first.",
+     "check": "The line follows the edge, not the grain",
+     "b": "S",
+     "s": [
+      "byhand",
+      "cutgauge"
+     ],
+     "off": false
+    },
+    {
+     "do": "Cut the shelf for the purfling first: 1.2 mm down into the top, out to the 3.1 mm line. Go with your arrows.",
+     "why": "This order is one builder's. Another cuts the binding first. With the shelf first, your gauge still has a good edge to ride on. Leave 1.7 mm of spruce under it.",
+     "check": "An even shelf, and a crisp wall with no splinters past the line",
+     "b": "S",
+     "s": [
+      "byhand"
+     ],
+     "off": false
+    },
+    {
+     "do": "Knife a line on the shelf 2.0 mm in from the side. Then pare the side away down to the 6.0 mm line, in chips thinner than your knife line is deep.",
+     "why": "The chisel dives along the grain of the side. It stops at the knife line only if the line is deeper than the chip. Below that line nothing hides a mistake.",
+     "check": "No chip has gone past the line on the side",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Watch the colour. Stop when the dark side is so thin that the pale lining glows through, or has just appeared.",
+     "why": "The sides are 2.1 mm thick, so a ledge of 2.0 mm ends right at the lining. That is meant to happen.",
+     "check": "The calipers read 1.90 to 2.03 mm, and the floor is pale all round",
+     "b": "S",
+     "s": [
+      "byhand"
+     ],
+     "off": false
+    },
+    {
+     "do": "Clean the corner with a last pass of 0.1 mm and a touch of the file. Lay an offcut in the ledge every few centimetres.",
+     "why": "One chip left in the corner holds the strip off for 2 or 3 cm.",
+     "check": "The offcut sits down with no rocking, and stands out evenly",
+     "b": "S",
+     "s": [
+      "fox"
+     ],
+     "off": false
+    },
+    {
+     "do": "If you use a router instead: guide it from the side, not from the plate. Take shallow bites, clamp the body, and make four climb cuts first, from the widest places to the waist, the neck and the tail.",
+     "why": "The plates are domed, so a router that sits flat on them leans. On our back it would lean 5 degrees at the neck and cut half a millimetre wrong. A router takes a minute, and it can ruin a top in a second. That is why we teach the knife.",
+     "check": "The bit stands parallel to the side all the way round",
+     "b": "S",
+     "s": [
+      "bit",
+      "torn",
+      "climb"
+     ],
+     "off": true
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Binding ledge",
+     "v": "6.0 mm down, 2.0 mm in",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Purfling shelf, on the top only",
+     "v": "1.2 mm down, out to 3.1 mm in",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Deepest that one builder calls safe with kerfed linings",
+     "v": "1/8 inch (3.2 mm)",
+     "b": "S",
+     "s": [
+      "deep"
+     ]
+    },
+    {
+     "k": "Glue left under the top beside the ledge",
+     "v": "6.1 mm of the 8.1 mm",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Lean of the plate against the side, top",
+     "v": "0.7 to 2.0 degrees",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Lean of the plate against the side, back",
+     "v": "0.6 to 5.3 degrees",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Wedge one builder puts under a router base",
+     "v": "2 degrees for the top, 4 for the back",
+     "b": "S",
+     "s": [
+      "wedge"
+     ]
+    }
+   ],
+   "wrong": [
+    {
+     "see": "A splinter has lifted past the line on the top.",
+     "fix": "Do not pull it off. Put glue under it, press it down with tape and cut that place from the other side tomorrow.",
+     "s": []
+    },
+    {
+     "see": "The chisel has dived below the line on the side.",
+     "fix": "Glue the chip back if you still have it. If not, let in a sliver of the same wood. Lowering the whole ledge to hide it makes the binding look heavy.",
+     "s": []
+    },
+    {
+     "see": "The strip stands out more at the waist or near the neck.",
+     "fix": "The ledge is shallow there. Deepen it now. If you scrape the strip back instead, it ends up thin in that place, and everyone sees it.",
+     "s": [
+      "level"
+     ]
+    },
+    {
+     "see": "The ledge is a little too deep and the strip sits below the side.",
+     "fix": "Up to 0.3 mm you can scrape the side down to meet it. Deeper than that, glue a strip of veneer to the wall first.",
+     "s": []
+    }
+   ],
+   "care": "A purfling cutter pulls toward you with a bare blade in front of your fingers. Keep your other hand behind it. With a router: eye and ear protection, both hands on the tool, the body clamped down, and the bit turning before it touches wood. If one shows signs of running away, lift it off."
+  },
+  {
+   "id": "cord",
+   "name": "Bend the strips and bind",
+   "kanji": "締",
+   "lead": "A strip of maple 2 mm thick will not go round the waist cold. It breaks. Bent on the iron, it drops into the ledge almost by itself, and then glue, tape and cord only have to hold it. Tape is weak. It cannot rescue a strip that does not fit.",
+   "books": [],
+   "tools": [
+    "Bending iron with a thermometer",
+    "Five strips of straight-grained maple, taped side by side",
+    "Thin steel strap",
+    "Black purfling, two threads for each half of the top",
+    "Binding tape",
+    "20 m of soft cotton cord",
+    "Titebond Original, small brush",
+    "Damp cloth",
+    "Heat-proof gloves"
+   ],
+   "method": [
+    {
+     "do": "Choose five strips with straight grain and tape them side by side into one flat band. Four are for the guitar and one is a spare.",
+     "why": "Curly maple is the prettiest and the first to break. One bend makes four strips that match, because the left and right halves are the same curve turned over.",
+     "check": "One band about 32 mm wide, with all the edges level",
+     "b": "S",
+     "s": [
+      "pipe",
+      "curly"
+     ],
+     "off": false
+    },
+    {
+     "do": "Set the iron to about 180 °C. Damp the band lightly. Put the steel strap on the outside of every bend.",
+     "why": "StewMac gives 350 to 400 °F, which is 177 to 204 °C. Bindings break more easily than sides do. The strap takes the pull that would tear the outer fibres.",
+     "check": "A drop of water skips off the iron, and a scrap of maple does not brown in ten seconds",
+     "b": "S",
+     "s": [
+      "iron",
+      "curly"
+     ],
+     "off": false
+    },
+    {
+     "do": "Bend the waist first, then the two bouts. Wait for the wood to give, and use much less force than on a side.",
+     "why": "The band is thinner and far narrower than a side. About a quarter of the force does the same work, so a push that felt right on the sides snaps it.",
+     "check": "The band hangs less than about 10 mm off the outline, and one finger closes it",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Tape the strips into the ledge dry. Start at the waist. Leave them until tomorrow.",
+     "why": "They finish drying in the right curve. If one is going to break, it breaks now and not with glue on it.",
+     "check": "They stay in shape when you take the tape off",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Scrape a small bevel along the inner bottom corner of each strip. Lay it in dry again and look for light.",
+     "why": "The corner of a ledge is never perfectly clean. The bevel jumps over what is left in it.",
+     "check": "No gap wider than a hair, on the top or on the side",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Brush glue into half of one ledge, from neck to tail. Press in the two black threads and then the strip. Tape every 40 mm, waist first.",
+     "why": "The glue stays open for 4 to 6 minutes. Nineteen tapes at 7 seconds each take just over 2.",
+     "check": "The last tape is on within 5 minutes",
+     "b": "S",
+     "s": [
+      "tbsheet"
+     ],
+     "off": false
+    },
+    {
+     "do": "Pull cotton cord round the whole body over the tape. Cross the edge at a right angle wherever you can.",
+     "why": "At Martin the whole body is wrapped in cotton cord for more pressure. Cord that crosses the edge at a slant slides off. Go straight across at the waist and the widest places, and corner to corner at the shoulders.",
+     "check": "The cord stays where you put it, and a thin line of glue shows on both sides of the strip",
+     "b": "S",
+     "s": [
+      "martin",
+      "rope",
+      "twill"
+     ],
+     "off": false
+    },
+    {
+     "do": "Wipe off the glue. Leave it for 8 hours, then do the other plate.",
+     "why": "StewMac says 6 to 8 hours between the two sides.",
+     "check": "The first side is dry to the touch",
+     "b": "S",
+     "s": [
+      "om18"
+     ],
+     "off": false
+    },
+    {
+     "do": "Warm the tape with a hair dryer. Then peel it slowly, at about 45 degrees.",
+     "why": "Tape torn off in a hurry can take splinters of spruce with it.",
+     "check": "No spruce on the sticky side",
+     "b": "S",
+     "s": [
+      "omkit"
+     ],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Tightest curve of our waist",
+     "v": "61 mm radius",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Hard maple 2 mm thick, cold, breaks at about",
+     "v": "82 mm radius",
+     "b": "C",
+     "s": [
+      "maple"
+     ]
+    },
+    {
+     "k": "Stretch of the outer fibres at the waist",
+     "v": "1.7% at 2.0 mm, 1.5% at 1.8 mm",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Thickness one builder of curly maple bindings settled on",
+     "v": "0.070 inches (1.8 mm)",
+     "b": "S",
+     "s": [
+      "curly"
+     ]
+    },
+    {
+     "k": "Stretch in one black thread, 0.5 mm",
+     "v": "0.4%, so it goes round cold",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Pressure from tape, against what the glue asks for",
+     "v": "less than a tenth",
+     "b": "C",
+     "s": [
+      "tbsheet"
+     ]
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The strip stands off the ledge at the waist.",
+     "fix": "It is not bent enough there. Take it off and go back to the iron. Tape will close it for tonight, and the first dry winter opens it again.",
+     "s": []
+    },
+    {
+     "see": "A strip snaps when you press it in.",
+     "fix": "It was bent too little, or had no strap and has no stretch left. Use the spare. Bend it a little too far and let it open.",
+     "s": []
+    },
+    {
+     "see": "Glue is setting and half the tapes are still off.",
+     "fix": "Pull that strip out now, wipe everything with a damp cloth and start again. A strip glued late looks fine and lets go later.",
+     "s": []
+    },
+    {
+     "see": "A yellow stain has spread into the spruce beside the purfling.",
+     "fix": "That is superglue on bare wood, and it does not come out. If you use it, seal the edge of the top with shellac first.",
+     "s": [
+      "caglue"
+     ]
+    },
+    {
+     "see": "A small gap is left when all is dry.",
+     "fix": "Fill it with maple dust and glue, or let in a thin sliver. Do it before you scrape.",
+     "s": []
+    }
+   ],
+   "care": "The iron is hot enough to burn you at once and stays hot for half an hour. Wear gloves and keep the damp cloth beside you. Many builders fit everything dry and then run in thin superglue. It works well, but it stains bare spruce yellow unless you seal it with shellac first, its vapour stings eyes and lungs, and it glues skin in a second. That is why we use Titebond."
+  },
+  {
+   "id": "scrape",
+   "name": "Scrape it level",
+   "kanji": "面",
+   "lead": "The strips stand a little above the top and a little out from the sides. You bring them down until your thumb no longer knows where one wood ends and the next begins. Then you stop, at once, because the spruce is softer than the maple and goes three times as fast.",
+   "books": [],
+   "tools": [
+    "Card scraper, freshly burnished",
+    "Soft pencil",
+    "Low lamp",
+    "Calipers",
+    "6 mm chisel for the ends",
+    "Dry brush and vacuum",
+    "Respirator"
+   ],
+   "method": [
+    {
+     "do": "Wait a full day after gluing.",
+     "why": "The glue has put water into the strip and swollen it. Scrape it level today and it shrinks into a groove when it dries.",
+     "check": "The glue bead is hard and glassy",
+     "b": "S",
+     "s": [
+      "tbask"
+     ],
+     "off": false
+    },
+    {
+     "do": "Draw a pencil line on the spruce, all round, 5 mm in from the edge. Draw another on the sides, just below the binding.",
+     "why": "The line is your alarm. When it begins to fade, you are cutting spruce.",
+     "check": "A soft, even line you can see from any angle",
+     "b": "S",
+     "s": [
+      "level"
+     ],
+     "off": false
+    },
+    {
+     "do": "Pare off the purfling that stands high with the chisel, bevel down, along the grain.",
+     "why": "A scraper would need an hour for it.",
+     "check": "About 0.2 mm is left",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Tilt the scraper forward until it cuts, and push it along the binding. Keep its weight over the maple.",
+     "why": "A card scraper is the usual tool for this. Weight over the plate digs a hollow beside the binding.",
+     "check": "Fine white curls. Dust means the burr is gone",
+     "b": "S",
+     "s": [
+      "card"
+     ],
+     "off": false
+    },
+    {
+     "do": "Change the angle of the scraper every few strokes.",
+     "why": "Strokes at one angle dig waves that get deeper every time.",
+     "check": "No ripples when the lamp shines along the edge",
+     "b": "S",
+     "s": [
+      "level"
+     ],
+     "off": false
+    },
+    {
+     "do": "Feel for the moment it stops biting and begins to glide. Stop there.",
+     "why": "While the strip stands high it carries all the pressure. Once it is level the blade rests on the plate too, and every stroke now thins the top.",
+     "check": "The pencil line is still there, just paler, and your nail does not catch",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Do the sides in the same way, along the grain. Then look down on the binding from above.",
+     "why": "A strip scraped thin in one place is said to be the most common fault on first guitars.",
+     "check": "The strip has the same width all the way round",
+     "b": "S",
+     "s": [
+      "level"
+     ],
+     "off": false
+    },
+    {
+     "do": "Brush and vacuum the dark dust off the spruce. Never wipe it with a damp cloth.",
+     "why": "Water or alcohol carries the colour of the rosewood into the spruce.",
+     "check": "No red or brown in the pores of the top",
+     "b": "E",
+     "s": [],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Strip standing above the top when dry",
+     "v": "0.35 mm",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Hardness of maple, rosewood and spruce",
+     "v": "6450, 10440 and 2270 N",
+     "b": "S",
+     "s": [
+      "maple"
+     ]
+    },
+    {
+     "k": "How much faster spruce goes than maple",
+     "v": "2.8 times",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Edge of the top, never thinner than",
+     "v": "2.8 mm",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Purfling left under the surface",
+     "v": "about 1.1 mm",
+     "b": "C",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The pencil line has gone in one place.",
+     "fix": "Stop there. Measure that spot with the calipers. Blend it out over the width of your hand, not over 2 cm.",
+     "s": []
+    },
+    {
+     "see": "The binding is wide in one place and narrow in another.",
+     "fix": "The ledge was uneven. You can even it out a little from the side. It cannot be put back.",
+     "s": []
+    },
+    {
+     "see": "A dark line shows between purfling and top.",
+     "fix": "That is a gap full of dust. Pick it clean, fill it with spruce dust and glue, and level it tomorrow.",
+     "s": []
+    },
+    {
+     "see": "The strip is level today and sunk next week.",
+     "fix": "It was scraped while the glue was still wet inside. Let it rest for a week, then level the plate beside it very lightly.",
+     "s": [
+      "tbask"
+     ]
+    }
+   ],
+   "care": "A scraper gets hot enough to burn your thumbs, and its corners cut. Put tape on the back or change your grip. Maple, spruce, rosewood and ebony are all listed as sensitisers. Repeated contact makes the reaction worse, not better, so wear a respirator and use a vacuum."
+  }
+ ],
+ "sources": {
+  "byhand": [
+   "Luthiers Forum on cutting channels by hand",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=212607"
+  ],
+  "torn": [
+   "Luthiers Forum on a channel that tore out",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=671675"
+  ],
+  "fox": [
+   "Frank Ford's visit to Charles Fox's shop",
+   "https://www.frets.com/FretsPages/Features/CFox/cfox03.html"
+  ],
+  "martin": [
+   "Frank Ford's tour of the Martin factory",
+   "https://www.frets.com/FretsPages/Features/RJCFM/rjcfm03.html"
+  ],
+  "pipe": [
+   "Fine Woodworking on hot-pipe bending",
+   "https://www.finewoodworking.com/2009/05/01/the-magic-of-hot-pipe-bending"
+  ],
+  "climb": [
+   "Fine Woodworking on climb-cutting",
+   "https://www.finewoodworking.com/2011/07/15/climb-cutting-dont-believe-the-naysayers"
+  ],
+  "steel": [
+   "Fine Woodworking, a steel guitar with rope binding",
+   "https://www.finewoodworking.com/2012/08/07/hawaiian-steel-guitar-project-part-3"
+  ],
+  "cutgauge": [
+   "Fine Woodworking on the cutting gauge",
+   "https://www.finewoodworking.com/project-guides/hand-tools/every-woodworker-needs-a-cutting-gauge"
+  ],
+  "flushch": [
+   "Fine Woodworking on flush-cutting chisels",
+   "https://www.finewoodworking.com/2021/03/02/tool-review-veritas-flush-cutting-chisels"
+  ],
+  "card": [
+   "Fine Woodworking on trimming binding, summary only",
+   "https://www.finewoodworking.com/2012/08/07/trim-binding-and-purfling"
+  ],
+  "tbsheet": [
+   "Titebond Original data sheet",
+   "https://www.titebond.com/print/product/d4d28015-603f-4dfc-a7d9-f684acc71207"
+  ],
+  "tbask": [
+   "Titebond's questions and answers",
+   "https://www.titebond.com/resources/use/all/faqs"
+  ],
+  "allergy": [
+   "The Wood Database on allergies",
+   "https://www.wood-database.com/wood-articles/wood-allergies-and-toxicity/"
+  ],
+  "maple": [
+   "The Wood Database on hard maple",
+   "https://www.wood-database.com/hard-maple/"
+  ],
+  "deep": [
+   "Luthiers Forum on cutting into the linings, snippet only",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=252916"
+  ],
+  "level": [
+   "Luthiers Forum on scraping binding, snippet only",
+   "https://www.luthiersforum.com/forum/viewtopic.php?t=52002"
+  ],
+  "wedge": [
+   "Luthiers Forum on the router base, snippet only",
+   "https://www.luthiersforum.com/forum/viewtopic.php?t=19700"
+  ],
+  "caglue": [
+   "Luthiers Forum on superglue for bindings, snippet only",
+   "https://www.luthiersforum.com/forum/viewtopic.php?t=54125"
+  ],
+  "curly": [
+   "MIMF on bending curly maple bindings, snippet only",
+   "https://www.mimf.com/phpbb/viewtopic.php?t=2108"
+  ],
+  "butt": [
+   "Larry Eubanks on the butt wedge, snippet only",
+   "https://larryeubanks.blogspot.com/2009/07/butt-wedge.html"
+  ],
+  "kitchen": [
+   "Building an Acoustic Guitar in your Kitchen, snippet only",
+   "https://acousticguitarbuild.blogspot.com/2008/06/installing-end-graft.html"
+  ],
+  "om18": [
+   "StewMac OM-18 kit instructions, snippet only",
+   "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/building-instruments/1933-pre-war-om-18-acoustic-guitar-kit-instructions/1933-pre-war-om-18-acoustic-guitar-kit-instructions"
+  ],
+  "omkit": [
+   "StewMac OM kit instructions, snippet only",
+   "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/building-instruments/om-guitar-kit-instructions/5283.doc.0219.pdf"
+  ],
+  "bit": [
+   "StewMac on the binding router bit, snippet only",
+   "https://www.stewmac.com/video-and-ideas/online-resources/routing-and-templates/using-the-binding-router-bit-and-bearings/"
+  ],
+  "iron": [
+   "StewMac on the bending iron, snippet only",
+   "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-building-instruments-and-kits/bending-sides-with-a-bending-iron/"
+  ],
+  "twill": [
+   "StewMac on wrapping with twill tape, snippet only",
+   "https://www.stewmac.com/video-and-ideas/tips-du-jour/mailbag-episode-63---twill-tape/"
+  ],
+  "rope": [
+   "Middlebury College on purfling and binding, snippet only",
+   "https://community.middlebury.edu/~sax/guitar_building/perfling&binding.htm"
+  ]
+ }
+}

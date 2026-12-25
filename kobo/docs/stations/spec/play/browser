@@ -1,0 +1,4 @@
+#!/bin/bash
+# At most 3 browser jobs at once on this 4-core machine. Usage: browser <seconds> <command...>
+D=/tmp/claude-0/s/702097332128/scratchpad/team/bin; s=$1; shift
+while :; do for i in 1 2 3; do exec 9>"$D/.slot$i"; if flock -n 9; then timeout "$s" "$@"; exit $?; fi; done; sleep 1; done
