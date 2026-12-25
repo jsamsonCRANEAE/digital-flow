@@ -14,10 +14,10 @@ def goal(x):
 
 
 def scrap():
-    """The board the blank is clamped on. A cleat and a pair of wedges at each end, all lower than the bridge, so that a file can run out over them. The foot of the blank lies at z = 0, its front edge at y = 15."""
-    p = [box('b', (238, 104, 18), (0, -6, -9.05), 'wood:hinoki', 1.5, uv='x'), box('f', (150, 9, 5), (0, 19.8, 2.5), 'wood:oak', .8)]
+    """The board the blank is clamped on. A cleat and a pair of wedges at each end, all lower than the finished tips, so that a file can run out over them. The foot of the blank lies at z = 0, its front edge at y = 15."""
+    p = [box('b', (238, 104, 18), (0, -6, -9.05), 'wood:hinoki', 1.5, uv='x')]
     for s in (-1, 1):
-        p += [box('c', (11, 58, 5.6), (s * 97, -6, 2.8), 'wood:oak', .8), slab('w', [(s * 76.4, -30), (s * 83.5, -30), (s * 80.5, 22), (s * 76.4, 22)][::s], 0, 4.6, 'wood:maple', bevel=.5), slab('v', [(s * 84, -36), (s * 91, -36), (s * 91, 16), (s * 81.1, 16)][::s], 0, 4.6, 'wood:maple', bevel=.5)]
+        p += [box('c', (11, 58, 3.6), (s * 97, -6, 1.8), 'wood:oak', .8), slab('w', [(s * 76.4, -30), (s * 83.5, -30), (s * 80.5, 22), (s * 76.4, 22)][::s], 0, 3.1, 'wood:maple', bevel=.5), slab('v', [(s * 84, -36), (s * 91, -36), (s * 91, 16), (s * 81.1, 16)][::s], 0, 3.1, 'wood:maple', bevel=.5)]
     return [join('koma_scrap', p)]
 
 
