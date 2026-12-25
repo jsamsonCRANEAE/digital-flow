@@ -59,7 +59,7 @@ Pair the controller in your computer's Bluetooth settings, open DryRun, and pres
 | Y | Look closer | Lean in or stand back |
 | D-pad | Jump to the next thing in that direction | Lean closer or away, move along the bench |
 | LB, RB | Tab before, tab after | Step before, step after |
-| LT, RT | Zoom, or page | LT leans closer. RT tightens: the harder you pull, the harder you turn |
+| LT, RT | Zoom, or page | LT leans closer. RT tightens: the harder you pull, the faster it turns, so ease off near the click |
 | View | Between the 3D view and the panels | Job sheet |
 | Menu | Quick menu: workspaces, mains, pause, undo, views, settings | The same |
 

@@ -78,7 +78,7 @@ function Quick() {
 
 function SheetBox({ s }: { s: Sheet }) {
   const r = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(() => { const d = r.current!; d.showModal(); pads.land(d.querySelector('[aria-current]') ?? d.querySelector('[data-first]:not(:disabled)') ?? [...d.querySelectorAll('button:not(:disabled)')].pop()); return () => d.close(); }, []);
+  useLayoutEffect(() => { const d = r.current!; d.showModal(); if (s.k === 'help') { d.scrollTop = 0; const b = d.getBoundingClientRect(); if (pads.on) pads.hand.move(b.left + b.width / 2, b.top + Math.min(b.height / 2, 200)); return () => d.close(); } /* a page to read opens at its top */ pads.land(d.querySelector('[aria-current]') ?? d.querySelector('[data-first]:not(:disabled)') ?? [...d.querySelectorAll('button:not(:disabled)')].pop()); return () => d.close(); }, []);
   return <dialog ref={r} className={`padsheet s-${s.k}`} aria-label="Controller" onCancel={e => { e.preventDefault(); pads.open(null); }} onKeyDown={e => { e.stopPropagation(); if (e.key === 'Escape' && !e.nativeEvent.isTrusted) pads.open(null); }}>{s.k === 'list' ? <List el={s.el} /> : s.k === 'text' ? <Board s={s} /> : s.k === 'num' ? <Digits s={s} /> : s.k === 'files' ? <Files s={s} /> : s.k === 'menu' ? <Quick /> : s.k === 'teach' ? <TeachIt s={s} /> : <Help />}</dialog>;
 }
 /** The pointer, the ring round what it is on, and the line of help. It sits above everything, open windows included. */
