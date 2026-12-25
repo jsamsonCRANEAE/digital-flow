@@ -9,6 +9,14 @@ func _ready() -> void:
 		if a.begins_with("--shot="): _shots(a.substr(7).split(","))
 		elif a.begins_with("--test="): _tests(a.substr(7).split(","))
 
+## A check or a picture by name: in here, or in one of the files in tools/crew (each `extends RefCounted` with `var T`, which is this harness).
+func _find(n: String) -> void:
+	if has_method(n): await call(n); return
+	for f in ResourceLoader.list_directory("res://tools/crew"):
+		if not f.ends_with(".gd"): continue
+		var x: Object = load("res://tools/crew/" + f).new(); if not x.has_method(n): continue
+		x.set("T", self); await x.call(n); return
+	ok(false, "nobody has written %s" % n)
 func wait(s: float) -> void: await get_tree().create_timer(s).timeout
 func frames(n: int) -> void: for i in n: await get_tree().process_frame
 var spin := 0.0
@@ -32,7 +40,7 @@ func _shots(names: PackedStringArray) -> void:
 	await wait(0.9)
 	for n in names:
 		spin = 0.0; if n.begins_with("word") or n.begins_with("wide"): await _word(n)
-		else: await call("s_" + n)
+		else: await _find("s_" + n)
 		if n.begins_with("f") and n != "face" and n != "fightmenu" or n == "inkcost": continue
 		_cap(false); await frames(3); await snap(n); _cap(true)
 	get_tree().quit()
@@ -243,7 +251,7 @@ var fails := 0
 func ok(c: bool, n: String) -> void: print(("  pass  " if c else "  FAIL  ") + n); if not c: fails += 1
 func _tests(names: PackedStringArray) -> void:
 	await frames(5)
-	for n in names: print("[", n, "]"); await call("t_" + n)
+	for n in names: print("[", n, "]"); await _find("t_" + n)
 	print("RESULT ", "ok" if fails == 0 else "%d failed" % fails); get_tree().quit(0 if fails == 0 else 1)
 func sim(sec: float, each := Callable()) -> void:
 	var n := int(sec * 60)
