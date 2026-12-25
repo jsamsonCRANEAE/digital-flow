@@ -70,7 +70,7 @@ public:
     double clock = 0, slack = 0, down = 0, closed = 0, crackAt = 0; int rehearsed = 0, placed = 0, paper = 0, jammed = 0, home = 0, bars = 0, cracked = 0, glued = 0, pulled = 0, stuck = 0; Row wet{};
     // flush
     double hours = 0; Row h{}, s{}, notch{};
-    double run = 0; int prevK = -1, prevDir = 0;                           // the stroke that is under way. Not saved: a save is made between strokes
+    double run = 0, ride = -1, came = 0; int prevK = -1, prevDir = 0;                           // the stroke that is under way. Not saved: a save is made between strokes
 
     explicit Rosette(unsigned sd = 1) : seed(sd) { rho = sd % 2 ? .010 : -.010; }   // E: sawn tops commonly run out a little. Which way is for the player to find out
     // Every field once, in one order. New fields go at the end, and 0 must mean "as it was before"
@@ -95,7 +95,7 @@ public:
         if (da > 0) for (int k = (int)std::floor(u0) + 1; k <= (int)std::floor(u1); ++k) f(at(k), 1, (k - u0) * q); else for (int k = (int)std::ceil(u0) - 1; k >= (int)std::ceil(u1); --k) f(at(k), -1, (u0 - k) * q);
     }
     static int sector(double a) { return std::clamp(int(std::floor((a - 2 * PI * std::floor(a / 2 / PI)) / (2 * PI) * NA)), 0, NA - 1); }
-    void lift() { run = 0; prevK = -1; prevDir = 0; }                      // the hand comes off the work
+    void lift() { run = 0; prevK = -1; prevDir = 0; ride = -1; came = 0; }                      // the hand comes off the work
     void heading(int dir) { if (dir != prevDir) { run = 0; prevDir = dir; } }
 
     // ---------- 1. the circles ----------
@@ -110,10 +110,11 @@ public:
         const double da = turn(a0, a1); if (!da) return 0; const int dir = da > 0 ? 1 : -1; heading(dir); const bool blunt = face != rightFace(wall, leaf_); const double J = leaf_ ? woodAt(wood).janka : J_SPRUCE, lim = leaf_ ? leaf : T0;
         auto& C = leaf_ ? rc[wall] : c[wall]; auto& M = leaf_ ? nick[wall] : scar[wall];
         walk(a0, a1, [&](int k, int dr, double t) { if (k == prevK) return; prevK = k; const double a = phi(k); const bool off = against(wall, a, dr, leaf_) && run + t >= 5 * PI / 180 - 1e-9;
-            for (int n = 0; n < (leaf_ ? 3 : 1); ++n) { const double dc = bite(C[k], P, 1, J), dr_ = off ? drift(a, P, C[k], 1) : 0, ch = chip(dc, a, !leaf_ && shellac); C[k] = std::min(lim, C[k] + dc);
-                if (dr_ > M[k]) { M[k] = dr_; cause = 1; } if (ch > M[k]) { M[k] = ch; cause = 2; } if (blunt && wedge(C[k]) > M[k]) { M[k] = wedge(C[k]); cause = 3; } }
+            const double groove = came; came = C[k];                                                                        // a blade that comes out of a groove keeps its line over a short gap
+            for (int n = 0; n < (leaf_ ? 3 : 1); ++n) { const double dc = bite(C[k], P, 1, J), dr_ = off ? drift(a, P, std::max(C[k], groove), 1) : 0, ch = chip(dc, a, !leaf_ && shellac); C[k] = std::min(lim, C[k] + dc);
+                auto hurt = [&](double v, int why) { if (v <= M[k]) return; if (v >= hi(M)) cause = why; M[k] = v; }; hurt(dr_, 1); hurt(ch, 2); if (blunt) hurt(wedge(C[k]), 3); }      // the worst mark says what went wrong
             if (!leaf_) slop += wear(P, 1. / NA, pinned); shopMin += (leaf_ ? 1.5 : .5) / NA; });
-        run += std::fabs(da); const int k = sector(a1 + dir * PI / NA); return against(wall, a1, dir, leaf_) ? drift(a1, P, C[k], 1) / .3e-3 : 0;       // felt for the wood just ahead of the blade
+        run += std::fabs(da); const int k = sector(a1 + dir * PI / NA); return against(wall, a1, dir, leaf_) ? drift(a1, P, std::max(C[k], came), 1) / .3e-3 : 0;       // felt for the wood just ahead of the blade
     }
     // The quarter that needs the knife most, swung the way the grain wants it: from[0] to from[1], radians
     std::array<double, 2> quarter(bool leaf_ = false) const {
@@ -125,13 +126,14 @@ public:
 
     // ---------- 2. the channel ----------
     int track(double r) const { return std::clamp(int(std::lround((r - ri() - .003) / .002)), 0, NR - 3); }               // a 6 mm chisel covers three cells
+    static constexpr double SINK = .05e-3;                                 // E: once it is under way, the chisel rides on the floor it has just cut and goes deeper by at most 1 in 100. So where a lap closes on its own beginning it runs out, and does not cut twice
     // The chisel goes from a0 to a1 at radius r. Its edge is straight, so it takes its shaving from the highest wood under it. Returns how far the split dives at the hand, m
     // to above 0: the hand skims, and stops cutting where the floor is already that deep. That is how one even layer is taken off all round
     double clear(double r, double a0, double a1, double b, double to_ = 0) {
         const double da = turn(a0, a1); if (!da || glued) return 0; const int dir = da > 0 ? 1 : -1; heading(dir); lastDir = dir; const int i0 = track(r); const double R = (RI + RO) / 2; b *= chisel;
         auto L = [&](double t) { return std::fmod((run + t) * R, .020); };                                               // the chip breaks after 20 mm, and the next one starts at nothing
         walk(a0, a1, [&](int k, int dr, double t) { if (k == prevK) return; prevK = k; const double a = phi(k); double top = 1; for (int i = i0; i < i0 + 3; ++i) top = std::min(top, d[k * NR + i]);
-            const double cut = to_ > 0 ? std::clamp(to_ - top, 0., b) : b, to = std::min(T0, top + cut + dive(L(t), cut, a, rho, dr)); for (int i = i0; i < i0 + 3; ++i) d[k * NR + i] = std::max(d[k * NR + i], to);
+            const double cut = to_ > 0 ? std::clamp(to_ - top, 0., b) : b; ride = ride < 0 ? top + cut : std::min(top + cut, ride + SINK); const double to = std::min(T0, ride + dive(L(t), cut, a, rho, dr)); for (int i = i0; i < i0 + 3; ++i) d[k * NR + i] = std::max(d[k * NR + i], to);
             if (i0 == 0) tear[0][k] = std::max(tear[0][k], tearOf(d[k * NR], c[0][k], a)); if (i0 + 3 == NR) tear[1][k] = std::max(tear[1][k], tearOf(d[k * NR + NR - 1], c[1][k], a)); shopMin += .034; });
         run += std::fabs(da); in = 0; return dive(L(0), b, a1, rho, dir);
     }

@@ -57,13 +57,15 @@ int main() {
       const auto g = t.grade(); CHECK(g.level == 3 && g.checks.size() == 6); CHECK(t.shopMin > 60 && t.shopMin < 200); CHECK(t.finger(1) == 0); }
     // ---------- the circles ----------
     { R t(3); t.drivePin(); t.wipe(); lap(t, 1); CHECK(t.marks(1) > .25 * mm && t.marks(1) < .31 * mm && t.cause == 1); CHECK(t.grade().level == 0); CHECK(says(t.mentor(0), "stronger than your hand")); const double m = t.marks(1); t.widen(1); CHECK(t.marks(1) < .02 * mm && t.need() == 5 && m > 0); NEAR(t.ro() / mm, 65.508, .001); CHECK(R::hi(t.c[1]) == 0); t.widen(1); CHECK(t.need() == 5); }
-    { R t(3); t.drivePin(); arc(t, 90, 88, 1); const double tug = t.swing(88 * D, 87 * D, 1); CHECK(tug > .9 && t.marks(1) < .01 * mm); arc(t, 100, 80, 1); CHECK(t.marks(1) > .2 * mm); }             // the tug comes first, the mark after 5 degrees
+    { R t(3); t.drivePin(); arc(t, 90, 88, 1); const double tug = t.swing(88 * D, 87 * D, 1); CHECK(tug > .9 && t.marks(1) < .01 * mm); R u(3); u.drivePin(); arc(u, 90, 70, 1); CHECK(u.marks(1) > .2 * mm); }             // the tug comes first, the mark after 5 degrees
     { R t(3); t.drivePin(); quarters(t, 1.8); CHECK(t.cause == 2 && t.marks(1) > .3 * mm); R u(3); u.drivePin(); u.wipe(); quarters(u, 1.8); CHECK(u.marks(1) < .6 * t.marks(1)); }
+    { R t(3); t.drivePin(); arc(t, 180, 0, 2); CHECK(t.cause == 1 && t.marks(1) > 1 * mm && says(t.mentor(0), "stronger than your hand")); }      // drift and splinters in one stroke: the worse one is named
     { R t(3); t.drivePin(); t.flip(); quarters(t, .5); for (int i = 0; i < 6; ++i) lap(t, 1); CHECK(t.cause == 3 && t.marks(1) > .45 * mm); }
     { R t(3); for (int i = 0; i < 14; ++i) lap(t, .4); CHECK(t.slop > .05 * mm); R u(3); u.drivePin(); for (int i = 0; i < 14; ++i) lap(u, .4); CHECK(u.slop < .01 * mm); }
     { R t(3); t.swing(0, 0, 1); t.swing(1, 1, 1); CHECK(t.shopMin == 0); for (int i = 0; i < 50; ++i) { t.swing(2.4 * D, 2.6 * D, 1); t.swing(2.6 * D, 2.4 * D, 1); } CHECK(t.c[1][0] <= .4001 * mm); }        // a hand that trembles on one spot does not saw
     { R t(3); for (int i = 0; i < 60; ++i) lap(t, 2); CHECK(R::hi(t.c[1]) <= t.T0 + 1e-12); CHECK(says(t.mentor(0), "half way through")); }
     for (bool leaf : {false, true}) for (int w : {0, 1}) { R t(3); t.drivePin(); t.wall = w; t.face = R::rightFace(w, leaf); for (int i = 0; i < 8; ++i) { const auto q = t.quarter(leaf); arc(t, q[0] / D, q[1] / D, 1, leaf); } CHECK(R::lo(leaf ? t.rc[w] : t.c[w]) > .5 * mm); CHECK(R::hi(leaf ? t.nick[w] : t.scar[w]) < 1e-9); }      // the quarters that are shown leave no mark
+    { R t(3); t.drivePin(); quarters(t, .5); quarters(t, 1); t.c[1][17] = 0; arc(t, 120, 60, 1); CHECK(t.marks(1) < .01 * mm); }          // one place that was missed does not throw the blade
     // ---------- the channel ----------
     { R t(7); circles(t); for (int i = 0; i < 4; ++i) chisel(t, .4, -good(t)); CHECK(t.dmax() > 1.75 * mm); CHECK(says(t.mentor(1), "other way") || says(t.mentor(1), "Too deep")); }
     { R t(7); for (int i = 0; i < 4; ++i) chisel(t, .3, good(t)); CHECK(R::hi(t.tear[1]) > 2 * mm); CHECK(says(t.mentor(1), "tore")); t.refill(); CHECK(t.dmax() == 0 && R::hi(t.tear[1]) > 2 * mm); }
@@ -71,6 +73,7 @@ int main() {
     { R t(8); t.lift(); t.clear(.060, 0, .1, .3 * mm); CHECK(t.dmax() <= .3001 * mm); NEAR(t.gauge(.0436, .060) / mm, .3, .001); CHECK(t.seat() == 0); CHECK(t.floorAt(0) > 0); }
     { R t(7); t.inputs(.002, .0045, 1, 1); CHECK(t.rho == .002); circles(t); for (int i = 0; i < 5; ++i) chisel(t, .3, 1); CHECK(t.dmax() < 1.62 * mm); t.inputs(.05, .003, .6, 1); CHECK(t.rho == .002 && t.chisel == .6); }      // split wood forgives the wrong way round. What is begun keeps its wood
     { R t(8); t.lift(); t.clear(.062, 0, .5, .3 * mm); for (double r_ : {.062, .058}) { t.lift(); for (int i = 0; i < 180; ++i) t.clear(r_, i * 2 * D, (i + 1) * 2 * D, .3 * mm, .3 * mm); } NEAR(t.dmin() / mm, .3, 1e-9); NEAR(t.dmax() / mm, .3, 1e-9); }                                     // one even layer, whatever was tried before
+    { R t(8); circles(t); for (int j = 0; j < 5; ++j) for (double r_ : {.062, .058}) { t.lift(); for (int i = 0; i < 190; ++i) t.clear(r_, i * 2 * D, (i + 1) * 2 * D, .3 * mm); } CHECK(t.dmin() >= 1.49 * mm && t.dmax() < 1.75 * mm); }     // laps that run on past their beginning by 20 degrees do not dig there
     // ---------- the ring ----------
     { R t(7); circles(t); channel(t); t.wall = 1; t.face = -1; lap(t, 1, true); CHECK(R::hi(t.nick[1]) > .2 * mm); CHECK(says(t.mentor(2), "turns round")); }
     { R t(7); circles(t); channel(t); ring(t, 0); CHECK(t.fit() < 0 && says(t.mentor(2), "will not go in")); CHECK(t.force(.2, 0) < 1 && !t.broken); t.force(.8, 0); CHECK(t.broken == 2 && std::string(t.next(2)) == "broken"); t.turnRing(); CHECK(t.broken == 1); t.newRing(); CHECK(!t.broken && t.leaf == R::LEAF && t.rings == 1); }
