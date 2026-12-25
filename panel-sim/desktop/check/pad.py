@@ -14,7 +14,7 @@ def say(s):
     print(s, flush=True)
 
 
-def shook(client, target, large_motor, small_motor, led_number, user_data):  # these exact names, or it is refused
+def shook(client, target, large_motor, small_motor, led_number, user_data):
     say(f"shook {large_motor} {small_motor}")
 
 

@@ -16,7 +16,7 @@ import { LightBar } from '../rt/LightBar';
 import { quiet } from '../quiet/state';
 import { DesignTab, LayoutTab, OrderTab } from './design';
 import { DryRun, Faults, Inspector, Library, Log, Operate, ReviewTab, Wiring } from './panels';
-import { MeasureTab } from '../build/Measure';
+import { MeasureTab } from '../build/MeasurePage';
 import { firstPanel } from '../bench/jobs';
 import { Logic } from './logic';
 import { Scope } from './scope';

@@ -3,7 +3,7 @@ import { getPart } from '../catalog';
 import { AWG, COLORS } from '../engine/wiredata';
 import { DUCT_W, frame } from '../scene/geometry';
 import { Field, Icon, Num, offer, Seg, TextDialog } from '../ui/bits';
-import { SheetButton } from '../build/Measure';
+import { SheetButton } from '../build/MeasurePage';
 import { slug } from '../ui/exports';
 import { Menu } from '../ui/shell';
 import { SpaceSwitch } from '../ui/space';

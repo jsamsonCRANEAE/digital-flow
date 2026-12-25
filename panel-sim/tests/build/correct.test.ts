@@ -6,7 +6,7 @@ import { order } from '../../src/design/order';
 import { PRESETS } from '../../src/design/need';
 import { wireLength } from '../../src/scene/geometry';
 import { buildSheet } from '../../src/build/sheet';
-import { readingsCsv } from '../../src/build/Measure';
+import { readingsCsv } from '../../src/build/MeasurePage';
 import { plan } from '../../src/build/measure';
 import { made } from './all';
 

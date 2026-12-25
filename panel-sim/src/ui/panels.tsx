@@ -11,7 +11,7 @@ import { wireLength } from '../scene/geometry';
 import { EDIT, PROV } from '../catalog/editable';
 import { app, useApp, useLive } from './store';
 import { ioCsv, reportHtml, slug, wireCsv, type Link } from './exports';
-import { SheetButton } from '../build/Measure';
+import { SheetButton } from '../build/MeasurePage';
 import { Field, Icon, Num, offer, Ref, Seg, Sev, Txt } from './bits';
 
 const f = (v: number, d = 1) => (Number.isFinite(v) ? v.toFixed(d).replace(/^-(0(\.0+)?)$/, '$1') : '-');
