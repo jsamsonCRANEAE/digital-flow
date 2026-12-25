@@ -33,7 +33,7 @@ const STORY := {
 			"note": "Has a sister who once rang the bell from the big pine.", "diary": "Wren wants to see my throwing arm."},
 		{"say": ["! HA! Did you hear that? That was YOU!", "I've been trying since the first snow.", "~ I've hit the lamp. I've hit Otis. Twice."],
 			"note": "Has been trying to ring the bell since the first snow.", "diary": "Rang the bell for Wren."},
-		{"say": ["I practise, you know. When nobody's looking.", "You didn't just see me miss. Right?", "...You did. Fine. But no tips."],
+		{"say": ["I practise, you know. When nobody's looking.", "Mostly I miss.", "That stays here. And no tips."],
 			"note": "Practises by the big pine when nobody is looking.", "diary": "Wren practises when nobody is looking. I'm nobody now."},
 		{"say": ["Okay. Today. I can feel it in my elbow.", "Come and stand by the big pine with me.", "Don't say anything. Just be there."], "want": "watch", "ask": "Stand by the big pine with Wren", "nag": "Big pine. Me. You. No tips.",
 			"note": "Can feel it in the elbow. Waits by the big pine.", "diary": "Wren can feel it in the elbow."},
@@ -78,23 +78,29 @@ const MEM := {
 		"cat": ["{cat} let you pet it yesterday. I'd call that a good reference."], "lap": ["{cat} fell asleep on you yesterday? That's better than a medal."],
 		"snowman": ["Your snowman made it through the night. I checked."], "fetch": ["Biscuit slept like a log. All that running yesterday!"], "pets": ["Biscuit came home happy yesterday. You petted him {x}!"],
 		"angel": ["Your angel got snowed over in the night. It was a good one."], "bench": ["You found the quiet bench yesterday! I go there when it's loud."], "trinket": ["You found {x}? Keep it somewhere you'll forget. Then you find it twice."],
-		"uni": ["{uni} put its nose in my pocket yesterday. There was a biscuit in it. Was."], "santa": ["You saw WHO {x}? ...Have some cocoa. Tell me again, slowly."], "posy": ["I've still got your flower. It's in a mug. It has the good window."],
+		"uni": ["{uni} put its nose in my pocket yesterday. There was a biscuit in it. Was."], "santa": ["You saw WHO {x}? ...Have some cocoa. Tell me again, slowly."], "posy": ["I've still got your flower. It's in my best book, on the good page."],
+		"won2": ["You beat us yesterday! I had snow in both sleeves. Worth it."], "lost2": ["We beat you yesterday! I've been smiling about it. Quietly."], "waves": ["We kept the kettle for {x} waves yesterday! The snowmen said thank you."], "waves2": ["{x} waves at the kettle yesterday, I hear. I'd have brought a biscuit."],
+		"caught": ["You caught a snowball yesterday! I'd only have dropped it."], "lane": ["You were on the Lane yesterday. I like how the lamps hum there."], "evening": ["My scarf still smells of the fire. That was a good evening, yesterday."],
 		"gift:snowman": ["A snowman by your door? How very mysterious."], "gift:lanterns": ["All those lanterns last night. I made a wish for each of us."]},
 	"Bram": {
 		"me": ["You got me {x} yesterday. My scarf is still drying.", "{x} yesterday. I'm not counting. The scarf is counting."], "me1": ["One snowball yesterday. Right in the cocoa hand."],
-		"won": ["We won yesterday. I've told three people. Two were snowmen."], "lost": ["We lost yesterday. The cocoa afterwards was excellent, though."], "with": ["Good sitting about yesterday. Top five."],
+		"won": ["We won yesterday. I've told three people. Two were snowmen."], "lost": ["We lost yesterday. The cocoa afterwards was excellent, though."], "with": ["Good company yesterday. Top five."],
 		"cat": ["You petted {cat} yesterday. I've been offering cream since autumn. Nothing."], "lap": ["{cat} asleep on your lap yesterday. I hope you didn't have plans."],
 		"cocoa": ["You had a proper cocoa yesterday. I noticed. I approve."], "sled": ["{x} km/h on that sled? I'd have spilled everything."], "hiss": ["Somebody threw a snowball in the fire yesterday. It went psssh. I know it was you."],
 		"snowman": ["I met your snowman. Good listener."], "bigball": ["That snowball you rolled yesterday. I considered moving in."], "walked": ["You walked {x} km yesterday. I walked to the cocoa. And back!"],
 		"rode": ["You went by on {uni} yesterday. Majestic. I waved a spoon."], "santa": ["Somebody in a red hat, {x}? I wouldn't know. He takes two marshmallows. I've heard."], "posy": ["You gave me a flower yesterday. I've put it next to the good ladle."], "bought": ["{x}, from the Lane? Good choice. I only ever get as far as the bakery."],
+		"won2": ["You beat us yesterday. I was ahead on cocoa, though."], "lost2": ["We beat you yesterday. I've no idea how. Don't ask me to do it again."], "waves": ["{x} waves yesterday. That was my good cocoa we were guarding."], "waves2": ["{x} waves yesterday, they say. I hope somebody stirred."],
+		"lane": ["You were on the Lane yesterday. Did you pass the bakery? Twice, I hope."], "evening": ["Washed {x} mugs this morning. Never minded less."],
 		"gift:cocoa": ["A warm mug by your door? Couldn't say. Was it hot enough?"]},
 	"Wren": {
 		"me": ["You got me {x} yesterday. I've been planning ALL NIGHT.", "{x} yesterday! I let you have the first one."], "me1": ["You got me once yesterday. ONCE. Enjoy it."],
 		"won": ["You won yesterday. Enjoy it. It's temporary."], "lost": ["We beat you yesterday! I'm being very modest about it!"], "with": ["You stuck around yesterday. Not everyone can keep up."],
 		"cat": ["You petted {cat} yesterday?! I'm the FASTEST here and I can't get near {cat}!"],
 		"ding": ["You rang the bell with a snowball yesterday. I heard it from HOME."], "bigpine": ["You hit the big pine yesterday. Okay. Okay! Not bad."], "sled": ["{x} km/h down Big Hill yesterday? Did you even steer?"],
-		"trees": ["Every pine you met yesterday lost its snow. Respect."], "wall": ["I saw the fort you built yesterday. Good corners."], "walked": ["{x} km on foot yesterday! That's how you get quick."],
-		"rode": ["{x} metres on {uni} yesterday! I raced you. You didn't notice. I nearly won."], "santa": ["You saw him {x}? I've been after him for THREE WINTERS!"], "posy": ["Nobody ever gave me a flower before. I'm not saying anything else about it."],
+		"trees": ["You got the snow down off the pines {x} yesterday. Respect."], "wall": ["I saw the fort you built yesterday. Good corners."], "walked": ["{x} km on foot yesterday! That's how you get quick."],
+		"rode": ["{x} metres on {uni} yesterday! I raced you. You didn't notice. I nearly won."], "santa": ["You saw him {x}? I've been after him for THREE WINTERS!"], "posy": ["A flower yesterday. For ME. I'm not saying anything else about it."],
+		"won2": ["We WON yesterday! You and me! Nobody stood a chance!"], "lost2": ["We lost yesterday. I'm not blaming anyone. I'm PLANNING."], "waves": ["{x} waves together yesterday! I see carrots when I close my eyes."], "waves2": ["{x} waves, I'm told. I'd have kept it for one more. Probably."],
+		"caught": ["You caught a snowball yesterday. In MITTENS. Show me. No. Don't."], "evening": ["I wrote my sister two whole pages about yesterday evening. She'll be jealous."],
 		"gift:fort": ["A fort by your door? Never seen it. Lovely corners, though."]},
 	"Otis": {
 		"me": ["Snow down my neck {x} yesterday. It felt like being invited.", "{x} yesterday. The last one was beautiful, on its way over."], "me1": ["That snowball yesterday. I watched it all the way in."],
@@ -102,7 +108,9 @@ const MEM := {
 		"lap": ["{cat} slept on you yesterday. You must be quiet on the inside, too."],
 		"skate": ["You skated {x} metres yesterday. The pond was humming all night."], "stars": ["You were looking up last night. Did you see it blink?"], "view": ["You went up Big Hill for the view yesterday. Most people only go up to come down."],
 		"bench": ["You found the bench yesterday. It's shy. It must like you."], "angel": ["There was an angel in the snow last night. The moon was using it."], "mittens": ["You found a mitten yesterday. Good. That's where it was going."],
-		"uni": ["{uni} stood next to me yesterday and we both looked at the hill. It was enough."], "santa": ["There was somebody {x} yesterday. I didn't look too closely. One shouldn't."], "posy": ["Your flower opened a little more in the night."], "wish": ["I saw a lantern go up. I didn't read the wish. It was a nice one, though."],
+		"uni": ["{uni} stood next to me yesterday and we both looked at the hill. It was enough."], "santa": ["There was somebody {x} yesterday. I didn't look too closely. One shouldn't."], "posy": ["Your flower opened a little more in the night."],
+		"won2": ["We won yesterday, you and I. The clouds didn't mind either way."], "lost2": ["We lost yesterday. It was a very good view, though, from down there."], "waves": ["{x} waves yesterday. One of the snowmen nodded to me. I nodded back."], "waves2": ["{x} waves yesterday. They only wanted to get warm, those snowmen."],
+		"caught": ["You caught one yesterday. It must have been glad to arrive somewhere."], "evening": ["Look how soft it is today. It remembers yesterday evening, I think."], "wish": ["I saw a lantern go up. I didn't read the wish. It was a nice one, though."],
 		"gift:tracks": ["Something hopped past my window with a parcel. I waved."], "gift:stars": ["All those shooting stars last night. I ran out of wishes and just watched."]},
 	"Pip": {
 		"me": ["You bonked me {x} yesterday! I told EVERYBODY!", "{x}! You got me {x}! My hat went BOING!"], "me1": ["You bonked me yesterday! Do it again! No, don't! Do!"],
@@ -110,10 +118,12 @@ const MEM := {
 		"cat": ["You petted {cat} yesterday! {cat} ran away from ME! I only screamed a LITTLE!"],
 		"angel": ["You made an angel yesterday! It had really good feet!"], "snowman": ["Your snowman is taller than me. That's RUDE."], "sled": ["You went {x} km/h yesterday! That's faster than ANYTHING!"],
 		"pets": ["You petted Biscuit {x} yesterday! He can't count, but I can!"], "fetch": ["You threw for Biscuit yesterday! He thinks he caught one!"], "hiss": ["You made the fire go PSSSH yesterday! Do it again!"],
-		"uni": ["{uni} BREATHED on me yesterday! I'm never washing this ear!"], "rode": ["You RODE {uni}! {x} METRES! You were as tall as a HOUSE!"], "santa": ["I KNEW IT! {x}! I KNEW IT! I KNEW IT! Did he say my NAME?"], "posy": ["I ate the flower! No I didn't! I put it in my HAT!"], "bought": ["You bought {x}?! Can I hold it? Can I hold it with BOTH HANDS?"],
+		"uni": ["{uni} BREATHED on me yesterday! I'm never washing this ear!"], "rode": ["You RODE {uni}! {x} METRES! You were as tall as a HOUSE!"], "santa": ["I KNEW IT! {x}! I KNEW IT! I KNEW IT! Did he say my NAME?"], "posy": ["I ate the flower! No I didn't! I put it in my HAT!"], "bought": ["You bought {x}?! Can I TOUCH? Can I touch with BOTH HANDS?"],
+		"won2": ["We WON yesterday! WE! I'm telling EVERYBODY! TWICE!"], "lost2": ["We lost yesterday! It was the BEST one! Can we lose AGAIN?"], "waves": ["{x} WAVES yesterday! I got one right on the CARROT!"], "waves2": ["{x} WAVES! Did one MELT? Only a little? WHICH little?"],
+		"evening": ["I stayed up until the END yesterday! I only slept a LITTLE in the middle!"],
 		"gift:heap": ["Did you use my snowballs? Did you? DID YOU?"], "gift:angels": ["A ring of angels? By YOUR door? I don't know ANYTHING about that."]},
 }
-const WORTH := {"me": 5.0, "me1": 3.5, "won": 6.0, "lost": 6.0, "with": 4.5, "trinket": 5.0, "sled": 4.0, "skate": 4.2, "snowman": 4.2, "pets": 3.2, "walked": 2.2, "ding": 5.0, "bigpine": 4.0, "hiss": 4.7, "trees": 3.0, "angel": 3.8, "stars": 4.8, "view": 4.3, "bench": 4.6, "fetch": 3.3, "wall": 3.6, "bigball": 4.4, "cocoa": 2.4, "mittens": 4.6, "cat": 5.1, "lap": 5.6, "uni": 5.2, "rode": 5.4, "santa": 6.4, "posy": 5.8, "bought": 4.4, "wish": 4.6}
+const WORTH := {"me": 5.0, "me1": 3.5, "won": 6.0, "lost": 6.0, "with": 4.5, "trinket": 5.0, "sled": 4.0, "skate": 4.2, "snowman": 4.2, "pets": 3.2, "walked": 2.2, "ding": 5.0, "bigpine": 4.0, "hiss": 4.7, "trees": 3.0, "angel": 3.8, "stars": 4.8, "view": 4.3, "bench": 4.6, "fetch": 3.3, "wall": 3.6, "bigball": 4.4, "cocoa": 2.4, "mittens": 4.6, "cat": 5.1, "lap": 5.6, "uni": 5.2, "rode": 5.4, "santa": 6.4, "posy": 5.8, "bought": 4.4, "wish": 4.6, "won2": 6.0, "lost2": 6.0, "waves": 5.7, "waves2": 4.9, "caught": 4.7, "lane": 2.0, "evening": 12.0}
 ## The best day of a kind, a few days back or more.
 const OLD := {"Juniper": ["snowmen", "I still think about day {d}. {x} snowmen! It was like a meeting."], "Bram": ["pets", "Day {d}. You petted Biscuit {x} times. He's never been the same."], "Wren": ["Wren", "Day {d}. You got me {x} times in one day. I have it written down."],
 	"Otis": ["skated", "Do you remember day {d}? {x} metres on the ice. The pond does."], "Pip": ["sled", "Remember day {d}? {x} KILOMETRES AN HOUR! I drew a picture!"]}
@@ -130,8 +140,8 @@ const CAT := {"Juniper": ["I call the cat {cat}. Nobody else does. Least of all 
 const CAT_NAMED := {"Juniper": ["{cat}. Yes. It goes well with the mittens."], "Bram": ["{cat}, is it? I still say Soup when nobody's listening."], "Wren": ["{cat} still owes me a race."], "Otis": ["I told the cat it's called {cat} now. It already knew."], "Pip": ["{cat} is a tiger's name too, if you say it LOUD!"]}
 const CAT_MINE := {"Juniper": ["{cat}. I said it first, you know. I'm being very calm about it."], "Bram": ["Everybody says Soup now. I've never been so proud of a soup."], "Wren": ["Captain! At ease!"], "Otis": ["Dusk came by at dusk. I thought you'd like to know."], "Pip": ["I TOLD everybody it was Tiger! NOW they listen!"]}      # when it is theirs you picked
 ## What they may say about the cat, with the name in it.
-func about_cat(n: String) -> Array:
-	var c := G.cat; var l: Array = CAT[n] if c.title == "" else (CAT_MINE[n] if c.title == Cat.CALLS[n] else CAT_NAMED[n]); return l.map(func(q: String) -> String: return q.replace("{cat}", c.called(n)))
+func about_cat(n: String) -> Array: return _cat_lines(n).map(func(q: String) -> String: return q.replace("{cat}", G.cat.called(n)))
+func _cat_lines(n: String) -> Array: return CAT[n] if G.cat.title == "" else (CAT_MINE[n] if G.cat.title == Cat.CALLS[n] else CAT_NAMED[n])
 ## Once their story is told.
 const AFTER := {
 	"Juniper": ["Thank you for listening. It's rarer than you'd think.", "I walked past the snowman. The hat's still on."], "Bram": ["Serves two. I had it framed.", "There's a mug with your name on it. Well. There's a mug."],
@@ -143,12 +153,15 @@ var st := {}                     # name -> {i: next chapter, s: rest, open, want
 var choice := ""; var due := false                      # told or kept; a snowman to build before sunrise
 var recall := {}; var last := {}; var aired := {}       # today's line about yesterday; the subjects used lately; who has said theirs
 var who: Npc; var lines: Array = []; var k := 0; var t := 0.0; var kind := ""; var asking := false
-var _bag := {}; var _syl := 0; var _syl_t := 0.0; var _tick := 0.0; var _show := 0; var _show_t := 0.0; var _pour := 0.0; var _hint := false; var _old := -1; var _up := 0.0; var near := {}      # whoever a prompt is about right now
+var _syl := 0; var _syl_t := 0.0; var _tick := 0.0; var _show := 0; var _show_t := 0.0; var _pour := 0.0; var _hint := false; var _old := -1; var _up := 0.0; var near := {}      # whoever a prompt is about right now
 var talker: Player               # which of you is being told all this
+## Several of you: everybody hears about their own day, and only that. `recall` is for whoever lives here (peg 0), `others` for the guests, by peg.
+var others := {}; var src := {}; var tired := {}; var olds := {}; var man: Array = []; var eve: Evening; var _redo := false; var _latest := {}
+const WAIT := 14                 # days before anybody says the same sentence again
 
-func _ready() -> void: process_mode = Node.PROCESS_MODE_PAUSABLE; reset()
+func _ready() -> void: process_mode = Node.PROCESS_MODE_PAUSABLE; eve = Evening.new(); add_child(eve); reset()
 func reset() -> void:
-	st = {}; choice = ""; due = false; recall = {}; last = {}; aired = {}; _show = 0; stop()
+	st = {}; choice = ""; due = false; recall = {}; last = {}; aired = {}; others = {}; src = {}; tired = {}; olds = {}; man = []; _redo = false; _latest = {}; _show = 0; stop(); eve.reset()
 	for n: String in STORY: st[n] = {"i": 0, "s": "rest", "day": 0, "v": 0}
 	for n: String in ["Pip", "Bram"]: st[n].s = "open"
 func npc(n: String) -> Npc:
@@ -172,32 +185,68 @@ func morning(log: Dictionary) -> void:
 	var room := clampi(3 - open, 0, 2); if room == 0 and not ready.is_empty() and rank.call(ready[0]) < 3: room = 1
 	for n: String in ready.slice(0, room): st[n].s = "open"
 	if due and st.Juniper.s == "open": _gift_snowman()
-	remember(log)
+	remember(log); eve.morning()
 
 ## Pick one true thing about yesterday for each friend: what concerns them first, never the same subject from two mouths, nor twice running.
+## With several of you, one for each friend and each of you.
 func remember(log: Dictionary) -> void:
-	for n: String in MEM: if not recall.has(n): last[n] = [""] + last.get(n, []).slice(0, 1)
-	recall = {}; var all: Array = []; var r := RandomNumberGenerator.new(); r.seed = hash([G.days.sow, G.days.n, 11])
+	_redo = false; var keys := {}
+	for n: String in MEM: keys[n] = 1
+	for q: String in last: keys[q] = 1
+	for q: String in keys: if not (_of(q.get_slice("@", 1) if "@" in q else "0") as Dictionary).has(q.get_slice("@", 0)): last[q] = [""] + last.get(q, []).slice(0, 1)
+	recall = {}; others = {}; src = {}
+	for peg: String in (log.who.keys() if log.has("who") else ([] if log.get("us", false) else [str(log.get("one", "0"))])): _remember(part(log, peg), peg)
+func _remember(log: Dictionary, peg: String) -> void:
+	var all: Array = []; var mem := {}; var r := RandomNumberGenerator.new(); r.seed = hash([G.days.sow, G.days.n, 11 + int(peg) * 100])
 	for n: String in MEM:
-		var f := facts(log, n)
+		var f := facts(log, n); var was: Array = last.get(_id(n, peg), [])
 		for key: String in f:
-			if MEM[n].has(key) and (last.get(n, []).is_empty() or last[n][0] != key): all.append([WORTH.get(key, 9.0) + r.randf() * 0.8 - (4.0 if key in last.get(n, []) else 0.0), n, key, f[key]])
+			if MEM[n].has(key) and sure(log, key, n) and (was.is_empty() or was[0] != key): all.append([WORTH.get(key, 9.0) + r.randf() * 0.8 - (4.0 if key in was else 0.0), n, key, f[key]])
 	all.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	var used := {}
 	for q: Array in all:
-		var key: String = q[2]; if recall.has(q[1]) or used.get(key, 0) >= (2 if key in ["won", "lost"] else (5 if key.begins_with("me") else 1)): continue
-		used[key] = int(used.get(key, 0)) + 1; var v: Array = MEM[q[1]][key]; var line: String = v[r.randi() % v.size()]
-		recall[q[1]] = _cap(line.replace("{x}", str(q[3])).replace("{cat}", G.cat.called(q[1])).replace("{uni}", G.uni.called())); last[q[1]] = ([key] + last.get(q[1], [])).slice(0, 2)
-static func _times(x: float) -> String:
-	var n := roundi(x); return "twice" if n == 2 else ("%s times" % (["", "", "", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][n] if n < 13 else str(n)))
+		var key: String = q[2]; if mem.has(q[1]) or used.get(key, 0) >= (2 if key in ["won", "lost", "won2", "lost2", "waves", "waves2"] else (5 if key.begins_with("me") or key == "evening" else 1)): continue
+		var v: Array = MEM[q[1]][key].filter(func(l: String) -> bool: return _since(l) >= WAIT); if v.is_empty(): continue      # said that not long ago
+		used[key] = int(used.get(key, 0)) + 1; var line: String = v[r.randi() % v.size()]; var id := _id(q[1], peg)
+		mem[q[1]] = _cap(line.replace("{x}", str(q[3])).replace("{cat}", G.cat.called(q[1])).replace("{uni}", G.uni.called())); last[id] = ([key] + last.get(id, [])).slice(0, 2); src[id] = line
+	if peg == "0": recall = mem
+	else: others[peg] = mem
+func _of(peg: String) -> Dictionary: return recall if peg == "0" else others.get(peg, {})
+static func _id(n: String, peg: String) -> String: return n if peg == "0" else n + "@" + peg
+func _me() -> String: return str(G.player.peg) if G.player else "0"
+## The part of a day's log that is about one of you. A day with several of you and no names in it (up to 3.7) is nobody's: better unsaid than guessed.
+static func part(log: Dictionary, peg: String) -> Dictionary:
+	if log.has("who"):
+		if not log.who.has(peg): return {}
+		var o: Dictionary = log.who[peg].duplicate(); if log.has("beside"): o.beside = log.beside
+		if log.has("gift") and not o.has("gift") and not log.gift in ["heap", "cocoa"]: o.gift = log.gift      # those two were for whoever found them
+		return o
+	return {} if log.get("us", false) or peg != str(log.get("one", "0")) else log
+## Does the log know enough to say this? Older logs have only the bare fact, and that is not always the whole truth.
+static func sure(log: Dictionary, key: String, n: String) -> bool:
+	match key:
+		"view": return log.get("atop", 0.0) >= 6.0 and log.get("sled", 0.0) <= 0.0      # stood there and looked, and did not come for the sled
+		"uni": return log.get("beside", {}).get(n, 0.0) >= 3.0
+		"rode": return n == "Pip" or log.get("passed", {}).get(n, 0.0) > 0.0
+		"santa": return log.get("saw", false)
+	return true
+static func _count(x: float) -> String: var n := roundi(x); return ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][n] if n < 13 else str(n)
+static func _times(x: float) -> String: return "twice" if roundi(x) == 2 else "%s times" % _count(x)
 static func _cap(s: String) -> String: return s.substr(0, 1).to_upper() + s.substr(1)
 
 ## What the diary knows about a day, seen by one friend: {subject: number or thing}.
 static func facts(log: Dictionary, n: String) -> Dictionary:
+	if log.has("who") or log.get("us", false): return {}      # one at a time: see part()
 	var o := {}; var did: Dictionary = log.get("did", {}); var by: float = log.get("by", {}).get(n, 0.0)
 	if by >= 1.5: o.me = _times(by)
 	elif by >= 1.0: o.me1 = 1
-	if log.has("fight") and not log.get("mixed", false): var f: Array = log.fight; if f[0] != f[1]: o["won" if f[0] > f[1] else "lost"] = 1
+	if log.has("side"): # who played with you, and who against you
+		var ours: bool = n in log.side.with; if log.side.won != 0 and (ours or n in log.side.against): o[("won" if log.side.won > 0 else "lost") + ("" if ours == (n in ["Juniper", "Bram"]) else "2")] = 1
+	elif log.has("fight") and not log.get("mixed", false) and not log.get("us", false): var f: Array = log.fight; if f[0] != f[1]: o["won" if f[0] > f[1] else "lost"] = 1
+	if log.has("kettle") and log.kettle.wave > 1: o["waves" if n in log.kettle.with else "waves2"] = _count(log.kettle.wave)
+	if log.get("caught", 0.0) >= 1.0: o.caught = 1
+	if log.has("lane"): o.lane = 1
+	if log.has("evening"): o.evening = _count(log.evening)
 	var near: Dictionary = log.get("near", {}); if near.get(n, 0.0) > 90.0 and Days._most(near) == n: o.with = 1
 	if log.get("sled", 0.0) > 8.0: o.sled = roundi(log.sled * 3.6)
 	if log.get("skated", 0.0) > 150.0: o.skate = roundi(log.skated)
@@ -207,23 +256,71 @@ static func facts(log: Dictionary, n: String) -> Dictionary:
 	if log.has("trinket"): o.trinket = log.trinket
 	if log.get("rode", 0.0) > 100.0: o.rode = roundi(log.rode)
 	if log.has("santa"): o.santa = (log.santa as String).get_slice(".", 0)
-	if log.get("posy", "") == n: o.posy = 1
-	if log.has("bought"): o.bought = "the " + (log.bought as String).to_lower() if not (log.bought as String).begins_with("A ") else (log.bought as String).to_lower()
+	if log.get("posy", "") == n or log.get("posies", {}).has(n): o.posy = 1
+	if log.has("bought"): o.bought = Goods.spoken(log.bought)
 	if log.has("wish"): o.wish = 1
 	if log.has("gift"): o["gift:" + str(log.gift)] = 1
-	for q: Array in [["ding", 1], ["bigpine", 1], ["hiss", 1], ["trees", 5], ["angel", 1], ["stars", 1], ["view", 1], ["bench", 1], ["fetch", 2], ["wall", 3], ["bigball", 1], ["cocoa", 1], ["mittens", 1], ["cat", 1], ["lap", 1], ["uni", 1]]: if int(did.get(q[0], 0)) >= q[1]: o[q[0]] = int(did[q[0]])
+	for q: Array in [["ding", 1], ["bigpine", 1], ["hiss", 1], ["angel", 1], ["stars", 1], ["view", 1], ["bench", 1], ["fetch", 2], ["wall", 3], ["bigball", 1], ["cocoa", 1], ["mittens", 1], ["cat", 1], ["lap", 1], ["uni", 1]]: if int(did.get(q[0], 0)) >= q[1]: o[q[0]] = int(did[q[0]])
+	if int(did.get("trees", 0)) >= 5: o.trees = _times(did.trees)
 	return o
 
 ## The first hello of the day: yesterday if there is something to say about it, the weather if not.
 func hello(n: String) -> String:
-	if recall.has(n) and not aired.has(n): aired[n] = true; return recall[n]
-	return ""
+	if not hello_waits(n): return ""
+	var id := _id(n, _me()); aired[id] = true; if src.has(id): _tire(src[id])
+	return _of(_me())[n]
+
+# ---------------------------------------------------------------- not the same sentence again
+func _key(l: String) -> String: return str(l.hash())
+func _since(l: String) -> int: return G.days.n - int(tired[_key(l)][1]) if tired.has(_key(l)) else 9999
+func _tire(l: String) -> void: tired[_key(l)] = [int(tired.get(_key(l), [0])[0]) + 1, G.days.n]
+## The one that has rested longest, if it has rested for so many days. Nothing if none has.
+func _pick(a: Array, days: int, n := "") -> String:
+	var best := ""; var most := -1.0
+	for l: String in Days._shuffled(a, randi()):
+		var w := _since(l); if w < days or a.size() > 1 and _latest.get(n, "") == l: continue
+		var v := w * 1000.0 - int(tired.get(_key(l), [0])[0]); if v > most: most = v; best = l
+	if best != "": _tire(best); _latest[n] = best
+	return best
+func _fill(l: String, n: String) -> String: return _cap(l.replace("{cat}", G.cat.called(n)).replace("{uni}", G.uni.called()))
+func choose(a: Array, n: String) -> String: return _fill(_pick(a, 0, n), n)
+## Is that so right now? See lines.gd.
+func _so(c: String) -> bool:
+	if c.begins_with("!"): return not _so(c.substr(1))
+	match c:
+		"": return true
+		"night": return G.world.night > 0.7
+		"day": return G.world.night < 0.3
+		"told", "kept": return choice == c
+		"cat": return G.cat.trust > 0
+		"uni": return G.uni.met
+		"lane": return G.goods.been
+		"mitts": return st.Otis.i >= 3
+		"done": return eve.s == "done"
+		"turned": return G.days.turned > 0 and G.days.n >= G.days.turned
+		"man": return man.size() == 2 and G.builds.piles.any(func(q: Builds.Pile) -> bool: return Vector2(q.position.x, q.position.z).distance_to(Vector2(man[0], man[1])) < 0.6)
+	var v: Variant = G.goods.use.get(c, false); return v is bool and v
+## Everything this friend could say today that is true.
+func _chats(x: Npc) -> Array:
+	var n := x.kname; var o: Array = (x.lines + CHAT[n] + _cat_lines(n) + (AFTER[n] if finished(n) else [])).filter(func(l: String) -> bool: return _so(Lines.ONLY.get(l, "")))
+	for q: Array in Lines.MORE[n]: if _so(q[0]): o.append(q[1])
+	return o
+func _weather(n: String) -> Array: return Lines.DARK[n] if G.world.night > 0.7 else ([Days.SAY[G.days.sky_of(G.days.n)][n]] if G.world.night < 0.3 else [])
+func _new_chat(x: Npc, days: int) -> String:
+	var n := x.kname; if _record(n) != "" and randf() < 0.3: var o := _record(n); _tire(OLD[n][1]); olds[_id(n, _me())] = _best(n)[0]; return o
+	var l := _pick(_chats(x), days, n); return "" if l == "" else _fill(l, n)
+func _chat(x: Npc) -> String: var l := _new_chat(x, WAIT); return l if l != "" else _new_chat(x, 0)
+## Passing by: yesterday, the weather, or something new. If there is nothing new to say, a wave says it.
+func greeting(x: Npc) -> String:
+	var n := x.kname; var y := hello(n); if y != "": return y
+	if G.days.n > 1 and not x._hailed: y = _pick(_weather(n), WAIT, n)
+	return y if y != "" else _new_chat(x, WAIT)
 
 # ---------------------------------------------------------------- talking
-func ready(n: Npc) -> bool: return st[n.kname].s == "open" or (n.kname == "Otis" and wants("Juniper") == "ask")
-func fresh(n: Npc) -> bool: return ready(n) or (recall.has(n.kname) and not aired.has(n.kname))
+func ready(n: Npc) -> bool: return st[n.kname].s == "open" or n.kname == "Juniper" and eve.s == "open" or (n.kname == "Otis" and wants("Juniper") == "ask")
+func fresh(n: Npc) -> bool: return ready(n) or hello_waits(n.kname)
 ## Waiting for you somewhere, and already there.
-func posted(n: Npc) -> bool: return wants(n.kname) in ["ride", "watch", "sky", "mug"] and n.act == "post" and (n.mode in ["sit", "angel"] or G.flat(n.position - n.goal).length() < 2.0)
+func posted(n: Npc) -> bool: return n.kname == "Juniper" and eve.on() and n.mode == "sit" and not eve.talking() or wants(n.kname) in ["ride", "watch", "sky", "mug"] and n.act == "post" and (n.mode in ["sit", "angel"] or G.flat(n.position - n.goal).length() < 2.0)
 func can_talk(n: Npc) -> bool: return (who == null or talker == G.player or not more() and not asking and n != who) and (n != who or not more() and not asking and _up > 1.3) and not n.in_fight and n.stun <= 0.0 and n.plop <= 0.0 and n.rascal <= 0.0 and n.mode != "sled" and _show == 0
 ## Whoever you are standing by and looking at.
 func close_by(only_fresh := false) -> Npc:
@@ -237,18 +334,25 @@ func close_by(only_fresh := false) -> Npc:
 func talk(n: Npc) -> void:
 	var s: Dictionary = st[n.kname]; who = n; talker = G.player; k = -1; asking = false; n.wave = 0.0; n.stuck = 0.0; n.hello = 45.0; n.hail(); G.player.swing_to(n)
 	if n.kname == "Otis" and wants("Juniper") == "ask": kind = "asked"; lines = ASKED.duplicate()
+	elif n.kname == "Juniper" and eve.s == "open": kind = "invite"; lines = Lines.INVITE.duplicate()
 	elif s.s == "open":
 		kind = "story"; var c: Dictionary = STORY[n.kname][s.i]; lines = (c.get("say", c.get(choice, [])) as Array).duplicate()
+		if s.has("by") and int(s.by) != G.player.peg and Lines.OTHER.has(n.kname + str(s.i)): lines = Lines.OTHER[n.kname + str(s.i)].map(func(l: String) -> String: return l.replace("{who}", s.get("name", "Your friend")))
 	elif hello_waits(n.kname): kind = "chat"; lines = [hello(n.kname)]
-	elif s.s == "want" and not aired.has(n.kname + "?"): kind = "chat"; aired[n.kname + "?"] = true; lines = [STORY[n.kname][s.i - 1].nag]
+	elif s.s == "want" and not aired.has(n.kname + "?") and _since(STORY[n.kname][s.i - 1].nag) >= 6: kind = "chat"; aired[n.kname + "?"] = true; _tire(STORY[n.kname][s.i - 1].nag); lines = [STORY[n.kname][s.i - 1].nag]
 	else: kind = "chat"; lines = [_chat(n)]
 	next()
-func hello_waits(n: String) -> bool: return recall.has(n) and not aired.has(n)
+func hello_waits(n: String) -> bool:
+	if _redo: _again()
+	return _of(_me()).has(n) and not aired.has(_id(n, _me()))
+## A save from before 4.0 has this morning's lines in it, made when nobody checked them so closely. Say it again, with what the log is sure of.
+func _again() -> void: remember(G.days.book[-1].get("log", {}) if G.days.n > 1 and not G.days.book.is_empty() else {})
 
 func next() -> void:
 	k += 1; _up = 0.0
 	if who == null or k >= lines.size(): stop(); return
-	var s: String = lines[k]; var mood := s.substr(0, 1) if s.substr(1, 1) == " " and s.substr(0, 1) in "!~>" else ""
+	var s: String = lines[k]; if kind == "evening": who = npc(s.get_slice("|", 0)); s = s.get_slice("|", 1).strip_edges()      # everybody has something to say
+	var mood := s.substr(0, 1) if s.substr(1, 1) == " " and s.substr(0, 1) in "!~>" else ""
 	if mood != "": s = s.substr(2)
 	s = s.replace("{v}", str(st[who.kname].v)); t = stay(s)
 	who.say(s, t + 0.4); Said.keep(who.kname, s); _syl = clampi(s.length() / 6, 2, 9); _syl_t = 0.0
@@ -266,6 +370,7 @@ static func stay(s: String) -> float:
 func _linger() -> void: if G.ui.bubbles.has(who): G.ui.bubbles[who].t = maxf(G.ui.bubbles[who].t, 1.0)
 func waits() -> bool: return who != null and int(G.cfg.talk) == 3
 func stop() -> void:
+	if kind == "evening": eve.at = maxi(0, k)      # somebody got up. It goes on from here
 	if waits() and G.ui and G.ui.bubbles.has(who): G.ui.bubbles[who].t = minf(G.ui.bubbles[who].t, 0.5)
 	who = null; talker = null; lines = []; k = 0; asking = false; kind = ""
 
@@ -274,6 +379,8 @@ func _told() -> void:
 	var n := who.kname; var s: Dictionary = st[n]
 	match kind:
 		"asked": kind = "chat"; favour("Juniper")
+		"invite": kind = "chat"; eve.invited()
+		"evening": kind = "chat"; eve.finish()
 		"story":
 			var c: Dictionary = STORY[n][s.i]
 			if c.has("choice") and not asking: asking = true; return
@@ -292,29 +399,37 @@ func answer(i: int) -> void:
 	var c: Dictionary = STORY.Juniper[2]; choice = c.choice[i][1]; due = true; lines = (c[choice] as Array).duplicate(); k = -1; asking = false; G.sfx.ui("click")
 	_heard("Juniper", c); next()
 
-func _chat(n: Npc) -> String:
-	var name := n.kname; var o := old(name)
-	if o != "" and _old != G.days.n * 10 + G.main.npcs.find(n) and randf() < 0.3: _old = G.days.n * 10 + G.main.npcs.find(n); return o
-	if (_bag.get(name, []) as Array).is_empty(): _bag[name] = Days._shuffled(n.lines + CHAT[name] + about_cat(name) + (AFTER[name] + AFTER[name] if finished(name) else []), randi())
-	return _bag[name].pop_back()
 ## You have decided what it is called. One of them may be very pleased.
 func cat_named(name: String) -> void:
-	_bag = {}; for n: String in recall: if last.get(n, []).slice(0, 1) in [["cat"], ["lap"]]: recall[n] = recall[n].replace(G.cat.called(n), name)      # this morning's lines, too
-	for n: String in Cat.CALLS: if Cat.CALLS[n] == name: recall[n] = {"Juniper": "You picked Clover! That was my name for it. I may cry a little.", "Bram": "Soup. You went with Soup. I'm not emotional. It's the steam.", "Wren": "CAPTAIN! You picked MY name! I KNEW it!", "Otis": "You chose Dusk. The cat told me you would.", "Pip": "TIGER! YOU SAID TIGER! IT'S OFFICIAL! IT'S A TIGER!"}[n]; aired.erase(n)
-func old(name: String) -> String:
+	_rename(["cat", "lap"], func(l: String, n: String) -> String: return l.replace(G.cat.called(n), name))      # this morning's lines, too
+	for n: String in Cat.CALLS:
+		if Cat.CALLS[n] != name: continue
+		if _me() != "0" and not others.has(_me()): others[_me()] = {}
+		_of(_me())[n] = {"Juniper": "You picked Clover! That was my name for it. I may cry a little.", "Bram": "Soup. You went with Soup. I'm not emotional. It's the steam.", "Wren": "CAPTAIN! You picked MY name! I KNEW it!", "Otis": "You chose Dusk. The cat told me you would.", "Pip": "TIGER! YOU SAID TIGER! IT'S OFFICIAL! IT'S A TIGER!"}[n]; aired.erase(_id(n, _me())); src.erase(_id(n, _me()))
+func uni_named(name: String) -> void:
+	var was := G.uni.called(); _rename(["uni", "rode"], func(l: String, _n: String) -> String: return l.replace(_cap(was), name).replace(was, name))
+func _rename(what: Array, how: Callable) -> void:
+	for peg: String in ["0"] + others.keys(): var m := _of(peg); for n: String in m: if last.get(_id(n, peg), [""])[0] in what: m[n] = how.call(m[n], n)
+## The best day of a kind that is yours, three days back or more: [day, how much].
+func _best(name: String) -> Array:
 	var q: Array = OLD[name]; var best := 0.0; var day := 0
 	for p: Dictionary in G.days.book:
-		var l: Dictionary = p.get("log", {}); var v: float = l.get("by", {}).get("Wren", 0.0) if q[0] == "Wren" else float(l.get(q[0], 0.0))
-		if v > best and p.n <= G.days.n - 3: best = v; day = p.n
-	if best < {"snowmen": 2.0, "pets": 3.0, "Wren": 3.0, "skated": 150.0, "sled": 8.0}[q[0]]: return ""
-	return q[1].replace("{d}", str(day)).replace("{x}", str(roundi(best * (3.6 if q[0] == "sled" else 1.0))))
+		if p.n > G.days.n - 3: break
+		var l := part(p.get("log", {}), _me()); var v: float = l.get("by", {}).get("Wren", 0.0) if q[0] == "Wren" else float(l.get(q[0], 0.0))
+		if v > best: best = v; day = p.n
+	return [day, best] if best >= {"snowmen": 2.0, "pets": 3.0, "Wren": 3.0, "skated": 150.0, "sled": 8.0}[q[0]] else [0, 0.0]
+func old(name: String) -> String:
+	var b := _best(name); return "" if b[0] == 0 else OLD[name][1].replace("{d}", str(b[0])).replace("{x}", str(roundi(b[1] * (3.6 if OLD[name][0] == "sled" else 1.0))))
+## Worth saying once. Again only when you have beaten it.
+func _record(name: String) -> String: return "" if _since(OLD[name][1]) < WAIT or _best(name)[0] == int(olds.get(_id(name, _me()), 0)) else old(name)
 
 # ---------------------------------------------------------------- favours
 ## Something happened (the same words the diary uses). Did somebody ask for it?
 func happened(what: String) -> void:
-	for n: String in st: if wants(n) == what and what in ["sled", "ding"]: st[n].v = roundi(G.days.log.get("sled", 0.0) * 3.6); favour(n)
+	for n: String in st: if wants(n) == what and what in ["sled", "ding"]: st[n].v = roundi(G.days.mine().get("sled", 0.0) * 3.6); favour(n)
 func favour(n: String) -> void:
 	if st[n].s != "want": return
+	var by := talker if talker else G.player; st[n].by = by.peg; st[n].name = by.kname if by.kname != "You" else "Your friend"
 	var w := wants(n); st[n].s = "open"; G.goods.pay("story"); G.sfx.ui("done", -4.0); G.ui.refresh_list(); G.main.save_game(); var x := npc(n)
 	if x: x.act_t = minf(x.act_t, 1.0)
 	if w in ["sled", "ding", "ask"]: G.ui.toast({"sled": "Pip will want to hear about that.", "ding": "Wren must have heard that!", "ask": "Juniper will want to know. Or won't."}[w], 3.5)
@@ -322,6 +437,7 @@ func favour(n: String) -> void:
 
 ## Where a friend with a reason would rather be. False: whatever they fancy.
 func plan(n: Npc) -> bool:
+	if eve.on(): eve.place(n); return true
 	match wants(n.kname):
 		"ride": _post(n, _sled_side(), 30.0); return true
 		"watch": _post(n, PINE_SPOT, 30.0); return true
@@ -368,8 +484,9 @@ func _process(dt: float) -> void:
 		_syl_t -= dt; if _syl_t < 0.0: _syl_t = randf_range(0.085, 0.125); _syl -= 1; G.sfx.play("say%d" % (randi() % 6), who.position + Vector3.UP, -7.0, who.look.pitch * randf_range(0.94, 1.07))
 	G.be(G.nearest(npc("Wren").position)); _wren(dt); G.home()
 	_tick -= dt; if _tick > 0.0: return
-	_tick = 0.25
+	_tick = 0.25; if _redo: _again()
 	for n: Npc in G.main.npcs: _slip(n)
+	eve.tick(0.25)
 	for p in G.players: G.be(p); _with(p)
 	G.home()
 
@@ -407,19 +524,25 @@ func lob(n: Npc, off: Vector3) -> void:
 func _gift_snowman() -> void:
 	due = false; var c := Vector2(2.5, 6.8); var to := Vector2.ZERO
 	if choice == "told": var d: Array = DOORS.Otis; var x := G.world._xf(d[0], d[1], d[2]); var q := x * Vector3(2.4, 0, 4.6); c = Vector2(q.x, q.z); var f := x * Vector3(0, 0, 9.0); to = Vector2(f.x, f.z)
-	var s := G.days.open_spot(c, 0.8); G.builds.restore([[s.x, s.y, G.yaw_of(Vector3(to.x - s.x, 0, to.y - s.y)), 0.48, 0.37, 0.27]])
+	var s := G.days.open_spot(c, 0.8); man = [s.x, s.y]; G.builds.restore([[s.x, s.y, G.yaw_of(Vector3(to.x - s.x, 0, to.y - s.y)), 0.48, 0.37, 0.27]])
 
 # ---------------------------------------------------------------- what you know
-func note(n: String) -> String: return ABOUT[n] if st[n].i == 0 else _by_choice(STORY[n][st[n].i - 1].note)
+func note(n: String) -> String:
+	if n == "Juniper" and eve.s == "want": return "Is saving everybody a seat by the fire. Any evening, when it's dark."
+	return ABOUT[n] if st[n].i == 0 else _by_choice(STORY[n][st[n].i - 1].note)
 func favours() -> Array:
 	var o: Array = []; for n: String in st: if st[n].s == "want": o.append(STORY[n][st[n].i - 1].ask)
+	if eve.s == "want": o.append("When it's dark, sit by the fire with everybody")
 	return o
 
-func dump() -> Dictionary: return {"st": st, "choice": choice, "due": due, "recall": recall, "last": last, "aired": aired}
+func dump() -> Dictionary:
+	if _redo: _again()
+	return {"st": st, "choice": choice, "due": due, "recall": recall, "last": last, "aired": aired, "others": others, "src": src, "tired": tired, "olds": olds, "man": man, "eve": eve.s, "blue": eve.blue, "v": 4}
 func restore(d: Dictionary) -> void:
 	if d.is_empty(): # a game from before 3.3: two of them have something to tell you
-		if G.days.n > 1: remember(G.days.book[-1].get("log", {}) if not G.days.book.is_empty() else {})
-		return
-	for q: String in ["choice", "due", "recall", "last", "aired"]: if d.has(q): set(q, d[q])
+		_redo = G.days.n > 1; return
+	for q: String in ["choice", "due", "recall", "last", "aired", "others", "src", "tired", "olds", "man"]: if d.has(q): set(q, d[q])
+	_redo = int(d.get("v", 0)) < 4
 	for n: String in d.get("st", {}): if STORY.has(n): var s: Dictionary = d.st[n]; s.i = clampi(int(s.get("i", 0)), 0, STORY[n].size()); if s.i == STORY[n].size(): s.s = "end"
 	for n: String in d.get("st", {}): if STORY.has(n): st[n].merge(d.st[n], true); if st[n].s == "want" and (st[n].i == 0 or not STORY[n][st[n].i - 1].has("want")): st[n].s = "open"
+	eve.restore(d)

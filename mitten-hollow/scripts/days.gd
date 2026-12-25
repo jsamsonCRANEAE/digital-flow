@@ -11,10 +11,14 @@ const SKY := {
 	"mist": {"name": "Frosty mist", "flakes": 0.16, "swell": 0.08, "cloud": 0.42, "wind": 0.0, "mist": 1.0, "near": 5.0, "far": 72.0, "big": 0.9},
 	"wind": {"name": "A blustery day", "flakes": 0.85, "swell": 0.10, "cloud": 0.22, "wind": 3.2, "mist": 0.40, "near": 32.0, "far": 260.0, "big": 1.05},
 }
+## A sixth kind, from the morning after everybody sat by the fire (evening.gd). Nothing goes away for it.
+const LATER := {"first": {"name": "First light", "flakes": 0.10, "swell": 0.10, "cloud": 0.0, "blue": 0.25, "wind": 0.0, "mist": 0.45, "near": 46.0, "far": 420.0, "big": 1.0, "warm": 1.0}}
 const FORECAST := {
+	"first": "Otis says the sun will stay a little longer tomorrow.",
 	"soft": "Juniper says tomorrow will be soft and snowy.", "clear": "Bram's knee says tomorrow will be bright and still.",
 	"thick": "Pip can smell it: big, fat flakes tomorrow.", "mist": "Otis thinks there will be mist on the pond in the morning.", "wind": "Wren has tied everything down. Wind tomorrow!"}
 const SAY := {
+	"first": {"Juniper": "Feel that? The sun's got its hand on your back.", "Bram": "First light. I put in one marshmallow less. No, I didn't.", "Wren": "Perfect snow today. Not too hard, not too soft. Like me.", "Otis": "The light comes in low today. It's looking under things.", "Pip": "There's FLOWERS! In the SNOW! I said hello to ALL of them!"},
 	"soft": {"Juniper": "It snowed all night. Listen how quiet it is!", "Bram": "Fresh snow. Best kind. Goes with cocoa.", "Wren": "Perfect packing snow today!", "Otis": "The first footprints are the nicest ones.", "Pip": "All my angels got erased! I have to start OVER!"},
 	"clear": {"Juniper": "You can see all the way to the mountains!", "Bram": "Blue sky, cold ears. Good trade.", "Wren": "No snow in my eyes. No excuses for you!", "Otis": "The ice will be singing today.", "Pip": "The snow is SPARKLING!"},
 	"thick": {"Juniper": "They're as big as mittens!", "Bram": "I stood still for a minute. I'm a snowman now.", "Wren": "I can't see you. You can't see me. Ha!", "Otis": "Everything sounds far away today.", "Pip": "I ate eleven! They taste like SKY!"},
@@ -41,10 +45,11 @@ const MORNING := 0.90; const LATE := 0.66       # times of day: when you wake up
 
 var n := 1; var sow := 0; var today: Array = []; var got := {}; var good := false; var log := {}; var book: Array = []
 var left := {}; var gifts: Array = []; var gift := ""; var gift_at := Vector2.INF; var found := false; var finds: Array = []; var told := false
-var props: Array[Node3D] = []; var steps: Array[Vector3] = []; var flag: Node3D; var home := Transform3D(); var _tick := 0.0; var _tracks := 0.0; var _star := 0.0
+var turned := 0                  # the day the light turned, or 0
+var turning: Turning; var props: Array[Node3D] = []; var steps: Array[Vector3] = []; var flag: Node3D; var home := Transform3D(); var _tick := 0.0; var _tracks := 0.0; var _star := 0.0
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_PAUSABLE; home = G.world._xf(1.0, 19.0, 3.05); _mailbox()
+	process_mode = Node.PROCESS_MODE_PAUSABLE; home = G.world._xf(1.0, 19.0, 3.05); _mailbox(); turning = Turning.new(); add_child(turning)
 
 # ---------------------------------------------------------------- a new day
 static func item(k: String) -> Array:
@@ -52,25 +57,33 @@ static func item(k: String) -> Array:
 	return []
 
 ## The weather of any day, worked out from the seed alone, so that a forecast can never be wrong. Each kind comes once in five days.
+## From the turning on there are six, and the first morning is the new one.
 func sky_of(day: int) -> String:
-	var last := ""; var bag: Array = []
-	for b in (day - 1) / 5 + 1:
-		bag = _shuffled(SKY.keys(), hash([sow, b]))
-		if b == 0: bag.erase("soft"); bag.push_front("soft")
+	if turned > 0 and day == turned: return "first"
+	var six := turned > 0 and day > turned; var kinds := SKY.keys() + (LATER.keys() if six else []); var k := kinds.size(); var i := day - 1 - (turned if six else 0)
+	var last := "first" if six else ""; var bag: Array = []
+	for b in i / k + 1:
+		bag = _shuffled(kinds, hash([sow, b] if not six else [sow, b, 6]))
+		if b == 0 and not six: bag.erase("soft"); bag.push_front("soft")
 		elif bag[0] == last: bag.push_back(bag.pop_front())
-		last = bag[4]
-	return bag[(day - 1) % 5]
+		last = bag[k - 1]
+	return bag[i % k]
 static func _shuffled(a: Array, s: int) -> Array:
 	var r := RandomNumberGenerator.new(); r.seed = s; var o := a.duplicate()
 	for i in range(o.size() - 1, 0, -1): var j := r.randi_range(0, i); var x: Variant = o[i]; o[i] = o[j]; o[j] = x
 	return o
 
-func sky() -> Dictionary: return SKY[sky_of(n)]
+func sky() -> Dictionary:
+	var k := sky_of(n); if turned == 0 or n < turned or k == "first": return SKY.get(k, LATER.get(k))
+	var s: Dictionary = SKY[k].duplicate(); s.warm = 0.35; return s      # a softer light from now on, whatever the weather
+static func sky_name(k: String) -> String: return SKY.get(k, LATER.get(k, {})).get("name", "")
+## How much longer a day has become: a little every day, up to a quarter.
+func longer() -> float: return 1.0 + (clampf(0.01 * (n - turned + 1), 0.0, 0.25) if turned > 0 else 0.0)
 func title() -> String: return "Day %d.  %s." % [n, sky().name]
 
 ## Close the diary page, turn it, and think of something for tomorrow.
 func turn() -> void:
-	var pg := page(); pg.log = log; book.append(pg)
+	var pg := page(); _close(log); pg.log = log; book.append(pg)
 	var was := today; n += 1; log = {}; got = {}; good = false; told = false; today = []; found = false; gift_at = Vector2.INF
 	for p: String in PARTS:
 		# through every idea of a kind once before any comes back; never the same two days running, and one kind of angel a day will do
@@ -83,7 +96,9 @@ func turn() -> void:
 ## Something happened. Does it tick anything on today's list? True when it just completed a line.
 func mark(what: String, k := 1) -> bool:
 	var ticked := false
-	if G.main.state == "play": var did: Dictionary = log.get("did", {}); did[what] = int(did.get(what, 0)) + k; log.did = did
+	if G.main.state == "play":
+		for l: Dictionary in [log, mine()]: var did: Dictionary = l.get("did", {}); did[what] = int(did.get(what, 0)) + k; l.did = did
+		if what == "fight": _fought()
 	for q: String in today:
 		var it := item(q); if it.is_empty() or it[1] != what or done(q): continue
 		got[q] = int(got.get(q, 0)) + k
@@ -102,12 +117,36 @@ func _good() -> void:
 	for k: Kid in G.kids: if k is Npc and k.mode == "free" and not k.in_fight: k.cheer = 2.0
 
 # ---------------------------------------------------------------- the diary
-func tally(k: String, v := 1.0) -> void: if G.main.state == "play": log[k] = float(log.get(k, 0.0)) + v
-func peak(k: String, v: float) -> void: if G.main.state == "play": log[k] = maxf(v, log.get(k, 0.0))
-func about(k: String, who: String, v := 1.0) -> void:
+## Everything is written down twice: once for the day, and once for whoever did it, by the peg their coat hangs on. Friends only speak to somebody
+## about their own part. Whose turn it is (`G.player`) did it, unless `p` says otherwise.
+func mine(p: Player = null) -> Dictionary:
+	if not log.has("who"): log.who = {}
+	var k := str((p if p else G.player).peg); if not log.who.has(k): log.who[k] = {}
+	return log.who[k]
+func fact(k: String, v: Variant, p: Player = null) -> void: log[k] = v; mine(p)[k] = v
+func tally(k: String, v := 1.0, p: Player = null) -> void: if G.main.state == "play": for l: Dictionary in [log, mine(p)]: l[k] = float(l.get(k, 0.0)) + v
+func peak(k: String, v: float, p: Player = null) -> void: if G.main.state == "play": for l: Dictionary in [log, mine(p)]: l[k] = maxf(v, l.get(k, 0.0))
+func about(k: String, who: String, v := 1.0, p: Player = null) -> void:
 	if G.main.state != "play": return
-	if not log.has(k): log[k] = {}
-	log[k][who] = float(log[k].get(who, 0.0)) + v
+	if k == "caught": # by name: some of them are yours
+		for q in G.players: if q.kname == who: var m := mine(q); m.caught = float(m.get("caught", 0.0)) + v
+		_add(log, k, who, v); return
+	_add(log, k, who, v); _add(mine(p), k, who, v)
+static func _add(l: Dictionary, k: String, who: String, v: float) -> void:
+	if not l.has(k): l[k] = {}
+	l[k][who] = float(l[k].get(who, 0.0)) + v
+## Whose side everybody was on, just as a match ends.
+func _fought() -> void:
+	var f := G.fight; if f.state != "end": return
+	var names := func(a: Array) -> Array: return a.filter(func(k: Kid) -> bool: return k is Npc).map(func(k: Kid) -> String: return k.kname)
+	for p in G.players:
+		var side := 0 if p in f.warm_team else (1 if p in f.cool_team else -1); if side < 0: continue
+		if f.kind == "waves": mine(p).kettle = {"wave": f.waves.n if f.waves else 0, "with": names.call(f.warm_team)}
+		else: mine(p).side = {"won": signi(f.wins[side] - f.wins[1 - side]), "with": names.call([f.warm_team, f.cool_team][side]), "against": names.call([f.cool_team, f.warm_team][side])}
+## A day of one alone needs no names in it.
+static func _close(l: Dictionary) -> void:
+	var w: Dictionary = l.get("who", {}); if l.get("us", false) or w.size() != 1: return
+	l.one = w.keys()[0]; l.merge(w[l.one]); l.erase("who")
 static func _most(d: Dictionary) -> String:
 	var o := ""; for k: String in d: if o == "" or d[k] > d[o]: o = k
 	return o
@@ -130,14 +169,15 @@ func story() -> Array:
 	if did.has("lap"): o.append(("%s fell asleep on somebody's lap. Nobody dared move." if us else "%s fell asleep on my lap. I didn't dare move.") % Friends._cap(it))
 	elif did.has("cat"): o.append(("%s let us pet it." if us else "%s let me pet it.") % Friends._cap(it))
 	if found: o.append(GIFTS[gift] % log.get("trinket", "something small") if gift == "tracks" else GIFTS[gift])
-	if log.has("bought"): o.append(("%s from Lantern Lane. Carried it home inside my coat." if not us else "%s from Lantern Lane, and everybody wanted to carry it.") % log.bought)
+	if log.has("bought"): o.append(("%s came home with me from Lantern Lane, inside my coat." if not us else "%s came home with us from Lantern Lane, and everybody wanted to carry something.") % Friends._cap(Goods.spoken(log.bought)))
 	elif log.has("lane"): o.append("Went to look at the lights on Lantern Lane.")
 	if log.has("santa"): o.append("There was somebody in a red hat %s." % log.santa)
 	if log.get("rode", 0.0) > 40.0: o.append(("%s carried us %d m through the snow." if us else "%s carried me %d m through the snow.") % [Friends._cap(G.uni.called()), roundi(log.rode)])
 	elif did.has("uni"): o.append("%s blew warm air into my mittens." % Friends._cap(G.uni.called()))
 	if log.has("posy"): o.append("Gave %s a flower." % log.posy)
 	if log.has("wish"): o.append("Let a lantern go, with a wish on it. Not telling.")
-	if log.has("waves"): o.append("%s the cocoa from the snowmen for %d wave%s. In the end they got it. They said thank you." % ["We guarded" if us else "Guarded", int(log.waves), "" if int(log.waves) == 1 else "s"])
+	if log.get("cocoa", {}).get("won", false): o.append("%s the cocoa the whole evening. Then the snowmen got a mug each, and said thank you." % ("We guarded" if us else "Guarded"))
+	elif log.has("waves"): o.append("%s the cocoa from the snowmen for %d wave%s. In the end they got it. They said thank you." % ["We guarded" if us else "Guarded", int(log.waves), "" if int(log.waves) == 1 else "s"])
 	if log.has("fight"): var f: Array = log.fight; o.append("%s, %d to %d." % ["The Mittens won the snowball fight" if f[0] > f[1] else ("The Snowcaps won the snowball fight" if f[1] > f[0] else "The snowball fight was a tie"), maxi(f[0], f[1]), mini(f[0], f[1])])
 	if log.has("by"): var w := _most(log.by); o.append("Bonked %s %s." % [w, _times(log.by[w])])
 	if log.has("near"): var w := _most(log.near); if log.near[w] > 25.0: o.append("Spent the most time with %s." % w)
@@ -156,10 +196,10 @@ func sums() -> String:
 	return "   ·   ".join(o)
 
 func dump() -> Dictionary:
-	return {"n": n, "sow": sow, "today": today, "got": got, "good": good, "log": log, "book": book, "left": left, "gifts": gifts, "gift": gift, "gift_at": gift_at, "found": found, "finds": finds, "told": told, "tod": G.world.tod, "hurry": G.world.hurry}
+	return {"n": n, "sow": sow, "today": today, "got": got, "good": good, "log": log, "book": book, "left": left, "gifts": gifts, "gift": gift, "gift_at": gift_at, "found": found, "finds": finds, "told": told, "turned": turned, "tod": G.world.tod, "hurry": G.world.hurry}
 func restore(d: Dictionary) -> void:
 	for k: String in ["n", "sow", "today", "got", "good", "log", "book", "left", "gifts", "gift", "gift_at", "found", "finds", "told"]: if d.has(k): set(k, d[k])
-	if sow == 0: sow = randi() | 1
+	turned = maxi(0, int(d.get("turned", 0))); if sow == 0: sow = randi() | 1
 	today = today.filter(func(q: String) -> bool: return not item(q).is_empty())
 	if gift != "" and not GIFTS.has(gift): gift = ""
 	gifts = gifts.filter(func(q: String) -> bool: return GIFTS.has(q))
@@ -169,8 +209,13 @@ func restore(d: Dictionary) -> void:
 func _process(dt: float) -> void:
 	if G.main.state != "play": return
 	var w := G.world; if G.party.together(): log.us = true
-	for q in G.players: if q.mode == "free": tally("walked", q.vel.length() * dt)
-	for k: Kid in G.main.npcs: if G.far(k.position) < 5.0 and not k.in_fight: about("near", k.kname, dt)
+	for q in G.players: if q.mode == "free": tally("walked", q.vel.length() * dt, q)
+	for k: Kid in G.main.npcs:
+		if k.in_fight: continue
+		if G.far(k.position) < 5.0: _add(log, "near", k.kname, dt)
+		for q in G.players: if q.position.distance_to(k.position) < 5.0: _add(mine(q), "near", k.kname, dt)
+		if G.uni.met and G.uni.position.distance_to(k.position) < 3.0: _add(log, "beside", k.kname, dt)      # who the unicorn stood next to, and who saw you ride by
+		if G.uni.rider and G.uni.position.distance_to(k.position) < 14.0: _add(mine(G.uni.rider), "passed", k.kname, dt)
 	flag.rotation.x = G.damp(flag.rotation.x, 0.0 if gift != "" and not found else 1.5, 6.0, dt)
 	_night(dt)
 	_tick -= dt; if _tick > 0.0: return
@@ -187,19 +232,20 @@ func _process(dt: float) -> void:
 ## What one player is up to, four times a second.
 func _look_at(p: Player) -> void:
 	if p.mode == "angel" and p._air > 2.0 and G.world.night > 0.9: G.main.task("stars")
-	if Vector2(p.position.x - World.HILL_TOP.x, p.position.z - World.HILL_TOP.y).length() < 5.0: G.main.task("view")
+	if Vector2(p.position.x - World.HILL_TOP.x, p.position.z - World.HILL_TOP.y).length() < 5.0:
+		G.main.task("view"); if p.mode == "free" and p.vel.length() < 0.6: tally("atop", 0.25)
 	if Vector2(p.position.x + 27.0, p.position.z + 34.0).length() < 2.2: G.main.task("bench")
 	if Lane.inside(p.position): G.main.task("lane")
 	if p.mode == "sit" and p.cozy > 2.5 and G.kids.any(func(k: Kid) -> bool: return k != p and k.mode == "sit" and k.position.distance_to(p.position) < 9.0): G.main.task("company")
 	if n > 1 and not found and gift_at != Vector2.INF and Vector2(p.position.x, p.position.z).distance_to(gift_at) < {"tracks": 1.2, "cocoa": 1.2, "heap": 1.4, "angels": 5.0}.get(gift, 3.2): _find()
 
 func _find() -> void:
-	found = true; G.goods.pay("gift"); log.gift = gift; gifts.erase(gift); var at := G.world.at(gift_at.x, gift_at.y, 0.8); G.fx.sparkle(at, 24); G.sfx.ui("pickup"); var t: String = GIFTS[gift]
+	found = true; G.goods.pay("gift"); fact("gift", gift); gifts.erase(gift); var at := G.world.at(gift_at.x, gift_at.y, 0.8); G.fx.sparkle(at, 24); G.sfx.ui("pickup"); var t: String = GIFTS[gift]
 	match gift:
 		"tracks":
 			var new := TRINKETS.filter(func(x: String) -> bool: return not x in finds); var it: String = _shuffled(new if not new.is_empty() else TRINKETS, hash([sow, n, 9]))[0]
 			if not it in finds: finds.append(it)
-			log.trinket = it; t = "Somebody small left you " + it + "."
+			fact("trinket", it); t = "Somebody small left you " + it + "."
 			for q in props: q.visible = false
 		"heap": G.player.ammo = G.player.max_ammo(); t = "Pip stacked these for you. Mittens full!"
 		"cocoa": G.player.mug = 90.0; G.player.warm = 90.0; t = "A warm mug, just for you."; for q in props: q.visible = false
@@ -258,7 +304,7 @@ func clear_at(q: Vector2, r: float) -> bool:
 ## Put today's surprise out in the snow. Coming back to a saved day (`again`), a snowman already stands.
 func place(again := false) -> void:
 	for q in props: q.queue_free()
-	props = []; steps = []; _tracks = 0.0
+	props = []; steps = []; _tracks = 0.0; turning.refresh()
 	if n == 1 or gift == "" or found or gift in ["lanterns", "stars"]: return
 	var d := door(); var c := Vector2(d.x, d.z); var r := RandomNumberGenerator.new(); r.seed = hash([sow, n, gift]); var side := 1.0 if r.randf() < 0.5 else -1.0
 	match gift:

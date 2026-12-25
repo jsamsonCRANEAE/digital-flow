@@ -103,8 +103,9 @@ func _greet() -> void:
 		look_at_p = G.player.position + Vector3.UP
 		if hello <= 0.0 and mode != "angel":
 			hello = randf_range(35, 60); wave = 1.4
-			var y := G.friends.hello(kname); if y == "": y = G.days.SAY[G.days.sky_of(G.days.n)][kname] if G.days.n > 1 and not _hailed else G.friends._chat(self)
-			say(y, maxf(2.4 + y.length() * 0.03, Friends.stay(y))); Said.keep(kname, y); hail()
+			var y := G.friends.greeting(self)
+			if y != "": say(y, maxf(2.4 + y.length() * 0.03, Friends.stay(y))); Said.keep(kname, y)
+			hail()
 			G.sfx.play(pick(["hum", "hehe0"]), position, -8.0, look.pitch)
 
 func hail() -> void: if not _hailed: _hailed = true; G.main.task("hello")
