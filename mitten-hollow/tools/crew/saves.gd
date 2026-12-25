@@ -1,6 +1,6 @@
 extends RefCounted
 ## Checks of the save file. The old saves in saves_old/ were written by the games 3.0 to 3.5 themselves.
-## groups: saves_old,saves_whole,saves_reader saves_aside,saves_before,saves_cut saves_script,saves_types,saves_newer saves_twice,saves_full,saves_pages saves_soon
+## groups: saves_old,saves_whole,saves_reader saves_aside,saves_before,saves_cut saves_script,saves_types,saves_newer,saves_nested saves_twice,saves_full,saves_pages,saves_says saves_soon
 var T: Node
 const P := "user://probe_saves.cfg"
 var _cfg := {}
@@ -76,6 +76,16 @@ func t_saves_types() -> void: # one odd value costs that value, not the ones aft
 		var m := G.main; m._saved_cat = {}; m._saved_goods = {}; m._saved_uni = {}; m._load()
 		T.ok((k == "goods" or m._saved_goods.get("cones") == 143) and (k == "cat" or m._saved_cat.get("title") == "Dusk") and (k == "uni" or m._saved_uni.get("title") == "Moonbeam"), "an odd value for \"%s\" costs nothing else" % k); _close()
 
+func t_saves_nested() -> void: # settings that other parts of the game add: lists in lists and dictionaries, any plain value, unknown to the store
+	_open(); var hands := [["Sony \"DualSense\", Größe 5", 1, [3, 4, 1, 1]], ["Xbox [One] = {x}; Pad", 3, [11, 0, 2, 5]], ["", 2, [0, 0, 0, 0]]]; var keys := {"throw": {"key": 70, "pad": [0, 3]}, "calm": [true, 0.5, "slow"], "at": Vector2(0.25, -3.0)}
+	G.cfg.hands = hands.duplicate(true); G.cfg.keys = keys.duplicate(true); G.cfg.calm_new = true; G.cfg.reading = 1.75; G.main.save_game()
+	var want := var_to_str([hands, keys, true, 1.75]); for with_default: bool in [false, true]: # as an older game (never heard of them) and as the game that has them
+		for k in ["hands", "keys", "calm_new", "reading"]: G.cfg.erase(k)
+		if with_default: G.cfg.merge({"hands": [], "keys": {}, "calm_new": false, "reading": 1.0})
+		G.main._load(); G.goods.cones += 1; G.main.save_game(); var c := _read(); var on_disk := var_to_str([c.get_value("settings", "hands", 0), c.get_value("settings", "keys", 0), c.get_value("settings", "calm_new", 0), c.get_value("settings", "reading", 0)])
+		T.ok(var_to_str([G.cfg.get("hands"), G.cfg.get("keys"), G.cfg.get("calm_new"), G.cfg.get("reading")]) == want and on_disk == want and G.main.store.odd == 0, "nested settings come back and stay in the file, %s" % ("in the game that has them" if with_default else "also in a game that never heard of them"))
+	_close()
+
 func t_saves_newer() -> void: # opened once with an older game, a newer save keeps what the older game does not know
 	_open(); G.main.save_game(); _put(FileAccess.get_file_as_string(P) + "\n[day]\n\nmuseum={\"rooms\": 7}\ncat={\"trust\": 2, \"title\": \"Dusk\", \"kittens\": 3}\ngoods={\"cones\": 5, \"own\": {\"train\": true, \"rocket\": true}}\n\n[letters]\n\nfrom=\"Pip\"\n\n[settings]\n\ncoat=77\nhdr=true\n"); G.main._load(); _restore(); G.goods.cones = 6; G.main.save_game(); var c := _read()
 	T.ok(c.get_value("day", "museum", {}).get("rooms") == 7 and c.get_value("letters", "from", "") == "Pip" and c.get_value("settings", "hdr", false), "what a newer game added is still there after a save"); T.ok(c.get_value("day", "cat").get("kittens") == 3 and c.get_value("day", "goods").own.has("rocket") and c.get_value("day", "goods").cones == 6, "also inside the parts we do know"); T.ok(G.cfg.coat < G.COATS.size() and c.get_value("settings", "coat") == 77, "a coat we don't have is not worn, but not forgotten"); _close()
@@ -104,5 +114,11 @@ func t_saves_soon() -> void: # the PC is switched off: how much is gone?
 	T.ok(late == 0, "cones found a minute ago are in the file (missing %d times of 3)" % late)
 	G.goods.earn(3); G.main.pause(); await T.frames(3); var c: int = _read().get_value("day", "goods").cones; T.ok(c == G.goods.cones, "pausing saves (%d of %d)" % [c, G.goods.cones]); G.main.resume(); _close()
 
-func s_saves_damaged() -> void: G.main.store._tell("Your save was damaged, so I opened the one from just before. The damaged one is kept, too."); await T.wait(1.2)
+func t_saves_says() -> void: # whatever the store has to say can be read: on the title, and after another message
+	_open(); var m := G.main; var u := G.ui; m.to_title(); var t := "Your save was missing, so I opened the one from just before."; m.store._tell(t, 6.0); await T.sim(1.0)
+	var b: PanelContainer = m.store._sign; T.ok(b != null and b.is_visible_in_tree() and (b.get_child(0) as Label).text == t and not u.menu.find_children("*", "Button", true, false).any(func(q: Button) -> bool: return q.get_global_rect().intersects(b.get_global_rect())), "the title says it, beside the buttons"); m.start_play(); u.toast("Day 4.", 1.0); await T.sim(0.5); T.ok(u.toast_l.text == "Day 4.", "it lets another message finish")
+	var seen := 0; for i in 60: await T.sim(0.5); if u.toast_p.is_visible_in_tree() and u.toast_l.text == t and u._toast > 0.0: seen += 1      # the game's own hints may come in between
+	T.ok(seen >= 6 and seen < 20, "and comes after it, out in the snow, long enough to read (%.1f s)" % (seen / 2.0)); T.ok(m.store.news() == "" and m.store._sign == null, "then it has been said"); _close()
+
+func s_saves_damaged() -> void: G.days.n = 42; G.main.to_title(); G.main.store._tell("Your save was damaged, so I opened the one from just before. The damaged one is kept, too."); await T.wait(1.2)
 func s_saves_second() -> void: T.play(); T.at(5.5, 7.0, 0.65); G.main.store._tell(Store.TWICE); await T.wait(1.2)

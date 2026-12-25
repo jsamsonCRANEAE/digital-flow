@@ -33,16 +33,27 @@ static func _game() -> String: return str(ProjectSettings.get_setting("applicati
 
 func _process(dt: float) -> void:
 	if G.ui == null or G.main.state == "boot": return
-	if _say != "":
-		if G.ui.toast_l.text == _say and G.ui._toast > 0.0: _say_t -= dt
-		elif G.ui._toast <= 0.0: G.ui.toast(_say, _say_t)      # also after another message was quicker
+	var here: bool = _say != "" and G.main.state == "title" and G.ui._menu_name == "title"; if here != (_sign != null): _board(here)
+	if _say != "": # it only counts as said while it can be seen
+		if here: _say_t -= dt
+		elif G.ui.toast_p.is_visible_in_tree():
+			if G.ui.toast_l.text == _say and G.ui._toast > 0.0: _say_t -= dt
+			elif G.ui._toast <= 0.0: G.ui.toast(_say, _say_t + 0.5)      # also after another message was quicker
 		if _say_t <= 0.0: _say = ""
 	var now := Time.get_ticks_msec() / 1000.0; _t += maxf(dt, now - _clock); _clock = now; if _t < EVERY: return      # by the clock on the wall: on a slow PC the game's own time crawls
 	_t = 0.0; if G.main.state in ["play", "pause"]: G.main.save_game()
 ## Back at this window: has another one been writing in the meantime?
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_APPLICATION_FOCUS_IN and _path != "" and not _second and not G.main.bot and _stranger(): _last = ""; G.main.save_game()
-func _tell(t: String, sec := 12.0) -> void: _say = t; _say_t = sec; printerr("save: ", t)
+func news() -> String: return _say
+## The game's small messages do not show on the title, so the same dark panel stands there for them, in the free corner beside the buttons.
+var _sign: PanelContainer
+func _board(on: bool) -> void:
+	if _sign: _sign.queue_free(); _sign = null
+	if not on: return
+	_sign = G.ui.panel(Color(UI.INK, 0.86), 20, 12); var l: Label = G.ui.label(_say, 21, Color.WHITE, 500); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 520; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _sign.add_child(l); _sign.mouse_filter = Control.MOUSE_FILTER_IGNORE; G.ui.add_child(_sign)
+	_sign.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); _sign.grow_horizontal = Control.GROW_DIRECTION_BEGIN; _sign.grow_vertical = Control.GROW_DIRECTION_BEGIN; _sign.offset_right = -48; _sign.offset_bottom = -44; _sign.offset_left = -48; _sign.offset_top = -44
+func _tell(t: String, sec := 14.0) -> void: _board(false); _say = t; _say_t = sec; printerr("save: ", t)
 
 # ---------------------------------------------------------------- the files
 func _side(what: String, path := _path) -> String: return path.get_basename() + "." + what
