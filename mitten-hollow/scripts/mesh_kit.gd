@@ -14,7 +14,14 @@ enum {PLAIN, WOOD, WOOD_Y, WOOD_Z, STONE, KNIT, FUR, BRASS, IRON, GLAZE, CLOTH, 
 const SNOW_WHITE := Color("e4eaf5")
 var stuff := 0; var _ax := 1
 ## Everything after this is made of `s`, until told otherwise. For wood the grain runs along the length of each piece.
-func of(s: int) -> MK: stuff = s; return self
+func of(s: int) -> MK:
+	if _noting: _notes.append([&"of", [s]]); return self
+	stuff = s; return self
+## Rolling and patting takes time as well. While `defer` is on, a shape is only written down; work() does it, on whatever core it is called from.
+var _noting := defer; var _notes := []
+func work() -> MK:
+	if _noting: _noting = false; for q: Array in _notes: callv(q[0], q[1])
+	_notes = []; return self
 
 func _tri(a: int, b: int, d: int) -> void:
 	# Godot front faces are clockwise; flip to agree with the normals so winding is never a worry.
@@ -32,6 +39,7 @@ static func _nb(xf: Transform3D) -> Basis:
 
 ## Surface of revolution. profile = (radius, y) from bottom to top.
 func lathe(profile: Array, xf: Transform3D, col: Color, segs := 18, emit := 0.0, snow := 0.0, lobes := 0, lobe_amt := 0.0) -> MK:
+	if _noting: _notes.append([&"lathe", [profile, xf, col, segs, emit, snow, lobes, lobe_amt]]); return self
 	var base := v.size()
 	var nb := _nb(xf)
 	var m := profile.size()
@@ -54,6 +62,7 @@ func lathe(profile: Array, xf: Transform3D, col: Color, segs := 18, emit := 0.0,
 	return self
 
 func ball(pos: Vector3, scl: Vector3, col: Color, segs := 16, emit := 0.0, snow := 0.0, rot := Vector3.ZERO) -> MK:
+	if _noting: _notes.append([&"ball", [pos, scl, col, segs, emit, snow, rot]]); return self
 	var prof := []
 	var rings := maxi(4, segs / 2)
 	for j in rings + 1:
@@ -62,6 +71,7 @@ func ball(pos: Vector3, scl: Vector3, col: Color, segs := 16, emit := 0.0, snow 
 	return lathe(prof, Transform3D(Basis.from_euler(rot) * Basis.from_scale(scl), pos), col, segs, emit, snow)
 
 func cyl(a: Vector3, b: Vector3, r0: float, r1: float, col: Color, segs := 10, emit := 0.0, snow := 0.0) -> MK:
+	if _noting: _notes.append([&"cyl", [a, b, r0, r1, col, segs, emit, snow]]); return self
 	var d := b - a
 	var l := d.length()
 	var y := d / l
@@ -72,6 +82,7 @@ func cyl(a: Vector3, b: Vector3, r0: float, r1: float, col: Color, segs := 10, e
 	_ax = d.abs().max_axis_index(); lathe(prof, Transform3D(bs, a), col, segs, emit, snow); _ax = 1; return self
 
 func torus(pos: Vector3, big: float, small: float, col: Color, segs := 20, ring := 8, emit := 0.0, snow := 0.0, rot := Vector3.ZERO, scl := Vector3.ONE) -> MK:
+	if _noting: _notes.append([&"torus", [pos, big, small, col, segs, ring, emit, snow, rot, scl]]); return self
 	var prof := []
 	for j in ring + 1:
 		var a := TAU * j / ring
@@ -92,6 +103,7 @@ func torus(pos: Vector3, big: float, small: float, col: Color, segs := 20, ring 
 	return self
 
 func tube(pts: Array, r: float, col: Color, segs := 6, emit := 0.0, snow := 0.0, r_end := -1.0) -> MK:
+	if _noting: _notes.append([&"tube", [pts, r, col, segs, emit, snow, r_end]]); return self
 	var base := v.size()
 	var m := pts.size()
 	var up := Vector3.UP
@@ -114,6 +126,7 @@ func tube(pts: Array, r: float, col: Color, segs := 6, emit := 0.0, snow := 0.0,
 
 ## Pillowy box: half extents h, corner radius r.
 func box(xf: Transform3D, h: Vector3, r: float, col: Color, emit := 0.0, snow := 0.0, div := 1, wobble := 0.0) -> MK:
+	if _noting: _notes.append([&"box", [xf, h, r, col, emit, snow, div, wobble]]); return self
 	r = minf(r, minf(h.x, minf(h.y, h.z)) * 0.999)
 	var nb := _nb(xf)
 	var inner := h - Vector3.ONE * r; var long := h.max_axis_index(); _ax = (xf.basis[long]).abs().max_axis_index()
@@ -150,6 +163,7 @@ static func _axis_pts(h: float, r: float, div: int) -> Array:
 	return o
 
 func quad(a: Vector3, b: Vector3, d: Vector3, e: Vector3, col: Color, emit := 0.0, snow := 0.0) -> MK:
+	if _noting: _notes.append([&"quad", [a, b, d, e, col, emit, snow]]); return self
 	var nn := (b - a).cross(d - a).normalized()
 	var base := v.size()
 	for p: Vector3 in [a, b, d, e]: _vert(p, nn, Transform3D.IDENTITY, Basis.IDENTITY, col, Vector2.ZERO, Vector2(emit, snow))
@@ -157,6 +171,8 @@ func quad(a: Vector3, b: Vector3, d: Vector3, e: Vector3, col: Color, emit := 0.
 	return self
 
 func append(o: MK, xf: Transform3D) -> MK:
+	if _noting: _notes.append([&"append", [o, xf]]); return self
+	o.work()
 	var base := v.size()
 	var nb := _nb(xf)
 	for i in o.v.size():
@@ -166,10 +182,12 @@ func append(o: MK, xf: Transform3D) -> MK:
 	return self
 
 func scaled(k: float) -> MK:
+	if _noting: _notes.append([&"scaled", [k]]); return self
 	for i in v.size(): v[i] *= k
 	return self
 
 func mesh(mat: Material = null) -> ArrayMesh:
+	work()
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = v; arr[Mesh.ARRAY_NORMAL] = n; arr[Mesh.ARRAY_COLOR] = c
@@ -198,3 +216,18 @@ func cubes(s: float, mat: Material, shadow := true, line := false) -> MeshInstan
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.layers = 3 if shadow else 1   # layer 2 = seen by the sun's shadow map; everything still is in the ray grid
 	return mi
+
+## Whatever `make` builds in the middle of play is modelled on spare processor cores. Its nodes are there at once, their cubes a few pictures
+## later; `then` is called when they are. Hands back what `make` hands back.
+static func soon(make: Callable, then := Callable()) -> Variant:
+	var was := defer; var keep := later; defer = true; later = []; var o: Variant = make.call(); var todo := later; defer = was; later = keep; _fill(todo, then); return o
+## How many cores may help: two are left for the game itself.
+static func hands() -> int: return clampi(OS.get_processor_count() - 2, 1, 6)
+static func _fill(todo: Array, then: Callable) -> void:
+	if not todo.is_empty():
+		var made := []; made.resize(todo.size()); var tree := Engine.get_main_loop() as SceneTree; await tree.process_frame      # whoever asked is still busy with this picture
+		var job := WorkerThreadPool.add_group_task(func(i: int) -> void: var q: Array = todo[i]; made[i] = Vox.outward(Vox.new().sample(q[0], q[1]).arrays(q[1]), q[4]), todo.size(), hands(), true)
+		while not WorkerThreadPool.is_group_task_completed(job): await tree.process_frame
+		WorkerThreadPool.wait_for_group_task_completion(job)
+		for i in todo.size(): if is_instance_valid(todo[i][2]): (todo[i][2] as MeshInstance3D).mesh = Vox.build(made[i], todo[i][3])
+	if then.is_valid(): then.call()

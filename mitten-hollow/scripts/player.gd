@@ -26,14 +26,15 @@ var roll: Dictionary = {}; var cozy := 0.0; var idle := 0.0; var skated := 0.0
 var full := -1.0; var soon := INF       # how long the wind-up has been complete, and when the next snowball reaches you
 var _aim_mat: StandardMaterial3D; var _focus := Vector3.ZERO; var _fov := 58.0; var _hold := 0.0; var _want_throw := false; var _side := 0.5; var _swing := 0.0; var _swing_to := 0.0
 
+static var _spot: ArrayMesh      # where your throw will land, the same for everybody
 func _ready() -> void:
 	cam = Camera3D.new(); cam.fov = 58; cam.near = 0.08; cam.far = 420; get_parent().add_child.call_deferred(cam)
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D
 	var sm := BoxMesh.new(); sm.size = Vector3.ONE * 0.055; mm.mesh = sm; mm.instance_count = 26
 	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color(1.0, 0.62, 0.35, 0.85); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.disable_fog = true
 	_aim_mat = m; dots = MultiMeshInstance3D.new(); dots.multimesh = mm; dots.material_override = m; dots.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; dots.top_level = true; dots.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; dots.visible = false; add_child(dots)
-	var t := Vox.new().sample(MK.new().torus(Vector3.ZERO, 0.24, 0.02, Color.WHITE, 24, 5), 0.05).mesh(0.05)
-	land = MeshInstance3D.new(); land.mesh = t; land.material_override = m; land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; land.top_level = true; land.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; land.visible = false; add_child(land); sit_down(seat)
+	if _spot == null: _spot = Vox.new().sample(MK.new().torus(Vector3.ZERO, 0.24, 0.02, Color.WHITE, 24, 5), 0.05).mesh(0.05)
+	land = MeshInstance3D.new(); land.mesh = _spot; land.material_override = m; land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; land.top_level = true; land.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; land.visible = false; add_child(land); sit_down(seat)
 
 func look_input(d: Vector2) -> void:
 	if d.length_squared() > 0.000004: _swing = 0.0      # you know best where to look

@@ -48,7 +48,7 @@ func join(dev: int) -> Player:
 		_take(G.players[0], G.pad.id if G.main.using_pad and G.pad.id != dev else Player.KEYS)
 	var i := G.players.size(); var h := G.players[0]; var p := Player.new(); p.seat = i; var worn := _worn(dev); p.peg = _peg(dev, worn); p.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	p.outfit = (worn[2] as Array).duplicate() if not worn.is_empty() else ([G.cfg.coat, G.cfg.scarf, G.cfg.hat, G.cfg.face] if p.peg == 0 else (G.cfg.guests[p.peg - 1] as Array).duplicate()); p.outfit[0] = free_coat(p.outfit[0], 1); G.main.add_child(p); G.kids.insert(i, p); G.players.append(p); _take(p, dev); _left.erase(dev); _note(p)
-	G.main.dress(p, false); _name()
+	G.main.dress(p); _name()
 	var o: Vector2 = SIDE[i]; var q := h.position + Basis(Vector3.UP, h.yaw) * Vector3(o.x, 0, o.y); if h.in_fight or h.mode == "sled": q = G.world.bell.position + Vector3(-1.5 - i, 0, 1.0)
 	q = G.world.push_out(q, 0.27); p.position = G.world.at(q.x, q.z); p.yaw = h.yaw; p.cam_yaw = h.cam_yaw; p.cam_pitch = h.cam_pitch; p.wave = 1.6; p.reset_physics_interpolation(); p._was_at = p.position
 	G.main.add_sled(i); G.goods.pockets(p); claim(); G.split.rebuild(); G.sfx.ui("pickup", -4.0, 0.9 + 0.12 * i); G.pad.tick(p)

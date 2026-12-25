@@ -189,14 +189,16 @@ func _drops(dt: float) -> void:
 	if h > 1.2: return
 	for k in warm_team + cool_team: if k.plop <= 0.0 and G.flat(k.position - drop.p).length() < 0.95: take(k); return
 	if drop.t > 26.0: _clear_drop(); _drop = 5.0
-func launch(what: String, at: Vector3) -> void:
-	var n := Node3D.new(); var m := MK.new(); var c := MK.new(); add_child(n); n.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; var red := Color("e2604f")
+func _present(what: String) -> Node3D: # what hangs on the parachute, and the parachute
+	var n := Node3D.new(); var m := MK.new(); var c := MK.new(); var red := Color("e2604f")
 	match what:
 		"giant": m.ball(Vector3(0, 0.34, 0), Vector3.ONE * 0.34, G.SNOW, 18); m.torus(Vector3(0, 0.34, 0), 0.33, 0.045, red, 20, 6)
 		"triple": for i in 3: var a := TAU * i / 3.0; m.ball(Vector3(cos(a) * 0.19, 0.17, sin(a) * 0.19), Vector3.ONE * 0.17, [Color("ffd36b"), Color("9cc4ff"), Color("ffb0a0")][i], 12)
 		_: m.lathe([Vector2(0.001, 0.0), Vector2(0.19, 0.0), Vector2(0.21, 0.36), Vector2(0.17, 0.36), Vector2(0.16, 0.30), Vector2(0.001, 0.30)], Transform3D(), red, 18); m.torus(Vector3(0.23, 0.19, 0), 0.09, 0.03, red, 12, 5); m.ball(Vector3(0, 0.33, 0), Vector3(0.13, 0.05, 0.13), Color("fff3e0"), 10)
 	c.lathe([Vector2(0.62, 1.25), Vector2(0.55, 1.46), Vector2(0.32, 1.62), Vector2(0.001, 1.68), Vector2(0.001, 1.60), Vector2(0.30, 1.54), Vector2(0.50, 1.40)], Transform3D(), Color("ffd36b"), 20); for i in 4: var a := TAU * i / 4.0 + 0.4; c.cyl(Vector3(cos(a) * 0.18, 0.45, sin(a) * 0.18), Vector3(cos(a) * 0.58, 1.27, sin(a) * 0.58), 0.014, 0.014, Color("f6efe2"), 5)
-	n.add_child(m.cubes(0.04, G.snow_mat, true, true)); n.add_child(c.cubes(0.04, G.snow_mat, true, true)); n.position = at + Vector3.UP * 9.0; n.reset_physics_interpolation()
+	n.add_child(m.cubes(0.04, G.snow_mat, true, true)); n.add_child(c.cubes(0.04, G.snow_mat, true, true)); return n
+func launch(what: String, at: Vector3) -> void:
+	var n: Node3D = MK.soon(_present.bind(what)); n.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; add_child(n); n.position = at + Vector3.UP * 9.0; n.reset_physics_interpolation()
 	drop = {"node": n, "what": what, "p": at, "t": 0.0, "down": false}; G.sfx.play("shimmer", at, 0.0, 1.2)
 	if not _said.has("drop"): _said.drop = true; G.ui.toast("Something is coming down in the middle!", 2.6)
 func take(k: Kid) -> void:

@@ -210,16 +210,14 @@ func _notification(w: int) -> void:
 	if w == NOTIFICATION_WM_CLOSE_REQUEST: save_game(); save_cfg()
 	elif w == NOTIFICATION_APPLICATION_FOCUS_IN: _focused = true
 	elif w == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_focused = false; if state == "play" and not bot: G.party.by = Player.KEYS; pause()
+		_focused = false; if state == "play" and not bot and not Awake.goes_on(): G.party.by = Player.KEYS; pause()
 
 func apply_cfg() -> void:
 	if headless: return
 	if not bot:
 		var m := DisplayServer.WINDOW_MODE_FULLSCREEN if G.cfg.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != m: DisplayServer.window_set_mode(m)
-	if state != "boot": G.pace.relief = 0; G.pace.k = 1.0; G.cfg.erase("tuned")
-	elif G.cfg.smooth and G.cfg.get("tuned") is Vector2: G.pace.k = clampf(G.cfg.tuned.x, 0.5, 1.0); G.pace.relief = clampi(int(G.cfg.tuned.y), 0, 3)
-	G.pace.apply()
+	G.pace.fresh(); G.pace.apply()
 
 func _physics_process(dt: float) -> void:
 	if get_tree().paused or state == "boot": return
@@ -241,6 +239,7 @@ func tap(a: String) -> bool: return G.player.tap(a)
 func _process(dt: float) -> void:
 	_t += dt; for p in G.players: p.cool = maxf(0.0, p.cool - dt)
 	if not G.cam or not G.cam.is_inside_tree(): return
+	if Bench.on: return      # "Measure this PC" has the camera
 	if G.words.showing >= 0 or state != "title": G.world.lend(-1.0)
 	if G.words.showing >= 0: G.cam.global_transform = G.words.view(); G.cam.fov = 48.0; return
 	if state == "title": _title_cam(dt); return

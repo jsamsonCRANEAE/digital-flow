@@ -157,14 +157,22 @@ func night() -> void:
 var _casts := {}
 func figure(x: float, z: float, yaw: float, radii: Array, style: int, wall := 0.0) -> Pile:
 	var key := "%s %d" % [radii, style]
-	if not _casts.has(key):
-		var t := Pile.new(); add_child(t); t.col = {}
-		for i in 3: var n := _new_ball(radii[i]); t.add_child(n); n.position = Vector3(0, radii[i] * 0.86 if i == 0 else t.top() + radii[i] * 0.72, 0); t.radii.append(radii[i]); t.parts.append(n)
-		_finish(t, 0.0, style, true); _casts[key] = t.parts.map(func(n: Node3D) -> Node3D: return n.duplicate()); t.queue_free()
+	if not _casts.has(key): _keep(key, _pattern(radii, style))
 	var q := Pile.new(); q.position = G.world.at(x, z); q.rotation.y = yaw; add_child(q); q.done = true
 	for i in 3: var n: Node3D = _casts[key][i].duplicate(); q.add_child(n); q.radii.append(radii[i]); q.parts.append(n)
 	if wall > 0.0: q.col = G.world.dyn_circle(x, z, radii[0] * 0.9, wall, "snowman", q)
 	return q
+func _pattern(radii: Array, style: int) -> Pile:
+	var t := Pile.new(); add_child(t); t.visible = false; t.col = {}
+	for i in 3: var n := _new_ball(radii[i]); t.add_child(n); n.position = Vector3(0, radii[i] * 0.86 if i == 0 else t.top() + radii[i] * 0.72, 0); t.radii.append(radii[i]); t.parts.append(n)
+	_finish(t, 0.0, style, true); return t
+func _keep(key: String, t: Pile) -> void:
+	if not _casts.has(key): _casts[key] = t.parts.map(func(n: Node3D) -> Node3D: return n.duplicate())
+	t.queue_free()
+## Model one before anybody needs it, on spare processor cores.
+func cast(radii: Array, style: int) -> void:
+	var key := "%s %d" % [radii, style]; if _casts.has(key): return
+	var t: Array = [null]; MK.soon(func() -> void: t[0] = _pattern(radii, style), func() -> void: if is_inside_tree(): _keep(key, t[0]))
 func _exit_tree() -> void: for k: String in _casts: for n: Node3D in _casts[k]: n.free()
 
 func dump() -> Array:
