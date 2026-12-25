@@ -48,6 +48,8 @@ All of them are in `sim/include/kobo/st_heri.h`, each with its label. The ones t
 - **On the side the grain does not run at the plate's angle.** The table's `wander` uses the angle between the rim and the top's grain. The side's own grain runs along the rim, so there the core uses a runout of 10 degrees (E).
 - **A chip of 0.2 mm or less stops at the knife line by itself** (E). That is what a paring cut is for.
 - **The blade stands 1.5 mm out of the gauge on the top and 2.4 on the side**, so the knife alone cannot spoil the step.
+- **A chisel and a knife cut one way only**, the way the stroke began. Going back, the blade is lifted. Back by less than 19 mm counts as a trembling hand and takes no second chip (E). Only the scraper cuts to and fro.
+- **The box turns by itself under the hand, but never past the narrow place.** Who goes on against the grain has to push.
 - **Chatter begins after 12 strokes one way, not 8**, because one pass counts as three.
 - The purfling stands 0.35 mm proud like the binding. The BOM strip is 2.38 mm tall and would stand 1.2 mm above its step. Paring it down is in the guide and booked with the gluing, not a gesture.
 - Table row 12 is held to 0.008 instead of 0.005, because the specification rounds the angle. Row 19 is held to 20 % instead of 15.

@@ -174,10 +174,12 @@ public:
     // ---------- one stroke along the rim ----------
     // kind: 0 trim, 1 knife on the plate, 2 knife on the side, 3 pare the step, 4 pare the ledge, 5 scrape the plate side, 6 scrape the side
     static constexpr int GRACE = 2;                                         // E: a split runs in the waste for two stations, 12 mm, before it turns into the guitar. That is the time to let go
-    struct Stroke { int kind = -1, f = 0, i = 0, n = 1; double a = 0, b = 0; bool first = true; int warned = 0; } sk;
-    struct Report { double cut = 0, risk = 0, ahead = 0, split = 0, tear = 0, dent = 0; int steps = 0, dir = 0; bool up = false, met = false, glide = false; };
-    void begin(int kind, int f, int i, double a, double b, int n) { sk = {kind, std::clamp(f, 0, 1), std::clamp(i, 0, H - 1), std::clamp(n, 1, 30), a, b, true, 0}; }
-    Report to(int i) { Report r; i = std::clamp(i, 0, H - 1); if (sk.kind < 0 || i == sk.i) return r; r.dir = i > sk.i ? 1 : -1; if (sk.first) { sk.first = false; one(sk.i, r); } while (sk.i != i) { sk.i += r.dir; one(sk.i, r); } r.cut /= std::max(1, r.steps); r.up = uphill(i, r.dir);
+    struct Stroke { int kind = -1, f = 0, i = 0, n = 1; double a = 0, b = 0; bool first = true; int warned = 0, way = 0, far = 0; } sk;   // way: a knife and a chisel cut one way only, the way the stroke began. far: how far it has come
+    struct Report { double cut = 0, risk = 0, ahead = 0, split = 0, tear = 0, dent = 0; int steps = 0, dir = 0; bool up = false, met = false, glide = false, back = false; };
+    void begin(int kind, int f, int i, double a, double b, int n) { sk = {kind, std::clamp(f, 0, 1), std::clamp(i, 0, H - 1), std::clamp(n, 1, 30), a, b, true, 0, 0, std::clamp(i, 0, H - 1)}; }
+    Report to(int i) { Report r; i = std::clamp(i, 0, H - 1); if (sk.kind < 0 || i == sk.i) return r; r.dir = i > sk.i ? 1 : -1; const bool oneWay = sk.kind < 5; if (oneWay && !sk.way) sk.way = r.dir;
+        if (oneWay && r.dir != sk.way) { sk.i = i; if ((sk.far - i) * sk.way >= 3) sk.far = i; r.back = true; return r; }   // going back, the blade is lifted. After 19 mm (E) a new chip begins there. Less than that is only a trembling hand
+        if (sk.first) { sk.first = false; one(sk.i, r); } while (sk.i != i) { sk.i += r.dir; if (oneWay && (sk.i - sk.far) * sk.way <= 0) continue; sk.far = sk.i; one(sk.i, r); } r.cut /= std::max(1, r.steps); r.up = uphill(i, r.dir);
         if (sk.kind == 0) { const int q = std::clamp(i + 2 * r.dir, 0, H - 1); r.ahead = bite(over[sk.f][q], sk.a, uphill(q, r.dir), alpha(q), splitC(J(sk.f))).risk; } return r; }
     void one(int i, Report& r) { const int f = sk.f; ++r.steps;
         if (sk.kind == 0) { const double o = over[f][i]; const Bite q = bite(o, sk.a, uphill(i, r.dir), alpha(i), splitC(J(f))); over[f][i] = q.after; r.cut += o - q.after; sk.warned = q.risk > 1 ? sk.warned + 1 : 0; if (q.split > split[f][i] && (q.risk <= 1 || sk.warned > GRACE)) { split[f][i] = q.split; r.split = std::max(r.split, q.split); if (q.split > cover(f)) glued_[f] = 0; } r.risk = std::max(r.risk, q.risk); if (q.after < -.02 && q.after < o) r.dent = std::max(r.dent, -q.after); if (o - q.after < .005) r.glide = true; shopMin += .04; }   // E minutes, both halves

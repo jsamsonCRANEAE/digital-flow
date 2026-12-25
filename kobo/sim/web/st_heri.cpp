@@ -10,7 +10,7 @@ API void heri_wood(double top, double side) { T->wood(top, side); }
 // one stroke along the rim. kind: 0 trim, 1 knife on the plate, 2 knife on the side, 3 pare the step, 4 pare the ledge, 5 scrape above, 6 scrape the side
 API void heri_begin(int kind, int f, int i, double a, double b, int n) { T->begin(kind, f, i, a, b, n); }
 API void heri_lean(double b) { T->sk.b = std::clamp(b, 0., 1.); }
-API int heri_to(int i) { const auto r = T->to(i); std::ostringstream o; o << "{\"cut\":" << r3(r.cut) << ",\"risk\":" << r3(r.risk) << ",\"ahead\":" << r3(r.ahead) << ",\"split\":" << r3(r.split) << ",\"tear\":" << r3(r.tear) << ",\"dent\":" << r3(r.dent) << ",\"steps\":" << r.steps << ",\"dir\":" << r.dir << ",\"up\":" << yes(r.up) << ",\"met\":" << yes(r.met) << ",\"glide\":" << yes(r.glide) << "}"; return emit(o); }
+API int heri_to(int i) { const auto r = T->to(i); std::ostringstream o; o << "{\"cut\":" << r3(r.cut) << ",\"risk\":" << r3(r.risk) << ",\"ahead\":" << r3(r.ahead) << ",\"split\":" << r3(r.split) << ",\"tear\":" << r3(r.tear) << ",\"dent\":" << r3(r.dent) << ",\"steps\":" << r.steps << ",\"dir\":" << r.dir << ",\"up\":" << yes(r.up) << ",\"met\":" << yes(r.met) << ",\"glide\":" << yes(r.glide) << ",\"back\":" << yes(r.back) << "}"; return emit(o); }
 API void heri_mendsplit(int f) { T->mendSplit(f & 1); }
 // the end graft
 API void heri_saw(int k, double e0, double e1, double share) { T->saw(k & 1, e0, e1, share); }
