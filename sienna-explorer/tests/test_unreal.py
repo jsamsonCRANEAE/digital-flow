@@ -78,12 +78,13 @@ def placed():
     t, W = json.loads((P / 'Import' / 'twin.json').read_text()), ROOT / 'web' / 'assets'
     F = {f: points(P / 'Import' / f) for f in t['files']}
     raw, parts = points(ROOT / 'blender' / 'cache' / 'van.raw.glb'), {p['id']: p for p in t['parts'] if p['set'] == 'van'}
+    listed = json.loads((W / 'parts.json').read_text())['parts']
     worst, n = 0, 0
     ue = lambda p, at: rot(at[3:], F[p['file']][p['mesh']][0][:, [0, 2, 1]] * 100) + at[:3]
     for i, (g, node) in raw.items():
         a, b = to_ue(van(g + node.get('translation', [0, 0, 0]))), ue(parts[i], parts[i]['at'][0])
         worst, n = max(worst, np.abs(a - b).max() * 10), n + 1
-    check('van: every vertex stands where the browser has it', n == 305 and worst < .005, f'{n} parts, largest difference {worst:.5f} mm')
+    check('van: every vertex stands where the browser has it', n == len(parts) == len(listed) and worst < .005, f'{n} parts, largest difference {worst:.5f} mm')
     lab, worst, n = json.loads((W / 'lab.json').read_text()), 0, 0
     E = {p['id']: p for p in t['parts'] if p['set'] == 'engine'}
     asm = {a['id']: a for a in lab['asm']}

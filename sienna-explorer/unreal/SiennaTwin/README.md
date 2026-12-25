@@ -1,6 +1,6 @@
 # Sienna Twin in Unreal Engine 5.9
 
-The whole van (305 parts) and the engine bench (655 different parts, 1,689 pieces) as separate solids, each in its place, each with its card: what it does, what backs its size, the published sizes with their source, and what the inspection said.
+The whole van (314 parts) and the engine bench (685 different parts, 1,722 pieces) as separate solids, each in its place, each with its card: what it does, what backs its size, the published sizes with their source, and what the inspection said.
 
 **Status: ready to import, not yet seen in Unreal.** There is no Unreal where this was made. The files were checked there, and the scripts were run against a stand-in that knows only the names in Epic's Python reference (5.8, the newest there is). The first run on a real PC decides.
 
@@ -41,4 +41,4 @@ Unreal 5.9 has a built-in server for this, [Unreal MCP](https://dev.epicgames.co
 
 - The shapes are fine meshes, not CAD solids. They are right for looking, measuring to the stated accuracy and training. They are not for making parts.
 - Most sizes inside the van are estimates. Each card says which.
-- The van as modeled is 4,936 mm long, 6 mm more than Toyota's 4,930 (both bumpers stand 3 mm out), and 1,859 mm wide without mirrors, 6 mm less than 1,865.
+- Outside, the van as modeled is 4,930 mm long, 1,865 mm wide without mirrors and 1,710 mm high, as Toyota publishes. That says nothing about the shapes between those points: they come from one photo.
