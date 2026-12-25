@@ -162,7 +162,7 @@ func _lob_at(aim: Vector3, going: Vector3, err: float, sp: float) -> void:
 # ---------------------------------------------------------------- snowball fight
 func enter_fight() -> void:
 	if mode == "angel" or mode == "sit": mode = "free"
-	act = "guard" if G.fight.guards[team] == self else "cover"; act_t = randf_range(0.1, 0.8); _shy = 0.0; _save = 0.0; mug = 0.0; rascal = 0.0; _mark = Vector3.INF; _dodge = 0.0; ammo = 3; cover = {}; foe = null; charge = -1.0; _seen.clear()
+	act = "guard" if G.fight.guards[team] == self else "cover"; act_t = randf_range(0.1, 0.8) + (1.4 if act == "guard" else 0.0); _shy = 0.0; _save = 0.0; mug = 0.0; rascal = 0.0; _mark = Vector3.INF; _dodge = 0.0; ammo = 3; cover = {}; foe = null; charge = -1.0; _seen.clear()
 
 func leave_fight() -> void: act = "stroll"; act_t = randf_range(2.0, 7.0); goal = position; cover = {}; charge = -1.0; crouch = false
 

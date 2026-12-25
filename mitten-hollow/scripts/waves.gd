@@ -7,7 +7,7 @@ extends Node3D
 const POT := Vector2(-8.4, 0.0)            # the kettle, seen from the middle of the arena
 const MUGS := 5; const EVENING := 12
 const KIND := {                            # radii, snowballs it takes, speed, hat
-	"small": [[0.30, 0.22, 0.17], 1, 2.05, 5], "quick": [[0.27, 0.21, 0.17], 1, 3.1, 3], "plain": [[0.42, 0.31, 0.23], 2, 1.45, 6], "grump": [[0.40, 0.31, 0.24], 2, 1.35, 11], "king": [[0.86, 0.62, 0.46], 7, 0.85, 1]}
+	"small": [[0.30, 0.22, 0.17], 1, 2.05, 5], "quick": [[0.27, 0.21, 0.17], 1, 3.1, 7], "plain": [[0.42, 0.31, 0.23], 2, 1.45, 6], "grump": [[0.40, 0.31, 0.24], 2, 1.35, 11], "king": [[0.86, 0.62, 0.46], 7, 0.85, 1]}
 
 class Hopper:
 	var q: Builds.Pile; var what := ""; var hp := 1; var speed := 1.0; var beat := 0.0; var going := Vector3.ZERO; var position := Vector3.ZERO; var up := 0.0; var act := "come"; var mug: Node3D; var arm := -1.0; var cool := 0.0; var way := 0.0; var ring: MeshInstance3D; var out := Vector3.ZERO; var slow := 0.0; var over := 0.0
@@ -57,7 +57,7 @@ func _wave() -> void:
 	if n > 1 and n % 3 == 1 and mugs < MUGS: mugs += 1; _shelf(); G.ui.toast("Somebody washed a mug: one more!", 2.4)
 	G.ui.big("Wave %d" % n if n != EVENING else "The last wave!"); G.sfx.ui("go", -3.0, 0.95); G.ui.pop_score(1); G.ui.pop_score(0)
 	if _queue.has("king"): G.ui.toast("The ground is shaking a bit. Something large is coming.", 3.0)
-	elif n == 4: G.ui.toast("Quick ones in green caps! They come round the side", 3.0)
+	elif n == 4: G.ui.toast("Quick ones, in purple caps! They come round the side", 3.0)
 	elif n == 3: G.ui.toast("Some of them throw back now!  You can catch those", 3.0)
 
 func step(dt: float) -> void:

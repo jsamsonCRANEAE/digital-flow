@@ -335,6 +335,7 @@ func t_fights_close() -> void:
 	for lv in 3:
 		await T._bout(0, lv); var p := G.player; seed(6); var n := 0
 		for k: Npc in G.fight.cool_team: k.act = "hide"; k.act_t = 3.0
+		for k in G.fight.warm_team: if k is Npc: k.position = G.world.at(World.ARENA.x - 13.0, World.ARENA.y + 9.0)
 		for i in 90: # five metres behind them, doing nothing
 			var k: Npc = G.fight.cool_team[0]; p.position = k.position + Vector3(4.0, 0, 0); p.safe = 0.0; p.stun = 0.0; G.fight.time = 50.0; G.fight.score = [0, 0]; await T.get_tree().physics_frame; if i > 30: n += int(G.fwd(k.yaw).dot((p.position - k.position).normalized()) > 0.7 and k.act == "answer")
 		turned.append(n); G.fight.leave()
@@ -366,4 +367,3 @@ func t_fights_self() -> void:
 			print("    part %d: v %s at %s gold %s for %s (ducking %s), closest %.2f m to %s, struck %s, ended %s near %s" % [part, q[2].snappedf(0.1), q[6].snappedf(0.1), q[5], q[3].kname if q[3] is Kid else "-", q[7], q[0], q[1], b.struck.kname if b.struck else "-", b.p.snappedf(0.1), G.world.touch(b.p, b.r + 0.05).get("kind", "-")])
 		print("    part %d: %s %s" % [part, h.n, p.tally])
 	h.still(); G.main.drive = false; T.ok(true, "explained"); G.fight.leave()
-
