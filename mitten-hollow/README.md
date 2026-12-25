@@ -194,7 +194,13 @@ GODOT=/path/to/godot tools/test.sh                                          # lo
 GODOT=/path/to/godot tools/bake.sh                                          # after changing the world: re-bake voxels and ray grid (numpy scipy)
 python3 blender/build.py                                                    # after changing a movement: rebuild baked/moves.json (Blender's bpy 5.3.1)
 python3 tools/make_audio.py                                                 # re-synthesise the sounds (numpy scipy soundfile)
+tools/release.sh                                                            # the zip and the installer people download, or nothing
 ```
+
+`tools/release.sh` builds what is committed, runs the checks on a Windows exe under Wine, proves that the exe for players is the same one without the
+test harness, starts it, installs and uninstalls it, and only then packs. `tools/release.sh --help` says what it needs and where it looks. The version is
+`config/version` in `project.godot` and nowhere else; what is new in it goes into `docs/whats-new.md`; publisher and copyright are the two lines below the version.
+`docs/first-start-test.md` is what to try on a real PC afterwards. Every licence we owe is in the game (**Settings > Made with**) and in `LICENSES.txt`.
 
 | Where | What |
 |---|---|
@@ -221,4 +227,6 @@ python3 tools/make_audio.py                                                 # re
 | `scripts/mirror.gd` + `shaders/ice.gdshader` | The pond: a second camera under the ice, stones, caustics and fish |
 | `scripts/near.gd`, `pace.gd` | Foreground and focus; the frame-rate keeper |
 | `scripts/trails.gd` + `shaders/snow.gdshader` | Footprints pressed into the snow |
-| `tools/probe.gd` | Test and screenshot harness (`-- --test=...`, `-- --shot=...`) |
+| `scripts/thanks.gd` | Settings > Made with: whose work the game stands on, and LICENSES.txt |
+| `tools/release.sh`, `release.py`, `installer.nsi` | From a commit to the zip and the installer |
+| `tools/probe.gd` | Test and screenshot harness (`-- --test=...`, `-- --shot=...`). Not in the exe for players |
