@@ -241,6 +241,7 @@ func tap(a: String) -> bool: return G.player.tap(a)
 func _process(dt: float) -> void:
 	_t += dt; for p in G.players: p.cool = maxf(0.0, p.cool - dt)
 	if not G.cam or not G.cam.is_inside_tree(): return
+	if G.words.showing >= 0 or state != "title": G.world.lend(-1.0)
 	if G.words.showing >= 0: G.cam.global_transform = G.words.view(); G.cam.fov = 48.0; return
 	if state == "title": _title_cam(dt); return
 	if state != "play": return
@@ -257,13 +258,14 @@ func _process(dt: float) -> void:
 
 func _title_cam(dt: float) -> void:
 	_title_t += dt; _ward = G.damp(_ward, 1.0 if _ward_on else 0.0, 3.5, dt)
-	var a := 0.95 + sin(_title_t * 0.05) * 0.32; var r := 10.5
-	var p := Vector3(sin(a) * r, 2.55 + sin(_title_t * 0.11) * 0.25, cos(a) * r); p.y += G.world.ground(p.x, p.z)
-	var t := Transform3D(Basis(), p).looking_at(Vector3(-0.4, 1.55, 0.0) - Vector3(cos(a), 0, -sin(a)) * 2.6)
+	G.world.lend(lerpf(0.335, 0.20, smoothstep(0.0, 1.0, _ward)))      # dusk, with the fire just lit. The wardrobe needs daylight, or red looks brown
+	var a := -1.05 + sin(_title_t * 0.05) * 0.05; var r := 10.0
+	var p := Vector3(sin(a) * r, 1.7 + sin(_title_t * 0.11) * 0.08, cos(a) * r); p.y += G.world.ground(p.x, p.z)
+	var t := Transform3D(Basis(), p).looking_at(Vector3(0, 2.0, 0) - Vector3(cos(a), 0, -sin(a)) * 3.3)
 	var pl := G.players[0]; var f := pl.position + Basis(Vector3.UP, 0.2) * Vector3(0.0, 1.05, 2.9)
 	if _ward_on: pl.yaw = G.damp_ang(pl.yaw, 0.2 + PI + sin(_title_t * 0.5) * 0.35, 4.0, dt)
 	var w := Transform3D(Basis(), f).looking_at(pl.position + Vector3(0, 0.82, 0) + Basis(Vector3.UP, 0.2) * Vector3(-0.78, 0, 0))
-	G.cam.global_transform = t.interpolate_with(w, smoothstep(0.0, 1.0, _ward)); G.cam.fov = lerpf(50, 42, _ward); for q in G.players: q.dots.visible = false; q.land.visible = false
+	G.cam.global_transform = t.interpolate_with(w, smoothstep(0.0, 1.0, _ward)); G.cam.fov = lerpf(46, 42, _ward); for q in G.players: q.dots.visible = false; q.land.visible = false
 
 func key(k: String) -> String:
 	if G.player.dev >= 0 or G.player.dev == Player.ANY and using_pad: return G.pad.key(k)

@@ -312,14 +312,13 @@ func focus_first() -> void:
 	for b in menu.find_children("*", "BaseButton", true, false): if (b as Control).is_visible_in_tree(): (b as Control).grab_focus(); return
 
 func show_title() -> void:
-	var v := _open("title", Control.PRESET_CENTER_LEFT, Vector2(78, 0), 300)
-	var a := label("Mitten\nHollow", 96, Color.WHITE, 900); a.add_theme_constant_override("line_spacing", -34); a.add_theme_color_override("font_outline_color", Color("3a3150")); a.add_theme_constant_override("outline_size", 20); a.add_theme_color_override("font_shadow_color", Color(INK, 0.5)); a.add_theme_constant_override("shadow_outline_size", 20); a.add_theme_constant_override("shadow_offset_y", 7); a.add_theme_constant_override("shadow_offset_x", 0); v.add_child(a)
-	var s := label("A snow day with nowhere to be." if G.days.n == 1 else G.days.title(), 22, Color.WHITE, 500); s.add_theme_color_override("font_outline_color", Color(INK, 0.55)); s.add_theme_constant_override("outline_size", 7); v.add_child(s)
-	var g := Control.new(); g.custom_minimum_size.y = 8; v.add_child(g)
-	var b := button("Go outside", G.main.start_play, true, 26); v.add_child(b)
-	v.add_child(button("Play together", func() -> void: show_together(show_title))); v.add_child(button("Snowball fight", func() -> void: show_fight(show_title))); v.add_child(button("Wardrobe", func() -> void: show_wardrobe())); if G.days.n > 1: v.add_child(button("Diary", func() -> void: show_diary(show_title)))
-	v.add_child(button("Settings", func() -> void: show_settings(show_title))); v.add_child(button("Quit", G.main.quit)); _focus(b)
-	pad_l = label("", 16, Color.WHITE, 500); pad_l.add_theme_color_override("font_outline_color", Color(INK, 0.55)); pad_l.add_theme_constant_override("outline_size", 6); v.add_child(pad_l); pad_note()
+	var v := _open("title", Control.PRESET_TOP_LEFT, Vector2(Knit.LEFT, 44.0 + Knit.HIGH), 456); v.grow_vertical = Control.GROW_DIRECTION_END; var sign := Knit.new(); menu.add_child(sign); menu.move_child(sign, 0); v.add_theme_constant_override("separation", 9)
+	var s := label("A snow day with nowhere to be." if G.days.n == 1 else G.days.title(), 22, Color.WHITE, 500); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; s.add_theme_color_override("font_outline_color", Color(INK, 0.75)); s.add_theme_constant_override("outline_size", 8); v.add_child(s)
+	var b := button("Go outside", G.main.start_play, true, 25); v.add_child(b); var two := GridContainer.new(); two.columns = 2; two.add_theme_constant_override("h_separation", 10); two.add_theme_constant_override("v_separation", 9); v.add_child(two)
+	var rest := [["Play together", func() -> void: show_together(show_title)], ["Snowball fight", func() -> void: show_fight(show_title)], ["Wardrobe", func() -> void: show_wardrobe()], ["Diary", func() -> void: show_diary(show_title)] if G.days.n > 1 else ["Controls", func() -> void: show_controls(show_title)], ["Settings", func() -> void: show_settings(show_title)], ["Quit", G.main.quit]]
+	for q: Array in rest: var c := button(q[0], q[1], false, 19); c.size_flags_horizontal = Control.SIZE_EXPAND_FILL; two.add_child(c)
+	_focus(b)
+	pad_l = label("", 16, Color.WHITE, 500); pad_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; pad_l.add_theme_color_override("font_outline_color", Color(INK, 0.75)); pad_l.add_theme_constant_override("outline_size", 7); v.add_child(pad_l); pad_note()
 
 var pad_l: Label
 func pad_note() -> void: if is_instance_valid(pad_l): pad_l.text = G.pad.hello() if not G.party or not G.party.together() else "Playing: %s" % G.party.names()
