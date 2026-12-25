@@ -1,4 +1,4 @@
-// Installs DryRun on a real Windows machine by clicking through its installer, uses it with a virtual Xbox controller, and removes it.
+// Installs DryRun on a real Windows machine by clicking through its installer, uses it with a virtual game controller, and removes it.
 //   node windows.mjs <setup.exe> <single-file.exe>
 //   node windows.mjs --rehearse <electron> <app.asar>     the middle part alone, on any computer, with a pretend controller
 import { chromium } from 'playwright-core';
@@ -17,6 +17,8 @@ const ps = s => execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'B
 const hash = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 /** A picture of the whole screen, as a person sees it. */
 const screen = name => ps(`Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object System.Drawing.Bitmap $b.Width,$b.Height; $g=[System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0,0,0,0,$i.Size); $i.Save('${path.join(out, name + '.png')}')`);
+/** The same picture, small, in the run's own log, for whoever can read the log but not fetch the pictures. */
+const log = name => { const f = path.join(out, name + '.png'); if (!fs.existsSync(f)) return; const s = ps(`Add-Type -AssemblyName System.Drawing; $i=[System.Drawing.Image]::FromFile('${f}'); $w=[Math]::Min(960,$i.Width); $s=New-Object System.Drawing.Bitmap $i,$w,([int]($i.Height*$w/$i.Width)); $m=New-Object IO.MemoryStream; $p=New-Object System.Drawing.Imaging.EncoderParameters 1; $p.Param[0]=New-Object System.Drawing.Imaging.EncoderParameter([System.Drawing.Imaging.Encoder]::Quality,[long]60); $s.Save($m,([System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders()|Where-Object MimeType -eq 'image/jpeg'),$p); [Convert]::ToBase64String($m.ToArray())`); console.log(`PICTURE ${name} ${s}`); };
 /** Titles of the open windows of programs whose name begins so. */
 const windows = name => { const s = ps(`Get-Process '${name}*' -ErrorAction SilentlyContinue | Where-Object MainWindowTitle | ForEach-Object { $_.MainWindowTitle }`); return s ? s.split(/\r?\n/) : []; };
 const front = title => ps(`(New-Object -ComObject WScript.Shell).AppActivate('${title}')`) === 'True', enter = title => { front(title); ps(`Start-Sleep -Milliseconds 300; (New-Object -ComObject WScript.Shell).SendKeys('{ENTER}')`); };
@@ -24,7 +26,7 @@ const front = title => ps(`(New-Object -ComObject WScript.Shell).AppActivate('${
 /* ------------------------------------------------------------------ the controller */
 async function virtualPad() {
   const c = spawn('python', ['-u', path.join(here, 'pad.py')], { stdio: ['pipe', 'pipe', 'inherit'] }), heard = [], shook = []; readline.createInterface({ input: c.stdout }).on('line', l => (l.startsWith('shook') ? shook : heard).push(l));
-  if (!await until(() => heard.includes('ready'), 20000, 50)) throw new Error('The virtual controller did not start'); const say = async s => { const n = heard.length; c.stdin.write(s + '\n'); await until(() => heard.length > n, 2000, 5); };
+  const up = await until(() => heard.find(l => l.startsWith('ready')), 40000, 50); if (!up) throw new Error('The virtual controller did not start'); tell('Virtual controller', up.slice(6)); await wait(1500); const say = async s => { const n = heard.length; c.stdin.write(s + '\n'); await until(() => heard.length > n, 2000, 5); };
   return { real: true, shook, say, off: async () => { c.stdin.write('off\n'); c.stdin.end(); await wait(800); } };
 }
 const KEYS = ['a', 'b', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'view', 'menu', 'ls', 'rs', 'up', 'down', 'left', 'right'];
@@ -106,4 +108,4 @@ if (REHEARSE) {
 }
 
 const bad = lines.filter(l => l[0] === 'FAIL').length, table = `### DryRun on Windows: ${bad ? `${bad} of ${lines.filter(l => l[0] !== 'info').length} checks failed` : 'every check passed'}\n\n| | Check | Result |\n|---|---|---|\n${lines.map(l => `| ${l.map(s => String(s).replace(/\|/g, '/')).join(' | ')} |`).join('\n')}\n`;
-fs.writeFileSync(path.join(out, 'report.md'), table); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, table); console.log(bad ? `\n${bad} failed` : '\nAll passed'); process.exit(bad ? 1 : 0);
+fs.writeFileSync(path.join(out, 'report.md'), table); if (!REHEARSE) { console.log('::group::Pictures, small'); for (const n of ['setup-1', 'setup-3', 'first-open', 'panel', 'hangar', 'full', 'single']) try { log(n); } catch (e) { console.log(`No small ${n}: ${e.message.slice(0, 120)}`); } console.log('::endgroup::'); } if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, table); console.log(bad ? `\n${bad} failed` : '\nAll passed'); process.exit(bad ? 1 : 0);

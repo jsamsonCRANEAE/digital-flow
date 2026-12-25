@@ -1,5 +1,5 @@
-# Builds DryRun on a real Windows machine, installs it by clicking through the installer, uses it with a virtual Xbox
-# controller, and removes it. The pictures and results are open to anyone who can see this repository, so nothing private
+# Builds DryRun on a real Windows machine, installs it by clicking through the installer, uses it with a virtual
+# game controller, and removes it. The pictures and results are open to anyone who can see this repository, so nothing private
 # goes in them, and the installer itself is not handed out from here.
 name: DryRun on Windows
 on:
