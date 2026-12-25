@@ -21,7 +21,7 @@ export const TASKS: Record<string, Task> = {
   walk: { name: 'Walking past', lux: 100, basis: `${EN}, circulation areas. ${LATER}` },
   none: { name: 'Not checked', lux: 0, basis: '' },
 };
-const USUAL: Record<string, string> = { bench: 'solder', inspect: 'solder', desk: 'screen', ate: 'medium', criorack: 'medium', hipot: 'medium', chamber: 'medium', sigma: 'medium', 'sigma-s': 'medium', shaker: 'medium', slip: 'medium', cartbox: 'medium', box: 'medium', shelf: 'store' };
+const USUAL: Record<string, string> = { bench: 'solder', inspect: 'solder', desk: 'screen', ate: 'medium', criorack: 'medium', hipot: 'medium', chamber: 'medium', sigma: 'medium', 'sigma-s': 'medium', shaker: 'medium', slip: 'medium', cartbox: 'medium', box: 'medium', shelf: 'store', prack: 'store', jig: 'medium', cradle: 'medium', jet: 'rough', autoclave: 'rough', booth: 'none', tracker: 'medium' };
 export const taskOf = (d: LabDev) => (d.task && TASKS[d.task] ? d.task : USUAL[eq(d).look] ?? 'none');
 
 /* ------------------------------------------------- what stands in the light */
@@ -39,6 +39,14 @@ function parts(p: LabPart): B6[] {
     case 'sigma-s': return [[-X, -Y, 0.8, X, Y, 0.84], [-0.29, -0.31, 0.84, -0.12 + 0.17, 0.25, 1.16]];
     case 'shelf': return [0, 1, 2, 3].map(i => [-X, -Y, 0.12 + i * 0.55, X, Y, 0.145 + i * 0.55]);
     case 'epanel': return [[-X, -Y, 0.7, X, Y, h]];
+    case 'crane': return []; // girders are thin and move
+    case 'prack': return [0, 1, 2, 3].map(i => [-X, -Y, 0.1 + (i * h) / 4.2, X, Y, 1.2 + (i * h) / 4.2]);
+    case 'jig': return [[-X + 0.6, -0.1, 0.8, X - 0.6, 0.1, h - 0.6]];
+    case 'cradle': return [[-X, -Y + 0.5, 1.1, X, Y - 0.5, h - 0.4]];
+    case 'jet': return [[-0.95, -Y + 1, 1.0, 0.95, Y - 0.4, 2.9], [-X, -1.6, 1.05, X, 0.9, 1.3]];
+    case 'tracker': return [[-0.15, -0.15, 0.9, 0.15, 0.15, h]];
+    case 'stand': return [[-X, -Y + 1, h - 1.15, X, Y, h - 1.05]];
+    case 'booth': return [[-X, -Y, 0, X, -Y + 0.8, h], [-X, -Y, 0, -X + 0.15, Y, h], [X - 0.15, -Y, 0, X, Y, h], [-X, -Y, h - 0.6, X, Y, h]];
     default: return [[-X, -Y, 0, X, Y, h]];
   }
 }
@@ -52,7 +60,7 @@ export function where(d: LabDev): Place | null {
   switch (p.look) {
     case 'bench': flat = [-X + 0.2, -Y + 0.34, X - 0.2, Y - 0.04, 0.925]; break; case 'inspect': flat = [-X + 0.1, -0.04, X - 0.1, Y - 0.04, 0.925]; break; case 'desk': flat = [-X + 0.1, -0.04, X - 0.1, Y - 0.04, 0.765]; break;
     case 'ate': flat = [-0.3, 0.24, 0.3, 0.62, 0.965]; break; case 'criorack': case 'hipot': flat = [-X + 0.06, 0, X - 0.06, Y - 0.04, 0.91]; break; case 'shaker': case 'slip': flat = [-w * 0.22, -dp * 0.22, w * 0.22, dp * 0.22, h + 0.01]; break;
-    case 'sigma-s': face = [-0.12, 0.28, 0.12, 1]; break; case 'cartbox': face = [0, Y + 0.02, 0.2, 0.9]; break; case 'wall': case 'column': return null; case 'shelf': face = [0, Y + 0.02, w * 0.4, 1]; break; default: face = [0, Y + 0.02, w * 0.35, Math.min(1.3, h * 0.65)];
+    case 'sigma-s': face = [-0.12, 0.28, 0.12, 1]; break; case 'cartbox': face = [0, Y + 0.02, 0.2, 0.9]; break; case 'wall': case 'column': case 'crane': return null; case 'jig': face = [0, 0.15, w * 0.35, 1.5]; break; case 'shelf': face = [0, Y + 0.02, w * 0.4, 1]; break; default: face = [0, Y + 0.02, w * 0.35, Math.min(1.3, h * 0.65)];
   }
   const pts: V[] = [], at = (x: number, y: number, z: number) => { const [a, b] = place(d, x, y); pts.push([a, b, z]); };
   if (flat) { const [x0, y0, x1, y1, z] = flat; for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) at(x0 + ((x1 - x0) * (i + 0.5)) / 5, y0 + ((y1 - y0) * (j + 0.5)) / 3, z); const a = place(d, x0, y0), b = place(d, x1, y1); return { flat: true, pts, n: [0, 0, 1], box: [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])], z }; }
@@ -64,10 +72,12 @@ export const PLAIN = { ceil: 0.8, wall: 0.5, floor: 0.2, kit: 0.35, keep: 0.8 };
 /** Rows of lamps, spaced so the gap to the wall is half the gap between lamps. */
 export const grid = (room: LabProject['room'], lamp: string, across: number, deep: number, z: number, turned: number): LampSpot[] => Array.from({ length: across * deep }, (_, k) => ({ id: `L${k + 1}`, lamp, x: +(((k % across) + 0.5) * (room.w / across)).toFixed(3), y: +((Math.floor(k / across) + 0.5) * (room.d / deep)).toFixed(3), z: +z.toFixed(3), turn: turned }));
 export const over = (d: LabDev, lamp: string, n: number): LampSpot => { const dp = eq(d).size[1]; return { id: `T${n}`, lamp, x: 0, y: +Math.min(0.12, dp / 2 - 0.2).toFixed(2), z: 1.7, turn: 0, dev: d.id }; };
+/** High bays for a tall room, enough for roughly 500 lux on a flat bench once aged. Upright work gets less. Clear of any crane. */
+const bays = (l: LabProject) => { const p = lampFile({ lamps: [], files: [], ...PLAIN }, 'bay')!, each = Math.sqrt((p.lumens * PLAIN.keep * 0.75) / 500), top = Math.max(0, ...l.devs.filter(d => eq(d).up !== undefined).map(d => eq(d).up! + eq(d).size[2])); return grid(l.room, 'bay', Math.max(1, Math.round(l.room.w / each)), Math.max(1, Math.round(l.room.d / each)), Math.min(l.room.h - 0.05, Math.max(l.room.h - 0.6, top + 0.1)), 0); };
 /** The lamps in the project, or a plain starting guess: a 2 by 4 ft panel every 2.4 by 3 m, and one lamp over each repair bench. */
 export function lightOf(l: LabProject): LabLight {
   if (l.light) return l.light; const nx = Math.max(1, Math.round(l.room.w / 3)), ny = Math.max(1, Math.round(l.room.d / 2.4)); let n = 0;
-  return { ...PLAIN, files: [], lamps: [...grid(l.room, STOCK[0].id, nx, ny, l.room.h - 0.02, 0), ...l.devs.filter(d => eq(d).look === 'bench').map(d => over(d, STOCK.find(s => s.bench)!.id, ++n))] };
+  return { ...PLAIN, files: [], lamps: [...(l.room.h > 5.5 ? bays(l) : grid(l.room, STOCK[0].id, nx, ny, l.room.h - 0.02, 0)), ...l.devs.filter(d => eq(d).look === 'bench').map(d => over(d, STOCK.find(s => s.bench)!.id, ++n))] };
 }
 /** Lamps as they hang in the room. Those over a bench go where the bench goes. */
 export function hung(l: LabProject, q: LabLight): (Lamp & { id: string; dev?: string; lamp: string })[] {

@@ -20,6 +20,59 @@ npm run build     # dist/index.html opens without a server; keep dist/quiet and 
 npm test
 ```
 
+### As a Windows program
+
+DryRun can also be a program with its own window, with no browser and no internet. There are two files, and either will do:
+
+- `DryRun-Setup-1.0.0.exe` installs it, with a Start menu entry. Choose "only for me" and it should need no administrator rights.
+- `DryRun-1.0.0.exe` is the whole program in one file. Double-click it. It unpacks itself first, so it starts more slowly.
+
+Build them yourself with:
+
+```
+npm install && npm run build
+cd desktop && npm install && npm run build     # the files land in desktop/out
+```
+
+What the program adds:
+
+- **Files.** Everything you save goes to `DryRun` in your Documents, and nothing is ever written over: a second copy gets a number. With a controller in hand, Open shows a list of that folder.
+- **Outside code.** Operate > External code has a **Start the link** button in place of `npm run bridge`.
+- **The physics engine** is inside, so nothing is downloaded.
+- F11 or Alt+Enter fills the screen.
+
+The files are not signed, so Windows warns about an unknown publisher the first time. A managed work computer may refuse them. The page inside can reach only that one folder and the link you start; every other network request is refused.
+
+**Not yet tried on a real Windows computer.** Checked so far, under Linux: the packed program with saving, opening, the link over Modbus, the engine and full screen. Under Wine, a stand-in for Windows: the installer puts the same files in place with its shortcuts, and the single file unpacks and starts. Wine could not open the window, and it cannot open an empty Electron window either.
+
+## Game controller
+
+Pair the controller in your computer's Bluetooth settings, open DryRun, and press any button. The first press only wakes it. The bar at the foot always shows what each button does right now, with your controller's own names for them. The mouse and keyboard keep working; touch either and the pointer goes away.
+
+| Button (Xbox names) | Panel and Lab | Workbench |
+|---|---|---|
+| Left stick | Move the pointer. Press it in for slow and fine | Walk |
+| Right stick | Turn the view, or scroll. Press it in to slide instead of turn | Look around |
+| A | Press. Hold to drag | Take, place, hold to turn a screw |
+| B | Back | Put down |
+| X | Next tool, or turn the machine | Other driver |
+| Y | Look closer | Lean in or stand back |
+| D-pad | Jump to the next thing in that direction | Lean closer or away, move along the bench |
+| LB, RB | Tab before, tab after | Step before, step after |
+| LT, RT | Zoom, or page | LT leans closer. RT tightens: the harder you pull, the harder you turn |
+| View | Between the 3D view and the panels | Job sheet |
+| Menu | Quick menu: workspaces, mains, pause, undo, views, settings | The same |
+
+Boxes that take text or numbers open a keyboard or number pad you can work from the controller. At the Workbench the controller shakes harder as the screw gets tighter, where the browser and controller allow it. Xbox, PlayStation and Nintendo layouts are known by name. Any other controller is asked once to show where its buttons are, and remembered. Speed, dead zone and shaking are under Quick menu > Controller.
+
+If the controller goes out of range, whatever it was holding is let go at once.
+
+**What it does not do**
+
+- In a browser it cannot open a file from your computer: browsers want a real click for that. The Windows program can.
+- It was tested with a simulated controller, not a real one held in the hand. How stick speed and shaking feel is for you to judge.
+- **It is not a safety device.** Never use a wireless controller as the stop button, or for any safety job, on a real machine.
+
 ## What you can do in Panel
 
 | Job | Where |
@@ -187,6 +240,20 @@ It runs on the graphics card through WebGL 2, with no plug-in. Speed depends on 
 | Lux at each bench from the lamp makers' test files, checked against your light meter, with fixes compared | Light |
 | Save versions and compare them side by side | Compare |
 
+### A whole hangar or warehouse
+
+A room can be up to 200 by 200 m and 40 m high, with doors up to 120 m wide. Open the sample **Aerospace hangar, wing line and test cell** to see one: 72 by 48 m, with a light jet, wing jigs under a crane, a fuselage cradle, an autoclave, a paint booth, pallet racks, a forklift, and the screening lab in one corner.
+
+What changes at that size:
+
+- **Overhead cranes** cover floor without taking it. The check finds anything too tall to pass over (3 in to spare, OSHA 1910.179(b)(6)(i)), lifts beyond the rating, and a crane that does not fit under the roof. Use a crane as a station in a route and its queue counts.
+- **The way out** is measured from the farthest open spot. Past 61 m you are told, with the figures from the International Building Code as state codes quote them.
+- **The forklift** must have a way to every pallet rack: the truck's width and 3 ft.
+- **Light** starts from high bays. In the sample they give about 750 lux on a clear flat top (the middle value over the floor, 0.9 m up) but only 320 to 360 on a wing standing upright in its jig, because the light comes from straight above. The sample is left that way on purpose: the Light tab shows it as one error and five warnings, and can work out the lamps to fix it.
+- **Walking** becomes real money: distances come from the actual route round everything on the floor.
+
+Read with care: hangar equipment sizes are typical, not a maker's, except the jet, whose size was read through web search. One person does each step, so a lift that takes a crew of three is counted as one. Forklift and crane moves take a person's walking time. Every object is a box to the walking map, so nobody is sent under a wing. Hangar fire protection, fuel, paint vapour, crane runways and rack posts are not checked. Above 10,000 m² the walking grid gets coarser, up to 0.2 m, so check a tight aisle by hand there.
+
 Start with **Check against your lab** on the right: type in what the lab really finishes a week. If the model disagrees, fix the model before you trust its advice.
 
 The sample labs use real equipment with **made-up times, yields and staffing**. Their conclusions are not about your lab.
@@ -243,7 +310,7 @@ Then open **Operate > External code > Connect**. The bridge serves Modbus TCP on
 | Coils | Digital outputs. Writing one forces it |
 | Holding registers | Analog outputs and front-panel values, float32 |
 
-`GET http://localhost:8503/map` lists every address. In LabVIEW, use any Modbus client library or HTTP VIs. Without a bridge connection the page needs no network at all. The bridge listens only on your own computer; `npm run bridge -- --host 0.0.0.0` opens it to the network, and Modbus has no password, so do that only on a network you trust. Expect tens of milliseconds of delay: good for sequence and interlock testing, not for tuning fast loops.
+`GET http://localhost:8503/map` lists every address. In LabVIEW, use any Modbus client library or HTTP VIs. Without a bridge connection the page needs no network at all. In the Windows program, press **Start the link** there instead. The bridge listens only on your own computer; `npm run bridge -- --host 0.0.0.0` opens it to the network, and Modbus has no password, so do that only on a network you trust. Expect tens of milliseconds of delay: good for sequence and interlock testing, not for tuning fast loops.
 
 ## How the panel simulation works
 
@@ -301,5 +368,7 @@ src/bench/     Workbench: the shop in first person, the job, the comparison, mak
 src/quiet/     Quiet mode: the porcelain look, films and pauses
 art/           Blender scenes for Quiet mode and for the Workbench films
 bridge/        Modbus TCP and HTTP bridge
+src/pad/       game controller: reading it, the pointer, keyboard and quick menu
+desktop/       the Windows program round the page
 tests/         closed-form circuit, queueing and physics checks, OpenModelica reference runs, example projects, fault sweep, bridge
 ```

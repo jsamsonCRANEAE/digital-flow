@@ -3,7 +3,7 @@ import { app } from '../ui/store';
 import { labs } from '../lab/store';
 import { bench } from '../bench/store';
 import { getSpace, type Space } from '../ui/space';
-import { tell } from '../ui/tell';
+import { heard, tell } from '../ui/tell';
 import type { Spot } from '../bench/shop';
 import { clear, Hand, key, put, roller, stops } from './hand';
 import { order, type Box, type Way } from './jump';
@@ -196,3 +196,4 @@ class Pads {
 }
 export const pads = new Pads(); (globalThis as { dryrunPad?: Pads }).dryrunPad = pads;
 export const usePads = () => { useSyncExternalStore(pads.sub, pads.ver); return pads; };
+heard(s => { const k = getSpace(); (k === 'lab' ? labs : k === 'bench' ? bench : app).say(s); });

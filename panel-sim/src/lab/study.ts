@@ -1,7 +1,7 @@
 import type { LabDev, LabProject } from './types';
 import { eq } from './catalog';
 import { ability, combine, est, plan, simulate, useOf, visits, type Est, type Out, type Result, type Size } from './flow';
-import { distances, foot, keep, over, turn } from './floor';
+import { distances, foot, hangs, keep, over, turn } from './floor';
 import { fits } from './physics';
 
 /* ------------------------------------------------------------- what would help */
@@ -90,13 +90,13 @@ export function travelPer(lab: LabProject, dist: (a: string, b: string) => numbe
 }
 /** Exchange two machines, keeping each one's back where the other's was. */
 export function swap(lab: LabProject, a: string, b: string): LabProject { const l = structuredClone(lab), A = l.devs.find(d => d.id === a)!, B = l.devs.find(d => d.id === b)!, back = (d: LabDev) => { const [x, y] = turn(d.rot, 0, -eq(d).size[1] / 2); return [d.x + x, d.y + y]; }, pa = back(A), pb = back(B), ra = A.rot, rb = B.rot; for (const [d, p, r] of [[A, pb, rb], [B, pa, ra]] as const) { const [x, y] = turn(r, 0, eq(d).size[1] / 2); d.x = p[0] + x; d.y = p[1] + y; d.rot = r; } return l; }
-const clashes = (l: LabProject) => { const ds = l.devs.filter(d => !d.ghost); let n = 0; ds.forEach((a, i) => { const f = foot(a), k = keep(a); if (f.x0 < 0 || f.y0 < 0 || f.x1 > l.room.w || f.y1 > l.room.d) n += 10; ds.forEach((b, j) => { if (i === j) return; if (j > i && over(f, foot(b), 0.02)) n += 10; if (over(k, foot(b), 0.03)) n++; }); if (k.x0 < -0.03 || k.y0 < -0.03 || k.x1 > l.room.w + 0.03 || k.y1 > l.room.d + 0.03) n++; }); return n; };
+const clashes = (l: LabProject) => { const ds = l.devs.filter(d => !d.ghost && !hangs(d)); let n = 0; ds.forEach((a, i) => { const f = foot(a), k = keep(a); if (f.x0 < 0 || f.y0 < 0 || f.x1 > l.room.w || f.y1 > l.room.d) n += 10; ds.forEach((b, j) => { if (i === j) return; if (j > i && over(f, foot(b), 0.02)) n += 10; if (over(k, foot(b), 0.03)) n++; }); if (k.x0 < -0.03 || k.y0 < -0.03 || k.x1 > l.room.w + 0.03 || k.y1 > l.room.d + 0.03) n++; }); return n; };
 export interface Relayout { before: number; after: number; swaps: [string, string][]; lab: LabProject }
 /** Swaps pairs of machines while that shortens the walk and breaks no clearance that is intact now. */
 export async function shorten(lab: LabProject, on: (k: number) => void, stop: () => boolean, rounds = 4): Promise<Relayout> {
-  const walk = (l: LabProject) => travelPer(l, distances(l, 0.2).dist), before = walk(lab); let cur = lab, best = before; const swaps: Relayout['swaps'] = [], used = new Set(lab.products.flatMap(p => p.route.map(s => s.group)).concat('Receiving', 'Shipping'));
+  const walk = (l: LabProject) => travelPer(l, distances(l, l.room.w * l.room.d > 1500 ? 0.3 : 0.2).dist), before = walk(lab); let cur = lab, best = before; const swaps: Relayout['swaps'] = [], used = new Set(lab.products.flatMap(p => p.route.map(s => s.group)).concat('Receiving', 'Shipping'));
   for (let r = 0; r < rounds && !stop(); r++) {
-    const ids = cur.devs.filter(d => !d.pinned && !d.ghost && !['wall', 'column', 'epanel'].includes(d.part)), base = clashes(cur); let win: { l: LabProject; w: number; s: [string, string] } | null = null, n = 0; const pairs = ids.flatMap((a, i) => ids.slice(i + 1).filter(b => (used.has(eq(a).group) || used.has(eq(b).group)) && a.part !== b.part).map(b => [a.id, b.id] as [string, string]));
+    const ids = cur.devs.filter(d => !d.pinned && !d.ghost && !hangs(d) && !['wall', 'column', 'epanel'].includes(d.part)), base = clashes(cur); let win: { l: LabProject; w: number; s: [string, string] } | null = null, n = 0; const pairs = ids.flatMap((a, i) => ids.slice(i + 1).filter(b => (used.has(eq(a).group) || used.has(eq(b).group)) && a.part !== b.part).map(b => [a.id, b.id] as [string, string]));
     for (const s of pairs) { if (stop()) break; const l = swap(cur, ...s); if (clashes(l) <= base) { const w = walk(l); if (w < (win?.w ?? best) - 0.3) win = { l, w, s }; } if (++n % 6 === 0) { on((r + n / pairs.length) / rounds); await pause(); } }
     if (!win) break; cur = win.l; best = win.w; swaps.push(win.s);
   }

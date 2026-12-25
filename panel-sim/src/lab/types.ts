@@ -32,6 +32,10 @@ export interface LabPart {
   /** Service clearance the maker or the code asks for, m. */
   clear: { l: number; r: number; b: number; f: number };
   elec?: Elec;
+  /** Hangs overhead: the clear height under it, m. People and carts pass below. */
+  up?: number;
+  /** Most it can lift, kg. */
+  lift?: number;
   /** Most heat it puts into the room, W. */
   heatW: number;
   ch?: ChamberSpec; sh?: ShakerSpec;
@@ -44,7 +48,7 @@ export interface LabDev {
   /** Cannot be moved by the layout search. */
   pinned?: boolean;
   /** Overrides for the values in LabPart. */
-  props: Partial<Pick<LabPart, 'group' | 'size' | 'kg' | 'elec' | 'heatW' | 'mtbf' | 'mttr' | 'name'>>;
+  props: Partial<Pick<LabPart, 'group' | 'size' | 'kg' | 'elec' | 'heatW' | 'mtbf' | 'mttr' | 'name' | 'up' | 'lift'>>;
   /** Counted by the simulation but not standing on the floor: used for what-if runs. */
   ghost?: string;
   /** The kind of work done here, which sets the light it needs, and what a light meter really read, lux. */
