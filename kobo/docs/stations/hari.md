@@ -14,7 +14,7 @@ Labels: **S** on a page somebody opened. **S-snip** seen only in a search result
 | `hari_gobar` Glue | Card, top, rehearsal. Brush, then press on a brace and let go: the rod snaps straight and hums. Slice the bead when it is rubbery. Push the plate up between the legs. The cap | A bead wells up along the whole foot, and it comes away in one string | A hand that moves while the bar lands makes it lean, and the brace slides. Over 15 degrees the bar jumps out. Too slow, and the glue skins over | Move it back within 5 minutes. Strip it and dry a day. Later a warm knife, 45 minutes |
 | `hari_backs` Back | The strip under its caul. Saw both sides of a gap, pare out the piece, stand the braces, spring the bars | The chisel stops biting, the sound changes, and rosewood shines in the gap. Next day the straightedge rocks | Saw or chisel into the rosewood. Chisel before both cuts are through: the strip tears | Thin glue and a patch. The splinter glued back |
 
-Five times the same job is no fun, so the player makes the first piece and may then say "the others the same way". The core copies the player's own faults to the others, scaled to their size. The words on the button are true.
+Five times the same job is no fun, so the player makes the first piece and may then say "the others the same way". The core copies the player's own faults to the others, scaled to their size, so a careless first piece makes careless others.
 
 Dangers are named once, in the tray, where they come up: glasses at the mallet and at the first bar, face out of the line of the bars, fingertips above the foot in the dish, both hands behind the edge, the plane that cuts toward you, a respirator for rosewood.
 What is drawn larger than life says so on the paper: the light 30 times too tall, the bead four times too wide, the side view of the foot. The bend of a brace under the hands is drawn ten times too large while the hand presses.
@@ -46,7 +46,7 @@ All of them are in `sim/include/kobo/st_hari.h`, each with its label.
 - **No slider for the lean of a bar.** The hand decides it: 4 mm of movement while the bar lands are free, then 0.45 degrees for each millimetre (E).
 - **A sweep of the hand counts for four in the dish**, one drag of the plane is three passes on a foot and five between rails. The tray says so, and the minutes count passes.
 - **The bead is drawn from the load that the bed solver finds**, station by station. Nothing else decides where it shows.
-- Not in the core: `ids` of section 3 became `hari_billet`, `hari_foot`, `hari_lap`, `hari_gobar`, `hari_backs`.
+- The tool ids of section 3 became `hari_billet`, `hari_foot`, `hari_lap`, `hari_gobar`, `hari_backs`.
 - "Mean light in the middle" of table rows 9 to 12 comes out 0.04, 0.30, 0.61 and 0.26 here. Their tolerance is 0.03.
 
 ## What the old benches should read
