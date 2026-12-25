@@ -6,7 +6,8 @@ MENU = [('Open and close', [('Hood', "go('hood')", 'Open or close the hood'), ('
         ('Hoist', [('Raise or lower the van', "go('lift')", 'All the way up, 1.75 m, or down')]),
         ('Take apart', [('Whole van apart or together', "go('apart')", 'Every part moves out along its own way'), ('Selected part off or back on', 'take()', 'In the order of the shop: it says what has to come off first')]),
         ('Look', [(v, f"view('{v}')", 'Go there') for v in ('Whole van', 'Front', 'Engine bay', 'Driver seat', 'Under the van', 'Rear')]),
-        ('Know', [('What is the selected part?', 'card()', 'What it does and what backs its size'), ('Take four pictures', 'pictures()', 'For the report, into Saved/Twin')]),
+        ('Know', [('What is the selected part?', 'card()', 'What it does and what backs its size'), ('Take six pictures', 'pictures()', 'For the report, into Saved/Twin')]),
+        ('Age', [('As new', 'age(0)', 'Clean, lightly used'), ('Ten years', 'age(.43)', 'Dust, dull paint, first rust'), ('23 years of hard use', 'age(1)', 'Your van today, if nobody had looked after it')]),
         ('Order', [('Put everything back', 'back()', 'Closed, down and together')])]
 LEVELS = [('Open the van', 'Van'), ('Open the engine bench', 'EngineBench')]
 

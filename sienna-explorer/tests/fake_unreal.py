@@ -176,6 +176,8 @@ def spawn(me, what, where, turn=None, transient=False):
     n = 'StaticMeshActor' if isinstance(what, CLASS['StaticMesh']) else what.__name__
     a = CLASS[n]()
     a._v.update(p=np.array([where.x, where.y, where.z]), q=np.array(quat(turn or CLASS['Rotator']())), scale=V(1, 1, 1), label=n, tags=[], up=None)
+    if n == 'CameraActor':
+        a._v['camera_component'] = CLASS['CameraComponent']()
     if n == 'StaticMeshActor':
         a._v['static_mesh_component'] = c = CLASS['StaticMeshComponent']()
         c._v['static_mesh'] = what if isinstance(what, CLASS['StaticMesh']) else None
@@ -260,6 +262,56 @@ def create(me, name, folder, cls, factory, *_):
     return add(f'{folder}/{name}', cls())
 
 
+# Material graphs. Connectors by kind of node: names of the inputs, and how many numbers come out (0: as many as go in)
+PINS = {'Multiply': (['A', 'B'], 0), 'Transform': (['Input'], 3), 'ScalarParameter': ([], 1), 'VectorParameter': ([], 3), 'LocalPosition': ([], 3), 'VertexNormalWS': ([], 3), 'CameraVectorWS': ([], 3), 'PixelDepth': ([], 1),
+        'ViewProperty': ([], 2), 'ClearCoatNormalCustomOutput': (['Input'], 0), 'ThinTranslucentMaterialOutput': (['TransmittanceColor', 'SurfaceCoverage'], 0),
+        'MakeMaterialAttributes': (['BaseColor', 'Metallic', 'Specular', 'Roughness', 'Anisotropy', 'EmissiveColor', 'Opacity', 'OpacityMask', 'Normal', 'Tangent', 'WorldPositionOffset', 'SubsurfaceColor', 'ClearCoat', 'ClearCoatRoughness',
+                                    'AmbientOcclusion', 'Refraction', 'PixelDepthOffset', 'ShadingModel'], 0)}
+sort = lambda e: type(e).__name__[len('MaterialExpression'):]
+
+
+def pins(me, e):
+    return [str(i._v['input_name']) for i in e._v['inputs']] if sort(e) == 'Custom' else list(PINS[sort(e)][0])
+
+
+def outs(me, e):
+    more = e._v.get('additional_outputs') if WORLD.get('more_outputs', True) else None                   # more_outputs=False: an Unreal that does not show a node's further results
+    return ['return', *(str(o._v['output_name']) for o in more)] if more else ['']
+
+
+def expression(me, m, c, x=0, y=0):
+    e = c()
+    e._path = f"{m._path}.{c.__name__}_{len(m._v.setdefault('nodes', []))}"
+    m._v['nodes'].append(e)
+    e._v['from'] = {}
+    return e
+
+
+def connect(me, a, out, b, to):
+    names = pins(me, b)
+    to = to or names[0]
+    if to not in names or out and out not in outs(me, a):
+        return False
+    b._v['from'][to] = (a, out)
+    return True
+
+
+def finish(me, a, out, prop):
+    m = A(a._path)
+    if out and out not in outs(me, a):
+        return False
+    m._v.setdefault('ends', {})[prop] = (a, out)
+    return True
+
+
+def wipe(me, m):
+    m._v.update(nodes=[], ends={})
+
+
+def give(me, i, *v):
+    me._v.setdefault('data', {}).update({i + k: x for k, x in enumerate(v)})
+
+
 MAKE = {
     'Vector': lambda x=0.0, y=0.0, z=0.0: dict(x=float(x), y=float(y), z=float(z)),
     'Quat': lambda x=0.0, y=0.0, z=0.0, w=0.0: dict(x=x, y=y, z=z, w=w),
@@ -282,9 +334,14 @@ DO = {
     ('EditorAssetLibrary', 'set_metadata_tag'): lambda me, o, k, v: WORLD['tags'].setdefault(o._path, {}).__setitem__(k, v),
     ('InterchangeManager', 'get_interchange_manager_scripted'): lambda me: CLASS['InterchangeManager'](), ('InterchangeManager', 'import_asset'): imported,
     ('InterchangeManager', 'create_source_data'): lambda me, f: (lambda s: (s._v.update(file=f), s)[1])(CLASS['InterchangeSourceData']()),
-    ('MaterialEditingLibrary', 'create_material_expression'): lambda me, m, c, x=0, y=0: c(), ('MaterialEditingLibrary', 'set_material_instance_parent'): lambda me, i, p: i._v.update(parent=p),
+    ('MaterialEditingLibrary', 'create_material_expression'): expression, ('MaterialEditingLibrary', 'set_material_instance_parent'): lambda me, i, p: i._v.update(parent=p),
     ('MaterialEditingLibrary', 'set_material_instance_vector_parameter_value'): lambda me, i, n, v, *_: i._v.update({n: v}),
     ('MaterialEditingLibrary', 'set_material_instance_scalar_parameter_value'): lambda me, i, n, v, *_: i._v.update({n: v}),
+    ('MaterialEditingLibrary', 'get_material_expression_input_names'): pins, ('MaterialEditingLibrary', 'get_material_expression_output_names'): outs, ('MaterialEditingLibrary', 'connect_material_expressions'): connect,
+    ('MaterialEditingLibrary', 'connect_material_property'): finish, ('MaterialEditingLibrary', 'delete_all_material_expressions'): wipe,
+    ('MaterialEditingLibrary', 'get_statistics'): lambda me, m: (lambda s: (s._v.update(num_pixel_shader_instructions=len(m._v.get('nodes', []))), s)[1])(CLASS['MaterialStatistics']()),
+    ('PrimitiveComponent', 'set_default_custom_primitive_data_float'): give, ('LightComponent', 'set_light_color'): lambda me, c, srgb=True: me._v.update(light_color=c),
+    ('EditorAssetLibrary', 'get_metadata_tag'): lambda me, o, k: WORLD['tags'].get(o._path, {}).get(k, ''),
     ('StaticMeshEditorSubsystem', 'get_nanite_settings'): lambda me, m: CLASS['MeshNaniteSettings'](), ('StaticMeshEditorSubsystem', 'set_nanite_settings'): lambda me, m, n, apply=True: m._v.update(nanite=n._v),
     ('StaticMesh', 'set_material'): lambda me, i, m: me._v['static_materials'][i]._v.update(material_interface=m), ('StaticMesh', 'get_bounding_box'): box,
     ('StaticMesh', 'get_num_nanite_triangles'): lambda me: me._v['tri'] if me._v.get('nanite', {}).get('enabled') else 0,

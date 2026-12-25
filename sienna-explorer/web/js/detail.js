@@ -34,7 +34,9 @@ void surfaceDetail(float k,vec3 p,float up,float w,inout vec3 col,inout float ro
   if(k<1.5){
     float wA=min(abs(length(p.xz-vec2(0.,.334))-.385),abs(length(p.xz-vec2(2.9,.334))-.385));
     float dirt=clamp((smoothstep(.95,.18,p.z+(n1-.5)*.9)*w*.75+smoothstep(.45,.8,n1)*w*.18)*(.65+n2*.7),0.,.92);
-    float rust=smoothstep(.42,.80,w)*smoothstep(.50,.66,n2*.55+n1*.35+.32*exp(-pow(wA/.045,2.))+.26*smoothstep(.40,.27,p.z)+(w-.8)*.25);
+    // sound paint does not rust in the middle of a panel: it starts at the wheel arches and along the lower edge. The bumper covers are plastic and never do
+    float steel=smoothstep(-.40,-.36,p.x)*smoothstep(3.32,3.28,p.x);steel=max(steel,smoothstep(.70,.74,p.z));
+    float rust=steel*smoothstep(.42,.80,w)*smoothstep(.50,.66,n2*.55+n1*.35-.13+.34*exp(-pow(wA/.040,2.))+.30*smoothstep(.38,.27,p.z)+(w-.8)*.2);
     float fade=smoothstep(.95,1.5,p.z)*w*(.35+.4*n1);
     col=mix(col,vec3(dot(col,vec3(.33)))*1.5+.06,fade*.7);
     col=mix(col,vec3(.115,.088,.062),dirt);

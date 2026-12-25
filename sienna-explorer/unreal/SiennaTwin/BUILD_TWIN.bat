@@ -38,7 +38,7 @@ echo COMPUTER>> "%OUT%"
 powershell -NoProfile -Command "Get-CimInstance Win32_VideoController | ForEach-Object { 'Graphics: ' + $_.Name + ', driver ' + $_.DriverVersion }; 'Memory: ' + [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB) + ' GB'; 'Processor: ' + (Get-CimInstance Win32_Processor | Select-Object -First 1).Name; 'Windows: ' + (Get-CimInstance Win32_OperatingSystem).Version" >> "%OUT%" 2>nul
 echo.>> "%OUT%"
 echo FROM UNREAL'S LOG>> "%OUT%"
-if exist "Saved\Logs\SiennaTwin.log" powershell -NoProfile -Command "Get-Content 'Saved\Logs\SiennaTwin.log' | Where-Object { $_ -match 'Error:|LogPython: Warning|Adapter has|Found D3D12 adapter|Engine Version:' -and $_ -notmatch '[\\/]Users[\\/]' } | Select-Object -First 80" >> "%OUT%" 2>nul
+if exist "Saved\Logs\SiennaTwin.log" powershell -NoProfile -Command "Get-Content 'Saved\Logs\SiennaTwin.log' | Where-Object { $_ -match 'Error:|Failed to compile|LogPython: Warning|Adapter has|Found D3D12 adapter|Engine Version:' -and $_ -notmatch '[\\/]Users[\\/]' } | Select-Object -First 80" >> "%OUT%" 2>nul
 echo.
 type "%OUT%"
 clip < "%OUT%" 2>nul

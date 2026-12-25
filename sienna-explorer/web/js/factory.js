@@ -29,7 +29,7 @@ export const STATIONS = [
   ['Water test', 'Jets spray the body from every side to find leaks. Then the van drives out.']
 ];
 const NS = STATIONS.length, NC = NS + 1;                              // the last beat is driving out of the hall
-const COATS = [[[.215, .010, .006], [.350, .305, .225]]];
+const COATS = [[[.220, .0085, .0022], [.262, .240, .178]]];
 
 // ---- blocks --------------------------------------------------------------------------------------------------------
 // Turn filled cells into as few flat rectangles as possible. cells: [x, y, z, color index]; tones: [r, g, b, kind], kind 1 takes the van's color, 2 its lower color, 3 the color inside the body, 4 shows its own color once painted, 5 is fitted after paint

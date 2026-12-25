@@ -1,10 +1,9 @@
 """Put the van into the garage of the web page: walls, benches, the hoist, the twelve ceiling lamps, daylight through the windows, a trace of haze. Then hang the van on its hinges, so that
 twin_moves.py can open, raise and take it apart. Runs after twin_import.py; safe to run again. Nothing here changes a part of the van: twin_measure.py measures it afterwards, in this level."""
+import math
 import unreal
 import twin_import as T
-
-LAMP, WINDOW, SUN = 8000, 6000, 4000                                 # lumens for one lamp and one window, lux for the sun: ours, chosen to give about 400 lux on the floor
-GLOW = 90                                                            # what one unit of glow in Blender's room is here
+import twin_look
 
 
 def tag(a, label, folder):
@@ -15,13 +14,13 @@ def tag(a, label, folder):
 
 
 def clean(E):
-    """Take away what an earlier run put here, and the bare floor of twin_import.py"""
-    old = [a for a in E.get_all_level_actors() if 'TwinGarage' in [str(t) for t in a.tags] or a.get_actor_label() == 'Floor']
+    """Take away what an earlier run put here, and the bare floor and the open sky of twin_import.py: the garage has its own light"""
+    old = [a for a in E.get_all_level_actors() if 'TwinGarage' in [str(t) for t in a.tags] or a.get_actor_label() in ('Floor', 'Sun', 'Sky', 'Sky light')]
     if old:
         E.destroy_actors(old)
 
 
-def walls(E, g):
+def walls(E, g, surface):
     """The shapes of the garage. The hoist can move, the rest stands still."""
     clear, lost = set(), []
     for file in g['files']:
@@ -32,7 +31,7 @@ def walls(E, g):
                 got = T.meshes(file)
                 if all(T.find(got, p['mesh'], file) for p in g['parts']):
                     break
-        mats = T.materials({k: {**d, 'glow': d['glow'] * GLOW} if 'glow' in d else d for k, d in g['materials'].items()})
+        mats = twin_look.materials(g['materials'], surface)
         here = [p for p in g['parts'] if T.find(got, p['mesh'], file)]
         lost = [p['id'] for p in g['parts'] if p not in here]
         for p in here:
@@ -46,33 +45,49 @@ def walls(E, g):
             T.LIB.save_loaded_asset(sm)
             a = tag(E.spawn_actor_from_object(sm, unreal.Vector(0, 0, 0)), 'Garage ' + p['id'], p['group'])
             a.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE if 'move' in p else unreal.ComponentMobility.STATIC)
+            twin_look.rest(a)
+            if any('glow' in g['materials'][m] for m in p['mats']):                          # the bright face of a lamp or window is only for the eye: the light itself comes from a real light in front of it, and must not count twice
+                T.put(a.static_mesh_component, cast_shadow=False, affect_dynamic_indirect_lighting=False, affect_distance_field_lighting=False)
     return lost
 
 
-def rect(E, label, at, turn, wide, high, lumens, kelvin):
+def rect(E, label, at, turn, wide, high, light):
     a = tag(E.spawn_actor_from_class(unreal.RectLight, unreal.Vector(*at), turn), label, 'Light')
     c = a.get_component_by_class(unreal.RectLightComponent)
     c.set_mobility(unreal.ComponentMobility.MOVABLE)
-    T.put(c, intensity_units=unreal.LightUnits.LUMENS, intensity=float(lumens), source_width=float(wide), source_height=float(high), barn_door_angle=88.0, barn_door_length=0.0,
-          attenuation_radius=1200.0, use_temperature=True, temperature=float(kelvin))
+    T.put(c, intensity_units=unreal.LightUnits.LUMENS, intensity=float(light['nits'] * math.pi * wide * high / 1e4), source_width=float(wide), source_height=float(high), barn_door_angle=88.0, barn_door_length=0.0,
+          attenuation_radius=2500.0, use_temperature=False)
+    c.set_light_color(unreal.LinearColor(*light['color'], 1), True)
+
+
+def camera(E, look):
+    """How the picture is developed. Brightness follows the eye a little: a car park is not an engine bay"""
+    v = tag(E.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0)), 'Garage camera', 'Light')
+    s = v.get_editor_property('settings')
+    want = dict(auto_exposure_method=unreal.AutoExposureMethod.AEM_HISTOGRAM, auto_exposure_min_brightness=look['ev'][0], auto_exposure_max_brightness=look['ev'][1], auto_exposure_bias=look['bias'], bloom_intensity=.3,
+                vignette_intensity=.2, motion_blur_amount=0., lumen_final_gather_quality=2., lumen_scene_lighting_quality=2., lumen_reflection_quality=2., lumen_scene_detail=2., lumen_front_layer_translucency_reflections=True,
+                lumen_ray_lighting_mode=unreal.LumenRayLightingModeOverride.HIT_LIGHTING_FOR_REFLECTIONS)
+    for k, x in want.items():
+        T.put(s, **{'override_' + k: True, k: x})
+    T.put(s, override_b_mega_lights=True, mega_lights=True)
+    T.put(v, unbound=True, settings=s)
 
 
 def lights(E, g):
+    look = g['light']
     for i, at in enumerate(g['lamps']['at']):
-        rect(E, f'Garage lamp {i + 1}', at, unreal.Rotator(roll=0, pitch=-90, yaw=0), g['lamps']['wide'], g['lamps']['long'], LAMP, 4600)
+        rect(E, f'Garage lamp {i + 1}', at, unreal.Rotator(roll=0, pitch=-90, yaw=0), g['lamps']['wide'], g['lamps']['long'], look['lamp'])
     for i, w in enumerate(g['windows']):
-        rect(E, f'Garage window {i + 1}', w['at'], unreal.Rotator(roll=0, pitch=0, yaw=w['yaw']), w['wide'], w['high'], WINDOW, 6500)
-    for a in E.get_all_level_actors():
-        if a.get_actor_label() == 'Sun':                                                  # in through the windows of the passenger side
-            a.set_actor_rotation(unreal.Rotator(roll=0, pitch=-42, yaw=68), False)
-            T.put(a.get_component_by_class(unreal.DirectionalLightComponent), intensity=float(SUN))
+        rect(E, f'Garage window {i + 1}', w['at'], unreal.Rotator(roll=0, pitch=0, yaw=w['yaw']), w['wide'], w['high'], look['window'])
+    if look.get('sun'):
+        a = tag(E.spawn_actor_from_class(unreal.DirectionalLight, unreal.Vector(0, 0, 600), unreal.Rotator(roll=0, pitch=look['sun']['pitch'], yaw=look['sun']['yaw'])), 'Garage sun', 'Light')
+        c = a.get_component_by_class(unreal.DirectionalLightComponent)
+        c.set_mobility(unreal.ComponentMobility.MOVABLE)
+        T.put(c, intensity=float(look['sun']['lux']))
+        c.set_light_color(unreal.LinearColor(*look['sun']['color'], 1), True)
     f = tag(E.spawn_actor_from_class(unreal.ExponentialHeightFog, unreal.Vector(0, 0, 0)), 'Garage haze', 'Light')
     T.put(f.get_component_by_class(unreal.ExponentialHeightFogComponent), fog_density=.002, enable_volumetric_fog=True)
-    v = tag(E.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0)), 'Garage camera', 'Light')
-    s = v.get_editor_property('settings')
-    for k, x in dict(auto_exposure_method=unreal.AutoExposureMethod.AEM_HISTOGRAM, auto_exposure_min_brightness=6.5, auto_exposure_max_brightness=10.5, bloom_intensity=.3, vignette_intensity=.2).items():
-        T.put(s, **{'override_' + k: True, k: x})
-    T.put(v, unbound=True, settings=s)
+    camera(E, look)
 
 
 def pivot(E, label, at, parent=None):
@@ -127,7 +142,7 @@ def main():
     unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).load_level(f'{T.ROOT}/Maps/Van')
     E = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     clean(E)
-    lost = walls(E, g)
+    lost = walls(E, g, twin['surface'])
     lights(E, g)
     n = rig(E, twin)
     unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level()

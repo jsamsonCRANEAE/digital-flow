@@ -7,6 +7,7 @@ import os
 import unreal
 import twin_garage as G
 import twin_import as T
+import twin_look
 
 SPEED = dict(hood=1.3, hatch=1.1, doors=1.4, slides=1.1, lift=.32, apart=.45)                 # shares of the whole way in a second
 HINGE = dict(hood=['hood'], hatch=['hatch'], doors=['door_r', 'door_l'], slides=['slide_r', 'slide_l'])
@@ -166,6 +167,7 @@ def view(name):
     d = [b - a for a, b in zip(w['at'], w['to'])]
     look = unreal.Rotator(roll=0, pitch=math.degrees(math.atan2(d[2], math.hypot(d[0], d[1]))), yaw=math.degrees(math.atan2(d[1], d[0])))
     unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).set_level_viewport_camera_info(V(w['at']), look)
+    return V(w['at']), look
 
 
 def chosen():
@@ -223,27 +225,41 @@ def take():
     start()
 
 
+def age(w):
+    """0: clean and lightly used, 1: 23 years of hard use. Dust, dull paint and rust, as on the page"""
+    r = rig()
+    if r:
+        for k in r.of:
+            if k in r.here:
+                r.here[k].static_mesh_component.set_default_custom_primitive_data_float(twin_look.AGE, float(w))
+
+
 def pictures():
-    """Four pictures for the report, in Saved/Twin. Wait until Unreal has finished its shaders."""
+    """Six pictures for the report, in Saved/Twin, from the same places and with the same lens as the ray-traced ones in the folder Preview. Wait until Unreal has finished its shaders."""
     r = rig()
     if not r:
         return
     folder = os.path.join(T.HOME, 'Saved', 'Twin')
     os.makedirs(folder, exist_ok=True)
-    left, wait = ['Whole van', 'Engine bay', 'Under the van', 'Rear'], [0., '']
+    E = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    eye = E.spawn_actor_from_class(unreal.CameraActor, unreal.Vector(0, 0, 0))
+    T.put(eye.camera_component, field_of_view=r.garage['lens'], constrain_aspect_ratio=False)
+    left, wait = list(r.garage['views']), [0., '']
 
     def next_(dt):
         wait[0] -= dt
         if wait[0] > 0:
             return
         if wait[1]:
-            unreal.AutomationLibrary.take_high_res_screenshot(1920, 1080, os.path.join(folder, wait[1].replace(' ', '_') + '.png'))
+            unreal.AutomationLibrary.take_high_res_screenshot(1600, 900, os.path.join(folder, wait[1].replace(' ', '_') + '.png'), eye)
             wait[:] = [3., '']
         elif left:
             wait[:] = [9., left.pop(0)]                              # time for the hood and the hoist, and for the light to settle
-            view(wait[1])
+            at, turn = view(wait[1])
+            eye.set_actor_location_and_rotation(at, turn, False, True)
         else:
             unreal.unregister_slate_post_tick_callback(handle)
+            E.destroy_actors([eye])
             back()
-            say('Sienna', f'Four pictures are in {folder}')
+            say('Sienna', f'Six pictures are in {folder}')
     handle = unreal.register_slate_post_tick_callback(next_)

@@ -5,6 +5,7 @@ It imports Import/*.glb, gives every part its material, keeps every triangle, wr
 import json
 import os
 import unreal
+import twin_look
 
 ROOT = '/Game/Twin'
 HOME = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())
@@ -63,49 +64,6 @@ def separate():
             LIB.save_loaded_asset(c)
             out.append(unreal.SoftObjectPath(c.get_path_name()))
     return out[:1]
-
-
-def master(name, glass=False, coat=False, glow=False):
-    path = f'{ROOT}/Materials/{name}'
-    m = LIB.load_asset(path) if LIB.does_asset_exist(path) else None
-    if m:
-        return m
-    m = TOOLS.create_asset(name, f'{ROOT}/Materials', unreal.Material, unreal.MaterialFactoryNew())
-    if glass:
-        put(m, blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT, two_sided=True)
-    if coat:
-        put(m, shading_model=unreal.MaterialShadingModel.MSM_CLEAR_COAT)
-    c = put(MEL.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -400, 0), parameter_name='Color', default_value=unreal.LinearColor(.5, .5, .5, 1))
-    MEL.connect_material_property(c, '', unreal.MaterialProperty.MP_BASE_COLOR)
-    want = [('Metallic', 0.0, unreal.MaterialProperty.MP_METALLIC), ('Roughness', .5, unreal.MaterialProperty.MP_ROUGHNESS)] + ([('Opacity', .3, unreal.MaterialProperty.MP_OPACITY)] if glass else [])
-    for i, (n, v, to) in enumerate(want):
-        MEL.connect_material_property(put(MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -400, 200 + 120 * i), parameter_name=n, default_value=v), '', to)
-    if glow:
-        g = put(MEL.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -400, 520), parameter_name='Glow', default_value=unreal.LinearColor(0, 0, 0, 1))
-        MEL.connect_material_property(g, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
-    MEL.recompile_material(m)
-    LIB.save_loaded_asset(m)
-    return m
-
-
-def materials(defs):
-    plain, glass, coat, glow = master('M_Twin'), master('M_TwinGlass', glass=True), master('M_TwinPaint', coat=True), master('M_TwinGlow', glow=True)
-    out = {}
-    for k, d in defs.items():
-        path = f'{ROOT}/Materials/MI_{k}'
-        i = LIB.load_asset(path) if LIB.does_asset_exist(path) else TOOLS.create_asset(f'MI_{k}', f'{ROOT}/Materials', unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-        MEL.set_material_instance_parent(i, glass if 'alpha' in d else coat if 'coat' in d else glow if 'glow' in d else plain)
-        MEL.set_material_instance_vector_parameter_value(i, 'Color', unreal.LinearColor(*d['c'], 1))
-        MEL.set_material_instance_scalar_parameter_value(i, 'Metallic', d['m'])
-        MEL.set_material_instance_scalar_parameter_value(i, 'Roughness', d['r'])
-        if 'glow' in d:
-            MEL.set_material_instance_vector_parameter_value(i, 'Glow', unreal.LinearColor(*(x * d['glow'] for x in d['c']), 1))
-        if 'alpha' in d:
-            MEL.set_material_instance_scalar_parameter_value(i, 'Opacity', d['alpha'])
-        MEL.update_material_instance(i)
-        LIB.save_loaded_asset(i)
-        out[k] = i
-    return out
 
 
 def exact(sm, clear):
@@ -172,17 +130,20 @@ def level(name, parts, have, floor):
             a.set_folder_path(row['group'])
             put(a, tags=['Twin', p['id']])
             a.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)
+            twin_look.rest(a, t)
     L.save_current_level()
 
 
 def main():
     twin = load()
+    twin_look.BUILT.clear()
+    twin_look.TROUBLE.clear()
     parts, clear = twin['parts'], {k for k, d in twin['materials'].items() if 'alpha' in d}
     have, lost = {}, []
     with unreal.ScopedSlowTask(len(twin['files']) * 2 + 2, 'Building the twin') as job:
         job.make_dialog(True)
         job.enter_progress_frame(1, 'Materials')
-        mats = materials(twin['materials'])
+        mats = twin_look.materials(twin['materials'], twin['surface'])
         for file in twin['files']:
             job.enter_progress_frame(1, f'Importing {file}')
             need = sorted({p['mesh'] for p in parts if p['file'] == file})

@@ -182,8 +182,14 @@ if ONLY != 'import':
     n = len(here())
     twin_garage.main()
     check('building the garage again adds nothing twice', len(here()) == n == len(U.WORLD['levels'][U.WORLD['level']]), f'{n} actors')
-    check('the bare floor of the import is gone, the lamps hang under the ceiling', 'Floor' not in here() and all(0 < U.world(a)[0][2] < 470 for k, a in here().items() if k.startswith('Garage lamp')))
-    import copy
+    check('the bare floor and the open sky of the import are gone, the lamps hang under the ceiling', not {'Floor', 'Sun', 'Sky', 'Sky light'} & set(here()) and all(0 < U.world(a)[0][2] < 470 for k, a in here().items() if k.startswith('Garage lamp')))
+    lamp = {k: a._v['part']['RectLightComponent']._v for k, a in here().items() if k.startswith(('Garage lamp', 'Garage window'))}
+    check('lamps and windows are as bright as their table says', all(abs(v['intensity'] / (np.pi * v['source_width'] * v['source_height'] / 1e4) - g['light']['lamp' if 'lamp' in k else 'window']['nits']) < .1 for k, v in lamp.items()) and len(lamp) == 18,
+          f"a lamp {lamp['Garage lamp 1']['intensity']:.0f} lumens, a window {lamp['Garage window 1']['intensity']:.0f}")
+    faces = [a._v['static_mesh_component']._v for k, a in here().items() if k.endswith(('_lamp', '_sky'))]
+    check('their bright faces do not light the room a second time', len(faces) == 18 and all(v['cast_shadow'] is False and v['affect_dynamic_indirect_lighting'] is False for v in faces), f'{len(faces)} faces')
+    data = {k: a._v['static_mesh_component']._v['data'] for k, a in here().items() if a._v.get('static_mesh_component') and 'data' in a._v['static_mesh_component']._v}
+    check('every piece knows its place on the van', len(data) == sum(len(x['at']) for x in t['levels']['Van']) + len(g['parts']) and all(len(d) == 13 for d in data.values()), f'{len(data)} pieces')
     U.WORLD['level'] = '/Game/Twin/Maps/Van'
 
 
@@ -285,10 +291,10 @@ if ONLY != 'import':
     for e in U.WORLD['menu']:
         if 'load_level' not in e._v['code']:
             exec(e._v['code'], {})
-            run_clock(60 if 'pictures' in e._v['code'] else 12)
+            run_clock(90 if 'pictures' in e._v['code'] else 12)
     twin_moves.back()
     run_clock()
-    check('every line of the menu works', shift() < .001 and len(U.WORLD['shots']) == 4 and any('What backs its size' in x[1] for x in U.WORLD['said']) and not [x for x in U.WORLD['log'] if 'stopped moving' in x[1]], ', '.join(sorted({x[0] for x in U.WORLD['said']})))
+    check('every line of the menu works', shift() < .001 and len(U.WORLD['shots']) == 6 and any('What backs its size' in x[1] for x in U.WORLD['said']) and not [x for x in U.WORLD['log'] if 'stopped moving' in x[1]], ', '.join(sorted({x[0] for x in U.WORLD['said']})))
     card = next(x for x in U.WORLD['said'] if 'What backs its size' in x[1])
     print('\n'.join('      | ' + x for x in (card[0] + '\n' + card[1]).split('\n') if x)[:900])
     for e in U.WORLD['menu']:

@@ -7,6 +7,7 @@ then measure what Unreal really holds against it. Lengths are in Unreal's units 
 import json, struct, sys
 from pathlib import Path
 import numpy as np
+import surface
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB, CACHE, DATA = ROOT / 'web' / 'assets', ROOT / 'blender' / 'cache', ROOT / 'data' / 'engine'
@@ -146,8 +147,11 @@ def in_van(V, E):
     return dict(EngineBench=bench, Van=[row(i, p) for i, p in enumerate(V) if p['id'] not in table] + [row(n + i, p, [join(pose, a) for a in p['at']], f"Engine/{name.get(home[p['id']], p['group'])}", home=home[p['id']]) for i, p in enumerate(E) if p['id'] in home])
 
 
+ROOM = surface.table('world.js', 'ROOM')
+SMOOTH = [*ROOM['g_blue'][:2], .06, .22, *ROOM['g_blue'][4:]]                                                                          # sprayed steel seen with real reflections: the page's strong blotches turn it cloudy
+ROOM |= {'g_floor': [0, 0, 0, 0, 0], 'l_blue': SMOOTH, 'g_blue': SMOOTH, 'l_red': ROOM['g_red']}                                              # a grain of 0 is the sealed floor; the hoist is painted like the cabinets
 VIEWS = {'Whole van': ((-4.95, -2.75, 1.75), (1.1, 0, .70), {}), 'Front': ((-3.5, -1.9, 1.62), (.2, -.1, .75), {}), 'Engine bay': ((-1.30, .16, 1.72), (-.22, .02, .80), dict(hood=1, lift=0, apart=0)),
-         'Driver seat': ((1.42, -.40, 1.20), (-1.0, -.28, .98), dict(lift=0, apart=0)), 'Under the van': ((-1.0, .42, 1.62), (1.7, -.02, 2.16), dict(lift=1, apart=0)), 'Rear': ((6.1, -1.3, 1.62), (3.2, 0, .85), dict(apart=0))}
+         'Driver seat': ((1.42, -.40, 1.20), (-1.0, -.28, .98), dict(hood=0, lift=0, apart=0)), 'Under the van': ((-1.0, .42, 1.62), (1.7, -.02, 2.16), dict(hood=0, lift=1, apart=0)), 'Rear': ((6.1, -1.3, 1.62), (3.2, 0, .85), dict(hood=0, lift=0, apart=0))}
 
 
 def turned(a, b):
@@ -155,6 +159,12 @@ def turned(a, b):
     a, b = (np.array(u(v), float) / np.linalg.norm(v) / 100 for v in (a, b))
     n = np.cross(a, b)
     return [*(round(float(x), 6) for x in n / np.linalg.norm(n)), round(float(np.degrees(np.arctan2(np.linalg.norm(n), a @ b))), 4)]
+
+
+LIGHT = dict(       # one table for Unreal and for the ray-traced preview. nits: brightness of the lamp or window itself, in candela per square meter; face: how bright its glass looks to the eye (less, so it is not counted twice)
+    lamp=dict(nits=9100, color=(1, .98, .94), face=2500),                                 # 8,000 lumens from 1.75 x 0.16 m: a common shop lamp
+    window=dict(nits=4550, color=(.70, .84, 1), face=3000),                               # half a lamp's brightness, as in the page's garage: a bright overcast sky
+    ev=(6.8, 9.5), bias=0.)
 
 
 def follow():
@@ -179,8 +189,6 @@ def workshop():
     obs, group, move = [], {}, {}
     look = lambda k: garage.mat(k, garage.GM[k][0], garage.GM[k][1], 0, garage.GM[k][2]) if k in garage.GM else garage.mat(k, garage.LM[k][0], garage.LM[k][2], garage.LM[k][1])
     for i, (m, g) in enumerate(garage.room()):
-        if m == 'g_sky' and g.bounding_box()[1] > garage.Y1:                                  # behind the windows in the wall stands Unreal's own sky; the panes in the door stay lit panels
-            continue
         obs.append(garage.mesh_obj(f'room_{i:03d}_{m[2:]}', [(m, g)], look, c))
         group[obs[-1].name] = 'Garage'
     for k, g in garage.lift().items():
@@ -192,12 +200,12 @@ def workshop():
     bpy.ops.export_scene.gltf(filepath=str(CACHE / 'garage.raw.glb'), export_format='GLB', use_selection=True, export_yup=True, export_normals=True, export_texcoords=False, export_materials='EXPORT', export_animations=False,
                               export_extras=False, export_apply=False, export_skins=False, export_morph=False)
     geo = package(CACHE / 'garage.raw.glb', 'garage.glb')
-    M = {k: dict(c=c_, m=0, r=r, **({'glow': e} if e else {})) for k, (c_, r, e) in garage.GM.items()} | {k: dict(c=c_, m=m, r=r) for k, (c_, m, r) in garage.LM.items()}
+    M = {k: dict(c=c_, m=0, r=r, **({'glow': LIGHT['lamp' if k == 'g_lamp' else 'window']['face']} if e else {})) for k, (c_, r, e) in garage.GM.items()} | {k: dict(c=c_, m=m, r=r) for k, (c_, m, r) in garage.LM.items()}
     used = {m for g in geo.values() for m in g['mats']}
     return dict(files={'garage.glb': len(geo)}, materials={k: v for k, v in M.items() if k in used}, parts=[dict(id=k, group=group[k], **({'move': move[k]} if k in move else {}), **g) for k, g in geo.items()],
                 lamps=dict(at=[u((x, y, garage.H - .74)) for x in (-2.4, .3, 3.0, 5.7) for y in (-2.55, 0, 2.55)], long=175, wide=16),
                 windows=[dict(at=u((x + .95, garage.Y1 - .05, 4)), wide=190, high=130, yaw=90) for x in (-4.4, -1.6, 1.2, 4.0)] + [dict(at=u((garage.X0 + .04, 0, z)), wide=450, high=52, yaw=0) for z in (1.5, 2.1)],
-                lift=175, follow=follow(), views={k: dict(at=u(a), to=u(b), set=s) for k, (a, b, s) in VIEWS.items()})
+                lift=175, light=LIGHT, lens=62, follow=follow(), views={k: dict(at=u(a), to=u(b), set=s) for k, (a, b, s) in VIEWS.items()})
 
 
 def whole(V):
@@ -210,6 +218,7 @@ def whole(V):
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     V, H, M = van()
+    M['glass']['through'] = [.77, .82, .795]                                                    # US rule FMVSS 205: at least 70 % of the light must pass a windshield and the front side windows. This tint and the 8 % that two faces mirror leave 74 %; the slight green is by eye
     E = engine(Path(sys.argv[1]) if len(sys.argv) > 1 else CACHE)
     used = {m for p in V + E for m in p['mats']}
     assert used <= set(M), used - set(M)
@@ -217,7 +226,7 @@ if __name__ == '__main__':
     for p in V + E:
         files.setdefault(p['file'], set()).add(p['mesh'])
     twin = dict(format=2, axes='Unreal: centimetres, X to the rear, Y to the driver side, Z up; zero at the middle of the front axle, on the floor', vehicle=dict(model='2003 Toyota Sienna, 3.0 V6 (1MZ-FE)', whole=whole(V), vin=None, odometer=None),
-                files={f: len(m) for f, m in files.items()}, hinges=H, materials={k: M[k] for k in sorted(used)}, levels=in_van(V, E), garage=workshop(), parts=V + E)
+                files={f: len(m) for f, m in files.items()}, hinges=H, materials={k: M[k] for k in sorted(used)}, levels=in_van(V, E), garage=workshop(), surface=dict(nodes=surface.nodes(), kinds=surface.kinds(), thin=surface.table('real.js', 'THIN'), room=ROOM), parts=V + E)
     (OUT / 'twin.json').write_text(json.dumps(twin, ensure_ascii=False, separators=(',', ':')).replace('{"id"', '\n{"id"').replace('{"part"', '\n{"part"'))
     for s, L in (('van', V), ('engine', E)):
         print(f"{s}: {len(L)} parts, {sum(len(p['at']) for p in L)} placed, {sum({p['file'] + p['mesh']: p['tri'] for p in L}.values()):,} triangles, {sum(p['open'] == 0 for p in L)} closed solids, inside out: {[p['id'] for p in L if p['vol'] <= 0][:8]}")
