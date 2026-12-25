@@ -101,7 +101,7 @@ def play():
     subprocess.run(['taskkill', '/F', '/IM', 'notepad.exe'], capture_output=True); time.sleep(1)
     if title() != 'Kobo Workshop': forward(me)
     pad.tap('RIGHT'); k2 = a.js(K); ok('and takes it up again when you come back', k2 != k0, f'{title()} in front, {k0} then {k2}')
-    for _ in range(4): time.sleep(3.3); print('focus frames a second:', round(a.fps(2), 1), a.js('[koboHost.pace.level, koboHost.pace.fps]'))
+    for _ in range(4): time.sleep(3.3); print('focus frames a second:', round(a.fps(2), 1), a.js('[kobo.picture.pace.at, kobo.picture.pace.fps, kobo.picture.pace.soft]'))
     f = a.fps(); pad.gap = max(.22, 2.5 / f); pad.slow = max(1, min(6, 20 / f)); pad.hold = max(.09, 1.5 / f)
     pad.tap('LEFT', 4); n = a.js("kobo.pad.cur?.dataset.k"); ok('D-pad chooses a cloth', n == 'new', n); pad.tap('A'); ok('A starts a new guitar and lifts the curtain', until(lambda: a.js("!!window.kobo?.S?.st && !document.body.classList.contains('door') && kobo.S.tool === 'rive'"), 60, .5)); time.sleep(3)
     G = guitars(); name = next(iter(G), None); ok('it is a file in Documents', len(G) == 1, f'{SHELF} {name}'); screen('2_bench'); pad.tap('B', 2)

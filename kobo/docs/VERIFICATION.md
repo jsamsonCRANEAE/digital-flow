@@ -167,3 +167,11 @@ Not covered:
 - **A graphics card.** The machine has none, so it drew about 7 pictures a second at the lightest setting. Speed on an ordinary PC has not been measured.
 - **Desktop Windows 10 and 11.** The machine runs Windows Server. Fetching WebView2 when it is missing has not been tried either, because it was already there.
 - **A signature.** The program is not signed, so Windows warns before the first run.
+
+## 12. The picture
+
+Twelve drawing techniques make the wood, metal, light and air look real (`web/picture.js`; in the workshop: timeline, *How the picture is made*). **They change only the drawing.** Switching each one off and on again brought back the identical picture, and thickness, weight and stiffness stayed the same.
+
+- They are drawn to look right, not measured. Fibres, tarnish and worn handles come from calculated noise, not from photographs of a species. Study real wood for its look.
+- With the thickness colours on, the shimmer and the fibres are turned down, so the colours can be read.
+- **Speed on a graphics card has not been measured.** We had only software drawing, at about 2 pictures a second with everything on. There the workshop left techniques out by itself, as it should.
