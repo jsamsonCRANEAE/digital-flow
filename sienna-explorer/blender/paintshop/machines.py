@@ -77,7 +77,7 @@ def bath(s, t, P, low, water, inside=1.45, rim=2.66, full=2.46, anodes=False):
     x0, x1 = f0 - 2.7, f1 + 2.7
     a0, a1 = x0 - (rim - b) / tan, x1 + (rim - b) / tan
     x0, x1, a0, a1, b = map(R2, (x0, x1, a0, a1, b))
-    M = 'm_stain' if not anodes else 'm_cream'
+    M = 'm_bath' if not anodes else 'm_cream'
     for y in (-inside - w, inside):                                                          # long walls
         s.prism(M, [(a0, rim), (x0, b), (x1, b), (a1, rim)], R2(y), R2(y + w))
     y0, y1 = -inside - w, inside + w
@@ -155,10 +155,10 @@ def stairs(s, z, wide=.9, m='h_steel', step=.19, deep=.27):
 def shower(s, long, water='w_clear', zone=1.2):
     """A spray tunnel for a hanging body: a sump, sloping floors, glass walls, rings of nozzles, a slot in the roof for the hanger"""
     zone = R2(zone)
-    s.box('m_stain', .0, long, -1.75, 1.75, .12, 1.35).box('m_grey', .0, long, -1.80, 1.80, 0, .12)
+    s.box('m_bath', .0, long, -1.75, 1.75, .12, 1.35).box('m_grey', .0, long, -1.80, 1.80, 0, .12)
     for e in (-1, 1):
         s.prism('m_stain', [(0, 1.35), (long, 1.35), (long, 1.41), (0, 1.41)], *sorted((e * .35, e * 1.8)))
-        s.box('m_stain', 0, long, *sorted((e * 1.66, e * 1.72)), 1.41, 2.75).box('m_stain', 0, long, *sorted((e * 1.66, e * 1.72)), 5.25, 6.16)
+        s.box('m_bath', 0, long, *sorted((e * 1.66, e * 1.72)), 1.41, 2.75).box('m_stain', 0, long, *sorted((e * 1.66, e * 1.72)), 5.25, 6.16)
         n = round(long / 1.2)
         for i in range(n + 1):
             x = min(long - .04, max(.04, long * i / n))

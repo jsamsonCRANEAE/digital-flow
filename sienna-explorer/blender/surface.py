@@ -31,6 +31,52 @@ vec3 roomSlope(vec4 a,vec3 q,float px){
   if(a.x<.5){vec3 p=vec3(q.x,-q.z,q.y);vec3 g=vg(p*.9)*.004+vg(p*38.)*.006*smoothstep(.02,.004,px);return vec3(g.x,g.z,-g.y);}
   return vg(q*a.x)*a.y*smoothstep(.9,.2,px*a.x)+vg(q*a.x*.13)*a.y*.5*smoothstep(.9,.2,px*a.x*.13);
 }
+// ---- the factory ----
+// Blocks of one centimeter: each its own shade, with a fine bevel. p: place in the machine's own axes, n: where the face looks, px: meters of surface under one pixel
+float rim(float f){return clamp(1.-f*9.,0.,1.)-clamp(1.-(1.-f)*9.,0.,1.);}
+void blockDetail(vec3 p,vec3 n,float px,inout vec3 col,inout float rough){
+  vec3 c=floor((p-n*.005)*100.);float f=smoothstep(.014,.003,px);
+  col*=1.+.10*(h31(c+.5)-.5)*f+.05*(vn(p*3.+7.)-.5);rough=clamp(rough*(1.+.18*(h31(c+31.5)-.5)*f),.03,1.);
+}
+vec3 blockSlope(vec3 p,vec3 n,float px){
+  vec3 q=fract(p*100.);float f=.42*smoothstep(.0016,.0005,px);
+  return vec3(rim(q.x)*(1.-abs(n.x)),rim(q.y)*(1.-abs(n.y)),rim(q.z)*(1.-abs(n.z)))*f;
+}
+// Light that ripples through water: thin bright lines that wander, bright and dark in balance, so that a wall gets no more light than before. t: seconds
+float caustic(vec3 p,float t){
+  vec3 q=vec3(p.x+.10*sin(t*.7+p.y*5.),p.y+.10*sin(t*.6+p.x*4.),p.z);
+  float a=1.-abs(2.*vn(q*5.+vec3(t*.42,t*.17,t*.23))-1.),b=1.-abs(2.*vn(q*vec3(6.3,5.7,6.1)+vec3(11.-t*.31,t*.36,4.+t*.19))-1.);
+  float r=a*b;return .42+3.19*r*r*r;
+}
+// The building. k: 0 sealed concrete, 1 painted floor, 2 painted steel, 3 wall sheet, 4 raw concrete, 5 duct and pipe, 6 roof deck. p: place in the hall in meters, z up
+float wetFloor(vec3 p){
+  float a=smoothstep(4.4,2.2,abs(p.x+188.3))*smoothstep(-121.,-113.,p.y)*smoothstep(63.,54.,p.y),b=smoothstep(3.0,1.5,abs(p.x+286.6))*smoothstep(3.,8.,p.y)*smoothstep(99.,92.,p.y);
+  return max(a,b)*smoothstep(.44,.58,fb(vec3(p.x*.8,p.y*.8,2.)));
+}
+void hallDetail(float k,vec3 p,vec3 n,inout vec3 col,inout float rough){
+  float rA=fb(p*.6+2.),rB=fb(p*9.);
+  if(k<1.5){
+    float jx=(.5-abs(fract(p.x/4.915+.31)-.5))*4.915,jy=(.5-abs(fract(p.y/4.8975+.5)-.5))*4.8975,joint=(1.-smoothstep(.003,.007,min(jx,jy)))*step(k,.5);
+    float wear=smoothstep(.52,.80,fb(vec3(p.x*2.2,p.y*.5,3.)))*k,w=wetFloor(p);
+    col*=(.88+.22*rA)*(.965+.07*rB)*(1.-.65*joint);col=mix(col,vec3(.30,.30,.29),.45*wear);
+    rough=clamp(rough*(.62+.75*rA)+.45*joint+.25*wear,.08,1.);
+    col*=1.-.42*w;rough=mix(rough,.045,w);return;}
+  col*=(.93+.14*rA)*(.97+.06*rB);rough=clamp(rough*(.80+.40*rB),.10,1.);
+  if(k>4.5&&k<5.5){float s=h31(floor(p*38.)+.5);rough=clamp(rough*(.75+.5*s),.1,1.);col*=.94+.12*s;}
+  if(k>2.5&&k<4.5)col*=mix(.72,1.,smoothstep(0.,.8,p.z+.5*rB-.15));
+  float d=smoothstep(.6,.95,n.z)*smoothstep(1.2,2.4,p.z)*(.35+.65*fb(p*2.3+5.));
+  col=mix(col,vec3(.30,.285,.26),.55*d);rough=mix(rough,.92,.75*d);
+}
+vec3 hallSlope(float k,vec3 p,vec3 n,float px){
+  if(k<1.5){float w=wetFloor(p);return (vg(p*.9)*.003+vg(p*38.)*.006*smoothstep(.02,.004,px))*(1.-w);}
+  if(k>2.5&&k<3.5&&abs(n.z)<.5){float s=abs(n.x)>.5?p.y:p.x,f=fract(s*3.3333),g=(smoothstep(.04,.10,f)*smoothstep(.22,.16,f)-smoothstep(.54,.60,f)*smoothstep(.72,.66,f))*.55*smoothstep(.12,.03,px);return abs(n.x)>.5?vec3(0.,g,0.):vec3(g,0.,0.);}
+  if(k>5.5&&n.z<-.5){float f=fract(p.x*5.),g=(smoothstep(.04,.12,f)*smoothstep(.26,.18,f)-smoothstep(.54,.62,f)*smoothstep(.76,.68,f))*.7*smoothstep(.09,.02,px);return vec3(g,0.,0.);}
+  float a=k<4.5&&k>3.5?.05:.012;return vg(p*60.)*a*smoothstep(.02,.004,px)+vg(p*7.)*a*.4*smoothstep(.10,.03,px);
+}
+// The surface of a bath, never quite still
+vec3 liquidSlope(vec3 p,float t,float px){return vg(vec3(p.x*1.7+t*.12,p.y*1.7,t*.35))*.030*smoothstep(.30,.05,px)+vg(vec3(p.x*6.5,p.y*6.5-t*.3,t*.8+9.))*.014*smoothstep(.08,.015,px);}
+// Spray in the air: thicker near the nozzle, torn, never a solid
+float mist(vec3 p,float d,float t){return clamp((.35+1.3*fb(vec3(p.x*9.-t*3.,p.y*9.,p.z*9.+t*.8)))*smoothstep(.05,.7,d),0.,1.);}
 '''
 
 
@@ -122,6 +168,14 @@ def nodes():
         Flakes=n('K P S', 3, kit + 'return t.surfaceSlope(K,P,S)+t.flakeSlope(P,S);'),
         Glass=n('P W C R A', 3, kit + 'float d=t.glassDirt(P,W);oRough=lerp(R,.9,d);oAlpha=max(A,d*.8);return lerp(C,float3(.115,.088,.062),d);', 'oRough', 'oAlpha'),
         Room=n('A B F Q P C R', 3, kit + 'float3 c=C;float r=R;t.roomDetail(float4(A,B,F,Q),float3(P.x,P.z,-P.y),c,r);oRough=r;return c;', 'oRough'),
+        # the factory. A machine's blocks count in the machine's own axes (N comes in Unreal's, y the other way); the hall counts in the plant's meters
+        Block=n('P N S C R Q H', 3, kit + 'float3 n=float3(N.x,-N.y,N.z),c=C;float r=R;t.blockDetail(P,n,S,c,r);c*=1+Q*(t.caustic(P,H)-1)*smoothstep(3.5,2.3,P.z);oRough=r;return c;', 'oRough'),
+        BlockSlope=n('P N S', 3, kit + 'return t.blockSlope(P,float3(N.x,-N.y,N.z),S);'),
+        Hall=n('K P N C R', 3, kit + 'float3 c=C;float r=R;t.hallDetail(K,P,float3(N.x,-N.y,N.z),c,r);oRough=r;return c;', 'oRough'),
+        HallSlope=n('K P N S', 3, kit + 'return t.hallSlope(K,P,float3(N.x,-N.y,N.z),S);'),
+        Liquid=n('P H S', 3, kit + 'return t.liquidSlope(P,H,S);'),
+        Mist=n('P D H A', 1, kit + 'return A*t.mist(P,D,H);'),
+        Edge=n('D A C', 3, 'float r=1-saturate(D);return C*(A*(.04+r*r*r));'),                                                # the rim of light round what is chosen; its own color stays in the middle
         RoomSlope=n('A B F Q P S', 3, kit + 'float3 g=t.roomSlope(float4(A,B,F,Q),float3(P.x,P.z,-P.y),S);return float3(g.x,-g.z,g.y);'))
 
 

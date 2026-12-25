@@ -12,7 +12,10 @@ LIB, MEL = unreal.EditorAssetLibrary, unreal.MaterialEditingLibrary
 TOOLS = unreal.AssetToolsHelpers.get_asset_tools()
 MP = unreal.MaterialProperty
 AGE = 12                                                                                      # number 0 to 11: place on the van, number 12: age
-MASTERS = dict(surface='M_Twin', paint='M_TwinPaint', thin='M_TwinThin', glass='M_TwinGlass', clear='M_TwinClear', glow='M_TwinGlow', room='M_TwinRoom')
+PICK = 13                                                                                     # number 13: chosen in the factory, so its edges glow
+MASTERS = dict(surface='M_Twin', paint='M_TwinPaint', thin='M_TwinThin', glass='M_TwinGlass', clear='M_TwinClear', glow='M_TwinGlow', room='M_TwinRoom',
+               block='M_TwinBlock', blockcoat='M_TwinBlockCoat', blockthin='M_TwinBlockThin', hall='M_TwinHall', liquid='M_TwinLiquid', pool='M_TwinPool', mist='M_TwinMist')
+CLEAR = ('glass', 'clear', 'pool', 'mist')                                                   # what one can see through: no Nanite
 TROUBLE = []
 BUILT = {}                                                                                    # parents built or found in this run: {(look, kind): material}
 
@@ -87,16 +90,21 @@ class Graph:
         return self.code(name, out, **inputs), ''
 
 
+FACTORY = ('block', 'blockcoat', 'blockthin', 'hall', 'liquid', 'pool', 'mist')
+
+
 def basis(g, look):
     """What every surface needs: where it is, how old it is, and, unless it has no grain, how it faces and how finely it is seen"""
     n = lambda c, **k: g.node(getattr(unreal, 'MaterialExpression' + c), **k)
     rest = {f'R{i}': g.number(f'Rest{i}', {0: .01, 5: -.01, 10: .01}.get(i, 0), i) for i in range(12)}
     L = n('LocalPosition', local_origin=unreal.LocalPositionOrigin.INSTANCE)
-    P, W = g.code('Place', L=L, **rest), None if look == 'room' else g.number('Age', 0, AGE)
+    P, W = g.code('Place', L=L, **rest), None if look == 'room' or look in FACTORY else g.number('Age', 0, AGE)
     if look in ('glass', 'clear'):
         return dict(P=P, W=W), rest
     N = n('VertexNormalWS')
     D = g.code('Facing', N=N, E=n('CameraVectorWS'))
+    if look == 'mist':
+        return dict(P=P, N=N, D=D, W=W), rest
     view = lambda k: n('ViewProperty', property_=getattr(unreal.MaterialExposedViewProperty, k))
     S = g.code('Pixel', Z=n('PixelDepth'), T=view('MEVP_TAN_HALF_FIELD_OF_VIEW'), V=view('MEVP_VIEW_SIZE'), D=D)
     return dict(P=P, N=N, D=D, S=S, W=W), rest
@@ -109,8 +117,57 @@ def bent(g, b, rest, slope):
     return g.code('Bend', N=b['N'], G=t)
 
 
+def factory(g, look, b, rest):
+    """The paint shop: machines in blocks of one centimeter, the building with its grain, baths, spray. H: seconds, for what moves by itself"""
+    C, R = g.color('Color', (.5, .5, .5)), g.number('Roughness', .5)
+    if look == 'mist':
+        g.end(C, MP.MP_BASE_COLOR)
+        g.end(R, MP.MP_ROUGHNESS)
+        g.end(g.code('Mist', P=b['P'], D=b['D'], H=g.node(unreal.MaterialExpressionTime), A=g.number('Opacity', .1)), MP.MP_OPACITY)
+        return
+    if look in ('liquid', 'pool'):
+        g.end(C, MP.MP_BASE_COLOR)
+        g.end(R, MP.MP_ROUGHNESS)
+        g.end(bent(g, b, rest, g.code('Liquid', P=b['P'], S=b['S'], H=g.node(unreal.MaterialExpressionTime))), MP.MP_NORMAL)
+        if look == 'pool':
+            g.end(g.number('Opacity', .5), MP.MP_OPACITY)
+        return
+    M = g.number('Metallic', 0)
+    if look == 'hall':
+        a = dict(K=g.number('Kind', 0), P=b['P'], N=b['N'], C=C, R=R)
+        c = g.code('Hall', **a)
+        rough = g.result(c, 'Hall', 'oRough', **a)
+        g.end(c, MP.MP_BASE_COLOR)
+        g.end(rough[0], MP.MP_ROUGHNESS, rough[1])
+        g.end(M, MP.MP_METALLIC)
+        g.end(bent(g, b, rest, g.code('HallSlope', K=a['K'], P=b['P'], N=b['N'], S=b['S'])), MP.MP_NORMAL)
+        return
+    own = g.node(unreal.MaterialExpressionTransform, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_LOCAL)
+    g.wire(b['N'], own, '')
+    a = dict(P=b['P'], N=own, S=b['S'], C=C, R=R, Q=g.number('Ripple', 0), H=g.node(unreal.MaterialExpressionTime))
+    c = g.code('Block', **a)
+    rough, top = g.result(c, 'Block', 'oRough', **a), bent(g, b, rest, g.code('BlockSlope', P=b['P'], N=own, S=b['S']))
+    edge = g.code('Edge', D=b['D'], A=g.number('Pick', 0, PICK), C=g.color('Rim', (90, 330, 600)))
+    if look == 'blockcoat':
+        put(g.m, use_material_attributes=True)
+        e = g.node(unreal.MaterialExpressionMakeMaterialAttributes)
+        for (node, out), to in (((c, ''), 'BaseColor'), ((M, ''), 'Metallic'), (rough, 'Roughness'), ((top, ''), 'Normal'), ((edge, ''), 'EmissiveColor'), ((g.number('Coat', 1), ''), 'ClearCoat'), ((g.number('CoatRoughness', .06), ''), 'ClearCoatRoughness')):
+            g.wire(node, e, to, out)
+        g.end(e, MP.MP_MATERIAL_ATTRIBUTES)
+        return
+    for node, prop, out in ((c, MP.MP_BASE_COLOR, ''), (rough[0], MP.MP_ROUGHNESS, rough[1]), (M, MP.MP_METALLIC, ''), (top, MP.MP_NORMAL, ''), (edge, MP.MP_EMISSIVE_COLOR, '')):
+        g.end(node, prop, out)
+    if look == 'blockthin':
+        t = g.node(unreal.MaterialExpressionMultiply)
+        g.wire(c, t, 'A')
+        g.wire(g.number('Thin', .4), t, 'B')
+        g.end(t, MP.MP_SUBSURFACE_COLOR)
+
+
 def build(g, look, K):
     b, rest = basis(g, look)
+    if look in FACTORY:
+        return factory(g, look, b, rest)
     C, R = g.color('Color', (.5, .5, .5)), g.number('Roughness', .5)
     if look in ('glass', 'clear'):
         a = dict(P=b['P'], W=b['W'], C=C, R=R, A=g.number('Opacity', .3) if look == 'glass' else 0)
@@ -175,16 +232,18 @@ def master(look, kind, surface):
         g.end(g.color('Glow', (0, 0, 0)), MP.MP_EMISSIVE_COLOR)
     else:
         put(m, tangent_space_normal=False)
-        if look in ('glass', 'clear'):                                                        # one pane is one surface: front faces only, lit at every pixel, mirrored like a solid
+        if look == 'mist':                                                                    # spray: lit through and through, no mirror
+            put(m, blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT, translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_VOLUMETRIC_NON_DIRECTIONAL)
+        elif look in CLEAR:                                                                   # one pane is one surface: front faces only, lit at every pixel, mirrored like a solid
             put(m, blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT, translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING, screen_space_reflections=True)
         if look == 'clear':
             put(m, shading_model=unreal.MaterialShadingModel.MSM_THIN_TRANSLUCENT)
-        if look == 'paint':
+        if look in ('paint', 'blockcoat'):
             put(m, shading_model=unreal.MaterialShadingModel.MSM_CLEAR_COAT)
-        if look == 'thin':
+        if look in ('thin', 'blockthin'):
             put(m, shading_model=unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
         build(Graph(m, surface), look, kind)
-    if look not in ('glass', 'clear'):
+    if look not in CLEAR:
         put(m, used_with_nanite=True)
     MEL.recompile_material(m)
     LIB.set_metadata_tag(m, 'Twin.Recipe', recipe)
@@ -197,6 +256,9 @@ def recipe_of(k, d, surface):
     n = dict(Roughness=max(d['r'], .04), Metallic=d['m'])
     if 'glow' in d:
         return 'glow', {}, dict(Glow=[x * d['glow'] for x in d['c']])
+    if 'look' in d:                                                                           # the factory's own table says which
+        more = {a: d[b] for a, b in (('Kind', 'kind'), ('Ripple', 'ripple'), ('Coat', 'coat'), ('CoatRoughness', 'coat_rough'), ('Thin', 'thin'), ('Opacity', 'alpha')) if b in d}
+        return d['look'], dict({'Roughness': n['Roughness']} if d['look'] in ('liquid', 'pool', 'mist') else n, **more), dict(Color=d['c'])
     if k in surface['room']:
         a = surface['room'][k]
         return 'room', dict(Roughness=d['r'], Metallic=a[4] or d['m'], Grain=a[0], Depth=a[1], Blotches=a[2], Shine=a[3]), dict(Color=d['c'])

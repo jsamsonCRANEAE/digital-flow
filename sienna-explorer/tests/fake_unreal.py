@@ -292,7 +292,7 @@ def create(me, name, folder, cls, factory, *_):
 
 
 # Material graphs. Connectors by kind of node: names of the inputs, and how many numbers come out (0: as many as go in)
-PINS = {'Multiply': (['A', 'B'], 0), 'Transform': (['Input'], 3), 'ScalarParameter': ([], 1), 'VectorParameter': ([], 3), 'LocalPosition': ([], 3), 'VertexNormalWS': ([], 3), 'CameraVectorWS': ([], 3), 'PixelDepth': ([], 1),
+PINS = {'Multiply': (['A', 'B'], 0), 'Transform': (['Input'], 3), 'ScalarParameter': ([], 1), 'VectorParameter': ([], 3), 'LocalPosition': ([], 3), 'Time': ([], 1), 'VertexNormalWS': ([], 3), 'CameraVectorWS': ([], 3), 'PixelDepth': ([], 1),
         'ViewProperty': ([], 2), 'ClearCoatNormalCustomOutput': (['Input'], 0), 'ThinTranslucentMaterialOutput': (['TransmittanceColor', 'SurfaceCoverage'], 0),
         'MakeMaterialAttributes': (['BaseColor', 'Metallic', 'Specular', 'Roughness', 'Anisotropy', 'EmissiveColor', 'Opacity', 'OpacityMask', 'Normal', 'Tangent', 'WorldPositionOffset', 'SubsurfaceColor', 'ClearCoat', 'ClearCoatRoughness',
                                     'AmbientOcclusion', 'Refraction', 'PixelDepthOffset', 'ShadingModel'], 0)}

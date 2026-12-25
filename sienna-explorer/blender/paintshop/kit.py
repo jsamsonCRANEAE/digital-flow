@@ -18,7 +18,7 @@ MATS = dict(
     m_cream=dict(c=(.60, .585, .50), m=0., r=.42), m_green=dict(c=(.30, .42, .36), m=0., r=.42), m_grey=dict(c=(.27, .285, .30), m=.1, r=.45), m_dark=dict(c=(.035, .037, .040), m=.1, r=.55), m_white=dict(c=(.78, .79, .78), m=0., r=.45),
     m_yellow=dict(c=(.72, .43, .02), m=0., r=.42), m_orange=dict(c=(.62, .14, .012), m=0., r=.40), m_red=dict(c=(.48, .02, .015), m=0., r=.42), m_blue=dict(c=(.03, .13, .36), m=0., r=.42), m_steel=dict(c=(.52, .53, .55), m=1., r=.34),
     m_stain=dict(c=(.58, .585, .58), m=1., r=.27), m_galv=dict(c=(.50, .52, .54), m=.85, r=.44), m_rubber=dict(c=(.020, .020, .021), m=0., r=.80), m_cloth=dict(c=(.70, .72, .74), m=0., r=.90), m_skin=dict(c=(.50, .33, .24), m=0., r=.60),
-    m_paper=dict(c=(.62, .56, .42), m=0., r=.85), m_grate=dict(c=(.36, .37, .38), m=.9, r=.50),
+    m_bath=dict(c=(.58, .585, .58), m=1., r=.30), m_paper=dict(c=(.62, .56, .42), m=0., r=.85), m_grate=dict(c=(.36, .37, .38), m=.9, r=.50),
     # the building
     h_floor=dict(c=(.36, .365, .36), m=0., r=.40), h_deck=dict(c=(.33, .335, .335), m=0., r=.46), h_path=dict(c=(.085, .22, .135), m=0., r=.36), h_line=dict(c=(.72, .55, .06), m=0., r=.45), h_steel=dict(c=(.44, .47, .46), m=0., r=.50),
     h_wall=dict(c=(.58, .59, .57), m=0., r=.52), h_roof=dict(c=(.62, .63, .63), m=.25, r=.55), h_conc=dict(c=(.36, .35, .335), m=0., r=.80), h_duct=dict(c=(.52, .54, .55), m=.9, r=.40), h_pipe_w=dict(c=(.06, .27, .13), m=0., r=.42),
@@ -30,10 +30,30 @@ MATS = dict(
     w_tan=dict(c=(.45, .35, .23), m=0., r=.7, alpha=.22), w_lac=dict(c=(.85, .88, .90), m=0., r=.7, alpha=.10))
 
 
+KIND = dict(h_floor=0, h_deck=0, h_path=1, h_line=1, h_steel=2, h_rail=2, h_pipe_w=2, h_pipe_a=2, h_pipe_f=2, h_wall=3, h_conc=4, h_duct=5, h_pipe_s=5, h_roof=6)      # which grain of surface.py
+THIN = dict(b_film=.45, m_cloth=.35)                                                       # light comes through from behind
+RIPPLE = dict(m_bath=.45)                                                                  # walls round a bath under high-bay lamps, whose small bright bulbs make the water draw lines of light
+
+
 def look_of(m):
     if m[0] in 'bm':
         return 'block'
     return {'h': 'wall', 'l': 'glow', 'g': 'glass', 'w': 'water'}[m[0]]
+
+
+def finish(m):
+    """The material as twin_look.py wants it"""
+    d = dict(MATS[m])
+    if m[0] in 'bm':
+        d['look'] = 'blockthin' if m in THIN else 'blockcoat' if 'coat' in d else 'block'
+        d |= {'thin': THIN[m]} if m in THIN else {'coat_rough': .06} if 'coat' in d else {}
+        d |= {'ripple': RIPPLE[m]} if m in RIPPLE else {}
+    elif m[0] == 'h':
+        d |= dict(look='hall', kind=KIND[m])
+    elif m[0] == 'w':
+        mist = m in ('w_mist', 'w_red', 'w_tan', 'w_lac')
+        d['look'] = 'mist' if mist else 'liquid' if d['alpha'] > .8 else 'pool'               # a bath of paint or phosphate is not to be looked through
+    return d
 
 
 cm = lambda x: round(x * 100) / 100

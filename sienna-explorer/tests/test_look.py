@@ -24,9 +24,9 @@ def check(what, ok, note=''):
 S = dict(nodes=surface.nodes(), kinds=surface.kinds(), thin=surface.table('real.js', 'THIN'), room=export_unreal.ROOM)
 D = json.loads((ROOT / 'web/assets/parts.json').read_text())['materials']
 SIZE = dict(MP_BASE_COLOR=3, MP_ROUGHNESS=1, MP_METALLIC=1, MP_NORMAL=3, MP_OPACITY=1, MP_SUBSURFACE_COLOR=3, MP_EMISSIVE_COLOR=3)
-PART = dict(BaseColor=3, Metallic=1, Roughness=1, Normal=3, ClearCoat=1, ClearCoatRoughness=1)
+PART = dict(EmissiveColor=3, BaseColor=3, Metallic=1, Roughness=1, Normal=3, ClearCoat=1, ClearCoatRoughness=1)
 OWN = [('ClearCoatNormalCustomOutput', 'Input', 'under the coat'), ('ThinTranslucentMaterialOutput', 'TransmittanceColor', 'through')]      # nodes that hand their input to Unreal themselves
-GIVEN = dict(LocalPosition='q.xyz*300', VertexNormalWS='normalize(q.zxy)', CameraVectorWS='normalize(q.yzx)', PixelDepth='q.w*500', ViewProperty='float2(.6,.4)')
+GIVEN = dict(LocalPosition='q.xyz*300', VertexNormalWS='normalize(q.zxy)', CameraVectorWS='normalize(q.yzx)', PixelDepth='q.w*500', Time='q.w*77', ViewProperty='float2(.6,.4)')
 
 
 def shader(m):
@@ -60,8 +60,9 @@ def shader(m):
                     x = f'{a}*{b}'
                 elif k == 'Transform':
                     a, w = var(*inp['Input'])
-                    assert w == 3 and e._v['transform_source_type'].endswith('LOCAL') and e._v['transform_type'].endswith('WORLD')
-                    x = f'mul({a},float3x3(0,1,0,-1,0,0,0,0,1))'
+                    way = e._v['transform_source_type'].split('_')[-1], e._v['transform_type'].split('_')[-1]
+                    assert w == 3 and way in (('LOCAL', 'WORLD'), ('WORLD', 'LOCAL'))
+                    x = f"mul({a},float3x3({'0,1,0,-1,0,0,0,0,1' if way[0] == 'LOCAL' else '0,-1,0,1,0,0,0,0,1'}))"
                 else:
                     x = GIVEN[k]
                 body.append(f"{'float' if n == 1 else f'float{n}'} {v}={x};")
@@ -93,6 +94,10 @@ def compile_(text, name, where):
 
 WANT = dict(surface={'BASE_COLOR', 'ROUGHNESS', 'METALLIC', 'NORMAL'}, thin={'BASE_COLOR', 'ROUGHNESS', 'METALLIC', 'NORMAL', 'SUBSURFACE_COLOR'}, glass={'BASE_COLOR', 'ROUGHNESS', 'OPACITY'}, glow={'EMISSIVE_COLOR'}, clear={'BASE_COLOR', 'ROUGHNESS', 'OPACITY', 'through'},
             room={'BASE_COLOR', 'ROUGHNESS', 'METALLIC', 'NORMAL'}, paint={'BaseColor', 'Metallic', 'Roughness', 'Normal', 'ClearCoat', 'ClearCoatRoughness', 'under the coat'})
+block = {'BASE_COLOR', 'ROUGHNESS', 'METALLIC', 'NORMAL', 'EMISSIVE_COLOR'}
+WANT |= dict(block=block, blockthin=block | {'SUBSURFACE_COLOR'}, blockcoat={'BaseColor', 'Metallic', 'Roughness', 'Normal', 'EmissiveColor', 'ClearCoat', 'ClearCoatRoughness'}, hall=block - {'EMISSIVE_COLOR'}, liquid={'BASE_COLOR', 'ROUGHNESS', 'NORMAL'},
+             pool={'BASE_COLOR', 'ROUGHNESS', 'NORMAL', 'OPACITY'}, mist={'BASE_COLOR', 'ROUGHNESS', 'OPACITY'})
+plant = {'p_' + k: dict(c=(.4, .4, .4), m=0, r=.5, look=k, **v) for k, v in dict(block=dict(ripple=.5), blockthin=dict(thin=.4), blockcoat=dict(coat=1., coat_rough=.06), hall=dict(kind=3), liquid={}, pool=dict(alpha=.5), mist=dict(alpha=.1)).items()}
 room = {k: dict(c=(.4, .4, .4), m=0, r=.5) for k in S['room']} | dict(g_lamp=dict(c=(1, 1, 1), m=0, r=.5, glow=2500))
 work, jobs = Path(tempfile.mkdtemp()), []
 for more in (True, False):
@@ -100,7 +105,7 @@ for more in (True, False):
     U.WORLD['more_outputs'] = more
     L.TROUBLE.clear()
     L.BUILT.clear()
-    M = L.materials(D, S) | L.materials(room, S)
+    M = L.materials(D, S) | L.materials(room, S) | L.materials(plant, S)
     way = '' if more else ', on an Unreal without further results'
     check('every connection holds' + way, not L.TROUBLE, '; '.join(L.TROUBLE[:3]) or f'{len(M)} materials')
     bad = []
