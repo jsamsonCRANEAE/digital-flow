@@ -5,7 +5,7 @@ extends CanvasLayer
 const INK := Color("3b3350"); const PAPER := Color("fff8ec"); const ROSE := Color("d9534a"); const PINE := Color("3f7f6b"); const SKY := Color("4a78c4"); const MUTE := Color("8a8098")
 var root: Control; var panes: Control; var frost: ColorRect; var frost_mat: ShaderMaterial; var _frost := 0.0
 var fonts := {}; var hud: Control; var prompt: PanelContainer; var prompt_l: Label; var prompt_k: Label; var toast_p: PanelContainer; var toast_l: Label; var _toast := 0.0
-var list_p: PanelContainer; var list_box: VBoxContainer; var ammo: Control; var dot: Control; var score_p: Control; var s_l: Label; var s_r: Label; var s_t: Label; var big_l: Label; var ban: PanelContainer; var ban_a: Label; var ban_b: Label; var _ban := 0.0
+var list_p: PanelContainer; var list_box: VBoxContainer; var ammo: Control; var dot: Control; var score_p: Control; var s_l: Label; var s_r: Label; var s_t: Label; var s_n: Array[Label] = []; var _pips: Control; var prize_p: PanelContainer; var big_l: Label; var ban: PanelContainer; var ban_a: Label; var ban_b: Label; var _ban := 0.0
 var _hit := 0.0; var bubbles := {}; var title: Control; var menu: Control; var _menu_name := ""; var _back: Callable; var list_open := true; var _ammo_pop := 0.0; var _last_ammo := 0; var hint: Label
 
 func font(w: int) -> Font:       # one readable pixel face for everything; the chunky one is only for the name on the door
@@ -73,9 +73,11 @@ func setup() -> void:
 	s_l = label("0", 36, Color.WHITE, 700); s_r = label("0", 36, Color.WHITE, 700); s_t = label("2:30", 22, INK, 600)
 	for q: Array in [["Mittens", s_l, ROSE], [null, s_t, PAPER], ["Snowcaps", s_r, SKY]]:
 		var p := panel(q[2], 16, 7); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", -7); v.alignment = BoxContainer.ALIGNMENT_CENTER; p.add_child(v); p.custom_minimum_size = Vector2(112 if q[0] else 84, 0)
-		if q[0]: var l := label(q[0], 15, Color(1, 1, 1, 0.92), 500); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
+		if q[0]: var l := label(q[0], 15, Color(1, 1, 1, 0.92), 500); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l); s_n.append(l)
 		q[1].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(q[1]); score_p.add_child(p)
 	_dock(score_p, Control.PRESET_CENTER_TOP, Vector2(0, 18)); score_p.visible = false
+	_pips = Control.new(); _pips.mouse_filter = Control.MOUSE_FILTER_IGNORE; score_p.add_child(_pips); _pips.top_level = true; _pips.draw.connect(func() -> void: # one square for every round won
+		var a := score_p.get_global_rect(); for t in 2: for i in Fight.FIRST: _pips.draw_rect(Rect2((a.position.x + 40 + i * 18) if t == 0 else (a.end.x - 54 - i * 18), a.end.y + 5, 14, 9), (ROSE if t == 0 else SKY) if G.fight.wins[t] > i else Color(1, 1, 1, 0.4)))
 	big_l = label("", 92, Color.WHITE, 700); big_l.add_theme_color_override("font_outline_color", INK); big_l.add_theme_constant_override("outline_size", 18); big_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _dock(big_l, Control.PRESET_CENTER, Vector2(0, -110)); big_l.modulate.a = 0
 	ban = panel(PAPER, 26, 24); var bv := VBoxContainer.new(); ban.add_child(bv); ban_a = label("", 44, ROSE, 700); ban_b = label("", 21, INK, 500)
 	for l: Label in [ban_a, ban_b]: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; bv.add_child(l)
@@ -137,9 +139,27 @@ func _purse(dt: float) -> void:
 	if cone_p.get_child_count() == 0: cone_p.add_child(Shelf.purse()); cone_p.offset_right = -22; cone_p.offset_left = -22
 	cone_p.offset_top = 104 if G.cfg.fps else (48 if G.split.on else 20);      # below the name of whoever has that corner
 	cone_p.offset_bottom = cone_p.offset_top
-func fight_hud(on: bool) -> void: score_p.visible = on; s_l.text = "0"; s_r.text = "0"
+func fight_hud(on: bool) -> void:
+	score_p.visible = on; if prize_p: prize_p.queue_free(); prize_p = null; for q in G.split.panes: q.hush()
+	if not on: return
+	var w := G.fight.kind == "waves"; s_n[0].text = "Mugs" if w else "Mittens"; s_n[1].text = "Wave" if w else "Snowcaps"; s_l.text = str(points(0)); s_r.text = str(points(1)); fight_marks()
+func fight_marks() -> void: _pips.visible = G.fight.kind != "waves"; _pips.queue_redraw()
+func points(t: int) -> int: return G.fight.score[t] if G.fight.kind != "waves" else ((G.fight.waves.mugs if t == 0 else G.fight.waves.n) if G.fight.waves else 0)
+## What everybody was best at. The friends keep cheering behind it, and one button starts the next one.
+func show_prizes(a: String, b: String, list: Array) -> void:
+	if prize_p: prize_p.queue_free()
+	_ban = -1.0; ban.visible = false; prize_p = panel(Color("fdf1dd"), 26, 20); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 5); prize_p.add_child(v)
+	for q: Array in [[a, 34, ROSE, 700], [b, 17, MUTE.darkened(0.15), 500]]: var l := label(q[0], q[1], q[2], q[3]); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
+	if not G.split.on: var gap := Control.new(); gap.custom_minimum_size.y = 4; v.add_child(gap)
+	if G.split.on: # everybody finds their own prize in their own part of the screen, and the buttons stay in sight
+		for r: Array in list: if r[0] is Player: G.fight.tell(r[0], "%s:  %s" % [r[1], r[2]], 38.0)
+		list = []
+	for r: Array in list:
+		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h); var c := ColorRect.new(); c.color = r[0].look.get("coat", ROSE); c.custom_minimum_size = Vector2(12, 12); c.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(c)
+		var n := label(r[0].kname, 18, INK, 600); n.custom_minimum_size.x = 96; h.add_child(n); var w := label(r[1], 18, PINE, 600); w.custom_minimum_size.x = 230; h.add_child(w); var k := label(r[2], 16, MUTE.darkened(0.12), 500); k.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; k.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(k)
+	_dock(prize_p, Control.PRESET_CENTER_TOP, Vector2(0, 108)); prize_p.modulate.a = 0.0; create_tween().tween_property(prize_p, "modulate:a", 1.0, 0.4)
 func pop_score(t: int) -> void:
-	var l := s_l if t == 0 else s_r; l.text = str(G.fight.score[t]); l.pivot_offset = l.size / 2; l.scale = Vector2.ONE * 1.6; create_tween().tween_property(l, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var l := s_l if t == 0 else s_r; l.text = str(points(t)); l.pivot_offset = l.size / 2; l.scale = Vector2.ONE * 1.6; create_tween().tween_property(l, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 func pad_mode() -> bool: return G.main.using_pad
 
 func refresh_list() -> void:
@@ -167,7 +187,10 @@ func draw_dot(dot: Control, who: Player, hit: float) -> void:
 	var on := who.charge >= 0.0
 	disc(dot, Vector2.ZERO, 1, 3.0 if on else 2.0, Color(INK, 0.35)); dot.draw_rect(Rect2(-2, -2, 4, 4) if on else Rect2(-1.5, -1.5, 3, 3), Color(1, 1, 1, 0.95 if on else 0.75))
 	if on: # sixteen little squares light up as you wind up
-		for i in 16: var a := -PI / 2 + TAU * i / 16.0; dot.draw_rect(Rect2((Vector2(cos(a), sin(a)) * 17).snapped(Vector2(2, 2)) - Vector2(2, 2), Vector2(4, 4)), Color("ffb35c") if i < who.charge * 16.0 else Color(1, 1, 1, 0.22))
+		for i in 16: var a := -PI / 2 + TAU * i / 16.0; dot.draw_rect(Rect2((Vector2(cos(a), sin(a)) * 17).snapped(Vector2(2, 2)) - Vector2(2, 2), Vector2(4, 4)), (Color("fff06a") if who.golden() else Color("ffb35c")) if i < who.charge * 16.0 else Color(1, 1, 1, 0.22))
+	if on and who.golden(): for i in 8: var a := TAU * i / 8.0; dot.draw_rect(Rect2((Vector2(cos(a), sin(a)) * 27).snapped(Vector2(2, 2)) - Vector2(2, 2), Vector2(4, 4)), Color("fff06a"))
+	if who.soon < 0.75: # a snowball on its way: blue squares close in, and when they are solid it is time to catch
+		var now: bool = who.soon < Player.CATCH[G.cfg.difficulty]; for i in 12: var a := TAU * i / 12.0; dot.draw_rect(Rect2((Vector2(cos(a), sin(a)) * (24 + 70 * who.soon)).snapped(Vector2(2, 2)) - Vector2(3, 3), Vector2(6, 6)), Color("7fd0ff") if now else Color(0.5, 0.82, 1.0, 0.45))
 	if hit > 0.0:
 		for a: float in [PI / 4, 3 * PI / 4, 5 * PI / 4, 7 * PI / 4]: for i in 3: dot.draw_rect(Rect2(Vector2(cos(a), sin(a)) * (13 + i * 5 + 10 * (1 - hit)) - Vector2(2, 2), Vector2(4, 4)), Color(ROSE, hit))
 
@@ -176,7 +199,9 @@ func draw_ammo(ammo: Control, who: Player, pop: float) -> void:
 	for i in m:
 		var c := Vector2(-44 - (m - 1 - i) * 33, -42); var u := 3.0 + (pop if i == n - 1 else 0.0)
 		disc(ammo, c + Vector2(0, 3), 4, u, Color(INK, 0.25))
-		if i < n: disc(ammo, c, 4, u, Color("b9cbee")); disc(ammo, c + Vector2(-u * 0.5, -u * 0.5), 3, u, Color.WHITE)
+		if i == n - 1 and who.special == "giant": disc(ammo, c + Vector2(0, -10), 7, u, Color("e2604f")); disc(ammo, c + Vector2(0, -10), 6, u, Color.WHITE)
+		elif i == n - 1 and who.special == "triple": for s: Vector2 in [Vector2(-8, 5), Vector2(8, 5), Vector2(0, -8)]: disc(ammo, c + s, 2, u, Color("ffd36b"))
+		elif i < n: disc(ammo, c, 4, u, Color("ff9a4d") if who.back and i == n - 1 else (Color("8fd6ff") if who.blizzard > 0.0 else Color("b9cbee"))); disc(ammo, c + Vector2(-u * 0.5, -u * 0.5), 3, u, Color("ffd9a0") if who.back and i == n - 1 else Color.WHITE)
 		else: disc(ammo, c, 4, u, Color(1, 1, 1, 0.20))
 		if i == n and who.pack_t >= 0.0: disc(ammo, c, int(clampf(who.pack_t / 0.5, 0, 1) * 4.0), u, Color("ffd9a0"))
 
@@ -226,7 +251,7 @@ func _process(dt: float) -> void:
 	hint.visible = solo and G.cfg.get("hints", true); _pin_list(solo); if G.goods: _purse(dt)
 	if solo != _toast_low: _toast_low = solo; redock(toast_p)
 	if not solo: toast_p.position.y = roundf(hud.size.y - 212.0 if G.players.size() == 2 and not G.cfg.stacked else (hud.size.y - toast_p.size.y) / 2.0)      # news for everybody sits where the views meet
-	if G.fight.state != "off": var s := ceili(G.fight.time); s_t.text = "%d:%02d" % [s / 60, s % 60]
+	if G.fight.state != "off": var s := ceili(G.fight.time); s_t.text = ("%d left" % G.fight.waves.left if G.fight.waves else "") if G.fight.kind == "waves" else ("Next!" if G.fight.last else "%d:%02d" % [s / 60, s % 60])
 	for k: Node3D in bubbles.keys():
 		var b: Dictionary = bubbles[k]; b.t -= dt; var p: PanelContainer = b.p
 		if b.t <= 0.0: p.queue_free(); bubbles.erase(k); continue
@@ -301,11 +326,18 @@ func show_pause(note := "") -> void:
 	v.add_child(button("Title screen", G.main.to_title)); v.add_child(button("Quit", G.main.quit)); _focus(b)
 
 func show_fight(back: Callable) -> void:
-	var v := _open("fight", Control.PRESET_CENTER, Vector2.ZERO, 470); var t := label("Snowball fight!", 34, ROSE, 700); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
-	var d := label(G.fight.who_plays() + "\nFirst team to %d bonks wins." % Fight.GOAL, 18, INK, 500); d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(d)
-	if G.party.together(): v.add_child(_cycle("rivals", ["All of you on one team", "Against each other"], func() -> void: d.text = G.fight.who_plays() + "\nFirst team to %d bonks wins." % Fight.GOAL))
+	var v := _open("fight", Control.PRESET_CENTER, Vector2.ZERO, 640); v.add_theme_constant_override("separation", 8); var t := label("Snowball fight!", 32, ROSE, 700); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
+	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 8); v.add_child(row); var waves: bool = Fight.KINDS[G.cfg.game] == "waves"
+	for i in Fight.GAMES.size(): # which game? The red one is chosen
+		var b := button(Fight.GAMES[i], func() -> void: G.cfg.game = i; G.main.save_cfg(); show_fight(back); _focus.call_deferred(menu.find_child("Game%d" % i, true, false)), i == G.cfg.game, 16); b.name = "Game%d" % i; b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; row.add_child(b)
+	var d := label("", 18, INK, 500); d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; d.text = G.fight.rules() + "\n" + G.fight.who_plays(); v.add_child(d)
+	var two := HBoxContainer.new(); two.add_theme_constant_override("separation", 8)
+	if not waves:
+		if G.party.together(): two.add_child(_cycle("rivals", ["All of you on one team", "Against each other"], func() -> void: d.text = G.fight.rules() + "\n" + G.fight.who_plays()))
+		two.add_child(_cycle("close", ["Keep it close:  off", "Keep it close:  on"])); v.add_child(two); for c: Control in two.get_children(): c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	else: two.free()
 	var first: Button
-	for q: Array in [["Gentle", "Slow, wobbly throws. Good with a mug in one hand."], ["Playful", "They duck, they dodge, they giggle."], ["Rascally", "Quick arms and suspiciously good aim."]]:
+	for q: Array in [["Gentle", "Slow, wobbly throws. Good with a mug in one hand."], ["Playful", "They duck, they dodge, they giggle."], ["Rascally", "Quick arms and suspiciously good aim."]] if not waves else [["Gentle", "A few at a time. Room for a chat."], ["Playful", "More of them, and quicker on their... on their snow."], ["Rascally", "So many carrots."]]:
 		var i: int = ["Gentle", "Playful", "Rascally"].find(q[0]); var b := button(q[0], func() -> void: G.cfg.difficulty = i; G.main.save_cfg(); G.main.start_fight(), i == G.cfg.difficulty); v.add_child(b); if i == G.cfg.difficulty: first = b
 		var l := label(q[1], 15, MUTE.darkened(0.12), 500); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
 	v.add_child(button("Not now", back)); _back = back; _focus(first)
@@ -340,7 +372,7 @@ func show_controls(back: Callable) -> void:
 	var v := _open("controls", Control.PRESET_CENTER, Vector2.ZERO, 660); v.add_theme_constant_override("separation", 5); v.add_child(label("Controls", 30, INK, 700))
 	var g := GridContainer.new(); g.columns = 3; g.add_theme_constant_override("h_separation", 34); g.add_theme_constant_override("v_separation", 3); v.add_child(g)
 	var k := G.pad.key; var brand: String = ["Xbox", "PlayStation", "Nintendo"][G.pad.brand]
-	for r: Array in [["", "Keyboard & mouse", "%s controller" % brand], ["Walk", "W A S D", "Left stick"], ["Run", "Shift", "Hold %s, or click left stick" % k.call("run")], ["Look", "Mouse", "Right stick"], ["Throw (hold to wind up)", "Left click", k.call("throw")], ["Pack snowballs", "Right click or R", k.call("pack")],
+	for r: Array in [["", "Keyboard & mouse", "%s controller" % brand], ["Walk", "W A S D", "Left stick"], ["Run", "Shift", "Hold %s, or click left stick" % k.call("run")], ["Look", "Mouse", "Right stick"], ["Throw (hold to wind up)", "Left click", k.call("throw")], ["Pack snowballs", "Right click or R", k.call("pack")], ["In a fight: golden throw", "Let go when the ring is gold", "The same"], ["In a fight: catch", "Right click as it reaches you", "%s as it reaches you" % k.call("pack")],
 		["Duck / hop", "Ctrl or C / Space", "%s / %s" % [k.call("crouch"), k.call("jump")]], ["Use, sit, pet, ring", "E", k.call("interact")], ["Roll a snowball / set it down", "F", k.call("roll")], ["Build a snow wall (3 balls)", "Q", k.call("wall")], ["Snow angel", "X", "D-pad down"],
 		["Show or hide the list", "Tab", "D-pad up"], ["Hide everything for a photo", "H", "D-pad right"], ["Pause", "Esc", k.call("menu")], ["Frame counter", "F3", "In settings"]]:
 		for i in 3: g.add_child(label(r[i], 18, INK if i == 0 else (MUTE.darkened(0.15) if r[0] != "" else ROSE), 600 if r[0] == "" else 500))

@@ -1,13 +1,18 @@
 class_name Fight
 extends Node
-## Mittens vs. Snowcaps, three or four a side. First to twelve bonks, or most when the timer runs out.
-## Several players are all Mittens, or are split over both teams; friends from the hollow fill the empty places, and whoever is left over cheers.
+## Mittens vs. Snowcaps, three or four a side, in one of three games: best of three short rounds, guard your snowman, or everybody
+## together against the snowmen who want the cocoa (waves.gd). Several players are all Mittens, or are split over both teams; friends from
+## the hollow fill the empty places, and whoever is left over cheers. One button plays it again.
 
-const GOAL := 12
-const TIME := 150.0
-var state := "off"               # off, count, play, end
-var score := [0, 0]; var time := TIME; var count := 0.0; var mine := 0; var streak := 0; var _end := 0.0; var _tick := 9
+const KINDS := ["bonks", "guard", "waves"]
+const GAMES := ["Best of three", "Guard the snowman", "They want our cocoa!"]
+const TIME := 60.0; const FIRST := 2      # seconds in a round, rounds to win
+const SNOW := 20; const GUARD_TIME := 75.0                  # how much snow is on a snowman you guard
+var state := "off"               # off, count, play, rest, end
+var kind := "bonks"; var wins := [0, 0]; var round_n := 0; var last := false; var _over := 0.0; var _goal := 8      # last: it is level, and the next bonk decides
+var score := [0, 0]; var time := TIME; var count := 0.0; var mine := 0; var streak := 0; var _end := 0.0; var _tick := 9; var sum := [0, 0]
 var warm_team: Array[Kid] = []; var cool_team: Array[Kid] = []; var fan: Npc; var rounds := 0; var even := false      # even: players on both sides, so friends on both sides throw equally well
+var men: Array = [null, null]; var waves: Waves; var drop := {}; var _drop := 12.0; var _said := {}; var prizes: Array = []
 
 ## Who plays with whom: [Mittens, Snowcaps], as places at the table. Against each other the pairs change every fight, so that everybody
 ## gets to play with everybody.
@@ -20,6 +25,8 @@ static func strong(n: int) -> int: return 3 if n < 3 else 4      # how many a si
 
 ## [Mittens, Snowcaps, whoever watches] for the next fight.
 func line_up() -> Array:
+	if KINDS[G.cfg.game] == "waves": # all of you, and a friend or two when you are few
+		var us: Array[Kid] = []; var none: Array[Kid] = []; us.append_array(G.players); us.append_array(G.main.npcs.slice(0, maxi(0, 3 - G.players.size()))); return [us, none, null]
 	var who := sides(G.players.size(), G.cfg.rivals, rounds); var size := strong(G.players.size()); var warm: Array[Kid] = []; var cool: Array[Kid] = []; var rest: Npc = null
 	for i: int in who[0]: warm.append(G.players[i])
 	for i: int in who[1]: cool.append(G.players[i])
@@ -30,34 +37,51 @@ func line_up() -> Array:
 	return [warm, cool, rest]
 func who_plays() -> String:
 	var a := line_up(); var say := func(t: Array) -> String: var n := t.map(func(k: Kid) -> String: return k.kname); return "%s and %s" % [", ".join(n.slice(0, -1)), n[-1]]
+	if a[1].is_empty(): return "%s guard the kettle." % say.call(a[0])
 	return "%s against %s.%s" % [say.call(a[0]), say.call(a[1]), "" if a[2] == null else " %s cheers." % a[2].kname]
+
+## Bonks that take a round: more of you throw more.
+static func goal() -> int: return 8 if strong(G.players.size()) == 3 else 12
+func rules() -> String: return ["First to %d bonks takes the round. Two rounds win." % goal(), "Knock the snow off theirs. Keep yours standing.", "They only want to get warm. They are not very polite about it."][G.cfg.game]
 
 func begin() -> void:
 	if state != "off": return
+	kind = KINDS[G.cfg.game]
 	for pl in G.players:
 		if pl.mode == "sled": pl.sled.dismount()
 		if pl.mode == "ride": G.uni.dismount()
 		if pl.mode == "roll": G.builds.set_down(pl)
 		if pl.mode in ["sit", "angel"]: pl.mode = "free"
-		pl.bonks = 0; pl.streak = 0
-	G.friends.stop()
-	state = "count"; count = 3.6; _tick = 4; score = [0, 0]; time = TIME; mine = 0; streak = 0
-	G.balls.clear()
-	for w in G.builds.walls: if w.fort: w.restore()
-	var who := line_up(); rounds += 1; warm_team = who[0]; cool_team = who[1]; fan = who[2]; even = cool_team[0] is Player; var size := warm_team.size()
-	for t in 2:
-		var list := warm_team if t == 0 else cool_team; var s := -1.0 if t == 0 else 1.0
-		for i in list.size():
-			var k := list[i]; k.set_team(t, true)
-			k.position = G.world.at(World.ARENA.x + s * (13.2 - (0.0 if i else 0.4)), World.ARENA.y + ([0.0, -4.6, 4.6] if size == 3 else [-1.7, 1.7, -5.4, 5.4])[i]); k.vel = Vector3.ZERO; k.vy = 0.0; k.grounded = true
-			k.yaw = PI / 2 * s; k.plop = 0.0; k.stun = 0.0; k.safe = 0.0
-			if k is Npc: k.enter_fight()
-	for pl in G.players: pl.cam_yaw = -PI / 2 if pl.team == 0 else PI / 2; pl.cam_pitch = -0.16; pl.ammo = 4; pl.charge = -1.0; pl.mug = 0.0; pl.pack_t = -1.0
+		pl.bonks = 0
+	G.friends.stop(); _goal = goal()
+	wins = [0, 0]; sum = [0, 0]; round_n = 0; mine = 0; prizes = []; _said = {}
+	var who := line_up(); rounds += 1; warm_team = who[0]; cool_team = who[1]; fan = who[2]; even = not cool_team.is_empty() and cool_team[0] is Player
+	for k in warm_team + cool_team: k.tally = {}
 	if fan: # somebody has to do the cheering
 		if fan.mode in ["sit", "angel"]: fan.get_up()
-		fan.seat = -1; fan.act = "post"; fan.goal = Vector3(World.ARENA.x - 17.6, 0, World.ARENA.y - 2.4); fan.act_t = TIME + 20.0; fan.stuck = 0.0
+		fan.seat = -1; fan.act = "post"; fan.goal = Vector3(World.ARENA.x - 17.6, 0, World.ARENA.y - 2.4); fan.act_t = 999.0; fan.stuck = 0.0
+	if kind == "waves": waves = Waves.new(); add_child(waves); waves.setup()
 	G.world.bell_swing = 0.7; G.sfx.play("bell", G.world.bell.position, 2.0)
-	G.ui.fight_hud(true)
+	_line(); G.ui.fight_hud(true)
+
+## Everybody to their places: the start of a round.
+func _line() -> void:
+	state = "count"; count = 3.6 if round_n == 0 else 2.9; _tick = 4; round_n += 1; last = false; _over = 0.0; time = GUARD_TIME if kind == "guard" else TIME; streak = 0
+	score = [SNOW, SNOW] if kind == "guard" else [0, 0]; G.balls.clear(); _clear_drop(); _drop = randf_range(9.0, 13.0); _clear_men()
+	for w in G.builds.walls: if w.fort: w.restore()
+	if kind == "guard": for t in 2: men[t] = G.builds.figure(World.ARENA.x + (13.4 if t else -13.4), World.ARENA.y, -PI / 2 if t == 0 else PI / 2, [0.64, 0.47, 0.34], 1 if t == 0 else 4, 0.95); var o := ring(t, 0.95); men[t].add_child(o); o.position.y = 0.07
+	for t in 2:
+		var list := warm_team if t == 0 else cool_team; var s := -1.0 if t == 0 else 1.0; var size := maxi(3, list.size())
+		for i in list.size():
+			var k := list[i]; if k.mode in ["sit", "angel"]: k.mode = "free"
+			k.set_team(t, true); k.fresh()
+			var z: float = ([0.0, -4.6, 4.6] if size == 3 else [-1.7, 1.7, -5.4, 5.4])[i]; var x := 13.2 - (0.0 if i else 0.4)
+			if kind == "guard" and absf(z) < 2.0: x = 12.0; z = z if z != 0.0 else 1.7
+			if kind == "waves": x = Waves.POT.x * -1.0 - 1.6; z = [0.0, -2.6, 2.6, -4.6][i]
+			k.position = G.world.at(World.ARENA.x + s * x, World.ARENA.y + z); k.vel = Vector3.ZERO; k.vy = 0.0; k.grounded = true
+			k.yaw = PI / 2 * s; k.plop = 0.0; k.stun = 0.0; k.safe = 0.0; k.cheer = 0.0; k.wave = 0.0
+			if k is Npc: k.enter_fight()
+	for pl in G.players: pl.cam_yaw = -PI / 2 if pl.team == 0 else PI / 2; pl.cam_pitch = -0.16; pl.ammo = 4; pl.charge = -1.0; pl.mug = 0.0; pl.pack_t = -1.0; pl.streak = 0
 
 func claim_cover(k: Kid) -> Dictionary:
 	var s := -1.0 if k.team == 0 else 1.0; var best: Dictionary = {}; var bs := -INF
@@ -78,40 +102,177 @@ func pick_foe(k: Kid) -> Kid:
 		if f.plop > 0.0 or f.safe > 0.6: continue
 		if f is Player and k is Npc:
 			var on_me := 0; for o in (warm_team if k.team == 0 else cool_team): if o is Npc and o != k and o.foe == f: on_me += 1
-			if on_me >= [1, 1, 2][G.cfg.difficulty] or time > TIME - 5.0: continue
+			if on_me >= [1, 2, 3][G.cfg.difficulty] or time > (GUARD_TIME if kind == "guard" else TIME) - 3.0: continue
 		var d := f.position.distance_to(k.position) + randf() * 5.0 + (3.0 if f.crouch else 0.0)
 		if d < bs and d < 32.0: bs = d; best = f
 	return best
 
-func on_hit(a: Kid, b: Kid) -> void:
-	if state != "play" or a == null or not a.in_fight or not b.in_fight or a.team == b.team: return
-	score[a.team] += 1
-	G.ui.pop_score(a.team)
+func on_hit(a: Kid, b: Kid, ball: Balls.Ball = null) -> void:
+	if state != "play" or b == null or not b.in_fight: return
+	if b is Player: b.streak = 0; G.sfx.ui("ouch", -4.0); if not a is Player: streak = 0
+	b.note("ow")
+	if a == null or not a.in_fight or a.team == b.team: return
+	var pts := 2 if ball and ball.back else 1
 	if fan and fan.mode == "free" and randf() < 0.5: fan.cheer = 1.2
-	if b is Player: b.streak = 0
-	if a is Player:
-		if a == G.players[0]: mine += 1
-		a.bonks += 1; a.streak += 1; streak = a.streak; G.sfx.ui("point", 0.0, 1.0 + minf(streak - 1, 4) * 0.09); G.ui.hitmark(a); G.fx.sparkle(b.chest() + Vector3.UP * 0.5, 10)
-		if streak >= 2: G.ui.toast(["Two in a row!", "Three in a row!", "On fire! ...on ice?", "Unstoppable!"][mini(streak - 2, 3)], 1.3)
-	elif b is Player: streak = 0; G.sfx.ui("ouch", -4.0)
-	else: G.sfx.ui("point" if a.team == 0 else "ouch", -12.0)
-	if score[a.team] >= GOAL: _finish()
+	credit(a, pts, b.chest() + Vector3.UP * 0.5, ball)
+	if a is Npc and not b is Player: G.sfx.ui("point" if a.team == 0 else "ouch", -12.0)
+	if kind != "bonks": return
+	score[a.team] = mini(_goal, score[a.team] + pts); G.ui.pop_score(a.team)
+	if score[a.team] >= _goal or last: _round_over(a.team)
+
+## Somebody's snowball did something worth counting.
+func credit(a: Kid, pts: int, at: Vector3, ball: Balls.Ball = null, chain := true) -> void:
+	a.note("bonk", pts); sum[a.team] += pts
+	if not a is Player: return
+	var p := a as Player; if p == G.players[0]: mine += pts
+	if p.chain <= 0.0: p.streak = 0
+	p.bonks += pts
+	if chain: p.streak = p.streak + 1 if p.blizzard <= 0.0 else 0; p.chain = 9.0
+	streak = p.streak
+	G.sfx.ui("point", 0.0, 1.0 + clampf(streak - 1, 0, 4) * 0.09); G.ui.hitmark(p); G.fx.sparkle(at, 18 if ball and ball.gold else 10)
+	var need := 8 if kind == "waves" else 3
+	if p.blizzard <= 0.0 and p.streak >= need: p.streak = 0; p.blizzard = 5.0; p.note("blizzard"); G.sfx.ui("shimmer", 0.0, 0.8); G.sfx.ui("go", -4.0, 1.2); G.pad.buzz(0.8, 0.4, 0.4, p); tell(p, "Blizzard!  Throw, throw, throw!", 2.0)
+	elif ball and ball.back and pts > 1: tell(p, "Caught it, threw it back: counts double!", 1.6)
+	elif chain and p.blizzard <= 0.0 and p.streak == need - 1: tell(p, "%s in a row!  One more makes a blizzard" % ["Two", "Seven"][int(need == 8)], 1.6)
+func tell(p: Player, t: String, d: float) -> void: G.turn(p, func() -> void: G.ui.toast(t, d))
+
+func on_catch(k: Kid, b: Balls.Ball) -> void:
+	if k is Player: tell(k, "Caught!  Throw it back: it counts double", 1.8); G.main.task("catch")
+	elif b.who is Player: tell(b.who, "%s caught it!" % k.kname, 1.4)
+	G.ink.hit(k.chest() + G.fwd(k.facing()) * 0.35, b.v.normalized(), 1 - b.team, false, "GOT IT!")
+
+## A ring in the snow says whose it is: white on white is hard to see. Gold for the uninvited.
+var _rings := {}
+func ring(t: int, r: float) -> MeshInstance3D:
+	var key := "%d %.1f" % [t, r]
+	if not _rings.has(key): var m := MK.new().torus(Vector3.ZERO, r, 0.035, Color.WHITE, 28, 6, 0.9, 0, Vector3.ZERO, Vector3(1, 0.5, 1)).cubes(0.05, G.soft(0.0), false); (m.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("tint", Color("ffc62e") if t > 1 else (G.WARM.lightened(0.25) if t == 0 else G.COOL.lightened(0.3))); _rings[key] = m.mesh; m.free()
+	var o := MeshInstance3D.new(); o.mesh = _rings[key]; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; return o
+
+## Is something of ours in the way of this ball?
+func stopped(b: Balls.Ball) -> bool:
+	if state != "play": return false
+	if kind == "waves": return waves.stopped(b)
+	if kind == "guard" and b.team >= 0:
+		var q: Builds.Pile = men[1 - b.team]; if q == null or not _hits(q, b.p, b.r): return false
+		if not b.big: _chip(1 - b.team, b)
+		return true
+	return false
+func _hits(q: Builds.Pile, at: Vector3, r: float) -> bool:
+	var y := at.y - q.position.y; return y < q.top() * q.scale.y + r and G.flat(at - q.position).length() < (0.68 if y < 1.25 * q.scale.y else 0.46) * q.scale.x + r
+func _chip(t: int, b: Balls.Ball) -> void:
+	var q: Builds.Pile = men[t]; var n := (3 if b.big else (2 if b.perfect else 1)) * (2 if b.back else 1); score[t] = maxi(0, score[t] - n)
+	q.wob = 1.0; q.scale = Vector3.ONE * lerpf(0.70, 1.0, float(score[t]) / SNOW); q.col.r = 0.57 * q.scale.x
+	G.fx.burst(b.p, -b.v.normalized(), 1.5 if n > 1 else 1.1); G.sfx.play("hit%d" % (randi() % 3), b.p, 1.0, 0.8); G.ink.hit(b.p, b.v.normalized(), b.team, n > 1); G.ui.pop_score(t)
+	if b.who: credit(b.who, n, b.p, b, false); b.who.note("chip", n)
+	if score[t] <= 0:
+		for i in 9: G.fx.burst(q.position + Vector3(randf_range(-0.6, 0.6), randf_range(0.2, 2.0), randf_range(-0.6, 0.6)), Vector3.UP, 1.6)
+		G.sfx.play("crumble", q.position, 4.0, 0.7); G.world.dyn.erase(q.col); q.queue_free(); men[t] = null; _round_over(1 - t)
+	elif last: _round_over(1 - t)
+func splashed(b: Balls.Ball) -> void:
+	if state != "play": return
+	if kind == "waves": waves.splashed(b); return
+	if kind == "guard" and men[1 - b.team] and G.flat(men[1 - b.team].position - b.p).length() < 2.4: _chip(1 - b.team, b)
+
+# ---------------------------------------------------------------- things that land in the middle
+const DROPS := {"giant": "A giant snowball!  Slow, but nobody nearby stays dry", "triple": "Three at once, four times", "cocoa": "Hot cocoa!  Quick feet, quick hands"}
+func _drops(dt: float) -> void:
+	if drop.is_empty():
+		_drop -= dt; if _drop > 0.0: return
+		var at := Vector3.ZERO; for i in 12:
+			at = G.world.at(World.ARENA.x + randf_range(-2.4, 2.4) + (-3.0 if kind == "waves" else 0.0), World.ARENA.y + randf_range(-9.0, 9.0))
+			if G.world.push_out(at + Vector3.UP * 0.2, 0.7).distance_to(at + Vector3.UP * 0.2) < 0.05: break
+		launch(DROPS.keys().pick_random(), at); return
+	drop.t += dt; var n: Node3D = drop.node; var h := maxf(0.0, 9.0 - drop.t * 3.6); var down := h <= 0.0
+	n.position = drop.p + Vector3(sin(drop.t * 2.0) * 0.25 * minf(1.0, h), h + (sin(drop.t * 3.0) * 0.06 + 0.12 if down else 0.0), 0); n.rotation.y = drop.t * 0.9; n.rotation.z = sin(drop.t * 2.3) * 0.12 * minf(1.0, h)
+	if down and not drop.down: drop.down = true; (n.get_child(1) as Node3D).visible = false; G.fx.burst(drop.p, Vector3.UP, 1.0); G.sfx.play("hit1", drop.p, -4.0, 0.8)
+	if randf() < dt * 14.0: G.fx.emit(Fx.SPARK, n.position + Fx.rnd(0.4) + Vector3.UP * 0.3, Vector3(0, 0.6, 0), 0.9, 0.12, 0.0, 0.5, 0.0, Color(1, 0.88, 0.5))
+	if h > 1.2: return
+	for k in warm_team + cool_team: if k.plop <= 0.0 and G.flat(k.position - drop.p).length() < 0.95: take(k); return
+	if drop.t > 26.0: _clear_drop(); _drop = 5.0
+func launch(what: String, at: Vector3) -> void:
+	var n := Node3D.new(); var m := MK.new(); var c := MK.new(); add_child(n); n.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; var red := Color("e2604f")
+	match what:
+		"giant": m.ball(Vector3(0, 0.34, 0), Vector3.ONE * 0.34, G.SNOW, 18); m.torus(Vector3(0, 0.34, 0), 0.33, 0.045, red, 20, 6)
+		"triple": for i in 3: var a := TAU * i / 3.0; m.ball(Vector3(cos(a) * 0.19, 0.17, sin(a) * 0.19), Vector3.ONE * 0.17, [Color("ffd36b"), Color("9cc4ff"), Color("ffb0a0")][i], 12)
+		_: m.lathe([Vector2(0.001, 0.0), Vector2(0.19, 0.0), Vector2(0.21, 0.36), Vector2(0.17, 0.36), Vector2(0.16, 0.30), Vector2(0.001, 0.30)], Transform3D(), red, 18); m.torus(Vector3(0.23, 0.19, 0), 0.09, 0.03, red, 12, 5); m.ball(Vector3(0, 0.33, 0), Vector3(0.13, 0.05, 0.13), Color("fff3e0"), 10)
+	c.lathe([Vector2(0.62, 1.25), Vector2(0.55, 1.46), Vector2(0.32, 1.62), Vector2(0.001, 1.68), Vector2(0.001, 1.60), Vector2(0.30, 1.54), Vector2(0.50, 1.40)], Transform3D(), Color("ffd36b"), 20); for i in 4: var a := TAU * i / 4.0 + 0.4; c.cyl(Vector3(cos(a) * 0.18, 0.45, sin(a) * 0.18), Vector3(cos(a) * 0.58, 1.27, sin(a) * 0.58), 0.014, 0.014, Color("f6efe2"), 5)
+	n.add_child(m.cubes(0.04, G.snow_mat, true, true)); n.add_child(c.cubes(0.04, G.snow_mat, true, true)); n.position = at + Vector3.UP * 9.0; n.reset_physics_interpolation()
+	drop = {"node": n, "what": what, "p": at, "t": 0.0, "down": false}; G.sfx.play("shimmer", at, 0.0, 1.2)
+	if not _said.has("drop"): _said.drop = true; G.ui.toast("Something is coming down in the middle!", 2.6)
+func take(k: Kid) -> void:
+	var what: String = drop.what; k.note("find"); G.fx.sparkle(drop.p + Vector3.UP * 0.4, 22); G.sfx.play("pickup", drop.p, 0.0)
+	match what:
+		"giant": k.special = "giant"; k.loads = 1; k.ammo = maxi(k.ammo, 1); k.pack_t = -1.0
+		"triple": k.special = "triple"; k.loads = 4; k.ammo = k.max_ammo(); k.pack_t = -1.0
+		_: k.warm = maxf(k.warm, 14.0); k.zest = maxf(k.zest, 8.0); k.ammo = k.max_ammo()
+	if k is Player: tell(k, DROPS[what], 2.6); G.pad.buzz(0.4, 0.2, 0.15, k)
+	elif k.team == 1: G.ui.toast("%s got the %s!" % [k.kname, {"giant": "giant snowball", "triple": "three-at-once", "cocoa": "cocoa"}[what]], 1.8)
+	_clear_drop(); _drop = randf_range(12.0, 17.0)
+func _clear_drop() -> void: if not drop.is_empty(): drop.node.queue_free(); drop = {}
+func _clear_men() -> void:
+	for t in 2: if men[t]: G.world.dyn.erase(men[t].col); men[t].queue_free(); men[t] = null
+
+# ---------------------------------------------------------------- how it ends, and how it starts again
+func _round_over(win: int) -> void:
+	if state != "play": return
+	if win >= 0: wins[win] += 1
+	if wins.max() >= FIRST or round_n >= 3: _finish(); return
+	state = "rest"; _end = 4.6; G.ui.fight_marks(); _rest(win)
+	G.sfx.ui("win" if win == 0 or even and win >= 0 else "done", -5.0, 1.15)
+	G.ui.banner(["This round goes to the Mittens", "This round goes to the Snowcaps", "Nobody's round. Everybody's cold."][win if win >= 0 else 2], "%d - %d%s" % [wins[0], wins[1], tip()], 4.4)
+func _rest(win: int) -> void:
+	for k in warm_team + cool_team:
+		k.charge = -1.0; k.crouch = false; k.face = NAN; k.plop = 0.0; k.blizzard = 0.0; k.pack_t = -1.0
+		if win == -1 or k.team == win: k.cheer = 3.6
+		else: k.giggle = 2.0
+	if fan: fan.cheer = 3.0
+## One thing worth trying next, and only what you have not done yet.
+func tip() -> String:
+	var got := func(k: String) -> bool: return G.players.any(func(p: Player) -> bool: return p.tally.has(k))
+	if not got.call("gold") and not _said.has("gold"): _said.gold = true; return "\nTry this: let go the moment the ring turns gold"
+	if not got.call("catch") and not _said.has("catch"): _said.catch = true; return "\nTry this: %s just before a snowball lands, and you catch it" % G.main.key("pack")
+	if not got.call("find") and not _said.has("find"): _said.find = true; return "\nTry this: run for what lands in the middle"
+	return ""
 
 func _finish() -> void:
-	state = "end"; _end = 7.5
-	var win := 0 if score[0] > score[1] else (1 if score[1] > score[0] else -1)
+	state = "end"; _end = 40.0; _over = 0.0; _clear_drop(); var win := -1
+	if kind == "waves": win = 0
+	else: win = 0 if wins[0] > wins[1] else (1 if wins[1] > wins[0] else -1)
+	_rest(win); prizes = awards()
 	for k in warm_team + cool_team:
-		k.charge = -1.0; k.crouch = false; k.face = NAN; k.plop = 0.0
 		if win == -1 or k.team == win: k.cheer = 6.0
 		else: k.wave = 5.0
 	if fan: fan.cheer = 6.0
-	G.sfx.ui("win" if win == 0 else "done", 0.0); G.sfx.play("yay", G.players[0].position, -2.0)
+	G.sfx.ui("win" if win == 0 or even else "done", 0.0); G.sfx.play("yay", G.players[0].position, -2.0)
 	for i in 60: G.fx.emit(Fx.SPARK, G.players[i % G.players.size()].position + Vector3(randf_range(-6, 6), randf_range(3, 6), randf_range(-6, 6)), Fx.rnd(0.6), randf_range(1.5, 3.5), randf_range(0.1, 0.24), 0.9, 0.8, 0.0, [G.WARM.lightened(0.3), Color("ffd36b"), Color("8fc4ff"), Color("9fe0b0")][i % 4])
-	G.ui.banner(["The Mittens win!", "The Snowcaps win!", "A perfect tie!"][win if win >= 0 else 2], "%d - %d   ·   %s" % [score[0], score[1], landed()] + ("" if win == 0 or even else "\nWarm hands, cold noses. Cocoa's on us."), 6.5)
-	G.days.log.fight = [score[0], score[1]]; if warm_team.size() > 3 or fan: G.days.log.mixed = true      # not the usual teams: friends' lines about it would not be true
-	else: G.days.log.erase("mixed")
-	G.main.task("fight"); G.main.stats.fights += 1; if win == 0: G.main.stats.wins += 1
+	var s := G.main.stats
+	if kind == "waves": var best := int(s.get("wave", 0)); s.wave = maxi(best, waves.n); G.days.log.waves = maxi(int(G.days.log.get("waves", 0)), waves.n); G.ui.show_prizes("Wave %d" % waves.n, "The snowmen got their cocoa. They loved it, and only melted a little." + ("" if best == 0 else ("\nYour best yet!" if waves.n > best else ("" if waves.n == best else "\nYour best is wave %d." % best))), prizes)
+	else:
+		G.ui.show_prizes(["The Mittens win!", "The Snowcaps win!", "A perfect tie!"][win if win >= 0 else 2], "%d - %d" % [wins[0], wins[1]] + ("" if win == 0 or even else "   ·   Warm hands, cold noses"), prizes); G.days.log.fight = [wins[0], wins[1]]
+		if warm_team.size() > 3 or fan: G.days.log.mixed = true      # not the usual teams: friends' lines about it would not be true
+		else: G.days.log.erase("mixed")
+	G.ui.fight_marks(); G.main.task("fight"); s.fights += 1; if win == 0 and kind != "waves": s.wins += 1
 	G.main.save_game()
+
+## Everybody is best at something. All of it counted, none of it made up: whoever stands out most in a thing gets it, players first.
+const PRIZES := {"catch": ["Softest hands", "%d caught", "%d caught", 2.6], "gold": ["Golden arm", "%d perfect throw", "%d perfect throws", 1.5], "chip": ["Snowman trouble", "%d off the snowman", "%d off the snowman", 1.0], "bonk": ["Busiest mittens", "%d bonk", "%d bonks", 1.0], "find": ["First to the middle", "%d find", "%d finds", 1.9], "blizzard": ["A one-person blizzard", "%d time", "%d times", 2.4], "save": ["Keeper of the mugs", "%d mug saved", "%d mugs saved", 2.8], "dodge": ["Hard to hit", "%d just missed", "%d just missed", 0.7], "ow": ["Best snowball magnet", "bonked %d time", "bonked %d times", 0.6], "thrown": ["Never out of snow", "%d thrown", "%d thrown", 0.4]}
+func awards() -> Array:
+	var all: Array[Kid] = []; for k in warm_team + cool_team: if k is Player: all.append(k)
+	var you := all.size(); var rest: Array[Kid] = []; for k in warm_team + cool_team: if k is Npc: rest.append(k)
+	rest.sort_custom(func(a: Kid, b: Kid) -> bool: return int(a.tally.get("bonk", 0)) > int(b.tally.get("bonk", 0))); all.append_array(rest)
+	var out := []; var gone := {}; var mean := {}
+	for t: String in PRIZES: var n := 0.0; for k in all: n += int(k.tally.get(t, 0)); mean[t] = n / maxi(1, all.size())
+	for i in mini(all.size(), maxi(3, you)):
+		var k := all[i]; var best := ""; var bs := 0.0
+		for t: String in PRIZES:
+			var n := int(k.tally.get(t, 0)); if n <= 0 or gone.has(t): continue
+			var v: float = n / (mean[t] + 0.6) * PRIZES[t][3]; if v > bs: bs = v; best = t
+		if best == "": out.append([k, "Good company", "always"]); continue
+		gone[best] = true; var n := int(k.tally[best]); out.append([k, PRIZES[best][0], (PRIZES[best][1] if n == 1 else PRIZES[best][2]) % n])
+	return out
+
+func ready() -> bool: return state == "end" and _over > 1.2      # not with the last throw still in your fingers
+func again() -> void: if state == "end": leave(); begin()
 
 ## "you landed 5", or everybody's by name.
 func landed() -> String: return "you landed %d" % mine if G.players.size() < 2 else "   ".join(G.players.map(func(p: Player) -> String: return "%s %d" % [p.kname, p.bonks]))
@@ -119,24 +280,47 @@ func landed() -> String: return "you landed %d" % mine if G.players.size() < 2 e
 ## A player goes home in the middle of it. The rest play on.
 func without(p: Player) -> void:
 	if state == "off": return
-	warm_team.erase(p); cool_team.erase(p); p.set_team(p.team, false)
+	warm_team.erase(p); cool_team.erase(p); p.set_team(p.team, false); p.fresh()
 func leave() -> void:
 	if state == "off": return
 	state = "off"; G.ui.fight_hud(false); if fan: fan.act_t = 1.0; fan = null
+	_clear_drop(); _clear_men(); if waves: waves.queue_free(); waves = null
 	for k in warm_team + cool_team:
-		k.set_team(k.team, false); k.crouch = false
+		k.set_team(k.team, false); k.crouch = false; k.fresh()
 		if k is Npc: k.leave_fight()
 
 func step(dt: float) -> void:
+	for p in G.players: p.chain = maxf(0.0, p.chain - dt)
 	match state:
 		"count":
 			count -= dt; var c := ceili(count - 0.6)
 			if c < _tick and c > 0: _tick = c; G.ui.big(str(c)); G.sfx.ui("count", 0.0, 1.0)
-			if count <= 0.6 and _tick > 0: _tick = 0; G.ui.big("Snowballs!"); G.sfx.ui("go"); state = "play"; for k: Kid in [warm_team.back(), cool_team.back() if cool_team[0] is Player else cool_team[0]]: k.act_out("point")      # "there they are!"
+			if count <= 0.6 and _tick > 0:
+				_tick = 0; G.ui.big("Snowballs!"); G.sfx.ui("go"); state = "play"; var who := [warm_team.back()] if not warm_team.is_empty() else []; if not cool_team.is_empty(): who.append(cool_team.back() if cool_team[0] is Player else cool_team[0])
+				for k: Kid in who: k.act_out("point")      # "there they are!"
 		"play":
-			time -= dt
-			if time <= 0.0: time = 0.0; _finish()
 			for p in G.players: if p.in_fight and G.flat(p.position - Vector3(World.ARENA.x, 0, World.ARENA.y)).length() > 30.0: G.be(p); G.ui.toast("The fight is back the other way!", 0.5); G.home()
-		"end":
+			_drops(dt)
+			if kind != "waves": _clock(dt); return
+			waves.step(dt); if waves.lost: _finish()
+		"rest":
 			_end -= dt
+			if _end <= 0.0: _line(); G.ui.fight_hud(true)
+		"end":
+			_end -= dt; _over += dt
 			if _end <= 0.0: leave()
+func _clock(dt: float) -> void:
+	time = maxf(0.0, time - dt); var before := time + dt
+	for s: float in [3.0, 2.0, 1.0]: if not last and before > s and time <= s: G.sfx.ui("count", -6.0, 1.3)
+	if time > 0.0: return
+	if score[0] != score[1] and not last: _round_over(0 if score[0] > score[1] else 1)
+	elif not last: last = true; G.ui.big("Next one wins!"); G.sfx.ui("go", -3.0, 0.9)
+	else: _over += dt; if _over > 25.0: _round_over(-1)
+## The side that is behind, if it is behind by enough to matter. Its friends try a little harder.
+func behind() -> int:
+	if not G.cfg.close or kind == "waves": return -1
+	var d: int = score[0] - score[1]; var need := 2 if kind == "bonks" else 3; return 1 if d >= need else (0 if d <= -need else -1)
+## Where a friend throws in "Guard the snowman": as often at the snowman as at whoever stands in front of it.
+func mark(k: Kid) -> Vector3:
+	var h := behind(); if kind != "guard" or men[1 - k.team] == null or randf() > (0.6 if h < 0 else (0.9 if h == k.team else 0.25)): return Vector3.INF
+	return men[1 - k.team].position + Vector3.UP * 1.45

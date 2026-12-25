@@ -33,7 +33,7 @@ func level() -> int: return clampi(int(G.cfg.ink), 0, 2)
 func bold() -> bool: return level() > 0 and fight > 0.35
 
 ## A snowball landed on someone.
-func hit(p: Vector3, dir: Vector3, team: int, big: bool) -> void:
+func hit(p: Vector3, dir: Vector3, team: int, big: bool, word := "") -> void:
 	if not bold() or G.eye_far(p) > 30.0: return
 	var eye: Camera3D = G.eyes()[0]
 	for c in G.eyes(): if c.global_position.distance_to(p) < eye.global_position.distance_to(p): eye = c
@@ -41,7 +41,7 @@ func hit(p: Vector3, dir: Vector3, team: int, big: bool) -> void:
 	var s: Dictionary = stars[_next % stars.size()]; s.t = 0.0; s.n.position = p - dir * 0.12 + (eye.global_position - p).normalized() * 0.3; s.n.scale = Vector3.ONE * (1.35 if big else 1.0) * near; s.m.set_shader_parameter("seed", randf()); s.m.set_shader_parameter("tone", tone); s.n.visible = true
 	if far > 2.2:
 		var w: Dictionary = words[_next % words.size()]; var i := randi() % WORDS.size(); if i == _said: i = (i + 1) % WORDS.size()
-		_said = i; w.t = 0.0; w.p = p + Vector3.UP * 0.55 + eye.global_basis.x * randf_range(0.25, 0.5) * (1 if randf() < 0.5 else -1); w.k = near * randf_range(0.9, 1.1); w.n.text = WORDS[i]; w.n.modulate = Color("ff9a86") if team == 0 else Color("9cc4ff"); w.n.visible = true
+		_said = i; w.t = 0.0; w.p = p + Vector3.UP * 0.55 + eye.global_basis.x * randf_range(0.25, 0.5) * (1 if randf() < 0.5 else -1); w.k = near * randf_range(0.9, 1.1); w.n.text = WORDS[i] if word == "" else word; w.n.modulate = Color("ff9a86") if team == 0 else Color("9cc4ff"); w.n.visible = true
 	_next += 1
 
 func _physics_process(_dt: float) -> void: # speed lines ride along with the snowballs

@@ -36,6 +36,11 @@ var zest := 0.0; var spring := 0.0; var steam := 0.0; var petals := 0.0      # w
 var wave := 0.0
 var cheer := 0.0
 var in_fight := false
+var catch_t := 0.0; var _reach := 0.0          # mittens out: how long a snowball can still be caught, and until you can try again
+var back := false; var special := ""; var loads := 0; var blizzard := 0.0      # a caught ball counts double; "giant" or "triple"; and a while of snow without end
+var tally := {}                                # what you did in this match, for the prizes
+func note(k: String, n := 1) -> void: tally[k] = int(tally.get(k, 0)) + n
+func fresh() -> void: catch_t = 0.0; _reach = 0.0; back = false; special = ""; loads = 0; blizzard = 0.0
 var skating := false
 var peeking := false             # leaning out from behind something
 # rig
@@ -225,10 +230,15 @@ func start_pack() -> bool:
 	G.trails.dab(position + G.fwd(yaw) * 0.45, 0.16, 0.5)
 	return true
 
-func throw_at(v: Vector3) -> void:
+func throw_at(v: Vector3, gold := false) -> void:
 	if ammo <= 0: return
+	if in_fight: note("thrown")
 	ammo -= 1; charge = -1.0; _throw = 0.0; _shot = null; _shot_k = 0.0; mug = 0.0
-	G.balls.spawn(self, hand(), v)
+	var b := G.balls.spawn(self, hand(), v); b.perfect = gold; b.gold = b.gold or gold; b.back = back; if back: back = false; G.balls.dye(b, Color("ffa94d"))
+	if special == "giant": special = ""; G.balls.grow(b)
+	elif special == "triple":
+		for s: float in [-0.13, 0.13]: var c := G.balls.spawn(self, hand(), v.rotated(Vector3.UP, s)); c.perfect = gold; c.gold = c.gold or gold
+		loads -= 1; if loads <= 0: special = ""
 	G.sfx.play("throw", hand(), -3.0, randf_range(0.9, 1.15))
 
 func bonk(dir: Vector3, big := false) -> void:
@@ -240,6 +250,17 @@ func bonk(dir: Vector3, big := false) -> void:
 	if in_fight: _blow = 0.07
 	if in_fight and self is Npc: plop = 1.15
 	else: stun = 0.4; act_out("hit")
+
+## Mittens out! Too early is as bad as too late.
+func reach_out(window: float) -> void:
+	if _reach > 0.0 or not can_act(): return
+	catch_t = window; _reach = window + 0.36; pack_t = -1.0; charge = -1.0; act_out("catch"); G.sfx.play("throw", position, -12.0, 1.5)
+## Which way you are ready to catch.
+func facing() -> float: return yaw
+func catches(b: Balls.Ball) -> bool: return catch_t > 0.0 and in_fight and not b.big and G.fwd(facing()).dot(-G.flat(b.v).normalized()) > 0.1
+func caught(_b: Balls.Ball) -> void:
+	catch_t = 0.0; _reach = 0.12; ammo = mini(ammo + 1, max_ammo()); note("catch"); _sqv += 3.0
+	G.sfx.play("pack", position, 1.0, 1.35); G.sfx.play("hit2", position, -8.0, 1.5); G.fx.sparkle(chest() + G.fwd(facing()) * 0.3, 12)
 
 func hop() -> void:
 	if grounded and mode == "free" and stun <= 0.0 and plop <= 0.0: vy = 4.7 if spring <= 0.0 else 6.4; grounded = false; _sqv += 3.0
@@ -257,6 +278,10 @@ func step(dt: float) -> void:
 	stun = maxf(0.0, stun - dt); safe = maxf(0.0, safe - dt); wave = maxf(0.0, wave - dt); cheer = maxf(0.0, cheer - dt); giggle = maxf(0.0, giggle - dt); warm = maxf(0.0, warm - dt)
 	if plop > 0.0: plop = maxf(0.0, plop - dt); if plop == 0.0: _sqv += 5.0
 	if mug > 0.0: mug = maxf(0.0, mug - dt)
+	catch_t = maxf(0.0, catch_t - dt); _reach = maxf(0.0, _reach - dt)
+	if blizzard > 0.0:
+		blizzard = maxf(0.0, blizzard - dt); ammo = max_ammo(); pack_t = -1.0
+		if randf() < dt * 40.0: var a := _t * 7.0 + randf() * 1.4; G.fx.emit(Fx.POWDER, position + Vector3(sin(a) * 0.75, randf_range(0.1, 1.5), cos(a) * 0.75), Vector3(cos(a), 0.35, -sin(a)) * 3.0, 0.55, 0.13, 0.0, 1.2, 0.2, Color(0.86, 0.94, 1.0, 0.75))
 	if pack_t >= 0.0:
 		pack_t += dt * (1.7 if warm > 0.0 else 1.0)
 		if pack_t > 0.5:
@@ -283,6 +308,8 @@ func _walk(dt: float) -> void:
 	if mode == "roll": top = minf(top, WALK) * 0.82
 	if warm > 0.0: top *= 1.07
 	if zest > 0.0: top *= 1.22
+	if blizzard > 0.0: top *= 1.14
+	if _reach > 0.35: top *= 0.6
 	if ice: top *= 1.35
 	if stun > 0.0 or plop > 0.0: top = 0.0
 	var n := G.world.normal(position.x, position.z)

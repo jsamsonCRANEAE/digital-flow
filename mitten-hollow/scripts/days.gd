@@ -25,7 +25,7 @@ const SAY := {
 const POOL := [
 	["cocoa", "cocoa", "Sip cocoa by the fire", 1, "calm"], ["company", "company", "Sit by the fire with a friend", 1, "calm"], ["angel", "angel", "Make a snow angel", 1, "calm"], ["stars", "stars", "Lie in the snow under the stars", 1, "calm"],
 	["snowman", "snowman", "Build a snowman", 1, "make"], ["bigball", "bigball", "Roll the biggest snowball you can", 1, "make"], ["fort", "wall", "Build a fort out of snow walls", 3, "make"], ["family", "angel", "Make a family of snow angels", 3, "make"],
-	["fight", "fight", "Play a snowball fight", 1, "play"], ["bonk", "bonk", "Bonk three different friends", 3, "play"], ["ding", "ding", "Ring the bell with a snowball", 1, "play"], ["bigpine", "bigpine", "Hit the big pine with a snowball", 1, "play"], ["hiss", "hiss", "Make the campfire go psssh", 1, "play"], ["trees", "trees", "Shake snow off pines with snowballs", 5, "play"],
+	["fight", "fight", "Play a snowball fight", 1, "play"], ["bonk", "bonk", "Bonk three different friends", 3, "play"], ["catch", "catch", "Catch a snowball in a fight", 1, "play"], ["mugs", "mugs", "Keep the cocoa safe for three waves", 1, "play"], ["ding", "ding", "Ring the bell with a snowball", 1, "play"], ["bigpine", "bigpine", "Hit the big pine with a snowball", 1, "play"], ["hiss", "hiss", "Make the campfire go psssh", 1, "play"], ["trees", "trees", "Shake snow off pines with snowballs", 5, "play"],
 	["sled", "sled", "Sled down Big Hill", 1, "roam"], ["skate", "skate", "Skate a while on the pond", 1, "roam"], ["glide", "skate", "Skate a long, long way", 4, "roam"], ["view", "view", "See the view from the top of Big Hill", 1, "roam"], ["bench", "bench", "Find the quiet bench past the pines", 1, "roam"],
 	["hello", "hello", "Say hello to all five friends", 5, "friends"], ["fetch", "fetch", "Throw snowballs for Biscuit", 3, "friends"], ["dog", "dog", "Pet Biscuit", 1, "friends"], ["cat", "cat", "Let the cat come to you", 1, "friends"], ["uni", "uni", "Pet the unicorn", 1, "friends"],
 	["lane", "lane", "Look at the lights on Lantern Lane", 1, "calm"], ["ride", "ride", "Go for a ride on the unicorn", 1, "roam"],
@@ -137,6 +137,7 @@ func story() -> Array:
 	elif did.has("uni"): o.append("%s blew warm air into my mittens." % Friends._cap(G.uni.called()))
 	if log.has("posy"): o.append("Gave %s a flower." % log.posy)
 	if log.has("wish"): o.append("Let a lantern go, with a wish on it. Not telling.")
+	if log.has("waves"): o.append("%s the cocoa from the snowmen for %d wave%s. In the end they got it. They said thank you." % ["We guarded" if us else "Guarded", int(log.waves), "" if int(log.waves) == 1 else "s"])
 	if log.has("fight"): var f: Array = log.fight; o.append("%s, %d to %d." % ["The Mittens won the snowball fight" if f[0] > f[1] else ("The Snowcaps won the snowball fight" if f[1] > f[0] else "The snowball fight was a tie"), maxi(f[0], f[1]), mini(f[0], f[1])])
 	if log.has("by"): var w := _most(log.by); o.append("Bonked %s %s." % [w, _times(log.by[w])])
 	if log.has("near"): var w := _most(log.near); if log.near[w] > 25.0: o.append("Spent the most time with %s." % w)

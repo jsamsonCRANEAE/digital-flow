@@ -153,6 +153,20 @@ func night() -> void:
 	var whole := piles.filter(func(q: Pile) -> bool: return q.done); var keep := whole.slice(maxi(0, whole.size() - 12))
 	for q: Pile in piles.duplicate(): if not q in keep: G.world.dyn.erase(q.col); piles.erase(q); q.queue_free()
 
+## A finished snowman that belongs to a game: not one of yours, so it is never saved. The parts are modelled once and copied after that.
+var _casts := {}
+func figure(x: float, z: float, yaw: float, radii: Array, style: int, wall := 0.0) -> Pile:
+	var key := "%s %d" % [radii, style]
+	if not _casts.has(key):
+		var t := Pile.new(); add_child(t); t.col = {}
+		for i in 3: var n := _new_ball(radii[i]); t.add_child(n); n.position = Vector3(0, radii[i] * 0.86 if i == 0 else t.top() + radii[i] * 0.72, 0); t.radii.append(radii[i]); t.parts.append(n)
+		_finish(t, 0.0, style, true); _casts[key] = t.parts.map(func(n: Node3D) -> Node3D: return n.duplicate()); t.queue_free()
+	var q := Pile.new(); q.position = G.world.at(x, z); q.rotation.y = yaw; add_child(q); q.done = true
+	for i in 3: var n: Node3D = _casts[key][i].duplicate(); q.add_child(n); q.radii.append(radii[i]); q.parts.append(n)
+	if wall > 0.0: q.col = G.world.dyn_circle(x, z, radii[0] * 0.9, wall, "snowman", q)
+	return q
+func _exit_tree() -> void: for k: String in _casts: for n: Node3D in _casts[k]: n.free()
+
 func dump() -> Array:
 	var o := []
 	for q in piles: if q.done: o.append([q.position.x, q.position.z, q.rotation.y, q.radii[0], q.radii[1], q.radii[2]])

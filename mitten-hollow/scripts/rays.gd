@@ -71,6 +71,8 @@ func _process(dt: float) -> void:
 	for p in G.builds.piles if G.builds else []:
 		if n >= room: break
 		if G.far(p.position) < 14.0: S.append([p.position + Vector3(0, p.radii[0] * 0.86, 0), p.radii[0], G.SNOW]); n += 1
+	if G.fight.waves: for h in G.fight.waves.all: if n < room: S.append([h.middle(), h.q.radii[0] * 1.1, G.SNOW]); n += 1
+	for t in 2: if G.fight.men[t] and n < room: S.append([G.fight.men[t].position + Vector3(0, 0.55, 0), 0.6, G.SNOW]); n += 1
 	for i in 28:
 		if i < S.size(): var c: Color = (S[i][2] as Color).srgb_to_linear(); _dyn_im.set_pixel(i, 0, Color(S[i][0].x, S[i][0].y, S[i][0].z, S[i][1])); _dyn_im.set_pixel(i, 1, c)
 		else: _dyn_im.set_pixel(i, 0, Color(0, 0, 0, 0))

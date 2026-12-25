@@ -5,7 +5,7 @@ extends Kid
 enum {LOST = -3, ANY, KEYS}       # `dev`: a controller's number, or one of these. ANY = you play alone and everything in reach is yours; LOST = a controller fell asleep
 var dev := ANY; var brand := 0; var title := ""; var guid := ""; var seat := 0      # which place at the table, 0 to 3
 var peg := 0; var nap := 0.0      # whose clothes these are: 0 lives here, 1 to 3 are guests. And how long a controller that went quiet may still come back
-var outfit := [0, 0, 0, 0]; var bonks := 0; var streak := 0; var cool := 0.0
+var outfit := [0, 0, 0, 0]; var bonks := 0; var streak := 0; var chain := 0.0; var cool := 0.0
 ## The name of one of your own buttons. Alone that is the plain action; together everyone has a set, "throw@2".
 func act(a: String) -> String: return a if dev == ANY else a + "@" + str(seat)
 ## One tap, one action: physics and frame code both read these keys, so whoever acts first claims it.
@@ -22,14 +22,15 @@ var cam_yaw := 0.6; var cam_pitch := -0.16; var cam: Camera3D
 var dist := 4.2; var shake := 0.0; var sled: Sled; var dots: MultiMeshInstance3D; var land: MeshInstance3D
 var kit := {"breath": "", "ball": "", "carry": ""}      # sweets, snow and things on a string: see goods.gd
 var roll: Dictionary = {}; var cozy := 0.0; var idle := 0.0; var skated := 0.0
-var _focus := Vector3.ZERO; var _fov := 58.0; var _hold := 0.0; var _want_throw := false; var _side := 0.5; var _swing := 0.0; var _swing_to := 0.0
+var full := -1.0; var soon := INF       # how long the wind-up has been complete, and when the next snowball reaches you
+var _aim_mat: StandardMaterial3D; var _focus := Vector3.ZERO; var _fov := 58.0; var _hold := 0.0; var _want_throw := false; var _side := 0.5; var _swing := 0.0; var _swing_to := 0.0
 
 func _ready() -> void:
 	cam = Camera3D.new(); cam.fov = 58; cam.near = 0.08; cam.far = 420; get_parent().add_child.call_deferred(cam)
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D
 	var sm := BoxMesh.new(); sm.size = Vector3.ONE * 0.055; mm.mesh = sm; mm.instance_count = 26
 	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color(1.0, 0.62, 0.35, 0.85); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.disable_fog = true
-	dots = MultiMeshInstance3D.new(); dots.multimesh = mm; dots.material_override = m; dots.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; dots.top_level = true; dots.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; dots.visible = false; add_child(dots)
+	_aim_mat = m; dots = MultiMeshInstance3D.new(); dots.multimesh = mm; dots.material_override = m; dots.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; dots.top_level = true; dots.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; dots.visible = false; add_child(dots)
 	var t := Vox.new().sample(MK.new().torus(Vector3.ZERO, 0.24, 0.02, Color.WHITE, 24, 5), 0.05).mesh(0.05)
 	land = MeshInstance3D.new(); land.mesh = t; land.material_override = m; land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; land.top_level = true; land.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; land.visible = false; add_child(land); sit_down(seat)
 
@@ -72,7 +73,9 @@ func control(dt: float) -> void:
 	if can_act() and mode == "free" and grounded and not in_fight and not (G.friends.asking and G.friends.talker == self) and tap("roll"): G.builds.start_roll(self)
 	if hit("wall") and can_act() and mode == "free" and grounded: G.builds.place_wall(self)
 	if hit("angel") and not in_fight: lie_down()
-	if on("pack"): start_pack()
+	soon = G.balls.coming(self) if in_fight and G.fight.state == "play" else INF
+	if hit("pack") and soon < 0.75 and _reach <= 0.0: reach_out(CATCH[G.cfg.difficulty])
+	elif on("pack") and _reach <= 0.0: start_pack()
 	# hold to wind up, let go to throw. An empty mitten scoops one up first, so a click always does something.
 	if hit("throw") and not (in_fight and G.fight.state == "count"):
 		_want_throw = true
@@ -85,21 +88,31 @@ func control(dt: float) -> void:
 		if ammo <= 0: start_pack()
 		elif on("throw"):
 			mug = 0.0
-			charge = minf(1.0, maxf(charge, 0.0) + dt / (0.55 if warm > 0.0 else 0.75))
+			charge = minf(1.0, maxf(charge, 0.0) + dt / (0.34 if blizzard > 0.0 else (0.55 if warm > 0.0 else 0.75)))
 	if not can_act(): charge = -1.0
+	if charge < 1.0: full = -1.0
+	elif full < 0.0: full = 0.0; G.sfx.ui("hover", -9.0, 1.9); G.pad.buzz(0.12, 0.0, 0.04)
+	else: full += dt
 	if charge >= 0.0: face = cam_yaw
+
+## The golden moment: just as your arm is all the way back. Let go then, and the ball flies faster than anybody can duck.
+const GOLD := [0.36, 0.28, 0.22]; const CATCH := [0.44, 0.35, 0.28]
+func golden() -> bool: return full >= 0.0 and full < GOLD[G.cfg.difficulty] and charge >= 1.0
+func facing() -> float: return cam_yaw
+func caught(b: Balls.Ball) -> void: super.caught(b); back = true; G.pad.buzz(0.7, 0.5, 0.16, self)
 
 func aim_vel(c: float) -> Vector3:
 	var pitch := clampf(cam_pitch + 0.13, -1.0, 1.1)
 	var d := Basis(Vector3.UP, cam_yaw) * Vector3(0, sin(pitch), -cos(pitch))
-	return d * lerpf(9.5, 21.0, c)
+	return d * lerpf(9.5, 21.0, c) * (1.22 if golden() else 1.0)
 
 func _release() -> void:
-	yaw = cam_yaw
+	yaw = cam_yaw; var gold := golden()
 	var v := aim_vel(charge)
 	if G.cfg.aim_help: v = _assist(v)
 	shake = 0.05 + charge * 0.06; G.pad.buzz(0.25 + charge * 0.4, 0.0, 0.08)
-	throw_at(v)
+	throw_at(v, gold)
+	if gold: note("gold"); G.sfx.ui("point", -7.0, 1.7); G.pad.buzz(0.5, 0.2, 0.09)
 
 ## If the throw would nearly brush a friend, bend it just enough to land. Kind, not magic.
 func _assist(v: Vector3) -> Vector3:
@@ -131,7 +144,7 @@ func after(dt: float) -> void:
 	if mode == "sit": cozy += dt
 	# dotted arc
 	var show := charge >= 0.0
-	dots.visible = show; land.visible = show
+	dots.visible = show; land.visible = show; _aim_mat.albedo_color = Color(1.0, 0.86, 0.25, 1.0) if golden() else Color(1.0, 0.62, 0.35, 0.85)
 	if show:
 		var p := hand() + shown() - position; var v := aim_vel(charge); var hit := false
 		for i in 26:

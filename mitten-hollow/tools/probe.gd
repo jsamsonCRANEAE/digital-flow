@@ -54,6 +54,7 @@ func s_wardrobe() -> void: G.ui.show_wardrobe(); await wait(2.5)
 func play() -> void: G.fight.leave(); G.main.photo = false; G.main._guide = 0; G.main.start_play(); G.main._guide = 0
 ## A brand-new game, whatever the test before this one left behind.
 func fresh() -> void:
+	Engine.time_scale = 1.0
 	var d := G.days; d.restore({"n": 1, "sow": 7, "today": [], "got": {}, "good": false, "log": {}, "book": [], "left": {}, "gifts": [], "gift": "", "gift_at": Vector2.INF, "found": false, "finds": [], "told": false, "tod": Days.MORNING, "hurry": -1.0})
 	G.cat.restore({}); G.cat.met = true; G.friends.reset(); for x: Npc in G.main.npcs: x.rascal = 0.0; x._hailed = false; x.stun = 0.0; x.plop = 0.0; x.get_up()
 	d.place(true); G.world.air = d.sky(); G.main.done = {}; G.main.bot = true; G.main.drive = false; G.cfg.time = 0
@@ -327,18 +328,64 @@ func t_fight0() -> void: await _fight(0)
 func t_fight1() -> void: await _fight(1)
 func t_fight2() -> void: await _fight(2)
 func _fight(lv: int) -> void:
-	G.cfg.difficulty = lv; play(); G.fight.begin(); var p := G.player; var throws := [0]; var cd := [0.0]; ok(G.fight.state == "count", "countdown starts")
-	var len := 0.0; var far := 0.0
-	while G.fight.state in ["count", "play"] and len < 170.0:
-		await get_tree().physics_frame; len += 1 / 60.0; cd[0] -= 1 / 60.0
-		if G.fight.state != "play": continue
-		if p.can_act() and p.pack_t < 0.0: # a so-so human: pops up, throws every couple of seconds, misses a bit
-			if p.ammo == 0: p.start_pack()
-			elif cd[0] <= 0.0: var f: Kid = G.fight.pick_foe(p); if f: cd[0] = randf_range(1.6, 2.8); p.yaw = G.yaw_of(f.position - p.position); var v := Balls.solve(p.hand(), f.chest() + Vector3(randfn(0, 0.5), randfn(0, 0.25), randfn(0, 0.5)), 18.0); if v != Vector3.ZERO: p.throw_at(p._assist(v)); throws[0] += 1
-		for n in G.main.npcs: far = maxf(far, Vector2(n.position.x - 36, n.position.z).length())
-	print("    level %d: %d-%d in %.0fs, player landed %d/%d, farthest rival drift %.1f m" % [lv, G.fight.score[0], G.fight.score[1], len, G.fight.mine, throws[0], far])
-	ok(G.fight.state == "end", "fight reaches an ending"); ok(G.fight.score[0] + G.fight.score[1] >= 5, "snow was thrown"); ok(far < 26.0, "nobody wanders off"); ok(G.main.is_done("fight"), "fight counts")
-	await sim(8.5); ok(G.fight.state == "off" and not p.in_fight, "everyone goes back to playing")
+	G.cfg.difficulty = lv; G.cfg.game = 0; play(); var r := await _match(); print("    level %d: rounds %s, bonks %s in %.0f s; you: %d landed of %d thrown; farthest drift %.1f m" % [lv, r.wins, r.sum, r.t, G.fight.mine, int(G.player.tally.get("thrown", 0)), r.far])
+	ok(G.fight.state == "end", "a match reaches an ending"); ok(r.wins.max() == Fight.FIRST or G.fight.round_n == 3, "two rounds win it, or the third settles it %s" % [r.wins]); ok(r.sum[0] + r.sum[1] >= 8, "snow was thrown"); ok(r.far < 26.0, "nobody wanders off"); ok(G.main.is_done("fight"), "fight counts"); ok(r.t < 240.0, "and it is short enough to want another (%.0f s)" % r.t)
+	ok(G.fight.prizes.size() == 3 and G.fight.prizes[0][0] == G.player, "three prizes, yours first: %s" % [G.fight.prizes.map(func(q: Array) -> String: return "%s, %s (%s)" % [q[0].kname, q[1], q[2]])])
+	var old := G.fight.rounds; G.fight.again(); ok(G.fight.state == "count" and G.fight.rounds == old + 1 and G.fight.wins == [0, 0] and G.player.tally.is_empty(), "again! one call, and everything starts from nothing"); G.fight.leave(); await sim(0.3); ok(G.fight.state == "off" and not G.player.in_fight, "everyone goes back to playing")
+
+## A whole match, with a so-so human at every controller: pops up, throws every couple of seconds, misses a bit, sometimes gets the golden
+## moment, sometimes catches one, sometimes runs for what lands in the middle. Skill 0 to 1.
+func _match(skill := 0.5, limit := 420.0) -> Dictionary:
+	var f := G.fight; f.begin(); var t := 0.0; var far := 0.0; var cd := {}; var tried := {}; var lead := 0; var flips := 0; var margins: Array[int] = []; var was := "count"; var lens: Array[float] = []; var t0 := 0.0
+	for p in G.players: cd[p] = randf()
+	while f.state in ["count", "play", "rest"] and t < limit:
+		await get_tree().physics_frame; t += 1 / 60.0
+		if f.state != was:
+			if was == "play" and f.kind != "waves": margins.append(absi(f.score[0] - f.score[1])); lens.append(t - t0)
+			if f.state == "play": t0 = t; lead = 0
+			was = f.state
+		if f.waves and f.waves.n != lead: lead = f.waves.n; if args.has("--tell"): print("      %.0f s: wave %d, %d mugs, %s" % [t, f.waves.n, f.waves.mugs, G.players.map(func(q: Player) -> int: return q.bonks)])
+		if f.state != "play":
+			for p in G.players: p.wish = Vector3.ZERO
+			continue
+		var now := signi(f.score[0] - f.score[1]) if f.kind != "waves" else 0; if now != 0 and now != lead: flips += 1 if lead != 0 else 0; lead = now
+		for n in G.main.npcs: if n.in_fight: far = maxf(far, Vector2(n.position.x - World.ARENA.x, n.position.z).length())
+		for p in G.players: _human(p, cd, tried, skill)
+	if f.kind != "waves" and was == "play": margins.append(absi(f.score[0] - f.score[1])); lens.append(t - t0)
+	return {"wins": f.wins.duplicate(), "sum": f.sum.duplicate(), "t": t, "far": far, "flips": flips, "margins": margins, "lens": lens}
+func _human(p: Player, cd: Dictionary, tried: Dictionary, skill: float) -> void:
+	cd[p] -= 1 / 60.0; p.wish = Vector3.ZERO; p.run = false; p.face = NAN; var f := G.fight; var soon := G.balls.coming(p); if soon < 0.75 and not tried.has([p, "s"]): tried[[p, "s"]] = true; p.note("coming")
+	if soon == INF: tried.erase([p, "s"])
+	if not p.in_fight: return
+	for b in G.balls.live:
+		if b.team < 0 or b.team == p.team or tried.has(b) or b.who == p: continue
+		if G.flat(p.position - b.p).length() < maxf(3.0, G.flat(b.v).length() * 0.24): tried[b] = true; if randf() < 0.10 + 0.35 * skill: p.cam_yaw = G.yaw_of(-b.v); p.yaw = p.cam_yaw; p.reach_out(Player.CATCH[G.cfg.difficulty])
+	if not p.can_act(): return
+	if not f.drop.is_empty() and f.drop.t > 1.2 and p.special == "" and G.flat(f.drop.p - p.position).length() < 13.0 and hash(f.drop.t0 if f.drop.has("t0") else f.drop.p) % 3 != 0: p.wish = G.flat(f.drop.p - p.position).normalized(); p.run = true; return
+	var home := (f.waves.post(p.seat) if f.waves else G.world.at(World.ARENA.x + (11.6 if p.team else -11.6), World.ARENA.y - 1.8 + p.seat * 2.2)); if G.flat(home - p.position).length() > 1.4: p.wish = G.flat(home - p.position).normalized(); p.run = true
+	if p.pack_t >= 0.0: return
+	if p.ammo == 0: p.start_pack(); return
+	if cd[p] > 0.0 or p._reach > 0.0: return
+	var aim := Vector3.ZERO; var going := Vector3.ZERO
+	if f.waves:
+		var h := f.waves.nearest_to(p.position)
+		if h == null or h.position.distance_to(p.position) > 17.0: return
+		aim = h.middle(); going = h.going
+	elif f.kind == "guard" and randf() < 0.55: aim = f.men[1 - p.team].position + Vector3.UP * 1.4 if f.men[1 - p.team] else Vector3.ZERO
+	if aim == Vector3.ZERO:
+		var o := f.pick_foe(p)
+		if o == null: return
+		aim = o.chest(); going = G.flat(o.vel)
+	var wild := lerpf(0.75, 0.30, skill); var gold := randf() < 0.15 + 0.4 * skill; var sp := 22.0 if gold else 18.0; cd[p] = (0.42 if p.blizzard > 0.0 else randf_range(1.5, 2.7)); p.yaw = G.yaw_of(aim - p.position); p.cam_yaw = p.yaw; aim += going * (aim - p.position).length() / sp * 0.5
+	var v := Balls.solve(p.hand(), aim + Vector3(randfn(0, wild), randfn(0, wild * 0.5), randfn(0, wild)), sp); if v != Vector3.ZERO: G.turn(p, func() -> void: p.throw_at(p._assist(v), gold); if gold: p.note("gold"))
+## Not part of the suite: many matches in a row, to see how close they are. --n=20 --game=0 --lv=1 --crew=1 --skill=0.5 --loose --apart
+func t_many() -> void:
+	var o := {"n": 6, "game": 0, "lv": 1, "crew": 1, "skill": 0.5}; for a in args: for k: String in o: if a.begins_with("--%s=" % k): o[k] = float(a.get_slice("=", 1)) if k == "skill" else int(a.get_slice("=", 1))
+	fresh(); G.cfg.close = not args.has("--loose"); G.cfg.rivals = args.has("--apart"); G.cfg.game = o.game; G.cfg.difficulty = o.lv; if o.crew > 1: await crew(o.crew)
+	for i in o.n:
+		var r := await _match(o.skill, 1500.0 if o.game != 2 else 900.0); var you := {}; for k: String in ["bonk", "gold", "catch", "blizzard", "find", "dodge", "ow", "thrown", "chip", "save", "coming"]: you[k] = int(G.player.tally.get(k, 0))
+		print("MATCH %s" % JSON.stringify({"game": o.game, "lv": o.lv, "crew": o.crew, "skill": o.skill, "close": G.cfg.close, "wins": r.wins, "sum": r.sum, "t": snappedf(r.t, 0.1), "flips": r.flips, "margins": r.margins, "lens": r.lens.map(func(x: float) -> float: return snappedf(x, 0.1)), "you": you, "wave": G.fight.waves.n if G.fight.waves else 0, "npc": G.fight.warm_team.filter(func(k: Kid) -> bool: return k is Npc).map(func(k: Kid) -> int: return int(k.tally.get("bonk", 0)))})); G.fight.leave(); await sim(0.2)
+	ok(true, "played")
 func t_fight0b() -> void: await _fight(0)
 func t_fight1b() -> void: await _fight(1)
 func t_fight1c() -> void: await _fight(1)
@@ -1244,20 +1291,11 @@ func t_sides() -> void: # who throws at whom
 			ok(a == f.cool_team.size() and a == Fight.strong(n) and G.players.all(func(p: Player) -> bool: return p in both and p.in_fight), "%d players %s: %d a side, all of you in" % [n, "against each other" if rivals else "together", a]); ok((G.players.any(func(p: Player) -> bool: return p in f.cool_team)) == rivals, "on the right sides"); ok((f.fan != null) == (both.size() < n + 5) and both.size() + (1 if f.fan else 0) == n + 5, "and whoever is left over watches")
 			f.leave()
 	G.cfg.rivals = false; tidy()
-func _brawl(n: int, rivals: bool) -> void: # a whole fight, everybody throwing
-	fresh(); G.cfg.rivals = rivals; G.cfg.difficulty = 1; await crew(n); var f := G.fight; f.begin(); var cd := {}; var t := 0.0; var on := {}; for p in G.players: cd[p] = randf()
-	while f.state in ["count", "play"] and t < 170.0: # the same so-so human as in the fights alone, two to four times over
-		await get_tree().physics_frame; t += 1 / 60.0
-		if f.state != "play": continue
-		for p in G.players:
-			cd[p] -= 1 / 60.0; if not p.can_act() or p.pack_t >= 0.0: continue
-			if p.ammo == 0: p.start_pack(); continue
-			if cd[p] > 0.0: continue
-			var o: Kid = f.pick_foe(p); if o == null: continue
-			cd[p] = randf_range(1.6, 2.8); p.yaw = G.yaw_of(o.position - p.position); var v := Balls.solve(p.hand(), o.chest() + Vector3(randfn(0, 0.5), randfn(0, 0.25), randfn(0, 0.5)), 18.0); if v != Vector3.ZERO: G.turn(p, func() -> void: p.throw_at(p._assist(v)))
+func _brawl(n: int, rivals: bool) -> void: # a whole match, everybody throwing
+	fresh(); G.cfg.rivals = rivals; G.cfg.difficulty = 1; G.cfg.game = 0; await crew(n); var f := G.fight; var r := await _match()
 	var sum := 0; for p in G.players: sum += p.bonks
-	print("    %d players %s: %d-%d in %.0f s, %s" % [n, "against each other" if rivals else "together", f.score[0], f.score[1], t, f.landed()])
-	ok(f.state == "end", "a fight that ends"); ok(sum >= 3 and sum <= f.score[0] + f.score[1], "bonks counted for each of you (%d)" % sum); await sim(8.5); ok(f.state == "off" and G.players.all(func(p: Player) -> bool: return not p.in_fight), "and everyone is friends again"); G.cfg.rivals = false; tidy()
+	print("    %d players %s: rounds %s, bonks %s in %.0f s, %s" % [n, "against each other" if rivals else "together", r.wins, r.sum, r.t, f.landed()])
+	ok(f.state == "end", "a match that ends"); ok(sum >= 3 and sum <= r.sum[0] + r.sum[1], "bonks counted for each of you (%d)" % sum); ok(f.prizes.size() == maxi(3, n) and range(n).all(func(i: int) -> bool: return f.prizes[i][0] in G.players), "a prize for every one of you"); f.leave(); await sim(0.3); ok(f.state == "off" and G.players.all(func(p: Player) -> bool: return not p.in_fight), "and everyone is friends again"); G.cfg.rivals = false; tidy()
 func t_brawl2() -> void: await _brawl(2, true)
 func t_brawl3() -> void: await _brawl(3, true)
 func t_brawl4() -> void: await _brawl(4, true)
@@ -1444,3 +1482,104 @@ func t_corners() -> void: # nothing covers anybody's name, however many of you t
 func t_load() -> void: # shopkeepers rest while nobody is near, and are awake again before you can see it
 	play(); at(-20, 20, PI); await sim(2.0); var all: Array = G.main.keepers.values(); ok(all.all(func(k: Keeper) -> bool: return k._rest > 0.0), "far away: all twelve at rest"); at(35, 36, 0.0); await sim(1.0); ok(all.all(func(k: Keeper) -> bool: return k._rest <= 0.0), "on the lane: all awake")
 	at(-20, 20, PI); await sim(1.0); var t0 := Time.get_ticks_usec(); await sim(10.0); var ms := (Time.get_ticks_usec() - t0) / 600000.0; print("    %.2f ms of work a step" % ms); ok(ms < 8.0, "well inside a sixtieth of a second")
+
+# ---------------------------------------------------------------- 3.6: again!
+func _bout(kind := 0, lv := 1) -> void: # a match that has just started, with everybody else rooted to the spot
+	fresh(); G.cfg.game = kind; G.cfg.difficulty = lv; G.fight.begin(); await sim(3.9); G.fight._drop = 999.0
+	for n in G.main.npcs: n.act = "still"; n.position = G.world.at(World.ARENA.x + 8.0, World.ARENA.y - 9.0 + n.get_index() % 5); n.cover = {}
+func _hud() -> String:
+	var o := ""
+	for l in G.ui.root.find_children("*", "Label", true, false): if not l.is_queued_for_deletion() and (l as Label).is_visible_in_tree(): o += (l as Label).text + " "
+	return o
+func _stand(n: Npc, x: float, z: float) -> void: n.position = G.world.at(World.ARENA.x + x, World.ARENA.y + z); n.vel = Vector3.ZERO; n.safe = 0.0; n.plop = 0.0; n.act = "still"; n.stun = 99.0; n.reset_physics_interpolation()      # stunned: no ducking, no catching
+func _foe(i := 0) -> Npc: return G.fight.cool_team[i] as Npc
+func _toss(from: Kid, to: Kid, sp := 15.0) -> Balls.Ball: from.ammo = 3; from.throw_at(Balls.solve(from.hand(), to.chest(), sp)); return G.balls.live.back()
+
+func t_skills() -> void:
+	await _bout(); var p := G.player; var f := G.fight; _hands(); at(World.ARENA.x - 4.0, World.ARENA.y + 9.0, -PI / 2, -0.05); await sim(0.2)
+	# the golden moment
+	p.ammo = 6; Input.action_press("throw"); await sim(0.62); ok(not p.golden() and p.charge > 0.5, "winding up is not golden yet"); await sim(0.18); ok(p.golden(), "arm all the way back: gold"); Input.action_release("throw"); await sim(0.05); var b: Balls.Ball = G.balls.live.back(); ok(b.perfect and b.gold, "let go then and it is a perfect throw"); var fast := b.v.length()
+	await sim(0.8); Input.action_press("throw"); await sim(1.6); ok(p.charge >= 1.0 and not p.golden(), "hold on too long and the moment has passed"); Input.action_release("throw"); await sim(0.05); b = G.balls.live.back(); ok(not b.perfect and fast > b.v.length() * 1.15, "an ordinary throw is slower (%.1f against %.1f m/s)" % [b.v.length(), fast]); ok(int(p.tally.gold) == 1, "one golden throw counted")
+	# catching
+	G.balls.clear(); var n := _foe(); _stand(n, 5.0, 9.0); p.safe = 0.0; p.ammo = 2; var s0: int = f.score[1]; var c := _toss(n, p); var t := 0.0; while p.soon > 0.24 and t < 2.0: await get_tree().physics_frame; t += 1 / 60.0
+	ok(t < 2.0, "you are told a snowball is on its way"); Input.action_press("pack"); await sim(0.05); Input.action_release("pack"); await sim(0.5); ok(not c in G.balls.live and p.back and p.ammo == 3 and f.score[1] == s0, "mittens out just before it lands: caught, and nobody scores"); ok(int(p.tally.catch) == 1, "and it is remembered")
+	var s1: int = f.score[0]; _stand(n, 0.0, 9.0); c = _toss(p, n, 18.0); ok(c.back and not p.back, "it goes back where it came from"); await sim(0.6); ok(f.score[0] == s1 + 2, "and counts double (%d to %d)" % [s1, f.score[0]])
+	_stand(n, 5.0, 9.0); p.safe = 0.0; p.stun = 0.0; p.ammo = 2; s0 = f.score[1]; c = _toss(n, p); t = 0.0; while p.soon > 0.70 and t < 2.0: await get_tree().physics_frame; t += 1 / 60.0
+	Input.action_press("pack"); await sim(0.05); Input.action_release("pack"); await sim(0.9); ok(f.score[1] == s0 + 1 and not p.back, "too early, and it lands on you after all"); _stand(n, 5.0, 9.0); await sim(1.7); p.cam_yaw = PI / 2; s0 = f.score[1]; c = _toss(n, p); await sim(0.25); p.reach_out(0.6); await sim(0.5); ok(f.score[1] == s0 + 1, "nobody catches with their back"); p.cam_yaw = -PI / 2
+	await sim(1.7); G.balls.clear(); p.ammo = 2; Input.action_press("pack"); await sim(0.7); Input.action_release("pack"); ok(p.ammo >= 3, "with nothing in the air the same button packs a snowball, as it always did")
+	# three in a row
+	f.score = [0, 0]; p.streak = 0; p.chain = 0.0; for i in 3: _stand(n, 0.0, 9.0); _toss(p, n, 18.0); await sim(0.5)
+	ok(p.blizzard > 3.0, "three in a row and it snows"); await sim(0.1); ok(p.ammo == p.max_ammo(), "with snowballs without end"); p.ammo = 0; await sim(0.05); ok(p.ammo == p.max_ammo(), "really without end"); await sim(5.0); ok(p.blizzard <= 0.0 and p.streak == 0, "for five seconds"); _hands_off(); f.leave(); ok(p.blizzard == 0.0 and not p.back, "and nothing is left of it afterwards")
+	# playing about in the village: no catching, no gold ring for the others
+	await sim(0.3); ok(p.soon == INF or not p.in_fight, "outside a match nothing of this gets in the way")
+
+func t_drops() -> void:
+	await _bout(); var p := G.player; var f := G.fight; at(World.ARENA.x - 4.0, World.ARENA.y + 9.0, -PI / 2, -0.05); var here := G.world.at(World.ARENA.x - 4.0, World.ARENA.y + 9.0)
+	f.launch("cocoa", here); await sim(1.0); ok(not f.drop.is_empty() and f.drop.node.position.y > 3.0, "it comes down slowly"); await sim(2.2); ok(f.drop.is_empty() and p.warm > 10.0 and p.zest > 5.0 and int(p.tally.find) == 1, "cocoa: warm hands, quick feet")
+	f.launch("triple", here); await sim(3.4); ok(p.special == "triple" and p.loads == 4, "three at once, four times"); for i in 4: G.balls.clear(); p.ammo = 3; p.throw_at(Vector3(18, 3, 0)); ok(G.balls.live.size() == 3, "three in the air (%d)" % (i + 1))
+	ok(p.special == "", "then it is an ordinary mitten again"); G.balls.clear()
+	f.launch("giant", here); await sim(3.4); ok(p.special == "giant", "a giant one"); f.score = [0, 0]; for i in 3: _stand(_foe(i), 3.0 + 0.3 * i, 8.0 + i); 
+	var w: Builds.Wall = null; for x in G.builds.walls: if x.fort and x.alive and (w == null or x.position.distance_to(here + Vector3(7, 0, 0)) < w.position.distance_to(here + Vector3(7, 0, 0))): w = x
+	p.ammo = 2; p.throw_at(Balls.solve(p.hand(), _foe(1).chest(), 15.0)); ok(G.balls.live.back().big, "it is really big"); await sim(1.2); ok(f.score[0] == 3, "and nobody nearby stays dry (%d)" % f.score[0]); ok(p.special == "", "only one of those")
+	p.special = "giant"; p.ammo = 2; at(w.position.x - 5.0, w.position.z, -PI / 2, 0.0); for i in 3: _stand(_foe(i), 12.0, -9.0 + i)
+	await sim(0.1); p.throw_at(Balls.solve(p.hand(), w.position + Vector3.UP * 0.4, 15.0)); await sim(1.2); ok(not w.alive, "a wall is no use against it"); f.leave(); await sim(0.1); ok(f.drop.is_empty(), "the snow is tidy again"); pass
+	# everybody may run for it
+	fresh(); G.cfg.game = 0; f.begin(); await sim(5.0); var got := false; for i in 6: f._clear_drop(); f.launch("cocoa", G.world.at(World.ARENA.x + 1.5, World.ARENA.y - 5.0)); await sim(12.0); got = got or G.main.npcs.any(func(n: Npc) -> bool: return n.tally.has("find")); if got or f.state != "play": break
+	ok(got, "friends go and get it too"); f.leave()
+
+func t_guard() -> void:
+	await _bout(1); var p := G.player; var f := G.fight; at(World.ARENA.x, World.ARENA.y + 9.0, -PI / 2, 0.0); var them: Builds.Pile = f.men[1]; var ours: Builds.Pile = f.men[0]; ok(them != null and ours != null and f.score == [Fight.SNOW, Fight.SNOW], "a snowman each"); ok(G.builds.dump().is_empty() or not G.builds.piles.has(them), "they belong to the game, not to you"); ok("Mittens" in _hud(), "with the score above")
+	var hit := func(gold := false, back := false) -> void: at(World.ARENA.x + 5.0, World.ARENA.y + 5.0, -PI / 2, 0.0); p.ammo = 3; p.back = back; p.throw_at(Balls.solve(p.hand(), them.position + Vector3.UP * 1.45, 17.0), gold)
+	hit.call(); await sim(1.0); ok(f.score == [Fight.SNOW, Fight.SNOW - 1], "a snowball knocks some snow off %s" % [f.score]); hit.call(true); await sim(1.0); ok(f.score[1] == Fight.SNOW - 3, "a golden one two"); hit.call(true, true); await sim(1.0); ok(f.score[1] == Fight.SNOW - 7, "a golden one you caught first, four"); ok(them.scale.x < 0.95, "you can see it")
+	at(World.ARENA.x - 6.0, World.ARENA.y + 1.0, PI / 2, 0.0); p.ammo = 3; p.throw_at(Balls.solve(p.hand(), ours.position + Vector3.UP * 1.45, 15.0)); await sim(1.0); ok(f.score[0] == Fight.SNOW, "your own snowman does not mind you"); var n := _foe(); _stand(n, -6.0, 5.0); n.ammo = 3; n.throw_at(Balls.solve(n.hand(), ours.position + Vector3.UP * 1.45, 15.0)); await sim(1.0); ok(f.score[0] == Fight.SNOW - 1, "but the others do it harm")
+	_stand(n, 2.0, 9.0); at(World.ARENA.x - 3.0, World.ARENA.y + 9.0, -PI / 2, 0.0); var s := f.score.duplicate(); _toss(p, n, 17.0); await sim(0.6); ok(f.score == s and n.plop > 0.0, "a bonk only makes room"); f.score[1] = 1; hit.call(); await sim(1.0); ok(f.men[1] == null and f.state == "rest" and f.wins == [1, 0], "down it comes, and the round is yours"); await sim(5.0); ok(f.state == "count" and f.men[1] != null and f.score == [Fight.SNOW, Fight.SNOW] and f.round_n == 2, "a new round, a new snowman"); var d := G.world.dyn.size(); f.leave(); ok(G.world.dyn.size() == d - 2 and f.men == [null, null], "and nothing is left standing in the way")
+	# a real one, start to end
+	fresh(); G.cfg.game = 1; G.cfg.difficulty = 1; var r := await _match(); print("    guard: rounds %s in %.0f s, chips %d" % [r.wins, r.t, int(p.tally.get("chip", 0))]); ok(f.state == "end" and r.t < 260.0, "a whole match of it ends (%.0f s)" % r.t); f.leave(); G.cfg.game = 0
+
+func t_waves() -> void:
+	var last := 0; var bad := 0; for k in range(1, 15): var n := Waves.plan(k, 1, 1).size(); bad += int(n < last); last = n
+	ok(bad == 0 and last > 12, "every wave has at least as many as the one before (%d in the fourteenth)" % last)
+	ok(Waves.plan(4, 4, 1).size() > Waves.plan(4, 1, 1).size() * 1.5 and Waves.plan(4, 1, 0).size() < Waves.plan(4, 1, 2).size(), "more of you, more of them; gentle is gentler"); ok("king" in Waves.plan(5, 1, 1) and not "king" in Waves.plan(4, 1, 1) and not "grump" in Waves.plan(2, 1, 1), "something new now and then")
+	fresh(); G.cfg.game = 2; G.cfg.difficulty = 1; G.main.stats.erase("wave"); var p := G.player; var f := G.fight; ok(f.who_plays() == "You, Juniper and Bram guard the kettle.", f.who_plays()); f.begin(); await sim(6.2); var w := f.waves; f._drop = 999.0; ok(f.state == "play" and w.n == 1 and w.mugs == 5, "the first wave"); ok(G.main.npcs.slice(2).all(func(n: Npc) -> bool: return not n.in_fight), "the others go on with their afternoon")
+	for n in G.main.npcs: n.act_t = 9999.0; n.ammo = 0; n.pack_t = -1.0; n.stun = 9999.0
+	var t := 0.0; while w.all.is_empty() and t < 5.0: await sim(0.1); t += 0.1
+	var h: Waves.Hopper = w.all[0]; var pot := w.pot(); h.position = pot + Vector3(2.4, 0, 0); at(pot.x - 5.0, pot.z + 5.0, 0.0); await sim(3.2); ok(w.mugs == 4 and h.mug != null and h.act == "flee", "let one through and it takes a mug"); ok(f.state == "play", "and runs for it")
+	p.ammo = 3; h.position = pot + Vector3(3, 0, 1); at(h.position.x, h.position.z + 4.0, 0.0); await sim(0.05); p.throw_at(Balls.solve(p.hand(), h.middle(), 16.0)); await sim(0.7); ok(w.mugs == 5 and not h in w.all and int(p.tally.get("save", 0)) == 1, "bonk it and the mug is yours again"); ok(p.bonks == 1, "it counts")
+	# a grumpy one: see it, catch it
+	w._come("grump"); h = w.all.back(); h.position = pot + Vector3(8, 0, 0); h.cool = 0.0; h.hp = 1; h.speed = 0.0; at(pot.x + 1.0, pot.z, -PI / 2); p.safe = 0.0; p.ammo = 2; t = 0.0; while p.catch_t <= 0.0 and t < 6.0: await get_tree().physics_frame; t += 1 / 60.0; if G.balls.coming(p) < 0.25: p.reach_out(0.35)
+	await sim(0.5); ok(p.back or p.stun > 0.0 or t < 6.0, "grumpy ones throw back, and you see it coming (%.1f s)" % t); w._come("king"); h = w.all.back(); ok(h.hp == 7 and h.q.top() > 2.5, "and the king is a big fellow (%.1f m)" % h.q.top())
+	w.mugs = 0; w._shelf(); for x in w.all.duplicate(): w._drop(x)
+	w.n = 4; await sim(0.2); ok(f.state == "end" and int(G.main.stats.get("wave", 0)) == 4 and "Wave 4" in _hud(), "no mugs left: the evening is over, wave 4 is written down"); ok(int(G.days.log.waves) == 4 and "from the snowmen for 4 waves" in " ".join(G.days.story()), "in the diary too"); f.leave(); ok(f.waves == null and G.main.npcs.all(func(n: Npc) -> bool: return not n.in_fight), "and everybody goes home warm"); for n in G.main.npcs: n.stun = 0.0
+	G.cfg.game = 0
+func t_wavesrun() -> void: # a real game of it, for as long as three minutes
+	fresh(); G.cfg.game = 2; G.cfg.difficulty = 0; var r := await _match(0.5, 180.0); print("    reached wave %d in %.0f s with %d mugs left" % [G.fight.waves.n, r.t, G.fight.waves.mugs]); ok(G.fight.waves.n >= 4, "a so-so player gets somewhere"); ok(G.balls.live.size() < 40 and G.fight.waves.all.size() < 12, "it does not pile up"); G.fight.leave(); G.cfg.game = 0
+
+func t_again() -> void: # the loop itself, with a controller, and somebody joining between matches
+	fresh(); _hands(); var f := G.fight; G.cfg.game = 0; f.begin(); await sim(4.0); f.score = [7, 7]; f.time = 0.05; await sim(0.3); ok(f.last and f.state == "play", "level when the time is up: the next bonk decides"); f.on_hit(G.player, _foe()); ok(f.state == "rest" and f.wins == [1, 0], "and so it does"); ok("This round goes to the Mittens" in _hud(), "everybody hears it"); await sim(8.0); ok(f.state == "play" and f.round_n == 2 and f.score == [0, 0] and f.wins == [1, 0], "round two starts by itself")
+	f.score = [7, 0]; f.on_hit(G.player, _foe()); ok(f.state == "end" and f.wins == [2, 0], "two rounds win it"); await frames(3); ok("The Mittens win!" in _hud() and f.prizes.size() == 3, "with a prize for you and two more"); await by(0, JOY_BUTTON_X); ok(f.state == "end", "a button still pressed from the last throw does nothing yet"); await sim(1.4); await frames(3); ok("Again!" in _hud() and "Something else" in _hud(), "then: again, or something else"); var n0 := f.rounds; await by(0, JOY_BUTTON_X); await sim(0.1); ok(f.state == "count" and f.rounds == n0 + 1 and not "The Mittens win!" in _hud(), "one button, and it starts all over")
+	await sim(4.0); f.wins = [1, 0]; f.score = [7, 0]; f.on_hit(G.player, _foe()); await sim(1.4); await by(0, JOY_BUTTON_Y); await frames(3); ok(f.state == "off" and G.ui._menu_name == "fight" and G.main.state == "pause", "the other button asks what you would like to play"); G.main.resume(); await sim(0.2)
+	f.begin(); await sim(4.0); f.wins = [0, 1]; f.score = [0, 7]; f.on_hit(_foe(), G.player); ok(f.state == "end", "losing is an ending too"); await sim(41.0); ok(f.state == "off" and not G.player.in_fight, "and if nobody presses anything, everybody just wanders off"); _hands_off()
+	# only the side that is behind tries harder, and only if you want that
+	f.begin(); f.state = "play"; f.score = [1, 4]; ok(f.behind() == 0, "three behind: our friends try harder"); f.score = [4, 3]; ok(f.behind() == -1, "one ahead: nobody does"); G.cfg.close = false; f.score = [0, 7]; ok(f.behind() == -1, "switched off, it is off"); G.cfg.close = true; f.leave()
+	# somebody joins in the middle: they are in the next match
+	await crew(2); f.begin(); await sim(4.0); G.party.join(5); await sim(0.3); ok(f.state == "play" and not G.players[2].in_fight, "somebody logs in, and the match goes on"); f.wins = [1, 0]; f.score = [7, 0]; f.on_hit(G.players[0], f.cool_team[0]); await sim(1.4); f.again(); await sim(0.1); ok(G.players.all(func(p: Player) -> bool: return p.in_fight), "whoever logged in meanwhile is in the next one"); f.leave(); tidy()
+
+func s_again() -> void: # the prizes, friends cheering behind them
+	fresh(); G.cfg.game = 0; G.world.set_time(0.19); _cap(true); G.fight.begin(); await sim(4.0); G.fight.wins = [1, 1]; G.fight.score = [7, 6]; G.player.tally = {"catch": 3, "bonk": 9, "gold": 4, "thrown": 31}; G.fight.warm_team[1].tally = {"bonk": 5, "find": 2}; G.fight.cool_team[1].tally = {"bonk": 7, "dodge": 4}; at(World.ARENA.x - 9.0, World.ARENA.y + 1.0, -PI / 2, -0.10); for i in 5: G.main.npcs[i].position = G.world.at(World.ARENA.x - 4.5 + i % 2, World.ARENA.y - 2.6 + i * 1.4)
+	G.fight.on_hit(G.player, G.fight.cool_team[0]); await sim(1.5); await wait(0.6)
+func s_golden() -> void: # the ring is gold, and a snowball is on its way
+	fresh(); G.cfg.game = 0; G.world.set_time(0.19); G.fight.begin(); await sim(4.0); G.fight._drop = 999.0; at(World.ARENA.x - 6.0, World.ARENA.y + 9.0, -PI / 2 - 0.14, -0.10); var n := _foe(); _stand(n, 2.0, 9.0); for i in 2: _stand(_foe(i + 1), 6.0 + i, 6.4 + i * 4.6); var p := G.player; p.ammo = 4; p.charge = 1.0; p.face = p.cam_yaw; await sim(0.4); _hands(); Input.action_press("throw"); await sim(0.60); n.ammo = 2; n.throw_at(Balls.solve(n.hand(), p.chest(), 12.0)); await sim(0.22); Engine.time_scale = 0.001; _cap(true)
+func s_guard() -> void:
+	fresh(); G.cfg.game = 1; G.world.set_time(0.19); G.fight.begin(); await sim(4.0); at(World.ARENA.x + 4.6, World.ARENA.y + 3.6, -PI / 2 + 0.62, -0.08); _stand(_foe(0), 11.6, 2.6); _stand(_foe(1), 10.4, -2.2); _stand(_foe(2), 12.0, -5.0); G.fight.score = [13, 10]; G.fight.men[1].scale = Vector3.ONE * 0.88; G.ui.pop_score(0); G.ui.pop_score(1); G.fight.launch("giant", G.world.at(World.ARENA.x + 8.6, World.ARENA.y - 3.4)); await sim(1.75); var p := G.player; p.ammo = 3; p.throw_at(Balls.solve(p.hand(), G.fight.men[1].position + Vector3.UP * 1.5, 14.0)); await sim(0.42); Engine.time_scale = 0.001; G.ui._toast = -1.0; G.ui.toast_p.visible = false; _cap(true)
+func s_cocoa() -> void:
+	fresh(); G.cfg.game = 2; G.world.set_time(0.55); G.cfg.time = 3; G.fight.begin(); await sim(5.4); var w := G.fight.waves; w._queue.clear(); for x in w.all.duplicate(): w._drop(x)
+	for n in G.main.npcs: n.act_t = 9.0
+	w.n = 5; var pot := w.pot(); at(pot.x - 2.9, pot.z + 1.5, -PI / 2 + 0.10, -0.17); for x in G.builds.walls: if x.position.distance_to(pot + Vector3(3, 0, 0)) < 5.0: x.visible = false
+	for n in [G.main.npcs[0], G.main.npcs[1]]: n.position = pot + Vector3(-0.6, 0, -2.6 if n == G.main.npcs[0] else 3.6)
+	for q: Array in [["king", 7.4, -2.4], ["small", 3.0, 1.9], ["plain", 4.4, -1.3], ["grump", 5.6, 3.0], ["small", 5.4, 0.9], ["small", 1.9, 0.2]]: w._come(q[0]); var h: Waves.Hopper = w.all.back(); h.position = pot + Vector3(q[1], 0, q[2]); h.cool = 9.0; h.beat = randf()
+	w.mugs = 4; w._shelf(); w.left = 9; w._queue = ["small", "small", "small", "plain"] as Array[String]; w._next = 9.0; w._steal(w.all.back()); G.ui.fight_hud(true); G.fx.visible = false; await sim(0.3); G.fx.visible = true; Engine.time_scale = 0.001; _cap(true)
+func s_again4() -> void:
+	fresh(); G.cfg.rivals = true; await crew(4); G.cfg.game = 0; G.world.set_time(0.19); G.fight.begin(); await sim(4.0); G.fight.wins = [1, 1]; for i in 4: G.players[i].tally = [{"catch": 3, "bonk": 4}, {"bonk": 9, "gold": 1}, {"gold": 5, "bonk": 3}, {"dodge": 9, "bonk": 2}][i]
+	G.fight.score = [7, 6]; G.fight.on_hit(G.fight.warm_team[0], G.fight.cool_team[0]); await sim(1.5); _cap(true); await wait(0.4); G.cfg.rivals = false
+func s_choose2() -> void: await crew(3); G.cfg.game = 1; G.main.pause(); G.ui.show_fight(G.ui.show_pause); await wait(0.6); _cap(true); G.cfg.game = 0
+func s_choose() -> void: fresh(); G.main.pause(); G.ui.show_fight(G.ui.show_pause); await wait(0.6); _cap(true)

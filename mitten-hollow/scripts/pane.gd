@@ -21,6 +21,7 @@ func name_tag() -> void:
 	var c := who.paint(); tag.add_theme_stylebox_override("panel", UI.sb(c, 12, 4, 3)); tag_l.add_theme_color_override("font_color", UI.INK if c.get_luminance() > 0.5 else Color.WHITE); tag_l.text = who.kname; tag.reset_size()
 
 func toast(t: String, d: float) -> void: toast_l.text = UI.fold(t, 38); _toast = d; G.ui.redock(toast_p)
+func hush() -> void: _toast = 0.0
 func splat() -> void: _frost = 1.0; frost_mat.set_shader_parameter("seed", randf())
 func hitmark() -> void: _hit = 1.0
 func set_prompt(k: String, t: String, k2: String, t2: String) -> void: G.ui.fill_prompt(ask, k, t, k2, t2)

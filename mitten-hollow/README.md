@@ -37,6 +37,8 @@ Press F3 to see frames a second.
 | Look | Mouse | Right stick | Right stick | Right stick |
 | Throw (hold to wind up) | Left click | RT | R2 | ZR |
 | Pack snowballs | Right click or R | LT | L2 | ZL |
+| In a fight: golden throw | Let go as the ring turns gold | The same | The same | The same |
+| In a fight: catch | Right click as it reaches you | LT | L2 | ZL |
 | Duck / hop | Ctrl or C / Space | B / A | Circle / Cross | A / B |
 | Talk, use, sit, pet, ring the bell | E | X | Square | Y |
 | Roll a snowball / set it down | F | Y | Triangle | X |
@@ -69,7 +71,8 @@ Two of you play side by side or one above the other (LB or RB on the Play togeth
 empty quarter holds the list.
 
 - **It is one hollow.** One list, one day, one cat. When somebody goes to bed, everybody does.
-- **Snowball fights** can be all of you on one team, or against each other. Your friends fill the teams up, and pairs change from fight to fight.
+- **Snowball fights** can be all of you on one team, or against each other. Your friends fill the teams up, and pairs change from match to match.
+  Whoever logs in during a match is in the next one.
 - Everyone's clothes are kept for next time. Playing alone is just as it was.
 
 Each view is a drawing of its own: two views are about one and a half times the work of one, four about four times (measured without a graphics card, so yours
@@ -78,6 +81,24 @@ will differ). If it is not smooth, set Picture one step lower; F3 shows frames a
 **Several controllers over Bluetooth.** How many work at once depends on your PC's Bluetooth radio and the controllers. Xbox controllers are the
 ones to watch: Microsoft is reported to recommend only one of them at a time over Bluetooth. For more, use a USB cable or the Xbox Wireless Adapter for
 Windows. The game does not mind: Bluetooth, cable, adapter, and keyboard and mouse can all play together.
+
+### Snowball fights
+
+Ring the bell and pick a game. A match takes two to four minutes, and one button plays it again.
+
+| Game | How it goes |
+|---|---|
+| Best of three | Eight bonks (twelve with three or four players) or sixty seconds a round, two rounds win. Level when the time is up? The next bonk decides |
+| Guard the snowman | Each side has a snowman. Knock the snow off theirs and keep yours standing. A bonk scores nothing, but it clears the way |
+| They want our cocoa! | Everybody on one side, alone or together. Snowmen come hopping for your five mugs, wave after wave, and more of them every time. One that gets a mug runs for it: hit it and the mug is yours again |
+
+- **Golden throw.** When your arm is all the way back the ring turns gold for a blink. Let go then, and the ball is faster and knocks a friend over for longer.
+- **Catch.** Blue squares close in around the middle of your view when a snowball is about to reach you. Press the packing button as they turn solid. The ball is yours, and thrown back it counts double.
+- **Blizzard.** Three bonks in a row (eight against the snowmen) without being hit, and for five seconds you never run out of snow.
+- **The middle.** Now and then something comes down on a parachute: a giant snowball, three at once, or hot cocoa for quick feet. Your friends run for it too.
+- **Everybody fights like themselves.** Wren hides and aims, Pip never sits still, Otis is hard to hit and likes to catch, Bram goes for the big ones, Juniper just throws well.
+- **Keep it close** makes the friends on the side that is behind aim a little better, and those in front a little worse. It never touches your own throws. You can switch it off where you pick the game.
+- At the end everybody gets a prize for what they were best at. The numbers are real.
 
 ### Bluetooth controllers
 
@@ -192,7 +213,7 @@ python3 tools/make_audio.py                                                 # re
 | `scripts/pad.gd` | Controllers: button names, rumble, reconnecting |
 | `scripts/party.gd` | Who is playing: logging in and off, clothes, and a set of buttons for each controller |
 | `scripts/split.gd`, `scripts/pane.gd` | The split screen: a view, a lens and a small display for each player |
-| `scripts/balls.gd`, `fight.gd`, `builds.gd`, `sled.gd` | Snowballs, match rules, snowmen and walls, sledding |
+| `scripts/balls.gd`, `fight.gd`, `waves.gd`, `builds.gd`, `sled.gd` | Snowballs, match rules and what lands in the middle, the snowmen who want cocoa, snowmen and walls, sledding |
 | `scripts/vox.gd` | Turns smooth shapes into voxel meshes |
 | `scripts/rays.gd` + `shaders/rt.gdshaderinc` | The ray tracer: a 512 x 128 x 512 grid of 25 cm cells walked per pixel |
 | `scripts/lens.gd` + `shaders/*.glsl` | Sunbeams, mist, dark gaps and motion blur |
