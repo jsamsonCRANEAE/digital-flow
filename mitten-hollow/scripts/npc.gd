@@ -162,7 +162,7 @@ func _lob_at(aim: Vector3, going: Vector3, err: float, sp: float) -> void:
 # ---------------------------------------------------------------- snowball fight
 func enter_fight() -> void:
 	if mode == "angel" or mode == "sit": mode = "free"
-	act = "guard" if G.fight.guards[team] == self else "cover"; act_t = randf_range(0.1, 0.8) + (1.4 if act == "guard" else 0.0); _shy = 0.0; _save = 0.0; mug = 0.0; rascal = 0.0; _mark = Vector3.INF; _dodge = 0.0; ammo = 3; cover = {}; foe = null; charge = -1.0; _seen.clear()
+	act = "guard" if G.fight.guards[team] == self else "cover"; act_t = randf_range(0.1, 0.8); _shy = 0.0; _save = 0.0; mug = 0.0; rascal = 0.0; _mark = Vector3.INF; _dodge = 0.0; ammo = 3; cover = {}; foe = null; charge = -1.0; _seen.clear()
 
 func leave_fight() -> void: act = "stroll"; act_t = randf_range(2.0, 7.0); goal = position; cover = {}; charge = -1.0; crouch = false
 
@@ -247,7 +247,7 @@ func _keep_watch(dt: float, lv: Array) -> void:
 	var to := q.position + Vector3(-s * 1.3, 0, sin(_t * 0.55) * 2.5); _go(to, 0.3, G.flat(to - position).length() > 1.5)
 	foe = G.fight.pick_foe(self); face = G.yaw_of(foe.position - position if foe else Vector3(-s, 0, 0)); if foe: look_at_p = foe.chest()
 	if ammo < 2: start_pack(); charge = -1.0; return
-	if foe == null or pack_t >= 0.0 or act_t > 0.0: return
+	if foe == null or pack_t >= 0.0 or act_t > 0.0 or G.fight.time > Fight.GUARD_TIME - 1.6: return      # first everybody finds their feet
 	charge = minf(1.0, maxf(charge, 0.0) + dt / lv[3]); if charge < 1.0: return
 	var d := G.flat(foe.position - position).length(); _lob(foe, lv[0] * (0.7 + d / 22.0) * (0.55 if foe is Player else 1.0), clampf(d * 1.05, 11.0, 15.0 if foe is Player else 19.0)); act_t = randf_range(1.2, 2.4)
 

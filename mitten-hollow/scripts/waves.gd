@@ -40,7 +40,7 @@ static func _cup() -> Node3D: var m := MK.new(); var red := Color("e2604f"); m.l
 
 ## What comes in wave k: more of them, and now and then something new. From the fourth on a few quick ones take the long way round.
 static func plan(k: int, players: int, hard: int) -> Array[String]:
-	var out: Array[String] = []; var many := roundi((5.5 + k) * (0.45 + 0.55 * players) * [0.66, 1.0, 1.35][hard])
+	var out: Array[String] = []; var many := roundi(minf(3.0 + 2.0 * k, 5.5 + k) * (0.45 + 0.55 * players) * [0.66, 1.0, 1.35][hard])
 	for i in many: out.append("small" if (i + k) % 3 == 0 else ("grump" if k >= 3 and (i + k) % 5 == 1 else ("plain" if k >= 2 else "small")))
 	var quick := 0 if k < 4 else roundi((1.0 + (k - 4) / 4.0) * (0.45 + 0.55 * players) * [0.45, 1.2, 1.9][hard])
 	for i in mini(quick, many): out[(i * 2 + 1) * many / (quick * 2)] = "quick"
