@@ -21,21 +21,26 @@ is not needed. Without either, the game starts with a simpler picture and no ray
 | Setting | What it does |
 |---|---|
 | Picture | Light (no bounce light or sunbeams), High, Ultra, Extreme. The first start picks one from your kind of graphics card |
+| Measure this PC | The camera walks round the hollow for about a minute and a half, then offers the Picture that suits. It writes a short text file about the PC, without your name. Nothing is sent |
+| Calm picture | One switch: no shaking, zooming, motion blur, speed lines or boughs, and the ink in snowball fights holds still |
 | Motion blur | Off, Soft, Full |
 | Ink | Off, Soft, Bold: hatching in the shade, and the inked look of snowball fights |
 | Lens and foreground | Pine boughs and big flakes near the lens, and soft focus |
 | Twelve words | What makes it look real, one word at a time. See below |
-| Keep it smooth | Lowers the drawing size, then the number of rays, when frames take too long. On by default |
+| Keep it smooth | Lowers the drawing size, then the number of rays, when frames take too long, and gives both back when the PC has time again. It never changes your Picture. On by default |
+| Match the screen, Frame limit | Vsync on or off; none, 120, 60 or 30 frames a second. 60 or 30 keeps a laptop cool and quiet |
+| Music, Sounds, Voices, Wind and fire, Menu | Five volumes. Half way sounds half as loud |
+| Friends' words stay | Quick, Comfortable, Long, or Until I press |
 
-If it still feels slow, set Picture to **Light**. If motion bothers you, turn Motion blur off and set Ink to Off.
+If it still feels slow, choose **Measure this PC**, then set Picture to **Light**. If motion bothers you, switch on **Calm picture**.
 Press F3 to see frames a second.
 
 | | Keyboard & mouse | Xbox | PlayStation | Nintendo |
 |---|---|---|---|---|
 | Walk | WASD | Left stick | Left stick | Left stick |
 | Run | Shift | Hold LB, or click the left stick | Hold L1, or click | Hold L, or click |
-| Look | Mouse | Right stick | Right stick | Right stick |
-| Throw (hold to wind up) | Left click | RT | R2 | ZR |
+| Look | Mouse, or I J K L | Right stick | Right stick | Right stick |
+| Throw (hold to wind up) | Left click or ; | RT | R2 | ZR |
 | Pack snowballs | Right click or R | LT | L2 | ZL |
 | In a fight: golden throw | Let go as the ring turns gold | The same | The same | The same |
 | In a fight: catch | Right click as it reaches you | LT | L2 | ZL |
@@ -48,6 +53,11 @@ Press F3 to see frames a second.
 | Menus: choose / back | Mouse | A / B | Cross / Circle | A / B |
 | Full screen / frame counter | F11 / F3 | In settings | In settings | In settings |
 
+**Change any button** in Settings > Playing > Change buttons. If a button has a job already, the game says so; press it again and the two swap. Only Esc and
+Menu stay where they are. The game can be played with the keyboard alone, and every hint names what is printed on your own keyboard.
+
+**Your first minutes:** walk, pet Biscuit, throw, pack, roll. One line at a time, and each stays until you have done it. Guests get a short one of their own.
+
 ### Your save
 
 The game saves by itself every minute, when you pause, and whenever something happens. A save is written into a new file and checked before it takes the
@@ -59,9 +69,12 @@ place of the old one, so if the power goes out you lose a minute at most. Everyt
 | `hollow.before.cfg`, `hollow.morning.cfg` | The one before it, and the start of the day |
 | `hollow.damaged-....cfg` | One that could not be read. It is put aside, never deleted |
 | `hollow.second-....cfg` | What a second window kept, when the game was open twice |
+| `hollow.kept-....cfg` | Your old days, after you started over |
 
 If your save is ever damaged, the game opens the best one that is left and tells you. To go back yourself, close the game, delete `hollow.cfg` and rename one of
-the others to `hollow.cfg`. To start over from day one, move all the `hollow` files somewhere else.
+the others to `hollow.cfg`.
+
+**Start over:** Settings > Playing > From day one. It asks twice, and your old days are put in a drawer, not thrown away.
 
 ### Play together, one to four of you
 
@@ -73,7 +86,11 @@ Nobody has to stop for either. With a controller on a cable, unplug it, or choos
 
 - A controller that is only connected does nothing until somebody presses a button on it, so one lying on the sofa does not take up a view.
 - Playing alone, whatever you pick up is yours: put the keyboard down, take the controller, and it is still you. Another controller logs in once yours is in use.
-- Come back the same day and you find your own clothes on the peg, also after a flat battery.
+- Your controller always brings back your own child in your own clothes: a moment later, a while later, with a cable instead of Bluetooth, and tomorrow.
+  Two controllers of the same model look alike to the game: if both go off and come back in the other order, they may swap.
+- **A page belongs to whoever opened it.** Nobody else's hop buys a hat. Going to bed and ringing the bell are for everybody, so everybody is asked.
+- Somebody went home and left the controller on? Pause, **Who is playing**, close their view. Any button on it brings them back.
+- Everybody hears what is near them.
 - If the last controller of all goes quiet, the game waits.
 
 **Or start together.** Choose **Play together** on the title screen or in the pause menu to pick your clothes first:
@@ -87,7 +104,7 @@ empty quarter holds the list.
 
 - **It is one hollow.** One list, one day, one cat. When somebody goes to bed, everybody does.
 - **Snowball fights** can be all of you on one team, or against each other. Your friends fill the teams up, and pairs change from match to match.
-  Whoever logs in during a match is in the next one.
+  Whoever logs in during a match is in from the next round or wave.
 - Everyone's clothes are kept for next time. Playing alone is just as it was.
 
 Each view is a drawing of its own: two views are about one and a half times the work of one, four about four times (measured without a graphics card, so yours
@@ -104,13 +121,16 @@ Ring the bell and pick a game. A match takes two to four minutes, and one button
 | Game | How it goes |
 |---|---|
 | Best of three | Eight bonks (twelve with three or four players) or sixty seconds a round, two rounds win. Level when the time is up? The next bonk decides |
-| Guard the snowman | Each side has a snowman. Knock the snow off theirs and keep yours standing. A bonk scores nothing, but it clears the way |
-| They want our cocoa! | Everybody on one side, alone or together. Snowmen come hopping for your five mugs, wave after wave, and more of them every time. One that gets a mug runs for it: hit it and the mug is yours again |
+| Guard the snowman | Each side has a snowman, and somebody stands in front of it and catches what flies at it. Bonk them first: the way is clear for five seconds. Knock the snow off theirs and keep yours standing |
+| They want our cocoa! | Everybody on one side, alone or together. Snowmen come hopping for your five mugs, wave after wave. One that gets a mug runs for it: hit it and the mug is yours again. After twelve waves comes something worth staying for, and then you can stay up late |
 
-- **Golden throw.** When your arm is all the way back the ring turns gold for a blink. Let go then, and the ball is faster and knocks a friend over for longer.
+- **Golden throw.** When your arm is all the way back the ring turns gold for a moment. Let go then, and the ball is faster and knocks a friend over for longer.
 - **Catch.** Pale squares close in around the middle of your view when a snowball is about to reach you. Press the packing button as they turn blue. The ball is yours, and thrown back it counts double.
 - **Blizzard.** Three bonks in a row (eight against the snowmen) without being hit, and for five seconds you never run out of snow.
 - **The middle.** Now and then something comes down on a parachute: a giant snowball, three at once, or hot cocoa for quick feet. Your friends run for it too.
+- **Your hands are heard.** Hold the throw button through a bonk or through "3, 2, 1", and your arm winds up again as soon as it can.
+- **You can hear it coming.** A snowball on its way flutters, from the side it comes from. A catch, a new wave and a stolen mug each have a sound of their own.
+- **Playing alone,** other friends are with you every time: ten line-ups.
 - **Everybody fights like themselves.** Wren hides and aims, Pip never sits still, Otis is hard to hit and likes to catch, Bram goes for the big ones, Juniper just throws well.
 - **Keep it close** makes the friends on the side that is behind aim a little better, and those in front a little worse. It never touches your own throws. You can switch it off where you pick the game.
 - At the end everybody gets a prize for what they were best at. The numbers are real.
@@ -125,7 +145,7 @@ Pair the controller with Windows once; after that the game finds it by itself, a
 3. Start the game. The title screen says "Controller ready", and prompts show your controller's own button names.
 
 If the controller falls asleep or its battery runs out, the game pauses until you switch it back on. You can change between controller and
-mouse at any time. In Settings: Look speed, Controller rumble (Off, Soft, Full), and Controller buttons if the names shown are wrong.
+mouse at any time. In Settings > Playing: Look speed, Controller rumble (Off, Soft, Full), and Controller names if the ones shown are wrong.
 
 Finish all nine things on the first list for a small surprise.
 
@@ -178,23 +198,26 @@ Trust only ever grows. Nothing you do loses it, and no snowball ever hits the ca
 
 Juniper, Bram, Wren, Otis and Pip listen now. Walk up to one of them and press E (X on an Xbox controller).
 
-- **Yesterday:** they mention things you really did the day before: a fight, a fast sled ride, a snowball down somebody's neck.
+- **Yesterday:** they mention things you really did the day before: a fight, a fast sled ride, a snowball you caught. They speak to each of you about your own day, and what
+  nobody saw is not said. The same sentence rests for two weeks.
+- **Take your time:** their words stay as long as you like (Settings > Playing), and **What they said** in the diary shows the last lines again.
 - **Five stories:** three little dots over a friend mean that friend has something to tell you. Each story comes in a few parts, usually on
   different days, and some parts ask you to do something together. Red dots: that friend is waiting for you there.
 - **The Friends page** in the diary keeps what they have told you and what they asked for. Favours are also in blue under your list.
 
-A story never runs out and nobody minds how long you take. One of them asks you to choose, and both answers are good ones.
+A story never runs out and nobody minds how long you take. One of them asks you to choose, and both answers are good ones. When all five have told theirs,
+Juniper has something to ask.
 
 ### Tomorrow
 
 Your cabin is the one with the red mailbox. Go to bed there whenever you like: the snow covers every footprint, and you wake to a new day.
 
-- **Weather:** soft snow, bright and still, big fat flakes, frosty mist, or wind. Bedtime tells you what tomorrow brings.
+- **Weather:** soft snow, bright and still, big fat flakes, frosty mist, wind, and later on one more. Bedtime tells you what tomorrow brings.
 - **A short list:** five ideas a day. Any three make a good day, and nothing happens if you do none.
 - **A small surprise:** when the flag on your mailbox is up, somebody left something nearby. Some surprises only come after dark.
 - **The diary:** one page a day, in the pause menu.
 
-Night falls about twenty minutes after breakfast, and then waits for you. Nothing expires, no days are counted against you, and a surprise you
+Night falls twenty to twenty-five minutes after breakfast, and then waits for you. Nothing expires, no days are counted against you, and a surprise you
 did not find comes back another day. Your snowmen stay (the twelve newest); small snow walls melt overnight.
 
 ## Build
@@ -233,7 +256,13 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `scripts/ink.gd` + `shaders/rt.gdshaderinc`, `hull.gdshader` | Pixel hatching, outlines, impact stars, speed lines |
 | `scripts/days.gd` | A new day: weather, short list, surprises, diary |
 | `scripts/friends.gd` | Talking, the five stories, and what they say about yesterday |
-| `scripts/pad.gd` | Controllers: button names, rumble, reconnecting |
+| `scripts/evening.gd`, `turning.gd`, `lines.gd` | An evening with everybody, the morning after, and what friends say about the day |
+| `scripts/keys.gd`, `buttons.gd` | Every button: what it does, what it is called on your keyboard or controller, and changing it |
+| `scripts/pad.gd` | Controllers: rumble, reconnecting |
+| `scripts/pages.gd`, `touch.gd` | Whose page is open, asking everybody, and telling a thumb from a worn stick |
+| `scripts/lesson.gd`, `nearby.gd`, `news.gd` | The first lesson, help where you stand, and messages that wait their turn |
+| `scripts/bench.gd`, `awake.gd` | Measure this PC, and what the game does behind another window |
+| `scripts/sfx.gd` | All sound: who hears what, how loud, from which side |
 | `scripts/party.gd` | Who is playing: logging in and off, clothes, and a set of buttons for each controller |
 | `scripts/split.gd`, `scripts/pane.gd` | The split screen: a view, a lens and a small display for each player |
 | `scripts/balls.gd`, `fight.gd`, `waves.gd`, `builds.gd`, `sled.gd` | Snowballs, match rules and what lands in the middle, the snowmen who want cocoa, snowmen and walls, sledding |

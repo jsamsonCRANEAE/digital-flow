@@ -2,6 +2,39 @@
 
 The newest version first. tools/release.sh wants a part for the version it builds, and puts all of this into README.txt.
 
+## New in 4.0
+
+**Everybody can play**
+- Change any button, for keyboard, mouse and controller. The whole game can be played with a keyboard alone, and hints name what is printed on yours.
+- A first lesson by doing: walk, pet Biscuit, throw, pack, roll. Each line stays until you have done it. Guests get one of their own.
+- Friends give you time to read, or wait until you press, and you can read their last words again.
+- One switch for a calm picture. Chosen things have a tick, coats and scarves have names, and the snowballs in the corner show on any background.
+- Messages wait their turn, and on a shared screen everybody reads in their own view.
+- Start over, without losing the old days.
+
+**On one sofa**
+- A page belongs to whoever opened it. Going to bed and ringing the bell ask everybody.
+- Your controller always brings back your own child, in your own clothes, also tomorrow.
+- If somebody goes home and leaves the controller on, anyone can close their view.
+
+**Snowball fights**
+- No throw gets lost, and there is time to see the blue squares or the golden ring and then press, also on a television.
+- Guard the snowman: a friend stands in front of each one. Bonk them first, and the way is clear for five seconds.
+- They want our cocoa! has twelve waves and something worth staying for. After that you can stay up late.
+- Playing alone, other friends are with you every time.
+- You can hear a snowball coming, and from which side. Catches, waves and stolen mugs have sounds of their own.
+
+**Friends**
+- They only say what is so, speak to each of you about your own day, and don't repeat themselves. More than a hundred new lines.
+- When all five have told their stories, Juniper has something to ask.
+
+**Smoother**
+- "Keep it smooth" fits your screen and gives the good picture back when the PC has time again. No more hiccup when a parachute comes down or somebody joins.
+- Measure this PC: find the Picture that suits, in a minute and a half. Frame limit, vsync, and a quiet game behind other windows.
+- Five volume sliders.
+
+Your game from 3.7.1 carries on where it was.
+
 ## New in 3.7.1
 
 - Fixed: once in many hours the game could close by itself in the middle of playing. The engine's sound thread sometimes read notes that had just been thrown
