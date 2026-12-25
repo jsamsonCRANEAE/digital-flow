@@ -49,6 +49,13 @@ var _cone: ArrayMesh; var _things := {}; var _mats := {}; var _ride := 0.0; var 
 static func item(id: String) -> Array:
 	for q: Array in LIST: if q[0] == id: return q
 	return []
+## What it is called in the middle of a sentence. The diary keeps the name on the label.
+static func spoken(label: String) -> String:
+	for q: Array in LIST:
+		if q[2] != label: continue
+		if q[4] == "book": return "\"%s\"" % label
+		if q[4] == "tune": return {"tune_lane": "the street's own tune"}.get(q[5], "the " + label)
+	return "a" + label.substr(1) if label.begins_with("A ") else "the " + label.to_lower()
 static func of(shop: String) -> Array: return LIST.filter(func(q: Array) -> bool: return q[1] == shop)
 static func keeps(q: Array) -> bool: return not q[4] in ["eat", "once"]
 func has(id: String) -> bool: return own.has(id)
@@ -76,7 +83,7 @@ func take(id: String) -> String:
 	var q := item(id); var p := G.player
 	if not has(id):
 		if cones < q[3]: return "%d more pine cones and it's yours. It isn't going anywhere." % (q[3] - cones)
-		cones -= q[3]; G.sfx.ui("done", -4.0, 1.1); G.days.tally("spent", q[3]); if keeps(q): own[id] = true; G.days.log["bought"] = q[2]
+		cones -= q[3]; G.sfx.ui("done", -4.0, 1.1); G.days.tally("spent", q[3]); if keeps(q): own[id] = true; G.days.fact("bought", q[2])
 		if not keeps(q): return _use(q, p)
 		if q[4] == "book": return ""
 		put_on(q, p, true); return {"hat": "It suits you.", "coat": "Warm as toast.", "scarf": "Lovely with the coat.", "decor": "It will be there when you get home."}.get(q[4], "It's yours.")
@@ -114,7 +121,7 @@ func _use(q: Array, p: Player) -> String:
 		"ginger":
 			var n := 0; for k: Kid in G.kids: if k != p and k.position.distance_to(p.position) < 14.0 and not k.in_fight: n += 1; k.cheer = 2.4; G.fx.hearts(k.position + Vector3.UP * 1.5, 3)
 			p.warm = maxf(p.warm, q[5]); G.dog.happy = 4.0; return "Nobody here but you. More for you, then." if n == 0 else ("Shared with one friend." if n == 1 else "Shared with %d friends." % n)
-		"skylamp": G.world.release_lanterns(1); (G.world.lanterns[-1].node as Node3D).position = p.position + Vector3.UP * 1.6; G.world.lanterns[-1].t = 0.0; G.days.log["wish"] = true; return "Up it goes. Don't tell anybody what you wished."
+		"skylamp": G.world.release_lanterns(1); (G.world.lanterns[-1].node as Node3D).position = p.position + Vector3.UP * 1.6; G.world.lanterns[-1].t = 0.0; G.days.fact("wish", true); return "Up it goes. Don't tell anybody what you wished."
 		"salts": salted = true; furnish(); return "Look at the campfire when you get home."
 		"posy": posies += 1; return "Give it to the next friend you talk to." if posies == 1 else "That's %d. For the next friends you talk to." % posies
 		"petals": p.petals = 180.0; return "Off you go. Look back now and then."
@@ -123,8 +130,8 @@ func _use(q: Array, p: Player) -> String:
 ## The flower finds its friend.
 func give_posy(n: Npc) -> String:
 	if posies < 1: return ""
-	posies -= 1; given[n.kname] = true; G.fx.hearts(n.position + Vector3.UP * 1.6, 8); n.cheer = 2.0; G.days.log["posy"] = n.kname; G.main.save_game()
-	return {"Juniper": "For me? I'm going to press it in my best book.", "Bram": "A flower. In winter. ...I've got something in my eye. It's steam.", "Wren": "What's this for? I didn't win anything! ...Thank you.", "Otis": "It smells like a day I'd forgotten.", "Pip": "A FLOWER! It's the same size as my HEAD!"}[n.kname]
+	posies -= 1; given[n.kname] = true; G.fx.hearts(n.position + Vector3.UP * 1.6, 8); n.cheer = 2.0; G.days.fact("posy", n.kname); G.days._add(G.days.mine(), "posies", n.kname, 1.0); G.main.save_game()
+	return G.friends.choose(Lines.POSY[n.kname], n.kname)
 
 # ---------------------------------------------------------------- mornings
 func morning() -> void:

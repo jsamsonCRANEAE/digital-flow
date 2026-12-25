@@ -124,13 +124,14 @@ func _process(dt: float) -> void:
 	for p in G.players: # a snowball is on its way to you, and from where
 		var near := p.soon < 0.75 and G.fight.state == "play"; if near and not _soon.get(p.seat, false): _coming(p)
 		_soon[p.seat] = near
-	var fighting := G.fight.state in ["count", "play"]
+	var fighting: bool = G.fight.state in ["count", "play"] and not (G.fight.waves and G.fight.waves.show >= 0.0)      # when they come back to say please, nobody is fighting
 	var night := smoothstep(0.35, 0.7, G.world.night)
 	var goal := {"music_fight": 1.0 if fighting else 0.0, "music_day": 0.0 if fighting else 1.0 - night, "music_night": 0.0 if fighting else night}
 	goal.merge({"tune_lane": 0.0, "tune_waltz": 0.0, "tune_lullaby": 0.0}); var own: String = Goods.item(G.goods.use.tune)[5] if G.goods.use.get("tune", "") != "" else ""
 	if not fighting: # the lane has a tune of its own; from a music box you can take one home
 		if own != "": goal[own] = 1.0; goal.music_day = 0.0; goal.music_night = 0.0
 		if G.players.any(func(q: Player) -> bool: return Lane.inside(q.position, 1.0)): for k: String in goal: goal[k] = 1.0 if k == "tune_lane" else 0.0
+	if G.friends.kind == "evening" and G.friends.who != null: for k: String in goal: goal[k] *= 0.3      # one fire, one story: the music steps back
 	for k: String in music: level[k] = move_toward(level.get(k, 0.0), goal[k], dt * (0.9 if fighting else 0.28)); _vol(k, level[k])
 	want.wind = 0.0; want.slide = 0.0; want.roll = 0.0; want.skate = 0.0; var quick := 0.0
 	var still := get_tree().paused

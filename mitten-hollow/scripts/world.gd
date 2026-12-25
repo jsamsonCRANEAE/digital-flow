@@ -761,6 +761,7 @@ func set_time(t: float) -> void:
 	night = lerpf(a[9], b[9], k); var dull: float = air.cloud * (1.0 - night)      # whatever the day was like, the nights are clear
 	var top: Color = mixc.call(1); var mid: Color = mixc.call(2); var low: Color = mixc.call(3); var lc: Color = mixc.call(4); var amb: Color = mixc.call(6); var fog: Color = mixc.call(8)
 	var blue: float = air.get("blue", 0.0) * (1.0 - night); if blue > 0.0: low = low.lerp(mid, blue); mid = mid.lerp(top, blue * 0.8); fog = fog.lerp(mid, blue * 0.7); lc = lc.lerp(Color(1.0, 0.95, 0.88), blue * 0.6)
+	var warm: float = air.get("warm", 0.0) * (1.0 - night); if warm > 0.0: lc = lc.lerp(Color(1.0, 0.84, 0.62), warm * 0.45); low = low.lerp(Color("ffd9b8"), warm * 0.45); fog = fog.lerp(Color("f6dfd2"), warm * 0.35); amb = amb.lerp(Color("cdbfd8"), warm * 0.30)      # the light has turned
 	if dull > 0.0: # overcast: less blue, softer and cooler light, and more of it from everywhere
 		var grey := fog.lerp(Color(fog.get_luminance(), fog.get_luminance(), fog.get_luminance() * 1.05), 0.55); fog = fog.lerp(grey, dull); top = top.lerp(grey.darkened(0.16), dull); mid = mid.lerp(grey.darkened(0.05), dull); low = low.lerp(grey, dull); lc = lc.lerp(Color(0.92, 0.94, 1.0), dull * 0.7); amb = amb.lerp(Color(0.72, 0.76, 0.90), dull * 0.6)
 	var moon := now > 0.44 and now < 0.86
@@ -807,7 +808,7 @@ func _process(dt: float) -> void:
 	_t += dt
 	var mode: int = G.cfg.time
 	if mode == 0 and hurry < 0.0: # twenty minutes from breakfast to starlight; then the night waits for you
-		var waits := tod >= Days.LATE and tod < 0.86 or G.main.state != "play"; set_time(tod + (0.0 if waits else dt / 1950.0))
+		var waits := tod >= Days.LATE and tod < 0.86 or G.main.state != "play"; set_time(tod + (0.0 if waits else dt / (1950.0 * G.days.longer())))
 	else:
 		var goal: float = hurry if hurry >= 0.0 else [0.0, 0.19, 0.37, 0.64][mode]
 		var d := goal - tod

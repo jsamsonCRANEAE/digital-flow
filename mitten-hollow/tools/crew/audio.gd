@@ -1,7 +1,7 @@
 extends RefCounted
 ## Sound, measured. The mixer of the engine must never be asked to swap the notes of a playing sound (see scripts/sfx.gd), and everybody hears what is near them.
 ## Not in the suite: audio_noise (under a debugger, see tools/crew/audio_freeze.sh) and audio_place, audio_ears, audio_scene (real time, they write what the mixer plays to --out).
-## groups: audio_rules,audio_busy audio_drone,audio_front,audio_sliders,audio_crowd,audio_cues
+## groups: audio_rules,audio_busy audio_drone,audio_front,audio_sliders,audio_crowd,audio_cues,audio_hush
 var T: Node
 
 func _arg(k: String, d: String) -> String:
@@ -156,6 +156,14 @@ func t_audio_crowd() -> void:
 			if was.has(p) and not was[p].is_empty() and (now.is_empty() or now[1] < was[p][1] - 0.02) and was[p][1] < was[p][2] - 0.12: cut.append("%s at %.2f of %.2f" % [was[p][3], was[p][1], was[p][2]])
 			was[p] = now
 	_off(); T.ok(rung.size() >= 8 and cut.is_empty(), "%d kinds of chimes and voices, every one heard to its end %s" % [rung.size(), cut.slice(0, 4)]); T.ok(most > 5 and most <= 9, "at most %d steps and hits at once, of %d started" % [most, i * 9 / 2])
+## The music steps back while the friends tell their story by the fire, and stops fighting when the snowmen come back to say please.
+func t_audio_hush() -> void:
+	T.fresh(); _on(); var s := G.sfx; await T.sim(5.0); var all := func() -> float: return s.level.music_day + s.level.music_night
+	var a: float = all.call(); var f := G.friends; f.kind = "evening"; f.who = f.npc("Juniper"); f.set_process(false); await T.sim(4.0); var b: float = all.call()
+	f.kind = ""; f.who = null; f.set_process(true); G.cfg.game = 2; G.fight.begin(); await T.sim(6.0); var c: float = s.level.music_fight; G.fight.waves.set_process(false); var w := G.fight.waves; var g: Array = []
+	for i in 240: w.show = 0.5; await T.get_tree().physics_frame
+	g = [s.level.music_fight, all.call()]; w.show = -1.0; G.fight.leave(); G.cfg.game = 0; _off(); await T.sim(0.1)
+	T.ok(a > 0.9 and b < 0.35, "quieter while the friends talk by the fire (%.2f, then %.2f)" % [a, b]); T.ok(c > 0.9 and g[0] < 0.1 and g[1] > 0.6, "the fight music ends with the last wave (%.2f, then %.2f and %.2f)" % [c, g[0], g[1]])
 ## A snowball on its way is heard once, before it lands, from its own side. A catch, a thief, a wave and the golden moment have a sound of their own.
 func t_audio_cues() -> void:
 	T.fresh(); var s := G.sfx; _on(); var heard := {}; var p := G.player; G.cfg.difficulty = 0; G.fight.begin(); await T.sim(4.2); G.balls.clear()
