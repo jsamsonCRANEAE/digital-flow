@@ -64,5 +64,21 @@ int main() {
             const auto g = s.grade(k); if (g.level < 3 || q == 1) { const auto c = s.read(k); printf("start %u: bow %.2f, action %.2f %.2f, nut off %.3f, tune %.2f, fret 12 %.2f cents, room %.2f mm, bone %.1f %.1f, %s\n", q, c.relief * 1e3, c.action[0] * 1e3, c.action[1] * 1e3, c.nutOff * 1e3, c.tune, c.worst12, c.buzz * 1e3, s.bone[0] * 1e3, s.bone[1] * 1e3, g.title); for (auto& c : g.checks) if (!c.second) printf("   no: %s\n", c.first.c_str()); } CHECK(g.level == 3); CHECK(s.mentor(k).empty()); if (q == 1) printf("%.1f hours of work and %.0f days of waiting\n", s.shopMin / 60, s.waitH / 24); }
         Setup f = finished(1); CHECK(f.grade(k).level <= 1); Setup lost(1); CHECK(lost.grade(k).level == 0);
     }
+    {   // what you made yourself. Nothing given, or nonsense given: every reading stays what it was, to the last bit
+        auto same = [&](const Setup& a, const Setup& b) { const auto p = a.lay(k), q = b.lay(k); bool ok = a.pullAll() == b.pullAll() && a.safety(700) == b.safety(700); for (int i = 0; i < 6; ++i) ok &= p.action[i] == q.action[i] && p.nut[i] == q.nut[i] && p.comp[i] == q.comp[i] && a.T[i] == b.T[i] && a.loose[i] == b.loose[i]; return ok; };
+        Setup base = finished(2); scrapeAll(base); glueUp(base); base.settle(k, 24); base.tune(k); base.settle(k, 100); base.tune(k); double none[Setup::OWN], junk[Setup::OWN]; for (double& v : none) v = NAN; for (int i = 0; i < Setup::OWN; ++i) junk[i] = i % 3 ? -1 : 1e9;
+        { Setup s = base; s.given(none); CHECK(same(s, base)); s.given(junk); CHECK(same(s, base)); }
+        double g[Setup::OWN] = {}; g[Setup::BLANK] = .0094; g[Setup::STAND] = .0062; g[Setup::STAND + 1] = .0058; for (int i = 0; i < 6; ++i) g[Setup::NOTCH + i] = .0009; Setup s = base; s.given(g);
+        CHECK(s.own[Setup::BLANK] == 0);                                    // glued: that bridge stays the one that was glued
+        CHECK(s.bone[0] == .0062 && s.bone[1] == .0058 && s.nut[3] == .0009); s.tune(k); CHECK(s.lay(k).action[0] > base.lay(k).action[0] + 2e-4);   // a taller saddle and higher slots lift the strings
+        const double a0 = s.lay(k).action[0]; s.fileNut(0, 10); const double cut = s.nut[0]; s.given(g); CHECK(s.nut[0] == cut);                    // told the same again, it keeps your filing
+        s.takeBone(k, true); s.sandBone(0, 10); const double low = s.bone[0]; s.takeBone(k, false); s.given(g); CHECK(s.bone[0] == low); s.newBone(); CHECK(s.bone[0] == .0062); s.given(none); CHECK(s.bone[0] == .0056 && s.nut[3] == base.born[3]); (void)a0;
+        // before the glue the height of the bridge counts: 9.4 mm less what the dome takes is the drawing's 9.0
+        Setup f = seated(4, false); f.given(g); printf("a 9.4 mm blank, fitted, ends %.2f mm off the drawing\n", f.thicker() * 1e3); CHECK(std::fabs(f.thicker()) < 1e-4); g[Setup::BLANK] = .0100; Setup h = seated(4, false); h.given(g); CHECK(std::fabs(h.lay(k).saddle[2] - f.lay(k).saddle[2] - 6e-4) < 1e-9);   // 0.6 mm more bridge lifts the saddle by 0.6 mm
+        // pins that sit high make a string settle for longer, a tuner that turns by itself never stops
+        double q[Setup::OWN] = {}; q[Setup::PINUP] = .002; q[Setup::LOOSE + 5] = 1; Setup r = finished(2); scrapeAll(r); r.given(q); glueUp(r); r.settle(k, 24); r.tune(k); Setup c = finished(2); scrapeAll(c); glueUp(c); c.settle(k, 24); c.tune(k); r.settle(k, 24); c.settle(k, 24); printf("a day later: string 6 at %.1f cents with a high pin, %.1f without\n", r.sharp(0), c.sharp(0)); CHECK(r.sharp(0) < c.sharp(0) - .5); r.settle(k, 2000); CHECK(r.loose[5] > .29 * Setup::SLACK && r.loose[2] < 1e-9);
+        // loose neck bolts: the strings pull the neck up, and the action with it
+        double b[Setup::OWN] = {}; b[Setup::TIPS] = .0016; Setup e = base; e.given(b); CHECK(e.lay(k).action[0] > base.lay(k).action[0] + 5e-4);
+    }
     printf("%d of %d checks passed\n", n - bad, n); return bad;
 }

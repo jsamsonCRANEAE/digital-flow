@@ -32,9 +32,29 @@ public:
 
     explicit Setup(unsigned sd = 1) : film(GX * GY, 0), soft(GX * GY, 0), flaw(GX * GY, 0), rough(GX * GY, .1), last(GX * GY, 0), seed(sd), rng(sd * 977 + 5) {
         std::uniform_real_distribution<double> u(-1, 1); const double a = u(rng) < 0 ? -1 : 1; off[0] = a * (3.2 + 1.2 * u(rng)) * 1e-3; off[1] = a * (1.6 + 1.2 * u(rng)) * 1e-3;                 // put down by eye
-        for (double& v : under) v = 0; for (double& v : skin) v = 0; for (int i = 0; i < ST; ++i) { take[i] = -.004; loose[i] = SLACK; snapped[i] = false; nut[i] = (.52 + .05 * u(rng) - .045 * i) * 1e-3; crown[i] = 1.6e-3; }
+        for (double& v : under) v = 0; for (double& v : skin) v = 0; for (int i = 0; i < ST; ++i) { take[i] = -.004; loose[i] = SLACK; snapped[i] = false; nut[i] = born[i] = (.52 + .05 * u(rng) - .045 * i) * 1e-3; crown[i] = 1.6e-3; }
         bone[0] = .0056; bone[1] = .0052;
     }
+
+    // ---------- what your own bridge, saddle, nut, pins, tuners and neck bolts bring, from the benches where you make them ----------
+    // Everywhere 0 means the shop's own, so an old save reads as it always did
+    enum { BLANK, SPRING, SLOT, THICK = SLOT + 2, CROWN = THICK + 2, STAND = CROWN + ST, NOTCH = STAND + 2, PINUP = NOTCH + ST, CHIP = PINUP + ST, LOOSE = CHIP + ST, TIPS = LOOSE + ST, OWN };
+    double own[OWN] = {}, born[ST];                                       // born: the heights of the shop's nut slots, from the seed
+    double startBone(int e) const { return own[STAND + e] > 0 ? own[STAND + e] : e ? .0052 : .0056; }
+    double startNut(int i) const { return own[NOTCH + i] > 0 ? own[NOTCH + i] : born[i]; }
+    double startCrown(int i) const { return own[CROWN + i] > 0 ? own[CROWN + i] : 1.6e-3; }
+    double saddleT(int i) const { const double a = own[THICK] > 0 ? own[THICK] : .0032, b = own[THICK + 1] > 0 ? own[THICK + 1] : .0032; return a + (b - a) * i / 5.; }
+    double play(int i) const { if (!(own[SLOT] > 0) || !(own[THICK] > 0)) return 0; const double w = own[SLOT] + (own[SLOT + 1] - own[SLOT]) * i / 5.; return std::max(0., w - saddleT(i)); }      // room beside a loose saddle
+    double slack0(int i) const { return SLACK * (1 + 500 * own[PINUP + i] + 250 * own[CHIP + i]); }                                                             // ESTIMATE: a ball end that sits high, or on a chipped hole, beds in for longer
+    // Hands over what you made. A bridge that is glued stays the bridge that was glued. A new saddle or a new nut starts from its own height again, one that has not changed keeps the work done on it here
+    void given(const double* g) {
+        static const double most[] = {.02, 5, .008, .008, .008, .008}; double w[OWN]; for (int i = 0; i < OWN; ++i) { const double top = i < CROWN ? most[i] : i < STAND ? .006 : i < NOTCH ? .015 : i < PINUP ? .004 : i < LOOSE ? .02 : i < TIPS ? 1 : .01; w[i] = std::isfinite(g[i]) && g[i] > 0 && g[i] <= top ? g[i] : 0; }
+        if (glued) for (int i = BLANK; i < THICK; ++i) w[i] = own[i]; auto differs = [&](int a, int b) { for (int i = a; i < b; ++i) if (std::fabs(w[i] - own[i]) > 1e-4 * std::max(w[i], own[i])) return true; return false; };
+        const bool saddle = differs(THICK, NOTCH), nuts = differs(NOTCH, PINUP); double was[ST]; for (int i = 0; i < ST; ++i) was[i] = slack0(i); for (int i = 0; i < OWN; ++i) own[i] = w[i]; for (int i = 0; i < ST; ++i) loose[i] += slack0(i) - was[i];
+        if (saddle) { bone[0] = startBone(0); bone[1] = startBone(1); for (int i = 0; i < ST; ++i) crown[i] = startCrown(i); } if (nuts) for (int i = 0; i < ST; ++i) nut[i] = startNut(i); pull(nullptr);
+    }
+    double thicker() const { return own[BLANK] > 0 ? own[BLANK] - under[NB / 2] - .009 : 0; }                                                                    // your finished bridge against the drawing's 9.0 mm
+    double tips() const { return own[TIPS] > 0 ? own[TIPS] * std::min(1., pullAll() / 700) : 0; }                                                                 // how far loose neck bolts let the strings tip the neck, at the saddle
     static const Plate& top() { static const Plate p(woods().front()); return p; }
     static bool covered(double x, double y) { const double sy = -(SCALE - Neck::JOINT); return (std::fabs(x) < HALF && y < sy + .016 && y > sy - .017) || (std::fabs(x) < .0285 && y > -.0915); }      // under the bridge, and under the end of the fretboard
     static double partX(int k) { return HALF * (2. * k / (NB - 1) - 1); }
@@ -109,7 +129,7 @@ public:
     Vec pressed(double* spring = nullptr) const {
         Vec g = seat(); auto c = clamp; std::sort(c.begin(), c.end()); if (spring) *spring = 0; if (c.empty()) return g; auto at = [&](double x) { const double q = std::clamp((x / HALF + 1) / 2 * (NB - 1), 0., NB - 1.); const int i = std::min(NB - 2, int(q)); return g[i] + (g[i + 1] - g[i]) * (q - i); }; Vec o(NB);
         for (int k = 0; k < NB; ++k) { const double x = partX(k); double base; if (c.size() == 1) base = at(c[0]); else if (x <= c.front()) base = at(c[0]) + (at(c[0]) - at(c[1])) / (c[0] - c[1]) * (x - c[0]); else if (x >= c.back()) { const size_t n = c.size(); base = at(c[n - 1]) + (at(c[n - 1]) - at(c[n - 2])) / (c[n - 1] - c[n - 2]) * (x - c[n - 1]); } else { size_t j = 0; while (c[j + 1] < x) ++j; base = at(c[j]) + (at(c[j + 1]) - at(c[j])) * (x - c[j]) / (c[j + 1] - c[j]); } o[k] = std::max(0., g[k] - base); }
-        if (spring && c.size() > 1) { const double a = std::max(.02, std::max(-c.front(), c.back())), EI = 18.6e9 * .03 * std::pow(.0075, 3) / 12; *spring = 3 * EI * std::max(at(c.front()), at(c.back())) / (a * a * a) / (.01 * .03) * PEEL; }          // ebony wing, 30 mm wide and about 7.5 mm thick, bent like a cantilever. ESTIMATE: it hangs on its last 10 mm
+        if (spring && c.size() > 1) { const double a = std::max(.02, std::max(-c.front(), c.back())), EI = 18.6e9 * .03 * std::pow(.0075, 3) / 12 * (own[SPRING] > 0 ? own[SPRING] : 1); *spring = 3 * EI * std::max(at(c.front()), at(c.back())) / (a * a * a) / (.01 * .03) * PEEL; }          // ebony wing, 30 mm wide and about 7.5 mm thick, bent like a cantilever. ESTIMATE: it hangs on its last 10 mm
         return o;
     }
     bool glue() { if (glued || clock < 0 || clamp.empty()) return false; line = pressed(&stored); wetness = 1; for (double w : when) wetness = std::min(wetness, std::clamp(1 - (w - 5) / 7., 0., 1.)); glued = true; clock = -1; glueH = 0; return true; }        // open 5 minutes, set by 12, as on the box bench
@@ -129,36 +149,36 @@ public:
     double give = 1e-6, lift = 1e-4, fittedAt = -1; const Neck* fitted = nullptr;
     // Tension in each string. They share one neck and one top, so every string you tighten slackens the other five
     void pull(const Neck* k) {
-        if (k && (k != fitted || k->shopMin != fittedAt)) fit(*k); const double c = give * (1 + .15 * (1 - std::exp(-creep / 60))); double K[ST], u[ST]; for (int i = 0; i < ST; ++i) { const auto& s = Neck::strings()[i]; K[i] = s.EA / (SCALE + behind(i)); u[i] = take[i] + lift * rod - (SLACK - loose[i]) - (boneOut ? .03 : (.0056 - .0004 * i / 5. - bone_(i)) * .35); if (snapped[i]) u[i] = -1; }
+        if (k && (k != fitted || k->shopMin != fittedAt)) fit(*k); const double c = give * (1 + .15 * (1 - std::exp(-creep / 60))); double K[ST], u[ST]; for (int i = 0; i < ST; ++i) { const auto& s = Neck::strings()[i]; K[i] = s.EA / (SCALE + behind(i)); u[i] = take[i] + lift * rod - (slack0(i) - loose[i]) - (boneOut ? .03 : ((own[STAND] > 0 ? startBone(0) + (startBone(1) - startBone(0)) * i / 5. : .0056 - .0004 * i / 5.) - bone_(i)) * .35); if (snapped[i]) u[i] = -1; }
         bool on[ST]; for (int i = 0; i < ST; ++i) on[i] = u[i] > 0; double S = 0; for (int it = 0; it < 12; ++it) { double a = 0, b = 1; for (int i = 0; i < ST; ++i) if (on[i]) { a += K[i] * u[i]; b += K[i] * c; } S = a / b; bool same = true; for (int i = 0; i < ST; ++i) { const bool q = u[i] - c * S > 0; same &= q == on[i]; on[i] = q; } if (same) break; } for (int i = 0; i < ST; ++i) T[i] = on[i] ? std::max(0., K[i] * (u[i] - c * S)) : 0;
     }
     // Turn a tuner button. Returns 0, 1 if the string snapped, 2 if the bridge let go
-    int turn(const Neck& k, int i, double turns) { if (!glued || snapped[i]) return 0; take[i] = std::max(-.006, take[i] + turns * GEAR); shopMin += std::fabs(turns) * .012; pull(&k); if (T[i] / core(i) > BREAK) { snapped[i] = true; take[i] = -.004; loose[i] = SLACK; pull(&k); failure = "String " + std::to_string(6 - i) + " snapped."; return 1; } if (safety(pullAll()) < 1) { lifted = true; for (double& v : take) v = -.004; pull(&k); failure = "The bridge let go."; return 2; } return 0; }
-    void replaceString(int i) { snapped[i] = false; take[i] = -.004; loose[i] = SLACK; shopMin += 6; }
+    int turn(const Neck& k, int i, double turns) { if (!glued || snapped[i]) return 0; take[i] = std::max(-.006, take[i] + turns * GEAR); shopMin += std::fabs(turns) * .012; pull(&k); if (T[i] / core(i) > BREAK) { snapped[i] = true; take[i] = -.004; loose[i] = slack0(i); pull(&k); failure = "String " + std::to_string(6 - i) + " snapped."; return 1; } if (safety(pullAll()) < 1) { lifted = true; for (double& v : take) v = -.004; pull(&k); failure = "The bridge let go."; return 2; } return 0; }
+    void replaceString(int i) { snapped[i] = false; take[i] = -.004; loose[i] = slack0(i); shopMin += 6; }
     double freq(int i) const { const auto& s = Neck::strings()[i]; const double mu = s.pull / std::pow(2 * SCALE * s.f, 2); return T[i] > 1e-6 ? std::sqrt(T[i] / mu) / 2 / (SCALE + behindBridge(i)) : 0; }
     double behindBridge(int i) const { return front(i) + error(i) + crown[i]; }
     double sharp(int i) const { const double f = freq(i); return f > 0 ? std::max(-2400., 1200 * std::log2(f / Neck::strings()[i].f)) : -2400; }                      // cents from the open note
     // Everyone to pitch, round and round, as a patient hand would do it
     bool tune(const Neck& k) { if (!glued || boneOut) return false; for (int round = 0; round < 40; ++round) { double worst = 0; for (int i = 0; i < ST; ++i) { if (snapped[i]) return false; if (T[i] < 1) { const int r = turn(k, i, .5); if (r) return false; worst = 999; continue; } const double c = sharp(i); worst = std::max(worst, std::fabs(c)); const double want = T[i] * std::pow(2., -c / 600), d = (want - T[i]) * (SCALE + behind(i)) / Neck::strings()[i].EA; if (turn(k, i, std::clamp(d / GEAR, -1.5, 1.5))) return false; } if (worst < .3) { tuned = true; return true; } } return false; }
-    void stretch(const Neck& k, int i) { if (T[i] < 20) return; loose[i] *= .3; shopMin += 1; pull(&k); }
+    void stretch(const Neck& k, int i) { if (T[i] < 20) return; loose[i] = std::max(loose[i] * .3, own[LOOSE + i] > 0 ? .3 * slack0(i) : 0); shopMin += 1; pull(&k); }
     // Hours pass. Windings bed in, the glue hardens, wood creeps, and a weak bridge lets go
-    bool settle(const Neck& k, double h) { waitH += h; dryH += h; if (glueH >= 0) glueH += h; if (pullAll() > 300) { for (int i = 0; i < ST; ++i) if (T[i] > 20) loose[i] *= std::exp(-h / 14); creep += h; heldH += h; if (safety(pullAll(), creep > 100) < 1) { lifted = true; for (double& v : take) v = -.004; pull(&k); failure = "The bridge has lifted."; return false; } } pull(&k); return true; }
+    bool settle(const Neck& k, double h) { waitH += h; dryH += h; if (glueH >= 0) glueH += h; if (pullAll() > 300) { for (int i = 0; i < ST; ++i) if (T[i] > 20) loose[i] = std::max(loose[i] * std::exp(-h / 14), own[LOOSE + i] > 0 ? std::min(loose[i], .3 * slack0(i)) : 0); creep += h; heldH += h; if (safety(pullAll(), creep > 100) < 1) { lifted = true; for (double& v : take) v = -.004; pull(&k); failure = "The bridge has lifted."; return false; } } pull(&k); return true; }
 
     // ---------- setup ----------
     double bone_(int i) const { return bone[0] + (bone[1] - bone[0]) * i / 5.; }
     // The guitar as it stands now, in the same terms as the neck bench
     Neck::Set lay(const Neck& k) const {
-        Neck::Set o = k.bow(pullAll(), rod); const double over = k.saddleGap() - Neck::NEED; for (int i = 0; i < ST; ++i) { o.nut[i] = o.low + nut[i]; o.stand[i] = bone_(i); o.saddle[i] = o.stand[i] - over; o.comp[i] = behindBridge(i); const double x12 = k.slotOr(12); o.action[i] = o.nut[i] + (o.saddle[i] - o.nut[i]) * x12 / (SCALE + o.comp[i]) - k.at(o, 12, i); } return o; }
+        Neck::Set o = k.bow(pullAll(), rod); const double over = k.saddleGap() - Neck::NEED - thicker() - tips(); for (int i = 0; i < ST; ++i) { o.nut[i] = o.low + nut[i]; o.stand[i] = bone_(i); o.saddle[i] = o.stand[i] - over; o.comp[i] = behindBridge(i); const double x12 = k.slotOr(12); o.action[i] = o.nut[i] + (o.saddle[i] - o.nut[i]) * x12 / (SCALE + o.comp[i]) - k.at(o, 12, i); } return o; }
     double clearOne(const Neck& k, const Neck::Set& o, int i) const { return o.nut[i] + (o.saddle[i] - o.nut[i]) * k.slotOr(1) / (SCALE + o.comp[i]) - k.at(o, 1, i); }                       // open string over fret 1
     static double clearGoal(int i) { return (.5 - .05 * i) * 1e-3; }
     void turnRod(const Neck& k, double to) { shopMin += 1 + 4 * std::fabs(to - rod); rod = std::clamp(to, 0., 2.); pull(&k); }
     void takeBone(const Neck& k, bool out) { boneOut = out; shopMin += 3; pull(&k); }
     // Strokes of the saddle's flat foot on 120 grit. lean as before: the end you press harder loses more
     void sandBone(double lean, int strokes) { if (!boneOut) return; for (int e = 0; e < 2; ++e) bone[e] = std::max(.0002, bone[e] - FILE_BONE * strokes * (1 + .7 * lean * (e ? 1 : -1))); shopMin += .05 * strokes; }
-    void newBone() { bone[0] = .0056; bone[1] = .0052; for (double& v : crown) v = 1.6e-3; shopMin += 45; }
+    void newBone() { bone[0] = startBone(0); bone[1] = startBone(1); for (int i = 0; i < ST; ++i) crown[i] = startCrown(i); shopMin += 45; }
     void fileNut(int i, int strokes) { nut[i] = std::max(-.001, nut[i] - FILE_NUT * strokes); shopMin += .08 * strokes; }
     void fillNut(int i) { nut[i] += 5e-4; shopMin += 20; }                  // bone dust and glue, then start that slot again
-    void fileCrown(int i, double d) { crown[i] = std::clamp(crown[i] + d, 4e-4, 2.8e-3); shopMin += 1; }
+    void fileCrown(int i, double d) { const double lean = bone_(i) * play(i) / .005; crown[i] = std::clamp(crown[i] + d, 4e-4 - lean, std::max(4e-4, saddleT(i) - 4e-4) - lean); shopMin += 1; }      // a loose saddle leans in its slot and takes its crown with it
 
     // ---------- mentor and grade ----------
     std::vector<Advice> mentor(const Neck& k) const {

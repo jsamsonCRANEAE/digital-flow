@@ -11,6 +11,7 @@ int main() { return 0; }
 #include "kobo/Neck.h"
 #include "kobo/Setup.h"
 #include "kobo/Shop.h"
+#include "kobo/st_kasagi.h"
 #include <memory>
 using namespace kobo;
 static std::unique_ptr<Bench> B, V; static std::unique_ptr<Cut> C; static std::unique_ptr<Strip> S;
@@ -133,11 +134,13 @@ API int neck_string() { NS_ = K->stringUp(); std::ostringstream o; auto row = [&
 static std::unique_ptr<Setup> E; static Neck::Set ES;
 static const Neck& EK() { return ownNeck() ? *K : Setup::lent(); }
 static void end_io(IO o) { auto& s = *E; o.n(s.seed); for (double& v : s.off) o.d(v); for (double& v : s.under) o.d(v); o.n(s.masked); for (Vec* a : {&s.film, &s.soft, &s.flaw, &s.rough, &s.last}) for (int g : Setup::top().index) o.d((*a)[g]); o.d(s.charge); o.d(s.dryH); o.n(s.sessions); o.n(s.dirty); o.n(s.polished);
-    o.n(s.opened); for (double& v : s.skin) o.d(v); o.list(s.clamp); o.list(s.when); o.d(s.clock); o.d(s.glueH); o.n(s.glued); o.n(s.lifted); o.list(s.line); o.n(s.rehearsed); o.d(s.stored); o.d(s.wetness); for (double& v : s.take) o.d(v); for (double& v : s.loose) o.d(v); for (bool& v : s.snapped) o.n(v); o.d(s.creep); o.d(s.heldH); o.n(s.tuned); o.d(s.rod); for (double& v : s.nut) o.d(v); for (double& v : s.bone) o.d(v); for (double& v : s.crown) o.d(v); o.n(s.boneOut); o.d(s.shopMin); o.d(s.waitH); if (!o.save) { s.failure = "The bridge let go."; s.pull(&EK()); } }
+    o.n(s.opened); for (double& v : s.skin) o.d(v); o.list(s.clamp); o.list(s.when); o.d(s.clock); o.d(s.glueH); o.n(s.glued); o.n(s.lifted); o.list(s.line); o.n(s.rehearsed); o.d(s.stored); o.d(s.wetness); for (double& v : s.take) o.d(v); for (double& v : s.loose) o.d(v); for (bool& v : s.snapped) o.n(v); o.d(s.creep); o.d(s.heldH); o.n(s.tuned); o.d(s.rod); for (double& v : s.nut) o.d(v); for (double& v : s.bone) o.d(v); for (double& v : s.crown) o.d(v); o.n(s.boneOut); o.d(s.shopMin); o.d(s.waitH); for (double& v : s.own) o.d(v); if (!o.save) { s.failure = "The bridge let go."; s.pull(&EK()); } }
 API void end_new(int seed) { E = std::make_unique<Setup>(seed); }
 API int end_pack() { pack.clear(); end_io({true, pack}); return (int)pack.size(); }
 API void end_unpack() { if (inb.empty()) return; E = std::make_unique<Setup>(unsigned(inb[0])); end_io({false, inb}); }
 API int end_own() { return ownNeck(); }
+// 39 numbers in the order of Setup's list, from in_ptr. The last one arrives as the torque on the neck bolts, or below 0 for the shop's
+API void end_given() { inb.resize(Setup::OWN, 0); double& t = inb[Setup::TIPS]; t = t >= 0 ? Kasagi::dropFor(t) : 0; E->given(inb.data()); }
 API void end_slide(int e, double d) { E->slide(e, d); }
 API void end_sand(double lean, int n) { E->sand(lean, n); }
 API void end_mask(int on) { E->mask(on); }

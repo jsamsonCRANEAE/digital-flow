@@ -1,5 +1,6 @@
 """Builds what the browser bench needs: the C++ core as WebAssembly plus the shared data, in web/data.js, and one file for each station, web/st_<id>.data.js.
 python sim/build_web.py <build>              everything
+python sim/build_web.py <build> bench        only web/data.js: the workshop's own core, models and data
 python sim/build_web.py <build> togi koma    only these stations. web/data.js and sim/include/kobo/Data.h are left alone, so seven people can build side by side
 <build> is the folder with GLBs from blender/export.py. A station whose GLBs are not there keeps the models it has.     needs: pip install ziglang numpy pillow"""
 import sys, os, re, glob, json, base64, gzip, math, subprocess, tempfile
@@ -34,9 +35,9 @@ def station(i, build):
 
 
 ALL = sorted(os.path.basename(p)[3:-4] for p in glob.glob(f'{R}/sim/web/st_*.cpp')); build = sys.argv[1]; only = sys.argv[2:]
-assert set(only) <= set(ALL), f'the stations are {", ".join(ALL)}'
-for i in only or ALL: station(i, build)
-if only: sys.exit()
+assert set(only) <= {*ALL, 'bench'}, f'the stations are {", ".join(ALL)}, and bench is the workshop itself'
+for i in [k for k in only if k != 'bench'] if only else ALL: station(i, build)
+if only and 'bench' not in only: sys.exit()
 
 from game.core import geometry as G
 import runpy; runpy.run_path(f'{R}/sim/gen_data.py')
