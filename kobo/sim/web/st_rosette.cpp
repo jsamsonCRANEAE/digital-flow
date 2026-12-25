@@ -18,7 +18,7 @@ API double rosette_swing(double a0, double a1, double P, int leaf) { return T->s
 API double rosette_quarter(int leaf, int end) { return T->quarter(leaf)[end ? 1 : 0]; }
 API void rosette_widen(int wall) { T->widen(wall); }
 // clear
-API double rosette_clear(double r, double a0, double a1, double b) { return T->clear(r, a0, a1, b / K) * K; }
+API double rosette_clear(double r, double a0, double a1, double b, double to) { return T->clear(r, a0, a1, b / K, to / K) * K; }
 API double rosette_gauge(double a, double r) { return T->gauge(a, r) * K; }
 API int rosette_track(double r) { return T->track(r); }
 API void rosette_refill() { T->refill(); }

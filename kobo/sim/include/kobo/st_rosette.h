@@ -126,11 +126,12 @@ public:
     // ---------- 2. the channel ----------
     int track(double r) const { return std::clamp(int(std::lround((r - ri() - .003) / .002)), 0, NR - 3); }               // a 6 mm chisel covers three cells
     // The chisel goes from a0 to a1 at radius r. Its edge is straight, so it takes its shaving from the highest wood under it. Returns how far the split dives at the hand, m
-    double clear(double r, double a0, double a1, double b) {
+    // to above 0: the hand skims, and stops cutting where the floor is already that deep. That is how one even layer is taken off all round
+    double clear(double r, double a0, double a1, double b, double to_ = 0) {
         const double da = turn(a0, a1); if (!da || glued) return 0; const int dir = da > 0 ? 1 : -1; heading(dir); lastDir = dir; const int i0 = track(r); const double R = (RI + RO) / 2; b *= chisel;
         auto L = [&](double t) { return std::fmod((run + t) * R, .020); };                                               // the chip breaks after 20 mm, and the next one starts at nothing
         walk(a0, a1, [&](int k, int dr, double t) { if (k == prevK) return; prevK = k; const double a = phi(k); double top = 1; for (int i = i0; i < i0 + 3; ++i) top = std::min(top, d[k * NR + i]);
-            const double to = std::min(T0, top + b + dive(L(t), b, a, rho, dr)); for (int i = i0; i < i0 + 3; ++i) d[k * NR + i] = std::max(d[k * NR + i], to);
+            const double cut = to_ > 0 ? std::clamp(to_ - top, 0., b) : b, to = std::min(T0, top + cut + dive(L(t), cut, a, rho, dr)); for (int i = i0; i < i0 + 3; ++i) d[k * NR + i] = std::max(d[k * NR + i], to);
             if (i0 == 0) tear[0][k] = std::max(tear[0][k], tearOf(d[k * NR], c[0][k], a)); if (i0 + 3 == NR) tear[1][k] = std::max(tear[1][k], tearOf(d[k * NR + NR - 1], c[1][k], a)); shopMin += .034; });
         run += std::fabs(da); in = 0; return dive(L(0), b, a1, rho, dir);
     }
@@ -237,7 +238,7 @@ public:
         if (tool == CLEAR && !glued) {
             const double T = std::max(hi(tear[0]), hi(tear[1])), hiD = dmax(), st = seat(); if (T > .1e-3) say(T > .25e-3 ? 2 : 1, mm("The wall tore, %.1f mm into the face.", T), "The floor went below your score there. Fibres that were still whole pulled out from under the edge.", "Undo, and score that circle deeper before you go on.");
             if (hiD > T0 - 1e-3) say(2, "Stop. There is less than a millimetre of spruce under the chisel.", mm("The floor is %.1f mm deep here.", hiD), "Glue a thin ring of spruce into the channel and cut it again."); else if (st > 2.0e-3) say(2, mm("Too deep. The floor is at %.1f mm.", st), "A 3 mm top keeps less than a millimetre of spruce here.", "Glue a thin ring of spruce into the channel and cut it again.");
-            else if (hiD > 1.7e-3 && hiD > st + .15e-3) say(1, mm("There is a pit %.1f mm deep.", hiD), std::fabs(rho) > .005 ? "One way round the chisel combs. The other way the fibres dive, and it follows them down." : "The chisel took more than you meant.", "Go round the other way with a thin bite. Over a pit the ring stands on glue alone."); else if (hiD > 1.6e-3 && v.empty()) say(1, mm("The deepest place is %.2f mm.", hiD), "The ring stands on the high spots, and over the low ones there is only glue.", "Stop there. Take the high places down to 1.5 and leave this one alone.");
+            else if (hiD > 1.7e-3 && hiD > st + .15e-3) say(1, mm("There is a pit %.1f mm deep.", hiD), std::fabs(rho) > .005 && lastDir * rho > 0 ? "One way round the chisel combs. This way the fibres dive, and it follows them down." : "The chisel went over this place more often than the rest.", std::fabs(rho) > .005 && lastDir * rho > 0 ? "Go round the other way with a thin bite. Over a pit the ring stands on glue alone." : "Take the high places down to 1.5 and leave this one alone. Over a pit the ring stands on glue alone."); else if (hiD > 1.6e-3 && v.empty()) say(1, mm("The deepest place is %.2f mm.", hiD), "The ring stands on the high spots, and over the low ones there is only glue.", "Stop there. Take the high places down to 1.5 and leave this one alone.");
             if (dmin() >= 1.4e-3 && hiD <= 1.6e-3) say(0, "One even floor.", "The wall is cut to 1.8 mm and the floor is at 1.5. Leave that difference alone. It keeps your corners clean.", "Now make the ring.");
         }
         if (tool == RING && !glued) {

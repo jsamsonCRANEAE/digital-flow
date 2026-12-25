@@ -15,7 +15,7 @@ def cutter():
     """The arm that turns on the pin, with a grip over it. The blade block slides on it and is a model of its own."""
     return join('rosette_cutter', [box('arm', (92, 12, 7), (31, 0, 15.5), 'brass', 1.2), lathe('collar', [(3.1, 10.5), (9, 10.5), (9.6, 11.2), (9.6, 19.8), (9, 20.5), (3.1, 20.5)], material='brass'), box('slot', (30, 4, .3), (58, 0, 19.1), 'steel_dark', .1),
                                    *[box(f'm{i}', (.35, 2.6 if i % 5 else 4.2, .16), (45 + i * 1.25, 4.4, 19.05), 'ink', 0) for i in range(21)], cyl('stop', 3.4, 2.4, (78.4, 0, 15.5), 'steel_dark', .5, rot=(0, 90, 0)),
-                                   lathe('grip', [(0, 20.5), (9.6, 20.5), (11.5, 25), (10.6, 40), (13.2, 52), (15.2, 61), (13.4, 68), (7, 71), (0, 71.6)], material='wood:oak', segs=48), lathe('ring', [(10, 21.2), (11.3, 21.2), (11.9, 22.6), (11.4, 24), (10, 24)], material='brass')])
+                                   lathe('grip', [(0, 20.5), (8.4, 20.5), (9.4, 24), (8.8, 32), (10.6, 40), (12.2, 46), (11, 51), (6, 53.4), (0, 53.9)], material='wood:oak', segs=48), lathe('ring', [(8.6, 21), (10, 21), (10.5, 22.2), (10, 23.4), (8.6, 23.4)], material='brass')])
 
 
 def dog():
@@ -36,7 +36,7 @@ def gauge():
 
 
 def rod():
-    return join('rosette_rod', [cyl('rod', 1, 46, (0, 0, 23), 'steel', .3), cyl('cap', 2.6, 3, (0, 0, 46), 'steel_dark', .5), *[cyl(f'r{i}', 1.06, .3, (0, 0, 15.2 + i * 1.6), 'ink', 0) for i in range(12)]])
+    return join('rosette_rod', [cyl('rod', 1, 27, (0, 0, 13.5), 'steel', .3), cyl('cap', 2.4, 2.4, (0, 0, 27), 'brass', .5), *[cyl(f'r{i}', 1.05, .2, (0, 0, 15.6 + i * 1.5), 'ink', 0) for i in range(6)]])
 
 
 def hira():
