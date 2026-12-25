@@ -70,7 +70,7 @@ func title() -> String: return "Day %d.  %s." % [n, sky().name]
 
 ## Close the diary page, turn it, and think of something for tomorrow.
 func turn() -> void:
-	var pg := page(); pg.log = log; book.append(pg); if book.size() > 400: book.pop_front()
+	var pg := page(); pg.log = log; book.append(pg)
 	var was := today; n += 1; log = {}; got = {}; good = false; told = false; today = []; found = false; gift_at = Vector2.INF
 	for p: String in PARTS:
 		# through every idea of a kind once before any comes back; never the same two days running, and one kind of angel a day will do

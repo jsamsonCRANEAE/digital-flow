@@ -20,7 +20,7 @@ func _ready() -> void:
 	var t0 := Time.get_ticks_msec(); headless = DisplayServer.get_name() == "headless"
 	randomize(); G.main = self; process_mode = Node.PROCESS_MODE_ALWAYS
 	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF     # only what moves in simulation steps opts in: children, sled, snowballs
-	_actions(); _load(); G.pad = Pad.new(); add_child(G.pad)
+	_actions(); add_child(store); _load(); store.hello(); G.pad = Pad.new(); add_child(G.pad)
 	var args := OS.get_cmdline_user_args()
 	for a in args: if a.begins_with("--shot") or a.begins_with("--test"): bot = true; done = {}; G.cfg.fullscreen = false; G.cfg.time = 0; G.cfg.quality = 2; G.cfg.blur = 1; G.cfg.ink = 1; G.cfg.words = Words.ALL; G.cfg.fps = false; G.cfg.lens = true; G.cfg.difficulty = 1; G.cfg.aim_help = true; G.cfg.merge({"coat": 0, "scarf": 0, "hat": 0, "face": 0, "guests": [[3, 4, 1, 1], [1, 2, 4, 2], [5, 6, 3, 3]], "rivals": false, "stacked": false}, true)
 	G.noise_tex = _noise(); Rays.put("g_noise", G.noise_tex); G.soft_mat = G.soft(0.55); G.snow_mat = G.lined(0.55)
@@ -195,7 +195,7 @@ func ask_fight() -> void: state = "pause"; get_tree().paused = true; _pointer();
 func start_fight() -> void: start_play(); _guide = 0; get_tree().paused = false; G.fight.begin()
 func pause() -> void:
 	if state != "play": return
-	state = "pause"; get_tree().paused = true; G.pad.hush(); _pointer(); G.ui.show_pause()
+	state = "pause"; get_tree().paused = true; G.pad.hush(); _pointer(); G.ui.show_pause(); save_game()
 func resume() -> void: state = "play"; get_tree().paused = false; G.ui.close(); _grab()
 ## Controller or mouse in hand? The pointer hides while a controller works the menus.
 func _hands(pad: bool) -> void:
@@ -384,19 +384,17 @@ func _actions() -> void:
 
 # ---------------------------------------------------------------- remembering
 var _saved_men: Array = []; var _saved_friends := {}; var _saved_cat := {}; var _saved_goods := {}; var _saved_uni := {}; var _saved_santa := {}
-var save_path := "user://hollow.cfg"
+var save_path := "user://hollow.cfg"; var store := Store.new()      # how it gets onto the disk and back: store.gd
 func save_cfg() -> void: _write()
 func save_game() -> void: _write()
 func _write() -> void:
-	if bot: return
-	var c := ConfigFile.new()
-	for k: String in G.cfg: c.set_value("settings", k, G.cfg[k])
-	c.set_value("day", "done", done); c.set_value("day", "stats", stats); c.set_value("day", "finale", finale); c.set_value("day", "men", G.builds.dump() if G.builds else _saved_men); c.set_value("day", "days", G.days.dump() if G.days else _saved_day); c.set_value("day", "friends", G.friends.dump() if G.friends else _saved_friends); c.set_value("day", "goods", G.goods.dump() if G.goods and G.days else _saved_goods); c.set_value("day", "cat", G.cat.dump() if G.cat else _saved_cat); c.set_value("day", "uni", G.uni.dump() if G.uni and G.days else _saved_uni); c.set_value("day", "santa", G.santa.dump() if G.santa and G.days else _saved_santa); c.save(save_path)
+	if bot or state == "boot": return
+	store.save(save_path, {"settings": G.cfg, "day": {"done": done, "stats": stats, "finale": finale, "men": G.builds.dump(), "days": G.days.dump(), "friends": G.friends.dump(), "goods": G.goods.dump(), "cat": G.cat.dump(), "uni": G.uni.dump(), "santa": G.santa.dump()}})
 func _load() -> void:
-	var c := ConfigFile.new()
-	if c.load(save_path) != OK: # first snow day: guess a sensible picture setting from the kind of graphics card
+	var c := store.open(save_path)
+	if not c.get("settings", {}).has("quality"): # first snow day: guess a sensible picture setting from the kind of graphics card
 		var kind := RenderingServer.get_video_adapter_type(); G.cfg.quality = 1 if kind == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU else (0 if kind == RenderingDevice.DEVICE_TYPE_CPU or RenderingServer.get_rendering_device() == null else 2)
-		return
-	if c.has_section("settings"): for k in c.get_section_keys("settings"): G.cfg[k] = c.get_value("settings", k)
-	done = c.get_value("day", "done", {}); stats = c.get_value("day", "stats", stats); finale = c.get_value("day", "finale", false); _saved_men = c.get_value("day", "men", []); _saved_day = c.get_value("day", "days", {}); _saved_friends = c.get_value("day", "friends", {}); _saved_goods = c.get_value("day", "goods", {}); _saved_cat = c.get_value("day", "cat", {}); _saved_uni = c.get_value("day", "uni", {}); _saved_santa = c.get_value("day", "santa", {})
+	if c.is_empty(): return
+	G.cfg.merge(c.settings, true); var d: Dictionary = c.day
+	done = d.get("done", {}); stats = d.get("stats", stats); finale = d.get("finale", false); _saved_men = d.get("men", []); _saved_day = d.get("days", {}); _saved_friends = d.get("friends", {}); _saved_goods = d.get("goods", {}); _saved_cat = d.get("cat", {}); _saved_uni = d.get("uni", {}); _saved_santa = d.get("santa", {})
 	if finale and _saved_day.is_empty() and G.cfg.get("time", 0) == 3: G.cfg.time = 0; _saved_day = {"tod": 0.64}      # up to 3.1 the finale left the clock stuck on night
