@@ -1031,7 +1031,7 @@
     "fail": "Outside the range: back to the heel. Do not go on."
    },
    {
-    "do": "Locate the bridge from the nut, not from the body. Slot front edge: 646.4 mm from the nut at the first string and 648.8 mm at the sixth. Fit its underside on sandpaper taped to the domed top. Pin it, trace it, and mask 1 mm inside the line.",
+    "do": "Sand the top to 320 grit first. Then locate the bridge from the nut, not from the body. Slot front edge: 646.4 mm from the nut at the first string and 648.8 mm at the sixth, or up to 0.5 mm further, never nearer. Fit its underside on sandpaper taped to the domed top. Pin it, trace it, mask 1 mm inside the line with long-life low-tack tape, and rub out the pencil that still shows.",
     "tools": [
      "steel_rule",
      "sashigane",
@@ -1039,13 +1039,13 @@
      "drill"
     ],
     "minutes": [
-     60,
-     120
+     90,
+     180
     ],
     "basis": "E",
     "wait_h": 0,
     "check": "Also 287 mm from the body edge to the scale line. If the two disagree by more than 1 mm, something moved",
-    "hazard": "",
+    "hazard": "Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.",
     "why": "1 mm here moves the twelfth fret about 2.7 cents.",
     "fail": ""
    }
@@ -1058,25 +1058,25 @@
   "goal": "The thinnest film that protects the wood.",
   "ops": [
    {
-    "do": "Mask the bridge, the fretboard extension and the neck joint. Scrape, sand to 320 grit, and seal with thin shellac. Fill pores on the back, sides and neck only, never the spruce.",
+    "do": "Take the neck off. Mask the fretboard, the strip under its end and the neck joint. Scrape the back, sides and neck and sand them to 320 grit. Seal the spruce and any pale binding first, then the dark wood, each with its own pad. Fill pores on the back, sides and neck only, never the spruce.",
     "tools": [
      "scraper",
      "sandpaper",
      "tampo"
     ],
     "minutes": [
-     240,
-     480
+     210,
+     420
     ],
     "basis": "E",
     "wait_h": 24,
-    "check": "No scratches under a raking light",
+    "check": "No scratches under a raking light, and no red on the pale pad",
     "hazard": "Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.",
-    "why": "",
+    "why": "Alcohol lifts colour out of rosewood.",
     "fail": ""
    },
    {
-    "do": "Build shellac in 6-10 thin sessions over 3-5 days, at 40-50% RH.",
+    "do": "Build shellac in about eight thin sessions, one a day on a first guitar, at 45-50% RH.",
     "tools": [
      "tampo"
     ],
@@ -1085,9 +1085,9 @@
      480
     ],
     "basis": "E",
-    "wait_h": 96,
+    "wait_h": 192,
     "check": "Even film; each session dry to the touch before the next",
-    "hazard": "Shellac is dissolved in alcohol: no flame, no hot bending iron, open window. If you use oil instead, oily cloths can catch fire by themselves: spread them flat outdoors or sink them in water in a lidded metal can.",
+    "hazard": "Shellac is dissolved in alcohol: no flame, no hot bending iron, open window. Use pure ethanol, since cheap alcohols can contain methanol, and wear gloves. If you use oil instead, oily cloths can catch fire by themselves: spread them flat outdoors or sink them in water in a lidded metal can.",
     "why": "Urushi is the traditional finish and is an advanced option only. The raw lacquer causes severe dermatitis, and its damp curing cabinet moves a finished box.",
     "fail": ""
    },
@@ -1108,7 +1108,7 @@
     "fail": ""
    },
    {
-    "do": "Level lightly with 1000-2000 grit and polish.",
+    "do": "Level very lightly with 1500 grit behind cork, dry, off the edges, and polish. Try both on the scrap first.",
     "tools": [
      "sandpaper",
      "tampo"
@@ -1152,7 +1152,7 @@
     "fail": "The angle has moved: unbolt, shave the heel, try again."
    },
    {
-    "do": "Refit the bridge on its pins and measure again. Cut the finish along its edge and scrape the last 1 mm. Glue it with three deep clamps and an inside caul that clears the braces. Dry-clamp everything first, with every clamp set out. Then spread the glue.",
+    "do": "Refit the bridge on its pins and measure again. Cut the finish along its edge and scrape the last 1 mm. Freshen the foot by hand, never on the polished top. Glue it with three deep clamps and an inside caul that clears the braces, covered with packing tape. Dry-clamp everything first, with every clamp set out. Then spread the glue.",
     "tools": [
      "cam_clamp",
      "scraper",
@@ -1168,7 +1168,7 @@
     "check": "0.05 mm feeler gauge enters nowhere; 24 h before stringing",
     "hazard": "",
     "why": "",
-    "fail": "A gap: heat it off with a warm palette knife and fit it again. Never string over a gap."
+    "fail": "A gap: shield the finish with card and foil, warm the bridge, lift it with a thin knife along the grain, and fit it again. Never string over a gap."
    },
    {
     "do": "Clamp a hardwood block inside against the bridge plate. Drill 4.8 mm through the bridge holes, top and plate. Ream each hole a little at a time to the taper of your pins. Cut the string slots.",
@@ -1219,7 +1219,7 @@
     ],
     "basis": "E",
     "wait_h": 168,
-    "check": "Holds pitch overnight; bridge has not lifted; top has not cracked",
+    "check": "Holds pitch overnight. A 0.05 mm blade enters nowhere along the back edge of the bridge after an hour, a day, three days and a week. No crack in the top",
     "hazard": "A string under tension can whip. Protect your eyes.",
     "why": "Heavier strings overload this top.",
     "fail": "The bridge lifts or the top sinks: slacken the strings the same day and get advice."
@@ -1244,13 +1244,13 @@
     ],
     "basis": "E",
     "wait_h": 0,
-    "check": "All six within 1 cent; room 40-50% RH",
+    "check": "All six within 1 cent; room 45-50% RH",
     "hazard": "",
     "why": "",
     "fail": ""
    },
    {
-    "do": "Set the neck relief. Hold string 6 down at frets 1 and 14 and read the gap at fret 7. Clockwise tightens the rod and flattens the neck. Go a quarter turn at a time and retune.",
+    "do": "Set the neck relief. Hold string 6 down at frets 1 and 14 and read the gap at fret 7. Clockwise tightens the rod and flattens the neck. Go an eighth of a turn at a time and retune.",
     "tools": [
      "notched_straightedge",
      "feeler_gauges",

@@ -14,65 +14,93 @@
    ],
    "tools": [
     "Two steel rules, 1 m and 150 mm",
-    "80 and 120 grit sandpaper, and low-tack tape",
+    "Long straightedge",
+    "80, 120 and 320 grit sandpaper",
+    "Long-life, low-tack tape",
     "Pencil",
-    "Feeler gauge, 0.05 mm",
+    "Feeler gauges",
+    "Calipers",
     "Two pins or small drill bits",
-    "Sharp knife"
+    "Respirator"
    ],
    "method": [
     {
+     "do": "Sand the whole top to 320 grit along the grain, before the bridge ever touches it.",
+     "why": "Shellac hides nothing. Sand later and you rub out your lines and change the surface the bridge was fitted to.",
+     "check": "No scratch shows when a lamp shines across it",
+     "b": "E",
+     "s": [],
+     "off": true
+    },
+    {
+     "do": "Bolt the neck on dry. Rest the bridge loose in its place and lay the straightedge on the frets so that it reaches over it.",
+     "why": "This decides whether the guitar can ever have low strings. If it is wrong, go back to the heel now. Found later, it means taking the neck off a finished guitar. StewMac asks for the straightedge to touch. The extra 0.8 mm is our own reserve.",
+     "check": "It touches the top of the bridge or clears it by up to 0.8 mm. It never hits the front",
+     "b": "S",
+     "s": [
+      "angle"
+     ],
+     "off": true
+    },
+    {
      "do": "Measure from the nut, never from the body. Set the front edge of the saddle slot 648.8 mm from the nut under string 6 and 646.4 mm under string 1.",
-     "why": "The scale is 645.2 mm, but pressing a string stretches it and makes it sharp. The extra length pulls the note back down. A thick string needs more. StewMac's setting for a thinner saddle is 4.0 and 1.6 mm behind the scale length, and ours is 3.6 and 1.2 mm to the front of a wider slot.",
-     "check": "Both ends within half a millimetre",
+     "why": "The scale is 645.2 mm, but pressing a string stretches it and makes it sharp. The extra length pulls the note back down. A thick string needs more. StewMac's setting for a thinner saddle is 4.0 and 1.6 mm behind the scale length, and ours is 3.6 and 1.2 mm to the front of a wider slot. Behind the mark is safe. In front of it, string 6 runs out of saddle before it plays in tune.",
+     "check": "Both ends on the mark, or up to half a millimetre behind it. Never nearer the nut",
      "b": "C",
      "s": [
       "place"
-     ]
+     ],
+     "off": false
     },
     {
      "do": "Check it sideways too. Lay a straightedge along each side of the neck and mark where the lines cross the bridge.",
      "why": "A bridge that is off centre pushes one outer string off the edge of the frets.",
      "check": "The bridge is centred between the two lines",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": true
     },
     {
-     "do": "Tape sandpaper to the top where the bridge will sit, grit up. Rub the bridge on it in short strokes along the strings.",
+     "do": "Tape sandpaper to the top where the bridge will sit, grit up. Rub the bridge on it in short strokes.",
      "why": "Several builders on that page shape the foot on the top itself. Your top is not a perfect dome, so its own surface is the best pattern.",
      "check": "Scratches over the whole foot, with none of your pencil marks left",
      "b": "S",
      "s": [
       "fit"
-     ]
+     ],
+     "off": false
     },
     {
-     "do": "Keep your hand over the middle, and turn the bridge end for end now and then.",
-     "why": "Lean on one wing and that wing gets thin. You will not notice until the strings are on.",
-     "check": "Both wings the same thickness",
+     "do": "Keep your hand over the middle. Change hands or walk round to the other side now and then, but keep the bridge facing the way it will be glued.",
+     "why": "Lean on one wing and that wing gets thin. Turn the bridge end for end and you fit it to the wrong half of the top.",
+     "check": "The calipers read the same on both wings",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
      "do": "Brush off the dust and set the bridge down. Try to slide the 0.05 mm blade under it, all the way round.",
      "why": "Clamps can close a bigger gap, but then the bridge spends its life trying to spring open.",
      "check": "The blade enters nowhere",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
-     "do": "Drill two small holes through the ends of the saddle slot and pin the bridge down. Trace round it with a sharp pencil.",
+     "do": "Drill two small holes through the ends of the saddle slot and pin the bridge down. Trace round it with a sharp pencil, lightly.",
      "why": "Wet glue is slippery. The pins stop the bridge from swimming when you clamp it.",
      "check": "It drops back on the same spot every time",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
-     "do": "Take it off. Mask the footprint with tape, 1 mm inside the line.",
-     "why": "The finish then runs just under the edge, so no bare line shows round the bridge.",
-     "check": "No tape outside the pencil line",
+     "do": "Take it off. Mask the footprint with tape, 1 mm inside the line. Then rub out the pencil that still shows.",
+     "why": "The finish then runs just under the edge, so no bare line shows round the bridge. Pencil left on the wood is sealed in for good. The pins bring the bridge back, so you do not need the line again.",
+     "check": "No tape outside the line, and no pencil left on the spruce",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     }
    ],
    "numbers": [
@@ -126,13 +154,13 @@
      "s": []
     }
    ],
-   "care": "Tape the sandpaper outside the strip you will mask, and lift the tape slowly, back over itself. Tape torn off quickly takes spruce with it."
+   "care": "Dust from ebony and rosewood can give you an allergy that stays. Wear a respirator and use a vacuum, here and whenever you touch the foot again. Lift tape slowly, back over itself: torn off quickly, it takes spruce with it."
   },
   {
    "id": "coat",
    "name": "Lay the shellac",
    "kanji": "塗",
-   "lead": "The top is a loudspeaker, and everything you put on it has to move with it. French polish is shellac wiped on in films so thin that you count them in thousandths of a millimetre. It is the lightest finish in common use, and the easiest to mend. It also marks easily and dislikes heat and damp. The bench polishes the top. Do the back, the sides and the neck the same way.",
+   "lead": "The top is a loudspeaker, and everything you put on it has to move with it. French polish is shellac wiped on in films so thin that you count them in thousandths of a millimetre. It is the lightest finish in common use, and the easiest to mend. It also marks easily and dislikes heat and damp. The bench polishes only the top. The back, the sides and the neck get the same finish, but their pores are filled first.",
    "books": [
     {
      "img": "pad",
@@ -141,52 +169,94 @@
     }
    ],
    "tools": [
-    "Fresh shellac: flakes dissolved in alcohol",
-    "Pad: a wool or cotton core in a lint-free cloth",
+    "Dewaxed shellac flakes and pure ethanol, or ready-mixed dewaxed shellac",
+    "Two pads: a wool or cotton core in a lint-free cloth",
     "Small bottle for loading the pad",
-    "320 and 1500 grit paper, and a flat block",
+    "Pore filler, for the dark wood only",
+    "1500 grit paper that does not clog, and a cork or firm felt block",
     "Offcut of the same spruce",
     "Nitrile gloves"
    ],
    "method": [
     {
-     "do": "Sand the top to 320 grit along the grain and wipe it clean. Give an offcut the same treatment from here on.",
-     "why": "Shellac hides nothing. The offcut is where you will test hardness later, instead of on the guitar.",
-     "check": "No scratch shows when a lamp shines across it",
+     "do": "Take the neck off. Mask the fretboard, the neck joint and the strip of top that the end of the fretboard is glued to.",
+     "why": "Glue does not hold on shellac.",
+     "check": "Every place that will be glued is covered",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": true
+    },
+    {
+     "do": "Fill the pores of the back, the sides and the neck. Never fill the spruce.",
+     "why": "Rosewood and mahogany are full of open pores, and shellac this thin sinks into them for ever. Filler only muddies spruce.",
+     "check": "No pits show when a lamp shines across the dark wood",
+     "b": "E",
+     "s": [],
+     "off": true
+    },
+    {
+     "do": "Give the spruce and any pale binding their first coat before the dark wood. Keep a separate pad for each.",
+     "why": "Alcohol lifts colour out of rosewood. One builder warns that it \"can make it bleed\", and another answers: \"I found that out a few builds ago\".",
+     "check": "No red on the pale pad",
+     "b": "S",
+     "s": [
+      "bleed"
+     ],
+     "off": true
+    },
+    {
+     "do": "Dissolve 60 g of flakes in a quarter of a litre of ethanol. Thin some of it by half for polishing. Write the date on the bottle.",
+     "why": "That is what builders call a two pound cut, and by half a one pound cut, which hardens faster. A drop that stays soft means the bottle is too old. Throw it away.",
+     "check": "A drop on glass is dry and hard the next day",
+     "b": "S",
+     "s": [
+      "cut"
+     ],
+     "off": true
+    },
+    {
+     "do": "Give an offcut of the same spruce every coat you give the guitar.",
+     "why": "This is where you will test hardness and polish later, instead of on the guitar.",
+     "check": "It lies beside the guitar, with the same number of sessions",
+     "b": "E",
+     "s": [],
+     "off": true
     },
     {
      "do": "Load the pad, then press it on paper until it leaves only a faint damp print.",
-     "why": "One builder on that page puts it this way: use \"almost nothing\" when you build up the film.",
+     "why": "One builder on that page says to use \"almost nothing\" when you build up the film.",
      "check": "The print dries in a few seconds",
      "b": "S",
      "s": [
       "polish"
-     ]
+     ],
+     "off": false
     },
     {
      "do": "Glide on from the edge, cross the whole top, and glide off the far side. Overlap each pass.",
      "why": "A pad that stands still sticks to the film below it and pulls it up.",
      "check": "You covered every part, and the pad never stopped",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
      "do": "Load again when the pad starts to drag. Stop the session when the surface feels tacky.",
      "why": "Fresh shellac dissolves the layer under it. That is what makes it easy to mend, and also why too much at once tears.",
      "check": "A thin, even shine",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
-     "do": "Leave it overnight. One session a day is right for a first guitar.",
+     "do": "Leave it until the next day. One session a day is right for a first guitar.",
      "why": "Experienced hands do three or four a day. A builder who went thick and fast says his surface cracked \"like a dried up mud puddle\".",
      "check": "Dry, with no smell of alcohol",
      "b": "S",
      "s": [
       "polish"
-     ]
+     ],
+     "off": false
     },
     {
      "do": "Build it up in about eight sessions.",
@@ -196,7 +266,8 @@
      "s": [
       "milburn",
       "film"
-     ]
+     ],
+     "off": false
     },
     {
      "do": "Now let it harden for two to four weeks. Press a fingernail into the offcut now and then.",
@@ -205,14 +276,16 @@
      "b": "S",
      "s": [
       "hill"
-     ]
+     ],
+     "off": false
     },
     {
-     "do": "Level it with 1500 grit on the flat block, then polish.",
-     "why": "A hard block touches the ridges first. A soft pad or a bare finger follows the hollows and levels nothing.",
+     "do": "Level it with 1500 grit behind the cork, dry, with almost no pressure. Keep off the edges. Then polish, and try the polish on the offcut first.",
+     "why": "A hard flat block rides on the crown of the dome and cuts through there: across 50 mm the dome falls away by 0.04 mm, which is most of your film. A bare finger follows the hollows and levels nothing. Water can turn young shellac white.",
      "check": "An even satin all over, then an even shine",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     }
    ],
    "numbers": [
@@ -234,7 +307,7 @@
     },
     {
      "k": "One session on the bench",
-     "v": "about 0.006 mm",
+     "v": "about 0.007 mm",
      "b": "E",
      "s": []
     },
@@ -253,9 +326,9 @@
      ]
     },
     {
-     "k": "Air while you work",
-     "v": "45 to 55% humidity",
-     "b": "S",
+     "k": "Air while you work, the same as when you braced the top",
+     "v": "45 to 50% humidity",
+     "b": "E",
      "s": [
       "care"
      ]
@@ -264,7 +337,7 @@
    "wrong": [
     {
      "see": "The pad grabbed and left a torn patch.",
-     "fix": "Stop at once and let it dry overnight. Level the patch with 1500 grit and go over it lightly in the next session.",
+     "fix": "Stop at once and let it dry overnight. Level the patch and go over it lightly in the next session.",
      "s": []
     },
     {
@@ -278,7 +351,7 @@
      "s": []
     }
    ],
-   "care": "Shellac in alcohol burns. Work away from flames and heaters, with a window open. Spread used cloths flat to dry outdoors, or keep them in a closed metal can. Never leave them in a heap."
+   "care": "Shellac in alcohol burns. Work away from flames and heaters, with a window open. Many cheap alcohols contain methanol, which is poisonous to breathe and passes through skin, so buy pure ethanol and wear the gloves. Spread used cloths flat to dry outdoors, or keep them in a closed metal can. Never leave them in a heap."
   },
   {
    "id": "glue",
@@ -294,42 +367,75 @@
    ],
    "tools": [
     "Fresh wood glue",
-    "Sharp chisel or a scraper blade",
+    "Sharp knife, and a chisel or scraper blade",
     "Three deep bridge clamps",
     "Padded blocks for inside, shaped to miss the braces",
+    "Packing tape and wax",
     "Damp cloth and a clean stick",
-    "Clock"
+    "Clock",
+    "4.8 mm drill, pin reamer and a hardwood block",
+    "Safety glasses and respirator"
    ],
    "method": [
     {
-     "do": "Cut round the tape with a sharp knife and lift it off. Cut only the finish, not the spruce.",
+     "do": "Bolt the neck back on. Check the centreline and the angle again, then glue only the end of the fretboard to its bare strip. Give it a day.",
+     "why": "Wood moves during weeks of finishing. This is the last cheap moment to correct the angle.",
+     "check": "The same numbers as before the finish",
+     "b": "E",
+     "s": [],
+     "off": true
+    },
+    {
+     "do": "Set the bridge on its pins and measure from the nut once more.",
+     "why": "If the neck went back 1 mm differently, fret 12 has moved 2.7 cents. The pin holes can still be plugged and drilled again.",
+     "check": "648.8 and 646.4 mm, or up to half a millimetre more",
+     "b": "C",
+     "s": [],
+     "off": true
+    },
+    {
+     "do": "Lift the tape. With the bridge on its pins, cut round it with a sharp knife. Cut only the finish, not the spruce.",
      "why": "A cut across the spruce fibres right at the back edge is where a peel can start.",
      "check": "A clean outline and no raised edge",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
-     "do": "Scrape the last of the shellac off, out to the pencil line. Hold a lamp low and look again.",
-     "why": "One builder had two bridges come up because he \"left a super thin film of finish that was hard to see\".",
-     "check": "Dull, bare wood right out to the line",
+     "do": "Scrape the last of the shellac off, right out to the cut. Hold a lamp low and look again.",
+     "why": "One builder had two bridges come up because of \"a super thin film of finish that was hard to see\".",
+     "check": "Dull, bare wood all the way to the edge",
      "b": "S",
      "s": [
       "lift"
-     ]
+     ],
+     "off": false
     },
     {
-     "do": "Take the bridge to the paper for two or three light strokes. Wipe both faces.",
-     "why": "Oily woods like ebony and rosewood glue best when the surface has just been cut.",
-     "check": "Both faces fresh and free of dust",
+     "do": "Freshen the foot of the bridge by hand, with a scraper or with 120 grit on a soft pad that follows its curve. Then try the 0.05 mm blade again.",
+     "why": "Oily woods like ebony and rosewood glue best when the surface has just been cut. Never lay sandpaper on the polished top, and do not use a flat table: it would flatten the foot.",
+     "check": "Fresh wood all over, and the blade still enters nowhere",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": true
+    },
+    {
+     "do": "Cover the inside block with packing tape, and wax the two pins.",
+     "why": "Glue runs down the pin holes. Builders on that page tape the block so that glue \"doesn't glue the caul to the guitar\".",
+     "check": "The block sits flat, and the pins do not touch it",
+     "b": "S",
+     "s": [
+      "fit"
+     ],
+     "off": true
     },
     {
      "do": "Rehearse. Put on the pins, the bridge, the inside blocks and all three clamps, with no glue.",
      "why": "You are practising the reach through the soundhole. The clock is not running yet.",
      "check": "All three on in under three minutes, and no gap",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
      "do": "Spread a thin, even coat of glue on the bridge and set it down on its pins.",
@@ -338,7 +444,8 @@
      "b": "S",
      "s": [
       "tb"
-     ]
+     ],
+     "off": false
     },
     {
      "do": "Clamp the middle first, then each wing. Tighten them a little at a time.",
@@ -347,24 +454,45 @@
      "b": "S",
      "s": [
       "fit"
-     ]
+     ],
+     "off": false
     },
     {
      "do": "Pull the pins out while the glue is still wet. Clean the beads with a damp cloth and a stick.",
      "why": "Water clouds fresh shellac, so use a damp cloth, not a wet one. Glued-in pins have to be drilled out.",
      "check": "Clean corners, and the pins are out",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
      "do": "Leave the clamps on for some hours. Put no string on until a full day has passed.",
-     "why": "One repairer reclamped a bridge for an hour, then gave it a day to dry before stringing. Follow the longer number on your own bottle if there is one.",
+     "why": "One builder, using hide glue, reclamped a bridge for an hour and then gave it a day before stringing. If your bottle asks for longer, follow the bottle.",
      "check": "24 hours on the clock",
      "b": "S",
      "s": [
       "day",
       "lift"
-     ]
+     ],
+     "off": false
+    },
+    {
+     "do": "Clamp a hardwood block inside, hard against the bridge plate. Drill 4.8 mm down through the six holes, then ream each one a little at a time.",
+     "why": "A repairer on that page drills 3/16 inch and reams until the pins are \"just proud of seated\". Without the block the drill tears the plate inside, and the plate is what holds the strings.",
+     "check": "The collar of the pin stands about 1 mm proud, then presses home",
+     "b": "S",
+     "s": [
+      "pins"
+     ],
+     "off": true
+    },
+    {
+     "do": "Cut a small slot for the string in each hole, on the side that faces the saddle.",
+     "why": "",
+     "check": "The string lies in its slot and the pin still seats",
+     "b": "E",
+     "s": [],
+     "off": true
     }
    ],
    "numbers": [
@@ -419,10 +547,17 @@
    ],
    "wrong": [
     {
-     "see": "A dark line opens under the back edge weeks later.",
-     "fix": "Slacken the strings now. A bridge that is still half on can be taken off cleanly, but one that jumps off takes spruce with it. One builder's bridge let go only at its back edge, on a move to a drier place.",
+     "see": "A dark line opens under the back edge.",
+     "fix": "Slacken the strings that day. A bridge that is still half on can be taken off cleanly, but one that jumps off takes spruce with it. One builder's bridge let go only at its back edge, on a move to a drier place.",
      "s": [
       "lift"
+     ]
+    },
+    {
+     "see": "The bridge has to come off again.",
+     "fix": "Cover the finish with card and foil cut close round the bridge, because heat that softens glue also blisters shellac. Warm the bridge, not the top. Find out first which way the grain of the top runs, so the knife does not follow it down into the spruce. On a first guitar, take this to a repairer.",
+     "s": [
+      "heat"
      ]
     },
     {
@@ -436,7 +571,7 @@
      "s": []
     }
    ],
-   "care": "Put a scrap between the clamp and the edge of the soundhole. Reach in slowly, because a clamp that slips can go through the top. Do not try to pry a bridge off cold. Warm it, and slide a thin blade in from the back."
+   "care": "Put a scrap between the clamp and the edge of the soundhole. Reach in slowly, because a clamp that slips can go through the top. Wear glasses while you drill, and a respirator for the dust. Never pry a bridge off cold."
   },
   {
    "id": "wind",
@@ -453,39 +588,60 @@
    ],
    "method": [
     {
-     "do": "Push each ball end up against the bridge plate inside, then seat the pin. Tug the string.",
+     "do": "Fit the tuners. Shape the bone nut and saddle.",
+     "why": "",
+     "check": "Both stand up by themselves, and the strings are 7.6 mm apart at the nut",
+     "b": "E",
+     "s": [],
+     "off": true
+    },
+    {
+     "do": "Push each ball end up against the bridge plate inside, then seat the pin with its groove facing the string. Tug the string.",
      "why": "The pin does not hold the string. It only keeps the ball pressed to the plate.",
      "check": "The ball sits on the plate, and the pin does not rise",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
      "do": "Leave slack for two or three turns on a thick string and five or so on a thin one. Wind downward, each turn below the last.",
      "why": "Too few turns slip. Too many keep settling and keep going flat.",
      "check": "Neat turns, none crossing",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
      "do": "Bring all six to about a whole tone below pitch before you finish any of them.",
      "why": "The neck and the top take up most of their bend now, while it does not matter.",
      "check": "All six low, none slack",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
      "do": "Tune from string 6 to string 1. Then start again at string 6.",
-     "why": "On the bench, tuning once through leaves string 6 more than a semitone flat and string 1 nearly right. The third round usually settles it.",
+     "why": "On the bench, the first round from a tone low leaves string 6 about 24 cents flat and string 1 right. The second round settles it. Go straight up from slack and string 6 ends more than a semitone flat.",
      "check": "All six right in one round, without touching one",
      "b": "C",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
-     "do": "Now leave it at pitch and tune it every day for a week.",
+     "do": "Look along the back edge of the bridge after an hour, a day, three days and a week. Try the 0.05 mm blade there.",
+     "why": "A joint that is going to fail often starts there. If it opens, or if the top round the bridge or the neck joint sinks, slacken the strings that same day.",
+     "check": "No dark line, and the blade enters nowhere",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Leave it at pitch and tune it every day for a week.",
      "why": "The windings bed in and the wood creeps. Whatever you measure on day one will have moved by day three.",
      "check": "It holds for a day within a few cents",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     }
    ],
    "numbers": [
@@ -561,7 +717,8 @@
     "Tuner",
     "Capo, or a second pair of hands",
     "Feeler gauges, 0.05 to 0.50 mm",
-    "The key that fits your truss rod"
+    "The key that fits your truss rod",
+    "Fret rocker"
    ],
    "method": [
     {
@@ -571,31 +728,36 @@
      "b": "S",
      "s": [
       "sc"
-     ]
+     ],
+     "off": false
     },
     {
      "do": "Hold string 6 down at fret 1 and at fret 14, where the neck meets the body.",
-     "why": "A string pulled tight is straight. It is the best straightedge in the shop, and it is already in place. Martin uses a capo at fret 1 and a light finger at fret 12.",
+     "why": "A string pulled tight is straight. It is the best straightedge in the shop, and it is already in place. Martin reads its own bow on the first string, with a capo at fret 1 and a light finger at fret 12.",
      "check": "The string touches both frets",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
      "do": "Slide blades under it at fret 7 until one just touches.",
-     "why": "StewMac gives 0.10 to 0.30 mm. Martin is stricter on its SC model: 0.08 to 0.13 mm, and never more than 0.20, read at fret 5.",
+     "why": "StewMac pages give 0.10 or 0.15 up to 0.30 mm. Martin is stricter on its SC model: 0.08 to 0.13 mm, and never more than 0.20, read at fret 5.",
      "check": "0.10 to 0.25 mm",
      "b": "S",
      "s": [
       "relief",
+      "gauge",
       "sc"
-     ]
+     ],
+     "off": false
     },
     {
      "do": "Too much gap: tighten the rod, clockwise. Too little: loosen it. Go an eighth of a turn at a time.",
      "why": "The wood needs a moment to follow the steel.",
      "check": "You feel light, even resistance",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
      "do": "Tune again. Then measure again.",
@@ -604,7 +766,16 @@
      "b": "S",
      "s": [
       "sc"
-     ]
+     ],
+     "off": false
+    },
+    {
+     "do": "Slide a fret rocker along the neck, three frets at a time, before you touch the saddle or the nut.",
+     "why": "Beginners chase one high fret with the saddle, the nut and the rod, and spoil all three. Level the fret first.",
+     "check": "It rocks nowhere",
+     "b": "E",
+     "s": [],
+     "off": true
     }
    ],
    "numbers": [
@@ -614,6 +785,7 @@
      "b": "E",
      "s": [
       "relief",
+      "gauge",
       "sc"
      ]
     },
@@ -626,8 +798,14 @@
      ]
     },
     {
-     "k": "Half a turn of this rod, heard",
-     "v": "2.4 cents",
+     "k": "A quarter turn of our rod",
+     "v": "0.06 mm less bow, and 3 to 6 cents sharper",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "A real rod",
+     "v": "may act faster. Measure after every eighth of a turn",
      "b": "E",
      "s": []
     },
@@ -683,7 +861,8 @@
      "b": "S",
      "s": [
       "sc"
-     ]
+     ],
+     "off": false
     },
     {
      "do": "Take away the height you want. Double what is left.",
@@ -692,45 +871,51 @@
      "b": "S",
      "s": [
       "half"
-     ]
+     ],
+     "off": false
     },
     {
      "do": "Leave a little extra if the nut slots are still high.",
      "why": "Half of what you take off at the nut also comes off at fret 12.",
      "check": "You have written down how much",
      "b": "C",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
      "do": "Slacken the strings and take the saddle out. Mark both numbers on the bone and join them with a line.",
      "why": "",
      "check": "A pencil line on the foot, sloping if the two ends differ",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
      "do": "Rub the flat foot on the paper. Lean toward the end that needs more. Measure often.",
      "why": "You can take bone off for ever, but you cannot put it back. Never sand the top edge: it has its curve and its crowns.",
      "check": "Just short of the line",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
      "do": "Check that the foot is still square and flat, and put it back.",
      "why": "A leaning foot moves the crown, and a hollow one sounds dull.",
      "check": "It stands up by itself, with no light under it",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
      "do": "Tune, and read both heights again.",
-     "why": "Martin sets its SC model lower, 2.0 to 2.3 and 1.4 to 1.65 mm. Owners of its older models report 2.4 to 2.8 and 1.6 to 2.0. Start high. You can always go lower.",
+     "why": "Martin sets its SC model lower, 2.0 to 2.3 and 1.4 to 1.65 mm, and does it by tilting the neck. Owners of its older models report 2.4 to 2.8 and 1.6 to 2.0. Start high. You can always go lower.",
      "check": "String 6 at 2.2 to 2.8 mm, string 1 at 1.5 to 2.0 mm",
      "b": "S",
      "s": [
       "sc",
       "owners"
-     ]
+     ],
+     "off": false
     }
    ],
    "numbers": [
@@ -782,13 +967,13 @@
      "s": []
     }
    ],
-   "care": "Bone dust is bad for your lungs. Wear a mask, or keep the paper damp."
+   "care": "Bone dust is bad for your lungs. Wear a respirator, or keep the paper damp."
   },
   {
    "id": "nut",
    "name": "File the nut slots",
    "kanji": "溝",
-   "lead": "The nut sets the height of the open strings, and it decides how hard the first chords are to play. If a slot is high, every note near it goes sharp. If it is low, the open string rattles. It takes two or three strokes to go from one to the other.",
+   "lead": "The nut sets the height of the open strings, and it decides how hard the first chords are to play. If a slot is high, every note near it goes sharp. If it is low, the open string rattles. The last few hundredths of a millimetre go in two or three strokes, so look after every one of them.",
    "books": [
     {
      "img": "nutslot",
@@ -808,7 +993,8 @@
      "why": "They move the string over fret 1 as well, and the nut is the hardest one to undo.",
      "check": "Both are in range",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
      "do": "Read the gap between each open string and the top of fret 1.",
@@ -817,21 +1003,24 @@
      "b": "S",
      "s": [
       "slots"
-     ]
+     ],
+     "off": false
     },
     {
      "do": "Slacken one string and lift it to the side. File the slot with a file as wide as the string, sloping down toward the headstock.",
      "why": "The string must leave the nut at that edge. If it touches further back, it buzzes, and the string is longer than you think.",
      "check": "The slot is highest at the edge facing the frets",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
      "do": "Two or three strokes. Put the string back, tune it and look.",
      "why": "One stroke takes about a hundredth of a millimetre.",
      "check": "The gap has come down a little",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
      "do": "Stop at 0.50 mm under string 6, going down evenly to 0.25 mm under string 1.",
@@ -840,14 +1029,16 @@
      "b": "S",
      "s": [
       "slots"
-     ]
+     ],
+     "off": false
     },
     {
      "do": "Check the action at fret 12 again.",
      "why": "It has come down by half of what you filed.",
      "check": "Still in range",
      "b": "C",
-     "s": []
+     "s": [],
+     "off": false
     }
    ],
    "numbers": [
@@ -891,7 +1082,7 @@
      "s": []
     }
    ],
-   "care": "Superglue vapour stings, and the glue finds every scratch in your finish. Tape both sides of the nut before you open the bottle."
+   "care": "Bone dust again: wear the respirator. Superglue vapour stings, and the glue finds every scratch in your finish. Tape both sides of the nut before you open the bottle."
   },
   {
    "id": "true",
@@ -916,10 +1107,9 @@
      "do": "Use fresh strings, at pitch, and hold the guitar as you would play it.",
      "why": "Old strings are worn and dirty in some places, so they lie to you.",
      "check": "Every open string within 1 cent",
-     "b": "S",
-     "s": [
-      "sc"
-     ]
+     "b": "E",
+     "s": [],
+     "off": false
     },
     {
      "do": "Play the harmonic over fret 12. Then press the string at fret 12, no harder than you normally do, and play it again.",
@@ -928,7 +1118,8 @@
      "b": "S",
      "s": [
       "gibson"
-     ]
+     ],
+     "off": false
     },
     {
      "do": "Pressed note sharp: move the crown away from the nut. Pressed note flat: move it toward the nut.",
@@ -937,37 +1128,42 @@
      "b": "S",
      "s": [
       "move"
-     ]
+     ],
+     "off": false
     },
     {
      "do": "File the slope on the side you are moving away from, and let the crown creep over. Keep the top height.",
      "why": "If you cut the peak itself, the action goes down too.",
      "check": "The crown is a clean line about half a millimetre wide",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
      "do": "Tune, and compare again. Go through all six, twice.",
      "why": "Most people do not hear 2 cents in music.",
      "check": "Within 2 cents on every string",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     },
     {
      "do": "Then check everything once more, in order: tuning, bow, action, nut, intonation.",
-     "why": "Martin's sheet ends the same way: retune and recheck.",
+     "why": "Each of these moves the ones after it. Martin's sheet ends with a part of this: tune to pitch and recheck the intonation.",
      "check": "Nothing has moved",
-     "b": "S",
+     "b": "E",
      "s": [
       "sc"
-     ]
+     ],
+     "off": false
     },
     {
      "do": "Write all the numbers on a card and leave it in the case.",
      "why": "In six months the guitar will feel different. The card tells you which part moved.",
      "check": "Dated, with the humidity of the room",
      "b": "E",
-     "s": []
+     "s": [],
+     "off": false
     }
    ],
    "numbers": [
@@ -1025,13 +1221,29 @@
    "Luthiers Forum on string height at the bridge",
    "https://www.luthiersforum.com/forum/viewtopic.php?t=22596"
   ],
-  "rock": [
-   "Luthiers Forum on measuring how a bridge tips",
-   "https://www.luthiersforum.com/forum/viewtopic.php?p=712133"
-  ],
   "polish": [
    "Luthiers Forum on French polish sessions",
    "https://www.luthiersforum.com/forum/viewtopic.php?t=42167"
+  ],
+  "cut": [
+   "Luthiers Forum on thinning shellac",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=716261"
+  ],
+  "bleed": [
+   "Luthiers Forum on rosewood bleeding",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=711904"
+  ],
+  "heat": [
+   "Luthiers Forum on taking a bridge off",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=566088"
+  ],
+  "pins": [
+   "Luthiers Forum on pin holes",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=694975"
+  ],
+  "angle": [
+   "StewMac kit instructions, snippet only",
+   "https://www.stewmac.com/globalassets/video-and-ideas/online-resources/building-instruments/body-built-acoustic"
   ],
   "sc": [
    "Martin SC service sheet",
@@ -1064,6 +1276,10 @@
   "slots": [
    "StewMac on nut slots, snippet only",
    "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-guitar-nut-and-saddle-setup-and-repair/nut-making-and-setup/"
+  ],
+  "gauge": [
+   "StewMac on measuring relief, snippet only",
+   "https://www.stewmac.com/video-and-ideas/online-resources/neck-building-and-repair-and-setup/neck-relief-gauge-instructions/"
   ],
   "relief": [
    "StewMac on basic setup, snippet only",
@@ -1114,5 +1330,5 @@
    "https://umgf.com/martin-factory-set-up-t128425.html"
   ]
  },
- "note": "Pages marked \"snippet only\" are ones we could read only as a search result, not in full. Values tagged as ours come from the physics on this bench. No working luthier has checked this page, so try each step on scrap first."
+ "note": "Steps marked \"done for you on the bench\" are just as real. You need them on a real guitar. Pages marked \"snippet only\" are ones we could read only as a search result, not in full. Values tagged as ours come from the physics on this bench. No working luthier has checked this page, so try each step on scrap first."
 }

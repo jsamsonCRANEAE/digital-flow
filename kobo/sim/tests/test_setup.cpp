@@ -15,7 +15,7 @@ static void saddleTo(Setup& s, const Neck& k, double bass, double treble) { s.ta
 static void nutToGoal(Setup& s, const Neck& k) { for (int i = 0; i < 6; ++i) while (s.clearOne(k, s.lay(k), i) > Setup::clearGoal(i) + 1e-5) s.fileNut(i, 1); s.tune(k); }
 
 int main() {
-    const Neck& k = Setup::lent(); { Neck q = k; q.rod = .5; const auto g = q.grade(); for (auto& c : g.checks) if (!c.second) printf("lent neck: %s\n", c.first.c_str()); CHECK(g.level == 3); } CHECK(std::fabs(k.saddleGap() - .0016) < 1e-9 && std::fabs(k.sideways()) < 1e-9 && k.setback() < 1.2e-3); CHECK(k.worstRock() < 3e-5);
+    const Neck& k = Setup::lent(); { Neck q = k; q.rod = .25; const auto g = q.grade(); for (auto& c : g.checks) if (!c.second) printf("lent neck: %s\n", c.first.c_str()); CHECK(g.level == 3); } CHECK(std::fabs(k.saddleGap() - .0016) < 1e-9 && std::fabs(k.sideways()) < 1e-9 && k.setback() < 1.2e-3); CHECK(k.worstRock() < 3e-5);
     {   // the bridge: the rule, and sanding on the dome
         Setup s(1); CHECK(std::fabs(s.off[0]) > 5e-4 || std::fabs(s.off[1]) > 5e-4); s.off[0] = s.off[1] = 0; CHECK(std::fabs(s.reads(0) - .6488) < 5e-5 && std::fabs(s.reads(1) - .6464) < 5e-5);
         const double sag = Setup::HALF * Setup::HALF / 2 / Setup::DOME; printf("a flat bridge stands off the dome by %.2f mm at its tips\n", s.gap() * 1e3); CHECK(std::fabs(s.gap() - sag) < 2e-6);

@@ -62,9 +62,16 @@ def pad():
     return pose
 
 
+def polished(top):
+    """The same amber and shine the pad leaves, all over."""
+    m = top.data.materials[0].copy(); top.data.materials[0] = m; nt = m.node_tree; b = nt.nodes['Principled BSDF']; cl = b.inputs['Base Color'].links[0].from_socket; cm = nt.nodes.new('ShaderNodeMix'); cm.data_type = 'RGBA'; cm.blend_type = 'MULTIPLY'; cm.inputs[0].default_value = 1; cm.inputs[7].default_value = (.86, .70, .46, 1); nt.links.new(cl, cm.inputs[6]); nt.links.new(cm.outputs[2], b.inputs['Base Color'])
+    for l in list(b.inputs['Roughness'].links): nt.links.remove(l)
+    b.inputs['Roughness'].default_value = .14
+
+
 def clamps():
-    """Glue, the bridge on its two pins, then three clamps through the soundhole: the middle first, then the wings."""
-    body(); was = set(bpy.data.objects); guitar.bridge(); [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o not in was and o.name != 'bridge']; br = bpy.data.objects['bridge']; cs = []
+    """Glue on bare wood, the bridge on its two pins, then three clamps through the soundhole: the middle first, then the wings."""
+    polished(body()[2]); was = set(bpy.data.objects); guitar.bridge(); [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o not in was and o.name != 'bridge']; br = bpy.data.objects['bridge']; cs = []
     glue = slab('gl', [(-72, SY + 12), (72, SY + 12), (72, SY - 12), (0, SY - 19), (-72, SY - 12)][::-1], 0, .5, 'glue', uv=None); glue.location = Vector((0, YB, ZT)) * MM; bare = slab('bare', [(-76, SY + 15), (76, SY + 15), (76, SY - 15), (0, SY - 24), (-76, SY - 15)][::-1], .02, .06, 'wood:sitka', uv='y'); bare.location = Vector((0, YB, ZT)) * MM
     for x in (0, -55, 55): c = tools.bridge_clamp(); c.name = f'c{x}'; cs.append((c, x))
     look((190, -110, Z + 430), (4, 362, ZT + 26), 52, 8)

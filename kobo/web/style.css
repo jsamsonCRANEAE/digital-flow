@@ -116,7 +116,7 @@ input[type=range] { accent-color: var(--shu); width: 150px; height: 28px; }
 .how small, .howto td:last-child { color: #b9c3e2; font-size: 14.5px; } .how small { display: block; }
 .howto ul { margin: 0; padding-left: 1.1em; } .howto dt { font-weight: 700; margin-top: 8px; } .howto dd { margin: 0; color: #d9dff2; }
 .howto table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; } .howto th, .howto td { text-align: left; vertical-align: top; padding: 6px 12px 6px 0; border-top: 1px solid #3a4a7c; font-weight: 400; } .howto td:nth-child(2), .howto thead th { font-weight: 700; }
-.howto i { font-style: normal; border-radius: 3px; padding: 1px 6px; font-size: 13px; white-space: nowrap; background: #2f5d50; color: #eafff6; } .howto i.est { background: #6b4a1e; color: #fff1d6; }
+.howto i { font-style: normal; border-radius: 3px; padding: 1px 6px; font-size: 13px; white-space: nowrap; background: #2f5d50; color: #eafff6; } .howto i.est { background: #6b4a1e; color: #fff1d6; } .howto i.off { display: inline-block; margin: 3px 0; background: none; border: 1px solid #7d8cc0; color: #d9dff2; }
 #sheetBody a { color: #ffd9a0; } #sheetBody > p button { background: #ffffff1c; padding: 0 16px; border-radius: 4px; }
 .care { border-top: 3px solid var(--shu); padding-top: 10px; margin-top: 26px; }
 

@@ -1,6 +1,6 @@
 # Build procedure: steel-string acoustic guitar
 
-71 operations. Hands-on 87-158 hours for a careful first or second build, plus 68 days of waiting if nothing overlaps. Lengths and slot positions are in `PLAN.md`.
+71 operations. Hands-on 87-158 hours for a careful first or second build, plus 72 days of waiting if nothing overlaps. Lengths and slot positions are in `PLAN.md`.
 
 **Read this first.** Two AI audits found that the earlier version could not be followed to a finished guitar. This version fixes what they found. No luthier has built from it yet, so treat it as a draft plan, not a proven one. Times marked (est.) are estimates. The rest come from `data/craft.json`, read as search extracts and not as opened pages.
 
@@ -383,32 +383,34 @@ The whole guitar goes together once, without glue or finish.
    - Move on when: The straightedge touches the top of the bridge or clears it by up to 0.8 mm. It never hits the front of the bridge
    - Why: This one check decides whether the finished guitar can have low action. Ask an experienced builder to look at it too.
    - If not: Outside the range: back to the heel. Do not go on.
-4. Locate the bridge from the nut, not from the body. Slot front edge: 646.4 mm from the nut at the first string and 648.8 mm at the sixth. Fit its underside on sandpaper taped to the domed top. Pin it, trace it, and mask 1 mm inside the line.
+4. Sand the top to 320 grit first. Then locate the bridge from the nut, not from the body. Slot front edge: 646.4 mm from the nut at the first string and 648.8 mm at the sixth, or up to 0.5 mm further, never nearer. Fit its underside on sandpaper taped to the domed top. Pin it, trace it, mask 1 mm inside the line with long-life low-tack tape, and rub out the pencil that still shows.
    - Tools: steel rule, sashigane, sandpaper, drill
-   - Time: 60-120 min (est.)
+   - Time: 90-180 min (est.)
    - Move on when: Also 287 mm from the body edge to the scale line. If the two disagree by more than 1 mm, something moved
    - Why: 1 mm here moves the twelfth fret about 2.7 cents.
+   - **Safety**: Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.
 
 ## 10. Finish (塗り, nuri)
 
 The thinnest film that protects the wood.
 
-1. Mask the bridge, the fretboard extension and the neck joint. Scrape, sand to 320 grit, and seal with thin shellac. Fill pores on the back, sides and neck only, never the spruce.
+1. Take the neck off. Mask the fretboard, the strip under its end and the neck joint. Scrape the back, sides and neck and sand them to 320 grit. Seal the spruce and any pale binding first, then the dark wood, each with its own pad. Fill pores on the back, sides and neck only, never the spruce.
    - Tools: scraper, sandpaper, tampo
-   - Time: 240-480 min (est.), then wait 24 h
-   - Move on when: No scratches under a raking light
+   - Time: 210-420 min (est.), then wait 24 h
+   - Move on when: No scratches under a raking light, and no red on the pale pad
+   - Why: Alcohol lifts colour out of rosewood.
    - **Safety**: Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.
-2. Build shellac in 6-10 thin sessions over 3-5 days, at 40-50% RH.
+2. Build shellac in about eight thin sessions, one a day on a first guitar, at 45-50% RH.
    - Tools: tampo
-   - Time: 240-480 min (est.), then wait 96 h
+   - Time: 240-480 min (est.), then wait 192 h
    - Move on when: Even film; each session dry to the touch before the next
    - Why: Urushi is the traditional finish and is an advanced option only. The raw lacquer causes severe dermatitis, and its damp curing cabinet moves a finished box.
-   - **Safety**: Shellac is dissolved in alcohol: no flame, no hot bending iron, open window. If you use oil instead, oily cloths can catch fire by themselves: spread them flat outdoors or sink them in water in a lidded metal can.
+   - **Safety**: Shellac is dissolved in alcohol: no flame, no hot bending iron, open window. Use pure ethanol, since cheap alcohols can contain methanol, and wear gloves. If you use oil instead, oily cloths can catch fire by themselves: spread them flat outdoors or sink them in water in a lidded metal can.
 3. Let the finish harden. Finish a scrap at the same time and test that.
    - Tools: hygrometer
    - Time: 5 min (est.), then wait 504 h
    - Move on when: A fingernail leaves no mark on the scrap
-4. Level lightly with 1000-2000 grit and polish.
+4. Level very lightly with 1500 grit behind cork, dry, off the edges, and polish. Try both on the scrap first.
    - Tools: sandpaper, tampo
    - Time: 120-240 min (est.)
    - Move on when: Even reflection
@@ -424,11 +426,11 @@ The guitar comes up to about 714 newtons for the first time.
    - Move on when: Same two numbers as the dry fit
    - Why: Wood moves during finishing. This is the last cheap moment to correct the angle.
    - If not: The angle has moved: unbolt, shave the heel, try again.
-2. Refit the bridge on its pins and measure again. Cut the finish along its edge and scrape the last 1 mm. Glue it with three deep clamps and an inside caul that clears the braces. Dry-clamp everything first, with every clamp set out. Then spread the glue.
+2. Refit the bridge on its pins and measure again. Cut the finish along its edge and scrape the last 1 mm. Freshen the foot by hand, never on the polished top. Glue it with three deep clamps and an inside caul that clears the braces, covered with packing tape. Dry-clamp everything first, with every clamp set out. Then spread the glue.
    - Tools: cam clamp, scraper, glue brush, steel rule
    - Time: 90-150 min, then wait 24 h
    - Move on when: 0.05 mm feeler gauge enters nowhere; 24 h before stringing
-   - If not: A gap: heat it off with a warm palette knife and fit it again. Never string over a gap.
+   - If not: A gap: shield the finish with card and foil, warm the bridge, lift it with a thin knife along the grain, and fit it again. Never string over a gap.
 3. Clamp a hardwood block inside against the bridge plate. Drill 4.8 mm through the bridge holes, top and plate. Ream each hole a little at a time to the taper of your pins. Cut the string slots.
    - Tools: drill, pin reamer, nut file
    - Time: 60-90 min (est.)
@@ -442,7 +444,7 @@ The guitar comes up to about 714 newtons for the first time.
 5. String up with a light set, .012 to .053, tuned E A D G B E. Bring all six up together: slack, then a tone low, then pitch. Let it settle a week.
    - Tools: string winder, strobe tuner, cutters
    - Time: 30-60 min (est.), then wait 168 h
-   - Move on when: Holds pitch overnight; bridge has not lifted; top has not cracked
+   - Move on when: Holds pitch overnight. A 0.05 mm blade enters nowhere along the back edge of the bridge after an hour, a day, three days and a week. No crack in the top
    - Why: Heavier strings overload this top.
    - If not: The bridge lifts or the top sinks: slacken the strings the same day and get advice.
    - **Safety**: A string under tension can whip. Protect your eyes.
@@ -454,8 +456,8 @@ Measured, in the right order, until it plays in tune everywhere.
 1. Tune to pitch. Every measurement below is meaningless unless the strings are at pitch.
    - Tools: strobe tuner, hygrometer
    - Time: 10-15 min (est.)
-   - Move on when: All six within 1 cent; room 40-50% RH
-2. Set the neck relief. Hold string 6 down at frets 1 and 14 and read the gap at fret 7. Clockwise tightens the rod and flattens the neck. Go a quarter turn at a time and retune.
+   - Move on when: All six within 1 cent; room 45-50% RH
+2. Set the neck relief. Hold string 6 down at frets 1 and 14 and read the gap at fret 7. Clockwise tightens the rod and flattens the neck. Go an eighth of a turn at a time and retune.
    - Tools: notched straightedge, feeler gauges, allen key
    - Time: 15-30 min (est.)
    - Move on when: 0.10-0.25 mm at the middle of the neck

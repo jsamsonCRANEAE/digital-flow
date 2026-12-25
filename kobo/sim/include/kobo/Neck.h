@@ -13,7 +13,7 @@ public:
     static constexpr double NEED = .00145;                                 // bridge 9.0 - fretboard 6.4 - fret 1.15 mm
     static constexpr double PARE = 5e-5;                                    // one careful pass of the chisel. ESTIMATE
     static constexpr double TANG = .0018, BOARD_R = .406;                   // depth the fret tang needs, and the radius the board is rounded to after it is slotted
-    static constexpr double ROD_NM = 4.5;                                  // ESTIMATE: bending moment of the truss rod per full turn, N m
+    static constexpr double ROD_NM = 9;                                    // ESTIMATE: bending moment of the truss rod per full turn, N m. A quarter turn moves the bow 0.06 mm; guides say a few thousandths of an inch
     static constexpr double E_NECK = 11.066e9, E_BOARD = 18.579e9;         // Honduran mahogany and ebony, data/woods.json with the 10% shear correction
 
     static double fretAt(int n) { return SCALE * (1 - std::pow(2., -n / 12.)); }
@@ -157,8 +157,8 @@ public:
         int sp = 0; for (int i = 1; i <= FR; ++i) sp += sprung[i] > 4e-5; if (sp) { snprintf(t, sizeof t, "%d fret%s lifted ends.", sp, sp > 1 ? "s have" : " has"); v.push_back({1, t, "You struck the middle first. The wire bows, the ends kick up, and the barbs lose their grip.", "Bend the wire a little tighter than the board first, to about 350 mm radius. Then pin both ends with a light tap and work inward.", -1}); }
         if (allIn()) { int w = 0; const double k = worstRock(&w); if (k > 4e-5) { snprintf(t, sizeof t, "Fret %d rocks: it stands %.2f mm above its neighbours.", w, k * 1e3); v.push_back({1, t, "A string pressed just behind it will rattle on top of it.", trued ? "Tap it again. If it is already down, ink the frets and run the levelling beam." : "The board was never trued, so the frets follow its bumps. Ink the frets and level them.", -1}); }
             for (int i = 1; i <= FR; ++i) if (left(i) < .00075) { snprintf(t, sizeof t, "Fret %d has only %.2f mm of crown left.", i, left(i) * 1e3); v.push_back({left(i) < .0006 ? 2 : 1, t, "It still plays, but little is left for the next levelling, and a low fret is harder to press cleanly.", "Stop as soon as the ink is gone from every fret.", -1}); break; }
-            if (rod > 0) { const double r = stringUp().relief; if (rod > 1) { snprintf(t, sizeof t, "The truss rod is %.2f turns from neutral.", rod); v.push_back({2, t, "Past one full turn a real builder stops and asks. The rod is hiding some other fault, and forcing it can strip the thread or break it.", r < 1e-4 ? "Loosen it a quarter turn at a time until the gap at fret 7 is 0.10 to 0.25 mm." : "Back it off, and look for the cause: a neck carved too thin, or frets that are not level.", -1}); }
-                else if (r < 0) v.push_back({1, "The neck bows backwards.", "The rod pulls harder than the strings, so the middle of the neck is a hump and low frets buzz.", "Loosen the rod a quarter turn at a time.", -1}); } }
+            if (rod > 0) { const double r = stringUp().relief; if (rod > 1) { snprintf(t, sizeof t, "The truss rod is %.2f turns from neutral.", rod); v.push_back({2, t, "Past one full turn a real builder stops and asks. The rod is hiding some other fault, and forcing it can strip the thread or break it.", r < 1e-4 ? "Loosen it an eighth of a turn at a time until the gap at fret 7 is 0.10 to 0.25 mm." : "Back it off, and look for the cause: a neck carved too thin, or frets that are not level.", -1}); }
+                else if (r < 0) v.push_back({1, "The neck bows backwards.", "The rod pulls harder than the strings, so the middle of the neck is a hump and low frets buzz.", "Loosen the rod an eighth of a turn at a time.", -1}); } }
         std::stable_sort(v.begin(), v.end(), [](const Advice& a, const Advice& b) { return a.severity > b.severity; }); return v;
     }
     Bench::Grade grade() const {

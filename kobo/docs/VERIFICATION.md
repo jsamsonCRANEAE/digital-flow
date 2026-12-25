@@ -119,7 +119,26 @@ An AI reviewer in the role of a luthier then checked the guide against its sourc
 
 We found no page that describes how guitar plates were traditionally resawn by hand in Japan or Spain, how to hold a top while sawing its outline, or cutting the soundhole from both faces. The guide says so where it matters.
 
-## 7. The wood figures
+## 7. The finish and the setup
+
+The bridge, shellac, glue joint, stringing and setup are in `sim/include/kobo/Setup.h`, tests in `test_setup.cpp`. The method, with its sources, is in `docs/SETUP.md`.
+
+| Behaviour | Model | Compare with |
+|---|---|---|
+| Pull of the strings, sixth to first | 111, 129, 133, 134, 104, 104 N | D'Addario's chart for this set, read as a search extract. The two plain strings are worked out from the steel |
+| Steel stress in the first string at pitch | 1420 MPa | by hand: density × (2 × length × pitch)² |
+| Flat bridge on a 7.6 m dome | 0.38 mm off at the tips | by hand: 76² / (2 × 7620) |
+| One millimetre of bridge | 2.7 cents at fret 12 | by hand: 1200 × log2(1 + 1/645) |
+| Bone off the saddle | half of it arrives at fret 12 | geometry, and the usual 2 to 1 rule |
+| Eight sessions of shellac | 53 thousandths of a millimetre, 7.8 g | builders report 0.05 to 0.08 mm. Laying it on is our estimate |
+| Glued bridge, clean and fitted | holds 3.7 times the strings today, 2.2 for years | the Wood Handbook's 60% for ten years is used. The strength of the joint itself is our estimate |
+| Glued on full shellac | comes off | a builder on the Luthiers Forum lost two bridges to a film too thin to see |
+| Tuned once through from a tone low, then again | the sixth string ends 24 cents flat, then 1 | we found no published figure |
+| A quarter turn of the truss rod | 0.06 mm less bow | guides say "a few thousandths of an inch". A search extract only |
+
+How fast sandpaper and files cut, how the pad lays and tears the film, how fast shellac hardens, how much strings and wood settle in the first week, and how far the bridge tips under load are **our estimates**. The bench polishes the top only. An AI reviewer in the role of a luthier raised 18 points on 25 December 2026, and all 18 are answered in the text or the physics. The worst: the first draft never said when the neck goes on or how the pin holes are made, sanded the top after the bridge was fitted to it, and named a hard block that would cut through the film. The guide now marks 16 real steps that the bench does for you. The review also found the truss rod too weak and a bridge tolerance that allowed string 6 to run out of saddle. **No working luthier has checked it.**
+
+## 8. The wood figures
 
 On 24 December 2026 we opened the sources and compared them figure by figure:
 
@@ -130,6 +149,6 @@ On 24 December 2026 we opened the sources and compared them figure by figure:
 
 Boards of one species vary a lot, so even a confirmed average is only a starting point. Weigh and flex your own board.
 
-## 8. Would a beginner succeed?
+## 9. Would a beginner succeed?
 
-With the first procedure, **no**: 20 of its 54 steps could not be done as written. The rewritten one (`docs/PROCESS.md`, 70 steps) fixes each of those, but nobody has built a guitar from it. The honest test is a person at a bench, with a luthier checking at the three points the procedure names.
+With the first procedure, **no**: 20 of its 54 steps could not be done as written. The rewritten one (`docs/PROCESS.md`, 71 steps) fixes each of those, but nobody has built a guitar from it. The honest test is a person at a bench, with a luthier checking at the three points the procedure names.

@@ -2,12 +2,12 @@
 
 A first-person luthier's workshop: build a steel-string acoustic guitar from raw wood, with the real sizes, order, times and physics.
 
-**Where it stands.** Four benches are playable in a browser: cutting the top and sides, the soundboard and side bending, closing the box, and the neck and frets. Fitting, finishing, stringing and setup exist as a written procedure, CAD and data, not yet as play. The Unreal project is written but has never been compiled or run.
+**Where it stands.** Five benches are playable in a browser: cutting the top and sides, the soundboard and side bending, closing the box, the neck and frets, and the bridge, shellac, strings and setup. The neck you build is the one you string. The Unreal project is written but has never been compiled or run.
 
 | Folder | What is in it |
 |---|---|
 | `web/` | The playable bench. Serve the folder (`python3 -m http.server`) and open it. |
-| `sim/` | The C++ core: splitting, sawing and joining, plate vibration, tapping, carving, humidity and splitting, hot bending, the closed box, the neck and frets, mentor, replay, timeline. No engine needed. |
+| `sim/` | The C++ core: splitting, sawing and joining, plate vibration, tapping, carving, humidity and splitting, hot bending, the closed box, the neck and frets, the finish and setup, mentor, replay, timeline. No engine needed. |
 | `blender/` | CAD of the guitar, about 40 tools and the workshop, built by script. |
 | `cad/` | Exports: `guitar.glb`, `tools.glb`, and `soundboard_x.step` for any CAD program. |
 | `fea/` | 3D finite element checks: natural notes and string load. |
@@ -15,7 +15,7 @@ A first-person luthier's workshop: build a steel-string acoustic guitar from raw
 | `plan/` | Full-size soundboard and brace drawing, and the side template, SVG and DXF. |
 | `shopping/` | Workbook: parts, tools and Seattle cost. |
 | `data/` | Woods, strengths, process, prices, FEA results. |
-| `docs/` | `PROCESS.md` how to build it, `CUTTING.md` the illustrated guide to splitting and sawing, `VERIFICATION.md` what is checked, `BOM.md` cost, the three AI audits. |
+| `docs/` | `PROCESS.md` how to build it, `CUTTING.md` the illustrated guide to splitting and sawing, `SETUP.md` the illustrated guide to finishing and setup, `VERIFICATION.md` what is checked, `BOM.md` cost, the three AI audits. |
 
 ## Run the checks
 
