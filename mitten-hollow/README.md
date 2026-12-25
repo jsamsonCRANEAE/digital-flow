@@ -95,11 +95,11 @@ Nobody has to stop for either. With a controller on a cable, unplug it, or choos
 
 **Or start together.** Choose **Play together** on the title screen or in the pause menu to pick your clothes first:
 
-1. Press **A** (Cross on PlayStation) on each controller. Every press seats one child. One of you can use the keyboard and mouse: press Space.
-2. Dress: left and right change the coat, up and down the hat, X (Square) the scarf, Y (Triangle) hair and skin. You are called after your coat, and no two coats are ever the same.
+1. Press **A** (Cross on PlayStation) on each controller. Every press seats one child. One of you can use the keyboard and mouse: press Space. That works in the middle of the game, too.
+2. Dress: left and right change the coat, up and down the hat, X (Square) the scarf, Y (Triangle) the hair, LB (L1) the skin. You are called after your coat, and no two coats are ever the same.
 3. Press **Menu** (Options) to go outside.
 
-Two of you play side by side or one above the other (LB or RB on the Play together page changes it), three or four in quarters. With three, the
+Two of you play side by side or one above the other (RB on the Play together page changes it), three or four in quarters. With three, the
 empty quarter holds the list.
 
 - **It is one hollow.** One list, one day, one cat. When somebody goes to bed, everybody does.
@@ -113,6 +113,10 @@ will differ). If it is not smooth, set Picture one step lower; F3 shows frames a
 **Several controllers over Bluetooth.** How many work at once depends on your PC's Bluetooth radio and the controllers. Xbox controllers are the
 ones to watch: Microsoft is reported to recommend only one of them at a time over Bluetooth. For more, use a USB cable or the Xbox Wireless Adapter for
 Windows. The game does not mind: Bluetooth, cable, adapter, and keyboard and mouse can all play together.
+
+**One controller does nothing?** The empty quarter says how many the game sees. **Pause > Controls > One is missing** shows a lamp for each. If yours has none, Windows has not
+told the game about it: switch it off and on again close to the PC or use a cable, look at Windows' own list (press the Windows key, type `joy.cpl`), and close Steam and
+other programs for controllers. If it is on that list and still has no lamp, choose **Look in another way** on the same page.
 
 ### Snowball fights
 
@@ -271,6 +275,7 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `scripts/days.gd` | A new day: weather, short list, surprises, diary |
 | `scripts/friends.gd` | Talking, the five stories, and what they say about yesterday |
 | `scripts/evening.gd`, `turning.gd`, `lines.gd` | An evening with everybody, the morning after, and what friends say about the day |
+| `scripts/seek.gd` | "Mine doesn't work!": which controllers the game sees, whose they are, and another way to look for them |
 | `scripts/keys.gd`, `buttons.gd` | Every button: what it does, what it is called on your keyboard or controller, and changing it |
 | `scripts/pad.gd` | Controllers: rumble, reconnecting |
 | `scripts/pages.gd`, `touch.gd` | Whose page is open, asking everybody, and telling a thumb from a worn stick |

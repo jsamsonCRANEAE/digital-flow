@@ -2,6 +2,22 @@
 
 The newest version first. tools/release.sh wants a part for the version it builds, and puts all of this into README.txt.
 
+## New in 4.1.1
+
+**The fourth player**
+- With three of you playing, the keyboard could not join any more. Now it can: press the space bar or Enter, or hold a walking key.
+- Pulling a trigger lets you in as well, not only a button.
+- The empty quarter says that there is room for one more, how to come in, and how many controllers the game sees.
+- **One is missing** (Pause > Controls, or Play together): a lamp for every controller the game sees, whose it is, and what to do if yours is not there. Windows
+  hands most games no more than four controllers, and other programs can take up a place. The game can look for them in another way, too.
+- The log file says when a controller comes and goes, so that somebody else can help you.
+
+**You, as you are**
+- Skin has a choice of its own now, with ten tones: in the Wardrobe, or with LB (L1, L, or Q) under Play together. Hair is separate. Everybody looks as before until they
+  change something.
+
+Your game from 4.1 carries on where it was.
+
 ## New in 4.1
 
 **Santa comes to town**

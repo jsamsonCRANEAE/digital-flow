@@ -6,12 +6,22 @@ extends CanvasLayer
 const GAP := 4                   # pixels of dark between two views
 const PINES := [[0.08, 5], [0.17, 8], [0.27, 6], [0.72, 7], [0.82, 10], [0.93, 6]]
 var on := false; var ports: Array[Viewport] = []; var eyes: Array[Camera3D] = []; var panes: Array[Pane] = []
-var _shots: Array[TextureRect] = []; var _back: ColorRect; var spare: Control; var _size := Vector2i.ZERO; var _list := true
+var _shots: Array[TextureRect] = []; var _back: ColorRect; var spare: Control; var _size := Vector2i.ZERO; var _list := true; var _ask: PanelContainer; var _lines: Array[Label] = []; var _was := []; var _look := 0.0
 
 func _ready() -> void:
 	layer = 1; process_priority = 65; process_mode = Node.PROCESS_MODE_ALWAYS      # after the cameras have moved
 	_back = ColorRect.new(); _back.color = Color("1b1d38"); _back.set_anchors_preset(Control.PRESET_FULL_RECT); _back.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_back)
 	spare = Control.new(); spare.mouse_filter = Control.MOUSE_FILTER_IGNORE; spare.clip_contents = true; spare.draw.connect(_draw_spare); add_child(spare); visible = false
+## The fourth place is a place, not a picture: it says how to come in, and what the game sees.
+func _invite(dt: float) -> void:
+	_look -= dt; if not spare.visible or _look > 0.0: return
+	_look = 0.25; var o := Seek.invite()
+	if _ask == null:
+		_ask = G.ui.panel(Color(UI.PAPER, 0.93), 18, 12); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 1); _ask.add_child(v); spare.add_child(_ask)
+		for q: Array in [[24, UI.ROSE, 700], [18, UI.INK, 600], [15, UI.MUTE.darkened(0.25), 500]]: var l := G.ui.label("", q[0], q[1], q[2]); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l); _lines.append(l)
+	if o != _was: _was = o; for i in 3: _lines[i].text = UI.fold(o[i], 44) if i == 2 and not "\n" in o[i] else o[i]; _lines[i].visible = o[i] != ""
+	_lines[0].visible = o[0] != "" and not (G.ui.list_p.visible and G.ui.list_open and G.ui.list_p.size.y > spare.size.y * 0.5)
+	_ask.reset_size(); _ask.position = Vector2(roundf((spare.size.x - _ask.size.x) / 2), roundf(minf(spare.size.y - _ask.size.y - 12.0, spare.size.y * 0.80 - _ask.size.y / 2)))
 
 ## Where the views go, in real pixels.
 static func tiles(n: int, stacked: bool, size: Vector2i) -> Array[Rect2i]:
@@ -69,7 +79,7 @@ func _follow() -> void:
 
 func _process(_dt: float) -> void:
 	var want := wanted(); if want != on: _switch(want)
-	if on: _follow()
+	if on: _follow(); _invite(_dt)
 
 ## With three of you one quarter is left over: a small picture of the hollow, with today's list pinned to it.
 func _draw_spare() -> void:

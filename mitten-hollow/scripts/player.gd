@@ -6,7 +6,7 @@ enum {LOST = -3, ANY, KEYS}       # `dev`: a controller's number, or one of thes
 var dev := ANY; var brand := 0; var title := ""; var guid := ""; var seat := 0      # which place at the table, 0 to 3
 var was := LOST; var slept := 0.0; var quiet := 0.0      # the number their controller had before it went quiet, and when that was; how long nobody has touched it
 var peg := 0; var nap := 0.0      # whose clothes these are: 0 lives here, 1 to 3 are guests. And how long a controller that went quiet may still come back
-var outfit := [0, 0, 0, 0]; var bonks := 0; var streak := 0; var chain := 0.0; var cool := 0.0
+var outfit := [0, 0, 0, 0, 3]; var bonks := 0; var streak := 0; var chain := 0.0; var cool := 0.0
 ## The name of one of your own buttons. Alone that is the plain action; together everyone has a set, "throw@2".
 func act(a: String) -> String: return a if dev == ANY else a + "@" + str(seat)
 ## One tap, one action: physics and frame code both read these keys, so whoever acts first claims it.

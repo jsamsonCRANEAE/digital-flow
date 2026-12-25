@@ -51,6 +51,7 @@ func hello() -> String: return "" if Input.get_connected_joypads().filter(real).
 static func real(dev: int) -> bool: return dev in Input.get_connected_joypads() and (Input.is_joy_known(dev) or bool(Input.get_joy_info(dev).get("mapping_handled", false)))
 
 func changed(dev: int, on: bool) -> void:
+	Seek.log("is on" if on else "is off", dev); Seek.refresh.call_deferred()
 	if G.party and G.party.changed(dev, on): return
 	var m := G.main
 	if on:

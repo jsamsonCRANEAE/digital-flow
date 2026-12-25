@@ -24,7 +24,8 @@ func _ready() -> void:
 	var t0 := Time.get_ticks_msec(); headless = DisplayServer.get_name() == "headless"
 	randomize(); G.main = self; process_mode = Node.PROCESS_MODE_ALWAYS
 	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF     # only what moves in simulation steps opts in: children, sled, snowballs
-	_actions(); add_child(store); _load(); store.hello(); Keys.apply(); G.pad = Pad.new(); add_child(G.pad)
+	_actions(); add_child(store); _load(); if Seek.boot(): get_tree().quit(); return
+	store.hello(); Keys.apply(); G.pad = Pad.new(); add_child(G.pad)
 	var args := OS.get_cmdline_user_args() if ResourceLoader.exists("res://tools/probe.gd") else PackedStringArray()      # the game people download has no harness, and no switches for one
 	for a in args: if a.begins_with("--shot") or a.begins_with("--test"): bot = true; done = {}; G.cfg.fullscreen = false; G.cfg.time = 0; G.cfg.quality = 2; G.cfg.blur = 1; G.cfg.ink = 1; G.cfg.words = Words.ALL; G.cfg.fps = false; G.cfg.lens = true; G.cfg.difficulty = 1; G.cfg.aim_help = true; G.cfg.merge({"coat": 0, "scarf": 0, "hat": 0, "face": 0, "guests": [[3, 4, 1, 1], [1, 2, 4, 2], [5, 6, 3, 3]], "rivals": false, "stacked": false}, true)
 	G.noise_tex = _noise(); Rays.put("g_noise", G.noise_tex); G.soft_mat = G.soft(0.55); G.snow_mat = G.lined(0.55)
@@ -93,11 +94,11 @@ func _paths() -> void: # the hollow has been lived in all morning
 
 ## The wardrobe is for whoever lives here; friends pick their clothes when they sit down to play.
 func dress_player(soon := true) -> void:
-	G.players[0].outfit = [G.cfg.coat, G.cfg.scarf, G.cfg.hat, G.cfg.face]; if G.party: G.party.fit()
+	G.players[0].outfit = Party.host(); if G.party: G.party.fit()
 	dress(G.players[0], soon)
 func dress(p: Player, soon := true) -> void:
 	var o := p.outfit; var c: Color = G.COATS[o[0]]; var s: Color = G.SCARVES[o[1]]; var f: Array = G.FACES[o[3]]
-	p.dress({"coat": c, "scarf": s, "skin": f[0], "hair": Color(f[1]), "hair_style": f[2], "hat": o[2], "hat_col": s.darkened(0.05) if s.s > 0.25 else c.darkened(0.12), "mitt": s.darkened(0.06), "blue": Turning.BLUE if G.friends and p.peg in G.friends.eve.blue else s.darkened(0.06), "pants": Color("45507a"), "boots": Color("6b4a3a"), "pitch": 1.05}, soon)
+	p.dress({"coat": c, "scarf": s, "skin": Kid.skin_of(o), "hair": Color(f[1]), "hair_style": f[2], "hat": o[2], "hat_col": s.darkened(0.05) if s.s > 0.25 else c.darkened(0.12), "mitt": s.darkened(0.06), "blue": Turning.BLUE if G.friends and p.peg in G.friends.eve.blue else s.darkened(0.06), "pants": Color("45507a"), "boots": Color("6b4a3a"), "pitch": 1.05}, soon)
 
 ## Everybody gets a sled, side by side at the top of Big Hill.
 func add_sled(i: int) -> void:
@@ -346,6 +347,7 @@ func _tips(p: Player) -> void:
 	if p.seat == 0: G.ui.hint.text = "%s  list     %s  pause" % [Keys.of("list", p), Keys.of("menu", p)]
 
 func _input(e: InputEvent) -> void:
+	if state == "boot": return
 	if not bot and (e is InputEventKey or e is InputEventMouse) and G.party.pages.foreign(e): get_viewport().set_input_as_handled(); return
 	if e is InputEventJoypadButton or e is InputEventJoypadMotion:
 		if not _focused: get_viewport().set_input_as_handled(); return      # Windows shows controller presses to every window, also those behind

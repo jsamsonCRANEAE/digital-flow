@@ -253,7 +253,7 @@ func _check(tree: Dictionary) -> Dictionary:
 	for s: String in tree: if not s in ["meta", "end", "settings", "day", ""] and _light(tree[s]): _rest[s] = tree[s]
 	_sense(day); return {"settings": set_, "day": day}
 
-func _guests(v: Variant, picks: Dictionary) -> bool: return v is Array and v.size() == 3 and v.all(func(o: Variant) -> bool: return o is Array and o.size() == 4 and range(4).all(func(i: int) -> bool: return o[i] is int and o[i] >= 0 and o[i] < picks[["coat", "scarf", "hat", "face"][i]]))
+func _guests(v: Variant, picks: Dictionary) -> bool: return v is Array and v.size() == 3 and v.all(func(o: Variant) -> bool: return o is Array and (o.size() == 4 or o.size() == 5 and o[4] is int and o[4] >= 0 and o[4] < Kid.TONES.size()) and range(4).all(func(i: int) -> bool: return o[i] is int and o[i] >= 0 and o[i] < picks[["coat", "scarf", "hat", "face"][i]]))
 
 ## Each value is fine by itself; do they make sense together?
 func _sense(day: Dictionary) -> void:

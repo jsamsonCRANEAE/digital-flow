@@ -20,7 +20,7 @@ func _ready() -> void:
 	for d in Input.get_connected_joypads(): touch.since[d] = 0.0
 
 func _process(dt: float) -> void:
-	touch.tick(dt); _now = touch.now; if G.main.state == "boot" or G.main.bot and _wait.is_empty() and lost() == null: return
+	touch.tick(dt); _now = touch.now; Seek.watch(); if G.main.state == "boot" or G.main.bot and _wait.is_empty() and lost() == null: return
 	for p in G.players: p.quiet += dt
 	for d: int in _wait.keys():
 		var t: float = _now - _wait[d]; if t < 0.06: continue
@@ -47,13 +47,13 @@ func join(dev: int) -> Player:
 		if dev == Player.KEYS and not G.main.using_pad: return null
 		_take(G.players[0], G.pad.id if G.main.using_pad and G.pad.id != dev else Player.KEYS)
 	var i := G.players.size(); var h := G.players[0]; var p := Player.new(); p.seat = i; var worn := _worn(dev); p.peg = _peg(dev, worn); p.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
-	p.outfit = (worn[2] as Array).duplicate() if not worn.is_empty() else ([G.cfg.coat, G.cfg.scarf, G.cfg.hat, G.cfg.face] if p.peg == 0 else (G.cfg.guests[p.peg - 1] as Array).duplicate()); p.outfit[0] = free_coat(p.outfit[0], 1); G.main.add_child(p); G.kids.insert(i, p); G.players.append(p); _take(p, dev); _left.erase(dev); _note(p)
+	p.outfit = (worn[2] as Array).duplicate() if not worn.is_empty() else (host() if p.peg == 0 else (G.cfg.guests[p.peg - 1] as Array).duplicate()); whole(p.outfit); p.outfit[0] = free_coat(p.outfit[0], 1); G.main.add_child(p); G.kids.insert(i, p); G.players.append(p); _take(p, dev); _left.erase(dev); _note(p)
 	G.main.dress(p); _name()
 	var o: Vector2 = SIDE[i]; var q := h.position + Basis(Vector3.UP, h.yaw) * Vector3(o.x, 0, o.y); if h.in_fight or h.mode in ["sled", "sleigh"]: q = G.world.bell.position + Vector3(-1.5 - i, 0, 1.0)
 	q = G.world.push_out(q, 0.27); p.position = G.world.at(q.x, q.z); p.yaw = h.yaw; p.cam_yaw = h.cam_yaw; p.cam_pitch = h.cam_pitch; p.wave = 1.6; p.reset_physics_interpolation(); p._was_at = p.position
 	G.main.add_sled(i); G.goods.pockets(p); claim(); G.split.rebuild(); G.sfx.ui("pickup", -4.0, 0.9 + 0.12 * i); G.pad.tick(p)
 	if G.main.state == "play": G.ui.toast("%s is here!" % p.kname, 3.0)
-	return p
+	Seek.log("is %s" % p.kname, dev) if dev >= 0 else null; return p
 
 # ---------------------------------------------------------------- you stay you
 func guid(dev: int) -> String: return "keys" if dev == Player.KEYS else (ids[dev] if ids.has(dev) else Input.get_joy_guid(dev))
@@ -61,7 +61,7 @@ static func mine(p: Player) -> String: return "keys" if p.dev == Player.KEYS els
 ## Every controller keeps its clothes, also tomorrow: [maker and model, peg, clothes], the last one to play first.
 func _book() -> Array:
 	if not G.cfg.get("hands") is Array: G.cfg.hands = []
-	G.cfg.hands = (G.cfg.hands as Array).filter(func(q: Variant) -> bool: return q is Array and q.size() == 3 and q[0] is String and q[1] is int and q[1] in [1, 2, 3] and q[2] is Array and q[2].size() == 4 and q[2].all(func(i: Variant) -> bool: return i is int and i >= 0) and q[2][0] < G.COATS.size() and q[2][1] < G.SCARVES.size() and q[2][2] <= Kid.SANTA_HAT and q[2][3] < G.FACES.size()); return G.cfg.hands
+	G.cfg.hands = (G.cfg.hands as Array).filter(func(q: Variant) -> bool: return q is Array and q.size() == 3 and q[0] is String and q[1] is int and q[1] in [1, 2, 3] and q[2] is Array and q[2].size() in [4, 5] and q[2].all(func(i: Variant) -> bool: return i is int and i >= 0) and q[2][0] < G.COATS.size() and q[2][1] < G.SCARVES.size() and q[2][2] <= Kid.SANTA_HAT and q[2][3] < G.FACES.size()); return G.cfg.hands
 func _note(p: Player) -> void:
 	if p.peg == 0 or p.dev == Player.ANY: return      # the first peg belongs to whoever lives here, whatever they hold
 	var b := _book(); for i in range(b.size() - 1, -1, -1): if b[i][0] == mine(p) and b[i][1] == p.peg: b.remove_at(i)
@@ -157,12 +157,17 @@ func claim() -> void:
 				elif not joy and p.dev == Player.KEYS: InputMap.action_add_event(q, e)
 
 func _name() -> void: for p in G.players: p.kname = G.NAMES[p.outfit[0]] if together() else "You"
+## Clothes are [coat, scarf, hat, hair, skin]. Up to 4.1 the skin came with the hair; whoever is from then keeps the one they had.
+static func whole(o: Array) -> Array:
+	if o.size() == 4: o.append(Kid.tone_of(o[3]))
+	return o
+static func host() -> Array: return whole([G.cfg.coat, G.cfg.scarf, G.cfg.hat, G.cfg.face]) if G.cfg.get("tone", -1) < 0 else [G.cfg.coat, G.cfg.scarf, G.cfg.hat, G.cfg.face, G.cfg.tone]
 ## Next time they find their own clothes on the peg.
 func _keep() -> void:
 	for i in G.players.size():
 		var o := G.players[i].outfit
 		if G.players[i].peg > 0: G.cfg.guests[G.players[i].peg - 1] = o.duplicate(); _note(G.players[i])
-		else: G.cfg.coat = o[0]; G.cfg.scarf = o[1]; G.cfg.hat = o[2]; G.cfg.face = o[3]
+		else: G.cfg.coat = o[0]; G.cfg.scarf = o[1]; G.cfg.hat = o[2]; G.cfg.face = o[3]; G.cfg.tone = whole(o)[4]
 	G.main.save_cfg()
 ## No two coats the same: from behind, a coat is all you see of a friend.
 func free_coat(c: int, step: int, but: Player = null) -> int:
@@ -175,7 +180,7 @@ func fit() -> void:
 	for p in G.players.slice(1): if p.outfit[0] == G.players[0].outfit[0]: p.outfit[0] = free_coat(p.outfit[0], 1, p); G.main.dress(p)
 	_name(); G.split.renamed()
 func change(p: Player, what: int, step: int) -> void:
-	var n: int = [G.COATS.size(), G.SCARVES.size(), G.HATS.size(), G.FACES.size()][what]; p.outfit[what] = posmod(p.outfit[what] + step, n) if what == 3 else G.goods.next(["coat", "scarf", "hat"][what], p.outfit[what], step)
+	whole(p.outfit); var n: int = [G.COATS.size(), G.SCARVES.size(), G.HATS.size(), G.FACES.size(), Kid.TONES.size()][what]; p.outfit[what] = posmod(p.outfit[what] + step, n) if what >= 3 else G.goods.next(["coat", "scarf", "hat"][what], p.outfit[what], step)
 	if what == 0: p.outfit[0] = free_coat(p.outfit[0], step, p)
 	G.main.dress(p); _name(); _keep(); G.split.renamed(); G.sfx.ui("click", -6.0, 1.0 + 0.1 * what)
 
@@ -206,7 +211,10 @@ func give(p: Player, dev: int) -> void:
 ## Alone, whatever you pick up is yours, so a controller only counts as another person's while the one you hold (or the keyboard) is in use as well.
 func knock(e: InputEvent) -> bool:
 	touch.hear(e); var d := e.device; var p := who(d); if p and touch.meant(e): p.quiet = 0.0
-	if p or not (e is InputEventJoypadButton and e.pressed): return false
+	if p: return false
+	if not (e is InputEventJoypadButton and e.pressed or touch.pulled(e)):      # a pushed stick may be a worn one, but it deserves an answer
+		if together() and e is InputEventJoypadMotion: Seek.moved(e)
+		return false
 	if not G.main.state in ["play", "pause"] or not G.ui._menu_name in ["", "pause", "shop", "things", "book"]: return false
 	if not together():
 		if not _guest(d) and (yours(d) if G.main.using_pad else not busy()): return false
@@ -226,9 +234,16 @@ static func _pressed(e: InputEvent) -> bool: return e is InputEventKey and (Inpu
 func busy() -> bool: return _now - _keys < 0.25 or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or WALK.any(func(a: String) -> bool: return InputMap.action_get_events(a).any(_pressed))
 ## Walking with the keys while the controller is in use as well: there are two of you, and the controller gets a child of its own.
 func typing(e: InputEvent) -> void:
+	if together(): _type_in(e); return
 	if together() or G.main.state != "play" or not G.main.using_pad or not (e is InputEventKey and e.pressed) or _off.get(G.pad.id, false) or not WALK.any(func(a: String) -> bool: return e.is_action(a)): return
 	if _guest(Player.KEYS): join(Player.KEYS)
 	elif touch.held(G.pad.id): var d := G.pad.id; G.main.using_pad = false; join(d); G.main.using_pad = false
+## The others hold controllers, and somebody takes the keyboard: the space bar or Enter, or a walking key for as long as it takes to mean it.
+func _type_in(e: InputEvent) -> void:
+	if G.main.state != "play" or who(Player.KEYS) or G.players.size() >= MOST or not (e is InputEventKey and e.pressed) or e.alt_pressed or e.ctrl_pressed: return
+	var c: int = e.physical_keycode if e.physical_keycode != 0 else e.keycode
+	if not (not e.echo and c in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] or e.echo and WALK.any(func(a: String) -> bool: return e.is_action(a, false))): return
+	var p := join(Player.KEYS); if p: p.cool = 0.25; G.ui.big(p.kname + "!")
 ## Where the sticks (or the keys) point; `eye`: the one for looking. Alone, whatever you pick up steers you, but not a stick that leans by itself, nor one in somebody else's hand.
 func steer(p: Player, eye := "") -> Vector2:
 	var v := Input.get_vector(p.act(eye + "left"), p.act(eye + "right"), p.act(eye + "up"), p.act(eye + "down"))
@@ -257,7 +272,7 @@ func away() -> void: shut(); from.call()
 
 ## On that page every button belongs to the hand that holds it, so it is read here and not by the menu.
 func input(e: InputEvent) -> bool:
-	if pages.input(e): return true
+	if pages.input(e) or Seek.hush(e): return true
 	if G.ui._menu_name != "together": return false
 	var dev := e.device; var b := -1
 	if e is InputEventJoypadButton: if not e.pressed: return true
@@ -271,7 +286,7 @@ func input(e: InputEvent) -> bool:
 	elif e is InputEventKey:
 		if not e.pressed or e.echo: return true
 		dev = Player.KEYS; var c: int = e.physical_keycode if e.physical_keycode != 0 else e.keycode
-		b = {KEY_SPACE: JOY_BUTTON_A, KEY_ENTER: JOY_BUTTON_START, KEY_KP_ENTER: JOY_BUTTON_START, KEY_BACKSPACE: JOY_BUTTON_B, KEY_LEFT: JOY_BUTTON_DPAD_LEFT, KEY_A: JOY_BUTTON_DPAD_LEFT, KEY_RIGHT: JOY_BUTTON_DPAD_RIGHT, KEY_D: JOY_BUTTON_DPAD_RIGHT, KEY_UP: JOY_BUTTON_DPAD_UP, KEY_W: JOY_BUTTON_DPAD_UP, KEY_DOWN: JOY_BUTTON_DPAD_DOWN, KEY_S: JOY_BUTTON_DPAD_DOWN, KEY_E: JOY_BUTTON_X, KEY_F: JOY_BUTTON_Y, KEY_TAB: JOY_BUTTON_RIGHT_SHOULDER}.get(c, -1)
+		b = {KEY_SPACE: JOY_BUTTON_A, KEY_ENTER: JOY_BUTTON_START, KEY_KP_ENTER: JOY_BUTTON_START, KEY_BACKSPACE: JOY_BUTTON_B, KEY_LEFT: JOY_BUTTON_DPAD_LEFT, KEY_A: JOY_BUTTON_DPAD_LEFT, KEY_RIGHT: JOY_BUTTON_DPAD_RIGHT, KEY_D: JOY_BUTTON_DPAD_RIGHT, KEY_UP: JOY_BUTTON_DPAD_UP, KEY_W: JOY_BUTTON_DPAD_UP, KEY_DOWN: JOY_BUTTON_DPAD_DOWN, KEY_S: JOY_BUTTON_DPAD_DOWN, KEY_E: JOY_BUTTON_X, KEY_F: JOY_BUTTON_Y, KEY_Q: JOY_BUTTON_LEFT_SHOULDER, KEY_TAB: JOY_BUTTON_RIGHT_SHOULDER}.get(c, -1)
 		if c == KEY_ESCAPE: away(); return true
 		if c in [KEY_F3, KEY_F11]: return false
 	else: return false
@@ -288,8 +303,10 @@ func input(e: InputEvent) -> bool:
 			JOY_BUTTON_DPAD_DOWN: change(p, 2, 1)
 			JOY_BUTTON_X: change(p, 1, 1)
 			JOY_BUTTON_Y: change(p, 3, 1)
-			JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER: G.cfg.stacked = not G.cfg.stacked; G.main.save_cfg(); G.split.rebuild(); G.sfx.ui("click")
+			JOY_BUTTON_LEFT_SHOULDER: change(p, 4, 1)
+			JOY_BUTTON_RIGHT_SHOULDER: G.cfg.stacked = not G.cfg.stacked; G.main.save_cfg(); G.split.rebuild(); G.sfx.ui("click")
 			JOY_BUTTON_START: go(); return true
+			JOY_BUTTON_BACK: Seek.open(G.ui.show_together.bind(from), dev); return true
 			_:
 				if b == yes: p.wave = 1.4; G.pad.tick(p); G.sfx.ui("hover")
 				elif b == no:

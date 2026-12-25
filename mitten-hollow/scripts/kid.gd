@@ -58,7 +58,10 @@ var tip := 0.0                   # leaning into a turn on the sled
 var giggle := 0.0
 var _gait := 0.0; var _fast := 0.0; var _pack_u := 0.0; var _wind_u := 0.0; var _jump_u := 0.0; var _jump_at := 0.0; var _jump_off := 0.0; var _was_low := false; var _look := Vector2.ZERO; var _sway := Vector2.ZERO; var _swayv := Vector2.ZERO; var _was_v := Vector3.ZERO; var _was_yaw := 0.0; var _was_at := Vector3.INF
 
-const SKINS := [Color("f6d3b8"), Color("e8b48f"), Color("c98d66"), Color("8f5d42"), Color("f9dcc6")]
+const SKINS := [Color("f6d3b8"), Color("e8b48f"), Color("c98d66"), Color("8f5d42"), Color("f9dcc6"), Color("f0c4a2"), Color("d9a37b"), Color("ad7550"), Color("704734"), Color("553526")]
+const TONES := [4, 0, 5, 1, 6, 2, 7, 3, 8, 9]      # the same ten from light to dark. What somebody chose is their place in this row: outfit[4]
+static func tone_of(face: int) -> int: return TONES.find(G.FACES[face][0])      # the one that came with the hair, up to 4.1
+static func skin_of(o: Array) -> int: return TONES[clampi(o[4], 0, TONES.size() - 1)] if o.size() > 4 else G.FACES[o[3]][0]
 
 ## Building the cubes takes a moment. With `soon` they are made on spare processor cores while you keep wearing the old outfit.
 func dress(d: Dictionary, soon := false) -> void:

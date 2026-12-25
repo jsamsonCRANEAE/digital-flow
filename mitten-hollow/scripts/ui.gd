@@ -302,7 +302,7 @@ func _process(dt: float) -> void:
 func _pin_list(solo: bool) -> void:
 	list_p.visible = G.fight.state == "off" and G.visit.act != "up" and (solo or list_open or G.players.size() == 3)
 	if solo: list_p.position = Vector2(22, 20)
-	elif G.players.size() == 3: list_p.position = (G.split.spare.position + (G.split.spare.size - list_p.size) * Vector2(0.5, 0.4)).round()
+	elif G.players.size() == 3: list_p.position = (G.split.spare.position + Vector2((G.split.spare.size.x - list_p.size.x) * 0.5, clampf((G.split.spare.size.y - list_p.size.y) * 0.4, 8.0, maxf(8.0, G.split.spare.size.y * 0.62 - list_p.size.y)))).round()
 	else: list_p.position = Vector2(roundf((hud.size.x - list_p.size.x) / 2), 16)
 
 var _ask: Array = []; var prompt_2: HBoxContainer; var prompt_k2: Label; var prompt_l2: Label
@@ -421,7 +421,7 @@ func show_controls(back: Callable) -> void:
 		Keys.row2("Duck / hop", "crouch", "jump"), Keys.row("Use, sit, pet, ring", "interact"), Keys.row("Roll a snowball / set it down", "roll"), Keys.row("Build a snow wall (3 balls)", "wall"), Keys.row("Snow angel", "angel"),
 		Keys.row("Show or hide the list", "list"), Keys.row("Hide everything for a photo", "photo"), Keys.row("Pause", "menu"), ["Frame counter", "F3", "In settings"]]:
 		for i in 3: g.add_child(label(r[i], 18, INK if i == 0 else (MUTE.darkened(0.15) if r[0] != "" else ROSE), 600 if r[0] == "" else 500))
-	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h); var b := button("Back", back, true); h.add_child(b); h.add_child(button("Change buttons", Buttons.open.bind(show_controls.bind(back)))); for c: Control in h.get_children(): c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h); var b := button("Back", back, true); h.add_child(b); h.add_child(button("Change buttons", Buttons.open.bind(show_controls.bind(back)))); h.add_child(button("One is missing", Seek.open.bind(show_controls.bind(back)))); for c: Control in h.get_children(): c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_back = back; _focus(b)
 
 func _row(v: Control, t: String, c: Control) -> void:
@@ -507,7 +507,15 @@ func show_wardrobe(at := "") -> void:
 			b.pressed.connect(func() -> void: G.cfg[key] = i; G.sfx.ui("click"); G.main.save_cfg(); G.main.dress_player(); show_wardrobe(key)); h.add_child(b)
 			if at == key and G.cfg[key] == i: here = b      # stay on the colour just picked
 	c.add_child(label("Hat", 18, MUTE.darkened(0.15), 600)); c.add_child(_cycle("hat", G.HATS, G.main.dress_player))
-	c.add_child(label("Hair and skin", 18, MUTE.darkened(0.15), 600)); c.add_child(_cycle("face", range(1, G.FACES.size() + 1).map(func(i: int) -> String: return "%d of %d" % [i, G.FACES.size()]), G.main.dress_player))
+	if G.cfg.tone < 0: G.cfg.tone = Party.host()[4]      # from now on the hair can change by itself
+	var tone: int = G.cfg.tone; var th := label("Skin: %d of %d" % [tone + 1, Kid.TONES.size()], 18, MUTE.darkened(0.15), 600); c.add_child(th); var tr := HBoxContainer.new(); tr.add_theme_constant_override("separation", 5); c.add_child(tr)
+	for i in Kid.TONES.size():
+		var b := Button.new(); b.custom_minimum_size = Vector2(28, 34); b.set_meta("tone", i); for s in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(s, sb(Kid.SKINS[Kid.TONES[i]], 10, 3, 3, INK if tone == i else (Color.WHITE if s == "hover" else Color(0, 0, 0, 0))))
+		b.add_theme_stylebox_override("focus", Edge.frame()); var tell := func() -> void: th.text = "Skin: %d of %d" % [i + 1, Kid.TONES.size()]
+		b.focus_entered.connect(tell); b.mouse_entered.connect(tell); b.pressed.connect(func() -> void: G.cfg.tone = i; G.sfx.ui("click"); G.main.save_cfg(); G.main.dress_player(); show_wardrobe("tone")); tr.add_child(b)
+		if tone == i: b.icon = Edge.tick(); b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER; b.accessibility_name = "Skin %d, chosen" % (i + 1); Edge._ink(b, INK if (Kid.SKINS[Kid.TONES[i]] as Color).get_luminance() > 0.45 else Color.WHITE)
+		if at == "tone" and tone == i: here = b
+	c.add_child(label("Hair", 18, MUTE.darkened(0.15), 600)); c.add_child(_cycle("face", range(1, G.FACES.size() + 1).map(func(i: int) -> String: return "%d of %d" % [i, G.FACES.size()]), G.main.dress_player))
 	var bk := func() -> void: G.main.wardrobe(false); show_title()
 	var b := button("Looks warm", bk, true); c.add_child(b); _back = bk; _focus(here if here else b)
 
@@ -519,11 +527,12 @@ func show_together(back: Callable) -> void:
 	var s := label("One to four of you on this screen. Every controller gets a child of its own, and one of you can use the keyboard and mouse.", 17, INK, 500); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(s)
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); h.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(h)
 	for i in Party.MOST: h.add_child(_card(G.players[i] if i < G.players.size() else null, i == G.players.size()))
+	var sees := label(Seek.line(), 17, PINE, 600); sees.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(sees)
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 14); row.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(row)
 	var keys: Dictionary = Pad.NAMES[G.players[0].brand]; var pads := G.players[0].dev >= 0
 	var go := button(("Go outside" if G.main.state == "title" else "Back to the snow") + "   (%s)" % (keys.start if pads else "Enter"), G.party.go, true); row.add_child(go)
 	if G.players.size() == 2: row.add_child(button("Views: %s   (%s)" % ["stacked" if G.cfg.stacked else "side by side", keys.r1 if pads else "Tab"], func() -> void: G.cfg.stacked = not G.cfg.stacked; G.main.save_cfg(); G.split.rebuild(); show_together(back)))
-	row.add_child(button("Back   (Esc)", G.party.away))
+	row.add_child(button("One is missing   (%s)" % (keys.back if pads else "click"), Seek.open.bind(show_together.bind(back)))); row.add_child(button("Back   (Esc)", G.party.away))
 	for b: Button in row.get_children(): b.focus_mode = Control.FOCUS_NONE      # for the mouse; everything else has its own button
 
 func _card(p: Player, next: bool) -> Control:
@@ -538,14 +547,14 @@ func _card(p: Player, next: bool) -> Control:
 	var name_ := G.NAMES[p.outfit[0]] as String; mid.call(label(name_, 25, p.paint().darkened(0.25 if p.paint().get_luminance() > 0.4 else 0.0), 700))
 	var lost := p.dev == Player.LOST; mid.call(label("Switched off." if lost else p.title.substr(0, 26), 14, ROSE if lost else MUTE.darkened(0.15), 500)); if lost: return c
 	var k: Dictionary = Pad.NAMES[p.brand]; var keys := p.dev == Player.KEYS; var grid := GridContainer.new(); grid.columns = 2; grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; grid.add_theme_constant_override("h_separation", 16); grid.add_theme_constant_override("v_separation", -3); v.add_child(grid)
-	for q: Array in [["left, right", "coat"], ["up, down", "hat"], [Keys.cap(KEY_E) if keys else k.x, "scarf"], [Keys.cap(KEY_F) if keys else k.y, "hair, skin"], ["Backspace" if keys else (k.a if p.brand == Pad.NINTENDO else k.b), "leave" if G.party.together() else "go back"]]:
+	for q: Array in [["left, right", "coat"], ["up, down", "hat"], [Keys.cap(KEY_E) if keys else k.x, "scarf"], [Keys.cap(KEY_F) if keys else k.y, "hair"], [Keys.cap(KEY_Q) if keys else k.l1, "skin"], ["Backspace" if keys else (k.a if p.brand == Pad.NINTENDO else k.b), "leave" if G.party.together() else "go back"]]:
 		grid.add_child(label(q[0], 15, ROSE, 500)); grid.add_child(label(q[1], 15, INK, 500))
 	return c
 
 ## Somebody in fourteen by twenty squares.
 static func portrait(ci: CanvasItem, o: Array, at: Vector2, u: float) -> void:
 	var r := func(x: int, y: int, w: int, h: int, c: Color) -> void: ci.draw_rect(Rect2(at + Vector2(x, y) * u, Vector2(w, h) * u), Color(c, 1.0))
-	var coat: Color = G.COATS[o[0]]; var scarf: Color = G.SCARVES[o[1]]; var f: Array = G.FACES[o[3]]; var skin: Color = Kid.SKINS[f[0]]; var hair := Color(f[1] as String); var hat := scarf.darkened(0.05) if scarf.s > 0.25 else coat.darkened(0.12); var trim := Color("f3ead9"); var dark := Color("2c2230")
+	var coat: Color = G.COATS[o[0]]; var scarf: Color = G.SCARVES[o[1]]; var f: Array = G.FACES[o[3]]; var skin: Color = Kid.SKINS[Kid.skin_of(o)]; var hair := Color(f[1] as String); var hat := scarf.darkened(0.05) if scarf.s > 0.25 else coat.darkened(0.12); var trim := Color("f3ead9"); var dark := Color("2c2230")
 	r.call(3, 3, 8, 7, skin); r.call(3, 4, 8, 1, hair); for x: int in [2, 11]: r.call(x, 4, 1, 7 if f[2] in [1, 2] else 4, hair)
 	for x: int in [5, 8]: r.call(x, 6, 1, 2, dark)
 	for x: int in [4, 9]: r.call(x, 8, 1, 1, skin.lerp(Color("f0504f"), 0.45))

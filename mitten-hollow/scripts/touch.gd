@@ -7,12 +7,13 @@ var now := 0.0; var _slack := SAME
 var since := {}                  # when each controller was first heard of, or last switched on
 var live := {}                   # those that somebody certainly holds: a button, or a stick pushed all the way. A worn stick does neither
 var _said := {}                  # the last buttons of each: [button, down, when, how exact the clock was]
+var _pull := {}                  # triggers that are pulled right now, "device/axis"
 var _apart := {}                 # pairs that have done different things: two people
 
 func tick(dt: float) -> void: now += dt; _slack = maxf(SAME, dt * 1.5)
 func woke(d: int) -> void: gone(d); since[d] = now
 func gone(d: int) -> void:
-	since.erase(d); live.erase(d); _said.erase(d)
+	since.erase(d); live.erase(d); _said.erase(d); for k: String in _pull.keys(): if k.begins_with("%d/" % d): _pull.erase(k)
 	for k: Vector2i in _apart.keys(): if d in [k.x, k.y]: _apart.erase(k)
 
 func hear(e: InputEvent) -> void:
@@ -21,6 +22,20 @@ func hear(e: InputEvent) -> void:
 		live[d] = true; if not _said.has(d): _said[d] = []
 		_said[d].append([e.button_index, e.pressed, now, _slack]); if _said[d].size() > 16: _said[d].pop_front()
 	elif e is InputEventJoypadMotion and absf(e.axis_value) > 0.8: live[d] = true
+	if e is InputEventJoypadMotion and e.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]: _finger(d, e.axis, e.axis_value)
+## A trigger is a button that takes its time. It has to be let go before it counts again; one that is stuck half way never does.
+func _finger(d: int, a: int, v: float) -> void:
+	var k := "%d/%d" % [d, a]; var was: Variant = _pull.get(k); if v < 0.3: _pull[k] = false
+	elif v > 0.7: _pull[k] = true
+	if _pull.get(k) == was or was == null and v < 0.3: return
+	if not _said.has(d): _said[d] = []
+	_said[d].append([100 + a, _pull[k], now, _slack]); if _said[d].size() > 16: _said[d].pop_front()
+## Has this very event pulled a trigger all the way?
+func pulled(e: InputEvent) -> bool: return e is InputEventJoypadMotion and e.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT] and e.axis_value > 0.7 and _said.has(e.device) and not _said[e.device].is_empty() and _said[e.device][-1][0] == 100 + e.axis and _said[e.device][-1][1] and _said[e.device][-1][2] == now and not _used(e)
+var _last := []
+func _used(e: InputEvent) -> bool:
+	var x: Array = _said[e.device][-1]; if is_same(x, _last): return true
+	_last = x; return false
 ## Did somebody mean this?
 func meant(e: InputEvent) -> bool: return e is InputEventJoypadButton or e is InputEventJoypadMotion and absf(e.axis_value) > 0.5 and live.has(e.device)
 ## Is somebody using this controller right now?
