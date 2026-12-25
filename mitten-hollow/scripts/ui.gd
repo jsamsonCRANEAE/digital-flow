@@ -447,7 +447,7 @@ func show_settings(back: Callable, tab := 0) -> void: # two pages in one: both a
 		var cols := HBoxContainer.new(); cols.add_theme_constant_override("separation", 44); w.add_child(cols); pages.append(cols)
 		for k in 2: v = VBoxContainer.new(); v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 7); cols.add_child(v); side.append(v)
 	# sound and picture
-	v = side[0]; _row(v, "Music", ms); _row(v, "Sounds", _slider("sound", 0, 1)); _row(v, "Time of day", _cycle("time", ["Drifts by", "Golden hour", "Dusk", "Starry night"]))
+	v = side[0]; _row(v, "Music", ms); _row(v, "Sounds", _slider("sound", 0, 1)); _row(v, "Voices", _slider("voices", 0, 1)); _row(v, "Wind and fire", _slider("around", 0, 1)); _row(v, "Menu", _slider("menu", 0, 1)); _row(v, "Time of day", _cycle("time", ["Drifts by", "Golden hour", "Dusk", "Starry night"]))
 	var blur := _cycle("blur", ["Off", "Soft", "Full"], G.main.apply_cfg); var lens := _cycle("lens", ["Off", "On"]); var still := func() -> void: for b: Button in [blur, lens]: b.modulate.a = 0.5 if G.cfg.calm else 1.0
 	_row(v, "Calm picture", _cycle("calm", ["Off", "On"], func() -> void: still.call(); G.main.apply_cfg())); _row(v, "Motion blur", blur); _row(v, "Ink", _cycle("ink", ["Off", "Soft", "Bold"])); _row(v, "Lens and foreground", lens); still.call()
 	v.add_child(label("Calm: no shaking, zooming, blur, speed lines or boughs.", 15, MUTE.darkened(0.15), 500))

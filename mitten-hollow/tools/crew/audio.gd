@@ -1,7 +1,7 @@
 extends RefCounted
 ## Sound, measured. The mixer of the engine must never be asked to swap the notes of a playing sound (see scripts/sfx.gd), and everybody hears what is near them.
-## Not in the suite: audio_noise (under a debugger, see tools/crew/audio_freeze.sh) and audio_place, audio_scene (real time, they write what the mixer plays to --out).
-## groups: audio_rules,audio_busy
+## Not in the suite: audio_noise (under a debugger, see tools/crew/audio_freeze.sh) and audio_place, audio_ears, audio_scene (real time, they write what the mixer plays to --out).
+## groups: audio_rules,audio_busy audio_drone,audio_front,audio_sliders,audio_crowd,audio_cues,audio_hush
 var T: Node
 
 func _arg(k: String, d: String) -> String:
@@ -98,8 +98,81 @@ func t_audio_scene() -> void:
 	if what == "fire": G.world.set_time(0.64); G.cfg.time = 3; var s := G.world.seats[7]; T.at(s.x * 1.2, s.z * 1.2, 0); G.player.sit_at(s, -s)
 	if what == "walk": _walk(sec + 6.0)
 	if fight >= 0: G.cfg.game = fight; T._match(0.7, sec + 6.0 + float(_arg("skip", "0")))
+	if _arg("wave", "") != "": G.fight.waves.n = int(_arg("wave", "9")) - 1      # start late in the evening
 	await _secs(4.0 + float(_arg("skip", "0"))); var taps := [Tap.new("Music", -1, dir + "music.f32"), Tap.new("Sound", -1, dir + "sound.f32"), Tap.new("Master", 0, dir + "sum.f32"), Tap.new("Master", -1, dir + "out.f32")]
 	var t0 := Time.get_ticks_msec(); for t: Tap in taps: t.e.clear_buffer()
 	while Time.get_ticks_msec() - t0 < sec * 1000.0:
 		await T.get_tree().process_frame; for t: Tap in taps: t.pull()
-	T.ok(true, "%s with %d: %.0f s recorded, %d frames lost" % [what, n, sec, taps[3].e.get_discarded_frames()])
+		if G.fight.waves: G.fight.waves.mugs = maxi(G.fight.waves.mugs, 2)      # and it does not end before we have heard enough
+	T.ok(true, "%s with %d: %.0f s recorded, %d frames lost%s" % [what, n, sec, taps[3].e.get_discarded_frames(), ", wave %d" % G.fight.waves.n if G.fight.waves else ""])
+
+## REAL TIME. Everybody in a split screen hears what is 4 m in front of them as loud as somebody who plays alone, and as loud as worked out on paper.
+func t_audio_ears() -> void:
+	T.fresh(); _off(); G.sfx.set_process(false); var tap := Tap.new("Sound"); var worst := {}; var far := [Vector3(0, 0, 30), Vector3(-34, 0, 30), Vector3(0, 0, 70), Vector3(40, 0, -10)]
+	for n: int in [1, 2, 3, 4]:
+		G.sfx.quiet = true; await T.crew(n); for i in n: var p := G.players[i]; p.mode = "free"; p.position = G.world.at(far[i].x, far[i].z); p.cam_yaw = 0.0; p.yaw = 0.0; p._focus = Vector3.ZERO; p.vel = Vector3.ZERO
+		await _secs(1.5); _off(); G.sfx.quiet = false; worst[n] = [0.0, []]
+		for i in n:
+			var e: Camera3D = G.eyes()[i]; G.sfx.play("slide", e.global_position - e.global_basis.z * 4.0, -6.0); await _secs(0.3); tap.start(); await _secs(0.8); tap.pull(); var v := tap.db(); for p: Node in _flat() + _deep(): p.stop()
+			await _secs(0.15); var off := maxf(v.x, v.y) + 27.5; worst[n][1].append(snappedf(off, 0.1)); if absf(off) > absf(worst[n][0]): worst[n][0] = off
+	T.tidy(); G.sfx.set_process(true); G.sfx.quiet = true; for n: int in worst: T.ok(absf(worst[n][0]) < 3.0, "with %d playing, each hears it as loud as worked out: off by %s dB" % [n, worst[n][1]])
+
+func _bus(b: String) -> float: return AudioServer.get_bus_volume_db(AudioServer.get_bus_index(b))
+## A sled that stands still because the game waits is not heard rushing.
+func t_audio_drone() -> void:
+	T.fresh(); _on(); var s := G.sfx; G.main.sled.mount(G.player); G.main.sled.vel = 14.0; await T.frames(40); var go: float = s.level.slide; var tune0: float = s.level.music_day + s.level.music_night
+	G.main.sled.vel = 14.0; G.main.pause(); await T.frames(90); var held: float = s.level.slide; var tune: float = s.level.music_day + s.level.music_night; _off(); G.main.resume(); G.main.sled.vel = 0.0; G.main.sled.dismount(); await T.sim(0.1)
+	T.ok(go > 0.3 and held < 0.01, "a fast sled is heard (%.2f), in the pause menu it is silent (%.3f)" % [go, held]); T.ok(tune > minf(0.9, tune0 + 0.1), "the music plays on in the menu")
+## Another window in front: silence. But not when a friend with a controller plays on.
+func t_audio_front() -> void:
+	T.fresh(); _on(); await T.frames(5); var a := _bus("Master"); G.main._focused = false; await T.frames(60); var b := _bus("Master"); G.main._focused = true; await T.frames(60); var c := _bus("Master")
+	T.ok(a > -0.1 and b < -70.0 and c > -0.1, "silent behind another window, and back again (%.0f, %.0f, %.0f dB)" % [a, b, c]); await T.crew(2); G.main._focused = false; await T.frames(60); b = _bus("Master"); G.main._focused = true; _off(); T.tidy()
+	T.ok(b > -0.1, "a pop-up does not silence friends who play on (%.0f dB)" % b)
+## Five sliders: off is off, half sounds half as loud, and an old choice stays as loud as it was.
+func t_audio_sliders() -> void:
+	var keep := {}; for k in ["music", "sound", "voices", "around", "menu", "even"]: keep[k] = G.cfg[k]
+	for q: Array in [["Music", "music", -2.5], ["Sound", "sound", 0.0], ["Voices", "voices", 0.0], ["Around", "around", 0.0], ["Menu", "menu", 0.0]]:
+		var i := AudioServer.get_bus_index(q[0]); G.cfg[q[1]] = 0.0; G.sfx.apply(); var off := AudioServer.is_bus_mute(i); G.cfg[q[1]] = 0.5; G.sfx.apply(); var half := _bus(q[0]); G.cfg[q[1]] = 1.0; G.sfx.apply()
+		T.ok(off and absf(_bus(q[0]) - q[2]) < 0.1 and absf(half - q[2] + 12.0) < 0.2 and not AudioServer.is_bus_mute(i), "%s: silent at 0, %.1f dB half way, %.1f dB at the end" % [q[0], half, _bus(q[0])])
+	var worst := 0.0
+	for x: float in [0.0, 0.05, 0.3, 0.7, 0.9, 1.0]:
+		G.cfg.merge({"music": x, "sound": x, "even": false}, true); G.sfx.apply(); var was := linear_to_db(maxf(x * 0.75, 0.0001)); worst = maxf(worst, absf(_bus("Music") - was)); for b in ["Sound", "Voices", "Around", "Menu"]: worst = maxf(worst, absf(_bus(b) - linear_to_db(maxf(x, 0.0001))))
+		G.sfx.apply()
+	T.ok(worst < 0.1, "what somebody chose in 3.x is as loud as it was, everywhere, also after a second start (%.2f dB off)" % worst); G.cfg.merge(keep, true); G.sfx.apply()
+## Two hundred footsteps and forty hits a second, and in between somebody says something and a chime rings: those are heard to the end.
+func t_audio_crowd() -> void:
+	T.fresh(); _on(); var s := G.sfx; var at := G.cam.global_position; var was := {}; var cut := []; var rung := {}; var most := 0; var t0 := Time.get_ticks_msec(); var i := -1; var next := 0      # by the clock on the wall: the mixer does not run faster, however fast the game does
+	while Time.get_ticks_msec() - t0 < 9000:
+		await T.get_tree().process_frame; if Time.get_ticks_msec() < next: continue
+		next = Time.get_ticks_msec() + 15; i += 1
+		for k in 4: s.play("step%d" % (i % 5), at + Vector3(randf_range(-20, 20), 0, randf_range(-20, 20)), -7.0, 1.0)
+		if i % 2 == 0: s.play("hit%d" % (i % 3), at + Vector3(randf_range(-9, 9), 0, randf_range(-9, 9)), 2.0, 1.0)
+		if i % 40 == 0: s.play(["bell", "pickup", "shimmer", "caught"][i / 40 % 4], at + Vector3(6, 0, 0), 0.0, 1.0)
+		if i % 25 == 0: s.play("oof0", at + Vector3(0, 0, 8), 0.0, 1.0); s.ui(["point", "ouch", "go", "wave", "thief"][i / 25 % 5])
+		var on := 0; for l: Sfx.Track in s.pool: if l.p.playing and l.what in ["step", "hit"]: on += 1
+		most = maxi(most, on)
+		for p: AudioStreamPlayer in s.tells.map(func(l: Sfx.Track) -> Node: return l.p) + s.says.map(func(l: Sfx.Track) -> Node: return l.p) + s.flatp:
+			var now := [p.stream.get_instance_id(), p.get_playback_position(), p.stream.get_length(), p.stream.resource_path.get_file()] if p.playing else []; if not now.is_empty(): rung[p.stream.resource_path.get_file()] = true
+			if was.has(p) and not was[p].is_empty() and (now.is_empty() or now[1] < was[p][1] - 0.02) and was[p][1] < was[p][2] - 0.12: cut.append("%s at %.2f of %.2f" % [was[p][3], was[p][1], was[p][2]])
+			was[p] = now
+	_off(); T.ok(rung.size() >= 8 and cut.is_empty(), "%d kinds of chimes and voices, every one heard to its end %s" % [rung.size(), cut.slice(0, 4)]); T.ok(most > 5 and most <= 9, "at most %d steps and hits at once, of %d started" % [most, i * 9 / 2])
+## The music steps back while the friends tell their story by the fire, and stops fighting when the snowmen come back to say please.
+func t_audio_hush() -> void:
+	T.fresh(); _on(); var s := G.sfx; await T.sim(5.0); var all := func() -> float: return s.level.music_day + s.level.music_night
+	var a: float = all.call(); var f := G.friends; f.kind = "evening"; f.who = f.npc("Juniper"); f.set_process(false); await T.sim(4.0); var b: float = all.call()
+	f.kind = ""; f.who = null; f.set_process(true); G.cfg.game = 2; G.fight.begin(); await T.sim(6.0); var c: float = s.level.music_fight; G.fight.waves.set_process(false); var w := G.fight.waves; var g: Array = []
+	for i in 240: w.show = 0.5; await T.get_tree().physics_frame
+	g = [s.level.music_fight, all.call()]; w.show = -1.0; G.fight.leave(); G.cfg.game = 0; _off(); await T.sim(0.1)
+	T.ok(a > 0.9 and b < 0.35, "quieter while the friends talk by the fire (%.2f, then %.2f)" % [a, b]); T.ok(c > 0.9 and g[0] < 0.1 and g[1] > 0.6, "the fight music ends with the last wave (%.2f, then %.2f and %.2f)" % [c, g[0], g[1]])
+## A snowball on its way is heard once, before it lands, from its own side. A catch, a thief, a wave and the golden moment have a sound of their own.
+func t_audio_cues() -> void:
+	T.fresh(); var s := G.sfx; _on(); var heard := {}; var p := G.player; G.cfg.difficulty = 0; G.fight.begin(); await T.sim(4.2); G.balls.clear()
+	for k in G.kids: if k is Npc: k.position = G.world.at(-60.0, 60.0 + G.kids.find(k)); k.stun = 99.0
+	var see := func() -> void: for l: Sfx.Track in s.tells: if l.p.playing: heard[l.what] = signf(l.side.pan) if absf(l.side.pan) > 0.1 else 0.0
+	p.position = G.world.at(World.ARENA.x - 8.0, World.ARENA.y); p.cam_yaw = 0.0; await T.sim(0.3); var foe: Kid = G.fight.cool_team[0]; var n0 := 0; var before := false; var b := G.balls.spawn(foe, p.chest() + Vector3(12, 0.4, 0), Vector3.ZERO); b.team = 1; b.v = Balls.solve(b.p, p.chest(), 14.0)
+	for i in 90:
+		p.soon = G.balls.coming(p); await T.get_tree().physics_frame; await T.get_tree().process_frame; see.call(); if heard.has("coming") and G.balls.live.has(b): before = true
+	T.ok(before and heard.get("coming", 0.0) > 0.0, "a snowball from the right is heard from the right before it lands (%s)" % heard); G.fight.leave(); p.soon = INF; await T.sim(0.1)
+	for n in ["coming", "caught", "thief", "clink", "wave", "gold"]: T.ok(s.bank.has(n), "there is a sound for %s" % n)
+	var all := ""; for f in ["player", "kid", "waves"]: all += (load("res://scripts/%s.gd" % f) as GDScript).source_code
+	T.ok(["gold", "caught", "thief", "clink", "wave"].all(func(n: String) -> bool: return "\"%s\"" % n in all), "and each is played where it happens"); _off(); G.cfg.difficulty = 1

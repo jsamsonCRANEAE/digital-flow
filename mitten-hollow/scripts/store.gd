@@ -184,7 +184,7 @@ const DAY := {
 }
 ## How many there are to choose from; and how far a slider goes. Any other setting only has to be of the kind it always was.
 static func _picks() -> Dictionary: return {"quality": 4, "blur": 3, "ink": 3, "rumble": 3, "buttons": 4, "time": 4, "difficulty": 3, "game": Fight.GAMES.size(), "coat": G.COATS.size(), "scarf": G.SCARVES.size(), "hat": G.HATS.size(), "face": G.FACES.size()}
-const SLIDES := {"music": [0.0, 1.0], "sound": [0.0, 1.0], "sens": [0.2, 2.5]}
+const SLIDES := {"music": [0.0, 1.0], "sound": [0.0, 1.0], "voices": [0.0, 1.0], "around": [0.0, 1.0], "menu": [0.0, 1.0], "sens": [0.2, 2.5]}
 
 func _bad(d: Variant = null) -> Variant: _no = true; odd += 1; return d
 ## `v` if it is what it should be, or as much of it as is. `_no` says that there was nothing to use.

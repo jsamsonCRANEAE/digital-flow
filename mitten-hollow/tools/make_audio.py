@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Synthesises every sound in Mitten Hollow from scratch (no samples, no licences to worry about).
-Usage: python3 tools/make_audio.py [music|sfx|all]      needs: numpy scipy soundfile"""
+Usage: python3 tools/make_audio.py [day|night|fight|lane|waltz|lullaby|sfx|more|cues|all]      needs: numpy scipy soundfile"""
 import sys, os, numpy as np, soundfile as sf
 from scipy.signal import fftconvolve, butter, sosfilt
 SR = 44100
@@ -291,7 +291,22 @@ def sfx():
     save('fire', norm(np.tanh(loopify(lp(hp(y, 90), 6500), .8)*1.6), .5))
     t = t_(4); s1 = bp(rng.normal(size=len(t)), 300, 2600)*(.8+.2*np.sin(2*np.pi*t*3.2)) + .4*crunch(4, 800, 800, 5000, 90); save('slide', norm(loopify(s1, .5), .45))
     s2 = bp(rng.normal(size=len(t)), 2400, 6800)*(.55+.45*np.abs(np.sin(2*np.pi*t*1.0))**2); save('skate', norm(loopify(s2, .5), .22)); s3 = crunch(4, 2600, 260, 3000, 91) + .3*lp(rng.normal(size=len(t)), 300); save('roll', norm(loopify(s3, .5), .45))
+def cues(): # five things to know with your eyes closed, and a mug that rattles
+    N = lambda seed, d: np.random.default_rng(seed).normal(size=int(d*SR))
+    d = .44; t = t_(d); k = t/d; hz = 430*(2.6**k)*(1 + .02*np.sin(2*np.pi*19*t)); ph = 2*np.pi*np.cumsum(hz)/SR; x = N(200, d)      # a snowball on its way: a flutter that climbs
+    y = (bp(x, 350, 900)*(1-k) + bp(x, 700, 1900)*k)*2.0 + .8*np.sin(ph) + .25*np.sin(2*ph); save('coming', norm(fade(y*(.35+.65*k)*(.62+.38*np.sin(2*np.pi*19*t)), .012, .05), .5))
+    d = .62; t = t_(d); y = bp(N(201, d), 380, 1500)*(np.exp(-t*60) + .7*np.exp(-np.abs(t-.022)*90)*(t > .022))*1.6      # caught: two mittens clap, and a strum
+    for i, m in enumerate([72, 76, 79, 84]): g = pluck(m, 0, 1.0); o = int((.03+.022*i)*SR); e = min(len(y)-o, len(g)); y[o:o+e] += 1.5*g[:e]
+    save('caught', norm(fade(y, .001, .15), .62))
+    def reed(m, d, v=1.0): t = t_(d); q = f(m)*(1+.01*np.sin(2*np.pi*6*t)); ph = 2*np.pi*np.cumsum(q)/SR; return sum(np.sin(ph*h)/h**.75 for h in (1, 3, 4, 5, 7))*np.minimum(1, t/.008)*np.clip((d-t)/.03, 0, 1)*v
+    y = np.zeros(int(.85*SR))
+    for i, (m, l) in enumerate([(62, .085), (61, .085), (60, .085), (56, .22)]): g = reed(m, l); o = int(.135*i*SR); y[o:o+len(g)] += g      # a thief: on tiptoe, downstairs
+    save('thief', norm(fade(lp(y, 2600), .001, .1), .6))
+    t = t_(.34); g = sum(a*np.sin(2*np.pi*q*t)*np.exp(-t*r) for q, a, r in [(1240, 1, 13), (1870, .8, 16), (3310, .35, 30), (4720, .15, 40)]); y = g.copy(); o = int(.075*SR); y[o:] += .6*g[:-o]; save('clink', norm(fade(y, .001, .08), .6))
+    def horn(m, d): t = t_(d); q = f(m)*(1 - .03*np.exp(-t*30)); ph = 2*np.pi*np.cumsum(q)/SR; b = np.minimum(1, t/.09); return sum(np.sin(ph*h)*b**(h*.5)/h**.8 for h in range(1, 9))*np.minimum(1, t/.03)*np.clip((d-t)/.12, 0, 1)
+    y = np.zeros(int(1.35*SR)); a, b = horn(55, .34), horn(62, .85); y[:len(a)] += a; o = int(.32*SR); y[o:o+len(b)] += b; save('wave', norm(fade(lp(y, 2200), .001, .2), .6))      # here they come: somebody blows a horn
+    t = t_(.32); y = sum(a*np.sin(2*np.pi*q*t)*np.exp(-t*r) for q, a, r in [(1319, 1, 11), (1979, .55, 15), (2637, .3, 22)]); save('gold', norm(fade(y, .001, .1), .5))      # now!
 w = sys.argv[1] if len(sys.argv) > 1 else 'all'
-jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'more': more}
+jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'more': more, 'cues': cues}
 for k, fn in jobs.items():
     if w in ('all', k): fn()

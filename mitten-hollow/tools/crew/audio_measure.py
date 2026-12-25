@@ -2,6 +2,7 @@
 """Measures every sound file of the game: loudness (ITU-R BS.1770-4), true peak, start, loop seam, DC, spectrum.
 Usage: python3 tools/crew/audio_measure.py            table of all files
        python3 tools/crew/audio_measure.py --selftest check the loudness meter on signals whose answer is known
+       python3 tools/crew/audio_measure.py --cues     are the sounds that tell something loud enough over the music, and different enough from each other?
        python3 tools/crew/audio_measure.py --scenes <folder> [folder]   what audio_scene recorded there"""
 import sys, os, glob, json, numpy as np, soundfile as sf
 from scipy.signal import lfilter, resample_poly, stft
@@ -56,8 +57,30 @@ def measure(path):
     j = np.concatenate([x[-2048:], x[:2048]]).mean(1); d = np.abs(np.diff(j)); r['seam'] = float(d[2047]/(np.percentile(d, 99)+1e-9)); w = int(.05*fs)      # the step across the seam against the steps around it
     a, b = np.sqrt((x[-w:]**2).mean()), np.sqrt((x[:w]**2).mean()); r['seam_db'] = float(20*np.log10((b+1e-9)/(a+1e-9))); return r
 
+def shape(x, fs=44100, floor=-36):
+    """What it sounds like in two pictures: 18 bands from 150 to 8000 Hz, and how it comes and goes in 25 ms steps."""
+    f, _, Z = stft(x, fs, nperseg=1024, noverlap=768); P = np.abs(Z)**2; e = np.geomspace(150, 8000, 19); B = np.array([P[(f >= a) & (f < b)].sum(0)+1e-14 for a, b in zip(e, e[1:])])
+    b = 10*np.log10(B.mean(1)/B.mean(1).max()); n = int(.025*fs); y = np.concatenate([x, np.zeros(2*fs)])[:int(1.2*fs)//n*n].reshape(-1, n); t = 10*np.log10((y**2).mean(1)/(y**2).mean(1).max()+1e-9); return np.maximum(b, floor), np.maximum(t, floor)
+def apart(a, b): return float(np.hypot(np.sqrt(((a[0]-b[0])**2).mean()), np.sqrt(((a[1]-b[1])**2).mean())))
+def cues():
+    """Loudness as the game plays them (default sliders). New ones against each other and against what they could be taken for."""
+    rd = lambda n: sf.read(os.path.join(D, n+'.ogg'), always_2d=True)[0].mean(1); ok = True
+    def play(n, db, p=1.): x = rd(n); return np.interp(np.arange(int(len(x)/p))*p, np.arange(len(x)), x)*10**(db/20)
+    e = [300*2**(i/3) for i in range(9)]      # third octaves from 300 to 1900 Hz
+    def thirds(x): f, _, Z = stft(x, 44100, nperseg=2048, noverlap=1536); P = np.abs(Z)**2; return np.array([P[(f >= a) & (f < b)].sum(0) for a, b in zip(e, e[1:])])
+    m = np.percentile(thirds(rd('music_fight')*.525), 90, axis=1); flat = -3-.92; near = .75+1.94-.75-3.01-.92      # near: 4 m from the eye, played at 0
+    new = {'coming': play('coming', 1+2+3.5-.56-3.01-.92-.0), 'caught': play('caught', near+1.25), 'thief': play('thief', -2+flat), 'clink': play('clink', 1+2-4.1-1.6-3.01-.92), 'wave': play('wave', -2+flat), 'gold': play('gold', -4+flat)}
+    old = {'pickup': play('pickup', 0), 'point': play('point', 0), 'ouch': play('ouch', 0), 'go': play('go', 0), 'count': play('count', 0), 'pack': play('pack', 0), 'throw': play('throw', 0), 'hit1': play('hit1', 0), 'step0': play('step0', 0), 'shimmer': play('shimmer', 0), 'bell': play('bell', 0)}
+    same = max(apart(shape(rd(a)), shape(rd(b))) for a, b in [('hit0', 'hit1'), ('hit1', 'hit2'), ('step0', 'step1'), ('step2', 'step3'), ('hoof0', 'hoof2')]); S = {k: shape(v) for k, v in {**old, **new}.items()}
+    print(f"  two takes of the same sound are up to {same:.1f} dB apart")
+    for k, x in new.items():
+        over = 10*np.log10(thirds(np.concatenate([np.zeros(2048), x, np.zeros(2048)])).max(1)/m).max(); d = sorted((apart(S[k], S[o]), o) for o in S if o != k)[0]; good = over >= 6 and d[0] > 1.5*same; ok &= good
+        print(f"  {'pass' if good else 'FAIL'}  {k:7s} {loudest(x, 44100):6.1f} LUFS, {over:+5.1f} dB over the loud parts of the fight music between 300 and 1900 Hz; nearest other sound: {d[1]}, {d[0]:.1f} dB apart")
+    return ok
+
 if __name__ == '__main__':
     if '--selftest' in sys.argv: sys.exit(0 if selftest() else 1)
+    if '--cues' in sys.argv: sys.exit(0 if cues() else 1)
     if '--scenes' in sys.argv:
         for d in sys.argv[sys.argv.index('--scenes')+1:]:
             for p in sorted(glob.glob(os.path.join(d, '*_out.f32'))):

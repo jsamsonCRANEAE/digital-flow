@@ -264,7 +264,7 @@ func facing() -> float: return yaw
 func catches(b: Balls.Ball) -> bool: return catch_t > 0.0 and in_fight and not b.big and G.fwd(facing()).dot(-G.flat(b.v).normalized()) > 0.1
 func caught(_b: Balls.Ball) -> void:
 	catch_t = 0.0; _reach = 0.12; ammo = mini(ammo + 1, max_ammo()); note("catch"); _sqv += 3.0
-	G.sfx.play("pack", position, 1.0, 1.35); G.sfx.play("hit2", position, -8.0, 1.5); G.fx.sparkle(chest() + G.fwd(facing()) * 0.3, 12)
+	G.sfx.play("caught", position, 0.0); G.fx.sparkle(chest() + G.fwd(facing()) * 0.3, 12)
 
 func hop() -> void:
 	if grounded and mode == "free" and stun <= 0.0 and plop <= 0.0: vy = 4.7 if spring <= 0.0 else 6.4; grounded = false; _sqv += 3.0
