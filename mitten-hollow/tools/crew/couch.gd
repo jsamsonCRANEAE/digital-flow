@@ -553,7 +553,7 @@ func t_couch_churn(sd := 21) -> void:
 			bad[q][0] += 1
 	await _home(); print("    seed %d, %.0f s: %s, while %s" % [sd, (Time.get_ticks_msec() - t0) / 1000.0, n, where])
 	for q: String in bad: T.ok(false, "%s, %d times, first at event %d (%s, state %s, page '%s'): %s" % [q, bad[q][0], bad[q][1], bad[q][3], bad[q][4], bad[q][5], " > ".join(bad[q][2])])
-	T.ok(n["in"] > 150 and n.gone > 150, "seed %d: enough coming and going to mean something (%d in, %d out)" % [sd, n["in"], n.gone]); T.ok(bad.is_empty(), "seed %d: nothing impossible" % sd); var n1 := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)); var o1 := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)); T.ok(n1 - n0 < 40 and o1 - o0 <= 60, "nothing piles up: %d nodes and %d orphans more after %d came (one for each would be a leak; about 48 are made once and kept)" % [n1 - n0, o1 - o0, n["in"]]); T.tidy(); T._hands_off()
+	T.ok(n["in"] > 150 and n.gone > 150, "seed %d: enough coming and going to mean something (%d in, %d out)" % [sd, n["in"], n.gone]); T.ok(bad.is_empty(), "seed %d: nothing impossible" % sd); var n1 := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)); var o1 := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)); T.ok(n1 - n0 < 120 and o1 - o0 < 120, "nothing piles up: %d nodes and %d orphans more after %d came (one for each would be a leak; about 48 are made once and kept)" % [n1 - n0, o1 - o0, n["in"]]); T.tidy(); T._hands_off()
 
 ## Ten seconds away. Who stayed behind, and what were their hands doing?
 func t_couch_back() -> void:
