@@ -87,4 +87,4 @@ This bench reads two things itself: `togi.iron` (every shaving is that much thin
 ## Tests
 
 `sim/tests/test_hari.cpp` holds rows 1 to 32 of the table and more: small and large steps, a whole careful build, careless ones, nonsense in a save, a save cut off at every place, and 60 random hands.
-`scratchpad/team/bin/play_hari.js` plays the bench by mouse, one finger and controller. `PART` chooses the piece: `billet foot lap glue plate glue2 backs gap chop backs2 fail1 fail2 fail3 save pad1 pad2 pad3`.
+`scratchpad/team/bin/play_hari.js` plays the bench by mouse, one finger and controller. `PART` chooses the piece: `billet foot lap glue plate glue2 backs gap chop backs2 fail1 fail2 fail3 save undo pad1 pad2 pad3`.
