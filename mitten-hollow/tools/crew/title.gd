@@ -7,7 +7,7 @@ func _find() -> Knit:
 	for c in G.ui.menu.get_children(): if c is Knit and not c.is_queued_for_deletion(): return c
 	return null
 func t_title_sign() -> void:
-	T.fresh(); Knit.known = false; G.cfg.erase("calm")
+	T.fresh(); Knit.known = false; G.cfg.calm = false
 	for day in [1, 9]:
 		G.days.n = day; G.main.to_title(); await T.frames(3); var k: Knit = _find(); T.ok(k != null and k.banner.is_visible_in_tree(), "day %d: the name hangs on its line" % day); if k == null: return
 		var out := []; var seen := []; var all := Rect2(Vector2.ZERO, G.ui.menu.size)
