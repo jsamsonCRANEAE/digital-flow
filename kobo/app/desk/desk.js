@@ -2,7 +2,7 @@
 import {noren} from './noren.js';
 import {NAMES, nameFor, plain} from './names.js';
 
-const T = window.__TAURI__, call = (c, a) => T.core.invoke(c, a), $ = id => document.getElementById(id), VERSION = '1.2.0';
+const T = window.__TAURI__, call = (c, a) => T.core.invoke(c, a), $ = id => document.getElementById(id), VERSION = '1.3.0';
 const PICTURE = {0: null, 1: 0, .75: 1, .5: 4}, P = {loud: .9, sharp: 0}; try { Object.assign(P, JSON.parse(localStorage.getItem('kobo-desk')) || {}); } catch { /* first time */ } const remember = () => localStorage.setItem('kobo-desk', JSON.stringify(P));
 const el = (t, a = {}, ...k) => { const e = document.createElement(t); Object.assign(e, a); e.append(...k); return e; }, ja = t => { const e = el('span', {textContent: t}); e.lang = 'ja'; return e; };
 const day = t => new Date(t).toLocaleDateString('en', {day: 'numeric', month: 'long', ...(new Date(t).getFullYear() !== new Date().getFullYear() ? {year: 'numeric'} : {})}), span = m => m < 1 ? 'just begun' : m < 60 ? `${Math.round(m)} min at the bench` : `${Math.floor(m / 60)} h ${Math.round(m % 60)} min at the bench`;

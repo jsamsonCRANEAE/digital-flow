@@ -2,7 +2,7 @@
 
 A first-person luthier's workshop: build a steel-string acoustic guitar from raw wood, with the real sizes, order, times and physics.
 
-**Where it stands.** Five benches are playable in a browser: cutting the top and sides, the soundboard and side bending, closing the box, the neck and frets, and the bridge, shellac, strings and setup. The neck you build is the one you string. You can work with a mouse, a finger or a game controller. It also runs as a **Windows program** made for a Bluetooth controller: the setup is in `app/release/`. No physical controller has been tried yet, only simulated and virtual ones. The Unreal project is written but has never been compiled or run.
+**Where it stands.** Twelve benches are playable in a browser. Five carry the build: cutting the top and sides, the soundboard and side bending, closing the box, the neck and frets, and the bridge, shellac, strings and setup. Seven more let you do by hand what the shop did for you before: sharpening, the rosette, the braces, the rim with its blocks and linings, the binding, the neck blank, and the bridge with bone and tuners. Any of the seven can be left to the shop. What you make at one bench changes what happens at the next. You can work with a mouse, a finger or a game controller. It also runs as a **Windows program** made for a Bluetooth controller: the setup is in `app/release/`. No physical controller has been tried yet, only simulated and virtual ones. The Unreal project is written but has never been compiled or run.
 
 | Folder | What is in it |
 |---|---|

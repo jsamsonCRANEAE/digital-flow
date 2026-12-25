@@ -1,6 +1,6 @@
 [package]
 name = "kobo"
-version = "1.2.0"
+version = "1.3.0"
 description = "Kobo Workshop: build a guitar by hand"
 edition = "2021"
 rust-version = "1.80"

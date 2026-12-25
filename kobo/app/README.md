@@ -2,7 +2,7 @@
 
 The workshop as a Windows program, made to be used with a Bluetooth controller. The finished setup is in `release/`.
 
-**Install.** Run `Kobo-Workshop-Setup-1.2.0.exe`. It installs for you only and asks for no administrator password. The program is not signed, so Windows will warn that it does not know it: choose *More info*, then *Run anyway*. To check that the file is the one built here, compare it with `release/SHA256.txt` (`Get-FileHash` in PowerShell).
+**Install.** Run `Kobo-Workshop-Setup-1.3.0.exe`. It installs for you only and asks for no administrator password. The program is not signed, so Windows will warn that it does not know it: choose *More info*, then *Run anyway*. To check that the file is the one built here, compare it with `release/SHA256.txt` (`Get-FileHash` in PowerShell).
 
 **Needs.** 64-bit Windows 10 or 11. It draws with WebView2, which is part of Windows 11; setup fetches it from Microsoft if it is missing. After that it needs no internet.
 
