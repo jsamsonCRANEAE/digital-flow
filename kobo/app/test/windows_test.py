@@ -32,12 +32,27 @@ def guitars(): return {os.path.basename(f)[:-7]: json.load(open(f, encoding='utf
 
 # ---------- a controller plugged in at the driver ----------
 import vgamepad as vg
-B = vg.XUSB_BUTTON; felt = []
+felt = []; KIND = []
+def heard(client, target, large_motor, small_motor, led_number, user_data): felt.append((large_motor, small_motor))
+XB = dict(A='A', B='B', X='X', Y='Y', LB='LEFT_SHOULDER', RB='RIGHT_SHOULDER', MENU='START', VIEW='BACK', UP='DPAD_UP', DOWN='DPAD_DOWN', LEFT='DPAD_LEFT', RIGHT='DPAD_RIGHT'); PS = dict(A='CROSS', B='CIRCLE', X='SQUARE', Y='TRIANGLE', LB='SHOULDER_LEFT', RB='SHOULDER_RIGHT', MENU='OPTIONS', VIEW='SHARE'); WAY = dict(UP='NORTH', DOWN='SOUTH', LEFT='WEST', RIGHT='EAST')
 class Pad:
-    def __init__(s): s.g = vg.VX360Gamepad(); s.g.register_notification(callback_function=lambda client, target, large_motor, small_motor, led_number, user_data: felt.append((large_motor, small_motor))); s.g.update(); time.sleep(1.5)
+    """An Xbox controller where Windows has its driver (every desktop edition), else a PlayStation one, which any Windows takes"""
+    def __init__(s):
+        if not KIND:
+            for k in ('xbox', 'playstation'):
+                try: g = vg.VX360Gamepad() if k == 'xbox' else vg.VDS4Gamepad(); KIND.append(k); s.g = g; break
+                except Exception as e: print('debug', k, 'virtual controller:', e, '| driver file present:', os.path.exists(r'C:\Windows\INF\xusb22.inf'), '|', subprocess.run(['powershell', '-NoProfile', '-Command', "Get-PnpDevice -PresentOnly | Where-Object Status -ne 'OK' | ForEach-Object { $_.FriendlyName + ' ' + $_.InstanceId + ' ' + $_.Problem }"], capture_output=True, text=True).stdout.replace('\n', '; ')[:600])
+            assert KIND, 'no virtual controller could be plugged in'; print('focus controller kind:', KIND[0])
+        else: s.g = vg.VX360Gamepad() if KIND[0] == 'xbox' else vg.VDS4Gamepad()
+        s.g.register_notification(callback_function=heard); s.g.update(); time.sleep(1.5)
+    def key(s, b, down):
+        if KIND[0] == 'xbox': (s.g.press_button if down else s.g.release_button)(button=getattr(vg.XUSB_BUTTON, 'XUSB_GAMEPAD_' + XB[b]))
+        elif b in WAY: s.g.directional_pad(direction=getattr(vg.DS4_DPAD_DIRECTIONS, 'DS4_BUTTON_DPAD_' + (WAY[b] if down else 'NONE')))
+        else: (s.g.press_button if down else s.g.release_button)(button=getattr(vg.DS4_BUTTONS, 'DS4_BUTTON_' + PS[b]))
+        s.g.update()
     def tap(s, b, n=1, gap=.22):
-        for _ in range(n): s.g.press_button(button=getattr(B, 'XUSB_GAMEPAD_' + b)); s.g.update(); time.sleep(.09); s.g.release_button(button=getattr(B, 'XUSB_GAMEPAD_' + b)); s.g.update(); time.sleep(gap)
-    def stick(s, x, y): s.g.left_joystick_float(x_value_float=x, y_value_float=-y); s.g.update()      # y here is toward you, as in the workshop
+        for _ in range(n): s.key(b, True); time.sleep(.09); s.key(b, False); time.sleep(gap)
+    def stick(s, x, y): s.g.left_joystick_float(x_value_float=x, y_value_float=-y if KIND[0] == 'xbox' else y); s.g.update()      # y here is toward you, as in the workshop
     def rt(s, v): s.g.right_trigger_float(value_float=v); s.g.update()
     def stroke(s, x, y, t): s.rt(1); time.sleep(.15); s.stick(x, y); time.sleep(t); s.stick(0, 0); s.rt(0); time.sleep(.9)
 
@@ -76,20 +91,20 @@ def play(pw):
     pad = Pad(); pad.tap('B'); g = until(lambda: a.js("(() => { const g = kobo.pad.raw(); return g && {id: g.id, mapping: g.mapping, shakes: g.vibrationActuator?.effects || (g.vibrationActuator ? ['yes'] : null)}; })()"), 10); ok('Windows and the workshop see the controller', bool(g) and g['mapping'] == 'standard', g)
     if not g: return a, pad
     ok('the curtain says so', until(lambda: 'ready' in a.js("document.getElementById('pads').textContent"), 5), a.js("document.getElementById('pads').textContent"))
-    print('focus', a.js('document.hasFocus()')); note = subprocess.Popen(['notepad.exe']); time.sleep(3); front = until(lambda: not a.js('document.hasFocus()'), 5); pad.tap('DPAD_RIGHT', 2); n = a.js("document.activeElement?.dataset?.k"); ok('behind another window it leaves the controller alone', front and a.js("kobo.pad.cur?.dataset?.k") is None, n); subprocess.run(['taskkill', '/F', '/IM', 'notepad.exe'], capture_output=True); time.sleep(1)
+    print('focus', a.js('document.hasFocus()')); note = subprocess.Popen(['notepad.exe']); time.sleep(3); front = until(lambda: not a.js('document.hasFocus()'), 5); pad.tap('RIGHT', 2); n = a.js("document.activeElement?.dataset?.k"); ok('behind another window it leaves the controller alone', front and a.js("kobo.pad.cur?.dataset?.k") is None, n); subprocess.run(['taskkill', '/F', '/IM', 'notepad.exe'], capture_output=True); time.sleep(1)
     if not a.js('document.hasFocus()'): u = ctypes.windll.user32; u.keybd_event(0x12, 0, 0, 0); u.SetForegroundWindow(ctypes.c_void_p(u.FindWindowW(None, 'Kobo Workshop'))); u.keybd_event(0x12, 0, 2, 0); time.sleep(1); print('brought back', a.js('document.hasFocus()'))
-    pad.tap('DPAD_RIGHT'); pad.tap('DPAD_LEFT', 3); n = a.js("kobo.pad.cur?.dataset.k"); ok('D-pad chooses a cloth', n == 'new', n); pad.tap('A'); ok('A starts a new guitar and lifts the curtain', until(lambda: a.js("!!window.kobo?.S?.st && !document.body.classList.contains('door') && kobo.S.tool === 'rive'"), 60, .5)); time.sleep(3)
+    pad.tap('RIGHT'); pad.tap('LEFT', 3); n = a.js("kobo.pad.cur?.dataset.k"); ok('D-pad chooses a cloth', n == 'new', n); pad.tap('A'); ok('A starts a new guitar and lifts the curtain', until(lambda: a.js("!!window.kobo?.S?.st && !document.body.classList.contains('door') && kobo.S.tool === 'rive'"), 60, .5)); time.sleep(3)
     G = guitars(); name = next(iter(G), None); ok('it is a file in Documents', len(G) == 1, f'{SHELF} {name}'); screen('2_bench'); pad.tap('B', 2)
-    pad.tap('RIGHT_SHOULDER', 8, .5); ok('shoulder buttons walk to the plane', a.js('kobo.S.tool') == 'plane', a.js('kobo.S.tool')); time.sleep(3); pad.tap('B'); time.sleep(1); felt.clear()
+    pad.tap('RB', 8, .5); ok('shoulder buttons walk to the plane', a.js('kobo.S.tool') == 'plane', a.js('kobo.S.tool')); time.sleep(3); pad.tap('B'); time.sleep(1); felt.clear()
     m0, n0 = a.js('kobo.S.st.mean'), a.js('kobo.S.acts.length'); [pad.stroke(0, 1, 2.2) for _ in range(3)]; m1, n1 = a.js('kobo.S.st.mean'), a.js('kobo.S.acts.length'); ok('trigger and stick plane the top', n1 > n0 and m1 < m0, f'{m0:.3f} to {m1:.3f} mm in {n1 - n0} strokes'); ok('the controller shook, as Windows passed it on', any(x or y for x, y in felt), felt[:4]); a.shot('3_plane')
     time.sleep(2); G = guitars(); ok('the strokes are on disk by themselves', len(G[name]['state']['acts']) == n1, f"{len(G[name]['state']['acts'])} strokes, stage {G[name]['stage']}, photo {len(G[name].get('photo', '')) // 1024} KB")
     r = subprocess.run(['powercfg', '/requests'], capture_output=True, text=True).stdout; until(lambda: 'KoboWorkshop' in subprocess.run(['powercfg', '/requests'], capture_output=True, text=True).stdout, 35, 3); r = subprocess.run(['powercfg', '/requests'], capture_output=True, text=True).stdout; ok('the screen is kept awake while you play', 'KoboWorkshop' in r, ' '.join(r.split())[:200])
     second = subprocess.Popen([EXE]); ok('opening it twice keeps one workshop', until(lambda: second.poll() is not None, 10) is not None and a.p.poll() is None)
     del pad.g; ok('it notices the controller going to sleep', until(lambda: 'gone quiet' in a.js("document.getElementById('mentorWhat').textContent"), 12)); pad = Pad(); pad.tap('B'); time.sleep(1)
-    pad.tap('START'); ok('Menu lets the curtain down', until(lambda: a.js("document.body.classList.contains('door')"), 5)); time.sleep(1.5); screen('4_pause')
+    pad.tap('MENU'); ok('Menu lets the curtain down', until(lambda: a.js("document.body.classList.contains('door')"), 5)); time.sleep(1.5); screen('4_pause')
     for _ in range(9):
         if a.js("kobo.pad.cur?.dataset.k") == 'out': break
-        pad.tap('DPAD_RIGHT')
+        pad.tap('RIGHT')
     print('errors', a.errors); ok('no page errors', not a.errors); pad.tap('A'); c = a.gone(); ok('Leave closes the program', c == 0, c); ok('nothing is left running', until(lambda: not running(), 8)); return name, n1, pad
 
 def again(pw, name, n1):
