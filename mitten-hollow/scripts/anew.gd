@@ -5,7 +5,7 @@ extends RefCounted
 
 static func page(back: Callable) -> void:
 	var ui := G.ui; var v := ui._open("anew", Control.PRESET_CENTER, Vector2.ZERO, 560); var n := G.days.n
-	_say(v, "Start over?", "The hollow goes back to its very first morning: a new list, a new diary, and a cat that has not met you yet.\n\nYour %s put in a drawer, not thrown away. Settings and buttons stay as they are." % ("first day is" if n == 1 else "%d days are" % n))
+	_say(v, "Start over?", "The hollow goes back to its very first morning: a new diary, nothing built, nothing bought, and a cat that has not met you yet.\n\nYour %s put in a drawer, not thrown away. Settings and buttons stay as they are." % ("first day is" if n == 1 else "%d days are" % n))
 	var no := ui.button("No, keep my days" if n > 1 else "No, keep my day", back, true); v.add_child(no); v.add_child(ui.button("Start over", sure.bind(back))); ui._back = back; ui._focus(no)
 static func sure(back: Callable) -> void:
 	var ui := G.ui; var v := ui._open("anew2", Control.PRESET_CENTER, Vector2.ZERO, 560)
