@@ -92,7 +92,7 @@ Choose **Sienna > Walk through the paint shop** or **Ride along**. This is Paint
 | `Content/Python/twin_paint.py`, `Import/paint*` | Builds the level `PaintShop`: hall, machines, 570 bodies, robots, lifts, people, lamps, steam |
 | `Content/Python/twin_line.py` | Where every body, robot, lift and carrier is at any second. Knows nothing of Unreal |
 | `Content/Python/twin_visit.py` | The visitor: walking, stations, riding along, the words on the screen |
-| `Preview/*.jpg` | The same six views and one moment of a repair, ray-traced from this package. The yardstick for the first pictures from Unreal |
+| `Preview/*.jpg` | The same six views, one moment of a repair and four of the paint shop, ray-traced from this package. The yardstick for the first pictures from Unreal |
 | `Content/Python/twin_measure.py` | Reads the sizes and places back out of Unreal and compares them with the table to 0.05 mm. Recognises a mirrored, turned or wrongly scaled import |
 
 `python3 -B tests/test_unreal.py` checks the package and the scripts without Unreal; with `import` or `moves` it runs one half. `tests/test_play.py` plays all 17 jobs through and then walks, works and saves with keys, mouse and rays against the real shapes. `tests/reach.py` asks for every part whether an eye and a hand can get to it. `BUILD_TWIN.bat` was tried under Wine, not on Windows.

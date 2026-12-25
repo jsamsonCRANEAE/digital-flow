@@ -281,7 +281,7 @@
   },
   {
    "shop": "paint",
-   "fact": "Thirteen steps from bare body to painted body, about 10 hours in all, ending with cavity wax.",
+   "fact": "Thirteen steps and about 10 hours from electrodeposition to cavity wax. Washing and phosphating come before that.",
    "cls": "documented",
    "src": [
     "gardner"
@@ -349,7 +349,7 @@
   },
   {
    "shop": "paint",
-   "fact": "A two-tone masking booth has been part of Paint 2 since 1991. A red over tan Sienna would have needed that step.",
+   "fact": "A two-tone masking booth belongs to Paint 2; its construction began in March 1991. A red over tan Sienna would have needed that step.",
    "cls": "worked out",
    "src": [
     "permit"

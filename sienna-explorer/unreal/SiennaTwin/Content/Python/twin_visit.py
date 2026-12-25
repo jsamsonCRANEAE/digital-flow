@@ -314,7 +314,7 @@ class Visit:
         if self.show_card:
             what = self.aimed if self.aimed and self.aimed[2] else (step['name'], '', step['facts']) if step else None
             if what:
-                rows = [(what[0], INK, 21)] + [(t, (.72, .72, .71), 16) for t in (S.wrap(d, what[1], 16, 430 * k) if what[1] else [])]
+                rows = [(what[0], INK, 21)]
                 if self.told is not what[2]:
                     self.told, self.page = what[2], 0
                 pages, high = [[]], sum(z * 1.42 for _, _, z in rows)

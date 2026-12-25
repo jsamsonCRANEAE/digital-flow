@@ -232,7 +232,7 @@ def build(P):
     w.to(v=-93.)
     r = (B4 - w.at[1]) / 2
     w.turn(90, r).turn(90, r).lift(DECK, -86.).mark('dolly', 'stage_b', a)
-    # 10 second topcoat line; then sideways, under the seven houses that stand in a row on the roof
+    # 10 second topcoat line; then sideways, under a row of seven raised blocks on the roof (whether these belong to an oven is not known)
     a = w.time
     k = math.degrees(math.acos(1 - q / 2 / 6.))
     w.to(v=16.).turn(-k, 6.).turn(k, 6.).to(v=28.).mark('dolly', 'line_b', a)
