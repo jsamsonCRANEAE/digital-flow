@@ -104,7 +104,7 @@ func control(dt: float) -> void:
 			charge = minf(1.0, maxf(charge, 0.0) + dt / (0.34 if blizzard > 0.0 else (0.55 if warm > 0.0 else 0.75)))
 	if not can_act(): charge = -1.0
 	if charge < 1.0: full = -1.0
-	elif full < 0.0: full = 0.0; G.sfx.ui("hover", -9.0, 1.9); G.pad.buzz(0.12, 0.0, 0.04)
+	elif full < 0.0: full = 0.0; G.sfx.ui("gold", -4.0); G.pad.buzz(0.12, 0.0, 0.04)
 	else: full += dt
 	if charge >= 0.0: face = cam_yaw
 

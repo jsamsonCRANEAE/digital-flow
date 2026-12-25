@@ -224,13 +224,13 @@ func s_fart_moves() -> void:
 func _dawn(calm := false) -> void: # a brand-new save, straight from the title
 	G.main.to_title(); await T.frames(2); G.cfg.erase("met"); G.cfg.calm = calm; Opening.force = true; await T.frames(2); G.main.start_play(); await T.frames(2)
 func t_art_opening() -> void:
-	T.fresh(); var had: Variant = G.cfg.get("met"); var calm: bool = G.cfg.calm; await _dawn(); var m := G.main; T.ok(m.state == "opening", "a new save begins up on Big Hill (%s)" % G.cam.global_position); T.ok(G.cam.global_position.y > 15.0, "high above the village"); T.ok(not G.ui.hud.visible, "with nothing in the way")
+	T.fresh(); var had: Variant = G.cfg.get("met"); var calm: bool = G.cfg.calm; await _dawn(); var m := G.main; T.ok(m.state == "opening", "a new save begins up on Big Hill (%s)" % G.cam.global_position); T.ok(G.cam.global_position.y > 15.0, "high above the village"); T.ok(not G.ui.hud.visible and m.lesson.hold, "with nothing in the way, and the first lesson waits")
 	var p := G.player; var o := {"t": 0.0, "low": INF, "in": 0, "jump": 0.0, "last": G.cam.global_position, "stood": p.position, "far": 0.0}
 	while m.state == "opening" and o.t < 12.0:
 		await T.frames(1); o.t += 1 / 60.0; var c := G.cam.global_position; o.low = minf(o.low, c.y - G.world.ground(c.x, c.z)); if not G.world.touch(c, 0.3).is_empty(): o.in += 1
 		o.jump = maxf(o.jump, c.distance_to(o.last)); o.last = c
 	T.ok(o.t > 6.0 and o.t < 9.2, "%.1f seconds later it is your own view" % o.t); T.ok(o.low > 0.6 and o.in == 0, "never through the snow or a tree (%.1f m at the lowest, %d pictures inside something)" % [o.low, o.in]); T.ok(p.stun > 0.0 or p.cap.visible, "and a friend's snowball has landed on your hat"); var pip := G.friends.npc("Pip"); T.ok(G.ui.bubbles.has(pip), "Pip says good morning")
-	var c0 := G.cam.global_position; await T.frames(3); T.ok(c0.distance_to(G.cam.global_position) < 0.5, "no jump at the end (%.0f cm)" % (c0.distance_to(G.cam.global_position) * 100.0)); T.ok(m.state == "play" and G.world.stage < 0.0 and G.ui.hud.visible, "the day begins")
+	var c0 := G.cam.global_position; await T.frames(3); T.ok(c0.distance_to(G.cam.global_position) < 0.5, "no jump at the end (%.0f cm)" % (c0.distance_to(G.cam.global_position) * 100.0)); T.ok(m.state == "play" and G.world.stage < 0.0 and G.ui.hud.visible and not m.lesson.hold, "the day begins, and the first lesson with it")
 	m.to_title(); await T.frames(3); m.start_play(); await T.frames(3); T.ok(m.state == "play", "only once")
 	await _dawn(); await T.sim(1.0); var e := InputEventKey.new(); e.keycode = KEY_K; e.physical_keycode = KEY_K; e.pressed = true; Input.parse_input_event(e); await T.frames(3); T.ok(m.state == "play" and Opening.now == null and G.world.stage < 0.0, "any button skips it"); var q := e.duplicate(); q.pressed = false; Input.parse_input_event(q); await T.sim(1.0); T.ok(m.state == "play" and p.vel.length() < 0.1, "and does nothing else")
 	await _dawn(true); T.ok(m.state == "play", "a calm picture: no flight at all"); G.cfg.calm = calm; Opening.force = false

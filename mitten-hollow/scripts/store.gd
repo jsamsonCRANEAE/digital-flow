@@ -36,9 +36,9 @@ func _process(dt: float) -> void:
 	var here: bool = _say != "" and G.main.state == "title" and G.ui._menu_name == "title"; if here != (_sign != null): _board(here)
 	if _say != "": # it only counts as said while it can be seen
 		if here: _say_t -= dt
-		elif G.ui.toast_p.is_visible_in_tree():
-			if G.ui.toast_l.text == _say and G.ui._toast > 0.0: _say_t -= dt
-			elif G.ui._toast <= 0.0: G.ui.toast(_say, _say_t + 0.5)      # also after another message was quicker
+		elif G.main.state == "play" and not G.main.photo:
+			if G.ui.telling(_say): _say_t -= dt
+			else: G.ui.toast(_say, _say_t + 0.5)      # it waits its turn, and is not asked twice
 		if _say_t <= 0.0: _say = ""
 	var now := Time.get_ticks_msec() / 1000.0; _t += maxf(dt, now - _clock); _clock = now; if _t < EVERY: return      # by the clock on the wall: on a slow PC the game's own time crawls
 	_t = 0.0; if G.main.state in ["play", "pause"]: G.main.save_game()
@@ -144,6 +144,18 @@ func open(path: String) -> Dictionary:
 	return o
 static func _int(v: Variant, d: int) -> int: return int(v) if v is int else d
 
+## Somebody would like to begin again. What there is goes into a drawer: read back, and only then are the two beside it renamed as well, so that none
+## of them can come back by itself. Returns the name of the file, or "" if the disk did not let us, and then nothing has changed.
+func drawer(path: String) -> String:
+	if path != _path or G.main.bot: return ""
+	var home := _path if not _second else _side("second-%s.cfg" % _me); if not FileAccess.file_exists(home): return ""
+	var when := Time.get_datetime_string_from_system().replace(":", "-").replace("T", "-"); var to := _side("kept-%s.cfg" % when); var i := 1
+	while FileAccess.file_exists(to): i += 1; to = _side("kept-%s-%d.cfg" % [when, i])
+	if not _swap(FileAccess.get_file_as_bytes(home), to): return ""
+	if not _second: for q: String in ["before", "morning"]: if FileAccess.file_exists(_side(q + ".cfg")): _move(_side(q + ".cfg"), to.get_basename() + "-%s.cfg" % q)
+	_last = ""; _at = Time.get_ticks_msec() / 1000.0; _dawn = -1; _more = {}; _rest = {}; return to.get_file()
+func tell(t: String) -> void: _tell(t, 7.0)
+
 ## Out of the way, but never away.
 func _aside(move: bool) -> void:
 	if not _touch: return
@@ -172,7 +184,7 @@ const DAY := {
 }
 ## How many there are to choose from; and how far a slider goes. Any other setting only has to be of the kind it always was.
 static func _picks() -> Dictionary: return {"quality": 4, "blur": 3, "ink": 3, "rumble": 3, "buttons": 4, "time": 4, "difficulty": 3, "game": Fight.GAMES.size(), "coat": G.COATS.size(), "scarf": G.SCARVES.size(), "hat": G.HATS.size(), "face": G.FACES.size()}
-const SLIDES := {"music": [0.0, 1.0], "sound": [0.0, 1.0], "sens": [0.2, 2.5]}
+const SLIDES := {"music": [0.0, 1.0], "sound": [0.0, 1.0], "voices": [0.0, 1.0], "around": [0.0, 1.0], "menu": [0.0, 1.0], "sens": [0.2, 2.5]}
 
 func _bad(d: Variant = null) -> Variant: _no = true; odd += 1; return d
 ## `v` if it is what it should be, or as much of it as is. `_no` says that there was nothing to use.

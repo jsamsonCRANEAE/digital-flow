@@ -71,6 +71,7 @@ func next(kind: String, i: int, step: int) -> int:
 
 # ---------------------------------------------------------------- the purse
 func earn(n: int, at := Vector3.INF) -> void:
+	if G.main._guide != 1 and not Lesson.knows(G.player, "cones"): Lesson.learn(G.player, "cones"); G.ui.toast("Pine cones! You pay with them in the little shops behind the pines.", 5.0)      # not in the middle of the first lesson
 	cones += n; G.ui.purse(n); G.sfx.ui("point", -9.0, 1.25); if at != Vector3.INF: for i in mini(n, 8): G.fx.emit(Fx.CLUMP, at + Fx.rnd(0.2), Vector3(randf_range(-1, 1), 2.2, randf_range(-1, 1)), 0.8, 0.07, 6.0, 0.5, 0.0, Color("8a5a3a"))
 ## Something you did is worth a few cones, up to a point.
 func pay(what: String, k := 1) -> void:
@@ -154,8 +155,8 @@ func _process(dt: float) -> void:
 	for i in range(wild.size() - 1, -1, -1):
 		var q: Dictionary = wild[i]; for p in G.players: if G.flat(p.position - q.p).length() < 0.75 and p.position.y < q.p.y + 1.2: q.node.queue_free(); wild.remove_at(i); earn(1, q.p); break
 	for p in G.players: _trail(p, dt)
-	_decor(dt); if not been and G.fight.state == "off": _hint -= dt; if _hint < 0.0: _hint = 400.0; G.ui.toast("There are lights behind the pines. Follow the lamps past the yellow sign.", 6.0)
-	if not been and G.players.any(func(p: Player) -> bool: return Lane.inside(p.position)): been = true; G.ui.banner("Lantern Lane", "Twelve little shops, and somebody at the far end.", 6.0); G.sfx.ui("win", -8.0); G.main.save_game()
+	_decor(dt); if not been and G.fight.state == "off" and G.main._guide != 1: _hint -= dt; if _hint < 0.0: _hint = 400.0; G.ui.toast("There are lights behind the pines. Follow the lamps past the yellow sign.", 6.0)
+	for p in G.players: if not been and Lane.inside(p.position): been = true; G.turn(p, func() -> void: G.ui.banner("Lantern Lane", "Twelve little shops, and somebody at the far end.", 6.0)); G.sfx.ui("win", -8.0); G.main.save_game()
 
 func fizz(p: Vector3) -> void: for i in 16: G.fx.emit(Fx.SPARK, p + Vector3.UP * 0.1, Vector3.UP * randf_range(1.0, 3.2) + Fx.rnd(1.4), randf_range(0.4, 0.9), 0.10, 5.0, 0.4, 0.0, Color(BOW.pick_random() as String).lightened(0.2))
 

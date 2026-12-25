@@ -17,7 +17,7 @@ static func run(dt: float) -> bool:
 	now._tick(dt); return true
 
 func _begin() -> void:
-	G.main.state = "opening"; process_mode = Node.PROCESS_MODE_ALWAYS; tod = G.world.tod; var p := G.player; p._focus = Vector3.DOWN * 99.0; for i in 6: p._camera(0.5)      # where your own view will be when it is over
+	G.main.state = "opening"; G.main.lesson.hold = true; process_mode = Node.PROCESS_MODE_ALWAYS; tod = G.world.tod; var p := G.player; p._focus = Vector3.DOWN * 99.0; for i in 6: p._camera(0.5)      # where your own view will be when it is over
 	var e := p.cam.global_transform; pip = _friend(p); var g := G.world
 	for q: Array in [[Vector2(3.0, -61.0), 5.5], [Vector2(9.0, -40.0), 9.5], [Vector2(18.5, -16.0), 9.0], [Vector2(16.0, 5.0), 4.6]]: pos.append(g.at(q[0].x, q[0].y, q[1]))
 	pos.append(e.origin); look = PackedVector3Array([Vector3(1.0, 3.0, -8.0), Vector3(0.0, 1.5, -2.0), Vector3(0.0, 1.0, 1.0), p.position + Vector3.UP * 1.0, e.origin - e.basis.z * 6.0])
@@ -46,7 +46,7 @@ func _tick(dt: float) -> void:
 	elif t > MOST or pip == null and t >= SECS: _over(false)
 func _over(hit: bool) -> void:
 	if G.main.state != "opening": return
-	G.main.state = "play"; G.main._t = 0.0; G.world.lend(-1.0); G.player._focus = Vector3.DOWN * 99.0; G.player.let_go(); G.player._camera(0.016)
+	G.main.state = "play"; G.main.lesson.hold = false; G.main._t = 0.0; G.world.lend(-1.0); G.player._focus = Vector3.DOWN * 99.0; G.player.let_go(); G.player._camera(0.016)
 	if pip: pip.charge = -1.0; if hit: pip.say("Good morning! That was your hat!", 3.6); pip.giggle = 1.8; pip.act_t = 5.0; G.ui.splat(G.player)
 	now = null; queue_free()
 

@@ -37,7 +37,7 @@ static var snow_mat: ShaderMaterial        # the same, with an ink line round it
 
 static var cfg := {
 	"rumble": 1, "buttons": 0, "keys": {}, "talk": 1, "calm": false,      # keys: only the buttons you changed (keys.gd); talk: how long words stay (friends.gd); calm: a still picture
-	"music": 0.7, "sound": 0.9, "sens": 1.0, "invert": false, "fullscreen": true, "aim_help": true,
+	"music": 0.7, "sound": 0.9, "voices": 0.9, "around": 0.9, "menu": 0.9, "even": false, "sens": 1.0, "invert": false, "fullscreen": true, "aim_help": true,
 	"quality": 2, "blur": 1, "ink": 1, "words": 4095, "fps": false, "lens": true, "smooth": true, "vsync": true, "limit": 0, "difficulty": 1, "time": 0, "coat": 0, "scarf": 0, "hat": 0, "face": 0,
 	"guests": [[3, 4, 1, 1], [1, 2, 4, 2], [5, 6, 3, 3]], "rivals": false, "game": 0, "close": true, "stacked": false,      # what friends wore last time (coat, scarf, hat, face); one team or two; two views side by side or stacked
 }

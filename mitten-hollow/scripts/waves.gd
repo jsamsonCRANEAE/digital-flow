@@ -57,7 +57,7 @@ func _wave() -> void:
 	hands = maxi(1, G.fight.warm_team.filter(func(k: Kid) -> bool: return k is Player).size())
 	n += 1; _queue = plan(n, hands, G.cfg.difficulty); left = _queue.size(); _next = 0.4
 	if n > 1 and n % 3 == 1 and mugs < MUGS: mugs += 1; _shelf(); G.ui.toast("Somebody washed a mug: one more!", 2.4)
-	G.ui.big("Wave %d" % n if n != EVENING else "The last wave!"); G.sfx.ui("go", -3.0, 0.95); G.ui.pop_score(1); G.ui.pop_score(0)
+	G.ui.big("Wave %d" % n if n != EVENING else "The last wave!"); G.sfx.ui("wave", -2.0); G.ui.pop_score(1); G.ui.pop_score(0)
 	if _queue.has("king"): G.ui.toast("The ground is shaking a bit. Something large is coming.", 3.0)
 	elif n == 4: G.ui.toast("Quick ones, in purple caps! They come round the side", 3.0)
 	elif n == 3: G.ui.toast("Some of them throw back now!  You can catch those", 3.0)
@@ -91,7 +91,7 @@ func _hop(h: Hopper, dt: float) -> void:
 	h.going = dir * h.speed * (0.72 if h.act == "flee" else 1.0) if air else Vector3.ZERO; h.position += h.going * dt / 0.72 * (0.35 if h.slow > 0.0 else 1.0); h.position.y = G.world.ground(h.position.x, h.position.z)
 	var hurdle := 0.0; for w in G.builds.walls: if w.alive and G.flat(w.position - h.position).length() < 1.25: hurdle = 0.95      # they jump the walls rather well
 	h.over = G.damp(h.over, hurdle, 7.0, dt); h.up = hop * (0.30 if h.what != "king" else 0.42) + h.over
-	if int(floorf(was)) != int(floorf(h.beat)): G.fx.kick(h.position, Vector3.ZERO, 3 if h.what != "king" else 10, 0.14); if G.far(h.position) < 16.0: G.sfx.play("step%d" % (randi() % 5), h.position, -9.0 if h.what != "king" else 0.0, 0.8 if h.what != "king" else 0.5)
+	if int(floorf(was)) != int(floorf(h.beat)): G.fx.kick(h.position, Vector3.ZERO, 3 if h.what != "king" else 10, 0.14); if G.far(h.position) < 16.0: G.sfx.play("step%d" % (randi() % 5), h.position, -9.0 if h.what != "king" else 0.0, 0.8 if h.what != "king" else 0.5); if h.mug: G.sfx.play("clink", h.position, 1.0, randf_range(0.95, 1.05))
 	if h.what == "king" and int(floorf(was)) != int(floorf(h.beat)): for p in G.players: if p.position.distance_to(h.position) < 14.0: p.shake = maxf(p.shake, 0.10)
 	var q := h.q; h.ring.position = h.position + Vector3.UP * 0.06; q.position = h.position + Vector3.UP * h.up; var s := 1.0 + (hop * 0.10 if air else -0.16 * sin(u / 0.28 * PI)); q.scale = Vector3(2.0 - s, s, 2.0 - s) if s > 0.0 else Vector3.ONE; if dir != Vector3.ZERO: q.rotation.y = lerp_angle(q.rotation.y, G.yaw_of(dir), 1.0 - exp(-8.0 * dt))
 	if h.mug: h.mug.position = h.position + Vector3.UP * (h.up + q.top() + 0.12); h.mug.rotation.z = sin(h.beat * 6.0) * 0.2
@@ -104,7 +104,7 @@ func _hop(h: Hopper, dt: float) -> void:
 
 func _steal(h: Hopper) -> void:
 	h.act = "flee"; if mugs <= 0: return
-	mugs -= 1; _shelf(); h.mug = _cup(); add_child(h.mug); h.mug.scale = Vector3.ONE * 1.5; h.mug.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; G.ui.pop_score(0); G.sfx.play("pickup", h.position, 0.0, 0.7); G.sfx.ui("ouch", -6.0, 0.9)
+	mugs -= 1; _shelf(); h.mug = _cup(); add_child(h.mug); h.mug.scale = Vector3.ONE * 1.5; h.mug.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; G.ui.pop_score(0); G.sfx.ui("thief", -2.0)
 	G.ui.toast("It took a mug!  Get it before it's gone" if mugs > 0 else "The last mug!  Quick, stop it", 2.2)
 func _shelf() -> void: for i in _cups.size(): _cups[i].visible = i < mugs
 

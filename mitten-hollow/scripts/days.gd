@@ -256,7 +256,7 @@ func _find() -> void:
 
 func _night(dt: float) -> void:
 	var w := G.world
-	if w.night > 0.95 and not told and G.fight.state == "off" and G.ui._ban < 0.0 and G.ui._toast < 0.0:
+	if w.night > 0.95 and not told and G.fight.state == "off" and G.ui.quiet():
 		told = true; if n <= 3: G.ui.toast("It's getting late. Your bed is in the cabin with the mailbox, whenever you like.", 7.0)
 	if n == 1 or w.night < 0.9 or gift not in ["lanterns", "stars"]: return
 	if not found:

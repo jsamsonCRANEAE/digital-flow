@@ -128,7 +128,7 @@ const WORTH := {"me": 5.0, "me1": 3.5, "won": 6.0, "lost": 6.0, "with": 4.5, "tr
 const OLD := {"Juniper": ["snowmen", "I still think about day {d}. {x} snowmen! It was like a meeting."], "Bram": ["pets", "Day {d}. You petted Biscuit {x} times. He's never been the same."], "Wren": ["Wren", "Day {d}. You got me {x} times in one day. I have it written down."],
 	"Otis": ["skated", "Do you remember day {d}? {x} metres on the ice. The pond does."], "Pip": ["sled", "Remember day {d}? {x} KILOMETRES AN HOUR! I drew a picture!"]}
 const CHAT := {
-	"Juniper": ["Pip's asleep before the lanterns are lit. Every night. Don't mention it.", "I like it when the snow squeaks.", "Bram pretends not to care who wins. Watch his face.", "Biscuit has picked you, you know. He's fussy.", "Some days I don't do anything at all. It takes practice."],
+	"Juniper": ["Pip's asleep before the lanterns are lit. Every night. Don't mention it.", "I like it when the snow squeaks.", "Bram pretends not to care who wins. Watch Bram's face.", "Biscuit has picked you, you know. He's fussy.", "Some days I don't do anything at all. It takes practice."],
 	"Bram": ["Never trust a cold log.", "Otis told me snow is just rain being careful.", "Wren threw a snowball at me once. Once an hour.", "My plan for today is this. And then more of this.", "Socks. Two pairs. That's all the wisdom I have."],
 	"Wren": ["Pip has a better arm than anyone thinks. Don't tell Pip.", "Pack it, don't squash it. That's the trick.", "Otis never dodges. It's really annoying. They just miss.", "I raced Biscuit yesterday. We agreed not to talk about it.", "Left foot forward. THEN throw."],
 	"Otis": ["If you stand still long enough, the birds forget about you.", "Bram's cocoa steam goes up like a thought.", "Every snowflake falls just once. They seem fine with it.", "Pip told me a long story yesterday. I think I was in it.", "The ice is thickest where it's quietest."],
@@ -499,7 +499,7 @@ func _with(p: Player) -> void:
 	if wants("Otis") == "sky" and p.mode == "angel" and p._air > 1.6 and G.world.night > 0.8 and otis.position.distance_to(p.position) < 7.0 and who == null and otis.mode in ["free", "angel"] and not otis.in_fight:
 		if otis.mode == "free": otis.lie_down()
 		else: favour("Otis")
-	if not _hint and who == null and p.mode == "free" and G.main._guide == 0 and G.ui._toast < 0.0 and not G.cfg.has("dots"): for n: Npc in G.main.npcs: if ready(n) and n.position.distance_to(p.position) < 9.0 and G.fight.state == "off" and not _hint:
+	if not _hint and who == null and p.mode == "free" and G.main._guide != 1 and G.ui.quiet() and not G.cfg.has("dots"): for n: Npc in G.main.npcs: if ready(n) and n.position.distance_to(p.position) < 9.0 and G.fight.state == "off" and not _hint:
 		_hint = true; G.cfg.dots = true; G.main.save_cfg(); G.ui.toast("Three little dots: %s has something to tell you. Go up close." % n.kname, 6.0); break
 
 ## Three throws by the big pine: long, short, and then.

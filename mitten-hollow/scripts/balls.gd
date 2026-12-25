@@ -43,7 +43,10 @@ func coming(k: Kid) -> float:
 	return best
 
 ## Somebody left the game while their snowball was still in the air.
-func forget(p: Player) -> void: for b in live: if b.who == p: b.who = null
+func forget(p: Player) -> void:
+	for b in live:
+		b.near.erase(p); if b.who == p: b.who = null
+		if b.struck == p: b.struck = null
 func clear() -> void:
 	for b in live: b.node.visible = false; _pool.append(b.node)
 	live.clear()

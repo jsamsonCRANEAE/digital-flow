@@ -15,12 +15,14 @@ func setup(p: Player) -> void:
 	ammo = Control.new(); ammo.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); ammo.mouse_filter = Control.MOUSE_FILTER_IGNORE; ammo.scale = Vector2.ONE * 0.8; ammo.draw.connect(func() -> void: ui.draw_ammo(ammo, who, _pop)); add_child(ammo)
 	ask = ui.make_prompt(); ui.dock(ask[0], Control.PRESET_CENTER_BOTTOM, Vector2(0, -58), self); ask[0].visible = false
 	toast_p = ui.panel(Color(UI.INK, 0.86), 20, 8); toast_l = ui.label("", 18, Color.WHITE, 500); toast_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; toast_p.add_child(toast_l); ui.dock(toast_p, Control.PRESET_CENTER_BOTTOM, Vector2(0, -112), self); toast_p.modulate.a = 0.0
+	var bn := ui.make_banner(28, 16, 12); ban = bn[0]; ban_a = bn[1]; ban_b = bn[2]; ui.dock(ban, Control.PRESET_CENTER_TOP, Vector2(0, 48), self); ban.visible = false
 	tag = PanelContainer.new(); tag.mouse_filter = Control.MOUSE_FILTER_IGNORE; tag_l = ui.label("", 17, Color.WHITE, 600); tag.add_child(tag_l); add_child(tag); tag.position = Vector2(14, 12); name_tag()
 
 func name_tag() -> void:
 	var c := who.paint(); tag.add_theme_stylebox_override("panel", UI.sb(c, 12, 4, 3)); tag_l.add_theme_color_override("font_color", UI.INK if c.get_luminance() > 0.5 else Color.WHITE); tag_l.text = who.kname; tag.reset_size()
 
-func toast(t: String, d: float) -> void: toast_l.text = UI.fold(t, 38); _toast = d; G.ui.redock(toast_p)
+var ban: PanelContainer; var ban_a: Label; var ban_b: Label; var _ban := 0.0
+func fit(t: String, w: int) -> String: return "\n".join(Array(t.split("\n")).map(func(q: String) -> String: return UI.fold(q, w)))
 func hush() -> void: _toast = 0.0
 func splat() -> void: _frost = 1.0; frost_mat.set_shader_parameter("seed", randf())
 func hitmark() -> void: _hit = 1.0
@@ -29,17 +31,18 @@ func set_prompt(k: String, t: String, k2: String, t2: String) -> void: G.ui.fill
 func _process(dt: float) -> void:
 	if not is_visible_in_tree() or not is_instance_valid(who) or who.seat >= G.split.eyes.size(): return
 	Badge.tag(self)
-	var playing := G.main.state == "play"; var show := playing and not G.main.photo; var free := show and who.mode == "free"
+	var playing := G.main.state == "play"; var show := playing and not G.main.photo and not G.main.lesson.hold; var free := show and who.mode == "free"
 	_frost = maxf(0.0, _frost - dt * 0.55); frost.visible = _frost > 0.0 and playing; frost_mat.set_shader_parameter("amount", _frost)
 	_strain = G.damp(_strain, G.ink.rush(who), 9.0, minf(dt, 0.05)); lines.visible = _strain > 0.02; lines_mat.set_shader_parameter("amount", _strain); lines_mat.set_shader_parameter("frame", float(G.ink._n)); lines_mat.set_shader_parameter("size", size)
-	_hit = maxf(0.0, _hit - dt * 3.0); _toast -= dt; toast_p.modulate.a = move_toward(toast_p.modulate.a, 1.0 if _toast > 0.0 and show else 0.0, dt * 5.0)
+	_hit = maxf(0.0, _hit - dt * 3.0); G.ui.news(who, self).tick(dt, show); ban.modulate.a = move_toward(ban.modulate.a, 1.0 if _ban > 0.0 and show else 0.0, dt * 4.0); ban.visible = ban.modulate.a > 0.0 or _ban > 0.0
+	toast_p.modulate.a = move_toward(toast_p.modulate.a, 1.0 if _toast > 0.0 and show else 0.0, dt * 5.0)
 	if who.ammo > _had: _pop = 1.0
 	_had = who.ammo; _pop = maxf(0.0, _pop - dt * 4.0); tag.position.x = size.x - tag.size.x - 14.0 if position.x > 1.0 else 14.0; dot.visible = free; ammo.visible = free; dot.queue_redraw(); ammo.queue_redraw(); tag.visible = show; above.visible = show; if not show: ask[0].visible = false
-	if who.dev == Player.LOST and show and _toast < 0.5: toast("%s's controller is off.\nAny button on it brings it back." % who.kname, 2.0)
+	if who.dev == Player.LOST and show: G.ui.news(who, self).post("%s's controller is off.\nAny button on it brings it back." % who.kname, 0.5, true)
 	# the same words over the same heads, seen from here
 	var eye := G.split.eyes[who.seat]; var zoom := size / Vector2(G.split.ports[who.seat].size)
 	for k: Node3D in talk.keys(): if not G.ui.bubbles.has(k) or G.ui.bubbles[k] != talk[k].b: talk[k].p.queue_free(); talk.erase(k)
 	for k: Node3D in G.ui.bubbles:
 		if not talk.has(k): talk[k] = {"b": G.ui.bubbles[k], "p": G.ui.bubble(k, G.ui.bubbles[k].s)}; above.add_child(talk[k].p)
 		G.ui.place_bubble(k, talk[k].p, talk[k].b, eye, zoom, size, position)
-	G.ui.place_signs(signs, above, show and G.fight.state == "off", eye, zoom, talk.values().map(func(q: Dictionary) -> Control: return q.p))
+	G.ui.place_signs(signs, above, show and G.fight.state == "off" and G.main._guide != 1, eye, zoom, talk.values().map(func(q: Dictionary) -> Control: return q.p))

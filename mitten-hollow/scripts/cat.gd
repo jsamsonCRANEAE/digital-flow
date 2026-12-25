@@ -185,13 +185,13 @@ func _live(dt: float) -> void:
 		"caught": act = "here"; t = 9.0; _lap_t = 0.0; G.fx.burst(position + Vector3.UP * 0.08, Vector3.UP, 0.7); G.trails.dab(position + G.fwd(yaw) * 0.15, 0.2, 0.7); act_out("flick")
 		_: _leave()
 	_walk(want, sp, dt); _look(dp, far, dt); _animate(show, dt)
-	if not met and G.main.state == "play" and G.main._guide == 0 and far < 11.0 and G.ui._toast < 0.0 and G.ui._ban < 0.0 and not pl.in_fight and G.cam.is_position_in_frustum(position + Vector3.UP * 0.2) and not G.world.blocked(G.cam.global_position, position + Vector3.UP * 0.35):
+	if not met and G.main.state == "play" and G.main._guide != 1 and far < 11.0 and G.ui.quiet() and not pl.in_fight and G.cam.is_position_in_frustum(position + Vector3.UP * 0.2) and not G.world.blocked(G.cam.global_position, position + Vector3.UP * 0.35):
 		met = true; G.ui.toast("A cat in four white mittens! Don't run at it. Stand still, and let it decide.", 7.0); G.sfx.play("meow", position, -3.0); G.main.save_game()
 
 ## You have been still for a while. First a slow blink, then perhaps more.
 func _decide(far: float, dt: float) -> void:
 	if calm > 2.0 and calm < 9.0 and _slow <= 0.0 and how != "nap" and calm - dt * 2.4 <= 2.0:
-		_slow = 1.7; if far < 7.5 and not blinked and G.main.state == "play": blinked = true; G.ui.toast("It looked at you and blinked, very slowly. From a cat, that is a kind word.", 5.5)
+		_slow = 1.7; if far < 7.5 and not blinked and G.main.state == "play" and G.main._guide != 1: blinked = true; G.ui.toast("It looked at you and blinked, very slowly. From a cat, that is a kind word.", 5.5)
 	if calm > 4.6 and far < 7.5 and G.main.state == "play" and not G.player.in_fight:
 		if far < 0.8 and not perched: act = "here"; t = 26.0; _lap_t = 0.0
 		else: _down("visit"); t = 24.0; if _said < 0.0: _said = 20.0; G.sfx.play("mrrp", position, -5.0)
