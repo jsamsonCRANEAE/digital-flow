@@ -6,10 +6,10 @@ API void waku_new(int seed) { T = std::make_unique<Waku>(unsigned(seed)); }
 API int waku_pack() { pack.clear(); IO o{true, pack}; T->io(o); return (int)pack.size(); }
 API void waku_unpack() { if (inb.empty()) return; T = std::make_unique<Waku>(); IO o{false, inb}; T->io(o); T->mend(); }
 // the blocks
-API int waku_turn(double mm) { return T->turn(mm); }
+API int waku_screw(double turns) { return T->screw(turns); }
 API void waku_newside() { T->newSide(); }
 API void waku_rub(int b, double m) { T->rub(b, m * 1e3); }
-API int waku_saw(int line, double mm) { return T->saw(line, mm); }
+API int waku_saw(int line, double m) { return T->sawAlong(line, m * 1e3); }
 API int waku_knock() { return T->knock(); }
 API double waku_shave(double press) { return T->shave(press); }
 API int waku_shimslot() { return T->shimSlot(); }
@@ -44,6 +44,7 @@ API int waku_offer(int k) { return T->offer(k); }
 API void waku_card(double mm) { T->card = rim::lim(mm, -1, 2.5); }
 API int waku_spread(int k) { return T->spread(k); }
 API int waku_peg(int k, double m) { return T->peg(k, m * 1e3); }
+API int waku_sweep(int k, double m) { return T->sweep(k, m * 1e3); }
 API int waku_nearpeg(int k, double m) { return T->nearPeg(k, m * 1e3); }
 API int waku_lift(int k, int i) { return T->lift(k, i); }
 API int waku_unpeg(int k, int i) { return T->unpeg(k, i); }
@@ -54,13 +55,12 @@ API int waku_ripout(int k) { return T->ripOut(k); }
 API int waku_fill(int k) { return T->fill(k); }
 API int waku_cap(int k) { return T->cap(k); }
 // the pockets
-API int waku_sawpocket(int k, int line) { return T->sawPocket(k, line); }
+API int waku_sawpocket(int k, int line, double m) { return T->sawPocketAlong(k, line, m * 1e3); }
 API int waku_pare(int k, double press, double reach) { const auto c = T->pare(k, press, reach * 1e3); return c.c <= 0 ? 0 : 1 + (c.torn ? 2 : 0) + (c.jumped ? 4 : 0); }
 API int waku_try(int f) { return T->tryPlate(f); }
 API int waku_shimpocket(int k) { return T->shimPocket(k); }
 API int waku_glueblock(int k) { return T->glueBlock(k); }
 API int waku_restpockets(int f) { return T->restPockets(f); }
-API void waku_help(int what) { T->help(what); }
 
 static double r3(double v) { return std::round(v * 1e3) / 1e3; }
 static void two(std::ostringstream& o, const char* k, double a, double b) { o << ",\"" << k << "\":[" << r3(a) << "," << r3(b) << "]"; }
@@ -72,7 +72,7 @@ API int waku_state() {
     o << ",\"own\":" << t.own.size() << ",\"web\":" << r3(t.web) << ",\"last\":" << (t.own.empty() ? 6 : r3(t.own.back())) << ",\"mean\":" << r3(t.mean()) << ",\"least\":" << r3(t.least()) << ",\"skin\":" << r3(t.lining()) << ",\"goodSlots\":" << yes(t.good()) << ",\"sawnAll\":" << yes(t.sawnAll) << ",\"crumbs\":" << yes(t.sawnAll && t.crumbs()) << ",\"card\":" << r3(t.card) << ",\"strips\":" << yes(t.strips()) << ",\"strip\":[";
     for (int k = 0; k < 4; ++k) { const auto& s = t.strip[k]; double lo = 0, hi = 0, w = 0; if (!s.peg.empty()) t.span(k, lo, hi); o << (k ? "," : "") << "{\"phase\":" << s.phase << ",\"clock\":" << r3(s.clock) << ",\"set\":" << s.set << ",\"dry\":" << s.dry << ",\"pegs\":" << s.peg.size() << ",\"crept\":" << t.crept(k) << ",\"worst\":" << r3(s.got.worst) << ",\"where\":" << r3(s.got.where) / 1e3 << ",\"mean\":" << r3(s.got.mean) << ",\"lo\":" << r3(lo) << ",\"hi\":" << r3(hi) << ",\"risk\":" << (t.sawnAll ? r3(t.risk(k, &w)) : 0) << ",\"riskAt\":" << r3(w) / 1e3 << ",\"firm\":" << yes(t.firm(k)) << ",\"proud\":" << yes(s.phase && t.proud(k)) << ",\"filled\":" << yes(s.filled) << ",\"capped\":" << yes(s.capped) << ",\"broken\":["; for (size_t j = 0; j < s.broken.size(); ++j) o << (j ? "," : "") << r3(s.broken[j]) / 1e3; o << "]}"; }
     o << "],\"pocket\":["; for (int k = 0; k < Waku::ENDS; ++k) { const auto& q = t.pocket[k]; const auto& e = Waku::ends()[k]; o << (k ? "," : "") << "{\"f\":" << e.f << ",\"i\":" << e.i << ",\"name\":\"" << e.name << "\",\"wide\":" << e.wide / 1e3 << ",\"skew\":" << r3(e.skew) << ",\"stub\":" << r3(q.stub) << ",\"cut\":[" << r3(q.cut[0]) << "," << r3(q.cut[1]) << "],\"dep\":" << r3(q.dep()) << ",\"front\":" << r3(q.floor[0]) << ",\"wall\":" << r3(q.wall) << ",\"torn\":" << r3(q.torn) << ",\"prop\":" << r3(q.prop()) << ",\"air\":" << r3(q.air()) << ",\"hole\":" << r3(q.hole()) << ",\"pushes\":" << q.pushes << ",\"tried\":" << yes(q.tried) << ",\"good\":" << yes(q.good()) << ",\"floor\":["; for (int j = 0; j < 12; ++j) o << (j ? "," : "") << r3(q.floor[j]); o << "]}"; }
-    o << "]"; two(o, "props", t.props(0), t.props(1)); o << ",\"worst\":[" << t.worst(0) << "," << t.worst(1) << "],\"hands\":[" << t.byHand(0) << "," << t.byHand(1) << "],\"pocketed\":[" << yes(t.pockets(0)) << "," << yes(t.pockets(1)) << "],\"helped\":" << t.helped << ",\"any\":" << yes(t.any()) << "}"; return emit(o);
+    o << "]"; two(o, "props", t.props(0), t.props(1)); o << ",\"worst\":[" << t.worst(0) << "," << t.worst(1) << "],\"hands\":[" << t.byHand(0) << "," << t.byHand(1) << "],\"pocketed\":[" << yes(t.pockets(0)) << "," << yes(t.pockets(1)) << "],\"lined\":[" << yes(t.lined(0)) << "," << yes(t.lined(1)) << "],\"any\":" << yes(t.any()) << "}"; return emit(o);
 }
 // The 240 stations round the rim, eight numbers each: x, y, along the side, the inward normal, the finished top edge, the finished back edge, all in metres, and the curvature in 1/m
 API int waku_rim() { const auto& R = rim::shape(); buf.clear(); for (int i = 0; i < rim::N; ++i) for (double v : {R.x[i] / 1e3, R.y[i] / 1e3, R.s[i] / 1e3, R.nx[i], R.ny[i], -R.fall[i] / 1e3, -R.done[i] / 1e3, R.K[i]}) buf.push_back(float(v)); return rim::N; }

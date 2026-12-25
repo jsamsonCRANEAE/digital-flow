@@ -92,7 +92,6 @@ public:
     // the pockets
     struct Pocket { double stub = 2.5, cut[2] = {0, 0}, wall = rim::LINING, torn = 0, floor[12] = {}; int pushes = 0; bool tried = false, shim = false; double dep() const { double d = 9; for (int j = 0; j < 10; ++j) d = std::min(d, floor[j]); return d; } double prop() const { return std::max(0., stub - dep()); } double air() const { return std::max(0., dep() - stub); } double hole() const { return std::max(0., -wall); }
         bool good() const { return tried && prop() <= .1 && air() <= .15 && torn <= 0 && hole() <= 0; } }; std::array<Pocket, ENDS> pocket;
-    int helped = 0;                                                                                // what the apprentice did: 1 blocks, 2 edges, 4 cloth, 8 linings, 16 pockets
     int nap = 0;                                                                                   // nights slept: 1 cloth dry
 
     explicit Waku(unsigned s = 1) : seed(s) {
@@ -107,7 +106,7 @@ public:
         for (auto& f : high) for (double& q : f) o.d(q); for (auto& f : nick) for (double& q : f) o.d(q); o.d(passes); o.n(torn);
         for (Tape& t : tape) { o.d(t.at); o.d(t.soak); o.d(t.air[0]); o.d(t.air[1]); o.d(t.clock); o.n(t.phase); }
         o.list(own); o.d(web); o.d(card); o.n(sawnAll); for (Strip4& s : strip) { o.n(s.phase); o.d(s.clock); o.d(s.set); o.d(s.dry); int k = (int)s.peg.size(); o.n(k); s.peg.resize(std::clamp(k, 0, 80)); for (Peg& p : s.peg) { o.d(p.s); o.d(p.t); o.d(p.up); } o.list(s.broken); o.n(s.filled); o.n(s.capped); }
-        for (Pocket& q : pocket) { o.d(q.stub); o.d(q.cut[0]); o.d(q.cut[1]); o.d(q.wall); o.d(q.torn); for (double& v : q.floor) o.d(v); o.n(q.pushes); o.n(q.tried); o.n(q.shim); } o.n(helped); o.n(nap); }
+        for (Pocket& q : pocket) { o.d(q.stub); o.d(q.cut[0]); o.d(q.cut[1]); o.d(q.wall); o.d(q.torn); for (double& v : q.floor) o.d(v); o.n(q.pushes); o.n(q.tried); o.n(q.shim); } o.n(nap); }
     // A save that stopped half way, or one from before a field existed, gives zeros. Bring everything back to something a rim can be
     void mend() {
         auto fix = [](double& v, double a, double b, double other) { if (!(v >= a && v <= b)) v = other; }; const Waku fresh(seed); fix(shopMin, 0, 1e7, 0); fix(stand, -2.5, 2.5, fresh.stand); double most = 0; for (double v : high[1]) most = std::max(most, std::fabs(v)); if (most < 1e-9) { high = fresh.high; nick = fresh.nick; }
@@ -123,12 +122,14 @@ public:
     // The screw spreader at the waist. A side of 2.1 x 90 mm bent over 200 mm pushes back with 5.1 N for each mm (C, 48 EI x / L^3 with E 12.3 GPa). Once it touches the mould the screw only squeezes the wood: 400 N for each mm (E)
     double springs() const { return stand > 0 ? 5.1 * stand : 400 * -stand; }
     int turn(double mm) { if (split) return 3; stand = rim::lim(stand - mm, -2, 2.5); const double x = -stand; shopMin += std::fabs(mm) * .3; if (x > 1.5) { split = true; return 3; } if (x > .5) { bruise = 1; return 2; } return x > 0 ? 1 : 0; }   // E: where it bruises and where it cracks
+    int screw(double turns) { return turn(turns * 1.25); }                                                                             // the coarse thread of an 8 mm rod climbs 1.25 mm a turn
     void newSide() { if (split) { split = false; bruise = 0; stand = fresh().stand; shopMin += 180; } }                                 // E: bend another side
     // One rub of the block on the paper in the mould, l mm long, pressed with p. Short: the mould cuts its own curve into the block. Long: the block climbs the curve and comes out too round. E
     void rub(int b, double l, double p = 1) { if (phase[b] > 1) return; l = std::fabs(l); if (l < 1) return; p = rim::lim(p, 0, 1); crown[b] += (SAG[b] - crown[b]) * .06 * p * std::min(l, 30.) / 20 + .012 * p * std::max(0., l - 30) / 10; rubs[b] += l / 20; shopMin += .02 * l / 20; phase[b] = 0; }
     double gap(int b) const { return std::fabs(SAG[b] - crown[b]); } bool rocks(int b) const { return crown[b] > SAG[b] + PACK; }
     double pencil(int b) const { return crown[b] >= SAG[b] - PACK ? 0 : std::sqrt(rim::lim(1 - crown[b] / (SAG[b] - PACK), 0, 1)); }    // share of the half width that still carries pencil. C: the curve of the mould passed through a flat face, and the last .05 counts as gone (E)
     // The slot for the neck, cut while the block is loose. Two saw lines a hair inside the pencil, the waste out, then the walls pared until the gauge drops in
+    int sawAlong(int line, double travel) { return saw(line, travel * .055); }                                                       // E: one drawn stroke of 50 counts for three real ones
     int saw(int line, double mm) { if (phase[0] > 1) return 2; double& d = sawn[line ? 1 : 0]; d = rim::lim(d + mm, 0, 39); shopMin += mm * .03; return d > SLOT_D + 1 ? 2 : d >= SLOT_D - .2 ? 1 : 0; }
     bool knock() { if (sawn[0] < SLOT_D - 1 || sawn[1] < SLOT_D - 1 || waste >= 1) return false; waste = std::min(1., waste + .25); if (waste >= 1) mw = 18.4 + .1 * (seed % 3); shopMin += 1.5; return true; }
     double shave(double press) { if (waste < 1 || phase[0] > 1) return 0; const double c = .05 + .25 * rim::lim(press, 0, 1); mw += c; shopMin += .6; return c; }     // E
@@ -157,7 +158,8 @@ public:
         const double after = std::min(H[i], M - n * bite); shopMin += .15 * n / HALF; passes += double(n) / HALF; if (after > H[i] - 1e-9) return 0; H[i] = after; if (up <= 0) return 1;
         const double tear = 4 * std::max(0., bite - .1) * std::min(1., up / 4); if (tear < .05) return 1; const double below = tear - std::max(0., after); if (below > nick[f][i]) { if (nick[f][i] <= 0) ++torn; nick[f][i] = below; } return below > 0 ? 3 : 2; }
     // From one station to another, in the order the plane meets them. Answers 0 nothing came off, 1 a shaving, 2 it tears in the waste, 3 it tore below the line
-    int plane(int f, int from, int to, double bite, bool start = false) { if (f < 0 || f > 1) return 0; int d = to - from; if (d > HALF) d -= N; if (d < -HALF) d += N; int got = 0; const int s = d < 0 ? -1 : 1; if (start && d) got = planeAt(f, from, s, rim::lim(bite, .02, .5)); for (int n = 0; n < std::abs(d); ++n) got = std::max(got, planeAt(f, from + s * (n + 1), s, rim::lim(bite, .02, .5))); return got; }
+    int plane(int f, int from, int to, double bite, bool start = false) { if (f < 0 || f > 1 || lined(f)) return 0; int d = to - from; if (d > HALF) d -= N; if (d < -HALF) d += N; int got = 0; const int s = d < 0 ? -1 : 1; if (start && d) got = planeAt(f, from, s, rim::lim(bite, .02, .5)); for (int n = 0; n < std::abs(d); ++n) got = std::max(got, planeAt(f, from + s * (n + 1), s, rim::lim(bite, .02, .5))); return got; }
+    bool lined(int f) const { return strip[2 * f].phase || strip[2 * f + 1].phase; }                                                   // once a lining is on, the dish does the rest
     bool uphill(int f, int i, int dir) const { return rim::shape().grade[f][(i % N + N) % N] * dir > .12; }                                  // E: under an eighth of a degree nobody feels it
     double low(int f, int q = -1) const { double m = 99; for (int i = 0; i < N; ++i) if (q < 0 || (q ? i >= HALF : i <= HALF)) m = std::min(m, high[f][i]); return m; } double top(int f, int q = -1) const { double m = -99; for (int i = 0; i < N; ++i) if (q < 0 || (q ? i >= HALF : i <= HALF)) m = std::max(m, high[f][i]); return m; }
     double deepest(int f) const { double m = 0; for (double v : nick[f]) m = std::max(m, v); return m; } bool planed(int f) const { return top(f) <= .85; }
@@ -165,12 +167,13 @@ public:
     bool glueNicks() { bool any = false; for (auto& f : nick) for (double& v : f) if (v > 0) { v = 0; any = true; } if (any) shopMin += 65; return any; }          // E: five minutes and an hour
 
     // ---------- the cloth ----------
-    void dip(int k) { Tape& t = tape[k]; if (t.phase == 3) return; t = Tape(); t.phase = 1; shopMin += .3; } void soak(int k, double sec) { Tape& t = tape[k]; if (t.phase == 1) t.soak = std::min(1., t.soak + .25 * std::max(0., sec)); }                   // E
+    bool covered(int k) const { return strip[k / TAPES].phase || strip[k / TAPES + 2].phase; }                                         // the linings run over the cloth
+    void dip(int k) { Tape& t = tape[k]; if (t.phase == 3 || covered(k)) return; t = Tape(); t.phase = 1; shopMin += .3; } void soak(int k, double sec) { Tape& t = tape[k]; if (t.phase == 1) t.soak = std::min(1., t.soak + .25 * std::max(0., sec)); }                   // E
     void stick(int k, double s) { Tape& t = tape[k]; if (t.phase != 1) return; t.phase = 2; t.at = rim::lim(s, 45, 705); t.clock = 0; shopMin += .5; } void rest(double sec) { for (Tape& t : tape) if (t.phase == 2) t.clock += std::max(0., sec) / 60; }
     bool gelled(int k) const { return tape[k].phase == 2 && tape[k].clock >= 1.5; }                                                         // E: this glue grips as it cools
     // The thumb, from -1 at the lower end of the strip to 1 at the upper. Outward it drives the air before it, inward it pushes it back under the middle
     void thumb(int k, double a, double b, double p = 1) { Tape& t = tape[k]; if (t.phase != 2 || t.clock >= 1.5) return; a = rim::lim(a, -1, 1); b = rim::lim(b, -1, 1); for (int h = 0; h < 2; ++h) { const double s = h ? 1 : -1, u = std::max(0., a * s), v = std::max(0., b * s), d = v - u; t.air[h] = rim::lim(t.air[h] + (d > 0 ? -.7 * d * p : -.3 * d), 0, 1); } }
-    void peel(int k) { if (tape[k].phase == 0) return; tape[k] = Tape(); nap = 0; shopMin += 4; } int on() const { int n = 0; for (const Tape& t : tape) n += t.phase >= 2; return n; }
+    void peel(int k) { if (tape[k].phase == 0 || covered(k)) return; tape[k] = Tape(); nap = 0; shopMin += 4; } int on() const { int n = 0; for (const Tape& t : tape) n += t.phase >= 2; return n; }
     bool same(int q) { bool any = false; for (int j = 0; j < TAPES; ++j) { const Tape& a = tape[q * TAPES + j]; Tape& b = tape[(1 - q) * TAPES + j]; if (a.phase >= 2 && b.phase < 2) { b = a; shopMin += 2.5; any = true; } } return any; }                    // the other side the same way, with the same faults
     bool dryTape() { bool any = false; for (Tape& t : tape) { if (t.phase == 1) t = Tape(); if (t.phase == 2) { t.phase = 3; any = true; } } if (any) { shopMin += 12 * 60; nap = 1; } return any; }
     double run(int q) const { double last = rim::NECK_END, m = 0; std::vector<double> a; for (int j = 0; j < TAPES; ++j) if (tape[q * TAPES + j].holds()) a.push_back(tape[q * TAPES + j].at); std::sort(a.begin(), a.end()); for (double v : a) { m = std::max(m, v - 9 - last); last = v + 9; } return std::max(m, rim::TAIL_END - last); }   // C: the longest stretch with nothing across the grain
@@ -196,6 +199,7 @@ public:
     bool spread(int k) { Strip4& s = strip[k]; if (!sawnAll || crumbs() || s.phase) return false; offer(k); s.phase = 1; s.clock = .6; s.peg.clear(); shopMin += .6; return true; }                               // E
     // A peg, seven seconds. In the first minute the glue is slippery and the peg pulls the strip down by .2 (E)
     bool peg(int k, double at) { Strip4& s = strip[k]; at = rim::lim(at, 39, 710); if (s.phase != 1 || s.peg.size() >= 60) return false; for (const Peg& p : s.peg) if (std::fabs(p.s - at) < 11) return false; s.clock += 7. / 60; s.peg.push_back({at, s.clock, card - (s.clock < 1 ? .2 : 0)}); shopMin += 7. / 60; solve(k); return true; }
+    bool sweep(int k, double at) { return nearPeg(k, at, 22) < 0 && peg(k, at); }                                                     // the hand goes along the edge and a peg bites every 22 to 25 mm
     int nearPeg(int k, double at, double r = 9) const { int b = -1; for (size_t i = 0; i < strip[k].peg.size(); ++i) { const double d = std::fabs(strip[k].peg[i].s - at); if (d < r) { r = d; b = (int)i; } } return b; }
     bool crept(int k, int i) const { return i >= 0 && i < (int)strip[k].peg.size() && strip[k].peg[i].up < card - .1; } int crept(int k) const { int n = 0; for (size_t i = 0; i < strip[k].peg.size(); ++i) n += crept(k, (int)i); return n; }
     bool lift(int k, int i) { Strip4& s = strip[k]; if (s.phase != 1 || i < 0 || i >= (int)s.peg.size() || s.clock < 1) return false; s.peg[i].up = card; s.clock += 3. / 60; shopMin += 3. / 60; return true; }                          // push it back to the card
@@ -218,6 +222,7 @@ public:
 
     // ---------- the pockets ----------
     int sawPocket(int k, int line, double press = 1) { Pocket& q = pocket[k]; double& c = q.cut[line ? 1 : 0]; c = std::min(9., c + .3 * rim::lim(press, 0, 1)); q.tried = false; shopMin += .05; return c > q.stub + .35 ? 2 : c >= q.stub - .05 ? 1 : 0; }                            // E: .3 mm a stroke
+    int sawPocketAlong(int k, int line, double travel) { return sawPocket(k, line, travel / 20); }                                    // 20 mm of travel is one stroke
     struct Chip { double c, x; bool torn, jumped; };
     // One push from the inside toward the side. reach: how far the edge went into the 6 mm of the lining
     Chip pare(int k, double press, double reach) { Pocket& q = pocket[k]; press = rim::lim(press, 0, 1); double c = .1 + .7 * press; if (press > .6) reach += 4 * (press - .6); reach = rim::lim(reach, 0, rim::LINING + rim::SIDE); if (reach < .5) return {0, 0, false, false}; q.tried = false; ++q.pushes; shopMin += .25; const double level = q.floor[0] + c; bool any = false;
@@ -232,14 +237,6 @@ public:
     // The rest of this plate the same way: the player's own mean error, scatter, wall and saw depth
     int restPockets(int f) { double m = 0, v = 0, w = 0, t = 0, c = 0; int n = 0, did = 0; for (int k = first(f); k < last(f); ++k) if (pocket[k].dep() > .5) { m += pocket[k].dep() - pocket[k].stub; w += pocket[k].wall; t += pocket[k].torn; c += std::min(pocket[k].cut[0], pocket[k].cut[1]) - pocket[k].stub; ++n; } if (n < 2) return 0; m /= n; w /= n; t /= n; c /= n; for (int k = first(f); k < last(f); ++k) if (pocket[k].dep() > .5) v += std::pow(pocket[k].dep() - pocket[k].stub - m, 2); v = std::sqrt(v / n);
         std::mt19937 r(seed * 17 + f); for (int k = first(f); k < last(f); ++k) { Pocket& q = pocket[k]; if (q.dep() > .5) continue; const double g = double(r()) / 2147483648. - 1, d = std::max(.1, q.stub + m + v * g); q.cut[0] = q.cut[1] = std::max(0., q.stub + c); q.wall = w; for (int j = 0; j < 12; ++j) q.floor[j] = (j + 1) * .5 <= rim::LINING - w + .01 ? d : 0; q.torn = t > .3 ? t : 0; q.pushes = 4; q.tried = false; shopMin += 4; ++did; } return did; }
-
-    // ---------- the apprentice ----------
-    void help(int what) {
-        if (what & 1) { stand = std::min(stand, 0.); stand = std::max(stand, -.2); split = false; for (int b = 0; b < 2; ++b) if (phase[b] != 3) { crown[b] = SAG[b] - .03; phase[b] = 3; off[b] = .3 * side[b]; held[b] = 1; clock[b] = 3; when[b] = 3; for (int k = 0; k < 2 + b; ++k) nip[b][k] = 1; } if (waste < 1) { waste = 1; sawn[0] = sawn[1] = SLOT_D; } mw = 19.1; square = rim::lim(square, -.1, .1); shopMin += 150 + 24 * 60; helped |= 1; }
-        if (what & 2) { for (int f = 0; f < 2; ++f) for (int i = 0; i < N; ++i) { high[f][i] = std::min(high[f][i], .32 + .06 * std::sin(i * .21 + f)); nick[f][i] = 0; } shopMin += 60; helped |= 2; }
-        if (what & 4) { for (int k = 0; k < 2 * TAPES; ++k) if (tape[k].phase != 3 || !tape[k].holds()) { tape[k] = Tape(); tape[k].phase = 3; tape[k].at = marks()[k % TAPES]; tape[k].soak = 1; tape[k].air[0] = tape[k].air[1] = .05; } shopMin += 30 + 12 * 60; nap = 1; helped |= 4; }
-        if (what & 8) { if (!sawnAll) { own.assign(8, .4); sawnAll = true; web = 6; } if (crumbs() || lining() > .52) own.assign(8, .4); card = .75; for (int k = 0; k < 4; ++k) if (strip[k].phase != 2) { strip[k] = Strip4(); strip[k].phase = 1; strip[k].clock = 3.9; for (int j = 0; j < 28; ++j) strip[k].peg.push_back({41 + (710 - 41) * j / 27., 1.05 + .1 * j, .75}); leave(k); } shopMin += 120; helped |= 8; }
-        if (what & 16) { for (int k = 0; k < ENDS; ++k) { Pocket& q = pocket[k]; if (q.good()) continue; q.cut[0] = q.cut[1] = q.stub; for (int j = 0; j < 12; ++j) q.floor[j] = j < 10 ? q.stub + .03 : 0; q.wall = WALL; q.torn = 0; q.pushes = 6; q.tried = true; } shopMin += 75; helped |= 16; } }
 
     // ---------- what is done ----------
     bool cloth() const { for (const Tape& t : tape) if (t.phase == 3) return true; return false; } bool pockets(int f) const { for (int k = first(f); k < last(f); ++k) if (!pocket[k].tried || pocket[k].dep() < .5) return false; return true; }
