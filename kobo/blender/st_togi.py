@@ -3,6 +3,7 @@ python blender/export.py station <build> togi     writes <build>/st_togi/*.glb a
 Millimetres, y along the grain, z up. The two blades themselves are drawn by the page, because their bevel, hollow, nick and flat change under the player's hands.
 The blades here (icon_blade) are only for the pictures in the strip. Sizes from the specification: stone 207 x 66 x 34, plate 250 x 100 x 10, small hammer 113 g, genno 378 g, anvil 100 x 60 x 40."""
 from lib import *
+from lib import _place
 
 
 def prism(name, poly, x0, x1, material, bevel=0, uv='y'):
@@ -68,7 +69,10 @@ def dai(name='togi_dai'):
     # the plane's body, sole down at z = 0, the edge comes through at y = 0. You pull it toward -y. White oak, 76 x 274 x 36. The bed lies at 38 degrees and ends 10.9 behind the edge, because the iron is 6.6 thick there: 6.6 / sin 38 = 10.7
     t = math.tan(math.radians(38)); bed = lambda z: 10.9 + z / t
     front = [(-137, 0), (-1.0, 0), (-2.8, 9), (-15, 36), (-137, 36)]; back = [(bed(0), 0), (137, 0), (137, 36), (bed(36), 36)]
-    p = [prism('f', front, -29.2, 29.2, 'wood:oak', .0), prism('b', back, -29.2, 29.2, 'wood:oak', .0)] + [box('c', (8.8, 274, 36), (s * 33.6, 0, 18), 'wood:oak', 1.0) for s in (-1, 1)]
+    p = [prism('f', front, -29.2, 29.2, 'wood:oak', .0), prism('b', back, -29.2, 29.2, 'wood:oak', .0)]
+    for s in (-1, 1):   # one block of wood: the cheeks meet it without a seam, and only the outer edges are broken
+        bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=(8.8, 274, 36), verts=bm.verts); _place(bm, (s * 33.6, 0, 18), (0, 0, 0))
+        bmesh.ops.bevel(bm, geom=[e for e in bm.edges if all(abs(v.co.x) > 37 for v in e.verts)], offset=1.8, segments=2, profile=.6, affect='EDGES'); p.append(finish('c', bm, 'wood:oak', uv='y'))
     return join(name, p)
 
 
