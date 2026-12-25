@@ -18,7 +18,9 @@ After eight slots, one lining, one side of cloth or two pockets the player can l
 
 The bench says each danger once, when it comes up: fingers out of the clamps, the hand behind the saw, the sharp edge, the hot pot, strips held with a block and dust, never a hand behind the chisel.
 
-Drawn larger than life, and the paper says so: the light at the waist, and the light under the square.
+Drawn larger than life, and the paper says so: the light at the waist, and the light under the square. The light in a joint and under the plate is drawn wider than it is too. Read the number, not the width.
+
+On a phone the warnings stand in the tray before the first touch, because the card would cover the work. Plain good news stands only on the slip there.
 
 ## Numbers and their basis
 
@@ -52,6 +54,8 @@ All of them are in `sim/include/kobo/st_waku.h`, each with its label. The ones t
 - A pocket that stops more than 0.9 mm short of the side counts as uncut, because the brace end reaches to 0.9. The floor is kept in steps of 0.5 mm.
 - The slot in the neck block has laws of its own (E): 24.4 deep to a line, pared by 0.1 or 0.28 at a push, a gauge of 19 mm that enters from 19.0 and rattles over 19.4.
 - Cutting the cloth to length, masking tape, the bevel of the linings, marking the pockets and measuring the brace ends are done for the player. The guide says so.
+- Once the side touches the mould the same hand turns the nut only a third as far (E), so that the stop can be felt. It still bruises 0.5 mm and cracks 1.5 mm past contact.
+- Thin glue mends a gap up to 4 mm. A strip that has sprung further off has to come off.
 - The first gap at the waist comes from the seed, 0.8 to 1.6 mm. `Strip::gap()` of the player's own bent side is not read yet.
 
 ## What the old benches should read
