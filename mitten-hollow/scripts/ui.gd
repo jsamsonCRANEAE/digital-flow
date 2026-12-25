@@ -78,8 +78,7 @@ func setup() -> void:
 	_pips = Control.new(); _pips.mouse_filter = Control.MOUSE_FILTER_IGNORE; score_p.add_child(_pips); _pips.top_level = true; _pips.draw.connect(func() -> void: # one square for every round won
 		var a := score_p.get_global_rect(); for t in 2: for i in Fight.FIRST: _pips.draw_rect(Rect2((a.position.x + 40 + i * 18) if t == 0 else (a.end.x - 54 - i * 18), a.end.y + 5, 14, 9), (ROSE if t == 0 else SKY) if G.fight.wins[t] > i else Color(1, 1, 1, 0.4)))
 	big_l = label("", 92, Color.WHITE, 700); big_l.add_theme_color_override("font_outline_color", INK); big_l.add_theme_constant_override("outline_size", 18); big_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _dock(big_l, Control.PRESET_CENTER, Vector2(0, -110)); big_l.modulate.a = 0
-	ban = panel(PAPER, 26, 24); var bv := VBoxContainer.new(); ban.add_child(bv); ban_a = label("", 44, ROSE, 700); ban_b = label("", 21, INK, 500)
-	for l: Label in [ban_a, ban_b]: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; bv.add_child(l)
+	var bn := make_banner(44, 21, 24); ban = bn[0]; ban_a = bn[1]; ban_b = bn[2]
 	_dock(ban, Control.PRESET_CENTER_TOP, Vector2(0, 110)); ban.visible = false
 	menu = Control.new(); menu.set_anchors_preset(Control.PRESET_FULL_RECT); menu.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(menu)
 	fps_l = label("", 17, Color.WHITE, 500); fps_l.add_theme_color_override("font_outline_color", INK); fps_l.add_theme_constant_override("outline_size", 6); fps_l.set_anchors_preset(Control.PRESET_TOP_RIGHT); fps_l.grow_horizontal = Control.GROW_DIRECTION_BEGIN; fps_l.offset_right = -16; fps_l.offset_top = 10; fps_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; root.add_child(fps_l)
@@ -88,6 +87,10 @@ func setup() -> void:
 	night_a = label("", 64, Color("fff3df"), 700); night_b = label("", 24, Color("b9c6ee"), 500)
 	for l: Label in [night_a, night_b]: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; nv.add_child(l)
 
+func make_banner(a: int, b: int, pad: int) -> Array:
+	var p := panel(PAPER, 26, pad); var v := VBoxContainer.new(); p.add_child(v); var o: Array = [p, label("", a, ROSE, 700), label("", b, INK, 500)]
+	for i in 2: (o[i + 1] as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(o[i + 1])
+	return o
 ## A button and what it does, twice if need be: [panel, key, text, second half, key, text].
 func make_prompt() -> Array:
 	var p := panel(PAPER, 20, 9); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); p.add_child(h)
@@ -115,9 +118,23 @@ func redock(c: Control) -> void: # containers only grow on their own; collapse t
 
 # ---------------------------------------------------------------- HUD
 ## What happens in one player's turn is told to that player; anything else to the whole sofa.
-func toast(t: String, d := 2.5) -> void:
-	if _own(): G.split.panes[G.player.seat].toast(t, d)
-	else: toast_l.text = t; _toast = d; redock(toast_p)
+## One thing at a time: see news.gd. `now` is for an answer to what somebody just pressed.
+func toast(t: String, d := 2.5, now := false) -> void: _tell(t, d, now, "")
+var mail := {}      # each player's own messages
+func news(p: Player, to: Node) -> News:
+	if not mail.has(p): mail[p] = News.new(p)
+	return (mail[p] as News).at(to)
+func _tell(t: String, d: float, now: bool, big_: String) -> void:
+	if not (G.split and G.split.on): news(G.players[0], self).post(t, d, now, big_); return
+	if G.acting: news(G.player, G.split.panes[G.player.seat]).post(t, d, now, big_); return
+	if big_ == "": toast_l.text = t
+	else: ban_a.text = big_; ban_b.text = t
+	for q in G.split.panes: news(q.who, q).post(t, d, now, big_)      # each reads it in their own view, and nothing lies across the line between them
+## Can somebody read this right now? And has everybody read everything?
+func telling(t: String) -> bool: return mail.values().any(func(q: News) -> bool: return q.up.get("t", "") == t)
+func quiet() -> bool: return mail.values().all(func(q: News) -> bool: return q.idle())
+func hush() -> void: for q: News in mail.values(): q.clear()
+func fit(t: String, _w: int) -> String: return t
 func _own() -> bool: return G.acting and G.split and G.split.on
 func splat(p: Player) -> void:
 	if G.split.on: G.split.panes[p.seat].splat()
@@ -128,7 +145,7 @@ func hitmark(p: Player) -> void:
 func big(t: String) -> void:
 	big_l.text = t; big_l.modulate.a = 1.0; big_l.pivot_offset = big_l.get_minimum_size() / 2; big_l.scale = Vector2.ONE * 1.5
 	var tw := create_tween(); tw.tween_property(big_l, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); tw.tween_property(big_l, "modulate:a", 0.0, 0.35).set_delay(0.3)
-func banner(a: String, b: String, d := 6.0) -> void: ban_a.text = a; ban_b.text = b; _ban = d; ban.visible = true; ban.modulate.a = 0.0; redock(ban)
+func banner(a: String, b: String, d := 6.0) -> void: _tell(b, d, false, a)
 var cone_p: PanelContainer; var _cone := 0.0; var _cones := -1
 ## The purse shows itself when something goes in or out, and as long as you are where the shops are.
 func purse(_n := 0) -> void: _cone = 3.5
@@ -233,7 +250,7 @@ func place_bubble(k: Node3D, p: Control, b: Dictionary, eye: Camera3D, zoom: Vec
 	if p.visible and cone_p.visible and Rect2(p.position + off, p.size).intersects(Rect2(cone_p.position, cone_p.size).grow(6)): p.position.y = cone_p.position.y + cone_p.size.y + 10.0 - off.y      # not on top of the purse
 	if p.visible and not G.split.on and list_p.visible and list_open and Rect2(p.position, p.size).intersects(Rect2(list_p.position, list_p.size)): p.position.x = list_p.position.x + list_p.size.x + 10.0      # nor behind the list
 
-var _toast_low := true; var fps_l: Label; var _times := PackedFloat32Array(); var _fps_t := 0.0
+var fps_l: Label; var _times := PackedFloat32Array(); var _fps_t := 0.0
 ## F3: frames a second, how long the graphics card works on one, and the slowest frame of the last second.
 func _count(dt: float) -> void:
 	fps_l.visible = G.cfg.fps; if not G.cfg.fps: return
@@ -248,15 +265,16 @@ func _process(dt: float) -> void:
 	hud.visible = playing and not G.main.photo
 	_frost = maxf(0.0, _frost - dt * 0.55); frost_mat.set_shader_parameter("amount", _frost if playing else 0.0); frost_mat.set_shader_parameter("dim", 1.0 if _menu_name not in ["", "title", "wardrobe", "words"] else 0.0)
 	if G.words.showing >= 0 and is_instance_valid(wipe): wipe.queue_redraw()
-	_hit = maxf(0.0, _hit - dt * 3.0); _toast -= dt; toast_p.modulate.a = move_toward(toast_p.modulate.a, 1.0 if _toast > 0 else 0.0, dt * 5.0)
-	_ban -= dt; ban.modulate.a = move_toward(ban.modulate.a, 1.0 if _ban > 0 else 0.0, dt * 4.0); if _ban < -0.5: ban.visible = false
+	_hit = maxf(0.0, _hit - dt * 3.0)
+	if G.split.on: _toast = 0.0; _ban = minf(_ban, 0.0) - dt
+	else: news(G.players[0], self).tick(dt, hud.visible)
+	toast_p.modulate.a = move_toward(toast_p.modulate.a, 1.0 if _toast > 0 else 0.0, dt * 5.0)
+	ban.modulate.a = move_toward(ban.modulate.a, 1.0 if _ban > 0 else 0.0, dt * 4.0); if _ban < -0.5: ban.visible = false
 	if G.player.ammo != _last_ammo: if G.player.ammo > _last_ammo: _ammo_pop = 1.0
 	_last_ammo = G.player.ammo; _ammo_pop = maxf(0.0, _ammo_pop - dt * 4.0)
 	var solo := not G.split.on; dot.queue_redraw(); ammo.queue_redraw(); ammo.visible = solo and G.player.mode == "free"; dot.visible = ammo.visible; if not solo: prompt.visible = false
 	_wave += dt; place_signs(signs, hud, playing and solo and G.fight.state == "off", G.cam, Vector2.ONE, bubbles.values().map(func(q: Dictionary) -> Control: return q.p))
 	hint.visible = solo and G.cfg.get("hints", true); _pin_list(solo); if G.goods: _purse(dt)
-	if solo != _toast_low: _toast_low = solo; redock(toast_p)
-	if not solo: toast_p.position.y = roundf(hud.size.y - 212.0 if G.players.size() == 2 and not G.cfg.stacked else (hud.size.y - toast_p.size.y) / 2.0)      # news for everybody sits where the views meet
 	if G.fight.state != "off": var s := ceili(G.fight.time); s_t.text = ("%d left" % G.fight.waves.left if G.fight.waves else "") if G.fight.kind == "waves" else ("Next!" if G.fight.last else "%d:%02d" % [s / 60, s % 60])
 	for k: Node3D in bubbles.keys():
 		var b: Dictionary = bubbles[k]; b.t -= dt; var p: PanelContainer = b.p

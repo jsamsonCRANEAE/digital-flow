@@ -106,7 +106,7 @@ func sit(dev: int) -> void:
 ## Somebody on the sofa pressed a button in the middle of the game: a view of their own, and off they go.
 func log_in(dev: int) -> void:
 	if who(dev) or not G.main.state in ["play", "pause"]: return
-	if G.players.size() >= MOST and lost() == null: G.ui.toast("Four of you is a full sofa. Whoever switches off their controller makes room.", 4.0); return
+	if G.players.size() >= MOST and lost() == null: G.ui.toast("Four of you is a full sofa. Whoever switches off their controller makes room.", 4.0, true); return
 	sit(dev); var p := who(dev); if p: G.ui.big(p.kname + "!")
 	if G.ui._menu_name == "pause": G.ui.show_pause("%s is here!" % p.kname if p else "")
 	elif G.ui._menu_name == "things": Shelf.things(G.ui._back)
@@ -126,7 +126,7 @@ func leave(p: Player) -> void:
 	G.uni.lose(p)
 	if p.mode == "roll": G.builds.set_down(p)
 	if G.friends.talker == p: G.friends.stop()
-	G.fight.without(p); G.balls.forget(p); G.goods.lose(p); G.players.erase(p); G.kids.erase(p)
+	G.fight.without(p); G.balls.forget(p); G.goods.lose(p); G.ui.mail.erase(p); G.players.erase(p); G.kids.erase(p)
 	for n: Npc in G.main.npcs:
 		if n.foe == p: n.foe = null
 		if n.prey == p: n.prey = null; n.rascal = 0.0

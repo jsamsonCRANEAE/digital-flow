@@ -1,6 +1,6 @@
 extends RefCounted
 ## The first hour of somebody who has read nothing: what is told, when, for how long, and what is never told at all.
-## groups: firsthour_guide firsthour_fit firsthour_untold firsthour_menus
+## groups: firsthour_guide firsthour_fit firsthour_untold firsthour_menus firsthour_news,firsthour_newsfight firsthour_newsviews
 var T: Node
 
 var log_: Array = []      # [second, what kind of text, the text, how long it stayed, cut short by the next one?]
@@ -185,3 +185,40 @@ func _pages(tag: String) -> void:
 	for q: Array in pages(): if q[0] in ["title", "controls", "settings", "friends", "shop bakery"]: (q[1] as Callable).call(); await T.frames(8); await _keep(tag + "_" + (q[0] as String).replace(" ", "_"))
 	G.main.using_pad = false
 func s_firsthour_menus() -> void: var s: Vector2i = T.get_window().size; await _pages("%dx%d" % [s.x, s.y])
+
+# ---------------------------------------------------------------- one thing at a time
+const A := "It looked at you and blinked, very slowly. From a cat, that is a kind word."; const B := "Three little dots: Bram has something to tell you. Go up close."; const C_ := "Not enough room here"
+func t_firsthour_news() -> void: # what is said can be read, in turn, whatever happens in between
+	T.fresh(); T.at(8, 42, 0); G.main._guide = 0; G.ui.hush(); G.goods.been = true; G.cat.met = true; G.friends._hint = true; await sim(0.2); log_ = []; _open = {}; _clock = 0.0
+	G.ui.toast(A, 5.5); await sim(0.5); G.ui.toast(B, 6.0); G.ui.toast(A, 5.5); await sim(0.1); T.ok(G.ui.toast_l.text == A and G.ui._toast > 0.0, "the second one waits for the first"); await sim(20.0); close_log()
+	T.ok(shown(A) >= News.need(A) - 0.1 and shown(B) >= News.need(B) - 0.1 and log_.filter(func(q: Array) -> bool: return q[2] == A).size() == 1, "both can be read to the end, and nothing is said twice (%.1f and %.1f s)" % [shown(A), shown(B)])
+	# an answer to a button comes at once, and what it pushed aside comes back
+	log_ = []; _open = {}; G.ui.toast(A, 5.5); await sim(1.0); G.ui.toast(C_, 1.4, true); T.ok(G.ui.toast_l.text == C_, "an answer comes at once"); await sim(16.0); close_log(); T.ok(shown(A) >= News.need(A) - 0.1 and shown(C_) > 1.3, "and the line it interrupted comes back (%.1f s in all)" % shown(A))
+	# a page, and everything hidden for a photo
+	log_ = []; _open = {}; G.ui.toast(A, 5.5); await sim(1.0); var left := G.ui._toast; G.main.pause(); await T.frames(600); G.main.resume(); T.ok(absf(G.ui._toast - left) < 0.1, "ten seconds in the pause menu cost it nothing (%.1f, %.1f)" % [left, G.ui._toast]); G.main.photo = true; await T.sim(8.0); G.main.photo = false; T.ok(absf(G.ui._toast - left) < 0.1, "nor does a photo"); await sim(12.0)
+	# a big one goes first, and only one of them is up
+	log_ = []; _open = {}; _most = 0; G.ui.toast(B, 6.0); await sim(1.0); G.ui.banner("Lantern Lane", "Twelve little shops, and somebody at the far end.", 6.0); await sim(1.0); T.ok(G.ui._ban > 0.0 and G.ui._toast <= 0.0, "a banner goes first"); await sim(18.0); close_log(); T.ok(shown(B) >= News.need(B) - 0.1 and shown("Twelve little") > 5.5, "and both were there long enough"); T.ok(G.ui.quiet(), "then it is quiet")
+	# one that says the same for as long as it is true
+	for i in 120: G.ui.toast("The fight is back the other way!", 0.5); await sim(1.0 / 60.0)
+	await sim(1.0); T.ok(G.ui._toast <= 0.0, "a warning ends with its reason"); G.ui.hush()
+func shown(t: String) -> float:
+	var n := 0.0; for q: Array in log_: if t in q[2]: n += q[3]
+	return n
+
+func t_firsthour_newsfight() -> void: # in a fight the newest wins, but nobody gets a flicker
+	T.fresh(); G.cfg.game = 0; G.ui.hush(); G.fight.begin(); await T.sim(4.2); G.ui.hush(); var p := G.player; G.fight.tell(p, "Caught!  Throw it back: it counts double", 1.8); await T.sim(0.1); G.ui.toast("Done!  Catch a snowball in a fight", 3.0); T.ok("Caught!" in G.ui.toast_l.text, "a line in a fight is there for more than a blink"); await T.sim(1.6); T.ok("Done!" in G.ui.toast_l.text, "then the next one (%s)" % G.ui.toast_l.text)
+	await T.sim(1.3); G.fight.tell(p, "Blizzard!  Throw, throw, throw!", 2.0); T.ok("Blizzard!" in G.ui.toast_l.text, "and the newest does not wait"); await T.sim(0.2); T.ok(G.ui.mail[p].row.is_empty(), "old ones do not come back"); G.fight.leave(); G.ui.hush()
+
+func t_firsthour_newsviews() -> void: # on a split screen everybody reads in their own view
+	for n: int in [2, 3, 4]:
+		T.fresh(); await T.crew(n); T.spread(0, 30); G.ui.hush(); await T.sim(0.4); G.home(); G.ui.toast("Something is coming down in the middle!", 3.0); G.ui.banner("Lantern Lane", "Twelve little shops, and somebody at the far end.", 6.0); await T.sim(0.6)
+		var bad := []; for q: Pane in G.split.panes:
+			var r := q.get_global_rect(); for c: Control in [q.ban, q.toast_p]: if c.is_visible_in_tree() and c.modulate.a > 0.0 and not r.encloses(c.get_global_rect()): bad.append("%s: %s in %s" % [q.who.kname, c.get_global_rect(), r])
+			if not (q.ban.visible and q.ban.modulate.a > 0.5): bad.append("%s sees nothing" % q.who.kname)
+			if q.ban.get_global_rect().intersects(q.tag.get_global_rect()): bad.append("over %s" % q.who.kname)
+		T.ok(bad.is_empty() and G.ui.toast_p.modulate.a < 0.01 and (not G.ui.ban.visible or G.ui.ban.modulate.a < 0.05), "%d of you: news for all in every view, and nothing across the line between them %s" % [n, bad])
+		G.ui.hush(); G.turn(G.players[1], func() -> void: G.ui.banner("A friend for life", "It would like to come home with you.", 5.0)); await T.sim(0.5); T.ok(G.split.panes[1].ban.modulate.a > 0.5 and G.split.panes[0].ban.modulate.a < 0.5, "and what is about one of you is in one view")
+	# somebody leaves in the middle of a sentence, and another comes back to the whole screen
+	T.tidy(); T.fresh(); await T.crew(2); await T.sim(0.3); G.ui.hush(); G.turn(G.players[0], func() -> void: G.ui.toast(A, 5.5)); await T.sim(1.0); G.party.leave(G.players[1]); await T.sim(0.4); T.ok(A == G.ui.toast_l.text and G.ui._toast > 2.0, "the words move along when the screen is whole again (%.1f)" % G.ui._toast); T.tidy(); G.ui.hush()
+func s_firsthour_views() -> void:
+	T.fresh(); await T.crew(2); T.spread(0, 30); G.ui.hush(); await T.wait(0.6); G.home(); G.ui.banner("Lantern Lane", "Twelve little shops, and somebody at the far end.", 6.0); await T.wait(1.0)

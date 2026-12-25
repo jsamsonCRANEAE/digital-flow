@@ -155,13 +155,13 @@ func ring_bell() -> void:
 func to_title() -> void:
 	if state != "boot": G.fight.leave(); save_game()
 	for p in G.players: _drop(p)
-	G.party.host_first(); state = "title"; get_tree().paused = false; _pointer(); G.ui.show_title()
+	G.ui.hush(); G.party.host_first(); state = "title"; get_tree().paused = false; _pointer(); G.ui.show_title()
 func _drop(p: Player) -> void:
 	if p.mode == "sled": p.sled.dismount()
 	if p.mode == "ride": G.uni.dismount()
 	if p.mode == "roll": G.builds.set_down(p)
 func start_play() -> void:
-	state = "play"; G.ui.close(); _grab(); _ward_on = false
+	state = "play"; G.ui.close(); G.ui.hush(); _grab(); _ward_on = false; photo = false
 	if G.days.n > 1: G.ui.toast(G.days.title(), 4.0)
 	if not G.cfg.has("met"): G.cfg.met = true; _guide = 1; save_cfg()
 	_t = 0.0
@@ -172,8 +172,8 @@ func sleep(stop := false) -> void:
 	G.days.turn(); _morning(); save_game(); G.ui.night_text(G.days.n, G.days.sky().name); await get_tree().create_timer(2.4).timeout
 	if stop: quit(); return
 	await G.ui.dim(0.0, 1.4); state = "play"; _grab(); _t = 0.0
-	var waiting := "  The flag on your mailbox is up." if G.days.gift not in ["lanterns", "stars"] else ""
-	G.ui.banner("Good morning", "%s.%s%s" % [G.days.sky().name, waiting, "\nAny three things on the list make a good day." if G.days.n <= 3 else ""], 6.5)
+	var waiting := "\nThe flag on your mailbox is up." if G.days.gift not in ["lanterns", "stars"] else ""
+	G.ui.hush(); G.ui.banner("Good morning", "%s.%s" % [G.days.sky().name, waiting], 5.0)
 func _morning() -> void:
 	var p := G.player; var w := G.world
 	for q in G.players: _drop(q)
@@ -252,8 +252,8 @@ func _process(dt: float) -> void:
 		if not m.visible: continue
 		m.rotation.y = _t * 1.4 + i; m.position.y = G.world.ground(m.position.x, m.position.z) + 0.5 + sin(_t * 2.0 + i) * 0.08
 		if randf() < dt * 2.2 and G.far(m.position) < 30.0: G.fx.emit(Fx.SPARK, m.position + Fx.rnd(0.3), Vector3(0, 0.4, 0), 1.1, 0.12, 0.0, 0.5, 0.0, Color(1, 0.9, 0.6))
-		if G.players.any(func(p: Player) -> bool: return m.position.distance_to(p.position + Vector3.UP * 0.5) < 1.1):
-			m.visible = false; done.mitt_mask = int(done.get("mitt_mask", 0)) | (1 << i); G.fx.sparkle(m.position, 20); G.sfx.ui("pickup"); G.ui.toast("A lost mitten!  %d of 8" % (count("mittens") + 1), 2.4); task("mittens")
+		for p in G.players: if m.visible and m.position.distance_to(p.position + Vector3.UP * 0.5) < 1.1:
+			m.visible = false; done.mitt_mask = int(done.get("mitt_mask", 0)) | (1 << i); G.fx.sparkle(m.position, 20); G.sfx.ui("pickup"); G.turn(p, func() -> void: G.ui.toast("A lost mitten!  %d of 8" % (count("mittens") + 1), 2.4)); task("mittens")
 
 func _title_cam(dt: float) -> void:
 	_title_t += dt; _ward = G.damp(_ward, 1.0 if _ward_on else 0.0, 3.5, dt)

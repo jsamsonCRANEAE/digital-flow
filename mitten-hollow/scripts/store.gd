@@ -36,9 +36,9 @@ func _process(dt: float) -> void:
 	var here: bool = _say != "" and G.main.state == "title" and G.ui._menu_name == "title"; if here != (_sign != null): _board(here)
 	if _say != "": # it only counts as said while it can be seen
 		if here: _say_t -= dt
-		elif G.ui.toast_p.is_visible_in_tree():
-			if G.ui.toast_l.text == _say and G.ui._toast > 0.0: _say_t -= dt
-			elif G.ui._toast <= 0.0: G.ui.toast(_say, _say_t + 0.5)      # also after another message was quicker
+		elif G.main.state == "play" and not G.main.photo:
+			if G.ui.telling(_say): _say_t -= dt
+			else: G.ui.toast(_say, _say_t + 0.5)      # it waits its turn, and is not asked twice
 		if _say_t <= 0.0: _say = ""
 	var now := Time.get_ticks_msec() / 1000.0; _t += maxf(dt, now - _clock); _clock = now; if _t < EVERY: return      # by the clock on the wall: on a slow PC the game's own time crawls
 	_t = 0.0; if G.main.state in ["play", "pause"]: G.main.save_game()

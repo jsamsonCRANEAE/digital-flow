@@ -148,7 +148,7 @@ func _process(dt: float) -> void:
 		var q: Dictionary = wild[i]; for p in G.players: if G.flat(p.position - q.p).length() < 0.75 and p.position.y < q.p.y + 1.2: q.node.queue_free(); wild.remove_at(i); earn(1, q.p); break
 	for p in G.players: _trail(p, dt)
 	_decor(dt); if not been and G.fight.state == "off": _hint -= dt; if _hint < 0.0: _hint = 400.0; G.ui.toast("There are lights behind the pines. Follow the lamps past the yellow sign.", 6.0)
-	if not been and G.players.any(func(p: Player) -> bool: return Lane.inside(p.position)): been = true; G.ui.banner("Lantern Lane", "Twelve little shops, and somebody at the far end.", 6.0); G.sfx.ui("win", -8.0); G.main.save_game()
+	for p in G.players: if not been and Lane.inside(p.position): been = true; G.turn(p, func() -> void: G.ui.banner("Lantern Lane", "Twelve little shops, and somebody at the far end.", 6.0)); G.sfx.ui("win", -8.0); G.main.save_game()
 
 func fizz(p: Vector3) -> void: for i in 16: G.fx.emit(Fx.SPARK, p + Vector3.UP * 0.1, Vector3.UP * randf_range(1.0, 3.2) + Fx.rnd(1.4), randf_range(0.4, 0.9), 0.10, 5.0, 0.4, 0.0, Color(BOW.pick_random() as String).lightened(0.2))
 

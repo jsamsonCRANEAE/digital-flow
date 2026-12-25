@@ -59,9 +59,9 @@ func _wall(x: float, z: float, yaw: float, half: float, fort: bool) -> Wall:
 
 func place_wall(k: Kid) -> void:
 	var yaw := (k as Player).cam_yaw if k is Player else k.yaw
-	if k.ammo < 3: G.ui.toast("Pack 3 snowballs to build a wall", 1.6); return
+	if k.ammo < 3: G.ui.toast("Pack 3 snowballs to build a wall", 1.6, true); return
 	var p := k.position + G.fwd(yaw) * 1.15
-	if G.world.on_ice(p.x, p.z) or not G.world.touch(p + Vector3.UP * 0.4, 0.45).is_empty(): G.ui.toast("Not enough room here", 1.4); return
+	if G.world.on_ice(p.x, p.z) or not G.world.touch(p + Vector3.UP * 0.4, 0.45).is_empty(): G.ui.toast("Not enough room here", 1.4, true); return
 	var mine := walls.filter(func(w: Wall) -> bool: return not w.fort and w.alive)
 	if mine.size() >= 14: mine[0].hp = 1; mine[0].hurt()
 	k.ammo -= 3
@@ -73,7 +73,7 @@ func _new_ball(r: float) -> Node3D:
 	var n := MeshInstance3D.new(); n.mesh = _ball_mesh; n.layers = 3; n.scale = Vector3.ONE * r / 1.03; var h := Node3D.new(); h.add_child(n); return h
 
 func start_roll(k: Player) -> void:
-	if G.world.on_ice(k.position.x, k.position.z): G.ui.toast("You need deeper snow to roll one", 1.5); return
+	if G.world.on_ice(k.position.x, k.position.z): G.ui.toast("You need deeper snow to roll one", 1.5, true); return
 	var n := _new_ball(0.17); n.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; add_child(n)
 	k.mode = "roll"; k.roll = {"node": n, "r": 0.17, "s": 0.0}
 	G.sfx.play("scoop", k.position); _place_roll(k, 0.0); n.reset_physics_interpolation()
@@ -102,7 +102,7 @@ func set_down(k: Player) -> void:
 	if o.is_empty(): return
 	var n: Node3D = o.node; var p := n.position; n.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_INHERIT
 	if o.r >= 0.6: G.main.task("bigball")
-	if o.r < 0.24: G.fx.burst(p, Vector3.UP, 1.0); n.queue_free(); G.ui.toast("Roll it a bit further so it grows", 1.8); return
+	if o.r < 0.24: G.fx.burst(p, Vector3.UP, 1.0); n.queue_free(); G.ui.toast("Roll it a bit further so it grows", 1.8, true); return
 	var q := pile_near(p)
 	if q == null:
 		q = Pile.new(); q.position = G.world.at(p.x, p.z); add_child(q); piles.append(q)
