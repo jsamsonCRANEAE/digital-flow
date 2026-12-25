@@ -12,7 +12,9 @@ For whoever puts the stations together. Not shown to the player.
 | `rosette_inlay` 嵌 Inlay | Rehearse, brush, strips, ring, paper, press the block and hold it, set four bowed bars, wait for the night. A ring that jams can be pulled out wet, or hit |
 | `rosette_flush` 均 Flush | Plane, scraper, hard block or soft pad, round the ring or across it. Wait for the third day. Close your eyes and feel for the step |
 
-Every tool can also be worked with the red button alone, so a player who only presses Y on a controller gets a sound rosette.
+Every tool can also be worked with the red button alone, so a player who only presses Y on a controller gets a sound rosette. At the chisel that button makes a short stroke each way at the top, the way that digs first and the way that combs last, and then goes on like that. After a jam it does not lead back into the same jam: it goes to the ring first, until the ring has the play that the player's own pace needs.
+
+**With each kind of hand.** Mouse and one finger draw on the work itself. With a controller the arm, the chisel and the brush follow the stick at a fixed radius (`keep` in `grip`; without it the tilted view turns the circle into an ellipse, and the chisel leaves the channel). The two walls of the channel are chosen with a button there.
 
 ## Numbers
 
@@ -49,6 +51,9 @@ The specification's table, all 29 cases, is in `sim/tests/test_rosette.cpp`. S: 
 - **The clock of the glue-up** counts the seconds of each act, as specified, and also real seconds between acts, but at most 40 at a time. Nobody loses a ring to a telephone.
 - **Nicks in the ring's edge** count toward the glue line. Shaving the ring to fit takes nicks off with it, half of the shaving on each edge.
 - **A wall can be cut wider** once, by exactly one strip. The specification names this rescue; here it can be done.
+- **What stands highest after the glue-up** is the strips, or the ring if it was left thicker than the strips are tall (2.38 mm). The specification has one figure for both.
+- **Play under 0.15 mm** counts as "shave once more" for the red button. The specification calls 0.10 to 0.15 neither right nor wrong. It is enough only for a rehearsed hand that never pauses (C: 0.124 mm lasts 95 s, 0.147 mm lasts 145 s).
+- **Undo inside the glue-up** works, and the bench says once that a real shop has none.
 - **Fibre slope** comes from the cutting bench only if the player split their own bolt. Otherwise it is 0.010, and which way it runs is different from guitar to guitar, so it has to be found out.
 
 ## What the old benches should read
@@ -82,10 +87,16 @@ The specification's table, all 29 cases, is in `sim/tests/test_rosette.cpp`. S: 
 
 ## Not done, not known
 
+- While a rosette is half made, the slip still says "The shop did this for you", because the shell asks only whether `results()` is there. A third sentence for work that is under way would be kinder. The same holds for every station.
 - The guide has no flipbook pictures yet (`books` is empty for all five steps).
 - Two source addresses came as http and are now written as https, because the checker asks for it. Nobody has opened them that way: WoodyBlues, and Luthiers Forum 46821.
+- The glue-up runs on seconds of the shop's clock, about 95 for a rehearsed player. Nobody has timed a person doing it by hand.
 - No working luthier has seen this. The three claims that rest on search extracts, and that a person should check first: the 1.5 mm depth, cutting in quarters, and scoring a little below the floor.
 - How hard makers press a rosette, how fast a strip swells in wet glue, how far a scraper gives: no measurements found.
 - Whether walnut bleeds under shellac. Shell is not offered, because its hardness is not known on the same scale.
 - A low lamp that shows the ditch beside the ring is not drawn. The loupe on the slip and the closed eyes do that job.
 - Kanji used: 輪 円 渫 環 嵌 均 口. The Windows program should check that its fonts have 渫 and 嵌.
+
+## How it was tried
+
+`sim/tests/test_rosette.cpp`: the 29 cases of the specification and more, among them a save cut off at every seventeenth number. `scratchpad/team/bin/play_rosette.js` plays each tool to a good result and to one failure, with undo, save and reload: by mouse at 1280 x 800, by one finger at 390 x 844, and by a simulated controller. No real phone and no real controller has been used.
