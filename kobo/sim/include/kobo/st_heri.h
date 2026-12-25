@@ -57,7 +57,7 @@ public:
         const double after = o <= .3 && b <= .3 ? std::max(0., o - b) : b > o ? -.3 * (b - std::max(o, 0.)) + std::min(o, 0.) : o - b, left = std::max(0., after); double s = 0, r = 0;   // E: a flat back that lies on the side guides itself. A chip thicker than the lip lifts it off, and it digs in
         if (a > 60) s = std::max(s, 1.0 * b - left);                         // E: end grain breaks away at the last fibres
         if (up) { s = std::max(s, C * b * slant(a) - left); r = left > .05 ? C * b * slant(a) / left : o > .05 ? std::min(3., C * b * slant(a) / .3) : 0; }
-        if (o <= 0 && b <= .3) return {o, 0, 0}; return {after, std::max(0., s), r}; }
+        if (o <= .02) return {o, 0, 0}; return {after, std::max(0., s), r}; }   // E: where the plate is flush already there is nothing to lift the chisel, and it rides on the side
     double cover(int f) const { return f ? 2.0 : STEP_OUT; }                  // C: what ledge and purfling step will cut away later
     double splitSeen(int f, int i) const { const double v = std::max(0., split[f][i] - cover(f)); return glued_[f] > 0 ? v * .3 : v; }
     bool lipDone(int f) const { for (double v : over[f]) if (v > .3) return false; return true; }
@@ -94,7 +94,7 @@ public:
     static double knifeStep(double F, double J) { return .030 * F * hard(J); }                  // E: mm for one pull at F newtons
     static double wanderStep(double F, double a) { return .04 * (F / 10) * (F / 10) * slant(a); }   // E: only the first pull can be led away by the grain
     static constexpr double RUNOUT = 10;                                   // E, degrees. On the side the line runs along the grain, so what leads the blade away is only the wood's own runout. The specification used the plate's angle here
-    void knife(int f, int line, int i, double F, int n) { if (line == 0 && f) return; double& k = line ? kSide[f][i] : kTop[i]; for (int q = 0; q < n; ++q) { if (k < .15) wander[f][i] += wanderStep(F, line ? RUNOUT : alpha(i)); k += knifeStep(F, line ? jSide : jTop); if (k > (line ? 3.0 : 2.4)) k = line ? 3.0 : 2.4; } }
+    void knife(int f, int line, int i, double F, int n) { if (line == 0 && f) return; double& k = line ? kSide[f][i] : kTop[i]; for (int q = 0; q < n; ++q) { if (k < .15) wander[f][i] += wanderStep(F, line ? RUNOUT : alpha(i)); k += knifeStep(F, line ? jSide : jTop); k = std::min(k, line ? 2.4 : 1.5); } }   // E: how far the blade stands out of the gauge. It can go no deeper
     double target(int f, int i) const { return dSet - std::fabs(over[f][i]); }                   // C: the fence rides on what is left of the lip, or bridges a dent
     struct Chip { double cut, tear; bool met; };
     // b of 0.2 or less is a paring cut: it stops at the line by itself (E). A thicker chip breaks past it
@@ -173,13 +173,14 @@ public:
 
     // ---------- one stroke along the rim ----------
     // kind: 0 trim, 1 knife on the plate, 2 knife on the side, 3 pare the step, 4 pare the ledge, 5 scrape the plate side, 6 scrape the side
-    struct Stroke { int kind = -1, f = 0, i = 0, n = 1; double a = 0, b = 0; bool first = true; } sk;
+    static constexpr int GRACE = 2;                                         // E: a split runs in the waste for two stations, 12 mm, before it turns into the guitar. That is the time to let go
+    struct Stroke { int kind = -1, f = 0, i = 0, n = 1; double a = 0, b = 0; bool first = true; int warned = 0; } sk;
     struct Report { double cut = 0, risk = 0, ahead = 0, split = 0, tear = 0, dent = 0; int steps = 0, dir = 0; bool up = false, met = false, glide = false; };
-    void begin(int kind, int f, int i, double a, double b, int n) { sk = {kind, std::clamp(f, 0, 1), std::clamp(i, 0, H - 1), std::clamp(n, 1, 30), a, b, true}; }
+    void begin(int kind, int f, int i, double a, double b, int n) { sk = {kind, std::clamp(f, 0, 1), std::clamp(i, 0, H - 1), std::clamp(n, 1, 30), a, b, true, 0}; }
     Report to(int i) { Report r; i = std::clamp(i, 0, H - 1); if (sk.kind < 0 || i == sk.i) return r; r.dir = i > sk.i ? 1 : -1; if (sk.first) { sk.first = false; one(sk.i, r); } while (sk.i != i) { sk.i += r.dir; one(sk.i, r); } r.cut /= std::max(1, r.steps); r.up = uphill(i, r.dir);
         if (sk.kind == 0) { const int q = std::clamp(i + 2 * r.dir, 0, H - 1); r.ahead = bite(over[sk.f][q], sk.a, uphill(q, r.dir), alpha(q), splitC(J(sk.f))).risk; } return r; }
     void one(int i, Report& r) { const int f = sk.f; ++r.steps;
-        if (sk.kind == 0) { const double o = over[f][i]; const Bite q = bite(o, sk.a, uphill(i, r.dir), alpha(i), splitC(J(f))); over[f][i] = q.after; r.cut += o - q.after; if (q.split > split[f][i]) { split[f][i] = q.split; r.split = std::max(r.split, q.split); if (q.split > cover(f)) glued_[f] = 0; } r.risk = std::max(r.risk, q.risk); if (q.after < -.02 && q.after < o) r.dent = std::max(r.dent, -q.after); if (o - q.after < .005) r.glide = true; shopMin += .04; }   // E minutes, both halves
+        if (sk.kind == 0) { const double o = over[f][i]; const Bite q = bite(o, sk.a, uphill(i, r.dir), alpha(i), splitC(J(f))); over[f][i] = q.after; r.cut += o - q.after; sk.warned = q.risk > 1 ? sk.warned + 1 : 0; if (q.split > split[f][i] && (q.risk <= 1 || sk.warned > GRACE)) { split[f][i] = q.split; r.split = std::max(r.split, q.split); if (q.split > cover(f)) glued_[f] = 0; } r.risk = std::max(r.risk, q.risk); if (q.after < -.02 && q.after < o) r.dent = std::max(r.dent, -q.after); if (o - q.after < .005) r.glide = true; shopMin += .04; }   // E minutes, both halves
         if (sk.kind == 1 || sk.kind == 2) { double& k = sk.kind == 1 ? kTop[i] : kSide[f][i]; const double o = k; knife(f, sk.kind - 1, i, sk.a, sk.n); r.cut += k - o; shopMin += .004 * sk.n; }
         if (sk.kind == 3 || sk.kind == 4) { const Chip c = sk.kind == 3 ? pareShelf(i, r.dir, sk.a) : pareSide(f, i, sk.a); r.cut += c.cut; r.tear = std::max(r.tear, c.tear); r.met |= c.met; if (c.cut < .005) r.glide = true; shopMin += .04; }
         if (sk.kind >= 5) { const int s = sk.kind - 5; const double p = s ? pSide[f][i] : pTop[f][i], l = s ? lossSide[f][i] : lossTop[f][i]; scrape(f, s, i, r.dir, sk.a, sk.b, sk.n); r.cut += p - (s ? pSide[f][i] : pTop[f][i]); r.tear = std::max(r.tear, (s ? lossSide[f][i] : lossTop[f][i]) - l); if (p < .005) r.glide = true; shopMin += .006 * sk.n; } }
@@ -194,7 +195,7 @@ public:
         if (job == 1) { kerf[0][0] = .06; kerf[1][0] = .02; kerf[0][1] = .05; kerf[1][1] = .01; sawn[0] = sawn[1] = SIDE + .1; floor_.assign(CELLS, .02); chipOff = 0; wedge[0] = slot(0) - .05; wedge[1] = slot(1) - .02; in = true; graftH = -1; glueWedge(); wait(24); proud = 0; sunk = sinkAfter(graftH); shopMin += 48; }
         if (job == 2) { measured = true; dSet = std::round((tb - .07) * 100) / 100; for (int i = 0; i < H; ++i) { if (!f) { kTop[i] = shelf[i] = STEP + wob(i, 2, .02); } kSide[f][i] = 2.1; d[f][i] = std::max(1.5, dSet - std::fabs(over[f][i]) + wob(i, 3, .02)); chip[f][i] = 0; wander[f][i] = .02; tearTop[f][i] = tearSide[f][i] = 0; } shopMin += f ? 60 : 90; }
         if (job == 3) { for (int i = 0; i < H; ++i) err[i] = wob(i, 4, .9); bent = 2; stretch = .2; scorch = .5; band.reset(); shopMin += 58; hours += 12; settle(0); settle(1); }
-        if (job == 4) { if (bent != 2) return; tie[f].clear(); lines[f].clear(); clock[f] = 1.5; for (int i = 3; i < H; i += 5) tape(f, i, 1); close(f); shopMin += 14; }
+        if (job == 4) { if (bent != 2) return; tie[f].clear(); lines[f].clear(); clock[f] = 1.5; for (int i = 0; i < H; i += 5) tape(f, i, 1); close(f); shopMin += 14; }
         if (job == 5) { for (int i = 0; i < H; ++i) { pTop[f][i] = 0; pSide[f][i] = std::min(0., pSide[f][i]); lossTop[f][i] = .02 + std::fabs(wob(i, 5, .015)); lossSide[f][i] = .01; ripple[f][i] = 0; } if (boundH[f] < 24) wait(24 - boundH[f]); sinkB[f] = sinkAfter(boundH[f]); shopMin += 30; } }
 
     // ---------- what the other benches may know ----------
@@ -259,7 +260,7 @@ public:
         q4(o, dSet); q4(o, tb); o.n(measured); rail(o, kTop, H, 0); rail(o, shelf, H, 0); for (int f = 0; f < 2; ++f) { for (auto* a : {&kSide[f], &wander[f], &d[f], &tearTop[f], &tearSide[f]}) rail(o, *a, H, 0); rail(o, chip[f], H, .3); q4(o, glueT[f]); } o.n(veneers);
         o.n(bent); o.n(packs); q4(o, stretch); q4(o, scorch); q4(o, ironC); o.n(strap); o.n(damp); rail(o, err, H, 0, -90, 90);
         for (int f = 0; f < 2; ++f) { ties(o, tie[f]); ties(o, plan[f]); q4(o, clock[f]); q4(o, boundH[f]); q4(o, filled[f]); rail(o, gap[f], H, 0); rail(o, bond[f], H, 1); int n = (int)lines[f].size(); o.n(n); if (!o.save) lines[f].assign(size_t(std::clamp(n, 0, 80)), 0); for (auto& x : lines[f]) { o.d(x); if (!o.save) x = std::clamp(x, 0., 239239.); } }
-        for (int f = 0; f < 2; ++f) { for (auto* a : {&pTop[f], &pSide[f], &lossTop[f], &lossSide[f], &ripple[f], &streak[f]}) rail(o, *a, H, 0); q4(o, sinkB[f]); }
+        for (int f = 0; f < 2; ++f) { for (auto* a : {&pTop[f], &pSide[f], &lossTop[f], &lossSide[f], &ripple[f], &streak[f]}) rail(o, *a, H, 0, -99); q4(o, sinkB[f]); }
         int on = band && bent == 1 ? 1 : 0; o.n(on); if (!o.save) { band.reset(); if (on) band = fresh(); }     // the strips on the iron, only while they are there
         if (on) { auto& s = *band; q4(o, s.clock); for (auto& c : s.st) { q4(o, c.k); micro(o, c.e0); q4(o, c.damage); micro(o, c.peak[0]); micro(o, c.peak[1]); q4(o, c.scorchIn); q4(o, c.scorchOut); for (auto& z : c.c) { tenth(o, z.T); tenth(o, z.M); micro(o, z.ep); } if (!o.save) { for (auto& z : c.c) { if (z.T < 5 || z.T > 400) z.T = 21; if (z.M < .3 || z.M > 40) z.M = 8.5; } c.k = std::clamp(c.k, -45., 45.); } } }
         if (!o.save) mendState();
