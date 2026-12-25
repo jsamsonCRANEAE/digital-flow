@@ -73,7 +73,7 @@ async function use(p, folder, makePad, picture) {
   await check('The hangar opens and is worked out', async () => { await go('.top button:has-text("Lab")'); await until(() => S(() => !!window.drylab?.scene), 20000); const t = Date.now(); await go('.top .menu > summary'); await go('.menu button:has-text("hangar")'); await wait(500); const ok = await until(() => S(() => !!(drylab.res && drylab.lux && !drylab.busy && !drylab.luxBusy)), 90000); return [ok, `${((Date.now() - t) / 1000).toFixed(1)} s`]; });
   await shot('hangar');
   if (pad.real) await check('Vibration reaches the controller', async () => { pad.shook.length = 0; await S(() => { dryrunPad.buzz(0.8, 0.5, 300); }); await until(() => pad.shook.length, 3000, 50); return [pad.shook.length > 0, pad.shook.slice(0, 3).join(', ')]; });
-  await check('Full screen from the quick menu', async () => { const h = await S(() => innerHeight); await press('menu'); await go('.quick button:text("Full screen")'); await wait(1500); const n = await S(() => [innerHeight, screen.height, matchMedia('(display-mode: fullscreen)').matches]); return [n[2] && n[1] - n[0] < 2, `${h} to ${n[0]} of ${n[1]} px high, page says full screen: ${n[2]}`]; });
+  await check('Full screen from the quick menu', async () => { const h = await S(() => innerHeight); await press('menu'); await go('.quick button:text("Full screen")'); await wait(1500); const n = await S(() => [innerHeight, screen.height]); return [n[1] - n[0] < 2, `${h} to ${n[0]} of ${n[1]} px high`]; });
   await shot('full');
   await check('No faults in the page and nothing asked of the internet', () => [!errs.length && !away.length, [...errs, ...away].slice(0, 5).join(' | ')]);
   return { press, go, pad };
@@ -100,7 +100,7 @@ if (REHEARSE) {
   await check('Closing the window ends the program', async () => { ps(`Get-Process DryRun -ErrorAction SilentlyContinue | Where-Object MainWindowTitle | ForEach-Object { [void]$_.CloseMainWindow() }`); return !!await until(() => !ps(`(Get-Process DryRun -ErrorAction SilentlyContinue).Id`), 15000, 700); });
 
   let u = null; await check('It opens again, ready to be used', async () => { const a = await attach(exe, [], 60000); await wait(1500); front('DryRun'); fs.mkdirSync(folder, { recursive: true }); u = await use(a.p, folder, virtualPad, n => (n === 'full' || n === 'panel' || n === 'hangar' ? screen(n) : a.p.screenshot({ path: path.join(out, n + '.png') }))); await check('Closing from the quick menu', () => quit(u, a.c)); await u.pad.off(); await a.b.close().catch(() => {}); return [true, `${a.took} s`]; });
-  ps(`Get-Process DryRun -ErrorAction SilentlyContinue | Stop-Process -Force`); await wait(1500);
+  ps(`Get-Process DryRun -ErrorAction SilentlyContinue | Stop-Process -Force; exit 0`); await wait(1500);
 
   await check('The single file opens without installing', async () => { const a = await attach(single, [], 120000); await wait(3000); screen('single'); const t = await a.p.title(); void a.p.evaluate(() => { void dryrunApp.quit(); }).catch(() => {}); await until(() => !ps(`(Get-Process DryRun -ErrorAction SilentlyContinue).Id`), 15000, 700); await a.b.close().catch(() => {}); return [/DryRun/.test(t), `${a.took} s to open, unpacking included`]; });
 

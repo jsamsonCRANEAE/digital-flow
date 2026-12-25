@@ -43,7 +43,7 @@ What the program adds:
 
 The files are not signed, so Windows warns about an unknown publisher the first time. A managed work computer may refuse them. The page inside can reach only that one folder and the link you start; every other network request is refused.
 
-**Not yet tried on a real Windows computer.** Checked so far, under Linux: the packed program with saving, opening, the link over Modbus, the engine and full screen. Under Wine, a stand-in for Windows: the installer puts the same files in place with its shortcuts, and the single file unpacks and starts. Wine could not open the window, and it cannot open an empty Electron window either.
+**Checked on a real Windows machine.** Every push that touches the program runs `desktop/check/windows.mjs` on GitHub: it builds both files, clicks through the installer, uses DryRun with a virtual game controller (steer, save, open, the Modbus link, the engine, the hangar, vibration, full screen), opens the single file, and uninstalls. That machine runs Windows Server 2025 and has no graphics card. It cannot show the unknown-publisher warning, how a managed work computer reacts, a controller held in the hand, or Bluetooth. Its results and pictures are open to anyone who can see this repository.
 
 ## Game controller
 
@@ -70,7 +70,7 @@ If the controller goes out of range, whatever it was holding is let go at once.
 **What it does not do**
 
 - In a browser it cannot open a file from your computer: browsers want a real click for that. The Windows program can.
-- It was tested with a simulated controller, not a real one held in the hand. How stick speed and shaking feel is for you to judge.
+- It was tested with virtual controllers, one of them plugged in to a real Windows machine as a PlayStation controller, but never with one held in the hand or over Bluetooth. How stick speed and shaking feel is for you to judge.
 - **It is not a safety device.** Never use a wireless controller as the stop button, or for any safety job, on a real machine.
 
 ## What you can do in Panel
