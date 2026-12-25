@@ -128,6 +128,7 @@ input[type=range] { accent-color: var(--shu); width: 150px; height: 28px; }
 
 @media (min-width: 1241px) { #tray.cut { left: calc(50vw - 113px); max-width: min(900px, calc(100vw - 440px)); gap: 8px 11px; padding: 11px 14px; } #tray.cut p { flex-basis: 150px; } #tray.cut button { padding: 0 11px; } }
 @media (max-width: 1240px) { #tray { max-width: min(760px, calc(100vw - 260px)); } #mentor { bottom: calc(var(--tray, 180px) + 14px); } }
+#straight { position: fixed; left: 50%; bottom: calc(var(--tray, 180px) + 10px); transform: translateX(-50%); background: var(--washi); color: var(--sumi); border-radius: 3px; padding: 0 16px; min-height: 40px; font-weight: 700; box-shadow: 0 4px 14px #0007; z-index: 4; }
 #mentor.aside { right: calc(var(--pad) + 264px); bottom: calc(var(--tray, 180px) + 14px); }
 @media (max-width: 1080px) { #slip { width: 220px; } #mentor.aside { right: calc(var(--pad) + 232px); } }
 #tray .heed { flex-basis: 100%; color: #ffd9a8; font-weight: 700; }

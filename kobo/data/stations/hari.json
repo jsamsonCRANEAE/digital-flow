@@ -8,11 +8,11 @@
    "books": [],
    "tools": [
     "Dry, straight spruce billet, about 480 x 60 x 50 mm, or split brace blanks",
-    "Nata or a thick, wide chisel",
+    "Nata, a splitting hatchet, or a thick, wide chisel",
     "Wooden mallet, about 0.5 kg",
     "Ryoba saw",
     "Kanna, sharp and finely set",
-    "Two rails to plane between: 7.9, 9.5, 8.0, 6.4 and 6.0 mm",
+    "Hardwood strips for five pairs of rails: 7.9, 9.5, 8.0, 6.4 and 6.0 mm thick",
     "Marking gauge and pencil"
    ],
    "method": [
@@ -63,6 +63,14 @@
      "b": "C",
      "s": [],
      "off": true
+    },
+    {
+     "do": "Make the rails. A rail is a hardwood strip exactly as thick as the brace should be. Plane two for each size and measure them at both ends and in the middle. Stick a pair on a flat board, a little closer together than your plane is wide.",
+     "why": "A tenth of a millimetre here is a tenth on every brace. The plane rides on both rails and stops cutting by itself, so you measure twice and never again.",
+     "check": "The two of a pair agree to 0.1 mm everywhere",
+     "b": "E",
+     "s": [],
+     "off": false
     },
     {
      "do": "Saw strips about 10 mm wide along the ring lines. Then plane both sides between rails, until the iron stops cutting.",
@@ -465,7 +473,7 @@
     "Titebond Original and a stiff brush",
     "Checked hygrometer",
     "A top and braces that have rested a week in this air",
-    "Spruce cauls about 10 mm thick, for the thin pieces",
+    "Spruce cauls, flat strips about 10 mm thick that spread the push of a bar over a thin piece",
     "Clock",
     "Sharp chisel",
     "Eye protection",
@@ -726,7 +734,7 @@
     "Spruce strip, 18 x 2.5 mm, grain running across it, in several short pieces",
     "Straightedge and marking knife",
     "Dozuki saw",
-    "6 mm and 12 mm nomi",
+    "6 mm and 12 mm nomi, Japanese chisels",
     "Cabinet scraper",
     "Go-bar deck, bars and cauls",
     "Titebond Original",

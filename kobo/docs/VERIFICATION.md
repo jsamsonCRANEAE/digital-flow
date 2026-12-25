@@ -155,7 +155,7 @@ With the first procedure, **no**: 20 of its 54 steps could not be done as writte
 
 ## 10. The game controller
 
-A simulated controller operated all 32 tools on the five benches, and each one changed the work or its reading as it should. It also covered PlayStation button names, a controller with unusual button numbering, a browser that blocks controllers, and handing over to the mouse and back. **No physical controller has been tried.** Shaking and the D-pad depend on the browser and the controller; "Teach it my buttons" on the controller page fixes odd numbering.
+A simulated controller operated all 32 tools on the five older benches, and each one changed the work or its reading as it should. It also covered PlayStation button names, a controller with unusual button numbering, a browser that blocks controllers, and handing over to the mouse and back. **No physical controller has been tried.** Shaking and the D-pad depend on the browser and the controller; "Teach it my buttons" on the controller page fixes odd numbering.
 
 ## 11. The Windows program
 
@@ -187,6 +187,10 @@ What the reviews changed:
 - **The luthier** found every single job well taught, and the guitar impossible to finish: the neck joint fell between the benches. The rod key ran into a brace, the blocks were cut to finished height and could not meet the domed plates, no step opened the body for tenon and rod, the dowel was drilled into the steel of the rod, and the tenon was measured from nowhere. All of it is now in the steps. We checked the sums ourselves: the rod ends 31 mm inside the body, a flat block would stand 1.2 and 1.9 mm short of the domes at the neck, and the top stands 0.6 mm above the line of the neck where the fretboard ends.
 - **The physics** reviewer recalculated the main laws independently and found them right, with ten faults at the edges: glue that held without a clamp, a chisel that could never be sharpened again, a cracked iron handed on as sharp, the taper of the back left out of the slope of its edge. Each is fixed and has its own test.
 - **The source** checker took the 221 claims marked as sourced: 127 confirmed by opening the page, 42 more in a search extract, 9 only partly on the page, 5 contradicted, 38 not to be reached from here. The contradicted ones are corrected or now say that they are our estimate.
+- **The interaction** reviewer reached all 35 new tools and every button by mouse, by one finger on a phone and by a simulated controller. Notes covered the reading they spoke of, warnings covered the work on a phone, and the same thing had three names. All 18 points are answered.
+- **The complete beginner** found where a first-timer is lost: a stroke that misses the tool turned the view for good, no stage button led to the new benches, the honing page put fingertips on the wrong face, and red buttons invited them on too early. They played one bench to the end and the others in part. All 24 points are answered, most of them with the words they proposed.
+
+After the changes every play-through of the seven benches passed again: 61 by mouse, 40 by finger on a phone and 34 by simulated controller, and so did the 45 controller checks on the older benches. Long strokes in these runs are sent by a script, and each part starts from a prepared guitar. Nobody has played all twelve benches through by hand in one sitting.
 
 Known and not hidden:
 

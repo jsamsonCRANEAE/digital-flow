@@ -286,7 +286,7 @@
      "off": false
     },
     {
-     "do": "Lay the bevel on the wet 1000 stone and rock it gently until it sits. Press with your fingertips on the upper, hollow face, right above the bevel and close behind the edge.",
+     "do": "Lay the bevel on the wet 1000 stone and rock it gently until it sits. Hold the far end of the blade in one hand. Lay two fingertips of the other on the upper, hollow face, right above the bevel and close behind the edge.",
      "why": "If you lean on the back of the bevel, you only wear the soft iron. The bevel gets thinner and the burr never comes.",
      "check": "Water squeezes out along the whole edge",
      "b": "S",
@@ -334,6 +334,14 @@
       "odate",
       "tuneup"
      ],
+     "off": false
+    },
+    {
+     "do": "Now the chisels. Rub the back on the 1000 and then on the 6000 stone until a bright strip runs right behind the edge. Then hone the bevel in the same way, at the same angle.",
+     "why": "A narrow chisel tips easily, so keep two fingertips right above the bevel. Move it over the whole width of the stone, or it wears a groove. Its bevel is a third of the size of the plane iron's, so it needs about a third of the strokes.",
+     "check": "A burr from corner to corner, and afterwards a clean shaving from the end grain of pine",
+     "b": "E",
+     "s": [],
      "off": false
     }
    ],

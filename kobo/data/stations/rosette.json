@@ -308,7 +308,7 @@
      "off": false
     },
     {
-     "do": "Tape the leaf face down on the board and plane its back away until the ring drops free.",
+     "do": "Lift the leaf off the pin. Tape it face down on a second flat board with no pin in it, and plane its back away until the ring drops free.",
      "why": "One builder on that page does it with a thickness sander, upside down, until the ring drops out. A finely set plane does the same by hand, and the ring is held all round until the end.",
      "check": "The two circles show as lines, and then the ring comes loose, about 2 mm thick",
      "b": "S",
@@ -439,7 +439,7 @@
     "Titebond Original wood glue and a small brush",
     "Waxed paper",
     "Flat block that covers the whole ring",
-    "Go-bars or weights",
+    "Go-bars or weights: four ash bars, 600 x 22 x 7 mm, or 24 of the thin glass rods from the brace bench",
     "Damp cloth"
    ],
    "method": [
@@ -470,7 +470,7 @@
      "off": false
     },
     {
-     "do": "Cover it with waxed paper and press the block down over the whole ring at once.",
+     "do": "Take the pin out. Cover the ring with waxed paper and press the block down over all of it at once.",
      "why": "One builder says the water can swell a channel \"in an instant\". Another says that a minute gives the most swelling. If it stops too high, do not hammer it.",
      "check": "Small beads of glue come up along every line, and the ring stops sinking",
      "b": "S",
@@ -526,6 +526,12 @@
      "s": [
       "tb"
      ]
+    },
+    {
+     "k": "Push on the block, in all",
+     "v": "about 800 N, the weight of 80 kg. One ash bar gives about 200 N, one glass rod about 30",
+     "b": "E",
+     "s": []
     }
    ],
    "wrong": [

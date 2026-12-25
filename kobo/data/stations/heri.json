@@ -661,7 +661,7 @@
    "lead": "The strips stand a little above the top and a little out from the sides. You bring them down until your thumb no longer knows where one wood ends and the next begins. Then you stop, at once, because the spruce is softer than the maple and goes three times as fast.",
    "books": [],
    "tools": [
-    "Card scraper, freshly burnished",
+    "Card scraper, with a file, the 1000 stone and a burnisher, a hard steel rod",
     "Soft pencil",
     "Low lamp",
     "Calipers",
@@ -679,6 +679,16 @@
      "b": "S",
      "s": [
       "tbask"
+     ],
+     "off": false
+    },
+    {
+     "do": "Put an edge on the scraper. File one long edge straight and square. Rub the edge and both faces smooth on the 1000 stone. Clamp it upright and draw a hard steel rod along the edge two or three times, tilted by only 3 to 4 degrees. Do not press hard.",
+     "why": "A new scraper does not cut. The rod turns a tiny hook along the edge, and the hook does the cutting. A big hook breaks off sooner than a small one.",
+     "check": "A fingernail drawn from the face out over the edge catches, and the scraper lifts curls from scrap, not dust",
+     "b": "S",
+     "s": [
+      "burr"
      ],
      "off": false
     },
@@ -940,6 +950,10 @@
   "rope": [
    "Middlebury College on purfling and binding, snippet only",
    "https://community.middlebury.edu/~sax/guitar_building/perfling&binding.htm"
+  ],
+  "burr": [
+   "Fine Woodworking on sharpening a card scraper, snippet only",
+   "https://www.finewoodworking.com/2012/10/23/the-right-way-to-sharpen-a-card-scraper"
   ]
  },
  "note": "Pages marked \"snippet only\" are ones we could read only as a search result, not in full. Everything the hands do on this bench, how much a stroke takes, how far a split runs, how hard a tape pulls, is our own estimate, because we found no measurements. No working luthier has checked this page, so try each step on scrap first."
