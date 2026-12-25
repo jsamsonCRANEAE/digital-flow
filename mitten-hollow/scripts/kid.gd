@@ -113,7 +113,7 @@ func dress(d: Dictionary, soon := false) -> void:
 	for s: float in [-1.0, 1.0]:
 		var a := Node3D.new(); a.position = Vector3(s * 0.185, 0.69, 0); body.add_child(a)
 		var am := MK.new().of(MK.KNIT).lathe([Vector2(0.001, -0.27), Vector2(0.066, -0.265), Vector2(0.076, -0.18), Vector2(0.07, -0.04), Vector2(0.05, 0.03), Vector2(0.001, 0.05)], Transform3D(), coat.darkened(0.03), 12)
-		am.of(MK.FUR).torus(Vector3(0, -0.262, 0), 0.056, 0.024, trim, 12, 6).of(MK.KNIT).ball(Vector3(0, -0.325, 0), Vector3(0.063, 0.072, 0.058), d.mitt, 12).ball(Vector3(-s * 0.052, -0.30, -0.02), Vector3(0.026, 0.04, 0.026), d.mitt, 8)
+		am.of(MK.FUR).torus(Vector3(0, -0.262, 0), 0.056, 0.024, trim, 12, 6).of(MK.KNIT).ball(Vector3(0, -0.325, 0), Vector3(0.063, 0.072, 0.058), (d.get("blue", d.mitt) if s < 0.0 else d.mitt), 12).ball(Vector3(-s * 0.052, -0.30, -0.02), Vector3(0.026, 0.04, 0.026), (d.get("blue", d.mitt) if s < 0.0 else d.mitt), 8)
 		a.add_child(am.cubes(VX, mat, true, true))
 		var l := Node3D.new(); l.position = Vector3(s * 0.098, 0.34, 0); body.add_child(l)
 		var lm := MK.new().cyl(Vector3(0, -0.2, 0), Vector3(0, 0.04, 0), 0.078, 0.088, d.pants, 11)

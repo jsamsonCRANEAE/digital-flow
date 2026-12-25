@@ -354,7 +354,7 @@ func show_fight(back: Callable) -> void:
 ## One page of the diary, as a column of labels.
 func _page(v: Control, p: Dictionary) -> void:
 	var h := HBoxContainer.new(); v.add_child(h); var a := label("Day %d" % p.n, 34, ROSE, 700); a.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(a)
-	var b := label((Days.SKY[p.sky].name if Days.SKY.has(p.sky) else "") + ("   ·   a good day" if p.good else ""), 18, PINE if p.good else MUTE.darkened(0.1), 500); b.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(b)
+	var b := label(Days.sky_name(p.sky) + ("   ·   a good day" if p.good else ""), 18, PINE if p.good else MUTE.darkened(0.1), 500); b.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(b)
 	for s: String in p.lines: var l := label(s, 20, INK, 500); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 520; v.add_child(l)
 	if not p.did.is_empty():
 		var g := GridContainer.new(); g.columns = 2 if p.did.size() > 5 else 1; g.add_theme_constant_override("h_separation", 26); g.add_theme_constant_override("v_separation", 1); v.add_child(g)
