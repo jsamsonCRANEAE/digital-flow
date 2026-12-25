@@ -84,6 +84,7 @@ int main() {
     // ---------- overdone, and by the apprentice ----------
     { Heri u = [&] { std::vector<double> v = keepOf(h); Heri q; IO in{false, v}; q.io(in); return q; }(); for (int k = 0; k < 40; ++k) sweep(u, 5, 0, 1, .8, 3); CHECK(most(u.lossTop[0]) > .2); CHECK(u.mentor(4)[0].severity == 2); CHECK(u.grade().level < 3); CHECK(sane(u)); }
     { Heri u(6); for (int f = 0; f < 2; ++f) u.helper(0, f); u.helper(1, 0); for (int f = 0; f < 2; ++f) u.helper(2, f); u.helper(3, 0); for (int f = 0; f < 2; ++f) u.helper(4, f); for (int f = 0; f < 2; ++f) u.helper(5, f); if (u.grade().level != 3) for (auto& c : u.grade().checks) printf("helper %d %s\n", c.second, c.first.c_str()); CHECK(u.grade().level >= 2); CHECK(u.help != 0); CHECK(sane(u)); }
+    for (int t = 0; t < 5; ++t) { Heri u(6); u.catchUp(t); CHECK(u.ready(t)); if (t < 4) CHECK(!u.ready(t + 1)); }      // the apprentice brings you up to any tool, and no further
     { Heri u; u.helper(4, 0); CHECK(u.boundH[0] < 0); u.scrape(0, 0, 5, 1, 1, 0, 3); CHECK(u.pTop[0][5] == 0); u.level(3); CHECK(u.graftH < 0); CHECK(!u.close(0)); u.again(0); u.mendTear(0); u.fill(0); CHECK(u.filled[0] == 0); CHECK(sane(u)); }   // tools used out of turn do no harm
     printf("%d of %d checks passed\n", n - bad, n); return bad != 0;
 }

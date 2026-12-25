@@ -77,7 +77,7 @@ public:
     // One push of the chisel along the floor. u: across the slot from 0 to 1, v0 to v1 along it, b the chip
     double chop(double u, double v0, double v1, double b) { if (graftH >= 0) return 0; if (v1 < v0) std::swap(v0, v1); double cut = 0; for (int j = 0; j < ALONG; ++j) { const double v = (j + .5) / ALONG; if (v < v0 - .5 / ALONG || v > v1 + .5 / ALONG) continue; const double w = W0 + (W1 - W0) * v; for (int i = 0; i < ACROSS; ++i) { if (std::fabs((i + .5) / ACROSS - u) * w > 6.2) continue; double& h = floor_[j * ACROSS + i]; const double o = h;   // the chisel is 12 mm wide
                 h = h <= .3 && b <= .3 ? std::min(h, std::max(0., h - b)) : b > h ? -.3 * (b - std::max(h, 0.)) + std::min(h, 0.) : h - b; h = std::max(-1.2, h); cut += o - h; if (i == 0 || i == ACROSS - 1) { const double x = std::min(SIDE, SIDE - o + b) - sawn[i ? 1 : 0]; if (x > .05 && o > .05) chipOff = std::max(chipOff, 1.5 * x); } } }   // E, as at the ledge: a chip deeper than the saw cut breaks out past the line
-        shopMin += .3; return cut; }
+        shopMin += .3 * std::max(.08, v1 - v0); return cut; }
     void planeWedge(double m0, double m1, int n) { if (graftH >= 0) return; const double m = (m0 + m1) / 2, w = std::fabs(m1 - m0) > .6 ? 1 : 0; for (int k = 0; k < n; ++k) { wedge[0] -= .05 * (w ? 1 : std::clamp(1.25 - 1.5 * m, 0., 1.)); wedge[1] -= .05 * (w ? 1 : std::clamp(1.5 * m - .25, 0., 1.)); shopMin += .15; } in = false; }   // E: 0.05 mm for one light stroke
     void push() { in = true; shopMin += .5; } void pullOut() { if (graftH < 0) { in = false; shopMin += .3; } }
     void newWedge() { if (graftH >= 0) return; ++wedges; wedge[0] = slot(0) + .4; wedge[1] = slot(1) + .4; in = false; shopMin += 12; }
@@ -197,6 +197,9 @@ public:
         if (job == 3) { for (int i = 0; i < H; ++i) err[i] = wob(i, 4, .9); bent = 2; stretch = .2; scorch = .5; band.reset(); shopMin += 58; hours += 12; settle(0); settle(1); }
         if (job == 4) { if (bent != 2) return; tie[f].clear(); lines[f].clear(); clock[f] = 1.5; for (int i = 0; i < H; i += 5) tape(f, i, 1); close(f); shopMin += 14; }
         if (job == 5) { for (int i = 0; i < H; ++i) { pTop[f][i] = 0; pSide[f][i] = std::min(0., pSide[f][i]); lossTop[f][i] = .02 + std::fabs(wob(i, 5, .015)); lossSide[f][i] = .01; ripple[f][i] = 0; } if (boundH[f] < 24) wait(24 - boundH[f]); sinkB[f] = sinkAfter(boundH[f]); shopMin += 30; } }
+
+    bool ready(int tool) const { const bool lips = lipDone(0) && lipDone(1); return tool == 1 ? lips : tool == 2 ? lips && graftDone() : tool == 3 ? ledgeDone(0) && ledgeDone(1) : tool == 4 ? bound() : true; }
+    void catchUp(int tool) { if (tool > 0) for (int f = 0; f < 2; ++f) if (!lipDone(f)) helper(0, f); if (tool > 1 && !graftDone()) helper(1, 0); if (tool > 2) for (int f = 0; f < 2; ++f) if (!ledgeDone(f)) helper(2, f); if (tool > 3) { if (bent != 2) helper(3, 0); for (int f = 0; f < 2; ++f) if (boundH[f] < 0) helper(4, f); } }
 
     // ---------- what the other benches may know ----------
     bool bound() const { return boundH[0] >= 0 && boundH[1] >= 0; }

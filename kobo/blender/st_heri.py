@@ -97,5 +97,5 @@ def icons(out, thumb):
     b = ball('b'); move(b, (0, 50, 0)); thumb(join('icon_bind', [b, *s]), f'{out}/t_heri_cord.png', 18, 48, rot=(0, 0, 62))
     # the card and one curl of maple lifting from its edge
     q = np.linspace(0, 1, 70); r = 15 - 7 * q; A = q * 4.4 * math.pi
-    curl = sweep('u', np.c_[np.full(70, 0.) + 6 * q, 15 - r * np.cos(A), 16 + r * np.sin(A) - 14], None, 'wood:maple', prof=np.array([(-.35, -11), (.35, -11), (.35, 11), (-.35, 11)]), up=(1, 0, 0), uv='x')
+    curl = sweep('u', np.c_[np.full(70, 0.) + 6 * q, -15 + r * np.cos(A), 16 + r * np.sin(A) - 14], None, 'wood:maple', prof=np.array([(-.35, -11), (.35, -11), (.35, 11), (-.35, 11)]), up=(1, 0, 0), uv='x')
     thumb(join('icon_scrape', [scraper('sc'), curl]), f'{out}/t_heri_scrape.png', 32, 20, rot=(0, 62, 0))

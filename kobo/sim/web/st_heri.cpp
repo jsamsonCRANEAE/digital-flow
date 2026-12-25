@@ -60,6 +60,8 @@ API int heri_lines(int f) { f &= 1; buf.clear(); for (double v : T->lines[f]) { 
 
 API void heri_wait(double h) { T->wait(h); }
 API void heri_helper(int job, int f) { T->helper(job, f & 1); }
+API int heri_ready(int tool) { return T->ready(tool); }
+API void heri_catchup(int tool) { T->catchUp(tool); }
 // the rim, once: x, y, outward normal, along, distance from the neck, angle to the grain. 8 numbers for each of 240 stations
 API int heri_rim() { buf.clear(); const auto& r = Heri::rim(); for (int i = 0; i < Heri::N; ++i) for (double v : {r.x[i], r.y[i], r.nx[i], r.ny[i], r.tx[i], r.ty[i], r.s[i], r.a[i]}) buf.push_back(float(v)); return Heri::N; }
 // which way is downhill at a station: 1 toward the tail, -1 toward the neck, 0 either
