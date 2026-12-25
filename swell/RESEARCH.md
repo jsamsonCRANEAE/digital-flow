@@ -174,9 +174,35 @@ The two simulated devices have separate clocks that drift, which is most of the 
 
 Two faults turned up on the way. A browser's compressor starts out half closed and takes a tenth of a second to open, so **every export used to begin with a first hit about 8 dB too quiet**, and Play with one about 1.7 dB down. Exports now settle in silence first, and the page keeps one compressor running. The first try at that, a whole second mix kept ready, overloaded the sound thread and put gaps into recordings; the recording tests caught it.
 
+## The instruments
+
+The first version used oscillators, and it sounded like it. The instruments now start from 45 recordings of physical things, and the processing is chosen to keep what makes a recorded sound feel alive: the uneven start, the partials that are not quite in line, the slow movement no two of which match.
+
+Five operations do nearly all the work:
+
+1. **Strings set going by something else.** A bank of resonances tuned to the note is driven by the sea, an anvil or a gong. The driver supplies the life and the strings supply the pitch, as wind and strings do in an aeolian harp.
+2. **A mouth put on metal.** The changing spectrum of a didgeridoo player is laid over a bowed cymbal.
+3. **Bent partials.** A gong's own partials are moved towards the note instead of being replaced.
+4. **Grains and freezing.** Short overlapping pieces, or the average spectrum with its phases shuffled, let a sound of a few seconds hold for as long as you like.
+5. **Rooms that are things.** Space is made from the ring of a gong, a zither, a door or the sea.
+
+All of it is done ahead of time, in the background, so that playing costs little. What was measured on the test machine, a four-core server without a sound card:
+
+| Question | Result |
+|---|---|
+| Are the instruments in tune? | Test notes are within 10 cents. Far Weather, which is mostly gong, was 20 cents off at the very bottom, so its range now starts higher |
+| Is the level even across the range? | Within 5 dB for five instruments, 7 dB for Tide Harp. Far Weather is uneven on purpose |
+| How long until the starter song is ready? | About 11 to 14 seconds for all 84 casts |
+| What does it cost to run at 96 kHz? | 0.56 to 0.78 seconds of work for each second of music, against 0.37 to 0.41 with the synthesised sounds |
+| Does it harm a recording? | Two takes at 96 kHz with the whole song playing and the 3D strings drawn in software had no break |
+
+Two mistakes were caught by measuring. The first rooms were up to five seconds long and made the song cost about three times as much to run. And feeding a room back into itself to lengthen it grew without limit in two rooms out of four, which would have ended in a howl. The rooms are now short, and their tail repeats through a loop that cannot grow.
+
+**Not tested:** nobody has listened to these instruments yet. The figures say they are in tune, even, clean and quick enough. They cannot say they are beautiful or moving. That needs ears.
+
 ## What the prototype does not do yet
 
-- Load plugins, use ASIO drivers, or play from a Bluetooth MIDI keyboard
+- Load plugins or use ASIO drivers. A MIDI keyboard should play the instruments in Chrome and Edge, but no real one has been tried
 - Hear your input through the effects without delay. A browser cannot do that, so Swell can play you the effect alone over your interface's direct monitoring
 - Hold more than one loop per built-in sound. This is the biggest musical gap: a chorus often needs a different bassline, not just more layers. Your own recordings already can, one take for each section
 - Prove it is easier. Nobody has been tested on it

@@ -15,9 +15,35 @@ Melody sits above a horizon and rhythm below it. Time runs along the horizon.
 - **Touch**: one finger pulls or draws, two fingers move and stretch time
 - **Sections**: tap a name on the horizon to record into it, loop it, move it earlier or later, duplicate, delete or reshape it. **Smooth both joins** makes the two bars before each edge lean into what comes next
 - **Controller**: pair an Xbox, PlayStation or similar game controller over Bluetooth and press a button on it
+- **Instruments**: play seven instruments made from recordings of real things, change what they do, and record what you play into a section
 - **Record**: play into a chosen section, through an effect, or drop in audio files
-- **Export**: a zip with a 24-bit WAV mix, a MIDI file with one track per built-in sound, and your own loops and recordings, without effects, as WAV at the rate they were stored
-- Keys: Space plays, R records into the section you are in once an input is connected, Ctrl or Cmd+Z undoes, Esc closes; with the shape focused, arrows move by bar and nudge the upper edge (Shift for the lower edge). Ctrl or Cmd with the wheel zooms
+- **Export**: a zip with a 24-bit WAV mix, a MIDI file with one track per built-in sound and per instrument you recorded, and your own loops and recordings, without effects, as WAV at the rate they were stored
+- Keys: Space plays, A to ; and Q to P play the instrument while its panel is open, R records into the section you are in once an input is connected, Ctrl or Cmd+Z undoes, Esc closes; with the shape focused, arrows move by bar and nudge the upper edge (Shift for the lower edge). Ctrl or Cmd with the wheel zooms
+
+## The instruments
+
+Nothing here is a preset. Each instrument starts as recordings of physical things (`sound/SOURCES.md` lists all 45) that are taken apart and put back together in the page.
+
+| Instrument | Recorded | Then |
+|---|---|---|
+| Anvil Wire | A thumb piano, a plucked psaltery, an anvil | The anvil's blow sets off strings tuned to your note, under the real wire |
+| Rim | Wet wine glasses, a bowed cymbal, a tapped glass | The rubbed glass is held by overlapping short grains of it, or frozen into a still cloud |
+| Iron Voice | A bowed cymbal, a didgeridoo player | The moving mouth of the player shapes the metal, so it speaks |
+| Tide Harp | An ocean drum, a đàn tranh | The sea drives a set of tuned strings, as wind drives an aeolian harp |
+| Far Weather | A gong, a flexatone, a gong being scraped, the ocean drum | The atmosphere. The gong's own partials are bent towards your note, with metal and spray blown about above it |
+| Undertow | A didgeridoo, a brake drum, a bass drum | A bass that breathes or growls |
+| Yard | Bass drum, anvil, brake drums, cabasa, sleigh bells, slit drums | A drum kit. Each part has two versions that take turns |
+
+- **Across is pitch, up and down moves between the instrument's two ends**, such as Finger and Frost. Strings are always in the song's key, and the notes of the chord that is sounding stand out
+- **Far Weather has five weathers**: Dusk, Fog, Storm, Thaw and Abyss. Each sets every dial at once. Rim, Tide Harp and Iron Voice have moods that do the same
+- **Dials**: strike, brightness, drift (how unsteady it is), halo (an octave above), scatter (bells, wires and glasses thrown about, some backwards) and space. The space itself is made from the ring of a gong, a zither, a slammed door or the sea
+- **Hold** keeps notes sounding with your hands off. Touch a held string to let it go
+- **A MIDI keyboard**, by cable or Bluetooth, plays every note, in key or not. The mod wheel moves between the two ends and the pedal holds. With the panel open, a game controller plays it too
+- **Record into a section** counts you in and records what you play as a take. The take is played again off the speakers to make the audio, so a stutter on your computer never ends up in it, and the notes go into the MIDI export. **Keep what I just played** does it afterwards
+- **Record a sound** makes an instrument from anything you can put in front of a microphone. If it has a note, it is put in tune. If it has none, it sets tuned strings going. **Use a file** does the same with audio you have
+- **In the song** hands an instrument to one of the song's bands. A song saved earlier keeps its sounds until you choose **Give every band a real instrument**
+
+The notes a song needs are cast when it opens. Pressing Play before they are ready waits for the ones the next bars use.
 
 ## Playing it with a controller
 
@@ -72,7 +98,7 @@ Browsers do not use ASIO drivers, so monitor through the interface's direct moni
 
     node test/record.test.js 96000           # also 44100, playing, timing and section; Linux with PulseAudio
 
-Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops strum strings font takes arrange punch`.
+Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops strum strings font takes arrange punch real without play perform after mine`. The last six cover the instruments: tuning, a browser that can't make them, playing, recording a performance, keeping one afterwards, and instruments of your own.
 
 `record.test.js` checks every sample of a take for breaks. `STRINGS=1` in front of it draws with the software renderer, the heaviest case.
 
@@ -95,6 +121,12 @@ All text is set in Reddit Sans, an open typeface chosen in a blind comparison of
 
     pip install fonttools brotli
     python font/build.py                           # needs npm to fetch the original; updates index.html
+
+## Changing the recordings
+
+    python3 sound/tape.py <folder holding vcsl, sonic-pi and glass checkouts>
+
+Cuts the pieces again and writes them into `index.html`. Needs `numpy`, `scipy`, `soundfile` and `ffmpeg`.
 
 ## Repeating the measurements
 
