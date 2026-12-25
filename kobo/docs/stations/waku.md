@@ -69,7 +69,7 @@ All of them are in `sim/include/kobo/st_waku.h`, each with its label. The ones t
 | `hold` | null | how well the lining holds at each station, 0 to 1. At the blocks, their bond | `Plate::rimAt[i] *= rim::factor(w, hold[f][i], ledge)`. `ledge` is heri's ledge. This is heri's own factor, widened: **use one of the two, not both** |
 | `propTop`, `propBack` | null | for each brace end `[station, prop, air, torn]` in mm. 6 for the top, 8 for the back | `Body::press`: raise the rim by `prop / 1000` at that station and its two neighbours, in place of `STUB`. The two finger braces that `Body::land` also counts have no pocket here; count them as 0. Do not charge the 38 minutes of `cutPockets` again |
 | `pocket` | [false, false] | every prop of that plate is 0.1 or less | `Body::side[f].pocket`. False with `propTop` null: the button `cutPockets`, as today |
-| `square` | 0 | mm that the foot of the neck face stands out over 80 | `Neck::gap0 += 3.59 * square / 1000`, that is 287.4 / 80, as heri does (C) |
+| `square` | 0 | mm that the foot of the neck face stands out over 80 | `Neck::gap0 -= 3.59 * square / 1000`, that is 287.4 / 80 (C). Minus: a foot that stands out tips the neck forward, so its line falls at the saddle, just as wood pared off the foot of the heel lifts it |
 | `mw` | 19.1 | width of the slot in the neck block, mm | kasagi's tenon |
 | `stand` | 0 | mm the side still stands off the mould at the waist | heri's `over[f][i] += stand cos²(π (s − 314) / 240)` within 120 mm of the waist (E shape) |
 | `off` | [0, 0] | neck block and tail block off the centre line, mm | a line on the card |

@@ -43,6 +43,8 @@ public:
     unsigned seed; double shopMin = 0, hours = 0; int help = 0;             // shopMin: hands on the work. hours: glue and rest. help: one bit for each job the apprentice did
     double hash(int k) const { std::mt19937 g(seed * 977u + unsigned(k) * 131u + 5u); return std::uniform_real_distribution<double>(-1, 1)(g); }
 
+    // Where the sides stood off the mould at the waist, by `mm`, both plates stop that much short or long there. Only before the first cut: afterwards the lip is what you left
+    void waist(double mm) { if (shopMin > 0 || hours > 0 || help || !std::isfinite(mm)) return; const Heri n(seed); mm = std::clamp(mm, 0., 3.); for (int f = 0; f < 2; ++f) for (int i = 0; i < H; ++i) { const double s = i * 1506.6 / N, u = s - 314; over[f][i] = n.over[f][i] + (std::fabs(u) < 120 ? mm * std::pow(std::cos(PI * u / 240), 2) : 0); } }
     explicit Heri(unsigned sd = 1) : seed(sd) {
         for (int f = 0; f < 2; ++f) { for (auto* a : {&split[f], &kSide[f], &wander[f], &d[f], &tearTop[f], &tearSide[f], &lossTop[f], &lossSide[f], &ripple[f], &gap[f], &pTop[f], &pSide[f], &streak[f]}) a->assign(H, 0); chip[f].assign(H, .3); bond[f].assign(H, 1); over[f].resize(H);
             // The saw leaves 3 to 5 mm in long waves. E for their shape

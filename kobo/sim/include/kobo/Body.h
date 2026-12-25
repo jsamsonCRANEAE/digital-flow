@@ -2,6 +2,7 @@
 // Engine-independent C++17, metres and newtons. Constants marked ESTIMATE are ours, not published.
 #pragma once
 #include "Shop.h"
+#include <memory>
 namespace kobo {
 
 // ---------- the closed box as an instrument ----------
@@ -39,6 +40,7 @@ public:
     std::vector<Pt> pt; double around = 0, area = 0;
     struct Side {                                                          // one edge of the rim: 0 the top edge, 1 the back edge
         Vec e; std::vector<char> chalk; std::vector<double> clamp; std::vector<double> when; std::vector<int> ends; bool pocket = false, pinned = false, dry = false, glued = false; double offset = 0, clock = -1; Vec gap; Vec bond;
+        Vec prop, wide, grip, ledge;                                       // from your own rim and binding, empty for the shop's. prop: station and height in m of each brace end that does not drop into its pocket. wide: mm of the 8.1 mm edge the plate meets. grip: how well the lining holds. ledge: mm the binding's ledge took from it
     };
     Side side[2]; double trim = 0;                                         // trim: extra side depth over the plan, m
     double shopMin = 0; unsigned seed;
@@ -70,7 +72,7 @@ public:
     // Braces run out onto the lining, where they are still STUB high. Until each has a pocket to drop into, it props the plate off the rim.
     static constexpr double STUB = .0025;
     void land(int f, const Plate& p) { auto& E = side[f].ends; E.clear(); for (const auto& b : p.braces) for (int e = 0; e < 2; ++e) { const int k = nearest(e ? b.x1 : b.x0, e ? b.y1 : b.y0); if (b.name != "bridge" && std::hypot(pt[k].x - (e ? b.x1 : b.x0), pt[k].y - (e ? b.y1 : b.y0)) < .014) E.push_back(k); } }
-    void cutPockets(int f) { auto& S = side[f]; if (!S.pocket && !S.glued) { S.pocket = true; shopMin += 38; } }        // docs/PROCESS.md: 60-90 min for both plates
+    void cutPockets(int f) { auto& S = side[f]; if (!S.pocket && !S.glued) { S.pocket = true; shopMin += S.prop.empty() ? 38 : 10; S.prop.clear(); } }        // docs/PROCESS.md: 60-90 min for both plates
     void pin(int f) { auto& S = side[f]; if (!S.pinned) { S.pinned = true; S.offset *= .12; shopMin += 12; } }
     // Take the clamps off again and spread glue. Rehearsed means every one was on once already.
     void spread(int f) { auto& S = side[f]; if (S.glued) return; S.dry = S.clamp.size() >= 16; S.clamp.clear(); S.when.clear(); S.clock = 1.4; shopMin += 1.4; }   // ESTIMATE: 1.4 min to brush a 1.5 m edge
@@ -79,21 +81,44 @@ public:
     // How far the plate stands off the rim at every station with the clamps now on. The plate edge is a beam on a one-sided bed.
     Vec press(int f, Vec* load = nullptr) const {
         const auto& S = side[f]; Vec F(N, 0); for (double c : S.clamp) { double w = 0; for (int i = 0; i < N; ++i) if (apart(pt[i].s, c) <= PAD) w += pt[i].ds; for (int i = 0; i < N; ++i) if (apart(pt[i].s, c) <= PAD) F[i] += CLAMP_N * pt[i].ds / w; }
-        const double weight = .6; for (int i = 0; i < N; ++i) F[i] += weight * pt[i].ds; Vec z, e = S.e; if (!S.pocket) for (int k : S.ends) for (int d = -1; d < 2; ++d) e[(k + d + N) % N] = S.e[(k + d + N) % N] + STUB; bed(e, F, z, load); Vec g(N); for (int i = 0; i < N; ++i) g[i] = std::max(0., z[i] - S.e[i]); return g;
+        const double weight = .6; for (int i = 0; i < N; ++i) F[i] += weight * pt[i].ds; Vec z, e = S.e; if (!S.prop.empty()) { for (size_t q = 0; q + 1 < S.prop.size(); q += 2) for (int d = -1; d < 2; ++d) { const int k = (int(S.prop[q]) + d + N) % N; e[k] = std::max(e[k], S.e[k] + S.prop[q + 1]); } } else if (!S.pocket) for (int k : S.ends) for (int d = -1; d < 2; ++d) e[(k + d + N) % N] = S.e[(k + d + N) % N] + STUB; bed(e, F, z, load); Vec g(N); for (int i = 0; i < N; ++i) g[i] = std::max(0., z[i] - S.e[i]); return g;
     }
     // Leave it overnight. The bond at each station needs a thin line and glue that was still wet when the clamp came down.
-    bool close(int f) { auto& S = side[f]; if (S.glued || S.clock < 0 || S.clamp.size() < 4) return false; S.gap = press(f); S.bond.assign(N, 1);
+    bool close(int f) { auto& S = side[f]; if (S.glued || S.clock < 0 || S.clamp.size() < 4) return false; S.gap = press(f); S.bond.assign(N, 1); S.wide.clear(); S.grip.clear(); if (lineTop[f].size() == N) { S.wide.resize(N); S.grip = lineHold[f]; for (int i = 0; i < N; ++i) S.wide[i] = meets(f, i, lineTop[f][i] - S.e[i] * 1e3); }
         for (int i = 0; i < N; ++i) { double t = S.clock, d = 9; for (size_t c = 0; c < S.clamp.size(); ++c) { const double q = apart(S.clamp[c], pt[i].s); if (q < d) { d = q; t = S.when[c]; } } S.bond[i] = std::clamp(1 - (S.gap[i] - GAP_OK) / 3.5e-4, 0., 1.) * std::clamp(1 - (t - OPEN_MIN) / (TOTAL_MIN - OPEN_MIN), 0., 1.); }
         S.glued = true; shopMin += 24 * 60; return true; }
     double held(int f) const { const auto& S = side[f]; if (!S.glued) return 0; double b = 0; for (int i = 0; i < N; ++i) b += S.bond[i] * pt[i].ds; return b / around; }
+
+    // ---------- what your own rim, braces and binding bring ----------
+    // Everything that is not a number means the shop's own work, so this can be called again and again. Nothing changes under a plate that is already glued, but the binding comes after that
+    struct Given { const double *edge[2], *lining[2], *hold[2], *prop[2], *pocket, *ledge[2], *back; };   // N mm above the finished line, N mm, N shares, rows of station and mm (6 on the top, 8 on the back), 0 or 1, 31 shares of the glue width; four heights and four bonds of the back braces, and its dome
+    double back[9] = {};                                                   // heights m, bonds, dome m. 0: the shop's
+    Vec lineTop[2], lineHold[2];                                           // the lining under each edge as you left it, mm over the finished line and share that holds
+    void given(const Given& g) {
+        std::unique_ptr<Body> shop;
+        for (int f = 0; f < 2; ++f) { auto& S = side[f]; if (!S.glued) {
+                if (chalkLeft(f) >= 1) { if (std::isfinite(g.edge[f][0])) for (int i = 0; i < N; ++i) S.e[i] = std::clamp(g.edge[f][i], -20., 20.) / 1e3; else { if (!shop) shop = std::make_unique<Body>(seed); S.e = shop->side[f].e; } }   // once the dish has touched it, the edge is what it is
+                lineTop[f].clear(); lineHold[f].clear(); if (std::isfinite(g.lining[f][0]) && std::isfinite(g.hold[f][0])) { lineTop[f].assign(g.lining[f], g.lining[f] + N); lineHold[f].assign(g.hold[f], g.hold[f] + N); }
+                const bool mine = std::isfinite(g.prop[f][0]); if (mine && !(S.pocket && S.prop.empty())) { S.prop.clear(); for (int k = 0; k < (f ? 8 : 6); ++k) if (g.prop[f][2 * k + 1] > .1) { S.prop.push_back(std::clamp(g.prop[f][2 * k], 0., N - 1.)); S.prop.push_back(std::clamp(g.prop[f][2 * k + 1], 0., 5.) / 1e3); } S.pocket = S.prop.empty(); } else if (!mine && !S.prop.empty()) { S.prop.clear(); S.pocket = false; } }
+            S.ledge.clear(); if (std::isfinite(g.ledge[f][0])) for (int i = 0; i < 31; ++i) S.ledge.push_back(8.1 - 6.1 * std::clamp(g.ledge[f][i], 0., 1.)); }
+        if (!side[1].glued) for (int i = 0; i < 9; ++i) back[i] = std::isfinite(g.back[i]) ? g.back[i] : 0;
+    }
+    // How much a dome of that radius rises over one mm across the edge, there: r cos(phi) / R
+    double rise(int f, int i) const { const int a = (i + N - 1) % N, c = (i + 1) % N; const double ux = pt[c].x - pt[a].x, uy = pt[c].y - pt[a].y, l = std::hypot(ux, uy); return std::max(1e-3, std::fabs(pt[i].x * uy - (pt[i].y + .2475) * ux) / l / (f ? 4.57 : 7.62)); }
+    // The share of the edge's glue width that is left at station i: the lining may lie low, hold badly, or have lost wood to the binding's ledge. 1 for the shop's work
+    double seat(int f, int i) const { const auto& S = side[f]; double ledge = 2; if (S.ledge.size() == 31) { const double u = (i <= N / 2 ? i : N - i) / 4.; const int a = std::min(29, int(u)); ledge = std::max(2., S.ledge[a] + (u - a) * (S.ledge[a + 1] - S.ledge[a])); } if (S.wide.size() != N && ledge <= 2) return 1; const double w = S.wide.size() == N ? S.wide[i] : 8.1, h = S.grip.size() == N ? S.grip[i] : 1; return std::clamp((w - ledge) / 6.1, 0., 1.) * std::min(1., h / .85); }
+    // How many of the 8.1 mm hold when the lining's top lies `up` mm over the sanded edge. The dish brings side and lining to one slope as far as the lining reaches; past that the plate rises away from it, and a thicker glue line holds less, by the same law as the gaps round the rim
+    double meets(int f, int i, double up) const { double w = 2.1; const double k = rise(f, i); for (int q = 0; q < 12; ++q) { const double gap = std::max(0., (2.1 + (q + .5) * .5) * k - up) / 1e3; w += .5 * std::clamp(1 - (gap - GAP_OK) / 3.5e-4, 0., 1.); } return w; }
+    double seated(int f) const { double b = 0; for (int i = 0; i < N; ++i) b += seat(f, i) * pt[i].ds; return b / around; }
 
     // ---------- sound ----------
     double depth(double y) const { const double t = std::clamp(-y / .495, 0., 1.); return PLAN_NECK + (PLAN_TAIL - PLAN_NECK) * t + trim; }
     double volume() const { const double drop = fit(0).drop + fit(1).drop; return std::max(.004, area * ((PLAN_NECK + PLAN_TAIL) / 2 + trim - drop + .0055) - 5.5e-4); }     // 5.5 mm: rise of both domes. 0.55 litre: blocks, linings and braces
 
-    static Plate backPlate(const Wood& w, double t = .0026) {
-        Plate p(w, false); p.setThickness(t); const double ys[4] = {-.062, -.170, -.300, -.410};
-        for (int i = 0; i < 4; ++i) { double hw = 0; const auto& o = outline(); for (size_t k = 0; k < o.size(); k += 2) if (std::fabs(o[k + 1] - ys[i]) < .004) hw = std::max(hw, std::fabs(o[k])); hw -= .009; Vec h(60); for (int k = 0; k < 60; ++k) h[k] = .013 * (std::pow(std::clamp((1 - std::fabs(2 * (k + .5) / 60 - 1)) / .2, 0., 1.), .8) * .84 + .16); p.braces.push_back({"back brace", -hw, ys[i], hw, ys[i], .008, h, .013}); }
+    // own: four heights, four bonds and the dome from your own brace bench. 0 or none: the shop's
+    static Plate backPlate(const Wood& w, double t = .0026, const double* own = nullptr) {
+        Plate p(w, false); p.setThickness(t); if (own && own[0] <= 0) own = nullptr; if (own) p.dome = own[8]; const double ys[4] = {-.062, -.170, -.300, -.410};
+        for (int i = 0; i < 4; ++i) { double hw = 0; const auto& o = outline(); for (size_t k = 0; k < o.size(); k += 2) if (std::fabs(o[k + 1] - ys[i]) < .004) hw = std::max(hw, std::fabs(o[k])); hw -= .009; Vec h(60); for (int k = 0; k < 60; ++k) h[k] = (own ? own[i] : .013) * (std::pow(std::clamp((1 - std::fabs(2 * (k + .5) / 60 - 1)) / .2, 0., 1.), .8) * .84 + .16); p.braces.push_back({"back brace", -hw, ys[i], hw, ys[i], .008, h, own ? own[i] : .013}); if (own) p.braces.back().bond = own[4 + i]; }
         return p;
     }
     struct Voice { Vec f, rad, loss, back; double air = 0, top = 0; };       // each note: pitch, how strongly it speaks when tapped at the bridge, loss factor, the back's share of the motion.
@@ -107,9 +132,9 @@ public:
     static void addBridge(Plate& p) { Vec h(60); for (int i = 0; i < 60; ++i) { const double x = std::fabs((i + .5) / 60 - .5) * 152; h[i] = (9 - 5.2 * std::pow(std::clamp((x - 42) / 26, 0., 1.), 1.3)) * 1e-3; } Brace b{"bridge", -.076, SADDLE_Y - .003, .076, SADDLE_Y - .003, .034, h, .009}; b.E = 18.58e9; b.rho = 1040; p.braces.push_back(b); }   // gaboon ebony 955 kg/m3, plus about 4 g of bone and pins spread along it
     // stage 1: top glued to the rim, back still off. stage 2: closed.
     Voice voice(Plate top, Plate back, int stage) const {
-        glueEdge(top, 0); top.arch = archOf(top, 7.62); auto m = top.solve(MT); Voice v; Plate::Shape s; auto at = [&](const Plate& p, const Plate::Modes& mm, int k) { return p.shape(mm, k, .02, SADDLE_Y + .02); };
+        glueEdge(top, 0); top.arch = archOf(top, top.dome > 0 ? top.dome : 7.62); auto m = top.solve(MT); Voice v; Plate::Shape s; auto at = [&](const Plate& p, const Plate::Modes& mm, int k) { return p.shape(mm, k, .02, SADDLE_Y + .02); };
         if (stage < 2) { for (int k = 0; k < MT; ++k) { v.f.push_back(m.freq[k]); v.rad.push_back(std::fabs(at(top, m, k) * top.volume(m, k)) * std::pow(m.freq[k] / 200, 2)); v.loss.push_back(.026); v.back.push_back(0); } v.top = m.freq[0]; return v; }
-        glueEdge(back, 1); back.arch = archOf(back, 4.57); auto b = back.solve(MB); Coupled c; Vec drive; const double S = PI * HOLE_R * HOLE_R, V = volume(); c.k = Air::RHO * Air::C * Air::C / V;
+        glueEdge(back, 1); back.arch = archOf(back, back.dome > 0 ? back.dome : 4.57); auto b = back.solve(MB); Coupled c; Vec drive; const double S = PI * HOLE_R * HOLE_R, V = volume(); c.k = Air::RHO * Air::C * Air::C / V;
         for (int k = 0; k < MT; ++k) { c.w2.push_back(std::pow(2 * PI * m.freq[k], 2)); c.a.push_back(top.volume(m, k)); drive.push_back(at(top, m, k)); }
         for (int k = 0; k < MB; ++k) { c.w2.push_back(std::pow(2 * PI * b.freq[k], 2)); c.a.push_back(back.volume(b, k)); drive.push_back(0); }
         c.w2.push_back(1.); c.a.push_back(S / std::sqrt(holeMass())); drive.push_back(0); c.solve(); const int A = MT + MB; const double air2 = c.w2.back(), airA = c.a.back();
@@ -136,8 +161,9 @@ public:
             if (S.glued && q.wave > 5e-4) { snprintf(t, sizeof t, "The %s was glued to an edge that waves by %.1f mm.", nm[f], q.wave * 1e3); r.push_back({1, t, "The clamps bent the plate to follow it, so it is under strain before a string goes on.", "The dish makes the edge fit the plate. Clamps only hide a bad fit.", -1}); }
             if (!S.glued) continue; int bad = 0; double worst = 0, late = 0; for (int i = 0; i < N; ++i) { bad += S.bond[i] < .5; worst = std::max(worst, S.gap[i]); } for (double w : S.when) late = std::max(late, w);
             if (std::fabs(S.offset) > .5e-3) { snprintf(t, sizeof t, "The %s slid %.1f mm off the centreline.", nm[f], std::fabs(S.offset) * 1e3); r.push_back({f ? 1 : 2, t, "Wet glue is slippery, and the first clamp pushes the plate sideways. A top glued off-line sends the strings toward one edge of the neck.", "Drill two small locating pins through the plate into the blocks before the glue goes on.", -1}); }
-            const bool prop = !S.pocket && !S.ends.empty(); if (prop) { snprintf(t, sizeof t, "The %s sits on its brace ends, %.1f mm off the rim.", nm[f], worst * 1e3); r.push_back({2, t, "Each brace is still 2.5 mm high where it crosses the lining. It props the plate up, and clamping there bends or cracks it.", "Dry-fit the plate, mark every brace end on the lining, and cut a pocket for each with a 6 mm chisel.", -1}); }
+            const bool mine = !S.prop.empty(), prop = mine || (!S.pocket && !S.ends.empty()); if (mine) { double m = 0; for (size_t q = 1; q < S.prop.size(); q += 2) m = std::max(m, S.prop[q]); if (m > 3e-4) { snprintf(t, sizeof t, "A brace end holds the %s %.1f mm up.", nm[f], m * 1e3); r.push_back({m > 1e-3 ? 2 : 1, t, "Its pocket in the lining was too shallow, so the brace stands on the floor of it and the plate does not reach the rim beside it.", "Go back to the rim bench and deepen that pocket until the plate falls onto the lining by itself.", -1}); } } else if (prop) { snprintf(t, sizeof t, "The %s sits on its brace ends, %.1f mm off the rim.", nm[f], worst * 1e3); r.push_back({2, t, "Each brace is still 2.5 mm high where it crosses the lining. It props the plate up, and clamping there bends or cracks it.", "Dry-fit the plate, mark every brace end on the lining, and cut a pocket for each with a 6 mm chisel.", -1}); }
             if (!prop && held(f) < .97 && bad && worst > GAP_OK) { snprintf(t, sizeof t, "There is a gap of %.2f mm under the %s, and %.0f%% of the edge is not holding.", worst * 1e3, nm[f], 100 * (1 - held(f))); r.push_back({2, t, "The rim was low there and no clamp was near enough to pull the plate down. Glue does not fill gaps with strength.", "Sand until the chalk is gone all round, then space the clamps closer.", -1}); }
+            if (S.wide.size() == N && seated(f) < .85) { snprintf(t, sizeof t, "The %s meets only %.0f%% of the lining.", nm[f], seated(f) * 100); r.push_back({seated(f) < .6 ? 2 : 1, t, "The lining lies lower than the side in places, or holds badly there, so the plate rests on a thin edge.", "Leave the linings a little proud when you peg them on, and let the dish bring side and lining down together.", -1}); }
             if (bad && late > OPEN_MIN + 1) { snprintf(t, sizeof t, "The last clamp went on after %.0f minutes.", late); r.push_back({2, t, "The glue had already skinned over. It still squeezes out, but it no longer wets the wood on the other side.", "Rehearse dry: put every clamp on once, lay them out in order, and only then open the glue.", -1}); } }
         std::stable_sort(r.begin(), r.end(), [](const Advice& a, const Advice& b) { return a.severity > b.severity; }); return r;
     }
@@ -164,7 +190,7 @@ public:
     }
     void plane(const Vec& e, double q[3]) const { double A[3][4] = {}; for (int i = 0; i < N; ++i) { const double v[3] = {1, pt[i].x, pt[i].y + .2475}; for (int a = 0; a < 3; ++a) { for (int b = 0; b < 3; ++b) A[a][b] += v[a] * v[b]; A[a][3] += v[a] * e[i]; } } solve3(A, q); }
 private:
-    void glueEdge(Plate& p, int f) const { p.rim = 3e6; p.rimRot = 20; if (side[f].glued) { const int n = (int)outline().size() / 2; p.rimAt.resize(n); for (int i = 0; i < n; ++i) p.rimAt[i] = std::max(.002, side[f].bond[i * N / n]); } }
+    void glueEdge(Plate& p, int f) const { p.rim = 3e6; p.rimRot = 20; if (side[f].glued) { const int n = (int)outline().size() / 2; p.rimAt.resize(n); for (int i = 0; i < n; ++i) p.rimAt[i] = std::max(.002, side[f].bond[i * N / n] * seat(f, i * N / n)); } }
     static void solve3(double A[3][4], double q[3]) { for (int c = 0; c < 3; ++c) { int p = c; for (int r = c + 1; r < 3; ++r) if (std::fabs(A[r][c]) > std::fabs(A[p][c])) p = r; for (int k = 0; k < 4; ++k) std::swap(A[c][k], A[p][k]); for (int r = 0; r < 3; ++r) if (r != c) { const double m = A[r][c] / A[c][c]; for (int k = c; k < 4; ++k) A[r][k] -= m * A[c][k]; } } for (int c = 0; c < 3; ++c) q[c] = A[c][3] / A[c][c]; }
     // Height and two tilts of the dish so that the springy edge carries `newton` centred on (px, py). Newton's method on three balances.
     void settle(const Vec& e, double px, double py, double newton, double q[3], Vec& load) const {

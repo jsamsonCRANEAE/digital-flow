@@ -38,7 +38,7 @@ public:
 
     // ---------- what your own bridge, saddle, nut, pins, tuners and neck bolts bring, from the benches where you make them ----------
     // Everywhere 0 means the shop's own, so an old save reads as it always did
-    enum { BLANK, SPRING, SLOT, THICK = SLOT + 2, CROWN = THICK + 2, STAND = CROWN + ST, NOTCH = STAND + 2, PINUP = NOTCH + ST, CHIP = PINUP + ST, LOOSE = CHIP + ST, TIPS = LOOSE + ST, OWN };
+    enum { BLANK, SPRING, SLOT, THICK = SLOT + 2, CROWN = THICK + 2, STAND = CROWN + ST, NOTCH = STAND + 2, PINUP = NOTCH + ST, CHIP = PINUP + ST, LOOSE = CHIP + ST, TIPS = LOOSE + ST, ROUND, OWN };
     double own[OWN] = {}, born[ST];                                       // born: the heights of the shop's nut slots, from the seed
     double startBone(int e) const { return own[STAND + e] > 0 ? own[STAND + e] : e ? .0052 : .0056; }
     double startNut(int i) const { return own[NOTCH + i] > 0 ? own[NOTCH + i] : born[i]; }
@@ -48,7 +48,7 @@ public:
     double slack0(int i) const { return SLACK * (1 + 500 * own[PINUP + i] + 250 * own[CHIP + i]); }                                                             // ESTIMATE: a ball end that sits high, or on a chipped hole, beds in for longer
     // Hands over what you made. A bridge that is glued stays the bridge that was glued. A new saddle or a new nut starts from its own height again, one that has not changed keeps the work done on it here
     void given(const double* g) {
-        static const double most[] = {.02, 5, .008, .008, .008, .008}; double w[OWN]; for (int i = 0; i < OWN; ++i) { const double top = i < CROWN ? most[i] : i < STAND ? .006 : i < NOTCH ? .015 : i < PINUP ? .004 : i < LOOSE ? .02 : i < TIPS ? 1 : .01; w[i] = std::isfinite(g[i]) && g[i] > 0 && g[i] <= top ? g[i] : 0; }
+        static const double most[] = {.02, 5, .008, .008, .008, .008}; double w[OWN]; for (int i = 0; i < OWN; ++i) { const double top = i < CROWN ? most[i] : i < STAND ? .006 : i < NOTCH ? .015 : i < PINUP ? .004 : i < LOOSE ? .02 : i < TIPS ? 1 : i < ROUND ? .01 : 40; w[i] = std::isfinite(g[i]) && g[i] > 0 && g[i] <= top ? g[i] : 0; }
         if (glued) for (int i = BLANK; i < THICK; ++i) w[i] = own[i]; auto differs = [&](int a, int b) { for (int i = a; i < b; ++i) if (std::fabs(w[i] - own[i]) > 1e-4 * std::max(w[i], own[i])) return true; return false; };
         const bool saddle = differs(THICK, NOTCH), nuts = differs(NOTCH, PINUP); double was[ST]; for (int i = 0; i < ST; ++i) was[i] = slack0(i); for (int i = 0; i < OWN; ++i) own[i] = w[i]; for (int i = 0; i < ST; ++i) loose[i] += slack0(i) - was[i];
         if (saddle) { bone[0] = startBone(0); bone[1] = startBone(1); for (int i = 0; i < ST; ++i) crown[i] = startCrown(i); } if (nuts) for (int i = 0; i < ST; ++i) nut[i] = startNut(i); pull(nullptr);
@@ -67,7 +67,11 @@ public:
     void slide(int end, double d) { if (glued || masked) return; off[end] = std::clamp(off[end] + d, -.012, .012); shopMin += .02; }
 
     // ---------- fitting its underside to the dome ----------
-    double under_(int k, double tilt) const { const double x = partX(k); return under[k] + x * x / 2 / DOME + tilt * x; }
+    double under_(int k, double tilt) const { const double x = partX(k); return under[k] + x * x / 2 / dome() + tilt * x; }
+    double dome() const { return own[ROUND] > 3 && own[ROUND] < 40 ? own[ROUND] : DOME; }     // your own top may have settled flatter or rounder than the drawing
+    // Splits and gaps you left beside the binding still show when the finish goes on. v: 31 places from the neck round to the tail, 0 to 1. Only before the first pad touches the wood
+    void edges(const double* v) { if (sessions || charge > 0) return; for (double f : film) if (f > 0) return; const auto& o = outline(); const int n = (int)o.size() / 2; const auto& p = top();
+        for (size_t c = 0; c < p.cells.size(); ++c) { double d = 1; int k = 0; for (int i = 0; i < n; ++i) { const double e = std::hypot(o[2 * i] - p.cells[c].x, o[2 * i + 1] - p.cells[c].y); if (e < d) { d = e; k = i; } } const double u = double(k) / n, h = (u <= .5 ? u : 1 - u) * 60; const int a = std::min(29, int(h)); flaw[p.index[c]] = d < .008 && std::isfinite(v[0]) ? std::clamp(v[a] + (h - a) * (v[a + 1] - v[a]), 0., 1.) : 0; } }
     // One stroke on sandpaper taped to the top. lean: where the hand presses, -1 the bass wing, 1 the treble wing. Only what touches wears
     void sand(double lean, int strokes = 1) {
         if (glued) return; const double w = 2 * HALF / (NB - 1); for (int s = 0; s < strokes; ++s) { double lo = 0, hi = .002, g0 = 1; for (int k = 0; k < NB; ++k) g0 = std::min(g0, under_(k, -lean * .003));

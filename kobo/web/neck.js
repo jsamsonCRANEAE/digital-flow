@@ -52,7 +52,7 @@ export function neckBench(kit) {
   const nextSlot = () => { for (let n = 1; n <= FR; n++) if (A.fr[n].slot < 0 || A.fr[n].deep < deepGoal(n) - .05) return n; return 0; }, nextFret = () => { for (let n = 1; n <= FR; n++) if (A.fr[n].slot >= 0 && (A.fr[n].proud[0] < 0 || Math.max(...A.fr[n].proud) > .02)) return n; return 0; };
   const snap = () => { A.undo.push({p: Array.from(kit.doubles(x.neck_pack())), h: A.help.slice()}); if (A.undo.length > 40) A.undo.shift(); }, save = () => ({p: Array.from(kit.doubles(x.neck_pack()), v => +v.toPrecision(7)), h: A.help});
   // What your own blank brings to this neck. NaN stands for the shop's
-  const given = () => x.neck_given(...['gap0', 'side0', 'rodDeep', 'rodW', 'rodLoose'].map(k => kit.carry('kasagi.' + k, NaN)));
+  const given = () => x.neck_given(...['gap0', 'side0', 'rodDeep', 'rodW', 'rodLoose'].map(k => kit.carry('kasagi.' + k, NaN)), kit.carry('hari.crown', 0), kit.carry('heri.saddle', 0), kit.carry('waku.square', 0));
   const load = o => { if (!o?.p?.length) return; kit.poke(o.p); x.neck_unpack(); given(); A.help = o.h || []; redraw(); if (A.fr) place(nextSlot() || 1); A.fx = nextFret() || 1; };
   function back() { const o = A.undo.pop(); if (!o) return; const n = A.n; load(o); if (A.fr[n].slot < 0 || A.fr[n].deep < deepGoal(n) - .05) { place(n); if (A.fr[n].slot >= 0) A.at = A.fr[n].slot; } done(); kit.hush(); }
   function done() { kit.keep(); kit.slip(); kit.tray(); }

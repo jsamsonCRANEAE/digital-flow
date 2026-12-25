@@ -21,13 +21,13 @@ struct Ageing {
     static constexpr double FSP = 28;            // fibre saturation, percent
     static constexpr double HELD = .5;           // ESTIMATE: share of that strain left as stress after dome movement and relaxation
     static constexpr double TAU_DAYS = 12;       // ESTIMATE: time constant for a finished guitar to follow the room
-    double mcGlued = emc(45, 21), mc = mcGlued, worst = 0; bool cracked = false; double day = 0, crackDay = -1;
+    double mcGlued = emc(45, 21), mc = mcGlued, worst = 0, pull = 1; bool cracked = false; double day = 0, crackDay = -1;
     void step(const Wood& w, const Climate& c, double days) {
         const double target = emc(c.rh, c.tC);
         mc += (target - mc) * (1 - std::exp(-days / TAU_DAYS)); day += days;
         const double s = stress(w); worst = std::max(worst, s);
         const double limit = w.tensPerp > 0 ? w.tensPerp : 2.5e6;
-        if (!cracked && s > limit) { cracked = true; crackDay = day; }
+        if (!cracked && s * pull > limit) { cracked = true; crackDay = day; }
     }
     double shrink(const Wood& w) const { return (w.shrinkR > 0 ? w.shrinkR : 4) / 100 * (mcGlued - mc) / FSP; }
     double stress(const Wood& w) const { return std::max(0., shrink(w)) * w.ER * HELD; }
@@ -58,14 +58,22 @@ public:
         std::vector<double> next; next.reserve(under.size());
         for (size_t i : under) { double high = 0; for (size_t j : under) if (std::fabs(plate.cells[j].y - plate.cells[i].y) < .137) high = std::max(high, plate.cells[j].h); next.push_back(std::min(plate.cells[i].h, high - c)); }
         for (size_t i = 0; i < under.size(); ++i) { plate.cells[under[i]].h = next[i]; if (next[i] < CRACK) { fail("Planed through."); return false; } }
+        if (plate.ring.on() && plate.underRing() < 5e-4) { fail("Planed through to the rosette."); return false; }
         dirty = true; return true;
     }
-    bool brace(const std::string& p) {
+    // mine: braces from your own brace bench. Height, bond and slide off the line for each of the nine, then stiffness by slope of the fibres, the X at its crossing, humidity at gluing, and the dome that is left. Empty: the shop's
+    static constexpr int MINE = 31; Vec mine;
+    bool brace(const std::string& p, const Vec& own = {}) {
         const auto& d = kobo::braces(p); if (d.empty() || cracked) return false;
-        record({"brace:" + p, air.rh}, 120); pattern = p; gluedRH = air.rh; plate.braces.clear();
+        const bool my = own.size() == MINE && d.size() == 9;
+        record({"brace:" + p, my ? own[29] : air.rh, my ? 1. : 0.}, my ? 0 : 120); pattern = p; gluedRH = my ? own[29] : air.rh; plate.braces.clear(); mine = my ? own : Vec{}; plate.dome = my ? own[30] : 0;
         for (auto& b : d) plate.braces.push_back({b.name, b.x0, b.y0, b.x1, b.y1, b.w, Vec(60, b.h), b.h});
-        shopMin += 24 * 60; dirty = true; return true;
+        if (my) { for (int i = 0; i < 9; ++i) { auto& b = plate.braces[i]; b.h.assign(60, own[i]); b.blank = own[i]; b.bond = own[9 + i]; b.E *= own[27]; const double L = Plate::len(b), nx = -(b.y1 - b.y0) / L * own[18 + i], ny = (b.x1 - b.x0) / L * own[18 + i]; b.x0 += nx; b.x1 += nx; b.y0 += ny; b.y1 += ny; } plate.braces[0].soft = own[28]; }
+        else shopMin += 24 * 60;                                          // your own time and nights are booked at the brace bench
+        dirty = true; return true;
     }
+    // Your own rosette lies in the top: from here on there is less spruce to plane away under it
+    bool ring(const Vec& left, const Vec& beta) { if (left.size() != 72 || beta.size() != 72 || cracked) return false; record({"ring"}, 0); plate.ring = {left, beta}; dirty = true; return true; }
     // Shave a brace around position t (0..1) by `cut` metres
     bool carve(int i, double t, double cut, double reach = .05) {
         if (cracked || i < 0 || i >= (int)plate.braces.size()) return false;
@@ -123,7 +131,7 @@ public:
     Bench replay(size_t n) const {
         Bench b(wood.id, seed0);
         for (size_t i = 0; i < n && i < log.size(); ++i) { const auto& e = log[i];
-            if (e.what == "plane") b.plane(e.a, e.b, e.c, e.d); else if (e.what == "carve") b.carve((int)e.a, e.b, e.c, e.d); else if (e.what == "air") b.setAir(e.a, e.b); else if (e.what.rfind("brace:", 0) == 0) b.brace(e.what.substr(6)); }
+            if (e.what == "plane") b.plane(e.a, e.b, e.c, e.d); else if (e.what == "carve") b.carve((int)e.a, e.b, e.c, e.d); else if (e.what == "air") b.setAir(e.a, e.b); else if (e.what == "ring") b.ring(plate.ring.left, plate.ring.beta); else if (e.what.rfind("brace:", 0) == 0) b.brace(e.what.substr(6), e.b > 0 ? mine : Vec{}); }
         return b;
     }
 
@@ -131,9 +139,12 @@ public:
     std::vector<Advice> mentor() {
         std::vector<Advice> r; char t[400];
         double lo = 1, hi = 0, m = 0; for (auto& c : plate.cells) { lo = std::min(lo, c.h); hi = std::max(hi, c.h); m += c.h; } m /= plate.cells.size();
-        if (cracked) r.push_back({2, failure, "Below about 1.4 mm the cutter has nothing left to bear on and the board splits along the grain.", "Rewind to the pass before it. Set the iron finer, and measure every few strokes.", crackEvent});
+        const bool ringOut = cracked && plate.ring.on() && plate.underRing() < 5e-4; if (ringOut) r.push_back({2, failure, "The channel took its depth from the show face, and you were planing the other one. Under the ring there was only half a millimetre of spruce left.", "Rewind to the pass before it, and stop thinning round the soundhole sooner. A shallower channel leaves more room.", crackEvent});
+        if (!cracked && plate.ring.on() && plate.underRing() < 1.2e-3) { snprintf(t, sizeof t, "There is %.1f mm of spruce left under the rosette.", plate.underRing() * 1e3); r.push_back({1, t, "The ring is let in from the other face, and every pull on this side takes wood from under it.", "Leave the ring round the soundhole alone now, and thin the rest.", lastOf("plane")}); }
+        if (cracked && !ringOut) r.push_back({2, failure, "Below about 1.4 mm the cutter has nothing left to bear on and the board splits along the grain.", "Rewind to the pass before it. Set the iron finer, and measure every few strokes.", crackEvent});
         if (!cracked && hi - lo > 4e-4) { snprintf(t, sizeof t, "The board runs from %.2f to %.2f mm.", lo * 1e3, hi * 1e3); r.push_back({1, t, "Stiffness follows the cube of thickness, so a thin patch moves far more than its neighbours.", "Overlap each pass by half, and plane the thick areas first.", lastOf("plane")}); }
         if (m < .0024) { snprintf(t, sizeof t, "The average thickness is %.2f mm.", m * 1e3); r.push_back({1, t, "Published steel-string tops run 2.4 to 3.3 mm.", "Only an unusually stiff board earns this. Check the deflection dial before going further.", lastOf("plane")}); }
+        for (const auto& b : plate.braces) if (b.bond < .6) { snprintf(t, sizeof t, "%s holds on %.0f%% of its foot.", b.name.c_str(), b.bond * 100); r.push_back({b.bond < .3 ? 2 : 1, t, "A brace that is loose in part adds little stiffness, and it buzzes.", "Take it back to the brace bench. A loose brace is worked off and glued again before the box is closed.", eventOf("brace:")}); break; }
         if (gluedRH > 50) { snprintf(t, sizeof t, "The braces were glued at %.0f%% humidity.", gluedRH); r.push_back({2, t, "The board was swollen. When it dries in a normal room it shrinks against the braces, flattens and can crack.", "Bring the shop to 40-50% and let the wood settle for a week before gluing.", eventOf("brace:")}); }
         if (gluedRH >= 0 && gluedRH < 35) r.push_back({1, "The braces were glued in very dry air.", "The board will swell in a normal room and dome more than you planned.", "Aim for 40-50%.", eventOf("brace:")});
         for (size_t i = 0; i < plate.braces.size(); ++i) { auto& b = plate.braces[i]; double h = 0; for (size_t k = 20; k < 40; ++k) h += b.h[k] / 20; const double left = std::pow(h / b.blank, 3);

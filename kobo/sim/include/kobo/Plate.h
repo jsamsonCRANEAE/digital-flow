@@ -19,7 +19,7 @@ constexpr double PI = 3.14159265358979323846;
 using Vec = std::vector<double>;
 
 // E and rho default to Sitka spruce, woods.json plus the 10% shear correction
-struct Brace { std::string name; double x0, y0, x1, y1, w; std::vector<double> h; double blank; bool glued = true; double E = 12.133e9, rho = 425; };  // h: metres at equal stations
+struct Brace { std::string name; double x0, y0, x1, y1, w; std::vector<double> h; double blank; bool glued = true; double E = 12.133e9, rho = 425; double bond = 1, soft = 1; };  // h: metres at equal stations. bond: share of the foot that holds the plate. soft: what is left of the stiffness where a leg is notched for the crossing
 
 class Plate {
 public:
@@ -50,6 +50,7 @@ public:
     Wood wood;
     bool hole;                                                            // the back has none
     Vec rimAt;                                                            // optional: share of the edge spring at each outline point, for a poor glue joint
+    double dome = 0;                                                      // m: radius it was glued to. 0: the one in the drawing
     double arch = 0;                                                      // N/m3: push-back of an arched plate whose rim cannot spread
     double rim = 0, rimRot = 0;                                          // springs along the edge: 0 free, large glued
 
@@ -61,6 +62,15 @@ public:
         return r;
     }
     void setThickness(double h) { for (auto& c : cells) c.h = h; }
+    // Your own rosette, 72 sectors of 5 degrees clockwise from the neck side: how deep its strips still lie in the top, m, and how much of each is bonded. Empty: the shop's ring, which counts as solid wood
+    struct Ring { Vec left, beta; bool on() const { return left.size() == 72 && beta.size() == 72; } } ring;
+    int ringAt(const Cell& c) const { const double X = c.x, Y = c.y - HOLE_Y, r = std::hypot(X, Y); if (!ring.on() || r < .055 || r > .065) return -1; const double a = std::atan2(X, Y); return std::clamp(int((a < 0 ? a + 2 * PI : a) / (2 * PI) * 72), 0, 71); }
+    // The thickness that bends: a strip that has let go of its channel carries nothing
+    double stiffAt(size_t p) const { const double T = cells[p].h; const int k = ringAt(cells[p]); if (k < 0 || ring.beta[k] >= 1) return T; return T * std::cbrt(ring.beta[k] + (1 - ring.beta[k]) * std::pow(1 - std::min(1., ring.left[k] / T), 3)); }
+    // Least wood under the ring, m. 9 where there is no ring of your own
+    double underRing() const { double m = 9; if (ring.on()) for (const auto& c : cells) { const int k = ringAt(c); if (k >= 0) m = std::min(m, c.h - ring.left[k]); } return m; }
+    // How much more the thin places beside loose strips pull when the top shrinks. 1 without a ring of your own
+    double ringPull() const { double m = 1; if (ring.on()) for (const auto& c : cells) { const int k = ringAt(c); if (k >= 0) m = std::max(m, 1 / std::max(.1, 1 - (1 - ring.beta[k]) * ring.left[k] / c.h)); } return m; }
     double thicknessAt(double x, double y) const { return cells[nearest(x, y)].h; }
     size_t nearest(double x, double y) const {
         size_t k = 0; double d = 1e9;
@@ -85,7 +95,7 @@ public:
         const double nRL = wood.nuLR * wood.ER / wood.EL, q = 1 / (12 * (1 - wood.nuLR * nRL));
         std::array<double, N> a, b, c;
         for (size_t p = 0; p < cells.size(); ++p) {
-            const Shape& s = B[p]; const double h3 = std::pow(cells[p].h, 3), dA = cells[p].dA;
+            const Shape& s = B[p]; const double h3 = std::pow(ring.on() ? stiffAt(p) : cells[p].h, 3), dA = cells[p].dA;
             const double d11 = wood.ER * h3 * q * dA, d12 = wood.nuLR * d11, d22 = wood.EL * h3 * q * dA, d66 = 4 * wood.GLR * h3 / 12 * dA, m = wood.rho * cells[p].h * dA;
             for (int i = 0; i < N; ++i) { a[i] = d11 * s.xx[i] + d12 * s.yy[i]; b[i] = d12 * s.xx[i] + d22 * s.yy[i]; c[i] = d66 * s.xy[i]; }
             for (int i = 0; i < N; ++i) { double *k = &K[i * N], *mm = &M[i * N]; const double X = s.xx[i], Y = s.yy[i], Z = s.xy[i], W = m * s.w[i];
@@ -100,7 +110,7 @@ public:
                 eval(x, y, s);
                 const double Ep = wood.ER * tx * tx * tx * tx + wood.EL * ty * ty * ty * ty + (4 * wood.GLR + 2 * wood.nuLR * wood.ER) * tx * tx * ty * ty;
                 const double Ab = br.E * br.w * h, Ap = Ep * .05 * hp, z = Ab * (h + hp) / 2 / (Ab + Ap);
-                const double EI = br.E * br.w * h * h * h / 12 + Ab * std::pow((h + hp) / 2 - z, 2) + Ap * z * z;
+                const double EI = (br.E * br.w * h * h * h / 12 + br.bond * (Ab * std::pow((h + hp) / 2 - z, 2)) + br.bond * (Ap * z * z)) * (e == 5 * n / 12 ? br.soft : 1);   // a brace that lets go of the plate is left with its own stiffness alone. 25 of 60: where the X crosses
                 const double A = std::max(br.w, h), Bm = std::min(br.w, h), J = A * Bm * Bm * Bm * (1. / 3 - .21 * Bm / A * (1 - std::pow(Bm / A, 4) / 12)), GJ = .0625 * br.E * J, m = br.rho * br.w * h * ds;
                 for (int i = 0; i < N; ++i) { cu[i] = tx * tx * s.xx[i] + 2 * tx * ty * s.xy[i] + ty * ty * s.yy[i]; tw[i] = tx * ty * (s.yy[i] - s.xx[i]) + (tx * tx - ty * ty) * s.xy[i]; }
                 for (int i = 0; i < N; ++i) for (int j = 0; j <= i; ++j) { K[i * N + j] += ds * (EI * cu[i] * cu[j] + GJ * tw[i] * tw[j]); M[i * N + j] += m * s.w[i] * s.w[j]; }

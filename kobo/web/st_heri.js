@@ -362,6 +362,6 @@ export function heriBench(kit, own) {
     ready, slip, tray, redraw, guide, back: backUp, save: () => A.st.touched ? log.save() : null, load: o => { log.load(o); woodsAgain(); if (o?.p) A.care = {heri_lip: 1, heri_graft: 1, heri_ledge: 1, heri_cord: 1, heri_scrape: 1}; },
     // What the other benches may know once both plates are bound, or null. See docs/stations/heri.md
     results: () => json(x.heri_result()), elsewhere() {},
-    enter(t) { G.visible = true; if (A.modeWas !== t) A.said = ''; A.modeWas = t; woods(); settle(t); tellAt = .7; }, leave() { G.visible = false; A.hand = null; kit.rasp(false); A.care[S.tool] = A.care[S.tool]; },
+    enter(t) { x.heri_waist(kit.carry('waku.stand', 0)); G.visible = true; if (A.modeWas !== t) A.said = ''; A.modeWas = t; woods(); settle(t); tellAt = .7; }, leave() { G.visible = false; A.hand = null; kit.rasp(false); A.care[S.tool] = A.care[S.tool]; },
     down, move, up, cursor, at, grip, view, frame};
 }

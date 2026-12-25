@@ -6,6 +6,7 @@ static double r3(double v) { v = std::round(v * 1000) / 1000; return v == 0 ? 0 
 API void heri_new(int seed) { T = std::make_unique<Heri>(unsigned(seed)); }
 API int heri_pack() { pack.clear(); IO o{true, pack}; T->io(o); return (int)pack.size(); }
 API void heri_unpack() { if (inb.empty()) return; T = std::make_unique<Heri>(); IO o{false, inb}; T->io(o); }
+API void heri_waist(double mm) { T->waist(mm); }
 API void heri_wood(double top, double side) { T->wood(top, side); }
 // one stroke along the rim. kind: 0 trim, 1 knife on the plate, 2 knife on the side, 3 pare the step, 4 pare the ledge, 5 scrape above, 6 scrape the side
 API void heri_begin(int kind, int f, int i, double a, double b, int n) { T->begin(kind, f, i, a, b, n); }

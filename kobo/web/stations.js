@@ -29,7 +29,7 @@ function check(b, id) { const no = t => { throw new Error(`station ${id}: ${t}`)
   for (const t of T) { if (!t.startsWith(id + '_')) no(`tool ${t} must begin with ${id}_`); if (!b.hold[t]) no(`hold has no words for ${t}`); if (P.filter(q => q === t).length !== 1) no(`tool ${t} must stand in place exactly once`); } if (P.length !== T.length) no('place names a tool it does not have'); }
 
 export function stationsOf() {
-  const list = [], kept = {}, made = {}, left = {}, last = {}; let kit;
+  const list = [], kept = {}, made = {}, left = {}, last = {}, busy = new Set(); let kit;
   // ---------- what the stations tell the other benches ----------
   // carry('togi.iron', 1) is what your own iron can do, or 1 while the shop's work is on the guitar: before you have made anything, after you leave it to the shop, and where the station is hidden
   const carry = (name, neutral) => { const [id, k] = name.split('.'); return by(id) === 'you' ? made[id][k] ?? neutral : neutral; }, by = id => made[id] && !left[id] ? 'you' : 'shop';
@@ -38,11 +38,11 @@ export function stationsOf() {
   Object.assign(carry, {by, has: id => !!made[id], leave(id) { left[id] = true; }, take(id) { delete left[id]; }});
 
   const drop = (id, e) => { console.error(`The station ${id} is left out, and the shop does its work.`, e); const i = list.findIndex(b => b.name === id); if (i >= 0) list.splice(i, 1); delete made[id]; };
-  return {list, carry, read, drop, has: id => list.some(b => b.name === id),
+  return {list, carry, read, drop, begun: id => busy.has(id), has: id => list.some(b => b.name === id),
     // Loads every station that shows. One that is broken is left out, and the workshop opens without it
     async open(k, models) { kit = k; const G = kit.DATA.stations = {}, got = await Promise.all(IDS.map(async id => { try { const m = await import(`./st_${id}.js`); if (!m.ON && !wanted(id)) return; const d = await import(`./st_${id}.data.js`), core = await open(await unzip(d.CORE)), own = {...core, id, guide: d.GUIDE}; own.keeper = keeperOf(kit, own); G[id] = d.GUIDE; await models(d.MODELS); if (m.CSS) document.head.append(kit.el('style', {textContent: m.CSS}));
         const b = m[id + 'Bench'](kit, own); check(b, id); return b; } catch (e) { drop(id, e); } })); list.push(...got.filter(Boolean)); return list; },
-    ready(save) { Object.assign(kept, {st: save.st, carry: save.carry}); for (const b of list.slice()) try { b.ready(); b.load(save.st?.[b.name]); } catch (e) { drop(b.name, e); } read(); for (const b of list) if (save.carry?.[b.name]?.left) left[b.name] = true; },
+    ready(save) { Object.assign(kept, {st: save.st, carry: save.carry}); for (const b of list.slice()) try { b.ready(); b.load(save.st?.[b.name]); if (save.st?.[b.name]) busy.add(b.name); } catch (e) { drop(b.name, e); } read(); for (const b of list) if (save.carry?.[b.name]?.left) left[b.name] = true; },
     // Nothing at all while no station has been worked, so such a save is the same as it always was. What belongs to a station that is hidden now is passed on untouched
-    save() { read(); const st = {...kept.st}, c = {...kept.carry}; for (const b of list) { const id = b.name, o = b.save(); if (o) st[id] = o; else delete st[id]; if (made[id]) c[id] = {v: made[id], ...(left[id] && {left: true})}; else delete c[id]; } return {...(Object.keys(st).length && {st}), ...(Object.keys(c).length && {carry: c})}; }};
+    save() { read(); const st = {...kept.st}, c = {...kept.carry}; for (const b of list) { const id = b.name, o = b.save(); if (o) { st[id] = o; busy.add(id); } else { delete st[id]; busy.delete(id); } if (made[id]) c[id] = {v: made[id], ...(left[id] && {left: true})}; else delete c[id]; } return {...(Object.keys(st).length && {st}), ...(Object.keys(c).length && {carry: c})}; }};
 }

@@ -42,9 +42,11 @@ public:
     // ---------- what your own blank brings, from the neck blank bench ----------
     double rodDeep = ROD_DEEP, rodW = ROD_W, rodLoose = 0;                 // underside and width of the rod's channel as you cut it, and the play left beside the rod
     // Anything that is not a number, or is out of all reason, means the shop's own: the draw this neck was born with, and the drawing's groove. So it can be called again and again
-    void given(double gap, double side, double deep, double wide, double loose) {
+    // What the body adds, mm: how much lower its flatter dome lies at the saddle, how far the binding there stands proud, and how far the foot of the neck block stands out over its 80 mm. The first two tip the neck back, so the line rises at the saddle. The last tips it forward
+    static double bodyAdds(double crown, double proud, double foot) { auto ok = [](double v) { return std::isfinite(v) && std::fabs(v) < 8 ? v : 0; }; return (ok(crown) + ok(proud) - ok(foot) * TO_SADDLE / .080) / 1e3; }
+    void given(double gap, double side, double deep, double wide, double loose, double plus = 0) {
         auto ok = [](double v, double a, double b) { return std::isfinite(v) && v >= a && v <= b; }; const Neck shop(seed);
-        gap0 = ok(gap, -.03, .03) ? gap : shop.gap0; side0 = ok(side, -.03, .03) ? side : shop.side0; rodDeep = ok(deep, .004, .016) ? deep : ROD_DEEP; rodW = ok(wide, .004, .012) ? wide : ROD_W; rodLoose = ok(loose, 0, .003) ? loose : 0;
+        gap0 = (ok(gap, -.03, .03) ? gap : shop.gap0) + (ok(plus, -.03, .03) ? plus : 0); side0 = ok(side, -.03, .03) ? side : shop.side0; rodDeep = ok(deep, .004, .016) ? deep : ROD_DEEP; rodW = ok(wide, .004, .012) ? wide : ROD_W; rodLoose = ok(loose, 0, .003) ? loose : 0;
     }
 
     // ---------- heel ----------
