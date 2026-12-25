@@ -1,6 +1,6 @@
 extends RefCounted
 ## What the player sees: pictures for the art director, and numbers for feet, faces and stillness. art_alive only prints: how quiet a minute without anybody is.
-## groups: art_slide art_turn art_hits art_talk art_face art_teams art_opening
+## groups: art_slide art_turn art_hits art_talk art_face art_teams art_opening art_group
 var T: Node
 
 # ---------------------------------------------------------------- pictures
@@ -244,3 +244,13 @@ func s_fart_opening() -> void:
 		if at > 7.9: await T.sim(0.4)
 		T._cap(false); await T.frames(3); await T.snap("art_open_%d" % i); T._cap(true); i += 1
 	Opening.force = false
+# ---------------------------------------------------------------- the picture at the end of a match
+func _won() -> void: T.fresh(); G.cfg.game = 0; G.cfg.time = 0; G.world.set_time(0.16); G.fight.begin(); await T.sim(4.4); T.at(World.ARENA.x - 3.0, 6.5, -PI / 2, -0.1); G.fight.wins = [1, 1]; G.fight.score = [7, 6]; G.player.tally = {"catch": 3, "bonk": 4}; G.fight.on_hit(G.player, G.fight.cool_team[0])
+func t_art_group() -> void:
+	await _won(); var p := G.player; var f := G.fight; T.ok(f.state == "end", "the match is over"); var at := p.position; await T.sim(0.6); T.ok(Group.last == 0, "the last bonk has a moment of its own"); await T.sim(2.6)
+	var close := f.warm_team.filter(func(k: Kid) -> bool: return k.position.distance_to(p.position) < 2.2).size() + f.cool_team.filter(func(k: Kid) -> bool: return k.position.distance_to(p.position) < 2.2).size()
+	T.ok(Group.last >= 5 and close >= 5 and p.position.distance_to(at) < 0.3, "then everybody stands round you, and you stayed where you were (%d of them)" % close); await T.frames(2); var c := G.player.cam; var toward := (c.global_position - p.position).normalized(); T.ok(G.fwd(p.yaw).dot(G.flat(toward).normalized()) > 0.8, "the camera looks you in the face")
+	var card := Rect2(G.ui.prize_p.position, G.ui.prize_p.size); var hid := 0; for k: Kid in f.warm_team + f.cool_team: if c.is_position_in_frustum(k.position + Vector3.UP) and card.has_point(c.unproject_position(k.position + Vector3.UP * k.size)): hid += 1
+	T.ok(card.position.x >= 10.0 and card.size.x > 300.0, "the prizes can be read (%s)" % card); T.ok(hid == 0, "nobody's face is behind the card (%d are)" % hid); T.ok(f.warm_team.all(func(k: Kid) -> bool: return k.cheer > 0.0), "and the winners cheer"); f.again(); await T.sim(0.3); T.ok(f.state == "count", "one button plays it again")
+	await _won(); p.wish = Vector3.FORWARD; await T.sim(1.6, func() -> void: p.wish = Vector3.FORWARD); T.ok(Group.last == 0, "whoever walks off is not called back for a picture"); p.wish = Vector3.ZERO; f.leave(); await T.sim(0.2)
+func s_art_group() -> void: await _won(); await T.sim(3.4)

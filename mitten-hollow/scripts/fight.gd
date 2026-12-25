@@ -314,6 +314,7 @@ func _finish() -> void:
 		G.ui.show_prizes(["The Mittens win!", "The Snowcaps win!", "A perfect tie!"][win if win >= 0 else 2], "%d - %d" % [wins[0], wins[1]] + ("" if win == 0 or even else "   ·   Warm hands, cold noses"), prizes); G.days.log.fight = [wins[0], wins[1]]; G.days.log.match = {"game": kind, "with": _names(warm_team), "against": _names(cool_team), "rounds": [wins[0], wins[1]], "level": int(G.cfg.difficulty)}
 		if warm_team.size() > 3 or fan or not usual(): G.days.log.mixed = true      # not the usual teams: friends' lines about it would not be true
 		else: G.days.log.erase("mixed")
+	if kind != "waves": Group.take()
 	G.ui.fight_marks(); G.main.task("fight"); if kind != "waves": s.fights += 1; s.wins += int(win == 0)
 	G.main.save_game()
 

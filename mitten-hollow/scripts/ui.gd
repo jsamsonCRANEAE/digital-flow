@@ -175,7 +175,9 @@ func show_prizes(a: String, b: String, list: Array) -> void:
 		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h); var c := ColorRect.new(); c.color = r[0].look.get("coat", ROSE); c.custom_minimum_size = Vector2(12, 12); c.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(c)
 		var n := label(r[0].kname, 18, INK, 600); n.custom_minimum_size.x = 96; h.add_child(n); var w := label(r[1], 18, PINE, 600); w.custom_minimum_size.x = 230; h.add_child(w); var k := label(r[2], 16, MUTE.darkened(0.12), 500); k.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; k.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(k)
 	var e := label("Once more? Or just wander off.", 14, MUTE.darkened(0.05), 500); e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(e)
-	_dock(prize_p, Control.PRESET_CENTER_TOP, Vector2(0, 108)); prize_p.modulate.a = 0.0; create_tween().tween_property(prize_p, "modulate:a", 1.0, 0.4)
+	if G.split.on or G.fight.kind == "waves": _dock(prize_p, Control.PRESET_CENTER_TOP, Vector2(0, 108))
+	else: prize_p.custom_minimum_size.x = 400; _dock(prize_p, Control.PRESET_CENTER_LEFT, Vector2(22, 0)); prize_p.grow_horizontal = Control.GROW_DIRECTION_END; prize_p.offset_left = 22.0; prize_p.offset_right = 22.0      # beside the picture of everybody: see group.gd
+	prize_p.modulate.a = 0.0; create_tween().tween_property(prize_p, "modulate:a", 1.0, 0.4)
 func pop_score(t: int) -> void:
 	var l := s_l if t == 0 else s_r; l.text = str(points(t)); l.pivot_offset = l.size / 2; l.scale = Vector2.ONE * 1.6; create_tween().tween_property(l, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 func pad_mode() -> bool: return G.main.using_pad

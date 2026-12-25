@@ -28,6 +28,11 @@ VIAddVersionKey "LegalCopyright" "${COPYRIGHT}"
 
 !define MUI_ICON "${ICON}"
 !define MUI_UNICON "${ICON}"
+; knitted by tools/make_setup.py
+!define MUI_WELCOMEFINISHPAGE_BITMAP "${__FILEDIR__}/setup/side.bmp"
+!define MUI_HEADERIMAGE
+!define MUI_HEADERIMAGE_RIGHT
+!define MUI_HEADERIMAGE_BITMAP "${__FILEDIR__}/setup/head.bmp"
 !define MUI_WELCOMEPAGE_TITLE "Mitten Hollow ${VERSION}"
 !define MUI_WELCOMEPAGE_TEXT "A snow day with nowhere to be.$\r$\n$\r$\nThis puts the game on your PC, just for you. If you have an earlier version, your hollow carries on where it was."
 !insertmacro MUI_PAGE_WELCOME

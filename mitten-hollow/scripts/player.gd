@@ -205,6 +205,7 @@ func _camera(dt: float) -> void:
 	if mode == "ride": eye_h = 1.12
 	_side = G.damp(_side, 0.62 if charge >= 0.0 else (0.0 if seated or mode in ["sled", "angel"] else (0.38 if mode != "ride" else 0.85)), 7.0, dt)
 	if seated and idle > 5.0 and lap == 0: cam_yaw += dt * 0.05; cam_pitch = G.damp(cam_pitch, -0.14, 0.4, dt)
+	if Group.last > 0 and G.fight.state == "end": _side = G.damp(_side, -1.95, 14.0, dt)      # the prizes hang on the left
 	if mode == "angel": cam_pitch = G.damp(cam_pitch, -1.0, 2.0, dt)
 	var b := Basis(Vector3.UP, cam_yaw) * Basis(Vector3.RIGHT, cam_pitch)
 	var tgt := shown() + Vector3.UP * eye_h
