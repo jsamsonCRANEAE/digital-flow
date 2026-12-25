@@ -170,8 +170,10 @@ Not covered:
 
 ## 12. The picture
 
-Twelve drawing techniques make the wood, metal, light and air look real (`web/picture.js`; in the workshop: timeline, *How the picture is made*). **They change only the drawing.** Switching each one off and on again brought back the identical picture, and thickness, weight and stiffness stayed the same.
+Sixteen drawing techniques make the wood, metal, light and air look real (`web/picture.js`, `web/water.js`; in the workshop: timeline, *How the picture is made*). The first twelve are the list in [this video's description](https://www.youtube.com/shorts/QrL8yWt7HMM); weathering, clear coat, depth of field and colour grading are our own. **They change only the drawing.** Switching each one off and on again brought back the identical picture, and thickness, weight and stiffness stayed the same.
 
 - They are drawn to look right, not measured. Fibres, tarnish and worn handles come from calculated noise, not from photographs of a species. Study real wood for its look.
+- The bright lines beside the glass of water are calculated from the bending of light in water (1.331 to 1.343 from red to violet). The thin glass wall is left out.
+- The film curve works on brightness only, so wood keeps its hue.
 - With the thickness colours on, the shimmer and the fibres are turned down, so the colours can be read.
-- **Speed on a graphics card has not been measured.** We had only software drawing, at about 2 pictures a second with everything on. There the workshop left techniques out by itself, as it should.
+- **Speed on a graphics card has not been measured.** We had only software drawing, at about 1.5 pictures a second with everything on. There the workshop left techniques out by itself, as it should.

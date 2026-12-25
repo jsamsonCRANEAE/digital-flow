@@ -169,3 +169,4 @@ kbd.long { background: #ffffff22; color: inherit; box-shadow: none; }
 @media (max-width: 800px) { #sheet.side { inset: 50vh 10px 10px 10px; width: auto; border-radius: 8px; } #sheet.side header { padding: 10px 14px; } #sheet.side header h2 { font-size: 19px; } #sheet.side #sheetBody { padding: 0 14px 20px; } #sheet.side #sheetBody > p { margin: 8px 0; } #sheet.side #sheetBody > p button { min-width: 0; padding: 0 12px; margin: 0 2px 6px 0; } }
 body:has(#sheet.side:not([hidden])) :is(#tray, #slip, #mentor) { visibility: hidden; }
 @media (max-width: 800px) { body:has(#sheet.side:not([hidden])) #roll { visibility: hidden; } }
+.touches h3 { font: 700 18px/1.3 "Shippori Mincho", serif; margin: 12px 0 0; }
