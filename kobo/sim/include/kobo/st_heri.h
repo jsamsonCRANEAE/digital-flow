@@ -188,6 +188,9 @@ public:
     // Where to go next: the safe run with the most lip left, or -1
     int nextRun(int f) const { int k = -1; double m = .05; for (int q = 0; q < 4; ++q) { double v = 0; int n = 0; for (int i = std::min(RUN[q].from, RUN[q].to); i <= std::max(RUN[q].from, RUN[q].to); ++i, ++n) v = std::max(v, over[f][i]); if (v > m + .02) { m = v; k = q; } } return k; }
 
+    // The nearest place that still needs this job, or -1. kind as in a stroke, 7 is the tape
+    int left(int kind, int f, int from) const { int k = -1; for (int i = 0; i < H; ++i) { const double t = target(f, i); const bool need = kind == 0 ? over[f][i] > .05 : kind == 1 ? kTop[i] < 1.1 && shelf[i] < 1 : kind == 2 ? kSide[f][i] < t - .02 && d[f][i] < t - .05 : kind == 3 ? shelf[i] < STEP - .12 : kind == 4 ? d[f][i] < t - .05 : kind == 5 ? pTop[f][i] > .02 : kind == 6 ? pSide[f][i] > .02 : gap[f][i] > .10; if (need && (k < 0 || std::abs(i - from) < std::abs(k - from))) k = i; } return k; }
+
     // ---------- the apprentice ----------
     // Careful, not perfect. Each job leaves its bit in help, and the rank says so
     void helper(int job, int f) { help |= 1 << (job * 2 + f); const auto wob = [&](int i, int k, double a) { return a * std::sin(i * .19 + 3 * hash(40 + k + f)); };
