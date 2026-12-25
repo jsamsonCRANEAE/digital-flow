@@ -1,7 +1,8 @@
 extends RefCounted
 ## One to four on the sofa: the audit. Checks that end in "(gap)" describe what 4.0 should do and fail today.
 ## Randomised: COUCH_SEED and COUCH_STEPS in the environment repeat a run exactly.
-## groups: couch_same,couch_swap,couch_cable couch_press,couch_ask couch_later couch_ghost,couch_drift couch_pages couch_late couch_tomorrow couch_dies couch_table couch_fit couch_control couch_churn couch_churn2 couch_back couch_stress couch_stress2 couch_stress3 couch_stress4 couch_stress5
+## groups: couch_same,couch_swap,couch_cable couch_press,couch_ask couch_ghost,couch_drift couch_pages couch_late couch_tomorrow couch_dies couch_table couch_fit couch_control couch_churn couch_churn2 couch_back couch_stress couch_stress2 couch_stress3 couch_stress4 couch_stress5
+## after 4.0: couch_later (a shop in your own view, a photo mode of your own)
 var T: Node
 
 # ---------------------------------------------------------------- helpers
@@ -156,7 +157,7 @@ func t_couch_pages() -> void: # the page stays open, its owner does not. Every b
 # ---------------------------------------------------------------- joining while a match is on
 func t_couch_late() -> void:
 	G.cfg.game = 0; await start(2); G.main.start_fight(); await T.sim(4.5); T.ok(G.fight.state == "play", "a match is on"); await T.by(5, JOY_BUTTON_A); await T.sim(0.4); var p := G.players[2]; T.ok(not p.in_fight, "who joins now is not in it")
-	p.position = G.world.at(0, 30); p.cam_yaw = 1.0; p.mug = 60.0; p.ammo = 1; await T.sim(0.2); var y := p.cam_yaw; G.fight.score = [7, 0]; G.fight.time = 0.02; await T.sim(5.6); T.ok(G.fight.round_n == 2, "round two has begun"); T.ok(absf(wrapf(p.cam_yaw - y, -PI, PI)) < 0.05, "it does not turn the head of somebody who is not in it (%.2f to %.2f) (gap)" % [y, p.cam_yaw]); T.ok(p.mug > 0.0, "nor take the mug out of their hands (%.0f) (gap)" % p.mug)
+	p.position = G.world.at(0, 30); p.cam_yaw = 1.0; p.mug = 60.0; p.ammo = 1; await T.sim(0.2); G.fight.score = [7, 0]; G.fight.time = 0.02; await T.sim(5.6); T.ok(G.fight.round_n == 2, "round two has begun");      # that nobody turns the head of a bystander or takes their mug: t_fights_late
 	T.ok(p.in_fight, "who joined in round one plays in round two (gap)")
 	# the bell, while a match is on
 	var b := G.world.bell.position; p.position = G.world.at(b.x + 1.2, b.z); G.dog.position = G.world.at(0, 20); await T.sim(0.3); await T.by(5, JOY_BUTTON_X); T.ok(G.main.state == "play", "a bystander at the bell does not stop everybody's match (%s, '%s') (gap)" % [G.main.state, G.ui._menu_name]); if G.main.state == "pause": G.main.resume()
