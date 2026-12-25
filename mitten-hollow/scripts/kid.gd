@@ -123,15 +123,14 @@ func dress(d: Dictionary, soon := false) -> void:
 	ball_mi = MK.new().ball(Vector3.ZERO, Vector3.ONE * 0.085, G.SNOW, 12).cubes(VX, G.snow_mat, true, true); ball_mi.position = Vector3(0, -0.41, -0.02); ball_mi.visible = false; arm_r.add_child(ball_mi)
 	var mm := MK.new(); World._mug(mm, Vector3(0, -0.06, 0), Color("e8c25a"), 1.0); mug_mi = mm.cubes(VX, mat, true, true); mug_mi.position = Vector3(-0.02, -0.38, -0.05); mug_mi.rotation.x = -1.35; mug_mi.visible = false; arm_r.add_child(mug_mi)
 	if ring == null:
-		if _hoop.is_empty(): MK.defer = false; _hoop = Vox.outward(Vox.new().sample(MK.new().torus(Vector3.ZERO, 0.42, 0.03, Color.WHITE, 28, 6, 0.9, 0, Vector3.ZERO, Vector3(1, 0.5, 1)), 0.05).arrays(0.05), false)      # modelled once, painted for each
-		ring = MeshInstance3D.new(); ring.mesh = Vox.build(_hoop, G.soft(0.0)); ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ring.visible = false; add_child(ring)
+		ring = MeshInstance3D.new(); ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ring.visible = false; add_child(ring)
 	body.scale = Vector3.ONE * size
 	MK.defer = false; mien = Face.new(self)
+	if in_fight: Badge.wear(self, true)
 	if soon:
 		_todo = MK.later; _made = []; _made.resize(_todo.size())
 		_job = WorkerThreadPool.add_group_task(func(i: int) -> void: var q: Array = _todo[i]; _made[i] = Vox.outward(Vox.new().sample(q[0], q[1]).arrays(q[1]), q[4]), _todo.size(), MK.hands(), true); if _worn == null: _first_clothes()
 	elif _worn: _worn.queue_free(); _worn = null
-static var _hoop := []
 ## Somebody new, with nothing on yet: look every picture, also while the game waits.
 func _first_clothes() -> void: while _job >= 0 and is_inside_tree(): await get_tree().process_frame; _dressed()
 func _dressed() -> void:
@@ -211,10 +210,9 @@ func _hat(h: MK, style: int, c: Color, R: float) -> void:
 			h.tube([Vector3(0, 0.32, 0), Vector3(0.02, 0.41, 0.03), Vector3(0.09, 0.45, 0.10), Vector3(0.18, 0.40, 0.17), Vector3(0.22, 0.29, 0.21)], 0.125, k, 14, 0, 0, 0.040); h.of(MK.FUR).ball(Vector3(0.225, 0.235, 0.215), Vector3.ONE * 0.066, Color("fffaf2"), 10)
 
 func set_team(t: int, on: bool) -> void:
-	team = t; in_fight = on; ring.visible = on
+	team = t; in_fight = on; Badge.wear(self, on)
 	var c := (G.WARM if t == 0 else G.COOL) if on else (look.scarf as Color)
 	scarf_mat.set_shader_parameter("tint", c)
-	(ring.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("tint", G.WARM.lightened(0.25) if t == 0 else G.COOL.lightened(0.3))
 
 func height_now() -> float: return (0.86 if crouch or mode in ["sit", "sled", "ride"] or plop > 0.0 or pack_t >= 0.0 else 1.28) * size if mode != "angel" else 0.35
 ## How high above the snow you are sitting on somebody.
@@ -476,7 +474,7 @@ func _animate(dt: float) -> void:
 	ball_mi.visible = (charge >= 0.0 or pack_t > 0.12) and ammo + int(pack_t > 0.0) > 0 and mug <= 0.0
 	ball_mi.scale = Vector3.ONE * (clampf(pack_t * 2.0, 0.2, 1.0) if pack_t >= 0.0 else 1.0 + maxf(charge, 0.0) * 0.25)
 	mug_mi.visible = mug > 0.0
-	if ring.visible: ring.position = Vector3(0, 0.06 + lift, 0)
+	if ring.visible: ring.position = Vector3(0, 0.06 + lift, 0); Badge.keep(self)
 	_breath -= dt
 	if _breath < 0.0:
 		_breath = randf_range(2.2, 3.4) / (1.0 + sp * 0.35)

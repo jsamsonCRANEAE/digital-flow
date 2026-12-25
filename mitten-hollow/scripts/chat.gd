@@ -38,20 +38,20 @@ static func shoot(p: Player, dt: float) -> void:
 ## Where to stand: a little to one side of the friend's face, nothing in between, you at the edge of the picture and not in the way.
 static func _view(p: Player, n: Npc) -> Dictionary:
 	var s := G.split; var size := Vector2(s.ports[p.seat].size) if s.on and p.seat < s.ports.size() else p.get_viewport().get_visible_rect().size; var a := size.x / maxf(size.y, 1.0) if size.y > 200.0 else 1.78
-	var half := tan(deg_to_rad((Split.fov_for(LENS, a) if s.on else LENS) * 0.5)); var tall := 1.35 * n.size; var d := tall / (2.0 * half * SHARE); var to := G.flat(p.position - n.position)
+	var half := tan(deg_to_rad((Split.fov_for(LENS, a) if s.on else LENS) * 0.5)); var tall := (1.35 if n.mode == "free" else 1.08) * n.size; var d := tall / (2.0 * half * SHARE); var to := G.flat(p.position - n.position)
 	var faced := to.normalized() if n.mode == "free" and to.length() > 0.1 else G.fwd(n.yaw); var foot := n.position + Vector3.DOWN * (0.22 if n.mode == "sit" else 0.0); var best := {}; var least := 4.0; var now := G.flat(p.cam.global_position - n.position).normalized()
-	for side: float in [1.0, -1.0]: for deg: float in [36.0, 28.0, 46.0, 57.0, 68.0, 20.0]:
+	for side: float in [1.0, -1.0]: for deg: float in [46.0, 38.0, 55.0, 64.0, 30.0, 74.0]:
 		var dir := faced.rotated(Vector3.UP, side * deg_to_rad(deg)); var at := foot + dir * d + Vector3.UP * tall * 0.86; at.y = maxf(at.y, G.world.ground(at.x, at.z) + 0.45)
 		var eye := n.position + Vector3.UP * n.size * (1.0 if n.mode == "free" else 0.75)
 		if p._cam_hit(at) or not G.world.touch(at, 0.25).is_empty() or G.world.blocked(at, eye - (eye - at).normalized() * 0.4): continue
-		var x := -dir.cross(Vector3.UP); var cost := absf(deg - 36.0) / 45.0 + 0.35 * absf(now.angle_to(dir)) / PI; var mine := 0.0
+		var x := -dir.cross(Vector3.UP); var cost := absf(deg - 46.0) / 45.0 + 0.35 * absf(now.angle_to(dir)) / PI; var mine := 0.0
 		for k: Kid in G.kids: # who else is in the picture, and where
 			if k == n: continue
 			var r := k.position - n.position; var deep := r.dot(dir); var off := r.dot(x) * d / maxf(d - deep, 0.4)      # as wide as it looks at the friend's distance
 			if k == p: mine = signf(r.dot(x)); if (at - k.position).length() < 1.25: cost += 1.5
 			if deep > -0.2 and deep < d + 0.2 and absf(off) < (0.62 if k != p else 0.56) * maxf(1.0, d / maxf(d - deep, 0.4)) * 0.75: cost += 2.0
 		if not s.on and mine > 0.0: cost += 0.12      # the list hangs on the left: better you there than your friend
-		if cost < least: least = cost; best = {"at": at, "look": foot + Vector3.UP * tall * 0.82 + x * mine * minf(0.30 * half * a * d, 0.75)}
+		if cost < least: least = cost; best = {"at": at, "look": foot + Vector3.UP * tall * 0.82 + x * mine * minf(0.17 * half * a * d, 0.5)}
 	return best
 
 ## Mittens talk, too: each friend in their own way. Now and then you nod.

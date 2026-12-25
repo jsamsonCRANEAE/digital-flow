@@ -27,7 +27,7 @@ func spawn(who: Kid, p: Vector3, v: Vector3) -> Ball:
 	b.node = _pool.pop_back() if not _pool.is_empty() else null
 	if b.node == null: b.node = MeshInstance3D.new(); b.node.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; b.node.mesh = _mesh; b.node.layers = 3; add_child(b.node)
 	b.tint = G.goods.snow_of(who); b.gold = who is Player and who.kit.ball == "b_gold"; b.node.material_override = G.goods.paint_of(b.tint); b.node.visible = true; b.node.position = p; b.node.reset_physics_interpolation()
-	b.node.scale = Vector3.ONE; live.append(b); return b
+	b.node.scale = Vector3.ONE; Badge.rim(b); live.append(b); return b
 func dye(b: Ball, c: Color) -> void: b.tint = c; b.node.material_override = G.goods.paint_of(c)
 ## One for two arms: slow, and nobody anywhere near stays dry.
 func grow(b: Ball) -> void: b.big = true; b.r = 0.30; b.v *= 0.9; b.node.scale = Vector3.ONE * 3.3

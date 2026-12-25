@@ -188,6 +188,7 @@ func _ring(ci: Control, n: int, r: float, u: float, c: Color, edge: float) -> vo
 	for i in n: var a := -PI / 2 + TAU * i / n; ci.draw_rect(Rect2((Vector2(cos(a), sin(a)) * r).snapped(Vector2(2, 2)) - Vector2.ONE * (u / 2 + 2), Vector2.ONE * (u + 4)), Color(INK, edge))
 	for i in n: var a := -PI / 2 + TAU * i / n; ci.draw_rect(Rect2((Vector2(cos(a), sin(a)) * r).snapped(Vector2(2, 2)) - Vector2.ONE * u / 2, Vector2.ONE * u), c)
 func draw_dot(dot: Control, who: Player, hit: float) -> void:
+	if Chat.of(who) > 0.3: return      # nobody aims at a friend who is talking
 	var on := who.charge >= 0.0
 	disc(dot, Vector2.ZERO, 1, 3.0 if on else 2.0, Color(INK, 0.35)); dot.draw_rect(Rect2(-2, -2, 4, 4) if on else Rect2(-1.5, -1.5, 3, 3), Color(1, 1, 1, 0.95 if on else 0.75))
 	var gold := on and who.golden()

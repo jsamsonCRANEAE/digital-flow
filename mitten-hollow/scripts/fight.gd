@@ -201,6 +201,7 @@ func on_catch(k: Kid, b: Balls.Ball) -> void:
 var _rings := {}
 func ring(t: int, r: float) -> MeshInstance3D:
 	var key := "%d %.1f" % [t, r]
+	if t < 2: var g := MeshInstance3D.new(); g.mesh = Badge.ring(t, r); var k := G.soft(0.0); k.set_shader_parameter("tint", Badge.tone(t)); g.material_override = k; g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; return g
 	if not _rings.has(key): var m := MK.new().torus(Vector3.ZERO, r, 0.035, Color.WHITE, 28, 6, 0.9, 0, Vector3.ZERO, Vector3(1, 0.5, 1)).cubes(0.05, G.soft(0.0), false); (m.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("tint", Color("ffc62e") if t > 1 else (G.WARM.lightened(0.25) if t == 0 else G.COOL.lightened(0.3))); _rings[key] = m.mesh; m.free()
 	var o := MeshInstance3D.new(); o.mesh = _rings[key]; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; return o
 

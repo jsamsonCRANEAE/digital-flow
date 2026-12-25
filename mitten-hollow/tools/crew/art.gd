@@ -1,6 +1,6 @@
 extends RefCounted
 ## What the player sees: pictures for the art director, and numbers for feet, faces and stillness. Audit round; some of these fail on purpose.
-## groups: art_slide art_turn art_alive art_hits art_talk
+## groups: art_slide art_turn art_alive art_hits art_talk art_face art_teams
 var T: Node
 
 # ---------------------------------------------------------------- pictures
@@ -37,7 +37,7 @@ func s_art_row() -> void:
 	G.dog.position = G.world.at(-9, 40); await T.wait(0.5); await _free(G.world.at(-4.9, 34.4, 1.2), G.world.at(-4.9, 31.0, 0.75), 46.0)
 # ---- fights: a rival at 3 m and 25 m, a friend beside you, a ball on its way
 func _duel(d: float, tod: float, over := false) -> void:
-	T.fresh(); G.cfg.game = 0; G.world.set_time(tod); G.cfg.time = 3 if tod > 0.45 else 0; G.fight.begin(); await T.sim(4.4); for w in G.builds.walls: w.visible = false
+	Engine.time_scale = 1.0; T.fresh(); G.cfg.game = 0; G.world.set_time(tod); G.cfg.time = 3 if tod > 0.45 else 0; G.fight.begin(); await T.sim(4.4); for w in G.builds.walls: w.visible = false
 	var ax: float = World.ARENA.x - 12.5; T.at(ax, 0.0, -PI / 2, -0.10)
 	for i in 3: var n: Npc = G.fight.cool_team[i]; n.set_physics_process(false); n.position = G.world.at(ax + d, [0.6, -2.6, 3.4][i]); n.yaw = PI / 2; n.reset_physics_interpolation()
 	var m: Npc = G.fight.warm_team[1]; m.set_physics_process(false); m.position = G.world.at(ax + d * 0.8, 2.0); m.yaw = -PI / 2; m.reset_physics_interpolation(); G.fight.warm_team[2].position = G.world.at(ax - 6.0, -8.0)
@@ -145,12 +145,63 @@ func t_art_alive() -> void:
 	print("    longest while with no new movement among six children: %.0f s; your own fidgets: %s" % [quiet[1], shots.keys()])
 	var near := 0; for c: Array in [[G.world, "_busy_trees"]]: near += (c[0].get(c[1]) as Array).size()
 	T.ok(near > 0 or seen.has("a tree drops its snow"), "in a minute some snow falls off a tree by itself")
-## While a friend tells you something: how big are they in the picture, and do you stand in front of them?
+## While a friend tells you something: how big are they in the picture, is anything in the way, and is there room for the words?
 func t_art_talk() -> void:
-	var least := 1.0
+	var least := 1.0; var hidden := 0; var p := G.player
 	for n in ["Juniper", "Bram", "Wren", "Otis", "Pip"]:
-		var x: Npc = await T._meet(n, 1); await T._go_on(x, 1); await T.wait(1.8); var c := G.cam; var p := G.player; var a := c.global_transform.affine_inverse() * (x.position + Vector3.UP * 0.7 * x.size); var b := c.global_transform.affine_inverse() * (p.position + Vector3.UP * 0.7)
-		var h := func(k: float, z: float) -> float: return 1.35 * k / (2.0 * -z * tan(deg_to_rad(c.fov / 2.0)))
-		var fr: float = h.call(x.size, a.z); var me: float = h.call(1.0, b.z); var gap := absf(a.x / -a.z - b.x / -b.z); var both := 0.27 / -a.z + 0.27 / -b.z
-		print("    %-8s %.0f%% of the picture's height, the head %.0f%%; you %.0f%%; %.1f m from the camera; %s" % [n, fr * 100.0, fr * 100.0 * 0.46 / 1.35, me * 100.0, -a.z, "you cover %.0f%% of them" % (100.0 * minf(1.0, (both - gap) / (0.54 / -a.z))) if both > gap else "clear of you"]); least = minf(least, fr); G.friends.stop()
-	T.ok(least > 0.40, "whoever tells you a story fills at least 40%% of the picture's height (%.0f%%)" % (least * 100.0))
+		var x: Npc = await T._meet(n, 1); await T._go_on(x, 1); await T.wait(1.8); var c: Camera3D = G.player.cam; p = G.player
+		var a := c.global_transform.affine_inverse() * (x.position + Vector3.UP * 0.7 * x.size); var fr := 1.35 * x.size / (2.0 * -a.z * tan(deg_to_rad(c.fov / 2.0))); var y := absf(a.y) + 0.65 * x.size
+		var wide := G.ui.get_viewport().get_visible_rect().size; var b := G.ui.bubbles[x].p as Control; var top := c.unproject_position(x.position + Vector3.UP * 1.30 * x.size).y
+		var seen := not G.world.blocked(c.global_position, x.position + Vector3.UP * x.size); var gap := ((p.position - c.global_position).cross(-c.global_basis.z)).length()
+		if not seen or b.position.y + b.size.y > top + 14.0 or b.position.y < 0.0: hidden += 1
+		print("    %-8s %.0f%% of the picture's height, %.1f m from the camera, words end %.0f px above the hat, %s" % [n, fr * 100.0, -a.z, top - b.position.y - b.size.y, "in plain sight" if seen else "SOMETHING IN BETWEEN"]); least = minf(least, fr); G.friends.stop(); await T.wait(1.0)
+		if n == "Pip": T.ok(Chat.of(p) == 0.0 and absf(c.fov - 58.0) < 3.0, "after the talk it is your own view again (%.0f degrees)" % c.fov)
+	T.ok(least > 0.40, "whoever tells you a story fills at least 40%% of the picture's height (%.0f%%)" % (least * 100.0)); T.ok(hidden == 0, "nothing in between, and the words stand clear of the hat (%d wrong)" % hidden)
+	# your own hand on the camera, a calm picture, and the others at the table
+	var j: Npc = await T._meet("Juniper", 1); await T._go_on(j, 1); await T.wait(1.4); T.ok(Chat.of(G.player) > 0.99, "the camera is there"); for i in 12: G.player.look_input(Vector2(0.04, 0.0)); await T.frames(1)
+	await T.wait(1.2); T.ok(Chat.of(G.player) == 0.0 and G.friends.who == j, "look round, and it is yours again while the friend goes on talking"); G.friends.stop()
+	var was: bool = G.cfg.calm; G.cfg.calm = true; j = await T._meet("Juniper", 1); await T.wait(0.5); await T._go_on(j, 1); await T.frames(3); var q := G.player.cam.global_transform; await T.wait(0.8); var d := q.origin.distance_to(G.player.cam.global_position); T.ok(Chat.of(G.player) == 1.0 and d < 0.02, "calm picture: one cut, and then it holds still (%.0f mm)" % (d * 1000.0)); G.friends.stop(); await T.frames(3); T.ok(Chat.of(G.player) == 0.0, "and one cut back"); G.cfg.calm = was
+	await T.crew(2); j = G.friends.npc("Juniper"); j.act = "idle"; j.act_t = 99.0; j.mode = "free"; j.position = G.world.at(3.0, 9.0); j.goal = j.position; G.friends.st.Juniper = {"i": 1, "s": "open", "day": 4, "v": 0}; G.players[0].position = G.world.at(3.3, 10.8); G.players[1].position = G.world.at(-4.0, 14.0); await T.wait(0.6); var o := G.players[1].cam.global_transform.origin; G.turn(G.players[0], func() -> void: G.friends.talk(j)); await T.wait(1.5)
+	T.ok(Chat.of(G.players[0]) > 0.99 and Chat.of(G.players[1]) == 0.0 and o.distance_to(G.players[1].cam.global_position) < 0.4, "two of you: only the view of whoever is talking moves"); G.friends.stop(); T.tidy()
+## Mouths move while somebody speaks, and are still again afterwards.
+func t_art_face() -> void:
+	T.fresh(); var x: Npc = G.main.npcs[0]; x.act = "idle"; x.act_t = 99.0; x.mode = "free"; x.giggle = 0.0; x.cheer = 0.0; var seen := [{}, 0, Face.SMILE]; await T.sim(0.2); T.ok(x.mien.shape == Face.SMILE, "a smile to begin with"); x.say("I have been up since before the snow stopped falling.", 4.0)
+	await T.sim(1.4, func() -> void: seen[0][x.mien.shape] = 1; if x.mien.shape != seen[2]: seen[1] += 1; seen[2] = x.mien.shape)
+	T.ok(seen[0].size() >= 3 and seen[1] >= 8, "the mouth moves while they speak (%d shapes, %d changes)" % [seen[0].size(), seen[1]]); await T.sim(3.0); T.ok(x.mien.shape == Face.SMILE, "and rests when they are done")
+	var p := G.player; p.bonk(Vector3.FORWARD); await T.sim(0.1); T.ok(p.mien.shape == Face.OOF and p.mien.brows[0].position.y > p.mien._home, "a snowball: oof, and the brows go up")
+func s_art_tpip() -> void: await _talk("Pip")
+func s_art_tfire() -> void: # by the fire, both sitting
+	var x: Npc = await T._meet("Bram", 1); var w := G.world.seats; x.seat = 4; x.act = "fire"; x.goal = w[4]; x.act_t = 99.0; x.mode = "sit"; x.position = w[4] + Vector3.UP * 0.02; x.yaw = G.yaw_of(-w[4]); G.player.position = w[5]; G.player.sit_at(w[5], -w[5]); await T.wait(0.8); await T._go_on(x, 1); await T.wait(1.7)
+func s_art_tsplit() -> void:
+	await T.crew(4); T._cap(true); G.world.set_time(0.12); var j := G.friends.npc("Wren"); j.act = "idle"; j.act_t = 99.0; j.mode = "free"; j.position = G.world.at(3.0, 9.0); j.goal = j.position; G.friends.st.Wren = {"i": 1, "s": "open", "day": 4, "v": 0}; T._look(G.players[0], 3.3, 10.8, 0.1); T._look(G.players[1], -4.0, 12.0, -0.6); T._look(G.players[2], 8.0, 13.0, 0.5); T._look(G.players[3], -2.0, 16.0, 0.2); await T.wait(0.6); G.turn(G.players[0], func() -> void: G.friends.talk(j)); await T.wait(1.6)
+# ---------------------------------------------------------------- teams at a glance
+## The same moment twice, with and without everything that says whose side somebody is on: what is different is what you can see of it.
+func _both(n: String, d: float, tod: float) -> void:
+	await _duel(d, tod); T._cap(false); await T.frames(3); await T.snap(n + "_a")
+	for k: Kid in G.kids:
+		k.ring.visible = false; var m := k.get_node_or_null("Mark") as Node3D
+		if m: m.visible = false
+	for b in G.balls.live: b.node.visible = false
+	for k: Kid in G.kids: k.set_process(false); k.set_physics_process(false)
+	G.main.set_physics_process(false); await T.frames(2); await T.snap(n + "_b"); T._cap(true); Engine.time_scale = 1.0; G.main.set_physics_process(true)
+func s_fart_teams() -> void:
+	for q: Array in [["t3d", 3.0, 0.16], ["t3n", 3.0, 0.64], ["t12d", 12.0, 0.16], ["t12n", 12.0, 0.64], ["t25d", 25.0, 0.16], ["t25n", 25.0, 0.64]]: await _both("art_" + q[0], q[1], q[2])
+func t_art_teams() -> void:
+	T.fresh(); G.cfg.game = 0; G.fight.begin(); await T.sim(4.4); var f := G.fight; var a: Kid = f.warm_team[0]; var w: Kid = f.warm_team[1]; var c: Kid = f.cool_team[0]
+	var grey := func(m: Mesh) -> String:
+		var v: PackedVector3Array = m.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]; var far := 0.0
+		for q in v: far = maxf(far, Vector2(q.x, q.z).length())
+		return "%d corners, %.2f m wide" % [v.size(), far]
+	T.ok(a.ring.mesh != c.ring.mesh and a.ring.mesh == w.ring.mesh, "each side has a ring of its own shape (%s; %s)" % [grey.call(a.ring.mesh), grey.call(c.ring.mesh)])
+	var snow := func(k: Kid) -> bool: return k.head.get_node("Band").visible and k.head.get_node("Band/Snow").visible
+	T.ok(f.warm_team.all(func(k: Kid) -> bool: return k.head.get_node("Band").visible and not snow.call(k)) and f.cool_team.all(snow), "plain hat bands here, snow on the bands there")
+	T.at(World.ARENA.x - 12.0, 0.0, -PI / 2); c.crouch = false; var sees := func(p: Player, k: Kid) -> bool: var m := k.get_node_or_null("Mark") as Sprite3D; return m != null and m.visible and (m.layers & (1 << (10 + p.seat))) != 0
+	c.set_physics_process(false); await T.frames(2); c.crouch = false; Badge.keep(c); Badge.keep(w); T.ok(sees.call(G.player, c) and not sees.call(G.player, w), "a rival wears a mark for you, a friend on your side does not"); c.crouch = true; Badge.keep(c); T.ok(not sees.call(G.player, c), "whoever ducks has no mark")
+	var night: float = G.world.night; G.world.night = 0.0; var day := Badge.tone(1); G.world.night = 1.0; T.ok(day.get_luminance() < 0.45 and Badge.tone(1).get_luminance() > 0.55, "deep blue on snow by day, light blue at night"); G.world.night = night
+	G.player.ammo = 3; G.player.throw_at(Vector3(4, 5, 0)); var b: Balls.Ball = G.balls.live[-1]; T.ok(b.node.get_node("Rim").visible, "a snowball in a fight has a dark rim"); f.leave(); await T.sim(0.3)
+	T.ok(G.kids.all(func(k: Kid) -> bool: return not k.ring.visible and (k.head.get_node_or_null("Band") == null or not k.head.get_node("Band").visible) and (k.get_node_or_null("Mark") == null or not k.get_node("Mark").visible)), "and afterwards everybody is dressed as before"); G.player.ammo = 3; G.player.throw_at(Vector3(4, 5, 0)); T.ok(not G.balls.live[-1].node.get_node("Rim").visible, "no rim outside a fight"); G.balls.clear()
+	var was: bool = G.cfg.rivals; G.cfg.rivals = true; await T.crew(4); G.fight.begin(); await T.sim(0.4); await T.frames(3); var good := 0
+	for n in G.split.panes: if Badge.NAMES[n.who.team] in n.tag_l.text and n.who.kname in n.tag_l.text: good += 1
+	T.ok(good == 4, "a shared screen: every corner says who you are and whose side you are on (%s)" % [G.split.panes.map(func(n: Pane) -> String: return n.tag_l.text)]); var right := true
+	for p in G.players: for k: Kid in f.warm_team + f.cool_team: Badge.keep(k); if k != p and sees.call(p, k) == (k.team == p.team): right = false
+	T.ok(right, "and everybody sees marks over their own rivals only"); G.fight.leave(); await T.frames(3); T.ok(G.split.panes.all(func(n: Pane) -> bool: return n.tag_l.text == n.who.kname), "after the match it is just your name again"); G.cfg.rivals = was; T.tidy()
