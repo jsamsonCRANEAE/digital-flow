@@ -198,7 +198,7 @@ tools/release.sh                                                            # th
 ```
 
 `tools/release.sh` builds what is committed, runs the checks on a Windows exe under Wine, proves that the exe for players is the same one without the
-test harness, starts it, installs and uninstalls it, and only then packs. `tools/release.sh --help` says what it needs and where it looks. The version is
+test harness, starts it, installs and uninstalls it, and only then packs. `--from <branch>` does the same for another branch. `tools/release.sh --help` says what it needs and where it looks. The version is
 `config/version` in `project.godot` and nowhere else; what is new in it goes into `docs/whats-new.md`; publisher and copyright are the two lines below the version.
 `docs/first-start-test.md` is what to try on a real PC afterwards. Every licence we owe is in the game (**Settings > Made with**) and in `LICENSES.txt`.
 

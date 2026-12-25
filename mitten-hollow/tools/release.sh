@@ -2,6 +2,7 @@
 # From the last commit to the files people download, or to nothing at all.
 #
 #   tools/release.sh                  build, check on Windows (Wine), compare, start once, install and uninstall, pack
+#   tools/release.sh --from <branch>  the same for another branch, which stays where it is: no need to check it out
 #   tools/release.sh --only cat,sled  only these groups of checks  \
 #   tools/release.sh --skip-checks    no checks                     } for trying things out: says so, and never packs
 #   tools/release.sh --dirty          with uncommitted changes     /
@@ -52,9 +53,9 @@ _group() {
 case "${1:-}" in _wine|_group) "$@"; exit $?;; esac
 
 # ---------------------------------------------------------------- what is asked for, and is everything here?
-ONLY=""; CHECKS=1; DIRTY=0; LEFT_OUT=()
+ONLY=""; CHECKS=1; DIRTY=0; FROM=HEAD; LEFT_OUT=()
 while [ $# -gt 0 ]; do case "$1" in
-	--only) ONLY="${2:?--only needs names}"; LEFT_OUT+=("all checks but $2"); shift;; --skip-checks) CHECKS=0; LEFT_OUT+=("the checks");; --dirty) DIRTY=1;;
+	--only) ONLY="${2:?--only needs names}"; LEFT_OUT+=("all checks but $2"); shift;; --skip-checks) CHECKS=0; LEFT_OUT+=("the checks");; --dirty) DIRTY=1;; --from) FROM="${2:?--from needs a branch}"; shift;;
 	-h|--help) sed -n '2,/^set /p' "$0" | sed '$d;s/^# \{0,1\}//'; exit 0;; *) die "I do not know $1. tools/release.sh --help";; esac; shift; done
 GODOT="$(find_tool "${GODOT:-godot}" godot4)" || die "no Godot found. Say where it is: GODOT=/path/to/godot"
 WINE="$(find_tool "${WINE:-wine64}" wine /usr/lib/wine/wine64)" || die "no Wine found, so nothing can be checked. WINE=/path/to/wine64"; export WINE
@@ -65,10 +66,11 @@ TEMPLATES="${TEMPLATES:-${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templa
 case "$WORK" in *[[:space:]]*) die "WORK must not have spaces in it: $WORK";; esac
 RUN="${RUN:-}"; JOBS="${JOBS:-4}"; OUT="${OUT:-$P/build}"
 
-VERSION="$(py setting "$P/project.godot" version)" || die "config/version in project.godot is not a version number"
-[ "$DIRTY" = 1 ] || [ -z "$(git -C "$P" status --porcelain -- .)" ] || die "there are uncommitted changes. Commit them, or try things out with --dirty"
-if [ "$DIRTY" = 1 ] && [ -n "$(git -C "$P" status --porcelain -- .)" ]; then LEFT_OUT+=("a clean commit: there are uncommitted changes in it"); fi
-COMMIT="$(git -C "$P" rev-parse HEAD)" || die "not a git checkout"; WHEN="$(git -C "$P" log -1 --format=%ct)"
+COMMIT="$(git -C "$P" rev-parse --verify --quiet "$FROM^{commit}")" || die "git does not know $FROM here"; WHEN="$(git -C "$P" log -1 --format=%ct "$COMMIT")"
+if [ "$FROM" = HEAD ] && [ -n "$(git -C "$P" status --porcelain -- .)" ]; then
+	[ "$DIRTY" = 1 ] || die "there are uncommitted changes. Commit them, or try things out with --dirty"
+	LEFT_OUT+=("a clean commit: there are uncommitted changes in it"); else DIRTY=0; fi
+VERSION="$(if [ "$DIRTY" = 1 ]; then cat "$P/project.godot"; else git -C "$P" show "$COMMIT:./project.godot"; fi | py setting /dev/stdin version)" || die "config/version in project.godot is not a version number"
 NAME="MittenHollow-$VERSION"; [ ! -e "$OUT/$NAME" ] || die "$OUT/$NAME is already there. Raise config/version in project.godot, or move the folder away yourself"
 say "Mitten Hollow $VERSION, commit ${COMMIT:0:10}, $("$GODOT" --version 2>/dev/null | head -1)"
 for x in "${LEFT_OUT[@]}"; do echo "  SKIPPED ON PURPOSE: $x. Nothing will be packed"; done
@@ -140,7 +142,7 @@ echo "  installed, installed over itself, uninstalled: the save and somebody els
 
 # ---------------------------------------------------------------- the gate
 if [ ${#LEFT_OUT[@]} -gt 0 ]; then echo; for x in "${LEFT_OUT[@]}"; do echo "SKIPPED ON PURPOSE: $x"; done; echo "NOT PACKED. The exe to look at: $R/player/MittenHollow.exe"; exit 3; fi
-[ "$CHECKS" = 1 ] && [ "$(sha256sum < "$R/pack/MittenHollow.exe")" = "$SUM" ] && [ "$(git -C "$P" rev-parse HEAD)" = "$COMMIT" ] || die "something changed while this was running"
+[ "$CHECKS" = 1 ] && [ "$(sha256sum < "$R/pack/MittenHollow.exe")" = "$SUM" ] && [ "$(git -C "$P" rev-parse "$FROM^{commit}")" = "$COMMIT" ] || die "something changed while this was running"
 say "Packing"
 py pack "$R/pack" "$R/new/$NAME-Windows.zip" "$WHEN" || die "the zip is not whole"
 py notes "$R/new.md" "$R/new" "$NAME" "$COMMIT" "$COUNT" || die "no release notes"
