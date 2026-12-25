@@ -98,10 +98,10 @@ def add(font, char, name, draw):
 
 
 def main():
-    font = instantiateVariableFont(TTFont(sys.argv[1] if len(sys.argv) > 1 else fetch()), {'wght': (LIGHT, LIGHT, HEAVY)})
+    font = instantiateVariableFont(TTFont(sys.argv[1] if len(sys.argv) > 1 else fetch(), recalcTimestamp=False), {'wght': (LIGHT, LIGHT, HEAVY)})
     buf = io.BytesIO()           # saving and reading back tidies up what the narrower axis left behind
     font.save(buf)
-    font = TTFont(io.BytesIO(buf.getvalue()))
+    font = TTFont(io.BytesIO(buf.getvalue()), recalcTimestamp=False)
     # digits of one width take the place of the ordinary ones
     tab = next(r.Feature for r in font['GSUB'].table.FeatureList.FeatureRecord if r.FeatureTag == 'tnum')
     same = {}
