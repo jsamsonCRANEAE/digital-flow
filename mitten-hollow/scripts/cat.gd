@@ -14,7 +14,7 @@ var act := "rest"; var t := 0.0; var how := "sit"; var spot := {}; var spots: Ar
 var calm := 0.0; var pet := 0.0; var purr := 0.0; var vel := Vector3.ZERO; var yaw := 0.0; var goal := Vector3.ZERO; var leap := {}; var then := ""
 var body: Node3D; var head: Node3D; var eyes: Node3D; var legs: Array[Node3D] = []; var ears: Array[Node3D] = []; var tail: Array[Node3D] = []
 var W := {}; var _pose := Moves.Pose.new(Moves.CAT); var _shot: Moves.Clip; var _shot_t := 0.0; var _t := 0.0; var _ph := 0.0; var _stride := 0.0; var _stuck := 0.0; var _side := 1.0; var _was := Vector3.ZERO; var _lost := 0.0
-var _slow := 0.0; var _wink := 3.0; var _eye := 0.0; var _nod := 0.0; var _slope := 0.0; var _whip := 0.0; var _whipv := 0.0; var _was_yaw := 0.0; var _voice: AudioStreamPlayer3D; var _hum := 0.0; var _breath := 0.0; var _lap_t := 0.0; var _said := 0.0; var _go_fast := false
+var _slow := 0.0; var _wink := 3.0; var _eye := 0.0; var _nod := 0.0; var _slope := 0.0; var _whip := 0.0; var _whipv := 0.0; var _was_yaw := 0.0; var _hum := 0.0; var _breath := 0.0; var _lap_t := 0.0; var _said := 0.0; var _go_fast := false
 
 func _ready() -> void:
 	var m := G.lined(1.0); var dk := FUR.darkened(0.14); var v := 0.02
@@ -262,8 +262,7 @@ func _animate(show: String, dt: float) -> void:
 	var shut := maxf(x[Moves.BK], maxf(sin(clampf(_slow / 1.7, 0.0, 1.0) * PI), 1.0 if _wink < 0.0 else 0.0)); eyes.scale.y = 1.0 - 0.9 * minf(shut * 1.25, 1.0)
 	# purring, which you also feel in your hands
 	_hum = maxf(0.0, _hum - dt); purr = move_toward(purr, 1.0 if act == "lap" and _lap_t > 0.8 or pet > 0.0 or _hum > 0.0 else 0.0, dt * 0.7); _breath += dt
-	if _voice == null and G.sfx and not G.sfx.quiet: _voice = AudioStreamPlayer3D.new(); _voice.stream = G.sfx._looped("purr"); _voice.bus = "Sound"; _voice.unit_size = 2.2; _voice.max_distance = 12.0; _voice.volume_db = -60.0; add_child(_voice)
-	if _voice: _voice.volume_db = linear_to_db(maxf(purr * 0.8, 0.001)); if (purr > 0.01) != _voice.playing: _voice.playing = purr > 0.01
+	if G.sfx: G.sfx.purr(global_position, purr)
 	if purr > 0.5 and _breath > 0.85 and (act == "lap" or pet > 0.0): _breath = 0.0; _in = not _in; G.pad.buzz(0.10 if _in else 0.06, 0.0, 0.62)
 var _w_at := 0.0; var _in := false; var _flip := 1.0
 
