@@ -107,7 +107,7 @@ public:
     double width(int c) const { return open[c] ? SLOTW - wallF[c] - wallB[c] : 0; }
     double under(int c) const { return HIGH - DOME - deep[c]; }                  // C: test 5
     bool rowBegun() const { for (double v : row) if (v > 0) return true; return false; }
-    int rowDone() const { int n = 0; for (double v : row) n += v >= FLAG - 1e-6; return n; }
+    int rowDone() const { int n = 0; for (double v : row) n += v >= FLAG - .05e-3; return n; }
     int holesDone() const { int n = 0; for (int i = 0; i < ST; ++i) n += drilled(0, i); return n; }
     bool opened() const { for (bool v : open) if (!v) return false; return true; }
     double lo(const double* a) const { return *std::min_element(a, a + NF); } double hi(const double* a) const { return *std::max_element(a, a + NF); }
