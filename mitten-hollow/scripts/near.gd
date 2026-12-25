@@ -57,7 +57,7 @@ func _process(dt: float) -> void:
 		if st == "title": home += [Vector3(-0.16, 0.10, 0), Vector3.ZERO, Vector3(-1.0, 0, 0)][i]     # leave room for the name and the buttons
 		b.position = home + Vector3(side * away + _sway.x * 0.5, away * 0.5 - _sway.y * 0.5, 0)
 		b.rotation = Vector3(0.1, 0.0, [-0.16, 0.20, 0.10][i] + sin(_t * (0.8 + i * 0.17) + i) * 0.022 + _sway.x * side * 0.5)
-	flakes.visible = on and st in ["play", "title", "pause"]
+	flakes.visible = on and st in ["play", "title", "pause", "opening"]
 	# focus: never on you, always on what is nearer than you or far beyond
 	focus.dof_blur_near_enabled = on; focus.dof_blur_far_enabled = on
 	var title := st == "title" and not Bench.on; var near := 1.5 if title else clampf(p.dist * 0.42, 0.3, 1.5)

@@ -240,8 +240,9 @@ func _process(dt: float) -> void:
 	_t += dt; for p in G.players: p.cool = maxf(0.0, p.cool - dt)
 	if not G.cam or not G.cam.is_inside_tree(): return
 	if Bench.on: return      # "Measure this PC" has the camera
-	if G.words.showing >= 0 or state != "title": G.world.lend(-1.0)
+	if G.words.showing >= 0 or not state in ["title", "opening"]: G.world.lend(-1.0)
 	if G.words.showing >= 0: G.cam.global_transform = G.words.view(); G.cam.fov = 48.0; return
+	if Opening.run(dt): return      # the very first morning: see opening.gd
 	if state == "title": _title_cam(dt); return
 	if state != "play": return
 	G.friends.near.clear()
