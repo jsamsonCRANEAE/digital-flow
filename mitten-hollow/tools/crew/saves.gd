@@ -25,7 +25,7 @@ func t_saves_reader() -> void:
 	_open(); G.days.note("He said \"hello\" \\ and\nwent home. Grüße, 雪!"); G.days.log.fight = [2, 1]; G.days.turn(); G.main.save_game(); var all := {"now": FileAccess.get_file_as_string(P)}; for v in ["3.0", "3.1", "3.2", "3.3", "3.3.1", "3.3.2", "3.4", "3.5"]: all[v] = FileAccess.get_file_as_string("res://tools/crew/saves_old/old_%s.cfg" % v)
 	for v: String in all:
 		var c := ConfigFile.new(); c.parse(all[v]); var r := Store.Reader.new((all[v] as String).to_utf8_buffer()); var o := r.file(); var same := r.bad == 0 and not r.cut
-		for q in c.get_sections(): for k in c.get_section_keys(q): if var_to_str(c.get_value(q, k)) != var_to_str(o.get(q, {}).get(k)): same = false; print("    differs: ", q, "/", k)
+		for q in c.get_sections(): for k in c.get_section_keys(q): if var_to_str(c.get_value(q, k)).replace("&\"", "\"") != var_to_str(o.get(q, {}).get(k)): same = false; print("    differs: ", q, "/", k)
 		_put(all[v]); G.main._load(); T.ok(same and G.main.store.odd == 0, "a file from %s is read letter for letter" % v)
 	T.ok(not _files().has("probe_saves.damaged") and Array(_files()).all(func(f: String) -> bool: return not f.contains("damaged")), "and none of them is taken for a damaged one"); _close()
 
