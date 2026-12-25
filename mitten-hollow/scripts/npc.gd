@@ -16,7 +16,7 @@ const ALLY := [0.60, 1.1, 2.5, 0.70, 0.35, 2]
 const STYLE := {"Juniper": [0.80, 1.0, 0.95, 0.0, 0, 0.35, 0.22], "Bram": [1.0, 0.85, 1.25, -0.15, 0, 0.75, 0.10], "Wren": [0.62, 1.55, 1.10, 0.05, -1, 0.10, 0.12], "Otis": [1.15, 1.10, 1.0, 0.30, 0, 0.25, 0.30], "Pip": [1.25, 0.55, 0.80, 0.12, 1, 0.90, 0.06]}
 ## Friends who answer back, by level: how likely the one in front of the snowman catches what flies at it, how fast somebody turns on you when
 ## you walk right up to them (0: they don't; 1: as fast as ever), and how much easier a slow snowball is to dodge and to catch.
-const SAVE := [0.22, 0.75, 0.85]; const SAVE_ALLY := 0.60; const TURN := [0.0, 1.0, 0.75]; const SLOW := [0.0, 0.6, 0.8]
+const SAVE := [0.22, 0.86, 0.90]; const SAVE_ALLY := 0.60; const TURN := [0.0, 1.0, 0.75]; const SLOW := [0.0, 0.6, 0.8]
 var _mark := Vector3.INF
 func _style() -> Array: return STYLE.get(kname, STYLE.Juniper)
 ## How this friend fights today: their own way, and a little harder when their side is behind.
