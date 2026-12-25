@@ -50,7 +50,7 @@ class Pads {
   private pads(): (Gamepad | null)[] { try { return [...navigator.getGamepads()]; } catch { return []; } }
   private start() { if (!this.raf) { this.last = performance.now(); this.raf = requestAnimationFrame(this.tick); } }
   private tick = (t: number) => {
-    const dt = Math.min(0.05, Math.max(0, (t - this.last) / 1000)); this.last = t; const all = this.pads(), live = all.filter((g): g is Gamepad => !!g && g.connected);
+    const dt = Math.min(0.15, Math.max(0, (t - this.last) / 1000)); /* a slow computer still gets the full pointer speed, down to 7 frames a second */ this.last = t; const all = this.pads(), live = all.filter((g): g is Gamepad => !!g && g.connected);
     if (this.cur >= 0 && !live.some(g => g.index === this.cur)) this.gone(); if (!live.length) { this.raf = 0; return; } this.raf = requestAnimationFrame(this.tick);
     for (const g of live) {
       let r = this.readers.get(g.index); if (!r) { r = new Reader(this.layout(g), this.prefs.dead); r.hush(g); this.readers.set(g.index, r); if (this.cur < 0) this.take(g); continue; }
@@ -81,7 +81,7 @@ class Pads {
     const inRoom = this.room && sp === 'bench' && !!bench.shop && !this.modal;
     if (n.hit.has('menu')) { if (this.sheet?.k === 'text' || this.sheet?.k === 'num') this.done(); else this.open(this.sheet?.k === 'menu' ? null : { k: 'menu' }); }
     else if (n.hit.has('b')) this.cancel(inRoom);
-    else if (inRoom) this.inRoom(n, dt, t); else this.onPage(n, dt, t);
+    else if (inRoom) this.inRoom(n, Math.min(0.05, dt), t); /* short steps, so nobody walks through a bench */ else this.onPage(n, dt, t);
     this.sense(t); this.tell(inRoom);
     const el = inRoom ? null : this.hand.over?.closest(CONTROL), r = el && !el.matches(':disabled') ? el.getBoundingClientRect() : null;
     this.draw?.({ x: this.hand.x, y: this.hand.y, ring: r, look: inRoom ? 'aim' : this.jumped && r ? 'jump' : 'arrow', held: this.hand.held });

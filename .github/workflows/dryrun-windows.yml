@@ -1,0 +1,61 @@
+# Builds DryRun on a real Windows machine, installs it by clicking through the installer, uses it with a virtual Xbox
+# controller, and removes it. The pictures and results are open to anyone who can see this repository, so nothing private
+# goes in them, and the installer itself is not handed out from here.
+name: DryRun on Windows
+on:
+  push:
+    paths: ['panel-sim/**', '!panel-sim/**.md', '!panel-sim/art/**', '.github/workflows/dryrun-windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dryrun-windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: git config --global core.autocrlf false # the same bytes as everywhere else
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: panel-sim
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the page
+        working-directory: panel-sim
+        run: npm ci && npm run build
+      - name: Build the installer and the single file
+        working-directory: panel-sim/desktop
+        run: npm ci && npm run build
+      - name: Virtual controller driver
+        shell: pwsh
+        run: |
+          $f = "$env:TEMP\ViGEmBus.exe"
+          Invoke-WebRequest 'https://github.com/nefarius/ViGEmBus/releases/download/v1.22.0/ViGEmBus_1.22.0_x64_x86_arm64.exe' -OutFile $f
+          $s = Get-AuthenticodeSignature $f; "$($s.Status) $($s.SignerCertificate.Subject)"; if ($s.Status -ne 'Valid') { exit 1 }
+          $p = Start-Process $f '/exenoui /qn /norestart' -Wait -PassThru; "setup said $($p.ExitCode)"
+      - name: Tools for the check
+        working-directory: panel-sim/desktop/check
+        run: npm ci --ignore-scripts && pip install --require-hashes -r requirements.txt
+        env:
+          VGAMEPAD_SKIP_VIGEMBUS_INSTALL: 'true' # installed above; its own setup would wait for a click
+      - name: Install, use, close, remove
+        timeout-minutes: 14
+        run: node panel-sim/desktop/check/windows.mjs panel-sim/desktop/out/DryRun-Setup-1.0.0.exe panel-sim/desktop/out/DryRun-1.0.0.exe
+        env:
+          PYTHONIOENCODING: utf-8
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dryrun-windows-pictures
+          path: shots
+          retention-days: 30
