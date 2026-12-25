@@ -30,7 +30,7 @@ func set_prompt(k: String, t: String, k2: String, t2: String) -> void: G.ui.fill
 
 func _process(dt: float) -> void:
 	if not is_visible_in_tree() or not is_instance_valid(who) or who.seat >= G.split.eyes.size(): return
-	var playing := G.main.state == "play"; var show := playing and not G.main.photo; var free := show and who.mode == "free"
+	var playing := G.main.state == "play"; var show := playing and not G.main.photo and not G.main.lesson.hold; var free := show and who.mode == "free"
 	_frost = maxf(0.0, _frost - dt * 0.55); frost.visible = _frost > 0.0 and playing; frost_mat.set_shader_parameter("amount", _frost)
 	_strain = G.damp(_strain, G.ink.rush(who), 9.0, minf(dt, 0.05)); lines.visible = _strain > 0.02; lines_mat.set_shader_parameter("amount", _strain); lines_mat.set_shader_parameter("frame", float(G.ink._n)); lines_mat.set_shader_parameter("size", size)
 	_hit = maxf(0.0, _hit - dt * 3.0); G.ui.news(who, self).tick(dt, show); ban.modulate.a = move_toward(ban.modulate.a, 1.0 if _ban > 0.0 and show else 0.0, dt * 4.0); ban.visible = ban.modulate.a > 0.0 or _ban > 0.0

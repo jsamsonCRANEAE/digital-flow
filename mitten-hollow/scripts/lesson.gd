@@ -7,7 +7,8 @@ extends Node
 ## G.cfg.learned: {whose clothes they are ("0" lives here, "1" to "3" are guests): [what they have done]}. A save from before 4.0 has none: everybody
 ## in it knows their way about.
 ##
-## For the opening (art): nothing here moves, nothing is said and no message runs out while `hold` is true, or while the state is anything but "play".
+## For the opening (art): set `hold` to true while it plays and to false when it is over or somebody pressed a button. Until then the lesson does not
+## begin, the display is hidden and no message runs out. The same is true for as long as the state is anything but "play".
 
 const STEPS := ["walk", "pet", "throw", "pack", "roll"]; const SHORT := ["walk", "throw", "pack"]
 const LINES := {"walk": "Walk with {walk} and look with {look}", "pet": "Biscuit is waiting. Go up to him and press {interact}", "throw": "Hold {throw} to wind up, let go to throw", "pack": "Hold {pack} to pack more snowballs", "roll": "Press {roll} and walk: a snowball grows as it rolls"}

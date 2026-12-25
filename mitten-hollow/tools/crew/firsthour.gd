@@ -88,6 +88,8 @@ func t_firsthour_guide() -> void: # everybody gets the first lesson, whatever th
 	await newcomer(); G.main.start_play(); await sim(4.0); G.main.pause(); await T.frames(60 * 25); G.main.resume(); await sim(1.0); T.ok("Walk with" in now_(), "a pause of 25 seconds eats nothing"); await obey("walk"); G.main.to_title(); G.main._guide = 0; G.main.lesson._on = {}; await T.frames(3); G.main.start_play(); await next_("Biscuit"); T.ok("Biscuit" in now_(), "whoever stops after the first step goes on with the second (%s)" % now_())
 	# 4. what is known already is not explained
 	await newcomer(); G.main.start_play(); await sim(0.3); await obey("throw"); await obey("pack"); await obey("walk"); await sim(2.0); await obey("pet"); await next_("rolls"); close_log(); T.ok("rolls" in now_() and not "throw" in seen_() and not "pack" in seen_(), "nobody explains throwing to somebody who has just thrown (%s)" % [seen_()])
+	# an opening comes first, however long it takes
+	await newcomer(); G.main.lesson.hold = true; G.main.start_play(); await sim(9.0); T.ok(now_() == "" and not G.ui.hud.visible, "nothing is said while the opening plays"); G.main.lesson.hold = false; await sim(2.5); T.ok("Walk with" in now_(), "and then it begins")
 	# 5. old saves, and clicks instead of throws
 	await newcomer(); G.cfg.met = true; G.cfg.erase("learned"); G.main.start_play(); await sim(6.0); T.ok(now_() == "" and G.main._guide == 0, "a save from before 4.0 knows it all")
 	await newcomer(); G.main.start_play(); G.player.ammo = 3; Input.action_press("throw"); await sim(0.1); Input.action_release("throw"); await sim(1.0); T.ok(not Lesson.knows(G.player, "throw"), "one short click is not a throw yet"); await sim(1.0)

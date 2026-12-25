@@ -273,7 +273,7 @@ func _count(dt: float) -> void:
 func _process(dt: float) -> void:
 	_count(dt)
 	var playing := G.main.state == "play"
-	hud.visible = playing and not G.main.photo
+	hud.visible = playing and not G.main.photo and not G.main.lesson.hold
 	_frost = maxf(0.0, _frost - dt * 0.55); frost_mat.set_shader_parameter("amount", _frost if playing else 0.0); frost_mat.set_shader_parameter("dim", 1.0 if _menu_name not in ["", "title", "wardrobe", "words"] else 0.0)
 	if G.words.showing >= 0 and is_instance_valid(wipe): wipe.queue_redraw()
 	_hit = maxf(0.0, _hit - dt * 3.0)
