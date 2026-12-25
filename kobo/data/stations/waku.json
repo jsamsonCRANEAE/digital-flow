@@ -1,18 +1,821 @@
 {
  "steps": [
   {
-   "id": "waku_try",
-   "name": "The rim",
-   "kanji": "枠",
-   "lead": "This page is still being written.",
+   "id": "waku_block",
+   "name": "Glue in the two blocks",
+   "kanji": "受",
+   "lead": "Two blocks of mahogany join the two sides into one frame. The neck will pull on the front one for the rest of the guitar's life. The tail one takes the strap pin, and every fall. Glue is strong only in a thin line, so each block must first be given the curve of the side it sits on.",
    "books": [],
-   "tools": [],
-   "method": [],
-   "numbers": [],
-   "wrong": [],
-   "care": "Nothing here is ready to be tried on wood."
+   "tools": [
+    "Neck block, mahogany, 68 wide, 80.5 high, 39 thick",
+    "Tail block, mahogany, 76 wide, 99.5 high, 19 thick",
+    "Body mould with a screw spreader at the waist",
+    "Fine saw",
+    "80 grit paper, sticky on the back",
+    "24 mm and 12 mm chisels",
+    "Hand drill",
+    "Small square and lamp",
+    "Pencil",
+    "Five bar clamps with screws, and flat wooden pads",
+    "Titebond Original and a brush"
+   ],
+   "method": [
+    {
+     "do": "Lay both sides in the mould. Turn the spreader at the waist until the sides touch the mould all round, then stop.",
+     "why": "A side springs in a little after bending. A few newtons bring it home. After that every turn only bruises the wood.",
+     "check": "A strip of paper is held between side and mould everywhere",
+     "b": "C",
+     "s": []
+    },
+    {
+     "do": "Saw each side off on its two lines, neck and tail.",
+     "why": "The ends meet in the middle of the blocks. The neck hides one joint and the wedge at the tail hides the other, so the saw line need not be pretty. A side left too long stands off the mould.",
+     "check": "The ends meet, or very nearly",
+     "b": "S",
+     "s": [
+      "collings"
+     ],
+     "off": true
+    },
+    {
+     "do": "Look at the grain of the blocks. It must run from side to side, the way the grain runs in the sides.",
+     "why": "The top and back then glue to long grain, which holds far better than end grain. One respected repairman says Martin and Gibson do it this way.",
+     "check": "The end grain shows on the two narrow ends, not on the top",
+     "b": "S",
+     "s": [
+      "ngrain"
+     ],
+     "off": true
+    },
+    {
+     "do": "Stick the paper inside the mould where a block will sit. Scribble pencil on the face of the block and rub it there from side to side, in strokes of about 20 mm.",
+     "why": "The mould gives the block its own curve. The middle has to end 0.39 mm proud at the neck and 0.49 at the tail. Long strokes make the block climb the curve, and then it comes out too round.",
+     "check": "The pencil is gone from the whole face, and it does not rock",
+     "b": "S",
+     "s": [
+      "sandmold"
+     ]
+    },
+    {
+     "do": "Cut the neck slot in the front block while it is loose: two saw cuts and a chisel. Make it 19.1 mm wide, 24.4 deep and 65 down from the top edge. Carry a groove 10 wide and 7.8 deep on through the top edge for the truss rod. Drill the two bolt holes, 21 and 51 mm down.",
+     "why": "All this is easy on the bench and miserable inside a guitar. The truss rod is the steel bar in the neck, and its key end reaches into this block.",
+     "check": "A 19 mm strip slides in by hand and does not rattle",
+     "b": "C",
+     "s": []
+    },
+    {
+     "do": "Try everything without glue. Centre line on centre line, square on the edge, clamps set and backed off half a turn.",
+     "why": "The glue gives you about five minutes. You want to spend them turning screws, not looking for them.",
+     "check": "No light under the square, and none under the block",
+     "b": "S",
+     "s": [
+      "tbsheet"
+     ]
+    },
+    {
+     "do": "Brush on glue. Nip the first clamp until it only touches, look at the line, then tighten them all hard. Two clamps on the neck block, three on the tail block.",
+     "why": "Wet glue is slippery, and a hard first clamp pushes the block sideways. The maker asks for 125 to 175 pounds on each square inch, which is 4.7 to 6.6 kilonewtons on the neck block. Small wooden cam clamps are too weak for that.",
+     "check": "A row of small beads comes out along every edge",
+     "b": "C",
+     "s": [
+      "tbsheet",
+      "clamps"
+     ]
+    },
+    {
+     "do": "Wipe the inside with a damp rag. Leave it overnight in the mould.",
+     "why": "The maker asks for 24 hours before a new joint is loaded.",
+     "check": "The glue left in the cup is hard and clear",
+     "b": "S",
+     "s": [
+      "tbfaq"
+     ]
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Neck block, wide, high, thick",
+     "v": "68, 80.5, 39 mm",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "The same part as sold for a dreadnought",
+     "v": "70, 95, 33 mm",
+     "b": "S",
+     "s": [
+      "nblock"
+     ]
+    },
+    {
+     "k": "Tail block",
+     "v": "76, 99.5, 19 mm",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Curve of the side behind each block",
+     "v": "0.39 mm at the neck, 0.49 at the tail",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Clamp force to reach the maker's pressure",
+     "v": "4.7 kN at the neck, 6.5 kN at the tail, at least",
+     "b": "C",
+     "s": [
+      "tbsheet"
+     ]
+    },
+    {
+     "k": "One aluminium bar clamp, tightened by hand",
+     "v": "about 680 pounds, or 3 kN",
+     "b": "S",
+     "s": [
+      "clamps"
+     ]
+    },
+    {
+     "k": "Time to spread, place and clamp",
+     "v": "4 to 6 minutes open, 10 to 15 in all",
+     "b": "S",
+     "s": [
+      "tbsheet"
+     ]
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The dry block rocks, or light shows in the middle.",
+     "fix": "It is too round, or not round enough. Go back to the paper with short strokes. Do not trust the clamp to close it. The mould is stiff and so is the block, so the gap stays.",
+     "s": [
+      "sandmold"
+     ]
+    },
+    {
+     "see": "The block slid while you tightened.",
+     "fix": "Inside five minutes, let go, push it back to the line and nip again. After that, leave it alone and note how far off it is.",
+     "s": [
+      "tbsheet"
+     ]
+    },
+    {
+     "see": "The tail block has split along its grain.",
+     "fix": "It happens later too, when a guitar falls on its strap pin. Work glue in, clamp it, and glue a thin patch inside with the grain across the split. If the guitar will travel, build the tail block from 12 mm birch plywood instead. Two of the builders we read prefer it.",
+     "s": [
+      "endcrack",
+      "ngrain"
+     ]
+    }
+   ],
+   "care": "Clamp the block before you chisel it and keep both hands behind the edge. Paper on hardwood makes fine dust, so wear the respirator."
+  },
+  {
+   "id": "waku_trim",
+   "name": "Plane the sides to height",
+   "kanji": "削",
+   "lead": "The sides are still about 5 mm too deep on the back edge. Now they come down to the pencil line. The line looks wrong, but trust it. It bulges at the waist, because the top and the back are shallow domes and stand furthest apart there.",
+   "books": [],
+   "tools": [
+    "Small plane, freshly sharpened, set for a thin shaving",
+    "Body mould, clamped to the bench",
+    "White pencil",
+    "Rule and small square",
+    "Lamp"
+   ],
+   "method": [
+    {
+     "do": "Check that the finished line from the side template is still there on both edges. Go over it in white.",
+     "why": "It is the only thing that knows the two domes.",
+     "check": "Depth between the lines: 80.5 mm at the neck, 96.4 at the waist, 99.5 at the tail",
+     "b": "C",
+     "s": [],
+     "off": true
+    },
+    {
+     "do": "Draw arrows. On the back edge from the tail toward the neck. On the top edge from the waist toward both ends.",
+     "why": "The grain runs level along the side and the line slopes across it, up to 4 degrees. Going down the slope the plane lifts the fibres out into the waste. Going up, it splits them down into the side.",
+     "check": "Every arrow points to where the wood gets lower",
+     "b": "C",
+     "s": []
+    },
+    {
+     "do": "Hold the plane flat across the edge and take shavings of about 0.25 mm while there is plenty left.",
+     "why": "Five millimetres is twenty shavings. The long sole rides on the high spots, so it levels the edge by itself.",
+     "check": "One shaving comes off as long as your stroke",
+     "b": "C",
+     "s": []
+    },
+    {
+     "do": "Plane straight over the blocks as you go. Skew the plane a little there.",
+     "why": "With the grain running side to side the blocks plane like the sides. They must end at the same height.",
+     "check": "The plane does not click where the block begins",
+     "b": "E",
+     "s": []
+    },
+    {
+     "do": "When 1 mm is left, turn down to shavings of 0.1 mm. Look at the line after every stroke.",
+     "why": "You are close to the only edge you have. The rest of the guitar comes down to your lowest spot.",
+     "check": "The line is still whole all the way round",
+     "b": "C",
+     "s": []
+    },
+    {
+     "do": "Stop 0.3 mm above the line. Leave the line itself.",
+     "why": "The dish takes the rest, and it leaves the right curve behind.",
+     "check": "The same sliver of wood shows above the line everywhere",
+     "b": "E",
+     "s": []
+    }
+   ],
+   "numbers": [
+    {
+     "k": "To come off the back edge",
+     "v": "5.0 mm, everywhere",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "To come off the top edge",
+     "v": "3.0 mm at the neck, nothing at the waist, 3.6 on the lower bout, 3.0 at the tail",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "If you planed straight from neck to tail",
+     "v": "7.9 mm too shallow at the waist",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Steepest slope of the line",
+     "v": "4.0 degrees on the back edge, 1.1 on the top edge",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Leave above the line for the dish",
+     "v": "0.3 mm",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "A body 1 mm too shallow",
+     "v": "its air note rises about half a percent",
+     "b": "C",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The shaving crackles and a splinter runs ahead of the plane.",
+     "fix": "You are going uphill. Stop, turn round and cut toward it from the other end. As long as it ends above the line it is only waste.",
+     "s": []
+    },
+    {
+     "see": "You planed through the line in one place.",
+     "fix": "Do not dig there again. Bring the whole edge down to that spot, smoothly. A body half a millimetre shallower is still a good guitar. A dip is a gap under the top.",
+     "s": []
+    },
+    {
+     "see": "The edge leans in or out.",
+     "fix": "Check with the square on the outside face. Tilt the plane and take the high corner only. The lining needs a square edge to sit against.",
+     "s": []
+    }
+   ],
+   "care": "The edge of a side is thin and sharp, and so is the plane. Clamp the mould down. Keep your fingers off the edge in front of the blade."
+  },
+  {
+   "id": "waku_tape",
+   "name": "Cloth against cracks",
+   "kanji": "布",
+   "lead": "A side is two millimetres thick, and its grain runs the whole way round. A crack can run the whole way round too. Strips of cotton glued across the grain stop it. This is the oldest answer and the kindest one for a first guitar, because cloth cannot shrink against the wood.",
+   "books": [],
+   "tools": [
+    "Plain cotton tape, 18 mm wide, 12 pieces",
+    "Hot hide glue, thinned half and half with warm water",
+    "Glue pot or a jar in hot water, and a thermometer",
+    "Masking tape",
+    "Small brush",
+    "Damp rag"
+   ],
+   "method": [
+    {
+     "do": "Mark six places on each side, with a square line from edge to edge.",
+     "why": "The distance between two strips is how far a crack can run.",
+     "check": "110, 225, 325, 440, 555 and 635 mm from the neck line. None of them is under a brace end",
+     "b": "C",
+     "s": [],
+     "off": true
+    },
+    {
+     "do": "Cut each strip to the full depth of the side at its mark.",
+     "why": "It has to run under both linings. If it stops short, a crack follows the easy way round its end, along the edge of the lining.",
+     "check": "The strip ends no more than 1 mm below each edge",
+     "b": "S",
+     "s": [
+      "under"
+     ],
+     "off": true
+    },
+    {
+     "do": "Put masking tape on both sides of the mark.",
+     "why": "Hide glue shines when it dries, and you will see it through the soundhole for years.",
+     "check": "A clean window 18 mm wide",
+     "b": "S",
+     "s": [
+      "bias"
+     ],
+     "off": true
+    },
+    {
+     "do": "Warm the glue to about 65 C. Soak the strip until it is dark all over.",
+     "why": "Dry spots in the cloth stay dry. Then nothing holds there.",
+     "check": "No pale threads left",
+     "b": "S",
+     "s": [
+      "cloth"
+     ]
+    },
+    {
+     "do": "Lay the middle down first. Push your thumb from the middle to one end, then from the middle to the other.",
+     "why": "The air has to leave by the ends. If you start at an end, you lock it in.",
+     "check": "The weave shows, and no blister moves under your thumb",
+     "b": "E",
+     "s": []
+    },
+    {
+     "do": "Go on to the next at once. Peel the masking tape while the glue is still soft, and let them all dry overnight.",
+     "why": "This glue grips as it cools, so you have a minute or so for each strip.",
+     "check": "Your nail does not lift a corner",
+     "b": "E",
+     "s": []
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Strips on each side",
+     "v": "4 on some guitars, 7 or 8 on others. We use 6",
+     "b": "S",
+     "s": [
+      "count"
+     ]
+    },
+    {
+     "k": "Width",
+     "v": "18 mm, about the 23/32 and 3/4 inch that builders name",
+     "b": "S",
+     "s": [
+      "bias"
+     ]
+    },
+    {
+     "k": "Longest free run for a crack",
+     "v": "97 mm",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Hide glue for cloth",
+     "v": "half and half with warm water, at about 65 C",
+     "b": "S",
+     "s": [
+      "cloth"
+     ]
+    },
+    {
+     "k": "Cotton and hide glue in a Martin of 1946",
+     "v": "still tight along its whole length",
+     "b": "S",
+     "s": [
+      "cloth"
+     ]
+    },
+    {
+     "k": "Sticky-backed strips in a later one",
+     "v": "all had come loose",
+     "b": "S",
+     "s": [
+      "cloth"
+     ]
+    }
+   ],
+   "wrong": [
+    {
+     "see": "A blister stays in the middle.",
+     "fix": "Lift the nearer end while the glue is warm, brush in a little more, and push again from the middle.",
+     "s": []
+    },
+    {
+     "see": "The glue turned to jelly before you were done.",
+     "fix": "Wipe it all off with a warm damp rag and start that strip again. Do not press cold glue.",
+     "s": []
+    },
+    {
+     "see": "You would rather have wooden strips.",
+     "fix": "Good makers use them. Collings and Tacoma glue them on before the linings. They stiffen the side more, but they hold it across the grain, and some builders think that can start a crack. If you use them, keep them thin and run them under the linings.",
+     "s": [
+      "collings",
+      "tacoma",
+      "carruth"
+     ]
+    }
+   ],
+   "care": "The glue pot is hot enough to scald. Use a stand that cannot tip."
+  },
+  {
+   "id": "waku_pinch",
+   "name": "Linings and clothes-pegs",
+   "kanji": "挟",
+   "lead": "The edge of a side is 2 mm wide. That is not enough to glue a top to. A strip of wood runs round the inside of each edge and makes it 8 mm. It is sawn almost through every quarter inch, so that it bends like a chain. Then a row of clothes-pegs holds it. The Martin factory has done it with wooden clothes-pegs for generations.",
+   "books": [],
+   "tools": [
+    "Straight mahogany strips, 6 by 15 mm, four at least 700 mm long",
+    "Ryoba saw and a mitre box with a stop",
+    "60 clothes-pegs with a rubber band round each",
+    "A bank card",
+    "Titebond Original and a brush",
+    "Warm water and a sponge",
+    "Chisel and lamp"
+   ],
+   "method": [
+    {
+     "do": "Set the stop in the mitre box so that the saw leaves 0.4 mm. Saw a slot every 6.35 mm. Clamp four strips side by side and cut them together.",
+     "why": "This is a strip of small blocks on a thin skin. The skin has to bend round the waist. At 0.4 mm it can. Much thicker and it snaps there, or springs off the wall. Much thinner and it falls apart in your hand.",
+     "check": "The sound goes soft when the saw meets the stop, and the strip hangs in a curve",
+     "b": "C",
+     "s": [
+      "dentil",
+      "kerfglos",
+      "kerfer"
+     ]
+    },
+    {
+     "do": "Bevel the inner lower edge of the strip, so that it is about 5 mm tall on the inside.",
+     "why": "The full 15 mm of glue against the side stays. The wood nobody needs goes.",
+     "check": "The section looks like a wedge with its point cut off",
+     "b": "E",
+     "s": [],
+     "off": true
+    },
+    {
+     "do": "Cut a strip to fit from block to block. Damp it where the waist will be, bend it once with your fingers, and try it dry with pegs.",
+     "why": "At the waist it has to bend the other way, and that is where it breaks. Some builders cut the strip there on purpose, or bend it on the iron first.",
+     "check": "It lies on the side everywhere and touches both blocks",
+     "b": "S",
+     "s": [
+      "waist"
+     ]
+    },
+    {
+     "do": "Brush glue on the flat back of the strip, one strip only. Start the clock.",
+     "why": "28 pegs at 7 seconds each take over three minutes, and you have five.",
+     "check": "A thin even film, no puddles",
+     "b": "C",
+     "s": [
+      "tbsheet"
+     ]
+    },
+    {
+     "do": "Set it with its top edge 0.75 mm above the edge of the side. Use the bank card as a gauge.",
+     "why": "The top and back are domes, so the inner edge of the lining has to end higher than the outer one, by up to 0.3 mm at the top and 0.5 at the back. A strip set level would only touch the plate along the thin side.",
+     "check": "The card lies on the side and its face is level with the lining",
+     "b": "C",
+     "s": []
+    },
+    {
+     "do": "Pinch on a peg at each end, right beside the blocks. Then one at the waist. Then fill in, one every 25 mm.",
+     "why": "The ends spring away first and the waist second. Between two pegs the strip is on its own.",
+     "check": "Light nowhere behind the strip, and small beads of glue under every peg",
+     "b": "C",
+     "s": []
+    },
+    {
+     "do": "Look along the edge once more and push down any peg that has crept. Wipe the beads off inside.",
+     "why": "Glue is slippery for the first minute. The pegs pull the strip down.",
+     "check": "The card still fits",
+     "b": "E",
+     "s": []
+    },
+    {
+     "do": "Leave it an hour, then do the next strip. After the last one leave the rim overnight in the mould with its spreader in.",
+     "why": "The maker says 30 minutes to an hour for a joint without strain, and no load for a day. Now the rim is stiff enough to leave the mould.",
+     "check": "It sounds like one piece when you tap it",
+     "b": "S",
+     "s": [
+      "tbfaq",
+      "fox"
+     ]
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Section",
+     "v": "6 mm wide, 15 high at the side, 5 inside",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Linings in the shops",
+     "v": "5.6 by 14.3 mm, or 5.6 by 15.9 with the slots outward",
+     "b": "S",
+     "s": [
+      "lin"
+     ]
+    },
+    {
+     "k": "Slots",
+     "v": "every quarter inch or so",
+     "b": "S",
+     "s": [
+      "kerfglos"
+     ]
+    },
+    {
+     "k": "Skin left by one shop",
+     "v": "0.38 mm in spruce, a little less in mahogany",
+     "b": "S",
+     "s": [
+      "dentil"
+     ]
+    },
+    {
+     "k": "Skin that still bends dry round our waist",
+     "v": "0.5 mm at most",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Pegs",
+     "v": "28 for one strip, one every 25 mm",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Who still uses wooden clothes-pegs",
+     "v": "the Martin factory",
+     "b": "S",
+     "s": [
+      "martin"
+     ]
+    },
+    {
+     "k": "Slots in all four strips",
+     "v": "about 430",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "What a peg presses, by our estimate",
+     "v": "40 to 65 pounds per square inch. The glue maker asks for 125",
+     "b": "E",
+     "s": [
+      "tbsheet"
+     ]
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The strip snaps at the waist.",
+     "fix": "Do not throw it away. Push the two ends together and peg both. A break between two blocks costs nothing, because the glue holds every block by itself.",
+     "s": [
+      "waist"
+     ]
+    },
+    {
+     "see": "Light shows behind it when the glue is dry.",
+     "fix": "Run thin glue into the gap and peg it again. A gap you leave here is a place where the top will buzz or come loose.",
+     "s": []
+    },
+    {
+     "see": "It dried level with the side, or below.",
+     "fix": "Glue a thin strip of the same wood on top and plane it to the right height. Do not hope that the dish will fix it. The dish only takes away.",
+     "s": []
+    }
+   ],
+   "care": "Hold the strips down with a block when you saw, not with your fingers. Mahogany dust can make you allergic. Wear the respirator."
+  },
+  {
+   "id": "waku_pocket",
+   "name": "Pockets for the braces",
+   "kanji": "欠",
+   "lead": "This comes after the dish. The big braces run right out to the rim. Each one needs a small pocket in the lining, so that the plate can lie flat and the end of the brace is held. The pocket must be as deep as the brace end is high. Not more, and not less.",
+   "books": [],
+   "tools": [
+    "The finished top and back",
+    "6 mm chisel, very sharp",
+    "Fine saw",
+    "Marking knife and pencil",
+    "Calipers",
+    "Chalk",
+    "A thin straight stick"
+   ],
+   "method": [
+    {
+     "do": "Lay the plate on the rim, centre line on centre line. Hold it with two clamps and mark both sides of every brace end on the lining.",
+     "why": "The braces tell you where the pockets go. A drawing does not know your guitar.",
+     "check": "Six pairs of marks for the top: four for the X and two for the upper brace. Eight for the back",
+     "b": "S",
+     "s": [
+      "tacoma"
+     ],
+     "off": true
+    },
+    {
+     "do": "Measure each brace end with the calipers and write its height beside its mark.",
+     "why": "Ours are meant to be 2.5 mm. Yours are what they are.",
+     "check": "A number beside every pocket",
+     "b": "E",
+     "s": [],
+     "off": true
+    },
+    {
+     "do": "Saw down both walls of the pocket on the lining, to the depth you wrote and no further.",
+     "why": "The two cuts stop the chips. Without them the chisel tears out the next block of the lining.",
+     "check": "Two clean lines, just outside the brace marks",
+     "b": "S",
+     "s": [
+      "notch"
+     ]
+    },
+    {
+     "do": "Pare the floor from the inside toward the side, 0.4 mm at a time. Turn the chisel round for the last 2 mm and stop 0.8 mm short of the side.",
+     "why": "The side is only 2.1 mm thick. A push that slips goes straight through it.",
+     "check": "A thin wall of lining still stands between the pocket and the side",
+     "b": "E",
+     "s": []
+    },
+    {
+     "do": "Chalk the brace end, lay the plate on, tap above it and lift.",
+     "why": "Chalk on the floor means the brace stands on it. No chalk means there is air.",
+     "check": "Chalk in every pocket, and the plate lies on the lining all round without a push",
+     "b": "S",
+     "s": [
+      "tacoma"
+     ]
+    },
+    {
+     "do": "If the plate rocks, find the pocket with the most chalk and take off one thin shaving. Try again.",
+     "why": "One brace that stands 0.3 mm too high holds the plate off the rim on both sides of it.",
+     "check": "No light anywhere under the edge",
+     "b": "C",
+     "s": []
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Height of the brace ends",
+     "v": "2.5 mm",
+     "b": "E",
+     "s": []
+    },
+    {
+     "k": "Brace ends stop inside the outline",
+     "v": "3.0 mm, so 0.9 mm clear of the side",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Length of brace that sits in the pocket",
+     "v": "5.1 mm",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Wall left at the side",
+     "v": "0.8 mm, one builder names 1/32 inch",
+     "b": "S",
+     "s": [
+      "notch"
+     ]
+    },
+    {
+     "k": "Why braces are let into the lining",
+     "v": "they do not break loose when somebody leans on the guitar",
+     "b": "S",
+     "s": [
+      "collings",
+      "tacoma"
+     ]
+    },
+    {
+     "k": "Pockets",
+     "v": "6 for the top, 8 for the back",
+     "b": "C",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The pocket is too deep.",
+     "fix": "Glue a shaving of spruce on the floor and pare it again. A brace end in the air works itself loose.",
+     "s": []
+    },
+    {
+     "see": "The chisel came through the side.",
+     "fix": "Press the splinter back with a drop of glue. The hole is in the top 2.5 mm of the side, and the binding ledge takes away the top 6. It will be gone.",
+     "s": []
+    },
+    {
+     "see": "A block of the lining broke off.",
+     "fix": "Glue it back where it was and peg it for an hour. Then saw the walls deeper before you pare again.",
+     "s": [
+      "notch"
+     ]
+    }
+   ],
+   "care": "You are pushing a chisel toward a thin wall with your other hand behind it. Put that hand somewhere else."
   }
  ],
- "sources": {},
+ "sources": {
+  "ngrain": [
+   "Luthiers Forum on the grain of a neck block",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=714436"
+  ],
+  "dentil": [
+   "Luthiers Forum on sawing linings",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=671291"
+  ],
+  "martin": [
+   "Frank Ford's tour of the Martin factory, page 2",
+   "https://www.frets.com/FretsPages/Features/RJCFM/rjcfm02.html"
+  ],
+  "collings": [
+   "Frank Ford's visit to Collings, page 3",
+   "https://www.frets.com/FretsPages/Features/2001Collings/2001collings03.html"
+  ],
+  "tacoma": [
+   "Frank Ford's visit to Tacoma, page 2",
+   "https://www.frets.com/FretsPages/Features/Tacoma/tacoma02.html"
+  ],
+  "fox": [
+   "Frank Ford's visit to Charles Fox's shop, page 2",
+   "https://www.frets.com/FretsPages/Features/CFox/cfox02.html"
+  ],
+  "kerfglos": [
+   "Frank Ford on what a lining is",
+   "https://www.frets.com/FretsPages/General/Glossary/Lining/lining.html"
+  ],
+  "kerfer": [
+   "Frank Ford's tool for sawing linings",
+   "https://www.frets.com/FretsPages/Luthier/Tools/LiningKerfer/liningkerfer.html"
+  ],
+  "cloth": [
+   "Frank Ford on cloth side strips",
+   "https://www.frets.com/FretsPages/Luthier/Technique/Structural/ClothPatch/clothpatch1.html"
+  ],
+  "endcrack": [
+   "Frank Ford on a cracked end block",
+   "https://www.frets.com/FretsPages/Luthier/Technique/Guitar/Structural/Cracks/EndblockCrack/endblockcrack.html"
+  ],
+  "clamps": [
+   "Fine Woodworking on the right number of clamps",
+   "https://www.finewoodworking.com/2010/05/11/how-to-glue-up-joints-the-right-number-of-clamps"
+  ],
+  "tbsheet": [
+   "Titebond Original data sheet",
+   "https://www.titebond.com/print/product/d4d28015-603f-4dfc-a7d9-f684acc71207"
+  ],
+  "tbfaq": [
+   "Titebond's questions and answers, snippet only",
+   "https://www.titebond.com/resources/use/all/faqs"
+  ],
+  "sandmold": [
+   "Luthiers Forum on fitting a neck block in the mould, search summary only, likeliest thread",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=248904"
+  ],
+  "nblock": [
+   "StewMac neck block, snippet only",
+   "https://www.stewmac.com/tonewoods/shop-tonewood-by-instrument/acoustic-guitar-wood/braces-and-blocks-and-blanks-for-acoustic-guitar/acoustic-guitar-neck-block/"
+  ],
+  "lin": [
+   "StewMac kerfed linings, snippet only",
+   "https://www.stewmac.com/stewmac-essentials/kerfed-guitar-linings"
+  ],
+  "under": [
+   "Luthiers Forum on side supports, search summary only, likeliest thread",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=235528"
+  ],
+  "count": [
+   "Luthiers Forum on how many side supports, search summary only, likeliest thread",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=670680"
+  ],
+  "bias": [
+   "Luthiers Forum on cloth tape for sides, search summary only, likeliest thread",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=717984"
+  ],
+  "carruth": [
+   "Luthiers Forum with Alan Carruth on wood or cloth, search summary only, likeliest thread",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=733255"
+  ],
+  "waist": [
+   "Luthiers Forum on linings that break at the waist, search summary only, likeliest thread",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=671345"
+  ],
+  "notch": [
+   "Luthiers Forum on pockets for brace ends, snippet only",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=238958"
+  ]
+ },
  "note": "No working luthier has checked this page, so try each step on scrap first."
 }
