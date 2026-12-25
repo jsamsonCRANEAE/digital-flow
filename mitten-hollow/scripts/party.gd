@@ -194,6 +194,7 @@ func changed(dev: int, on: bool) -> bool:
 	elif Pad.real(dev): awake(dev)
 	return true
 func awake(dev: int) -> void:
+	if who(dev): return      # a button was quicker than the news: its child is here already
 	var p := _theirs(dev, true); if p: give(p, dev)
 	elif G.main.state == "play" and G.players.size() < MOST: G.ui.toast("Another controller is awake. Any button on it logs in.", 4.5)
 func give(p: Player, dev: int) -> void:

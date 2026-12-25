@@ -1,6 +1,6 @@
 extends RefCounted
 ## Between the areas: things that only go wrong when two of them meet.
-## groups: whole_gone,whole_words
+## groups: whole_gone,whole_words,whole_twice
 var T: Node
 
 func t_whole_gone() -> void: # somebody switches off while a snowball flies past them
@@ -16,3 +16,9 @@ func t_whole_words() -> void: # a message does not lie across a friend who is te
 	T.ok(seen.size() == 2, "afterwards both can be read %s" % [seen.keys()]); G.ui.hush()
 	for x: Npc in G.main.npcs: x.position = G.world.at(30, -40)
 	T.at(8.0, 40.0, 0.0); G.cat.position = G.world.at(-30, 0); p.idle = 9.0; p.vel = Vector3.ZERO; await T.sim(0.1); p.idle = 9.0; var far_: Array = Nearby.still(p); G.cat.position = p.position + Vector3(1.0, 0, 0); T.ok(not far_.is_empty() and Nearby.still(p).is_empty(), "no snow angels next to the cat %s" % [far_.slice(0, 2)])
+
+func t_whole_twice() -> void: # two flat batteries. One is back and presses a button, and only then does Windows say that it is there again
+	T.fresh(); T._hands(); await T.crew(3); await T.sim(0.3); var g := G.party; var P := G.players; var a: Player = P[1]; var b: Player = P[2]; var da := a.dev; var db := b.dev
+	for d: int in [da, db]: g.changed(d, false)
+	T.ok(a.dev == Player.LOST and b.dev == Player.LOST, "both gone quiet"); g.give(a, da); g.awake(da); T.ok(a.dev == da and b.dev == Player.LOST, "one controller, one child (%d, %d)" % [a.dev, b.dev])
+	g.awake(db); T.ok(b.dev == db and a.dev == da, "and the other gets the other"); T.tidy(); T.play(); T._hands_off()
