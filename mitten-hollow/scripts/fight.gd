@@ -75,21 +75,23 @@ func _up(pl: Player) -> void:
 	pl.bonks = 0
 
 ## Who logged in during the match, or whose controller was away for a while, is in from the next round (or the next wave) on: on the side they
-## were on before, or where players are fewer. A friend makes room, and a friend steps in where somebody went home.
+## were on before, or where players are fewer. A friend makes room, and a friend steps in where somebody went home. Who was in this very match a
+## moment ago does not wait: their place is still warm.
 var _was := {}      # which side somebody was on: peg -> team
-func let_in() -> void:
+func let_in(back_only := false) -> void:
 	var there := func(side: Array[Kid]) -> int: return side.filter(func(k: Kid) -> bool: return k is Player).size()
 	var versus: bool = there.call(cool_team) > 0 or 1 in _was.values()
 	for p in G.players:
-		if p.in_fight: continue
+		if p.in_fight or back_only and not _was.has(p.peg): continue
 		var t: int = 0 if not versus else int(_was.get(p.peg, 1 if there.call(cool_team) < there.call(warm_team) else 0)); var side := cool_team if t == 1 else warm_team
 		if kind != "waves" and side.size() >= maxi(warm_team.size(), cool_team.size()):
 			var i := side.rfind_custom(func(k: Kid) -> bool: return k is Npc)
 			if i >= 0: var n: Npc = side[i]; side.remove_at(i); n.set_team(t, false); n.fresh(); n.crouch = false; n.leave_fight()
 		side.append(p); G.friends.stop() if G.friends.talker == p else null; _up(p); p.tally = {}
-		if kind != "waves": continue
-		p.set_team(0, true); p.fresh(); var q := G.world.push_out(waves.post(warm_team.size() - 1), 0.3); p.position = G.world.at(q.x, q.z); p.vel = Vector3.ZERO; p.cam_yaw = -PI / 2; p.yaw = -PI / 2; p.ammo = 4; p.charge = -1.0; p.mug = 0.0; p.pack_t = -1.0
-	if kind == "waves": return
+		if kind != "waves" and not back_only: continue      # _line puts everybody in their place
+		var s := -1.0 if t == 0 else 1.0; var q := waves.post(warm_team.size() - 1) if waves else Vector3(World.ARENA.x + s * 13.2, 0, World.ARENA.y + [0.0, -4.6, 4.6, 1.7][clampi(side.size() - 1, 0, 3)])
+		p.set_team(t, true); p.fresh(); q = G.world.push_out(q, 0.3); p.position = G.world.at(q.x, q.z); p.vel = Vector3.ZERO; p.yaw = PI / 2 * s; p.cam_yaw = p.yaw; p.ammo = 4; p.charge = -1.0; p.mug = 0.0; p.pack_t = -1.0; p.safe = 1.6; p.reset_physics_interpolation()
+	if kind == "waves" or back_only: return
 	while warm_team.size() != cool_team.size():
 		var spare := G.main.npcs.filter(func(n: Npc) -> bool: return not n in warm_team and not n in cool_team); if spare.is_empty(): break
 		if fan == spare[0]: fan = null
@@ -163,6 +165,9 @@ func on_hit(a: Kid, b: Kid, ball: Balls.Ball = null) -> void:
 	if fan and fan.mode == "free" and randf() < 0.5: fan.cheer = 1.2
 	credit(a, pts, b.chest() + Vector3.UP * 0.5, ball)
 	if a is Npc and not b is Player: G.sfx.ui("point" if a.team == 0 else "ouch", -12.0)
+	if kind == "guard" and b == guards[b.team] and men[b.team] and state == "play": # whoever stands in front of it falls right against it
+		score[b.team] = maxi(1, score[b.team] - 1); men[b.team].wob = 1.0; G.ui.pop_score(b.team); a.note("chip"); G.fx.burst(b.chest(), Vector3.UP, 1.2)
+		if a is Player and not _said.has("fell"): _said.fell = true; tell(a, "%s fell right against it. The way is clear!" % b.kname, 2.4)
 	if kind != "bonks": return
 	score[a.team] = mini(_goal, score[a.team] + pts); G.ui.pop_score(a.team)
 	if score[a.team] >= _goal or last: _round_over(a.team)
@@ -204,7 +209,7 @@ func stopped(b: Balls.Ball) -> bool:
 	if kind == "waves": return waves.stopped(b)
 	if kind == "guard" and b.team >= 0:
 		var q: Builds.Pile = men[1 - b.team]; if q == null or not _hits(q, b.p, b.r): return false
-		if b.saver and b.saver.plop <= 0.0 and not b.big and G.flat(b.saver.position - b.p).length() < 2.2: # not on their watch
+		if b.saver and b.saver.plop <= 0.0 and not b.big and G.flat(b.saver.position - b.p).length() < 2.6: # not on their watch
 			b.saver.caught(b); on_catch(b.saver, b); if b.who is Player and not _said.has("guard"): _said.guard = true; tell(b.who, "%s is guarding it. Bonk them, then throw!" % b.saver.kname, 3.0)
 			return true
 		if not b.big: _chip(1 - b.team, b)
@@ -374,6 +379,7 @@ func leave() -> void:
 
 func step(dt: float) -> void:
 	for p in G.players: p.chain = maxf(0.0, p.chain - dt)
+	if state != "off" and not _was.is_empty() and G.players.any(func(p: Player) -> bool: return not p.in_fight and _was.has(p.peg)): let_in(true)
 	if busy(): for p in G.players: if not p.in_fight and not _said.has(p): _said[p] = true; tell(p, "A match is on. You are in from the next %s!" % ("wave" if waves else "round" if round_n < 3 else "one"), 4.0)
 	match state:
 		"count":

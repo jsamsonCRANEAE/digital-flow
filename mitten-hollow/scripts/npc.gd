@@ -9,7 +9,7 @@ var lines: Array = []; var _hailed := false      # said hello today
 var skate_a := 0.0
 
 # error (m), hide min, hide max, windup, dodge chance, throws per peek
-const LV := [[0.92, 1.7, 3.1, 0.98, 0.10, 1], [0.62, 1.2, 2.6, 0.78, 0.25, 2], [0.54, 0.9, 2.1, 0.60, 0.42, 3]]
+const LV := [[0.92, 1.7, 3.1, 0.98, 0.10, 1], [0.59, 1.15, 2.5, 0.75, 0.28, 2], [0.46, 0.75, 1.8, 0.50, 0.48, 3]]
 const ALLY := [0.60, 1.1, 2.5, 0.70, 0.35, 2]
 ## Everybody fights like themselves. Times the numbers above: error, hiding, wind-up; then extra dodge, extra throws, how often they
 ## run for what lands in the middle, and how often they catch.
@@ -132,7 +132,7 @@ func _go(g: Vector3, near := 0.6, hurry := false) -> bool:
 
 func bonk(dir: Vector3, big := false) -> void:
 	if mode == "sit" or mode == "angel": mode = "free"; seat = -1; act_t = 0.1
-	super.bonk(dir, big); _shy = 4.0; if mode == "sled": giggle = 1.5; return
+	super.bonk(dir, big); _shy = 5.0; if mode == "sled": giggle = 1.5; return
 	G.sfx.play(pick(["oof0", "oof1", "hehe0", "hehe1", "hehe2"]), position, -3.0, look.pitch)
 	if not in_fight:
 		rascal = randf_range(6.0, 10.0); burst = randi_range(2, 3); ammo = maxi(ammo, 2); act_t = 0.5
@@ -244,7 +244,7 @@ func _keep_watch(dt: float, lv: Array) -> void:
 		_seen[b] = true; var p: float = (SAVE_ALLY if team == 0 and not G.fight.even else SAVE[G.cfg.difficulty]) * (0.9 if b.perfect else 1.0)
 		if randf() < p: b.saver = self; _save = 0.8; _spot = there; charge = -1.0; pack_t = -1.0; catch_t = 0.7; act_out("catch"); if y > 1.2: hop()
 	if _save > 0.35: wish = G.flat(_spot - position).limit_length(1.0); run = true; face = G.yaw_of(Vector3(-s, 0, 0)); return
-	var to := q.position + Vector3(-s * 1.3, 0, sin(_t * 0.6) * 1.35); _go(to, 0.3, G.flat(to - position).length() > 1.5)
+	var to := q.position + Vector3(-s * 1.3, 0, sin(_t * 0.55) * 2.5); _go(to, 0.3, G.flat(to - position).length() > 1.5)
 	foe = G.fight.pick_foe(self); face = G.yaw_of(foe.position - position if foe else Vector3(-s, 0, 0)); if foe: look_at_p = foe.chest()
 	if ammo < 2: start_pack(); charge = -1.0; return
 	if foe == null or pack_t >= 0.0 or act_t > 0.0: return
