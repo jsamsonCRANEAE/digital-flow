@@ -2,6 +2,13 @@
 
 The newest version first. tools/release.sh wants a part for the version it builds, and puts all of this into README.txt.
 
+## New in 3.7.1
+
+- Fixed: once in many hours the game could close by itself in the middle of playing. The engine's sound thread sometimes read notes that had just been thrown
+  away. The game places every sound itself now, so that cannot happen any more. The fault was in every version up to 3.7.
+- In split screen everybody hears what is near them: their own steps, throws and friends. Until now only one of you did.
+- Your game from 3.7 carries on where it was.
+
 ## New in 3.7
 
 - The name of the game is knitted now, stitch by stitch, and hangs on a washing line next to a pair of mittens. It is evening on the title, and the fire has
