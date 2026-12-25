@@ -182,7 +182,7 @@ function tray() {
 }
 // A station can always be left to the shop, and taken up again
 const here = () => mod()?.place && S.bench;
-function shopLine() { const id = here(); return !id || carry.by(id) === 'you' ? '' : `<p class="shop">${carry.has(id) ? 'The shop\'s work is on this guitar. Yours is kept on the shelf.' : stations.begun(id) ? 'Yours is under way. Until it is finished, the guitar carries the shop\'s.' : 'The shop did this for you. You can still do it yourself.'}</p>`; }
+function shopLine() { const id = here(); return !id || carry.by(id) === 'you' ? '' : `<p class="shop">${carry.has(id) ? 'The shop\'s work is on this guitar. Yours is kept on the shelf.' : stations.begun(id) ? 'Yours is under way. The shop\'s is still on the guitar.' : 'The shop did this for you. You can still do it yourself.'}</p>`; }
 function shopButton(t) { const id = here(); if (!id) return; const own = carry.has(id), left = own && carry.by(id) === 'shop', [, on] = ROW.ends(ROW.of(S.tool)), done = () => { rose(); keep(); slip(); tray(); };
   if (left) t.append(btn('Use my own work', () => { carry.take(id); done(); })); else if (own) t.append(btn('Let the shop do it', () => { carry.leave(id); done(); if (on) pick(on.go); })); else if (on) t.append(btn('Leave it to the shop', () => pick(on.go))); }
 const rose = () => U.uRose.value = carry('rosette.own', false) ? 0 : 1;
@@ -221,7 +221,7 @@ function blunt(k) { if (carry(k, 1) >= .6) return false; say([k === 'togi.iron' 
 function say([a, b], can, go) { $('mentorWhat').textContent = a; $('mentorWhy').textContent = b; $('mentorBack').hidden = !can; $('mentorGo').hidden = !go; if (go) { $('mentorGo').textContent = go[0]; $('mentorGo').onclick = () => { $('mentor').hidden = true; go[1](); }; } $('mentor').hidden = false; aside(); }
 // The note must not lie on the reading it talks about. Where the two do not fit one under the other, it moves to the left of the paper, above the tray
 function aside() { const m = $('mentor'), a = $('slip').getBoundingClientRect(); m.classList.remove('aside'); if (m.hidden || innerWidth <= 800 || $('slip').hidden) return; if (m.getBoundingClientRect().top < a.bottom + 6) m.classList.add('aside'); }
-// A word of care that belongs to the first touch of a tool. On a phone a note would cover the work, so there it stands in the tray until the hand moves
+// A word of care that belongs to the first touch of a tool. On a phone a note would cover the work, so there it stands in the tray until the tool is put down. If it left sooner, the picture would slide under the finger
 function warn(a, b) { if (innerWidth > 800) return say([a, b]); S.heed = a + ' ' + b; tray(); }
 // On a phone the note can open under a finger that is just lifting. That tap was meant for the work, so only a press that began on the note counts
 { let began = false; $('mentor').addEventListener('pointerdown', () => began = true, true); addEventListener('pointerdown', e => { if (!$('mentor').contains(e.target)) began = false; }, true); $('mentor').addEventListener('click', e => { if (e.detail && !began) { e.stopPropagation(); e.preventDefault(); } began = false; }, true); }
@@ -267,8 +267,7 @@ function onBoard(e) { P2.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / inn
 function nearest(X, Y) { let b = null, bd = .013; defs.forEach((d, i) => { const L = Math.hypot(d.x1 - d.x0, d.y1 - d.y0), tx = (d.x1 - d.x0) / L, ty = (d.y1 - d.y0) / L, s = clamp((X - d.x0) * tx + (Y - d.y0) * ty, 0, L), q = Math.hypot(X - d.x0 - tx * s, Y - d.y0 - ty * s); if (q < bd && d.h > .003) { bd = q; b = {i, t: s / L, L, d, h: braces[i].userData.H[Math.min(ST - 1, Math.floor(s / L * ST))], name: d.name, blank: d.h, wx: -(d.x0 + tx * s), wy: d.y0 + ty * s + board.position.y, ang: Math.atan2(ty, -tx)}; } }); return b; }
 const grab = (c, e) => { try { c.setPointerCapture(e.pointerId); } catch { /* a controller's hand is not a real pointer */ } };
 let stroke = null, lookFrom = null; const pts = new Map(); let pinch = 0;
-addEventListener('pointerup', () => { if (S.heed && S.heeded) { S.heed = ''; S.heeded = false; tray(); } });
-view.addEventListener('pointerdown', e => { if (S.heed) S.heeded = true; audio(); view.focus({preventScroll: true}); grab(view, e); pts.set(e.pointerId, e); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / look.zoom; stroke = null; return; } M.x = e.clientX; M.y = e.clientY; M.down = true; const h = onBoard(e), s = S.st;
+view.addEventListener('pointerdown', e => { audio(); view.focus({preventScroll: true}); grab(view, e); pts.set(e.pointerId, e); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / look.zoom; stroke = null; return; } M.x = e.clientX; M.y = e.clientY; M.down = true; const h = onBoard(e), s = S.st;
   if (mod()) { if (!mod().down(S.tool)) lookFrom = {x: e.clientX, y: e.clientY, yaw: look.yaw, pitch: look.pitch}; return; }
   if (S.tool === 'bend') { if (S.on && Math.abs(P2.x) < .75) { S.py = e.clientY; stroke = {bend: 1}; return; } }
   else if (h?.near && !s.cracked) {
