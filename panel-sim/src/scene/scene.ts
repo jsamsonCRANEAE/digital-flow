@@ -10,6 +10,7 @@ import { OVERLAY } from '../rt/gather';
 import { LIGHTS, Surround, type Around, type LightKey } from '../rt/light';
 import { Tracer, type Rig } from '../rt/tracer';
 import { Machines } from './machines';
+import { onPage, steer, type Mark, type Stage, type Steer } from '../pad/steer';
 import { BENCH, DUCT_H, DUCT_W, frame, partFrontZ, route, termPos, toWorld, type Frame, type V } from './geometry';
 
 export type Mode = 'select' | 'wire' | 'probe';
@@ -26,7 +27,7 @@ export interface SceneEvents {
 const DOOR_OPEN = 1.95;
 const heat = (t: number, lo: number, hi: number) => { const x = Math.max(0, Math.min(1, (t - lo) / (hi - lo))); return new THREE.Color().setHSL(0.6 - 0.6 * x, 0.85, 0.5); };
 
-export class PanelScene {
+export class PanelScene implements Stage {
   readonly r: THREE.WebGLRenderer; readonly cam: THREE.PerspectiveCamera; readonly ctl: OrbitControls;
   private scene = new THREE.Scene(); private root = new THREE.Group(); private panel = new THREE.Group(); private doorG = new THREE.Group(); private shell = new THREE.Group();
   private pr!: Project; private f!: Frame;
@@ -237,7 +238,15 @@ export class PanelScene {
     this.refreshSel();
   }
   snapY(y: number) { return this.f.rails.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a)); }
-  private setPtr(e: PointerEvent) { const b = this.r.domElement.getBoundingClientRect(); this.ptrPx = { x: e.clientX - b.left, y: e.clientY - b.top }; this.ptr.set((this.ptrPx.x / b.width) * 2 - 1, -(this.ptrPx.y / b.height) * 2 + 1); }
+  /* what a game controller needs: the camera, what there is to pick, and what a press would pick */
+  get canvas() { return this.r.domElement; }
+  steer(s: Steer) { this.fly = null; steer(this.cam, this.ctl, s); }
+  spots(): Mark[] {
+    this.cam.updateMatrixWorld(); const b = this.r.domElement.getBoundingClientRect(), out: Mark[] = [], add = (m: Mark | null) => { if (m) out.push(m); }, q = new THREE.Vector3(), M = new THREE.Matrix4();
+    if (this.mode === 'select') for (const [id, v] of this.views) { const o = new THREE.Box3().setFromObject(v.group); o.getCenter(q); if (v.dev.zone === 'field') q.y = o.max.y; else if (v.dev.zone === 'panel') q.z = o.max.z; add(onPage(q, this.cam, b, id)); } /* the face you see, not the middle: that hides behind its neighbours */ else this.terms.forEach((t, i) => { this.pick!.getMatrixAt(i, M); add(onPage(q.setFromMatrixPosition(M).applyMatrix4(this.root.matrixWorld), this.cam, b, t)); }); return out;
+  }
+  under(x: number, y: number) { const p = this.ptr.clone(), px = this.ptrPx; this.setPtr({ clientX: x, clientY: y }); const h = this.cast(); this.ptr.copy(p); this.ptrPx = px; return h ? h.term ?? h.dev ?? null : null; }
+  private setPtr(e: { clientX: number; clientY: number }) { const b = this.r.domElement.getBoundingClientRect(); this.ptrPx = { x: e.clientX - b.left, y: e.clientY - b.top }; this.ptr.set((this.ptrPx.x / b.width) * 2 - 1, -(this.ptrPx.y / b.height) * 2 + 1); }
   private cast(): { term?: string; wire?: string; dev?: string; act?: string; door?: boolean; point: THREE.Vector3 } | null {
     this.ray.setFromCamera(this.ptr, this.cam);
     const objs: THREE.Object3D[] = [this.pick!, this.wireG, this.doorG, this.panel, this.shell], hits = this.ray.intersectObjects(objs, true); if (!hits.length) return null;

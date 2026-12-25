@@ -1,3 +1,4 @@
+import { tell } from './tell';
 import type { Project } from '../types';
 import { fullName, getPart } from '../catalog';
 import { AWG, COLORS } from '../engine/wiredata';
@@ -6,10 +7,14 @@ import { PROV } from '../catalog/editable';
 import { NOT_COVERED, type Review } from '../engine/review';
 import { wireLength } from '../scene/geometry';
 
-declare global { interface Window { claude?: { use(n: string): Promise<any>; hot?: { snapshot?(f: () => unknown): void; ready?(f: (d: any) => void): void } } } }
+/** What the Windows program offers the page. Absent in a browser. */
+export interface Shell { list(): Promise<{ name: string; size: number; at: number }[]>; read(name: string): Promise<Uint8Array>; save(name: string, data: Uint8Array): Promise<{ name: string; folder: string }>; folder(): Promise<unknown>; full(): Promise<void>; quit(): Promise<void>; linkState(): Promise<Link>; linkStart(open: boolean): Promise<Link>; linkStop(): Promise<Link> }
+export interface Link { on: boolean; open?: boolean; trouble?: string }
+declare global { interface Window { dryrunApp?: Shell; claude?: { use(n: string): Promise<any>; hot?: { snapshot?(f: () => unknown): void; ready?(f: (d: any) => void): void } } } }
 /** Offers a file. Resolves to the text itself when the host will not save files, so the UI can show it to copy. */
 export async function saveFile(name: string, data: string | Blob, type = 'text/plain'): Promise<string | null> {
   const blob = typeof data === 'string' ? new Blob([data], { type }) : data;
+  if (window.dryrunApp) { try { const r = await window.dryrunApp.save(name, new Uint8Array(await blob.arrayBuffer())); tell(`Saved ${r.name} in ${r.folder}`); } catch (e) { tell(`That could not be saved: ${(e as Error).message.replace(/^Error invoking remote method '[^']*': (Error: )?/, '')}`); } return null; }
   if (window.claude?.use) { const d = await window.claude.use('downloads').catch(() => null); if (!d) return typeof data === 'string' ? data : 'Files cannot be saved from this view. Take a screenshot instead.'; try { await d.save({ filename: name, data: blob }); } catch { /* declined */ } return null; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); return null;
 }

@@ -8,6 +8,7 @@ import { eq } from './catalog';
 import { Calendar, nextStep, type Result, type Seg, type Trace, type Walk, type Mark } from './flow';
 import { distances, doorPos, foot, front, keep, over, turn, type Floor, type Rect } from './floor';
 import { buildLook, person, textTex, type Lamp } from './looks';
+import { onPage, steer, type Mark as Place, type Stage, type Steer } from '../pad/steer';
 import { hung, lightOf, luxColor, MAP_Z, where, type Lux } from '../lux/bench';
 import { candela, type Photo } from '../lux/ies';
 
@@ -17,7 +18,7 @@ interface View { g: THREE.Group; d: LabDev; lamp?: Lamp; tag: THREE.Sprite; pad?
 const ramp = (x: number) => new THREE.Color('#cfe2f7').lerp(new THREE.Color('#0d3f7d'), Math.max(0, Math.min(1, x)));
 
 /** The lab floor. One scene unit is one metre; x runs along the back wall and z comes toward the viewer. */
-export class LabScene {
+export class LabScene implements Stage {
   readonly r: THREE.WebGLRenderer; readonly cam: THREE.PerspectiveCamera; readonly ctl: OrbitControls; view: LabView = 'real';
   private scene = new THREE.Scene(); private room = new THREE.Group(); private eqG = new THREE.Group(); private over = new THREE.Group(); private live = new THREE.Group();
   private lab!: LabProject; private views = new Map<string, View>(); private walls: { o: THREE.Object3D; nx: number; nz: number; x: number; z: number }[] = [];
@@ -127,6 +128,11 @@ export class LabScene {
   focus(id: string) { const v = this.views.get(id); if (!v) return; const [x, z] = turn(v.d.rot, 0.35, 1), s = Math.max(...eq(v.d).size) * 1.7 + 1.4; this.to(new THREE.Vector3(v.g.position.x + x * s, s * 0.85, v.g.position.z + z * s), new THREE.Vector3(v.g.position.x, 0.8, v.g.position.z)); }
   private to(p: THREE.Vector3, t: THREE.Vector3, snap = false) { if (snap || matchMedia('(prefers-reduced-motion: reduce)').matches) { this.cam.position.copy(p); this.ctl.target.copy(t); this.ctl.update(); this.fly = null; } else this.fly = { p, t, p0: this.cam.position.clone(), t0: this.ctl.target.clone(), k: 0 }; }
   snapshot() { if (!this.tracer.pass) this.r.render(this.scene, this.cam); return this.r.domElement.toDataURL('image/png'); }
+  /* what a game controller needs: the camera, what there is to pick, and what a press would pick */
+  get canvas() { return this.r.domElement; }
+  steer(s: Steer) { this.fly = null; steer(this.cam, this.ctl, s); }
+  spots(): Place[] { this.cam.updateMatrixWorld(); const b = this.r.domElement.getBoundingClientRect(), q = new THREE.Vector3(); return [...this.views].flatMap(([id, v]) => onPage(new THREE.Box3().setFromObject(v.g).getCenter(q), this.cam, b, id) ?? []); }
+  under(x: number, y: number) { const b = this.r.domElement.getBoundingClientRect(); this.ray.setFromCamera(new THREE.Vector2(((x - b.left) / b.width) * 2 - 1, -((y - b.top) / b.height) * 2 + 1), this.cam); return (this.ray.intersectObjects(this.eqG.children, true).find(h => h.object.userData.dev)?.object.userData.dev as string) ?? null; }
   /* ------------------------------------------------------------------ mouse */
   private bind() {
     const c = this.r.domElement, plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), q = new THREE.Vector3(), set = (e: PointerEvent) => { const b = c.getBoundingClientRect(); this.px = { x: e.clientX - b.left, y: e.clientY - b.top }; this.ptr.set((this.px.x / b.width) * 2 - 1, -(this.px.y / b.height) * 2 + 1); }, hit = () => { this.ray.setFromCamera(this.ptr, this.cam); for (const h of this.ray.intersectObjects(this.eqG.children, true)) if (h.object.userData.dev) return h.object.userData.dev as string; return null; };

@@ -7,6 +7,7 @@ import { SheetButton } from '../build/Measure';
 import { slug } from '../ui/exports';
 import { Menu } from '../ui/shell';
 import { SpaceSwitch } from '../ui/space';
+import { PadButton } from '../pad/Pad';
 import { QuietMenu } from '../quiet/Quiet';
 import { joint } from './craft';
 import { costOf } from '../design/price';
@@ -126,7 +127,7 @@ function View() {
 function Top() {
   const a = useBench(), img = () => { const u = a.shop?.snapshot(); if (u) void offer(`${slug(a.job.name)}-bench.png`, new Blob([Uint8Array.from(atob(u.split(',')[1]), c => c.charCodeAt(0))], { type: 'image/png' })); };
   return <header className="top"><h1>DryRun</h1><SpaceSwitch /><Menu label={<span className="ell">{a.job.name}</span>}><p>Build by hand</p>{a.jobs.map(j => <button key={j.id} type="button" onClick={() => a.pick(j.id)}><b>{j.name}</b><small>{j.blurb}</small></button>)}<hr /><button type="button" onClick={() => a.restart()}>Clear the bench and start again</button><button type="button" onClick={() => void offer(`${slug(a.job.name)}-built.dryrun.json`, JSON.stringify(asProject(a.w), null, 1), 'application/json')}>Save what I built</button><button type="button" onClick={img}>Save picture</button></Menu>
-    <div className="row"><button type="button" className="ic" aria-label="Undo" disabled={!a.canUndo} onClick={() => a.undo()}><Icon n="undo" /></button><button type="button" className="ic" aria-label="Redo" disabled={!a.canRedo} onClick={() => a.undo(false)}><Icon n="redo" /></button></div><span className="grow" /><QuietMenu /><claude-share /></header>;
+    <div className="row"><button type="button" className="ic" aria-label="Undo" disabled={!a.canUndo} onClick={() => a.undo()}><Icon n="undo" /></button><button type="button" className="ic" aria-label="Redo" disabled={!a.canRedo} onClick={() => a.undo(false)}><Icon n="redo" /></button></div><span className="grow" /><PadButton /><QuietMenu /><claude-share /></header>;
 }
 const HELP: Partial<Record<StepId, string>> = { choose: 'Take the rest off the drawing', rails: 'Lay it out by the drawing', mount: 'Mount the rest by the drawing', holes: 'Cut the rest by the drawing', fit: 'Fit the rest by the drawing', wire: 'Wire the rest by the drawing', field: 'Finish the field side by the drawing' };
 export function BenchApp() {

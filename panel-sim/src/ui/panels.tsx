@@ -10,7 +10,7 @@ import { syntaxError } from '../logic/expr';
 import { wireLength } from '../scene/geometry';
 import { EDIT, PROV } from '../catalog/editable';
 import { app, useApp, useLive } from './store';
-import { ioCsv, reportHtml, slug, wireCsv } from './exports';
+import { ioCsv, reportHtml, slug, wireCsv, type Link } from './exports';
 import { SheetButton } from '../build/Measure';
 import { Field, Icon, Num, offer, Ref, Seg, Sev, Txt } from './bits';
 
@@ -95,7 +95,8 @@ function CtrlPanel({ c }: { c: Controller }) {
 }
 const HOSTED = typeof window !== 'undefined' && !!window.claude;
 function Bridge() {
-  const a = useApp(); if (HOSTED || !a.sim.controllers.length) return null; const b = a.bridge;
+  const a = useApp(), [link, setL] = useState<Link>({ on: false }), [open, setO] = useState(false), sh = typeof window !== 'undefined' ? window.dryrunApp : undefined; useEffect(() => { void sh?.linkState().then(setL); }, []); if (HOSTED || !a.sim.controllers.length) return null; const b = a.bridge;
+  if (sh) return <section><h3>External code</h3><p className="muted">Lets LabVIEW, a real PLC or a script read and drive every channel, over Modbus TCP on port 5020 or HTTP on port 8503.</p><label className="row"><input id="br-open" type="checkbox" disabled={link.on} checked={link.on ? !!link.open : open} onChange={e => setO(e.target.checked)} />Let other machines on this network in. Modbus has no password, so only on a network you trust.</label><div className="row">{link.on ? <button type="button" onClick={() => { a.disconnect(); void sh.linkStop().then(setL); }}>Stop the link</button> : <button type="button" onClick={() => void sh.linkStart(open).then(l => { setL(l); if (l.on) a.connect(); })}>Start the link</button>}</div>{link.trouble && <p className="err">{link.trouble}</p>}{link.on && <p>{b.state === 'on' ? `Running. Point your code at ${link.open ? 'this computer, ' : '127.0.0.1, '}port 5020.` : b.state === 'error' ? 'The link started but the panel could not join it.' : 'Starting'}</p>}</section>;
   return <section><h3>External code</h3><p className="muted">Run <code>npm run bridge</code> to expose every channel over Modbus TCP and HTTP. LabVIEW, a real PLC or a script can then drive this panel.</p><div className="row"><input id="br-url" aria-label="Bridge address" value={b.url} onChange={e => a.set({ bridge: { ...b, url: e.target.value } })} />{b.state === 'on' ? <button type="button" onClick={() => a.disconnect()}>Disconnect</button> : <button type="button" onClick={() => a.connect()}>{b.state === 'connecting' ? 'Connecting…' : 'Connect'}</button>}</div>{b.state === 'error' && <p className="err">No bridge answered at that address.</p>}{b.state === 'on' && <p>Connected.</p>}</section>;
 }
 

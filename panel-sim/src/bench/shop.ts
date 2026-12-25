@@ -8,6 +8,7 @@ import { railGeo, stripe, tube } from '../scene/scene';
 import { BENCH, DUCT_H, DUCT_W, frame, route, termPos, type Frame, type V } from '../scene/geometry';
 import { LIGHTS, Surround } from '../rt/light';
 import { joint } from './craft';
+import { onPage, type Mark } from '../pad/steer';
 import { asProject, blocked, discs, doorParts, entriesOf, entryX, plateParts, railOf, reach, zoneOf, type EntryId, type Work } from './work';
 
 /** Where to stand. */
@@ -254,11 +255,28 @@ export class Shop {
   }
   can(id: string, x: number, y: number) { return blocked(this.w, id, x, y); }
 
+  /** Walks forward and sideways, by shares of a full stride. */
+  stroll(f: number, s: number, dt: number) { const v = 13 * dt, p = this.cam.position; this.walk = null; p.x += (-Math.sin(this.yaw) * f + Math.cos(this.yaw) * s) * v; p.z += (-Math.cos(this.yaw) * f - Math.sin(this.yaw) * s) * v; this.bob += dt * 9 * Math.min(1, Math.hypot(f, s)); const q = Math.min(1, dt * 7); p.y += (EYE + Math.sin(this.bob) * 0.12 - p.y) * q; p.x += (Math.max(-21, Math.min(19, p.x)) - p.x) * q; p.z += (Math.max(-7.5, Math.min(20, p.z)) - p.z) * q; }
+
+  /* what a game controller needs: turning the head, and what there is to aim at */
+  get canvas() { return this.r.domElement; }
+  turn(x: number, y: number) { this.walk = null; this.yaw -= x; this.pitch = Math.max(-1.35, Math.min(1.35, this.pitch - y)); }
+  /** Looks at a place on the page, as if a finger were there. */
+  point(x: number, y: number) { this.setPtr({ clientX: x, clientY: y }); }
+  /** Small things worth helping the aim towards. Nothing while laying out rails, parts or holes: finding the right place is the exercise. */
+  spots(): Mark[] {
+    const h = this.hand; if (!this.f || h?.k === 'rail' || h?.k === 'duct' || h?.k === 'part' || h?.k === 'punch') return []; this.cam.updateMatrixWorld(); const b = this.r.domElement.getBoundingClientRect(), out: Mark[] = [], q = new V3(), add = (p: THREE.Vector3, id: string) => { const m = onPage(p, this.cam, b, id); if (m) out.push(m); };
+    if (this.w.step === 'choose') { for (const o of this.shelf.children) if (o.userData.pick?.k === 'shelf') add(new THREE.Box3().setFromObject(o).getCenter(q), `shelf ${o.userData.pick.id}`); return out; }
+    if (this.pickT) for (const t of this.terms) { const p = this.termWorld(t); if (p) add(q.copy(p.p), t); }
+    this.boxP.traverse(o => { if (o.userData.pick?.k === 'hole') add(o.getWorldPosition(q), `hole ${o.userData.pick.id}`); }); if (!this.pickT || h?.k !== 'wire') for (const [id, v] of this.parts) if (v.group.parent) add(new THREE.Box3().setFromObject(v.group).getCenter(q), id);
+    return out;
+  }
+
   /* ---------------------------------------------------------------- each frame */
   frame(dt: number, sim: Sim | null) {
     const c = this.cam, w = this.walk; for (const a of [...this.anims]) { a.t += dt; const k = Math.min(1, a.t / a.T); a.f(k); if (k >= 1) { this.anims.splice(this.anims.indexOf(a), 1); a.done?.(); } }
     if (w) { w.k = Math.min(1, w.k + dt / w.T); const e = w.k * w.k * (3 - 2 * w.k); c.position.lerpVectors(w.p0, w.p1, e); if (w.T > 0.9) c.position.y += Math.sin(w.k * Math.PI * w.T * 3.4) * 0.07 * Math.sin(w.k * Math.PI); this.yaw = w.y0 + (w.y1 - w.y0) * e; this.pitch = w.a0 + (w.a1 - w.a0) * e; if (w.k >= 1) this.walk = null; }
-    const K = this.keys; if (K.size) { const f = +(K.has('w') || K.has('arrowup')) - +(K.has('s') || K.has('arrowdown')), s = +(K.has('d') || K.has('arrowright')) - +(K.has('a') || K.has('arrowleft')), v = 13 * dt, p = c.position; p.x += (-Math.sin(this.yaw) * f + Math.cos(this.yaw) * s) * v; p.z += (-Math.cos(this.yaw) * f - Math.sin(this.yaw) * s) * v; this.bob += dt * 9; const q = Math.min(1, dt * 7); p.y += (EYE + Math.sin(this.bob) * 0.12 - p.y) * q; p.x += (Math.max(-21, Math.min(19, p.x)) - p.x) * q; p.z += (Math.max(-7.5, Math.min(20, p.z)) - p.z) * q; }
+    const K = this.keys; if (K.size) this.stroll(+(K.has('w') || K.has('arrowup')) - +(K.has('s') || K.has('arrowdown')), +(K.has('d') || K.has('arrowright')) - +(K.has('a') || K.has('arrowleft')), dt);
     c.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
     if (Math.abs(this.angle - this.door) > 1e-3) { const s = dt * 3; this.angle += Math.max(-s, Math.min(s, this.door - this.angle)); this.doorG.rotation.y = -this.angle; if (this.w?.wires.some(x => [x.a, x.b].some(t => zoneOf(this.pr, t) === 'door'))) this.setWork(this.w, true); else this.placeTerms(); } else this.doorG.rotation.y = -this.angle;
     if (!this.down || this.down.held) { if (!this.down?.held) this.look(); }

@@ -4,3 +4,7 @@ dist-artifact
 art/out
 art/env
 __pycache__
+
+desktop/web
+desktop/out
+desktop/bridge.mjs

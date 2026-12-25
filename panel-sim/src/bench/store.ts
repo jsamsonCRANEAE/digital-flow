@@ -29,6 +29,7 @@ class Bench {
   diff: Diff | null = null; film: string | null = null; list: { step: StepId; d: Diff[] } | null = null;
   /** Whether the maker's figures are showing before you try. */ peek = false;
   choice = 0; cut = 330; tool: 'rail' | 'duct' = 'rail'; part: string | null = null; dia = 22.5; mark: { face: 'door' | 'floor'; x: number; y: number } | null = null; op: string | null = null; run: Run | null = null; jacket = 0; entry: EntryId | null = null;
+  /** How hard the driver is gripped, 0 to 1. A trigger can ease on to a screw; a mouse button cannot. */ grasp = 1;
   driver: 'feel' | 'set' = 'feel'; setTo = 0.5; turn: Turn | null = null; punching = 0;
   sim: Sim | null = null; on = false; check: Check | null = null; busy = false; pressed: string | null = null; hint = ''; aim: Aim = null; at = { x: 0, y: 0 };
   toast: { text: string; k: number } | null = null; shop: Shop | null = null; private subs = new Set<() => void>(); private n = 0; private last = 0;
@@ -217,7 +218,7 @@ class Bench {
   loop(t: number) {
     const dt = Math.min(0.1, (t - this.last) / 1000 || 0.016); this.last = t; const q = this.turn, s = this.shop;
     if (q?.on) { // A screw runs down freely, then the torque climbs quickly: reaching the figure takes about two seconds, and half a second more is too much.
-      q.nm = q.nm < q.max * 0.06 ? q.nm + dt * q.max * 0.09 : q.nm + (dt * q.max) / 1.35; if (q.nm > q.max * 2.2) q.nm = q.max * 2.2; if (s) s.work = q.ref ? { ref: q.ref, rate: q.nm < q.max * 0.06 ? 9 : 9 * Math.max(0.04, 1 - q.nm / q.max) } : null; this.emit();
+      const g = dt * this.grasp; q.nm = q.nm < q.max * 0.06 ? q.nm + g * q.max * 0.09 : q.nm + (g * q.max) / 1.35; if (q.nm > q.max * 2.2) q.nm = q.max * 2.2; if (s) s.work = q.ref ? { ref: q.ref, rate: this.grasp * (q.nm < q.max * 0.06 ? 9 : 9 * Math.max(0.04, 1 - q.nm / q.max)) } : null; this.emit();
     }
     if (this.sim && this.on) { let acc = Math.min(dt, 0.05); const t0 = performance.now(); try { while (acc > 0 && performance.now() - t0 < 14) { this.sim.step(); acc -= this.sim.dt; } } catch (e) { this.say((e as Error).message); this.off(); } if (Math.floor(t / 250) !== Math.floor((t - dt * 1000) / 250)) this.emit(); }
     s?.frame(dt, this.sim);

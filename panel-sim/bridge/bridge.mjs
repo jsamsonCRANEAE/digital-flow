@@ -31,7 +31,7 @@ export function startBridge({ host = '127.0.0.1', ws: wsPort = 8502, modbus = 50
   const write = (e, v) => { if (!page || page.readyState !== 1) return false; vals.set(id(e), v); page.send(JSON.stringify({ type: 'write', dev: e.dev, tag: e.tag, v })); return true; };
 
   /* ---- browser side. Only a page opened from disk or from this computer may connect. ---- */
-  const okOrigin = o => !o || o === 'null' || o === 'file://' || (/^https?:\/\//.test(o) && local(o.replace(/^https?:\/\//, '')));
+  const okOrigin = o => !o || o === 'null' || o === 'file://' || o === 'dryrun://app' || (/^https?:\/\//.test(o) && local(o.replace(/^https?:\/\//, '')));
   const wss = new WebSocketServer({ host, port: wsPort, verifyClient: ({ origin }) => okOrigin(origin), maxPayload: 1 << 20 });
   wss.on('connection', s => {
     page?.close(); page = s; log('Panel connected');

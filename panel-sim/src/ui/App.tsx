@@ -9,6 +9,7 @@ import { slug } from './exports';
 import { SpaceSwitch, setSpace } from './space';
 import { darkNow, Menu } from './shell';
 import { isLab, labs, tidy } from '../lab/store';
+import { PadButton } from '../pad/Pad';
 import { QuietMenu } from '../quiet/Quiet';
 import { lighting } from '../rt/light';
 import { LightBar } from '../rt/LightBar';
@@ -34,7 +35,7 @@ function Top() {
   const a = useApp(), file = useRef<HTMLInputElement>(null);
   const load = async (f?: File) => { if (!f) return; try { let p = JSON.parse(await f.text()); if (isLab(p)) { labs.open(tidy(p)); setSpace('lab'); return; } if (p.v !== 1 || !Array.isArray(p.devs) || !Array.isArray(p.wires)) throw new Error('not a DryRun project'); p = refresh(p); p.devs.forEach((d: { part: string }) => getPart(d.part)); getPart(p.enclosure.part); a.open({ procs: [], ladder: {}, diagrams: {}, tests: [], ...p }); a.say(`Opened ${p.name}`); } catch (e) { a.say(`Could not open that file: ${(e as Error).message}`); } };
   return <header className="top"><h1>DryRun</h1><SpaceSwitch /><Menu label={<span className="ell">{a.pr.name}</span>}><button type="button" onClick={() => a.set({ tab: 'design' })}><b>Design a panel for a job</b><small>Say what it runs. Get parts, a box, wiring, a program and tests.</small></button><hr /><p>Open an example</p>{SHOWN.map(x => <button key={x.id} type="button" onClick={() => a.open(x.make(), true)}><b>{x.make().name}</b><small>{x.blurb}</small></button>)}<hr /><button type="button" onClick={() => file.current?.click()}>Open a project file</button><button type="button" onClick={() => offer(`${slug(a.pr.name)}.dryrun.json`, JSON.stringify(a.pr, null, 1), 'application/json')}>Save project file</button><button type="button" onClick={() => { const u = a.scene?.snapshot(); if (u) offer(`${slug(a.pr.name)}.png`, new Blob([Uint8Array.from(atob(u.split(',')[1]), c => c.charCodeAt(0))], { type: 'image/png' })); }}>Save picture</button></Menu><input ref={file} id="open-file" type="file" accept=".json,application/json" hidden onChange={e => { load(e.target.files?.[0]); e.target.value = ''; }} />
-    <div className="row"><button type="button" className="ic" aria-label="Undo" disabled={!a.undoS.length} onClick={() => a.undo()}><Icon n="undo" /></button><button type="button" className="ic" aria-label="Redo" disabled={!a.redoS.length} onClick={() => a.redo()}><Icon n="redo" /></button></div><Run /><QuietMenu /><claude-share /></header>;
+    <div className="row"><button type="button" className="ic" aria-label="Undo" disabled={!a.undoS.length} onClick={() => a.undo()}><Icon n="undo" /></button><button type="button" className="ic" aria-label="Redo" disabled={!a.redoS.length} onClick={() => a.redo()}><Icon n="redo" /></button></div><Run /><PadButton /><QuietMenu /><claude-share /></header>;
 }
 function Run() {
   const a = useLive(), err = a.sim.events.filter(e => e.sev === 'error').length, m = a.pr.devs.some(d => d.part === 'mains');

@@ -1,0 +1,72 @@
+{
+  "name": "dryrun",
+  "productName": "DryRun",
+  "version": "1.0.0",
+  "description": "Panel, lab and machine simulator",
+  "author": "DryRun",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "prepare-files": "node prepare.mjs",
+    "start": "node prepare.mjs && electron .",
+    "build": "node prepare.mjs && electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "5.3.2",
+    "@fontsource/inter-tight": "5.3.1",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "dependencies": {
+    "ws": "8.23.4"
+  },
+  "build": {
+    "appId": "app.dryrun.sim",
+    "productName": "DryRun",
+    "copyright": "DryRun",
+    "electronVersion": "45.8.2",
+    "electronLanguages": [
+      "en-US"
+    ],
+    "asar": true,
+    "npmRebuild": false,
+    "directories": {
+      "output": "out",
+      "buildResources": "res"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "bridge.mjs",
+      "package.json",
+      "res/icon.png",
+      "web/**/*"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true
+    },
+    "win": {
+      "icon": "res/icon.png",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "DryRun-Setup-${version}.${ext}",
+      "shortcutName": "DryRun",
+      "deleteAppDataOnUninstall": false,
+      "differentialPackage": false
+    },
+    "portable": {
+      "artifactName": "DryRun-${version}.${ext}"
+    },
+    "publish": []
+  }
+}
