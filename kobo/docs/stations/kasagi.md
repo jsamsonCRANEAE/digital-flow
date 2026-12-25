@@ -30,6 +30,7 @@ All of them are in `sim/include/kobo/st_kasagi.h`, each with S, C or E and its s
 ### Where we left the specification, and why
 
 - **The plane.** The specification planes one lane at a time. The kanna in the CAD cuts 57 wide, so a stroke between two lanes takes both, and it rides on the higher one. A hump stays however often you plane over it, because the sole rides over it. The bench says so: short strokes in the middle first, then long ones. That is the same rule as on the shooting board.
+- **The ends of a stroke.** With the bare upper hull of the specification, one low edge kept the plane hanging for ever: the hull bends down to the edge and the sole followed it. A real sole does not. As the iron starts, the sole in front lies on the wood, and as it leaves, the sole behind does. So within 29 of an end (E) the sole keeps its line. "High in the middle" now means exactly this: light that long strokes would never remove, in the lane that shows the most. Whoever does what the master says is through in about 7 strokes with the iron at 0.12, about 11 at 0.08, at worst 43 at 0.05 (60 boards tried in the core)
 - **Where the saw starts.** On the bench the board stands in the vice and leans 14 degrees, so that the cut is plumb and starts at the thin end of the long piece. The guide describes the board on its edge, as the hand tool guide has it. The cut and its two lines are the same.
 - **The angle.** Because of that start, a cut that ends inside the good wood makes the angle smaller, not larger: 0.60 degrees for each millimetre, with the sign turned.
 - **The rod.** Its height is 9.5 to 9.8 from one blank to the next, E. Otherwise "measure the rod, not the drawing" would be an empty phrase.
@@ -63,6 +64,9 @@ The other way: when `waku` tells how wide its mortise is, call `own.x.kasagi_mor
 1. `guitar.py` draws the rod 392 x 5.6 x 9.5. The rod on the shopping list is 362 x 6.35 x 9.5 and starts 27 from the nut. `kasagi_rod` has that size.
 2. The slot in the top and in the neck block is 6.4 wide. The nut end of that rod is 9.5 wide over its last 54, which reach 31 into the body. Make it at least 10 there.
 3. The neck blank on the shopping list is one block of about 4 x 3 x 24 inches. This bench needs a board of 23 x 90 x 900, a 6.35 grooving plane or plough, a 6 chisel, a 4 mm key and a 12.7 maple dowel.
+
+4. On a phone a note from the master lies over the work until "I see" is touched. That is the shell's way on every bench. It is felt most while drilling and chiselling.
+5. "The shop did this for you" stays on the slip until the tool's whole job is done, also while the player is half way through. It reads a little wrong at the saw. The line comes from the shell.
 
 ## Not done, not known
 
