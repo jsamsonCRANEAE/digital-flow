@@ -1,18 +1,906 @@
 {
  "steps": [
   {
-   "id": "kasagi_try",
-   "name": "The neck blank",
-   "kanji": "材",
-   "lead": "This page is still being written.",
+   "id": "kasagi_scarf",
+   "name": "Cut the head slope",
+   "kanji": "斜",
+   "lead": "The head leans back 14 degrees, so that the strings press down on the nut. You could saw that shape out of one thick block, and some fine makers do. But our heel is 85 mm deep, so it would take a block that deep, and most of it would become waste. With one long, sloping cut a board 23 mm thick gives you the whole neck.",
+   "books": [
+    {
+     "img": "resaw",
+     "cap": "The same habit as in splitting a board: the saw follows two lines and you see one. Turn the wood often."
+    }
+   ],
+   "tools": [
+    "Mahogany board: 23 mm thick, 86 to 90 mm wide, 900 mm long",
+    "Ryoba, 240 mm",
+    "Kanna, very sharp",
+    "Try square, sliding bevel and straightedge",
+    "Marking knife and pencil",
+    "Two strong clamps",
+    "Respirator"
+   ],
+   "method": [
+    {
+     "do": "Choose the board. Look at the edge and at the end before you look at the colour.",
+     "why": "A neck breaks along its grain. Builders ask for upright lines in the end of the board because such wood moves less. Good necks have been made from other boards too, but not from grain that runs out.",
+     "check": "On the edge, the lines run from end to end and do not climb out of the board",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Plane both faces flat and make the edges square to them. Bring the board to 23 mm.",
+     "why": "Every line you draw from here on starts at an edge. A crooked edge gives a crooked head.",
+     "check": "It lies on a flat bench without rocking, and measures 23 mm all along",
+     "b": "S",
+     "s": [
+      "quinn"
+     ],
+     "off": false
+    },
+    {
+     "do": "Draw a line square round the board where the nut will be. Draw another 92 mm further toward the head. On both edges, join the opposite corners.",
+     "why": "Divide the thickness by the tangent of the angle: 23 divided by 0.249 is 92. Do the sum yourself. The guide that taught us this method asks for about 15 degrees, but the sizes it prints come to 19.",
+     "check": "The bevel, set to 14 degrees, lies along your line on both edges",
+     "b": "C",
+     "s": [
+      "quinn"
+     ],
+     "off": false
+    },
+    {
+     "do": "Clamp the board on its edge. Start the saw on the corner nearest you and follow the line, just on the waste side.",
+     "why": "One builder on the forum does this by hand with a pull saw in about ten minutes.",
+     "check": "You can still see the whole pencil line",
+     "b": "S",
+     "s": [
+      "quinn"
+     ],
+     "off": false
+    },
+    {
+     "do": "Every 25 mm of depth, turn the board round and saw from the other side.",
+     "why": "You only ever see one line. The saw drifts on the side you cannot see, and you find out when the piece falls off.",
+     "check": "The cut follows its line on both edges",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Lay one piece on the other so that the two slopes make one long slope. Clamp them down and plane across both at once.",
+     "why": "Planed together, both pieces get the same angle. The long slope also gives the plane something to stand on.",
+     "check": "One unbroken shaving, the full length of both slopes",
+     "b": "S",
+     "s": [
+      "quinn",
+      "sawing"
+     ],
+     "off": false
+    },
+    {
+     "do": "Lay a straightedge along the slope and across it, and hold it to the window. Try the square against the side.",
+     "why": "Glue holds wood that touches. It does not fill a gap.",
+     "check": "No light under it anywhere, and the square touches all the way",
+     "b": "E",
+     "s": [],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Head angle, and who uses it",
+     "v": "14 degrees here. One builder on the forum uses 14, another says Martin uses 15",
+     "b": "S",
+     "s": [
+      "angles"
+     ]
+    },
+    {
+     "k": "What our hand tool guide allows",
+     "v": "13 to 17 degrees",
+     "b": "S",
+     "s": [
+      "quinn"
+     ]
+    },
+    {
+     "k": "Length of the slope on 23 mm wood",
+     "v": "95 mm along the slope, 92 mm along the board",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Every millimetre planed off the slope",
+     "v": "moves the joint 4.1 mm along the neck",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Thickness of block for a one-piece neck",
+     "v": "at least 85 mm, for the heel",
+     "b": "C",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "One edge is on the line and the other is 1 mm off.",
+     "fix": "The saw drifted on the far side. If there is wood to spare, plane down to the lowest spot. You lose about 4 mm of length for each millimetre, so leave 15 mm extra at the tail of the board.",
+     "s": []
+    },
+    {
+     "see": "Light shows at both ends of the slope.",
+     "fix": "It is humped. Take short strokes in the middle until the plane stops cutting, then one or two from end to end.",
+     "s": []
+    },
+    {
+     "see": "The straightedge is happy and the square is not.",
+     "fix": "The slope leans to one side, and the head will be twisted. Take more strokes on the high edge.",
+     "s": []
+    }
+   ],
+   "care": "Clamp the wood. Keep both hands behind the teeth. The thin end of the slope is as sharp as a knife and breaks if you bump it, so lay it down on something soft. Mahogany dust can irritate skin and lungs: wear a respirator."
+  },
+  {
+   "id": "kasagi_splice",
+   "name": "Glue the head, the heel and the headplate",
+   "kanji": "継",
+   "lead": "Turn the short piece over, lay its slope against the back of the long piece, and the head leans back by itself. The hard part comes with the glue. Two sloping pieces with wet glue between them want to slide past each other, and the harder you squeeze, the more they want to.",
    "books": [],
-   "tools": [],
-   "method": [],
-   "numbers": [],
-   "wrong": [],
-   "care": "Nothing here is ready to be tried on wood."
+   "tools": [
+    "Fresh wood glue",
+    "Three strong bar clamps",
+    "A flat board covered with paper, and two stop blocks",
+    "Two thin brads and side cutters",
+    "Flat clamping blocks and packing tape",
+    "Three heel blocks, 23 mm thick, cut from the same board",
+    "Headplate of ebony or rosewood, 1.8 to 2.4 mm",
+    "Damp cloth and a clock"
+   ],
+   "method": [
+    {
+     "do": "Put the pieces together dry. The slope of the long piece is now the face of the head. The slope of the short piece lies against the back of the long one.",
+     "why": "There are two ways round. We chose the one with the seam in the head, as several builders on that page do. The rod and the fretboard then sit in one solid piece, and the headplate hides the seam in front. One experienced builder prefers the other way, because the grain is then stronger right at the nut.",
+     "check": "The two faces of the head make one flat surface, and the seam shows 95 mm from the nut line",
+     "b": "S",
+     "s": [
+      "designs"
+     ],
+     "off": false
+    },
+    {
+     "do": "Tap two brads into the long piece, 4 mm in from its edges and 70 mm from the nut line. Snip them off so that 3 mm stands up, and press the short piece onto the points.",
+     "why": "The points stop the skating. Put them outside the outline of the head. That wood is sawn away later, so no steel stays in the guitar.",
+     "check": "The piece clicks back into the same place every time",
+     "b": "S",
+     "s": [
+      "brads"
+     ],
+     "off": false
+    },
+    {
+     "do": "Clamp a stop block against each end, on a flat board covered with paper. Then rehearse the whole thing with no glue.",
+     "why": "The guide says it plainly: the end blocks are there to stop the slipping.",
+     "check": "Nothing moves when you tighten the clamps",
+     "b": "S",
+     "s": [
+      "quinn"
+     ],
+     "off": false
+    },
+    {
+     "do": "Spread a thin, even coat of glue and bring the pieces together.",
+     "why": "The maker gives this glue four to six minutes in the open, and ten to fifteen in all.",
+     "check": "Wet all over, and not dripping",
+     "b": "S",
+     "s": [
+      "tb"
+     ],
+     "off": false
+    },
+    {
+     "do": "Tighten one clamp until it is just snug. Wait about four minutes. Then tighten it fully and add the others, from the middle outward.",
+     "why": "Fresh glue is slippery. After a few minutes the wood has drunk some of its water and the joint begins to grip. Builders call this progressive clamping. The four minutes are our own figure.",
+     "check": "Small, even beads of glue all round, and the pencil lines still meet",
+     "b": "E",
+     "s": [
+      "designs"
+     ],
+     "off": false
+    },
+    {
+     "do": "Sight down the centreline, from the heel to the end of the head.",
+     "why": "Do this now, while the glue is still soft enough to knock the piece back.",
+     "check": "One straight line across the joint",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Leave the clamps on for an hour. Do not plane, carve or lean on the joint for a day.",
+     "why": "",
+     "check": "24 hours on the clock",
+     "b": "S",
+     "s": [
+      "tbq"
+     ],
+     "off": false
+    },
+    {
+     "do": "Glue on the three heel blocks, one on top of the other. Draw an arrow for the grain on each one and point them all the same way.",
+     "why": "If one block is turned round, the chisel cuts cleanly in one layer and tears in the next.",
+     "check": "92 mm deep with the neck, more than the 85 mm you need, and every arrow points to the head",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "When it is all dry, saw and plane the back of the head until the wood is 12.9 mm thick. Then glue on the headplate with a flat block over it, and add more clamps than you think you need.",
+     "why": "The plate covers the seam and ties the two pieces together across it. If yours is thicker, leave the wood thinner by the same amount.",
+     "check": "14.7 mm thick with a headplate of 1.8 mm, and no gap at the edges",
+     "b": "E",
+     "s": [],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Pressure the glue maker asks for",
+     "v": "125 to 175 psi for medium woods",
+     "b": "S",
+     "s": [
+      "tb"
+     ]
+    },
+    {
+     "k": "That is, on this joint",
+     "v": "7 to 10 kN, the weight of a small car",
+     "b": "C",
+     "s": [
+      "tb"
+     ]
+    },
+    {
+     "k": "One aluminium bar clamp",
+     "v": "680 pounds, or 3.0 kN. Use three",
+     "b": "S",
+     "s": [
+      "clamps"
+     ]
+    },
+    {
+     "k": "Sideways push from the slope",
+     "v": "a quarter of what the clamp presses",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Load on the seam from the strings",
+     "v": "about a sixth of what the wood can carry",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "The grain where the head begins",
+     "v": "crosses it at 14 degrees, as in a one-piece neck",
+     "b": "C",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The pencil lines have crept apart.",
+     "fix": "The clamps went on too hard, too early. If it is still wet, take it apart, wipe both faces and start again. A slip of 1 mm leaves a step of only a quarter of a millimetre on the face, so once it is dry you can plane it.",
+     "s": []
+    },
+    {
+     "see": "The head points a little to one side.",
+     "fix": "Draw the outline of the head from the centreline of the neck, not from the edge of the board. The board is wide enough to hide about 3 mm.",
+     "s": []
+    },
+    {
+     "see": "No glue came out at one end.",
+     "fix": "The joint was not flat, or no clamp pressed there. Do not trust it. Saw it apart along the glue line, plane both faces and glue it again. You have the spare length.",
+     "s": []
+    },
+    {
+     "see": "The guitar falls, and the head breaks.",
+     "fix": "The strings do not break a head. A fall does. The weakest place is just behind the nut. Never lean a guitar against a wall.",
+     "s": []
+    }
+   ],
+   "care": "Three clamps at full force will throw a badly placed block across the room. Rehearse first, and keep your fingers out from between block and wood."
+  },
+  {
+   "id": "kasagi_groove",
+   "name": "Cut the groove for the truss rod",
+   "kanji": "芯",
+   "lead": "A steel rod runs down the middle of the neck, straight under the fretboard. Later it lets you set the bow of the neck to a tenth of a millimetre. It needs a groove that holds it snugly. Too shallow, and the fretboard cannot go down. Too deep, and you carve into it from behind.",
+   "books": [],
+   "tools": [
+    "The rod itself: two-way, low-profile, 14 1/4 inches (362 mm)",
+    "The key for it, usually 4 mm",
+    "Marking gauge and knife",
+    "Japanese grooving plane or plough plane, with a 6.35 mm iron",
+    "6 mm chisel",
+    "Depth gauge or calipers",
+    "A little silicone sealant",
+    "Respirator"
+   ],
+   "method": [
+    {
+     "do": "Buy the rod first and measure it. Then set your tools to the rod, not to a drawing.",
+     "why": "The rod on our shopping list is sold for a channel 1/4 inch wide and 3/8 inch deep. Another rod from the same shop needs a deeper one.",
+     "check": "You have written down its width, its height, and how long and how wide its nut end is",
+     "b": "S",
+     "s": [
+      "hotrod",
+      "hotstd"
+     ],
+     "off": false
+    },
+    {
+     "do": "Mark the groove from 27 mm in front of the nut line to the end of the tenon wood. Cut both side lines with a knife.",
+     "why": "One builder puts it like this: the rod starts between the nut and the first fret, and stands about 1/4 inch out of the tenon. A knife line keeps the walls clean.",
+     "check": "The two knife lines are the same distance from the centreline all the way",
+     "b": "S",
+     "s": [
+      "rodlen",
+      "knife"
+     ],
+     "off": false
+    },
+    {
+     "do": "At the nut end, chop the first 45 mm with the chisel, a little at a time, down to full depth.",
+     "why": "A plane cannot start against a wall. This pocket gives it a place to begin.",
+     "check": "A square end, and a clean pocket that the plane can run into",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Plough the rest. Hold the fence tight against the side of the neck and let the plane do the work.",
+     "why": "Japanese grooving planes come in fixed widths and reach about 12 mm deep. If the fence drifts away from the wood, the groove gets wider, and a wide groove lets the rod rattle.",
+     "check": "Curls come up the full length of the groove, and it stays the same width",
+     "b": "S",
+     "s": [
+      "jakuri"
+     ],
+     "off": false
+    },
+    {
+     "do": "Stop at 9 mm and drop the rod in. Then go down by one shaving at a time.",
+     "why": "A straightedge across the groove tells you more than any number. If it rocks on the rod, you are not there yet.",
+     "check": "The rod lies flush with the wood, or no more than 0.3 mm below it",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Open the last 54 mm at the body end to 9.5 mm wide, for the nut of the rod.",
+     "why": "",
+     "check": "The nut end drops in by its own weight",
+     "b": "S",
+     "s": [
+      "channel"
+     ],
+     "off": false
+    },
+    {
+     "do": "Turn the rod both ways with its key, first on the bench and then in the groove.",
+     "why": "This is the last time you will see it. Once the fretboard is glued on, a bad rod means taking the neck apart.",
+     "check": "It turns freely in both directions, and the key goes straight in",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Lay a thin bead of silicone in the groove and press the rod in. Keep it off the nut and the threads.",
+     "why": "Soft filler stops the rattle and still lets the rod move. Hard glue would lock a two-way rod.",
+     "check": "It gives no click when you tap the back of the neck",
+     "b": "S",
+     "s": [
+      "bed",
+      "rattle"
+     ],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Channel for this rod",
+     "v": "6.35 mm wide and 9.5 mm deep",
+     "b": "S",
+     "s": [
+      "hotrod"
+     ]
+    },
+    {
+     "k": "Where it starts and ends",
+     "v": "27 mm from the nut, and 31 mm inside the body",
+     "b": "C",
+     "s": [
+      "rodlen"
+     ]
+    },
+    {
+     "k": "Where a rod does its work",
+     "v": "from the first fret to the body, says one repairer",
+     "b": "S",
+     "s": [
+      "rodend"
+     ]
+    },
+    {
+     "k": "Wood left under it after carving",
+     "v": "5.1 mm at fret 1, 7.5 mm at fret 10",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Groove 1 mm too deep",
+     "v": "4.1 mm left at fret 1. The bow of the neck does not change",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "A neck where the rod broke out",
+     "v": "the channel was less than 1 mm from the back",
+     "b": "S",
+     "s": [
+      "burst"
+     ]
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The rod stands above the wood.",
+     "fix": "Go down one more shaving. Never plane the rod, and never press the fretboard down over it.",
+     "s": []
+    },
+    {
+     "see": "You went too deep.",
+     "fix": "Glue a thin strip of maple into the bottom, let it dry and plough again. The strip takes the place of the wood you lost. You still have less neck behind it, so carve with care.",
+     "s": []
+    },
+    {
+     "see": "It buzzes on some notes, and you cannot find the fret.",
+     "fix": "Tap the back of the neck and listen for a click. Frank Ford cures a loose rod with thinned rubber cement, run in through a tiny hole beside a fret. Never use superglue.",
+     "s": [
+      "rattle"
+     ]
+    },
+    {
+     "see": "A crack or a ridge along the back of the neck.",
+     "fix": "The rod is coming through. Builders warn that this happens when too little wood is left behind it. Loosen it and stop playing.",
+     "s": [
+      "bed"
+     ]
+    }
+   ],
+   "care": "Clamp the neck and work with the grain. Brush the shavings out of the groove instead of blowing them into your eyes. Keep your free hand out of the path of the chisel, because it can jump past the end of the groove."
+  },
+  {
+   "id": "kasagi_tenon",
+   "name": "Cut the tenon and bolt it home",
+   "kanji": "枘",
+   "lead": "The neck joins the body with a tongue of wood, the tenon, in a slot in the neck block. Two bolts pull it tight from inside. No glue goes into this joint. Later only the end of the fretboard is glued to the top. So the neck can come off again in fifty years. The shoulders set the angle, the tenon stops it turning, and the bolts only have to hold it still.",
+   "books": [],
+   "tools": [
+    "Ryoba and dozuki",
+    "Sliding bevel and knife",
+    "24 mm chisel, very sharp",
+    "Hardwood dowel, 12.7 mm, with a groove down one side",
+    "Drill, with bits of 12.7, 9.5 and 8 mm",
+    "Two threaded inserts and two bolts, 1/4-20, 38 mm long",
+    "Wide washers",
+    "The key for the bolts",
+    "Wax and wood glue"
+   ],
+   "method": [
+    {
+     "do": "Mark the shoulder on all four sides with a knife. Lean the line back 1.7 mm over the 80 mm of the heel, so that the heel end is the low one.",
+     "why": "This tilt is the neck angle. It brings the frets level with the top of the bridge.",
+     "check": "The bevel reads 1.2 degrees off square, the same on both sides",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Mark the tenon: 19 mm wide, 25 mm long, and 58 mm deep in the heel. Leave 18 mm of heel below it.",
+     "why": "In a survey on the forum most builders make it 3/4 inch wide and 5/8 to 1 inch long. They stop it about 1/2 to 3/4 inch above the end of the heel.",
+     "check": "The marks are the same distance from the centreline on both sides",
+     "b": "S",
+     "s": [
+      "survey"
+     ],
+     "off": false
+    },
+    {
+     "do": "Saw the shoulders first, then the cheeks. Stay a hair outside every line.",
+     "why": "You can always take off more.",
+     "check": "The waste falls away and the pencil line is still there",
+     "b": "S",
+     "s": [
+      "tenon"
+     ],
+     "off": false
+    },
+    {
+     "do": "Pare the cheeks with the chisel, a shaving from one side and then one from the other. Try it in the mortise after every few.",
+     "why": "If you need a hammer, stop. A fat tenon is a wedge, and it can split the neck block.",
+     "check": "It slides home by hand, and it does not rock",
+     "b": "S",
+     "s": [
+      "tenon"
+     ],
+     "off": false
+    },
+    {
+     "do": "Drill down through the tenon, 12.7 mm wide, and glue the dowel in. Drill it from the top, before the fretboard goes on.",
+     "why": "Without it the inserts bite into end grain, and that crumbles. One builder says you should always use a dowel. A dowel with no groove traps the glue and splits the tenon.",
+     "check": "The dowel goes in under hand pressure, and glue comes up the groove",
+     "b": "S",
+     "s": [
+      "inserts",
+      "dowel"
+     ],
+     "off": false
+    },
+    {
+     "do": "Put the tenon in the mortise and mark the bolts through the holes in the block. Drill the size the maker of your insert asks for, 9.5 mm for ours, square to the end of the tenon. Turn the waxed inserts in until they sit just below the surface.",
+     "why": "Our holes are 24 and 54 mm below the face of the neck. Below the surface, an insert cannot hold the tenon away from the block.",
+     "check": "A bolt runs in by finger and stands square to the tenon",
+     "b": "S",
+     "s": [
+      "dowel",
+      "inserts"
+     ],
+     "off": false
+    },
+    {
+     "do": "Bolt it up with washers. Hold the key at its short arm, between thumb and finger. Turn until the shoulders close, and then a little more.",
+     "why": "The strings pull each bolt with less than 120 newtons, the weight of a full bucket. The danger is your own arm on a long key.",
+     "check": "No light at the shoulder, and the neck feels like one piece with the body",
+     "b": "S",
+     "s": [
+      "bolts"
+     ],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Tenon",
+     "v": "19 mm wide, 25 mm long, 58 mm deep",
+     "b": "S",
+     "s": [
+      "survey"
+     ]
+    },
+    {
+     "k": "0.1 mm on the shoulder at the heel end",
+     "v": "moves the neck 0.36 mm over the bridge",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "0.1 mm on one side of the shoulder",
+     "v": "swings the neck 0.7 mm sideways over the bridge",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Pull of the strings on the lower bolt",
+     "v": "about 120 N, or 27 pounds",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Tighten to",
+     "v": "about 1 newton metre, firm between thumb and finger",
+     "b": "E",
+     "s": [
+      "bolts"
+     ]
+    },
+    {
+     "k": "Room between tenon and mortise",
+     "v": "0.1 to 0.3 mm in all",
+     "b": "E",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "The bolt turns and turns and never gets tight.",
+     "fix": "The insert has pulled out of the wood. Someone on the forum did the same and wrote that they would not overtighten next time. Drill the hole out to 12.7 mm, glue in a piece of hardwood dowel across the pull, and start again.",
+     "s": [
+      "inserts"
+     ]
+    },
+    {
+     "see": "A crack runs up the tenon from the bolt.",
+     "fix": "The insert was forced into a hole that was too small. Run thin glue in, clamp it, and add the dowel you left out.",
+     "s": [
+      "inserts"
+     ]
+    },
+    {
+     "see": "The shoulder closes on one side only.",
+     "fix": "Do not pull it shut with the bolts. Take a shaving off the side that touches. The next bench is made for this.",
+     "s": []
+    },
+    {
+     "see": "The strings slowly get higher, and the joint clicks.",
+     "fix": "The bolts have worked loose. Repairers see it often enough to snug them up at a setup. Reach through the soundhole and turn them until they are firm again.",
+     "s": [
+      "bolts"
+     ]
+    }
+   ],
+   "care": "Put the wood in a vice to drill it. Never hold it in your hand. Pare away from yourself, with both hands behind the edge."
+  },
+  {
+   "id": "kasagi_peg",
+   "name": "Shape the head and drill for the tuners",
+   "kanji": "巻",
+   "lead": "Six holes decide how the strings run to the nut. They must stand square to the head, or the tuners sit crooked and turn stiffly. They must come out clean at the back, where the wood is thin and everyone will look.",
+   "books": [
+    {
+     "img": "outline",
+     "cap": "The turning saw goes round 1 mm outside the pencil line. The file does the rest."
+    }
+   ],
+   "tools": [
+    "Turning saw (mawashibiki)",
+    "Chisel, scraper and files",
+    "Awl",
+    "Hand brace, or a slow drill",
+    "Brad-point bits, 3 mm and 10 mm",
+    "A flat piece of scrap wood and two clamps",
+    "Two small squares",
+    "One of your tuners",
+    "Respirator"
+   ],
+   "method": [
+    {
+     "do": "Draw the outline from the centreline of the neck. Saw 1 mm outside it and finish with chisel, file and scraper.",
+     "why": "The two brads go away with the waste. Check first that the saw will pass inside them, because steel ruins its teeth.",
+     "check": "A flowing line, with no flat spots when you sight along it",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Measure your tuner, then mark the six centres: 44, 86 and 128 mm from the back of the nut. The two nearest the nut are 12 mm in from the edge, the other four 14 mm.",
+     "why": "The A string has to pass the first post. With these marks it clears the windings by about 2 mm.",
+     "check": "Both sides match, and a ruler from the nut to each post crosses no other post",
+     "b": "C",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Press a small hole into each centre with the awl.",
+     "why": "A bit put down on hard, smooth wood wanders before it cuts.",
+     "check": "The tip of the bit sits in it without sliding",
+     "b": "S",
+     "s": [
+      "drill"
+     ],
+     "off": false
+    },
+    {
+     "do": "Clamp a flat piece of scrap tight under the head, all over.",
+     "why": "The fibres at the back need something to push against. Near the first two holes the layer of wood at the back is less than 3 mm thick, because the glued seam runs out there.",
+     "check": "Not even a sheet of paper goes between them",
+     "b": "S",
+     "s": [
+      "drill",
+      "edge"
+     ],
+     "off": false
+    },
+    {
+     "do": "Stand a small square on each side of the bit. Drill 10 mm from the face, turning steadily, and look at the squares every few turns.",
+     "why": "You feel a lean much later than you see it.",
+     "check": "The bit is in line with both squares from the front and from the side",
+     "b": "S",
+     "s": [
+      "drill"
+     ],
+     "off": false
+    },
+    {
+     "do": "Press lightly for the last 2 mm.",
+     "why": "The jump you feel is the wood tearing. No backing board? Then stop when the tip just shows at the back, turn the head over and finish from there.",
+     "check": "The bit passes into the scrap with no jump",
+     "b": "E",
+     "s": [],
+     "off": false
+    },
+    {
+     "do": "Push the tuners in from the back, look at them, and take them out again.",
+     "why": "Do it before the finish, so that every chip and mistake can still be mended.",
+     "check": "All six drop in square, and their washers lie flat on the face",
+     "b": "C",
+     "s": [
+      "grover"
+     ],
+     "off": false
+    }
+   ],
+   "numbers": [
+    {
+     "k": "Hole for a Grover 102",
+     "v": "25/64 inch (9.9 mm) in one listing, 10 mm in another",
+     "b": "S",
+     "s": [
+      "grover"
+     ]
+    },
+    {
+     "k": "Wood between hole and edge",
+     "v": "7 and 9 mm",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "One degree of lean",
+     "v": "puts the hole 0.26 mm off at the back",
+     "b": "C",
+     "s": []
+    },
+    {
+     "k": "Headplate as sold",
+     "v": "2.4 mm. Ours is planed to 1.8",
+     "b": "S",
+     "s": [
+      "plate"
+     ]
+    },
+    {
+     "k": "String over the nut, at the first post",
+     "v": "bends by about 15 degrees",
+     "b": "C",
+     "s": []
+    }
+   ],
+   "wrong": [
+    {
+     "see": "A splinter broke out round the hole at the back.",
+     "fix": "Find it, glue it back and tape it down. The body of the tuner covers a few millimetres. Next time, clamp the scrap tighter and press less.",
+     "s": []
+    },
+    {
+     "see": "The tuner leans, and light shows under its washer.",
+     "fix": "The hole is out of square. Glue in a hardwood plug, wait a day and drill it again. Do not file the hole wider, because then the tuner can shift.",
+     "s": []
+    },
+    {
+     "see": "Two strings touch at the posts.",
+     "fix": "A post is too far in. Plug that hole and drill it again, further out.",
+     "s": []
+    },
+    {
+     "see": "The bit grabs and the head spins.",
+     "fix": "The wood was not clamped. Two clamps, always.",
+     "s": []
+    }
+   ],
+   "care": "Clamp the head. A 10 mm bit that grabs can turn the whole neck like a propeller. Wear glasses. Ebony and rosewood dust can cause allergies: wear a respirator and take the dust away at the source."
   }
  ],
- "sources": {},
- "note": "No working luthier has checked this page, so try each step on scrap first."
+ "sources": {
+  "quinn": [
+   "Quinn on the scarf joint, a hand tool guide",
+   "https://cdn.shopify.com/s/files/1/0786/5047/4824/files/Scarf_Joint.pdf"
+  ],
+  "designs": [
+   "Luthiers Forum on two ways to scarf a head",
+   "https://www.luthiersforum.com/forum/viewtopic.php?t=50334"
+  ],
+  "sawing": [
+   "Luthiers Forum on cutting scarf joints",
+   "https://www.luthiersforum.com/forum/viewtopic.php?t=14705"
+  ],
+  "angles": [
+   "Luthiers Forum on head angles",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=551640"
+  ],
+  "clamps": [
+   "Fine Woodworking on how hard clamps press",
+   "https://www.finewoodworking.com/2010/05/11/how-to-glue-up-joints-the-right-number-of-clamps"
+  ],
+  "brads": [
+   "Fine Woodworking readers on boards that slide",
+   "https://www.finewoodworking.com/forum/glue-up-for-long-table-top"
+  ],
+  "tb": [
+   "Titebond Original data sheet",
+   "https://www.titebond.com/print/product/d4d28015-603f-4dfc-a7d9-f684acc71207"
+  ],
+  "tbq": [
+   "Titebond questions and answers",
+   "https://www.titebond.com/resources/use/glues/faqs"
+  ],
+  "hotrod": [
+   "StewMac on its low-profile rod, snippet only",
+   "https://www.stewmac.com/luthier-tools-and-supplies/materials/truss-rods/adjustable-truss-rods/hot-rod-low-profile-2-way-truss-rod/"
+  ],
+  "hotstd": [
+   "StewMac on its standard rod, snippet only",
+   "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-truss-rod-installation-and-repair/hot-rod-adjustable-truss-rods/"
+  ],
+  "channel": [
+   "StewMac on the channel for that rod, snippet only",
+   "https://www.stewmac.com/video-and-ideas/online-resources/learn-about-truss-rod-installation-and-repair/truss-rod-channel-for-hot-rod-low-profile-truss-rods/"
+  ],
+  "rodlen": [
+   "Luthiers Forum on rod length",
+   "https://www.luthiersforum.com/forum/viewtopic.php?t=39384"
+  ],
+  "rodend": [
+   "Luthiers Forum on where the rod ends",
+   "https://www.luthiersforum.com/forum/viewtopic.php?t=56838"
+  ],
+  "knife": [
+   "Luthiers Forum on deepening a rod groove",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=236189"
+  ],
+  "bed": [
+   "Luthiers Forum on low-profile rods",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=594799"
+  ],
+  "rattle": [
+   "Frank Ford on rods that rattle",
+   "https://www.frets.com/FretsPages/Luthier/Technique/Setup/BuzzDiagnosis/TrussRod/trussrod.html"
+  ],
+  "burst": [
+   "Haze Guitars on a rod that broke out, snippet only",
+   "https://hazeguitars.com/blog/straightening-a-bowed-neck-03-correction-and-reassembly"
+  ],
+  "jakuri": [
+   "Joinery Notebook on Japanese grooving planes, snippet only",
+   "https://joinerynotebook.blogspot.com/2016/02/kikai-jyakuri-rebuilds.html"
+  ],
+  "survey": [
+   "Luthiers Forum survey of tenon sizes",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=673778"
+  ],
+  "inserts": [
+   "Luthiers Forum on an insert that pulled out",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=252951"
+  ],
+  "dowel": [
+   "Luthiers Forum on inserts and dowels",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=715119"
+  ],
+  "bolts": [
+   "Luthiers Forum on neck bolts",
+   "https://www.luthiersforum.com/forum/viewtopic.php?p=741111"
+  ],
+  "tenon": [
+   "Fine Woodworking on tenons cut by hand",
+   "https://www.finewoodworking.com/2009/01/19/how-to-cut-tenons-by-hand"
+  ],
+  "drill": [
+   "Fine Woodworking on drilling",
+   "https://www.finewoodworking.com/FWNFREEPDF/011170024.pdf"
+  ],
+  "edge": [
+   "Luthiers Forum on tuner holes near an edge",
+   "https://www.luthiersforum.com/forum/viewtopic.php?t=42441"
+  ],
+  "grover": [
+   "Shop listings for the Grover 102, snippet only",
+   "https://www.amplifiedparts.com/node/2131/ask"
+  ],
+  "plate": [
+   "StewMac on headplate veneer, snippet only",
+   "https://www.stewmac.com/tonewoods/shop-tonewood-by-instrument/acoustic-guitar-wood/peghead-overlay-veneer"
+  ]
+ },
+ "note": "Steps marked as ours are our own estimate. Pages marked snippet only are ones we could read only as a search result. No working luthier has checked this page, so try each step on scrap first."
 }
