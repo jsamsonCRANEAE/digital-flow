@@ -40,12 +40,12 @@ func look_input(d: Vector2) -> void:
 	cam_yaw -= d.x; cam_pitch = clampf(cam_pitch - d.y * (-1.0 if G.cfg.invert else 1.0), -1.15, 0.75)
 	idle = 0.0
 
-var _dash := false; var _ducked := false
+var _dash := false; var _ducked := false; var turning := 0.0      # how long a key has been turning you: see Keys.ease_in
 ## Back from a menu: the button that closed it must not make you duck.
 func let_go() -> void: _ducked = on("crouch"); _dash = false; _want_throw = false
 
 func control(dt: float) -> void:
-	var stick: Vector2 = G.party.steer(self, "look_")
+	var stick: Vector2 = Keys.ease_in(self, G.party.steer(self, "look_"), dt)
 	# slower up and down, and slower while you aim: a thumb is not a wrist
 	if stick.length() > 0.05: look_input(stick * stick.length() * Vector2(1.0, 0.75) * dt * (2.9 if charge < 0.0 else 1.7) * G.cfg.sens)
 	var mv: Vector2 = G.party.steer(self)
@@ -203,10 +203,11 @@ func _camera(dt: float) -> void:
 	var cp := from + b.z * d
 	cp.y = maxf(cp.y, G.world.ground(cp.x, cp.z) + 0.25)
 	shake = maxf(0.0, shake - dt * 0.6)
-	cam.global_position = cp + b * Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * shake * 0.12
+	cam.global_position = cp + b * Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * (shake * 0.12 if not G.cfg.calm else 0.0)
 	cam.basis = b
 	var sp := vel.length()
 	_fov = G.damp(_fov, 58.0 + (6.0 if run and sp > 4 else 0.0) + (clampf(sp * 1.1, 0, 16) if mode == "sled" else 0.0) + (clampf(sp * 0.9 - 4.0, 0, 6) if mode == "ride" else 0.0) - (7.0 if charge >= 0.0 else 0.0) - (6.0 if seated else 0.0), 5.0, dt)
+	if G.cfg.calm: _fov = 58.0
 	cam.fov = _fov
 
 func _cam_hit(p: Vector3) -> bool:

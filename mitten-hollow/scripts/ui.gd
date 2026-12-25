@@ -47,9 +47,8 @@ func panel(c := PAPER, r := 18, pad := 14) -> PanelContainer:
 func button(t: String, cb: Callable, primary := false, sz := 22) -> Button:
 	var b := Button.new(); b.text = t; b.add_theme_font_override("font", font(600)); b.add_theme_font_size_override("font_size", roundi(sz * 1.2))
 	var base := ROSE if primary else PAPER; var ink := Color.WHITE if primary else INK
-	var foc := sb(Color(0, 0, 0, 0), 22, 11, 0, Color("f0b040"), U)
 	for s: Array in [["normal", base], ["hover", base.lightened(0.10) if primary else Color("ffe9c9")], ["pressed", base.darkened(0.08)], ["disabled", Color(base, 0.5)]]: b.add_theme_stylebox_override(s[0], sb(s[1], 22, 11, 5))
-	b.add_theme_stylebox_override("focus", foc)
+	b.add_theme_stylebox_override("focus", Edge.frame())
 	for s in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: b.add_theme_color_override(s, ink)
 	b.pressed.connect(func() -> void: G.sfx.ui("click"); if cb.is_valid(): cb.call()); b.mouse_entered.connect(func() -> void: G.sfx.ui("hover")); return b
 
@@ -206,11 +205,10 @@ func draw_ammo(ammo: Control, who: Player, pop: float) -> void:
 	var n := who.ammo; var m := who.max_ammo()
 	for i in m:
 		var c := Vector2(-44 - (m - 1 - i) * 33, -42); var u := 3.0 + (pop if i == n - 1 else 0.0)
-		disc(ammo, c + Vector2(0, 3), 4, u, Color(INK, 0.25))
+		Edge.ball(ammo, c, u, i < n)
 		if i == n - 1 and who.special == "giant": disc(ammo, c + Vector2(0, -10), 7, u, Color("e2604f")); disc(ammo, c + Vector2(0, -10), 6, u, Color.WHITE)
 		elif i == n - 1 and who.special == "triple": for s: Vector2 in [Vector2(-8, 5), Vector2(8, 5), Vector2(0, -8)]: disc(ammo, c + s, 2, u, Color("ffd36b"))
 		elif i < n: disc(ammo, c, 4, u, Color("ff9a4d") if who.back and i == n - 1 else (Color("8fd6ff") if who.blizzard > 0.0 else Color("b9cbee"))); disc(ammo, c + Vector2(-u * 0.5, -u * 0.5), 3, u, Color("ffd9a0") if who.back and i == n - 1 else Color.WHITE)
-		else: disc(ammo, c, 4, u, Color(1, 1, 1, 0.20))
 		if i == n and who.pack_t >= 0.0: disc(ammo, c, int(clampf(who.pack_t / 0.5, 0, 1) * 4.0), u, Color("ffd9a0"))
 
 ## Long lines break where the halves come out even.
@@ -340,6 +338,7 @@ func show_fight(back: Callable) -> void:
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 8); v.add_child(row); var waves: bool = Fight.KINDS[G.cfg.game] == "waves"
 	for i in Fight.GAMES.size(): # which game? The red one is chosen
 		var b := button(Fight.GAMES[i], func() -> void: G.cfg.game = i; G.main.save_cfg(); show_fight(back); _focus.call_deferred(menu.find_child("Game%d" % i, true, false)), i == G.cfg.game, 16); b.name = "Game%d" % i; b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; row.add_child(b)
+	Edge.mark(row, G.cfg.game)
 	var d := label("", 18, INK, 500); d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; d.text = G.fight.rules() + "\n" + G.fight.who_plays(); v.add_child(d)
 	var two := HBoxContainer.new(); two.add_theme_constant_override("separation", 8)
 	if not waves:
@@ -375,18 +374,21 @@ func show_diary(back: Callable, i := -1, held := 0) -> void:
 		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h)
 		if i > 0: e = button("Earlier", func() -> void: show_diary(back, i - 1, -1)); e.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(e)
 		if i < all.size() - 1: l = button("Later", func() -> void: show_diary(back, i + 1, 1)); l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(l)
-	v.add_child(button("Friends", func() -> void: show_friends(func() -> void: show_diary(back, i, 2)))) ; if held == 2: _focus(v.get_child(-1))
+	var fr := HBoxContainer.new(); fr.add_theme_constant_override("separation", 12); v.add_child(fr); fr.add_child(button("Friends", func() -> void: show_friends(func() -> void: show_diary(back, i, 2)))); if held == 2: _focus(fr.get_child(0))
+	if not Said.lines.is_empty(): fr.add_child(button("What they said", func() -> void: Said.page(func() -> void: show_diary(back, i, 3)))); if held == 3: _focus(fr.get_child(-1))
+	for c: Control in fr.get_children(): c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_child(b); _back = back; if held < 2: _focus(b if held == 0 else (e if e and (held < 0 or not l) else l))
 
 func show_controls(back: Callable) -> void:
 	var v := _open("controls", Control.PRESET_CENTER, Vector2.ZERO, 660); v.add_theme_constant_override("separation", 5); v.add_child(label("Controls", 30, INK, 700))
 	var g := GridContainer.new(); g.columns = 3; g.add_theme_constant_override("h_separation", 34); g.add_theme_constant_override("v_separation", 3); v.add_child(g)
-	var k := G.pad.key; var brand: String = ["Xbox", "PlayStation", "Nintendo"][G.pad.brand]
-	for r: Array in [["", "Keyboard & mouse", "%s controller" % brand], ["Walk", "W A S D", "Left stick"], ["Run", "Shift", "Hold %s, or click left stick" % k.call("run")], ["Look", "Mouse", "Right stick"], ["Throw (hold to wind up)", "Left click", k.call("throw")], ["Pack snowballs", "Right click or R", k.call("pack")], ["In a fight: golden throw", "Let go when the ring is gold", "The same"], ["In a fight: catch", "Right click as it reaches you", "%s as it reaches you" % k.call("pack")],
-		["Duck / hop", "Ctrl or C / Space", "%s / %s" % [k.call("crouch"), k.call("jump")]], ["Use, sit, pet, ring", "E", k.call("interact")], ["Roll a snowball / set it down", "F", k.call("roll")], ["Build a snow wall (3 balls)", "Q", k.call("wall")], ["Snow angel", "X", "D-pad down"],
-		["Show or hide the list", "Tab", "D-pad up"], ["Hide everything for a photo", "H", "D-pad right"], ["Pause", "Esc", k.call("menu")], ["Frame counter", "F3", "In settings"]]:
+	var brand: String = ["Xbox", "PlayStation", "Nintendo"][G.pad.brand]
+	for r: Array in [["", "Keyboard & mouse", "%s controller" % brand], ["Walk", Keys.said("walk", "k"), Keys.said("walk", "p")], ["Look", "Mouse, or %s" % Keys.said("look", "k"), Keys.said("look", "p")], ["Run", Keys.all("run", "k") + ("" if Keys.all("dash", "k") == "" else ", or tap %s" % Keys.all("dash", "k")), "Hold %s%s" % [Keys.all("run", "p"), "" if Keys.all("dash", "p") == "" else ", or %s" % Keys._low(Keys.all("dash", "p"))]], Keys.row("Throw (hold to wind up)", "throw"), Keys.row("Pack snowballs", "pack"), ["In a fight: golden throw", "Let go when the ring is gold", "The same"], ["In a fight: catch", "%s as it reaches you" % Keys.name_of(Keys.map.pack.k[0]), "%s as it reaches you" % Keys.name_of(Keys.map.pack.p[0])],
+		Keys.row2("Duck / hop", "crouch", "jump"), Keys.row("Use, sit, pet, ring", "interact"), Keys.row("Roll a snowball / set it down", "roll"), Keys.row("Build a snow wall (3 balls)", "wall"), Keys.row("Snow angel", "angel"),
+		Keys.row("Show or hide the list", "list"), Keys.row("Hide everything for a photo", "photo"), Keys.row("Pause", "menu"), ["Frame counter", "F3", "In settings"]]:
 		for i in 3: g.add_child(label(r[i], 18, INK if i == 0 else (MUTE.darkened(0.15) if r[0] != "" else ROSE), 600 if r[0] == "" else 500))
-	var b := button("Back", back, true); v.add_child(b); _back = back; _focus(b)
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h); var b := button("Back", back, true); h.add_child(b); h.add_child(button("Change buttons", Buttons.open.bind(show_controls.bind(back)))); for c: Control in h.get_children(): c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_back = back; _focus(b)
 
 func _row(v: Control, t: String, c: Control) -> void:
 	var h := HBoxContainer.new(); var l := label(t, 20, INK, 500); l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(l); c.custom_minimum_size.x = 210; h.add_child(c); v.add_child(h)
@@ -396,24 +398,38 @@ func _slider(key: String, lo: float, hi: float) -> HSlider:
 	# the knob; a bigger golden one when it is picked, or a controller could not tell where it is
 	for q: Array in [[24, ROSE, ["grabber", "grabber_disabled"]], [32, Color("f0b040"), ["grabber_highlight"]]]:
 		var k: int = q[0] / 4; var im := Image.create(q[0], q[0], false, Image.FORMAT_RGBA8)
-		for y in k: for x in k: var e := mini(mini(x, k - 1 - x), mini(y, k - 1 - y)); if mini(x, k - 1 - x) + mini(y, k - 1 - y) > 0: im.fill_rect(Rect2i(x * 4, y * 4, 4, 4), Color.WHITE if e > 0 else q[1])
+		for y in k: for x in k: var e := mini(mini(x, k - 1 - x), mini(y, k - 1 - y)); if mini(x, k - 1 - x) + mini(y, k - 1 - y) > 0: im.fill_rect(Rect2i(x * 4, y * 4, 4, 4), Color.WHITE if e > (1 if q[0] == 32 else 0) else (INK if e == 0 and q[0] == 32 else q[1]))
 		var tx := ImageTexture.create_from_image(im); for n: String in q[2]: s.add_theme_icon_override(n, tx)
 	s.value_changed.connect(func(x: float) -> void: G.cfg[key] = x; G.sfx.apply(); G.main.save_cfg()); return s
 func _cycle(key: String, names: Array, after := Callable()) -> Button:
 	var b: Button; var cur := func() -> int: return int(G.cfg[key])
 	b = button(names[cur.call()], Callable(), false, 18); b.set_meta("key", key)      # a function only knows what a variable held when it was written down, so the button has to exist first
 	b.pressed.connect(func() -> void: G.cfg[key] = G.goods.next(key, cur.call(), 1) if key == "hat" else ((cur.call() + 1) % names.size() if not G.cfg[key] is bool else not G.cfg[key]); b.text = names[cur.call()]; G.main.save_cfg(); if after.is_valid(): after.call()); return b
-func show_settings(back: Callable) -> void:
-	var w := _open("settings", Control.PRESET_CENTER, Vector2.ZERO, 980); w.add_theme_constant_override("separation", 12); w.add_child(label("Settings", 30, INK, 700)); var ms := _slider("music", 0, 1)
-	var cols := HBoxContainer.new(); cols.add_theme_constant_override("separation", 44); w.add_child(cols); var v: VBoxContainer; var side: Array[VBoxContainer] = []
-	for i in 2: v = VBoxContainer.new(); v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 7); cols.add_child(v); side.append(v)
-	v = side[0]; _row(v, "Music", ms); _row(v, "Sounds", _slider("sound", 0, 1)); _row(v, "Look speed", _slider("sens", 0.2, 2.5)); _row(v, "Flip up/down look", _cycle("invert", ["Off", "On"]))
-	_row(v, "Aim help", _cycle("aim_help", ["Off", "On"])); _row(v, "Time of day", _cycle("time", ["Drifts by", "Golden hour", "Dusk", "Starry night"])); _row(v, "Screen", _cycle("fullscreen", ["Window", "Full screen"], G.main.apply_cfg))
-	v = side[1]; _row(v, "Picture", _cycle("quality", ["Light", "High", "Ultra", "Extreme"], G.main.apply_cfg)); _row(v, "Motion blur", _cycle("blur", ["Off", "Soft", "Full"], G.main.apply_cfg)); _row(v, "Ink", _cycle("ink", ["Off", "Soft", "Bold"]))
-	_row(v, "What makes it real", button("Twelve words", func() -> void: show_words(func() -> void: show_settings(back)), false, 18)); _row(v, "Lens and foreground", _cycle("lens", ["Off", "On"])); _row(v, "Keep it smooth", _cycle("smooth", ["Off", "On"], G.main.apply_cfg)); _row(v, "Frame counter (F3)", _cycle("fps", ["Off", "On"]))
-	_row(v, "Controller rumble", _cycle("rumble", ["Off", "Soft", "Full"], func() -> void: G.pad.sample())); _row(v, "Controller buttons", _cycle("buttons", ["Automatic", "Xbox", "PlayStation", "Nintendo"], G.pad.refresh)); v = w
-	if not G.rays.fancy: v.add_child(label("This PC is using the simple renderer: no traced light or motion blur.", 15, MUTE, 500))
-	var b := button("Back", back, true); v.add_child(b); _back = back; _focus(ms)
+func show_settings(back: Callable, tab := 0) -> void: # two pages in one: both are built, one is shown
+	var w := _open("settings", Control.PRESET_CENTER, Vector2.ZERO, 980); w.add_theme_constant_override("separation", 12); var ms := _slider("music", 0, 1); var pages: Array[Control] = []; var tabs := HBoxContainer.new(); tabs.add_theme_constant_override("separation", 8)
+	var top := HBoxContainer.new(); w.add_child(top); var t := label("Settings", 30, INK, 700); t.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(t); top.add_child(tabs)
+	var turn := func(i: int) -> void:
+		for k in pages.size():
+			pages[k].visible = k == i; var b := tabs.get_child(k) as Button; for s: String in ["normal", "hover"]: b.add_theme_stylebox_override(s, sb(PAPER if k != i else Color("ffe9c9"), 22, 7, 5))
+		Edge.mark(tabs, i)
+	for q: String in ["Sound and picture", "Playing"]: tabs.add_child(button(q, turn.bind(tabs.get_child_count()), false, 17))
+	var side: Array[VBoxContainer] = []; var v: VBoxContainer
+	for i in 2:
+		var cols := HBoxContainer.new(); cols.add_theme_constant_override("separation", 44); w.add_child(cols); pages.append(cols)
+		for k in 2: v = VBoxContainer.new(); v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 7); cols.add_child(v); side.append(v)
+	# sound and picture
+	v = side[0]; _row(v, "Music", ms); _row(v, "Sounds", _slider("sound", 0, 1)); _row(v, "Time of day", _cycle("time", ["Drifts by", "Golden hour", "Dusk", "Starry night"]))
+	var blur := _cycle("blur", ["Off", "Soft", "Full"], G.main.apply_cfg); var lens := _cycle("lens", ["Off", "On"]); var still := func() -> void: for b: Button in [blur, lens]: b.modulate.a = 0.5 if G.cfg.calm else 1.0
+	_row(v, "Calm picture", _cycle("calm", ["Off", "On"], func() -> void: still.call(); G.main.apply_cfg())); _row(v, "Motion blur", blur); _row(v, "Ink", _cycle("ink", ["Off", "Soft", "Bold"])); _row(v, "Lens and foreground", lens); still.call()
+	v.add_child(label("Calm: no shaking, zooming, blur, speed lines or boughs.", 15, MUTE.darkened(0.15), 500))
+	v = side[1]; _row(v, "Picture", _cycle("quality", ["Light", "High", "Ultra", "Extreme"], G.main.apply_cfg)); _row(v, "What makes it real", button("Twelve words", func() -> void: show_words(func() -> void: show_settings(back)), false, 18)); _row(v, "Screen", _cycle("fullscreen", ["Window", "Full screen"], G.main.apply_cfg))
+	_row(v, "Keep it smooth", _cycle("smooth", ["Off", "On"], G.main.apply_cfg)); _row(v, "Frame counter (F3)", _cycle("fps", ["Off", "On"]))
+	if not G.rays.fancy: v.add_child(label("This PC is using the simple renderer:\nno traced light or motion blur.", 15, MUTE.darkened(0.15), 500))
+	# playing
+	v = side[2]; _row(v, "Look speed", _slider("sens", 0.2, 2.5)); _row(v, "Flip up/down look", _cycle("invert", ["Off", "On"])); _row(v, "Aim help", _cycle("aim_help", ["Off", "On"])); _row(v, "Friends' words stay", _cycle("talk", ["Quick", "Comfortable", "Long", "Until I press"]))
+	v = side[3]; _row(v, "Which button does what", button("Controls", show_controls.bind(show_settings.bind(back, 1)), false, 18)); _row(v, "Other buttons", button("Change buttons", Buttons.open.bind(show_settings.bind(back, 1)), false, 18)); _row(v, "Controller rumble", _cycle("rumble", ["Off", "Soft", "Full"], func() -> void: G.pad.sample())); _row(v, "Controller names", _cycle("buttons", ["Automatic", "Xbox", "PlayStation", "Nintendo"], G.pad.refresh))
+	var tall: float = maxf(pages[0].get_combined_minimum_size().y, pages[1].get_combined_minimum_size().y); for c in pages: c.custom_minimum_size.y = tall
+	turn.call(tab); var b := button("Back", back, true); w.add_child(b); _back = back; _focus(ms if tab == 0 else tabs.get_child(1))
 
 ## The twelve words, one by one, on the real picture: left of the line without it, right of the line with it.
 func show_words(back: Callable, first := 0) -> void:
@@ -447,13 +463,13 @@ func show_wardrobe(at := "") -> void:
 	var v := _open("wardrobe", Control.PRESET_CENTER_LEFT, Vector2(70, 0), 380); G.main.wardrobe(true)
 	var here: Button; var p := panel(Color("fdf1dd"), 28, 24); p.mouse_filter = Control.MOUSE_FILTER_STOP; v.add_child(p); var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 10); p.add_child(c); c.add_child(label("Bundle up", 32, INK, 700))
 	for q: Array in [["Coat", "coat", G.COATS], ["Scarf", "scarf", G.SCARVES]]:
-		c.add_child(label(q[0], 18, MUTE.darkened(0.15), 600)); var h := GridContainer.new(); h.columns = 8; h.add_theme_constant_override("h_separation", 7); h.add_theme_constant_override("v_separation", 7); c.add_child(h)
+		var head := label("%s: %s" % [q[0], Edge.colour(q[1], G.cfg[q[1]])], 18, MUTE.darkened(0.15), 600); c.add_child(head); var h := GridContainer.new(); h.columns = 8; h.add_theme_constant_override("h_separation", 7); h.add_theme_constant_override("v_separation", 7); c.add_child(h)
 		for i in q[2].size():
 			if not G.goods.wearable(q[1], i): continue
 			var b := Button.new(); b.custom_minimum_size = Vector2(38, 38); var col: Color = q[2][i]; var key: String = q[1]
 			for s in ["normal", "hover", "pressed"]:
 				b.add_theme_stylebox_override(s, sb(col, 14, 4, 3, INK if G.cfg[key] == i else (Color.WHITE if s == "hover" else Color(0, 0, 0, 0))))
-			b.add_theme_stylebox_override("focus", sb(Color(0, 0, 0, 0), 14, 4, 0, Color("f0b040"), U))
+			b.add_theme_stylebox_override("focus", Edge.frame()); Edge.swatch(b, head, q[0], q[1], i)
 			b.pressed.connect(func() -> void: G.cfg[key] = i; G.sfx.ui("click"); G.main.save_cfg(); G.main.dress_player(); show_wardrobe(key)); h.add_child(b)
 			if at == key and G.cfg[key] == i: here = b      # stay on the colour just picked
 	c.add_child(label("Hat", 18, MUTE.darkened(0.15), 600)); c.add_child(_cycle("hat", G.HATS, G.main.dress_player))
@@ -488,7 +504,7 @@ func _card(p: Player, next: bool) -> Control:
 	var name_ := G.NAMES[p.outfit[0]] as String; mid.call(label(name_, 25, p.paint().darkened(0.25 if p.paint().get_luminance() > 0.4 else 0.0), 700))
 	var lost := p.dev == Player.LOST; mid.call(label("Switched off." if lost else p.title.substr(0, 26), 14, ROSE if lost else MUTE.darkened(0.15), 500)); if lost: return c
 	var k: Dictionary = Pad.NAMES[p.brand]; var keys := p.dev == Player.KEYS; var grid := GridContainer.new(); grid.columns = 2; grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; grid.add_theme_constant_override("h_separation", 16); grid.add_theme_constant_override("v_separation", -3); v.add_child(grid)
-	for q: Array in [["left, right", "coat"], ["up, down", "hat"], ["E" if keys else k.x, "scarf"], ["F" if keys else k.y, "hair, skin"], ["Backspace" if keys else (k.a if p.brand == Pad.NINTENDO else k.b), "leave" if G.party.together() else "go back"]]:
+	for q: Array in [["left, right", "coat"], ["up, down", "hat"], [Keys.cap(KEY_E) if keys else k.x, "scarf"], [Keys.cap(KEY_F) if keys else k.y, "hair, skin"], ["Backspace" if keys else (k.a if p.brand == Pad.NINTENDO else k.b), "leave" if G.party.together() else "go back"]]:
 		grid.add_child(label(q[0], 15, ROSE, 500)); grid.add_child(label(q[1], 15, INK, 500))
 	return c
 

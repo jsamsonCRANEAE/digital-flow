@@ -20,7 +20,7 @@ func _ready() -> void:
 	var t0 := Time.get_ticks_msec(); headless = DisplayServer.get_name() == "headless"
 	randomize(); G.main = self; process_mode = Node.PROCESS_MODE_ALWAYS
 	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF     # only what moves in simulation steps opts in: children, sled, snowballs
-	_actions(); _load(); G.pad = Pad.new(); add_child(G.pad)
+	_actions(); _load(); Keys.apply(); G.pad = Pad.new(); add_child(G.pad)
 	var args := OS.get_cmdline_user_args()
 	for a in args: if a.begins_with("--shot") or a.begins_with("--test"): bot = true; done = {}; G.cfg.fullscreen = false; G.cfg.time = 0; G.cfg.quality = 2; G.cfg.blur = 1; G.cfg.ink = 1; G.cfg.words = Words.ALL; G.cfg.fps = false; G.cfg.lens = true; G.cfg.difficulty = 1; G.cfg.aim_help = true; G.cfg.merge({"coat": 0, "scarf": 0, "hat": 0, "face": 0, "guests": [[3, 4, 1, 1], [1, 2, 4, 2], [5, 6, 3, 3]], "rivals": false, "stacked": false}, true)
 	G.noise_tex = _noise(); Rays.put("g_noise", G.noise_tex); G.soft_mat = G.soft(0.55); G.snow_mat = G.lined(0.55)
@@ -267,15 +267,13 @@ func _title_cam(dt: float) -> void:
 	var w := Transform3D(Basis(), f).looking_at(pl.position + Vector3(0, 0.82, 0) + Basis(Vector3.UP, 0.2) * Vector3(-0.78, 0, 0))
 	G.cam.global_transform = t.interpolate_with(w, smoothstep(0.0, 1.0, _ward)); G.cam.fov = lerpf(46, 42, _ward); for q in G.players: q.dots.visible = false; q.land.visible = false
 
-func key(k: String) -> String:
-	if G.player.dev >= 0 or G.player.dev == Player.ANY and using_pad: return G.pad.key(k)
-	return {"interact": "E", "roll": "F", "jump": "Space", "throw": "Left click", "pack": "Right click", "run": "Shift"}[k]
+func key(k: String) -> String: return Keys.of(k)
 
 ## What would the E key do right now? Also performs it, so the prompt can never lie.
 func options() -> Array:
 	var p := G.player; var pos := p.position; var fr := G.friends; var mine := fr.talker == p
 	if fr.asking and mine: var a := fr.options(); return ["interact", "\"%s\"" % a[0][0], fr.answer.bind(0), "roll", "\"%s\"" % a[1][0], fr.answer.bind(1)]
-	if mine and fr.more() and fr._up > 0.35: return ["interact", "Go on", fr.next]
+	if mine and (fr.more() or fr.waits()) and fr._up > 0.35: return ["interact", "Go on" if fr.more() else "All right", fr.next]
 	if p.mode == "sit" and G.cat.pal == p and G.cat.act == "lap" and G.cat.can_pet() and G.cat.title == "" and not G.cat.offered: return ["interact", "Give the cat a name", _name_cat, "jump", "Stand up", Callable()]
 	if p.mode == "sit" and fr.close_by(true): return _talk(fr.close_by(true))
 	if p.mode == "sit" and G.cat.can_pet(): return (["interact", "Give the cat a name", _name_cat] if G.cat.act == "lap" and G.cat.title == "" and G.cat.pet <= 0.0 else ["interact", G.cat.ask(), G.cat.do_pet]) + ["jump", "Stand up", Callable()]
@@ -328,12 +326,11 @@ func _interact() -> void:
 
 ## The first few minutes. Each player is told about their own buttons.
 func _tips(p: Player) -> void:
-	var pad := p.dev >= 0 or p.dev == Player.ANY and using_pad
-	if p.seat == 0: G.ui.hint.text = "D-pad up  list     %s  pause" % G.pad.key("menu") if pad else "Tab  list     Esc  pause"
+	if p.seat == 0: G.ui.hint.text = "%s  list     %s  pause" % [Keys.of("list", p), Keys.of("menu", p)]
 	match _guide:
-		1: if _t > 1.5: G.ui.toast("Move with %s. Look around with %s." % (["the left stick", "the right stick"] if pad else ["W A S D", "the mouse"]), 6.0)
-		2: if _t > 7.0: G.ui.toast("Hold %s to wind up a snowball, let go to throw" % (key("throw") if pad else key("throw").to_lower()), 6.0)
-		3: if _t > 7.5: G.ui.toast("Hold %s to pack more snow into your mittens" % (key("pack") if pad else key("pack").to_lower()), 6.0)
+		1: if _t > 1.5: G.ui.toast("Move with %s. Look around with %s." % [Keys.walk(p), Keys.look(p)], 6.0)
+		2: if _t > 7.0: G.ui.toast("Hold %s to wind up a snowball, let go to throw" % Keys.mid("throw", p), 6.0)
+		3: if _t > 7.5: G.ui.toast("Hold %s to pack more snow into your mittens" % Keys.mid("pack", p), 6.0)
 		4: if _t > 7.5: G.ui.toast("Press %s to start rolling a snowball. Three make a snowman." % key("roll"), 6.0)
 func _guide_on() -> void: if _guide > 0 and _t > [0.0, 1.5, 7.0, 7.5, 7.5][_guide]: _guide = (_guide + 1) % 5; _t = 0.0
 
@@ -369,21 +366,7 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_F11 or (e.keycode == KEY_ENTER and e.alt_pressed)): G.cfg.fullscreen = not G.cfg.fullscreen; apply_cfg(); save_cfg()
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F3: G.cfg.fps = not G.cfg.fps; save_cfg()
 
-func _actions() -> void:
-	# device -1 = any: a Bluetooth controller can come back under another number
-	var K := func(k: Key) -> InputEvent: var e := InputEventKey.new(); e.device = -1; e.physical_keycode = k; return e
-	var B := func(b: JoyButton) -> InputEvent: var e := InputEventJoypadButton.new(); e.device = -1; e.button_index = b; return e
-	var A := func(a: JoyAxis, v: float) -> InputEvent: var e := InputEventJoypadMotion.new(); e.device = -1; e.axis = a; e.axis_value = v; return e
-	var M := func(b: MouseButton) -> InputEvent: var e := InputEventMouseButton.new(); e.device = -1; e.button_index = b; return e
-	var map := {
-		"up": [K.call(KEY_W), K.call(KEY_UP), A.call(JOY_AXIS_LEFT_Y, -1.0)], "down": [K.call(KEY_S), K.call(KEY_DOWN), A.call(JOY_AXIS_LEFT_Y, 1.0)], "left": [K.call(KEY_A), K.call(KEY_LEFT), A.call(JOY_AXIS_LEFT_X, -1.0)], "right": [K.call(KEY_D), K.call(KEY_RIGHT), A.call(JOY_AXIS_LEFT_X, 1.0)],
-		"look_up": [A.call(JOY_AXIS_RIGHT_Y, -1.0)], "look_down": [A.call(JOY_AXIS_RIGHT_Y, 1.0)], "look_left": [A.call(JOY_AXIS_RIGHT_X, -1.0)], "look_right": [A.call(JOY_AXIS_RIGHT_X, 1.0)],
-		"throw": [M.call(MOUSE_BUTTON_LEFT), A.call(JOY_AXIS_TRIGGER_RIGHT, 1.0)], "pack": [M.call(MOUSE_BUTTON_RIGHT), K.call(KEY_R), A.call(JOY_AXIS_TRIGGER_LEFT, 1.0)],
-		"run": [K.call(KEY_SHIFT), B.call(JOY_BUTTON_LEFT_SHOULDER)], "dash": [B.call(JOY_BUTTON_LEFT_STICK)], "crouch": [K.call(KEY_CTRL), K.call(KEY_C), B.call(JOY_BUTTON_B)], "jump": [K.call(KEY_SPACE), B.call(JOY_BUTTON_A)],
-		"interact": [K.call(KEY_E), B.call(JOY_BUTTON_X)], "roll": [K.call(KEY_F), B.call(JOY_BUTTON_Y)], "wall": [K.call(KEY_Q), B.call(JOY_BUTTON_RIGHT_SHOULDER)], "angel": [K.call(KEY_X), B.call(JOY_BUTTON_DPAD_DOWN)],
-		"list": [K.call(KEY_TAB), B.call(JOY_BUTTON_DPAD_UP), B.call(JOY_BUTTON_BACK)], "photo": [K.call(KEY_H), B.call(JOY_BUTTON_DPAD_RIGHT)], "menu": [K.call(KEY_ESCAPE), B.call(JOY_BUTTON_START)],
-	}
-	for a: String in map: acts.append(a); InputMap.add_action(a, 0.25); for e: InputEvent in map[a]: InputMap.action_add_event(a, e)
+func _actions() -> void: acts.assign(Keys.names())      # what each of them is bound to: keys.gd
 
 # ---------------------------------------------------------------- remembering
 var _saved_men: Array = []; var _saved_friends := {}; var _saved_cat := {}; var _saved_goods := {}; var _saved_uni := {}; var _saved_santa := {}
