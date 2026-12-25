@@ -43,7 +43,7 @@ Nothing here is a preset. Each instrument starts as recordings of physical thing
 - **Record a sound** makes an instrument from anything you can put in front of a microphone. If it has a note, it is put in tune. If it has none, it sets tuned strings going. **Use a file** does the same with audio you have
 - **In the song** hands an instrument to one of the song's bands. A song saved earlier keeps its sounds until you choose **Give every band a real instrument**
 
-The notes a song needs are cast when it opens, in the order they are heard. Pressing Play before they are ready waits only for what the next four bars need. Finished casts are kept in your browser (the last 160 or so, up to about 150 MB), so the next visit fetches them instead of making them again. Clearing the site's data removes them, along with any songs and recordings kept there.
+The notes a song needs are cast when it opens, in the order they are heard. Pressing Play before they are ready waits only for what the next four bars need. Finished casts are kept in your browser (about 74 MB after the starter song; it holds the last 160 or so, typically about 115 MB), so the next visit fetches them instead of making them again. Clearing the site's data removes them, along with any songs and recordings kept there.
 
 ## Playing it with a controller
 
