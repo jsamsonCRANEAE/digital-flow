@@ -5,7 +5,7 @@ extends Node3D
 const GRAV := 11.0
 class Ball:
 	var p: Vector3; var v: Vector3; var who: Kid; var team := -1; var age := 0.0; var node: MeshInstance3D; var r := 0.09; var tint := Color.WHITE; var gold := false
-	var perfect := false; var back := false; var big := false; var near := {}; var struck: Kid
+	var perfect := false; var back := false; var big := false; var near := {}; var struck: Kid; var saver: Kid      # saver: who is jumping in front of a snowman to catch it
 var live: Array[Ball] = []
 var _mesh: ArrayMesh; var _pool: Array[MeshInstance3D] = []
 

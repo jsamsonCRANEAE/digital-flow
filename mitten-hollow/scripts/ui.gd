@@ -259,7 +259,7 @@ func _process(dt: float) -> void:
 	hint.visible = solo and G.cfg.get("hints", true); _pin_list(solo); if G.goods: _purse(dt)
 	if solo != _toast_low: _toast_low = solo; redock(toast_p)
 	if not solo: toast_p.position.y = roundf(hud.size.y - 212.0 if G.players.size() == 2 and not G.cfg.stacked else (hud.size.y - toast_p.size.y) / 2.0)      # news for everybody sits where the views meet
-	if G.fight.state != "off": var s := ceili(G.fight.time); s_t.text = ("%d left" % G.fight.waves.left if G.fight.waves else "") if G.fight.kind == "waves" else ("Next!" if G.fight.last else "%d:%02d" % [s / 60, s % 60])
+	if G.fight.state != "off": var s := ceili(G.fight.time); s_t.text = ("%d left" % G.fight.waves.left if G.fight.waves and G.fight.waves.left > 0 else "") if G.fight.kind == "waves" else ("Next!" if G.fight.last else "%d:%02d" % [s / 60, s % 60])
 	for k: Node3D in bubbles.keys():
 		var b: Dictionary = bubbles[k]; b.t -= dt; var p: PanelContainer = b.p
 		if b.t <= 0.0: p.queue_free(); bubbles.erase(k); continue

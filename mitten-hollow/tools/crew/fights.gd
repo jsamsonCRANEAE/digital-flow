@@ -1,7 +1,7 @@
 extends RefCounted
 ## Fights: checks, and stand-in players that press the real buttons. A stand-in sees the world a little late, aims with a hand that shakes,
 ## and has habits (`--style`). `--test=fights_many --who=avg --style=open --n=6 --lv=1 --game=0 --crew=1 --seed=1`
-## groups: fights_input fights_window fights_help
+## groups: fights_input fights_window fights_help fights_late,fights_evening fights_pairs,fights_watch fights_close
 var T: Node
 
 ## aim: how far off the hand is (degrees), lag: how late picture and buttons are together (s), rt: reaction (s), gold / catch: how often they try,
@@ -128,9 +128,11 @@ class Hand:
 		if c0 < 0.0: return
 		var whole := 0.34 if p.blizzard > 0.0 else (0.55 if p.warm > 0.0 else 0.75); var due: float = t - c0 >= whole + plan.at
 		var sp := p.aim_vel(1.0 if plan.gold else p.charge).length(); if plan.gold and not p.golden(): sp = 21.0 * 1.22
-		if style.begins_with("farm") and f.kind == "guard" and f.men[1 - p.team]: _aim(null, sp, dt, o.turn, f.men[1 - p.team].position + Vector3.UP * 1.5)
+		var g: Npc = f.guards[1 - p.team] if f.kind == "guard" else null; var clear_ := g == null or g._shy > 1.0
+		if (style.begins_with("farm") or style == "mix" and clear_) and f.kind == "guard" and f.men[1 - p.team]: _aim(null, sp, dt, o.turn, f.men[1 - p.team].position + Vector3.UP * 1.5)
 		else:
 			var lost: bool = foe == null or foe is Kid and foe.plop > 0.0 or not foe is Kid and not foe in f.waves.all; if lost: foe = choose()
+			if style == "mix" and g and not clear_: foe = g
 			if foe == null:
 				plan.over += dt
 				if plan.over > 0.8: due = true
@@ -182,10 +184,10 @@ func t_fights_many() -> void:
 	T.fresh(); G.cfg.close = not T.args.has("--loose"); G.cfg.rivals = T.args.has("--apart"); G.cfg.game = game; G.cfg.difficulty = lv; G.cfg.aim_help = not T.args.has("--nohelp"); if cr > 1: await T.crew(cr)
 	G.main.drive = true; lean(); var names := G.main.npcs.map(func(x: Npc) -> String: return x.kname)
 	for i in n:
-		seed(sd * 1000 + i); if clones != "": for j in G.main.npcs.size(): G.main.npcs[j].kname = clones if j >= 2 else names[j]
+		seed(sd * 1000 + i); G.main.stats.pairs = sd * 6 - 6 + i; G.main.stats.evenings = sd * 3 - 3 + i; if clones != "": for j in G.main.npcs.size(): G.main.npcs[j].kname = clones if j >= 2 else names[j]
 		var hs := []; for p in G.players: hs.append(hand(p, who.split(",")[p.seat % who.split(",").size()], style.split(",")[p.seat % style.split(",").size()]))
 		var r := await match_(hs, secs); var f := G.fight; var tl := func(k: Kid) -> Dictionary: return k.tally.duplicate()
-		var out := {"who": who, "style": style, "lv": lv, "game": game, "crew": cr, "clones": clones, "close": G.cfg.close, "r": r, "you": hs.map(func(h: Hand) -> Dictionary: var d: Dictionary = h.n.duplicate(); d.tally = h.p.tally.duplicate(); return d), "us": {}, "them": {}}
+		var out := {"who": who, "style": style, "lv": lv, "game": game, "side": f.warm_team.filter(func(k: Kid) -> bool: return k is Npc).map(func(k: Kid) -> String: return k.kname), "crew": cr, "clones": clones, "close": G.cfg.close, "r": r, "you": hs.map(func(h: Hand) -> Dictionary: var d: Dictionary = h.n.duplicate(); d.tally = h.p.tally.duplicate(); return d), "us": {}, "them": {}}
 		for j in G.main.npcs.size(): var k: Npc = G.main.npcs[j]; if k.in_fight: out["us" if k.team == 0 else "them"][names[j]] = tl.call(k)
 		print("FM ", JSON.stringify(out)); f.leave(); await T.sim(0.2)
 	for j in G.main.npcs.size(): G.main.npcs[j].kname = names[j]
@@ -265,6 +267,77 @@ func t_fights_speed() -> void:
 		var n: Node = q[1]; if n: n.process_mode = Node.PROCESS_MODE_DISABLED; await run.call("also without " + q[0])
 	for k: Node in G.main.keepers.values(): k.process_mode = Node.PROCESS_MODE_DISABLED
 	await run.call("also without keepers"); T.ok(true, "measured"); G.fight.leave()
+
+# ---------------------------------------------------------------- 4.0
+func _off(d: int) -> void: # what the engine does when a controller vanishes
+	for a in 6: T.dev = d; T._ja(a, 0.0)
+	for b in 15: T.dev = d; T._jb(b, false)
+	await T.frames(2); Input.joy_connection_changed.emit(d, false)
+func _sofa(n: int, rivals := false) -> void: T.fresh(); T._hands(); G.cfg.rivals = rivals; G.cfg.stacked = false; await T.crew(n); T.spread(0, 30); await T.sim(0.3)
+func _home() -> void:
+	if G.main.state == "pause": G.main.resume()
+	G.fight.leave(); G.cfg.rivals = false; G.cfg.game = 0; T.tidy(); T.play(); await T.sim(0.3); T._hands_off()
+func _next_round() -> void: G.fight.score = [7, 0]; G.fight.time = 0.02; await T.sim(5.6)
+func t_fights_late() -> void: # who logs in, or comes back, in the middle of a match; and who has nothing to do with it
+	var f := G.fight; G.cfg.game = 0; await _sofa(2); G.main.start_fight(); await T.sim(4.5); await T.by(5, JOY_BUTTON_A); await T.sim(0.4); var p := G.players[2]; T.ok(f.state == "play" and not p.in_fight, "who joins now is not in it yet")
+	p.position = G.world.at(0, 30); p.cam_yaw = 1.0; p.mug = 60.0; await T.sim(0.2); var b := G.world.bell.position; p.position = G.world.at(b.x + 1.2, b.z); G.dog.position = G.world.at(0, 20); await T.sim(0.3); await T.by(5, JOY_BUTTON_X); T.ok(G.main.state == "play" and f.state == "play", "at the bell they ring it for the others, and nobody's match stops (%s)" % G.main.state)
+	p.cam_yaw = 1.0; f._round_over(0); await T.sim(1.0); T.ok(absf(p.cam_yaw - 1.0) < 0.05 and p.mug > 0.0, "the end of a round leaves their view and their mug alone (%.2f, %.0f)" % [p.cam_yaw, p.mug]); await T.sim(4.2); T.ok(f.round_n == 2 and p.in_fight and p.team == 0 and p.position.distance_to(G.world.at(World.ARENA.x, World.ARENA.y)) < 16.0, "round two: they are in it"); T.ok(f.warm_team.size() == 3 and f.cool_team.size() == 3, "a friend made room: still three against three (%d, %d)" % [f.warm_team.size(), f.cool_team.size()]); T.ok(G.main.npcs.all(func(n: Npc) -> bool: return n.in_fight == (n in f.warm_team or n in f.cool_team)), "and that friend really is out of it")
+	await T.by(7, JOY_BUTTON_A); await T.sim(0.4); await T.sim(3.0); f.wins = [1, 0]; f.round_n = 2; f._round_over(1); await T.sim(5.4); T.ok(f.round_n == 3 and G.players.size() == 4 and G.players[3].in_fight and f.warm_team.size() == f.cool_team.size(), "a fourth: in for round three, %d against %d" % [f.warm_team.size(), f.cool_team.size()]); await _home()
+	# a flat battery: away for ten seconds, on their own side again
+	for rivals: bool in [false, true]:
+		await _sofa(3, rivals); G.main.start_fight(); await T.sim(4.5); var t: int = G.players[2].team; await _off(5); await T.sim(10.0); var gone := G.players.size() == 2; await T.by(5, JOY_BUTTON_A); await T.sim(0.4); f.wins = [0, 0]; f.round_n = 1; f.score = [0, 0]; f._round_over(0) if f.state == "play" else null; await T.sim(5.6)
+		T.ok(gone and G.players.size() == 3 and G.players[2].in_fight and G.players[2].team == t and f.warm_team.size() == f.cool_team.size(), "%s: back after ten seconds, in the next round, on side %d as before (%d against %d)" % ["against each other" if rivals else "together", t, f.warm_team.size(), f.cool_team.size()]); await _home()
+	# the cocoa: from the next wave on
+	G.cfg.game = 2; await _sofa(2); G.main.start_fight(); await T.sim(6.5); await T.by(5, JOY_BUTTON_A); await T.sim(0.4); var w := f.waves; T.ok(not G.players[2].in_fight, "nor in the middle of a wave"); w._queue.clear(); for h in w.all.duplicate(): w._drop(h)
+	w._rest = 0.2; await T.sim(0.8); T.ok(w.n == 2 and G.players[2].in_fight and w.hands == 3 and G.flat(G.players[2].position - w.pot()).length() < 5.0, "wave two: they stand by the kettle, and it counts three of you"); await _home()
+
+func _empty(w: Waves) -> void: w._queue.clear(); for h in w.all.duplicate(): w._drop(h)
+func t_fights_evening() -> void: # twelve waves, a goodbye, and a little longer for whoever likes
+	var last := 0; var all_ := range(1, 13).map(func(k: int) -> int: return Waves.plan(k, 1, 1).size()); T.ok(Waves.EVENING == 12 and "king" in Waves.plan(12, 1, 1) and all_[3] >= 8 and all_[11] < all_[3] * 2.5, "twelve waves that grow evenly %s" % [all_])
+	T.fresh(); T._hands(); var s := G.main.stats; s.wave = 14; s.erase("waves"); G.cfg.game = 2; G.cfg.difficulty = 1; var f := G.fight; f.begin(); await T.sim(6.0); var w := f.waves; for n in G.main.npcs: n.stun = 9999.0
+	w.n = 12; w.mugs = 2; w._shelf(); _empty(w); w._rest = 3.0; await T.sim(1.4); T.ok(w.won and w.show >= 0.0 and f.state == "play", "the last snowman of wave twelve falls: that was it"); await T.sim(5.4); T.ok(w.guests.size() == 9 and w.guests.all(func(h: Waves.Hopper) -> bool: return G.flat(h.position - h.out).length() < 0.6 and h.mug != null), "nine come back, stand round the kettle and get a mug each"); T.ok(w.mugs == 2 and f.drop.is_empty(), "nobody touches yours")
+	await T.sim(5.5); await T.frames(3); T.ok(f.state == "end" and "The cocoa is safe!" in T._hud() and "2 mugs left over" in T._hud(), "then the page that says so"); T.ok("Stay up late" in T._hud() and "Something else" in T._hud(), "stay up late, or something else"); T.ok(int(s.wave) == 14 and int(s.waves["1-1"]) == 12 and not "best" in T._hud(), "the old record of 14 stays, twelve is written down for this level and one player, and nobody rubs it in"); var c: Dictionary = G.days.log.cocoa; T.ok(c.won and not c.late and c.wave == 12 and c.with.size() == 2, "and what friends may talk about tomorrow: %s" % [c])
+	await T.sim(1.3); await T.by(0, JOY_BUTTON_X); await T.sim(0.2); T.ok(f.state == "play" and f.waves == w and w.late and w.mugs == 3 and w.guests.is_empty(), "stay up late: the same evening goes on, with a washed mug"); await T.sim(3.2); T.ok(w.n == 13, "wave thirteen (%d)" % w.n); w.n = 15; _empty(w); w.mugs = 0; w._shelf(); await T.sim(0.3); await T.frames(3); T.ok(f.state == "end" and "Wave 15" in T._hud() and "stayed up late" in T._hud() and "Again!" in T._hud(), "until the cocoa is gone"); T.ok(int(s.wave) == 15 and int(s.waves["1-1"]) == 15, "further than ever, and written down"); f.leave()
+	# a record is only mentioned when it is beaten
+	for q: Array in [[9, 12, false], [16, 12, true]]: s.waves["1-1"] = q[1]; f.begin(); await T.sim(5.0); w = f.waves; w.n = q[0]; w._rest = 9.0; _empty(w); w.mugs = 0; await T.sim(0.2); await T.frames(3); T.ok(("best" in T._hud()) == q[2], "wave %d with a best of %d: %s" % [q[0], q[1], "said" if q[2] else "not a word"]); f.leave()
+	for n in G.main.npcs: n.stun = 0.0
+	s.erase("waves"); s.erase("wave"); G.cfg.game = 0; T._hands_off()
+
+func t_fights_pairs() -> void: # who is with you when you play alone
+	T.fresh(); var f := G.fight; var with := {}; var seen := {}; var ok_ := true; G.cfg.game = 0; G.main.stats.pairs = 0; var first := f.who_plays()
+	for i in 10:
+		var say := f.who_plays(); f.begin(); var a := f.warm_team.filter(func(k: Kid) -> bool: return k is Npc).map(func(k: Kid) -> String: return k.kname); ok_ = ok_ and f.warm_team.size() == 3 and f.cool_team.size() == 3 and a[0] in say.get_slice(" against ", 0) and a[1] in say.get_slice(" against ", 0) and f.usual() == (i == 0); a.sort(); seen[a] = true
+		for q: String in a: with[q] = int(with.get(q, 0)) + 1
+		f.leave()
+	T.ok(first == "You, Juniper and Bram against Wren, Otis and Pip.", "the first match as always"); T.ok(seen.size() == 10 and with.size() == 5 and with.values().all(func(n: int) -> bool: return n == 4), "ten matches, ten line-ups, everybody with you four times %s" % [with]); T.ok(ok_, "the page says who it will be, and only the usual teams count as usual"); G.main.stats.pairs = 0
+
+## The friend in front of the snowman: throws at it are caught until they are bonked, then the way is clear.
+func t_fights_watch() -> void:
+	await T._bout(1); var p := G.player; var f := G.fight; var g: Npc = f.guards[1]; T.ok(g != null and g in f.cool_team and f.guards[0] in f.warm_team, "somebody stands in front of each snowman (%s, %s)" % [f.guards[0].kname, g.kname]); seed(4)
+	var hits := [0, 0]
+	for part in 2: for i in 24:
+		f.time = 60.0; f.score = [20, 20]; f._drop = 99.0; g.act = "guard"; g.plop = 0.0; g.stun = 0.0; g.safe = 0.0; g._save = 0.0; g._shy = 0.0 if part == 0 else 4.0; g._seen.clear(); g.ammo = 2; T.at(World.ARENA.x + 2.0, World.ARENA.y + 5.5, -PI / 2, 0.0); await T.sim(0.5); if part == 1: g._shy = 4.0
+		p.ammo = 3; p.throw_at(Balls.solve(p.hand(), f.men[1].position + Vector3(0, 1.75, 0), 18.0)); await T.sim(0.9); hits[part] += int(f.score[1] < 20)
+	T.ok(hits[0] <= 12 and hits[1] >= 18, "24 throws at the snowman: %d land while they stand there, %d while they look for their hat" % hits); f.leave(); G.cfg.game = 0
+
+## Walk right up to them, or round the back: on Gentle they mind their own business, from Playful on they turn round.
+func t_fights_close() -> void:
+	var turned := []
+	for lv in 3:
+		await T._bout(0, lv); var p := G.player; seed(6); var n := 0
+		for k: Npc in G.fight.cool_team: k.act = "hide"; k.act_t = 3.0
+		for i in 90: # five metres behind them, doing nothing
+			var k: Npc = G.fight.cool_team[0]; p.position = k.position + Vector3(4.0, 0, 0); p.safe = 0.0; p.stun = 0.0; G.fight.time = 50.0; G.fight.score = [0, 0]; await T.get_tree().physics_frame; if i > 30: n += int(G.fwd(k.yaw).dot((p.position - k.position).normalized()) > 0.7 and k.act == "answer")
+		turned.append(n); G.fight.leave()
+	T.ok(turned[0] == 0 and turned[1] > 40 and turned[2] > 40, "somebody behind them: Gentle, Playful, Rascally: %s of 59 moments facing you" % [turned]); G.cfg.difficulty = 1
+
+func s_fights_evening() -> void: # the snowmen say please
+	T.fresh(); G.cfg.game = 2; G.world.set_time(0.62); G.cfg.time = 3; G.fight.begin(); await T.sim(6.0); var w := G.fight.waves; _empty(w); w.n = 12; w._rest = 0.0; w.mugs = 3; w._shelf(); w.show = 0.0; w.won = true; G.fight._drop = 999.0
+	T.at(w.pot().x - 1.6, w.pot().z + 1.4, -PI / 2, 0.03); await T.sim(8.6); G.ui._toast = 3.0; Engine.time_scale = 0.001; T._cap(true)
+func s_fights_watch() -> void: # somebody jumps in front of their snowman
+	T.fresh(); G.cfg.game = 1; G.world.set_time(0.19); G.fight.begin(); await T.sim(4.0); var f := G.fight; var g: Npc = f.guards[1]; f._drop = 999.0; T.at(World.ARENA.x + 7.4, World.ARENA.y + 3.2, -PI / 2 + 0.42, -0.02); var p := G.player; g._seen.clear(); seed(2)
+	for i in 6: p.ammo = 3; g._shy = 0.0; g._save = 0.0; p.safe = 1.0; p.throw_at(Balls.solve(p.hand(), f.men[1].position + Vector3.UP * 1.7, 14.0)); await T.sim(0.30); if g._save > 0.0: break
+	await T.sim(0.10); Engine.time_scale = 0.001; T._cap(true)
 
 ## Is the stand-in itself any good? One friend rooted to the spot, then one real match, every throw explained.
 func t_fights_self() -> void:
