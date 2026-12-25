@@ -51,7 +51,7 @@ public:
     unsigned seed; Iron iron[2]; int sel = 0, g = 0, face = 1, others = 0; double dish[2] = {60, 36}, mark[2] = {0, 0}, rubs[2] = {0, 0}, dry = 0, water = 0, force = 30, shopMin = 0, over = 0;
     double lastY = 0, lo = 0, hi = 0, v = 0, trip = 0;
     double outL = -.10, outR = -.08, gap = 2.0; int seated = 0, taps = 0, pulls = 0, crushed = 0; Row last{}, slots{}; double lastWide = 0, lastMean = 0; int lastFault = 0, good = 0;
-    int pine = 0, pineIron = 0, tone = 0, pecks = 0; double worked = 0;
+    int pine = 0, pineIron = 0, tone = 0, pecks = 0; double worked = 0, crackX = 0;
 
     explicit Togi(unsigned s = 1) : seed(s) {                                                             // every seeded value comes from the seed, so the same number gives the same neglected tools (E)
         std::mt19937 r(s); auto u = [&](double a, double b) { return a + (b - a) * (r() % 10001) / 10000.; };
@@ -62,11 +62,11 @@ public:
 
     // Every field once, in one order. Undo, saving and loading all use this. Add new fields at the end, and let 0 mean "as it was before", because an old save gives 0 for them
     template <class IO> void io(IO& o) { o.n(seed); o.n(sel); o.n(g); o.n(face); o.n(others); for (int k = 0; k < 2; ++k) { o.d(dish[k]); o.d(mark[k]); o.d(rubs[k]); } o.d(dry); o.d(water); o.d(force); o.d(shopMin); o.d(over); o.d(lastY); o.d(lo); o.d(hi); o.d(v); o.d(trip); o.d(outL); o.d(outR); o.d(gap); o.n(seated); o.n(taps); o.n(pulls); o.n(crushed); for (double& q : last) o.d(q); for (double& q : slots) o.d(q); o.d(lastWide); o.d(lastMean); o.n(lastFault); o.n(good); o.n(pine); o.n(pineIron); o.n(tone); o.n(pecks); o.d(worked);
-        for (Iron& b : iron) { o.d(b.W); o.d(b.area); o.d(b.beta); o.d(b.round); o.d(b.camber); o.d(b.scr); o.d(b.back); o.d(b.seat); o.d(b.cutHeel); o.d(b.finW); o.d(b.finNick); o.d(b.strokes[0]); o.d(b.strokes[1]); o.n(b.side); o.n(b.passes); o.n(b.made); o.n(b.idle); o.n(b.torn); o.n(b.cracked); for (Row* a : {&b.w, &b.nick, &b.cut, &b.burr, &b.land, &b.lift, &b.felt}) for (double& q : *a) o.d(q); } }
+        for (Iron& b : iron) { o.d(b.W); o.d(b.area); o.d(b.beta); o.d(b.round); o.d(b.camber); o.d(b.scr); o.d(b.back); o.d(b.seat); o.d(b.cutHeel); o.d(b.finW); o.d(b.finNick); o.d(b.strokes[0]); o.d(b.strokes[1]); o.n(b.side); o.n(b.passes); o.n(b.made); o.n(b.idle); o.n(b.torn); o.n(b.cracked); for (Row* a : {&b.w, &b.nick, &b.cut, &b.burr, &b.land, &b.lift, &b.felt}) for (double& q : *a) o.d(q); } o.d(crackX); }
     // A save that was cut off, or one with nonsense in it, still opens: what is missing goes back to how it was found
     void mend() { Togi n(seed); auto bad = [](double q) { return !std::isfinite(q); };
         for (int k = 0; k < 2; ++k) { Iron& b = iron[k]; const Iron& a = n.iron[k]; bool off = bad(b.beta) || b.beta < 15 || b.beta > 60 || bad(b.scr) || b.scr <= 0 || std::fabs(b.W - a.W) > .1; for (const Row* q : {&b.w, &b.nick, &b.cut, &b.burr, &b.land, &b.lift, &b.felt}) for (double z : *q) off |= bad(z); if (!off && b.top(b.w) <= 0) off = true; if (off) b = a; b.area = a.area; for (double* q : {&b.round, &b.camber, &b.back, &b.seat, &b.cutHeel, &b.finW, &b.finNick, &b.strokes[0], &b.strokes[1]}) if (bad(*q)) *q = 0; if (b.side != 1 && b.side != -1) b.side = 1; if (bad(dish[k]) || dish[k] < 0) dish[k] = n.dish[k]; }
-        if (lastFault < 0 || lastFault > OPEN) lastFault = 0; for (int* q : {&others, &seated, &taps, &pulls, &crushed, &good, &pine, &pecks}) if (*q < 0) *q = 0; sel = sel == 1; g = g == 1; if (face != 1 && face != -1) face = 1; if (bad(force) || force < 3) force = 30; for (double* q : {&water, &shopMin, &v, &trip, &lastY, &lo, &hi, &outL, &outR, &gap, &dry, &over, &mark[0], &mark[1], &rubs[0], &rubs[1], &lastWide, &lastMean, &worked}) if (bad(*q)) *q = 0; for (Row* a : {&last, &slots}) for (double& q : *a) if (bad(q)) q = 0; if (!seated && !taps) { outL = n.outL; outR = n.outR; gap = n.gap; } }
+        if (lastFault < 0 || lastFault > OPEN) lastFault = 0; for (int* q : {&others, &seated, &taps, &pulls, &crushed, &good, &pine, &pecks}) if (*q < 0) *q = 0; sel = sel == 1; g = g == 1; if (face != 1 && face != -1) face = 1; if (bad(force) || force < 3) force = 30; for (double* q : {&water, &shopMin, &v, &trip, &lastY, &lo, &hi, &outL, &outR, &gap, &dry, &over, &mark[0], &mark[1], &rubs[0], &rubs[1], &lastWide, &lastMean, &worked, &crackX}) if (bad(*q)) *q = 0; for (Row* a : {&last, &slots}) for (double& q : *a) if (bad(q)) q = 0; if (!seated && !taps) { outL = n.outL; outR = n.outR; gap = n.gap; } }
 
     // ---------- 1. flatten the stone ----------
     void turnStone(int k) { g = k == 1; shopMin += .1; }
@@ -81,7 +81,7 @@ public:
     int ring(double y) const { const double w = iron[0].weld(); return y < w ? 2 : y < 1.5 * w ? 1 : y > 12 ? 3 : 0; }
     // One burst of ten light pecks, 6 seconds, x mm from the middle and y mm from the edge along the bevel, each of E joules
     void peck(double x, double y, double E) { Iron& b = iron[0]; if (b.cracked) return; const double w = b.weld(); tone = ring(y); shopMin += .1; ++pecks;
-        if ((y < w && E > .02) || (y < 1.5 * w && E > .1) || E > .2) { b.cracked = true; return; }           // the limits are E. That hard steel cracks when it is struck, or struck too hard: Speetjens (S). That the iron nearest the steel is dangerous too: S-snip
+        if ((y < w && E > .02) || (y < 1.5 * w && E > .1) || E > .2) { b.cracked = true; crackX = x; return; }           // the limits are E. That hard steel cracks when it is struck, or struck too hard: Speetjens (S). That the iron nearest the steel is dangerous too: S-snip
         const double p = y < w ? 0 : y <= 12 ? 1 : .4; for (int i = 0; i < N; ++i) b.lift[i] += 4 * E / .05 * p * std::exp(-std::pow((x - b.x(i)) / 5, 2)); }   // um the edge is pushed toward the back (E)
     void rubSafe() { Iron& b = iron[0]; for (double& q : b.land) q += .1; b.back = std::max(0., b.back - .1); shopMin += 4; }   // without a hammer: the whole back on the 1000 side. Slow, and it uses up the hollow (E)
     void grind() { Iron& b = iron[0]; const int m = b.made; setup(b = Iron(), 57, 1, 20); b.made = m; shopMin += 120; seated = 0; }                     // back past the crack on a wet stone, two hours (E)
@@ -134,7 +134,7 @@ public:
     void tail(int side, double q = 1) { outL -= (side < 0 ? .035 : .025) * q; outR -= (side < 0 ? .025 : .035) * q; ++taps; shopMin += .05; }      // the back end of the body (E)
     void cap(double q = 1) { gap = gap - .15 * q; if (gap < 1e-9) gap = 0; outL += .004 * q; outR += .004 * q; ++taps; shopMin += .05; if (gap <= 0) { for (double& w : iron[0].w) w = std::max(w, 3.); ++crushed; } }   // it drags the iron along (S-snip), the amounts are E. At 0 it has run over the edge
     void capBack() { gap += .1; ++taps; shopMin += .2; }
-    double out(int i) const { const Iron& b = iron[0]; const double q = 2 * b.x(i) / b.W; return std::max(0., 1000 * ((outL + outR) / 2 + (outR - outL) / 2 * q) - b.camber * q * q); }   // um the edge stands out of the sole at station i. We take the shaving to be as thick as that, which holds only for a well kept sole
+    double out(int i) const { const Iron& b = iron[0]; const double q = -2 * b.x(i) / b.W; return std::max(0., 1000 * ((outL + outR) / 2 + (outR - outL) / 2 * q) - b.camber * q * q); }   // um the edge stands out of the sole at station i. Left and right are as you see them along the sole. The iron goes in with its bevel down, so its own left lies on the right. We take the shaving to be as thick as that, which holds only for a well kept sole
     double shaving(Row& t) const { int n = 0; for (int i = 0; i < N; ++i) { t[i] = edge::bite(out(i), iron[0].w[i]); n += t[i] > 0; } return iron[0].W * n / N; }
     // what is wrong with the last shaving. 0 nothing, 1 nothing out, 2 dust, 3 chip breaker over the edge, 4 it packs, 5 concertina, 6 to one side, 7 a slot, 8 narrow, 9 too thick, 10 too thin, 11 the chip breaker is too far back
     enum { FINE, INSIDE, DUST, OVER, PACK, FOLD, SKEW, SLOT, NARROW, THICK, THIN, OPEN };
