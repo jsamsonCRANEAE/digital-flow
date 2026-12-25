@@ -152,3 +152,7 @@ Boards of one species vary a lot, so even a confirmed average is only a starting
 ## 9. Would a beginner succeed?
 
 With the first procedure, **no**: 20 of its 54 steps could not be done as written. The rewritten one (`docs/PROCESS.md`, 71 steps) fixes each of those, but nobody has built a guitar from it. The honest test is a person at a bench, with a luthier checking at the three points the procedure names.
+
+## 10. The game controller
+
+A simulated controller operated all 32 tools on the five benches, and each one changed the work or its reading as it should. It also covered PlayStation button names, a controller with unusual button numbering, a browser that blocks controllers, and handing over to the mouse and back. **No physical controller has been tried.** Shaking and the D-pad depend on the browser and the controller; "Teach it my buttons" on the controller page fixes odd numbering.

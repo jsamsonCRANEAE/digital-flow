@@ -2,11 +2,12 @@
 
 A first-person luthier's workshop: build a steel-string acoustic guitar from raw wood, with the real sizes, order, times and physics.
 
-**Where it stands.** Five benches are playable in a browser: cutting the top and sides, the soundboard and side bending, closing the box, the neck and frets, and the bridge, shellac, strings and setup. The neck you build is the one you string. The Unreal project is written but has never been compiled or run.
+**Where it stands.** Five benches are playable in a browser: cutting the top and sides, the soundboard and side bending, closing the box, the neck and frets, and the bridge, shellac, strings and setup. The neck you build is the one you string. You can work with a mouse, a finger or a game controller. The controller has only been tested with a simulated one. The Unreal project is written but has never been compiled or run.
 
 | Folder | What is in it |
 |---|---|
 | `web/` | The playable bench. Serve the folder (`python3 -m http.server`) and open it. |
+| `web/pad.js` | Game controller support, through the browser's Gamepad API. Each bench says how its tools are held in `grip(tool)`. |
 | `sim/` | The C++ core: splitting, sawing and joining, plate vibration, tapping, carving, humidity and splitting, hot bending, the closed box, the neck and frets, the finish and setup, mentor, replay, timeline. No engine needed. |
 | `blender/` | CAD of the guitar, about 40 tools and the workshop, built by script. |
 | `cad/` | Exports: `guitar.glb`, `tools.glb`, and `soundboard_x.step` for any CAD program. |
