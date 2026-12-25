@@ -1548,10 +1548,11 @@ func t_waves() -> void:
 	# the same gentle help with aiming that you get with people. Nobody else about: it would rather have whoever is closer to the line
 	w._queue.clear(); for x in w.all.duplicate(): w._drop(x)
 	w._rest = 99.0; w._come("plain"); h = w.all.back(); h.position = pot + Vector3(8, 0, 5); h.speed = 0.0; h.cool = 99.0; h.hp = 9; at(h.position.x - 9.0, h.position.z, -PI / 2 + 0.05); await sim(0.05); var near := [INF, INF]
+	for i in 3: var n := G.main.npcs[2 + i]; n.team = 1; n.vel = Vector3.ZERO; n.position = h.position + Vector3(1.5 + i * 1.5, 0, -1.0 - i)      # some who only watch, played against you before, and are closer to the line
 	for i in 2: # once without, once with
 		G.balls.clear(); var v := Balls.solve(p.hand(), h.middle(), 17.0).rotated(Vector3.UP, 0.10); if i == 1: v = p._assist(v)
 		p.ammo = 3; p.throw_at(v); var b: Balls.Ball = G.balls.live.back(); for j in 60: await get_tree().physics_frame; near[i] = minf(near[i], b.p.distance_to(h.middle()))
-	ok(h.hp == 8 and near[0] > 0.6, "a throw that is a little off still finds a snowman (missed by %.1f m without help, %d hit)" % [near[0], 9 - h.hp]); w._drop(h)
+	ok(h.hp == 8 and near[0] > 0.6, "a throw that is a little off still finds a snowman, not somebody who is only watching (missed by %.1f m without help, %d hit)" % [near[0], 9 - h.hp]); w._drop(h)
 	# one that is just coming down from a wall: the help aims at where it will be, not over its head
 	var worst := 0.0; var naive := INF; for i in 6:
 		w._come("small"); h = w.all.back(); h.position = pot + Vector3(5.5, 0, 1); h.speed = 0.0; h.cool = 99.0; h.over = 0.95; h.beat = i / 6.0; await sim(0.02)
