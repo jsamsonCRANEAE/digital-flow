@@ -180,6 +180,7 @@ func s_visit_mine() -> void: evening(); await landed(); G.player.position = G.wo
 func s_visit_mine2() -> void: evening(); await landed(); G.player.position = G.world.at(6.3, -2.2); G.player.cam_yaw = 0.35; G.player.yaw = 0.0; await T.sim(5.2); G.visit.open(G.player); await T.sim(5.0); await T.frames(4)
 func s_visit_globe() -> void:
 	evening(); G.goods.own.globe = true; G.goods.use.globe = true; G.goods.furnish(); var d := G.days.home; await T.sim(0.5); look(d * Vector3(2.2, 1.7, 9.4), d * Vector3(3.4, 0.7, 6.2), 45.0); await T.frames(6)
+func s_visit_view() -> void: await _up(372.0); G.visit._said.top = true; var v := G.visit; v.z.s = v.off[-1] + 118.0; v.z.v = 13.0; await T.sim(2.6); await T.frames(5)
 func s_visit_side() -> void: await _up(330.0); await T.sim(0.3); G.uni.visible = false; var z := G.visit.z; look(z.position + Vector3(0, 1.4, 0) + G.fwd(z.yaw + 1.9) * 6.2, z.position + G.fwd(z.yaw) * 1.4 + Vector3.UP * 0.7, 55.0); await T.frames(3)
 func s_visit_moon() -> void: evening(); await landed(); G.visit.line = []; G.visit.bye(); await T.sim(3.0); G.visit.z.s = 58.0; await T.sim(0.6); look(Vector3(2.0, 1.6, 5.0), G.visit.z.position + Vector3(0, 1.0, 0), 34.0); await T.frames(4)
 func s_visit_four() -> void:
