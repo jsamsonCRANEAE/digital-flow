@@ -122,7 +122,8 @@ public:
     // The screw spreader at the waist. A side of 2.1 x 90 mm bent over 200 mm pushes back with 5.1 N for each mm (C, 48 EI x / L^3 with E 12.3 GPa). Once it touches the mould the screw only squeezes the wood: 400 N for each mm (E)
     double springs() const { return stand > 0 ? 5.1 * stand : 400 * -stand; }
     int turn(double mm) { if (split) return 3; stand = rim::lim(stand - mm, -2, 2.5); const double x = -stand; shopMin += std::fabs(mm) * .3; if (x > 1.5) { split = true; return 3; } if (x > .5) { bruise = 1; return 2; } return x > 0 ? 1 : 0; }   // E: where it bruises and where it cracks
-    int screw(double turns) { return turn(turns * 1.25); }                                                                             // the coarse thread of an 8 mm rod climbs 1.25 mm a turn
+    int screw(double turns) { double mm = turns * 1.25; const double air = std::max(0., stand); if (mm > air) mm = air + (mm - air) * .35; return turn(mm); }          // the coarse thread of an 8 mm rod climbs 1.25 mm a turn. Once the side is home the same hand turns the nut only a third as far (E)
+    void ease() { if (stand < 0) { shopMin += .3; stand = 0; } }                                                                       // back the screw off until it just holds
     void newSide() { if (split) { split = false; bruise = 0; stand = fresh().stand; shopMin += 180; } }                                 // E: bend another side
     // One rub of the block on the paper in the mould, l mm long, pressed with p. Short: the mould cuts its own curve into the block. Long: the block climbs the curve and comes out too round. E
     void rub(int b, double l, double p = 1) { if (phase[b] > 1) return; l = std::fabs(l); if (l < 1) return; p = rim::lim(p, 0, 1); crown[b] += (SAG[b] - crown[b]) * .06 * p * std::min(l, 30.) / 20 + .012 * p * std::max(0., l - 30) / 10; rubs[b] += l / 20; shopMin += .02 * l / 20; phase[b] = 0; }
@@ -264,7 +265,7 @@ int sweep(int k, double from, double to) { int n = 0; const double d = to < from
     }
     Bench::Grade grade() const {
         const bool g = blocks() && held[0] >= .9 && held[1] >= .9; bool lin = strips(), hi = lin; for (int k = 0; k < 4 && lin; ++k) { lin = lin && firm(k); hi = hi && proud(k); } bool pk = true; for (const Pocket& q : pocket) pk = pk && q.good();
-        return rank({{"Both blocks glued without a gap", g}, {"Blocks within 1 mm of the centre line, and square", g && std::fabs(off[0]) <= 1 && std::fabs(off[1]) <= 1 && std::fabs(square) <= .101}, {"Edges planed to the line, waves under 0.5 mm", trimmed(0) && trimmed(1)}, {"No crack could run further than 100 mm", run() <= 100}, {"Linings on the side all the way, and 0.5 to 1 mm proud", lin && hi}, {"Every brace end drops into its pocket", pk}});
+        return rank({{"Both blocks glued without a gap", g}, {"Blocks on the centre line, square, slot to the gauge", g && gauge() == 2 && std::fabs(off[0]) <= 1 && std::fabs(off[1]) <= 1 && std::fabs(square) <= .101}, {"Edges planed to the line, waves under 0.5 mm", trimmed(0) && trimmed(1)}, {"No crack could run further than 100 mm", run() <= 100}, {"Linings on the side all the way, and 0.5 to 1 mm proud", lin && hi}, {"Every brace end drops into its pocket", pk}});
     }
 private:
     Waku fresh() const { return Waku(seed); }

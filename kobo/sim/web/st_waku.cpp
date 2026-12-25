@@ -7,6 +7,7 @@ API int waku_pack() { pack.clear(); IO o{true, pack}; T->io(o); return (int)pack
 API void waku_unpack() { if (inb.empty()) return; T = std::make_unique<Waku>(); IO o{false, inb}; T->io(o); T->mend(); }
 // the blocks
 API int waku_screw(double turns) { return T->screw(turns); }
+API void waku_ease() { T->ease(); }
 API void waku_newside() { T->newSide(); }
 API void waku_rub(int b, double m) { T->rub(b, m * 1e3); }
 API int waku_saw(int line, double m) { return T->sawAlong(line, m * 1e3); }
