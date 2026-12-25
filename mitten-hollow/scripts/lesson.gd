@@ -10,7 +10,7 @@ extends Node
 ## For the opening (art): nothing here moves, nothing is said and no message runs out while `hold` is true, or while the state is anything but "play".
 
 const STEPS := ["walk", "pet", "throw", "pack", "roll"]; const SHORT := ["walk", "throw", "pack"]
-const LINES := {"walk": "Walk with {walk}, look with {look}", "pet": "Biscuit is waiting. Go up to him and press {interact}", "throw": "Hold {throw} to wind up, let go to throw", "pack": "Hold {pack} to pack more snowballs", "roll": "Press {roll} and walk: a snowball grows as it rolls"}
+const LINES := {"walk": "Walk with {walk} and look with {look}", "pet": "Biscuit is waiting. Go up to him and press {interact}", "throw": "Hold {throw} to wind up, let go to throw", "pack": "Hold {pack} to pack more snowballs", "roll": "Press {roll} and walk: a snowball grows as it rolls"}
 const HUSH := 110.0              # so long everybody else waits with their small talk, however slowly you go
 var hold := false
 var _on := {}                    # player -> what we have seen them do, and their card
@@ -75,13 +75,14 @@ func _write(p: Player, o: Dictionary, host: Node) -> void:
 	var t := line(p, o.step); if is_instance_valid(o.card) and o.text == t and o.host == host: return
 	if is_instance_valid(o.card): o.card.queue_free()
 	var small: bool = host != G.ui; var c := G.ui.panel(UI.PAPER, 20, 7 if small else 9); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 8); c.add_child(h); o.card = c; o.text = t; o.host = host
-	h.add_child(G.ui.tick_row("", o.ok > 0.0)); var sz := 17 if small else 20
+	h.add_child(_box(o.ok > 0.0)); var sz := 17 if small else 20
 	for q: String in t.split("{"):
 		var k := q.split("}"); if k.size() > 1: var cap := G.ui.label(k[0], sz - 2, Color.WHITE, 700); cap.add_theme_stylebox_override("normal", UI.sb(UI.ROSE, 9, 5, 0)); cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(cap)
 		var rest := k[-1].strip_edges(); if rest != "": h.add_child(G.ui.label(rest, sz, UI.INK, 500))
 	G.ui.dock(c, Control.PRESET_CENTER_BOTTOM, Vector2(0, -112 if small else -136), host if small else G.ui.hud); c.modulate.a = 0.0
+static func _box(done: bool) -> Control: var b := G.ui.tick_row("", done); b.get_child(1).free(); b.size_flags_vertical = Control.SIZE_SHRINK_CENTER; return b
 func _tick(o: Dictionary) -> void:
 	if not is_instance_valid(o.card): return
-	var h: Node = o.card.get_child(0); h.get_child(0).free(); var b := G.ui.tick_row("", true); h.add_child(b); h.move_child(b, 0)
+	var h: Node = o.card.get_child(0); h.get_child(0).free(); var b := _box(true); h.add_child(b); h.move_child(b, 0)
 ## What stands on a player's card, for checks: "" when there is none to be seen.
 func card(p: Player) -> String: var o := _of(p); return o.text.replace("{", "").replace("}", "") if is_instance_valid(o.card) and o.card.is_visible_in_tree() and o.card.modulate.a > 0.5 else ""

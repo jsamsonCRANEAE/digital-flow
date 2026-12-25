@@ -74,7 +74,7 @@ func obey(step: String, a := "") -> void:
 	await sim(0.5)
 
 func t_firsthour_guide() -> void: # everybody gets the first lesson, whatever they do first, and each line stays until it is done
-	await newcomer(); G.main.start_play(); await sim(2.5); T.ok("Walk with W A S D" in now_() and "Mouse" in now_(), "first of all: how to walk (%s)" % now_()); await sim(45.0); T.ok("Walk with" in now_(), "and it waits for you")
+	await newcomer(); G.main.start_play(); await sim(2.5); T.ok("Walk with W A S D and" in now_() and "Mouse" in now_(), "first of all: how to walk (%s)" % now_()); await sim(45.0); T.ok("Walk with" in now_(), "and it waits for you")
 	for s: String in Lesson.STEPS: await next_(GUIDE[s]); T.ok(GUIDE[s] in now_(), "%s: %s" % [s, now_()]); await obey(s); T.ok(Lesson.knows(G.player, s), "%s is done" % s)
 	await sim(3.0); T.ok(now_() == "" and G.main._guide == 0, "then it is over"); G.main.to_title(); await T.frames(3); G.main.start_play(); await sim(6.0); T.ok(now_() == "", "and never comes again")
 	# with a controller the same buttons have other names
@@ -93,7 +93,7 @@ func t_firsthour_guide() -> void: # everybody gets the first lesson, whatever th
 	await newcomer(); G.main.start_play(); G.player.ammo = 3; Input.action_press("throw"); await sim(0.1); Input.action_release("throw"); await sim(1.0); T.ok(not Lesson.knows(G.player, "throw"), "one short click is not a throw yet"); await sim(1.0)
 	gone()
 func t_firsthour_guest() -> void: # somebody logs in while the first one plays: a short lesson of their own, in their own view
-	await newcomer(); G.cfg.learned = {"0": Lesson.STEPS.duplicate()}; G.main.start_play(); await T.sim(1.0); G.party.join(3); await T.sim(8.0); var q := G.players[1]; var l := G.main.lesson; T.ok("Left stick" in l.card(q) and l.card(G.players[0]) == "", "the second player is told how to walk, the first is left in peace (%s)" % l.card(q))
+	await newcomer(); G.cfg.learned = {"0": Lesson.STEPS.duplicate()}; G.main.start_play(); T.dev = 3; await T.sim(1.0); G.party.join(3); await T.sim(8.0); var q := G.players[1]; var l := G.main.lesson; T.ok("Left stick" in l.card(q) and l.card(G.players[0]) == "", "the second player is told how to walk, the first is left in peace (%s)" % l.card(q))
 	var r: Rect2 = l._on[q].card.get_global_rect(); T.ok(G.split.panes[1].get_global_rect().encloses(r), "in their own view"); q.position = G.world.at(12, 36); T._ja(JOY_AXIS_LEFT_Y, -1.0); await T.sim(1.6); T._ja(JOY_AXIS_LEFT_Y, 0.0); await T.sim(3.0); T.ok("Hold RT" in l.card(q), "then how to throw (%s)" % l.card(q)); T._ja(JOY_AXIS_TRIGGER_RIGHT, 1.0); await T.sim(0.7); T._ja(JOY_AXIS_TRIGGER_RIGHT, 0.0); await T.sim(3.0); T.ok("Hold LT" in l.card(q), "and how to pack"); T._ja(JOY_AXIS_TRIGGER_LEFT, 1.0); await T.sim(1.2); T._ja(JOY_AXIS_TRIGGER_LEFT, 0.0); await T.sim(3.0); T.ok(l.card(q) == "" and Lesson.at(q) == "", "and that is all")
 	G.party.leave(q); await T.sim(1.0); G.party.join(3); await T.sim(6.0); T.ok(l.card(G.players[1]) == "", "it is not told twice"); T.tidy(); gone()
 
@@ -193,10 +193,10 @@ func t_firsthour_menus() -> void: # steps, a way back, a light on something, and
 	T.ok(dark.is_empty() and stuck.is_empty(), "every page has a lit button and a way back %s %s" % [dark, stuck]); G.main.using_pad = false; G.main.resume()
 
 func t_firsthour_untold() -> void: # what the list asks for is offered where it can be done
-	await newcomer(); G.cfg.learned = {"0": Lesson.STEPS.duplicate()}; G.main.start_play(); G.goods.been = true; G.cat.met = true; T.at(8, 42, 0); G.dog.position = G.world.at(20, 20); await sim(0.6); T.ok(G.ui.prompt_l.text != "Make a snow angel", "nothing is offered to somebody passing by"); await sim(1.4); T.ok(G.ui.prompt_k.text == "X" and G.ui.prompt_l.text == "Make a snow angel", "standing still in open snow: %s %s" % [G.ui.prompt_k.text, G.ui.prompt_l.text])
+	await newcomer(); G.cfg.learned = {"0": Lesson.STEPS.duplicate()}; G.main.start_play(); G.goods.been = true; G.cat.met = true; T.at(8, 42, 0); G.player.idle = 0.0; G.dog.position = G.world.at(20, 20); await sim(0.6); T.ok(not (G.ui.prompt.visible and G.ui.prompt_l.text == "Make a snow angel"), "nothing is offered to somebody passing by"); await sim(1.4); T.ok(G.ui.prompt_k.text == "X" and G.ui.prompt_l.text == "Make a snow angel", "standing still in open snow: %s %s" % [G.ui.prompt_k.text, G.ui.prompt_l.text])
 	G.dog.position = G.world.at(8.9, 42); await sim(0.4); T.ok(G.ui.prompt_l.text == "Pet Biscuit" and G.ui.prompt_l2.text == "Make a snow angel", "with Biscuit beside you, both"); Input.action_press("angel"); await sim(0.1); Input.action_release("angel"); await sim(2.6); T.ok(G.player.mode == "angel", "and the button does what it says"); Input.action_press("jump"); await sim(0.1); Input.action_release("jump"); await sim(1.0); T.ok(G.main.is_done("angel"), "one line less on the list")
 	T.at(8, 42, 0); G.dog.position = G.world.at(20, 20); G.player.ammo = 3; await sim(2.0); T.ok(G.ui.prompt_l.text == "Build a snow wall" and G.ui.prompt_k.text == "Q", "next, a wall (%s)" % G.ui.prompt_l.text); Input.action_press("wall"); await sim(0.1); Input.action_release("wall"); await sim(0.5); T.at(12, 42, 0); G.player.ammo = 3; await sim(2.0); T.ok(Lesson.knows(G.player, "wall") and not (G.ui.prompt.visible and G.ui.prompt_l.text == "Build a snow wall"), "but only until you have built one (%s)" % G.ui.prompt_l.text)
-	T.at(-28, 2, 0); G.main.done.erase("angel"); await sim(2.0); T.ok(G.ui.prompt_l.text != "Make a snow angel", "not on the ice"); G.main.done.angel = 1
+	T.at(-28, 2, 0); G.main.done.erase("angel"); await sim(2.0); T.ok(not (G.ui.prompt.visible and G.ui.prompt_l.text == "Make a snow angel"), "not on the ice"); G.main.done.angel = 1
 	# cocoa
 	for n in G.main.npcs: n.position = G.world.at(20 + n.size * 5.0, 30); n.act = "idle"; n.act_t = 99.0
 	G.ui.hush(); var s := G.world.seats[4]; G.player.sit_at(s, -s); await sim(4.0); T.ok("striped roof" in G.ui.toast_l.text and G.ui._toast > 0.0, "by the fire without a mug: %s" % G.ui.toast_l.text); G.player.stand_up(); G.ui.hush()
