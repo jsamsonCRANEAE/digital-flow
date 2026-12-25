@@ -276,7 +276,7 @@ func _evening(many: int, day: int, choice: String, save := false, away := false)
 	if many == 1 and choice == "kept" and not away: await T.sim(60.0); T.ok(e.s == "want" and m.npcs.all(func(n: Npc) -> bool: return n.mode == "sit"), "%s: nobody minds waiting" % tag)
 	for i in P.size(): var s := w.seats[free[i]]; P[i].mode = "free"; P[i].position = w.at(s.x * 1.12, s.z * 1.12); P[i].cam_yaw = G.yaw_of(-s); P[i].vel = Vector3.ZERO; T.ok(_tap(P[i], "Sit by the fire"), "%s: a seat for number %d" % [tag, i + 1]); await T.sim(0.2)
 	for i in 80: await T.sim(0.1); if e.talking(): break
-	T.ok(e.talking() and P.all(func(p: Player) -> bool: return p.mug > 0.0), "%s: it begins, and everybody has a mug" % tag); var told := f.lines.duplicate(); var heard := {}; var bad := []; var speakers := {}; var up := false
+	T.ok(e.talking() and e._stump != null and P.all(func(p: Player) -> bool: return p.mug > 0.0), "%s: it begins, everybody has a mug, and Pip has a stump to sit on" % tag); var told := f.lines.duplicate(); var heard := {}; var bad := []; var speakers := {}; var up := false
 	for i in 60:
 		if f.kind != "evening": break
 		heard[f.k] = 1; speakers[f.who.kname] = 1; var b: String = G.ui.bubbles[f.who].s if G.ui.bubbles.has(f.who) else ""; if b == "" or "{" in b or "|" in b or b.length() > 76: bad.append([f.k, b])
@@ -308,6 +308,6 @@ func s_stories_evening() -> void:
 	await T.sim(1.0); var s := G.world.seats[1]; p.position = G.world.at(s.x * 1.12, s.z * 1.12); p.sit_at(s, -s); await T.sim(2.0); f.eve.at = 0; for i in 12: if f.k < 11: f.next(); await T.sim(0.2)
 	await T.sim(1.2); G.main.state = "x"; G.main.photo = true; G.cam.fov = 46.0; G.cam.global_transform = Transform3D(Basis(), G.world.at(3.6, 7.4, 2.7)).looking_at(Vector3(-0.3, 0.75, 0.0)); await T.frames(3)
 func s_stories_morning() -> void:
-	await _all_told(12, "kept"); var f := G.friends; f.eve.s = "want"; f.eve.finish(); G.days.turn(); G.main._morning(); G.main.photo = true; await T.sim(1.5); G.main.state = "x"; var q := G.days.turning.post; G.cam.fov = 44.0; G.cam.global_transform = Transform3D(Basis(), q + Vector3(-1.6, 1.25, -3.6)).looking_at(q + Vector3(1.0, 0.55, 2.2)); await T.frames(3)
+	await _all_told(12, "kept"); var f := G.friends; f.eve.s = "want"; f.eve.finish(); G.days.turn(); G.main._morning(); G.main.photo = true; await T.sim(1.5); G.main.state = "x"; var q := G.days.turning.post; G.cam.fov = 44.0; G.cam.global_transform = Transform3D(Basis(), q + Vector3(2.5, 1.45, -2.2)).looking_at(q + Vector3(-0.3, 0.75, 0.6)); await T.frames(3)
 func s_stories_drops() -> void:
 	await _all_told(12, "kept"); var f := G.friends; f.eve.s = "want"; f.eve.finish(); G.days.turn(); G.main._morning(); G.main.photo = true; var b: Node3D = G.days.turning.beds[1].get_child(0); T.at(b.position.x + 0.5, b.position.z - 2.4, PI, -0.35); await T.sim(1.2); G.main.state = "x"; G.cam.fov = 40.0; G.cam.global_transform = Transform3D(Basis(), b.position + Vector3(0.9, 0.55, -1.7)).looking_at(b.position + Vector3(0.0, 0.12, 0.2)); await T.frames(3)

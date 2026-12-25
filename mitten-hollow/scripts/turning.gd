@@ -3,7 +3,7 @@ extends Node3D
 ## The small turning of the season, from the morning after the evening with everybody: snowdrops, and a blue mitten on your gatepost.
 ## House rules: the snow stays, nothing is taken away, and the mitten waits for whoever has not got one yet.
 
-const BLUE := Color("4a6fb5")
+const BLUE := Color("4a6fb5"); const TOP := 1.045
 const POST := Vector3(-1.95, 0, 6.0)        # by your door, across from the mailbox
 ## Where they come up, one after the other: x, z, how many. The first ones by the doors. art: more places are welcome, at the end of the list.
 const SPOTS := [[14.6, 15.6, 7], [-1.4, 14.0, 6], [-14.2, 12.0, 6], [2.9, 13.4, 5], [-13.6, -11.6, 6], [10.6, -8.0, 7], [8.0, 12.6, 5], [-9.4, -7.4, 6], [-5.0, 21.5, 7], [16.0, 8.0, 5], [4.6, 23.0, 7], [-19.0, 4.0, 6], [12.6, 21.8, 6], [-8.5, 15.0, 5], [20.8, -6.2, 7], [-23.0, -9.0, 6]]
@@ -14,8 +14,8 @@ func _ready() -> void:
 	# art: the gatepost has always stood there
 	var m := MK.new().of(MK.WOOD).box(Transform3D(Basis(), Vector3(0, 0.44, 0)), Vector3(0.085, 0.50, 0.085), 0.02, World.LOG).box(Transform3D(Basis(), Vector3(0, 0.97, 0)), Vector3(0.115, 0.035, 0.115), 0.015, World.LOG2).of(MK.PLAIN).ball(Vector3(0, 1.01, 0), Vector3(0.115, 0.05, 0.115), G.SNOW, 10)
 	var n := m.cubes(0.03, G.soft_mat); n.position = post; n.rotation.y = G.days.home.basis.get_euler().y; add_child(n); G.world.circle(post.x, post.z, 0.13, 1.0)
-	var k := MK.new().of(MK.KNIT).ball(Vector3(0, 0.17, 0), Vector3(0.105, 0.135, 0.065), BLUE, 14).ball(Vector3(0.105, 0.12, 0), Vector3(0.042, 0.07, 0.042), BLUE, 10, 0, 0, Vector3(0, 0, -0.5)).torus(Vector3(0, 0.035, 0), 0.072, 0.034, Color("fff3df"), 14, 7).ball(Vector3(-0.02, 0.18, -0.062), Vector3(0.028, 0.028, 0.012), Color("fff3df"), 8)
-	mitten = k.cubes(0.022, G.lined(0.8), true, true); mitten.position = post + Vector3.UP * 1.0; mitten.rotation.y = n.rotation.y + PI - 0.3; mitten.visible = false; add_child(mitten)
+	var k := MK.new().of(MK.KNIT).ball(Vector3(0, 0.17, 0), Vector3(0.105, 0.135, 0.065), BLUE, 14).ball(Vector3(0.118, 0.145, 0), Vector3(0.046, 0.085, 0.046), BLUE, 10, 0, 0, Vector3(0, 0, -0.55)).torus(Vector3(0, 0.035, 0), 0.072, 0.034, Color("fff3df"), 14, 7).ball(Vector3(-0.02, 0.18, -0.062), Vector3(0.028, 0.028, 0.012), Color("fff3df"), 8)
+	mitten = k.cubes(0.022, G.lined(0.8), true, true); mitten.position = post + Vector3.UP * TOP; mitten.scale = Vector3.ONE * 1.3; mitten.rotation.y = G.yaw_of(G.days.home.basis * Vector3(1.9, 0, 1.6)); mitten.visible = false; add_child(mitten)
 
 func here() -> bool: return G.days.turned > 0 and G.days.n >= G.days.turned
 func waits() -> bool: return here() and G.players.any(func(p: Player) -> bool: return not p.peg in G.friends.eve.blue)
@@ -44,7 +44,7 @@ func _bed(i: int) -> Node3D:
 
 func _process(dt: float) -> void:
 	if not mitten.visible: return
-	_t += dt; mitten.position.y = post.y + 1.0 + 0.012 * sin(_t * 1.6)
+	_t += dt; mitten.position.y = post.y + TOP + 0.012 * sin(_t * 1.6)
 	if randf() < dt * 2.0 and G.far(post) < 24.0: G.fx.emit(Fx.SPARK, mitten.position + Vector3.UP * 0.15 + Fx.rnd(0.18), Vector3(0, 0.3, 0), 1.0, 0.09, 0.0, 0.5, 0.0, Color(0.75, 0.86, 1.0))
 func offer(p: Player) -> Array:
 	if not here() or G.flat(p.position - post).length() > 1.2: return []

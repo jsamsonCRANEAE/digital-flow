@@ -45,9 +45,11 @@ func _nearer(n: Npc) -> void:
 
 # art: an upturned log, for whoever is small
 func _put_stump() -> void:
-	if _stump or not s in ["want", "done"] or G.main.state == "play" and G.seen(spot(8), 40.0) and G.far(spot(8)) < 30.0: return
+	if _stump or not s in ["want", "done"]: return
+	var looking := G.main.state == "play" and G.seen(spot(8), 40.0); var pip := G.friends.npc("Pip"); if looking and not (on() and G.flat(pip.position - spot(8)).length() < 2.5): return      # Pip rolls it over, if nobody could be looking the other way
 	var m := MK.new().of(MK.WOOD).cyl(Vector3(0, -0.05, 0), Vector3(0, 0.40, 0), 0.25, 0.23, World.LOG2, 13).cyl(Vector3(0, 0.40, 0), Vector3(0, 0.43, 0), 0.20, 0.20, Color("d8b48a"), 13); m.of(MK.PLAIN)
 	_stump = m.cubes(0.03, G.soft_mat); _stump.position = spot(8); add_child(_stump); _stump.set_meta("col", G.world.dyn_circle(STUMP.x, STUMP.y, 0.26, 0.42, "seat", null))
+	if looking: G.fx.burst(spot(8) + Vector3.UP * 0.1, Vector3.UP, 1.2); G.sfx.play("hit1", spot(8), -8.0, 0.7); _stump.scale = Vector3.ONE * 0.05; _stump.create_tween().tween_property(_stump, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 # ---------------------------------------------------------------- the evening itself
 func tick(dt: float) -> void:

@@ -524,7 +524,7 @@ func lob(n: Npc, off: Vector3) -> void:
 func _gift_snowman() -> void:
 	due = false; var c := Vector2(2.5, 6.8); var to := Vector2.ZERO
 	if choice == "told": var d: Array = DOORS.Otis; var x := G.world._xf(d[0], d[1], d[2]); var q := x * Vector3(2.4, 0, 4.6); c = Vector2(q.x, q.z); var f := x * Vector3(0, 0, 9.0); to = Vector2(f.x, f.z)
-	var s := G.days.open_spot(c, 0.8); man = [s.x, s.y]; G.builds.restore([[s.x, s.y, G.yaw_of(Vector3(to.x - s.x, 0, to.y - s.y)), 0.48, 0.37, 0.27]])
+	var s := G.days.open_spot(c, 0.8); man = [snappedf(s.x, 0.01), snappedf(s.y, 0.01)]; G.builds.restore([[s.x, s.y, G.yaw_of(Vector3(to.x - s.x, 0, to.y - s.y)), 0.48, 0.37, 0.27]])
 
 # ---------------------------------------------------------------- what you know
 func note(n: String) -> String:
