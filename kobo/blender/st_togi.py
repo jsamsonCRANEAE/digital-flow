@@ -68,12 +68,11 @@ def bowl():
 def dai(name='togi_dai'):
     # the plane's body, sole down at z = 0, the edge comes through at y = 0. You pull it toward -y. White oak, 76 x 274 x 36. The bed lies at 38 degrees and ends 10.9 behind the edge, because the iron is 6.6 thick there: 6.6 / sin 38 = 10.7
     t = math.tan(math.radians(38)); bed = lambda z: 10.9 + z / t
-    front = [(-137, 0), (-1.0, 0), (-2.8, 9), (-15, 36), (-137, 36)]; back = [(bed(0), 0), (137, 0), (137, 36), (bed(36), 36)]
-    p = [prism('f', front, -29.4, 29.4, 'wood:oak', .0), prism('b', back, -29.4, 29.4, 'wood:oak', .0)]
-    for s in (-1, 1):   # one block of wood: the cheeks meet it without a seam, and only the outer edges are broken
-        bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=(8.8, 274, 36), verts=bm.verts); _place(bm, (s * 33.6, 0, 18), (0, 0, 0))
-        bmesh.ops.bevel(bm, geom=[e for e in bm.edges if all(abs(v.co.x) > 37 for v in e.verts)], offset=1.8, segments=2, profile=.6, affect='EDGES'); p.append(finish('c', bm, 'wood:oak', uv='y'))
-    return join(name, p)
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=(76, 274, 36), verts=bm.verts); _place(bm, (0, 0, 18), (0, 0, 0)); bmesh.ops.bevel(bm, geom=bm.edges[:], offset=1.6, segments=2, profile=.6, affect='EDGES'); body = finish(name, bm, 'wood:oak', uv='y')
+    hole = prism('hole', [(-1.0, -1), (bed(0) + .1, -1), (bed(0), 0), (bed(37), 37), (-15.4, 37), (-2.8, 9), (-1.0, 0)], -29.2, 29.2, 'wood:oak')
+    m = body.modifiers.new('cut', 'BOOLEAN'); m.operation = 'DIFFERENCE'; m.solver = 'EXACT'; m.object = hole
+    with bpy.context.temp_override(active_object=body, object=body): bpy.ops.object.modifier_apply(modifier='cut')
+    bpy.data.objects.remove(hole); uv_wood(body, 'y'); body.data.polygons.foreach_set('use_smooth', [False] * len(body.data.polygons)); [body.data.attributes.remove(q) for q in [body.data.attributes.get('custom_normal')] if q]; return body
 
 
 def cap(name='togi_cap'):
