@@ -1,0 +1,187 @@
+extends RefCounted
+## The first hour of somebody who has read nothing: what is told, when, for how long, and what is never told at all.
+## groups: firsthour_guide firsthour_fit firsthour_untold firsthour_menus
+var T: Node
+
+var log_: Array = []      # [second, what kind of text, the text, how long it stayed, cut short by the next one?]
+var _open := {}           # what is up right now
+var _clock := 0.0; var _most := 0; var _most_at := 0.0; var _most_what := []; var _words_most := 0
+
+## A first start: no save, nobody has met anybody, and the guide has never run.
+func newcomer(pad := false) -> void:
+	T.fresh(); G.cat.restore({}); G.cat.met = false; G.cat.morning(); G.goods.restore({}); G.goods.been = false; G.goods._hint = 80.0; G.uni.restore({}); G.uni.morning(); G.santa.restore({}); G.santa._gone(25.0)
+	for q: String in ["met", "dots"]: G.cfg.erase(q)
+	G.friends._hint = false; G.ui.list_open = true; G.main.done = {}; G.main.finale = false; G.main.stats = {"fights": 0, "wins": 0, "hits": 0}
+	G.main._posts(); var p := G.player; p.mode = "free"; p.position = G.world.at(3.6, 4.4); p.yaw = 0.7; p.cam_yaw = 0.7; p.cam_pitch = -0.16; p.vel = Vector3.ZERO; p.ammo = 3; p.warm = 0.0; p.mug = 0.0; p._focus = Vector3.ZERO; G.dog.position = G.world.at(4.8, 3.0); G.dog.mode = "follow"
+	G.main.to_title(); G.main.using_pad = pad; G.ui._toast = 0.0; G.ui._ban = -1.0; for k: Node3D in G.ui.bubbles: G.ui.bubbles[k].t = 0.0
+	G.main.drive = true; await T.frames(3)
+	log_ = []; _open = {}; _clock = 0.0; _most = 0; _words_most = 0
+func gone() -> void:
+	for a: String in G.main.acts: Input.action_release(a)
+	G.main.drive = false; G.main.using_pad = false; G.cfg.met = true; G.cfg.dots = true; G.fight.leave(); G.ui.list_open = true
+
+static func words(t: String) -> int: return t.replace("\n", " ").split(" ", false).size()
+## Everything somebody could read this moment, apart from the list and the little line at the bottom.
+func reading() -> Dictionary:
+	var u := G.ui; var o := {}
+	if u._toast > 0.0: o["toast|" + u.toast_l.text] = 1
+	if u.ban.visible and u._ban > 0.0: o["banner|" + u.ban_a.text + ": " + u.ban_b.text] = 1
+	if u.prompt.visible: o["prompt|" + u.prompt_k.text + " " + u.prompt_l.text + ((" / " + u.prompt_k2.text + " " + u.prompt_l2.text) if u.prompt_l2.text != "" else "")] = 1
+	for k: Node3D in u.bubbles: if u.bubbles[k].t > 0.0 and u.bubbles[k].p.visible: o["says|" + str(k.kname) + ": " + u.bubbles[k].s] = 1
+	return o
+func note(dt: float) -> void:
+	_clock += dt; var now := reading()
+	for q: String in now: if not _open.has(q): _open[q] = _clock
+	for q: String in _open.keys(): if not now.has(q):
+		var a := q.split("|", true, 1); var cut: bool = a[0] == "toast" and now.keys().any(func(x: String) -> bool: return x.begins_with("toast|")); log_.append([_open[q], a[0], a[1], _clock - _open[q], cut]); _open.erase(q)
+	var n := 0; for q: String in now: n += words(q.split("|", true, 1)[1])
+	if n > _words_most: _words_most = n
+	if now.size() > _most: _most = now.size(); _most_at = _clock; _most_what = now.keys()
+func sim(sec: float) -> void: await T.sim(sec, note.bind(1.0 / 60.0))
+func close_log() -> void:
+	for q: String in _open: var a := q.split("|", true, 1); log_.append([_open[q], a[0], a[1], _clock - _open[q], false])
+	_open = {}; log_.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+func tell(kinds := ["toast", "banner"]) -> void:
+	for q: Array in log_: if q[1] in kinds: print("    %5.1f s  %-6s %4.1f s for %2d words%s  %s" % [q[0], q[1], q[3], words(q[2]), "  CUT" if q[4] else "", (q[2] as String).replace("\n", " / ")])
+func said(what: String) -> float:
+	for q: Array in log_: if what in q[2]: return q[3]
+	return 0.0
+const GUIDE := ["Look around with", "to wind up a snowball", "to pack more snow", "to start rolling"]
+func guide_seen() -> Array: return GUIDE.map(func(q: String) -> float: return snappedf(said(q), 0.1))
+
+func t_firsthour_guide() -> void: # does everybody get the first lesson, whatever they do first?
+	await newcomer(); G.main.start_play(); await sim(34.0); close_log(); tell(); var plain := guide_seen(); T.ok(plain.min() > 5.0, "somebody who just stands there reads all four lines %s" % [plain])
+	# 1. straight into a fight from the title
+	await newcomer(); G.main.start_fight(); await sim(6.0); G.fight.leave(); await sim(40.0); close_log(); var a := guide_seen(); T.ok(a.min() > 3.0, "whoever starts with 'Snowball fight' on the title is told how to walk, throw, pack and roll at some point %s" % [a])
+	# ... or by ringing the bell after ten seconds
+	await newcomer(); G.main.start_play(); await sim(10.0); G.main.ring_bell(); G.main.ask_fight(); await T.frames(60); G.main.start_fight(); await sim(6.0); G.fight.leave(); await sim(40.0); close_log(); a = guide_seen(); T.ok(a.min() > 3.0, "nor does ringing the bell after ten seconds end the lesson %s" % [a])
+	# 2. a look at the pause menu
+	await newcomer(); G.main.start_play(); await sim(4.0); G.main.pause(); await T.frames(60 * 25); G.main.resume(); await sim(30.0); close_log(); a = guide_seen(); T.ok(a.min() > 3.0, "nor does a pause of 25 seconds eat any of it %s" % [a])
+	# 3. closed after five seconds, opened again
+	await newcomer(); G.main.start_play(); await sim(5.0); var kept: bool = G.cfg.has("met"); G.main.to_title(); G.main._guide = 0; await T.frames(3); G.main.start_play(); await sim(34.0); close_log(); a = guide_seen(); T.ok(a.min() > 3.0, "nor does closing the game after five seconds (it is marked as done after %s) %s" % ["0 s" if kept else "-", a])
+	# 4. somebody who does things, instead of reading: is a line about something already done?
+	await newcomer(); G.main.start_play(); await sim(3.0); Input.action_press("throw"); await sim(0.9); Input.action_release("throw"); await sim(0.6); Input.action_press("throw"); await sim(0.9); Input.action_release("throw"); await sim(8.0); close_log(); T.ok(said("to wind up a snowball") == 0.0, "nobody explains throwing to somebody who has just thrown twice (%.1f s)" % said("to wind up a snowball"))
+	# 5. and does the lesson notice when it did not work?
+	await newcomer(); G.main.start_play(); await sim(120.0); close_log(); var n := log_.filter(func(q: Array) -> bool: return "wind up a snowball" in q[2]).size(); T.ok(n > 1 or G.main._guide > 0, "somebody who has not thrown, packed or rolled in two minutes is offered it again (told %d time)" % n)
+	gone()
+
+# ---------------------------------------------------------------- somebody who is curious
+## Walks to whatever is near and has not been looked at yet, reads prompts for a second and then presses the button they name.
+## Not a person: it finds its way perfectly and is never puzzled. What it shows is what the game puts on the screen, and when.
+func _sights() -> Array:
+	var w := G.world; var o := [["fire", Vector3(2.9, 0, 0.3)], ["cocoa hut", w.at(World.COCOA.x + 1.6, World.COCOA.y + 1.4)], ["pond", w.at(-28, 2)], ["bell", w.bell.position + Vector3(-1.2, 0, 0.4)], ["own door", G.days.door()], ["yellow sign", w.at(5.4, 14.4)], ["lane gate", w.at(20.5, 36.0)], ["big pine", w.at(World.BIG_PINE.x - 2.5, World.BIG_PINE.y + 2.0)], ["hill foot", w.at(3, -22)], ["red sign", w.at(7.0, -13.8)], ["sled", w.at(World.HILL_TOP.x + 0.9, World.HILL_TOP.y + 0.2)]]
+	for n: Npc in G.main.npcs: o.append([n.kname, n.position])
+	o.append(["Biscuit", G.dog.position]); return o
+func wander(secs: float, seed_: int) -> Dictionary:
+	seed(seed_); var p := G.player; var been := {}; var goal := ""; var stay := 0.0; var seen := {}; var ask := ""; var react := 0.0; var out := {"first tick": -1.0, "pressed": [], "sights": []}; var t := 0.0; var down := 0.0
+	while t < secs:
+		var dt := 0.1; await sim(dt); t += dt
+		if G.main.state == "pause": await T.frames(20); out.pressed.append([snappedf(_clock, 0.1), "page: " + G.ui._menu_name]); G.main.resume(); continue
+		if G.main.state != "play": continue
+		if out["first tick"] < 0.0 and Main.TASKS.any(func(q: Array) -> bool: return G.main.is_done(q[0])): out["first tick"] = snappedf(_clock, 0.1)
+		if down > 0.0: down -= dt; if down <= 0.0: for a: String in ["interact", "jump", "throw", "pack", "roll"]: Input.action_release(a)
+		var pr := G.ui.prompt_l.text if G.ui.prompt.visible else ""
+		if pr != ask: ask = pr; react = 1.0
+		react -= dt
+		if ask != "" and react <= 0.0 and int(seen.get(ask, 0)) < 2 and down <= 0.0:
+			seen[ask] = int(seen.get(ask, 0)) + 1; var stand := ask == "Stand up"; Input.action_press("jump" if stand else "interact"); down = 0.2; react = 2.0; out.pressed.append([snappedf(_clock, 0.1), ask]); if ask == "Sit by the fire": stay = 9.0
+			continue
+		if p.mode != "free":
+			Input.action_release("up"); stay -= dt
+			if stay <= 0.0 and p.mode == "sit": p.stand_up()
+			if p.mode == "sled": Input.action_press("up")
+			continue
+		if stay > 0.0: stay -= dt; Input.action_release("up"); continue
+		if goal == "":
+			var best := 1e9; for q: Array in _sights(): if not been.has(q[0]): var d := G.flat(q[1] - p.position).length() + randf() * 14.0; if d < best: best = d; goal = q[0]
+			if goal == "": been = {}; continue
+		for q: Array in _sights(): if q[0] == goal:
+			var d := G.flat(q[1] - p.position)
+			if d.length() < 1.5:
+				been[goal] = true; out.sights.append([snappedf(_clock, 0.1), goal]); goal = ""; stay = randf_range(1.5, 4.0); Input.action_release("up")
+				if randf() < 0.5: Input.action_press("throw"); down = 0.8
+			else:
+				p.cam_yaw = lerp_angle(p.cam_yaw, G.yaw_of(d), 0.35); Input.action_press("up"); been[goal + "?"] = int(been.get(goal + "?", 0)) + 1
+				if been[goal + "?"] > 300: been[goal] = true; goal = ""
+			break
+	for a: String in ["up", "interact", "jump", "throw"]: Input.action_release(a)
+	return out
+func _story(name_: String, secs: float, seed_: int, idle := false) -> void:
+	await newcomer(); G.main.start_play(); var o := {}
+	if idle: await sim(secs)
+	else: o = await wander(secs, seed_)
+	close_log(); print("  == %s, %d s: at most %d texts at once (%.0f s: %s), at most %d words" % [name_, secs, _most, _most_at, _most_what, _words_most]); tell()
+	if not idle: print("    first line ticked %s s; pressed %s; went to %s; list %s" % [o["first tick"], o.pressed, o.sights, Main.TASKS.map(func(q: Array) -> String: return "%s %d/%d" % [q[0], G.main.count(q[0]), q[2]])])
+	var toasts := log_.filter(func(q: Array) -> bool: return q[1] in ["toast", "banner"]); var fast := toasts.filter(func(q: Array) -> bool: return q[3] < 1.0 + words(q[2]) / 3.0 and q[3] > 0.3); var cut := toasts.filter(func(q: Array) -> bool: return q[4])
+	print("    SUM %s: %d messages, %d speech bubbles, %d prompts in %d s; %d messages gone before 1 s + 3 words a second; %d cut short by the next" % [name_, toasts.size(), log_.filter(func(q: Array) -> bool: return q[1] == "says").size(), log_.filter(func(q: Array) -> bool: return q[1] == "prompt").size(), secs, fast.size(), cut.size()])
+func t_firsthour_idle() -> void: await _story("idle", 420.0, 1, true); gone()
+func t_firsthour_walk1() -> void: await _story("curious 1", 420.0, 1); gone()
+func t_firsthour_walk2() -> void: await _story("curious 2", 420.0, 2); gone()
+func t_firsthour_walk3() -> void: await _story("curious 3", 420.0, 3); gone()
+func t_firsthour_walk4() -> void: await _story("curious 4", 420.0, 4); gone()
+
+# ---------------------------------------------------------------- menus
+## Every page with as much in it as it can ever hold.
+func _full() -> void:
+	T.fresh(); G.cat.met = true; G.cat.trust = 2; G.cat.title = "Snowdrop"; G.uni.met = true; G.uni.title = "Marshmallow"; for q: Array in Goods.LIST: if Goods.keeps(q): G.goods.own[q[0]] = true
+	G.days.n = 12; G.days.today = ["family", "fort", "view", "hello", "mugs"]; for q: String in G.days.today: G.days.got[q] = 99
+	G.days.log = {"heard": ["Told Juniper who built the snowman.", "Lay in the snow with Otis. The mittens were never lost.", "Pip asked a lot of questions about Big Hill."], "did": {"lap": 1}, "bought": "Collar with a tiny bell", "santa": "behind a lamp post. It did not hide much", "rode": 900.0}
+	for n: String in Friends.STORY: G.friends.st[n].i = 2; G.friends.st[n].s = "want" if Friends.STORY[n][1].has("want") else "open"
+func pages() -> Array:
+	var u := G.ui; var o := [["title", u.show_title], ["pause", u.show_pause.bind("Lost touch with your controller. Switch it back on,\nor carry on with the keyboard and mouse.")], ["fight", u.show_fight.bind(u.show_title)], ["controls", u.show_controls.bind(u.show_pause)], ["settings", u.show_settings.bind(u.show_pause)], ["wardrobe", u.show_wardrobe], ["bed", u.show_bed.bind(u.show_pause)], ["diary", u.show_diary.bind(u.show_pause)], ["friends", u.show_friends.bind(u.show_pause)], ["cat names", u.show_names.bind(u.show_pause)], ["unicorn names", u.show_names.bind(u.show_pause, true)], ["words", u.show_words.bind(u.show_pause)], ["together", u.show_together.bind(u.show_pause)], ["things", Shelf.things.bind(u.show_pause)]]
+	for i in Goods.BOOKS.size(): o.append(["book %d" % i, Shelf.read.bind(i, u.show_pause)])
+	for s: String in Goods.SHOP: o.append(["shop " + s, Shelf.open.bind(s)])
+	return o
+func t_firsthour_fit() -> void: # nothing off the screen at 1280 x 720, which is the tightest shape: every other window only adds room (stretch aspect is "expand")
+	await _full(); G.main.pause(); Shelf.who = G.players[0]; var s := Vector2(1280, 720); var bad := []; var tall := []      # not the size of the window here: without a screen that is a square
+	for q: Array in pages():
+		(q[1] as Callable).call(); await T.frames(4); var r := Rect2(); var first := true
+		for c: Control in G.ui.menu.find_children("*", "Control", true, false):
+			if not c.is_visible_in_tree() or c.is_queued_for_deletion() or not (c is Label or c is Button or c is PanelContainer or c is HSlider): continue
+			var x := c.get_global_rect(); r = x if first else r.merge(x); first = false
+		tall.append("%s %d x %d (%d..%d)" % [q[0], r.size.x, r.size.y, r.position.y, r.end.y])
+		if r.size.x > s.x or r.size.y > s.y: bad.append("%s is %d high" % [q[0], r.size.y])
+	T.ok(bad.is_empty(), "all %d pages fit, as full as they get %s" % [pages().size(), bad]); G.main.resume()
+	# messages are one line, however long: do they fit a narrow window (1280 wide is the narrowest there is, in these units)?
+	var wide := 0.0; var which := ""; for t: String in ["There are lights behind the pines. Follow the lamps past the yellow sign.", "It's getting late. Your bed is in the cabin with the mailbox, whenever you like.", "It looked at you and blinked, very slowly. From a cat, that is a kind word.", "A cat in four white mittens! Don't run at it. Stand still, and let it decide."]:
+		G.ui.toast(t, 2.0); await T.frames(3); if G.ui.toast_p.size.x > wide: wide = G.ui.toast_p.size.x; which = t
+	T.ok(wide < s.x - 40.0, "the widest message is %d of %d (%s)" % [wide, s.x, which])
+
+func t_firsthour_menus() -> void: # steps, a way back, a light on something, and the two things that are missing
+	T.fresh(); var u := G.ui; G.main.to_title(); await T.frames(4); var names := func() -> Array: return u.menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return not b.is_queued_for_deletion()).map(func(b: Button) -> String: return b.text)
+	print("    title: ", names.call()); T.ok("Controls" in names.call(), "the controls can be looked up on the title screen")
+	u.show_settings(u.show_title); await T.frames(4); print("    settings: ", names.call()); T.ok(names.call().any(func(q: String) -> bool: return "over" in q.to_lower() or "new" in q.to_lower()), "somewhere there is a way to start over"); G.main.start_play(); G.main.pause(); await T.frames(4); print("    pause: ", names.call()); G.main.resume()
+	# every page lights something up for a controller, and B leads out of it
+	await _full(); G.main.pause(); G.main.using_pad = true; Shelf.who = G.players[0]; var dark := []; var stuck := []
+	for q: Array in pages():
+		if q[0] in ["title", "pause", "together"]: continue
+		(q[1] as Callable).call(); await T.frames(5); if T.get_viewport().gui_get_focus_owner() == null: dark.append(q[0])
+		var was: String = u._menu_name; u.back(); await T.frames(4); if u._menu_name == was: stuck.append(q[0])
+		if G.main.state == "play": G.main.pause()
+	T.ok(dark.is_empty() and stuck.is_empty(), "every page has a lit button and a way back %s %s" % [dark, stuck]); G.main.using_pad = false; G.main.resume()
+
+func t_firsthour_untold() -> void: # which buttons does the game itself ever name, outside the page called Controls?
+	var all := ""; for f in DirAccess.get_files_at("res://scripts"): if f.ends_with(".gd"): all += FileAccess.get_file_as_string("res://scripts/" + f) + "\n"
+	var named := {}; for a: String in ["interact", "roll", "jump", "throw", "pack", "run", "wall", "angel", "crouch", "photo"]:
+		var r := RegEx.create_from_string("key\\(\"%s\"\\)|\\[\"%s\", \"" % [a, a]); named[a] = r.search_all(all).size()
+	print("    how often a prompt or message names the button: ", named)
+	# the list asks for an angel. Is the button ever on the screen of somebody who stands in open snow for a while?
+	await newcomer(); G.main._guide = 0; G.cfg.met = true; G.main.start_play(); T.at(8, 42, 0); await sim(60.0); close_log(); var texts: String = T._hud() + str(log_); T.ok("D-pad down" in texts or " X " in texts, "somebody who wants to make the angel on the list is shown the button")
+	# hidden by accident
+	G.main.photo = true; await T.frames(4); var left := ""; for l in G.ui.root.find_children("*", "Label", true, false): if (l as Label).is_visible_in_tree() and (l as Label).modulate.a > 0.0: left += (l as Label).text
+	T.ok(left.strip_edges() != "", "with everything hidden for a photo, something says how to get it back ('%s')" % left); G.main.photo = false
+	# a cocoa by the fire without a mug: what does somebody hear who sat down and waits?
+	await newcomer(); G.main._guide = 0; G.main.start_play(); var s := G.world.seats[4]; T.at(s.x * 1.2, s.z * 1.2, 0); G.player.sit_at(s, -s); await sim(40.0); close_log(); T.ok(log_.any(func(q: Array) -> bool: return "mug" in q[2].to_lower() and "says" != q[1]) or G.main.count("cocoa") > 0, "somebody who sits down for the cocoa on the list, without a mug, is told where the mugs are"); tell(["toast", "prompt"])
+	gone()
+
+# ---------------------------------------------------------------- pictures
+func _keep(n: String) -> void: T._cap(false); await T.frames(3); await T.snap("fh_" + n); T._cap(true)
+func _minute(pad: bool, tag: String) -> void:
+	await newcomer(pad); await T.wait(1.5); await _keep(tag + "0_title"); G.main.start_play(); await T.wait(4.5); await _keep(tag + "1_5s"); await T.wait(6.0); await _keep(tag + "2_11s"); G.main.photo = true; await T.wait(0.4); await _keep(tag + "3_photo"); G.main.photo = false
+func s_firsthour_keys() -> void: await _minute(false, "k"); T.play()
+func s_firsthour_pad() -> void: await _minute(true, "p"); T.play()
+func _pages(tag: String) -> void:
+	await _full(); G.main.pause(); Shelf.who = G.players[0]; G.main.using_pad = true
+	for q: Array in pages(): if q[0] in ["title", "controls", "settings", "friends", "shop bakery"]: (q[1] as Callable).call(); await T.frames(8); await _keep(tag + "_" + (q[0] as String).replace(" ", "_"))
+	G.main.using_pad = false
+func s_firsthour_menus() -> void: var s: Vector2i = T.get_window().size; await _pages("%dx%d" % [s.x, s.y])
