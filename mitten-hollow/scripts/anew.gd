@@ -29,8 +29,8 @@ static func wipe() -> void:
 	m.done = {}; m.stats = {"fights": 0, "wins": 0, "hits": 0}; m.finale = false; m._guide = 0; for n in m.mitts: n.visible = true
 	G.balls.clear(); for q: Builds.Pile in G.builds.piles.duplicate(): w.dyn.erase(q.col); G.builds.piles.erase(q); q.queue_free()
 	G.builds.night(); G.trails.fresh(); w.night_over()
-	d.n = 1; d.sow = randi() | 1; d.today = []; d.got = {}; d.good = false; d.log = {}; d.book = []; d.left = {}; d.gifts = []; d.gift = ""; d.gift_at = Vector2.INF; d.found = false; d.finds = []; d.told = false; w.air = d.sky(); w.set_time(Days.MORNING if G.cfg.time == 0 else [0.0, 0.19, 0.37, 0.64][G.cfg.time])
-	G.friends.reset(); G.friends._hint = false; G.friends._bag = {}; Said.lines.clear()
+	d.n = 1; d.sow = randi() | 1; d.today = []; d.got = {}; d.good = false; d.log = {}; d.book = []; d.left = {}; d.gifts = []; d.gift = ""; d.gift_at = Vector2.INF; d.found = false; d.finds = []; d.told = false; d.turned = 0; w.air = d.sky(); w.set_time(Days.MORNING if G.cfg.time == 0 else [0.0, 0.19, 0.37, 0.64][G.cfg.time])
+	G.friends.reset(); G.friends._hint = false; Said.lines.clear()
 	var g := G.goods; g.cones = Goods.START; g.own = {}; g.use = {}; g.been = false; g.posies = 0; for k: Dictionary in g.kits: for what: String in k: k[what] = ""
 	for p in G.players: g.pockets(p)
 	G.cat.restore({}); G.uni.restore({}); G.santa.restore({})

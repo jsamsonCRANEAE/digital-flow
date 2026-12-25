@@ -27,7 +27,8 @@ func post(t: String, secs: float, now := false, big := "") -> void:
 	var it := {"t": t, "big": big, "need": least, "stay": maxf(secs, least), "was": 0.0, "war": war, "wait": 0.0}
 	if _same(up, it): _clock(maxf(_left(), it.stay)); up.stay = up.was + _left(); return
 	for q: Dictionary in row: if _same(q, it): return
-	if up.is_empty() and (row.is_empty() or now): _show(it)
+	if up.is_empty() and (row.is_empty() or now or war): _show(it)
+	elif up.is_empty(): row.append(it)      # the breath between two of them
 	elif war and up.war and up.was < BEFORE: row.push_front(it)
 	elif now or war or big != "" and up.big == "": _aside(); _show(it)
 	else: row.append(it)

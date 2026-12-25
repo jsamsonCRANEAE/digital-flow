@@ -286,7 +286,7 @@ func _process(dt: float) -> void:
 	var solo := not G.split.on; dot.queue_redraw(); ammo.queue_redraw(); ammo.visible = solo and G.player.mode == "free"; dot.visible = ammo.visible; if not solo: prompt.visible = false
 	_wave += dt; place_signs(signs, hud, playing and solo and G.fight.state == "off" and G.main._guide != 1, G.cam, Vector2.ONE, bubbles.values().map(func(q: Dictionary) -> Control: return q.p))
 	hint.visible = solo and G.cfg.get("hints", true); _pin_list(solo); if G.goods: _purse(dt)
-	if G.fight.state != "off": var s := ceili(G.fight.time); s_t.text = ("%d left" % G.fight.waves.left if G.fight.waves else "") if G.fight.kind == "waves" else ("Next!" if G.fight.last else "%d:%02d" % [s / 60, s % 60])
+	if G.fight.state != "off": var s := ceili(G.fight.time); s_t.text = ("%d left" % G.fight.waves.left if G.fight.waves and G.fight.waves.left > 0 else "") if G.fight.kind == "waves" else ("Next!" if G.fight.last else "%d:%02d" % [s / 60, s % 60])
 	for k: Node3D in bubbles.keys():
 		var b: Dictionary = bubbles[k]; b.t -= dt; var p: PanelContainer = b.p
 		if b.t <= 0.0: p.queue_free(); bubbles.erase(k); continue
@@ -383,7 +383,7 @@ func show_fight(back: Callable) -> void:
 ## One page of the diary, as a column of labels.
 func _page(v: Control, p: Dictionary) -> void:
 	var h := HBoxContainer.new(); v.add_child(h); var a := label("Day %d" % p.n, 34, ROSE, 700); a.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(a)
-	var b := label((Days.SKY[p.sky].name if Days.SKY.has(p.sky) else "") + ("   ·   a good day" if p.good else ""), 18, PINE if p.good else MUTE.darkened(0.1), 500); b.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(b)
+	var b := label(Days.sky_name(p.sky) + ("   ·   a good day" if p.good else ""), 18, PINE if p.good else MUTE.darkened(0.1), 500); b.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(b)
 	for s: String in p.lines: var l := label(s, 20, INK, 500); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 520; v.add_child(l)
 	if not p.did.is_empty():
 		var g := GridContainer.new(); g.columns = 2 if p.did.size() > 5 else 1; g.add_theme_constant_override("h_separation", 26); g.add_theme_constant_override("v_separation", 1); v.add_child(g)

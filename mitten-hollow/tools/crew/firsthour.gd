@@ -235,6 +235,9 @@ func t_firsthour_news() -> void: # what is said can be read, in turn, whatever h
 	log_ = []; _open = {}; G.ui.toast(A, 5.5); await sim(1.0); var left := G.ui._toast; G.main.pause(); await T.frames(600); G.main.resume(); T.ok(absf(G.ui._toast - left) < 0.1, "ten seconds in the pause menu cost it nothing (%.1f, %.1f)" % [left, G.ui._toast]); G.main.photo = true; await T.sim(8.0); G.main.photo = false; T.ok(absf(G.ui._toast - left) < 0.1, "nor does a photo"); await sim(12.0)
 	# a big one goes first, and only one of them is up
 	log_ = []; _open = {}; _most = 0; G.ui.toast(B, 6.0); await sim(1.0); G.ui.banner("Lantern Lane", "Twelve little shops, and somebody at the far end.", 6.0); await sim(1.0); T.ok(G.ui._ban > 0.0 and G.ui._toast <= 0.0, "a banner goes first"); await sim(18.0); close_log(); T.ok(shown(B) >= News.need(B) - 0.1 and shown("Twelve little") > 5.5, "and both were there long enough"); T.ok(G.ui.quiet(), "then it is quiet")
+	# spoken into the breath between two messages, also when a fight has just begun
+	G.ui.toast(A, 5.5); G.ui.toast(B, 6.0); G.ui.toast("A warm mug, just for you.", 3.0); while not G.ui.news(G.player, G.ui).up.is_empty(): await sim(1.0 / 60.0)
+	G.ui.toast("Somebody built you a snowman in the night!", 3.0); T.ok(G.ui.news(G.player, G.ui).row.size() == 3, "a message in between waits like the others"); G.fight.begin(); await sim(0.05); G.ui.toast("Something is coming down in the middle!", 2.6); T.ok(G.ui.toast_l.text == "Something is coming down in the middle!", "but in a fight it is said at once"); G.fight.leave(); G.ui.hush()
 	# one that says the same for as long as it is true
 	for i in 120: G.ui.toast("The fight is back the other way!", 0.5); await sim(1.0 / 60.0)
 	await sim(1.0); T.ok(G.ui._toast <= 0.0, "a warning ends with its reason"); G.ui.hush()

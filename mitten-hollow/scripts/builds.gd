@@ -118,7 +118,7 @@ func set_down(k: Player) -> void:
 		q.radii.append(r); q.parts.append(n); q.col.h = q.position.y + q.top()
 		var tw := create_tween(); var from := n.position
 		tw.tween_method(func(t: float) -> void: n.position = from.lerp(Vector3(0, y, 0), t) + Vector3.UP * sin(t * PI) * 0.6, 0.0, 1.0, 0.45).set_trans(Tween.TRANS_SINE)
-		tw.tween_callback(func() -> void: q.wob = 0.8; G.sfx.play("hit2", q.position, -2.0, 0.75); G.fx.burst(q.to_global(Vector3(0, y - r, 0)), Vector3.UP, 0.8); if q.radii.size() == 3: _finish(q, G.yaw_of(k.position - q.position), randi()))
+		tw.tween_callback(func() -> void: q.wob = 0.8; G.sfx.play("hit2", q.position, -2.0, 0.75); G.fx.burst(q.to_global(Vector3(0, y - r, 0)), Vector3.UP, 0.8); if q.radii.size() == 3: var turn := G.yaw_of((k.position if is_instance_valid(k) else G.player.position) - q.position); G.turn(k if is_instance_valid(k) else G.player, _finish.bind(q, turn, randi())))
 
 func _finish(q: Pile, yaw: float, style: int, quiet := false) -> void:
 	q.done = true; q.rotation.y = yaw; q.col.h = q.position.y + q.top()

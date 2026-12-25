@@ -97,7 +97,7 @@ func dress_player(soon := true) -> void:
 	dress(G.players[0], soon)
 func dress(p: Player, soon := true) -> void:
 	var o := p.outfit; var c: Color = G.COATS[o[0]]; var s: Color = G.SCARVES[o[1]]; var f: Array = G.FACES[o[3]]
-	p.dress({"coat": c, "scarf": s, "skin": f[0], "hair": Color(f[1]), "hair_style": f[2], "hat": o[2], "hat_col": s.darkened(0.05) if s.s > 0.25 else c.darkened(0.12), "mitt": s.darkened(0.06), "pants": Color("45507a"), "boots": Color("6b4a3a"), "pitch": 1.05}, soon)
+	p.dress({"coat": c, "scarf": s, "skin": f[0], "hair": Color(f[1]), "hair_style": f[2], "hat": o[2], "hat_col": s.darkened(0.05) if s.s > 0.25 else c.darkened(0.12), "mitt": s.darkened(0.06), "blue": Turning.BLUE if G.friends and p.peg in G.friends.eve.blue else s.darkened(0.06), "pants": Color("45507a"), "boots": Color("6b4a3a"), "pitch": 1.05}, soon)
 
 ## Everybody gets a sled, side by side at the top of Big Hill.
 func add_sled(i: int) -> void:
@@ -147,7 +147,7 @@ func _finale() -> void:
 	var tw := create_tween(); tw.tween_property(G.world, "finale", 1.0, 8.0)
 
 func on_hit(a: Kid, b: Kid, ball: Balls.Ball = null) -> void:
-	if a is Player: G.pad.buzz(0.5, 0.25, 0.12, a); stats.hits += 1; G.days.about("by", b.kname); if G.days.log.get("by", {}).get(b.kname, 0) == 1: task("bonk")
+	if a is Player: G.pad.buzz(0.5, 0.25, 0.12, a); stats.hits += 1; G.days.about("by", b.kname, 1.0, a); if G.days.log.get("by", {}).get(b.kname, 0) == 1: task("bonk")
 	if a is Player and b is Npc: b.prey = a      # they know very well who that was
 	if a is Player: if G.fight.state == "off" or not a.in_fight: G.ui.hitmark(a)
 	if G.fight.state == "off": # a bonk is everybody's joke
@@ -292,15 +292,18 @@ func options() -> Array:
 		var big: float = p.roll.r if not p.roll.is_empty() else 0.0
 		var q := G.builds.pile_near(p.roll.node.position) if big >= 0.24 else null
 		return ["roll", "Stack it on top" if q else ("Set it down" if big >= 0.24 else "Keep rolling..."), Callable()]
-	if p.in_fight and G.fight.ready(): return ["interact", "Again!", G.fight.again, "roll", "Something else", func() -> void: G.fight.leave(); ask_fight()]
+	if p.in_fight and G.fight.ready(): return ["interact", G.fight.more(), G.fight.again, "roll", "Something else", func() -> void: G.fight.leave(); ask_fight()]
 	if p.in_fight: return Nearby.fight(p)
 	if p.mode != "free": return []
 	if G.dog.position.distance_to(pos) < 1.7 and G.dog.pet <= 0.0 and G.dog.mode == "follow" and Lesson.at(p) == "pet": return ["interact", "Pet Biscuit", func() -> void: G.dog.do_pet(); p.pack_t = -1.0]
+	var ev: Array = fr.eve.offer(p); if ev.is_empty(): ev = G.days.turning.offer(p)
+	if not ev.is_empty(): return ev
 	for s in sleds: if s.rider == null and s.position.distance_to(pos) < 1.8 and not sleds.any(func(o: Sled) -> bool: return o.rider == null and o.position.distance_to(pos) < s.position.distance_to(pos)): return ["interact", "Climb on the sled", s.mount.bind(p)]
 	if Lane.inside(pos): for s: Array in Lane.SHOPS: if G.flat(pos - Lane.front(s)).length() < 1.35: return ["interact", "Look around %s" % Goods.SHOP[s[0]][0], _shop.bind(s[0])]
 	if fr.close_by(true): return _talk(fr.close_by(true))
 	var hut := Vector3(World.COCOA.x, 0, World.COCOA.y) + Basis(Vector3.UP, 0.93) * Vector3(0, 0, 1.7)
 	if G.flat(pos - hut).length() < 1.7 and p.mug <= 0.0: return ["interact", "Take a mug of cocoa", func() -> void: p.mug = 90.0; p.warm = 90.0; G.sfx.ui("pickup", -8.0, 0.8); G.ui.toast(Nearby.mug(), 3.5)]
+	if G.fight.busy() and G.flat(pos - G.world.bell.position).length() < 1.9: return ["interact", "Ring the bell for them", func() -> void: ring_bell(); G.fight.cheer_on(p)]      # their match goes on
 	if G.flat(pos - G.world.bell.position).length() < 1.9: return ["interact", "Ring the bell for a snowball fight", func() -> void: ring_bell(); ask_fight()]
 	if G.flat(pos - G.days.door()).length() < 1.7: return ["interact", "Go to bed", func() -> void: G.party.pages.open(p); state = "pause"; get_tree().paused = true; _pointer(); G.ui.show_bed(resume)]
 	for i in G.world.seats.size():
@@ -313,7 +316,7 @@ func options() -> Array:
 	if G.dog.position.distance_to(pos) < 1.35 and G.dog.pet <= 0.0 and G.dog.mode == "follow": return ["interact", "Pet Biscuit", func() -> void: G.dog.do_pet(); p.pack_t = -1.0] + Nearby.still(p)
 	return Nearby.still(p)
 
-func _shop(id: String) -> void: G.party.pages.open(G.player); Shelf.who = G.player; G.days.log["lane"] = true; state = "pause"; get_tree().paused = true; _pointer(); G.sfx.ui("bell", -14.0, 1.5); Shelf.open(id)
+func _shop(id: String) -> void: G.party.pages.open(G.player); Shelf.who = G.player; G.days.fact("lane", true); state = "pause"; get_tree().paused = true; _pointer(); G.sfx.ui("bell", -14.0, 1.5); Shelf.open(id)
 
 func _talk(n: Npc) -> Array:
 	G.friends.near[n] = true; if G.goods.posies > 0 and not G.goods.given.has(n.kname): return ["interact", "Give %s a flower" % n.kname, func() -> void: n.hail(); G.player.swing_to(n); n.say(G.goods.give_posy(n), 4.0)]
