@@ -5,7 +5,9 @@ extends Node3D
 var rider: Player; var guest: Npc; var vel := 0.0; var yaw := PI; var home := Vector3.ZERO; var idle := 0.0; var top_y := 0.0; var slow := 0.0; var _tilt := Basis(); var vy := 0.0; var air := false
 
 var _which := 0; var _body: MeshInstance3D; var _paint := "?"
-func setup(p: Vector3, which := 0) -> void: home = p; position = p; rotation.y = yaw; _which = which; paint("")
+func setup(p: Vector3, which := 0) -> void:
+	home = p; position = p; rotation.y = yaw; _which = which; if which: MK.soon(paint.bind(""))
+	else: paint("")
 ## The runners in another colour, from the shop with the sleds.
 func paint(how: String) -> void:
 	if how == _paint: return

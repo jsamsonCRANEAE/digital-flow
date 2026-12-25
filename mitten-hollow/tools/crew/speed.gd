@@ -1,6 +1,6 @@
 extends RefCounted
 ## Speed: where the time goes, and what the frame-rate keeper does on cards nobody here owns.
-## groups: speed_pace
+## groups: speed_pace,speed_stalls
 var T: Node
 
 # ---------------------------------------------------------------- who costs what on the processor
@@ -104,29 +104,36 @@ func t_speed_wave12x4() -> void: await _wave(4, 12); T.tidy()
 func _ms(f: Callable, times := 5) -> Array:
 	var a := []; for i in times: var t := Time.get_ticks_usec(); f.call(); a.append((Time.get_ticks_usec() - t) / 1000.0); await T.frames(2)
 	var first: float = a[0]; a.sort(); return [a[a.size() / 2], a[-1], first]
-func t_speed_stalls() -> void: # run a few times: a stall is real if it is there every time
-	T.fresh(); T.at(2, 12, 0.0); await T.sim(1.0); var p := G.player; var m := G.main; var f := G.fight; var out := {}
-	for w in ["giant", "triple", "cocoa"]: out["parachute: " + w] = await _ms(func() -> void: f.launch(w, G.world.at(28, 0)); f.drop.node.queue_free(); f.drop = {})
-	out["sky lanterns, 36"] = await _ms(func() -> void: G.world.release_lanterns(36))
-	out["snow wall"] = await _ms(func() -> void: p.ammo = 6; p.position.x += 3.0; G.builds.place_wall(p))
-	for k: String in Waves.KIND: out["cocoa snowman: " + k] = await _ms(func() -> void: G.builds.figure(0, -300, 0, Waves.KIND[k][0], Waves.KIND[k][3]).queue_free())
+const MOST := 8.0      # milliseconds one thing that happens in the middle of play may take out of a single picture, on the machine that runs the checks
+func t_speed_stalls() -> void:
+	T.fresh(); T.at(2, 12, 0.0); await T.sim(1.5); var p := G.player; var m := G.main; var f := G.fight; var out := {}
+	for w in ["giant", "triple", "cocoa"]: out["parachute: " + w] = await _ms(func() -> void: f.launch(w, G.world.at(28, 0)); f._clear_drop())
+	f.launch("cocoa", G.world.at(28, 0)); var n: Node3D = f.drop.node; await _until(func() -> bool: return n.get_children().all(_whole)); T.ok(n.get_child_count() == 2 and n.get_children().all(_whole), "a parachute and what hangs on it"); f._clear_drop()
 	out["cocoa game set up"] = await _ms(func() -> void: var w := Waves.new(); f.add_child(w); w.setup(); w.queue_free())
-	out["mug"] = await _ms(func() -> void: Waves._cup().queue_free())
-	out["new coat"] = await _ms(func() -> void: m.dress_player())
-	out["Santa's parcel"] = await _ms(func() -> void: G.santa._gift().queue_free())
-	out["breaking a snowball open"] = await _ms(func() -> void: G.fx.burst(p.position, Vector3.UP, 1.3))
-	out["a day's things"] = await _ms(func() -> void: G.days.place(true))
-	out["next morning (dark screen)"] = await _ms(func() -> void: m._morning(), 3)
-	out["decorations on (dark or start)"] = await _ms(func() -> void: G.goods.furnish(), 3)
-	out["somebody joins"] = await _ms(func() -> void: G.party.join(3), 1); await T.frames(4)
-	out["split screen laid out"] = await _ms(func() -> void: G.split.rebuild(), 3); T.tidy(); T.play(); await T.sim(0.2)
-	for s: String in ["pause", "settings", "friends", "controls", "diary", "fight"]: out["page: " + s] = await _ms(func() -> void: G.ui.call("show_" + s, m.resume) if s != "pause" else G.ui.show_pause())
-	out["page: a shop"] = await _ms(func() -> void: Shelf.who = p; Shelf.open("hats")); m.resume(); await T.frames(2)
-	m.save_path = "user://speed_save.cfg"; m.bot = false; out["writing the save"] = await _ms(func() -> void: m._write(), 20); m.bot = true
-	for i in 12: G.builds.restore([[10.0 + i, 34.0, 0.0, 0.5, 0.4, 0.3]])
-	m.bot = false; out["writing the save, 12 snowmen"] = await _ms(func() -> void: m._write(), 20); m.bot = true
+	for k: String in Waves.KIND: await _until(func() -> bool: return G.builds._casts.has("%s %d" % [Waves.KIND[k][0], Waves.KIND[k][3]])); out["cocoa snowman: " + k] = await _ms(func() -> void: G.builds.figure(0, -300, 0, Waves.KIND[k][0], Waves.KIND[k][3]).queue_free())
+	var w2 := Waves.new(); f.add_child(w2); w2.setup(); await _until(func() -> bool: return w2.find_children("*", "MeshInstance3D", true, false).all(_whole)); T.ok(w2._cups.size() == Waves.MUGS and w2.find_children("*", "MeshInstance3D", true, false).size() == Waves.MUGS + 1 and w2.find_children("*", "MeshInstance3D", true, false).all(_whole), "a kettle and five mugs"); w2.queue_free()
+	out["new coat"] = await _ms(func() -> void: G.cfg.coat = (int(G.cfg.coat) + 1) % 8; m.dress_player(), 1); await _until(func() -> bool: return p._job < 0); G.cfg.coat = 0; m.dress_player(false)
+	G.santa.position = G.world.at(4, 20); G.santa.drop = G.world.at(4, 21); out["Santa's parcel"] = await _ms(func() -> void: G.santa._vanish()); await _until(func() -> bool: return G.santa._boxes.all(_whole)); T.ok(G.santa._boxes.size() == 5 and G.santa._boxes.all(_whole), "parcels with something in them"); G.santa.morning()
+	for i in 3:
+		var took := []; for again in 3: # controllers that do not exist: two complaints a child, which would take longer than the child
+			if again > 0: G.party.leave(G.players.back()); await T.frames(3)
+			Engine.print_error_messages = false; took.append((await _ms(func() -> void: G.party.join([3, 5, 7][i]), 1))[0]); Engine.print_error_messages = true; await _until(func() -> bool: return G.players.back()._job < 0)
+		took.sort(); out["child %d joins" % (i + 2)] = [took[1], took[2], took[0]]; var q: Player = G.players.back(); await _until(func() -> bool: return q._job < 0 and _whole(m.sleds.back()._body))
+		T.ok(q.body.find_children("*", "MeshInstance3D", true, false).size() > 10 and q.body.find_children("*", "MeshInstance3D", true, false).all(_whole) and _whole(m.sleds.back()._body), "dressed from top to toe, with a sled")
+	T.tidy(); T.play(); await T.sim(0.2)
 	var ks := out.keys(); ks.sort_custom(func(a: String, b: String) -> bool: return out[a][0] > out[b][0])
 	for k: String in ks: print("    %-34s middle %6.2f  worst %6.2f  first %6.2f ms" % [k, out[k][0], out[k][1], out[k][2]])
+	var small := ks.filter(func(k: String) -> bool: return not "joins" in k); T.ok(small.all(func(k: String) -> bool: return out[k][0] < MOST), "nothing that turns up in the middle of play holds a picture up for %.0f ms (longest: %s, %.1f)" % [MOST, small[0], out[small[0]][0]])
+	T.ok(ks.all(func(k: String) -> bool: return out[k][0] < MOST * 2.0), "and somebody joining, with a view of their own, not for %.0f (longest: %s, %.1f)" % [MOST * 2.0, ks[0], out[ks[0]][0]])
+func _whole(m: Node) -> bool: return not m is MeshInstance3D or m.mesh != null and (m.mesh as Mesh).get_surface_count() > 0
+func _until(f: Callable, secs := 5.0) -> void: var t := Time.get_ticks_msec(); while not f.call() and Time.get_ticks_msec() - t < secs * 1000.0: await T.frames(1)
+func t_speed_join() -> void: # where the time goes when somebody joins
+	T.fresh(); await T.sim(1.0); var us := func(k: String, f: Callable) -> void: var t := Time.get_ticks_usec(); f.call(); print("    %-22s %.2f ms" % [k, (Time.get_ticks_usec() - t) / 1000.0])
+	var p := Player.new(); p.seat = 1; p.peg = 1; p.outfit = [3, 4, 1, 1]; us.call("into the world", func() -> void: G.main.add_child(p)); us.call("clothes", func() -> void: G.main.dress(p)); us.call("a sled", func() -> void: G.main.add_sled(1)); us.call("pockets", func() -> void: G.goods.pockets(p)); p.kit.carry = "balloon"; us.call("pockets, a balloon", func() -> void: G.goods.carry(p)); p.kit.carry = ""; G.goods.lose(p); await T.frames(30); G.main.drop_sled(); p.cam.queue_free(); p.queue_free(); await T.frames(2)
+	for i in 3:
+		Engine.print_error_messages = false; us.call("all of it, %d" % (i + 2), func() -> void: G.party.join([3, 5, 7][i])); Engine.print_error_messages = true; await T.frames(30)      # controllers that do not exist: two complaints a child, which would take longer than the child
+		for k in 2: us.call("  views", G.split.rebuild); us.call("  buttons", G.party.claim); us.call("  names", G.party._name); us.call("  words", G.ui.toast.bind("Somebody is here!", 3.0)); us.call("  list", G.ui.refresh_list); us.call("  land", func() -> void: Vox.new().sample(MK.new().torus(Vector3.ZERO, 0.24, 0.02, Color.WHITE, 24, 5), 0.05).mesh(0.05)); us.call("  pad", G.pad.tick.bind(G.players.back())); await T.frames(10)
+	T.tidy()
 func t_speed_leak() -> void: # ten quiet minutes, then ten matches: does it keep growing?
 	T.fresh(); T.at(3, 6, 0.6); await T.sim(5.0); var see := func(t: String) -> void: print("    %-18s memory %.1f MB, objects %d, nodes %d, resources %d, orphans %d" % [t, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)])
 	see.call("start"); for i in 4: await T.sim(60.0); see.call("%d quiet minutes" % (i + 1))

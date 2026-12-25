@@ -26,20 +26,21 @@ static func fov_for(fov: float, aspect: float) -> float: return fov + 8.0 if asp
 
 func wanted() -> bool: return G.party.together() and G.main.state in ["play", "pause", "sleep"] and G.words.showing < 0
 
-## Somebody came, went, or wants the views the other way: make them again.
+## Somebody came, went, or wants the views the other way. Whoever keeps their place keeps their view: a new one costs a moment.
 func rebuild() -> void:
-	for q in ports: q.queue_free()
-	for q in _shots: q.queue_free()
-	for q in panes: q.queue_free()
-	ports = []; eyes = []; _shots = []; panes = []; G.rays.twins = []; _size = Vector2i.ZERO
+	var same := 0; if G.party.together(): while same < mini(panes.size(), G.players.size()) and panes[same].who == G.players[same]: same += 1
+	for l: Array in [ports, _shots, panes]: for q: Node in l.slice(same): q.queue_free()
+	for l: Array in [ports, eyes, _shots, panes, G.rays.twins]: l.resize(mini(same, l.size()))
+	_size = Vector2i.ZERO
 	if G.party.together():
-		for p in G.players:
+		for p: Player in G.players.slice(same):
 			var v := SubViewport.new(); v.handle_input_locally = false; v.gui_disable_input = true; v.positional_shadow_atlas_size = 0; v.render_target_update_mode = SubViewport.UPDATE_DISABLED; v.size = Vector2i(64, 64); v.world_3d = get_viewport().world_3d
 			v.mesh_lod_threshold = get_viewport().mesh_lod_threshold; v.use_debanding = get_viewport().use_debanding; v.use_occlusion_culling = get_viewport().use_occlusion_culling; add_child(v); ports.append(v)
 			var e := Camera3D.new(); e.near = p.cam.near; e.far = p.cam.far; e.cull_mask = (0xFFFFF & ~(15 << 10)) | (1 << (10 + p.seat)); v.add_child(e); e.current = true; eyes.append(e)
 			if G.rays.fancy: var l := Lens.new(); l.like(G.rays.lens); G.rays.twins.append(l); var c := Compositor.new(); c.compositor_effects = [l]; e.compositor = c
 			var t := TextureRect.new(); t.texture = v.get_texture(); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_SCALE; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(t); _shots.append(t)
 			var n := Pane.new(); G.ui.panes.add_child(n); n.setup(p); panes.append(n)
+		renamed()
 	_switch(wanted())
 func renamed() -> void: for n in panes: n.name_tag()
 

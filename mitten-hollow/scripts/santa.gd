@@ -95,7 +95,7 @@ func _swirl(dt: float) -> void:
 	if randf() < dt * 14.0: G.fx.emit(Fx.SPARK, position + Fx.rnd(0.5) + Vector3.UP * 0.8, Vector3.UP * 0.6, 0.9, 0.12, 0.0, 0.6, 0.0, Color("ffe08a"))
 func _vanish() -> void:
 	G.fx.burst(position + Vector3.UP * 0.7, Vector3.UP, 2.2); G.fx.sparkle(position + Vector3.UP * 0.9, 18); G.sfx.play("jingle", position, -5.0); G.sfx.play("shimmer", position, -9.0)
-	var m := _gift(); G.main.add_child(m); m.position = drop; m.rotation.y = randf() * TAU; m.scale = Vector3.ONE * 0.01; m.create_tween().tween_property(m, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.25); parcels.append(drop); _boxes.append(m); _gone(randf_range(80, 240))
+	var m: MeshInstance3D = MK.soon(_gift); G.main.add_child(m); m.position = drop; m.rotation.y = randf() * TAU; m.scale = Vector3.ONE * 0.01; m.create_tween().tween_property(m, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.25); parcels.append(drop); _boxes.append(m); _gone(randf_range(80, 240))
 	if sights == 1: G.ui.toast("Was that...? He left something.", 4.0)
 func _gone(wait: float) -> void: act = "away"; t = wait; visible = false; peeking = false; crouch = false; giggle = 0.0; if G.ui.bubbles.has(self): G.ui.bubbles[self].t = 0.0
 func _pick_up() -> void:
