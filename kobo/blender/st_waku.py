@@ -96,7 +96,11 @@ def brush():
     return join('waku_brush', [sweep('b', [(0, 0, 0), (0, 0, 7), (0, 0, 22)], [1.0, 1.05, .9], 'rope', prof=np.array(rounded(19, 7, 2.6)), up=(1, 0, 0)), sweep('f', [(0, 0, 21), (0, 0, 37)], [1, 1], 'copper', prof=np.array(rounded(20, 8, 2.4)), up=(1, 0, 0)), sweep('h', np.c_[np.zeros(20), np.zeros(20), 36 + y * 118], 5.4 * (1 + .3 * np.sin(y * 3.2) ** 2 - .35 * y), 'wood:oak', uv='z')])
 
 
-def chisel(w, name): o = tools._nomi(w); o.name = o.data.name = name; return o
+def chisel(w, name, T=3.6):
+    # flat back at y = 0, the edge along x at z = 0, the bevel of 28 degrees on the +y side, handle up +z. A thin layer of hard steel on the back, as on a Japanese chisel
+    k = 1 / math.tan(math.radians(28)); y = np.linspace(0, 1, 22); m = T / 2
+    return join(name, [prism('b', [(0, .1), (T, T * k), (T, 56), (T * .8, 66), (.2, 66)], -w / 2, w / 2, 'steel_dark', .15), prism('e', [(-.03, 0), (1.1, 1.1 * k), (1.1, 40), (-.03, 44)], -w / 2 - .01, w / 2 + .01, 'blade', 0), sweep('n', np.c_[np.zeros(9), np.full(9, m), np.linspace(63, 118, 9)], np.array([1, .8, .62, .56, .54, .54, .56, .62, .7]), 'steel_dark', prof=np.array(rounded(max(5.6, w * .62), 5, 1.8)), up=(0, 1, 0)),
+                       cyl('f', 8.2, 22, (0, m, 126), 'steel', .8, r2=9.6), lathe('h', np.c_[np.where((y == 0) | (y == 1), 0, 9.8 + 3 * np.sin(np.clip(y * 1.2, 0, 1) * math.pi / 2) - 1.4 * np.clip(y - .8, 0, 1) * 5 * .5), 136 + y * 104], (0, m, 0), 'wood:oak'), cyl('r', 12.4, 7, (0, m, 233), 'iron', 1)])
 
 
 def bench_hook():

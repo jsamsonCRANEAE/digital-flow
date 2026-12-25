@@ -163,7 +163,7 @@ public:
     bool uphill(int f, int i, int dir) const { return rim::shape().grade[f][(i % N + N) % N] * dir > .12; }                                  // E: under an eighth of a degree nobody feels it
     double low(int f, int q = -1) const { double m = 99; for (int i = 0; i < N; ++i) if (q < 0 || (q ? i >= HALF : i <= HALF)) m = std::min(m, high[f][i]); return m; } double top(int f, int q = -1) const { double m = -99; for (int i = 0; i < N; ++i) if (q < 0 || (q ? i >= HALF : i <= HALF)) m = std::max(m, high[f][i]); return m; }
     double deepest(int f) const { double m = 0; for (double v : nick[f]) m = std::max(m, v); return m; } bool planed(int f) const { return top(f) <= .85; }
-    bool trimmed(int f) const { return low(f) >= -.02 && top(f) - low(f) <= .5 + 1e-9 && deepest(f) <= 0; }
+    bool trimmed(int f) const { return low(f) >= -.02 && top(f) <= .8 && top(f) - low(f) <= .5 + 1e-9 && deepest(f) <= 0; }
     bool glueNicks() { bool any = false; for (auto& f : nick) for (double& v : f) if (v > 0) { v = 0; any = true; } if (any) shopMin += 65; return any; }          // E: five minutes and an hour
 
     // ---------- the cloth ----------
@@ -198,8 +198,8 @@ public:
     int offer(int k) { Strip4& s = strip[k]; if (!sawnAll || s.phase || s.dry > 0) return 0; int n = 0; double at = 0; while (n < 6 && risk(k, &at) > 1) { s.broken.push_back(at); ++n; shopMin += 1; } s.dry = 1; shopMin += .5; return n; }
     bool spread(int k) { Strip4& s = strip[k]; if (!sawnAll || crumbs() || s.phase) return false; offer(k); s.phase = 1; s.clock = .6; s.peg.clear(); shopMin += .6; return true; }                               // E
     // A peg, seven seconds. In the first minute the glue is slippery and the peg pulls the strip down by .2 (E)
-    bool peg(int k, double at) { Strip4& s = strip[k]; at = rim::lim(at, 39, 710); if (s.phase != 1 || s.peg.size() >= 60) return false; for (const Peg& p : s.peg) if (std::fabs(p.s - at) < 11) return false; s.clock += 7. / 60; s.peg.push_back({at, s.clock, card - (s.clock < 1 ? .2 : 0)}); shopMin += 7. / 60; solve(k); return true; }
-    bool sweep(int k, double at) { return nearPeg(k, at, 22) < 0 && peg(k, at); }                                                     // the hand goes along the edge and a peg bites every 22 to 25 mm
+    bool peg(int k, double at) { Strip4& s = strip[k]; at = at < 50 ? 41 : at > 700 ? 710 : at; if (s.phase != 1 || s.peg.size() >= 60) return false; for (const Peg& p : s.peg) if (std::fabs(p.s - at) < 11) return false; s.clock += 7. / 60; s.peg.push_back({at, s.clock, card - (s.clock < 1 ? .2 : 0)}); shopMin += 7. / 60; solve(k); return true; }
+int sweep(int k, double from, double to) { int n = 0; const double d = to < from ? -1 : 1; for (double at = from; (to - at) * d >= 0; at += d) { const bool end = at < 50 || at > 700; if (nearPeg(k, end ? at < 50 ? 41 : 710 : at, end ? 11.5 : 23.5) < 0) n += peg(k, at); } return n; }     // the hand goes along the edge and a peg bites every 24 to 25 mm
     int nearPeg(int k, double at, double r = 9) const { int b = -1; for (size_t i = 0; i < strip[k].peg.size(); ++i) { const double d = std::fabs(strip[k].peg[i].s - at); if (d < r) { r = d; b = (int)i; } } return b; }
     bool crept(int k, int i) const { return i >= 0 && i < (int)strip[k].peg.size() && strip[k].peg[i].up < card - .1; } int crept(int k) const { int n = 0; for (size_t i = 0; i < strip[k].peg.size(); ++i) n += crept(k, (int)i); return n; }
     bool lift(int k, int i) { Strip4& s = strip[k]; if (s.phase != 1 || i < 0 || i >= (int)s.peg.size() || s.clock < 1) return false; s.peg[i].up = card; s.clock += 3. / 60; shopMin += 3. / 60; return true; }                          // push it back to the card
@@ -222,7 +222,7 @@ public:
 
     // ---------- the pockets ----------
     int sawPocket(int k, int line, double press = 1) { Pocket& q = pocket[k]; double& c = q.cut[line ? 1 : 0]; c = std::min(9., c + .3 * rim::lim(press, 0, 1)); q.tried = false; shopMin += .05; return c > q.stub + .35 ? 2 : c >= q.stub - .05 ? 1 : 0; }                            // E: .3 mm a stroke
-    int sawPocketAlong(int k, int line, double travel) { return sawPocket(k, line, travel / 20); }                                    // 20 mm of travel is one stroke
+    int sawPocketAlong(int k, int line, double travel) { int r = 0; for (double n = travel / 20; n > 1e-6; n -= 1) r = sawPocket(k, line, std::min(1., n)); return r; }                                    // 20 mm of travel is one stroke
     struct Chip { double c, x; bool torn, jumped; };
     // One push from the inside toward the side. reach: how far the edge went into the 6 mm of the lining
     Chip pare(int k, double press, double reach) { Pocket& q = pocket[k]; press = rim::lim(press, 0, 1); double c = .1 + .7 * press; if (press > .6) reach += 4 * (press - .6); reach = rim::lim(reach, 0, rim::LINING + rim::SIDE); if (reach < .5) return {0, 0, false, false}; q.tried = false; ++q.pushes; shopMin += .25; const double level = q.floor[0] + c; bool any = false;
@@ -247,7 +247,7 @@ public:
     std::vector<Advice> mentor(int tool) const {
         std::vector<Advice> v; char t[260]; auto say = [&](int s, const std::string& a, const char* b, const char* c) { v.push_back({s, a, b, c, -1}); }; static const char* BL[2] = {"neck", "tail"}; static const char* ED[2] = {"top", "back"};
         if (tool == 0) {
-            if (split) say(2, "The side has cracked.", "The screw went on after the side had reached the mould. Two millimetres of rosewood cannot be squeezed any flatter.", "Step back, or bend another side. Turn until the light is gone, and no more.");
+            if (split) say(2, "The side has cracked.", "The screw went on after the side had reached the mould. Two millimetres of wood cannot be squeezed any flatter.", "Step back, or bend another side. Turn until the light is gone, and no more.");
             else if (bruise) say(1, "The pads have bruised the side.", "Past the mould every turn only crushes wood.", "Back the screw off until it just holds.");
             for (int b = 0; b < 2; ++b) { if (phase[b] == 0 && rocks(b)) { snprintf(t, sizeof t, "The %s block rocks.", BL[b]); say(1, t, "Long rubs climb the curve of the mould, and the face comes out too round.", "Go on with short rubs of about 20 mm. The mould brings it back."); }
                 if (phase[b] == 2 && std::fabs(off[b]) > 1) { snprintf(t, sizeof t, "The %s block has walked %.1f mm off the line.", BL[b], std::fabs(off[b])); say(1, t, "Wet glue is slippery, and one tight clamp pushes sideways.", clock[b] <= 5 ? "Let go, push it back to the line, nip every clamp, and only then tighten." : "The glue has begun to set. Leave it and note how far off it is."); }

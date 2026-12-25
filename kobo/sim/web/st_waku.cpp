@@ -44,7 +44,7 @@ API int waku_offer(int k) { return T->offer(k); }
 API void waku_card(double mm) { T->card = rim::lim(mm, -1, 2.5); }
 API int waku_spread(int k) { return T->spread(k); }
 API int waku_peg(int k, double m) { return T->peg(k, m * 1e3); }
-API int waku_sweep(int k, double m) { return T->sweep(k, m * 1e3); }
+API int waku_sweep(int k, double a, double b) { return T->sweep(k, a * 1e3, b * 1e3); }
 API int waku_nearpeg(int k, double m) { return T->nearPeg(k, m * 1e3); }
 API int waku_lift(int k, int i) { return T->lift(k, i); }
 API int waku_unpeg(int k, int i) { return T->unpeg(k, i); }
