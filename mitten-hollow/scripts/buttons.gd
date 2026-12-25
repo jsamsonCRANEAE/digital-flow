@@ -33,7 +33,7 @@ func _find(a: String, k: int) -> Button:
 	for b: Button in G.ui.menu.find_children("*", "Button", true, false): if b.has_meta("slot") and b.get_meta("slot") == [a, k] and not b.is_queued_for_deletion(): return b
 	return null
 func _pick(a: String, k: int) -> void:
-	_let(); _wait = [a, k]; _again = ""; _at = Time.get_ticks_msec(); _btn = _find(a, k); _btn.text = "Press it..."; _rest = {}
+	_let(); _wait = [a, k]; _again = ""; _at = Engine.get_process_frames(); _btn = _find(a, k); _btn.text = "Press it..."; _rest = {}
 	for d in Input.get_connected_joypads(): for x in 6: if absf(Input.get_joy_axis(d, x)) > 0.3: _rest["%d/%d" % [d, x]] = true      # a stick that is still pushed over from choosing the row does not count
 	_say("Now press %s for \"%s\". %s leaves it as it is.%s" % ["the key or mouse button" if kind == "k" else "the controller button", Keys.called(a), "Esc" if kind == "k" else "%s (or Esc)" % Keys.name_of("b6"), " Press the same one to take it off." if k == 1 and Keys.map[a][kind][1] != "" else ""])
 func _say(t: String, bad := false) -> void: note.text = t; note.add_theme_color_override("font_color", UI.ROSE.darkened(0.25) if bad else UI.INK)
@@ -52,7 +52,7 @@ func _input(e: InputEvent) -> void:
 		if absf(e.axis_value) < 0.6 or _rest.has(id): get_viewport().set_input_as_handled(); return
 		_rest[id] = true
 	elif not e.is_pressed() or e.is_echo(): get_viewport().set_input_as_handled(); return
-	get_viewport().set_input_as_handled(); if Time.get_ticks_msec() - _at < 60: return      # still the press that chose the row
+	get_viewport().set_input_as_handled(); if Engine.get_process_frames() - _at < 2: return      # still the press that chose the row
 	var s := Keys.token(e); var pad := s != "" and s[0] in "ba"
 	if s in ["k%d" % KEY_ESCAPE, "b6"] or pad != (kind == "p"): _let(); _say("Left as it was."); return
 	_take(s)

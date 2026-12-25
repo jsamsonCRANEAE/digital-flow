@@ -2,7 +2,7 @@ class_name Edge
 extends RefCounted
 ## Edges and marks that show on anything: on snow by day and by night, on paper, and to eyes that see no colour.
 
-const GOLD := Color("f0b040")
+const GOLD := Color("ffd257"); const DARK := Color("282140")      # far enough apart for any colour in between
 static var _frame: StyleBoxTexture; static var _tick: ImageTexture
 ## The frame round what is picked: a dark line outside, a golden one inside. One of the two stands out on any colour.
 static func frame() -> StyleBoxTexture:
@@ -12,7 +12,7 @@ static func frame() -> StyleBoxTexture:
 	var rim := func(x: int, y: int) -> bool: return inside.call(x, y) and not (inside.call(x - 1, y) and inside.call(x + 1, y) and inside.call(x, y - 1) and inside.call(x, y + 1))
 	for y in k: for x in k:
 		if not inside.call(x, y): continue
-		if rim.call(x, y): im.fill_rect(Rect2i(x * u, y * u, u, u), UI.INK)
+		if rim.call(x, y): im.fill_rect(Rect2i(x * u, y * u, u, u), DARK)
 		elif [[-1, 0], [1, 0], [0, -1], [0, 1]].any(func(q: Array) -> bool: return rim.call(x + q[0], y + q[1])): im.fill_rect(Rect2i(x * u, y * u, u, u), GOLD)
 	_frame = StyleBoxTexture.new(); _frame.texture = ImageTexture.create_from_image(im); _frame.set_texture_margin_all(6 * u); _frame.set_expand_margin_all(u); _frame.draw_center = false; return _frame
 

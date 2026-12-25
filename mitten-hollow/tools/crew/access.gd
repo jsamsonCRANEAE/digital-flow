@@ -54,7 +54,7 @@ func _fire(s: String, down: bool, dev: int) -> void: # as if somebody pressed ex
 	Input.parse_input_event(e); await T.frames(2)
 ## Everything moves on by one place: each action gets the button of another one.
 func _shuffled(kind: String) -> void:
-	var all := Keys.names().filter(func(a: String) -> bool: return a != "menu"); var fresh := ["k75", "k80", "k4194326", "k4194438", "m8", "k77"] if kind == "k" else ["b8", "b15", "b16", "b17", "b20", "b18"]; var was := all.map(func(a: String) -> String: return Keys.map[a][kind][0]); var o: Dictionary = G.cfg.keys.duplicate(true)
+	var all := Keys.names().filter(func(a: String) -> bool: return a != "menu"); var fresh := ["k84"] if kind == "k" else ["b8"]; var was := all.map(func(a: String) -> String: return Keys.map[a][kind][0]); var o: Dictionary = G.cfg.keys.duplicate(true)
 	for i in all.size():
 		var s: String = was[(i + 5) % all.size()]; if s == "": s = fresh[0]
 		if not o.has(all[i]): o[all[i]] = {}
@@ -127,7 +127,7 @@ func t_access_calm() -> void:
 		if p.sled: p.sled.dismount()
 		return f[1] - f[0]
 	var a: float = await jump.call(0.3); T.ok(a > 0.02, "as always: a bonk shakes the picture (%.3f m)" % a); var za: float = await ride.call(); T.ok(za > 8.0, "and the sled widens it (%.0f degrees)" % za)
-	G.cfg.calm = true; T.at(0, 30, 0); await T.sim(0.5); var b: float = await jump.call(0.4); T.ok(b < 0.002, "calm: no shake (%.4f m)" % b); var zb: float = await ride.call(); T.ok(zb < 0.01, "calm: the angle of view stays (%.2f degrees)" % zb)
+	G.cfg.calm = true; T.at(0, 30, 0); await T.sim(3.0); var b: float = await jump.call(0.4); T.ok(b < 0.002, "calm: no shake (%.4f m)" % b); var zb: float = await ride.call(); T.ok(zb < 0.01, "calm: the angle of view stays (%.2f degrees)" % zb)
 	T.at(0, 30, 0); G.main.state = "play"; G.ink.fight = 1.0; p.charge = 1.0; var lines := G.ink.rush(p); G.cfg.calm = false; var lines2 := G.ink.rush(p); p.charge = -1.0; T.ok(lines == 0.0 and lines2 > 0.5, "calm: no speed lines (%.1f, otherwise %.1f)" % [lines, lines2])
 	for on: bool in [false, true]:
 		G.cfg.calm = on; G.ink.fight = 1.0; G.balls.clear(); G.balls.spawn(null, G.world.at(0, 24) + Vector3.UP * 2.0, Vector3(0, 6, -14)); for i in 8: G.ink.fight = 1.0; await T.get_tree().physics_frame
@@ -206,3 +206,13 @@ func _film(name: String, tod: float, time: int) -> void:
 		await RenderingServer.frame_post_draw; T.get_viewport().get_texture().get_image().save_png(T.out.path_join("%s_%02d.png" % [name, i])); await T.get_tree().process_frame
 	T._cap(true); G.fight.leave(); G.cfg.time = 0
 func s_faccess() -> void: await _film("fday", 0.10, 0); await _film("fnight", 0.64, 3)
+## Every page this file is about, once with a mouse and once with a controller in hand. No 3D behind them, so this is quick.
+func s_faccesspages() -> void:
+	T.fresh(); G.main.state = "pause"; for q: Array in [["Pip", "Know what's at the top of Big Hill?"], ["Pip", "Me neither! I mean... I forgot."], ["Bram", "Taste this. No, wait. Don't. It's not ready."], ["Otis", "If you find one, keep it. Cold hands are worse than lost mittens."]]: Said.keep(q[0], q[1])
+	var ui := G.ui; var back: Callable = ui.show_pause
+	for pad: bool in [false, true]:
+		G.main.using_pad = pad
+		for q: Array in [["set", ui.show_settings.bind(back)], ["play", ui.show_settings.bind(back, 1)], ["btn", Buttons.open.bind(back)], ["ctl", ui.show_controls.bind(back)], ["said", Said.page.bind(back)], ["coat", ui.show_wardrobe.bind("coat")], ["fight", ui.show_fight.bind(back)], ["diary", ui.show_diary.bind(back)]]:
+			G.cfg.game = 1; (q[1] as Callable).call(); await T.frames(5); await T.snap("ap_%s_%s" % [q[0], "pad" if pad else "mouse"])
+	G.main.using_pad = true; Buttons.open(back, "p"); await T.frames(4); for b: Buttons in ui.menu.find_children("*", "Buttons", true, false): if not b.is_queued_for_deletion(): b._pick("wall", 0); b._take("b2")
+	await T.frames(3); await T.snap("ap_swap_pad")
