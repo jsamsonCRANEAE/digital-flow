@@ -210,7 +210,7 @@ public:
     double worst(int what) const { double m = 0; for (int i = 0; i < 6; ++i) if (hole[i].begun) m = std::max(m, what == 0 ? (hole[i].z > .001 ? tilt(i) : 0) : what == 1 ? missed(i) : hole[i].tear); return m; }
     static double clearA(double in) { return 2.16e-3 - .997 * in; }                             // C: the A string past the windings on the low E post
     void plug(int i) { if (hole[i].begun) { hole[i] = Hole(); ++ticks; shopMin += 40; } }
-    void mendTear(int i) { if (hole[i].tear > 0) { hole[i].tear *= .15; shopMin += 20; } }       // E: glue, press the splinter down, scrape
+    void mendTear(int i) { if (hole[i].tear > 0) { hole[i].tear = std::min(8e-4, hole[i].tear * .15); shopMin += 20; } }       // E: glue, press the splinter down, scrape
 
     // ---------- what the mentor sees on each bench, worst first. severity 0 note, 1 caution, 2 failure ----------
     static std::string mm(double v, int n = 1) { char b[32]; snprintf(b, 32, "%.*f", n, v * 1000 + 0.); return b; }
