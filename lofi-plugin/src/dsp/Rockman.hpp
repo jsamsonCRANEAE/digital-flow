@@ -10,8 +10,15 @@
 // Figures marked [E] are engineering estimates, voiced by measurement.
 #pragma once
 
+#include "DropShift.hpp"
 #include "GuitarEar.hpp"
+#include "KeyGate.hpp"
+#include "NoteShape.hpp"
+#include "PluckPoint.hpp"
+#include "Hands.hpp"
 #include "Primitives.hpp"
+#include "TakeSpread.hpp"
+#include "TrebleHold.hpp"
 #include "Voices.hpp"
 
 namespace lofi {
@@ -44,12 +51,17 @@ public:
         sr = sampleRate;
         os = sr * 8;
         buildLed();
-        ear.prepare(sr);
+        shape.prepare(sr);                                // before applyVoice(), which sets its fade
+        ear.prepare(sr); spread.prepare(sr); finger.prepare(sr); restGate.prepare(sr);
         for (float& v : guitarSet) v = 1e9f;
+        for (float& v : eqState) v = 99.f;                // or the filters keep the old sample rate
         applyVoice();
         drop.prepare(sr);
+        partials.synMs = voice.dropMs; partials.pickHz = voice.dropPick; partials.prepare(sr);
         oct.prepare(sr);
         over.prepare();
+        hold.prepare(sr);
+        pluckPoint.prepare(sr);
 
         inHp.highpass(sr, 32, 0.707);
 
@@ -87,6 +99,7 @@ public:
         wobble.prepare(int(sr * 0.02));
 
         rev.prepare(int(sr * 0.24));
+        keyGate.prepare(sr);
         fRev.prepare(int(sr * 0.24)); fChor.prepare(int(sr * 0.06));
         fIn.lowpass(sr, 6800, 0.6); fOut.lowpass(sr, 6200, 0.7); fRevLp.lowpass(sr, 4200, 0.7); fRevHp.highpass(sr, 170, 0.7); fFb.cutoff(sr, 2600);
         difF[0].prepare(int(sr * 0.0049), 0.62f); difF[1].prepare(int(sr * 0.0121), 0.58f); difF[2].prepare(int(sr * 0.0219), 0.5f);
@@ -108,7 +121,7 @@ public:
     }
 
     void reset() {
-        drop.reset(); oct.reset(); over.reset();
+        drop.reset(); oct.reset(); over.reset(); spread.reset(); partials.reset(); hold.reset(); pluckPoint.reset(); finger.reset(); restGate.reset(); keyGate.reset(); lfoR = 0;
         for (Biquad* b : {&inHp, &flat1, &pickup, &body, &exBand, &exHp, &exLp, &preLs, &prePk, &preHs, &postLs, &postPk,
                           &postHp, &lp1, &lp2, &bax1, &bax2, &bowHp, &bowLp, &bowNoiseBp, &chIn, &chOut, &chHp,
                           &revInLp, &revInHp, &outHp})
@@ -119,7 +132,7 @@ public:
         for (auto& b : form) b.reset();
         for (auto& b : match) b.reset();
         for (auto& b : guitarEq) b.reset();
-        eT = -90.f;
+        eT = -90.f; shape.reset();
         for (auto& s : sym) { s.d.reset(); s.lp = 0; }
         for (auto& a : difL) a.reset();
         for (auto& a : difR) a.reset();
@@ -129,6 +142,7 @@ public:
         revFbLp.reset(); tiltL.reset(); tiltR.reset();
         dc1 = opamp(0.05f); dc2 = opamp(0.03f);           // start settled: no thump when switched on
         e1 = e2 = -90.f; swell = 0; onF = onS = 0; bowLev = 0; gate = gateEnv = 0; gateHold = 0; onHold = 0;
+        fLfo = 0; lfo1 = 0; lfo2 = 0.3; lfo3 = 0.1; lb1 = 0; lb2 = 0.33; lb3 = 0.66; lv = 0; rng = Noise();     // the same take every time playback starts
     }
 
     void setParams(const RockmanParams& np) { p = np; apply(false); }
@@ -136,6 +150,7 @@ public:
     void snap() {
         for (Smooth* s : {&sSustain, &sDrive, &sTone, &sOver, &sBow, &sChorus, &sSpace, &sMix, &sOn,
                           &m1, &m2, &m3, &m4, &m5, &mGain, &mBias, &mOpen, &sMake, &sGuitar}) s->snap();
+        spread.snap(); shape.start();
         updateEq(); updateStrings(true); tick = 0;
     }
 
@@ -145,16 +160,22 @@ public:
 
         // ---- guitar ----
         float x[1] = {inHp.process(0.5f * (L + R))};
-        drop.process(x);
+        x[0] = finger.process(restGate.process(x[0]));
+        if (voice.dropNew > 0.f) x[0] = partials.process(x[0]); else drop.process(x);
         if (ear.active) ear.push(x[0]);
         x[0] *= sGuitar.next();
         for (auto& b : guitarEq) x[0] = b.process(x[0]);
         float g = body.process(pickup.process(flat1.process(x[0])));
 
+        if (voice.round > 0.f || voice.roundTop > 0.f) g = pluckPoint.process(g, voice.round, voice.roundTop);
+
+        const float stopped = voice.revKey > 0.f ? keyGate.next(g) : 1.f;     // hears the string before anything that sustains it
         const float ov = sOver.next();
         float ring = 0.f, behind = 0.f;
         for (int i = 0; i < 6; ++i) ring += sym[i].process(g);
         for (int i = 6; i < kStrings; ++i) behind += sym[i].process(g);
+        if (voice.open != 1.f) ring *= voice.open;
+        if (voice.behind != 1.f) behind *= voice.behind;
         g += (ring + behind) * ov * 0.55f;
 
         // ---- sustainer: feed-forward, program-dependent release ----
@@ -178,14 +199,15 @@ public:
         {
             const float b = clampf(exBand.process(c) * 1.5f, -1.f, 1.f);
             const float b2 = b * b;
-            const float h = 0.55f * (2.f * b2 - 1.f) + 0.40f * (4.f * b2 * b - 3.f * b) + 0.22f * (8.f * b2 * b2 - 8.f * b2 + 1.f) + 0.33f;   // + 0.33 keeps silence at zero
+            float h = 0.55f * (2.f * b2 - 1.f) + 0.40f * (4.f * b2 * b - 3.f * b) + 0.22f * (8.f * b2 * b2 - 8.f * b2 + 1.f) + 0.33f;   // + 0.33 keeps silence at zero
+            if (voice.second != 1.f) h += 1.1f * (voice.second - 1.f) * b2;
             c += ov * 0.42f * exLp.process(exHp.process(h));
         }
 
         // ---- LED clipper -> cab voicing -> 4-track preamp, all 8x oversampled ----
         float d = preHs.process(prePk.process(preLs.process(c)));
         const float ch = sChorus.next(), sp = sSpace.next();
-        d = frontEffects(d, g, ch * voice.front, sp * voice.front);
+        d = frontEffects(d, g, ch * voice.front, sp * voice.front * stopped);
         const float drv = sDrive.next();
         const float gLed = mGain.next() * std::exp2(drv * 5.2f - 1.0f + voice.push);
         const float gPre = std::exp2(drv * 3.6f - 0.4f + voice.pushPre);
@@ -207,7 +229,7 @@ public:
         const float comp = 0.62f / (0.55f + 0.45f * std::min(gPre, 4.f) * 0.5f);
         // Strings ringing behind the bridge keep their own decay, past the pluck filter.
         const float chime = behind * cg * ov * ov * kChime * std::min(1.f, gPre);
-        float amp = eqHigh.process(eqMid.process(eqLowMid.process(eqLow.process(pluckFilter(clean, g, ov) + chime))));
+        float amp = eqHigh.process(eqMid.process(eqLowMid.process(eqLow.process(hold.process(pluckFilter(clean, g, ov) + chime, voice.hold)))));
         for (auto& b : match) amp = b.process(amp);
         // The clipper evens out soft and hard notes; this puts the difference back.
         amp *= dbToGain(voice.touch * clampf(eT + 18.f, -30.f, 10.f));
@@ -223,6 +245,7 @@ public:
         wobble.push(amp * (1.f - 0.35f * bow));
         amp = wobble.cubic(sr * (0.0016 + 0.00050 * sin1(lfo1) + 0.000035 * sin1(lfo2)));
 
+        const float side = spread.process(amp);           // width of the direct sound: side only, so the mono sum is untouched
         const float back = 1.f - voice.front, cb = ch * back;
         chor.push(chIn.process(amp));
         const double tri = 4.0 * std::fabs(lfo3 - 0.5) - 1.0;
@@ -233,9 +256,11 @@ public:
         l += bl * bow; r += br * bow;
 
         // ---- gated, dirty, multi-tap BBD reverb ----
-        reverb(0.5f * (l + r), l, r, sp * back);
+        reverb(0.5f * (l + r), l, r, sp * back * stopped);
 
-        const float md = 0.5f * (l + r), sd = 0.5f * (l - r) * voice.width;
+        const float snap = shape.on() ? shape.gain(level) : 1.f;         // lifts the sides too, or attacks would narrow the image
+        l *= snap; r *= snap;
+        const float md = 0.5f * (l + r), sd = 0.5f * (l - r) * voice.width + side * snap;
         l = tiltL.process(md + sd); r = tiltR.process(md - sd);
         const float wm = sMix.next() * on;
         L += wm * (l - L);
@@ -274,15 +299,23 @@ private:
     double sr = 48000, os = 384000;
     RockmanParams p;
     PitchShifter<1> drop, oct;
+    DropShifter partials;
+    NoteShape shape;
+    FingerStage finger;
+    RestGate restGate;
     Oversampler8 over;
+    TrebleHold hold;
+    PluckPoint pluckPoint;
     Biquad inHp, flat1, pickup, body, exBand, exHp, exLp, preLs, prePk, preHs, postLs, postPk, postHp, lp1, lp2, bax1, bax2;
     Biquad bowBand[4], form[4], bowHp, bowLp, bowNoiseBp, chIn, chOut, chHp, revInLp, revInHp, outHp;
     SymString sym[kStrings];
+    TakeSpread spread;
     Delay fRev, fChor, chor, wobble, rev, bowL, bowR;
     Allpass difF[3], difL[3], difR[3];
     OnePole revFbLp, fFb;
     Biquad fIn, fOut, fRevLp, fRevHp;
-    double fLfo = 0;
+    KeyGate keyGate;
+    double fLfo = 0, lfoR = 0;
     float fEnv = 0, fPeak = 0, fPeakR = 0, fGate = 0;
     int fHold = 0;
     Tilt tiltL, tiltR;
@@ -346,6 +379,10 @@ private:
         postHp.highpass(os, voice.hpHz, 0.7);
         for (int i = 0; i < kEq; ++i) match[i].peak(sr, kEqHz[i], 1.4, voice.eq[i]);
         tAtt = coef(4); tRel = coef(voice.touchMs);
+        keyGate.depthDb = voice.revKey;
+        spread.set(voice.spread, voice.spreadHz, voice.spreadMs);
+        shape.set(voice.snap, voice.snapMs);
+        finger.amount = voice.finger; finger.spareDb = voice.fingerSpare; restGate.depthDb = voice.rest;
     }
 
     void apply(bool force) {
@@ -353,7 +390,7 @@ private:
         sOn.set(p.on ? 1.f : 0.f);
         sSustain.set(p.sustain); sDrive.set(p.drive); sTone.set(p.tone); sOver.set(p.overtones);
         sBow.set(p.bowed); sChorus.set(p.chorus); sSpace.set(p.space); sMix.set(p.mix);
-        drop.setSemitones(-p.drop);
+        drop.setSemitones(-p.drop); partials.setSemitones(-p.drop);
         oct.setSemitones(12.f);
         // Mode voicings. Clean is near flat [S]; edge cuts bass and lifts treble before the
         // clipper [S]; distortion adds a large boost around 1 kHz [S]. Exact dB values are [E].
@@ -366,7 +403,7 @@ private:
         m1.set(v[0]); m2.set(v[1]); m3.set(v[2]); m4.set(v[3]); m5.set(v[4]); mGain.set(v[5]); mBias.set(v[6]); mOpen.set(v[7]);
         // Loudness match: measured LUFS of a guitar loop at drive 0, .25, .5, .75, 1 per mode,
         // so changing mode or drive changes the tone and not the volume.
-        static const float LU[3][5] = {{-51.0f, -38.1f, -26.1f, -18.1f, -15.3f}, {-42.9f, -30.4f, -20.4f, -16.4f, -15.0f}, {-27.6f, -19.0f, -14.7f, -13.6f, -14.1f}};
+        static const float LU[3][5] = {{-51.1f, -38.5f, -26.8f, -18.3f, -14.2f}, {-44.1f, -31.8f, -21.5f, -16.3f, -13.6f}, {-29.3f, -20.4f, -14.7f, -12.2f, -12.3f}};
         const float dp = clampf(p.drive, 0.f, 1.f) * 4.f;
         const int di = std::min(3, int(dp));
         const float* lu = LU[std::max(0, std::min(2, p.mode))];
@@ -509,7 +546,12 @@ private:
         static const double tap[6] = {0.0198, 0.0331, 0.0597, 0.0863, 0.1395, 0.1664};
         float t[6];
         for (int i = 0; i < 6; ++i) t[i] = rev.lin(float(tap[i] * sr));
-        const float fb = revFbLp.lp(t[5]) * voice.tail;
+        float back = t[5];
+        if (voice.revWander > 0.f) {                    // a BBD clock is never quite steady; a loop that is rings at one fixed period
+            lfoR = wrap(lfoR + 0.53 / sr);
+            back = rev.lin(float(sr * (tap[5] + 0.001 * voice.revWander * sin1(lfoR))));
+        }
+        const float fb = revFbLp.lp(back) * voice.tail;
         rev.push(softClip((revInLp.process(revInHp.process(in)) * 1.6f + fb)));
         float wl = 0.62f * t[0] + 0.54f * t[2] + 0.44f * t[4];
         float wr = 0.60f * t[1] + 0.50f * t[3] + 0.42f * t[5];

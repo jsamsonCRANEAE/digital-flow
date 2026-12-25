@@ -116,6 +116,48 @@ int main() {
         std::snprintf(nm, sizeof nm, "matching at Drop %.0f: 10 dB duller gets 4 to 10 dB back", double(drop));
         check(nm, tilt > 4 && tilt < 10, tilt);
     }
+    {   // reset (a DAW does it whenever playback starts) must give the same sound as a freshly loaded plugin
+        std::vector<float> l[2], r[2];
+        for (int k = 0; k < 2; ++k) {
+            Rig q(48000);
+            q.v[pVinylOn] = 0; q.v[pWowOn] = 0; q.v[pRockOn] = 1; q.v[pBowed] = 30; q.apply(); q.e.snap();
+            if (k) {
+                std::vector<float> a(48000 * 3), b;
+                for (size_t i = 0; i < a.size(); ++i) a[i] = .2f * float(std::sin(2 * kPi * 147 * double(i) / 48000)) + .1f * (U(g) - .5f);
+                b = a;
+                for (size_t i = 0; i < a.size(); i += 480) q.run(a, b, i, 480);
+                q.e.reset(); q.apply(); q.e.snap();
+            }
+            l[k].resize(48000 * 4);
+            for (size_t i = 0; i < l[k].size(); ++i) { const double t = std::fmod(double(i) / 48000, 0.5); l[k][i] = .15f * float(std::sin(2 * kPi * 196 * t) * std::exp(-3 * t)); }
+            r[k] = l[k];
+            for (size_t i = 0; i < l[k].size(); i += 480) q.run(l[k], r[k], i, 480);
+        }
+        double d = 0, e = 1e-20;
+        for (size_t i = 0; i < l[0].size(); ++i) { d += std::pow(l[0][i] - l[1][i], 2) + std::pow(r[0][i] - r[1][i], 2); e += std::pow(l[0][i], 2) + std::pow(r[0][i], 2); }
+        const double db = 10 * std::log10(d / e + 1e-30);
+        check("same sound after a reset as when freshly loaded", db < -70, db);
+    }
+    for (int mode = 0; mode < 2; ++mode) {   // a DAW may set the sample rate, parameters and state in any order, and more than once
+        std::vector<float> l[2], r[2];
+        for (int k = 0; k < 2; ++k) {
+            float v[kParamCount];
+            for (uint32_t i = 0; i < kParamCount; ++i) v[i] = kParams[i].def;
+            LofiEngine e;
+            if (k) { e.prepare(mode ? 96000 : 44100); e.setParams(toEngine(v)); e.snap(); std::vector<float> z(4800, .01f), y = z; e.process(z.data(), y.data(), z.data(), y.data(), 4800); e.prepare(48000); e.setParams(toEngine(v)); e.snap(); }
+            v[pVinylOn] = 0; v[pRockOn] = 1; v[pVoice] = 2; v[pDrive] = 80; v[pTone] = 70;
+            if (!k) { e.setParams(toEngine(v)); e.prepare(48000); }
+            e.setParams(toEngine(v)); e.reset(); e.snap();
+            l[k].resize(48000 * 4);
+            for (size_t i = 0; i < l[k].size(); ++i) { const double t = std::fmod(double(i) / 48000, 0.5); l[k][i] = .15f * float(std::sin(2 * kPi * 196 * t) * std::exp(-3 * t)); }
+            r[k] = l[k];
+            for (size_t i = 0; i < l[k].size(); i += 480) e.process(&l[k][i], &r[k][i], &l[k][i], &r[k][i], 480);
+        }
+        double d = 0, e = 1e-20;
+        for (size_t i = 0; i < l[0].size(); ++i) { d += std::pow(l[0][i] - l[1][i], 2) + std::pow(r[0][i] - r[1][i], 2); e += std::pow(l[0][i], 2) + std::pow(r[0][i], 2); }
+        const double db = 10 * std::log10(d / e + 1e-30);
+        check(mode ? "start-up order and 96 to 48 kHz do not change the sound" : "start-up order and 44.1 to 48 kHz do not change the sound", db < -90, db);
+    }
     std::printf("%d failure(s)\n", failures);
     return failures != 0;
 }

@@ -23,7 +23,7 @@ rm -rf build-win/pkg && mkdir -p build-win/pkg/LofiFilter build-win/pkg/LofiFilt
 cp -r build-win/bin/LofiFilter.vst3 build-win/pkg/LofiFilter/
 cp build-win/bin/LofiFilter.clap build-win/pkg/LofiFilter-CLAP-VST2/CLAP/
 cp build-win/bin/LofiFilter-vst2.dll build-win/pkg/LofiFilter-CLAP-VST2/VST2/LofiFilter.dll
-for d in LofiFilter LofiFilter-CLAP-VST2; do cp INSTALL.txt LICENSES.txt build-win/pkg/$d/; done
+for d in LofiFilter LofiFilter-CLAP-VST2; do cp INSTALL.txt BETA.txt LICENSES.txt build-win/pkg/$d/; done
 rm -f dist/*.zip
 # Every format carries its own copy of the artwork, so the VST3 ships by itself.
 (cd build-win/pkg && zip -qr9 ../../dist/LofiFilter-Windows-VST3.zip LofiFilter && zip -qr9 ../../dist/LofiFilter-Windows-CLAP-VST2.zip LofiFilter-CLAP-VST2)

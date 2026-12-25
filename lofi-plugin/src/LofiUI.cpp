@@ -851,7 +851,7 @@ private:
     }
 
     // ------------------------------------------------------------ preset menu
-    static constexpr float kRow = 18.8f, kMenuW = 236.f, kMenuX = 72.f, kMenuY = 338.f;
+    static constexpr float kRow = 17.9f, kMenuW = 236.f, kMenuX = 72.f, kMenuY = 338.f;
     int menuRow(float x, float y) const {
         if (x < kMenuX || x > kMenuX + kMenuW) return -1;
         const float r = std::floor((y - kMenuY - 8.f) / kRow);

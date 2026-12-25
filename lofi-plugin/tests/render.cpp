@@ -52,6 +52,7 @@ int main(int argc, char** argv) {
     p.rock.overtones = get("over", p.rock.overtones); p.rock.bowed = get("bowed", p.rock.bowed); p.rock.chorus = get("chorus", p.rock.chorus);
     p.rock.space = get("space", p.rock.space); p.rock.mix = get("mix", p.rock.mix);
     p.rock.voice = a.count("voice") ? int(a["voice"]) : -1;
+    for (int i = 0; i < GuitarEar::kSlots; ++i) p.rock.guitar[i] = get(("g" + std::to_string(i)).c_str(), 0);   // a correction learnt earlier
     if (a.count("preset")) {                        // factory preset instead of single settings
         float v[kParamCount] = {};
         const int n = std::max(0, std::min(int(kPresetCount) - 1, int(a["preset"])));
@@ -63,7 +64,7 @@ int main(int argc, char** argv) {
     LofiEngine e;
     RockmanVoice& w = e.rockmanVoice();             // v.name=value overrides a voicing constant
     for (auto& [k, dst] : std::map<std::string, float*>{{"flat", &w.flat}, {"pick", &w.pick}, {"body", &w.body}, {"darkLo", &w.darkLo}, {"darkHi", &w.darkHi},
-             {"darkMs", &w.darkMs}, {"pluck", &w.pluck}, {"low", &w.low}, {"lowMid", &w.lowMid}, {"mid", &w.mid}, {"high", &w.high}, {"push", &w.push}, {"pushPre", &w.pushPre}, {"squash", &w.squash}, {"attMs", &w.attMs}, {"relMs", &w.relMs}, {"trim", &w.trim}, {"front", &w.front}, {"dirt", &w.dirt}, {"stage2", &w.stage2}, {"hpHz", &w.hpHz}, {"touch", &w.touch}, {"touchMs", &w.touchMs}, {"width", &w.width}, {"eq0", &w.eq[0]}, {"eq1", &w.eq[1]}, {"eq2", &w.eq[2]}, {"eq3", &w.eq[3]}, {"eq4", &w.eq[4]}, {"eq5", &w.eq[5]}, {"eq6", &w.eq[6]}, {"eq7", &w.eq[7]}, {"eq8", &w.eq[8]}, {"eq9", &w.eq[9]}, {"clean", &w.clean}, {"tail", &w.tail}})
+             {"darkMs", &w.darkMs}, {"pluck", &w.pluck}, {"low", &w.low}, {"lowMid", &w.lowMid}, {"mid", &w.mid}, {"high", &w.high}, {"push", &w.push}, {"pushPre", &w.pushPre}, {"squash", &w.squash}, {"attMs", &w.attMs}, {"relMs", &w.relMs}, {"trim", &w.trim}, {"front", &w.front}, {"dirt", &w.dirt}, {"stage2", &w.stage2}, {"hpHz", &w.hpHz}, {"touch", &w.touch}, {"touchMs", &w.touchMs}, {"width", &w.width}, {"eq0", &w.eq[0]}, {"eq1", &w.eq[1]}, {"eq2", &w.eq[2]}, {"eq3", &w.eq[3]}, {"eq4", &w.eq[4]}, {"eq5", &w.eq[5]}, {"eq6", &w.eq[6]}, {"eq7", &w.eq[7]}, {"eq8", &w.eq[8]}, {"eq9", &w.eq[9]}, {"clean", &w.clean}, {"tail", &w.tail}, {"spread", &w.spread}, {"spreadHz", &w.spreadHz}, {"spreadMs", &w.spreadMs}, {"dropNew", &w.dropNew}, {"dropMs", &w.dropMs}, {"dropPick", &w.dropPick}, {"hold", &w.hold}, {"snap", &w.snap}, {"snapMs", &w.snapMs}, {"round", &w.round}, {"roundTop", &w.roundTop}, {"open", &w.open}, {"behind", &w.behind}, {"second", &w.second}, {"finger", &w.finger}, {"fingerSpare", &w.fingerSpare}, {"rest", &w.rest}, {"revKey", &w.revKey}, {"revWander", &w.revWander}})
         *dst = get(("v." + k).c_str(), *dst);
     e.setParams(p); e.prepare(sr);
     if (get("learn", 0) > 0) {                      // hear the guitar first, then play it with the correction

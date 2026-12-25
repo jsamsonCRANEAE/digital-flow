@@ -72,7 +72,7 @@ public:
     void reset() {
         for (auto& v : voices) v = Voice();
         for (int c = 0; c < 2; ++c) { hissHp[c].reset(); hissLp[c].reset(); rum[c].reset(); }
-        turn = 0;
+        turn = 0; rng = Noise();
     }
     void process(float& l, float& r) {
         turn += 0.5556 / sr; if (turn >= 1) turn -= 1;
@@ -138,7 +138,7 @@ public:
         for (int c = 0; c < 2; ++c) {
             over[c].reset(); wowLine[c].reset(); lp[c].reset(); hp[c].reset(); hp2[c].reset(); head[c].reset(); loss[c].reset();
         }
-        glue = 0; drift = 0;
+        glue = 0; drift = 0; w1 = 0; w2 = 0.2; w3 = 0.5; rng = Noise();
     }
     void setParams(const EngineParams& np) {
         p = np;

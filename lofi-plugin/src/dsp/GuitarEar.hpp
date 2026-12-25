@@ -73,7 +73,7 @@ private:
         for (int i = 1; i < kSlots; ++i) { raw[i] = 10.f * std::log10(float(sum[i] / good) + 1e-12f); if (i < 7) mean += raw[i] / 6.f; }
         for (int i = 1; i < kSlots; ++i) raw[i] -= mean;
         // The guitar heard in tuning, measured the same way: level, then the tone of each band.
-        static const float home[kSlots] = {-30.16f, -2.93f, 2.61f, 4.85f, 3.33f, -0.47f, -7.40f, -25.08f};
+        static const float home[kSlots] = {-27.32f, -0.94f, 6.33f, 7.09f, 2.40f, -3.26f, -11.62f, -29.65f};
         for (int i = 1; i < kSlots; ++i) result[i] = clampf(0.8f * (home[i] - raw[i]), -10.f, i == 7 ? 6.f : 10.f);
         for (int i = 1; i < 7; ++i) off += result[i] / 6.f;
         for (int i = 1; i < kSlots; ++i) result[i] -= off;
