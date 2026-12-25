@@ -17,6 +17,9 @@ Labels: **S** on a page somebody opened. **S-snip** seen only in a search result
 Nothing hidden is told. The bench does not show how far the burr has come. The thumb has to find out, place by place.
 The white line and the nick are drawn 30 times too wide, and the iron along the sole 20 times too tall. The paper says so.
 
+The bench says each danger once, when it comes up: safety glasses before the first peck, never a fingertip on the sole once the iron stands out, both hands behind the edge at the pine, the body out of the line of the pull. The thumb can only move out over the edge. There is no way to run it along.
+On a phone the small notes of the mentor go into the tray, because the note card would cover the edge or the shaving it speaks of.
+
 ## Numbers and their basis
 
 All of them are in `sim/include/kobo/st_togi.h`, each with its label. The ones that matter most:
@@ -31,7 +34,7 @@ All of them are in `sim/include/kobo/st_togi.h`, each with its label. The ones t
 | Thinnest shaving that starts | 5 + 3w µm | E, fits two points |
 | Wear | 0.067 µm a metre in Douglas fir, by the root of the hardness | C from Beach (S-snip); the root is E |
 | Hammer energies | 0.05, 0.12, 0.25 J | C for the first, E for the limits that crack |
-| All shop minutes | about 20 for a first iron, about 6 for the chisel | E |
+| All shop minutes | about 17 for the first iron with both stones, about 5 for the chisel | E |
 
 ## Where this differs from the specification, and why
 
