@@ -19,7 +19,7 @@ const RAW = 4.5, GOAL = 3.0;                                            // board
 // ---------- state ----------
 const S = {bench: 'top', tool: 'plane', wood: 0, side: DATA.woods.findIndex(w => w.id === 'east_indian_rosewood'), cut: .1, strokes: 5, gauge: true, pattern: 1, freq: 120, hold: [-.09, -.2], notes: [], acts: [], T: 180, speed: 1, on: false, at: .42, pull: 0, soaked: false, molded: false, saidMentor: ''};
 const TOOLS = [
-  ['wood', '木', 'Woods', 1], ['plane', '鉋', 'Plane', 3], ['brace', '力木', 'Braces', 4], ['carve', '鑿', 'Chisel', 5],
+  ['wood', '木', 'Woods', 1], ['plane', '鉋', 'Plane', 3], ['brace', '力木', 'Pattern', 4], ['carve', '鑿', 'Chisel', 5],
   ['tap', '響', 'Tap', 5], ['sand', '砂', 'Sand', 5], ['air', '湿', 'Air', 5], ['bend', '曲', 'Bend', 6]];
 const BENCH = {}, mod = () => BENCH[S.bench], stations = stationsOf(), carry = stations.carry;   // every bench but the soundboard's, which is the code in this file
 
