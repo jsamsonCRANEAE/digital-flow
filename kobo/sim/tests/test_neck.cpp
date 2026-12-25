@@ -50,5 +50,12 @@ int main() {
         CHECK(!says(k, "truss rod") && !says(k, "backwards")); { Neck a = k; a.rod = 0; Neck c = k; c.rod = .25; const double d = a.stringUp().relief - c.stringUp().relief; printf("a quarter turn of the rod: %.3f mm\n", d * 1e3); CHECK(d > 5e-5 && d < 1.3e-4); } Neck t = k; t.rod = 1.5; CHECK(says(t, "truss rod")); CHECK(t.grade().level < 3); Neck b = k; b.rod = 2; CHECK(b.stringUp().relief < 0);
         int hit = 0; for (unsigned s = 1; s <= 12; ++s) { Neck q(s); q.sawRest(false); for (int i = 1; i <= 20; ++i) { q.start(i); for (double& v : q.proud[i]) v = 0; } q.ink(); for (int i = 0; i < 400 && q.inkLeft(); ++i) q.level(i % 3, 6e-6); hit += says(q, "crown left"); } printf("levelled until the ink was gone: %d of 12 untrued boards warned about a low fret\n", hit); CHECK(hit <= 2);
     }
+    // What your own neck blank brings. Nothing given: every number stays what it was, to the last digit
+    { const double no = NAN; for (unsigned s = 1; s <= 8; ++s) { Neck a(s), b(s); b.given(no, no, no, no, no); CHECK(a.gap0 == b.gap0 && a.side0 == b.side0 && a.rodDeep == b.rodDeep && a.stiffness(.1) == b.stiffness(.1));
+            b.given(.00175, .0002, .0098, .0064, .0005); CHECK(b.saddleGap() == .00175); CHECK(b.sideways() == .0002); CHECK(b.stiffness(.1)[0] != a.stiffness(.1)[0]); b.given(no, no, no, no, no); CHECK(a.gap0 == b.gap0 && a.side0 == b.side0 && a.rodDeep == b.rodDeep && a.rodLoose == b.rodLoose); }
+        Neck k(3); k.pare(2, 1, .5); Neck q(3); q.pare(2, 1); CHECK(std::fabs(2 * k.heel[2] - q.heel[2]) < 1e-12); CHECK(k.shopMin == q.shopMin);                      // a dull chisel takes half, and the same time
+        k.given(1, no, .5, no, -1); CHECK(k.gap0 == Neck(3).gap0 && k.rodDeep == Neck::ROD_DEEP && k.rodLoose == 0);                                                     // out of all reason: the shop's
+        // A deeper groove breaks through sooner under the same carving
+        auto passes = [&](double deep) { Neck c(5); c.given(no, no, deep, no, no); int i = 0; while (i < 400 && c.carve(0, .02, .3, 2e-4)) ++i; return i; }; const int shallow = passes(.0095), deep = passes(.0110); printf("carving passes until the rod shows: %d over a 9.5 mm groove, %d over an 11 mm one\n", shallow, deep); CHECK(deep < shallow && deep > 0 && shallow < 400); }
     printf("%d of %d checks passed\n", n - bad, n); return bad;
 }

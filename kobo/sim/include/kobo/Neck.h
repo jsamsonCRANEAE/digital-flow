@@ -8,7 +8,7 @@ class Neck {
 public:
     static constexpr int FR = 20, NS = 48, NA = 25, ST = 6, LANES = 3;
     static constexpr double NUT_W = .0445, W14 = .056, FB_T = .0064, CROWN = .00115, JOINT = .35780, SPAN = .29;     // SPAN: nut to where the heel begins to swell
-    static constexpr double ROD_DEEP = .01015;                             // underside of the truss rod below the neck face
+    static constexpr double ROD_W = .0056, ROD_DEEP = .01015;                             // underside of the truss rod below the neck face
     static constexpr double TO_SADDLE = .2874, HEEL_H = .080, CHEEKS = .042;                                        // joint to scale line; heel length; distance between the two cheeks
     static constexpr double NEED = .00145;                                 // bridge 9.0 - fretboard 6.4 - fret 1.15 mm
     static constexpr double PARE = 5e-5;                                    // one careful pass of the chisel. ESTIMATE
@@ -39,8 +39,16 @@ public:
         for (int s = 0; s < NS; ++s) for (int a = 0; a < NA; ++a) { const double w = width(station(s)) / 2 + .0012, sn = std::fabs(std::sin(angle(a))), cs = std::max(1e-9, std::cos(angle(a))); r[s * NA + a] = std::min(sn > 1e-9 ? w / sn : 9., .023 / cs); }
     }
 
+    // ---------- what your own blank brings, from the neck blank bench ----------
+    double rodDeep = ROD_DEEP, rodW = ROD_W, rodLoose = 0;                 // underside and width of the rod's channel as you cut it, and the play left beside the rod
+    // Anything that is not a number, or is out of all reason, means the shop's own: the draw this neck was born with, and the drawing's groove. So it can be called again and again
+    void given(double gap, double side, double deep, double wide, double loose) {
+        auto ok = [](double v, double a, double b) { return std::isfinite(v) && v >= a && v <= b; }; const Neck shop(seed);
+        gap0 = ok(gap, -.03, .03) ? gap : shop.gap0; side0 = ok(side, -.03, .03) ? side : shop.side0; rodDeep = ok(deep, .004, .016) ? deep : ROD_DEEP; rodW = ok(wide, .004, .012) ? wide : ROD_W; rodLoose = ok(loose, 0, .003) ? loose : 0;
+    }
+
     // ---------- heel ----------
-    void pare(int corner, int passes = 1) { heel[corner] += PARE * passes; shopMin += .5 * passes; }
+    void pare(int corner, int passes = 1, double bite = 1) { heel[corner] += PARE * passes * bite; shopMin += .5 * passes; }
     // Straightedge on the bare neck face: gap down to the top at the saddle line, and how far it lands from the centreline
     double saddleGap() const { return gap0 + ((heel[2] + heel[3]) - (heel[0] + heel[1])) / 2 * TO_SADDLE / HEEL_H; }
     double sideways() const { return side0 + ((heel[0] + heel[2]) - (heel[1] + heel[3])) / 2 * TO_SADDLE / CHEEKS; }
@@ -61,7 +69,7 @@ public:
         if (broke) return false; if (x0 > x1) std::swap(x0, x1); Vec h(NS); for (int s = 0; s < NS; ++s) h[s] = support(s, th); shopMin += .12; auto ease = [&](double x) { return std::min({1., .3 + (x - x0) / .02, .3 + (x1 - x) / .02}); };              // the iron enters and leaves the cut gently
         for (int s = 0; s < NS; ++s) { const double x = station(s); if (x < x0 || x > x1) continue; const double edge = ease(x); double high = 0; for (int q = 0; q < NS; ++q) if (station(q) >= x0 && station(q) <= x1 && std::fabs(station(q) - x) < .02 && ease(station(q)) >= edge) high = std::max(high, h[q]);
             const double lim = std::min(h[s], high - cut * edge); for (int a = 0; a < NA; ++a) { const double c = std::cos(angle(a) - th); if (c > .05) r[s * NA + a] = std::min(r[s * NA + a], lim / c); } }
-        for (int s = 0; s < NS; ++s) if (r[s * NA + NA / 2] < ROD_DEEP + .0006) { broke = true; failure = "The iron broke into the truss rod channel."; return false; } return true;
+        for (int s = 0; s < NS; ++s) if (r[s * NA + NA / 2] < rodDeep + .0006) { broke = true; failure = "The iron broke into the truss rod channel."; return false; } return true;
     }
     void rough(double leave = .0011) { for (double t : {0., -.62, .62, -1.1, 1.1, -.31, .31, -.86, .86}) for (int s = 0; s < NS; ++s) { const double lim = goalSupport(station(s), t) + leave; for (int a = 0; a < NA; ++a) { const double c = std::cos(angle(a) - t); if (c > .05) r[s * NA + a] = std::min(r[s * NA + a], lim / c); } } shopMin += 45; }
     double thick(double x) const { const int s = std::clamp(int(x / SPAN * (NS - 1) + .5), 0, NS - 1); return r[s * NA + NA / 2] + FB_T; }
@@ -111,7 +119,7 @@ public:
     std::array<double, 2> stiffness(double x) const {
         const int s = std::clamp(int(x / SPAN * (NS - 1) + .5), 0, NS - 1); double EA = 0, ES = 0, EI = 0; auto add = [&](double E, double w, double z0, double z1) { EA += E * w * (z1 - z0); ES += E * w * (z1 * z1 - z0 * z0) / 2; EI += E * w * (z1 * z1 * z1 - z0 * z0 * z0) / 3; };
         const double hw = width(x) / 2; for (int k = 0; k < 40; ++k) { const double z = -.024 * (k + .5) / 40; double half = 0; for (int a = NA / 2; a < NA - 1; ++a) { const double xa = r[s * NA + a] * std::sin(angle(a)), za = -r[s * NA + a] * std::cos(angle(a)), xb = r[s * NA + a + 1] * std::sin(angle(a + 1)), zb = -r[s * NA + a + 1] * std::cos(angle(a + 1)); if (za <= z && zb >= z) half = std::max(half, xa + (xb - xa) * (z - za) / std::max(1e-9, zb - za)); } half = std::min(half, hw); if (half > 0) add(E_NECK, 2 * half, z - .0003, z + .0003); }
-        add(-E_NECK, .0056, -ROD_DEEP, -.00065); add(E_BOARD, 2 * hw, 0, FB_T); const double c = ES / EA; return {EI - EA * c * c, c};
+        add(-E_NECK, rodW, -rodDeep, -.00065); add(E_BOARD, 2 * hw, 0, FB_T); const double c = ES / EA; return {EI - EA * c * c, c};
     }
     struct Set { Vec z; double relief = 0; std::array<double, ST> nut{}, saddle{}, action{}, comp{}, stand{}; double low = 0; };   // low: the bare nut end, curled up by the strings. z: crown heights by fret and lane, body frame; stand: bone showing above the bridge
     // The neck as a beam held at the body, under a total string pull T and a turned rod: strings curl it up, the rod curls it back.
@@ -148,12 +156,13 @@ public:
 
     // ---------- mentor and grade ----------
     std::vector<Advice> mentor() const {
-        std::vector<Advice> v; char t[320]; if (broke) v.push_back({2, failure, "Only about 4 mm of wood covers the rod, and less over its corners. Once it is open the neck has no strength there.", "Undo the last strokes. Caliper at frets 1 and 10 every few passes, and stop at 21.0 and 23.4 mm.", -1});
+        std::vector<Advice> v; char t[320]; if (broke) v.push_back({2, failure, (snprintf(t, sizeof t, "Only about %.0f mm of wood covers the rod at the first fret, and less over its corners. Once it is open the neck has no strength there.", (.0146 - rodDeep) * 1e3), std::string(t)), "Undo the last strokes. Caliper at frets 1 and 10 every few passes, and stop at 21.0 and 23.4 mm.", -1});
         int far = 0; for (int i = 1; i <= FR; ++i) if (std::fabs(slotError(i)) > std::fabs(slotError(far))) far = i;
         if (far && std::fabs(slotError(far)) > 2e-4) { const double e = slotError(far), c = 1200 * std::log2((SCALE - fretAt(far)) / (SCALE - slot[far])); double jump = 0; for (int i = 1; i <= far; ++i) jump = std::max(jump, std::fabs(slotError(i) - slotError(i - 1))); snprintf(t, sizeof t, "Slot %d is %.2f mm %s.", far, std::fabs(e) * 1e3, e > 0 ? "too near the bridge" : "too near the nut"); const std::string a = t; snprintf(t, sizeof t, "That fret will play %.0f cents %s on every string.%s", std::fabs(c), c > 0 ? "sharp" : "flat", far > 9 && jump < .5 * std::fabs(e) ? " The error grows from slot to slot: small errors add up when each slot is measured from the last." : ""); v.push_back({std::fabs(e) > 5e-4 ? 2 : 1, a, t, "Measure every slot from the nut. A bad slot can be filled with ebony dust and glue and cut again.", -1}); }
         for (int i = 1; i <= FR; ++i) if (deep[i] > slotGoal(i) + .0013) { snprintf(t, sizeof t, "Slot %d is %.1f mm deep.", i, deep[i] * 1e3); v.push_back({1, t, "The tang needs 1.8 mm, plus the 0.6 to 1.1 mm that rounding the board takes off its edges. Any deeper and each slot is a small hinge in the board.", "Put a strip of tape on the blade: 2.4 mm at the nut, 2.9 mm at fret 20.", -1}); break; }
         const auto e = shapeError(); if (!broke && e[1] > .0008) { snprintf(t, sizeof t, "The neck is %.1f mm thinner than planned in one place.", e[1] * 1e3); v.push_back({1, t, "Stiffness falls with the cube of depth, so a thin neck bows more under the same strings.", "Work the high facets, not the one you just cut.", -1}); }
         if (setback() > 1.2e-3) { snprintf(t, sizeof t, "You have taken %.1f mm off the whole heel.", setback() * 1e3); v.push_back({1, t, "The neck now sits nearer the bridge, so the bridge must move too and it leaves its plate inside.", "Take wood from one end or one side at a time, and fit it after every few strokes.", -1}); }
+        if (allIn() && rodLoose > 3e-4) { snprintf(t, sizeof t, "The rod has %.1f mm of play in its groove.", rodLoose * 1e3); v.push_back({1, t, "It can buzz against the wood when the low strings are played.", "On the next blank, cut the groove to fit your own rod, and lay a line of silicone in it before the board goes on.", -1}); }
         int sp = 0; for (int i = 1; i <= FR; ++i) sp += sprung[i] > 4e-5; if (sp) { snprintf(t, sizeof t, "%d fret%s lifted ends.", sp, sp > 1 ? "s have" : " has"); v.push_back({1, t, "You struck the middle first. The wire bows, the ends kick up, and the barbs lose their grip.", "Bend the wire a little tighter than the board first, to about 350 mm radius. Then pin both ends with a light tap and work inward.", -1}); }
         if (allIn()) { int w = 0; const double k = worstRock(&w); if (k > 4e-5) { snprintf(t, sizeof t, "Fret %d rocks: it stands %.2f mm above its neighbours.", w, k * 1e3); v.push_back({1, t, "A string pressed just behind it will rattle on top of it.", trued ? "Tap it again. If it is already down, ink the frets and run the levelling beam." : "The board was never trued, so the frets follow its bumps. Ink the frets and level them.", -1}); }
             for (int i = 1; i <= FR; ++i) if (left(i) < .00075) { snprintf(t, sizeof t, "Fret %d has only %.2f mm of crown left.", i, left(i) * 1e3); v.push_back({left(i) < .0006 ? 2 : 1, t, "It still plays, but little is left for the next levelling, and a low fret is harder to press cleanly.", "Stop as soon as the ink is gone from every fret.", -1}); break; }

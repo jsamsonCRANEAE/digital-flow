@@ -109,7 +109,8 @@ static void neck_io(IO o) { auto& k = *K; o.n(k.seed); for (double& v : k.slot) 
 API void neck_new(int seed) { K = std::make_unique<Neck>(seed); }
 API int neck_pack() { pack.clear(); neck_io({true, pack}); return (int)pack.size(); }
 API void neck_unpack() { if (inb.empty()) return; K = std::make_unique<Neck>(unsigned(inb[0])); neck_io({false, inb}); K->rng.seed(unsigned(K->seed * 131 + K->shopMin * 1000)); }
-API void neck_pare(int c, int n) { K->pare(c, n); }
+API void neck_given(double gap, double side, double deep, double wide, double loose) { K->given(gap, side, deep, wide, loose); }
+API void neck_pare(int c, int n, double bite) { K->pare(c, n, bite > 0 && bite <= 1 ? bite : 1); }
 API void neck_saw(int n, double x, double pull) { K->saw(n, x, pull); }
 API void neck_saw_rest(int chain) { K->sawRest(chain); }
 API int neck_carve(double th, double x0, double x1, double cut, int n) { bool ok = true; for (int i = 0; i < n && ok; ++i) ok = K->carve(th, x0, x1, cut); return ok; }
