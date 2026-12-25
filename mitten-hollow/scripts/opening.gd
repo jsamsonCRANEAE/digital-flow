@@ -13,7 +13,7 @@ static var now: Opening
 static func run(dt: float) -> bool:
 	var m := G.main
 	if m.state == "title": _first = not G.cfg.has("met"); return false
-	if _first and m.state == "play": _first = false; if (not m.bot or force) and not G.cfg.calm and not G.party.together() and G.fight.state == "off" and G.days.n == 1 and G.flat(G.player.position - START).length() < 3.0: now = Opening.new(); m.add_child(now); now._begin()
+	if _first and m.state == "play": _first = false; if (m.probe == null or force) and not G.cfg.calm and not G.party.together() and G.fight.state == "off" and G.days.n == 1 and G.flat(G.player.position - START).length() < 3.0: now = Opening.new(); m.add_child(now); now._begin()
 	if now == null or m.state != "opening": return false
 	now._tick(dt); return true
 

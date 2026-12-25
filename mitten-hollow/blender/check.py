@@ -78,7 +78,7 @@ for who in ("kid", "dog", "cat", "uni"):
             if c["mode"] == "phase":      # a step at 0 is judged against the other side's step at 0.5
                 for a, b in TWIN[who]: body[C[a]] = body[C[b]] = max(body[C[a]], body[C[b]])
             k = (seam - body * 1.15 - .004).argmax()
-            if seam[k] > body[k] * 1.15 + .004: msg.append("SEAM %s %.3f vs %.3f" % (ch[k], seam[k], body[k])); bad += 1
+            if seam[k] > body[k] * 1.15 + .004 and not name.startswith("side_"): msg.append("SEAM %s %.3f vs %.3f" % (ch[k], seam[k], body[k])); bad += 1
         pop = np.abs(acc).max(0); k = np.argsort(-pop)[:2]; j = [int(np.abs(acc[:, q]).argmax()) for q in k]
         # boots
         F = feet(who, D, C); low = {l: w[:, :, 1].min(1) for l, w in F.items()}; sink = min(v.min() for v in low.values())

@@ -53,7 +53,7 @@ var _phase := 0.0; var _glide := 0.0; var _foot := 1; var _throw := 9.0; var _wo
 var lift := 0.0; var _t := randf() * 10.0; var _clock := randf() * 10.0; var _squash := 0.0; var _sqv := 0.0; var _tail := Vector2.ZERO; var _capv := 0.0; var _sip := 0.0; var _air := 0.0
 var _blow := 0.0; var _from := PackedFloat32Array(); var _done := _pose.v.duplicate(); var _seam := 0.0; var _job := -1; var _todo := []; var _made := []; var _worn: Node3D; var _want := {}      # an outfit being made
 var mien: Face
-var _hurt := ""; var _aside := 0.0; var _back := 0.0; var _step := [1.0, 1.0]; var _toe := [0.0, 0.0]; var _was_toe := [0.0, 0.0]; var _calm := 0.0      # hit from where; how much of a step goes sideways (-1 left, 1 right) and backwards; and the boots' own bearings, for turning on the spot
+var _hurt := ""; var _fall := ""; var _aside := 0.0; var _back := 0.0; var _step := [1.0, 1.0]; var _toe := [0.0, 0.0]; var _was_toe := [0.0, 0.0]; var _calm := 0.0      # hit from where; how much of a step goes sideways (-1 left, 1 right) and backwards; and the boots' own bearings, for turning on the spot
 var tip := 0.0                   # leaning into a turn on the sled
 var giggle := 0.0
 var _gait := 0.0; var _fast := 0.0; var _pack_u := 0.0; var _wind_u := 0.0; var _jump_u := 0.0; var _jump_at := 0.0; var _jump_off := 0.0; var _was_low := false; var _look := Vector2.ZERO; var _sway := Vector2.ZERO; var _swayv := Vector2.ZERO; var _was_v := Vector3.ZERO; var _was_yaw := 0.0; var _was_at := Vector3.INF
@@ -390,7 +390,7 @@ func _pivot(dt: float, k: float) -> void:
 		if _step[i] >= 1.0 and (_step[1 - i] >= 1.0 or absf(d) > 1.25) and absf(d) > (0.60 if _calm < 0.18 else 0.10): _step[i] = 0.0; _was_toe[i] = _toe[i]
 		if _step[i] < 1.0: _step[i] = minf(1.0, _step[i] + dt / 0.15); _toe[i] = lerp_angle(_was_toe[i], yaw + clampf(wrapf(yaw - _was_way, -PI, PI) / maxf(dt, 0.001) * 0.05, -0.35, 0.35), smoothstep(0.0, 1.0, _step[i])); d = wrapf(yaw - _toe[i], -PI, PI)
 		var l: Node3D = [leg_l, leg_r][i]; if absf(d) < 0.001 and _step[i] >= 1.0: continue
-		var r := Basis(Vector3.UP, -d); var y := l.position.y + sin(PI * _step[i]) * 0.055; l.position = r * Vector3(-0.098 if i == 0 else 0.098, 0, 0) + Vector3.UP * y; l.basis = r * Basis.from_euler(l.rotation)
+		var r := Basis(Vector3.UP, -d); var y := l.position.y + sin(PI * _step[i]) * 0.055; l.position = r * Vector3(-0.098 if i == 0 else 0.098, 0, 0) + Vector3.UP * y; l.rotation.y = -d
 var _was_way := 0.0
 
 func _animate(dt: float) -> void:
@@ -457,7 +457,8 @@ func _animate(dt: float) -> void:
 		var top := k * (1.0 - 0.9 * busy) if _shot.name in ["land", "duck", "point"] else k
 		p.mix(_shot, q, k * (1.0 - seated), Moves.BODY); p.mix(_shot, q, top, Moves.HEAD); p.mix(_shot, q, top, Moves.ARMS); p.mix(_shot, q, k * legs, Moves.LEGS)
 		if _shot_t >= _shot.secs or (_shot_cut and _shot_k <= 0.0): _shot = null; _shot_k = 0.0; _shot_cut = false
-	var pl := _w("plop", plop > 0.0, 0.08, dt, 0.10); if pl > 0.0: p.mix(C["plop" + _hurt], 1.0 - plop / 1.15, pl)
+	if plop > 0.0 and W.get("plop", 0.0) <= 0.0: _fall = _hurt      # one fall, one way, whatever hits you while you are down
+	var pl := _w("plop", plop > 0.0, 0.08, dt, 0.10); if pl > 0.0: p.mix(C["plop" + _fall], 1.0 - plop / 1.15, pl)
 	if _seam > 0.0: _seam = maxf(0.0, _seam - dt / 0.1); for i in Moves.KID: p.v[i] = lerpf(p.v[i], _from[i], _seam * _seam)
 	# looking at someone, and the way a bundled-up body trails behind its own speed: one loose spring for each
 	var want := Vector2.ZERO
@@ -478,7 +479,7 @@ func _animate(dt: float) -> void:
 	arm_l.rotation = Vector3(v[Moves.AL], v[Moves.ALY], v[Moves.ALZ]); arm_r.rotation = Vector3(v[Moves.AR], v[Moves.ARY], v[Moves.ARZ]); arm_l.scale.y = 1.0 + v[Moves.ALS]; arm_r.scale.y = 1.0 + v[Moves.ARS]
 	leg_l.position.x = -0.098; leg_r.position.x = 0.098; leg_l.position.z = 0.0; leg_r.position.z = 0.0
 	leg_l.rotation = Vector3(v[Moves.LL], 0, v[Moves.LLZ]); leg_r.rotation = Vector3(v[Moves.LR], 0, v[Moves.LRZ]); leg_l.position.y = 0.34 + v[Moves.LLY]; leg_r.position.y = 0.34 + v[Moves.LRY]
-	if go > 0.0 and absf(hips - v[Moves.BY]) > 0.01: var r := Basis(Vector3.UP, (hips - v[Moves.BY]) * go * stand); for l: Node3D in [leg_l, leg_r]: l.position = r * l.position; l.basis = r * l.basis
+	if go > 0.0 and absf(hips - v[Moves.BY]) > 0.01: var q := (hips - v[Moves.BY]) * go * stand; for l: Node3D in [leg_l, leg_r]: l.position = Basis(Vector3.UP, q) * l.position; l.rotation.y += q
 	_pivot(dt, stand * (1.0 - go) * (1.0 - seated) * (1.0 - pl) * (1.0 - ju))
 	head.rotation = Vector3(v[Moves.HX] + _look.x - _sway.x * 0.6, clampf(v[Moves.HY] + _look.y, -1.2, 1.2), v[Moves.HZ] - _wob * 0.25 - _sway.y * 0.6); head.position.y = 0.99 + v[Moves.HYO]
 	_was_way = yaw
