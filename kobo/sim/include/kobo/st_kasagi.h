@@ -134,7 +134,7 @@ public:
     // ---------- 3. the groove ----------
     static double station(int i) { return G0 + (G1 - G0) * i / (NG - 1); }
     bool inPocket(int i) const { return station(i) < G0 + POCKET - 1e-9; }
-    void chop(double p) { if (seated) return; for (int i = 0; i < NG; ++i) if (inPocket(i)) g[i] += .001 * p; ++chops; shopMin += .6; }
+    void chop(double p) { if (seated) return; double high = 1; for (int i = 0; i < NG; ++i) if (inPocket(i)) high = std::min(high, g[i]); for (int i = 0; i < NG; ++i) if (inPocket(i)) g[i] = std::max(g[i], high + .001 * p); ++chops; shopMin += .6; }      // the chisel takes the high places first
     // The plough over a stretch of the neck. push is how hard the hand leans away from the fence, 0 to 1
     double plough(double x0, double x1, double p, double push = 0) { if (seated) return 0; if (x0 > x1) std::swap(x0, x1); double most = 0; for (int i = 0; i < NG; ++i) { const double x = station(i); if (x < x0 - 1e-9 || x > x1 + 1e-9 || (inPocket(i) && g[i] < .004)) continue; const double n = std::max(g[i], std::min(stop, g[i] + .00075 * p)); most = std::max(most, n - g[i]); g[i] = n; if (push > .35) w[i] += .00015 * (push - .35); } shopMin += std::fabs(x1 - x0) / (G1 - G0); return most; }
     void openNut(double p) { if (!seated) { nutW += .0005 * p; shopMin += 1; } }
