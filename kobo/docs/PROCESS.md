@@ -1,6 +1,6 @@
 # Build procedure: steel-string acoustic guitar
 
-71 operations. Hands-on 87-158 hours for a careful first or second build, plus 72 days of waiting if nothing overlaps. Lengths and slot positions are in `PLAN.md`.
+71 operations. Hands-on 87-158 hours for a careful first or second build, plus 74 days of waiting if nothing overlaps. Lengths and slot positions are in `PLAN.md`.
 
 **Read this first.** Two AI audits found that the earlier version could not be followed to a finished guitar. This version fixes what they found. No luthier has built from it yet, so treat it as a draft plan, not a proven one. Times marked (est.) are estimates. The rest come from `data/craft.json`, read as search extracts and not as opened pages.
 
@@ -25,6 +25,8 @@
 | kiridashi | marking knife |
 | tampo | polishing pad |
 | loupe | hand magnifier |
+| screw clamp | steel bar clamp with a screw handle |
+| clothes peg | wooden clothes-peg, wound with a rubber band |
 | nata | splitting knife, struck on the back |
 | kizuchi | wooden mallet |
 | kebiki | marking gauge |
@@ -38,9 +40,9 @@ Every risky cut is made once on wood that does not matter.
    - Tools: whetstone, kanna, nomi 24
    - Time: 60-180 min (est.)
    - Move on when: The iron takes a full-width, see-through shaving from spruce
-   - Why: Most first-build tear-out is a dull edge.
+   - Why: A dull edge skates, crushes the spruce and makes tear-out worse.
    - If not: It skates or tears: back to the 1000 stone until you feel a burr along the whole edge.
-   - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
+   - **Safety**: Clamp the work. Keep both hands behind the cutting edge. On the stone your fingertips press close behind the edge. Never run a finger along it.
 2. Plane a joint on two scraps, glue it, and break it the next day.
    - Tools: kanna, shooting board, glue brush
    - Time: 45-90 min (est.), then wait 24 h
@@ -153,11 +155,11 @@ The rosette is flush and the top is as thin as its own stiffness allows.
    - Time: 20-40 min (est.)
    - Move on when: 287.4 = 645.2 / 2^(14/12)
    - Why: These lines place braces only. The bridge is located later, from the finished neck.
-3. Cut the rosette channel 1.5 mm deep around a 6 mm centre pin. Inlay the rosette and level it.
-   - Tools: circle cutter, nomi 6, scraper
-   - Time: 60-180 min, then wait 24 h
+3. Cut the rosette channel 1.5 mm deep around a 6 mm centre pin. Glue in the rosette. Plane it close with a small plane the next day, and level it flush after three days.
+   - Tools: circle cutter, nomi 6, small kanna, scraper
+   - Time: 60-180 min, then wait 72 h
    - Move on when: Flush to the touch
-   - Why: Doing this before final thickness keeps the levelling from thinning the top.
+   - Why: Doing this before final thickness keeps the levelling from thinning the top. Water in the glue swells the wood round the ring. Level it too soon and it sinks later.
    - **Safety**: Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.
 4. Plane the inside face down in stages. Stop at 3.2 mm. First guitar: finish between 2.9 and 3.1 mm.
    - Tools: kanna, thickness caliper
@@ -209,7 +211,7 @@ Quartersawn spruce braces, curved to the dome and glued.
    - Why: The crossing sits between the soundhole and the bridge, where the top is pushed down hardest. A loose lap is a hinge there.
    - If not: Loose: make another leg. Glue does not fill a lap.
    - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
-4. Check the air is 40-50% RH. Lay the top show face down in the 7.6 m dish and glue the X. Dry-clamp everything first, with every clamp set out. Then spread the glue.
+4. Bring the air as near to 45% RH as you can, never outside 40-50%. Lay the top show face down in the 7.6 m dish, on a sheet of card that covers the grit, and glue the X. Dry-clamp everything first, with every clamp set out. Then spread the glue.
    - Tools: glue brush, radius dish, go bar deck, go bar, hygrometer
    - Time: 60 min, then wait 1 h
    - Move on when: Go-bars every 50-75 mm; continuous thin squeeze-out
@@ -227,6 +229,12 @@ Quartersawn spruce braces, curved to the dome and glued.
    - Time: 120-180 min, then wait 48 h
    - Move on when: Back holds its arch
    - **Safety**: Go-bars are springs. Wear eye protection.
+7. Glue a patch over the open side of the X crossing: a spruce cap 3 mm thick. Do it before you carve.
+   - Tools: glue brush
+   - Time: 15-30 min (est.), then wait 12 h
+   - Move on when: No lifted edge when you run a fingernail round it
+   - Why: The slot leaves only half the brace here. Our stress runs put this spot closest to its limit of any wood in the top. Wood held under load for ten years keeps only about 60% of its short-test strength, so without the patch there may be no margin left. By our sums a 3 mm cap gives back all the stiffness the slot took, and a 2 mm cap about four fifths. Some makers use cotton cloth. We found no figures for it.
+   - If not: Lifted edge: peel it, scrape clean and glue a new one.
 
 ## 5. Voice the top (響, hibiki)
 
@@ -237,23 +245,17 @@ Take away only the wood that is holding the sound back, and stop in time.
    - Time: 90-180 min
    - Move on when: Ends 2.5 mm; X still 15.5 mm high within 40 mm of the crossing
    - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
-2. Glue a patch over the open side of the X crossing: a spruce cap about 2 mm thick, or tight cotton cloth about 40 mm square.
-   - Tools: glue brush
-   - Time: 15-30 min (est.), then wait 12 h
-   - Move on when: No lifted edge when you run a fingernail round it
-   - Why: The slot leaves only half the brace here. Our stress runs put this spot closest to its limit of any wood in the top. Wood held under load for ten years keeps only about 60% of its short-test strength, so without the patch there may be no margin left.
-   - If not: Lifted edge: peel it, scrape clean and glue a new one.
-3. Shave, tap, listen, write it down. First guitar: stop at the drawn profile.
+2. Shave, tap, listen, write it down. First guitar: stop at the drawn profile.
    - Tools: small kanna, microphone
    - Time: 60-120 min (est.)
    - Move on when: Stop at the first of these: the ring mode closes; the X legs reach 8 mm at the scallop; the tone bars reach 6 mm
    - Why: Stiffness goes with the cube of height, so each equal shaving does more than the last. A stiff top still makes a guitar. An over-carved one caves in.
    - If not: Past a limit: glue on a new brace now. It cannot be done later.
-4. Optional: support the top at its nodes, drive it near 250 Hz and watch the sand settle.
+3. Optional: support the top at its nodes, drive it near 250 Hz and watch the sand settle.
    - Tools: tone generator, sand
    - Time: 30-60 min (est.)
    - Move on when: Sand draws a closed ring in the lower bout
-5. Carve the back braces: round the tops and taper the last 40 mm to 2.5 mm.
+4. Carve the back braces: round the tops and taper the last 40 mm to 2.5 mm.
    - Tools: nomi 24, small kanna
    - Time: 60 min
    - Move on when: Ends 2.5 mm
@@ -282,19 +284,21 @@ Two flat strips take the shape of the mould.
 
 Blocks, linings, top and back become one body.
 
-1. Shape the neck block and tail block to the curve of the sides and glue them in. Cut the slot for the truss rod in the neck block.
-   - Tools: glue brush, cam clamp, nomi 12
-   - Time: 120-240 min, then wait 12 h
+1. Shape the neck block and tail block to the curve of the sides and glue them in. Run their grain from side to side. Cut the slot for the truss rod in the neck block, 10 mm wide for the nut of the rod.
+   - Tools: glue brush, screw clamp, nomi 12
+   - Time: 120-240 min, then wait 24 h
    - Move on when: Square to the centreline
+   - Why: Cam clamps are too weak for this joint. Use screw clamps, one block at a time.
 2. Trim the sides, both edges to their dishes, until they are 80.5 mm deep at the neck, 96.4 mm at the waist and 99.5 mm at the tail. Do not plane straight between the ends.
    - Tools: small kanna, radius dish
    - Time: 60 min
    - Move on when: 86 and 105 mm once the top and back are on
    - **Safety**: Clamp the work. Keep both hands behind the cutting edge.
-3. Glue in the kerfed linings and side supports, a little proud.
-   - Tools: spool clamp, glue brush
+3. Glue the cotton strips across the inside of the sides first. Then glue the kerfed linings over their ends, a little proud, with a clothes-peg every 25 mm.
+   - Tools: clothes peg, glue brush
    - Time: 120-240 min, then wait 12 h
    - Move on when: No gaps against the sides
+   - Why: A strip that stops short of the lining can start a crack at its own end.
 4. Chalk the linings. Sand rim and linings together in the 7.6 m dish on the top edge and the 4.6 m dish on the back edge. The back edge can also wait until the top is glued on.
    - Tools: radius dish, sandpaper
    - Time: 60 min (est.)
@@ -367,7 +371,7 @@ A straight neck at the right angle, with twenty level frets.
 
 The whole guitar goes together once, without glue or finish.
 
-1. Make the bridge, or buy one: ebony or rosewood, 152 mm long, 9.0 mm thick, grain across the guitar. Drill six 4.8 mm pin holes. Cut the saddle slot 3.2 mm wide and 5.0 mm deep. Shape the wings to 3.8 mm.
+1. Make the bridge, or buy one: ebony or rosewood, 152 mm long, 39 mm deep in the middle, grain across the guitar. Start 9.4 mm thick, because fitting the foot to the dome takes 0.4 mm out of the middle and leaves 9.0. Drill six 4.8 mm pin holes. Cut the saddle slot 3.2 mm wide and 5.0 mm deep. Shape the wings to 3.8 mm.
    - Tools: drill, nomi 12, scraper, files
    - Time: 45-240 min
    - Move on when: Pin holes spaced 10.8 mm

@@ -77,14 +77,14 @@ def plates(top='sitka', back='rosewood'):
         x0, x1 = sorted((0, s * 204))
         slab(f'billet_{n}', [(x0, 14), (x1, 14), (x1, -509), (x0, -509)][::1 if s < 0 else -1], -T_TOP, 1.6, f'wood:{top}', bevel=.6, mirror=True)
     slab('board', STOCK, -T_TOP, 0, f'wood:{top}', grid=22, mirror=True)
-    slab('top', OUT, -T_TOP, 0, f'wood:{top}', holes=[hole, [(-3.2, -2), (3.2, -2), (3.2, -40), (-3.2, -40)]], grid=11, mirror=True)   # second hole: truss rod slot, hidden by the fretboard
+    slab('top', OUT, -T_TOP, 0, f'wood:{top}', holes=[hole, [(-5, -2), (5, -2), (5, -40), (-5, -40)]], grid=11, mirror=True)   # second hole: room for the nut end of the truss rod, hidden by the fretboard
     slab('offcut', STOCK, -T_TOP, 0, f'wood:{top}', holes=[OUT], mirror=True)
     slab('hole_plug', hole, -T_TOP, 0, f'wood:{top}', mirror=True)
     slab('back', OUT, -T_BACK, 0, f'wood:{back}', grid=18, mirror=True)
     slab('back_strip', [(-9, -42), (9, -42), (9, -G.LENGTH + 22), (-9, -G.LENGTH + 22)], 0, 2.5, 'wood:sitka', bevel=.8, uv='x')   # cross-grain cleat over the seam
     r = []
     for a, b, m in ((55, 56.2, 'wood:ebony'), (56.2, 63.8, 'pearl'), (63.8, 65, 'wood:ebony')):
-        r.append(slab('r', circle(b, 96, (0, G.HOLE_Y)), -.6, .06, m, holes=[circle(a, 96, (0, G.HOLE_Y))]))
+        r.append(slab('r', circle(b, 96, (0, G.HOLE_Y)), -1.4, .06, m, holes=[circle(a, 96, (0, G.HOLE_Y))]))
     # Rosette tiles: a ring of overlapping seigaiha waves
     for k in range(36):
         a = 2 * math.pi * k / 36
@@ -186,29 +186,33 @@ def sides(wood='rosewood', steps=16):
 def box_parts(back='rosewood'):
     y0, y1, z0 = -T_SIDE - .5, -42, -G.DEPTH_NECK + T_BACK      # neck block, slotted for the truss rod
     join('neck_block', [box('n', (68, y0 - y1, -10.6 - z0), (0, (y0 + y1) / 2, (z0 - 10.6) / 2), 'wood:mahogany', 1, uv='x'),
-                        *[box('n', (30.8, y0 - y1, 10.6 - T_TOP), (s * 18.6, (y0 + y1) / 2, (-10.6 - T_TOP) / 2), 'wood:mahogany', .4, uv='x') for s in (-1, 1)]])
+                        *[box('n', (29, y0 - y1, 10.6 - T_TOP), (s * 19.5, (y0 + y1) / 2, (-10.6 - T_TOP) / 2), 'wood:mahogany', .4, uv='x') for s in (-1, 1)]])
     slab('tail_block', [(-38, -G.LENGTH + 22), (38, -G.LENGTH + 22), (38, -G.LENGTH + T_SIDE + .6), (-38, -G.LENGTH + T_SIDE + .6)], -G.DEPTH_TAIL + T_BACK, -T_TOP, 'wood:mahogany', bevel=1.5, uv='x')
     inn = offset(OUT, T_SIDE)
     for name, top in (('lining_top', True), ('lining_back', False)):
         obs = []
-        c = G.outline(300)
+        NK = 238
+        c = G.outline(NK)
         a, b = offset(c, T_SIDE), offset(c, T_SIDE + 6)
         bm = bmesh.new()
-        for i in range(300):                              # kerfed lining: a row of small blocks on a bendable web
-            j = (i + 1) % 300
-            if abs(c[i, 0]) < 38 and (c[i, 1] > -20 or c[i, 1] < -G.LENGTH + 20):
+        along = []
+        for i in range(NK):                               # kerfed lining: a row of small blocks on a bendable web, a saw cut every quarter inch
+            j = (i + 1) % NK
+            if abs(c[i, 0]) < 34 and c[i, 1] > -20 or abs(c[i, 0]) < 38 and c[i, 1] < -G.LENGTH + 20:
                 continue
             p, q, r, s = a[i], a[i] + (a[j] - a[i]) * .82, b[i] + (b[j] - b[i]) * .82, b[i]
             y = c[i, 1]
             z0 = -T_TOP if top else -depth(y) + T_BACK
             k = -1 if top else 1
             v = [bm.verts.new((*e, z0 + k * h)) for e, h in ((p, 0), (q, 0), (r, 0), (s, 0), (p, 15), (q, 15), (r, 5), (s, 5))]
+            along += [((h + d) / 256, (i + t) * 6.35 / 512) for t, d, h in ((0, 0, 0), (.82, 0, 0), (.82, 6, 0), (0, 6, 0), (0, 0, 15), (.82, 0, 15), (.82, 6, 5), (0, 6, 5))]
             for f in ((0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
                 bm.faces.new([v[x] for x in f])
-        finish(name, bm, 'wood:mahogany', None, uv='z')
+        ob = finish(name, bm, 'wood:mahogany', None, uv='z'); me = ob.data          # the grain runs along the strip, or its thin web would snap at the first bend
+        for l in me.loops: me.uv_layers['grain'].data[l.index].uv = along[l.vertex_index]
     slab('bridge_plate', G.BRIDGE_PLATE, -T_TOP - 2.4, -T_TOP, 'wood:maple', bevel=.6, uv='x')
     for k, y in enumerate((-62, -170, -300, -410)):
-        w = G.half_width(y) - 9
+        w = G.half_width(y) - G.INSET
         t = np.linspace(-1, 1, 33)
         hh = 13 * (np.clip((1 - np.abs(t)) / .2, 0, 1) ** .8 * .84 + .16)
         V = [(x * w, y + s * 4, 0 if e == 0 else h) for x, h in zip(t, hh) for s, e in ((-1, 0), (-1, .8), (0, 1), (1, .8), (1, 0))]
@@ -225,7 +229,7 @@ def box_parts(back='rosewood'):
         s = 1 if back_edge else -1
         prof = [(-2.0, 0), (.12, 0), (.12, 6), (-2.0, 6)]
         parts = []
-        for pr, m in ((prof, 'wood:maple'), ([(-3.1, -.02), (-2.0, -.02), (-2.0, 1.2), (-3.1, 1.2)], 'wood:ebony')):
+        for pr, m in ((prof, 'wood:maple'), ([(-3.1, -.02), (-2.0, -.02), (-2.0, 1.2), (-3.1, 1.2)], 'wood:ebony'))[:1 if back_edge else 2]:       # the black line runs round the top only
             bm = bmesh.new()
             rows = []
             for u, v in pr:
@@ -307,7 +311,7 @@ def neck(wood='mahogany', fb='ebony', ends=False):
     ten = box('tenon', (19, 26, 58), (0, -12, -38), f'wood:{wood}', .5, uv='y')
     if ends: bpy.data.objects.remove(shaft)
     join('neck', ([] if ends else [shaft]) + [hs, fp, *mark, cap, ten])
-    box('truss_rod', (5.6, 392, 9.5), (0, G.NUT_Y - 200, -5.4), 'steel_dark', 1)     # ends 38 mm inside the body, in the neck block
+    join('truss_rod', [box('r', (6.35, 308, 9.5), (0, G.NUT_Y - 181, -5.4), 'steel_dark', 1), box('r', (9.5, 54, 9.5), (0, G.NUT_Y - 362, -5.4), 'steel', 1.5)])     # 362 mm long, from 27 mm behind the nut to 31 mm inside the body; its nut end is wider
     # Fretboard, radiused, with real slots at each fret
     n = 17
     y0, y1 = G.NUT_Y, G.NUT_Y - G.fret_y(20) - 7

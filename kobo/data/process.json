@@ -19,8 +19,8 @@
     "basis": "E",
     "wait_h": 0,
     "check": "The iron takes a full-width, see-through shaving from spruce",
-    "hazard": "Clamp the work. Keep both hands behind the cutting edge.",
-    "why": "Most first-build tear-out is a dull edge.",
+    "hazard": "Clamp the work. Keep both hands behind the cutting edge. On the stone your fingertips press close behind the edge. Never run a finger along it.",
+    "why": "A dull edge skates, crushes the spruce and makes tear-out worse.",
     "fail": "It skates or tears: back to the 1000 stone until you feel a burr along the whole edge."
    },
    {
@@ -341,10 +341,11 @@
     "fail": ""
    },
    {
-    "do": "Cut the rosette channel 1.5 mm deep around a 6 mm centre pin. Inlay the rosette and level it.",
+    "do": "Cut the rosette channel 1.5 mm deep around a 6 mm centre pin. Glue in the rosette. Plane it close with a small plane the next day, and level it flush after three days.",
     "tools": [
      "circle_cutter",
      "nomi_6",
+     "small_kanna",
      "scraper"
     ],
     "minutes": [
@@ -352,10 +353,10 @@
      180
     ],
     "basis": "S",
-    "wait_h": 24,
+    "wait_h": 72,
     "check": "Flush to the touch",
     "hazard": "Rosewood, ebony, cedar and shell dust are sensitisers. Extract the dust and wear a respirator.",
-    "why": "Doing this before final thickness keeps the levelling from thinning the top.",
+    "why": "Doing this before final thickness keeps the levelling from thinning the top. Water in the glue swells the wood round the ring. Level it too soon and it sinks later.",
     "fail": ""
    },
    {
@@ -504,7 +505,7 @@
     "fail": "Loose: make another leg. Glue does not fill a lap."
    },
    {
-    "do": "Check the air is 40-50% RH. Lay the top show face down in the 7.6 m dish and glue the X. Dry-clamp everything first, with every clamp set out. Then spread the glue.",
+    "do": "Bring the air as near to 45% RH as you can, never outside 40-50%. Lay the top show face down in the 7.6 m dish, on a sheet of card that covers the grit, and glue the X. Dry-clamp everything first, with every clamp set out. Then spread the glue.",
     "tools": [
      "glue_brush",
      "radius_dish",
@@ -561,6 +562,22 @@
     "hazard": "Go-bars are springs. Wear eye protection.",
     "why": "",
     "fail": ""
+   },
+   {
+    "do": "Glue a patch over the open side of the X crossing: a spruce cap 3 mm thick. Do it before you carve.",
+    "tools": [
+     "glue_brush"
+    ],
+    "minutes": [
+     15,
+     30
+    ],
+    "basis": "E",
+    "wait_h": 12,
+    "check": "No lifted edge when you run a fingernail round it",
+    "hazard": "",
+    "why": "The slot leaves only half the brace here. Our stress runs put this spot closest to its limit of any wood in the top. Wood held under load for ten years keeps only about 60% of its short-test strength, so without the patch there may be no margin left. By our sums a 3 mm cap gives back all the stiffness the slot took, and a 2 mm cap about four fifths. Some makers use cotton cloth. We found no figures for it.",
+    "fail": "Lifted edge: peel it, scrape clean and glue a new one."
    }
   ]
  },
@@ -586,22 +603,6 @@
     "hazard": "Clamp the work. Keep both hands behind the cutting edge.",
     "why": "",
     "fail": ""
-   },
-   {
-    "do": "Glue a patch over the open side of the X crossing: a spruce cap about 2 mm thick, or tight cotton cloth about 40 mm square.",
-    "tools": [
-     "glue_brush"
-    ],
-    "minutes": [
-     15,
-     30
-    ],
-    "basis": "E",
-    "wait_h": 12,
-    "check": "No lifted edge when you run a fingernail round it",
-    "hazard": "",
-    "why": "The slot leaves only half the brace here. Our stress runs put this spot closest to its limit of any wood in the top. Wood held under load for ten years keeps only about 60% of its short-test strength, so without the patch there may be no margin left.",
-    "fail": "Lifted edge: peel it, scrape clean and glue a new one."
    },
    {
     "do": "Shave, tap, listen, write it down. First guitar: stop at the drawn profile.",
@@ -709,10 +710,10 @@
   "goal": "Blocks, linings, top and back become one body.",
   "ops": [
    {
-    "do": "Shape the neck block and tail block to the curve of the sides and glue them in. Cut the slot for the truss rod in the neck block.",
+    "do": "Shape the neck block and tail block to the curve of the sides and glue them in. Run their grain from side to side. Cut the slot for the truss rod in the neck block, 10 mm wide for the nut of the rod.",
     "tools": [
      "glue_brush",
-     "cam_clamp",
+     "screw_clamp",
      "nomi_12"
     ],
     "minutes": [
@@ -720,10 +721,10 @@
      240
     ],
     "basis": "S",
-    "wait_h": 12,
+    "wait_h": 24,
     "check": "Square to the centreline",
     "hazard": "",
-    "why": "",
+    "why": "Cam clamps are too weak for this joint. Use screw clamps, one block at a time.",
     "fail": ""
    },
    {
@@ -744,9 +745,9 @@
     "fail": ""
    },
    {
-    "do": "Glue in the kerfed linings and side supports, a little proud.",
+    "do": "Glue the cotton strips across the inside of the sides first. Then glue the kerfed linings over their ends, a little proud, with a clothes-peg every 25 mm.",
     "tools": [
-     "spool_clamp",
+     "clothes_peg",
      "glue_brush"
     ],
     "minutes": [
@@ -757,7 +758,7 @@
     "wait_h": 12,
     "check": "No gaps against the sides",
     "hazard": "",
-    "why": "",
+    "why": "A strip that stops short of the lining can start a crack at its own end.",
     "fail": ""
    },
    {
@@ -978,7 +979,7 @@
   "goal": "The whole guitar goes together once, without glue or finish.",
   "ops": [
    {
-    "do": "Make the bridge, or buy one: ebony or rosewood, 152 mm long, 9.0 mm thick, grain across the guitar. Drill six 4.8 mm pin holes. Cut the saddle slot 3.2 mm wide and 5.0 mm deep. Shape the wings to 3.8 mm.",
+    "do": "Make the bridge, or buy one: ebony or rosewood, 152 mm long, 39 mm deep in the middle, grain across the guitar. Start 9.4 mm thick, because fitting the foot to the dome takes 0.4 mm out of the middle and leaves 9.0. Drill six 4.8 mm pin holes. Cut the saddle slot 3.2 mm wide and 5.0 mm deep. Shape the wings to 3.8 mm.",
     "tools": [
      "drill",
      "nomi_12",

@@ -4,12 +4,12 @@ Gathered 2026-12-23. Prices are **web search extracts, not opened product pages*
 
 | After tax | Low | Middle | High |
 |---|---:|---:|---:|
-| Parts and wood, sapele guitar | $849 | $939 | $1,030 |
-| Parts and wood, Indian rosewood guitar | $1,116 | $1,200 | $1,285 |
-| Tools for the garage | $2,182 | $2,606 | $3,031 |
+| Parts and wood, sapele guitar | $752 | $868 | $985 |
+| Parts and wood, Indian rosewood guitar | $1,013 | $1,123 | $1,234 |
+| Tools for the garage | $2,355 | $2,854 | $3,352 |
 | Jigs you make yourself | $212 | $224 | $235 |
-| **First guitar, sapele, everything** | $3,242 | $3,770 | $4,297 |
-| **First guitar, rosewood, everything** | $3,510 | $4,030 | $4,551 |
+| **First guitar, sapele, everything** | $3,319 | $3,946 | $4,573 |
+| **First guitar, rosewood, everything** | $3,580 | $4,201 | $4,821 |
 
 The workbook `shopping/garage_and_first_guitar.xlsx` recalculates when you mark what you already own.
 
@@ -38,14 +38,15 @@ The workbook `shopping/garage_and_first_guitar.xlsx` recalculates when you mark 
 | Sitka spruce top set, AAA | Traditional grade, dreadnought size | 1 | $90.00 | [Pacific Rim Tonewoods (Concrete, WA)](https://pacificrimtonewoods.com/products/traditional-tonewood-sitka) | essential |
 | Sapele back and side set | Dreadnought: backs 22 x 8-1/2 in, sides 32 x 5 in; simulator sides are about 760 x 105 mm | 1 | $29.99–69.01 | [StewMac ($29.99) / Exotic Wood Zone ($49.99 sale to $69.01)](https://www.stewmac.com/tonewoods/sawmill-specials/sapele-back--side-set-for-dreadnought-guitar/) | essential |
 | Indian rosewood back and side set, AAA | Dreadnought, solid Dalbergia latifolia, unsanded | 1 | $129.99–175.00 | [StewMac ($129.99) / Allied Lutherie ($175.00)](https://www.stewmac.com/tonewoods/shop-tonewood-by-instrument/acoustic-guitar-wood/acoustic-guitar-backs-and-sides/indian-rosewood-back-side-set-for-dreadnought-guitar/) | essential |
-| Mahogany neck blank, one piece | About 4 x 3 x 23-24 in, quartersawn | 1 | $115.49–119.49 | [StewMac (Honduran AAA $115.49, Sipo $119.49)](https://www.stewmac.com/tonewoods/shop-tonewood-by-instrument/acoustic-guitar-wood/acoustic-guitar-necks/sipo-mahogany-neck-blank-for-acoustic-guitar/) | essential |
+| ALTERNATIVE: mahogany neck blank, one piece | About 4 x 3 x 23-24 in, quartersawn | 1 | $115.49–119.49 | [StewMac (Honduran AAA $115.49, Sipo $119.49)](https://www.stewmac.com/tonewoods/shop-tonewood-by-instrument/acoustic-guitar-wood/acoustic-guitar-necks/sipo-mahogany-neck-blank-for-acoustic-guitar/) | essential, not in total |
+| Neck board, mahogany, khaya or sapele, 4/4 quartersawn | 1 x 4 in, 4 ft long. It must still be 23 x 90 x 900 mm after planing | 1 | $10.00–17.00 | [Crosscut Hardwoods, Seattle, or Edensaw Woods](https://www.crosscuthardwoods.com/locations--hours.html) | essential |
 | ALTERNATIVE: neck blank cut from 12/4 sapele or khaya | About 2 board feet | 1 | $25.00–45.00 | [Crosscut Hardwoods, Seattle](https://www.crosscuthardwoods.com/thick-stock.html) | essential, not in total |
 | Slotted, radiused fretboard, lower-cost wood | 25.34 in scale, 16 in radius, 20 slots | 1 | $34.99–51.49 | [StewMac (from $34.99; Crelicam ebony $51.49)](https://www.stewmac.com/tonewoods/shop-tonewood-by-instrument/acoustic-guitar-wood/acoustic-guitar-fingerboards/slotted-fingerboard-for-martin-guitar/) | essential |
 | Slotted, radiused fretboard, ebony | 25.34 in scale, 16 in radius, 20 slots | 1 | $64.99 | [StewMac](https://www.stewmac.com/tonewoods/shop-tonewood-by-instrument/acoustic-guitar-wood/acoustic-guitar-fingerboards/slotted-fingerboard-for-martin-guitar/) | essential |
 | ALTERNATIVE: unslotted board to slot by hand | East Indian rosewood 3/8 x 2-13/16 x 21 in ($15.99) or Macassar ebony 3/8 x 2-3/4 x 22 in ($21.50) | 1 | $15.99–21.50 | [Woodcraft](https://www.woodcraft.com/products/rosewood-east-indian-guitar-finger-board-3-8-x-2-13-16-x-21) | essential, not in total |
 | Peghead overlay veneer | Pau ferro (budget) | 1 | $11.49 | [StewMac](https://www.stewmac.com/tonewoods/shop-tonewood-by-instrument/acoustic-guitar-wood/acoustic-guitar-necks/peghead-overlay-veneer/) | essential |
 | Peghead overlay veneer | Ebony (premium) | 1 | $19.99 | [StewMac](https://www.stewmac.com/tonewoods/shop-tonewood-by-instrument/acoustic-guitar-wood/acoustic-guitar-necks/peghead-overlay-veneer/) | essential |
-| Ebony flattop bridge blank | To carve the 152 x 34 x 9 mm bridge | 1 | $22.49–24.99 | [StewMac](https://www.stewmac.com/parts-and-hardware/all-hardware-and-parts-by-instrument/acoustic-guitar-parts/acoustic-guitar-bridges-and-tailpieces/flattop-guitar-bridge-blank/) | essential |
+| Ebony flattop bridge blank | To finish at 152 x 39 x 9 mm it must be at least 156 x 41 x 9.4 mm | 1 | $22.49–24.99 | [StewMac](https://www.stewmac.com/parts-and-hardware/all-hardware-and-parts-by-instrument/acoustic-guitar-parts/acoustic-guitar-bridges-and-tailpieces/flattop-guitar-bridge-blank/) | essential |
 | ALTERNATIVE: finished ebony bridge | Ready-made, saddle not included | 1 | $59.49 | [StewMac](https://www.stewmac.com/parts-and-hardware/all-hardware-and-parts-by-instrument/acoustic-guitar-parts/acoustic-guitar-bridges-and-tailpieces/acoustic-guitar-bridge/) | essential, not in total |
 | Sitka spruce brace blanks | 19 x 2 x 3/4 in each; three make a dreadnought top and back set | 3 | $16.59 | [StewMac](https://www.stewmac.com/tonewoods/shop-tonewood-by-instrument/acoustic-guitar-wood/braces-and-blocks-and-blanks-for-acoustic-guitar/uncarved-guitar-braces/) | essential |
 | Kerfed lining, mahogany | Strips; a dreadnought takes eight | 8 | $6.09–6.49 | [StewMac (traditional $6.09, reverse $6.49)](https://www.stewmac.com/tonewoods/shop-tonewood-by-instrument/acoustic-guitar-wood/kerfed-lining/kerfed-guitar-linings/) | essential |
@@ -55,12 +56,13 @@ The workbook `shopping/garage_and_first_guitar.xlsx` recalculates when you mark 
 | Curly maple binding | 0.080 x 0.250 x 33-1/2 in; four for two 1.51 m rims plus one spare | 5 | $9.29 | [StewMac](https://www.stewmac.com/luthier-tools-and-supplies/materials/binding-and-trim/wood-binding--purfling/natural-wood-bindings/) | essential |
 | Black maple purfling, pack of 6 | 0.020 x 3/32 x 31-1/2 in | 1 | $18.48 | [StewMac](https://www.stewmac.com/luthier-tools-and-supplies/materials/binding-and-trim/wood-binding--purfling/maple-purfling/) | essential |
 | Back centre strip (laminated purfling) | Maple and black fibre, one strip | 1 | $5.19 | [StewMac](https://www.stewmac.com/luthier-tools-and-supplies/materials/binding-and-trim/wood-binding--purfling/laminated-wood-purfling/) | essential |
-| Rosette, herringbone | 5-3/4 in outside diameter | 1 | $9.79 | [StewMac](https://www.stewmac.com/luthier-tools-and-supplies/materials/binding-and-trim/rosettes/herringbone-rosette/) | essential |
-| Rosette, single ring | Wood ring | 1 | $14.99 | [StewMac](https://www.stewmac.com/luthier-tools-and-supplies/materials/binding-and-trim/rosettes/) | essential |
+| Rosette, herringbone | 5-3/4 in outside diameter | 1 | $9.79 | [StewMac](https://www.stewmac.com/luthier-tools-and-supplies/materials/binding-and-trim/rosettes/herringbone-rosette/) | nice, not in total |
+| Walnut leaf for the rosette ring | 160 x 160 x 3 mm | 1 | $5.00–15.00 | Offcut from a hardwood dealer | essential |
+| Rosette, single ring | Wood ring | 1 | $14.99 | [StewMac](https://www.stewmac.com/luthier-tools-and-supplies/materials/binding-and-trim/rosettes/) | nice, not in total |
 | Two-way truss rod | Hot Rod low-profile, 14-1/4 in | 1 | $11.29 | [StewMac](https://www.stewmac.com/luthier-tools-and-supplies/materials/truss-rods/adjustable-truss-rods/hot-rod-low-profile-2-way-truss-rod/) | essential |
 | Medium nickel-silver fretwire | 2 ft lengths; 20 frets need about 4.4 ft with overhang | 3 | $5.99 | [StewMac](https://www.stewmac.com/luthier-tools-and-supplies/materials/fretwire/stewmac-medium-fretwire/) | essential |
 | Unbleached bone nut blank | Martin fit; simulator nut is 44.5 mm wide | 1 | $6.49 | [StewMac](https://www.stewmac.com/luthier-tools-and-supplies/materials/nuts-and-saddles/unbleached-bone-nuts/) | essential |
-| Unbleached bone saddle blank | 4-1/4 x 15/32 x 3/32 in | 1 | $14.89 | [StewMac](https://www.stewmac.com/luthier-tools-and-supplies/materials/nuts-and-saddles/unbleached-bone-saddles/) | essential |
+| Unbleached bone saddle blank | 4-1/4 x 15/32 x 9/64 in (3.6 mm thick), item 6031-V | 1 | $8.50–23.49 | [StewMac](https://www.stewmac.com/luthier-tools-and-supplies/materials/nuts-and-saddles/unbleached-bone-saddles/) | essential |
 | Bridge pins, set of 6 | Vintage white, slotted | 1 | $5.79 | [StewMac](https://www.stewmac.com/parts-and-hardware/endpins-and-bridge-pins/vintage-white-bridge-pins/) | essential |
 | Bridge pins, set of 6 | Waverly ebony | 1 | $17.89–19.39 | [StewMac](https://www.stewmac.com/parts-and-hardware/endpins-and-bridge-pins/waverly-ebony-bridge-pins/) | essential |
 | End pin | Ebony or plastic | 1 | $4.00–10.00 | [StewMac or a music shop](https://www.stewmac.com/parts-and-hardware/endpins-and-bridge-pins/waverly-white-endpin/) | essential |
@@ -69,10 +71,14 @@ The workbook `shopping/garage_and_first_guitar.xlsx` recalculates when you mark 
 | Side dot material | 2 mm plastic rod, eight dots | 1 | $2.00–5.00 | StewMac or similar | essential |
 | Tuning machines, 3+3 | Grover 102 Rotomatic, nickel | 1 | $57.19–63.49 | [StewMac](https://www.stewmac.com/parts-and-hardware/tuning-machines/solid-peghead-guitar-tuning-machines/grover-original-rotomatics-102-series-33-tuners/) | essential |
 | Neck joint bolts and inserts | Two bolts, inserts, washers | 1 | $5.00–12.00 | Hardware store | essential |
+| Maple dowel, 1/2 in | 12.7 mm across, 300 mm long | 1 | $2.00–5.00 | Hardware store | essential |
 | D'Addario EJ16 phosphor bronze, light | .012-.053, same gauges as the simulator | 1 | $8.99–9.99 | [Dusty Strings, Seattle ($8.99) / national retailers ($9.99)](https://store.dustystrings.com/collections/accessories) | essential |
 | Titebond Original wood glue | 16 oz | 1 | $5.48–6.98 | [Home Depot](https://www.homedepot.com/p/Titebond-16-oz-Original-Wood-Glue-5064/100133256) | essential |
 | Thin CA glue | 2 oz, for frets, binding and dots | 1 | $13.99–14.99 | [Woodcraft / Rockler](https://www.woodcraft.com/products/starbond-em-02-super-fast-ca-glue-thin-2-oz) | essential |
 | Binding tape | Brown, 3/4 in | 1 | $8.79 | [StewMac](https://www.stewmac.com/luthier-tools-and-supplies/supplies/glue-and-adhesive/tapes-and-adhesives/brown-binding-tape/) | essential |
+| Hide glue, dry, 192 gram strength | 1 lb | 1 | $19.95–26.99 | [Shellac.net ($19.95) / Tools for Working Wood ($23.95) / Woodcraft ($26.99)](https://toolsforworkingwood.com/store/item/MS-HIDEGL.XX/Hide_Glue) | essential |
+| Cotton tape for the sides | Six strips across the sides; about 1 m | 1 | $3.00–7.00 | Fabric store | essential |
+| Cotton cord for the binding | About 10 m, 3 to 4 mm thick | 1 | $4.00–9.00 | Hardware store | essential |
 | Clear grain filler, pint | Water-based, for sapele, mahogany or rosewood pores | 1 | $27.99–30.99 | [Rockler / Woodcraft](https://www.rockler.com/aqua-coat-clear-wood-grain-filler) | essential |
 | Hard-wax oil, 0.125 L | Osmo Polyx-Oil, clear satin | 1 | $22.99–23.99 | [Rockler / Woodcraft](https://www.rockler.com/osmo-polyx-oil-clear-satin-3043-0-125l) | essential |
 | Dewaxed shellac, quart | Zinsser Bulls Eye SealCoat | 1 | $34.99 | [Rockler](https://www.rockler.com/finishing/wood-finishes/wood-sealers/oil-finishes) | essential |
@@ -103,15 +109,20 @@ The workbook `shopping/garage_and_first_guitar.xlsx` recalculates when you mark 
 | Nomi (chisel), 12 mm | Fujikawa Okyo, laminated steel | 1 | $29.99 | [Woodcraft](https://www.woodcraft.com/collections/chisels) | essential |
 | Nomi (chisel), 24 mm | Fujikawa Okyo, laminated steel | 1 | $34.99 | [Woodcraft](https://www.woodcraft.com/products/fujikawa-fujikawa-okyo-japanese-layered-steel-chisel-24mm) | essential |
 | Genno (hammer) | 300-375 g, round head | 1 | $34.80–38.80 | [Kakuri](https://kakuritools.com/products/kakuri-round-head-hammer-375g-black) | essential |
+| Light hammer, about 115 g | 4 oz, for tapping out the back of the blade | 1 | $8.00–20.00 | Hardware store | essential |
 | Kiridashi (marking knife) | Right bevel | 1 | $14.90–33.99 | [Hida Tool ($14.90) / Woodcraft Ohkubo ($33.99)](https://hidatool.com/list/c/knives-for-woodworking-tools) | essential |
-| Combination waterstone | King 1000/6000 | 1 | $36.99–45.99 | [Woodcraft ($36.99-45.99) / Rockler ($40.99)](https://www.woodcraft.com/products/king-combination-waterstone-8-x-2-x-1-1000-6000-grit) | essential |
+| Combination waterstone | King 1000/6000, large: 207 x 66 x 36 mm | 1 | $64.00–72.99 | [Woodcraft ($69.99) / Chubo Knives ($64.00)](https://www.woodcraft.com/products/king-1000-6000-grit-large-combination-water-stone) | essential |
+| Small glue pot and thermometer | A jar in a pan of water held at 60 C will do | 1 | $10.00–35.00 | Any household store | essential |
+| Diamond plate for flattening the stone | Atoma 140, 75 x 210 mm, or DMT Dia-Flat 95, 8 x 3 in | 1 | $85.00–134.99 | [Knives and Stones (Atoma) / Sharpening Supplies (DMT)](https://www.sharpeningsupplies.com/products/dmt-8-dia-flat-95-lapping-plate) | essential |
 | Cabinet scraper | 2-1/2 x 6 in, or a set | 1 | $10.99–21.99 | [Rockler](https://www.rockler.com/rockler-2-1-2-x-6-cabinet-scraper) | essential |
 | Electric bending iron, 120 V | Thermostat, about 200 W | 1 | $194.99–362.99 | [Guitar Any Way ($194.99) / StewMac ($254.19 to $362.99)](https://www.guitaranyway.com/product-page/guitar-side-bending-iron) | essential |
 | Radius dishes, 25 ft and 15 ft pair | 24 in, CNC-cut MDF | 1 | $119.99–155.00 | [TCS Custom Woodworks (own site $119.99, Etsy $155.00)](https://www.tcscustom.com/product-page/precision-cnc-milled-mdf-radius-dish-disc-combo) | essential |
 | Fibreglass rod for go-bars | .187 x 48 in, cut in half: 24 bars | 12 | $4.06 | [Goodwinds (Mount Vernon, WA)](https://goodwinds.com/product/fsb-187-x-48-black-solid-fiberglass/) | essential |
 | Bridge clamp, deep reach | Ibex, cast aluminium, works through the soundhole | 3 | $38.59 | [StewMac](https://www.stewmac.com/luthier-tools-and-supplies/types-of-tools/clamps/ibex-bridge-clamp/) | essential |
 | Quick-release bar clamp, 6 in | Pittsburgh | 6 | $3.29 | [Harbor Freight](https://www.harborfreight.com/hand-tools/clamps-vises/bar-clamps.html) | essential |
-| Spring clamps, 1-3/4 in | For kerfed linings | 24 | $0.89 | [Harbor Freight](https://www.harborfreight.com/hand-tools/clamps-vises.html) | essential |
+| Screw bar clamp, 6 in | Steel, screw handle | 4 | $8.00–15.00 | Hardware store | essential |
+| Spring clamps, 1-3/4 in | For kerfed linings | 24 | $0.89 | [Harbor Freight](https://www.harborfreight.com/hand-tools/clamps-vises.html) | nice, not in total |
+| Wooden clothes-pegs | Pack of 50, each wound with a rubber band | 1 | $4.00–10.00 | Any household store | essential |
 | Compact trim router | Corded, 1/4 in collet (Makita RT0701C or DeWalt DWP611) | 1 | $139.00–169.00 | [Home Depot](https://www.homedepot.com/b/Tools-Woodworking-Tools-Wood-Routers/Corded/N-5yc1vZ2fkp9a5Z1z141kh) | essential |
 | Binding router bit and five bearings | LMI Standard Set: .060, .070, .100, .170, .200 in ledges | 1 | $83.17–99.90 | [StewMac](https://www.stewmac.com/luthier-tools-and-supplies/types-of-tools/routers-and-bits/bits/lmi-binding-router-bit-and-bearing-sets/) | essential |
 | Straight router bit, 1/4 in | Freud, 1/4 in shank | 1 | $17.99 | [Woodcraft](https://www.woodcraft.com/collections/router-bit-sets) | essential |
@@ -133,6 +144,7 @@ The workbook `shopping/garage_and_first_guitar.xlsx` recalculates when you mark 
 | Shipping on tools | Three to five online orders | 1 | $30.00–75.00 | [Various](https://stewmac.freshdesk.com/en/support/solutions/articles/65000188734-regular-shipping-options-and-rates) | essential |
 | MDF sheet, 3/4 in x 4 x 8 ft | For the body mould, go-bar deck, work board, shooting board, router trammel and flex jig | 2 | $48.98–49.98 | [Home Depot](https://www.homedepot.com/b/Lumber-Composites-Plywood-MDF/3-4/N-5yc1vZbtn1Z1z0mcq7) | make |
 | Go-bar deck posts | 3/8 x 36 in threaded rod | 4 | $5.98 | [Home Depot](https://www.homedepot.com/p/Everbilt-3-8-in-x-36-in-Zinc-Threaded-Rod-17340/202183465) | make |
+| Chalk, a sheet of card, a sliding bevel | Chalk to show high spots, card to cover the grit of the dish | 1 | $12.00–25.00 | Hardware store | essential |
 | Go-bar deck nuts and washers | Sixteen of each, 3/8 in | 1 | $6.00–12.00 | Home Depot | make |
 | Spool clamp bolts | 1/4-20 x 6 in carriage bolts, 25-pack | 1 | $17.98 | [Home Depot](https://www.homedepot.com/b/Hardware-Fasteners-Bolts-Carriage-Bolts/20/N-5yc1vZc2fjZ1z133kl) | make |
 | Spool clamp wing nuts | 1/4-20, 50-pack | 1 | $13.93 | [Home Depot](https://www.homedepot.com/b/Hardware-Fasteners-Nuts-Wing-Nuts/N-5yc1vZc29j) | make |

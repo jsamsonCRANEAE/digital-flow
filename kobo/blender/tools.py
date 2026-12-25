@@ -200,7 +200,7 @@ def go_bar_deck():
 @tool
 def go_bar():
     t = np.linspace(0, 1, 30)
-    return sweep('go_bar', np.c_[24 * np.sin(math.pi * t), np.zeros(30), 598 * t], None, 'wood:oak', prof=[(-5, -2.4), (5, -2.4), (5, 2.4), (-5, 2.4)], up=(0, 1, 0), uv='z')
+    return sweep('go_bar', np.c_[54 * np.sin(math.pi * t), np.zeros(30), 598 * t], 2.37, 'plastic_white', segs=10)       # a glass-fibre rod, 610 mm long and 4.75 thick, bowed 54 mm in this deck
 
 
 @tool

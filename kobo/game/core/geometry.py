@@ -110,7 +110,7 @@ def braces(pattern):
     if pattern == 'none':
         return []
     if pattern == 'back':                  # the back plate: four cross braces, no soundhole
-        return [(f'back {k + 1}', (-half_width(y) + 9, y), (half_width(y) - 9, y), 8.0, BACK_BRACE_H, 'tapered') for k, y in enumerate(BACK_BRACES)]
+        return [(f'back {k + 1}', (-half_width(y) + INSET, y), (half_width(y) - INSET, y), 8.0, BACK_BRACE_H, 'tapered') for k, y in enumerate(BACK_BRACES)]
     if pattern == 'ladder':
         # A vintage layout for extra-light strings. Three braces share the bridge load.
         ys = [('upper', -46, 16), ('above hole', hy + 66, 15), ('below hole', hy - 66, 15), ('above bridge', sy + 26, 13), ('under bridge', sy - 34, 15), ('below bridge', sy - 100, 13)]
