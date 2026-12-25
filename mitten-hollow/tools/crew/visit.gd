@@ -87,11 +87,14 @@ func t_visit_ride() -> void:
 	v.climb_out(p); await T.sim(0.8); T.ok(p.mode == "free" and v.seats == [null, null, null, null], "or climb out again"); v.board(p); await T.sim(0.7); G.dog.mode = "follow"; G.dog.pet = 0.0; G.dog.position = G.world.at(3.0, -2.8); v.go(p); await T.sim(1.0)
 	T.ok(v.act == "up" and v.seats.all(func(k: Variant) -> bool: return k != null) and v.seats[1].kname == "Pip", "Pip, %s and %s would not miss it" % [v.seats[2].kname, v.seats[3].kname]); T.ok(G.dog.mode == "sleigh", "Biscuit sits next to Santa")
 	var t := 0.0; var high := 0.0; var want := [0, 3, 6]; var early := false; var least := 9.0; var side := 0.0
+	var heard := {}
 	while v.act == "up" and t < 150.0:
+		if G.ui.bubbles.has(G.santa): heard[G.ui.bubbles[G.santa].s] = true
 		await T.sim(1.0 / 60.0); t += 1.0 / 60.0; high = maxf(high, v.z.position.y); if v.act != "up": break
 		var h := v.next_house(); if h >= 0 and not h in want and absf(v.off[h] - Visit.AHEAD - v.z.s) < 0.5: v.drop(p)
 		if h == 6 and not early and v.off[6] - Visit.AHEAD - v.z.s < 9.0: early = true; v.drop(p)
 		least = minf(least, p.position.y - G.world.ground(p.position.x, p.position.z) if v.z.s > 40.0 and v.z.s < 400.0 else 9.0); side = maxf(side, p.position.distance_to(v.z.seat(Sleigh.SEATS[0]) + Vector3.DOWN * 0.4 * p.size))
+	T.ok(Visit.HOUSES.all(func(q: Array) -> bool: return heard.has(q[1])), "he has something to say about every house (%d of 8)" % Visit.HOUSES.filter(func(q: Array) -> bool: return heard.has(q[1])).size())
 	T.ok(v.act == "here" and t < 110.0, "round and back in %.0f seconds, %.0f m up at the highest" % [t, high]); T.ok(side < 0.02, "nobody slides about in the seat"); await T.sim(1.2)
 	T.ok(v.went == ["santa", "in", "in", "santa", "in", "in", "door", "in"], "five down the chimney, one on the doorstep, and Santa saw to the other two: %s" % str(v.went)); T.ok(p.mode == "free" and absf(p.position.y - G.world.ground(p.position.x, p.position.z)) < 0.1 and G.main.npcs.all(func(n: Npc) -> bool: return n.mode == "free") and G.dog.mode == "follow", "everybody has solid snow under their boots again")
 	T.ok(int(G.days.mine().sleigh) == 6 and G.days.mine().flew.size() == 3 and v.hearth and v.rides == 1, "the diary: six parcels, three friends beside you, and one down your own chimney"); T.ok(Friends.facts(G.days.mine(), "Pip").has("flew") and Friends.facts(G.days.mine(), "Bram").has("sleigh"), "Pip was there; Bram saw it from below")

@@ -265,7 +265,7 @@ func _tour(dt: float) -> void:
 	z.top = (5.2 if at - z.s < 14.0 or h != 0 and z.s < off[(h if h > 0 else off.size()) - 1] + 1.0 else 8.6) if z.s < last + 2.0 else (13.5 if l - z.s > 50.0 else 7.0)
 	z.step(dt); _carry(dt); _aside(); for p in G.players: _cool[p] = maxf(0.0, _cool.get(p, 0.0) - dt)
 	for i in HOUSES.size():
-		if z.s > off[i] - 19.0 and not _said.has("h%d" % i) and z.s < off[i]: _said["h%d" % i] = true; if i == 0 or _quiet < 1.2: _shout(HOUSES[i][1], 3.0)
+		if i == h and z.s > off[i] - 19.0 and not _said.has("h%d" % i) and (i == 0 or _quiet < 1.1): _said["h%d" % i] = true; _shout(HOUSES[i][1], 3.0)
 		if went[i] == "" and z.s > off[i] - AHEAD + REACH[G.cfg.difficulty] + 0.2: went[i] = "santa"; _let_go(z.seat(Sleigh.DRIVER) + Vector3.UP * 0.9, i, true); _shout(MINE.pick_random(), 1.8); G.santa.act_out("throw")
 	var good: bool = h >= 0 and absf(at - AHEAD - z.s) <= REACH[G.cfg.difficulty]; _ring.visible = h >= 0 and at - z.s < 34.0
 	if _ring.visible:
@@ -333,7 +333,9 @@ func _sprinkle() -> void:
 	var n := int(_said.get("n", 0)); if n >= 8 or z.s < 52.0 + n * 6.0: return
 	_said.n = n + 1; var a := n * TAU / 8.0 + 0.5; var r := 6.0 + 4.0 * float(n % 3) / 2.0; var q := G.world.push_out(Vector3(1.0 + cos(a) * r, 0, 1.0 + sin(a) * r), 0.4); flights.append({"n": _chute(0.7), "a": Vector3(q.x - 3.0, 15.0 + n, q.z - 6.0), "b": G.world.at(q.x, q.z), "u": 0.0, "d": 6.0 + n * 0.4, "how": "bit"})
 	if n == 0: G.ui.toast("Look up! There's a hole in the sack.", 4.0); G.sfx.ui("jingle", -10.0)
-func _end() -> void: _clean(); G.santa._gone(90.0); G.ui.toast("Gone. ...No. There, by the moon. Gone.", 4.5); G.main.save_game()
+func _end() -> void:
+	_clean(); var k := 0; for n: Npc in G.main.npcs: n.hello = maxf(n.hello, 6.0 + 9.0 * k); k += 1      # nobody talks over anybody
+	G.santa._gone(90.0); G.ui.toast("Gone. ...No. There, by the moon. Gone.", 4.5); G.main.save_game()
 
 func _pick_up() -> void:
 	for i in range(bits.size() - 1, -1, -1):

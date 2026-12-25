@@ -81,7 +81,7 @@ const MEM := {
 		"uni": ["{uni} put its nose in my pocket yesterday. There was a biscuit in it. Was."], "santa": ["You saw WHO {x}? ...Have some cocoa. Tell me again, slowly."], "posy": ["I've still got your flower. It's in my best book, on the good page."],
 		"won2": ["You beat us yesterday! I had snow in both sleeves. Worth it."], "lost2": ["We beat you yesterday! I've been smiling about it. Quietly."], "waves": ["We kept the kettle for {x} waves yesterday! The snowmen said thank you."], "waves2": ["{x} waves at the kettle yesterday, I hear. I'd have brought a biscuit."],
 		"caught": ["You caught a snowball yesterday! I'd only have dropped it."], "lane": ["You were on the Lane yesterday. I like how the lamps hum there."], "evening": ["My scarf still smells of the fire. That was a good evening, yesterday."],
-		"sleigh": ["I watched the sleigh the whole way round last night. You looked very small, and very pleased."], "present": ["So it was {x} in your parcel! I'd guessed a hat."],
+		"sleigh": ["I watched the sleigh the whole way round last night. You looked very small, and very pleased."], "present": ["{x}! In your parcel! I'd guessed a hat."],
 		"gift:snowman": ["A snowman by your door? How very mysterious."], "gift:lanterns": ["All those lanterns last night. I made a wish for each of us."]},
 	"Bram": {
 		"me": ["You got me {x} yesterday. My scarf is still drying.", "{x} yesterday. I'm not counting. The scarf is counting."], "me1": ["One snowball yesterday. Right in the cocoa hand."],
