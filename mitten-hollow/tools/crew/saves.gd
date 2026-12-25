@@ -38,6 +38,7 @@ func t_saves_cut() -> void:
 		var got: int = G.main._saved_day.get("book", []).size(); if got < pages: odd += 1
 		pages = got; least = mini(least, _files().size()); if not Array(_files()).any(func(q: String) -> bool: return FileAccess.get_file_as_bytes("user://" + q) == all.slice(0, at)): lost += 1
 	T.ok(odd == 0 and pages == 6, "the more is left of a file, the more of the diary opens (%d cuts, up to %d pages)" % [n, pages]); T.ok(lost == 0, "and the damaged file is always kept (%d lost)" % lost)
+	_clear(); _put("[day]\n\ngoods={\"cones\": 12x}\ncat={\"trust\": 2, \"title\": \"Dusk\"}\nuni={\"met\": tr}\nsanta={\"finds\": 3, \"sights\": 1}\n"); G.main._load(); T.ok(G.main._saved_cat.get("title") == "Dusk" and G.main._saved_santa.get("finds") == 3, "a wrong letter in one entry costs nothing in the next")
 	_clear(); var bad := 0; var R := RandomNumberGenerator.new(); R.seed = 5
 	for i in 150: # one to four letters changed
 		var x := all.duplicate(); for k in R.randi_range(1, 4): x[R.randi_range(0, x.size() - 1)] = R.randi_range(0, 255)
@@ -102,3 +103,6 @@ func t_saves_soon() -> void: # the PC is switched off: how much is gone?
 	for i in 3: G.main.save_game(); G.goods.earn(7); await T.sim(65.0); if _read().get_value("day", "goods").cones != G.goods.cones: late += 1
 	T.ok(late == 0, "cones found a minute ago are in the file (missing %d times of 3)" % late)
 	G.goods.earn(3); G.main.pause(); await T.frames(3); var c: int = _read().get_value("day", "goods").cones; T.ok(c == G.goods.cones, "pausing saves (%d of %d)" % [c, G.goods.cones]); G.main.resume(); _close()
+
+func s_saves_damaged() -> void: G.main.store._tell("Your save was damaged, so I opened the one from just before. The damaged one is kept, too."); await T.wait(1.2)
+func s_saves_second() -> void: T.play(); T.at(5.5, 7.0, 0.65); G.main.store._tell(Store.TWICE); await T.wait(1.2)

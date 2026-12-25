@@ -21,13 +21,14 @@ const TWICE := "Mitten Hollow is open twice. The other window is keeping the dia
 var settle := SETTLE; var odd := 0           # how many values were not what they should be, the last time a save was opened
 var _path := ""; var _me := ""; var _turn := 0; var _seen := ""; var _last := ""; var _at := -INF; var _dawn := -1; var _second := false; var _failed := false; var _touch := true
 var _more := {}; var _rest := {}; var _was := {}      # what a newer game knows: values, whole sections, and choices we can't show
-var _t := 0.0; var _say := ""; var _say_t := 0.0; var _no := false
+var _t := 0.0; var _clock := 0.0; var _say := ""; var _say_t := 0.0; var _no := false
 
 func _init() -> void: _me = "%08x" % (randi() ^ hash([OS.get_process_id(), Time.get_unix_time_from_system()]) & 0xffffffff)
 
 ## The first line of the log: what we need to know when somebody writes to us, and nothing about who they are.
+## (`printerr`, because that is on the disk at once; an ordinary line is lost when the game crashes.)
 func hello() -> void:
-	print("Mitten Hollow %s | %s | %s, %s | picture %s" % [_game(), RenderingServer.get_video_adapter_name(), RenderingServer.get_current_rendering_method(), RenderingServer.get_current_rendering_driver_name(), ["Light", "High", "Ultra", "Extreme"][clampi(int(G.cfg.quality), 0, 3)]])
+	printerr("Mitten Hollow %s | %s | %s, %s | picture %s" % [_game(), RenderingServer.get_video_adapter_name(), RenderingServer.get_current_rendering_method(), RenderingServer.get_current_rendering_driver_name(), ["Light", "High", "Ultra", "Extreme"][clampi(int(G.cfg.quality), 0, 3)]])
 static func _game() -> String: return str(ProjectSettings.get_setting("application/config/version", "?"))
 
 func _process(dt: float) -> void:
@@ -36,12 +37,12 @@ func _process(dt: float) -> void:
 		if G.ui.toast_l.text == _say and G.ui._toast > 0.0: _say_t -= dt
 		elif G.ui._toast <= 0.0: G.ui.toast(_say, _say_t)      # also after another message was quicker
 		if _say_t <= 0.0: _say = ""
-	_t += dt; if _t < EVERY: return
+	var now := Time.get_ticks_msec() / 1000.0; _t += maxf(dt, now - _clock); _clock = now; if _t < EVERY: return      # by the clock on the wall: on a slow PC the game's own time crawls
 	_t = 0.0; if G.main.state in ["play", "pause"]: G.main.save_game()
 ## Back at this window: has another one been writing in the meantime?
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_APPLICATION_FOCUS_IN and _path != "" and not _second and not G.main.bot and _stranger(): _last = ""; G.main.save_game()
-func _tell(t: String, sec := 12.0) -> void: _say = t; _say_t = sec; print("save: ", t)
+func _tell(t: String, sec := 12.0) -> void: _say = t; _say_t = sec; printerr("save: ", t)
 
 # ---------------------------------------------------------------- the files
 func _side(what: String, path := _path) -> String: return path.get_basename() + "." + what
@@ -167,7 +168,7 @@ func _bad(d: Variant = null) -> Variant: _no = true; odd += 1; return d
 func _fit(v: Variant, s: Array, way := "") -> Variant:
 	_no = false
 	match s[0]:
-		"yes": return v if v is bool else _bad()
+		"yes": return bool(v) if v is bool or v is int else _bad()
 		"int", "num", "day":
 			if not (v is int or v is float) or v is float and not is_finite(v): return _bad()
 			if s[0] == "day": return int(v) if v >= 1 and v <= 36500 else _bad()
@@ -287,7 +288,7 @@ class Reader:
 			if not o.has(s): o[s] = {}
 			o[s][k] = v
 			while p < b.size() and b[p] in [32, 9, 13]: p += 1
-			if p < b.size() and b[p] != 10 and b[p] != 59: bad += 1; _down()
+			if p < b.size() and b[p] != 10 and b[p] != 59 and not _top(p): bad += 1; _down()
 		return o
 	func skip() -> void:
 		while p < b.size():
@@ -300,10 +301,9 @@ class Reader:
 		var j := i; var s := b[i] == 91; if s: j += 1
 		var a := j; while j < b.size() and (b[j] >= 97 and b[j] <= 122 or b[j] == 95): j += 1
 		return j > a and j < b.size() and (b[j] == 61 if not s else b[j] == 93 and not b.slice(a, j).get_string_from_ascii() in ["true", "false", "null", "inf", "nan"])
-	func _down() -> void:
-		while p < b.size():
+	func _down() -> void: # on to the next entry of the file
+		while p < b.size() and not _top(p):
 			var l := b.find(10, p); p = b.size() if l < 0 else l + 1
-			if _top(p): return
 	func _line() -> void: # on to the next line that can be an entry of the same kind
 		while p < b.size():
 			var l := b.find(10, p); p = b.size() if l < 0 else l + 1
