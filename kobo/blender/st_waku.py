@@ -19,7 +19,7 @@ def prism(name, poly, x0, x1, material, bevel=0, uv='y'):
 
 def mould():
     # two halves, 60 high, walls 45, bolted at neck and tail. Behind both blocks the wall is only 22 thick and flat, so that a clamp can reach over it
-    o = np.array(G.outline(240)); inn = offset(o, -.15); out = offset(o, -45); near = np.abs(out[:, 0]) < 58
+    o = np.array(G.outline(160)); inn = offset(o, -.15); out = offset(o, -45); near = np.abs(out[:, 0]) < 58
     out[:, 1] = np.where(near & (out[:, 1] > -100), np.minimum(out[:, 1], 22), np.where(near, np.maximum(out[:, 1], -517), out[:, 1])); p = []
     for s in (1, -1):
         i = inn[inn[:, 0] * s > .2]; u = out[out[:, 0] * s > .2]; i = i[np.argsort(-np.arctan2(i[:, 0] * s, -(i[:, 1] + 247)))]; u = u[np.argsort(np.arctan2(u[:, 0] * s, -(u[:, 1] + 247)))]
@@ -31,9 +31,9 @@ def mould():
 
 def spreader():
     # an 8 mm threaded rod along x with a wooden hand nut in the middle. The two pads are models of their own
-    r = [(4, x) if k % 2 else (3.5, x) for k, x in enumerate(np.arange(-92, 92.1, 1.25))]
+    r = [(4, x) if k % 2 else (3.5, x) for k, x in enumerate(np.arange(-92, 92.1, 1.25 / 2 * 2))]
     n = np.linspace(0, 2 * math.pi, 48, endpoint=False); wheel = slab('w', np.c_[(23 + 1.6 * np.cos(8 * n)) * np.cos(n), (23 + 1.6 * np.cos(8 * n)) * np.sin(n)], -9, 9, 'wood:keyaki', bevel=2, uv='x', rot=(0, 90, 0))
-    return [join('waku_rod', [lathe('r', [(0, -92)] + r + [(0, 92)], (0, 0, 0), 'steel', rot=(0, 90, 0), segs=20, smooth=60)]), join('waku_wheel', [wheel, *[cyl('c', 9, 8, (s * 12, 0, 0), 'brass', 1, rot=(0, 90, 0), segs=6) for s in (-1, 1)]])]
+    return [join('waku_rod', [lathe('r', [(0, -92)] + r + [(0, 92)], (0, 0, 0), 'steel', rot=(0, 90, 0), segs=12, smooth=60)]), join('waku_wheel', [wheel, *[cyl('c', 9, 8, (s * 12, 0, 0), 'brass', 1, rot=(0, 90, 0), segs=6) for s in (-1, 1)]])]
 
 
 def pad():
@@ -47,8 +47,8 @@ def clamp():
     jaw = lambda n, s: prism(n, [(0, 12), (s * 24, 12), (s * 24, -14), (s * 13, -94), (0, -94)][::s], -7, 7, 'iron', 1.6, uv='z')
     a = join('waku_bar', [box('b', (9, 300, 19), (0, -124, 0), 'steel', .8, uv='y'), jaw('f', 1), box('w', (30, 7, 28), (0, -3.6, -80), 'wood:maple', 1, uv='z'), *[box('n', (9.4, 1.2, 4), (0, -30 - 14 * k, 9), 'steel_dark', 0) for k in range(16)]])
     b = join('waku_jaw', [jaw('j', -1), box('s', (17, 26, 29), (0, -11, 0), 'iron', 2), cyl('n', 9, 16, (0, -9, -80), 'iron', 1.5, rot=(90, 0, 0))])
-    r = [(5.5, y) if k % 2 else (4.7, y) for k, y in enumerate(np.arange(8, 92, 1.8))]; q = np.linspace(0, 1, 18)
-    c = join('waku_screw', [lathe('t', [(0, 6)] + r + [(0, 92)], (0, 0, 0), 'steel', rot=(90, 0, 0), segs=18, smooth=60), cyl('p', 12, 6, (0, -3, 0), 'steel_dark', 1, rot=(90, 0, 0)), lathe('h', np.c_[np.where((q == 0) | (q == 1), 0, 11 + 3.4 * np.sin(q * 2.9)), 92 + q * 82], (0, 0, 0), 'wood:oak', rot=(90, 0, 0), segs=24)] + [cyl('v', 1.6, 4, (0, -178, 0), 'steel', .3)])
+    r = [(5.5, y) if k % 2 else (4.7, y) for k, y in enumerate(np.arange(8, 66, 1.8))]; q = np.linspace(0, 1, 18)
+    c = join('waku_screw', [lathe('t', [(0, 6)] + r + [(0, 66)], (0, 0, 0), 'steel', rot=(90, 0, 0), segs=18, smooth=60), cyl('p', 12, 6, (0, -3, 0), 'steel_dark', 1, rot=(90, 0, 0)), lathe('h', np.c_[np.where((q == 0) | (q == 1), 0, 11 + 3.4 * np.sin(q * 2.9)), 66 + q * 66], (0, 0, 0), 'wood:oak', rot=(90, 0, 0), segs=24)] + [cyl('v', 1.6, 4, (0, -133, 0), 'steel', .3)])
     return [a, b, c]
 
 
@@ -87,15 +87,6 @@ def pot():
                              cyl('t', 2.6, 96, (38, 8, 66), 'glass', 1, rot=(9, 6, 0), segs=12), cyl('q', .9, 62, (37, 7.4, 52), 'red', .2, rot=(9, 6, 0), segs=8), cyl('k', 3.3, 8, (42.8, 1, 113), 'brass', 1, rot=(9, 6, 0), segs=12)])
 
 
-def square():
-    return join('waku_square', [box('b', (17, .9, 92), (8.5, 0, 46), 'steel', .1, uv=None), box('s', (17, 13, 13), (8.5, 0, -6.5), 'wood:ebony', 1, uv='x'), box('t', (17.4, 13.4, 1.6), (8.5, 0, -.8), 'brass', .3)])
-
-
-def brush():
-    y = np.linspace(0, 1, 20)
-    return join('waku_brush', [sweep('b', [(0, 0, 0), (0, 0, 7), (0, 0, 22)], [1.0, 1.05, .9], 'rope', prof=np.array(rounded(19, 7, 2.6)), up=(1, 0, 0)), sweep('f', [(0, 0, 21), (0, 0, 37)], [1, 1], 'copper', prof=np.array(rounded(20, 8, 2.4)), up=(1, 0, 0)), sweep('h', np.c_[np.zeros(20), np.zeros(20), 36 + y * 118], 5.4 * (1 + .3 * np.sin(y * 3.2) ** 2 - .35 * y), 'wood:oak', uv='z')])
-
-
 def chisel(w, name, T=3.6):
     # flat back at y = 0, the edge along x at z = 0, the bevel of 28 degrees on the +y side, handle up +z. A thin layer of hard steel on the back, as on a Japanese chisel
     k = 1 / math.tan(math.radians(28)); y = np.linspace(0, 1, 22); m = T / 2
@@ -111,7 +102,7 @@ def bench_hook():
 def models():
     """Name in the page -> the objects that make it up."""
     card = slab('waku_card', rounded(85.6, 54, 3.2), 0, .76, 'indigo', bevel=.1, uv=None)
-    return {o.name: [o] for o in (mould(), *spreader(), pad(), *clamp(), plane(), peg(), mitre(), pot(), square(), brush(), bench_hook(), chisel(12, 'waku_nomi'), chisel(6, 'waku_fine'), card)}
+    return {o.name: [o] for o in (mould(), *spreader(), pad(), *clamp(), plane(), peg(), mitre(), pot(), bench_hook(), chisel(12, 'waku_nomi'), chisel(6, 'waku_fine'), card)}
 
 
 def icons(out, thumb):
