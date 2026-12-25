@@ -69,7 +69,7 @@ func apply() -> void:
 	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, RenderingServer.SHADOW_QUALITY_SOFT_HIGH][q])
 	G.world.sun.light_angular_distance = 1.5 if q >= 2 and G.rays.fancy else 0.0     # friends' shadows spread with distance, like everything the rays shade
 	G.rays.set_tier(L[0]); G.world.shadow_everything(G.rays.tier.y < 0.5)
-	if G.rays.lens: var l := G.rays.lens; l.beams = 1.0 if L[1] > 0 else 0.0; l.steps = maxf(1.0, L[1]); l.samples = L[2]; l.shutter = [0.0, 0.5, 1.0][G.cfg.blur]; l.enabled = q > 0 or l.shutter > 0.0
+	if G.rays.lens: var l := G.rays.lens; l.beams = 1.0 if L[1] > 0 else 0.0; l.steps = maxf(1.0, L[1]); l.samples = L[2]; l.shutter = [0.0, 0.5, 1.0][G.cfg.blur if not G.cfg.calm else 0]; l.enabled = q > 0 or l.shutter > 0.0
 	G.words.apply()
 
 ## How long the graphics card worked on the last picture, all views together, in milliseconds.

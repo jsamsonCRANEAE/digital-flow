@@ -78,6 +78,7 @@ func tick(dt: float) -> void:
 func _caught(dt: float) -> bool:
 	var see := false; var at := position + Vector3.UP * (1.15 if not crouch else 0.8)
 	for p in G.players:
+		if not p.cam.is_inside_tree(): continue      # somebody who has only just come in
 		var c := p.cam.global_position; var d := at - c; if d.length() > 17.0 or (-p.cam.global_basis.z).angle_to(d) > 0.30: continue
 		var free := true; for i in 12: var q := c + d * (0.08 + 0.84 * i / 12.0); if not G.world.touch(q, 0.02).is_empty() and q.distance_to(at) > 1.0: free = false; break
 		if free: see = true; who = p

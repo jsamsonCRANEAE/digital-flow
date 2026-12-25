@@ -45,7 +45,7 @@ func hit(p: Vector3, dir: Vector3, team: int, big: bool, word := "") -> void:
 	_next += 1
 
 func _physics_process(_dt: float) -> void: # speed lines ride along with the snowballs
-	var on := bold(); var i := 0
+	var on: bool = bold() and not G.cfg.calm; var i := 0
 	if on:
 		for b in G.balls.live:
 			if i >= _streaks.size(): break
@@ -58,7 +58,7 @@ func _physics_process(_dt: float) -> void: # speed lines ride along with the sno
 
 ## How hard one player is going at it: a full wind-up in a fight, or a fast run on the sled.
 func rush(p: Player) -> float:
-	if level() == 0 or G.main.state != "play" or G.main.photo: return 0.0
+	if G.cfg.calm or level() == 0 or G.main.state != "play" or G.main.photo: return 0.0
 	return maxf(smoothstep(0.55, 1.0, p.charge) * 0.8 * fight, smoothstep(8.5, 14.0, p.vel.length()) * 0.75 if p.mode == "sled" else 0.0)
 
 func _process(dt: float) -> void:
@@ -67,7 +67,7 @@ func _process(dt: float) -> void:
 	var on := G.fight.state in ["count", "play", "end"] and G.main.state != "title"; var lv := level()
 	if on and fight <= 0.0: radius = 0.0; centre = Vector2(G.world.bell.position.x, G.world.bell.position.z)
 	fight = move_toward(fight, 1.0 if on else 0.0, dt / (0.4 if on else 3.0)); radius = minf(radius + dt * (10.0 + radius * 1.1), 200.0) if on else radius
-	Rays.put("g_ink", Vector4(EVERYDAY[lv], lerpf(EVERYDAY[lv], FIGHT[lv], smoothstep(0.0, 1.0, fight)), _n if on else 0, 0)); Rays.put("g_inkring", Vector4(centre.x, centre.y, radius, 0))
+	Rays.put("g_ink", Vector4(EVERYDAY[lv], lerpf(EVERYDAY[lv], FIGHT[lv], smoothstep(0.0, 1.0, fight)), _n if on and not G.cfg.calm else 0, 0)); Rays.put("g_inkring", Vector4(centre.x, centre.y, radius, 0))
 	for s in stars:
 		if s.t < 0.36: s.t += dt; s.m.set_shader_parameter("age", s.t / 0.36); if s.t >= 0.36: s.n.visible = false
 	for w in words:
