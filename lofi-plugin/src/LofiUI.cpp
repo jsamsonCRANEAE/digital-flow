@@ -104,7 +104,7 @@ protected:
     // ------------------------------------------------------------ host -> interface
     void parameterChanged(uint32_t i, float v) override {
         if (i >= kParamCount) return;
-        if (i >= pMeterIn) { values[i] = v; return; }
+        if (isOutput(i)) { values[i] = v; return; }
         if (dragging >= 0 && kKnobParam[dragging] == i) return;     // the mouse wins while it holds the knob
         if (values[i] == v) return;
         values[i] = v;
@@ -142,6 +142,8 @@ protected:
 
         const int b = buttonAt(x, y);
         if (b >= 0) { pressButton(b); return true; }
+        if (inside(kVoiceChip, x, y)) { stepVoice(ev.button == 3 || x < kVoiceChip.x + kVoiceChip.w * 0.5f ? -1 : 1); return true; }
+        if (inside(kMatchChip, x, y)) { pressMatch(ev.button == 3 || (ev.mod & kModifierControl)); return true; }
 
         const int k = knobAt(x, y);
         if (k >= 0) {
@@ -191,8 +193,10 @@ protected:
         const int hk = menuOpen ? -1 : knobAt(x, y), hb = menuOpen ? -1 : buttonAt(x, y);
         if (hk != hoverKnob || hb != hoverBtn) { hoverKnob = hk; hoverBtn = hb; dirty = true; }
         if (menuOpen) { const int r = menuRow(x, y); if (r != hoverRow) { hoverRow = r; dirty = true; } }
+        const int hc = menuOpen ? -1 : inside(kVoiceChip, x, y) ? 0 : inside(kMatchChip, x, y) ? 1 : -1;
+        if (hc != hoverChip) { hoverChip = hc; dirty = true; }
         const MouseCursor c = inGrip(x, y) ? kMouseCursorUpLeftDownRight : hk >= 0 ? kMouseCursorUpDown
-                            : (hb >= 0 || hoverRow >= 0 || inside(layout::kDisplay, x, y)) ? kMouseCursorHand : kMouseCursorArrow;
+                            : (hb >= 0 || hc >= 0 || hoverRow >= 0 || inside(layout::kDisplay, x, y)) ? kMouseCursorHand : kMouseCursorArrow;
         if (c != cursor) { cursor = c; setCursor(c); }
         return false;
     }
@@ -231,6 +235,7 @@ protected:
         drawDisplay();
         for (int i = 0; i < layout::kKnobCount; ++i) drawKnob(i);
         for (int i = 0; i < kBtnTotal; ++i) drawButton(i);
+        drawChips();
         if (menuFade > 0.01f) drawMenu();
         drawGrip();
     }
@@ -257,7 +262,9 @@ private:
     char capTitle[32] = "", capValue[32] = "";
     double drawStart = 0, drawEnd = 0, drawCost = 0;
     double last = 0, lastTouch = -100, lastPress = 0, clock = 0;
-    int dragging = -1, lastKnob = -1, hoverKnob = -1, hoverBtn = -1, hoverRow = -1;
+    int dragging = -1, lastKnob = -1, hoverKnob = -1, hoverBtn = -1, hoverRow = -1, hoverChip = -1;
+    float chipHover[2] = {}, matchLamp = 0, voicePulse = 0, learnBar = 0;
+    double learnStart = 0;
     float dragNorm = 0, dragX = 0, dragY = 0, pendingScale = 0;
     bool sizing = false, menuOpen = false, dirty = true;
     int preset = -1;
@@ -366,6 +373,89 @@ private:
         kick(b == bBig ? 1.f : 0.6f);
     }
 
+    // ------------------------------------------------------------ voice and guitar matching
+    static constexpr layout::Rect kVoiceChip{474, 378, 232, 19}, kMatchChip{966, 378, 158, 19};
+    void setParam(uint32_t p, float v) { editParameter(p, true); setValue(p, v); editParameter(p, false); }
+    void stepVoice(int d) {
+        const int n = lofi::kVoiceCount;
+        setParam(pVoice, float((int(values[pVoice] + 0.5f) + d + n) % n));
+        if (!on(pRockOn)) toggle(pRockOn);
+        say("VOICE", lofi::kVoiceNames[int(values[pVoice] + 0.5f)]);
+        voicePulse = 1.f;
+        show(layout::kHero_strings);
+        kick(0.8f);
+    }
+    bool matched() const { for (uint32_t i = 0; i < kGuitarSlots; ++i) if (std::fabs(values[pGuitar0 + i]) > 0.05f) return true; return false; }
+    void pressMatch(bool clear) {
+        if (clear) {
+            if (on(pLearn)) setParam(pLearn, 0.f);
+            for (uint32_t i = 0; i < kGuitarSlots; ++i) setParam(pGuitar0 + i, 0.f);
+            say("MATCH MY GUITAR", "Cleared");
+        } else if (on(pLearn)) {
+            setParam(pLearn, 0.f);
+            say("MATCH MY GUITAR", "Stopped");
+        } else {
+            if (!on(pRockOn)) toggle(pRockOn);
+            values[pLearned] = 0.f; learnBar = 0.f;
+            learnStart = clock;
+            setParam(pLearn, 1.f);
+        }
+        show(layout::kHero_strings);
+        kick(0.5f);
+    }
+    void followLearning() {                                         // runs while the plugin listens
+        if (!on(pLearn)) return;
+        show(layout::kHero_strings);
+        if (values[pLearned] >= 1.f && clock - learnStart > 1.0) {
+            for (uint32_t i = 0; i < kGuitarSlots; ++i) setParam(pGuitar0 + i, values[pHeard0 + i]);
+            setParam(pLearn, 0.f);
+            char v[32];
+            std::snprintf(v, sizeof v, "Matched, level %+.0f dB", double(values[pGuitar0]));
+            say("MATCH MY GUITAR", v);
+            flash = 0.8f;
+            kick(1.f);
+            return;
+        }
+        std::snprintf(capTitle, sizeof capTitle, "%s", "MATCH MY GUITAR");
+        std::snprintf(capValue, sizeof capValue, "%s", inLevel < 0.003f ? "Play something" : "Keep playing");
+        caption = 1.6f;
+    }
+    void drawChip(const layout::Rect& r, float hover, float lamp) {
+        beginPath(); roundedRect(r.x + .5f, r.y + .5f, r.w - 1, r.h - 1, 9);
+        fillColor(rgba(0, 0, 0, 95)); fill();
+        strokeColor(rgba(255, 170, 120, int(38 + 90 * hover + 90 * lamp))); strokeWidth(1.f); stroke();
+        glow(r.x + r.w * 0.5f, r.y + r.h * 0.5f, 6, r.w * 0.5f, Color(255, 120, 50), 0.05f * hover + 0.10f * lamp);
+    }
+    void drawChips() {
+        const float cy = kVoiceChip.y + kVoiceChip.h * 0.5f + .5f, e = 0.35f + 0.65f * rockLamp;
+        save();
+        fontFace("bold");
+        fontSize(11.5f);
+        drawChip(kVoiceChip, chipHover[0], voicePulse);
+        textAlign(ALIGN_CENTER | ALIGN_MIDDLE);
+        char v[48];
+        std::snprintf(v, sizeof v, "VOICE   %s", lofi::kVoiceNames[clampi(int(values[pVoice] + 0.5f), 0, lofi::kVoiceCount - 1)]);
+        fillColor(rgba(255, 196, 150, int(255 * e)));
+        text(kVoiceChip.x + kVoiceChip.w * 0.5f, cy, v, nullptr);
+        for (int d = -1; d <= 1; d += 2) {                          // arrows
+            const float ax = kVoiceChip.x + kVoiceChip.w * 0.5f + float(d) * (kVoiceChip.w * 0.5f - 13.f);
+            beginPath(); moveTo(ax - float(d) * 2.5f, cy - 4.f); lineTo(ax + float(d) * 2.5f, cy); lineTo(ax - float(d) * 2.5f, cy + 4.f);
+            strokeColor(rgba(255, 150, 95, int(150 + 105 * chipHover[0]))); strokeWidth(1.6f); lineCap(ROUND); stroke();
+        }
+        drawChip(kMatchChip, chipHover[1], matchLamp);
+        if (on(pLearn)) {
+            const float w = (kMatchChip.w - 4) * clampf(learnBar, 0.f, 1.f);
+            if (w > 1.f) { beginPath(); roundedRect(kMatchChip.x + 2, kMatchChip.y + 2, std::max(w, 15.f), kMatchChip.h - 4, 7.5f); fillColor(rgba(255, 112, 44, 150)); fill(); }
+        }
+        const float lx = kMatchChip.x + 15;
+        beginPath(); circle(lx, cy, 3.4f); fillColor(rgba(255, int(70 + 80 * matchLamp), 40, int(70 + 185 * matchLamp))); fill();
+        glow(lx, cy, 1, 11, Color(255, 120, 50), 0.6f * matchLamp);
+        textAlign(ALIGN_LEFT | ALIGN_MIDDLE);
+        fillColor(rgba(255, 214, 180, int(255 * (0.55f + 0.45f * std::max(chipHover[1], matchLamp)))));
+        text(lx + 11, cy, on(pLearn) ? "LISTENING..." : "MATCH MY GUITAR", nullptr);
+        restore();
+    }
+
     // ------------------------------------------------------------ presets
     void findPreset() {
         int exact = -1;
@@ -373,7 +463,7 @@ private:
             bool same = true;
             for (uint32_t i = 0; i < kPresetParams && same; ++i)
                 same = std::fabs(values[i] - kPresets[n].v[i]) <= 1e-3f * (kParams[i].max - kParams[i].min);
-            if (same) exact = int(n);
+            if (same && int(values[pVoice] + 0.5f) == kPresets[n].voice) exact = int(n);
         }
         if (exact >= 0) { preset = exact; presetEdited = false; }
         else presetEdited = true;
@@ -389,6 +479,10 @@ private:
             values[i] = pr.v[i];
             if (tellHost) { editParameter(i, true); setParameterValue(i, pr.v[i]); editParameter(i, false); }
             syncKnob(i);
+        }
+        if (values[pVoice] != float(pr.voice)) {
+            values[pVoice] = float(pr.voice);
+            if (tellHost) { editParameter(pVoice, true); setParameterValue(pVoice, values[pVoice]); editParameter(pVoice, false); }
         }
         for (int k = 0; k < layout::kKnobCount; ++k)                // the knobs turn in a wave, left to right
             knob[k].delay = 0.018f * float(k < 9 ? k : k - 9);
@@ -427,7 +521,12 @@ private:
         ease(rockLamp, on(pRockOn) && powered ? 1.f : 0.f, 0.07f);
         ease(flash, 0.f, 0.16f);
         ease(menuFade, menuOpen ? 1.f : 0.f, 0.05f);
+        followLearning();
         if (caption > 0.f) { caption -= dt; moving = true; }
+        for (int i = 0; i < 2; ++i) ease(chipHover[i], hoverChip == i ? 1.f : 0.f, 0.06f);
+        ease(voicePulse, 0.f, 0.25f);
+        ease(learnBar, on(pLearn) ? values[pLearned] : 0.f, 0.12f);
+        ease(matchLamp, on(pLearn) ? 0.5f + 0.5f * std::sin(float(std::fmod(t, 1000.0)) * 6.f) : matched() ? 1.f : 0.f, 0.08f);
 
         for (int i = 0; i < layout::kKnobCount; ++i) {
             KnobState& k = knob[i];

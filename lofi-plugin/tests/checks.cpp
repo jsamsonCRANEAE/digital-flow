@@ -32,6 +32,7 @@ int main() {
         double ph = 0;
         for (int b = 0; b < int(20 * sr / 256); ++b) {
             for (int k = 0; k < 2; ++k) { const uint32_t i = uint32_t(U(g) * kPresetParams) % kPresetParams; q.v[i] = i == pOutput ? 0.f : kParams[i].min + U(g) * (kParams[i].max - kParams[i].min); }
+            if (b % 40 == 0) { q.v[pVoice] = std::floor(U(g) * float(kVoiceCount)); for (uint32_t i = pGuitar0; i <= pGuitar7; ++i) q.v[i] = kParams[i].min + U(g) * (kParams[i].max - kParams[i].min); }
             if (kParams[pMode].kind == Kind::Mode) q.v[pMode] = std::round(q.v[pMode]);
             q.apply();
             const float a = U(g) < .1f ? 1.f : .2f;
@@ -71,9 +72,9 @@ int main() {
         const double db = 10 * std::log10(s / double(l.size() - 96000) + 1e-30);
         check("-80 dBFS hiss at full sustain comes out below -45 dBFS", db < -45, db);
     }
-    for (uint32_t sw : {uint32_t(pBypass), uint32_t(pRockOn), uint32_t(pLowpassOn), uint32_t(pPhoneOn), uint32_t(pWarmthOn), uint32_t(pMode), uint32_t(pDrop), uint32_t(pTape)}) {
+    for (uint32_t sw : {uint32_t(pBypass), uint32_t(pRockOn), uint32_t(pLowpassOn), uint32_t(pPhoneOn), uint32_t(pWarmthOn), uint32_t(pMode), uint32_t(pDrop), uint32_t(pTape), uint32_t(pVoice), uint32_t(pGuitar0)}) {
         Rig q(48000);                                                   // switches must not click: look above 8 kHz on a low note
-        q.v[pVinylOn] = 0; q.v[pRoomOn] = 0; q.v[pRockOn] = sw == pMode || sw == pDrop; q.v[pDrive] = 10; q.apply();
+        q.v[pVinylOn] = 0; q.v[pRoomOn] = 0; q.v[pRockOn] = sw == pMode || sw == pDrop || sw == pVoice || sw == pGuitar0; q.v[pDrive] = 10; q.apply();
         Biquad hp[4]; for (auto& h : hp) h.highpass(48000, 8000, 0.7071);
         std::vector<float> l(48000 * 4), r;
         for (size_t i = 0; i < l.size(); ++i) l[i] = .15f * float(std::sin(2 * kPi * 98 * double(i) / 48000));
@@ -87,6 +88,33 @@ int main() {
         char nm[80];
         std::snprintf(nm, sizeof nm, "switching %s: click above 8 kHz under -50 dBFS", kParams[sw].name);
         check(nm, burst < 0.00316 + 2 * steady, 20 * std::log10(burst + 1e-12));
+    }
+    for (float drop : {0.f, 5.f, 7.f}) {   // matching: a quieter, duller guitar must be pulled back towards the same guitar at full level
+        float res[2][8] = {};
+        for (int k = 0; k < 2; ++k) {
+            Rig q(48000);
+            q.v[pVinylOn] = 0; q.v[pRockOn] = 1; q.v[pDrop] = drop; q.apply(); q.e.snap();
+            Biquad dull; dull.highshelf(48000, 1500, -10);
+            q.e.guitarEar().start();
+            std::vector<float> l(48000 * 16), r;
+            for (size_t i = 0; i < l.size(); ++i) {
+                const double t = std::fmod(double(i) / 48000, 0.5), f = 110 * std::pow(2.0, double((i / 24000) % 7) / 6);
+                double x = 0;
+                for (int h = 1; h < 60; ++h) x += std::sin(2 * kPi * f * h * t) * std::exp(-t * (2 + 0.2 * h)) / h;   // up to 13 kHz, so there is treble to cut
+                l[i] = .1f * float(x);
+                if (k) l[i] = .1778f * dull.process(l[i]);
+            }
+            r = l;
+            for (size_t i = 0; i < l.size(); i += 480) q.run(l, r, i, 480);
+            if (q.e.guitarEar().progress < 1.f || q.e.guitarEar().active) check("guitar matching finishes", false, q.e.guitarEar().progress);
+            for (int i = 0; i < 8; ++i) res[k][i] = q.e.guitarEar().result[i];
+        }
+        const float level = res[1][0] - res[0][0], tilt = (res[1][6] - res[1][2]) - (res[0][6] - res[0][2]);
+        char nm[80];
+        std::snprintf(nm, sizeof nm, "matching at Drop %.0f: 15 dB quieter gets 12 to 20 dB back", double(drop));
+        check(nm, level > 12 && level < 20, level);
+        std::snprintf(nm, sizeof nm, "matching at Drop %.0f: 10 dB duller gets 4 to 10 dB back", double(drop));
+        check(nm, tilt > 4 && tilt < 10, tilt);
     }
     std::printf("%d failure(s)\n", failures);
     return failures != 0;

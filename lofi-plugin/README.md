@@ -26,13 +26,22 @@ The files are not code-signed. If Windows blocks them, open the zip's Properties
 | Drag the bottom-right corner | Resize the window |
 | Click the picture | Pluck it |
 
-**Put it on a guitar DI track** (no amp sim before it) for the Rockman sound. Any guitar works: **Drop** lowers it into baritone range. If you play a real baritone, set Drop to 0. Peaks around -12 dBFS going in are about right.
+### Getting the Rockman sound
+
+1. Put the plugin on a guitar DI track, with no amp sim before it.
+2. Pick a preset with a red dot, such as **Lonely Fight** or **ROCKMAN Riff**.
+3. Click **MATCH MY GUITAR** and play normally for about ten seconds. The plugin corrects your guitar's level and tone towards the guitar the presets were made with. Right-click the button to clear it.
+4. Click the arrows on **VOICE** to try the other songs' voicings with the same knob settings.
+
+**Tuning.** Fan and forum sources put mk.gee's guitar in A standard. Drop 7 gives you that from a normally tuned guitar, and the song presets use it, with two exceptions. ROCKMAN Riff uses 5, because its stabs came out closer to the record that way. Are You Looking Up uses 4, because he is reported to use a capo there. If you play a real baritone, set Drop to 0.
+
+**Playing.** Use your fingers, near the neck, with big differences between soft and hard notes. Heavy flatwound strings help.
 
 ### Rockman controls
 
 | Knob | What it does |
 | --- | --- |
-| Drop | Lowers the guitar 0 to 12 semitones. 5 takes standard tuning to B, 4 matches a guitar tuned down two whole steps |
+| Drop | Lowers the guitar 0 to 12 semitones. From standard tuning, 7 gives A, 5 gives B and 4 gives C |
 | Sustain | Compressor amount and how long notes hang on |
 | Drive | How hard the LED clipper and then the 4-track preamp are pushed |
 | Tone | Dark to bright |
@@ -42,7 +51,7 @@ The files are not code-signed. If Windows blocks them, open the zip's Properties
 | Space | Gated multi-tap reverb |
 | Mix | Blend with the dry signal |
 
-Clean, Edge and Dist are the three voicings. The presets named after songs (ROCKMAN Riff, Dream Police, Lonely Fight, You Got It, Little Bit More, How Many Miles, Are You Looking Up) were set by measuring against those songs. **Volume On 10** is the fully distorted version, and **Tape Vibrato** adds tape wobble and a small drop.
+Clean, Edge and Dist are the three clipping modes. **Voice** sets everything the knobs don't: tone match, how fast notes fall after the attack, stereo width, reverb tail and more. Each voice was fitted on one reference song, and **Standard** is the middle of them all. Treat them as flavours: a check on unseen passages found that a song's own voice was no closer to that song than the other voices were. **Volume On 10** is the fully distorted version, and **Tape Vibrato** adds tape wobble and a small drop.
 
 **Play it with your hands.** Soft notes stay clean and hard notes distort. Your guitar's volume knob does the same job: 10 is dirtiest, and 6 to 7 is a good place to start.
 
@@ -54,25 +63,29 @@ Low-pass, Warmth, Room, Wow / Flutter, Vinyl Noise and Phone each have an on/off
 
 **Not a match, and nobody has done a listening test.** Measured, it is closer to the records than a clean guitar or an ordinary effects chain, but software can still tell it apart from mk.gee almost every time.
 
-The test: separate the guitar from 30-second previews of seven songs, transcribe it, play the same notes on clean guitar samples through the plugin, and measure the difference. Settings were tuned on the first 15 seconds of each song and scored on the last 15. A second, independent set of measurements was never tuned to.
+The test: separate the guitar from 30-second previews of seven songs, transcribe it, play the same notes on clean guitar samples through the plugin, and measure the difference. Each song's settings were tuned on its first 15 seconds and scored on the last 15. A second, independent set of measurements was never tuned to.
 
 | Lower is closer | Tuned measurements | Independent measurements |
 | --- | --- | --- |
 | Clean guitar, no effects | 1.93 | 2.17 |
 | First version of Rockman | 1.55 | 1.71 |
 | Ordinary chain (compressor, drive, EQ, chorus, room), tuned per song with the same care | 1.08 | 1.65 |
-| **Rockman now** | **0.98** | **1.46** |
+| Previous version of Rockman | 0.98 | 1.46 |
+| **Rockman now** | **0.81** | **1.35** |
 | A different mk.gee song | 1.25 | 1.29 |
 | Another part of the same song | 0.71 | 0.90 |
 
-The lead over the ordinary chain is small, seven songs is a small sample, and the last 15 seconds were looked at more than once along the way.
+An independent audit then gave the ordinary chain the same ten-band tone match and tried new measurements on unseen passages. Rockman stayed closer on texture, meaning how the sound moves (25% better, on all seven songs), and on the independent score (15%, six of seven). On the tuned score the two were about level, and one new measurement showed no difference. Whether this version beats the previous one is likely but not proven: seven songs is a small sample, and the last 15 seconds were looked at more than once along the way.
 
 **What still doesn't match**
 
-- On ROCKMAN's stabs, notes fall about 2 dB after the attack. The record falls about 5 dB.
-- Hard and soft notes come out more even than on the record.
-- Full chords blur a little in the pitch shifter. Tuning the guitar down and setting Drop to 0 avoids that.
-- You Got It changes tone halfway through, so it has a dark and a bright preset.
+- It is too dark between 2 and 5 kHz and somewhat too narrow in stereo.
+- Accents are too even. Hard and soft notes differ more on the records.
+- On ROCKMAN's stabs, notes fall about 3 dB after the attack. The record falls about 5 dB.
+- You Got It is the weakest song. It changes tone halfway through, so it has a dark and a bright preset.
+- Full chords blur a little in the pitch shifter, more so at Drop 7. Tuning the guitar down and setting Drop to 0 avoids that.
+
+**Other guitars.** The presets were made with one clean electric guitar. On a duller guitar 15 dB quieter, matching improved the score from 1.49 to 0.71. An acoustic improved a little (0.99 to 0.89) and a nylon-string didn't (0.95 to 0.99).
 
 In the code, `[S]` marks a figure taken from a source below, `[M]` one fitted to the recordings, and `[E]` an estimate. No audio from the songs is stored here.
 
@@ -88,6 +101,10 @@ Your hands, strings and guitar matter as much as the chain.
 - [MusicRadar: Mk.pre and the Portastudio preamp](https://www.musicradar.com/music-tech/before-this-plugin-the-only-way-to-get-this-tone-was-by-chasing-down-old-hardware-or-buying-boutique-pedals-audio-hertzs-mk-pre-recreates-the-tascam-portastudio-preamp-that-colours-mk-gees-sought-after-guitar-tone)
 - [Internet Tattoo: mk.gee guitar sound and tone](https://www.internettattoo.com/blog/mk-gee-guitar-sound-and-tone)
 - [VGuitarForums: mk.gee rig thread](https://www.vguitarforums.com/smf/index.php?topic=37850.0)
+- [VGuitarForums: tuning and string discussion](https://www.vguitarforums.com/smf/index.php?topic=38166.0)
+- [OffsetGuitars: baritone Jaguar thread](https://www.offsetguitars.com/forums/viewtopic.php?t=127478)
+- [Fretboard Journal: gear check](https://www.fretboardjournal.com/video/gear-check-the-guitarists-in-dijons-touring-band/)
+- [Rainger FX: Reverb-X](https://www.raingerfx.com/shop/p/reverb-x) (gated, distorted reverb)
 - [Aion FX: 424 tape preamp](https://aionfx.com/project/424-tape-preamp/) and its [build document](https://aionfx.com/app/files/docs/424_preamp_documentation.pdf)
 - [PedalPCB forum: Rockman X100 schematic](https://forum.pedalpcb.com/threads/rockman-x100-rev-10-schematic-release.18863/)
 - [FreeStompBoxes: Rockman X100](https://www.freestompboxes.org/viewtopic.php?t=30954)
