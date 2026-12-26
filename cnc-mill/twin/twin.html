@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Benchtop mill twin</title>
+<meta name="claude:search" content="A 3D digital twin of a home-built benchtop CNC mill that machines an aluminium bearing housing from raw bar to inspection. You play, pause or scrub the job, change cutter, depth, speed and frame stiffness, and see the predicted power, force, deflection, chatter and finished sizes with their uncertainty. Light workshop scene with teal machine parts. Also called a machining simulator or CNC job simulation.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101617);--ink:light-dark(#14191a,#eef2f1);--soft:light-dark(#55605f,#a3b0af);--rule:light-dark(#cfd6d5,#2f3a3b);--band:light-dark(#0c4a51,#0a383e);--field:light-dark(#eef1f0,#1a2324);--teal:light-dark(#0b6e78,#4fc0ca);--bad:light-dark(#c92a16,#ff7a63);--warn:light-dark(#8a5a00,#f0b84a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3.6vw,36px);margin-bottom:10px}h3{font-size:20px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}section{padding-block:clamp(28px,4.5vw,56px)}
+#stage{position:relative;height:clamp(440px,70vh,780px);background:#b9bcb8;color:#fff;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+#head{position:absolute;left:0;top:0;padding:16px max(16px,3vw);pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.55),0 0 2px rgba(0,0,0,.5);max-width:75%}
+#head h1{font-size:clamp(24px,3.4vw,38px)}#step{font-size:17px;font-weight:500;margin-top:5px}
+#dro{position:absolute;right:max(16px,3vw);top:16px;background:rgba(12,18,19,.82);padding:9px 14px;border-radius:4px;font:500 18px/1.35 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums;pointer-events:none;display:grid;grid-template-columns:auto 5.2ch;column-gap:12px}#dro b{font-weight:500;color:#8fd3d9}#dro span{text-align:right}
+#cam{position:absolute;right:max(16px,3vw);bottom:calc(100% + 12px);display:flex;gap:6px}#cam .b{white-space:nowrap}
+#foot{position:absolute;inset:auto 0 0;background:rgba(12,18,19,.84);padding:10px max(16px,3vw) 12px}
+#bar{display:flex;gap:3px;height:36px;margin-bottom:9px}
+#bar button{position:relative;overflow:hidden;border:0;padding:0 7px;background:#3a4445;color:#fff;font:500 14px/1.05 "Barlow Semi Condensed",sans-serif;text-align:left;white-space:nowrap;cursor:pointer;min-width:0;border-radius:2px}
+#bar i{position:absolute;inset:0 auto 0 0;background:#0f7f8a;width:0}#bar span{position:relative}#bar .bad i{background:#c92a16}
+#keys{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#clock{margin-left:auto;font-variant-numeric:tabular-nums;font-size:15px}
+button,select{font:inherit}
+.b{min-height:44px;padding:0 15px;border:1px solid rgba(255,255,255,.34);background:rgba(18,26,27,.72);color:#fff;border-radius:4px;cursor:pointer;font-weight:500}.b:hover{background:#2b3738}.b[aria-pressed=true]{background:#fff;color:#14191a}
+#play{min-width:88px;background:#0f7f8a;border-color:#0f7f8a}
+:focus-visible{outline:3px solid #f0a02c;outline-offset:2px}
+#speed{min-height:44px;border-radius:4px;background:#263132;color:#fff;border:1px solid rgba(255,255,255,.34);padding:0 10px;font-size:16px}
+#note{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#1a2021;font-size:18px;pointer-events:none;padding:24px}
+#card{position:absolute;right:max(16px,3vw);top:16px;width:min(420px,calc(100% - 32px));background:#fbfcfa;color:#14191a;padding:14px 16px;border-radius:3px;font-size:14px;line-height:1.3;box-shadow:0 12px 40px rgba(0,0,0,.35)}#card h3{font-size:20px}#card table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#card td,#card th{padding:3px 0;text-align:right;font-weight:400}#card th{color:#4c5756}#card td:first-child,#card th:first-child{text-align:left}#card .fail{color:#c02613;font-weight:600}#card .risk{color:#8a5a00;font-weight:600}
+[hidden]{display:none!important}
+#live{background:var(--band);color:#fff}#live .w{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,3vw,40px);padding-block:20px 22px}
+.g b{display:block;font:600 clamp(30px,4.6vw,50px)/1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}.g small{font-size:.44em;font-weight:500;margin-left:5px}.g div{font-size:15px;font-weight:500}.g p{margin:6px 0 0;font-size:14px;line-height:1.35;color:#c4dfe1}.g u{display:block;height:6px;background:rgba(255,255,255,.18);margin-top:8px;text-decoration:none}.g u i{display:block;height:100%;background:#fff;width:0}.g.hot b{color:#ffb4a4}.g.hot u i{background:#ff7a5e}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4.5vw,64px);align-items:start}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.c{min-height:44px;padding:0 14px;border:1px solid var(--rule);background:var(--field);color:var(--ink);border-radius:4px;cursor:pointer;font-weight:500}.c:hover{border-color:var(--teal)}.c[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.f{display:grid;grid-template-columns:1fr auto;column-gap:12px;margin-bottom:13px}.f label{font-weight:500}.f output{font-variant-numeric:tabular-nums;font-weight:600}.f input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--teal);margin:0;cursor:pointer}.f small{grid-column:1/-1;color:var(--soft);font-size:14px;line-height:1.3}
+.sg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 16px}.sg .c{flex:1 1 auto}
+#frame{width:100%;min-height:44px;border:1px solid var(--rule);border-radius:4px;background:var(--field);color:var(--ink);padding:0 10px;margin:6px 0 16px;font-size:16px}
+.ck{display:flex;gap:11px;align-items:flex-start;min-height:44px;padding-block:8px;cursor:pointer;line-height:1.35}.ck input{width:20px;height:20px;accent-color:var(--teal);margin:1px 0 0;flex:none}.ck small{display:block;color:var(--soft);font-size:14px}
+#verdict{font:600 clamp(24px,3vw,32px)/1.12 "Barlow Semi Condensed",sans-serif;margin-bottom:10px;text-wrap:balance}#verdict.bad{color:var(--bad)}
+.r{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,10fr) 88px;gap:4px 16px;align-items:center;padding:9px 0;border-top:1px solid var(--rule);font-variant-numeric:tabular-nums}.r b{font-weight:600;display:block;line-height:1.25}.r span{color:var(--soft);font-size:14px;line-height:1.3;display:block}.r em{font-style:normal;font-weight:600;text-align:right;line-height:1.15}.r em small{display:block;font-weight:400;font-size:13px;color:var(--soft)}.pass em{color:var(--teal)}.risk em{color:var(--warn)}.fail em{color:var(--bad)}
+.t{position:relative;height:26px;background:var(--field)}.t *{position:absolute}.t .z{top:0;bottom:0;background:color-mix(in srgb,var(--teal) 24%,transparent);border-inline:2px solid var(--teal)}.t .l{top:11px;height:4px;background:var(--ink)}.t .d{top:7px;width:12px;height:12px;border-radius:50%;margin-left:-6px;background:var(--ink)}.risk .d,.risk .l{background:var(--warn)}.fail .d,.fail .l{background:var(--bad)}
+.key{font-size:14px;color:var(--soft);margin-top:12px}
+#plan{background:var(--field)}svg{display:block;width:100%;height:auto}svg text{font:500 13px Barlow,sans-serif;fill:var(--ink)}
+.h{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:2px 12px;margin-bottom:11px;font-variant-numeric:tabular-nums}.h i{grid-column:1/-1;height:9px;background:color-mix(in srgb,var(--teal) 15%,transparent);display:block}.h i u{display:block;height:100%;background:var(--teal)}.h b{font-weight:600;text-align:right}
+.big{display:flex;flex-wrap:wrap;gap:8px 34px;margin:0 0 18px}.big div{font-size:15px;color:var(--soft)}.big b{display:block;font:600 36px/1 "Barlow Semi Condensed",sans-serif;color:var(--ink)}
+table.a{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}.a th,.a td{text-align:left;padding:8px 12px 8px 0;border-top:1px solid var(--rule);vertical-align:top;line-height:1.35}.a th{color:var(--soft);font-weight:500;border:0}.a td:first-child{font-weight:500}
+ul{padding-left:20px;margin:0;max-width:75ch}li{margin-bottom:9px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}#live .w{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#stage{height:620px}#dro,#keys label,#bar span,#card .n{display:none}#card{top:84px;font-size:13px}#cam{left:16px;right:auto;gap:5px}#cam .b{padding:0 10px}#head{max-width:100%}.r{grid-template-columns:minmax(0,1fr) 88px}.r .t{grid-column:1/-1;order:3}#bar span{font-size:13px}#clock{margin-left:0;width:100%}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:2px 0 2px 8em}.stack td::before{content:attr(data-l);float:left;width:7.4em;margin-left:-8em;color:var(--soft);font-weight:400}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="view" aria-label="3D view of the mill running the job"></canvas>
+  <div id="note">Setting up the shop</div>
+  <div id="head"><h1>Benchtop mill twin</h1><div id="step" aria-live="off"></div></div>
+  <div id="dro"><b>X</b><span id="dx">0.00</span><b>Y</b><span id="dy">0.00</span><b>Z</b><span id="dz">0.00</span></div>
+  <div id="card" hidden></div>
+  <div id="foot"><div id="cam"><button class="b" id="fol" aria-pressed="true">Follow the cut</button><button class="b" id="all" aria-pressed="false">Whole machine</button><button class="b" id="zin" aria-label="Zoom in">+</button><button class="b" id="zout" aria-label="Zoom out">&minus;</button></div><div id="bar"></div>
+    <div id="keys"><button class="b" id="play">Play</button><button class="b" id="again">Restart</button>
+      <label for="speed">Speed</label><select id="speed"><option value="0">Highlights</option><option value="1">1x, real time</option><option value="5">5x</option><option value="20">20x</option><option value="60">60x</option><option value="200">200x</option></select><span id="clock"></span></div></div>
+</div>
+<div id="live"><div class="w" id="gauges"></div></div>
+
+<section><div class="w two">
+  <div><h2>Change the job</h2>
+    <p>Every change is worked out again from the forces up. The part in the view is cut again to match.</p>
+    <div class="pre" id="presets"></div>
+    <div>Spindle</div><div class="sg" id="spins"></div>
+    <label for="frame">Frame</label><select id="frame"></select>
+    <div id="sliders"></div>
+    <div>Bar</div><div class="sg" id="mats"></div>
+    <label class="ck"><input type="checkbox" id="filled"><span>Fill the steel tubes<small>Epoxy and sand inside the frame to soak up vibration</small></span></label>
+    <label class="ck"><input type="checkbox" id="calibrated"><span>Calibrate the ball screws<small>Correct each axis against a gauge block</small></span></label>
+    <label class="ck"><input type="checkbox" id="spring"><span>Repeat each finishing pass<small>A second lap at the same size, to take off what the first left</small></span></label>
+    <label class="ck"><input type="checkbox" id="gauge"><span>Gauge the bearing bore and re-cut it<small>Measure before the part leaves the vise, correct, cut once more</small></span></label>
+  </div>
+  <div><h2>What you should measure</h2><div id="verdict"></div><p id="why"></p><div id="sheet"></div>
+    <p class="key">Shaded band: allowed by the drawing. Dot: best estimate. Line: where 95 of 100 machines built to these assumptions should land. All of it is a prediction. Nothing has been cut yet.</p></div>
+</div></section>
+
+<section id="plan"><div class="w two">
+  <div><h2>The drawing</h2><p>A flanged housing for a 6202 bearing: 35 mm outside, 11 mm wide. Sizes in mm.</p><div id="draw"></div></div>
+  <div><h2>Where the time goes</h2><div class="big" id="time"></div><div id="steps"></div></div>
+</div></section>
+
+<section><div class="w two">
+  <div><h2>What moves the bearing bore</h2><p>Each unknown swung from its low to its high guess, one at a time. Measure the top ones first on the real machine.</p><div id="sens"></div></div>
+  <div><h2>Where the machine gives way</h2><p id="stiffp"></p><div id="stiff"></div></div>
+</div></section>
+
+<section id="ass" style="padding-top:0"><div class="w"><h2>Every number we assumed</h2>
+  <p>The spindle ratings and motor torque come from shop listings. In this table only the rows marked published come from a standard or a paper. The rest are engineering guesses with a range, waiting for a test on real parts.</p>
+  <table class="a stack"><thead><tr><th>Input</th><th>Low</th><th>Used</th><th>High</th><th>Basis</th><th>Note</th></tr></thead><tbody id="inputs"></tbody></table>
+  <h3 style="margin-top:34px">What the twin leaves out</h3>
+  <ul><li>Heat in the screws and frame over a long day. Only a small spindle growth is included.</li><li>Cutter wear during the job, chip packing in deep slots, and burrs.</li><li>Holes that wander when drilled, and distortion as the bar is released from the vise.</li><li>Bolted joints that slip, rails that are not straight, and anything assembled badly. Those are what the first real test cuts are for.</li><li>Speeding up and slowing down at corners, so real times will run longer.</li><li>Safety. Nothing here checks the guards, the wiring, the brake or the lifting points.</li></ul>
+</div></section>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/"}}</script>
+<script type="module">
+// ======== params.js ========
+const $params = (() => {
+// Everything about the machine, the part, the cutter and the assumptions lives in this file.
+// Units: mm, N, MPa (N/mm2), minutes unless a name says otherwise.
+
+// ---- Structural geometry. Same names as GEOM in ../engineering/sizing.py ----
+// designed = measured off the saved 3D design (version 1798270373-1b42); sheet = the first sizing sheet, kept for comparison; cheaper = the budget frame
+const FRAMES = {
+  designed: {
+    label: '3D design: 6 x 6 in tube, 20 mm screws',
+    bridge_b: 152.4, bridge_t: 9.5, col_b: 152.4, col_t: 9.5, span: 620, col_h: 330, tip_drop: 155,
+    tip_out: 261, rail_out: 150, yaw: 150, x_rail_s: 120, x_block_s: 168, z_over: 230, z_block_s: 150, part_h: 128,
+    y_rail_s: 300, screw_root: 16.9, z_root: 12.9, screw_L: 450, x_screw_L: 400, y_screw_L: 300, z_screw_L: 200,
+  },
+  sheet: {
+    label: 'First sizing sheet: 6 x 6 in tube, 20 mm screws',
+    bridge_b: 152.4, bridge_t: 9.5, col_b: 152.4, col_t: 9.5, span: 620, col_h: 330, tip_drop: 190,
+    tip_out: 150, x_rail_s: 120, x_block_s: 170, z_over: 130, z_block_s: 130, part_h: 110,
+    y_rail_s: 260, screw_root: 16.9, screw_L: 450,
+  },
+  cheaper: {
+    label: 'Budget: 4 x 4 in tube, 16 mm screws',
+    bridge_b: 101.6, bridge_t: 6.35, col_b: 101.6, col_t: 6.35, span: 620, col_h: 330, tip_drop: 190,
+    tip_out: 150, x_rail_s: 80, x_block_s: 110, z_over: 130, z_block_s: 90, part_h: 110,
+    y_rail_s: 260, screw_root: 12.9, screw_L: 450,
+  },
+};
+
+// ---- The part: a flanged housing for a 6202 bearing (35 mm outside diameter, 11 mm wide) ----
+// Origin: centre of the part, z = 0 on top of the boss, z negative into the metal.
+const PART = {
+  L: 120, W: 80, T: 20, corner: 8,
+  bossD: 52, bossH: 6,
+  boreD: 35, boreDepth: 11, thruD: 25,
+  pocketX: 42, pocketL: 36, pocketW: 14, pocketDepth: 6,          // depth below the flange face
+  holeX: 50, holeY: 30, holeD: 6.6, cboreD: 11, cboreDepth: 6.5,  // counterbored from the back
+};
+const STOCK = { L: 130, W: 88.9, above: 1, below: 7.6 };    // 3.5 x 1.125 in bar; the bottom 7.6 mm is held in the vise
+
+// ---- The drawing: what the inspection checks. lo and hi are the tolerance limits about nominal ----
+const DRAWING = [
+  { id: 'len',    name: 'Overall length',        nom: PART.L,         lo: -0.05, hi: 0.05 },
+  { id: 'wid',    name: 'Overall width',         nom: PART.W,         lo: -0.05, hi: 0.05 },
+  { id: 'thk',    name: 'Thickness',             nom: PART.T,         lo: -0.05, hi: 0.05 },
+  { id: 'boss',   name: 'Boss diameter',         nom: PART.bossD,     lo: -0.05, hi: 0.05 },
+  { id: 'step',   name: 'Boss height',           nom: PART.bossH,     lo: -0.05, hi: 0.05 },
+  { id: 'bore',   name: 'Bearing bore, H7 fit',  nom: PART.boreD,     lo: 0,     hi: 0.025 },
+  { id: 'bored',  name: 'Bearing bore depth',    nom: PART.boreDepth, lo: -0.05, hi: 0.05 },
+  { id: 'thru',   name: 'Through bore',          nom: PART.thruD,     lo: -0.10, hi: 0.10 },
+  { id: 'pock',   name: 'Pocket width',          nom: PART.pocketW,   lo: -0.05, hi: 0.05 },
+  { id: 'hole',   name: 'Hole spacing, long side', nom: 2 * PART.holeX, lo: -0.10, hi: 0.10 },
+  { id: 'cbore',  name: 'Counterbore off hole centre', nom: 0,        lo: 0,     hi: 0.15, oneSided: true },
+];
+
+const MATERIALS = {
+  alu:   { label: '6061 aluminium', kc: 'kc_alu', ke: 'ke_alu', pd: 'pd_alu', defaults: { D: 6, rpm: 18000, fz: 0.04, ap: 5, ae: 0.6 }, color: 0xd4d7d9 },
+  steel: { label: '1018 steel',     kc: 'kc_st',  ke: 'ke_st', pd: 'pd_st',  defaults: { D: 6, rpm: 8000, fz: 0.025, ap: 4, ae: 0.4 }, color: 0xa6a8aa },
+};
+
+// ---- Every input that is not a dimension. tag: S = published listing or standard, G = design choice, A = assumption.
+// lo..hi is the range the uncertainty runs draw from (uniform). mid is the value used for the single best estimate.
+const INPUTS = {
+  p_small:  { lo: 800, mid: 1000, hi: 1200, unit: 'W', tag: 'A', name: 'Steady shaft power, 1.5 kW spindle on 120 V', note: 'One vendor lists 14 A for such a drive. Needs its own 20 A circuit' },
+  p_big:    { lo: 1500, mid: 1800, hi: 2200, unit: 'W', tag: 'A', name: 'Steady shaft power, 2.2 kW spindle on 240 V', note: 'Upgrade only' },
+  k_block:  { lo: 100, mid: 180, hi: 230, unit: 'N/um',  tag: 'A', name: 'Stiffness of one rail block', note: 'Rail-maker table not yet checked' },
+  joint:    { lo: 100, mid: 250, hi: 400, unit: 'N/um',  tag: 'A', name: 'Stiffness of all bolted joints together', note: 'Measure on the built frame' },
+  k_spindle:{ lo: 30,  mid: 60,  hi: 90,  unit: 'N/um',  tag: 'A', name: 'Spindle nose stiffness', note: 'No maker figure for this class of spindle' },
+  k_support:{ lo: 50,  mid: 80,  hi: 110, unit: 'N/um',  tag: 'A', name: 'Screw end-bearing stiffness', note: 'Push test on one axis settles it' },
+  k_nut:    { lo: 90,  mid: 150, hi: 200, unit: 'N/um',  tag: 'A', name: 'Ball nut stiffness', note: '' },
+  kc_alu:   { lo: 680, mid: 800, hi: 920, unit: 'N/mm2', tag: 'A', name: 'Cutting force per chip area, 6061', note: 'Same value as the sizing model' },
+  kc_st:    { lo: 1700, mid: 2000, hi: 2300, unit: 'N/mm2', tag: 'A', name: 'Cutting force per chip area, 1018', note: 'Same value as the sizing model' },
+  ke_alu:   { lo: 10,  mid: 18,  hi: 30,  unit: 'N/mm',  tag: 'A', name: 'Edge rubbing force, 6061', note: 'Added here. Rises as the cutter dulls' },
+  ke_st:    { lo: 25,  mid: 40,  hi: 65,  unit: 'N/mm',  tag: 'A', name: 'Edge rubbing force, 1018', note: 'Added here. Rises as the cutter dulls' },
+  kr:       { lo: 0.25, mid: 0.35, hi: 0.5, unit: '',    tag: 'A', name: 'Sideways force as a share of cutting force', note: '' },
+  ka:       { lo: 0.15, mid: 0.25, hi: 0.35, unit: '',   tag: 'A', name: 'Lifting force as a share of cutting force', note: '' },
+  m_frame:  { lo: 20,  mid: 30,  hi: 45,  unit: 'kg',    tag: 'A', name: 'Mass that moves in the main frame wobble', note: 'Tap test on the built frame' },
+  z_filled: { lo: 0.02, mid: 0.03, hi: 0.05, unit: '',   tag: 'A', name: 'Frame damping ratio, tubes filled', note: 'Tap test on the built frame' },
+  z_empty:  { lo: 0.006, mid: 0.01, hi: 0.015, unit: '', tag: 'A', name: 'Frame damping ratio, tubes empty', note: '' },
+  f_spin:   { lo: 700, mid: 900, hi: 1200, unit: 'Hz',   tag: 'A', name: 'Spindle nose natural frequency', note: '' },
+  z_spin:   { lo: 0.03, mid: 0.04, hi: 0.05, unit: '',   tag: 'A', name: 'Spindle damping ratio', note: '' },
+  f_tool:   { lo: 0.45, mid: 0.6, hi: 0.75, unit: '',    tag: 'A', name: 'Cutter frequency, share of ideal clamped value', note: 'Collet is not a perfect clamp' },
+  z_tool:   { lo: 0.017, mid: 0.023, hi: 0.035, unit: '', tag: 'A', name: 'Cutter damping ratio', note: 'Published tests on a carbide end mill gave 0.017 still and 0.027 cutting' },
+  pd_alu:   { lo: 0.2, mid: 0.7, hi: 1.3, unit: '10^5 N/m', tag: 'A', name: 'Rubbing that calms chatter, 6061', note: 'No published 6061 figure found' },
+  pd_st:    { lo: 0.4, mid: 1.0, hi: 1.8, unit: '10^5 N/m', tag: 'S', name: 'Rubbing that calms chatter, 1018', note: 'Published 1.3 to 1.8, measured on a much slower wobble than ours, so the range is widened down' },
+  lead:     { lo: -0.05, mid: 0, hi: 0.05, unit: 'mm/300 mm', tag: 'S', name: 'Ball screw travel error, C7 grade limit', note: 'Before the screws are calibrated' },
+  lead_cal: { lo: -0.015, mid: 0, hi: 0.015, unit: 'mm/300 mm', tag: 'A', name: 'Travel error left after calibrating', note: 'Against a gauge block' },
+  backlash: { lo: 0.004, mid: 0.01, hi: 0.02, unit: 'mm', tag: 'A', name: 'Backlash left after compensation', note: 'Dial indicator test' },
+  cutter_r: { lo: -0.006, mid: 0, hi: 0.006, unit: 'mm', tag: 'A', name: 'Error in the measured cutter radius', note: 'After one test cut, runout included' },
+  probe:    { lo: -0.01, mid: 0, hi: 0.01, unit: 'mm',   tag: 'A', name: 'Error of one probe touch', note: '' },
+  seat:     { lo: 0,   mid: 0.01, hi: 0.02, unit: 'mm',  tag: 'A', name: 'Gap under the flipped part in the vise', note: '' },
+  grow:     { lo: 0,   mid: 0.01, hi: 0.02, unit: 'mm',  tag: 'A', name: 'Spindle growth as it warms up', note: '' },
+  square:   { lo: -0.03, mid: 0, hi: 0.03, unit: 'mm/100 mm', tag: 'A', name: 'Bridge to table squareness', note: 'After setting with an indicator' },
+};
+
+// Rated torque = P / (2 pi baseHz). shaft names the assumed limit in INPUTS that the drive trips at.
+const SPINDLES = {
+  small: { label: '1.5 kW, 120 V', P: 1500, baseHz: 400, weakBelow: 6000, shaft: 'p_small', maxD: 6, nut: 19, collet: 'ER11' },   // S: rating; ER11 takes shanks to 7 mm
+  big: { label: '2.2 kW, 240 V', P: 2200, baseHz: 400, weakBelow: 6000, shaft: 'p_big', maxD: 10, nut: 34, collet: 'ER20' },         // S: rating
+};
+const DRIVE = { lead: 5, eff: 0.9, torque: [[0, 3.0], [600, 1.6], [1000, 1.0]], rapid: 5000 };
+const CARBIDE = { E: 600e3, rho: 14500e-9, breakMPa: 1500, core: 0.8 };     // A
+const FLUTES = { alu: 3, steel: 4 };
+const FINISH = { allow: 0.25, fzShare: 0.6, faceAllow: 0.3, helixPitch: { alu: 0.4, steel: 0.15 }, clear: 3 };   // G: planner's finishing cut
+const DRILL = { rpm: { alu: 6000, steel: 3400 }, fr: { alu: 0.1, steel: 0.06 }, useBelow: 0.75, spareD: 5 };   // A
+const GAUGE = 0.004;                                                        // A: error of a bore gauge set to a ring
+const HAND = { material: 3, vise: 2, probe: 1.5, toolChange: 1.5, flip: 3, inspect: 6, gauge: 4 };   // A: minutes at a hobby bench
+
+// ---- Machine shape for the 3D view, copied from the saved 3D design (version 1798270373-1b42). x right, y back, z up, z = 0 on the bench ----
+const MACHINE = {
+  tube: 152.4, wall: 9.5, bevel: 19,
+  cross: { w: 101.6, L: 772, z0: 40, y: [-519.2, 150.8] }, feet: { x: 335, d: 60 },
+  beam: { x: 157.6, y0: -605, y1: 228.6, z0: 141.6 },
+  column: { x: 310, y: 152.4, z0: 141.6, z1: 669.8 },
+  bridge: { L: 772, y: 0, z0: 517.4 },
+  back: { W: 772, y0: 228.6, t: 6.35, z0: 300, z1: 670 },
+  yRail: { x: 150, y0: -598, y1: 102, z: 297 }, yScrew: { z: 264.9, y0: -505, y1: 45 }, yMotor: { y0: 70, y1: 182 },
+  table: { W: 406.4, D: 355.6, t: 25.4, z0: 327, blockX: 150, blockY: 130, pitch: 50, y: -261 },
+  railPlate: { x0: -386, x1: 418, z0: 511, z1: 676, y0: -91.9, y1: -79.2 },
+  xRail: { z: [533.6, 653.6], L: 700, y: -91.9, w: 23, h: 22, block: 84 }, xScrew: { y: -122, z: 593.6 }, xMotor: { x0: 418, x1: 530 },
+  xPlate: { W: 254, z0: 478, z1: 935, y0: -151, y1: -131.9 },
+  zRail: { x: 84, z0: 482, z1: 882, y: -157.3 }, zPlate: { W: 228.6, H: 240, z0: 482, y0: -206.4, y1: -187.3 },
+  spindle: { d: 80, L: 210, y: -261.4, z0: 447, nose: 402, tip: 372 }, zMotor: { z0: 935, z1: 1075 },
+  cabinet: { x: 203, y0: 238, y1: 390, z0: 230, z1: 738 },
+  guard: { x: 411.6, y0: -647, y1: 143, z0: 141.6, z1: 860 },
+  vise: { W: 100, top: 427, jaw: 26, L: 210 },
+  paint: 0xdfe3e2, accent: 0x00857c,
+};
+const PART_Z = MACHINE.vise.top + PART.T + 1.5;     // height of the boss top when the bar sits in the vise
+
+return { FRAMES, PART, STOCK, DRAWING, MATERIALS, INPUTS, SPINDLES, DRIVE, CARBIDE, FLUTES, FINISH, DRILL, GAUGE, HAND, MACHINE, PART_Z };
+})();
+
+// ======== physics.js ========
+const $physics = (() => {
+// Stiffness, force, power, chatter and size-error model. Stiffness is a line for line port of
+// ../engineering/sizing.py; test/physics.test.mjs runs the Python and compares.
+const { INPUTS, SPINDLES, DRIVE, CARBIDE, MATERIALS, FRAMES } = $params;
+
+const E_ST = 205e3, G_ST = 79e3, PI = Math.PI;
+const series = (...k) => 1 / k.reduce((s, x) => s + 1 / x, 0);
+const tube = (b, t) => { const bi = b - 2 * t; return [(b ** 4 - bi ** 4) / 12, t * (b - t) ** 3]; };
+
+function machine(g, kBlock, joint, kSpindle, kSupport, kNut) {
+  const [Ib, Jb] = tube(g.bridge_b, g.bridge_t), [Ic] = tube(g.col_b, g.col_t);
+  const L = g.span, H = g.col_h, h = g.tip_drop, As = PI / 4 * g.screw_root ** 2;
+  // Optional fields (the 3D design fills them in; the sizing sheet lumps them): a length per screw, a thinner Z screw,
+  // rail_out = tool axis to rail face, yaw = the same lever turning the X carriage when the tool is pushed sideways
+  const kS = (len, root) => series(E_ST * (root ? PI / 4 * root ** 2 : As) / (len || g.screw_L), kSupport, kNut), kx4 = 4 * kBlock, out = g.rail_out || g.tip_out;
+  const tilt = (arm, s) => 4 * kBlock * (s / 2) ** 2 / arm ** 2;
+  const c = {
+    Y: {
+      'Bridge bending': L ** 3 / (192 * E_ST * Ib),
+      'Bridge twist': h ** 2 * L / (4 * G_ST * Jb),
+      'Columns': H ** 3 / (3 * E_ST * 2 * Ic),
+      'Rail blocks': 1 / kx4 + 1 / tilt(h, g.x_rail_s) + 1 / kx4 + 1 / tilt(g.z_over, g.z_block_s),
+      'Ball screw': 1 / kS(g.y_screw_L),
+    },
+    X: {
+      'Columns': H ** 3 / (24 * E_ST * Ic),
+      'Rail blocks': 1 / tilt(h, g.x_block_s) + 1 / kx4 + 1 / tilt(g.z_over, g.z_block_s) + 1 / kx4 + 1 / tilt(g.part_h, g.y_rail_s) + (g.yaw ? 1 / tilt(g.yaw, g.x_block_s) : 0),
+      'Ball screw': 1 / kS(g.x_screw_L),
+    },
+    Z: {
+      'Bridge bending': L ** 3 / (192 * E_ST * Ib),
+      'Bridge twist': g.tip_out ** 2 * L / (4 * G_ST * Jb),
+      'Rail blocks': 1 / kx4 + 1 / tilt(out, g.x_rail_s) + 1 / kx4,
+      'Ball screw': 1 / kS(g.z_screw_L, g.z_root),
+    },
+  };
+  for (const a in c) { c[a]['Bolted joints'] = joint; if (a !== 'Z') c[a]['Spindle bearings'] = 1 / kSpindle; }
+  return c;
+}
+const sum = o => Object.values(o).reduce((s, x) => s + x, 0);
+const toolK = (d, stick) => 3 * CARBIDE.E * (PI * (CARBIDE.core * d) ** 4 / 64) / stick ** 3;
+const stickOut = (d, wall = 0) => Math.max(2.8 * d + 3, wall + 3);
+
+// One full set of machine inputs, either the mid values or one random draw
+function draw(rnd) {
+  const v = {};
+  for (const k in INPUTS) { const i = INPUTS[k]; v[k] = rnd ? i.lo + (i.hi - i.lo) * rnd() : i.mid; }
+  return v;
+}
+function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// Tool-to-table compliance in mm/N, with the stiffness slider applied to the machine, not the cutter
+function compliance(set, v) {
+  const c = machine(FRAMES[set.frame], v.k_block * 1e3, 1 / (v.joint * 1e3), v.k_spindle * 1e3, v.k_support * 1e3, v.k_nut * 1e3);
+  const f = 1 / set.stiff, parts = {};
+  for (const a in c) { parts[a] = {}; for (const n in c[a]) parts[a][n] = c[a][n] * f; }
+  return { parts, X: sum(parts.X), Y: sum(parts.Y), Z: sum(parts.Z), spin: f / (v.k_spindle * 1e3) };
+}
+
+// ---- Milling forces: each flute cut into thin slices, climb milling, exit at the finished wall ----
+// curve = +1/diameter for an outside arc, -1/diameter for an inside arc (bores wrap the cutter in more metal)
+const effAe = (D, ae, curve) => Math.min(D, ae / Math.max(0.15, 1 + D * curve));
+// Returns forces per unit of kc and of ke, so uncertainty runs can recombine them without re-simulating.
+function forces(D, z, ap, ae, fz, helix = 38, NA = 180) {
+  const R = D / 2, fst = PI - Math.acos(Math.max(-1, 1 - 2 * ae / D)), pitch = 2 * PI / z, nz = Math.max(4, Math.min(28, Math.ceil(ap / 0.6))), dz = ap / nz;
+  const lag = Math.tan(helix * PI / 180) / R, o = [];
+  // each entry: [T_c, T_e, Nwall_tc, Nwall_te, Nwall_rc, Nwall_re, Feed_tc, Feed_te, Feed_rc, Feed_re, areaOnly]
+  for (let i = 0; i < NA; i++) {
+    const s = new Float64Array(10);
+    for (let k = 0; k < z; k++) for (let j = 0; j < nz; j++) {
+      let p = (i / NA * pitch + k * pitch - lag * (j + 0.5) * dz) % (2 * PI); if (p < 0) p += 2 * PI;
+      if (p <= fst || p >= PI) continue;
+      const h = fz * Math.sin(p), sn = Math.sin(p), cs = Math.cos(p), a = h * dz;
+      s[0] += a; s[1] += dz;
+      // force on the cutter: -(t Ft + n Fr), with n = (sin, cos), t = (cos, -sin); wall side is y = -R at p = PI
+      s[2] += a * sn; s[3] += dz * sn; s[4] -= a * cs; s[5] -= dz * cs;
+      s[6] -= a * cs; s[7] -= dz * cs; s[8] -= a * sn; s[9] -= dz * sn;
+    }
+    o.push(s);
+  }
+  const mean = new Float64Array(10); for (const s of o) for (let q = 0; q < 10; q++) mean[q] += s[q] / NA;
+  // Wall is generated by the slice that is at exit (p = PI) at each instant; collect the force at those instants
+  const genPhase = [];
+  for (let j = 0; j < nz; j++) { const a = (PI + lag * (j + 0.5) * dz) / pitch; genPhase.push(a - Math.floor(a)); }
+  return { D, z, ap, ae, fz, fst, inst: o, mean, genPhase };
+}
+const wall = (s, kc, ke, kr) => kc * s[2] + ke * s[3] + kr * (kc * s[4] + ke * s[5]);     // + pushes the cutter off the wall
+const feedF = (s, kc, ke, kr) => kc * s[6] + ke * s[7] + kr * (kc * s[8] + ke * s[9]);
+
+function availTorque(spin, rpm) { const s = SPINDLES[spin]; return s.P / (2 * PI * s.baseHz) * Math.min(1, rpm / s.weakBelow); }
+function thrust(feed) {
+  const r = feed / DRIVE.lead, t = DRIVE.torque; let T = t.at(-1)[1];
+  for (let i = 1; i < t.length; i++) if (r <= t[i][0]) { const u = (r - t[i - 1][0]) / (t[i][0] - t[i - 1][0]); T = t[i - 1][1] + u * (t[i][1] - t[i - 1][1]); break; }
+  if (r > t.at(-1)[0]) T *= t.at(-1)[0] / r;
+  return 2 * PI * DRIVE.eff * T / (DRIVE.lead / 1e3);
+}
+
+// ---- How the tool tip moves when shaken: three modes in series, whose static sum equals the stiffness above ----
+const cx = { mul: (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]], add: (a, b) => [a[0] + b[0], a[1] + b[1]], sc: (a, s) => [a[0] * s, a[1] * s],
+  inv: a => { const m = a[0] * a[0] + a[1] * a[1]; return [a[0] / m, -a[1] / m]; }, sqrt: a => { const m = Math.hypot(...a), r = Math.sqrt((m + a[0]) / 2), i = Math.sqrt(Math.max(0, (m - a[0]) / 2)); return [r, a[1] < 0 ? -i : i]; } };
+function modes(set, v, D, stick) {
+  const c = compliance(set, v), kt = toolK(D, stick), d = CARBIDE.core * D, A = PI * d * d / 4, I = PI * d ** 4 / 64;
+  const ideal = 0.56 * Math.sqrt(CARBIDE.E * 1e3 * I / (CARBIDE.rho * A * stick ** 4));       // N/mm2 -> kg/(mm s2)
+  const zf = set.filled ? v.z_filled : v.z_empty, fr = a => Math.sqrt(1 / (c[a] - c.spin) * 1e3 / v.m_frame) / (2 * PI);
+  const m = a => [[c[a] - c.spin, fr(a), zf, 'frame'], [c.spin, v.f_spin, v.z_spin, 'spindle'], [1 / kt, ideal * v.f_tool, v.z_tool, 'cutter']];
+  return { x: m('X'), y: m('Y') };
+}
+const frf = (ms, f) => ms.reduce((g, [c, fn, z]) => { const r = f / fn; return cx.add(g, cx.sc(cx.inv([1 - r * r, 2 * z * r]), c)); }, [0, 0]);
+// ---- Size error of a finished wall, dynamics included ----
+// The wall force repeats every tooth. Split it into harmonics, pass each through the machine's response, and read the
+// cutter's position at the instants it generates the wall. Harmonic 0 is the steady push.
+const NH = 24;
+function wallHarmonics(F) {
+  const N = F.inst.length, H = [];
+  for (let h = 0; h <= NH; h++) {
+    let gr = 0, gi = 0; for (const a of F.genPhase) { gr += Math.cos(2 * PI * h * a) / F.genPhase.length; gi += Math.sin(2 * PI * h * a) / F.genPhase.length; }
+    const row = []; for (let q = 2; q < 10; q++) { let r = 0, i = 0; for (let n = 0; n < N; n++) { const w = F.inst[n][q], t = -2 * PI * h * n / N; r += w * Math.cos(t) / N; i += w * Math.sin(t) / N; } row.push([r * (h ? 2 : 1), i * (h ? 2 : 1)]); }
+    H.push({ g: [gr, gi], c: row });
+  }
+  return H;
+}
+const dynGains = (ms, ft) => Array.from({ length: NH + 1 }, (_, h) => h ? frf(ms, h * ft) : [ms.reduce((s, m) => s + m[0], 0), 0]);
+const wallErrFrom = (H, G, kc, ke, kr) => { let e = 0; for (let h = 0; h <= NH; h++) { const c = H[h].c, r = kc * (c[0][0] + kr * c[2][0]) + ke * (c[1][0] + kr * c[3][0]), i = kc * (c[0][1] + kr * c[2][1]) + ke * (c[1][1] + kr * c[3][1]); const p = cx.mul(cx.mul([r, i], G[h]), H[h].g); e += p[0]; } return e; };
+function trace(H, G, kc, ke, kr, off, n = 90) {     // cutter position through one tooth period; off = 0 wall direction, 4 feed direction
+  const o = new Float64Array(n); for (let h = 0; h <= NH; h++) { const c = H[h].c, r = kc * (c[off][0] + kr * c[off + 2][0]) + ke * (c[off + 1][0] + kr * c[off + 3][0]), i = kc * (c[off][1] + kr * c[off + 2][1]) + ke * (c[off + 1][1] + kr * c[off + 3][1]), p = cx.mul([r, i], G[h]); for (let k = 0; k < n; k++) { const t = 2 * PI * h * k / n; o[k] += p[0] * Math.cos(t) - p[1] * Math.sin(t); } }
+  return o;
+}
+
+// ---- Chatter by stepping through time: the cutter re-cuts the waves its last tooth left. Slower than the formula
+// above but it also catches the period-doubling kind that light cuts suffer, and it gives the size of the vibration.
+function shake({ ms, z, D, ap, ae, fz, rpm, kc, kr, pd = 0, teeth = 200, res = 34 }) {
+  const fmax = Math.max(...ms.x.map(m => m[1])), sp = Math.ceil(60 / (rpm * z) * fmax * res), dt = 60 / (rpm * z) / sp, fst = PI - Math.acos(Math.max(-1, 1 - 2 * ae / D)), N = sp * z;
+  const mk = a => a.map(([c, f, zt]) => ({ w2c: (2 * PI * f) ** 2 * c, w2: (2 * PI * f) ** 2, d: 2 * zt * 2 * PI * f, q: 0, v: 0 })), X = mk(ms.x), Y = mk(ms.y), S = new Float64Array(N), sn = new Float64Array(N), cs = new Float64Array(N), on = new Uint8Array(N);
+  for (let a = 0; a < N; a++) { const p = (a + 0.5) / N * 2 * PI; sn[a] = Math.sin(p); cs[a] = Math.cos(p); on[a] = p >= fst && p < PI ? 1 : 0; }
+  const ex = Math.floor(N / 2) - 1, out = [], rub = pd * 1e5 * ap * 1e-3 / (PI * D * rpm / 60e3) * 1e-3; let x = 0, y = 0, vx = 0, vy = 0;
+  for (let i = 0, n = teeth * sp; i < n; i++) {
+    let Fx = 0, Fy = 0;
+    for (let k = 0; k < z; k++) {
+      const a = (i + k * sp) % N; if (!on[a]) continue; const s = sn[a], c = cs[a], u = x * s + y * c, h = fz * s + u - S[a];
+      if (h > 0) { const Ft = kc * ap * h, Fp = rub * (vx * s + vy * c); Fx -= Ft * (c + kr * s) + Fp * s; Fy -= Ft * (kr * c - s) + Fp * c; S[a] = u; } else S[a] -= fz * s;
+      if (a === ex) out.push(y);
+    }
+    x = y = vx = vy = 0;
+    for (const m of X) { m.v = (m.v + dt * (m.w2c * Fx - m.w2 * m.q)) / (1 + dt * m.d); m.q += dt * m.v; x += m.q; vx += m.v; }
+    for (const m of Y) { m.v = (m.v + dt * (m.w2c * Fy - m.w2 * m.q)) / (1 + dt * m.d); m.q += dt * m.v; y += m.q; vy += m.v; }
+    if (!(Math.abs(y) < 5)) return 1;
+  }
+  const L = out.slice(-50); return (Math.max(...L) - Math.min(...L)) / 2;       // mm, tooth-to-tooth wobble of the wall
+}
+const SHAKY = 0.0015;
+function limitByTime(o, steps = 8) { let lo = 0.05, hi = 45; for (let i = 0; i < steps; i++) { const m = Math.sqrt(lo * hi); shake({ ...o, ap: m }) > SHAKY ? hi = m : lo = m; } return Math.sqrt(lo * hi); }
+
+// ---- One cutting operation at one set of inputs: what the gauges show ----
+function cut(set, v, o) {
+  const m = MATERIALS[set.mat], kc = v[m.kc], ke = v[m.ke], kr = v.kr, z = o.z, stick = o.stick, R = o.D / 2, feed = o.rpm * z * o.fz;
+  const F = forces(o.D, z, o.ap, effAe(o.D, o.ae, o.curve || 0), o.fz), c = compliance(set, v), ms = modes(set, v, o.D, stick), ft = o.rpm * z / 60;
+  let Tpk = 0, Fpk = 0; for (const s of F.inst) { Tpk = Math.max(Tpk, (kc * s[0] + ke * s[1]) * R / 1e3); Fpk = Math.max(Fpk, Math.hypot(wall(s, kc, ke, kr), feedF(s, kc, ke, kr))); }
+  const T = (kc * F.mean[0] + ke * F.mean[1]) * R / 1e3, P = T * 2 * PI * o.rpm / 60, Fz = v.ka * (kc * F.mean[0] + ke * F.mean[1]) * 1, f0 = feedF(F.mean, kc, ke, kr);
+  const H = wallHarmonics(F), GY = dynGains(ms.y, ft), GX = dynGains(ms.x, ft), ty = trace(H, GY, kc, ke, kr, 0), tx = trace(H, GX, kc, ke, kr, 4);
+  let dpk = 0; for (let i = 0; i < ty.length; i++) dpk = Math.max(dpk, Math.hypot(tx[i], ty[i]));
+  let e = 0, hi = -1e9, lo = 1e9; for (const a of F.genPhase) { const d = ty[Math.floor(a * ty.length) % ty.length]; e += d / F.genPhase.length; hi = Math.max(hi, d); lo = Math.min(lo, d); }
+  return { feed, T, Tpk, Tav: availTorque(set.spin, o.rpm), P, Pav: v[SPINDLES[set.spin].shaft], Fpk, feedForce: Math.abs(f0), thrust: thrust(feed), dpk, Fz, lift: Fz * c.Z, wallErr: e, taper: hi - lo, bend: Fpk * (stick - o.ap / 2) / (PI * (CARBIDE.core * o.D) ** 3 / 32), mrr: o.ap * o.ae * feed / 1e3, F, H, ms, kc, ke, kr, pd: v[m.pd] };
+}
+function drillCut(set, v, o) {
+  const m = MATERIALS[set.mat], T = v[m.kc] * o.fr * o.D ** 2 / 8 / 1e3, th = 0.6 * v[m.kc] * o.fr * o.D / 2, c = compliance(set, v);
+  return { feed: o.rpm * o.fr, T, Tav: availTorque(set.spin, o.rpm), P: T * 2 * PI * o.rpm / 60, Pav: v[SPINDLES[set.spin].shaft], Fpk: th, feedForce: th, thrust: thrust(o.rpm * o.fr), dpk: th * c.Z, lift: th * c.Z, wallErr: 0, taper: 0, bend: 0, mrr: PI / 4 * o.D ** 2 * o.rpm * o.fr / 1e3 };
+}
+
+return { series, machine, sum, toolK, stickOut, draw, rng, compliance, effAe, forces, availTorque, thrust, cx, modes, frf, wallHarmonics, dynGains, wallErrFrom, shake, SHAKY, limitByTime, cut, drillCut };
+})();
+
+// ======== job.js ========
+const $job = (() => {
+// Turns the part, the stock and the slider settings into operations, toolpaths and times.
+// Op 10 frame: z = 0 on the boss top. Op 20 frame (part flipped about X): z = 0 on the finished back face, y mirrored.
+const { PART, STOCK, FINISH, FLUTES, HAND, DRIVE, DRILL, MATERIALS } = $params;
+const { stickOut, availTorque, effAe } = $physics;
+
+const TAU = Math.PI * 2;
+class Path {
+  constructor(feed) { this.p = []; this.feed = feed; this.c = null; }
+  to(x, y, z, cut = 1, k = 1) { if (this.c) this.p.push([...this.c, x, y, z, cut, cut ? this.feed * k : DRIVE.rapid]); this.c = [x, y, z]; return this; }
+  over(x, y, z, zc, up = 0.5) { if (this.c) { this.to(this.c[0], this.c[1], zc, 0); this.to(x, y, zc, 0); } else this.c = [x, y, zc]; this.to(x, y, Math.min(zc, z + up), 0); return this.to(x, y, z, 1, 0.5); }
+  arc(cx, cy, r, a0, a1, z0, z1 = z0, k = 1, inside) {
+    const n = Math.max(6, Math.ceil(Math.abs(a1 - a0) * Math.max(r, 1) / 1.2));
+    for (let i = 1; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, x = cx + r * Math.cos(a), y = cy + r * Math.sin(a), on = !inside || inside(x, y); this.to(x, y, z0 + (z1 - z0) * i / n, on ? 1 : 0, k); }
+    return this;
+  }
+}
+// rounded rectangle as points, clockwise seen from above (climb cutting round the outside)
+function rrect(hx, hy, r) {
+  const o = []; r = Math.max(0.01, r); const n = Math.max(8, Math.ceil(r * 2));
+  for (const [sx, sy, a] of [[1, 1, Math.PI / 2], [1, -1, 0], [-1, -1, -Math.PI / 2], [-1, 1, Math.PI]])
+    for (let i = 0; i <= n; i++) { const t = a - i / n * Math.PI / 2; o.push([sx * (hx - r) + r * Math.cos(t), sy * (hy - r) + r * Math.sin(t)]); }
+  return o;
+}
+const layers = (z0, z1, ap) => { const n = Math.max(1, Math.ceil((z0 - z1) / ap - 1e-6)); return Array.from({ length: n }, (_, i) => z0 + (z1 - z0) * (i + 1) / n); };
+
+function plan(set) {
+  const { D, ap, ae, fz, rpm, mat } = set, R = D / 2, z = FLUTES[mat], P = PART, S = STOCK, al = FINISH.allow, hp = FINISH.helixPitch[mat], stick = stickOut(D, 21);
+  const feed = rpm * z * fz, ff = feed * FINISH.fzShare, zc = S.above + FINISH.clear, zEnd = -(P.T + 1), ops = [];
+  const mill = (id, name, phase, phys, f, draw, extra = {}) => { const p = new Path(f); draw(p); ops.push({ id, name, phase, kind: 'mill', D, z, rpm, stick, fz: f / rpm / z, moves: p.p, ...phys, ...extra }); };
+  const hand = (id, name, phase, min, act, extra = {}) => ops.push({ id, name, phase, kind: 'hand', min, act, moves: [], ...extra });
+  const T1 = `${D} mm end mill`, inStock = (x, y) => Math.abs(x) < S.L / 2 + R && Math.abs(y) < S.W / 2 + R;
+
+  hand('material', 'Pick up the 6061 bar'.replace('6061', mat === 'alu' ? '6061' : '1018'), 'Material', HAND.material, 'material');
+  hand('vise', 'Clamp the bar, 7 mm of grip', 'Load vise', HAND.vise, 'vise');
+  hand('probe', 'Find the bar and set zero', 'Probe', HAND.probe, 'probe');
+  hand('t1', `Fit the ${T1}, touch off its length`, 'Op 10', HAND.toolChange, 'tool', { tool: 'mill' });
+
+  const zt = layers(S.above, 0, 0.13 * D);
+  mill('face', 'Face the top', 'Op 10', { ap: S.above / zt.length, ae: 0.7 * D }, feed, p => { for (const zz of zt) {
+    let y = S.W / 2 + R - 0.7 * D, d = 1; p.over(-S.L / 2 - R - 2, y, zz, zc, 1.5);
+    for (;;) { p.to(d * (S.L / 2 + R + 1), y, zz); if (y < -S.W / 2 + 0.3 * D - R) break; y -= 0.7 * D; p.to(d * (S.L / 2 + R + 1), y, zz, 0); d = -d; } }
+  });
+  const zs = layers(0, -P.bossH, ap);
+  mill('step', 'Rough round the boss', 'Op 10', { ap: P.bossH / zs.length, ae }, feed, p => {
+    for (const zz of zs) {
+      let r = Math.hypot(S.L / 2, S.W / 2) + R - ae; const rEnd = P.bossD / 2 + al + R; p.over(r * Math.cos(0.6), r * Math.sin(0.6), zz, zc, ap + 0.5);
+      for (; ; r = Math.max(rEnd, r - ae)) { p.to(r * Math.cos(0.6), r * Math.sin(0.6), zz, 1); p.arc(0, 0, r, 0.6, 0.6 - TAU, zz, zz, 1, inStock); if (r <= rEnd) break; }
+    }
+  });
+  const zp = layers(-P.bossH, zEnd, ap);
+  mill('prof', 'Rough the outline', 'Op 10', { ap: (-P.bossH - zEnd) / zp.length, ae }, feed, p => {
+    const m = Math.max((S.L - P.L) / 2, (S.W - P.W) / 2) + R, n = Math.max(1, Math.ceil((m - R - al) / ae));
+    for (const zz of zp) for (let i = 1; i <= n; i++) { const o = R + al + (m - R - al) * (1 - i / n), q = rrect(P.L / 2 + o, P.W / 2 + o, P.corner + o); if (i === 1) p.over(q[0][0], q[0][1], zz, zc, ap + 0.5); for (const [x, y] of q) p.to(x, y, zz); p.to(...q[0], zz); }
+  });
+  // enclosed features: helix in, then open out with the step cut down so the cutter never wraps in more than ae
+  const helix = (p, cx, cy, r, z0, z1) => { const n = Math.ceil((z0 - z1) / hp); p.over(cx + r, cy, z0, zc); p.arc(cx, cy, r, 0, n * TAU, z0, z1, 0.6); p.arc(cx, cy, r, 0, TAU, z1, z1, 0.6); };
+  const rh = 0.3 * D, grow = (p, r, rEnd, zz, cx = 0, cy = 0) => { while (r < rEnd - 1e-6) { const Dw = 2 * (r + R), s = Math.max(0.12, ae * Math.max(0.12, 1 - D / (Dw + 2 * ae))); r = Math.min(rEnd, r + s); p.to(cx + r, cy, zz); p.arc(cx, cy, r, 0, TAU, zz); } };
+  mill('bhx', 'Spiral down through the centre', 'Op 10', { ap: hp, ae: D, curve: 0 }, feed, p => helix(p, 0, 0, rh, 0, zEnd));
+  const z1 = layers(0, -P.boreDepth, ap), z2 = layers(-P.boreDepth, zEnd, ap);
+  mill('bore', 'Rough both bores', 'Op 10', { ap: P.boreDepth / z1.length, ae }, feed, p => {
+    for (const [ls, Dw] of [[z1, P.boreD], [z2, P.thruD]]) for (const zz of ls) { p.over(rh, 0, zz, zc); grow(p, rh, Dw / 2 - R - al, zz); p.to(0, 0, zz, 0); }
+  });
+  const zk = layers(-P.bossH, -P.bossH - P.pocketDepth, ap), rk = P.pocketW / 2 - al - R, half = P.pocketL / 2 - P.pocketW / 2;
+  mill('phx', 'Spiral into both pockets', 'Op 10', { ap: hp, ae: D }, feed, p => { for (const s of [-1, 1]) helix(p, s * P.pocketX, -half, Math.min(rh, rk), -P.bossH, -P.bossH - P.pocketDepth); });
+  mill('pock', 'Clear both pockets in small loops', 'Op 10', { ap: P.pocketDepth / zk.length, ae }, feed, p => {
+    const st = Math.max(0.12, ae * Math.max(0.12, 1 - D / (P.pocketW - 2 * al))), n = Math.ceil(2 * half / st);
+    for (const s of [-1, 1]) for (const zz of zk) { const r0 = Math.min(rh, rk); p.over(s * P.pocketX + r0, -half, zz, zc); grow(p, r0, rk, zz, s * P.pocketX, -half); for (let i = 0; i <= n; i++) { const y = -half + 2 * half * i / n; p.to(s * P.pocketX + rk, y, zz); p.arc(s * P.pocketX, y, rk, 0, TAU, zz); } }
+  });
+  const passes = set.spring ? 2 : 1, slot = (cx, r, hl) => { const q = []; for (let i = 0; i <= 16; i++) { const a = i / 16 * Math.PI; q.push([cx + r * Math.cos(a), hl + r * Math.sin(a)]); } for (let i = 0; i <= 16; i++) { const a = Math.PI + i / 16 * Math.PI; q.push([cx + r * Math.cos(a), -hl + r * Math.sin(a)]); } return q; };
+  const ring = (id, name, wall, curve, f) => mill(id, name, 'Op 10', { ap: wall, ae: al, curve, finish: true }, ff, p => { for (let i = 0; i < passes; i++) f(p); });
+  ring('fboss', 'Finish the boss', P.bossH, 1 / P.bossD, p => { const r = P.bossD / 2 + R; p.over(r + 1, 0, -P.bossH, zc); p.to(r, 0, -P.bossH); p.arc(0, 0, r, 0, -TAU, -P.bossH); });
+  ring('fprof', 'Finish the outline', -P.bossH - zEnd, 0, p => { const q = rrect(P.L / 2 + R, P.W / 2 + R, P.corner + R); p.over(q[0][0] + 1, q[0][1] + 1, zEnd, zc); for (const [x, y] of q) p.to(x, y, zEnd); p.to(...q[0], zEnd); });
+  ring('fthru', 'Finish the through bore', -P.boreDepth - zEnd, -1 / P.thruD, p => { const r = P.thruD / 2 - R; p.over(r - 1, 0, zEnd, zc); p.to(r, 0, zEnd); p.arc(0, 0, r, 0, TAU, zEnd); });
+  ring('fbore', 'Finish the bearing bore', P.boreDepth, -1 / P.boreD, p => { const r = P.boreD / 2 - R; p.over(r - 1, 0, -P.boreDepth, zc); p.to(r, 0, -P.boreDepth); p.arc(0, 0, r, 0, TAU, -P.boreDepth); });
+  if (set.gauge) { hand('gauge', 'Gauge the bore, correct the program', 'Op 10', HAND.gauge, 'gauge'); ring('fbore2', 'Re-cut the bearing bore to size', P.boreDepth, -1 / P.boreD, p => { const r = P.boreD / 2 - R; p.over(r - 1, 0, -P.boreDepth, zc); p.to(r, 0, -P.boreDepth); p.arc(0, 0, r, 0, TAU, -P.boreDepth); }); }
+  ring('fpock', 'Finish the pockets', P.pocketDepth, -1 / P.pocketW, p => { for (const s of [-1, 1]) { const q = slot(s * P.pocketX, P.pocketW / 2 - R, half), zz = -P.bossH - P.pocketDepth; p.over(q[0][0] - 0.8, q[0][1], zz, zc); for (const [x, y] of q) p.to(x, y, zz); p.to(...q[0], zz); } });
+
+  // holes: drill if the spindle has the torque, otherwise spiral them out with a small end mill
+  const dr = DRILL.rpm[mat], f = DRILL.fr[mat], Tq = c => c * f * P.holeD ** 2 / 8 / 1e3, holes = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [a * P.holeX, b * P.holeY]);
+  const kcMid = mat === 'alu' ? 800 : 2000, canDrill = Tq(kcMid) < DRILL.useBelow * availTorque(set.spin, dr);
+  hand('t2', canDrill ? 'Fit the 6.6 mm drill, touch off' : 'Fit a 5 mm end mill for the holes', 'Op 10', HAND.toolChange, 'tool', { tool: canDrill ? 'drill' : 'small', D: canDrill ? P.holeD : DRILL.spareD });
+  if (canDrill) { const p = new Path(dr * f); for (const [x, y] of holes) { p.over(x, y, -P.bossH + 0.5, zc); p.to(x, y, zEnd - 1.6); p.to(x, y, zc, 0); }
+    ops.push({ id: 'drill', name: 'Drill the four holes', phase: 'Op 10', kind: 'drill', D: P.holeD, rpm: dr, fr: f, moves: p.p, ap: 0, ae: 0, z: 2, stick: 45 }); }
+  else { const d = DRILL.spareD, p = new Path(feed * 0.8); for (const [x, y] of holes) { const r = (P.holeD - d) / 2; p.over(x + r, y, -P.bossH, zc); const n = Math.ceil((-P.bossH - zEnd + 0.6) / 0.25); p.arc(x, y, r, 0, n * TAU, -P.bossH, zEnd - 0.6, 0.6); }
+    ops.push({ id: 'drill', name: 'Spiral out the four holes', phase: 'Op 10', kind: 'mill', D: d, z, rpm, stick: stickOut(d, 16), fz: fz * 0.8 * 0.6, ap: 0.25, ae: d, moves: p.p }); }
+
+  hand('flip', 'Flip the part onto its boss, clamp', 'Flip part', HAND.flip, 'flip');
+  hand('probe2', 'Touch the parallels to set the height', 'Op 20', HAND.probe, 'height');
+  hand('t3', `Refit the ${T1}, touch off`, 'Op 20', HAND.toolChange, 'tool', { tool: 'mill' });
+  const top = S.below, zf = layers(top, FINISH.faceAllow, ap), zc2 = top + FINISH.clear;
+  const spiralIn = (p, step, zz) => { let hx = S.L / 2 + R - step, hy = S.W / 2 + R - step, first = true; for (;;) { const q = rrect(Math.max(hx, 0.02), Math.max(hy, 0.02), Math.min(3, Math.max(0.01, Math.min(hx, hy)))); if (first) p.over(q[0][0], q[0][1], zz, zc2, ap + 0.5); first = false; for (const [x, y] of q) p.to(x, y, zz); p.to(...q[0], zz); if (Math.min(hx, hy) <= 0.02) break; hx -= step; hy -= step; } };
+  mill('stub', 'Mill off the clamped stub', 'Op 20', { ap: (top - FINISH.faceAllow) / zf.length, ae }, feed, p => { for (const zz of zf) spiralIn(p, ae, zz); });
+  mill('fback', 'Finish the back face', 'Op 20', { ap: FINISH.faceAllow, ae: 0.6 * D, finish: true }, ff, p => spiralIn(p, 0.6 * D, 0));
+  if (D < P.cboreD - 0.5) { hand('probe3', 'Find the centre of the through bore', 'Op 20', HAND.toolChange + HAND.probe, 'borefind'); hand('t4', `Refit the ${T1}, touch off`, 'Op 20', HAND.toolChange, 'tool', { tool: 'mill' }); }
+  if (D < P.cboreD - 0.5) mill('cb', 'Counterbore the four holes', 'Op 20', { ap: hp, ae: Math.min(D, P.cboreD / 2) }, feed, p => { const r = P.cboreD / 2 - R; for (const [x, y] of holes) { p.over(x + r, y, 0, zc2); const n = Math.ceil(P.cboreDepth / hp); p.arc(x, y, r, 0, n * TAU, 0, -P.cboreDepth, 0.6); p.arc(x, y, r, 0, TAU, -P.cboreDepth, -P.cboreDepth, 0.6); } });
+  hand('inspect', 'Measure it against the drawing', 'Inspect', HAND.inspect, 'inspect');
+
+  // flatten to timed segments: x0 y0 z0 x1 y1 z1 cut t0 t1 (seconds)
+  let t = 0; for (const o of ops) { o.t0 = t; if (o.kind === 'hand') { t += o.min * 60; o.segs = null; } else { const s = new Float64Array(o.moves.length * 9); let cutT = 0; o.moves.forEach((m, i) => { const L = Math.hypot(m[3] - m[0], m[4] - m[1], m[5] - m[2]), dt = L / m[7] * 60; s.set([m[0], m[1], m[2], m[3], m[4], m[5], m[6], t, t + dt], i * 9); t += dt; if (m[6]) cutT += dt; }); o.segs = s; o.cutT = cutT; } delete o.moves; o.t1 = t; }
+  return { ops, total: t, stick, canDrill, feed, holes };
+}
+
+return { plan };
+})();
+
+// ======== stock.js ========
+const $stock = (() => {
+// The bar of metal as a height map with its grid points pulled onto the cutter's edge, so walls come out true.
+// Each point has a height h, a sideways nudge (ox, oy) and s, the distance the cutter had travelled when it left.
+class Stock {
+  constructor(L, W, cell, top, bottom) {
+    this.c = cell; this.m = 3; this.nx = Math.round(L / cell) + 2 * this.m + 1; this.ny = Math.round(W / cell) + 2 * this.m + 1;
+    this.x0 = -(this.nx - 1) / 2 * cell; this.y0 = -(this.ny - 1) / 2 * cell; const n = this.nx * this.ny;
+    this.h = new Float32Array(n); this.ox = new Float32Array(n); this.oy = new Float32Array(n); this.s = new Float32Array(n); this.out = new Uint8Array(n); this.k = new Uint8Array(n); this.kind = 1;
+    this.bx = null; this.by = null; this.under = null; this.top = top; this.bottom = bottom; this.L = L; this.W = W; this.reset();
+  }
+  reset() {
+    const { nx, ny, c } = this, hx = this.L / 2, hy = this.W / 2; this.dirty = [0, 0, nx - 1, ny - 1]; this.removed = 0; this.s.fill(-1); this.k.fill(0);
+    for (let j = 0, i = 0; j < ny; j++) for (let k = 0; k < nx; k++, i++) {
+      const x = this.x0 + k * c, y = this.y0 + j * c, o = Math.abs(x) > hx || Math.abs(y) > hy; this.out[i] = o ? 1 : 0; this.h[i] = o ? this.bottom : this.top;
+      const near = Math.abs(Math.abs(x) - hx) < c || Math.abs(Math.abs(y) - hy) < c; this.ox[i] = near && Math.abs(Math.abs(x) - hx) < c ? Math.sign(x) * hx - x : 0; this.oy[i] = near && Math.abs(Math.abs(y) - hy) < c ? Math.sign(y) * hy - y : 0;
+    }
+    this.bx = this.ox.slice(); this.by = this.oy.slice();
+  }
+  // Second setup: the same metal seen from the back. under = finished front face, mirrored in y
+  static flipped(a, T, below) {
+    const f = new Stock(a.L, a.W, a.c, below, 1), { nx, ny } = f; f.under = new Float32Array(nx * ny); f.us = new Float32Array(nx * ny); f.uk = new Uint8Array(nx * ny);
+    for (let j = 0; j < ny; j++) for (let k = 0; k < nx; k++) { const i = j * nx + k, q = (ny - 1 - j) * nx + k; f.us[i] = a.s[q]; f.uk[i] = a.k[q]; f.under[i] = a.out[q] ? 1 : -T - a.h[q]; f.ox[i] = f.bx[i] = a.ox[q]; f.oy[i] = f.by[i] = -a.oy[q]; }
+    return f;
+  }
+  isVoid(i) { return this.out[i] === 1 || (this.under !== null && this.h[i] <= this.under[i] + 1e-4); }
+  // Sweep a flat cutter of radius R along one straight move. S0 = path length at its start. Returns mm3 removed.
+  sweep(ax, ay, az, bx, by, bz, R, S0) {
+    if (Math.min(az, bz) >= this.top) return 0;
+    const len = Math.hypot(bx - ax, by - ay), parts = Math.abs(bx - ax) > 1 && Math.abs(by - ay) > 1 ? Math.ceil(len / (R + 2)) : 1; let v = 0;
+    for (let q = 0; q < parts; q++) { const u = q / parts, w = (q + 1) / parts; v += this._sweep(ax + (bx - ax) * u, ay + (by - ay) * u, az + (bz - az) * u, ax + (bx - ax) * w, ay + (by - ay) * w, az + (bz - az) * w, R, S0 + len * u); }
+    this.removed += v; return v;
+  }
+  _sweep(ax, ay, az, bx, by, bz, R, S0) {
+    const { c, nx, ny, x0, y0, h, ox, oy, s, out, under } = this, B = R + c, dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy, l = Math.sqrt(l2);
+    const i0 = Math.max(0, Math.ceil((Math.min(ax, bx) - B - x0) / c)), i1 = Math.min(nx - 1, Math.floor((Math.max(ax, bx) + B - x0) / c));
+    const j0 = Math.max(0, Math.ceil((Math.min(ay, by) - B - y0) / c)), j1 = Math.min(ny - 1, Math.floor((Math.max(ay, by) + B - y0) / c)); if (i0 > i1 || j0 > j1) return 0;
+    const d0 = this.dirty; d0[0] = Math.min(d0[0], i0); d0[1] = Math.min(d0[1], j0); d0[2] = Math.max(d0[2], i1); d0[3] = Math.max(d0[3], j1);
+    let vol = 0; const eps = 1e-4;
+    for (let j = j0; j <= j1; j++) { const y = y0 + j * c; for (let k = i0; k <= i1; k++) {
+      const x = x0 + k * c, i = j * nx + k;
+      let t = l2 > 0 ? ((x - ax) * dx + (y - ay) * dy) / l2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const px = x - ax - dx * t, py = y - ay - dy * t, r2 = px * px + py * py; if (r2 >= B * B) continue;
+      const r = Math.sqrt(r2), d = r - R, z = l2 > 0 ? az + (bz - az) * t : Math.min(az, bz), H = h[i];
+      if (d <= 0) {
+        const fresh = H > z + eps;
+        if (fresh) { if (!out[i]) { const lo = under ? Math.max(z, Math.min(H, under[i])) : z; vol += (H - lo) * c * c; } h[i] = out[i] ? Math.min(H, z) : z; }
+        else if (H < z - eps) continue;
+        this.k[i] = this.kind;
+        if (l > 0) { const al = ((x - ax) * dx + (y - ay) * dy) / l, la = ((x - ax) * dy - (y - ay) * dx) / l; s[i] = S0 + Math.min(l, al + Math.sqrt(Math.max(0, R * R - la * la))); } else s[i] = S0;
+        if (out[i] && !under) continue;
+        if (-d < c && r > 1e-6 && !(under && this.baseHeld(i))) { const nxv = -px / r * d, nyv = -py / r * d; // re-pull the point if it is new or if the edge it sat on has just been cut away
+          let gone = false; if (!fresh && (ox[i] !== 0 || oy[i] !== 0)) { const sx = x + ox[i], sy = y + oy[i]; let q = l2 > 0 ? ((sx - ax) * dx + (sy - ay) * dy) / l2 : 0; q = q < 0 ? 0 : q > 1 ? 1 : q; gone = Math.hypot(sx - ax - dx * q, sy - ay - dy * q) < R - 0.004; }
+          if (fresh || gone) { ox[i] = nxv; oy[i] = nyv; } }
+        else { ox[i] = this.bx[i]; oy[i] = this.by[i]; }
+      } else if (H > z + eps && !out[i]) {
+        const nxv = -px / r * d, nyv = -py / r * d, o2 = ox[i] * ox[i] + oy[i] * oy[i]; if (this.bx[i] !== 0 || this.by[i] !== 0) continue;
+        if (o2 === 0 || nxv * nxv + nyv * nyv < o2) { ox[i] = nxv; oy[i] = nyv; }
+      }
+    } }
+    return vol;
+  }
+  save() { return { h: this.h.slice(), ox: this.ox.slice(), oy: this.oy.slice(), s: this.s.slice(), k: this.k.slice() }; }
+  load(q) { for (const n in q) this[n].set(q[n]); this.dirty = [0, 0, this.nx - 1, this.ny - 1]; }
+  baseHeld(i) { return this.bx[i] !== 0 || this.by[i] !== 0; }
+}
+
+return { Stock };
+})();
+
+// ======== predict.js ========
+const $predict = (() => {
+// Runs the physics for every operation in the plan, then predicts each dimension on the drawing with its spread.
+const { INPUTS, PART, DRAWING, FINISH, CARBIDE, MATERIALS, GAUGE } = $params;
+const X = $physics;
+
+const AE = [0.01, 0.04, 0.1, 0.18, 0.28, 0.42, 0.65];
+function verdict(r, ap) { return r.bend > CARBIDE.breakMPa ? 'break' : r.T > r.Tav ? 'stall' : r.P > r.Pav ? 'trip' : r.feedForce > r.thrust ? 'axis' : r.vib > X.SHAKY ? 'chatter' : 'ok'; }
+
+function analyse(set, job) {
+  const v = X.draw(), res = {}; let stop = null; const memo = {};
+  for (const o of job.ops) {
+    if (o.kind === 'hand') continue;
+    if (o.kind === 'drill') { res[o.id] = { ...X.drillCut(set, v, o), vib: 0, lim: null }; }
+    else {
+      const r = X.cut(set, v, o), a = X.effAe(o.D, o.ae, o.curve || 0), key = [o.D, a.toFixed(3), o.fz.toFixed(4), o.rpm, o.stick].join(), q = { ms: r.ms, z: o.z, D: o.D, ae: a, fz: o.fz, rpm: o.rpm, kc: r.kc, kr: r.kr, pd: r.pd };
+      r.lim = memo[key] ?? (memo[key] = X.limitByTime(q)); r.vib = o.ap > r.lim * 0.85 ? Math.min(X.shake({ ...q, ap: o.ap, teeth: 260 }), 0.4) : 0; if (r.vib < X.SHAKY) r.vib = 0; res[o.id] = r;
+    }
+    const r = res[o.id]; r.state = verdict(r, o.ap); if (!stop && ['break', 'stall', 'trip', 'axis'].includes(r.state)) stop = { op: o, why: r.state };
+  }
+  return { res, stop, mid: v };
+}
+
+function sizeModel(set, job, an) {
+  const op = Object.fromEntries(job.ops.map(o => [o.id, o])), { res } = an, mat = MATERIALS[set.mat], ftm = set.rpm * op.face.z / 60, stick = job.stick, D = set.D;
+  // wall error as a function of the metal left for the finishing cut
+  const grid = id => { const o = op[id]; return AE.map(ae => X.wallHarmonics(X.forces(o.D, o.z, o.ap, X.effAe(o.D, ae, o.curve || 0), o.fz))); };
+  const G = { fboss: grid('fboss'), fprof: grid('fprof'), fthru: grid('fthru'), fbore: grid('fbore'), fpock: grid('fpock') }, rough = { fboss: 'step', fprof: 'prof', fthru: 'bore', fbore: 'bore', fpock: 'pock' };
+  const stopped = an.stop ? job.ops.indexOf(an.stop.op) : 1e9, made = id => op[id] && job.ops.indexOf(op[id]) < stopped;
+  const one = (rnd, fixed) => {
+    const v = fixed || X.draw(rnd), U = rnd ? () => 2 * rnd() - 1 : () => 0, kc = v[mat.kc], ke = v[mat.ke], ms = X.modes(set, v, D, stick), gx = X.dynGains(ms.x, ftm), gy = X.dynGains(ms.y, ftm), gm = gx.map((g, i) => [(g[0] + gy[i][0]) / 2, (g[1] + gy[i][1]) / 2]), cz = X.compliance(set, v).Z;
+    const at = (id, ae, g) => { const a = Math.max(AE[0], Math.min(AE.at(-1), ae)); let i = 1; while (i < AE.length - 1 && AE[i] < a) i++; const u = (a - AE[i - 1]) / (AE[i] - AE[i - 1]), e = j => X.wallErrFrom(G[id][j], g, kc, ke, v.kr); return (e(i - 1) * (1 - u) + e(i) * u) * Math.min(1, ae / AE[0]); };
+    // metal left on a finished wall, per side. Negative means it cut too deep
+    const left = (id, g) => {
+      const r = res[rough[id]], er = X.wallErrFrom(r.H, g, kc, ke, v.kr), shakeR = r.vib * (rnd ? 0.4 + 0.6 * rnd() : 0.7); let ae = FINISH.allow + er - shakeR; if (ae <= 0) return ae;
+      let e = at(id, ae, g); if (set.spring) e = at(id, Math.max(0, e), g);
+      return e - res[id].vib * (rnd ? 0.4 + 0.6 * rnd() : 0.7);
+    };
+    const scale = (set.calibrated ? v.lead_cal : v.lead) / 300, bl = () => U() * v.backlash, rc = v.cutter_r, lift = id => { const r = res[id], F = v.ka * (kc * r.F.mean[0] + ke * r.F.mean[1]); return F * cz; };
+    const outside = (id, g, n) => 2 * left(id, g) - 2 * rc + scale * n + bl(), inside = (id, g, n) => -2 * left(id, g) + 2 * rc + scale * n + bl();
+    const warm = v.grow, sq = v.square / 100, f1 = lift('face');
+    return {
+      len: outside('fprof', gx, PART.L), wid: outside('fprof', gy, PART.W), boss: outside('fboss', gm, PART.bossD),
+      bore: set.gauge ? AIM + U() * GAUGE + 0.4 * bl() : AIM + inside('fbore', gm, PART.boreD), thru: inside('fthru', gm, PART.thruD), pock: inside('fpock', gx, PART.pocketW),
+      step: f1 - lift('step') + 0.3 * warm + scale * PART.bossH, bored: f1 - lift('bore') + 0.5 * warm + scale * PART.boreDepth,
+      thk: -v.seat + lift('fback') + v.probe - 0.7 * warm + f1 + scale * PART.T,
+      hole: scale * 2 * PART.holeX + bl(), cbore: Math.hypot(U() * 0.01 + 2 * sq * PART.holeY + bl() / 2, U() * 0.01 + bl() / 2),
+    };
+  };
+  return { one, made, op, res };
+}
+const AIM = (() => { const b = DRAWING.find(d => d.id === 'bore'); return (b.lo + b.hi) / 2; })();      // the program aims for the middle of the H7 band
+const inspectAt = (set, job, an, v) => sizeModel(set, job, an).one(null, v);
+function inspect(set, job, an, runs = 500, seed = 7) {
+  const { one, made, op, res } = sizeModel(set, job, an);
+  const need = { len: 'fprof', wid: 'fprof', boss: 'fboss', bore: 'fbore', thru: 'fthru', pock: 'fpock', step: 'step', bored: 'bore', thk: 'fback', hole: 'drill', cbore: 'cb' }, tp = { bore: res.fbore.taper, thru: res.fthru.taper, boss: res.fboss.taper, len: res.fprof.taper, wid: res.fprof.taper, pock: res.fpock.taper };
+  const mid = one(null), rnd = X.rng(seed), all = Array.from({ length: runs }, () => one(rnd));
+  return DRAWING.map(d => {
+    if (!made(need[d.id])) return { ...d, cut: false, missing: !op[need[d.id]] };
+    const s = all.map(a => a[d.id]).sort((a, b) => a - b), q = p => s[Math.round(p * (runs - 1))], t = tp[d.id] || 0;
+    const ok = e => e - t / 2 >= d.lo - 1e-9 && e + t / 2 <= d.hi + 1e-9, m = d.oneSided ? q(0.5) : mid[d.id], p = s.filter(ok).length / runs;
+    return { ...d, cut: true, err: m, lo95: q(0.025), hi95: q(0.975), p, taper: t, grade: p >= 0.95 ? 'pass' : p >= 0.25 ? 'risk' : 'fail' };
+  });
+}
+// Share of random machines (drawn from the assumed ranges) on which this operation chatters
+function chatterOdds(set, job, an, id, n = 24) {
+  const o = job.ops.find(q => q.id === id), r = an.res[id], m = MATERIALS[set.mat], rnd = X.rng(3), a = X.effAe(o.D, o.ae, o.curve || 0); let c = 0;
+  for (let i = 0; i < n; i++) { const v = X.draw(rnd); if (X.shake({ ms: X.modes(set, v, o.D, o.stick), z: o.z, D: o.D, ap: o.ap, ae: a, fz: o.fz, rpm: o.rpm, kc: v[m.kc], kr: v.kr, pd: v[m.pd], teeth: 220 }) > X.SHAKY) c++; }
+  return c / n;
+}
+// Swing each uncertain input from its low to its high value, one at a time, and see how far a dimension moves
+function sensitivity(set, job, an, id) {
+  const mat = MATERIALS[set.mat], skip = new Set([...Object.values(MATERIALS).filter(m => m !== mat).flatMap(m => [m.kc, m.ke, m.pd]), set.filled ? 'z_empty' : 'z_filled', set.calibrated ? 'lead' : 'lead_cal', 'p_small', 'p_big']);
+  return Object.keys(INPUTS).filter(k => !skip.has(k)).map(k => { const e = [INPUTS[k].lo, INPUTS[k].hi].map(x => inspectAt(set, job, an, { ...X.draw(), [k]: x })[id]); return { k, name: INPUTS[k].name, move: k === 'backlash' ? 2 * INPUTS[k].hi : Math.abs(e[1] - e[0]) }; }).sort((a, b) => b.move - a.move);
+}
+
+return { verdict, analyse, inspectAt, inspect, chatterOdds, sensitivity };
+})();
+
+// ======== sim.js ========
+const $sim = (() => {
+// Plays the plan: moves the machine, cuts the stock, keeps the clock. No drawing and no text in here.
+const { MACHINE: M, PART, STOCK, PART_Z } = $params;
+const { Stock } = $stock;
+const CELL = 0.4, ease = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u), seg = (u, a, b) => ease((u - a) / (b - a)), mix = (a, b, u) => a + (b - a) * u;
+const Z2 = M.vise.top + PART.T - PART.bossH - 8, GR = 76, LOAD_Y = 150;
+
+class Sim {
+  constructor() { this.t = 0; this.state = null; }
+  load(job, an, set, keep) {
+    const at = keep && this.job ? this.where() : null; this.job = job; this.an = an; this.set = set; this.snaps = new Map();
+    this.end = an.stop ? an.stop.op.t0 + Math.min(8, (an.stop.op.t1 - an.stop.op.t0) * 0.25) : job.total; this.fresh(); this.t = 0;
+    if (at) { const o = job.ops.find(q => q.id === at.id); if (o) this.seek(Math.min(this.end, o.t0 + (o.t1 - o.t0) * at.u)); }
+  }
+  where() { const o = this.op(); return { id: o.id, u: (this.t - o.t0) / (o.t1 - o.t0) }; }
+  fresh() { this.a = new Stock(STOCK.L, STOCK.W, CELL, STOCK.above, -(PART.T + STOCK.below)); this.b = null; this.oi = 0; this.si = 0; this.f = 0; this.len = 0; this.live = this.a; }
+  op() { const o = this.job.ops; let i = o.findIndex(q => this.t < q.t1 - 1e-9); return o[i < 0 ? o.length - 1 : i]; }
+  // cut everything up to time t; returns mm3 removed
+  cutTo(t) {
+    let v = 0; const ops = this.job.ops;
+    while (this.oi < ops.length) {
+      const o = ops[this.oi]; if (o.id === 'flip' && t > (o.t0 + o.t1) / 2 && !this.b) { this.b = Stock.flipped(this.a, PART.T, STOCK.below); this.live = this.b; }
+      if (o.segs) { const s = o.segs, st = this.live, r = this.an.res[o.id]; st.kind = r.vib ? 3 : o.finish ? 1 : 2;
+        while (this.si < s.length / 9) { const i = this.si * 9; if (s[i + 7] >= t) break; const d = s[i + 8] - s[i + 7], u = d > 0 ? Math.min(1, (t - s[i + 7]) / d) : 1, w = this.f, L = Math.hypot(s[i + 3] - s[i], s[i + 4] - s[i + 1], s[i + 5] - s[i + 2]);
+          v += st.sweep(mix(s[i], s[i + 3], w), mix(s[i + 1], s[i + 4], w), mix(s[i + 2], s[i + 5], w), mix(s[i], s[i + 3], u), mix(s[i + 1], s[i + 4], u), mix(s[i + 2], s[i + 5], u), o.D / 2, this.len + L * w); if (u < 1) { this.f = u; break; } this.f = 0; this.len += L; this.si++; } }
+      if (t < o.t1 - 1e-9) break; if (o.segs && !this.snaps.has(this.oi)) this.snaps.set(this.oi, { q: this.live.save(), two: !!this.b, len: this.len, a: this.b ? null : undefined }); this.oi++; this.si = 0; this.f = 0;
+    }
+    return v;
+  }
+  seek(t) {
+    t = Math.max(0, Math.min(this.end, t)); if (t < this.t || t > this.t + 60) {
+      const ops = this.job.ops; let k = -1; for (const i of this.snaps.keys()) if (ops[i].t1 <= t && i > k) k = i; if (k > this.oi || t < this.t) {
+        this.fresh(); if (k >= 0) { const s = this.snaps.get(k); if (s.two) { let last = -1; for (const [i, q] of this.snaps) if (!q.two && i > last) last = i; this.a.load(this.snaps.get(last).q); this.b = Stock.flipped(this.a, PART.T, STOCK.below); this.b.load(s.q); this.live = this.b; } else this.a.load(s.q); this.oi = k + 1; this.len = s.len; } } }
+    this.t = t; return this.cutTo(t);
+  }
+  advance(d) { this.t = Math.min(this.end, this.t + d); return this.cutTo(this.t); }
+  // Highlights pacing: each step starts slow enough to watch, then runs ahead
+  pace(o, dt) {
+    const d = o.t1 - o.t0, u = this.t - o.t0; if (o.kind === 'hand') return dt * d / (o.act === 'inspect' ? 14 : o.act === 'material' ? 3 : 3.4);
+    const slow = 14; if (u < slow) return dt * 5.5; const left = Math.max(1, d - slow), W = Math.max(1.6, Math.min(5.5, left / 70)); return dt * (6 + 2 * left / W * Math.sqrt((u - slow) / left));
+  }
+  pose() {
+    const o = this.op(), u = Math.max(0, Math.min(1, (this.t - o.t0) / (o.t1 - o.t0))), st = this.job.stick, two = !!this.b, hi = M.spindle.nose + 150 - st, z0 = two ? Z2 : PART_Z, w = two ? PART.W : STOCK.W, base = two ? Z2 - PART.T : PART_Z - PART.T - STOCK.below;
+    const p = { x: 0, y: 0, tip: hi, stick: o.stick || st, door: 0, jaw: w, open: 0, par: base, px: 0, py: 0, pz: z0, rot: 0, spin: 0, cutting: 0, shot: 'wide', noTool: 0, drop: 0, tool: ['mill', this.set.D] };
+    const lastTool = () => { for (let i = this.job.ops.indexOf(o) - 1; i >= 0; i--) { const q = this.job.ops[i]; if (q.act === 'tool') return this.toolOf(q); if (q.act === 'probe' || q.act === 'borefind' || q.act === 'height') return ['probe', 0]; } return ['probe', 0]; };
+    if (o.segs) {
+      const s = o.segs; let a = 0, b = s.length / 9 - 1; while (a < b) { const m = (a + b) >> 1; if (s[m * 9 + 8] < this.t) a = m + 1; else b = m; } const i = a * 9, d = s[i + 8] - s[i + 7], k = d > 0 ? Math.max(0, Math.min(1, (this.t - s[i + 7]) / d)) : 0;
+      p.x = mix(s[i], s[i + 3], k); p.y = mix(s[i + 1], s[i + 4], k); p.pzTool = mix(s[i + 2], s[i + 5], k); p.tip = z0 + p.pzTool; p.spin = 1; p.cutting = s[i + 6]; p.tool = o.kind === 'drill' ? ['drill', o.D] : [this.set.mat === 'steel' ? 'mill4' : 'mill', o.D]; p.stick = o.stick; p.mist = 1;
+      p.shot = { face: 'left', step: 'close', prof: 'low', bhx: 'over', bore: 'close', phx: 'low', pock: 'close', fboss: 'low', fprof: 'left', fthru: 'over', fbore: 'close', fbore2: 'close', fpock: 'low', drill: 'left', stub: u < 0.5 ? 'close' : 'low', fback: 'left', cb: 'close' }[o.id] || 'close'; p.lift = two ? -14 : 0;
+    } else if (o.act === 'material') { p.onBench = 1; p.pz = GR + PART.T + STOCK.below + 60 * seg(u, 0.75, 1); p.shot = 'bench'; p.door = 1; p.y = LOAD_Y; p.noTool = 1; }
+    else if (o.act === 'vise') { const d = seg(u, 0.1, 0.6); p.pz = z0 + 190 * (1 - d); p.py = -90 * (1 - d); p.open = 16 * (1 - seg(u, 0.68, 0.92)); p.y = LOAD_Y; p.x = -140; p.door = 1; p.shot = 'load'; p.noTool = 1; }
+    else if (o.act === 'probe' || o.act === 'height' || o.act === 'borefind') {
+      p.tool = ['probe', 0]; p.shot = o.act === 'borefind' ? 'over' : 'left'; const hx = STOCK.L / 2 + 2, hy = STOCK.W / 2 + 2, up = 14, dn = -5, top = STOCK.above, r = PART.thruD / 2 - 2; let P;
+      if (o.act === 'probe') P = [[-hx - 14, 0, 50], [-hx - 14, 0, dn], [-hx, 0, dn], [-hx - 14, 0, dn], [-hx - 14, 0, up], [hx + 14, 0, up], [hx + 14, 0, dn], [hx, 0, dn], [hx + 14, 0, dn], [hx + 14, 0, up], [0, -hy - 12, up], [0, -hy - 12, dn], [0, -hy, dn], [0, -hy - 12, dn], [0, -hy - 12, up], [0, hy + 12, up], [0, hy + 12, dn], [0, hy, dn], [0, hy + 12, dn], [0, hy + 12, up], [0, 0, up], [0, 0, top], [0, 0, 50]];
+      else if (o.act === 'height') P = [[52, 58, 50], [44, 47.5, 20], [44, 47.5, -6], [44, 47.5, 20], [-44, 47.5, 20], [-44, 47.5, -6], [-44, 47.5, 20], [0, 0, 50]];
+      else P = [[0, 0, 60], [0, 0, -6], [-r, 0, -6], [r, 0, -6], [0, 0, -6], [0, -r, -6], [0, r, -6], [0, 0, -6], [0, 0, 60]];
+      const f = Math.min(P.length - 1.001, u * (P.length - 1)), i = Math.floor(f), k = ease(f - i); [p.x, p.y, p.pzTool] = [0, 1, 2].map(q => mix(P[i][q], P[i + 1][q], k)); p.tip = z0 + p.pzTool; p.stick = 60; p.tip = Math.min(p.tip, M.spindle.nose + 150 - 60); }
+    else if (o.act === 'tool') { const now = this.toolOf(o), old = lastTool(); p.shot = 'head'; p.y = LOAD_Y; p.door = 1; if (u < 0.42) { p.tool = old; p.drop = -110 * seg(u, 0.12, 0.38); p.noTool = u > 0.38; if (old[0] === 'probe') p.stick = 60; } else { p.tool = now; p.drop = -110 * (1 - seg(u, 0.5, 0.82)); p.noTool = u < 0.48; } }
+    else if (o.act === 'gauge') { p.y = LOAD_Y; p.door = 1; p.shot = 'load'; }
+    else if (o.act === 'flip') {
+      const lift = seg(u, 0.18, 0.4) - seg(u, 0.66, 0.86), turn = seg(u, 0.36, 0.7) * Math.PI, wA = STOCK.W, half = (STOCK.above - PART.T - STOCK.below) / 2; p.y = LOAD_Y; p.door = 1; p.shot = 'load'; p.noTool = 1; p.x = -140; p.open = 18 * (seg(u, 0.02, 0.16) - seg(u, 0.88, 1)); p.jaw = mix(wA, PART.W, seg(u, 0.4, 0.6)); p.par = mix(PART_Z - PART.T - STOCK.below, Z2 - PART.T, u > 0.5 ? 1 : 0);
+      const cz = mix(PART_Z + half, Z2 - half - PART.T, seg(u, 0.45, 0.65)) + 120 * lift; p.py = -30 * lift; if (!two) { p.pz = cz - half * Math.cos(turn); p.py += half * Math.sin(turn); p.rot = turn; } else { const c2 = -half - PART.T, r2 = turn - Math.PI; p.pz = cz - c2 * Math.cos(r2); p.py += c2 * Math.sin(r2); p.rot = r2; } }
+    else if (o.act === 'inspect') { p.onBench = 1; p.rot = Math.PI; p.y = LOAD_Y; p.noTool = 1; p.door = 1; p.shot = 'part'; p.pz = GR + 0.2; const k = u * 3 % 1, touch = seg(k, 0.25, 0.45) - seg(k, 0.75, 0.95), i = Math.floor(u * 3), zt = [PART.T, PART.T - PART.bossH, PART.T - PART.bossH][Math.min(2, i)]; p.px = [4, -34, 62][Math.min(2, i)] * 0 + mix(-6, 26, seg(u, 0.05, 0.9)); p.turn = -0.35 + u * 0.7; p.gauge = GR + mix(PART.T + 34, zt + 8, touch) + (zt < PART.T ? 6 : 0); }
+    if (this.an.stop && this.t >= this.end - 1e-6) { p.spin = this.an.stop.why === 'axis' ? 1 : 0; p.cutting = 0; p.mist = 0; }
+    return { o, u, p };
+  }
+  toolOf(o) { return o.tool === 'drill' ? ['drill', PART.holeD] : o.tool === 'small' ? ['mill4', o.D] : [this.set.mat === 'steel' ? 'mill4' : 'mill', this.set.D]; }
+}
+
+return { Sim };
+})();
+
+// ======== scene.js ========
+const $scene = (() => {
+// The 3D shop. Draws what the simulation says; it decides nothing. Working axes: x right, y back, z up, mm.
+const { MACHINE: M, PART, STOCK, PART_Z } = $params;
+const PART_Z2 = M.vise.top + PART.T - PART.bossH - 8;       // second setup: 8 mm of the flange in the jaws
+const BENCH = { granite: [780, -300, 0], rack: [-560, -420, 0] };
+
+function makeScene(T, OrbitControls, canvas, still) {
+  const R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.02;
+  const S = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, 8, 9000), root = new T.Group(); root.rotation.x = -Math.PI / 2; S.add(root); S.background = new T.Color(0xb9bcb8);
+  const W = (x, y, z) => new T.Vector3(x, z, -y);
+  // reflections: a dim room with a few long lamps, so metal has something to mirror
+  { const e = new T.Scene(), box = (w, h, d, x, y, z, c, i) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(i), side: T.DoubleSide })); m.position.set(x, y, z); e.add(m); };
+    box(20, 12, 20, 0, 4, 0, 0xb9bdbc, 0.5); box(16, 1.6, 0.1, 0, 7.2, -9.7, 0xffffff, 2.6); box(16, 1.8, 0.1, 0, 5.4, -9.7, 0xffffff, 1.5); box(16, 1.6, 0.1, 0, 3.4, -9.7, 0xffffff, 0.85); box(20, 2.6, 0.1, 0, 1.1, -9.6, 0x59615f, 0.5); box(10, 0.1, 1.5, -1, 9.6, -3.4, 0xffffff, 12); box(10, 0.1, 1.5, 1, 9.6, 2.2, 0xffffff, 9); box(0.1, 4, 6, -9.6, 4, 2, 0xe4edff, 4.5); box(0.1, 6, 7, 9.6, 3, -2, 0x3a4141, 0.6); box(7, 4, 0.1, 3, 4, 9.6, 0xfff3e2, 1.6); box(20, 0.1, 20, 0, -1.8, 0, 0x6d6f6d, 0.5);
+    const g = new T.PMREMGenerator(R); S.environment = g.fromScene(e, 0.02).texture; S.environmentIntensity = 1; }
+  const sun = new T.DirectionalLight(0xfff4e6, 1.25); sun.position.copy(W(-650, -900, 1700)); sun.target.position.copy(W(60, -200, 350)); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -1000, right: 1150, top: 1000, bottom: -900, near: 200, far: 4200 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 1.2; S.add(sun, sun.target);
+  const lamp = new T.SpotLight(0xf3f8ff, 4.2e5, 1500, 0.62, 0.6, 2); lamp.position.copy(W(180, -560, 930)); lamp.target.position.copy(W(0, -261, 430)); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.camera.near = 60; lamp.shadow.camera.far = 1200; lamp.shadow.bias = -0.0015; lamp.shadow.normalBias = 0.4; S.add(lamp, lamp.target);
+  S.add(new T.HemisphereLight(0xffffff, 0x6d6a64, 0.12));
+
+  const mat = (color, metalness, roughness, x = {}) => new T.MeshPhysicalMaterial({ color, metalness, roughness, ...x });
+  const paint = mat(0xc6cbc9, 0, 0.45, { clearcoat: 0.35, clearcoatRoughness: 0.35 }), teal = mat(M.accent, 0, 0.35, { clearcoat: 0.5, clearcoatRoughness: 0.25 }), alu = mat(0xc9ccce, 1, 0.34), steel = mat(0x9a9ea1, 1, 0.28), rail = mat(0xb9bec2, 1, 0.16), dark = mat(0x26292b, 0.3, 0.5), black = mat(0x1a1b1d, 0, 0.55), rubber = mat(0x17181a, 0, 0.85), jaw = mat(0xa9afb2, 0.9, 0.4), bolt = mat(0x2b2d30, 0.8, 0.42), stainless = mat(0xd9dde0, 1, 0.22), carbide = mat(0x5b5f64, 1, 0.24), gold = mat(0xc99a3c, 1, 0.26), blue = mat(0x1f5fc4, 0, 0.4), orange = mat(0xf06a1d, 0, 0.4), red = mat(0xd3261b, 0, 0.35);
+  const add = (p, g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+  const rbox = (w, d, h, r = 2) => { const s = new T.Shape(), a = w / 2, b = d / 2; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.absarc(a - r, -b + r, r, -Math.PI / 2, 0); s.lineTo(a, b - r); s.absarc(a - r, b - r, r, 0, Math.PI / 2); s.lineTo(-a + r, b); s.absarc(-a + r, b - r, r, Math.PI / 2, Math.PI); s.lineTo(-a, -b + r); s.absarc(-a + r, -b + r, r, Math.PI, 1.5 * Math.PI); const e = Math.min(1.2, r * 0.45, h * 0.2); const g = new T.ExtrudeGeometry(s, { depth: h - 2 * e, bevelEnabled: true, bevelSize: e, bevelThickness: e, bevelOffset: -e, bevelSegments: 2, curveSegments: 5 }); g.translate(0, 0, e); return g; };
+  // box from corner to corner with softened vertical edges
+  const slab = (p, m, x0, x1, y0, y1, z0, z1, r = 2) => add(p, rbox(x1 - x0, y1 - y0, z1 - z0, Math.min(r, (x1 - x0) / 2.1, (y1 - y0) / 2.1)), m, (x0 + x1) / 2, (y0 + y1) / 2, z0);
+  const tube = (p, w, t, L, axis, x, y, z, m = paint) => { const r = 2 * t, q = w / 2, path = (s, q, r) => { s.moveTo(-q + r, -q); s.lineTo(q - r, -q); s.absarc(q - r, -q + r, r, -Math.PI / 2, 0); s.lineTo(q, q - r); s.absarc(q - r, q - r, r, 0, Math.PI / 2); s.lineTo(-q + r, q); s.absarc(-q + r, q - r, r, Math.PI / 2, Math.PI); s.lineTo(-q, -q + r); s.absarc(-q + r, -q + r, r, Math.PI, 1.5 * Math.PI); return s; };
+    const s = path(new T.Shape(), q, r); s.holes.push(path(new T.Path(), q - t, r * 0.6)); const g = new T.ExtrudeGeometry(s, { depth: L, bevelEnabled: false, curveSegments: 6 }); if (axis === 'x') g.rotateY(Math.PI / 2); if (axis === 'y') g.rotateX(-Math.PI / 2); return add(p, g, m, x, y, z); };
+  const cyl = (p, m, d, h, x, y, z, axis = 'z', n = 32, d2 = d) => { const g = new T.CylinderGeometry(d2 / 2, d / 2, h, n); if (axis === 'z') g.rotateX(Math.PI / 2); if (axis === 'x') g.rotateZ(Math.PI / 2); return add(p, g, m, x, y, z); };
+  const bolts = (p, list, d = 13, axis = 'z') => { const g = new T.CylinderGeometry(d / 2, d / 2, 8, 20); if (axis === 'z') g.rotateX(Math.PI / 2); if (axis === 'x') g.rotateZ(Math.PI / 2); const i = new T.InstancedMesh(g, bolt, list.length), sg = new T.CylinderGeometry(d * 0.27, d * 0.27, 8.6, 6); if (axis === 'z') sg.rotateX(Math.PI / 2); if (axis === 'x') sg.rotateZ(Math.PI / 2); const h = new T.InstancedMesh(sg, black, list.length), m = new T.Matrix4(); list.forEach(([x, y, z], k) => { m.makeTranslation(x, y, z); i.setMatrixAt(k, m); h.setMatrixAt(k, m); }); i.castShadow = true; p.add(i, h); };
+  const screw = (p, axis, len, d, x, y, z) => { const c = document.createElement('canvas'); c.width = 8; c.height = 64; const q = c.getContext('2d'), gr = q.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, '#fff'); gr.addColorStop(0.45, '#e8e8e8'); gr.addColorStop(0.6, '#4a4d50'); gr.addColorStop(0.85, '#777'); gr.addColorStop(1, '#fff'); q.fillStyle = gr; q.fillRect(0, 0, 8, 64); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1, len / 5); t.rotation = 0; t.colorSpace = T.SRGBColorSpace; return cyl(p, mat(0xc4c9cc, 1, 0.24, { map: t }), d, len, x, y, z, axis); };
+  const motor = (p, x, y, z, axis, L, w = 57) => { const g = new T.Group(); p.add(g); g.position.set(x, y, z); if (axis === 'x') g.rotation.y = Math.PI / 2; if (axis === 'y') g.rotation.x = -Math.PI / 2; slab(g, alu, -w / 2, w / 2, -w / 2, w / 2, 0, 9, 5); slab(g, black, -w / 2 + 1, w / 2 - 1, -w / 2 + 1, w / 2 - 1, 9, L - 26, 7); slab(g, dark, -w / 2, w / 2, -w / 2, w / 2, L - 26, L, 5); return g; };
+
+  // ---- frame ----
+  const F = new T.Group(); root.add(F);
+  for (const y of M.cross.y) { tube(F, M.cross.w, M.wall, M.cross.L, 'x', -M.cross.L / 2, y, M.cross.z0 + M.cross.w / 2); for (const s of [-1, 1]) { slab(F, teal, s > 0 ? M.cross.L / 2 : -M.cross.L / 2 - 6, s > 0 ? M.cross.L / 2 + 6 : -M.cross.L / 2, y - M.cross.w / 2, y + M.cross.w / 2, M.cross.z0, M.cross.z0 + M.cross.w, 3); cyl(F, dark, M.feet.d, 12, s * M.feet.x, y, 6, 'z', 32, 44); cyl(F, steel, 16, 32, s * M.feet.x, y, 26); cyl(F, steel, 26, 9, s * M.feet.x, y, 34, 'z', 6); } }
+  for (const s of [-1, 1]) {
+    tube(F, M.tube, M.wall, M.beam.y1 - M.beam.y0, 'y', s * M.beam.x, M.beam.y0, M.beam.z0 + M.tube / 2); slab(F, teal, s * M.beam.x - M.tube / 2, s * M.beam.x + M.tube / 2, M.beam.y0 - 6, M.beam.y0, M.beam.z0, M.beam.z0 + M.tube, 3);
+    tube(F, M.tube, M.wall, M.column.z1 - M.column.z0, 'z', s * M.column.x, M.column.y, M.column.z0); slab(F, teal, s * M.column.x - M.tube / 2, s * M.column.x + M.tube / 2, M.column.y - M.tube / 2, M.column.y + M.tube / 2, M.column.z1, M.column.z1 + 6, 12);
+    slab(F, teal, s > 0 ? M.bridge.L / 2 : -M.bridge.L / 2 - 6, s > 0 ? M.bridge.L / 2 + 6 : -M.bridge.L / 2, -M.tube / 2, M.tube / 2, M.bridge.z0, M.bridge.z0 + M.tube, 3);
+    slab(F, mat(0x8f9a99, 0, 0.6), s * M.yRail.x - 24, s * M.yRail.x + 24, M.yRail.y0 - 4, M.yRail.y1 + 4, 294, 297, 1);
+    slab(F, rail, s * M.yRail.x - 10, s * M.yRail.x + 10, M.yRail.y0, M.yRail.y1, M.yRail.z, M.yRail.z + 17.5, 1);
+    const L = []; for (let y = M.yRail.y0 + 20; y < M.yRail.y1; y += 60) L.push([s * M.yRail.x, y, M.yRail.z + 14.2]); bolts(F, L, 9);
+    bolts(F, [[0, -1], [0, 1], [1, -1], [1, 1]].map(([a, b]) => [s * (M.column.x - 42 + a * 84), -M.tube / 2 - 3, M.bridge.z0 + M.tube / 2 + b * 52]), 18, 'y');
+  }
+  tube(F, M.tube, M.wall, M.bridge.L, 'x', -M.bridge.L / 2, 0, M.bridge.z0 + M.tube / 2); slab(F, paint, -M.back.W / 2, M.back.W / 2, M.back.y0, M.back.y0 + M.back.t, M.back.z0, M.back.z1, 3);
+  slab(F, steel, M.railPlate.x0, M.railPlate.x1, M.railPlate.y0, M.railPlate.y1, M.railPlate.z0, M.railPlate.z1, 1);
+  for (const z of M.xRail.z) { slab(F, rail, -M.xRail.L / 2, M.xRail.L / 2, M.xRail.y - M.xRail.h, M.xRail.y, z - M.xRail.w / 2, z + M.xRail.w / 2, 1); const L = []; for (let x = -330; x <= 330; x += 60) L.push([x, M.xRail.y - M.xRail.h + 3.5, z]); bolts(F, L, 9, 'y'); }
+  screw(F, 'x', 760, 20, 10, M.xScrew.y, M.xScrew.z); for (const x of [-372, 392]) slab(F, dark, x - 14, x + 14, M.xScrew.y - 21, M.railPlate.y0, M.xScrew.z - 30, M.xScrew.z + 30, 3); motor(F, M.xMotor.x0, M.xScrew.y, M.xScrew.z, 'x', M.xMotor.x1 - M.xMotor.x0);
+  screw(F, 'y', M.yScrew.y1 - M.yScrew.y0, 20, 0, (M.yScrew.y0 + M.yScrew.y1) / 2, M.yScrew.z); for (const y of [-490, 20]) slab(F, dark, -30, 30, y - 14, y + 14, M.yScrew.z - 30, 294, 3); slab(F, steel, -126, 126, -535, -445, 294, 306.7); slab(F, steel, -126, 126, -45, 70, 294, 306.7); motor(F, 0, M.yMotor.y0, M.yScrew.z, 'y', M.yMotor.y1 - M.yMotor.y0);
+  slab(F, paint, -M.cabinet.x, M.cabinet.x, M.cabinet.y0, M.cabinet.y1, M.cabinet.z0, M.cabinet.z1, 8);
+
+  // ---- guard box: extrusion frame and clear sheets ----
+  const G = new T.Group(); root.add(G); const g = M.guard, clear = new T.MeshPhysicalMaterial({ color: 0xeaf3f3, metalness: 0, roughness: 0.05, transparent: true, opacity: 0.1, depthWrite: false, side: T.DoubleSide, envMapIntensity: 1.5 });
+  for (const x of [-g.x, g.x]) { for (const y of [g.y0, g.y1 - 14]) slab(G, alu, x - 12.7, x + 12.7, y - 12.7, y + 12.7, g.z0, g.z1, 3); for (const z of [g.z0, g.z1 - 28]) slab(G, alu, x - 14, x + 14, g.y0, g.y1, z, z + 28, 2); }
+  for (const z of [g.z0, g.z1 - 28]) slab(G, alu, -g.x, g.x, g.y0 - 14, g.y0 + 14, z, z + 28, 2);
+  const pane = (w, h, x, y, z, ry) => { const o = new T.Mesh(new T.PlaneGeometry(w, h), clear); o.rotation.set(Math.PI / 2, ry, 0, 'XYZ'); o.position.set(x, y, z); o.renderOrder = 5; G.add(o); return o; }, gh = g.z1 - g.z0;
+  for (const s of [-1, 1]) pane(g.y1 - g.y0, gh, s * g.x, (g.y0 + g.y1) / 2, g.z0 + gh / 2, Math.PI / 2);
+  const door = new T.Group(); G.add(door); door.position.set(-436.6, -660, 0); { const w = 848.6, z0 = 141.6, z1 = 860, o = pane(w - 40, z1 - z0 - 40, w / 2, -13, (z0 + z1) / 2, 0); G.remove(o); door.add(o); for (const x of [0, w - 25.4]) slab(door, alu, x, x + 25.4, -25.4, 0, z0, z1, 2); for (const z of [z0, z1 - 25.4]) slab(door, alu, 25.4, w - 25.4, -25.4, 0, z, z + 25.4, 2); slab(door, teal, 838, 856, -62, -44, 430, 570, 6); for (const z of [440, 552]) slab(door, dark, 842, 852, -46, -25, z, z + 8, 2); }
+  const stopBox = new T.Group(); { const b = stopBox; G.add(b); b.position.set(g.x + 4, g.y0 - 30, 560); slab(b, mat(0xe7b91c, 0, 0.45), -32, 32, -14, 14, -32, 32, 4); const k = cyl(b, red, 40, 20, 0, -24, 0, 'y', 40); k.castShadow = true; }
+
+  // ---- moving parts ----
+  const tab = new T.Group(); root.add(tab); { const t = M.table; slab(tab, alu, -t.W / 2, t.W / 2, -t.D / 2, t.D / 2, t.z0, t.z0 + t.t, 5);
+    const n = [], hg = new T.CircleGeometry(4.2, 18), hm = new T.MeshStandardMaterial({ color: 0x17191a, roughness: 0.9 }); for (let x = -175; x <= 175; x += t.pitch) for (let y = -150; y <= 150; y += t.pitch) n.push([x, y]); const im = new T.InstancedMesh(hg, hm, n.length), m = new T.Matrix4(); n.forEach(([x, y], i) => { m.makeTranslation(x, y, t.z0 + t.t + 0.3); im.setMatrixAt(i, m); }); tab.add(im);
+    for (const x of [-1, 1]) for (const y of [-1, 1]) slab(tab, steel, x * t.blockX - 22, x * t.blockX + 22, y * t.blockY - 37, y * t.blockY + 37, 299.5, t.z0, 2); slab(tab, dark, -30, 30, -20, 20, 245, t.z0, 3); }
+  const vise = { fix: null, mov: null }, vt = M.table.z0 + M.table.t; { const v = M.vise; slab(tab, jaw, -v.W / 2, v.W / 2, -v.L / 2 - 12, v.L / 2 - 8, vt, vt + 30, 4); slab(tab, steel, -v.W / 2 + 14, v.W / 2 - 14, -v.L / 2 - 10, v.L / 2 - 12, vt + 30, vt + 38, 2); for (const s of [-1, 1]) slab(tab, jaw, s * (v.W / 2 + 13) - 13, s * (v.W / 2 + 13) + 13, -40, 40, vt, vt + 14, 3); bolts(tab, [[-63, 0, vt + 17], [63, 0, vt + 17]], 14);
+    for (const k of ['fix', 'mov']) { const q = new T.Group(), s = k === 'fix' ? 1 : -1; tab.add(q); vise[k] = q; slab(q, jaw, -v.W / 2, v.W / 2, s > 0 ? 5 : -v.jaw - 16, s > 0 ? v.jaw + 16 : -5, vt + 34, v.top - 1, 4); slab(q, rail, -v.W / 2, v.W / 2, s > 0 ? 0 : -6, s > 0 ? 6 : 0, vt + 40, v.top, 0.8); bolts(q, [[-28, s * 1.5, v.top - 13], [28, s * 1.5, v.top - 13]], 9, 'y'); }
+    cyl(tab, steel, 18, 40, 0, -v.L / 2 - 28, vt + 18, 'y'); cyl(tab, steel, 24, 12, 0, -v.L / 2 - 46, vt + 18, 'y', 6); }
+  const par = [slab(tab, rail, -58, 58, -34, -28, vt + 38, vt + 39, 0.5), slab(tab, rail, -58, 58, 28, 34, vt + 38, vt + 39, 0.5)];
+
+  const X = new T.Group(); root.add(X); slab(X, alu, -M.xPlate.W / 2, M.xPlate.W / 2, M.xPlate.y0, M.xPlate.y1, M.xPlate.z0, M.xPlate.z1, 3);
+  for (const x of [-M.xRail.block, M.xRail.block]) for (const z of M.xRail.z) { slab(X, steel, x - 29, x + 29, M.xPlate.y1, M.xRail.y - 5, z - 24, z + 24, 2); for (const s of [-1, 1]) slab(X, dark, x + s * 35.5 - 6.5, x + s * 35.5 + 6.5, M.xPlate.y1 + 1, M.xRail.y - 5, z - 23, z + 23, 2); }
+  for (const s of [-1, 1]) { slab(X, alu, s * M.zRail.x - 14, s * M.zRail.x + 14, M.zRail.y, M.xPlate.y0, M.zRail.z0, M.zRail.z1, 1); slab(X, rail, s * M.zRail.x - 10, s * M.zRail.x + 10, M.zRail.y - 17.5, M.zRail.y, M.zRail.z0, M.zRail.z1, 1); bolts(X, [500, 560, 620, 680, 740, 800, 860].map(z => [s * M.zRail.x, M.zRail.y - 14, z]), 9, 'y'); bolts(X, [510, 560, 630, 677].map(z => [s * 112, M.xPlate.y0 - 2, z]), 12, 'y'); }
+  screw(X, 'z', 420, 16, 0, -172, 700); slab(X, dark, -30, 30, -194, -151, 905, 933, 3); slab(X, teal, -48, 48, -230, -131.9, 935, 1080, 14); for (let i = 0; i < 6; i++) slab(X, black, -30, 30, -231, -229, 985 + i * 11, 989 + i * 11, 1);
+  const Z = new T.Group(); X.add(Z); slab(Z, alu, -M.zPlate.W / 2, M.zPlate.W / 2, M.zPlate.y0, M.zPlate.y1, M.zPlate.z0, M.zPlate.z0 + M.zPlate.H, 3);
+  for (const x of [-1, 1]) for (const z of [527, 677]) { slab(Z, steel, x * M.zRail.x - 22, x * M.zRail.x + 22, M.zPlate.y1, M.zRail.y - 4, z - 25, z + 25, 2); for (const s of [-1, 1]) slab(Z, dark, x * M.zRail.x - 21, x * M.zRail.x + 21, M.zPlate.y1 + 1, M.zRail.y - 4, z + s * 31 - 6, z + s * 31 + 6, 2); }
+  const sp = M.spindle; for (const z of [490, 600]) { slab(Z, alu, -58, 58, sp.y - 12, M.zPlate.y0, z, z + 38, 5); slab(Z, alu, -58, 58, sp.y - 52, sp.y - 14, z, z + 38, 14); bolts(Z, [[-49, sp.y - 54, z + 19], [49, sp.y - 54, z + 19]], 12, 'y'); }
+  bolts(Z, [-96, 96].flatMap(x => [508, 546, 658, 696].map(z => [x, M.zPlate.y0 - 2, z])), 11, 'y');
+  { const pts = [[0, sp.z0 - 11], [24, sp.z0 - 11], [30, sp.z0 - 5], [30, sp.z0], [38, sp.z0], [40, sp.z0 + 2], [40, sp.z0 + 24], [39.2, sp.z0 + 25], [39.2, sp.z0 + 27], [40, sp.z0 + 28], [40, sp.z0 + sp.L - 2], [38, sp.z0 + sp.L], [0, sp.z0 + sp.L]].map(([r, z]) => new T.Vector2(r, z)), q = new T.LatheGeometry(pts, 64); q.rotateX(Math.PI / 2); add(Z, q, stainless, 0, sp.y, 0); for (const s of [-1, 1]) cyl(Z, stainless, 11, 22, s * 22, sp.y + 8, sp.z0 + sp.L + 9); cyl(Z, black, 22, 34, 0, sp.y - 14, sp.z0 + sp.L + 15); }
+  // two jointed air and mist lines
+  for (const s of [-1, 1]) { const a = new T.Vector3(s * 58, sp.y + 6, 482), b = new T.Vector3(s * 74, sp.y + 10, 452), c = new T.Vector3(s * 68, sp.y + 8, 424), e = new T.Vector3(s * 40, sp.y + 4, 402), cv = new T.CatmullRomCurve3([a, b, c, e]); for (let i = 0; i < 13; i++) { const p = cv.getPoint(i / 13.2), d = cv.getTangent(i / 13.2), o = add(Z, new T.CylinderGeometry(4.6, 5.8, 9, 24), blue, p.x, p.y, p.z); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d); } const p = cv.getPoint(0.97), d = cv.getTangent(1), o = add(Z, new T.CylinderGeometry(1.8, 5.2, 20, 24), orange, p.x + d.x * 6, p.y + d.y * 6, p.z + d.z * 6); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d); slab(Z, dark, s * 58 - 10, s * 58 + 10, sp.y - 6, sp.y + 18, 480, 492, 3); }
+
+  // ---- cutters. Origin of each = the tip ----
+  const spin = new T.Group(); Z.add(spin); spin.position.set(0, sp.y, 0);
+  const nut = new T.Group(); spin.add(nut); { const pts = [[5, sp.nose], [11, sp.nose], [15.5, sp.nose + 5], [17, sp.nose + 8], [17, sp.nose + 27], [15, sp.nose + 30], [0, sp.nose + 34]].map(([r, z]) => new T.Vector2(r, z)), q = new T.LatheGeometry(pts, 48); q.rotateX(Math.PI / 2); add(nut, q, dark); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, o = add(nut, new T.BoxGeometry(5, 5, 14), black, 16.4 * Math.cos(a), 16.4 * Math.sin(a), sp.nose + 19); o.rotation.z = a; } }
+  const fluted = (D, L, n, m, helix = 38, point = 0) => { const na = 72, nz = 70, pos = [], idx = [], Rr = D / 2, tw = Math.tan(helix * Math.PI / 180) / Rr; for (let j = 0; j <= nz; j++) for (let i = 0; i <= na; i++) { const z = L * j / nz, a = i / na * 2 * Math.PI, f = ((a * n / (2 * Math.PI)) % 1 + 1) % 1, cut = f < 0.16 ? 1 : 1 - 0.46 * Math.pow(Math.sin(Math.PI * Math.min(1, (f - 0.16) / 0.84)), 0.6), r = Rr * cut, w = a - tw * z; pos.push(r * Math.cos(w), r * Math.sin(w), z + (point ? r * point : 0)); if (j < nz && i < na) { const k = j * (na + 1) + i; idx.push(k, k + 1, k + na + 1, k + 1, k + na + 2, k + na + 1); } } const c = pos.length / 3; pos.push(0, 0, 0); for (let i = 0; i < na; i++) idx.push(c, i + 1, i); const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); q.setIndex(idx); q.computeVertexNormals(); const G = new T.Group(); add(G, q, m); cyl(G, m, D, 24, 0, 0, L + 11.5); return G; };
+  const tools = {}; let tool = null;
+  const setTool = (kind, D) => { const k = kind + D; if (tool === tools[k] && tool) return; if (tool) tool.visible = false; if (!tools[k]) { let q; if (kind === 'probe') { q = new T.Group(); cyl(q, dark, 34, 24, 0, 0, 52); cyl(q, stainless, 26, 12, 0, 0, 34, 'z', 32, 34); cyl(q, stainless, 2, 28, 0, 0, 15); add(q, new T.SphereGeometry(2, 20, 16), red, 0, 0, 2); cyl(q, stainless, 8, 30, 0, 0, 74); } else q = kind === 'drill' ? fluted(D, 40, 2, gold, 30, 0.35) : fluted(D, Math.max(18, D * 2.6), kind === 'mill4' ? 4 : 3, carbide); tools[k] = q; spin.add(q); } tool = tools[k]; tool.visible = true; };
+
+  // ---- the shop ----
+  { const c = document.createElement('canvas'); c.width = c.height = 512; const q = c.getContext('2d'); q.fillStyle = '#8b8a86'; q.fillRect(0, 0, 512, 512); let sd = 5; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 9000; i++) { q.fillStyle = `rgba(${rr() < 0.5 ? '40,38,36' : '215,212,205'},${rr() * 0.07})`; q.fillRect(rr() * 512, rr() * 512, 1 + rr() * 3, 1 + rr() * 3); } for (let i = 0; i < 26; i++) { const x = rr() * 512, y = rr() * 512, r = 10 + rr() * 60, gr = q.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(45,42,38,${0.05 + rr() * 0.12})`); gr.addColorStop(1, 'rgba(45,42,38,0)'); q.fillStyle = gr; q.fillRect(x - r, y - r, 2 * r, 2 * r); } const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(5, 5); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
+    const fl = add(root, new T.PlaneGeometry(9000, 9000), new T.MeshStandardMaterial({ map: t, roughness: 0.7 }), 0, 0, -860); fl.castShadow = false;
+    const wl = add(root, new T.PlaneGeometry(9000, 3200), new T.MeshStandardMaterial({ color: 0xd8d6cf, roughness: 0.95 }), 0, 1300, 740); wl.rotation.x = Math.PI / 2; wl.castShadow = false; const lo = add(root, new T.PlaneGeometry(9000, 1000), new T.MeshStandardMaterial({ color: 0x8fa3a4, roughness: 0.85 }), 0, 1296, -360); lo.rotation.x = Math.PI / 2; lo.castShadow = false;
+    const wood = mat(0xb48a5a, 0, 0.55); slab(root, wood, -620, 1130, -760, 440, -46, 0, 6); for (const x of [-570, 1080]) for (const y of [-700, 380]) slab(root, mat(0x4e5a5c, 0, 0.5), x - 40, x + 40, y - 40, y + 40, -860, -46, 4); slab(root, mat(0x4e5a5c, 0, 0.5), -570, 1080, -720, -680, -200, -140, 4);
+    // pegboard, tool chest and window so the walls are not bare
+    slab(root, mat(0xc6b391, 0, 0.8), -1500, -720, 1270, 1290, 200, 900, 4); for (let i = 0; i < 7; i++) { const x = -1440 + i * 105, h = 150 + (i % 3) * 70; slab(root, i % 2 ? red : dark, x - 14, x + 14, 1246, 1266, 780 - h * 0.45, 790, 8); slab(root, steel, x - 9, x + 9, 1250, 1264, 780 - h, 780 - h * 0.45, 4); }
+    slab(root, mat(0x4d6468, 0, 0.45), 1250, 2050, 700, 1230, -760, 180, 10); for (let i = 0; i < 6; i++) { slab(root, mat(0x5a7378, 0, 0.42), 1275, 2025, 690, 702, -730 + i * 148, -596 + i * 148, 6); slab(root, stainless, 1300, 2000, 676, 690, -628 + i * 148, -612 + i * 148, 4); }
+    const win = add(root, new T.PlaneGeometry(1100, 800), new T.MeshBasicMaterial({ color: 0xf5f9ff }), 500, 1290, 1150); win.rotation.x = Math.PI / 2; win.castShadow = false; for (const x of [-60, 500, 1060]) slab(root, paint, x - 16, x + 16, 1262, 1290, 740, 1560, 2); for (const z of [740, 1150, 1552]) slab(root, paint, -70, 1070, 1262, 1290, z - 14, z + 14, 2);
+    // granite plate with a height gauge
+    const [gx, gy] = BENCH.granite, gran = mat(0x2a2c2e, 0, 0.32); slab(root, gran, gx - 230, gx + 230, gy - 170, gy + 170, 0, 76, 3); slab(root, stainless, gx + 120, gx + 200, gy + 40, gy + 130, 76, 104, 4); slab(root, stainless, gx + 150, gx + 172, gy + 74, gy + 92, 104, 420, 2); }
+  const gauge = new T.Group(); root.add(gauge); { const [gx, gy] = BENCH.granite; slab(gauge, dark, gx + 138, gx + 184, gy + 56, gy + 108, -24, 40, 5); slab(gauge, stainless, gx + 20, gx + 140, gy + 66, gy + 76, -4, 4, 1); cyl(gauge, red, 4, 4, gx + 22, gy + 71, -6); slab(gauge, mat(0xb9c8b0, 0, 0.3), gx + 144, gx + 178, gy + 54, gy + 56, 4, 22, 1); }
+  const GR = 76;
+
+  // ---- the metal being cut ----
+  const uni = { uPitch: { value: 1.3 } }, metal = mat(0xeef0f1, 1, 0.24, { flatShading: true, side: T.DoubleSide, envMapIntensity: 1 });
+  metal.onBeforeCompile = s => { s.uniforms.uPitch = uni.uPitch;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aS; attribute float aK; varying float vS; varying float vK; varying vec3 vO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvS = aS; vK = aK; vO = position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uPitch; varying float vS; varying float vK; varying vec3 vO;')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nvec3 nO = normalize(cross(dFdx(vO), dFdy(vO))); float floor_ = smoothstep(.6, .9, abs(nO.z)); float raw = mix(1. - step(.04, vK), 1. - smoothstep(.3, .7, vK), floor_); roughnessFactor = mix(roughnessFactor, .52, raw); diffuseColor.rgb *= mix(1., .74, raw);')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { float rough = clamp(vK - 1., 0., 2.), pt = uPitch * (vK > 2.5 ? 2.2 : 1.); vec2 gs = vec2(dFdx(vS), dFdy(vS)); float fade = (1. - smoothstep(.12, .5, length(gs) / pt)) * (1. - raw) * floor_;
+        float amp = (vK > 2.5 ? .13 : vK > 1.5 ? .055 : .024); vec2 dh = -amp * sin(vS * 6.28318 / pt) * gs / pt * 6.28318 * fade * .35;
+        vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1) * faceDirection; vec3 gr = sign(det) * (dh.x * r1 + dh.y * r2); normal = normalize(abs(det) * normal - gr); }`); };
+  const grid = st => { const n = st.nx * st.ny, q = new T.BufferGeometry(); q.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3).setUsage(T.DynamicDrawUsage)); q.setAttribute('aS', new T.BufferAttribute(new Float32Array(n), 1).setUsage(T.DynamicDrawUsage)); q.setAttribute('aK', new T.BufferAttribute(new Float32Array(n), 1).setUsage(T.DynamicDrawUsage)); q.setIndex(new T.BufferAttribute(new Uint32Array((st.nx - 1) * (st.ny - 1) * 6), 1).setUsage(T.DynamicDrawUsage)); q.boundingSphere = new T.Sphere(new T.Vector3(0, 0, -8), 95); const m = new T.Mesh(q, metal); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; return m; };
+  const fill = (m, st, lower, full) => {      // copy the changed patch of the height map into the mesh
+    const [i0, j0, i1, j1] = full ? [0, 0, st.nx - 1, st.ny - 1] : st.dirty; if (i1 < i0) return; const p = m.geometry.attributes.position.array, s = m.geometry.attributes.aS.array, kk = m.geometry.attributes.aK.array, ix = m.geometry.index.array, { nx, h, ox, oy, under, c, x0, y0, out } = st;
+    for (let j = j0; j <= j1; j++) for (let k = i0; k <= i1; k++) { const i = j * nx + k, o = i * 3; p[o] = x0 + k * c + ox[i]; p[o + 1] = y0 + j * c + oy[i]; p[o + 2] = lower ? Math.min(under[i], h[i]) : h[i]; if (lower) { p[o] = x0 + k * c + st.bx[i]; p[o + 1] = y0 + j * c + st.by[i]; s[i] = st.us[i]; kk[i] = st.uk[i]; } else { s[i] = st.s[i]; kk[i] = st.k[i]; } }
+    const void_ = i => under ? st.isVoid(i) : out[i] === 1; for (let j = Math.max(0, j0 - 1); j <= Math.min(st.ny - 2, j1); j++) for (let k = Math.max(0, i0 - 1); k <= Math.min(nx - 2, i1); k++) { const a = j * nx + k, b = a + 1, d = a + nx, e = d + 1, o = (j * (nx - 1) + k) * 6, v = void_(a) + void_(b) + void_(d) + void_(e), gone = lower || !under ? v === 4 : v > 0 && allVoidEdge(st, a, b, d, e, v); if (gone) ix[o] = ix[o + 1] = ix[o + 2] = ix[o + 3] = ix[o + 4] = ix[o + 5] = 0; else { ix[o] = a; ix[o + 1] = b; ix[o + 2] = e; ix[o + 3] = a; ix[o + 4] = e; ix[o + 5] = d; } }
+    for (const n of ['position', 'aS', 'aK']) { const a = m.geometry.attributes[n]; a.clearUpdateRanges(); a.addUpdateRange(j0 * nx * a.itemSize, (j1 - j0 + 1) * nx * a.itemSize); a.needsUpdate = true; } m.geometry.index.needsUpdate = true;
+  };
+  // keep the bar's own outer skin while the stub is still there
+  const allVoidEdge = (st, a, b, d, e, v) => { if (v === 4) return true; const o = st.out[a] + st.out[b] + st.out[d] + st.out[e]; return v > o; };
+  const partG = new T.Group(); let top = null, low = null, base = null, shown = null;
+  const showStock = st => { if (shown !== st) { for (const m of [top, low, base]) if (m) { partG.remove(m); m.geometry.dispose(); } low = base = null; top = grid(st); partG.add(top); fill(top, st, false, true); if (st.under) { low = grid(st); partG.add(low); fill(low, st, true, true); } else { base = new T.Mesh(new T.PlaneGeometry(st.L, st.W), metal); const n = base.geometry.attributes.position.count; base.geometry.setAttribute('aS', new T.Float32BufferAttribute(new Float32Array(n).fill(-1), 1)); base.geometry.setAttribute('aK', new T.Float32BufferAttribute(new Float32Array(n), 1)); base.position.z = st.bottom; base.castShadow = true; partG.add(base); } shown = st; } else { fill(top, st, false); if (low) fill(low, st, true); } st.dirty = [1e9, 1e9, -1, -1]; };
+
+  // ---- chips and mist ----
+  const NC = 900, cg = new T.TorusGeometry(1.5, 0.34, 4, 7, 3.6); cg.scale(1, 1, 1.9); const chips = new T.InstancedMesh(cg, mat(0xdfe2e4, 1, 0.25), NC); chips.castShadow = true; chips.frustumCulled = false; tab.add(chips); const C = Array.from({ length: NC }, () => ({ on: 0 })); let ci = 0; const mm = new T.Matrix4(), qq = new T.Quaternion(), ee = new T.Euler(), vv = new T.Vector3(), one = new T.Vector3(1, 1, 1); for (let i = 0; i < NC; i++) chips.setMatrixAt(i, mm.makeScale(0, 0, 0));
+  const NM = 260, mp = new Float32Array(NM * 3), mg = new T.BufferGeometry(); mg.setAttribute('position', new T.BufferAttribute(mp, 3)); const mist = new T.Points(mg, new T.PointsMaterial({ color: 0xffffff, size: 2.1, transparent: true, opacity: 0.34, depthWrite: false })); mist.frustumCulled = false; Z.add(mist); const ML = new Float32Array(NM).map(() => Math.random());
+
+  const ctl = new OrbitControls(cam, canvas); ctl.enableDamping = true; ctl.minDistance = 90; ctl.maxDistance = 3200; ctl.enableZoom = false; ctl.maxPolarAngle = 1.62;
+  let follow = true, first = true, whole = false; const goal = { p: new T.Vector3(), t: new T.Vector3() }; ctl.addEventListener('start', () => { follow = false; api.onFree?.(); });
+  const SHOTS = {
+    wide: [[-820, -1720, 1120], [40, -190, 440]], load: [[-420, -900, 760], [-20, -300, 420]], close: [[-165, -505, 572], [4, -261, 446]], low: [[225, -540, 516], [0, -259, 446]], over: [[-80, -470, 716], [0, -261, 438]], left: [[-285, -440, 530], [0, -261, 446]],
+    head: [[-300, -760, 640], [0, -261, 470]], bench: [[540, -800, 370], [775, -300, 92]], part: [[668, -575, 262], [800, -298, 84]],
+  };
+  const api = {
+    nut(d) { nut.scale.set(d / 34, d / 34, 1); },
+    follow(v) { if (v !== undefined) follow = v; return follow; }, whole(v) { if (v !== undefined) { whole = v; follow = true; } return whole; }, metal(c) { metal.color.set(c); }, setTool, showStock, el: canvas,
+    // pose: everything the simulation knows about where things are
+    pose(q) {
+      X.position.x = q.x; tab.position.y = M.table.y - q.y; Z.position.z = q.tip + q.stick - sp.nose; if (tool) { tool.position.z = sp.nose - q.stick + (q.drop || 0); tool.visible = !q.noTool; }
+      door.rotation.z = -q.door * 1.75; vise.fix.position.y = q.jaw / 2 + q.open * 0; vise.mov.position.y = -q.jaw / 2 - q.open; const ph = q.par - (vt + 38); for (const p of par) p.scale.z = Math.max(1, ph);
+      if (q.onBench) { if (partG.parent !== root) root.add(partG); partG.position.set(BENCH.granite[0] + q.px, BENCH.granite[1] + q.py, q.pz); partG.rotation.set(q.rot, 0, q.turn || 0); } else { if (partG.parent !== tab) tab.add(partG); partG.position.set(q.px, q.py, q.pz); partG.rotation.set(q.rot, 0, 0); } gauge.position.z = q.gauge ?? 230;
+    },
+    frame(dt, q) {
+      if (q.spin) { spin.rotation.z -= dt * 21; } if (q.shake) spin.position.set((Math.random() - 0.5) * q.shake, sp.y + (Math.random() - 0.5) * q.shake, 0); else spin.position.set(0, sp.y, 0);
+      if (q.cutting && !still) for (let n = q.chips; n > 0; n--) { if (n < 1 && Math.random() > n) break; const c = C[ci], a = Math.random() * 6.283, v = 260 + Math.random() * 420; Object.assign(c, { on: 1, x: q.x + Math.cos(a) * 4, y: q.y + Math.sin(a) * 4, z: q.tip + 2 + Math.random() * 3, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: 120 + Math.random() * 420, a: Math.random() * 6, b: Math.random() * 6, w: 12 + Math.random() * 20, s: 0.55 + Math.random() * 0.75 }); ci = (ci + 1) % NC; }
+      let any = false; for (let i = 0; i < NC; i++) { const c = C[i]; if (c.on !== 1) continue; any = true; c.vz -= 5200 * dt; c.vx *= 1 - 1.6 * dt; c.vy *= 1 - 1.6 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; c.a += c.w * dt; c.b += c.w * 0.7 * dt; const ax = Math.abs(c.x), ay = Math.abs(c.y), fl = ax < 66 && ay < 45 ? -1e3 : ax < 50 && ay < 88 ? M.vise.top : ax < 203 && ay < 178 ? vt : 150; if (c.vz < 0 && c.z < (ax < 66 && ay < 45 ? q.tip - 3 : fl) + 1.2) { if (ax < 66 && ay < 45) { c.vz = 160 + Math.random() * 180; c.vx = Math.sign(c.x || 1) * 180; c.vy = (Math.random() - 0.5) * 320; } else { c.z = fl + 1.1; c.on = fl > 160 ? 2 : 0; c.a = Math.random() * 0.4 + 1.4; } } mm.compose(vv.set(c.x, c.y, c.z), qq.setFromEuler(ee.set(c.a, c.b, c.a)), one.setScalar(c.on ? c.s : 0)); chips.setMatrixAt(i, mm); } if (any) chips.instanceMatrix.needsUpdate = true;
+      mist.visible = !!q.mist && !still; if (mist.visible) { for (let i = 0; i < NM; i++) { ML[i] += dt * (3 + (i % 7) * 0.5); if (ML[i] > 1) ML[i] = Math.random() * 0.2; const s = i % 2 ? 1 : -1, u = ML[i], sprd = u * 5, h = i * 12.9898; mp[i * 3] = s * 34 * (1 - u) + Math.sin(h) * sprd; mp[i * 3 + 1] = sp.y + 4 * (1 - u) + Math.cos(h * 1.7) * sprd; mp[i * 3 + 2] = 398 + (sp.nose - q.stick - 398) * u + Math.sin(h * 2.3) * sprd * 0.6; } mg.attributes.position.needsUpdate = true; }
+      if (follow) { const s = whole ? SHOTS.wide : SHOTS[q.shot] || SHOTS.wide, pan = whole ? 0 : q.shot === 'close' || q.shot === 'low' || q.shot === 'left' || q.shot === 'over' ? q.x * 0.35 : 0, asp = Math.min(1.7, Math.max(1, 1.25 / cam.aspect)), dz = whole ? 0 : q.lift || 0; goal.t.copy(W(s[1][0] + pan, s[1][1], s[1][2] + dz)); goal.p.copy(W(s[0][0] + pan, s[0][1], s[0][2] + dz)).sub(goal.t).multiplyScalar(asp).add(goal.t); const k = first || still ? 1 : 1 - Math.exp(-dt * 1.9); cam.position.lerp(goal.p, k); ctl.target.lerp(goal.t, k); first = false; }
+      clear.opacity = cam.position.z < 640 && Math.abs(cam.position.x) < 430 ? 0.03 : 0.1; ctl.update(); const far = cam.position.distanceTo(ctl.target) > 1100; stopBox.visible = far; door.visible = far || q.door > 0; R.render(S, cam);
+    },
+    clearChips() { for (let i = 0; i < NC; i++) { C[i].on = 0; chips.setMatrixAt(i, mm.makeScale(0, 0, 0)); } chips.instanceMatrix.needsUpdate = true; }, snap() { first = true; },
+    size(w, h, foot = 0) { R.setSize(w, h, false); cam.aspect = w / h; cam.setViewOffset(w, h, 0, foot * 0.42, w, h); cam.updateProjectionMatrix(); }, zoom(k) { ctl.target && cam.position.sub(ctl.target).multiplyScalar(k).add(ctl.target); follow = false; api.onFree?.(); }, info: () => R.info.render,
+  };
+  return api;
+}
+
+return { PART_Z2, makeScene };
+})();
+
+// ======== app.js ========
+const $app = (() => {
+// Page wiring: controls in, readouts out.
+const { FRAMES, PART, STOCK, DRAWING, MATERIALS, INPUTS, SPINDLES } = $params;
+const X = $physics;
+const { plan } = $job;
+const { analyse, inspect, chatterOdds, sensitivity } = $predict;
+const { Sim } = $sim;
+const { makeScene } = $scene;
+
+const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)').matches, um = v => Math.round(v * 1e3), sg = v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v), clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const BASE = { frame: 'designed', spin: 'small', stiff: 1, filled: true, mat: 'alu', D: 6, rpm: 18000, fz: 0.04, ap: 5, ae: 0.6, calibrated: true, spring: false, gauge: false };
+const PRESETS = [['Careful first job', {}], ['With the bore gauged', { gauge: true, spring: true }], ['Deep and wide', { ap: 7, ae: 1.6 }], ['Too greedy', { ap: 12, ae: 3, fz: 0.08 }], ['Flimsy frame', { stiff: 0.25 }], ['Mild steel', { mat: 'steel', ...MATERIALS.steel.defaults }], ['240 V spindle', { spin: 'big', D: 8, fz: 0.05, ap: 6, ae: 1 }]];
+const SL = [
+  { k: 'stiff', n: 'Machine stiffness', min: 0.15, max: 1.6, st: 0.05, f: v => `${Math.round(v * 100)}%`, h: 'Of what the design works out to' },
+  { k: 'D', n: 'Cutter diameter', min: 4, max: 10, st: 1, f: v => `${v} mm`, h: '' },
+  { k: 'ap', n: 'Depth of cut', min: 1, max: 15, st: 0.5, f: v => `${v} mm`, h: '' },
+  { k: 'ae', n: 'Stepover', min: 0.2, max: 6, st: 0.1, f: v => `${v.toFixed(1)} mm`, h: '' },
+  { k: 'fz', n: 'Feed per tooth', min: 0.01, max: 0.12, st: 0.005, f: v => `${v.toFixed(3)} mm`, h: '' },
+  { k: 'rpm', n: 'Spindle speed', min: 5000, max: 24000, st: 500, f: v => `${v.toLocaleString('en-US')} rpm`, h: '' },
+];
+let set = { ...BASE }, job, an, ins, scene = null, playing = false, speed = 0, eng = 0; const sim = new Sim();
+
+// ---- fixed parts of the page ----
+$('gauges').innerHTML = [['p', 'Spindle power'], ['f', 'Cutting force'], ['d', 'Cutter tip moves'], ['c', 'Depth of cut']].map(([k, n]) => `<div class="g" id="g${k}"><div>${n}</div><b><span id="v${k}">0</span><small>${{ p: 'W', f: 'N', d: '\u00b5m', c: 'mm' }[k]}</small></b><u><i id="b${k}"></i></u><p id="n${k}"></p></div>`).join('');
+$('presets').innerHTML = PRESETS.map(([n], i) => `<button class="c" data-i="${i}">${n}</button>`).join('');
+$('frame').innerHTML = ['designed', 'cheaper'].map(k => `<option value="${k}">${FRAMES[k].label}</option>`).join('');
+$('sliders').innerHTML = SL.map(s => `<div class="f"><label for="s-${s.k}">${s.n}</label><output id="o-${s.k}" for="s-${s.k}"></output><input type="range" id="s-${s.k}" min="${s.min}" max="${s.max}" step="${s.st}">${s.h ? `<small>${s.h}</small>` : ''}</div>`).join('');
+$('spins').innerHTML = Object.entries(SPINDLES).map(([k, s]) => `<button class="c" data-s="${k}">${s.label}</button>`).join('');
+$('mats').innerHTML = Object.entries(MATERIALS).map(([k, m]) => `<button class="c" data-m="${k}">${m.label}</button>`).join('');
+{ const fm = v => Math.abs(v) >= 100 ? Math.round(v) : +v.toPrecision(3), un = { 'N/um': 'N/\u00b5m', 'N/mm2': 'N/mm\u00b2', '10^5 N/m': '\u00d710\u2075 N/m' };
+  $('inputs').innerHTML = Object.values(INPUTS).map(i => `<tr><td data-l="Input">${i.name}${i.unit ? `, ${un[i.unit] || i.unit}` : ''}</td><td data-l="Low">${fm(i.lo)}</td><td data-l="Used">${fm(i.mid)}</td><td data-l="High">${fm(i.hi)}</td><td data-l="Basis">${i.tag === 'S' ? 'Published' : 'Assumed'}</td><td data-l="Note">${i.note}</td></tr>`).join(''); }
+drawing();
+
+function drawing() {
+  const P = PART, k = 3, ox = 238, oy = 176, L = P.L * k / 2, W = P.W * k / 2, c = (x, y, d, s = '') => `<circle cx="${ox + x * k}" cy="${oy - y * k}" r="${d * k / 2}" ${s}/>`, li = (x1, y1, x2, y2) => `<path d="M${x1} ${y1}L${x2} ${y2}"/>`, hz = (x1, x2, y, t) => `<g class="q">${li(x1, y - 9, x1, y + 5)}${li(x2, y - 9, x2, y + 5)}${li(x1, y, x2, y)}</g><text x="${(x1 + x2) / 2}" y="${y - 5}" text-anchor="middle">${t}</text>`, vt = (y1, y2, x, t) => `<g class="q">${li(x - 5, y1, x + 9, y1)}${li(x - 5, y2, x + 9, y2)}${li(x, y1, x, y2)}</g><text x="${x - 6}" y="${(y1 + y2) / 2 + 4}" text-anchor="end">${t}</text>`;
+  const lead = (x, y, x2, y2, t) => `<path class="q" d="M${x} ${y}L${x2} ${y2}h${x2 > x ? 10 : -10}"/><text x="${x2 + (x2 > x ? 14 : -14)}" y="${y2 + 4}" text-anchor="${x2 > x ? 'start' : 'end'}">${t}</text>`;
+  const sy = 366, T = P.T * k, B = P.bossH * k, r = d => d * k / 2, body = `M${ox - L} ${sy + B}H${ox - r(P.bossD)}V${sy}H${ox - r(P.boreD)}V${sy + P.boreDepth * k}H${ox - r(P.thruD)}V${sy + T}H${ox - L}Z`, mir = `M${ox + L} ${sy + B}H${ox + r(P.bossD)}V${sy}H${ox + r(P.boreD)}V${sy + P.boreDepth * k}H${ox + r(P.thruD)}V${sy + T}H${ox + L}Z`;
+  const hole = s => [-1, 1].map(q => c(q * P.holeX, s * P.holeY, P.holeD) + c(q * P.holeX, s * P.holeY, P.cboreD, 'stroke-dasharray="4 3"')).join('');
+  $('draw').innerHTML = `<svg viewBox="0 0 560 470" role="img" aria-label="Top view and section of the bearing housing with sizes"><style>.o{fill:none;stroke:var(--ink);stroke-width:1.8}.q{fill:none;stroke:var(--teal);stroke-width:1}.s{fill:color-mix(in srgb,var(--teal) 26%,transparent);stroke:var(--ink);stroke-width:1.8}</style>
+  <g class="o"><rect x="${ox - L}" y="${oy - W}" width="${2 * L}" height="${2 * W}" rx="${P.corner * k}"/>${c(0, 0, P.bossD)}${c(0, 0, P.boreD)}${c(0, 0, P.thruD)}${[-1, 1].map(s => `<rect x="${ox + (s * P.pocketX - P.pocketW / 2) * k}" y="${oy - P.pocketL * k / 2}" width="${P.pocketW * k}" height="${P.pocketL * k}" rx="${P.pocketW * k / 2}"/>`).join('')}${hole(1)}${hole(-1)}</g>
+  ${hz(ox - L, ox + L, oy - W - 22, '120 \u00b10.05')}${vt(oy - W, oy + W, ox - L - 12, '80')}${lead(ox + r(P.bossD) * 0.7, oy - r(P.bossD) * 0.7, ox + L + 14, 74, '\u00d852 boss')}${lead(ox + r(P.boreD) * 0.96, oy - r(P.boreD) * 0.3, ox + L + 14, 128, '\u00d835 H7')}${lead(ox + r(P.thruD) * 0.9, oy + r(P.thruD) * 0.42, ox + L + 14, 196, '\u00d825 through')}${lead(ox + (P.pocketX + P.pocketW / 2) * k, oy + 30, ox + L + 14, 226, '14 wide pocket')}${lead(ox + (P.holeX + 3) * k, oy + (P.holeY + 1) * k, ox + L + 14, 280, '4 \u00d7 \u00d86.6')}
+  <path class="s" d="${body}"/><path class="s" d="${mir}"/>${lead(ox + L, sy + T * 0.6, ox + L + 14, sy + 18, `${P.T} thick`)}${lead(ox + r(P.bossD), sy + B * 0.5, ox + L + 14, sy - 8, `${P.bossH} boss height`)}${lead(ox + r(P.boreD) - 1, sy + P.boreDepth * k, ox + L + 14, sy + 44, `${P.boreDepth} bore depth`)}<text x="${ox}" y="${sy + T + 26}" text-anchor="middle">Section through the middle</text></svg>`;
+}
+
+// ---- recompute everything the settings affect ----
+function clampSet() { set.D = Math.min(set.D, SPINDLES[set.spin].maxD); set.ae = Math.min(set.ae, +(set.D * 0.6).toFixed(1)); }
+function refresh(keep = true) {
+  clampSet(); job = plan(set); an = analyse(set, job); ins = inspect(set, job, an); sim.load(job, an, set, keep); lastShown = null; scene?.clearChips(); scene?.metal(MATERIALS[set.mat].color); scene?.nut(SPINDLES[set.spin].nut); controls(); report(); bar(); if (!keep) scene?.snap();
+}
+function controls() {
+  for (const s of SL) { const e = $('s-' + s.k); if (s.k === 'ae') e.max = +(set.D * 0.6).toFixed(1); if (s.k === 'D') e.max = SPINDLES[set.spin].maxD; e.value = set[s.k]; $('o-' + s.k).textContent = s.f(set[s.k]); e.setAttribute('aria-valuetext', s.f(set[s.k])); }
+  $('frame').value = set.frame; for (const k of ['filled', 'calibrated', 'spring', 'gauge']) $(k).checked = set[k]; for (const b of $('mats').children) b.setAttribute('aria-pressed', b.dataset.m === set.mat);
+  for (const b of $('spins').children) b.setAttribute('aria-pressed', b.dataset.s === set.spin);
+  for (const b of $('presets').children) { const q = { ...BASE, ...PRESETS[b.dataset.i][1] }; b.setAttribute('aria-pressed', Object.keys(q).every(k => q[k] === set[k])); }
+}
+const WHY = { trip: r => `The cut draws ${Math.round(r.P)} W at the shaft and the drive can hold about ${Math.round(r.Pav)}.`, stall: r => `The cut needs ${r.T.toFixed(2)} N\u00b7m and the spindle has ${r.Tav.toFixed(2)} at this speed.`, axis: r => `The cut pushes back with ${Math.round(r.feedForce)} N and the feed motor can hold ${Math.round(r.thrust)}.`, break: r => `The cutter bends to ${Math.round(r.bend)} MPa, past the 1,500 we allow for carbide.` };
+const STOPNAME = { trip: 'Spindle drive trips', stall: 'Spindle stalls', axis: 'Axis stalls', break: 'Cutter snaps' };
+function report() {
+  const made = ins.filter(d => d.cut), good = made.filter(d => d.grade === 'pass').length, weak = made.filter(d => d.grade !== 'pass'), chat = job.ops.filter(o => an.res[o.id]?.vib > 0), v = $('verdict'); v.className = '';
+  let why = '';
+  if (an.stop) { v.className = 'bad'; v.textContent = `${STOPNAME[an.stop.why]} during \u201c${an.stop.op.name.toLowerCase()}\u201d. No finished part.`; why = WHY[an.stop.why](an.res[an.stop.op.id]) + ' Take less depth, stepover or feed.'; }
+  else { v.textContent = good === ins.length ? `All ${good} sizes should pass.` : `${good} of ${ins.length} sizes should pass.`; if (good < ins.length - 3) v.className = 'bad'; why = weak.filter(d => d.cut).slice(0, 3).map(d => `${d.name}: ${Math.round(d.p * 100)} in 100 chance of passing.`).join(' '); }
+  if (chat.length) { why += ` Chatter is predicted in ${chat.length === 1 ? `\u201c${chat[0].name.toLowerCase()}\u201d` : `${chat.length} steps, first in \u201c${chat[0].name.toLowerCase()}\u201d`}. Expect noise, a ribbed surface and short cutter life.`; if (!an.stop) v.className = weak.length > 2 ? 'bad' : ''; }
+  $('why').textContent = why.trim(); $('why').insertAdjacentHTML('beforeend', '<span id="oddt"></span>');
+  $('sheet').innerHTML = ins.map(d => { const mid = (d.lo + d.hi) / 2, half = (d.hi - d.lo) / 2, sc = half * (d.oneSided ? 1.5 : 2), pos = x => Math.max(1, Math.min(99, 50 + (x - mid) / sc * 50)), lim = d.oneSided ? `within ${d.hi.toFixed(2)}` : d.lo === -d.hi ? `${d.nom} \u00b1${d.hi.toFixed(2)}` : `${d.nom} +${d.hi.toFixed(3)} / ${d.lo ? d.lo : '\u22120'}`;
+    if (!d.cut) return `<div class="r fail"><div><b>${d.name}</b><span>${lim}</span></div><div class="t"><i class="z" style="left:${pos(d.lo)}%;right:${100 - pos(d.hi)}%"></i></div><em>${d.missing ? 'Skipped' : 'Not cut'}${d.missing ? '<small>cutter too big</small>' : ''}</em></div>`;
+    return `<div class="r ${d.grade}"><div><b>${d.name}</b><span>${lim}; predicted ${(d.nom + d.err).toFixed(3)}</span></div><div class="t" title="95% range ${sg(um(d.lo95))} to ${sg(um(d.hi95))} \u00b5m"><i class="z" style="left:${pos(d.lo)}%;right:${100 - pos(d.hi)}%"></i><i class="l" style="left:${pos(d.lo95)}%;right:${100 - pos(d.hi95)}%"></i><i class="d" style="left:${pos(d.err)}%"></i></div><em>${{ pass: 'Pass', risk: 'May fail', fail: 'Likely fail' }[d.grade]}<small>${d.p > 0.99 ? 'over 99%' : d.p < 0.01 ? 'under 1%' : Math.round(d.p * 100) + '%'}</small></em></div>`; }).join('');
+  const cutT = job.ops.reduce((s, o) => s + (o.segs ? o.t1 - o.t0 : 0), 0), handT = job.total - cutT, by = [...job.ops].sort((a, b) => (b.t1 - b.t0) - (a.t1 - a.t0)), mx = by[0].t1 - by[0].t0;
+  $('time').innerHTML = `<div><b>${Math.round(job.total / 60)} min</b>whole job</div><div><b>${Math.round(cutT / 60)} min</b>cutting</div><div><b>${Math.round(handT / 60)} min</b>spindle idle, hands busy</div>`;
+  $('steps').innerHTML = by.slice(0, 7).map(o => `<div class="h"><span>${o.name}</span><b>${((o.t1 - o.t0) / 60).toFixed(1)} min</b><i><u style="width:${(o.t1 - o.t0) / mx * 100}%"></u></i></div>`).join('') + '<p class="key">Hand times are assumed for a careful hobbyist. This spindle has no tool changer, so every cutter is swapped by hand.</p>';
+  const c = X.compliance(set, X.draw()), rn = X.rng(11), sy = Array.from({ length: 240 }, () => 1 / X.compliance(set, X.draw(rn)).Y / 1e3).sort((a, b) => a - b); $('stiffp').textContent = `Pushed at the cutter, the machine should give 1 \u00b5m for every ${(1 / c.X / 1e3).toFixed(0)} N sideways, ${(1 / c.Y / 1e3).toFixed(0)} N front to back (${sy[12].toFixed(0)} to ${sy[227].toFixed(0)} across the guesses) and ${(1 / c.Z / 1e3).toFixed(0)} N up. The ${set.D} mm cutter, sticking out ${job.stick.toFixed(0)} mm to reach the bottom of the bore, gives 1 \u00b5m for every ${(X.toolK(set.D, job.stick) / 1e3).toFixed(1)} N${X.toolK(set.D, job.stick) * c.Y < 0.8 ? ', so it bends more than the whole machine' : ''}.`;
+  const P = Object.entries(c.parts.Y).sort((a, b) => b[1] - a[1]); $('stiff').innerHTML = P.map(([n, x]) => `<div class="h"><span>${n}</span><b>${Math.round(x / c.Y * 100)}%</b><i><u style="width:${x / P[0][1] * 100}%"></u></i></div>`).join('') + '<p class="key">Share of the front-to-back give. Same sums as the sizing sheet, with levers taken from the 3D design.</p>';
+  if (!an.stop) { const s = sensitivity(set, job, an, 'bore').slice(0, 6); $('sens').innerHTML = s.map(q => `<div class="h"><span>${q.name}</span><b>${um(q.move)} \u00b5m</b><i><u style="width:${q.move / s[0].move * 100}%"></u></i></div>`).join('') + '<p class="key">The whole H7 band is 25 \u00b5m wide.</p>'; } else $('sens').innerHTML = '<p>No bore to measure. The job stops before it is finished.</p>';
+  clearTimeout(report.h); const now = job; report.h = setTimeout(() => { if (now !== job || an.stop) return; const p = chatterOdds(set, job, an, 'step'); const e = $('oddt'); if (e && !chat.length) e.textContent = p < 0.03 ? '' : ` Roughing chatters on about ${Math.round(p * 100)} of 100 machines built to these assumptions.`; }, 250);
+}
+const PH = ['Material', 'Load vise', 'Probe', 'Op 10', 'Flip part', 'Op 20', 'Inspect'];
+function bar() {
+  $('bar').innerHTML = PH.map((n, i) => { const o = job.ops.filter(q => q.phase === n), d = o.at(-1).t1 - o[0].t0; return `<button data-i="${i}" style="flex:${Math.max(0.075, d / job.total)} 1 0" title="Go to ${n}" aria-label="Go to ${n}"><i></i><span>${n}</span></button>`; }).join('');
+}
+
+// ---- per-frame readouts ----
+let lastShown = null, hudT = 0;
+function hud(s, force) {
+  const { o, p } = s, stop = an.stop && sim.t >= sim.end - 1e-6; $('step').textContent = stop ? `${STOPNAME[an.stop.why]}. ${WHY[an.stop.why](an.res[o.id])}` : `${o.phase}: ${o.name}`; $('clock').textContent = `${clock(sim.t)} of ${clock(job.total)}`;
+  $('dx').textContent = p.x.toFixed(2); $('dy').textContent = p.y.toFixed(2); $('dz').textContent = (p.pzTool ?? p.tip - 420).toFixed(2);
+  [...$('bar').children].forEach((b, i) => { const q = job.ops.filter(z => z.phase === PH[i]), a = q[0].t0, e = q.at(-1).t1, u = Math.max(0, Math.min(1, (sim.t - a) / (e - a))); b.firstChild.style.width = u * 100 + '%'; b.classList.toggle('bad', !!(stop && u > 0 && u < 1)); });
+  const r = an.res[o.id], e = r ? (stop ? 1 : Math.min(1, eng)) : 0, set1 = (k, v, frac, hot, note) => { $('v' + k).textContent = v; $('b' + k).style.width = Math.min(100, frac * 100) + '%'; $('g' + k).classList.toggle('hot', !!hot); $('n' + k).textContent = note; };
+  set1('p', Math.round((r?.P || 0) * e), (r?.P || 0) * e / (r?.Pav || 1), r && (r.T > r.Tav || r.P > r.Pav), r ? `Of about ${Math.round(r.Pav).toLocaleString('en-US')} W. Twist ${r.T.toFixed(2)} of ${r.Tav.toFixed(2)} N\u00b7m` : 'Spindle stopped');
+  set1('f', Math.round((r?.Fpk || 0) * e), (r?.Fpk || 0) * e / 500, r && r.feedForce > r.thrust, r ? 'Peak on each tooth' : 'Nothing cutting');
+  set1('d', Math.round((r?.dpk || 0) * e * 1e3 + (r?.vib || 0) * e * 1e3), ((r?.dpk || 0) + (r?.vib || 0)) * e / 0.1, r?.vib > 0, r?.vib > 0 ? 'Chatter: growing on its own' : r ? 'Machine and cutter bending' : 'No load');
+  if (r && r.lim) set1('c', o.ap.toFixed(1), o.ap / r.lim, r.vib > 0, `Chatter starts near ${r.lim > 40 ? '40+' : r.lim.toFixed(1)} mm`); else set1('c', '0.0', 0, false, o.kind === 'drill' ? 'Drilling' : 'No cut');
+  const show = o.act === 'inspect' && !an.stop; if ($('card').hidden === show) { $('card').hidden = !show; $('dro').hidden = show; if (show) { const f = ins.filter(d => d.grade !== 'pass').length; $('card').innerHTML = `<h3>${f ? `${f} of ${ins.length} sizes may be out` : 'Every size should be in'}</h3><table><tr><th>Predicted</th><th class="n">Drawing</th><th>Size</th><th>95% range, \u00b5m</th></tr>${ins.map(d => `<tr class="${d.grade || 'fail'}"><td>${d.name.replace(', long side', '').replace(' off hole centre', ' offset').replace(', H7 fit', '')}</td><td class="n">${d.oneSided ? 'max ' + d.hi : d.nom}</td><td>${d.cut ? (d.nom + d.err).toFixed(3) : '-'}</td><td>${d.cut ? `${sg(um(d.lo95))} to ${sg(um(d.hi95))}` : '-'}</td></tr>`).join('')}</table>`; } }
+}
+let prev = performance.now(), vis = true;
+function loop(now) {
+  requestAnimationFrame(loop); const dt = Math.min(0.05, (now - prev) / 1e3); prev = now; if (!vis || !job) return;
+  let v = 0, d = 0; if (playing) { d = speed ? dt * speed : sim.pace(sim.op(), dt); const t0 = sim.t; v = sim.advance(d); d = sim.t - t0; if (sim.t >= sim.end - 1e-6) { playing = false; keys(); hud(sim.pose()); } }
+  const s = sim.pose(), r = an.res[s.o.id]; if (playing && d > 0) { const e = r && r.mrr ? Math.min(1, v / 1e3 / (d / 60) / r.mrr) : 0; eng += (e - eng) * (1 - Math.exp(-dt * 7)); }
+  if (scene) { s.p.chips = playing && v > 0 ? Math.min(7, 0.4 + v * 0.05) : 0; s.p.cutting = playing && v > 0; if (!playing) s.p.spin = 0; s.p.mist = s.p.mist && playing; s.p.shake = playing && r?.vib > 0 ? 0.35 : 0; draw3d(dt, s); }
+  hudT += dt; if (hudT > 0.09) { hudT = 0; hud(s); }
+}
+function draw3d(dt, s) { scene.setTool(...s.p.tool); if (lastShown !== sim.live || sim.live.dirty[2] >= sim.live.dirty[0]) { scene.showStock(sim.live); lastShown = sim.live; } scene.pose(s.p); scene.frame(dt, s.p); }
+function keys() { $('play').textContent = playing ? 'Pause' : sim.t >= sim.end - 1e-6 ? 'Run again' : 'Play'; }
+
+// ---- controls ----
+let deb; const later = () => { clearTimeout(deb); deb = setTimeout(() => { refresh(true); keep(); }, 170); };
+for (const s of SL) $('s-' + s.k).addEventListener('input', e => { set[s.k] = +e.target.value; $('o-' + s.k).textContent = s.f(set[s.k]); if (s.k === 'D') { clampSet(); $('s-ae').max = +(set.D * 0.6).toFixed(1); $('o-ae').textContent = SL[3].f(set.ae); } later(); });
+for (const k of ['filled', 'calibrated', 'spring', 'gauge']) $(k).addEventListener('change', e => { set[k] = e.target.checked; later(); });
+$('frame').addEventListener('change', e => { set.frame = e.target.value; later(); });
+$('mats').addEventListener('click', e => { const m = e.target.dataset.m; if (!m || m === set.mat) return; Object.assign(set, { mat: m }, MATERIALS[m].defaults); refresh(true); keep(); });
+$('spins').addEventListener('click', e => { const s = e.target.dataset.s; if (!s || s === set.spin) return; set.spin = s; refresh(true); keep(); keys(); });
+$('presets').addEventListener('click', e => { const i = e.target.dataset.i; if (i === undefined) return; set = { ...BASE, ...PRESETS[i][1] }; refresh(true); if (an.stop) sim.seek(Math.max(0, sim.end - 5)); keep(); keys(); });
+$('play').addEventListener('click', () => { if (sim.t >= sim.end - 1e-6) { sim.seek(0); lastShown = null; scene?.clearChips(); } playing = !playing; keys(); keep(); });
+$('again').addEventListener('click', () => { sim.seek(0); lastShown = null; scene?.clearChips(); scene?.snap(); playing = true; keys(); });
+$('speed').addEventListener('change', e => { speed = +e.target.value; keep(); });
+$('bar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const q = job.ops.filter(o => o.phase === PH[b.dataset.i]), a = q[0].t0, z = q.at(-1).t1, box = b.getBoundingClientRect(), u = e.detail ? (e.clientX - box.left) / box.width : 0; sim.seek(a + (z - a) * Math.max(0.002, Math.min(0.98, u))); lastShown = null; scene?.clearChips(); keys(); hud(sim.pose()); });
+const view = w => { scene?.whole(w); $('fol').setAttribute('aria-pressed', !w); $('all').setAttribute('aria-pressed', w); }; $('fol').addEventListener('click', () => view(false)); $('all').addEventListener('click', () => view(true)); $('zin').addEventListener('click', () => scene?.zoom(0.78)); $('zout').addEventListener('click', () => scene?.zoom(1.28));
+const keep = () => window.claude?.hot?.snapshot?.(() => ({ set, t: sim.t, speed, playing }));
+
+async function start(d) {
+  if (d?.set) { for (const k in BASE) if (typeof d.set[k] === typeof BASE[k] && (k !== 'frame' || FRAMES[d.set[k]]) && (k !== 'mat' || MATERIALS[d.set[k]]) && (k !== 'spin' || SPINDLES[d.set[k]])) set[k] = d.set[k]; speed = d.speed || 0; $('speed').value = speed; }
+  refresh(false); const st = job.ops.find(o => o.id === 'step'); sim.seek(Math.min(sim.end, d?.t ?? st.t0 + (st.t1 - st.t0) * 0.62)); playing = d ? !!d.playing : !still; keys(); hud(sim.pose()); requestAnimationFrame(loop);
+  try {
+    const [T, { OrbitControls }] = await Promise.all([import('three'), import('three/addons/controls/OrbitControls.js')]);
+    scene = makeScene(T, OrbitControls, $('view'), still); scene.onFree = () => { for (const b of ['fol', 'all']) $(b).setAttribute('aria-pressed', 'false'); }; scene.metal(MATERIALS[set.mat].color); scene.nut(SPINDLES[set.spin].nut); const fit = () => { const b = $('stage').getBoundingClientRect(); scene.size(b.width, b.height, $('foot').offsetHeight); }; new ResizeObserver(fit).observe($('stage')); fit(); $('note').hidden = true; window.__twin = { sim, scene, get set() { return set; }, get job() { return job; }, get an() { return an; }, pause: () => { playing = false; keys(); } };
+  } catch (e) { $('note').textContent = 'The 3D view could not load here. Every number below still works.'; console.error(e); }
+  new IntersectionObserver(q => { vis = q[0].isIntersecting; }, { rootMargin: '60px' }).observe($('stage')); keep();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
+
+return {  };
+})();
+</script>
+</body>
+</html>

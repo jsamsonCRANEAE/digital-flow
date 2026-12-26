@@ -1,0 +1,26 @@
+group,item,qty,low,likely,high,basis
+Frame,"6 x 6 x 3/8 in square steel tube, 12 ft, sawn",1,300,420,560,"Scaled by weight from a 6 x 6 x 1/4 in listing at about $25/ft"
+Frame,"4 x 4 x 3/8 in square steel tube, 6 ft, sawn",1,140,210,280,"Scaled by weight from a 4 x 4 x 1/4 in, 6 ft listing at $160.99"
+Frame,"Laser-cut steel plates: back plate, X rail plate, screw plates, stops",1,180,280,420,Estimate
+Frame,"3/4 in cast aluminium plates for X and Z",2,150,210,300,"Estimate; a 3/4 in MIC-6 listing shows $128.38, size not stated"
+Frame,"1 in cast aluminium table, 16 x 14 in",1,150,190,260,"Estimate; a 1 in MIC-6 listing shows $186.02, size not stated"
+Frame,"Leveling epoxy, 1 liter",1,40,60,90,Estimate
+Frame,"Flat bar, angle and small aluminium stock",1,40,60,90,Estimate
+Frame,"Screws, washers, threadlocker, feet, plugs, paint",1,120,180,260,Estimate
+Motion,"Rail pairs with 4 blocks: two 20 mm, one 25 mm",3,270,420,700,"Listings from $100 to $258 a set"
+Motion,"Ballscrews with nut, housing and end bearings: two 20 mm, one 16 mm",3,130,260,600,"Listings from about $40 each to $450"
+Motion,"Shaft couplings",3,25,36,60,Estimate
+Motion,"3 N.m closed-loop motor and driver, X and Y",2,130,146,200,"Maker listing at $72.78 each"
+Motion,"Closed-loop motor with power-off brake and driver, Z",1,110,150,230,Estimate
+Motion,"48 V and 24 V supplies",2,60,90,140,Estimate
+Spindle,"1.5 kW 120 V water-cooled spindle kit with drive and pump",1,300,400,800,"Listings at $374.88, $399.99 and $799.99"
+Spindle,"ER11 collets, bucket, hose, flow switch",1,50,75,140,Estimate
+Control,"LinuxCNC motion card",1,150,170,220,"One build log lists $150"
+Control,"Safety relay with delayed output, two contactors, stop button, door switch, setup key",1,120,200,340,Estimate
+Control,"Cabinet, main switch, breaker, line filter",1,110,170,260,Estimate
+Control,"Home sensors, cable chain, shielded cable, wire",1,105,155,250,Estimate
+Guard,"T-slot extrusion, 1 x 1 in",1,80,130,200,Estimate
+Guard,"Polycarbonate, 1/4 in, 4 x 8 ft",1,130,190,260,Estimate
+Guard,"Hinges, handle, brackets, T-nuts",1,50,75,110,Estimate
+Guard,"Folding covers for the Y rails and screw",1,40,70,120,Estimate
+Stand,"Steel stand rated for 500 kg, floor anchors, foot stops",1,150,250,450,Estimate
