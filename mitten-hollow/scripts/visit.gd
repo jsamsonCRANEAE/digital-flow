@@ -361,7 +361,7 @@ func _solid(on: bool) -> void:
 func _aside() -> void:
 	if z.flying and z.position.y - G.world.ground(z.position.x, z.position.z) > 2.5: return
 	var o: Array[Vector3] = [z.seat(Vector3(0, 0, -0.6)), z.seat(Vector3(0, 0, 0.9))]; for d in z.deer: o.append(d.position + G.fwd(d.yaw) * 0.35)
-	for k: Node3D in G.kids + [G.uni, G.dog, G.dragon]:
+	for k: Node3D in G.kids + [G.uni, G.dog, G.dragon] + G.herd.out:
 		if aboard.has(k) or k == G.dog and G.dog.mode == "sleigh" or k is Kid and k.mode in ["sleigh", "ride"]: continue
 		for q in o:
 			var d := G.flat(k.position - q); if d.length() >= 1.0 or absf(k.position.y - q.y) > 1.8: continue

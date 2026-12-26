@@ -175,6 +175,8 @@ func story() -> Array:
 	if log.has("santa"): o.append("There was somebody in a red hat %s." % log.santa)
 	if log.get("rode", 0.0) > 40.0: o.append(("%s carried us %d m through the snow." if us else "%s carried me %d m through the snow.") % [Friends._cap(G.uni.called()), roundi(log.rode)])
 	elif did.has("uni"): o.append("%s blew warm air into my mittens." % Friends._cap(G.uni.called()))
+	if log.has("wild"): o.append("%s. %s." % ["We held out a mitten in the woods, and %s came" if us else "Held out my mitten in the woods, and %s came", "It had been watching us for days, I think" if us else "It had been watching me for days, I think"] % log.wild)
+	if log.get("strayed", 0.0) > 40.0: o.append("Rode %d m on somebody who used to hide from me." % roundi(log.strayed) if not us else "We rode %d m on somebody who used to hide from us." % roundi(log.strayed))
 	if log.get("flown", 0.0) > 60.0: o.append(("We flew %d m on %s. The hollow is smaller from up there, and nicer." if us else "Flew %d m on %s. The hollow is smaller from up there, and nicer.") % [roundi(log.flown), G.dragon.called()])
 	if log.has("posy"): o.append("Gave %s a flower." % log.posy)
 	if log.has("wish"): o.append("Let a lantern go, with a wish on it. Not telling.")
@@ -217,7 +219,7 @@ func _process(dt: float) -> void:
 		if G.far(k.position) < 5.0: _add(log, "near", k.kname, dt)
 		for q in G.players: if q.position.distance_to(k.position) < 5.0: _add(mine(q), "near", k.kname, dt)
 		if G.uni.met and G.uni.position.distance_to(k.position) < 3.0: _add(log, "beside", k.kname, dt)      # who the unicorn stood next to, and who saw you ride by
-		if G.dragon.rider and G.dragon.air and G.dragon.position.distance_to(k.position) < 40.0: for q: Player in [G.dragon.rider, G.dragon.second]: if q: _add(mine(q), "watched", k.kname, dt)      # who saw you fly
+		if G.dragon.rider and G.dragon.air and G.dragon._height() > 3.0 and G.flat(G.dragon.position - k.position).length() < 12.0: for q: Player in [G.dragon.rider, G.dragon.second]: if q: _add(mine(q), "watched", k.kname, dt)      # who saw you fly
 		if G.uni.rider and G.uni.position.distance_to(k.position) < 14.0: _add(mine(G.uni.rider), "passed", k.kname, dt)
 	flag.rotation.x = G.damp(flag.rotation.x, 0.0 if gift != "" and not found or G.visit.letter() else 1.5, 6.0, dt)
 	_night(dt)

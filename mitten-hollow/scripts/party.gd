@@ -123,7 +123,7 @@ func leave(p: Player) -> void:
 	if G.players.size() < 2 or not p in G.players: return
 	var name_ := p.kname; var his := pages.owner_() == p; _note(p); if G.main.state != "title": _left[p.was if p.dev == Player.LOST else p.dev] = ["keys" if p.dev == Player.KEYS else p.guid, p.peg, p.outfit.duplicate()]
 	if p.mode == "sled": p.sled.dismount()
-	G.uni.lose(p); G.dragon.lose(p); G.visit.lose(p)
+	G.uni.lose(p); G.dragon.lose(p); G.herd.lose(p); G.visit.lose(p)
 	if p.mode == "roll": G.builds.set_down(p)
 	if G.friends.talker == p: G.friends.stop()
 	G.fight.without(p); G.balls.forget(p); G.goods.lose(p); G.ui.mail.erase(p); G.players.erase(p); G.kids.erase(p)

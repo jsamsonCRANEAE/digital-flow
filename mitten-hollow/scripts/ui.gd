@@ -608,6 +608,8 @@ func show_friends(back: Callable) -> void:
 	if G.cat.met: # and somebody else who lives here
 		var c: VBoxContainer = animal.call(Friends._cap(G.cat.called()), G.cat.note(), Cat.FUR)
 		if G.cat.trust > 1: c.add_child(button("Name the cat" if G.cat.title == "" else "Another name for %s" % G.cat.title, func() -> void: show_names(func() -> void: show_friends(back)), false, 18))
+	if not G.herd.found.is_empty():
+		animal.call("From the woods: " + ", ".join(G.herd.found.map(func(k: String) -> String: return Herd.KINDS[k].name)), G.herd.note(), Color("4d8f7a"))
 	if G.dragon.met:
 		var c: VBoxContainer = animal.call(Friends._cap(G.dragon.called()), G.dragon.note(), Dragon.RED); c.add_child(button("Name the dragon" if G.dragon.title == "" else "Another name for %s" % G.dragon.title, func() -> void: G.dragon.name_page(func() -> void: show_friends(back)), false, 18))
 	if G.uni.met:
