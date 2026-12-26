@@ -190,7 +190,7 @@ func _live(dt: float) -> void:
 			var q := G.world.push_out(position + (e.normalized() if e.length() > 0.02 else Vector3.RIGHT) * minf(0.72 - e.length(), 2.6 * dt), 0.36); position = Vector3(q.x, G.world.ground(q.x, q.z), q.z)
 	if want != Vector3.ZERO and _shot != null and _shot.name == "rear": want = Vector3.ZERO
 	if want != Vector3.ZERO:
-		if vel.length() < sp * 0.35 and sp > 0.6: _stuck += dt      # judged by the ground really covered
+		if _held(want, fast): _stuck += dt
 		else: _stuck = maxf(0.0, _stuck - dt * 0.3)
 		if _stuck > 0.25: want = want.rotated(Vector3.UP, _side * 1.35)
 		if _stuck > 2.4: _side = -_side; _stuck = 0.3
@@ -200,6 +200,8 @@ func _live(dt: float) -> void:
 	else: _stuck = 0.0; sp = G.damp(sp, 0.0, 5.0, dt); if sp < 0.05: sp = 0.0
 	_go(dt, 0.36)
 
+## Wants to go, faces the right way, and gets nowhere: judged by the ground really covered, not by its own speed, which gives up against a wall.
+func _held(want: Vector3, fast: float) -> bool: return vel.length() < maxf(sp, minf(fast, 1.6)) * 0.35 and fast > 0.5 and absf(wrapf(G.yaw_of(want) - yaw, -PI, PI)) < 0.8
 # ---------------------------------------------------------------- how it moves
 func act_out(n: String) -> void: _shot = Moves.uni[n]; _shot_t = 0.0
 func _w(n: String, on: bool, secs: float, dt: float, out := -1.0) -> float:

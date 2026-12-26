@@ -1,6 +1,6 @@
 extends RefCounted
 ## Six unicorns in the woods: who is about, how to come close, how they run, who rides which, and what the friends say.
-## groups: herd_days,herd_save,herd_spots herd_shy,herd_flee herd_ride herd_night,herd_say
+## groups: herd_days,herd_save,herd_spots herd_shy,herd_flee herd_ride herd_night,herd_say herd_wall
 var T: Node
 
 func start(about := ["fern"], found := []) -> void: T.fresh(); T._hands(); G.days.n = 5; G.herd.restore({"found": found, "about": about, "day": 5}); T.play(); G.main.using_pad = false
@@ -30,7 +30,9 @@ func t_herd_spots() -> void:
 	for k: String in Herd.KINDS: for s: Vector2 in Herd.KINDS[k].spots:
 		var p := G.world.at(s.x, s.y); var q := G.world.push_out(p, 0.36); var n := 0
 		for i in 24: var c := s + Vector2.from_angle(i * TAU / 24.0) * 12.0; if World.within(c.x, c.y) != c or G.world.blocked(G.world.at(c.x, c.y, 1.3), p + Vector3.UP * 0.7): n += 1
-		if q.distance_to(p) > 0.05 or n < 14 or G.world.on_ice(s.x, s.y) or World.within(s.x, s.y) != s: T.ok(false, "%s at %s: %.2f m off, hidden from %d of 24 sides" % [k, str(s), q.distance_to(p), n])
+		var see := 0; for i in 24: var c := s + Vector2.from_angle(i * TAU / 24.0) * 3.0; if not G.world.blocked(G.world.at(c.x, c.y, 1.3), p + Vector3.UP * 0.8): see += 1
+		if see < 12: T.ok(false, "%s at %s stands in the branches: seen from %d of 24 sides, three steps away" % [k, str(s), see])
+		if q.distance_to(p) > 0.05 or n < 13 or G.world.on_ice(s.x, s.y) or World.within(s.x, s.y) != s: T.ok(false, "%s at %s: %.2f m off, hidden from %d of 24 sides" % [k, str(s), q.distance_to(p), n])
 	var W := G.world; var seen := {Vector2i(0, 8): true}; var todo: Array[Vector2i] = [Vector2i(0, 8)]      # walk everywhere from the fire, in steps of half a metre
 	while not todo.is_empty():
 		var c: Vector2i = todo.pop_back(); var h := W.ground(c.x * 0.5, c.y * 0.5)
@@ -45,10 +47,10 @@ func t_herd_spots() -> void:
 	T.ok(near > 1.5, "every hiding place is free and among trees; the meadow has room for six (%.1f m apart)" % near); end()
 
 func t_herd_shy() -> void: # slowly, with the keys
-	start(); var w := of("fern"); var p := G.player; await T.sim(0.5); var a := w.position; T.ok(w != null and not w.met and w.body.visible, "one in the woods past the quiet bench"); var o := (G.world.HOME - Vector2(a.x, a.z)).normalized(); var q := G.world.push_out(G.world.at(a.x + o.x * 9.0, a.z + o.y * 9.0), 0.3); T.at(q.x, q.z, 0.0); var t := 0.0; T.key(KEY_W, true)
-	while G.flat(w.position - p.position).length() > 1.2 and t < 12.0: p.cam_yaw = G.yaw_of(w.position - p.position); await T.sim(0.1); t += 0.1
-	T.key(KEY_W, false); await T.sim(0.3); T.ok(w.position.distance_to(a) < 1.0 and not w.fleeing, "walking up to it: it stays (%.1f s)" % t); o = Vector2.ZERO; var u: Array = G.main.options(); T.ok(u.size() > 1 and u[1] == "Hold out your mitten", "hold out your mitten (%s)" % str(u.slice(0, 2))); var c := G.goods.cones; T.key(KEY_E, true); await T.sim(0.1); T.key(KEY_E, false); await T.sim(0.4)
-	T.ok(w.met and G.herd.found == ["fern"] and G.herd.about.is_empty(), "a friend"); T.ok(G.ui.ban_a.text == "Fern", "it has a name of its own"); T.ok(G.goods.cones == c + 5, "and five cones"); T.ok(G.days.log.get("wild", "") == "Fern", "the diary knows"); T.ok(G.days.lines().any(func(l: String) -> bool: return "Fern came." in l) if G.days.has_method("lines") else true, "and says so"); await T.sim(3.0); T.at(0, 14, 0.0); t = 0.0
+	start(); var w := of("fern"); var p := G.player; await T.sim(0.5); var a := w.position; T.ok(w != null and not w.met and w.body.visible, "one in the woods past the quiet bench"); T.ok(w._marks != null and w._marks.get_child_count() > 6 and G.herd.track(a)[-1].distance_to(a) > 14.0, "prints of light lead there (%d)" % (w._marks.get_child_count() if w._marks else 0)); var o := (G.world.HOME - Vector2(a.x, a.z)).normalized(); var q := G.world.push_out(G.world.at(a.x + o.x * 9.0, a.z + o.y * 9.0), 0.3); T.at(q.x, q.z, 0.0); var t := 0.0; T.key(KEY_W, true)
+	while G.flat(w.position - p.position).length() > 1.2 and t < 12.0 and not w.fleeing: p.cam_yaw = G.yaw_of(w.position - p.position) + (0.6 * sin(t * 2.0) if t > 4.0 else 0.0); await T.sim(0.1); t += 0.1
+	T.key(KEY_W, false); await T.sim(0.3); T.ok(w.position.distance_to(a) < 1.0 and not w.fleeing, "walking up to it: it stays (%.1f s, %.1f m away)" % [t, G.flat(w.position - p.position).length()]); o = Vector2.ZERO; var u: Array = G.main.options(); T.ok(u.size() > 1 and u[1] == "Hold out your mitten", "hold out your mitten (%s)" % str(u.slice(0, 2))); var c := G.goods.cones; T.key(KEY_E, true); await T.sim(0.1); T.key(KEY_E, false); await T.sim(0.4)
+	T.ok(w._marks == null and w.met and G.herd.found == ["fern"] and G.herd.about.is_empty(), "a friend"); T.ok(G.ui.ban_a.text == "Fern", "it has a name of its own"); T.ok(G.goods.cones == c + 5, "and five cones"); T.ok(G.days.log.get("wild", "") == "Fern", "the diary knows"); T.ok(G.days.lines().any(func(l: String) -> bool: return "Fern came." in l) if G.days.has_method("lines") else true, "and says so"); await T.sim(3.0); T.at(0, 14, 0.0); t = 0.0
 	while G.flat(w.position - p.position).length() > 6.0 and t < 25.0: await T.sim(0.2); t += 0.2
 	T.ok(G.flat(w.position - p.position).length() <= 6.0, "and walks with you today (%.0f s)" % t); end()
 func t_herd_flee() -> void: # and running
@@ -63,6 +65,13 @@ func t_herd_ride() -> void:
 	T.ok(b.offer(P[0]).is_empty(), "nobody takes a unicorn from under somebody"); a.dismount(); await T.sim(0.2); T.ok(P[0].mode == "free" and P[1].mode == "ride", "one gets off, the others ride on"); P[0].position = G.world.at(-6, 14); var t := 0.0
 	while G.flat(a.position - P[0].position).length() > 6.0 and t < 20.0: await T.sim(0.2); t += 0.2
 	T.ok(t < 20.0, "yours stays with you (%.0f s)" % t); G.party.leave(P[1]); await T.sim(0.3); T.ok(b.rider == null and b.friend == null, "somebody goes in: the unicorn is free"); G.main._morning(); T.ok(G.players.all(func(p: Player) -> bool: return p.mode == "free") and a.position.distance_to(G.herd.meadow("fern")) < 0.1, "in the morning it is in the meadow"); G.main.start_fight(); T.ok(G.players.all(func(p: Player) -> bool: return p.mode == "free"), "and fights are on foot"); G.fight.leave(); G.uni.restore({}); end()
+func t_herd_wall() -> void: # from twelve sides of the hollow, the way back to you: round houses, fences and hedges
+	start([]); G.uni.met = true; G.uni.morning(); var p := G.player; var late := []; T.at(0, 14, 0.0)
+	for i in 12:
+		var a := i * TAU / 12.0; var q := G.world.push_out(G.world.at(sin(a) * 30.0, 14.0 + cos(a) * 30.0 if cos(a) < 0.5 else 14.0 + cos(a) * 22.0), 0.5); G.uni.position = G.world.at(q.x, q.z); G.uni.act = "come"; G.uni._stuck = 0.0; G.uni.pal = p; var t := 0.0
+		while G.flat(G.uni.position - p.position).length() > 5.5 and t < 16.0: await T.sim(0.2); t += 0.2
+		if t >= 16.0: late.append([Vector2(q.x, q.z).snappedf(0.1), Vector2(G.uni.position.x, G.uni.position.z).snappedf(0.1)])
+	T.ok(late.is_empty(), "it finds its way to you from twelve sides (stuck: %s)" % str(late)); G.uni.restore({}); end()
 func t_herd_night() -> void:
 	start(["midnight", "frost"]); T.ok(of("midnight") == null and of("frost") != null, "by day the dark one is nowhere"); G.world.set_time(0.62); await T.sim(2.5); var n := G.world.night; T.ok(n > 0.75 and of("midnight") != null, "after dark it stands there (night %.2f)" % n); T.at(0, 0, 0.0); G.world.set_time(0.19); await T.sim(2.5); T.ok(of("midnight") == null, "and is gone by daylight, unseen"); G.world.set_time(0.62); await T.sim(2.5); var w := of("midnight"); T.at(w.position.x + 1.0, w.position.z, 0.0); await T.sim(0.3); w.befriend(); G.world.set_time(0.19); await T.sim(2.5); T.ok(of("midnight") == w, "once it is your friend it stays by day, too"); end()
 func t_herd_say() -> void:
@@ -77,3 +86,4 @@ func s_herd_all() -> void:
 	await T.sim(0.4); look(G.world.at(-3.4, 16.0, 2.0), G.world.at(-0.4, 9.2, 0.8), 46.0); await T.frames(8)
 func s_herd_hide() -> void: T.fresh(); G.world.set_time(0.24); G.days.n = 9; G.herd.restore({"found": [], "about": ["rosehip"], "day": 9}); T.play(); await T.wait(3.0); var w := of("rosehip"); var o := (World.HOME - Vector2(w.position.x, w.position.z)).normalized(); var q := G.world.push_out(G.world.at(w.position.x + o.x * 10.5, w.position.z + o.y * 10.5), 0.3); T.at(q.x, q.z, G.yaw_of(w.position - q)); G.player.cam_pitch = -0.16; await T.sim(3.0); G.ui.hush(); await T.frames(8)
 func s_herd_close() -> void: await s_herd_hide(); var w := of("rosehip"); var o := G.flat(G.player.position - w.position).normalized(); var q := G.world.push_out(w.position + o * 1.5, 0.3); T.at(q.x, q.z, G.yaw_of(w.position - q)); await T.sim(1.5); G.ui.hush(); await T.frames(6)
+func s_herd_look() -> void: await s_herd_hide(); var w := of("rosehip"); var o := (World.HOME - Vector2(w.position.x, w.position.z)).normalized(); look(w.position + Vector3(o.x * 14.0 + 3.0, 3.4, o.y * 14.0), w.position + Vector3(o.x * 6.0, 0.2, o.y * 6.0), 55.0); G.player.visible = false; await T.frames(6)
