@@ -603,20 +603,27 @@ func show_friends(back: Callable) -> void:
 		var c := VBoxContainer.new(); c.add_theme_constant_override("separation", -2); v.add_child(c); c.add_child(label(n.kname, 20, (n.look.coat as Color).darkened(0.18), 700))
 		for q: Array in [[G.friends.note(n.kname), INK], ["" if G.friends.wants(n.kname) == "" else Friends.STORY[n.kname][G.friends.heard(n.kname) - 1].ask, SKY.darkened(0.1)]]:
 			if q[0] != "": var l := label(q[0], 18, q[1], 500); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 560; c.add_child(l)
-	var pets := HBoxContainer.new(); pets.add_theme_constant_override("separation", 14); v.add_child(pets); var col := func() -> VBoxContainer: var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 3); c.custom_minimum_size.x = 293; pets.add_child(c); return c
+	if [G.cat.met, G.uni.met, G.dragon.met, not G.herd.found.is_empty()].count(true) > 2: v.add_child(button("The animals", show_animals.bind(show_friends.bind(back))))      # too many for the bottom of this page
+	else: _animals(v, show_friends.bind(back))
+	var b := button("Back", back, true); v.add_child(b); _back = back; _focus(b)
+func show_animals(back: Callable) -> void:
+	var v := _open("animals", Control.PRESET_CENTER, Vector2.ZERO, 600); v.add_child(label("The animals", 34, ROSE, 700)); _animals(v, show_animals.bind(back))
+	var b := button("Back", back, true); v.add_child(b); _back = back; _focus(b)
+## The cat, the unicorn, the dragon and whoever came out of the woods. `again` is the page to come back to after choosing a name.
+func _animals(v: VBoxContainer, again: Callable) -> void:
+	var pets := GridContainer.new(); pets.columns = 2; pets.add_theme_constant_override("h_separation", 14); pets.add_theme_constant_override("v_separation", 8); v.add_child(pets); var col := func() -> VBoxContainer: var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 3); c.custom_minimum_size.x = 293; pets.add_child(c); return c
 	var animal := func(name_: String, note: String, paint: Color) -> VBoxContainer: var c: VBoxContainer = col.call(); c.add_child(label(name_, 20, paint, 700)); var l := label(note, 18, INK, 500); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.size_flags_vertical = Control.SIZE_EXPAND_FILL; c.add_child(l); return c
 	if G.cat.met: # and somebody else who lives here
 		var c: VBoxContainer = animal.call(Friends._cap(G.cat.called()), G.cat.note(), Cat.FUR)
-		if G.cat.trust > 1: c.add_child(button("Name the cat" if G.cat.title == "" else "Another name for %s" % G.cat.title, func() -> void: show_names(func() -> void: show_friends(back)), false, 18))
+		if G.cat.trust > 1: c.add_child(button("Name the cat" if G.cat.title == "" else "Another name for %s" % G.cat.title, func() -> void: show_names(again), false, 18))
 	if not G.herd.found.is_empty():
-		animal.call("From the woods: " + ", ".join(G.herd.found.map(func(k: String) -> String: return Herd.KINDS[k].name)), G.herd.note(), Color("4d8f7a"))
+		animal.call("From the woods", ", ".join(G.herd.found.map(func(k: String) -> String: return Herd.KINDS[k].name)) + ". " + G.herd.note(), Color("4d8f7a"))
 	if G.dragon.met:
-		var c: VBoxContainer = animal.call(Friends._cap(G.dragon.called()), G.dragon.note(), Dragon.RED); c.add_child(button("Name the dragon" if G.dragon.title == "" else "Another name for %s" % G.dragon.title, func() -> void: G.dragon.name_page(func() -> void: show_friends(back)), false, 18))
+		var c: VBoxContainer = animal.call(Friends._cap(G.dragon.called()), G.dragon.note(), Dragon.RED); c.add_child(button("Name the dragon" if G.dragon.title == "" else "Another name for %s" % G.dragon.title, func() -> void: G.dragon.name_page(again), false, 18))
 	if G.uni.met:
 		var c: VBoxContainer = animal.call(Friends._cap(G.uni.called()), G.uni.note(), Color("9a6fd0"))
-		c.add_child(button("Name the unicorn" if G.uni.title == "" else "Another name for %s" % G.uni.title, func() -> void: show_names(func() -> void: show_friends(back), true), false, 18))
+		c.add_child(button("Name the unicorn" if G.uni.title == "" else "Another name for %s" % G.uni.title, func() -> void: show_names(again, true), false, 18))
 	if pets.get_child_count() == 0: pets.queue_free()
-	var b := button("Back", back, true); v.add_child(b); _back = back; _focus(b)
 ## Everybody has a name for the cat. You decide.
 func show_names(back: Callable, uni := false) -> void:
 	var v := _open("names", Control.PRESET_CENTER, Vector2.ZERO, 460); v.add_child(label("What is the cat called?" if not uni else "What is the unicorn called?", 30, ROSE, 700)); var first: Button; var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 12); g.add_theme_constant_override("v_separation", 10); v.add_child(g)

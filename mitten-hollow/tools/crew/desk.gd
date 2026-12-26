@@ -53,14 +53,19 @@ func t_desk_leave() -> void: # whoever is reading switches off, or goes in, or s
 ## Every page of your own has to fit into a quarter of a television, and be as large as it can.
 func t_desk_fit() -> void:
 	await start(4); var p := G.players[1]; for q: Array in Goods.LIST: if Goods.keeps(q): G.goods.own[q[0]] = true
-	var o := {}; var pages := {"pause": Desk.pause, "clothes": Desk.clothes.bind(Desk.pause), "things": Shelf.things.bind(Desk.pause), "diary": G.ui.show_diary.bind(Desk.pause), "friends": G.ui.show_friends.bind(Desk.pause), "bed": G.ui.show_bed.bind(G.main.resume), "names": G.ui.show_names.bind(G.main.resume), "letter": G.visit._letter}
+	G.cat.met = true; G.cat.trust = 2; G.cat.title = "Marshmallow"; G.uni.met = true; G.uni.title = "Sir Sparkle"; G.uni.rides = 9; G.dragon.restore({"met": true, "title": "Marmalade", "offered": true, "rides": 9}); G.herd.found = Herd.KINDS.keys(); for n: String in G.friends.st: G.friends.st[n].i = 2; G.friends.st[n].open = true      # everybody there is, with everything to say
+	var o := {}; var pages := {"pause": Desk.pause, "clothes": Desk.clothes.bind(Desk.pause), "things": Shelf.things.bind(Desk.pause), "diary": G.ui.show_diary.bind(Desk.pause), "friends": G.ui.show_friends.bind(Desk.pause), "animals": G.ui.show_animals.bind(Desk.pause), "bed": G.ui.show_bed.bind(G.main.resume), "names": G.ui.show_names.bind(G.main.resume), "dragon": G.dragon.name_page.bind(G.main.resume), "letter": G.visit._letter}
 	for s: Array in Lane.SHOPS: pages["shop " + s[0]] = Shelf.open.bind(s[0])
 	for n: String in pages:
 		Desk.lay(p, pages[n]); await T.frames(4); var d := at(1); var c: Control = null; for x: Control in d.menu.get_children(): if not x.is_queued_for_deletion(): c = x
 		o[n] = [snappedf(minf(1.0, minf(640.0 / (c.size.x + 14.0), 360.0 / (c.size.y + 20.0))), 0.01), c.size]; T.ok(c.position.x >= -1.0 and c.position.y >= -1.0 and c.get_rect().end.x <= d._port.size_2d_override.x + 1.0 and c.get_rect().end.y <= d._port.size_2d_override.y + 1.0, "%s: all of it is there, at %d%% on a 720p quarter (%d x %d)" % [n, roundi(o[n][0] * 100.0), c.size.x, c.size.y])
-	G.goods.own = {}; await end()
+		T.ok(o[n][0] >= 0.55, "%s: large enough to read" % n)
+	G.herd.found = []; G.dragon.restore({}); G.uni.restore({}); G.goods.own = {}; await end()
 
 func s_desk_four() -> void:
 	await T.crew(4); G.goods.cones = 64; for q: String in ["antlers", "bunny", "globe", "train", "midnight", "crown"]: G.goods.own[q] = true
 	Desk.lay(G.players[1], Desk.pause); Desk.lay(G.players[2], Shelf.things.bind(Desk.pause)); Desk.lay(G.players[3], Desk.clothes.bind(Desk.pause)); G.ui.hush(); await T.frames(10)
 func s_desk_two() -> void: await T.crew(2); G.goods.cones = 64; Desk.lay(G.players[1], Shelf.open.bind("hats")); G.ui.hush(); await T.frames(10)
+func s_desk_friends() -> void:
+	await T.crew(4); G.cat.met = true; G.cat.trust = 2; G.cat.title = "Marshmallow"; G.uni.met = true; G.uni.title = "Sir Sparkle"; G.dragon.restore({"met": true, "title": "Rowan", "offered": true, "rides": 9}); G.herd.found = ["fern", "conker", "midnight"]
+	Desk.lay(G.players[1], G.ui.show_friends.bind(Desk.pause)); Desk.lay(G.players[2], G.dragon.name_page.bind(G.main.resume)); Desk.lay(G.players[3], G.ui.show_animals.bind(Desk.pause)); G.ui.hush(); await T.frames(10)
