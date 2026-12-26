@@ -110,7 +110,7 @@ def play():
     T = [a.js('kobo.S.tool')]
     for _ in range(26):                                                  # the hand benches stand between the older tools now
         if T[-1] == 'plane': break
-        pad.tap('RB'); time.sleep(.6); T.append(a.js('kobo.S.tool'))
+        f = a.fps(1.5); pad.hold = max(.09, 1.8 / f); pad.gap = max(.22, 2.5 / f); pad.tap('RB'); time.sleep(max(.6, 2 / f)); T.append(a.js('kobo.S.tool'))      # a close view of wood fills the screen and takes longer to draw without a graphics card
     if len(T) > 20: print('focus walk was slow, what the page saw:', a.js('JSON.stringify(E)'))
     ok('shoulder buttons walk to the plane', T[-1] == 'plane' and len(T) > 3, ' '.join(T)); time.sleep(3); steady('plane'); pad.tap('B'); time.sleep(1); felt.clear()
     m0, n0 = a.js('kobo.S.st.mean'), a.js('kobo.S.acts.length'); [pad.stroke(0, 1, 2.2) for _ in range(3)]; m1, n1 = a.js('kobo.S.st.mean'), a.js('kobo.S.acts.length'); ok('trigger and stick plane the top', n1 > n0 and m1 < m0, f'{m0:.3f} to {m1:.3f} mm in {n1 - n0} strokes'); ok('the controller shook, as Windows passed it on', any(x or y for x, y in felt), felt[:4]); a.shot('3_plane')
@@ -119,7 +119,7 @@ def play():
     H = a.js("kobo.stations.list.map(b => b.name).join(' ')"); ok('all seven hand benches are there', H.split() == ['togi', 'rosette', 'hari', 'waku', 'heri', 'kasagi', 'koma'], H)
     a.js("kobo.pick('togi_flat')"); time.sleep(3); steady('sharpening'); pad.tap('B'); time.sleep(.6); pad.tap('Y'); time.sleep(.8); [pad.stroke(0, y, 1.2) for y in (1, -1, 1)]; time.sleep(1.5); a.shot('5_stone')
     R = a.js("kobo.kit.json ? document.getElementById('slipBody').innerText : ''"); ok('Y wets the stone and the trigger rubs it', a.js("kobo.stations.begun('togi')"), ' '.join(R.split())[:160]); G = guitars(); ok('the hand bench is on disk too', 'togi' in (G[name]['state'].get('st') or {}), list(G[name]['state'].get('st') or {})); n1 = len(G[name]['state']['acts'])
-    second = subprocess.Popen([EXE]); ok('opening it twice keeps one workshop', until(lambda: second.poll() is not None, 10) is not None and a.p.poll() is None)
+    second = subprocess.Popen([EXE]); ok('opening it twice keeps one workshop', until(lambda: second.poll() is not None, 40) is not None and a.p.poll() is None)
     old = pad; del pad.g; ok('it notices the controller going to sleep', until(lambda: 'gone quiet' in a.js("document.getElementById('mentorWhat').textContent"), 12)); pad = Pad(); pad.gap, pad.slow, pad.hold = old.gap, old.slow, old.hold; pad.tap('B'); time.sleep(1)
     pad.tap('MENU'); ok('Menu lets the curtain down', until(lambda: a.js("document.body.classList.contains('door')"), 5)); time.sleep(1.5); steady('menu again'); screen('4_pause')
     for _ in range(9):
