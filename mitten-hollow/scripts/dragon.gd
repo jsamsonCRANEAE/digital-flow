@@ -14,7 +14,7 @@ var rider: Player; var second: Player; var pal: Player
 var met := false; var title := ""; var offered := false; var rides := 0; var grow := 1.0      # 0.3 just hatched, 1 grown up
 var act := "stay"; var t := 4.0; var vel := Vector3.ZERO; var sp := 0.0; var yaw := 0.0; var vy := 0.0; var air := false; var pet := 0.0; var goal := Vector3.ZERO; var _down := false
 var body := Node3D.new(); var neck := Node3D.new(); var head := Node3D.new(); var jaw := Node3D.new(); var eyes := Node3D.new(); var tail: Array[Node3D] = []; var legs: Array[Node3D] = []; var wings: Array[Node3D] = []; var tips: Array[Node3D] = []
-var _t := 0.0; var _ph := 0.0; var _flap := 0.0; var _bank := 0.0; var _pitch := 0.0; var _was_yaw := 0.0; var _was := Vector3.ZERO; var _look := Vector2.ZERO; var _wink := 3.0; var _open := 0.0; var _fire := 0.0; var _cool := 0.0; var _spread := 0.0; var _off := 0.0; var _stuck := 0.0; var _said := 0.0; var _air_t := 0.0; var _told := {}
+var _t := 0.0; var _ph := 0.0; var _flap := 0.0; var _bank := 0.0; var _pitch := 0.0; var _was_yaw := 0.0; var _was := Vector3.ZERO; var _look := Vector2.ZERO; var _wink := 3.0; var _open := 0.0; var _fire := 0.0; var _cool := 0.0; var _spread := 0.0; var _off := 0.0; var _ring := false; var _said := 0.0; var _air_t := 0.0
 var _egg: Node3D; var _nest: Node3D; var _hatch := -1.0; var _smoke := 0.0; var _hint := 70.0; var _col := {}; var _beat := [true, true, true, true]
 
 func _ready() -> void:
@@ -87,7 +87,7 @@ func shown() -> Vector3: return get_global_transform_interpolated().origin if is
 func called() -> String: return title if title != "" else "the dragon"
 func morning() -> void:
 	for q: Player in [second, rider]: if q: off(q)
-	_told = {}; _hatch = -1.0; _hint = 70.0; act = "stay"; t = randf_range(4, 9); vel = Vector3.ZERO; sp = 0.0; vy = 0.0; air = false; pet = 0.0; pal = null; grow = 1.0; _down = false; _bank = 0.0; _pitch = 0.0
+	_ring = false; _hatch = -1.0; _hint = 70.0; act = "stay"; t = randf_range(4, 9); vel = Vector3.ZERO; sp = 0.0; vy = 0.0; air = false; pet = 0.0; pal = null; grow = 1.0; _down = false; _bank = 0.0; _pitch = 0.0
 	if met and G.days: _nestless(); var q := G.days.home * Vector3(-4.6, 0, 8.4); position = G.world.at(q.x, q.z); yaw = G.yaw_of(G.days.home.basis * Vector3(1.0, 0, 0.7))
 	else: position = spot()
 	body.visible = met; _was = position; reset_physics_interpolation()
@@ -212,13 +212,14 @@ func _live(dt: float) -> void:
 		yaw = G.damp_ang(yaw, G.yaw_of(d), 4.0, dt); sp = 0.0; vel = Vector3.ZERO
 		if randf() < dt * 2.0: G.fx.hearts(position + Vector3.UP * 2.0, 1)
 	elif air: # on its way to you
-		_air_t += dt; var to := G.world.push_out(p.position - d.normalized() * 4.0, 0.9); var e := G.flat(to - position); var l := e.length(); var high := _height()
-		if p.mode == "ride" and p.mount is Dragon: pass
+		_air_t += dt; var to := G.world.push_out(p.position - d.normalized() * 4.0 if not _ring else G.world.at(World.ARENA.x - 21.0, World.ARENA.y + 5.0), 0.9); var e := G.flat(to - position); var l := e.length(); var high := _height()
 		if l > 1.2: yaw += clampf(wrapf(G.yaw_of(e) - yaw, -PI, PI) * 3.0, -2.6, 2.6) * dt
-		sp = G.damp(sp, clampf(l * 1.1, 0.4, 13.0), 2.0, dt); var land := l < 2.2 and p.vel.length() < 6.0; vy = G.damp(vy, -3.0 if land else clampf((3.6 + minf(l * 0.05, 3.0) - high) * 1.5, -3.0, 4.0), 2.5, dt); if _air_t < 0.6: vy = maxf(vy, 3.0)
+		sp = G.damp(sp, clampf(l * 1.1, 0.4, 13.0), 2.0, dt); var land := l < 2.2 and (p.vel.length() < 6.0 or _ring); vy = G.damp(vy, -3.0 if land else clampf((3.6 + minf(l * 0.05, 3.0) - high) * 1.5, -3.0, 4.0), 2.5, dt); if _air_t < 0.6: vy = maxf(vy, 3.0)
 		if not G.visit.act in ["", "here"] and high < 6.0 and not land: vy = maxf(vy, 1.0)
-		_soar(dt, land); if not air: act = "stay"; t = randf_range(5, 10)
+		_soar(dt, land); if not air: act = "stay"; t = randf_range(5, 10); _ring = false
 	else:
+		if G.fight.state != "off" and absf(position.x - World.ARENA.x) < 17.0 and absf(position.z - World.ARENA.y) < 15.0: # not in the middle of somebody's snowball fight. The edge has the better view
+			_ring = true; air = true; _air_t = 0.0; vy = 4.0; G.sfx.play("flap", position, -2.0, 0.9); return
 		var wait := p.in_fight or p.mode in ["sled", "sleigh"]; if far > 60.0 and not wait and not G.seen(position + Vector3.UP, 60.0): var a := p.cam_yaw + randf_range(-0.6, 0.6); var q := World.within(p.position.x + sin(a) * 26.0, p.position.z + cos(a) * 26.0); if not G.seen(G.world.at(q.x, q.y, 4.0), 60.0): position = G.world.at(q.x, q.y, 4.0); air = true; _air_t = 1.0
 		if far > 13.0 and not wait: air = true; _air_t = 0.0; vy = 4.0; G.sfx.play("flap", position, -2.0, 0.9); G.fx.burst(position + Vector3.UP * 0.2, Vector3.UP, 1.4)
 		elif act == "stroll":
@@ -232,7 +233,9 @@ func _live(dt: float) -> void:
 			elif G.far(position) < 14.0: G.sfx.play("chirr", position, -10.0, randf_range(0.95, 1.2)); _open = 0.7
 		if act != "stroll": sp = G.damp(sp, 0.0, 4.0, dt); if far < 9.0 and far > 1.2: yaw = G.damp_ang(yaw, G.yaw_of(d), 0.7, dt)
 		_tread(dt)
-	for k in G.kids: var e := G.flat(k.position - position); if not air and k.mode in ["free", "roll"] and e.length() < 0.85 and absf(k.position.y - position.y) < 1.0 and vel.length() > 0.4: k.position += (e.normalized() if e.length() > 0.02 else Vector3.RIGHT) * minf(0.85 - e.length(), 2.6 * dt)
+	for k in G.kids: # it is big, so it is the one who makes room
+		var e := G.flat(position - k.position); if not air and k.mode in ["free", "roll"] and e.length() < 1.0 and pet <= 0.0 and absf(k.position.y - position.y) < 1.0:
+			var q := G.world.push_out(position + (e.normalized() if e.length() > 0.02 else Vector3.RIGHT) * minf(1.0 - e.length(), 2.6 * dt), 0.55); position = G.world.at(q.x, q.z); sp = 0.0
 
 # ---------------------------------------------------------------- how it moves
 func _animate(dt: float) -> void:

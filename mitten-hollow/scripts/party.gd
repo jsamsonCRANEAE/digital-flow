@@ -134,6 +134,7 @@ func leave(p: Player) -> void:
 	pages.gone(p, his)
 	for i in G.players.size(): G.players[i].sit_down(i)
 	if G.players.size() == 1: # the last one has everything in reach again
+		Desk.clear()      # with one view there are no pages in a corner of it
 		var o := G.players[0]; var d := o.dev; o.dev = Player.ANY; _held = {}; G.main.using_pad = d >= 0; if d >= 0: G.pad.touched(d); G.pad.refresh()
 		if d == Player.LOST: G.pad.lost = true; if G.main.state == "play": G.main.pause()
 		if d == Player.LOST and G.ui._menu_name == "pause": G.ui.show_pause("All the controllers are off. Switch one on,\nor carry on with the keyboard and mouse.")

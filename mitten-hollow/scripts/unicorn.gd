@@ -15,7 +15,7 @@ var met := false; var title := ""; var offered := false; var rides := 0
 var act := "stay"; var t := 4.0; var goal := Vector3.ZERO; var vel := Vector3.ZERO; var sp := 0.0; var yaw := 0.0; var vy := 0.0; var air := false; var pet := 0.0; var happy := 0.0
 var body: Node3D; var neck: Node3D; var head: Node3D; var tail: Node3D; var eyes: Node3D; var legs: Array[Node3D] = []; var ears: Array[Node3D] = []
 var W := {}; var _pose := Moves.Pose.new(Moves.UNI); var _shot: Moves.Clip; var _shot_t := 0.0; var _t := 0.0; var _ph := 0.0; var _stuck := 0.0; var _side := 1.0; var _was := Vector3.ZERO; var _was_yaw := 0.0; var _sway := 0.0; var _swayv := 0.0
-var _slope := 0.0; var _look := Vector2.ZERO; var _wink := 3.0; var _leap_u := 0.0; var _beat := [false, false, false, false]; var _bow: Node3D; var _hello := 0.0; var _said := 0.0; var _far := 0.0; var _rug: MeshInstance3D; var _off := 0.0
+var _slope := 0.0; var _look := Vector2.ZERO; var _wink := 3.0; var _leap_u := 0.0; var _beat := [false, false, false, false]; var _bow: Node3D; var _hello := 0.0; var _said := 0.0; var _far := 0.0; var _best := INF; var _idle := 0.0; var _rug: MeshInstance3D; var _off := 0.0
 
 func _ready() -> void:
 	var m := G.lined(1.0); var v := 0.03; var shade := coat.darkened(0.05)
@@ -165,10 +165,12 @@ func _live(dt: float) -> void:
 		if randf() < dt * 2.4: G.fx.hearts(position + Vector3.UP * 1.2, 1)
 	else:
 		_far = _far + dt if far > 48.0 else 0.0
+		if act != "come" or far < _best - 1.0: _best = far; _idle = 0.0
+		else: _idle += dt; if _idle > 5.0: _far = 1.1      # no headway for five seconds, behind some fence: the same way out as from far away
 		if _far > 1.0 and here:
-			if not G.seen(position + Vector3.UP, 60.0) and not G.seen(post + Vector3.UP, 60.0): position = post; _far = 0.0
+			if not G.seen(position + Vector3.UP, 60.0) and not G.seen(post + Vector3.UP, 60.0): position = post; _far = 0.0; _best = INF; _idle = 0.0
 		elif _far > 1.0 and not p.in_fight: # over the hills and far away: it comes round the next corner
-			var a := p.cam_yaw + randf_range(-0.7, 0.7); var q := G.world.push_out(G.world.at(p.position.x + sin(a) * 22.0, p.position.z + cos(a) * 22.0), 0.5); var i := World.within(q.x, q.z); q = G.world.at(i.x, i.y); if not G.seen(q, 60.0): position = q; act = "come"; sp = 6.0
+			var a := p.cam_yaw + randf_range(-0.7, 0.7); var q := G.world.push_out(G.world.at(p.position.x + sin(a) * 22.0, p.position.z + cos(a) * 22.0), 0.5); var i := World.within(q.x, q.z); q = G.world.at(i.x, i.y); if not G.seen(q, 60.0) and (far > 48.0 or not G.seen(position + Vector3.UP, 60.0)): position = q; act = "come"; sp = 6.0; _best = INF; _idle = 0.0
 		var wait := not here and (p.in_fight or p.mode == "sled" and far < 60.0)
 		if act != "come" and far > 9.5 and not wait: act = "come"
 		if act == "come":

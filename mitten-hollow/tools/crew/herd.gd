@@ -1,6 +1,6 @@
 extends RefCounted
 ## Six unicorns in the woods: who is about, how to come close, how they run, who rides which, and what the friends say.
-## groups: herd_days,herd_save,herd_spots herd_shy,herd_flee herd_ride herd_night,herd_say herd_wall
+## groups: herd_days,herd_save,herd_spots herd_shy,herd_flee herd_ride herd_night,herd_say herd_wall herd_trips
 var T: Node
 
 func start(about := ["fern"], found := []) -> void: T.fresh(); T._hands(); G.days.n = 5; G.herd.restore({"found": found, "about": about, "day": 5}); T.play(); G.main.using_pad = false
@@ -72,6 +72,19 @@ func t_herd_wall() -> void: # from twelve sides of the hollow, the way back to y
 		while G.flat(G.uni.position - p.position).length() > 5.5 and t < 16.0: await T.sim(0.2); t += 0.2
 		if t >= 16.0: late.append([Vector2(q.x, q.z).snappedf(0.1), Vector2(G.uni.position.x, G.uni.position.z).snappedf(0.1)])
 	T.ok(late.is_empty(), "it finds its way to you from twelve sides (stuck: %s)" % str(late)); G.uni.restore({}); end()
+## Thirty trips to you from anywhere: over the green, through the gate of the Lane, round cabins and fences.
+func t_herd_trips() -> void:
+	T.fresh(); T._hands(); T.play(); var u := G.uni; u.restore({"met": true, "title": "Comet", "offered": true, "rides": 5}); var p := G.player; var r := RandomNumberGenerator.new(); r.seed = int(OS.get_environment("TRIPS")) if OS.has_environment("TRIPS") else 1; var late := []; var secs := 0.0
+	var spot := func() -> Vector3:
+		for i in 200:
+			var a := r.randf() * TAU; var d := sqrt(r.randf()) * 52.0; var q := G.world.at(World.HOME.x + cos(a) * d, World.HOME.y + sin(a) * d); if r.randf() < 0.25: q = G.world.at(r.randf_range(21, 51), r.randf_range(29, 43))
+			if G.world.push_out(q, 0.6).distance_to(q) < 0.02: return q
+		return G.world.at(0, 28)
+	for i in 30:
+		var a: Vector3 = spot.call(); var b: Vector3 = spot.call(); while a.distance_to(b) > 44.0 or a.distance_to(b) < 14.0: b = spot.call()
+		p.position = b; p.vel = Vector3.ZERO; p.mode = "free"; u.position = a; u.vel = Vector3.ZERO; u.sp = 0.0; u.act = "come"; u._stuck = 0.0; u.pal = p; var t := 0.0; while G.flat(u.position - p.position).length() > 5.5 and t < 18.0: await T.sim(0.25); t += 0.25
+		secs += t; if t >= 18.0: late.append([Vector2(a.x, a.z).snappedf(0.1), Vector2(b.x, b.z).snappedf(0.1), Vector2(u.position.x, u.position.z).snappedf(0.1)])
+	T.ok(late.size() <= 2, "it comes to you from anywhere: %d of 30 trips took longer than 18 s, the others %.1f s %s" % [late.size(), secs / 30.0, late]); u.restore({}); end()
 func t_herd_night() -> void:
 	start(["midnight", "frost"]); T.ok(of("midnight") == null and of("frost") != null, "by day the dark one is nowhere"); G.world.set_time(0.62); await T.sim(2.5); var n := G.world.night; T.ok(n > 0.75 and of("midnight") != null, "after dark it stands there (night %.2f)" % n); T.at(0, 0, 0.0); G.world.set_time(0.19); await T.sim(2.5); T.ok(of("midnight") == null, "and is gone by daylight, unseen"); G.world.set_time(0.62); await T.sim(2.5); var w := of("midnight"); T.at(w.position.x + 1.0, w.position.z, 0.0); await T.sim(0.3); w.befriend(); G.world.set_time(0.19); await T.sim(2.5); T.ok(of("midnight") == w, "once it is your friend it stays by day, too"); end()
 func t_herd_say() -> void:

@@ -263,12 +263,17 @@ func wrong() -> Array:
 		if not p in G.kids: o.append("a player who is no child")
 		if not p.position.is_finite() or not p.cam.position.is_finite() or p.position.length() > 140.0: o.append("lost in space %s" % p.position)
 		elif p.position.y < G.world.ground(p.position.x, p.position.z) - 0.6: o.append("under the snow (%s, %.1f)" % [p.mode, p.position.y - G.world.ground(p.position.x, p.position.z)])
-		if not p.mode in ["free", "sit", "roll", "sled", "ride", "angel"]: o.append("mode " + p.mode)
+		if not p.mode in ["free", "sit", "roll", "sled", "ride", "pillion", "angel"]: o.append("mode " + p.mode)
 		if (p.mode == "sled") != m.sleds.any(func(q: Sled) -> bool: return q.rider == p): o.append("sled and rider disagree (%s)" % p.mode)
-		if (p.mode == "ride") != (G.uni.rider == p): o.append("unicorn and rider disagree (%s)" % p.mode)
+		var beasts: Array = [G.uni, G.dragon] + G.herd.out; var up := beasts.filter(func(q: Node3D) -> bool: return q.rider == p); if (p.mode == "ride") != (up.size() == 1) or up.size() == 1 and p.mount != up[0]: o.append("rider and mount disagree (%s, %d)" % [p.mode, up.size()])
+		if (p.mode == "pillion") != (G.dragon.second == p): o.append("the back seat disagrees (%s)" % p.mode)
 		if (p.mode == "roll") == p.roll.is_empty(): o.append("rolling nothing (%s)" % p.mode)
 		if p.in_fight and (G.fight.state == "off" or not (p in G.fight.warm_team or p in G.fight.cool_team)): o.append("fighting nobody")
 		if n > 1: for a: String in ["throw", "up", "interact"]: for e in InputMap.action_get_events("%s@%d" % [a, i]): if (e is InputEventJoypadButton or e is InputEventJoypadMotion) and e.device != p.dev: o.append("somebody else's buttons")
+	if G.dragon.second and (G.dragon.rider == null or G.dragon.rider == G.dragon.second): o.append("nobody has the reins")
+	if G.dragon.rider == null and G.dragon.act == "ride": o.append("a dragon that thinks somebody is on it")
+	for q: Player in Desk.open_: if not is_instance_valid(q) or not q in P: o.append("a page for somebody who has gone")
+	if not Desk.open_.is_empty() and n < 2: o.append("a desk, but only one of you")
 	if G.kids.size() != n + 5: o.append("%d children for %d players" % [G.kids.size(), n])
 	if m.sleds.size() != maxi(1, n): o.append("%d sleds for %d" % [m.sleds.size(), n])
 	for q in m.sleds: if q.rider and (not is_instance_valid(q.rider) or not q.rider in P): o.append("a stranger on the sled")
@@ -279,7 +284,7 @@ func wrong() -> Array:
 	if T.get_tree().root.disable_3d != x.on: o.append("two pictures or none")
 	for k in G.fight.warm_team + G.fight.cool_team: if G.fight.state != "off" and not is_instance_valid(k): o.append("a ghost in the team")
 	if G.fight.state != "off": for q in P: if q in G.fight.warm_team and q in G.fight.cool_team: o.append("on both sides")
-	for q: Variant in [G.friends.talker, G.cat.pal, G.dog.pal, G.uni.pal, G.uni.rider, Shelf.who]: if typeof(q) == TYPE_OBJECT and (not is_instance_valid(q) or not q in P): o.append("somebody remembers a player who has gone")
+	for q: Variant in [G.friends.talker, G.cat.pal, G.dog.pal, G.uni.pal, G.uni.rider, Shelf.who, G.dragon.pal, G.dragon.rider, G.dragon.second] + G.herd.out.map(func(q: Wild) -> Variant: return q.pal) + G.herd.out.map(func(q: Wild) -> Variant: return q.friend): if typeof(q) == TYPE_OBJECT and (not is_instance_valid(q) or not q in P): o.append("somebody remembers a player who has gone")
 	for c in m.npcs: for q: Variant in [c.foe, c.prey]: if typeof(q) == TYPE_OBJECT and not is_instance_valid(q): o.append("%s is after a ghost" % c.kname)
 	if not s in ["title", "play", "pause", "sleep"]: o.append("state " + s)
 	if s == "play" and G.ui._menu_name != "": o.append("playing behind the page '%s'" % G.ui._menu_name)
@@ -385,7 +390,7 @@ func _pick() -> Array:
 	if x < 0.875 and G.fight.state != "off": return ["leave the fight", G.fight.leave, "leave fight"]
 	if not playing: return ["resume", func() -> void: if G.main.state == "pause": G.main.resume(), "resume"]
 	# put somebody where there is something to do
-	var w: String = ["door", "bell", "shop", "seat", "sled", "uni", "cat", "friend", "hut", "pond", "field", "field", "roll", "kitty", "each other"][r.randi() % 15]
+	var w: String = ["door", "bell", "shop", "seat", "sled", "uni", "cat", "friend", "hut", "pond", "field", "field", "roll", "kitty", "each other", "dragon", "dragon", "woods", "herd"][r.randi() % 19]
 	return ["%s to the %s" % [p.kname, w], _put.bind(p, w), w]
 func _tapped(d: int, b: int) -> void:
 	T.dev = d; T._jb(b, true); await T.frames(2)
@@ -405,6 +410,18 @@ func _put(p: Player, w: String) -> void:
 		"seat": q = G.world.seats[r.randi() % G.world.seats.size()] * 1.08
 		"sled": q = G.main.sleds[r.randi() % G.main.sleds.size()].position + Vector3(0.7, 0, 0)
 		"uni": G.uni.met = r.randf() < 0.8 or G.uni.met; q = G.uni.position + Vector3(0.9, 0, 0)
+		"dragon": # climb on, and more often than not away with it
+			if not G.dragon.met: G.dragon.restore({"met": true, "title": "Rowan", "offered": true, "rides": 5})
+			if G.dragon.rider and G.dragon.second or G.dragon._hatch >= 0.0: return
+			var d := G.dragon; if d.rider and d.air: return
+			G.turn(p, d.mount.bind(p)); if r.randf() < 0.7 and not d.air: d._take_off()
+			return
+		"woods": # somebody shy
+			var W := G.herd.out.filter(func(x: Wild) -> bool: return not x.met); if W.is_empty(): G.herd.day = 0; G.herd.morning(); return
+			q = W[0].position + Vector3(0.9, 0, 0); if r.randf() < 0.5: G.turn(p, W[0].befriend)
+		"herd":
+			var W := G.herd.out.filter(func(x: Wild) -> bool: return x.met and x.rider == null); if W.is_empty(): return
+			G.turn(p, (W[r.randi() % W.size()] as Wild).mount.bind(p)); return
 		"cat": G.cat.met = true; G.cat.trust = 2; q = G.cat.position + Vector3(0.7, 0, 0)
 		"friend": q = G.main.npcs[r.randi() % 5].position + Vector3(1.0, 0, 0)
 		"hut": q = Vector3(World.COCOA.x, 0, World.COCOA.y) + Basis(Vector3.UP, 0.93) * Vector3(0, 0, 1.7)

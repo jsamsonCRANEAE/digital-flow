@@ -1,6 +1,6 @@
 extends RefCounted
 ## Everybody has their own menu, in their own part of the screen, and the others play on.
-## groups: desk_own desk_walk,desk_shop desk_all desk_fit desk_leave
+## groups: desk_last desk_own desk_walk,desk_shop desk_all desk_fit desk_leave
 var T: Node
 
 func start(n: int) -> void: T.fresh(); T._hands(); G.cfg.rivals = false; G.cfg.stacked = false; await T.crew(n); T.spread(0, 30); await T.sim(0.3)
@@ -49,6 +49,9 @@ func t_desk_all() -> void: # what is about everybody still asks everybody
 func t_desk_leave() -> void: # whoever is reading switches off, or goes in, or somebody else comes
 	await start(4); await T.by(5, JOY_BUTTON_START); await T.frames(2); T.dev = 5; Input.joy_connection_changed.emit(5, false); await T.sim(0.3); T.ok(at(2) != null, "a controller goes quiet: the page stays for a moment"); await T.sim(4.5); T.ok(G.players.size() == 3 and Desk.open_.is_empty(), "then both go in"); await T.by(7, JOY_BUTTON_START); await T.frames(2); T.ok(at(2) != null, "the last one moves up a place, with a menu of their own"); await pick(7, 2, "Go in"); await T.frames(3); T.ok(G.players.size() == 2 and Desk.open_.is_empty() and G.main.state == "play", "going in by yourself (%d left)" % G.players.size())
 	await T.by(3, JOY_BUTTON_START); await T.frames(2); await T.by(9, JOY_BUTTON_A); await T.sim(0.3); T.ok(G.players.size() == 3 and at(1) != null and at(1).page == "pause", "somebody joins while you read: your page stays open"); await T.frames(3); var r := Rect2(at(1).position, at(1).size); var q: Pane = G.split.panes[1]; T.ok(r.is_equal_approx(Rect2(q.position, q.size)), "and moves with your view (%s)" % r); await pick(3, 1, "Go in"); await T.frames(3); T.ok(G.players.size() == 2, "goodbye"); await end()
+
+func t_desk_last() -> void: # everybody else goes home while you are reading
+	await start(2); var p := G.players[0]; T.key(KEY_ESCAPE, true); T.key(KEY_ESCAPE, false); await T.frames(3); T.ok(at(0) != null, "a page of your own"); G.party.leave(G.players[1]); await T.frames(3); T.ok(Desk.open_.is_empty() and not G.split.on, "one view again, and no page that nobody can see"); await T.sim(0.5); var z := p.position; T.key(KEY_W, true); await T.sim(0.6); T.key(KEY_W, false); T.ok(G.flat(p.position - z).length() > 0.5, "and your hands are yours (%.1f m)" % G.flat(p.position - z).length()); await end()
 
 ## Every page of your own has to fit into a quarter of a television, and be as large as it can.
 func t_desk_fit() -> void:
