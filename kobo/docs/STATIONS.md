@@ -19,13 +19,13 @@ Need a change in a shared file? Write it in your notes under "What the old bench
 
 ## Build and test
 
-    P=/tmp/claude-0/s/702097332128/scratchpad/v50/bin/python; B=/tmp/claude-0/s/702097332128/scratchpad/team/build-<id>
+    P=python; B=build            # Python with bpy, numpy and openpyxl; B is any empty folder
     $P blender/export.py station $B <id>            # models and pictures; only when the CAD changed
     $P sim/build_web.py $B <id>                     # guide check, core, models into web/st_<id>.data.js
     g++ -std=c++17 -O2 -Isim/include sim/tests/test_<id>.cpp -o /tmp/<id> && /tmp/<id>
     (cd web && setsid nohup python3 -m http.server <port> >/dev/null 2>&1 &)      # then open index.html?st=<id>
 
-`ON` in `web/st_<id>.js` is false while the station is hidden; `?st=<id>` shows it all the same. Set it to true only when the bench is finished. In `scratchpad/team/bin`: `browser <seconds> <command>` (use it for every browser job), `shot.js`, `padlib.js` (a simulated controller), `padparts.js` and `stubs.js` as examples.
+`ON` in `web/st_<id>.js` is false while the station is hidden; `?st=<id>` shows it all the same. Set it to true only when the bench is finished. The play scripts are in `docs/stations/spec/play`.
 
 ## The bench object
 
