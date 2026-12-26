@@ -28,7 +28,7 @@ static var acting := false                 # are we in the middle of one player'
 static var dog: Dog
 static var cat: Cat; static var santa: Santa; static var visit: Visit
 static var goods: Goods
-static var uni: Unicorn
+static var uni: Unicorn; static var dragon: Dragon
 static var kids: Array[Kid] = []
 static var cam: Camera3D
 static var noise_tex: Texture2D

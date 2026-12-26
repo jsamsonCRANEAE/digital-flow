@@ -4,7 +4,7 @@ extends RefCounted
 
 static var _who: Player
 static var who: Player:          # whoever walked up to the counter; clothes and sweets are for them, the rest is for everybody
-	get: return Desk.now.who if Desk.now else _who
+	get: return Desk.now.who if Desk.now else (_who if is_instance_valid(_who) or G.players.is_empty() else G.players[0])
 	set(v): _who = v
 const HUES := {"r": "d9534a", "o": "f0903a", "y": "ffd257", "g": "5d9a5a", "t": "4fa08b", "b": "5f86d1", "p": "8a5aa8", "k": "ff9ec2", "w": "ffffff", "n": "8a5a3a", "N": "c98a5a", "d": "3b3350", "s": "9aa3b5", "c": "f5dfb4", "i": "bfe6f7"}
 ## Little pictures, a letter for each square; X is the colour of the thing itself, Z a darker one.

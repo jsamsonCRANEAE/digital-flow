@@ -172,7 +172,7 @@ func _read(p: String) -> Dictionary:
 
 # ---------------------------------------------------------------- what a save may hold
 const YES := ["yes"]; const COUNT := ["int", 0, 1000000000]; const MUCH := ["num", 0.0, 1e9]; const LINE := ["text", 4000]; const LINES := ["list", LINE]
-const LOG := ["open", {"did": ["map", COUNT], "by": ["map", MUCH], "near": ["map", MUCH], "walked": MUCH, "sled": MUCH, "snowmen": MUCH, "pets": MUCH, "skated": MUCH, "rode": MUCH, "spent": MUCH, "strokes": MUCH, "gallop": MUCH,
+const LOG := ["open", {"did": ["map", COUNT], "by": ["map", MUCH], "near": ["map", MUCH], "walked": MUCH, "sled": MUCH, "snowmen": MUCH, "pets": MUCH, "skated": MUCH, "rode": MUCH, "flown": MUCH, "height": MUCH, "watched": ["map", MUCH], "spent": MUCH, "strokes": MUCH, "gallop": MUCH,
 	"waves": COUNT, "fight": ["list", COUNT], "heard": LINES, "gift": LINE, "trinket": LINE, "bought": LINE, "posy": LINE, "santa": LINE, "present": LINE, "sleigh": COUNT, "flew": LINES, "visit": YES, "lane": YES, "wish": YES, "us": YES, "mixed": YES}]
 const PAGE := ["open", {"n": COUNT, "sky": LINE, "did": LINES, "of": COUNT, "good": YES, "lines": LINES, "log": LOG}]
 const DAY := {
@@ -181,6 +181,7 @@ const DAY := {
 	"friends": ["form", {"st": ["map", ["open", {"i": COUNT, "s": ["one", ["rest", "open", "want", "end"]], "day": COUNT, "v": COUNT}]], "choice": ["one", ["", "told", "kept"]], "due": YES, "recall": ["map", LINE], "last": ["map", LINES], "aired": ["map", YES], "others": ["map", ["map", LINE]], "src": ["map", LINE], "tired": ["map", ["list", COUNT]], "olds": ["map", COUNT], "man": ["list", ["num", -1e6, 1e6]], "eve": ["one", ["", "open", "want", "done"]], "blue": ["list", COUNT], "v": COUNT}],
 	"goods": ["form", {"cones": ["int", 0, 9999999], "own": ["map", YES], "use": ["map", ["use"]], "paid": ["map", COUNT], "been": YES, "posies": ["int", 0, 9999], "given": ["map", YES], "salted": YES, "kits": ["row", ["map", LINE]]}],
 	"cat": ["form", {"trust": ["int", 0, 2], "title": ["text", 14], "met": YES, "blinked": YES}], "uni": ["form", {"met": YES, "title": ["text", 14], "offered": YES, "rides": COUNT}], "santa": ["form", {"finds": COUNT, "sights": COUNT}],
+	"dragon": ["form", {"met": YES, "title": ["text", 14], "offered": YES, "rides": COUNT}],
 	"visit": ["form", {"came": COUNT, "rides": COUNT, "asked": YES, "read": YES, "was": COUNT, "owe": ["map", YES], "hearth": YES, "crumbs": COUNT}],
 }
 ## How many there are to choose from; and how far a slider goes. Any other setting only has to be of the kind it always was.

@@ -355,7 +355,9 @@ func _open(n: String, anchor: int, off: Vector2, w := 0) -> VBoxContainer:
 		menu.remove_child(v); var p := panel(Color("fdf1dd"), 30, 28); p.mouse_filter = Control.MOUSE_FILTER_STOP; p.add_child(v); menu.add_child(p); p.set_anchors_preset(anchor); p.grow_horizontal = Control.GROW_DIRECTION_BOTH; p.grow_vertical = Control.GROW_DIRECTION_BOTH; p.offset_left = off.x; p.offset_right = off.x; p.offset_top = off.y; p.offset_bottom = off.y
 	else: v.set_anchors_preset(anchor); v.grow_vertical = Control.GROW_DIRECTION_BOTH; v.offset_left = off.x; v.offset_top = off.y; v.offset_bottom = off.y
 	return v
-func _focus(c: Control) -> void: if c and (pad_mode() or Desk.now): c.grab_focus.call_deferred()
+func _focus(c: Control) -> void:
+	if c and Desk.now: Desk.now.pick(c)
+	elif c and pad_mode(): c.grab_focus.call_deferred()
 
 func focus_first() -> void:
 	for b in menu.find_children("*", "BaseButton", true, false): if (b as Control).is_visible_in_tree(): (b as Control).grab_focus(); return
@@ -606,6 +608,8 @@ func show_friends(back: Callable) -> void:
 	if G.cat.met: # and somebody else who lives here
 		var c: VBoxContainer = animal.call(Friends._cap(G.cat.called()), G.cat.note(), Cat.FUR)
 		if G.cat.trust > 1: c.add_child(button("Name the cat" if G.cat.title == "" else "Another name for %s" % G.cat.title, func() -> void: show_names(func() -> void: show_friends(back)), false, 18))
+	if G.dragon.met:
+		var c: VBoxContainer = animal.call(Friends._cap(G.dragon.called()), G.dragon.note(), Dragon.RED); c.add_child(button("Name the dragon" if G.dragon.title == "" else "Another name for %s" % G.dragon.title, func() -> void: G.dragon.name_page(func() -> void: show_friends(back)), false, 18))
 	if G.uni.met:
 		var c: VBoxContainer = animal.call(Friends._cap(G.uni.called()), G.uni.note(), Color("9a6fd0"))
 		c.add_child(button("Name the unicorn" if G.uni.title == "" else "Another name for %s" % G.uni.title, func() -> void: show_names(func() -> void: show_friends(back), true), false, 18))

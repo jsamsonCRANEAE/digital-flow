@@ -7,6 +7,8 @@ static var now: Desk             # whose page is being built or pressed at this 
 static var open_ := {}           # player -> desk
 var who: Player; var menu: Control; var page := ""; var back := Callable()
 var _port: SubViewport; var _shot: TextureRect; var _dim: ColorRect; var _way := Vector2i.ZERO; var _again := 0.0; var _k := 1.0
+var mine: Control                # the button you are on. The engine knows only one such button in a whole window, so each desk remembers its own and draws the frame itself
+var _edge: Control
 
 static func of(p: Player) -> Desk: return open_.get(p) if p else null
 static func can(p: Player) -> bool: return p != null and p in G.players and G.party.together() and G.main.state == "play" and G.split.on
@@ -24,6 +26,7 @@ func _setup(p: Player) -> void:
 	_dim = ColorRect.new(); _dim.color = Color(UI.INK, 0.42); _dim.set_anchors_preset(Control.PRESET_FULL_RECT); _dim.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_dim)
 	_port = SubViewport.new(); _port.transparent_bg = true; _port.disable_3d = true; _port.handle_input_locally = true; _port.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST; _port.size_2d_override_stretch = true; _port.render_target_update_mode = SubViewport.UPDATE_ALWAYS; add_child(_port)
 	menu = Control.new(); menu.set_anchors_preset(Control.PRESET_FULL_RECT); menu.mouse_filter = Control.MOUSE_FILTER_IGNORE; _port.add_child(menu)
+	_edge = Control.new(); _edge.mouse_filter = Control.MOUSE_FILTER_IGNORE; _edge.set_anchors_preset(Control.PRESET_FULL_RECT); _port.add_child(_edge); _edge.draw.connect(func() -> void: if held(): _edge.draw_style_box(Edge.frame(), mine.get_global_rect()))
 	_shot = TextureRect.new(); _shot.texture = _port.get_texture(); _shot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _shot.stretch_mode = TextureRect.STRETCH_SCALE; _shot.set_anchors_preset(Control.PRESET_FULL_RECT); _shot.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_shot)
 	if p.dev == Player.KEYS and not G.main.bot: Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 ## Do something as this player, at this desk.
@@ -39,7 +42,7 @@ func go_back() -> void:
 # ---------------------------------------------------------------- where it lies
 func _process(dt: float) -> void:
 	if not is_instance_valid(who) or who.seat >= G.split.panes.size(): return
-	visible = G.main.state == "play"; if visible: _place()
+	visible = G.main.state == "play"; if visible: _place(); _edge.queue_redraw()
 	if _way != Vector2i.ZERO: _again -= dt; if _again <= 0.0: _again = 0.13; _step()
 ## As large as it can be, and never larger than it was meant.
 func _place() -> void:
@@ -67,8 +70,13 @@ func _hear(e: InputEvent) -> void:
 		if e.button_index == yes: e = e.duplicate(); e.button_index = JOY_BUTTON_B if G.pad.brand == Pad.NINTENDO else JOY_BUTTON_A      # the one the menus listen to
 	if e.is_action_pressed("menu") and not e.is_echo(): run(shut if page == "pause" or e is InputEventJoypadButton else go_back); return
 	if e is InputEventMouse: e = e.xformed_by(Transform2D(0.0, Vector2.ONE / _k, 0.0, Vector2.ZERO) * get_global_transform_with_canvas().affine_inverse())
-	elif e.is_pressed() and _port.gui_get_focus_owner() == null: run(G.ui.focus_first)
-	run(_port.push_input.bind(e, true))
+	run(_push.bind(e))
+func held() -> bool: return is_instance_valid(mine) and mine.is_inside_tree() and mine.is_visible_in_tree() and menu.get_children().any(func(c: Node) -> bool: return not c.is_queued_for_deletion() and c.is_ancestor_of(mine))
+func _push(e: InputEvent) -> void:
+	if not e is InputEventMouse:
+		if not held(): G.ui.focus_first()
+		elif _port.gui_get_focus_owner() != mine: mine.grab_focus()
+	var was := mine; _port.push_input(e, true); var f := _port.gui_get_focus_owner(); if f and mine == was: mine = f      # unless that button has opened a new page
 ## The stick is a D-pad with a slope: one push, one step, and on and on if you hold it. The menus' own way listens to everybody's stick at once.
 func _stick(e: InputEventJoypadMotion) -> void:
 	if e.axis > JOY_AXIS_LEFT_Y: return
@@ -76,8 +84,11 @@ func _stick(e: InputEventJoypadMotion) -> void:
 	_way = Vector2i.ZERO; _way[i] = to; if to != 0: _again = 0.42; _step()
 func _step() -> void:
 	var b: int = [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT][int(_way.x > 0)] if _way.x != 0 else [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN][int(_way.y > 0)]
-	for down: bool in [true, false]: var e := InputEventJoypadButton.new(); e.device = maxi(who.dev, 0); e.button_index = b as JoyButton; e.pressed = down; run(_port.push_input.bind(e, true))
-func focus() -> Control: return _port.gui_get_focus_owner()
+	for down: bool in [true, false]: var e := InputEventJoypadButton.new(); e.device = maxi(who.dev, 0); e.button_index = b as JoyButton; e.pressed = down; run(_push.bind(e))
+func focus() -> Control: return mine if held() else null
+## This one, please: as soon as the page is laid out.
+func pick(c: Control) -> void: mine = c; _touch.call_deferred(c)
+func _touch(c: Variant) -> void: if is_instance_valid(c) and c == mine and held(): run(mine.grab_focus)
 
 # ---------------------------------------------------------------- your own pause, and your own clothes
 static func pause(note := "") -> void:

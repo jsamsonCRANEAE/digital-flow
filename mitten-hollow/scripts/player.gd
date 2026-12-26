@@ -77,6 +77,7 @@ func control(dt: float) -> void:
 		return
 	if mode == "sled": return
 	if mode == "sleigh": G.visit.hands(self); return
+	if mode == "pillion": return
 	if hit("jump"): _hop = MEMORY
 	if _hop > 0.0 and grounded and can_act(): _hop = 0.0; hop()
 	if mode == "roll":
@@ -197,7 +198,7 @@ func clear_view(y: float, pitch: float) -> bool:
 func _camera(dt: float) -> void:
 	var seated := mode == "sit"
 	if _swing > 0.0: _swing -= dt; cam_yaw = G.damp_ang(cam_yaw, _swing_to, _swing_k, dt); cam_pitch = G.damp(cam_pitch, clampf(cam_pitch, -0.30, -0.06) if is_nan(_swing_p) else _swing_p, _swing_k, dt)
-	var want: float = {"sled": 5.2, "ride": 5.0, "sleigh": 6.4 if G.visit.act != "up" else 7.2}.get(mode, 4.1)
+	var want: float = {"sled": 5.2, "ride": 5.0, "pillion": 7.0, "sleigh": 6.4 if G.visit.act != "up" else 7.2}.get(mode, 4.1)
 	if charge >= 0.0: want = 2.9
 	elif mode == "roll": want = 4.7
 	elif seated: want = 5.0 if lap == 0 else 2.9
@@ -208,6 +209,7 @@ func _camera(dt: float) -> void:
 	if want == 2.9 and mode == "free" and charge < 0.0: eye_h = 0.72      # down where the cat is
 	if mode == "angel": eye_h = 0.5; want = 3.6
 	if mode == "ride": eye_h = 1.12
+	if mode in ["ride", "pillion"] and mount is Dragon: eye_h = 1.35; want = 6.2 if not mount.air else 7.4 + clampf(vel.length() * 0.08, 0.0, 1.0)
 	if mode == "sleigh": eye_h = 1.55 if G.visit.act != "up" else 1.9
 	_side = G.damp(_side, 0.62 if charge >= 0.0 else ((0.0 if G.visit.act != "up" else 1.7 * signf(G.visit.aboard.get(self, {"at": Vector3.RIGHT}).at.x)) if mode == "sleigh" else 0.0 if seated or mode in ["sled", "angel"] else (0.38 if mode != "ride" else 0.85)), 7.0, dt)
 	if seated and idle > 5.0 and lap == 0: cam_yaw += dt * 0.05; cam_pitch = G.damp(cam_pitch, -0.14, 0.4, dt)

@@ -94,7 +94,7 @@ func do_pet() -> void:
 
 func mount(p: Player) -> void:
 	if rider: return
-	G.friends.stop(); rider = p; pal = p; p.mode = "ride"; p.charge = -1.0; p.pack_t = -1.0; p.crouch = false; p.grounded = true; p.vy = 0.0; pet = 0.0; _shot = null; act = "ride"; rides += 1; _off = 0.35; p.mug = 0.0
+	G.friends.stop(); rider = p; pal = p; p.mode = "ride"; p.mount = self; p.charge = -1.0; p.pack_t = -1.0; p.crouch = false; p.grounded = true; p.vy = 0.0; pet = 0.0; _shot = null; act = "ride"; rides += 1; _off = 0.35; p.mug = 0.0
 	G.sfx.play("nicker", position, -5.0, 1.05); G.sfx.play("scoop", position, -10.0); G.fx.sparkle(position + Vector3.UP, 12, Color("ffd9f0")); G.main.task("ride"); happy = 3.0; _place_rider()
 	if rides == 1: G.be(p); G.ui.toast("Hold %s to gallop, %s to leap" % [G.main.key("run"), G.main.key("jump")], 5.0)
 func dismount() -> void:

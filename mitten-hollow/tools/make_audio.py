@@ -231,6 +231,12 @@ def tune_sleigh():
             if how == 'both' and d >= 1: s.put(o+.02, box(m+(8 if m in (69, 64, 62) else 9), 0, v*.28), -.3, .5)
     s.render('tune_sleigh', 8400, 1.8)
 
+def dragon(): # wings, a small opinion, and a warm sneeze
+    r = np.random.default_rng(41); t = t_(.42); y = bp(r.normal(size=len(t)), 90, 900)*np.exp(-((t-.13)/.075)**2) + .35*bp(r.normal(size=len(t)), 700, 2600)*np.exp(-((t-.10)/.045)**2); save('flap', norm(fade(y, .01, .12), .5))
+    t = t_(.62); f0 = np.interp(t, [0, .10, .32, .62], [210, 300, 255, 150]); ph = 2*np.pi*np.cumsum(f0*(1+.05*np.sin(2*np.pi*27*t)))/SR; rattle = .62 + .38*np.sign(np.sin(2*np.pi*31*t))*np.minimum(1, t/.1); y = sum(np.sin(ph*h)/h**1.1 for h in range(1, 12))*rattle
+    y = bp(y, 260, 2400) + .3*bp(r.normal(size=len(t)), 900, 3200)*.4; save('chirr', norm(fade(y*np.minimum(1, t/.03)*np.interp(t, [0, .45, .62], [1, .8, 0]), .005, .06), .42))
+    t = t_(.85); n = r.normal(size=len(t)); y = lp(n, 700)*1.6*np.interp(t, [0, .05, .4, .85], [0, 1, .5, 0]) + .5*bp(n, 700, 3000)*np.interp(t, [0, .03, .25, .85], [0, 1, .3, 0]) + .25*bp(r.normal(size=len(t))*(r.random(len(t)) > .996)*9, 1500, 6000); save('whoof', norm(fade(np.tanh(y*1.2), .004, .15), .55))
+
 def more(): # bells on a sled, a unicorn, and somebody who would rather not be seen
     t = t_(.9); r = np.random.default_rng(5); y = sum(np.sin(2*np.pi*q*t + r.random()*6)*np.exp(-t*(7+i*1.6))*a for i, (q, a) in enumerate([(2110, .7), (2790, 1), (3340, .8), (4210, .6), (5330, .4), (6480, .25)]))
     y = y*(1 - .55*np.exp(-((t-.06)/.02)**2)) + .7*np.roll(y, int(.11*SR))*(t > .11) + .4*np.roll(y, int(.21*SR))*(t > .21); save('jingle', norm(fade(y, .002, .2), .34))
@@ -334,6 +340,6 @@ def cues(): # five things to know with your eyes closed, and a mug that rattles
     y = np.zeros(int(1.35*SR)); a, b = horn(55, .34), horn(62, .85); y[:len(a)] += a; o = int(.32*SR); y[o:o+len(b)] += b; save('wave', norm(fade(lp(y, 2200), .001, .2), .6))      # here they come: somebody blows a horn
     t = t_(.32); y = sum(a*np.sin(2*np.pi*q*t)*np.exp(-t*r) for q, a, r in [(1319, 1, 11), (1979, .55, 15), (2637, .3, 22)]); save('gold', norm(fade(y, .001, .1), .5))      # now!
 w = sys.argv[1] if len(sys.argv) > 1 else 'all'
-jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'more': more, 'cues': cues}
+jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'dragon': dragon, 'more': more, 'cues': cues}
 for k, fn in jobs.items():
     if w in ('all', k): fn()

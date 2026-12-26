@@ -49,7 +49,7 @@ func join(dev: int) -> Player:
 	var i := G.players.size(); var h := G.players[0]; var p := Player.new(); p.seat = i; var worn := _worn(dev); p.peg = _peg(dev, worn); p.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	p.outfit = (worn[2] as Array).duplicate() if not worn.is_empty() else (host() if p.peg == 0 else (G.cfg.guests[p.peg - 1] as Array).duplicate()); whole(p.outfit); p.outfit[0] = free_coat(p.outfit[0], 1); G.main.add_child(p); G.kids.insert(i, p); G.players.append(p); _take(p, dev); _left.erase(dev); _note(p)
 	G.main.dress(p); _name()
-	var o: Vector2 = SIDE[i]; var q := h.position + Basis(Vector3.UP, h.yaw) * Vector3(o.x, 0, o.y); if h.in_fight or h.mode in ["sled", "sleigh"]: q = G.world.bell.position + Vector3(-1.5 - i, 0, 1.0)
+	var o: Vector2 = SIDE[i]; var q := h.position + Basis(Vector3.UP, h.yaw) * Vector3(o.x, 0, o.y); if h.in_fight or h.mode in ["sled", "sleigh", "pillion"] or h.mode == "ride" and h.position.y - G.world.ground(h.position.x, h.position.z) > 2.0: q = G.world.bell.position + Vector3(-1.5 - i, 0, 1.0)
 	q = G.world.push_out(q, 0.27); p.position = G.world.at(q.x, q.z); p.yaw = h.yaw; p.cam_yaw = h.cam_yaw; p.cam_pitch = h.cam_pitch; p.wave = 1.6; p.reset_physics_interpolation(); p._was_at = p.position
 	G.main.add_sled(i); G.goods.pockets(p); claim(); G.split.rebuild(); G.sfx.ui("pickup", -4.0, 0.9 + 0.12 * i); G.pad.tick(p)
 	if G.main.state == "play": G.ui.toast("%s is here!" % p.kname, 3.0)
@@ -123,7 +123,7 @@ func leave(p: Player) -> void:
 	if G.players.size() < 2 or not p in G.players: return
 	var name_ := p.kname; var his := pages.owner_() == p; _note(p); if G.main.state != "title": _left[p.was if p.dev == Player.LOST else p.dev] = ["keys" if p.dev == Player.KEYS else p.guid, p.peg, p.outfit.duplicate()]
 	if p.mode == "sled": p.sled.dismount()
-	G.uni.lose(p); G.visit.lose(p)
+	G.uni.lose(p); G.dragon.lose(p); G.visit.lose(p)
 	if p.mode == "roll": G.builds.set_down(p)
 	if G.friends.talker == p: G.friends.stop()
 	G.fight.without(p); G.balls.forget(p); G.goods.lose(p); G.ui.mail.erase(p); G.players.erase(p); G.kids.erase(p)

@@ -13,7 +13,7 @@ class Track:
 
 ## Three pools, so that footsteps can never take the voice of a chime. What is told and what is said is always heard to its end.
 const TELL := ["bell", "pickup", "shimmer", "jingle", "coming", "caught", "clink"]
-const SAY := ["hehe", "oof", "yay", "hum", "say", "hoho", "shh", "bark", "pant", "meow", "mrrp", "nicker", "whinny", "snort"]
+const SAY := ["hehe", "oof", "yay", "hum", "say", "hoho", "shh", "bark", "pant", "meow", "mrrp", "nicker", "whinny", "snort", "chirr"]
 const MANY := {"step": 5, "hit": 4, "throw": 4, "say": 4, "hehe": 2, "oof": 3, "clink": 2, "coming": 4}      # how many of a kind at once; of all others three
 const PARTS := {"Music": ["music", 0.75], "Sound": ["sound", 1.0], "Voices": ["voices", 1.0], "Around": ["around", 1.0], "Menu": ["menu", 1.0]}      # the sliders
 const BIG := ["thief", "wave", "win", "caught"]      # the music makes a little room for these

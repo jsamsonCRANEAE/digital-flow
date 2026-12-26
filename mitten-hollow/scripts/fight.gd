@@ -69,7 +69,7 @@ func begin() -> void:
 ## Whatever you were doing, you are on your feet now.
 func _up(pl: Player) -> void:
 	if pl.mode == "sled": pl.sled.dismount()
-	if pl.mode == "ride": G.turn(pl, G.uni.dismount)
+	if pl.mode in ["ride", "pillion"]: G.turn(pl, pl.mount.lose.bind(pl))
 	if pl.mode == "roll": G.builds.set_down(pl)
 	if pl.mode in ["sit", "angel"]: pl.mode = "free"
 	pl.bonks = 0

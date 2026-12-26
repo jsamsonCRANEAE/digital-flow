@@ -33,7 +33,7 @@ static func wipe() -> void:
 	G.friends.reset(); G.friends._hint = false; Said.lines.clear()
 	var g := G.goods; g.cones = Goods.START; g.own = {}; g.use = {}; g.been = false; g.posies = 0; for k: Dictionary in g.kits: for what: String in k: k[what] = ""
 	for p in G.players: g.pockets(p)
-	G.cat.restore({}); G.uni.restore({}); G.santa.restore({}); G.visit.restore({})
+	G.cat.restore({}); G.uni.restore({}); G.dragon.restore({}); G.santa.restore({}); G.visit.restore({})
 	# what hung in the shops hangs there again
 	for q: Array in [["coat", 0], ["scarf", 0], ["hat", 0]]: if not g.wearable(q[0], G.cfg[q[0]]): G.cfg[q[0]] = q[1]
 	for i in 3: var o: Array = G.cfg.guests[i]; for k in 3: if not g.wearable(["coat", "scarf", "hat"][k], o[k]): o[k] = [i + 1, i + 1, 0][k]
