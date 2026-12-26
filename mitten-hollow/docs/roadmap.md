@@ -8,11 +8,12 @@ sofa, and the way to a stranger's PC. What they could prove became these milesto
 | 1. Nothing is ever lost | Safe saving, a release that cannot skip its own checks, licences, an installer | 3.7 and 3.7.1 |
 | 2. Everybody can play | Buttons, words that wait, a calm picture, pages with an owner, a first lesson, a PC that is never asked for too much | 4.0 |
 | 3. Worth an "again!", worth tomorrow | Fair fights with an ending, sounds that tell, talks you can see, friends who only say what is so, an evening with everybody | 4.0 |
-| 4. After 4.0 | See below | |
+| 4. Things you asked for | Santa and his sleigh, a fourth player who gets in, a menu for each of you, a dragon, unicorns in the woods | 4.1 to 4.2 |
+| 5. What comes next | See below | |
 
 ## After 4.0, the most useful first
 
-1. **A shop in your own view,** while the others play on. (`couch_later` in tools/crew/couch.gd is the check that waits for it.)
+1. **A photo mode of your own,** while the others play on. (`couch_later` in tools/crew/couch.gd is the check that waits for it.)
 2. **Ready before you play:** shaders baked into the exe and warmed up behind the title, so that nothing stutters the first time you see it.
 3. **A second story for each friend,** and things for the hollow that you build together with pine cones and that stay.
 4. **Three pieces of music for every mood,** that change on the bar.

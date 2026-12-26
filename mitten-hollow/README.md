@@ -82,14 +82,15 @@ Everybody plays on the same screen, each with their own controller and their own
 
 **Just join in.** While somebody is playing, press any button on another controller. That logs you in: the screen splits, and you stand outside the cabin
 in clothes of your own. **Done?** Switch your controller off. About four seconds after Windows notices, you are logged off and the others get your share of the screen.
-Nobody has to stop for either. With a controller on a cable, unplug it, or choose **Log off** in the pause menu.
+Nobody has to stop for either. With a controller on a cable, unplug it, or choose **Go in** on your own page (the pause button).
 
 - A controller that is only connected does nothing until somebody presses a button on it, so one lying on the sofa does not take up a view.
 - Playing alone, whatever you pick up is yours: put the keyboard down, take the controller, and it is still you. Another controller logs in once yours is in use.
 - Your controller always brings back your own child in your own clothes: a moment later, a while later, with a cable instead of Bluetooth, and tomorrow.
   Two controllers of the same model look alike to the game: if both go off and come back in the other order, they may swap.
-- **A page belongs to whoever opened it.** Nobody else's hop buys a hat. Going to bed and ringing the bell are for everybody, so everybody is asked.
-- Somebody went home and left the controller on? Pause, **Who is playing**, close their view. Any button on it brings them back.
+- **Everybody has their own menu.** Your pause button opens a page in your own view, with your clothes, your things and the diary, and shops open there too. The others play on.
+  Settings, going to bed, ringing the bell and going home are for everybody: the game stops, and everybody is asked. **Stop for everybody** is on your page.
+- Somebody went home and left the controller on? Pause, **Stop for everybody**, **Who is playing**, close their view. Any button on it brings them back.
 - Everybody hears what is near them.
 - If the last controller of all goes quiet, the game waits.
 
@@ -185,6 +186,24 @@ It lives in the round stable at the end of the lane. Hold out a star apple (E, o
 - **At its nose** you pet it, **at its side** you climb on. Run gallops, hop leaps, and you can throw snowballs from up there. E lets you down.
 - One at a time. It does not go to snowball fights.
 
+### Unicorns in the woods
+
+Six more of them live among the pines, each in a part of the woods of its own. One or two are about on any day. They are rare, and they are shy.
+
+- **Finding one:** little hooves of light lead from the open snow into the trees. Your friends say where somebody has been seen, and only if it is so today.
+- **Coming close:** they hear you when you run, ride or fly, and trot off behind other trees nearby. Walk, and hold out your mitten (E, or X).
+- **After that** it walks with you for the day, and from the next day on it lives in the meadow near the Lane. Everybody can ride one, all at the same time.
+- Whoever is not about today is about again soon. One of them only comes out after dark, and one waits until the other five are home.
+
+### The dragon
+
+There is smoke on top of Big Hill, and no chimney. Warm the egg with your mittens (E, or X).
+
+- **Climb on at its side.** Hold hop to fly up, duck to come down, run to go fast, and steer like walking. Let go, and it keeps its height. E (X) brings it down by itself, and E again lets you off.
+- **Two fit on its back.** The one in front steers. If they go in, the other has the reins.
+- **The button that packs snowballs** makes it breathe warm sparks. They warm mittens and light up the campfire, and burn nothing.
+- **At its nose** you pet it and give it a name. It follows whoever it likes. Snowball fights are on foot.
+
 ### Santa comes to town
 
 The flag on your mailbox is up: somebody has written to you. That happens on your first day, once half of the list is done, or right away if you have played before.
@@ -268,6 +287,9 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `scripts/goods.gd`, `shelf.gd` | What the shops sell, the purse, what everything does, and the pages for it |
 | `scripts/unicorn.gd` | The unicorn: following, riding, its name |
 | `scripts/santa.gd` | Somebody else: where he hides, and what he leaves |
+| `scripts/dragon.gd` | The dragon: the egg, flying round pines and over roofs, two on its back, warm sparks |
+| `scripts/wild.gd`, `herd.gd` | The six shy unicorns of the woods, who is about today, and the meadow |
+| `scripts/desk.gd` | A page of your own in your own part of the screen, with its own buttons |
 | `scripts/visit.gd`, `sleigh.gd` | Santa in the open: the letter, the presents, the round of the chimneys; the sleigh and its four reindeer |
 | `scripts/cat.gd` | The cat: where it sits, when it comes over, what it is called |
 | `blender/` + `scripts/moves.gd` | Every movement, key-framed in Blender, and the player that blends them |

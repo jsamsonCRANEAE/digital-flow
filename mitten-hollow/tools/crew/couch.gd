@@ -2,7 +2,7 @@ extends RefCounted
 ## One to four on the sofa: the audit. Checks that end in "(gap)" describe what 4.0 should do and fail today.
 ## Randomised: COUCH_SEED and COUCH_STEPS in the environment repeat a run exactly.
 ## groups: couch_same,couch_swap,couch_cable couch_press,couch_ask couch_ghost,couch_drift couch_pages couch_late couch_tomorrow couch_dies couch_table couch_fit couch_control couch_churn couch_churn2 couch_back couch_stress couch_stress2 couch_stress3 couch_stress4 couch_stress5
-## after 4.0: couch_later (a shop in your own view, a photo mode of your own)
+## later: couch_later (a photo mode of your own)
 var T: Node
 
 # ---------------------------------------------------------------- helpers
@@ -18,7 +18,7 @@ func back(d: int) -> void:
 	G.party.awake(d)
 func start(n: int) -> void: T.fresh(); T._hands(); G.cfg.rivals = false; G.cfg.stacked = false; await T.crew(n); T.spread(0, 30); await T.sim(0.3)
 func end() -> void:
-	if G.main.state == "pause": G.main.resume()
+	Desk.clear(); if G.main.state == "pause": G.main.resume()
 	G.fight.leave(); T.tidy(); T.play(); await T.sim(0.3); T._hands_off()
 func buttons() -> Array: return G.ui.menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return not b.is_queued_for_deletion() and b.is_visible_in_tree())
 func button(t: String) -> Button:
@@ -64,24 +64,27 @@ func t_couch_press() -> void: # somebody else is in the middle of a hop when you
 	await start(3); var m := G.main; var P := G.players; var b := G.world.bell.position
 	P[1].position = G.world.at(b.x + 1.2, b.z); G.dog.position = G.world.at(0, 20); await T.sim(0.2); await T.by(3, JOY_BUTTON_X); T.ok(G.ui._menu_name == "fight", "the second player rings the bell"); await T.by(5, JOY_BUTTON_A); await T.sim(0.1)
 	T.ok(G.fight.state == "off", "the third was only hopping: that does not start the fight for them (%s)" % G.fight.state); G.fight.leave(); if m.state == "pause": m.resume()
-	T.spread(0, 30); await T.sim(0.4); var d := G.days.door(); P[1].position = G.world.at(d.x, d.z); await T.sim(0.3); await T.by(3, JOY_BUTTON_X); T.ok(G.ui._menu_name == "bed", "the second player stands at the door (%s)" % G.ui._menu_name); await T.by(5, JOY_BUTTON_A); await T.sim(0.1)
+	T.spread(0, 30); await T.sim(0.4); var d := G.days.door(); P[1].position = G.world.at(d.x, d.z); await T.sim(0.3); await T.by(3, JOY_BUTTON_X); T.ok(T.page(P[1]) == "bed", "the second player stands at the door (%s)" % T.page(P[1])); await T.by(5, JOY_BUTTON_A); await T.sim(0.1)
 	var n := G.days.n; T.ok(m.state != "sleep", "one hop does not end everybody's day (%s)" % m.state); await T.sim(7.0); if G.days.n > n: print("    and the day was over: day %d" % G.days.n)
-	if m.state == "pause": m.resume()
-	T.spread(0, 30); await T.sim(0.4); G.goods.own = {}; G.goods.cones = 60; var f := Lane.front(Lane.shop("hats")); P[1].position = G.world.at(f.x, f.z); await T.sim(0.4); await T.by(3, JOY_BUTTON_X); T.ok(G.ui._menu_name == "shop", "the second player looks round the hat shop"); var was: int = G.goods.cones; await T.by(5, JOY_BUTTON_A); await T.sim(0.1)
-	T.ok(G.goods.cones == was, "one hop does not buy a hat with everybody's cones (%d, was %d)" % [G.goods.cones, was]); if m.state == "pause": m.resume()
-	T.spread(0, 30); await T.sim(0.4); await T.by(3, JOY_BUTTON_START); await T.by(5, JOY_BUTTON_B); await T.by(5, JOY_BUTTON_A); T.key(KEY_ENTER, true); T.key(KEY_ENTER, false); await T.sim(0.1); T.ok(m.state == "pause" and G.ui._menu_name == "pause", "somebody ducking or hopping, or Enter, does not touch your menu (%s)" % m.state)
+	Desk.clear(); if m.state == "pause": m.resume()
+	T.spread(0, 30); await T.sim(0.4); G.goods.own = {}; G.goods.cones = 60; var f := Lane.front(Lane.shop("hats")); P[1].position = G.world.at(f.x, f.z); await T.sim(0.4); await T.by(3, JOY_BUTTON_X); T.ok(T.page(P[1]) == "shop", "the second player looks round the hat shop"); var was: int = G.goods.cones; await T.by(5, JOY_BUTTON_A); await T.sim(0.1)
+	T.ok(G.goods.cones == was, "one hop does not buy a hat with everybody's cones (%d, was %d)" % [G.goods.cones, was]); Desk.clear()
+	# a page of your own
+	T.spread(0, 30); await T.sim(0.4); await T.by(3, JOY_BUTTON_START); await T.by(3, JOY_BUTTON_DPAD_DOWN); var at: String = T.on(P[1]); await T.by(5, JOY_BUTTON_DPAD_DOWN); await T.by(5, JOY_BUTTON_B); await T.by(5, JOY_BUTTON_A); T.key(KEY_ENTER, true); T.key(KEY_ENTER, false); await T.sim(0.1)
+	T.ok(m.state == "play" and T.page(P[1]) == "pause" and at != "?" and T.on(P[1]) == at, "nobody else touches your own menu (%s, %s)" % [T.page(P[1]), at]); await T.by(5, JOY_BUTTON_START); T.ok(T.page(P[1]) == "pause" and T.page(P[2]) == "pause", "somebody else's pause button opens theirs"); await T.by(3, JOY_BUTTON_START); T.ok(T.page(P[1]) == "" and T.page(P[2]) == "pause", "and yours closes yours"); T.key(KEY_ESCAPE, true); T.key(KEY_ESCAPE, false); await T.sim(0.2); T.ok(T.page(P[0]) == "pause", "Esc is a pause button too"); T.key(KEY_ESCAPE, true); T.key(KEY_ESCAPE, false); await T.sim(0.2); T.ok(T.page(P[0]) == "", "both ways"); Desk.clear(); await T.sim(0.4)
+	# and one for everybody
+	await T.by(3, JOY_BUTTON_START); Desk.of(P[1]).run(m.for_all.bind(G.ui.show_pause)); await T.frames(2); await T.by(5, JOY_BUTTON_B); await T.by(5, JOY_BUTTON_A); T.key(KEY_ENTER, true); T.key(KEY_ENTER, false); await T.sim(0.1); T.ok(m.state == "pause" and G.ui._menu_name == "pause", "somebody ducking or hopping, or Enter, does not touch your menu (%s)" % m.state)
 	await T.by(3, JOY_BUTTON_DPAD_DOWN); T.ok("Log off %s" % P[1].kname == lit(), "it listens to whoever opened it (%s)" % lit()); await T.by(5, JOY_BUTTON_DPAD_DOWN); T.ok("Log off %s" % P[1].kname == lit(), "and to nobody else (%s)" % lit()); await T.frames(3); T.ok(G.party.pages._tag.visible and P[1].kname in G.party.pages._tag_l.text, "a tag says whose page it is (%s)" % G.party.pages._tag_l.text)
 	await T.by(5, JOY_BUTTON_START); await T.sim(0.1); T.ok(m.state == "play", "anybody closes the pause menu with their own pause button (%s)" % m.state)
-	await T.by(3, JOY_BUTTON_START); T.key(KEY_ESCAPE, true); T.key(KEY_ESCAPE, false); await T.sim(0.2); T.ok(m.state == "play", "Esc is a pause button too (%s)" % m.state); if m.state == "pause": m.resume()
-	# a shop is not a pause menu, unless whoever opened it has wandered off
-	P[1].position = G.world.at(f.x, f.z); await T.sim(0.4); await T.by(3, JOY_BUTTON_X); await T.by(5, JOY_BUTTON_START); T.ok(G.ui._menu_name == "shop", "nobody closes a shop for you"); await T.by(3, JOY_BUTTON_B); await T.sim(0.1); T.ok(m.state == "play", "you do"); await T.by(3, JOY_BUTTON_X); P[1].quiet = 21.0; await T.frames(3); await T.by(5, JOY_BUTTON_START); await T.sim(0.1); T.ok(m.state == "play", "or anybody, when you have not moved for twenty seconds (%s)" % m.state); if m.state == "pause": m.resume()
+	await T.by(3, JOY_BUTTON_START); Desk.of(P[1]).run(m.for_all.bind(G.ui.show_pause)); await T.frames(2); T.key(KEY_ESCAPE, true); T.key(KEY_ESCAPE, false); await T.sim(0.2); T.ok(m.state == "play", "or with Esc (%s)" % m.state); if m.state == "pause": m.resume()
+	P[1].position = G.world.at(f.x, f.z); await T.sim(0.4); await T.by(3, JOY_BUTTON_X); await T.by(5, JOY_BUTTON_START); T.ok(T.page(P[1]) == "shop", "nobody closes a shop for you"); await T.by(3, JOY_BUTTON_B); await T.sim(0.1); T.ok(T.page(P[1]) == "", "you do"); Desk.clear()
 	await end()
 
-## Not built yet: a shop in your own view, and a photo that is only yours.
+## Not built yet: a photo that is only yours.
 func t_couch_later() -> void:
 	await start(3); var m := G.main; var P := G.players; var f := Lane.front(Lane.shop("hats"))
-	# and the other way round: one looks at hats, everybody waits
-	T.spread(0, 30); P[1].position = G.world.at(f.x, f.z); await T.sim(0.4); await T.by(3, JOY_BUTTON_X); var z := P[2].position; T.dev = 5; await T.push(JOY_AXIS_LEFT_Y, -1.0, 0.6); T.ok(G.flat(P[2].position - z).length() > 0.5, "while one shops the others play on (%.1f m, %s) (gap)" % [G.flat(P[2].position - z).length(), m.state]); if m.state == "pause": m.resume()
+	# one looks at hats
+	T.spread(0, 30); P[1].position = G.world.at(f.x, f.z); await T.sim(0.4); await T.by(3, JOY_BUTTON_X); var z := P[2].position; T.dev = 5; await T.push(JOY_AXIS_LEFT_Y, -1.0, 0.6); T.ok(G.flat(P[2].position - z).length() > 0.5, "while one shops the others play on (%.1f m, %s)" % [G.flat(P[2].position - z).length(), m.state]); Desk.clear(); if m.state == "pause": m.resume()
 	T.spread(0, 30); await T.sim(0.4); await T.by(5, JOY_BUTTON_DPAD_RIGHT); await T.frames(3); T.ok(G.split.panes[0].tag.visible and G.split.panes[1].dot.visible, "one takes a photo: the others keep their prompts (gap)"); m.photo = false
 	await end()
 
@@ -202,6 +205,7 @@ func t_couch_dies() -> void:
 				if doing in ["count", "play", "rest", "end", "waves"] and G.fight.state != "off" and not q.in_fight: hurt.append("out of the match")
 				hurt.append_array(wrong()); if G.main.state == "pause": G.main.resume()
 				if q.mode == "roll": G.builds.set_down(q)
+				if Desk.of(q): await T.by(num, JOY_BUTTON_B); await T.sim(0.3); if Desk.of(q): hurt.append("the page does not listen"); Desk.clear()      # still reading, and then not
 				if q.mode in ["free"] and G.fight.state == "off": # does it still listen?
 					T.spread(0, 30); await T.sim(0.2); var z := q.position; T.dev = num; await T.push(JOY_AXIS_LEFT_Y, -1.0, 0.5); if G.flat(q.position - z).length() < 0.4: hurt.append("does not listen")
 				row += " | %4.1f s%s: %s" % [away, " other number" if num != 3 else "", "ok" if hurt.is_empty() else ", ".join(hurt)]; rows.append([doing, away, num, hurt]); await end()
@@ -288,6 +292,16 @@ func wrong() -> Array:
 var r := RandomNumberGenerator.new(); var log_: Array[String] = []; var bad := {}; var held := {}; var gone := {}; var tried := {}; var steps := 0
 const PADS := [0, 1, 2, 3, 4, 5]
 func _env(k: String, d: int) -> int: var s := OS.get_environment(k); return int(s) if s != "" else d
+## The snowmen who want our cocoa are copied from patterns, which stay as long as the game runs. Those are not left lying about.
+func _patterns() -> int:
+	var c := 0
+	for k: String in G.builds._casts: for n: Node3D in G.builds._casts[k]: c += 1 + n.get_child_count()
+	return c
+## After a night other unicorns may be about than before, and each of them is a few dozen nodes. There are never more than six.
+func _woods() -> int:
+	var c := 0
+	for w in G.herd.out: c += 1 + w.find_children("*", "", true, false).size()
+	return c
 func t_couch_stress() -> void:
 	var sd := _env("COUCH_SEED", 1); var want := _env("COUCH_STEPS", 1500); r.seed = sd; seed(sd); print("    seed %d, %d steps" % [sd, want]); var t0 := Time.get_ticks_msec(); var base := -1; var orphan0 := 0; var marks := []; var joins := 0; var leaves := 0; var most := {}; var secs := int(OS.get_environment("COUCH_SECS")) if OS.get_environment("COUCH_SECS") != "" else 85
 	T.fresh(); T._hands(); G.main.using_pad = false; G.goods.cones = 9999
@@ -302,9 +316,12 @@ func t_couch_stress() -> void:
 			bad[w][0] += 1
 		if steps % 25 == 0: await _whose()
 		if steps % 250 == 0: # everybody home: how much is left lying about?
-			await _home(); var nodes := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)); var orph := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)); if base < 0: base = nodes; orphan0 = orph
+			await _home(); var nodes := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)) - _woods(); var orph := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) - _patterns(); if base < 0: base = nodes; orphan0 = orph
 			marks.append([steps, nodes, orph, int(Performance.get_monitor(Performance.OBJECT_COUNT)), int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT))])
 	_loose(); await _home()
+	if OS.has_environment("COUCH_ORPHANS"): # what is it that nobody took away?
+		for id: int in Node.get_orphan_node_ids():
+			var o := instance_from_id(id) as Node; print("    left: ", o.name, " ", o.get_class(), " in ", o.get_parent().name if o.get_parent() else "nothing", " ", (o as MeshInstance3D).mesh.get_aabb().size.snappedf(0.01) if o is MeshInstance3D and o.mesh else "", " at ", (o as Node3D).position.snappedf(0.01) if o is Node3D else "")
 	print("    %d steps in %.0f s: %d logged in, %d logged off; moments with 1-4 players %s" % [steps, (Time.get_ticks_msec() - t0) / 1000.0, joins, leaves, most]); print("    what was done: ", tried); print("    everybody home, [step, nodes, orphans, objects, resources]: ", marks)
 	for w: String in bad: print("    WRONG %d x '%s' first at step %d, %s, state %s, page '%s'\n        %s" % [bad[w][0], w, bad[w][1], bad[w][3], bad[w][4], bad[w][5], " > ".join(bad[w][2])]); T.ok(false, "%s (%d times)" % [w, bad[w][0]])
 	T.ok(bad.is_empty(), "seed %d: nothing impossible in %d steps" % [sd, steps]); if marks.size() > 1: T.ok(marks[-1][1] - base < 60 and marks[-1][2] - orphan0 < 20, "nothing left lying about (%d nodes, %d orphans more)" % [marks[-1][1] - base, marks[-1][2] - orphan0])
@@ -326,11 +343,11 @@ func _whose() -> void:
 	if G.main.state != "play" or G.fight.state != "off": return
 	for p in G.players:
 		if p.mode == "sled": p.sled.dismount()
-		elif p.mode == "ride": G.uni.dismount()
+		elif p.mode in ["ride", "pillion"]: p.mount.lose(p)
 		elif p.mode == "roll": G.builds.set_down(p)
 	T.spread(-3, 30); G.friends.stop(); await T.sim(0.5); if G.main.state != "play": return
 	for i in G.players.size():
-		var P := G.players.duplicate(); if i >= P.size() or G.players.size() != P.size() or P[i].dev == Player.LOST: continue
+		var P := G.players.duplicate(); if i >= P.size() or G.players.size() != P.size() or P[i].dev == Player.LOST or Desk.of(P[i]): continue      # with a page open, the stick moves about the page
 		if P.any(func(p: Player) -> bool: return p.stun > 0.0 or p.plop > 0.0 or p.vel.length() > 0.3 or p.mode != "free"): return
 		var z := P.map(func(p: Player) -> Vector3: return p.position); var d: int = P[i].dev
 		if d < 0: T.key(KEY_W, true); await T.sim(0.35); T.key(KEY_W, false)
@@ -414,7 +431,7 @@ func _clear(n: int) -> void: # everybody free, friends and animals out of the wa
 	for w in G.builds.walls.duplicate(): if not w.fort and w.alive: w.hp = 1; w.hurt()
 	for p in G.players:
 		if p.mode == "sled": p.sled.dismount()
-		elif p.mode == "ride": G.uni.dismount()
+		elif p.mode in ["ride", "pillion"]: p.mount.lose(p)
 		elif p.mode == "roll": G.builds.set_down(p)
 		elif p.mode == "angel": p.get_up()
 		p.ammo = 4; p.mug = 0.0; p.stun = 0.0; p.plop = 0.0
@@ -462,8 +479,10 @@ func t_couch_table() -> void:
 		var pets := 0
 		for p in P: await _clear(n); G.dog.position = p.position + Vector3(0.7, 0, 0); G.dog.mode = "follow"; G.dog.pet = 0.0; await T.frames(3); await _use(p, "interact"); pets += int(G.dog.pet > 0.0 and G.dog.pal == p)
 		put.call("pet Biscuit, in turns", pets); var shops := 0; var f := Lane.front(Lane.shop("hats")); G.goods.own = {"antlers": true}; G.goods.use = {}
-		for p in P: await _clear(n); _to(p, f); await T.sim(0.2); await _use(p, "interact"); shops += int(Shelf.who == p and G.ui._menu_name == "shop"); m.resume(); await T.frames(4)
-		put.call("shop, in turns (everybody waits)", shops); var found := 0
+		for p in P:
+			await _clear(n); _to(p, f); await T.sim(0.2); await _use(p, "interact"); shops += int(T.page(p) == "shop" and (n > 1 or Shelf.who == p)); Desk.clear(); if m.state == "pause": m.resume()
+			await T.frames(1); await T.frames(4)
+		put.call("shop, in turns", shops); var found := 0
 		for p in P: await _clear(n); var c: int = G.goods.cones; var q: Dictionary = {} if G.goods.wild.is_empty() else G.goods.wild[0]; if not q.is_empty(): _to(p, q.p); await T.sim(0.2); found += int(G.goods.cones > c)
 		put.call("find pine cones", found)
 		for g in 3:

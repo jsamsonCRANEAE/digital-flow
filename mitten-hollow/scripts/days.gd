@@ -32,7 +32,7 @@ const POOL := [
 	["fight", "fight", "Play a snowball fight", 1, "play"], ["bonk", "bonk", "Bonk three different friends", 3, "play"], ["catch", "catch", "Catch a snowball in a fight", 1, "play"], ["mugs", "mugs", "Keep the cocoa safe for three waves", 1, "play"], ["ding", "ding", "Ring the bell with a snowball", 1, "play"], ["bigpine", "bigpine", "Hit the big pine with a snowball", 1, "play"], ["hiss", "hiss", "Make the campfire go psssh", 1, "play"], ["trees", "trees", "Shake snow off pines with snowballs", 5, "play"],
 	["sled", "sled", "Sled down Big Hill", 1, "roam"], ["skate", "skate", "Skate a while on the pond", 1, "roam"], ["glide", "skate", "Skate a long, long way", 4, "roam"], ["view", "view", "See the view from the top of Big Hill", 1, "roam"], ["bench", "bench", "Find the quiet bench past the pines", 1, "roam"],
 	["hello", "hello", "Say hello to all five friends", 5, "friends"], ["fetch", "fetch", "Throw snowballs for Biscuit", 3, "friends"], ["dog", "dog", "Pet Biscuit", 1, "friends"], ["cat", "cat", "Let the cat come to you", 1, "friends"], ["uni", "uni", "Pet the unicorn", 1, "friends"],
-	["lane", "lane", "Look at the lights on Lantern Lane", 1, "calm"], ["ride", "ride", "Go for a ride on the unicorn", 1, "roam"],
+	["lane", "lane", "Look at the lights on Lantern Lane", 1, "calm"], ["ride", "ride", "Go for a ride on the unicorn", 1, "roam"], ["fly", "fly", "Fly a round on the dragon", 1, "roam"],
 ]
 const PARTS := ["calm", "make", "play", "roam", "friends"]
 const ENOUGH := 3
@@ -88,7 +88,7 @@ func turn() -> void:
 	for p: String in PARTS:
 		# through every idea of a kind once before any comes back; never the same two days running, and one kind of angel a day will do
 		var mine: Array = left.get(p, []); var fits := func(k: String) -> bool: return not k in was and not today.any(func(q: String) -> bool: return item(q)[1] == item(k)[1])
-		if not mine.any(fits): mine = mine + _shuffled(POOL.filter(func(q: Array) -> bool: return q[4] == p and not q[0] in mine and (G.uni.met or not q[0] in ["uni", "ride"])).map(func(q: Array) -> String: return q[0]), hash([sow, n, p]))
+		if not mine.any(fits): mine = mine + _shuffled(POOL.filter(func(q: Array) -> bool: return q[4] == p and not q[0] in mine and (G.uni.met or not q[0] in ["uni", "ride"]) and (G.dragon.met or q[0] != "fly")).map(func(q: Array) -> String: return q[0]), hash([sow, n, p]))
 		var good_ones := mine.filter(fits); var k: String = good_ones[0] if not good_ones.is_empty() else mine[0]; mine.erase(k); today.append(k); left[p] = mine
 	if gifts.is_empty(): gifts = _shuffled(GIFTS.keys(), hash([sow, n]))
 	gift = gifts[0]; G.friends.morning(pg.log)

@@ -1120,6 +1120,9 @@ func t_rehop() -> void: # hopping again at any moment after landing never snaps 
 # ---------------------------------------------------------------- several of you
 func key(code: int, down: bool) -> void: var e := InputEventKey.new(); e.physical_keycode = code as Key; e.keycode = code as Key; e.pressed = down; Input.parse_input_event(e)
 func by(d: int, b: int) -> void: dev = d; await press(b)
+## What somebody is reading: a page of their own, or the one for everybody. And the button they are on.
+func page(p: Player) -> String: var d := Desk.of(p); return d.page if d else G.ui._menu_name
+func on(p: Player) -> String: var d := Desk.of(p); var c: Control = d.mine if d else get_viewport().gui_get_focus_owner(); return str(c.get_meta("item", (c as Button).text if c is Button else "?")) if c else "?"
 ## Real buttons from here on, and a save file that is thrown away afterwards.
 func _hands() -> void: var m := G.main; m.save_path = "user://probe_test.cfg"; m.bot = false; m.drive = true
 func _hands_off() -> void: var m := G.main; m.bot = true; m.drive = false; dev = 0; DirAccess.remove_absolute(ProjectSettings.globalize_path(m.save_path))
@@ -1170,7 +1173,7 @@ func t_owned() -> void: # every controller moves its own child and nobody else
 	G.dog.position = G.world.at(20, 20); P[2].position = G.world.at(s.x * 1.12, s.z * 1.12); P[2].yaw = G.yaw_of(-s); await sim(0.2); var N := G.split.panes; ok(N[2].ask[0].visible and N[2].ask[2].text == "Sit by the fire" and not N[0].ask[0].visible and not N[1].ask[0].visible and not G.ui.prompt.visible, "the prompt shows on the right view only (%s, %s)" % [N[2].ask[1].text, N[2].ask[2].text])
 	await by(3, JOY_BUTTON_X); ok(P[2].mode == "free", "somebody else's X does nothing for you"); await by(5, JOY_BUTTON_X); ok(P[2].mode == "sit", "yours sits you down")
 	P[1].position = P[2].position + Vector3(0.3, 0, 0.3); await sim(0.2); await by(3, JOY_BUTTON_X); await sim(0.3); var gap := P[1].position.distance_to(P[2].position); ok(P[1].mode == "sit" and gap > 0.7 and gap < 1.2, "the next one gets the place beside you (%.2f m)" % gap)
-	P[3].position = P[2].position + Vector3(0.1, 0, 0.1); await sim(0.2); ok(N[3].ask[2].text != "Sit by the fire" or not N[3].ask[0].visible, "a full log is full"); await by(3, JOY_BUTTON_START); ok(G.main.state == "pause", "anyone may pause"); G.main.resume(); tidy(); _hands_off()
+	P[3].position = P[2].position + Vector3(0.1, 0, 0.1); await sim(0.2); ok(N[3].ask[2].text != "Sit by the fire" or not N[3].ask[0].visible, "a full log is full"); await by(3, JOY_BUTTON_START); ok(page(P[1]) == "pause" and page(P[0]) == "", "anyone may pause, for themselves"); Desk.clear(); tidy(); _hands_off()
 
 func t_views() -> void: # where the views go, and that there are only as many as you need
 	for size: Vector2i in [Vector2i(1920, 1080), Vector2i(1365, 767), Vector2i(3440, 1440)]:
@@ -1270,10 +1273,10 @@ func t_goods() -> void: # every single thing in every shop: buy it, use it, put 
 
 func t_shoppad() -> void: # shopping with nothing but a controller, two of you
 	fresh(); _hands(); G.main.using_pad = true; var g := G.goods; g.own = {}; g.use = {}; g.cones = 30; await crew(2); spread(0, 30); var p := G.players[1]; var f := Lane.front(Lane.shop("hats")); p.position = G.world.at(f.x, f.z); await sim(0.4)
-	await by(3, JOY_BUTTON_X); await frames(4); ok(G.main.state == "pause" and G.ui._menu_name == "shop" and Shelf.who == p, "X opens the shop for whoever stands there"); G.main.using_pad = true; G.ui.focus_first(); await frames(2)
-	var owner_ := func() -> String: var c := get_viewport().gui_get_focus_owner(); return str(c.get_meta("item", (c as Button).text)) if c else "?"
+	await by(3, JOY_BUTTON_X); await frames(4); ok(G.main.state == "play" and page(p) == "shop" and page(G.players[0]) == "", "X opens the shop for whoever stands there, and for nobody else"); G.main.using_pad = true; await frames(2)
+	var owner_ := func() -> String: return on(p)
 	ok(owner_.call() == "antlers", "the first thing on the shelf (%s)" % owner_.call()); await by(3, JOY_BUTTON_DPAD_RIGHT); await by(3, JOY_BUTTON_A); await frames(3); ok(g.has("bunny") and p.outfit[2] == 6 and G.players[0].outfit[2] != 6 and g.cones == 12, "bought and worn, by the one who bought it"); ok(owner_.call() == "bunny", "and the choice stays where it was")
-	await by(3, JOY_BUTTON_DPAD_DOWN); await by(3, JOY_BUTTON_A); await frames(3); ok(g.cones == 12 and "more pine cones" in _texts(), "not enough for that one yet"); await by(3, JOY_BUTTON_B); await sim(0.2); ok(G.main.state == "play", "B goes back to the street"); ok(p.outfit[2] == 6, "with the ears on")
+	await by(3, JOY_BUTTON_DPAD_DOWN); await by(3, JOY_BUTTON_A); await frames(3); ok(g.cones == 12 and Desk.of(p).menu.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return "more pine cones" in l.text), "not enough for that one yet"); await by(3, JOY_BUTTON_B); await sim(0.2); ok(G.main.state == "play" and Desk.of(p) == null, "B goes back to the street"); ok(p.outfit[2] == 6, "with the ears on")
 	for q: Array in Lane.SHOPS: # and nothing on any shelf is out of reach
 		Shelf.who = p; Shelf.open(q[0]); await frames(4); var all: Array[Control] = []
 		for c: Control in G.ui.menu.find_children("*", "Control", true, false): if c.focus_mode == Control.FOCUS_ALL and c.is_visible_in_tree() and not c.is_queued_for_deletion(): all.append(c)

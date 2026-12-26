@@ -4,7 +4,7 @@ config_version=5
 
 config/name="Mitten Hollow"
 config/description="A cozy little voxel game about snow, snowballs and hot cocoa, lit by traced rays."
-config/version="4.1.1"
+config/version="4.2"
 config/publisher=""
 config/copyright=""
 run/main_scene="res://main.tscn"

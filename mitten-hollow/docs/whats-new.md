@@ -2,6 +2,33 @@
 
 The newest version first. tools/release.sh wants a part for the version it builds, and puts all of this into README.txt.
 
+## New in 4.2
+
+**Your own menu**
+- Playing together, the pause button opens a page in your own part of the screen, with your own buttons. The others play on: one of you changes clothes, one looks round
+  the hat shop, one reads the diary, and one is out in the snow.
+- Shops, the wardrobe, your things, the diary and the letter in the mailbox work like that too.
+- What concerns everybody still stops the game for everybody, and says so first: settings, bedtime, the bell, going home. **Stop for everybody** is on your page as well.
+
+**A dragon**
+- Somebody left an egg on top of Big Hill. There is smoke where there is no chimney. Warm it with your mittens and see.
+- Climb on and fly: hold hop to go up, duck to come down, run to go fast. Interact brings you down by itself, softly. It flies round the pines and over the roofs.
+- **Room for two.** Somebody else can climb up behind you.
+- It breathes a cloud of warm sparks (the button that packs snowballs). Nothing burns, and everybody near it has warm mittens for a minute.
+- It has a name if you give it one, follows you, and waits near the cabin in the morning.
+
+**Unicorns in the woods**
+- Six of them, each a colour of its own, each in its own part of the woods. One or two are about on any day. They are hard to find.
+- Look for little hooves of light in the snow, and listen to your friends: they say where somebody has been seen, and only if it is so.
+- They hear you when you run. Walk up slowly, and hold out your mitten.
+- Whoever you have met walks with you that day, and lives in the meadow near the Lane from then on. Everybody can ride one, all at the same time.
+- None of them is ever gone for good. One only comes out after dark. One waits until the other five are home.
+
+**Put right**
+- A unicorn on its way to you could stop at a fence and stay there. It finds its way round now.
+
+Your game from 4.1 carries on where it was.
+
 ## New in 4.1.1
 
 **The fourth player**
