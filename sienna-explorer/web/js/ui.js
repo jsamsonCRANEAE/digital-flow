@@ -269,7 +269,7 @@ export class UI {
     const N = this.app.care.numbers(() => { if (this.tab === 'parts' && this.app.van.selected === id) this.draw(); }), L = N?.parts[id];
     if (!N) return null;
     if (!L) return h('div', {}, h('h3', {}, 'Toyota part number'), h('p', { class: 'sub' }, 'Not found yet for this part.'));
-    return h('div', {}, h('h3', {}, `Toyota part number${L.length > 1 ? 's' : ''}`), h('ul', { class: 'log' }, L.map(r => h('li', {}, h('b', { class: 'num' }, r.now ?? (r.num || 'Several')), h('small', {}, [r.name, r.qty > 1 ? `${r.qty} needed` : null, r.spec || null, r.now ? `replaces ${r.num}` : null].filter(Boolean).join('. ')),
+    return h('div', {}, h('h3', {}, `Toyota part number${L.length > 1 ? 's' : ''}`), h('ul', { class: 'log' }, L.map(r => h('li', {}, h('b', { class: 'num' }, r.now ?? (r.num || 'Several')), h('small', {}, [r.name, r.qty > 1 ? `${r.qty} needed` : null, r.spec || null, r.now ? `Replaces ${r.num}` : null].filter(Boolean).join('. ')),
         r.num && h('button', { type: 'button', class: 'btn quiet', 'aria-label': `Copy ${r.now ?? r.num}`, onclick: () => navigator.clipboard.writeText(r.now ?? r.num).then(() => this.toast('Copied.'), () => this.toast(r.now ?? r.num)) }, 'Copy')))),
       h('p', { class: 'sub' }, 'From a Toyota dealer catalog, 2003 Sienna 3.0L: ', h('a', { href: N.base + L[0].page, target: '_blank', rel: 'noopener' }, 'see the page'), '. Have the shop check it against your VIN before you buy.'));
   }

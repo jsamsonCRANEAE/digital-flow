@@ -388,7 +388,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     ok(N.n > 270 && !N.bad.length, 'part numbers have the shape of Toyota numbers and belong to parts of the van', JSON.stringify(N));
     await p.evaluate(() => sienna.select('oil_filter', true));
     await p.waitForFunction(() => document.querySelector('#body .num'));
-    ok((await p.textContent('#body .num')) === '90915-YZZD1' && /replaces 90915-20003/.test(await p.textContent('#body')), 'the oil filter shows its number and the one it replaces');
+    ok((await p.textContent('#body .num')) === '90915-YZZD1' && /Replaces 90915-20003/.test(await p.textContent('#body')), 'the oil filter shows its number and the one it replaces');
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '_part.png' });
     ok(!errs.length, 'care: no errors in the console', errs.join(' | '));
     await p.context().close();
