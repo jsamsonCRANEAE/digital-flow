@@ -1,5 +1,5 @@
-// Drives the viewer the way a person would. Run: node tests/viewer.test.js [desktop | panels | engine | factory | care | phone]   (needs Playwright with Chromium)
-// With no name it runs all six, one after the other. They do not depend on each other, so they can also run side by side.
+// Drives the viewer the way a person would. Run: node tests/viewer.test.js [desktop | panels | engine | factory | care | film | phone]   (needs Playwright with Chromium)
+// With no name it runs all seven, one after the other. They do not depend on each other, so they can also run side by side.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', 'web');
@@ -154,12 +154,16 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 } });
     ok(await p.locator('#tab-factory').count() === 0, 'the factory sketch stays hidden unless asked for');
     await p.click('#tab-stories');
+    const C = JSON.parse(fs.readFileSync(path.join(ROOT, 'clips/clips.json')));
     await p.waitForSelector('.clip');
-    ok(await p.locator('.clip').count() === JSON.parse(fs.readFileSync(path.join(ROOT, 'clips/clips.json'))).length, 'every clip is listed');
-    await p.locator('.clip').first().click();
-    ok(await p.evaluate(() => document.querySelector('dialog').open), 'a clip opens');
-    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
-    ok(await p.evaluate(() => { const d = document.querySelector('dialog'); return !d.open && !d.querySelector('video').hasAttribute('src'); }), 'Escape closes it');
+    if (C.length) {
+      await p.getByRole('button', { name: C[0].title, exact: true }).waitFor();
+      ok((await Promise.all(C.map(c => p.getByRole('button', { name: c.title, exact: true }).count()))).every(n => n === 1), 'every clip is listed');
+      await p.getByRole('button', { name: C[0].title, exact: true }).click();
+      ok(await p.evaluate(() => document.querySelector('dialog').open), 'a clip opens');
+      await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+      ok(await p.evaluate(() => { const d = document.querySelector('dialog'); return !d.open && !d.querySelector('video').hasAttribute('src'); }), 'Escape closes it');
+    }
 
     // parts: search, measure, keep
     await p.click('#tab-parts');
@@ -393,6 +397,99 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     ok(!errs.length, 'care: no errors in the console', errs.join(' | '));
     await p.context().close();
   }
+  if (!only || only === 'film') {
+    const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 }, acceptDownloads: true });
+    // a van with something open, lifted and off has to come back exactly like that
+    await p.click('#tab-wrench');
+    await p.evaluate(() => { const a = sienna; a.shop.doChain(['wheel_rr'].flatMap(i => a.shop.chain([i])), { watch: false }); });
+    await run(60);
+    await p.evaluate(() => { sienna.van.set('hood', 1); sienna.van.set('lift', .6); }); await run(4);
+    const state = () => p.evaluate(() => { const { van, shop, camera } = sienna, r = x => +x.toFixed(4); return JSON.stringify([van.now, van.target, [...van.off.keys()], shop.taken, [...van.parts.values()].flatMap(q => q.group.position.toArray().map(r)), [...van.parts.values()].flatMap(q => q.fx.map(f => f.u)), camera.position.toArray().map(r), Object.values(van.lift).map(g => g.visible), sienna.look.style, van.host, [...van.parts.values()].map(q => q.state)]); });
+    const before = await state();
+    await p.click('#tab-stories');
+    await p.locator('.clip').click();
+    await p.waitForFunction(() => sienna.film.on);
+    ok(await p.evaluate(() => getComputedStyle(document.querySelector('#panel')).display === 'none' && !document.querySelector('#film').hidden), 'the film takes over the window');
+    const at = t => p.evaluate(t => { const f = sienna.film, r = x => +x.toFixed(5); f.play(false); f.seek(t); f.pose(f.t); return JSON.stringify([sienna.camera.position.toArray().map(r), sienna.camera.fov, sienna.van.now, sienna.van.theta, [...sienna.van.parts.values()].flatMap(q => q.group.position.toArray().map(r))]); }, t);
+    const a1 = await at(26.3); await at(60); await at(3); const a2 = await at(26.3);
+    ok(a1 === a2, 'a moment looks the same however you get there');
+    const words = await p.evaluate(() => { const f = sienna.film; return f.film.at.map((a, i) => { f.seek(a + f.film.shots[i].d * .6); f.pose(f.t); f.controls(); return f.said.textContent; }); });
+    ok(words.every(w => w.length > 5) && new Set(words).size === words.length, 'every shot says something, also to a screen reader', JSON.stringify(words));
+    ok(/36 of 36/.test(words.join()) && /314 parts/.test(words.join()), 'its numbers come from the model');
+    await p.keyboard.press('Escape');
+    await p.click('#tab-wrench'); await run(.2);
+    const after = await state();
+    ok(before === after, 'closing it gives back the van as it was', (() => { const A = JSON.parse(before), B = JSON.parse(after); return A.map((x, i) => JSON.stringify(x) === JSON.stringify(B[i]) ? '' : i).join(' '); })());
+    // every repair film: right order, nothing forgotten, all bolts of what came off are undone, the camera always somewhere real
+    const J = await p.evaluate(async () => {
+      const a = sienna, { film, shop, van } = a, bad = [], n = [];
+      for (const j of shop.data.jobs.filter(j => j.id !== 'all')) {
+        await film.start('job', j);
+        const F = film.film, ids = F.steps.map(s => s.id), eng = shop.data.engine.parts;
+        ids.forEach((id, i) => { if (id === 'block' && j.id === 'engine') return; for (const q of shop.svc(id).needs) if (!ids.slice(0, i).includes(q) && ids.indexOf(q) !== i) { let h = q; while (h && !ids.slice(0, i).includes(h)) h = shop.svc(h).rides; if (!h) bad.push(`${j.id}: ${id} before ${q}`); } });
+        for (let i = 0; i < F.shots.length; i += Math.max(1, F.shots.length >> 3)) { film.seek(F.at[i] + .3); film.pose(film.t); if (![...a.camera.position.toArray(), a.camera.fov].every(Number.isFinite) || a.camera.position.y < .05) bad.push(`${j.id}: camera ${i}`); }
+        film.seek(F.len); film.pose(F.len);
+        const want = j.id === 'engine' ? ['block'] : j.parts;
+        if (!want.every(id => shop.gone(id) && van.off.get(id)?.t === 1 || van.off.has(shop.svc(id).rides))) bad.push(`${j.id}: not off`);
+        for (const s of F.steps) if (s.fx.some(f => f.f.u !== 1)) bad.push(`${j.id}: ${s.id} still held`);
+        n.push(j.id + ' ' + ids.length + ' ' + Math.round(F.len) + 's');
+        film.stop();
+      }
+      return { bad, n };
+    });
+    ok(!J.bad.length && J.n.length === 16, 'sixteen repair films: order, bolts and camera hold', J.bad.slice(0, 8).join('; '));
+    console.log('      ' + J.n.join(', '));
+    // brakes: the caliper hangs from a wire, the hose stays closed and follows
+    const H = await p.evaluate(async () => {
+      const { film, shop, van } = sienna;
+      await film.start('job', shop.data.jobs.find(j => j.id === 'brakes'));
+      film.seek(film.film.len); film.pose(film.t);
+      const c = van.get('caliper_fr'), hose = c.fx.at(-1).u, up = c.group.position.y - c.org.y, m = van.hose, a = m.m.geometry.attributes.position;
+      let far = 0; for (let i = 0; i < a.count; i++) far = Math.max(far, Math.abs(m.k[i]));
+      const text = film.film.shots.flatMap(s => s.cap?.s ?? []).join(' '); film.stop();
+      return { hose, up, far, bent: m.was, text };
+    });
+    ok(H.hose === 0 && Math.abs(H.up - .16) < 1e-6 && H.far === 1 && !/brake fluid/.test(H.text) && /never by its hose/.test(H.text), 'for brake pads the caliper hangs up and its hose stays on', JSON.stringify(H));
+    // and the same with your own hands
+    await p.evaluate(() => { const { shop } = sienna; shop.clear(); shop.enter(true); shop.job = shop.data.jobs.find(j => j.id === 'brakes'); shop.doChain(shop.jobLeft(shop.job)); }); await run(140);
+    const W = await p.evaluate(() => { const { shop, van } = sienna; return [!shop.task, shop.isOff('pads_fr') && shop.isOff('pads_fl'), van.get('caliper_fl').fx.at(-1).u, shop.drained.has('brake'), van.off.get('caliper_fl').hung, JSON.parse(localStorage.getItem('sienna-garage')).includes('caliper_fl~')]; });
+    ok(W.join() === 'true,true,0,false,true,true', 'the wrench does it the same way', W.join());
+    await p.evaluate(() => { const { shop } = sienna; shop.tryBack('pads_fl'); }); await run(30);
+    await p.evaluate(() => { const { shop } = sienna; shop.tryBack('caliper_fl'); }); await run(30);
+    ok(await p.evaluate(() => { const { shop, van } = sienna; return !shop.task && !shop.isOff('caliper_fl') && van.get('caliper_fl').fx.every(f => f.u === 0); }), 'and puts it back');
+    // every fault code film
+    const K = await p.evaluate(async () => {
+      const { film, care, camera } = sienna, bad = [];
+      for (const c of care.data.codes) {
+        await film.start('code', c);
+        const F = film.film;
+        for (const i of [0, 1, F.shots.length - 1]) { film.seek(F.at[i] + F.shots[i].d * .7); film.pose(film.t); if (![...camera.position.toArray(), camera.fov].every(Number.isFinite)) bad.push(c.code); }
+        if (F.shots.length !== c.check.length + 2 + !!c.wire.length || F.shots.some(s => /undefined|null|NaN/.test(JSON.stringify({ c: s.cap, t: s.title })))) bad.push(c.code + ' shots');
+        film.stop();
+      }
+      return { bad, n: care.data.codes.length, lines: care.lines.children.length };
+    });
+    ok(!K.bad.length && K.n >= 50 && K.lines === 0, `${K.n} fault code films run and leave no wire behind`, K.bad.slice(0, 8).join());
+    // saving gives a video file
+    await p.evaluate(async () => { const { film, care } = sienna; await film.start('code', care.data.codes[0]); film.film.len = 1.2; film.film.cues = []; });
+    if (await p.getByRole('button', { name: 'Save video' }).count()) {
+      const got = p.waitForEvent('download', { timeout: 60000 });
+      await p.getByRole('button', { name: 'Save video' }).click();
+      await p.evaluate(async () => { const f = sienna.film; while (f.rec) { f.frame(performance.now()); await new Promise(r => setTimeout(r, 60)); } });
+      const d = await got, size = fs.statSync(await d.path()).size;
+      ok(/^sienna-.+\.(mp4|webm)$/.test(d.suggestedFilename()) && size > 5000, 'Save video gives a video file', `${d.suggestedFilename()} ${size}`);
+    }
+    ok(!errs.length, 'no errors in the console', errs.slice(0, 3).join(' | '));
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '_film.png' });
+    await p.close();
+    // a phone held upright: the words stand under the picture
+    const q = await open({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+    await q.p.evaluate(async () => { await sienna.film.start('job', sienna.shop.data.jobs.find(j => j.id === 'alt')); const f = sienna.film; f.play(false); f.seek(6); f.draw(); });
+    ok(await q.p.evaluate(() => { const f = sienna.film; return f.T.y > f.F.y + f.F.h && f.F.w === 390 && document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#film button')].every(b => { const r = b.getBoundingClientRect(); return r.height >= 44 && r.right <= innerWidth && r.left >= 0; }); }), 'on a phone the words stand under the picture and every button is in reach');
+    if (process.env.SHOT) await q.p.screenshot({ path: process.env.SHOT + '_film_phone.png' });
+    ok(!q.errs.length, 'no errors on the phone', q.errs.slice(0, 3).join(' | '));
+  }
+
   if (!only || only === 'phone') {
     for (const [w, hh] of [[360, 740], [412, 915], [844, 390]]) {
       const { p, errs, run } = await open({ viewport: { width: w, height: hh }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });

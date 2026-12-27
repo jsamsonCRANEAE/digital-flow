@@ -62,6 +62,13 @@ export class Care {
     van.xray = true;
     van.stateOf = p => p.id === first ? 'hot' : set.has(p.id) ? 'next' : 'solid';
     van.look();
+    this.draw(c);
+    this.app.focus(c.wire.length ? [first, 'ecu'] : [first], { fit: c.wire.length ? 1.25 : 2.4, dir: c.wire.length ? [-.75, -.35, .75] : undefined });
+    this.app.touch();
+  }
+
+  draw(c) {
+    this.lines.clear();
     for (const w of c.wire) {
       const pts = this.data.wires[w].map(p => B(...p)), curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
       for (const { r, n, m } of this.mat) {
@@ -76,8 +83,6 @@ export class Care {
         this.lines.add(s);
       }
     }
-    this.app.focus(c.wire.length ? [first, 'ecu'] : [first], { fit: c.wire.length ? 1.25 : 2.4, dir: c.wire.length ? [-.75, -.35, .75] : undefined });
-    this.app.touch();
   }
 
   // ---- service log -----------------------------------------------------------------------------------------------

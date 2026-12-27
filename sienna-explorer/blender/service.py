@@ -25,6 +25,7 @@ DIR = {'+x': (1, 0, 0), '-x': (-1, 0, 0), '+y': (0, 1, 0), '-y': (0, -1, 0), '+z
        'A': (-.174, .985, 0), 'B': (-.5, .707, -.5), 'C': (-.5, 0, -.866), 'E': (-.1, -.1, -.99), 'P': (.612, .612, .5), 'K': (-.936, 0, .351)}
 TYPE = dict(ratchet='hex', breaker='hex', impact='hex', wrench='hex', line='flare', phillips='screw', flat='clamp', hex='hex', trim='clip', pliers='clamp', snapring='', plug='', o2='', filter='', puller='', fork='', spring='', glass='', cutter='weld', prybar='', hammer='', hand='', crane='', tjack='')
 
+# hang = where a part waits, still on its last group of fasteners, when it only has to make room (Toyota ACRM033V2, chapter 33: do not disconnect the flexible hose, always support the caliper)
 # options: d = exit directions to try, needs = shop rules, flex = bends out of the way, rides = comes off with that part, bench = only once that part is on the bench,
 # first = (direction, metres), a short move that comes before the way out; jack = how far the jack holds the engine aside meanwhile, once its right mount is loose; both are checked like the way out,
 # apart = a set of pieces that come off one by one, each by whichever of the ways d suits it; a>b there means 50 mm along a, then b,
@@ -120,7 +121,7 @@ s('cam_valves', 'ratchet 10 x1 *; ratchet 10 x1 *; ratchet 10 x1 *; ratchet 10 x
 s('crank_sprocket', 'puller x1 +y', d='+y', r=.05, needs='timing_belt')
 s('timing_belt', 'hand x1 +y', d='+y', r=.05, needs='tensioner timing_cover_u timing_cover_l mount_bracket', warn='Line up the timing marks first and take a photo. Keep the crank and cams still while the belt is off.')
 s('idler', 'hex 10 x1 *', d='+y', r=.05, needs='timing_belt')
-s('tensioner', 'ratchet 12 x2 *; hex 10 x1 *', first=('+y', .010), d='-z', r=.08, needs='timing_cover_l timing_cover_u mount_bracket')
+s('tensioner', 'ratchet 12 x2 *; hex 10 x1 *', first=('+y', .010), d='1,0,-1 -z', r=.08, needs='timing_cover_l timing_cover_u mount_bracket')
 s('water_pump', 'ratchet 10 x4 *; ratchet nut 10 x2 *', d='+y', r=.07, prep='coolant', needs='timing_belt timing_cover_i')
 s('timing_cover_i', 'ratchet 10 x6 *; ratchet 12 x2 *', d='+y', r=.05, needs='cam_pulley_r cam_pulley_f idler')
 s('timing_cover_u', 'ratchet 10 x5 *', d='+y', r=.07, needs='mount_upper')
@@ -185,7 +186,8 @@ for c in ('fr', 'fl'):
     o, i = ('+y', '-y') if c[1] == 'r' else ('-y', '+y')
     s('hub_' + c, f'breaker 30 x1 {o}; puller x1 {o}', d=o, needs=f'rotor_{c}')
     s('rotor_' + c, f'hammer x2 {o}', d=o, needs=f'caliper_{c} pads_{c}')
-    s('caliper_' + c, f'ratchet 14 x2 {i}; wrench 14 x1 {i}', d='-x', r=.10, needs=f'wheel_{c}', prep='brake')
+    s('caliper_' + c, f'ratchet 14 x2 {i}; wrench 14 x1 {i}', d='-x', r=.10, needs=f'wheel_{c}', prep='brake', hang=(-.07, -.06 if c[1] == 'r' else .06, .16),
+      note='For work behind it, leave the hose on and hang the caliper from a wire. It must never hang by its hose.')
     s('pads_' + c, f'hand x1 {o}', d='-.95,0,-.3', r=.10, needs=f'caliper_{c}')
     s('knuckle_' + c, f'impact 19 x2 +x top; fork x1 -z; ratchet 10 x1 +x', d=o, needs=f'hub_{c} dust_{c} tie_rod_{c[1]} lca_{c[1]}')
     s('dust_' + c, f'ratchet 10 x3 {o}', d=o, needs=f'rotor_{c} hub_{c}')
@@ -556,6 +558,8 @@ def plan():
         e = dict(o=n, fx=fx[k], d=[round(float(x), 4) for x in DIR[d]], needs=sorted(near, key=order.index))
         if 'r' in o:
             e['r'] = o['r']
+        if 'hang' in o:
+            e['hang'] = o['hang']
         for a in ('rides', 'prep', 'warn', 'note'):
             if o.get(a):
                 e[a] = o[a]

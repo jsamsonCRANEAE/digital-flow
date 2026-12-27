@@ -180,6 +180,7 @@ export class Van {
       p.group.quaternion.copy(n.q);
     }
     this.struts(H.hatch);
+    this.hoses();
     this.root.position.y = s.lift;
     const out = Math.min(1, s.explode * 2.5) * 1.7;
     for (const [k, g] of Object.entries(this.lift)) {
@@ -216,7 +217,7 @@ export class Van {
       const t = o.t * this.offK, lead = o.first ? .3 : 0, a = ease(clamp((t / o.cut - lead) / (1 - lead))), b = ease(clamp((t - o.cut) / (1 - o.cut)));
       const d = o.d.clone().applyQuaternion(q), mid = pos.clone().addScaledVector(d, o.r), to = o.spot.clone();
       if (o.first) { const f = o.first.clone().applyQuaternion(q); mid.add(f); pos = pos.clone().addScaledVector(f, ease(clamp(t / o.cut / .3))); }      // a short move that frees it, then the way out
-      to.y -= this.now.lift;
+      if (!o.hung) to.y -= this.now.lift;                      // the table stands on the floor, a hung part goes up with the van
       if (o.spin) q = new Q().setFromAxisAngle(d, a * o.spin).multiply(q);
       if (b > 0) {
         pos = mid.clone().lerp(to, b);
@@ -260,6 +261,32 @@ export class Van {
         pos.sub(p0).applyQuaternion(q).add(p1);
       }
     }
+  }
+
+  // The two front brake hoses follow a caliper that hangs from its wire, or are left where they were when it is off for good
+  hoses() {
+    const L = ['caliper_fr', 'caliper_fl'].map(id => { const p = this.parts.get(id), o = this.off.get(id); return o?.hung && p.now ? p.now.pos.clone().sub(p.home.pos) : new V3(); });
+    if (!this.hose && !L.some(d => d.lengthSq())) return;
+    if (!this.hose) {
+      const m = this.parts.get('brake_lines').meshes.find(m => m.userData.tint === 'rubber'), a = m.geometry.attributes.position, org = this.parts.get('brake_lines').org, v = new V3(), n = a.count, k = new Float32Array(n), rest = new Float32Array(n * 3);
+      const from = [.022, .561, .535], to = [-.108, .690, .392], d = to.map((x, i) => x - from[i]), len = d.reduce((s, x) => s + x * x, 0);          // from the bracket on the body to the caliper
+      for (let i = 0; i < n; i++) {
+        v.fromBufferAttribute(a, i).toArray(rest, i * 3);
+        v.applyMatrix4(m.matrix).add(org);
+        const q = ease(clamp(((v.x - from[0]) * d[0] + (Math.abs(v.z) - from[1]) * d[1] + (v.y - from[2]) * d[2]) / len));
+        k[i] = v.z < 0 ? q : -q;                                              // passenger side positive
+      }
+      m.geometry = m.geometry.clone();
+      m.geometry.setAttribute('position', new THREE.BufferAttribute(rest.slice(), 3));
+      m.frustumCulled = false;
+      this.hose = { m, k, rest, back: new THREE.Matrix3().setFromMatrix4(m.matrix).invert(), was: '' };
+    }
+    const h = this.hose, key = L.map(d => d.toArray()).join();
+    if (key === h.was) return;
+    h.was = key;
+    const D = L.map(d => d.clone().applyMatrix3(h.back)), a = h.m.geometry.attributes.position;
+    for (let i = 0; i < h.k.length; i++) { const e = D[h.k[i] >= 0 ? 0 : 1], w = Math.abs(h.k[i]); a.setXYZ(i, h.rest[i * 3] + e.x * w, h.rest[i * 3 + 1] + e.y * w, h.rest[i * 3 + 2] + e.z * w); }
+    a.needsUpdate = true;
   }
 
   // Gas struts telescope: the tube stays aimed at the hatch end, the rod slides out of it

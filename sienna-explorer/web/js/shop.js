@@ -131,7 +131,8 @@ export class Shop {
   chain(ids) {
     const all = new Set(), add = id => { if (all.has(id) || this.gone(id) && !ids.includes(id) || this.isOff(id)) return; for (const q of this.blockers(id)) add(q); all.add(id); };
     ids.forEach(add);
-    return [...all].sort((a, b) => this.svc(a).o - this.svc(b).o);
+    const o = id => id === 'battery_cables' ? -1 : this.svc(id).o;               // the battery is cut off before anything else is touched
+    return [...all].sort((a, b) => o(a) - o(b));
   }
   jobParts(j) { return j.parts[0] === '*' ? [...this.van.parts.keys()] : j.parts[0] === '@engine' ? this.data.engine.needs : j.parts; }
   jobLeft(j) {
@@ -239,9 +240,28 @@ export class Shop {
     yield* this.tween(sec, k => { o.position.lerpVectors(a, h.pos, k); o.quaternion.slerpQuaternions(qa, h.q, k); });
   }
 
+  // Where the tool is at k of one fastener's work, from 0 to 1. The films use this too
+  swing(f, tool, k, back) {
+    const kind = this.tools[tool].kind, o = this.nodes.get('tool_' + tool), T = TURNS[kind] ?? 0, s = back ? 1 : -1;
+    let roll = 0, lift = 0, tilt = 0;
+    if (kind === 'turn') { const w = k * T; roll = s * -(Math.abs((w % 1) * 2 - 1) - .5) * 1.15; }
+    else if (kind === 'impact') roll = Math.sin(k * 90) * .012;
+    else if (kind === 'spin') roll = s * k * T;
+    else if (kind === 'pry') tilt = Math.sin(k * Math.PI) * .5;
+    else if (kind === 'strike') lift = Math.abs(Math.cos(k * Math.PI)) * .11;
+    else if (kind === 'cut') lift = (1 - Math.sin(k * Math.PI)) * .03;
+    const e = this.toolPose(f, tool, roll, lift);
+    o.position.copy(e.pos);
+    o.quaternion.copy(e.q);
+    if (tilt) o.quaternion.multiply(new Q().setFromAxisAngle(new V3(0, 0, 1), tilt));
+    if (kind === 'squeeze') o.scale.set(1 - .16 * Math.sin(k * Math.PI), 1, 1);
+    this.socketOn(o, f);
+    if (this.sock.visible) this.sock.quaternion.multiply(new Q().setFromAxisAngle(UP, s * k * T));
+  }
+
   // Undo (or do up) one fastener
   *turn(f, tool, back, sec) {
-    const kind = this.tools[tool].kind, o = this.nodes.get('tool_' + tool), T = TURNS[kind] ?? 0, s = back ? 1 : -1;
+    const kind = this.tools[tool].kind, o = this.nodes.get('tool_' + tool);
     play(kind, sec / Math.max(1, this.fast));
     if (kind === 'heavy') {                                   // the jack or crane rolls in and takes the weight
       const w = this.world(f).p, a = o.position.clone(), q0 = o.quaternion.clone();
@@ -249,24 +269,7 @@ export class Shop {
       yield* this.tween(sec, k => { o.position.lerpVectors(a, to, k); o.quaternion.slerpQuaternions(q0, q1, k); f.u = back ? 1 - k : k; });
       return;
     }
-    yield* this.tween(sec, k => {
-      f.u = back ? 1 - k : k;
-      if (!o) return;
-      let roll = 0, lift = 0, tilt = 0;
-      if (kind === 'turn') { const w = k * T; roll = s * -(Math.abs((w % 1) * 2 - 1) - .5) * 1.15; }
-      else if (kind === 'impact') roll = Math.sin(k * 90) * .012;
-      else if (kind === 'spin') roll = s * k * T;
-      else if (kind === 'pry') tilt = Math.sin(k * Math.PI) * .5;
-      else if (kind === 'strike') lift = Math.abs(Math.cos(k * Math.PI)) * .11;
-      else if (kind === 'cut') lift = (1 - Math.sin(k * Math.PI)) * .03;
-      const e = this.toolPose(f, tool, roll, lift);
-      o.position.copy(e.pos);
-      o.quaternion.copy(e.q);
-      if (tilt) o.quaternion.multiply(new Q().setFromAxisAngle(new V3(0, 0, 1), tilt));
-      if (kind === 'squeeze') o.scale.set(1 - .16 * Math.sin(k * Math.PI), 1, 1);
-      this.socketOn(o, f);
-      if (this.sock.visible) this.sock.quaternion.multiply(new Q().setFromAxisAngle(UP, s * k * T));
-    });
+    yield* this.tween(sec, k => { f.u = back ? 1 - k : k; if (o) this.swing(f, tool, k, back); });
     if (o) o.scale.setScalar(1);
     f.spun = 0;
     play(back ? (kind === 'turn' ? 'click' : 'set') : 'drop');
@@ -286,24 +289,28 @@ export class Shop {
   }
 
   // ---- taking off and putting back -----------------------------------------------------------------------------------
-  *takeOff(id) {
+  // A caliper that only has to make room hangs from a wire, its hose still on. In a job about it, or when you pick it yourself, it comes off for good
+  hangs(id) { return !!this.svc(id).hang && !!this.job && !this.job.parts.includes(id) && this.job.parts[0] !== '*'; }
+  hung(id) { const g = this.svc(id).hang; return g && { spot: this.van.get(id).org.clone().add(Ba(g)), arc: 0, hung: true }; }
+  tied(f) { return !!this.svc(f.part.id).hang && f.gi === this.svc(f.part.id).fx.length - 1; }                        // the hose
+  *takeOff(id, hang = this.hangs(id)) {
     const p = this.van.get(id), s = this.svc(id);
     if (this.isOff(id)) return;
     while (this.van.now.hood !== this.van.target.hood || this.van.now.lift !== this.van.target.lift) { yield .05; if (this.halt) return; }
-    yield* this.drain(s.prep);
-    const last = yield* this.undo(p);
+    if (!hang) yield* this.drain(s.prep);
+    const last = yield* this.undo(p, hang);
     if (last === false) return;
     if (last) this.back = this.toolHome(last, .3);
-    this.pullOut(id);
+    this.pullOut(id, hang ? this.hung(id) : undefined);
     if (this.back) { yield* this.back; this.back = null; }
     yield s.flex ? .3 : .45;
   }
   // Undo what still holds a part. Gives the last tool in use, or false when stopped halfway
-  *undo(p) {
+  *undo(p, hang) {
     let last = null;
     const n = p.fx.length, quick = n > 16 ? .3 : n > 8 ? .5 : n > 4 ? .75 : 1;
     for (const f of p.fx) {
-      if (f.u >= 1) continue;
+      if (f.u >= 1 || hang && this.tied(f)) continue;
       if (this.halt) { if (last) yield* this.toolHome(last); return false; }
       const t = this.rules || !this.held || f.group.t === 'hand' ? f.group.t : this.held;
       if (last && last !== t) yield* this.toolHome(last, .2);
@@ -313,10 +320,13 @@ export class Shop {
     }
     return last;
   }
-  pullOut(id, how = {}) {
-    const s = this.svc(id), p = this.van.get(id), d = Ba(s.d).normalize();
-    const spot = how.spot ?? this.findSpot(id);
-    this.van.off.set(id, { goal: 1, t: this.van.off.get(id)?.t ?? 0, v: how.v ?? .85, d, r: s.r ? Math.max(s.r, .06) + .05 : .26, cut: .38, arc: .35, spin: s.self ? 14 : 0, spot, first: s.first ? Ba(s.first) : null, ...how });
+  // The way a part takes from the van to its place in the shop
+  way(id, how = {}) {
+    const s = this.svc(id);
+    return { goal: 1, t: this.van.off.get(id)?.t ?? 0, v: .85, d: Ba(s.d).normalize(), r: s.r ? Math.max(s.r, .06) + .05 : .26, cut: .38, arc: .35, spin: s.self ? 14 : 0, first: s.first ? Ba(s.first) : null, ...how, spot: how.spot ?? this.findSpot(id) };
+  }
+  pullOut(id, how) {
+    this.van.off.set(id, this.way(id, how));
     if (!this.taken.includes(id)) this.taken.push(id);
     this.van.dirty = true;
     this.look();
@@ -334,6 +344,7 @@ export class Shop {
     let last = null;
     for (const f of [...fx].reverse()) {
       let t = f.group.t;
+      if (!f.u) continue;                                      // never undone: the hose of a caliper that hung from a wire
       const tq = this.svc(f.part.id).tq;
       if (tq && tq[1] >= 15 && ['impact', 'ratchet', 'breaker'].includes(t)) t = 'torque';
       if (t === 'cutter') { f.u = 0; continue; }
@@ -344,6 +355,8 @@ export class Shop {
     }
     if (last) yield* this.toolHome(last, .25);
   }
+  pulled() { this.pull = true; for (const k of this.data.engine.parts) if (k !== 'block' && !this.van.host[k]) this.van.host[k] = 'block'; }      // from now on all of it rides on the block
+  down() { const E = this.data.engine; return { first: Ba(E.first), d: B(0, 0, -1), r: E.down, cut: .55, arc: 0, v: .3, spot: B(-3.05, -this.van.get('block').org.z, .9) }; }
   *engineOut() {
     // engine, gearbox and front frame come down together, as in Toyota's manual: the jack takes the weight, the frame's bolts come out, and it all goes down and forward
     const E = this.data.engine, j = this.nodes.get('tool_tjack'), b = this.van.get('block'), at = x => new V3(x, 0, b.org.z);
@@ -357,9 +370,8 @@ export class Shop {
     const a = j.position.clone(), qa = j.quaternion.clone(), q1 = new Q();
     play('heavy', 1);
     yield* this.tween(1.2, k => { j.position.lerpVectors(a, at(b.org.x), k); j.quaternion.slerpQuaternions(qa, q1, k); });
-    this.pull = true;
-    for (const k of E.parts) if (k !== 'block' && !this.van.host[k]) this.van.host[k] = 'block';
-    this.pullOut('block', { first: Ba(E.first), d: B(0, 0, -1), r: E.down, cut: .55, arc: 0, v: .3, spot: B(-3.05, b.org.z * -1, .9) });
+    this.pulled();
+    this.pullOut('block', this.down());
     const o = this.van.off.get('block');
     play('heavy', 3);
     while (o.t < 1) { j.position.copy(at(b.group.position.x)); yield .02; }
@@ -387,11 +399,11 @@ export class Shop {
     if (!this.fits(f)) return this.app.ui.toast(`${this.tools[this.held].name} does not fit. This takes: ${this.toolName(f.group)}.`);
     const self = this;
     this.run((function* () {
-      yield* self.drain(self.svc(id).prep);
+      if (!self.hangs(id) || self.tied(f)) yield* self.drain(self.svc(id).prep);
       const t = self.rules || !self.held || f.group.t === 'hand' ? f.group.t : self.held;
       if (t !== 'hand' && self.tools[t].kind !== 'heavy') yield* self.toolTo(f, t, .35);
       yield* self.turn(f, t, false, TIME[self.tools[t].kind]);
-      if (self.left(id).length) { if (t !== 'hand') yield* self.toolHome(t, .3); } else yield* self.takeOff(id);
+      if (self.left(id).some(q => !self.hangs(id) || !self.tied(q))) { if (t !== 'hand') yield* self.toolHome(t, .3); } else yield* self.takeOff(id);
       if (self.active === t) yield* self.toolHome(t, .3);
     })());
   }
@@ -408,7 +420,7 @@ export class Shop {
         self.look();
         self.app.ui.work?.step(id, ++seen, list.length);
         if (watch) { self.goSee(id); yield list.length > 60 ? .3 : 1.3 * Math.min(1, self.fast * .6); }
-        yield* id === '@engine' ? self.engineOut() : self.takeOff(id);
+        yield* id === '@engine' ? self.engineOut() : self.takeOff(id, self.svc(id).hang && (self.hangs(id) || !self.job && id !== list.at(-1)));
       }
     })());
   }
@@ -447,16 +459,17 @@ export class Shop {
   }
   // Put a finished state back without animation
   restore(ids) {
-    for (const id of ids) {
+    for (const x of ids) {
+      const hang = x.endsWith('~'), id = hang ? x.slice(0, -1) : x;
       if (id === '@engine' || !this.van.get(id) || this.isOff(id)) continue;
-      for (const f of this.van.get(id).fx) f.u = 1;
-      this.pullOut(id);
+      for (const f of this.van.get(id).fx) f.u = hang && this.tied(f) ? 0 : 1;
+      this.pullOut(id, hang ? this.hung(id) : undefined);
       this.van.off.get(id).t = 1;
     }
     this.van.dirty = true;
     this.look();
   }
-  save() { try { if (this.taken.length && !this.pull) localStorage.setItem(SAVE, JSON.stringify(this.taken)); else localStorage.removeItem(SAVE); } catch { /* storage is off */ } }
+  save() { try { if (this.taken.length && !this.pull) localStorage.setItem(SAVE, JSON.stringify(this.taken.map(id => this.van.off.get(id)?.hung ? id + '~' : id))); else localStorage.removeItem(SAVE); } catch { /* storage is off */ } }
   saved() { try { return JSON.parse(localStorage.getItem(SAVE)) ?? []; } catch { return []; } }
 
   // ---- laying parts out -------------------------------------------------------------------------------------------------

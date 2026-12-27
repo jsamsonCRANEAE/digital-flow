@@ -113,7 +113,8 @@ pip install -r blender/requirements.txt     # Python 3.13
 python blender/render.py stills             # Cycles frames for the Kling kit
 python blender/render.py blend sienna.blend # rigged scene to open in Blender
 node kling/capture.js blueprint             # motion clips from the viewer
-node tests/viewer.test.js                   # both need Playwright; add desktop, panels, engine, factory or phone to run one group
+node kling/capture.js --film reel           # a film of the Stories, Wrench or Care tab as a video file; how films are made is in data/look/FILM.md
+node tests/viewer.test.js                   # both need Playwright; add desktop, panels, engine, factory, care, film or phone to run one group
 python blender/export_unreal.py             # the package for Unreal, from the finished van and bench
 python3 -B tests/test_unreal.py             # checks that package and its editor scripts without Unreal
 python3 -B tests/test_play.py             # hands-on repair in Unreal: all 17 jobs by the rules, then with keys, mouse and rays; add shop or walk for one half

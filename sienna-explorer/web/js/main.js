@@ -9,6 +9,7 @@ import { Trace } from './trace.js';
 import { Lab } from './lab.js';
 import { Factory } from './factory.js';
 import { Care } from './care.js';
+import { Film } from './film.js';
 import { STORIES, VIEWS } from './stories.js';
 import SIZES from './sizes.js';
 import { real } from './real.js';
@@ -90,11 +91,15 @@ async function boot() {
   const trace = app.trace = new Trace(app);
   app.stage = look.stage;
   const lab = app.lab = new Lab(app), factory = app.factory = new Factory(app);
+  const film = app.film = new Film(app);
+  app.lamp = lamp;
+  Object.defineProperty(app, 'pr', { get: () => pr });
   app.lamps = LAMPS;
   app.windows = WINDOWS;
   Object.defineProperty(app, 'version', { get: () => `${van.rev} ${shop.rev} ${shop.on} ${app.wear} ${app.paint}` });
 
   app.resize = () => {
+    if (film.on) return film.layout();
     const w = innerWidth, H = innerHeight;
     const css = getComputedStyle(document.documentElement);
     const sheet = phone.matches && H > 480 ? parseFloat(css.getPropertyValue('--sheet')) : 0;
@@ -294,7 +299,7 @@ async function boot() {
   stick.addEventListener('pointerdown', e => { sid = e.pointerId; stick.setPointerCapture(sid); move(e); if (!hinted) endHint(); });
   stick.addEventListener('pointermove', move);
   for (const t of ['pointerup', 'pointercancel']) stick.addEventListener(t, e => { if (e.pointerId === sid) { sid = null; mover.stick = { x: 0, y: 0 }; stick.firstElementChild.style.transform = ''; } });
-  addEventListener('keydown', e => { if (factory.on) return; if (!hinted && /Key[WASD]/.test(e.code)) endHint(); if (lab.on) { if (e.key === 'Escape' && !$('#cinema').open) lab.up(); return; } if (e.key === 'Escape' && !$('#cinema').open) { if (van.selected) app.select(null); } if (e.code === 'KeyE' && shop.on && ui.tab === 'wrench' && van.selected && !/INPUT|SELECT/.test(e.target.tagName)) shop.doOne(van.selected); });
+  addEventListener('keydown', e => { if (factory.on || film.on) return; if (!hinted && /Key[WASD]/.test(e.code)) endHint(); if (lab.on) { if (e.key === 'Escape' && !$('#cinema').open) lab.up(); return; } if (e.key === 'Escape' && !$('#cinema').open) { if (van.selected) app.select(null); } if (e.code === 'KeyE' && shop.on && ui.tab === 'wrench' && van.selected && !/INPUT|SELECT/.test(e.target.tagName)) shop.doOne(van.selected); });
 
   mover.onMode = () => { ui?.sync(); hint(); };
   let ui = null;
@@ -316,6 +321,7 @@ async function boot() {
   app.frame = now => {
     const dt = Math.max(0, Math.min(.05, (now - last) / 1000));
     last = now;
+    if (film.on) { film.frame(now); return; }
     if (factory.on) { factory.frame(dt); return; }
     if (lab.on) { lab.frame(dt); return; }
     const work = shop.step(dt), a = van.step(dt), b = mover.step(dt);

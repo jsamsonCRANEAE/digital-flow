@@ -112,6 +112,15 @@ a{color:var(--red-d)}
 #cinema video{width:100%;display:block;border-radius:4px;background:#000;max-height:76vh}#cinema form{display:flex;justify-content:flex-end;padding-top:10px}
 .clip{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;padding:8px}.clip img{width:104px;height:59px;object-fit:cover;border-radius:4px;background:var(--well);display:block}
 .clip b{font-size:17px}
+.film header,.film #panel,.film #hint,.film #stick,.film #trace,.film #scale{display:none!important}
+.film #view{inset:auto;left:var(--fx);top:var(--fy);width:var(--fw);height:var(--fh);cursor:default}
+body.film{background:#0b0c0d}
+#film{position:fixed;inset:0}#film canvas{position:absolute;inset:0;width:100%;height:100%}
+#film .strip{position:absolute;left:0;right:0;bottom:0;height:calc(68px + env(safe-area-inset-bottom));padding:0 max(var(--gap),env(safe-area-inset-right)) env(safe-area-inset-bottom) max(var(--gap),env(safe-area-inset-left));display:flex;align-items:center;gap:10px;background:#0b0c0d;color:#fff}
+#film .strip .btn{white-space:nowrap;background:#24272a;color:#fff;border-color:#3d4247}#film .strip .go{background:var(--red);border-color:var(--red);min-width:104px}#film .strip .btn:disabled{opacity:.5}
+#film :focus-visible{outline-color:#fff}
+@media(max-width:560px){#film .strip{height:calc(124px + env(safe-area-inset-bottom));flex-wrap:wrap;align-content:center;gap:4px 10px}#film .strip input{order:-2;flex:1 1 60%}#film .strip output{order:-1}#film .strip .btn{flex:1}}
+#film input{flex:1;min-width:60px}#film output{font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}
 #scale{display:none;position:fixed;left:max(var(--gap),env(safe-area-inset-left));bottom:max(var(--gap),env(safe-area-inset-bottom));height:30px;border:2px solid #fff;border-top:0;color:#fff;font-weight:600;font-size:15px;line-height:26px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;filter:drop-shadow(0 0 2px rgba(0,0,0,.7));pointer-events:none}
 .fac #mode,.fac #hint,.fac #stick,.fac #trace,.fac #rays{display:none}
 .lab #scale{display:block}.lab #mode,.lab #hint{display:none}.lab #trace{bottom:calc(max(var(--gap),env(safe-area-inset-bottom)) + 44px)}

@@ -189,14 +189,18 @@ export class UI {
     return out;
   }
 
+  // A film of this job or fault code, directed from the same tables
+  watch(kind, x) { return h('button', { type: 'button', class: 'btn', onclick: () => this.app.film.start(kind, x) }, 'Watch the film'); }
+
   jobCard(j, name) {
     const { shop, van } = this.app, left = shop.jobLeft(j), nxt = left[0];
     const leave = h('button', { type: 'button', class: 'btn', style: 'align-self:flex-start', onclick: () => { shop.job = null; this.draw(); } }, 'All jobs');
-    if (!nxt) return [h('div', { class: 'stack' }, leave, h('h2', {}, j.name), h('p', {}, j.id === 'engine' ? 'Engine, gearbox and front frame stand on the jack. Keep going if you like: every part on them still comes off.' : 'It is off. Put everything back on when you have had a look.'))];
+    if (!nxt) return [h('div', { class: 'stack' }, leave, h('h2', {}, j.name), h('p', {}, j.id === 'engine' ? 'Engine, gearbox and front frame stand on the jack. Keep going if you like: every part on them still comes off.' : 'It is off. Put everything back on when you have had a look.')), j.id === 'all' ? null : this.watch('job', j)];
     return [h('div', { class: 'stack' }, leave, h('h2', {}, j.name), h('p', { class: 'sub' }, `${left.length} step${left.length > 1 ? 's' : ''} left`)),
       h('ol', { class: 'steps' }, left.slice(0, 7).map((id, i) => h('li', { class: i ? '' : 'on' }, h('button', { type: 'button', onclick: () => id === '@engine' ? shop.goSee(id) : this.app.select(id, true) }, name(id), id === '@engine' ? null : h('small', {}, this.holds(id)))))),
       left.length > 7 ? h('p', { class: 'sub' }, `Then ${left.length - 7} more.`) : null,
-      h('div', { class: 'grid' }, h('button', { type: 'button', class: 'btn go', onclick: () => shop.doChain([nxt]) }, 'Do the next step'), h('button', { type: 'button', class: 'btn', onclick: () => shop.doChain(left) }, 'Do the whole job'))];
+      h('div', { class: 'grid' }, h('button', { type: 'button', class: 'btn go', onclick: () => shop.doChain([nxt]) }, 'Do the next step'), h('button', { type: 'button', class: 'btn', onclick: () => shop.doChain(left) }, 'Do the whole job')),
+      j.id === 'all' ? null : this.watch('job', j)];
   }
   holds(id) {
     const { shop, van } = this.app, g = shop.svc(id).fx, n = van.get(id).fx.length;
@@ -257,7 +261,7 @@ export class UI {
     const { care, van } = this.app, s = care.data.sources[c.src];
     return [
       h('div', { class: 'stack' }, h('button', { type: 'button', class: 'btn', style: 'align-self:flex-start', onclick: () => { care.show(null); this.draw(); } }, 'All codes'),
-        h('p', { class: 'sub' }, c.code), h('h2', { id: 'codetitle', tabindex: '-1' }, c.title), h('p', {}, c.says)),
+        h('p', { class: 'sub' }, c.code), h('h2', { id: 'codetitle', tabindex: '-1' }, c.title), h('p', {}, c.says), this.watch('code', c)),
       h('div', {}, h('h3', {}, 'What to check, easy things first'), h('ol', { class: 'steps' }, c.check.map(([t, id], i) => h('li', { class: i ? '' : 'on' }, h('button', { type: 'button', onclick: () => this.app.focus([id], { fit: 2.2 }) }, t, h('small', {}, van.get(id).name)))))),
       h('p', { class: 'sub' }, c.wire.length ? 'The yellow line is the wire from the part to the engine computer. Its plug stands where it belongs. The way in between is our estimate until your wiring manual is in.' : 'The wire of this one is not drawn yet. It comes with your wiring manual.'),
       h('p', { class: 'sub' }, 'From: ', s.url ? h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.name) : s.name, `, ${s.note}. A code names a circuit, not a broken part: test before you buy.`),
@@ -321,8 +325,11 @@ export class UI {
     const { story, step } = this.app;
     if (!story) {
       return [
-        h('div', { class: 'stack' }, STORIES.map(s => h('button', { type: 'button', class: 'card', onclick: () => this.app.start(s.id) }, h('b', {}, s.title), h('span', {}, s.lead)))),
-        this.clips?.length ? h('div', {}, h('h3', {}, 'Rendered clips'), h('div', { class: 'stack' }, this.clips.map(c => h('button', { type: 'button', class: 'card clip', onclick: () => this.play(c) }, h('img', { src: 'clips/' + c.poster, alt: '', loading: 'lazy' }), h('div', {}, h('b', {}, c.title), h('span', {}, c.made)))))) : null
+        h('div', { class: 'stack' }, h('h3', { style: 'margin:0' }, 'Film'),
+          h('button', { type: 'button', class: 'card clip', onclick: () => this.app.film.start('reel') }, h('img', { src: 'clips/reel.jpg', alt: '', loading: 'lazy' }), h('div', {}, h('b', {}, 'The van, part by part'), h('span', {}, 'A minute, played live. Pause it and scrub.'))),
+          h('p', { class: 'sub' }, 'Repair jobs and fault codes have films too. Open one on the Wrench or Care tab.'),
+          this.clips?.map(c => h('button', { type: 'button', class: 'btn', onclick: () => this.play(c) }, c.title))),
+        h('div', { class: 'stack' }, h('h3', { style: 'margin:0' }, 'Step by step'), STORIES.map(s => h('button', { type: 'button', class: 'card', onclick: () => this.app.start(s.id) }, h('b', {}, s.title), h('span', {}, s.lead))))
       ];
     }
     const s = story.steps[step], last = step === story.steps.length - 1;
