@@ -13,7 +13,8 @@ NEW IN 1.2
  - Shorter delay, reported to the DAW, so guitar tracks stay in time.
  - TOUCH, DOUBLE, WHAMMY and ECHO knobs. Echo follows the song's tempo.
  - A/B compare, tuner, and SAVE PRESET for your own sounds.
- - A front panel that has been on the road for decades (1.2.1).
+ - A front panel that has been on the road for decades (1.2.1), with a
+   cassette and strings to match (1.2.2).
  - Low notes close together no longer sound rough through Drop.
 
 PLEASE TEST

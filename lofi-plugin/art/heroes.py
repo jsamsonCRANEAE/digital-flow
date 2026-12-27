@@ -23,16 +23,98 @@ def empty(loc=(0, 0, 0)):
     return e
 
 
+# ------------------------------------------------------------------ age
+def hairs(n, scale, seed, lo=.655, angles=(.3, .95, 1.6, 2.3, 2.9), thin=46, space="World"):
+    """Fine scratches in a few directions that are never square to each other."""
+    h = 0.0
+    for i, a in enumerate(angles):
+        one = n.step(n.noise(scale * (1 + .17 * i), 2, (1, thin, 1), offset=seed + 5 * i, turn=a, space=space), lo + .01 * i, lo + .045 + .01 * i)
+        here = n.step(n.noise(scale * .33, 3, offset=seed + 9 * i + 2, space=space), .46, .64)          # in patches, the way things get dragged
+        h = n.math("MAXIMUM", h, n.math("MULTIPLY", one, here))
+    return h
+
+
+def aged(name, colour, worn, seed, k=1.0, metal=0.0, rough=.4, patina=.35, scratch=.6, dirt=.8, dust="#4a3a28", edge=.8, bev=.05,
+         spots=0.0, spot="#5a2a12", space="World", reach=.35, **kw):
+    """A surface with years on it. k is its scale: bigger is finer. Returns the material, its nodes and its colour."""
+    m = mat(name, colour, metal=metal, rough=rough, **kw)
+    n = Nodes(m)
+    hair = hairs(n, 1.6 * k, seed, space=space)
+    e = n.math("MULTIPLY", n.edges(bev), n.step(n.noise(1.6 * k, 5, offset=seed + 1, space=space), .32, .58), True)
+    grime = n.math("MULTIPLY", n.step(n.corners(reach), .10, .55), n.step(n.noise(1.3 * k, 4, offset=seed + 7, space=space), .15, .55), True)
+    cloud = n.step(n.noise(.55 * k, 5, offset=seed + 3, space=space), .36, .68)
+    pit = n.math("MULTIPLY", n.step(n.noise(5 * k, 5, offset=seed + 11, space=space), .60, .70), n.step(n.noise(.8 * k, 3, offset=seed + 13, space=space), .62 - .3 * spots, .74 - .3 * spots), True) if spots else 0.0
+    c = n.mix(n.math("MULTIPLY", cloud, patina), colour, worn)
+    c = n.mix(n.math("MULTIPLY", hair, scratch), c, worn if not metal else "#3a322b")
+    c = n.mix(n.math("MULTIPLY", e, edge), c, worn)
+    c = n.mix(n.math("MULTIPLY", grime, dirt), c, dust)
+    if spots:
+        c = n.mix(pit, c, n.mix(n.noise(9 * k, 4, offset=seed, space=space), "#2a1208", spot))
+    ro = n.lerp(grime, n.lerp(n.math("MULTIPLY", cloud, .7), n.lerp(hair, rough, min(1, rough + .28)), min(1, rough + .22)), .92)
+    n.set(Base_Color=c, Roughness=n.lerp(pit, ro, .95) if spots else ro,
+          Normal=n.bump(n.math("ADD", n.math("MULTIPLY", hair, -.7), n.math("MULTIPLY", n.noise(9 * k, 4, offset=seed + 2, space=space), .30)), .45, .02))
+    if metal:
+        n.set(Metallic=n.math("SUBTRACT", metal, n.math("MULTIPLY", n.math("MAXIMUM", grime, pit), .85), True))
+    return m, n, c
+
+
+def see_through(n, hole):
+    """Cuts the material away where hole is 1: torn paper, worn ink."""
+    out = next(q for q in n.nt.nodes if q.type == "OUTPUT_MATERIAL")
+    x, clear = n.new("MixShader"), n.new("BsdfTransparent")
+    n.put(x.inputs[0], hole)
+    n.nt.links.new(n.bsdf.outputs[0], x.inputs[1])
+    n.nt.links.new(clear.outputs[0], x.inputs[2])
+    n.nt.links.new(x.outputs[0], out.inputs[0])
+
+
+def far(n, x, y, sx=1.0, sy=1.0):
+    """Distance on the ground plane from a point, stretched."""
+    q = n.new("SeparateXYZ")
+    n.put(q.inputs[0], n.new("NewGeometry").outputs["Position"])
+    dx, dy = n.math("MULTIPLY", n.math("SUBTRACT", q.outputs[0], x), sx), n.math("MULTIPLY", n.math("SUBTRACT", q.outputs[1], y), sy)
+    return n.math("SQRT", n.math("ADD", n.math("MULTIPLY", dx, dx), n.math("MULTIPLY", dy, dy)))
+
+
+def crack(n, scale, seed, width=.02, bend=.35, stretch=(1, 1, 1)):
+    """Thin wandering cracks."""
+    v = n.new("TexVoronoi", feature="DISTANCE_TO_EDGE")
+    add = n.new("VectorMath", operation="ADD")
+    mp = n.new("Mapping")
+    mp.inputs["Scale"].default_value = stretch
+    mp.inputs["Location"].default_value = (seed, seed * 1.7, 0)
+    n.put(mp.inputs[0], n.new("NewGeometry").outputs["Position"])
+    n.put(add.inputs[0], mp.outputs[0])
+    n.put(add.inputs[1], n.math("MULTIPLY", n.noise(scale * 1.5, 4, offset=seed, space="World"), bend / scale * 2))
+    n.put(v.inputs["Vector"], add.outputs[0])
+    v.inputs["Scale"].default_value = scale
+    return n.step(v.outputs["Distance"], width, width * .2)
+
+
 # ------------------------------------------------------------------ strings
 def strings(n):
     """Wound strings swinging over an offset-guitar single coil."""
     world_color((0.25, 0.18, 0.35), 0.25)
-    body = mat("body", "#0d2c38", rough=0.14, Coat_Weight=1.0, Coat_Roughness=0.03, metal=0.35)
-    guard = mat("guard", "#e9dcc3", rough=0.28, Coat_Weight=0.4)
-    chrome = mat("chrome", "#ece7e2", metal=1, rough=0.10)
-    white = mat("cover", "#efe6d6", rough=0.35, Subsurface_Weight=0.15)
-    pole = mat("pole", "#b9b4ae", metal=1, rough=0.30)
-    nickel = mat("nickel", "#d8cdbb", metal=1, rough=0.22)
+    body, q, c = aged("body", "#0d2c38", "#3b5a60", 2.0, 1.2, metal=.3, rough=.20, patina=.30, scratch=.55, dirt=.5, Coat_Weight=.8, Coat_Roughness=.12)
+    check = q.math("MULTIPLY", crack(q, 1.5, 3.0, .016, .25, (.35, 1.3, 1)), q.step(q.noise(.5, 3, offset=5, space="World"), .40, .56), True)      # lacquer checking
+    bare = q.step(q.math("ADD", far(q, 4.6, .2, .55, .40), q.math("MULTIPLY", q.noise(1.4, 6, offset=8, space="World"), 2.2)), 1.86, 1.72)         # worn through by an arm
+    wood = q.mix(q.step(q.noise(2.2, 8, (.25, 5, 1), space="World"), .3, .7), "#33281e", "#6a5a44")
+    q.set(Base_Color=q.mix(bare, q.mix(q.math("MULTIPLY", check, .8), c, "#04090b"), wood), Coat_Weight=q.lerp(bare, .8, 0.0), Metallic=q.lerp(bare, .3, 0.0), Roughness=q.lerp(bare, .20, .7))
+    guard, q, c = aged("guard", "#d8cfb8", "#b9a87f", 4.0, 1.1, rough=.32, patina=.50, scratch=.55, dirt=.85, dust="#4c3b26", reach=.9, Coat_Weight=.25)
+    rash = q.math("MULTIPLY", hairs(q, 1.5, 31, .625, (1.05, 1.38, 1.62, 1.95, 2.2), 44), q.step(far(q, 1.1, -.4, .36, .34), 1.25, .30), True)          # years of picks
+    q.set(Base_Color=q.mix(q.math("MULTIPLY", rash, .70), c, "#6f5a38"))
+    chrome, *_ = aged("chrome", "#d2cac0", "#8f8172", 6.0, 2.4, metal=1, rough=.17, patina=.45, scratch=.55, dirt=.9, dust="#21170f", spots=.75, spot="#7e4420")
+    white, q, c = aged("cover", "#cdb27c", "#a8854a", 8.0, 1.6, rough=.38, patina=.65, scratch=.45, dirt=.95, dust="#33261a", bev=.09, Subsurface_Weight=0.10)
+    split = q.math("MULTIPLY", crack(q, 1.1, 5.2, .014, .4), q.step(q.noise(.8, 3, offset=3, space="World"), .50, .60), True)
+    rub = q.math("MULTIPLY", hairs(q, 1.7, 47, .630, (1.1, 1.45, 1.75, 2.1), 40), .65)
+    q.set(Base_Color=q.mix(split, q.mix(rub, c, "#5f4a2c"), "#1d130b"))
+    pole, *_ = aged("pole", "#a59c92", "#6d5a48", 9.0, 3.2, metal=1, rough=.36, patina=.6, scratch=.5, dirt=.9, dust="#1f140c", spots=.55, spot="#6e3d1e")
+    nickel = mat("nickel", "#b4a68f", metal=1, rough=0.32)
+    q = Nodes(nickel)                                              # tarnish and corrosion sit along the string, so they travel with it
+    dull = q.step(q.noise(1.1, 5, (1, .05, .05), offset=3), .34, .66)
+    rot = q.math("MULTIPLY", q.step(q.noise(5.5, 5, (1, .05, .05), offset=9), .57, .68), q.step(q.noise(.8, 3, (1, .02, .02), offset=14), .50, .66), True)
+    under = q.noise(7, 4, (.6, 1, 1), offset=21)
+    q.set(Base_Color=q.mix(rot, q.mix(dull, "#cfc5b3", "#8f806b"), q.mix(under, "#2a1a10", "#6e4526")), Metallic=q.lerp(rot, 1.0, .15), Roughness=q.lerp(rot, q.lerp(dull, .24, .46), .92))
     box(4, 10, -0.5, 60, 60, 0.6, body)
     box(0.0, 8.0, -0.17, 5.6, 40, 0.08, guard, 0.03)
     # chrome claw and pickup
@@ -190,23 +272,53 @@ def speaker(n):
 def cassette(n):
     """Clear-shell cassette, hubs turning; loop = one tooth pitch."""
     world_color((0.25, 0.2, 0.35), 0.22)
-    shell = mat("shell", "#d8c9b4", rough=0.42, Coat_Weight=0.25, Coat_Roughness=0.30, Subsurface_Weight=0.08)
+    shell, q, c = aged("shell", "#c6b58f", "#a08657", 2.0, .9, rough=.44, patina=.60, scratch=.50, dirt=.60, dust="#5a452c", bev=.10, reach=.22, Coat_Weight=.15, Coat_Roughness=.4)
+    split = q.math("MULTIPLY", crack(q, .42, 6.3, .012, .5), q.step(far(q, 4.9, -2.6, .8, 1.0), 3.0, 1.6), True)                              # dropped on this corner once
+    q.set(Base_Color=q.mix(split, c, "#1a110a"))
     dark = mat("dark", "#141114", rough=0.35)
     tape = mat("tape", "#2b1710", rough=0.26, Coat_Weight=0.7, Coat_Roughness=0.15)
-    hub = mat("hub", "#f2ede4", rough=0.30, Subsurface_Weight=0.2)
-    label = mat("label", "#ef7a34", rough=0.62)
-    cream = mat("cream", "#f6ead2", rough=0.65)
-    ink = mat("ink", "#2a1a22", rough=0.8)
-    steel = mat("steel", "#cfcac4", metal=1, rough=0.2)
+    hub, *_ = aged("hub", "#d9caa6", "#b59b69", 3.0, 2.0, rough=.36, patina=.5, scratch=.3, dirt=.9, dust="#2c2014", reach=.25, space="Object", Subsurface_Weight=0.12)
+
+    def paper(name, colour, faded, seed):
+        """A label: bleached, foxed, handled at the edges, torn where somebody tried to peel it."""
+        m = mat(name, colour, rough=.8)
+        q = Nodes(m)
+        fibre = q.noise(26, 4, (1, .35, 1), offset=seed, space="World")
+        c = q.mix(q.step(q.noise(.38, 5, offset=seed, space="World"), .30, .66), colour, faded)
+        fox = q.math("MULTIPLY", q.step(q.noise(2.6, 5, offset=seed + 4, space="World"), .62, .72), .5)
+        c = q.mix(q.math("MAXIMUM", fox, q.math("MULTIPLY", q.edges(.12), .55)), c, "#7a5228")
+        d = q.math("ADD", far(q, 2.35, 2.05), q.math("MULTIPLY", q.noise(1.6, 4, space="World"), .16))                                   # a cup stood here
+        ring = q.math("MULTIPLY", q.math("MULTIPLY", q.step(d, .80, .86), q.step(d, .96, .90)), q.step(q.noise(1.1, 3, offset=2, space="World"), .30, .58))
+        c = q.mix(q.math("MULTIPLY", ring, .55), c, "#4a2a12")
+        scuff = hairs(q, 1.8, seed + 20, .650)
+        c = q.mix(q.math("MULTIPLY", scuff, .5), c, "#e9dcc4")
+        q.set(Base_Color=c, Normal=q.bump(q.math("ADD", q.math("MULTIPLY", fibre, .5), q.math("MULTIPLY", scuff, -.6)), .35, .02))
+        ragged = q.math("ADD", q.math("MULTIPLY", q.noise(1.9, 6, offset=9, space="World"), 1.15), q.math("MULTIPLY", q.noise(7, 4, offset=5, space="World"), .30))
+        torn = q.step(q.math("ADD", far(q, 4.75, 3.05, .62, .95), ragged), 1.70, 1.62)
+        chip = q.step(q.math("ADD", far(q, -4.65, -1.85, .9, 1.4), q.math("MULTIPLY", ragged, .8)), 1.16, 1.10)
+        see_through(q, q.math("MAXIMUM", torn, chip))
+        return m
+
+    label = paper("label", "#d96a26", "#cf8448", 1.0)
+    cream = paper("cream", "#e6d7b2", "#cdb27c", 7.0)
+    ink = mat("ink", "#33222a", rough=0.85)
+    q = Nodes(ink)                                                 # printed ink, rubbed thin
+    q.set(Base_Color=q.mix(q.noise(3, 4, space="World"), "#2a1a22", "#5a4038"))
+    torn = q.step(q.math("ADD", far(q, 4.75, 3.05, .62, .95), q.math("ADD", q.math("MULTIPLY", q.noise(1.9, 6, offset=9, space="World"), 1.15), q.math("MULTIPLY", q.noise(7, 4, offset=5, space="World"), .30))), 1.70, 1.62)
+    see_through(q, q.math("MAXIMUM", torn, q.math("MAXIMUM", q.math("MULTIPLY", q.step(q.noise(4.5, 5, offset=3, space="World"), .57, .64), .85), hairs(q, 1.8, 27.0, .640))))
+    steel, *_ = aged("steel", "#b5ada2", "#6f5b48", 5.0, 3.0, metal=1, rough=.34, patina=.6, scratch=.5, dirt=.9, dust="#1c120a", spots=1.0, spot="#8c4a20", reach=.12, space="Object")
     glass = mat("glass", "#ffffff", rough=0.02, Transmission_Weight=1.0, IOR=1.25)
-    deck = mat("deck", "#1b161d", rough=0.35, bump=(50, 0.06), Coat_Weight=0.3)
+    q = Nodes(glass)                                               # the window: rubbed cloudy, scratched, dusty along its frame
+    haze = q.math("MAXIMUM", q.math("MULTIPLY", hairs(q, 1.1, 12.0, .660, thin=60), .8), q.math("MULTIPLY", q.step(q.noise(.9, 5, offset=4, space="World"), .54, .80), .30))
+    q.set(Roughness=q.lerp(haze, .03, .34), Transmission_Weight=q.lerp(q.math("MULTIPLY", haze, .4), 1.0, .6), Base_Color=q.mix(haze, "#fbf4e6", "#cdbb9c"))
+    deck, *_ = aged("deck", "#1b161d", "#4b4249", 8.0, 1.2, rough=.42, patina=.35, scratch=.55, dirt=.5, dust="#4a4034", Coat_Weight=0.15)
     box(0, 0, -0.45, 20, 14, 0.3, deck)
     # shell with a real window opening
     H = 3.2
     box(0, 1.45 + 0.35, 0, 10.0, H - 0.35 * 2, 0.55, shell, 0.10)
     box(0, -2.0, 0, 10.0, 2.5, 0.55, shell, 0.10)
     for s in (-1, 1):
-        box(s * 4.02, -0.10, 0, 1.96, 1.75, 0.55, shell, 0.04)
+        box(s * 4.02, -0.10, -0.004, 1.96, 1.75, 0.55, shell, 0.04)         # a hair lower: overlapping tops would shade black
     box(0, 2.0, 0.285, 8.9, 1.65, 0.02, cream, 0.01)
     box(0, 1.35, 0.297, 8.9, 0.34, 0.02, label)
     box(0, -1.42, 0.285, 8.9, 0.72, 0.02, label, 0.01)
@@ -482,7 +594,7 @@ SCENES = dict(strings=strings, leds=leds, speaker=speaker, cassette=cassette, vi
 if __name__ == "__main__":
     out, name = sys.argv[1], sys.argv[2]
     n = L.HEROES[name][0]
-    frames = [int(x) for x in sys.argv[3].split(",")] if len(sys.argv) > 3 and sys.argv[3] != "all" else range(n + (name == "strings"))
+    frames = [int(x) for x in sys.argv[3].split(",")] if len(sys.argv) > 3 and sys.argv[3] != "all" else range(*map(int, os.environ.get("LOFI_SHARD", "0/1").split("/")[:1]), n + (name == "strings"), int(os.environ.get("LOFI_SHARD", "0/1").split("/")[1]))
     spp = int(sys.argv[4]) if len(sys.argv) > 4 else 72
     os.makedirs(out, exist_ok=True)
     s = reset(*L.HERO_PX, spp)

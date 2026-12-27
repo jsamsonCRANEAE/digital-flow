@@ -6,6 +6,7 @@ from mathutils import Vector
 FONT_BOLD = os.environ.get("LOFI_FONT_BOLD", "")
 FONT_REG = os.environ.get("LOFI_FONT", "")
 _fonts = {}
+FINE = int(os.environ.get("LOFI_FINE", "6"))       # rays spent per sample on finding edges and corners; 2 is enough for the animations
 
 
 def reset(w, h, spp=64, transparent=False, exposure=0.0, look="AgX - Medium High Contrast"):
@@ -149,7 +150,7 @@ class Nodes:
 
     def edges(self, radius=0.02):
         """1 on convex and concave edges, 0 on flat faces: where paint and plating wear first."""
-        b = self.new("Bevel", samples=6)
+        b = self.new("Bevel", samples=FINE)
         b.inputs[0].default_value = radius
         d = self.new("VectorMath", operation="DOT_PRODUCT")
         self.put(d.inputs[0], b.outputs[0])
@@ -158,7 +159,7 @@ class Nodes:
 
     def corners(self, distance=0.08):
         """1 deep in grooves and corners, where dust collects."""
-        a = self.new("AmbientOcclusion", samples=8)
+        a = self.new("AmbientOcclusion", samples=FINE + 1)
         a.inputs["Distance"].default_value = distance
         return self.math("SUBTRACT", 1.0, a.outputs["AO"], True)
 

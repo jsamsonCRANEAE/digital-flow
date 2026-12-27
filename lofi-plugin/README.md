@@ -179,7 +179,7 @@ To re-render the artwork, install Blender's Python module (`pip install bpy`) pl
 
 1. `python wear.py MAPS` paints decades of use as maps: where paint is gone, scratches, grime, rust and faded lettering. The damage follows `layout.py`, so moving a knob moves its wear.
 2. Set `LOFI_WEAR=MAPS`, and `LOFI_FONT_BOLD` and `LOFI_FONT` to two font files.
-3. Run `panel.py FRAMES/panel.png`, `controls.py FRAMES all` and `heroes.py`, and copy `MAPS/glass.png` to `FRAMES`. `LOFI_SHARD=0/4` to `3/4` splits the small frames over four processes.
+3. Run `panel.py FRAMES/panel.png`, `controls.py FRAMES all` and `heroes.py`, and copy `MAPS/glass.png` to `FRAMES`. `LOFI_SHARD=0/4` to `3/4` splits the frames over four processes, and `LOFI_FINE=2` speeds up the aged cassette and strings, which look the same at 24 samples as at 72.
 4. `pack.py FRAMES ../assets/lofi.pak FONT FONT_BOLD`
 
 "Rockman" is someone else's trademark. That's fine for your own use, but rename the effect before selling this. The project isn't affiliated with mk.gee, Tascam or the trademark's owner.
