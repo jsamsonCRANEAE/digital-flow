@@ -1,5 +1,5 @@
-// Drives the viewer the way a person would. Run: node tests/viewer.test.js [desktop | panels | engine | factory | phone]   (needs Playwright with Chromium)
-// With no name it runs all five, one after the other. They do not depend on each other, so they can also run side by side.
+// Drives the viewer the way a person would. Run: node tests/viewer.test.js [desktop | panels | engine | factory | care | phone]   (needs Playwright with Chromium)
+// With no name it runs all six, one after the other. They do not depend on each other, so they can also run side by side.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', 'web');
@@ -337,15 +337,65 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     await p.context().close();
   }
 
+  if (!only || only === 'care') {
+    const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 }, acceptDownloads: true });
+    await p.click('#tab-care');
+    await p.waitForSelector('#code');
+    const D = await p.evaluate(() => { const d = sienna.care.data, has = i => sienna.van.parts.has(i); return { n: d.codes.length, bad: d.codes.filter(c => !c.check.length || c.check.some(x => !has(x[1])) || c.wire.some(w => !d.wires[w]) || !d.sources[c.src]).map(c => c.code), wires: Object.keys(d.wires).length }; });
+    ok(D.n >= 50 && !D.bad.length && D.wires === 30, 'every fault code points to parts and wires that exist', JSON.stringify(D));
+    // a wire begins at the part it belongs to and ends at the computer
+    const far = await p.evaluate(() => { const { care, van } = sienna, own = { knock_1: 'knock_sensors', knock_2: 'knock_sensors', crank_sensor: 'crank_sensor', cam_sensor_1: 'cam_valves', oil_valve_1: 'cam_valves', throttle_sensor: 'throttle_body', alternator: 'alternator', af_sensor_1: 'af_sensors', af_sensor_2: 'af_sensors' };
+      for (let i = 1; i < 7; i++) { own['coil_' + i] = 'coil_' + i; own['injector_' + i] = 'injectors'; }
+      return Object.entries(own).filter(([w, id]) => { const q = care.data.wires[w], b = van.box([id]).expandByScalar(.06), v = p => b.min.clone().set(p[0], p[2], -p[1]); return !b.containsPoint(v(q[0])) && !b.containsPoint(b.min.clone().set(q[0][0], q[0][2], q[0][1])) || !van.box(['ecu']).expandByScalar(.1).containsPoint(b.min.clone().set(q.at(-1)[0], q.at(-1)[2], q.at(-1)[1])) && !van.box(['ecu']).expandByScalar(.1).containsPoint(v(q.at(-1))); }).map(x => x[0]); });
+    ok(!far.length, 'every wire runs from its own part to the engine computer', far.join());
+    await p.fill('#code', 'p0303');
+    ok(await p.locator('#codes button').count() === 1, 'typing a code finds it');
+    await p.click('#codes button'); await run(2);
+    const s = await p.evaluate(() => ({ hot: sienna.van.get('plug_3').state, next: sienna.van.get('coil_3').state, other: sienna.van.get('coil_5').state, body: sienna.van.get('hood').state, lines: sienna.care.lines.children.length }));
+    ok(s.hot === 'hot' && s.next === 'next' && s.other === 'solid' && s.body === 'ghost' && s.lines === 8, 'P0303 lights up plug, coil and both wires of cylinder 3, through the body', JSON.stringify(s));
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '_code.png' });
+    await p.getByRole('button', { name: 'Write what you did in the log' }).click();
+    ok(await p.inputValue('#l-what') === 'P0303: Misfire on cylinder 3' && await p.inputValue('#l-pick') === 'plug_3' && await p.evaluate(() => sienna.van.get('hood').state === 'solid' && !sienna.care.lines.children.length), 'the log form knows the code and the part, and the lights are off');
+    await p.fill('#l-date', '2020-05-04'); await p.fill('#l-miles', '151200'); await p.fill('#l-note', 'Denso');
+    await p.getByRole('button', { name: 'Write it down' }).click();
+    await p.getByRole('button', { name: 'Write an entry' }).click();
+    await p.fill('#l-date', '2999-01-01'); await p.fill('#l-what', 'from the future');
+    await p.evaluate(() => document.querySelector('form').noValidate = true);
+    await p.getByRole('button', { name: 'Write it down' }).click();
+    ok(await p.evaluate(() => sienna.care.log.length === 1), 'a day in the future is refused');
+    await p.fill('#l-date', '2024-01-15'); await p.fill('#l-what', ''); await p.selectOption('#l-pick', 'job:belt');
+    await p.getByRole('button', { name: 'Write it down' }).click();
+    const L = await p.evaluate(() => sienna.care.log.map(e => [e.date, e.miles, e.what, e.parts.join('+')]));
+    ok(L.length === 2 && L[0][3].includes('timing_belt') && L[0][3].includes('water_pump') && L[1][1] === 151200, 'a job writes down all its parts, newest first', JSON.stringify(L));
+    await p.getByRole('switch', { name: /real age/ }).click();
+    const A = await p.evaluate(() => { const { van, wear } = sienna, u = id => van.get(id).meshes[0].material !== van.get(id).meshes[0].userData.base; return { wear, belt: van.ages.get('timing_belt'), plug: van.ages.get('plug_3'), own: u('timing_belt'), old: u('crank_pulley') }; });
+    ok(A.wear > .95 && A.belt < .3 && A.plug > A.belt && A.plug < .5 && A.own && !A.old, 'at its real age only the replaced parts look younger', JSON.stringify(A));
+    if (process.env.SHOT) { await run(.5); await p.screenshot({ path: process.env.SHOT + '_log.png' }); }
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Save a copy' }).click()]);
+    const file = await dl.path();
+    await p.reload(); await p.waitForFunction(() => window.sienna, null, { timeout: 60000 });
+    ok(await p.evaluate(() => sienna.care.log.length === 2 && sienna.care.real), 'the log is still there after a reload');
+    await p.click('#tab-care'); await p.waitForSelector('#code');
+    await p.evaluate(() => { for (const e of [...sienna.care.log]) sienna.care.drop(e.id); sienna.ui.draw(); });
+    await p.setInputFiles('input[type=file]', { name: 'log.json', mimeType: 'application/json', buffer: fs.readFileSync(file) });
+    await p.waitForFunction(() => sienna.care.log.length === 2);
+    await p.setInputFiles('input[type=file]', { name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"log":[{"date":"2020-01-01","parts":["<img>"],"what":""},{"date":"x"},7]}') });
+    await p.waitForTimeout(200);
+    ok(await p.evaluate(() => sienna.care.log.length === 2), 'a saved copy brings the log back, and nonsense in a file is ignored');
+    await p.evaluate(() => sienna.app?.select?.('timing_belt', true) ?? sienna.select('timing_belt', true));
+    ok(/Replaced \d+ (years|months?) ago/.test(await p.textContent('#body')), 'the card of a part says when it was replaced');
+    ok(!errs.length, 'care: no errors in the console', errs.join(' | '));
+    await p.context().close();
+  }
   if (!only || only === 'phone') {
     for (const [w, hh] of [[360, 740], [412, 915], [844, 390]]) {
       const { p, errs, run } = await open({ viewport: { width: w, height: hh }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
       ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${w}x${hh}: no sideways scroll`);
       const small = [];
-      for (const t of ['van', 'wrench', 'engine', 'stories', 'look', 'parts']) {
+      for (const t of ['van', 'wrench', 'engine', 'care', 'stories', 'look', 'parts']) {
         await p.tap('#tab-' + t); await run(.1);
         if (t === 'engine') { await p.waitForFunction(() => sienna.lab.state === 'ready', null, { timeout: 60000 }); await run(.1); }
-        small.push(...await p.evaluate(t => [...document.querySelectorAll('button,input,select')].filter(e => e.offsetParent && e.id !== 'grip' && !e.closest('dialog')).map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.height < 43.5 || r.left < -1 || r.right > innerWidth + 1).map(([e, r]) => `${t}:${e.textContent || e.id}:${Math.round(r.height)}`), t));
+        small.push(...await p.evaluate(t => [...document.querySelectorAll('button,input,select,textarea')].filter(e => e.offsetParent && e.id !== 'grip' && !e.closest('dialog')).map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.height < 43.5 || r.left < -1 || r.right > innerWidth + 1).map(([e, r]) => `${t}:${e.textContent || e.id}:${Math.round(r.height)}`), t));
       }
       ok(!small.length, `${w}x${hh}: buttons are big enough and on screen`, small.slice(0, 5).join());
       await p.tap('#mode [data-k=walk]'); await run(3);

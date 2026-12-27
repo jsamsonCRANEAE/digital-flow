@@ -39,6 +39,8 @@ export class Van {
     });
     this.truthMats = Object.fromEntries(Object.entries(SRC_COL).map(([k, c]) => [k, new THREE.MeshStandardMaterial({ color: c, roughness: .55 })]));
     this.hot = new Map();
+    this.old = new Map();                                  // materials of parts that have an age of their own
+    this.ages = null;
 
     gltf.scene.updateMatrixWorld(true);
     const byId = new Map(data.parts.map(p => [p.id, p]));
@@ -294,6 +296,23 @@ export class Van {
     return m;
   }
 
+  // A part with an age of its own (replaced one day, says the service log): the same material, but worn only that much
+  aged(base, id) {
+    const a = this.ages?.get(id);
+    if (a == null) return base;
+    const k = Math.round(a * 24) / 24, key = `${base.uuid} ${k}`;
+    if (!this.old.has(key)) {
+      const m = base.clone();
+      m.onBeforeCompile = (s, r) => { base.onBeforeCompile(s, r); s.uniforms.uWear = { value: k }; };
+      m.customProgramCacheKey = () => base.customProgramCacheKey();
+      this.old.set(key, m);
+    }
+    const m = this.old.get(key);
+    m.color.copy(base.color);
+    m.metalness = base.metalness;
+    return m;
+  }
+
   look() {
     for (const p of this.parts.values()) {
       let st = this.stateOf(p);
@@ -303,7 +322,7 @@ export class Van {
       p.state = st;
       p.group.visible = st !== 'hidden';
       for (const m of p.meshes) {
-        const b = m.userData.base;
+        const b = this.aged(m.userData.base, p.id);
         m.material = st === 'ghost' ? this.ghost : sel || st === 'hot' || st === 'next' ? this.hotMat(this.truth ? this.truthMats[this.srcOf(p)] : b, st === 'next' && !sel) : this.truth && !(b.transparent && b.opacity < .5) ? this.truthMats[this.srcOf(p)] : b;
         m.castShadow = st !== 'ghost' && !(b.transparent && b.opacity < .6);
         m.renderOrder = st === 'ghost' ? 5 : 0;

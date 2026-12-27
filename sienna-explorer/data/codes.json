@@ -1,0 +1,1764 @@
+{
+ "note": "What a fault code of this van points to, in our own words. The order of the checks is Toyota’s list of trouble areas, sorted from easy to hard by us. Codes for parts this van does not have (electronic throttle, exhaust gas recirculation) are left out. Everything here has to be confirmed in the van’s own manual, RM954U.",
+ "sources": {
+  "cam": {
+   "name": "Toyota repair manual for this V6 in the Camry, RM915E, pages 05-301 to 05-306",
+   "url": "",
+   "note": "same engine family, but with an electronic throttle and without variable valve timing"
+  },
+  "vvt": {
+   "name": "A Lexus RX 300 repair manual page, quoted by an owner",
+   "url": "https://clublexus.com/forums/rx-1st-gen-1999-2003/406921-need-advice.html",
+   "note": "sister car with the same engine and variable valve timing"
+  },
+  "evap": {
+   "name": "An owner’s repair on a 2001 Sienna, citing Toyota’s bulletin on these three codes",
+   "url": "https://steampunkworkshop.com/toyota-sienna-evaporative-canister-and-svs-valve-repair/",
+   "note": "for 2001 to 2003 Siennas"
+  }
+ },
+ "codes": [
+  {
+   "code": "P0100",
+   "title": "Air flow meter circuit",
+   "says": "The computer gets no sensible signal from the meter that weighs the incoming air.",
+   "check": [
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Air flow meter",
+     "intake_hose"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [],
+   "src": "cam",
+   "group": "Air and fuel"
+  },
+  {
+   "code": "P0110",
+   "title": "Intake air temperature circuit",
+   "says": "The temperature sensor sits inside the air flow meter. Its signal is missing or impossible.",
+   "check": [
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Sensor inside the air flow meter",
+     "intake_hose"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [],
+   "src": "cam",
+   "group": "Air and fuel"
+  },
+  {
+   "code": "P0115",
+   "title": "Coolant temperature circuit",
+   "says": "The signal of the coolant temperature sensor is missing or impossible.",
+   "check": [
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Coolant temperature sensor",
+     "water_outlet"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "temp_sensor"
+   ],
+   "src": "cam",
+   "group": "Air and fuel"
+  },
+  {
+   "code": "P0116",
+   "title": "Coolant temperature, implausible",
+   "says": "The sensor answers, but the engine does not warm up the way it should.",
+   "check": [
+    [
+     "Cooling system, above all the thermostat",
+     "thermostat"
+    ],
+    [
+     "Coolant temperature sensor",
+     "water_outlet"
+    ]
+   ],
+   "wire": [
+    "temp_sensor"
+   ],
+   "src": "cam",
+   "group": "Air and fuel"
+  },
+  {
+   "code": "P0120",
+   "title": "Throttle position circuit",
+   "says": "The computer cannot tell how far the throttle is open.",
+   "check": [
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Throttle position sensor",
+     "throttle_body"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "throttle_sensor"
+   ],
+   "src": "cam",
+   "group": "Air and fuel"
+  },
+  {
+   "code": "P0121",
+   "title": "Throttle position, implausible",
+   "says": "The throttle signal does not fit the way the engine runs.",
+   "check": [
+    [
+     "Throttle position sensor",
+     "throttle_body"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "throttle_sensor"
+   ],
+   "src": "cam",
+   "group": "Air and fuel"
+  },
+  {
+   "code": "P0125",
+   "title": "Too cold for closed-loop control",
+   "says": "The computer waits for the air-fuel sensors to start working, and they do not.",
+   "check": [
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Air-fuel sensor",
+     "af_sensors"
+    ],
+    [
+     "Air leak after the air flow meter: hose, gaskets, small vacuum hoses",
+     "intake_hose"
+    ],
+    [
+     "Fuel pressure",
+     "fuel_pump"
+    ],
+    [
+     "Injectors: blocked or leaking",
+     "injectors"
+    ],
+    [
+     "Exhaust leak ahead of the sensor",
+     "front_pipe"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "af_sensor_1",
+    "af_sensor_2"
+   ],
+   "src": "cam",
+   "group": "Air and fuel"
+  },
+  {
+   "code": "P0171",
+   "title": "Too lean, bank 1",
+   "says": "Too much air or too little fuel on the rear bank, cylinders 1, 3 and 5.",
+   "check": [
+    [
+     "Air leak after the air flow meter: hose, gaskets, small vacuum hoses",
+     "intake_hose"
+    ],
+    [
+     "Injectors: blocked or leaking",
+     "injectors"
+    ],
+    [
+     "Air flow meter",
+     "intake_hose"
+    ],
+    [
+     "Coolant temperature sensor",
+     "water_outlet"
+    ],
+    [
+     "Fuel pressure",
+     "fuel_pump"
+    ],
+    [
+     "Exhaust leak ahead of the sensor",
+     "front_pipe"
+    ],
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Air-fuel sensor",
+     "af_sensors"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "af_sensor_1"
+   ],
+   "src": "cam",
+   "group": "Air and fuel"
+  },
+  {
+   "code": "P0172",
+   "title": "Too rich, bank 1",
+   "says": "Too much fuel or too little air on the rear bank, cylinders 1, 3 and 5.",
+   "check": [
+    [
+     "Injectors: leaking or blocked",
+     "injectors"
+    ],
+    [
+     "Air flow meter",
+     "intake_hose"
+    ],
+    [
+     "Coolant temperature sensor",
+     "water_outlet"
+    ],
+    [
+     "Ignition",
+     "coil_1"
+    ],
+    [
+     "Fuel pressure",
+     "fuel_pump"
+    ],
+    [
+     "Exhaust leak ahead of the sensor",
+     "front_pipe"
+    ],
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Air-fuel sensor",
+     "af_sensors"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "af_sensor_1"
+   ],
+   "src": "cam",
+   "group": "Air and fuel"
+  },
+  {
+   "code": "P1130",
+   "title": "Air-fuel sensor, bank 1, out of range",
+   "says": "The sensor on the rear bank, cylinders 1, 3 and 5 answers outside its range.",
+   "check": [
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Air-fuel sensor",
+     "af_sensors"
+    ],
+    [
+     "Air leak after the air flow meter: hose, gaskets, small vacuum hoses",
+     "intake_hose"
+    ],
+    [
+     "Fuel pressure",
+     "fuel_pump"
+    ],
+    [
+     "Injectors: blocked or leaking",
+     "injectors"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "af_sensor_1"
+   ],
+   "src": "cam",
+   "group": "Air and fuel"
+  },
+  {
+   "code": "P1133",
+   "title": "Air-fuel sensor, bank 1, too slow",
+   "says": "The sensor on the rear bank, cylinders 1, 3 and 5 reacts too slowly.",
+   "check": [
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Air-fuel sensor",
+     "af_sensors"
+    ],
+    [
+     "Air leak after the air flow meter: hose, gaskets, small vacuum hoses",
+     "intake_hose"
+    ],
+    [
+     "Fuel pressure",
+     "fuel_pump"
+    ],
+    [
+     "Injectors: blocked or leaking",
+     "injectors"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "af_sensor_1"
+   ],
+   "src": "cam",
+   "group": "Air and fuel"
+  },
+  {
+   "code": "P1135",
+   "title": "Air-fuel sensor heater, bank 1",
+   "says": "The sensor on the rear bank, cylinders 1, 3 and 5 is heated so that it works soon after a cold start. That heater has failed, or its current does not arrive.",
+   "check": [
+    [
+     "Wire of the heater",
+     "harness_engine"
+    ],
+    [
+     "Heater inside the sensor",
+     "af_sensors"
+    ],
+    [
+     "Its relay",
+     "fuse_box"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "af_sensor_1"
+   ],
+   "src": "cam",
+   "group": "Air and fuel"
+  },
+  {
+   "code": "P0174",
+   "title": "Too lean, bank 2",
+   "says": "Too much air or too little fuel on the front bank, cylinders 2, 4 and 6.",
+   "check": [
+    [
+     "Air leak after the air flow meter: hose, gaskets, small vacuum hoses",
+     "intake_hose"
+    ],
+    [
+     "Injectors: blocked or leaking",
+     "injectors"
+    ],
+    [
+     "Air flow meter",
+     "intake_hose"
+    ],
+    [
+     "Coolant temperature sensor",
+     "water_outlet"
+    ],
+    [
+     "Fuel pressure",
+     "fuel_pump"
+    ],
+    [
+     "Exhaust leak ahead of the sensor",
+     "front_pipe"
+    ],
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Air-fuel sensor",
+     "af_sensors"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "af_sensor_2"
+   ],
+   "src": "cam",
+   "group": "Air and fuel"
+  },
+  {
+   "code": "P0175",
+   "title": "Too rich, bank 2",
+   "says": "Too much fuel or too little air on the front bank, cylinders 2, 4 and 6.",
+   "check": [
+    [
+     "Injectors: leaking or blocked",
+     "injectors"
+    ],
+    [
+     "Air flow meter",
+     "intake_hose"
+    ],
+    [
+     "Coolant temperature sensor",
+     "water_outlet"
+    ],
+    [
+     "Ignition",
+     "coil_2"
+    ],
+    [
+     "Fuel pressure",
+     "fuel_pump"
+    ],
+    [
+     "Exhaust leak ahead of the sensor",
+     "front_pipe"
+    ],
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Air-fuel sensor",
+     "af_sensors"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "af_sensor_2"
+   ],
+   "src": "cam",
+   "group": "Air and fuel"
+  },
+  {
+   "code": "P1150",
+   "title": "Air-fuel sensor, bank 2, out of range",
+   "says": "The sensor on the front bank, cylinders 2, 4 and 6 answers outside its range.",
+   "check": [
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Air-fuel sensor",
+     "af_sensors"
+    ],
+    [
+     "Air leak after the air flow meter: hose, gaskets, small vacuum hoses",
+     "intake_hose"
+    ],
+    [
+     "Fuel pressure",
+     "fuel_pump"
+    ],
+    [
+     "Injectors: blocked or leaking",
+     "injectors"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "af_sensor_2"
+   ],
+   "src": "cam",
+   "group": "Air and fuel"
+  },
+  {
+   "code": "P1153",
+   "title": "Air-fuel sensor, bank 2, too slow",
+   "says": "The sensor on the front bank, cylinders 2, 4 and 6 reacts too slowly.",
+   "check": [
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Air-fuel sensor",
+     "af_sensors"
+    ],
+    [
+     "Air leak after the air flow meter: hose, gaskets, small vacuum hoses",
+     "intake_hose"
+    ],
+    [
+     "Fuel pressure",
+     "fuel_pump"
+    ],
+    [
+     "Injectors: blocked or leaking",
+     "injectors"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "af_sensor_2"
+   ],
+   "src": "cam",
+   "group": "Air and fuel"
+  },
+  {
+   "code": "P1155",
+   "title": "Air-fuel sensor heater, bank 2",
+   "says": "The sensor on the front bank, cylinders 2, 4 and 6 is heated so that it works soon after a cold start. That heater has failed, or its current does not arrive.",
+   "check": [
+    [
+     "Wire of the heater",
+     "harness_engine"
+    ],
+    [
+     "Heater inside the sensor",
+     "af_sensors"
+    ],
+    [
+     "Its relay",
+     "fuse_box"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "af_sensor_2"
+   ],
+   "src": "cam",
+   "group": "Air and fuel"
+  },
+  {
+   "code": "P0505",
+   "title": "Idle control",
+   "says": "The engine cannot hold its idle speed.",
+   "check": [
+    [
+     "Throttle body with its idle valve",
+     "throttle_body"
+    ],
+    [
+     "Air leak after the air flow meter: hose, gaskets, small vacuum hoses",
+     "intake_hose"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "idle_valve"
+   ],
+   "src": "cam",
+   "group": "Air and fuel"
+  },
+  {
+   "code": "P0300",
+   "title": "Misfire on several cylinders",
+   "says": "More than one cylinder does not burn properly. A blinking light means stop driving hard: unburnt fuel overheats the catalytic converter.",
+   "check": [
+    [
+     "Injector",
+     "injectors"
+    ],
+    [
+     "Wire or plug connection",
+     "harness_engine"
+    ],
+    [
+     "Ignition",
+     "coil_1"
+    ],
+    [
+     "Vacuum hoses",
+     "throttle_hoses"
+    ],
+    [
+     "Fuel pressure",
+     "fuel_pump"
+    ],
+    [
+     "Air flow meter",
+     "intake_hose"
+    ],
+    [
+     "Coolant temperature sensor",
+     "water_outlet"
+    ],
+    [
+     "Compression, valve clearance and valve timing",
+     "timing_belt"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "coil_1",
+    "coil_2",
+    "coil_3",
+    "coil_4",
+    "coil_5",
+    "coil_6"
+   ],
+   "src": "cam",
+   "group": "Misfire and ignition"
+  },
+  {
+   "code": "P0301",
+   "title": "Misfire on cylinder 1",
+   "says": "Cylinder 1 does not burn properly. It is on the rear bank, next to the firewall.",
+   "check": [
+    [
+     "Spark plug",
+     "plug_1"
+    ],
+    [
+     "Ignition coil",
+     "coil_1"
+    ],
+    [
+     "Injector",
+     "injectors"
+    ],
+    [
+     "Wire or plug connection",
+     "harness_engine"
+    ],
+    [
+     "Vacuum hoses",
+     "throttle_hoses"
+    ],
+    [
+     "Fuel pressure",
+     "fuel_pump"
+    ],
+    [
+     "Air flow meter",
+     "intake_hose"
+    ],
+    [
+     "Coolant temperature sensor",
+     "water_outlet"
+    ],
+    [
+     "Compression, valve clearance and valve timing",
+     "timing_belt"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "coil_1",
+    "injector_1"
+   ],
+   "src": "cam",
+   "group": "Misfire and ignition"
+  },
+  {
+   "code": "P0302",
+   "title": "Misfire on cylinder 2",
+   "says": "Cylinder 2 does not burn properly. It is on the front bank, next to the radiator.",
+   "check": [
+    [
+     "Spark plug",
+     "plug_2"
+    ],
+    [
+     "Ignition coil",
+     "coil_2"
+    ],
+    [
+     "Injector",
+     "injectors"
+    ],
+    [
+     "Wire or plug connection",
+     "harness_engine"
+    ],
+    [
+     "Vacuum hoses",
+     "throttle_hoses"
+    ],
+    [
+     "Fuel pressure",
+     "fuel_pump"
+    ],
+    [
+     "Air flow meter",
+     "intake_hose"
+    ],
+    [
+     "Coolant temperature sensor",
+     "water_outlet"
+    ],
+    [
+     "Compression, valve clearance and valve timing",
+     "timing_belt"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "coil_2",
+    "injector_2"
+   ],
+   "src": "cam",
+   "group": "Misfire and ignition"
+  },
+  {
+   "code": "P0303",
+   "title": "Misfire on cylinder 3",
+   "says": "Cylinder 3 does not burn properly. It is on the rear bank, next to the firewall.",
+   "check": [
+    [
+     "Spark plug",
+     "plug_3"
+    ],
+    [
+     "Ignition coil",
+     "coil_3"
+    ],
+    [
+     "Injector",
+     "injectors"
+    ],
+    [
+     "Wire or plug connection",
+     "harness_engine"
+    ],
+    [
+     "Vacuum hoses",
+     "throttle_hoses"
+    ],
+    [
+     "Fuel pressure",
+     "fuel_pump"
+    ],
+    [
+     "Air flow meter",
+     "intake_hose"
+    ],
+    [
+     "Coolant temperature sensor",
+     "water_outlet"
+    ],
+    [
+     "Compression, valve clearance and valve timing",
+     "timing_belt"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "coil_3",
+    "injector_3"
+   ],
+   "src": "cam",
+   "group": "Misfire and ignition"
+  },
+  {
+   "code": "P0304",
+   "title": "Misfire on cylinder 4",
+   "says": "Cylinder 4 does not burn properly. It is on the front bank, next to the radiator.",
+   "check": [
+    [
+     "Spark plug",
+     "plug_4"
+    ],
+    [
+     "Ignition coil",
+     "coil_4"
+    ],
+    [
+     "Injector",
+     "injectors"
+    ],
+    [
+     "Wire or plug connection",
+     "harness_engine"
+    ],
+    [
+     "Vacuum hoses",
+     "throttle_hoses"
+    ],
+    [
+     "Fuel pressure",
+     "fuel_pump"
+    ],
+    [
+     "Air flow meter",
+     "intake_hose"
+    ],
+    [
+     "Coolant temperature sensor",
+     "water_outlet"
+    ],
+    [
+     "Compression, valve clearance and valve timing",
+     "timing_belt"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "coil_4",
+    "injector_4"
+   ],
+   "src": "cam",
+   "group": "Misfire and ignition"
+  },
+  {
+   "code": "P0305",
+   "title": "Misfire on cylinder 5",
+   "says": "Cylinder 5 does not burn properly. It is on the rear bank, next to the firewall.",
+   "check": [
+    [
+     "Spark plug",
+     "plug_5"
+    ],
+    [
+     "Ignition coil",
+     "coil_5"
+    ],
+    [
+     "Injector",
+     "injectors"
+    ],
+    [
+     "Wire or plug connection",
+     "harness_engine"
+    ],
+    [
+     "Vacuum hoses",
+     "throttle_hoses"
+    ],
+    [
+     "Fuel pressure",
+     "fuel_pump"
+    ],
+    [
+     "Air flow meter",
+     "intake_hose"
+    ],
+    [
+     "Coolant temperature sensor",
+     "water_outlet"
+    ],
+    [
+     "Compression, valve clearance and valve timing",
+     "timing_belt"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "coil_5",
+    "injector_5"
+   ],
+   "src": "cam",
+   "group": "Misfire and ignition"
+  },
+  {
+   "code": "P0306",
+   "title": "Misfire on cylinder 6",
+   "says": "Cylinder 6 does not burn properly. It is on the front bank, next to the radiator.",
+   "check": [
+    [
+     "Spark plug",
+     "plug_6"
+    ],
+    [
+     "Ignition coil",
+     "coil_6"
+    ],
+    [
+     "Injector",
+     "injectors"
+    ],
+    [
+     "Wire or plug connection",
+     "harness_engine"
+    ],
+    [
+     "Vacuum hoses",
+     "throttle_hoses"
+    ],
+    [
+     "Fuel pressure",
+     "fuel_pump"
+    ],
+    [
+     "Air flow meter",
+     "intake_hose"
+    ],
+    [
+     "Coolant temperature sensor",
+     "water_outlet"
+    ],
+    [
+     "Compression, valve clearance and valve timing",
+     "timing_belt"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "coil_6",
+    "injector_6"
+   ],
+   "src": "cam",
+   "group": "Misfire and ignition"
+  },
+  {
+   "code": "P1300",
+   "title": "Ignition coil 1, circuit",
+   "says": "The computer fires coil 1 and gets no answer back.",
+   "check": [
+    [
+     "Ignition coil with its igniter",
+     "coil_1"
+    ],
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "coil_1"
+   ],
+   "src": "cam",
+   "group": "Misfire and ignition"
+  },
+  {
+   "code": "P1305",
+   "title": "Ignition coil 2, circuit",
+   "says": "The computer fires coil 2 and gets no answer back.",
+   "check": [
+    [
+     "Ignition coil with its igniter",
+     "coil_2"
+    ],
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "coil_2"
+   ],
+   "src": "cam",
+   "group": "Misfire and ignition"
+  },
+  {
+   "code": "P1310",
+   "title": "Ignition coil 3, circuit",
+   "says": "The computer fires coil 3 and gets no answer back.",
+   "check": [
+    [
+     "Ignition coil with its igniter",
+     "coil_3"
+    ],
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "coil_3"
+   ],
+   "src": "cam",
+   "group": "Misfire and ignition"
+  },
+  {
+   "code": "P1315",
+   "title": "Ignition coil 4, circuit",
+   "says": "The computer fires coil 4 and gets no answer back.",
+   "check": [
+    [
+     "Ignition coil with its igniter",
+     "coil_4"
+    ],
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "coil_4"
+   ],
+   "src": "cam",
+   "group": "Misfire and ignition"
+  },
+  {
+   "code": "P1320",
+   "title": "Ignition coil 5, circuit",
+   "says": "The computer fires coil 5 and gets no answer back.",
+   "check": [
+    [
+     "Ignition coil with its igniter",
+     "coil_5"
+    ],
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "coil_5"
+   ],
+   "src": "cam",
+   "group": "Misfire and ignition"
+  },
+  {
+   "code": "P1325",
+   "title": "Ignition coil 6, circuit",
+   "says": "The computer fires coil 6 and gets no answer back.",
+   "check": [
+    [
+     "Ignition coil with its igniter",
+     "coil_6"
+    ],
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "coil_6"
+   ],
+   "src": "cam",
+   "group": "Misfire and ignition"
+  },
+  {
+   "code": "P0325",
+   "title": "Knock sensor, bank 1",
+   "says": "The sensor that listens for knocking on the rear bank is silent.",
+   "check": [
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Knock sensor: loose or broken. It sits in the V, under the intake",
+     "knock_sensors"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "knock_1"
+   ],
+   "src": "cam",
+   "group": "Engine sensors and timing"
+  },
+  {
+   "code": "P0330",
+   "title": "Knock sensor, bank 2",
+   "says": "The sensor that listens for knocking on the front bank is silent.",
+   "check": [
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Knock sensor: loose or broken. It sits in the V, under the intake",
+     "knock_sensors"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "knock_2"
+   ],
+   "src": "cam",
+   "group": "Engine sensors and timing"
+  },
+  {
+   "code": "P0335",
+   "title": "Crankshaft position sensor",
+   "says": "The computer cannot see the crankshaft turn. The engine may not start.",
+   "check": [
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Crankshaft position sensor",
+     "crank_sensor"
+    ],
+    [
+     "Timing sprocket with the teeth it reads",
+     "crank_sprocket"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "crank_sensor"
+   ],
+   "src": "cam",
+   "group": "Engine sensors and timing"
+  },
+  {
+   "code": "P1335",
+   "title": "Crankshaft position sensor, while running",
+   "says": "The signal of the crankshaft drops out while the engine runs.",
+   "check": [
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Crankshaft position sensor",
+     "crank_sensor"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "crank_sensor"
+   ],
+   "src": "cam",
+   "group": "Engine sensors and timing"
+  },
+  {
+   "code": "P1346",
+   "title": "Camshaft position, bank 1, implausible",
+   "says": "Camshaft and crankshaft of the rear bank do not stand to each other as they should.",
+   "check": [
+    [
+     "Timing belt: worn, or jumped a tooth",
+     "timing_belt"
+    ],
+    [
+     "Camshaft position sensor",
+     "cam_valves"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "cam_sensor_1"
+   ],
+   "src": "vvt",
+   "group": "Engine sensors and timing"
+  },
+  {
+   "code": "P1351",
+   "title": "Camshaft position, bank 2, implausible",
+   "says": "Camshaft and crankshaft of the front bank do not stand to each other as they should.",
+   "check": [
+    [
+     "Timing belt: worn, or jumped a tooth",
+     "timing_belt"
+    ],
+    [
+     "Camshaft position sensor",
+     "cam_valves"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "cam_sensor_2"
+   ],
+   "src": "vvt",
+   "group": "Engine sensors and timing"
+  },
+  {
+   "code": "P1349",
+   "title": "Variable valve timing, bank 1",
+   "says": "The intake camshaft of the rear bank does not turn to the position the computer asks for.",
+   "check": [
+    [
+     "Oil: level and condition",
+     "dipstick"
+    ],
+    [
+     "Oil control valve and its filter",
+     "cam_valves"
+    ],
+    [
+     "Valve timing",
+     "timing_belt"
+    ],
+    [
+     "Timing controller on the camshaft",
+     "cams_r"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "oil_valve_1"
+   ],
+   "src": "vvt",
+   "group": "Engine sensors and timing"
+  },
+  {
+   "code": "P1354",
+   "title": "Variable valve timing, bank 2",
+   "says": "The intake camshaft of the front bank does not turn to the position the computer asks for.",
+   "check": [
+    [
+     "Oil: level and condition",
+     "dipstick"
+    ],
+    [
+     "Oil control valve and its filter",
+     "cam_valves"
+    ],
+    [
+     "Valve timing",
+     "timing_belt"
+    ],
+    [
+     "Timing controller on the camshaft",
+     "cams_f"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [
+    "oil_valve_2"
+   ],
+   "src": "vvt",
+   "group": "Engine sensors and timing"
+  },
+  {
+   "code": "P0136",
+   "title": "Rear oxygen sensor",
+   "says": "The sensor behind the catalytic converter gives no proper signal.",
+   "check": [
+    [
+     "Its wire",
+     "harness_body"
+    ],
+    [
+     "Rear oxygen sensor",
+     "o2_sensors"
+    ]
+   ],
+   "wire": [],
+   "src": "cam",
+   "group": "Exhaust and fuel vapor"
+  },
+  {
+   "code": "P0141",
+   "title": "Rear oxygen sensor heater",
+   "says": "The heater of the sensor behind the catalytic converter has failed, or its current does not arrive.",
+   "check": [
+    [
+     "Its wire",
+     "harness_body"
+    ],
+    [
+     "Heater inside the sensor",
+     "o2_sensors"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [],
+   "src": "cam",
+   "group": "Exhaust and fuel vapor"
+  },
+  {
+   "code": "P0420",
+   "title": "Catalytic converter, bank 1",
+   "says": "The converter no longer cleans as well as it should.",
+   "check": [
+    [
+     "Exhaust leak",
+     "exhaust_manifold_r"
+    ],
+    [
+     "Air-fuel sensor",
+     "af_sensors"
+    ],
+    [
+     "Rear oxygen sensor",
+     "o2_sensors"
+    ],
+    [
+     "Catalytic converter",
+     "catalyst"
+    ]
+   ],
+   "wire": [
+    "af_sensor_1"
+   ],
+   "src": "cam",
+   "group": "Exhaust and fuel vapor"
+  },
+  {
+   "code": "P0430",
+   "title": "Catalytic converter, bank 2",
+   "says": "The converter no longer cleans as well as it should.",
+   "check": [
+    [
+     "Exhaust leak",
+     "exhaust_manifold_f"
+    ],
+    [
+     "Air-fuel sensor",
+     "af_sensors"
+    ],
+    [
+     "Rear oxygen sensor",
+     "o2_sensors"
+    ],
+    [
+     "Catalytic converter",
+     "catalyst"
+    ]
+   ],
+   "wire": [
+    "af_sensor_2"
+   ],
+   "src": "cam",
+   "group": "Exhaust and fuel vapor"
+  },
+  {
+   "code": "P0440",
+   "title": "Fuel vapor system, fault",
+   "says": "Fuel vapor is caught in a canister and burned in the engine. The computer found a leak or a valve that does not move. The three codes often come together.",
+   "check": [
+    [
+     "Fuel cap and filler neck",
+     "fuel_filler"
+    ],
+    [
+     "Charcoal canister with its vent valve",
+     "canister"
+    ],
+    [
+     "Hoses between tank and canister",
+     "fuel_lines"
+    ]
+   ],
+   "wire": [],
+   "src": "evap",
+   "group": "Exhaust and fuel vapor"
+  },
+  {
+   "code": "P0441",
+   "title": "Fuel vapor system, purge flow",
+   "says": "Fuel vapor is caught in a canister and burned in the engine. The computer found a leak or a valve that does not move. The three codes often come together.",
+   "check": [
+    [
+     "Fuel cap and filler neck",
+     "fuel_filler"
+    ],
+    [
+     "Charcoal canister with its vent valve",
+     "canister"
+    ],
+    [
+     "Hoses between tank and canister",
+     "fuel_lines"
+    ]
+   ],
+   "wire": [],
+   "src": "evap",
+   "group": "Exhaust and fuel vapor"
+  },
+  {
+   "code": "P0446",
+   "title": "Fuel vapor system, vent",
+   "says": "Fuel vapor is caught in a canister and burned in the engine. The computer found a leak or a valve that does not move. The three codes often come together.",
+   "check": [
+    [
+     "Fuel cap and filler neck",
+     "fuel_filler"
+    ],
+    [
+     "Charcoal canister with its vent valve",
+     "canister"
+    ],
+    [
+     "Hoses between tank and canister",
+     "fuel_lines"
+    ]
+   ],
+   "wire": [],
+   "src": "evap",
+   "group": "Exhaust and fuel vapor"
+  },
+  {
+   "code": "P0443",
+   "title": "Purge valve circuit",
+   "says": "The valve that lets the caught vapor into the engine does not answer.",
+   "check": [
+    [
+     "Its wire",
+     "harness_engine"
+    ],
+    [
+     "Purge valve near the air cleaner",
+     "airbox"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [],
+   "src": "cam",
+   "group": "Exhaust and fuel vapor"
+  },
+  {
+   "code": "P0500",
+   "title": "Vehicle speed sensor",
+   "says": "The computer gets no speed signal.",
+   "check": [
+    [
+     "Speedometer",
+     "cluster"
+    ],
+    [
+     "Speed sensor on the gearbox",
+     "trans_case"
+    ],
+    [
+     "Wire or plug: open, or touching metal",
+     "harness_engine"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [],
+   "src": "cam",
+   "group": "Gearbox and speed"
+  },
+  {
+   "code": "P0710",
+   "title": "Gearbox fluid temperature",
+   "says": "The temperature sensor in the gearbox gives no sensible value.",
+   "check": [
+    [
+     "Sensor in the valve body",
+     "valve_body"
+    ],
+    [
+     "Its wire",
+     "harness_engine"
+    ]
+   ],
+   "wire": [],
+   "src": "cam",
+   "group": "Gearbox and speed"
+  },
+  {
+   "code": "P0750",
+   "title": "Shift solenoid 1, stuck",
+   "says": "One of the electric valves that shift the gearbox does not move, or a valve behind it sticks.",
+   "check": [
+    [
+     "Fluid: level, color, smell",
+     "trans_pan"
+    ],
+    [
+     "Solenoid in the valve body",
+     "valve_body"
+    ],
+    [
+     "Its wire",
+     "harness_engine"
+    ]
+   ],
+   "wire": [],
+   "src": "cam",
+   "group": "Gearbox and speed"
+  },
+  {
+   "code": "P0753",
+   "title": "Shift solenoid 1, circuit",
+   "says": "One of the electric valves that shift the gearbox has no proper electrical connection.",
+   "check": [
+    [
+     "Fluid: level, color, smell",
+     "trans_pan"
+    ],
+    [
+     "Solenoid in the valve body",
+     "valve_body"
+    ],
+    [
+     "Its wire",
+     "harness_engine"
+    ]
+   ],
+   "wire": [],
+   "src": "cam",
+   "group": "Gearbox and speed"
+  },
+  {
+   "code": "P0755",
+   "title": "Shift solenoid 2, stuck",
+   "says": "One of the electric valves that shift the gearbox does not move, or a valve behind it sticks.",
+   "check": [
+    [
+     "Fluid: level, color, smell",
+     "trans_pan"
+    ],
+    [
+     "Solenoid in the valve body",
+     "valve_body"
+    ],
+    [
+     "Its wire",
+     "harness_engine"
+    ]
+   ],
+   "wire": [],
+   "src": "cam",
+   "group": "Gearbox and speed"
+  },
+  {
+   "code": "P0758",
+   "title": "Shift solenoid 2, circuit",
+   "says": "One of the electric valves that shift the gearbox has no proper electrical connection.",
+   "check": [
+    [
+     "Fluid: level, color, smell",
+     "trans_pan"
+    ],
+    [
+     "Solenoid in the valve body",
+     "valve_body"
+    ],
+    [
+     "Its wire",
+     "harness_engine"
+    ]
+   ],
+   "wire": [],
+   "src": "cam",
+   "group": "Gearbox and speed"
+  },
+  {
+   "code": "P0770",
+   "title": "Lock-up solenoid, stuck",
+   "says": "One of the electric valves that shift the gearbox does not move, or a valve behind it sticks.",
+   "check": [
+    [
+     "Fluid: level, color, smell",
+     "trans_pan"
+    ],
+    [
+     "Solenoid in the valve body",
+     "valve_body"
+    ],
+    [
+     "Its wire",
+     "harness_engine"
+    ]
+   ],
+   "wire": [],
+   "src": "cam",
+   "group": "Gearbox and speed"
+  },
+  {
+   "code": "P0773",
+   "title": "Lock-up solenoid, circuit",
+   "says": "One of the electric valves that shift the gearbox has no proper electrical connection.",
+   "check": [
+    [
+     "Fluid: level, color, smell",
+     "trans_pan"
+    ],
+    [
+     "Solenoid in the valve body",
+     "valve_body"
+    ],
+    [
+     "Its wire",
+     "harness_engine"
+    ]
+   ],
+   "wire": [],
+   "src": "cam",
+   "group": "Gearbox and speed"
+  },
+  {
+   "code": "P1780",
+   "title": "Gear selector switch",
+   "says": "The switch that says P, R, N or D reports two things at once.",
+   "check": [
+    [
+     "Selector switch on the gearbox",
+     "trans_case"
+    ],
+    [
+     "Its wire",
+     "harness_engine"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [],
+   "src": "cam",
+   "group": "Gearbox and speed"
+  },
+  {
+   "code": "P1520",
+   "title": "Brake light switch",
+   "says": "The computer never sees the brake pedal being pressed, or sees it all the time.",
+   "check": [
+    [
+     "Switch at the brake pedal",
+     "pedals"
+    ],
+    [
+     "Its wire",
+     "harness_body"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [],
+   "src": "cam",
+   "group": "Power and switches"
+  },
+  {
+   "code": "P1600",
+   "title": "Backup power of the computer",
+   "says": "The wire that keeps the computer’s memory alive has no voltage.",
+   "check": [
+    [
+     "Fuse",
+     "fuse_box"
+    ],
+    [
+     "Battery and its cables",
+     "battery"
+    ],
+    [
+     "Engine computer, last of all",
+     "ecu"
+    ]
+   ],
+   "wire": [],
+   "src": "cam",
+   "group": "Power and switches"
+  }
+ ]
+}

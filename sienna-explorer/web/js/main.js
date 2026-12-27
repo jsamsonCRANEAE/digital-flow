@@ -8,6 +8,7 @@ import { Shop } from './shop.js';
 import { Trace } from './trace.js';
 import { Lab } from './lab.js';
 import { Factory } from './factory.js';
+import { Care } from './care.js';
 import { STORIES, VIEWS } from './stories.js';
 import SIZES from './sizes.js';
 import { real } from './real.js';
@@ -85,6 +86,7 @@ async function boot() {
   const shop = app.shop = new Shop(app, toolG, JSON.parse(new TextDecoder().decode(svc)));
   scene.add(shop.group);
   look.stage.push(shop.group);
+  app.care = new Care(app);
   const trace = app.trace = new Trace(app);
   app.stage = look.stage;
   const lab = app.lab = new Lab(app), factory = app.factory = new Factory(app);

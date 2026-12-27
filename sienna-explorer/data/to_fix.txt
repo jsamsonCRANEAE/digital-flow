@@ -11,15 +11,13 @@ Known faults of the van model, with their cause and cure. Nothing here is hidden
    fuse box: end of its strap.
    breather hose: the lower half runs about 22 mm too far to the driver's side; in the photo it dives behind the edge of the engine cover. Its lower end is hidden.
    vacuum hose 3 runs in front of the plug of the intake flap's valve.
-   wiring: ways that no photo shows are estimated. The two wires from the radiator down to the gearbox plugs end in a bundle, not in single wires.
+   wiring: ways that no photo shows are estimated. The owner has the wiring manual of this van and says nothing was changed or added, so its drawings are the target. The two wires from the radiator down to the gearbox plugs end in a bundle, not in single wires.
 
 2. Wheels, hubs, frame
    wheel offset: 38 mm is worked out from Toyota's shaft lengths and agrees with shop tables of 34 to 42 mm. Toyota does not publish it.
-   rotor and drum: the front rotor's hat stands 2.5 mm, the rear drum .5 mm behind the face the wheel is bolted on with. They should touch.
    front frame: place of the cross members is estimated. Oil pan and gearbox pan pass it only when tipped.
    frame rail beside the crank pulley: estimated, leaves 18 mm where the pulley needs 28 mm to come off its shaft. service.py moves the engine 10 mm to the driver's side for it.
-   wipers against cowl: 1.4 cm3 inside each other.
-   brake lines against the ABS unit: .46 cm3 inside each other.
+   front brake hose, driver's side: brushes the strut, .11 cm3 inside each other.
 
 3. Engine on the bench
    control rod stay: its two bolts end on the upper mount bracket (br_mount_upper), which has no holes for them.

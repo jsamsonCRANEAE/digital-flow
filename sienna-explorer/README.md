@@ -4,6 +4,7 @@ A 2003 Toyota Sienna you can walk around, open, lift, repair and take apart, bui
 
 - **Viewer** (`web/`): walk or orbit, open the hood and doors, raise the lift and walk underneath, pull the van or engine apart, run the engine, follow five guided stories, and switch between photo, CAD, ink and blueprint styles. **Look > CAD** shows every part clean, in plain colors with crisp edges, and leaves out dirt, grain and shadows.
 - **Mechanic simulator** (Wrench tab): 24 shop tools and 1,525 fasteners. Every part comes off with a tool, in an order worked out from the geometry, and goes back on. 17 jobs run from an oil filter to pulling the engine or stripping the whole van. Turn **Real shop rules** off and any tool takes off any part.
+- **Care** (Care tab): type a fault code, and the parts it can mean light up, with the wire from sensor to engine computer. 58 codes, from Toyota's chart for this V6 in the Camry (RM915E) and two sources for the parts only this van has. The service log keeps what was done, when and at how many miles; at its real age the van then looks old, except for the parts you replaced. The log stays in the browser and can be saved as a file.
 - **Engine bench** (Engine tab): the V6 as single pieces. Take each assembly apart and put it back step by step, turn any piece by itself, and read its inspection report. Assemblies are added as they pass inspection.
 - **Factory** (a sketch, hidden for now: run `./build.sh factory`, then add `#factory` to the address; the full one comes in Unreal): the same van as 6 cm blocks, built on a moving line of eleven stations, in a hall that is modeled in full and lit in Cycles. Glide down the hall, stand at a station or ride with one van.
 - **Ray tracing**: hold still and the picture is traced live on your graphics chip, bounce by bounce. Needs a strong graphics chip.
@@ -42,6 +43,7 @@ The engine bay photo is of another first-generation Sienna with the same V6. The
 - `blender/service.py` finds flat, reachable spots for the bolts on each part, then slides every part along its way out and records what it hits. That gives the removal order.
 - **Engine bolt counts, tightening torques and some removal steps come from Toyota's repair manuals for the same V6 in the Camry (RM917E and RM915E), not from the Sienna's own manual (RM954U).** The wheel nut torque (104 N·m, 77 ft·lbf) is from the 2003 Sienna owner's manual. Socket sizes, and bolt counts outside the engine, are typical for a Toyota of this age and are not confirmed.
 - `blender/views.py` works out where to stand for each part by casting rays from its bolts.
+- `blender/wires.py` follows the harness from every plug to the engine computer and writes `web/assets/codes.json` from `data/codes.json`. The plugs stand where they are on the engine; the way between them is an estimate until the van's wiring manual has been read.
 
 ### Checked against published sizes
 
