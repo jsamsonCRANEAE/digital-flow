@@ -638,7 +638,7 @@ ribs_ = [qx((s * .0815, y, QZ0 + .086), (.0032, .0030, .126)) for s in (-1, 1) f
 bat = U(bcase, blid, ribs_, qx((0, 0, QZ0 + .0075), (.1700, BL - .0030, .0110)), [qx((0, s * (BL / 2 - .0020), QZ1 - .030), (.090, .0040, .0060)) for s in (-1, 1)])
 vent = [qb((.0050, s * .0555, QZ1 + .0012), (.0260, .1030, .0060), .0012) - U([qx((.0050, s * .0555 + i * .0330, QZ1 + .0040), (.0180, .0276, .0024)) for i in (-1, 0, 1)]) for s in (-1, 1)]
 post = lambda s, r: turn([(0, -.004), (r + .0045, -.004), (r + .0045, .0010), (r + .0006, .0010), (r - .0004, .0215), (r - .0014, .0225), (0, .0225)], qp(.0435, s * .1025, QZ1), (0, 0, 1), 22)
-Q('battery', 'Battery', [(bat, 'plastic'), (qx((-.0330, 0, QZ1 + .0002), (.0420, .2230, .0016)), 'white'), (U(vent), 'black'), (U(post(1, .0084), post(-1, .0078)), 'machined')], (-.55, -.40, .74), src='pub', fn='Stores the energy that cranks the engine.', note='Drawn as an 80D26L, the battery in Toyota’s catalog for this van: 258 × 173 × 203 mm, 226 mm over the posts. US stores often sell group 24F or 35 for it, which differ by up to 4 cm in length. Place, angle and the layout of its top come from the engine bay photo.', seats={0: [qp(0, 0, QZ1)]})
+Q('battery', 'Battery', [(bat, 'plastic'), (qx((-.0330, 0, QZ1 + .0002), (.0420, .2230, .0016)), 'white'), (U(vent), 'black'), (U(post(1, .0084), post(-1, .0078)), 'machined')], (-.55, -.40, .74), src='pub', fn='Stores the energy that cranks the engine.', note='Drawn as an 80D26L, the battery in Toyota’s catalog for this van: 258 × 173 × 203 mm, 226 mm over the posts. Fitment lists of US stores name groups 24F, 34R and 35 instead. Place, angle and the layout of its top come from the engine bay photo.', seats={0: [qp(0, 0, QZ1)]})
 
 
 def strip(path, wid, t=.0024, lip=.0042):
