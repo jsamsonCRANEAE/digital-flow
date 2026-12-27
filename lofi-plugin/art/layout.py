@@ -10,6 +10,7 @@ METER = (62, 92, 256, 160)
 DISPLAY = (112, 288, 156, 44)
 BIG = (990, 128, 112)            # Rockman foot switch: x, y, diameter
 KNOB_D, KNOB_CELL, KNOB_FRAMES = 64, 108, 128
+KNOB_SHEETS = [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1)]     # style, wear: neighbours never carry the same scars
 BTN_D, BTN_CELL, BTN_FRAMES = 26, 48, 8
 BIG_CELL, BIG_FRAMES = 176, 10
 METER_FRAMES = 72
@@ -73,13 +74,17 @@ def header():
          "constexpr Rect kHero{%d, %d, %d, %d}, kMeter{%d, %d, %d, %d}, kDisplay{%d, %d, %d, %d};" % (HERO + METER + DISPLAY),
          "constexpr float kBigX = %d, kBigY = %d, kBigD = %d;" % BIG,
          f"constexpr float kKnobD = {KNOB_D}, kKnobCell = {KNOB_CELL}, kBtnD = {BTN_D}, kBtnCell = {BTN_CELL}, kBigCell = {BIG_CELL};",
-         f"constexpr int kKnobFrames = {KNOB_FRAMES}, kBtnFrames = {BTN_FRAMES}, kBigFrames = {BIG_FRAMES}, kMeterFrames = {METER_FRAMES};",
+         f"constexpr int kKnobFrames = {KNOB_FRAMES}, kBtnFrames = {BTN_FRAMES}, kBigFrames = {BIG_FRAMES}, kMeterFrames = {METER_FRAMES}, kKnobSheets = {len(KNOB_SHEETS)};",
          "enum Hero { " + ", ".join("kHero_" + n for n in names) + ", kHeroCount };",
          "struct HeroInfo { const char* name; int frames; bool loop; };",
          "constexpr HeroInfo kHeroes[kHeroCount] = {" + ", ".join('{"%s", %d, %s}' % (n, f, "true" if m == "loop" else "false") for n, (f, m) in HEROES.items()) + "};",
-         "struct Knob { const char* id; const char* label; float x, y; int style; Hero hero; };",
+         "struct Knob { const char* id; const char* label; float x, y; int style; Hero hero; int sheet; };",
          "constexpr Knob kKnobs[] = {"]
-    o += ['    {"%s", "%s", %d, %d, %d, kHero_%s},' % k for k in KNOBS]
+    seen = [0, 0]
+    for k in KNOBS:
+        mine = [i for i, (st, _) in enumerate(KNOB_SHEETS) if st == k[4]]
+        o.append('    {"%s", "%s", %d, %d, %d, kHero_%s, %d},' % (*k, mine[(seen[k[4]] + (seen[k[4]] >= 9)) % len(mine)]))
+        seen[k[4]] += 1
     o += ["};", "struct Button { const char* id; float x, y; Hero hero; };", "constexpr Button kButtons[] = {"]
     o += ['    {"%s", %d, %d, kHero_%s},' % (b[0], b[2], b[3], b[4]) for b in BUTTONS]
     o += ["};", "enum Chip { " + ", ".join("kChip_" + c[0] for c in CHIPS) + ", kChipCount };", "constexpr Rect kChips[] = {" + ", ".join("{%d, %d, %d, %d}" % c[1:] for c in CHIPS) + "};", f"constexpr int kKnobCount = {len(KNOBS)}, kButtonCount = {len(BUTTONS)};", "} // namespace layout", ""]

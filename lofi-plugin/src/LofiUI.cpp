@@ -80,12 +80,13 @@ public:
         createFontFromMemory("bold", b.data, uint(b.size), false);
 
         upload(panel, *assets::decode("panel.jpg"), IMAGE_GENERATE_MIPMAPS);
-        for (int i = 0; i < 2; ++i) {
+        for (int i = 0; i < layout::kKnobSheets; ++i) {
             char a[24], c[24];
             std::snprintf(a, sizeof a, "knob%d.jpg", i);
             std::snprintf(c, sizeof c, "knob%d.a.jpg", i);
             upload(knobSheet[i], *assets::decodeAlpha(a, c), IMAGE_GENERATE_MIPMAPS | IMAGE_PREMULTIPLIED);
         }
+        upload(scratched, *assets::decode("glass.jpg"), IMAGE_GENERATE_MIPMAPS);
         upload(btnSheet, *assets::decodeAlpha("btn.jpg", "btn.a.jpg"), IMAGE_GENERATE_MIPMAPS | IMAGE_PREMULTIPLIED);
         upload(bigSheet, *assets::decodeAlpha("big.jpg", "big.a.jpg"), IMAGE_GENERATE_MIPMAPS | IMAGE_PREMULTIPLIED);
 
@@ -266,7 +267,7 @@ private:
     float values[kParamCount] = {};
     KnobState knob[layout::kKnobCount];
     BtnState btn[kBtnTotal];
-    NanoImage panel, knobSheet[2], btnSheet, bigSheet, meterTex;
+    NanoImage panel, scratched, knobSheet[layout::kKnobSheets], btnSheet, bigSheet, meterTex;
     int meterFrame = -1;
     Pix meterCache[layout::kMeterFrames];
     Slot slot[5];                                                  // current a/b, previous a/b, strings at rest
@@ -914,6 +915,10 @@ private:
         if (flash > 0.01f) glow(r.x + r.w * 0.5f, r.y + r.h * 0.5f, 10.f, r.w * 0.7f, Color(255, 120, 50), flash * 0.45f);
         if (power < 0.99f) { beginPath(); rect(r.x, r.y, r.w, r.h); fillColor(rgba(6, 5, 8, int(228 * (1.f - power)))); fill(); }
 
+        nvgGlobalCompositeOperation(getContext(), NVG_LIGHTER);      // decades of cloths and fingernails on the glass
+        drawImage(scratched, r.x, r.y, r.w, r.h, 0.34f);
+        nvgGlobalCompositeOperation(getContext(), NVG_SOURCE_OVER);
+
         const float c = smoothstep(caption / 0.45f);
         if (c > 0.01f) {
             beginPath();
@@ -963,6 +968,9 @@ private:
         drawImage(meterTex, r.x, r.y, r.w, r.h, 1.f);
         if (power < 0.99f) { beginPath(); rect(r.x, r.y, r.w, r.h); fillColor(rgba(10, 8, 10, int(170 * (1.f - power)))); fill(); }
         if (level > 0.98f) glow(r.x + r.w - 26, r.y + 22, 1, 15, Color(255, 50, 24), 0.95f);     // clip lamp
+        nvgGlobalCompositeOperation(getContext(), NVG_LIGHTER);
+        drawImage(scratched, r.x, r.y, r.w, r.h, 0.20f);
+        nvgGlobalCompositeOperation(getContext(), NVG_SOURCE_OVER);
         glass(r);
     }
 
@@ -1017,8 +1025,8 @@ private:
         const float fr = x * float(layout::kKnobFrames - 1);
         const int f = int(fr);
         constexpr int cols = 16, rows = (layout::kKnobFrames + cols - 1) / cols;
-        sheetCell(knobSheet[d.style], cols, rows, f, d.x, d.y, layout::kKnobCell, 1.f);
-        if (fr - float(f) > 0.02f) sheetCell(knobSheet[d.style], cols, rows, std::min(f + 1, layout::kKnobFrames - 1), d.x, d.y, layout::kKnobCell, fr - float(f), layout::kKnobD * 0.5f - 1.f);
+        sheetCell(knobSheet[d.sheet], cols, rows, f, d.x, d.y, layout::kKnobCell, 1.f);
+        if (fr - float(f) > 0.02f) sheetCell(knobSheet[d.sheet], cols, rows, std::min(f + 1, layout::kKnobFrames - 1), d.x, d.y, layout::kKnobCell, fr - float(f), layout::kKnobD * 0.5f - 1.f);
         glow(d.x, d.y, 4, layout::kKnobD * 0.62f, Color(255, 220, 190), 0.10f * k.hover + 0.10f * k.touch);
 
         const float show = std::max(k.hover, k.touch);

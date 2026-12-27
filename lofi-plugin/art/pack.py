@@ -50,8 +50,9 @@ def have(n):
     return os.path.exists(f"{src}/{n}.png")
 
 
-files["panel.jpg"] = jpg(grade(Image.open(f"{src}/panel.png"), 1.16), 92)
-for st in (0, 1):
+files["panel.jpg"] = jpg(grade(Image.open(f"{src}/panel.png"), 1.10), 92)
+files["glass.jpg"] = jpg(Image.open(f"{src}/glass.png").convert("L"), 88)      # scratches and dust, added as light over the main window
+for st in range(len(L.KNOB_SHEETS)):
     files[f"knob{st}.jpg"], files[f"knob{st}.a.jpg"] = strip([f"knob{st}_{i:03d}" for i in range(L.KNOB_FRAMES)], 16, L.KNOB_D / L.KNOB_CELL * 1.06, 1.2)
 for name, n, d, cell in (("btn", L.BTN_FRAMES, L.BTN_D, L.BTN_CELL), ("big", L.BIG_FRAMES, L.BIG[2], L.BIG_CELL)):
     files[f"{name}.jpg"], files[f"{name}.a.jpg"] = strip([f"{name}{lit}_{i:03d}" for lit in (0, 1) for i in range(n)], n, d / cell * 1.08, [1.2] * n + [1.75] * n)

@@ -6,34 +6,34 @@ struct Rect { float x, y, w, h; };
 constexpr Rect kHero{345, 34, 490, 315}, kMeter{62, 92, 256, 160}, kDisplay{112, 288, 156, 44};
 constexpr float kBigX = 990, kBigY = 128, kBigD = 112;
 constexpr float kKnobD = 64, kKnobCell = 108, kBtnD = 26, kBtnCell = 48, kBigCell = 176;
-constexpr int kKnobFrames = 128, kBtnFrames = 8, kBigFrames = 10, kMeterFrames = 72;
+constexpr int kKnobFrames = 128, kBtnFrames = 8, kBigFrames = 10, kMeterFrames = 72, kKnobSheets = 5;
 enum Hero { kHero_strings, kHero_leds, kHero_speaker, kHero_cassette, kHero_vinyl, kHero_springs, kHero_bow, kHero_ripple, kHeroCount };
 struct HeroInfo { const char* name; int frames; bool loop; };
 constexpr HeroInfo kHeroes[kHeroCount] = {{"strings", 32, true}, {"leds", 20, false}, {"speaker", 20, false}, {"cassette", 24, true}, {"vinyl", 48, true}, {"springs", 32, true}, {"bow", 40, true}, {"ripple", 32, true}};
-struct Knob { const char* id; const char* label; float x, y; int style; Hero hero; };
+struct Knob { const char* id; const char* label; float x, y; int style; Hero hero; int sheet; };
 constexpr Knob kKnobs[] = {
-    {"drop", "DROP", 98, 448, 0, kHero_strings},
-    {"sustain", "SUSTAIN", 221, 448, 0, kHero_leds},
-    {"drive", "DRIVE", 344, 448, 0, kHero_leds},
-    {"tone", "TONE", 467, 448, 0, kHero_speaker},
-    {"overtones", "OVERTONES", 590, 448, 0, kHero_strings},
-    {"bowed", "BOWED PAD", 713, 448, 0, kHero_bow},
-    {"chorus", "CHORUS", 836, 448, 0, kHero_ripple},
-    {"space", "SPACE", 959, 448, 0, kHero_springs},
-    {"mix", "MIX", 1082, 448, 0, kHero_strings},
-    {"lowpass", "LOW-PASS", 98, 768, 1, kHero_speaker},
-    {"warmth", "WARMTH", 246, 768, 1, kHero_cassette},
-    {"room", "ROOM", 394, 768, 1, kHero_springs},
-    {"wow", "WOW / FLUTTER", 542, 768, 1, kHero_cassette},
-    {"vinyl", "VINYL NOISE", 690, 768, 1, kHero_vinyl},
-    {"tape", "TAPE PITCH", 838, 768, 1, kHero_cassette},
-    {"output", "OUTPUT", 966, 768, 1, kHero_speaker},
-    {"touch", "TOUCH", 98, 610, 0, kHero_strings},
-    {"double", "DOUBLE", 221, 610, 0, kHero_ripple},
-    {"whammy", "WHAMMY", 344, 610, 0, kHero_strings},
-    {"echo", "ECHO", 512, 610, 0, kHero_cassette},
-    {"echoTime", "TIME", 635, 610, 0, kHero_cassette},
-    {"echoRepeats", "REPEATS", 758, 610, 0, kHero_cassette},
+    {"drop", "DROP", 98, 448, 0, kHero_strings, 0},
+    {"sustain", "SUSTAIN", 221, 448, 0, kHero_leds, 1},
+    {"drive", "DRIVE", 344, 448, 0, kHero_leds, 2},
+    {"tone", "TONE", 467, 448, 0, kHero_speaker, 0},
+    {"overtones", "OVERTONES", 590, 448, 0, kHero_strings, 1},
+    {"bowed", "BOWED PAD", 713, 448, 0, kHero_bow, 2},
+    {"chorus", "CHORUS", 836, 448, 0, kHero_ripple, 0},
+    {"space", "SPACE", 959, 448, 0, kHero_springs, 1},
+    {"mix", "MIX", 1082, 448, 0, kHero_strings, 2},
+    {"lowpass", "LOW-PASS", 98, 768, 1, kHero_speaker, 3},
+    {"warmth", "WARMTH", 246, 768, 1, kHero_cassette, 4},
+    {"room", "ROOM", 394, 768, 1, kHero_springs, 3},
+    {"wow", "WOW / FLUTTER", 542, 768, 1, kHero_cassette, 4},
+    {"vinyl", "VINYL NOISE", 690, 768, 1, kHero_vinyl, 3},
+    {"tape", "TAPE PITCH", 838, 768, 1, kHero_cassette, 4},
+    {"output", "OUTPUT", 966, 768, 1, kHero_speaker, 3},
+    {"touch", "TOUCH", 98, 610, 0, kHero_strings, 1},
+    {"double", "DOUBLE", 221, 610, 0, kHero_ripple, 2},
+    {"whammy", "WHAMMY", 344, 610, 0, kHero_strings, 0},
+    {"echo", "ECHO", 512, 610, 0, kHero_cassette, 1},
+    {"echoTime", "TIME", 635, 610, 0, kHero_cassette, 2},
+    {"echoRepeats", "REPEATS", 758, 610, 0, kHero_cassette, 0},
 };
 struct Button { const char* id; float x, y; Hero hero; };
 constexpr Button kButtons[] = {

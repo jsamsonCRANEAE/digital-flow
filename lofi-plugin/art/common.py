@@ -22,6 +22,8 @@ def reset(w, h, spp=64, transparent=False, exposure=0.0, look="AgX - Medium High
     s.cycles.sample_clamp_indirect = 6.0
     s.cycles.seed = 7
     s.render.use_persistent_data = True
+    if "/" in os.environ.get("LOFI_SHARD", ""):
+        s.render.threads_mode, s.render.threads = "FIXED", 1
     s.render.resolution_x, s.render.resolution_y = w, h
     s.render.resolution_percentage = 100
     s.render.film_transparent = transparent
@@ -80,6 +82,95 @@ def mat(name, color="#808080", metal=0.0, rough=0.5, bump=None, emit=None, **kw)
         nt.links.new(nz.outputs[0], bp.inputs["Height"])
         nt.links.new(bp.outputs[0], b.inputs["Normal"])
     return m
+
+
+class Nodes:
+    """Short-hand for building a material's node tree around its Principled BSDF."""
+    def __init__(self, m):
+        self.nt = m.node_tree
+        self.bsdf = self.nt.nodes["Principled BSDF"]
+
+    def new(self, kind, **props):
+        n = self.nt.nodes.new("ShaderNode" + kind)
+        for k, v in props.items():
+            setattr(n, k, v)
+        return n
+
+    def put(self, sock, v):
+        if isinstance(v, bpy.types.NodeSocket):
+            self.nt.links.new(v, sock)
+        elif isinstance(v, str):
+            sock.default_value = (*hexc(v), 1)
+        else:
+            sock.default_value = v
+
+    def math(self, op, a, b=0.0, clamp=False):
+        n = self.new("Math", operation=op, use_clamp=clamp)
+        self.put(n.inputs[0], a)
+        self.put(n.inputs[1], b)
+        return n.outputs[0]
+
+    def mix(self, f, a, b, mode="MIX"):                       # colours
+        n = self.new("Mix", data_type="RGBA", blend_type=mode)
+        self.put(n.inputs[0], f)
+        self.put(n.inputs[6], a)
+        self.put(n.inputs[7], b)
+        return n.outputs[2]
+
+    def lerp(self, f, a, b):                                  # numbers
+        n = self.new("Mix", data_type="FLOAT")
+        self.put(n.inputs[0], f)
+        self.put(n.inputs[2], a)
+        self.put(n.inputs[3], b)
+        return n.outputs[0]
+
+    def step(self, x, lo, hi):                                # smooth 0..1 between lo and hi
+        n = self.new("MapRange", interpolation_type="SMOOTHSTEP")
+        self.put(n.inputs[0], x)
+        n.inputs[1].default_value, n.inputs[2].default_value = lo, hi
+        return n.outputs[0]
+
+    def noise(self, scale, detail=4, stretch=(1, 1, 1), offset=0.0, turn=0.0, space="Object"):
+        tc = self.new("NewGeometry").outputs["Position"] if space == "World" else self.new("TexCoord").outputs[space]
+        mp = self.new("Mapping")
+        mp.inputs["Scale"].default_value = stretch
+        mp.inputs["Location"].default_value = (offset, offset * 1.7, offset * .6)
+        n = self.new("TexNoise")
+        n.inputs["Scale"].default_value = scale
+        n.inputs["Detail"].default_value = detail
+        if turn:                                              # turn first, stretch after: streaks at any angle
+            t = self.new("Mapping")
+            t.inputs["Rotation"].default_value = (0, 0, turn)
+            self.put(t.inputs[0], tc)
+            tc = t.outputs[0]
+        self.put(mp.inputs[0], tc)
+        self.put(n.inputs["Vector"], mp.outputs[0])
+        return n.outputs[0]
+
+    def edges(self, radius=0.02):
+        """1 on convex and concave edges, 0 on flat faces: where paint and plating wear first."""
+        b = self.new("Bevel", samples=6)
+        b.inputs[0].default_value = radius
+        d = self.new("VectorMath", operation="DOT_PRODUCT")
+        self.put(d.inputs[0], b.outputs[0])
+        self.put(d.inputs[1], self.new("NewGeometry").outputs["Normal"])
+        return self.step(d.outputs["Value"], 0.998, 0.90)
+
+    def corners(self, distance=0.08):
+        """1 deep in grooves and corners, where dust collects."""
+        a = self.new("AmbientOcclusion", samples=8)
+        a.inputs["Distance"].default_value = distance
+        return self.math("SUBTRACT", 1.0, a.outputs["AO"], True)
+
+    def bump(self, height, strength=0.4, distance=0.01):
+        n = self.new("Bump")
+        n.inputs["Strength"].default_value, n.inputs["Distance"].default_value = strength, distance
+        self.put(n.inputs["Height"], height)
+        return n.outputs[0]
+
+    def set(self, **kw):
+        for k, v in kw.items():
+            self.put(self.bsdf.inputs[k.replace("_", " ")], v)
 
 
 def link(o, m=None, smooth=False):

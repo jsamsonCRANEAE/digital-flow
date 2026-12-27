@@ -175,6 +175,11 @@ sudo apt install cmake git zip g++-mingw-w64-x86-64-posix
 | `tests/` | `render.cpp` processes a WAV offline, `checks.cpp` stress-tests the engine |
 | `patches/` | A DPF fix for parameter changes sent while the transport is stopped |
 
-To re-render the artwork, install Blender's Python module (`pip install bpy`), run `controls.py`, `panel.py` and `heroes.py`, then `pack.py`.
+To re-render the artwork, install Blender's Python module (`pip install bpy`) plus `numpy`, `scipy`, `pillow` and `fonttools`, then in `art/`:
+
+1. `python wear.py MAPS` paints decades of use as maps: where paint is gone, scratches, grime, rust and faded lettering. The damage follows `layout.py`, so moving a knob moves its wear.
+2. Set `LOFI_WEAR=MAPS`, and `LOFI_FONT_BOLD` and `LOFI_FONT` to two font files.
+3. Run `panel.py FRAMES/panel.png`, `controls.py FRAMES all` and `heroes.py`, and copy `MAPS/glass.png` to `FRAMES`. `LOFI_SHARD=0/4` to `3/4` splits the small frames over four processes.
+4. `pack.py FRAMES ../assets/lofi.pak FONT FONT_BOLD`
 
 "Rockman" is someone else's trademark. That's fine for your own use, but rename the effect before selling this. The project isn't affiliated with mk.gee, Tascam or the trademark's owner.
