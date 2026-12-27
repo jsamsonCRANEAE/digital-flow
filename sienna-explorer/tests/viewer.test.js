@@ -415,7 +415,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     ok(a1 === a2, 'a moment looks the same however you get there');
     const words = await p.evaluate(() => { const f = sienna.film; return f.film.at.map((a, i) => { f.seek(a + f.film.shots[i].d * .6); f.pose(f.t); f.controls(); return f.said.textContent; }); });
     ok(words.every(w => w.length > 5) && new Set(words).size === words.length, 'every shot says something, also to a screen reader', JSON.stringify(words));
-    ok(/36 of 36/.test(words.join()) && /314 parts/.test(words.join()), 'its numbers come from the model');
+    ok(/(\d\d) of \1 match/.test(words.join()) && /314 parts/.test(words.join()), 'its numbers come from the model');
     await p.keyboard.press('Escape');
     await p.click('#tab-wrench'); await run(.2);
     const after = await state();

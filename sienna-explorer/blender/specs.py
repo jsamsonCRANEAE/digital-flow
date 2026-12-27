@@ -21,6 +21,8 @@ SRC = {
     'drum': ('Parts catalog', 'https://www.vividracing.com/brembo-premium-equivalent-brake-drum-for-toyota-sienna-19982003-250mm-grey-cast-iron-p-154914870.html'),
     'off': ('Worked out from the lengths of Toyota’s two drive shafts (ACRM033V2, page 30-2) between this gearbox and this track. Shop tables give 34 to 42 mm; Toyota does not publish it', 'https://gitlab.com/ToyotaManuals/Camry200208'),
     'bolt': ('Wheel size catalog', 'https://wheel-sizes.com/bolt-pattern/toyota/sienna/2003/'),
+    'jj': ('Toyota dealer catalog: 15 × 6.5 JJ, and 6.5 inches are 165.1 mm', 'https://www.toyotapartsdeal.com/parts-list/2003-toyota-sienna/'),
+    'd26': ('Data sheet of a D26L battery, the size in Toyota’s catalog for this van', 'https://www.klb.com.tw/upload/product_pdf/tw/CMF-85D26L.pdf'),
 }
 
 
@@ -30,7 +32,7 @@ FULL = {'block': 'liner', 'crankshaft': 'crankshaft', 'timing_belt': 'timing_bel
 
 class Model:
     def __init__(s, cache):
-        s.p = {q['id']: q for f in ('engine_van', 'chassis', 'body') for q in pickle.load(open(Path(cache) / f'{f}.pkl', 'rb'))}
+        s.p = {q['id']: q for f in ('engine_van', 'chassis', 'body', 'bay') for q in pickle.load(open(Path(cache) / f'{f}.pkl', 'rb'))}
         pose, S, W = json.loads((HERE.parent / 'data' / 'engine' / 'in_van.json').read_text()), {}, {}
         for f in sorted((Path(cache) / 'engine_pieces').glob('*.pkl')):
             _, a, b = pickle.loads(f.read_bytes())
@@ -247,7 +249,13 @@ def table(m):
     ]
     if tire:
         T += [('tire_fr tire_fl', 'Front track', 1565, 1565, 'om', mm(tire['fr'][1] - tire['fl'][1]), 2, 0), ('tire_rr tire_rl', 'Rear track', 1610, 1610, 'om', mm(tire['rr'][1] - tire['rl'][1]), 2, 0),
-              ('wheel_fr wheel_fl', 'Wheel offset, from the middle of the rim to its bolting face', 34, 42, 'off', offset(m, tire['fr']), 0, 0)]
+              ('wheel_fr wheel_fl', 'Wheel offset, from the middle of the rim to its bolting face', 34, 42, 'off', offset(m, tire['fr']), 0, 0),
+              ('wheel_fr wheel_fl wheel_rr wheel_rl', 'Rim width between the flanges', 165.1, 165.1, 'jj', flanges(m, tire['fr']), .3, 1)]
+    if 'battery' in m.p:
+        v = m.verts('battery')
+        a = math.radians(8.2)                                                            # it stands turned by this much
+        u = np.column_stack([v[:, 0] * math.cos(a) - v[:, 1] * math.sin(a), v[:, 0] * math.sin(a) + v[:, 1] * math.cos(a), v[:, 2]])
+        T += [('battery', f'Battery {w}', lo, hi, 'd26', mm(np.ptp(u[:, i])), .1, 0) for i, w, lo, hi in ((1, 'length', 255, 261), (0, 'width', 167, 173), (2, 'height over the posts', 223, 229))]
     return T
 
 
@@ -256,6 +264,14 @@ def offset(m, c):
     v = m.verts('wheel_fr')
     r = np.hypot(v[:, 0] - c[0], v[:, 2] - c[2])
     return mm(v[(r > .040) & (r < .068), 1].min() - c[1])
+
+
+def flanges(m, c):
+    """Between the two upright faces the tire leans against, a centimeter above its seat"""
+    v = m.verts('wheel_fr')
+    r, y = np.hypot(v[:, 0] - c[0], v[:, 2] - c[2]), v[:, 1] - c[1]
+    k = (r > .194) & (r < .203)
+    return mm(y[k & (y > 0)].min() - y[k & (y < 0)].max())
 
 
 def counts(svc):

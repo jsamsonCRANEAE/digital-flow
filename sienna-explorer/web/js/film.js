@@ -192,6 +192,7 @@ export class Film {
     // the camera, on its rail
     const c = s.cam, k = c.hold ? 0 : c.ease ? ease(span(q, c.ease[0], c.ease[1])) : q / s.d, at = c.path(k), p = at.p, a = at.a;
     if (c.from && q < c.from.d) { const e = ease(q / c.from.d), b = c.from; this.arc(p, a, b, e); }
+    if (c.ease && q > c.ease[1]) p.lerp(a, .012 * (q - c.ease[1]) ** 2 / (1 + q - c.ease[1]));      // never dead still: it creeps in while you read
     camera.position.copy(p);
     camera.up.set(0, 1, 0);
     camera.lookAt(a);
@@ -430,13 +431,16 @@ export class Film {
       if (a <= 0) continue;
       const p = at(typeof m.p === 'function' ? m.p() : m.p);
       if (!p.ok) continue;
-      const k = ease(span(q, m.at ?? .5, (m.at ?? .5) + .55)), r = Math.max(5, 11 * u), to = { x: p.x + m.d[0] * F.w * k, y: p.y + m.d[1] * F.h * k }, l = Math.hypot(to.x - p.x, to.y - p.y) || 1, left = m.d[0] < 0;
+      const k = ease(span(q, m.at ?? .5, (m.at ?? .5) + .55)), r = Math.max(5, 11 * u), left = m.d[0] < 0, sz = z(32);
+      x.font = `600 ${sz}px ${FONT}`;
+      const wide = Math.max(x.measureText(m.t).width, m.s ? (x.font = `400 ${z(24)}px ${TEXT}`, x.measureText(m.s).width) : 0) + 56 * u, end = { x: clamp(p.x + m.d[0] * F.w, F.x + (left ? wide : 0), F.x + F.w - (left ? 0 : wide)), y: clamp(p.y + m.d[1] * F.h, F.y + sz * 1.5, F.y + F.h - sz * 2) };      // the name always fits in the picture
+      const to = { x: p.x + (end.x - p.x) * k, y: p.y + (end.y - p.y) * k }, l = Math.hypot(to.x - p.x, to.y - p.y) || 1;
       x.globalAlpha = a; x.strokeStyle = ink; x.lineWidth = Math.max(1.2, 2.2 * u); x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 6 * u;
       x.beginPath(); x.arc(p.x, p.y, r, 0, 7); x.stroke();
       if (l > r) { x.beginPath(); x.moveTo(p.x + (to.x - p.x) / l * r, p.y + (to.y - p.y) / l * r); x.lineTo(to.x, to.y); x.lineTo(to.x + (left ? -1 : 1) * 26 * u, to.y); x.stroke(); }
       x.shadowColor = 'transparent';
       x.globalAlpha = a * ease(span(q, (m.at ?? .5) + .25, (m.at ?? .5) + .7));
-      const tx = to.x + (left ? -1 : 1) * 36 * u, sz = z(32);
+      const tx = to.x + (left ? -1 : 1) * 36 * u;
       text(m.t, tx, to.y + sz * .32, sz, { font: FONT, w: 600, a: left ? 'right' : 'left' });
       if (m.s) text(m.s, tx, to.y + sz * .32 + z(24) * 1.25, z(24), { a: left ? 'right' : 'left', c: '#e4e2dc' });
     }

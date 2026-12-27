@@ -43,12 +43,16 @@ def ruff(p0, p1, r0, r1, folds, n=18, depth=.28):
 
 # ---- wheel and tire (axis = +Y outboard, centred at origin) -----------------------------------------------------
 hw = .1025
-prof = [(.187, -.076), (.196, -.088), (.225, -.099), (.262, -hw), (.300, -.097), (.322, -.084), (RT - .002, -.070), (RT, -.045)]
+# Rim 15 x 6.5 JJ (Toyota 42611-08010, 42611-AE010): 165.1 mm between the flanges, 380.2 mm across the bead seats (Petlas tire guide), flanges 17.3 mm high (Tire Rack, bead seat contours), seats falling 5 degrees inward
+RW, RD, RG = .1651 / 2, .3802 / 2, .0173
+# the tire's bead from its toe, over the seat, up the flange and out over its lip, .4 mm clear of the metal
+BEAD = [(RD - .0011, RW - .0170), (RD - .0001, RW - .0040), (RD + .0016, RW - .0013), (RD + .0046, RW - .0004), (RD + .0125, RW - .0002), (RD + .0152, RW + .0010), (RD + .0170, RW + .0034), (RD + .0178, RW + .0070)]
+prof = [(q, -y) for q, y in BEAD] + [(.2150, -.0935), (.225, -.099), (.262, -hw), (.300, -.097), (.322, -.084), (RT - .002, -.070), (RT, -.045)]
 for g in (-.040, -.013, .013, .040):
     prof += [(RT, g - .0045), (RT - .008, g - .0035), (RT - .008, g + .0035), (RT, g + .0045)]
 # outer face, from the tread in: raised shoulder band, two fine ribs with the lettering between them, rim protector ring just outside the wheel's flange
 RIB0, RIB1 = (.2347, .0999), (.2643, .1018)
-prof += [(RT, .045), (RT - .002, .070), (.3226, .0832), (.3229, .0839), (.3066, .0946), (.3060, .0940), (.2880, .0990), (.2657, .1018), (.2650, hw), RIB1, RIB0, (.2340, .1006), (.2333, .0998), (.2122, .0950), (.2117, .0957), (.2045, .0932), (.196, .088), (.187, .076), (.196, .070), (.225, .086), (.262, .090), (.300, .085), (.318, .065), (.322, 0), (.318, -.065), (.300, -.085), (.262, -.090), (.225, -.086), (.196, -.070)]
+prof += [(RT, .045), (RT - .002, .070), (.3226, .0832), (.3229, .0839), (.3066, .0946), (.3060, .0940), (.2880, .0990), (.2657, .1018), (.2650, hw), RIB1, RIB0, (.2340, .1006), (.2333, .0998), (.2165, .0962), (.2160, .0969), (.2100, .0951)] + BEAD[::-1] + [(.1950, .0660), (.2050, .0690), (.225, .086), (.262, .090), (.300, .085), (.318, .065), (.322, 0), (.318, -.065), (.300, -.085), (.262, -.090), (.225, -.086), (.2050, -.0690), (.1950, -.0660)]
 tire = rev(prof, d=(0, 1, 0), n=96)
 cuts = []
 for i in range(60):
@@ -77,8 +81,11 @@ def raised(s, a, r0=.2424, h=.0145):
 
 
 mark = U([raised(s, a + b) for a in (0, 180) for s, b in (('205/70R15', 0),)])
-rim = rev([(.1905, -.088), (.200, -.088), (.200, -.084), (.187, -.078), (.187, -.055), (.172, -.040), (.172, .030), (.187, .058), (.187, .078), (.200, .084), (.200, .088), (.1905, .088), (.178, .074), (.176, .058), (.165, .034), (.165, -.045), (.176, -.060), (.178, -.074)], d=(0, 1, 0), n=72)
-face = rev([(.0755, .0790), (.100, .0785), (.150, .0755), (.180, .0715), (.192, .0760), (.192, .0640), (.180, .0590), (.150, .0630), (.100, .0660), (.0755, .0640)], d=(0, 1, 0), n=84)
+LIP = [(RD - .0015, RW - .0165), (RD - .0005, RW - .0040), (RD + .0012, RW - .0009), (RD + .0045, RW), (RD + .0122, RW + .0002), (RD + .0148, RW + .0013), (RD + .0166, RW + .0037), (RD + RG, RW + .0070), (RD + .0169, RW + .0102), (RD + .0150, RW + .0115), (RD + .0130, RW + .0104), (RD + .0090, RW + .0062), (.1880, RW + .0050), (.1795, .0750)]      # seat, flange with its rolled lip, and back underneath
+rim_o = [(.1720, .0300), (.1868, .0580), *LIP, (.1768, .0600), (.1650, .0340)]
+rim_i = [(.1720, -.0400), (.1868, -.0550), *[(q, -y) for q, y in LIP], (.1768, -.0610), (.1650, -.0450)]
+rim = rev(rim_o + rim_i[::-1], d=(0, 1, 0), n=72)
+face = rev([(.0755, .0790), (.100, .0785), (.150, .0755), (.180, .0715), (.1855, .0735), (.1855, .0610), (.180, .0590), (.150, .0630), (.100, .0660), (.0755, .0640)], d=(0, 1, 0), n=84)
 polar = lambda r, deg: (r * math.sin(math.radians(deg)), r * math.cos(math.radians(deg)))
 # one vent, read off the photo: inner tip, leading outer corner, then a tail that sweeps along the rim
 vp = [polar(.128, -31), polar(.150, -27), polar(.177, -19), polar(.1815, -12), polar(.1815, 0), polar(.179, 11), polar(.166, 3), polar(.151, -8), polar(.138, -20)]
@@ -243,7 +250,7 @@ for c, (x, y, s) in CORNERS.items():
     o = (0, .75 * s if fr else .85 * s, 0)
     P(f'tire_{c}', f'Tire, {cname[c]}', W, [(at(tire), 'rubber'), (at(mark if s > 0 else mark.mirror([1, 0, 0])), 'rubber')], src='pub', ex=(0, 1.30 * s, 0), tag='spin', fn='The only part that touches the road. Drawn to the published 205/70R15 size.', note='The size on the sidewall is published. The ribs are typical, not read from this van.')
     P(f'cap_{c}', f'Wheel center cap, {cname[c]}', W, [(at(cap), 'machined')], src='der', ex=(0, 1.80 * s, 0), tag='spin', fn='Snaps over the wheel nuts to keep dirt and water off them. It has to come off first.', note='The owner’s manual shows this cap hiding the nuts and being pried off. Its size is worked out from the nut circle, so measure yours.')
-    P(f'wheel_{c}', f'Wheel, {cname[c]}', W, [(at(wheel), 'alu')], src='der', ex=(0, 1.02 * s, 0), tag='spin', fn='15-inch rim with six swept vents.', note='Diameter and bolt circle are published. The bolting face stands 38 mm outside the middle of the rim: worked out from the lengths of Toyota’s drive shafts, and in line with shop tables of 34 to 42 mm. The face is drawn from the owner’s reference photo. The right-hand wheels are assumed to mirror the left.')
+    P(f'wheel_{c}', f'Wheel, {cname[c]}', W, [(at(wheel), 'alu')], src='der', ex=(0, 1.02 * s, 0), tag='spin', fn='15-inch rim with six swept vents.', note='15 × 6.5 JJ, from Toyota’s catalog: 165 mm between the flanges, which stand 17.3 mm above the tire’s seat. Bolt circle published. The bolting face stands 38 mm outside the middle of the rim: worked out from the lengths of Toyota’s drive shafts, and in line with shop tables of 34 to 42 mm. The face is drawn from the owner’s reference photo. The right-hand wheels are assumed to mirror the left.')
     P(f'lugs_{c}', f'Lug nuts, {cname[c]}', W, [(at(nuts), 'chrome')], src='pub', ex=(0, 1.58 * s, 0), tag='spin', fn='Five nuts clamp the wheel to the hub.', note='Drawn on the published 5 × 114.3 mm bolt circle. The shape of the nut is typical.')
     P(f'hub_{c}', f'Wheel hub and bearing, {cname[c]}', S_, fix(hub_f if fr else hub_r), ex=(0, (.42 if fr else .40) * s, 0), tag='spin', src='pub', fn='Carries the wheel on a sealed bearing.', note=HUB_NOTE[fr], seats=spots([(0, NUT, 0)]) if fr else spots(hub_seats))
     if fr:

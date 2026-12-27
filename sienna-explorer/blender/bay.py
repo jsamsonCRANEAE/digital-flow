@@ -623,19 +623,22 @@ put('rear_box', 'Ribbed black box', L_, [((U(rb0, rb1) - cyl((-.0710, .4895, .8)
 
 # ---- battery ----------------------------------------------------------------------------------------------------
 QC, QR = V(-.3410, -.4642, 0), rot('z', -8.2)
-QZ0, QZ1 = .5664, .795
+BL, BW, BH = .258, .173, .203                                            # JIS D26L: 258 x 170 x 203 mm, 226 over the posts, each within 3 mm (KLB CMF 85D26L data sheet). Toyota's numbers for this van, 28800-03044 and 28800-AA041, are 80D26L
+QZ1 = .795                                                             # its top stands where the photo shows it, so tray and foot follow from its height
+QZ0 = QZ1 - BH
+TUP = QZ0 - .5664                                                      # how much higher the tray stands than when it was first drawn, for a taller battery
 qp = lambda x, y, z: QC + QR @ V(x, y, z)
 qb = lambda c, s, r=.0012, n=4: rbox(qp(*c), s, r, n, R=QR)
 qx = lambda c, s: box(qp(*c), s, QR)
 qs = lambda pts, a, b: place(ext(pts, a, b, 'xz'), QC, QR)            # side-view outline drawn along the battery
-bcase = M.batch_hull([qb((0, 0, QZ0 + .010), (.1610, .2590, .020), .004, 6), qb((0, 0, QZ1 - .046), (.1660, .2640, .020), .003, 6)])
-blid = qs(outline([(-.0865, QZ1 - .0400), (-.0865, QZ1 - .0115), (-.0838, QZ1 - .0105), (-.0838, QZ1), (.0835, QZ1), (.0865, QZ1 - .0040), (.0865, QZ1 - .0400)], .0008), -.13535, .13535)
-blid -= U([qx((.0500, s * .1200, QZ1), (.0720, .034, .0050)) for s in (-1, 1)], [qx((-.0850, y, QZ1 - .0110), (.0100, .0080, .016)) for y in (-.066, .066)])
-ribs_ = [qx((s * .0815, y, QZ0 + .098), (.0032, .0030, .150)) for s in (-1, 1) for y in np.linspace(-.110, .110, 11)] + [qx((x, s * .1303, QZ0 + .098), (.0030, .0032, .150)) for s in (-1, 1) for x in np.linspace(-.060, .060, 6)]
-bat = U(bcase, blid, ribs_, qx((0, 0, QZ0 + .0075), (.1700, .2680, .0110)), [qx((0, s * .1354, QZ1 - .030), (.090, .0040, .0060)) for s in (-1, 1)])
-vent = [qb((.0050, s * .0585, QZ1 + .0012), (.0260, .1080, .0060), .0012) - U([qx((.0050, s * .0585 + i * .0345, QZ1 + .0040), (.0180, .0290, .0024)) for i in (-1, 0, 1)]) for s in (-1, 1)]
-post = lambda s, r: turn([(0, -.004), (r + .0045, -.004), (r + .0045, .0010), (r + .0006, .0010), (r - .0004, .0185), (r - .0014, .0195), (0, .0195)], qp(.0435, s * .109, QZ1), (0, 0, 1), 22)
-Q('battery', 'Battery', [(bat, 'plastic'), (qx((-.0330, 0, QZ1 + .0002), (.0420, .2360, .0016)), 'white'), (U(vent), 'black'), (U(post(1, .0084), post(-1, .0078)), 'machined')], (-.55, -.40, .74), src='pub', fn='Stores the energy that cranks the engine.', note='Drawn as a group 24F battery, 271 × 173 × 229 mm. Fitment lists also name groups 35 and 34R. Place, angle and the layout of its top come from the engine bay photo.', seats={0: [qp(0, 0, QZ1)]})
+bcase = M.batch_hull([qb((0, 0, QZ0 + .010), (.1610, BL - .0120, .020), .004, 6), qb((0, 0, QZ1 - .046), (.1660, BL - .0070, .020), .003, 6)])
+blid = qs(outline([(-.0865, QZ1 - .0400), (-.0865, QZ1 - .0115), (-.0838, QZ1 - .0105), (-.0838, QZ1), (.0835, QZ1), (.0865, QZ1 - .0040), (.0865, QZ1 - .0400)], .0008), -BL / 2, BL / 2)
+blid -= U([qx((.0500, s * (BL / 2 - .0153), QZ1), (.0720, .034, .0050)) for s in (-1, 1)], [qx((-.0850, y, QZ1 - .0110), (.0100, .0080, .016)) for y in (-.066, .066)])
+ribs_ = [qx((s * .0815, y, QZ0 + .086), (.0032, .0030, .126)) for s in (-1, 1) for y in np.linspace(-.104, .104, 11)] + [qx((x, s * (BL / 2 - .0050), QZ0 + .086), (.0030, .0032, .126)) for s in (-1, 1) for x in np.linspace(-.060, .060, 6)]
+bat = U(bcase, blid, ribs_, qx((0, 0, QZ0 + .0075), (.1700, BL - .0030, .0110)), [qx((0, s * (BL / 2 - .0020), QZ1 - .030), (.090, .0040, .0060)) for s in (-1, 1)])
+vent = [qb((.0050, s * .0555, QZ1 + .0012), (.0260, .1030, .0060), .0012) - U([qx((.0050, s * .0555 + i * .0330, QZ1 + .0040), (.0180, .0276, .0024)) for i in (-1, 0, 1)]) for s in (-1, 1)]
+post = lambda s, r: turn([(0, -.004), (r + .0045, -.004), (r + .0045, .0010), (r + .0006, .0010), (r - .0004, .0215), (r - .0014, .0225), (0, .0225)], qp(.0435, s * .1025, QZ1), (0, 0, 1), 22)
+Q('battery', 'Battery', [(bat, 'plastic'), (qx((-.0330, 0, QZ1 + .0002), (.0420, .2230, .0016)), 'white'), (U(vent), 'black'), (U(post(1, .0084), post(-1, .0078)), 'machined')], (-.55, -.40, .74), src='pub', fn='Stores the energy that cranks the engine.', note='Drawn as an 80D26L, the battery in Toyota’s catalog for this van: 258 × 173 × 203 mm, 226 mm over the posts. US stores often sell group 24F or 35 for it, which differ by up to 4 cm in length. Place, angle and the layout of its top come from the engine bay photo.', seats={0: [qp(0, 0, QZ1)]})
 
 
 def strip(path, wid, t=.0024, lip=.0042):
@@ -650,23 +653,23 @@ def strip(path, wid, t=.0024, lip=.0042):
     return U([M.hull_points(np.array(ring(i, a, b, h) + ring(i + 1, a, b, h))) for i in range(len(path) - 1) for a, b, h in (((-1, 0), (1, 0), t), ((-1, 0), (-1, 1), lip), ((1, 0), (1, -1), lip))])
 
 
+tz = QZ0 - .0030                                                       # top of the tray floor
 e1, e2 = V(-.2130, -.4755, .8030), V(-.5110, -.4850, .7000)            # eyes at the two ends
 sp = [e1 + [-.006, 0, 0], (-.240, -.4730, .8030), (-.290, -.4730, .8030), (-.350, -.4710, .8030), (-.400, -.4640, .8030), (-.4270, -.4600, .8030), (-.4430, -.4670, .7870), (-.4560, -.4770, .7700), (-.4720, -.4835, .7490), (-.4890, -.4870, .7270), (-.5030, -.4865, .7090), e2 + [.007, 0, 0]]
 eye = lambda p, r: cyl(p, p + [0, 0, .0026], r, n=24)
 stay = U(strip(sp, [.026, .024, .017, .015, .016, .020, .024, .027, .031, .032, .030, .026]), eye(e1, .0130), eye(e2, .0130)) - U([cyl(p - [0, 0, .01], p + [0, 0, .01], .0036, n=12) for p in (e1, e2)])
-Q('battery_clamp', 'Battery hold-down strap', [(U(stay, box((-.2300, -.4660, .8020), (.0200, .1120, .0024), QR), box(qp(-.0890, -.0060, QZ1 + .0062), (.0220, .1040, .0030), QR), box(qp(-.0990, -.0060, QZ1 - .0020), (.0030, .1040, .0150), QR), cyl(e1 - [0, 0, .2200], e1 + [0, 0, .0010], .0036, n=8), cyl(e1 - [0, 0, .0040], e1, .0085, n=6)), 'rust')], (-.62, -.42, 1.10), fn='A loose battery vibrates itself to death. The strap matters.', note=PHO + ' The rod under its rear end is hidden, so it is estimated.', seats={0: [e1 + [0, 0, .0026], e2 + [0, 0, .0026]]})
+Q('battery_clamp', 'Battery hold-down strap', [(U(stay, box((-.2300, -.4660, .8020), (.0200, .1120, .0024), QR), box(qp(-.0890, -.0060, QZ1 + .0062), (.0220, .1040, .0030), QR), box(qp(-.0990, -.0060, QZ1 - .0020), (.0030, .1040, .0150), QR), cyl([*e1[:2], tz + .0196], e1 + [0, 0, .0010], .0036, n=8), cyl(e1 - [0, 0, .0040], e1, .0085, n=6)), 'rust')], (-.62, -.42, 1.10), fn='A loose battery vibrates itself to death. The strap matters.', note=PHO + ' The rod under its rear end is hidden, so it is estimated.', seats={0: [e1 + [0, 0, .0026], e2 + [0, 0, .0026]]})
 wells = [(x, y) for x in (-.050, .050) for y in (-.095, .095)]
-tz = QZ0 - .0030                                                       # top of the tray floor
 cup = [(.0145, .0002), (.0125, -.0100), (0, -.0100), (0, -.0125), (.0145, -.0125), (.0170, -.0024), (.0190, -.0020), (.0190, .0002)]
-bt_ = U(qx((0, 0, tz - .0012), (.1860, .2840, .0024)), [qx((s * .0925, 0, tz + .0110), (.0024, .2840, .0240)) for s in (-1, 1)], [qx((0, s * .1412, tz + .0065), (.1860, .0024, .0150)) for s in (-1, 1)], [qx((s * .0950, 0, tz + .0222), (.0070, .2840, .0020)) for s in (-1, 1)])
+bt_ = U(qx((0, 0, tz - .0012), (.1860, BL + .0130, .0024)), [qx((s * .0925, 0, tz + .0110), (.0024, BL + .0130, .0240)) for s in (-1, 1)], [qx((0, s * (BL / 2 + .0057), tz + .0065), (.1860, .0024, .0150)) for s in (-1, 1)], [qx((s * .0950, 0, tz + .0222), (.0070, BL + .0130, .0020)) for s in (-1, 1)])
 bt_ -= U([cyl(qp(x, y, tz - .01), qp(x, y, tz + .01), .0150, n=20) for x, y in wells], [cyl(qp(0, y, tz - .01), qp(0, y, tz + .01), .0060, n=12) for y in (-.060, .060)])
-bt_ += U([turn(cup[::-1], qp(x, y, tz), (0, 0, 1), 20) for x, y in wells], [qb((x, 0, tz), (.0100, .2600, .0060), .0016) for x in (-.076, -.022, .022, .076)])
+bt_ += U([turn(cup[::-1], qp(x, y, tz), (0, 0, 1), 20) for x, y in wells], [qb((x, 0, tz), (.0100, BL - .0110, .0060), .0016) for x in (-.076, -.022, .022, .076)])
 hat = sheet([(-.392, .5189), (-.376, .5189), (-.366, tz - .0099), (-.294, tz - .0099), (-.284, .5189), (-.268, .5189)], .0030, -.5350, -.4750)
 E2x, E2y = e2[0], e2[1]
 prop_ = U(sheet([(-.4000, tz - .0024), (E2x + .019, tz - .0024), (E2x + .014, tz + .0036), (E2x + .014, e2[2] - .0075), (E2x + .010, e2[2] - .0030), (E2x - .015, e2[2] - .0030)], .0028, E2y - .0200, E2y + .0200), [ext([(E2x + .057, tz - .0024), (E2x + .014, tz - .0024), (E2x + .014, tz + .0576)][::-1], y - .0012, y + .0012, 'xz') for y in (E2y - .0188, E2y + .0188)])
-Q('battery_tray', 'Battery tray', [(U(bt_, hat, prop_, box(e1 - [.0080, 0, .2215], (.0420, .0220, .0024))), 'dark_steel')], (-.42, -.36, .32), src='est', fn='Bolted shelf that carries the battery’s weight.', note='Mostly hidden under the battery.', seats={0: [qp(x, y, tz - .0100) for x, y in wells]})
+Q('battery_tray', 'Battery tray', [(U(bt_, hat, prop_, box((e1[0] - .0080, e1[1], tz + .0181), (.0420, .0220, .0024))), 'dark_steel')], (-.42, -.36, .32), src='est', fn='Bolted shelf that carries the battery’s weight.', note='Mostly hidden under the battery.', seats={0: [qp(x, y, tz - .0100) for x, y in wells]})
 cab = lambda pts, r=.0065, n=10: line(pts, r, n)
-pp, pn = qp(.0435, .109, QZ1 + .011), qp(.0435, -.109, QZ1 + .011)
+pp, pn = qp(.0435, .1025, QZ1 + .011), qp(.0435, -.1025, QZ1 + .011)
 
 
 def term(c, a, b, r=.0088):
@@ -759,8 +762,8 @@ ca = U(dome, sk_, turn([(0, .650), (.034, .650), (.040, .654), (.0465, .655), (.
        [snap_((-.3665, y, .694), (-1, 0, 0), .013, .014) for y in (-.255, -.221)], *[box((CA[0] + .0465 * math.cos(t), CA[1] + .0465 * math.sin(t), .6635), (.0040, .0040, .017), rot('z', math.degrees(t))) for t in np.linspace(0, 2 * math.pi, 17)[:-1]])
 c3 = [(-.3575, -.2810, .7055), (-.3575, -.1950, .7055), (-.2765, -.2810, .7055)]
 cb = U([M.batch_hull([rbox((x, y, .6845), (.018, .018, .0030), .0012, 6), rbox((CA[0] + (x - CA[0]) * .4, CA[1] + (y - CA[1]) * .4, .6845), (.03, .03, .0030), .0012, 6)]) for x, y, z in c3], [rbox((-.3675, s * .037 + CA[1], .6780), (.0025, .026, .016), .001, 6) for s in (-1, 1)])
-cf = [(-.3480, -.3290, .5588), (-.3180, -.3130, .5588), (-.2880, -.3290, .5588)]                                                          # bracket after Toyota's drawing (ACRM033, 19-22): an upright plate with two large holes, its foot held by three bolts under the battery tray
-cb += ribbon([(-.3180, -.2650, .6845), (-.3180, -.2975, .6845), (-.3180, -.2975, .5575), (-.3180, -.3460, .5575)], (1, 0, 0), .0880, .0026) - U([cyl((x, -.31, .6250), (x, -.28, .6250), .0110, n=28) for x in (-.3400, -.2960)], [cyl((x, y, .55), (x, y, .57), .0034, n=14) for x, y, _ in cf], [cyl((x, -.3390, .55), (x, -.3390, .57), .0040, n=14) for x in (-.3280, -.3080)])
+cf = [(-.3480, -.3290, .5588 + TUP), (-.3180, -.3130, .5588 + TUP), (-.2880, -.3290, .5588 + TUP)]                                                          # bracket after Toyota's drawing (ACRM033, 19-22): an upright plate with two large holes, its foot held by three bolts under the battery tray
+cb += ribbon([(-.3180, -.2650, .6845), (-.3180, -.2975, .6845), (-.3180, -.2975, .5575 + TUP), (-.3180, -.3460, .5575 + TUP)], (1, 0, 0), .0880, .0026) - U([cyl((x, -.31, .6250 + TUP / 2), (x, -.28, .6250 + TUP / 2), .0110, n=28) for x in (-.3400, -.2960)], [cyl((x, y, z - .01), (x, y, z + .01), .0034, n=14) for x, y, z in cf], [cyl((x, -.3390, cf[0][2] - .01), (x, -.3390, cf[0][2] + .01), .0040, n=14) for x in (-.3280, -.3080)])
 cb += U([bolt(p, (0, 0, 1), .010, shank=.008) for p in c3])
 cq = conn((-.2800, -.2020, .8035), (0, 0, 1), (1, 0, 0), .020, .015, .0145)
 Q('cruise_actuator', 'Cruise control actuator', [(ca, 'plastic'), (cb, 'rust'), (cq[0], 'black'), (cq[1], 'loom'), (U([turn([(.0073, 0), (.0098, 0), (.0098, .006), (.0086, .010), (.0073, .010)], (-.2730, y, .7863), (1, -.018, .196), 14) for y in (-.2396, -.2626)]), 'rubber')], (-.32, -.40, .80), fn='Pulls the throttle for you to hold a set speed.',
