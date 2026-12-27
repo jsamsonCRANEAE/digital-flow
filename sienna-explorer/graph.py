@@ -196,6 +196,7 @@ def run(names, every=False):
                 print(f'FAIL {n}, {time.time() - t:.0f} s   ({log})\n' + '\n'.join('       ' + l[:220] for l in bad[:8]), flush=True)
             elif NODES[n]['check'] and not re.search(r'^(?:pass|ok|PASS)\b|\bchecked\b', log.read_text(errors='replace'), re.M):
                 state[n] = 'left out'                                                        # a check that looked at nothing has not passed
+                M.d['steps'].pop(n, None)
                 print(f"left out {n}: it tested nothing ({next((l for l in log.read_text(errors='replace').split(chr(10)) if l.strip()), 'no words')[:120]})", flush=True)
             else:
                 M.done(n, time.time() - t)
