@@ -1,0 +1,5 @@
+{
+  "about": "Put real measurements here as the build goes on. Each one replaces an assumption in the twin. Names are the keys of INPUTS in ../twin/src/params.js.",
+  "example": { "backlash": { "value": 0.012, "plusMinus": 0.003, "how": "Dial indicator on the X axis" } },
+  "values": {}
+}

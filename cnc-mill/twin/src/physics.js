@@ -50,7 +50,7 @@ export function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t
 
 // Tool-to-table compliance in mm/N, with the stiffness slider applied to the machine, not the cutter
 export function compliance(set, v) {
-  const c = machine(FRAMES[set.frame], v.k_block * 1e3, 1 / (v.joint * 1e3), v.k_spindle * 1e3, v.k_support * 1e3, v.k_nut * 1e3);
+  const g = FRAMES[set.frame], c = machine(g, v.k_block * 1e3, 1 / (v.joint * (g.joint_scale || 1) * 1e3), v.k_spindle * 1e3, v.k_support * 1e3, v.k_nut * 1e3);
   const f = 1 / set.stiff, parts = {};
   for (const a in c) { parts[a] = {}; for (const n in c[a]) parts[a][n] = c[a][n] * f; }
   return { parts, X: sum(parts.X), Y: sum(parts.Y), Z: sum(parts.Z), spin: f / (v.k_spindle * 1e3) };

@@ -47,6 +47,7 @@ button,select{font:inherit}
 #verdict{font:600 clamp(24px,3vw,32px)/1.12 "Barlow Semi Condensed",sans-serif;margin-bottom:10px;text-wrap:balance}#verdict.bad{color:var(--bad)}
 .r{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,10fr) 88px;gap:4px 16px;align-items:center;padding:9px 0;border-top:1px solid var(--rule);font-variant-numeric:tabular-nums}.r b{font-weight:600;display:block;line-height:1.25}.r span{color:var(--soft);font-size:14px;line-height:1.3;display:block}.r em{font-style:normal;font-weight:600;text-align:right;line-height:1.15}.r em small{display:block;font-weight:400;font-size:13px;color:var(--soft)}.pass em{color:var(--teal)}.risk em{color:var(--warn)}.fail em{color:var(--bad)}
 .t{position:relative;height:26px;background:var(--field)}.t *{position:absolute}.t .z{top:0;bottom:0;background:color-mix(in srgb,var(--teal) 24%,transparent);border-inline:2px solid var(--teal)}.t .l{top:11px;height:4px;background:var(--ink)}.t .d{top:7px;width:12px;height:12px;border-radius:50%;margin-left:-6px;background:var(--ink)}.risk .d,.risk .l{background:var(--warn)}.fail .d,.fail .l{background:var(--bad)}
+#rounds .h{grid-template-columns:minmax(0,1fr) 72px}#rounds small{grid-column:1/-1;color:var(--soft);font-size:14px;line-height:1.35}#rounds i{position:relative}#rounds i::after{content:"";position:absolute;top:-3px;bottom:-3px;left:var(--goal);width:2px;background:var(--ink)}#goals small{color:var(--soft);font-size:14px}#goals td:not(:first-child),#goals th:not(:first-child){text-align:right;white-space:nowrap;padding:8px 0 8px 14px}#goals .no{color:var(--bad);font-weight:600}
 .key{font-size:14px;color:var(--soft);margin-top:12px}
 #plan{background:var(--field)}svg{display:block;width:100%;height:auto}svg text{font:500 13px Barlow,sans-serif;fill:var(--ink)}
 .h{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:2px 12px;margin-bottom:11px;font-variant-numeric:tabular-nums}.h i{grid-column:1/-1;height:9px;background:color-mix(in srgb,var(--teal) 15%,transparent);display:block}.h i u{display:block;height:100%;background:var(--teal)}.h b{font-weight:600;text-align:right}
@@ -92,7 +93,12 @@ ul{padding-left:20px;margin:0;max-width:75ch}li{margin-bottom:9px}
   <div><h2>Where the time goes</h2><div class="big" id="time"></div><div id="steps"></div></div>
 </div></section>
 
-<section><div class="w two">
+<section id="loop"><div class="w two">
+  <div><h2>What the design loop reached</h2><p id="loopp"></p><table class="a" id="goals"></table></div>
+  <div><h2>How it got there</h2><p>It changes one thing at a time and keeps it only if it helps without failing a goal already met. Bars show the likely cost after each change.</p><div id="rounds"></div><p class="key" id="loopk"></p></div>
+</div></section>
+
+<section style="padding-top:0"><div class="w two">
   <div><h2>What moves the bearing bore</h2><p>Each unknown swung from its low to its high guess, one at a time. Measure the top ones first on the real machine.</p><div id="sens"></div></div>
   <div><h2>Where the machine gives way</h2><p id="stiffp"></p><div id="stiff"></div></div>
 </div></section>
@@ -104,6 +110,7 @@ ul{padding-left:20px;margin:0;max-width:75ch}li{margin-bottom:9px}
   <ul><li>Heat in the screws and frame over a long day. Only a small spindle growth is included.</li><li>Cutter wear during the job, chip packing in deep slots, and burrs.</li><li>Holes that wander when drilled, and distortion as the bar is released from the vise.</li><li>Bolted joints that slip, rails that are not straight, and anything assembled badly. Those are what the first real test cuts are for.</li><li>Speeding up and slowing down at corners, so real times will run longer.</li><li>Safety. Nothing here checks the guards, the wiring, the brake or the lifting points.</li></ul>
 </div></section>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/"}}</script>
+<script type="application/json" id="loopdata">/*LOOP*/</script>
 <script type="module">
 /*CODE*/
 </script>

@@ -16,6 +16,13 @@ export const FRAMES = {
     tip_out: 150, x_rail_s: 120, x_block_s: 170, z_over: 130, z_block_s: 130, part_h: 110,
     y_rail_s: 260, screw_root: 16.9, screw_L: 450,
   },
+  // joint_scale: thin walls flex more round the bolts. The half is an assumption
+  thin: {
+    label: 'Loop pick: 6 x 6 in tube, 1/4 in wall', joint_scale: 0.5,
+    bridge_b: 152.4, bridge_t: 6.35, col_b: 152.4, col_t: 6.35, span: 620, col_h: 330, tip_drop: 155,
+    tip_out: 261, rail_out: 150, yaw: 150, x_rail_s: 120, x_block_s: 168, z_over: 230, z_block_s: 150, part_h: 128,
+    y_rail_s: 300, screw_root: 16.9, z_root: 12.9, screw_L: 450, x_screw_L: 400, y_screw_L: 300, z_screw_L: 200,
+  },
   cheaper: {
     label: 'Budget: 4 x 4 in tube, 16 mm screws',
     bridge_b: 101.6, bridge_t: 6.35, col_b: 101.6, col_t: 6.35, span: 620, col_h: 330, tip_drop: 190,

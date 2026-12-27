@@ -8,7 +8,7 @@ import { makeScene } from './scene.js';
 
 const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)').matches, um = v => Math.round(v * 1e3), sg = v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v), clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const BASE = { frame: 'designed', spin: 'small', stiff: 1, filled: true, mat: 'alu', D: 6, rpm: 18000, fz: 0.04, ap: 5, ae: 0.6, calibrated: true, spring: false, gauge: false };
-const PRESETS = [['Careful first job', {}], ['With the bore gauged', { gauge: true, spring: true }], ['Deep and wide', { ap: 7, ae: 1.6 }], ['Too greedy', { ap: 12, ae: 3, fz: 0.08 }], ['Flimsy frame', { stiff: 0.25 }], ['Mild steel', { mat: 'steel', ...MATERIALS.steel.defaults }], ['240 V spindle', { spin: 'big', D: 8, fz: 0.05, ap: 6, ae: 1 }]];
+const PRESETS = [['Careful first job', {}], ['With the bore gauged', { gauge: true, spring: true }], ['Loop pick', { frame: 'thin', gauge: true, spring: true, fz: 0.03 }], ['Deep and wide', { ap: 7, ae: 1.6 }], ['Too greedy', { ap: 12, ae: 3, fz: 0.08 }], ['Flimsy frame', { stiff: 0.25 }], ['Mild steel', { mat: 'steel', ...MATERIALS.steel.defaults }], ['240 V spindle', { spin: 'big', D: 8, fz: 0.05, ap: 6, ae: 1 }]];
 const SL = [
   { k: 'stiff', n: 'Machine stiffness', min: 0.15, max: 1.6, st: 0.05, f: v => `${Math.round(v * 100)}%`, h: 'Of what the design works out to' },
   { k: 'D', n: 'Cutter diameter', min: 4, max: 10, st: 1, f: v => `${v} mm`, h: '' },
@@ -22,13 +22,23 @@ let set = { ...BASE }, job, an, ins, scene = null, playing = false, speed = 0, e
 // ---- fixed parts of the page ----
 $('gauges').innerHTML = [['p', 'Spindle power'], ['f', 'Cutting force'], ['d', 'Cutter tip moves'], ['c', 'Depth of cut']].map(([k, n]) => `<div class="g" id="g${k}"><div>${n}</div><b><span id="v${k}">0</span><small>${{ p: 'W', f: 'N', d: '\u00b5m', c: 'mm' }[k]}</small></b><u><i id="b${k}"></i></u><p id="n${k}"></p></div>`).join('');
 $('presets').innerHTML = PRESETS.map(([n], i) => `<button class="c" data-i="${i}">${n}</button>`).join('');
-$('frame').innerHTML = ['designed', 'cheaper'].map(k => `<option value="${k}">${FRAMES[k].label}</option>`).join('');
+$('frame').innerHTML = ['designed', 'thin', 'cheaper'].map(k => `<option value="${k}">${FRAMES[k].label}</option>`).join('');
 $('sliders').innerHTML = SL.map(s => `<div class="f"><label for="s-${s.k}">${s.n}</label><output id="o-${s.k}" for="s-${s.k}"></output><input type="range" id="s-${s.k}" min="${s.min}" max="${s.max}" step="${s.st}">${s.h ? `<small>${s.h}</small>` : ''}</div>`).join('');
 $('spins').innerHTML = Object.entries(SPINDLES).map(([k, s]) => `<button class="c" data-s="${k}">${s.label}</button>`).join('');
 $('mats').innerHTML = Object.entries(MATERIALS).map(([k, m]) => `<button class="c" data-m="${k}">${m.label}</button>`).join('');
 { const fm = v => Math.abs(v) >= 100 ? Math.round(v) : +v.toPrecision(3), un = { 'N/um': 'N/\u00b5m', 'N/mm2': 'N/mm\u00b2', '10^5 N/m': '\u00d710\u2075 N/m' };
   $('inputs').innerHTML = Object.values(INPUTS).map(i => `<tr><td data-l="Input">${i.name}${i.unit ? `, ${un[i.unit] || i.unit}` : ''}</td><td data-l="Low">${fm(i.lo)}</td><td data-l="Used">${fm(i.mid)}</td><td data-l="High">${fm(i.hi)}</td><td data-l="Basis">${i.tag === 'S' ? 'Published' : 'Assumed'}</td><td data-l="Note">${i.note}</td></tr>`).join(''); }
-drawing();
+drawing(); loopResult();
+
+// What ../loop/run.mjs found the last time it ran. build.mjs puts it in the page.
+function loopResult() {
+  const L = JSON.parse($('loopdata').textContent), usd = v => '$' + Math.round(v).toLocaleString('en-US'), show = (g, v) => g.k === 'cost' ? usd(v) : `${['stiffness', 'circuit', 'sizes'].includes(g.k) ? (Math.floor(v * 10 + 1e-6) / 10).toFixed(1).replace(/\.0$/, '') : Math.round(v)}${g.unit === '%' ? '%' : ' ' + g.unit.replace('N/um', 'N/\u00b5m')}`, ok = g => g.max !== undefined ? g.now <= g.max : g.now >= g.min, miss = L.goals.filter(g => !ok(g)), cost = L.goals.find(g => g.k === 'cost');
+  $('loopp').textContent = miss.length ? `${L.goals.length - miss.length} of ${L.goals.length} goals pass. Still missed: ${miss.map(g => g.name.toLowerCase()).join(', ')}.` : `All ${L.goals.length} goals pass.`;
+  $('goals').innerHTML = '<thead><tr><th>Goal</th><th>Drawn</th><th>Loop</th></tr></thead><tbody>' + L.goals.map(g => `<tr><td>${g.name}<br><small>${g.max !== undefined ? 'At most' : 'At least'} ${show(g, g.max ?? g.min)}</small></td><td>${show(g, g.was)}</td><td class="${ok(g) ? '' : 'no'}">${show(g, g.now)}</td></tr>`).join('') + '</tbody>';
+  const top = cost.was * 1.04; $('rounds').style.setProperty('--goal', cost.max / top * 100 + '%');
+  $('rounds').innerHTML = [{ name: 'As drawn', cost: cost.was }, ...L.steps].map(s => `<div class="h"><span>${s.name}</span><b>${usd(s.cost)}</b><i><u style="width:${s.cost / top * 100}%"></u></i>${s.catch ? `<small>${s.catch}.</small>` : ''}</div>`).join('');
+  $('loopk').textContent = `The line marks the ${usd(cost.max)} goal. Cost could land anywhere from ${usd(L.range[0])} to ${usd(L.range[2])}, since most prices are estimates or undated listings. The 3D view and the 3D mill still show the design as drawn.`;
+}
 
 function drawing() {
   const P = PART, k = 3, ox = 238, oy = 176, L = P.L * k / 2, W = P.W * k / 2, c = (x, y, d, s = '') => `<circle cx="${ox + x * k}" cy="${oy - y * k}" r="${d * k / 2}" ${s}/>`, li = (x1, y1, x2, y2) => `<path d="M${x1} ${y1}L${x2} ${y2}"/>`, hz = (x1, x2, y, t) => `<g class="q">${li(x1, y - 9, x1, y + 5)}${li(x2, y - 9, x2, y + 5)}${li(x1, y, x2, y)}</g><text x="${(x1 + x2) / 2}" y="${y - 5}" text-anchor="middle">${t}</text>`, vt = (y1, y2, x, t) => `<g class="q">${li(x - 5, y1, x + 9, y1)}${li(x - 5, y2, x + 9, y2)}${li(x, y1, x, y2)}</g><text x="${x - 6}" y="${(y1 + y2) / 2 + 4}" text-anchor="end">${t}</text>`;

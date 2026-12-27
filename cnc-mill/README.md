@@ -9,6 +9,7 @@ Nothing here has been built or measured. Every performance figure is a predictio
 | Digital twin that runs a full job | https://claude.ai/artifact/2w3rmnnNoKSLxGj3hBDPGY |
 | Stiffness, force and drive sizing | `engineering/sizing.py` |
 | Costed parts list (low, likely, high) | `engineering/bom.csv` |
+| Design loop and its result | `loop/`, `loop/RESULT.md` |
 | Twin source, geometry and tests | `twin/`, `twin/src/params.js`, `node twin/test/run.mjs` |
 
 ## Limits set by the owner
@@ -24,7 +25,7 @@ Nothing here has been built or measured. Every performance figure is a predictio
 
 ## Test gates
 
-Stop at each gate until it passes. Put each measured value into `twin/src/params.js` and rerun the job before going on.
+Stop at each gate until it passes. Put each measured value into `loop/measured.json` and rerun the loop before going on.
 
 1. **One axis on the bench.** Buy one rail pair, one screw and one motor first. Push the nut block with a luggage scale and read a dial indicator.
    Target: at least 25 N/um along the screw and under 0.02 mm backlash.
@@ -36,11 +37,34 @@ Stop at each gate until it passes. Put each measured value into `twin/src/params
 5. **Wax or hard foam**, then 6061 at half the twin's depth, then the twin's default cut.
 6. **Inspect the first aluminium part** and compare it with the twin's sheet.
 
+## The design loop
+
+`node cnc-mill/loop/run.mjs` checks the whole design against fixed goals, changes one thing, keeps it only if it helps, and repeats.
+It stops when every goal passes, when nothing helps any more, or at a round limit. It takes about a minute.
+
+| File | What it holds |
+|---|---|
+| `loop/goals.json` | Goals, stop rules, and what the loop may never trade away |
+| `loop/moves.mjs` | Every change it may try, and the catch of each |
+| `loop/measured.json` | Your real measurements. Each one replaces a guess |
+| `loop/RESULT.md` | The latest result |
+| `loop/test.mjs` | Checks that the loop plays fair |
+
+After each test gate, put the number in `measured.json` and run the loop again. Then `node cnc-mill/twin/build.mjs` updates the twin page.
+
+Latest result: 5 of 6 goals pass. Cost misses. The 3D model still shows the design as drawn, without the loop's changes.
+
 ## Cost
 
-Parts and stand, with 10% added for freight and spares: about $3,440 if every part is bought cheaply, $5,060 likely, $8,070 at the top.
-The likely figure is over the $4,000 limit. Most prices are estimates or undated listings, so get quotes before ordering.
-Cutters, vise, computer, tools, hoist rental and electrician are extra.
+Parts and stand, with 10% added for freight and spares:
+
+| | Bought cheaply | Likely | Top |
+|---|---|---|---|
+| As drawn | $3,603 | $5,205 | $8,272 |
+| After the loop | $3,329 | $4,748 | $7,608 |
+
+With accuracy ignored, the loop's cheapest combination is still about $4,330. So $4,000 has to come from good quotes, not from more redesign.
+Most prices are estimates or undated listings. Cutters, bore gauge, vise, computer, tools, hoist rental and electrician are extra, and so are the three open safety changes.
 
 ## Known weak points
 

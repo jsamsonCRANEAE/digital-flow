@@ -5,14 +5,15 @@ import * as X from './physics.js';
 const AE = [0.01, 0.04, 0.1, 0.18, 0.28, 0.42, 0.65];
 export function verdict(r, ap) { return r.bend > CARBIDE.breakMPa ? 'break' : r.T > r.Tav ? 'stall' : r.P > r.Pav ? 'trip' : r.feedForce > r.thrust ? 'axis' : r.vib > X.SHAKY ? 'chatter' : 'ok'; }
 
-export function analyse(set, job) {
+// quick = test each cut only at its own depth. Same verdicts, but no chatter limit to show, and several times faster
+export function analyse(set, job, quick = false) {
   const v = X.draw(), res = {}; let stop = null; const memo = {};
   for (const o of job.ops) {
     if (o.kind === 'hand') continue;
     if (o.kind === 'drill') { res[o.id] = { ...X.drillCut(set, v, o), vib: 0, lim: null }; }
     else {
       const r = X.cut(set, v, o), a = X.effAe(o.D, o.ae, o.curve || 0), key = [o.D, a.toFixed(3), o.fz.toFixed(4), o.rpm, o.stick].join(), q = { ms: r.ms, z: o.z, D: o.D, ae: a, fz: o.fz, rpm: o.rpm, kc: r.kc, kr: r.kr, pd: r.pd };
-      r.lim = memo[key] ?? (memo[key] = X.limitByTime(q)); r.vib = o.ap > r.lim * 0.85 ? Math.min(X.shake({ ...q, ap: o.ap, teeth: 260 }), 0.4) : 0; if (r.vib < X.SHAKY) r.vib = 0; res[o.id] = r;
+      r.lim = quick ? null : memo[key] ?? (memo[key] = X.limitByTime(q)); r.vib = quick || o.ap > r.lim * 0.85 ? Math.min(X.shake({ ...q, ap: o.ap, teeth: 260 }), 0.4) : 0; if (r.vib < X.SHAKY) r.vib = 0; res[o.id] = r;
     }
     const r = res[o.id]; r.state = verdict(r, o.ap); if (!stop && ['break', 'stall', 'trip', 'axis'].includes(r.state)) stop = { op: o, why: r.state };
   }

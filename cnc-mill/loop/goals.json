@@ -1,0 +1,58 @@
+{
+  "about": "What the loop must reach, and when it must give up. Change these and run: node cnc-mill/loop/run.mjs",
+  "goals": {
+    "cost": {
+      "name": "Parts, stand, freight and spares",
+      "max": 4000,
+      "unit": "$",
+      "why": "Owner's limit"
+    },
+    "stiffness": {
+      "name": "Stiffness at the cutter, weakest direction",
+      "min": 10,
+      "unit": "N/um",
+      "why": "Test gate 3 in the README"
+    },
+    "circuit": {
+      "name": "Spindle drive draw at its power limit",
+      "max": 16,
+      "unit": "A",
+      "why": "80% of a 20 A, 120 V circuit"
+    },
+    "sizes": {
+      "name": "Lowest chance of any size passing",
+      "min": 90,
+      "unit": "%",
+      "why": "Every size on the bearing housing, not just most"
+    },
+    "chatter": {
+      "name": "Machines that would chatter in roughing",
+      "max": 5,
+      "unit": "%",
+      "why": "Out of 100 machines built to the assumed ranges"
+    },
+    "time": {
+      "name": "Time for the test part",
+      "max": 120,
+      "unit": "min",
+      "why": "Two hours, hands included"
+    }
+  },
+  "stop": {
+    "maxRounds": 30,
+    "minGain": 0.01,
+    "minGainMeans": "A change that passes no new goal must close at least this share of a goal, so $40 of the $4,000"
+  },
+  "locked": [
+    "Solid 1/4 in polycarbonate guard and its door switch",
+    "Safety relay with delayed output, two contactors, stop button and setup key",
+    "Power-off brake on the Z motor",
+    "Steel stand rated for 500 kg, anchored to the floor",
+    "Travel of at least 350 x 200 mm"
+  ],
+  "ownerDecides": [
+    "Door switch that stays locked until the cutter stops",
+    "Clear roof over the guard",
+    "Sealed cable route in place of the open slot"
+  ]
+}

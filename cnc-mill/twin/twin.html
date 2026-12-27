@@ -47,6 +47,7 @@ button,select{font:inherit}
 #verdict{font:600 clamp(24px,3vw,32px)/1.12 "Barlow Semi Condensed",sans-serif;margin-bottom:10px;text-wrap:balance}#verdict.bad{color:var(--bad)}
 .r{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,10fr) 88px;gap:4px 16px;align-items:center;padding:9px 0;border-top:1px solid var(--rule);font-variant-numeric:tabular-nums}.r b{font-weight:600;display:block;line-height:1.25}.r span{color:var(--soft);font-size:14px;line-height:1.3;display:block}.r em{font-style:normal;font-weight:600;text-align:right;line-height:1.15}.r em small{display:block;font-weight:400;font-size:13px;color:var(--soft)}.pass em{color:var(--teal)}.risk em{color:var(--warn)}.fail em{color:var(--bad)}
 .t{position:relative;height:26px;background:var(--field)}.t *{position:absolute}.t .z{top:0;bottom:0;background:color-mix(in srgb,var(--teal) 24%,transparent);border-inline:2px solid var(--teal)}.t .l{top:11px;height:4px;background:var(--ink)}.t .d{top:7px;width:12px;height:12px;border-radius:50%;margin-left:-6px;background:var(--ink)}.risk .d,.risk .l{background:var(--warn)}.fail .d,.fail .l{background:var(--bad)}
+#rounds .h{grid-template-columns:minmax(0,1fr) 72px}#rounds small{grid-column:1/-1;color:var(--soft);font-size:14px;line-height:1.35}#rounds i{position:relative}#rounds i::after{content:"";position:absolute;top:-3px;bottom:-3px;left:var(--goal);width:2px;background:var(--ink)}#goals small{color:var(--soft);font-size:14px}#goals td:not(:first-child),#goals th:not(:first-child){text-align:right;white-space:nowrap;padding:8px 0 8px 14px}#goals .no{color:var(--bad);font-weight:600}
 .key{font-size:14px;color:var(--soft);margin-top:12px}
 #plan{background:var(--field)}svg{display:block;width:100%;height:auto}svg text{font:500 13px Barlow,sans-serif;fill:var(--ink)}
 .h{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:2px 12px;margin-bottom:11px;font-variant-numeric:tabular-nums}.h i{grid-column:1/-1;height:9px;background:color-mix(in srgb,var(--teal) 15%,transparent);display:block}.h i u{display:block;height:100%;background:var(--teal)}.h b{font-weight:600;text-align:right}
@@ -92,7 +93,12 @@ ul{padding-left:20px;margin:0;max-width:75ch}li{margin-bottom:9px}
   <div><h2>Where the time goes</h2><div class="big" id="time"></div><div id="steps"></div></div>
 </div></section>
 
-<section><div class="w two">
+<section id="loop"><div class="w two">
+  <div><h2>What the design loop reached</h2><p id="loopp"></p><table class="a" id="goals"></table></div>
+  <div><h2>How it got there</h2><p>It changes one thing at a time and keeps it only if it helps without failing a goal already met. Bars show the likely cost after each change.</p><div id="rounds"></div><p class="key" id="loopk"></p></div>
+</div></section>
+
+<section style="padding-top:0"><div class="w two">
   <div><h2>What moves the bearing bore</h2><p>Each unknown swung from its low to its high guess, one at a time. Measure the top ones first on the real machine.</p><div id="sens"></div></div>
   <div><h2>Where the machine gives way</h2><p id="stiffp"></p><div id="stiff"></div></div>
 </div></section>
@@ -104,6 +110,7 @@ ul{padding-left:20px;margin:0;max-width:75ch}li{margin-bottom:9px}
   <ul><li>Heat in the screws and frame over a long day. Only a small spindle growth is included.</li><li>Cutter wear during the job, chip packing in deep slots, and burrs.</li><li>Holes that wander when drilled, and distortion as the bar is released from the vise.</li><li>Bolted joints that slip, rails that are not straight, and anything assembled badly. Those are what the first real test cuts are for.</li><li>Speeding up and slowing down at corners, so real times will run longer.</li><li>Safety. Nothing here checks the guards, the wiring, the brake or the lifting points.</li></ul>
 </div></section>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/"}}</script>
+<script type="application/json" id="loopdata">{"goals":[{"k":"cost","name":"Parts, stand, freight and spares","unit":"$","max":4000,"was":5205.2,"now":4747.87},{"k":"stiffness","name":"Stiffness at the cutter, weakest direction","unit":"N/um","min":10,"was":13.32,"now":12.42},{"k":"circuit","name":"Spindle drive draw at its power limit","unit":"A","max":16,"was":25.64,"now":15.9},{"k":"sizes","name":"Lowest chance of any size passing","unit":"%","min":90,"was":2.67,"now":91.17},{"k":"chatter","name":"Machines that would chatter in roughing","unit":"%","max":5,"was":4,"now":4},{"k":"time","name":"Time for the test part","unit":"min","max":120,"was":85.9,"now":109.12}],"range":[3329,4748,7608],"steps":[{"name":"Limit the spindle drive to 930 W in its settings","catch":"None for the test part, whose heaviest cut needs far less","cost":5205},{"name":"Gauge the bearing bore and re-cut it","catch":"Needs a bore gauge, which is not in the parts cost","cost":5205},{"name":"Repeat each finishing pass","catch":"A few more minutes a part","cost":5205},{"name":"Feed 0.03 mm a tooth in place of 0.04","catch":"Slower, and thin chips wear the cutter sooner","cost":5205},{"name":"Use 1/4 in wall tube in place of 3/8 in","catch":"Too thin to tap, so every bolt needs a nut plate, and the crash tests must be rerun","cost":5028},{"name":"Use a grblHAL board in place of the LinuxCNC card","catch":"Weaker backlash correction and no built-in cutter radius correction","cost":4913},{"name":"Bolt up your own steel stand","catch":"Must still be rated for 500 kg, so its design needs checking","cost":4814},{"name":"Frame the guard in drilled steel angle","catch":"About 60 more holes to drill, and painting","cost":4748}]}</script>
 <script type="module">
 // ======== params.js ========
 const $params = (() => {
@@ -124,6 +131,13 @@ const FRAMES = {
     bridge_b: 152.4, bridge_t: 9.5, col_b: 152.4, col_t: 9.5, span: 620, col_h: 330, tip_drop: 190,
     tip_out: 150, x_rail_s: 120, x_block_s: 170, z_over: 130, z_block_s: 130, part_h: 110,
     y_rail_s: 260, screw_root: 16.9, screw_L: 450,
+  },
+  // joint_scale: thin walls flex more round the bolts. The half is an assumption
+  thin: {
+    label: 'Loop pick: 6 x 6 in tube, 1/4 in wall', joint_scale: 0.5,
+    bridge_b: 152.4, bridge_t: 6.35, col_b: 152.4, col_t: 6.35, span: 620, col_h: 330, tip_drop: 155,
+    tip_out: 261, rail_out: 150, yaw: 150, x_rail_s: 120, x_block_s: 168, z_over: 230, z_block_s: 150, part_h: 128,
+    y_rail_s: 300, screw_root: 16.9, z_root: 12.9, screw_L: 450, x_screw_L: 400, y_screw_L: 300, z_screw_L: 200,
   },
   cheaper: {
     label: 'Budget: 4 x 4 in tube, 16 mm screws',
@@ -291,7 +305,7 @@ function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math
 
 // Tool-to-table compliance in mm/N, with the stiffness slider applied to the machine, not the cutter
 function compliance(set, v) {
-  const c = machine(FRAMES[set.frame], v.k_block * 1e3, 1 / (v.joint * 1e3), v.k_spindle * 1e3, v.k_support * 1e3, v.k_nut * 1e3);
+  const g = FRAMES[set.frame], c = machine(g, v.k_block * 1e3, 1 / (v.joint * (g.joint_scale || 1) * 1e3), v.k_spindle * 1e3, v.k_support * 1e3, v.k_nut * 1e3);
   const f = 1 / set.stiff, parts = {};
   for (const a in c) { parts[a] = {}; for (const n in c[a]) parts[a][n] = c[a][n] * f; }
   return { parts, X: sum(parts.X), Y: sum(parts.Y), Z: sum(parts.Z), spin: f / (v.k_spindle * 1e3) };
@@ -595,14 +609,15 @@ const X = $physics;
 const AE = [0.01, 0.04, 0.1, 0.18, 0.28, 0.42, 0.65];
 function verdict(r, ap) { return r.bend > CARBIDE.breakMPa ? 'break' : r.T > r.Tav ? 'stall' : r.P > r.Pav ? 'trip' : r.feedForce > r.thrust ? 'axis' : r.vib > X.SHAKY ? 'chatter' : 'ok'; }
 
-function analyse(set, job) {
+// quick = test each cut only at its own depth. Same verdicts, but no chatter limit to show, and several times faster
+function analyse(set, job, quick = false) {
   const v = X.draw(), res = {}; let stop = null; const memo = {};
   for (const o of job.ops) {
     if (o.kind === 'hand') continue;
     if (o.kind === 'drill') { res[o.id] = { ...X.drillCut(set, v, o), vib: 0, lim: null }; }
     else {
       const r = X.cut(set, v, o), a = X.effAe(o.D, o.ae, o.curve || 0), key = [o.D, a.toFixed(3), o.fz.toFixed(4), o.rpm, o.stick].join(), q = { ms: r.ms, z: o.z, D: o.D, ae: a, fz: o.fz, rpm: o.rpm, kc: r.kc, kr: r.kr, pd: r.pd };
-      r.lim = memo[key] ?? (memo[key] = X.limitByTime(q)); r.vib = o.ap > r.lim * 0.85 ? Math.min(X.shake({ ...q, ap: o.ap, teeth: 260 }), 0.4) : 0; if (r.vib < X.SHAKY) r.vib = 0; res[o.id] = r;
+      r.lim = quick ? null : memo[key] ?? (memo[key] = X.limitByTime(q)); r.vib = quick || o.ap > r.lim * 0.85 ? Math.min(X.shake({ ...q, ap: o.ap, teeth: 260 }), 0.4) : 0; if (r.vib < X.SHAKY) r.vib = 0; res[o.id] = r;
     }
     const r = res[o.id]; r.state = verdict(r, o.ap); if (!stop && ['break', 'stall', 'trip', 'axis'].includes(r.state)) stop = { op: o, why: r.state };
   }
@@ -911,7 +926,7 @@ const { makeScene } = $scene;
 
 const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)').matches, um = v => Math.round(v * 1e3), sg = v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v), clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const BASE = { frame: 'designed', spin: 'small', stiff: 1, filled: true, mat: 'alu', D: 6, rpm: 18000, fz: 0.04, ap: 5, ae: 0.6, calibrated: true, spring: false, gauge: false };
-const PRESETS = [['Careful first job', {}], ['With the bore gauged', { gauge: true, spring: true }], ['Deep and wide', { ap: 7, ae: 1.6 }], ['Too greedy', { ap: 12, ae: 3, fz: 0.08 }], ['Flimsy frame', { stiff: 0.25 }], ['Mild steel', { mat: 'steel', ...MATERIALS.steel.defaults }], ['240 V spindle', { spin: 'big', D: 8, fz: 0.05, ap: 6, ae: 1 }]];
+const PRESETS = [['Careful first job', {}], ['With the bore gauged', { gauge: true, spring: true }], ['Loop pick', { frame: 'thin', gauge: true, spring: true, fz: 0.03 }], ['Deep and wide', { ap: 7, ae: 1.6 }], ['Too greedy', { ap: 12, ae: 3, fz: 0.08 }], ['Flimsy frame', { stiff: 0.25 }], ['Mild steel', { mat: 'steel', ...MATERIALS.steel.defaults }], ['240 V spindle', { spin: 'big', D: 8, fz: 0.05, ap: 6, ae: 1 }]];
 const SL = [
   { k: 'stiff', n: 'Machine stiffness', min: 0.15, max: 1.6, st: 0.05, f: v => `${Math.round(v * 100)}%`, h: 'Of what the design works out to' },
   { k: 'D', n: 'Cutter diameter', min: 4, max: 10, st: 1, f: v => `${v} mm`, h: '' },
@@ -925,13 +940,23 @@ let set = { ...BASE }, job, an, ins, scene = null, playing = false, speed = 0, e
 // ---- fixed parts of the page ----
 $('gauges').innerHTML = [['p', 'Spindle power'], ['f', 'Cutting force'], ['d', 'Cutter tip moves'], ['c', 'Depth of cut']].map(([k, n]) => `<div class="g" id="g${k}"><div>${n}</div><b><span id="v${k}">0</span><small>${{ p: 'W', f: 'N', d: '\u00b5m', c: 'mm' }[k]}</small></b><u><i id="b${k}"></i></u><p id="n${k}"></p></div>`).join('');
 $('presets').innerHTML = PRESETS.map(([n], i) => `<button class="c" data-i="${i}">${n}</button>`).join('');
-$('frame').innerHTML = ['designed', 'cheaper'].map(k => `<option value="${k}">${FRAMES[k].label}</option>`).join('');
+$('frame').innerHTML = ['designed', 'thin', 'cheaper'].map(k => `<option value="${k}">${FRAMES[k].label}</option>`).join('');
 $('sliders').innerHTML = SL.map(s => `<div class="f"><label for="s-${s.k}">${s.n}</label><output id="o-${s.k}" for="s-${s.k}"></output><input type="range" id="s-${s.k}" min="${s.min}" max="${s.max}" step="${s.st}">${s.h ? `<small>${s.h}</small>` : ''}</div>`).join('');
 $('spins').innerHTML = Object.entries(SPINDLES).map(([k, s]) => `<button class="c" data-s="${k}">${s.label}</button>`).join('');
 $('mats').innerHTML = Object.entries(MATERIALS).map(([k, m]) => `<button class="c" data-m="${k}">${m.label}</button>`).join('');
 { const fm = v => Math.abs(v) >= 100 ? Math.round(v) : +v.toPrecision(3), un = { 'N/um': 'N/\u00b5m', 'N/mm2': 'N/mm\u00b2', '10^5 N/m': '\u00d710\u2075 N/m' };
   $('inputs').innerHTML = Object.values(INPUTS).map(i => `<tr><td data-l="Input">${i.name}${i.unit ? `, ${un[i.unit] || i.unit}` : ''}</td><td data-l="Low">${fm(i.lo)}</td><td data-l="Used">${fm(i.mid)}</td><td data-l="High">${fm(i.hi)}</td><td data-l="Basis">${i.tag === 'S' ? 'Published' : 'Assumed'}</td><td data-l="Note">${i.note}</td></tr>`).join(''); }
-drawing();
+drawing(); loopResult();
+
+// What ../loop/run.mjs found the last time it ran. build.mjs puts it in the page.
+function loopResult() {
+  const L = JSON.parse($('loopdata').textContent), usd = v => '$' + Math.round(v).toLocaleString('en-US'), show = (g, v) => g.k === 'cost' ? usd(v) : `${['stiffness', 'circuit', 'sizes'].includes(g.k) ? (Math.floor(v * 10 + 1e-6) / 10).toFixed(1).replace(/\.0$/, '') : Math.round(v)}${g.unit === '%' ? '%' : ' ' + g.unit.replace('N/um', 'N/\u00b5m')}`, ok = g => g.max !== undefined ? g.now <= g.max : g.now >= g.min, miss = L.goals.filter(g => !ok(g)), cost = L.goals.find(g => g.k === 'cost');
+  $('loopp').textContent = miss.length ? `${L.goals.length - miss.length} of ${L.goals.length} goals pass. Still missed: ${miss.map(g => g.name.toLowerCase()).join(', ')}.` : `All ${L.goals.length} goals pass.`;
+  $('goals').innerHTML = '<thead><tr><th>Goal</th><th>Drawn</th><th>Loop</th></tr></thead><tbody>' + L.goals.map(g => `<tr><td>${g.name}<br><small>${g.max !== undefined ? 'At most' : 'At least'} ${show(g, g.max ?? g.min)}</small></td><td>${show(g, g.was)}</td><td class="${ok(g) ? '' : 'no'}">${show(g, g.now)}</td></tr>`).join('') + '</tbody>';
+  const top = cost.was * 1.04; $('rounds').style.setProperty('--goal', cost.max / top * 100 + '%');
+  $('rounds').innerHTML = [{ name: 'As drawn', cost: cost.was }, ...L.steps].map(s => `<div class="h"><span>${s.name}</span><b>${usd(s.cost)}</b><i><u style="width:${s.cost / top * 100}%"></u></i>${s.catch ? `<small>${s.catch}.</small>` : ''}</div>`).join('');
+  $('loopk').textContent = `The line marks the ${usd(cost.max)} goal. Cost could land anywhere from ${usd(L.range[0])} to ${usd(L.range[2])}, since most prices are estimates or undated listings. The 3D view and the 3D mill still show the design as drawn.`;
+}
 
 function drawing() {
   const P = PART, k = 3, ox = 238, oy = 176, L = P.L * k / 2, W = P.W * k / 2, c = (x, y, d, s = '') => `<circle cx="${ox + x * k}" cy="${oy - y * k}" r="${d * k / 2}" ${s}/>`, li = (x1, y1, x2, y2) => `<path d="M${x1} ${y1}L${x2} ${y2}"/>`, hz = (x1, x2, y, t) => `<g class="q">${li(x1, y - 9, x1, y + 5)}${li(x2, y - 9, x2, y + 5)}${li(x1, y, x2, y)}</g><text x="${(x1 + x2) / 2}" y="${y - 5}" text-anchor="middle">${t}</text>`, vt = (y1, y2, x, t) => `<g class="q">${li(x - 5, y1, x + 9, y1)}${li(x - 5, y2, x + 9, y2)}${li(x, y1, x, y2)}</g><text x="${x - 6}" y="${(y1 + y2) / 2 + 4}" text-anchor="end">${t}</text>`;

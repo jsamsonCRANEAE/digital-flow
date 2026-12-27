@@ -1,0 +1,435 @@
+{
+ "end": "no change helps any more",
+ "design": {
+  "travelX": 400,
+  "travelY": 300,
+  "wall": 6.35,
+  "motion": "shop",
+  "board": "grblhal",
+  "guardFrame": "angle",
+  "stand": "bolted",
+  "spindle": "k15",
+  "capW": 930,
+  "spring": true,
+  "gauge": true,
+  "ae": 0.6,
+  "ap": 5,
+  "fz": 0.03
+ },
+ "used": [
+  "cap",
+  "gauge",
+  "spring",
+  "slow",
+  "thin",
+  "grblhal",
+  "stand",
+  "angle"
+ ],
+ "gaveBack": [],
+ "frame": {
+  "label": "Loop pick: 6 x 6 in tube, 1/4 in wall",
+  "joint_scale": 0.5,
+  "bridge_b": 152.4,
+  "bridge_t": 6.35,
+  "col_b": 152.4,
+  "col_t": 6.35,
+  "span": 620,
+  "col_h": 330,
+  "tip_drop": 155,
+  "tip_out": 261,
+  "rail_out": 150,
+  "yaw": 150,
+  "x_rail_s": 120,
+  "x_block_s": 168,
+  "z_over": 230,
+  "z_block_s": 150,
+  "part_h": 128,
+  "y_rail_s": 300,
+  "screw_root": 16.9,
+  "z_root": 12.9,
+  "screw_L": 450,
+  "x_screw_L": 400,
+  "y_screw_L": 300,
+  "z_screw_L": 200
+ },
+ "start": {
+  "cost": 5205.2,
+  "stiffness": 13.32,
+  "circuit": 25.64,
+  "sizes": 2.67,
+  "chatter": 4,
+  "time": 85.9
+ },
+ "final": {
+  "cost": 4747.87,
+  "stiffness": 12.42,
+  "circuit": 15.9,
+  "sizes": 91.17,
+  "chatter": 4,
+  "time": 109.12
+ },
+ "costRange": [
+  3329,
+  4748,
+  7608
+ ],
+ "startCost": 5205,
+ "tubeKg": [
+  193,
+  130
+ ],
+ "rounds": [
+  {
+   "n": 1,
+   "worst": "sizes",
+   "kept": [
+    "cap"
+   ],
+   "was": {
+    "cost": 5205.2,
+    "stiffness": 13.32,
+    "circuit": 25.64,
+    "sizes": 2.67,
+    "chatter": 4,
+    "time": 85.9
+   },
+   "now": {
+    "cost": 5205.2,
+    "stiffness": 13.32,
+    "circuit": 15.9,
+    "sizes": 2.67,
+    "chatter": 4,
+    "time": 85.9
+   },
+   "turned": [
+    {
+     "move": "wide",
+     "breaks": [
+      "chatter"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "worst": "sizes",
+   "kept": [
+    "gauge"
+   ],
+   "was": {
+    "cost": 5205.2,
+    "stiffness": 13.32,
+    "circuit": 15.9,
+    "sizes": 2.67,
+    "chatter": 4,
+    "time": 85.9
+   },
+   "now": {
+    "cost": 5205.2,
+    "stiffness": 13.32,
+    "circuit": 15.9,
+    "sizes": 80.67,
+    "chatter": 4,
+    "time": 89.98
+   },
+   "turned": [
+    {
+     "move": "wide",
+     "breaks": [
+      "chatter"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "worst": "cost",
+   "kept": [
+    "spring"
+   ],
+   "was": {
+    "cost": 5205.2,
+    "stiffness": 13.32,
+    "circuit": 15.9,
+    "sizes": 80.67,
+    "chatter": 4,
+    "time": 89.98
+   },
+   "now": {
+    "cost": 5205.2,
+    "stiffness": 13.32,
+    "circuit": 15.9,
+    "sizes": 89.5,
+    "chatter": 4,
+    "time": 90.82
+   },
+   "turned": [
+    {
+     "move": "wide",
+     "breaks": [
+      "chatter"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "worst": "cost",
+   "kept": [
+    "slow"
+   ],
+   "was": {
+    "cost": 5205.2,
+    "stiffness": 13.32,
+    "circuit": 15.9,
+    "sizes": 89.5,
+    "chatter": 4,
+    "time": 90.82
+   },
+   "now": {
+    "cost": 5205.2,
+    "stiffness": 13.32,
+    "circuit": 15.9,
+    "sizes": 91.17,
+    "chatter": 4,
+    "time": 109.12
+   },
+   "turned": [
+    {
+     "move": "wide",
+     "breaks": [
+      "chatter"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "worst": "cost",
+   "kept": [
+    "thin"
+   ],
+   "was": {
+    "cost": 5205.2,
+    "stiffness": 13.32,
+    "circuit": 15.9,
+    "sizes": 91.17,
+    "chatter": 4,
+    "time": 109.12
+   },
+   "now": {
+    "cost": 5028.37,
+    "stiffness": 12.42,
+    "circuit": 15.9,
+    "sizes": 91.17,
+    "chatter": 4,
+    "time": 109.12
+   },
+   "turned": [
+    {
+     "move": "k08",
+     "breaks": [
+      "sizes"
+     ]
+    },
+    {
+     "move": "direct",
+     "breaks": [
+      "sizes"
+     ]
+    },
+    {
+     "move": "wide",
+     "breaks": [
+      "chatter"
+     ]
+    },
+    {
+     "move": "light",
+     "breaks": [
+      "time"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "worst": "cost",
+   "kept": [
+    "grblhal"
+   ],
+   "was": {
+    "cost": 5028.37,
+    "stiffness": 12.42,
+    "circuit": 15.9,
+    "sizes": 91.17,
+    "chatter": 4,
+    "time": 109.12
+   },
+   "now": {
+    "cost": 4912.87,
+    "stiffness": 12.42,
+    "circuit": 15.9,
+    "sizes": 91.17,
+    "chatter": 4,
+    "time": 109.12
+   },
+   "turned": [
+    {
+     "move": "k08",
+     "breaks": [
+      "sizes"
+     ]
+    },
+    {
+     "move": "direct",
+     "breaks": [
+      "sizes"
+     ]
+    },
+    {
+     "move": "wide",
+     "breaks": [
+      "chatter"
+     ]
+    },
+    {
+     "move": "light",
+     "breaks": [
+      "time"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "worst": "cost",
+   "kept": [
+    "stand"
+   ],
+   "was": {
+    "cost": 4912.87,
+    "stiffness": 12.42,
+    "circuit": 15.9,
+    "sizes": 91.17,
+    "chatter": 4,
+    "time": 109.12
+   },
+   "now": {
+    "cost": 4813.87,
+    "stiffness": 12.42,
+    "circuit": 15.9,
+    "sizes": 91.17,
+    "chatter": 4,
+    "time": 109.12
+   },
+   "turned": [
+    {
+     "move": "k08",
+     "breaks": [
+      "sizes"
+     ]
+    },
+    {
+     "move": "direct",
+     "breaks": [
+      "sizes"
+     ]
+    },
+    {
+     "move": "wide",
+     "breaks": [
+      "chatter"
+     ]
+    },
+    {
+     "move": "light",
+     "breaks": [
+      "time"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "worst": "cost",
+   "kept": [
+    "angle"
+   ],
+   "was": {
+    "cost": 4813.87,
+    "stiffness": 12.42,
+    "circuit": 15.9,
+    "sizes": 91.17,
+    "chatter": 4,
+    "time": 109.12
+   },
+   "now": {
+    "cost": 4747.87,
+    "stiffness": 12.42,
+    "circuit": 15.9,
+    "sizes": 91.17,
+    "chatter": 4,
+    "time": 109.12
+   },
+   "turned": [
+    {
+     "move": "k08",
+     "breaks": [
+      "sizes"
+     ]
+    },
+    {
+     "move": "direct",
+     "breaks": [
+      "sizes"
+     ]
+    },
+    {
+     "move": "wide",
+     "breaks": [
+      "chatter"
+     ]
+    },
+    {
+     "move": "light",
+     "breaks": [
+      "time"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "worst": "cost",
+   "kept": null,
+   "turned": [
+    {
+     "move": "k08",
+     "breaks": [
+      "sizes"
+     ]
+    },
+    {
+     "move": "direct",
+     "breaks": [
+      "sizes"
+     ]
+    },
+    {
+     "move": "wide",
+     "breaks": [
+      "chatter"
+     ]
+    },
+    {
+     "move": "light",
+     "breaks": [
+      "time"
+     ]
+    }
+   ]
+  }
+ ]
+}
