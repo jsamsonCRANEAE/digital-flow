@@ -50,6 +50,5 @@ Known faults of the van model, with their cause and cure. Nothing here is hidden
    The other names there are no faults: plastic that bends, press fits, splines and clips.
    Touches below 1.5 cm3 on the way out are not counted by the check.
 
-Unreal, next package
-   Brake jobs: the page now hangs the caliper from a wire with its hose on (service.json, hang). twin_shop.py still takes it off for good and drains the brake fluid. Cure: the same rule there.
-   Timing belt job: 23 steps instead of 32 since the tensioner comes out past the axle; the package still has the old order.
+Unreal
+   The hose of a hanging brake caliper does not follow it: brake_lines is one mesh there. Cure: export the two front hoses on their own, or bend them with a few bones.

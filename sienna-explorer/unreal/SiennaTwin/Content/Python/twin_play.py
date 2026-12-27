@@ -302,6 +302,8 @@ class Play:
         if not k:
             return
         if shop.is_off(k) and shop.off[k]['t'] >= 1:
+            if shop.off[k].get('hung'):
+                return self.say('It hangs from a wire, its hose still on. Leave it there until the work behind it is done.')
             if max(S.sub(self.twin_box(k)[3:], self.twin_box(k)[:3])) > 90:
                 return self.say(f'{shop.name(k)}: too big to turn in your hand. Walk around it.')
             shop.hand = [k, shop.motion(k), S.ONE]
@@ -358,7 +360,7 @@ class Play:
             return top, sub, f"{len(L)} of {len(shop.fx[k])} still hold it. {shop.wants(L[0])}" if L else 'It comes off.', True
         if shop.is_off(k):
             w = shop.waiting(k)
-            return (top, sub, f'Fit this first: {shop.name(w[-1])}.', False) if w else (top, sub, 'Hold the left button to put it back. E picks it up.', True)
+            return (top, sub, f'Fit this first: {shop.name(w[-1])}.', False) if w else (top, sub, 'It hangs from a wire, its hose still on. Hold the left button to put it back.' if shop.off[k].get('hung') else 'Hold the left button to put it back. E picks it up.', True)
         no = shop.why_not(k)
         if no:
             return top, sub, no, False
@@ -366,7 +368,7 @@ class Play:
         what = {}
         for f in L:
             what[shop.wants(f)] = what.get(shop.wants(f), 0) + 1
-        return top, sub, 'Hold the left button. ' + ('; '.join(f'{n} x {t}' for t, n in list(what.items())[:3]) if what else 'Nothing holds it any more.'), True
+        return top, sub, 'Hold the left button. ' + ('; '.join(f'{n} x {t}' for t, n in list(what.items())[:3]) if what else 'Nothing holds it any more.') + ('. The hose stays on: hang it from a wire.' if shop.hangs(k) else ''), True
 
     def card(self):
         """What is known about the part or piece in view"""

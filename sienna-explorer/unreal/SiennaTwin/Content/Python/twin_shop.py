@@ -115,9 +115,9 @@ class Shop:
         self.fx = {}
         for k, p in self.P.items():
             L = self.fx[k] = []
-            for g in p['fasteners']:
+            for n, g in enumerate(p['fasteners']):
                 for c in g['at']:
-                    L.append(dict(part=k, i=len(L), tool=g['tool'], size=g.get('size') or '', kind=g.get('kind'), at=add(self.org[k], c), d=unit(g['dir']), u=0.))
+                    L.append(dict(part=k, i=len(L), group=n, tool=g['tool'], size=g.get('size') or '', kind=g.get('kind'), at=add(self.org[k], c), d=unit(g['dir']), u=0.))
         self.home = {k: (tuple(t['home'][:3]), tuple(t['home'][3:]), 1.) for k, t in self.tools.items()}
         self.reset()
 
@@ -153,7 +153,15 @@ class Shop:
             h = self.host.get(h)
         return False
 
-    left = lambda self, k: [f for f in self.fx[k] if f['u'] < 1]
+    def hangs(self, k):
+        """A brake caliper that only has to make room hangs from a wire, its hose still on. In a job about the caliper itself, or without a job, it comes off for good"""
+        return bool(self.S[k].get('hang') and self.job and self.job['parts'][0] != '*' and k not in self.job['parts'])
+
+    tied = lambda self, f: bool(self.S[f['part']].get('hang')) and f['group'] == len(self.P[f['part']]['fasteners']) - 1          # the hose
+
+    def left(self, k):
+        hang = self.hangs(k)
+        return [f for f in self.fx[k] if f['u'] < 1 and not (hang and self.tied(f))]
 
     def blockers(self, k):
         n = self.P[k]['after']
@@ -174,7 +182,7 @@ class Shop:
                 continue
             out.add(k)
             todo += self.blockers(k)
-        return sorted(out, key=lambda k: self.P[k]['order'])
+        return sorted(out, key=lambda k: -1 if k == 'battery_cables' else self.P[k]['order'])      # the battery is cut off before anything else is touched
 
     def job_left(self, j):
         L = list(self.P) if j['parts'][0] == '*' else self.engine['needs'] if j['parts'][0] == '@engine' else j['parts']
@@ -239,7 +247,8 @@ class Shop:
         if o['spin']:
             q = times(about(d, a * o['spin']), q)
         if b > 0:
-            p, q = add(mix(mid, o['spot'], b), (0., 0., math.sin(b * math.pi) * o['arc'])), slerp(q, ONE, b)
+            to = run(m, add(self.org[k], o['hung'])) if o.get('hung') else o['spot']               # a table stands on the floor; a hung part goes up with the van
+            p, q = add(mix(mid, to, b), (0., 0., math.sin(b * math.pi) * o['arc'])), slerp(q, ONE, b)
         else:
             p = add(p, d, o['r'] * a)
         return q, sub(p, rot(q, self.org[k]))
@@ -436,11 +445,17 @@ class Shop:
     def take_off(self, k, choose=False):
         if self.is_off(k):
             return
-        yield from self.drain(self.S[k].get('prep'))
+        hang = self.hangs(k)
+        if not hang:
+            yield from self.drain(self.S[k].get('prep'))
         last = yield from self.loosen(k, choose)
-        self.pull_out(k)
+        self.pull_out(k, **(self.wire(k) if hang else {}))
         if last:
             yield from self.put_away(last, .3)
+
+    def wire(self, k):
+        h = tuple(self.S[k]['hang'])
+        return dict(hung=h, spot=add(self.org[k], h), arc=0.)
 
     def pull_out(self, k, quiet=False, **how):
         s = self.S[k]
@@ -471,6 +486,8 @@ class Shop:
         n, last = len(L), None
         quick = .22 if n > 16 else .4 if n > 8 else .6 if n > 4 else .8
         for f in reversed(L):
+            if not f['u']:                                                                  # never undone: the hose of a caliper that hung from a wire
+                continue
             t, q = f['tool'], self.S[f['part']].get('tq')
             if q and q[1] >= 15 and t in ('impact', 'ratchet', 'breaker'):
                 t = 'torque'
@@ -517,15 +534,16 @@ class Shop:
     # ---- the garage as it was left -------------------------------------------------------------------------------------------
     def leave(self):
         """The parts that are off, in the order they came off. Nothing while the engine hangs out of the van"""
-        return [] if self.pull else [k for k in self.taken if self.is_off(k)]
+        return [] if self.pull else [k + '~' if self.off[k].get('hung') else k for k in self.taken if self.is_off(k)]      # ~ : it hangs from its wire
 
     def restore(self, ids):
-        for k in ids:
+        for x in ids:
+            k, hang = x.rstrip('~'), x.endswith('~')
             if k in self.P and not self.off.get(k) and not self.blockers(k):
                 for f in self.fx[k]:
-                    f['u'] = 1.
+                    f['u'] = 0. if hang and self.tied(f) else 1.
                     self.bolts.add((k, f['i']))
-                self.pull_out(k, quiet=True)
+                self.pull_out(k, quiet=True, **(self.wire(k) if hang else {}))
                 self.off[k]['t'] = 1.
                 self.touch(k)
 

@@ -92,7 +92,7 @@ def join(a, b):
 
 
 def van():
-    d, specs, serv = (json.loads((WEB / f).read_text()) for f in ('parts.json', 'specs.json', 'service.json'))
+    d, specs, serv, num = (json.loads((WEB / f).read_text()) for f in ('parts.json', 'specs.json', 'service.json', 'numbers.json'))
     geo, rows = package(CACHE / 'van.raw.glb', 'van.glb'), {}
     for r in specs['rows']:
         for i in r['ids']:
@@ -105,7 +105,7 @@ def van():
         s = serv['parts'].get(p['id'], {})
         out.append(dict(id=p['id'], name=p['name'], set='van', group=p['system'], source=SRC[p['src']], about=p.get('fn', ''), note=p.get('note', ''), at=[[*u(p['origin']), 0, 0, 0, 1]], hinge=p.get('hinge'),
                         apart=u(p['ex']), order=s.get('o'), after=s.get('needs', []), fasteners=[dict(tool=f['t'], size=f.get('s', ''), kind=f.get('k', ''), dir=u(f['d'], 1) if 'd' in f else None, at=[u(q) for q in f.get('p', [])]) for f in s.get('fx', [])],
-                        sizes=rows.get(p['id'], []), **geo.pop(p['id'])))
+                        numbers=[' '.join(x for x in (n.get('now') or n['num'], f"({n['spec']})" if n.get('spec') else '') if x) for n in num['parts'].get(p['id'], []) if n.get('now') or n.get('num')], sizes=rows.get(p['id'], []), **geo.pop(p['id'])))
     assert not geo, list(geo)
     return out, H, d['materials']
 
@@ -319,7 +319,7 @@ def shop(V, parts, rows, M):
     P = {}
     for k, v in s['parts'].items():
         d = np.array(v['d'], float)
-        P[k] = dict(d=way(d / np.linalg.norm(d)), **({'r': round(v['r'] * 100, 3)} if v.get('r') else {}), **({'first': u(v['first'])} if v.get('first') else {}),
+        P[k] = dict(d=way(d / np.linalg.norm(d)), **({'r': round(v['r'] * 100, 3)} if v.get('r') else {}), **({'first': u(v['first'])} if v.get('first') else {}), **({'hang': u(v['hang'])} if v.get('hang') else {}),
                     **{q: v[q] for q in ('rides', 'self', 'own', 'open', 'bench', 'prep', 'tq', 'note', 'warn') if v.get(q)})
     have = {}
     for r in rows:

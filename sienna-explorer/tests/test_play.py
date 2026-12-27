@@ -78,6 +78,31 @@ if ONLY != 'walk':
             lost.append(f"{j['id']}: off {off}, back {back}, still off {list(s.off)[:4]}, tools away {[k for k in s.at if s.at[k] != s.home[k]]}, lowest {low:.2f}")
     check(f'all {len(s.jobs)} jobs: taken apart and put together, nothing missing, every bolt tight, every tool back on the wall, nothing through the floor', not lost, '; '.join(lost)[:600] or f'parts taken off: {total}')
 
+    # brake pads: the caliper hangs from a wire with its hose on, rides up with the hoist, and is found hanging again next time
+    s = fresh()
+    s.job = dict(next(j for j in s.jobs if j['id'] == 'brakes'))
+    said = []
+    s.io.toast = said.append
+    while not s.is_off('pads_fr') or not s.is_off('pads_fl'):
+        s.do_next()
+        run(s, lambda: not s.task)
+    run(s, lambda: all(o['t'] == 1 for o in s.off.values()))
+    c, hose = 'caliper_fr', s.fx['caliper_fr'][-1]
+    z0 = s.run_to(c)[2]
+    s.now['lift'] += .2
+    up = s.run_to(c)[2] - z0
+    s.now['lift'] -= .2
+    kept, t2 = s.leave(), fresh()
+    t2.now.update(s.now)
+    t2.restore(kept)
+    same = max(abs(a - b) for a, b in zip(t2.run_to(c), s.run_to(c)))
+    check('brake pads: the caliper hangs from a wire, its hose stays closed, no brake fluid is caught; it rides with the hoist and is found hanging next time',
+          hose['u'] == 0 and s.off[c].get('hung') and 'brake' not in s.drained and not any('brake fluid' in x for x in said) and abs(up - .2 * s.up) < 1e-6 and same < 1e-6 and c + '~' in kept, f"hose {hose['u']}, up {up:.1f} of {.2 * s.up:.1f} cm, {kept}")
+    s = fresh()
+    s.job = dict(next(j for j in s.jobs if j['id'] == 'alt'))
+    n = len(s.job_left(dict(next(j for j in s.jobs if j['id'] == 'belt'))))
+    check('the battery comes off first, and the timing belt needs neither axle nor brakes', s.job_left(s.job)[0] == 'battery_cables' and n == 23, f'{n} parts for the belt job')
+
     s = fresh()
     s.now.update(hood=1., doors=1., slides=1., hatch=1., lift=1.)
     s.goal.update(s.now)

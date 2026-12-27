@@ -191,6 +191,8 @@ def chosen():
 def words(p):
     """What is known about a part, for people"""
     L = [p['about'], f"What backs its size: {p['source']}."]
+    if p.get('numbers'):
+        L.append('Toyota part number: ' + '; '.join(p['numbers'][:4]) + '. From a dealer catalog; have the shop check it against your VIN.')
     for s in p['sizes'][:8]:
         unit = f" {s['unit']}" if s.get('unit') else ''
         L.append(f"{s['what']}: model {s['model']}{unit}, " + (f"published {s['book']}{unit}" if s.get('book') not in (None, '') else 'not published') + (f" ({s['source']})" if s.get('source') else '') + '.')

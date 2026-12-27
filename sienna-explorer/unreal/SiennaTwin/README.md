@@ -52,6 +52,8 @@ Choose **Sienna > Walk in the garage**. Aim at a part: the screen says what it i
 
 - **The order of the shop holds.** A part behind others does not come off, and the screen names the one in the way. The wrong tool is refused and the right one named. Going back works the same way in reverse.
 - **17 jobs**, from the oil filter to the whole van, are the web page's own.
+- **Brake calipers** that only have to make room hang from a wire with the hose still on, so no brake fluid is lost. In a job about the caliper itself they come off for good.
+- **Toyota's part numbers** stand on the card (I) of 278 parts, from a dealer catalog.
 - **Bolts:** 315 of the 1,525 fasteners are turned as modeled bolts of the engine, 1,060 have a drawn head, and 150 have none, because a hand or pliers undoes them.
 - **The hoist does not come down on you.** It stops as long as you stand under the van.
 - **By feel:** nine parts, among them the six spark plugs deep in their wells, cannot be seen when their turn comes. Aim close to where they are, as a mechanic feels for them.
@@ -125,6 +127,7 @@ Unreal 5.9 has a built-in server for this, [Unreal MCP](https://dev.epicgames.co
 
 - The shapes are fine meshes, not CAD solids. They are right for looking, measuring to the stated accuracy and training. They are not for making parts.
 - Paint and light were judged in a ray-traced preview, not in Unreal yet. Unreal takes shortcuts a ray tracer does not, so its pictures will differ.
-- The gas struts of the hatch turn with it but do not get longer.
+- The gas struts of the hatch turn with it but do not get longer. The hose of a hanging brake caliper stays where it was; on the web page it follows.
+- Fault codes, the service log and the films are on the web page only.
 - Most sizes inside the van are estimates. Each card says which.
 - Outside, the van as modeled is 4,930 mm long, 1,865 mm wide without mirrors and 1,710 mm high, as Toyota publishes. That says nothing about the shapes between those points: they come from one photo.
