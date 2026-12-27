@@ -105,7 +105,11 @@ Known faults of the van model, with cause and cure, are listed in `data/to_fix.t
 
 ```
 pip install -r blender/requirements.txt     # Python 3.13
-./build.sh                                  # geometry and removal order, about two minutes
+python graph.py                             # what is out of date, and which file made it so
+python graph.py build                       # rebuild only that, up to the page's files and the zip for Unreal; four minutes from nothing on four cores
+python graph.py check                       # build, then every check whose files have changed
+python graph.py next                        # the work list: what the model still guesses, biggest first, and what would settle it
+./build.sh                                  # the same geometry without the graph
 ./build.sh views                            # also works out where to stand for each part
 ./build.sh room                             # also re-bakes the workshop light
 ./build.sh lab                              # also rebuilds the engine bench
