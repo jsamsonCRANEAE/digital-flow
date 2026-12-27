@@ -7,19 +7,22 @@ Known faults of the van model, with their cause and cure. Nothing here is hidden
    brake booster and ABS unit: that side of the bay is not traced yet.
    washer tank: its rear corner is off the photo.
    hood prop: its foot stands near x -.38, y .70 in the photo, ours at x -.60, y .47.
-   battery: the top in the photo measures about 256 x 181 mm, nearer to the larger group 34R or D26 than to the 24F we draw. The label is not readable, so 24F stays until a parts list says otherwise.
+   battery: Toyota's catalog gives 80D26L for this van (28800-03044, 28800-AA041), and the photo measures about 256 x 181 mm, which is a D26. We still draw the 24F: battery, tray, clamp and cables have to follow.
    fuse box: end of its strap.
    breather hose: the lower half runs about 22 mm too far to the driver's side; in the photo it dives behind the edge of the engine cover. Its lower end is hidden.
    vacuum hose 3 runs in front of the plug of the intake flap's valve.
    wiring: ways that no photo shows are estimated. The owner has the wiring manual of this van and says nothing was changed or added, so its drawings are the target. The two wires from the radiator down to the gearbox plugs end in a bundle, not in single wires.
 
 2. Wheels, hubs, frame
+   rim: Toyota's catalog gives 15 x 6.5 JJ (42611-08010, 42611-AE010), 165 mm between the flanges. To be checked against ours.
    wheel offset: 38 mm is worked out from Toyota's shaft lengths and agrees with shop tables of 34 to 42 mm. Toyota does not publish it.
    front frame: place of the cross members is estimated. Oil pan and gearbox pan pass it only when tipped.
    frame rail beside the crank pulley: estimated, leaves 18 mm where the pulley needs 28 mm to come off its shaft. service.py moves the engine 10 mm to the driver's side for it.
    front brake hose, driver's side: brushes the strut, .11 cm3 inside each other.
 
 3. Engine on the bench
+   settled by the dealer catalog on December 27, 2026: the starter is the 1.4 kW type 28100-03100, now 28100-74260; the alternator gives 100 A (27060-0A040), pulley 27411-0A020; no exhaust gas recirculation valve is listed.
+   paint: 3N6 (Vintage Red Pearl) is the only red in the catalog, 4Q2 (Desert Sand Mica) the only beige. To be confirmed on the door sticker.
    control rod stay: its two bolts end on the upper mount bracket (br_mount_upper), which has no holes for them.
    alt_cover: 120 mm wide on a body of 134 mm.
    coolant_pipe: 27 mm from the place Toyota draws.

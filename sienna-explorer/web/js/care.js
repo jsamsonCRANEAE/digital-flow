@@ -32,6 +32,13 @@ export class Care {
   }
 
   async load() { this.data ??= await (await fetch('assets/codes.json')).json(); return this.data; }
+  // Toyota's part numbers, fetched when the first card asks for them
+  numbers(then) {
+    if (this.num) return this.num;
+    this.asked ??= fetch('assets/numbers.json').then(r => r.json()).then(d => { this.num = d; }, () => { this.num = { parts: {} }; });
+    this.asked.then(then);
+    return null;
+  }
   find(q) {
     q = q.trim().toLowerCase();
     return this.data.codes.filter(c => !q || `${c.code} ${c.title} ${c.says} ${c.group}`.toLowerCase().includes(q));

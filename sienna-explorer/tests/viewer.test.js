@@ -384,6 +384,12 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     ok(await p.evaluate(() => sienna.care.log.length === 2), 'a saved copy brings the log back, and nonsense in a file is ignored');
     await p.evaluate(() => sienna.app?.select?.('timing_belt', true) ?? sienna.select('timing_belt', true));
     ok(/Replaced \d+ (years|months?) ago/.test(await p.textContent('#body')), 'the card of a part says when it was replaced');
+    const N = await p.evaluate(async () => { const d = await (await fetch('assets/numbers.json')).json(), bad = []; for (const [i, L] of Object.entries(d.parts)) for (const r of L) if (!sienna.van.parts.has(i) || !/^([0-9A-Z]{5}-[0-9A-Z]{5}(-[0-9A-Z]{2})?)?$/.test(r.num) || r.now && !/^[0-9A-Z]{5}-[0-9A-Z]{5}/.test(r.now) || !r.page || !r.name) bad.push(i); return { n: Object.keys(d.parts).length, bad }; });
+    ok(N.n > 270 && !N.bad.length, 'part numbers have the shape of Toyota numbers and belong to parts of the van', JSON.stringify(N));
+    await p.evaluate(() => sienna.select('oil_filter', true));
+    await p.waitForFunction(() => document.querySelector('#body .num'));
+    ok((await p.textContent('#body .num')) === '90915-YZZD1' && /replaces 90915-20003/.test(await p.textContent('#body')), 'the oil filter shows its number and the one it replaces');
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '_part.png' });
     ok(!errs.length, 'care: no errors in the console', errs.join(' | '));
     await p.context().close();
   }

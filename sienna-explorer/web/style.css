@@ -81,7 +81,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}dt{co
 .steps button::before{content:counter(s);grid-row:span 2;align-self:center;color:var(--mute);font-variant-numeric:tabular-nums}
 .steps small{grid-column:2;color:var(--mute);font-weight:400;font-size:14px}
 .steps .on button{font-weight:600}.steps .on button::before{color:var(--red);font-weight:600}
-.log{list-style:none;padding:0}.log li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--well)}.log small{grid-column:1;color:var(--mute);font-size:14px}.log p{grid-column:1/-1}.log .quiet{grid-column:2;grid-row:1/span 2;align-self:center}
+.log{list-style:none;padding:0}.num{font-variant-numeric:tabular-nums;user-select:all}.log li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--well)}.log small{grid-column:1;color:var(--mute);font-size:14px}.log p{grid-column:1/-1}.log .quiet{grid-column:2;grid-row:1/span 2;align-self:center}
 form label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}form textarea{resize:vertical}
 .fx{list-style:none;padding:0}
 .fx li{display:grid;grid-template-columns:92px 1fr auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--well);font-size:15px;align-items:baseline}

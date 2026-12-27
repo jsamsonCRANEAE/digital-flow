@@ -264,6 +264,15 @@ export class UI {
       h('button', { type: 'button', class: 'btn', onclick: () => { const ids = c.check.map(x => x[1]).filter(i => !/harness|ecu/.test(i)); care.show(null); this.write({ what: `${c.code}: ${c.title}`, pick: ids[0] }); } }, 'Write what you did in the log')
     ];
   }
+  // Toyota's number of a part, with its successor, and what tells several of them apart
+  numbers(id) {
+    const N = this.app.care.numbers(() => { if (this.tab === 'parts' && this.app.van.selected === id) this.draw(); }), L = N?.parts[id];
+    if (!N) return null;
+    if (!L) return h('div', {}, h('h3', {}, 'Toyota part number'), h('p', { class: 'sub' }, 'Not found yet for this part.'));
+    return h('div', {}, h('h3', {}, `Toyota part number${L.length > 1 ? 's' : ''}`), h('ul', { class: 'log' }, L.map(r => h('li', {}, h('b', { class: 'num' }, r.now ?? (r.num || 'Several')), h('small', {}, [r.name, r.qty > 1 ? `${r.qty} needed` : null, r.spec || null, r.now ? `replaces ${r.num}` : null].filter(Boolean).join('. ')),
+        r.num && h('button', { type: 'button', class: 'btn quiet', 'aria-label': `Copy ${r.now ?? r.num}`, onclick: () => navigator.clipboard.writeText(r.now ?? r.num).then(() => this.toast('Copied.'), () => this.toast(r.now ?? r.num)) }, 'Copy')))),
+      h('p', { class: 'sub' }, 'From a Toyota dealer catalog, 2003 Sienna 3.0L: ', h('a', { href: N.base + L[0].page, target: '_blank', rel: 'noopener' }, 'see the page'), '. Have the shop check it against your VIN before you buy.'));
+  }
   write(e = {}) { this.logging = { date: today(), miles: this.app.care.odo() || '', what: '', pick: '', note: '', ...e }; if (this.tab === 'care') { this.draw(); $('#body').scrollTop = 0; } else this.open('care'); }
   logRow(e) {
     const { care, van } = this.app;
@@ -408,6 +417,7 @@ export class UI {
         h('button', { type: 'button', class: 'btn', 'aria-pressed': String(this.app.solo === p.id), onclick: () => this.app.isolate(p.id) }, this.app.solo === p.id ? 'Show the rest' : 'Show only this'),
         act ? h('button', { type: 'button', class: 'btn', 'data-t': act, 'data-n': names[0], onclick: () => this.app.toggle(act) }) : null),
       h('dl', {}, h('dt', {}, 'System'), h('dd', {}, p.system), h('dt', {}, 'Size'), h('dd', {}, `${size.map(mm).join(' × ')} mm`), h('dt', {}, 'Source'), h('dd', {}, h('span', { class: 'tag' }, h('i', { style: 'background:' + SRC_COL[s] }), SRC[s]))),
+      this.numbers(p.id),
       this.app.shop.svc(p.id)?.tq ? h('div', {}, h('h3', {}, 'Torque'), h('p', { class: 'sub' }, torque(this.app.shop.svc(p.id).tq))) : null,
       spec.length ? h('div', {}, h('h3', {}, 'Checked against published numbers'), h('ul', { class: 'fx' }, spec.map(r => this.spec(r)))) : null,
       this.history(p.id),
