@@ -3,6 +3,7 @@
 #pragma once
 
 #include "Rockman.hpp"
+#include "Tuner.hpp"
 
 namespace lofi {
 
@@ -112,10 +113,15 @@ public:
     RockmanVoice& rockmanVoice() { return rock.voice; }      // for tests/render; set before prepare()
     // Block meters for the UI, linear peak values.
     float inPeak = 0, outPeak = 0, grDb = 0;
+    Tuner tuner;
+    bool tuning = false;
+    int latency() const { return p.rock.lag ? rock.latency() : 0; }     // samples the output is late by
+    int shiftLatency() const { return rock.latency(); }                  // the same, whenever the pitch shifter is in the path
 
     void prepare(double sampleRate) {
         sr = sampleRate;
         rock.prepare(sr);
+        tuner.prepare(sr);
         room.prepare(sr);
         vinyl.prepare(sr);
         tape.prepare(sr);
@@ -125,7 +131,8 @@ public:
             head[c].lowshelf(sr, 95, 2.2);
             loss[c].highshelf(sr, 7000, -3.5);
         }
-        sLp.prepare(sr, 40); sLpMix.prepare(sr, 15); sPhone.prepare(sr, 15);
+        for (auto& d : late) d.prepare(rock.latency() + 4);
+        sLag.prepare(sr, 8); sLp.prepare(sr, 40); sLpMix.prepare(sr, 15); sPhone.prepare(sr, 15);
         sWarm.prepare(sr, 25); sRoom.prepare(sr, 30); sWow.prepare(sr, 180); sVinyl.prepare(sr, 40);
         sOut.prepare(sr, 20); sBypass.prepare(sr, 10);
         gA = 1.f - std::exp(-1.f / float(sr * 0.004)); gR = 1.f - std::exp(-1.f / float(sr * 0.22));
@@ -134,6 +141,8 @@ public:
         snap();
     }
     void reset() {
+        for (auto& d : late) d.reset();
+        tuner.reset();
         rock.reset(); room.reset(); vinyl.reset(); tape.reset();
         for (int c = 0; c < 2; ++c) {
             over[c].reset(); wowLine[c].reset(); lp[c].reset(); hp[c].reset(); hp2[c].reset(); head[c].reset(); loss[c].reset();
@@ -145,12 +154,13 @@ public:
         sLp.set(std::log2(p.lowpassHz)); sLpMix.set(p.lowpassOn ? 1.f : 0.f); sPhone.set(p.phoneOn ? 1.f : 0.f);
         sWarm.set(p.warmthOn ? p.warmth : 0.f); sRoom.set(p.roomOn ? p.room : 0.f);
         sWow.set(p.wowOn ? p.wow : 0.f); sVinyl.set(p.vinylOn ? p.vinyl : 0.f);
+        sLag.set(p.rock.lag ? 1.f : 0.f);
         sOut.set(dbToGain(p.outputDb)); sBypass.set(p.bypass ? 1.f : 0.f);
         tape.setSemitones(p.tapeSemis);
         rock.setParams(p.rock);
     }
     void snap() {
-        for (Smooth* s : {&sLp, &sLpMix, &sPhone, &sWarm, &sRoom, &sWow, &sVinyl, &sOut, &sBypass}) s->snap();
+        for (Smooth* s : {&sLag, &sLp, &sLpMix, &sPhone, &sWarm, &sRoom, &sWow, &sVinyl, &sOut, &sBypass}) s->snap();
         rock.snap(); tape.reset(); tick = 0;
     }
 
@@ -159,12 +169,16 @@ public:
         for (uint32_t i = 0; i < n; ++i) {
             const float dl = inL[i], dr = inR[i];
             ip = std::max(ip, std::max(std::fabs(dl), std::fabs(dr)));
-            const float by = sBypass.next();
-            if (by == 1.f) { outL[i] = dl; outR[i] = dr; op = ip; continue; }
+            const float by = sBypass.next(), lag = sLag.next();
             // A single NaN or inf from upstream must not poison the feedback paths.
-            float x[2] = {std::isfinite(dl) ? clampf(dl, -16.f, 16.f) : 0.f, std::isfinite(dr) ? clampf(dr, -16.f, 16.f) : 0.f};
+            const float in[2] = {std::isfinite(dl) ? clampf(dl, -16.f, 16.f) : 0.f, std::isfinite(dr) ? clampf(dr, -16.f, 16.f) : 0.f};
+            float x[2] = {in[0], in[1]};
+            for (int c = 0; c < 2; ++c) { late[c].push(in[c]); if (lag > 0.f) x[c] += lag * (late[c].at(rock.latency()) - x[c]); }
             const float sl = x[0], srr = x[1];
-            frame(x);
+            if (by == 1.f && lag == 0.f) { outL[i] = dl; outR[i] = dr; op = ip; continue; }      // bit-exact
+            if (by == 1.f) { outL[i] = sl; outR[i] = srr; op = std::max(op, std::max(std::fabs(sl), std::fabs(srr))); continue; }
+            if (tuning) tuner.push(0.5f * (in[0] + in[1]));
+            frame(x, in);
             outL[i] = x[0] + by * (sl - x[0]);
             outR[i] = x[1] + by * (srr - x[1]);
             op = std::max(op, std::max(std::fabs(outL[i]), std::fabs(outR[i])));
@@ -183,17 +197,18 @@ private:
     Delay wowLine[2];
     Svf lp[2], hp[2], hp2[2];
     Biquad head[2], loss[2];
-    Smooth sLp, sLpMix, sPhone, sWarm, sRoom, sWow, sVinyl, sOut, sBypass;
+    Delay late[2];                                        // the input, as late as the pitch shifter makes the guitar
+    Smooth sLag, sLp, sLpMix, sPhone, sWarm, sRoom, sWow, sVinyl, sOut, sBypass;
     Noise rng;
     double w1 = 0, w2 = 0.2, w3 = 0.5;
     float glue = 0, gA = 0, gR = 0, drift = 0;
     int tick = 0;
 
-    void frame(float (&x)[2]) {
+    void frame(float (&x)[2], const float (&on)[2]) {         // x: the input, already late if anything is; on: the input on time
         if (rock.idle()) rockAsleep = true;
         else {
             if (rockAsleep) { rock.reset(); rockAsleep = false; }          // no stale reverb tail on re-enable
-            rock.process(x[0], x[1]);
+            rock.process(on[0], on[1], x[0], x[1]);
         }
 
         // ---- filters ----

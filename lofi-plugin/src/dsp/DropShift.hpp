@@ -87,13 +87,15 @@ struct FftR {
 class DropShifter {
 public:
     float winMs = 64.f, synMs = 10.67f;                     // long look back, and the short window that sets the delay; set before prepare()
+    float overlap = 4.f;                                    // windows sounding at once: 2, 3 or 4. Fewer cost less
     float pickHz = 0.f, pickQ = 1.4f;                       // the guitar's pickup resonance, 0 = leave it where the shift puts it
 
     void prepare(double sampleRate) {
         sr = sampleRate;
         const int L = int(sr * winMs * 0.001);
         N = 256; while (N < L - L / 16) N <<= 1;
-        H = std::max(8, int(sr * synMs * 0.001 / 4 + 0.5)); M = 4 * H; mc = N - M / 2;
+        const int V = std::max(2, std::min(4, int(overlap + 0.5f)));
+        H = std::max(8, int(sr * synMs * 0.001 / V + 0.5)); H += (V * H) & 1; M = V * H; mc = N - M / 2;
         fft.init(N); bins = N / 2 + 1;
         ring.assign(size_t(N), 0.f); wa.resize(size_t(N)); ws.resize(size_t(M)); fr.assign(size_t(N), 0.f); ola.assign(size_t(M), 0.f);
         for (int m = 0; m < N; ++m) {
@@ -103,7 +105,7 @@ public:
         }
         for (int i = 0; i < M; ++i) {
             const double s = std::sin(kPi * (i + 0.5) / M);
-            ws[size_t(i)] = float(0.5 * s * s / std::max(1e-6f, wa[size_t(N - M + i)]));
+            ws[size_t(i)] = float(2.0 / V * s * s / std::max(1e-6f, wa[size_t(N - M + i)]));
         }
         // Spectrum of one steady partial seen through the analysis window. Row o holds it at every whole bin, o / kOver further up.
         for (int o = 0; o <= kOver; ++o)
@@ -132,12 +134,14 @@ public:
         engage.y = engage.target;
     }
     int latency() const { return M; }
-    void setSemitones(float st) {
+    float engaged() const { return engage.y; }
+    // active: whether the shifter, and with it its delay, is in the path. It may hold at 0 semitones.
+    void setSemitones(float st, bool active) {
         ratio = std::exp2(st / 12.f);
         // A longer or slacker string keeps its overtone recipe, so partials keep their level. The pickup's
         // resonance is the one thing that must not move: undo it where it landed, put it back where it was.
         if (pickHz > 0.f) { coil.h.set(1.f / (ratio * ratio)); coil.b.set(1.f / (ratio * pickQ)); }
-        engage.set(std::fabs(st) < 0.005f ? 0.f : 1.f);
+        engage.set(active ? 1.f : 0.f);
     }
     float process(float x) {
         ring[size_t(w)] = x; w = (w + 1) & (N - 1);               // keeps listening at Drop 0, so switching in has a past to look at

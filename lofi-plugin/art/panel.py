@@ -65,10 +65,12 @@ def build():
     for sx in (-1, 1):
         box(sx * (L.W * U / 2 - 0.17), 0, 0.08, 0.36, L.H * U + 0.2, 0.30, wood(), 0.09)
 
-    # sub-plates behind the two control rows
-    box(X(590), Y(456), 0.012, 11.00, 1.62, 0.024, sub, 0.012)
-    box(X(590), Y(638), 0.012, 11.00, 1.62, 0.024, sub, 0.012)
-    for i, (x, y) in enumerate([(50, 20), (1130, 20), (50, 720), (1130, 720), (50, 366), (1130, 366)]):
+    # sub-plates behind the three control rows
+    for y, h in ((453, 1.56), (615, 1.48), (773, 1.48)):
+        box(X(590), Y(y), 0.012, 11.00, h, 0.024, sub, 0.012)
+    for x in (428, 822):                                      # grooves between the groups of the middle row
+        box(X(x), Y(615), 0.0245, 0.018, 1.16, 0.004, black)
+    for i, (x, y) in enumerate([(50, 20), (1130, 20), (50, 848), (1130, 848), (50, 366), (1130, 366)]):
         screw(x, y, steel, black, 0.4 + i * 0.9)
 
     frame(L.HERO, trim, black, 0.12, 0.10)
@@ -82,7 +84,7 @@ def build():
     text("BARITONE DIRECT", X(990), Y(208), 0.002, 0.090, dim, spacing=1.45)
 
     z = 0.026
-    for lab, x, y, n in (("ROCKMAN", 60, 389, 11), ("LOFI", 60, 571, 7)):
+    for lab, x, y, n in (("ROCKMAN", 60, 389, 11), ("LOFI", 60, 711, 7), ("PLAY", 60, 553, 7), ("ECHO", 444, 553, 7), ("TOOLS", 852, 565, 7)):
         text(lab, X(x), Y(y), z, 0.095, orange, align="LEFT", spacing=1.6)
     for _, lab, x, y, st, _h in L.KNOBS:
         text(lab, X(x), Y(y + 53), z, 0.108, silk, spacing=1.12)

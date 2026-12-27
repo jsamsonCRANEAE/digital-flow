@@ -1,5 +1,5 @@
 diff --git a/distrho/src/DistrhoPluginVST3.cpp b/distrho/src/DistrhoPluginVST3.cpp
-index 7295c89..6247c12 100644
+index 7295c89..6cc9ed6 100644
 --- a/distrho/src/DistrhoPluginVST3.cpp
 +++ b/distrho/src/DistrhoPluginVST3.cpp
 @@ -1457,6 +1457,27 @@ public:
@@ -41,3 +41,11 @@ index 7295c89..6247c12 100644
  
          float curValue, defValue;
          double normalized;
+@@ -2946,6 +2969,7 @@ private:
+         if (fLastKnownLatency != latency)
+         {
+             fLastKnownLatency = latency;
++            fCachedParameterValues[kVst3InternalParameterLatency] = latency; // report the new value, not the old one
+ 
+             normalized = plainParameterToNormalized(kVst3InternalParameterLatency,
+                                                     fCachedParameterValues[kVst3InternalParameterLatency]);

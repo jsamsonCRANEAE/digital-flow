@@ -1,31 +1,39 @@
-LOFI FILTER 1.1 BETA - what to test
-===================================
+LOFI FILTER 1.2 BETA - what's new and what to test
+==================================================
 
 Install it as described in INSTALL.txt, replacing any older LofiFilter.vst3.
-Projects saved with an older version will open, but Rockman will sound different.
 
-FIRST TEN MINUTES
- 1. Put it on a clean guitar DI track, no amp sim. Peaks around -12 dBFS.
- 2. Load the preset "Rockman Standard".
- 3. Click MATCH MY GUITAR and play normally for about ten seconds.
-    Compare with and without it (right-click clears it), and keep what sounds
-    better. A nylon-string guitar is usually better off without it.
- 4. Play soft, then hard. Play short stabs, then let chords ring.
- 5. Try the song presets and the VOICE arrows. They change width and tone.
+ABLETON LIVE
+ Close Live, copy the folder, open Live, Settings > Plug-Ins > turn on "Use VST3
+ Plug-In System Folders" > Rescan. If you set a Track Delay of -11 ms for the
+ 1.1 beta, put it back to 0: Live now lines the track up by itself.
+ Automation and mappings made with 1.1 need to be made again. Settings are kept.
+
+NEW IN 1.2
+ - Shorter delay, reported to the DAW, so guitar tracks stay in time.
+ - TOUCH, DOUBLE, WHAMMY and ECHO knobs. Echo follows the song's tempo.
+ - A/B compare, tuner, and SAVE PRESET for your own sounds.
+ - Low notes close together no longer sound rough through Drop.
+
+PLEASE TEST
+ 1. Load "Rockman Standard", click MATCH MY GUITAR, play for ten seconds. Keep
+    it only if it sounds better.
+ 2. Record a guitar part against drums. Is it in time?
+ 3. Play soft, then hard, with TOUCH in the middle and turned up.
+ 4. Turn up ECHO and change the song's tempo.
+ 5. Pull WHAMMY down and let go. Map it to a pedal or controller if you can.
+ 6. Save a preset, close Live, open it again. Is it still in the list?
+ 7. Save the project, reopen it. Are all settings there?
 
 PLEASE REPORT
  - Your DAW and version, Windows version, sample rate and buffer size.
  - Crashes, stuck or missing sound, clicks, a window that won't open or resize.
- - Settings that aren't there after saving and reopening a project.
- - CPU load, if it seems high.
+ - Whether typing a preset name works, or your DAW catches the keys.
+ - CPU load. 1.2 uses about 40% more than 1.1.
  - Sound: compared with mk.gee's records, is it too dark or bright, too clean or
    dirty, too much or too little snap, too wet or dry? Which song did you compare?
  - The most useful thing you can send: a 20 second dry recording of your guitar.
 
 KNOWN LIMITS
  - Tested with Steinberg's validator and in Wine, not yet in real Windows DAWs.
-   That is what this beta is for.
- - Drop adds a constant 11 ms delay, which is not reported to the DAW. For live
-   playing use a small buffer (64 or 128). At Drop 0 there is no delay.
- - Two low notes a whole step apart sound rough through Drop.
  - It gets closer to the records but is not a match. See the README.

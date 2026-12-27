@@ -3,7 +3,7 @@
 The Blender scenes import it, and `python layout.py out.hpp` writes the same
 numbers as a C++ header, so artwork and hit areas always agree.
 """
-W, H, SCALE = 1180, 740, 2
+W, H, SCALE = 1180, 866, 2
 
 HERO = (345, 34, 490, 315)
 METER = (62, 92, 256, 160)
@@ -25,28 +25,35 @@ KNOBS = [
     ("chorus", "CHORUS", 836, 448, 0, "ripple"),
     ("space", "SPACE", 959, 448, 0, "springs"),
     ("mix", "MIX", 1082, 448, 0, "strings"),
-    ("lowpass", "LOW-PASS", 98, 628, 1, "speaker"),
-    ("warmth", "WARMTH", 246, 628, 1, "cassette"),
-    ("room", "ROOM", 394, 628, 1, "springs"),
-    ("wow", "WOW / FLUTTER", 542, 628, 1, "cassette"),
-    ("vinyl", "VINYL NOISE", 690, 628, 1, "vinyl"),
-    ("tape", "TAPE PITCH", 838, 628, 1, "cassette"),
-    ("output", "OUTPUT", 966, 628, 1, "speaker"),
+    ("lowpass", "LOW-PASS", 98, 768, 1, "speaker"),
+    ("warmth", "WARMTH", 246, 768, 1, "cassette"),
+    ("room", "ROOM", 394, 768, 1, "springs"),
+    ("wow", "WOW / FLUTTER", 542, 768, 1, "cassette"),
+    ("vinyl", "VINYL NOISE", 690, 768, 1, "vinyl"),
+    ("tape", "TAPE PITCH", 838, 768, 1, "cassette"),
+    ("output", "OUTPUT", 966, 768, 1, "speaker"),
+    ("touch", "TOUCH", 98, 610, 0, "strings"),
+    ("double", "DOUBLE", 221, 610, 0, "ripple"),
+    ("whammy", "WHAMMY", 344, 610, 0, "strings"),
+    ("echo", "ECHO", 512, 610, 0, "cassette"),
+    ("echoTime", "TIME", 635, 610, 0, "cassette"),
+    ("echoRepeats", "REPEATS", 758, 610, 0, "cassette"),
 ]
 # id, label, x, y, hero scene, label dx, label dy
 BUTTONS = [
-    ("lowpassOn", "", 148, 592, "speaker", 0, 0),
-    ("warmthOn", "", 296, 592, "cassette", 0, 0),
-    ("roomOn", "", 444, 592, "springs", 0, 0),
-    ("wowOn", "", 592, 592, "cassette", 0, 0),
-    ("vinylOn", "", 740, 592, "vinyl", 0, 0),
-    ("phoneOn", "PHONE", 1082, 624, "speaker", 0, 56),
+    ("lowpassOn", "", 148, 732, "speaker", 0, 0),
+    ("warmthOn", "", 296, 732, "cassette", 0, 0),
+    ("roomOn", "", 444, 732, "springs", 0, 0),
+    ("wowOn", "", 592, 732, "cassette", 0, 0),
+    ("vinylOn", "", 740, 732, "vinyl", 0, 0),
+    ("phoneOn", "PHONE", 1082, 764, "speaker", 0, 56),
     ("mode0", "CLEAN", 912, 250, "leds", 0, 28),
     ("mode1", "EDGE", 990, 250, "leds", 0, 28),
     ("mode2", "DIST", 1068, 250, "leds", 0, 28),
     ("power", "POWER", 990, 318, "cassette", 0, 28),
     ("prev", "", 84, 310, "cassette", 0, 0),
     ("next", "", 296, 310, "cassette", 0, 0),
+    ("sync", "", 685, 574, "cassette", 0, 0),
 ]
 # name -> frames.  loop: played continuously; level: frame picked by signal/parameter
 HEROES = {
@@ -54,6 +61,8 @@ HEROES = {
     "vinyl": (48, "loop"), "springs": (32, "loop"), "bow": (40, "loop"), "ripple": (32, "loop"),
 }
 HERO_PX = (840, 540)
+# recessed slots drawn by the interface: voice, match, A/B, copy, save, tuner
+CHIPS = [("voice", 474, 378, 232, 19), ("match", 966, 378, 158, 19), ("ab", 852, 580, 130, 26), ("copy", 994, 580, 130, 26), ("save", 852, 616, 130, 26), ("tuner", 994, 616, 130, 26)]
 
 
 def header():
@@ -73,7 +82,7 @@ def header():
     o += ['    {"%s", "%s", %d, %d, %d, kHero_%s},' % k for k in KNOBS]
     o += ["};", "struct Button { const char* id; float x, y; Hero hero; };", "constexpr Button kButtons[] = {"]
     o += ['    {"%s", %d, %d, kHero_%s},' % (b[0], b[2], b[3], b[4]) for b in BUTTONS]
-    o += ["};", f"constexpr int kKnobCount = {len(KNOBS)}, kButtonCount = {len(BUTTONS)};", "} // namespace layout", ""]
+    o += ["};", "enum Chip { " + ", ".join("kChip_" + c[0] for c in CHIPS) + ", kChipCount };", "constexpr Rect kChips[] = {" + ", ".join("{%d, %d, %d, %d}" % c[1:] for c in CHIPS) + "};", f"constexpr int kKnobCount = {len(KNOBS)}, kButtonCount = {len(BUTTONS)};", "} // namespace layout", ""]
     return "\n".join(o)
 
 

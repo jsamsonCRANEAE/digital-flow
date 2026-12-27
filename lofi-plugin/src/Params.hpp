@@ -14,13 +14,16 @@ enum ParamId : uint32_t {
     pGuitar0, pGuitar1, pGuitar2, pGuitar3, pGuitar4, pGuitar5, pGuitar6, pGuitar7,   // correction for the player's guitar
     pLearn,                                 // 1 while listening to the guitar
     pHeard0, pHeard1, pHeard2, pHeard3, pHeard4, pHeard5, pHeard6, pHeard7, pLearned,  // outputs: the result, then progress
+    pTouch, pDouble, pWhammy, pEcho, pEchoTime, pEchoRepeats, pEchoSync,   // saved with presets, see kPlay
+    pTunerOn, pTunerHz,                     // tuner switch, and the pitch it hears (output)
     kParamCount
 };
 constexpr uint32_t kGuitarSlots = 8;
-constexpr bool isOutput(uint32_t i) { return (i >= pMeterIn && i <= pMeterGr) || i >= pHeard0; }
+constexpr uint32_t kPlay = pTouch, kPlayCount = 7;
+constexpr bool isOutput(uint32_t i) { return (i >= pMeterIn && i <= pMeterGr) || (i >= pHeard0 && i <= pLearned) || i == pTunerHz; }
 constexpr uint32_t kPresetParams = pBypass;    // presets store everything before the bypass switch
 
-enum class Kind { Toggle, Percent, Hertz, Semis, Db, Mode, Meter, Voice, Guitar };
+enum class Kind { Toggle, Percent, Hertz, Semis, Db, Mode, Meter, Voice, Guitar, Time };
 
 struct ParamDef { const char* id; const char* name; Kind kind; float min, max, def; };
 
@@ -72,9 +75,38 @@ constexpr ParamDef kParams[kParamCount] = {
     {"heard6", "Heard 6", Kind::Meter, -40, 40, 0},
     {"heard7", "Heard 7", Kind::Meter, -40, 40, 0},
     {"learned", "Match Progress", Kind::Meter, 0, 1, 0},
+    {"touch", "Touch", Kind::Percent, 0, 100, 50},
+    {"double", "Double", Kind::Percent, 0, 100, 50},
+    {"whammy", "Whammy", Kind::Semis, -12, 5, 0},
+    {"echo", "Echo", Kind::Percent, 0, 100, 0},
+    {"echoTime", "Echo Time", Kind::Time, 0, 100, 62.5f},
+    {"echoRepeats", "Echo Repeats", Kind::Percent, 0, 100, 35},
+    {"echoSync", "Echo Sync", Kind::Toggle, 0, 1, 1},
+    {"tunerOn", "Tuner", Kind::Toggle, 0, 1, 0},
+    {"tunerHz", "Tuner Pitch", Kind::Meter, 0, 1000, 0},
 };
 
-struct Preset { const char* name; int voice; float v[kPresetParams]; };
+struct Preset { const char* name; int voice; float v[kPresetParams]; float play[kPlayCount] = {50, 50, 0, 0, 62.5f, 35, 1}; };
+
+// Echo Time: note lengths when synced to the song, milliseconds when not.
+struct EchoStep { const char* name; float beats; };
+constexpr EchoStep kEchoSteps[] = {{"1/16", 0.25f}, {"1/8 T", 1 / 3.f}, {"1/16 D", 0.375f}, {"1/8", 0.5f}, {"1/4 T", 2 / 3.f}, {"1/8 D", 0.75f}, {"1/4", 1}, {"1/4 D", 1.5f}, {"1/2", 2}};
+constexpr int kEchoStepCount = sizeof(kEchoSteps) / sizeof(kEchoSteps[0]);
+inline int echoStep(float v) { return std::max(0, std::min(kEchoStepCount - 1, int(v * 0.01f * float(kEchoStepCount - 1) + 0.5f))); }
+inline float echoMs(float v) { return 40.f * std::pow(30.f, v * 0.01f); }
+
+// When the pitch shifter, and with it its delay, is in the path. A host has to re-align everything when a
+// plugin's delay changes, so once Rockman has been used with a drop the delay stays, also while Rockman is
+// switched off, until Drop is back at 0. Switching Rockman on and off in a song then moves nothing.
+struct LagRule {
+    bool on = false, bar = false;
+    bool update(const float* v) {
+        const bool rock = v[pRockOn] > 0.5f, drop = v[pDrop] > 0.005f;
+        bar = bar || (rock && std::fabs(v[pWhammy]) > 0.005f);
+        on = (on || rock) && (drop || bar);
+        return on;
+    }
+};
 
 // The first six match the original web app; the rest use the Rockman chain. Rockman Standard is one
 // setting fitted to seven songs at once; the song presets lean from it towards one song (see the README).
@@ -95,16 +127,16 @@ constexpr Preset kPresets[] = {
     {"Little Bit More",    6, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 1, 7,  10,  54,  55,  31,   0,  18,  67, 100}},
     {"How Many Miles",     7, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 1, 7,   8,  56,  55,  23,   0,  26,  39, 100}},
     {"Are You Looking Up", 8, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 1, 4,   5,  59,  55,  18,   0,  35,  46, 100}},
-    {"Volume On 10",       0, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,  0.1f,   1, 1, 7,  35,  88,  55,  33,   0,  34,  44, 100}},
+    {"Volume On 10",       0, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,  0.2f,   1, 1, 7,  35,  88,  55,  33,   0,  34,  44, 100}},
     {"Tape Vibrato",       0, {0, 6000,  0, 1, 35, 0, 20, 1, 30, 0, 10,   0,     -2.1f,   1, 1, 3,  15,  55,  55,  20,   0,   0,  45, 100}},
-    {"Blown Preamp",       0, {1, 5200,  0, 1, 25, 0, 20, 1, 16, 0, 10,   0,     -1.7f,   1, 1, 7,  55,  88,  50,  35,   0,  35,  35, 100}},
-    {"Dream Lead",         0, {0, 6000,  0, 1, 15, 1, 12, 1, 14, 0, 10,   0,     -0.1f,   1, 2, 7,  70,  40,  50,  60,  15,  60,  45, 100}},
-    {"Bowed Pad",          0, {0, 6000,  0, 1, 12, 1, 25, 1, 14, 0, 10,   0,     -2.4f,   1, 0, 7,  65,  30,  50,  45,  80,  55,  45, 100}},
+    {"Blown Preamp",       0, {1, 5200,  0, 1, 25, 0, 20, 1, 16, 0, 10,   0,     -1.6f,   1, 1, 7,  55,  88,  50,  35,   0,  35,  35, 100}},
+    {"Dream Lead",         0, {0, 6000,  0, 1, 15, 1, 12, 1, 14, 0, 10,   0,     -1.2f,   1, 2, 7,  70,  40,  50,  60,  15,  60,  45, 100}, {55, 70, 0, 35, 62.5f, 40, 1}},
+    {"Bowed Pad",          0, {0, 6000,  0, 1, 12, 1, 25, 1, 14, 0, 10,   0,     -3.4f,   1, 0, 7,  65,  30,  50,  45,  80,  55,  45, 100}, {50, 80, 0, 25, 75, 45, 1}},
     {"Bedroom 4-Track",    0, {1, 4200,  0, 1, 45, 1, 18, 1, 32, 1, 16,  -0.20f,   -0.7f,   1, 1, 7,  60,  55,  50,  40,  10,  45,  30, 100}},
 };
 constexpr uint32_t kPresetCount = sizeof(kPresets) / sizeof(kPresets[0]);
 
-inline lofi::EngineParams toEngine(const float* v) {
+inline lofi::EngineParams toEngine(const float* v, double bpm = 120.0) {
     lofi::EngineParams e;
     const auto on = [&](uint32_t i) { return v[i] > 0.5f; };
     const auto pc = [&](uint32_t i) { return v[i] * 0.01f; };
@@ -118,6 +150,10 @@ inline lofi::EngineParams toEngine(const float* v) {
     r.tone = pc(pTone); r.overtones = pc(pOvertones); r.bowed = pc(pBowed); r.chorus = pc(pChorus); r.space = pc(pSpace); r.mix = pc(pMix);
     r.voice = int(v[pVoice] + 0.5f);
     for (uint32_t i = 0; i < kGuitarSlots; ++i) r.guitar[i] = v[pGuitar0 + i];
+    r.touch = pc(pTouch); r.twice = pc(pDouble); r.whammy = v[pWhammy]; r.echo = pc(pEcho); r.echoRepeats = pc(pEchoRepeats);
+    r.echoSec = on(pEchoSync) ? kEchoSteps[echoStep(v[pEchoTime])].beats * float(60.0 / std::max(20.0, bpm)) : 0.001f * echoMs(v[pEchoTime]);
+    LagRule lag;
+    r.lag = lag.update(v);                                   // the plugin replaces this with its own rule, which remembers
     return e;
 }
 
@@ -132,6 +168,7 @@ inline void formatValue(uint32_t i, float v, char* out, size_t n) {
         case Kind::Db:      std::snprintf(out, n, "%+.1f dB", std::fabs(v) < 0.05f ? 0.0 : double(v)); break;
         case Kind::Mode:    std::snprintf(out, n, "%s", v < 0.5f ? "CLEAN" : v < 1.5f ? "EDGE" : "DIST"); break;
         case Kind::Voice:   std::snprintf(out, n, "%s", lofi::kVoiceNames[std::max(0, std::min(lofi::kVoiceCount - 1, int(v + 0.5f)))]); break;
+        case Kind::Time:    std::snprintf(out, n, "%s / %.0f ms", kEchoSteps[echoStep(v)].name, double(echoMs(v))); break;
         case Kind::Meter:   std::snprintf(out, n, "%.2f", v); break;
     }
 }

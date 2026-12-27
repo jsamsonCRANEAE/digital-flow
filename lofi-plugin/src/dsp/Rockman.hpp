@@ -11,6 +11,7 @@
 #pragma once
 
 #include "DropShift.hpp"
+#include "Echo.hpp"
 #include "GuitarEar.hpp"
 #include "KeyGate.hpp"
 #include "NoteShape.hpp"
@@ -35,6 +36,11 @@ struct RockmanParams {
     float chorus = 0.0f;
     float space = 0.14f;
     float mix = 1.0f;
+    bool lag = false;        // the pitch shifter and its delay are in the path (set by LagRule)
+    float whammy = 0.0f;     // semitones, on top of the drop
+    float touch = 0.5f;      // 0 evens the playing out, 0.5 leaves it, 1 exaggerates soft and hard
+    float twice = 0.5f;      // second-take width: 0 mono, 0.5 as the voice has it, 1 wide
+    float echo = 0.0f, echoSec = 0.375f, echoRepeats = 0.35f;
     int voice = -1;          // index into kVoices; -1 keeps whatever `voice` was set to by hand
     float guitar[GuitarEar::kSlots] = {};   // correction for the player's guitar: level, then seven tone bands, dB
 };
@@ -51,13 +57,14 @@ public:
         sr = sampleRate;
         os = sr * 8;
         buildLed();
+        echo.prepare(sr); sTouch.prepare(sr, 40.f); sWide.prepare(sr, 40.f); sBar.prepare(sr / 32, 10.f);
         shape.prepare(sr);                                // before applyVoice(), which sets its fade
         ear.prepare(sr); spread.prepare(sr); finger.prepare(sr); restGate.prepare(sr);
         for (float& v : guitarSet) v = 1e9f;
         for (float& v : eqState) v = 99.f;                // or the filters keep the old sample rate
         applyVoice();
         drop.prepare(sr);
-        partials.synMs = voice.dropMs; partials.pickHz = voice.dropPick; partials.prepare(sr);
+        partials.synMs = voice.dropMs; partials.winMs = voice.dropLook; partials.overlap = voice.dropLap; partials.pickHz = voice.dropPick; partials.prepare(sr);
         oct.prepare(sr);
         over.prepare();
         hold.prepare(sr);
@@ -121,6 +128,7 @@ public:
     }
 
     void reset() {
+        echo.reset(); eN = -60.f;
         drop.reset(); oct.reset(); over.reset(); spread.reset(); partials.reset(); hold.reset(); pluckPoint.reset(); finger.reset(); restGate.reset(); keyGate.reset(); lfoR = 0;
         for (Biquad* b : {&inHp, &flat1, &pickup, &body, &exBand, &exHp, &exLp, &preLs, &prePk, &preHs, &postLs, &postPk,
                           &postHp, &lp1, &lp2, &bax1, &bax2, &bowHp, &bowLp, &bowNoiseBp, &chIn, &chOut, &chHp,
@@ -150,16 +158,19 @@ public:
     void snap() {
         for (Smooth* s : {&sSustain, &sDrive, &sTone, &sOver, &sBow, &sChorus, &sSpace, &sMix, &sOn,
                           &m1, &m2, &m3, &m4, &m5, &mGain, &mBias, &mOpen, &sMake, &sGuitar}) s->snap();
-        spread.snap(); shape.start();
+        spread.snap(); shape.start(); echo.snap(); sTouch.snap(); sWide.snap(); sBar.snap();
         updateEq(); updateStrings(true); tick = 0;
     }
 
-    void process(float& L, float& R) {
+    int latency() const { return partials.latency() + int(sr * 0.0020); }     // the shifter, plus what the amp and tape stages add to a pick [M]
+
+    // l, r: the input on time. L, R: the same input as late as the pitch shifter makes the guitar, and the output.
+    void process(float l0, float r0, float& L, float& R) {
         const float on = sOn.next();
-        if (--tick <= 0) { tick = 32; updateEq(); }
+        if (--tick <= 0) { tick = 32; updateEq(); const float b = sBar.next(); if (b != barNow) { barNow = b; partials.setSemitones(barNow - p.drop, p.lag); } }
 
         // ---- guitar ----
-        float x[1] = {inHp.process(0.5f * (L + R))};
+        float x[1] = {inHp.process(0.5f * (l0 + r0))};
         x[0] = finger.process(restGate.process(x[0]));
         if (voice.dropNew > 0.f) x[0] = partials.process(x[0]); else drop.process(x);
         if (ear.active) ear.push(x[0]);
@@ -185,6 +196,10 @@ public:
         e2 += (level > e2 ? e2Att : e2Rel) * (level - e2);
         const float env = std::max(e1, e2 - 2.f);
         eT += (level > eT ? tAtt : tRel) * (level - eT);
+        eN += (level > eN ? tAtt : tNote) * (level - eN);
+        // Touch: half in front of the preamp, so hard notes also bite more, and half behind it.
+        const float tk = sTouch.next(), tdb = eN - kTouchRef;
+        const float touch = tk == 0.f ? 1.f : dbToGain(0.5f * (tk > 0.f ? 0.7f * tk * clampf(tdb, -30.f, 12.f) : 0.45f * tk * clampf(tdb, -24.f, 12.f) * clampf((eN + 72.f) / 14.f, 0.f, 1.f)));
         const float thr = -20.f - 28.f * sus, knee = 10.f, over66 = clampf((sus - 0.66f) / 0.34f, 0.f, 1.f);
         // Gentle over the range the records sit in; the last third of the knob squeezes hard.
         const float slope = voice.squash * (0.3f + 1.4f * sus) + 0.6f * over66 * over66;
@@ -193,7 +208,7 @@ public:
         const float floorDb = env < -64.f ? (env + 64.f) * 1.2f : 0.f;       // keeps idle hiss down
         gainReductionDb = gr;
         const float cg = dbToGain(-gr + (-9.f - thr) * 0.97f * slope + std::max(floorDb, -40.f));
-        float c = g * cg;
+        float c = g * cg * touch;
 
         // ---- played harmonics: 2nd..4th partials regenerated from the fundamental band ----
         {
@@ -207,6 +222,7 @@ public:
         // ---- LED clipper -> cab voicing -> 4-track preamp, all 8x oversampled ----
         float d = preHs.process(prePk.process(preLs.process(c)));
         const float ch = sChorus.next(), sp = sSpace.next();
+        d += echo.process(d);
         d = frontEffects(d, g, ch * voice.front, sp * voice.front * stopped);
         const float drv = sDrive.next();
         const float gLed = mGain.next() * std::exp2(drv * 5.2f - 1.0f + voice.push);
@@ -232,7 +248,7 @@ public:
         float amp = eqHigh.process(eqMid.process(eqLowMid.process(eqLow.process(hold.process(pluckFilter(clean, g, ov) + chime, voice.hold)))));
         for (auto& b : match) amp = b.process(amp);
         // The clipper evens out soft and hard notes; this puts the difference back.
-        amp *= dbToGain(voice.touch * clampf(eT + 18.f, -30.f, 10.f));
+        amp *= touch * dbToGain(voice.touch * clampf(eT + 18.f, -30.f, 10.f));
         amp = limit(amp * comp * 0.72f * sMake.next());
 
         // ---- bowed-pad layer ----
@@ -260,7 +276,7 @@ public:
 
         const float snap = shape.on() ? shape.gain(level) : 1.f;         // lifts the sides too, or attacks would narrow the image
         l *= snap; r *= snap;
-        const float md = 0.5f * (l + r), sd = 0.5f * (l - r) * voice.width + side * snap;
+        const float md = 0.5f * (l + r), sd = 0.5f * (l - r) * sWide.next() + side * snap;
         l = tiltL.process(md + sd); r = tiltR.process(md - sd);
         const float wm = sMix.next() * on;
         L += wm * (l - L);
@@ -301,6 +317,10 @@ private:
     PitchShifter<1> drop, oct;
     DropShifter partials;
     NoteShape shape;
+    Echo echo;
+    Smooth sTouch, sWide, sBar;
+    static constexpr float kTouchRef = -24.f;         // how loud an ordinary note is at the compressor
+    float eN = -60.f, tNote = 0, barNow = 0;
     FingerStage finger;
     RestGate restGate;
     Oversampler8 over;
@@ -340,7 +360,6 @@ private:
     static double wrap(double v) { return v >= 1.0 ? v - 1.0 : v; }
     static float sin1(double ph) { return std::sin(float(2.0 * kPi * ph)); }
     static float limit(float x) { const float q = x * x * 1.6f; return x / std::sqrt(std::sqrt(1.f + q * q)); }   // only touches peaks
-    static float softClip(float x) { return x / std::sqrt(1.f + x * x * 0.6f); }
 
     // Anti-parallel LEDs shunting a resistor: solves y + k*sinh(y/s) = x, tabulated
     // over u = x/(1+x) so the knee and the slow log tail are both well sampled.
@@ -378,9 +397,8 @@ private:
         e1Rel = coef(voice.relMs); e2Att = coef(35 + voice.attMs); e2Rel = coef(520); e1Att = coef(voice.attMs);
         postHp.highpass(os, voice.hpHz, 0.7);
         for (int i = 0; i < kEq; ++i) match[i].peak(sr, kEqHz[i], 1.4, voice.eq[i]);
-        tAtt = coef(4); tRel = coef(voice.touchMs);
+        tAtt = coef(4); tRel = coef(voice.touchMs); tNote = coef(650);
         keyGate.depthDb = voice.revKey;
-        spread.set(voice.spread, voice.spreadHz, voice.spreadMs);
         shape.set(voice.snap, voice.snapMs);
         finger.amount = voice.finger; finger.spareDb = voice.fingerSpare; restGate.depthDb = voice.rest;
     }
@@ -390,7 +408,12 @@ private:
         sOn.set(p.on ? 1.f : 0.f);
         sSustain.set(p.sustain); sDrive.set(p.drive); sTone.set(p.tone); sOver.set(p.overtones);
         sBow.set(p.bowed); sChorus.set(p.chorus); sSpace.set(p.space); sMix.set(p.mix);
-        drop.setSemitones(-p.drop); partials.setSemitones(-p.drop);
+        drop.setSemitones(-p.drop);
+        sBar.set(p.whammy); partials.setSemitones(barNow - p.drop, p.lag);
+        sTouch.set(2.f * p.touch - 1.f); echo.set(p.echo, p.echoSec, p.echoRepeats);
+        const float w = 2.f * clampf(p.twice, 0.f, 1.f);
+        spread.set(w <= 1.f ? voice.spread * w : lerp(voice.spread, 0.9f, w - 1.f), voice.spreadHz, voice.spreadMs);
+        sWide.set(voice.width * (w <= 1.f ? w : 0.5f + 0.5f * w));
         oct.setSemitones(12.f);
         // Mode voicings. Clean is near flat [S]; edge cuts bass and lifts treble before the
         // clipper [S]; distortion adds a large boost around 1 kHz [S]. Exact dB values are [E].
@@ -403,7 +426,7 @@ private:
         m1.set(v[0]); m2.set(v[1]); m3.set(v[2]); m4.set(v[3]); m5.set(v[4]); mGain.set(v[5]); mBias.set(v[6]); mOpen.set(v[7]);
         // Loudness match: measured LUFS of a guitar loop at drive 0, .25, .5, .75, 1 per mode,
         // so changing mode or drive changes the tone and not the volume.
-        static const float LU[3][5] = {{-51.1f, -38.5f, -26.8f, -18.3f, -14.2f}, {-44.1f, -31.8f, -21.5f, -16.3f, -13.6f}, {-29.3f, -20.4f, -14.7f, -12.2f, -12.3f}};
+        static const float LU[3][5] = {{-52.2f, -39.7f, -27.9f, -19.2f, -15.0f}, {-45.4f, -33.0f, -22.6f, -17.2f, -14.6f}, {-30.7f, -21.4f, -15.6f, -13.1f, -13.1f}};
         const float dp = clampf(p.drive, 0.f, 1.f) * 4.f;
         const int di = std::min(3, int(dp));
         const float* lu = LU[std::max(0, std::min(2, p.mode))];

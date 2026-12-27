@@ -10,7 +10,8 @@ public:
     LofiPlugin() : Plugin(kParamCount, kPresetCount, 0) {
         for (uint32_t i = 0; i < kParamCount; ++i) values[i] = kParams[i].def;
         engine.prepare(getSampleRate());
-        engine.setParams(toEngine(values));
+        report();
+        apply();
         engine.snap();
     }
 
@@ -20,7 +21,7 @@ protected:
     const char* getMaker() const override { return DISTRHO_PLUGIN_BRAND; }
     const char* getHomePage() const override { return DISTRHO_PLUGIN_URI; }
     const char* getLicense() const override { return "ISC"; }
-    uint32_t getVersion() const override { return d_version(1, 1, 0); }
+    uint32_t getVersion() const override { return d_version(1, 2, 0); }
 
     void initParameter(uint32_t i, Parameter& p) override {
         const ParamDef& d = kParams[i];
@@ -50,6 +51,8 @@ protected:
                 p.enumValues.values = new ParameterEnumerationValue[3]{{0.f, "Clean"}, {1.f, "Edge"}, {2.f, "Distortion"}};
                 break;
         }
+        if (d.kind == Kind::Time) p.unit = "%";
+        if (i == pTunerOn) p.hints = kParameterIsBoolean | kParameterIsInteger | kParameterIsHidden;
         if (i == pLearn) p.hints = kParameterIsBoolean | kParameterIsInteger | kParameterIsHidden;
         if (i == pBypass) p.initDesignation(kParameterDesignationBypass);
     }
@@ -61,21 +64,28 @@ protected:
         v = lofi::clampf(v, kParams[i].min, kParams[i].max);
         if (i == pLearn && (v > 0.5f) != (values[i] > 0.5f)) learnEdge = v > 0.5f ? 1 : -1;
         values[i] = v;
+        report();
         dirty = true;
     }
     void loadProgram(uint32_t n) override {
         if (n >= kPresetCount) return;
         for (uint32_t i = 0; i < kPresetParams; ++i) values[i] = kPresets[n].v[i];
         values[pVoice] = float(kPresets[n].voice);
+        for (uint32_t i = 0; i < kPlayCount; ++i) values[kPlay + i] = kPresets[n].play[i];
+        report();
         dirty = true;
     }
 
-    void activate() override { engine.reset(); engine.setParams(toEngine(values)); engine.snap(); }
-    void sampleRateChanged(double sr) override { engine.prepare(sr); engine.setParams(toEngine(values)); engine.snap(); }
+    void activate() override { apply(); engine.reset(); engine.snap(); }
+    void sampleRateChanged(double sr) override { engine.prepare(sr); apply(); engine.snap(); report(); }
 
     void run(const float** in, float** out, uint32_t frames) override {
         const ScopedDenormalDisable sdd;
-        if (dirty) { dirty = false; engine.setParams(toEngine(values)); }
+        const TimePosition& pos = getTimePosition();
+        const double tempo = pos.bbt.valid && pos.bbt.beatsPerMinute > 1.0 ? pos.bbt.beatsPerMinute : 120.0;
+        if (std::fabs(tempo - bpm) > 0.01) { bpm = tempo; dirty = true; }
+        if (dirty) { dirty = false; apply(); }
+        engine.tuning = values[pTunerOn] > 0.5f;
         const int edge = learnEdge.exchange(0);
         auto& ear = engine.guitarEar();
         if (edge > 0) { ear.start(); values[pLearned] = 0.f; } else if (edge < 0) ear.cancel();
@@ -87,10 +97,17 @@ protected:
         values[pMeterGr] = engine.grDb;
         if (ear.progress >= 1.f && !ear.active) for (uint32_t i = 0; i < kGuitarSlots; ++i) values[pHeard0 + i] = ear.result[i];
         values[pLearned] = ear.progress;
+        values[pTunerHz] = engine.tuning ? engine.tuner.hz : 0.f;
     }
 
 private:
+    // The delay is worked out where parameters arrive, so a host that asks right after loading a song gets the truth.
+    void report() { lag.update(values); setLatency(lag.on ? uint32_t(engine.shiftLatency()) : 0); }
+    void apply() { auto e = toEngine(values, bpm); e.rock.lag = lag.on; engine.setParams(e); }
+
     lofi::LofiEngine engine;
+    LagRule lag;
+    double bpm = 120.0;
     float values[kParamCount] = {};
     bool dirty = true;
     std::atomic<int> learnEdge{0};

@@ -39,6 +39,8 @@ struct Noise {
     float bi() { return uni() * 2.f - 1.f; }                          // -1..1
 };
 
+inline float softClip(float x) { return x / std::sqrt(1.f + x * x * 0.6f); }
+
 // ---------------------------------------------------------------- filters
 
 struct Biquad {

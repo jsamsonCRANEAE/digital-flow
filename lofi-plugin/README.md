@@ -2,7 +2,7 @@
 
 A lofi effect with a second, separate effect called **Rockman**: direct-recorded baritone guitar in the style of mk.gee. It comes as VST3, CLAP and VST2, 64-bit Windows.
 
-**Download the 1.1 beta:** [`dist/LofiFilter-Windows-VST3.zip`](dist/LofiFilter-Windows-VST3.zip). [`BETA.txt`](BETA.txt) says what to test and report. It passes Steinberg's validator and runs in Wine, but hasn't been tried in a real Windows DAW yet.
+**Download the 1.2 beta:** [`dist/LofiFilter-Windows-VST3.zip`](dist/LofiFilter-Windows-VST3.zip). [`BETA.txt`](BETA.txt) says what to test and report. It passes Steinberg's validator and runs in Wine, but hasn't been tried in a real Windows DAW yet.
 
 ![The plugin window](docs/screenshot.png)
 
@@ -11,6 +11,8 @@ A lofi effect with a second, separate effect called **Rockman**: direct-recorded
 1. Close your DAW and unzip the download.
 2. Copy the folder `LofiFilter.vst3` to `C:\Program Files\Common Files\VST3\`.
 3. Open the DAW, rescan plugins, and add **Lofi Filter** as an effect.
+
+**Ableton Live** (10.1 or newer): Settings > Plug-Ins, turn on **Use VST3 Plug-In System Folders**, then **Rescan**. The plugin is in the browser under Plug-Ins > VST3.
 
 VST3 is right for almost every DAW. `build-windows.sh` also makes CLAP and VST2 versions in a second zip, which isn't stored here because of its size. Pro Tools only loads AAX plugins, so it can't use this one.
 
@@ -35,7 +37,7 @@ The files are not code-signed. If Windows blocks them, open the zip's Properties
 
 **Tuning.** Fan and forum sources put mk.gee's guitar in A standard. Drop 7 gives you that from a normally tuned guitar, and the song presets use it, with two exceptions. ROCKMAN Riff uses 5, because its stabs came out closer to the record that way. Are You Looking Up uses 4, because he is reported to use a capo there. If you play a real baritone, set Drop to 0.
 
-**Delay.** Drop adds a constant 11 ms while it's on, and nothing at 0. The plugin doesn't report it to the DAW.
+**Delay.** With Drop on, Rockman is 8.7 ms late in total (the 1.1 beta was about 12.7). The plugin reports this to the DAW, so recorded tracks stay in time. For live playing, use a small buffer. The reported delay only changes when Drop goes to or from 0 or Rockman is first used, so switching Rockman on and off during a song moves nothing.
 
 **Playing.** Use your fingers, near the neck, with big differences between soft and hard notes. Heavy flatwound strings help.
 
@@ -52,6 +54,25 @@ The files are not code-signed. If Windows blocks them, open the zip's Properties
 | Chorus | Stereo bucket-brigade chorus |
 | Space | Gated multi-tap reverb |
 | Mix | Blend with the dry signal |
+
+### Play and Echo controls
+
+| Knob | What it does |
+| --- | --- |
+| Touch | How much soft and hard picking differ. Middle leaves the sound as fitted, left evens it out, right exaggerates it |
+| Double | Width of the second take. Left is mono, middle is what the voice measured, right is wide |
+| Whammy | Bends the whole guitar from -12 to +5 semitones. It springs back when you let go. Map it to a pedal or automate it |
+| Echo | A dark, slightly unsteady echo that runs into the preamp, so repeats get dirty |
+| Time | Note lengths when the button beside it is lit (follows the song's tempo), milliseconds when it isn't |
+| Repeats | How long the echo goes on |
+
+These work while Rockman is on.
+
+### Tools
+
+- **A / B** switches between two versions of your sound. **Copy** makes them the same.
+- **Save Preset** suggests a name. Type your own, then press Enter or click again. Your presets are in the second column of the preset list. Right-click one twice to delete it. They're text files in `%APPDATA%\Lofi Filter\Presets`, so you can back them up or share them.
+- **Tuner** shows the note and how far off it is. It hears the guitar before Drop.
 
 Clean, Edge and Dist are the three clipping modes. **Voice** sets stereo width and tone balance: **Standard**, or one leaning towards a song. Everything else that was fitted is shared by all voices. The presets named after songs pick the matching voice. **Volume On 10** is the fully distorted version, and **Tape Vibrato** adds tape wobble and a small drop.
 
@@ -71,13 +92,23 @@ The test: separate the guitar from 30-second previews of five mk.gee songs that 
 | --- | --- | --- | --- |
 | Ordinary chain (compressor, drive, EQ, chorus, room), tuned | 1.53 | 2.46 | 1.39 |
 | Rockman 1.0 | 1.47 | 2.05 | 1.27 |
-| **Rockman 1.1 beta** | **1.38** | **1.91** | **1.05** |
+| Rockman 1.1 beta | 1.38 | 1.91 | 1.05 |
+| **Rockman 1.2 beta** | **1.38** | **1.89** | **1.04** |
 | Another of his songs | 1.21 | 1.40 | 0.85 |
 | The other half of the same song | 0.77 | 0.89 | 0.64 |
 
 The settings were tuned on the main score, using seven other songs. The other two scores were never tuned to. The improvement holds on all five songs for both of those, and on three of five for the main score. Five songs is a small sample, this was the second candidate tried on them, and the notes contain transcription mistakes, so even a perfect effect wouldn't score 0.
 
 The presets named after songs are only slightly better than the old ones on passages they weren't tuned on (0.80 against 0.82), so treat them as flavours.
+
+**What changed in 1.2**
+
+- The delay is shorter and reported to the DAW.
+- Two low notes a whole step apart no longer sound rough through Drop. Stray energy there fell from -6 to -24 dB.
+- New: Touch, Double, Whammy, Echo, A/B, tuner and saved presets.
+- It uses about 40% more CPU than 1.1, mostly for the cleaner Drop.
+
+The score is unchanged within its margin of error. These changes are about playing it, not about the match.
 
 **What changed in 1.1**
 
@@ -90,9 +121,8 @@ The presets named after songs are only slightly better than the old ones on pass
 
 **What still doesn't match**
 
-- Hard and soft notes come out more even than on the records.
+- Hard and soft notes come out more even than on the records. The chain keeps about 70% of your picking range. Turning Touch up gives it back, but scored worse on the test, so it isn't the default.
 - On ROCKMAN's stabs, notes fall about 2 to 4 dB after the attack. The record falls 3 to 6 dB.
-- Two low notes a whole step apart sound rough through Drop.
 - His songs differ from each other in tone and width, and one setting can't follow that.
 
 **Other guitars.** The presets were made with one clean electric guitar. On a duller guitar 15 dB quieter, matching improved the score from 1.42 to 0.77. An acoustic improved a little (0.93 to 0.85) and a nylon-string didn't (0.90 to 0.93).

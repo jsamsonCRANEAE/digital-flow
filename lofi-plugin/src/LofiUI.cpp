@@ -3,8 +3,10 @@
 #include "DistrhoUI.hpp"
 #include "Assets.hpp"
 #include "Params.hpp"
+#include "UserPresets.hpp"
 #include "nanovg.h"
 
+#include <array>
 #include <chrono>
 
 START_NAMESPACE_DISTRHO
@@ -39,9 +41,11 @@ struct Spring {
 };
 
 constexpr uint32_t kKnobParam[] = {pDrop, pSustain, pDrive, pTone, pOvertones, pBowed, pChorus, pSpace, pMix,
-                                   pLowpass, pWarmth, pRoom, pWow, pVinyl, pTape, pOutput};
-constexpr int kKnobSwitch[] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, pLowpassOn, pWarmthOn, pRoomOn, pWowOn, pVinylOn, -1, -1};
-enum Btn { bLowpass, bWarmth, bRoom, bWow, bVinyl, bPhone, bMode0, bMode1, bMode2, bPower, bPrev, bNext, bBig, kBtnTotal };
+                                   pLowpass, pWarmth, pRoom, pWow, pVinyl, pTape, pOutput,
+                                   pTouch, pDouble, pWhammy, pEcho, pEchoTime, pEchoRepeats};
+constexpr int kKnobSwitch[] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, pLowpassOn, pWarmthOn, pRoomOn, pWowOn, pVinylOn, -1, -1, -1, -1, -1, -1, -1, -1};
+constexpr bool isRockKnob(int k) { return k < 9 || k >= 16; }          // the rest belong to the lofi row
+enum Btn { bLowpass, bWarmth, bRoom, bWow, bVinyl, bPhone, bMode0, bMode1, bMode2, bPower, bPrev, bNext, bSync, bBig, kBtnTotal };
 static_assert(sizeof(kKnobParam) / sizeof(kKnobParam[0]) == layout::kKnobCount, "knob table out of step with art/layout.py");
 static_assert(bBig == layout::kButtonCount, "button table out of step with art/layout.py");
 
@@ -60,7 +64,7 @@ float snapValue(uint32_t p, float v, bool fine) {
     if (fine) return v;
     switch (kParams[p].kind) {
         case Kind::Percent: return std::round(v);
-        case Kind::Semis:   return p == pDrop ? std::round(v) : std::round(v * 20.f) / 20.f;
+        case Kind::Semis:   return p == pDrop ? std::round(v) : p == pWhammy ? v : std::round(v * 20.f) / 20.f;
         case Kind::Db:      return std::round(v * 2.f) / 2.f;
         default:            return v;
     }
@@ -91,7 +95,9 @@ public:
             knob[i].s.x = 0;                                       // sweep up from zero when the window opens
             knob[i].delay = 0.15f + 0.02f * float(i % 9);
         }
+        mine = user::load();
         findPreset();
+        for (auto& s : slotAB) s = sound();
         scene = sceneWanted = idleScene();
         last = nowSec();
 
@@ -134,16 +140,22 @@ protected:
 
         if (menuOpen) {
             const int row = menuRow(x, y);
-            menuOpen = false;
+            if (row >= int(kPresetCount) && ev.button == 3) {        // right-click twice deletes one of your own
+                if (dying == row) { user::remove(mine[size_t(row) - kPresetCount]); mine = user::load(); dying = -1; hoverRow = -1; findPreset(); }
+                else dying = row;
+                return true;
+            }
+            menuOpen = false; dying = -1;
             if (row >= 0) applyPreset(row, true);
             return true;
         }
         if (inGrip(x, y)) { sizing = true; return true; }
+        const int chip = chipAt(x, y);
+        if (naming && chip != layout::kChip_save) { naming = false; if (chip < 0) return true; }
 
         const int b = buttonAt(x, y);
         if (b >= 0) { pressButton(b); return true; }
-        if (inside(kVoiceChip, x, y)) { stepVoice(ev.button == 3 || x < kVoiceChip.x + kVoiceChip.w * 0.5f ? -1 : 1); return true; }
-        if (inside(kMatchChip, x, y)) { pressMatch(ev.button == 3 || (ev.mod & kModifierControl)); return true; }
+        if (chip >= 0) { pressChip(chip, x, ev.button == 3 || (ev.mod & kModifierControl)); return true; }
 
         const int k = knobAt(x, y);
         if (k >= 0) {
@@ -166,7 +178,7 @@ protected:
             touch(k, 0.35f);
             return true;
         }
-        if (inside(layout::kDisplay, x, y)) { menuOpen = true; hoverRow = -1; return true; }
+        if (inside(layout::kDisplay, x, y)) { menuOpen = true; hoverRow = dying = -1; scrollRow = 0; mine = user::load(); findPreset(); return true; }
         if (inside(layout::kHero, x, y)) { kick(1.f); return true; }   // tap the picture: pluck it
         return false;
     }
@@ -193,7 +205,7 @@ protected:
         const int hk = menuOpen ? -1 : knobAt(x, y), hb = menuOpen ? -1 : buttonAt(x, y);
         if (hk != hoverKnob || hb != hoverBtn) { hoverKnob = hk; hoverBtn = hb; dirty = true; }
         if (menuOpen) { const int r = menuRow(x, y); if (r != hoverRow) { hoverRow = r; dirty = true; } }
-        const int hc = menuOpen ? -1 : inside(kVoiceChip, x, y) ? 0 : inside(kMatchChip, x, y) ? 1 : -1;
+        const int hc = menuOpen ? -1 : chipAt(x, y);
         if (hc != hoverChip) { hoverChip = hc; dirty = true; }
         const MouseCursor c = inGrip(x, y) ? kMouseCursorUpLeftDownRight : hk >= 0 ? kMouseCursorUpDown
                             : (hb >= 0 || hc >= 0 || hoverRow >= 0 || inside(layout::kDisplay, x, y)) ? kMouseCursorHand : kMouseCursorArrow;
@@ -204,7 +216,12 @@ protected:
     bool onScroll(const ScrollEvent& ev) override {
         const float x = float(ev.pos.getX()) / scale(), y = float(ev.pos.getY()) / scale();
         const float dy = float(ev.delta.getY());
-        if (dy == 0.f || menuOpen) return false;
+        if (dy == 0.f) return false;
+        if (menuOpen) {
+            scrollRow = std::max(0, std::min(int(mine.size()) - int(kPresetCount) + 1, scrollRow - (dy > 0 ? 1 : -1)));
+            dirty = true;
+            return true;
+        }
         const int k = knobAt(x, y);
         if (k < 0) {
             if (!inside(layout::kDisplay, x, y)) return false;
@@ -236,6 +253,7 @@ protected:
         for (int i = 0; i < layout::kKnobCount; ++i) drawKnob(i);
         for (int i = 0; i < kBtnTotal; ++i) drawButton(i);
         drawChips();
+        drawTools();
         if (menuFade > 0.01f) drawMenu();
         drawGrip();
     }
@@ -263,12 +281,20 @@ private:
     double drawStart = 0, drawEnd = 0, drawCost = 0;
     double last = 0, lastTouch = -100, lastPress = 0, clock = 0;
     int dragging = -1, lastKnob = -1, hoverKnob = -1, hoverBtn = -1, hoverRow = -1, hoverChip = -1;
-    float chipHover[2] = {}, matchLamp = 0, voicePulse = 0, learnBar = 0;
+    float chipHover[layout::kChipCount] = {}, matchLamp = 0, voicePulse = 0, learnBar = 0;
     double learnStart = 0;
     float dragNorm = 0, dragX = 0, dragY = 0, pendingScale = 0;
     bool sizing = false, menuOpen = false, dirty = true;
     int preset = -1;
     bool presetEdited = false;
+    std::vector<user::Preset> mine;                                // the player's own presets
+    std::array<float, kPresetParams + 1 + kPlayCount> slotAB[2] = {};
+    int ab = 0, dying = -1, scrollRow = 0;
+    bool naming = false, untouched = true, usedB = false;
+    std::string newName;
+    Spring cents;
+    float tunerFade = 0, tunerHeard = 0;
+    int tunerNote = 0;
     MouseCursor cursor = kMouseCursorArrow;
 
     float scale() const { return float(getWidth()) / float(layout::W); }
@@ -328,7 +354,7 @@ private:
     void kick(float a) { vib = std::min(1.2f, vib + a); scrub += a * 1.5f; zoomSpring.v += a * 0.5f; lastTouch = clock; dirty = true; }
     void touch(int k, float a) {
         char v[32];
-        formatValue(kKnobParam[k], values[kKnobParam[k]], v, sizeof v);
+        valueText(kKnobParam[k], v, sizeof v);
         say(layout::kKnobs[k].label, v);
         knob[k].touch = 1.f;
         show(layout::kKnobs[k].hero);
@@ -338,7 +364,11 @@ private:
     bool release() {
         bool used = false;
         if (sizing) { sizing = false; used = true; }
-        if (dragging >= 0) { editParameter(kKnobParam[dragging], false); dragging = -1; used = true; }
+        if (dragging >= 0) {
+            const uint32_t p = kKnobParam[dragging];
+            if (p == pWhammy) { setValue(p, 0.f); touch(dragging, 0.8f); }        // let go of the bar and it springs back
+            editParameter(p, false); dragging = -1; used = true;
+        }
         for (auto& b : btn) { used |= b.down; b.down = false; }
         return used;
     }
@@ -365,6 +395,7 @@ private:
                 title = "ROCKMAN MODE"; state = n[b - bMode0];
                 break;
             }
+            case bSync:    flip(pEchoSync, "ECHO SYNC"); break;
             case bPrev: stepPreset(-1); return;
             case bNext: stepPreset(1); return;
         }
@@ -373,8 +404,174 @@ private:
         kick(b == bBig ? 1.f : 0.6f);
     }
 
+    // ------------------------------------------------------------ keyboard: only while naming a preset
+    bool onCharacterInput(const CharacterInputEvent& ev) override {
+        if (!naming) return false;
+        if (ev.character >= 32 && ev.character < 127) {
+            if (untouched) newName.clear();                          // typing replaces the suggestion
+            untouched = false;
+            if (newName.size() < 28) newName += char(ev.character);
+        }
+        dirty = true;
+        return true;
+    }
+    bool onKeyboard(const KeyboardEvent& ev) override {
+        if (!naming) return false;
+        if (!ev.press) return true;
+        if (ev.key == kKeyBackspace) { untouched = false; if (!newName.empty()) newName.pop_back(); }
+        else if (ev.key == kKeyEnter || ev.key == 13) finishNaming();
+        else if (ev.key == kKeyEscape) { naming = false; caption = 0.4f; }
+        dirty = true;
+        return true;
+    }
+
+    // ------------------------------------------------------------ tools: compare, save, tune
+    void pressChip(int c, float x, bool alt) {
+        switch (c) {
+            case layout::kChip_voice: stepVoice(alt || x < kVoiceChip.x + kVoiceChip.w * 0.5f ? -1 : 1); break;
+            case layout::kChip_match: pressMatch(alt); break;
+            case layout::kChip_ab:
+                slotAB[ab] = sound();
+                if (!usedB) slotAB[1] = slotAB[0];                       // B starts as a copy of A
+                usedB = true;
+                ab ^= 1;
+                applySound(slotAB[ab]);
+                findPreset();
+                say("COMPARE", ab ? "B" : "A");
+                show(idleScene()); kick(0.6f);
+                break;
+            case layout::kChip_copy:
+                slotAB[ab ^ 1] = sound();
+                usedB = true;
+                say("COPIED", ab ? "B to A" : "A to B");
+                show(idleScene()); kick(0.4f);
+                break;
+            case layout::kChip_save:
+                if (naming) finishNaming(); else startNaming();
+                break;
+            case layout::kChip_tuner:
+                editParameter(pTunerOn, true); setValue(pTunerOn, on(pTunerOn) ? 0.f : 1.f); editParameter(pTunerOn, false);
+                tunerHeard = 0;
+                show(layout::kHero_strings);
+                break;
+        }
+    }
+    void startNaming() {
+        const std::string base = preset >= int(kPresetCount) && presetEdited ? "" : preset >= 0 ? presetName(preset) : "My Sound";
+        if (base.empty()) newName = presetName(preset);              // editing one of your own: suggest overwriting it
+        else for (int n = 2; n < 1000; ++n) {
+            newName = base + " " + std::to_string(n);
+            bool taken = false;
+            for (const auto& p : mine) taken |= p.name == newName;
+            if (!taken) break;
+        }
+        naming = untouched = true;
+        getWindow().focus();
+        show(idleScene());
+        dirty = true;
+    }
+    void finishNaming() {
+        naming = false;
+        while (!newName.empty() && newName.back() == ' ') newName.pop_back();
+        if (newName.empty()) { say("SAVE PRESET", "Needs a name"); return; }
+        if (!user::save(newName, values)) { say("SAVE PRESET", "Could not write the file"); return; }
+        mine = user::load();
+        for (size_t i = 0; i < mine.size(); ++i) if (mine[i].name == newName) { preset = int(kPresetCount + i); presetEdited = false; }
+        say("SAVED", newName.c_str());
+        flash = 0.7f; kick(0.8f);
+    }
+    void valueText(uint32_t p, char* v, size_t n) const {
+        if (p == pEchoTime) {
+            if (on(pEchoSync)) std::snprintf(v, n, "%s", kEchoSteps[echoStep(values[p])].name);
+            else std::snprintf(v, n, "%.0f ms", double(echoMs(values[p])));
+        } else if (p == pTouch || p == pDouble) {
+            const float d = values[p] - 50.f;
+            if (std::fabs(d) < 0.5f) std::snprintf(v, n, "%s", p == pTouch ? "AS PLAYED" : "AS VOICED");
+            else if (p == pDouble && values[p] < 0.5f) std::snprintf(v, n, "MONO");
+            else std::snprintf(v, n, "%+.0f", double(d * 2.f));
+        } else formatValue(p, values[p], v, n);
+    }
+    void drawTools() {
+        static const char* names[] = {"", "", "", "", "SAVE PRESET", "TUNER"};
+        save();
+        fontFace("bold"); fontSize(11.5f); textAlign(ALIGN_CENTER | ALIGN_MIDDLE);
+        for (int c = layout::kChip_ab; c < layout::kChipCount; ++c) {
+            const layout::Rect& r = layout::kChips[c];
+            const bool lit = (c == layout::kChip_tuner && on(pTunerOn)) || (c == layout::kChip_save && naming);
+            const float cx = r.x + r.w * 0.5f, cy = r.y + r.h * 0.5f + 0.5f, h = chipHover[c];
+            drawChip(r, h, lit ? 1.f : 0.f);
+            const int a = int(255 * (0.62f + 0.38f * std::max(h, lit ? 1.f : 0.f)));
+            if (c == layout::kChip_ab) {
+                for (int k = 0; k < 2; ++k) {
+                    const float x = cx + (k ? 31.f : -31.f);
+                    if (k == ab) { beginPath(); roundedRect(x - 29, r.y + 3, 58, r.h - 6, 8); fillColor(rgba(255, 112, 44, 170)); fill(); }
+                    fillColor(k == ab ? Color(255, 236, 218) : rgba(255, 196, 150, a * 2 / 3));
+                    text(x, cy, k ? "B" : "A", nullptr);
+                }
+                continue;
+            }
+            fillColor(rgba(255, 214, 180, a));
+            text(cx, cy, c == layout::kChip_copy ? (ab ? "COPY  B > A" : "COPY  A > B") : c == layout::kChip_save && naming ? "CLICK TO SAVE" : names[c], nullptr);
+        }
+        restore();
+    }
+    void drawNaming(const layout::Rect& r) {
+        beginPath(); rect(r.x, r.y, r.w, r.h); fillColor(rgba(8, 6, 10, 170)); fill();
+        textAlign(ALIGN_CENTER | ALIGN_MIDDLE); fontFace("bold");
+        fontSize(12.5f); textLetterSpacing(2.2f); fillColor(Color(255, 158, 104));
+        text(r.x + r.w * 0.5f, r.y + r.h * 0.5f - 46, "NAME THIS SOUND", nullptr);
+        textLetterSpacing(0.f); fontSize(32.f); fillColor(Color(246, 236, 222));
+        const std::string s = newName + (std::fmod(clock, 1.0) < 0.55 ? "|" : " ");
+        if (untouched) {                                             // shown selected, like in any text field
+            Rectangle<float> b;
+            const float w = textBounds(0, 0, newName.c_str(), nullptr, b);
+            beginPath(); roundedRect(r.x + (r.w - w) * 0.5f - 8, r.y + r.h * 0.5f - 22, w + 14, 42, 5); fillColor(rgba(255, 112, 44, 110)); fill();
+            fillColor(Color(246, 236, 222));
+        }
+        text(r.x + r.w * 0.5f, r.y + r.h * 0.5f, s.c_str(), nullptr);
+        fontFace("ui"); fontSize(13.f); fillColor(rgba(236, 226, 214, 170));
+        text(r.x + r.w * 0.5f, r.y + r.h * 0.5f + 44, "Type a name, then press Enter or Click to Save. Esc cancels.", nullptr);
+    }
+    void drawTuner(const layout::Rect& r) {
+        static const char* n12[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+        const float a = smoothstep(tunerFade), cx = r.x + r.w * 0.5f, y = r.y + r.h - 62;
+        beginPath(); rect(r.x, r.y, r.w, r.h); fillColor(rgba(8, 6, 10, int(165 * a))); fill();
+        const bool heard = tunerHeard > 0.f, good = heard && std::fabs(cents.x) < 3.f;
+        const Color c = good ? Color(150, 255, 170) : Color(255, 150, 84);
+        textAlign(ALIGN_CENTER | ALIGN_MIDDLE); fontFace("bold"); fontSize(96.f);
+        char s[24];
+        if (heard) std::snprintf(s, sizeof s, "%s", n12[((tunerNote % 12) + 12) % 12]); else std::snprintf(s, sizeof s, "-");
+        Color k(c); k.alpha = a * (heard ? 1.f : 0.35f);
+        fillColor(k); text(cx, r.y + r.h * 0.5f - 34, s, nullptr);
+        for (int i = -5; i <= 5; ++i) {                              // scale: 10 cents a tick
+            const float x = cx + float(i) * 38.f, h = i == 0 ? 17.f : 9.f;
+            beginPath(); moveTo(x, y - h); lineTo(x, y + h); strokeColor(rgba(255, 224, 196, int((i == 0 ? 200 : 90) * a))); strokeWidth(i == 0 ? 2.4f : 1.4f); lineCap(ROUND); stroke();
+        }
+        if (heard) {
+            const float x = cx + clampf(cents.x, -50.f, 50.f) * 3.8f;
+            glow(x, y, 2, 34, c, 0.55f * a);
+            beginPath(); moveTo(x, y - 26); lineTo(x, y + 26); k = c; k.alpha = a; strokeColor(k); strokeWidth(4.f); stroke();
+            std::snprintf(s, sizeof s, "%+.0f cents", double(cents.x));
+        } else std::snprintf(s, sizeof s, "Play one string");
+        fontFace("ui"); fontSize(14.f); fillColor(rgba(246, 236, 222, int(200 * a)));
+        text(cx, y + 42, s, nullptr);
+    }
+    bool followTuner(float dt) {
+        const float hz = values[pTunerHz];
+        if (!on(pTunerOn)) return false;
+        if (hz > 20.f) {
+            const float m = 69.f + 12.f * std::log2(hz / 440.f);
+            const int note = int(std::lround(m));
+            if (note != tunerNote || tunerHeard <= 0.f) { tunerNote = note; cents.x = 100.f * (m - float(note)); cents.v = 0; }
+            cents.step(100.f * (m - float(note)), dt, 160.f, 24.f);
+            tunerHeard = 1.2f;
+        } else tunerHeard = std::max(0.f, tunerHeard - dt);
+        return true;
+    }
+
     // ------------------------------------------------------------ voice and guitar matching
-    static constexpr layout::Rect kVoiceChip{474, 378, 232, 19}, kMatchChip{966, 378, 158, 19};
+    static constexpr layout::Rect kVoiceChip = layout::kChips[layout::kChip_voice], kMatchChip = layout::kChips[layout::kChip_match];
+    static int chipAt(float x, float y) { for (int i = 0; i < layout::kChipCount; ++i) if (inside(layout::kChips[i], x, y)) return i; return -1; }
     void setParam(uint32_t p, float v) { editParameter(p, true); setValue(p, v); editParameter(p, false); }
     void stepVoice(int d) {
         const int n = lofi::kVoiceCount;
@@ -431,7 +628,7 @@ private:
         save();
         fontFace("bold");
         fontSize(11.5f);
-        drawChip(kVoiceChip, chipHover[0], voicePulse);
+        drawChip(kVoiceChip, chipHover[layout::kChip_voice], voicePulse);
         textAlign(ALIGN_CENTER | ALIGN_MIDDLE);
         char v[48];
         std::snprintf(v, sizeof v, "VOICE   %s", lofi::kVoiceNames[clampi(int(values[pVoice] + 0.5f), 0, lofi::kVoiceCount - 1)]);
@@ -440,9 +637,9 @@ private:
         for (int d = -1; d <= 1; d += 2) {                          // arrows
             const float ax = kVoiceChip.x + kVoiceChip.w * 0.5f + float(d) * (kVoiceChip.w * 0.5f - 13.f);
             beginPath(); moveTo(ax - float(d) * 2.5f, cy - 4.f); lineTo(ax + float(d) * 2.5f, cy); lineTo(ax - float(d) * 2.5f, cy + 4.f);
-            strokeColor(rgba(255, 150, 95, int(150 + 105 * chipHover[0]))); strokeWidth(1.6f); lineCap(ROUND); stroke();
+            strokeColor(rgba(255, 150, 95, int(150 + 105 * chipHover[layout::kChip_voice]))); strokeWidth(1.6f); lineCap(ROUND); stroke();
         }
-        drawChip(kMatchChip, chipHover[1], matchLamp);
+        drawChip(kMatchChip, chipHover[layout::kChip_match], matchLamp);
         if (on(pLearn)) {
             const float w = (kMatchChip.w - 4) * clampf(learnBar, 0.f, 1.f);
             if (w > 1.f) { beginPath(); roundedRect(kMatchChip.x + 2, kMatchChip.y + 2, std::max(w, 15.f), kMatchChip.h - 4, 7.5f); fillColor(rgba(255, 112, 44, 150)); fill(); }
@@ -451,7 +648,7 @@ private:
         beginPath(); circle(lx, cy, 3.4f); fillColor(rgba(255, int(70 + 80 * matchLamp), 40, int(70 + 185 * matchLamp))); fill();
         glow(lx, cy, 1, 11, Color(255, 120, 50), 0.6f * matchLamp);
         textAlign(ALIGN_LEFT | ALIGN_MIDDLE);
-        fillColor(rgba(255, 214, 180, int(255 * (0.55f + 0.45f * std::max(chipHover[1], matchLamp)))));
+        fillColor(rgba(255, 214, 180, int(255 * (0.55f + 0.45f * std::max(chipHover[layout::kChip_match], matchLamp)))));
         text(lx + 11, cy, on(pLearn) ? "LISTENING..." : "MATCH MY GUITAR", nullptr);
         restore();
     }
@@ -465,30 +662,43 @@ private:
                 same = std::fabs(values[i] - kPresets[n].v[i]) <= 1e-3f * (kParams[i].max - kParams[i].min);
             if (same && int(values[pVoice] + 0.5f) == kPresets[n].voice) exact = int(n);
         }
+        for (uint32_t n = 0; n < kPresetCount && exact >= 0 && n <= uint32_t(exact); ++n)
+            if (int(n) == exact) for (uint32_t i = 0; i < kPlayCount; ++i) if (kPlay + i != pWhammy && std::fabs(values[kPlay + i] - kPresets[n].play[i]) > 0.1f) exact = -1;
+        for (size_t n = 0; n < mine.size() && exact < 0; ++n) if (user::same(mine[n], values)) exact = int(kPresetCount + n);
         if (exact >= 0) { preset = exact; presetEdited = false; }
         else presetEdited = true;
     }
     void stepPreset(int d) {
-        const int n = int(kPresetCount);
+        const int n = int(kPresetCount + mine.size());
         applyPreset(((preset < 0 ? (d > 0 ? -1 : 0) : preset) + d + n) % n, true);
     }
+    const char* presetName(int n) const { return n < 0 ? "Custom" : n < int(kPresetCount) ? kPresets[n].name : size_t(n) < kPresetCount + mine.size() ? mine[size_t(n) - kPresetCount].name.c_str() : "Custom"; }
+    void put(uint32_t i, float v, bool tellHost) {
+        if (values[i] == v) return;
+        values[i] = v;
+        if (tellHost) { editParameter(i, true); setParameterValue(i, v); editParameter(i, false); }
+        syncKnob(i);
+    }
+    // Everything a preset holds: the sound, not bypass, the guitar match or the tuner.
+    using Sound = std::array<float, kPresetParams + 1 + kPlayCount>;
+    static uint32_t soundParam(size_t k) { return k < kPresetParams ? uint32_t(k) : k == kPresetParams ? uint32_t(pVoice) : kPlay + uint32_t(k - kPresetParams - 1); }
+    Sound sound() const { Sound s; for (size_t k = 0; k < s.size(); ++k) s[k] = values[soundParam(k)]; return s; }
+    void applySound(const Sound& s) { for (size_t k = 0; k < s.size(); ++k) if (soundParam(k) != pWhammy) put(soundParam(k), s[k], true); }
     void applyPreset(int n, bool tellHost) {
-        const Preset& pr = kPresets[n];
-        for (uint32_t i = 0; i < kPresetParams; ++i) {
-            if (values[i] == pr.v[i]) continue;
-            values[i] = pr.v[i];
-            if (tellHost) { editParameter(i, true); setParameterValue(i, pr.v[i]); editParameter(i, false); }
-            syncKnob(i);
-        }
-        if (values[pVoice] != float(pr.voice)) {
-            values[pVoice] = float(pr.voice);
-            if (tellHost) { editParameter(pVoice, true); setParameterValue(pVoice, values[pVoice]); editParameter(pVoice, false); }
+        if (n < int(kPresetCount)) {
+            const Preset& pr = kPresets[n];
+            for (uint32_t i = 0; i < kPresetParams; ++i) put(i, pr.v[i], tellHost);
+            put(pVoice, float(pr.voice), tellHost);
+            for (uint32_t i = 0; i < kPlayCount; ++i) put(kPlay + i, pr.play[i], tellHost);
+        } else {
+            const user::Preset& pr = mine[size_t(n) - kPresetCount];
+            for (uint32_t i = 0; i < kParamCount; ++i) if (user::stored(i) && std::isfinite(pr.v[i])) put(i, clampf(pr.v[i], kParams[i].min, kParams[i].max), tellHost);
         }
         for (int k = 0; k < layout::kKnobCount; ++k)                // the knobs turn in a wave, left to right
-            knob[k].delay = 0.018f * float(k < 9 ? k : k - 9);
+            knob[k].delay = 0.018f * float(k < 9 ? k : k < 16 ? k - 9 : k - 16);
         preset = n;
         presetEdited = false;
-        say("PRESET", pr.name);
+        say("PRESET", presetName(n));
         show(idleScene());
         kick(0.8f);
         dirty = true;
@@ -522,8 +732,10 @@ private:
         ease(flash, 0.f, 0.16f);
         ease(menuFade, menuOpen ? 1.f : 0.f, 0.05f);
         followLearning();
+        if (followTuner(dt) || naming) moving = true;
+        ease(tunerFade, on(pTunerOn) ? 1.f : 0.f, 0.08f);
         if (caption > 0.f) { caption -= dt; moving = true; }
-        for (int i = 0; i < 2; ++i) ease(chipHover[i], hoverChip == i ? 1.f : 0.f, 0.06f);
+        for (int i = 0; i < layout::kChipCount; ++i) ease(chipHover[i], hoverChip == i ? 1.f : 0.f, 0.06f);
         ease(voicePulse, 0.f, 0.25f);
         ease(learnBar, on(pLearn) ? values[pLearned] : 0.f, 0.12f);
         ease(matchLamp, on(pLearn) ? 0.5f + 0.5f * std::sin(float(std::fmod(t, 1000.0)) * 6.f) : matched() ? 1.f : 0.f, 0.08f);
@@ -540,7 +752,7 @@ private:
             } else { k.s.x = k.target; k.s.v = 0; }
             ease(k.hover, hoverKnob == i || dragging == i ? 1.f : 0.f, 0.06f);
             ease(k.touch, dragging == i ? 1.f : 0.f, 0.35f);
-            const bool active = i < 9 ? on(pRockOn) : (kKnobSwitch[i] < 0 || on(uint32_t(kKnobSwitch[i])));
+            const bool active = isRockKnob(i) ? on(pRockOn) && (kKnobParam[i] < pEchoTime || kKnobParam[i] > pEchoRepeats || values[pEcho] > 0.f) : (kKnobSwitch[i] < 0 || on(uint32_t(kKnobSwitch[i])));
             ease(k.live, active && powered ? 1.f : 0.f, 0.10f);
         }
         for (int i = 0; i < kBtnTotal; ++i) {
@@ -590,6 +802,7 @@ private:
             case bWow:     return on(pWowOn);
             case bVinyl:   return on(pVinylOn);
             case bPhone:   return on(pPhoneOn);
+            case bSync:    return on(pEchoSync) && on(pRockOn) && values[pEcho] > 0.f;
             case bMode0: case bMode1: case bMode2: return on(pRockOn) && int(values[pMode] + 0.5f) == b - bMode0;
             case bPower:   return true;
             case bBig:     return on(pRockOn);
@@ -718,6 +931,8 @@ private:
             fillColor(rgba(246, 236, 222, int(255 * c)));
             text(r.x + 19, r.y + r.h - 19, capValue, nullptr);
         }
+        if (tunerFade > 0.01f) drawTuner(r);
+        if (naming) drawNaming(r);
         glass(r);
         restore();
     }
@@ -754,7 +969,7 @@ private:
     void drawDisplay() {
         const layout::Rect& r = layout::kDisplay;
         char name[40];
-        std::snprintf(name, sizeof name, "%s%s", preset < 0 ? "Custom" : kPresets[preset].name, presetEdited && preset >= 0 ? " *" : "");
+        std::snprintf(name, sizeof name, "%s%s", presetName(preset), presetEdited && preset >= 0 ? " *" : "");
         save();
         scissor(r.x, r.y, r.w, r.h);
         glow(r.x + r.w * 0.5f, r.y + r.h * 0.5f, 4, 90, Color(255, 130, 60), 0.10f * power);
@@ -782,7 +997,7 @@ private:
         const Color hot = d.style == 0 ? Color(255, 112, 44) : Color(255, 190, 96);
 
         // LED ring from the parameter's neutral point to its value
-        const float zero = p == pTape || p == pOutput ? toNorm(p, 0.f) : 0.f;
+        const float zero = p == pTape || p == pOutput || p == pWhammy ? toNorm(p, 0.f) : p == pTouch || p == pDouble ? 0.5f : 0.f;
         const float a0 = kArc0 + kArcSpan * std::min(x, zero), a1 = kArc0 + kArcSpan * std::max(x, zero);
         const float R = layout::kKnobD * 0.5f + 5.2f;
         beginPath(); arc(d.x, d.y, R, kArc0, kArc0 + kArcSpan, CW);
@@ -809,7 +1024,7 @@ private:
         const float show = std::max(k.hover, k.touch);
         if (show > 0.02f) {
             char v[32];
-            formatValue(p, values[p], v, sizeof v);
+            valueText(p, v, sizeof v);
             fontFace("bold");
             fontSize(12.5f);
             textAlign(ALIGN_CENTER | ALIGN_MIDDLE);
@@ -851,30 +1066,45 @@ private:
     }
 
     // ------------------------------------------------------------ preset menu
-    static constexpr float kRow = 17.9f, kMenuW = 236.f, kMenuX = 72.f, kMenuY = 338.f;
+    static constexpr float kRow = 20.f, kMenuW = 236.f, kMenuX = 72.f, kMenuY = 338.f;
     int menuRow(float x, float y) const {
-        if (x < kMenuX || x > kMenuX + kMenuW) return -1;
         const float r = std::floor((y - kMenuY - 8.f) / kRow);
-        return r < 0 || r >= float(kPresetCount) ? -1 : int(r);
+        if (r < 0 || r >= float(kPresetCount)) return -1;
+        if (x >= kMenuX && x <= kMenuX + kMenuW) return int(r);
+        if (x < kMenuX + kMenuW + 8 || x > kMenuX + 2 * kMenuW + 8 || r < 1) return -1;
+        const int m = int(r) - 1 + scrollRow;                         // second column: the player's own, below its heading
+        return m < int(mine.size()) ? int(kPresetCount) + m : -1;
     }
     void drawMenu() {
-        const float a = smoothstep(menuFade), h = kRow * float(kPresetCount) + 16.f, y0 = kMenuY - 8.f * (1.f - a);
+        const float a = smoothstep(menuFade), h = kRow * float(kPresetCount) + 16.f, y0 = kMenuY - 8.f * (1.f - a), W2 = 2 * kMenuW + 8;
         save();
         globalAlpha(a);
-        beginPath(); rect(kMenuX - 30, y0 - 30, kMenuW + 60, h + 70);
-        fillPaint(boxGradient(kMenuX, y0 + 8, kMenuW, h, 12, 30, rgba(0, 0, 0, 190), rgba(0, 0, 0, 0))); fill();
-        beginPath(); roundedRect(kMenuX, y0, kMenuW, h, 9); fillColor(Color(27, 22, 30)); fill();
-        beginPath(); roundedRect(kMenuX + .5f, y0 + .5f, kMenuW - 1, h - 1, 9); strokeColor(rgba(255, 214, 180, 38)); strokeWidth(1.f); stroke();
+        beginPath(); rect(kMenuX - 30, y0 - 30, W2 + 60, h + 70);
+        fillPaint(boxGradient(kMenuX, y0 + 8, W2, h, 12, 30, rgba(0, 0, 0, 190), rgba(0, 0, 0, 0))); fill();
         fontSize(13.5f);
-        textAlign(ALIGN_LEFT | ALIGN_MIDDLE);
-        for (int i = 0; i < int(kPresetCount); ++i) {
-            const float y = y0 + 8 + kRow * float(i);
-            if (i == hoverRow) { beginPath(); roundedRect(kMenuX + 6, y + 1, kMenuW - 12, kRow - 2, 5); fillColor(rgba(255, 122, 52, 52)); fill(); }
-            const bool cur = i == preset;
-            fontFace(cur ? "bold" : "ui");
-            fillColor(cur ? Color(255, 160, 100) : Color(236, 226, 214));
-            text(kMenuX + 20, y + kRow * 0.5f, kPresets[i].name, nullptr);
-            if (kPresets[i].v[pRockOn] > 0.5f) { beginPath(); circle(kMenuX + kMenuW - 20, y + kRow * 0.5f, 3.2f); fillColor(Color(255, 74, 38)); fill(); }
+        for (int col = 0; col < 2; ++col) {
+            const float x0 = kMenuX + float(col) * (kMenuW + 8);
+            beginPath(); roundedRect(x0, y0, kMenuW, h, 9); fillColor(Color(27, 22, 30)); fill();
+            beginPath(); roundedRect(x0 + .5f, y0 + .5f, kMenuW - 1, h - 1, 9); strokeColor(rgba(255, 214, 180, 38)); strokeWidth(1.f); stroke();
+            textAlign(ALIGN_LEFT | ALIGN_MIDDLE);
+            if (col == 1) {
+                fontFace("bold"); fontSize(11.f); textLetterSpacing(1.6f); fillColor(Color(255, 146, 84));
+                text(x0 + 20, y0 + 8 + kRow * 0.5f, "YOUR PRESETS", nullptr);
+                textLetterSpacing(0.f); fontSize(13.5f);
+                if (mine.empty()) { fontFace("ui"); fillColor(rgba(236, 226, 214, 130)); text(x0 + 20, y0 + 8 + kRow * 1.6f, "Save Preset puts them here", nullptr); }
+            }
+            const int first = col ? int(kPresetCount) + scrollRow : 0, count = col ? std::min(int(mine.size()) - scrollRow, int(kPresetCount) - 1) : int(kPresetCount);
+            for (int k = 0; k < count; ++k) {
+                const int i = first + k;
+                const float y = y0 + 8 + kRow * float(k + col);
+                if (i == hoverRow) { beginPath(); roundedRect(x0 + 6, y + 1, kMenuW - 12, kRow - 2, 5); fillColor(rgba(255, 122, 52, 52)); fill(); }
+                const bool cur = i == preset;
+                fontFace(cur ? "bold" : "ui");
+                fillColor(cur ? Color(255, 160, 100) : Color(236, 226, 214));
+                text(x0 + 20, y + kRow * 0.5f, i == dying ? "Right-click again to delete" : presetName(i), nullptr);
+                const float rock = col ? mine[size_t(i) - kPresetCount].v[pRockOn] : kPresets[i].v[pRockOn];
+                if (rock > 0.5f) { beginPath(); circle(x0 + kMenuW - 20, y + kRow * 0.5f, 3.2f); fillColor(Color(255, 74, 38)); fill(); }
+            }
         }
         restore();
     }

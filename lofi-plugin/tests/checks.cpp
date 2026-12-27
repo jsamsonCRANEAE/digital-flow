@@ -32,6 +32,7 @@ int main() {
         double ph = 0;
         for (int b = 0; b < int(20 * sr / 256); ++b) {
             for (int k = 0; k < 2; ++k) { const uint32_t i = uint32_t(U(g) * kPresetParams) % kPresetParams; q.v[i] = i == pOutput ? 0.f : kParams[i].min + U(g) * (kParams[i].max - kParams[i].min); }
+            for (uint32_t i = kPlay; i < kPlay + kPlayCount; ++i) if (U(g) < .1f) q.v[i] = kParams[i].min + U(g) * (kParams[i].max - kParams[i].min);
             if (b % 40 == 0) { q.v[pVoice] = std::floor(U(g) * float(kVoiceCount)); for (uint32_t i = pGuitar0; i <= pGuitar7; ++i) q.v[i] = kParams[i].min + U(g) * (kParams[i].max - kParams[i].min); }
             if (kParams[pMode].kind == Kind::Mode) q.v[pMode] = std::round(q.v[pMode]);
             q.apply();
@@ -72,9 +73,9 @@ int main() {
         const double db = 10 * std::log10(s / double(l.size() - 96000) + 1e-30);
         check("-80 dBFS hiss at full sustain comes out below -45 dBFS", db < -45, db);
     }
-    for (uint32_t sw : {uint32_t(pBypass), uint32_t(pRockOn), uint32_t(pLowpassOn), uint32_t(pPhoneOn), uint32_t(pWarmthOn), uint32_t(pMode), uint32_t(pDrop), uint32_t(pTape), uint32_t(pVoice), uint32_t(pGuitar0)}) {
+    for (uint32_t sw : {uint32_t(pBypass), uint32_t(pRockOn), uint32_t(pLowpassOn), uint32_t(pPhoneOn), uint32_t(pWarmthOn), uint32_t(pMode), uint32_t(pDrop), uint32_t(pTape), uint32_t(pVoice), uint32_t(pGuitar0), uint32_t(pTouch), uint32_t(pDouble), uint32_t(pEcho), uint32_t(pEchoTime)}) {
         Rig q(48000);                                                   // switches must not click: look above 8 kHz on a low note
-        q.v[pVinylOn] = 0; q.v[pRoomOn] = 0; q.v[pRockOn] = sw == pMode || sw == pDrop || sw == pVoice || sw == pGuitar0; q.v[pDrive] = 10; q.apply();
+        q.v[pVinylOn] = 0; q.v[pRoomOn] = 0; q.v[pRockOn] = sw == pMode || sw == pDrop || sw == pVoice || sw == pGuitar0 || sw >= pTouch; if (sw == pEchoTime) q.v[pEcho] = 60; q.v[pDrive] = 10; q.apply();
         Biquad hp[4]; for (auto& h : hp) h.highpass(48000, 8000, 0.7071);
         std::vector<float> l(48000 * 4), r;
         for (size_t i = 0; i < l.size(); ++i) l[i] = .15f * float(std::sin(2 * kPi * 98 * double(i) / 48000));
@@ -157,6 +158,45 @@ int main() {
         for (size_t i = 0; i < l[0].size(); ++i) { d += std::pow(l[0][i] - l[1][i], 2) + std::pow(r[0][i] - r[1][i], 2); e += std::pow(l[0][i], 2) + std::pow(r[0][i], 2); }
         const double db = 10 * std::log10(d / e + 1e-30);
         check(mode ? "start-up order and 96 to 48 kHz do not change the sound" : "start-up order and 44.1 to 48 kHz do not change the sound", db < -90, db);
+    }
+    for (int k = 0; k < 4; ++k) {   // the dry signal, bypass and the wet attack must all be late by exactly what the host is told
+        Rig q(48000);
+        for (uint32_t i : {uint32_t(pLowpassOn), uint32_t(pWarmthOn), uint32_t(pRoomOn), uint32_t(pWowOn), uint32_t(pVinylOn)}) q.v[i] = 0;
+        q.v[pRockOn] = k != 2; q.v[pMix] = k == 3 ? 100 : 0; q.v[pDrop] = 7; q.v[pBypass] = k == 1; q.v[pSpace] = q.v[pChorus] = 0;
+        auto e = toEngine(q.v); e.rock.lag = true; q.e.setParams(e); q.e.snap();
+        const int late = q.e.latency();
+        std::vector<float> l(48000), r;
+        for (size_t i = 24000; i < l.size(); ++i) { const double t = double(i - 24000) / 48000; l[i] = .2f * float(std::sin(2 * kPi * 330 * t) * std::exp(-9 * t)); }
+        const std::vector<float> in = l; r = l;
+        for (size_t i = 0; i < l.size(); i += 480) q.run(l, r, i, 480);
+        if (k < 3) {
+            double d = 0;
+            for (size_t i = size_t(late); i < l.size(); ++i) d = std::max(d, double(std::fabs(l[i] - in[i - size_t(late)])));
+            check(k == 0 ? "dry side of Mix lines up with the reported delay" : k == 1 ? "bypass lines up with the reported delay" : "Rockman switched off lines up with the reported delay", d < 1e-5 && late > 100, d);
+        } else {
+            double pk = peak(l), at = 0;
+            for (size_t i = 24000; i < l.size(); ++i) if (std::fabs(l[i]) > .35 * pk) { at = (double(i) - 24000 - late) / 48; break; }
+            check("a picked note arrives within 3 ms of the reported delay", std::fabs(at) < 3, at);
+        }
+    }
+    {   // the reported delay may only change when Drop goes to or from 0, or Rockman is first used
+        LagRule g2; float v[kParamCount]; for (uint32_t i = 0; i < kParamCount; ++i) v[i] = kParams[i].def;
+        bool ok = !g2.update(v);
+        v[pRockOn] = 1; ok = ok && g2.update(v); v[pRockOn] = 0; ok = ok && g2.update(v); v[pRockOn] = 1; ok = ok && g2.update(v);
+        v[pDrop] = 0; ok = ok && !g2.update(v); v[pWhammy] = -3; ok = ok && g2.update(v); v[pWhammy] = 0; ok = ok && g2.update(v);
+        check("switching Rockman or the whammy back and forth keeps the delay", ok, ok);
+    }
+    {   // tuner
+        double worst = 0;
+        for (double f : {55.0, 82.41, 110.0, 146.83, 196.0, 246.94, 329.63}) {
+            Rig q(48000); q.e.tuning = true;
+            std::vector<float> l(72000), r;
+            for (size_t i = 0; i < l.size(); ++i) { const double t = double(i) / 48000; double x = 0; for (int h = 1; h < 10; ++h) x += std::sin(2 * kPi * f * h * t) * std::exp(-t * h) / h; l[i] = .1f * float(x); }
+            r = l;
+            for (size_t i = 0; i < l.size(); i += 480) q.run(l, r, i, 480);
+            worst = std::max(worst, std::fabs(1200 * std::log2(std::max(1.0, double(q.e.tuner.hz)) / f)));
+        }
+        check("tuner is within 2 cents from A1 to E4", worst < 2, worst);
     }
     std::printf("%d failure(s)\n", failures);
     return failures != 0;
