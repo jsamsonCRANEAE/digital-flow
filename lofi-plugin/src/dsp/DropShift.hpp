@@ -14,10 +14,11 @@
 
 namespace lofi {
 
-// Radix-4 Stockham FFT on split arrays; sizes are powers of two. No allocation after init().
+// Radix-4 Stockham FFT on split arrays; sizes are powers of two, 32 or more. No allocation after init().
 struct FftR {
     int n = 0, h = 0;                                    // real length, complex length
     std::vector<float> ar, ai, br, bi, cw, sw, cr, sr;   // work, stage twiddles, real-split twiddles
+    std::vector<float> c0, s0;                           // the first stage's twiddles again, one power after the other
     void init(int realLen) {
         n = realLen; h = n / 2;
         for (auto* v : {&ar, &ai, &br, &bi}) v->assign(size_t(h), 0.f);
@@ -25,35 +26,58 @@ struct FftR {
         for (int m = h; m > 2; m /= 4)
             for (int p = 0; p < m / 4; ++p)
                 for (int k = 1; k <= 3; ++k) { const double t = 2 * kPi * p * k / m; cw.push_back(float(std::cos(t))); sw.push_back(float(-std::sin(t))); }
+        const int A = h / 4;
+        c0.assign(size_t(3 * A), 0.f); s0 = c0;
+        for (int p = 0; p < A; ++p) for (int k = 0; k < 3; ++k) { c0[size_t(p + k * A)] = cw[size_t(3 * p + k)]; s0[size_t(p + k * A)] = sw[size_t(3 * p + k)]; }
         cr.resize(size_t(h / 2 + 1)); sr.resize(size_t(h / 2 + 1));
         for (int k = 0; k <= h / 2; ++k) { cr[size_t(k)] = float(std::cos(2 * kPi * k / n)); sr[size_t(k)] = float(std::sin(2 * kPi * k / n)); }
+    }
+    // Four floats at once, spelled out: left to itself the compiler does these one by one.
+    typedef float F4 __attribute__((vector_size(16)));
+    static F4 get(const float* p) { F4 v; std::memcpy(&v, p, 16); return v; }
+    static void put(float* p, F4 v) { std::memcpy(p, &v, 16); }
+    static F4 all(float x) { return F4{x, x, x, x}; }
+    static void spread(float* o, F4 a, F4 b, F4 c, F4 d) {   // a0 b0 c0 d0  a1 b1 c1 d1 ...
+        const F4 p = __builtin_shufflevector(a, b, 0, 4, 1, 5), q = __builtin_shufflevector(c, d, 0, 4, 1, 5), r = __builtin_shufflevector(a, b, 2, 6, 3, 7), t = __builtin_shufflevector(c, d, 2, 6, 3, 7);
+        put(o, __builtin_shufflevector(p, q, 0, 1, 4, 5)); put(o + 4, __builtin_shufflevector(p, q, 2, 3, 6, 7));
+        put(o + 8, __builtin_shufflevector(r, t, 0, 1, 4, 5)); put(o + 12, __builtin_shufflevector(r, t, 2, 3, 6, 7));
+    }
+    struct Four { F4 r[4], i[4]; };
+    static Four butterfly(const float* r, const float* i, int A, F4 c1, F4 s1, F4 c2, F4 s2, F4 c3, F4 s3) {
+        const F4 ar_ = get(r), ai_ = get(i), br_ = get(r + A), bi_ = get(i + A), cr_ = get(r + 2 * A), ci_ = get(i + 2 * A), dr_ = get(r + 3 * A), di_ = get(i + 3 * A);
+        const F4 pr = ar_ + cr_, pi = ai_ + ci_, mr = ar_ - cr_, mi = ai_ - ci_, tr = br_ + dr_, ti = bi_ + di_, jr = di_ - bi_, ji = br_ - dr_;
+        const F4 ur = mr - jr, ui = mi - ji, vr = pr - tr, vi = pi - ti, zr = mr + jr, zi = mi + ji;
+        return {{pr + tr, c1 * ur - s1 * ui, c2 * vr - s2 * vi, c3 * zr - s3 * zi}, {pi + ti, c1 * ui + s1 * ur, c2 * vi + s2 * vr, c3 * zi + s3 * zr}};
     }
     void run(bool inverse) {                             // ar/ai in and out, unscaled
         float *xr = ar.data(), *xi = ai.data(), *yr = br.data(), *yi = bi.data();
         if (inverse) std::swap(xr, xi);
         const float *c = cw.data(), *s = sw.data();
         int m = h, st = 1;
-        for (; m > 2; m /= 4, st *= 4) {
+        {                                                // first stage: four neighbouring butterflies, each with its own twiddles
+            const int A = m / 4;
+            const float *C = c0.data(), *Z = s0.data();
+            for (int p = 0; p < A; p += 4) {
+                const Four f = butterfly(xr + p, xi + p, A, get(C + p), get(Z + p), get(C + p + A), get(Z + p + A), get(C + p + 2 * A), get(Z + p + 2 * A));
+                spread(yr + 4 * p, f.r[0], f.r[1], f.r[2], f.r[3]);
+                spread(yi + 4 * p, f.i[0], f.i[1], f.i[2], f.i[3]);
+            }
+            c += 3 * A; s += 3 * A; m = A; st = 4;
+            std::swap(xr, yr); std::swap(xi, yi);
+        }
+        for (; m > 2; m /= 4, st *= 4) {                 // later stages: four points of one butterfly
             const int q1 = m / 4;
             for (int p = 0; p < q1; ++p, c += 3, s += 3) {
-                const float c1 = c[0], s1 = s[0], c2 = c[1], s2 = s[1], c3 = c[2], s3 = s[2];
-                const float *__restrict r0 = xr + st * p, *__restrict i0 = xi + st * p;
-                float *__restrict o = yr + st * 4 * p, *__restrict w = yi + st * 4 * p;
-                const int A = st * q1, B = 2 * A, C = 3 * A, S1 = st, S2 = 2 * st, S3 = 3 * st;
-                for (int q = 0; q < st; ++q) {
-                    const float ar_ = r0[q], ai_ = i0[q], br_ = r0[q + A], bi_ = i0[q + A], cr_ = r0[q + B], ci_ = i0[q + B], dr_ = r0[q + C], di_ = i0[q + C];
-                    const float pr = ar_ + cr_, pi = ai_ + ci_, mr = ar_ - cr_, mi = ai_ - ci_, tr = br_ + dr_, ti = bi_ + di_, jr = di_ - bi_, ji = br_ - dr_;
-                    o[q] = pr + tr; w[q] = pi + ti;
-                    const float ur = mr - jr, ui = mi - ji, vr = pr - tr, vi = pi - ti, zr = mr + jr, zi = mi + ji;
-                    o[q + S1] = c1 * ur - s1 * ui; w[q + S1] = c1 * ui + s1 * ur;
-                    o[q + S2] = c2 * vr - s2 * vi; w[q + S2] = c2 * vi + s2 * vr;
-                    o[q + S3] = c3 * zr - s3 * zi; w[q + S3] = c3 * zi + s3 * zr;
+                const F4 c1 = all(c[0]), s1 = all(s[0]), c2 = all(c[1]), s2 = all(s[1]), c3 = all(c[2]), s3 = all(s[2]);
+                for (int q = 0; q < st; q += 4) {
+                    const Four f = butterfly(xr + st * p + q, xi + st * p + q, st * q1, c1, s1, c2, s2, c3, s3);
+                    for (int k = 0; k < 4; ++k) { put(yr + st * (4 * p + k) + q, f.r[k]); put(yi + st * (4 * p + k) + q, f.i[k]); }
                 }
             }
             std::swap(xr, yr); std::swap(xi, yi);
         }
         if (m == 2) {
-            for (int q = 0; q < st; ++q) { const float a = xr[q], b = xr[q + st], e = xi[q], f = xi[q + st]; yr[q] = a + b; yr[q + st] = a - b; yi[q] = e + f; yi[q + st] = e - f; }
+            for (int q = 0; q < st; q += 4) { const F4 a = get(xr + q), b = get(xr + q + st), e = get(xi + q), f = get(xi + q + st); put(yr + q, a + b); put(yr + q + st, a - b); put(yi + q, e + f); put(yi + q + st, e - f); }
             std::swap(xr, yr); std::swap(xi, yi);
         }
         if (inverse) std::swap(xr, xi);
@@ -214,11 +238,17 @@ private:
 
     void frame() {
         // Time zero of the transform is the middle of the short window.
-        for (int i = 0; i < N; ++i) fr[size_t((i - mc) & (N - 1))] = ring[size_t((w + i) & (N - 1))] * wa[size_t(i)];
+        for (int i = 0; i < N;) {                                  // in straight runs, between the places where either buffer wraps
+            const int to = (i - mc) & (N - 1), from = (w + i) & (N - 1), n = std::min(N - i, std::min(N - to, N - from));
+            float *__restrict o = fr.data() + to; const float *__restrict a = ring.data() + from, *__restrict b = wa.data() + i;
+            for (int k = 0; k < n; ++k) o[k] = a[k] * b[k];
+            i += n;
+        }
         fft.forward(fr.data(), xr.data(), xi.data());
         std::copy(ola.begin() + H, ola.end(), ola.begin()); std::fill(ola.end() - H, ola.end(), 0.f);
         float top = 0;
-        for (int k = 0; k < bins; ++k) { const size_t q = size_t(k); pw[q] = xr[q] * xr[q] + xi[q] * xi[q]; top = std::max(top, pw[q]); }
+        { const float *__restrict a = xr.data(), *__restrict b = xi.data(); float *__restrict o = pw.data(); for (int k = 0; k < bins; ++k) o[k] = a[k] * a[k] + b[k] * b[k]; }
+        for (int k = 0; k < bins; ++k) top = pw[size_t(k)] > top ? pw[size_t(k)] : top;
         if (top < 1e-12f || !std::isfinite(xr[2])) { nOld = 0; return; }
         const float least = top * kFloor;
 
@@ -253,7 +283,7 @@ private:
             float turn = 0; bool born = true;
             if (nOld > 0) {
                 const Partial& q = old[size_t(o)];
-                const float f = 0.5f * (p.f + q.f), was = std::atan2(q.im, q.re), is = std::atan2(p.im, p.re);
+                const float f = 0.5f * (p.f + q.f), was = fastAtan2(q.im, q.re), is = fastAtan2(p.im, p.re);
                 if (std::fabs(q.f - p.f) < 1.5f) { turn = q.turn + sh * (hop * f + wrapPi(is - was - hop * f)); born = false; p.before = q.before; p.set = q.set; }
                 else turn = q.turn + sh * hop * p.f;
             }
@@ -265,13 +295,13 @@ private:
                 const float g = std::sqrt(q.re * q.re + q.im * q.im);
                 hi = std::max(p.k + 1, std::min(q.k, int((p.f * g + q.f * p.amp) / (p.amp + g + 1e-20f) + 1.f)));
             }
-            const float c = std::cos(p.turn), s = std::sin(p.turn);
+            const float c = cosTurn(double(p.turn) * (0.5 / kPi)), s = sinTurn(double(p.turn) * (0.5 / kPi));
             if (p.drawn) draw(p.f * ratio, c * p.re - s * p.im, c * p.im + s * p.re, yr.data(), yi.data());
             const int d = int(std::lrint(sh * p.f));
-            for (int q = std::max(lo, -d), e = std::min(hi, bins - d); q < e; ++q) {      // what is left (picks, noise, damping) moves with its nearest partial
-                yr[size_t(q + d)] += c * rr[size_t(q)] - s * ri[size_t(q)];
-                yi[size_t(q + d)] += c * ri[size_t(q)] + s * rr[size_t(q)];
-            }
+            const int q0 = std::max(lo, -d), q1 = std::min(hi, bins - d);
+            const float *__restrict fr_ = rr.data(), *__restrict fi_ = ri.data();
+            float *__restrict tr_ = yr.data() + d, *__restrict ti_ = yi.data() + d;
+            for (int q = q0; q < q1; ++q) { tr_[q] += c * fr_[q] - s * fi_[q]; ti_[q] += c * fi_[q] + s * fr_[q]; }      // what is left (picks, noise, damping) moves with its nearest partial
             lo = hi;
         }
         std::swap(now, old); nOld = n;

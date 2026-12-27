@@ -225,8 +225,8 @@ public:
         d += echo.process(d);
         d = frontEffects(d, g, ch * voice.front, sp * voice.front * stopped);
         const float drv = sDrive.next();
-        const float gLed = mGain.next() * std::exp2(drv * 5.2f - 1.0f + voice.push);
-        const float gPre = std::exp2(drv * 3.6f - 0.4f + voice.pushPre);
+        const float gLed = mGain.next() * fastExp2(drv * 5.2f - 1.0f + voice.push);
+        const float gPre = fastExp2(drv * 3.6f - 0.4f + voice.pushPre);
         const float bias = mBias.next();
         const float under = 3.f / std::max(3.f, gLed);
         const float clean = over.process(d * gLed, [&](float v) {
@@ -320,7 +320,7 @@ private:
     Echo echo;
     Smooth sTouch, sWide, sBar;
     static constexpr float kTouchRef = -24.f;         // how loud an ordinary note is at the compressor
-    float eN = -60.f, tNote = 0, barNow = 0;
+    float darkSpan = 1.f, eN = -60.f, tNote = 0, barNow = 0;
     FingerStage finger;
     RestGate restGate;
     Oversampler8 over;
@@ -358,7 +358,7 @@ private:
 
     float coef(float ms) const { return 1.f - std::exp(-1.f / float(sr * ms * 0.001)); }
     static double wrap(double v) { return v >= 1.0 ? v - 1.0 : v; }
-    static float sin1(double ph) { return std::sin(float(2.0 * kPi * ph)); }
+    static float sin1(double ph) { return sinTurn(ph); }
     static float limit(float x) { const float q = x * x * 1.6f; return x / std::sqrt(std::sqrt(1.f + q * q)); }   // only touches peaks
 
     // Anti-parallel LEDs shunting a resistor: solves y + k*sinh(y/s) = x, tabulated
@@ -383,8 +383,9 @@ private:
     }
     // Op-amp running out of rail: linear, then a tight corner.
     static float opamp(float x) {
-        const float q = x * x, t = 1.f + q * q * q;
-        return x / std::sqrt(std::cbrt(t));
+        const float q = x * x, t = 1.f + q * q * q;       // x / t^(1/6)
+        if (!(t < 1e30f)) return x < 0 ? -1.f : 1.f;
+        return x * std::sqrt(invCbrt(t));
     }
 
     void applyVoice() {
@@ -393,6 +394,7 @@ private:
         body.peak(sr, 210, 0.7, voice.body);             // stops dropped chords turning to mud before the clipper
         eqLow.lowshelf(sr, 130, voice.low); eqLowMid.peak(sr, 330, 0.9, voice.lowMid);
         eqMid.peak(sr, 850, 0.8, voice.mid); eqHigh.peak(sr, 2600, 0.7, voice.high);
+        darkSpan = std::log2(voice.darkHi / voice.darkLo);
         trF = coef(1.2f); trFr = coef(24); trS = coef(45); trSr = coef(160); trD = coef(voice.darkMs); trA = coef(0.42f);
         e1Rel = coef(voice.relMs); e2Att = coef(35 + voice.attMs); e2Rel = coef(520); e1Att = coef(voice.attMs);
         postHp.highpass(os, voice.hpHz, 0.7);
@@ -492,8 +494,8 @@ private:
         tr = hit > tr ? tr + trA * (hit - tr) : tr + trD * (hit - tr);
         if (--darkTick <= 0) {
             darkTick = 8;
-            const float shift = std::exp2((sTone.y - 0.5f) * (sTone.y > 0.5f ? 6.f : 3.f) + (ov - 0.4f) * 1.5f) * mOpen.y;
-            const float fc = std::min(voice.darkLo * std::pow(voice.darkHi / voice.darkLo, tr) * shift, float(sr) * 0.42f);
+            const float shift = fastExp2((sTone.y - 0.5f) * (sTone.y > 0.5f ? 6.f : 3.f) + (ov - 0.4f) * 1.5f) * mOpen.y;
+            const float fc = std::min(voice.darkLo * fastExp2(darkSpan * tr) * shift, float(sr) * 0.42f);
             dark[0].set(sr, fc, 0.54f); dark[1].set(sr, fc * 1.35f, 0.9f);
         }
         return dark[1].lp(dark[0].lp(x));

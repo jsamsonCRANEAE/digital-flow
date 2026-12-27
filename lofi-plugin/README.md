@@ -106,7 +106,7 @@ The presets named after songs are only slightly better than the old ones on pass
 - The delay is shorter and reported to the DAW.
 - Two low notes a whole step apart no longer sound rough through Drop. Stray energy there fell from -6 to -24 dB.
 - New: Touch, Double, Whammy, Echo, A/B, tuner and saved presets.
-- It uses about 40% more CPU than 1.1, mostly for the cleaner Drop.
+- It used about 40% more CPU than 1.1, mostly for the cleaner Drop. Version 1.2.3 cut that by about 43% without changing the sound: the Windows runtime's sines, powers and cube roots were ten to twenty times slower than they needed to be, and the pitch drop's transform now works on four values at a time.
 
 The score is unchanged within its margin of error. These changes are about playing it, not about the match.
 
@@ -172,7 +172,7 @@ sudo apt install cmake git zip g++-mingw-w64-x86-64-posix
 | `src/LofiPlugin.cpp`, `src/LofiUI.cpp` | Plugin and interface, built on [DPF](https://github.com/DISTRHO/DPF) |
 | `art/` | Blender Cycles scenes for the whole interface. `layout.py` holds every position |
 | `assets/lofi.pak` | The rendered frames |
-| `tests/` | `render.cpp` processes a WAV offline, `checks.cpp` stress-tests the engine |
+| `tests/` | `render.cpp` processes a WAV offline, `checks.cpp` stress-tests the engine, `judge.py` compares a change with an earlier version on every preset: sound and CPU |
 | `patches/` | A DPF fix for parameter changes sent while the transport is stopped |
 
 To re-render the artwork, install Blender's Python module (`pip install bpy`) plus `numpy`, `scipy`, `pillow` and `fonttools`, then in `art/`:

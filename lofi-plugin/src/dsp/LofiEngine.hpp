@@ -47,7 +47,7 @@ public:
         const float in = ap[1].process(ap[0].process(pre.at(preLen)));
         const float side = 0.35f * (l - r);
         ph += rate; if (ph >= 1) ph -= 1;
-        const float m = modDepth * std::sin(float(2 * kPi * ph));
+        const float m = modDepth * sinTurn(ph);
         float v[8];
         for (int i = 0; i < 8; ++i) v[i] = damp[i].lp(d[i].lin(len[i] + ((i & 1) ? m : -m))) * g[i];
         wl = hpL.process(0.5f * (v[0] - v[2] + v[4] - v[6]));
@@ -77,7 +77,7 @@ public:
     }
     void process(float& l, float& r) {
         turn += 0.5556 / sr; if (turn >= 1) turn -= 1;
-        const float cyc = 1.f + 0.45f * std::sin(float(2 * kPi * turn));
+        const float cyc = 1.f + 0.45f * sinTurn(turn);
         if (rng.uni() < float(26.0 / sr) * cyc) spawn(false);
         if (rng.uni() < float(1.1 / sr) * cyc) spawn(true);
         float o[2] = {0, 0};
@@ -215,7 +215,7 @@ private:
         const float f = sLp.next(), lm = sLpMix.next(), ph = sPhone.next();
         if (--tick <= 0) {
             tick = 16;
-            for (int c = 0; c < 2; ++c) { lp[c].set(sr, std::exp2(f), 1.1); hp[c].set(sr, 380, 0.8); hp2[c].set(sr, 380, 0.8); }
+            for (int c = 0; c < 2; ++c) { lp[c].set(sr, fastExp2(f), 1.1); hp[c].set(sr, 380, 0.8); hp2[c].set(sr, 380, 0.8); }
         }
         const float wm = sWarm.next();
         for (int c = 0; c < 2; ++c) {
@@ -249,8 +249,7 @@ private:
         drift += 0.00004f * (rng.bi() * 12.f - drift);
         for (int c = 0; c < 2; ++c) wowLine[c].push(x[c]);
         if (ww > 0) {
-            const float tp = 2.f * float(kPi);
-            const float m = 0.62f * std::sin(tp * float(w1)) + 0.38f * std::sin(tp * float(w3)) + 0.055f * std::sin(tp * float(w2)) + drift;
+            const float m = 0.62f * sinTurn(w1) + 0.38f * sinTurn(w3) + 0.055f * sinTurn(w2) + drift;
             const double d = 1.0 + sr * 0.0042 * double(ww) * double(clampf(1.25f + m, 0.f, 3.f));
             for (int c = 0; c < 2; ++c) {
                 const float bl = std::min(1.f, ww * 200.f);

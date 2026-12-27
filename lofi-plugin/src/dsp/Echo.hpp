@@ -28,7 +28,7 @@ public:
         const double step = glide * (want - time), most = 0.45;       // at most a fifth or so of pitch bend on the way
         time += step > most ? most : step < -most ? -most : step;
         lfo = lfo + 0.47 / sr; if (lfo >= 1) lfo -= 1;
-        const double wow = sr * 0.00035 * std::sin(2 * kPi * lfo);
+        const double wow = sr * 0.00035 * double(sinTurn(lfo));
         const float y = lp.process(hp.process(line.cubic(std::max(2.0, time + wow))));
         line.push(softClip(x + y * r));
         return y * m;

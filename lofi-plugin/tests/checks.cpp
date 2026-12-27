@@ -198,6 +198,36 @@ int main() {
         }
         check("tuner is within 2 cents from A1 to E4", worst < 2, worst);
     }
+    {   // the fast maths against the real thing
+        double e = 0, sn = 0, at = 0, cb = 0;
+        for (int i = 0; i < 400000; ++i) {
+            const float x = -40.f + 80.f * U(g), t = 20.f * (U(g) - .5f), y = 2.f * U(g) - 1.f, z = 2.f * U(g) - 1.f, q = std::pow(10.f, 12.f * U(g));
+            e = std::max(e, std::fabs(double(fastExp2(x)) / std::exp2(double(x)) - 1));
+            sn = std::max({sn, std::fabs(double(sinTurn(t)) - std::sin(2 * kPi * double(t))), std::fabs(double(cosTurn(t)) - std::cos(2 * kPi * double(t)))});
+            at = std::max(at, std::fabs(double(fastAtan2(y, z)) - std::atan2(double(y), double(z))));
+            cb = std::max(cb, std::fabs(double(invCbrt(q)) * std::cbrt(double(q)) - 1));
+        }
+        check("fast power of two, relative error", e < 1e-6, e);
+        check("fast sine and cosine", sn < 1e-6, sn);
+        check("fast arctangent", at < 1e-6, at);
+        check("fast inverse cube root, relative error", cb < 1e-6, cb);
+        check("fast maths survives zero, NaN and huge values", fastAtan2(0, 0) == 0 && std::isfinite(fastExp2(NAN)) && std::isfinite(fastExp2(1e9f)) && fastExp2(-1e9f) >= 0, fastExp2(1e9f));
+    }
+    for (int len : {256, 512, 1024, 2048, 4096, 8192, 16384, 32768}) {   // the transform against the definition, at every size any sample rate can ask for
+        FftR f; f.init(len);
+        std::vector<float> x(size_t(len), 0.f), re(size_t(len / 2 + 1)), im(re), y(x);
+        for (auto& v : x) v = U(g) - .5f;
+        f.forward(x.data(), re.data(), im.data());
+        double bad = 0;
+        for (int k : {0, 1, 7, len / 8 + 3, len / 4, len / 2 - 1, len / 2}) {
+            double a = 0, b = 0;
+            for (int i = 0; i < len; ++i) { const double w = 2 * kPi * double((int64_t(i) * k) % len) / len; a += x[size_t(i)] * std::cos(w); b -= x[size_t(i)] * std::sin(w); }
+            bad = std::max(bad, std::hypot(a - re[size_t(k)], b - im[size_t(k)]) / std::sqrt(double(len)));
+        }
+        f.backward(re.data(), im.data(), y.data());
+        for (int i = 0; i < len; ++i) bad = std::max(bad, double(std::fabs(x[size_t(i)] - y[size_t(i)])));
+        if (bad > 1e-5 || len == 8192) check("transform matches its definition and inverts", bad < 1e-5, bad);
+    }
     std::printf("%d failure(s)\n", failures);
     return failures != 0;
 }

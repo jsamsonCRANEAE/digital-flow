@@ -2,6 +2,8 @@
 // No framework dependency, no allocation after prepare().
 #pragma once
 
+#include "FastMath.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -12,7 +14,7 @@ namespace lofi {
 
 constexpr double kPi = 3.14159265358979323846;
 
-inline float dbToGain(float db) { return std::pow(10.0f, db * 0.05f); }
+inline float dbToGain(float db) { return fastExp2(db * 0.166096405f); }
 inline float gainToDb(float g) { return 20.0f * std::log10(std::max(g, 1e-9f)); }
 inline float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
 inline float lerp(float a, float b, float t) { return a + (b - a) * t; }
@@ -299,7 +301,7 @@ template <int CH> struct SpliceShifter {
         float gNew = 1.f, gOld = 0.f;
         if (fade > 0) {
             const float t = float(fade) / float(fadeN);
-            gOld = 0.5f - 0.5f * std::cos(float(kPi) * t);
+            gOld = 0.5f - 0.5f * cosTurn(0.5 * double(t));
             gNew = 1.f - gOld;
             const float n = 1.f / std::sqrt(gNew * gNew + gOld * gOld + 2.f * gNew * gOld * corr);
             gNew *= n; gOld *= n;

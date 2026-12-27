@@ -30,7 +30,7 @@ struct NoteShape {
         else held += settle * (f - held);
         lift += rise * (jump - lift);
         const float db = snap * lift;
-        return db < 1e-4f ? 1.f : std::exp(db * 0.1151293f);
+        return db < 1e-4f ? 1.f : fastExp(db * 0.1151293f);
     }
 
 private:

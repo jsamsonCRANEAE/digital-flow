@@ -97,7 +97,7 @@ private:
             const float sure = clampf((10.f * std::log10(pw[i] / under) - 2.f) * 0.1f, 0.f, 1.f);
             if (sure <= 0.f) continue;
             const float re = br[i] * pr[i] + bi[i] * pi[i], im = bi[i] * pr[i] - br[i] * pi[i];
-            const float f = float(std::atan2(im, re) * fs / (2.0 * kPi));
+            const float f = float(double(fastAtan2(float(im), float(re))) * fs / (2.0 * kPi));
             const float m = float(kLow + i);
             if (!(std::fabs(f / float(hz(m)) - 1.f) < 0.06f)) continue;
             if (depth(m) <= 0.f) continue;
