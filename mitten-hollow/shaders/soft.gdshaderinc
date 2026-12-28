@@ -28,7 +28,7 @@ void fragment() {
 	vec3 col = pow(COLOR.rgb, vec3(1.72)) * tint;
 	col = mix(vec3(dot(col, vec3(0.3, 0.6, 0.1))), col, 1.02) * (0.965 + 0.07 * floor(h * 3.0) / 2.0);
 	float sn = UV2.y > 0.05 ? step(h, wn.y > 0.5 ? 0.5 + 0.6 * UV2.y : 0.62 * UV2.y) : 0.0;
-	sn = max(sn, step(hash3(cell + 7.0), snowed * (0.55 + 0.45 * wn.y)));
+	if (snowed > 0.0) { sn = max(sn, step(hash3(cell + 7.0), snowed * (0.55 + 0.45 * wn.y))); }      // (without the question, a few cubes whose number is exactly 0 are white all year round)
 	col = mix(col, vec3(0.80, 0.84, 0.92) * (0.95 + 0.05 * h), sn);
 	cast = 0.0; thin = 0.0; shine = vec4(0.0, 0.0, 0.0, 1.0); sunny = 0.0;
 	if (CAMERA_VISIBLE_LAYERS == uint(2)) { // your twin in the ice: the same cubes, more simply lit
