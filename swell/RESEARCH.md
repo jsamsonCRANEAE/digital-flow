@@ -248,7 +248,7 @@ A good moment cannot be asked for twice, so the page has to have it already. Wha
 | An export at 96 kHz, fullest part | 57% of real time | 37% |
 | Playing live, same part, the audio thread | 61 to 70% | 56 to 64% |
 
-The first touch was slow because the room an instrument stands in was only built when it was needed. It is now there before the hand is. The cheaper way to make rooms saves most of the work of an export. Live it is not used: it very probably made the engine fall behind once by a buffer, and a take came out 12 ms late. Not one saving is worth that.
+The first touch was slow because the room an instrument stands in was only built when it was needed. It is now there before the hand is. The cheaper way to make rooms saves most of the work of an export. Live it is not used: with it, one take came out 12 ms late. Whether the rooms did that is open. The sound server that stands in for an interface in the tests later turned out to be unsteady itself, and with that repaired, takes land about 1 ms off the beat. Until it is settled, recording comes first.
 
 All of it was played by scripts. What is still unmeasured is the delay of a real interface and a real controller.
 

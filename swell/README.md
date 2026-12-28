@@ -133,7 +133,7 @@ The open song is in `localStorage` (`swell.v1`), where older versions of the pag
 - *As it is* only sets the level, so the highest peak is at -1 dB. *For streaming* and *Loud* turn the song up or down to -14 or -9 LUFS (ITU-R BS.1770-4), and peaks that would pass -1 dB are held back by a limiter that sees them 5 ms ahead, by 7 dB at the most. If that is not enough, the box says where it stopped.
 - The band files start and end with the mix. They include the band's place, room, effect and the glue of the whole mix, so they add up to the mix as it was before its highest peaks were rounded off. Bars that use Grit add up only roughly, because Grit is made from the whole mix.
 - With **Each band as its own file** on, the slow drift of the instruments runs a little differently, so that mix is not the same file as one without it. It is equally loud.
-- Moving bands costs processing. In the fullest part of the starter song at 96 kHz an export took 50% of real time with every band moved, against 37% with none, on the test machine. Playing live takes more, about 60% with none moved, because the cheaper way to make the rooms is kept away from recording. If a slower computer stutters, play at 48 kHz: the export can still be 96.
+- Moving bands costs processing. In the fullest part of the starter song at 96 kHz an export took 50% of real time with every band moved, against 37% with none, on the test machine. Playing live takes more, about 60% with none moved, because the cheaper way to make the rooms is only used in exports. If a slower computer stutters, play at 48 kHz: the export can still be 96.
 
 ## Tests
 
