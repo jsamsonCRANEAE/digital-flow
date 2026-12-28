@@ -161,7 +161,7 @@ func ring_bell() -> void:
 # ---------------------------------------------------------------- flow
 func to_title() -> void:
 	if state != "boot": G.fight.leave(); save_game()
-	for p in G.players: _drop(p)
+	for p in G.players: _drop(p); if House.here(p): G.house.forget(p); G.house._through(p, false)      # the title looks out over the hollow, not at a wall
 	G.visit.leave(); Desk.clear(); G.ui.hush(); G.party.host_first(); state = "title"; get_tree().paused = false; _pointer(); G.ui.show_title()
 func _drop(p: Player) -> void:
 	if p.mode == "sled": p.sled.dismount()

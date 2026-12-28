@@ -105,7 +105,7 @@ func _onto(p: Player) -> void: # head towards the empty side of the log, where t
 	for s: Vector3 in G.world.seats:
 		var d := G.flat(s - p.position); if d.length() > 0.3 and d.length() < near: near = d.length(); lap_side = 1 if d.dot(side) > 0.0 else -1
 	act = "lap"; offered = false; _leap(_lap(p), 0.45, "lap"); _lap_t = 0.0; p.look_in(p.yaw + PI + lap_side * 1.05, -0.24, 3.5, 1.3)
-func _still() -> bool: var p := G.player; return p.vel.length() < 0.4 and p.charge < 0.0 and not p.in_fight and p.mode in ["free", "sit", "angel"]
+func _still() -> bool: var p := G.player; return p.vel.length() < 0.4 and p.charge < 0.0 and not p.in_fight and p.mode in ["free", "sit", "angel", "rest"]
 
 func _leap(to: Vector3, h := 0.35, next := "") -> void:
 	var d := position.distance_to(to); leap = {"from": position, "to": to, "t": 0.0, "secs": 0.30 + d * 0.13, "h": maxf(h, to.y - position.y + 0.22)}; then = next; vel = Vector3.ZERO; perched = false; var f := G.flat(to - position); if f.length() > 0.1: yaw = G.yaw_of(f)

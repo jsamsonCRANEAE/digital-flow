@@ -71,7 +71,8 @@ func _up(pl: Player) -> void:
 	if pl.mode == "sled": pl.sled.dismount()
 	if pl.mode in ["ride", "pillion"]: G.turn(pl, pl.mount.lose.bind(pl))
 	if pl.mode == "roll": G.builds.set_down(pl)
-	if pl.mode in ["sit", "angel"]: pl.mode = "free"
+	if G.house: G.house.forget(pl)      # no half open door
+	if pl.mode in ["sit", "angel", "rest"]: pl.mode = "free"
 	pl.bonks = 0
 
 ## Who logged in during the match, or whose controller was away for a while, is in from the next round (or the next wave) on: on the side they
@@ -113,7 +114,7 @@ func _line() -> void:
 	for t in 2:
 		var list := warm_team if t == 0 else cool_team; var s := -1.0 if t == 0 else 1.0; var size := maxi(3, list.size())
 		for i in list.size():
-			var k := list[i]; if k.mode in ["sit", "angel"]: k.mode = "free"
+			var k := list[i]; if k.mode in ["sit", "angel", "rest"]: k.mode = "free"
 			k.set_team(t, true); k.fresh()
 			var z: float = ([0.0, -4.6, 4.6] if size == 3 else [-1.7, 1.7, -5.4, 5.4])[i]; var x := 13.2 - (0.0 if i else 0.4)
 			if kind == "guard" and absf(z) < 2.0: x = 12.0; z = z if z != 0.0 else 1.7
