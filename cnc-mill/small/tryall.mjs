@@ -57,7 +57,7 @@ export function score(d) {
 const only = Object.fromEntries((typeof process !== 'undefined' ? process.argv.slice(2) : []).map(a => a.split('=')));
 export function all() { let L = [{}]; for (const k in OPTIONS) L = L.flatMap(d => Object.keys(OPTIONS[k]).map(v => ({ ...d, [k]: v }))); return L.filter(d => Object.entries(only).every(([k, v]) => d[k] === v)).filter(d => !(OPTIONS.frame[d.frame].column && d.bridge === 'tall')); }      // a column mill has no bridge
 
-if (process.argv[1].endsWith('tryall.mjs')) {
+if (process.argv[1]?.endsWith('tryall.mjs')) {
   const t0 = Date.now(), S = all().map(score).sort((a, b) => a.fails - b.fails || b.odds.win - a.odds.win), pass = S.filter(s => !s.fails), b = S[0], u = X.rng(3), tk = Array.from({ length: 2000 }, () => taig(u)).sort((x, y) => x - y);
   console.log(`${S.length} designs in ${((Date.now() - t0) / 1e3).toFixed(0)} s. ${pass.length} beat the Taig on every rule.`);
   console.log(`Taig stiffness estimate ${TAIG_K.toFixed(1)} (${tk[200].toFixed(1)} to ${tk[1800].toFixed(1)}) N/um`);
