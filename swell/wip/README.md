@@ -4,6 +4,6 @@ Eight upgrades, going in one at a time. Each is finished, attacked by a separate
 
 | Folder | What | State |
 |---|---|---|
-| `moves` | A sound that changes through the song | Being built |
+| `moves` | A sound that changes through the song | Built, being reviewed |
 
 The tools in `tools/` were used to build and combine them. Their paths point to a temporary folder.
