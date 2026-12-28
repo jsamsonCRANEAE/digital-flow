@@ -226,6 +226,17 @@ Two mistakes were caught by measuring. The first rooms were up to five seconds l
 
 **Not tested:** nobody has listened to these instruments yet. The figures say they are in tune, even, clean and quick enough. They cannot say they are beautiful or moving. That needs ears.
 
+## A chorus with its own bassline
+
+This was the biggest musical gap: each built-in sound had one loop for the whole song. Now any section can have its own.
+
+- **It is a line of plain words, not a new view.** With a sound open it reads "Full 37 plays: The main loop / Its own loop".
+- **Sections are read from the shape, so loops belong to bars.** They move, repeat and vanish with their bars. When a whole new shape is chosen, each loop goes to the sections of the same name instead, because a chorus bassline belongs to the chorus.
+- **A note's place in the shape is its rank in its own loop.** The first version ranked it against the band's fullest loop, so adding a hit to the chorus removed hits from half-open sections elsewhere. A reviewer found it by comparing every note of every other section before and after. Now a change in one section changes 0 notes in any other, in all eight bands.
+- **Comparing must be free.** Going back to the main loop used to throw the section's own away.
+
+Checked on 14 random songs with up to six loops in every band: all 25,956 notes agree between what is heard, what is drawn and what the MIDI file holds, and 105 moves, copies and deletions keep every bar's loop.
+
 ## Keeping work safe
 
 A feature that promises safety has to be attacked, not only tested. Its own tests passed. Then a separate reviewer, whose only job was to lose work, found ten ways to do it. The three that mattered most:
@@ -244,7 +255,6 @@ One older fault in the sound came to light through a test that failed only now a
 
 - Load plugins or use ASIO drivers. A MIDI keyboard should play the instruments in Chrome and Edge, but no real one has been tried
 - Hear your input through the effects without delay. A browser cannot do that, so Swell can play you the effect alone over your interface's direct monitoring
-- Hold more than one loop per built-in sound. This is the biggest musical gap: a chorus often needs a different bassline, not just more layers. Your own recordings already can, one take for each section
 - Prove it is easier. Nobody has been tested on it
 
 ## The next experiment

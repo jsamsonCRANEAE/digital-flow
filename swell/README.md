@@ -11,10 +11,13 @@ Melody sits above a horizon and rhythm below it. Time runs along the horizon.
 - **Draw, Step, Flip**: sculpt freely, cut two-bar blocks, or make exceptions
 - **Strum**: drag across the strings beside a name to play that sound by hand. Nothing in the song changes
 - **Songs**: tap the song's name beside the wordmark. Name it, start a new one, duplicate it, delete it or open another. A new song is empty and wide open, so whatever you add is heard
-- **Names**: tap a name to open its loop in place, drag it to reorder (on a touch screen, hold it first)
+- **Names**: tap a name to open its loop in place, drag it to reorder (on a touch screen, hold it first). Tap to add or remove a note, drag it sideways for length, up or down for strength. Brighter notes stay longest as the shape thins
 - **Shapes**: six whole arrangements to start from
 - **Touch**: one finger pulls or draws, two fingers move and stretch time
 - **Sections**: tap a name on the horizon to record into it, loop it, move it earlier or later, duplicate, delete or reshape it. **Smooth both joins** makes the two bars before each edge lean into what comes next
+- **A section can have its own loop**: open a sound, tap a section's name on the horizon, then **Its own loop**. It starts as a copy of what played there. Sections can share a loop, up to six for each sound. Going back to the main loop keeps the other one until you close the page, so you can compare. A bracket on the strings shows where a sound plays something other than its main loop. Choose another shape and each loop goes along to the sections of the same name
+- **While the song plays** the notes on screen go along with it until you touch them. **Follow the song** picks it up again
+- **By keyboard**, with the notes focused: arrows move, Enter adds or removes, Shift with the arrows changes length and strength
 - **Controller**: pair an Xbox, PlayStation or similar game controller over Bluetooth and press a button on it
 - **Instruments**: play seven instruments made from recordings of real things, change what they do, and record what you play into a section
 - **Record**: play into a chosen section, through an effect, or drop in audio files
@@ -114,7 +117,7 @@ The open song is in `localStorage` (`swell.v1`), where older versions of the pag
 
     node test/record.test.js 96000           # also 44100, playing, timing and section; Linux with PulseAudio
 
-Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops strum strings font takes arrange punch real without again touch play perform after mine safe`. `safe` covers saving, songs, versions and song files. The eight before it cover the instruments: tuning, a browser that can't make them, a second visit, how they answer the hand, playing, recording a performance, keeping one afterwards, and instruments of your own.
+Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops strum strings font takes arrange punch real without again touch play perform after mine safe own`. `safe` covers saving, songs, versions and song files, `own` the loops of a section and how hard a note is. The eight before them cover the instruments: tuning, a browser that can't make them, a second visit, how they answer the hand, playing, recording a performance, keeping one afterwards, and instruments of your own.
 
 `record.test.js` checks every sample of a take for breaks. `STRINGS=1` in front of it draws with the software renderer, the heaviest case.
 

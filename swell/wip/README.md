@@ -1,6 +1,6 @@
 # Paused work
 
-Eight upgrades, going in one at a time. Each is finished, attacked by a separate reviewer, run through every test, and only then put in `index.html` and taken out of this folder. **In so far: `safe`.** Nothing below is in the page yet.
+Eight upgrades, going in one at a time. Each is finished, attacked by a separate reviewer, run through every test, and only then put in `index.html` and taken out of this folder. **In so far: `safe`, and `loops`, whose last full run was still going when it was committed.** Nothing else below is in the page yet.
 
 | Folder | What | State |
 |---|---|---|
