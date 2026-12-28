@@ -11,19 +11,19 @@ So the order is:
 3. Correct the design, and export these files again.
 4. Have someone qualified check the design, then order.
 
-There are 17 files for 29 pieces, about 96 kg (212 lb) of metal. Every file is in **millimeters**. If a shop's page shows the front plate as anything but 400 x 91 mm (15.75 x 3.58 in), it has read the units wrong.
+There are 16 files for 27 pieces, about 87 kg (191 lb) of metal. Every file is in **millimeters**. If a shop's page shows the front plate as anything but 400 x 91 mm (15.75 x 3.58 in), it has read the units wrong.
 
 No hole has a thread.
 
 ## 1. Tubes: a tube laser shop
 
-Ask for a shop that can take 6 x 6 in tube and a 3/8 in wall. Many online shops can't. The two bed tubes are mirror images, so there is one file for each.
+Ask for a shop that can take 6 x 6 in tube and a 3/8 in wall. Many online shops can't. The two bed tubes are mirror images, so there is one file for each. The column has one rectangular window low in its back wall. A hand goes in there during the build, so ask for its edges to be smooth.
 
 | File | Qty | Material | Thickness | Finish | Size | Round holes in each | Measure first |
 |---|---|---|---|---|---|---|---|
-| `tube_bed-tube-right_qty1_A500-steel_6x6x0.250in-tube_mm.step` | 1 | A500 steel, grade B or C | 6 x 6 in tube, 1/4 in wall | Bare, deburred inside and out. Painted at home | 6.00 x 24.29 x 6.00 in (152.4 x 617 x 152.4 mm) | 38 (8 of 5.5 mm, 2 of 6.6 mm, 4 of 9.0 mm, 8 of 11.0 mm, 2 of 13.0 mm, 8 of 16.0 mm, 6 of 22.0 mm) | Y rails, feet |
-| `tube_bed-tube-left-mirrored_qty1_A500-steel_6x6x0.250in-tube_mm.step` | 1 | A500 steel, grade B or C | 6 x 6 in tube, 1/4 in wall | Bare, deburred inside and out. Painted at home | 6.00 x 24.29 x 6.00 in (152.4 x 617 x 152.4 mm) | 38 (8 of 5.5 mm, 2 of 6.6 mm, 4 of 9.0 mm, 8 of 11.0 mm, 2 of 13.0 mm, 8 of 16.0 mm, 6 of 22.0 mm) | Y rails, feet |
-| `tube_column_qty1_A500-steel_6x6x0.250in-tube_mm.step` | 1 | A500 steel, grade B or C | 6 x 6 in tube, 1/4 in wall | Bare, deburred inside and out. Painted at home | 6.00 x 6.00 x 30.91 in (152.4 x 152.4 x 785 mm) | 36 (28 of 11.0 mm, 8 of 22.0 mm) | Nothing bought, but it must match the other three tubes |
+| `tube_bed-tube-right_qty1_A500-steel_6x6x0.250in-tube_mm.step` | 1 | A500 steel, grade B or C | 6 x 6 in tube, 1/4 in wall | Bare, deburred inside and out. Painted at home | 6.00 x 24.29 x 6.00 in (152.4 x 617 x 152.4 mm) | 30 (8 of 5.5 mm, 2 of 6.6 mm, 4 of 9.0 mm, 8 of 11.0 mm, 2 of 13.0 mm, 6 of 22.0 mm) | Y rails, feet |
+| `tube_bed-tube-left-mirrored_qty1_A500-steel_6x6x0.250in-tube_mm.step` | 1 | A500 steel, grade B or C | 6 x 6 in tube, 1/4 in wall | Bare, deburred inside and out. Painted at home | 6.00 x 24.29 x 6.00 in (152.4 x 617 x 152.4 mm) | 30 (8 of 5.5 mm, 2 of 6.6 mm, 4 of 9.0 mm, 8 of 11.0 mm, 2 of 13.0 mm, 6 of 22.0 mm) | Y rails, feet |
+| `tube_column_qty1_A500-steel_6x6x0.250in-tube_mm.step` | 1 | A500 steel, grade B or C | 6 x 6 in tube, 1/4 in wall | Bare, deburred inside and out. Painted at home | 6.00 x 6.00 x 30.91 in (152.4 x 152.4 x 785 mm) | 28 (20 of 11.0 mm, 8 of 22.0 mm), plus 1 hand window, 100 x 106 mm, in the back wall | Nothing bought, but it must match the other three tubes |
 | `tube_riser-box_qty1_A500-steel_6x3x0.375in-tube_mm.step` | 1 | A500 steel, grade B or C | 6 x 3 in tube, 3/8 in wall | Bare, deburred inside and out. Painted at home | 6.00 x 3.00 x 17.60 in (152.4 x 76.2 x 447 mm) | 48 (18 of 5.5 mm, 8 of 6.6 mm, 8 of 11.0 mm, 14 of 16.0 mm) | Z rails, screw bearing, Z motor |
 
 ## 2. Flat plates: an online or local laser or waterjet shop
@@ -36,15 +36,12 @@ Ask for a shop that can take 6 x 6 in tube and a 3/8 in wall. Many online shops 
 | `flat_table-pad_qty4_A36-steel_0.500in_mm.dxf` | 4 | A36 steel | 1/2 in | Bare, both faces and all holes deburred | 7.64 x 1.73 in (194 x 44 mm) | 8 (8 of 6.5 mm) | Slotted table, X carriages and rails |
 | `flat_x-nut-plate_qty1_A36-steel_0.500in_mm.dxf` | 1 | A36 steel | 1/2 in | Bare, both faces and all holes deburred | 2.68 x 3.70 in (68 x 94 mm) | 8 (4 of 6.5 mm, 4 of 9.0 mm) | Nut housing |
 | `flat_table-end-plate_qty2_A36-steel_0.500in_mm.dxf` | 2 | A36 steel | 1/2 in | Bare, both faces and all holes deburred | 3.11 x 4.49 in (79 x 114 mm) | 12 (12 of 6.6 mm) | Slotted table, screw bearing, X motor |
-| `flat_lifting-plate_qty2_A36-steel_0.500in_mm.dxf` | 2 | A36 steel | 1/2 in | Bare, both faces and all holes deburred. Painted at home | 10.71 x 9.53 in (272 x 242 mm) | 9 (4 of 11.0 mm, 5 of 14.0 mm) | Head parts, since their weight moves the balance point |
 | `flat_nut-keeper_qty2_A36-steel_0.3125in_mm.dxf` | 2 | A36 steel | 5/16 in | Bare, both faces and all holes deburred | 3.11 x 4.49 in (79 x 114 mm) | 4 (4 of 6.6 mm), plus 4 slots | Slotted table |
 | `flat_head-plate_qty1_6061-T6-aluminum_0.500in_mm.dxf` | 1 | 6061-T6 aluminum | 1/2 in | Bare, both faces and all holes deburred | 12.83 x 8.86 in (326 x 225 mm) | 34 (22 of 6.5 mm, 12 of 6.6 mm) | Both spindles, motor mount, Z carriages, nut housing |
 | `flat_head-spacer_qty2_6061-T6-aluminum_0.500in_mm.dxf` | 2 | 6061-T6 aluminum | 1/2 in | Bare, both faces and all holes deburred | 1.73 x 8.19 in (44 x 208 mm) | 8 (8 of 6.5 mm), plus 1 square hole, 8.3 mm, that traps an M5 square nut | Z carriages |
 | `flat_x-nut-shim_qty1_6061-T6-aluminum_0.097in_mm.dxf` | 1 | 6061-T6 aluminum | 0.097 in (2.46 mm) | Bare, both faces and all holes deburred | 1.57 x 2.05 in (40 x 52 mm) | 4 (4 of 5.5 mm) | Nut housing |
 
 No round hole in the 1/2 in plates is under 6.5 mm. A common guide is that a laser-cut hole should be at least half as wide as the plate is thick, which is 6.35 mm here, so most laser shops should be able to cut them all without drilling. The 6.5 mm holes take M5 screws. They're loose on purpose, and the build uses washers or spacers there, so a shop shouldn't shrink them.
-
-The lifting plates carry the whole mill on a hoist. Ask for the steel's certificate with them.
 
 ## 3. Bent parts: a shop that laser cuts and bends sheet metal
 

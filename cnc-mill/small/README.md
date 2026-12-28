@@ -13,7 +13,7 @@ Can a mill we build ourselves be better and cheaper than a Taig 5023CNC at $3,29
 | 5 | 576 | The finished design: thicker head support, real sizes and piece counts | Slipped back. The bearing bore missed its 90% rule, or the price odds missed 80% |
 | 6 | 864 | A 3/8 in cutter in place of 8 mm, which bends less | Passed every rule. Likely $2,680, 86% |
 | 7 | 288 | Costs from the safety review: vented steel cabinet with fan, guard door switch, hoist rental | Beats every capability, likely $2,795, but only about 75% sure of being cheaper |
-| 8 | 4 | Safety fixes drawn into the 3D mill: outside stop button, vented cabinet, padlockable switch, lifting plates | Likely $3,029 with hoist gear (41% sure), or $2,810 built in place on the bench (72% sure) |
+| 8 | 4 | Safety fixes drawn into the 3D mill: outside stop button, vented cabinet, padlockable switch, lifting plates | Likely $3,029 with hoist gear (41% sure), or about $2,845 built in place on the bench (70% sure), counting the lumber, strap and padlock that needs |
 
 Round 8 is where it stands. It beats the Taig on every capability and at the likely price, but misses the rule that we be 80% sure of being cheaper.
 About 80% of the parts cost rests on at least one listing. The shop-made metal is the biggest unknown, and `quote-files/` settles it.
