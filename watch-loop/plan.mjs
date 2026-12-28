@@ -31,7 +31,7 @@ export const NEEDS = [
   ['iPhone and Android set it, nothing to install', 'Six real phones, 50 tries each', 'sim', '$LIGHT'],
   ['Keeps time within 10 seconds a month', 'Compare with your phone after 30 days', 'sim', 'Learns its own crystal error, to under 3 seconds a month'],
   ['Knob works through solid steel and glass', 'Turn, press, then hold a phone magnet near', 'sum', 'About 4 millitesla at the sensor, 80 times the Earth\u2019s field'],
-  ['Stays dry', 'A night under water, then 3 bar in the tester', 'open', 'The seal has 1 mm of flat steel beside each screw, on paper'],
+  ['Stays dry', 'A night under water, then 3 bar in the tester', 'open', 'An O-ring runs inside all six screws, squeezed 21 to 29 percent, on paper'],
   ['Survives a drop', 'Three 1 m drops onto wood, filmed', 'open', 'No maker gives a figure for this display'],
   ['Never shows a wrong time when cold or flat', 'Freezer, and a drained cell', 'sim', 'Stops drawing below 5 \u00b0C and says so. Alarms still ring'],
   ['Children cannot reach the battery', 'UL 4200A at a lab', 'open', 'Screws must stay with the back. That is designed, not tested'],

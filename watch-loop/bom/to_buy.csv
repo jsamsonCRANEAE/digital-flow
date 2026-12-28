@@ -17,7 +17,7 @@ stage,kind,item,exactly what,how many,usd each,where,link,price,check first
 3 Your own board,Part,Post and duty on the boards,Depends on the day,1,60,JLCPCB,,Guess,
 3 Your own board,Part,Vibration motor for the boards,Vybronics VG0832013D. You solder it,5,3.62,DigiKey,https://www.digikey.com/en/products/detail/vybronics-inc/VG0832013D/9974290,Seen 2026-12-28,
 3 Your own board,Part,Side spring for the cell,Keystone 110. You solder it,5,0.27,"DigiKey, 4499205",,Seen 2026-12-28,
-3 Your own board,Tool,Programmer,STLINK-V3MINIE. The test board from stage 1 can only program itself,1,11.74,"DigiKey, seen on findchips.com",https://www.findchips.com/detail/STLINK-V3MINIE/STMicroelectronics,Seen 2026-12-28,
+3 Your own board,Tool,Programmer,STLINK-V3MINIE. It also carries the text the board prints. The test board from stage 1 can only program itself,1,11.74,"DigiKey, seen on findchips.com",https://www.findchips.com/detail/STLINK-V3MINIE/STMicroelectronics,Seen 2026-12-28,
 3 Your own board,Tool,Meter that reads microamps,For example Nordic PPK2. Skip it if you own one,1,107.3,DigiKey,https://www.digikey.com/en/products/detail/nordic-semiconductor-asa/NRF-PPK2/13557476,Seen 2026-12-28,
 4 Steel case,Part,Laser-cut set,"the twelve files in mechanical/order, quantities in order.csv. Sold as: 20 pieces incl. spares and drill guide",1,120.0,none: prices need an upload to app.sendcutsend.com,,Guess,$85 to $170
 4 Steel case,Part,Window glass,"flat clear mineral glass 1.5 thick, cut to 32.4 x 37.9. Sold as: 3 pieces 40 x 50 or larger",1,15.0,no flat 1.5 rectangle with a price found. esslinger.com has a curved one for cutting at $9.95: wrong shape,,Guess,

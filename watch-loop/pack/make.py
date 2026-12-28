@@ -3,7 +3,7 @@ import hashlib, pathlib, sys, zipfile
 R = pathlib.Path(__file__).parent.parent; out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else R / 'pack' / 'out'); out.mkdir(parents=True, exist_ok=True)
 START = """# Start here
 
-This is everything needed to build one e-ink watch. **Nobody has built it yet.** It is checked by calculation, by tests on a computer and by three separate reviewers, but not by a real board or a real case. That is why it goes in stages, and each stage ends in a test.
+This is everything needed to build one e-ink watch. **Nobody has built it yet.** It is checked by calculation, by tests on a computer and by reviewers who did not design it, but not by a real board or a real case. That is why it goes in stages, and each stage ends in a test.
 
 Open `build-book.html` in a browser first. It has the steps in order, with tick boxes, and says when to stop.
 

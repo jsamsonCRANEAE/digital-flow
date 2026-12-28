@@ -51,7 +51,7 @@ export const STAGES = [
     { k: 'steps', a: [
       ['bo-stock', 'Look at the stock first', 'Two parts were nearly gone on 28 December 2026: the processor and its stand-in, with 18 left between them, and the motion sensor. If the site cannot find one, stop and tell me.'],
       ['bo-turn', 'Check which way each part faces', 'Hold sheet 4 next to their preview. I could not open their part drawings, so the turns in the file are my best guess.', 'every red corner in the same place.', 'one is turned. Turn it in the preview before you pay.'],
-      ['bo-hand', 'Buy the parts you solder yourself', 'Five VG0832013D motors and five Keystone 110 springs from DigiKey, about $20.'],
+      ['bo-hand', 'Buy the parts you solder yourself', 'Five VG0832013D motors and five Keystone 110 springs from DigiKey, about $20. Also a programmer, STLINK-V3MINIE, about $12: the board from stage 1 can only program itself. And a meter that reads microamps if you own none, about $107.'],
       ['bo-pay', 'Read the total before you pay', 'I expect about $300 plus post and duty. I could not read their quote page.', '', 'it is over $400. Ask me first.'],
     ] },
     { k: 'h', t: 'When they arrive' }, { k: 'steps', a: [
@@ -98,6 +98,7 @@ export const STAGES = [
       ['fw-spacer', 'Choose the motor spacer', 'Press a ball of putty on the motor, close the back, open it and measure. Fit the printed spacer that is 0.35 mm less.'],
       ['fw-cell', 'Cell in', 'Nylon ring first, open side to the spring. The + side faces you.', '3 V on test pads 1 and 2 with the back off.', 'it restarts when you tap it. The cell is not held firmly.'],
       ['fw-close', 'Close it', 'New O-ring, thin grease, look for hairs with a loupe, star pattern. Repeat both water tests.'],
+      ['fw-drop', 'Before you promise one to anyone, drop one', 'One metre onto a wooden floor, on its face, its edge and its back, with the spare display inside. No maker gives a drop figure for this glass.', 'it still draws a clean face.'],
       ['fw-wear', 'Wear it for 30 days', 'Use its alarm every morning, with a second alarm as backup for the first week. Write down every wrong time and every missed buzz.', 'none of either.'],
     ] },
     { k: 'h', t: 'After 30 days' }, { k: 'read', a: [

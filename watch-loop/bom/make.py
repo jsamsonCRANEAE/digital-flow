@@ -21,7 +21,7 @@ add(3, 'Five boards: bare boards with ENIG', '32 x 37.65 mm, 4 layers', 1, 26, '
 add(3, 'Post and duty on the boards', 'Depends on the day', 1, 60, 'JLCPCB')
 add(3, 'Vibration motor for the boards', 'Vybronics VG0832013D. You solder it', 5, 3.62, 'DigiKey', 'https://www.digikey.com/en/products/detail/vybronics-inc/VG0832013D/9974290', True)
 add(3, 'Side spring for the cell', 'Keystone 110. You solder it', 5, .27, 'DigiKey, 4499205', '', True)
-add(3, 'Programmer', 'STLINK-V3MINIE. The test board from stage 1 can only program itself', 1, 11.74, 'DigiKey, seen on findchips.com', 'https://www.findchips.com/detail/STLINK-V3MINIE/STMicroelectronics', True, '', 'Tool')
+add(3, 'Programmer', 'STLINK-V3MINIE. It also carries the text the board prints. The test board from stage 1 can only program itself', 1, 11.74, 'DigiKey, seen on findchips.com', 'https://www.findchips.com/detail/STLINK-V3MINIE/STMicroelectronics', True, '', 'Tool')
 add(3, 'Meter that reads microamps', 'For example Nordic PPK2. Skip it if you own one', 1, 107.30, 'DigiKey', 'https://www.digikey.com/en/products/detail/nordic-semiconductor-asa/NRF-PPK2/13557476', True, '', 'Tool')
 CASE_SKIP = {'Ring magnet': 'bought in stage 1', 'Printing resin or PETG': None}
 for r in rows('mechanical/parts.csv'):
