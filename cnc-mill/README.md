@@ -52,7 +52,7 @@ It stops when every goal passes, when nothing helps any more, or at a round limi
 
 After each test gate, put the number in `measured.json` and run the loop again. Then `node cnc-mill/twin/build.mjs` updates the twin page.
 
-Latest result: 5 of 6 goals pass. Cost misses. The 3D model still shows the design as drawn, without the loop's changes.
+Latest result: 5 of 6 goals pass. Cost misses. The 3D model has the safety changes, but not the loop's cost and process changes.
 
 ## Cost
 
@@ -60,11 +60,12 @@ Parts and stand, with 10% added for freight and spares:
 
 | | Bought cheaply | Likely | Top |
 |---|---|---|---|
-| As drawn | $3,603 | $5,205 | $8,272 |
-| After the loop | $3,329 | $4,748 | $7,608 |
+| As drawn, with the locked door, roof and sealed cables | $4,098 | $6,063 | $9,724 |
+| After the loop | $3,824 | $5,606 | $9,060 |
 
-With accuracy ignored, the loop's cheapest combination is still about $4,330. So $4,000 has to come from good quotes, not from more redesign.
-Most prices are estimates or undated listings. Cutters, bore gauge, vise, computer, tools, hoist rental and electrician are extra, and so are the three open safety changes.
+The three safety changes add about $860 of that. The locking door switch is the biggest part, at $431 for the one listed in dollars.
+With accuracy ignored, the loop's cheapest combination is still about $5,190.
+Most prices are estimates or undated listings. Cutters, bore gauge, vise, computer, tools, hoist rental and electrician are extra.
 
 ## Known weak points
 
@@ -72,14 +73,21 @@ Most prices are estimates or undated listings. Cutters, bore gauge, vise, comput
 - Rail block stiffness is still a guess. Order carriages with medium preload (ZA), which the rail catalogue lists for machining centres.
 - The 24,000 rpm spindle has little torque, so no tapping and only small drills. Twin estimate: about 6.6 mm in aluminium.
 - A 120 V drive of this size needs its own 20 A circuit. Anything mains-powered should be checked by an electrician.
-- The machine weighs about 330 kg. It needs a floor-anchored steel stand rated for 500 kg, and a hoist. Never put it on a workbench.
+- The machine weighs about 340 kg. It needs a floor-anchored steel stand rated for 500 kg, and a hoist. Never put it on a workbench.
 - Guards, brake and stop circuit are meant to reduce risk. They are untested.
 
-## Open safety findings
+## Safety: what was added and what remains
 
-A review of the design found these. The build steps now cover the wiring, stand and lifting. The model itself has not been changed.
+Added to the 3D model after a review. Each is meant to work this way, and none has been built or tested.
 
-- The spindle can coast for several seconds after the door opens. A door switch that stays locked until it stops is not in the model.
-- A cable slot in the back plate gives chips a path to the control cabinet.
-- The guard is open on top, so broken cutters and chips can leave upwards.
-- A 1.5 kW drive on 120 V may draw more than a 20 A circuit allows at full power. Size the circuit from the drive's label.
+- The door stays locked by a spring, also with the power off, until a timer allows time for the cutter to stop with no brake. Set the timer from a measured coast.
+- A clear roof covers the guard, with a brushed slot for the head.
+- The back plate is closed. Cables reach the cabinet through a duct and sealed glands.
+
+Still open:
+
+- Fine chips, and possibly a broken cutter, can get through the brushed slot. Wear eye protection.
+- The top of the head moves above the roof, where a hand could reach it.
+- A 1.5 kW drive on 120 V may draw more than a 20 A circuit allows at full power. Limit its power in the settings, and size the circuit from its label.
+- Lock, tongue and gland sizes are typical ones. Check them against the parts bought before drilling.
+- An electrician should do or check the wiring, and a qualified person should check the design.

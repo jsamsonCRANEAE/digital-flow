@@ -5,18 +5,18 @@ No real measurements yet, so every figure is a prediction.
 
 | Goal | Target | As drawn | After the loop | |
 |---|---|---|---|---|
-| Parts, stand, freight and spares | at most $4,000 | $5,205 | $4,748 | **misses** |
+| Parts, stand, freight and spares | at most $4,000 | $6,063 | $5,606 | **misses** |
 | Stiffness at the cutter, weakest direction | at least 10 N/µm | 13.3 N/µm | 12.4 N/µm | passes |
 | Spindle drive draw at its power limit | at most 16 A | 25.6 A | 15.9 A | passes |
 | Lowest chance of any size passing | at least 90% | 2.6% | 91.1% | passes |
 | Machines that would chatter in roughing | at most 5% | 4% | 4% | passes |
 | Time for the test part | at most 120 min | 86 min | 109 min | passes |
 
-The cost is still $748 over. No other change on the list saves enough without failing another goal, so the rest needs a decision, not more searching.
+The cost is still $1,606 over. No other change on the list saves enough without failing another goal, so the rest needs a decision, not more searching.
 
-Biggest costs left: rail pairs with 4 blocks $420; 1.5 kw 120 v water-cooled spindle kit with drive and pump $400; polycarbonate $325; laser-cut steel plates $280; 6 x 6 x 3/8 in square steel tube $278.
+Biggest costs left: locking door switch with tongue $430; rail pairs with 4 blocks $420; 1.5 kw 120 v water-cooled spindle kit with drive and pump $400; polycarbonate $325; laser-cut steel plates $280.
 
-Cost range after the loop: $3,329 to $7,608. Weakest direction 9.5 to 13.8 N/µm on 9 machines in 10.
+Cost range after the loop: $3,824 to $9,060. Weakest direction 9.5 to 13.8 N/µm on 9 machines in 10.
 
 ## Changes it kept
 
@@ -41,7 +41,9 @@ Cost range after the loop: $3,329 to $7,608. Weakest direction 9.5 to 13.8 N/µm
 
 ## Never traded
 
-- Solid 1/4 in polycarbonate guard and its door switch
+- Solid 1/4 in polycarbonate guard with a clear roof
+- Door switch that stays locked until the cutter has had time to stop, with its timer
+- Closed back plate and sealed cable route
 - Safety relay with delayed output, two contactors, stop button and setup key
 - Power-off brake on the Z motor
 - Steel stand rated for 500 kg, anchored to the floor
@@ -49,6 +51,4 @@ Cost range after the loop: $3,329 to $7,608. Weakest direction 9.5 to 13.8 N/µm
 
 ## Waiting for the owner, and not in the cost
 
-- Door switch that stays locked until the cutter stops
-- Clear roof over the guard
-- Sealed cable route in place of the open slot
+- Whether a cheaper way to keep the door shut until the cutter stops is acceptable, checked by a qualified person

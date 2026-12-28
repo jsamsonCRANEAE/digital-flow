@@ -13,7 +13,7 @@ const line = (d, id) => cost(d).lines.find(l => l.id === id).v[1];
 const likely = 1.1 * BOM.reduce((s, b) => s + +b.likely, 0);
 ok('the drawn design costs what the parts list adds up to', Math.abs(cost(START).likely - likely) < 0.01, '$' + likely.toFixed(0));
 const all = Object.assign({}, START, ...MOVES.map(m => m.set));
-ok('no move makes the guard glass, safety parts or Z brake cheaper', ['glass', 'safety', 'zmotor', 'cabinet'].every(id => MOVES.every(m => line({ ...START, ...m.set }, id) === line(START, id)) && line(all, id) === line(START, id)));
+ok('no move makes the guard glass, safety parts or Z brake cheaper', ['glass', 'safety', 'zmotor', 'cabinet', 'doorlock', 'locktimer', 'roof'].every(id => MOVES.every(m => line({ ...START, ...m.set }, id) === line(START, id)) && line(all, id) === line(START, id)));
 ok('no move cuts travel below the locked size', all.travelX >= 350 && all.travelY >= 200);
 ok('every move changes the design and says what it costs you', MOVES.every(m => m.catch && Object.entries(m.set).some(([k, v]) => START[k] !== v)));
 
@@ -26,7 +26,7 @@ ok('every move changes the design and says what it costs you', MOVES.every(m => 
 }
 
 // Stopping: with cost as the only goal, an easy target ends at once and an impossible one is reported as missed
-GOALS.goals = { cost: { ...GOALS.goals.cost, max: 6000 } };
+GOALS.goals = { cost: { ...GOALS.goals.cost, max: likely + 500 } };
 ok('it stops at once when the goals are already met', loop().rounds.length === 0);
 GOALS.goals = { cost: { ...GOALS.goals.cost, max: 1000 } };
 const r = loop();

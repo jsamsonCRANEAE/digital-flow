@@ -54,7 +54,7 @@
   "z_screw_L": 200
  },
  "start": {
-  "cost": 5205.2,
+  "cost": 6063.2,
   "stiffness": 13.32,
   "circuit": 25.64,
   "sizes": 2.67,
@@ -62,7 +62,7 @@
   "time": 85.9
  },
  "final": {
-  "cost": 4747.87,
+  "cost": 5605.87,
   "stiffness": 12.42,
   "circuit": 15.9,
   "sizes": 91.17,
@@ -70,11 +70,11 @@
   "time": 109.12
  },
  "costRange": [
-  3329,
-  4748,
-  7608
+  3824,
+  5606,
+  9060
  ],
- "startCost": 5205,
+ "startCost": 6063,
  "tubeKg": [
   193,
   130
@@ -87,7 +87,7 @@
     "cap"
    ],
    "was": {
-    "cost": 5205.2,
+    "cost": 6063.2,
     "stiffness": 13.32,
     "circuit": 25.64,
     "sizes": 2.67,
@@ -95,7 +95,7 @@
     "time": 85.9
    },
    "now": {
-    "cost": 5205.2,
+    "cost": 6063.2,
     "stiffness": 13.32,
     "circuit": 15.9,
     "sizes": 2.67,
@@ -118,7 +118,7 @@
     "gauge"
    ],
    "was": {
-    "cost": 5205.2,
+    "cost": 6063.2,
     "stiffness": 13.32,
     "circuit": 15.9,
     "sizes": 2.67,
@@ -126,7 +126,7 @@
     "time": 85.9
    },
    "now": {
-    "cost": 5205.2,
+    "cost": 6063.2,
     "stiffness": 13.32,
     "circuit": 15.9,
     "sizes": 80.67,
@@ -149,7 +149,7 @@
     "spring"
    ],
    "was": {
-    "cost": 5205.2,
+    "cost": 6063.2,
     "stiffness": 13.32,
     "circuit": 15.9,
     "sizes": 80.67,
@@ -157,7 +157,7 @@
     "time": 89.98
    },
    "now": {
-    "cost": 5205.2,
+    "cost": 6063.2,
     "stiffness": 13.32,
     "circuit": 15.9,
     "sizes": 89.5,
@@ -180,7 +180,7 @@
     "slow"
    ],
    "was": {
-    "cost": 5205.2,
+    "cost": 6063.2,
     "stiffness": 13.32,
     "circuit": 15.9,
     "sizes": 89.5,
@@ -188,7 +188,7 @@
     "time": 90.82
    },
    "now": {
-    "cost": 5205.2,
+    "cost": 6063.2,
     "stiffness": 13.32,
     "circuit": 15.9,
     "sizes": 91.17,
@@ -211,7 +211,7 @@
     "thin"
    ],
    "was": {
-    "cost": 5205.2,
+    "cost": 6063.2,
     "stiffness": 13.32,
     "circuit": 15.9,
     "sizes": 91.17,
@@ -219,7 +219,7 @@
     "time": 109.12
    },
    "now": {
-    "cost": 5028.37,
+    "cost": 5886.37,
     "stiffness": 12.42,
     "circuit": 15.9,
     "sizes": 91.17,
@@ -260,7 +260,7 @@
     "grblhal"
    ],
    "was": {
-    "cost": 5028.37,
+    "cost": 5886.37,
     "stiffness": 12.42,
     "circuit": 15.9,
     "sizes": 91.17,
@@ -268,7 +268,7 @@
     "time": 109.12
    },
    "now": {
-    "cost": 4912.87,
+    "cost": 5770.87,
     "stiffness": 12.42,
     "circuit": 15.9,
     "sizes": 91.17,
@@ -309,7 +309,7 @@
     "stand"
    ],
    "was": {
-    "cost": 4912.87,
+    "cost": 5770.87,
     "stiffness": 12.42,
     "circuit": 15.9,
     "sizes": 91.17,
@@ -317,7 +317,7 @@
     "time": 109.12
    },
    "now": {
-    "cost": 4813.87,
+    "cost": 5671.87,
     "stiffness": 12.42,
     "circuit": 15.9,
     "sizes": 91.17,
@@ -358,7 +358,7 @@
     "angle"
    ],
    "was": {
-    "cost": 4813.87,
+    "cost": 5671.87,
     "stiffness": 12.42,
     "circuit": 15.9,
     "sizes": 91.17,
@@ -366,7 +366,7 @@
     "time": 109.12
    },
    "now": {
-    "cost": 4747.87,
+    "cost": 5605.87,
     "stiffness": 12.42,
     "circuit": 15.9,
     "sizes": 91.17,

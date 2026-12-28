@@ -16,7 +16,7 @@ supplies,Motion,48 V and 24 V supplies,2,60,90,140,Estimate
 spindle,Spindle,1.5 kW 120 V water-cooled spindle kit with drive and pump,1,300,400,800,"Listings at $374.88, $399.99 and $799.99"
 collets,Spindle,"ER11 collets, bucket, hose, flow switch",1,50,75,140,Estimate
 card,Control,LinuxCNC motion card,1,150,170,220,One build log lists $150
-safety,Control,"Safety relay with delayed output, two contactors, stop button, door switch, setup key",1,120,200,340,Estimate
+safety,Control,"Safety relay with delayed output, two contactors, stop button, setup key",1,100,170,300,Estimate
 cabinet,Control,"Cabinet, main switch, breaker, line filter",1,110,170,260,Estimate
 sensors,Control,"Home sensors, cable chain, shielded cable, wire",1,105,155,250,Estimate
 tslot,Guard,"T-slot extrusion, 1 x 1 in",1,80,130,200,Estimate
@@ -24,3 +24,6 @@ glass,Guard,"Polycarbonate, 1/4 in, 4 x 8 ft",1,275,325,440,Solid sheet listings
 hinges,Guard,"Hinges, handle, brackets, T-nuts",1,50,75,110,Estimate
 covers,Guard,Folding covers for the Y rails and screw,1,40,70,120,Estimate
 stand,Stand,"Steel stand rated for 500 kg, floor anchors, foot stops",1,150,250,450,Estimate
+doorlock,Guard,"Locking door switch with tongue, 24 V, stays locked with power off",1,280,430,800,"Listings: $431.42 (Banner SI-LS42), $805.98, and 222 to 265 British pounds"
+locktimer,Guard,Adjustable safety timer for the door lock,1,80,190,260,A plain off-delay timer lists at $79.00; a safety-rated one at 145.75 British pounds
+roof,Guard,"Roof and cable route: brushes, glands, vent filter, duct tube, T-slot, two steel plates, screws",1,110,190,300,Estimate. The roof windows come from the sheet already listed
