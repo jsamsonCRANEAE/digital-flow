@@ -1,7 +1,7 @@
 {
  "bad_solids": [],
  "overlaps": [],
- "mass_g": 92.4,
+ "mass_g": 102.2,
  "clearance_mm": {
   "display to steel": 0.16,
   "window to frame": 0.2,
@@ -15,8 +15,9 @@
  "thinnest_wall_mm": {
   "screw to pocket": 1.55,
   "seal between pocket and screw": 1.05,
-  "screw head to outside": 0.45,
-  "window opening to outside": 3.3
+  "screw head to outside": 0.4,
+  "pocket corner to outside": 3.27,
+  "window opening to outside": 4.3
  },
  "magnet_to_sensor_mm": 5.96,
  "knob_field_mT": {
@@ -27,15 +28,15 @@
  "side_spring_squeezed_mm": 0.28,
  "thread_in_steel_mm": 3.85,
  "size_mm": {
-  "wide": 42.0,
-  "long": 48.0,
-  "across_lugs": 60.0,
+  "wide": 44.0,
+  "long": 50.0,
+  "across_lugs": 62.0,
   "thick": 13.47,
   "thick_at_knob": 16.09
  },
  "borders_mm": {
-  "top": 4.8,
-  "side": 4.8,
-  "chin": 10.8
+  "top": 8.0,
+  "side": 8.0,
+  "chin": 14.0
  }
 }

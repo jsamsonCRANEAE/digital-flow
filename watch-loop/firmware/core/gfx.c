@@ -12,4 +12,4 @@ int text(int x, int y, const char *s, int k, bool black) {
   return x;
 }
 int text_w(const char *s, int k) { int n = 0; while (s[n]) n++; return n ? n * 6 * k - k : 0; }
-void big(int x, int y, char ch) { const uint8_t *g = glyph(ch); for (int r = 0; r < 7; r++) for (int c = 0; c < 5; c++) if (g[r] >> (4 - c) & 1) dot((x + c * 11) * 10, (y + r * 11) * 10, 46, 1); else px(x + c * 11, y + r * 11, 1); }
+bool glyph_dot(char ch, int c, int r) { return glyph(ch)[r] >> (4 - c) & 1; }

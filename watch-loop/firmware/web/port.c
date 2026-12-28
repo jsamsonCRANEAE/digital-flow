@@ -7,6 +7,7 @@ IN(now) double js_now(void); IN(set) void js_set(double); IN(wake) void js_wake(
 void *memcpy(void *d, const void *s, size_t n) { uint8_t *a = d; const uint8_t *b = s; while (n--) *a++ = *b++; return d; }
 void *memset(void *d, int c, size_t n) { uint8_t *a = d; while (n--) *a++ = (uint8_t)c; return d; }
 char *strncpy(char *d, const char *s, size_t n) { size_t i = 0; for (; i < n && s[i]; i++) d[i] = s[i]; for (; i < n; i++) d[i] = 0; return d; }
+size_t strlen(const char *s) { size_t n = 0; while (s[n]) n++; return n; }
 int memcmp(const void *a, const void *b, size_t n) { const uint8_t *x = a, *y = b; for (; n--; x++, y++) if (*x != *y) return *x - *y; return 0; }
 char *strcat(char *d, const char *s) { char *p = d; while (*p) p++; while ((*p++ = *s++)) {} return d; }
 uint32_t hal_now(void) { return (uint32_t)js_now(); } void hal_set_time(uint32_t t) { js_set(t); } void hal_wake_at(uint32_t t) { js_wake(t); } int16_t hal_temp(void) { return (int16_t)js_temp(); } uint16_t hal_cell_mv(void) { return (uint16_t)js_mv(); }

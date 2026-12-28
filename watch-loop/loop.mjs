@@ -14,6 +14,7 @@ export const CHANGES = [
   { id: 'glass',   name: 'Use mineral glass, not sapphire',               set: { window: 'mineral' }, catch: 'Scratches sooner. Offer sapphire as an extra' },
   { id: 'strap',   name: 'Sell it without a strap',                       set: { strap: 'none' }, catch: 'Standard 22 mm lugs, so buyers fit their own' },
   { id: 'direct',  name: 'Sell direct, not through Etsy',                 set: { channel: 'direct' }, catch: 'You find every buyer yourself' },
+  { id: 'finish',  name: 'Send cases out to be blasted and coated',       set: { finish: 'shop' }, needs: s => s.group > 1, catch: 'You still round the edges and weather each one. Shops often want a minimum batch, so ask before you quote a price' },
   { id: 'group',   name: 'Do bench work in groups of five',               set: { group: 5 }, catch: 'Only once orders come in fives' },
 ];
 export function run(first = FIRST) {

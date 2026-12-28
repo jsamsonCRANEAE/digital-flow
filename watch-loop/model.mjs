@@ -10,11 +10,12 @@ export const INPUTS = {
   radio:     { lo: 5,   mid: 9,   hi: 11,  tag: 'S', name: 'Bluetooth module', src: 'DigiKey, ST store' },
   coin:      { lo: 2,   mid: 3,   hi: 6,   tag: 'A', name: 'CR2450 coin cell and holder' },
   lipo:      { lo: 8,   mid: 12,  hi: 20,  tag: 'A', name: 'Rechargeable cell, charger and contacts' },
-  plates:    { lo: 18,  mid: 28,  hi: 45,  tag: 'A', name: 'Laser-cut plates, four steel and one clear' },
+  plates:    { lo: 21,  mid: 32,  hi: 50,  tag: 'A', name: 'Laser-cut parts: four steel plates, one clear, two small window pieces' },
   metal:     { lo: 12,  mid: 22,  hi: 38,  tag: 'A', name: 'Steel bar and cutters for a milled case' },
   sapphire:  { lo: 15,  mid: 35,  hi: 60,  tag: 'S', name: 'Flat sapphire window, cut to size', src: 'Esslinger blank is $59.95' },
   mineral:   { lo: 5,   mid: 10,  hi: 20,  tag: 'S', name: 'Hardened mineral glass window', src: 'Esslinger, $9.95' },
-  seals:     { lo: 9,   mid: 15,  hi: 27,  tag: 'A', name: 'Seal, screws, cushion, magnetic knob, black finish' },
+  seals:     { lo: 11,  mid: 18,  hi: 32,  tag: 'A', name: 'Seal, screws, cushion, magnetic knob, putty finish, amber film' },
+  coat:      { lo: 10,  mid: 18,  hi: 35,  tag: 'A', name: 'A local shop blasts and coats the case, per case, five at a time' },
   strapBasic:{ lo: 13,  mid: 19,  hi: 30,  tag: 'S', name: 'Plain strap', src: 'Watchdives, Long Island Watch' },
   supplies:  { lo: 2,   mid: 3,   hi: 6,   tag: 'A', name: 'Finishing supplies' },
   ship:      { lo: 12,  mid: 16,  hi: 24,  tag: 'A', name: 'Box and insured shipping' },
@@ -27,7 +28,7 @@ export const INPUTS = {
   radioLab:  { lo: 13124,mid: 14124,hi: 19124,tag: 'S', name: 'Extra for Bluetooth: $12,000 listing fee, module test, app fees', src: 'Bluetooth SIG fee schedule, vendor guides, Apple, Google' },
   mill:      { lo: 3824,mid: 5606,hi: 9060,tag: 'S', name: 'Home-built mill, parts to finish it', src: 'Your mill twin' },
   hBuild:    { lo: 0.75,mid: 1.25,hi: 2.5, tag: 'A', name: 'Hours: assemble, bond, seal and program' },
-  hWeather:  { lo: 0.5, mid: 0.75,hi: 1.5, tag: 'A', name: 'Hours: weather the case' },
+  hWeather:  { lo: 0.8, mid: 1.3, hi: 2.5, tag: 'A', name: 'Hours: round the edges, finish and weather the case' },
   hTest:     { lo: 0.4, mid: 0.6, hi: 1.0, tag: 'A', name: 'Hours: water, cold and timing test, hands on' },
   hAdmin:    { lo: 0.4, mid: 0.6, hi: 1.0, tag: 'A', name: 'Hours: pack, post, answer questions' },
   hSell:     { lo: 0.5, mid: 1.0, hi: 3.0, tag: 'A', name: 'Hours: find each buyer' },
@@ -45,7 +46,7 @@ export const PANEL_LIFE = { refreshes: 1e6, years: 5, partialPerFull: 5 };      
 export const BUDGET = PANEL_LIFE.refreshes / PANEL_LIFE.years / 365;                         // redraws a day that spend the panel's rated life exactly at its rated age
 export const CELL = { coin: 620 * 3 * 3.6 * 0.75, lipo: 200 * 3.7 * 3.6 * 0.85 };              // J. CR2450 is 620 mAh; Watchy's pack is 200 mAh. A: the usable share
 
-export const FIRST = { make: 'cut', link: 'bluetooth', power: 'lipo', tick: 'minute', window: 'sapphire', strap: 'fitted', channel: 'etsy', price: 225, stock: 10, lead: 'watch', water: 'tester', group: 1 };
+export const FIRST = { make: 'cut', link: 'bluetooth', power: 'lipo', tick: 'minute', window: 'sapphire', strap: 'fitted', channel: 'etsy', price: 225, stock: 10, lead: 'watch', water: 'tester', group: 1, finish: 'hand' };
 
 export const mids = () => Object.fromEntries(Object.entries(INPUTS).map(([k, i]) => [k, i.mid]));
 export const averages = () => Object.fromEntries(Object.entries(INPUTS).map(([k, i]) => [k, (i.lo + i.mid + i.hi) / 3]));
@@ -55,11 +56,11 @@ export const draw = (rnd, scale = {}, flat = false) => Object.fromEntries(Object
 export function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 export function unit(s, v) {
-  const board = v.board + v.sense + (s.link === 'bluetooth' ? v.radio : 0), cell = s.power === 'lipo' ? v.lipo : v.coin, kase = s.make === 'cut' ? v.metal : v.plates, glass = v[s.window], strap = s.strap === 'none' ? 0 : v.strapBasic, f = FEES[s.channel];
+  const board = v.board + v.sense + (s.link === 'bluetooth' ? v.radio : 0), cell = s.power === 'lipo' ? v.lipo : v.coin, kase = s.make === 'cut' ? v.metal : v.plates, glass = v[s.window], strap = s.strap === 'none' ? 0 : v.strapBasic, shop = s.finish === 'shop', f = FEES[s.channel];
   const parts = v.panel + board + cell + kase + glass + v.seals + strap;
-  const lines = { 'E-ink display': v.panel, 'Board, chip and sensors': board, Battery: cell, 'Steel case': kase, 'Window, seals, screws': glass + v.seals, Strap: strap, 'Finish, box, shipping': v.supplies + v.ship, 'Spoiled parts and repairs': v.scrap * parts + v.returns * (v.panel + board + v.ship), 'Selling fees': f.pct * s.price + f.flat };
+  const lines = { 'E-ink display': v.panel, 'Board, chip and sensors': board, Battery: cell, 'Steel case': kase, 'Window, seals, screws': glass + v.seals, Strap: strap, 'Finish, box, shipping': v.supplies + v.ship + (shop ? v.coat : 0), 'Spoiled parts and repairs': v.scrap * parts + v.returns * (v.panel + board + v.ship), 'Selling fees': f.pct * s.price + f.flat };
   const cost = Object.values(lines).reduce((a, b) => a + b, 0), saved = s.group > 1 ? 0.8 : 1;       // A: working in groups of five saves a fifth of bench time
-  const hours = saved * (v.hBuild + v.hWeather + v.hTest + (s.make === 'cut' ? v.hCut : 0)) + v.hAdmin + v.hSell + (s.channel === 'direct' ? 0.5 : 0);
+  const hours = saved * (v.hBuild + v.hWeather * (shop ? .4 : 1) + v.hTest + (s.make === 'cut' ? v.hCut : 0)) + v.hAdmin + v.hSell + (s.channel === 'direct' ? 0.5 : 0);
   return { lines, parts, cost, left: s.price - cost, hours, perHour: (s.price - cost) / hours };
 }
 // How long the battery and the panel last. 'minute' redraws every minute all day. 'glance' redraws when the wrist lifts and now and then while worn.

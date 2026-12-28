@@ -53,7 +53,8 @@ void frame(int x0, int y0, int x1, int y1);
 void dot(int cx10, int cy10, int r10, int mode);                                    // tenths of a pixel; 0 = ring, 1 = black
 int text(int x, int y, const char *s, int scale, bool black);                       // returns the x after it
 int text_w(const char *s, int scale);
-void big(int x, int y, char c);                                                     // 5 x 7 round dots, 11 pixels apart
+bool glyph_dot(char ch, int c, int r);                                               // is this dot of the 5 x 7 letter on?
+uint16_t moon_age(uint32_t t);
 void draw_screen(void);
 
 // ---- phone messages ----

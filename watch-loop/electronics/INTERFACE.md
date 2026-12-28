@@ -59,6 +59,18 @@ The I2C pull-ups go to a supply that stays on. The motor driver must not drag th
 - Which way the sensors face, seen from the front. Knob sensor: X to 3 o'clock, Y to 12, Z to the display. Motion sensor: X to 9 o'clock, Y to 12, Z to the back. From the makers' own figures. On the bench, an axis pointing at the sky should read +1 g.
 - `out/placement.json` holds every part's position. The case model reads it.
 
+## Windows over the display
+
+Steel sits on the glass over part of the picture, so the software must keep out of its way. Display dots, 0 to 199, from the top left. One dot is 0.135 mm.
+
+| Window | Where | Shows |
+|---|---|---|
+| Porthole | Ring centred on 157, 46. Opening 8.3 mm, ring 11.0 mm across, so dots 31 to 41 from the centre are hidden | The moon, and a dot for each hour |
+| Amber slot | Panel covers everything left of dot 50 and below dot 106. The slot through it is 32 dots wide, centred on x = 23.5, from y = 118 to 190 | The next alarm |
+| Open area | The rest | The month at the top left; the time and all menus from x = 52, y = 104 |
+
+The test `windows_stay_clear` in `firmware/test/test.c` fails if any screen draws under the steel. The sizes are in `cad/watch.py` (`port_`, `pan_`, `slot_`).
+
 ## Limits
 
 - Nothing pulls more than 15 mA from the cell. The capacitors on the display supply (200 uF) carry the start-up peak. They take up to 132 ms to fill, so wait 140 ms before talking to the display.

@@ -9,11 +9,13 @@ OUT = HERE / 'out'
 FONT5 = str(HERE / 'fonts' / 'BarlowSC-500.ttf')
 
 P = dict(
-    w=42.0, l=48.0, r=5.0,                       # outside
+    w=44.0, l=50.0, r=12.5, soft=2.6,            # outside: a pillow. soft = how far the front edge is rounded over
     back=2.0, gasket=0.5, body_a=4.75, body_b=3.18, frame=1.52, front=1.52,   # layers, from the back
     in_w=33.0, in_l=38.5, in_r=1.2,              # pocket through both body plates
     win_w=35.4, win_l=39.4, win_r=3.0, win_t=1.5, win_gap=0.2,                 # window opening; glass is 0.2 smaller a side
-    view=32.4, view_r=2.4,                       # square hole in the front plate; the glass is masked black round the picture
+    view=28.0, view_r=4.5,                       # square hole in the front plate, a hair wider than the picture
+    port_x=57 * .135, port_y=54 * .135, port_od=11.0, port_id=8.3, port_t=1.1,                      # the porthole: a steel ring bonded on the glass, centred on dot 157, 46 of the display
+    pan_r=-50 * .135, pan_t=-6 * .135, pan_c=3.2, pan_h=.76, slot_x=-76.5 * .135, slot_w=32 * .135, slot_y0=-90 * .135, slot_y1=-18 * .135,      # the panel at the lower left, and the slot cut through it, from the middle of the picture
     knob_x=12.6, knob_d=7.6, knob_h=2.5, lift=0.42,   # magnetic setting knob: turns on a post in the front plate and presses down 0.3 mm on a silicone ring; read through steel and glass
     mag_od=6.35, mag_id=3.18, mag_t=0.79,        # stock ring magnet, 1/4 x 1/8 x 1/32 inch, magnetised across its diameter
     foam=0.5, pad=0.35,                                    # behind the display. Was 0.8: the battery contacts need the room
@@ -28,7 +30,7 @@ for k in ('back', 'gasket', 'body_a', 'body_b', 'frame', 'front'):
     z[k] = h; h += P[k]
 THICK = h
 VIEW_Y = g.l / 2 - (g.w - g.view) / 2 - g.view / 2           # same border on the top and both sides; the display's own connector edge hides behind the chin
-CHIN_Y = (VIEW_Y - g.view / 2 - g.l / 2) / 2                 # middle of the chin, where the knob and the number sit
+CHIN_Y = -18.6                                               # where the knob sensor on the circuit board expects the knob
 DISP_Y = VIEW_Y - (g.disp_l / 2 - g.top_border - g.active / 2)
 
 
@@ -55,6 +57,17 @@ def screw_holes(body, d, t, z0):
     return body.cut(cq.Workplane('XY', origin=(0, 0, z0 - 1)).pushPoints(SCREWS).circle(d / 2).extrude(t + 2))
 
 
+def inserts(gap=.12, soft=0.0):
+    """Two small pieces of 0.76 and 1.1 mm steel that sit on the glass inside the opening: the panel with its slot, and the porthole ring."""
+    z0 = z['front'] + .02; v = g.view / 2; P_ = lambda t, z1: cq.Workplane('XY', origin=(0, VIEW_Y, z1))
+    pan = P_(0, z0).rect(2 * (v - gap), 2 * (v - gap)).extrude(g.pan_h).edges('|Z').fillet(g.view_r - gap)
+    pan = pan.intersect(cq.Workplane('XY', origin=((g.pan_r - v - 5) / 2, VIEW_Y + (g.pan_t - v - 5) / 2, z0)).rect(g.pan_r + v + 5, g.pan_t + v + 5).extrude(g.pan_h).edges('|Z').fillet(g.pan_c))
+    h = g.slot_y1 - g.slot_y0; pan = pan.cut(cq.Workplane('XY', origin=(g.slot_x, VIEW_Y + (g.slot_y0 + g.slot_y1) / 2, z0 - 1)).slot2D(h, g.slot_w, 90).extrude(9))
+    ring = cq.Workplane('XY', origin=(g.port_x, VIEW_Y + g.port_y, z0)).circle(g.port_od / 2).circle(g.port_id / 2).extrude(g.port_t)
+    if soft: pan = pan.faces('>Z').edges().fillet(soft); ring = ring.faces('>Z').edges().fillet(.34)
+    return {'panel': pan, 'porthole': ring}
+
+
 def flat_plates(ease=0.0):
     """The five plates as cut from sheet: no edge breaks, no engraving, no countersinks. ease rounds the lugs by hand."""
     p = {'1_back': screw_holes(plate(g.w, g.l, g.r, g.back, z['back']), g.tap, g.back, z['back'])}
@@ -76,8 +89,8 @@ def finished(p):
     """Hand work after cutting: bond the front four, sand the sides flush, round the edges, drill the lugs, countersink and mark the back."""
     q = dict(p); big = 2 * g.w
     top = cq.selectors.BoxSelector((-big, -big, THICK - .01), (big, big, THICK + .01))
-    f = plate(g.w, g.l, g.r, g.front, z['front']).edges(top).fillet(.9).cut(hole(g.view, g.view, g.view_r, g.front, z['front'], VIEW_Y))
-    v = g.view / 2 + .05; f = f.edges(cq.selectors.BoxSelector((-v, VIEW_Y - v, THICK - .01), (v, VIEW_Y + v, THICK + .01))).chamfer(.6)
+    f = plate(g.w, g.l, g.r, g.front, z['front']).cut(hole(g.view, g.view, g.view_r, g.front, z['front'], VIEW_Y))
+    v = g.view / 2 + .05; f = f.edges(cq.selectors.BoxSelector((-v, VIEW_Y - v, THICK - .01), (v, VIEW_Y + v, THICK + .01))).fillet(.7)
     f = f.cut(cq.Workplane('XY', origin=(g.knob_x, CHIN_Y, z['front'] - 1)).circle(.625).extrude(9))                                  # tapped M1.6, closed from behind by the bonded glass
     for i in range(11):
         t = 225 - i * 27; f = f.cut(cq.Workplane('XY', origin=(g.knob_x, CHIN_Y, THICK - .08)).transformed(rotate=(0, 0, t)).center(4.36, 0).rect(.42 if i % 5 else .62, .16).extrude(1))
@@ -85,6 +98,8 @@ def finished(p):
     bars = cq.Workplane('YZ', origin=(-g.w, 0, 0)).pushPoints([(s * (g.l / 2 + g.lug_bar), z['body_a'] + g.body_a / 2) for s in (-1, 1)]).circle(g.bar_d / 2 + .05).extrude(2 * g.w)
     a = flat_plates(.4)['2_body_with_lugs']
     q['2_body_with_lugs'] = a.cut(bars)
+    pillow = plate(g.w, g.l, g.r, THICK - z['body_b'], z['body_b']).faces('>Z').edges().fillet(g.soft)            # the bonded front is sanded or milled to one soft shape
+    for n in ('3_body', '4_window_frame', '5_front'): q[n] = q[n].intersect(pillow)
     b = plate(g.w, g.l, g.r, g.back, z['back']).edges(cq.selectors.BoxSelector((-big, -big, -.01), (big, big, .01))).fillet(.35); b = screw_holes(b, g.tap, g.back, z['back'])
     for x, y in SCREWS: b = b.cut(cq.Workplane('XY', origin=(x, y, 0)).circle(1.95).workplane(offset=1.0).circle(.8).loft(combine=True))
     q['1_back'] = b
@@ -96,7 +111,7 @@ def contents():
     gap = g.win_gap
     c['gasket'] = screw_holes(plate(g.w - .3, g.l - .3, g.r - .15, g.gasket, z['gasket']).cut(hole(g.in_w + .4, g.in_l + .4, g.in_r, g.gasket, z['gasket'])), 2.2, g.gasket, z['gasket'])
     c['window'] = plate(g.win_w - 2 * gap, g.win_l - 2 * gap, g.win_r - gap, g.win_t - .03, z['frame'] + .04).faces('>Z or <Z').edges().chamfer(0.12)
-    top = z['frame'] - .05
+    top = z['frame'] - .05; c.update(inserts(soft=.22))
     c['mask'] = plate(g.win_w - 2 * gap - .3, g.win_l - 2 * gap - .3, g.win_r - gap, .03, z['frame'] + .006).cut(hole(g.active + .3, g.active + .3, .3, .03, z['frame'] + .006, VIEW_Y))
     kz, K = THICK + g.lift, lambda zz: cq.Workplane('XY', origin=(g.knob_x, CHIN_Y, zz)); ro, ri = g.mag_od / 2 + .04, g.mag_id / 2 - .04
     k = K(kz).circle(g.knob_d / 2).extrude(g.knob_h).faces('>Z').edges().fillet(.45)
@@ -151,7 +166,7 @@ def contents():
     return c
 
 
-COLOURS = {'1_back': (.85, .9, .92, .35), 'mask': (.02, .02, .02), 'knob': (1, .27, .03), 'window': (.75, .9, .92, .35), 'display': (.8, .8, .76), 'display_picture': (.86, .85, .8), 'board': (.04, .3, .33), 'cushion': (.12, .12, .12), 'gasket': (.08, .08, .08), 'coin_cell': (.85, .85, .83), 'flex': (.75, .45, .12)}
+COLOURS = {'1_back': (.85, .9, .92, .35), 'mask': (.8, .8, .76), 'panel': (.6, .59, .56), 'porthole': (.6, .59, .56), 'knob': (1, .27, .03), 'window': (.75, .9, .92, .35), 'display': (.8, .8, .76), 'display_picture': (.86, .85, .8), 'board': (.04, .3, .33), 'cushion': (.12, .12, .12), 'gasket': (.08, .08, .08), 'coin_cell': (.85, .85, .83), 'flex': (.75, .45, .12)}
 DENSITY = {'1_back': 1.2, 'knob': 2.7, 'knob_dot': 1.2, 'mask': 1.2, 'window': 2.5, 'display': 2.4, 'board': 1.9, 'cushion': .2, 'gasket': 1.2, 'cell_pad': 1.1, 'cell_ring': 1.1, 'motor_mount': 1.2, 'flex': 1.4, 'coin_cell': 2.7}      # g/cm3, everything else is steel at 7.9 or a chip at 2
 
 
@@ -163,10 +178,10 @@ def check(parts):
         v = A.val().intersect(B.val()).Volume()
         if v > 1e-4: rep['overlaps'].append([a, b, round(v, 4)])
     for n, s in parts.items():
-        steel = (n[0].isdigit() and n != '1_back') or n in ('screws', 'spring_bars', 'knob_post', 'knob_magnet'); rep['mass_g'] += s.val().Volume() / 1000 * (7.9 if steel else DENSITY.get(n, 2.0))
+        steel = (n[0].isdigit() and n != '1_back') or n in ('panel', 'porthole', 'screws', 'spring_bars', 'knob_post', 'knob_magnet'); rep['mass_g'] += s.val().Volume() / 1000 * (7.9 if steel else DENSITY.get(n, 2.0))
     d = lambda a, b: round(parts[a].val().distance(parts[b].val()), 3)
     rep['clearance_mm'] = {'display to steel': min(d('display', '3_body'), d('display', '2_body_with_lugs')), 'window to frame': d('window', '4_window_frame'), 'cell to back plate': d('coin_cell', '1_back'), 'motor to back plate': d('pcb_M1', '1_back'), 'knob sensor to body': min(d('pcb_U2', '2_body_with_lugs'), d('pcb_U2', '3_body')), 'cell to body': d('coin_cell', '2_body_with_lugs'), 'flex to body': min(d('flex', '2_body_with_lugs'), d('flex', '3_body')), 'board to body': d('board', '3_body')}
-    rep['thinnest_wall_mm'] = {'screw to pocket': round(g.sy - g.in_l / 2 - g.tap / 2, 2), 'seal between pocket and screw': round(g.sy - g.in_l / 2 - .2 - 1.1, 2), 'screw head to outside': round(g.l / 2 - g.sy - 1.95, 2), 'window opening to outside': round((g.w - g.win_w) / 2, 2)}
+    rep['thinnest_wall_mm'] = {'screw to pocket': round(g.sy - g.in_l / 2 - g.tap / 2, 2), 'seal between pocket and screw': round(g.sy - g.in_l / 2 - .2 - 1.1, 2), 'screw head to outside': round(g.r - ((g.sx - g.w / 2 + g.r) ** 2 + (g.sy - g.l / 2 + g.r) ** 2) ** .5 - 1.95, 2), 'pocket corner to outside': round(g.r - ((g.in_w / 2 - g.in_r - g.w / 2 + g.r) ** 2 + (g.in_l / 2 - g.in_r - g.l / 2 + g.r) ** 2) ** .5 - g.in_r, 2), 'window opening to outside': round((g.w - g.win_w) / 2, 2)}
     under = z['frame'] - .05 - g.disp_t - g.foam - .8; rep['magnet_to_sensor_mm'] = round(THICK + g.lift + .15 - under, 2); f = lambda R, a, b: b / (R * R + b * b) ** .5 - a / (R * R + a * a) ** .5; B = lambda gap: round(1320 / 4 * (f(g.mag_od / 2, gap, gap + g.mag_t) - f(g.mag_id / 2, gap, gap + g.mag_t)), 2); gap = rep['magnet_to_sensor_mm'] + .4; rep['knob_field_mT'] = {'at_rest': B(gap), 'pressed': B(gap - .3)}; rep['height_under_board_mm'] = round(under - g.back, 2)
     q = json.loads((HERE.parent / 'electronics' / 'out' / 'placement.json').read_text()); e = q['parts']['BT1']; rep['side_spring_squeezed_mm'] = round(q['cell']['x'] + g.cell_d / 2 - (e['x'] - e['size_x'] / 2), 2); rep['thread_in_steel_mm'] = round(g.screw_len + .4 - z['body_a'] - .05, 2)
     rep['size_mm'] = {'wide': g.w, 'long': g.l, 'across_lugs': g.l + 2 * g.lug_out, 'thick': round(THICK, 2), 'thick_at_knob': round(THICK + .12 + g.knob_h, 2)}; rep['borders_mm'] = {'top': round(g.l / 2 - VIEW_Y - g.view / 2, 2), 'side': round((g.w - g.view) / 2, 2), 'chin': round(g.l / 2 + VIEW_Y - g.view / 2, 2)}
@@ -178,6 +193,7 @@ if __name__ == '__main__':
     OUT.mkdir(exist_ok=True); (OUT / 'plates').mkdir(exist_ok=True); (OUT / 'stl').mkdir(exist_ok=True)
     flat = flat_plates(); parts = {**finished(flat), **contents()}
     for n, s in flat.items(): exporters.export(s.faces('<Z'), str(OUT / 'plates' / f'{n}_{[g.back, g.body_a, g.body_b, g.frame, g.front][int(n[0]) - 1]}mm.dxf'))
+    for n, q in inserts().items(): exporters.export(q.faces('<Z'), str(OUT / 'plates' / f'{dict(panel=6, porthole=7)[n]}_{n}_{dict(panel=g.pan_h, porthole=g.port_t)[n]}mm.dxf'))
     asm = cq.Assembly(name='eink_watch')
     for n, s in parts.items():
         c = COLOURS.get(n, (.66, .67, .66) if n[0].isdigit() or n in ('screws', 'spring_bars') else (.1, .1, .1)); asm.add(s, name=n, color=cq.Color(*c))

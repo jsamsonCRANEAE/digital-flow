@@ -42,12 +42,8 @@ def face():                                                    # the real thing:
     im.save(T / 'face_200x200.png'); paper(im, 'face_color.png'); paper(Image.new('1', (200, 200), 1), 'blank_color.png')      # the blank one sits behind the live simulator
 def paper(im, name):
     a = np.asarray(im, float); k = 10; b = zoom(a, k, order=0); g = rnd.standard_normal(b.shape); grain = blur(g, 1.6) * 3.2 + blur(g, .7) * 1.2; b = blur(b, 1.1)
-    yy, xx = np.mgrid[0:200 * k, 0:200 * k]; gap = ((xx % k == 0) | (yy % k == 0)) * .035; lin = .032 + b * (.46 - .032); lin = lin * (1 + .03 * grain) - gap * b * .35; save(name, np.clip(lin[..., None] * np.array([1.0, .99, .955]), 0, 1) ** (1 / 2.2))
-
-def mask():                                                    # black print under the glass, 34.7 x 38.7 mm. The hole shows the centre 32.4 mm square, 3 mm above the middle
-    k = 60; W, H = int(34.7 * k), int(38.7 * k); im = Image.new('RGB', (W, H), (9, 9, 10)); d = ImageDraw.Draw(im); X = lambda x: (x + 17.35) * k; Yy = lambda y: (19.35 - y) * k; f = F(500, int(1.32 * k)); c = (196, 196, 192); top, bot, L, R = 3 + 14.88, 3 - 14.88, -13.5, 13.5
-    d.text((X(L), Yy(top)), 'NO RADIO', font=f, fill=c, anchor='lm'); d.text((X(R), Yy(top)), 'NO CHARGER', font=f, fill=c, anchor='rm'); d.text((X(L), Yy(bot)), 'E-INK 200×200', font=f, fill=c, anchor='lm'); d.text((X(R), Yy(bot)), 'TURN TO SET', font=f, fill=(255, 92, 30), anchor='rm')
-    im.save(T / 'mask_color.png')
+    yy, xx = np.mgrid[0:200 * k, 0:200 * k]; gap = ((xx % k == 0) | (yy % k == 0)) * .035; lin = .032 + b * (.46 - .032); lin = lin * (1 + .03 * grain) - gap * b * .35; col = lin[..., None] * np.array([1.0, .99, .955]); y0, x0 = yy / k, xx / k; film = (x0 > 4) & (x0 < 43) & (y0 > 113) & (y0 < 195); col[film] = col[film] * np.array([1.0, .60, .075]) * 1.25      # an amber film under the glass, seen only through the slot
+    save(name, np.clip(col, 0, 1) ** (1 / 2.2))
 
 def board(n=60):                                               # the real board, in matte black with gold pads: copper and solder openings straight from the KiCad file (board_art.sh plots them)
     W, H = int(32.05 * n), int(37.7 * n); from scipy.ndimage import binary_erosion
@@ -71,4 +67,4 @@ def plaster(n=2048):                                           # covers 120 x 12
 
 if __name__ == '__main__':
     import sys
-    for f in (sys.argv[1:] or ['steel', 'face', 'mask', 'board', 'cell', 'plaster']): globals()[f]()
+    for f in (sys.argv[1:] or ['steel', 'face', 'board', 'cell', 'plaster']): globals()[f]()
