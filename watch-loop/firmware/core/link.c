@@ -2,7 +2,7 @@
 // The watch listens only while its PHONE screen is open, so nobody can change it without holding it.
 #include "watch.h"
 #include <string.h>
-static uint8_t buf[MSG_MAX + 4]; static size_t have;
+static uint8_t buf[MSG_MAX + 5]; static size_t have;
 uint16_t crc16(const uint8_t *p, size_t n) { uint16_t c = 0xFFFF; while (n--) { c ^= (uint16_t)(*p++ << 8); for (int i = 0; i < 8; i++) c = (uint16_t)(c & 0x8000 ? c << 1 ^ 0x1021 : c << 1); } return c; }
 static uint32_t u32(const uint8_t *p) { return p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
 static void send(uint8_t type, const uint8_t *p, uint8_t n) { uint8_t f[40]; f[0] = 0xA5; f[1] = type; f[2] = n; memcpy(f + 3, p, n); uint16_t c = crc16(f + 1, n + 2u); f[3 + n] = (uint8_t)c; f[4 + n] = (uint8_t)(c >> 8); hal_tx(f, n + 5u); }
@@ -27,7 +27,9 @@ static void handle(uint8_t type, const uint8_t *p, uint8_t n) {
   case MSG_NOTE: if (n >= 1 && p[0] <= 21 && p[0] + 1 <= n && n - 1 - p[0] <= 65) { ok = clean(app.note_title, p + 1, p[0], 21) && clean(app.note_body, p + 1 + p[0], (size_t)(n - 1 - p[0]), 65); if (ok) { app.screen = SC_NOTE; app.link = false; hal_buzz(1); app.n_buzz++; app.dirty = true; ack(type, true); hal_link(false); } } if (ok) return; break;
   default: break;
   }
-  if (keep) ok = store_save(&app.set) && ok; ack(type, ok);
+  if (keep) ok = store_save(&app.set) && ok;
+  if (ok) { app.ui_until = hal_now() + 90; if (type == MSG_TIME) app.got |= 0x80; else if (type == MSG_ALARM) app.got |= (uint8_t)(1u << p[0]); app.dirty = true; }
+  ack(type, ok);
 }
 void link_reset(void) { have = 0; }
 void link_rx(const uint8_t *p, size_t n) {

@@ -1,0 +1,61 @@
+# What hardware, firmware and case agree on
+
+One page. If a line here changes, the board, the firmware and the CAD all change with it.
+
+## Chip and pins
+
+STM32U073KCU6 (UFQFPN32, 256 KB flash, 40 KB RAM). Pin numbers come from ST's own `STM32_open_pin_data`. The STM32U031K8 has the same pin-out.
+
+| Pin | Port | Net | Use |
+|---|---|---|---|
+| 2, 3 | PC14, PC15 | LSE_IN, LSE_OUT | 32.768 kHz crystal |
+| 4 | PF2 | NRST | Reset pad |
+| 6 | PA0 | LIGHT | Light sensor, analog in |
+| 7 | PA1 | LIGHT_ON | Powers the light sensor |
+| 8 | PA2 | TX | Serial out: test pads, room for a radio later |
+| 9 | PA3 | RX | Serial in: same |
+| 10 | PA4 | EPD_CS | Display select |
+| 11 | PA5 | EPD_SCK | Display clock, SPI1 |
+| 12 | PA6 | EPD_DC | Display data or command |
+| 13 | PA7 | EPD_MOSI | Display data, SPI1 |
+| 14 | PB0 | EPD_RST | Display reset |
+| 15 | PB1 | EPD_BUSY | Display busy, high while working |
+| 18 | PA8 | EPD_ON | Display supply switch, high = on |
+| 19 | PA9 | PIEZO | Pads only: sounder, first version not fitted |
+| 20 | PA10 | SPARE1 | Test pad |
+| 21 | PA11 | RADIO_ON | Pad for a later radio |
+| 22 | PA12 | RADIO_IRQ | Pad for a later radio |
+| 23, 24 | PA13, PA14 | SWDIO, SWCLK | Programming pads |
+| 25 | PA15 | BUZZ_ON | Motor driver supply switch, high = on |
+| 26 | PB3 | MOTION_INT2 | Motion sensor, second interrupt |
+| 27 | PB4 | KNOB_INT | Knob sensor interrupt |
+| 28 | PB5 | MOTION_INT1 | Motion sensor, first interrupt |
+| 29, 30 | PB6, PB7 | SCL, SDA | I2C1: motion, knob, motor driver |
+| 31 | PF3 | BOOT0 | Pulled low |
+
+## Parts the firmware talks to
+
+| Part | Job | Bus address, 7 bit |
+|---|---|---|
+| Good Display GDEY0154D67, SSD1681 driver | Display, 200 x 200 | SPI1, up to 20 MHz writing |
+| TI TMAG5273A1 | Knob turn and press | 0x35 |
+| Bosch BMA400 | Wrist lift, taps, stillness | 0x14 |
+| TI DRV2605L | Vibration motor, Vybronics VG0832013D | 0x5A, only while BUZZ_ON is high |
+| Vishay TEMT6000X01 | Phone link by light, through the clear back | analog |
+
+The I2C pull-ups go to a supply that stays on. The motor driver must not drag the bus down while its power is off.
+
+## Shape, millimetres. x right and y towards 12 o'clock, seen from the front
+
+- Pocket in the steel: 33.0 x 38.5, corners r 1.2, centred on 0, 0. Every part goes on the board's underside, facing the clear back.
+- Board: 32 x 36.3 x 0.8, centred on 0, 0.55, plus a tab for the knob sensor.
+- Knob axis: x = 12.6, y = -18.6. The sensor's centre must be within 1.5 mm of it.
+- Display ribbon: 12.5 wide, centred on x = 4.2, wraps the bottom edge and runs 0.5 mm below the board to a 24-pin socket. No parts under it.
+- Height under the board: 5.78 now. The foam can shrink from 0.8 to 0.5, which makes it 6.08.
+- Cell: CR2450, 24.5 across, 5.0 thick, centred on x = 0, y from 4.0 to 6.3. It drops in from the back and leaves the same way.
+- The light sensor must not be hidden by the cell.
+
+## Limits
+
+- Nothing pulls more than 15 mA from the cell. The capacitor on the display supply carries the start-up peak.
+- Everything asleep: 7 uA or less, with the motion sensor on.

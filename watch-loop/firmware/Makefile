@@ -17,3 +17,6 @@ size: $(CORE)
 web: $(CORE) web/port.c
 	@mkdir -p $(OUT) && clang --target=wasm32 -std=gnu11 -Os -ffreestanding -nostdlib -Icore -Iweb/inc -Wall -Wno-misleading-indentation -Wl,--no-entry -Wl,--strip-all -Wl,-z,stack-size=8192 $^ -o web/watch.wasm && ls -la web/watch.wasm | cut -d' ' -f5
 .PHONY: web
+light: $(CORE) test/fake.c test/light.c
+	@mkdir -p $(OUT) && (for h in 20 25 34 40 50 67; do (gcc $(CF) -O2 -DLIGHT_HALF=$$h $^ -lm -o $(OUT)/light$$h && $(OUT)/light$$h 200 > $(OUT)/light$$h.json) & done; wait) && cat $(OUT)/light??.json
+.PHONY: light

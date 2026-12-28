@@ -111,7 +111,7 @@ static void press(void) {
   uint32_t now = hal_now(); app.ui_until = now + UI_S;
   switch (app.screen) {
   case SC_RING: ring_done(); home(false); return;
-  case SC_MENU: { uint8_t p = app.pick; app.pick = 0; app.field = 0; if (p == 0) open_(SC_ALARMS, UI_S); else if (p == 1) { app.timer_min = 5; open_(SC_TIMER, UI_S); } else if (p == 2) { link_reset(); app.link = true; hal_link(true); app.n_link_s += PHONE_S; open_(SC_PHONE, PHONE_S); } else if (p == 3) { cal_from(now, &app.edit); if (app.edit.y < 2026) app.edit.y = 2026; open_(SC_CLOCK, UI_S * 3); } else if (p == 4) { open_(SC_ABOUT, UI_S); } else home(false); return; }
+  case SC_MENU: { uint8_t p = app.pick; app.pick = 0; app.field = 0; if (p == 0) open_(SC_ALARMS, UI_S); else if (p == 1) { app.timer_min = 5; open_(SC_TIMER, UI_S); } else if (p == 2) { link_reset(); light_reset(); app.got = 0; app.link = true; hal_link(true); app.n_link_s += PHONE_S; open_(SC_PHONE, PHONE_S); } else if (p == 3) { cal_from(now, &app.edit); if (app.edit.y < 2026) app.edit.y = 2026; open_(SC_CLOCK, UI_S * 3); } else if (p == 4) { open_(SC_ABOUT, UI_S); } else home(false); return; }
   case SC_ALARMS: if (app.pick >= N_ALARMS) { app.pick = 0; open_(SC_MENU, UI_S); } else { before_edit = app.set.alarm[app.pick]; app.field = 0; open_(SC_ALARM, UI_S * 2); } return;
   case SC_ALARM: if (app.field < 4) { app.field++; break; } app.set.alarm[app.pick].rang = 0; before_edit = app.set.alarm[app.pick]; store_save(&app.set); plan_alarm(); open_(SC_ALARMS, UI_S); return;
   case SC_TIMER: if (app.timer_at) app.timer_at = 0; else if (app.timer_min) app.timer_at = now + app.timer_min * 60u; home(false); return;
@@ -144,12 +144,12 @@ void app_event(const ev_t *e) {
   case EV_PRESS: if (app.ring_left && !fresh && app.locked) { ring_done(); app.screen = SC_FACE; } else if (!app.locked && !fresh) press(); break;
   case EV_LIFT: case EV_MOVE: { bool woke = !app.worn; app.worn = true; if (!app.locked && (app.screen == SC_REST || (app.screen == SC_FACE && (woke || app.shown_min != now / 60)))) home(false); break; }
   case EV_STILL: app.worn = false; if (!app.locked && app.screen == SC_FACE) home(true); break;
-  case EV_RX: if (app.link) { app.ui_until = now + PHONE_S; link_rx(e->data, e->len); } break;
+  case EV_RX: if (app.link) link_rx(e->data, e->len); break;
   }
   now = hal_now();
   if (app.ui_until && now >= app.ui_until && !app.ring_left) { leave_edit(); if (!app.locked) home(false); else app.ui_until = 0; }
   if (!app.locked && !app.ring_left && app.screen == SC_FACE && (app.dirty || now >= app.next_tick)) show(app.partials >= FULL_ON_TICK);
-  if (!app.locked && app.dirty && !app.ring_left) show(true);
+  if (!app.locked && app.dirty && !app.ring_left) show(app.partials >= FULL_ON_TICK);
   if (now / DAY != app.last_draw / DAY && !app.ring_left) { store_save(&app.set); if (!app.locked && app.screen == SC_REST) show(true); else app.last_draw = now; }
   sleep_();
 }

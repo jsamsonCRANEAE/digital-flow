@@ -33,7 +33,7 @@ typedef enum { SC_FACE, SC_REST, SC_MENU, SC_ALARMS, SC_ALARM, SC_TIMER, SC_CLOC
 typedef struct {
   settings_t set; screen_t screen; uint8_t field, pick, ring_left, snoozes, partials; int8_t ring_alarm;
   uint32_t shown_min, ui_until, snooze_at, timer_at, ring_at, last_draw, next_tick, last_check, tokens_at; int32_t tokens;   // tokens: thousandths of a redraw
-  uint16_t timer_min; cal_t edit; bool worn, locked, dead, dirty, link; uint8_t cell_low;
+  uint16_t timer_min; cal_t edit; bool worn, locked, dead, dirty, link; uint8_t cell_low, got;                          // got: what the phone has set so far. bit 7 = the time, bits 0 to 5 = alarms
   char note_title[22], note_body[66]; uint8_t fb[FB_BYTES];
   uint32_t n_part, n_full, n_buzz, n_wake, n_link_s;                                 // counters the power model reads
 } app_t;
@@ -59,4 +59,7 @@ enum { MSG_HELLO = 1, MSG_STATUS, MSG_TIME, MSG_DST, MSG_ALARM, MSG_NOTE, MSG_AC
 #define MSG_MAX 96
 uint16_t crc16(const uint8_t *p, size_t n);
 void link_reset(void);
+void light_reset(void);                                                             // the phone's screen, flashing through the clear back
+bool light_sample(uint16_t brightness, uint8_t ms);
+bool light_synced(void);
 void link_rx(const uint8_t *p, size_t n);                                           // any split of the byte stream
