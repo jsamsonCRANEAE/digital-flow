@@ -4,24 +4,23 @@
  "pieces": [
   {
    "id": "sta_boot",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Form",
      "book": "elbow-shaped hood",
-     "measured": "round cap",
+     "measured": "elbow-shaped hood",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "ACRM033V2 19-23, picture B01154, and picture P13564 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna); DR012N EG-31 shows the same elbow, a little lower"
     }
    ],
-   "shape": "Rubber cap over terminal C: right in place, wrong in form.",
+   "shape": "Rubber hood over terminal C with a neck along the lead, as Toyota draws it. Redrawn on December 28, 2026. Length of the neck by eye.",
    "eye": [
     "Whole piece"
    ],
-   "fix": "Becomes the elbow-shaped rubber hood of the motor lead, see there. Can wait.",
-   "sign": "20537/293783/-50800/-12000/78500/-32200/12000/102500"
+   "sign": "28596/371976/-50800/-12000/78500/-32200/23439/102500"
   },
   {
    "id": "sta_lead_nut",
@@ -535,7 +534,7 @@
   },
   {
    "id": "sta_field_lead",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Ring at its end, rubber sleeve where it leaves the yoke",
@@ -549,19 +548,18 @@
     {
      "what": "Form",
      "book": "through a grommet, into an elbow-shaped rubber hood",
-     "measured": "a bare braided lead with an open eyelet",
+     "measured": "grommet, black sleeve, eyelet inside the hood",
      "unit": "",
      "class": "drawing",
-     "ok": false,
+     "ok": true,
      "src": "ACRM033V2 19-23, picture B01154, and picture P13564 (Camry for Australia, 2002: same engine, cable throttle, A541E gearbox; not a Sienna); DR012N EG-31 shows the same elbow, a little lower"
     }
    ],
-   "shape": "Toyota draws the lead leaving the motor through a rubber grommet and entering an elbow-shaped rubber hood that covers the eyelet on terminal C. The model has a bare lead.",
+   "shape": "Leaves the motor through a rubber grommet, runs in a black sleeve and ends in the elbow-shaped hood over terminal C. Redrawn on December 28, 2026. All sizes by eye.",
    "eye": [
     "Path, thickness"
    ],
-   "fix": "Give the lead a black cover, a grommet at the motor and an elbow-shaped rubber hood over the eyelet; the round cap (sta_boot) goes into that hood. Can wait: it is an outside detail, all sizes by eye.",
-   "sign": "16351/289278/-46277/-7200/83300/-26745/53593/105838"
+   "sign": "22621/474358/-47071/-7200/83300/-26745/53593/106788"
   },
   {
    "id": "sta_coil_link",

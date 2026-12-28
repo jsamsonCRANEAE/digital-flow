@@ -21,25 +21,22 @@ Known faults of the van model, with their cause and cure. Nothing here is hidden
 3. Engine on the bench
    settled by the dealer catalog on December 27, 2026: the starter is the 1.4 kW type 28100-03100, now 28100-74260; the alternator gives 100 A (27060-0A040), pulley 27411-0A020; no exhaust gas recirculation valve is listed.
    paint: 3N6 (Vintage Red Pearl) is the only red in the catalog, 4Q2 (Desert Sand Mica) the only beige. To be confirmed on the door sticker.
-   control rod stay: its two bolts end on the upper mount bracket (br_mount_upper), which has no holes for them.
    alt_cover: 120 mm wide on a body of 134 mm.
    coolant_pipe: 27 mm from the place Toyota draws.
    inlet_pipe: ends about 20 mm too far back; the engine bay photo shows the clamp of the lower hose just ahead of the engine cover's edge, ours hides under it.
-   sta_field_lead, sta_boot: shapes.
-   alt_wire_clamp: cuts 15 mm3 into a stud nut.
-   idle_rotor, idle_valve: share a thin disc.
+   settled December 28, 2026: hood and lead of the starter, wire clamp of the alternator, magnet of the idle valve. The stay of the control rod stands on the tab of alternator bracket No. 2 with one bolt, as in Toyota's picture (RM915E 14-156), so the upper mount bracket needs no holes for it.
    water_outlet: seat of the front bolt.
    dipstick_guide: its clip.
    inlet housing: the thin pipe that nothing is plugged on.
 
 4. Pictures and films
-   The films and sienna.blend still show the old engine.
+   The films on the page show the engine as it is now. The old Blender films and sienna.blend still show the first one.
 
 5. Accepted by name in blender/service.py (the part goes through another one on its way out)
    body_shell, floor, firewall, rockers: the welded sheets of the body are drawn into each other instead of lying flange on flange. Cure: real flanges.
    cluster (steering_wheel, column, airbag_d): in the van the wheel is tilted down first, ours stands still. Cure: a tilt for the wheel, or the wheel off first.
    fuel_filler (torsion_beam, quarter_trim_r, fuel_tank, wheelhouses, body_shell) and quarter_trim: our filler pipe runs too close to the rear axle beam. Cure: a new way for the pipe, from a photo or a manual page.
-   airbag_p (dash): our dash has no opening the size of the airbag. Cure: cut the opening for the lid in interior.py.
+   airbag_p (dash): our dash has no opening the size of the airbag. It may leave through the lid, through the glovebox or with the dash: needs Toyota's page on the front passenger airbag of this van. No torque or order is guessed.
    fan_shroud (radiator): has to be tipped away from the radiator on the way up. service.py only knows straight ways; it needs a turn.
    oil_pan, trans_pan: leave the frame on a slanted or two-step way; on the real van they are tipped. Same cure.
    glovebox (seat_pass): the seat is pushed back first. Cure: move the seat, or take it out first.

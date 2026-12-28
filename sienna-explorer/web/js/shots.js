@@ -43,51 +43,71 @@ function join(last, cam, d = .95) {
 const number = (care, id) => { const L = care.num?.parts[id]; return L?.length === 1 ? L[0].now ?? L[0].num : null; };
 const many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-// ---- a repair, part by part ---------------------------------------------------------------------------------------------------
-export function job(app, j) {
-  const { van, shop, care, ui } = app, ids = shop.jobLeft(j), E = shop.data.engine, steps = [], shots = [], drained = new Set(), hangs = id => !!shop.svc(id)?.hang && !j.parts.includes(id), all = ids.map(id => id === '@engine' ? E.free.flatMap(k => van.get(k).fx) : hangs(id) ? van.get(id).fx.filter(f => !shop.tied(f)) : van.get(id).fx);
-  const N = ids.length, full = ids.reduce((s, id, i) => s + 2.9 + .35 * Math.min(5, all[i].length), 0), fast = clamp(120 / full, .5, 1);
-  let set = {}, last = null;
+// ---- a repair, part by part: coming off, or going back on -----------------------------------------------------------------------
+export const FILL = { oil: 'engine oil', coolant: 'coolant', atf: 'gearbox fluid', ps: 'power steering fluid', brake: 'brake fluid, then bleed the brakes', refrigerant: 'A/C refrigerant, in a licensed shop' };
+export function job(app, j, back) {
+  const { van, shop, care } = app, ids = shop.jobLeft(j), E = shop.data.engine, hangs = id => !!shop.svc(id)?.hang && !j.parts.includes(id), N = ids.length;
   const still = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v));
-  ids.forEach((id, i) => {
-    const eng = id === '@engine', key = eng ? 'block' : id, s = shop.svc(key), a = shop.access(id), goal = still({ hood: a.hood ?? set.hood, lift: a.lift, doors: a.doors, slides: a.slides, hatch: a.hatch });
+  // first through the job as it comes off: where each part goes, and where to stand
+  let hold = {};
+  const R = ids.map((id, i) => {
+    const eng = id === '@engine', key = eng ? 'block' : id, a = shop.access(id), goal = still({ hood: a.hood ?? hold.hood, lift: a.lift, doors: a.doors, slides: a.slides, hatch: a.hatch });
+    hold = goal;
     for (const k in van.target) van.now[k] = van.target[k] = goal[k] ?? 0;
     van.apply();
     van.root.updateMatrixWorld(true);
-    const cam = eng ? { path: rail([[-3.9, -3.1, 1.5], [-.3, 0, 1.55], 26], [[-4.6, -3.0, 1.35], [-1.0, 0, 1.25], 24]) } : hangs(id) ? stand(van, [key], { dir: [-.75, van.get(id).org.z < 0 ? .95 : -.95, .05], fit: 1.5, min: .36 })      // from outside: it is the hanging that matters
+    const cam = eng ? { path: rail([[-3.9, -3.1, 1.5], [-.3, 0, 1.55], 26], [[-4.6, -3.0, 1.35], [-1.0, 0, 1.25], 24]) }
+      : hangs(id) ? stand(van, [key], { dir: [-.75, van.get(id).org.z < 0 ? .95 : -.95, .05], fit: 1.5, min: .36 })      // from outside: it is the hanging that matters
       : stand(van, [key], { dir: a.dir, fit: Math.max(1.7, a.fit * 1.25) });
-    const fx = all[i], beats = Math.min(5, fx.length), move = i ? .9 : .4, warn = eng ? null : s.warn, d = (eng ? 9 : 2.9 + .35 * beats) * (eng ? 1 : fast) + (warn ? 1.6 : 0), pull = eng ? 5 : 1.15 * fast + .1, T0 = move + (warn ? .8 : 0), w = beats ? (d - pull - T0) / beats : 0;
-    const list = fx.map((f, n) => { const g = Math.floor(n * beats / fx.length), first = n === Math.ceil(g * fx.length / beats), kind = shop.tools[f.group.t].kind, a0 = T0 + g * w + w * .1; return { f, a: a0, b: a0 + w * .8, tool: first && f.group.t !== 'hand' && kind !== 'heavy' && kind !== 'drain' ? f.group.t : null }; });
-    const way = eng ? shop.way('block', shop.down()) : shop.way(id, hangs(id) ? shop.hung(id) : undefined), g = new Map();
-    steps.push({ id: key, way, fx: list, out: [d - pull, d - (eng ? .4 : 0)], pull: eng });
-    const from = k => [set[k] ?? 0, goal[k] ?? 0, 0, Math.min(1.2, d * .4)], S = {};
-    for (const k of ['hood', 'lift', 'doors', 'slides', 'hatch']) S[k] = (set[k] ?? 0) === (goal[k] ?? 0) ? goal[k] ?? 0 : from(k);
-    for (const f of fx) { const t = shop.toolName(f.group); g.set(t, (g.get(t) ?? 0) + 1); }
-    const tools = [...g].slice(0, 2).map(([t, n], i) => t === 'By hand' ? (i ? 'by hand' : t) : `${n} × ${t}`).join(' and '), num = eng ? null : number(care, id), tq = s.tq && !eng ? `Goes back on at ${s.tq[1]} N·m (${s.tq[1] < 14 ? Math.round(s.tq[1] * 8.851) + ' in·lbf' : Math.round(s.tq[1] * .7376) + ' ft·lbf'})${s.tq[2] ? ` plus ${s.tq[2]}°` : ''}` : null;
-    const sub = [], fluid = s.prep && !drained.has(s.prep) && !eng && !hangs(id) ? FLUID[s.prep] : null;
-    if (fluid) { drained.add(s.prep); sub.push(`${fluid[1]} first.`); }
+    const way = eng ? shop.way('block', shop.down()) : shop.way(id, hangs(id) ? shop.hung(id) : undefined);
+    van.off.set(key, { ...way, t: 1 });
+    return { id, i, key, eng, s: shop.svc(key), goal, cam, way, fx: eng ? E.free.flatMap(k => van.get(k).fx) : hangs(id) ? van.get(id).fx.filter(f => !shop.tied(f)) : van.get(id).fx };
+  });
+  // then shot by shot, in the order it is shown
+  const steps = [], shots = [], drained = new Set(), line = back ? [...R].reverse() : R, full = R.reduce((s, r) => s + 2.9 + .35 * Math.min(5, r.fx.length), 0), fast = clamp(120 / full, .5, 1);
+  let set = back ? R.at(-1).goal : {}, last = null;
+  line.forEach((r, n0) => {
+    const { id, eng, key, s, goal, cam, way } = r, fx = back ? [...r.fx].reverse() : r.fx, tq = eng ? [] : shop.tight(id);
+    const does = f => back ? shop.toolBack(f) : f.group.t, toolOf = f => { const t = does(f), k = shop.tools[t].kind; return t === 'hand' || k === 'heavy' || k === 'drain' ? null : t; };
+    const beats = Math.min(5, fx.length), move = n0 ? .9 : .4, warn = eng ? null : s.warn, d = (eng ? 9 : 2.9 + .35 * beats) * (eng ? 1 : fast) + (warn ? 1.6 : 0) + (back && tq.length ? .8 : 0), pull = eng ? 5 : 1.15 * fast + .1;
+    const T0 = back ? move + pull : move + (warn ? .8 : 0), w = beats ? (d - pull - (back ? move + .35 : T0)) / beats : 0;
+    const list = fx.map((f, n) => { const g = Math.floor(n * beats / fx.length), first = n === Math.ceil(g * fx.length / beats), a0 = T0 + g * w + w * .1; return { f, a: a0, b: a0 + w * .8, tool: first ? toolOf(f) : null }; });
+    const out = back ? [move * .55, move * .55 + pull - (eng ? .4 : .1)] : [d - pull, d - (eng ? .4 : 0)];
+    steps[r.i] = { id: key, way, fx: list, out, pull: eng };
+    const S = {}, g = new Map(), sub = [], num = eng ? null : number(care, id), fluid = s.prep && !drained.has(s.prep) && !eng && !hangs(id) ? FLUID[s.prep] : null;
+    for (const k of ['hood', 'lift', 'doors', 'slides', 'hatch']) S[k] = (set[k] ?? 0) === (goal[k] ?? 0) ? goal[k] ?? 0 : [set[k] ?? 0, goal[k] ?? 0, 0, Math.min(1.2, d * .4)];
+    for (const f of fx) { const t = shop.toolName({ ...f.group, t: does(f) }); g.set(t, (g.get(t) ?? 0) + 1); }
+    const tools = [...g].slice(0, 2).map(([t, n], i) => t === 'By hand' ? (i ? 'by hand' : t) : `${n} × ${t}`).join(' and ');
+    if (fluid) { drained.add(s.prep); if (!back) sub.push(`${fluid[1]} first.`); }
     if (tools) sub.push(tools);
-    if (hangs(id)) sub.push('The hose stays on. Hang the caliper from a wire, never by its hose.');
-    if (tq || num) sub.push([num ? `Toyota ${num}` : null, tq].filter(Boolean).join('. '));
+    if (back) {
+      const bolts = fx.some(f => ['hex', 'nut', 'lug', 'flare'].includes(f.group.k));
+      if (tq.length) sub.push(tq.length > 3 ? `${tq.length} different torques. The job sheet has them all.` : tq.length > 1 ? tq.join('; ') : `Tighten to ${tq[0]}`);
+      else if (bolts) sub.push('No torque in our books. Take it from your manual.');
+      if (num) sub.push(`Toyota ${num}`);
+    } else {
+      if (hangs(id)) sub.push('The hose stays on. Hang the caliper from a wire, never by its hose.');
+      if (tq.length === 1 || num) sub.push([num ? `Toyota ${num}` : null, tq.length === 1 ? `Goes back on at ${tq[0]}` : null].filter(Boolean).join('. '));
+    }
     if (warn) sub.push(warn);
     const cues = list.filter(f => f.tool).map(f => ({ t: f.a, kind: shop.tools[f.tool].kind, len: f.b - f.a }));
-    cues.push({ t: d - pull + .25, kind: eng ? 'heavy' : 'set', len: eng ? 3 : .2 });
-    shots.push({ d, set: S, step: i, cam: join(last, cam, move), look: [{ hot: eng ? [] : [key] }, { t: d - pull, hot: [] }], cap: { k: `${j.name}, ${i + 1} of ${N}`, t: eng ? 'Lower the engine out' : van.get(id).name, s: sub, at: i ? .15 : .3 }, cues, stop: 8 });
-    van.off.set(key, { ...way, t: 1 });
+    cues.push(back ? { t: out[1] - .1, kind: eng ? 'heavy' : 'set', len: .2 } : { t: d - pull + .25, kind: eng ? 'heavy' : 'set', len: eng ? 3 : .2 });
+    if (back && tq.length) cues.push({ t: list.at(-1)?.b ?? d - .4, kind: 'click', len: .1 });
+    shots.push({ d, set: S, step: r.i, cam: join(last, cam, move), look: back ? [{ hot: [] }, { t: out[1], hot: eng ? [] : [key] }] : [{ hot: eng ? [] : [key] }, { t: d - pull, hot: [] }], cap: { k: `${j.name}, ${n0 + 1} of ${N}`, t: eng ? (back ? 'Raise the engine in' : 'Lower the engine out') : van.get(id).name, s: sub, at: n0 ? .15 : .3 }, cues, stop: 8 });
     set = goal;
     last = cam;
   });
   // opening: the whole van, then in; and the end: what it looks like now
-  const S0 = Object.fromEntries(Object.entries(shots[0].set).map(([k, v]) => [k, typeof v === 'number' ? v : v[0]])), one = shots[0].cam.path(0), n = all.reduce((s, l) => s + l.length, 0);
-  shots.unshift({ d: 3.6, set: S0, step: -1, cam: { path: rail([[-4.6, -2.9, 1.7], [1.0, 0, .85], 26], [[-4.1, -2.4, 1.6], [.8, 0, .85], 27]) }, title: { t: j.name, s: `${many(N, 'part')} off, ${many(n, 'fastener')} undone`, at: .5 }, stop: 5.6 });
-  const E1 = Object.fromEntries(Object.entries(set)), lift = E1.lift ?? 0;
-  shots.push({ d: 5, set: E1, step: N, cam: { path: rail([[-4.4, -3.0, 1.7 + lift * .3], [.6, 0, .8 + lift * .8], 26], [[-4.8, -3.3, 1.8 + lift * .3], [.8, 0, .85 + lift * .8], 26]) }, title: { t: 'It is off', s: 'It goes back on in the reverse order. Check sockets and torques against your van’s own manual.', at: .4 }, stop: 8 });
-  for (const s of shots) if (s.step === N) s.step = N - 1 + .5;                        // all of it is off, nothing is at work
-  const all2 = new Set(steps.flatMap(x => x.fx.map(f => f.tool)).filter(Boolean));
-  if (steps.some(x => x.pull)) all2.add('tjack');
+  const many_ = `${many(N, 'part')} ${back ? 'to go back on' : 'off'}, ${many(R.reduce((s, r) => s + r.fx.length, 0), 'fastener')} ${back ? 'to do up' : 'undone'}`, S0 = Object.fromEntries(Object.entries(shots[0].set).map(([k, v]) => [k, typeof v === 'number' ? v : v[0]])), up = S0.lift ?? 0, lift = set.lift ?? 0, all = N - 1 + .5;
+  const fill = [...drained].map(k => FILL[k]).filter(Boolean);
+  shots.unshift({ d: 3.6, set: S0, step: back ? all : -1, cam: { path: rail([[-4.6, -2.9, 1.7 + up * .3], [1.0, 0, .85 + up * .8], 26], [[-4.1, -2.4, 1.6 + up * .3], [.8, 0, .85 + up * .8], 27]) }, title: { t: back ? `${j.name}: back together` : j.name, s: many_, at: .5 }, stop: 5.6 });
+  const E1 = back ? Object.fromEntries(Object.entries(set).map(([k, v]) => [k, [v, 0, .2, 2.6]])) : set, h1 = back ? 0 : lift;
+  shots.push({ d: 5, set: E1, step: back ? -1 : all, cam: { path: rail([[-4.4, -3.0, 1.7 + h1 * .3], [.6, 0, .8 + h1 * .8], 26], [[-4.8, -3.3, 1.8 + h1 * .3], [.8, 0, .85 + h1 * .8], 26]) }, title: back ? { t: 'Back together', s: `${fill.length ? `Now fill up: ${fill.join(', ')}. ` : ''}Check every torque against your van’s own manual.`, at: .4 } : { t: 'It is off', s: 'It goes back on in the reverse order. Check sockets and torques against your van’s own manual.', at: .4 }, stop: 8 });
+  const used = new Set(steps.flatMap(x => x.fx.map(f => f.tool)).filter(Boolean));
+  if (steps.some(x => x.pull)) used.add('tjack');
   van.off.clear();
   for (const k in van.target) van.now[k] = van.target[k] = 0;
-  return { id: j.id, title: j.name, shots, steps, tools: [...all2], in: .6, out: 0 };
+  return { id: j.id + (back ? '-back' : ''), title: j.name, shots, steps, back: !!back, tools: [...used], in: .6, out: 0 };
 }
 
 // ---- a fault code: what it means, the way of its wire, what to check ------------------------------------------------------------
@@ -98,11 +118,11 @@ export function code(app, c) {
   shots.push({ d: 4.2, set: {}, cam: { path: rail([[-3.6, -2.3, 1.75], [.35, 0, .75], 28], [[-2.9, -1.75, 1.6], [.2, 0, .74], 30]) }, look: { ghost: true, xray: true, hot: main }, title: { t: c.code, s: `${c.title}. ${c.says}`, at: .4, y: .66 } });
   if (c.wire.length) {
     const W = c.wire.map(w => care.data.wires[w].map(Ba)), P = W[0], curve = new THREE.CatmullRomCurve3(P, false, 'centripetal'), len = curve.getLength(), d = clamp(4 + len * 1.2, 5, 8), off = new V3(-.62, .42, .30), src = P[0], end = P.at(-1);
-    const near = c.check.map(x => x[1]).filter(i => !/^harness|ecu/.test(i)).sort((a, b) => van.box([a]).distanceToPoint(src) - van.box([b]).distanceToPoint(src))[0];
+    const [near, label] = care.data.plugs[c.wire[0]];
     shots.push({
-      d: d + 2.2, set: {}, wire: [1.2, d], cam: { ease: [1.2, d], path: k => { const a = curve.getPointAt(k); return { p: a.clone().addScaledVector(off, 1 + .25 * Math.sin(k * Math.PI)), a, mm: 28 }; } }, look: { ghost: true, xray: true, hot: near ? [near] : [], solid: ['ecu'] },
-      marks: [{ p: src, t: near ? name(near) : 'Sensor', s: near ? number(care, near) : null, d: [.10, -.16], at: .3, to: 2.6 }, { p: end, t: 'Engine computer', s: number(care, 'ecu'), d: [.10, -.16], at: d - .3 }],
-      cap: { k: c.code, t: W.length > 1 ? `Follow the wires: ${W.length} of them` : 'Follow the wire', s: `${name(near ?? first)} to engine computer. The way in between is an estimate.` }, stop: 11
+      d: d + 2.2, set: {}, wire: [1.2, d], cam: { ease: [1.2, d], path: k => { const a = curve.getPointAt(k); return { p: a.clone().addScaledVector(off, 1 + .25 * Math.sin(k * Math.PI)), a, mm: 28 }; } }, look: { ghost: true, xray: true, hot: [near], solid: ['ecu'] },
+      marks: [{ p: src, t: label, s: label === name(near) ? number(care, near) : null, d: [.10, -.16], at: .3, to: 2.6 }, { p: end, t: 'Engine computer', s: number(care, 'ecu'), d: [.10, -.16], at: d - .3 }],
+      cap: { k: c.code, t: W.length > 1 ? `Follow the wires: ${W.length} of them` : 'Follow the wire', s: `${label} to engine computer. ${care.data.guess.includes(c.wire[0]) ? 'Plug and way are estimates.' : 'The way in between is an estimate.'}` }, stop: 11
     });
   }
   c.check.forEach(([what, id], i) => {

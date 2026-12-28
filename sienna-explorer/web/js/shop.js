@@ -7,6 +7,8 @@ const V3 = THREE.Vector3, Q = THREE.Quaternion, M4 = THREE.Matrix4, UP = new V3(
 const ease = t => t * t * (3 - 2 * t), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const HAND = { name: 'By hand', use: 'Plugs, clips, hoses and anything loose', kind: 'hand' };
 const FX = { hex: 'fx_hex', nut: 'fx_nut', lug: 'fx_lug', screw: 'fx_screw', clip: 'fx_clip', clamp: 'fx_clamp', flare: 'fx_flare', plug: 'fx_plug', weld: 'fx_weld' };
+export const nm = tq => `${tq[1]} N·m (${tq[1] < 14 ? Math.round(tq[1] * 8.851) + ' in·lbf' : Math.round(tq[1] * .7376) + ' ft·lbf'})${tq[2] ? ` plus ${tq[2]}°` : ''}`;
+export const OFF_ONLY = new Set(['hammer', 'puller', 'prybar', 'fork', 'trim', 'filter', 'cutter']);       // these take things off. What they undo goes back on by hand
 const TURNS = { turn: 5, impact: 9, spin: 6 };
 const TIME = { turn: .75, impact: .42, spin: .62, pry: .30, squeeze: .36, strike: .46, cut: .34, pull: .5, heavy: 1.1, hand: .34 };
 export const FLUID = {
@@ -141,6 +143,19 @@ export class Shop {
     return c;
   }
   toolFor(f) { return f.group.t; }
+  // The tool that does a fastener up again: Toyota's torque asks for the torque wrench
+  tq(f) { return f.group.tq ?? this.svc(f.part.id).tq; }
+  // What a part is tightened to, in words. One number when all its bolts agree, else one for each size; '' when no book of ours gives any
+  tight(id) {
+    const s = this.svc(id), B = s.fx.filter(g => ['hex', 'nut', 'lug', 'flare'].includes(g.k));
+    if (s.tq) return [nm(s.tq)];
+    if (!B.some(g => g.tq)) return [];
+    const m = new Map();
+    for (const g of B) { const w = `${g.k === 'nut' ? 'nut' : g.k === 'flare' ? 'line nut' : 'bolt'}|${g.s === '12pt' ? '12-point' : g.t === 'hex' ? `${g.s} mm hex` : `${g.s} mm`}`, k = `${w}|${g.tq ?? ''}`, q = m.get(k) ?? { w, n: 0, tq: g.tq }; q.n += g.p.length; m.set(k, q); }
+    const all = [...m.values()], one = all.length === 1;
+    return all.map(q => { const [a, b] = q.w.split('|'); return one ? nm(q.tq) : `${q.n} ${a}${q.n > 1 ? 's' : ''}, ${b}: ${q.tq ? nm(q.tq) : 'not in our books'}`; });
+  }
+  toolBack(f, tq = this.tq(f)) { const t = f.group.t; return tq && tq[1] >= 15 && ['impact', 'ratchet', 'breaker'].includes(t) ? 'torque' : OFF_ONLY.has(t) ? 'hand' : t === 'impact' ? 'ratchet' : t; }
   toolName(g) {
     const n = this.tools[g.t].name;
     if (g.t === 'hand' || !g.s) return n;
@@ -343,11 +358,9 @@ export class Shop {
     const fx = whole ? this.data.engine.free.flatMap(k => this.isOff(k) ? [] : this.van.get(k).fx) : p.fx, n = fx.length, quick = (n > 16 ? .22 : n > 8 ? .4 : n > 4 ? .6 : .8);
     let last = null;
     for (const f of [...fx].reverse()) {
-      let t = f.group.t;
+      const t = this.toolBack(f);
       if (!f.u) continue;                                      // never undone: the hose of a caliper that hung from a wire
-      const tq = this.svc(f.part.id).tq;
-      if (tq && tq[1] >= 15 && ['impact', 'ratchet', 'breaker'].includes(t)) t = 'torque';
-      if (t === 'cutter') { f.u = 0; continue; }
+      if (f.group.t === 'cutter') { f.u = 0; continue; }
       if (last && last !== t) yield* this.toolHome(last, .2);
       if (t !== 'hand' && this.tools[t].kind !== 'heavy') yield* this.toolTo(f, t, last === t ? .12 * quick + .03 : .35);
       last = t;

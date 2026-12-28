@@ -16,6 +16,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
   await new Promise(r => srv.on('listening', r));
   const url = `http://localhost:${srv.address().port}/index.html`;
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const still = p => p.evaluate(() => { const a = sienna; a.renderer.setAnimationLoop(null); let t = performance.now(); a.run = s => { const r = a.look.render; const q = a.factory.draw; a.look.render = a.factory.draw = () => {}; for (let i = 0; i < s * 20; i++) a.frame(t += 50); a.look.render = r; a.factory.draw = q; a.touch(); a.frame(t += 50); }; });
   const open = async ({ hash, ...opt }) => {
     const c = await browser.newContext(opt), p = await c.newPage(), errs = [];
     p.on('pageerror', e => errs.push(e.message));
@@ -23,7 +24,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     await p.goto(url + (hash || ''));
     await p.waitForFunction(() => window.sienna, null, { timeout: 60000 });
     // step time by hand so a slow software renderer cannot make the test flaky
-    await p.evaluate(() => { const a = sienna; a.renderer.setAnimationLoop(null); let t = performance.now(); a.run = s => { const r = a.look.render; const q = a.factory.draw; a.look.render = a.factory.draw = () => {}; for (let i = 0; i < s * 20; i++) a.frame(t += 50); a.look.render = r; a.factory.draw = q; a.touch(); a.frame(t += 50); }; });
+    await still(p);
     return { p, errs, run: s => p.evaluate(s => sienna.run(s), s) };
   };
 
@@ -345,11 +346,10 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 }, acceptDownloads: true });
     await p.click('#tab-care');
     await p.waitForSelector('#code');
-    const D = await p.evaluate(() => { const d = sienna.care.data, has = i => sienna.van.parts.has(i); return { n: d.codes.length, bad: d.codes.filter(c => !c.check.length || c.check.some(x => !has(x[1])) || c.wire.some(w => !d.wires[w]) || !d.sources[c.src]).map(c => c.code), wires: Object.keys(d.wires).length }; });
-    ok(D.n >= 50 && !D.bad.length && D.wires === 30, 'every fault code points to parts and wires that exist', JSON.stringify(D));
+    const D = await p.evaluate(() => { const d = sienna.care.data, has = i => sienna.van.parts.has(i); return { n: d.codes.length, bad: d.codes.filter(c => !c.check.length || c.check.some(x => !has(x[1])) || c.wire.some(w => !d.wires[w]) || !d.sources[c.src]).map(c => c.code), wires: Object.keys(d.wires).length, bare: d.codes.filter(c => !c.wire.length).length, guess: d.guess.every(w => d.wires[w]) }; });
+    ok(D.n >= 50 && !D.bad.length && D.wires === 39 && !D.bare && D.guess, 'every fault code points to parts and to a wire that exist', JSON.stringify(D));
     // a wire begins at the part it belongs to and ends at the computer
-    const far = await p.evaluate(() => { const { care, van } = sienna, own = { knock_1: 'knock_sensors', knock_2: 'knock_sensors', crank_sensor: 'crank_sensor', cam_sensor_1: 'cam_valves', oil_valve_1: 'cam_valves', throttle_sensor: 'throttle_body', alternator: 'alternator', af_sensor_1: 'af_sensors', af_sensor_2: 'af_sensors' };
-      for (let i = 1; i < 7; i++) { own['coil_' + i] = 'coil_' + i; own['injector_' + i] = 'injectors'; }
+    const far = await p.evaluate(() => { const { care, van } = sienna, own = Object.fromEntries(Object.entries(care.data.plugs).map(([w, [id]]) => [w, id]));
       return Object.entries(own).filter(([w, id]) => { const q = care.data.wires[w], b = van.box([id]).expandByScalar(.06), v = p => b.min.clone().set(p[0], p[2], -p[1]); return !b.containsPoint(v(q[0])) && !b.containsPoint(b.min.clone().set(q[0][0], q[0][2], q[0][1])) || !van.box(['ecu']).expandByScalar(.1).containsPoint(b.min.clone().set(q.at(-1)[0], q.at(-1)[2], q.at(-1)[1])) && !van.box(['ecu']).expandByScalar(.1).containsPoint(v(q.at(-1))); }).map(x => x[0]); });
     ok(!far.length, 'every wire runs from its own part to the engine computer', far.join());
     await p.fill('#code', 'p0303');
@@ -377,7 +377,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     if (process.env.SHOT) { await run(.5); await p.screenshot({ path: process.env.SHOT + '_log.png' }); }
     const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Save a copy' }).click()]);
     const file = await dl.path();
-    await p.reload(); await p.waitForFunction(() => window.sienna, null, { timeout: 60000 });
+    await p.reload(); await p.waitForFunction(() => window.sienna, null, { timeout: 60000 }); await still(p);
     ok(await p.evaluate(() => sienna.care.log.length === 2 && sienna.care.real), 'the log is still there after a reload');
     await p.click('#tab-care'); await p.waitForSelector('#code');
     await p.evaluate(() => { for (const e of [...sienna.care.log]) sienna.care.drop(e.id); sienna.ui.draw(); });
@@ -394,6 +394,40 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     await p.waitForFunction(() => document.querySelector('#body .num'));
     ok((await p.textContent('#body .num')) === '90915-YZZD1' && /Replaces 90915-20003/.test(await p.textContent('#body')), 'the oil filter shows its number and the one it replaces');
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '_part.png' });
+    // what is due: Toyota's schedule against the log
+    await p.click('#tab-care');
+    const D0 = await p.evaluate(() => { const c = sienna.care, bad = c.plan.items.filter(x => !x.parts.length || x.parts.some(i => !sienna.van.parts.has(i)) || !(x.miles > 0 || x.hard) || x.miles && x.months * 1250 !== x.miles && x.id !== 'canister' || !(x.page > 15 && x.page < 42) || x.job && !sienna.shop.data.jobs.some(j => j.id === x.job)); return { n: c.plan.items.length, bad: bad.map(x => x.id) }; });
+    ok(D0.n === 22 && !D0.bad.length, 'the schedule: every step has its parts, its page, and miles that go with its months', JSON.stringify(D0));
+    const due = await p.evaluate(async () => {
+      const { today } = await import('./js/care.js'), c = sienna.care, x = id => c.plan.items.find(q => q.id === id), ago = m => { const d = new Date(); d.setMonth(d.getMonth() - m); return d.toISOString().slice(0, 10); }, keep = [c.log, c.today, c.hard], s = id => { const d = c.due(x(id)); return d && [d.state, d.left ?? d.was ?? null]; };
+      c.log = []; c.hard = false; c.setMiles(142000);
+      const out = { empty: s('belt'), bolts: s('bolts'), first: s('belts') };
+      c.add({ date: ago(3), miles: 135000, what: 'Oil', parts: ['oil_filter'], due: ['oil'] });
+      out.oil = s('oil');                                               // 135,000 + 7,500 - 142,000 = 500 left: coming up
+      c.setMiles(142600); out.over = s('oil');
+      c.add({ date: ago(80), miles: 91000, what: 'Belt', parts: ['timing_belt'] });
+      out.age = s('belt');                                              // 39,000 miles left, but more than 72 months old
+      c.add({ date: ago(10), miles: 138000, what: 'Coolant', parts: ['radiator'], fresh: false, due: ['coolant'] });
+      out.coolant = s('coolant')[0]; out.look = c.of('radiator')[0].fresh;
+      c.setHard(true); out.hard = [s('bolts')[0], c.due(x('oil')).every.join()]; c.setHard(false);
+      out.order = c.duties()[0].d.state;
+      c.log = keep[0]; c.today = keep[1]; c.store();
+      return out;
+    });
+    ok(JSON.stringify(due) === JSON.stringify({ empty: ['none', 90000], bolts: null, first: ['none', 135000], oil: ['soon', 500], over: ['due', -100], age: ['due', 38400], coolant: 'ok', look: false, hard: ['none', '5000,4'], order: 'due' }), 'miles, months and hard use are reckoned right, whichever comes first', JSON.stringify(due));
+    await p.evaluate(() => { const { care, ui } = sienna; care.log = []; care.store(); ui.draw(); });
+    await p.fill('#miles', '142000'); await p.press('#miles', 'Tab');
+    ok(/Nothing in your log/.test(await p.textContent('#duties')) && await p.locator('#duties button', { hasText: 'Timing belt' }).count() === 1 && /Last wanted at 90,000/.test(await p.textContent('#duties')), 'with the miles in, it says what Toyota wanted when');
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '_due.png' });
+    await p.evaluate(() => { const b = [...document.querySelectorAll('#duties button')].find(b => /Timing belt/.test(b.textContent)); b.closest('details')?.setAttribute('open', ''); b.scrollIntoView(); });
+    await p.locator('#duties button', { hasText: 'Timing belt' }).click();
+    await run(2);
+    ok(await p.evaluate(() => sienna.van.get('timing_belt').state === 'hot') && /Every 90,000 miles or 72 months/.test(await p.textContent('#body')) && await p.getByRole('button', { name: 'Putting it back' }).isVisible(), 'a step shows its place in the van, how often, and its films');
+    if (process.env.SHOT) { await p.evaluate(() => sienna.look.render()); await p.screenshot({ path: process.env.SHOT + '_duty.png' }); }
+    await p.getByRole('button', { name: 'Write it down as done' }).click();
+    await p.getByRole('button', { name: 'Write it down', exact: true }).click();
+    ok(await p.evaluate(() => { const c = sienna.care, e = c.log[0]; return e.due[0] === 'belt' && e.fresh && e.miles === 142000 && e.what === 'Timing belt, new' && c.due(c.plan.items[0]).state === 'ok' && sienna.van.get('timing_belt').state !== 'hot'; }), 'written down once, it is taken care of');
+    ok(await p.evaluate(() => { const c = sienna.care, f = JSON.parse(c.file()); c.log = []; return c.merge(f) > 0 && c.log[0].due?.[0] === 'belt'; }), 'and a saved copy keeps that');
     ok(!errs.length, 'care: no errors in the console', errs.join(' | '));
     await p.context().close();
   }
@@ -439,6 +473,33 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     });
     ok(!J.bad.length && J.n.length === 16, 'sixteen repair films: order, bolts and camera hold', J.bad.slice(0, 8).join('; '));
     console.log('      ' + J.n.join(', '));
+    // and every one the other way round: starts with all of it off, ends with all of it on, and says Toyota's torque
+    const Z = await p.evaluate(async () => {
+      const { film, shop, van, camera } = sienna, bad = [], n = [];
+      for (const j of shop.data.jobs.filter(j => j.id !== 'all')) {
+        await film.start('back', j);
+        const F = film.film, last = F.steps.length;
+        film.seek(0); film.pose(0);
+        if (van.off.size !== last || F.steps.some(s => s.fx.some(f => f.f.u !== 1))) bad.push(`${j.id}: does not start apart`);
+        const at = F.shots.map((s, i) => [s, F.at[i]]).slice(1, -1), seen = [];
+        for (const [s, a] of at) {
+          const x = F.steps[s.step], q = x.pull ? [] : shop.tight(x.id), text = s.cap.s.join(' ');
+          seen.push(s.step);
+          if (/hammer|puller|Pry bar|fork|Trim clip|impact gun|filter wrench/i.test(text) && !x.pull) bad.push(`${j.id}: ${x.id} goes back with ${text}`);
+          if (q.length > 3 ? !/different torques/.test(text) : q.some(w => !text.includes(w)) || !q.length && / N·m/.test(text)) bad.push(`${j.id}: torque of ${x.id}`);
+          if (x.fx.length && x.out[1] > x.fx[0].a + 1e-6) bad.push(`${j.id}: ${x.id} is bolted before it is there`);
+          film.seek(a + s.d - .01); film.pose(film.t);
+          if (van.off.has(x.id) || x.fx.some(f => f.f.u !== 0) || ![...camera.position.toArray()].every(Number.isFinite)) bad.push(`${j.id}: ${x.id} not back`);
+        }
+        if (seen.join() !== seen.map((_, i) => last - 1 - i).join()) bad.push(`${j.id}: order`);
+        film.seek(F.len); film.pose(F.len);
+        if (van.off.size || shop.pull || [...van.parts.values()].some(p => p.fx.some(f => f.u))) bad.push(`${j.id}: not whole at the end`);
+        n.push(j.id + ' ' + Math.round(F.len) + 's');
+        film.stop();
+      }
+      return { bad, n };
+    });
+    ok(!Z.bad.length && Z.n.length === 16, 'and sixteen films that put it back: order, bolts, torque', Z.bad.slice(0, 8).join('; '));
     // brakes: the caliper hangs from a wire, the hose stays closed and follows
     const H = await p.evaluate(async () => {
       const { film, shop, van } = sienna;
@@ -457,6 +518,35 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     await p.evaluate(() => { const { shop } = sienna; shop.tryBack('pads_fl'); }); await run(30);
     await p.evaluate(() => { const { shop } = sienna; shop.tryBack('caliper_fl'); }); await run(30);
     ok(await p.evaluate(() => { const { shop, van } = sienna; return !shop.task && !shop.isOff('caliper_fl') && van.get('caliper_fl').fx.every(f => f.u === 0); }), 'and puts it back');
+    // the job on paper
+    await p.evaluate(() => { const { shop, ui } = sienna; shop.clear(); shop.job = null; sienna.van.selected = null; ui.open('wrench'); shop.job = shop.data.jobs.find(j => j.id === 'alt'); ui.draw(); });
+    await p.getByRole('button', { name: 'Job sheet to print' }).click();
+    await p.waitForSelector('#paper[open]');
+    const Q = await p.evaluate(async () => {
+      const { line, sheet } = await import('./js/sheet.js'), { shop } = sienna, bad = [], t = document.querySelector('#paper div:last-child').shadowRoot.textContent;
+      for (const j of shop.data.jobs.filter(j => j.id !== 'all')) {
+        const L = line(shop, j), el = sheet(sienna, j), n = el.querySelectorAll('ol li').length, x = el.textContent;
+        if (L.join() !== shop.jobLeft(j).filter(i => i !== '@engine').join()) bad.push(j.id + ' order');
+        if (n !== 2 * (L.length + (j.id === 'engine'))) bad.push(`${j.id} ${n} lines`);
+        if (/undefined|null|NaN/.test(x)) bad.push(j.id + ' words');
+        for (const i of L) for (const w of shop.tight(i)) if (!x.includes(w.split(' N·m')[0].replace('not in our books', '______'))) bad.push(`${j.id} torque of ${i}: ${w}`);
+      }
+      return { bad, alt: /27060-0A040/.test(t) && /Battery cables/.test(t) && /Ratchet, 3\/8 in, 14 mm/.test(t) && /1 bolt, 14 mm: 58 N·m/.test(t) && /1 bolt, 12 mm: 18 N·m/.test(t) };
+    });
+    ok(!Q.bad.length && Q.alt, 'every job has a sheet with all its steps, off and on', JSON.stringify(Q));
+    // on paper a long one starts at the top of the first page, and nothing but the sheet is there
+    await p.evaluate(() => { document.querySelector('#paper').close(); return sienna.ui.paper(sienna.shop.data.jobs.find(j => j.id === 'belt')); });
+    await p.waitForSelector('#paper[open]');
+    await p.emulateMedia({ media: 'print' });
+    const top = await p.evaluate(() => { const d = document.querySelector('#paper[open]'), r = d.getBoundingClientRect(), a = d.lastElementChild.shadowRoot.querySelector('article').getBoundingClientRect(); return { top: r.top, all: a.height <= r.height + 1, high: a.height > innerHeight, clear: getComputedStyle(document.querySelector('canvas')).display === 'none' || !document.querySelector('canvas').offsetParent }; });
+    await p.emulateMedia({ media: null });
+    ok(Math.abs(top.top) < 1 && top.all && top.high && top.clear, 'printed, a long sheet starts at the top of page one', JSON.stringify(top));
+    const file = p.waitForEvent('download');
+    await p.getByRole('button', { name: 'Save as a file' }).click();
+    const paper = fs.readFileSync(await (await file).path(), 'utf8');
+    ok(/^<!DOCTYPE html>/.test(paper) && /Lay out/.test(paper) && !/<script|https?:/.test(paper), 'and saves as one file that needs nothing else', paper.slice(0, 80));
+    if (process.env.SHOT) { await p.screenshot({ path: process.env.SHOT + '_paper.png' }); await p.pdf({ path: process.env.SHOT + '_paper.pdf', format: 'Letter' }); }
+    await p.getByRole('button', { name: 'Close', exact: true }).click();
     // every fault code film
     const K = await p.evaluate(async () => {
       const { film, care, camera } = sienna, bad = [];

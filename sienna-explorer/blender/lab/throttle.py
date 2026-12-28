@@ -234,7 +234,7 @@ L('idle_valve', 'Idle air control valve', 'throttle', [(base, 'alu'), (can, 'bla
 rt = U(turn([(0, -.0087), (.0113, -.0087), (.0114, -.0086), (.0114, -.0012), (.0110, -.0008), (.0030, -.0008), (.0030, .0056), (0, .0056)], n=56), turn([(0, .0050), (.0018, .0050), (.0018, .0192), (0, .0192)], n=20))
 rt -= cyl((0, 0, -.0100), (0, 0, -.0050), .0106, n=56) ^ box((0, 0, -.0080), (.0400, .0062, .0064))      # channel across its flat underside: in line with the two holes it lets air by, turned across it covers both
 rt = place(rt, (0, 0, RZ), rot('z', 25))                                             # drawn a little open, as at idle
-mag = turn([(.0018, .0066), (.0086, .0066), (.0092, .0072), (.0092, .0180), (.0086, .0186), (.0018, .0186)], n=40).translate([0, 0, RZ])
+mag = turn([(.0018, .0066), (.0086, .0066), (.0092, .0072), (.0092, .0162), (.0086, .0168), (.0018, .0168)], n=40).translate([0, 0, RZ])      # ends under the bearing in the can
 L('idle_rotor', 'Idle valve rotor', 'throttle', [(rt, 'machined'), (mag, 'dark_steel')], [THR @ TI], out=out_(0, .085), fits='idle_valve', fn='A magnet on a shaft with a flat drum below. A channel in its underside joins the two air holes in the seat; turned away, the drum covers both.', note='By eye.')
 L('idle_screw', 'Idle valve screw', 'throttle', [(screwbolt(.005, .0400, threaded=.0160, head='pan', n=16), 'steel')], [THR @ TI @ xf((p, q, .0310)) for p, q in VQ], out=out_(0, .100), thread=(.005, .0008, .0080), fits='throttle_body', fn='Two long screws go right through the valve.', note='Two, side by side in the upper half of the front face: ACRM033V2 10-9. Size by eye.')
 

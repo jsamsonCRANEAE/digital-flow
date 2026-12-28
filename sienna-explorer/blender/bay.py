@@ -898,9 +898,11 @@ Q('harness_engine', 'Engine wiring harness', [(U(run), 'loom'), (U(lm), 'loom'),
   (U(pg, rbox((-.206, .487, .742), (.050, .032, .022), .004, 6, R=bx), rbox((-.206, .487, .7535), (.046, .028, .0040), .0015, 6, R=bx), [box(V(-.206, .487, .742) + bx @ V(x, -.0165, 0), (.008, .0024, .014), bx) for x in (-.014, .014)]), 'plastic'), (U(s1[0], s2[0], charge), 'steel')], (-.10, 0, 1.30), src='est',
   fn='Connects the engine computer to every sensor, coil and injector.', note='The orange plug under the engine cover and the thin sleeve beside it are traced from the photo, the sleeve as far as the radiator. The plugs sit on the sockets of the engine from the bench; the way of the wires between them is estimated.', seats={0: hseat + [V(-.206, .487, .7555), V(-.350, -.034 + SLIP, .6558)], 1: [s1[1], s2[1]]})
 fl, fm, ft, fp, fs_ = [], [], [], [], []
+body_runs = []                                                         # the same ways as bare lines, for wires.py
 for s in (-1, 1):
     q = [(.405, s * .700, .660), (.425, s * .745, .600), (.455, s * .785, .540), (.500, s * .792, .490), (.575, s * .7915, .456), (.67, s * .791, .446), (1.5, s * .791, .445), (2.2, s * .788, .445), (2.26, s * .780, .495), (2.34, s * .745, .545), (2.46, s * .745, .552), (2.645, s * .745, .722), (2.79, s * .745, .784), (3.2, s * .745, .790), (3.35, s * .745, .815), (3.705, s * .740, .820)]
     fl.append(line(q, .009, 7, .001))
+    body_runs.append(q)
     fm += [loom(q, .009, .010, .045, 4), loom(q, .009, .945, .980, 4)]
     ft += bands(q, .009, [.07, .16, .25, .34, .43, .52, .62, .71, .80, .89], 4, .018, 7)
     x = catmull(q, 4)
@@ -912,6 +914,7 @@ for s in (-1, 1):
         fs_.append(e + V(-.0125, 0, .0075))
 q = [(.405, -.700, .660), (.415, -.680, .800), (.435, -.300, .840), (.435, .300, .840), (.415, .680, .800), (.405, .700, .660)]
 fl.append(line(q, .012, 7, .001))
+body_runs.append(q)
 fm += [loom(q, .012, .30, .36), loom(q, .012, .64, .70)]
 ft += bands(q, .012, (.18, .41, .50, .59, .82), 6, .016) + [cyl((.402, y, .642), (.408, y, .678), .0132, n=9) for y in (-.700, .700)]
 x = catmull(q, 8)

@@ -250,7 +250,7 @@ boot = rbox((0, 0, 0), (.0068, .0098, .0100), .0014, 16) + rbox((0, 0, .0010), (
 boot = boot ^ z_((-RL, LT), -.01, .01, .0560, 96)                # clear of the rear cover
 seal = plate(SEAL - disc(.0122, n=56), .0163, .0172, .0002)
 CU, CN = V(-.672, .740), V(.740, .672)                          # along the outer edge of the cord clip, and out from it
-CSL = V(.0455, .0570)                                           # its slot
+CSL = V(.0452, .0598)                                           # its slot: far enough up the strip that the clamp clears the housing nut
 clip_ = soft(merge(disc(.0068, STUDS[0], 32), outline([V(*p) / 1000 for p in ((38.5, 72.9), (55.7, 53.9), (56.7, 47.8), (53.8, 39.9), (46.0, 40.5), (41.0, 47.0), (39.4, 53.0), (38.0, 57.6), (40.4, 61.9), (34.9, 70.7))])), .0012)      # outline seen from the pulley, RM915E 14-141
 clip_ = plate(clip_ - disc(.0028, STUDS[0], 24) - soft(outline([tuple(CSL + CU * x + CN * y) for x, y in ((-.0045, -.0022), (.0045, -.0022), (.0045, .0022), (-.0045, .0022))]), .0008), .0228, .0244, .0003)
 inc = lambda m: place(m, (*CSL, .0228), np.column_stack([np.append(CU, 0), np.append(-CN, 0), [0, 0, -1.]]))      # drawn with the wire along x and the clip below

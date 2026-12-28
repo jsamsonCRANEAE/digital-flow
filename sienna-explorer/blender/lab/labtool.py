@@ -92,6 +92,12 @@ def sign(id):
     return '/'.join(str(round(x)) for x in [m.volume() * 1e10, m.surface_area() * 1e8, *[c * 1e6 for c in m.bounding_box()]])
 
 
+def alike(a, b):
+    """The same shape? The last digit of a volume can differ from one run to the next, because the solids are added up in parallel"""
+    a, b = ([float(x) for x in (s or '').split('/') if x] for s in (a, b))
+    return len(a) == len(b) and all(abs(x - y) <= max(3, 2e-6 * abs(x)) for x, y in zip(a, b))
+
+
 def signs(args):
     print(json.dumps({i: sign(i) for i, p in kit.PIECE.items() if p['asm'] in names(args)}, indent=1))
 

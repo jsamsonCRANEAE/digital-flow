@@ -46,7 +46,7 @@ def audits():
         for p in json.loads(f.read_text()).get('pieces', []):
             if p['id'] not in kit.PIECE:
                 continue
-            out[p['id']] = dict(verdict=p.get('verdict', 'unconfirmed') if labtool.sign(p['id']) == p.get('sign') else 'changed', eye=p.get('eye', []), fix=p.get('fix', ''),
+            out[p['id']] = dict(verdict=p.get('verdict', 'unconfirmed') if labtool.alike(labtool.sign(p['id']), p.get('sign')) else 'changed', eye=p.get('eye', []), fix=p.get('fix', ''),
                                 sizes=[[s.get('what', ''), str(s.get('book', '')), str(s.get('measured', '')), s.get('unit', ''), s.get('class', 'eye'), s.get('ok'), s.get('src', '')] for s in p.get('sizes', [])])
     return out
 

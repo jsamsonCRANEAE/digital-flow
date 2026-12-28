@@ -376,8 +376,8 @@ class Play:
         if not p:
             return None
         s = self.shop.S.get(self.target, {})
-        q = s.get('tq')
-        more = [f'Tighten to {q[1]} N\u00b7m when it goes back.'] if q and p is self.shop.P[self.target] else [f"Torque: {p['torque']}"] if p.get('torque') else []
+        tq = self.shop.tight(self.target) if p is self.shop.P.get(self.target) else []
+        more = ['\n'.join(tq)] if tq else [f"Torque: {p['torque']}"] if p.get('torque') else []
         return p['name'], '\n\n'.join([M.words(p), *more, *([s['warn']] if s.get('warn') else [])])
 
     # ---- show it -----------------------------------------------------------------------------------------------------------------------

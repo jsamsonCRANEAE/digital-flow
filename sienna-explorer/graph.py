@@ -70,13 +70,13 @@ PKL = [f'blender/cache/{m}.pkl' for m in MODS]
 step('fit', py('blender/meets.py'), PKL, py='blender/meets.py', words=True, check=True)
 step('van', py('blender/export_web.py'), PKL, [*(f'blender/cache/{n}.raw.glb' for n in ('van', 'lift', 'tools')), 'web/assets/parts.json'], 'blender/export_web.py')
 step('service', py('blender/service.py'), ['blender/views.json', *PKL], ['web/assets/service.json'], 'blender/service.py', True, cores=4)
-step('wires', py('blender/wires.py'), ['data/codes.json', 'web/assets/parts.json'], ['web/assets/codes.json'], 'blender/wires.py', True)
+step('wires', py('blender/wires.py'), ['data/codes.json', 'web/assets/parts.json', 'web/assets/service.json'], ['web/assets/codes.json'], 'blender/wires.py', True)
 step('specs', py('blender/specs.py'), [*PKL, 'data/engine/in_van.json', 'web/assets/service.json', 'blender/cache/engine_pieces/*'], ['web/assets/specs.json'], 'blender/specs.py')
 step('pack', py('blender/pack.py', 'van', 'lift', 'tools'), [f'blender/cache/{n}.raw.glb' for n in ('van', 'lift', 'tools')], [f'web/assets/{n}.json' for n in ('van', 'lift', 'tools')], 'blender/pack.py')
 SHOWN = ['van.json', 'parts.json', 'lift.json', 'room.json', 'room.jpg', 'env.png', 'tools.json', 'service.json']
 step('sizes', py('graph.py', 'sizes'), [f'web/assets/{f}' for f in SHOWN], ['web/js/sizes.js'])
 
-step('engine bench', py('blender/lab/export.py', '--inspected'), ['blender/lab/*.py', 'data/engine/*.json', 'data/engine/audit/*.json'], ['blender/cache/lab.raw.glb', 'blender/cache/lab_*.raw.glb', 'web/assets/lab.json'], 'blender/lab/export.py', cores=4)
+step('engine bench', py('blender/lab/export.py'), ['blender/lab/*.py', 'data/engine/*.json', 'data/engine/audit/*.json'], ['blender/cache/lab.raw.glb', 'blender/cache/lab_*.raw.glb', 'web/assets/lab.json'], 'blender/lab/export.py', cores=4)
 step('pack bench', py('blender/pack.py', 'lab'), ['blender/cache/lab.raw.glb', 'blender/cache/lab_*.raw.glb'], ['web/assets/lab_*.json'], 'blender/pack.py', cores=2)
 
 IMPORT = 'unreal/SiennaTwin/Import'
@@ -97,6 +97,7 @@ step('materials', py('tests/test_look.py'), [*SCRIPTS, 'web/js/*.js'], py='tests
 step('solids', py('tests/test_solids.py', *(f'{IMPORT}/{f}.glb' for f in ('van', 'garage', 'tools', 'paint', 'paint_body'))), [f'{IMPORT}/*.glb'], py='tests/test_solids.py', check=True)
 for t, more in (('paint', ['data/factory/*.json', 'blender/paintshop/*.py']), ('paint_shop', ['data/factory/*.json', 'blender/paintshop/*.py']), ('plant', ['data/factory/*.json', 'blender/*.py']), ('engine_book', ['data/engine/*'])):
     step(t.replace('_', ' ') + ' rules', py(f'tests/test_{t}.py'), more, py=f'tests/test_{t}.py', check=True)
+step('torques', py('tests/test_torque.py'), ['web/assets/service.json', 'web/assets/lab.json', 'blender/engine_van.py'], py='tests/test_torque.py', check=True)
 step('surface', ['node', 'tests/surface.test.js'], ['web/js/*.js', 'blender/surface.py', 'tests/surface.test.js', 'unreal/SiennaTwin/Content/Python/twin_look.py'], check=True, needs='DXC')
 step('reach', py('tests/reach.py'), [f'{IMPORT}/van.glb', f'{IMPORT}/twin.json'], py='tests/reach.py', check=True, slow=True, cores=2)
 
@@ -144,13 +145,17 @@ class Memory:
             return 'its command changed'
         return f"{odd[0]}{f' and {len(odd) - 1} more' if len(odd) > 1 else ''} changed" if odd else None
 
-    def done(s, n, secs=None):
+    def done(s, n, secs=None, seen=None):
+        """Remember a step with the files as they were when it began: what was edited meanwhile did not go into it, so it has to run again"""
         with s.lock:
-            old = s.d['steps'].get(n, {})
-            s.d['steps'][n] = dict(reads=s.reads(n), cmd=NODES[n]['cmd'], secs=round(secs, 1) if secs is not None else old.get('secs'))
+            old, now = s.d['steps'].get(n, {}), s.reads(n)
+            own = lambda f: any(f == g or fnmatch(f, g) for g in NODES[n]['gives'])
+            reads = now if seen is None else {**{f: h for f, h in seen.items() if not own(f)}, **{f: h for f, h in now.items() if own(f)}}
+            s.d['steps'][n] = dict(reads=reads, cmd=NODES[n]['cmd'], secs=round(secs, 1) if secs is not None else old.get('secs'))
             tmp = STATE.with_suffix('.new')
-            tmp.write_text(json.dumps(s.d))
+            tmp.write_text(json.dumps(dict(steps=dict(s.d['steps']), files=dict(s.d['files']))))
             tmp.replace(STATE)
+            return [f for f in {**reads, **now} if reads.get(f) != now.get(f)]
 
 
 def before(n):
@@ -186,7 +191,7 @@ def run(names, every=False):
 
     def work(n):
         nonlocal free
-        t = time.time()
+        t, seen = time.time(), M.reads(n)
         log = logs / f"{n.replace(' ', '_')}.txt"
         with open(log, 'w') as f:
             code = subprocess.run(NODES[n]['cmd'], stdout=f, stderr=subprocess.STDOUT, env=env).returncode
@@ -203,9 +208,9 @@ def run(names, every=False):
                 M.d['steps'].pop(n, None)
                 print(f"left out {n}: it tested nothing ({next((l for l in log.read_text(errors='replace').split(chr(10)) if l.strip()), 'no words')[:120]})", flush=True)
             else:
-                M.done(n, time.time() - t)
+                late = M.done(n, time.time() - t, seen)
                 state[n] = 'ran'
-                print(f'done {n}, {time.time() - t:.0f} s', flush=True)
+                print(f'done {n}, {time.time() - t:.0f} s' + (f'   ({late[0]} changed while it ran: it will run again next time)' if late else ''), flush=True)
             lock.notify()
     with lock:
         while len(state) < len(todo):

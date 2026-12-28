@@ -127,7 +127,7 @@ s('timing_cover_i', 'ratchet 10 x6 *; ratchet 12 x2 *', d='+y', r=.05, needs='ca
 s('timing_cover_u', 'ratchet 10 x5 *', d='+y', r=.07, needs='mount_upper')
 s('timing_cover_l', 'ratchet 10 x2 *; ratchet 10 x1 *', d='+y', r=.05, needs='crank_pulley')
 s('crank_pulley', 'breaker 22 x1 *; puller x1 +y', first=('+y', .030), d='C', r=.115, needs='belt_alt belt_ps wheel_fr liner_f_r', note='The frame rail leaves 48 mm in front of the pulley, and it needs 28 to come off the shaft. Then it goes down past the rail.')
-s('alternator', 'ratchet 14 x1 *; ratchet 12 x1 *; hand bare x1 *', d='W', r=.20, needs='belt_alt battery_cables')
+s('alternator', 'ratchet 14 x1 *; ratchet 12 x1 *; hand bare x1 *', d='W', r=.20, needs='belt_alt battery_cables', note='Set the belt first. Then Toyota tightens the 14 mm pivot bolt, and the 12 mm lock bolt last.')
 s('bracket_alt', 'ratchet nut 14 x3 *; ratchet nut 12 x1 *; ratchet nut 14 x2 *; ratchet 12 x1 *; ratchet 10 x1 *; ratchet 12 x2 *', d='-x +y>-x', r=.12, apart=1, needs='alternator ac_compressor')
 s('ac_compressor', 'ratchet 12 x2 *; ratchet 12 x1 *; ratchet 12 x1 *; ratchet nut 12 x1 *; hand bare x1 *', d='-x C F', r=.12, needs='belt_alt ac_lines', prep='refrigerant')
 s('ps_pump', 'ratchet 14 x1 *; ratchet 14 x1 *; hand bare x1 *', d='+x', r=.06, needs='belt_ps ps_hoses wheel_fr', prep='ps')
@@ -570,19 +570,34 @@ def plan():
                 e[a] = 1
         if k in TORQUE:
             e['tq'] = TORQUE[k]
+        elif k in TORQUES:
+            assert len(TORQUES[k]) == sum(g.get('k') in BOLT for g in e['fx']), k
+            for g, tq in zip([g for g in e['fx'] if g.get('k') in BOLT], TORQUES[k]):
+                if tq:
+                    g['tq'] = tq
         out[k] = e
     return out, clos
 
 
-# Tightening torque in N·m, then extra degrees where Toyota gives them. 'eng': repair manual for the 1MZ-FE engine, RM917E. 'cam': the same engine in a Camry, RM915E. 'box': the gearbox A541E, Toyota's repair manual for the Australian Camry of August 2002. 'om': the Sienna's owner's manual.
+# Tightening torque in N·m, then extra degrees where Toyota gives them. 'eng': repair manual for the 1MZ-FE engine, RM917E. 'cam': the same engine in a Camry, RM915E. 'sis': the 3.3 liter sister of this engine, RM1088E. 'box': the gearbox A541E, Toyota's repair manual for the Australian Camry of August 2002. 'om': the Sienna's owner's manual.
 TORQUE = {k: v for ids, v in {
-    'lugs_fr lugs_fl lugs_rr lugs_rl': ('om', 104), 'mount_right': ('cam', 87), 'mount_bracket': ('cam', 28), 'head_r head_f': ('eng', 54, 90), 'main_caps': ('eng', 22, 90), 'rod_1 rod_2 rod_3 rod_4 rod_5 rod_6': ('eng', 25, 90),
-    'cams_r cams_f': ('eng', 16), 'cam_pulley_r cam_pulley_f': ('eng', 125), 'crank_pulley': ('eng', 215), 'idler': ('eng', 34), 'tensioner': ('eng', 27), 'valve_cover_r valve_cover_f': ('eng', 8),
-    'timing_cover_u timing_cover_l timing_cover_i': ('eng', 8.5), 'water_pump rear_seal crank_sensor': ('eng', 8), 'oil_pickup': ('eng', 8), 'plug_1 plug_2 plug_3 plug_4 plug_5 plug_6': ('eng', 18),
-    'coil_1 coil_2 coil_3 coil_4 coil_5 coil_6': ('cam', 8), 'flexplate': ('cam', 83), 'plenum': ('cam', 43), 'intake_lower': ('cam', 15), 'exhaust_manifold_r exhaust_manifold_f': ('cam', 49),
-    'starter': ('cam', 42), 'starter_cable': ('cam', 9.8), 'ac_compressor': ('cam', 25), 'ps_pump': ('cam', 43), 'knock_sensors': ('cam', 39), 'inlet_housing thermostat': ('cam', 8), 'throttle_body': ('cam', 20), 'water_outlet': ('cam', 15),
-    'trans_case shaft_bracket control_rod': ('cam', 64), 'mount_front': ('cam', 87), 'mount_left': ('cam', 95), 'bell_cover': ('cam', 7.8), 'trans_pan': ('box', 4.9), 'trans_upper_cover': ('box', 9.8), 'trans_end_case': ('box', 25), 'diff_carrier': ('box', 39), 'diff_retainer_r diff_retainer_l': ('box', 19), 'trans_pump': ('box', 22), 'countershaft': ('box', 280), 'valve_body': ('cam', 10.8), 'torque_converter': ('cam', 41), 'front_pipe': ('cam', 62),
+    'lugs_fr lugs_fl lugs_rr lugs_rl': ('om', 104), 'mount_right': ('cam', 87), 'mount_bracket': ('cam', 54), 'rod_1 rod_2 rod_3 rod_4 rod_5 rod_6': ('eng', 25, 90),
+    'cams_r cams_f': ('eng', 16), 'cam_pulley_r cam_pulley_f': ('eng', 125), 'crank_pulley': ('eng', 215), 'idler': ('eng', 43), 'valve_cover_r valve_cover_f': ('eng', 8),
+    'timing_cover_u': ('eng', 8.5), 'water_pump rear_seal crank_sensor dipstick': ('eng', 8), 'cam_valves': ('sis', 8), 'intake_flap': ('cam', 15), 'oil_pickup': ('eng', 8), 'plug_1 plug_2 plug_3 plug_4 plug_5 plug_6': ('eng', 18),
+    'coil_1 coil_2 coil_3 coil_4 coil_5 coil_6': ('cam', 8), 'flexplate': ('cam', 83), 'intake_lower': ('cam', 15), 'exhaust_manifold_r': ('cam', 49),
+    'starter': ('cam', 42), 'starter_cable': ('cam', 9.8), 'ps_pump': ('cam', 43), 'knock_sensors': ('cam', 39), 'inlet_housing': ('cam', 8), 'throttle_body': ('cam', 20), 'water_outlet': ('cam', 15),
+    'shaft_bracket': ('cam', 64), 'bell_cover': ('cam', 7.8), 'trans_pan': ('box', 4.9), 'trans_upper_cover': ('box', 9.8), 'trans_end_case': ('box', 25), 'diff_carrier': ('box', 39), 'diff_retainer_r diff_retainer_l': ('box', 19), 'trans_pump': ('box', 22), 'countershaft': ('box', 280), 'valve_body': ('cam', 10.8), 'torque_converter': ('cam', 41),
     'o2_sensors': ('cam', 44), 'inter_shaft': ('cam', 32), 'axle_r axle_l': ('cam', 294)}.items() for k in ids.split()}
+# Parts whose bolts differ: one torque for each group of bolts, in the order of the part's line above. None: not on any page we have.
+# RM917E 03-6; RM915E 03-8, 03-17 to 03-24, 03-28, 03-45, 14-153, 14-168, 17-19
+TORQUES = {k: [q and (src, *(q if isinstance(q, tuple) else (q,))) for q in v] for k, src, v in [
+    ('alternator', 'cam', [58, 18]), ('bracket_alt', 'cam', [58, 28, 43, 18, 8, 25]), ('bracket_ps', 'cam', [32, 32, 43]), ('ac_compressor', 'cam', [25, 25, 25, 26]), ('plenum', 'cam', [43, 43, 20, 20, 39, 39]),
+    ('fuel_rail', 'cam', [10, 10, 20]), ('exhaust_manifold_f', 'cam', [49, 34, 34]), ('thermostat', 'cam', [8, 20]), ('mount_upper', 'cam', [95, 28]), ('mount_front', 'cam', [64, 87, 52]), ('mount_left', 'cam', [95, None, None]),
+    ('control_rod', 'cam', [64, 64, None]), ('trans_case', 'cam', [64, 64, 37]), ('front_pipe', 'cam', [62, 62, None]),
+    ('head_r', 'eng', [(54, 90), 19]), ('head_f', 'eng', [(54, 90), 19]), ('main_caps', 'eng', [(22, 90), 27, 27]), ('oil_pump', 'eng', [8, 20, 43]), ('oil_pan', 'eng', [20, 20, 8, 8, 8]),
+    ('timing_cover_l', 'eng', [8.5, 8]), ('timing_cover_i', 'eng', [8.5, 28]), ('tensioner', 'eng', [27, 34])]}
+BOLT = 'hex', 'nut', 'lug', 'flare'
+assert not set(TORQUE) & set(TORQUES)
 
 
 # Engine, gearbox and front frame come down together (RM915E 14-156 to 14-163, 2002 Camry, same engine): what has to be loose first, what comes along, and how far down it goes before it can move forward under the bumper

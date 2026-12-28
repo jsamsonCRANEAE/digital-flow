@@ -1,0 +1,28 @@
+{
+ "source": {"name": "Toyota 2003 Scheduled Maintenance Guide, 00452-02003-SMG1", "url": "https://assets.sia.toyota.com/publications/en/omms-s/MSTOY03_MS0003/pdf/MSTOY03-MS0003.pdf", "last": 120000},
+ "note": "Intervals for the Sienna from pages 16 to 41. miles and months: whichever comes first. hard: the closer interval for unpaved or dusty roads, towing or a roof carrier, and short trips in freezing cold. first: the first time, when it differs. The guide ends at 120,000 miles; after that the page goes on with the same steps, which is our reading, not Toyota's. Compared with the guide's eight tables for cars and Sienna on December 28, 2026: 168 of 168 agree.",
+ "items": [
+  {"id": "belt", "name": "Timing belt", "do": "replace", "miles": 90000, "months": 72, "parts": ["timing_belt"], "job": "belt", "page": 37, "say": "The one that can stop the engine for good. Toyota sets no inspection for it, only a new belt."},
+  {"id": "oil", "name": "Engine oil and filter", "do": "replace", "miles": 7500, "months": 6, "hard": [5000, 4], "parts": ["oil_filter"], "job": "oil", "page": 26, "say": "The most frequent job on the list. The owner’s manual names the grade."},
+  {"id": "tires", "name": "Rotate the tires", "do": "rotate", "miles": 7500, "months": 6, "hard": [5000, 4], "parts": ["tire_fr", "tire_fl", "tire_rr", "tire_rl"], "page": 26, "say": "Look for damage and uneven wear while they are off."},
+  {"id": "brakes", "name": "Brake pads, discs, shoes and drums", "do": "inspect", "miles": 15000, "months": 12, "hard": [5000, 4], "parts": ["pads_fr", "pads_fl", "rotor_fr", "rotor_fl", "shoes_rr", "shoes_rl", "drum_rr", "drum_rl"], "job": "brakes", "page": 27, "say": "Look for scoring, leaks and worn linings. Replace what is worn."},
+  {"id": "brake_lines", "name": "Brake lines and hoses", "do": "inspect", "miles": 15000, "months": 12, "parts": ["brake_lines"], "page": 27, "say": "Look for chafing, cracks, rust and leaks."},
+  {"id": "joints", "name": "Ball joints and dust covers", "do": "inspect", "miles": 15000, "months": 12, "hard": [5000, 4], "parts": ["lca_r", "lca_l"], "page": 27, "say": "Check for looseness and torn covers."},
+  {"id": "boots", "name": "Drive shaft boots", "do": "inspect", "miles": 15000, "months": 12, "hard": [5000, 4], "parts": ["axle_r", "axle_l"], "job": "axle", "page": 27, "say": "A torn boot throws out its grease, and the joint dies soon after."},
+  {"id": "steering", "name": "Steering linkage and boots", "do": "inspect", "miles": 15000, "months": 12, "hard": [5000, 4], "parts": ["tie_rod_r", "tie_rod_l"], "page": 27, "say": "Check the play in the wheel, and the boots for cracks."},
+  {"id": "rack", "name": "Steering gear box", "do": "inspect", "miles": 15000, "months": 12, "parts": ["steering_rack"], "page": 27, "say": "Look for leaks."},
+  {"id": "exhaust", "name": "Exhaust pipes and mountings", "do": "inspect", "miles": 15000, "months": 12, "parts": ["front_pipe", "center_pipe", "muffler"], "page": 27, "say": "Look at pipes and hangers, then listen for leaks with the engine running."},
+  {"id": "air", "name": "Engine air filter", "do": "replace", "miles": 30000, "months": 24, "parts": ["air_filter"], "job": "air", "page": 29, "say": "On dusty roads, look at it every 5,000 miles."},
+  {"id": "coolant", "name": "Engine coolant", "do": "replace", "fluid": true, "miles": 30000, "months": 24, "parts": ["radiator"], "page": 29, "say": "Drain, flush and refill, with the engine cold."},
+  {"id": "radiator", "name": "Radiator core and condenser", "do": "inspect", "miles": 30000, "months": 24, "parts": ["radiator", "condenser"], "page": 29, "say": "Look for leaves, dirt and damage."},
+  {"id": "fuel", "name": "Fuel lines, tank band and vapor hoses", "do": "inspect", "miles": 30000, "months": 24, "parts": ["fuel_lines", "fuel_tank"], "page": 29, "say": "Look for rust, cracks and loose or leaking joints."},
+  {"id": "cap", "name": "Fuel tank cap gasket", "do": "inspect", "miles": 30000, "months": 24, "parts": ["fuel_filler"], "page": 29, "say": "A cracked gasket can also set a fuel vapor code."},
+  {"id": "atf", "name": "Gearbox fluid", "do": "inspect", "miles": 30000, "months": 24, "hard": [15000, 12], "parts": ["trans_pan"], "page": 29, "say": "Look for leaks. When towing or with a roof carrier, Toyota asks for new fluid every 30,000 miles."},
+  {"id": "diff", "name": "Differential oil", "do": "inspect", "miles": 30000, "months": 24, "hard": [15000, 12], "parts": ["diff_carrier"], "page": 29, "say": "Look for leaks. When towing or with a roof carrier, new oil every 30,000 miles."},
+  {"id": "plugs", "name": "Spark plugs", "do": "replace", "miles": 60000, "months": 48, "parts": ["plug_1", "plug_2", "plug_3", "plug_4", "plug_5", "plug_6"], "job": "plugs", "page": 33, "say": "Use the type the engine came with."},
+  {"id": "valves", "name": "Engine valve clearance", "do": "inspect", "miles": 60000, "months": 48, "parts": ["valve_cover_r", "valve_cover_f"], "page": 33, "say": "Listen for ticking and feel for vibration. Adjust if needed."},
+  {"id": "belts", "name": "Drive belts", "do": "inspect", "miles": 15000, "months": 12, "first": [60000, 48], "parts": ["belt_alt", "belt_ps"], "page": 33, "say": "Look for cracks, oil and wear, and check the tension."},
+  {"id": "canister", "name": "Charcoal canister", "do": "inspect", "miles": 60000, "months": 72, "parts": ["canister"], "page": 33, "say": "Only asked for in California, Massachusetts and New York."},
+  {"id": "bolts", "name": "Nuts and bolts on chassis and body", "do": "tighten", "hard": [5000, 4], "parts": ["subframe"], "page": 26, "say": "Only for hard use: seat bolts and the bolts of the suspension members, to their torque."}
+ ]
+}

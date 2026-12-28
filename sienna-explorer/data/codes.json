@@ -36,7 +36,9 @@
      "ecu"
     ]
    ],
-   "wire": [],
+   "wire": [
+    "air_meter"
+   ],
    "src": "cam",
    "group": "Air and fuel"
   },
@@ -58,7 +60,9 @@
      "ecu"
     ]
    ],
-   "wire": [],
+   "wire": [
+    "air_meter"
+   ],
    "src": "cam",
    "group": "Air and fuel"
   },
@@ -1348,7 +1352,9 @@
      "o2_sensors"
     ]
    ],
-   "wire": [],
+   "wire": [
+    "rear_o2"
+   ],
    "src": "cam",
    "group": "Exhaust and fuel vapor"
   },
@@ -1370,7 +1376,9 @@
      "ecu"
     ]
    ],
-   "wire": [],
+   "wire": [
+    "rear_o2"
+   ],
    "src": "cam",
    "group": "Exhaust and fuel vapor"
   },
@@ -1448,7 +1456,9 @@
      "fuel_lines"
     ]
    ],
-   "wire": [],
+   "wire": [
+    "canister"
+   ],
    "src": "evap",
    "group": "Exhaust and fuel vapor"
   },
@@ -1470,7 +1480,10 @@
      "fuel_lines"
     ]
    ],
-   "wire": [],
+   "wire": [
+    "canister",
+    "purge_valve"
+   ],
    "src": "evap",
    "group": "Exhaust and fuel vapor"
   },
@@ -1492,7 +1505,9 @@
      "fuel_lines"
     ]
    ],
-   "wire": [],
+   "wire": [
+    "canister"
+   ],
    "src": "evap",
    "group": "Exhaust and fuel vapor"
   },
@@ -1514,7 +1529,9 @@
      "ecu"
     ]
    ],
-   "wire": [],
+   "wire": [
+    "purge_valve"
+   ],
    "src": "cam",
    "group": "Exhaust and fuel vapor"
   },
@@ -1540,7 +1557,9 @@
      "ecu"
     ]
    ],
-   "wire": [],
+   "wire": [
+    "speed_sensor"
+   ],
    "src": "cam",
    "group": "Gearbox and speed"
   },
@@ -1558,7 +1577,9 @@
      "harness_engine"
     ]
    ],
-   "wire": [],
+   "wire": [
+    "gear_solenoids"
+   ],
    "src": "cam",
    "group": "Gearbox and speed"
   },
@@ -1580,7 +1601,9 @@
      "harness_engine"
     ]
    ],
-   "wire": [],
+   "wire": [
+    "gear_solenoids"
+   ],
    "src": "cam",
    "group": "Gearbox and speed"
   },
@@ -1602,7 +1625,9 @@
      "harness_engine"
     ]
    ],
-   "wire": [],
+   "wire": [
+    "gear_solenoids"
+   ],
    "src": "cam",
    "group": "Gearbox and speed"
   },
@@ -1624,7 +1649,9 @@
      "harness_engine"
     ]
    ],
-   "wire": [],
+   "wire": [
+    "gear_solenoids"
+   ],
    "src": "cam",
    "group": "Gearbox and speed"
   },
@@ -1646,7 +1673,9 @@
      "harness_engine"
     ]
    ],
-   "wire": [],
+   "wire": [
+    "gear_solenoids"
+   ],
    "src": "cam",
    "group": "Gearbox and speed"
   },
@@ -1668,7 +1697,9 @@
      "harness_engine"
     ]
    ],
-   "wire": [],
+   "wire": [
+    "gear_solenoids"
+   ],
    "src": "cam",
    "group": "Gearbox and speed"
   },
@@ -1690,7 +1721,9 @@
      "harness_engine"
     ]
    ],
-   "wire": [],
+   "wire": [
+    "gear_solenoids"
+   ],
    "src": "cam",
    "group": "Gearbox and speed"
   },
@@ -1712,7 +1745,9 @@
      "ecu"
     ]
    ],
-   "wire": [],
+   "wire": [
+    "gear_range"
+   ],
    "src": "cam",
    "group": "Gearbox and speed"
   },
@@ -1734,7 +1769,9 @@
      "ecu"
     ]
    ],
-   "wire": [],
+   "wire": [
+    "brake_switch"
+   ],
    "src": "cam",
    "group": "Power and switches"
   },
@@ -1756,7 +1793,9 @@
      "ecu"
     ]
    ],
-   "wire": [],
+   "wire": [
+    "ecu_power"
+   ],
    "src": "cam",
    "group": "Power and switches"
   }

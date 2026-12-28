@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { B } from './world.js';
 
-const LOG = 'sienna-log', REAL = 'sienna-real-age', LIFE = 23;                              // years after which a part looks as worn as it gets
+const LOG = 'sienna-log', REAL = 'sienna-real-age', MILES = 'sienna-miles', HARD = 'sienna-hard-use', LIFE = 23;                              // years after which a part looks as worn as it gets
 const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 export const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
@@ -14,7 +14,8 @@ export function entry(e, known) {
   const miles = e.miles === '' || e.miles == null ? null : Math.round(+e.miles);
   if (miles != null && !(miles >= 0 && miles < 1e6)) return null;
   const parts = [...new Set((Array.isArray(e.parts) ? e.parts : []).filter(known))], what = String(e.what ?? '').trim().slice(0, 120), note = String(e.note ?? '').trim().slice(0, 500);
-  return what || parts.length ? { id: String(e.id ?? `${Date.now()}${Math.random()}`), date: e.date, miles, what, parts, fresh: e.fresh !== false, note } : null;
+  const due = (Array.isArray(e.due) ? e.due : []).filter(d => /^[a-z_]{2,20}$/.test(d)).slice(0, 5);              // steps of Toyota's schedule that this took care of
+  return what || parts.length ? { id: String(e.id ?? `${Date.now()}${Math.random()}`), date: e.date, miles, what, parts, fresh: e.fresh !== false, note, ...(due.length ? { due } : {}) } : null;
 }
 
 export class Care {
@@ -24,6 +25,9 @@ export class Care {
     this.code = null;
     this.log = read(LOG, []).map(e => entry(e, id => app.van.parts.has(id))).filter(Boolean);
     this.real = read(REAL, false);
+    this.today = read(MILES, null);                                                       // miles on the van, as last read off the dash
+    this.hard = read(HARD, false) === true;
+    this.lit = null;
     this.lines = new THREE.Group();
     this.lines.userData.stage = true;
     app.van.root.add(this.lines);
@@ -31,7 +35,11 @@ export class Care {
     this.age();
   }
 
-  async load() { this.data ??= await (await fetch('assets/codes.json')).json(); return this.data; }
+  async load() {
+    const get = f => fetch(f).then(r => r.json());
+    if (!this.data) [this.plan, this.data] = await Promise.all([get('assets/schedule.json'), get('assets/codes.json')]);
+    return this.data;
+  }
   // Toyota's part numbers, fetched when the first card asks for them
   numbers(then) {
     if (this.num) return this.num;
@@ -49,6 +57,7 @@ export class Care {
     const { van } = this.app;
     this.lines.clear();
     this.code = c;
+    this.lit = null;
     if (!c) {
       van.stateOf = () => 'solid';
       van.xray = false;
@@ -83,6 +92,48 @@ export class Care {
         this.lines.add(s);
       }
     }
+  }
+
+  // ---- what is due, by Toyota's schedule and the log --------------------------------------------------------------------
+  miles() { const n = this.today?.miles, o = this.odo(); return Math.max(n ?? 0, o) || null; }
+  setMiles(n) {
+    n = Math.round(+n);
+    this.today = n > 0 && n < 1e6 ? { miles: n, date: today() } : null;
+    keep(MILES, this.today);
+  }
+  setHard(on) { this.hard = on; keep(HARD, on); }
+  every(x) { return this.hard && x.hard ? x.hard : x.miles ? [x.miles, x.months] : null; }
+  // The last entry that took care of a step
+  last(x) { return this.log.find(e => e.due?.includes(x.id) || e.parts.some(p => x.parts.includes(p)) && (x.do === 'replace' ? e.fresh && !x.fluid : x.do === 'inspect')); }
+  due(x) {
+    const e = this.every(x), at = this.miles();
+    if (!e) return null;
+    const L = this.last(x);
+    if (!L) {                                                          // nothing written down: say when Toyota would have wanted it last
+      const [a] = x.first && !(this.hard && x.hard) ? x.first : e, n = at >= a ? a + Math.floor((at - a) / e[0]) * e[0] : null;
+      return { state: 'none', every: e, was: n };
+    }
+    const d = new Date(L.date + 'T12:00');
+    d.setMonth(d.getMonth() + e[1]);
+    const day = d.toISOString().slice(0, 10), miles = L.miles == null ? null : L.miles + e[0], left = miles == null || at == null ? null : miles - at, days = Math.round((Date.parse(day) - Date.parse(today())) / 864e5);
+    return { state: left != null && left <= 0 || days <= 0 ? 'due' : left != null && left <= Math.max(500, e[0] * .1) || days <= Math.min(45, e[1] * 6) ? 'soon' : 'ok', every: e, miles, day, left, days, last: L };
+  }
+  duties() {
+    const rank = { due: 0, soon: 1, none: 2, ok: 3 };
+    return this.plan.items.map(x => ({ x, d: this.due(x) })).filter(q => q.d).sort((a, b) => rank[a.d.state] - rank[b.d.state]);
+  }
+  // Light up the parts of a step
+  light(ids) {
+    const { van } = this.app;
+    this.show(null);
+    if (this.app.solo) this.app.isolate(this.app.solo);
+    this.lit = ids;
+    van.selected = null;
+    van.xray = !ids.some(i => ['Body', 'Glass & lights'].includes(van.get(i).system));
+    van.stateOf = p => ids.includes(p.id) ? 'hot' : 'solid';
+    van.look();
+    this.app.focus(ids, { fit: ids.length > 2 ? 1.5 : 2.2 });
+    this.app.touch();
   }
 
   // ---- service log -----------------------------------------------------------------------------------------------

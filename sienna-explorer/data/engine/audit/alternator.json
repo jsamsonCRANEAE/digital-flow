@@ -1481,28 +1481,27 @@
     "Size"
    ],
    "fix": "",
-   "sign": "5063/81213/35361/39527/22800/56659/72558/24400"
+   "sign": "5063/81415/35361/39527/22800/56659/72558/24400"
   },
   {
    "id": "alt_wire_clamp",
-   "verdict": "fix",
+   "verdict": "unconfirmed",
    "sizes": [
     {
      "what": "Shared metal with a rear stud nut",
      "book": "0",
-     "measured": "15",
+     "measured": "0",
      "unit": "mm³",
      "class": "derived",
-     "ok": false,
+     "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "Plastic clamp for the wire, named by Toyota. It cuts slightly into one stud nut.",
+   "shape": "Plastic clamp for the wire, named by Toyota. Moved 2.8 mm up its strip on December 28, 2026; it now clears the stud nut.",
    "eye": [
     "Whole piece"
    ],
-   "fix": "Move it 1 to 2 mm away from the stud nut that it now cuts into. Can wait: not visible from outside.",
-   "sign": "13888/121747/36812/48462/8200/54188/65538/26000"
+   "sign": "13888/121747/36512/51262/8200/53888/68338/26000"
   }
  ],
  "steps": [

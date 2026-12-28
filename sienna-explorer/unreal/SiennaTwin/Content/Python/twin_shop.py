@@ -11,6 +11,7 @@ SAY = dict(hood='the hood', hatch='the rear hatch', doors='the front doors', sli
 TURNS = dict(turn=5, impact=9, spin=6)
 TIME = dict(turn=.75, impact=.42, spin=.62, pry=.30, squeeze=.36, strike=.46, cut=.34, pull=.5, heavy=1.1, hand=.34, drain=.8)
 SOCKET = ('ratchet', 'breaker', 'impact', 'torque')
+OFF_ONLY = {'hammer', 'puller', 'prybar', 'fork', 'trim', 'filter', 'cutter'}                         # these take things off; what they undo goes back on by hand
 HIGH = ('Wheels', 'Brakes', 'Suspension & steering')                                                                # work on these with the wheels off the ground
 CELL = 5.
 ease = lambda t: t * t * (3 - 2 * t)
@@ -117,7 +118,7 @@ class Shop:
             L = self.fx[k] = []
             for n, g in enumerate(p['fasteners']):
                 for c in g['at']:
-                    L.append(dict(part=k, i=len(L), group=n, tool=g['tool'], size=g.get('size') or '', kind=g.get('kind'), at=add(self.org[k], c), d=unit(g['dir']), u=0.))
+                    L.append(dict(part=k, i=len(L), group=n, tool=g['tool'], size=g.get('size') or '', kind=g.get('kind'), tq=g.get('tq') or self.S[k].get('tq'), at=add(self.org[k], c), d=unit(g['dir']), u=0.))
         self.home = {k: (tuple(t['home'][:3]), tuple(t['home'][3:]), 1.) for k, t in self.tools.items()}
         self.reset()
 
@@ -188,6 +189,17 @@ class Shop:
         L = list(self.P) if j['parts'][0] == '*' else self.engine['needs'] if j['parts'][0] == '@engine' else j['parts']
         L = [k for k in self.chain(L) if not self.gone(k) or self.S[k].get('bench')]
         return L + (['@engine'] if j['id'] == 'engine' and not self.pull else [])
+
+    def tight(self, k):
+        """What a part is tightened to, in words: one line when all its bolts agree, else one for each size"""
+        say, m = lambda q: f'{q[1]:g} N\u00b7m' + (f' plus {q[2]} degrees' if len(q) > 2 else ''), {}
+        L = [f for f in self.fx[k] if f['kind'] in ('hex', 'nut', 'lug', 'flare')]
+        if not any(f['tq'] for f in L):
+            return [f"Tighten to {say(self.S[k]['tq'])}."] if self.S[k].get('tq') else []
+        for f in L:
+            w = {'nut': 'nut', 'flare': 'line nut'}.get(f['kind'], 'bolt'), '12-point' if f['size'] == '12pt' else f"{f['size']} mm", tuple(f['tq'] or ())
+            m[w] = m.get(w, 0) + 1
+        return [f'Tighten to {say(q)}.' if len(m) == 1 else f"{n} {a}{'s' if n > 1 else ''}, {b}: {say(q) if q else 'not in our books'}" for (a, b, q), n in m.items()]
 
     def wants(self, f):
         """The tool for a bolt, in words"""
@@ -467,6 +479,11 @@ class Shop:
         if not quiet:
             self.io.sound('set', .1)
 
+    def tool_back(self, f):
+        """The tool that does a bolt up again: Toyota's torque asks for the torque wrench, and what only takes things off is no use here"""
+        t, q = f['tool'], f['tq']
+        return 'torque' if q and q[1] >= 15 and t in ('impact', 'ratchet', 'breaker') else 'hand' if t in OFF_ONLY else 'ratchet' if t == 'impact' else t
+
     def put_back(self, k):
         o = self.off.get(k)
         if not o:
@@ -488,10 +505,8 @@ class Shop:
         for f in reversed(L):
             if not f['u']:                                                                  # never undone: the hose of a caliper that hung from a wire
                 continue
-            t, q = f['tool'], self.S[f['part']].get('tq')
-            if q and q[1] >= 15 and t in ('impact', 'ratchet', 'breaker'):
-                t = 'torque'
-            if t == 'cutter':
+            t = self.tool_back(f)
+            if f['tool'] == 'cutter':
                 f['u'] = 0.
                 self.bolts.add((f['part'], f['i']))
                 continue

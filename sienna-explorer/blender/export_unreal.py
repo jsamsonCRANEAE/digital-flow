@@ -104,7 +104,7 @@ def van():
     for p in d['parts']:
         s = serv['parts'].get(p['id'], {})
         out.append(dict(id=p['id'], name=p['name'], set='van', group=p['system'], source=SRC[p['src']], about=p.get('fn', ''), note=p.get('note', ''), at=[[*u(p['origin']), 0, 0, 0, 1]], hinge=p.get('hinge'),
-                        apart=u(p['ex']), order=s.get('o'), after=s.get('needs', []), fasteners=[dict(tool=f['t'], size=f.get('s', ''), kind=f.get('k', ''), dir=u(f['d'], 1) if 'd' in f else None, at=[u(q) for q in f.get('p', [])]) for f in s.get('fx', [])],
+                        apart=u(p['ex']), order=s.get('o'), after=s.get('needs', []), fasteners=[dict(tool=f['t'], size=f.get('s', ''), kind=f.get('k', ''), dir=u(f['d'], 1) if 'd' in f else None, at=[u(q) for q in f.get('p', [])], **({'tq': f['tq']} if f.get('tq') else {})) for f in s.get('fx', [])],
                         numbers=[' '.join(x for x in (n.get('now') or n['num'], f"({n['spec']})" if n.get('spec') else '') if x) for n in num['parts'].get(p['id'], []) if n.get('now') or n.get('num')], sizes=rows.get(p['id'], []), **geo.pop(p['id'])))
     assert not geo, list(geo)
     return out, H, d['materials']

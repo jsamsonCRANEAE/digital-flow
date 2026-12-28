@@ -82,7 +82,7 @@ export class Film {
     if (look.style !== 'photo') app.style('photo');
     van.look();
     this.on = true;
-    this.film = this.cut({ reel, job, code }[what](app, arg));
+    this.film = this.cut({ reel, job, code, back: (a, j) => job(a, j, true) }[what](app, arg));
     shop.on = !!this.film.steps;
     this.mark = this.seen = null;
     this.open();
@@ -156,9 +156,10 @@ export class Film {
       van.off.clear();
       film.steps.forEach((x, j) => {
         const on = j > (s.step ?? -1), now = j === s.step;
-        for (const f of x.fx) f.f.u = on ? 0 : now ? span(q, f.a, f.b) : 1;
+        const go = (a, b) => film.back ? 1 - span(q, a, b) : span(q, a, b);                       // going back on, everything runs the other way
+        for (const f of x.fx) f.f.u = on ? 0 : now ? go(f.a, f.b) : 1;
         if (on) return;
-        x.way.t = now ? span(q, x.out[0], x.out[1]) : 1;
+        x.way.t = now ? go(x.out[0], x.out[1]) : 1;
         if (x.way.t > 0) van.off.set(x.id, x.way);
         if (x.pull && x.way.t > 0) pulled = true;
       });
@@ -227,7 +228,7 @@ export class Film {
     shop.sock.visible = false;
     if (!x) return;
     if (x.pull) {
-      const j = shop.nodes.get('tool_tjack'), b = this.app.van.get('block'), g = b.group.position.x, h = shop.home.tjack.pos, k = ease(span(q, x.out[0] - 1.4, x.out[0] - .1));
+      const j = shop.nodes.get('tool_tjack'), b = this.app.van.get('block'), g = b.group.position.x, h = shop.home.tjack.pos, k = this.film.back ? 1 - ease(span(q, x.out[1] + .2, x.out[1] + 1.2)) : ease(span(q, x.out[0] - 1.4, x.out[0] - .1));
       j.position.lerpVectors(h, new V3(g, 0, b.org.z), k);
       j.quaternion.slerp(new Q(), k);
     }
@@ -236,7 +237,7 @@ export class Film {
     const n = Math.max(0, L.findLastIndex(f => q >= f.a)), f = L[n], k = span(q, f.a, f.b), o = shop.nodes.get('tool_' + f.tool);
     if (!o) return;
     shop.sock.visible = shop.usesSocket(f.tool);
-    shop.swing(f.f, f.tool, k, false);
+    shop.swing(f.f, f.tool, k, !!this.film.back);
     const h = shop.home[f.tool], blend = (from, qf, e) => { o.position.lerpVectors(from, o.position.clone(), e); o.quaternion.copy(qf.clone().slerp(o.quaternion.clone(), e)); };
     if (q < f.a && n === 0) blend(shop.toolPose(f.f, f.tool, 0, .30).pos, o.quaternion.clone(), ease(span(q, f.a - .5, f.a)));
     else if (k >= 1 && L[n + 1]) { const g = L[n + 1], e = ease(span(q, f.b, g.a)); if (g.tool === f.tool) { const to = shop.toolPose(g.f, g.tool, 0, .02); o.position.lerp(to.pos, e); o.quaternion.slerp(to.q, e); } }

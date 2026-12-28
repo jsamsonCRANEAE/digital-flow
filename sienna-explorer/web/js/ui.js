@@ -6,6 +6,7 @@ import { Trace } from './trace.js';
 import { sound } from './sound.js';
 import { quality } from './world.js';
 import { today, years } from './care.js';
+import { CSS, page, sheet } from './sheet.js';
 
 export const $ = s => document.querySelector(s);
 export function h(tag, at = {}, ...kids) {
@@ -20,8 +21,11 @@ export function h(tag, at = {}, ...kids) {
   e.append(...kids.flat().filter(x => x != null && x !== false));
   return e;
 }
-const TQ = { om: 'the 2003 Sienna owner’s manual', eng: 'Toyota’s repair manual for this engine, RM917E', cam: 'Toyota’s repair manual for this engine in the Camry, RM915E', box: 'Toyota’s repair manual for the gearbox A541E, August 2002' };
-const torque = ([src, n, deg]) => `Tighten to ${n} N·m (${n < 14 ? Math.round(n * 8.851) + ' in·lbf' : Math.round(n * .7376) + ' ft·lbf'})${deg ? `, then turn another ${deg}°` : ''}. From ${TQ[src]}.`;
+const TQ = { om: 'the 2003 Sienna owner’s manual', eng: 'Toyota’s repair manual for this engine, RM917E', cam: 'Toyota’s repair manual for this engine in the Camry, RM915E', sis: 'Toyota’s repair manual for the 3.3 liter sister of this engine, RM1088E', box: 'Toyota’s repair manual for the gearbox A541E, August 2002' };
+const torque = (shop, id) => {
+  const L = shop.tight(id), s = shop.svc(id), src = [...new Set([s.tq, ...s.fx.map(g => g.tq)].filter(Boolean).map(q => TQ[q[0]]))].join(' and ');
+  return L.length > 1 ? [h('ul', { class: 'fx tq' }, L.map(x => { const [a, b] = x.split(': '); return h('li', {}, h('b', {}, a), h('span', {}, b)); })), h('p', { class: 'sub' }, `From ${src}.`)] : L.length ? h('p', { class: 'sub', style: 'margin-top:8px' }, `Tighten to ${L[0].replace(/ plus (\d+)°/, ', then turn another $1°')}. From ${src}.`) : null;
+};
 const mm = v => Math.round(v * 1000).toLocaleString('en-US');
 const KEY = 'sienna-measurements';
 const PAINTS = [['Red over tan, as in your photo', [.220, .0085, .0022], .35, 1], ['Red', [.220, .0085, .0022], .35, 0], ['White', [.72, .72, .70], 0, 0], ['Silver', [.46, .47, .48], .75, 0], ['Dark blue', [.018, .045, .12], .45, 0], ['Dark green', [.018, .075, .045], .4, 0]];
@@ -66,7 +70,7 @@ export class UI {
   open(k) {
     const same = k === this.tab;
     this.tab = k;
-    if (!same && k !== 'care' && this.app.care?.code) this.app.care.show(null);
+    if (!same && k !== 'care' && (this.app.care?.code || this.app.care?.lit)) { this.duty = null; this.app.care.show(null); }
     if (k === 'care' && this.app.story) this.app.stop(true);
     if ((k === 'wrench' || k === 'engine' || k === 'factory') && this.app.story) this.app.stop(true);
     if (k === 'factory') { this.app.lab.leave(); this.app.factory.enter(); } else this.app.factory.leave();
@@ -190,17 +194,32 @@ export class UI {
   }
 
   // A film of this job or fault code, directed from the same tables
-  watch(kind, x) { return h('button', { type: 'button', class: 'btn', onclick: () => this.app.film.start(kind, x) }, 'Watch the film'); }
+  watch(kind, x, text = 'Watch the film') { return h('button', { type: 'button', class: 'btn', onclick: () => this.app.film.start(kind, x) }, text); }
+  // The job on paper
+  async paper(j) {
+    const { care } = this.app;
+    if (!care.num) await new Promise(r => { if (care.numbers(r)) r(); });
+    const el = sheet(this.app, j), d = h('dialog', { id: 'paper', 'aria-label': `Job sheet: ${j.name}` });
+    const save = () => { const a = h('a', { href: URL.createObjectURL(new Blob([page(el, j.name)], { type: 'text/html' })), download: `sienna-${j.id}.html` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); this.toast('Job sheet saved to your downloads.'); };
+    const host = h('div');
+    host.attachShadow({ mode: 'open' }).append(h('style', {}, CSS), el);                          // its own small world, so the page's style and the sheet's do not mix
+    d.append(
+      h('div', { class: 'row bar2' }, h('button', { type: 'button', class: 'btn go', onclick: () => window.print() }, 'Print'), h('button', { type: 'button', class: 'btn', onclick: save }, 'Save as a file'), h('button', { type: 'button', class: 'btn', onclick: () => d.close() }, 'Close')), host);
+    d.addEventListener('close', () => d.remove());
+    document.body.append(d);
+    d.showModal();
+  }
+  both(j) { return j.id === 'all' ? null : h('div', {}, h('h3', {}, 'Films'), h('div', { class: 'grid' }, this.watch('job', j, 'Taking it off'), this.watch('back', j, 'Putting it back')), h('button', { type: 'button', class: 'btn', style: 'width:100%;margin-top:8px', onclick: () => this.paper(j) }, 'Job sheet to print')); }
 
   jobCard(j, name) {
     const { shop, van } = this.app, left = shop.jobLeft(j), nxt = left[0];
     const leave = h('button', { type: 'button', class: 'btn', style: 'align-self:flex-start', onclick: () => { shop.job = null; this.draw(); } }, 'All jobs');
-    if (!nxt) return [h('div', { class: 'stack' }, leave, h('h2', {}, j.name), h('p', {}, j.id === 'engine' ? 'Engine, gearbox and front frame stand on the jack. Keep going if you like: every part on them still comes off.' : 'It is off. Put everything back on when you have had a look.')), j.id === 'all' ? null : this.watch('job', j)];
+    if (!nxt) return [h('div', { class: 'stack' }, leave, h('h2', {}, j.name), h('p', {}, j.id === 'engine' ? 'Engine, gearbox and front frame stand on the jack. Keep going if you like: every part on them still comes off.' : 'It is off. Put everything back on when you have had a look.')), this.both(j)];
     return [h('div', { class: 'stack' }, leave, h('h2', {}, j.name), h('p', { class: 'sub' }, `${left.length} step${left.length > 1 ? 's' : ''} left`)),
       h('ol', { class: 'steps' }, left.slice(0, 7).map((id, i) => h('li', { class: i ? '' : 'on' }, h('button', { type: 'button', onclick: () => id === '@engine' ? shop.goSee(id) : this.app.select(id, true) }, name(id), id === '@engine' ? null : h('small', {}, this.holds(id)))))),
       left.length > 7 ? h('p', { class: 'sub' }, `Then ${left.length - 7} more.`) : null,
       h('div', { class: 'grid' }, h('button', { type: 'button', class: 'btn go', onclick: () => shop.doChain([nxt]) }, 'Do the next step'), h('button', { type: 'button', class: 'btn', onclick: () => shop.doChain(left) }, 'Do the whole job')),
-      j.id === 'all' ? null : this.watch('job', j)];
+      this.both(j)];
   }
   holds(id) {
     const { shop, van } = this.app, g = shop.svc(id).fx, n = van.get(id).fx.length;
@@ -211,13 +230,13 @@ export class UI {
   bench(p, name, list, count) {
     const { shop, van } = this.app, s = shop.svc(p.id), off = shop.isOff(p.id), block = off ? [] : shop.blockers(p.id), wait = off ? shop.waiting(p.id) : [];
     const left = shop.left(p.id).length, chain = block.length && shop.rules ? shop.chain([p.id]) : [], fluid = !off && s.prep && !shop.drained.has(s.prep) ? FLUID[s.prep] : null;
-    const kind = { lug: 'nut', hex: 'bolt', screw: 'screw', clip: 'clip', clamp: 'clamp', flare: 'line nut', plug: 'plug', weld: 'weld' };
+    const kind = { lug: 'nut', nut: 'nut', hex: 'bolt', screw: 'screw', clip: 'clip', clamp: 'clamp', flare: 'line nut', plug: 'plug', weld: 'weld' };
     const rows = s.fx.map((g, gi) => { const L = p.fx.filter(f => f.gi === gi), n = L.filter(f => f.u < 1).length, w = kind[g.k];
       return h('li', { class: off || !n ? 'done' : '' }, h('b', {}, w ? `${L.length} ${w}${L.length > 1 ? 's' : ''}` : s.self ? 'Unscrews' : 'Lifts off'), h('span', {}, shop.toolName(g)), h('small', {}, off || !n ? 'Undone' : n < L.length ? `${n} left` : '')); });
     return [
       h('div', { class: 'stack' }, h('button', { type: 'button', class: 'btn', style: 'align-self:flex-start', onclick: () => this.app.select(null) }, shop.job ? 'Back to the job' : 'Back'), h('h2', { id: 'parttitle', tabindex: '-1' }, p.name),
         h('p', {}, off ? 'It is off the van.' : p.fn ?? ''), s.warn ? h('p', { class: 'warn' }, s.warn) : null, s.note ? h('p', { class: 'sub' }, s.note) : null),
-      h('div', {}, h('h3', {}, 'What holds it'), h('ul', { class: 'fx' }, rows), s.tq ? h('p', { class: 'sub', style: 'margin-top:8px' }, torque(s.tq)) : null,
+      h('div', {}, h('h3', {}, 'What holds it'), h('ul', { class: 'fx' }, rows), shop.tight(p.id).length > 1 ? h('h3', { style: 'margin-top:14px' }, 'Torque') : null, torque(shop, p.id),
         fluid ? h('p', { class: 'sub', style: 'margin-top:8px' }, `${fluid[1]} first. ${fluid[2]}`) : null),
       block.length && shop.rules ? h('div', {}, h('h3', {}, 'In the way'), list(block)) : null,
       wait.length && shop.rules ? h('div', {}, h('h3', {}, 'Goes back on before this'), list(wait)) : null,
@@ -233,10 +252,11 @@ export class UI {
   care() {
     const { care, van, shop } = this.app;
     if (!care.data) { care.load().then(() => { if (this.tab === 'care') this.draw(); }, () => this.toast('The fault codes did not load. Check your connection.')); return [h('p', { class: 'sub', role: 'status' }, 'Loading the fault codes')]; }
-    return care.code ? this.codeCard(care.code) : this.logging ? this.logForm() : [
+    return care.code ? this.codeCard(care.code) : this.logging ? this.logForm() : this.duty ? this.dutyCard(this.duty) : [
       h('div', { class: 'stack' }, h('h2', {}, 'Warning light on?'), h('p', {}, 'Type the code from your code reader. The parts it can mean light up, and so does their wire.'),
         h('input', { type: 'search', id: 'code', placeholder: 'P0301, misfire, sensor', autocapitalize: 'characters', autocomplete: 'off', spellcheck: false, 'aria-label': 'Fault code or word', value: this.cq ?? '', oninput: e => { this.cq = e.target.value; this.codes(); } }),
         h('div', { id: 'codes' }, this.codeList())),
+      this.dutyList(),
       h('div', { class: 'stack' }, h('h2', {}, 'Service log'),
         h('p', { class: 'sub' }, care.log.length ? `${care.log.length} ${care.log.length === 1 ? 'entry' : 'entries'}${care.odo() ? `, last reading ${care.odo().toLocaleString('en-US')} miles` : ''}.` : 'Write down what was done and when. Parts you replaced then look their own age, not the van’s.'),
         h('button', { type: 'button', class: 'btn go', onclick: () => this.write() }, 'Write an entry'),
@@ -245,6 +265,41 @@ export class UI {
       h('div', { class: 'stack' }, h('p', { class: 'sub' }, 'The log is kept in this browser only. Save a copy now and then, and before you change phones or computers.'),
         h('div', { class: 'grid' }, h('button', { type: 'button', class: 'btn', disabled: !care.log.length, onclick: () => this.saveLog() }, 'Save a copy'),
           h('button', { type: 'button', class: 'btn', onclick: e => e.currentTarget.nextElementSibling.click() }, 'Load a copy'), h('input', { type: 'file', accept: '.json,application/json', hidden: true, 'aria-label': 'Log file', onchange: e => this.loadLog(e.target.files[0]) })))
+    ];
+  }
+  // Toyota's schedule against the log
+  dutyList() {
+    const { care } = this.app, L = care.duties(), at = care.miles(), of = k => L.filter(q => q.d.state === k);
+    const row = q => h('button', { type: 'button', onclick: () => { this.duty = q.x; care.light(q.x.parts); this.draw(); $('#body').scrollTop = 0; $('#dutytitle')?.focus({ preventScroll: true }); } }, q.x.name, h('small', {}, this.when(q.d)));
+    const box = (t, k, open) => { const M = of(k); return M.length ? open ? h('div', {}, h('h3', {}, t), h('div', { class: 'list' + (k === 'due' ? ' due' : '') }, M.map(row))) : h('details', {}, h('summary', {}, `${t} (${M.length})`), h('div', { class: 'list' }, M.map(row))) : null; };
+    return h('div', { class: 'stack', id: 'duties' }, h('h2', {}, 'What is due'),
+      h('p', { class: 'sub' }, 'From Toyota’s own 2003 schedule for this van and your log.'),
+      h('label', {}, 'Miles on the van today', h('input', { type: 'number', inputmode: 'numeric', min: '1', max: '999999', id: 'miles', placeholder: 'Read it off the dash', value: at ? String(at) : '', onchange: e => { care.setMiles(e.target.value); this.draw(); } })),
+      h('button', { type: 'button', class: 'switch', role: 'switch', 'aria-checked': String(care.hard), onclick: () => { care.setHard(!care.hard); this.draw(); } }, h('span', {}, 'Hard use', h('small', {}, 'Dusty or rough roads, towing, a roof carrier, or short trips in freezing cold'))),
+      box('Due now', 'due', true), box('Coming up', 'soon', true), box('Nothing in your log', 'none', !of('due').length && !!at), box('Taken care of', 'ok', false),
+      h('p', { class: 'sub' }, h('a', { href: care.plan.source.url, target: '_blank', rel: 'noopener' }, 'Toyota’s guide'), at > care.plan.source.last ? ` ends at ${care.plan.source.last.toLocaleString('en-US')} miles. From there we go on with the same steps, which is our reading, not Toyota’s.` : ', as printed in May 2002.'));
+  }
+  when(d) {
+    const n = x => Math.abs(x).toLocaleString('en-US'), days = x => x < 60 ? `${x} day${x === 1 ? '' : 's'}` : x < 730 ? `${Math.round(x / 30.4)} months` : `${Math.round(x / 365.25)} years`;
+    if (d.state === 'none') return d.was ? `Last wanted at ${n(d.was)}` : `First at ${n(d.every[0])}`;
+    if (d.left != null && d.left <= 0) return d.left ? `${n(d.left)} miles over` : 'Now';
+    if (d.days <= 0) return d.days ? `${days(-d.days)} over` : 'Today';
+    return d.left != null && d.left / d.every[0] < d.days / 30.4 / d.every[1] ? `In ${n(d.left)} miles` : `In ${days(d.days)}`;
+  }
+  dutyCard(x) {
+    const { care, shop } = this.app, d = care.due(x), n = v => v.toLocaleString('en-US'), day = s => new Date(s + 'T12:00').toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }), job = x.job && shop.data.jobs.find(j => j.id === x.job);
+    if (!d) { this.duty = null; return this.care(); }
+    const what = { replace: 'Replace it', inspect: 'Inspect it', rotate: 'Rotate them', tighten: 'Tighten them' }[x.do];
+    return [
+      h('div', { class: 'stack' }, h('button', { type: 'button', class: 'btn', style: 'align-self:flex-start', onclick: () => { this.duty = null; care.show(null); this.draw(); } }, 'All that is due'),
+        h('h2', { id: 'dutytitle', tabindex: '-1' }, x.name), h('p', {}, x.say)),
+      h('dl', {}, h('dt', {}, 'What to do'), h('dd', {}, what), h('dt', {}, 'How often'), h('dd', {}, `Every ${n(d.every[0])} miles or ${d.every[1]} months, whichever comes first${x.first && !(care.hard && x.hard) ? `. The first time at ${n(x.first[0])}` : ''}`),
+        h('dt', {}, 'Last time'), h('dd', {}, d.last ? `${day(d.last.date)}${d.last.miles != null ? `, at ${n(d.last.miles)} miles` : ''}` : d.was ? `Nothing in your log. By the schedule it was wanted at ${n(d.was)} miles` : 'Nothing in your log'),
+        d.last ? [h('dt', {}, 'Next time'), h('dd', {}, `${d.miles != null ? `${n(d.miles)} miles or ` : ''}${day(d.day)}`)] : null),
+      h('div', { class: 'grid' }, h('button', { type: 'button', class: 'btn go', onclick: () => { care.show(null); this.duty = null; this.write({ pick: 'due:' + x.id, kind: x.do === 'replace' ? 'new' : 'checked' }); } }, 'Write it down as done'), h('button', { type: 'button', class: 'btn', onclick: () => care.light(x.parts) }, 'Show me where')),
+      job ? this.both(job) : null,
+      job ? h('button', { type: 'button', class: 'btn', onclick: () => { this.open('wrench'); shop.job = job; this.draw(); } }, 'Practice it') : null,
+      h('p', { class: 'sub' }, h('a', { href: `${care.plan.source.url}#page=${x.page + 3}`, target: '_blank', rel: 'noopener' }, `Toyota’s guide, page ${x.page}`), '. Whoever does the work decides on the van itself.')
     ];
   }
   codeList() {
@@ -263,7 +318,7 @@ export class UI {
       h('div', { class: 'stack' }, h('button', { type: 'button', class: 'btn', style: 'align-self:flex-start', onclick: () => { care.show(null); this.draw(); } }, 'All codes'),
         h('p', { class: 'sub' }, c.code), h('h2', { id: 'codetitle', tabindex: '-1' }, c.title), h('p', {}, c.says), this.watch('code', c)),
       h('div', {}, h('h3', {}, 'What to check, easy things first'), h('ol', { class: 'steps' }, c.check.map(([t, id], i) => h('li', { class: i ? '' : 'on' }, h('button', { type: 'button', onclick: () => this.app.focus([id], { fit: 2.2 }) }, t, h('small', {}, van.get(id).name)))))),
-      h('p', { class: 'sub' }, c.wire.length ? 'The yellow line is the wire from the part to the engine computer. Its plug stands where it belongs. The way in between is our estimate until your wiring manual is in.' : 'The wire of this one is not drawn yet. It comes with your wiring manual.'),
+      h('p', { class: 'sub' }, c.wire.some(w => care.data.guess.includes(w)) ? 'The yellow line is the wire from the part to the engine computer. Both the place of its plug and its way are our estimate until your wiring manual is in.' : 'The yellow line is the wire from the part to the engine computer. Its plug stands where it belongs. The way in between is our estimate until your wiring manual is in.'),
       h('p', { class: 'sub' }, 'From: ', s.url ? h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.name) : s.name, `, ${s.note}. A code names a circuit, not a broken part: test before you buy.`),
       h('button', { type: 'button', class: 'btn', onclick: () => { const ids = c.check.map(x => x[1]).filter(i => !/harness|ecu/.test(i)); care.show(null); this.write({ what: `${c.code}: ${c.title}`, pick: ids[0] }); } }, 'Write what you did in the log')
     ];
@@ -277,10 +332,10 @@ export class UI {
         r.num && h('button', { type: 'button', class: 'btn quiet', 'aria-label': `Copy ${r.now ?? r.num}`, onclick: () => navigator.clipboard.writeText(r.now ?? r.num).then(() => this.toast('Copied.'), () => this.toast(r.now ?? r.num)) }, 'Copy')))),
       h('p', { class: 'sub' }, 'From a Toyota dealer catalog, 2003 Sienna 3.0L: ', h('a', { href: N.base + L[0].page, target: '_blank', rel: 'noopener' }, 'see the page'), '. Have the shop check it against your VIN before you buy.'));
   }
-  write(e = {}) { this.logging = { date: today(), miles: this.app.care.odo() || '', what: '', pick: '', note: '', ...e }; if (this.tab === 'care') { this.draw(); $('#body').scrollTop = 0; } else this.open('care'); }
+  write(e = {}) { this.logging = { date: today(), miles: this.app.care.miles() || '', what: '', pick: '', note: '', ...e }; if (this.tab === 'care') { this.draw(); $('#body').scrollTop = 0; } else this.open('care'); }
   logRow(e) {
     const { care, van } = this.app;
-    return h('li', {}, h('b', {}, e.what || van.get(e.parts[0]).name), h('small', {}, [new Date(e.date + 'T12:00').toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }), e.miles != null ? `${e.miles.toLocaleString('en-US')} miles` : null, e.parts.length ? (e.fresh ? 'replaced' : 'checked') : null].filter(Boolean).join(', ')),
+    return h('li', {}, h('b', {}, e.what || van.get(e.parts[0]).name), h('small', {}, [new Date(e.date + 'T12:00').toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }), e.miles != null ? `${e.miles.toLocaleString('en-US')} miles` : null, e.due ? null : e.parts.length ? (e.fresh ? 'replaced' : 'checked') : null].filter(Boolean).join(', ')),
       e.note ? h('p', { class: 'sub' }, e.note) : null,
       h('button', { type: 'button', class: 'btn quiet', 'aria-label': `Remove ${e.what || van.get(e.parts[0]).name}`, onclick: () => { care.drop(e.id); this.draw(); this.toast('Removed.'); } }, 'Remove'));
   }
@@ -289,15 +344,16 @@ export class UI {
     const at = (k, el) => { el.addEventListener('input', () => { f[k] = el.value; }); return el; };
     const send = e => {
       e.preventDefault();
-      const j = jobs.find(j => 'job:' + j.id === f.pick), ids = j ? j.parts : f.pick ? [f.pick] : [];
-      if (!care.add({ date: f.date, miles: f.miles, what: f.what || (j ? j.name : ''), parts: ids, fresh: f.kind !== 'checked', note: f.note })) return this.toast('Say what was done, on a day that is not in the future.');
+      const j = jobs.find(j => 'job:' + j.id === f.pick), x = care.plan.items.find(x => 'due:' + x.id === f.pick), ids = x ? x.parts : j ? j.parts : f.pick ? [f.pick] : [], fresh = f.kind !== 'checked';
+      const done = x && (x.do !== 'replace' || fresh), said = x && `${x.name}${{ replace: fresh ? ', new' : ', checked', inspect: ', checked', tighten: ', tightened' }[x.do] ?? ''}`;
+      if (!care.add({ date: f.date, miles: f.miles, what: f.what || said || (j ? j.name : ''), parts: ids, fresh: x ? x.do === 'replace' && !x.fluid && fresh : fresh, note: f.note, due: done ? [x.id] : [] })) return this.toast('Say what was done, on a day that is not in the future.');
       this.logging = null;
       this.draw();
       this.toast(care.saved ? 'Written down.' : 'Kept for now. This browser will not store it, so save a copy.');
     };
     return [h('form', { class: 'stack', onsubmit: send },
       h('button', { type: 'button', class: 'btn', style: 'align-self:flex-start', onclick: () => { this.logging = null; this.draw(); } }, 'Back'), h('h2', {}, 'What was done?'),
-      h('label', {}, 'Job or part', at('pick', h('select', { id: 'l-pick' }, h('option', { value: '' }, 'Something else'), h('optgroup', { label: 'Jobs' }, jobs.map(j => h('option', { value: 'job:' + j.id, selected: f.pick === 'job:' + j.id }, j.name))), h('optgroup', { label: 'Parts' }, all.map(p => h('option', { value: p.id, selected: f.pick === p.id }, p.name)))))),
+      h('label', {}, 'Job or part', at('pick', h('select', { id: 'l-pick' }, h('option', { value: '' }, 'Something else'), h('optgroup', { label: 'Toyota’s schedule' }, care.plan.items.filter(x => care.every(x)).map(x => h('option', { value: 'due:' + x.id, selected: f.pick === 'due:' + x.id }, x.name))), h('optgroup', { label: 'Jobs' }, jobs.map(j => h('option', { value: 'job:' + j.id, selected: f.pick === 'job:' + j.id }, j.name))), h('optgroup', { label: 'Parts' }, all.map(p => h('option', { value: p.id, selected: f.pick === p.id }, p.name)))))),
       h('label', {}, 'In your words', at('what', h('input', { type: 'text', id: 'l-what', maxlength: '120', value: f.what, placeholder: 'Oil change, 5W-30' }))),
       h('div', { class: 'seg in', role: 'group', 'aria-label': 'What happened to the part' }, [['new', 'Replaced'], ['checked', 'Checked or cleaned']].map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String((f.kind ?? 'new') === k), onclick: e => { f.kind = k; e.currentTarget.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } }, t))),
       h('div', { class: 'grid' }, h('label', {}, 'Date', at('date', h('input', { type: 'date', id: 'l-date', max: today(), value: f.date }))), h('label', {}, 'Miles', at('miles', h('input', { type: 'number', inputmode: 'numeric', min: '0', max: '999999', id: 'l-miles', value: String(f.miles) })))),
@@ -425,7 +481,7 @@ export class UI {
         act ? h('button', { type: 'button', class: 'btn', 'data-t': act, 'data-n': names[0], onclick: () => this.app.toggle(act) }) : null),
       h('dl', {}, h('dt', {}, 'System'), h('dd', {}, p.system), h('dt', {}, 'Size'), h('dd', {}, `${size.map(mm).join(' × ')} mm`), h('dt', {}, 'Source'), h('dd', {}, h('span', { class: 'tag' }, h('i', { style: 'background:' + SRC_COL[s] }), SRC[s]))),
       this.numbers(p.id),
-      this.app.shop.svc(p.id)?.tq ? h('div', {}, h('h3', {}, 'Torque'), h('p', { class: 'sub' }, torque(this.app.shop.svc(p.id).tq))) : null,
+      this.app.shop.svc(p.id) && this.app.shop.tight(p.id).length ? h('div', {}, h('h3', {}, 'Torque'), torque(this.app.shop, p.id)) : null,
       spec.length ? h('div', {}, h('h3', {}, 'Checked against published numbers'), h('ul', { class: 'fx' }, spec.map(r => this.spec(r)))) : null,
       this.history(p.id),
       h('form', { class: 'stack', onsubmit: e => { e.preventDefault(); this.save(p, inp.map(i => +i.value)); } },
