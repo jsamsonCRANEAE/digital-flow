@@ -78,7 +78,18 @@ Three effects from his reported rig that earlier versions didn't have. They star
 
 Presets that use them: **Full Rig** (all three, moderately), **Blown Room** (mostly Burst) and **Backwards** (mostly Ghost).
 
-The idea for each comes from gear reports: a distorted, gated reverb (Rainger Reverb-X), a micro-looper (Chase Bliss Mood) and a 4-track preamp at the end of the chain, after the effects. They're built from descriptions of what such boxes do, not from their circuits. Measured against the records, adding them is neither clearly closer nor clearly further away, so Rockman Standard leaves them off.
+The idea for each comes from gear reports: a distorted, gated reverb (Rainger Reverb-X), a micro-looper (Chase Bliss Mood) and a 4-track preamp at the end of the chain, after the effects. They're built from descriptions of what such boxes do, not from their circuits.
+Measured with the stricter test below (lower is closer, average of two performances, without its separation step, so compare only within this table):
+
+| | Seven practice songs | Five unseen songs | Closer / further, of 12 |
+| --- | --- | --- | --- |
+| Rockman Standard | 1.47 | 1.58 | |
+| Ghost alone at 35 | 1.49 | 1.51 | 6 / 5 |
+| Glue alone at 50 | 1.50 | 1.58 | 4 / 7 |
+| **Full Rig** | **1.44** | **1.52** | **8 / 3** |
+| Blown Room | 1.50 | 1.74 | 5 / 7 |
+
+Full Rig's settings were chosen before measuring, and it's the only change so far that got closer on both sets. The gain is small, and three songs got worse. Blown Room is further away: it's an effect, not a match. Rockman Standard stays as it was, so older projects don't change.
 
 Play, Echo and Pedals work while Rockman is on.
 
