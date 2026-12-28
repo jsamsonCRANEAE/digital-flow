@@ -1,0 +1,352 @@
+[
+ {
+  "old": "||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range')return false;const i=letter(e)",
+  "new": "||typing(e.target))return false;const i=letter(e)",
+  "why": "a focused list no longer swallows the playing keys"
+ },
+ {
+  "old": "if(i<0||!s)return false;e.preventDefault();if(!e.repeat)pluck",
+  "new": "if(i<0||!s){/* the letters that play nothing do nothing to a list either */if(e.target.tagName==='SELECT'&&/^[a-z]$/i.test(e.key)){e.preventDefault();return true}return false}e.preventDefault();if(!e.repeat)pluck",
+  "why": ""
+ },
+ {
+  "old": "padId=g0.id;panel('pad')}",
+  "new": "padId=g0.id;greet()}",
+  "why": "a controller that connects leaves the panel alone"
+ },
+ {
+  "old": "if(dn(k))hit(k,k,[k==='perc'?percAlt^=1:0],1);if(up(k))lift(k)}",
+  "new": "if(dn(k))(insHand()?pressIns:hit)(k,k,[k==='perc'?percAlt^=1:0],1);if(up(k)){lift(k);letUp(k)}}",
+  "why": "drum buttons are remembered"
+ },
+ {
+  "old": "hit(k,k,degs(k)(0),.85)}if(up(k))lift(k)}",
+  "new": "(insHand()?pressIns:hit)(k,k,degs(k)(0),.85)}if(up(k)){lift(k);letUp(k)}}",
+  "why": "melody buttons are remembered"
+ },
+ {
+  "old": "if(view_==='play'){const R=Math.hypot",
+  "new": "if(view_==='play'||rec?.ins){const R=Math.hypot",
+  "why": ""
+ },
+ {
+  "old": "cheer(H.id,H.rows,.8);const there",
+  "new": "cheer(H.id,H.rows,.8);if(H.ins){pluck('b'+H.id,{p:H.ins},step%4?.55:.9,undefined,{k:'yard',at:t});continue}const there",
+  "why": "rolls too"
+ },
+ {
+  "old": "function pluck(id,s,v,x){unpluck(id,true);const k=play_.k,I=insOf(k),g=live(),t=ctx.currentTime+.003;if(!s)return;const i=strs_().indexOf(s);",
+  "new": "function pluck(id,s,v,x,o={}){unpluck(id,true);const k=o.k||play_.k,I=insOf(k),g=live(),t=Math.max(ctx.currentTime,o.at||0);if(!s)return;/* another audio engine counts from nothing again */if(MEM.ctx&&MEM.ctx!==ctx)MEM.length=0;MEM.ctx=ctx;const i=k===play_.k?strs_().findIndex(q=>q===s||(s.p?q.p===s.p:q.m!=null&&q.m===s.m)):-1;",
+  "why": "plays any instrument, and at once"
+ },
+ {
+  "old": "if(play_.kept.has(s.m)){letGo",
+  "new": "if(!o.k&&play_.kept.has(s.m)){letGo",
+  "why": ""
+ },
+ {
+  "old": "seed:Math.random()*1e9|0,dial:dialOf(k)};MEM.push(e)",
+  "new": "seed:Math.random()*1e9|0,dial:dialOf(k),at:P?null:cur};MEM.push(e)",
+  "why": ""
+ },
+ {
+  "old": "live:true});H.tt=t;play_.on.set(id,{e,s,i,H})",
+  "new": "live:true});H.tt=t;play_.on.set(id,{e,s,i,H,b:!!o.k})",
+  "why": ""
+ },
+ {
+  "old": "if(play_.hold&&!now&&q.H)",
+  "new": "if(play_.hold&&!now&&q.H&&!q.b)",
+  "why": ""
+ },
+ {
+  "old": "left=!P?0:at<arm.a*16?arm.a*16-at:at<arm.b*16?arm.b*16-at:0,flow=left>=8",
+  "new": "left=!P?0:at<arm.a*16?arm.a*16-at:at<arm.b*16?arm.b*16-at:0,b0=leadIn()?Math.min(2,arm.a):0,flow=leadIn()&&left>=8",
+  "why": "come straight in if you like"
+ },
+ {
+  "old": "{const L=wantsAt(S,(arm.a-2)*16,arm.b*16).filter(j=>!j.alt&&!CASTS.has(j.key));if(L.length)",
+  "new": "{const L=rollNeeds((arm.a-b0)*16,arm.b*16);if(L.length)",
+  "why": "waits for less"
+ },
+ {
+  "old": "home??=[x0,x0+vb()];await glide(arm.a-Math.min(2,arm.a)-.25,arm.b+.75);roll.on=false;",
+  "new": "home??=[x0,x0+vb()];/* with an input connected the view moves before the song starts, else while it does */const near=()=>glide(arm.a-Math.min(2,arm.a)-.25,arm.b+.75),calmly=inp&&(b0||flow);if(calmly)await near();roll.on=false;",
+  "why": ""
+ },
+ {
+  "old": "w:null,lead:Math.min(2,arm.a)*16}",
+  "new": "w:null,lead:flow?32:b0*16}",
+  "why": ""
+ },
+ {
+  "old": "if(arm.a)start((arm.a-Math.min(2,arm.a))*16);else{start(0,bar)",
+  "new": "if(arm.a||!leadIn())start((arm.a-b0)*16);else{start(0,bar)",
+  "why": ""
+ },
+ {
+  "old": "$(ins?'prec':'rec').classList.add('go');dirty=true;secs();cue();ui()}",
+  "new": "$(ins?'prec':'rec').classList.add('go');dirty=true;secs();cue();ui();if(!calmly)near()}",
+  "why": ""
+ },
+ {
+  "old": "lastStep=-1;sum_=null;pulses.length=0;dirty=true;P.timer",
+  "new": "log.from=[n>>4,P.t-n%16*sd(S)];log.ctx=ctx;lastStep=-1;sum_=null;pulses.length=0;dirty=true;P.timer",
+  "why": ""
+ },
+ {
+  "old": "cur=loop[0]*16}log=[];",
+  "new": "cur=loop[0]*16}log=newRun();",
+  "why": ""
+ },
+ {
+  "old": "function caught(ins){if(!ctx)",
+  "new": "function caught(ins){if(ins)return lately();if(!ctx)",
+  "why": "keeps what was played where it was played"
+ },
+ {
+  "old": "if(!rec){if(!arm)aimAt(Q.find(q=>pos()/16>=q.a&&pos()/16<q.b)||Q[0]);caught(play_.k)}",
+  "new": "if(!rec)lately()",
+  "why": ""
+ },
+ {
+  "old": "if(arm)return caught();",
+  "new": "if(arm)return caughtNear();",
+  "why": ""
+ },
+ {
+  "old": "take(L,again){const t=this.d",
+  "new": "take(L,again,next){const t=this.d",
+  "why": ""
+ },
+ {
+  "old": "t.oncomplete=()=>{this.touch(L);tell_()}}",
+  "new": "t.oncomplete=()=>{this.touch(L);tell_();next()};t.onabort=next}",
+  "why": ""
+ },
+ {
+  "old": "if(kept.length)try{shelf.take(kept,j=>make([j]).catch(()=>{}))}catch{miss=miss.concat(kept)}",
+  "new": "if(kept.length)fetchCasts(kept,j=>make([j]).catch(()=>{}),soon&&list);else if(soon)sooner(list);",
+  "why": ""
+ },
+ {
+  "old": "width:${w}px;transform:translateX(${l}px);${on?",
+  "new": "width:${on&&!fits?o.w:w}px;transform:translateX(${on&&!fits?l+x:l}px);${on?",
+  "why": "the name the ring pushes aside takes its button along"
+ },
+ {
+  "old": "'visible':'hidden'};transform:translateX(${x}px)`",
+  "new": "'visible':'hidden'};transform:translateX(${on&&!fits?0:x}px)`",
+  "why": ""
+ },
+ {
+  "old": "function start(at,wait=0){document.body.classList.remove('fresh');ac();",
+  "new": "function start(at,wait=0){ac();",
+  "why": ""
+ },
+ {
+  "old": "$('motion').setAttribute('aria-pressed',prefs.toys!==false);$('brush')",
+  "new": "rule();$('motion').setAttribute('aria-pressed',prefs.toys!==false);$('brush')",
+  "why": ""
+ },
+ {
+  "old": "S.name='Starter song';document.body.classList.add('fresh')}",
+  "new": "S.name='Starter song';document.body.classList.add('fresh');new_=S.top.join()+S.bot.join()}",
+  "why": ""
+ },
+ {
+  "old": "cv.setPointerCapture(e.pointerId);shut();",
+  "new": "cv.setPointerCapture(e.pointerId);const shut_=pops.some(([p])=>!$(p).hidden);shut();",
+  "why": ""
+ },
+ {
+  "old": "xs:b==null?x:X(b)+.01,ys:y,id:e.pointerId};brush.u=null",
+  "new": "xs:b==null?x:X(b)+.01,ys:y,id:e.pointerId,shut:shut_};brush.u=null",
+  "why": ""
+ },
+ {
+  "old": "stroke=null;if(e.pointerType==='touch')hov=null;",
+  "new": "stroke=null;if(!a.mode&&!a.old&&e.type==='pointerup')tapped(a);else pulled(a);if(e.pointerType==='touch')hov=null;",
+  "why": ""
+ },
+ {
+  "old": "Every string is a note. <span>Let it out and it sounds.</span></b>Pull the two cords up or down to change the song.</p>",
+  "new": "Every string is a note. <span>Let it out and it sounds.</span></b>Press the ring to play. Then pull a cord to hear more or less<span> of it</span>.</p>",
+  "why": ""
+ },
+ {
+  "old": "<button id=\"tidy\" aria-pressed=\"false\">Tighten timing</button>",
+  "new": "<span class=\"row\" style=\"margin-left:-12px\"><button id=\"tidy\" aria-pressed=\"false\">Tighten timing</button><button id=\"plead\" aria-pressed=\"true\">Count me in</button></span>",
+  "why": ""
+ },
+ {
+  "old": "<button id=\"clk\" aria-pressed=\"false\">Click while recording</button>",
+  "new": "<button id=\"clk\" aria-pressed=\"false\">Click while recording</button><button id=\"lead\" aria-pressed=\"true\">Count me in</button>",
+  "why": ""
+ },
+ {
+  "old": ">The song leads you in for two bars. Your take is",
+  "new": "><span id=\"leadN\"></span> Your take is",
+  "why": ""
+ },
+ {
+  "old": "</style>",
+  "new": "#rule{z-index:1;text-shadow:0 0 4px var(--bg),0 0 4px var(--bg),0 0 6px var(--bg),0 0 9px var(--bg)}@media(max-width:600px){#rule span{display:none}}\n</style>",
+  "why": "css"
+ },
+ {
+  "old": "/* ---- boot ---- */",
+  "new": "/* ---- nothing in the way of playing: keys, buttons, coming straight in, and keeping what you just did ---- */\n// letters play, unless they are being typed somewhere\nconst typing=t=>t.isContentEditable||t.tagName==='TEXTAREA'||t.tagName==='INPUT'&&!/^(range|checkbox|radio|button|file|submit)$/.test(t.type);\n// The first controller of a visit shows what its buttons do, if nothing else is open. One that comes back, or comes while your hands are busy, changes nothing on the screen\nconst greet=()=>{if(!greet.met&&view_==='none'&&!rec&&!(inp&&P))panel('pad');else if(!rec)say('Controller connected.');greet.met=true};\n// With the Instruments panel open, or a take on an instrument running, the drum and melody buttons play real instruments too: the one the band has, or the nearest to it. So all of it is remembered, recorded and kept\nconst insHand=()=>!!rec?.ins||view_==='play'&&!(keep&&P),insFor=id=>{const s=S.layers.find(l=>l.id===id)?.snd;return KIT[id].rows?'yard':typeof s==='string'&&insOf(s)?s:REAL[id]};\nfunction pressIns(key,id,rows,v){letUp(key);ac();const k=insFor(id),bar=Math.floor(Math.max(0,pos())/16);if(KIT[id].rows){const p=id==='perc'?['low','high'][rows[0]]:id;need(wants('yard',[]),true).catch(()=>{});pluck('b'+key,{p},v,undefined,{k});held.set(key,{id,rows,t:ctx.currentTime,gates:[],notes:[],roll:true,ins:p})}\n else rows.forEach((r,j)=>pluck('b'+key+j,{m:pitch(S,{id},r,bar)},v*(rows.length>1?.85:1),undefined,{k}));cheer(id,rows,v)}\nconst letUp=key=>{for(const j of['',0,1,2])unpluck('b'+key+j)};\n\n// Coming in: two bars of the song first, or straight in on the first beat of the section\nconst leadIn=()=>prefs.lead!==false,leadUI=()=>{for(const b of[$('lead'),$('plead')])b.setAttribute('aria-pressed',leadIn());$('leadN').textContent=leadIn()?'The song leads you in for two bars.':'It starts at once, on the first beat.'};\nfor(const k of['lead','plead'])$(k).onclick=()=>{prefs.lead=!leadIn();savePrefs();leadUI()};leadUI();\n// What has to be there before the song can start under you: as for Play, what the first four bars need and nothing can stand in for. The rest follows while they play.\n// With an input connected nothing may be made while you record, so there everything the section plays is made first\nfunction rollNeeds(a,z){const all=wantsAt(S,a,z),near=inp?all.filter(j=>!j.alt&&!CASTS.has(j.key)):cover(wantsAt(S,a,Math.min(z,a+64))).filter(j=>!j.alt&&!CASTS.has(j.key)&&!standIn(j));need(once_([...near,...all]),true).catch(()=>{});return near}\n\n// What is kept is fetched a few at a time, so that what someone is about to play can go to the front\nconst shelfQ=[];function fetchCasts(L,again,first){shelfQ.push(...L.map(j=>[j,again]));sooner(first);fetchNext()}\nfunction sooner(first){if(!first||!shelfQ.length)return;const at=new Map(first.map((j,i)=>[j.key,i])),o=q=>at.get(q[0].key)??1e9;shelfQ.sort((a,b)=>o(a)-o(b))}\nfunction fetchNext(){if(fetchNext.on||!shelfQ.length)return;const B=shelfQ.splice(0,8),by=new Map(B.map(([j,f])=>[j.key,f])),miss=j=>by.get(j.key)(j);fetchNext.on=true;const next=()=>{fetchNext.on=false;fetchNext()};try{shelf.take(B.map(q=>q[0]),miss,next)}catch{fetchNext.on=false;for(const[j]of B)miss(j);fetchNext()}}\n\n/* keep what I just played */\n// every run of the song, and when each of its bars was played: [bar, time]. The last few runs stay, because the good moment may lie before the last stop\nconst PASS=[],newRun=()=>{if(log.length||log.from)PASS.push(log);if(PASS.length>12)PASS.shift();return[]};\n// the bars of a run, the first one too if the song was started in the middle of it\nconst barsOf=r=>r.from&&r[0]?.[0]!==r.from[0]?[r.from,...r]:r;\n// The last thing your hands did, in the bars the song was in then. It begins after a rest of two bars, or where the song came from somewhere else.\n// While a section goes round it is the whole round, so that the next one lands on it as another take\nfunction lately(){if(!ctx||!MEM.length)return say('Play something first, then press this.');\n const now=ctx.currentTime,q=sd(S),N=MEM.filter(e=>e.t0<=now+.2).sort((a,b)=>a.t0-b.t0),last=N[N.length-1],R=[...PASS,log].filter(r=>r.ctx===ctx&&(r.length||r.from)),off=r=>r.end??(r===log&&P?1e9:0);if(!last)return say('Play something first, then press this.');\n const r=R.findLast(r=>last.t0>barsOf(r)[0][1]-4*q&&last.t0<off(r)+.05),quiet=2*240/S.bpm,back=(i,ok)=>{while(i>0&&N[i].t0-Math.max(...N.slice(Math.max(0,i-12),i).map(e=>e.t1??e.t0))<quiet&&ok(N[i-1]))i--;return i};\n let a,z,b,bar=240/S.bpm;const rings=e=>(e.t1??now)+(insOf(e.k)?.kit?.5:(insOf(e.k)?.rel||.2)*1.2);\n if(!r){// the song stood still: what was played begins where the playhead was\n  const i=back(N.length-1,e=>!R.some(r=>e.t0>barsOf(r)[0][1]-4*q&&e.t0<off(r)+.05)),E=N.slice(i);a=clamp(Math.floor((E[0].at??cur)/16),0,S.bars-1);z=E[0].t0;b=a+Math.ceil((Math.max(...E.map(rings))-z)/bar)}\n else{const L=barsOf(r),of=t=>{let i=L.length-1;while(i>0&&L[i][1]>t+q/2)i--;return i},first=i=>{while(i>0&&L[i-1][0]===L[i][0]-1)i--;return i};let i=of(last.t0),j=first(i);\n  const inside=(e,j,i)=>{const k=of(e.t0);return k>=j&&k<=i};\n  // a last note on the first beat of the next round still belongs to the round before\n  if(j&&last.t0<L[j][1]+4*q&&N.every(e=>of(e.t0)<j||e.t0<L[j][1]+4*q)&&N.some(e=>inside(e,first(j-1),j-1))){i=j-1;j=first(i)}\n  const E=N.filter(e=>inside(e,j,i)),h=back(N.indexOf(E[E.length-1]),e=>inside(e,j,i)),X=N.slice(h).filter(e=>inside(e,j,i)),k=of(X[0].t0);let f=i;while(L[f+1]&&L[f+1][0]===L[f][0]+1)f++;\n  const round=j&&L[j][0]<=L[j-1][0]?[L[j][0],L[j-1][0]+1]:L[f+1]&&L[f+1][0]<=L[f][0]?[L[f+1][0],L[f][0]+1]:loop&&L[i][0]>=loop[0]&&L[i][0]<loop[1]?[...loop]:null,m=round?j+round[0]-L[j][0]:-1;\n  if(L[k+1]&&L[k+1][0]===L[k][0]+1)bar=L[k+1][1]-L[k][1];\n  if(m>=j&&m<=k&&L[k][0]<round[1]){[a,b]=round;z=L[m][1]}\n  else{a=L[k][0];z=L[k][1];b=a+Math.max(1,Math.ceil((Math.max(...X.map(rings))-z)/bar-.02));const e=L[of(X[X.length-1].t0)][0]+1,P_=bandFor(last.k)?.parts||[];\n   // the ring of the last note gives way to a take that is already there. Most of a take played again is another take of it\n   for(const p of P_)if(p.a>=e&&p.a<b)b=p.a;const o=P_.find(p=>p.a<=a&&p.b>=e&&p.a>=L[j][0]&&(e-a)*2>=p.b-p.a);if(o){z-=(a-o.a)*bar;a=o.a;b=o.b}}}\n b=Math.min(b,S.bars,a+Math.max(1,Math.floor(300/bar)));const band=bandFor(last.k);if(!band&&N_full())return;\n return land({a,b,t0:z+LOOK,bpm:240/bar,bar,ins:last.k,band:band?.id||null,mel:last.k!=='yard'&&last.k!=='under',g:{disconnect(){}}},b-a,false)}\nconst N_full=()=>{if(N()<16)return false;say('That’s the limit: 16 bands. Take one out first.');return true};\n// The same for an input: the chosen section if the song has been there, and if not, the last one it went through\nfunction caughtNear(){const was=arm,beat_=60/S.bpm,now=Math.min(ctx.currentTime-delay()-.03,log.end&&!P?log.end:1e9),L=log.filter(([,t])=>now-t>beat_);if(L.length&&!L.some(([b])=>b===arm.a)){let i=L.length-1;const q=Q.find(q=>L[i][0]>=q.a&&L[i][0]<q.b);while(q&&i&&L[i-1][0]===L[i][0]-1&&L[i-1][0]>=q.a)i--;if(q)arm={a:L[i][0],b:q.b}}const p=caught();arm=was;return p}\n\n/* the first minutes */\n// a tap on the shape plays the string under the finger, if it is let out there. So whoever taps about hears the song's own notes, and that a string gathered into the cord is silent\nfunction tapped(a){if(rec||inp||a.shut||prefs.brush===false)return;const s=clamp(Math.floor(B(a.xs)*16),0,S.bars*16-1),c=s>>1;let b=null;for(const t of T_)if(t.e&&!S.layers[t.i].mute&&(!b||Math.abs(t.y-a.ys)<Math.abs(b.y-a.ys)))b=t;if(!b)return;const e=noteOn(b,s/16);\n if(e&&level(S,b.i,e.f??0,s)){sound(b,.8,{x:a.xs});if(green()&&!tapped.a){tapped.a=1;say('This string is let out here, so you hear it.')}}\n else if(!(tapped.n>1)){tapped.n=(tapped.n||0)+1;say(b.u<S.top[c]||b.u>=S.bot[c]?`These strings are gathered into the cord, so they are silent. Pull it ${b.i<S.spine?'up':'down'} to let them out.`:'This string is tied off here.')}}\n// The first hint stays until somebody pulls a cord. It steps aside while something else is open, and while the song plays it says what to do next\nlet new_=null;const green=()=>!!new_&&new_===S.top.join()+S.bot.join(),RULE=[$('rule').innerHTML,'<b>Now pull a cord.</b>What you let out is heard<span>, what you gather in falls silent</span>.'];\nfunction rule(){if(!new_)return;const on=green()&&view_==='none'&&zoom===1&&!rec&&!done&&!(P&&pos()>=12*16);if(document.body.classList.contains('fresh')!==on)document.body.classList.toggle('fresh',on);const t=RULE[P?1:0];if(rule.t!==t){rule.t=t;$('rule').innerHTML=t}clearTimeout(rule.w);if(P&&green())rule.w=setTimeout(rule,400)}\n// what a first pull did, in words, once\nfunction pulled(a){if(!new_||!a.base||!a.mode)return;const s=A=>A.reduce((x,y)=>x+y,0),d=(s(a.base)-s(S[a.e]))*(a.e==='top'?1:-1);if(Math.abs(d)<.5)return;new_=null;document.body.classList.remove('fresh');say(d>0?'Those strings are let out now, so you hear them in those bars.':'Those strings are gathered in now, so they are silent in those bars.')}\n\n/* ---- boot ---- */",
+  "why": "js"
+ },
+ {
+  "old": "get casting(){",
+  "new": "PASS,lately,leadIn,get P(){return P},get log(){return log},get casting(){",
+  "why": "for tests"
+ },
+ {
+  "old": "cv=ctx.createConvolver(),dly=g(.3)",
+  "new": "off_=[],cv=()=>airRoom(ctx,'hall',hall(ctx),0,off_),dly=g(.3)",
+  "why": "the hall is only there when something is sent to it"
+ },
+ {
+  "old": " cv.buffer=hall(ctx);d.delayTime.value",
+  "new": " d.delayTime.value",
+  "why": ""
+ },
+ {
+  "old": "sf=g(.5),scv=ctx.createConvolver(),srt=g(.9)",
+  "new": "sf=g(.5),srt=g(.9)",
+  "why": ""
+ },
+ {
+  "old": "scv.buffer=cv.buffer;sd2.delayTime",
+  "new": "sd2.delayTime",
+  "why": ""
+ },
+ {
+  "old": "sd2.connect(srt);spc.connect(scv).connect(srt);srt.connect(sum);",
+  "new": "sd2.connect(srt);srt.connect(sum);let far=false,airy=false;const near=()=>{if(!far){far=true;const c=cv();rev.connect(c.in);c.out.connect(out)}},wide=()=>{if(!airy){airy=true;const c=cv();spc.connect(c.in);c.out.connect(srt)}};if(!ctx.startRendering){/* live both halls are there before the first note, so that none has to be made while something plays or is recorded */near();wide()}",
+  "why": ""
+ },
+ {
+  "old": "duck.connect(out);rev.connect(cv).connect(out);dly.connect(d)",
+  "new": "duck.connect(out);dly.connect(d)",
+  "why": ""
+ },
+ {
+  "old": "return{tap:!!B.an,seats:{},tides:{},floor:{},an:B.an,ctx,out,duck,rev,dly,off(){sum.disconnect();",
+  "new": "return{tap:!!B.an,seats:{},tides:{},floor:{},an:B.an,ctx,out,duck,get rev(){near();return rev},space:wide,air:off_,dly,off(){sum.disconnect();for(const f of off_)f();",
+  "why": ""
+ },
+ {
+  "old": "G.fx=[x,y];const{lo,hi,dry,wet,spc}=G.n",
+  "new": "G.fx=[x,y];if(y>0)G.space();const{lo,hi,dry,wet,spc}=G.n",
+  "why": ""
+ },
+ {
+  "old": "const c=ctx.createConvolver(),w=g(2.4);c.buffer=rm;c.connect(w).connect((G.root||G).duck);",
+  "new": "const z=airRoom(ctx,d.room,rm,24000,(G.root||G).air),c=z.out,w=g(2.4);c.connect(w).connect((G.root||G).duck);",
+  "why": ""
+ },
+ {
+  "old": "fb.connect(w);return{c,w}})();",
+  "new": "fb.connect(w);return{c:z.in,w,z}})();",
+  "why": ""
+ },
+ {
+  "old": "rate),G=mixStage(c,S,how),put=",
+  "new": "rate);await airIn(c);const G=mixStage(c,S,how),put=",
+  "why": ""
+ },
+ {
+  "old": "I.g*(.35+.65*v)*1.15,env=",
+  "new": "I.g*(.35+.65*v)*1.15,song_=!o.live&&dur<1e3,env=",
+  "why": ""
+ },
+ {
+  "old": "tch=g(1),\n",
+  "new": "tch=song_?null:g(1),\n",
+  "why": ""
+ },
+ {
+  "old": "for(const n of[env,lp,tch,ga,gb,bend,lift_])n.disconnect();",
+  "new": "for(const n of[env,lp,tch,ga,gb,bend,lift_])n?.disconnect();",
+  "why": ""
+ },
+ {
+  "old": "try{B.lf[0].disconnect(bend);B.lf[1].disconnect(lift_)}catch{}}",
+  "new": "try{B.lf[0].disconnect(bend);if(lift_)B.lf[1].disconnect(lift_)}catch{}}",
+  "why": ""
+ },
+ {
+  "old": "s.start(at,z.loop?from??r()*z.b.duration:0);all.push(s);",
+  "new": "s.start(at,z.loop?from??r()*z.b.duration:0);s.z=z;all.push(s);",
+  "why": ""
+ },
+ {
+  "old": "lp.frequency.setValueAtTime(cut(d.open),t+.5);if(open_)env.connect(tch);else env.connect(lp).connect(tch);tch.connect(spot(B,r));",
+  "new": "lp.frequency.setValueAtTime(cut(d.open),t+.5);const out_=tch||spot(B,r);if(open_)env.connect(out_);else env.connect(lp).connect(out_);tch?.connect(spot(B,r));",
+  "why": ""
+ },
+ {
+  "old": "const dr=d.drift,bend=g(dr*7*(r()-.5)*2),lift_=g(dr*.3*(r()-.5)*2);if(dr>.01){B.lf[0].connect(bend);B.lf[1].connect(lift_);lift_.connect(ga.gain);lift_.connect(gb.gain)}",
+  "new": "const dr=d.drift,bend=g(dr*7*(r()-.5)*2),lv=dr*.3*(r()-.5)*2,rise=song_&&dr>.01&&riseOf(G,B,t,Math.min(t+(I.shot?Math.max(dur,.12):dur)+I.rel*2,t+Math.max(...[A,Z].map(c=>!c?0:c.loop?1e9:c.b.duration/2**((m-c.m)/12)))),lv),lift_=rise?null:g(lv);if(dr>.01){B.lf[0].connect(bend);if(lift_){B.lf[1].connect(lift_);lift_.connect(ga.gain);lift_.connect(gb.gain)}}",
+  "why": "how the slow tide lifts a note of the song is written down beforehand"
+ },
+ {
+  "old": "if(I.shot){ga.gain.value=wa;gb.gain.value=wb}else{",
+  "new": "if(rise){rise(ga.gain,I.shot?wa:Math.max(wa,.75),wa,at);rise(gb.gain,I.shot?wb:wb*.35,wb,at)}else if(I.shot){ga.gain.value=wa;gb.gain.value=wb}else{",
+  "why": ""
+ },
+ {
+  "old": "x.connect(open_?tch:lp);",
+  "new": "x.connect(open_?out_:lp);",
+  "why": ""
+ },
+ {
+  "old": "snap(src(h,t,x,q),q)}}",
+  "new": "const s=src(h,t,x,q);/* a strike rings past the note, nothing lets go of it */s.free=1;snap(s,q)}}",
+  "why": ""
+ },
+ {
+  "old": "for(const s of all)try{s.stop(a+I.rel*2)}catch{}",
+  "new": "for(const s of all)try{s.stop(song_&&!s.loop?Math.min(a+I.rel*2,quietAt(s,t,a,s.free?1e9:I.rel/3.2)):a+I.rel*2)}catch{}",
+  "why": "a struck sound stops when nothing of it is left to hear"
+ },
+ {
+  "old": "x.frequency.value=f;x.start();B.lf.push(x)}",
+  "new": "x.frequency.value=f;x.start();B.lf.push(x)}B.of??={t0:ctx.currentTime,own:1};",
+  "why": ""
+ },
+ {
+  "old": "const o=B.of||B;return B.spots",
+  "new": "const o=B.of&&!B.of.own?B.of:B;return B.spots",
+  "why": ""
+ },
+ {
+  "old": "R.tides[k]??={sp:0,lf:",
+  "new": "R.tides[k]??={sp:0,t0:R.ctx.currentTime,lf:",
+  "why": ""
+ },
+ {
+  "old": "const b=finer([ch[0],ch[1]||ch[0]],n);CASTS",
+  "new": "const b=finer(j.k==='yard'&&(!ch[1]||ch[0].every((v,i)=>v===ch[1][i]))?[ch[0]]:[ch[0],ch[1]||ch[0]],n);CASTS",
+  "why": ""
+ },
+ {
+  "old": "/* ---- boot ---- */",
+  "new": "/* ---- the rooms, worked out more cheaply ---- */\n// The echo of a room is long: two seconds of it have to be laid under every sample. The browser does each stretch of it with transforms of its own, and three rooms at 96 kHz took a quarter of a processor.\n// Here all stretches of a room share one transform, and nothing is worked out above the highest tone the room was recorded with. It comes out 85 ms late, so the first 85 ms of each room stay with the browser.\n// Only for exports and other sums away from the speakers, which have a thread of their own. To build a room takes the audio engine a few milliseconds, and live, with an input connected, that was seen to put everything recorded after it one buffer late.\n// So what is heard live, and everything while recording, has the browser's own rooms, as before. They sound the same. So does a page that may not do this\n// a fast transform of n points, four at a time and straight through memory. Used here and in the audio engine\nfunction airFFT(n){const C=new Float64Array(n),S=new Float64Array(n),c0=new Float64Array(n),d0=new Float64Array(n),W=new Float64Array(n+1),V=new Float64Array(n+1);for(let i=0;i<n;i++){C[i]=Math.cos(2*Math.PI*i/n);S[i]=-Math.sin(2*Math.PI*i/n)}for(let k=0;k<=n;k++){W[k]=Math.cos(Math.PI*k/n);V[k]=-Math.sin(Math.PI*k/n)}\n const run=(re,im)=>{let a=re,b=im,c=c0,d=d0,m=n,s=1;for(;m>=4;m>>=2,s<<=2){const h=m>>2,A=s*h,B=2*A,D=3*A;for(let p=0;p<h;p++){const k=p*s,c1=C[k],s1=S[k],c2=C[2*k],s2=S[2*k],c3=C[3*k],s3=S[3*k],y=4*k;for(let q=0;q<s;q++){const i=q+k,ar=a[i],ai=b[i],br=a[i+A],bi=b[i+A],cr=a[i+B],ci=b[i+B],dr=a[i+D],di=b[i+D],pr=ar+cr,pi=ai+ci,mr=ar-cr,mi=ai-ci,qr=br+dr,qi=bi+di,jr=di-bi,ji=br-dr,o=y+q;\n   c[o]=pr+qr;d[o]=pi+qi;let x=mr-jr,z=mi-ji;c[o+s]=x*c1-z*s1;d[o+s]=x*s1+z*c1;x=pr-qr;z=pi-qi;c[o+2*s]=x*c2-z*s2;d[o+2*s]=x*s2+z*c2;x=mr+jr;z=mi+ji;c[o+3*s]=x*c3-z*s3;d[o+3*s]=x*s3+z*c3}}let t=a;a=c;c=t;t=b;b=d;d=t}\n  if(m===2){for(let q=0;q<s;q++){const x=a[q],y=b[q],u=a[q+s],v=b[q+s];c[q]=x+u;d[q]=y+v;c[q+s]=x-u;d[q+s]=y-v}a=c;b=d}if(a!==re){re.set(a);im.set(b)}},r=new Float64Array(n),i=new Float64Array(n);\n // 2n real samples in, the lowest m tones out, and back. Only the second half of what comes back is wanted\n return{r,i,there(R,I,at,m){run(r,i);for(let k=0;k<m;k++){const p=k===n?0:k,q=k?n-k:0,er=(r[p]+r[q])/2,ei=(i[p]-i[q])/2,or=(i[p]+i[q])/2,oi=(r[q]-r[p])/2;R[at+k]=er+or*W[k]-oi*V[k];I[at+k]=ei+or*V[k]+oi*W[k]}},\n  back(R,I,m,o){for(let k=0;k<n;k++){const j=n-k,a=k<m?R[k]:0,b=k<m?I[k]:0,c=j<m?R[j]:0,d=j<m?I[j]:0,er=(a+c)/2,ei=(b-d)/2,x=(a-c)/2,y=(b+d)/2,or=x*W[k]+y*V[k],oi=y*W[k]-x*V[k];i[k]=er-oi;r[k]=ei+or}run(r,i);for(let j=0,k=n>>1;k<n;k++){o[j++]=i[k]/n;o[j++]=r[k]/n}}}}\n// In the audio engine. A block comes in while the one before it is worked on, a little in every step, and the one before that is heard\nconst AIR=()=>`const airFFT=${airFFT},K={};registerProcessor('air',class extends AudioWorkletProcessor{constructor({processorOptions:o}){super();if(o.k)K[o.name]=o.k;const k=this.k=K[o.name],{B,P,n}=k,two=f=>[f(),f()];this.F=airFFT(B);this.in=two(()=>new Float32Array(3*B));this.out=two(()=>new Float32Array(B));this.nxt=two(()=>new Float32Array(B));this.xr=two(()=>new Float32Array(P*n));this.xi=two(()=>new Float32Array(P*n));this.ar=two(()=>new Float64Array(n));this.ai=two(()=>new Float64Array(n));this.at=this.b=this.left=this.full=0;this.heard=[0,0,0];this.done=0;this.on=true;this.port.onmessage=()=>{this.on=false}}\nprocess([I],[O]){const{k,at}=this,{B,P,n}=k,m=O[0].length,Q=B/m,s=at/m,w=this.b%3*B+at;\nfor(let c=0;c<2;c++){const x=I[c]||I[0],d=this.in[c];if(x){for(let i=0;i<m;i++){const v=x[i];d[w+i]=v;if(v!==0)this.full=1}}else d.fill(0,w,w+m)}\nif(this.sound){for(let c=0;c<2;c++){const o=O[c],d=this.out[c];if(o)for(let i=0;i<m;i++)o[i]=d[at+i]}}\nif(this.left>0){const h=this.b%P;if(s<2){const{r,i}=this.F,d=this.in[s],a=(this.b+1)%3*B,b=(this.b+2)%3*B,H=B>>1;if(this.fresh){for(let j=0;j<H;j++){r[j]=d[a+2*j];i[j]=d[a+2*j+1];r[j+H]=d[b+2*j];i[j+H]=d[b+2*j+1]}this.F.there(this.xr[s],this.xi[s],h*n,n)}else{this.xr[s].fill(0,h*n,h*n+n);this.xi[s].fill(0,h*n,h*n+n)}this.ar[s].fill(0);this.ai[s].fill(0);this.done=0}\nelse if(s>=Q-2){const c=s-Q+2;this.F.back(this.ar[c],this.ai[c],n,this.nxt[c])}\nelse{const to=Math.min(2*P,4*Math.ceil(P*(s-1)/(Q-4)/2));while(this.done<to){const c=this.done<P?0:1,p=this.done-c*P,g=Math.min(4,P-p);this.sum(c,p,g,h);this.done+=g}}}\nthis.at+=m;if(this.at>=B){this.at=0;const t=this.out;this.out=this.nxt;this.nxt=t;this.sound=this.left>0;const was=this.heard[(this.b+2)%3];this.heard[this.b%3]=this.full;this.fresh=this.full||was;this.left=this.fresh?P+1:this.left-1;this.full=0;this.b++}return this.on}\nsum(c,p,g,h){const{P,n,re,im}=this.k,R=this.ar[c],J=this.ai[c],X=this.xr[c],Y=this.xi[c],U=re[c],V=im[c];if(g===4){const x0=(h-p+2*P)%P*n,x1=(h-p-1+2*P)%P*n,x2=(h-p-2+2*P)%P*n,x3=(h-p-3+2*P)%P*n,k0=p*n,k1=k0+n,k2=k1+n,k3=k2+n;for(let k=0;k<n;k++){const a=X[x0+k],b=Y[x0+k],u=U[k0+k],v=V[k0+k],a1=X[x1+k],b1=Y[x1+k],u1=U[k1+k],v1=V[k1+k],a2=X[x2+k],b2=Y[x2+k],u2=U[k2+k],v2=V[k2+k],a3=X[x3+k],b3=Y[x3+k],u3=U[k3+k],v3=V[k3+k];R[k]+=a*u-b*v+a1*u1-b1*v1+a2*u2-b2*v2+a3*u3-b3*v3;J[k]+=a*v+b*u+a1*v1+b1*u1+a2*v2+b2*u2+a3*v3+b3*u3}return}\nfor(let q=0;q<g;q++){const x=(h-p-q+2*P)%P*n,z=(p+q)*n;for(let k=0;k<n;k++){const a=X[x+k],b=Y[x+k],u=U[z+k],v=V[z+k];R[k]+=a*u-b*v;J[k]+=a*v+b*u}}}})`;\n// At 48 kHz and below the browser's own way costs as little, so it is left alone. airCal: how loud this browser makes a room, which is asked, not assumed\nlet airCal=0;async function airIn(c){if(c.air||!c.startRendering||c.sampleRate<64e3||!c.audioWorklet||typeof AudioWorkletNode!=='function')return;if(!airCal)try{const o=new OfflineAudioContext(1,256,48000),v=o.createConvolver(),s=o.createBufferSource(),one=new AudioBuffer({length:128,sampleRate:48000});one.getChannelData(0)[0]=1;s.buffer=v.buffer=one;s.connect(v).connect(o.destination);s.start();const x=(await o.startRendering()).getChannelData(0);airCal=Math.max(...x)*48000/44100/Math.sqrt(128);if(!(airCal>0))return}catch{return}const L=airIn.L??=['data:text/javascript,'+encodeURIComponent(AIR()),URL.createObjectURL(new Blob([AIR()],{type:'text/javascript'}))];for(const u of[...L])try{await c.audioWorklet.addModule(u);airIn.L=[u];c.air=new Set();return}catch{}}\n// a room cut in two: the first 85 ms, and the transforms of the rest. top: the highest tone it holds, if that is below what the engine can play\nconst airCuts=new Map();function airCut(key,b,top){let k=airCuts.get(key);if(k)return k;const sr=b.sampleRate,B=2**Math.round(Math.log2(sr*.0427)),H=2*B,L=b.length,P=Math.max(0,Math.ceil((L-H)/B)),n=Math.min(B+1,Math.ceil((top||sr)/sr*2*B)+1),C=[0,1].map(c=>b.getChannelData(Math.min(c,b.numberOfChannels-1)));\n // the browser sets the level of a room by its whole length, so that has to be done here for both halves\n let e=0;for(let c=0;c<b.numberOfChannels;c++)for(const v of b.getChannelData(c))e+=v*v;const g=airCal*44100/sr/Math.max(.000125,Math.sqrt(e/(b.numberOfChannels*L))),head=new AudioBuffer({numberOfChannels:2,length:Math.min(L,H),sampleRate:sr}),re=[],im=[];\n const F=P&&airFFT(B);C.forEach((x,c)=>{const h=head.getChannelData(c);for(let i=0;i<h.length;i++)h[i]=x[i]*g;if(!P)return;const R=re[c]=new Float32Array(P*n),I=im[c]=new Float32Array(P*n);for(let p=0;p<P;p++){F.r.fill(0);F.i.fill(0);for(let j=0;j<B&&H+p*B+j<L;j++)(j&1?F.i:F.r)[j>>1]=x[H+p*B+j]*g;F.there(R,I,p*n,n)}});airCuts.set(key,k={head,P,k:{B,P,n,re,im}});return k}\n// a room to send sound into. off: what to call when nobody needs it any more\nfunction airRoom(ctx,name,b,top,off){const plain=()=>{const c=ctx.createConvolver();c.buffer=b;return{in:c,out:c}};if(!ctx.air)return plain();try{const key=name+b.sampleRate,z=airCut(key,b,top),h=ctx.createConvolver(),i=ctx.createGain(),o=ctx.createGain();h.normalize=false;h.buffer=z.head;i.connect(h).connect(o);\n if(z.P){const n=new AudioWorkletNode(ctx,'air',{channelCount:2,channelCountMode:'explicit',outputChannelCount:[2],processorOptions:{name:key,k:ctx.air.has(key)?null:z.k}});ctx.air.add(key);n.onprocessorerror=()=>{ctx.air=null};i.connect(n).connect(o);off?.push(()=>n.port.postMessage(0))}return{in:i,out:o}}catch{return plain()}}\n\n/* ---- boot ---- */",
+  "why": "js"
+ },
+ {
+  "old": "/* ---- boot ---- */",
+  "new": "/* ---- notes of the song, with fewer hands on them ---- */\n// Every note is lifted a little by a slow tide. A note you hold needs the tide itself, since nobody knows how long it will last. A note of the song has an end, so where the tide will take it is written down\n// as a line beforehand, which costs less than listening to the tide for every sample.\n// A tide only runs while somebody listens to it, in whole steps of the engine, and the line has to start where the tide would have been. riseOf counts that. z: when the last of the note's two endless recordings falls silent\nfunction riseOf(G,B,t,z,c){const o=B.of,q=128/G.ctx.sampleRate,a=Math.floor(G.ctx.currentTime/q+1e-6)*q,e=Math.ceil(z/q-1e-6)*q,far=o.far??0,run=o.run??0,at=(G.root||G).rnd?-o.t0:(a>=far?run:run-far+a)-a,H=.04,n=Math.ceil((z-t+.05)/H)+2;if(e>far){o.run=run+e-Math.max(far,a);o.far=e}\n // from where the note opens to where it settles, and the tide on top\n return(p,from,to,late)=>{const L=new Float32Array(n);for(let i=0;i<n;i++){const s=i*H;L[i]=to+(from-to)*(s>late?Math.exp((late-s)/.9):1)+c*Math.sin(2*Math.PI*.113*(at+t+s))}p.setValueCurveAtTime(L,t,(n-1)*H)}}\n// when a sound that is not held has less than a ten millionth of itself left to give, counting how the note lets go from a on\nfunction quietAt(s,t,a,tau){const z=s.z,b=z.b,h=.02;if(!z.e){const n=Math.ceil(b.duration/h),e=z.e=new Float32Array(n),q=b.sampleRate*h;for(let c=0;c<b.numberOfChannels;c++){const x=b.getChannelData(c);for(let i=0;i<x.length;i+=4)e[Math.min(n-1,i/q|0)]+=x[i]*x[i]}}const e=z.e,r=s.playbackRate.value||1,g=Math.exp(-2*h/r/tau);let k=1,sum=0;const L=[];for(let i=0;i<e.length;i++){if(t+i*h/r>a)k*=g;sum+=L[i]=e[i]*k}let left=0,i=e.length;while(i>0&&left+L[i-1]<sum*1e-7)left+=L[--i];return t+(i+1)*h/r}\n\n/* ---- boot ---- */",
+  "why": "js"
+ },
+ {
+  "old": "get casting(){",
+  "new": "airIn,airRoom,airCut,airFFT,get casting(){",
+  "why": "for tests"
+ }
+]
