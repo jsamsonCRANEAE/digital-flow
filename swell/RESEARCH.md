@@ -249,7 +249,9 @@ A feature that promises safety has to be attacked, not only tested. Its own test
 
 Every song that any test makes is now also checked for whether it would open again.
 
-One older fault in the sound came to light through a test that failed only now and then. A struck note is made of two recordings, and it was taken apart when the shorter one ended, which cut the longer one off while it still rang. It also made two exports of one song differ, by up to 0.5% of full scale. A note is now taken apart when all of it has ended. Two exports of a struck note are identical, and of a held one within about -80 dB.
+One older fault in the sound came to light through a test that failed only now and then. A struck note is made of two recordings, and it was taken apart when the shorter one ended, which cut the longer one off while it still rang. It also made two exports of one song differ, by up to 0.5% of full scale. A note is now taken apart when all of it has ended. Two exports of a struck note are identical, and of a held one normally within about -80 dB.
+
+**Still open:** once in some 20 to 30 runs, on a busy computer, one held note (Rim) comes out clearly different the second time, by up to 9% of full scale. It was there before any of this. It is not that a sound was missing, or replaced by a better one: a watch on both found neither, though in runs where the fault did not show.
 
 ## What the prototype does not do yet
 
