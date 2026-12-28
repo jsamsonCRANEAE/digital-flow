@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 export const CHANGES = [
   { id: 'radio',   name: 'Drop Bluetooth',                                set: { link: 'none' }, catch: 'No phone alerts. Set the time with the knob, or by light from a phone screen' },
   { id: 'coin',    name: 'Run on a coin cell, no charger',                set: { power: 'coin' }, catch: 'Brings in the button-battery rule: a back that needs a tool, warnings and a certificate' },
-  { id: 'tick',    name: 'Redraw on a wrist lift, not every minute',      set: { tick: 'glance' }, catch: 'Can read up to five minutes old if the motion sensor misses a lift' },
+  { id: 'tick',    name: 'Redraw on a wrist lift, not every minute',      set: { tick: 'glance' }, catch: 'Can read a few minutes old, 15 at most, if the motion sensor misses a lift. Press the knob to refresh it' },
   { id: 'plates',  name: 'Stack the case from laser-cut plate',           set: { make: 'plates' }, catch: 'More joints to seal, so bond the front four for good' },
   { id: 'reserve', name: 'Prove one sealed test piece, then take reservations', set: { lead: 'reserve' }, needs: s => s.make === 'plates', catch: 'Nobody has a watch until your own board works' },
   { id: 'order',   name: 'Build to order, no stock of ten',               set: { stock: 0 }, catch: 'Buyers wait, so the ship date must be honest' },

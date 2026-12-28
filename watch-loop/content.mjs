@@ -1,7 +1,7 @@
 // Words and judgement calls for the page. Scores follow the venture engine's order:
 // speed, cash, your edge, need, reach, 12-month pull, no conflict with work, repeatable, physical, hard to copy, margin
 export const IDEAS = [
-  ['Rugged e-ink watch: no phone, no charger, sold with its test results', [3, 4, 5, 3, 4, 4, 3, 5, 4, 5, 3], 'Go, by reservation', 'Hardware, firmware and test data together. The hardest one here to copy'],
+  ['Rugged e-ink watch: no radio, no charger, sold with its test results', [3, 4, 5, 3, 4, 4, 3, 5, 4, 5, 3], 'Go, by reservation', 'Hardware, firmware and test data together. The hardest one here to copy'],
   ['Same case and window as a kit, for people who build e-ink gadgets', [4, 4, 4, 3, 4, 3, 4, 4, 5, 3, 3], 'Second product', 'Reuses the plates and the seal you will already have proved'],
   ['One-piece milled case', [1, 1, 4, 3, 3, 3, 5, 3, 3, 4, 3], 'Once the mill runs', 'Fewer joints to leak than stacked plate'],
   ['Weathered mechanical watch', [3, 3, 3, 3, 4, 3, 5, 4, 4, 3, 4], 'Fallback', 'Clears about $161 at $395 on paper, but anyone can buy the same movement'],
