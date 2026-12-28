@@ -32,7 +32,7 @@ export const NEEDS = [
   ['Knob works through solid steel and glass', 'Turn, press, then hold a phone magnet near', 'sum', 'About 4 millitesla at the sensor, 80 times the Earth\u2019s field'],
   ['Stays dry', 'A night under water, then 3 bar in the tester', 'open', 'The seal has 1 mm of flat steel beside each screw, on paper'],
   ['Survives a drop', 'Three 1 m drops onto wood, filmed', 'open', 'No maker gives a figure for this display'],
-  ['Never shows a wrong time when cold or flat', 'Freezer, and a drained cell', 'sim', 'Stops drawing below 1.5 \u00b0C and says so. Alarms still ring'],
+  ['Never shows a wrong time when cold or flat', 'Freezer, and a drained cell', 'sim', 'Stops drawing below 5 \u00b0C and says so. Alarms still ring'],
   ['Children cannot reach the battery', 'UL 4200A at a lab', 'open', 'Screws must stay with the back. That is designed, not tested'],
   ['Legal to sell', 'Emissions test at a lab', 'open', 'The slow-clock exemption does not fit this chip, which starts at 4 MHz'],
 ];

@@ -7,11 +7,11 @@ typedef struct {
   // display
   struct { bool power, rst, cs, dc, sleep, stuck, absent; double on_at, rst_at, busy_to; uint8_t ram[2][5000], glass[5000], reg[256][8]; int cmd, n, x, y; int fulls, quicks; double active; } p;
   // knob sensor and the magnet
-  struct { uint8_t reg[32], ptr; bool asleep; double awake_at, done_at; double turn, push, dx, dy, tilt, phone[3], noise; double charge; int looks; } k;     // turn in degrees, push and offset in mm, fields in mT, charge in uC
+  struct { uint8_t reg[32], ptr; bool asleep, dead; double awake_at, done_at; double turn, push, dx, dy, tilt, phone[3], hall[3], gain, noise; double charge; int looks; } k;     // turn in degrees, push and offset in mm, fields in mT, charge in uC. hall: the sensor's own error
   // motion sensor
-  struct { uint8_t reg[128], ptr, stat[3]; double g[3], ref[3], slow[3], off_since, still_since, at; bool dead; } w;     // g: along the part's own axes
+  struct { uint8_t reg[128], ptr, stat[3]; double g[3], ref[3], slow[3], off_since, still_since, at; bool dead, broken; } w;     // g: along the part's own axes. broken: answers, but its mass does not move
   // motor driver
-  struct { uint8_t reg[64], ptr; bool power, stuck; double on_at, last_on, run; int pulses; bool on; } m;
+  struct { uint8_t reg[64], ptr; bool power, stuck, loose; double on_at, last_on, run; int pulses; bool on; } m;                                                         // loose: the driver is there but no motor
 } sim_t;
 extern sim_t S;
 void sim_reset(void);

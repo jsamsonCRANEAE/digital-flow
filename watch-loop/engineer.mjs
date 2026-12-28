@@ -6,8 +6,8 @@ const USE = readFileSync(new URL('./data/use.jsonl', import.meta.url), 'utf8').t
 export const use = n => USE.find(u => u.name === n);
 
 export const IN = {
-  quick:   { lo: 3.1, mid: 4,    hi: 9,    tag: 'S', name: 'Energy per quick redraw, mJ', src: 'the maker rates this display at 4.5 mW, for 0.7 s. High end is three times that, until measured' },
-  full:    { lo: 9.6, mid: 12,   hi: 28,   tag: 'S', name: 'Energy per full redraw, mJ', src: 'the same, for 2.1 s' },
+  quick:   { lo: 1.2, mid: 3.1,  hi: 9,    tag: 'S', name: 'Energy per quick redraw, mJ', src: 'the maker rates this display at 4.5 mW. Low: 0.26 s. Likely: 0.7 s with start-up. High: three times that, until measured' },
+  full:    { lo: 9,   mid: 9.6,  hi: 28,   tag: 'S', name: 'Energy per full redraw, mJ', src: 'the same, for 2.1 s' },
   usable:  { lo: 434, mid: 465,  hi: 496,  tag: 'S', name: 'Usable cell capacity, mAh', src: '70 to 80% of a 620 mAh CR2450, from pulse tests' },
   leak:    { lo: 1,   mid: 3,    hi: 6,    tag: 'A', name: 'Leakage of a 100 uF capacitor left on, uA' },
   refill:  { lo: 0.8, mid: 1.5,  hi: 2.3,  tag: 'S', name: 'Refilling that capacitor each redraw, uA', src: 'calculated from 200 uF on the drawing' },
@@ -23,8 +23,8 @@ const SIG = 12000, APPLE = 99, GOOGLE = 25;
 export const CHIP = {
   wba23: { name: 'STM32WBA23, Bluetooth built in', ua: 0.98, io: 20, flash: 512, ram: 96, cost: 2.12 + 1.5, wait: 15, radio: 1 },
   u031:  { name: 'STM32U031', ua: 0.63, io: 27, flash: 64, ram: 12, cost: 1.3, wait: 1 },
-  u073:  { name: 'STM32U073', ua: 0.825, io: 27, flash: 256, ram: 40, cost: 1.88, wait: 1 },
-  u073m: { name: 'STM32U073 with a Bluetooth module', ua: 0.825 + 0.6, io: 27, flash: 256, ram: 40, cost: 1.88 + 9, wait: 4, radio: 2 },
+  u073:  { name: 'STM32U073', ua: 1.35, io: 27, flash: 256, ram: 40, cost: 1.88, wait: 1 },
+  u073m: { name: 'STM32U073 with a Bluetooth module', ua: 1.35 + 0.6, io: 27, flash: 256, ram: 40, cost: 1.88 + 9, wait: 4, radio: 2 },
 };
 // jobs = things the phone can do on BOTH iPhone and Android with nothing to install: time and zone, alarms, a message to yourself
 export const LINK = {
@@ -69,7 +69,7 @@ export const GOALS = [
   { k: 'pull',    name: 'Hardest pull on the coin cell', unit: 'mA', max: 15, why: 'A cold or old cell sags under more' },
   { k: 'wait',    name: 'Longest wait for a part', unit: 'weeks', max: 4, why: 'Your first own board should not wait on one chip' },
 ];
-export const FW = { flash: 24.2, ram: 15.7 };                        // KB, from the real build: make fw
+export const FW = { flash: 38.0, ram: 16.0 };                        // KB, from the real build: make fw
 const tri = (i, u) => { const w = i.hi - i.lo, c = (i.mid - i.lo) / w; return u < c ? i.lo + Math.sqrt(u * w * (i.mid - i.lo)) : i.hi - Math.sqrt((1 - u) * w * (i.hi - i.mid)); };
 const T3 = ([lo, mid, hi], u) => hi > lo ? tri({ lo, mid, hi }, u) : lo;
 export function draws(s, wearer) {                                    // redraws a day, from years of simulated wear
@@ -77,7 +77,7 @@ export function draws(s, wearer) {                                    // redraws
 }
 export function power(s, v, wearer = 'typical') {
   const c = CHIP[s.chip], d = draws(s, wearer), avg = mj => mj / 1000 / 3 / 86400 * 1e6;
-  const lines = { 'Drawing the display': avg(d.quick * v.quick + d.full * v.full), 'Display supply': s.supply === 'on' ? v.leak + 1 : v.refill, 'Motion sensor': v.motion * 17 / 24 + .8 * 7 / 24, 'Chip asleep': c.ua, 'Chip awake': v.awake, 'Alarm motor': BUZZ[s.buzz].ma * 1000 * 18 / 86400, 'Knob sensor': s.knob === 'always' ? 9 : 1, 'Phone link': v.link, 'Cell and switches': v.other };
+  const lines = { 'Drawing the display': avg(d.quick * v.quick + d.full * v.full), 'Display supply': s.supply === 'on' ? v.leak + 1 : v.refill, 'Motion sensor': v.motion * 17 / 24 + .8 * 7 / 24, 'Chip asleep': c.ua, 'Chip awake': v.awake, 'Alarm motor': BUZZ[s.buzz].ma * 1000 * 18 / 86400, 'Knob sensor': s.knob === 'always' ? 9 : 1.9, 'Phone link': v.link, 'Cell and switches': v.other };
   const ua = Object.values(lines).reduce((a, b) => a + b, 0); return { ua, lines, months: v.usable * 1000 / ua / 24 / 30.4 };
 }
 export function score(s, { runs = 3000, wearer = 'typical', seed = 11 } = {}) {

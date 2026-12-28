@@ -12,6 +12,6 @@ def deep(n, seen=()):
     best = max((deep(c, seen + (n,)) for c in calls.get(n, ())), default=(0, []), key=lambda r: r[0])
     return best[0] + own.get(n, 16), [n] + best[1]                       # 16: a guess for library code, which reports nothing
 m, path = deep('main'); irq = max(deep(n)[0] for n in own if n.endswith('_IRQHandler') or n == 'NMI_Handler') + 32
-print(f'flash {text + data} of {252 * 1024} bytes, RAM {data + bss} of {32 * 1024}')
+print(f'flash {text + data} of {250 * 1024} bytes, RAM {data + bss} of {32 * 1024}')
 print(f'stack at most {m + irq} of {32 * 1024 - data - bss} free: {m} in ' + ' > '.join(path) + f', {irq} in an interrupt')
 if loops: print('goes round, counted once:', ', '.join(sorted(loops)))

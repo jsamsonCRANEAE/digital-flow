@@ -5,7 +5,7 @@ app_t app;
 
 // ---- limits that a bench test should confirm ----
 enum { DAY = 86400, UI_S = 20, PHONE_S = 90, RING_S = 60, SNOOZE_S = 9 * 60, MAX_SNOOZE = 3, LATE_S = 3601, NOTE_S = 3600, QUICK_PER_FULL = 5, FULL_ON_TICK = 3 };
-enum { COLD_ON = 15, COLD_OFF = 40, HOT_ON = 490, HOT_OFF = 450 };                   // tenths of a degree. The panel is rated 0 to 50 C
+enum { COLD_ON = 50, COLD_OFF = 75, HOT_ON = 450, HOT_OFF = 420 };                   // tenths of a degree. The panel is rated 0 to 50 C, and the chip's own thermometer is only good to 5 C
 enum { CELL_LOW = 2650, CELL_LAST = 2500, CELL_DEAD = 2350 };                         // mV under load
 enum { PER_DAY = 547, TOKEN_DAY = PER_DAY * 1000 };                                   // redraws a day that spend 1,000,000 in 5 years
 

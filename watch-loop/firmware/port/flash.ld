@@ -1,6 +1,6 @@
-/* STM32U073KC: 256 KB flash, less the last two pages for settings; 32 KB of the 40 KB RAM (the rest is the backup block, not needed). */
+/* STM32U073KC: 256 KB flash, less two pages for settings and one for the self-test; 32 KB of the 40 KB RAM (the rest is the backup block, not needed). */
 ENTRY(Reset_Handler)
-MEMORY { FLASH (rx) : ORIGIN = 0x08000000, LENGTH = 252K   RAM (rwx) : ORIGIN = 0x20000000, LENGTH = 32K }
+MEMORY { FLASH (rx) : ORIGIN = 0x08000000, LENGTH = 250K   RAM (rwx) : ORIGIN = 0x20000000, LENGTH = 32K }
 _estack = ORIGIN(RAM) + LENGTH(RAM);
 SECTIONS {
   .text : { KEEP(*(.isr_vector)) *(.text*) *(.rodata*) . = ALIGN(4);

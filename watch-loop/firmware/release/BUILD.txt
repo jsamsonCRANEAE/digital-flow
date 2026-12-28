@@ -1,0 +1,7 @@
+Source hash  4ba8c99a3718
+             The first 12 digits of the sha256 of core/*.c, core/*.h, port/*.c, port/*.h and port/flash.ld, in that order.
+             The watch prints it on the serial line when it starts. `make release-check` builds again and compares.
+Commit       69fd2a5ec0b5c4897d8cd48ad9bdeaa40bc08aa5, plus changes that were not committed yet. Trust the source hash
+Compiler     arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009
+ST headers   cmsis-device-u0 5fca202
+Arm headers  CMSIS_6 840f74e

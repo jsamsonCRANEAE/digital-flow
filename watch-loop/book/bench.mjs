@@ -21,7 +21,7 @@ export const CARTS = [
   ]],
 ];
 export const HAVE = ['Soldering iron, thin solder', 'About 15 jumper wires with a socket at each end. No breadboard needed', 'A row of pin header to solder onto the display adapter and light sensor, if they come without pins', 'USB-C cable that carries data', 'A computer and a phone', 'Tape and a wooden stick or pencil, to hold the magnet'];
-export const METER = 'A meter that reads from a millionth of an amp to 50 milliamps. Nordic’s Power Profiler Kit II is about $100. You can finish every other step without it.';
+export const METER = 'For one reading you also need a multimeter that shows hundredths of a milliamp and can average, often a button marked MIN MAX AVG. The $100 meter I mentioned earlier can wait for the real circuit board.';
 // Every pin below was checked against ST's manual for this board, UM3256 rev 2, table 11.
 // what plugs into what. [module, note, [[pad on the module, Arduino name on the test board, connector-pin, colour, why]]]
 export const WIRES = [

@@ -1,13 +1,16 @@
 # Hardware layer for the STM32U073KC
 
-**None of this has ever run on hardware.** It has run on a PC against pretend parts, and the finished image has run on a pretend chip. Both were written from the same documents as the code, so a wrong document or a misreading would not show.
+**None of this has ever run on hardware.** It has run on a PC against pretend parts, and the finished images have run on a pretend chip. Both follow the makers' data sheets, like the code itself, so a misreading would not show.
+
+To load it on a desk and test the wiring, see `../release/README.md`. This page is for whoever changes the code.
 
 | File | What it does |
 |---|---|
 | `chip.c` | The only file that touches chip registers: clock, sleep, SPI, I2C, ADC, flash, watchdog |
 | `main.c` | The loop: sleeps, wakes, tells the core one event at a time |
 | `epd.c` `knob.c` `motion.c` `motor.c` | Display, knob sensor, motion sensor, vibration motor |
-| `nv.c` | Settings in the last two flash pages |
+| `nv.c` | Settings in the last two flash pages. The page before them is for the self-test |
+| `selftest.c` | The test menu on the serial line |
 | `bus.h` | What the drivers may ask of the chip. The tests answer the same calls |
 
 ## Build
@@ -15,57 +18,43 @@
 You need `arm-none-eabi-gcc`, Python 3 and two public repositories, outside this one. They are not copied here.
 
     git clone https://github.com/STMicroelectronics/cmsis-device-u0      (used: 5fca202)
-    git clone https://github.com/ARM-software/CMSIS_6
+    git clone https://github.com/ARM-software/CMSIS_6                    (used: 840f74e)
     make fw ST=<path>/cmsis-device-u0 CMSIS=<path>/CMSIS_6/CMSIS/Core/Include
 
-This writes `build/fw/watch.elf` and `watch.bin`, and prints flash, RAM and the deepest stack.
+- `make fw` builds the image for the watch's board. `make fw BENCH=1` builds the one for the Nucleo. Both print flash, RAM and the deepest stack.
+- `make port-test` runs the drivers, the loop and the self-test on the PC, about 10 seconds. `ONLY=phone` runs one test. `SHOW=1 make port-test ONLY=selftest` prints what a user would see.
+- `make fw-test` runs both real images on the pretend chip and prints how long they are awake.
+- `make release` fills `../release/`. `make release-check` says whether those files still match the sources.
 
-- `make port-test` runs the drivers and the loop on the PC, about 10 seconds. `ONLY=phone` runs one test.
-- `make fw-test` runs the real image on the pretend chip and prints how long it is awake.
-- `make fw DEBUG=1` keeps the debugger connected during sleep. It uses far more current.
+The bench image differs in three ways. The display is left asleep instead of held in reset, because its adapter always has power. The chip dozes instead of stopping, so that USB can load the next file. It waits 5 seconds for a key instead of 1.
 
-## Flash
+## Bring-up of the watch's own board
 
-The watch is almost always in Stop 2, where a debugger cannot connect. Connect under reset, with the NRST pad wired:
-
-    STM32_Programmer_CLI -c port=SWD mode=UR -w build/fw/watch.bin 0x08000000 -v -rst
-
-The first start sets the brown-out level to about 2.0 V in the option bytes and resets once. That is normal. It needs at least 2.7 V.
-
-## Bring-up, in this order
-
-Use a bench supply at 3.0 V limited to 30 mA, not the cell. The Nucleo wiring in `electronics/bench.md` works for steps 2 and 4 to 9. It cannot show sleep current or supply switching.
+Use a bench supply at 3.0 V limited to 30 mA, not the cell. Run the self-test first. It covers most of this.
 
 | # | Step | What you should see |
 |---|---|---|
-| 1 | Power on, no display | No short. Under 7 uA two minutes later, with one short blip a minute. More than 10 uA: suspect a floating pin or a part left on |
-| 2 | Crystal | The blips stay 60 s apart against a phone clock. If not, the crystal did not start and the chip fell back to its own oscillator |
-| 3 | EPD_ON | High for about 0.8 s (quick) or 2 s (full). The display supply rises over about 60 ms, and the supply never gives more than 15 mA. Afterwards all six display pins are low |
-| 4 | Display bus | 140 ms after EPD_ON: reset low 1 ms, then bytes 12, 01 C7 00 00, 11 03, at 8 MHz. BUSY high about 1.9 s for F7 (full) and 0.5 to 0.7 s for FF (quick). First picture: SET THE TIME |
-| 5 | I2C bus | At start: address 14, register 00 answers 90. Address 35 ignores the first call of each look and answers 0.1 ms later. Address 5A answers only while BUZZ_ON is high |
-| 6 | Motion sensor | Face up on the table, the read of registers 04 to 09 must mean x 0, y 0, z -512. Fix the signs in `pose()` in `motion.c` until a lift works on the wrist |
-| 7 | Knob | 50 looks a second for 10 s after a lift. Clockwise must move the menu down, or change `WAY` in `knob.c`. One full turn is 24 steps. Then try presses, and a phone held close |
-| 8 | Motor | Three pulses of 120 ms. Measure the drive: aim for 0.6 V rms (`CLAMP`). Try `PERIOD` 41 to 46 and keep the strongest. Under 15 mA from the supply |
-| 9 | Phone link | Open PHONE. At 115200 baud, send A5 01 00 3E 2E to RX. A5 02 10 and 18 more bytes come back, with the cell in millivolts in bytes 10 and 11, low byte first. Then try the light page |
-| 10 | Temperature | Within 3 C of the room after an hour asleep |
-| 11 | Settings | Change an alarm, press reset: it is still there, and so is the time |
-| 12 | A weak cell | Lower the supply slowly while it redraws. It must reset cleanly near 2.0 V and start again |
+| 1 | After start, no display | Under 7 uA two minutes later, with one short blip a minute. About 5 is right: 1.4 processor, 3.5 motion sensor |
+| 2 | EPD_ON | High for about 0.9 s (quick) or 2.1 s (full). The display supply takes up to 132 ms to rise, and the supply never gives more than 15 mA. Afterwards all six display pins are low |
+| 3 | Display bus | 140 ms after EPD_ON: reset low 1 ms, then bytes 12, 01 C7 00 00, 11 03, at 8 MHz. BUSY high about 2 s for F7 (full) and 0.3 to 0.7 s for FF (quick) |
+| 4 | Knob | Clockwise must move the menu down, or change `WAY` in `knob.c` |
+| 5 | Motor | Three pulses of 120 ms with rest between them, 0.60 V rms. Try `PERIOD` 41 to 46 in the closed case and keep the strongest |
+| 6 | Wrist | Wear it for a day. Tune the angles in `pose()` in `motion.c` |
+| 7 | A weak cell | Lower the supply slowly while it redraws. It must reset cleanly near 1.6 V and start again |
+
+## Confirmed in the makers' sheets, not on parts
+
+- **Torn flash** raises the non-maskable interrupt (RM0503 3.3.2). **The watchdog** runs in Stop 2 with factory option bytes (29.3), for 131 s.
+- **Reference voltage:** the first Nucleo boards have no factory value (errata ES0602 2.1.2). Without it, the voltage is right within 2.5%.
+- **Brown-out:** the chip always resets at 1.64 V and works down to there (DS14548 table 24). We leave that alone. Writing option bytes can lock the chip for good if power fails (RM0503 3.4.2).
+- **Motor:** 0.60 V rms at `CLAMP` 31 (TI SLOS854D, equation 7). Level 0 means rest only in the signed format (figure 26).
+- **Movement wake-up while still:** 94 mg (Bosch DS000-09, page 23).
+- **Knob sensor's own error:** up to 1 mT on each axis (TI SLYS045C, 5.7), twice the change a press makes. The firmware learns it during the first full turn after a reset.
 
 ## Not proven
 
-- **Wrist lift.** The directions of the motion sensor on the board are assumed. The angles in `pose()` are guesses to be tuned on real wrists.
-- **Movement wake-up while lying still.** Bosch's header gives no unit for its threshold (register 30). We expect about 0.1 g.
-- **Motor strength.** The frequency step (98.46 us) and voltage scale (5.6 V / 255) are from sources. The link from there to 0.6 V rms is not.
-- **Knob in real steel and glass.** The tests use a calculated magnet: 4.3 mT, and 12% more when pressed 0.3 mm.
-- **A phone magnet** can add up to 3 false clicks as it comes near. Beyond that, readings are ignored until it leaves.
-- **Torn flash.** We expect a non-maskable interrupt, as on ST's sister chips. ST's U0 files show the flag but not which interrupt it raises.
-- **The watchdog in Stop 2.** It runs there with factory option bytes. If those were changed, it only guards the time awake.
-- **Sleep and wake currents** come from data sheet figures quoted in the electronics research, not from measurement.
-
-## Where the registers come from
-
-- Chip: ST's `stm32u073xx.h` above and `stm32u0xx-hal-driver` (ebaa194). Pin functions: ST's `STM32_open_pin_data`.
-- Display: SSD1681 sheet rev 0.13 and `GxEPD2_154_GDEY0154D67.cpp` (ZinggJM/GxEPD2).
-- Knob: `tmag5273.h` in Zephyr and `tmag5273.c` in Linux.
-- Motion: `bma400_defs.h` and `bma400.c` in boschsensortec/BMA400_SensorAPI.
-- Motor: `drv260x.c` in Linux and Adafruit_DRV2605_Library. TI's sheet, seen as a search extract, for register 20.
+- The lift angles, the double tap force, the press threshold, and the knob in real steel and glass.
+- **Chip temperature** is only good to 5 C, because the factory values are (DS14548 table 5). The core's cold limit inherits that.
+- **A phone magnet** can add up to 5 false clicks as it comes near. Beyond that, readings are ignored until it leaves.
+- **Register 0x37** of the motion sensor (how steady a new pose must be) is in Bosch's driver but not in the data sheet.
+- **Currents** are typical data sheet figures.

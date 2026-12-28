@@ -36,8 +36,8 @@ export const INPUTS = {
   dPlates:   { lo: 5,   mid: 8,   hi: 12,  tag: 'S', name: 'Days: cut plates arrive', src: 'SendCutSend, 2 to 4 working days plus post' },
   dBoard:    { lo: 90,  mid: 150, hi: 240, tag: 'A', name: 'Days: design, make and debug your board' },
   dMill:     { lo: 90,  mid: 180, hi: 365, tag: 'A', name: 'Days: finish and prove the mill' },
-  jPart:     { lo: 3.1, mid: 4,   hi: 9,   tag: 'S', name: 'Energy per quick redraw, mJ. A full one takes about 3.1 times as much', src: 'the display maker, up to three times worse until measured' },
-  sleep:     { lo: 6.7, mid: 8.5, hi: 11.3, tag: 'S', name: 'Everything except the display, microamps', src: 'part by part in engineer.mjs' },
+  jPart:     { lo: 1.2, mid: 3.1, hi: 9,   tag: 'S', name: 'Energy per quick redraw, mJ. A full one takes about 3.5 times as much', src: 'the display maker, up to three times worse until measured' },
+  sleep:     { lo: 8.1, mid: 9.9, hi: 12.7, tag: 'S', name: 'Everything except the display, microamps', src: 'part by part in engineer.mjs' },
   radioUa:   { lo: 5.3, mid: 7.7, hi: 15.4,tag: 'S', name: 'Bluetooth, always connected, microamps', src: 'ST and Nordic measurements' },
   glances:   { lo: 80,  mid: 160, hi: 350, tag: 'A', name: 'Times a day you look at it' },
 };
@@ -65,7 +65,7 @@ export function unit(s, v) {
 }
 // How long the battery and the panel last. 'minute' redraws every minute all day. 'glance' redraws when the wrist lifts and now and then while worn.
 // SEEN comes from running the real firmware through five simulated years for each kind of wearer: looks a day, quick redraws, full redraws.
-export const SEEN = [[80, 187.1, 56.8], [160, 228.8, 63.8], [350, 333.2, 73.2]], FULL = 3.1;
+export const SEEN = [[80, 187.1, 56.8], [160, 228.8, 63.8], [350, 333.2, 73.2]], FULL = 3.5;
 export function redraws(g) { const i = g < SEEN[1][0] ? 0 : 1, [a, b] = [SEEN[i], SEEN[i + 1]], t = (g - a[0]) / (b[0] - a[0]); return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
 export function endurance(s, v) {
   const [quick, full] = s.tick === 'minute' ? [1440, 1440 / PANEL_LIFE.partialPerFull] : redraws(v.glances), ua = v.sleep + (s.link === 'bluetooth' ? v.radioUa : 0);

@@ -2,13 +2,13 @@
 #include "parts.h"
 #include "watch.h"
 enum { POLL_MS = 20, ARMED_S = 10, HELD_S = 90, TAPS_S = 5, SLOW_MS = 500, SHAKE_MS = 150 };       // HELD: while a menu is open or it rings
-static struct { bool knob, wrist, link, buzz, stir; uint32_t pend, moved, lifted, poll, buzz_at, shook, wake; } s;
+static struct { bool on, knob, wrist, link, buzz, stir; uint32_t pend, moved, lifted, poll, buzz_at, shook, wake; } s;
 
 // ---- jobs that also run while the core waits for the display. They note what happened; only loop() tells the core ----
 static bool within(uint32_t now, uint32_t *t, uint32_t span) { uint32_t d = now - *t; if (d > 1u << 30) { d = 1u << 30; *t = now - d; } return d < span; }       // keeps old times old when the ticks wrap
 static uint32_t jobs(void) {                                                          // returns when it wants to run again
   static bool busy; uint32_t now = bus_ticks(), next = now + 60 * 1024; if (bus_flags() & F_MOTION) s.stir = true;
-  if (busy) return next;                                                              // the knob is waiting for its sensor
+  if (busy || !s.on) return next;                                                            // the knob is waiting for its sensor
   busy = true;
   if (s.stir) for (int i = (s.stir = false); i < 4; i++) {
     uint32_t m = motion_read(s.buzz || within(now, &s.shook, MS(SHAKE_MS))); if (m & M_MOVE) s.pend &= ~(uint32_t)M_STILL;
@@ -71,6 +71,7 @@ static bool one(void) {                                                         
 }
 void loop(void) {
   bus_dog(); uint32_t next = jobs(); if (one()) return;
+  uint32_t left = s.wake - hal_now(), at = bus_ticks() + (left + 1) * 1024; if (s.wake && left < 60 && due(next, at)) next = at;                      // should the alarm ever fail to strike, we are a second late at most
   nap(next);
 }
-void begin(void) { s.moved = bus_ticks(); s.lifted = s.shook = s.moved - TAPS_S * 1024u; s.wrist = motion_start(); bus_fast(true); app_start(); bus_fast(false); }
+void begin(void) { s.on = true; s.moved = bus_ticks(); s.lifted = s.shook = s.moved - TAPS_S * 1024u; s.wrist = motion_start(); bus_fast(true); app_start(); bus_fast(false); }
