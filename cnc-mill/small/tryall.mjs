@@ -18,7 +18,9 @@ export function taig(u) {
 }
 const mid = () => 0.5; export const TAIG_K = taig(mid);
 const frame = d => ({ bridge_b: 101.6, bridge_t: 6.35, col_b: 101.6, col_t: 6.35, span: SIZE.tableW * 25.4 + 60 + 101.6, col_h: 300, tip_drop: 190, tip_out: 206, rail_out: 155, yaw: 150, x_rail_s: OPTIONS.bridge[d.bridge].rail, x_block_s: 130, z_over: 180, z_block_s: 130, part_h: 100, y_rail_s: 230, screw_root: 12.9, screw_L: 350, x_screw_L: 330, y_screw_L: 230, z_screw_L: 200, joint_scale: 0.5 * OPTIONS.alu[d.alu].joint });
-const column = d => ({ kind: 'column', col_b: 152.4, col_t: 6.35, col_h: 400, z_over: 180, reach: 241, rail_out: 165, saddle: 60, part_h: 100, x_rail_s: 120, y_rail_s: 200, z_rail_s: 110, z_block_s: 130, screw_root: 12.9, x_screw_L: 330, y_screw_L: 230, z_screw_L: 200, joint_scale: 0.5 * OPTIONS.alu[d.alu].joint, bridge_b: 152.4, bridge_t: 6.35, ...(OPTIONS.frame[d.frame].four ? { col_b: 101.6, y_rail_s: 160, reach: 216 } : {}) });
+const column = d => ({ kind: 'column', col_b: 152.4, col_t: 6.35, col_h: 400, z_over: 180, reach: 241, rail_out: 165, saddle: 60, part_h: 100, x_rail_s: 120, y_rail_s: 200, z_rail_s: 110, z_block_s: 130, screw_root: 12.9, x_screw_L: 330, y_screw_L: 230, z_screw_L: 200, joint_scale: 0.5 * OPTIONS.alu[d.alu].joint, bridge_b: 152.4, bridge_t: 6.35, ...(OPTIONS.frame[d.frame].four ? { col_b: 101.6, y_rail_s: 160, reach: 216 } : {}), ...(OPTIONS.frame[d.frame].drawn ? DRAWN : {}) });
+// Sizes read off the saved 3D design (version 1798434996-e6e3), head halfway up. The riser box adds one more bolted joint.
+const DRAWN = { col_h: 420, z_over: 190, reach: 242, rail_out: 60, x_rail_s: 110, y_rail_s: 212, z_rail_s: 104, z_block_s: 130, saddle: 62, part_h: 75, foot: 2 };
 SPINDLES.router = { ...SPINDLES.small, P: 500, baseHz: 400 };
 const memo = new Map();
 function perform(d) {
@@ -48,11 +50,12 @@ export function odds(d, runs = 3000) {
 }
 export function score(d) {
   const p = price(d), f = perform(d), sp = OPTIONS.spindle[d.spindle], amps = Math.min(sp.amps, 930) / 0.75 / 0.65 / 120;
-  const g = { price: p.likely < T.price, travel: SIZE.X > T.travelX_in && SIZE.Y > T.travelY_in && SIZE.Z > T.travelZ_in, table: SIZE.tableW * SIZE.tableD > T.table_in2, power: sp.W > T.power_W, topSpeed: sp.top > T.topSpeed_rpm, lowTorque: sp.low > T.lowTorque_Nm, collet: sp.collet > T.collet_in, screws: 16 > T.screw_mm, stiffness: f.k >= R.stiffnessTimes * TAIG_K, sizes: f.sizes >= R.sizes_pct, chatter: f.chatter <= 5, circuit: amps <= R.maxAmps };
+  const g = { price: p.likely < T.price, travel: (OPTIONS.frame[d.frame].drawn ? 11.7 : SIZE.X) > T.travelX_in && SIZE.Y > T.travelY_in && SIZE.Z > T.travelZ_in, table: SIZE.tableW * SIZE.tableD > T.table_in2, power: sp.W > T.power_W, topSpeed: sp.top > T.topSpeed_rpm, lowTorque: sp.low > T.lowTorque_Nm, collet: sp.collet > T.collet_in, screws: 16 > T.screw_mm, stiffness: f.k >= R.stiffnessTimes * TAIG_K, sizes: f.sizes >= R.sizes_pct, chatter: f.chatter <= 5, circuit: amps <= R.maxAmps };
   if (g.price) { const o = odds(d); g.priceOdds = o.win >= R.costOdds; g.o = o; } else { g.priceOdds = false; g.o = { win: 0, p10: p.low, p90: p.high }; }
   const { o, ...goals } = g; return { d, goals, odds: o, fails: Object.values(goals).filter(x => !x).length, price: p, perf: f, amps };
 }
-export function all() { let L = [{}]; for (const k in OPTIONS) L = L.flatMap(d => Object.keys(OPTIONS[k]).map(v => ({ ...d, [k]: v }))); return L.filter(d => !(OPTIONS.frame[d.frame].column && d.bridge === 'tall')); }      // a column mill has no bridge
+const only = Object.fromEntries((typeof process !== 'undefined' ? process.argv.slice(2) : []).map(a => a.split('=')));
+export function all() { let L = [{}]; for (const k in OPTIONS) L = L.flatMap(d => Object.keys(OPTIONS[k]).map(v => ({ ...d, [k]: v }))); return L.filter(d => Object.entries(only).every(([k, v]) => d[k] === v)).filter(d => !(OPTIONS.frame[d.frame].column && d.bridge === 'tall')); }      // a column mill has no bridge
 
 if (process.argv[1].endsWith('tryall.mjs')) {
   const t0 = Date.now(), S = all().map(score).sort((a, b) => a.fails - b.fails || b.odds.win - a.odds.win), pass = S.filter(s => !s.fails), b = S[0], u = X.rng(3), tk = Array.from({ length: 2000 }, () => taig(u)).sort((x, y) => x - y);
