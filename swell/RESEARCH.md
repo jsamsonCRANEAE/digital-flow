@@ -226,6 +226,20 @@ Two mistakes were caught by measuring. The first rooms were up to five seconds l
 
 **Not tested:** nobody has listened to these instruments yet. The figures say they are in tune, even, clean and quick enough. They cannot say they are beautiful or moving. That needs ears.
 
+## Keeping work safe
+
+A feature that promises safety has to be attacked, not only tested. Its own tests passed. Then a separate reviewer, whose only job was to lose work, found ten ways to do it. The three that mattered most:
+
+| Found | Cause | Now |
+|---|---|---|
+| From about the 25th visit to a song, an older copy could silently replace a newer one | Only the last 24 visits were remembered, so the newer copy no longer counted as newer | 30 visits in a row keep the last change. If neither copy is clearly later, the one on screen stays and the other becomes an earlier version |
+| A file or take still landing while another song opened went into neither song, or the wrong one | Opening a song did not wait for it | It waits. The last tempo set survives a disk that takes 1.5 seconds for every write |
+| "Yours is in Earlier versions" was said even when nothing had been kept | Failures were swallowed | It is said only when it is true. Otherwise nothing is changed |
+
+Every song that any test makes is now also checked for whether it would open again.
+
+One older fault in the sound came to light through a test that failed only now and then. A struck note is made of two recordings, and it was taken apart when the shorter one ended, which cut the longer one off while it still rang. It also made two exports of one song differ, by up to 0.5% of full scale. A note is now taken apart when all of it has ended. Two exports of a struck note are identical, and of a held one within about -80 dB.
+
 ## What the prototype does not do yet
 
 - Load plugins or use ASIO drivers. A MIDI keyboard should play the instruments in Chrome and Edge, but no real one has been tried

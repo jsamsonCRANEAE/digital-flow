@@ -10,6 +10,7 @@ Melody sits above a horizon and rhythm below it. Time runs along the horizon.
 - **Shape**: pull straight up or down to lift a cord by the bar, or draw along it freehand. While it plays, take hold of a small ring on the moving line to perform that edge
 - **Draw, Step, Flip**: sculpt freely, cut two-bar blocks, or make exceptions
 - **Strum**: drag across the strings beside a name to play that sound by hand. Nothing in the song changes
+- **Songs**: tap the song's name beside the wordmark. Name it, start a new one, duplicate it, delete it or open another. A new song is empty and wide open, so whatever you add is heard
 - **Names**: tap a name to open its loop in place, drag it to reorder (on a touch screen, hold it first)
 - **Shapes**: six whole arrangements to start from
 - **Touch**: one finger pulls or draws, two fingers move and stretch time
@@ -93,6 +94,19 @@ Browsers do not use ASIO drivers, so monitor through the interface's direct moni
 
 `RESEARCH.md` covers the idea, prior art and measurements.
 
+## Songs, earlier versions and files
+
+- **Songs save themselves** in this browser, 0.4 seconds after a change and once more when you close the page.
+- **Earlier versions** are kept by themselves: before the first change after a pause of two minutes, and every ten minutes of steady work. All of the last four hours stay, then one an hour for two days, one a day for two months and one a week after that. What was there before a reset, a new song, going back, or a file that replaces something stays for a month. Each line says what is different from the song as it is now.
+- **A song file** (`.swell`) holds the song and every recording and instrument of your own it uses, unchanged, at the rate each was made. It is a zip: `song.json`, and each recording as a 32-bit float WAV. Opening a file of a song you already have replaces it, and keeps what was there as an earlier version.
+- **Two windows on one song** follow each other. If both change it at the same moment, the later one goes on as a song of its own.
+- A deleted song can be brought back until the next day. A recording that any song or earlier version uses can't be deleted from **Your loops**.
+- Moving to another song waits for a take or a file that is still landing, so it goes into the song it belongs to. Closing the page during a take asks first.
+- If the browser can't save, it says so once, and **Not saved** stays beside the name. If it can't keep an earlier version, a reset, going back, or a file that would replace the song is refused, not risked.
+- Damage costs only the part it is in. A song that fails to open three times in a row is set aside in **Songs**, and the starter song opens instead.
+
+The open song is in `localStorage` (`swell.v1`), where older versions of the page find it. All songs and their versions are in the IndexedDB database `swell.songs`, recordings in `swell`. A browser can still clear all of it, for example when site data is deleted, so save a song you care about to a file.
+
 ## Tests
 
     node test/swell.test.js                  # all
@@ -100,7 +114,7 @@ Browsers do not use ASIO drivers, so monitor through the interface's direct moni
 
     node test/record.test.js 96000           # also 44100, playing, timing and section; Linux with PulseAudio
 
-Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops strum strings font takes arrange punch real without again touch play perform after mine`. The last eight cover the instruments: tuning, a browser that can't make them, a second visit, how they answer the hand, playing, recording a performance, keeping one afterwards, and instruments of your own.
+Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops strum strings font takes arrange punch real without again touch play perform after mine safe`. `safe` covers saving, songs, versions and song files. The eight before it cover the instruments: tuning, a browser that can't make them, a second visit, how they answer the hand, playing, recording a performance, keeping one afterwards, and instruments of your own.
 
 `record.test.js` checks every sample of a take for breaks. `STRINGS=1` in front of it draws with the software renderer, the heaviest case.
 
