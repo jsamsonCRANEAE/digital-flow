@@ -2,8 +2,8 @@
 import json, math, pathlib, re, subprocess, sys, tempfile
 import pcbnew
 import lib
-from board import PCB
-from parts import P, NETS, MCU, EPD, WHY_OPEN, POCKET, HEIGHT, KNOB, CELL, RIBBON, CHECK, BODY_OFF, OX, OY
+from board import PCB, pads
+from parts import P, NETS, MCU, EPD, WHY_OPEN, POCKET, HEIGHT, KNOB, CELL, RIBBON, CHECK, BODY_OFF, PAD, LEVER, IRON, OX, OY
 
 HERE = lib.HERE; res = []
 def say(ok, name, detail=''): res.append(bool(ok)); print(('pass  ' if ok else 'FAIL  ') + name + (f'  ({detail})' if detail else ''))
@@ -71,7 +71,12 @@ say(not none, 'every supply pin has a capacitor within 6 mm', f'{len(supply)} pi
 mid = xy(FP['M1'].GetPosition()); clash = lambda a, c: hit(B[a], B[c]) and ('M1' not in (a, c) or near(B[c if a == 'M1' else a], *mid) < 4)      # the motor is round
 ov = [f'{a}/{c}' for i, a in enumerate(ON) for c in ON[:i] if clash(a, c)]; say(not ov, 'no two parts overlap', f'{len(ON)} parts' if not ov else ', '.join(ov))
 rib = (RIBBON['x0'], RIBBON['y0'], RIBBON['x1'], RIBBON['y1']); u = [r for r in ON if r != 'J1' and hit(B[r], rib)]; say(not u, 'nothing under the ribbon', ', '.join(u))
-under = [r for r in ON if r != 'BT2' and near(B[r], CELL['x'], CELL['y']) < CELL['r'] + .2]; say(not under, 'only the flat spring and bare pads lie under the cell; the rest clear it by 0.2', ', '.join(f'{r} {near(B[r], CELL["x"], CELL["y"]) - CELL["r"]:.2f}' for r in under) or 'closest {1}, {0:.2f} mm'.format(*min((near(B[r], CELL['x'], CELL['y']) - CELL['r'], r) for r in ON if r != 'BT2')))
+rim = {r: near(B[r], CELL['x'], CELL['y']) - CELL['r'] for r in ON if r not in ('BT1', 'BT2')}; c = min(rim, key=rim.get); say(rim[c] >= .2, 'every part but the two springs clears the cell by 0.2', f'closest {c}, {rim[c]:.2f} mm')
+q = CELL['r'] - near(B['BT1'], CELL['x'], CELL['y']); say(.15 <= q <= .5, 'the cell squeezes the side spring by 0.15 to 0.5', f'{q:.2f} mm')
+low = {}
+for ref, _, _, x0, y0, x1, y1 in pads(b) + [(r, 0, 0, *B[r]) for r in ON]:
+    if ref != 'J1' and x0 < LEVER['x'] and x1 > -LEVER['x'] and xy(FP[ref].GetPosition())[1] > LEVER['y'] and P[ref]['height'] > 0: low[ref] = min(low.get(ref, 99), y0 - LEVER['y'])
+c = min(low, key=low.get); say(low[c] >= LEVER['clear'], 'the ribbon socket can open its lever', f'closest {c}, {low[c]:.2f} mm behind it')
 poly = pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(poly); inside = lambda x, y: poly.Contains(pcbnew.VECTOR2I(pcbnew.FromMM(OX + x), pcbnew.FromMM(OY - y)))
 def corners(r): x0, y0, x1, y1 = B[r]; return [(x + (x0 + x1) / 2, y + (y0 + y1) / 2) for x, y in ([((x1 - x0) / 2 * math.cos(a * math.pi / 8), (x1 - x0) / 2 * math.sin(a * math.pi / 8)) for a in range(16)] if r == 'M1' else [((x0 - x1) / 2, (y0 - y1) / 2), ((x1 - x0) / 2, (y0 - y1) / 2), ((x0 - x1) / 2, (y1 - y0) / 2), ((x1 - x0) / 2, (y1 - y0) / 2)])]
 o = [r for r in P if not all(inside(*c) for c in corners(r))]; say(not o, 'every part is inside the board outline', ', '.join(o))
@@ -79,11 +84,14 @@ def gap(x, y):
     w, l, r = POCKET['w'] / 2, POCKET['l'] / 2, POCKET['r']; x, y = abs(x), abs(y); return r - math.hypot(x - w + r, y - l + r) if x > w - r and y > l - r else min(w - x, l - y)
 pts = [xy(poly.Outline(0).CPoint(i)) for i in range(poly.Outline(0).PointCount())]; say(poly.OutlineCount() == 1 and min(gap(*p) for p in pts) >= .25, 'board clears the steel pocket by 0.25 or more', f'closest {min(gap(*p) for p in pts):.2f} mm')
 tall = max(ON, key=lambda r: P[r]['height']); say(P[tall]['height'] < HEIGHT, 'part heights fit', f'tallest {tall} {P[tall]["height"]} of {HEIGHT} mm')
-g = HEIGHT - CELL['thick']; say(P['BT2']['height'] > g, 'flat spring reaches the cell', f'{P["BT2"]["height"]} mm free in a {g:.2f} mm gap; if the foam shrinks 0.3 the gap is {g + .3:.2f}, so a 0.5 mm soft pad on the back plate is needed')
+g = HEIGHT - CELL['thick'] - PAD; say(g < P['BT2']['height'], 'flat spring reaches the cell', f'{P["BT2"]["height"]} mm free in a {g:.2f} mm gap, with the soft pad on the back squeezed to {PAD}')
 from build import spot, axes
 d, e = math.dist(xy(FP['U2'].GetPosition()), KNOB), math.dist(spot(b), KNOB); say(max(d, e) <= 1.5, 'knob sensor within 1.5 mm of the knob axis', f'{e:.2f} mm to the sensing spot, {d:.2f} to the package centre')
 x, y = xy(FP['U7'].GetPosition()); e = math.hypot(x - CELL['x'], y - CELL['y']) - CELL['r']; h = HEIGHT - P['U7']['height']; ang = math.degrees(math.atan(e / h)); say(e > 2, 'light sensor is clear of the cell', f'{e:.1f} mm from its rim; towards the cell it sees {ang:.0f} degrees off straight, 60 the other way')
-m = xy(FP['M1'].GetPosition()); say(math.dist(m, KNOB) > 20, 'motor is far from the knob sensor', f'{math.dist(m, KNOB):.0f} mm')
+sp = spot(b); edge = lambda r: near(B[r], *sp); mid = lambda r: math.dist(xy(FP[r].GetPosition()), sp); can = math.dist(sp, (CELL['x'], CELL['y'])) - CELL['r']
+say(mid('L1') >= IRON and min(can, *(edge(r) for r in ('C10', 'C11', 'M1', 'BT1'))) >= IRON, f'coil, big capacitors, motor, cell and side spring keep {IRON:.0f} mm from the knob sensing spot', f'coil middle {mid("L1"):.1f}, its edge {edge("L1"):.1f}; ' + ', '.join(f'{r} {edge(r):.1f}' for r in ('C10', 'C11', 'M1', 'BT1')) + f', cell {can:.1f}')
+reach = {r: math.dist(xy(FP[r].GetPosition()), (CELL['x'], CELL['y'])) - .5 - CELL['r'] - .53 for r in ('TP1', 'TP2', 'TP3', 'TP4', 'TP5', 'TP6')}; c = min(reach, key=reach.get)
+say(reach[c] > 0 and not any(hit(B[r], rib) for r in reach) and not any(hit(B[r], B[a]) for r in reach for a in ON), 'the six programming pads can be reached with the cell in', f'closest to the plastic ring {c}, {reach[c]:.2f} mm')
 say(P['BT1']['pins']['1'] == 'VBAT' and P['BT2']['pins']['1'] == 'GND', 'cell backwards is harmless: the + can covers one face and the rim, so both springs touch + and no voltage appears')
 
 rd = (HERE / 'README.md').read_text(); say(all(f'| {a["X points to"]} | {a["Y points to"]} | {a["Z points"]} |' in rd for a in axes(b).values()), 'README.md gives the sensor directions the board really has')

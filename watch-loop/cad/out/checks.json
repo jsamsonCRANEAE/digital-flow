@@ -24,6 +24,7 @@
   "pressed": 4.83
  },
  "height_under_board_mm": 6.08,
+ "side_spring_squeezed_mm": 0.28,
  "thread_in_steel_mm": 3.85,
  "size_mm": {
   "wide": 42.0,

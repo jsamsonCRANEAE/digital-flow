@@ -52,10 +52,11 @@ The I2C pull-ups go to a supply that stays on. The motor driver must not drag th
 - Knob axis: x = 12.6, y = -18.6. The sensor's centre must be within 1.5 mm of it.
 - Display ribbon: 12.5 wide, centred on x = 0, wraps the bottom edge and runs 0.5 mm below the board to a 24-pin socket. No parts under it. Centred because two open watch designs with this display have it there. Check a real one on a paper print of the board first.
 - Height under the board: 6.08, with 0.5 foam behind the display.
-- Cell: CR2450, 24.5 across, 5.0 thick, centred on 0, 6.3. It drops in from the back and leaves the same way. A soft 0.5 pad on the back pushes it onto the flat - spring. A side spring touches the rim for +. A nylon ring keeps the can, which is +, off the steel.
+- Cell: CR2450, 24.5 across, 5.0 thick, centred on 0.5, 6.3, so the side spring is squeezed by 0.28. It drops in from the back and leaves the same way. A soft 0.5 pad on the back pushes it onto the flat - spring. A side spring touches the rim for +. A nylon ring keeps the can, which is +, off the steel.
 - The light sensor must not be hidden by the cell.
+- No coil or other iron within 9 mm of the knob sensor.
 - The motor sits on the board. A hard spacer with a rubber face presses it to the back, so the wrist feels it and the foam does not soak it up.
-- Which way the sensors face, seen from the front. Knob sensor: X to 3 o'clock, Y to 12, Z to the display. Motion sensor: X to 9 o'clock, Y to 12, Z to the back. Unproven until the bench test: an axis pointing at the sky should read +1 g.
+- Which way the sensors face, seen from the front. Knob sensor: X to 3 o'clock, Y to 12, Z to the display. Motion sensor: X to 9 o'clock, Y to 12, Z to the back. From the makers' own figures. On the bench, an axis pointing at the sky should read +1 g.
 - `out/placement.json` holds every part's position. The case model reads it.
 
 ## Limits

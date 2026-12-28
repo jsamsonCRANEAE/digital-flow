@@ -1,0 +1,33 @@
+pass  every net has something feeding it and something using it  (49 nets)
+pass  every unconnected pin has a reason  (9 pins)
+pass  processor pins match ST's own pin file, and each has the function it is used for  (32 pins)
+pass  processor pins match INTERFACE.md  (27 pins)
+pass  ribbon pin 1 is on the left seen from the front, as on the Watchy and LightInk boards
+pass  schematic and board agree, net for net  (49 nets, 208 pins)
+pass  board and parts.py agree
+pass  every supply pin has a capacitor within 6 mm  (12 pins)
+pass  each capacitor sits by its own pin  (worst C6 to U1 pin 4, 16.4 mm)
+pass  no two parts overlap  (58 parts)
+pass  nothing under the ribbon
+pass  every part but the two springs clears the cell by 0.2  (closest C6, 0.62 mm)
+pass  the cell squeezes the side spring by 0.15 to 0.5  (0.28 mm)
+pass  the ribbon socket can open its lever  (closest C12, 0.44 mm behind it)
+pass  every part is inside the board outline
+pass  board clears the steel pocket by 0.25 or more  (closest 0.30 mm)
+pass  part heights fit  (tallest M1 3.25 of 6.08 mm)
+pass  flat spring reaches the cell  (1.05 mm free in a 0.73 mm gap, with the soft pad on the back squeezed to 0.35)
+pass  knob sensor within 1.5 mm of the knob axis  (0.81 mm to the sensing spot, 1.20 to the package centre)
+pass  light sensor is clear of the cell  (4.4 mm from its rim; towards the cell it sees 41 degrees off straight, 60 the other way)
+pass  coil, big capacitors, motor, cell and side spring keep 9 mm from the knob sensing spot  (coil middle 9.6, its edge 8.1; C10 29.7, C11 11.5, M1 20.4, BT1 19.6, cell 14.8)
+pass  the six programming pads can be reached with the cell in  (closest to the plastic ring TP2, 0.70 mm)
+pass  cell backwards is harmless: the + can covers one face and the rim, so both springs touch + and no voltage appears
+pass  README.md gives the sensor directions the board really has
+pass  asleep, 7 uA or less  (2.5 uA by adding typical figures; 5.7 with step counting on)
+pass  filling the display capacitors stays under 15 mA  (11.5 mA for 52 ms, plus 2 for the processor)
+note  display supply: 200 uF nominal (C10, C11). TI gives up to 4 us per pF of C9 from switching on to 90 per cent, so allow 132 ms
+note  parts whose pin-out was only seen in a search extract: none
+note  parts whose pads need checking against the maker drawing: BT1, BT2, J1, L1, M1
+pass  KiCad's design-rule check  (no faults)
+note  nets not fully routed: none
+
+27 of 27 pass

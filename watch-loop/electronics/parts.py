@@ -92,17 +92,20 @@ for ref, p in P.items():
 
 # --- which way the sensors point. Each axis runs from the first pad to the second, along the board. Z is out of or into the top of the chip.
 # U2: TI's figure, copied in SparkFun's guide (TMAG5273_axes.png). A field pointing along an axis reads positive. The sensing spot is .40 from the middle towards pin 3 and .12 towards pins 1 to 3 (TMAG5273_position.png).
-# U3: the axis arrows in SparkFun's BMA400 board file. Bosch's own figure was not seen, and the signs are unconfirmed until one bench reading. An axis pointing at the sky should read +1 g.
+# U3: Bosch's BMA400 data sheet, section 8.2, page 115, kept in SparkFun's repository. SparkFun's board file agrees. An axis pointing at the sky reads +1 g.
 AXES = {'U2': dict(X=('6', '1'), Y=('3', '1'), Z='towards the display', sign="a field pointing this way reads positive", source="TI's figure, reproduced in SparkFun's TMAG5273 guide"),
-        'U3': dict(X=('4', '1'), Y=('10', '1'), Z='towards the clear back', sign='this axis pointing at the sky should read +1 g', source="axis arrows in SparkFun's BMA400 board file; signs UNCONFIRMED, Bosch's own figure not seen")}
+        'U3': dict(X=('4', '1'), Y=('10', '1'), Z='towards the clear back', sign='this axis pointing at the sky reads +1 g', source="Bosch's BMA400 data sheet, section 8.2, page 115")}
 HALL_SPOT = dict(to_pin3=.40, to_pins123=.12)
 BODY_OFF = {'J1': (0, -.35)}          # the socket's body is not centred on its pads
 
 # --- shape, from cad/watch.py and INTERFACE.md. x right, y towards 12 o'clock, seen from the front
 POCKET = dict(w=33.0, l=38.5, r=1.2)
-HEIGHT = 5.78                      # board underside to the clear back
+HEIGHT = 6.08                      # board underside to the clear back, with 0.5 foam behind the display
+PAD = .35                          # the soft 0.5 pad between cell and back, squeezed, as cad/watch.py has it
 KNOB = (12.6, -18.6)
-CELL = dict(x=0.0, y=6.3, r=12.25, clear=.4, thick=5.0)
+CELL = dict(x=0.5, y=6.3, r=12.25, thick=5.0)      # half a millimetre right, so that its rim squeezes the side spring
+LEVER = dict(y=-9.15, x=7.0, clear=.4)             # how far the ribbon socket's lever reaches when open, and the room it needs
+IRON = 9.0                                         # nothing with iron, ferrite or thick nickel layers nearer the knob sensor than this
 RIBBON = dict(x0=-7.1, x1=7.1, y0=-17.6, y1=-12.9)   # ribbon with its ears, centred on the display. INTERFACE.md says x = 4.2: see README.md
 TAB_X, TAB_Y = 10.3, -18.95
 THICK = 0.8

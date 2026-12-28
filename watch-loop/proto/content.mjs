@@ -25,7 +25,7 @@ export const RISKS = (lost, worst) => [
   ['The knob is hard to read through steel.', 'The field is strong enough on paper. A phone’s magnet can swamp it, so the software ignores readings that make no sense. Test through the real plate first.'],
   ['The glass breaks.', 'No maker gives a drop figure. That is why a sealed test piece comes before your own board.'],
   ['Labs cost more than the watches earn.', 'That is the gate before stage five.'],
-  ['The first board is wrong.', 'Most are. The plan allows a coin-flip chance of a second try, and still assumes a full second run.'],
+  ['The first board is wrong.', 'Most are. Before ordering, print the board on paper at full size and lay the real display, socket and battery springs on it. The plan still allows an even chance of a second try, and pays for a full second run.'],
 ];
 export const SOURCES = [
   ['ST pin data', 'https://github.com/STMicroelectronics/STM32_open_pin_data'], ['ST chip headers', 'https://github.com/STMicroelectronics/cmsis-device-u0'], ['Display sheet', 'https://files.seeedstudio.com/wiki/Other_Display/154-epaper/GDEY0154D67.pdf'], ['Display driver sheet', 'https://cdn.shopify.com/s/files/1/0264/7629/files/SSD1681.pdf'], ['Display timings', 'https://github.com/ZinggJM/GxEPD2'],

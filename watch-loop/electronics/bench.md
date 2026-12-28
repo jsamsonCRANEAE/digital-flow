@@ -7,7 +7,7 @@ No custom board needed. Every wire uses the same processor pin as the watch, so 
 | Board | Part | Price seen 2026-12-28 |
 |---|---|---|
 | Processor | ST NUCLEO-U083RC. The U083 is the U073 plus an encryption block | $12.97, tme.eu |
-| Display | Good Display GDEY0154D67 on a DESPI-C02 adapter. **Set its RESE switch to 2.2** (the setting for Solomon drivers) | adapter price not found |
+| Display | Good Display GDEY0154D67 on a DESPI-C02 adapter. **Set its sense resistor (RESE) switch to the 2.2 to 3 ohm position, not 0.47.** The label differs between versions | adapter price not found |
 | Knob sensor | SparkFun SEN-23880, TMAG5273 | $7.50, digikey.com 22321102 |
 | Motion sensor | SparkFun SEN-21208, BMA400, standard size (the small one has no INT2) | $10.50, sparkfun.com |
 | Motor driver | Adafruit DRV2605L breakout and a VG0832013D motor | $3.62 for the motor; breakout price not looked up |
@@ -37,6 +37,7 @@ No custom board needed. Every wire uses the same processor pin as the watch, so 
 | Ground | | | GND | every board |
 
 **Watch out for**
+- **Display supply.** The firmware waits 140 ms after switching the display on, because the watch's own switch is slow. The adapter is always powered, so the wait does nothing here. Keep it: the same firmware then suits both.
 - **Do not use the Arduino SCL and SDA pins (D15, D14).** They are PB8 and PB9. The watch uses PB6 and PB7.
 - **PA5 also drives the green LED** on the Nucleo. It flickers with the display clock. That is harmless.
 - **The motor driver breakout has no off switch wired out.** Its enable pin is tied to its supply, and its bus pull-ups go to that supply too. Keep it powered.

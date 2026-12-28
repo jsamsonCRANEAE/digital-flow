@@ -2,7 +2,7 @@
 Needs KiCad 7 (kicad-cli and the pcbnew Python module). New tracks: see board.py."""
 import csv, json, math, pathlib, re, shutil, subprocess, sys
 import board, lib, schematic
-from parts import P, CELL, KNOB, HEIGHT, CHECK, LAND, AXES, HALL_SPOT, BODY_OFF
+from parts import P, CELL, KNOB, HEIGHT, CHECK, LAND, AXES, HALL_SPOT, BODY_OFF, PAD
 
 HERE, OUT = lib.HERE, lib.HERE / 'out'
 SEEN = '2026-12-28'
@@ -51,7 +51,7 @@ def placement(b):
         r = f.GetReference(); p = P[r]; v = f.GetPosition(); w, l = p['size']; t = round(f.GetOrientationDegrees()) % 360
         if t % 180: w, l = l, w
         ox, oy = BODY_OFF.get(r, (0, 0)); parts[r] = dict(part=p['mpn'] or 'bare pad ' + p['value'], x=round(v.x / 1e6 - board.OX + ox, 3), y=round(board.OY - v.y / 1e6 + oy, 3), size_x=w, size_y=l, height=p['height'], turn=t, **({'round': True} if r == 'M1' else {}))
-    d = dict(units='mm', axes='x right, y towards 12 o clock, seen from the front, 0,0 at the middle of the pocket. Parts hang from the underside of the board, towards the clear back', board=dict(outline='32 x 36.3 centred on 0, 0.55, corners r 1.8; lower right corner carried down to y -18.95 for x 10.3 to 16, corner r 1.5', thick=board.THICK), cell=dict(x=CELL['x'], y=CELL['y'], diameter=24.5, thick=5.0, gap_to_board=round(HEIGHT - 5.0, 2)), knob_axis=KNOB, knob_sensing_spot=[round(v, 2) for v in spot(b)], sensor_axes=axes(b), height_available=HEIGHT, parts=dict(sorted(parts.items())))
+    d = dict(units='mm', axes='x right, y towards 12 o clock, seen from the front, 0,0 at the middle of the pocket. Parts hang from the underside of the board, towards the clear back', board=dict(outline='32 x 36.3 centred on 0, 0.55, corners r 1.8; lower right corner carried down to y -18.95 for x 10.3 to 16, corner r 1.5', thick=board.THICK), cell=dict(x=CELL['x'], y=CELL['y'], diameter=24.5, thick=5.0, gap_to_board=round(HEIGHT - CELL['thick'] - PAD, 2), pad_on_back_squeezed=PAD), knob_axis=KNOB, knob_sensing_spot=[round(v, 2) for v in spot(b)], sensor_axes=axes(b), height_available=HEIGHT, parts=dict(sorted(parts.items())))
     (OUT / 'placement.json').write_text(json.dumps(d, indent=1) + '\n')
 
 

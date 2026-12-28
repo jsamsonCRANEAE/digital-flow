@@ -71,7 +71,7 @@ def pads(b):
     return out
 
 
-def route(b, rounds='90', seed='3'):
+def route(b, rounds='160', seed='4'):
     """Find tracks with route.cpp, then widen the power tracks as far as their neighbours allow."""
     exe = HERE / 'out' / 'route'; subprocess.run(['g++', '-O3', '-std=c++17', '-o', str(exe), str(HERE / 'route.cpp')], check=True)
     poly = pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(poly); o = poly.Outline(0); edge = [(o.CPoint(i).x / 1e6 - OX, OY - o.CPoint(i).y / 1e6) for i in range(o.PointCount())]
@@ -81,12 +81,22 @@ def route(b, rounds='90', seed='3'):
     for l in r.stdout.split('\n'):
         w = l.split()
         if w: t.append(['via', w[1], float(w[2]), float(w[3]), RULES['via']] if w[0] == 'via' else [w[0], w[1], *map(float, w[2:]), RULES['track']])
-    ROUTES.write_text('[\n' + ',\n'.join(json.dumps(x) for x in widen(t, ps)) + '\n]\n'); return r.returncode
+    ROUTES.write_text('[\n' + ',\n'.join(json.dumps(x) for x in split(widen(t, ps))) + '\n]\n'); return r.returncode
 
 
 def pd(p, s):
     """Distance from a point to a line piece."""
     (ax, ay), (bx, by) = s; dx, dy = bx - ax, by - ay; L = dx * dx + dy * dy; u = max(0, min(1, ((p[0] - ax) * dx + (p[1] - ay) * dy) / L)) if L else 0; return math.hypot(p[0] - ax - u * dx, p[1] - ay - u * dy)
+
+
+def split(t):
+    """Cut a track where another of its net ends on it, so that KiCad sees the joint."""
+    ends = {(k[0], k[1], *e) for k in t if k[0] != 'via' for e in (tuple(k[2:4]), tuple(k[4:6]))}; out = []
+    for k in t:
+        if k[0] == 'via': out.append(k); continue
+        a, z = k[2:4], k[4:6]; on = sorted((math.dist(a, e[2:]), list(e[2:])) for e in ends if e[:2] == (k[0], k[1]) and list(e[2:]) not in (a, z) and pd(e[2:], (a, z)) < .002); p = [a] + [e for _, e in on] + [z]
+        out += [[k[0], k[1], *u, *v, k[6]] for u, v in zip(p, p[1:])]
+    return out
 
 
 def widen(t, ps):
@@ -114,9 +124,9 @@ def tracks(b, all_):
 
 
 def stitch(b):
-    """Extra vias under the cell springs and the processor, wherever they clear everything else."""
+    """Extra vias under the cell springs (away from their solder) and the processor, wherever they clear everything else."""
     t = json.loads(ROUTES.read_text()); ps = pads(b); new = []
-    for ref, net, pts in (('BT1', 'VBAT', [(dx, dy) for dy in (-3.6, -2.4, -1.2, 0, 1.2, 2.4, 3.6) for dx in (-.7, 0, .7)]), ('BT2', 'GND', [(dx, dy) for dx in (-6, -4, -2, 0, 2, 4, 6) for dy in (-1, 0, 1)]), ('U1', 'GND', [(dx, dy) for dx in (-1.2, -.4, .4, 1.2) for dy in (-1.2, -.4, .4, 1.2)])):
+    for ref, net, pts in (('BT1', 'VBAT', [(dx, dy) for dy in (-1.8, -.6, .6, 1.8) for dx in (-.7, 0, .7)]), ('BT2', 'GND', [(dx, dy) for dx in (-4, -2, 0, 2, 4) for dy in (-1, 0, 1)]), ('U1', 'GND', [(dx, dy) for dx in (-1.2, -.4, .4, 1.2) for dy in (-1.2, -.4, .4, 1.2)])):
         x0, y0, _ = places()[ref]; n = 0
         for dx, dy in pts:
             p = (x0 + dx, y0 + dy); ok = n < 6

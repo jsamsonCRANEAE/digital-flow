@@ -123,6 +123,7 @@ def contents():
         if q['height'] <= 0: continue
         h = min(q['height'], pz - cz - g.cell_h - .01) if n == 'BT2' else q['height']                                  # the flat spring, squeezed
         b0 = cq.Workplane('XY', origin=(q['x'], q['y'], pz - h)); c['pcb_' + n] = b0.circle(q['size_x'] / 2).extrude(h) if q.get('round') else b0.rect(q['size_x'], q['size_y']).extrude(h)
+        if n == 'BT1': c['pcb_BT1'] = c['pcb_BT1'].cut(cq.Workplane('XY', origin=(cx, cy, 0)).circle(g.cell_d / 2 + .005).extrude(20))      # the side spring, pushed back by the cell
         if (q['x'] - cx) ** 2 + (q['y'] - cy) ** 2 < 17 ** 2 and n != 'BT2': ring = ring.cut(cq.Workplane('XY', origin=(q['x'], q['y'], pz - q['height'] - .15)).rect(q['size_x'] + .3, q['size_y'] + .3).extrude(9))
     ring = ring.cut(cq.Workplane('XY', origin=(cx + 13, cy, 0)).rect(3.4, 9.6).extrude(20)); c['cell_ring'] = cq.Workplane(obj=max(ring.solids().vals(), key=lambda v: v.Volume()))      # keeps the can, which is +, off the steel. Open where the side spring touches
     m = d['parts']['M1']; c['motor_mount'] = cq.Workplane('XY', origin=(m['x'], m['y'], z['gasket'] + .01)).circle(3.4).extrude(pz - m['height'] - z['gasket'] - .02)      # hard spacer with a rubber face: presses the motor to the back, so the wrist feels it
@@ -167,7 +168,7 @@ def check(parts):
     rep['clearance_mm'] = {'display to steel': min(d('display', '3_body'), d('display', '2_body_with_lugs')), 'window to frame': d('window', '4_window_frame'), 'cell to back plate': d('coin_cell', '1_back'), 'motor to back plate': d('pcb_M1', '1_back'), 'knob sensor to body': min(d('pcb_U2', '2_body_with_lugs'), d('pcb_U2', '3_body')), 'cell to body': d('coin_cell', '2_body_with_lugs'), 'flex to body': min(d('flex', '2_body_with_lugs'), d('flex', '3_body')), 'board to body': d('board', '3_body')}
     rep['thinnest_wall_mm'] = {'screw to pocket': round(g.sy - g.in_l / 2 - g.tap / 2, 2), 'seal between pocket and screw': round(g.sy - g.in_l / 2 - .2 - 1.1, 2), 'screw head to outside': round(g.l / 2 - g.sy - 1.95, 2), 'window opening to outside': round((g.w - g.win_w) / 2, 2)}
     under = z['frame'] - .05 - g.disp_t - g.foam - .8; rep['magnet_to_sensor_mm'] = round(THICK + g.lift + .15 - under, 2); f = lambda R, a, b: b / (R * R + b * b) ** .5 - a / (R * R + a * a) ** .5; B = lambda gap: round(1320 / 4 * (f(g.mag_od / 2, gap, gap + g.mag_t) - f(g.mag_id / 2, gap, gap + g.mag_t)), 2); gap = rep['magnet_to_sensor_mm'] + .4; rep['knob_field_mT'] = {'at_rest': B(gap), 'pressed': B(gap - .3)}; rep['height_under_board_mm'] = round(under - g.back, 2)
-    rep['thread_in_steel_mm'] = round(g.screw_len + .4 - z['body_a'] - .05, 2)
+    q = json.loads((HERE.parent / 'electronics' / 'out' / 'placement.json').read_text()); e = q['parts']['BT1']; rep['side_spring_squeezed_mm'] = round(q['cell']['x'] + g.cell_d / 2 - (e['x'] - e['size_x'] / 2), 2); rep['thread_in_steel_mm'] = round(g.screw_len + .4 - z['body_a'] - .05, 2)
     rep['size_mm'] = {'wide': g.w, 'long': g.l, 'across_lugs': g.l + 2 * g.lug_out, 'thick': round(THICK, 2), 'thick_at_knob': round(THICK + .12 + g.knob_h, 2)}; rep['borders_mm'] = {'top': round(g.l / 2 - VIEW_Y - g.view / 2, 2), 'side': round((g.w - g.view) / 2, 2), 'chin': round(g.l / 2 + VIEW_Y - g.view / 2, 2)}
     rep['mass_g'] = round(rep['mass_g'], 1)
     return rep
@@ -185,4 +186,4 @@ if __name__ == '__main__':
     exporters.export(bonded, str(OUT / 'stl' / 'bonded_body.stl'), tolerance=.008, angularTolerance=.08)
     asm.export(str(OUT / 'eink_watch.step'))
     rep = check(parts); (OUT / 'checks.json').write_text(json.dumps(rep, indent=1)); print(json.dumps(rep, indent=1))
-    assert not rep['bad_solids'], rep['bad_solids']; assert not rep['overlaps'], rep['overlaps']; assert min(rep['clearance_mm'].values()) >= 0.05; assert rep['thinnest_wall_mm']['seal between pocket and screw'] >= 1; assert min(rep['thinnest_wall_mm'].values()) >= 0.4; assert abs(rep['borders_mm']['top'] - rep['borders_mm']['side']) < .01
+    assert not rep['bad_solids'], rep['bad_solids']; assert not rep['overlaps'], rep['overlaps']; assert min(rep['clearance_mm'].values()) >= 0.05; assert .15 <= rep['side_spring_squeezed_mm'] <= .5; assert rep['thinnest_wall_mm']['seal between pocket and screw'] >= 1; assert min(rep['thinnest_wall_mm'].values()) >= 0.4; assert abs(rep['borders_mm']['top'] - rep['borders_mm']['side']) < .01
