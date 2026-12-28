@@ -135,12 +135,21 @@ The open song is in `localStorage` (`swell.v1`), where older versions of the pag
 - With **Each band as its own file** on, the slow drift of the instruments runs a little differently, so that mix is not the same file as one without it. It is equally loud.
 - Moving bands costs processing. In the fullest part of the starter song at 96 kHz an export took 50% of real time with every band moved, against 37% with none, on the test machine. Playing live takes more, about 60% with none moved, because the cheaper way to make the rooms is only used in exports. If a slower computer stutters, play at 48 kHz: the export can still be 96.
 
+## No sound?
+
+Swell says so when it notices. What it cannot see is where your computer sends the sound.
+
+- **The playhead moves**: sound is being made and goes somewhere else. On Windows, click the speaker in the taskbar and look at the chosen output. An audio interface often takes over, and Bluetooth headphones can go quiet while a microphone is in use
+- **It stands still**: the output did not start. Another program may be holding it. Swell tries again by itself at the output's own rate. Under **BPM**, **Audio engine** sets it by hand
+- **iPhone**: the ring switch can silence web pages. Swell asks to be treated as music, which has not been tried on an iPhone yet
+
 ## Tests
 
     node test/swell.test.js                  # all
     node test/swell.test.js gestures layout  # some
 
     node test/record.test.js 96000           # also 44100, playing, timing and section; Linux with PulseAudio
+    node test/webkit.test.js                 # is it heard in Safari's engine; Linux, see the top of the file for what it needs
 
 Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops strum strings font takes arrange punch real without again touch play perform after mine safe own mix fix edges chords harmony hum feel keep heard`. `safe` covers saving, songs, versions and song files, `own` the loops of a section and how hard a note is, `mix` the room, loudness and the band files, `fix` and `edges` the notes of a take, `chords` and `harmony` the chords, `hum` singing and tapping, `feel` keys, controller and coming straight in, `keep` what **Keep what I just played** gives back, `heard` whether sound goes out under the browser's own rules. The eight before them cover the instruments: tuning, a browser that can't make them, a second visit, how they answer the hand, playing, recording a performance, keeping one afterwards, and instruments of your own.
 
