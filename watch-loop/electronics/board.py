@@ -1,0 +1,142 @@
+"""Makes watch.kicad_pcb from parts.py, placement.csv and the stored tracks in routes.json.
+python3 board.py          place the parts and lay the stored tracks
+python3 board.py route    place the parts, then find new tracks with route.cpp (needs g++, takes a few minutes)
+KiCad x = 100 + x and y = 100 - y. F.Cu faces the display. Every part is on B.Cu, facing the clear back."""
+import csv, json, math, os, subprocess, sys
+import pcbnew
+import lib
+from parts import P, NETS, OX, OY, TAB_X, TAB_Y, THICK, RIBBON
+
+HERE = lib.HERE
+PCB, ROUTES = HERE / 'watch.kicad_pcb', HERE / 'routes.json'
+LAYERS = 4                         # with two layers, 8 nets still crossed after 70 rounds
+mm = pcbnew.FromMM
+at = lambda x, y: pcbnew.VECTOR2I(mm(round(OX + x, 4)), mm(round(OY - y, 4)))
+WIDE = {'VBAT': .3, 'VEPD': .3, 'VBUZZ': .3, 'GND': .25, 'SW': .3, 'FLY': .25, 'VGH': .2, 'VGL': .2, 'RESE': .25, 'MOTOR_P': .2, 'MOTOR_N': .2}
+RULES = dict(clearance=.127, track=.15, via=.45, drill=.2, edge=.25)
+
+
+def places(): return {r['ref']: (float(r['x']), float(r['y']), float(r['turn'])) for r in csv.DictReader(open(HERE / 'placement.csv'))}
+
+
+def project():
+    cls = [dict(name='Default', clearance=RULES['clearance'], track_width=RULES['track'], via_diameter=RULES['via'], via_drill=RULES['drill'], bus_width=12, diff_pair_gap=.25, diff_pair_via_gap=.25, diff_pair_width=.2, line_style=0, microvia_diameter=.3, microvia_drill=.1, pcb_color='rgba(0, 0, 0, 0.000)', schematic_color='rgba(0, 0, 0, 0.000)', wire_width=6)]
+    pat = []
+    for w in sorted(set(WIDE.values())): cls.append({**cls[0], 'name': f'W{int(w * 100)}', 'track_width': w})
+    for n, w in WIDE.items(): pat.append(dict(netclass=f'W{int(w * 100)}', pattern=n))
+    r = dict(min_clearance=RULES['clearance'], min_track_width=.127, min_via_diameter=RULES['via'], min_through_hole_diameter=RULES['drill'], min_via_annular_width=.125, min_copper_edge_clearance=RULES['edge'], min_hole_clearance=.2, min_hole_to_hole=.25, min_silk_clearance=0.0, solder_mask_clearance=0.0, solder_mask_min_width=0.0, min_resolved_spokes=1, min_text_height=.6, min_text_thickness=.08)
+    off = {k: 'ignore' for k in ('silk_overlap', 'silk_over_copper', 'silk_edge_clearance', 'lib_footprint_issues', 'lib_footprint_mismatch', 'footprint_type_mismatch', 'text_height', 'text_thickness')}
+    (HERE / 'watch.kicad_pro').write_text(json.dumps(dict(board=dict(design_settings=dict(rules=r, rule_severities=off)), net_settings=dict(classes=cls, meta=dict(version=3), net_colors=None, netclass_assignments=None, netclass_patterns=pat), meta=dict(filename='watch.kicad_pro', version=1), schematic=dict(), sheets=[], text_variables=dict()), indent=1) + '\n')
+
+
+def outline(b):
+    """32 x 36.3 centred on 0, 0.55, with the lower right corner carried down to hold the knob sensor."""
+    L, R, B, T, r, rt, c = -16.0, 16.0, -17.6, 18.7, 1.8, 1.5, .8
+    def line(a, z): s = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_SEGMENT); s.SetStart(at(*a)); s.SetEnd(at(*z)); add(s)
+    def arc(cx, cy, rad, a0, a1): p = [at(cx + rad * math.cos(math.radians(a)), cy + rad * math.sin(math.radians(a))) for a in (a0, (a0 + a1) / 2, a1)]; s = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_ARC); s.SetArcGeometry(*p); add(s)
+    def add(s): s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(mm(.05)); b.Add(s)
+    line((L + r, T), (R - r, T)); arc(R - r, T - r, r, 90, 0); line((R, T - r), (R, TAB_Y + rt)); arc(R - rt, TAB_Y + rt, rt, 0, -90); line((R - rt, TAB_Y), (TAB_X + .4, TAB_Y)); arc(TAB_X + .4, TAB_Y + .4, .4, 270, 180)
+    line((TAB_X, TAB_Y + .4), (TAB_X, B - c)); arc(TAB_X - c, B - c, c, 0, 90) if B - c > TAB_Y + .4 else None
+    line((TAB_X - c, B), (L + r, B)); arc(L + r, B + r, r, 270, 180); line((L, B + r), (L, T - r)); arc(L + r, T - r, r, 180, 90)
+
+
+def zone(b, net, layer, prio=0):
+    z = pcbnew.ZONE(b); z.SetLayer(layer); z.SetNet(b.FindNet(net)); o = z.Outline(); o.NewOutline()
+    for x, y in ((-16, 18.7), (16, 18.7), (16, TAB_Y), (TAB_X, TAB_Y), (TAB_X, -17.6), (-16, -17.6)): o.Append(at(x, y))
+    z.SetLocalClearance(mm(.15)); z.SetMinThickness(mm(.15)); z.SetThermalReliefGap(mm(.18)); z.SetThermalReliefSpokeWidth(mm(.2)); z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL); z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS); z.SetAssignedPriority(prio); z.SetZoneName(f'{net} {b.GetLayerName(layer)}'); b.Add(z); return z
+
+
+def place():
+    project(); b = pcbnew.BOARD(); b.SetCopperLayerCount(LAYERS); b.GetDesignSettings().SetBoardThickness(mm(THICK)); b.SetFileName(str(PCB)); outline(b); nets = {}
+    for i, n in enumerate(sorted(NETS), 1): nets[n] = pcbnew.NETINFO_ITEM(b, n, i); b.Add(nets[n])
+    pos = places()
+    for ref, p in P.items():
+        d, name = lib.fp_path(p['fp']); f = pcbnew.FootprintLoad(d, name); x, y, turn = pos[ref]; b.Add(f); f.SetReference(ref); f.SetValue(p['value']); f.SetFPID(pcbnew.LIB_ID(*p['fp'].split(':')))
+        f.SetPosition(at(x, y)); f.Flip(at(x, y), True); f.SetOrientationDegrees(turn); f.Reference().SetTextSize(pcbnew.VECTOR2I(mm(.6), mm(.6))); f.Reference().SetTextThickness(mm(.1)); f.Reference().SetVisible(False); f.Value().SetVisible(False)
+        f.SetAttributes(f.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_POS_FILES | pcbnew.FP_EXCLUDE_FROM_BOM if ref.startswith('TP') else f.GetAttributes())
+        for q in f.Pads():
+            net = p['pins'].get(q.GetNumber())
+            if net: q.SetNet(nets[net])
+    return b
+
+
+def pads(b):
+    """Every pad as a plain box in contract coordinates: ref, pin, net, x0, y0, x1, y1."""
+    out = []
+    for f in b.GetFootprints():
+        for q in f.Pads():
+            if q.GetNumber() or q.IsOnCopperLayer():
+                if not q.IsOnLayer(pcbnew.B_Mask): continue          # paste-only helpers
+                r = q.GetBoundingBox(); out.append((f.GetReference(), q.GetNumber(), q.GetNetname(), r.GetLeft() / 1e6 - OX, OY - r.GetBottom() / 1e6, r.GetRight() / 1e6 - OX, OY - r.GetTop() / 1e6))
+    return out
+
+
+def route(b, rounds='90', seed='3'):
+    """Find tracks with route.cpp, then widen the power tracks as far as their neighbours allow."""
+    exe = HERE / 'out' / 'route'; subprocess.run(['g++', '-O3', '-std=c++17', '-o', str(exe), str(HERE / 'route.cpp')], check=True)
+    poly = pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(poly); o = poly.Outline(0); edge = [(o.CPoint(i).x / 1e6 - OX, OY - o.CPoint(i).y / 1e6) for i in range(o.PointCount())]
+    names = sorted(NETS); plane = {'GND', 'VBAT'} if LAYERS == 4 else {'GND'}; ps = pads(b)
+    text = f'{len(edge)}\n' + ''.join(f'{x:.4f} {y:.4f}\n' for x, y in edge) + f'{len(names)}\n' + ''.join(f'{n} {int(n in plane)} {WIDE.get(n, .15)}\n' for n in names) + f'{len(ps)}\n' + ''.join(f'{names.index(n) if n else -1} {x0:.4f} {y0:.4f} {x1:.4f} {y1:.4f} {int((x1 - x0) * (y1 - y0) > 6)}\n' for _, _, n, x0, y0, x1, y1 in ps)
+    r = subprocess.run([str(exe), rounds, seed], input=text, capture_output=True, text=True); print(r.stderr[-900:]); exe.unlink(); t = []
+    for l in r.stdout.split('\n'):
+        w = l.split()
+        if w: t.append(['via', w[1], float(w[2]), float(w[3]), RULES['via']] if w[0] == 'via' else [w[0], w[1], *map(float, w[2:]), RULES['track']])
+    ROUTES.write_text('[\n' + ',\n'.join(json.dumps(x) for x in widen(t, ps)) + '\n]\n'); return r.returncode
+
+
+def pd(p, s):
+    """Distance from a point to a line piece."""
+    (ax, ay), (bx, by) = s; dx, dy = bx - ax, by - ay; L = dx * dx + dy * dy; u = max(0, min(1, ((p[0] - ax) * dx + (p[1] - ay) * dy) / L)) if L else 0; return math.hypot(p[0] - ax - u * dx, p[1] - ay - u * dy)
+
+
+def widen(t, ps):
+    def seg(a, c): return (a[2:4], a[4:6])
+    def cross(s, q): f = lambda a, b, c: (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); return f(*s, q[0]) * f(*s, q[1]) < 0 and f(*q, s[0]) * f(*q, s[1]) < 0
+    def ss(s, q): return 0 if cross(s, q) else min(pd(s[0], q), pd(s[1], q), pd(q[0], s), pd(q[1], s))
+    for k in t:
+        if k[0] == 'via' or WIDE.get(k[1], 0) <= k[6]: continue
+        s, room = (k[2:4], k[4:6]), 9.0
+        for q in t:
+            if q[1] == k[1] or q is k: continue
+            if q[0] == 'via': room = min(room, pd(q[2:4], s) - q[4] / 2)
+            elif q[0] == k[0]: room = min(room, ss(s, (q[2:4], q[4:6])) - q[6] / 2)
+        if k[0] == 'B.Cu':
+            for _, _, n, x0, y0, x1, y1 in ps:
+                if n != k[1]: c = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]; room = min(room, 0 if x0 < s[0][0] < x1 and y0 < s[0][1] < y1 else min(ss(s, (c[i], c[i - 1])) for i in range(4)))
+        k[6] = round(max(k[6], min(WIDE[k[1]], math.floor((2 * (room - RULES['clearance'] - .003)) * 100) / 100)), 3)
+    return t
+
+
+def tracks(b, all_):
+    for t in all_:
+        if t[0] == 'via': v = pcbnew.PCB_VIA(b); v.SetPosition(at(*t[2:4])); v.SetWidth(mm(t[4])); v.SetDrill(mm(RULES['drill'])); v.SetNet(b.FindNet(t[1])); b.Add(v)
+        else: k = pcbnew.PCB_TRACK(b); k.SetLayer(b.GetLayerID(t[0])); k.SetStart(at(*t[2:4])); k.SetEnd(at(*t[4:6])); k.SetWidth(mm(t[6])); k.SetNet(b.FindNet(t[1])); b.Add(k)
+
+
+def stitch(b):
+    """Extra vias under the cell springs and the processor, wherever they clear everything else."""
+    t = json.loads(ROUTES.read_text()); ps = pads(b); new = []
+    for ref, net, pts in (('BT1', 'VBAT', [(dx, dy) for dy in (-3.6, -2.4, -1.2, 0, 1.2, 2.4, 3.6) for dx in (-.7, 0, .7)]), ('BT2', 'GND', [(dx, dy) for dx in (-6, -4, -2, 0, 2, 4, 6) for dy in (-1, 0, 1)]), ('U1', 'GND', [(dx, dy) for dx in (-1.2, -.4, .4, 1.2) for dy in (-1.2, -.4, .4, 1.2)])):
+        x0, y0, _ = places()[ref]; n = 0
+        for dx, dy in pts:
+            p = (x0 + dx, y0 + dy); ok = n < 6
+            for q in t + new:
+                d = math.dist(p, q[2:4]) if q[0] == 'via' else pd(p, (q[2:4], q[4:6])); own = q[1] == net
+                if (q[0] == 'via' and d < (.5 if own else .6)) or (q[0] != 'via' and not own and d < .225 + q[6] / 2 + .14): ok = False
+            if ok: new.append(['via', net, round(p[0], 3), round(p[1], 3), RULES['via']]); n += 1
+    return new
+
+
+def finish():
+    b = place(); tracks(b, json.loads(ROUTES.read_text()) + stitch(b))
+    zone(b, 'GND', pcbnew.F_Cu); zone(b, 'GND', pcbnew.B_Cu)
+    if LAYERS == 4: zone(b, 'GND', pcbnew.In1_Cu); zone(b, 'VBAT', pcbnew.In2_Cu)
+    for x, y, t, s in ((0, -.9, 'NOT BUILT OR TESTED', .8), (0, 14.4, 'WATCH A', .9)):
+        k = pcbnew.PCB_TEXT(b); k.SetText(t); k.SetPosition(at(x, y)); k.SetLayer(pcbnew.B_SilkS); k.SetMirrored(True); k.SetTextSize(pcbnew.VECTOR2I(mm(s), mm(s))); k.SetTextThickness(mm(.12)); b.Add(k)
+    pcbnew.SaveBoard(str(PCB), b, True); b = pcbnew.LoadBoard(str(PCB)); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); pcbnew.SaveBoard(str(PCB), b, True); return b
+
+
+if __name__ == '__main__':
+    (HERE / 'out').mkdir(exist_ok=True); lib.write_footprints(); lib.write_symbols()
+    if 'route' in sys.argv: route(place(), *sys.argv[2:4])
+    finish()

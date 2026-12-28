@@ -1,0 +1,3 @@
+// Turns the four KiCad plots into pictures, 40 dots a millimetre
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), dir = path.join(__dirname, 'out/tex');
+(async () => { const b = await chromium.launch(); await Promise.all(['FCu', 'BCu', 'FMask', 'BMask'].map(async l => { const p = await b.newPage({ viewport: { width: 1282, height: 1508 } }); await p.setContent(`<body style="margin:0;background:#fff">${fs.readFileSync(`${dir}/pcb_${l}.svg`, 'utf8').replace(/<\?xml[^>]*>|<!DOCTYPE[^>]*>/g, '')}<style>svg{display:block;width:1282px;height:1508px}</style>`); await p.screenshot({ path: `${dir}/pcb_${l}.png` }); })); await b.close(); })();

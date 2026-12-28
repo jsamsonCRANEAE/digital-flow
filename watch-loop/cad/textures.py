@@ -49,24 +49,16 @@ def mask():                                                    # black print und
     d.text((X(L), Yy(top)), 'NO RADIO', font=f, fill=c, anchor='lm'); d.text((X(R), Yy(top)), 'NO CHARGER', font=f, fill=c, anchor='rm'); d.text((X(L), Yy(bot)), 'E-INK 200×200', font=f, fill=c, anchor='lm'); d.text((X(R), Yy(bot)), 'TURN TO SET', font=f, fill=(255, 92, 30), anchor='rm')
     im.save(T / 'mask_color.png')
 
-def board(n=60):                                               # drawn as you see it through the clear back; the underside is mirrored when applied
-    W, H = int(32 * n), int(36.3 * n)
+def board(n=60):                                               # the real board, in matte black with gold pads: copper and solder openings straight from the KiCad file (board_art.sh plots them)
+    W, H = int(32.05 * n), int(37.7 * n); from scipy.ndimage import binary_erosion
+    L = lambda f: np.asarray(Image.open(T / f).convert('L').resize((W, H), Image.LANCZOS), float) / 255 < .5
     def sheet(back):
-        im = Image.new('RGB', (W, H), (11, 11, 12)); d = ImageDraw.Draw(im); m = -1 if back else 1; X = lambda x: (m * x + 16) * n; Yy = lambda y: (18.7 - y) * n; ink = (214, 214, 208); dim = (40, 40, 43); org = (255, 84, 20)
-        for i in range(39):
-            for j in range(44):
-                x, y = -15.2 + i * .8, -17 + j * .8
-                if (x * x + (y - 5) ** 2) ** .5 > 14.6 or not back: d.ellipse((X(x) - .11 * n, Yy(y) - .11 * n, X(x) + .11 * n, Yy(y) + .11 * n), fill=dim)
-        box = lambda x, y, w, l, t, dy=0, col=ink: (d.rectangle((min(X(x - w / 2), X(x + w / 2)), Yy(y + l / 2), max(X(x - w / 2), X(x + w / 2)), Yy(y - l / 2)), outline=col, width=5, fill=(11, 11, 12)), d.text((X(x), Yy(y + dy)), t, font=F(500, int(1.25 * n)), fill=col, anchor='mm') if t else None)
-        if back:
-            for i in range(60):
-                a = i * np.pi / 30; r0, r1 = 12.95, 13.55 if i % 5 else 14.2; d.line((X(r0 * np.sin(a)), Yy(5 + r0 * np.cos(a)), X(r1 * np.sin(a)), Yy(5 + r1 * np.cos(a))), fill=org if i == 0 else ink, width=5 if i % 5 else 9)
-            box(-10.2, -12.6, 8.2, 8.2, ''); box(4.2, -12.4, 14.4, 5, ''); box(13.6, -11.4, 3.9, 3.9, ''); box(14, -7.6, 2.9, 2.9, ''); box(12.6, -15.9, 2.7, 2.7, '', col=org)
-            d.text((X(-11.2), Yy(-7.7)), 'STM32U031', font=F(500, int(1.2 * n)), fill=ink, anchor='rm' if m < 0 else 'lm'); d.text((X(4.2), Yy(-15.7)), 'DISPLAY', font=F(500, int(1.2 * n)), fill=ink, anchor='mm'); d.text((X(10.7), Yy(-16.4)), 'KNOB', font=F(500, int(1.2 * n)), fill=org, anchor='lm')
-        else:
-            matrix(d, '0001', X(-13.4), Yy(-3.2), .8 * n, .27 * n, fill=ink); d.text((X(-13.6), Yy(-12.4)), 'E-INK WATCH', font=F(600, int(3.1 * n)), fill=ink, anchor='lm'); d.text((X(-13.6), Yy(-15.4)), 'REV A', font=F(500, int(1.9 * n)), fill=org, anchor='lm')
+        cu, pads = (L(f'pcb_{k}.png') for k in (('BCu', 'BMask') if back else ('FCu', 'FMask'))); im = np.full((H, W, 3), (13, 13, 14), float); im[cu] = (24, 24, 26); edge = cu & ~binary_erosion(cu, iterations=3); im[edge] = (34, 34, 37); im[pads] = (196, 152, 84)
+        im = Image.fromarray(im.astype(np.uint8)); im = im.transpose(Image.FLIP_LEFT_RIGHT) if back else im; d = ImageDraw.Draw(im); m = -1 if back else 1; X = lambda x: (m * x + 16.025) * n; Yy = lambda y: (18.725 - y) * n; ink = (214, 214, 208); org = (255, 84, 20)
+        if back: d.text((X(0), Yy(18.05)), 'E-INK WATCH  REV A', font=F(500, int(1.0 * n)), fill=ink, anchor='mm')
+        else: matrix(d, '0001', X(-13.4), Yy(-3.2), .8 * n, .27 * n, fill=ink); d.text((X(-13.6), Yy(-12.4)), 'E-INK WATCH', font=F(600, int(3.1 * n)), fill=ink, anchor='lm'); d.text((X(-13.6), Yy(-15.4)), 'REV A', font=F(500, int(1.9 * n)), fill=org, anchor='lm')
         return im
-    im = Image.new('RGB', (2 * W, H)); im.paste(sheet(False), (0, 0)); im.paste(sheet(True), (W, 0)); im.save(T / 'board_color.png')      # left half: top. Right half: underside
+    im = Image.new('RGB', (2 * W, H)); im.paste(sheet(False), (0, 0)); im.paste(sheet(True), (W, 0)); im.save(T / 'board_color.png')      # left half: top. Right half: underside, as you see it through the back
 
 def cell(n=60):                                                # the coin cell's face, 24.5 mm across, already the right way round for the clear back
     W = int(24.5 * n); a = np.full((W, W), .60) + rnd.standard_normal((W, W)) * .006; im = Image.fromarray((np.dstack([a, a, a * .99]) * 255).astype(np.uint8)); d = ImageDraw.Draw(im); c = (52, 52, 54); m = W / 2

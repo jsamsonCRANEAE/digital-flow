@@ -28,7 +28,7 @@ STM32U073KCU6 (UFQFPN32, 256 KB flash, 40 KB RAM). Pin numbers come from ST's ow
 | 23, 24 | PA13, PA14 | SWDIO, SWCLK | Programming pads |
 | 25 | PA15 | BUZZ_ON | Motor driver supply switch, high = on |
 | 26 | PB3 | MOTION_INT2 | Motion sensor, second interrupt |
-| 27 | PB4 | KNOB_INT | Knob sensor interrupt |
+| 27 | PB4 | KNOB_INT | Knob sensor interrupt. Needs the chip's own pull-up. Not used yet: the firmware polls |
 | 28 | PB5 | MOTION_INT1 | Motion sensor, first interrupt |
 | 29, 30 | PB6, PB7 | SCL, SDA | I2C1: motion, knob, motor driver |
 | 31 | PF3 | BOOT0 | Pulled low |
@@ -50,12 +50,16 @@ The I2C pull-ups go to a supply that stays on. The motor driver must not drag th
 - Pocket in the steel: 33.0 x 38.5, corners r 1.2, centred on 0, 0. Every part goes on the board's underside, facing the clear back.
 - Board: 32 x 36.3 x 0.8, centred on 0, 0.55, plus a tab for the knob sensor.
 - Knob axis: x = 12.6, y = -18.6. The sensor's centre must be within 1.5 mm of it.
-- Display ribbon: 12.5 wide, centred on x = 4.2, wraps the bottom edge and runs 0.5 mm below the board to a 24-pin socket. No parts under it.
-- Height under the board: 5.78 now. The foam can shrink from 0.8 to 0.5, which makes it 6.08.
-- Cell: CR2450, 24.5 across, 5.0 thick, centred on x = 0, y from 4.0 to 6.3. It drops in from the back and leaves the same way.
+- Display ribbon: 12.5 wide, centred on x = 0, wraps the bottom edge and runs 0.5 mm below the board to a 24-pin socket. No parts under it. Centred because two open watch designs with this display have it there. Check a real one on a paper print of the board first.
+- Height under the board: 6.08, with 0.5 foam behind the display.
+- Cell: CR2450, 24.5 across, 5.0 thick, centred on 0, 6.3. It drops in from the back and leaves the same way. A soft 0.5 pad on the back pushes it onto the flat - spring. A side spring touches the rim for +. A nylon ring keeps the can, which is +, off the steel.
 - The light sensor must not be hidden by the cell.
+- The motor sits on the board. A hard spacer with a rubber face presses it to the back, so the wrist feels it and the foam does not soak it up.
+- Which way the sensors face, seen from the front. Knob sensor: X to 3 o'clock, Y to 12, Z to the display. Motion sensor: X to 9 o'clock, Y to 12, Z to the back. Unproven until the bench test: an axis pointing at the sky should read +1 g.
+- `out/placement.json` holds every part's position. The case model reads it.
 
 ## Limits
 
-- Nothing pulls more than 15 mA from the cell. The capacitor on the display supply carries the start-up peak.
+- Nothing pulls more than 15 mA from the cell. The capacitors on the display supply (200 uF) carry the start-up peak. They take up to 132 ms to fill, so wait 140 ms before talking to the display.
+- The motor at full strength would pull about 44 mA. The firmware holds it near 0.6 V.
 - Everything asleep: 7 uA or less, with the motion sensor on.

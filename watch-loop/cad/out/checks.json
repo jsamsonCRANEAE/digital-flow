@@ -1,14 +1,16 @@
 {
  "bad_solids": [],
  "overlaps": [],
- "mass_g": 91.2,
+ "mass_g": 92.4,
  "clearance_mm": {
   "display to steel": 0.16,
   "window to frame": 0.2,
-  "cell to back plate": 0.63,
-  "cell to body": 1.4,
+  "cell to back plate": 0.35,
+  "motor to back plate": 2.83,
+  "knob sensor to body": 0.4,
+  "cell to body": 0.7,
   "flex to body": 0.05,
-  "board to body": 0.299
+  "board to body": 0.3
  },
  "thinnest_wall_mm": {
   "screw to pocket": 1.55,
@@ -17,6 +19,10 @@
   "window opening to outside": 3.3
  },
  "magnet_to_sensor_mm": 5.96,
+ "knob_field_mT": {
+  "at_rest": 4.36,
+  "pressed": 4.83
+ },
  "height_under_board_mm": 6.08,
  "thread_in_steel_mm": 3.85,
  "size_mm": {

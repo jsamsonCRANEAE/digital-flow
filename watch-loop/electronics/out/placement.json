@@ -1,0 +1,691 @@
+{
+ "units": "mm",
+ "axes": "x right, y towards 12 o clock, seen from the front, 0,0 at the middle of the pocket. Parts hang from the underside of the board, towards the clear back",
+ "board": {
+  "outline": "32 x 36.3 centred on 0, 0.55, corners r 1.8; lower right corner carried down to y -18.95 for x 10.3 to 16, corner r 1.5",
+  "thick": 0.8
+ },
+ "cell": {
+  "x": 0.0,
+  "y": 6.3,
+  "diameter": 24.5,
+  "thick": 5.0,
+  "gap_to_board": 0.78
+ },
+ "knob_axis": [
+  12.6,
+  -18.6
+ ],
+ "knob_sensing_spot": [
+  12.72,
+  -17.8
+ ],
+ "sensor_axes": {
+  "U2 TMAG5273A1QDBVR": {
+   "X points to": "+x (3 o clock)",
+   "Y points to": "+y (12 o clock)",
+   "Z points": "towards the display",
+   "sign": "a field pointing this way reads positive",
+   "source": "TI's figure, reproduced in SparkFun's TMAG5273 guide"
+  },
+  "U3 BMA400": {
+   "X points to": "-x (9 o clock)",
+   "Y points to": "+y (12 o clock)",
+   "Z points": "towards the clear back",
+   "sign": "this axis pointing at the sky should read +1 g",
+   "source": "axis arrows in SparkFun's BMA400 board file; signs UNCONFIRMED, Bosch's own figure not seen"
+  }
+ },
+ "height_available": 5.78,
+ "parts": {
+  "BT1": {
+   "part": "110",
+   "x": 13.82,
+   "y": 6.3,
+   "size_x": 2.7,
+   "size_y": 9.1,
+   "height": 3.17,
+   "turn": 90
+  },
+  "BT2": {
+   "part": "112",
+   "x": 0.0,
+   "y": 6.3,
+   "size_x": 15.9,
+   "size_y": 7.6,
+   "height": 1.05,
+   "turn": 0
+  },
+  "C1": {
+   "part": "GRM155R71C104KA88D",
+   "x": -10.95,
+   "y": -1.55,
+   "size_x": 1.0,
+   "size_y": 0.5,
+   "height": 0.55,
+   "turn": 180
+  },
+  "C10": {
+   "part": "GRM31CR60J107ME39L",
+   "x": 13.6,
+   "y": 13.5,
+   "size_x": 1.6,
+   "size_y": 3.2,
+   "height": 1.8,
+   "turn": 90
+  },
+  "C11": {
+   "part": "GRM31CR60J107ME39L",
+   "x": 9.25,
+   "y": -5.65,
+   "size_x": 1.6,
+   "size_y": 3.2,
+   "height": 1.8,
+   "turn": 90
+  },
+  "C12": {
+   "part": "GRM155R61A105KE15D",
+   "x": 0.0,
+   "y": -8.7,
+   "size_x": 1.0,
+   "size_y": 0.5,
+   "height": 0.55,
+   "turn": 180
+  },
+  "C13": {
+   "part": "GRM188R61H105KAALD",
+   "x": 13.2,
+   "y": -11.25,
+   "size_x": 1.6,
+   "size_y": 0.8,
+   "height": 0.9,
+   "turn": 180
+  },
+  "C14": {
+   "part": "GRM188R61H105KAALD",
+   "x": 4.25,
+   "y": -7.7,
+   "size_x": 0.8,
+   "size_y": 1.6,
+   "height": 0.9,
+   "turn": 90
+  },
+  "C15": {
+   "part": "GRM188R61H105KAALD",
+   "x": 6.55,
+   "y": -6.65,
+   "size_x": 1.6,
+   "size_y": 0.8,
+   "height": 0.9,
+   "turn": 0
+  },
+  "C16": {
+   "part": "GRM188R61H105KAALD",
+   "x": 2.7,
+   "y": -7.7,
+   "size_x": 0.8,
+   "size_y": 1.6,
+   "height": 0.9,
+   "turn": 90
+  },
+  "C17": {
+   "part": "GRM188R61H105KAALD",
+   "x": 6.55,
+   "y": -8.2,
+   "size_x": 1.6,
+   "size_y": 0.8,
+   "height": 0.9,
+   "turn": 0
+  },
+  "C18": {
+   "part": "GRM188R61H105KAALD",
+   "x": -2.6,
+   "y": -8.45,
+   "size_x": 1.6,
+   "size_y": 0.8,
+   "height": 0.9,
+   "turn": 0
+  },
+  "C19": {
+   "part": "GRM188R61H105KAALD",
+   "x": 8.7,
+   "y": -9.75,
+   "size_x": 1.6,
+   "size_y": 0.8,
+   "height": 0.9,
+   "turn": 0
+  },
+  "C2": {
+   "part": "GRM155R71C104KA88D",
+   "x": -14.8,
+   "y": -9.45,
+   "size_x": 1.0,
+   "size_y": 0.5,
+   "height": 0.55,
+   "turn": 0
+  },
+  "C20": {
+   "part": "GRM155R61A105KE15D",
+   "x": 1.45,
+   "y": -8.25,
+   "size_x": 0.5,
+   "size_y": 1.0,
+   "height": 0.55,
+   "turn": 90
+  },
+  "C21": {
+   "part": "GRM155R71C104KA88D",
+   "x": 15.2,
+   "y": -17.05,
+   "size_x": 0.5,
+   "size_y": 1.0,
+   "height": 0.55,
+   "turn": 90
+  },
+  "C22": {
+   "part": "GRM155R71C104KA88D",
+   "x": -14.15,
+   "y": 9.35,
+   "size_x": 1.0,
+   "size_y": 0.5,
+   "height": 0.55,
+   "turn": 180
+  },
+  "C23": {
+   "part": "GRM155R71C104KA88D",
+   "x": -13.65,
+   "y": 5.75,
+   "size_x": 1.0,
+   "size_y": 0.5,
+   "height": 0.55,
+   "turn": 180
+  },
+  "C24": {
+   "part": "GRM155R71H102KA01D",
+   "x": -10.8,
+   "y": 14.9,
+   "size_x": 0.5,
+   "size_y": 1.0,
+   "height": 0.55,
+   "turn": 270
+  },
+  "C25": {
+   "part": "GRM155R61A105KE15D",
+   "x": -11.8,
+   "y": -0.1,
+   "size_x": 0.5,
+   "size_y": 1.0,
+   "height": 0.55,
+   "turn": 90
+  },
+  "C26": {
+   "part": "GRM155R61A105KE15D",
+   "x": -15.1,
+   "y": 5.2,
+   "size_x": 0.5,
+   "size_y": 1.0,
+   "height": 0.55,
+   "turn": 90
+  },
+  "C27": {
+   "part": "GRM155R61A105KE15D",
+   "x": 12.2,
+   "y": 0.5,
+   "size_x": 1.0,
+   "size_y": 0.5,
+   "height": 0.55,
+   "turn": 0
+  },
+  "C28": {
+   "part": "GRM155R61A105KE15D",
+   "x": -15.3,
+   "y": 16.25,
+   "size_x": 0.5,
+   "size_y": 1.0,
+   "height": 0.55,
+   "turn": 270
+  },
+  "C29": {
+   "part": "GRM155R61A474KE15D",
+   "x": 10.95,
+   "y": 15.35,
+   "size_x": 1.0,
+   "size_y": 0.5,
+   "height": 0.55,
+   "turn": 180
+  },
+  "C3": {
+   "part": "GRM155R71C104KA88D",
+   "x": -7.25,
+   "y": -8.3,
+   "size_x": 1.0,
+   "size_y": 0.5,
+   "height": 0.55,
+   "turn": 0
+  },
+  "C4": {
+   "part": "GRM155R61A105KE15D",
+   "x": -5.35,
+   "y": -8.3,
+   "size_x": 1.0,
+   "size_y": 0.5,
+   "height": 0.55,
+   "turn": 0
+  },
+  "C5": {
+   "part": "GRM188R61A106KAALD",
+   "x": 11.95,
+   "y": -4.95,
+   "size_x": 1.6,
+   "size_y": 0.8,
+   "height": 0.9,
+   "turn": 0
+  },
+  "C6": {
+   "part": "GRM155R71C104KA88D",
+   "x": -1.25,
+   "y": -6.65,
+   "size_x": 1.0,
+   "size_y": 0.5,
+   "height": 0.55,
+   "turn": 0
+  },
+  "C7": {
+   "part": "GRM1555C1H100JA01D",
+   "x": -7.25,
+   "y": -4.9,
+   "size_x": 1.0,
+   "size_y": 0.5,
+   "height": 0.55,
+   "turn": 0
+  },
+  "C8": {
+   "part": "GRM1555C1H100JA01D",
+   "x": -3.15,
+   "y": -6.6,
+   "size_x": 1.0,
+   "size_y": 0.5,
+   "height": 0.55,
+   "turn": 0
+  },
+  "C9": {
+   "part": "GRM155R71C333KA01D",
+   "x": 14.9,
+   "y": -3.65,
+   "size_x": 0.5,
+   "size_y": 1.0,
+   "height": 0.55,
+   "turn": 90
+  },
+  "D1": {
+   "part": "MBR0530T1G",
+   "x": 9.55,
+   "y": -14.35,
+   "size_x": 2.7,
+   "size_y": 1.6,
+   "height": 1.35,
+   "turn": 0
+  },
+  "D2": {
+   "part": "MBR0530T1G",
+   "x": 14.0,
+   "y": -8.1,
+   "size_x": 1.6,
+   "size_y": 2.7,
+   "height": 1.35,
+   "turn": 270
+  },
+  "D3": {
+   "part": "MBR0530T1G",
+   "x": 11.65,
+   "y": -8.1,
+   "size_x": 1.6,
+   "size_y": 2.7,
+   "height": 1.35,
+   "turn": 90
+  },
+  "J1": {
+   "part": "FH34SRJ-24S-0.5SH(50)",
+   "x": 0.0,
+   "y": -11.55,
+   "size_x": 14.0,
+   "size_y": 3.8,
+   "height": 1.0,
+   "turn": 180
+  },
+  "L1": {
+   "part": "LQH3NPN470MMEL",
+   "x": 13.75,
+   "y": -13.85,
+   "size_x": 3,
+   "size_y": 3,
+   "height": 1.5,
+   "turn": 180
+  },
+  "M1": {
+   "part": "VG0832013D",
+   "x": -11.65,
+   "y": -13.3,
+   "size_x": 8,
+   "size_y": 8,
+   "height": 3.25,
+   "turn": 90,
+   "round": true
+  },
+  "Q1": {
+   "part": "SI1308EDL-T1-GE3",
+   "x": 9.95,
+   "y": -11.85,
+   "size_x": 1.25,
+   "size_y": 2.0,
+   "height": 1.1,
+   "turn": 0
+  },
+  "Q2": {
+   "part": "SI1308EDL-T1-GE3",
+   "x": -9.6,
+   "y": 17.25,
+   "size_x": 1.25,
+   "size_y": 2.0,
+   "height": 1.1,
+   "turn": 0
+  },
+  "Q3": {
+   "part": "SI1308EDL-T1-GE3",
+   "x": -14.55,
+   "y": 11.6,
+   "size_x": 2.0,
+   "size_y": 1.25,
+   "height": 1.1,
+   "turn": 90
+  },
+  "R1": {
+   "part": "RC0402FR-0710KL",
+   "x": -13.35,
+   "y": 4.75,
+   "size_x": 1.0,
+   "size_y": 0.5,
+   "height": 0.4,
+   "turn": 180
+  },
+  "R10": {
+   "part": "RC0402FR-0710KL",
+   "x": -12.7,
+   "y": 10.05,
+   "size_x": 0.5,
+   "size_y": 1.0,
+   "height": 0.4,
+   "turn": 270
+  },
+  "R2": {
+   "part": "RC0402FR-074K7L",
+   "x": 11.75,
+   "y": 12.8,
+   "size_x": 0.5,
+   "size_y": 1.0,
+   "height": 0.4,
+   "turn": 270
+  },
+  "R3": {
+   "part": "RC0402FR-074K7L",
+   "x": 8.35,
+   "y": -16.3,
+   "size_x": 1.0,
+   "size_y": 0.5,
+   "height": 0.4,
+   "turn": 0
+  },
+  "R4": {
+   "part": "RC0402FR-071ML",
+   "x": 6.6,
+   "y": -5.35,
+   "size_x": 1.0,
+   "size_y": 0.5,
+   "height": 0.4,
+   "turn": 180
+  },
+  "R5": {
+   "part": "RC0402FR-072R2L",
+   "x": 7.7,
+   "y": -11.55,
+   "size_x": 0.5,
+   "size_y": 1.0,
+   "height": 0.4,
+   "turn": 270
+  },
+  "R6": {
+   "part": "RC0402FR-071ML",
+   "x": 9.15,
+   "y": -8.5,
+   "size_x": 1.0,
+   "size_y": 0.5,
+   "height": 0.4,
+   "turn": 0
+  },
+  "R7": {
+   "part": "RC0402FR-0710KL",
+   "x": 10.9,
+   "y": 14.25,
+   "size_x": 1.0,
+   "size_y": 0.5,
+   "height": 0.4,
+   "turn": 0
+  },
+  "R8": {
+   "part": "RC0402FR-071ML",
+   "x": -12.0,
+   "y": 13.0,
+   "size_x": 1.0,
+   "size_y": 0.5,
+   "height": 0.4,
+   "turn": 0
+  },
+  "R9": {
+   "part": "RC0402FR-0710KL",
+   "x": -12.25,
+   "y": 12.0,
+   "size_x": 1.0,
+   "size_y": 0.5,
+   "height": 0.4,
+   "turn": 0
+  },
+  "TP1": {
+   "part": "bare pad VBAT",
+   "x": -5.1,
+   "y": 0.6,
+   "size_x": 1,
+   "size_y": 1,
+   "height": 0,
+   "turn": 0
+  },
+  "TP10": {
+   "part": "bare pad RADIO_ON",
+   "x": -1.7,
+   "y": 12.6,
+   "size_x": 1,
+   "size_y": 1,
+   "height": 0,
+   "turn": 0
+  },
+  "TP11": {
+   "part": "bare pad RADIO_IRQ",
+   "x": 0.0,
+   "y": 12.6,
+   "size_x": 1,
+   "size_y": 1,
+   "height": 0,
+   "turn": 0
+  },
+  "TP12": {
+   "part": "bare pad VEPD",
+   "x": 1.7,
+   "y": 12.6,
+   "size_x": 1,
+   "size_y": 1,
+   "height": 0,
+   "turn": 0
+  },
+  "TP13": {
+   "part": "bare pad SCL",
+   "x": 3.4,
+   "y": 12.6,
+   "size_x": 1,
+   "size_y": 1,
+   "height": 0,
+   "turn": 0
+  },
+  "TP14": {
+   "part": "bare pad SDA",
+   "x": 5.1,
+   "y": 12.6,
+   "size_x": 1,
+   "size_y": 1,
+   "height": 0,
+   "turn": 0
+  },
+  "TP2": {
+   "part": "bare pad GND",
+   "x": -3.4,
+   "y": 0.6,
+   "size_x": 1,
+   "size_y": 1,
+   "height": 0,
+   "turn": 0
+  },
+  "TP3": {
+   "part": "bare pad SWDIO",
+   "x": -1.7,
+   "y": 0.6,
+   "size_x": 1,
+   "size_y": 1,
+   "height": 0,
+   "turn": 0
+  },
+  "TP4": {
+   "part": "bare pad SWCLK",
+   "x": 0.0,
+   "y": 0.6,
+   "size_x": 1,
+   "size_y": 1,
+   "height": 0,
+   "turn": 0
+  },
+  "TP5": {
+   "part": "bare pad NRST",
+   "x": 1.7,
+   "y": 0.6,
+   "size_x": 1,
+   "size_y": 1,
+   "height": 0,
+   "turn": 0
+  },
+  "TP6": {
+   "part": "bare pad TX",
+   "x": 3.4,
+   "y": 0.6,
+   "size_x": 1,
+   "size_y": 1,
+   "height": 0,
+   "turn": 0
+  },
+  "TP7": {
+   "part": "bare pad RX",
+   "x": 5.1,
+   "y": 0.6,
+   "size_x": 1,
+   "size_y": 1,
+   "height": 0,
+   "turn": 0
+  },
+  "TP8": {
+   "part": "bare pad PIEZO",
+   "x": -5.1,
+   "y": 12.6,
+   "size_x": 1,
+   "size_y": 1,
+   "height": 0,
+   "turn": 0
+  },
+  "TP9": {
+   "part": "bare pad SPARE1",
+   "x": -3.4,
+   "y": 12.6,
+   "size_x": 1,
+   "size_y": 1,
+   "height": 0,
+   "turn": 0
+  },
+  "U1": {
+   "part": "STM32U073KCU6",
+   "x": -11.95,
+   "y": -5.65,
+   "size_x": 5,
+   "size_y": 5,
+   "height": 0.6,
+   "turn": 180
+  },
+  "U2": {
+   "part": "TMAG5273A1QDBVR",
+   "x": 12.6,
+   "y": -17.4,
+   "size_x": 1.6,
+   "size_y": 2.9,
+   "height": 1.45,
+   "turn": 180
+  },
+  "U3": {
+   "part": "BMA400",
+   "x": -13.9,
+   "y": 7.55,
+   "size_x": 2,
+   "size_y": 2,
+   "height": 0.95,
+   "turn": 270
+  },
+  "U4": {
+   "part": "DRV2605LDGSR",
+   "x": -14.08,
+   "y": 1.05,
+   "size_x": 3,
+   "size_y": 3,
+   "height": 1.1,
+   "turn": 270
+  },
+  "U5": {
+   "part": "TPS22917DBVR",
+   "x": 12.65,
+   "y": -2.1,
+   "size_x": 2.9,
+   "size_y": 1.6,
+   "height": 1.45,
+   "turn": 270
+  },
+  "U6": {
+   "part": "TPS22917DBVR",
+   "x": -13.05,
+   "y": 15.6,
+   "size_x": 2.9,
+   "size_y": 1.6,
+   "height": 1.45,
+   "turn": 270
+  },
+  "U7": {
+   "part": "TEMT6000X01",
+   "x": 13.2,
+   "y": 17.1,
+   "size_x": 4,
+   "size_y": 2,
+   "height": 1.05,
+   "turn": 0
+  },
+  "Y1": {
+   "part": "FC-135 32.7680KA-AG0",
+   "x": -6.15,
+   "y": -6.6,
+   "size_x": 3.2,
+   "size_y": 1.5,
+   "height": 0.9,
+   "turn": 180
+  }
+ }
+}
