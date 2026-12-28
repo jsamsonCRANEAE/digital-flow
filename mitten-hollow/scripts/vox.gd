@@ -24,8 +24,8 @@ func sample(mk: MK, s: float, xf := Transform3D.IDENTITY) -> Vox:
 		var m3 := ceili((e2 - e1).length() * s / step); m1 = maxi(m1, mini(m3, m2 + 1)); m2 = maxi(m2, 1); m1 = maxi(m1, 1)
 		for i in m1 + 1:
 			var f := float(i) / m1; var base := a + e1 * f; var lim := int((1.0 - f) * m2 + 0.001)
-			for j in lim + 1:
-				var c := Vector3i((base + e2 * (float(j) / m2)).floor())
+			for j in lim + (2 if mk.tight else 1):
+				var c := Vector3i((base + e2 * (float(j) / m2 if j <= lim else 1.0 - f)).floor())
 				var q: int = at.get(c, -1)
 				if q < 0:
 					at[c] = pos.size(); pos.append(c); col.append(k); emi.append(em); sno.append(sn); nrm.append(nn); knd.append(kd)

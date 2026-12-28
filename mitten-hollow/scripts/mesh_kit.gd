@@ -13,6 +13,7 @@ var ix := PackedInt32Array()
 enum {PLAIN, WOOD, WOOD_Y, WOOD_Z, STONE, KNIT, FUR, BRASS, IRON, GLAZE, CLOTH, LEATHER, SNOWY, NEEDLE, SKIN, GLASS, EAR}
 const SNOW_WHITE := Color("e4eaf5")
 var stuff := 0; var _ax := 1
+var tight := false      # long boards: every cube along the diagonal counts, or light comes through (Vox.sample)
 ## Everything after this is made of `s`, until told otherwise. For wood the grain runs along the length of each piece.
 func of(s: int) -> MK:
 	if _noting: _notes.append([&"of", [s]]); return self

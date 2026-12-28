@@ -219,7 +219,7 @@ func set_team(t: int, on: bool) -> void:
 	var c := (G.WARM if t == 0 else G.COOL) if on else (look.scarf as Color)
 	scarf_mat.set_shader_parameter("tint", c)
 
-func height_now() -> float: return (0.86 if crouch or mode in ["sit", "sled", "ride", "sleigh", "pillion"] or plop > 0.0 or pack_t >= 0.0 else 1.28) * size if mode != "angel" else 0.35
+func height_now() -> float: return (0.86 if crouch or mode in ["sit", "sled", "ride", "sleigh", "pillion", "rest"] or plop > 0.0 or pack_t >= 0.0 else 1.28) * size if mode != "angel" else 0.35
 ## How high above the snow you are sitting on somebody.
 func saddle() -> float: return 0.0
 func chest() -> Vector3: return position + Vector3.UP * height_now() * 0.58
@@ -349,7 +349,8 @@ func _walk(dt: float) -> void:
 		if p.y <= g:
 			p.y = g; grounded = true
 			if vy < -2.5: act_out("land"); if self is Player and G.goods.use.get("pop", false): G.goods.fizz(p)
-			if vy < -2.5: G.fx.kick(p, Vector3.ZERO, 6, 0.2); G.sfx.play("step%d" % (randi() % 5), p, -1.0, 0.8); G.trails.dab(p, 0.26, 0.5)
+			if vy < -2.5 and House.here(self): G.sfx.play("board%d" % (randi() % 3), p, -2.0, 0.8)
+			elif vy < -2.5: G.fx.kick(p, Vector3.ZERO, 6, 0.2); G.sfx.play("step%d" % (randi() % 5), p, -1.0, 0.8); G.trails.dab(p, 0.26, 0.5)
 			vy = 0.0
 	position = p
 	var sp := Vector2(vel.x, vel.z).length()
@@ -367,6 +368,7 @@ func _walk(dt: float) -> void:
 	var was := floori(_phase * 2.0); _phase += sp * dt / (m * size) * (-1.0 if back and way.y <= 0.0 else 1.0); var now := floori(_phase * 2.0)
 	if now != was:
 		_foot = -1 if posmod(maxi(now, was), 2) == 0 else 1; var ahead := 0.34 * sin(absf(_pose.v[Moves.LL if _foot < 0 else Moves.LR])) * size * (-1.0 if back else 1.0)
+		if House.here(self): G.sfx.play("board%d" % (randi() % 3), position, (-13.0 if self is Player else -19.0) + (3.0 if run else 0.0), randf_range(0.90, 1.10)); return
 		G.trails.boot(position + Basis(Vector3.UP, yaw) * Vector3((0.10 * _foot + 0.34 * sin(_pose.v[Moves.LLZ if _foot < 0 else Moves.LRZ]) * absf(way.x)) * size, 0, -ahead), G.yaw_of(vel) if sp > 0.5 and not back else yaw)
 		G.sfx.play("step%d" % (randi() % 5), position, (-7.0 if self is Player else -14.0) + (2.0 if run else 0.0), randf_range(0.88, 1.12))
 		if run: G.fx.kick(position + Vector3.UP * 0.05, -vel * 0.4, 3, 0.15)
@@ -398,8 +400,8 @@ func _pivot(dt: float, k: float) -> void:
 var _was_way := 0.0
 
 func _animate(dt: float) -> void:
-	lift = G.damp(lift, G.world.lift(position) if grounded and mode not in ["sled", "ride", "sleigh", "pillion"] else 0.0, 16.0, dt)
-	var C := Moves.kid; var p := _pose; var sp := Vector2(vel.x, vel.z).length() if mode not in ["sit", "ride", "sleigh", "pillion"] else 0.0; _clock += dt
+	lift = G.damp(lift, G.world.lift(position) if grounded and mode not in ["sled", "ride", "sleigh", "pillion", "rest"] else 0.0, 16.0, dt)
+	var C := Moves.kid; var p := _pose; var sp := Vector2(vel.x, vel.z).length() if mode not in ["sit", "ride", "sleigh", "pillion", "rest"] else 0.0; _clock += dt
 	_gait = move_toward(_gait, smoothstep(0.12, 1.25, sp) if mode in ["free", "roll"] else 0.0, dt * 9.0); _fast = move_toward(_fast, smoothstep(3.7, 5.0, sp), dt * 6.0); var go := _gait; var fast := _fast; var u := fposmod(_phase, 1.0); var still := 1.0 - go
 	# standing, walking and running share one stride, so feet never swap halfway
 	p.mix(C.idle, _clock / C.idle.secs); p.mix(C.walk, u, go * (1.0 - fast)); if fast > 0.0: p.mix(C.run, u, go * fast)
@@ -475,8 +477,8 @@ func _animate(dt: float) -> void:
 	_sqv += (-_squash * 190.0 - _sqv * 13.0) * dt; _squash = clampf(_squash + _sqv * dt, -0.35, 0.35)
 	_wobv += (-_wob * 120.0 - _wobv * 7.0) * dt; _wob += _wobv * dt
 	var sq := clampf(_squash + v[Moves.SQ], -0.4, 0.4); body.scale = Vector3(1.0 - sq * 0.5, 1.0 + sq, 1.0 - sq * 0.5) * size
-	var flat := _w("angel", mode == "angel", 0.28, dt)
-	if flat > 0.0: p.mix(C.angel, _clock / C.angel.secs, flat, Moves.ARMS); p.mix(C.angel, _clock / C.angel.secs, flat, Moves.LEGS); p.mix(C.angel, _clock / C.angel.secs, flat, Moves.HEAD)
+	var flat := _w("angel", mode in ["angel", "rest"], 0.28 if mode != "rest" else 0.5, dt); var arms := _w("flap", mode == "angel", 0.28, dt)
+	if arms > 0.0: p.mix(C.angel, _clock / C.angel.secs, arms, Moves.ARMS); p.mix(C.angel, _clock / C.angel.secs, arms, Moves.LEGS); p.mix(C.angel, _clock / C.angel.secs, arms, Moves.HEAD)
 	var stand := 1.0 - flat
 	body.rotation = Vector3(lerpf(v[Moves.BX] + _wob * 0.22 + _sway.x, PI / 2, flat), yaw + v[Moves.BY] * stand, (v[Moves.BZ] + _wob * 0.3 + _sway.y + tip) * stand)
 	body.position = Vector3(0, lerpf(v[Moves.Y] * size, 0.16, flat) + lift, 0) + Basis(Vector3.UP, yaw) * Vector3(v[Moves.X] * stand, 0, lerpf(v[Moves.Z], -0.55, flat)) * size
@@ -502,7 +504,7 @@ func _animate(dt: float) -> void:
 	# eyes
 	_blink -= dt
 	if _blink < 0.0: _blink = randf_range(1.6, 4.5)
-	var shut := _blink < 0.11 or stun > 0.0 or plop > 0.3 or (mode == "angel") or giggle > 0.0 or (mug > 0.0 and _sip > 0.4 and _sip < 1.5)
+	var shut := _blink < 0.11 or stun > 0.0 or plop > 0.3 or mode == "angel" or mode == "rest" and self is Player and (self as Player).cozy > 7.0 or giggle > 0.0 or (mug > 0.0 and _sip > 0.4 and _sip < 1.5)
 	eyes.scale.y = G.damp(eyes.scale.y, 0.16 if shut else 1.0, 34.0, dt); mien.step(dt)
 	if cap.visible:
 		_capv -= dt * 0.28; cap.scale = Vector3.ONE * clampf(_capv * 1.6, 0.01, 1.0)
@@ -514,7 +516,7 @@ func _animate(dt: float) -> void:
 	_breath -= dt
 	if _breath < 0.0:
 		_breath = randf_range(2.2, 3.4) / (1.0 + sp * 0.35)
-		if G.cam and G.eye_far(position) < 16.0 and mode != "angel":
+		if G.cam and G.eye_far(position) < 16.0 and mode != "angel" and not House.here(self):
 			var m := head.global_position + Basis(Vector3.UP, yaw + _look.y) * Vector3(0, -0.06, -0.3)
 			var tint := G.goods.breath_of(self); var thick := 0.34 if tint == Color.WHITE else 0.75
 			for i in 2: G.fx.emit(Fx.SMOKE, m, Basis(Vector3.UP, yaw + _look.y) * Vector3(0, 0.12, -0.45) + vel * 0.6, 1.1, 0.10, -0.1, 1.5, 0.28, Color(tint, thick))

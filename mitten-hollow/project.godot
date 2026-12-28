@@ -41,6 +41,10 @@ textures/vram_compression/import_etc2_astc=false
 
 [shader_globals]
 
+g_home={
+"type": "vec4",
+"value": Vector4(0.4, 0.36, 0.32, 1)
+}
 g_focus2={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)

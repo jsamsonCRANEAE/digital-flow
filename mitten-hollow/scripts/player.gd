@@ -67,8 +67,8 @@ func control(dt: float) -> void:
 	run = (_dash or on("run")) and mode in ["free", "ride"]
 	face = NAN; look_at_p = G.friends.who.position + Vector3.UP * G.friends.who.size if G.friends.who and G.friends.talker == self else Vector3.INF
 	if mv.length() > 0.1 or charge >= 0.0: idle = 0.0
-	if mode == "sit":
-		if mv.length() > 0.4 or hit("jump"): stand_up()
+	if mode in ["sit", "rest"]:
+		if mv.length() > 0.4 and (mode == "sit" or cozy > 0.8) or hit("jump"): stand_up()
 		return
 	if mode == "angel":
 		if (mv.length() > 0.4 or hit("jump")) and _air > 1.0:
@@ -80,6 +80,7 @@ func control(dt: float) -> void:
 	if mode == "pillion": return
 	if hit("jump"): _hop = MEMORY
 	if _hop > 0.0 and grounded and can_act(): _hop = 0.0; hop()
+	if House.here(self): charge = -1.0; pack_t = -1.0; _want_throw = false; return      # no snow in the house
 	if mode == "roll":
 		if tap("roll") or tap("interact"): G.builds.set_down(self)
 		return
@@ -157,12 +158,14 @@ func bonk(dir: Vector3, big := false) -> void:
 
 func sit_at(p: Vector3, look_dir: Vector3) -> void:
 	mode = "sit"; vel = Vector3.ZERO; position = p + Vector3.UP * 0.02; yaw = G.yaw_of(look_dir); charge = -1.0; cozy = 0.0
-func stand_up() -> void: mode = "free"; position = G.world.push_out(position + Basis(Vector3.UP, yaw) * Vector3(0, 0, -0.55), 0.27); _sqv += 3.0
+func stand_up() -> void:
+	if House.here(self): G.house.rise(self); return
+	mode = "free"; position = G.world.push_out(position + Basis(Vector3.UP, yaw) * Vector3(0, 0, -0.55), 0.27); _sqv += 3.0
 
 func after(dt: float) -> void:
 	if skating: skated += vel.length() * dt; G.days.tally("skated", vel.length() * dt); if skated > 60.0: skated = 0.0; G.main.task("skate")
 	idle += dt
-	if mode == "sit": cozy += dt
+	if mode in ["sit", "rest"]: cozy += dt
 	# dotted arc
 	var show := charge >= 0.0
 	dots.visible = show; land.visible = show; _aim_mat.albedo_color = Color(1.0, 0.86, 0.25, 1.0) if golden() else Color(1.0, 0.62, 0.35, 0.85)
@@ -208,6 +211,7 @@ func _camera(dt: float) -> void:
 	if seated or mode == "sled": eye_h = 1.0 if lap == 0 else 0.86
 	if want == 2.9 and mode == "free" and charge < 0.0: eye_h = 0.72      # down where the cat is
 	if mode == "angel": eye_h = 0.5; want = 3.6
+	var indoors := House.here(self); if indoors: want = {"sit": 3.9, "rest": 3.3}.get(mode, 3.7); eye_h = {"sit": 1.05, "rest": 0.55}.get(mode, 1.22)
 	if mode == "ride": eye_h = 1.12
 	if mode in ["ride", "pillion"] and mount is Dragon: eye_h = 1.35; want = 6.2 if not mount.air else 7.4 + clampf(vel.length() * 0.08, 0.0, 1.0)
 	if mode == "sleigh": eye_h = 1.55 if G.visit.act != "up" else 1.9
@@ -223,9 +227,10 @@ func _camera(dt: float) -> void:
 	var d := dist
 	for i in range(1, 14):
 		var p := from + b.z * dist * i / 13.0
-		if G.world.ground(p.x, p.z) + 0.22 > p.y or _cam_hit(p): d = maxf(0.7, dist * (i - 1) / 13.0); break
+		if indoors and not House.clear(p): d = maxf(0.55, dist * (i - 1) / 13.0); break
+		if not indoors and (G.world.ground(p.x, p.z) + 0.22 > p.y or _cam_hit(p)): d = maxf(0.7, dist * (i - 1) / 13.0); break
 	var cp := from + b.z * d
-	cp.y = maxf(cp.y, G.world.ground(cp.x, cp.z) + 0.25)
+	if not indoors: cp.y = maxf(cp.y, G.world.ground(cp.x, cp.z) + 0.25)
 	shake = maxf(0.0, shake - dt * 0.6)
 	cam.global_position = cp + b * Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * (shake * 0.12 if not G.cfg.calm else 0.0)
 	cam.basis = b

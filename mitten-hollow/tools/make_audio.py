@@ -237,6 +237,14 @@ def dragon(): # wings, a small opinion, and a warm sneeze
     y = bp(y, 260, 2400) + .3*bp(r.normal(size=len(t)), 900, 3200)*.4; save('chirr', norm(fade(y*np.minimum(1, t/.03)*np.interp(t, [0, .45, .62], [1, .8, 0]), .005, .06), .42))
     t = t_(.85); n = r.normal(size=len(t)); y = lp(n, 700)*1.6*np.interp(t, [0, .05, .4, .85], [0, 1, .5, 0]) + .5*bp(n, 700, 3000)*np.interp(t, [0, .03, .25, .85], [0, 1, .3, 0]) + .25*bp(r.normal(size=len(t))*(r.random(len(t)) > .996)*9, 1500, 6000); save('whoof', norm(fade(np.tanh(y*1.2), .004, .15), .55))
 
+def home(): # a door, boards, cushions, a cookie
+    r = np.random.default_rng(77); t = t_(.75); y = lp(r.normal(size=len(t)), 420)*np.exp(-((t-.05)/.02)**2)*2.2 + .5*np.sin(2*np.pi*np.interp(t, [0, .2, .5], [170, 260, 205])*t)*bp(r.normal(size=len(t)), 200, 900)*np.exp(-((t-.26)/.10)**2)*2 + lp(r.normal(size=len(t)), 300)*np.exp(-((t-.56)/.03)**2)*2.6; save('door', norm(fade(y, .003, .1), .5))
+    for i in range(3): t = t_(.20); y = sum(np.sin(2*np.pi*q*t+r.random()*6)*np.exp(-t*(26+k*9))*a for k, (q, a) in enumerate([(118+i*9, 1), (205+i*13, .55), (361+i*17, .25)])) + .35*lp(r.normal(size=len(t)), 900)*np.exp(-t*60); save('board%d' % i, norm(fade(y, .002, .05), .4))
+    t = t_(.45); y = lp(r.normal(size=len(t)), 520)*np.interp(t, [0, .04, .16, .45], [0, 1, .45, 0]) + .3*bp(r.normal(size=len(t)), 500, 1700)*np.interp(t, [0, .05, .2, .45], [0, .8, .2, 0]); save('cushion', norm(fade(y, .004, .1), .34))
+    t = t_(.42); y = np.zeros(len(t))
+    for q in (0, .07, .13, .22, .29): y += bp(r.normal(size=len(t)), 900, 5200)*np.exp(-((t-q-.015)/.011)**2)*(1-q)
+    save('crunch', norm(fade(y, .002, .06), .4))
+
 def more(): # bells on a sled, a unicorn, and somebody who would rather not be seen
     t = t_(.9); r = np.random.default_rng(5); y = sum(np.sin(2*np.pi*q*t + r.random()*6)*np.exp(-t*(7+i*1.6))*a for i, (q, a) in enumerate([(2110, .7), (2790, 1), (3340, .8), (4210, .6), (5330, .4), (6480, .25)]))
     y = y*(1 - .55*np.exp(-((t-.06)/.02)**2)) + .7*np.roll(y, int(.11*SR))*(t > .11) + .4*np.roll(y, int(.21*SR))*(t > .21); save('jingle', norm(fade(y, .002, .2), .34))
@@ -340,6 +348,6 @@ def cues(): # five things to know with your eyes closed, and a mug that rattles
     y = np.zeros(int(1.35*SR)); a, b = horn(55, .34), horn(62, .85); y[:len(a)] += a; o = int(.32*SR); y[o:o+len(b)] += b; save('wave', norm(fade(lp(y, 2200), .001, .2), .6))      # here they come: somebody blows a horn
     t = t_(.32); y = sum(a*np.sin(2*np.pi*q*t)*np.exp(-t*r) for q, a, r in [(1319, 1, 11), (1979, .55, 15), (2637, .3, 22)]); save('gold', norm(fade(y, .001, .1), .5))      # now!
 w = sys.argv[1] if len(sys.argv) > 1 else 'all'
-jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'dragon': dragon, 'more': more, 'cues': cues}
+jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'dragon': dragon, 'home': home, 'more': more, 'cues': cues}
 for k, fn in jobs.items():
     if w in ('all', k): fn()

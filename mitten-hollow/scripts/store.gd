@@ -181,6 +181,7 @@ const DAY := {
 	"friends": ["form", {"st": ["map", ["open", {"i": COUNT, "s": ["one", ["rest", "open", "want", "end"]], "day": COUNT, "v": COUNT}]], "choice": ["one", ["", "told", "kept"]], "due": YES, "recall": ["map", LINE], "last": ["map", LINES], "aired": ["map", YES], "others": ["map", ["map", LINE]], "src": ["map", LINE], "tired": ["map", ["list", COUNT]], "olds": ["map", COUNT], "man": ["list", ["num", -1e6, 1e6]], "eve": ["one", ["", "open", "want", "done"]], "blue": ["list", COUNT], "v": COUNT}],
 	"goods": ["form", {"cones": ["int", 0, 9999999], "own": ["map", YES], "use": ["map", ["use"]], "paid": ["map", COUNT], "been": YES, "posies": ["int", 0, 9999], "given": ["map", YES], "salted": YES, "kits": ["row", ["map", LINE]]}],
 	"cat": ["form", {"trust": ["int", 0, 2], "title": ["text", 14], "met": YES, "blinked": YES}], "uni": ["form", {"met": YES, "title": ["text", 14], "offered": YES, "rides": COUNT}], "santa": ["form", {"finds": COUNT, "sights": COUNT}],
+	"house": ["form", {"been": YES, "mood": COUNT}],
 	"herd": ["form", {"found": LINES, "about": LINES, "day": COUNT}],
 	"dragon": ["form", {"met": YES, "title": ["text", 14], "offered": YES, "rides": COUNT}],
 	"visit": ["form", {"came": COUNT, "rides": COUNT, "asked": YES, "read": YES, "was": COUNT, "owe": ["map", YES], "hearth": YES, "crumbs": COUNT}],

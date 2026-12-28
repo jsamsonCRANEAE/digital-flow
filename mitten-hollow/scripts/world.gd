@@ -27,7 +27,7 @@ var _grid := {}
 var tod := 0.19                  # time of day, 0..1
 var stage := -1.0               # the title has a light of its own, whatever the clock says. Below zero: none
 func lend(light: float) -> void: if absf(light - stage) > 0.0005: stage = light; set_time(tod)
-var night := 0.0
+var night := 0.0; var sky_up := Color("6f8fd0"); var sky_low := Color("e8c8d8")      # as the light tracer sees it
 var aurora := 0.0
 var finale := 0.0
 var hurry := -1.0               # a time of day the sky is on its way to, whatever the settings say
@@ -89,11 +89,13 @@ func height(x: float, z: float) -> float:
 	var k := j * N + i
 	return lerpf(lerpf(H[k], H[k + 1], fx), lerpf(H[k + N], H[k + N + 1], fx), fz)
 
-func on_ice(x: float, z: float) -> bool: return x < -18.0 and height(x, z) < ICE_Y
+func on_ice(x: float, z: float) -> bool: return x < -18.0 and not House.has(x, z) and height(x, z) < ICE_Y
 func ground(x: float, z: float) -> float:
+	if House.has(x, z): return House.floor_at(x, z)
 	var h := height(x, z)
 	return maxf(h, ICE_Y) if x < -18.0 else h
 func normal(x: float, z: float) -> Vector3:
+	if House.has(x, z): return Vector3.UP
 	return Vector3(ground(x - 0.5, z) - ground(x + 0.5, z), 1.0, ground(x, z - 0.5) - ground(x, z + 0.5)).normalized()
 func at(x: float, z: float, up := 0.0) -> Vector3: return Vector3(x, ground(x, z) + up, z)
 
@@ -116,6 +118,7 @@ func _build_ground() -> void:
 
 ## Height of the snow you see: the smooth hollow, rounded to little steps.
 func top(x: float, z: float) -> float:
+	if House.has(x, z): return House.floor_at(x, z)
 	return floorf((height((floorf(x / CELL) + 0.5) * CELL, (floorf(z / CELL) + 0.5) * CELL) + 0.09) / RISE) * RISE
 
 ## How far the stepped snow stands above (or below) the smooth ground at p.
@@ -211,6 +214,7 @@ static func _box_world(b: Dictionary, l: Vector2) -> Vector2:
 
 ## Slide a body of radius r out of anything solid.
 func push_out(p: Vector3, r: float) -> Vector3:
+	if House.has(p.x, p.z): return House.push_out(p, r)
 	var near: Array = _grid.get(_cell(p.x, p.z), [])
 	for lst: Array in [near, dyn]:
 		for o: Dictionary in lst:
@@ -238,11 +242,12 @@ func push_out(p: Vector3, r: float) -> Vector3:
 ## The nearest place you may be: anywhere in the round hollow, or in Lantern Lane, which sticks out of it.
 static func within(x: float, z: float) -> Vector2:
 	var p := Vector2(x, z); var v := p - HOME
-	if v.length() <= REACH or Lane.off(x, z) <= 0.0: return p
+	if v.length() <= REACH or Lane.off(x, z) <= 0.0 or House.has(x, z): return p
 	var a := HOME + v.normalized() * REACH; var b := p.clamp(Lane.RECT.position, Lane.RECT.end); return a if a.distance_squared_to(p) < b.distance_squared_to(p) else b
 
 ## What does a snowball at p touch? Returns the collider or {}.
 func touch(p: Vector3, r: float) -> Dictionary:
+	if House.has(p.x, p.z): return {}
 	for lst: Array in [_grid.get(_cell(p.x, p.z), []), dyn]:
 		for o: Dictionary in lst:
 			if p.y > o.h + r * 0.5: continue
@@ -286,7 +291,8 @@ func part(key: String, mk: MK, xf := Transform3D(), s := 0.0625, rt := true, mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if rt else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	mi.layers = 1 if rt else 3
 	if rt: chunky.append(mi)
-	add_child(mi); standing.append([mi, (xf * mi.mesh.get_aabb()).grow(1.0), false]); return mi
+	add_child(mi); if not key.begins_with("home_"): standing.append([mi, (xf * mi.mesh.get_aabb()).grow(1.0), false])
+	return mi
 func _cubes(key: String, mk: MK, s: float, mat: Material) -> ArrayMesh:
 	if not _meshes.has(key): _meshes[key] = Vox.build(baked[key], mat) if baked.has(key) else Vox.new().sample(mk, s).mesh(s, mat)
 	return _meshes[key]
@@ -322,6 +328,7 @@ func _build_village() -> void:
 		R.of(MK.STONE).ball(at(x, z, s * 0.15), Vector3(s, s * 0.7, s * 0.85), STONE.darkened(grey), 12, 0, 1, Vector3(0, a * 3, 0))
 		circle(x, z, s * 0.8, s * 0.8)
 	part("camp", S); part("rocks", R, Transform3D(), 0.125)
+	House.build(self); House.light_up(self)
 
 func _reserved(x: float, z: float, m: float) -> bool:
 	var p := Vector2(x, z)
@@ -715,7 +722,7 @@ func _build_snowfall() -> void:
 		mm.set_instance_transform(i, Transform3D()); mm.set_instance_custom_data(i, Color(randf(), randf(), randf(), randf()))
 	flake_mat = ShaderMaterial.new(); flake_mat.shader = preload("res://shaders/snowfall.gdshader"); flake_mat.render_priority = 3; flakes.append(flake_mat)
 	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = flake_mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.custom_aabb = AABB(Vector3(-300, -100, -300), Vector3(600, 300, 600))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.custom_aabb = AABB(Vector3(-300, -100, -300), Vector3(600, 300, 600)); mi.layers = House.INDOORS      # a layer of its own: it does not snow in the kitchen
 	add_child(mi)
 
 # ---------------------------------------------------------------- light & sky
@@ -779,7 +786,7 @@ func set_time(t: float) -> void:
 	if G.rays and G.rays.lens: var l := G.rays.lens; var c := fog.srgb_to_linear() * lerpf(0.42, 0.30, night); l.mist_col = c; l.wind = air.wind
 	aurora = clampf(maxf(smoothstep(0.9, 1.0, night), finale), 0, 1) * (1.0 if night > 0.5 else 0.0)
 	for p: Array in [["top", top], ["mid", mid], ["low", low], ["orb", Color("eaf0ff") if moon else lc.lightened(0.25)], ["orb_dir", dir], ["night", night], ["aurora", aurora]]: sky_mat.set_shader_parameter(p[0], p[1])
-	Rays.put("g_sun_dir", dir); var dim := lerpf(0.80, 0.95, night); Rays.put("g_sky_top", top.lerp(mid, 0.12) * dim); Rays.put("g_sky_low", low.lerp(mid, 0.5) * dim)
+	Rays.put("g_sun_dir", dir); var dim := lerpf(0.80, 0.95, night); sky_up = top.lerp(mid, 0.12) * dim; sky_low = low.lerp(mid, 0.5) * dim; Rays.put("g_sky_top", sky_up); Rays.put("g_sky_low", sky_low)
 	RenderingServer.global_shader_parameter_set("g_ambient", amb); RenderingServer.global_shader_parameter_set("g_night", night)
 	RenderingServer.global_shader_parameter_set("g_sun", Color(lc * sun.light_energy, 1.0 if sun.light_energy > 0.02 else 0.0))
 	for m in far_mats: m.albedo_color = fog.lerp(mid, 0.75 if m.get_meta("deep") else 0.35).darkened(0.02 if m.get_meta("deep") else 0.10)

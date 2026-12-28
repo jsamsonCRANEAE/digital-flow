@@ -137,6 +137,7 @@ func _process(dt: float) -> void:
 	want.wind = 0.0; want.slide = 0.0; want.roll = 0.0; want.skate = 0.0; var quick := 0.0
 	var still := get_tree().paused
 	for q in G.players: # one room, one pair of speakers: the loudest of you is what you hear
+		if House.here(q): want.wind = maxf(want.wind, 0.05 + 0.03 * G.world.air.wind); continue      # the storm stays outside
 		want.wind = maxf(want.wind, 0.22 + 0.12 * G.world.air.wind + clampf((q.position.y - 3.0) * 0.045, 0.0, 0.5))
 		if still: continue      # nothing glides while the game waits
 		if q.mode == "sled" and q.sled: want.slide = maxf(want.slide, clampf(absf(q.sled.vel) / 15.0, 0.0, 1.0) * (0.15 if q.sled.air else 0.9)); quick = maxf(quick, q.vel.length())

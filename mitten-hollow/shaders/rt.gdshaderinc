@@ -24,6 +24,10 @@ global uniform vec4 g_ink;     // x everyday ink, y ink in a snowball fight, z w
 global uniform vec4 g_inkring; // the ink runs out across the snow from here (xz) and has reached this far (z)
 const vec3 VO = vec3(-64.0, -4.0, -70.0);
 const float VS = 0.25;
+global uniform vec4 g_home;    // the light that fills your home: the sky through its windows and every lamp, all mixed
+// Inside four walls every ray hits something else, and a handful of them would only be noise. In your home (House.CARVE) the light is an even one,
+// and short rays just find the corners, and what colour stands in them.
+bool rt_home(vec3 p) { return p.x < -46.75 && p.z > 44.75 && p.x > -61.25 && p.z < 56.25 && p.y < 4.9; }
 
 float hash3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 // Interleaved gradient noise: neighbours always disagree, but no pattern shows.
@@ -68,6 +72,7 @@ void rt_basis(vec3 n, out vec3 a, out vec3 b) {
 }
 // Sun: a few rays spread over the sun's disc give shadows that are crisp at the root and soften with distance.
 float rt_sun(vec3 p, vec3 n, float b) {
+	if (rt_home(p)) { return 0.0; }
 	if (g_rt.y < 0.5 || g_sun.a < 0.01) { return 1.0; }
 	if (dot(n, g_sun_dir) < -0.3) { return 1.0; }
 	int cnt = int(g_rt.y); vec3 a; vec3 c; rt_basis(g_sun_dir, a, c);
@@ -85,8 +90,18 @@ vec3 rt_hit_light(vec3 hp, vec3 hn, int id, float b) {
 	else { s *= 0.6; }
 	return min(m.rgb * (g_sun.rgb * s + g_ambient.rgb * 0.42) + m.rgb * m.a * (1.4 + 2.6 * g_night), vec3(1.3));   // capped: one lucky ray must not make a firefly
 }
+vec3 rt_home_gi(vec3 p, vec3 n, float b) {
+	vec3 amb = g_home.rgb * (0.86 + 0.14 * n.y + 0.10 * n.x); int cnt = min(int(g_rt.x + 0.5), 3); if (cnt < 1) { return amb; }
+	vec3 a; vec3 c; rt_basis(n, a, c); vec3 acc = vec3(0.0);
+	for (int i = 0; i < cnt; i++) {
+		float u = (float(i) + b) / float(cnt); float ph = (float(i) * 0.618034 + b * 5.0) * 6.2832; vec3 d = normalize((a * cos(ph) + c * sin(ph)) * sqrt(u) + n * sqrt(max(0.02, 1.0 - u)));
+		int id; vec3 hn; float t = rt_trace(p + n * 0.05, d, 1.5, 9, id, hn); float o = t < 0.0 ? 1.0 : smoothstep(-0.9, 1.5, t); acc += amb * o * (t < 0.0 ? vec3(1.0) : mix(vec3(1.0), 0.35 + texelFetch(g_pal, ivec2(id, 0), 0).rgb, 0.5));
+	}
+	return acc / float(cnt);
+}
 // Bounce light: cosine-spread rays find sky, sunlit snow, warm windows or dark corners.
 vec3 rt_gi(vec3 p, vec3 n, float b, float dist) {
+	if (rt_home(p)) { return rt_home_gi(p, n, b); }
 	int cnt = int(g_rt.x + 0.5);
 	if (cnt < 1) { return mix(g_ambient.rgb * 0.75 + g_sun.rgb * 0.16, rt_sky(vec3(0.0, 0.7, 0.7)) * 0.9, n.y * 0.5 + 0.5); }
 	if (dist > 45.0) { cnt = max(1, cnt / 2); }

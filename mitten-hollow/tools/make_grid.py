@@ -6,13 +6,17 @@ NX, NY, NZ = 512, 128, 512; O = np.array([-64., -4., -70.]); C = .25
 grey = np.array([.3, .6, .1])
 def toned(c):                      # the same curve the voxel shader applies to vertex colours
     c = c ** 1.72; g = (c @ grey)[:, None]; return g + (c - g) * .86
-pal = np.zeros((256, 4), np.float32); pal[1] = [.80, .84, .92, 0]; pal[2] = [.30, .46, .58, 0]; used = 3
+pal = np.zeros((256, 4), np.float32); pal[1] = [.80, .84, .92, 0]; pal[2] = [.30, .46, .58, 0]
+for i, (c, e) in enumerate([((.231, .847, .957), 1.9), ((.933, .114, .949), 1.7)]): pal[3 + i] = [*toned(np.array([c]))[0], e]      # the windows and the TV of your home: their light changes, so nothing else may share it (HouseBuild.PANE, SCREEN)
+used = 5
 def pick(col, em):                 # nearest palette entry, or a new one while there is room
     global used
     key = np.concatenate([col, np.clip(em, 0, 2.5)[:, None] * .4], 1); idx = np.zeros(len(col), np.uint8)
     uniq, inv = np.unique(np.round(key * 22).astype(int), axis=0, return_inverse=True); inv = inv.ravel()
     for i in range(len(uniq)):
-        m = inv == i; k = key[m].mean(0); d = ((np.c_[pal[1:used, :3], pal[1:used, 3:] * .4] - k) ** 2).sum(1); j = int(d.argmin()) + 1
+        m = inv == i; k = key[m].mean(0); own = np.abs(np.c_[pal[3:5, :3], pal[3:5, 3:] * .4] - k).max(1) < .02
+        if own.any(): idx[m] = 3 + int(own.argmax()); continue
+        d = ((np.c_[pal[1:used, :3], pal[1:used, 3:] * .4] - k) ** 2).sum(1); d[2:4] = 9.; j = int(d.argmin()) + 1
         if d[j - 1] > .0035 and used < 256: pal[used] = [*k[:3], k[3] / .4]; j = used; used += 1
         idx[m] = j
     return idx
@@ -22,6 +26,8 @@ ice = np.fromfile(f'{src}/ice.u8', np.uint8).reshape(NZ, NX) > 0
 ys = O[1] + (np.arange(NY) + 1) * C
 for iy in range(NY):               # floor, never ceiling: the traced ground must not poke above the drawn one
     grid[:, iy][ys[iy] <= top + 1e-4] = 1; grid[:, iy][ice & (ys[iy] <= -.42)] = 2
+carve = np.array([[-61.25, -2.0, 44.75], [-46.75, 4.75, 56.25]])                # your home, a hole in the hill (House.CARVE)
+lo, hi = [((q - O) / C).round().astype(int) for q in carve]; grid[lo[2]:hi[2], lo[1]:hi[1], lo[0]:hi[0]] = 0
 def stamp(P, col, em, size, need, solid):
     c = np.floor((P - O) / C).astype(int); ok = ((c >= 0) & (c < [NX, NY, NZ])).all(1); c = c[ok]; col = col[ok]; em = em[ok]
     if not len(c): return

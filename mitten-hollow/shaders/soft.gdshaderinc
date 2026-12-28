@@ -54,7 +54,7 @@ void fragment() {
 		sunny = cast < 0.5 ? 1.0 : (thin > 0.0 && away ? rt_sun(wp + g_sun_dir * 0.10, g_sun_dir, b) : rt_sun(wp, wn, b));
 		vec3 gi = (W & GAPS) != 0 ? rt_gi(wp, wn, b, dist) : rt_flat(wn); vec3 lamps = rt_lamps(wp, mn, b);
 		gi *= clamp(1.0 + 0.9 * (mn.y - wn.y) + 0.7 * dot(mn - wn, g_sun_dir), 0.3, 1.8);     // the grain shows in the shade too
-		float pen = ink_reach(wp) * (1.0 - smoothstep(22.0, 46.0, dist)) * (1.0 - min(1.0, UV2.x * 4.0)) * COLOR.a;
+		float pen = ink_reach(wp) * (1.0 - smoothstep(22.0, 46.0, dist)) * (1.0 - min(1.0, UV2.x * 4.0)) * COLOR.a * (rt_home(wp) ? 0.18 : 1.0);
 		if (pen > 0.01) {
 			float lit = clamp(sunny * max(dot(wn, g_sun_dir), 0.0) * 2.4 * smoothstep(0.02, 0.2, lum(g_sun.rgb)) + lum(lamps) * 1.6, 0.0, 1.0);
 			col = ink_on(col, pen * ink(lp, N, it, (1.0 - lit) * (0.52 + 0.55 * clamp(0.55 - 0.55 * wn.y + 0.25 * (1.0 - clamp(lum(gi) / (lum(g_ambient.rgb) + 0.05), 0.0, 1.0)), 0.0, 1.0)), 8));
@@ -65,7 +65,7 @@ void fragment() {
 			if (metal || k == 9 || k == 11 || k == 15) {
 				float worn = smoothstep(0.46, 0.66, nz2(g * 1.6 + seed + 0.3)); if (metal) { r = mix(r, 0.72, worn); col = mix(col, col * vec3(0.66, 0.60, 0.56), worn * 0.8); } else { r = mix(r, r + 0.22, worn); }
 				mn = normalize(mix(mn, round_, 0.72)); vec3 R = reflect(-V, mn); vec3 F = metal ? col : vec3(0.04 + 0.5 * pow(1.0 - clamp(dot(mn, V), 0.0, 1.0), 5.0));
-				vec3 seen = R.y > 0.0 ? rt_sky(R) : g_ambient.rgb * 0.5 + g_sun.rgb * 0.25;
+				vec3 seen = rt_home(wp) ? g_home.rgb * 1.2 : (R.y > 0.0 ? rt_sky(R) : g_ambient.rgb * 0.5 + g_sun.rgb * 0.25);
 				if (metal && dist < 24.0 && g_rt.y > 0.5) { int id; vec3 hn; vec3 o = wp + round_ * 0.05; float t = rt_trace(o, R, 24.0, 36, id, hn); if (t > 0.0) { seen = rt_hit_light(o + R * t, hn, id, b); } }
 				more = seen * F * (1.0 - 0.75 * r) * (metal ? 1.0 : 0.8) * mix(1.0, clamp(lum(gi) / (lum(rt_flat(wn)) + 0.02), 0.0, 1.0), 0.7);
 				if (metal) { col *= 0.45; more *= 1.25; }

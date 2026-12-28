@@ -9,11 +9,12 @@ var vox: ImageTexture3D; var pal: ImageTexture; var dyn: ImageTexture; var lampt
 var _dyn_im: Image; var _lamp_im: Image; var ready_ok := false
 var tier := Vector4(4, 2, 1, 0); var lens: Lens; var twins: Array[Lens] = []; var fancy := false       # fancy: running on Vulkan or Direct3D 12
 
+static func _indoors(l: Lens, p: Player) -> void: if House.here(p) and G.main.state != "title": l.mist = 0.0; l.beams = 0.0; l.haze *= 0.35
 static func put(n: String, v: Variant) -> void: RenderingServer.global_shader_parameter_set(n, v.get_rid() if v is Texture else v)
 
 func setup() -> void:
 	process_priority = 50; fancy = RenderingServer.get_rendering_device() != null and DisplayServer.get_name() != "headless"
-	_dyn_im = Image.create(32, 2, false, Image.FORMAT_RGBAF); _lamp_im = Image.create(32, 2, false, Image.FORMAT_RGBAF)
+	_dyn_im = Image.create(32, 2, false, Image.FORMAT_RGBAF); _lamp_im = Image.create(64, 2, false, Image.FORMAT_RGBAF)
 	dyn = ImageTexture.create_from_image(_dyn_im); lampt = ImageTexture.create_from_image(_lamp_im)
 	var pim := Image.create(256, 1, false, Image.FORMAT_RGBAF)
 	var slices: Array[Image] = []; var size := GRID
@@ -25,13 +26,14 @@ func setup() -> void:
 		ready_ok = true
 	else: # no grid: every ray simply finds the sky
 		size = Vector3i(2, 2, 2); var im := Image.create(2, 2, false, Image.FORMAT_RG8); im.fill(Color(0, 1, 0)); slices = [im, im]
-	vox = ImageTexture3D.new(); vox.create(Image.FORMAT_RG8, size.x, size.y, size.z, false, slices)
+	if ready_ok: pane_id = _what(slices, House.O + HouseBuild.WINDOWS[0][0] - HouseBuild.WINDOWS[0][3] * 0.24); tv_id = _what(slices, House.O + Vector3(-3.33, 1.5, -2.5))
+	_pim = pim; vox = ImageTexture3D.new(); vox.create(Image.FORMAT_RG8, size.x, size.y, size.z, false, slices)
 	pal = ImageTexture.create_from_image(pim)
 	# which four lamps matter in each 8 m square
 	var g := Image.create(16, 16, false, Image.FORMAT_RGBA8); var L: Array = G.world.lamps
 	for j in 16: for i in 16:
 		var c := Vector2(ORIGIN.x + i * 8 + 4, ORIGIN.z + j * 8 + 4); var near := []
-		for k in mini(L.size(), 32):
+		for k in mini(L.size(), 64):
 			var d := maxf(0.0, Vector2(L[k].p.x, L[k].p.z).distance_to(c) - 4.0)
 			if d < L[k].r: near.append([L[k].e * pow(1.0 - pow(d / L[k].r, 4.0), 2.0) / (1.0 + 0.55 * d * d), k + 1])
 		near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
@@ -44,19 +46,27 @@ func setup() -> void:
 		lens = Lens.new(); if ready_ok: lens.vox_rid = RenderingServer.texture_get_rd_texture(vox.get_rid()); lens.lamp_rid = RenderingServer.texture_get_rd_texture(lampt.get_rid()); lens.noise_rid = RenderingServer.texture_get_rd_texture(G.noise_tex.get_rid())
 		var c := Compositor.new(); c.compositor_effects = [lens]; G.world.wenv.compositor = c
 
+## The palette entry of whatever stands at p. Windows and the television have one to themselves, so their light can change.
+var pane_id := 0; var tv_id := 0; var _pim: Image; var _tones := {}; var _tone_t := 0.0
+static func _what(slices: Array[Image], p: Vector3) -> int: var c := Vector3i(((p - ORIGIN) / 0.25).floor()); return slices[c.z].get_pixel(c.x, c.y).r8
+func tone(id: int, c: Color, shine: float) -> void: if id > 2: _tones[id] = Color(c.r, c.g, c.b, shine)
 func set_tier(v: Vector4) -> void:
 	tier = v if ready_ok else Vector4(0, 0, 0, 0)
 	put("g_rt", tier)
 
 func _process(dt: float) -> void:
 	var L: Array = G.world.lamps; var k := lerpf(0.30, 1.9, smoothstep(0.0, 0.7, G.world.night))
-	for i in mini(L.size(), 32):
-		var o: Dictionary = L[i]; var e: float = o.e * (k if not o.has("fire") else (1.0 + 1.1 * G.world.night) * G.world.flicker)
+	_tone_t -= dt; if _tone_t < 0.0 and not _tones.is_empty(): _tone_t = 0.10; for id: int in _tones: _pim.set_pixel(id, 0, _tones[id])
+	if _tone_t == 0.10: pal.update(_pim); _tones.clear()
+	for i in mini(L.size(), 64):
+		var o: Dictionary = L[i]; var e: float = o.e * (1.0 if o.has("own") else k if not o.has("fire") else (1.0 + 1.1 * G.world.night) * G.world.flicker)
 		var c: Color = o.col.srgb_to_linear()
 		_lamp_im.set_pixel(i, 0, Color(o.p.x, o.p.y, o.p.z, o.r)); _lamp_im.set_pixel(i, 1, Color(c.r * e, c.g * e, c.b * e, 1))
 	lampt.update(_lamp_im)
-	if lens: lens.pace = clampf((1.0 / 60.0) / maxf(dt, 0.001), 0.3, 2.4); lens.lamp_count = mini(L.size(), 32); lens.sun_dir = G.world.sun.basis.z; lens.sun_col = G.world.sun.light_color * G.world.sun.light_energy; lens.haze = lerpf(0.35, 1.0, G.world.night); lens.time = fmod(lens.time + dt, 3600.0); lens.lamp_rid = RenderingServer.texture_get_rd_texture(lampt.get_rid())
+	if lens: lens.pace = clampf((1.0 / 60.0) / maxf(dt, 0.001), 0.3, 2.4); lens.lamp_count = mini(L.size(), 64); lens.sun_dir = G.world.sun.basis.z; lens.sun_col = G.world.sun.light_color * G.world.sun.light_energy; lens.haze = lerpf(0.35, 1.0, G.world.night); lens.time = fmod(lens.time + dt, 3600.0); lens.lamp_rid = RenderingServer.texture_get_rd_texture(lampt.get_rid())
 	for q in twins: q.like(lens)
+	if not twins.is_empty(): for i in mini(twins.size(), G.players.size()): _indoors(twins[i], G.players[i])
+	elif lens: _indoors(lens, G.players[0])
 	var n := 0; var S := []; var room := mini(28, 15 + 3 * G.players.size())      # more of you, more spheres
 	for q in G.kids:
 		if n >= room - 1: break

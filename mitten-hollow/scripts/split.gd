@@ -75,7 +75,7 @@ func _follow() -> void:
 	var now := get_tree().root.size.max(Vector2i(64, 64)); if now != _size: _size = now; _lay()
 	for i in eyes.size():
 		var c := G.players[i].cam; if not c.is_inside_tree(): continue
-		eyes[i].global_transform = c.global_transform; eyes[i].fov = fov_for(c.fov, float(ports[i].size.x) / ports[i].size.y)
+		eyes[i].global_transform = c.global_transform; eyes[i].far = c.far; eyes[i].set_cull_mask_value(9, c.get_cull_mask_value(9)); eyes[i].fov = fov_for(c.fov, float(ports[i].size.x) / ports[i].size.y)
 
 func _process(_dt: float) -> void:
 	var want := wanted(); if want != on: _switch(want)
