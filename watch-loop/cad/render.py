@@ -183,7 +183,7 @@ if SHOT == 'unreal':                                          # one real-size mo
         return s.end(p)
     G = pbr('M_Glass', (1, 1, 1), .02); g_ = next(n for n in G.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); g_.inputs['Transmission Weight'].default_value = 1.0; g_.inputs['IOR'].default_value = 1.5
     ST = pbr('M_SatinSteel', (.56, .55, .54), .33, 1.0, 'steel'); SW = {m.name: m for m in ()}
-    swap = {'glass': G, 'face': pbr('M_EinkFace', (.4, .4, .37), .62, 0, 'face'), 'pcb': pbr('M_Board', (.03, .2, .2), .35, 0, 'board'), 'clear': G, 'mask': pbr('M_Mask', (.01, .01, .01), .5, 0, 'mask'), 'rubber': pbr('M_Silicone', (.40, .398, .388), .60), 'knob': pbr('M_Orange', (.90, .115, .008), .36), 'gasket': pbr('M_OrangeSeal', (.90, .125, .010), .5), **{k: ST for k in ('bonded', 'back', 'screw', 'cell') if k != 'cell'}, 'cell': pbr('M_CoinCell', (.6, .6, .6), .34, .85, 'cell')}; back = {M[k]: v for k, v in swap.items()}
+    swap = {'glass': G, 'coat': pbr('M_BlackFront', (.030, .030, .031), .41, .6),  'face': pbr('M_EinkFace', (.4, .4, .37), .62, 0, 'face'), 'pcb': pbr('M_Board', (.03, .2, .2), .35, 0, 'board'), 'clear': G, 'mask': pbr('M_Mask', (.01, .01, .01), .5, 0, 'mask'), 'rubber': pbr('M_Silicone', (.40, .398, .388), .60), 'knob': pbr('M_Orange', (.90, .115, .008), .36), 'gasket': pbr('M_OrangeSeal', (.90, .125, .010), .5), **{k: ST for k in ('bonded', 'back', 'screw', 'cell') if k != 'cell'}, 'cell': pbr('M_CoinCell', (.6, .6, .6), .34, .85, 'cell')}; back = {M[k]: v for k, v in swap.items()}
     strap(watch, 1, 0); strap(watch, -1, 0)
     for o in [o for o in col.all_objects if o.type == 'MESH']:
         bpy.context.view_layer.objects.active = o; [x.select_set(x is o) for x in col.all_objects]
