@@ -24,6 +24,7 @@ struct RockmanVoice {
     float stage2 = 1.25f;                                     // gain into the preamp's second op-amp
     float hpHz = 78.0f;
     float revKey = 0.0f, revWander = 0.0f;                   // both reverbs: dB they are turned down when the player stops the string; drift of its loop delay, +- ms
+    float loopHz = 2600.0f, roomHz = 4200.0f, roomMid = 0.0f; // both reverbs: highs lost on every trip round the loop, top of what goes in, dB at 900 Hz of what goes in
     float dropLook = 100.0f, dropLap = 3.0f;                  // DropShift.hpp: ms it looks back to tell strings apart, and how many windows sound at once
     float dropNew = 0.0f, dropMs = 6.67f, dropPick = 0.0f;                    // 1 = partial-by-partial drop (DropShift.hpp), 0 = the older splicing one; its delay in ms; the player's pickup resonance in Hz, kept in place (0 = off)
     float hold = 0.0f;                                       // how far a sustained note keeps the treble its attack had, 0..1
@@ -31,7 +32,6 @@ struct RockmanVoice {
     float open = 1.0f, behind = 1.0f, second = 1.0f;          // parts of Overtones: open strings, lengths behind the bridge, regenerated 2nd partial
     float finger = 0.0f, fingerSpare = 18.0f;                 // pick click taken off each onset, and how much an onset may stand out, dB
     float rest = 0.0f;                                       // most that hum and hiss are turned down between notes, dB
-    float grit = 0.0f;                                       // preamp noise carried by the playing, against the note's level
     float trim = 0.0f;                                       // output trim in dB, for measuring
 };
 

@@ -12,7 +12,6 @@
 
 #include "DropShift.hpp"
 #include "Echo.hpp"
-#include "Grit.hpp"
 #include "GuitarEar.hpp"
 #include "KeyGate.hpp"
 #include "NoteShape.hpp"
@@ -58,7 +57,7 @@ public:
         sr = sampleRate;
         os = sr * 8;
         buildLed();
-        grit.prepare(sr); echo.prepare(sr); sTouch.prepare(sr, 40.f); sWide.prepare(sr, 40.f); sBar.prepare(sr / 32, 10.f);
+        echo.prepare(sr); sTouch.prepare(sr, 40.f); sWide.prepare(sr, 40.f); sBar.prepare(sr / 32, 10.f);
         shape.prepare(sr);                                // before applyVoice(), which sets its fade
         ear.prepare(sr); spread.prepare(sr); finger.prepare(sr); restGate.prepare(sr);
         for (float& v : guitarSet) v = 1e9f;
@@ -109,11 +108,10 @@ public:
         rev.prepare(int(sr * 0.24));
         keyGate.prepare(sr);
         fRev.prepare(int(sr * 0.24)); fChor.prepare(int(sr * 0.06));
-        fIn.lowpass(sr, 6800, 0.6); fOut.lowpass(sr, 6200, 0.7); fRevLp.lowpass(sr, 4200, 0.7); fRevHp.highpass(sr, 170, 0.7); fFb.cutoff(sr, 2600);
+        fIn.lowpass(sr, 6800, 0.6); fOut.lowpass(sr, 6200, 0.7); fRevHp.highpass(sr, 170, 0.7);
         difF[0].prepare(int(sr * 0.0049), 0.62f); difF[1].prepare(int(sr * 0.0121), 0.58f); difF[2].prepare(int(sr * 0.0219), 0.5f);
         fPeakR = std::exp(-1.f / float(sr * 3.0));
-        revInLp.lowpass(sr, 4200, 0.7); revInHp.highpass(sr, 170, 0.7);
-        revFbLp.cutoff(sr, 2600);
+        revInHp.highpass(sr, 170, 0.7);
         difL[0].prepare(int(sr * 0.0047), 0.62f); difL[1].prepare(int(sr * 0.0113), 0.58f); difL[2].prepare(int(sr * 0.0231), 0.5f);
         difR[0].prepare(int(sr * 0.0053), 0.62f); difR[1].prepare(int(sr * 0.0127), 0.58f); difR[2].prepare(int(sr * 0.0207), 0.5f);
         gateA = coef(4); gateR = coef(55); gateEnvR = coef(45);
@@ -129,11 +127,11 @@ public:
     }
 
     void reset() {
-        grit.reset(); echo.reset(); eN = -60.f;
+        echo.reset(); eN = -60.f;
         drop.reset(); oct.reset(); over.reset(); spread.reset(); partials.reset(); hold.reset(); pluckPoint.reset(); finger.reset(); restGate.reset(); keyGate.reset(); lfoR = 0;
         for (Biquad* b : {&inHp, &flat1, &pickup, &body, &exBand, &exHp, &exLp, &preLs, &prePk, &preHs, &postLs, &postPk,
                           &postHp, &lp1, &lp2, &bax1, &bax2, &bowHp, &bowLp, &bowNoiseBp, &chIn, &chOut, &chHp,
-                          &revInLp, &revInHp, &outHp})
+                          &revInLp, &revInHp, &revMid, &outHp})
             b->reset();
         for (Biquad* b : {&eqLow, &eqLowMid, &eqMid, &eqHigh}) b->reset();
         dark[0].reset(); dark[1].reset(); trf = trs = 0; tr = 0; darkTick = 0;
@@ -145,7 +143,7 @@ public:
         for (auto& s : sym) { s.d.reset(); s.lp = 0; }
         for (auto& a : difL) a.reset();
         for (auto& a : difR) a.reset();
-        fRev.reset(); fChor.reset(); fIn.reset(); fOut.reset(); fRevLp.reset(); fRevHp.reset(); fFb.reset(); fEnv = fPeak = fGate = 0; fHold = 0;
+        fRev.reset(); fChor.reset(); fIn.reset(); fOut.reset(); fRevLp.reset(); fRevHp.reset(); fRevMid.reset(); fFb.reset(); fEnv = fPeak = fGate = 0; fHold = 0;
         for (auto& a : difF) a.reset();
         chor.reset(); wobble.reset(); rev.reset(); bowL.reset(); bowR.reset();
         revFbLp.reset(); tiltL.reset(); tiltR.reset();
@@ -251,7 +249,6 @@ public:
         // The clipper evens out soft and hard notes; this puts the difference back.
         amp *= touch * dbToGain(voice.touch * clampf(eT + 18.f, -30.f, 10.f));
         amp = limit(amp * comp * 0.72f * sMake.next());
-        amp += grit.process(amp, voice.grit);
 
         // ---- bowed-pad layer ----
         const float bow = sBow.next();
@@ -320,7 +317,6 @@ private:
     DropShifter partials;
     NoteShape shape;
     Echo echo;
-    Grit grit;
     Smooth sTouch, sWide, sBar;
     static constexpr float kTouchRef = -24.f;         // how loud an ordinary note is at the compressor
     float darkSpan = 1.f, eN = -60.f, tNote = 0, barNow = 0;
@@ -330,13 +326,13 @@ private:
     TrebleHold hold;
     PluckPoint pluckPoint;
     Biquad inHp, flat1, pickup, body, exBand, exHp, exLp, preLs, prePk, preHs, postLs, postPk, postHp, lp1, lp2, bax1, bax2;
-    Biquad bowBand[4], form[4], bowHp, bowLp, bowNoiseBp, chIn, chOut, chHp, revInLp, revInHp, outHp;
+    Biquad bowBand[4], form[4], bowHp, bowLp, bowNoiseBp, chIn, chOut, chHp, revInLp, revInHp, revMid, outHp;
     SymString sym[kStrings];
     TakeSpread spread;
     Delay fRev, fChor, chor, wobble, rev, bowL, bowR;
     Allpass difF[3], difL[3], difR[3];
     OnePole revFbLp, fFb;
-    Biquad fIn, fOut, fRevLp, fRevHp;
+    Biquad fIn, fOut, fRevLp, fRevHp, fRevMid;
     KeyGate keyGate;
     double fLfo = 0, lfoR = 0;
     float fEnv = 0, fPeak = 0, fPeakR = 0, fGate = 0;
@@ -405,6 +401,9 @@ private:
         tAtt = coef(4); tRel = coef(voice.touchMs); tNote = coef(650);
         keyGate.depthDb = voice.revKey;
         shape.set(voice.snap, voice.snapMs);
+        for (Biquad* b : {&revInLp, &fRevLp}) b->lowpass(sr, voice.roomHz, 0.7);
+        for (Biquad* b : {&revMid, &fRevMid}) b->peak(sr, 900, 0.7, voice.roomMid);
+        for (OnePole* o : {&revFbLp, &fFb}) o->cutoff(sr, voice.loopHz);
         finger.amount = voice.finger; finger.spareDb = voice.fingerSpare; restGate.depthDb = voice.rest;
     }
 
@@ -555,12 +554,14 @@ private:
         static const double tap[6] = {0.0198, 0.0331, 0.0597, 0.0863, 0.1395, 0.1664};
         float t[6];
         for (int i = 0; i < 6; ++i) t[i] = fRev.lin(float(tap[i] * sr));
-        fRev.push(softClip(fRevLp.process(fRevHp.process(x)) + fFb.lp(t[5]) * voice.tail));
+        fRev.push(softClip(room(fRevMid, fRevLp.process(fRevHp.process(x))) + fFb.lp(t[5]) * voice.tail));
         float w = 0.44f * (t[0] - t[1]) + 0.40f * (t[2] + t[3]) + 0.34f * (t[4] - t[5]);
         for (auto& q : difF) w = q.process(w);
         w = std::tanh(w * voice.dirt * 2.f) / std::max(0.8f, voice.dirt);
         return x + w * fGate * sp * 0.9f;
     }
+
+    float room(Biquad& b, float x) { return voice.roomMid == 0.f ? x : b.process(x); }
 
     void reverb(float in, float& l, float& r, float amt) {
         const float a = std::fabs(in);
@@ -580,7 +581,7 @@ private:
             back = rev.lin(float(sr * (tap[5] + 0.001 * voice.revWander * sin1(lfoR))));
         }
         const float fb = revFbLp.lp(back) * voice.tail;
-        rev.push(softClip((revInLp.process(revInHp.process(in)) * 1.6f + fb)));
+        rev.push(softClip((room(revMid, revInLp.process(revInHp.process(in))) * 1.6f + fb)));
         float wl = 0.62f * t[0] + 0.54f * t[2] + 0.44f * t[4];
         float wr = 0.60f * t[1] + 0.50f * t[3] + 0.42f * t[5];
         for (auto& d : difL) wl = d.process(wl);
