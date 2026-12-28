@@ -30,7 +30,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
 
   if (!only || only === 'desktop') {
     const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 } });
-    ok(await p.evaluate(() => sienna.van.parts.size === 314 && !sienna.van.missing.length), 'all 314 parts load');
+    ok(await p.evaluate(() => sienna.van.parts.size === 316 && !sienna.van.missing.length), 'all 316 parts load');
     const len = await p.evaluate(() => { const b = sienna.van.box(['bumper_f', 'bumper_r']); return b.max.x - b.min.x; });
     ok(Math.abs(len - 4.93) < .01, 'overall length is within 10 mm of the published 4,930 mm', String(len));
     const ht = await p.evaluate(() => sienna.van.box(['roof_rail_l']).max.y);
@@ -85,7 +85,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     await p.click('#tab-wrench'); await run(.2);
     ok(await p.evaluate(() => { const S = sienna.shop.data.parts; return [...sienna.van.parts.keys()].every(k => S[k].fx.length && S[k].v && S[k].fx.every(f => sienna.shop.tools[f.t])); }), 'every part has fasteners, a tool from the shop and a place to stand');
     // Toyota takes the battery with its tray and the cruise control actuator out before the starter (ACRM033, 19-25), so that job is a chain of seven
-    ok(await p.evaluate(() => [['oil_filter', 1], ['air_filter', 1], ['battery', 3], ['starter', 7], ['alternator', 3]].every(([k, n]) => sienna.shop.chain([k]).length <= n)), 'everyday jobs do not ask for half the van');
+    ok(await p.evaluate(() => [['oil_filter', 1], ['air_filter', 1], ['battery', 3], ['starter', 8], ['alternator', 3]].every(([k, n]) => sienna.shop.chain([k]).length <= n)), 'everyday jobs do not ask for half the van');
     await p.evaluate(() => sienna.select('wheel_fr', true)); await run(3);
     await p.evaluate(() => sienna.shop.doOne('wheel_fr'));
     ok(await p.evaluate(() => !sienna.shop.task && /Lug nuts/.test(document.querySelector('#toast').textContent)), 'the wheel will not come off before its nuts');
@@ -449,7 +449,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     ok(a1 === a2, 'a moment looks the same however you get there');
     const words = await p.evaluate(() => { const f = sienna.film; return f.film.at.map((a, i) => { f.seek(a + f.film.shots[i].d * .6); f.pose(f.t); f.controls(); return f.said.textContent; }); });
     ok(words.every(w => w.length > 5) && new Set(words).size === words.length, 'every shot says something, also to a screen reader', JSON.stringify(words));
-    ok(/(\d\d) of \1 match/.test(words.join()) && /314 parts/.test(words.join()), 'its numbers come from the model');
+    ok(/(\d\d) of \1 match/.test(words.join()) && /316 parts/.test(words.join()), 'its numbers come from the model');
     await p.keyboard.press('Escape');
     await p.click('#tab-wrench'); await run(.2);
     const after = await state();

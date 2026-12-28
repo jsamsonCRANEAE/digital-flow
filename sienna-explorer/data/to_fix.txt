@@ -18,17 +18,12 @@ Known faults of the van model, with their cause and cure. Nothing here is hidden
    frame rail beside the crank pulley: estimated, leaves 18 mm where the pulley needs 28 mm to come off its shaft. service.py moves the engine 10 mm to the driver's side for it.
    front brake hose, driver's side: brushes the strut, .11 cm3 inside each other.
 
-   Toyota's drawing of this van's own frame, 51100-07010 (dealer catalog, read December 28, 2026), is a parallel projection, so its ratios can be trusted. It shows that our frame is laid out wrong:
-     the two rear corner bosses are .66 times as far apart as the front ones (ours: .97); the two pairs of upright ears for the steering rack stand in front of the line of the rear bosses (ours: behind it);
-     a raised platform with four holes for the rear engine mount lies on the passenger half of the rear cross member, some 60 to 140 mm from the middle, in front of the rack. Ours stands on the driver's half.
-     Front to back lengths and heights cannot be read off without a scale: they move by 10 cm with the viewing angle, which the round bosses give only as 15 to 21 degrees. Two tape measurements settle it: between the two rear bolts of the frame, and from a rear to a front bolt.
-     December 28, 2026, second look: the frame ships in a box of 46.1 x 43.3 x 10.4 in, the lower arm in one of 20.4 x 15.0 x 3.1 in (dealer catalog; boxes are 1 to 3 in larger than the parts, checked on rotor, drum, rim and spark plug). With that as the upper limit, and a viewing angle of 23 to 24 degrees that both drawings give, the scale is known to about 5 percent. In mm, x from the front axle, all +/- 30:
-       front bosses +/-495 from the middle (ours 462), rear bosses +/-328 (ours 446) and 790 behind the front ones (ours 690);
-       rear lugs for the lower arm 34 behind and 105 outboard of the rear bosses; the bolts of the rack's ears 140 to 160 ahead of the rear bosses;
-       lower arm: rear bushing 287 behind the ball joint (ours 285), front bushing 64 behind it (ours 47) and 245 inboard of it, the rear bushing another 75 further inboard (ours: both in one line, 0.395 and 0.400 from the middle).
-       So the rear bosses belong near x = 250 and the rack near x = 100 (ours 215). The two holes of the gearbox mount, 97 mm apart in the drawing (ours 96), would then lie at x = -185 (ours -112): not settled.
-     Moving the rack moves tie rods, steering shaft, hoses and the seats on the frame. Wait for the tape measure before doing it.
-     Cure: rebuild frame, rack seats and rear mount together. The rear mount's bracket then carries the ring of the driveshaft bearing as well (12380-0A031 with 12322-20020, or 12321-0A020 with 12371-0A020).
+   Front frame, lower arms and stabilizer bar were rebuilt on December 28, 2026 after Toyota's drawings of this van's own parts (blender/front.py has the shared points). Their size is good to about 5 percent: two tape measurements would settle it, between the two rear bolts of the frame (656 mm here) and from a rear bolt to the front bolt on the same side (832 mm here, straight).
+     First reading put the rack 100 mm further forward. That was wrong: the differential stands there.
+     Rear engine mount: its platform on the frame belongs on the passenger half, some 60 to 140 mm from the middle; ours stands on the driver's half. Its bracket then carries the ring of the driveshaft bearing as well (12380-0A031 with 12322-20020, or 12321-0A020 with 12371-0A020). Which of the two the van has is open.
+     Steering knuckle 43211: the drawing shows a much taller arm up to the strut; it ships in a box 17.9 in long, ours is 10.6 in tall. Needs the height of the strut's lower bolts.
+     The return hose from the rack to the reservoir's second nipple is not drawn.
+     Our lower arm is held like the Camry's; the bolts of the Sienna's own arm are not shown anywhere we have.
    gearbox mount: the frame drawing shows two holes in the pad on the driver's rail, as built.
    upper engine mount bracket: 12315-0A010 is a compact casting with three holes and a tab; ours is a wide beam.
 

@@ -4,6 +4,7 @@ from cast import *
 from hardware import *
 from gearbox import DX, DY, DZ, FMC, LEG, LMC, RMY, SINK, SLIP, d0
 from engine_van import outlet, port as eport
+from front import AF, AR, FB, RB_, REY, REZ, T0, TOWER as tower
 
 TRF, TRR, WB = 1.565 / 2, 1.610 / 2, 2.900    # published track widths and wheelbase
 RT = (.70 * .205 * 2 + 15 * .0254) / 2        # 205/70R15 -> 334 mm radius
@@ -302,11 +303,10 @@ LR('mount_strut', 'Strut mount', S_, [
     (U(turn([(.0110, .0100), (.0274, .0130), (.0274, .0010), (.0300, -.0028), (.0560, -.0028), (.0560, -.0079), (.0110, -.0120)], top, n=32), turn([(.0585, -.0290), (.0740, -.0290), (.0740, -.0310), (.0585, -.0310)], top, d, 20)), 'rubber'),
     (U(turn([(.0063, -.0200), (.0120, -.0200), (.0120, .0135), (.0185, .0135), (.0185, .0160), (.0063, .0160)], top, d, 14), turn([(.0100, -.0080), (.0490, -.0080), (.0500, -.0120), (.0500, -.0200), (.0100, -.0200)], top, d, 20), [cyl(p - V(0, 0, .0035), p + V(0, 0, .0230), .0040, n=10) for p in mstud]), 'steel')],
    ex=(0, .40, .78), fn='Rubber-isolated bearing at the top of the strut.', seats={0: [top + V(0, .0822, -.0340)], 1: [top + d * .0160]})
-# lower arm: forged L with pockets, bushing across at the front, big upright bushing behind, ball joint bolted under the outer end
+# lower arm: L-shaped, a long cross shaft in its front bushing, a curved leg back to the big upright one, ball joint bolted under the outer end
 BJ = V(0, TH - .092, .232)
-armz = lambda y: .262 - (y - .395) * .1067
-plan = [(.0090, .396), (.0850, .396), (.0890, .458), (.1080, .489), (.1500, .494), (.2050, .468), (.2520, .424), (.3180, .424), (.3000, .474), (.2350, .540), (.1500, .600), (.0740, .632 + HO), (.0330, .672 + HO), (-.0240, .672 + HO), (-.0320, .630 + HO), (.0090, .530)]
-pock = [(.0170, .452), (.0680, .452), (.0740, .480), (.0980, .5080), (.1540, .512), (.2150, .484), (.2600, .446), (.2890, .446), (.2800, .466), (.2230, .526), (.1420, .583), (.0640, .612 + HO), (.0300, .632 + HO), (-.0170, .632 + HO), (.0170, .545)]
+armz = lambda y: .262 - np.maximum(y - AF[1], 0) * .134 - np.maximum(.4350 - y, 0) * .34
+plan = [(.0340, .4660), (.0420, .5230), (.0310, .5650), (.0070, .6030), (-.0150, .6390), (-.0320, .630 + HO), (-.0240, .672 + HO), (.0330, .672 + HO), (.0430, .6470), (.0690, .6020), (.1080, .5600), (.1400, .5330), (.1760, .5070), (.2080, .4850), (.2420, .4660), (.2850, .4470), (.3200, .4280), (.3180, .3820), (.2820, .3800), (.2440, .4070), (.2140, .4210), (.1820, .4320), (.1560, .4460), (.1420, .4680), (.1300, .4960), (.0920, .4990), (.0880, .4660)]
 
 
 def slab(pts, r, rings):
@@ -321,50 +321,54 @@ def slab(pts, r, rings):
     return solid(v, np.vstack([c[:, ::-1], c + n * (len(rings) - 1)] + [np.vstack([np.column_stack([a, b, b + n]), np.column_stack([a, b + n, a + n])]) + n * i for i in range(len(rings) - 1)]))
 
 
-eyes = ([(.034, .540), (.080, .540), (.080, .570), (.034, .570)], [(.146, .529), (.194, .507), (.204, .530), (.156, .552)])        # lightening holes with a turned lip
-arm = slab(plan, .022, [(-.0125, .0035), (-.0090, 0), (.0090, 0), (.0125, .0035)]) - U(slab(pock, .011, [(.0035, .0050), (.0050, .0030), (.0145, -.0010)]), slab(pock, .011, [(-.0145, -.0010), (-.0050, .0030), (-.0035, .0050)]))
-arm += U([slab(w, .010, [(-.0062, .0025), (-.0035, -.0030), (.0035, -.0030), (.0062, .0025)]) - slab(w, .010, [(-.02, .0030), (.02, .0030)]) for w in eyes])
-arm -= U([slab(w, .010, [(-.02, .0030), (.02, .0030)]) for w in eyes])
-arm += U(cyl((.0120, .395, .262), (.0820, .395, .262), .0262, n=26), turn([(0, .2350), (.0370, .2350), (.0385, .2365), (.0385, .2635), (.0370, .2650), (0, .2650)], (.285, .400, 0), n=30))
-arm -= U(cyl((-.1, .395, .262), (.1, .395, .262), .0215, n=26), cyl((.285, .400, .20), (.285, .400, .30), .0330, n=30), box((.0, .640 + HO, .2095), (.09, .09, .0240)))
+arm = slab(plan, .014, [(-.0115, .0040), (-.0075, 0), (.0075, 0), (.0115, .0040)])
+arm -= slab([(q[0], q[1]) for q in off(outline(plan, .014), -.0085).to_polygons()[0]], .005, [(-.0140, -.0010), (-.0060, .0030), (-.0045, .0045)])      # hollow from below
+arm += U(cyl(AF - V(.0260, 0, 0), AF + V(.0260, 0, 0), .0262, n=36), turn([(0, .2350), (.0370, .2350), (.0385, .2365), (.0385, .2635), (.0370, .2650), (0, .2650)], (AR[0], AR[1], 0), n=40))
+arm -= U(cyl(AF - V(.0265, 0, 0), AF + V(.0265, 0, 0), .0215, n=30), [cyl(AF + V(s * .0265, 0, 0), AF + V(s * .0650, 0, 0), .0225, n=30) for s in q2], cyl((*AR[:2], .20), (*AR[:2], .30), .0330, n=36), box((.0, .640 + HO, .2095), (.09, .09, .0240)))
+AU = V(0, .5, .8660)                                                                        # the front bushing's two bolts go in from above, leaning outward (ACRM033V2 26-13)
+tilt_ = rot('x', -30)
+abolt = [AF + V(s * .0470, 0, 0) for s in q2]
+ashaft = U([M.batch_hull([rbox(q, (.0300, .0260, .0280), .0040, 6, R=tilt_), cyl(AF + V(np.sign(q[0] - AF[0]) * .0270, 0, 0), AF + V(np.sign(q[0] - AF[0]) * .0290, 0, 0), .0150, n=24)]) for q in abolt], cyl(AF - V(.040, 0, 0), AF + V(.040, 0, 0), .0110, n=24)) - U([cyl(q - AU * .05, q + AU * .05, .0066, n=18) for q in abolt])
 bjb = [(-.0200, .6420 + HO), (.0200, .6420 + HO), (0, .6100 + HO)]                                          # one bolt and two nuts from below
 bjp = M.batch_hull([cyl((x, y, .2130), (x, y, .2215), .0125, n=10) for x, y in bjb] + [cyl((0, BJ[1], .2130), (0, BJ[1], .2215), .0200, n=20)])
 LR('lca', 'Lower control arm', S_, [
     (U(arm, bjp, turn([(0, -.0230), (.0170, -.0230), (.0205, -.0200), (.0205, .0040), (.0180, .0070), (0, .0070)], BJ, n=20)), 'dark_steel'),
     (U(turn([(0, .004), (.0092, .0160), (.0064, .0390), (.0050, .0400), (.0050, .0520), (0, .0520)], BJ, n=14), cyl(BJ + V(0, 0, .0390), BJ + V(0, 0, .0490), .0105, n=6) - U([box(BJ + V(0, 0, .0480), (.03, .0024, .006), rot('z', a)) for a in (0, 60, 120)]),
-       tube((.0060, .395, .262), (.0880, .395, .262), .0095, .0034, 16), tube((.285, .400, .2260), (.285, .400, .2700), .0130, .0065, 18)), 'steel'),
-    (U(ruff(BJ + V(0, 0, .0070), BJ + V(0, 0, .0150), .0175, .0110, 2, 14, .08), cyl((.0130, .395, .262), (.0810, .395, .262), .0216, n=26) - cyl((-.1, .395, .262), (.1, .395, .262), .0092, n=12),
-       cyl((.285, .400, .2370), (.285, .400, .2630), .0331, n=30) - cyl((.285, .400, .2), (.285, .400, .3), .0128, n=16) - U([rev([(.0200, -.02), (.0275, -.02), (.0275, .02), (.0200, .02)], (.285, .400, .250), n=16) ^ box((.285, .400 + q * .03, .250), (.036, .04, .1)) for q in q2])), 'rubber')],
-   ex=(.0, .40, -.10), fn='Locates the bottom of the wheel. Ends in a ball joint.', note='Arm outline is estimated. Its front bushing sits 32 mm further back than in earlier versions of this model, to leave room for the engine mounts. The bolted ball joint and the two kinds of bushing are the usual Toyota design.', seats={0: [(x, y, .2130) for x, y in bjb], 1: [BJ + V(0, 0, -.0230)]})
+       ashaft, tube((*AR[:2], .2260), (*AR[:2], .2700), .0130, .0065, 24)), 'steel'),
+    (U(ruff(BJ + V(0, 0, .0070), BJ + V(0, 0, .0150), .0175, .0110, 2, 14, .08), cyl(AF - V(.0268, 0, 0), AF + V(.0268, 0, 0), .0216, n=30) - cyl(AF - V(.1, 0, 0), AF + V(.1, 0, 0), .0109, n=20),
+       cyl((*AR[:2], .2370), (*AR[:2], .2630), .0331, n=36) - cyl((*AR[:2], .2), (*AR[:2], .3), .0128, n=20) - U([rev([(.0200, -.02), (.0275, -.02), (.0275, .02), (.0200, .02)], AR, n=20) ^ box(AR + V(0, q * .03, 0), (.036, .04, .1)) for q in q2])), 'rubber')],
+   ex=(.0, .40, -.10), fn='Locates the bottom of the wheel. Ends in a ball joint.', note='After Toyota’s own drawing (48068-08010), which has no scale; the box it ships in and the van’s own frame drawing give the size to about 5 percent. Held as on the Camry of the same family (ACRM033V2 26-3, 26-13): two bolts from above at the front, one with a nut at the rear, a bolt and two nuts at the ball joint. For that Camry Toyota gives 200, 206 and 127 N·m; the Sienna’s own values are in none of our books.',
+   seats={0: [(x, y, .2130) for x, y in bjb], 1: [BJ + V(0, 0, -.0230)], 2: [q + AU * .0140 for q in abolt], 3: [(*AR[:2], .2211)]})
+for k_, s_ in (('lca_r', 1), ('lca_l', -1)):
+    PARTS[k_]['ways'] = [V(0, 0, -1), V(0, 0, -1), V(0, s_ * AU[1], AU[2]), V(0, 0, -1)]
 # stabilizer bar: forged eyes at the ends, split bushings under pressed brackets on the subframe
-LK0, LK1, SBZ = V(.0520, .5965, .330), V(.0580, .6284, .560), .2865
-bar = pipe([(.068, .6100, .326), (.20, .600, .295), (.275, .545, .290), (.285, .42, .295), (.285, 0, .300), (.285, -.42, .295), (.275, -.545, .290), (.20, -.600, .295), (.068, -.6100, .326)], .0105, 10, 4)
-eye = M.batch_hull([cyl((LK0[0], .6060, .330), (LK0[0], .6140, .330), .0140, n=18), rbox((.0730, .6100, .3250), (.0120, .0120, .0180), .004, 6)]) - cyl((LK0[0], .59, .330), (LK0[0], .63, .330), .0052, n=14)
-dee = lambda r: [(.285 + r * math.cos(a), .2970 + r * math.sin(a)) for a in np.linspace(math.pi, 0, 8)] + [(.285 + r, SBZ), (.285 - r, SBZ)]
-strap = U(ext(dee(.0200), .3130, .3470, 'xz') - ext(dee(.0177), .31, .35, 'xz'), [box((.285 + q * .0325, .330, SBZ + .0013), (.0270, .0340, .0026)) - cyl((.285 + q * .0345, .330, .2), (.285 + q * .0345, .330, .4), .0039, n=8) for q in q2])
-P('stab_bar', 'Front stabilizer bar', S_, [(U(bar, both(eye)), 'dark_steel'), (both(strap), 'steel'), (both(ext(dee(.0178), .3090, .3510, 'xz')), 'rubber')], ex=(.60, 0, -.10), fn='Spring steel bar that resists body roll in corners.',
-  seats={0: [(.285 + q * .0345, s * .330, SBZ + .0026) for s in q2 for q in q2]})
+LK0, LK1, SBZ, SBX, SBY = V(.0520, .5110, .330), V(.0580, .6284, .560), .2865, .3380, .1600
+EY = LK0[1] + .0135                                                                         # the bar ends here: 42 in from end to end and 12 deep, as much as its shipping box takes
+bar = pipe([(.068, EY, .326), (.170, EY - .001, .306), (.285, EY - .018, .2985), (.3340, EY - .075, .2975), (SBX, .390, .2975), (SBX, 0, .2975), (SBX, -.390, .2975), (.3340, -EY + .075, .2975), (.285, -EY + .018, .2985), (.170, -EY + .001, .306), (.068, -EY, .326)], .0105, 14, 5)
+eye = M.batch_hull([cyl((LK0[0], EY - .004, .330), (LK0[0], EY + .004, .330), .0140, n=22), rbox((.0730, EY, .3250), (.0120, .0120, .0180), .004, 6)]) - cyl((LK0[0], EY - .02, .330), (LK0[0], EY + .02, .330), .0052, n=14)
+dee = lambda r: [(SBX + r * math.cos(a), .2970 + r * math.sin(a)) for a in np.linspace(math.pi, 0, 10)] + [(SBX + r, SBZ), (SBX - r, SBZ)]
+SBF = SBZ                                                                           # top of the shelf its brackets stand on
+strap = U(ext(dee(.0200), SBY - .0170, SBY + .0170, 'xz') - ext(dee(.0177), SBY - .02, SBY + .02, 'xz'), [box((SBX + q * .0325, SBY, SBF + .0013), (.0270, .0340, .0026)) - cyl((SBX + q * .0345, SBY, .2), (SBX + q * .0345, SBY, .4), .0039, n=12) for q in q2])
+P('stab_bar', 'Front stabilizer bar', S_, [(U(bar, both(eye)), 'dark_steel'), (both(strap), 'steel'), (both(ext(dee(.0178), SBY - .0210, SBY + .0210, 'xz') - cyl((SBX, SBY - .03, .2975), (SBX, SBY + .03, .2975), .0104, n=24)), 'rubber')], ex=(.60, 0, -.10), fn='Spring steel bar that resists body roll in corners.', note='It ships in a box of 42.5 x 11.9 x 4.9 inches, so it is some 42 inches from end to end at most. Where it is clamped to the frame is estimated.',
+  seats={0: [(SBX + q * .0345, s * SBY, SBF + .0026) for s in q2 for q in q2]})
 cup = lambda p: turn([(0, -.0090), (.0100, -.0090), (.0135, -.0060), (.0135, .0030), (.0115, .0050), (0, .0050)], p, Y, 14)
 stud = lambda p, a, b: cyl(p, p + V(0, b, 0), .0050, n=10) + cyl(p + V(0, a, 0), p + V(0, a + .0025, 0), .0085, n=6)
 LR('stab_link', 'Stabilizer link', S_, [(U(cyl(LK0 + (LK1 - LK0) * .04, LK1 - (LK1 - LK0) * .04, .0052, n=10), cup(LK0), cup(LK1), stud(LK0, .0070, .0290), stud(LK1, .0155, .0320)), 'steel'), (U(ruff(LK0 + V(0, .0045, 0), LK0 + V(0, .0078, 0), .0112, .0080, 1, 14, .1), ruff(LK1 + V(0, .0045, 0), LK1 + V(0, .0160, 0), .0112, .0065, 2, 14, .15)), 'rubber')],
-   ex=(.42, .46, .10), fn='Connects the stabilizer bar to the strut.', seats={0: [(LK1[0], .6500, LK1[2]), (LK0[0], .6140, LK0[2])]})
+   ex=(.42, .46, .10), fn='Connects the stabilizer bar to the strut.', seats={0: [(LK1[0], .6500, LK1[2]), (LK0[0], EY + .0040, LK0[2])]})
 # ---- steering ---------------------------------------------------------------------------------------------------
 RK = V(.215, 0, .345)                                                                        # the rack slides along y through this point
-tower = V(-.025, .005, .085) / np.linalg.norm((-.025, .005, .085))
-T0 = V(.215, -.340, .345)
 rack = U(turn([(0, -.432), (.0225, -.432), (.0225, -.424), (.0240, -.422), (.0240, -.400), (.0225, -.396), (.0215, -.372), (.0215, -.180), (.0235, -.176), (.0235, -.006), (.0285, 0), (.0285, .014), (.0265, .018), (.0265, .232), (.0285, .236), (.0285, .246), (.0230, .252), (.0230, .432), (0, .432)], RK, Y, 22),
-         M.batch_hull([cyl(T0 - tower * .026, T0 + tower * .024, .0265, n=18), cyl(RK + V(0, -.374, 0), RK + V(0, -.306, 0), .0235, n=16)]), turn([(0, .02), (.0260, .02), (.0260, .036), (.0300, .037), (.0300, .044), (.0215, .045), (.0205, .066), (0, .066)], T0, tower, 18),
+         M.batch_hull([cyl(T0 - tower * .026, T0 + tower * .024, .0265, n=24), cyl(RK + V(0, T0[1] - .034, 0), RK + V(0, T0[1] + .034, 0), .0235, n=20)]), M.batch_hull([cyl((.2060, T0[1], .3860), (.2060, T0[1], .3965), .0100, n=20), cyl(T0 + tower * .044, T0 + tower * .060, .0120, n=18)]), turn([(0, .02), (.0260, .02), (.0260, .036), (.0300, .037), (.0300, .044), (.0215, .045), (.0205, .066), (0, .066)], T0, tower, 18),
          [cyl(T0 + tower * .037 + frame(tower) @ V(q * .031, 0, 0), T0 + tower * .044 + frame(tower) @ V(q * .031, 0, 0), .0085, n=14) for q in q2],
-         M.batch_hull([rbox((.1900, -.262, .345 + q * .038), (.0090, .034, .032), .004, 6) for q in q2]), M.batch_hull([rbox((.1915, -.262, .345), (.0100, .032, .044), .003, 6), cyl((.2150, -.276, .345), (.2150, -.248, .345), .0230, n=20)]))
-rack -= U([cyl((.17, -.262, .345 + q * .040), (.23, -.262, .345 + q * .040), .0039, n=14) for q in q2])
+         [M.batch_hull([cyl((.1950, y, REZ), (.2350, y, REZ), .0185, n=30), cyl((.2150, y - .0150, .345), (.2150, y + .0150, .345), .0235, n=26)]) for y in REY])
+rack -= U([cyl((.18, y, REZ), (.25, y, REZ), .0140, n=26) for y in REY])
+rsl = U([cyl((.1905, y, REZ), (.2395, y, REZ), .0095, n=22) - cyl((.18, y, REZ), (.25, y, REZ), .0066, n=18) for y in REY])          # steel sleeves in its two rubber eyes
 ports = [(.215, .008, .3715), (.215, .241, .3715)]                                            # the two turn-pressure tubes run from the valve housing to the cylinder's ends
 vports = [T0 + tower * z + V(.0185, .0060, 0) for z in (.050, .061)]
-tubes = U([pipe([v, v + V(.012, .012, .002), (.232, -.27 + .02 * i, .398 - .008 * i), (.224, -.15, .391 - .008 * i), (.222, w[1] - .05, .389 - .005 * i), (.216, w[1] - .008, .388), V(*w)], .0036, 5, 3) for i, (v, w) in enumerate(zip(vports, ports))], [cyl(V(*w) - V(0, 0, .002), V(*w) + V(0, 0, .009), .0080, n=6) for w in ports], [cyl(v, v + V(.0080, .0080, .0012), .0072, n=6) for v in vports])
-hoop = lambda r: [(.215 - .0305, .345 - r)] + [(.215 + r * math.sin(a), .345 - r * math.cos(a)) for a in np.linspace(0, math.pi, 9)] + [(.215 - .0305, .345 + r)]
-clampr = U(ext(hoop(.0318), .2680, .2920, 'xz') - ext(hoop(.0292), .26, .30, 'xz'), [box((.1858, .280, .345 + q * .0420), (.0026, .0240, .0260)) - cyl((.17, .280, .345 + q * .0430), (.20, .280, .345 + q * .0430), .0039, n=14) for q in q2])
-P('steering_rack', 'Steering rack', S_, [(rack.simplify(.0005), 'alu_rough'), (U(tubes, clampr, turn([(0, .060), (.0120, .060), (.0120, .068), (.0085, .068), (.0085, .072), (0, .072)], T0, tower, 16), place(star(.0070, .0082, 9, 0, .024), T0 + tower * .070, frame(tower) @ rot('x', 90)), cyl((.196, -.340, .345), (.1755, -.340, .345), .0170, n=16), cyl((.177, -.340, .345), (.1690, -.340, .345), .0130, n=6)), 'steel'),
-                                         (ext(hoop(.0293), .2660, .2940, 'xz') - cyl((.215, .2, .345), (.215, .3, .345), .0230, n=22), 'rubber')], ex=(.50, 0, .12), fn='A pinion on the steering shaft slides this toothed bar left or right, with hydraulic assist.',
-  seats={0: [(.1945, -.262, .305), (.1945, -.262, .385), (.1871, .280, .302), (.1871, .280, .388)]})
+tubes = U([pipe([v, v + V(.009, .012, .001), (.2520, T0[1] + .044 + .014 * i, .400 - .008 * i), (.226, -.12, .391 - .008 * i), (.222, w[1] - .05, .389 - .005 * i), (.216, w[1] - .008, .388), V(*w)], .0036, 5, 3) for i, (v, w) in enumerate(zip(vports, ports))], [cyl(V(*w) - V(0, 0, .002), V(*w) + V(0, 0, .009), .0080, n=6) for w in ports], [cyl(v, v + V(.0080, .0080, .0012), .0072, n=6) for v in vports])
+P('steering_rack', 'Steering rack', S_, [(rack.simplify(.0005), 'alu_rough'), (U(tubes, rsl, turn([(0, .060), (.0120, .060), (.0120, .068), (.0085, .068), (.0085, .072), (0, .072)], T0, tower, 16), place(star(.0070, .0082, 9, 0, .024), T0 + tower * .070, frame(tower) @ rot('x', 90)), cyl((.196, T0[1], .345), (.1755, T0[1], .345), .0170, n=16), cyl((.177, T0[1], .345), (.1690, T0[1], .345), .0130, n=6)), 'steel'),
+                                         (U([cyl((.1940, y, REZ), (.2360, y, REZ), .0142, n=26) - cyl((.18, y, REZ), (.25, y, REZ), .0094, n=22) for y in REY]), 'rubber')], ex=(.50, 0, .12), fn='A pinion on the steering shaft slides this toothed bar left or right, with hydraulic assist.',
+  note='Two long bolts through pairs of upright ears on the frame carry it, as Toyota draws them for this van (51100-07010) and for the Camry (ACRM033V2 26-3). Its place front to back is limited by the differential.', seats={0: [(.2434, y, REZ) for y in REY]})
 # tie rod: the bellows covers the inner joint; threaded rod, jam nut and forged outer end with its ball stud pointing down through the knuckle's arm
 TE, TI = V(.138, TH - .092, .352), V(.215, .520, .345)
 tu = (TE - TI) / np.linalg.norm(TE - TI)
@@ -381,33 +385,39 @@ PADZ = .25865 + SINK                                                            
 
 
 def rail_side(pad=(), pocket=(), nuts=(), low_=False):
-    """One side of the cradle, drawn for the right: out round the oil pan, a wide pad under the engine mount if there is one, then in behind it to the steering rack. The pad's nuts sit in a pocket that is open below. low_: behind the pad the rail dips under the gearbox's oil pan."""
-    a = U(beam(((-.545, 0, fr0), (.072, .06, .054)), ((-.545, .445, fr0), (.074, .085, .054))), beam(((-.545, .445, fr0), (.074, .085, .054)), ((-.400, .4745, .259 + SINK), (.060, .051, .050)), ((-.188 if low_ else -.112, .4745, .2362 + SINK), (.030, .051, .045))),
-          beam(*([((-.140, .4745, .2362 + SINK), (.030, .051, .045)), ((-.045, .462, .2362 + SINK), (.060, .050, .045)), ((-.024, .425, .1840), (.046, .046, .040)), ((-.018, .332, .1770), (.046, .056, .040)), ((.040, .322, .1900), (.050, .050, .044))] if low_ else [((-.021, .425, .2362 + SINK), (.046, .050, .045)), ((-.021, .338, .2362 + SINK), (.046, .052, .045))]), ((.120, .331, .250), (.060, .046, h_)), ((.215, .300, rr0), (.075, .100, h_))), beam(((.265, 0, rr0), (.130, .06, h_)), ((.265, .300, rr0), (.130, .100, h_))), ext(outline(pad, .007), .2137 + SINK, PADZ, 'xy') if pad else beam(((-.130, .4745, .2362 + SINK), (.040, .051, .045)), ((-.112, .4745, .2362 + SINK), (.030, .051, .045)), ((-.040, .428, .2362 + SINK), (.040, .051, .045)), ((-.021, .420, .2362 + SINK), (.046, .050, .045))),
-          M.batch_hull([rbox((.150, .325, .257), (.08, .05, .036), .006, 6), cyl((.145, .446, .2480), (.145, .446, .2800), .0240, n=24)]),
-          M.batch_hull([box((.285, .330, .2735), (.080, .030, .0040)), cyl((.285, .400, .2715), (.285, .400, .2755), .0270, n=24)]) - cyl((.285, .400, .2), (.285, .400, .3), .0062, n=14),
-          [M.batch_hull([box((x, .345, .250), (.0036, .020, .046)), cyl((x - .0018, .395, .262), (x + .0018, .395, .262), .0200, n=20)] + ([box((x, .336, .195), (.0036, .040, .024))] if low_ and x < .01 else [])) - cyl((x - .1, .395, .262), (x + .1, .395, .262), .0062, n=14) for x in (.0038, .0902)])
-    rim = [(-.5815, -.001), (-.5815, .4860), (-.510, .4870), (-.400, .4995), (-.130, .4995)] + ([p for p in pad if p[1] > .43] or [(-.105, .4995), (-.024, .4530), (.002, .4450)]) + [(.002, .364), (.140, .3540), (.330, .3480), (.330, -.001)]
-    hole = [(-.5095, -.001), (.2005, -.001), (.2005, .2700), (.100, .3085), (-.044, .3120)] + ([p for p in pad[::-1] if p[1] < .43] or [(-.044, .4030)]) + [(-.130, .4495), (-.400, .4495), (-.470, .4080), (-.5095, .4020)]
-    lip = (off(outline(rim) - outline(hole), .0060).extrude(.0035)).refine_to_length(.16).warp_batch(lambda p: np.column_stack([p[:, 0], p[:, 1], p[:, 2] + np.interp(p[:, 0], [-.545, -.40, -.112, 0, .12, .21], [.262 + SINK, .249 + SINK, .231 + SINK, .231 + SINK, .240, .252])]))
-    a += lip.trim_by_plane((0, 1, 0), 0.) - (box((-.0150, .345, .22), (.150, .130, .10)) if low_ else M())
+    """One side of the cradle, drawn for the right: from the front corner back past the gearbox or the crankshaft's pulley, a step in to make room for the lower arm's front bushing, then to the rear corner, which stands two thirds as far out as the front one. The pad's nuts sit in a pocket that is open below. low_: beside the gearbox's oil pan the rail dips under it."""
+    fz0, lz = .2362 + SINK, -.188 if low_ else -.112
+    a = U(beam(((FB[0], 0, fr0), (.072, .06, .054)), ((FB[0], FB[1] - .015, fr0), (.074, .085, .054))), beam(((FB[0], FB[1] - .015, fr0), (.074, .085, .054)), ((-.400, .4790, .259 + SINK), (.060, .054, .050)), ((lz, .4745, fz0), (.030, .051, .045))),
+          beam(*([((-.140, .4745, fz0), (.030, .051, .045)), ((-.045, .4620, fz0), (.060, .050, .045)), ((-.012, .4270, .1950), (.046, .046, .040)), ((.050, .4000, .2130), (.050, .048, .044))] if low_ else [((-.112, .4745, fz0), (.030, .051, .045)), ((-.054, .4320, fz0), (.046, .050, .045)), ((.002, .4000, .2400), (.046, .048, .045))]), ((.135, .3950, .2450), (.060, .050, .046)), ((.222, .3420, .2590), (.066, .050, h_)), ((RB_[0], RB_[1], rr0), (.070, .075, h_))),
+          beam(((.265, 0, rr0), (.130, .06, h_)), ((.265, .140, rr0), (.130, .06, h_)), ((.250, .215, rr0), (.146, .080, h_)), ((.250, .280, rr0), (.146, .080, h_)), ((.258, .325, rr0), (.080, .060, h_))), ext(outline(pad, .007), .2137 + SINK, PADZ, 'xy') if pad else M(),
+          M.batch_hull([rbox((.250, .330, .2570), (.070, .050, .036), .006, 6), cyl((*RB_[:2], .2480), (*RB_[:2], .2800), .0240, n=24)]),
+          M.batch_hull([box((.3200, SBY, SBF - .0110), (.0200, .0800, .0180)), box((SBX + .0020, SBY, SBF - .0025), (.0840, .0460, .0050))]) - U([cyl((SBX + q * .0345, SBY, .2), (SBX + q * .0345, SBY, .4), .0039, n=12) for q in q2]))
+    # two plates that take the lower arm's rear bushing between them, bolt from below
+    a += U([M.batch_hull([box((RB_[0] - .004, RB_[1] + .030, z), (.074, .020, .0045)), cyl((*AR[:2], z - .00225), (*AR[:2], z + .00225), .0275, n=32)]) for z in (.27260, .22340)], box((RB_[0] - .012, RB_[1] + .0260, .2310), (.052, .012, .0180))) - cyl((*AR[:2], .2), (*AR[:2], .3), .0066, n=20)
+    # slanted seats for the two bolts of its front bushing
+    a += U([M.batch_hull([rbox(q - AU * .0180, (.0320, .0320, .0060), .0020, 6, R=tilt_), box((q[0], .4180, .2140 if low_ else .2490), (.0320, .0120, .0160))]) for q in abolt], [cyl(q - AU * .0300, q - AU * .0190, .0105, n=6) for q in abolt]) - U([cyl(q - AU * .05, q, .0066, n=18) for q in abolt])
+    x0, x1, x2 = FB[0] - .0365, FB[0] + .0355, .1995
+    rim = [(x0, -.001), (x0, FB[1] + .0240), (FB[0] + .035, FB[1] + .0250), (-.400, .5060), (-.130, .4995)] + ([p for p in pad if p[1] > .43] or [(-.105, .4995), (-.050, .4570)]) + ([(-.0300, .4820), (.0040, .4480), (.0500, .4250)] if low_ else [(-.0050, .4250)]) + [(.1400, .4210), (.2200, .3700), (RB_[0] + .035, .3550), (.3290, .3300), (.3290, -.001)]
+    hole = [(x1, -.001), (x2, -.001), (x2, .1500), (.1765, .1900), (.1765, .2700), (.1700, .3300), (.1150, .3690), (.0500, .3750), (.0040, .3750 if not low_ else .3920), (-.0600, .4050 if not low_ else .4360), (-.130, .4495), (-.400, .4515), (-.455, .4430), (x1, .4300)]
+    lip = (off(outline(rim) - outline(hole), .0060).extrude(.0035)).refine_to_length(.16).warp_batch(lambda p: np.column_stack([p[:, 0], p[:, 1], p[:, 2] + np.interp(p[:, 0], [-.545, -.40, -.112, .002, .135, .23], [.262 + SINK, .249 + SINK, .231 + SINK, .2350, .2400, .252])]))
+    a += lip.trim_by_plane((0, 1, 0), 0.) - (box((.0100, .400, .22), (.200, .130, .10)) if low_ else M())
     return a - U(ext(outline(pocket, .005) if pad else CS(), .1, PADZ - .0029, 'xy'), [cyl((x, y, .2), (x, y, .3), .0066, n=20) for x, y in nuts], [cyl((x, y, .2), (x, y, PADZ - .0029), .0140, n=28) for x, y in nuts])
 
 
 PAD_L = [(-.183, .4600), (-.176, .4530), (-.052, .4530), (-.045, .4600), (-.045, .5180), (-.052, .5235), (-.176, .5235), (-.183, .5180)]      # it steps back under the end of the gearbox
 POCK_L = [(x + (.004 if x < -.1 else -.004), y + (.004 if y < .49 else -.004)) for x, y in PAD_L]
 sfr = rail_side(), mirror(rail_side(PAD_L, POCK_L, [(x, -y) for x, y in (LMC + q for q in LEG)], True))
-post = lambda y: rbox((.1730, y, .3180), (.0230, .046, .150), .005, 6) - box((.1650, y, .3300), (.0230, .0390, .1200)) - U([cyl((.15, y, z), (.21, y, z), .0050, n=10) for z in (.3035, .3865)])
-sf = U(sfr, post(.280), post(-.262), rbox((.1565, RMY, .2510), (.123, .128, .022), .005, 6),
-       both(U([turn([(.0278, -.0100), (.0480, -.0100), (.0480, .0030), (.0440, .0100), (.0380, .0130), (.0278, .0130)], (x, y, z), n=40) for x, y, z in ((-.545, .462, fr0 + .0270), (.145, .446, .2800))])),      # raised round bosses at the four corners
+ears_r = U([M.batch_hull([box((x, y, .2830), (.0036, .0620, .0060)), cyl((x - .0018, y, REZ), (x + .0018, y, REZ), .0190, n=28)]) - cyl((x - .01, y, REZ), (x + .01, y, REZ), .0064, n=18) for y in REY for x in (.1884, .2416)])      # the upright ears that carry the steering rack
+sf = U(sfr, ears_r, rbox((.1565, RMY, .2510), (.123, .128, .022), .005, 6),
+       both(U([turn([(.0278, -.0100), (.0480, -.0100), (.0480, .0030), (.0440, .0100), (.0380, .0130), (.0278, .0130)], (x, y, z), n=40) for x, y, z in ((*FB[:2], fr0 + .0270), (*RB_[:2], .2800))])),      # raised round bosses at the four corners
        [box((-.5735, FMC[1] + q * .105, fr0 + .044), (.0036, .040, .050)) for q in q2], [box((-.5570, FMC[1] + q * .105, fr0 + .0285), (.0360, .040, .0036)) for q in q2])      # two small angles beside the front mount, as in Toyota's picture
 ovals = [M.batch_hull([cyl((x, y + w, .1), (x, y + w, .4), r, n=10), cyl((x, y - w, .1), (x, y - w, .4), r, n=10)]) for x, y, w, r in ((-.545, 0, .030, .014), (-.545, .200, .030, .014), (-.545, -.200, .030, .014), (.265, .150, .035, .018), (.265, -.150, .035, .018))]
-ovals += [cyl((x, s * y, .1), (x, s * y, .4), .0100, n=10) for s in q2 for x, y in ((-.470, .4595), (-.260, .4745), (.060, .3350))]
-sf -= U(ovals, [cyl((-.5420, FMC[1] + q * .064, fr0 + .008), (-.5420, FMC[1] + q * .064, fr0 + .05), .0042, n=14) for q in q2], [cyl((.163, RMY + q * .044, .2300), (.163, RMY + q * .044, .28), .0052, n=14) for q in q2], [cyl((d0[0], DY + q * .0375, fr0 + .008), (d0[0], DY + q * .0375, fr0 + .05), .0042, n=14) for q in q2], [cyl((.285 + q * .0345, s * .330, .2), (.285 + q * .0345, s * .330, .4), .0039, n=12) for q in q2 for s in q2])
-bm = [(-.545, .462, .2450 + SINK), (.145, .446, .2480)]
+ovals += [cyl((x, s * y, .1), (x, s * y, .4), .0100, n=10) for s in q2 for x, y in ((-.470, .4595), (-.260, .4745), (.090, .3975))]
+sf -= U(ovals, [cyl((-.5420, FMC[1] + q * .064, fr0 + .008), (-.5420, FMC[1] + q * .064, fr0 + .05), .0042, n=14) for q in q2], [cyl((.163, RMY + q * .044, .2300), (.163, RMY + q * .044, .28), .0052, n=14) for q in q2], [cyl((d0[0], DY + q * .0375, fr0 + .008), (d0[0], DY + q * .0375, fr0 + .05), .0042, n=14) for q in q2])
+bm = [(*FB[:2], .2450 + SINK), (*RB_[:2], .2480)]
 sleeve = lambda p, h: (turn([(0, -.0030), (.0220, -.0030), (.0220, 0), (.0120, 0), (.0120, h - .0030), (.0260, h - .0030), (.0260, h), (0, h)], p, n=12))
-P('subframe', 'Front subframe', S_, [(sf.simplify(.0002), 'dark_steel'), (both(U([sleeve(p, .4115 - p[2]) for p in bm])), 'steel'), (both(U([turn([(.0115, a), (.0250, a), (.0275, a + .012), (.0275, a + .035), (.0240, a + .046), (.0115, a + .046)], p, n=12) for p, a in zip(bm, (.0530, .0310))])), 'rubber')], ex=(-.10, 0, -.13), fn='Cradle that carries the engine mounts, steering rack and control arms.', note='Toyota’s Camry pictures (RM915E 14-152, ACRM033V2 14-137) show this closed cradle with a round boss at each corner, a mount on each side rail and one between two small angles on the front cross member. Sections and outline are estimated on this model’s own mounting points; behind the left mount the rail dips under the gearbox’s oil pan.',
-  seats={0: [(x, s * y, z - .0030) for s in q2 for x, y, z in bm] + [(.300, s * .285, rr0 - h_ / 2) for s in q2], 1: [(.070, .333, .243 - h_ / 2)]})
+P('subframe', 'Front subframe', S_, [(sf.simplify(.0002), 'dark_steel'), (both(U([sleeve(p, .4115 - p[2]) for p in bm])), 'steel'), (both(U([turn([(.0115, a), (.0250, a), (.0275, a + .012), (.0275, a + .035), (.0240, a + .046), (.0115, a + .046)], p, n=12) for p, a in zip(bm, (.0530, .0310))])), 'rubber')], ex=(-.10, 0, -.13), fn='Cradle that carries the engine mounts, steering rack and control arms.', note='After Toyota’s own drawing of this van’s frame (51100-07010): the rear corners stand two thirds as far apart as the front ones, two plates behind each hold the lower arm’s rear bushing, and two pairs of upright ears carry the steering rack. The drawing has no scale. The box it ships in, the lower arm and the gearbox give its size to about 5 percent. The pad of the rear engine mount still stands on the wrong half.',
+  seats={0: [(x, s * y, z - .0030) for s in q2 for x, y, z in bm] + [(.3050, s * .2280, rr0 - h_ / 2) for s in q2], 1: [(.090, .3975, .2200)]})
 
 # drive axles: outer CV joint and splined stub share the wheel's axis; three-lobed inner joint; pleated boots with bands
 three = lambda c, r, d: CS.batch_boolean([CS.circle(c, 40)] + [CS.circle(r, 20).translate([d * math.cos(a), d * math.sin(a)]) for a in (0, 2 * math.pi / 3, 4 * math.pi / 3)], m3.OpType.Add)

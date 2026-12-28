@@ -2,6 +2,7 @@
 from registry import *
 from hardware import *
 from cast import *
+from front import COL, COLD, LOWJ, SHAFT, TOE, TOWER
 import skin
 from skin import band, level
 
@@ -82,7 +83,7 @@ inn = ext(outline([(.44, .962), (.62, .978), (.775, .966), (.815, .945), (.818, 
 under = ext([(.30, .93), (.437, .93), (.47, .925), (.63, .80), (.668, .71), (.692, .672), (.692, .58), (.30, .58)], -.705, .705, 'xz') + ext([(.30, .885), (.665, .885), (.665, .58), (.30, .58)], -.8, .8, 'xz')       # the molding is open toward the firewall
 hood_ = hull(rbox((.70, YC, 1.005), (.20, .40, .05), .022, 10), rbox((.83, YC, .990), (.05, .36, .04), .018, 10))
 dcut = [rbox((.86, YC, .940), (.14, .325, .112), .025), rbox((.79, YC, .938), (.16, .290, .100), .012), rbox((.86, .02, .865), (.13, .240, .215), .012), rbox((.78, .02, .871), (.16, .2085, .126), .006), rbox((.835, .43, .735), (.12, .40, .13), .015), rbox((.75, .43, .720), (.16, .352, .094), .010),
-        rbox((.80, YC, .740), (.26, .130, .30), .020)]                  # instruments, radio stack, glovebox, and the gap around the column
+        rbox((.80, YC, .740), (.26, .130, .30), .020), rbox((.815, YC + .086, .8320), (.110, .104, .104), .018)]      # instruments, radio stack, glovebox, the gap around the column, and beside it the recess the gear lever swings in
 vents = [(.848, y, .925) for y in (-.655, -.160, .200, .655)]
 dcut += [rbox(v, (.08, .115, .052), .010) for v in vents]
 dash = ((dash + hood_) - inn - under - U(dcut)) ^ level(.05)
@@ -260,10 +261,15 @@ cn = [plug((x, -.046, -.305), (0, -.5462, .8376), (1, 0, 0), .018, .012, .015, 3
 lug = hull(rbox((0, -.0420, -.303), (.056, .010, .0045), .002, 6), rbox((0, -.020, -.300), (.030, .010, .006), .002, 6))
 N('column', 'Steering column', tol=.0009, n=3200, geo=[(U(W(col), W(barrel)), 'steel'), (U(brk, W(U(lock, lug))), 'dark_steel'), (W(shr), 'trim_dark', 1250), (W(U(stk(-1, (-.185, .025, -.054)), stk(1, (.170, .0084, -.0645)), spool, bez)), 'black'), (W(tilt[0][0]), 'steel'), (W(tilt[1][0]), 'black'), (W(U(cn[0][0], cn[1][0])), 'white'), (W(U(cn[0][1], cn[1][1])), 'loom')], ex=(.08, -.05, 1.16),
   fn='Collapses in a crash. Carries the ignition, turn signal and wiper switches.', seats={0: [(.6365, YC + s * .063, z) for s in (-1, 1) for z in (.762, .806)], 1: [arc_((x, -.046 - .5462 * .0135, -.305 + .8376 * .0135)) for x in (-.008, .021)]})
-lev = pipe([(.026, .001, -.158), (.060, .004, -.150), (.105, .006, -.118), (.150, -.010, -.088), (.200, -.036, -.058)], [.0085, .0080, .0070, .0065], 14, 5)
-knob = cast(join(stube([(.176, -.0235, -.0715), (.200, -.036, -.058), (.232, -.0495, -.044)], [.0088, .0118, .0138, .0125], 4), sball((.226, -.052, -.043), .0128), k=.010), h=.0018, tol=.0003)
+lev = pipe([(.026, .004, -.160), (.040, .027, -.142), (.060, .036, -.124), (.105, .024, -.104), (.150, -.018, -.092), (.200, -.058, -.066)], [.0085, .0080, .0070, .0065], 14, 5)
+kd_ = V(.0560, -.0260, .0275) / np.linalg.norm((.0560, -.0260, .0275))
+kw_ = np.cross((0, 0, 1), kd_) / np.linalg.norm(np.cross((0, 0, 1), kd_))
+kF = np.column_stack([kd_, kw_, np.cross(kd_, kw_)])
+kpt = lambda s, w=0.: V(.1760, -.0520, -.0705) + kd_ * s + kw_ * w
+paddle = [((0, 0), .0150, .0140), ((.0140, .0010), .0230, .0170), ((.0360, .0030), .0340, .0165), ((.0560, .0010), .0330, .0140), ((.0680, -.0030), .0240, .0100)]      # broad flat grip, as in Toyota's drawing of 33055-08011: how far out, off to the side, width, thickness
+knob = cast(join(*[sbox((0, 0, 0), (.001, .001, .001), .0004)][:0], *[stube([kpt(*a[0], ) + kw_ * s * (a[1] - a[2]) / 2, kpt(*b[0]) + kw_ * s * (b[1] - b[2]) / 2], [a[2] / 2, b[2] / 2], 2) for a, b in zip(paddle, paddle[1:]) for s in (-1, 0, 1)], k=.006), h=.0018, tol=.0003)
 knob = lite(knob, 320)
-kn2 = turn([(0, 0), (.0062, 0), (.0062, .0032), (.0052, .0045), (0, .0045)], (.2345, -.0515, -.0425), (.86, -.35, .37), 16)            # overdrive switch in the end of the knob
+kn2 = turn([(0, 0), (.0062, 0), (.0062, .0032), (.0052, .0045), (0, .0045)], kpt(.0330, .0175), kw_, 16)            # overdrive switch in the edge of the grip
 piv = U(cyl((.031, .012, -.232), (.031, .012, -.146), .0050, n=14), rbox((.030, .006, -.156), (.020, .026, .018), .005, 8))
 arm_ = U(hull(cyl((.031, .012, -.228), (.031, .012, -.224), .0095, n=16), cyl((.036, -.030, -.228), (.036, -.030, -.224), .0075, n=16)), hull(cyl((.036, -.030, -.228), (.036, -.030, -.224), .0075, n=16), cyl((.036, -.075, -.228), (.036, -.075, -.224), .0070, n=16)))
 strap_ = turn([(.0226, -.243), (.0250, -.243), (.0250, -.228), (.0226, -.228)], n=32) + hull(rbox((.027, .010, -.236), (.018, .014, .014), .003, 6), rbox((.0245, .004, -.236), (.004, .012, .014), .0015, 6)) - cyl((0, 0, -.30), (0, 0, -.1), .0226, n=32)
@@ -271,7 +277,7 @@ swv = arc_((.036, -.075, -.226))                                      # the cabl
 flg = fold([(.7235, .7535), (.7350, .742), (.7350, .690)], .003, -.411, -.327, 'xz') - U([cyl((.72, y, z), (.75, y, z), .0022, n=12) for y, z in ((-.400, .731), (-.369, .731), (-.385, .700))]) - cyl((.72, swv[1], swv[2]), (.75, swv[1], swv[2]), .0070, n=20)
 blk = U(box(swv, (.012, .014, .014)), cyl(swv - V(.050, 0, 0), swv + V(.006, 0, 0), .0032, n=12), cyl(swv + V(-.006, .010, 0), swv + V(-.006, -.010, 0), .0040, n=12))
 cab = U(pipe([swv - V(.040, 0, 0), swv - V(.062, 0, .002), (.655, -.340, .702), (.600, -.330, .684)], .0048, 10, 5), cyl(swv - V(.052, 0, 0), swv - V(.018, 0, 0), .0085, n=20), cyl(swv - V(.0245, 0, 0), swv - V(.0165, 0, 0), .0115, n=6))
-N('shifter', 'Gear selector', tol=.0009, n=1900, geo=[(W(lev), 'chrome'), (W(U(knob, bellows((.044, .002, -.154), (.064, .0045, -.147), .0135, .0085, 2, n=16))), 'black'), (W(kn2), 'plastic'), (U(W(U(piv, arm_)), blk), 'steel'), (U(W(strap_), flg), 'dark_steel'), (cab, 'black')], ex=(.18, .10, 1.24),
+N('shifter', 'Gear selector', tol=.0009, n=1900, geo=[(W(lev), 'chrome'), (W(U(knob, bellows((.053, .0340, -.1300), (.070, .0355, -.1190), .0135, .0085, 2, n=16))), 'black'), (W(kn2), 'plastic'), (U(W(U(piv, arm_)), blk), 'steel'), (U(W(strap_), flg), 'dark_steel'), (cab, 'black')], ex=(.18, .10, 1.24),
   fn='Column-mounted lever: P, R, N, D and lower ranges.', note='The cable is shown as a short length.', seats={0: [(.7365, -.400, .731), (.7365, -.369, .731), (.7365, -.385, .700)], 1: [swv + V(.006, 0, 0)]})
 
 
@@ -285,15 +291,24 @@ def ujoint(p, a, b, r=.0135):
     return U(fork(a, u), fork(b, v)), U(cyl(p - u * .0165, p + u * .0165, .0052, n=16), cyl(p - v * .0165, p + v * .0165, .0052, n=16), ball(p, .0078, 12))
 
 
-p1, p2, p3 = SC - sd * .42, V(.36, -.36, .60), V(.195, -.335, .435)
-e1, e2 = (p2 - p1) / np.linalg.norm(p2 - p1), (p3 - p2) / np.linalg.norm(p3 - p2)
-j1, j2 = ujoint(p1, sd, e1), ujoint(p2, -e1, e2)
-c1, c2 = p1 + sd * .0285 + V(.0085, 0, -.0130), p3 - e2 * .012 + V(.0100, 0, -.0100)       # pinch bolts, square to the shaft
+# steering shaft after Toyota's drawing of 45220-08011: a joint at each end, a rubber coupling under the upper one, two halves that slide into each other, and a round dust seal where it goes through the floor
+e1, e2 = SHAFT, -TOWER                                                 # down the shaft, down the pinion
+assert np.abs(COL - (SC - sd * .42)).max() < .001 and np.abs(COLD - sd).max() < .001, 'front.py and the steering column do not meet'
+sq = lambda s: COL + e1 * s
+sl = float(np.linalg.norm(LOWJ - COL))
+j1, j2 = ujoint(COL, sd, e1), ujoint(LOWJ, -e1, e2)
+c1, c2 = COL + sd * .0285 + V(.0085, 0, -.0130), LOWJ + e2 * .0285 + V(.0130, 0, -.0085)       # pinch bolts, square to the shaft
 pin = lambda c: rbox(c, (.018, .030, .017), .004)
 slot = lambda c, q, d: place(box((0, 0, 0), (.040, .0022, .032)), (c + q) / 2, np.column_stack([np.cross((0, 1, 0), d), (0, 1, 0), d]))
-ish = U(j1[0], j2[0], pin(c1), cyl(p1 + sd * .030, p1 + sd * .040, .0135, n=24), cyl(p1 + e1 * .034, p1 + e1 * .098, .0118, n=24), turn([(0, 0), (.0132, 0), (.0132, .010), (0, .010)], p1 + e1 * .090, e1, 24), cyl(p1 + e1 * .09, p2 - e1 * .034, .0092, n=12), cyl(p2 + e2 * .034, p3 - e2 * .026, .0092, n=20), cyl(p3 - e2 * .030, p3 + e2 * .004, .0140, n=24), pin(c2))
-ish = ish - cyl(p1 + sd * .0185, p1 + sd * .06, .0089, n=20) - cyl(p3 - e2 * .022, p3 + e2 * .02, .0085, n=20) - slot(c1, p1 + sd * .0285, sd) - slot(c2, p3 - e2 * .012, e2) - U([cyl(c - V(0, .03, 0), c + V(0, .03, 0), .0036, n=12) for c in (c1, c2)])
-P('inter_steer', 'Steering intermediate shaft', 'Suspension & steering', thin([(ish, 'steel'), (U(j1[1], j2[1]), 'dark_steel')], .001, 1450), ex=(.0, 0, .70), fn='Two universal joints carry steering through the firewall to the rack.', seats={0: [c1 + V(0, .015, 0), c2 + V(0, .015, 0)]})
+sU = np.cross(e1, (0, 1, 0)) / np.linalg.norm(np.cross(e1, (0, 1, 0)))
+sW = np.cross(e1, sU)
+cbolt = [sU * .0205 * math.cos(a) + sW * .0205 * math.sin(a) for a in np.radians((45, 135, 225, 315))]
+ish = U(j1[0], j2[0], pin(c1), cyl(COL + sd * .030, COL + sd * .040, .0135, n=24), cyl(LOWJ + e2 * .030, LOWJ + e2 * .040, .0135, n=24), pin(c2),
+        turn([(0, .0340), (.0290, .0340), (.0290, .0375), (0, .0375)], COL, e1, 36), turn([(0, .0465), (.0290, .0465), (.0290, .0500), (.0130, .0500), (.0130, .0620), (0, .0620)], COL, e1, 36), [cyl(sq(.0305) + q, sq(.0535) + q, .0055, n=6) for q in cbolt],
+        cyl(sq(.055), sq(sl * .56), .0092, n=20) - U([place(box((0, 0, 0), (.02, .02, .5)), sq(sl * .5) + sU * s * .0175, np.column_stack([sU, sW, e1])) for s in (-1, 1)]), turn([(0, 0), (.0150, 0), (.0150, .0120), (.0125, .0150), (.0125, sl * .52 - .0340), (0, sl * .52 - .0340)], sq(sl * .48), e1, 28))
+ish = ish - cyl(COL + sd * .0185, COL + sd * .06, .0089, n=20) - cyl(LOWJ + e2 * .0185, LOWJ + e2 * .06, .0085, n=20) - slot(c1, COL + sd * .0285, sd) - slot(c2, LOWJ + e2 * .0285, e2) - U([cyl(c - V(0, .03, 0), c + V(0, .03, 0), .0036, n=12) for c in (c1, c2)])
+seal_ = turn([(.0126, -.0160), (.0190, -.0160), (.0190, -.0040), (.0335, -.0030), (.0342, 0), (.0335, .0030), (.0190, .0040), (.0190, .0100), (.0155, .0160), (.0126, .0160)], TOE, e1, 40)
+P('inter_steer', 'Steering intermediate shaft', 'Suspension & steering', thin([(ish, 'steel'), (U(j1[1], j2[1]), 'dark_steel')], .001, 1900) + [(U(seal_, turn([(0, .0375), (.0270, .0375), (.0270, .0465), (0, .0465)], COL, e1, 32)), 'rubber')], ex=(.0, 0, .70), fn='Two universal joints carry steering through the floor to the rack.', note='After Toyota’s own drawing (45220-08011): a joint at each end, a rubber coupling, two halves that slide into each other, a round dust seal. It ships in a box 19.2 inches long. The way through the floor is estimated.', seats={0: [c1 + V(0, .015, 0), c2 + V(0, .015, 0)]})
 
 BP, GP = V(.480, -.450, .878), V(.395, -.300, .768)                  # brake and accelerator pivots
 bw = ext(outline([(.3435, .735), (.3435, .915), (.42, .915), (.495, .900), (.503, .880), (.495, .860), (.474, .852), (.466, .802), (.444, .784), (.39, .772)], .010), -.0015, .0015, 'xz') - cyl((.4285, -.1, .8315), (.4285, .1, .8315), .026, n=28) - rbox((.385, 0, .893), (.050, .1, .018), .008)

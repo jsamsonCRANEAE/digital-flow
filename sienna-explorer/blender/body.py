@@ -1,6 +1,7 @@
 from registry import *
 from hardware import *
 from cast import *
+from front import FB, RB_, SHAFT, TOE
 from interior import hull, lite, neck
 import skin
 from skin import band, level, R_ARCH, WHEELBASE
@@ -360,7 +361,13 @@ tz = tail_zone
 low = box((3.7, .9, .930), (1.2, 1, .070))
 LR('taillight', 'Tail light', 'Glass & lights', [((band(.0005, .005) ^ tz) - low, 'red'), (band(.0005, .005) ^ tz ^ low, 'lens'), (band(.030, .038) ^ tz, 'reflector')],
    src='pho', ex=(1.45, .35, .2), fn='Brake, tail, turn and reverse lamps.', note='Side view traced from the reference photo. How far it extends across the back is estimated.')
-P('stoplight', 'High center stop light', 'Glass & lights', [(band(.0002, .008) ^ box((3.58, 0, 1.552), (.3, .26, .022)), 'red')], ex=(1.45, 0, .55), hinge='hatch', pivot=(3.49, 0, 1.585), fn='Third brake light at the top of the hatch.')
+slz = 1.4600                                                           # it stands inside, against the top of the back window
+sl_l, sl_h = band(.0095, .0170) ^ box((3.55, 0, slz), (.3, .300, .0420)), band(.0170, .0420) ^ box((3.55, 0, slz), (.3, .308, .0480))
+sl_x = float(sl_h.bounding_box()[0])
+sl_h += hull(box((sl_x + .0120, 0, slz + .0220), (.0200, .200, .004)), box((sl_x + .0080, 0, slz + .0420), (.0120, .070, .003))) - box((sl_x + .01, 0, slz + .0330), (.04, .046, .0100))
+sl_s = [(float((sl_h ^ box((3.5, s * .085, slz - .008), (.4, .012, .012))).bounding_box()[0]), s * .085, slz - .008) for s in (-1, 1)]
+P('stoplight', 'High center stop light', 'Glass & lights', [(sl_l, 'red'), (sl_h - U([cyl((q[0] - .01, *q[1:]), (q[0] + .012, *q[1:]), .0024, n=12) for q in sl_s]), 'black')], ex=(1.45, 0, .55), hinge='hatch', pivot=(3.49, 0, 1.585), fn='Third brake light, seen through the top of the back window.', note='After Toyota’s own drawing (81570-08010): a wide lens on a housing with a triangular foot and two screws. Its place and size are estimated.',
+  seats={0: sl_s, 1: [(sl_x, .030, slz + .004)]})
 
 # ---- welded inner structure -------------------------------------------------------------------------------------
 arch = lambda x: U([cyl((x, .55, .334), (x, 1.2, .334), R_ARCH + .030, n=72)])
@@ -390,7 +397,7 @@ plugs = both(U([turn([(0, -.0105), (.0145, -.0105), (.0150, 0), (.0205, 0), (.01
 # rear end panel: closes the cabin off ahead of the bumper bar and folds back over it to the shell
 endp = (box((3.86, 0, .4860), (.163, 1.166, .108)) - box((3.87, 0, .4838), (.1785, 1.1616, .108))) ^ level(.0395)
 pbh, pbd = V(.5084, -.5880, .4599), V(.0380, .0306, -.0280) / np.linalg.norm((.0380, .0306, -.0280))       # where the front parking brake cable goes through the floor, with its grommet
-P('floor', 'Floor pan', 'Body', [(U(slim(floor_m, 3300), endp) - cyl(pbh - pbd * .04, pbh + pbd * .04, .0125, n=20), 'undercoat'), (U(plugs, turn([(.0062, -.0120), (.0120, -.0120), (.0160, -.0060), (.0160, .0060), (.0120, .0120), (.0062, .0120)], pbh, pbd, 20)), 'rubber')], ex=(0, 0, .55), fn='Ribbed steel floor. The center tunnel gives the exhaust and brake lines room.')
+P('floor', 'Floor pan', 'Body', [(U(slim(floor_m, 3300), endp) - cyl(pbh - pbd * .04, pbh + pbd * .04, .0125, n=20) - cyl(TOE - SHAFT * .05, TOE + SHAFT * .05, .0400, n=40), 'undercoat'), (U(plugs, turn([(.0062, -.0120), (.0120, -.0120), (.0160, -.0060), (.0160, .0060), (.0120, .0120), (.0062, .0120)], pbh, pbd, 20)), 'rubber')], ex=(0, 0, .55), fn='Ribbed steel floor. The center tunnel gives the exhaust and brake lines room.')
 def hat_(st, across=False, lip=0, t=.0022, f=.013):
     """Pressed hat section with its open side welded up to the floor. st: (along, side, side, top, bottom) at each bend; across runs it from side to side; the welding flange starts at bend number lip. Returns the sheet and its hollow."""
     at = lambda u, v, z: (v, u, z) if across else (u, v, z)
@@ -433,7 +440,9 @@ def rail_(e):
     # rear closing plate for the bumper bar, front plate, subframe and trailing arm mounts
     r += box((3.7995, .5406, .459), (.002, .0708, .142)) - U([cyl((3.7, .540 + y, z), (3.9, .540 + y, z), .0045, n=10) for y, z in ((-.017, .5235), (.017, .5235), (0, .4365))])
     r += box((-.7685, .5018, .4843), (.003, .0654, .1457)) - U([cyl((-.8, y, z), (-.7, y, z), .0045, n=10) for y, z in ((.488, .5485), (.522, .5485), (.505, .4615))])
-    r += U([hull(box((x, .455, .4135), (.062, .042, .004)), box((x, .474, .440), (.046, .002, .057))) for x in (-.545, .145)]) - U([cyl((x, y, .40), (x, y, .43), .0065, n=12) for x, y in ((-.545, .462), (.145, .446))])
+    # what the front frame's four corners bolt to: a doubler under the rail in front, a shelf reaching in behind, with two webs (corners: chassis.py, FB and RB_)
+    r += box((FB[0], FB[1] + .005, .4135), (.070, .0600, .0040)) + box((RB_[0], RB_[1] + .065, .4135), (.0860, .1680, .0040)) + U([ext([(.476, .4135), (.476, .4720), (RB_[1] + .005, .4135)], RB_[0] + q * .031 - .0015, RB_[0] + q * .031 + .0015, 'yz') for q in (-1, 1)])
+    r -= U([cyl((*q[:2], .40), (*q[:2], .43), .0065, n=12) for q in (FB, RB_)])
     pad = U(box((2.419, .6900, .38025), (.138, .217, .0135)), box((2.420, .681, .37255), (.138, .042, .0038))) - box((2.419, .6195, .3790), (.132, .070, .0111)) - box((2.419, .752, .3790), (.132, .090, .0111)) - U([cyl((2.42 + q, .683, .36), (2.42 + q, .683, .39), .0045, n=10) for q in (-.054, .054)])
     r += U(pad, box((2.3583, .5370, .38025), (.0165, .089, .0135)))
     # spring seat: a pressed tower standing on the rail, with a cup that locates the coil
@@ -467,18 +476,19 @@ wh = wh.simplify(.0003) - spring_hole(.0668)
 wh_r = wh - pipe(neck[3:], .0245, 12, smooth=False) - pipe(neck[3:14] + [-.010, .004, .0215], .0085, 8, smooth=False)
 P('wheelhouses', 'Rear wheel housings', 'Body', [(U(wh_r, mirror(wh)), 'undercoat')], ex=(0, 0, .68), fn='Inner arches over the rear tires.')
 fw = ext([(.335, .56), (.335, 1.075), (.343, 1.075), (.343, .565), (.447, .505), (.44, .498)], -.80, .80, 'xz') ^ level(.035)
-SY, SZ, OY, OZ = -.3585, .5850, -.450, .795                     # steering shaft and brake pushrod
+OY, OZ = -.450, .795                                            # brake pushrod
 bead = lambda y, z, L, h=.026: stamp((.3345, y, z), (.0130, L, h), .0055)
 fw_r = U([bead(.565, z, .30) for z in (.655, .715, .775, .835, .895, .955)], [bead(-.655, z, .14) for z in (.655, .715, .775, .835)], [bead(-.545, z, .36) for z in (.945, .995)], [bead(.170, z, .19) for z in (.655, .705)], [bead(.06, z, .60) for z in (.895, .945, .995)],
          hull(cyl((.318, OY, OZ), (.322, OY, OZ), .068, n=32), cyl((.334, OY, OZ), (.336, OY, OZ), .086, n=32)))
 ledge = rbox((.285, 0, 1.06), (.11, 1.36, .02), .006) - rbox((.284, 0, 1.0535), (.100, 1.348, .023), .004) + U([box((.285, y, 1.0590), (.104, .004, .016)) for y in np.linspace(-.54, .54, 7)])
 shelf = U(box((.2325, .7120, .9650), (.206, .048, .004)), ext([(.336, .860), (.336, .966), (.130, .966), (.130, .955), (.300, .900)], .7330, .7360, 'xz'))       # cowl side, which carries the hood hinge
 pipes = [(-.0514, .7205), (-.0911, .6800)]                      # heater pipes
-gaps = U(cyl((.30, SY, SZ), (.36, SY, SZ), .0335, n=32), cyl((.30, OY, OZ), (.36, OY, OZ), .0235, n=28), [cyl((.30, y, z), (.36, y, z), .0145, n=24) for y, z in pipes], rbox((.33, .307, .819), (.06, .042, .052), .005), cyl((.30, .195, .799), (.36, .195, .799), .0290, n=28),
+gaps = U(cyl(TOE - SHAFT * .05, TOE + SHAFT * .05, .0400, n=40), cyl((.30, OY, OZ), (.36, OY, OZ), .0235, n=28), [cyl((.30, y, z), (.36, y, z), .0145, n=24) for y, z in pipes], rbox((.33, .307, .819), (.06, .042, .052), .005), cyl((.30, .195, .799), (.36, .195, .799), .0290, n=28),
          cyl((.30, -.3435, .847), (.36, -.3435, .847), .0065, n=16), [cyl((.30, y, z), (.36, y, z), .0045, n=12) for y in (-.50, -.40) for z in (.752, .897)], [cyl((.30, y, .605), (.36, y, .605), .0140, n=20) for y in (.10, .46)])
 grom_ = U([turn([(.0095, -.002), (.0135, -.002), (.0185, .000), (.0185, .002), (.0145, .002), (.0145, .010), (.0185, .010), (.0175, .0135), (.0095, .0135)][::-1], (.3350, y, z), (1, 0, 0), 24) for y, z in pipes],
           rbox((.3402, .307, .819), (.0100, .0500, .0600), .003, 6) - rbox((.33, .307, .819), (.06, .0355, .0460), .002, 6), turn([(0, 0), (.0290, 0), (.0290, .010), (.0345, .010), (.0330, .014), (.0200, .018), (0, .018)], (.3330, .195, .799), (1, 0, 0), 30) - U([cyl((.32, y, z), (.3372, y, z), .0118, n=18) for y, z in ((.1835, .7985), (.206, .7995))]),
-          rev([(.0315, .008), (.0335, .008), (.0460, .008), (.0460, .0125), (.0350, .0140), (.0340, .0320), (.0360, .0340), (.0340, .0370), (.0315, .0365)], (.3350, -.360, .5920), (1, 0, 0), 32),
+          turn([(.0345, -.0170), (.0560, -.0170), (.0580, -.0140), (.0520, -.0110), (.0420, -.0090), (.0398, .0100), (.0345, .0120)], TOE, -SHAFT, 40),          # seat of the steering shaft's dust seal
+          
           [turn([(0, 0), (.0190, 0), (.0190, -.0020), (.0120, -.0035), (0, -.0035)][::-1], (.3350, y, .605), (1, 0, 0), 20) + cyl((.334, y, .605), (.343, y, .605), .0140, n=20) for y in (.10, .46)])
 P('firewall', 'Firewall', 'Body', [(slim(U(fw, fw_r) - gaps + (ledge ^ level(.03)) + both(shelf), 1720), 'primer'), (slim(grom_, 1300), 'rubber')], ex=(0, 0, .55), fn='Separates engine from cabin and carries the pedals, brake booster and heater pipes.', note='Openings are placed to match what passes through them. The pressed ribs are estimated.')
 tower = rev([(.0370, 0), (.100, 0), (.105, -.010), (.112, -.26), (.140, -.34), (.140, -.35), (.106, -.26), (.099, -.014), (.097, -.0078), (.0370, -.0078)], (.054, .655, .858), (0, 0, 1), 48)

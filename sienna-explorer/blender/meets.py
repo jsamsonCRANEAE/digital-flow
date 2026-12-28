@@ -31,7 +31,7 @@ TOUCH = [(a, b) for a, L in {
 BOLTS = [('trans_case', 0, 'block', .045, .0053, (0, -1, 0)), ('trans_case', 1, 'block', .020, .0055, (0, 1, 0)), ('trans_case', 2, 'oil_pan', .010, .0055, (0, 1, 0)), ('shaft_bracket', 0, 'block', .018, .0045, None),
          ('front_pipe', 0, 'exhaust_manifold_f', .015, .0052, None), ('front_pipe', 1, 'exhaust_manifold_r', .015, .0048, None), ('starter', 1, 'trans_case', .018, .0046, None)]
 APART = [('front_pipe', 'subframe', .010, 'the pipe itself, without its stay'), ('harness_engine', 'exhaust_manifold_f', .010, ''), ('harness_engine', 'exhaust_manifold_r', .010, ''), ('ac_lines', 'exhaust_manifold_f', .010, ''),
-         ('hose_lower', 'exhaust_manifold_f', .015, ''), ('hose_upper', 'exhaust_manifold_f', .015, ''), ('front_pipe', 'oil_pan', .010, ''), ('fan_shroud', 'exhaust_manifold_f', .030, ''), ('radiator', 'exhaust_manifold_f', .050, '')]
+         ('hose_lower', 'exhaust_manifold_f', .015, ''), ('hose_upper', 'exhaust_manifold_f', .015, ''), ('front_pipe', 'oil_pan', .010, ''), ('fan_shroud', 'exhaust_manifold_f', .030, ''), ('fan_shroud_2', 'exhaust_manifold_f', .030, ''), ('radiator', 'exhaust_manifold_f', .050, '')]
 ENGINE = [k for k in P if P[k]['mod'] == 'engine_van']
 G = {k: U([m for m, _ in p['geo']]) for k, p in P.items()}
 MOVE = np.zeros(3)                                                                       # only for prove

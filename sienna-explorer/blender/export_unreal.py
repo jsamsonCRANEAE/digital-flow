@@ -303,7 +303,7 @@ def label(p, row, i):
     return p['id'] if len(row['at']) == 1 else f"{p['id']}.{i + 1}"
 
 
-FEEL = [*(f'plug_{i}' for i in range(1, 7)), 'bypass_hose', 'fuses', 'stoplight']                      # no eye reaches these when their turn comes: found by tests/reach.py, which also checks this list
+FEEL = [*(f'plug_{i}' for i in range(1, 7)), 'bypass_hose', 'fuses', 'piston_5']                      # no eye reaches these when their turn comes: found by tests/reach.py, which also checks this list
 
 
 def shop(V, parts, rows, M):

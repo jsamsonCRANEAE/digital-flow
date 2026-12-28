@@ -13,8 +13,10 @@ WHY = {**dict.fromkeys('''shoes_rr shoes_rl valves_f valves_r cams_f cams_r cam_
        **dict.fromkeys('ac_lines belt_alt belt_ps timing_belt bumper_f liner_f_l liner_f_r hose_lower ps_hoses'.split(), soft),
        'timing_cover_u': 'the box must be wrong: the cover spans both camshaft pulleys', 'cam_pulley_f': 'the box must be wrong: a round pulley of 5.1 in, 4.5 in wide', 'cam_pulley_r': 'the same',
        'stab_link_r': 'the two sides contradict each other: 6.7 in here, 13.4 in for the left one', 'torsion_beam': 'the hubs need the plates where they are; the box says 5 percent narrower',
+       'stab_bar': 'its two clamps are drawn with it; the bar alone goes in',
        'headlight_l': 'longer than its box by a third of an inch, to be redrawn', 'headlight_r': 'to be redrawn', 'mount_left': 'its wings stand a third of an inch too wide',
-       **dict.fromkeys('front_pipe center_pipe muffler exhaust_shield fuel_tank fuel_filler fan_shroud hood_prop ps_reservoir rear_seal stab_bar trans_pan'.split(), 'ours has the wrong size, to be redrawn (data/to_fix.txt)')}
+       **dict.fromkeys('front_pipe center_pipe muffler exhaust_shield fuel_tank fuel_filler'.split(), 'ours has the wrong size, to be redrawn (data/drawings.md)'),
+       'hood_prop': 'the box must be wrong: the listed 1.3 lb, box and all, are close to a meter of such rod', 'trans_pan': 'scaled from Toyota’s own square view (A541E 40-22) to 2 mm', 'rear_seal': 'has the proportions of Toyota’s drawing, and its bolts fit the block'}
 
 
 def turns():
