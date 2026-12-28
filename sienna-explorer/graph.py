@@ -9,7 +9,8 @@
 The loop is: next, change something, check, commit, next. Run it with the Python that has requirements.txt; the checks of the page need Node with Playwright.
 
 A step runs again when the content of a file it reads has changed, not its date. If a step runs and its result comes out the same, nothing after it runs. Python files a step imports count as read.
-build.sh stays for what is seldom needed: views, room, lab and factory."""
+A fresh copy of the project needs nothing else: python graph.py check builds all of it, and git status must be clean afterwards. The first time, the castings take long.
+build.sh stays for what is seldom needed: views, room and factory."""
 import ast, functools, hashlib, json, os, re, shlex, subprocess, sys, threading, time
 from pathlib import Path
 
@@ -73,6 +74,9 @@ step('specs', py('blender/specs.py'), [*PKL, 'data/engine/in_van.json', 'web/ass
 step('pack', py('blender/pack.py', 'van', 'lift', 'tools'), [f'blender/cache/{n}.raw.glb' for n in ('van', 'lift', 'tools')], [f'web/assets/{n}.json' for n in ('van', 'lift', 'tools')], 'blender/pack.py')
 SHOWN = ['van.json', 'parts.json', 'lift.json', 'room.json', 'room.jpg', 'env.png', 'tools.json', 'service.json']
 step('sizes', py('graph.py', 'sizes'), [f'web/assets/{f}' for f in SHOWN], ['web/js/sizes.js'])
+
+step('engine bench', py('blender/lab/export.py', '--inspected'), ['blender/lab/*.py', 'data/engine/*.json', 'data/engine/audit/*.json'], ['blender/cache/lab.raw.glb', 'blender/cache/lab_*.raw.glb', 'web/assets/lab.json'], 'blender/lab/export.py', cores=4)
+step('pack bench', py('blender/pack.py', 'lab'), ['blender/cache/lab.raw.glb', 'blender/cache/lab_*.raw.glb'], ['web/assets/lab_*.json'], 'blender/pack.py', cores=2)
 
 IMPORT = 'unreal/SiennaTwin/Import'
 step('unreal', py('blender/export_unreal.py'), ['blender/cache/van.raw.glb', 'blender/cache/tools.raw.glb', 'blender/cache/lab_*.raw.glb', *(f'web/assets/{f}.json' for f in ('parts', 'specs', 'service', 'numbers', 'lab')), 'data/engine/*.json', *(f'web/js/{f}.js' for f in ('world', 'move', 'shop', 'detail'))],
