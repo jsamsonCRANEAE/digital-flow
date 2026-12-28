@@ -26,4 +26,51 @@ export const STAGES = [
       { id: 'phones', name: 'Phones that set the time by light', unit: 'of 6', min: 5, how: 'Use <a href="https://claude.ai/artifact/C5A9LMsoyr3XYrG1B4Vraw">the phone page</a>. It is private to you, so to try friends’ phones, share it from its menu or sign in on them. Mix iPhone and Android, bright and dim.' },
     ] },
   ] },
+  { id: 'plastic', name: 'Plastic case', title: 'Stage 2. The case, in plastic', lead: 'Print the whole case before you buy any steel. It costs a few dollars and finds the same mistakes.', blocks: [
+    { k: 'steps', a: [
+      ['pl-files', 'Get the files', 'They are in the build pack I sent you, in the folder <b>print-in-plastic</b>. Six files: body, back, window frame, panel, porthole ring, knob.'],
+      ['pl-print', 'Print them, or have them printed', 'Resin gives the best surface, at 0.05 mm layers. PETG at 0.12 mm works too. The body prints face down, the knob right way up.', 'a body 44 by 62 mm that feels like the finished watch, only lighter.'],
+      ['pl-display', 'Slide the display in from behind', 'Do it before any glue. The picture should sit level in the opening, with an even pale border.', 'a gap you can see on all four sides, about the thickness of a business card.', 'the glass touches the wall anywhere. Do not force it: measure the display and tell me.'],
+      ['pl-ribbon', 'Fold the ribbon round a paper board', 'Print the board check sheet at 100%, glue it to 0.8 mm card, cut it out, and see where the ribbon really ends.', 'the ribbon end lands on the printed socket.', 'it is more than 1 mm out. The socket has to move before you order boards.'],
+      ['pl-cell', 'Drop in a coin cell and the motor', 'Both should clear the back.'],
+      ['pl-knob', 'Fit the knob and its magnet', 'It should turn freely and press down about 0.3 mm. Hold the sensor board behind the display and watch the self-test count clicks.', '24 clicks a turn.'],
+      ['pl-wear', 'Wear it for a day', 'It is about 15 mm thick. Under a cuff, on a bike, at a desk.', '', 'it is too big for you. Changing plastic is free, and changing steel is not.'],
+    ] },
+  ] },
+  /*BOARD*/
+  { id: 'steel', name: 'Steel case', title: 'Stage 4. The steel case, empty', lead: 'About 25 hours over two or three weeks, most of it waiting for glue and paint. You seal it with nothing inside first, because a first try will probably leak.', blocks: [
+    { k: 'note', t: '<p><b>What it costs.</b> One watch uses about $150 of parts, but glue, paint, screws and O-rings come in packs. Expect about $530 the first time and up to $325 of tools you may not have. Later watches need far less.</p>' },
+    { cols: [[{ k: 'h', t: 'Cut parts' }, { k: 'csv', src: 'order' }], [{ k: 'h', t: 'Everything else' }, { k: 'csv', src: 'parts' }]] },
+    { k: 'h', t: 'Tools' }, { k: 'csv', src: 'tools' },
+    { k: 'h', t: 'Build it' }, { k: 'p', t: 'This is the short form. The full guide, <b>ASSEMBLY.md</b>, and 16 drawings are in the build pack. Read the whole guide once before you start.' },
+    { k: 'steps', a: [
+      ['st-practise', 'Practise on scrap', 'Drill and tap M2 in stainless until three in a row are clean. Glue two scraps and try to break them. Round an edge. Paint a scrap.'],
+      ['st-check', 'Measure every plate and flatten the faces', 'Write down each thickness. Rub each face on 220 grit taped to glass, and take the back of the lug plate to 600.', 'an even colour all over.'],
+      ['st-holes', 'Drill the strap-bar holes, and the screw holes if the cutter did not', 'Use the drill guide, cobalt bits and plenty of oil. Do this before gluing.', '', 'the tap squeaks. Stop and back it out: a broken tap in stainless rarely comes out.'],
+      ['st-glue', 'Glue the four plates', 'Roughen, wipe with acetone until the wipe stays white, gloves on. Stack on the printed plug and clamp for 24 hours.', 'no light through any joint against a lamp.', 'you see light. Pull it apart now.'],
+      ['st-frames', 'Glue the two seal frames', 'Keep 1.3 mm between them all round, with no glue in the groove. Then sand both together.', '0.74 mm above the steel, between 0.70 and 0.78 all the way round. That height is your seal.'],
+      ['st-edge', 'Round the front edge', 'Two to three hours with a file on the printed ramp, then cloth strip. Check with the printed gauge at 12 places.'],
+      ['st-back', 'Make the clear back', 'Drill through the guide, slowly. Turn each captive screw through until it hangs loose on its thin neck.', 'six screws that cannot fall out.'],
+      ['st-paint', 'Paint', 'Two-part primer, colour, marks, matt clear. No oven coat: heat softens the glue. Leave it a week.', '', 'you have no respirator. The hardener harms your lungs. Outdoors, mask with organic vapour filters, goggles, gloves.'],
+      ['st-window', 'Fit the window', 'Use the acrylic one for your first watch. Amber tape and pale border go on the back of it. Glue it in from behind, one unbroken line.'],
+      ['st-inserts', 'Glue on the panel and the porthole', 'The printed jig holds both in place. Less glue than you think.'],
+      ['st-knob', 'Fit the knob', 'Brass sleeve 1.88 mm long, foam ring, magnet, screw with a little threadlocker.', 'it turns, sinks when pressed, and comes back.'],
+      ['st-leak1', 'Leak test, warm water', 'Coffee filter with washable marker inside. Clean groove, thin grease on the O-ring, screws in a star pattern. Ten minutes in a bowl of hand-hot water.', 'an even dark band of O-ring through the clear back, and no bubbles.', 'a row of bubbles. It shows you the exact place.'],
+      ['st-leak2', 'Leak test, overnight', 'A night under 30 cm of water. Dry the outside before you open it.', 'dry paper, no run ink.'],
+      ['st-leak3', 'Leak test, 3 bar', 'In a dry pressure tester, still empty.', 'dry again. Only now may the electronics go in.', 'you are tempted to go higher. The glass is near its limit at 3 bar.'],
+    ] },
+  ] },
+  { id: 'watch', name: 'Finished watch', title: 'Stage 5. Your watch', lead: 'Put the tested board and display in the tested case, then wear it for 30 days.', blocks: [
+    { k: 'steps', a: [
+      ['fw-display', 'Display in', 'Blow out the dust, thin tape on the painted border only, lower it from behind on two strips of card.'],
+      ['fw-board', 'Foam, board, ribbon', 'Ribbon in its socket first. Power it from the bench and check the picture before you go on.', 'the watch face, level in the opening.'],
+      ['fw-spacer', 'Choose the motor spacer', 'Press a ball of putty on the motor, close the back, open it and measure. Fit the printed spacer that is 0.35 mm less.'],
+      ['fw-cell', 'Cell in', 'Nylon ring first, open side to the spring. The + side faces you.', '3 V on test pads 1 and 2 with the back off.', 'it restarts when you tap it. The cell is not held firmly.'],
+      ['fw-close', 'Close it', 'New O-ring, thin grease, look for hairs with a loupe, star pattern. Repeat both water tests.'],
+      ['fw-wear', 'Wear it for 30 days', 'Use its alarm every morning, with a second alarm as backup for the first week. Write down every wrong time and every missed buzz.', 'none of either.'],
+    ] },
+    { k: 'h', t: 'After 30 days' }, { k: 'read', a: [
+      { id: 'missed', name: 'Missed alarms', unit: 'count', max: 0, how: 'One is too many.' }, { id: 'wrong', name: 'Wrong times seen', unit: 'count', max: 0, how: 'Look at your phone whenever you doubt it.' }, { id: 'drift', name: 'Seconds gained or lost in 30 days', unit: 'seconds', min: -10, max: 10, how: 'After it has been set by phone twice, a week or more apart, it learns its own error.' },
+    ] },
+  ] },
 ];

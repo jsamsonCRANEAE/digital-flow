@@ -1,0 +1,27 @@
+item,spec,needed_for_one_watch,pack_you_must_buy,pack_price_usd,share_one_watch_uses_usd,where_seen,seen,status,used_for
+Laser-cut set,"the twelve files in mechanical/order, quantities in order.csv",1,20 pieces incl. spares and drill guide,120.00,60.00,none: prices need an upload to app.sendcutsend.com,,"guess, $85 to $170",plates
+Window glass,"flat clear mineral glass 1.5 thick, cut to 32.4 x 37.9",1,3 pieces 40 x 50 or larger,15.00,5.00,no flat 1.5 rectangle with a price found. esslinger.com has a curved one for cutting at $9.95: wrong shape,,guess; check,window
+Captive screws,"Accu SIPA-M2-8-A4, M2 x 8 pan head, neck 1.4 x 4, A4 stainless; cut to 6.7",6,50,20.00,2.40,accu-components.com/us/vis-phillips-pan-head-captive/283160-SIPA-M2-8-A4,2026-12-28,"size seen, pack of 50 seen on the German page; price a guess; check",back
+Knob screw,"M2 x 4 pan head, DIN 7985, A2; head 4.0 x 1.6; cut to 3.2",1,100,20.45,0.20,zoro.com G708420565 (20 for GBP 1.07 at westfieldfasteners.co.uk),2026-12-28,price seen,knob
+O-ring,"45 x 1.0, nitrile 70 Shore A",1,50,11.49,0.46,tameson.com s24w8-x50,2026-12-28,"price seen, before tax",seal
+Spring bars,"22 mm, 1.78 body, 1.1 tips, Island Watch SB-02",2,pair,2.95,2.95,longislandwatch.com pair-of-22mm-spring-bars-with-fat-seiko-tips-sb-02,2026-12-28,price seen,strap
+Strap,"22 mm perforated tropical style, silicone; grey must be asked for",1,1,19.99,19.99,reach.dog/shop/viva-timepiece (grey rubber one $33 at analogshift.com),2026-12-28,price seen; colour check,strap
+Ring magnet,"6.35 x 3.18 x 0.79 neodymium, magnetised ACROSS its diameter",1,several,10.00,3.00,first4magnets.com 19263: 1/4 x 1/8 x 1/32 inch, magnetised across, $4.22 a pack, seen in a search listing 2026-12-28 but the page itself was not opened. K&J sells 1/4 x 1/8 rings this way only thicker; first4magnets.com 20413 is a 6 x 1 disc without a hole,,not verified. Ask K&J for a quote before anything else on the knob,knob
+Brass tube,"3.0 x 0.45 wall, 300 long, K&S 9821",1,4 tubes,21.59,0.10,zoro.com G304085205 (12.99 at sunwardhobbies.ca),2026-12-28,price seen,knob sleeve
+Knob,"printed in resin, or 8 mm rod",1,1,5.00,5.00,nobody sells one that takes this magnet,,guess,knob
+Very soft foam 0.8,"PORON 4701-30, .031 in, 5 to 12 psi at 25%",1,"one sheet, 150 x 150 is plenty",20.00,3.00,rogerscorp.com and modusadvanced.com data sheets for the figures; no price for this thickness,2026-12-28,size seen; price a guess; check,"display cushion, cell pad, knob ring"
+Solid silicone sheet 0.5,"40 to 50 Shore, 8 mm disc",1,one small sheet,8.00,0.20,-,,guess,motor
+Structural epoxy,"3M Scotch-Weld DP420NS black, 50 ml. 20 min to work, 2.5 h to handle, 24 h full",1,one cartridge,55.00,11.00,walmart.com (GBP 34.10 at farnell); times from 3M data sheet,2026-12-28,price seen,"plates, frames, glass, panel, ring"
+Light-cure glue (optional),"Loctite AA 3494, 25 ml, glass to metal, good under water",0,25 ml,47.88,0.00,testequity.com 419-279-235070,2026-12-28,price seen; not needed. Faster for the ring only: the amber tape blocks UV under the panel,ring
+Primer,2K epoxy primer spray for stainless,1,one can,25.00,5.00,-,,guess; check it names stainless,coat
+Colour,2K matt spray mixed to RAL 7044 silk grey,1,one 400 ml can,25.00,5.00,"nonpaints.com, EUR 19.79 before tax, Netherlands. US: ask a car paint shop to fill a can",,"price seen in EUR; colour is my match to the pictures, check a chip",coat
+Matt clear,SprayMax 2K matte clear 3680065,1,one can,37.99,7.00,autobodytoolmart.com ($39.59 at zoro.com),2026-12-28,price seen,coat over the marks
+Marks,clear waterslide decal paper,1,5 sheets,10.00,0.50,-,,"guess. Or a laser engraver, quote needed","number, dial marks"
+Amber film,"polyimide (Kapton) tape, 1 mil film, 2.5 mil in all, 25 wide",1,3 rolls,31.89,0.10,zoro.com G9889115. One roll $42 at uline.com S-11730. Shorter rolls exist,2026-12-28,price seen; colour check on the display first,alarm slot
+Border paint,"light warm grey acrylic spray, matched to the display",1,one can,8.00,0.50,-,,guess,glass
+Thin double-sided tape,"0.05, 2 to 3 wide, phone repair type",1,one roll,7.00,0.20,-,,guess,holds the display
+Threadlocker,"medium, Loctite 243 or alike. Never near the plastic back",1,6 ml,9.00,0.20,-,,guess,knob screw
+Silicone grease,"plain, for O-rings and diving gear",1,small tube,7.00,0.10,-,,guess,O-ring
+Printing resin or PETG,for the eight files in mechanical/print,1,30 g,2.00,2.00,-,,guess,"ring, spacer, helpers"
+"Sandpaper, wet and dry","120, 220, 400, 600, 800, plus a 120 cloth strip",1,mixed pack,18.00,9.00,-,,guess,everywhere
+Cleaning,"acetone, isopropyl alcohol, lint-free wipes, nitrile gloves",1,one of each,22.00,5.00,-,,guess,before every glue and paint step

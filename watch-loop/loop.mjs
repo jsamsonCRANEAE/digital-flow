@@ -6,7 +6,9 @@ export const CHANGES = [
   { id: 'coin',    name: 'Run on a coin cell, no charger',                set: { power: 'coin' }, catch: 'Brings in the button-battery rule: a back that needs a tool, warnings and a certificate' },
   { id: 'tick',    name: 'Redraw on a wrist lift, not every minute',      set: { tick: 'glance' }, catch: 'Can read a few minutes old, 15 at most, if the motion sensor misses a lift. Press the knob to refresh it' },
   { id: 'plates',  name: 'Stack the case from laser-cut plate',           set: { make: 'plates' }, catch: 'More joints to seal, so bond the front four for good' },
-  { id: 'reserve', name: 'Prove one sealed test piece, then take reservations', set: { lead: 'reserve' }, needs: s => s.make === 'plates', catch: 'Nobody has a watch until your own board works' },
+  { id: 'plastic', name: 'Show a working one in a printed case, then take reservations', set: { lead: 'plastic' }, catch: 'It proves the look and the software. Say plainly that the steel case is not proven yet' },
+  { id: 'reserve', name: 'Prove one sealed steel test piece, then take reservations', set: { lead: 'reserve' }, catch: 'Nobody has a watch until your own board works' },
+  { id: 'shop',    name: 'Have a machine shop mill the case in one piece', set: { make: 'shop' }, catch: 'Needs a real quote. Your own mill can take it over later' },
   { id: 'order',   name: 'Build to order, no stock of ten',               set: { stock: 0 }, catch: 'Buyers wait, so the ship date must be honest' },
   { id: 'bucket',  name: 'First water test in a bucket',                  set: { water: 'bucket' }, catch: 'Buy the pressure tester before you ship one' },
   { id: 'price',   name: 'Price it at $295, up from $225',                set: { price: 295 }, catch: 'Dearer than a Pebble that does more, so toughness has to be shown' },
@@ -14,7 +16,7 @@ export const CHANGES = [
   { id: 'glass',   name: 'Use mineral glass, not sapphire',               set: { window: 'mineral' }, catch: 'Scratches sooner. Offer sapphire as an extra' },
   { id: 'strap',   name: 'Sell it without a strap',                       set: { strap: 'none' }, catch: 'Standard 22 mm lugs, so buyers fit their own' },
   { id: 'direct',  name: 'Sell direct, not through Etsy',                 set: { channel: 'direct' }, catch: 'You find every buyer yourself' },
-  { id: 'finish',  name: 'Send cases out to be blasted and coated',       set: { finish: 'shop' }, needs: s => s.group > 1, catch: 'You still round the edges and weather each one. Shops often want a minimum batch, so ask before you quote a price' },
+  { id: 'finish',  name: 'Send cases out to be blasted and coated',       set: { finish: 'shop' }, needs: s => s.group > 1, catch: 'It must be a cold-cure spray: an oven coat softens the glue. Ask about minimum batches' },
   { id: 'group',   name: 'Do bench work in groups of five',               set: { group: 5 }, catch: 'Only once orders come in fives' },
 ];
 export function run(first = FIRST) {

@@ -1,38 +1,44 @@
 {
  "bad_solids": [],
  "overlaps": [],
- "mass_g": 102.2,
+ "mass_g": 109.6,
  "clearance_mm": {
-  "display to steel": 0.16,
-  "window to frame": 0.2,
-  "cell to back plate": 0.35,
-  "motor to back plate": 2.83,
+  "display to steel": 0.35,
+  "window to frame": 0.3,
+  "cell to back plate": 0.61,
+  "motor to back plate": 3.09,
   "knob sensor to body": 0.4,
   "cell to body": 0.7,
   "flex to body": 0.05,
   "board to body": 0.3
  },
  "thinnest_wall_mm": {
-  "screw to pocket": 1.55,
-  "seal between pocket and screw": 1.05,
+  "screw to pocket": 2.17,
+  "seal between pocket and screw": 1.9,
   "screw head to outside": 0.4,
-  "pocket corner to outside": 3.27,
-  "window opening to outside": 4.3
+  "pocket corner to outside": 2.98,
+  "window opening to outside": 5.5
  },
  "magnet_to_sensor_mm": 5.96,
  "knob_field_mT": {
   "at_rest": 4.36,
   "pressed": 4.83
  },
- "height_under_board_mm": 6.08,
+ "height_under_board_mm": 6.34,
  "side_spring_squeezed_mm": 0.28,
- "thread_in_steel_mm": 3.85,
+ "thread_in_steel_mm": 2.7,
+ "screw_tip_to_plate_b_mm": 0.17,
+ "oring": {
+  "stretch_percent": 2.2,
+  "squeeze_percent": 22.8,
+  "groove_fill_percent": 74
+ },
  "size_mm": {
   "wide": 44.0,
   "long": 50.0,
   "across_lugs": 62.0,
-  "thick": 13.47,
-  "thick_at_knob": 16.09
+  "thick": 14.73,
+  "thick_at_knob": 17.75
  },
  "borders_mm": {
   "top": 8.0,

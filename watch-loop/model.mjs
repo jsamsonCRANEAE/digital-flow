@@ -4,17 +4,17 @@
 // because most prices can run over further than they can run under.
 export const INPUTS = {
   panel:     { lo: 8,   mid: 12,  hi: 19,  tag: 'S', name: '1.54 in e-ink display', src: 'RobotShop, eBay' },
-  adapter:   { lo: 4.5, mid: 8.5, hi: 10,  tag: 'S', name: 'Adapter board, to run the bare display on a desk', src: 'Buy-LCD, Alibaba' },
   board:     { lo: 25,  mid: 43,  hi: 65,  tag: 'S', name: 'Your STM32 board, assembled', src: 'one EEVblog order of 50; ten will cost more' },
   sense:     { lo: 7,   mid: 8.5, hi: 12,  tag: 'S', name: 'Motor and driver, motion, knob and light sensors', src: 'DigiKey and Mouser prices, 1 to 100 pieces' },
   radio:     { lo: 5,   mid: 9,   hi: 11,  tag: 'S', name: 'Bluetooth module', src: 'DigiKey, ST store' },
   coin:      { lo: 2,   mid: 3,   hi: 6,   tag: 'A', name: 'CR2450 coin cell and holder' },
   lipo:      { lo: 8,   mid: 12,  hi: 20,  tag: 'A', name: 'Rechargeable cell, charger and contacts' },
-  plates:    { lo: 21,  mid: 32,  hi: 50,  tag: 'A', name: 'Laser-cut parts: four steel plates, one clear, two small window pieces' },
+  plates:    { lo: 35,  mid: 48,  hi: 75,  tag: 'A', name: 'Laser-cut parts for one case, bought for five' },
+  shopMill:  { lo: 70,  mid: 120, hi: 200, tag: 'A', name: 'A machine shop mills the case in one piece, in tens. No quote yet' },
   metal:     { lo: 12,  mid: 22,  hi: 38,  tag: 'A', name: 'Steel bar and cutters for a milled case' },
   sapphire:  { lo: 15,  mid: 35,  hi: 60,  tag: 'S', name: 'Flat sapphire window, cut to size', src: 'Esslinger blank is $59.95' },
   mineral:   { lo: 5,   mid: 10,  hi: 20,  tag: 'S', name: 'Hardened mineral glass window', src: 'Esslinger, $9.95' },
-  seals:     { lo: 11,  mid: 18,  hi: 32,  tag: 'A', name: 'Seal, screws, cushion, magnetic knob, putty finish, amber film' },
+  seals:     { lo: 35,  mid: 52,  hi: 75,  tag: 'A', name: 'Screws, O-ring, glue, paint, film, foam, knob' },
   coat:      { lo: 10,  mid: 18,  hi: 35,  tag: 'A', name: 'A local shop blasts and coats the case, per case, five at a time' },
   strapBasic:{ lo: 13,  mid: 19,  hi: 30,  tag: 'S', name: 'Plain strap', src: 'Watchdives, Long Island Watch' },
   supplies:  { lo: 2,   mid: 3,   hi: 6,   tag: 'A', name: 'Finishing supplies' },
@@ -22,14 +22,17 @@ export const INPUTS = {
   scrap:     { lo: 0.05,mid: 0.12,hi: 0.25,tag: 'A', name: 'Parts spoiled, share of parts cost' },
   returns:   { lo: 0.03,mid: 0.08,hi: 0.2, tag: 'A', name: 'Watches that come back for repair' },
   tester:    { lo: 49,  mid: 49,  hi: 97,  tag: 'S', name: 'Pressure tester, 6 bar', src: 'eBay' },
-  nucleo:    { lo: 10,  mid: 13,  hi: 20,  tag: 'S', name: 'STM32U083 Nucleo board', src: 'one shop, $12.97' },
+  kit:       { lo: 65,  mid: 72,  hi: 85,  tag: 'S', name: 'Desk kit: ready-made boards, two displays, magnet', src: 'four shops, see the build book' },
+  printCase: { lo: 8,   mid: 25,  hi: 60,  tag: 'A', name: 'The whole case printed in plastic' },
+  firstCase: { lo: 430, mid: 530, hi: 700, tag: 'A', name: 'First steel case: cut parts, glue, paint and screws, in the packs you must buy. $226 of it is seen prices' },
+  tools:     { lo: 150, mid: 325, hi: 400, tag: 'A', name: 'Tools you may not have' },
   proto:     { lo: 150, mid: 350, hi: 700, tag: 'A', name: 'First run of your own board' },
   lab:       { lo: 1000,mid: 1800,hi: 3000,tag: 'S', name: 'Emissions test every watch needs, radio or not', src: 'vendor guides, not quotes' },
   radioLab:  { lo: 13124,mid: 14124,hi: 19124,tag: 'S', name: 'Extra for Bluetooth: $12,000 listing fee, module test, app fees', src: 'Bluetooth SIG fee schedule, vendor guides, Apple, Google' },
   mill:      { lo: 3824,mid: 5606,hi: 9060,tag: 'S', name: 'Home-built mill, parts to finish it', src: 'Your mill twin' },
-  hBuild:    { lo: 0.75,mid: 1.25,hi: 2.5, tag: 'A', name: 'Hours: assemble, bond, seal and program' },
-  hWeather:  { lo: 0.8, mid: 1.3, hi: 2.5, tag: 'A', name: 'Hours: round the edges, finish and weather the case' },
-  hTest:     { lo: 0.4, mid: 0.6, hi: 1.0, tag: 'A', name: 'Hours: water, cold and timing test, hands on' },
+  hBuild:    { lo: 4,   mid: 6,   hi: 10,  tag: 'A', name: 'Hours: glue, file, drill, fit, seal and program' },
+  hWeather:  { lo: 2,   mid: 3,   hi: 5,   tag: 'A', name: 'Hours: round the edge, paint, mark and weather' },
+  hTest:     { lo: 0.5, mid: 0.8, hi: 1.5, tag: 'A', name: 'Hours: leak, cold and timing tests, hands on' },
   hAdmin:    { lo: 0.4, mid: 0.6, hi: 1.0, tag: 'A', name: 'Hours: pack, post, answer questions' },
   hSell:     { lo: 0.5, mid: 1.0, hi: 3.0, tag: 'A', name: 'Hours: find each buyer' },
   hCut:      { lo: 1.5, mid: 2.5, hi: 5.0, tag: 'A', name: 'Hours: tend the mill and deburr, per case' },
@@ -56,11 +59,11 @@ export const draw = (rnd, scale = {}, flat = false) => Object.fromEntries(Object
 export function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 export function unit(s, v) {
-  const board = v.board + v.sense + (s.link === 'bluetooth' ? v.radio : 0), cell = s.power === 'lipo' ? v.lipo : v.coin, kase = s.make === 'cut' ? v.metal : v.plates, glass = v[s.window], strap = s.strap === 'none' ? 0 : v.strapBasic, shop = s.finish === 'shop', f = FEES[s.channel];
+  const board = v.board + v.sense + (s.link === 'bluetooth' ? v.radio : 0), cell = s.power === 'lipo' ? v.lipo : v.coin, kase = s.make === 'cut' ? v.metal : s.make === 'shop' ? v.shopMill : v.plates, glass = v[s.window], strap = s.strap === 'none' ? 0 : v.strapBasic, shop = s.finish === 'shop', f = FEES[s.channel];
   const parts = v.panel + board + cell + kase + glass + v.seals + strap;
   const lines = { 'E-ink display': v.panel, 'Board, chip and sensors': board, Battery: cell, 'Steel case': kase, 'Window, seals, screws': glass + v.seals, Strap: strap, 'Finish, box, shipping': v.supplies + v.ship + (shop ? v.coat : 0), 'Spoiled parts and repairs': v.scrap * parts + v.returns * (v.panel + board + v.ship), 'Selling fees': f.pct * s.price + f.flat };
   const cost = Object.values(lines).reduce((a, b) => a + b, 0), saved = s.group > 1 ? 0.8 : 1;       // A: working in groups of five saves a fifth of bench time
-  const hours = saved * (v.hBuild + v.hWeather * (shop ? .4 : 1) + v.hTest + (s.make === 'cut' ? v.hCut : 0)) + v.hAdmin + v.hSell + (s.channel === 'direct' ? 0.5 : 0);
+  const hours = saved * ((v.hBuild + v.hWeather * (shop ? .4 : 1)) * (s.make === 'plates' ? 1 : .4) + v.hTest + (s.make === 'cut' ? v.hCut : 0)) + v.hAdmin + v.hSell + (s.channel === 'direct' ? 0.5 : 0);
   return { lines, parts, cost, left: s.price - cost, hours, perHour: (s.price - cost) / hours };
 }
 // How long the battery and the panel last. 'minute' redraws every minute all day. 'glance' redraws when the wrist lifts and now and then while worn.
@@ -74,10 +77,10 @@ export function endurance(s, v) {
 }
 export function start(s, v) {
   const u = unit(s, v), cutting = s.make === 'cut', stock = s.stock * u.parts, water = s.water === 'tester' ? v.tester : 0;     // stock: watches built before anyone has paid
-  const kase = cutting ? v.metal : v.plates, piece = v.panel + v.adapter + kase + v[s.window] + v.seals + v.nucleo + water;                   // a real display sealed in a real case, driven from a dev board
-  const mill = cutting ? v.mill : 0, lab = v.lab + (s.link === 'bluetooth' ? v.radioLab : 0);
-  if (s.lead === 'reserve') return { cash: piece + mill + stock, days: (cutting ? v.dMill : v.dPlates) + 4 };
-  return { cash: piece + mill + lab + v.proto + u.parts + stock, days: Math.max(cutting ? v.dMill : 0, v.dBoard) + 14 };
+  const mill = cutting ? v.mill : 0, lab = v.lab + (s.link === 'bluetooth' ? v.radioLab : 0), steel = (cutting ? v.metal + v.seals : v.firstCase) + v.tools + mill + water;
+  if (s.lead === 'plastic') return { cash: v.kit + v.printCase + mill + stock, days: cutting ? v.dMill : 13 };                   // the working watch in a printed case. Proves the look and the software, not the toughness. No promise of a ship date without a way to make the case
+  if (s.lead === 'reserve') return { cash: v.kit + steel + stock, days: (cutting ? v.dMill : v.dPlates + 14) + 4 };               // a real display sealed in a real steel case: two weeks of glue and paint
+  return { cash: v.kit + steel + lab + v.proto + u.parts + stock, days: Math.max(cutting ? v.dMill : 0, v.dBoard) + 14 };
 }
 
 export const GOALS = [

@@ -1,0 +1,28 @@
+part,as_first_drawn,cutters_rule_mm,verdict,smallest_change,source,seen
+back,thickness 2.0,"polycarbonate is sold at 3.0, 4.5 and 5.6 only",fail,use 3.0. It also bows a third as much and leaves room for a flat screw head,https://sendcutsend.com/materials/polycarbonate/,2026-12-28
+back,part 44 x 50,at least 25.4 x 50.8 for a routed part,fail,order it 46 x 52 and trim it to the steel,https://sendcutsend.com/materials/min-max/,2026-12-28
+back,four 1.6 holes,router bit is 3.175: no smaller hole,fail,"order it without holes, drill at home through the guide",https://sendcutsend.com/guidelines/sheet-cutting/,2026-12-28
+back,M2 thread,smallest tap in 3.0 polycarbonate is M4,fail,tap by hand,https://sendcutsend.com/materials/processing-min-max/,2026-12-28
+back,cone for the screw head,countersinking is not offered for polycarbonate; at most 60% of thickness elsewhere,fail,"flat-bottomed 4.2 hole, 1.65 deep, at home. A cone also splits this plastic (from memory)",https://sendcutsend.com/services/countersinking/,2026-12-28
+body with lugs,4.75 plate,.187 in stock in 304 and 316,pass,,https://sendcutsend.com/materials/stainless-steel/,2026-12-28
+body with lugs,M2 in 304,smallest metric tap in .187 304 is M3; in .187 316 it is M2,fail,order this plate in 316,https://sendcutsend.com/materials/processing-min-max/,2026-12-28
+body with lugs,hole 1.66 in 4.75,holes at least 50% of thickness = 2.38,conflict,"the tap chart allows it, this rule does not. Upload the file with holes; if refused, order the one without and drill",https://sendcutsend.com/guidelines/sheet-cutting/,2026-12-28
+body with lugs,1.67 of steel from hole to edge,"at least 50% of thickness = 2.38, better 4.75",conflict,same. The 5.5 wall cannot hold more: (5.5 - 1.66) / 2 = 1.92 at best,https://sendcutsend.com/blog/basic-tolerances-and-cut-feature-relationships/,2026-12-28
+body with lugs,"wall 5.5, lugs 5.0 wide",at least the thickness,pass,,https://sendcutsend.com/materials/stainless-steel-316/,2026-12-28
+body with lugs,spring-bar holes through the lugs,no holes in a cut edge,fail,drill 1.2 by hand. As drawn they were 1.6: a spring bar tip is 0.8 to 1.1 and would rattle,https://sendcutsend.com/faq/can-you-drill-holes-into-the-side-of-my-parts/,2026-12-28
+body with lugs,lug gap 22.0,"tolerance 0.13, plus the coat",risk,"22.2, so a 22 strap still goes in: lug_x0 = 11.1",https://sendcutsend.com/materials/stainless-steel-316/,2026-12-28
+middle plate,"3.18, wall 5.5",.125 in stock; wall at least the thickness,pass,,https://sendcutsend.com/materials/stainless-steel/,2026-12-28
+window frame,"1.52, wall 5.5",.060 in stock,pass,,https://sendcutsend.com/materials/stainless-steel/,2026-12-28
+front,M1.6 thread,smallest tap in .060 is M2,fail,M2: the cutter taps it. Hole 1.66,https://sendcutsend.com/materials/processing-min-max/,2026-12-28
+front,knob hole 0.1 inside the edge of the glass,none: a leak path by our own drawing,fail,knob 1.0 higher (CHIN_Y -17.6). It also comes to 0.23 from the sensing spot,,2026-12-28
+front,marks 0.08 deep,single-line etching is not for looks and cannot be combined with a finish,fail,put marks on after the coat,https://sendcutsend.com/faq/do-you-offer-laser-etching-or-laser-engraving/,2026-12-28
+panel,"0.76, 7.13 x 13.07, walls 1.39",at least 6.35 x 9.5; walls at least the thickness,pass,"small: buy three. Deburring and coating need 25 x 76, so do both by hand",https://sendcutsend.com/materials/min-max/,2026-12-28
+porthole ring,thickness 1.1,".030, .048, .060 only",fail,1.22 (.048): port_t = 1.22. Still 0.3 below the front,https://sendcutsend.com/materials/stainless-steel/,2026-12-28
+porthole ring,"11 across, wall 1.35",at least 6.35 x 9.5; wall at least the thickness,pass,,https://sendcutsend.com/materials/min-max/,2026-12-28
+seal frames,"0.76, narrowest 0.9",at least the thickness,pass,"new parts, they replace the flat rubber ring",https://sendcutsend.com/materials/stainless-steel/,2026-12-28
+drill guide,"holes 1.66 in 3.18, 1.67 to the edge",at least 1.59,pass,a tool,https://sendcutsend.com/guidelines/sheet-cutting/,2026-12-28
+practice window,"acrylic 1.6, 32.4 x 37.9",.063 in clear is in stock; at least 4.7 x 9.5; tolerance 0.23,pass,real glass has to be cut at home,https://sendcutsend.com/materials/acrylic/,2026-12-28
+all plates,tolerance,"0.13 (.005 in) on steel, 0.13 to 0.25 on polycarbonate",pass,the stacks in calc.py use it,https://sendcutsend.com/materials/stainless-steel/,2026-12-28
+all plates,deburring by the cutter,part at least 25 x 76,fail,none of ours is big enough. File and sand,https://sendcutsend.com/materials/processing-min-max/,2026-12-28
+all plates,tumbling by the cutter,part at least 13 x 38 and .125 or thicker,possible,do not: it rounds the edges the glue and the seal need,https://sendcutsend.com/materials/processing-min-max/,2026-12-28
+all plates,powder coat by the cutter,part at least 25 x 76,fail,and it bakes at a heat that ruins the epoxy. Use a cold-cure coat,https://sendcutsend.com/materials/processing-min-max/,2026-12-28
