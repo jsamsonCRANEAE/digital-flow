@@ -5,6 +5,7 @@ uniform sampler2D noise_tex : filter_linear, repeat_enable;
 uniform sampler2D pic : source_color, filter_linear;
 uniform int show = -1;
 uniform float power = 0.0;
+uniform vec3 dot_ = vec3(0.5, 0.5, 0.0);      // the pointer of whoever holds the remote
 float h1(float x) { return fract(sin(x * 91.7) * 4317.3); }
 vec3 fire(vec2 u) {
 	float n = texture(noise_tex, vec2(u.x * 0.6, u.y * 0.4 + TIME * 0.35)).r; float m = texture(noise_tex, vec2(u.x * 1.5, u.y * 0.8 + TIME * 0.7)).g; float y = 1.0 - u.y;
@@ -37,6 +38,7 @@ vec3 snowy(vec2 u) {
 void fragment() {
 	vec2 u = UV; if (show < 4) { u = (floor(UV * vec2(192.0, 108.0)) + 0.5) / vec2(192.0, 108.0); }
 	vec3 c = show == 0 ? fire(u) : (show == 1 ? fish(u) : (show == 2 ? train(u) : (show == 3 ? snowy(u) : (show == 4 ? texture(pic, UV).rgb : vec3(0.0)))));
+	if (dot_.z > 0.5) { vec2 q = (UV - dot_.xy) * vec2(1.779, 1.0); float r = length(q); c = mix(c, vec3(1.0), step(r, 0.017)); c = mix(c, vec3(0.86, 0.30, 0.28), step(r, 0.012)); }
 	vec3 V = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz); float sheen = 0.02 + 0.03 * smoothstep(0.0, 1.0, 1.0 - UV.y);
 	ALBEDO = mix(vec3(0.015, 0.016, 0.022) + sheen * 0.35, c * 1.12, power);
 }

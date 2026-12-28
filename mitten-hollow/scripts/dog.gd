@@ -38,10 +38,12 @@ func wear(id: String, hat: bool) -> void:
 	_neck = b.cubes(0.025, m, true, true); body.add_child(_neck); if _cap: _cap.queue_free(); _cap = null
 	if hat: _cap = MK.new().of(MK.KNIT).lathe([Vector2(0.092, 0.10), Vector2(0.088, 0.155), Vector2(0.060, 0.20), Vector2(0.001, 0.215)], Transform3D(Basis(Vector3.BACK, 0.10), Vector3(0, 0.02, -0.02)), Color("d9534a"), 14).torus(Vector3(0.0, 0.128, -0.02), 0.090, 0.024, Color("fff6e6"), 16, 6).of(MK.FUR).ball(Vector3(-0.022, 0.250, -0.02), Vector3.ONE * 0.040, Color("fff6e6"), 8).cubes(0.022, m, true, true); head.add_child(_cap)
 
+var home := false                # he has been asked to stay in and mind the fire
+func to_rug() -> void: position = House.O + Vector3(-1.75, 0.07, 0.95); yaw = -0.6; vel = Vector3.ZERO; mode = "follow"; pet = 0.0; reset_physics_interpolation()
 var _best := INF; var _since := 0.0 # how close he has come to the ball, and how long ago that was
 var pal: Player                  # with several of you he keeps to one: the last who petted him or threw for him, or whoever is much closer
 func ball_landed(p: Vector3) -> void:
-	if mode in ["follow", "chase"] and pet <= 0.0 and not G.player.in_fight and position.distance_to(p) < 34.0 and World.within(p.x, p.z) == Vector2(p.x, p.z):
+	if mode in ["follow", "chase"] and pet <= 0.0 and not House.here(self) and not G.player.in_fight and position.distance_to(p) < 34.0 and World.within(p.x, p.z) == Vector2(p.x, p.z):
 		pal = G.player; mode = "chase"; goal = p; t = 6.0; happy = 1.0; _best = INF; _since = 0.0
 
 func do_pet() -> void:
@@ -57,7 +59,9 @@ func _live(dt: float) -> void:
 	_t += dt; happy = maxf(0.0, happy - dt * 0.6); pet = maxf(0.0, pet - dt); t -= dt; _bark -= dt
 	var pl := G.player
 	var want := Vector3.ZERO; var sp := 0.0; var sit := false
-	var dp := G.flat(pl.position - position); var far := dp.length()
+	var inside := House.here(self); var same := House.here(pl) == inside; if home and not inside and pet <= 0.0 and mode != "sleigh": to_rug(); inside = true; same = House.here(pl)
+	if inside and not same and not G.players.any(func(q: Player) -> bool: return House.here(q)): return      # asleep on the rug, and nobody is there to see it
+	var dp := G.flat((pl.position if same else (House.O + Vector3(-1.75, 0, 0.95) if inside else G.days.door())) - position); var far := dp.length()
 	if pet > 0.0: # on its own lines: a one-line "if" at the end would take the elif below for itself
 		sit = true; yaw = G.damp_ang(yaw, G.yaw_of(dp), 8.0, dt)
 		if randf() < dt * 3.0: G.fx.hearts(position + Vector3.UP * 0.65, 1)
@@ -75,18 +79,18 @@ func _live(dt: float) -> void:
 		if randf() < dt * 15.0: G.fx.kick(position + G.fwd(yaw) * 0.4 + Vector3.UP * 0.1, -G.fwd(yaw) * 6.0, 2, 0.18)
 		if _dig < 0.0: mode = "follow"; G.trails.dab(position + G.fwd(yaw) * 0.4, 0.25, 0.8); happy = 1.5; act_out("shake"); G.main.task("fetch"); if randf() < 0.6: _woof()
 	else:
-		if pl.in_fight: # watches from the bell
+		if pl.in_fight and not inside: # watches from the bell
 			var d := G.flat(Vector3(World.ARENA.x - 18.5, 0, 2.5) - position)
 			if d.length() > 1.0: want = d.normalized(); sp = clampf(d.length(), 2.5, 6.4)
 			else: sit = true; yaw = G.damp_ang(yaw, -PI / 2, 5.0, dt)
-		elif pl.mode == "sled": # beside the sled, never behind it, where he would fill the picture
+		elif pl.mode == "sled" and same: # beside the sled, never behind it, where he would fill the picture
 			var l := Basis(Vector3.UP, -pl.yaw) * -dp; var d := Vector3((2.1 if l.x >= 0.0 else -2.1) - l.x, 0, -l.z)      # where he is, seen from the sled
 			if absf(d.x) > 0.7 and l.z > 0.5: d.z = -absf(d.x) * 0.5      # out to the side first
 			if d.length() > 0.5: want = Basis(Vector3.UP, pl.yaw) * d.normalized(); sp = clampf(maxf(d.length() * 2.5, pl.sled.vel + 1.0), 2.0, 9.5)
-		elif far > 34.0: position = G.world.at(pl.position.x - 9.0 * sin(pl.yaw + 0.7) * -1.0, pl.position.z + 9.0 * cos(pl.yaw + 0.7)); position = G.world.push_out(position, 0.3)
+		elif far > 34.0 and same and not inside: position = G.world.at(pl.position.x - 9.0 * sin(pl.yaw + 0.7) * -1.0, pl.position.z + 9.0 * cos(pl.yaw + 0.7)); position = G.world.push_out(position, 0.3)
 		elif far > 7.0: want = dp.normalized(); sp = 7.4 if pl.mode != "ride" else 10.0
 		elif far > 2.3 and (pl.vel.length() > 0.5 or far > 3.4): want = dp.normalized(); sp = clampf(maxf(far * 1.3, pl.vel.length() + (far - 2.6) * 1.2), 2.0, 7.4 if pl.mode != "ride" else 10.0)     # keeps pace with a running child
-		else: sit = pl.vel.length() < 0.4 and far < 3.6; if sit and far > 0.6: yaw = G.damp_ang(yaw, G.yaw_of(dp), 3.0, dt)
+		else: sit = (pl.vel.length() < 0.4 or not same) and far < 3.6; if sit and far > 0.6: yaw = G.damp_ang(yaw, G.yaw_of(dp), 3.0, dt)
 	if want != Vector3.ZERO:
 		# judged by the ground really covered: pressed into a corner he still "runs"
 		if G.flat(position - _was).length() < sp * dt * 0.35: _stuck += dt

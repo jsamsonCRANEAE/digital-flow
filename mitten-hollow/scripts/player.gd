@@ -57,7 +57,7 @@ func control(dt: float) -> void:
 	_late = maxf(0.0, _late - dt); _hop = maxf(0.0, _hop - dt); _grab = maxf(0.0, _grab - dt)
 	var stick: Vector2 = Keys.ease_in(self, G.party.steer(self, "look_"), dt)
 	# slower up and down, and slower while you aim: a thumb is not a wrist
-	if stick.length() > 0.05: look_input(stick * stick.length() * Vector2(1.0, 0.75) * dt * (2.9 if charge < 0.0 else 1.7) * G.cfg.sens)
+	if stick.length() > 0.05 and (G.house == null or G.house.tv.holder != self): look_input(stick * stick.length() * Vector2(1.0, 0.75) * dt * (2.9 if charge < 0.0 else 1.7) * G.cfg.sens)
 	var mv: Vector2 = G.party.steer(self)
 	wish = Basis(Vector3.UP, cam_yaw) * Vector3(mv.x, 0, mv.y)
 	# click the left stick to run until you stop, or hold the shoulder button
@@ -67,6 +67,7 @@ func control(dt: float) -> void:
 	run = (_dash or on("run")) and mode in ["free", "ride"]
 	face = NAN; look_at_p = G.friends.who.position + Vector3.UP * G.friends.who.size if G.friends.who and G.friends.talker == self else Vector3.INF
 	if mv.length() > 0.1 or charge >= 0.0: idle = 0.0
+	if G.house and G.house.tv.holder == self: wish = Vector3.ZERO; G.house.tv.hands(self, dt, mv, stick); return
 	if mode in ["sit", "rest"]:
 		if mv.length() > 0.4 and (mode == "sit" or cozy > 0.8) or hit("jump"): stand_up()
 		return
@@ -182,6 +183,7 @@ func after(dt: float) -> void:
 	_camera(dt)
 
 ## In a talk the camera steps aside, so that you see who you are talking to and not your own hat.
+var _lean := 0.0
 func swing_to(k: Kid) -> void:
 	if mode != "free": return
 	var y := G.yaw_of(k.position - position); var s := 1.0 if wrapf(cam_yaw - y, -PI, PI) >= 0.0 else -1.0
@@ -211,7 +213,7 @@ func _camera(dt: float) -> void:
 	if seated or mode == "sled": eye_h = 1.0 if lap == 0 else 0.86
 	if want == 2.9 and mode == "free" and charge < 0.0: eye_h = 0.72      # down where the cat is
 	if mode == "angel": eye_h = 0.5; want = 3.6
-	var indoors := House.here(self); if indoors: want = {"sit": 3.9, "rest": 3.3}.get(mode, 3.7); eye_h = {"sit": 1.05, "rest": 0.55}.get(mode, 1.22)
+	var indoors := House.here(self); if indoors: want = {"sit": 3.9, "rest": 3.3}.get(mode, 3.7); eye_h = {"sit": 1.05, "rest": 0.55}.get(mode, 1.22); if mode == "sit" and House.at_tv(self): eye_h = 1.55; want = 3.4      # over your own hat, so that you see the screen
 	if mode == "ride": eye_h = 1.12
 	if mode in ["ride", "pillion"] and mount is Dragon: eye_h = 1.35; want = 6.2 if not mount.air else 7.4 + clampf(vel.length() * 0.08, 0.0, 1.0)
 	if mode == "sleigh": eye_h = 1.55 if G.visit.act != "up" else 1.9
@@ -238,6 +240,8 @@ func _camera(dt: float) -> void:
 	_fov = G.damp(_fov, 58.0 + (6.0 if run and sp > 4 else 0.0) + (clampf(sp * 1.1, 0, 16) if mode == "sled" else 0.0) + (clampf(sp * 0.9 - 4.0, 0, 6) if mode == "ride" else 0.0) - (7.0 if charge >= 0.0 else 0.0) - (6.0 if seated else 0.0), 5.0, dt)
 	if G.cfg.calm: _fov = 58.0
 	cam.fov = _fov
+	_lean = move_toward(_lean, 1.0 if G.house.tv.holder == self else 0.0, dt * 1.6); if _lean > 0.0: # a seat in the front row
+		var s: Array = G.house.tv.seat(self); var k := smoothstep(0.0, 1.0, _lean); cam.global_transform = cam.global_transform.interpolate_with(s[0], k); cam.fov = lerpf(cam.fov, s[1], k)
 	Chat.shoot(self, dt)
 
 func _cam_hit(p: Vector3) -> bool:

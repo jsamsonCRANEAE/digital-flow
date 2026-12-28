@@ -48,7 +48,12 @@ func _places() -> void:
 		var a := PI / 4 + k * PI / 2; var c := Vector3(cos(a), 0, sin(a)); var at := w.at(c.x * 2.9, c.z * 2.9, 0.46); spots.append({"name": "log", "pos": at, "foot": w.at(c.x * 4.0, c.z * 4.0), "yaw": G.yaw_of(-c)})
 func _place(n: String, xf: Transform3D, p: Vector3, foot: Vector3, turn: float) -> void:
 	var f := xf * foot; spots.append({"name": n, "pos": xf * p, "foot": G.world.at(f.x, f.z), "yaw": G.yaw_of(xf.basis.z) + turn})
+var home := false                # it has agreed to live indoors, which is not the same as being told to
+var den: Array = [["rug", Vector3(-1.35, 0.08, 0.50), Vector3(-0.8, 0, 0.6), -1.2], ["couch", Vector3(1.10, 0.47, -1.36), Vector3(0.35, 0, -1.36), PI / 2], ["window", Vector3(-1.85, 0.47, -5.18), Vector3(-1.6, 0, -4.5), 0.0], ["chair", Vector3(-0.78, 0.47, 1.75), Vector3(-1.5, 0, 1.75), PI / 2], ["basket", Vector3(6.15, 0.14, 2.95), Vector3(5.3, 0, 2.9), 2.0]].map(func(q: Array) -> Dictionary: return {"name": q[0], "pos": House.O + q[1], "foot": House.O + q[2], "yaw": q[3]})
+func move_in() -> void: lap_off(); act = "rest"; leap = {}; vel = Vector3.ZERO; pet = 0.0; spot = den[0]; _perch(); reset_physics_interpolation()
+func lap_off() -> void: then = ""; if act == "lap": act = "here"
 func _pick() -> Dictionary: # somewhere else, warm at night, and not where you are stomping about
+	if House.here(self): return den.filter(func(s: Dictionary) -> bool: return s != spot and not G.players.any(func(p: Player) -> bool: return G.flat(p.position - s.pos).length() < 0.6)).pick_random()
 	var best := {}; var top := -9.0
 	for s: Dictionary in spots:
 		if s == spot: continue
@@ -59,6 +64,7 @@ func _pick() -> Dictionary: # somewhere else, warm at night, and not where you a
 	return best
 ## Each new day it is somewhere; if it trusts you, on your doorstep.
 func morning() -> void:
+	if home: calm = 0.0; purr = 0.0; move_in(); spot = den.pick_random(); _perch(); return
 	act = "rest"; leap = {}; vel = Vector3.ZERO; calm = 0.0; pet = 0.0; purr = 0.0; spot = spots[1] if trust > 0 and randf() < 0.6 else spots[[0, 3, 4, 5].pick_random()]; _perch()
 var _sat := {}
 func _perch() -> void: _sat = spot; position = spot.pos; yaw = spot.yaw; perched = true; how = ["sit", "loaf", "loaf", "nap"].pick_random(); t = randf_range(14, 40)
@@ -109,6 +115,9 @@ func _down(next: String) -> void: # off whatever it sits on, then on with it
 func _leave() -> void: spot = _pick(); _down("go"); t = 40.0; _stuck = 0.0; _lost = 0.0; calm = 0.0
 
 func _process(dt: float) -> void:
+	var inside := House.here(self); if home != inside and act != "lap" and G.main.state == "play": if home: move_in()
+	if not home and inside and act != "lap" and G.main.state == "play": spot = spots[1]; act = "rest"; leap = {}; _perch(); reset_physics_interpolation()      # out by its own door
+	if inside and not G.players.any(func(p: Player) -> bool: return House.here(p)): return
 	var near := G.nearest(position); if pal == null: pal = near
 	if near != pal and act != "lap" and then != "lap" and pet <= 0.0 and position.distance_to(near.position) < position.distance_to(pal.position) - 1.5: pal = near
 	G.be(pal); _live(dt); G.home()

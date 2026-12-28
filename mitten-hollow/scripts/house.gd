@@ -73,7 +73,8 @@ func _through(p: Player, into: bool) -> void:
 	p.mode = "free"; p.vel = Vector3.ZERO; p.vy = 0.0; p.grounded = true; p.crouch = false
 	if into: p.position = O + Vector3(3.4 + [0.0, -0.7, 0.7, 0.0][p.seat], 0, 3.7 + [0.0, 0.3, 0.3, 0.7][p.seat]); p.yaw = 0.35; p.cam_pitch = -0.22
 	else: var q := G.world.push_out(G.days.step_out() + Basis(Vector3.UP, G.days.out_yaw()) * Vector3([0.0, 1.0, -1.0, 0.4][p.seat], 0, 0), 0.27); p.position = G.world.at(q.x, q.z); p.yaw = G.days.out_yaw(); p.cam_pitch = -0.12
-	p.cam_yaw = p.yaw; p._focus = Vector3.ZERO; p.reset_physics_interpolation(); p._was_at = p.position
+	if not G.dog.home and House.here(G.dog) != into and G.dog.mode != "sleigh" and (G.dog.pal == p or not into and not G.players.any(func(o: Player) -> bool: return o != p and here(o))): var q := G.world.push_out(p.position + Basis(Vector3.UP, p.yaw) * Vector3(-0.8, 0, 0.2), 0.22); G.dog.position = G.world.at(q.x, q.z); G.dog.mode = "follow"; G.dog.vel = Vector3.ZERO; G.dog.reset_physics_interpolation()
+	G.pets.follow(p, into); p.cam_yaw = p.yaw; p._focus = Vector3.ZERO; p.reset_physics_interpolation(); p._was_at = p.position
 	if into and not been: been = true; G.days.note("Went inside and hung my coat on the third peg. Nobody was in a hurry."); G.main.save_game()
 func forget(p: Player) -> void: if _veil.has(p): _veil[p][0].queue_free(); _veil.erase(p)
 func _process(dt: float) -> void:
@@ -105,6 +106,7 @@ func _free(i: int, but: Player) -> bool:
 		var d := o.position - O - (s[1] as Vector3); if d.length() < 0.42: return false
 		if s[4] == 0 and absf(d.x) < 0.8 and absf(d.z) < 1.7 and absf(d.y) < 0.6 and (s[3] == "rest" or o.mode == "rest"): return false      # somebody lies on the couch, or sits where you would lie
 	return true
+static func at_tv(p: Player) -> bool: var q := p.position - O; return q.x > 0.6 and q.x < 1.6 and q.z < -0.8 and q.z > -4.2 and q.y < 1.0
 func _seat(p: Player, kind: String) -> int:
 	var best := -1; var far := 1.15; var q := p.position - O
 	for i in SEATS.size():
@@ -141,7 +143,9 @@ func offer(p: Player) -> Array:
 		if q.x > 0.4 and q.x < 1.9 and q.z < -0.6 and q.z > -4.4 and q.y < 1.0: return tv.offer(p) + up
 		return up
 	if p.mode != "free": return []
-	var pets: Array = G.pets.offer(p) if G.pets else []; if not pets.is_empty(): return pets
+	var pets: Array = G.pets.offer(p); if not pets.is_empty() and G.pets.close(p) < 0.62: return pets
+	if G.cat.can_pet() and G.cat.position.distance_to(p.position) < 1.0: return ["interact", G.cat.ask(), G.cat.do_pet] + (G.pets.other(G.cat, p) if G.cat.trust > 1 else [])
+	if G.dog.position.distance_to(p.position) < 0.9 and G.dog.pet <= 0.0: return ["interact", "Pet Biscuit", G.dog.do_pet] + G.pets.other(G.dog, p)
 	var at_ := p.position - O; var what := ""; var far := 9.0; for s: Array in SPOTS: var d: float = (at_ - (s[1] as Vector3)).length(); if d < s[2] and d / s[2] < far: far = d / s[2]; what = s[0]
 	var i := _seat(p, "sit"); var j := _seat(p, "rest"); var o := []
 	match what:
@@ -154,7 +158,7 @@ func offer(p: Player) -> Array:
 	if not o.is_empty(): return o
 	if i >= 0: o = ["interact", {"couch": "Sit on the couch", "armchair": "Sit by the fire", "window seat": "Sit in the window", "table": "Sit at the table", "pouf": "Sit down", "beanbag": "Sink into the beanbag"}[SEATS[i][0]], use.bind(p, i)]; if j >= 0: o += ["roll", "Lie down", use.bind(p, j)]
 	elif j >= 0: o = ["interact", "Lie down", use.bind(p, j)]
-	return o
+	return o if not o.is_empty() else pets
 
 # ---------------------------------------------------------------- night and morning
 ## Whoever went to sleep up here wakes up here, and so does everybody else: it is one house.

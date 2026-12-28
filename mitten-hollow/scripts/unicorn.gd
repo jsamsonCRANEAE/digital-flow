@@ -9,6 +9,7 @@ const BACK := 0.47                       # how high a child's boots would be, si
 const TROT := 4.6; const GALLOP := 9.4
 
 var coat := COAT; var hair: Array = HAIR; var gold := GOLD; var rug := Color("8a5cc0")      # its cousins in the woods have their own
+var stays := false                       # asked to wait in the yard: see Pets.other
 var post := Vector3.INF                  # where it lives, if that is not simply beside you
 var rider: Player; var pal: Player       # who sits on it, and who it keeps an eye on
 var met := false; var title := ""; var offered := false; var rides := 0
@@ -60,6 +61,7 @@ func wear(yes: bool) -> void:
 
 # ---------------------------------------------------------------- you and the unicorn
 func shown() -> Vector3: return get_global_transform_interpolated().origin if is_inside_tree() else position
+func _yard() -> Vector3: var q := G.days.home * Vector3(3.6, 0, 7.2); return G.world.at(q.x, q.z)
 static func home() -> Vector3: return G.world.at(Lane.STABLE.x, Lane.STABLE.y)
 func called() -> String: return title if title != "" else "the unicorn"
 ## Each morning a friend waits outside your door. A stranger waits in the stable.
@@ -80,6 +82,7 @@ func offer(p: Player) -> Array:
 	var k := near(p); if k == 0 or p.in_fight or pet > 0.0: return []
 	if not met: return ["interact", "Hold out a star apple", befriend]
 	if title == "" and not offered: return ["interact", "Give the unicorn a name", G.main._name_uni]
+	if k == 1 and self == G.uni: return ["interact", "Pet %s" % called(), do_pet] + G.pets.other(self, p)
 	return ["interact", "Pet %s" % called(), do_pet] if k == 1 else ["interact", "Climb on %s" % (called() if title != "" else "the unicorn"), mount.bind(p)]
 
 func befriend() -> void:
@@ -113,6 +116,7 @@ func lose(p: Player) -> void:
 # ---------------------------------------------------------------- simulation
 func step(dt: float) -> void:
 	_t += dt; t -= dt; pet = maxf(0.0, pet - dt); happy = maxf(0.0, happy - dt); _hello = maxf(0.0, _hello - dt); _said = maxf(0.0, _said - dt); _off = maxf(0.0, _off - dt)
+	if self == G.uni: post = _yard() if stays and met else Vector3.INF
 	if rider: G.be(rider); _ride(dt)
 	else:
 		if pal == null or not is_instance_valid(pal) or (pal != G.nearest(position) and pet <= 0.0 and position.distance_to(pal.position) > 25.0 and G.far(position) < 12.0): pal = G.nearest(position)
@@ -156,7 +160,7 @@ func _go(dt: float, wide: float) -> void:
 	position = q
 
 func _live(dt: float) -> void:
-	var p := pal; var here := post.is_finite(); var mid := post if here else p.position; var d := G.flat(mid - position); var far := d.length(); var want := Vector3.ZERO; var fast := 0.0
+	var p := pal; var here := post.is_finite(); var mid := post if here else G.out(p); var d := G.flat(mid - position); var far := d.length(); var want := Vector3.ZERO; var fast := 0.0
 	if not met: # it has noticed you, and hopes you have an apple
 		if far < 9.0 and _hello <= 0.0: _hello = 14.0; act_out("nod" if far > 4.0 else "toss"); G.sfx.play("nicker", position, -5.0)
 		if far < 6.0: yaw = G.damp_ang(yaw, G.yaw_of(d), 2.0, dt)

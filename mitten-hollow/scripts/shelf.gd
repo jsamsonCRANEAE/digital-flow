@@ -52,6 +52,7 @@ static func open(id: String, at := "", said := "") -> void:
 	var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 12); g.add_theme_constant_override("v_separation", 8); v.add_child(g); var first: Button
 	for q: Array in Goods.of(id):
 		var b := card(q, buy.bind(id, q[0])); g.add_child(b); if first == null or q[0] == at: first = b
+	if id == "pets": v.add_child(ui.button("Somebody to take home", G.pets.shop.bind(open.bind(id)), false, 20))
 	var z := ui.button("Back to the street", G.main.resume, true); v.add_child(z); ui._back = G.main.resume; ui._focus(first)
 
 static func state(q: Array) -> String:

@@ -317,7 +317,7 @@ func _process(dt: float) -> void:
 
 ## The list hangs top left. On a split screen it belongs to nobody's view: it is pinned to the empty quarter, or to the middle when somebody asks for it.
 func _pin_list(solo: bool) -> void:
-	list_p.visible = G.fight.state == "off" and G.visit.act != "up" and (solo or list_open or G.players.size() == 3)
+	list_p.visible = G.fight.state == "off" and G.visit.act != "up" and (solo or list_open or G.players.size() == 3) and not (G.players.size() == 1 and House.here(G.players[0]))
 	if solo: list_p.position = Vector2(22, 20)
 	elif G.players.size() == 3: list_p.position = (G.split.spare.position + Vector2((G.split.spare.size.x - list_p.size.x) * 0.5, clampf((G.split.spare.size.y - list_p.size.y) * 0.4, 8.0, maxf(8.0, G.split.spare.size.y * 0.62 - list_p.size.y)))).round()
 	else: list_p.position = Vector2(roundf((hud.size.x - list_p.size.x) / 2), 16)
@@ -603,7 +603,7 @@ func show_friends(back: Callable) -> void:
 		var c := VBoxContainer.new(); c.add_theme_constant_override("separation", -2); v.add_child(c); c.add_child(label(n.kname, 20, (n.look.coat as Color).darkened(0.18), 700))
 		for q: Array in [[G.friends.note(n.kname), INK], ["" if G.friends.wants(n.kname) == "" else Friends.STORY[n.kname][G.friends.heard(n.kname) - 1].ask, SKY.darkened(0.1)]]:
 			if q[0] != "": var l := label(q[0], 18, q[1], 500); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 560; c.add_child(l)
-	if [G.cat.met, G.uni.met, G.dragon.met, not G.herd.found.is_empty()].count(true) > 2: v.add_child(button("The animals", show_animals.bind(show_friends.bind(back))))      # too many for the bottom of this page
+	if [G.cat.met, G.uni.met, G.dragon.met, not G.herd.found.is_empty(), not G.pets.all.is_empty()].count(true) > 2: v.add_child(button("The animals", show_animals.bind(show_friends.bind(back))))      # too many for the bottom of this page
 	else: _animals(v, show_friends.bind(back))
 	var b := button("Back", back, true); v.add_child(b); _back = back; _focus(b)
 func show_animals(back: Callable) -> void:
@@ -616,6 +616,7 @@ func _animals(v: VBoxContainer, again: Callable) -> void:
 	if G.cat.met: # and somebody else who lives here
 		var c: VBoxContainer = animal.call(Friends._cap(G.cat.called()), G.cat.note(), Cat.FUR)
 		if G.cat.trust > 1: c.add_child(button("Name the cat" if G.cat.title == "" else "Another name for %s" % G.cat.title, func() -> void: show_names(again), false, 18))
+	if not G.pets.all.is_empty(): animal.call("The little ones", G.pets.note(), Color("b9713f"))
 	if not G.herd.found.is_empty():
 		animal.call("From the woods", ", ".join(G.herd.found.map(func(k: String) -> String: return Herd.KINDS[k].name)) + ". " + G.herd.note(), Color("4d8f7a"))
 	if G.dragon.met:

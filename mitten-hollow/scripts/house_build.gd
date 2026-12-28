@@ -12,7 +12,7 @@ const WINDOWS := [[Vector3(-0.6, 1.95, -5.5), 1.9, 1.0, Vector3(0, 0, 1)], [Vect
 
 static func roof(z: float) -> float: return RIDGE - (RIDGE - EAVES) * absf(z) / Z
 static func _b(m: MK, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, c: Color, r := 0.03, glow := 0.0) -> MK:
-	return m.box(Transform3D(Basis(), Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)), Vector3(absf(x1 - x0) / 2, absf(y1 - y0) / 2, absf(z1 - z0) / 2), minf(r, minf(absf(x1 - x0), minf(absf(y1 - y0), absf(z1 - z0))) * 0.45), c, glow)
+	return m.box(Transform3D(Basis(), Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)), Vector3(absf(x1 - x0) / 2, absf(y1 - y0) / 2, absf(z1 - z0) / 2), clampf(r, 0.004, minf(absf(x1 - x0), minf(absf(y1 - y0), absf(z1 - z0))) * 0.45), c, glow)      # never quite sharp: a sharp box does not know which way is out
 
 static func build(w: World, at: Vector3) -> void:
 	var xf := Transform3D(Basis(), at)
@@ -37,9 +37,9 @@ static func shell() -> MK:
 			_log(m, Vector3(s * (X + 0.12), y, z), Vector3(s * (X + 0.12), y, Z + 0.2), c.darkened(0.05))
 	for k in 6: var y := EAVES + 0.13 + k * 0.34; var l := Z * (RIDGE - y) / (RIDGE - EAVES); for s: float in [-1.0, 1.0]: _log(m, Vector3(s * (X + 0.12), y, -l - 0.1), Vector3(s * (X + 0.12), y, l + 0.1), LOG.darkened(0.06))
 	var slope := atan2(RIDGE - EAVES, Z); var len_ := Vector2(Z, RIDGE - EAVES).length()
-	for s: float in [-1.0, 1.0]: m.box(Transform3D(Basis(Vector3.RIGHT, s * slope), Vector3(0, (EAVES + RIDGE) / 2 + 0.24, s * Z / 2)), Vector3(X + 0.2, 0.09, len_ / 2 + 0.3), 0.0, Color("d0a678"))
+	for s: float in [-1.0, 1.0]: m.box(Transform3D(Basis(Vector3.RIGHT, s * slope), Vector3(0, (EAVES + RIDGE) / 2 + 0.24, s * Z / 2)), Vector3(X + 0.2, 0.09, len_ / 2 + 0.3), 0.01, Color("d0a678"))
 	for s: float in [-1.0, 1.0]: for i in 12: # the roof from below: boards along the house
-		var u := (i + 0.5) / 12.0; m.box(Transform3D(Basis(Vector3.RIGHT, s * slope), Vector3(0, lerpf(EAVES, RIDGE, u) + 0.12, s * Z * (1.0 - u))), Vector3(X + 0.2, 0.09, len_ / 24.0 + 0.01), 0.0, Color("ddb888").lerp(Color("cba272"), r.randf()))
+		var u := (i + 0.5) / 12.0; m.box(Transform3D(Basis(Vector3.RIGHT, s * slope), Vector3(0, lerpf(EAVES, RIDGE, u) + 0.12, s * Z * (1.0 - u))), Vector3(X + 0.2, 0.09, len_ / 24.0 + 0.01), 0.01, Color("ddb888").lerp(Color("cba272"), r.randf()))
 	for x: float in [-6.9, -1.6, 2.6, 6.9]: # beams
 		_b(m, x - 0.11, x + 0.11, EAVES - 0.30, EAVES - 0.06, -Z, Z, OAK, 0.03); _b(m, x - 0.09, x + 0.09, EAVES - 0.1, RIDGE - 0.1, -0.09, 0.09, OAK, 0.02)
 		for s: float in [-1.0, 1.0]: m.box(Transform3D(Basis(Vector3.RIGHT, s * slope), Vector3(x, (EAVES + RIDGE) / 2 - 0.08, s * Z / 2)), Vector3(0.09, 0.10, len_ / 2), 0.02, OAK)
@@ -54,7 +54,7 @@ static func shell() -> MK:
 		m.of(MK.BRASS).cyl(q[0] - side * (q[1] + 0.7) + n * 0.14 + Vector3.UP * (q[2] + 0.31), q[0] + side * (q[1] + 0.7) + n * 0.14 + Vector3.UP * (q[2] + 0.31), 0.03, 0.03, BRASS, 6).of(MK.WOOD)
 	return m
 static func panes() -> MK:
-	var m := MK.new().of(MK.GLASS); for q: Array in WINDOWS: var n: Vector3 = q[3]; m.box(Transform3D(Basis(), q[0] - n * 0.24), Vector3(absf(n.z), 0, absf(n.x)) * (q[1] + 0.06) + Vector3.UP * (q[2] + 0.06) + n.abs() * 0.05, 0.0, PANE, PANE_GLOW)
+	var m := MK.new().of(MK.GLASS); for q: Array in WINDOWS: var n: Vector3 = q[3]; m.box(Transform3D(Basis(), q[0] - n * 0.24), Vector3(absf(n.z), 0, absf(n.x)) * (q[1] + 0.06) + Vector3.UP * (q[2] + 0.06) + n.abs() * 0.05, 0.004, PANE, PANE_GLOW)
 	return m
 
 # ---------------------------------------------------------------- the loft, and the stairs up to it
