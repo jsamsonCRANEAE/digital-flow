@@ -1,6 +1,6 @@
 {
- "tried": 864,
- "passed": 2,
+ "tried": 288,
+ "passed": 0,
  "size": {
   "X": 12,
   "Y": 6.5,
@@ -20,7 +20,7 @@
    "rails": "direct",
    "screws": "direct",
    "motors": "open",
-   "spindle": "beltSmall",
+   "spindle": "belt",
    "board": "grblhal",
    "panel": "simple",
    "bridge": "low",
@@ -32,9 +32,9 @@
    "rails": "Rails from marketplace sellers",
    "screws": "Ballscrews from marketplace sellers",
    "motors": "3-axis basic set, as on the Taig",
-   "spindle": "ER20 belt spindle plus a small 500 W 12,000 rpm spindle",
+   "spindle": "ER20 belt spindle, 750 W, 110 V",
    "board": "grblHAL board",
-   "panel": "Small box with emergency stop contactor, fuses and filter",
+   "panel": "Vented steel cabinet with emergency stop contactor, fuses, filter and guard door switch",
    "bridge": "4 in rail plate",
    "extras": "The same care, with a 3/8 in cutter in place of 8 mm"
   },
@@ -43,7 +43,7 @@
    "travel": true,
    "table": true,
    "power": true,
-   "topSpeed": true,
+   "topSpeed": false,
    "lowTorque": true,
    "collet": true,
    "screws": true,
@@ -54,12 +54,12 @@
    "priceOdds": true
   },
   "cost": {
-   "low": 1915.1000000000001,
-   "likely": 2680.2000000000003,
-   "high": 4357.5,
-   "win": 0.8703333333333333,
-   "p10": 2628.7197470009583,
-   "p90": 3344.2316720077642,
+   "low": 1929.7,
+   "likely": 2686.7000000000003,
+   "high": 4329.6,
+   "win": 0.8653333333333333,
+   "p10": 2646.6741614455514,
+   "p90": 3345.7063625997807,
    "lines": {
     "epoxy": [
      40,
@@ -68,10 +68,10 @@
      "L $88 to $94 for 1.2 quarts of laminating epoxy; cheaper casting epoxy exists"
     ],
     "stock": [
-     25,
-     40,
-     60,
-     "E flat bar, angle, spacers"
+     0,
+     0,
+     0,
+     "Not needed: every bracket and spacer is in the plate order"
     ],
     "screws": [
      50,
@@ -157,12 +157,6 @@
      440,
      "L $248.58 with motor"
     ],
-    "fast": [
-     59,
-     98,
-     179,
-     "L $89 to $111 kits with clamp and speed control"
-    ],
     "board": [
      58,
      65,
@@ -170,16 +164,16 @@
      "L $27.99 plus $31.50"
     ],
     "panel": [
-     120,
-     167,
-     250,
-     "L box $31 to $73, contactor $24 to $52, stop button $13 to $38, E fuses, cords, terminals"
+     190,
+     270,
+     400,
+     "L 24 x 20 x 8 in steel cabinet $76.55 to $188, fan and filter $31 to $81, contactor $24 to $52, stop button $13 to $38, E door switch, fuses, cords, terminals"
     ]
    },
    "tools": [
-    110,
-    170,
-    260
+    140,
+    215,
+    330
    ]
   },
   "perf": {

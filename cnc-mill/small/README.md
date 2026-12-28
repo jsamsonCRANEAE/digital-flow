@@ -11,14 +11,15 @@ Can a mill we build ourselves be better and cheaper than a Taig 5023CNC at $3,29
 | 3 | 8,064 | Aluminium price corrected upward, small 12,000 rpm spindle, 4 in column | Likely $2,902, 63% |
 | 4 | 1,728 | The mill as first drawn in 3D, guesses replaced by listings, a bought slotted table | Passed every rule, likely $2,740, 82% |
 | 5 | 576 | The finished design: thicker head support, real sizes and piece counts | Slipped back. The bearing bore missed its 90% rule, or the price odds missed 80% |
-| 6 | 864 | A 3/8 in cutter in place of 8 mm, which bends less | **Passes every rule.** Likely $2,680, 86% |
+| 6 | 864 | A 3/8 in cutter in place of 8 mm, which bends less | Passed every rule. Likely $2,680, 86% |
+| 7 | 288 | Costs from the safety review: vented steel cabinet with fan, guard door switch, hoist rental | Beats every capability, likely $2,795, but only about 75% sure of being cheaper |
 
-Round 6 scores the finished 3D design (version 1798436330-beb0). `node cnc-mill/small/stress.mjs` tries to break it:
-the 86% holds across random draws, drops to 73% if every price is 5% higher and to 57% if every price is 10% higher.
+Round 7 is where it stands. It beats the Taig on every capability and at the likely price, but misses the rule that we be 80% sure of being cheaper.
+Without the small second spindle it is about 86% sure at a likely $2,687, but then its top speed is 6,500 rpm against the Taig's 10,000.
 About 80% of the parts cost rests on at least one listing. Quotes for the laser-cut steel would settle most of the rest.
 `bore.mjs` shows what decides the bearing bore. `floor.mjs` shows how low the price could go.
 
-Run round 6 with `node cnc-mill/small/tryall.mjs frame=drawn alu=slot`. Earlier rounds used the price estimates of the time, so rerunning them now gives other figures.
+Run round 7 with `node cnc-mill/small/tryall.mjs frame=drawn alu=slot extras=big`. Earlier rounds used the price estimates of the time, so rerunning them now gives other figures.
 
 What the comparison leaves out: the Taig arrives assembled and tested, with support. Ours has to be built and aligned by hand.
 Taig publishes no stiffness figure. The one used here, about 5 N/um (4 to 6), is an estimate from photos and listed sizes.
