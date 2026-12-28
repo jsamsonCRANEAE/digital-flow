@@ -237,6 +237,22 @@ This was the biggest musical gap: each built-in sound had one loop for the whole
 
 Checked on 14 random songs with up to six loops in every band: all 25,956 notes agree between what is heard, what is drawn and what the MIDI file holds, and 105 moves, copies and deletions keep every bar's loop.
 
+## A wrong note is not a lost take
+
+A performance used to become a recording at once, so one wrong note meant playing it all again. Now it stays notes, and its sound is made from them. That only works if making it again gives the same sound.
+
+| Measured | Result |
+|---|---|
+| An untouched take made again from its notes | Off by 0.0000001 of a full 1 |
+| One note changed, against making the whole take new | The same |
+| Sound of one changed note there after | 0.5 to 1.4 seconds |
+| Stopping to hearing a take: 1, 8 and 60 notes | 1.0, 1.2 and 3.1 seconds. It was 1.8, 2.0 and 8.0 |
+| How far the song falls behind when a note is changed while it plays | 0 ms, at any tempo |
+
+It works because everything between a note and the take only adds up. So the old note can be subtracted and the new one added.
+
+A reviewer found thirteen faults, most of them where this meets the rest: an export could leave the take out, a take on an instrument you had removed could fall silent for good, making one note strong made all the others quieter, and an old take could be replaced by a poorer copy. All are fixed.
+
 ## A mix without faders
 
 Every studio program mixes with a row of faders and a row of knobs above it. Here it is one picture: a room, seen from where you listen, with every sound on a string of its own. Left and right is where it is heard. Near is loud and dry, far is quiet with more room. That is how distance works outside, so there is nothing to learn.

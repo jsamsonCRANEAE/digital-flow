@@ -21,6 +21,7 @@ Melody sits above a horizon and rhythm below it. Time runs along the horizon.
 - **Controller**: pair an Xbox, PlayStation or similar game controller over Bluetooth and press a button on it
 - **Instruments**: play seven instruments made from recordings of real things, change what they do, and record what you play into a section
 - **Record**: play into a chosen section, through an effect, or drop in audio files
+- **Change a note after you played it**: open an instrument's take and its notes are on strings. Drag one to move it, the dot at its end for its length, tap an empty spot to add one. Half steps, strength and **Remove note** are underneath. **As played** to **On the grid** tightens the timing at any moment, and back. The new sound comes in by itself, also while the song plays
 - **Mix**: one room, seen from where you listen. Drag a name sideways to place that sound left or right, down to bring it nearer (louder), up to send it further away (quieter, with more room). Double tap puts it back. Its string swings as wide as it is loud. Choose an effect for it beside the room
 - **Export**: a zip with a 24-bit WAV mix at the loudness you choose (as it is, -14 LUFS for streaming, or -9 LUFS), a MIDI file, your own loops and recordings without effects, and, if you ask for it, every band as its own file. **Check how loud it is** measures the song without saving it. While either works, the other button stops it
 - Keys: Space plays, A to ; and Q to P play the instrument while its panel is open, R records into the section you are in once an input is connected, Ctrl or Cmd+Z undoes, Esc closes; with the shape focused, arrows move by bar and nudge the upper edge (Shift for the lower edge). Ctrl or Cmd with the wheel zooms
@@ -111,6 +112,15 @@ Browsers do not use ASIO drivers, so monitor through the interface's direct moni
 
 The open song is in `localStorage` (`swell.v1`), where older versions of the page find it. All songs and their versions are in the IndexedDB database `swell.songs`, recordings in `swell`. A browser can still clear all of it, for example when site data is deleted, so save a song you care about to a file.
 
+## The notes of a take
+
+- A take on an instrument keeps every note with how hard it was struck, its bends and pressure, and where the dials stood. When one changes, only that note is made again: the old one is taken off the sound and the new one put on.
+- Put a note back where it was and you have the take you played, not a copy of it.
+- When the song changes key, takes go along the way the loops do. One with more than a quarter of its notes outside the key stays, and Swell says so.
+- A take recorded before notes were kept stays as you played it when the key changes. If you change one of its notes, its sound is made again from its notes alone, without its bends. Its first sound is kept, and comes back when the notes do.
+- Two instruments played in the same bars are both kept, each on its own track.
+- By keyboard, with the notes focused: left and right choose a note, up and down change its pitch, with Shift by half steps. Shift with left and right moves it in time, Ctrl with left and right changes its length. Enter adds a note, Delete removes it.
+
 ## How the mix is made
 
 - Loudness in a band's editor and its distance in the room are the same number. Below 120 Hz everything stays in the middle, wherever a band is placed.
@@ -127,7 +137,7 @@ The open song is in `localStorage` (`swell.v1`), where older versions of the pag
 
     node test/record.test.js 96000           # also 44100, playing, timing and section; Linux with PulseAudio
 
-Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops strum strings font takes arrange punch real without again touch play perform after mine safe own mix`. `safe` covers saving, songs, versions and song files, `own` the loops of a section and how hard a note is, `mix` the room, loudness and the band files. The eight before them cover the instruments: tuning, a browser that can't make them, a second visit, how they answer the hand, playing, recording a performance, keeping one afterwards, and instruments of your own.
+Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops strum strings font takes arrange punch real without again touch play perform after mine safe own mix fix edges`. `safe` covers saving, songs, versions and song files, `own` the loops of a section and how hard a note is, `mix` the room, loudness and the band files, `fix` and `edges` the notes of a take. The eight before them cover the instruments: tuning, a browser that can't make them, a second visit, how they answer the hand, playing, recording a performance, keeping one afterwards, and instruments of your own.
 
 `record.test.js` checks every sample of a take for breaks. `STRINGS=1` in front of it draws with the software renderer, the heaviest case.
 
