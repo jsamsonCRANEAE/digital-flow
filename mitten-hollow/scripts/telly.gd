@@ -74,7 +74,7 @@ func page() -> void:
 func search() -> void: _word = ""; _search()
 func _go(what: String) -> void:
 	if what.strip_edges() == "": return
-	var l: Array = G.cfg.tv_asked; l.erase(what); l.push_front(what); G.cfg.tv_asked = l.slice(0, 4); G.main.save_cfg(); var kids := tube.url.contains("youtubekids"); tube.go(("https://www.youtubekids.com/search?q=" if kids else "https://www.youtube.com/results?search_query=") + what.uri_encode()); G.main.resume()
+	var l: Array = G.cfg.tv_asked; l.erase(what); l.push_front(what); G.cfg.tv_asked = l.slice(0, 4); G.main.save_cfg(); var kids := (tube.url if tube.url != "" else tube._want).contains("youtubekids"); tube.go(("https://www.youtubekids.com/search?q=" if kids else "https://www.youtube.com/results?search_query=") + what.uri_encode()); G.main.resume()
 func _search(at := "a") -> void:
 	var ui := G.ui; var who := G.player; var v := ui._open("tvsearch", Control.PRESET_CENTER, Vector2.ZERO, 640); v.add_theme_constant_override("separation", 8); v.add_child(ui.label("What shall we watch?", 28, UI.ROSE, 700)); ui._back = G.main.resume
 	var box := LineEdit.new(); box.text = _word; box.placeholder_text = "..."; box.max_length = 60; box.add_theme_font_size_override("font_size", 24); box.add_theme_color_override("font_color", UI.INK); box.custom_minimum_size.y = 44; box.text_submitted.connect(_go); box.text_changed.connect(func(s: String) -> void: _word = s); v.add_child(box); var stay: Control

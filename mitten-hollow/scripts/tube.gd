@@ -39,7 +39,7 @@ static func home() -> String: return ProjectSettings.globalize_path("user://tv")
 func go(to: String) -> bool:
 	_want = to; if state == ON: tell("Page.navigate", {"url": to}); return true
 	if state != OFF: return true
-	_up = 0.0; _since = 0.0; if _leaving > 0 and OS.is_process_running(_leaving): OS.kill(_leaving); OS.delay_msec(120)
+	url = ""; _up = 0.0; _since = 0.0; if _leaving > 0 and OS.is_process_running(_leaving): OS.kill(_leaving); OS.delay_msec(120)
 	_leaving = -1
 	var b := browser(); if b == "": return false
 	_where = home(); DirAccess.make_dir_recursive_absolute(_where); DirAccess.remove_absolute(_where.path_join("DevToolsActivePort"))
@@ -92,11 +92,18 @@ func _process(dt: float) -> void:
 func _listed(_r: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
 	if state != FINDING or code != 200: return
 	var l: Variant = JSON.parse_string(body.get_string_from_utf8()); if not l is Array: return
+	var best := {}; var host := _want.get_slice("://", 1).get_slice("/", 0) # the first time, some browsers open a page of welcome as well: the right one is the one we asked for
 	for q: Variant in l:
 		if not (q is Dictionary and q.get("type", "") == "page" and str(q.get("webSocketDebuggerUrl", "")).begins_with("ws://127.0.0.1:%d/" % _port)): continue
-		_ws = WebSocketPeer.new(); _ws.inbound_buffer_size = 1 << 23; _ws.max_queued_packets = 256; _ws.handshake_headers = ["Origin: http://127.0.0.1"]; if _ws.connect_to_url(q.webSocketDebuggerUrl) == OK: state = JOINING; return
+		var fits := host != "" and str(q.get("url", "")).contains(host); if best.is_empty() or fits: best = q; _right = fits or host == ""
+		if fits: break
+	if best.is_empty() or not _right and host != "" and _up < 6.0: return      # it may still come
+	url = str(best.get("url", "")) if _right else _want
+	_ws = WebSocketPeer.new(); _ws.inbound_buffer_size = 1 << 23; _ws.max_queued_packets = 256; _ws.handshake_headers = ["Origin: http://127.0.0.1"]; if _ws.connect_to_url(best.webSocketDebuggerUrl) == OK: state = JOINING
+var _right := true
 func _hello() -> void:
-	state = ON; tell("Browser.getWindowForTarget"); _win = _id; tell("Page.addScriptToEvaluateOnNewDocument", {"source": WATCH}); tell("Runtime.evaluate", {"expression": WATCH}); tell("Page.enable"); tell("Emulation.setDeviceMetricsOverride", {"width": SIZE.x, "height": SIZE.y, "deviceScaleFactor": 1, "mobile": false}); tell("Page.startScreencast", {"format": "jpeg", "quality": 70, "maxWidth": SIZE.x, "maxHeight": SIZE.y, "everyNthFrame": 1})
+	state = ON; if not _right: tell("Page.navigate", {"url": _want})
+	tell("Browser.getWindowForTarget"); _win = _id; tell("Page.addScriptToEvaluateOnNewDocument", {"source": WATCH}); tell("Runtime.evaluate", {"expression": WATCH}); tell("Page.enable"); tell("Emulation.setDeviceMetricsOverride", {"width": SIZE.x, "height": SIZE.y, "deviceScaleFactor": 1, "mobile": false}); tell("Page.startScreencast", {"format": "jpeg", "quality": 70, "maxWidth": SIZE.x, "maxHeight": SIZE.y, "everyNthFrame": 1})
 func _hear(b: PackedByteArray) -> void:
 	var s := b.get_string_from_utf8(); if s.begins_with("{\"method\":\"Page.screencastFrame\""): # not through the reader for everything: one picture is a long line
 		var i := s.find("\"data\":\"") + 8; var j := s.find("\"", i); var k := s.rfind("\"sessionId\":"); tell("Page.screencastFrameAck", {"sessionId": s.substr(k + 12, 12).to_int()})

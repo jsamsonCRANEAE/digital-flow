@@ -87,7 +87,7 @@ func t_home_ghost() -> void: # off and on again at once; a browser left over fro
 		var e := Time.get_ticks_msec() + 20000
 		while x.frames < 3 and Time.get_ticks_msec() < e: await T.get_tree().create_timer(0.1, true, false, true).timeout
 		return x.frames >= 3
-	T.ok(x.go(url) and x.opening(), "it opens"); T.ok(await up.call(), "there is a picture"); var a: int = x._pid; x.stop(); x.go(url); T.ok(await up.call() and x._pid != a and not OS.is_process_running(a), "off, and on again at once"); var b: int = x._pid; var door := Tube.home().path_join("DevToolsActivePort"); T.ok(FileAccess.file_exists(door), "the door is written down")
+	T.ok(x.go(url) and x.opening(), "it opens"); T.ok(await up.call(), "there is a picture"); await real.call(0.5); T.ok(x._right and x.url.contains(url.get_file()), "of the page we asked for (%s)" % x.url); var a: int = x._pid; x.stop(); x.go(url); T.ok(await up.call() and x._pid != a and not OS.is_process_running(a), "off, and on again at once"); var b: int = x._pid; var door := Tube.home().path_join("DevToolsActivePort"); T.ok(FileAccess.file_exists(door), "the door is written down")
 	x._ws = null; x._pid = -1; x.state = Tube.OFF; x._tidy(); await real.call(4.0); T.ok(not OS.is_process_running(b), "one that was left over is switched off at the next start"); T.ok(not FileAccess.file_exists(door), "and its note is gone"); x.go(url); await up.call(); var c: int = x._pid; x.stop(true); T.ok(not OS.is_process_running(c), "and nothing stays behind when the game goes"); await end()
 
 func s_home_living() -> void: day(0.19); into(Vector3(0.0, 0, 3.6), 0.3); await T.sim(0.6); look(Vector3(5.6, 3.1, 3.6), Vector3(-1.5, 0.9, -1.6)); await T.frames(8)
