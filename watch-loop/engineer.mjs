@@ -69,7 +69,7 @@ export const GOALS = [
   { k: 'pull',    name: 'Hardest pull on the coin cell', unit: 'mA', max: 15, why: 'A cold or old cell sags under more' },
   { k: 'wait',    name: 'Longest wait for a part', unit: 'weeks', max: 4, why: 'Your first own board should not wait on one chip' },
 ];
-export const FW = { flash: 23.4, ram: 15.7 };                        // KB, from the real build: make fw
+export const FW = { flash: 24.2, ram: 15.7 };                        // KB, from the real build: make fw
 const tri = (i, u) => { const w = i.hi - i.lo, c = (i.mid - i.lo) / w; return u < c ? i.lo + Math.sqrt(u * w * (i.mid - i.lo)) : i.hi - Math.sqrt((1 - u) * w * (i.hi - i.mid)); };
 const T3 = ([lo, mid, hi], u) => hi > lo ? tri({ lo, mid, hi }, u) : lo;
 export function draws(s, wearer) {                                    // redraws a day, from years of simulated wear
