@@ -24,10 +24,10 @@ export function simulate(runs = 20000, seed = 5) {
 // what the watch must do, how we will know, and what we know today. now: sim = shown in simulation, sum = calculated, open = not tested in any form
 export const NEEDS = [
   ['Right time whenever you look', 'Zero wrong minutes in 30 days of wear', 'sim', 'No stale time in 1.4 million simulated looks'],
-  ['Battery lasts 24 months on average', 'Charge used over 30 days of wear, on a meter', 'sum', '31 months predicted, 20 to 44 likely'],
+  ['Battery lasts 24 months on average', 'Charge used over 30 days of wear, on a meter', 'sum', '$MONTHS'],
   ['Display lasts its rated 5 years', 'Redraw count read off the watch', 'sim', '244 to 406 redraws a day against 547 allowed'],
   ['Alarms ring on time and are felt', 'Every alarm in 30 days, one week of waking by it', 'sim', 'Timing tested through clock changes, cold, snooze and a flat cell. The feel is not'],
-  ['iPhone and Android set it, nothing to install', 'Six real phones, 50 tries each', 'sim', '1,200 of 1,200 reads across six pretend phones'],
+  ['iPhone and Android set it, nothing to install', 'Six real phones, 50 tries each', 'sim', '$LIGHT'],
   ['Keeps time within 10 seconds a month', 'Compare with your phone after 30 days', 'sim', 'Learns its own crystal error, to under 3 seconds a month'],
   ['Knob works through solid steel and glass', 'Turn, press, then hold a phone magnet near', 'sum', 'About 4 millitesla at the sensor, 80 times the Earth\u2019s field'],
   ['Stays dry', 'A night under water, then 3 bar in the tester', 'open', 'The seal has 1 mm of flat steel beside each screw, on paper'],

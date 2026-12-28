@@ -10,9 +10,9 @@ export const IN = {
   full:    { lo: 9.6, mid: 15,   hi: 57,   tag: 'S', name: 'Energy per full redraw, mJ', src: 'same three sources; drawn together with the quick one' },
   usable:  { lo: 434, mid: 465,  hi: 496,  tag: 'S', name: 'Usable cell capacity, mAh', src: '70 to 80% of a 620 mAh CR2450, from pulse tests' },
   leak:    { lo: 1,   mid: 3,    hi: 6,    tag: 'A', name: 'Leakage of a 100 uF capacitor left on, uA' },
-  refill:  { lo: 0.4, mid: 0.8,  hi: 1.5,  tag: 'A', name: 'Refilling that capacitor each redraw, uA' },
+  refill:  { lo: 0.8, mid: 1.5,  hi: 2.3,  tag: 'S', name: 'Refilling that capacitor each redraw, uA', src: 'calculated from 200 uF on the drawing' },
   motion:  { lo: 2.4, mid: 3.1,  hi: 4,    tag: 'S', name: 'Motion sensor, watching for a wrist lift, uA', src: 'BMA400' },
-  awake:   { lo: 0.3, mid: 0.5,  hi: 1.0,  tag: 'A', name: 'Chip awake, averaged over the day, uA' },
+  awake:   { lo: 0.3, mid: 0.45, hi: 0.9,  tag: 'M', name: 'Chip awake, averaged over the day, uA', src: 'our emulator: 85 uC a lift' },
   other:   { lo: 0.8, mid: 1.1,  hi: 2.0,  tag: 'A', name: 'Self-discharge, switches, pull-ups, uA' },
   fcc:     { lo: 1000, mid: 1800, hi: 3000, tag: 'S', name: 'Emissions test, no radio, $', src: 'vendor guides, not quotes' },
   fccMod:  { lo: 2000, mid: 3500, hi: 10000, tag: 'S', name: 'Lab, ready-approved Bluetooth module, $', src: 'vendor guides, not quotes' },
@@ -69,7 +69,7 @@ export const GOALS = [
   { k: 'pull',    name: 'Hardest pull on the coin cell', unit: 'mA', max: 15, why: 'A cold or old cell sags under more' },
   { k: 'wait',    name: 'Longest wait for a part', unit: 'weeks', max: 4, why: 'Your first own board should not wait on one chip' },
 ];
-export const FW = { flash: 20, ram: 13.5 };                          // KB. Replaced by the measured build, see build.mjs
+export const FW = { flash: 23.4, ram: 15.7 };                        // KB, from the real build: make fw
 const tri = (i, u) => { const w = i.hi - i.lo, c = (i.mid - i.lo) / w; return u < c ? i.lo + Math.sqrt(u * w * (i.mid - i.lo)) : i.hi - Math.sqrt((1 - u) * w * (i.hi - i.mid)); };
 const T3 = ([lo, mid, hi], u) => hi > lo ? tri({ lo, mid, hi }, u) : lo;
 export function draws(s, wearer) {                                    // redraws a day, from years of simulated wear
@@ -77,7 +77,7 @@ export function draws(s, wearer) {                                    // redraws
 }
 export function power(s, v, wearer = 'typical') {
   const c = CHIP[s.chip], d = draws(s, wearer), avg = mj => mj / 1000 / 3 / 86400 * 1e6;
-  const lines = { 'Drawing the display': avg(d.quick * v.quick + d.full * v.full), 'Display supply': s.supply === 'on' ? v.leak + 1 : v.refill, 'Motion sensor': v.motion * 17 / 24 + .8 * 7 / 24, 'Chip asleep': c.ua, 'Chip awake': v.awake, 'Alarm motor': BUZZ[s.buzz].ma * 1000 * 18 / 86400, 'Knob sensor': s.knob === 'always' ? 2.4 : .23, 'Phone link': v.link, 'Cell and switches': v.other };
+  const lines = { 'Drawing the display': avg(d.quick * v.quick + d.full * v.full), 'Display supply': s.supply === 'on' ? v.leak + 1 : v.refill, 'Motion sensor': v.motion * 17 / 24 + .8 * 7 / 24, 'Chip asleep': c.ua, 'Chip awake': v.awake, 'Alarm motor': BUZZ[s.buzz].ma * 1000 * 18 / 86400, 'Knob sensor': s.knob === 'always' ? 9 : 1, 'Phone link': v.link, 'Cell and switches': v.other };
   const ua = Object.values(lines).reduce((a, b) => a + b, 0); return { ua, lines, months: v.usable * 1000 / ua / 24 / 30.4 };
 }
 export function score(s, { runs = 3000, wearer = 'typical', seed = 11 } = {}) {

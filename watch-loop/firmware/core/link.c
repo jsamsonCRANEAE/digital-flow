@@ -10,7 +10,7 @@ static void ack(uint8_t type, bool ok) { send(ok ? MSG_ACK : MSG_ERR, &type, 1);
 static bool clean(char *to, const uint8_t *p, size_t n, size_t max) { if (n > max) return false; for (size_t i = 0; i < n; i++) to[i] = p[i] >= 32 && p[i] < 127 ? (char)p[i] : ' '; to[n] = 0; return true; }
 
 static bool set_time(uint32_t t) {
-  uint32_t now = hal_now(), last = app.set.last_sync; if (t < 820454400u || t > 3155760000u) return false;                    // 2026 to 2099
+  uint32_t now = hal_now(), last = app.set.last_sync; if (t < 820454400u || t >= 3155760000u) return false;                    // 2026 to 2099
   if (last && now > last + 7 * 86400u && now < last + 85 * 86400u) {                                             // long enough to learn how fast the crystal runs, short enough that the error is under half a quarter hour
     int64_t err = (int64_t)now - t; err = ((err % 900) + 900 + 450) % 900 - 450;    // whole quarter hours are time zones, not drift
     if (err > 1 || err < -1) { int32_t p = app.set.trim - (int32_t)(err * 10000000 / (int64_t)(now - last)); app.set.trim = (int16_t)(p > 1500 ? 1500 : p < -1500 ? -1500 : p); hal_trim(app.set.trim); }

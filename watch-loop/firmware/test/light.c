@@ -9,7 +9,7 @@ static double gauss(void) { return sqrt(-2 * log(u() + 1e-12)) * cos(6.2831853 *
 typedef struct { const char *name; double fps, late, rise_ms, pwm_hz, duty, leak, wobble, bright; } phone_t;
 static const phone_t PH[] = {
   {"LCD, bright", 60, .01, 9, 0, 1, .05, 0, 1}, {"LCD, slow and dim", 60, .03, 18, 0, 1, .12, .1, .15}, {"OLED, 240 Hz dimming", 60, .02, 1, 240, .25, .02, 0, .3},
-  {"OLED 120 Hz, very dim", 120, .02, 1, 480, .1, .1, .1, .06}, {"busy phone, drops frames", 60, .15, 9, 0, 1, .05, 0, .6}, {"room light leaking in", 60, .02, 6, 0, 1, .6, .3, .4}};
+  {"OLED 120 Hz, very dim", 120, .02, 1, 480, .1, .1, .1, .06}, {"busy phone, drops frames", 60, .15, 9, 0, 1, .05, 0, .6}, {"room light leaking in", 60, .02, 6, 0, 1, .6, .3, .4}, {"90 Hz screen", 90, .02, 5, 0, 1, .05, 0, .8}, {"so bright it clips", 60, .02, 6, 0, 1, .1, 0, 4}};
 // one attempt: send 'n' bytes of messages, return whether the watch now holds the right time and alarm
 static bool attempt(const phone_t *p, double half, int tries) {
   uint32_t t0 = cal_to(2027, 1, 4, 6, 0, 0), want = cal_to(2027, 5, 6, 7, 8, 9); fake_reset(t0); ev(EV_TURN, 1); ev(EV_TURN, 2); ev(EV_PRESS, 0);
@@ -19,7 +19,7 @@ static bool attempt(const phone_t *p, double half, int tries) {
   for (double t = 0, s = 0; t < total; t += .25) {
     if (t >= next) { next += frame * (u() < p->late ? 2 : 1); shown = lev[(int)((t + phase) / half) % m]; }                                     // the page picks the level by the clock, but only a new frame can show it
     x += (shown - x) * (1 - exp(-.25 / (p->rise_ms / 2.2))); ph += p->pwm_hz * .00025; ph -= floor(ph); double lum = (p->pwm_hz && ph > p->duty ? 0 : x / p->duty) * p->bright;
-    double light = lum + amb * (1 + p->wobble * sin(t / 1000 * 2 * 3.14159 * .7) + .1 * sin(t / 1000 * 2 * 3.14159 * 120)); y += (light - y) * (1 - exp(-.25 / 4.7));  // 4.7 ms filter on the board: 47 k and 100 nF
+    double light = lum + amb * (1 + p->wobble * sin(t / 1000 * 2 * 3.14159 * .7) + .1 * sin(t / 1000 * 2 * 3.14159 * 120)); y += (light - y) * (1 - exp(-.25 / 4.7));  // 4.7 ms filter on the board: 10 k and 470 nF
     if (t >= s) { s += dt; double c = y * 1500 + gauss() * 3; light_sample((uint16_t)(c < 0 ? 0 : c > 4095 ? 4095 : c), 2); if ((app.got & 0x82) == 0x82) break; }
   }
   uint32_t now = hal_now(); return (app.got & 0x82) == 0x82 && now >= want && now < want + 60 && app.set.alarm[1].h == 6 && app.set.alarm[1].mi == 15 && !strcmp(app.set.alarm[1].label, "GYM");

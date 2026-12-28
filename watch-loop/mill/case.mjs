@@ -6,7 +6,7 @@ import { params as P, physics as X } from './physics.mjs';
 // The laser-cut version is the same shape in five plates and a seal: 1.52 front, 1.52 window frame, 3.18 + 4.75 body, 0.5 seal, 1.52 back = 13 thick.
 // Sizes follow cad/watch.py, which checks that everything fits.
 export const PANEL = { w: 31.8, l: 37.32, t: 1.0 };
-export const CASE = { w: 42, l: 48, lugs: 60, lugW: 5.6, h: 13, winW: 35.4, winL: 39.4, winD: 1.6, view: 28.5, lip: 1.5, inW: 33, inL: 38.5 };
+export const CASE = { w: 42, l: 48, lugs: 60, lugW: 5.6, h: 13.5, winW: 35.4, winL: 39.4, winD: 1.6, view: 28.5, lip: 1.5, inW: 33, inL: 38.5 };
 export const STACK = { plates: [1.52, 1.52, 3.18, 4.75, 1.52], seal: 0.5, window: 1.5, inside: { display: 1.0, cushion: 0.5, board: 0.8, cell: 5.0 } };
 export const BAR = { L: 64, W: 46, H: 14 };
 export const SEAT_TOL = 0.05;                                   // A: half-width allowed on the window recess, set by the glue line

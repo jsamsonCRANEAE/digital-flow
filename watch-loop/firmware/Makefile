@@ -20,3 +20,24 @@ web: $(CORE) web/port.c
 light: $(CORE) test/fake.c test/light.c
 	@mkdir -p $(OUT) && (for h in 20 25 34 40 50 67; do (gcc $(CF) -O2 -DLIGHT_HALF=$$h $^ -lm -o $(OUT)/light$$h && $(OUT)/light$$h 200 > $(OUT)/light$$h.json) & done; wait) && cat $(OUT)/light??.json
 .PHONY: light
+
+# ---- the real chip (port/README.md). Clone ST's and Arm's headers beside this repository, or say where they are ----
+ST ?= /home/user/stmicroelectronics/cmsis-device-u0
+CMSIS ?= /home/user/ARM-software/CMSIS_6/CMSIS/Core/Include
+PORT = $(wildcard port/*.c)
+M0 = -mcpu=cortex-m0plus -mthumb
+FWF = -std=gnu11 -Os -g $(M0) -DSTM32U073xx -ffunction-sections -fdata-sections -fno-common -fstack-usage -fcallgraph-info=su -Wall -Wextra -Wshadow -Wno-misleading-indentation -Icore -Iport -isystem $(CMSIS) -isystem $(ST)/Include $(if $(DEBUG),-DDEBUG)
+fw: $(CORE) $(PORT)
+	@test -f $(ST)/Include/stm32u073xx.h -a -f $(CMSIS)/core_cm0plus.h || { echo "set ST= and CMSIS=, see port/README.md"; exit 1; }
+	@rm -rf $(OUT)/fw && mkdir -p $(OUT)/fw && for f in $^ $(ST)/Source/Templates/system_stm32u0xx.c $(ST)/Source/Templates/gcc/startup_stm32u073xx.s; do arm-none-eabi-gcc $(FWF) -c $$f -o $(OUT)/fw/$$(basename $$f).o & p="$$p $$!"; done; for i in $$p; do wait $$i || exit 1; done
+	@arm-none-eabi-gcc $(M0) --specs=nano.specs -nostartfiles -Wl,--gc-sections -Wl,-Map=$(OUT)/fw/watch.map -T port/flash.ld $(OUT)/fw/*.o -o $(OUT)/fw/watch.elf && arm-none-eabi-objcopy -O binary $(OUT)/fw/watch.elf $(OUT)/fw/watch.bin
+	@python3 port/size.py $(OUT)/fw
+.PHONY: fw
+# the drivers and the loop on a PC, with pretend parts
+port-test: $(CORE) $(filter-out port/chip.c,$(PORT)) test/port_sim.c test/port_test.c
+	@mkdir -p $(OUT) && gcc $(CF) -Iport -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined -Wl,--wrap=app_event,--wrap=hal_wake_at $^ -lm -o $(OUT)/port-test && $(OUT)/port-test $(ONLY)
+.PHONY: port-test
+# the image itself, on a pretend STM32U073 that counts cycles
+fw-test: fw
+	@arm-none-eabi-nm $(OUT)/fw/watch.elf > $(OUT)/fw/watch.sym && gcc $(CF) -O2 -fsanitize=undefined -fshort-enums $(CORE) test/port_sim.c test/port_emu.c -lm -o $(OUT)/port-emu && $(OUT)/port-emu
+.PHONY: fw-test

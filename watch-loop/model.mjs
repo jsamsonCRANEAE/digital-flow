@@ -36,7 +36,7 @@ export const INPUTS = {
   dBoard:    { lo: 90,  mid: 150, hi: 240, tag: 'A', name: 'Days: design, make and debug your board' },
   dMill:     { lo: 90,  mid: 180, hi: 365, tag: 'A', name: 'Days: finish and prove the mill' },
   jPart:     { lo: 3.1, mid: 5,   hi: 18,  tag: 'S', name: 'Energy per quick redraw, mJ. A full one takes about 3.1 times as much', src: 'three published figures, about sixfold apart' },
-  sleep:     { lo: 5.5, mid: 7.3, hi: 10,  tag: 'S', name: 'Everything except the display, microamps', src: 'part by part in engineer.mjs' },
+  sleep:     { lo: 6.7, mid: 8.5, hi: 11.3, tag: 'S', name: 'Everything except the display, microamps', src: 'part by part in engineer.mjs' },
   radioUa:   { lo: 5.3, mid: 7.7, hi: 15.4,tag: 'S', name: 'Bluetooth, always connected, microamps', src: 'ST and Nordic measurements' },
   glances:   { lo: 80,  mid: 160, hi: 350, tag: 'A', name: 'Times a day you look at it' },
 };
