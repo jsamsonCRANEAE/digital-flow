@@ -55,12 +55,14 @@ def shape(j, blob, mesh):
     return [round(float(x), 5) for x in (*v.min(0), *v.max(0))], int(len(f)), int((m % 2).sum()), round(float(vol), 4)
 
 
-def package(path, name, rename=None):
-    """Copy a GLB: one node per mesh, both named after the part, no transforms (twin.json places the parts), so it cannot matter whether an importer bakes them in."""
+def package(path, name, rename=None, drop=()):
+    """Copy a GLB: one node per mesh, both named after the part, no transforms (twin.json places the parts), so it cannot matter whether an importer bakes them in.
+    drop: (part, material) to leave out"""
     j, blob = read(path)
     out = {}
     for nd in j['nodes']:
         m = j['meshes'][nd['mesh']]
+        m['primitives'] = [p for p in m['primitives'] if (nd['name'], j['materials'][p['material']]['name']) not in drop]
         m['name'] = nd['name']
         for k in ('translation', 'rotation', 'scale', 'matrix'):
             nd.pop(k, None)
@@ -93,7 +95,7 @@ def join(a, b):
 
 def van():
     d, specs, serv, num = (json.loads((WEB / f).read_text()) for f in ('parts.json', 'specs.json', 'service.json', 'numbers.json'))
-    geo, rows = package(CACHE / 'van.raw.glb', 'van.glb'), {}
+    geo, rows = package(CACHE / 'van.raw.glb', 'van.glb', drop=[HOSE]), {}
     for r in specs['rows']:
         for i in r['ids']:
             rows.setdefault(i, []).append(dict(what=r['what'], book=r['want'], model=r['got'], unit=r.get('unit', ''), ok=r.get('ok'), source=' '.join(specs['sources'][r['src']]) if r.get('src') in specs['sources'] else ''))
@@ -351,7 +353,81 @@ def shop(V, parts, rows, M):
     used = {m for g in geo.values() for m in g['mats']}
     return dict(files={'tools.glb': len(geo)}, materials={k: v for k, v in M.items() if k in used}, shapes=[dict(id=k, **g) for k, g in geo.items()], tools={k: dict(name=v['name'], use=v['use'], kind=v['kind'], mesh='tool_' + k, home=rest(v)) for k, v in s['tools'].items()},
                 jobs=s['jobs'], engine=dict(needs=e['needs'], free=e['free'], parts=e['parts'], first=u(e['first']), down=e['down'] * 100), fluids=fluids(), zones=zones, real=real, sounds=sounds.write(OUT / 'Sounds'), parts=P,
-                walk=walk(), feel=FEEL)
+                walk=walk(), feel=FEEL, codes=codes())
+
+
+def codes():
+    """What a fault code means, what to look at, and the way of its wire, thinned to what a line on the screen needs"""
+    c = json.loads((WEB / 'codes.json').read_text())
+
+    def thin(L, tol=.004):
+        a, b = np.array(L[0]), np.array(L[-1])
+        d = b - a
+        far = [np.linalg.norm(p - a - d * np.clip((p - a) @ d / max(d @ d, 1e-12), 0, 1)) for p in np.array(L)]
+        i = int(np.argmax(far))
+        return [L[0], L[-1]] if far[i] < tol else thin(L[:i + 1]) [:-1] + thin(L[i:])
+    return dict(list=[{k: x[k] for k in ('code', 'title', 'says', 'check', 'wire', 'src')} for x in c['codes']], wires={k: [u(p) for p in thin(L)] for k, L in c['wires'].items()}, plugs=c['plugs'], guess=c['guess'],
+                sources={k: v['name'] for k, v in c['sources'].items()})
+
+
+HOSE, BENDS = ('brake_lines', 'rubber'), 20
+
+
+def hoses(twin):
+    """The two front brake hoses, bent in 20 steps: while a caliper goes to its wire, its hose goes with it. Unreal shows the step that fits. The caliper's way comes from the rules of the shop itself; the end at the
+    body stays, as on the page (van.js, hoses)."""
+    sys.path.insert(0, str(ROOT / 'unreal/SiennaTwin/Content/Python'))
+    import twin_shop as S
+    j, blob = read(CACHE / 'van.raw.glb')
+    nd = next(n for n in j['nodes'] if n['name'] == HOSE[0])
+    pr = next(p for p in j['meshes'][nd['mesh']]['primitives'] if j['materials'][p['material']]['name'] == HOSE[1])
+    org = np.array(nd['translation'])
+    v, n, f = arr(j, blob, pr['attributes']['POSITION']).astype(float) + org, arr(j, blob, pr['attributes']['NORMAL']).astype(float), arr(j, blob, pr['indices']).reshape(-1, 3).astype(int)
+    now = dict.fromkeys(('hood', 'hatch', 'doors', 'slides', 'lift', 'apart'), 0.)
+    new = {}
+    for side, s in (('r', -1), ('l', 1)):                                                          # glTF: up is Y, the passenger side looks to -Z
+        k, a, b = f'caliper_f{side}', np.array([.022, .535, .561 * s]), np.array([-.108, .392, .690 * s])           # from the bracket on the body to the caliper
+        shop = S.Shop(twin, now, dict(now), None)
+        shop.pull_out(k, quiet=True, **shop.wire(k))
+        rest = shop.org[k]
+        mine = f[(v[f][:, :, 2] * s > 0).all(1)]
+        ids, tri = np.unique(mine, return_inverse=True)
+        p, m, d = v[ids], n[ids], b - a
+        t = np.clip((p - a) @ d / (d @ d), 0, 1)
+        w, dw = t * t * (3 - 2 * t), (6 * t * (1 - t) / (d @ d))[:, None] * d
+        for i in range(BENDS + 1):
+            shop.off[k]['t'] = i / BENDS
+            D = np.array(S.sub(S.run(shop.motion(k), rest), rest))[[0, 2, 1]] / 100 if i else np.zeros(3)
+            q = m - dw * ((m @ D) / np.maximum(1 + dw @ D, .2))[:, None]
+            new[f'hose_{side}_{i}'] = p + w[:, None] * D - org, q / np.linalg.norm(q, axis=1)[:, None], tri.reshape(-1, 3)
+    return new
+
+
+def grow(name, new, material):
+    """More shapes for a GLB of the package"""
+    j, blob = read(OUT / name)
+    if material not in [m['name'] for m in j['materials']]:
+        j['materials'].append(dict(name=material))
+    mat, blob, out = [m['name'] for m in j['materials']].index(material), bytearray(blob), {}
+
+    def put(a, kind, target):
+        blob.extend(b'\0' * (-len(blob) % 4))
+        j['bufferViews'].append(dict(buffer=0, byteOffset=len(blob), byteLength=a.nbytes, target=target))
+        blob.extend(a.tobytes())
+        j['accessors'].append(dict(bufferView=len(j['bufferViews']) - 1, componentType=5126 if a.dtype == np.float32 else 5125, count=len(a) if a.ndim > 1 else a.size, type=kind, **(dict(min=a.min(0).tolist(), max=a.max(0).tolist()) if a.ndim > 1 else {})))
+        return len(j['accessors']) - 1
+    for k, (v, n, f) in new.items():
+        j['meshes'].append(dict(name=k, primitives=[dict(attributes=dict(POSITION=put(v.astype('f4'), 'VEC3', 34962), NORMAL=put(n.astype('f4'), 'VEC3', 34962)), indices=put(f.astype('u4').ravel(), 'SCALAR', 34963), material=mat)]))
+        j['nodes'].append(dict(name=k, mesh=len(j['meshes']) - 1))
+        j['scenes'][j.get('scene', 0)]['nodes'].append(len(j['nodes']) - 1)
+    blob.extend(b'\0' * (-len(blob) % 4))
+    j['buffers'][0]['byteLength'] = len(blob)
+    for k in new:
+        m = next(m for m in j['meshes'] if m['name'] == k)
+        box, tri, open_, vol = shape(j, bytes(blob), m)
+        out[k] = dict(file=name, mesh=k, box=box, tri=tri, open=open_, vol=vol, mats=[material])
+    write(OUT / name, j, bytes(blob))
+    return out
 
 
 def whole(V):
@@ -375,6 +451,11 @@ if __name__ == '__main__':
     levels = in_van(V, E)
     twin = dict(format=3, axes='Unreal: centimetres, X to the rear, Y to the driver side, Z up; zero at the middle of the front axle, on the floor', vehicle=dict(model='2003 Toyota Sienna, 3.0 V6 (1MZ-FE)', whole=whole(V), vin=None, odometer=None),
                 files={f: len(m) for f, m in files.items()}, hinges=H, materials={k: M[k] for k in sorted(used)}, levels=levels, garage=workshop(), shop=shop(V, V + E, levels['Van'], M), surface=dict(nodes=surface.nodes(), kinds=surface.kinds(), thin=surface.table('real.js', 'THIN'), room=ROOM), parts=V + E)
+    bent = grow('tools.glb', hoses(twin), HOSE[1])
+    s = twin['shop']
+    s['shapes'] += [dict(id=k, **g) for k, g in bent.items()]
+    s['files']['tools.glb'] += len(bent)
+    s['materials'][HOSE[1]], s['bends'] = M[HOSE[1]], BENDS
     (OUT / 'twin.json').write_text(json.dumps(twin, ensure_ascii=False, separators=(',', ':')).replace('{"id"', '\n{"id"').replace('{"part"', '\n{"part"'))
     for s, L in (('van', V), ('engine', E)):
         print(f"{s}: {len(L)} parts, {sum(len(p['at']) for p in L)} placed, {sum({p['file'] + p['mesh']: p['tri'] for p in L}.values()):,} triangles, {sum(p['open'] == 0 for p in L)} closed solids, inside out: {[p['id'] for p in L if p['vol'] <= 0][:8]}")

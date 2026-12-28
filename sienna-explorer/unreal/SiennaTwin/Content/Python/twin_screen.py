@@ -3,10 +3,11 @@ import math
 import sys
 import unreal
 
+WIRE = (1., .70, .06)
 INK, DIM, GOOD, STOP = (.90, .90, .88), (.46, .47, .47), (.36, .72, .42), (.95, .50, .12)
 BACK = (.008, .009, .010, .74)
 HELP = [('W A S D', 'walk, Shift faster, C crouch'), ('Left button', 'hold: undo and take off, or put back'), ('Right button', 'look closer'), ('E', 'open, close, pick up'), ('R / F', 'hoist up, down'), ('Wheel, Q', 'choose a tool, automatic'),
-        ('J / K', 'next, last job'), ('N', 'do the next step for me'), ('L', 'headlamp'), ('I', 'what is known about this part'), ('1 to 6', 'go to the engine bay, under the van ...'), ('H', 'hide this help'), ('Esc', 'stop')]
+        ('J / K', 'next, last job'), ('N', 'do the next step for me'), ('L', 'headlamp'), ('V', 'fault codes: meaning, parts, wire'), ('I', 'what is known about this part'), ('1 to 6', 'go to the engine bay, under the van ...'), ('H', 'hide this help'), ('Esc', 'stop')]
 
 
 def wrap(d, text, size, wide):
@@ -27,6 +28,42 @@ def panel(d, x, y, w, h, edge=None):
     d.rect((*BACK,), x, y, w, h)
     if edge:
         d.rect((*edge, .95), x, y, 3 * d.k, h)
+
+
+def fault(d, w, h, shop):
+    """The fault code on the screen: its wires drawn through the van, a number at each part to look at, and what it all means"""
+    k, c, all_ = d.k, shop.code, shop.codes
+    wires, parts = shop.signs()
+    for L in wires:
+        q = [d.at(p) for p in L]
+        for ink, thick in (((0, 0, 0, .55), 7), ((*WIRE, 1), 3.4)):
+            for a, b in zip(q, q[1:]):
+                if a and b:
+                    d.line(a[0], a[1], b[0], b[1], ink, thick * k)
+        for p in (q[0], q[-1]):
+            if p:
+                d.rect((0, 0, 0, .7), p[0] - 6 * k, p[1] - 6 * k, 12 * k, 12 * k)
+                d.rect((*WIRE, 1), p[0] - 4 * k, p[1] - 4 * k, 8 * k, 8 * k)
+    x0 = w - 500 * k
+    for at, n, name in parts:
+        p = d.at(at)
+        if p and 0 < p[0] < x0 - 60 * k and 40 * k < p[1] < h - 40 * k:
+            wide = d.wide(n, 18) + 14 * k
+            d.rect((*BACK[:3], .85), p[0] - wide / 2, p[1] - 13 * k, wide, 26 * k)
+            d.text(n, (*WIRE, 1), p[0] - wide / 2 + 7 * k, p[1] - 11 * k, 18)
+    guess = any(x in all_['guess'] for x in c['wire'])
+    ends = list(dict.fromkeys(all_['plugs'][x][1] for x in c['wire']))
+    rows = [(f"{c['code']}  {all_['list'].index(c) + 1} of {len(all_['list'])}", WIRE, 17), *((t, INK, 23) for t in wrap(d, c['title'], 23, 430 * k)), *((t, (.70, .70, .69), 17) for t in wrap(d, c['says'], 17, 430 * k)), ('', INK, 9), ('Look at this, easy things first:', INK, 18)]
+    rows += [(t, (.70, .70, .69), 17) for i, (what, part) in enumerate(c['check'], 1) for t in wrap(d, f'{i}  {what}', 17, 430 * k)]
+    if ends:
+        rows += [('', INK, 9), *((t, WIRE, 16) for t in wrap(d, f"Yellow: the wire from {' and '.join(ends) if len(ends) < 3 else 'each of them'} to the engine computer. {'Plug and way are estimates.' if guess else 'Its way is an estimate.'}", 16, 430 * k))]
+    rows += [('', INK, 9), *((t, DIM, 15) for t in wrap(d, f"From: {all_['sources'][c['src']]}. Check it in the van's own manual. Wheel: next code. V: close.", 15, 430 * k))]
+    panel(d, x0, 34 * k, 466 * k, sum(z * 1.38 for _, _, z in rows) * k + 24 * k, WIRE)
+    y = 44 * k
+    for t, ink, z in rows:
+        if t:
+            d.text(t, (*ink, 1), w - 482 * k, y, z)
+        y += z * 1.38 * k
 
 
 def draw(d, w, h, play):
@@ -94,7 +131,9 @@ def draw(d, w, h, play):
             d.text(b, (*DIM, 1), 165 * k, y, 16)
     else:
         d.text('H: help', (*DIM, 1), 34 * k, h - 62 * k, 16)
-    if play.show_card and play.card():
+    if shop.code:
+        fault(d, w, h, shop)
+    elif play.show_card and play.card():
         name, about = play.card()
         rows = wrap(d, about, 17, 430 * k)[:34]
         high = (34 + 23 * len(rows) + 34) * k

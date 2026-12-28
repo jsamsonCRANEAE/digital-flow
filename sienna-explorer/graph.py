@@ -80,7 +80,7 @@ step('engine bench', py('blender/lab/export.py'), ['blender/lab/*.py', 'data/eng
 step('pack bench', py('blender/pack.py', 'lab'), ['blender/cache/lab.raw.glb', 'blender/cache/lab_*.raw.glb'], ['web/assets/lab_*.json'], 'blender/pack.py', cores=2)
 
 IMPORT = 'unreal/SiennaTwin/Import'
-step('unreal', py('blender/export_unreal.py'), ['blender/cache/van.raw.glb', 'blender/cache/tools.raw.glb', 'blender/cache/lab_*.raw.glb', *(f'web/assets/{f}.json' for f in ('parts', 'specs', 'service', 'numbers', 'lab')), 'data/engine/*.json', *(f'web/js/{f}.js' for f in ('world', 'move', 'shop', 'detail'))],
+step('unreal', py('blender/export_unreal.py'), ['blender/cache/van.raw.glb', 'blender/cache/tools.raw.glb', 'blender/cache/lab_*.raw.glb', *(f'web/assets/{f}.json' for f in ('parts', 'specs', 'service', 'numbers', 'lab', 'codes')), 'unreal/SiennaTwin/Content/Python/twin_shop.py', 'data/engine/*.json', *(f'web/js/{f}.js' for f in ('world', 'move', 'shop', 'detail'))],
      [f'{IMPORT}/{f}' for f in ('twin.json', 'van.glb', 'garage.glb', 'tools.glb', 'engine_*.glb')], 'blender/export_unreal.py')
 step('paint shop', py('blender/paintshop/export.py', 'blender/cache/van.raw.glb', IMPORT), ['blender/cache/van.raw.glb', 'blender/paintshop/*.py', 'data/factory/*.json'], [f'{IMPORT}/{f}' for f in ('paint.json', 'paint.glb', 'paint_body.glb')], 'blender/paintshop/export.py', cores=2)
 TWIN = [f'unreal/SiennaTwin/{f}' for f in ('BUILD_TWIN.bat', 'README.md', '*.uproject', 'Config/*', 'Preview/*', 'Content/Python/*.py')]

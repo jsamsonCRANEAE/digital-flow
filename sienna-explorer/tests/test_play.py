@@ -2,7 +2,7 @@
 
 shop: every job of the mechanic simulator is played through by the rules alone, and everything has to end where it began.
 walk: the scripts run in the stand-in for Unreal's Play mode, with a person at the keys and the mouse and rays that meet the real triangles."""
-import json, math, random, sys, tempfile
+import json, math, random, struct, sys, tempfile
 from pathlib import Path
 import numpy as np
 
@@ -192,6 +192,15 @@ if ONLY != 'shop':
             if look and G():
                 U.picture()
 
+    def hoses(side):
+        """The points of a brake hose in Unreal's axes and cm, for its first and its last step; the same point has the same number in both"""
+        b = (P / 'Import' / 'tools.glb').read_bytes()
+        n = struct.unpack('<I', b[12:16])[0]
+        g, data, out = json.loads(b[20:20 + n]), b[28 + n:], []
+        for i in (0, T['shop']['bends']):
+            a = g['accessors'][next(m for m in g['meshes'] if m['name'] == f'hose_{side}_{i}')['primitives'][0]['attributes']['POSITION']]
+            out.append(np.frombuffer(data, '<f4', a['count'] * 3, g['bufferViews'][a['bufferView']]['byteOffset']).reshape(-1, 3)[:, [0, 2, 1]] * 100.)
+        return out
     twin_play.start()
     tick(6)
     me = lambda: twin_play.PLAY
@@ -347,6 +356,62 @@ if ONLY != 'shop':
         for f in shop.fx[q]:
             f['u'] = 0.
         shop.touch(q)
+    # a fault code: V opens it, the wheel goes through them, its wire runs through the van and rides with the hoist
+    face('hood', (-200, 30, 162))
+    tick(1, hit='V')
+    L, lost, bad = shop.codes['list'], [], []
+    seen_ = []
+    for i in range(len(L)):
+        c_ = shop.code
+        seen_.append(c_['code'])
+        wires, parts = shop.signs()
+        ecu = [shop.org['ecu'][a] + v for a, v in enumerate(shop.P['ecu']['box'][:3])], [shop.org['ecu'][a] + v for a, v in enumerate(shop.P['ecu']['box'][3:])]
+        if not wires or any(min(max(lo - x, x - hi, 0) for lo, hi, x in zip(*ecu, w_[-1])) > 0 or max(max(lo - x, x - hi, 0) for lo, hi, x in zip(*ecu, w_[-1])) > 8 for w_ in wires):
+            lost.append(c_['code'])
+        for size in ((1280, 720), (1920, 1080)) if len(c_['says']) > 120 or len(c_['check']) > 5 or i < 2 else ((1920, 1080),):
+            G()['size'] = size
+            twin_screen.Pen.seen.clear()
+            D = U.picture()
+            words = ' '.join(d[1] for d in D if d[0] == 'text')
+            if c_['code'] not in words or not any(d[0] == 'line' for d in D) and not parts:
+                bad.append(c_['code'])
+            bad += [(c_['code'], size, d[1][:30]) for d in D if d[0] == 'text' and not (-1 <= d[3] and d[3] + len(d[1]) * 5.2 * d[6] <= size[0] + 1 and 0 <= d[4] <= size[1])]
+        tick(1, hit='MouseScrollUp')
+    G()['size'] = (1920, 1080)
+    check('V shows a fault code, the wheel goes through all of them and comes round', sorted(set(seen_)) == sorted(x['code'] for x in L) and shop.code is L[0] and shop.held is None, f'{len(set(seen_))} codes')
+    check('each has its wires, and each wire ends at the engine computer', not lost, ' '.join(lost))
+    check('and says what it means, on the screen and nowhere beside it', not bad and not twin_screen.Pen.trouble, str(bad[:4]) + twin_screen.Pen.trouble)
+    low = shop.signs()[0][0][0][2]
+    m.x, m.y, m.sit = 145., 230., None
+    tick(30, 'R')
+    check('the wires go up with the van', abs(shop.signs()[0][0][0][2] - low - shop.up * me().rig.now['lift']) < 1e-6 and me().rig.now['lift'] > .1)
+    tick(200, 'F')
+    tick(1, hit='V')
+    check('V again closes it, and the wheel chooses tools', shop.code is None and (tick(1, hit='MouseScrollUp') or shop.held is not None) and (tick(1, hit='Q') or shop.held is None))
+    # a brake hose goes with its caliper to the wire and back
+    k3, H = 'caliper_fr', [here[f'Hose r.{i}'] for i in range(T['shop']['bends'] + 1)]
+    on = lambda: [i for i, a in enumerate(H) if a._v['static_mesh_component']._v.get('visible', True) is not False]
+    first = on()
+    for q in ('pads_fr',):
+        shop.restore([x for x in shop.chain([k3]) if x != k3])
+    shop.job = None
+    way_ = []
+    shop.pull_out(k3, quiet=True, **shop.wire(k3))
+    for _ in range(90):
+        tick(1)
+        way_.append(tuple(on()))
+    check('the brake hose follows the caliper to its wire, one step after the other', first == [0] and all(len(x) == 1 for x in way_) and way_[-1] == (len(H) - 1,) and list(way_) == sorted(way_) and len(set(way_)) > 12, f'{len(set(way_))} steps')
+    (p0, p1), D = hoses('r'), np.array(shop.S[k3]['hang'])
+    body, tip = p0[:, 0] > p0[:, 0].max() - .8, p0[:, 2] < p0[:, 2].min() + .8
+    check('its lower end has gone exactly as far as the caliper, its upper end has stayed', np.abs(p1[body] - p0[body]).max() < .6 and np.abs(p1[tip] - p0[tip] - D).max() < .6, f'the caliper hangs {np.linalg.norm(D):.1f} cm away; ends off by {np.abs(p1[body] - p0[body]).max():.2f} and {np.abs(p1[tip] - p0[tip] - D).max():.2f} cm')
+    for q in list(shop.off):
+        shop.off.pop(q), shop.taken.remove(q) if q in shop.taken else None
+        for f in shop.fx[q]:
+            f['u'] = 0.
+            shop.bolts.add((q, f['i']))
+        shop.touch(q)
+    tick(2)
+    check('and is back when the caliper is', on() == [0])
     # stop, and come back
     face(k, (-130, 0, 172))
     for f in range(200):

@@ -64,6 +64,34 @@ def at_work(U, tick, round_, size=(1920, 1080)):
     return w
 
 
+def with_code(U, tick, round_, code='P0303', size=(1920, 1080)):
+    """One moment with a fault code open, the hood up"""
+    import twin_moves, twin_play
+    from PIL import ImageFont
+    U.WORLD['measure'] = lambda text, px: ImageFont.truetype(FONT, 100).getlength(text) * px / 100
+    twin_moves.home_now()
+    twin_play.start(fresh=True)
+    tick(6)
+    g, play = U.WORLD['pie'], twin_play.PLAY
+    shop, man = play.shop, play.man
+    g['size'] = size
+    play.rig.goal['hood'] = 1.
+    tick(60)
+    man.x, man.y, man.eye = -196., 60., 178.
+    man.sit = (False, man.eye)
+    man.face((20., -45., 78.))
+    play.help = False
+    shop.code = next(c for c in shop.codes['list'] if c['code'] == code)
+    tick(2)
+    play.text_left = 0
+    w = dict(round_([a for a in g['actors'] if not a._v.get('hidden')]), hud=[[*(x if isinstance(x, (str, int, float)) else [x.r, x.g, x.b, x.a] if x is not None and hasattr(x, 'r') else None for x in d)] for d in U.picture()], size=size, lens=man.fov)
+    p, q = U.world(g['eye'])
+    w['eye'] = [*map(float, p), *map(float, q)]
+    U.end()
+    tick(2)
+    return w
+
+
 def paint_hud(im, v):
     """What Unreal would write over the picture"""
     from PIL import Image, ImageDraw, ImageFont
@@ -131,6 +159,7 @@ def scene(out):
         tick(900)
         views[name] = dict(round_(U.WORLD['levels'][U.WORLD['level']]), eye=[at.x, at.y, at.z, *U.quat(turn)], lens=twin_moves.rig().garage['lens'])
     views['Hands-on repair'] = at_work(U, tick, round_)
+    views['Fault code'] = with_code(U, tick, round_)
     (out / 'scene.json').write_text(json.dumps(dict(mats=mats, views=views)))
     print(len(mats), 'materials,', {k: (len(v['rows']), len(v['lamps'])) for k, v in views.items()})
 

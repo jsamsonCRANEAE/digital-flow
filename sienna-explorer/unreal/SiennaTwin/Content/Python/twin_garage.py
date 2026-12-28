@@ -104,6 +104,15 @@ def tools(E, twin):
                     hidden.append(a)
                     n += 1
                 i += 1
+    pipes = next((p for p in twin['parts'] if p['id'] == 'brake_lines'), None)                                                      # the front brake hoses, one shape for each step of the way to the wire
+    to = here.get('Move part brake_lines') or here.get('brake_lines')
+    for side in 'rl' if pipes and to else '':
+        for i in range(s['bends'] + 1):
+            if get(f'hose_{side}_{i}'):
+                a = stand(E, get(f'hose_{side}_{i}'), f'Hose {side}.{i}', 'Shop/Hoses', pipes['at'][0][:3])
+                hang(a, to)
+                if i:
+                    hidden.append(a)
     for a in hidden:
         T.put(a.static_mesh_component, visible=False)
     eye = tag(E.spawn_actor_from_class(unreal.CameraActor, unreal.Vector(0, 0, 162)), 'Twin eye', 'Shop')

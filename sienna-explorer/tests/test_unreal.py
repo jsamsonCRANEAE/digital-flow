@@ -24,16 +24,21 @@ def check(name, ok, note=''):
     print(('ok    ' if ok else 'FAIL  ') + name + (f'  ({note})' if note else ''))
 
 
-def points(path):
+def points(path, but=(), only=()):
+    """{shape: (its points, its node)}; but, only: (part, material) to leave out, or to take alone"""
     j, blob = U.glb(path)
     out = {}
     for n in j['nodes']:
         L = []
         for p in j['meshes'][n['mesh']]['primitives']:
+            what = n['name'], j['materials'][p['material']]['name']
+            if what in but or only and what not in only:
+                continue
             a = j['accessors'][p['attributes']['POSITION']]
             v = j['bufferViews'][a['bufferView']]
             L.append(np.frombuffer(blob, 'f4', a['count'] * 3, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, 3).astype('f8'))
-        out[n['name']] = (np.concatenate(L), n)
+        if L:
+            out[n['name']] = (np.concatenate(L), n)
     return out
 
 
@@ -79,7 +84,8 @@ def placed():
     """Every vertex of every copy: once from the browser's data, once from the package"""
     t, W = json.loads((P / 'Import' / 'twin.json').read_text()), ROOT / 'web' / 'assets'
     F = {f: points(P / 'Import' / f) for f in t['files']}
-    raw, parts = points(ROOT / 'blender' / 'cache' / 'van.raw.glb'), {p['id']: p for p in t['parts'] if p['set'] == 'van'}
+    whole_van, hose = ROOT / 'blender' / 'cache' / 'van.raw.glb', ('brake_lines', 'rubber')
+    raw, parts = points(whole_van, but=[hose]), {p['id']: p for p in t['parts'] if p['set'] == 'van'}
     listed = json.loads((W / 'parts.json').read_text())['parts']
     worst, n = 0, 0
     ue = lambda p, at: rot(at[3:], F[p['file']][p['mesh']][0][:, [0, 2, 1]] * 100) + at[:3]
@@ -87,6 +93,11 @@ def placed():
         a, b = to_ue(van(g + node.get('translation', [0, 0, 0]))), ue(parts[i], parts[i]['at'][0])
         worst, n = max(worst, np.abs(a - b).max() * 10), n + 1
     check('van: every vertex stands where the browser has it', n == len(parts) == len(listed) and worst < .005, f'{n} parts, largest difference {worst:.5f} mm')
+    a, node = points(whole_van, only=[hose])['brake_lines']                               # the two hoses come by themselves, because they bend
+    T_ = points(P / 'Import' / 'tools.glb')
+    b, row = np.concatenate([T_[f'hose_{s}_0'][0] for s in 'rl']), lambda x: x[np.lexsort(np.round(x, 6).T)]
+    a, b = to_ue(van(a + node['translation'])), b[:, [0, 2, 1]] * 100 + parts['brake_lines']['at'][0][:3]
+    check('and the two front brake hoses start exactly where the van has them', len(a) == len(b) and np.abs(row(a) - row(b)).max() < .0005, f'{len(a)} points')
     lab, worst, n = json.loads((W / 'lab.json').read_text()), 0, 0
     E = {p['id']: p for p in t['parts'] if p['set'] == 'engine'}
     asm = {a['id']: a for a in lab['asm']}

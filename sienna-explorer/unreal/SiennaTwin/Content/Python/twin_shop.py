@@ -110,6 +110,7 @@ class Shop:
         d = self.data = twin['shop']
         self.P = {p['id']: p for p in twin['parts'] if p['set'] == 'van'}
         self.S, self.tools, self.jobs, self.engine = d['parts'], d['tools'], d['jobs'], d['engine']
+        self.codes, self.code = d['codes'], None                                               # fault codes, and the one on the screen
         self.up, self.follow = twin['garage']['lift'], twin['garage']['follow']
         self.org = {k: tuple(p['at'][0][:3]) for k, p in self.P.items()}
         self.host = {k: s.get('rides') for k, s in self.S.items()}
@@ -189,6 +190,15 @@ class Shop:
         L = list(self.P) if j['parts'][0] == '*' else self.engine['needs'] if j['parts'][0] == '@engine' else j['parts']
         L = [k for k in self.chain(L) if not self.gone(k) or self.S[k].get('bench')]
         return L + (['@engine'] if j['id'] == 'engine' and not self.pull else [])
+
+    def signs(self):
+        """Of the fault code on the screen: its wires as lines through the van where it is now, and the parts to look at, by number"""
+        up = (0., 0., self.up * self.now['lift'])
+        wires = [[add(p, up) for p in self.codes['wires'][w]] for w in self.code['wire']]
+        parts = {}
+        for i, (_, k) in enumerate(self.code['check'], 1):
+            parts.setdefault(k, []).append(str(i))
+        return wires, [(self.run_to(k), ', '.join(n), self.name(k)) for k, n in parts.items() if k in self.P and k != 'harness_engine']
 
     def tight(self, k):
         """What a part is tightened to, in words: one line when all its bolts agree, else one for each size"""

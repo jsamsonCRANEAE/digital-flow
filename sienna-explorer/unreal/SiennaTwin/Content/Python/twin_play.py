@@ -12,7 +12,7 @@ import twin_moves as M
 import twin_screen
 import twin_shop as S
 
-KEYS = dict(forward='W', back='S', left='A', right='D', fast='LeftShift', duck='C', work='LeftMouseButton', near='RightMouseButton', use='E', lamp='L', up='R', down='F', tool_next='MouseScrollUp', tool_last='MouseScrollDown', tool_auto='Q',
+KEYS = dict(forward='W', back='S', left='A', right='D', fast='LeftShift', duck='C', work='LeftMouseButton', near='RightMouseButton', use='E', lamp='L', code='V', up='R', down='F', tool_next='MouseScrollUp', tool_last='MouseScrollDown', tool_auto='Q',
             job='J', job_last='K', step='N', card='I', help='H', one='One', two='Two', three='Three', four='Four', five='Five', six='Six')
 REACH, WIDE, CLOSE = 260., 75., 30.
 LOOK = 2.5                                                                                  # degrees for one unit of the mouse, Unreal's own habit
@@ -84,7 +84,7 @@ class Play:
         self.man = Walker(self.twin['shop']['walk'])
         self.keys = {k: key(v) for k, v in KEYS.items()}
         self.ways = list(self.twin['garage']['views'].items())
-        self.text, self.text_left, self.help, self.show_card, self.target, self.piece, self.point, self.jump, self.list, self.list_left = '', 0., True, False, None, None, None, False, [], 0.
+        self.text, self.text_left, self.help, self.show_card, self.target, self.piece, self.point, self.jump, self.list, self.list_left, self.last_code = '', 0., True, False, None, None, None, False, [], 0., 0
         self.piece_of = {}                                                                       # what an actor is: (part of the van, row in twin.json)
         for row in self.twin['levels']['Van']:
             p = self.twin['parts'][row['part']]
@@ -111,6 +111,7 @@ class Play:
         self.sock, self.camera = self.here.get('Tool socket'), self.here['Twin eye']
         lamp = self.here.get('Twin headlamp')
         self.lamp, self.light = lamp, lamp and lamp.get_component_by_class(unreal.SpotLightComponent)
+        self.hose = {s: [self.here.get(f'Hose {s}.{i}') for i in range(self.twin['shop']['bends'] + 1)] for s in 'rl'}
         self.shown = {}
         self.take_over()
         for k in self.own:
@@ -252,9 +253,16 @@ class Play:
         for n, w in (('up', 1), ('down', -1)):
             if self.down(n) and not shop.task:
                 self.rig.goal['lift'] = S.clamp(self.rig.now['lift'] + w * .02)
-        if self.hit('tool_next') or self.hit('tool_last'):
+        if self.hit('code'):
+            shop.code = None if shop.code else shop.codes['list'][self.last_code]
+        turn = self.hit('tool_next') - self.hit('tool_last')
+        if turn and shop.code:                                                                  # with the codes open, the wheel goes through them
+            L = shop.codes['list']
+            self.last_code = (L.index(shop.code) + turn) % len(L)
+            shop.code = L[self.last_code]
+        elif turn:
             L = [None, *shop.tools]
-            shop.held = L[(L.index(shop.held) + (1 if self.hit('tool_next') else -1)) % len(L)]
+            shop.held = L[(L.index(shop.held) + turn) % len(L)]
         if self.hit('tool_auto'):
             shop.held = None
         if (self.hit('job') or self.hit('job_last')) and not shop.task:
@@ -407,6 +415,14 @@ class Play:
                 if head:
                     head.set_visibility(u < 1)
         shop.touched, shop.bolts = set(), set()
+        for s, L in self.hose.items():                                                          # a hose goes with a caliper on its way to the wire
+            o = shop.off.get('caliper_f' + s)
+            i = round(o['t'] * (len(L) - 1)) if o and o.get('hung') else 0
+            if self.shown.get('hose ' + s, 0) != i:
+                for n in (self.shown.get('hose ' + s, 0), i):
+                    if L[n]:
+                        L[n].static_mesh_component.set_visibility(n == i)
+                self.shown['hose ' + s] = i
         for k, a in self.tools.items():
             t = shop.at[k]
             if a and self.shown.get(k) != t:
