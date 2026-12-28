@@ -1,7 +1,8 @@
-// Three effects his reported rig has and the first versions of this plugin did not. All are off at 0.
+// Four effects his reported rig has and the first versions of this plugin did not. All are off at 0.
 //   Burst: a short, dense reverb run into distortion, held open by the playing and shut when it stops
 //   Ghost: the last moments played back to front at a low clock rate, heard in the gaps
 //   Glue:  one compressor over guitar and reverb together, so the room comes up between hits
+//   Swell: takes the pick away and fades each note in, like a volume pedal or a bow
 // Written from descriptions of what such boxes do, not from their circuits [E].
 #pragma once
 
@@ -139,6 +140,34 @@ private:
     static float tape(float x) { return x / std::sqrt(1.f + 0.35f * x * x); }   // rounds off what the attack lets through
     Biquad det;
     float ms = 0, gr = 0, before = 1e-9f, after = 1e-9f, top = -60.f, pw = 0, att = 0, rel = 0, fall = 0, slow = 0;
+};
+
+class Swell {
+public:
+    void prepare(double s) {
+        sr = s;
+        const auto c = [&](double t) { return 1.f - std::exp(-1.f / float(sr * t)); };
+        fastUp = c(0.0015); fastDown = c(0.030); slowC = c(0.045); cut = c(0.0025); rise = float(1.0 / (sr * 0.260));
+        reset();
+    }
+    void reset() { fast = slow = 0; ramp = 1.f; gain = 1.f; wait = 0; }
+    // x: the clean guitar, which shows where notes start. Returns the volume for the finished sound.
+    float next(float x) {
+        const float a = std::fabs(x);
+        fast += (a > fast ? fastUp : fastDown) * (a - fast);
+        slow += slowC * (fast - slow);
+        if (wait > 0) --wait;
+        else if (fast > 0.002f && fast > slow * 1.7f) { ramp = 0.f; wait = int(sr * 0.070); }      // a new note: shut, then open over a quarter of a second
+        ramp = std::min(1.f, ramp + rise);
+        const float want = ramp * ramp * (3.f - 2.f * ramp);
+        gain += cut * (want - gain);
+        return gain;
+    }
+
+private:
+    double sr = 48000;
+    float fast = 0, slow = 0, ramp = 1, gain = 1, fastUp = 0, fastDown = 0, slowC = 0, cut = 0, rise = 0;
+    int wait = 0;
 };
 
 } // namespace lofi

@@ -58,6 +58,7 @@ BUTTONS = [
     ("prev", "", 84, 310, "cassette", 0, 0),
     ("next", "", 296, 310, "cassette", 0, 0),
     ("sync", "", 640, 574, "cassette", 0, 0),
+    ("swell", "SWELL", 898, 580, "bow", 0, 24),
 ]
 # name -> frames.  loop: played continuously; level: frame picked by signal/parameter
 HEROES = {

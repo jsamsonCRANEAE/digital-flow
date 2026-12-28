@@ -68,17 +68,18 @@ The files are not code-signed. If Windows blocks them, open the zip's Properties
 
 ### Pedals
 
-Three effects from his reported rig that earlier versions didn't have. They start at 0, so older projects and presets sound the same.
+Four effects from his reported rig that earlier versions didn't have. They start off, so older projects and presets sound the same.
 
 | Knob | What it does |
 | --- | --- |
 | Burst | A short reverb driven into distortion. It roars behind a hit and shuts the moment the string stops. Turn Space down to hear it clearly |
 | Ghost | Plays your last notes backwards through a grainy, slow converter, mostly in the gaps. The pieces follow the echo's Time knob |
 | Glue | One compressor over guitar and reverb together, so the room swells up between hits. The volume stays the same |
+| Swell (button) | Takes the pick off each note and fades it in over a quarter of a second, like a volume pedal. Works best when notes are left to ring |
 
-Presets that use them: **Full Rig** (all three, moderately), **Blown Room** (mostly Burst) and **Backwards** (mostly Ghost).
+Presets that use them: **Full Rig** (the three knobs, moderately), **Blown Room** (mostly Burst), **Backwards** (mostly Ghost) and **Slow Gear** (Swell, with Ghost and Glue).
 
-The idea for each comes from gear reports: a distorted, gated reverb (Rainger Reverb-X), a micro-looper (Chase Bliss Mood) and a 4-track preamp at the end of the chain, after the effects. They're built from descriptions of what such boxes do, not from their circuits.
+Where the ideas come from: [Gearnews](https://www.gearnews.com/the-mk-gee-guitar-tone-perfect-match/) lists a distorted reverb (Rainger Reverb-X) and a micro-looper (Chase Bliss Mood) on photos of his board. Andrew Aged, who plays guitar in his band, [told Guitar World](https://www.guitarworld.com/artists/guitarists/andrew-aged-mkgee-interview) that his own board on that tour had a Mood, a 424-style box used "as a super bright EQ/limiter" and a "Slow Gear-type pedal". They're built from descriptions of what such boxes do, not from their circuits.
 Measured with the stricter test below (lower is closer, average of two performances, without its separation step, so compare only within this table):
 
 | | Seven practice songs | Five unseen songs | Closer / further, of 12 |
@@ -89,7 +90,7 @@ Measured with the stricter test below (lower is closer, average of two performan
 | **Full Rig** | **1.44** | **1.52** | **8 / 3** |
 | Blown Room | 1.50 | 1.74 | 5 / 7 |
 
-Full Rig's settings were chosen before measuring, and it's the only change so far that got closer on both sets. The gain is small, and three songs got worse. Blown Room is further away: it's an effect, not a match. Rockman Standard stays as it was, so older projects don't change.
+Full Rig's settings were chosen before measuring, and it's the only change so far that got closer on both sets. The gain is small, and three songs got worse. Blown Room is further away: it's an effect, not a match. Backwards and Slow Gear weren't measured. Rockman Standard stays as it was, so older projects don't change.
 
 Play, Echo and Pedals work while Rockman is on.
 
