@@ -10,6 +10,7 @@ var outfit := [0, 0, 0, 0, 3]; var bonks := 0; var streak := 0; var chain := 0.0
 ## The name of one of your own buttons. Alone that is the plain action; together everyone has a set, "throw@2".
 func act(a: String) -> String: return a if dev == ANY else a + "@" + str(seat)
 ## One tap, one action: physics and frame code both read these keys, so whoever acts first claims it.
+var second := false              # does the button that rolls snowballs have something else to do just now? "Go to bed", "Stay at home": see Main._interact
 func tap(a: String) -> bool:
 	if cool > 0.0 or not Input.is_action_just_pressed(act(a)): return false
 	cool = 0.2; return true
@@ -86,7 +87,7 @@ func control(dt: float) -> void:
 		if tap("roll") or tap("interact"): G.builds.set_down(self)
 		return
 	if G.fight.state == "count" and in_fight: wish = Vector3.ZERO
-	if can_act() and mode == "free" and grounded and not in_fight and not (G.friends.asking and G.friends.talker == self) and tap("roll"): G.builds.start_roll(self)
+	if can_act() and mode == "free" and grounded and not in_fight and not (G.friends.asking and G.friends.talker == self) and not second and tap("roll"): G.builds.start_roll(self)
 	if hit("wall") and can_act() and mode == "free" and grounded: G.builds.place_wall(self)
 	if hit("angel") and not in_fight: lie_down()
 	soon = G.balls.coming(self) if in_fight and G.fight.state == "play" else INF

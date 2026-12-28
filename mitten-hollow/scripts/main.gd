@@ -359,8 +359,8 @@ func _name_uni() -> void: G.uni.offered = true; hold(G.player, G.ui.show_names.b
 func _name_cat() -> void: G.cat.offered = true; hold(G.player, G.ui.show_names.bind(resume))
 
 func _interact() -> void:
-	if Desk.of(G.player): G.ui.set_prompt("", ""); return      # reading
-	var o := options()
+	if Desk.of(G.player): G.ui.set_prompt("", ""); G.player.second = false; return      # reading
+	var o := options(); G.player.second = o.size() > 5 and o[3] == "roll" and (o[5] as Callable).is_valid()
 	if o.is_empty(): G.ui.set_prompt("", "")
 	else:
 		G.ui.set_prompt(key(o[0]), o[1], key(o[3]) if o.size() > 3 else "", o[4] if o.size() > 3 else "")

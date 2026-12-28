@@ -1,6 +1,6 @@
 extends RefCounted
 ## Your home from the inside.
-## groups: home_door,home_walk,home_save home_seats home_couch,home_things home_sleep home_tv,home_web home_ghost home_fight,home_join,home_title
+## groups: home_door,home_walk,home_save home_seats home_couch,home_things home_sleep home_tv,home_web home_ghost home_fight,home_join,home_title,home_nest
 var T: Node
 func into(at: Vector3, yaw: float, pitch := -0.2) -> void: var p := G.player; p.mode = "free"; p.position = House.O + at; p.position.y = G.world.ground(p.position.x, p.position.z); p.yaw = yaw; p.cam_yaw = yaw; p.cam_pitch = pitch; p.vel = Vector3.ZERO; p._focus = Vector3.ZERO; p.reset_physics_interpolation(); p._was_at = p.position
 func look(from: Vector3, to: Vector3, fov := 62.0) -> void: var c := Camera3D.new(); c.fov = fov; c.far = 40; c.set_cull_mask_value(9, false); T.add_child(c); c.global_position = House.O + from; c.look_at(House.O + to); c.make_current(); c.reset_physics_interpolation(); G.ui.visible = false; G.main.photo = true
@@ -76,6 +76,9 @@ func t_home_join() -> void: # somebody comes in while you are on the couch; and 
 	h.use(p, 17); await T.sim(0.4); G.party._typed = -99.0; await T.by(7, JOY_BUTTON_A); await T.sim(0.6); var q := G.players[-1]; T.ok(G.players.size() == 2 and House.here(q) and House.push_out(q.position, 0.24).distance_to(q.position) < 0.05, "or up in the loft with you, or downstairs, but never in a wall %s" % (q.position - House.O)); await T.sim(0.4); await end()
 func t_home_title() -> void: # back to the title from the couch, and in again
 	await start(2); var P := G.players; var h := G.house; h.use(P[0], 1); h.use(P[1], 15); h.tv.turn(2); await T.sim(0.6); G.main.to_title(); await T.sim(1.0); T.ok(G.main.state == "title" and G.players[0].cam.far > 100.0, "the title looks outside"); G.main.start_play() if G.main.has_method("start_play") else T.play(); await T.sim(1.0); T.ok(G.players.all(func(p: Player) -> bool: return p.mode in ["free", "sit", "rest"]) and h.tv.holder == null, "and everybody can go on %s" % [G.players.map(func(p: Player) -> Array: return [p.mode, House.here(p)])]); await end()
+
+func t_home_nest() -> void: # the one thing on the list that asks for nothing
+	await start(); var p := G.player; G.days.today = ["nest"]; G.days.got = {}; G.days.log = {}; T.ok(not G.days.done("nest"), "still to do"); G.house.use(p, 5); await T.sim(6.0); T.ok(not G.days.done("nest"), "sitting down is not enough"); await T.sim(3.5); T.ok(G.days.done("nest") and G.days.mine(p).get("indoors", 0.0) > 8.0, "feet up at home, and it counts"); await end()
 
 func t_home_ghost() -> void: # off and on again at once; a browser left over from last time; and one that is left alone
 	if not OS.has_environment("MH_BROWSER") or not OS.has_environment("MH_TV_URL"): T.ok(true, "no browser to try this with"); return

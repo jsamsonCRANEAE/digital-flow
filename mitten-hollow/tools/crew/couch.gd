@@ -64,7 +64,7 @@ func t_couch_press() -> void: # somebody else is in the middle of a hop when you
 	await start(3); var m := G.main; var P := G.players; var b := G.world.bell.position
 	P[1].position = G.world.at(b.x + 1.2, b.z); G.dog.position = G.world.at(0, 20); await T.sim(0.2); await T.by(3, JOY_BUTTON_X); T.ok(G.ui._menu_name == "fight", "the second player rings the bell"); await T.by(5, JOY_BUTTON_A); await T.sim(0.1)
 	T.ok(G.fight.state == "off", "the third was only hopping: that does not start the fight for them (%s)" % G.fight.state); G.fight.leave(); if m.state == "pause": m.resume()
-	T.spread(0, 30); await T.sim(0.4); var d := G.days.door(); P[1].position = G.world.at(d.x, d.z); await T.sim(0.3); await T.by(3, JOY_BUTTON_X); T.ok(T.page(P[1]) == "bed", "the second player stands at the door (%s)" % T.page(P[1])); await T.by(5, JOY_BUTTON_A); await T.sim(0.1)
+	T.spread(0, 30); await T.sim(0.4); var d := G.days.door(); P[1].position = G.world.at(d.x, d.z); await T.sim(0.3); await T.by(3, JOY_BUTTON_Y); T.ok(T.page(P[1]) == "bed", "the second player stands at the door (%s)" % T.page(P[1])); await T.by(5, JOY_BUTTON_A); await T.sim(0.1)
 	var n := G.days.n; T.ok(m.state != "sleep", "one hop does not end everybody's day (%s)" % m.state); await T.sim(7.0); if G.days.n > n: print("    and the day was over: day %d" % G.days.n)
 	Desk.clear(); if m.state == "pause": m.resume()
 	T.spread(0, 30); await T.sim(0.4); G.goods.own = {}; G.goods.cones = 60; var f := Lane.front(Lane.shop("hats")); P[1].position = G.world.at(f.x, f.z); await T.sim(0.4); await T.by(3, JOY_BUTTON_X); T.ok(T.page(P[1]) == "shop", "the second player looks round the hat shop"); var was: int = G.goods.cones; await T.by(5, JOY_BUTTON_A); await T.sim(0.1)

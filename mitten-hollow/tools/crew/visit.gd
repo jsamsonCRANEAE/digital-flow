@@ -25,7 +25,7 @@ func t_visit_letter() -> void:
 	await T.sim(1.5); v._wait = 0.0; G.ui.hush(); await T.sim(1.0); T.ok(G.ui.toast_l.text.begins_with("The flag on your mailbox"), "and you are told once (%s)" % G.ui.toast_l.text)
 	T.ok(absf(G.days.flag.rotation.x) < 0.2, "and it is up for everybody to see (%.2f)" % G.days.flag.rotation.x)
 	var b := v.box(); p.position = G.world.at(b.x - 0.5, b.z - 0.7); var o: Array = G.main.options(); T.ok(o.size() > 1 and o[1] == "Read the letter", "standing by the mailbox you can read it (%s)" % str(o.slice(0, 2)))
-	var d := G.days.door(); p.position = d; T.ok(G.main.options()[1] == "Go to bed", "by the door you still go to bed")
+	var d := G.days.door(); p.position = d; T.ok(G.main.options()[4] == "Go to bed", "by the door you still go to bed")
 	o = v.offer(p); p.position = G.world.at(b.x - 0.5, b.z - 0.7); (G.main.options()[2] as Callable).call(); await T.frames(3)
 	T.ok(G.ui._menu_name == "letter" and G.main.state == "pause", "the page opens"); var page: Control = G.ui.menu.get_child(0); var r := page.get_global_rect(); T.ok(r.position.y >= 0.0 and r.end.y <= G.ui.menu.get_viewport_rect().size.y, "and fits on the screen (%d of %d high)" % [r.size.y, G.ui.menu.get_viewport_rect().size.y])
 	v._later(); await T.frames(2); T.ok(G.main.state == "play" and not v.asked and not v.letter() and v.can_ask(), "another evening is fine, and the mailbox stays open")
