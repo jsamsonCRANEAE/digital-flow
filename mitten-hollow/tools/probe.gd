@@ -1217,7 +1217,7 @@ func t_couch() -> void: # anybody on the sofa: press a button and play, switch i
 	m.using_pad = false; await sim(2.0); key(KEY_W, true); await sim(0.2); await by(6, JOY_BUTTON_A); key(KEY_W, false); await sim(0.3); ok(P.call() == [Player.KEYS, 6], "a button while somebody else walks with the keys makes two of you %s" % [P.call()])
 	Input.joy_connection_changed.emit(6, false); await sim(4.4); ok(G.players.size() == 1 and not m.using_pad, "back to the keyboard")
 	# all at once
-	m.using_pad = false; await sim(2.0); await by(3, JOY_BUTTON_A); await sim(0.3); await by(5, JOY_BUTTON_A); await sim(0.3); ok(G.players.size() == 2, "two"); for d in [3, 5]: Input.joy_connection_changed.emit(d, false)
+	m.using_pad = false; await sim(2.0); g._typed = -99.0; await by(3, JOY_BUTTON_A); await sim(0.3); await by(5, JOY_BUTTON_A); await sim(0.3); ok(G.players.size() == 2, "two"); for d in [3, 5]: Input.joy_connection_changed.emit(d, false)
 	await sim(4.4); await frames(4); ok(G.players.size() == 1 and m.state == "pause" and "controllers are off" in _texts(), "everybody switches off: the game waits"); m.resume(); tidy(); _hands_off()
 
 func t_asleep() -> void: # leaving in the middle of something

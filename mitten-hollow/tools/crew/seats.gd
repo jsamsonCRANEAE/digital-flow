@@ -1,6 +1,6 @@
 extends RefCounted
 ## Everybody gets in: on the title, from any page, with another window in front, and with a phone.
-## groups: seats_ask,seats_second seats_title,seats_menus seats_focus,seats_raw,seats_twin seats_phone seats_lost,seats_homes
+## groups: seats_ask,seats_second,seats_both seats_title,seats_menus seats_focus,seats_raw,seats_twin seats_phone seats_lost,seats_homes
 var T: Node
 
 func start() -> void: T.fresh(); T._hands(); G.cfg.rivals = false; await T.crew(1); G.main.using_pad = false; G.party._spoke = {}; G.party._left = {}; G.party.touch.since = {}
@@ -30,6 +30,8 @@ func t_seats_ask() -> void: # you play with the keyboard, and a controller speak
 	await start(); T.key(KEY_W, true); await T.sim(0.8); T.key(KEY_W, false); await T.sim(1.0); await T.by(3, JOY_BUTTON_A); await T.sim(0.5); T.ok(G.players.size() == 1 and G.party._card.visible, "the game asks who that is"); await T.by(3, JOY_BUTTON_A); await T.sim(0.3); T.ok(devs() == [-1, 3] and not G.party._card.visible, "somebody else: a view of their own %s" % [devs()]); await end()
 	await start(); T.key(KEY_W, true); await T.sim(0.8); T.key(KEY_W, false); await T.sim(1.0); await T.by(3, JOY_BUTTON_X); await T.sim(0.5); await T.by(3, JOY_BUTTON_B); await T.sim(0.3); T.ok(G.players.size() == 1 and G.main.using_pad and G.pad.id == 3 and not G.party._card.visible, "still you: the controller is yours"); var z := G.player.position; T.dev = 3; await T.push(JOY_AXIS_LEFT_Y, -1.0, 0.5); T.ok(G.flat(G.player.position - z).length() > 0.4, "and walks"); await T.by(5, JOY_BUTTON_A); await T.sim(0.3); T.ok(devs() == [3, 5], "the next one is a second person, no question %s" % [devs()]); await end()
 	await start(); await T.sim(0.5); await T.by(3, JOY_BUTTON_A); await T.sim(0.3); T.ok(G.players.size() == 1 and G.main.using_pad and not G.party._card.visible if G.party._card else true, "nobody has walked with the keys: no question, it is yours"); await end()
+func t_seats_both() -> void: # you play with the keyboard, and two others press at the same time
+	await start(); T.key(KEY_W, true); await T.sim(0.8); T.key(KEY_W, false); await T.sim(1.0); await T.by(3, JOY_BUTTON_A); await T.sim(0.1); await T.by(5, JOY_BUTTON_X); await T.sim(0.4); T.ok(devs() == [-1, 3, 5] and not G.party._card.visible, "two at once: both are in, nobody is asked %s" % [devs()]); await end()
 func t_seats_second() -> void: # you hold a controller, and somebody switches on another
 	await start(); T.dev = 3; await T.push(JOY_AXIS_LEFT_Y, -1.0, 0.4); await T.by(3, JOY_BUTTON_A); await T.sim(0.5); Seek.fake = [3]; Seek.fake.append(5); Input.joy_connection_changed.emit(5, true); await T.sim(1.0); T.ok(G.pad.id == 3 or G.pad.id == 5 and not Pad.real(5), "yours stays yours (%d)" % G.pad.id); await T.by(5, JOY_BUTTON_A); await T.sim(0.3); T.ok(devs() == [3, 5], "one press, and there are two of you %s" % [devs()]); Seek.fake = null; await end()
 	# the same in the pause menu, with a very short tap

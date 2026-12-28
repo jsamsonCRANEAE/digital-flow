@@ -170,7 +170,9 @@ func t_firsthour_fit() -> void: # nothing off the screen at 1280 x 720, which is
 	await _full(); G.main.pause(); Shelf.who = G.players[0]; var s := Vector2(1280, 720); var bad := []; var tall := []      # not the size of the window here: without a screen that is a square
 	for q: Array in pages():
 		(q[1] as Callable).call(); await T.frames(4); var r := Rect2(); var first := true
+		var sofa: Array = G.ui.menu.get_children().filter(func(n: Node) -> bool: return n is Seats and not n.is_queued_for_deletion()); if not sofa.is_empty(): var z: Vector2 = sofa[0].size; T.ok(z.x < s.x - 26.0 - (Knit.LEFT + 456.0) - 8.0 and z.y < 150.0, "the sofa has room beside the title (%d x %d)" % [z.x, z.y])
 		for c: Control in G.ui.menu.find_children("*", "Control", true, false):
+			if sofa.any(func(n: Node) -> bool: return n.is_ancestor_of(c)): continue
 			if not c.is_visible_in_tree() or c.is_queued_for_deletion() or not (c is Label or c is Button or c is PanelContainer or c is HSlider): continue
 			var x := c.get_global_rect(); r = x if first else r.merge(x); first = false
 		tall.append("%s %d x %d (%d..%d)" % [q[0], r.size.x, r.size.y, r.position.y, r.end.y])

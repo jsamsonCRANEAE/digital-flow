@@ -235,6 +235,7 @@ func knock(e: InputEvent) -> bool:
 ## Somebody plays with the keyboard, and a controller speaks up. The same person, who has put the keyboard down, or a second one? Only they know.
 var _asked := {}; var _typed := -99.0; var _card: PanelContainer
 func _ask(d: int) -> void:
+	for o: int in _asked: if o != d: _hush_ask(); _wait[o] = _now; _wait[d] = _now; G.players[0].cool = 0.25; return      # two controllers at once: nobody holds both
 	_asked = {d: _now}; if not is_instance_valid(_card): _card = G.ui.panel(Color(UI.PAPER, 0.96), 20, 16); _card.mouse_filter = Control.MOUSE_FILTER_IGNORE; G.ui.root.add_child(_card)
 	for c in _card.get_children(): c.free()
 	var k: Dictionary = Pad.NAMES[G.pad.brand_for(d)]; var nin := G.pad.brand_for(d) == Pad.NINTENDO; var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 4); _card.add_child(v)
@@ -321,7 +322,7 @@ func input(e: InputEvent) -> bool:
 	var yes := JOY_BUTTON_A; var no := JOY_BUTTON_B; if dev >= 0 and G.pad.brand_for(dev) == Pad.NINTENDO: yes = JOY_BUTTON_B; no = JOY_BUTTON_A
 	var p := who(dev)
 	if p == null:
-		if dev >= 0: # any button will do. It waits for a moment: one controller that Windows shows twice is still one person
+		if dev >= 0 and b != no: # any button will do, but one goes back. It waits for a moment: one controller that Windows shows twice is still one person
 			if not _wait.has(dev): _wait[dev] = _now
 			return true
 		if b == yes: sit(dev)
