@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Watch business loop</title>
+<meta name="claude:search" content="A planning page for a small business in weathered metal watches. A design loop tests changes to price, parts and selling against fixed goals, and sliders let you try your own. It also checks whether a benchtop mill can cut the case, and gives a price comparison, scored ideas and a 14-day plan. Teal and white, with a drawn field watch. Also called a watch startup calculator or microbrand business model.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101617);--ink:light-dark(#14191a,#eef2f1);--soft:light-dark(#4f5a59,#a9b6b4);--rule:light-dark(#cfd6d5,#2f3a3b);--band:light-dark(#0c4a51,#0a383e);--field:light-dark(#eef1f0,#1a2324);--teal:light-dark(#0b6e78,#4fc0ca);--bad:light-dark(#c02613,#ff7a63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:10px}h3{font-size:20px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}section{padding-block:clamp(30px,4.5vw,60px)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4.5vw,64px);align-items:start}
+#top{background:var(--band);color:#fff;padding-block:0;overflow:hidden}#top .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+#top p{font-size:18px;margin-top:16px;color:#d9ebec}#watch{width:100%;height:auto;display:block;margin-block:-3% -3%;overflow:visible}#watch text{font:500 18px Barlow,sans-serif;fill:#d9ebec}
+.fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 22px;margin-top:22px}.fig b{display:block;font:600 clamp(30px,4vw,44px)/1 "Barlow Semi Condensed",sans-serif}.fig div{font-size:15px;color:#d9ebec;max-width:20ch;line-height:1.3}.fig b{color:#fff;margin-bottom:4px}
+.txt{padding-block:clamp(26px,4vw,56px)}
+.alt{background:var(--field)}
+.g{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px;gap:2px 14px;padding:10px 0;border-top:1px solid var(--rule);font-variant-numeric:tabular-nums;align-items:baseline}.g3{grid-template-columns:minmax(0,1fr) 70px 64px 70px}.g b{font-weight:600}.g small{display:block;font-weight:400;color:var(--soft);font-size:14px;line-height:1.3}.g em{font-style:normal;font-weight:600;text-align:right;color:var(--teal)}.g em.no{color:var(--bad)}.g span{text-align:right;color:var(--soft)}
+.h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin-bottom:12px;font-variant-numeric:tabular-nums}.h b{font-weight:600;text-align:right}.h i{grid-column:1/-1;height:9px;background:color-mix(in srgb,var(--teal) 15%,transparent);display:block;position:relative}.h u{display:block;height:100%;background:var(--teal)}.h small{grid-column:1/-1;color:var(--soft);font-size:14px;line-height:1.35}.h .m{background:var(--bad)}
+.key{font-size:14px;color:var(--soft)}
+.f{display:grid;grid-template-columns:1fr auto;column-gap:12px;margin-bottom:12px}.f label{font-weight:500}.f output{font-weight:600;font-variant-numeric:tabular-nums}.f input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--teal);margin:0;cursor:pointer}
+fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:500;padding:0;margin-bottom:6px}.sg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-weight:500;min-height:44px;padding:0 14px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}button:hover{border-color:var(--teal)}button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--bg)}:focus-visible{outline:3px solid #f0a02c;outline-offset:2px}
+#say{font:600 clamp(22px,2.6vw,28px)/1.15 "Barlow Semi Condensed",sans-serif;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--rule);vertical-align:top;line-height:1.35}th{color:var(--soft);font-weight:500;border:0}td:first-child{font-weight:500}
+.r{position:relative;height:16px;background:color-mix(in srgb,var(--teal) 12%,transparent);grid-column:1/-1}.r u{position:absolute;top:0;bottom:0;background:var(--teal);min-width:6px}.r u.us{background:var(--bad)}
+ul{margin:0;padding-left:20px;max-width:72ch}li{margin-bottom:9px}
+.d{display:grid;grid-template-columns:112px minmax(0,1fr);gap:2px 16px;padding:10px 0;border-top:1px solid var(--rule)}.d b{font-weight:600}.d.now{color:var(--ink)}.d.now b{color:var(--teal)}
+.end{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:22px}.end b{display:block;font:600 24px/1.1 "Barlow Semi Condensed",sans-serif;margin-bottom:4px}
+details summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+@media(max-width:860px){.two,#top .w{grid-template-columns:minmax(0,1fr)}#top .w{gap:0}#watch{max-width:460px;margin:12px auto 0;overflow:hidden}.txt{padding-bottom:0}}
+@media(max-width:600px){#watch text.l{font-size:25px}.end{grid-template-columns:minmax(0,1fr)}.g{grid-template-columns:minmax(0,1fr) 66px 66px;gap:2px 8px}.g3{grid-template-columns:minmax(0,1fr) 54px 54px 58px;font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0 3px 7em}.stack td::before{content:attr(data-l);float:left;width:6.5em;margin-left:-7em;color:var(--soft);font-weight:400}}
+</style>
+</head>
+<body>
+<section id="top"><div class="w">
+  <div class="txt"><h1>Sell the finish first, the watch second, your own cases third</h1>
+    <p>A hand-weathered steel tool watch with a clean dial and a mechanical movement, each one sold with its own test results. The loop started from the plan as you first said it, cutting the cases yourself, and changed one thing at a time.</p>
+    <div class="fig" id="fig"></div></div>
+  <svg id="watch" viewBox="0 0 640 640" role="img" aria-label="Drawing of the watch: worn steel case, dark dial with pale numerals, canvas strap"></svg>
+</div></section>
+
+<section><div class="w two">
+  <div><h2 id="goalh"></h2><p>The goals stay put while the loop runs. A change stays only if it helps and fails no goal already met.</p>
+    <div class="g g3"><b></b><span>As first said</span><span>Loop pick</span><span>Tougher odds</span></div><div id="goals"></div><p class="key" id="tough"></p></div>
+  <div><h2 id="roundh"></h2><p>Average money left on each watch after parts, fees, shipping, spoilage and repairs. Red bars are losses.</p><div id="rounds"></div><p class="key" id="rej"></p></div>
+</div></section>
+
+<section class="alt"><div class="w two">
+  <div><h2>Try your own numbers</h2><p>Set what you think is most likely. The results allow for things running over.</p>
+    <div id="sliders"></div><div id="picks"></div><button id="reset" type="button">Back to the loop pick</button></div>
+  <div><div id="say" aria-live="polite"></div><div id="live"></div><h3 style="margin-top:26px" id="wh"></h3><div id="cost"></div></div>
+</div></section>
+
+<section><div class="w two">
+  <div><h2>Finding buyers matters more than any part</h2><p>Each number swung from its low guess to its high one, alone. Bars show how far pay per hour moves. Nothing here says how many people will buy. No model can, so the first 14 days are built to find out.</p><div id="sens"></div></div>
+  <div><h2>People already pay more for good ageing</h2><p>Asking prices seen on December 28, 2026. Laco's hand-aged pilot watch costs about twice the same model new-looking.</p><div id="ladder"></div><p class="key">Laco prices are in euros and include VAT; the rest are US dollars. No sales counts turned up for any of them, so this shows what sellers ask, not how many they sell.</p></div>
+</div></section>
+
+<section class="alt"><div class="w two">
+  <div><h2>What keeps it classy, not fake</h2>
+    <ul><li><b>Wear only where a wrist would wear it.</b> Lug tips, bezel edge, crown side, clasp. <a href="https://www.europeanwatch.com/blog/the-case-for-watch-patina-why-some-timepieces-age-better">European Watch</a> says factory ageing fails when it copies one particular accident, such as mismatched glowing paint or fake spotting.</li>
+    <li><b>Keep the dial clean.</b> <a href="https://timeandtidewatches.com/?p=87364">Time+Tide</a> found heavy ageing unappealing when it looks forced.</li>
+    <li><b>Never invent a past.</b> No fake service marks, units or dates. Say it is new and hand finished.</li>
+    <li><b>Prove it still works.</b> Out of Order owns the distressed look already, so looks alone won't set you apart. Your edge is the test card: water pressure after finishing, and timing in six positions.</li></ul></div>
+  <div><h2>Rules that shape the product</h2>
+    <ul><li><b>No battery.</b> The federal button-battery rule covers products that <a href="https://www.cpsc.gov/Business--Manufacturing/Business-Education/Business-Guidance/Button-Cell-and-Coin-Battery">contain or are designed to use one</a>. It asks for a compartment that needs a tool, abuse tests, warnings and a certificate. A mechanical watch has no battery.</li>
+    <li><b>Don't say Made in USA.</b> The FTC's own example is a watch with an imported movement, and calls the bare claim <a href="https://www.ftc.gov/business-guidance/resources/complying-made-usa-standard">likely deceptive</a>. Simple screwdriver assembly usually fails "Assembled in USA" too. Say: finished and tested by hand here, imported case, Japanese movement.</li>
+    <li><b>Deposits start a clock.</b> State a ship date you can back up. With none stated, it is <a href="https://www.ftc.gov/business-guidance/resources/business-guide-ftcs-mail-internet-or-telephone-order-merchandise-rule">30 days</a>. If you slip, the buyer agrees to the new date or gets everything back.</li>
+    <li><b>Import duty may move.</b> <a href="https://koalagains.com/industry-tariff-report/chapters/91-clocks-and-watches/tariff-updates">Tariff trackers</a> put Japanese watches at 12.5% and Chinese ones at about 20% over the base rate, with new measures proposed and hearings from January 25, 2027. Not checked against the official schedule. Get it from your parts seller in writing.</li></ul></div>
+</div></section>
+
+<section><div class="w two">
+  <div><h2>Your mill should manage the case, in either metal</h2><p>The cutting physics from your mill twin, given a 38 mm watch case and a 4 mm cutter. Stainless looked hopeless with a timid cut. A brisker one brings it under an hour.</p><div id="mill"></div><p class="key">Predicted minutes of cutting per case. Assumes the mill as your loop redesigned it, not yet built. Leaves out loading, the crown hole in the side, threads and polishing.</p></div>
+  <div><h2>First jobs when it runs</h2><div id="caseg"></div>
+    <p style="margin-top:14px">Start with brass buckles, then a brass case with a steel back, then stainless. Brass loads the cutter about a third as hard, and it darkens by itself, so the wear is real. <a href="https://teddybaldassarre.com/blogs/watches/bronze-watch-patina">Copper alloys can mark skin</a>, which is why the back stays steel. Someone has already cut a <a href="https://community.carbide3d.com/t/making-a-stainless-steel-watch-case-and-back-on-the-shapeoko-3-start-to-finish/5468?page=2">stainless case and back on a hobby router</a>.</p></div>
+</div></section>
+
+<section class="alt"><div class="w"><h2>Eight ways in, scored</h2><p>Eleven tests, 5 points each, from your venture engine. Any score of 2 or less on speed, cash, conflict, physical path or copying ends the idea for now. The scores are my judgement.</p>
+  <table class="stack"><thead><tr><th>Idea</th><th>Of 55</th><th>Call</th><th>Why</th></tr></thead><tbody id="ideas"></tbody></table></div></section>
+
+<section><div class="w"><h2>The next 14 days</h2><p>An hour or so an evening, starting Monday, December 28. The goal is a stranger's money, not a finished brand.</p>
+  <div class="two"><div id="d1"></div><div id="d2"></div></div>
+  <div class="end"><div><b>Go</b>Two cases paid for, or three watch deposits. Put the money into the first complete watch.</div><div><b>Change</b>Twenty or more real replies but no sale. The look works and the offer doesn't, so test $70 and a second finish for seven days.</div><div><b>Stop</b>Fewer than five replies from strangers. Keep the finish for your own watch and point the mill at other work.</div></div>
+</div></section>
+
+<section class="alt"><div class="w two">
+  <div><h2>Before you take money</h2><ul><li>Get your employer's outside-work answer in writing. Ask: "May I make and sell mechanical watches and watch cases at home, with my own time, tools and methods, unrelated to company products, data or procedures?"</li><li>Build your timing and pressure checks from public watch sources. Copy nothing from work, even the form layout.</li><li>Prove the pressure tester on an empty case first. The cheap ones only show bubbles, pass or fail, so don't print a depth rating from one.</li><li>Take the crystal and seals out, or mask them, before any finishing. Wear eye and dust protection.</li></ul></div>
+  <div><h2>What is still a guess</h2><ul><li><b>The $95 case price.</b> Plain ones sell for $20 to $70. At $95 you make about $<span id="c1"></span> an hour, and $25 an hour takes $<span id="c2"></span>. Nobody has been shown to pay either.</li><li><b>Hours to find a buyer.</b> The biggest unknown. A little worse than assumed and the pay goal fails.</li><li><b>The first complete watch.</b> It needs about <span id="gap"></span> more in parts and hand tools, from case sales or your pocket.</li><li><b>Trade price.</b> The $64 movement may need a business account.</li></ul></div>
+</div></section>
+
+<section><div class="w"><h2>Every number behind it</h2><p>Prices came from search results read on December 28, 2026, not from opening each shop's page, so check them before ordering.</p>
+  <details><summary>Show all inputs</summary><table class="stack"><thead><tr><th>Input</th><th>Low</th><th>Used</th><th>High</th><th>Basis</th></tr></thead><tbody id="inputs"></tbody></table></details>
+  <h3 style="margin-top:22px">Sources</h3><p id="src"></p></div></section>
+
+<script type="application/json" id="data">{"loop":{"start":{"r":{"cash":8787,"days":196.8,"price":345,"left":-37.862,"hours":7.982,"odds":0,"perHour":-4.744,"range":{"left":[-80.85,-1.489],"perHour":[-10.479,-0.186]}}},"steps":[{"name":"Buy the first cases. Cut them later","catch":"Your mark is the finish and the testing until the mill runs","r":{"cash":3049,"days":16.8,"price":345,"left":-28.721,"hours":5.024,"odds":0,"perHour":-5.716,"range":{"left":[-69.863,8.387],"perHour":[-14.335,1.729]}}},{"name":"Build to order, no stock of ten","catch":"Buyers pay up front and wait, so the ship date must be honest","r":{"cash":399,"days":16.8,"price":345,"left":-28.721,"hours":5.024,"odds":0,"perHour":-5.716,"range":{"left":[-69.863,8.387],"perHour":[-14.335,1.729]}}},{"name":"Sell weathered bare cases first","catch":"A smaller first product, for people who build their own watches","r":{"cash":123,"days":11,"price":345,"left":-28.721,"hours":5.024,"odds":0,"perHour":-5.716,"range":{"left":[-69.863,8.387],"perHour":[-14.335,1.729]}}},{"name":"Start from the $29 case","catch":"Check every one on arrival; quality will vary","r":{"cash":98,"days":11,"price":345,"left":-1.319,"hours":5.024,"odds":0,"perHour":-0.262,"range":{"left":[-42.71,34.635],"perHour":[-8.667,7.15]}}},{"name":"Fit a plain leather strap","catch":"Offer the handmade strap as an extra","r":{"cash":98,"days":11,"price":345,"left":52.624,"hours":5.024,"odds":0.1,"perHour":10.474,"range":{"left":[15.504,85.979],"perHour":[3.049,17.962]}}},{"name":"Price the watch at $395, up from $345","catch":"Needs photos and test results that earn it","r":{"cash":98,"days":11,"price":395,"left":97.874,"hours":5.024,"odds":15.95,"perHour":19.48,"range":{"left":[60.754,131.229],"perHour":[11.815,28.186]}}},{"name":"Open a trade account for movements","catch":"Paperwork, and maybe a minimum order","r":{"cash":98,"days":11,"price":395,"left":134.765,"hours":5.024,"odds":67.2,"perHour":26.822,"range":{"left":[111.309,155.46],"perHour":[20.512,34.673]}}},{"name":"Do bench work in groups of five","catch":"Only once orders come in fives","r":{"cash":98,"days":11,"price":395,"left":134.765,"hours":4.449,"odds":87.8,"perHour":30.29,"range":{"left":[111.309,155.46],"perHour":[22.971,39.553]}}},{"name":"Sell direct, not through Etsy","catch":"You find every buyer yourself","r":{"cash":98,"days":11,"price":395,"left":160.59,"hours":4.949,"odds":95.7,"perHour":32.448,"range":{"left":[137.134,181.285],"perHour":[25.375,40.959]}}}],"set":{"make":"buy","movement":"trade","caseKit":"basic","strap":"basic","channel":"direct","price":395,"stock":0,"lead":"case","group":5},"r":{"cash":98,"days":11,"price":395,"left":160.59,"hours":4.949,"odds":95.7,"perHour":32.448,"range":{"left":[137.134,181.285],"perHour":[25.375,40.959]}},"rejected":[{"name":"Price the watch at $495","why":"Would fail: watch price"},{"name":"Use a quartz movement","why":"Puts a button battery in the watch, which brings in the federal battery rule: tested case, warnings and a certificate"}]},"sens":[{"k":"hSell","name":"Hours: find each buyer","tag":"A","move":15.65399219230489,"worst":24.795923632610943},{"k":"dial","name":"Dial","tag":"S","move":7.7385752688172005,"worst":28.093750000000007},{"k":"hAssemble","name":"Hours: assemble and regulate","tag":"A","move":7.717311782675736,"worst":28.468305687203795},{"k":"caseBasic","name":"Bought steel case with sapphire, basic","tag":"S","move":5.52755376344086,"worst":29.272961469534057},{"k":"scrap","name":"Parts spoiled, share of parts cost","tag":"A","move":5.378024193548381,"worst":29.306899641577065},{"k":"hWeather","name":"Hours: weather the case","tag":"A","move":5.103891552018354,"worst":29.51750614250615},{"k":"hAdmin","name":"Hours: pack, post, answer questions","tag":"A","move":3.8685963261392224,"worst":30.26102015113351},{"k":"mvTrade","name":"Seiko NH38 movement, trade account","tag":"S","move":3.78494623655914,"worst":29.77139336917563},{"k":"strapBasic","name":"Leather strap, plain","tag":"S","move":3.7587365591397877,"worst":30.23107078853047},{"k":"ship","name":"Box and insured shipping","tag":"A","move":2.6048387096774164,"worst":30.847558243727605},{"k":"hTest","name":"Hours: pressure and timing test, hands on","tag":"A","move":2.594660700915739,"worst":30.96295103092784},{"k":"returns","name":"Watches that come back for repair","tag":"A","move":2.2715053763440807,"worst":31.013328853046602},{"k":"hands","name":"Hands","tag":"S","move":1.879368279569892,"worst":31.299731182795707},{"k":"supplies","name":"Finishing supplies per case","tag":"A","move":0.8064516129032278,"worst":31.824260752688172}],"gap":201,"mill":{"table":[{"name":"Stainless, timid cut","cut":277.7026024392776},{"name":"Brass, timid cut","cut":152.84016202940515},{"name":"Stainless, brisk cut","cut":38.17378172950196},{"name":"Brass, brisk cut","cut":23.3881415924775}],"goals":[{"k":"cut","name":"Cutting time per case","unit":"min","max":60,"why":"One evening has to cover setup, cutting and cleaning up"},{"k":"chatter","name":"Mills that would chatter","unit":"%","max":5,"why":"Same limit as your mill twin"},{"k":"seat","name":"Chance the crystal seat fits","unit":"%","min":90,"why":"Same limit as your mill twin"},{"k":"torque","name":"Share of the spindle's twist used","unit":"%","max":75,"why":"Small spindles are weak at the slow speeds steel needs"},{"k":"bend","name":"Stress in the cutter","unit":"MPa","max":1500,"why":"Same limit as your mill twin"}],"brass":{"rpm":11936.621,"feed":895.247,"ap":4,"ae":0.6,"stick":14.2,"peak":58.361,"power":93.354,"torque":12.513,"bend":221.324,"chatter":0,"mrr":2148.592,"cut":23.388,"seat":100,"seat95":[-0.007,0.007]},"steel":{"rpm":6047.888,"feed":483.831,"ap":4,"ae":0.6,"stick":14.2,"peak":154.231,"power":167.583,"torque":44.335,"bend":584.899,"chatter":0,"mrr":1161.194,"cut":38.174,"seat":100,"seat95":[-0.007,0.007]}},"ideas":[["Weathered bare cases for people who build watches",[5,5,3,2,4,3,5,4,5,3,3],"Start now","Fastest and cheapest way to learn if strangers want your finish"],["Numbered mechanical watch with its own test card",[3,3,5,3,4,3,4,4,4,4,4],"Second, on deposits","The real business. Your testing habit is hard to fake"],["Brass buckles, then cases, cut in-house",[1,1,4,3,3,3,5,3,3,5,4],"Third, once the mill runs","Hardest to copy, but months from a first dollar"],["Weathering watches people already own",[5,5,3,3,3,3,5,3,5,2,4],"No","You carry the risk on someone else's watch, and anyone can do it with an abrasive pad"],["Quartz field watch",[3,4,2,3,4,3,5,4,4,2,3],"No","Brings in the button-battery rule, and there are plenty already"],["Metal press dies for watch builders",[1,2,3,3,4,2,5,4,4,2,2],"No","Plastic dies do crack, but cheap metal sets already exist"],["Watch from catalogue parts, no special finish",[4,3,1,1,4,2,5,4,5,1,1],"No","One parts guide puts parts at $180 to $284, and plenty of finished ones are listed under $300"],["Stainless cases cut in-house for sale",[1,1,4,2,3,3,5,3,3,4,2],"Later","Bought ones cost $20 to $70, so yours must be a shape nobody sells"]],"days":[["Day 1","Order one $29 case, the pressure tester and abrasives. Send your employer the question below."],["Days 2 and 3","Finish six scraps of stainless six ways. Photograph them in the same light."],["Days 4 and 5","Read 30 owner comments on Out of Order and Laco's aged watches. Write down their words, not yours."],["Day 6","Put the six scraps in front of five people who wear watches. Ask which one they would wear, then stay quiet."],["Day 7","Post the photos and that same question in two watch groups, after reading their selling rules. First public test.",1],["Days 8 and 9","When the case lands, pressure test it, take it apart and weather it with the winning finish. Parts take 5 to 12 days, and the holiday may add to that."],["Day 10","Pressure test it again. Write the finish down as a recipe someone else could follow."],["Day 11","List the case at $95, made to order. Offer watch numbers 1 to 10 at $395 on a refundable deposit, with an honest ship date.",1],["Days 12 and 13","Answer every reply. Message ten people who build watches and ask what they would change."],["Day 14","Count paid orders and decide.",1]],"sources":[["Out of Order, black distressed automatic","https://outoforderwatches.com/products/black-automatico-quaranta-ultra-distressed"],["WatchNation listing","https://www.watchnation.com/products/out-of-order-automatico-quaranta-ultra-distressed-automatic-black-dial-steel-strap-mens-watch-ooo-001-21-ne"],["Laco aged Paderborn","https://www.laco.de/en/watches/pilot-watch-original/pilot-watch-paderborn-erbstueck-42mm-automatic"],["Laco standard Paderborn price","https://www.laco.de/en/watches/pilot-watch-original/muenster-bronze"],["Etsy NH35 watches","https://www.etsy.com/market/nh35_mod_watch"],["HPS1 movement price","https://www.hps1source.com/products/nh38-seiko"],["Crystal Times movements","https://usa.crystaltimes.net/product-category/movements/"],["Nomods parts guide","https://nomods.co/blogs/featured/understanding-the-essential-parts-of-wrist-watches"],["NH38 dimensions","https://calibercorner.com/seiko-sii-caliber-nh38a/"],["Pressure testers","https://www.ebay.com/itm/205872957566"],["Etsy fees","https://checkoutpage.com/blog/etsy-fees"],["Press die reviews","https://www.watchuseek.com/threads/crystal-press-should-i-go-for-the-ones-with-metal-plastic-dies.3210274/"],["Stainless cutting force","https://www.mmc-carbide.com/in/technical_information/formula/tec_milling_power_formula"],["Brass cutting force","https://iscar.com/Catalogs/publication-2023/english-1/Aluminum_Machining_catalog_2023/flipview-Aluminum_Machining_catalog_2023/files/basic-html/page161.html"],["Lead-free brass","https://www.concast.com/c69300.php"],["American Watch Association on the battery rule","https://downloads.regulations.gov/CPSC-2023-0004-0068/attachment_1.pdf"]],"tough":{"cash":98,"days":11,"price":395,"left":150.254,"hours":5.381,"odds":71.45,"perHour":27.924,"range":{"left":[118.294,179.888],"perHour":[20.352,38.857]}},"sellAvg":1.5,"sellMax":1.9,"caseRate":18.519607843137255,"caseFor25":111}</script>
+<script type="module">
+// Watch business model. Money in US dollars, time in hours unless a name says days.
+// tag S = seen in a search on 2026-12-28 (src names it). tag A = assumed, waiting for a real number.
+// lo, mid, hi is a three-point guess: the runs draw most often near mid. Results are the average of the runs, not the mid values,
+// because most prices can run over further than they can run under.
+const INPUTS = {
+  mvRetail:  { lo: 70,  mid: 93,  hi: 140, tag: 'S', name: 'Seiko NH38 movement, bought singly', src: 'eBay, Crystal Times, Nomods' },
+  mvTrade:   { lo: 64,  mid: 64,  hi: 80,  tag: 'S', name: 'Seiko NH38 movement, trade account', src: 'HPS1Source' },
+  mvQuartz:  { lo: 10,  mid: 18,  hi: 30,  tag: 'A', name: 'Quartz movement' },
+  caseBasic: { lo: 20,  mid: 29,  hi: 45,  tag: 'S', name: 'Bought steel case with sapphire, basic', src: 'eBay' },
+  caseBetter:{ lo: 45,  mid: 54,  hi: 70,  tag: 'S', name: 'Bought steel case with sapphire, better', src: 'eBay' },
+  crystal:   { lo: 30,  mid: 46,  hi: 51,  tag: 'S', name: 'Sapphire crystal, for a case we cut', src: 'eBay' },
+  metal:     { lo: 12,  mid: 20,  hi: 35,  tag: 'A', name: 'Metal, cutters, crown and gaskets for a case we cut' },
+  dial:      { lo: 20,  mid: 33,  hi: 55,  tag: 'S', name: 'Dial', src: 'eBay, Etsy' },
+  hands:     { lo: 16.5,mid: 20,  hi: 25,  tag: 'S', name: 'Hands', src: 'eBay' },
+  strapBasic:{ lo: 13,  mid: 19,  hi: 30,  tag: 'S', name: 'Leather strap, plain', src: 'Watchdives, Long Island Watch' },
+  strapFine: { lo: 55,  mid: 65,  hi: 90,  tag: 'S', name: 'Leather strap, handmade', src: 'Etsy' },
+  supplies:  { lo: 2,   mid: 3,   hi: 6,   tag: 'A', name: 'Finishing supplies per case' },
+  ship:      { lo: 12,  mid: 16,  hi: 24,  tag: 'A', name: 'Box and insured shipping' },
+  scrap:     { lo: 0.03,mid: 0.08,hi: 0.18,tag: 'A', name: 'Parts spoiled, share of parts cost' },
+  returns:   { lo: 0.02,mid: 0.06,hi: 0.15,tag: 'A', name: 'Watches that come back for repair' },
+  tester:    { lo: 49,  mid: 49,  hi: 97,   tag: 'S', name: 'Pressure tester, 6 bar', src: 'eBay' },
+  startKit:  { lo: 12,  mid: 20,  hi: 35,  tag: 'A', name: 'First abrasives and test etchant' },
+  tools:     { lo: 40,  mid: 65,  hi: 120, tag: 'A', name: 'Hand tools: press, holder, hand setter' },
+  mill:      { lo: 3824,mid: 5606,hi: 9060,tag: 'S', name: 'Home-built mill, parts to finish it', src: 'Your mill twin' },
+  hAssemble: { lo: 0.75,mid: 1.25,hi: 2.25,tag: 'A', name: 'Hours: assemble and regulate' },
+  hWeather:  { lo: 0.5, mid: 0.75,hi: 1.5, tag: 'A', name: 'Hours: weather the case' },
+  hTest:     { lo: 0.3, mid: 0.5, hi: 0.8, tag: 'A', name: 'Hours: pressure and timing test, hands on' },
+  hAdmin:    { lo: 0.4, mid: 0.6, hi: 1.0, tag: 'A', name: 'Hours: pack, post, answer questions' },
+  hSell:     { lo: 0.5, mid: 1.0, hi: 3.0, tag: 'A', name: 'Hours: find each buyer' },
+  hCut:      { lo: 1.5, mid: 2.5, hi: 5.0, tag: 'A', name: 'Hours: tend the mill and deburr, per case' },
+  dParts:    { lo: 5,   mid: 7,   hi: 12,  tag: 'A', name: 'Days: parts arrive' },
+  dMill:     { lo: 90,  mid: 180, hi: 365, tag: 'A', name: 'Days: finish and prove the mill' },
+};
+const FEES = { etsy: { pct: 0.095, flat: 0.45 }, direct: { pct: 0.03, flat: 0.30 } };  // Etsy 6.5% + 3% + $0.25 + $0.20 listing. Direct: assumed card fee
+
+const FIRST = { make: 'cut', movement: 'retail', caseKit: 'better', strap: 'fine', channel: 'etsy', price: 345, stock: 10, lead: 'watch', group: 1 };
+
+const mids = () => Object.fromEntries(Object.entries(INPUTS).map(([k, i]) => [k, i.mid]));
+const tri = (i, u) => { const w = i.hi - i.lo, c = (i.mid - i.lo) / w; return u < c ? i.lo + Math.sqrt(u * w * (i.mid - i.lo)) : i.hi - Math.sqrt((1 - u) * w * (i.hi - i.mid)); };
+// flat = every value in the range is equally likely, the way the mill twin draws. Harsher here, since the ranges stretch further up than down.
+const draw = (rnd, scale = {}, flat = false) => Object.fromEntries(Object.entries(INPUTS).map(([k, i]) => { const u = rnd(); return [k, (flat ? i.lo + (i.hi - i.lo) * u : tri(i, u)) * (scale[k] ?? 1)]; }));
+const averages = () => Object.fromEntries(Object.entries(INPUTS).map(([k, i]) => [k, (i.lo + i.mid + i.hi) / 3]));
+function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+function unit(s, v) {
+  const movement = v[{ retail: 'mvRetail', trade: 'mvTrade', quartz: 'mvQuartz' }[s.movement]];
+  const kase = s.make === 'cut' ? v.metal + v.crystal : s.caseKit === 'basic' ? v.caseBasic : v.caseBetter;
+  const strap = s.strap === 'fine' ? v.strapFine : v.strapBasic, f = FEES[s.channel];
+  const lines = { Movement: movement, Case: kase, 'Dial and hands': v.dial + v.hands, Strap: strap, 'Finish, box, shipping': v.supplies + v.ship };
+  const parts = movement + kase + v.dial + v.hands + strap;
+  lines['Spoiled parts and repairs'] = v.scrap * parts + v.returns * (movement + v.ship);
+  lines['Selling fees'] = f.pct * s.price + f.flat;
+  const cost = Object.values(lines).reduce((a, b) => a + b, 0);
+  const saved = s.group > 1 ? 0.8 : 1;                                   // A: working in groups of five saves a fifth of bench time
+  const hours = saved * (v.hAssemble + v.hWeather + v.hTest + (s.make === 'cut' ? v.hCut : 0)) + v.hAdmin + v.hSell + (s.channel === 'direct' ? 0.5 : 0);
+  return { lines, parts, cost, left: s.price - cost, hours, perHour: (s.price - cost) / hours };
+}
+function start(s, v) {
+  const u = unit(s, v), cutting = s.make === 'cut';
+  const kase = s.caseKit === 'basic' ? v.caseBasic : v.caseBetter;
+  const stock = s.stock * u.parts;                                        // watches built before anyone has paid
+  if (s.lead === 'case' && !cutting) return { cash: kase + v.tester + v.startKit + stock, days: v.dParts + 4 };        // one sample case, the tester, abrasives
+  const sample = u.parts;
+  return { cash: (cutting ? v.mill : 0) + v.tester + v.tools + v.startKit + sample + stock, days: v.dParts * 1.4 + 7 + (cutting ? v.dMill : 0) };
+}
+
+const GOALS = [
+  { k: 'cash',  name: 'Cash out before a customer pays', unit: '$', max: 100, why: 'Your venture rule. List prices, before tax and shipping' },
+  { k: 'days',  name: 'Days until something is for sale', unit: 'days', max: 14, why: 'Your rule for every venture run' },
+  { k: 'price', name: 'Watch price', unit: '$', max: 405, why: 'Middle of the $376 to $435 asked for Out of Order\'s distressed automatic' },
+  { k: 'left',  name: 'Money left per watch', unit: '$', min: 150, why: 'Seven watches a month would then make about $1,000' },
+  { k: 'hours', name: 'Your hours per watch', unit: 'h', max: 5, why: 'Two a week in the 8 to 10 hours you have' },
+  { k: 'odds',  name: 'Chance a watch pays $25 an hour or more', unit: '%', min: 90, why: 'So a bad month does not mean working for nothing' },
+];
+// Cash and days use the listed prices, since the first order is a choice you make. Everything else is the average of the runs.
+function score(s, runs = 2000, scale = {}, flat = false) {
+  const v = mids(); for (const k in scale) v[k] *= scale[k]; const b = start(s, v), r = rng(7), L = [], H = [], lines = {}; let ok = 0, left = 0, hours = 0;
+  for (let i = 0; i < runs; i++) { const q = unit(s, draw(r, scale, flat)); if (q.perHour >= 25) ok++; left += q.left / runs; hours += q.hours / runs; for (const k in q.lines) lines[k] = (lines[k] || 0) + q.lines[k] / runs; L.push(q.left); H.push(q.perHour); }
+  L.sort((a, b) => a - b); H.sort((a, b) => a - b); const at = (a, p) => a[Math.round(p * (runs - 1))];
+  return { cash: b.cash, days: b.days, price: s.price, left, hours, odds: 100 * ok / runs, perHour: left / hours, range: { left: [at(L, .05), at(L, .95)], perHour: [at(H, .05), at(H, .95)] }, unit: { lines } };
+}
+const met = (g, r) => g.max !== undefined ? r[g.k] <= g.max + 1e-9 : r[g.k] >= g.min - 1e-9;
+const miss = r => GOALS.reduce((t, g) => t + (met(g, r) ? 0 : Math.log(1 + Math.abs(r[g.k] - (g.max ?? g.min)) / (g.max ?? g.min))), 0);
+
+// The first product: a bought case, weathered, pressure tested and sold bare. Its price is a guess to be tested, not a market price.
+const CASE_PRICE = 95;
+function caseUnit(v, price = CASE_PRICE, channel = 'etsy') {
+  const f = FEES[channel], cost = v.caseBasic * (1 + v.scrap) + v.supplies + 0.5 * v.ship + f.pct * price + f.flat, hours = 0.8 * (v.hWeather + 0.5 * v.hTest) + 0.6 * v.hAdmin + 0.5 * v.hSell;
+  return { cost, left: price - cost, hours, perHour: (price - cost) / hours };
+}
+// Swing each input from low to high, one at a time, and see how far pay per hour moves
+function sensitivity(s) {
+  const base = averages();
+  return Object.keys(INPUTS).map(k => { const [a, b] = ['lo', 'hi'].map(e => unit(s, { ...base, [k]: INPUTS[k][e] }).perHour); return { k, name: INPUTS[k].name, tag: INPUTS[k].tag, move: Math.abs(a - b), worst: Math.min(a, b) }; }).filter(x => x.move > 0.01).sort((a, b) => b.move - a.move);
+}
+
+{
+const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id), usd = v => (v < -0.5 ? '\u2212$' : '$') + Math.abs(Math.round(v)).toLocaleString('en-US');
+const fmt = (k, v) => ['cash', 'price', 'left'].includes(k) ? usd(v) : k === 'odds' ? (v < 1 ? 'None' : Math.round(v) + '%') : k === 'hours' ? v.toFixed(1) + ' h' : Math.round(v) + ' days', lim = g => (g.max !== undefined ? 'At most ' : 'At least ') + fmt(g.k, g.max ?? g.min);
+const F = D.loop, r0 = F.start.r, r1 = F.r, PICK = F.set;
+$('fig').innerHTML = [[usd(r1.cash), 'of your own cash before the first sale'], [Math.round(r1.days) + ' days', 'until something is for sale'], [usd(r1.left), `left on each ${usd(r1.price)} watch on average, 9 times in 10 from ${usd(r1.range.left[0])} to ${usd(r1.range.left[1])}`]].map(([b, t]) => `<div><b>${b}</b>${t}</div>`).join('');
+const n1 = GOALS.filter(g => met(g, r1)).length, soft = GOALS.filter(g => met(g, r1) && !met(g, D.tough)); $('goalh').textContent = n1 === GOALS.length ? `All ${n1} goals pass, ${soft.length} of them barely` : `${n1} of ${GOALS.length} goals pass`;
+$('tough').textContent = `Tougher odds treats every value in a guessed range as equally likely, as your mill twin does. The pay goal holds only while finding a buyer averages under ${D.sellMax} hours. The model assumes ${D.sellAvg}.`;
+$('goals').innerHTML = GOALS.map(g => `<div class="g g3"><b>${g.name}<small>${lim(g)}. ${g.why}</small></b><span>${fmt(g.k, r0[g.k])}</span><em class="${met(g, r1) ? '' : 'no'}">${fmt(g.k, r1[g.k])}</em><em class="${met(g, D.tough) ? '' : 'no'}">${fmt(g.k, D.tough[g.k])}</em></div>`).join('');
+const top = Math.max(...F.steps.map(s => s.r.left)), bar = (n, v, c) => `<div class="h"><span>${n}</span><b>${usd(v)}</b><i><u class="${v < 0 ? 'm' : ''}" style="width:${Math.min(100, Math.abs(v) / top * 100)}%"></u></i>${c ? `<small>${c}.</small>` : ''}</div>`;
+$('roundh').textContent = `${['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][F.steps.length]} changes got it there`; $('rounds').innerHTML = bar('As first said', r0.left) + F.steps.map(s => bar(s.name, s.r.left, s.catch)).join('');
+$('rej').textContent = 'Turned down: ' + F.rejected.map(x => `${x.name.toLowerCase()} (${x.why.charAt(0).toLowerCase() + x.why.slice(1)})`).join('; ') + '.';
+
+// ---- the live model ----
+const S = [['price', 'Watch price', 295, 495, 5, usd], ['hSell', 'Hours to find each buyer', 0.5, 4, 0.25, v => v + ' h'], ['hAssemble', 'Hours to assemble and regulate', 0.5, 3, 0.25, v => v + ' h'], ['hWeather', 'Hours to weather the case', 0.25, 2, 0.25, v => v + ' h'], ['mv', 'Movement cost', 60, 140, 1, usd], ['dial', 'Dial cost', 15, 60, 1, usd]];
+const C = [['make', 'Cases', [['buy', 'Bought'], ['cut', 'Cut on your mill']]], ['lead', 'First thing you sell', [['case', 'Weathered case'], ['watch', 'Complete watch']]], ['caseKit', 'Bought case', [['basic', '$29'], ['better', '$54']]], ['strap', 'Strap', [['basic', 'Plain'], ['fine', 'Handmade']]], ['channel', 'Where you sell', [['direct', 'Direct'], ['etsy', 'Etsy']]], ['stock', 'Built before orders', [['0', 'None'], ['10', 'Ten']]]];
+const base = () => { const m = mids(); return { ...PICK, stock: String(PICK.stock), hSell: m.hSell, hAssemble: m.hAssemble, hWeather: m.hWeather, mv: m.mvTrade, dial: m.dial }; }; let st = base();
+$('sliders').innerHTML = S.map(([k, n, a, b, t]) => `<div class="f"><label for="s-${k}">${n}</label><output id="o-${k}" for="s-${k}"></output><input type="range" id="s-${k}" min="${a}" max="${b}" step="${t}"></div>`).join('');
+$('picks').innerHTML = C.map(([k, n, o]) => `<fieldset><legend>${n}</legend><div class="sg">${o.map(([v, t]) => `<button type="button" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div></fieldset>`).join('');
+const solve = () => { const m = mids(), own = { hSell: st.hSell, hAssemble: st.hAssemble, hWeather: st.hWeather, mvTrade: st.mv, dial: st.dial }, scale = {}; for (const k in own) scale[k] = own[k] / m[k]; return score({ ...st, stock: +st.stock, movement: 'trade' }, 2000, scale); };      // the loop's own sums, with your sliders moving the guesses
+function draw_() {
+  for (const [k, , , , , f] of S) { $('s-' + k).value = st[k]; $('o-' + k).textContent = f(+st[k]); $('s-' + k).setAttribute('aria-valuetext', f(+st[k])); }
+  for (const b of $('picks').querySelectorAll('button')) b.setAttribute('aria-pressed', st[b.dataset.k] === b.dataset.v);
+  const r = solve(), n = GOALS.filter(g => met(g, r)).length, t = Math.max(st.price, st.price - r.left);
+  $('say').textContent = r.left > 0 ? `${n} of ${GOALS.length} goals pass, at about ${usd(r.perHour)} an hour` : 'You would pay people to take this watch';
+  $('live').innerHTML = GOALS.map(g => `<div class="g" style="grid-template-columns:minmax(0,1fr) auto"><b>${g.name}<small>${lim(g)}</small></b><em class="${met(g, r) ? '' : 'no'}">${fmt(g.k, r[g.k])}</em></div>`).join('');
+  $('wh').textContent = `Where the ${usd(st.price)} goes`; $('cost').innerHTML = [...Object.entries(r.unit.lines), ['Left for you', r.left]].map(([k, v]) => `<div class="h"><span>${k}</span><b>${usd(v)}</b><i><u class="${v < 0 ? 'm' : ''}" style="width:${Math.min(100, Math.abs(v) / t * 100)}%"></u></i></div>`).join('');
+}
+const keep = () => window.claude?.hot?.snapshot?.(() => ({ st }));
+$('sliders').addEventListener('input', e => { st[e.target.id.slice(2)] = +e.target.value; draw_(); keep(); });
+$('picks').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st[b.dataset.k] = b.dataset.v; draw_(); keep(); } });
+$('reset').addEventListener('click', () => { st = base(); draw_(); keep(); });
+const boot = d => { if (d?.st) for (const k in st) if (typeof d.st[k] === typeof st[k]) st[k] = d.st[k]; draw_(); }; window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
+
+// ---- the rest ----
+const ss = D.sens.slice(0, 7); $('sens').innerHTML = ss.map(x => `<div class="h"><span>${x.name}</span><b>$${x.move.toFixed(0)} an hour</b><i><u style="width:${x.move / ss[0].move * 100}%"></u></i></div>`).join('');
+$('ladder').innerHTML = [['Etsy watches on the same kind of movement', 184, 404, '$'], ['This watch', 395, 395, '$', 1], ['Out of Order, distressed automatic', 376, 435, '$'], ['Laco Paderborn, new-looking', 980, 980, '\u20ac'], ['Laco Paderborn, aged by hand', 1950, 1950, '\u20ac']].map(([n, a, b, c, us]) => `<div class="h"><span>${n}</span><b>${c}${a.toLocaleString('en-US')}${b > a ? ' to ' + c + b : ''}</b><div class="r"><u class="${us ? 'us' : ''}" style="left:${a / 20.5}%;width:${Math.max(0.6, (b - a) / 20.5)}%"></u></div></div>`).join('');
+const M = D.mill, mx = M.table[0].cut; $('mill').innerHTML = M.table.map(x => `<div class="h"><span>${x.name}</span><b>${Math.round(x.cut)} min</b><i><u class="${x.cut > 60 ? 'm' : ''}" style="width:${x.cut / mx * 100}%"></u></i></div>`).join('');
+const cf = (g, v) => g.k === 'cut' ? Math.round(v) + ' min' : g.unit === '%' ? (g.k === 'seat' && v > 99 ? 'Over 99%' : Math.round(v) + '%') : Math.round(v) + ' MPa', cok = (g, v) => g.max !== undefined ? v <= g.max : v >= g.min;
+$('caseg').innerHTML = `<div class="g"><b></b><span>Brass</span><span>Stainless</span></div>` + M.goals.map(g => `<div class="g"><b>${g.name}<small>${(g.max !== undefined ? 'At most ' : 'At least ') + (g.max ?? g.min).toLocaleString('en-US') + (g.unit === '%' ? '%' : ' ' + g.unit)}</small></b>${[M.brass, M.steel].map(x => `<em class="${cok(g, x[g.k]) ? '' : 'no'}">${cf(g, x[g.k])}</em>`).join('')}</div>`).join('') + '<p class="key">Both with the crystal seat gauged and cut again. The allowed error there, 0.025 mm, is assumed until you have the gasket maker\'s sheet.</p>';
+$('ideas').innerHTML = D.ideas.map(([n, t, c, w]) => `<tr><td data-l="Idea">${n}</td><td data-l="Of 55">${t.reduce((a, b) => a + b, 0)}</td><td data-l="Call">${c}</td><td data-l="Why">${w}</td></tr>`).join('');
+D.days.forEach(([d, t, k], i) => $(i < 5 ? 'd1' : 'd2').insertAdjacentHTML('beforeend', `<div class="d${k ? ' now' : ''}"><b>${d}</b><div>${t}</div></div>`));
+$('gap').textContent = usd(D.gap); $('c1').textContent = D.caseRate.toFixed(0); $('c2').textContent = D.caseFor25;
+const n2 = v => +v.toPrecision(3) >= 100 ? Math.round(v).toLocaleString('en-US') : +v.toPrecision(3); $('inputs').innerHTML = Object.values(INPUTS).map(i => `<tr><td data-l="Input">${i.name}</td><td data-l="Low">${n2(i.lo)}</td><td data-l="Used">${n2(i.mid)}</td><td data-l="High">${n2(i.hi)}</td><td data-l="Basis">${i.tag === 'S' ? 'Seen: ' + i.src : 'Assumed'}</td></tr>`).join('');
+$('src').innerHTML = D.sources.map(([n, u]) => `<a href="${u}">${n}</a>`).join(', ') + '.';
+
+// ---- the watch ----
+{ const c = 320, R = rng(4), a = (d, r) => [c + r * Math.sin(d * Math.PI / 180), c - r * Math.cos(d * Math.PI / 180)].map(x => x.toFixed(1)).join(' '); let s = `<defs><linearGradient id="st" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3e4df"/><stop offset=".35" stop-color="#a9aca8"/><stop offset=".7" stop-color="#7b7f7c"/><stop offset="1" stop-color="#5b5f5d"/></linearGradient><linearGradient id="bz" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d4d5d0"/><stop offset=".5" stop-color="#8b8f8b"/><stop offset="1" stop-color="#6b6f6c"/></linearGradient><radialGradient id="dl" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#34383a"/><stop offset="1" stop-color="#1b1e1f"/></radialGradient><linearGradient id="cv" x1="0" x2="1"><stop offset="0" stop-color="#6d6a52"/><stop offset=".5" stop-color="#8d8969"/><stop offset="1" stop-color="#5c5945"/></linearGradient><clipPath id="body"><path d="M206 176 L212 104 Q216 92 230 94 L248 100 L392 100 L410 94 Q424 92 428 104 L434 176 A184 184 0 0 1 434 464 L428 536 Q424 548 410 546 L392 540 L248 540 L230 546 Q216 548 212 536 L206 464 A184 184 0 0 1 206 176Z"/></clipPath></defs>`;
+  s += `<ellipse cx="338" cy="340" rx="212" ry="222" fill="#04252a" opacity=".45"/>`;
+  for (const y of [-260, 500]) { s += `<rect x="238" y="${y}" width="164" height="400" fill="url(#cv)"/>`; for (let i = 0; i < 66; i++) s += `<path d="M238 ${y + 3 + i * 6}H402" stroke="#4b4938" stroke-opacity=".35" stroke-width="1.4"/>`; for (const x of [248, 392]) s += `<path d="M${x} ${y}V${y + 400}" stroke="#d8d3b4" stroke-width="2" stroke-dasharray="9 6"/>`; }
+  s += `<path d="M206 176 L212 104 Q216 92 230 94 L248 100 V150 H392 V100 L410 94 Q424 92 428 104 L434 176 A184 184 0 0 1 434 464 L428 536 Q424 548 410 546 L392 540 V490 H248 V540 L230 546 Q216 548 212 536 L206 464 A184 184 0 0 1 206 176Z" fill="url(#st)"/><rect x="500" y="294" width="34" height="52" rx="5" fill="url(#st)"/>`; for (let i = 0; i < 7; i++) s += `<path d="M504 ${299 + i * 7}H532" stroke="#4d514f" stroke-width="2.4"/>`;
+  s += '<g clip-path="url(#body)">'; for (const [x, y, k] of [[222, 108, 1], [418, 108, -1], [222, 532, -1], [418, 532, 1]]) { s += `<ellipse cx="${x}" cy="${y}" rx="17" ry="24" fill="#f2f2ec" opacity=".4"/>`; for (let i = 0; i < 60; i++) { const p = x + (R() - .5) * 36, q = y + (R() - .5) * 90, w = 3 + R() * 20, t = -1.2 * k + (R() - .5) * 1.1; s += `<path d="M${p.toFixed(1)} ${q.toFixed(1)}l${(w * Math.cos(t)).toFixed(1)} ${(w * Math.sin(t)).toFixed(1)}" stroke="${R() < .6 ? '#fff' : '#33403f'}" stroke-width="${(0.3 + R() * R() * 1.1).toFixed(2)}" opacity="${(0.25 + R() * .4).toFixed(2)}"/>`; } }
+  for (let i = 0; i < 170; i++) { const d = R() * 360, r = 174 + R() * 11, l = R() * R() * 16; s += `<path d="M${a(d, r)}A${r} ${r} 0 0 1 ${a(d + l, r + (R() - .5) * 5)}" fill="none" stroke="${R() < .6 ? '#fff' : '#33403f'}" stroke-width="${(0.3 + R() * .7).toFixed(2)}" opacity="${(0.2 + R() * .35).toFixed(2)}"/>`; }
+  s += '</g>';
+  s += `<circle cx="320" cy="320" r="172" fill="url(#bz)"/><circle cx="320" cy="320" r="171" fill="none" stroke="#eeeee8" stroke-width="1.6" opacity=".7"/>`; for (let i = 0; i < 26; i++) { const d = [40, 95, 130, 215, 300, 340][i % 6] + (R() - .5) * 34, l = 2 + R() * 14; s += `<path d="M${a(d, 170.5)}A170.5 170.5 0 0 1 ${a(d + l, 170.5)}" fill="none" stroke="#fff" stroke-width="${(0.8 + R() * 2.4).toFixed(1)}" stroke-linecap="round" opacity="${(0.35 + R() * .5).toFixed(2)}"/>`; } for (let i = 0; i < 80; i++) { const d = R() * 360, r = 155 + R() * 15; s += `<path d="M${a(d, r)}L${a(d + (R() - .5) * 9, r + (R() - .5) * 8)}" stroke="${R() < .55 ? '#fff' : '#2d3837'}" stroke-width="${(0.3 + R() * .7).toFixed(2)}" opacity="${(0.2 + R() * .4).toFixed(2)}"/>`; }
+  s += `<circle cx="320" cy="320" r="152" fill="#121516"/><circle cx="320" cy="320" r="148" fill="url(#dl)"/>`; for (let i = 0; i < 60; i++) s += `<path d="M${a(i * 6, 143)}L${a(i * 6, i % 5 ? 136 : 130)}" stroke="#e9e6d6" stroke-width="${i % 5 ? 1.6 : 4}"/>`;
+  s += '</svg>'.slice(0, 0); for (let h = 1; h <= 12; h++) { const [x, y] = a(h * 30, 108).split(' '); s += `<text x="${x}" y="${+y + 11}" text-anchor="middle" style="font:600 ${h % 3 ? 27 : 33}px 'Barlow Semi Condensed',Barlow,sans-serif;fill:#e9e6d6">${h}</text>`; }
+  const hand = (d, L, w, tail) => `<g transform="rotate(${d} 320 320)"><path d="M${320 - w} ${320 + tail}L${320 - w * .8} ${320 - L + 16}L320 ${320 - L}L${320 + w * .8} ${320 - L + 16}L${320 + w} ${320 + tail}Z" fill="#cfd1cc"/><path d="M${320 - w * .45} 292L${320 - w * .4} ${320 - L + 20}L320 ${320 - L + 9}L${320 + w * .4} ${320 - L + 20}L${320 + w * .45} 292Z" fill="#f1eedc"/></g>`; s += `<g opacity=".35" transform="translate(3 5)">${hand(304.5, 82, 7, 14).replace(/#\w{6}/g, '#000')}${hand(54, 126, 5.5, 16).replace(/#\w{6}/g, '#000')}</g>` + hand(304.5, 82, 7, 14) + hand(54, 126, 5.5, 16) + `<path d="M320 356V190" stroke="#d2452f" stroke-width="2.4" transform="rotate(204 320 320)"/><circle cx="320" cy="320" r="8" fill="#d2452f"/><circle cx="320" cy="320" r="3" fill="#7d2417"/><path d="M196 252A148 148 0 0 1 292 175L262 236A110 110 0 0 0 222 270Z" fill="#fff" opacity=".07"/>`;
+  s += `<g stroke="#d9ebec" stroke-width="1.3" fill="none"><path d="M430 118L486 82H498"/><path d="M536 320H566"/><path d="M172 415L118 470H106"/></g><text x="504" y="80" class="l">Wear on the</text><text x="504" y="102" class="l">lug tips</text><text x="570" y="315" class="l">Worn</text><text x="570" y="337" class="l">crown</text><text x="100" y="468" text-anchor="end" class="l">Dial stays</text><text x="100" y="490" text-anchor="end" class="l">clean</text>`; $('watch').innerHTML = s; }
+}
+</script>
+</body>
+</html>

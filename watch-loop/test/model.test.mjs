@@ -1,0 +1,21 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { FIRST, GOALS, INPUTS, mids, averages, draw, rng, unit, start, score, met, miss, caseUnit } from '../model.mjs';
+import { run, CHANGES } from '../loop.mjs';
+const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} vs ${b}`);
+test('every range holds its middle value, and every sourced price names its source', () => { for (const [k, i] of Object.entries(INPUTS)) { assert.ok(i.lo <= i.mid && i.mid <= i.hi, k); if (i.tag === 'S') assert.ok(i.src, k); } });
+test('watch cost worked by hand', () => {
+  const s = { make: 'buy', movement: 'trade', caseKit: 'basic', strap: 'basic', channel: 'direct', price: 395, stock: 0, lead: 'case', group: 5 }, u = unit(s, mids());
+  const parts = 64 + 29 + 33 + 20 + 19, cost = parts + 3 + 16 + 0.08 * parts + 0.06 * (64 + 16) + 0.03 * 395 + 0.30; near(u.cost, cost); near(u.left, 395 - cost); near(u.hours, 0.8 * (1.25 + 0.75 + 0.5) + 0.6 + 1.0 + 0.5);
+});
+test('Etsy fee worked by hand', () => near(unit({ ...FIRST, price: 400 }, mids()).lines['Selling fees'], 400 * 0.095 + 0.45));
+test('first cash worked by hand', () => { near(start({ ...FIRST, make: 'buy', lead: 'case', caseKit: 'basic', stock: 0 }, mids()).cash, 29 + 49 + 20); });
+test('stock of ten counts as cash at risk', () => { const s = { ...FIRST, make: 'buy' }, v = mids(); near(start(s, v).cash - start({ ...s, stock: 0 }, v).cash, 10 * unit(s, v).parts); });
+test('the loop never un-meets a goal and always helps', () => { const o = run(); let r = o.start.r; for (const x of o.steps) { for (const g of GOALS) if (met(g, r)) assert.ok(met(g, x.r), `${x.name} broke ${g.k}`); assert.ok(miss(x.r) < miss(r)); r = x.r; } });
+test('the loop reports the same answer every time', () => assert.deepEqual(run().r.odds, run().r.odds));
+test('quartz is barred, not just unlucky', () => { assert.ok(CHANGES.find(c => c.id === 'quartz').bar); assert.notEqual(run().set.movement, 'quartz'); });
+test('odds agree with a fresh, larger draw', () => { const s = run().set; assert.ok(Math.abs(score(s, 2000).odds - score(s, 20000).odds) < 3); });
+test('a $95 case pays under $25 an hour, and $112 pays over', () => { assert.ok(caseUnit(averages(), 95).perHour < 25 && caseUnit(averages(), 112).perHour > 25); });
+test('flat draws are harsher than peaked ones', () => { const s = run().set; assert.ok(score(s, 2000, {}, true).odds < score(s).odds); });
+test('the average sits inside its own likely range, for every step of the loop', () => { const o = run(); for (const r of [o.start.r, ...o.steps.map(x => x.r)]) assert.ok(r.range.left[0] < r.left && r.left < r.range.left[1], r.left); });
+test('the cost lines and what is left add up to the price', () => { const r = run().r; near(Object.values(r.unit.lines).reduce((a, b) => a + b, 0) + r.left, r.price, 1e-6); });
+test('draws stay in range and average to the three-point mean', () => { const r = rng(3), n = 20000, t = {}; for (let i = 0; i < n; i++) { const q = draw(r); for (const k in q) { assert.ok(q[k] >= INPUTS[k].lo - 1e-9 && q[k] <= INPUTS[k].hi + 1e-9, k); t[k] = (t[k] || 0) + q[k] / n; } } const a = averages(); for (const k in a) assert.ok(Math.abs(t[k] / a[k] - 1) < 0.02, k); });

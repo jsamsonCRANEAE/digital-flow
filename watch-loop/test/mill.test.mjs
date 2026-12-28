@@ -1,0 +1,11 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { params as P, physics as X } from '../mill/physics.mjs';
+import { CASE, BAR, volume, job, caseLoop, CASE_GOALS, METALS } from '../mill/case.mjs';
+test('physics still gives the mill twin\'s published stiffness', () => { const c = X.compliance({ frame: 'thin', stiff: 1 }, X.draw()); const k = Math.min(...['X', 'Y', 'Z'].map(a => 1 / c[a] / 1e3)); assert.ok(Math.abs(k - 12.42) < 0.02, k); });
+test('the movement fits the case and the bar holds it', () => { assert.ok(CASE.bore > 29.36 && CASE.seat > CASE.bore && CASE.back < CASE.d - 3); assert.ok(BAR.L > CASE.lugs && BAR.W > CASE.d && BAR.H > CASE.h); });
+test('metal removed is the bar less the case', () => { const v = volume(); assert.ok(Math.abs(v.bar - v.kept - v.cut) < 1e-6 && v.kept > 2000 && v.kept < 8000); });
+test('cutting power worked by hand: shearing the chip plus rubbing along the edge', () => {
+  const M = METALS.steel, c = M.cuts.brisk, r = job({ metal: 'steel', cut: 'brisk' }), arc = Math.acos(1 - 2 * c.ae / c.D);      // radians of each turn a flute spends in metal
+  const shear = M.kc[1] * r.mrr / 60e3, edge = M.ke[1] * M.flutes * c.ap * arc / (2 * Math.PI) * (M.vc / 60); assert.ok(Math.abs(r.power - shear - edge) < 0.02 * r.power, `${r.power} vs ${shear} + ${edge}`);
+});
+test('case loop ends with every goal met and breaks none on the way', () => { const o = caseLoop(), ok = (g, r) => g.max !== undefined ? r[g.k] <= g.max : r[g.k] >= g.min; let r = o.start.r; for (const s of o.steps) { for (const g of CASE_GOALS) if (ok(g, r)) assert.ok(ok(g, s.r)); r = s.r; } assert.ok(CASE_GOALS.every(g => ok(g, o.r))); });
