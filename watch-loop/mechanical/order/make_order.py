@@ -17,7 +17,7 @@ JOBS = [
     ('5_front', 'Front', SS4, '.060', 1.52, 1, 2, 'M2 x 0.4, the one round hole', 'No finish', (50, 44)),
     ('6_panel', 'Panel with the alarm slot', SS4, '.030', .76, 1, 3, 'none', 'No finish', (13.07, 7.13)),
     ('7_porthole', 'Porthole ring', SS4, '.048', 1.22, 1, 3, 'none', 'No finish', (11, 11)),
-    ('8_seal_inner', 'Seal frame, inner', SS4, '.030', .76, 1, 2, 'none', 'No finish', (39.8, 34.4)),
+    ('8_seal_inner', 'Seal frame, inner', SS4, '.030', .76, 1, 2, 'none', 'No finish', (40.1, 34.6)),
     ('9_seal_outer', 'Seal frame, outer', SS4, '.030', .76, 1, 2, 'none', 'No finish', (49.7, 43.7)),
     ('10_drill_jig', 'Drill guide for the six screw holes. Not part of the watch', SS4, '.125', 3.18, 1, 1, 'none', 'No finish', (50, 44)),
     ('11_window_acrylic', 'Window to practise with, instead of glass. Exact size, tough, but it scratches', 'Acrylic, clear', '.063', 1.6, 1, 2, 'none', 'No finish. Leave the film on', (37.9, 32.4)),
@@ -69,7 +69,7 @@ def prove(name, want):
 
 if __name__ == '__main__':
     src = {n: p if (p := PLATES / f'{n}_{mm}mm.dxf').exists() else None for n, _, _, _, mm, *_ in JOBS if n not in ('2_body_no_holes', '10_drill_jig', '11_window_acrylic')}       # by exact thickness, so an old file is never picked up
-    if missing := [n for n, p in src.items() if not p]: raise SystemExit(f'{PLATES} has no {missing}. Apply mechanical/watch_changes.patch, then run cad/watch.py')
+    if missing := [n for n, p in src.items() if not p]: raise SystemExit(f'{PLATES} has no {missing}. Run cad/watch.py first')
     for old in HERE.glob('*.dxf'): old.unlink()
     shape = {n: (lambda s, c: (loops(s), c))(*pieces(p)) for n, p in src.items()}
     shape['2_body_no_holes'] = (shape['2_body_with_lugs'][0], []); shape['10_drill_jig'] = (shape['3_body'][0], shape['2_body_with_lugs'][1])

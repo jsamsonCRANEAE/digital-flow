@@ -12,7 +12,7 @@ Open `build-book.html` in a browser first. It has the steps in order, with tick 
 | 1-on-your-desk | Now | The program for the ready-made test board |
 | 2-print-in-plastic | The desk watch works | The whole case for a 3D printer, and the paper check for the circuit board |
 | 3-circuit-board | The plastic case fits and the paper check passes | Files to order the board, the circuit drawing, the first-power sheet, the program |
-| 4-steel-case | You have worn the plastic one | Cutting files, 16 drawings, printed helpers, the full guide |
+| 4-steel-case | You have worn the plastic one | Cutting files, 17 drawings, printed helpers, the full guide |
 
 `parts-list.xlsx` is every part and price in one place.
 
@@ -20,7 +20,7 @@ Open `build-book.html` in a browser first. It has the steps in order, with tick 
 """
 FILES = {'build-book.html': 'book/index.html', 'parts-list.xlsx': 'bom/watch_bom.xlsx',
   '1-on-your-desk': ['firmware/release/watch_bench.bin', 'firmware/release/watch_bench.hex', 'firmware/release/BUILD.txt'],
-  '2-print-in-plastic': ['mechanical/print/plastic_*.stl', 'electronics/order/print_check.pdf'],
+  '2-print-in-plastic': ['mechanical/print/plastic_*.stl', 'electronics/order/print_check.pdf', 'cad/drawings/17_putting_the_board_in.pdf'],
   '3-circuit-board': ['electronics/order/*', 'electronics/bringup.md', 'electronics/out/schematic_pages.pdf', 'electronics/out/board.step', 'firmware/release/watch_board.bin', 'firmware/release/watch_board.hex'],
   '4-steel-case': ['mechanical/ASSEMBLY.md', 'mechanical/parts.csv', 'mechanical/tools.csv', 'cad/drawings/00_all_sheets.pdf'],
   '4-steel-case/cut': ['mechanical/order/*.dxf', 'mechanical/order/order.csv'],

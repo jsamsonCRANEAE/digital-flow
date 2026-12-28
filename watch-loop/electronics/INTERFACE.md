@@ -47,7 +47,7 @@ The I2C pull-ups go to a supply that stays on. The motor driver must not drag th
 
 ## Shape, millimetres. x right and y towards 12 o'clock, seen from the front
 
-- Pocket in the steel: 33.0 x 38.5, corners r 0.5, centred on 0, 0. Every part goes on the board's underside, facing the clear back.
+- Pocket in the steel: 33.0 x 38.5, corners r 0.5, centred on 0, 0. The 6 o'clock wall of both body plates steps back 0.3 over the middle 15.4, so the ribbon does not rub. Every part goes on the board's underside, facing the clear back.
 - Board: 32 x 37.65 x 0.8, with a notch at the bottom for the ribbon. The corners are in `out/placement.json`, `board.corners`.
 - Knob axis: x = 12.6, y = -17.6. The sensor's centre must be within 1.5 mm of it.
 - Display ribbon: 12.5 wide, centred on x = 0, 14.3 long (maker's drawing, page 7), wraps the bottom edge, hangs in a loop up to 2.2 below the board and ends in a 24-pin socket at y = -8.85. The path is in `ribbon.path_y_height`. No parts under it. Lay a real one on `order/print_check.pdf`, sheet 3, before ordering boards.

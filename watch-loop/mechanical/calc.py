@@ -7,12 +7,12 @@ Formulas
   flat rubber ring         pressure = Ec x squeeze share, Ec = 4/3 E (1 + 0.73 S^2), S = width / (2 x thickness) when the faces grip it; about E when they slip
   magnet, screw, stretch   F = torque / (0.2 x diameter); ring stretch = path length / (pi x inside diameter) - 1
 Tolerances marked m are from memory of the standards, not looked up. Measure your own parts."""
-import math, pathlib, sys
+import json, math, pathlib, sys
 import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sl
 HERE = pathlib.Path(__file__).resolve().parent; CAD = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE.parent / 'cad'; sys.path.insert(0, str(CAD))
 import watch as W
 g, z = W.g, W.z
-if not hasattr(g, 'cord'): raise SystemExit('This model is the old one. Apply mechanical/watch_changes.patch to cad/watch.py first')
+PLACE = json.loads((CAD.parent / 'electronics' / 'out' / 'placement.json').read_text())                          # the board's own numbers
 M1 = .00981                                                                       # N/mm2 for 1 m of water
 PC, NU, RUBBER = 2350., .37, 5.5                                                  # stiffness of polycarbonate, its Poisson ratio, and of 70 Shore A nitrile. m
 
@@ -50,7 +50,7 @@ class Back:
 push = lambda s, d, E=RUBBER: E * d * (1.25 * s ** 1.5 + 50 * s ** 6)
 def oring(t, screws, gap, cord=g.cord * .985, F=150):
     """Least and most squeeze round the ring, percent, and how far the middle moves in, at 0, 1 and 30 m."""
-    b = Back(t); iw, il, ir, cw = g.ring_w, g.ring_l, g.ring_r, g.groove; stop = ((edge(b.x, b.y, iw, il, ir) <= 0) & (edge(b.x, b.y, g.in_w - 1, g.in_l - .5, .5) >= 0)) | ((edge(b.x, b.y, iw + 2 * cw, il + 2 * cw, ir + cw) >= 0) & (edge(b.x, b.y, g.w, g.l, g.r) <= .01)); r = edge(b.x, b.y, iw + cw, il + cw, ir + cw / 2); wt = np.maximum(0, 1 - abs(r)) * (abs(r) <= .75); wt *= path(cw / 2) / wt.sum(); kc = 2e4 * b.a * stop; out = []
+    b = Back(t); iw, il, ir, cw = g.ring_w, g.ring_l, g.ring_r, g.groove; stop = ((edge(b.x, b.y, iw, il, ir) <= 0) & (edge(b.x, b.y, g.in_w, g.in_l, g.ring_in_r) >= 0)) | ((edge(b.x, b.y, iw + 2 * cw, il + 2 * cw, ir + cw) >= 0) & (edge(b.x, b.y, g.w, g.l, g.r) <= .01)); r = edge(b.x, b.y, iw + cw, il + cw, ir + cw / 2); wt = np.maximum(0, 1 - abs(r)) * (abs(r) <= .75); wt *= path(cw / 2) / wt.sum(); kc = 2e4 * b.a * stop; out = []
     def spring(w): d = np.clip((cord - gap - w) / cord, 1e-9, .6); on = cord - gap - w > 0; return np.where(on, push(d, cord), 0) * wt - kc * np.minimum(w, 0), np.where(on, RUBBER * (1.875 * d ** .5 + 300 * d ** 5) * wt, 0) + kc * (w <= 0) + 1e-9
     for m in (0, 1, 30): w = b.settle(b.load(m * M1, lambda x, y: edge(x, y, iw + cw, il + cw, ir + cw / 2) < 0, screws, F), spring); s = (cord - gap - w[wt > 0]) / cord * 100; out.append((s.min(), s.max(), -w[(abs(b.x) < .6) & (abs(b.y) < .6)].mean()))
     return out
@@ -71,12 +71,16 @@ if __name__ == '__main__':
     cutter = [('pocket edge, laser', -.065, .065), ('plates out of line', -.10, 0), ('display outline', -.10, .10), ('where you set it', -.05, .05)]
     corner = lambda r: min(g.in_l / 2 - W.DISP_Y - g.disp_l / 2, r - math.hypot(max(0, g.disp_w / 2 - g.in_w / 2 + r), max(0, W.DISP_Y + g.disp_l / 2 - g.in_l / 2 + r)) if r > .6 else 9)
     stack('as first drawn, pocket corners R1.2', corner(1.2), cutter); stack(f'now, corners R{g.in_r}', corner(g.in_r), cutter)
+    wall = min(y for y, _ in PLACE['ribbon']['path_y_height']) - .05 + g.in_l / 2; print(f'  ribbon to the lower steel wall: film middle at {wall + .05 - g.in_l / 2:.2f}, 0.1 thick, wall at {-g.in_l / 2:.2f}')
+    stack('  with a straight wall', wall, cutter); stack(f'  now, wall stepped back {g.relief} over {g.relief_w} of its width', wall + g.relief, cutter)
+    pic = json.loads((CAD / 'out' / 'checks.json').read_text())['room_on_the_way_in_mm']; print('  on the way in through the open back, each side at the tightest: ' + ', '.join(f'{k.replace("coin_", "")} {v}' for k, v in pic.items()) + '. Take 0.15 off for cutting and glue')
     head('2. Glass in its pocket, each side'); stack('gap', g.win_gap, [('pocket, laser', -.065, .065), ('plates out of line', -.10, 0), ('glass cut 0 to 0.2 small', 0, .10)])
     stack('glass below the top of its frame, with 0.08 of glue', g.frame + .08 - g.win_t, [('.060 plate', -.15, .15), ('glass', -.05, .05), ('glue', -.03, .05)])
     head('3. The seal'); per = path(0); s0 = 1 - g.gasket / (g.cord * .985)
     print(f'  ring stretched {100 * (per / math.pi / g.ring_id - 1):.1f}% round the inner frame; fills {100 * math.pi / 4 * (g.cord * .985) ** 2 / g.gasket / g.groove:.0f}% of the groove; pushes {push(s0, g.cord * .985):.2f} N/mm, {push(s0, g.cord * .985) * path(g.groove / 2):.0f} N in all')
     for t, lo, hi in (('frames as they come, glued', g.gasket - .08, g.gasket + .08 + .06), ('frames sanded to 0.70 to 0.78', .70, .78)): c0, c1 = (g.cord - .08) * .985, (g.cord + .08) * .985; print(f'  {t}: squeeze {100 * (1 - hi / c0):.0f} to {100 * (1 - lo / c1):.0f}% over cord 0.92 to 1.08')
     four = [(a * 14, b * 21.6) for a in (-1, 1) for b in (-1, 1)]; lone = lambda E, S: 4 / 3 * E * (1 + .73 * S * S)
+    c_ = g.ring_r - math.hypot(g.in_w / 2 - g.ring_in_r - g.ring_w / 2 + g.ring_r, g.in_l / 2 - g.ring_in_r - g.ring_l / 2 + g.ring_r) - g.ring_in_r; print(f'  inner frame: {(g.ring_w - g.in_w) / 2:.2f} wide at the sides, {(g.ring_l - g.in_l) / 2:.2f} top and bottom, {c_:.2f} at the corners')
     print(f'  as first drawn: a flat 40 Shore silicone ring needs about {.2 * lone(1.5, 5.3) * 750:.0f} N for 20% squeeze if the faces grip it, {.2 * 1.5 * 750:.0f} N if greased. Four M2 screws give about 600'); a, m = flat_ring(2., four, lone(1.5, 5.3)); print(f'      plate model: {a:.0f}% at the screws, {m:.0f}% at the middle of the long sides. Below zero means it has lifted off')
     for t, sc, n in ((2., four, '2 mm back, four corner screws'), (3., four, '3 mm back, four corner screws'), (2., W.SCREWS, '2 mm back, six screws'), (g.back, W.SCREWS, f'{g.back:g} mm back, six screws, as now')):
         print(f'  O-ring, {n}: ' + '; '.join(f'{m} m {lo:.0f} to {hi:.0f}%, middle in {c:.2f}' for m, (lo, hi, c) in zip((0, 1, 30), oring(t, sc, g.gasket))))
@@ -87,9 +91,8 @@ if __name__ == '__main__':
     spare = room - g.cell_h; print(f'  room under the board {room:.2f}; a 5.0 cell leaves {spare:.2f} for the flat spring (1.05 free) and the pad'); tol = [('.030 plate', -.08, .08), ('.187 plate m', -.35, .35), ('.125 plate m', -.25, .25), ('two glue lines', 0, .16), ('display and board', -.18, .18), ('foams', -.1, .1)]
     for t, r_, pad in (('as first drawn, 0.5 pad', 6.08, .5), (f'now, 1.6 soft pad', room, 1.6)):
         for cell in (5.0, 4.8, 4.6): stack(f'{t}, cell {cell}: spring and pad pressed by', 1.05 + pad + cell - r_, [(n, -b, -a) for n, a, b in tol])
-    ring = g.cell_d / 2 + .08; pr = lambda dia, shift=0: .28 + shift - (g.cell_d - dia) / 2 - (ring - dia / 2)
-    for sh in (0, .15): print(f'  side spring with the cell and ring {sh} further right: pressed ' + ', '.join(f'{pr(d, sh):+.2f} by a {d} cell' for d in (24.5, 24.35, 24.2)) + '. Each can move 0.1 more either way')
+    q = json.loads((CAD / 'out' / 'checks.json').read_text())['cell_springs']; print(f"  side spring, {PLACE['side_spring']['degrees_below_3_o_clock']} degrees below 3 o'clock: pressed {q['side_pressed_by_biggest']:.2f} by a 24.5 cell, {q['side_pressed_by_smallest_pushed_away']:.2f} by a 24.2 one pushed hard against the far side of its ring. Its own bulge may be 0.25 out, says Keystone")
     head('6. Knob'); stack('air under the knob at rest', g.lift, [('sleeve length', -.05, .05), ('knob, printed', -.10, .10), ('coat on the front', -.08, -.03)]); stack('air left when pressed 0.3', g.lift - .3, [('sleeve length', -.05, .05), ('knob, printed', -.10, .10), ('coat on the front', -.08, -.03)])
     space = g.lift + .15; A = math.pi / 4 * ((g.mag_od - .2) ** 2 - (g.mag_id + .2) ** 2); print(f'  the ring under the magnet has {space:.2f} at rest and {space - .3:.2f} pressed. Solid silicone would need tens of newtons. 0.8 foam is squeezed {100 * (1 - space / .8):.0f}% then {100 * (1 - (space - .3) / .8):.0f}%: about {.062 * A:.0f} N at rest, a guess of {.25 * A:.0f} N pressed')
     q = math.hypot(g.knob_x - g.w / 2 + g.r, W.CHIN_Y + g.l / 2 - g.r); print(f'  edge radius at which the knob rim leaves the flat: {g.r - q - g.knob_d / 2:.2f}; it is {g.soft}. Knob axis to the sensing spot at (12.72, -17.8): {math.hypot(g.knob_x - 12.72, W.CHIN_Y + 17.8):.2f}')
-    head('7. Motor to the back'); stack('gap to fill', room - 3.25, [(n, a, b) for n, a, b in tol] + [('motor height', -.1, .1)]); print('  far too wide a spread for one fixed spacer: measure with putty and pick one of seven printed heights')
+    head('7. Motor to the back'); stack('gap to fill', room - PLACE['parts']['M1']['height'], [(n, a, b) for n, a, b in tol] + [('motor height', -.1, .1)]); print('  far too wide a spread for one fixed spacer: measure with putty and pick one of seven printed heights')

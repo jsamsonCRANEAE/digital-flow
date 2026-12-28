@@ -19,7 +19,7 @@ front,marks 0.08 deep,single-line etching is not for looks and cannot be combine
 panel,"0.76, 7.13 x 13.07, walls 1.39",at least 6.35 x 9.5; walls at least the thickness,pass,"small: buy three. Deburring and coating need 25 x 76, so do both by hand",https://sendcutsend.com/materials/min-max/,2026-12-28
 porthole ring,thickness 1.1,".030, .048, .060 only",fail,1.22 (.048): port_t = 1.22. Still 0.3 below the front,https://sendcutsend.com/materials/stainless-steel/,2026-12-28
 porthole ring,"11 across, wall 1.35",at least 6.35 x 9.5; wall at least the thickness,pass,,https://sendcutsend.com/materials/min-max/,2026-12-28
-seal frames,"0.76, narrowest 0.9",at least the thickness,pass,"new parts, they replace the flat rubber ring",https://sendcutsend.com/materials/stainless-steel/,2026-12-28
+seal frames,"0.76, narrowest 0.8 along the sides, 0.59 at the inner frame's corners","at least the thickness is preferred; never under half of it, 0.38",pass,"new parts, they replace the flat rubber ring. Its opening is the pocket, so the glass and the board can pass",https://sendcutsend.com/materials/stainless-steel/,2026-12-28
 drill guide,"holes 1.66 in 3.18, 1.67 to the edge",at least 1.59,pass,a tool,https://sendcutsend.com/guidelines/sheet-cutting/,2026-12-28
 practice window,"acrylic 1.6, 32.4 x 37.9",.063 in clear is in stock; at least 4.7 x 9.5; tolerance 0.23,pass,real glass has to be cut at home,https://sendcutsend.com/materials/acrylic/,2026-12-28
 all plates,tolerance,"0.13 (.005 in) on steel, 0.13 to 0.25 on polycarbonate",pass,the stacks in calc.py use it,https://sendcutsend.com/materials/stainless-steel/,2026-12-28

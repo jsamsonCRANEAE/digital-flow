@@ -4,6 +4,12 @@
       pocket edge, laser -0.07/+0.07; plates out of line -0.10/+0.00; display outline -0.10/+0.10; where you set it -0.05/+0.05
   now, corners R0.5: 0.35 by the model. Worst +0.04 to +0.57, likely +0.16 to +0.44 mm
       pocket edge, laser -0.07/+0.07; plates out of line -0.10/+0.00; display outline -0.10/+0.10; where you set it -0.05/+0.05
+  ribbon to the lower steel wall: film middle at -19.12, 0.1 thick, wall at -19.25
+    with a straight wall: 0.08 by the model. Worst -0.24 to +0.29, likely -0.11 to +0.17 mm
+      pocket edge, laser -0.07/+0.07; plates out of line -0.10/+0.00; display outline -0.10/+0.10; where you set it -0.05/+0.05
+    now, wall stepped back 0.3 over 15.4 of its width: 0.38 by the model. Worst +0.06 to +0.59, likely +0.19 to +0.47 mm
+      pocket edge, laser -0.07/+0.07; plates out of line -0.10/+0.00; display outline -0.10/+0.10; where you set it -0.05/+0.05
+  on the way in through the open back, each side at the tightest: window 0.22, display 0.34, board 0.3, cell 0.7. Take 0.15 off for cutting and glue
 
 2. Glass in its pocket, each side
   gap: 0.30 by the model. Worst +0.13 to +0.46, likely +0.20 to +0.40 mm
@@ -12,15 +18,16 @@
       .060 plate -0.15/+0.15; glass -0.05/+0.05; glue -0.03/+0.05
 
 3. The seal
-  ring stretched 2.2% round the inner frame; fills 74% of the groove; pushes 0.78 N/mm, 116 N in all
+  ring stretched 3.3% round the inner frame; fills 74% of the groove; pushes 0.78 N/mm, 117 N in all
   frames as they come, glued: squeeze 1 to 36% over cord 0.92 to 1.08
   frames sanded to 0.70 to 0.78: squeeze 14 to 34% over cord 0.92 to 1.08
+  inner frame: 0.80 wide at the sides, 0.80 top and bottom, 0.59 at the corners
   as first drawn: a flat 40 Shore silicone ring needs about 6452 N for 20% squeeze if the faces grip it, 225 N if greased. Four M2 screws give about 600
       plate model: 16% at the screws, -9% at the middle of the long sides. Below zero means it has lifted off
-  O-ring, 2 mm back, four corner screws: 0 m 10 to 23%, middle in -0.08; 1 m 13 to 23%, middle in -0.02; 30 m 11 to 23%, middle in 0.69
-  O-ring, 3 mm back, four corner screws: 0 m 16 to 23%, middle in -0.04; 1 m 18 to 23%, middle in -0.02; 30 m 19 to 23%, middle in 0.21
-  O-ring, 2 mm back, six screws: 0 m 18 to 23%, middle in 0.00; 1 m 18 to 23%, middle in 0.02; 30 m 18 to 23%, middle in 0.42
-  O-ring, 3 mm back, six screws, as now: 0 m 21 to 23%, middle in 0.00; 1 m 21 to 23%, middle in 0.01; 30 m 21 to 23%, middle in 0.13
+  O-ring, 2 mm back, four corner screws: 0 m 10 to 23%, middle in -0.08; 1 m 12 to 23%, middle in -0.02; 30 m 15 to 23%, middle in 0.91
+  O-ring, 3 mm back, four corner screws: 0 m 16 to 23%, middle in -0.04; 1 m 17 to 23%, middle in -0.02; 30 m 20 to 23%, middle in 0.27
+  O-ring, 2 mm back, six screws: 0 m 18 to 23%, middle in 0.00; 1 m 18 to 23%, middle in 0.02; 30 m 16 to 23%, middle in 0.54
+  O-ring, 3 mm back, six screws, as now: 0 m 21 to 23%, middle in 0.00; 1 m 21 to 23%, middle in 0.01; 30 m 21 to 23%, middle in 0.16
 
 4. Bow of the back under water, checked by hand
   2 mm: 1 m 0.011 (clamped) to 0.035 mm (loose), stress up to 1 N/mm2; 30 m 0.327 (clamped) to 1.038 mm (loose), stress up to 30 N/mm2. Polycarbonate yields near 60
@@ -42,8 +49,7 @@
       .030 plate -0.08/+0.08; .187 plate m -0.35/+0.35; .125 plate m -0.25/+0.25; two glue lines -0.16/+0.00; display and board -0.18/+0.18; foams -0.10/+0.10
   now, 1.6 soft pad, cell 4.6: spring and pad pressed by: 0.91 by the model. Worst -0.21 to +1.87, likely +0.34 to +1.32 mm
       .030 plate -0.08/+0.08; .187 plate m -0.35/+0.35; .125 plate m -0.25/+0.25; two glue lines -0.16/+0.00; display and board -0.18/+0.18; foams -0.10/+0.10
-  side spring with the cell and ring 0 further right: pressed +0.20 by a 24.5 cell, +0.05 by a 24.35 cell, -0.10 by a 24.2 cell. Each can move 0.1 more either way
-  side spring with the cell and ring 0.15 further right: pressed +0.35 by a 24.5 cell, +0.20 by a 24.35 cell, +0.05 by a 24.2 cell. Each can move 0.1 more either way
+  side spring, 38 degrees below 3 o'clock: pressed 0.73 by a 24.5 cell, 0.35 by a 24.2 one pushed hard against the far side of its ring. Its own bulge may be 0.25 out, says Keystone
 
 6. Knob
   air under the knob at rest: 0.42 by the model. Worst +0.19 to +0.54, likely +0.25 to +0.48 mm
@@ -54,6 +60,6 @@
   edge radius at which the knob rim leaves the flat: 2.73; it is 2.6. Knob axis to the sensing spot at (12.72, -17.8): 0.23
 
 7. Motor to the back
-  gap to fill: 3.09 by the model. Worst +2.03 to +4.31, likely +2.67 to +3.67 mm
+  gap to fill: 2.94 by the model. Worst +1.88 to +4.16, likely +2.52 to +3.52 mm
       .030 plate -0.08/+0.08; .187 plate m -0.35/+0.35; .125 plate m -0.25/+0.25; two glue lines +0.00/+0.16; display and board -0.18/+0.18; foams -0.10/+0.10; motor height -0.10/+0.10
   far too wide a spread for one fixed spacer: measure with putty and pick one of seven printed heights

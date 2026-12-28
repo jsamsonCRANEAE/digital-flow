@@ -31,7 +31,7 @@ export const STAGES = [
       ['pl-files', 'Get the files', 'They are in the build pack I sent you, in the folder <b>print-in-plastic</b>. Six files: body, back, window frame, panel, porthole ring, knob.'],
       ['pl-print', 'Print them, or have them printed', 'Resin gives the best surface, at 0.05 mm layers. PETG at 0.12 mm works too. The body prints face down, the knob right way up.', 'a body 44 by 62 mm that feels like the finished watch, only lighter.'],
       ['pl-display', 'Slide the display in from behind', 'Do it before any glue. The picture should sit level in the opening, with an even pale border.', 'a gap you can see on all four sides, about the thickness of a business card.', 'the glass touches the wall anywhere. Do not force it: measure the display and tell me.'],
-      ['pl-ribbon', 'Fold the ribbon round a paper board', 'Print the board check sheet at 100%, glue it to 0.8 mm card, cut it out, and see where the ribbon really ends.', 'the ribbon end lands on the printed socket.', 'it is more than 1 mm out. The socket has to move before you order boards.'],
+      ['pl-ribbon', 'Fold the ribbon round a card board', 'Print sheet 1 of the board check at 100%, glue the small drawing to 0.8 mm card and cut it out, ribbon notch included. Lay it on the display with 0.5 mm of foam or paper between, and fold the ribbon over as sheet 17 shows.', 'the ribbon passes the socket’s mouth and reaches at least 1.3 mm in, with a little left to hang in a loop.', 'it does not reach, or has to be pulled. The socket must move before you order boards.'],
       ['pl-cell', 'Drop in a coin cell and the motor', 'Both should clear the back.'],
       ['pl-knob', 'Fit the knob and its magnet', 'It should turn freely and press down about 0.3 mm. Hold the sensor board behind the display and watch the self-test count clicks.', '24 clicks a turn.'],
       ['pl-wear', 'Wear it for a day', 'It is about 15 mm thick. Under a cuff, on a bike, at a desk.', '', 'it is too big for you. Changing plastic is free, and changing steel is not.'],
@@ -73,7 +73,7 @@ export const STAGES = [
     { k: 'note', t: '<p><b>What it costs.</b> One watch uses about $150 of parts, but glue, paint, screws and O-rings come in packs. Expect about $530 the first time and up to $325 of tools you may not have. Later watches need far less.</p>' },
     { cols: [[{ k: 'h', t: 'Cut parts' }, { k: 'csv', src: 'order' }], [{ k: 'h', t: 'Everything else' }, { k: 'csv', src: 'parts' }]] },
     { k: 'h', t: 'Tools' }, { k: 'csv', src: 'tools' },
-    { k: 'h', t: 'Build it' }, { k: 'p', t: 'This is the short form. The full guide, <b>ASSEMBLY.md</b>, and 16 drawings are in the build pack. Read the whole guide once before you start.' },
+    { k: 'h', t: 'Build it' }, { k: 'p', t: 'This is the short form. The full guide, <b>ASSEMBLY.md</b>, and 17 drawings are in the build pack. Read the whole guide once before you start.' },
     { k: 'steps', a: [
       ['st-practise', 'Practise on scrap', 'Drill and tap M2 in stainless until three in a row are clean. Glue two scraps and try to break them. Round an edge. Paint a scrap.'],
       ['st-check', 'Measure every plate and flatten the faces', 'Write down each thickness. Rub each face on 220 grit taped to glass, and take the back of the lug plate to 600.', 'an even colour all over.'],
@@ -94,7 +94,8 @@ export const STAGES = [
   { id: 'watch', name: 'Finished watch', title: 'Stage 5. Your watch', lead: 'Put the tested board and display in the tested case, then wear it for 30 days.', blocks: [
     { k: 'steps', a: [
       ['fw-display', 'Display in', 'Blow out the dust, thin tape on the painted border only, lower it from behind on two strips of card.'],
-      ['fw-board', 'Foam, board, ribbon', 'Ribbon in its socket first. Power it from the bench and check the picture before you go on.', 'the watch face, level in the opening.'],
+      ['fw-bench', 'Learn the socket on the bench first', 'Plug the display into the finished board, close the lever, run its test. Draw a fine pen line across the ribbon at the edge of the socket. Then unplug it.', 'the watch face, and a line that shows you later when the ribbon is fully in.', 'you have opened that lever 20 times. That is all it is rated for.'],
+      ['fw-board', 'Board in, then the ribbon last', 'Follow sheet 17. Foam, then the board parts up, with the ribbon coming up through the notch. Fold it over, slide it into the socket until the pen line meets the edge, and roll the lever down with a toothpick.', 'a loose loop of ribbon. Power it from the bench and check the picture before you go on.', 'you are tempted to plug it in first and swing the board down. There is almost no slack that way, and a tug tears it.'],
       ['fw-spacer', 'Choose the motor spacer', 'Press a ball of putty on the motor, close the back, open it and measure. Fit the printed spacer that is 0.35 mm less.'],
       ['fw-cell', 'Cell in', 'Nylon ring first, open side to the spring. The + side faces you.', '3 V on test pads 1 and 2 with the back off.', 'it restarts when you tap it. The cell is not held firmly.'],
       ['fw-close', 'Close it', 'New O-ring, thin grease, look for hairs with a loupe, star pattern. Repeat both water tests.'],

@@ -4,7 +4,7 @@ For a first-time builder with a drill press, a rotary tool, hand tools and a 3D 
 
 ## Read this first
 
-- **Work from the changed model.** The first drawing could not be built: see `rules.csv` for each reason. The drawings, order files and prints here already have the changes. `cad/watch.py` has them too, so `watch_changes.patch` is only a record.
+- **Work from the changed model.** The first drawing could not be built: see `rules.csv` for each reason. The drawings, order files and prints here have the changes. They are all made from `cad/watch.py`.
 - **Two sizes are not proven.** The ring magnet was seen in one shop's listing (first4magnets.com 19263) but not opened, and a flat 1.5 mm glass has to be cut by you. Sort out the magnet before you make the knob. Start with the acrylic window.
 - **Allow about 25 hours of work over two weeks.** Most of the waiting is glue and paint.
 - **It will probably leak the first time.** That is why you test it empty.
@@ -30,7 +30,7 @@ For a first-time builder with a drill press, a rotary tool, hand tools and a 3D 
 
 ## Before the plates arrive
 
-1. **Buy one display and lay it on a print of sheet 11 and of the board.** Measure its outline, thickness and ribbon. The case assumes 31.8 x 37.32 x 1.0. If yours differs by more than 0.2, stop and change the model.
+1. **Buy one display and lay it on a print of sheet 11 and of the board.** Measure its outline, thickness and ribbon. The case assumes 31.8 x 37.32 x 1.0 and a ribbon 14.3 long, 14.0 to 14.6. If yours differs by more than 0.2 in outline, or the ribbon is outside that, stop and change the model.
 2. **Order the plates.** Use `order/order.csv`: file, material, thickness, how many, tapping. Units are millimetres. Choose no finish for all.
    - The site may refuse the six small holes in the 4.75 plate. Its tapping chart allows M2 there, but its general rules want holes and walls of 2.4 mm. If it refuses, order the file without holes and drill them in step 4.
 3. **Print** the eight files in `print/`. The knob in resin, the cell ring one line wide.
@@ -54,15 +54,15 @@ For a first-time builder with a drill press, a rotary tool, hand tools and a 3D 
    - A broken tap in stainless rarely comes out. Order a second plate now if you are unsure.
 
 **Step 5. Glue the four plates.** The most important hour of the build.
-   1. Dry run first: lug plate, middle plate, window frame on the printed plug, front on top. Clamp. Look for gaps.
+   1. Dry run first: front plate face down on glass, the printed plug standing on it, then window frame, middle plate and lug plate over the plug. Clamp. Look for gaps. **The lug plate and the middle plate have a small step in one pocket wall. Both steps go at 6 o'clock**, the side where the front has its wide chin and the knob hole.
    2. Roughen every joining face with 180 grit. Wipe with acetone until the wipe stays white. Gloves from now on: one fingerprint can start a leak.
    3. Wrap the plug in release tape or cling film. Turn a greased M2 screw into the knob hole, flush, so no glue enters.
    4. Mix the epoxy. You have 20 minutes. Spread a thin, unbroken film on one face of each joint, with no island left dry. A few grains of 0.08 mm wire keep the film from squeezing out to nothing.
-   5. Stack, press the plug home, six clamps, moderate force. Wipe the pocket and the knob hole.
-   6. Leave 24 hours at 21 to 25 degrees. After 3 hours you may take the plug out.
-   7. Hold it to a lamp. Any light through a joint is a leak. Pull it apart now or live with it.
+   5. Stack in the same order, check the front's opening is centred on the plug, six clamps, moderate force. Wipe the pocket and the knob hole.
+   6. Leave 24 hours at 21 to 25 degrees. Leave the plug in: step 6 needs it.
+   7. After step 6, take the plug out and hold the case to a lamp. Any light through a joint is a leak. Pull it apart now or live with it.
 
-**Step 6. Glue the seal frames** to the back face, sheets 8 and 9. Inner one level with the pocket, outer one 0.15 in from the edge. Put a drill shank of 1.3 mm between them all round to set the groove. Lay cling film and a flat steel plate on top, and clamp. **No glue in the groove.** After 24 hours, rub both frames together on 400 then 600 grit until a caliper reads **0.74 above the steel, 0.70 to 0.78 all round**. That height is the squeeze of the seal.
+**Step 6. Glue the seal frames** to the back face, sheets 8 and 9. Inner one in line with the pocket walls: the glass and the board come in through it later, so it must not stand into the pocket anywhere. The printed plug stands 0.5 out of the pocket and holds it true. Outer one 0.15 in from the edge. Put a drill shank of 1.3 mm between them all round to set the groove. Lay cling film and a flat steel plate on top, and clamp. **No glue in the groove.** After 24 hours, rub both frames together on 400 then 600 grit until a caliper reads **0.74 above the steel, 0.70 to 0.78 all round**. That height is the squeeze of the seal.
 
 **Step 7. Sides flush.** File, then 120 and 220 grit on a block, until no nail can feel a joint.
 
@@ -97,7 +97,7 @@ For a first-time builder with a drill press, a rotary tool, hand tools and a 3D 
 
 ## Window
 
-**Step 11. Cut the glass** to 32.4 x 37.9, sheet 11, or use the acrylic for the first watch. One firm score, snap, grind the edges on the wet diamond plate. Wear goggles. It must drop through the pocket with paper to spare.
+**Step 11. Cut the glass** to 32.4 x 37.9, sheet 11, or use the acrylic for the first watch. One firm score, snap, grind the edges on the wet diamond plate. Wear goggles. It must drop through the seal frame and the pocket with paper to spare. Take 0.3 off each corner.
 
 **Step 12. Amber and border**, both on the **back** of the glass, where nothing can scratch them.
    1. Hold the amber tape on a lit display. If one layer looks too pale, Tamiya clear orange and yellow, sprayed thin through a stencil, is the other way. Two layers of tape are too thick.
@@ -148,13 +148,31 @@ For a first-time builder with a drill press, a rotary tool, hand tools and a 3D 
 
 ## Electronics
 
-**Step 17. Display.** Blow the inside clean. Peel the film off the display. Thin tape on the painted border only. Lower the display from behind, 0.35 mm from the top wall and level at the sides, using two strips of card. Press. Look from the front before you take your hands away.
+**Step 17. Display.** Do the bench part of step 18 first. Blow the inside clean. Peel the film off the display. Thin tape on the painted border only. Lower the display from behind, 0.35 mm from the top wall and level at the sides, using two strips of card. Press. Look from the front before you take your hands away.
 
-**Step 18. Foam and board.** Foam sheet, then the board with the ribbon already in its socket. The ribbon runs past the lower wall with 0.05 to spare, so that wall must have no burr. Power it from the bench and check the picture **before** going on.
+**Step 18. Foam and board**, sheet 17. The display's ribbon is only 14.3 mm long, so the order matters. **Plug it in last, with the board already lying in the case.**
 
-**Step 19. Motor spacer.** The gap is 3.1 on paper but can be anything from 2.0 to 4.3, because the plates vary. Put a ball of putty on the motor, screw the back on, open it and measure the putty. Fit the printed spacer that is 0.35 less, with a disc of 0.5 silicone on it, taped to the back.
+*On the bench, before step 17:*
+   1. Solder the motor and the side spring to the board. Plug the display in, lever closed, and run its test.
+   2. With it plugged in, draw a fine pen line across the ribbon along the edge of the socket. That line tells you later when it is fully in.
+   3. Learn the lever here. It is 0.75 mm high and rolls away from the ribbon. Push at its middle, never at one end, never past upright. The socket is rated for 20 goes.
+   4. Unplug it. Curl the soft part of the ribbon round a 3 mm drill shank, the way it will bend. Leave the last 6 mm flat: it is stiff.
 
-**Step 20. Cell.** Cell ring on the board, open side towards the side spring. Cell in with + towards you. Two layers of foam ring on the clear back. With the back off and a finger on the cell, a meter on test pads 1 and 2 should read 3 V. Then close the back, shake the watch and tap it: it must not restart. Try the thinnest cell you can buy: makers allow 0.2 less, the standard 0.4.
+*In the case, face down, display fixed, no cell and no cell ring:*
+   5. Foam sheet in. The ribbon stands straight up by the 6 o'clock wall, about 6 mm out of the case.
+   6. Lower the board flat, parts towards you, with the ribbon coming up through the notch. It has 0.5 to spare left and right, 0.3 at 6 o'clock.
+   7. Lay a strip of card 0.3 thick on the board in front of the socket. Fold the ribbon over on to it.
+   8. Lever up. Press the ribbon's end lightly with a pencil eraser and slide it towards 12 into the socket, 1.3 mm, until the pen line meets the socket's edge on both sides. There is 3.7 mm of slack while you do this, so nothing should pull.
+   9. Take the card out. Roll the lever down with the side of a wooden toothpick laid along it. It clicks.
+   10. Leave the spare ribbon in its loop, about 2 mm high. Do not press it flat and do not pull it tight. It should not touch the wall: the step there gives it 0.38 on paper, 0.06 at worst.
+   11. Power it from the bench and look at the picture **before** you go on.
+
+   - Do not plug it in first and swing the board down after. It can be done on paper, but half way there is only 0.5 mm of slack, 0.2 with a short ribbon, and a tug tears the display's tracks.
+   - Do it twice in the printed plastic case first. This is the fiddliest step of the build.
+
+**Step 19. Motor spacer.** The motor is at the lower left, seen from the front. From the back it is on your lower right. Keep the spacer off the lump where its wires leave. The gap is 2.9 on paper but can be anything from 1.9 to 4.2, because the plates vary. Put a ball of putty on the motor, screw the back on, open it and measure the putty. Fit the printed spacer that is 0.35 less, with a disc of 0.5 silicone on it, taped to the back.
+
+**Step 20. Cell.** Stick the cell ring on the board now, not earlier: it covers the ribbon's socket. Its gap goes over the side spring. Seen from the back, that is at the lower left, 38 degrees below 9 o'clock. Cell in with + towards you: slide it against the spring first, then press it down. Two layers of foam ring on the clear back. With the back off and a finger on the cell, a meter on test pads 1 and 2 should read 3 V. Then close the back, shake the watch and tap it: it must not restart. Try the smallest cell you can buy: makers allow 0.2 thinner, the standard 0.4 thinner and 0.3 narrower.
 
 **Step 21. Close.** New O-ring, film of grease, loupe, star pattern. Repeat the bowl of warm water. Then the night under water.
 
