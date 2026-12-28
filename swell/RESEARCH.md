@@ -237,6 +237,29 @@ This was the biggest musical gap: each built-in sound had one loop for the whole
 
 Checked on 14 random songs with up to six loops in every band: all 25,956 notes agree between what is heard, what is drawn and what the MIDI file holds, and 105 moves, copies and deletions keep every bar's loop.
 
+## A mix without faders
+
+Every studio program mixes with a row of faders and a row of knobs above it. Here it is one picture: a room, seen from where you listen, with every sound on a string of its own. Left and right is where it is heard. Near is loud and dry, far is quiet with more room. That is how distance works outside, so there is nothing to learn.
+
+| Measured | Result |
+|---|---|
+| Loudness meter against `ffmpeg`, on every song long enough to measure, at 44.1, 48 and 96 kHz | Within 0.1 LU |
+| Highest peak between the samples in the exported file | -1.0 dB, at every setting |
+| *For streaming* on the fullest part of the starter song | -14.0 LUFS |
+| Bands as files, added up, against the mix | -65 dB apart |
+| Hats hard left | 45 dB louder on the left, 0.6 LU louder overall |
+| Bass hard left | Its lows stay within 0.6 dB of the middle |
+| Songs saved earlier, against the page before | -75 dB or lower |
+
+A reviewer found nine faults. The ones worth remembering:
+
+- **An export left out your own recordings** if you opened another song while it ran, and still said it was saved. It now holds on to what it needs from the start.
+- **The song stumbled while band files were made**: 8 freezes, and 0.86 seconds behind the clock. The long sums are now done in small pieces: no freeze over 0.12 seconds, and not behind at all.
+- **An echo on the clap changed the hats.** The echo starts the clap 10 ms early, and that time seeded the dice that all drums share.
+- **Two quick taps on a sound to hear it twice reset its loudness.**
+
+What it does not do: a recording whose two sides are exact opposites goes silent when placed hard to one side, and effects on built-in bands are not matched in loudness (Radio on a kick makes it 15 dB quieter).
+
 ## Keeping work safe
 
 A feature that promises safety has to be attacked, not only tested. Its own tests passed. Then a separate reviewer, whose only job was to lose work, found ten ways to do it. The three that mattered most:
