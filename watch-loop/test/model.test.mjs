@@ -5,9 +5,9 @@ const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} vs ${b}`),
 test('every range holds its middle value, and every sourced number names its source', () => { for (const [k, i] of Object.entries(INPUTS)) { assert.ok(i.lo <= i.mid && i.mid <= i.hi, k); if (i.tag === 'S') assert.ok(i.src, k); } });
 test('watch cost worked by hand', () => {
   const s = { make: 'plates', link: 'none', power: 'coin', tick: 'glance', window: 'mineral', strap: 'none', channel: 'etsy', price: 295, stock: 0, lead: 'reserve', water: 'bucket', group: 5 }, u = unit(s, mids());
-  const parts = 12 + 43 + 3 + 28 + 10 + 10, cost = parts + 3 + 16 + 0.12 * parts + 0.08 * (12 + 43 + 16) + 0.095 * 295 + 0.45; near(u.cost, cost); near(u.left, 295 - cost); near(u.hours, 0.8 * (1.25 + 0.75 + 0.6) + 0.6 + 1.0);
+  const parts = 12 + 43 + 3 + 28 + 10 + 15, cost = parts + 3 + 16 + 0.12 * parts + 0.08 * (12 + 43 + 16) + 0.095 * 295 + 0.45; near(u.cost, cost); near(u.left, 295 - cost); near(u.hours, 0.8 * (1.25 + 0.75 + 0.6) + 0.6 + 1.0);
 });
-test('first cash worked by hand', () => near(start({ ...FIRST, make: 'plates', link: 'none', window: 'mineral', lead: 'reserve', water: 'bucket', stock: 0 }, mids()).cash, 12 + 28 + 10 + 10 + 13));
+test('first cash worked by hand', () => near(start({ ...FIRST, make: 'plates', link: 'none', window: 'mineral', lead: 'reserve', water: 'bucket', stock: 0 }, mids()).cash, 12 + 28 + 10 + 15 + 13));
 test('a redraw every minute wears the panel out in about 1.6 years', () => { const e = endurance({ ...PICK.set, tick: 'minute' }, averages()); near(e.redraws, 1440 * 1.2); near(e.panel, 1e6 / 1728 / 365, 1e-9); assert.ok(e.panel > 1.5 && e.panel < 1.7); });
 test('the redraw budget holds for the heaviest glancer', () => { const e = endurance(PICK.set, { ...averages(), glances: 5000 }); near(e.redraws, BUDGET, 1e-6); near(e.panel, PANEL_LIFE.years, 1e-9); });
 test('battery life worked by hand', () => { const v = mids(), e = endurance({ tick: 'glance', link: 'none', power: 'coin' }, v), quick = 204 + 160, j = (quick * 5 + quick / 5 * 15) / 1e3 + 4e-6 * 3 * 86400; near(e.perDay, j); near(e.battery, CELL.coin / j / 30.4); });

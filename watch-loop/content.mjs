@@ -10,7 +10,7 @@ export const IDEAS = [
   ['Rugged e-ink panel for field equipment', [2, 3, 5, 3, 2, 3, 2, 4, 4, 5, 4], 'No', 'Too close to your day job'],
 ];
 export const DAYS = [
-  ['Day 1', 'Order the display and the STM32U031 board. Send five plates to the laser cutter. Send your employer the question below.'],
+  ['Day 1', 'Order the display and the STM32U031 board. Send the five plate files to the laser cutter. Send your employer the question below.'],
   ['Days 2 and 3', 'Finish six scraps of stainless six ways and photograph them in the same light.'],
   ['Days 4 and 5', 'Get a clock face running on the display. Measure the energy of one quick redraw and one full one.'],
   ['Day 6', 'Show five people who wear watches the scraps and the face. Ask which they would wear, then stay quiet.'],
@@ -18,7 +18,7 @@ export const DAYS = [
   ['Days 8 and 9', 'Plates land. Weather them, bond the front, seal the display inside.'],
   ['Day 10', 'Drop it 1 m onto wood: left side, glass, right side. Film every drop, including a bad one.'],
   ['Day 11', 'Leave it under water overnight with dry paper inside. Then chill it until the display stops, and write down the temperature.'],
-  ['Day 12', 'Post the drop film. Open ten numbered reservations at $345 with a small refundable deposit and an honest ship date.', 1],
+  ['Day 12', 'Post the drop film. Open ten numbered reservations at $NEED with a small refundable deposit and an honest ship date.', 1],
   ['Day 13', 'Answer every reply. Ask ten people what would stop them buying.'],
   ['Day 14', 'Count paid reservations and decide.', 1],
 ];

@@ -1,0 +1,5 @@
+cad/out/stl/
+cad/out/tex/
+cad/out/renders/*.png
+cad/out/*.blend
+__pycache__/
