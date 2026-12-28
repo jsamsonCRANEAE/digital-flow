@@ -11,3 +11,5 @@ Build:
 - Changing the length of the song (`$('bars').onchange`) must keep chord patterns musical, not pick every other bar.
 - A take played on an instrument (`perf`) must not be harmed.
 You own: the horizon's chord row, the Chords control in the song popup, `rootAt`, `pitch` where needed. Fields: `S.chords`, and one more if needed.
+
+Added since: takes on instruments follow the song's key (`ntFollow`), and must not be changed by a chord change. Loops can differ between sections, and a shape change moves loops with their sections (`follow`): chords that differ between sections should do the same. `sound` in the songs code accepts only whole numbers 0 to 6 or nothing in `S.chords` (search `chords:v=>`): extend it with whatever you add. The name of a section comes from the shape (`sections`, `Q`). The horizon already carries section names, and with a band open a line under the bars that play the loop on screen (`brackets`): share the space. On a phone the horizon has little room.
