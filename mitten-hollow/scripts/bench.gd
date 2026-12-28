@@ -87,7 +87,7 @@ func _views(n: int) -> void:
 
 func _process(dt: float) -> void:
 	if not on: return
-	_t += dt; G.world.lend(0.12); if not G.main._focused: _away = true      # the same morning light for everyone
+	_t += dt; G.world.lend(0.12); if not G.main.front(): _away = true      # the same morning light for everyone
 	G.cam.global_transform = _view(_at % PLACES.size() if ports.is_empty() else 0); G.cam.fov = 58.0
 	for i in eyes.size(): eyes[i].global_transform = _view(i); eyes[i].fov = Split.fov_for(58.0, float((ports[i] as SubViewport).size.x) / (ports[i] as SubViewport).size.y)
 	if _at >= 3: var lv := G.ink.level(); Rays.put("g_ink", Vector4(Ink.EVERYDAY[lv], Ink.FIGHT[lv], int(_t / Ink.FRAME) % 64, 0)); Rays.put("g_inkring", Vector4(World.ARENA.x, World.ARENA.y, 200.0, 0))

@@ -20,8 +20,10 @@ func _ready() -> void:
 	for d in Input.get_connected_joypads(): touch.since[d] = 0.0
 
 func _process(dt: float) -> void:
-	touch.tick(dt); _now = touch.now; Seek.watch(); if G.main.state == "boot" or G.main.bot and _wait.is_empty() and lost() == null: return
+	touch.tick(dt); _now = touch.now; Seek.watch(); Seek.tick(); if G.main.state == "boot" or G.main.bot and _wait.is_empty() and lost() == null: return
 	for p in G.players: p.quiet += dt
+	if not together() and G.main.state == "play" and not G.main.using_pad and WALK.any(func(a: String) -> bool: return InputMap.action_get_events(a).any(_pressed)): _typed = _now      # really playing with the keyboard
+	for d: int in _asked.keys(): if _now - _asked[d] > 12.0 or G.main.state != "play" or together(): _hush_ask(); break
 	for d: int in _wait.keys():
 		var t: float = _now - _wait[d]; if t < 0.06: continue
 		if not touch._said.keys().any(func(o: int) -> bool: return o != d and not _wait.has(o) and touch.echo(d, o)): _wait.erase(d); log_in(d)
@@ -45,7 +47,7 @@ func join(dev: int) -> Player:
 	if G.players.size() >= MOST or who(dev): return null
 	if G.players[0].dev == Player.ANY: # until now everything in the room was yours; now you have to say what you hold
 		if dev == Player.KEYS and not G.main.using_pad: return null
-		_take(G.players[0], G.pad.id if G.main.using_pad and G.pad.id != dev else Player.KEYS)
+		_take(G.players[0], G.pad.id if G.main.using_pad and G.pad.id != dev else Player.KEYS); G.players[0].let_go()      # their thumb was not for you
 	var i := G.players.size(); var h := G.players[0]; var p := Player.new(); p.seat = i; var worn := _worn(dev); p.peg = _peg(dev, worn); p.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	p.outfit = (worn[2] as Array).duplicate() if not worn.is_empty() else (host() if p.peg == 0 else (G.cfg.guests[p.peg - 1] as Array).duplicate()); whole(p.outfit); p.outfit[0] = free_coat(p.outfit[0], 1); G.main.add_child(p); G.kids.insert(i, p); G.players.append(p); _take(p, dev); _left.erase(dev); _note(p)
 	G.main.dress(p); _name()
@@ -105,9 +107,10 @@ func sit(dev: int) -> void:
 
 ## Somebody on the sofa pressed a button in the middle of the game: a view of their own, and off they go.
 func log_in(dev: int) -> void:
-	if who(dev) or not G.main.state in ["play", "pause"]: return
+	if who(dev) or not G.main.state in ["play", "pause", "title"]: return
 	if G.players.size() >= MOST and lost() == null: G.ui.toast("Four of you is a full sofa. Whoever switches off their controller makes room.", 4.0, true); return
-	sit(dev); var p := who(dev); if p: G.ui.big(p.kname + "!")
+	sit(dev); var p := who(dev); if p and G.main.state != "title": G.ui.big(p.kname + "!")
+	if G.ui._menu_name == "together": G.ui.show_together(from); return
 	if G.ui._menu_name == "pause": G.ui.show_pause("%s is here!" % p.kname if p else "")
 	elif G.ui._menu_name == "things": Shelf.things(G.ui._back)
 
@@ -142,7 +145,7 @@ func leave(p: Player) -> void:
 	if G.main.state == "play": G.ui.toast("%s went in for a mug of something. See you soon!" % name_, 3.0)
 
 func _take(p: Player, dev: int) -> void:
-	p.dev = dev; p.quiet = 0.0; p.guid = guid(dev) if dev >= 0 else ""; p.brand = G.pad.brand_for(dev) if dev >= 0 else 0; p.title = "Keyboard & mouse" if dev == Player.KEYS else Input.get_joy_name(dev)
+	p.dev = dev; p.quiet = 0.0; p.guid = guid(dev) if dev >= 0 else ""; p.brand = G.pad.brand_for(dev) if dev >= 0 else 0; p.title = "Keyboard & mouse" if dev == Player.KEYS else Seek.called(dev)
 	if p.title == "": p.title = "Controller"
 ## Give everyone a full set of buttons that only their own controller can press.
 func claim() -> void: for p in G.players: claim_for(p)
@@ -192,7 +195,7 @@ func change(p: Player, what: int, step: int) -> void:
 func changed(dev: int, on: bool) -> bool:
 	_off[dev] = not on
 	if on: touch.woke(dev)
-	else: _wait.erase(dev); touch.gone(dev)
+	else: _wait.erase(dev); touch.gone(dev); _spoke.erase(dev); if _asked.has(dev): _hush_ask()
 	if on and not G.pad.lost and G.main.state != "title" and _guest(dev): G.ui.toast("Another controller is awake. Any button on it logs in.", 4.5); return true
 	if not together(): return false
 	if not on:
@@ -214,16 +217,35 @@ func give(p: Player, dev: int) -> void:
 ## Alone, whatever you pick up is yours, so a controller only counts as another person's while the one you hold (or the keyboard) is in use as well.
 func knock(e: InputEvent) -> bool:
 	touch.hear(e); var d := e.device; var p := who(d); if p and touch.meant(e): p.quiet = 0.0
-	if p: return false
+	if p: # on the title, whoever sat down by mistake gets up again
+		if together() and p.seat > 0 and G.main.state == "title" and G.ui._menu_name == "title" and e is InputEventJoypadButton and e.pressed and e.button_index == (JOY_BUTTON_A if p.brand == Pad.NINTENDO else JOY_BUTTON_B): leave(p); return true
+		return false
+	if _wait.has(d): return true      # on their way in. What that thumb does meanwhile is not for anybody else
+	if _asked.has(d): return _answer(e)
 	if not (e is InputEventJoypadButton and e.pressed or touch.pulled(e)):      # a pushed stick may be a worn one, but it deserves an answer
 		if together() and e is InputEventJoypadMotion: Seek.moved(e)
 		return false
-	if not G.main.state in ["play", "pause"] or not G.ui._menu_name in ["", "pause", "shop", "things", "book"]: return false
+	if not G.main.state in ["play", "pause", "title"] or G.ui._menu_name in ["together", "seek", "ask", "close", "buttons", "measure"]: return false      # these read the buttons themselves, or need a quiet moment
 	if not together():
-		if not _guest(d) and (yours(d) if G.main.using_pad else not busy()): return false
+		if G.main.state == "play" and not G.main.using_pad and not _guest(d) and _now - _typed < 60.0 and not busy(): _ask(d); return true
+		if not _guest(d) and (yours(d) if G.main.using_pad or G.main.state == "title" else not busy()): return false
 		G.players[0].cool = 0.25
 	if not _wait.has(d): _wait[d] = _now
 	return true
+## Somebody plays with the keyboard, and a controller speaks up. The same person, who has put the keyboard down, or a second one? Only they know.
+var _asked := {}; var _typed := -99.0; var _card: PanelContainer
+func _ask(d: int) -> void:
+	_asked = {d: _now}; if not is_instance_valid(_card): _card = G.ui.panel(Color(UI.PAPER, 0.96), 20, 16); _card.mouse_filter = Control.MOUSE_FILTER_IGNORE; G.ui.root.add_child(_card)
+	for c in _card.get_children(): c.free()
+	var k: Dictionary = Pad.NAMES[G.pad.brand_for(d)]; var nin := G.pad.brand_for(d) == Pad.NINTENDO; var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 4); _card.add_child(v)
+	for q: Array in [["Hello, %s!" % ("phone" if Phones.has(d) else "controller"), 24, UI.ROSE], ["%s   I'm somebody else: a view of my own" % (k.b if nin else k.a), 19, UI.INK], ["%s   It's still me, with a controller now" % (k.a if nin else k.b), 19, UI.INK]]: v.add_child(G.ui.label(q[0], q[1], q[2], 600))
+	_card.visible = true; _card.reset_size(); _card.position = Vector2((G.ui.root.size.x - _card.size.x) / 2, G.ui.root.size.y * 0.30); G.sfx.ui("pickup", -6.0, 1.1)
+func _answer(e: InputEvent) -> bool:
+	if not (e is InputEventJoypadButton and e.pressed) or _now - _asked[e.device] < 0.25: return true
+	var nin := G.pad.brand_for(e.device) == Pad.NINTENDO; if e.button_index == (JOY_BUTTON_B if nin else JOY_BUTTON_A): _hush_ask(); _wait[e.device] = _now; G.players[0].cool = 0.25
+	elif e.button_index == (JOY_BUTTON_A if nin else JOY_BUTTON_B): _hush_ask(); _typed = -99.0; G.players[0].cool = 0.25; G.main.using_pad = true; used(false, e.device); G.pad.touched(e.device); return true
+	return true
+func _hush_ask() -> void: _asked = {}; if is_instance_valid(_card): _card.visible = false
 func used(keys: bool, dev := -1) -> void:
 	if keys: _keys = _now if G.main.state == "play" else -9.0; if together() and who(Player.KEYS): who(Player.KEYS).quiet = 0.0
 	if not keys: _spoke[dev] = true
@@ -281,7 +303,9 @@ func input(e: InputEvent) -> bool:
 	if e is InputEventJoypadButton: if not e.pressed: return true
 	if e is InputEventJoypadButton: b = e.button_index
 	elif e is InputEventJoypadMotion:
-		if e.axis > JOY_AXIS_LEFT_Y: return true
+		if e.axis > JOY_AXIS_LEFT_Y:
+			if who(dev) and touch.pulled(e): Phones.open(G.ui.show_together.bind(from))
+			return true
 		var key := "%d/%d" % [dev, e.axis]; var way := 0 if absf(e.axis_value) < 0.35 else (int(signf(e.axis_value)) if absf(e.axis_value) > 0.6 else int(_held.get(key, 0)))
 		if way == int(_held.get(key, 0)): return true
 		_held[key] = way; if way == 0: return true
@@ -291,11 +315,15 @@ func input(e: InputEvent) -> bool:
 		dev = Player.KEYS; var c: int = e.physical_keycode if e.physical_keycode != 0 else e.keycode
 		b = {KEY_SPACE: JOY_BUTTON_A, KEY_ENTER: JOY_BUTTON_START, KEY_KP_ENTER: JOY_BUTTON_START, KEY_BACKSPACE: JOY_BUTTON_B, KEY_LEFT: JOY_BUTTON_DPAD_LEFT, KEY_A: JOY_BUTTON_DPAD_LEFT, KEY_RIGHT: JOY_BUTTON_DPAD_RIGHT, KEY_D: JOY_BUTTON_DPAD_RIGHT, KEY_UP: JOY_BUTTON_DPAD_UP, KEY_W: JOY_BUTTON_DPAD_UP, KEY_DOWN: JOY_BUTTON_DPAD_DOWN, KEY_S: JOY_BUTTON_DPAD_DOWN, KEY_E: JOY_BUTTON_X, KEY_F: JOY_BUTTON_Y, KEY_Q: JOY_BUTTON_LEFT_SHOULDER, KEY_TAB: JOY_BUTTON_RIGHT_SHOULDER}.get(c, -1)
 		if c == KEY_ESCAPE: away(); return true
+		if c == KEY_P: Phones.open(G.ui.show_together.bind(from)); return true
 		if c in [KEY_F3, KEY_F11]: return false
 	else: return false
 	var yes := JOY_BUTTON_A; var no := JOY_BUTTON_B; if dev >= 0 and G.pad.brand_for(dev) == Pad.NINTENDO: yes = JOY_BUTTON_B; no = JOY_BUTTON_A
 	var p := who(dev)
 	if p == null:
+		if dev >= 0: # any button will do. It waits for a moment: one controller that Windows shows twice is still one person
+			if not _wait.has(dev): _wait[dev] = _now
+			return true
 		if b == yes: sit(dev)
 		elif b == no: away(); return true
 	else:

@@ -30,7 +30,7 @@ static func _touched(d: int) -> bool:
 
 func _process(dt: float) -> void:
 	if Bench.on: return
-	var m := G.main; var front: bool = m._focused
+	var m := G.main; var front: bool = m.front()
 	if front: idle = 0.0
 	elif m.state == "play" and not m.bot:
 		idle += dt; for p in G.players: if p.dev >= 0 and _touched(p.dev): idle = 0.0; p.quiet = 0.0      # nobody has gone away

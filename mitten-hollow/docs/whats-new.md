@@ -2,6 +2,27 @@
 
 The newest version first. tools/release.sh wants a part for the version it builds, and puts all of this into README.txt.
 
+## New in 4.3
+
+**Everybody gets in**
+- **The sofa is on the title screen.** Four places, and what the game sees. Whoever presses a button on their controller sits down right there, then **Go outside** takes
+  all of you along. B gets up again.
+- You can join from every page, not only from the snow: while somebody reads the settings, too.
+- **A phone is a controller, too.** Play together > Use a phone: point the phone's camera at the square, tap Join. It has to be in the same Wi-Fi as the PC. Nothing is
+  installed, and nothing goes out to the internet. Up to four of you, with or without controllers.
+- If another window pushes itself in front of the game, as Windows' own bar may do when you press the button with the logo, the controllers keep working. If you go to
+  another window yourself, the game says why it does not listen.
+- With the keyboard in use, a controller that speaks up is asked: somebody else, or still you?
+
+**Put right**
+- A second controller that was switched on while you played with the first one took over your child instead of getting its own.
+- A short tap on a second controller in a menu could leave the first one without its child.
+- One controller that Windows shows twice no longer takes two places under Play together.
+- "Look in another way" is switched off again after an update, because some controllers go quiet that way.
+- Under **One is missing** there are buttons for Windows' own list of controllers and for its Bluetooth settings.
+
+Your game from 4.2 carries on where it was.
+
 ## New in 4.2
 
 **Your own menu**

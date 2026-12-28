@@ -368,7 +368,7 @@ func show_title() -> void:
 	var b := button("Go outside", G.main.start_play, true, 25); v.add_child(b); var two := GridContainer.new(); two.columns = 2; two.add_theme_constant_override("h_separation", 10); two.add_theme_constant_override("v_separation", 9); v.add_child(two)
 	var rest := [["Play together", func() -> void: show_together(show_title)], ["Snowball fight", func() -> void: show_fight(show_title)], ["Wardrobe", func() -> void: show_wardrobe()], ["Diary", func() -> void: show_diary(show_title)] if G.days.n > 1 else ["Controls", func() -> void: show_controls(show_title)], ["Settings", func() -> void: show_settings(show_title)], ["Quit", G.main.quit]]
 	for q: Array in rest: var c := button(q[0], q[1], false, 19); c.size_flags_horizontal = Control.SIZE_EXPAND_FILL; two.add_child(c)
-	_focus(b)
+	_focus(b); var sofa := Seats.new(); menu.add_child(sofa); sofa.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); sofa.grow_horizontal = Control.GROW_DIRECTION_BEGIN; sofa.grow_vertical = Control.GROW_DIRECTION_BEGIN; sofa.offset_left = -26; sofa.offset_top = -18; sofa.offset_right = -26; sofa.offset_bottom = -18
 	pad_l = label("", 16, Color.WHITE, 500); pad_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; pad_l.add_theme_color_override("font_outline_color", Color(INK, 0.75)); pad_l.add_theme_constant_override("outline_size", 7); v.add_child(pad_l); pad_note()
 
 var pad_l: Label
@@ -552,7 +552,7 @@ func show_together(back: Callable) -> void:
 	var keys: Dictionary = Pad.NAMES[G.players[0].brand]; var pads := G.players[0].dev >= 0
 	var go := button(("Go outside" if G.main.state == "title" else "Back to the snow") + "   (%s)" % (keys.start if pads else "Enter"), G.party.go, true); row.add_child(go)
 	if G.players.size() == 2: row.add_child(button("Views: %s   (%s)" % ["stacked" if G.cfg.stacked else "side by side", keys.r1 if pads else "Tab"], func() -> void: G.cfg.stacked = not G.cfg.stacked; G.main.save_cfg(); G.split.rebuild(); show_together(back)))
-	row.add_child(button("One is missing   (%s)" % (keys.back if pads else "click"), Seek.open.bind(show_together.bind(back)))); row.add_child(button("Back   (Esc)", G.party.away))
+	row.add_child(button("Use a phone   (%s)" % ("LT or P" if pads else "P"), Phones.open.bind(show_together.bind(back)))); row.add_child(button("One is missing   (%s)" % (keys.back if pads else "click"), Seek.open.bind(show_together.bind(back)))); row.add_child(button("Back   (Esc)", G.party.away))
 	for b: Button in row.get_children(): b.focus_mode = Control.FOCUS_NONE      # for the mouse; everything else has its own button
 
 func _card(p: Player, next: bool) -> Control:
@@ -561,7 +561,7 @@ func _card(p: Player, next: bool) -> Control:
 	if p == null:
 		v.alignment = BoxContainer.ALIGNMENT_CENTER; if not next: return c
 		mid.call(label("Room for one more", 19, INK, 600)); var g := Control.new(); g.custom_minimum_size.y = 8; v.add_child(g)
-		mid.call(label("Press A (Cross)\non a controller", 18, ROSE, 500)); if G.party.who(Player.KEYS) == null: mid.call(label("or Space on the keyboard", 16, MUTE.darkened(0.15), 500))
+		mid.call(label("Press any button\non a controller", 18, ROSE, 500)); if G.party.who(Player.KEYS) == null: mid.call(label("or Space on the keyboard", 16, MUTE.darkened(0.15), 500))
 		return c
 	var pic := Control.new(); pic.custom_minimum_size = Vector2(0, 128); pic.draw.connect(func() -> void: portrait(pic, p.outfit, Vector2(roundf(pic.size.x / 2) - 42, 2), 6.0)); v.add_child(pic)
 	var name_ := G.NAMES[p.outfit[0]] as String; mid.call(label(name_, 25, p.paint().darkened(0.25 if p.paint().get_luminance() > 0.4 else 0.0), 700))

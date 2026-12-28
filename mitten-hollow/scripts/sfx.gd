@@ -116,7 +116,7 @@ func purr(at: Vector3, strength: float) -> void: _purr = strength; (_lanes.purr 
 func _vol(n: String, linear: float) -> void: AudioServer.set_bus_volume_db((_lanes[n] as Track).bus, linear_to_db(maxf(linear, 0.001)))
 
 func _process(dt: float) -> void:
-	var pl := G.player; var front := move_toward(_front, 1.0 if G.main._focused or Awake.goes_on() else 0.0, dt * 3.0)
+	var pl := G.player; var front := move_toward(_front, 1.0 if G.main.front() or Awake.goes_on() else 0.0, dt * 3.0)
 	if front != _front: _front = front; AudioServer.set_bus_volume_db(0, linear_to_db(maxf(front * front, 0.0001)))      # another window is in front, and nobody plays on
 	if pl == null or G.world == null or quiet: return
 	if G.players.size() != _heads: _heads = G.players.size(); _part("Sound")      # more of you, more to hear: all of it a touch quieter

@@ -17,7 +17,7 @@ const FRIENDS := [
 ]
 var state := "boot"; var npcs: Array[Npc] = []; var _saved_day := {}; var keepers := {}; var sled: Sled; var sleds: Array[Sled] = []; var acts: Array[String] = []; var done := {}; var stats := {"fights": 0, "wins": 0, "hits": 0}; var mitts: Array = []
 var photo := false; var using_pad := false: set = _hands
-var _focused := true; var _nudge := 0.0; var _nudged := 0; var bot := false; var drive := false; var bot_steer := 0.0; var _title_t := 0.0; var _ward := 0.0; var _ward_on := false; var finale := false; var _t := 0.0; var _guide := 0; var lesson := Lesson.new(); var headless := false
+var _focused := true; var _stolen := false; var _hand := -9999; var _nudge := 0.0; var _nudged := 0; var bot := false; var drive := false; var bot_steer := 0.0; var _title_t := 0.0; var _ward := 0.0; var _ward_on := false; var finale := false; var _t := 0.0; var _guide := 0; var lesson := Lesson.new(); var headless := false
 var probe: Node
 
 func _ready() -> void:
@@ -25,7 +25,7 @@ func _ready() -> void:
 	randomize(); G.main = self; process_mode = Node.PROCESS_MODE_ALWAYS
 	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF     # only what moves in simulation steps opts in: children, sled, snowballs
 	_actions(); add_child(store); _load(); if Seek.boot(): get_tree().quit(); return
-	store.hello(); Keys.apply(); G.pad = Pad.new(); add_child(G.pad)
+	store.hello(); Keys.apply(); G.pad = Pad.new(); add_child(G.pad); add_child(Phones.new())
 	var args := OS.get_cmdline_user_args() if ResourceLoader.exists("res://tools/probe.gd") else PackedStringArray()      # the game people download has no harness, and no switches for one
 	for a in args: if a.begins_with("--shot") or a.begins_with("--test"): bot = true; done = {}; G.cfg.fullscreen = false; G.cfg.time = 0; G.cfg.quality = 2; G.cfg.blur = 1; G.cfg.ink = 1; G.cfg.words = Words.ALL; G.cfg.fps = false; G.cfg.lens = true; G.cfg.difficulty = 1; G.cfg.aim_help = true; G.cfg.merge({"coat": 0, "scarf": 0, "hat": 0, "face": 0, "guests": [[3, 4, 1, 1], [1, 2, 4, 2], [5, 6, 3, 3]], "rivals": false, "stacked": false}, true)
 	G.noise_tex = _noise(); Rays.put("g_noise", G.noise_tex); G.soft_mat = G.soft(0.55); G.snow_mat = G.lined(0.55)
@@ -63,6 +63,7 @@ func _ready() -> void:
 	G.world.air = G.days.sky(); G.world.set_time(G.world.tod); G.ui.refresh_list()
 	if G.days.n == 1: _paths()
 	G.days.place(true); apply_cfg()
+	if not bot and G.cfg.get("phones", false): Phones.me.begin()      # they were used before, so they work without asking
 	if not bot and not Input.get_connected_joypads().filter(Pad.real).is_empty(): using_pad = true      # a controller is already on: light up the first button
 	to_title()
 	if bot: # tests and screenshots
@@ -228,9 +229,13 @@ func _grab() -> void:
 func wardrobe(on: bool) -> void: _ward_on = on; if on: G.players[0].wave = 1.0
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_WM_CLOSE_REQUEST: save_game(); save_cfg()
-	elif w == NOTIFICATION_APPLICATION_FOCUS_IN: _focused = true
+	elif w == NOTIFICATION_APPLICATION_FOCUS_IN: _focused = true; _stolen = false
 	elif w == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_focused = false; if state == "play" and not bot and not Awake.goes_on(): G.party.by = Player.KEYS; pause()
+		_focused = false; _stolen = Time.get_ticks_msec() - _hand > 2000 and G.cfg.fullscreen; if state == "play" and not bot and not Awake.goes_on(): G.party.by = Player.KEYS; pause()
+
+## Is somebody looking at the game? Yes as well if a window pushed itself in front that nobody asked for: Windows opens one of its own when you press the
+## button with the logo. Whoever goes to another window by hand uses the keyboard or the mouse for it, just before.
+func front() -> bool: return _focused or _stolen
 
 func apply_cfg() -> void:
 	if headless: return
@@ -362,9 +367,12 @@ func _tips(p: Player) -> void:
 
 func _input(e: InputEvent) -> void:
 	if state == "boot": return
+	if e is InputEventKey or e is InputEventMouse: _hand = Time.get_ticks_msec()
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F8 and OS.get_environment(Seek.WAY) == "1": Seek.again(false); return
 	if not bot and (e is InputEventKey or e is InputEventMouse) and G.party.pages.foreign(e): get_viewport().set_input_as_handled(); return
 	if e is InputEventJoypadButton or e is InputEventJoypadMotion:
-		if not _focused: get_viewport().set_input_as_handled(); return      # Windows shows controller presses to every window, also those behind
+		if not front(): Seek.behind(e); get_viewport().set_input_as_handled(); return      # Windows shows controller presses to every window, also those behind
+		if _stolen and e is InputEventJoypadButton and e.pressed and not headless: DisplayServer.window_move_to_foreground()
 		if not bot and (G.party.knock(e) or G.party.pages.foreign(e)): get_viewport().set_input_as_handled(); return
 		if G.party.meant(e): if state != "play" or not G.party.together() and G.party.yours(e.device): G.pad.touched(e.device)
 		if G.party.meant(e): using_pad = true; G.party.used(false, e.device)

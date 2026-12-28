@@ -86,6 +86,6 @@ func _process(dt: float) -> void:
 	if G.main.headless or G.main.bot or only >= 0: return
 	_look -= dt; if _look <= 0.0: _look = 2.0; hz = screen()      # the window may have moved to another screen
 	if not G.cfg.smooth: return
-	if get_tree().paused or not G.main._focused: _hold = maxf(_hold, 1.0); _ema = -1.0; return      # a menu, or another window in front: that says nothing about the card
+	if get_tree().paused or not G.main.front(): _hold = maxf(_hold, 1.0); _ema = -1.0; return      # a menu, or another window in front: that says nothing about the card
 	var ms := busy(); if ms <= 0.01: ms = dt * 1000.0 * 0.9
 	if decide(ms, minf(dt, 0.4)): apply()

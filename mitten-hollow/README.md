@@ -80,6 +80,8 @@ the others to `hollow.cfg`.
 
 Everybody plays on the same screen, each with their own controller and their own view.
 
+**On the title screen,** press any button on every controller: each one gets a place on the sofa. Then choose **Go outside**.
+
 **Just join in.** While somebody is playing, press any button on another controller. That logs you in: the screen splits, and you stand outside the cabin
 in clothes of your own. **Done?** Switch your controller off. About four seconds after Windows notices, you are logged off and the others get your share of the screen.
 Nobody has to stop for either. With a controller on a cable, unplug it, or choose **Go in** on your own page (the pause button).
@@ -96,7 +98,7 @@ Nobody has to stop for either. With a controller on a cable, unplug it, or choos
 
 **Or start together.** Choose **Play together** on the title screen or in the pause menu to pick your clothes first:
 
-1. Press **A** (Cross on PlayStation) on each controller. Every press seats one child. One of you can use the keyboard and mouse: press Space. That works in the middle of the game, too.
+1. Press any button on each controller. Every press seats one child. One of you can use the keyboard and mouse: press Space. That works in the middle of the game, too.
 2. Dress: left and right change the coat, up and down the hat, X (Square) the scarf, Y (Triangle) the hair, LB (L1) the skin. You are called after your coat, and no two coats are ever the same.
 3. Press **Menu** (Options) to go outside.
 
@@ -115,8 +117,12 @@ will differ). If it is not smooth, set Picture one step lower; F3 shows frames a
 ones to watch: Microsoft is reported to recommend only one of them at a time over Bluetooth. For more, use a USB cable or the Xbox Wireless Adapter for
 Windows. The game does not mind: Bluetooth, cable, adapter, and keyboard and mouse can all play together.
 
+**No controller left? Use a phone.** Choose **Play together**, then **Use a phone** (LT, or P on the keyboard). Point the phone's camera at the square and tap **Join**: left thumb walks,
+right thumb looks, and the buttons are called like those on a controller. The phone and the PC have to be in the same Wi-Fi, and Windows may ask once whether the game may use your
+private network. The page comes from the game itself. It can send nothing but "this button is down", and only somebody with the four letters from the square gets in.
+
 **One controller does nothing?** The empty quarter says how many the game sees. **Pause > Controls > One is missing** shows a lamp for each. If yours has none, Windows has not
-told the game about it: switch it off and on again close to the PC or use a cable, look at Windows' own list (press the Windows key, type `joy.cpl`), and close Steam and
+told the game about it: switch it off and on again close to the PC or use a cable, look at Windows' own list (a button on that page opens it), and close Steam and
 other programs for controllers. If it is on that list and still has no lamp, choose **Look in another way** on the same page.
 
 ### Snowball fights
@@ -297,6 +303,7 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `scripts/days.gd` | A new day: weather, short list, surprises, diary |
 | `scripts/friends.gd` | Talking, the five stories, and what they say about yesterday |
 | `scripts/evening.gd`, `turning.gd`, `lines.gd` | An evening with everybody, the morning after, and what friends say about the day |
+| `scripts/seats.gd`, `phones.gd`, `qr.gd` | The sofa on the title screen; phones as controllers, and the square they read |
 | `scripts/seek.gd` | "Mine doesn't work!": which controllers the game sees, whose they are, and another way to look for them |
 | `scripts/keys.gd`, `buttons.gd` | Every button: what it does, what it is called on your keyboard or controller, and changing it |
 | `scripts/pad.gd` | Controllers: rumble, reconnecting |
