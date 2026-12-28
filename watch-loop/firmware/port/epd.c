@@ -3,7 +3,7 @@
 #include "parts.h"
 #include <string.h>
 enum { SIDE = 200, ROW = SIDE / 8, BYTES = ROW * SIDE };
-enum { RISE_MS = 80,                                                                  // the board slows its switch to about 60 ms, so that filling 200 uF draws about 12 mA (electronics/schematic.py)
+enum { RISE_MS = 140,                                                                 // the board slows its switch: up to 132 ms to fill 200 uF at about 12 mA. Sooner, the display is fed through its signal pins (electronics/schematic.py)
        FULL_LIMIT = 10000, QUICK_LIMIT = 5000, TOO_SHORT = 100 };        // a real redraw takes about 1900 or 460 ms at room temperature, longer in the cold
 static uint8_t last[BYTES]; static bool known;                                        // what the glass shows now. The driver forgets it when its power goes
 

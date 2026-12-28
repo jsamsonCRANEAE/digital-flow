@@ -89,7 +89,7 @@ static void clock_start(void) {
   bool runs = (RCC->BDCR & (RCC_BDCR_RTCSEL | RCC_BDCR_LSERDY | RCC_BDCR_RTCEN)) == (RCC_BDCR_RTCSEL_0 | RCC_BDCR_LSERDY | RCC_BDCR_RTCEN);
   if (!runs) {                                                                        // a reset leaves a running clock alone; only an empty cell gets here
     RCC->BDCR = RCC_BDCR_BDRST; RCC->BDCR = 0; bool ok = false;
-    for (uint32_t drive = 0; drive <= 3 && !ok; drive += 3) {                         // gently first, then with full drive
+    for (uint32_t drive = 2; drive <= 3 && !ok; drive++) {                            // the worst crystal of this type needs more than the gentlest drive gives on ST's other chips
       RCC->BDCR = drive << RCC_BDCR_LSEDRV_Pos; RCC->BDCR |= RCC_BDCR_LSEON; for (int i = 0; i < 2000 && !ok; i++) { bus_us(1000); ok = RCC->BDCR & RCC_BDCR_LSERDY; }
       if (!ok) { RCC->BDCR &= ~RCC_BDCR_LSEON; bus_us(200); }
     }

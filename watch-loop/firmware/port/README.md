@@ -41,7 +41,7 @@ Use a bench supply at 3.0 V limited to 30 mA, not the cell. The Nucleo wiring in
 | 1 | Power on, no display | No short. Under 7 uA two minutes later, with one short blip a minute. More than 10 uA: suspect a floating pin or a part left on |
 | 2 | Crystal | The blips stay 60 s apart against a phone clock. If not, the crystal did not start and the chip fell back to its own oscillator |
 | 3 | EPD_ON | High for about 0.8 s (quick) or 2 s (full). The display supply rises over about 60 ms, and the supply never gives more than 15 mA. Afterwards all six display pins are low |
-| 4 | Display bus | 80 ms after EPD_ON: reset low 1 ms, then bytes 12, 01 C7 00 00, 11 03, at 8 MHz. BUSY high about 1.9 s for F7 (full) and 0.5 to 0.7 s for FF (quick). First picture: SET THE TIME |
+| 4 | Display bus | 140 ms after EPD_ON: reset low 1 ms, then bytes 12, 01 C7 00 00, 11 03, at 8 MHz. BUSY high about 1.9 s for F7 (full) and 0.5 to 0.7 s for FF (quick). First picture: SET THE TIME |
 | 5 | I2C bus | At start: address 14, register 00 answers 90. Address 35 ignores the first call of each look and answers 0.1 ms later. Address 5A answers only while BUZZ_ON is high |
 | 6 | Motion sensor | Face up on the table, the read of registers 04 to 09 must mean x 0, y 0, z -512. Fix the signs in `pose()` in `motion.c` until a lift works on the wrist |
 | 7 | Knob | 50 looks a second for 10 s after a lift. Clockwise must move the menu down, or change `WAY` in `knob.c`. One full turn is 24 steps. Then try presses, and a phone held close |

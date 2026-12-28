@@ -14,6 +14,7 @@ void sim_panel_pins(bool power, bool rst, bool cs, bool dc) {                   
   if (!power && (rst || cs || dc)) sim_err("a wire to the display is high while its power is off");
   if (power && !S.p.power) { S.p.on_at = S.us; S.p.sleep = false; S.p.busy_to = 0; panel_por(); for (int i = 0; i < 5000; i++) { S.p.ram[0][i] = (uint8_t)(i * 37 ^ 0x5A); S.p.ram[1][i] = (uint8_t)(i * 91 ^ 0x33); } }
   if (!power && S.p.power) { if (S.us < S.p.busy_to && S.p.rst) sim_err("display power cut in the middle of a redraw without a reset"); S.p.active += S.us - S.p.on_at; }
+  if (power && S.p.power && (rst || cs || dc) && S.us < S.p.on_at + 132e3) sim_err("a wire to the display is high before its supply is up");      // 33 nF on the switch: up to 132 ms to fill 200 uF
   if (power && S.p.rst && !rst) S.p.rst_at = S.us;
   if (power && !S.p.rst && rst && S.us - S.p.rst_at > 100) { S.p.sleep = false; S.p.busy_to = 0; panel_por(); S.p.rst_at = S.us; }
   S.p.power = power; S.p.rst = rst; S.p.cs = cs; S.p.dc = dc;
@@ -29,7 +30,7 @@ static void refresh(void) {
 void sim_spi(uint8_t b) {
   if (S.p.absent) return;
   if (!S.p.power || !S.p.rst || S.p.cs || S.p.sleep) { sim_err("display spoken to while it cannot hear"); return; }
-  if (S.us < S.p.on_at + 10e3) sim_err("display spoken to within 10 ms of power");
+  if (S.us < S.p.on_at + 142e3) sim_err("display spoken to within 10 ms of power");
   if (sim_busy()) sim_err("display spoken to while busy");
   if (!S.p.dc) { S.p.cmd = b; S.p.n = 0; if (b == 0x12) { panel_por(); S.p.cmd = b; S.p.busy_to = S.us + 1e3; } if (b == 0x20) refresh(); return; }
   int c = S.p.cmd; if (c == 0x24 || c == 0x26) {
@@ -45,7 +46,8 @@ void sim_spi(uint8_t b) {
 
 // ---- the magnet: a ring 5.4 x 2.8 x 0.98 mm magnetised across, 6.7 mm from the sensor, as a sum of small dipoles ----
 void sim_field(double b[3]) {
-  double a = S.k.turn * PI / 180, mx = cos(a), my = sin(a); b[0] = b[1] = b[2] = 0; static double px[96], py[96], pz[96], pw[96]; static int n; if (!n) for (int l = 0; l < 2; l++) for (int r = 0; r < 3; r++) for (int i = 0; i < 16; i++) { double q = 1.4 + 1.3 * (r + .5) / 3; px[n] = q * cos(2 * PI * i / 16); py[n] = q * sin(2 * PI * i / 16); pz[n] = (l - .5) * .49; pw[n++] = q; }
+  double a = -S.k.turn * PI / 180,                                                      // turn counts clockwise, seen from the front. The sensor's X points to 3 o'clock and Y to 12, so its own angle falls
+     mx = cos(a), my = sin(a); b[0] = b[1] = b[2] = 0; static double px[96], py[96], pz[96], pw[96]; static int n; if (!n) for (int l = 0; l < 2; l++) for (int r = 0; r < 3; r++) for (int i = 0; i < 16; i++) { double q = 1.4 + 1.3 * (r + .5) / 3; px[n] = q * cos(2 * PI * i / 16); py[n] = q * sin(2 * PI * i / 16); pz[n] = (l - .5) * .49; pw[n++] = q; }
   double sum = 0; for (int i = 0; i < n; i++) sum += pw[i];
   double k = 0.0172e-7 * 1e9 * 1e3 / sum;                                             // mT from mm: mu0/4pi x moment
   for (int i = 0; i < n; i++) { double x = S.k.dx - px[i], y = S.k.dy - py[i], z = 6.7 - S.k.push - pz[i], r2 = x * x + y * y + z * z, r = sqrt(r2), d = 3 * (mx * x + my * y) / r2, w = k * pw[i] / (r2 * r); b[0] += w * (d * x - mx); b[1] += w * (d * y - my); b[2] += w * d * z; }

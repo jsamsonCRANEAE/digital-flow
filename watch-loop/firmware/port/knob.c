@@ -6,7 +6,7 @@ enum { TURN = 65536, CLICKS = 24, STEP = TURN * 7 / 10 };                       
 enum { PRESS_ON = 60, PRESS_OFF = 35, TOO_MUCH = 220, TOO_LITTLE = 70 };              // field against its resting level, thousandths
 enum { PRESS_MIN = 40, PRESS_MAX = 2000, SETTLE_LOW = 300, SETTLE_HIGH = 3000 };      // ms
 enum { WEAKEST = 25 * MT / 10, STRONGEST = 7 * MT };                                  // our magnet gives 3.8 to 4.7 mT by calculation; a phone's more than 9 up close
-enum { WAY = 1 };                                                                     // -1 if turning clockwise moves the menu up. ASSUMED: seen from the front, the sensor's angle grows clockwise, because the board carries it on its back
+enum { WAY = -1 };                                                                    // seen from the front the sensor's X points to 3 o'clock and Y to 12, so clockwise makes its angle fall. Flip it if a real knob runs backwards
 enum { QUICK = 1, QUIET = 5 };                                                        // 2 readings averaged, or 32, which costs 14 times the charge. So: look quickly, and look again before believing a click or a press
 knob_t knob;
 static struct { int32_t rest, seen; int32_t part; uint16_t angle; bool begun, down; uint32_t since, steady; uint8_t avg, good; } k;
