@@ -101,6 +101,19 @@ The settings were tuned on the main score, using seven other songs. The other tw
 
 The presets named after songs are only slightly better than the old ones on passages they weren't tuned on (0.80 against 0.82), so treat them as flavours.
 
+**A stricter test, and what it couldn't improve**
+
+The separated guitar on the records still contains some cymbals and voice, and part of what looked like "his guitar is brighter and busier" was that leak. So a second test only counts the moments and pitches where the other instruments are at least 15 dB quieter than the guitar usually is there. It also measures its own floor: the plugin's output stands in for the record and is transcribed and replayed through the same plugin, which is what a perfect effect would score.
+
+| | Rockman 1.2 | A perfect effect |
+| --- | --- | --- |
+| Seven practice songs | 1.40 | 0.75 |
+| Five unseen songs | 1.57 | 1.29 |
+
+Every retune tried against it got closer on the songs it was tuned on and no closer on the others: 24 settings at once (1.57), only the reverb's mids (1.60), and each song's preset tuned on half of its song and tested on the other half (1.41 before, 1.40 to 1.47 after). Added preamp noise moved the practice songs further away. None of it shipped.
+
+One difference shows on all twelve songs: between 700 and 1100 Hz the plugin fills the gaps between partials more than his records do. The reverb and Drop both add to it. Playing low with Drop at 0 roughly halves it, but the overall score on the unseen songs stays the same.
+
 **What changed in 1.2**
 
 - The delay is shorter and reported to the DAW.
